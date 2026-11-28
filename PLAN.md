@@ -24026,6 +24026,182 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
 
+## MAP20: the way out built with the Pair: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28): no level after the first four has a ready-made way out, MAP20 too ("we should build the exit,
+not have ready one"); and: "why we never used pair doors to build exit, which sounds as natural thing to do? Maybe
+we can make it in map20?" It is the natural thing: the way out is a room that opens onto itself, and a Pair is
+two leaves that open onto each other.
+
+**The night room** (where it is: behind Doom's exit door in the machine hall, turned a quarter, entered by the
+middle of its west wall). Its two ends are no longer joined: in each stands an empty brass frame, inlaid TEAL, the
+two facing each other down the room. Each takes a TEAL leaf and no other door (BLUE there would let the reservoir
+in). One leaf hung alone is a shut door, as anywhere. Both hung: the room opens onto itself (the Pair's own
+doorway: the room again, and your own back in it), and walking into either ends the level. The secret way out
+(the left-handed bath) is not touched.
+
+**The catch, and the level's own answer to it.** The leaves are what holds the way open: the circle (a leaf in
+107, its twin in 108) turns the wheel, and the wheel holds the sluice. Take a leaf down and the sluice shuts 3 s
+after the wheel stops. So, on the tunnel's side of the sluice, a bolt (the level's idiom: the gallery's and the
+gangway's bolts): a hand wheel on a plate, SLUICE, with the wheel's lamp repeated over it. Drawn, it holds the
+sluice open for good, whatever the wheel does. It can be drawn only from inside, so only by a player who has
+made the circle.
+
+**The way** (after stage 5 as it is): the wheel turns, the sluice opens; the tunnel: the bolt, drawn; the machine
+hall, Doom's exit door, the night room: two empty brass frames. Back: the leaf from 107 (a dive in L) and the
+leaf from 108 (U, from the upper yard; a door in hand may always drop to the lower yard), one at a time, through
+the open sluice, each hung in a brass frame. The wheel stops with the first leaf taken, its lamp goes out, the
+fountain stops: the works are shut down by the leaving. With the second leaf hung the room opens: out.
+
+**Nothing can be lost** (the build's four facts, with these added): the two brass frames are come to with empty
+hands and a leaf carried to them once the bolt is drawn; before that no door comes past the sluice (it is open
+only while both leaves hang in the circle); a player inside when the sluice is shut cannot be (the circle can
+only be broken from outside); a leaf hung in a brass frame can be taken down again until both hang (then they
+stay, as a door come home does).
+
+**Fights**: as built; and when the first leaf is hung in the night room, company in the machine hall and the
+tunnel for the walk back for the second (by skill; Doom's own, the level's mix). The night room stays empty.
+
+**The engine** (`ajar.zs`, `ajarmap.py`): a way home for a Pair: two brass frames in one night room, and the way
+out made when both leaves of the Pair hang in them (the mouths' Exit_Normal, the leaves fixed: `ComeHome` for
+both). `ajarmap`: the room as `way_out(turned=True)` builds it, but with the two ends as frames (a new
+`way_pair()`, or `way_home(pair=)`).
+
+**Checks**: MAP20's walk (MODE=1) goes on from the wheel to the bolt, the two leaves and the end of the level;
+by script: the sluice shuts after a leaf is taken with the bolt not drawn and stays open with it drawn; a brass
+frame refuses BLUE and GREEN; one leaf alone ends nothing; a leaf taken down again from a brass frame while its
+twin is elsewhere. The measure's lines for the circle stay as they are.
+
+**A harder ending, not built**: no bolt, and the wheel kept turning without the leaves (BLUE brought to the
+upper yard by the lock and hung in 108: the reservoir over the spillway). Only if Vadim wants MAP20's end harder;
+it needs the measure to show BLUE can be got up at all.
+
+## MAP20: the way out built with the Pair (built 2026-11-28)
+
+Built by a worker on Opus from the section before this one, branch `map20-way-home`. `way_out` is no longer called
+in the level; the secret way out (the left-handed bath) is as it was.
+
+**What is built.**
+- *tools/ajarmap.py*: `_night_room(m, x, y, floor, turned)`, the nine sectors of the endless room taken out of
+  `way_out` as they were (every other level's wad is byte for byte as on main); `way_pair(m, x, y, colour, floor=,
+  turned=)`: that room with its two ends as recesses holding brass frames 194 (south) and 195 (north), facing each
+  other, inlaid in the colour (`AJXA8`, `AJXF8`), home=TEAL, `only=3` (the Pair's colour only), each chained to the
+  other (args[2]); their USE lines carry the HOME_MOUTH id (590); a candelabrum in each corner as before.
+  `ambush(arg=)`: an AjarAmbush's args[4].
+- *tools/gfx.py*: the frame inlays `AJXA{c}` / `AJXF{c}` made for the Pair's colours too (TEAL 8, ORANGE 9).
+- *src/zscript/ajar.zs*: in `Hang`, when a Pair leaf is joined to its twin and the two frames are a pair home
+  (`PairHome`: both `only=3`, each the other's args[2]), `ComeHome` for both leaves: the mouths Exit_Normal on
+  crossing, the leaves fixed, `wayOutBuilt`. `SayHung` says "Both leaves of the TEAL pair hang in the night room: /
+  it opens onto itself. That is the way out." `AmbushTick`: cause 66, due when the frame in args[4] (or the one it
+  is chained to) holds a door.
+- *src/zscript/water.zs*: `AjarSluiceBolt` (DoomEdNum 20146, src/mapinfo.txt): USEd by its line it is drawn for good
+  ("You wind the hand wheel round: the sluice is bolted open. / It stays open now, whatever the wheel does."; again:
+  "The sluice is bolted open."), a sound, its picture swapped for the drawn one (texture + "D"). `Wheel` keeps the
+  shutter open while a bolt for it is drawn.
+- *tools/ajarwater.py*: `bolt(m, a, b, shutter, tid, at, tex, line_id)`: the plate's wall line (USE, repeatable,
+  special 130 on the bolt's tid) and the bolt thing.
+- *tools/gfx_highwater.py*: the picture `bolt`: an iron plate, riveted, enamel SLUICE, a red hand wheel, a slot with
+  a red bar; drawn, the wheel turned an eighth and the bar green at the slot's right end (`AJVP32`, `AJVP32D`).
+- *tools/map_highwater.py*: the bolt in the tunnel's north wall at x 5232..5296 (just east of the sluice, on its
+  inner side only: the line is one-sided, the tunnel's), the wheel's lamp (`WLAMP`) repeated in the ceiling over
+  it (5232..5296, 1360..1376); the night room `ajarmap.way_pair(m, *NIGHT, TEAL, turned=True)`; company, cause 66
+  on frame 194 (either brass frame, by the chain): in the machine hall (near 640) 2 knights, 2 revenants, 2
+  chaingunners, 3 imps, 2 demons and 2 cacodemons (a second wave), in the tunnel (near 384, where the tunnel's own
+  monsters stand at the start: the tunnel has no other room) a spectre and 2 imps: 16 on skill 3, thinned on the
+  easier ones as placed monsters are; the night room has none. Test spots 1194, 1195 (before the brass frames), 2031
+  (before the bolt). The measure's facts 5 to 9 (below).
+- *src/zscript/map20.zs*, *tools/smoke_MAP20_1.cfg* (15000 tics), *_4.cfg* (54 shots), *_8.cfg* (9000 tics, new):
+  the tests below.
+
+**The measure** (new lines, after the four facts; the circle's lines are as they were: `circle, L full: TEAL
+107-108 U 179.7 2.1 s 6.1 s the wheel turning: yes (meant)`):
+```
+5. the sluice, the bolt not drawn, is open only while the wheel turns (and 3 s after), and the wheel turns only while a door in 108, U's one frame, feeds U: the circle 107-108, L full: turns; L full, nothing in 108: still; BLUE in 108 (if it could be got up there): turns. So whenever it opens both leaves hang (one in 108; or BLUE does: the harder ending, not built) and the door carried past it at leisure is BLUE or GREEN; a leaf only by a race (6.)
+6. the leaf taken from 107: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 479 swum and 921 run, 3.2 s: it comes past before the sluice shuts
+   the leaf taken from 108: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 100 swum and 2789 run, 5.1 s: it comes past before the sluice shuts
+   so a leaf comes past the sluice with the bolt not drawn only by a run quicker than the sluice (from 107, 108); then the player is inside with it and the sluice shut, and the bolt is there, inside: drawn, it opens the sluice for good (MODE=8 runs it)
+7. no one is shut in: inside are the bolt (drawn from there at any time) and the two brass frames (TEAL's leaves only: BLUE and GREEN are carried out again as carried in); the circle is broken only from outside (107 in L, 108 in U)
+8. with the bolt drawn each leaf is carried to the night room, one at a time: from 107 (a dive of 92 at most, out by L's stair, the lower yard, the sluice): yes; from 108 (U, its stair, the upper yard, the terrace's drop, the lower yard, the sluice): yes; the brass frames are come to by the tunnel, the machine hall and the exit door, with any hands
+9. a leaf in a brass frame comes down again until both hang (then both stay, as a door come home: AjarHandler.Hang, PairHome); one there while its twin hangs in 107 or 108 opens onto that frame (the Pair's rule), a way back to the wheel house; MODE=8 tries them
+```
+
+**The tests** (headless, the package built outside the worktree, one container at a time):
+- MAP20 MODE=1 (-nomonsters): `highWaterDone=1 checks=107 failed=0`, `levelExited=1` (was 90). New after the
+  circle: through the sluice; the bolt on the tunnel's side only (its line one-sided, east of the sluice), not
+  drawn; no company yet (16 of 16 waiting); the bolt drawn (said); the exit door, the night room, two empty brass
+  frames (TEAL, `only=3`, chained, the mouths still their USE lines); the leaf out of 107: the wheel stops after
+  3.1 s, the sluice still open 5 s later (96, the bolt), the fountain stops with the wheel; carried through the
+  sluice, the hall and the exit door into the south frame (it opens onto 108, no way out); out again, west through
+  the hall and the tunnel: the company came (16 of 16); the leaf out of 108 (the first now shut); carried in, into
+  the north frame: `wayOutBuilt`, both leaves come home (fixed, each onto the other's frame), both mouths
+  Exit_Normal on crossing, said; the south leaf used again: "This is the way out now."; into the north mouth: out
+  (`exitByTheWayOut`, next MAP21).
+- MAP20 MODE=8 (-nomonsters, new): `highWaterDone=1 checks=29 failed=0`. The circle; the leaf out of 108 with the
+  bolt not drawn: the wheel stops after 3.1 s, the sluice shut after 6.8 s (`sluiceShutsWithoutTheBolt`); the
+  circle again; a scripted run with the leaf from 107 (swim, L's stair, the lower yard, run key): at the sluice
+  after 4.7 s, past it, inside with the leaf when it shut (`racerInsideTheSluiceShut`); the bolt drawn from inside
+  opens it in 13 tics; 12 s on, the wheel still, the sluice open (`sluiceStaysOpenWithTheBolt`); the south frame
+  refuses BLUE and the north GREEN ("This frame takes a TEAL leaf"); one leaf in the south frame with its twin in
+  108 opens onto 108 and is walked through into U; its twin taken down: shut, walked into: nothing ends; the empty
+  north frame walked into: nothing; the twin in 108 again, the leaf taken down from the brass frame ("You unhinge a
+  leaf of the TEAL pair."); into the north frame, its twin out of 108 into the south one: the way out, both mouths
+  Exit_Normal; the leaves stay ("This is the way out now."), GREEN is no swap either.
+- MAP20 MODE=4: 53 views and the map (was 46), `viewFountainPlays=1`, `viewFountainDryOnceTheCircleIsBroken=1`.
+- MAP20 MODE=2 `highWaterDone=1 checks=40 failed=0`; MODE=3 `checks=31 failed=0`; MODE=5 `checks=25 failed=0`;
+  MODE=6 (-nomonsters) `checks=35 failed=0`, `levelExited=1` (the secret way out, `secretFound=1`).
+- Regressions on the same package: WATER MODE=1 `waterDone=1 checks=10 failed=0`, MODE=2 `checks=8 failed=0`;
+  MAP11 MODE=1 (the Pair's level, its way out by way_home) 24 checks, none failed, `levelExited=1`; MAP08 MODE=1 61
+  checks, none failed, `levelExited=1`; MAP24 MODE=1 `leftHangingDone=1 checks=56 failed=0`, `levelExited=1`; MODE=2
+  `checks=82 failed=0`; MAP23 MODE=1 `sleepingDogsDone=1 checks=63 failed=0`, `levelExited=1` (the first run).
+- The package against main's `build/ajar.pk3`: every other map's wad byte for byte the same; differ: maps/MAP20.wad,
+  mapinfo.txt, zscript/ajar.zs, water.zs, map20.zs; new: textures AJXA8, AJXA9, AJVP32, AJVP32D, flats AJXF8,
+  AJXF9. Every level's proof line as before.
+
+**Gaps.** No new gap or drop: the two frames' recesses (64 wide) are at the ends of a closed room on its floor; the
+bolt is a wall of the tunnel (128 wide). No scripted gap run was needed.
+
+**What reads badly** (MODE=4, views 46 to 52, looked at by the worker):
+- The bolt (views 46, 47) reads: an iron plate in the tunnel's brick wall, SLUICE in enamel over it, a red hand
+  wheel, the bar in its slot red, then turned and green. But it stands in a dark column: the lamp over it is the
+  wheel's lamp (light 96 while the wheel is still), so in the views it is dark on the plate, the wall and the floor,
+  and it stays dark when the bolt is drawn (it follows the wheel, not the bolt). The plate is near black on black.
+- The night room's ends (views 48, 49): each brass frame's recess has the TEAL inlay (`AJXA8`, striped teal and
+  brass) as its upper wall all the way up to the room's high ceiling, a striped pillar over a small frame; heavy.
+- An empty brass frame (48, 49) shows the frame's own dark panel with two hinges: it reads as a shut black door
+  rather than an empty frame (as empty frames do elsewhere).
+- The first leaf hung in a brass frame while its twin still hangs in 108 (the way MODE=1 plays it) says the Pair's
+  "Both leaves of the TEAL pair hang: ..." (they do, one in 108): it can be read as "the way out is built" when it
+  is not. The night room's own line comes only with both in the brass frames.
+- One leaf (50): the TEAL door shut in the frame, with "One leaf of the TEAL pair. It stays shut until its twin
+  hangs in a frame somewhere." Reads.
+- Built (51, 52): through either end the room again and the player's own back, both ways; the leaves are not seen
+  (come home, they are hidden as a nailed door is). Reads as the old way out did.
+
+**Bends from the design.**
+- **"Before that no door comes past the sluice" does not hold for a running player.** With the bolt not drawn, a
+  leaf taken from 107 leaves the sluice open 6.4 s (the wheel stops after 3.1 s, the shutter waits 3 s and is under
+  the player's height 0.3 s later); the measured quickest run from 107 to the sluice is 3.2 s (479 swum, 921 run),
+  from 108 5.1 s (100 swum, 2789 run). In MODE=8 a scripted run from 107 came past in 4.7 s. Nothing is lost by it:
+  the player is then inside with the leaf and the sluice shut, and the bolt is there, inside, and opens it for good
+  (MODE=8 runs it). The measure says so (5., 6.); it is not a problem line. If the design wants it to hold, the
+  shutter must shut sooner (SHUT_AFTER) or the run be longer; not changed.
+- One leaf in a brass frame while its twin still hangs in 107 or 108 opens onto that frame (the Pair's rule: a
+  joined leaf opens onto its twin): the night room has then a way back into the wheel house (L or U) and the wheel
+  house one into the night room. MODE=8 walks it (into U). Monsters can walk it too, so the night room is empty only
+  until a leaf is hung there with its twin still in the circle. No water comes through: the night room is no basin.
+- The design's company comes "when the first leaf is hung": it is cause 66 on the brass frames, due when either
+  holds a door; their `near` (640 in the hall, 384 in the tunnel) makes them wait for the player to come by.
+- The bolt can be drawn only from the tunnel's side by construction (its line is the tunnel's wall), not by a
+  check of the side.
+
+**After the worker's views (Claude on Fable): the bolt has a lamp of its own.** The strip of ceiling before the
+plate is no longer the wheel's lamp (`WLAMP`) but `BLAMP` (tag 9765, the bolt thing's args[2]; `ajarwater.bolt(lamp=)`,
+water.zs `Wheel`): bright (255) while the sluice is held open, by the wheel or by the bolt, and 144 while it is
+not, never 96. So the plate is read at any time, and once the bolt is drawn its lamp stays on for good: the lamp
+says "the sluice is held". The two bends above are left as they are, by decision: the race past the shutter loses
+nothing and ends at the bolt, and the leaf in a brass frame that opens onto its twin in 108 is the Pair's own
+short way back to the wheel house (the second leaf still has to be carried in through the tunnel and the hall).
+
 ## One find, one secret (2026-11-28)
 
 **Vadim** (2026-11-28, from play): in MAP04 "this room counts twice as a secret", and MAP05 and others seemed to do
@@ -24105,3 +24281,339 @@ not open from its front: give its m.line() back=<the door's sector>`.
 all 54 maps, no USE door line faces the wrong way, MAP23.wad is byte for byte the one tested above. MAP24 MODE=1
 `leftHangingDone=1 checks=57 failed=0`, `levelExited=1`. MAP24 MODE=2 was not run again on the merged build (the
 run was stopped: the PC was short of memory); it passed before the merge, and the merge changes no line of its test.
+
+## Look: MAP24, the endurance wing (chosen 2026-11-28: BEFORE look 2, THEN and NOW look 4, the Institute as MAP21)
+
+> Vadim, 2026-11-28, with two pictures of the level (the stair bay, yard A): "Is map24 decorated as it is, or
+> it's just planned?", then: "Ok, let's decorate map24 then"
+
+**The choice.** Vadim, 2026-11-28, with the board published:
+
+> "Ok, for BEFORE, I like 2The Long Watch
+> But for THEN and NOW this should correspond the other maps, right? I don't see that option, please take look for THEN and NOW from maps 21-23"
+
+Read by Claude (Fable): BEFORE wears look 2, The Long Watch, in every group. THEN and NOW wear the Institute's
+look of the maps before it, MAP21's: MAP11's walls ("Thaw" THEN, "Post Box" NOW) with MAP21's apparatus look 1,
+"Lamps and Reels", and MAP21's ghosts' rule NOW. MAP23's look (The Kennels) is the animal house's own and MAP22
+is a town, so MAP21 is the one that shows what the Institute's rooms look like THEN and NOW. That is a fourth
+look, THEN and NOW only: look 4, "The Institute". The level in the game now wears this choice (`MIX` below);
+the board shows it as the first tile of every row, "As chosen".
+
+Board: https://claude.ai/artifact/42B1pvEUPN8UitY8XqQfXQ (source `design/map24-board.html`; its folder is put
+together by `tools/board24_page.sh <outdir>`: the page, `0/` today's level, `1/`, `2/`, `3/` the looks, 55 of
+the tour's 83 views each, `tex/` eight swatches a look; 245 files). Published from the session's scratchpad;
+a copy of that folder and of the contact sheets is in `~/data-rescue-2026-11-28/board24/`. That was the board
+Vadim chose from; the page has since been updated for the choice (below, "The board after the choice").
+
+Decided by Claude (Fable): the three looks, the groups, what hangs and stands where, and two things Vadim has
+not been asked about and may refuse on the board: every frame carries its letter A to E at all three times
+(and the wing's plan shows them), and the instrument beside frames A and C stands on the same spot at all
+three times. Built by Claude on Opus: the mechanism, the tour, look 1 and the page by one worker, looks 2 and
+3 by one worker each. Not played by hand.
+
+MAP24 "Left Hanging" gets a look on the model of MAP23's (tools/dogs23.py), switched by `AJAR_LOOK24`:
+`0` the plain level (tools/look24.py is not even imported); `1`, `2`, `3` that look for every group at every
+time (the look board's builds); `4` look 4 for every group THEN and NOW, BEFORE the plain level; unset or `mix`
+the table `MIX` in tools/look24.py, group by group and time by time (Vadim's choice). A look missing its art (no tools/gfx_look24_<n>.py) falls back to look 1's painters
+under its own names, and the build says so. The three answers to "what wears a door out", and the fourth look:
+
+1. **The Proving House** (built): machines open and shut the doors and count. Dove-grey enamel, off-white
+   painted brick over a grey dado, safety yellow, black laminate plates with white letters; BEFORE an open site in
+   the Institute's courtyard (stock-brick neighbours with steel windows, the old building's bricked-up arches,
+   board-marked concrete piers with rebar and a stencilled number, the dig shored in steel trench sheets); NOW the
+   enamel flaked to plaster and brick in patches, the yellow faded, floors worn to the screed, ceiling tiles gone.
+2. **The Long Watch** (built, `tools/gfx_look24_2.py`): years; nobody touches the doors, clerks watch and
+   write. Dark oak, cream distemper, brass, oxblood, black iron, red brick. BEFORE: neighbours in red
+   English-bond brick with white sashes, stone sills, a band and a cornice; the old building the same brick
+   soot-darkened with a blind arcade; piers of new brick in pale mortar on a slate damp course, toothed at the
+   top, the brass pier with brass bands and a stone cap; the dig in poling boards, walings and strut ends;
+   trodden clay with straw. THEN: the lobby an oak panelled dado under distemper with a picture rail; the test
+   room oak panelling with glazed cases of ledgers; the hall a brown glazed-brick dado, an oxblood stencilled
+   band, plaster pilasters with brass bay numbers, oxblood cast-iron columns in the bays, oak risers with brass
+   nosings; the strongroom rusticated stone with iron studs outside, oxblood plate and deed boxes inside; the
+   pump bay salt-glazed brick with a brass pipe; the store limewashed brick with oak shelves of ledger boxes;
+   herringbone parquet, red quarry tile with small black squares, paviours, boards and joists. Lettering:
+   brass plates engraved black on mahogany; the frame letters BEFORE white on a painted black square; the
+   record a ledger page under glass (3 652, rows of five-bar tallies, a signature); the charts a year planner
+   and a calendar with the days struck off. Things: a clerk's folding table and stool under a canvas shade
+   BEFORE, an oak lectern with a ledger and a brass lamp THEN; stacks of bricks, deed boxes; a wooden barrow, a
+   library trolley. NOW: panels split or gone to the brick, distemper off in sheets, parquet blocks gone,
+   brass dull, the record stopped at 12 784 with its last lines blank, the lectern fallen.
+3. **The Exposure Station** (built, `tools/gfx_look24_3.py`): weather on a timetable. Cream vitreous enamel,
+   aluminium, cork, black rubber, one orange accent. BEFORE an exposure field on dull yellow-olive mown turf:
+   white-rendered neighbours, rain-streaked, with steel windows and louvred vents; the old building grey
+   roughcast with small windows; piers of white-painted concrete with tarred feet, lead caps and a stencilled
+   number, the brass pier with a brass cap, bands and corner strips; the dig in precast concrete linings.
+   THEN a climate chamber: the lobby cream enamel panels with aluminium cover strips and portholes over black
+   rubber; the test room quilted aluminium under a spray bar and a row of orange heat lamps; the hall cream
+   panels over a ribbed rubber dado with an orange line and an aluminium duct riser with a louvred grille every
+   256 (narrow: a wide grille would cross the hall's cuts); the bays ribbed aluminium; the strongroom a white
+   riveted cold-store plate with frost at its foot, cork banded with aluminium inside; the pump bay bolted
+   galvanised tank plates pressed with an X; the store a pegboard of hinges, knobs and coils; cork tile,
+   studded rubber, grating, duckboards. Lettering: white enamel plates, black capitals, an orange stripe; the
+   frame letters on discs; the record a barograph in a glazed case over a count plate; the plan with a wind
+   rose; the charts a weather map with isobars and a timetable (RAIN, FROST, SUN, SALT). Things: a Stevenson
+   screen on legs; sandbags and a hose, then SALT sacks and an orange drum; a hand water-cart, then a spray
+   trolley. NOW: panels fallen to studs and glass wool, enamel chipped to the iron, cork lifted, the pump bay
+   brown below its tide line, the sump's tanking peeling in sheets, the barograph's paper run out (the count
+   stopped at 4 383), the screen on a broken leg.
+4. **The Institute** (as MAP21; built, `tools/gfx_look24_4.py`; THEN and NOW only): see "Look 4" below.
+
+### The choice by time: `MIX`
+
+`MIX` in tools/look24.py is a table: for each group the look it wears BEFORE, THEN and NOW. As chosen every row
+is `(2, 4, 4)`. A change of mind, group by group and time by time, is a change of one number in that table. A
+look number means: 1, 2, 3 the board's looks (walls, flats, pictures, things painted); 4 The Institute (walls
+and flats left as the plain level has them, pictures and things look 4's; not allowed BEFORE: the build stops);
+0 the group at that time exactly as the plain level has it (no walls, no pictures, no things). Which groups are
+there at which time: the site BEFORE only; the lobby, the hall and the water THEN and NOW only; the stores (the
+cellar BEFORE), the plates and the things at all three times, so the letters on the piers, the site boards and
+the things in the yards are look 2's, and THEN and NOW they are look 4's. A number at a time a group is not there
+is not used. The hall's walls are cut at its stanchions only at a time the hall wears a painted look (1 to 3).
+
+A picture over a wall the plain level keeps (look 0 or 4 there, whatever the plates wear) is painted over that
+wall exactly as the level lays it: the line hook (`look24.plain_under`) reads, at the picture's own line, the
+plain texture (MAP11's `AJI<part><look>`; the level's notice `AJLHN0` counts as MAP11's LA of look 2 under a
+card), its column at the picture's start and the height of its row 0 from Doom's pegging and the side's
+offsets; `gfx_look24.plain_wall` paints that piece. Painters also get `w.canvas(ztop, H, clean)`: the same wall
+at other heights (clean: MAP11's wall without its wear, for MAP21's ghosts).
+
+### Look 4, "The Institute" (as MAP21)
+
+THEN and NOW the wing is the Institute of MAP21's rooms. **Not repainted:** every wall and flat keeps the plain
+level's texture, offsets and flags (MAP11's walls by `gfx_institute`: Thaw THEN, Post Box NOW; Doom's flats
+where they are); `WALLS` and `FLATS` of gfx_look24_4.py are empty. Only the pieces cut for pictures change.
+
+**Reused from MAP21** (tools/gfx_longrun.py, look 1 "Lamps and Reels"): the gauge board (`gauge_board`, with
+KEEP DRY on a legend plate over its VALVE 3) for the pump; the wall newspaper IMPULSE (`newspaper`) for chart 1;
+the tear-off calendar at the 14th (`calendar`) for chart 2, yellowed NOW; the ghosts NOW (`ghost`: the paint as
+it was inside the outline, a hard edge and soot round it, bolt holes with rust runs, a cut cable); the tall piece
+(`tall`, AJUB: a tape drive) for the watcher THEN, the trolley (`trolley`, AJUA: a scope) for the barrow THEN;
+the helpers (`legend`, `lamp`, `reel`, `louvres`, `bevel`, `cyl_v`, `fill`, `glass_glint`, `screw`) and the
+level's own notice card (tools/gfx_lefthanging.py). MAP21's painters draw on a 256 high wall from the floor up:
+`via_canvas` hands them this place's wall at those heights and copies back only what they changed (within 3 of
+the wall stays the wall's, so their noise leaves no edge).
+
+**New:** the letters, the name, the signs, the valve's and the hoist's plates are black legend plates with white
+capitals in an aluminium edge (NOW dulled and dusty, a frame letter's plate with a corner chipped; a small amber
+lamp on a frame's letter THEN; an orange rule under the name and the hoist's first line); the notice is the
+level's card with a small A in a ring in its corner, NOW yellowed, foxed, its corner curled; the record is an
+instrument cabinet front 160 high from the floor, as wide as its place (78 of 80): FRAME A or C on a legend plate
+in its cream band, 3 652 in a counter window of drums, DAYS ON TEST, two reels behind glass, lamps, white keys
+with one orange, louvres, a plinth (160, not MAP21's 128, so that the count stands above the watcher in front of
+record A); NOW its ghost from the floor up. The plan is drawn as MAP21's schematic (an aluminium frame, a grid,
+white lines, a title block) with the wing's plan and ENDURANCE WING; NOW its ghost. The watcher NOW is the tape
+drive's wreck in the manner of MAP21's emitter wreck (glass and reels gone, lamps dead, two keys gone, the
+louvres off and the cables out, dulled, rust); the heap THEN is a stack of instrument cases and tape boxes. NOW
+the heap and the barrow leave nothing (MAP21's rule: sprites leave nothing; `gfx_look24.NO_THING`). Sprites are
+AJ47, AJ48, AJ49 frames J, K, L (look 4 BEFORE, THEN, NOW; J is never drawn): hanging.zs takes look 4.
+
+**Bends from the brief:** the plan's blueprint is MAP21's blue dulled to (46, 72, 110) (MAP21's own is
+(40, 86, 156)), and a ghost's paint as it was is about the wall's own colour, not MAP21's 1.4 times as saturated
+(on NOW's green and blue dados the ghosts were large fields of saturated green or blue, which the looks' rule
+forbids: GREEN and BLUE are doors); a cut cable's red insulation is grey (red on the pale tiles read as blood);
+the record is 160 high.
+
+### The rule: nothing moves
+
+A look changes only wall textures and offsets and flats; hangs pictures on pieces cut out of walls (line splits,
+never a sector; uppers over frames and mouths count as walls); appends decor things after all other things (not
+solid, no tid, no special, counted for nothing; skipped by mapcheck, thingcheck and itemcheck). Untouched: frames
+and trim (brass too), far sides and their surrounds and uppers, door leaves, the clocked door and the ten-year
+door, the levers, AJGRATE, AJRAIL, the brass door, its passage and the NOW night room (AJXW2/AJXG2/AJXC2), the
+water, Doom's TANROCK2 as a side, RROCK09, FLAT23/SUPPORT3, MIDBARS3, TLITE6_4, F_SKY1. The one bit of Doom's rock
+a look takes: the dig's and the trial pit's own walls (TANROCK2 as a wall) are the slot SD.
+
+### Where it lives
+
+- tools/look24.py (the map's side, the same for every look): sectors to groups and slots by box and time; the hall
+  walls cut at x = 256k + 98 so that each piece holds at most one stanchion; the pictures' places (`hang`), the
+  decor's (`SPOTS`); a line hook that lays every texture by world position and absolute height and refuses an AJI
+  texture left visible or a texture shown outside the rows it was painted for.
+- tools/gfx_look24.py (the art's shared part): the slots (walls SB SO SP SH SD LW TW HW BW HS WW UW QS RW CW;
+  flats SG LF LC HF HC WF WC UF UC QT RF; pictures letter, notice, record, plan, name, sign, pump, valve, hoist,
+  chart; sprites watcher, heap, barrow), the shared texts, `make()`. Its docstring says how to write a look.
+- tools/gfx_look24_1.py: look 1's painters (the model for looks 2 and 3).
+- tools/gfx_look24_4.py: look 4's painters (pictures and sprites only; MAP21's tools/gfx_longrun.py reused).
+- src/zscript/hanging.zs: the decor actors (DoomEdNums 20210 watcher, 20211 heap, 20212 barrow; sprites AJ47,
+  AJ48, AJ49, frames A..L = look 1 BEFORE/THEN/NOW, look 2 ..., args (look, time 0 NOW / 1 THEN / 2 BEFORE)).
+- src/zscript/map24.zs: MODE=5, the board's tour (83 views by group: site 13, lobby 9, hall 14, water 4, stores 8,
+  plates 26, things 9); the MODE=1 check `theNoticeOverOldGreen` accepts a look's notice (AJ4<n>P00T) too.
+- tools/board24_shots.sh <n> <pk3> (views, contact sheet, the look's textures and their sheet into build/board24,
+  which may be a link off the /data disk), tools/smoke_MAP24_5.cfg, tools/look24_compare.py.
+- build.sh passes AJAR_ variables with digits in their names (AJAR_LOOK24) into the container.
+
+### To add look 2 or 3
+
+Write tools/gfx_look24_<n>.py with the four tables `WALLS`, `FLATS`, `PICTURES`, `SPRITES` (every slot of
+gfx_look24.SLOTS, FLATS, PICTURES, SPRITES; gfx_look24_1.py is the model). Then
+`AJAR_QUICK=1 AJAR_LOOK24=<n> AJAR_OUT=build/look<n>.pk3 ./build.sh`, `tools/board24_shots.sh <n> build/look<n>.pk3`,
+`python3 tools/look24_compare.py build/plain.pk3 build/look<n>.pk3`, and smoke MODE=1 and 2 on it. Nothing in
+look24.py changes for a new look.
+
+### Bends from the brief
+
+- A flat slot WC added: the wet bay's ceiling (160 high, a soffit) is none of the others.
+- HW is 256 wide: a stanchion every 256 at world x 100..112 (mod 256), its number (piece n - 2: 1..5) painted
+  per piece (param n), mirrored on the south wall (param dir); uppers over ways (post False) have none.
+- The rooms' walls (LW TW BW HS WW UW RW) are 128 wide, not 64: at 64 a panel gone or a flake repeated on every
+  64 of a wall.
+- The strongroom's ceiling wears UC (no RC slot).
+- Records are 80 wide (A at x 168..248, C at 712..792) and the hoist's plate 96 (y 400..496): the texts
+  "DAYS ON TEST" and "LOAD 500 KG" do not fit 64.
+- SP's stencilled number repeats every 64 along a pier's faces; SH's corner bands are by x % 64, not at the
+  pier's real corners.
+- Far sides' uppers (the AJTR trim column over far-side mouths) are left as they are, as part of the surrounds.
+- The MODE=1 notice check accepts the look's notice (AJ4<n>P00T) as well as AJLHN0.
+- Sprites are AJ47/AJ48/AJ49, not AJ4W/AJ4M/AJ4R: those are MAP04's (gfx_yard: AJ4W suite, AJ4M roof, AJ4R roof
+  front).
+
+### Checks (2026-11-28, quick builds)
+
+- AJAR_LOOK24 unset and 0: the same package by content; every map byte for byte main's (54 of 54, MAP24's TEXTMAP
+  172803 bytes); the package differs from main's only in mapinfo.txt, zscript.zs, zscript/map24.zs, plus
+  zscript/hanging.zs.
+- look24_compare, look 1 against plain: every other map (53) byte for byte; things 196 the same and 32 decor
+  after them (9 watchers, 17 heaps, 6 barrows); sectors 213 the same but flats (135 with other flats); 52 lines
+  with a special, 44 kinds, the same; 714 plain lines, 787 in the look (25 cut, 73 pieces more), all the same
+  once joined.
+- mapcheck, thingcheck, itemcheck: 0 problems plain and in look 1 (look 1: 228 things, 196 plain).
+- Look 1: MODE=1 56 checks, 0 failed, levelExited=1; MODE=2 82 checks, 0 failed.
+- MODE=5: 83 views shot in plain and in look 1.
+
+### After look 1's review (Claude on Fable, 2026-11-28)
+
+Mended in look 1 and the tour: the wavy crack that repeated on every tile of the NOW floors is gone (HF, UF);
+the NOW heap is dull grey-brown rubble with a rusty bar (the white piles in the hall NOW are the level's bones,
+its steps, not a look's); the bays' walls NOW are lighter (they were darker than the plain level's at bay C's
+east wall, and nowhere else); views 38 and 39 are taken from the cistern's top step, dry and full (the tour
+opens the valve THEN; the water stands at the tide line the looks paint, z -24).
+
+### Checks of the three looks as on the board (2026-11-28, quick builds)
+
+- Look 1 after the mends: look24_compare all the same (the numbers above); MODE=5 83 views in look 1 and in
+  plain; MODE=1 56 checks, 0 failed, levelExited=1 (a first run was cut off by the 170 s limit
+  with the machine busy: TIMEOUT=600).
+- Look 2 (the build of its last commit): look24_compare all the same (53 other maps byte for byte, 196 things
+  and 32 decor, 213 sectors, 52 lines with a special, 714 lines become 787); MODE=5 83 views.
+- Look 3 (the build of its last commit): look24_compare all the same (the same numbers); MODE=5 83 views.
+- Not run: MODE=1 and 2 in looks 2 and 3 (they differ from look 1 in pixels only; the notice check takes any
+  look's notice by its name); the full build with the solver in any look; any look played by hand.
+
+### Known and left
+
+- NOW is dark at light 120 whatever the paint, in the plain level too (views 14, 16, 23, 29, 45, 63, 71, 73):
+  the hall's south wall and the strongroom NOW read nearly black, the NOW charts and STRONGROOM cannot be
+  read. Light is not a look's to change: a task of its own if Vadim wants the ruin brighter.
+- Look 1: the NOW hall shows many brick patches. Look 2: the gallery's edge reads as stacked boards (an oak
+  riser with a nosing every 16, view 32); the charts read only as "a calendar" from the camera; the hall's
+  ceiling beams are a strong stripe; the NOW hall's damage repeats every 256 near the cuts. Look 3: the hall's
+  studded rubber floor is nearly black down the long hall even THEN; the sump's peeled tanking reads as a
+  row of bars (view 42); one fallen panel recurs every 256 along the NOW hall; every shelf label reads R1.
+- The second builds of looks 2 and 3 were looked at by Claude (Fable) on single views only, not view by view.
+
+### The board after the choice (2026-11-28)
+
+`design/map24-board.html` now carries the choice: the stamp "Chosen 28 Nov 2026: BEFORE look 2, THEN and NOW look
+4", a short "Chosen, by time" note at the top, the fourth look "4 The Institute (as MAP21)" with its own swatches
+(`SW4`: its pictures, since it paints no walls), and in every row first the tile "As chosen" (`4/`: the game's own
+build, BEFORE look 2, THEN and NOW look 4), then looks 1, 2, 3 and the level before the choice (`0/`). The picks
+go by time (BEFORE: 1 to 3; THEN and NOW: 1 to 4, for the times a group has) and are preset to the choice, so
+that a later change of mind is picked and pasted as before. `tools/board24_shots.sh mix build/mix.pk3` shoots the
+game's own build into `build/board24/look4/` (sheet `sheet_look4.jpg`, its textures in `tex_4/` and
+`tex_sheet_4.jpg`); `tools/board24_page.sh <outdir>` copies `0/` to `4/` and the swatches (308 files: 55 views a
+folder, 32 swatches, the page).
+
+### Checks of the choice (2026-11-28, quick builds)
+
+- `AJAR_LOOK24=0`: not rebuilt (nothing a plain build makes changed but a comment, hanging.zs's frames and the
+  refactored `gfx_longrun.ghost`): the map module's MAP24 TEXTMAP with 0 is byte for byte the plain build's
+  (172790 bytes), whose 54 maps are main's (build/base2.pk3), byte for byte; MAP21's 15 ghost textures painted
+  by the changed `ghost` are byte for byte the plain build's.
+- Looks 1 to 3: the map module's TEXTMAP with 1 is byte for byte build/look1.pk3's (built after main came in),
+  and the 120 textures, flats and sprites look 1 paints are byte for byte that package's. Looks 2 and 3 differ
+  from their packages by 13 bytes, as look 1's would: those were built before main came in; not rebuilt.
+- The mix (unset), `look24_compare.py build/plain.pk3 build/mix.pk3 build/base2.pk3`: every other map (53) byte
+  for byte; things 196 the same and 26 decor after them (9 watchers, 13 heaps, 4 barrows: look 4 has none NOW);
+  sectors 213 the same, 27 with other flats (BEFORE's, look 2); 52 lines with a special, 44 kinds, the same; 714
+  plain lines, 765 in the mix (21 cut, 51 pieces more), all the same once joined. The look-4 rule (new in the
+  tool): THEN and NOW 169 sectors, every flat the plain level's; 824 sides, 2437 of their parts the plain
+  level's texture at its place (offsets along and up the wall; a cut piece's x offset is the plain side's plus
+  its distance from its start, modulo the texture's width: Doom 2's MIDBARS3 under the PUMP BAY sign taken as
+  64), 35 parts on 35 sides pictures, nothing else changed.
+- mapcheck, thingcheck, itemcheck on the mix: 0 problems each (213 sectors, 222 things, 52 monsters, 2 secret
+  sectors), as plain (196 things).
+- The mix, MAP24 MODE=1 (TIMEOUT=600): 57 checks, 0 failed, levelExited=1 (`theNoticeOverOldGreen` took
+  AJ44P00T); MODE=2: 82 checks, 0 failed.
+- MODE=5 on the mix: 83 views (`build/board24/look4/`), looked at view by view on the sheet and singly (13,
+  19, 26, 36, 51, 53 to 56, 62, 64, 65, 70, 72, 78, 81). Mended after the first build: the pump's gauge board
+  stood too high for its close camera (64), STRONGROOM was small; the second build (textures only, its maps
+  byte for byte the first's) was shot again.
+- Not run: the full build with the solver; MODE=1 and 2 on the second mix build (its maps are the first's);
+  look 4 alone (`AJAR_LOOK24=4`) built; any of it played by hand.
+
+### Known and left (look 4)
+
+- NOW is dark at light 120 as in the plain level: the hall's south wall (the calendar, the newspaper's ghost),
+  STRONGROOM NOW, the plan's ghost in the lobby (views 56, 63, 71, 73) hardly read. Light is not a look's.
+- The plain wet bay's wall repeats its top band under its skirting near the bottom (a 256 texture on a 280
+  wall): the gauge board now stands over it; NOW its ghost crosses the skirting line.
+- The watcher by record A stands in front of the cabinet's lower half from the test room (views 19, 53): the
+  count, above it, reads.
+- BAY C's plate is in small capitals (scale 1): its piece of wall is 64 wide.
+
+## Seen early, explained later: things worth going back for (2026-11-28; ideas to build later, nothing built)
+
+**Vadim** (2026-11-28), on MAP03's YELLOW (the old door in the booth, "MAP03: YELLOW in the booth is an old door"):
+"I like your idea to show theatre yellow door (map03) story here [MAP25]. And it will probably make some users to
+go back to map03 and find out that it was really old door (maybe unnoticed originally). Can you spot other
+places/things in game that we could use similar way. That user maybe didn't notice/understand, but we later
+explain and he maybe would like to return and look again? Maybe not for the map25, in general for the whole game?"
+To the list below: "Yes, great, document that ideas to implement later (all that not for map25)".
+
+The list is Claude's (Fable), made from this file and not from every map's pictures: "there already" means the
+plan says so. Each is a small thing in an early map and its answer in part III. None is built, none is a task yet.
+
+**For MAP25 itself** (decided the same day; the level's section is "MAP25: the leak follows open doors", on the
+task `leak-lab` until it merges): YELLOW's debt is the first of the loans. The ledger at the brass door has "a
+door in the theatre's booth" on it; the player takes line 6 to the theatre THEN, with the gods and the booth,
+hangs YELLOW in the booth's frame and has to leave it. Built with the loans, after the first playable version.
+
+**There already, waiting for an answer.**
+- MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
+  MAP25's end, where the player makes that minute.
+- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. Nothing yet
+  says that the painting is that door (its colour, the pier, the site behind it).
+- MAP11's lobby: the board of honour with two photographs taken down. No answer yet (see 9).
+- MAP11: the machine, DO NOT OPEN ANYTHING. Answer: MAP25's end.
+- MAP01's cell: RED leaning by an empty frame. Answer: MAP30's end.
+- MAP22's depot: FOUND IN THE YARD. NOT OURS. Answer: the depot's loop ("The time door in the depot").
+- MAP10's bus: lodgers in its empty frames. Answer: a frame left empty for forty years has a lodger, one with a
+  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). No level teaches it yet.
+
+**To add** (Claude's order: 1, 2 and 5 first, pictures only; 3 with the loans; the rest with the levels that
+answer them).
+1. **Every dead clock stands at a quarter to**: the hotel, the station, the store, the observatory's clock room,
+   the clock department, as MAP11's lobby. One stopped clock is not noticed; after MAP25 it was the same minute
+   everywhere. To check first: what each clock in 1 to 20 shows now.
+2. **The museum's great skeleton** (MAP06): a big skeleton on a plinth in the great hall. After MAP23 (big bones
+   are what a specimen penned THEN leaves) it is one of those. MAP22's museum THEN: the plinth stands empty.
+3. **The lost property office** (MAP05): a shelf of things with tags in the fitters' hand: what the player owes
+   in the loans, where lost things end up. One a slate door leaf: nothing in MAP05, the ten-year door after MAP24.
+4. **The door showroom** (MAP08): a notice that the doors are on trial from the institute, with its mark. Nothing
+   until MAP11; after "the town was the field trial" the sentence was in plain sight.
+5. **The institute's mark on every frame**: a small brass plate, the lobby mosaic's atom and door, on frames from
+   MAP01 on. Decoration for ten levels.
+6. **Bones as a step to a secret** in a map of part 1 or 2: a big skeleton under a ledge with a secret on it.
+   Climbed from the first day, understood after MAP23 (somebody was penned here). Needs kennel.zs's step there.
+7. **The remains in MAP01's pit** (there already): the player's own, if MAP30's end is decided so ("death in the
+   cell leads the same way"). The darkest; waits for MAP30.
+8. **The cinema's posters** (MAP31: six, the town's places as films): a seventh, of a place not yet seen (the
+   machine hall, or Entryway), "coming soon".
+9. **One photograph back on the board of honour**: THEN, in a level of part III, the board is whole; the two
+   missing NOW are seen, and one is of nobody: a frame with a door in it.
+
+**Held back, and why.**
+- More old doors in part 1: MAP03's YELLOW works because it is the only one, and each needs a level THEN.
+- Anything that depends on what the player did in an earlier level (the barons sent to MAP04's kennel, found as
+  bones): levels carry no state to each other, so it would be true for some players only.
