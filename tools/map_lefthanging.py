@@ -41,10 +41,11 @@ Places (NOW's coordinates; x east, y north):
   strongroom (1536, -512, 2048, -16): no way in but frame 104 / 124 in its south
            wall. NOW key 1 and the plasma rifle; THEN the megasphere (a secret)
   hoist bay (2048, 0, 2432, 384) off the hall's east end: a stair up to its top
-           (2048, 384, 2176, 512) at 128, the hoist's shaft (2176, 384, 2304, 512),
+           (2048, 384, 2176, 512) at 80, the hoist's shaft (2176, 384, 2304, 512),
            the gallery (2304, 384, 2560, 704) at 128 beyond it. The landing in the
-           shaft is up (128) THEN and NOW only while the hoist was left up BEFORE;
-           down is a drop. THEN the valve's lever on the gallery's east wall; NOW
+           shaft is up (104: two steps of 24, top to deck to gallery) THEN and NOW
+           only while the hoist was left up BEFORE; down (16) the gallery is 48 over
+           the stair's top across the shaft, and the way back a drop. THEN the valve's lever on the gallery's east wall; NOW
            the rocket launcher (a secret)
   the site BEFORE: yard A (-192, -384, 1024, 1216) with frame 141 standing free
            in its pier (GREEN in it) and pier 142; yard B (1600, -704, 2624,
@@ -94,6 +95,7 @@ CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, VILE, PAIN = 65, 69,
 MOUTH_TAG, HOIST_TAG = 2401, 2402           # the test room's mouth (THEN and NOW); the hoist's landing (all times)
 CISTERN, SUMP = 2410, 2411                  # NOW's basins
 OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before 101, 105, 102, 104
+OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
 MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the mouth follows 141; the hoist BEFORE; the valve THEN
 BRASS_LINE = 2490                           # the brass door's mouth in the test room (the tests)
 A_FRAME = 141
@@ -217,6 +219,7 @@ WET = (1664, 384, 1920, 768)
 WET_LOW = -120                              # five steps down
 STRONG = (1536, -512, 2048, -16)
 GRATE_D = (1760, -512, 1824, -464)
+GRATE_E = (1760, 720, 1824, 768)            # THEN: the pump bay's grate before 123
 
 
 def hall(c):
@@ -232,7 +235,10 @@ def hall(c):
         y1 = WET[1] + 32 * (k - 1)
         c.room((WET[0], y1, WET[2], y1 + 32), floor=-24 * k, ceil=160, wall=CO, ftex=FC, ctex=KC,
                **(tag if k > 1 else {}), **lit)
-    c.room((WET[0], WET[1] + 160, WET[2], WET[3]), floor=WET_LOW, ceil=160, wall=CO, ftex=FC, ctex=KC, **tag, **lit)
+    # THEN the pump bay is an outfall (a grate before 123): with the clocked door in 103 / 123 the cistern NOW runs
+    # out through it into ten years ago and is pumped away there (PLAN.md, "Water goes through the clocked door")
+    grate = [(GRATE_E, dict(ftex=GRATE, id=OUT_E))] if c.then else []
+    fit(c, (WET[0], WET[1] + 160, WET[2], WET[3]), grate, floor=WET_LOW, ceil=160, wall=CO, ftex=FC, ctex=KC, **tag, **lit)
     grate = [(GRATE_D, dict(ftex=GRATE, id=OUT_D))] if c.now else []
     secret = dict(special=1024) if c.then else {}
     fit(c, STRONG, grate, floor=0, ceil=192, wall=AR, ftex=FR, ctex=KA, light=c.light - 8, **secret)
@@ -240,7 +246,7 @@ def hall(c):
 
 t.both(hall)
 frame((800, 576), (864, 576), (0, 1), 102, LA, tags={NOW: OUT_C})
-frame((1760, 768), (1824, 768), (0, 1), 103, CO, floors={NOW: WET_LOW, THEN: WET_LOW}, tags={NOW: CISTERN})
+frame((1760, 768), (1824, 768), (0, 1), 103, CO, floors={NOW: WET_LOW, THEN: WET_LOW}, tags={NOW: CISTERN, THEN: OUT_E})
 frame((1760, -512), (1824, -512), (0, -1), 104, AR, tags={NOW: OUT_D})
 # NOW the wet bay's mouth is barred (a fallen grating): water, sight and shots pass, the player and monsters do not.
 # Frame 103 NOW is entered only through a door in it (the clocked door hung THEN in 123; old GREEN from the sump)
@@ -252,6 +258,8 @@ t.cause(1792, 600, VALVE, 2, basin=CISTERN, depth=96)                  # THEN: t
 for tag, box in ((OUT_A, GRATE_A), (OUT_B, GRATE_B), (OUT_C, GRATE_C), (OUT_D, GRATE_D)):
     W.basin(m, tag, (box[2] - box[0]) * (box[3] - box[1]), 0, floor=0, kind=W.OUTFALL,
             at=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
+W.basin(m, OUT_E, (GRATE_E[2] - GRATE_E[0]) * (GRATE_E[3] - GRATE_E[1]), 0, floor=WET_LOW, kind=W.OUTFALL,
+        at=((GRATE_E[0] + GRATE_E[2]) / 2, OFF[1] + (GRATE_E[1] + GRATE_E[3]) / 2))
 
 # =================================================================================================================
 # 3. THE SUMP (NOW) AND THE STORE (THEN)
@@ -292,7 +300,13 @@ BAY = (2048, 0, 2432, 384)
 STAIR_TOP = (2048, 384, 2176, 512)
 SHAFT = (2176, 384, 2304, 512)
 GALLERY = (2304, 384, 2560, 704)
-UP, DOWN = 128, 16                          # the hoist's deck: up, or a step over the ground
+# The landing rises in steps (2026-11-28; PLAN.md, "MAP24: the hoist's gap could be run across"): the stair's top
+# at 80, the deck up at 104, the gallery at 128. Level with both sides, the 128 of the shaft were run across with the
+# deck down (96 in the air, 6 tics at a run, a fall of 20, within the 24 the player steps up); now, with the deck
+# down, the gallery is 48 over the stair's top across the shaft, which no run reaches
+UP, DOWN = 104, 16                          # the hoist's deck: up, or a step over the ground
+TOP = 80                                    # the stair's top
+GALLERY_Z = 128                             # the gallery
 DECK = dict(ftex="FLAT23", side="SUPPORT3")  # the deck's plate and edge, at every time
 
 
@@ -306,15 +320,16 @@ def hoist(c):
         return
     c.room((BAY[0], BAY[1], BAY[2], 128), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room((2176, 128, BAY[2], BAY[3]), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    for k in range(8):                                                  # the stair, 16 a step, up to 128
-        c.room((2080, 128 + 32 * k, 2176, 160 + 32 * k), floor=16 * (k + 1), ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room((2080, 128, 2176, 224), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    for k in range(5):                                                  # the stair, 16 a step, up to its top at 80
+        c.room((2080, 224 + 32 * k, 2176, 256 + 32 * k), floor=16 * (k + 1), ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room((2048, 128, 2080, 384), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    c.room(STAIR_TOP, floor=UP, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room(STAIR_TOP, floor=TOP, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room(SHAFT, ceil=320, wall=LA, ctex=KA, **landing)                 # the same deck, a landing
     secret = dict(special=1024) if c.now else {}
-    c.room((2304, 384, 2432, 512), floor=UP, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    c.room((2432, 384, 2560, 704), floor=UP, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
-    c.room((2304, 512, 2432, 704), floor=UP, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
+    c.room((2304, 384, 2432, 512), floor=GALLERY_Z, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room((2432, 384, 2560, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
+    c.room((2304, 512, 2432, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
 
 
 t.both(hoist)

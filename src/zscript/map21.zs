@@ -430,6 +430,56 @@ class LongRunTest : EventHandler
 	AjarDoor clocked, shadow, red, blue, green;
 	AjarLongRunDesk desk;
 	int viewN;
+	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
+	// killed THEN by script, and its bones NOW a step, solid
+	Actor bigOne;
+	AjarKennelStep StepAt(Vector2 p)
+	{
+		let it = ThinkerIterator.Create("AjarKennelStep");
+		AjarKennelStep s;
+		while (s = AjarKennelStep(it.Next())) if ((s.pos.xy - p).Length() < 2) return s;
+		return null;
+	}
+	string StepInfo(AjarKennelStep s)
+	{
+		if (!s) return "no step";
+		string who = s.bones && s.bones.who ? "" .. s.bones.who.GetClassName() : "nothing";
+		return String.Format("step at (%.0f,%.0f,%.0f), radius %.0f, height %.0f, solid %d, the bones of a %s", s.pos.x, s.pos.y, s.pos.z, s.radius, s.height, s.bSolid, who);
+	}
+	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
+	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
+	void KillThen(double x, double y)
+	{
+		Vector2 p = (x, y + OFF);
+		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
+	}
+	// its body THEN and its bones NOW gone again (the step goes with its bones)
+	void ClearBones()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(it.Next())) if (c.who == bigOne) gone.Push(c);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+		if (bigOne) { bigOne.ClearCounters(); bigOne.Destroy(); }
+	}
+	string oldAtFirstTic;      // the old doors at the test's first tic (the old door rule: PLAN.md, "The two laws")
+	// the old door rule: frame f holds the old self of d, `years` old, open onto `far`
+	bool OldSelf(int f, AjarDoor d, int years, int far)
+	{
+		let o = F(f) ? F(f).door : null;
+		return o && o.IsOld() && o.oldOf == d && o.oldYears == years && o.args[0] == far;
+	}
+	string OldDoors()
+	{
+		string olds = "";
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next()))
+			if (d.IsOld() && d.frame) olds = olds .. String.Format("%s%s in %d (%d years, onto %d)", olds != "" ? ", " : "", d.Label(), d.frame.args[0], d.oldYears, d.args[0]);
+		return olds;
+	}
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP21"; }
 
@@ -581,6 +631,7 @@ class LongRunTest : EventHandler
 				else if (d.args[1] == 3) green = d;
 			}
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			oldAtFirstTic = OldDoors();
 			let mi = ThinkerIterator.Create("Actor");          // (mode 1's are gone already: ajar.zs)
 			Actor a;
 			while (a = Actor(mi.Next())) if (a.bIsMonster) a.Destroy();
@@ -613,9 +664,17 @@ class LongRunTest : EventHandler
 			Check("beamFoundAtC", Cause(BEAM).setting == 3 && CZ(1672, 2576) > 50 && CZ(1144, 2576) < -39);
 			Check("nowMusicAtStart", th.musicThen == 0);
 			Check("shutterShutAtStart", !desk.started && !desk.running && Shutter() < 1, String.Format("shutter %.0f", Shutter()));
+			// the old door rule (2026-11-28): no colour door hangs THEN at the start, so there is no old door
+			Check("noOldDoorAtTheStart", oldAtFirstTic == "" && OldDoors() == "", oldAtFirstTic);
+			Check("frame104NowTheClockedDoorsAlone", F(104) && F(124) && F(104).args[4] == 6 && F(124).args[4] != 6 && F(103).args[4] == 6 && F(123).args[4] != 6,
+				String.Format("only: 103 %d, 123 %d, 104 %d, 124 %d", F(103).args[4], F(123).args[4], F(104).args[4], F(124).args[4]));
 			Check("greenLeansInBayCellar", green && !green.frame && !green.carried && FZ(green.pos.x, green.pos.y) < -100, green ? String.Format("(%.0f,%.0f)", green.pos.x, green.pos.y) : "no GREEN");
 			Next();
 		}
+		// bones as steps: a HellKnight killed THEN in the lobby, where its own knight stands; its bones NOW a step
+		if (S()) { KillThen(3456, 448); Next(); }
+		if (S()) Wait(10);
+		if (S()) { let s = StepAt((3456, 448)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); Next(); }
 		// the hall is sealed NOW: its one door is bolted on the vestibule's side
 		if (S()) Go(mo, 300, 80);
 		if (S()) Go(mo, 700, 80);
@@ -759,8 +818,10 @@ class LongRunTest : EventHandler
 		// RED swapped in for the clocked door in 128 (THEN): it opens on its far side THEN, the lobby THEN
 		if (S()) Go(mo, 1936, OFF + 1500);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("redSwappedInAt128", h.carried == clocked && F(128).door == red && !F(108).door && red.args[0] == 221
+		if (S()) { Check("redSwappedInAt128", h.carried == clocked && F(128).door == red && red.args[0] == 221
 			&& h.said == "You swap the clocked door for the RED one.", String.Format("RED leads to %d; ", red.args[0]) .. h.said); Next(); }
+		// the old door rule: RED hung THEN in 128 is old RED NOW in 108, forty years, onto RED's far side NOW
+		if (S()) { Check("oldRedNowIn108", OldSelf(108, red, 40, 201), OldDoors()); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("intoLobbyThen", InThen(mo) && mo.pos.x > LX && mo.pos.x < LX + 1024, Where(mo)); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 320);
@@ -777,7 +838,9 @@ class LongRunTest : EventHandler
 		// the clocked door swapped back in for RED: through it NOW, and RED swapped in for it in 108: the lobby NOW
 		if (S()) Go(mo, 1936, OFF + 1500);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("clockedSwappedInAt128", h.carried == red && F(128).door && F(128).door.IsClocked() && F(108).door && F(108).door.IsClocked() && red.args[0] == 201, h.said); Next(); }
+		// (the clocked door swaps in for RED although old RED fills 108: all that fills the twin is RED's own old
+		// self, which comes down with it: "The old door rule, mended")
+		if (S()) { Check("clockedSwappedInAt128", h.carried == red && F(128).door && F(128).door.IsClocked() && F(108).door && F(108).door.IsClocked() && red.args[0] == 201 && OldDoors() == "", h.said); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) Wait(60);
 		if (S()) { Check("heapDown", !InThen(mo) && abs(FZ(2000, 1150) + 112) < 1 && abs(FZ(1872, 1150) + 64) < 1, Where(mo)); Next(); }
@@ -883,7 +946,9 @@ class LongRunTest : EventHandler
 		if (S()) Push(mo, 0, 30);
 		if (S()) Go(mo, 1470, OFF + 480);
 		if (S()) Use(mo, 0);
-		if (S()) { Check("blueHungIn123", F(123).door == blue && blue.args[0] == 222 && !F(103).door, String.Format("BLUE leads to %d; ", blue.args[0]) .. h.said); Next(); }
+		// the old door rule: BLUE hung THEN in 123 is old BLUE NOW in 103, although 103 NOW takes only the clocked
+		// door: an old door is hung by no one (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
+		if (S()) { Check("blueHungIn123", F(123).door == blue && blue.args[0] == 222 && OldSelf(103, blue, 40, 202), String.Format("BLUE leads to %d; ", blue.args[0]) .. h.said .. "; old: " .. OldDoors()); Next(); }
 		if (S()) { secretsWere = level.found_secrets; Next(); }
 		if (S()) Through(mo, 0);
 		if (S()) Wait(10);
@@ -895,6 +960,23 @@ class LongRunTest : EventHandler
 		}
 		if (S()) Through(mo, 270);
 		if (S()) { Check("backFromTheBooth", InThen(mo) && mo.pos.x > 1312 && mo.pos.x < 1504 && mo.pos.y < OFF + 640, Where(mo)); Next(); }
+		// the same in 124 / 104 (104 NOW the clocked door's alone since the two laws): BLUE from 123 to 124 and back
+		if (S()) Go(mo, 1470, OFF + 480);
+		if (S()) Use(mo, 0);
+		if (S()) { Check("tookBlueFrom123", h.carried == blue && !F(123).door && !F(103).door, h.said .. "; old: " .. OldDoors()); Next(); }
+		if (S()) Go(mo, 1376, OFF + 260);
+		if (S()) Go(mo, 1376, OFF + 200);
+		if (S()) Use(mo, 270);
+		if (S()) { Check("blueHungIn124", F(124).door == blue && blue.args[0] == 222 && !h.carried, h.said); Next(); }
+		if (S()) { Check("oldBlueNowIn104ThoughTheClockedDoorsAlone", OldSelf(104, blue, 40, 202) && F(104).args[4] == 6, OldDoors()); Next(); }
+		if (S()) Wait(35);
+		if (S()) Go(mo, 1376, OFF + 200);
+		if (S()) Use(mo, 270);
+		if (S()) { Check("tookBlueFrom124", h.carried == blue && !F(124).door && !F(104).door, h.said .. "; old: " .. OldDoors()); Next(); }
+		if (S()) Go(mo, 1376, OFF + 260);
+		if (S()) Go(mo, 1470, OFF + 480);
+		if (S()) Use(mo, 0);
+		if (S()) { Check("blueBackIn123", F(123).door == blue && OldSelf(103, blue, 40, 202) && !h.carried, h.said); Next(); }
 		// BLUE stays in 123; up the turnstile, empty-handed
 		if (S()) Go(mo, 1340, OFF + 472);
 		if (S()) Push(mo, 180, 30);
@@ -948,22 +1030,14 @@ class LongRunTest : EventHandler
 		if (S()) Use(mo, 180);
 		if (S()) Wait(40);
 		if (S()) Go(mo, 1408, 1312);
-		// GREEN hung NOW (in 104, the corridor's south end): the night room NOW, dead; and back
+		// GREEN at 104, the corridor's south end: since the two laws (2026-11-28) 104 NOW takes only the clocked door,
+		// as 103, so GREEN is refused there. The walk used to hang GREEN in 104 here and visit the night room NOW,
+		// dead (its armour bonuses); now it goes the solver's way: GREEN carried straight to the hall and THEN
 		if (S()) Go(mo, 1408, 260);
 		if (S()) Go(mo, 1376, 200);
+		if (S()) { h.said = ""; Next(); }
 		if (S()) Use(mo, 270);
-		if (S()) { Check("greenHungIn104", F(104).door == green && green.args[0] == 203 && !F(124).door, h.said); Next(); }
-		if (S()) { Check("deadNightRoomBonuses", Bonuses() == 4, String.Format("%d", Bonuses())); Next(); }
-		if (S()) Through(mo, 270);
-		if (S()) { Check("greenNowLeadsToDeadNightRoom", !InThen(mo) && mo.pos.x > 352 && mo.pos.x < 672 && mo.pos.y > 784 && mo.pos.y < 1040, Where(mo)); Next(); }
-		if (S()) Go(mo, 640, 912);
-		if (S()) { Check("deadNightRoomBonusesTaken", Bonuses() == 0, String.Format("%d left", Bonuses())); Next(); }
-		if (S()) Go(mo, 400, 912);
-		if (S()) Through(mo, 180);
-		if (S()) { Check("backFromDeadNightRoom", !InThen(mo) && mo.pos.x > 1312 && mo.pos.x < 1504 && mo.pos.y < 400, Where(mo)); Next(); }
-		if (S()) Go(mo, 1376, 200);
-		if (S()) Use(mo, 270);
-		if (S()) { Check("tookGreenFrom104", h.carried == green && green.args[0] == 203, h.said); Next(); }
+		if (S()) { Check("greenRefusedAt104Now", h.carried == green && !F(104).door && !F(124).door && h.said == "This frame takes only the clocked door.", h.said); Next(); }
 
 		// --- GREEN to the hall THEN, through the shutter into the night room; GREEN in 190; out ---------------
 		if (S()) Go(mo, 1408, 304);
@@ -1276,6 +1350,13 @@ class LongRunTest : EventHandler
 		if (S()) Wait(8);
 		if (S()) { Info(String.Format("running %d", desk.running)); View(mo, "the hall THEN, the clocked door taken: the machine stopped, the shutter shut", 512, OFF + 600, 90); Next(); }
 		if (S()) Wait(129);
+		// --- the two laws (2026-11-28): 104 NOW the clocked door's alone (its trim); BLUE hung THEN in 124 by script,
+		// so its old self hangs NOW in 104 all the same (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
+		if (S()) { HangIn(blue, F(124)); Info(String.Format("old BLUE in 104: %d", F(104).door && F(104).door.IsOld()));
+			View(mo, "the corridor's south end NOW: old BLUE in 104 (BLUE hung THEN in 124), the clocked door's trim", 1376, 320, 270); Next(); }
+		if (S()) Wait(139);
+		if (S()) { View(mo, "old BLUE in 104 NOW, close", 1376, 236, 270, 4); Next(); }
+		if (S()) Wait(139);
 	}
 
 	// === MODE=5: the wall over every frame and far side, from in front, THEN and NOW (PLAN.md, "MAP21: the pocket

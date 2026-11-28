@@ -23037,7 +23037,8 @@ the start; an ambush when key 1 is taken (in the hall, on the way back); in the 
 more come into the hall when the valve is opened. BEFORE: nothing. Weapons: shotgun (the lobby NOW), chaingun
 (the store THEN), super shotgun (the hall NOW), plasma rifle (the strongroom NOW), rocket launcher (the gallery
 NOW, a secret). Company: a monster killed THEN lies as bones NOW (then.zs, as MAP21 and MAP22); bones as steps
-(kennel.zs) stay off here until that law's own task.
+(kennel.zs) stay off here until that law's own task. (Note, 2026-11-28: they are on here since "The two laws in
+MAP21, MAP22 and MAP24 (built 2026-11-28)", at the end.)
 
 **To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; no way to the brass door without the hoist,
 the valve, GREEN left in 144 and GREEN left in 123; yard B only by C10 in 123; the megasphere only by C10 in 144.
@@ -23183,7 +23184,8 @@ goes on to MAP24 with the test off.
 
 **Not done, left for the second version.**
 - The clocked door in 123 / 103 with the cistern full shows water in a dry room's frame (THEN, the pump bay dry,
-  the frame full of the cistern's water standing up).
+  the frame full of the cistern's water standing up). (Mended 2026-11-28 by "Water goes through the clocked door;
+  MAP24's cistern runs out into the pump bay THEN", at the end: the cistern runs out through the door.)
 - A look board for the site; the hall's and the test room's dressing.
 
 ## MAP23: the way out built, BLUE, the press: as decided (2026-11-28, Claude on Fable; to be built)
@@ -23408,6 +23410,231 @@ corpse lies in the crush (its Doom gate keeps off, AjarStockGate.Kept, as before
   secret THEN, as decided.
 - Not tested: the look board's tour (MODE=5) has no view of the new places; the solver's other ways (BLUE THEN
   into the wings, now possible by the mend) are proved by the solver only; difficulty 1 and 2 not played.
+
+## The two laws in MAP21, MAP22 and MAP24: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28): the old door law and bones as steps should hold in every level with two times, "without much
+focus on it in 21-23": the laws work and can be found by the player; the levels' own ideas stay what they are.
+MAP23 has both since its way out was built. This is the rest.
+
+**The old door rule** (`Times(old=True)`, the PUZZLE's `old`; "The old door lab" and "The old door rule, mended").
+- *MAP22*: switched on, nothing mended. Measured on the puzzle as built: 10 door actions (12 without the rule),
+  588,072 states, 0 stuck, nothing lost. The two actions saved are a short cut the law itself gives: RED hangs
+  THEN in the square from the start, so its old self hangs NOW in the square's frame from the first tic and opens
+  the theatre NOW; RED need not be carried across. Allowed (Claude's decision; Vadim can have it shut): it is the
+  law found, not a break, and the way as designed still works.
+- *MAP21*: switched on, one frame mended. With the rule alone 192 states of 3,226,213 are stuck, one family: two
+  colour doors down in the pocket THEN (one in 123, one in hand) while a third hangs NOW in 104, the twin of the
+  pocket's second frame 124: 124 then refuses the door in hand ("a door hangs in this frame at a later time") and
+  nothing is carried up the squeeze. The mend: **104 NOW takes only the clocked door, as 103 NOW does** (124 THEN
+  any door's, as 123), the puzzle's `built_exit(second="clock")`. Measured with the rule on: 16 door actions (as
+  now), 2,377,061 states, 0 stuck, nothing lost. A colour door hung THEN in 123 or 124 still shows as its old self
+  NOW in 103 or 104: an old door is not hung by anyone, the frame's rule is about what the player hangs.
+- In both: every door that hangs THEN at the start has its old self NOW from the first tic. Each is listed and
+  looked at once (a view) when built.
+
+**Bones as steps** (kennel.zs, `AjarKennel`: the bones of a monster of Mass 1000 or more, killed THEN, are a step
+24 high NOW). Switched on in MAP21, MAP22 and MAP24 by the handler alone; no level is changed to use it. Each
+level is scanned for what a step would wrongly give: every rise NOW of more than 24 and no more than 48 beside a
+floor where a big one's bones can lie (anywhere a big monster placed THEN can walk or be led), whose upper side is
+not reached on foot anyway. Where the upper side is behind something the puzzle or a secret counts on, the least
+change that shuts it: the rise made more than 48, or the big ones kept off that floor THEN. A level with no big
+monster THEN has the law on and silent; none is added for its sake.
+
+**Not changed**: the labs THEN and KENNEL; the ways through as designed; the fights.
+
+## The two laws in MAP21, MAP22 and MAP24 (built 2026-11-28)
+
+As decided in the section before this one. Built by Claude on Opus, branch `two-laws`.
+
+**What is built.**
+- *MAP22*: the old door rule on (`Times(old=True)` in tools/map_dayreturn.py, `old=True` in PUZZLE22). Nothing
+  else in the puzzle changed.
+- *MAP21*: the old door rule on (tools/map_longrun.py), and frame 104 NOW takes only the clocked door, as 103 NOW
+  does. 124 THEN takes any door, as 123. In the puzzle: `built_exit(second="clock")` with `old` (tools/puzzle21.py;
+  the old BUILT with any door in 104 is kept as `BUILT_ANY`).
+- *MAP21, MAP22, MAP24*: `AjarKennel` after `AjarThenHandler` in their EventHandlers (src/mapinfo.txt): bones of
+  a big one killed THEN are a step NOW.
+- *MAP22, the depot's gate NOW*: its sill is 56 over the lane instead of 48 (THEN it stays 48). The only mend the
+  scan asked for; see below.
+- *MAP24, the hoist's landing*: in steps, the stair's top at 80, the deck up at 104, the gallery at 128 (a fix
+  asked for in the same task: "MAP24: the hoist's gap could be run across; the landing in steps", below). MAP24's
+  wad changes by it; its proof lines do not.
+- *Water through the clocked door* (water.zs, then.zs; MAP24's pump bay THEN an outfall): a fix asked for in the
+  same task, "Water goes through the clocked door; MAP24's cistern runs out into the pump bay THEN", below.
+- *tools/stepscan.py*: the scan, run against a built package (`python3 tools/stepscan.py build/lab.pk3 MAP21
+  MAP22 MAP24` in the ajar-tools image).
+
+**The proofs.**
+- MAP22: solvable in 10 door actions, 588,072 states, 0 stuck, nothing lost (main: 12, 761,148). Its other proofs,
+  all still solvable in 10 with nothing lost: the theatre with no way out but RED 526,102 states (main 12,
+  677,778); without frame 102 180,323 (12, 258,116); without 123 341,704 (12, 496,340); without 106 180,233 (12,
+  258,026); without 104 180,323 (12, 258,116). None of them was a "needed" proof, and none of them now fails.
+- MAP21: solvable in 16 door actions, 2,377,061 states, 0 stuck, nothing lost (main: 16, 2,657,941). With the old
+  rule and 104 still any door's: 16 actions, 3,226,213 states, 192 stuck (two families of 96, the pocket's: the
+  one in the section before). The causes are still needed: the valve frozen gives no solution (592,757 states;
+  main 662,541), the belt frozen none (46,629; 60,709), the beam frozen none (45,765; 39,557). The vestibule is
+  still needed: without its bolted doors no solution (1,918,501; 2,001,485).
+
+**Old selves at the start.**
+- MAP21: none. No colour door hangs THEN at the start.
+- MAP22: old RED NOW in 101, 40 years, open onto 201 (the theatre NOW): RED hangs THEN in 121 from the start.
+  Old RED is rusted to its frame; through it the theatre NOW.
+- MAP24 (on before this task): old GREEN THEN in 121 (10 years) and NOW in 101 (50 years), from GREEN hung BEFORE
+  in 141.
+
+**The walks (MODE=1).**
+- MAP22: every step of the way as designed is legal under the rule. Old YELLOW in 106 NOW, from YELLOW hung in
+  126, is now checked as an old self. While RED hangs THEN in 121 the checks find old RED NOW in 101; once RED is
+  taken from 121, 101 is empty again.
+- MAP21: the RED and BLUE steps are legal (old RED NOW in 108 from RED in 128, old BLUE NOW in 103 from BLUE in
+  123). GREEN hung NOW in 104 is not: 104 now refuses it. That stretch is now the solver's way: GREEN carried
+  straight to the hall THEN; the visit to the dead night room NOW through GREEN in 104 is gone. The walk instead
+  hangs BLUE THEN in 124 (its old self NOW in 104, though 104 takes only the clocked door), takes it back to 123,
+  and has 104 refuse GREEN.
+
+**Bones as steps: the scan.** For each level: the big ones THEN (Mass 1000 or more) by skill, every floor they
+can walk on or be led onto THEN (monster-blocking lines, steps of 24, headroom, doors they open, the times joined
+by portals), and every rise NOW of more than 24 and no more than 48 beside such a floor. For each rise it says
+whether a line blocks the player there anyway, whether the upper side is reached on foot from the lower anyway,
+and what the upper side gives on foot that the lower does not (sectors, things, frames and specials, secrets).
+- *MAP21*: one HellKnight THEN, the lobby's (its ambush, all skills). Every rise harmless: the hall's desk box
+  (40; on top only the desk's panel, which is used from the floor), the vestibule's and the pit's stairs and the
+  heap's steps (on foot anyway), the lobby's reception desk (40) and the cloakroom's counter (48; nothing on top).
+- *MAP22*: 13 big ones THEN (10 HellKnights, 2 Barons and a Mancubus, the bearers; 9 at skill 1, 11 at 2, 13 at
+  3 and up). Harmless: the kiosk's and the PINK store's bars (a line blocks the player; behind them the two
+  secrets), the depot's bench (48 to 96), the theatre's seats (28 and 40), the pit to the stage door's ledge (48;
+  the theatre NOW is reached anyway, by old RED), the museum's cases (40; nothing on them), the museum cellar's
+  crates (48). Not harmless: the depot's gate NOW, 48 over the lane. Bones in the lane NOW would let the player
+  into the depot NOW, YELLOW's far side with its company and the cache's secret, without YELLOW. Mended: the
+  gate's sill NOW is 8 higher, 56 over the lane (32 over the bones). The lane and the depot play as before.
+- *MAP24*: one HellKnight THEN, at the hall's east end (the valve's ambush, skills 3 and up). The sump's broken
+  stair and the hoist bay's stair are on foot anyway. Nothing mended.
+
+**Tests.**
+- MAP22 MODE=1: old RED NOW in 101 from the first tic, and the only old door then; old RED rusted; through it
+  the theatre NOW. A HellKnight killed THEN by script in the lane: its bones NOW a step, solid; the player stands
+  on it and cannot get up into the gate.
+- MAP21 MODE=1: no old door at the start; 104 and 103 NOW the clocked door's only, 124 and 123 not; old RED NOW
+  in 108; BLUE in 124 THEN and old BLUE NOW in 104; GREEN refused at 104 NOW. A HellKnight killed THEN by script
+  where the lobby's knight stands: its bones NOW a step, solid.
+- MAP24 MODE=2: the same step, in the hall.
+- Views: MAP22 MODE=3 ends with old RED in 101 close; MAP21 MODE=3 ends with the corridor's south end NOW and old
+  BLUE in 104 close.
+
+**What reads badly** (from the views, looked at by Claude on Fable).
+- *MAP21, old BLUE NOW in 104* (views 62 and 63): the frame's trim says "the clocked door's only" and has just
+  refused GREEN, and yet a colour door hangs in it, peeling and rusted, with a dark room behind (BLUE's far side
+  NOW, unlit). It is the law (a door hung THEN fills its twin NOW whatever the twin's trim), and it is off the
+  solver's way, but a player who meets it may read it as a fault. Left as it is: Vadim asked for the law to work in
+  MAP21 without a focus on it.
+- *MAP22, old RED NOW in 101* (view 69): reads well, the theatre NOW bright through the rusted door from the first
+  minute. It is also the short cut said above (10 door actions instead of 12): the theatre is open from the square
+  NOW at once. Allowed by Claude's decision; to shut it, 101 NOW would take the clocked door only, as MAP21's 104.
+- *MAP24, the cistern running out* (views 19 and 20): from the pump bay THEN the water shows in the doorway as a
+  dark band up to its level, standing, not pouring: nothing moves at the door, the running is heard only. After it
+  has run out the doorway is dry from both sides (views 21 and 22).
+- *MAP24, the stair's top with the deck down* (view 10, re-aimed): the gallery's edge stands a clear step and a
+  half over the eye's floor across the shaft, the valve's lever beyond it. Reads as "not from here".
+
+**The whole round on the finished branch** (headless, one run at a time, the package built outside the worktree):
+MAP24 MODE=1 `checks=44 failed=0`, `levelExited=1`; MODE=2 `checks=63 failed=0`; MODE=3 29 views. MAP21 MODE=1
+`checks=89 failed=0`, `levelExited=1`; MODE=2 14, MODE=4 20, MODE=9 50, none failed; MODE=3 64 views. MAP22 MODE=1
+`checks=105 failed=0`, `levelExited=1`; MODE=2 14; MODE=3 70 views. MAP23 MODE=1 three runs, each `checks=63
+failed=0`, `levelExited=1`; MODE=2 47. MAP20 MODE=1 `checks=90 failed=0`, `levelExited=1`. The labs: KENNEL 30 and
+44, THEN 45, BEFORE 42 and 32, WATER 10 and 8, none failed. Against main's package only MAP21, MAP22 and MAP24
+(their wads and tests), mapinfo.txt, then.zs and water.zs differ.
+
+**Again after merging main** (the old YELLOW in MAP03, the nailer out): the proofs the same; MAP24 MODE=1 and 2,
+MAP21 MODE=1, MAP22 MODE=1, KENNEL, THEN, BEFORE, WATER 1 and 2 and MAP03 MODE=3 (`oldYellowDone=1 checks=12
+failed=0`) as above. MAP23 MODE=1, a level this branch does not touch: one run of three `failed=1`,
+`guardsShutIn=0 gate 128.0` (the pen's gate still fully open 100 tics after the lever; a baron stood at the
+gateway when it was pulled, so the gate probably bounced: a reading of the log, not shown), the level still left
+by its way out; the two runs after it `checks=63 failed=0`. A second check of that walk that rests on where the
+guards stand, beside `guardsAreBonesNow`.
+
+**Known, left for the next task**: `AjarWaterHandler.DrainSill` takes the highest sill when a held basin is linked
+with several outfalls at once; it should take the lowest. No level has that case yet (MAP24's built way out will:
+the night room's grate).
+
+## MAP24: the hoist's gap could be run across; the landing in steps (2026-11-28)
+
+**Vadim's report** (playing MAP24): the hoist's gap can be run across with the hoist down.
+
+**The measure.** The stair's top (2048, 384, 2176, 512) stood at 128, the shaft (2176..2304) 128 wide with the deck
+down at 16, and the gallery beyond at 128, level with the top. The player's box is 32 wide, so only 96 are crossed
+in the air: at a run that is 6 tics and a fall of about 20, within the 24 the player steps up. So the gallery THEN
+(the valve) and NOW (the secret) were reached without the hoist, and the proof line "no way without the hoist" did
+not hold in the engine. Measured with the new runs (below) against the old landing: all four runs, NOW and THEN,
+straight and diagonal, end on the gallery at 128.
+
+**The fix (decided): the landing rises in steps.** The stair's top at 80 (the stair 5 steps of 16 instead of 8;
+its foot moved 96 north, the bay floor at 0 where its first three steps stood, 96 of clear way beside it), the
+deck UP at 104 (DOWN stays 16; the same at all three times, BEFORE too), the gallery at 128, nothing of the
+gallery moved. With the deck up: 80 to 104 to 128, two steps of 24. With the deck down: 48 up across the gap,
+which no run reaches, and a 24-high step of bones on the top does not help either (the player falls while
+crossing). The way back (gallery to the top) stays a drop. tools/puzzle24.py is not changed, nor are MAP24's
+proof lines.
+
+**Tests** (MAP24 MODE=2). The deck's heights now 104 up (`hoistUp` in MODE=1, `landingAtAllThreeTimes`). New:
+the speeds a long run reaches are measured first in the hall (15.06 a tic running, 19.29 running and strafing);
+with the hoist down, NOW and THEN, the player starts at the back of the top at that speed, running straight at the
+gallery, then running and strafing on the diagonal along the same line (the fastest a player goes): each ends in
+the shaft at 16 (`runAcrossTheShaftNowFails`, `diagonalRunAcrossTheShaftNowFails`, and THEN). The stair's top is
+too short to come up to speed on, so a run started from rest proves nothing: from rest even the old landing was
+not crossed. With the hoist up the player walks top, deck and gallery (`stairTopDeckGalleryInTwoSteps`).
+The MODE=1 walk reaches the exit.
+
+**Other gaps and drops in MAP24** that a missing walk in tools/puzzle24.py rests on:
+- the sump's ledge (key 2): 352 from the stair, 416 from the landing, and 16 under the landing: no. Run at
+  already in MODE=2 (off the landing, from the stair's top and foot).
+- the wet bay NOW: a blocking line of bars across its mouth: a wall, not a gap. Walked and run at in MODE=2.
+- the two yards BEFORE: between them the dig (576 wide, its floor at -160) behind blocking railings on both
+  sides, and the old building, a solid block: walls.
+- the strongroom: walls on every side, frame 104 / 124 its only way in.
+- the gallery and the ledge back to the hall: drops, as the puzzle has them.
+None is under 256 wide with its far side within 24 of the near one, so no other run was needed.
+
+**Views** (MODE=3): the stair's top THEN with the deck down, and with it up.
+
+## Water goes through the clocked door; MAP24's cistern runs out into the pump bay THEN (2026-11-28)
+
+**Vadim's report** (playing MAP24): with the clocked door hung in the full cistern, 103 / 123, a wall of water
+stood in the door before the dry pump bay THEN.
+
+**The law.** Water goes through any hung door that joins two basins, the clocked door too. `water.zs` `Links()`
+links the basin at the clocked door's frame (the clocked door or the ten-year door, from the door itself, not
+also from its shadow) with the basin at its twin frame's line, where its shadow hangs. The clocked door is a Pair
+whose second leaf is its shadow, so it was linked before too, from the leaf in the lower-numbered frame; what
+changes is only which leaf makes the link (the door itself) and that the twin frame is kept (`linkG`) so the
+water runs audibly at both frames (`Running`). Where either side is no basin there is no link, as before: MAP21's
+basin is NOW's only and none of its frames' twins is a basin; the labs have no clocked door.
+
+**The held basin's rule** (`then.zs`, `WaterWant`). The cistern is held by the valve's cause: its level is the
+cause's, never a flow's. Now, while a held basin is linked this tic with an OUTFALL basin, the cause wants for it
+the higher of its floor and that door's sill on its side (never above the setting's own level), instead of the
+setting's level. It sinks there at the cause's own pace (96 in 64 tics, as the valve fills it) and, once the link
+is gone, rises again to the setting's level at the same pace. Linked with a NORMAL basin (old GREEN in 103 and the
+sump) it keeps the setting's level and the sump fills, as before. `AjarWaterHandler.DrainSill` gives the sill.
+
+**MAP24** (tools/map_lefthanging.py): the pump bay THEN, the wet bay's bottom where frame 123 stands, has a grate
+before 123 (1760, 720, 1824, 768) and is an OUTFALL basin of its own (tag 2416, with 123's recess), as the outfall
+rooms NOW are: the pumps run THEN. With the clocked door in 103 / 123 and the valve open, the cistern NOW runs out
+through the door into ten years ago and is pumped away there. tools/puzzle24.py is not changed (the cistern is
+full whenever the clocked door is not in 103), nor are MAP24's proof lines.
+
+**Tests** (MAP24 MODE=2). The old measure (the clocked door in 123 / 103 with the cistern full: the player arrived
+NOW at -94 under water, "Nothing flows THEN") is replaced: with the valve open and the clocked door hung in 123,
+the cistern sinks to its floor (-120) in 63 tics, water running at 123 and 103 meanwhile
+(`cisternRunsOutThroughTheClockedDoor`); the pump bay THEN stays dry (`pumpBayStaysDryThen`); a player who walks
+through arrives NOW on the cistern's dry floor, waterlevel 0 (`throughTheClockedDoorOntoADryFloorNow`); the
+clocked door taken down, the cistern is back at 96 in 63 tics (`cisternFullAgain`). The ten-year door hung in 123
+(its shadow BEFORE in 143, yard B no basin): no link, the cistern stays full (`tenYearIn123NoLink`). GREEN left
+THEN in 123 still fills the sump (the existing checks, unchanged). The tests run with -nosound, so the running water
+is checked as the link the sound plays by (more than 32 a tic at both frames).
+
+**Views** (MODE=3): the pump bay THEN at the clocked door in 123 while the cistern runs out (held half way for the
+view) and after; from the cistern's top step NOW the same two.
 
 ## Music: the theme through the game; five ambient ones for MAP01, five epic ones for the end (2026-11-28)
 

@@ -50,14 +50,52 @@ class LeftHangingTest : EventHandler
 	const OFF = 8192;
 	const WALKKEY = 0x1900;
 	const RUNKEY = 0x3200;
+	const SIDERUNKEY = 0x2800;     // strafing at a run (sidemove, right)
 	const MOUTH = 11; const HOIST = 12; const VALVE = 13;
-	const CISTERN = 2410; const SUMP = 2411;
+	const CISTERN = 2410; const SUMP = 2411; const OUT_E = 2416;     // OUT_E: the pump bay THEN, an outfall
 	const BOTTOM = -128;
+	// the hoist (map_lefthanging.py; since 2026-11-28 the landing rises in steps): the stair's top, the deck down and
+	// up, the gallery
+	const STAIRTOP_Z = 80; const DECK_DOWN = 16; const DECK_UP = 104; const GALLERY_Z = 128;
 	int tic, cur, tt;
 	int checks, fails, cleared;
 	AjarHandler h;
 	AjarThenHandler th;
 	AjarDoor clocked, shadow, ten, tenShadow, green;
+	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
+	// killed THEN by script, and its bones NOW a step, solid
+	Actor bigOne;
+	AjarKennelStep StepAt(Vector2 p)
+	{
+		let it = ThinkerIterator.Create("AjarKennelStep");
+		AjarKennelStep s;
+		while (s = AjarKennelStep(it.Next())) if ((s.pos.xy - p).Length() < 2) return s;
+		return null;
+	}
+	string StepInfo(AjarKennelStep s)
+	{
+		if (!s) return "no step";
+		string who = s.bones && s.bones.who ? "" .. s.bones.who.GetClassName() : "nothing";
+		return String.Format("step at (%.0f,%.0f,%.0f), radius %.0f, height %.0f, solid %d, the bones of a %s", s.pos.x, s.pos.y, s.pos.z, s.radius, s.height, s.bSolid, who);
+	}
+	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
+	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
+	void KillThen(double x, double y)
+	{
+		Vector2 p = (x, y + OFF);
+		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
+	}
+	// its body THEN and its bones NOW gone again (the step goes with its bones)
+	void ClearBones()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(it.Next())) if (c.who == bigOne) gone.Push(c);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+		if (bigOne) { bigOne.ClearCounters(); bigOne.Destroy(); }
+	}
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP24"; }
 
@@ -180,11 +218,11 @@ class LeftHangingTest : EventHandler
 	}
 
 	// --- the player's controls, as beforetest.zs ------------------------------------------------------------------
-	int fwd;
+	int fwd, strafe;
 	uint btn;
 	Vector2 walkGoal;
 	bool walking;
-	void Keys(int f = 0, uint b = 0) { fwd = f; btn = b; }
+	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; strafe = s; }
 	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
@@ -196,8 +234,9 @@ class LeftHangingTest : EventHandler
 			if (d.Length() < 6) { walking = false; Keys(); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 		}
-		if (!(fwd || btn)) return;
+		if (!(fwd || btn || strafe)) return;
 		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.sidemove = strafe;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
 	}
@@ -339,7 +378,7 @@ class LeftHangingTest : EventHandler
 		if (At()) Through(mo, 1792, OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardBAgain", InBox(mo, 2, 1600, -704, 2624, 1216), Where(mo)); }
 		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
-		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == 128 && FZ(2240, OFF + 448) == 128 && FZ(2240, 2 * OFF + 448) == 128,
+		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
 			String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		if (At()) Check("ambushAtKey1", ToCome(1) == 0, String.Format("%d to come, %d tics after key 1", ToCome(1), tic - key1At));
 		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
@@ -407,7 +446,27 @@ class LeftHangingTest : EventHandler
 	}
 
 	// === MODE=2: the rules ===========================================================================================
-	int drainAt;
+	int drainAt, heard;
+	const CISTERN_FLOOR = -120;
+	string PumpBay() { let b = Basin(OUT_E); return b ? (b.Wet() ? String.Format("wet %.1f", b.w) : "dry") : "no basin"; }
+	// a link this tic made by the door in frame f, its twin frame g, that runs enough to be heard at both
+	// (water.zs, Running: more than 32 a tic; the tests run with -nosound, so the link is what is checked)
+	bool RunningAt(int f, int g)
+	{
+		let wh = AjarWaterHandler.Get();
+		if (wh) for (int i = 0; i < wh.linkF.Size(); i++) if (wh.linkF[i] == F(f) && wh.linkG[i] == F(g) && abs(wh.linkQ[i]) > 32) return true;
+		return false;
+	}
+	// this tic's links of the basin tagged tag
+	int LinkCount(int tag)
+	{
+		let wh = AjarWaterHandler.Get();
+		int n = 0;
+		if (wh) for (int i = 0; i < wh.linkA.Size(); i++) if (wh.linkA[i].Tag() == tag || wh.linkB[i].Tag() == tag) n++;
+		return n;
+	}
+	int onDeck;
+	double runV, diagV;        // the speeds a long run reaches, straight and with strafing (measured in the hall)
 	void Rules(Actor mo)
 	{
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
@@ -418,6 +477,9 @@ class LeftHangingTest : EventHandler
 			Check("causesAtTheStart", Cause(MOUTH).setting == 1 && Cause(HOIST).setting == 0 && Cause(VALVE).setting == 0 && FZ(2240, 448) == 16 && FZ(2240, OFF + 448) == 16 && FZ(2240, 2 * OFF + 448) == 16,
 				MouthInfo() .. String.Format("; landing %.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		}
+		// bones as steps: a HellKnight killed THEN in the hall (where the valve's knight comes); its bones NOW a step
+		if (At()) KillThen(1300, 200);
+		if (Seg(10) && tt == 9) { let s = StepAt((1300, 200)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); }
 		// rusted, NOW and THEN
 		if (At()) Use(mo, 320, 870, 90);
 		if (At()) Check("rustedNow", Said("Rusted to its frame.") && !h.carried, h.said);
@@ -514,13 +576,34 @@ class LeftHangingTest : EventHandler
 		// GREEN taken from 123: the sump keeps its water (water.zs keeps no history)
 		if (At()) ScriptUnhang(green);
 		if (Seg(70) && tt == 69) Check("theSumpKeepsItsWater", OldCount() == 0 && abs(sump.w - (BOTTOM + 96)) < 0.6, Water());
-		// the clocked door in 123 with the cistern full NOW: what the pump bay THEN sees (measured, nothing to pass)
-		if (At()) { PutBack(green); ScriptHang(clocked, 123); Pose(mo, 1792, OFF + 640, 90); }
-		if (Seg(35) && tt == 34) Info(String.Format("the clocked door in 123/103, the cistern full: THEN at the pump bay waterlevel %d; %s", mo.waterlevel, Water()));
+		// water goes through the clocked door (PLAN.md, "Water goes through the clocked door", 2026-11-28): hung in
+		// 123 / 103 with the valve open, the cistern NOW runs out through it into the pump bay THEN, an outfall,
+		// within the cause's time (64 tics), the door's water running at both frames; the pump bay stays dry
+		if (At()) { PutBack(green); ScriptHang(clocked, 123); h.carried = null; Pose(mo, 1792, OFF + 600, 90); drainAt = -1; heard = 0; }
+		if (Seg(70))
+		{
+			if (drainAt < 0 && !cistern.Wet()) drainAt = tt;
+			if (tt < 40 && RunningAt(123, 103)) heard++;
+			if (tt == 20) Info(String.Format("t+20 %s; pump bay THEN %s", Water(), PumpBay()));
+			if (tt == 69) Check("cisternRunsOutThroughTheClockedDoor", clocked.frame == F(123) && shadow.frame == F(103) && !cistern.Wet() && abs(cistern.w - CISTERN_FLOOR) < 0.01 && drainAt >= 0 && drainAt <= 66 && heard > 0,
+				String.Format("dry in %d tics, water running at 123 and 103 for %d of its first 40 tics; %s", drainAt, heard, Water()));
+		}
+		if (Seg(3) && tt == 2) Check("pumpBayStaysDryThen", mo.waterlevel == 0 && TimeOf(mo) == AjarThen.T_THEN && PumpBay() == "dry", String.Format("waterlevel %d; pump bay %s", mo.waterlevel, PumpBay()));
 		if (At()) Pose(mo, 1792, OFF + 718, 90);
 		if (Seg(30)) Keys(WALKKEY);
-		if (At()) { Keys(); Info(String.Format("walked from THEN through the clocked door in 123 into the full cistern: %s, waterlevel %d", Where(mo), mo.waterlevel)); }
-		if (At()) Check("cisternStaysFull", abs(cistern.w + 24) < 0.01, Water());
+		if (At()) { Keys(); Check("throughTheClockedDoorOntoADryFloorNow", InBox(mo, 0, 1664, 384, 1920, 768) && mo.waterlevel == 0 && abs(mo.pos.z - CISTERN_FLOOR) < 1, Where(mo) .. String.Format(", waterlevel %d", mo.waterlevel)); }
+		// the clocked door taken down again: the cistern back at 96 in the same time
+		if (At()) { Pose(mo, 1184, 420, 90); PutBack(clocked); fullAt = -1; }
+		if (Seg(70))
+		{
+			if (fullAt < 0 && abs(cistern.w + 24) < 0.01) fullAt = tt;
+			if (tt == 69) Check("cisternFullAgain", abs(cistern.w + 24) < 0.01 && fullAt >= 0 && fullAt <= 66, String.Format("full in %d tics; %s", fullAt, Water()));
+		}
+		// the ten-year door in 123 (THEN to BEFORE: yard B is no basin): no link, the cistern stays full
+		if (At()) ScriptHang(ten, 123);
+		if (Seg(70) && tt == 69) Check("tenYearIn123NoLink", ten.frame == F(123) && tenShadow.frame == F(143) && abs(cistern.w + 24) < 0.01 && LinkCount(cistern.Tag()) == 0,
+			String.Format("links %d; %s", LinkCount(cistern.Tag()), Water()));
+		if (At()) ScriptHang(ten, 122);
 		// drained: GREEN hung THEN in 125 (by script), old GREEN NOW in 105, the lobby's outfall room
 		if (At()) { PutBack(clocked); ScriptHang(green, 125); drainAt = -1; }
 		if (Seg(1050))
@@ -547,15 +630,43 @@ class LeftHangingTest : EventHandler
 		// the hoist: down, the landing a drop; its lever BEFORE (dead THEN and NOW); up, the landing at all times
 		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); }
 		if (Seg(80) && tt == 79) { walking = false; Keys(); Check("noLandingWhileDown", mo.pos.x < 2310 && mo.pos.z < 17, Where(mo)); }
+		// the hoist down, NOW and THEN: from the back of the stair's top straight at the gallery, at a run, then
+		// running and strafing at once on the diagonal (the fastest a player goes): into the shaft, never onto the
+		// gallery (before 2026-11-28 both sides stood at 128 and a run crossed the 128 of the shaft). The stair's top
+		// is too short to come up to speed on, so each run starts at the speed a long run reaches (measured first,
+		// in the hall): as if the player had come onto the top already running flat out
+		if (At()) { Pose(mo, 700, 200, 0); Keys(RUNKEY); }
+		if (Seg(60) && tt == 59) { runV = mo.vel.xy.Length(); Keys(); }
+		if (At()) { Pose(mo, 700, 200, VectorAngle(RUNKEY, SIDERUNKEY)); Keys(RUNKEY, 0, SIDERUNKEY); }
+		if (Seg(60) && tt == 59) { diagV = mo.vel.xy.Length(); Keys(); Info(String.Format("flat out: running %.2f a tic, running and strafing %.2f", runV, diagV)); }
+		for (int t = 0; t < 2; t++)
+		{
+			if (At())
+			{
+				Check(t ? "stairTopThen" : "stairTopNow", Cause(HOIST).setting == 0 && FZ(2112, t * OFF + 448) == STAIRTOP_Z && FZ(2240, t * OFF + 448) == DECK_DOWN && FZ(2400, t * OFF + 448) == GALLERY_Z,
+					String.Format("top %.0f, deck %.0f, gallery %.0f", FZ(2112, t * OFF + 448), FZ(2240, t * OFF + 448), FZ(2400, t * OFF + 448)));
+				Pose(mo, 2066, t * OFF + 448, 0);
+				mo.vel = (runV, 0, 0);
+				Keys(RUNKEY);
+			}
+			if (Seg(70) && tt == 69) { Keys(); Check(t ? "runAcrossTheShaftThenFails" : "runAcrossTheShaftNowFails", InBox(mo, t, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_DOWN) < 1, Where(mo)); }
+			if (At()) { Pose(mo, 2066, t * OFF + 448, VectorAngle(RUNKEY, SIDERUNKEY)); mo.vel = (diagV, 0, 0); Keys(RUNKEY, 0, SIDERUNKEY); }
+			if (Seg(70) && tt == 69) { Keys(); Check(t ? "diagonalRunAcrossTheShaftThenFails" : "diagonalRunAcrossTheShaftNowFails", InBox(mo, t, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_DOWN) < 1, Where(mo)); }
+		}
 		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
 		if (Seg(90))
 		{
 			if (tt == 0) Check("hoistLeverBefore", Cause(HOIST).setting == 1);
-			if (tt == 89) Check("landingAtAllThreeTimes", FZ(2240, 448) == 128 && FZ(2240, OFF + 448) == 128 && FZ(2240, 2 * OFF + 448) == 128,
+			if (tt == 89) Check("landingAtAllThreeTimes", FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
 				String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		}
-		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); }
-		if (Seg(80) && tt == 79) Check("acrossTheLandingNow", InBox(mo, 0, 2304, 384, 2560, 704) && abs(mo.pos.z - 128) < 1 && mo.FindInventory("RocketLauncher") == null, Where(mo));
+		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); onDeck = 0; }
+		if (Seg(80))
+		{
+			if (InBox(mo, 0, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_UP) < 1) onDeck++;
+			if (tt == 79) Check("stairTopDeckGalleryInTwoSteps", onDeck > 0 && abs(mo.pos.z - GALLERY_Z) < 1, String.Format("%d tics on the deck at %d", onDeck, DECK_UP));
+		}
+		if (At()) Check("acrossTheLandingNow", InBox(mo, 0, 2304, 384, 2560, 704) && abs(mo.pos.z - 128) < 1 && mo.FindInventory("RocketLauncher") == null, Where(mo));
 		if (At()) WalkTo(2496, 640);
 		if (Seg(50) && tt == 49) Check("rocketLauncherNow", mo.FindInventory("RocketLauncher") != null, Where(mo));
 		if (At()) { Set(VALVE, 0); Use(mo, 2530, 608, 0); }
@@ -578,7 +689,7 @@ class LeftHangingTest : EventHandler
 	}
 	void Views(Actor mo)
 	{
-		let sump = Basin(SUMP);
+		let sump = Basin(SUMP), cistern = Basin(CISTERN);
 		if (Seg(15)) {}
 		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; }
 		if (At()) View(mo, "the start NOW: through the test room's mouth, old GREEN in 101 under its lamp", 320, 96, 90);
@@ -601,7 +712,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "yard B BEFORE from 143: the hoist's gantry and deck (down), its lever on its post", 1792, 2 * OFF + 700, 330);
 		if (Seg(69)) {}
+		if (At()) View(mo, "the stair's top THEN at its edge, the deck down: the shaft below, the gallery 48 over the top across it, the valve's lever beyond", 2150, OFF + 448, 16, 14);
+		if (Seg(69)) {}
 		if (At()) { Set(HOIST, 1); View(mo, "yard B BEFORE: the deck up (the lever pulled)", 1880, 2 * OFF + 300, 20); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the stair's top THEN at its edge, the deck up: top 80, deck 104, gallery 128, two steps of 24", 2150, OFF + 448, 16, 14);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hoist bay NOW: the same deck, a landing", 2100, 250, 60, -5);
 		if (Seg(69)) {}
@@ -615,7 +730,15 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the pump bay THEN, dry: GREEN in 123", 1792, OFF + 420, 90, 10);
 		if (Seg(69)) {}
-		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; View(mo, "the pump bay THEN: the clocked door in 123, the cistern full NOW (left for the second version)", 1792, OFF + 600, 90); }
+		// water through the clocked door: the cistern NOW running out into the pump bay THEN (held half way for the
+		// two views while it runs), and after
+		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; cistern.w = CISTERN_FLOOR + 48; View(mo, "the pump bay THEN: the clocked door in 123, the cistern NOW running out through it (held half way)", 1792, OFF + 600, 90); }
+		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
+		if (At()) { cistern.w = CISTERN_FLOOR + 48; View(mo, "the cistern NOW from its top step: running out through the clocked door in 103 (held half way)", 1792, 400, 90, 10); }
+		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
+		if (At()) { cistern.w = CISTERN_FLOOR; View(mo, "the pump bay THEN after: the clocked door in 123, the cistern NOW beyond it dry", 1792, OFF + 600, 90); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the cistern NOW after, from its top step: dry, the clocked door in 103", 1792, 400, 90, 10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the store THEN (GREEN's far side 223)", 1300, OFF + 600, 90);
 		if (Seg(69)) {}

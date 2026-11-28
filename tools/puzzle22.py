@@ -87,6 +87,7 @@ F3B = 106                                       # door 3 of the 20, at the other
 
 PUZZLE22 = dict(
     start="sqT", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
+    old=True,                                   # the old door rule (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
     frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N",
             F2 + THEN_ID: "sqT", F7 + THEN_ID: "sqT", F4 + THEN_ID: "sqT", F5 + THEN_ID: "lineE",
             F3B + THEN_ID: "stop2T", F6: "sqT", HOME: "lineE"},

@@ -409,7 +409,14 @@ SPATIAL = spatial()                             # colour doors by time: 13 door 
 # ... and the way out built by the player: 16 door actions, 2657941 states, 0 stuck, nothing lost, each cause and
 # the vestibule needed (about a quarter of an hour to solve). Without the second pocket frame (104/124) 1024
 # stuck: two colour doors down in the pocket then, one in 123 and one in hand, and no way up with a door.
-BUILT = built_exit(second="any")
+BUILT_ANY = built_exit(second="any")             # (as built until 2026-11-28, the rule off)
+BUILT_ANY["complete"] = True
+# The two laws (2026-11-28; PLAN.md, "The two laws in MAP21, MAP22 and MAP24"): the old door rule on, and 104 NOW
+# the clocked door's alone, as 103 (124 THEN any door's, as 123). With the rule alone (second="any") 192 stuck of
+# 3,226,213 states: two colour doors down in the pocket THEN (one in 123, one in hand) while a third hangs NOW in
+# 104, so 124 refuses the door in hand. Mended: 16 door actions, 2,377,061 states, 0 stuck, nothing lost.
+BUILT = built_exit(second="clock")
+BUILT["old"] = True
 BUILT["complete"] = True
 
 

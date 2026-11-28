@@ -416,7 +416,7 @@ map MAP20 "High Water"
 	EventHandlers = "AjarWaterHandler", "HighWaterTest"
 }
 
-// Act 3, level 1 (tools/map_longrun.py, src/zscript/map21.zs): then and now. The music follows the time:
+// Act 3, level 1 (tools/map_longrun.py, src/zscript/map21.zs; kennel.zs, bones as steps): then and now. The music follows the time:
 // AjarThenHandler plays AJM_AFTR then, this level's own now. Ajar's MAP21 hides Doom II's map of that name.
 map MAP21 "In the Long Run"
 {
@@ -425,10 +425,10 @@ map MAP21 "In the Long Run"
 	nojump
 	nocrouch
 	music = "AJM_LUGG"
-	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "AjarLongRun", "LongRunTest", "LongRunLookViews", "ClockDoorLookViews"
+	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "AjarKennel", "AjarLongRun", "LongRunTest", "LongRunLookViews", "ClockDoorLookViews"
 }
 
-// Act 3, level 2 (tools/map_dayreturn.py, src/zscript/map22.zs): MAP10's square then, by day, and now. The music
+// Act 3, level 2 (tools/map_dayreturn.py, src/zscript/map22.zs; kennel.zs, bones as steps): MAP10's square then, by day, and now. The music
 // follows the time: AjarThenHandler plays the level's own piece then (AJM_EMY4 in peace, AJM_EMY5 after the turn:
 // map22.zs names them), this one now. The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
 // Ajar's MAP22 hides Doom II's map of that name (the Doom door lab, doomlab.zs, ran on it).
@@ -440,7 +440,7 @@ map MAP22 "Day Return"
 	nojump
 	nocrouch
 	music = "AJM_ENS4"
-	EventHandlers = "AjarThenHandler", "AjarDayReturn", "DayReturnTest"
+	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest"
 }
 
 // Act 3, level 3 (tools/map_sleepingdogs.py, src/zscript/map23.zs; kennel.zs): the animal house then and now. The
@@ -611,7 +611,7 @@ map BEFORE "Ajar: three times"
 	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "BeforeTest"
 }
 
-// Act 3, level 4 (tools/map_lefthanging.py, src/zscript/map24.zs; then.zs, water.zs): the endurance wing three
+// Act 3, level 4 (tools/map_lefthanging.py, src/zscript/map24.zs; then.zs, water.zs; kennel.zs, bones as steps): the endurance wing three
 // times, a door left hanging an old door later. The music follows the time: AjarThenHandler plays AJM_AFTR then and
 // AJM_EMY3 before; this level's own now: AJM_EMY2, a piece no other map plays. The sky is BEFORE's only (the yards):
 // MAP22's day. Ajar's MAP24 hides Doom II's map of that name; its own next starts it again until there is a MAP25.
@@ -623,7 +623,7 @@ map MAP24 "Left Hanging"
 	nojump
 	nocrouch
 	music = "AJM_EMY2"
-	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "AjarLeftHanging", "LeftHangingTest"
+	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "AjarKennel", "AjarLeftHanging", "LeftHangingTest"
 }
 
 // The left-handed room lab (tools/map_lefthand.py, src/zscript/lefthand.zs): MAP=LEFT ./run.sh

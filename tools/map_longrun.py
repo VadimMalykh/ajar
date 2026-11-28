@@ -33,7 +33,7 @@ Places (NOW's coordinates; x east, y north):
             corridor at night beyond it (scenery); NOW the grille's wreck on
             that line and the turnstile's opening, choked. Frame 103 in its
             east wall (NOW the clocked door's alone, THEN any door's), frame 104
-            in its south wall (any door, both times).
+            in its south wall (the same, since 2026-11-28: the two laws).
   cellar    west of the corridor: the landing (1056..1232, 1088..1600, -40)
             with frame 105 in its east wall, the pit (576..1056, floor -200)
             with a stair down, the ledge (576..704, 1280..1472, -56), the store
@@ -70,7 +70,8 @@ import gfx_institute
 m.align |= gfx_institute.ALIGNED            # MAP11's walls are laid by where they are
 
 OFF = (0, 8192)
-t = Times(m, off=OFF, at=(512, 32))         # the AjarThen thing, in the hall NOW
+t = Times(m, off=OFF, at=(512, 32), old=True)     # the AjarThen thing, in the hall NOW; a door left hanging: the
+                                                # old door rule (2026-11-28, "The two laws in MAP21, MAP22 and MAP24")
 
 # --- the apparatus THEN, and where it stood NOW (tools/gfx_longrun.py, src/zscript/apparatus.zs) -----------------
 # The look each group of parts wears: 1 Lamps and Reels, 2 Copper and Porcelain, 3 Glass and Mercury. Vadim's
@@ -443,7 +444,8 @@ picture((1504, 256), (1504, 384), (1, 0), "WN", "CO")                          #
 ghost((1504, 256), (1504, 384), (1, 0), "CO", [GL.RECT["WN"]])
 apparatus(1468, 194, TROLLEY_T)                                                 # a trolley parked in the corner
 frame((1504, 448), (1504, 512), (1, 0), 103, CO, LOW, clock=(NOW,))
-frame((1344, 160), (1408, 160), (0, -1), 104, CO, LOW)                         # the stretch's south end: any door, both times
+frame((1344, 160), (1408, 160), (0, -1), 104, CO, LOW, clock=(NOW,))         # the stretch's south end: NOW the clocked
+# door's alone, as 103 (THEN any door's): the two laws, 2026-11-28 (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
 
 # =================================================================================================
 # 4. THE CELLAR (the valve: undo a cause)
