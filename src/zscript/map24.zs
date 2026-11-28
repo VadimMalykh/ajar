@@ -52,7 +52,7 @@ class LeftHangingTest : EventHandler
 	const RUNKEY = 0x3200;
 	const SIDERUNKEY = 0x2800;     // strafing at a run (sidemove, right)
 	const MOUTH = 11; const HOIST = 12; const VALVE = 13;
-	const CISTERN = 2410; const SUMP = 2411;
+	const CISTERN = 2410; const SUMP = 2411; const OUT_E = 2416;     // OUT_E: the pump bay THEN, an outfall
 	const BOTTOM = -128;
 	// the hoist (map_lefthanging.py; since 2026-11-28 the landing rises in steps): the stair's top, the deck down and
 	// up, the gallery
@@ -446,7 +446,25 @@ class LeftHangingTest : EventHandler
 	}
 
 	// === MODE=2: the rules ===========================================================================================
-	int drainAt;
+	int drainAt, heard;
+	const CISTERN_FLOOR = -120;
+	string PumpBay() { let b = Basin(OUT_E); return b ? (b.Wet() ? String.Format("wet %.1f", b.w) : "dry") : "no basin"; }
+	// a link this tic made by the door in frame f, its twin frame g, that runs enough to be heard at both
+	// (water.zs, Running: more than 32 a tic; the tests run with -nosound, so the link is what is checked)
+	bool RunningAt(int f, int g)
+	{
+		let wh = AjarWaterHandler.Get();
+		if (wh) for (int i = 0; i < wh.linkF.Size(); i++) if (wh.linkF[i] == F(f) && wh.linkG[i] == F(g) && abs(wh.linkQ[i]) > 32) return true;
+		return false;
+	}
+	// this tic's links of the basin tagged tag
+	int LinkCount(int tag)
+	{
+		let wh = AjarWaterHandler.Get();
+		int n = 0;
+		if (wh) for (int i = 0; i < wh.linkA.Size(); i++) if (wh.linkA[i].Tag() == tag || wh.linkB[i].Tag() == tag) n++;
+		return n;
+	}
 	int onDeck;
 	double runV, diagV;        // the speeds a long run reaches, straight and with strafing (measured in the hall)
 	void Rules(Actor mo)
@@ -558,13 +576,34 @@ class LeftHangingTest : EventHandler
 		// GREEN taken from 123: the sump keeps its water (water.zs keeps no history)
 		if (At()) ScriptUnhang(green);
 		if (Seg(70) && tt == 69) Check("theSumpKeepsItsWater", OldCount() == 0 && abs(sump.w - (BOTTOM + 96)) < 0.6, Water());
-		// the clocked door in 123 with the cistern full NOW: what the pump bay THEN sees (measured, nothing to pass)
-		if (At()) { PutBack(green); ScriptHang(clocked, 123); Pose(mo, 1792, OFF + 640, 90); }
-		if (Seg(35) && tt == 34) Info(String.Format("the clocked door in 123/103, the cistern full: THEN at the pump bay waterlevel %d; %s", mo.waterlevel, Water()));
+		// water goes through the clocked door (PLAN.md, "Water goes through the clocked door", 2026-11-28): hung in
+		// 123 / 103 with the valve open, the cistern NOW runs out through it into the pump bay THEN, an outfall,
+		// within the cause's time (64 tics), the door's water running at both frames; the pump bay stays dry
+		if (At()) { PutBack(green); ScriptHang(clocked, 123); h.carried = null; Pose(mo, 1792, OFF + 600, 90); drainAt = -1; heard = 0; }
+		if (Seg(70))
+		{
+			if (drainAt < 0 && !cistern.Wet()) drainAt = tt;
+			if (tt < 40 && RunningAt(123, 103)) heard++;
+			if (tt == 20) Info(String.Format("t+20 %s; pump bay THEN %s", Water(), PumpBay()));
+			if (tt == 69) Check("cisternRunsOutThroughTheClockedDoor", clocked.frame == F(123) && shadow.frame == F(103) && !cistern.Wet() && abs(cistern.w - CISTERN_FLOOR) < 0.01 && drainAt >= 0 && drainAt <= 66 && heard > 0,
+				String.Format("dry in %d tics, water running at 123 and 103 for %d of its first 40 tics; %s", drainAt, heard, Water()));
+		}
+		if (Seg(3) && tt == 2) Check("pumpBayStaysDryThen", mo.waterlevel == 0 && TimeOf(mo) == AjarThen.T_THEN && PumpBay() == "dry", String.Format("waterlevel %d; pump bay %s", mo.waterlevel, PumpBay()));
 		if (At()) Pose(mo, 1792, OFF + 718, 90);
 		if (Seg(30)) Keys(WALKKEY);
-		if (At()) { Keys(); Info(String.Format("walked from THEN through the clocked door in 123 into the full cistern: %s, waterlevel %d", Where(mo), mo.waterlevel)); }
-		if (At()) Check("cisternStaysFull", abs(cistern.w + 24) < 0.01, Water());
+		if (At()) { Keys(); Check("throughTheClockedDoorOntoADryFloorNow", InBox(mo, 0, 1664, 384, 1920, 768) && mo.waterlevel == 0 && abs(mo.pos.z - CISTERN_FLOOR) < 1, Where(mo) .. String.Format(", waterlevel %d", mo.waterlevel)); }
+		// the clocked door taken down again: the cistern back at 96 in the same time
+		if (At()) { Pose(mo, 1184, 420, 90); PutBack(clocked); fullAt = -1; }
+		if (Seg(70))
+		{
+			if (fullAt < 0 && abs(cistern.w + 24) < 0.01) fullAt = tt;
+			if (tt == 69) Check("cisternFullAgain", abs(cistern.w + 24) < 0.01 && fullAt >= 0 && fullAt <= 66, String.Format("full in %d tics; %s", fullAt, Water()));
+		}
+		// the ten-year door in 123 (THEN to BEFORE: yard B is no basin): no link, the cistern stays full
+		if (At()) ScriptHang(ten, 123);
+		if (Seg(70) && tt == 69) Check("tenYearIn123NoLink", ten.frame == F(123) && tenShadow.frame == F(143) && abs(cistern.w + 24) < 0.01 && LinkCount(cistern.Tag()) == 0,
+			String.Format("links %d; %s", LinkCount(cistern.Tag()), Water()));
+		if (At()) ScriptHang(ten, 122);
 		// drained: GREEN hung THEN in 125 (by script), old GREEN NOW in 105, the lobby's outfall room
 		if (At()) { PutBack(clocked); ScriptHang(green, 125); drainAt = -1; }
 		if (Seg(1050))
@@ -650,7 +689,7 @@ class LeftHangingTest : EventHandler
 	}
 	void Views(Actor mo)
 	{
-		let sump = Basin(SUMP);
+		let sump = Basin(SUMP), cistern = Basin(CISTERN);
 		if (Seg(15)) {}
 		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; }
 		if (At()) View(mo, "the start NOW: through the test room's mouth, old GREEN in 101 under its lamp", 320, 96, 90);
@@ -691,7 +730,15 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the pump bay THEN, dry: GREEN in 123", 1792, OFF + 420, 90, 10);
 		if (Seg(69)) {}
-		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; View(mo, "the pump bay THEN: the clocked door in 123, the cistern full NOW (left for the second version)", 1792, OFF + 600, 90); }
+		// water through the clocked door: the cistern NOW running out into the pump bay THEN (held half way for the
+		// two views while it runs), and after
+		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; cistern.w = CISTERN_FLOOR + 48; View(mo, "the pump bay THEN: the clocked door in 123, the cistern NOW running out through it (held half way)", 1792, OFF + 600, 90); }
+		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
+		if (At()) { cistern.w = CISTERN_FLOOR + 48; View(mo, "the cistern NOW from its top step: running out through the clocked door in 103 (held half way)", 1792, 400, 90, 10); }
+		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
+		if (At()) { cistern.w = CISTERN_FLOOR; View(mo, "the pump bay THEN after: the clocked door in 123, the cistern NOW beyond it dry", 1792, OFF + 600, 90); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the cistern NOW after, from its top step: dry, the clocked door in 103", 1792, 400, 90, 10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the store THEN (GREEN's far side 223)", 1300, OFF + 600, 90);
 		if (Seg(69)) {}

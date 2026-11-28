@@ -23184,7 +23184,8 @@ goes on to MAP24 with the test off.
 
 **Not done, left for the second version.**
 - The clocked door in 123 / 103 with the cistern full shows water in a dry room's frame (THEN, the pump bay dry,
-  the frame full of the cistern's water standing up).
+  the frame full of the cistern's water standing up). (Mended 2026-11-28 by "Water goes through the clocked door;
+  MAP24's cistern runs out into the pump bay THEN", at the end: the cistern runs out through the door.)
 - A look board for the site; the hall's and the test room's dressing.
 
 ## MAP23: the way out built, BLUE, the press: as decided (2026-11-28, Claude on Fable; to be built)
@@ -23459,6 +23460,8 @@ As decided in the section before this one. Built by Claude on Opus, branch `two-
 - *MAP24, the hoist's landing*: in steps, the stair's top at 80, the deck up at 104, the gallery at 128 (a fix
   asked for in the same task: "MAP24: the hoist's gap could be run across; the landing in steps", below). MAP24's
   wad changes by it; its proof lines do not.
+- *Water through the clocked door* (water.zs, then.zs; MAP24's pump bay THEN an outfall): a fix asked for in the
+  same task, "Water goes through the clocked door; MAP24's cistern runs out into the pump bay THEN", below.
 - *tools/stepscan.py*: the scan, run against a built package (`python3 tools/stepscan.py build/lab.pk3 MAP21
   MAP22 MAP24` in the ajar-tools image).
 
@@ -23560,3 +23563,42 @@ The MODE=1 walk reaches the exit.
 None is under 256 wide with its far side within 24 of the near one, so no other run was needed.
 
 **Views** (MODE=3): the stair's top THEN with the deck down, and with it up.
+
+## Water goes through the clocked door; MAP24's cistern runs out into the pump bay THEN (2026-11-28)
+
+**Vadim's report** (playing MAP24): with the clocked door hung in the full cistern, 103 / 123, a wall of water
+stood in the door before the dry pump bay THEN.
+
+**The law.** Water goes through any hung door that joins two basins, the clocked door too. `water.zs` `Links()`
+links the basin at the clocked door's frame (the clocked door or the ten-year door, from the door itself, not
+also from its shadow) with the basin at its twin frame's line, where its shadow hangs. The clocked door is a Pair
+whose second leaf is its shadow, so it was linked before too, from the leaf in the lower-numbered frame; what
+changes is only which leaf makes the link (the door itself) and that the twin frame is kept (`linkG`) so the
+water runs audibly at both frames (`Running`). Where either side is no basin there is no link, as before: MAP21's
+basin is NOW's only and none of its frames' twins is a basin; the labs have no clocked door.
+
+**The held basin's rule** (`then.zs`, `WaterWant`). The cistern is held by the valve's cause: its level is the
+cause's, never a flow's. Now, while a held basin is linked this tic with an OUTFALL basin, the cause wants for it
+the higher of its floor and that door's sill on its side (never above the setting's own level), instead of the
+setting's level. It sinks there at the cause's own pace (96 in 64 tics, as the valve fills it) and, once the link
+is gone, rises again to the setting's level at the same pace. Linked with a NORMAL basin (old GREEN in 103 and the
+sump) it keeps the setting's level and the sump fills, as before. `AjarWaterHandler.DrainSill` gives the sill.
+
+**MAP24** (tools/map_lefthanging.py): the pump bay THEN, the wet bay's bottom where frame 123 stands, has a grate
+before 123 (1760, 720, 1824, 768) and is an OUTFALL basin of its own (tag 2416, with 123's recess), as the outfall
+rooms NOW are: the pumps run THEN. With the clocked door in 103 / 123 and the valve open, the cistern NOW runs out
+through the door into ten years ago and is pumped away there. tools/puzzle24.py is not changed (the cistern is
+full whenever the clocked door is not in 103), nor are MAP24's proof lines.
+
+**Tests** (MAP24 MODE=2). The old measure (the clocked door in 123 / 103 with the cistern full: the player arrived
+NOW at -94 under water, "Nothing flows THEN") is replaced: with the valve open and the clocked door hung in 123,
+the cistern sinks to its floor (-120) in 63 tics, water running at 123 and 103 meanwhile
+(`cisternRunsOutThroughTheClockedDoor`); the pump bay THEN stays dry (`pumpBayStaysDryThen`); a player who walks
+through arrives NOW on the cistern's dry floor, waterlevel 0 (`throughTheClockedDoorOntoADryFloorNow`); the
+clocked door taken down, the cistern is back at 96 in 63 tics (`cisternFullAgain`). The ten-year door hung in 123
+(its shadow BEFORE in 143, yard B no basin): no link, the cistern stays full (`tenYearIn123NoLink`). GREEN left
+THEN in 123 still fills the sump (the existing checks, unchanged). The tests run with -nosound, so the running water
+is checked as the link the sound plays by (more than 32 a tic at both frames).
+
+**Views** (MODE=3): the pump bay THEN at the clocked door in 123 while the cistern runs out (held half way for the
+view) and after; from the cistern's top step NOW the same two.

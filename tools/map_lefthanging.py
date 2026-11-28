@@ -95,6 +95,7 @@ CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, VILE, PAIN = 65, 69,
 MOUTH_TAG, HOIST_TAG = 2401, 2402           # the test room's mouth (THEN and NOW); the hoist's landing (all times)
 CISTERN, SUMP = 2410, 2411                  # NOW's basins
 OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before 101, 105, 102, 104
+OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
 MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the mouth follows 141; the hoist BEFORE; the valve THEN
 BRASS_LINE = 2490                           # the brass door's mouth in the test room (the tests)
 A_FRAME = 141
@@ -218,6 +219,7 @@ WET = (1664, 384, 1920, 768)
 WET_LOW = -120                              # five steps down
 STRONG = (1536, -512, 2048, -16)
 GRATE_D = (1760, -512, 1824, -464)
+GRATE_E = (1760, 720, 1824, 768)            # THEN: the pump bay's grate before 123
 
 
 def hall(c):
@@ -233,7 +235,10 @@ def hall(c):
         y1 = WET[1] + 32 * (k - 1)
         c.room((WET[0], y1, WET[2], y1 + 32), floor=-24 * k, ceil=160, wall=CO, ftex=FC, ctex=KC,
                **(tag if k > 1 else {}), **lit)
-    c.room((WET[0], WET[1] + 160, WET[2], WET[3]), floor=WET_LOW, ceil=160, wall=CO, ftex=FC, ctex=KC, **tag, **lit)
+    # THEN the pump bay is an outfall (a grate before 123): with the clocked door in 103 / 123 the cistern NOW runs
+    # out through it into ten years ago and is pumped away there (PLAN.md, "Water goes through the clocked door")
+    grate = [(GRATE_E, dict(ftex=GRATE, id=OUT_E))] if c.then else []
+    fit(c, (WET[0], WET[1] + 160, WET[2], WET[3]), grate, floor=WET_LOW, ceil=160, wall=CO, ftex=FC, ctex=KC, **tag, **lit)
     grate = [(GRATE_D, dict(ftex=GRATE, id=OUT_D))] if c.now else []
     secret = dict(special=1024) if c.then else {}
     fit(c, STRONG, grate, floor=0, ceil=192, wall=AR, ftex=FR, ctex=KA, light=c.light - 8, **secret)
@@ -241,7 +246,7 @@ def hall(c):
 
 t.both(hall)
 frame((800, 576), (864, 576), (0, 1), 102, LA, tags={NOW: OUT_C})
-frame((1760, 768), (1824, 768), (0, 1), 103, CO, floors={NOW: WET_LOW, THEN: WET_LOW}, tags={NOW: CISTERN})
+frame((1760, 768), (1824, 768), (0, 1), 103, CO, floors={NOW: WET_LOW, THEN: WET_LOW}, tags={NOW: CISTERN, THEN: OUT_E})
 frame((1760, -512), (1824, -512), (0, -1), 104, AR, tags={NOW: OUT_D})
 # NOW the wet bay's mouth is barred (a fallen grating): water, sight and shots pass, the player and monsters do not.
 # Frame 103 NOW is entered only through a door in it (the clocked door hung THEN in 123; old GREEN from the sump)
@@ -253,6 +258,8 @@ t.cause(1792, 600, VALVE, 2, basin=CISTERN, depth=96)                  # THEN: t
 for tag, box in ((OUT_A, GRATE_A), (OUT_B, GRATE_B), (OUT_C, GRATE_C), (OUT_D, GRATE_D)):
     W.basin(m, tag, (box[2] - box[0]) * (box[3] - box[1]), 0, floor=0, kind=W.OUTFALL,
             at=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
+W.basin(m, OUT_E, (GRATE_E[2] - GRATE_E[0]) * (GRATE_E[3] - GRATE_E[1]), 0, floor=WET_LOW, kind=W.OUTFALL,
+        at=((GRATE_E[0] + GRATE_E[2]) / 2, OFF[1] + (GRATE_E[1] + GRATE_E[3]) / 2))
 
 # =================================================================================================================
 # 3. THE SUMP (NOW) AND THE STORE (THEN)
