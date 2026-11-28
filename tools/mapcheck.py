@@ -435,6 +435,27 @@ def slots():
 
 bad += slots()
 
+
+# --- secrets that touch -----------------------------------------------------------------
+# The engine credits a secret for every sector with special 1024 the player enters,
+# so two such sectors side by side (a two-sided line between them) are one find
+# that counts twice. One find, one secret: one of the two loses its special.
+# Secrets joined only by a frame or a portal are not seen here.
+# (2026-11-28: MAP24's gallery NOW, two rooms side by side, both secret.)
+def touching_secrets():
+    n = 0
+    for i in range(len(polys)):
+        if m.sectors[i]["special"] != 1024:
+            continue
+        for j in near[i]:
+            if j > i and m.sectors[j]["special"] == 1024:
+                print(f"SECRETS two secret sectors touch, {i} {boxes[i]} and {j} {boxes[j]}: one place would count twice")
+                n += 1
+    return n
+
+
+bad += touching_secrets()
+
 if len(sys.argv) > 2:
     im = gfx.Img(W, H, (16, 16, 24))
     floors = sorted({s["floor"] for s in m.sectors})

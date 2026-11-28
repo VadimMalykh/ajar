@@ -31,10 +31,10 @@ Keys: 1 on the balcony and 2 on the roof open the suite off the loft
 The cellar door is bolted on the cellar side, so the first way down is the
 roof, the well and the coal hole.
 
-Secrets: PINK hangs in the pantry, behind a squeeze, and cannot be carried
-out; it opens onto a store. A target in a hole high in the south wall can
-only be seen, and shot, from the edge of the roof; it opens a closet in
-the yard. A nook off the roof.
+Secrets: PINK's store. PINK hangs in the pantry, behind a squeeze, and
+cannot be carried out; it opens onto the store. A target in a hole high in
+the south wall can only be seen, and shot, from the edge of the roof; it
+opens a closet in the yard. A nook off the roof.
 """
 import os
 
@@ -178,7 +178,7 @@ ajarmap.fitted(m, (-416, 0, -48, 224), [((-416, 160, -352, 224), dict(floor=32, 
                                         ((-416, 96, -352, 160), dict(floor=32, ftex="AJSINK", side="AJTILE"))],
                ceil=128, light=160, **WASH)
 ajarmap.roomdoor(m, (-32, 80), (-32, 144), (-1, 0), 0, skin=WDOOR)
-m.sector(rect(-416, -288, -160, -16), ceil=112, light=140, color=ROSE, special=1024, **PANTRY)   # pantry (secret)
+m.sector(rect(-416, -288, -160, -16), ceil=112, light=140, color=ROSE, **PANTRY)                 # pantry
 ajarmap.squeeze(m, (-304, 0), (-256, 0), (0, -1), 0)
 recess((-416, -184), (-416, -120), (-1, 0), 0, 106, 201, color=ROSE)        # its frame: PINK hangs here
 
