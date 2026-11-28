@@ -23870,3 +23870,51 @@ MODE=5 (the thief) 7; LAB MODE=2 (the Pair lab's thief) 9; no ZScript error or w
 0 problems on map_hinges5, map_institute6, map_test; mapcheck's notes as on main. **Not tested / not played by
 hand**: nobody has played MAP05's shed with the demon or MAP16 without the nailer; BEFORE (its check renamed
 `thiefLeavesIt`, nothing else changed) was not run; `MAP=LAB MODE=3` now runs the lab's plain script.
+
+## MAP24: the way out built: BLUE hung fifty years ago: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28), at the first version's ready-made night room: no level after the first four may have a
+ready-made way out; the player always builds it. MAP24's is built by the level's own law: **the way out is a door
+the player left hanging fifty years ago.**
+
+**What the player meets.** Behind the brass door (keys 1 and 2, in the test room's back wall, as now) the night
+room NOW, not yet opened onto itself (`ajarmap.way_home`, with the grille): in its west half BLUE's far side and
+BLUE itself, leaning; across the middle the brass grille with the gap that only empty hands pass; in the east half
+the brass frame 106, inlaid BLUE (it takes BLUE only). So BLUE cannot be carried to its frame. The frame's spot at
+the earlier times: 126 THEN, in a sealed room nobody enters with a door; 146 BEFORE, a brass pier standing free in
+yard A, seen from the first visit (inlaid BLUE: "the last frame", as 141 is the first). BLUE is carried back
+through the clocked door and the ten-year door and hung BEFORE in 146. Its old self, fifty years rusted, hangs NOW
+in the brass frame: the room has opened onto itself, and walking into either end ends the level.
+
+**BLUE** (the fourth door; the first version had dropped it for the solver's sake: it is bearable now because it
+is got only at the very end).
+- A colour door like GREEN: it hangs in every frame GREEN hangs in (so the ten-year door can always be moved with
+  BLUE in hand: BLUE confined to its own spot strands the player, 64 stuck states) and the old door rule holds for
+  it.
+- Its far sides: NOW the night room's west half; THEN the west end of the sealed room at the night room's place
+  (the programme's store: plain, shelves, the frame 126 in its east end); BEFORE a sealed trial pit of the dig
+  (open to the sky, walls too high to leave). Only BLUE leads to the last two.
+- The home spot's frames 106, 126 and 146 take BLUE only (else GREEN hung in 146 is an old GREEN in 106 and a way
+  into the night room without keys, and a trap in the test room: measured).
+- Old BLUE NOW can hang in the cistern's frame 103 (BLUE left THEN in 123 or BEFORE in 143): the night room's
+  west half NOW is an outfall (a grate before BLUE's far side), so the cistern runs out there as it does through
+  the clocked door ("Water goes through the clocked door").
+
+**The engine.** The room opens onto itself when BLUE's old self hangs in the home frame, as when the door itself
+is hung there (`AjarHandler.ComeHome`), and shuts again if BLUE is taken down BEFORE (the old self gone). The
+rusted door stays to be seen in the brass frame.
+
+**The puzzle** (tools/puzzle24.py; measured on a copy): frames 106 (`nightE`), 126 (`nstoreT`), 146 (`yardA`),
+all BLUE only; BLUE `home="nightW"`, `home_then="nstoreT"`, `home_before="pitB"`, leaning in `nightW`; walks
+testN to nightW with keys 1 and 2 and back freely, nightW and nightE a squeeze both ways, nightE (and nightW) to
+`exit` when BLUE hangs in 106 (its old self). **14 door actions, 19,792 states, 0 stuck, nothing lost.** The way:
+the first version's 12 actions, then the brass door, BLUE picked up (13), carried NOW to THEN to yard A, hung in
+146 (14), and the walk back to the night room. To prove besides the first version's lines: no way out without
+BLUE hung in 146.
+
+**Fights**: as built; and a handful THEN in the hall when BLUE first comes through (by skill). BEFORE stays quiet.
+
+**The walk and the checks** (MODE=1 to the exit by the 14 actions; MODE=2): the grille stops the player with BLUE
+in hand and lets him through with empty hands; 106 refuses GREEN (by script); BLUE hung in 146: old BLUE in 126
+and 106, the mouths end the level; BLUE taken down again BEFORE: the room is shut again; old BLUE in 103: the
+cistern runs out into the night room's grate.
