@@ -1010,12 +1010,12 @@ def cork_tile(time, seed=211, size=32):
             c = shade(c, 0.78)
         if time == NOW:
             v = fnoise(x, y, seed + 2, 16) * 0.7 + fnoise(x, y, seed + 5, 8) * 0.3
-            if v > 0.66 and (tx + ty) % 2 == 0:
+            if v > 0.72 and (tx + ty) % 2 == 0:
                 c = jt((112, 100, 84), x, y, seed + 3, 0.08)     # cork lifted: the adhesive, combed
                 if (x + 2 * y) % 5 == 0:
                     c = shade(c, 1.2)
                 return mix(c, DUST, 0.2)
-            if v > 0.63 and (tx + ty) % 2 == 0:
+            if v > 0.69 and (tx + ty) % 2 == 0:
                 return shade(c, 0.72)                            # the lifted edge
             c = mix(c, (204, 170, 128), 0.25)
             v = fnoise(x, y, seed + 4, 16)
@@ -1037,14 +1037,12 @@ def lobby_ceiling(time):
             return shade(ALU if time != NOW else ALU_N, 1.1 if d < 10 else 0.8)
         if x % 32 in (0, 1) or y % 32 in (0, 1):
             return shade(ALU if time != NOW else ALU_N, 0.95)
-        if time == NOW and x // 32 == 1 and y // 32 == 0:
-            c = jt((84, 78, 70), x // 2, y // 2, 221, 0.1)       # a panel down: the void, a tuft of wool
-            if fnoise(x, y, 222, 8) > 0.62:
-                c = mix(c, WOOL, 0.6)
-            return c
         c = jt(CREAM if time != NOW else CREAM_N, x, y, 223, 0.01)
         if time == NOW:
             c = mix(c, (170, 150, 116), 0.4 * fnoise(x, y, 224, 16))
+            dr = math.hypot(x % 32 - 15.5, y % 32 - 15.5)
+            if 9.5 < dr < 11 and h32(x // 32, y // 32, 225) < 0.5:
+                c = mix(c, (150, 120, 84), 0.4)                  # the ring a drip left
         return c
     return flat(fn)
 
@@ -1103,8 +1101,8 @@ def grating(time):
             return c
         if time == NOW:
             c = mix(c, RUST, 0.35 + 0.35 * fnoise(x, y, 252, 16))
-            if h32(x // 2, y // 2, 253) < 0.1:
-                c = (228, 224, 210)                              # lime
+            if fnoise(x, y, 253, 8) > 0.7:
+                c = mix(c, (228, 224, 210), 0.6)                 # lime
         return c
     return flat(fn)
 
@@ -1178,11 +1176,11 @@ def duckboard(time):
             c = shade(c, 1.1)
         elif v == 5:
             c = shade(c, 0.85)
-        if time == THEN and h32(x, y, 303) < 0.06:
+        if time == THEN and h32(x, y, 303) < 0.015:
             c = FROST
         if time == NOW:
-            if (y // 8) == 3 and 20 <= x < 44:
-                return (58, 54, 50)                              # a slat broken through
+            if (y // 8) == 3 and 24 <= x < 36 and v in (2, 3, 4):
+                return (82, 76, 68)                              # a slat split
             c = mix(c, MOULD, 0.3 * fnoise(x, y, 304, 16))
         return c
     return flat(fn)
