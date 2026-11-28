@@ -104,6 +104,7 @@ def compare(plain, look):
 
 OFF = 8192
 PICTURE = re.compile(r"^AJ4\dP")
+DOOM_WIDTHS = {"MIDBARS3": 64}               # Doom 2's textures on cut lines (not in the package): their widths
 PARTS = (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom"))
 
 
@@ -195,7 +196,7 @@ def look4_rule(P, L, wd, times=("T", "N")):
                 if tl.strip('"') == "-":
                     parts_same += 1
                     continue
-                W = wd.get(tl.strip('"').upper())
+                W = wd.get(tl.strip('"').upper()) or DOOM_WIDTHS.get(tl.strip('"').upper())
                 dx = ox(sl) - ox(sp) - dist
                 if oy(sl) != oy(sp) or (abs(dx) > 1e-3 if W is None else abs((dx + W / 2) % W - W / 2) > 1e-3):
                     bad.append(f"{a}-{b} {k} {part} {tl}: offsets ({ox(sp)}, {oy(sp)}) became ({ox(sl)}, {oy(sl)}) "
