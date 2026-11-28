@@ -1,0 +1,292 @@
+<title>Day Return Looks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a choosing sheet, as MAP21's, MAP23's and MAP33's boards. The three looks on top with swatches and the
+   plan with the tour's cameras, then one band per group: notes and a pick on the left; on the right one camera at
+   a time, THEN in the three looks and as the level is today, and under it the same spot NOW where the tour has it. */
+:root {
+  --bg: #eceef1; --panel: #f8f9fb; --fg: #1a1f27; --muted: #5b6573; --line: #cfd4dc;
+  --accent: #c0291f; --chip: #dfe3e9; --pick: #1f6f5c; --paper: #f3efe4; --ink: #1a1f27;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --panel: #1c2027; --fg: #e6e9ee; --muted: #98a2b0; --line: #313844;
+  --accent: #f0685c; --chip: #2a303a; --pick: #5fc7ad; --paper: #d9d4c6; --ink: #1a1f27; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14171c; --panel: #1c2027; --fg: #e6e9ee; --muted: #98a2b0; --line: #313844;
+  --accent: #f0685c; --chip: #2a303a; --pick: #5fc7ad; --paper: #d9d4c6; --ink: #1a1f27; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); margin: 0;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; line-height: 1.15; }
+h2 { font-size: 21px; }
+h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+h4 { font-size: 15px; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.stamp { font-size: 13px; color: var(--muted); }
+.stamp b { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+
+.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.look { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.look h4 span, .opt h4 span { color: var(--accent); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.look p { font-size: 13.5px; }
+.sws { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.sws i { display: block; height: 144px; border: 1px solid var(--line); image-rendering: pixelated;
+  background-repeat: repeat; background-position: bottom left; background-size: 64px auto; background-color: var(--chip); }
+.swcap { font-size: 11.5px; color: var(--muted); }
+
+.kept { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; }
+.kept div { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13.5px; min-width: 0; }
+.kept b { display: block; font-family: var(--display); font-size: 15px; font-weight: 600; }
+
+.plan { background: var(--panel); border: 1px solid var(--line); padding: 12px; overflow-x: auto; }
+.plan svg { display: block; width: 100%; min-width: 520px; max-width: 640px; margin: 0 auto; height: auto; }
+.plan text { font-family: var(--body); }
+
+.part { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px;
+  border-top: 1px solid var(--line); padding-top: 22px; }
+.part > * { min-width: 0; }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.side p { font-size: 13.5px; }
+.side ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: flex; flex-direction: column; gap: 5px; }
+.main { display: flex; flex-direction: column; gap: 12px; }
+.cams, .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.cams button, .picks button, .copy { font: 500 13px var(--body); color: var(--fg); background: var(--chip);
+  border: 1px solid var(--line); padding: 6px 11px; cursor: pointer; }
+.cams button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.picks button[aria-pressed="true"] { background: var(--pick); color: var(--bg); border-color: var(--pick); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.when { display: flex; flex-direction: column; gap: 6px; }
+.when > h3 b { color: var(--fg); font-weight: 600; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 12px; }
+.opt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.opt button.shot { all: unset; cursor: zoom-in; display: block; line-height: 0; border: 1px solid var(--line); }
+.opt button.shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt img { width: 100%; height: auto; aspect-ratio: 819 / 472; display: block; background: var(--chip); }
+.opt.big { grid-column: 1 / -1; }
+.opt.big button.shot { cursor: zoom-out; }
+.opt.chosen button.shot { border-color: var(--pick); box-shadow: 0 0 0 2px var(--pick); }
+.opt h4 { font-size: 14px; }
+.opt.plain h4 { color: var(--muted); font-weight: 500; }
+
+.sum { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sum output { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.sum .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+@media (max-width: 820px) {
+  .part { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 25px; }
+  .sws { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+</style>
+<div class="wrap">
+  <header>
+    <div class="stamp"><b>Not chosen yet</b> &nbsp;MAP22 "Day Return" · the town THEN · captured 29 Nov 2026 · GZDoom, monsters off</div>
+    <h1>Day Return: three looks for the town forty years ago</h1>
+    <p>THEN, the square is the same square as NOW, by day. Today it also wears the same surfaces: MAP10's ruin with the light turned up. The fence is cracked, the shelter is rusted and the benches are mossy on the day the bus was new.</p>
+    <p>Here are three looks for THEN. In each of them every object is the one you know from NOW, forty years younger: the same cast fence, the same steel shelter, the same kiosk, the same brick. They differ in what day it was: a working day, a holiday, or the week the town was handed over.</p>
+    <p class="muted">Pick row by row; rows mix freely, and "as it is today" is a pick too. Then paste the line near the bottom into the chat. Click a picture to enlarge it.</p>
+  </header>
+
+  <section class="stack">
+    <h3>The three looks</h3>
+    <div class="looks" id="looks"></div>
+  </section>
+
+  <section class="stack">
+    <h3>What no look changes</h3>
+    <div class="kept">
+      <div><b>NOW stays MAP10's</b>The square at night, the old buses, the depot NOW: every wall, floor and thing as in MAP10. Under some cameras you see NOW for comparison; it is the same picture in every look.</div>
+      <div><b>The indoor places stay their own maps'</b>The hotel (MAP02), the theatre (MAP03), the station (MAP05), the museum's rooms (MAP06) and the observatory (MAP07) wear the looks you chose for those maps, at both times.</div>
+      <div><b>The sky can stay MAP23's and MAP24's</b>Those maps use today's day sky THEN. Pick "as it is today" in the sky's row and all three share one sky.</div>
+      <div><b>Nothing moves</b>Only textures, pictures on walls and a few things that block nobody. Doors, frames, plates, the route board, the night room and the level's tests are as they were.</div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h3>Plan of the town, with camera numbers</h3>
+    <div class="plan" id="plan"></div>
+    <p class="muted" style="font-size:13px">North is up. The other stop lies far to the north and is drawn closer than it is. Camera 24 is on the station's platform, off this plan. Cameras 25 to 35 are close views of pictures and things.</p>
+  </section>
+
+  <section class="stack" id="parts" style="gap:34px"></section>
+
+  <section class="sum" id="summary">
+    <h2>Your picks</h2>
+    <p class="muted" style="font-size:13.5px">Picks are kept in this browser only. To have the level built, paste this line into the chat.</p>
+    <output id="picksline"></output>
+    <div class="row"><button type="button" class="copy" id="copy">Copy</button><span class="muted" id="copied" style="font-size:13px" role="status"></span></div>
+  </section>
+</div>
+<script>
+const LOOKS = [
+  ["1", "Working Day", "An ordinary day, the town in use. Clean grey concrete, the shelter in fresh blue-green paint, a blue kiosk with its shutter down, park-green benches, a green dado in the depot. Sober letterpress posters, marigolds in concrete planters, a clock on the stop's post at a quarter to."],
+  ["2", "Holiday", "Town Day, the 14th. Everything was whitewashed and painted the day before: a white fence under a cord of pennants, red and white benches, a cream and red shelter, a striped kiosk, flags on the buses. Colour posters, tulips in painted tyres, a loudspeaker on a pole. Festive, and nobody about."],
+  ["3", "New Town", "Handed over last week. Concrete fresh from the mould with chalked panel numbers, jet-black asphalt, benches of bare pine, the shelter still in red-lead primer, the glaziers' crosses on the museum's windows. Stencilled boards for posters, staked saplings, the stop's clock still wrapped in paper."]];
+const PLAIN = ["0", "As it is today"];
+const SW = ["QF0", "MW0", "SS0", "KS0", "DB1", "AS", "PV", "P01H"];
+const SWCAP = "The fence, the museum's window, the shelter, the kiosk, the depot's brick, asphalt, paving, the opera's bill";
+// the tour's places (src/zscript/map22.zs, MODE=7; tools/board22_shots.sh): [x, y, angle, label, view THEN, view NOW]
+const PLACES = [
+  [-64, -592, 90, "The square from the start", 0, 1], [-64, -300, 90, "The bus nearer", 2, null],
+  [-360, -160, 20, "Along the bus from its west end", 3, null], [-300, -300, 180, "The museum's side and door", 4, null],
+  [0, -150, 270, "The benches and the south fence", 7, null], [600, 400, 180, "The lane behind the bus", 8, 9],
+  [420, 230, 330, "The square's east end", 10, null], [0, 2930, 90, "The other stop", 11, 12],
+  [-480, 3420, 80, "The 20's back and the north fence", 13, null], [-620, 3240, 0, "The 20's front", 14, null],
+  [100, -100, 0, "The shelter from outside", 15, null], [320, -40, 270, "Inside the shelter", 16, 17],
+  [-352, -420, 270, "The kiosk and the south fence", 5, 6], [-352, -560, 270, "The kiosk close", 18, null],
+  [0, 620, 90, "The depot from YELLOW's far side", 19, null], [40, 900, 15, "The fitters' corner", 20, null],
+  [-100, 600, 150, "The depot's west half", 21, null], [300, 700, 135, "The depot NOW", null, 22],
+  [-520, 72, 0, "The 10's front", 23, null], [200, -90, 60, "The 10's side", 24, null],
+  [200, 3058, 90, "The 20's side", 25, null], [0, 640, 150, "A parked bus", 26, null],
+  [-300, -500, 60, "The sky from the square", 27, null], [3520, 290, 20, "The sky from the station", 28, null],
+  [-160, -490, 270, "The institute's notice", 29, null], [-416, 260, 90, "The opera's bill", 30, null],
+  [288, 260, 90, "The hotel's poster", 31, null], [500, 96, 0, "The museum's poster", 32, null],
+  [-288, 3030, 270, "The planetarium's poster", 33, null], [-352, -500, 270, "The day's paper", 34, null],
+  [400, 640, 0, "NO SMOKING", 35, null], [-400, 672, 180, "The bay board", 36, null],
+  [0, -120, 270, "A tub and bins by a bench", 37, null], [120, -120, 315, "The stand by the shelter", 38, null],
+  [480, 760, 90, "A kit in the depot", 39, null]];
+const PARTS = [
+  {id: "square", name: "The square", cams: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+   text: "The open ground of both stops and the lane: the fence, the asphalt and the paving, the benches, and the museum's side of the square with its windows.",
+   asks: ["THEN every fence panel is whole. The corner that is knocked out NOW has forty years to go.", "The museum's door keeps its own face with the plate 1."]},
+  {id: "stop", name: "The shelter and the kiosk", cams: [10, 11, 12, 13],
+   text: "The stop's shelter and the newspaper kiosk. THEN the kiosk is shut with its counter shutter down; NOW it is the secret behind bars.",
+   asks: ["The timetable and the brass door with locks 3 and 4 are redrawn on each look's steel; their words and plates are the same."]},
+  {id: "depot", name: "The depot", cams: [14, 15, 16, 17],
+   text: "The brick, the floor, the fitters' bench and the roofs of the parked buses.",
+   asks: ["The fitters' tag over the clocked door (FOUND IN THE YARD. NOT OURS.) is the same in every look."]},
+  {id: "buses", name: "The new buses", cams: [18, 19, 20, 21],
+   text: "The 10 in red and the 20 in amber, at the stops and parked in the depot. They are already new today; a look only dresses them.",
+   asks: ["Working Day leaves them exactly as they are. Holiday hangs pennants and flags on them. New Town leaves the delivery marks on.", "The route plates keep their words in every look."]},
+  {id: "sky", name: "The sky", cams: [22, 23],
+   text: "THEN's sky, over the square, the depot and the station's platforms.",
+   asks: ["Each look adds a far line of the town along the horizon. The fence hides most of it from the square.", "\"As it is today\" is the sky MAP23 and MAP24 have THEN."]},
+  {id: "pictures", name: "Posters and notices", cams: [24, 25, 26, 27, 28, 29, 30, 31],
+   text: "New THEN. A whole poster hangs exactly where NOW shows what is left of one. The words are the same in every look; the hand differs.",
+   asks: ["All of it is Claude's invention. Say if a line should go or read differently.", "The notice is the town's hint of the turn: LINE 6 CLOSED TOMORROW FROM A QUARTER TO.", "The paper is dated THE 14TH, as MAP21's calendar is.", "\"As it is today\" means none of these: the fence keeps MAP10's torn posters by day."]},
+  {id: "things", name: "Things on the ground", cams: [32, 33, 34],
+   text: "New THEN, and they block nobody: something planted between the benches and by the museum's door, a litter bin at each bench's end, a tall thing on a post at each stop, and a fitters' kit in the depot.",
+   asks: ["Doom's own lamps stay where MAP10 has them, at both times.", "\"As it is today\" means none of these."]}];
+const pad = n => String(n).padStart(2, "0");
+const lookName = l => l === "0" ? PLAIN[1] : LOOKS[+l - 1][1];
+const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
+  `<div class="look"><h4><span>${n}</span>${name}</h4>
+   <div class="sws" role="img" aria-label="${name}: ${SWCAP}">${SW.map(t =>
+     `<i style="background-image:url(tex/AJJ${n}${t}.png)"></i>`).join("")}</div>
+   <div class="swcap">${SWCAP}</div>
+   <p>${d}</p></div>`).join("");
+const OPTIONS = [...LOOKS.map(l => [l[0], l[1]]), PLAIN];
+let picks = {}, cams = {};
+try { const kept = JSON.parse(localStorage.getItem("map22-picks") || "null"); if (kept) picks = kept; } catch (e) {}
+PARTS.forEach(p => cams[p.id] = p.cams[0]);
+function drawPart(p) {
+  const cam = cams[p.id], place = PLACES[cam], label = place[3];
+  const camBar = `<div class="cams" role="group" aria-label="Camera, ${p.name}">${p.cams.map(v =>
+    `<button type="button" id="cam-${p.id}-${v}" data-part="${p.id}" data-cam="${v}" aria-pressed="${v === cam}">${v + 1}. ${esc(PLACES[v][3])}</button>`).join("")}</div>`;
+  const tile = (l, view, title, when, cls) =>
+    `<div class="opt${cls}">
+       <button type="button" class="shot" aria-label="Enlarge: ${title}, ${when}, ${esc(label)}"><img src="${l}/view_${pad(view)}.jpg" alt="${title}, ${when}: ${esc(label)}" loading="lazy"></button>
+       <h4>${/^[123]$/.test(l) ? `<span>${l}</span>` : ""}${title}</h4>
+     </div>`;
+  const then = place[4] === null ? "" :
+    `<div class="when"><h3><b>THEN</b> · by day, forty years ago</h3><div class="opts">` +
+    OPTIONS.map(([l, n]) => tile(l, place[4], n, "THEN", (picks[p.id] === l ? " chosen" : "") + (l === "0" ? " plain" : ""))).join("") +
+    `</div></div>`;
+  const now = place[5] === null ? "" :
+    `<div class="when"><h3><b>NOW</b> · the same place tonight, MAP10's, the same in every look</h3><div class="opts">` +
+    tile("0", place[5], "Not changed", "NOW", " plain") + `</div></div>`;
+  document.getElementById("main-" + p.id).innerHTML = camBar + then + now;
+}
+function drawPicks(p) {
+  document.getElementById("picks-" + p.id).innerHTML = OPTIONS.map(([v, n], i) =>
+    `<button type="button" id="pick-${p.id}-${i}" data-part="${p.id}" data-pick="${i}" aria-pressed="${picks[p.id] === v}">${v === "0" ? n : v + ". " + n}</button>`).join("");
+}
+function drawSummary() {
+  const line = PARTS.map(p => `${p.id} ${picks[p.id] ? picks[p.id] + " (" + lookName(picks[p.id]) + ")" : "?"}`).join("; ");
+  document.getElementById("picksline").textContent = "MAP22 look. " + line + ".";
+}
+function save() { try { localStorage.setItem("map22-picks", JSON.stringify(picks)); } catch (e) {} }
+document.getElementById("parts").innerHTML = PARTS.map(p =>
+  `<article class="part" id="${p.id}">
+     <div class="side">
+       <h2>${p.name}</h2>
+       <p>${p.text}</p>
+       ${p.asks.length ? `<ul>${p.asks.map(a => `<li>${a}</li>`).join("")}</ul>` : ""}
+       <h3>Your pick</h3><div class="picks" id="picks-${p.id}" role="group" aria-label="Pick for ${p.name}"></div>
+     </div>
+     <div class="main" id="main-${p.id}"></div>
+   </article>`).join("");
+PARTS.forEach(p => { drawPart(p); drawPicks(p); });
+drawSummary();
+document.getElementById("parts").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.classList.contains("shot")) { b.parentElement.classList.toggle("big"); return; }
+  const p = PARTS.find(q => q.id === b.dataset.part);
+  if (!p) return;
+  if (b.dataset.cam !== undefined) {
+    cams[p.id] = +b.dataset.cam;
+    drawPart(p);
+    document.getElementById(`cam-${p.id}-${b.dataset.cam}`).focus();
+  } else if (b.dataset.pick !== undefined) {
+    const v = OPTIONS[+b.dataset.pick][0];
+    if (picks[p.id] === v) delete picks[p.id]; else picks[p.id] = v;
+    save();
+    drawPart(p); drawPicks(p); drawSummary();
+    document.getElementById(`pick-${p.id}-${b.dataset.pick}`).focus();
+  }
+});
+document.getElementById("copy").addEventListener("click", () => {
+  const text = document.getElementById("picksline").textContent, note = document.getElementById("copied");
+  const fallback = () => {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById("picksline"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    note.textContent = "Selected. Press Ctrl+C or Cmd+C to copy.";
+  };
+  try { navigator.clipboard.writeText(text).then(() => { note.textContent = "Copied."; }, fallback); } catch (e) { fallback(); }
+});
+// The plan (tools/map_dayreturn.py's boxes, NOW's coordinates), y flipped; the other stop (y from 2880) is drawn
+// 1700 nearer. The paper and its inks are the same in both themes.
+(function () {
+  const S = 0.2, CUT = 1700, X0 = -700, X1 = 700, Y0 = -700, Y1 = 3660 - CUT;
+  const yy = y => y > 2000 ? y - CUT : y;
+  const X = x => 12 + (x - X0) * S, Y = y => 12 + (Y1 - yy(y)) * S;
+  const C = { square: "#cfd6dc", stop: "#9fc9c4", depot: "#e3dcc6", buses: "#e9988e", bus20: "#f1cf74" }, INK = "#1a1f27";
+  const RECTS = [[-640, -640, 640, 448, "square", ""], [-512, 544, 512, 992, "depot", "Depot"],
+    [-640, 2880, 640, 3600, "square", ""], [224, -208, 512, -48, "stop", "Shelter"], [-448, -640, -256, -576, "stop", ""],
+    [-400, 0, 400, 144, "buses", "The 10"], [-400, 3168, 400, 3312, "bus20", "The 20"],
+    [-448, 736, -128, 864, "buses", ""], [128, 800, 448, 928, "buses", ""]];
+  const W = 24 + (X1 - X0) * S, H = 24 + (Y1 - Y0) * S;
+  let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--paper)"/>`;
+  RECTS.forEach(([x1, y1, x2, y2, part, label]) => {
+    g += `<rect x="${X(x1)}" y="${Y(y2)}" width="${(x2 - x1) * S}" height="${(y2 - y1) * S}" fill="${C[part]}" stroke="${INK}" stroke-width="1"/>`;
+    if (label) g += `<text x="${(X(x1) + X(x2)) / 2}" y="${(Y(y1) + Y(y2)) / 2 + 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${INK}">${label}</text>`;
+  });
+  [["The square", 0, -520], ["The lane", 0, 380], ["The other stop", 0, 3520], ["Kiosk", -352, -672], ["Museum", -672, -368]].forEach(([t, x, y]) => {
+    g += `<text x="${X(x)}" y="${Y(y)}" text-anchor="middle" font-size="9.5" fill="${INK}"${t === "Museum" ? ` transform="rotate(-90 ${X(x)} ${Y(y)})"` : ""}>${t}</text>`; });
+  const yb = (Y(2880) + Y(992)) / 2;
+  g += `<line x1="12" y1="${yb}" x2="${W - 12}" y2="${yb}" stroke="${INK}" stroke-width="1" stroke-dasharray="4 4"/>`;
+  PLACES.forEach((v, i) => {
+    if (v[0] > X1) return;
+    const a = v[2] * Math.PI / 180, x = X(v[0]), y = Y(v[1]);
+    g += `<line x1="${x}" y1="${y}" x2="${x + 12 * Math.cos(a)}" y2="${y - 12 * Math.sin(a)}" stroke="#c0291f" stroke-width="2"/>` +
+      `<circle cx="${x}" cy="${y}" r="6" fill="#c0291f"/>` +
+      `<text x="${x}" y="${y + 2.6}" text-anchor="middle" font-size="7" font-weight="600" fill="#fff">${i + 1}</text>`;
+  });
+  document.getElementById("plan").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan of the square, the depot and the other stop with camera positions">${g}</svg>`;
+})();
+</script>
