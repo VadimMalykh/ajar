@@ -979,8 +979,8 @@ class LeftHangingTest : EventHandler
 		// water
 		1792, 420, 90, 10, 2, 0,       // the pump bay THEN from the steps
 		1720, 640, 20, 0, 2, 0,        // the pump bay THEN inside: the gauge panel
-		1792, 300, 90, 24, 4, 0,       // the cistern NOW through the bars, dry
-		1792, 300, 90, 24, 4, 1,       // the cistern NOW full (the valve opened THEN)
+		1792, 400, 90, 30, 4, 0,       // the cistern NOW from its top step, dry: the steps down, the tide line
+		1792, 400, 90, 30, 4, 1,       // the cistern NOW from its top step, full to the tide line (the valve opened THEN)
 		// stores
 		1300, 600, 90, 0, 2, 2,        // the store THEN: GREEN's far side 223 (the valve shut again)
 		1100, 480, 40, 0, 2, 0,        // the store THEN: its racking

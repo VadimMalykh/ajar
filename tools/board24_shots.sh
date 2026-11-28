@@ -15,7 +15,7 @@
 #   site      00-12 BEFORE   the yards, the piers 141-144 and the brass pier, the pit, the dig, the old building
 #   lobby     13-20 THEN/NOW the mouth to frame A, the lobby, frame B, the test room; 21 NOW the brass door
 #   hall      22-35 THEN/NOW along it both ways, bay C, the south wall, the hoist bay, the stair top, the gallery
-#   water     36-37 THEN the pump bay; 38 NOW the cistern dry, 39 full (the valve opened THEN)
+#   water     36-37 THEN the pump bay; 38 NOW the cistern from its top step dry, 39 full (the valve opened THEN)
 #   stores    40-41 THEN the store; 42-43 NOW the sump; 44-45 the strongroom; 46 THEN the sealed store;
 #             47 BEFORE the cellar
 #   plates    48-50 letter C; 51-52 the notice; 53-54 record A; 55-57 the plans; 58-59 the name; 60-63 the signs;

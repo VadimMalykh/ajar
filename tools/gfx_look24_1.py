@@ -380,6 +380,7 @@ def bay_wall(w, time, F=0, riser=False):
                 if xx in (0, 63) or (z - F) % 64 in (0, 1):
                     c = shade(c, 0.7)
             if time == NOW:
+                c = mix(c, (200, 198, 186), 0.3)                  # NOW a little lighter: it is seen at light 120
                 c = flake(c, x, z, seed + 1, lambda a, b: jt(RUST, a, b, seed, 0.12), 0.18, 5, 4)
                 c = aged(c, x, z - F, seed + 2)
             return c
@@ -616,8 +617,6 @@ def sealed_concrete(time, seed=231):
             v = tile_blob(x, y, seed + 2, 16)
             if v > 0.66:
                 c = mix(c, OIL, min(0.45, (v - 0.66) * 3))            # stains
-            if abs(y - 40 - 6 * math.sin(x * 2 * math.pi / 64)) < 0.6:
-                c = shade(c, 0.6)                                   # a hairline crack
         return c
     return flat(fn)
 
@@ -1078,18 +1077,21 @@ def s_heap(time):
         text(im, "S", 41, 30, (40, 40, 40), 1)
         im.rect(34, 22, 52, 23, (110, 90, 60))
         return im, (26, 41)
-    r = random.Random(601)                                      # rubble with a twisted bar
-    for _ in range(70):
-        x, y = r.uniform(4, 48), r.uniform(18, 40)
+    r = random.Random(601)                                      # dull grey-brown rubble with a twisted bar
+    dull = ((96, 88, 76), (84, 78, 68), (110, 100, 86), (104, 80, 64), (72, 66, 58), (120, 112, 98))
+    for _ in range(90):
+        x, y = r.uniform(4, 48), r.uniform(16, 40)
         if (x - 26) ** 2 / 500 + (y - 42) ** 2 / 500 > 1:
             continue
-        col = r.choice((BRICK, (170, 166, 156), (130, 126, 118), (200, 196, 184), (90, 86, 80)))
+        col = r.choice(dull)
         im.disc(x, y, r.uniform(1.5, 3.5), col)
-    for k in range(30):
-        x = 12 + k
-        y = 26 - 10 * math.sin(k / 6.0)
-        im.set(int(x), int(y), RUST)
-        im.set(int(x), int(y) + 1, shade(RUST, 0.8))
+        im.set(int(x - 1), int(y - 1), shade(col, 1.15))       # its lit edge, a little
+    for k in range(32):                                         # the bar, rusty, two wide
+        x = 10 + k
+        y = 24 - 10 * math.sin(k / 6.0)
+        im.set(int(x), int(y), shade(RUST, 1.1))
+        im.set(int(x), int(y) + 1, RUST)
+        im.set(int(x), int(y) + 2, shade(RUST, 0.7))
     return im, (26, 41)
 
 
