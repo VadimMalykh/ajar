@@ -78,7 +78,7 @@ class LeakTest : EventHandler
 		return null;
 	}
 	string Looks(string what, int n) { Vector2 p = Spot(n); return String.Format("%s: region %d taken %d light %d floor %s", what, n, Taken(n), RLight(n), Flat(p.x, p.y)); }
-	string State() { return String.Format("taken %x (want all %x)", lk.taken, ALL); }
+	string Taking() { return String.Format("taken %x (want all %x)", lk.taken, ALL); }
 
 	// tenants and items by where they stood at the start
 	int T(double x, double y)
@@ -87,15 +87,15 @@ class LeakTest : EventHandler
 		return -1;
 	}
 	Actor TA(double x, double y) { int i = T(x, y); return i >= 0 ? lk.tenants[i] : null; }
-	bool Home(int i) { Actor a = lk.tenants[i]; return a && !lk.away[i] && abs(a.pos.x - lk.homeX[i]) < 1 && abs(a.pos.y - lk.homeY[i]) < 1 && !a.bDormant && !a.bInvisible; }
-	bool Present(int i) { Actor a = lk.tenants[i]; return a && !lk.away[i] && !a.bDormant && !a.bInvisible && a.health > 0; }
+	bool Home(int i) { Actor a = lk.tenants[i]; return a && !lk.isAway[i] && abs(a.pos.x - lk.homeX[i]) < 1 && abs(a.pos.y - lk.homeY[i]) < 1 && !a.bDormant && !a.bInvisible; }
+	bool Present(int i) { Actor a = lk.tenants[i]; return a && !lk.isAway[i] && !a.bDormant && !a.bInvisible && a.health > 0; }
 	// the others keep still while one is made to walk (no fight among them, nobody else after the player)
 	void StillBut(int keep, bool still)
 	{
 		for (int i = 0; i < lk.tenants.Size(); i++)
 		{
 			Actor a = lk.tenants[i];
-			if (i == keep || !a || lk.away[i] || a.health <= 0) continue;
+			if (i == keep || !a || lk.isAway[i] || a.health <= 0) continue;
 			if (still) a.Deactivate(null); else a.Activate(null);
 		}
 	}
@@ -108,13 +108,13 @@ class LeakTest : EventHandler
 		a.angle = lk.homeAngle[i];
 		a.SetState(a.SpawnState);
 	}
-	bool InLimbo(int i) { Actor a = lk.tenants[i]; return a && lk.away[i] && RegionAt(a) == 0 && a.bDormant && a.bInvisible; }
+	bool InLimbo(int i) { Actor a = lk.tenants[i]; return a && lk.isAway[i] && RegionAt(a) == 0 && a.bDormant && a.bInvisible; }
 	string Who(int i)
 	{
 		Actor a = i >= 0 ? lk.tenants[i] : null;
 		if (!a) return "none";
 		return String.Format("%s at (%.0f,%.0f) region %d away %d dormant %d invisible %d health %d (home %.0f,%.0f)", a.GetClassName(), a.pos.x, a.pos.y,
-			RegionAt(a), lk.away[i], a.bDormant, a.bInvisible, a.health, lk.homeX[i], lk.homeY[i]);
+			RegionAt(a), lk.isAway[i], a.bDormant, a.bInvisible, a.health, lk.homeX[i], lk.homeY[i]);
 	}
 	Actor Item(double x, double y)
 	{
@@ -238,7 +238,7 @@ class LeakTest : EventHandler
 	{
 		if (At())
 		{
-			Check("startTaken", lk.taken == (ALL & ~Bit(1)), State());
+			Check("startTaken", lk.taken == (ALL & ~Bit(1)), Taking());
 			Check("startLooks", Wall(301) ~== "AJICO3" && Wall(311) ~== "STARTAN3" && RLight(1) == 104 && RLight(2) == 176
 				&& Flat(64, 100) ~== "AJIFC3" && Flat(592, 100) ~== "FLOOR4_8", Wall(301) .. " " .. Wall(311) .. "; " .. Looks("S1", 1) .. "; " .. Looks("S2", 2));
 			// F1 opened by a real USE at its west face THEN
@@ -248,7 +248,7 @@ class LeakTest : EventHandler
 		if (At())
 		{
 			Check("useOpensF1Then", Cause(11).setting == 1);
-			Check("allTaken", lk.taken == ALL, State());
+			Check("allTaken", lk.taken == ALL, Taking());
 			Check("s1DoomAtOnce", Wall(301) ~== "STARTAN3" && RLight(1) == 176 && Flat(64, 100) ~== "FLOOR4_8", Looks("S1", 1) .. " wall " .. Wall(301));
 			Check("sealedNotTaken", !Taken(8) && RLight(8) == 120, Looks("sealed", 8));
 			pitAt = -1;
@@ -275,7 +275,7 @@ class LeakTest : EventHandler
 				if (k >= 3) untaken |= Bit(6);
 				if (k >= 4) untaken |= Bit(7);
 				int beyond = k == 5 ? 9 : k + 1;
-				Check(String.Format("frontierAtF%d", k), lk.taken == (ALL & ~untaken), State());
+				Check(String.Format("frontierAtF%d", k), lk.taken == (ALL & ~untaken), Taking());
 				Check(String.Format("frontierLooksF%d", k), Wall(300 + k) ~== "AJICO3" && Wall(310 + k) ~== (k == 5 ? "TEKGREN2" : "STARTAN3")
 					&& RLight(k) == 104 && RLight(beyond) == (k == 5 ? 192 : 176),
 					String.Format("west %s, east %s; ", Wall(300 + k), Wall(310 + k)) .. Looks("west", k) .. "; " .. Looks("east", beyond));
@@ -286,7 +286,7 @@ class LeakTest : EventHandler
 		if (At()) Door(6, 0);
 		if (At())
 		{
-			Check("sideRoomR3", lk.taken == (ALL & ~Bit(6)), State());
+			Check("sideRoomR3", lk.taken == (ALL & ~Bit(6)), Taking());
 			Check("sideRoomR3Looks", Wall(316) ~== "STARTAN3" && Wall(326) ~== "AJILA3" && RLight(6) == 120 && RLight(3) == 176,
 				Wall(316) .. " " .. Wall(326) .. "; " .. Looks("R3", 6) .. "; " .. Looks("S3", 3));
 			Door(6, 1);
@@ -294,17 +294,17 @@ class LeakTest : EventHandler
 		}
 		if (At())
 		{
-			Check("sideRoomR4", lk.taken == (ALL & ~Bit(7)), State());
+			Check("sideRoomR4", lk.taken == (ALL & ~Bit(7)), Taking());
 			Check("sideRoomR4Looks", Wall(317) ~== "STARTAN3" && Wall(327) ~== "AJILA3" && RLight(7) == 120 && RLight(4) == 176 && Flat(1840, 300) ~== "AJIFA3",
 				Wall(317) .. " " .. Wall(327) .. "; " .. Looks("R4", 7) .. "; " .. Looks("S4", 4));
 			Door(7, 1);
 		}
-		if (At()) Check("allTakenAgain", lk.taken == ALL, State());
+		if (At()) Check("allTakenAgain", lk.taken == ALL, Taking());
 		// F3 shut by a real shot at its target THEN; S4's pit goes once S4 is untaken (F4 shut)
 		if (At()) { Pose(mo, XS[3] + 464, OFF, 90); Shoot(mo, 90); }
 		if (At())
 		{
-			Check("targetShutsF3", Cause(13).setting == 0 && lk.taken == (ALL & ~(Bit(1) | Bit(2) | Bit(3) | Bit(6))), State());
+			Check("targetShutsF3", Cause(13).setting == 0 && lk.taken == (ALL & ~(Bit(1) | Bit(2) | Bit(3) | Bit(6))), Taking());
 			Door(3, 1);
 			Door(4, 0);
 		}
@@ -366,9 +366,9 @@ class LeakTest : EventHandler
 		{
 			let a = lk.tenants[iA3];
 			Check("corpseBackNoMonster", a.health <= 0 && !a.bInvisible && !a.bSolid, Who(iA3));
-			Check("spotWaits", lk.away[iB3] && lk.Waiting(iB3), Who(iB3));
+			Check("spotWaits", lk.isAway[iB3] && lk.Waiting(iB3), Who(iB3));
 		}
-		if (End(20)) { Check("stillWaits", lk.away[iB3], Who(iB3)); Pose(mo, 1300, 0, 0); }
+		if (End(20)) { Check("stillWaits", lk.isAway[iB3], Who(iB3)); Pose(mo, 1300, 0, 0); }
 		if (End(2)) Check("backOnceSpotFree", Home(iB3), Who(iB3));
 	}
 
@@ -381,8 +381,8 @@ class LeakTest : EventHandler
 			key = Item(1248, 300);
 			rl = Item(288, -248);
 			Info(String.Format("%d items", lk.items.Size()));
-			Check("keyThereTaken", There(key), key ? key.GetClassName() : "no key");
-			Check("weaponNotThereUntaken", Gone(rl), rl ? rl.GetClassName() : "no weapon");
+			Check("keyThereTaken", There(key), key ? String.Format("%s", key.GetClassName()) : "no key");
+			Check("weaponNotThereUntaken", Gone(rl), rl ? String.Format("%s", rl.GetClassName()) : "no weapon");
 			Door(6, 0);
 		}
 		if (At()) { Check("keyGoneUntaken", Gone(key)); Pose(mo, 1248, 240, 90); WalkTo(1248, 360); }
@@ -414,7 +414,7 @@ class LeakTest : EventHandler
 		if (End(70))
 		{
 			for (int i = 0; i < lk.items.Size(); i++) if (lk.items[i] && lk.items[i].bDropped && lk.itemRegion[i] == 2) drop = lk.items[i];
-			Check("dropIsTheRegions", drop != null && There(drop), drop ? drop.GetClassName() : "none");
+			Check("dropIsTheRegions", drop != null && There(drop), drop ? String.Format("%s", drop.GetClassName()) : "none");
 			Door(2, 0);
 		}
 		if (At()) { Check("dropGoneUntaken", Gone(drop)); Door(2, 1); }
@@ -422,7 +422,7 @@ class LeakTest : EventHandler
 	}
 
 	// === MODE=4: the fire door NOW ==============================================================================
-	double top;
+	double highest;
 	void FireDoorNow(Actor mo)
 	{
 		if (At())
@@ -442,15 +442,15 @@ class LeakTest : EventHandler
 			let d = TA(900, -40);
 			d.target = mo;
 			d.SetState(d.SeeState);
-			top = 0;
+			highest = 0;
 		}
 		if (Seg(200))
 		{
-			top = max(top, LeafZ(1));
+			highest = max(highest, LeafZ(1));
 			if (tt == 199)
 			{
 				let d = TA(900, -40);
-				Check("noMonsterOpens", top == 0 && d.pos.x > 528, String.Format("leaf at most %.1f; demon at (%.0f,%.0f)", top, d.pos.x, d.pos.y));
+				Check("noMonsterOpens", highest == 0 && d.pos.x > 528, String.Format("leaf at most %.1f; demon at (%.0f,%.0f)", highest, d.pos.x, d.pos.y));
 				Check("lineRefusesMonster", !LeafFace(1).Activate(d, 0, SPAC_Use) && LeafZ(1) == 0);
 				mo.player.cheats |= CF_NOTARGET;
 				StillBut(T(900, -40), false);
@@ -509,8 +509,8 @@ class LeakTest : EventHandler
 		if (End(30)) { Keys(); Check("walkedIntoSealedNow", !InThen(mo) && RegionAt(mo) == 8, Where(mo)); }
 		// the chain: F5 shut THEN, S5 untaken and the sealed room with it
 		if (At()) Door(5, 0);
-		if (At()) { Check("chainThroughOldDoor", !Taken(5) && !Taken(8) && RLight(8) == 120 && InLimbo(iSealed), State() .. "; " .. Looks("sealed", 8)); Door(5, 1); }
-		if (At()) Check("chainBack", Taken(5) && Taken(8), State());
+		if (At()) { Check("chainThroughOldDoor", !Taken(5) && !Taken(8) && RLight(8) == 120 && InLimbo(iSealed), Taking() .. "; " .. Looks("sealed", 8)); Door(5, 1); }
+		if (At()) Check("chainBack", Taken(5) && Taken(8), Taking());
 		// RED taken down THEN: the old door goes, and the room is not taken
 		if (At()) { Pose(mo, 784, OFF - 480, 270); PressUse(mo); }
 		if (At())
@@ -573,7 +573,7 @@ class LeakTest : EventHandler
 	{
 		Settle();
 		Pose(mo, x, y, ang, pitch);
-		Info(String.Format("view %d: %s; %s", viewN++, what, State()));
+		Info(String.Format("view %d: %s; %s", viewN++, what, Taking()));
 	}
 	// the NOW leaf of F(k) stood open by hand (a Doom door, opened), for a view past the frontier
 	void OpenNow(int k)
@@ -584,7 +584,7 @@ class LeakTest : EventHandler
 	void Views(Actor mo)
 	{
 		if (Seg(15)) {}
-		if (At()) { mo.player.mo.bInvisible = true; View(mo, "west end NOW at the start: S1 Post Box, F1 shut", 32, 0, 0); }
+		if (At()) { mo.player.mo.bInvisible = true; View(mo, "west end NOW at the start: S1 Post Box, F1 shut", 24, -80, 3); }
 		if (Seg(69)) {}
 		for (int k = 1; k <= 5; k++)
 		{
@@ -592,14 +592,14 @@ class LeakTest : EventHandler
 			{
 				AllOpen();
 				Door(k, 0);
-				View(mo, String.Format("west end NOW, the frontier at F%d (opened NOW by hand)", k), 32, 0, 0);
+				View(mo, String.Format("S%d NOW, the frontier at F%d (opened NOW by hand): S%d Post Box, Doom's beyond", k, k, k), XS[k] + 60, -90, 5);
 				OpenNow(k);
 			}
 			if (Seg(69)) {}
 		}
-		if (At()) { AllOpen(); View(mo, "west end NOW, every door open: Doom's to the source", 32, 0, 0); }
+		if (At()) { AllOpen(); View(mo, "west end NOW, every door open: Doom's to the source", 24, -80, 3); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "west end THEN, every door open", 32, OFF, 0);
+		if (At()) View(mo, "west end THEN, every door open", 24, OFF - 80, 3);
 		if (Seg(69)) {}
 		if (At()) { Door(1, 0); Door(2, 0); View(mo, "S2 close NOW, untaken: Post Box", 560, -80, 45); }
 		if (Seg(69)) {}
@@ -611,9 +611,9 @@ class LeakTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) { Door(1, 0); View(mo, "S1 untaken: the same wall, plain", 288, 40, 270); }
 		if (Seg(69)) {}
-		if (At()) { AllOpen(); View(mo, "S4 taken: the pit of nukage", XS[4] + 40, -100, 20, 10); }
+		if (At()) { AllOpen(); View(mo, "S4 taken: the pit of nukage", XS[4] + 496, 100, 200, 12); }
 		if (Seg(69)) {}
-		if (At()) { Door(4, 0); View(mo, "S4 untaken: no pit", XS[4] + 40, -100, 20, 10); }
+		if (At()) { Door(4, 0); View(mo, "S4 untaken: no pit", XS[4] + 496, 100, 200, 12); }
 		if (Seg(69)) {}
 		if (At())
 		{
@@ -641,7 +641,7 @@ class LeakTest : EventHandler
 			h.carried = null;
 			Pose(mo, 32, 0, 0);                    // the whole length in view
 		}
-		if (End(100)) { Settle(); Check("longestChainTaken", lk.taken == (ALL | Bit(8)), State()); }
+		if (End(100)) { Settle(); Check("longestChainTaken", lk.taken == (ALL | Bit(8)), Taking()); }
 		for (int n = 0; n < 8; n++)
 		{
 			if (End(35)) { baseGap = gapMax; gapMax = 0; Door(5, n % 2 ? 1 : 0); }

@@ -45,6 +45,13 @@ A door left hanging (the old door lab, the same map; PLAN.md, "The old door
 lab"): Times(old=True) switches on the rule that a colour door hung at an
 earlier time is an old door in the same frame at every later time (then.zs).
 frame_cause() is a long cause whose setting follows what hangs in a frame.
+
+The leak (the leak lab, tools/map_leak.py; PLAN.md, "The leak lab";
+src/zscript/leak.zs): NOW cut into regions (region(), and leak() in each
+sector's raw=), a region Doom's while fire doors (fire_door()) and colour doors
+left hanging THEN join it to a source. Its look taken is look() (Post Box
+names to the IWAD's), its tenants and items the things with tid DOOMS, and
+limbo() is where a tenant waits while its region is untaken.
 """
 import ajarmap
 from udmf import rect

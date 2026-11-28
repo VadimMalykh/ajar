@@ -95,7 +95,7 @@ class AjarLeakHandler : EventHandler
 	Array<Actor> tenants;
 	Array<int> tenantRegion;
 	Array<double> homeX, homeY, homeZ, homeAngle;
-	Array<bool> away;
+	Array<bool> isAway;
 	Array<int> diedAt;             // the tic it died, -1: alive (Drops)
 	Array<Actor> items;
 	Array<int> itemRegion;
@@ -226,7 +226,7 @@ class AjarLeakHandler : EventHandler
 			if (n <= 0) continue;
 			if (a.bIsMonster)
 			{
-				tenants.Push(a); tenantRegion.Push(n); away.Push(false); diedAt.Push(-1);
+				tenants.Push(a); tenantRegion.Push(n); isAway.Push(false); diedAt.Push(-1);
 				homeX.Push(a.pos.x); homeY.Push(a.pos.y); homeZ.Push(a.pos.z); homeAngle.Push(a.angle);
 			}
 			else { items.Push(a); itemRegion.Push(n); }
@@ -385,7 +385,7 @@ class AjarLeakHandler : EventHandler
 		Actor a = tenants[i];
 		if (!a || a.bDestroyed) return;
 		if (a.health <= 0) { a.bInvisible = true; return; }          // killed is for good: the corpse is not there
-		away[i] = true;
+		isAway[i] = true;
 		a.Deactivate(null);
 		a.target = null;
 		a.lastenemy = null;
@@ -401,9 +401,9 @@ class AjarLeakHandler : EventHandler
 		Actor a = tenants[i];
 		if (!a || a.bDestroyed) return;
 		if (a.health <= 0) { a.bInvisible = false; return; }
-		if (!away[i]) return;
+		if (!isAway[i]) return;
 		if (!SpotFree(i)) return;
-		away[i] = false;
+		isAway[i] = false;
 		a.SetOrigin((homeX[i], homeY[i], homeZ[i]), false);
 		a.angle = homeAngle[i];
 		a.vel = (0, 0, 0);
@@ -428,7 +428,7 @@ class AjarLeakHandler : EventHandler
 		return true;
 	}
 
-	bool Waiting(int i) { return away[i] && IsTaken(tenantRegion[i]); }
+	bool Waiting(int i) { return isAway[i] && IsTaken(tenantRegion[i]); }
 
 	void ShowItem(int i, bool there)
 	{
@@ -475,9 +475,9 @@ class AjarLeakHandler : EventHandler
 			if (!start && live == leafLive[k]) continue;
 			leafLive[k] = live;
 			if (!start) fdChanges++;
-			Stop(k);
+			Halt(k);
 			Uses(k, false);
-			Want(k, live ? CeilFloor(k) : leafOpen[k]);
+			Want(k, live ? FloorOf(k) : leafOpen[k]);
 			if (start) Snap(k);
 		}
 	}
@@ -487,9 +487,9 @@ class AjarLeakHandler : EventHandler
 	{
 		leafLive[k] = on ? 1 : 0;
 		if (on) { if (leafWant[k] < 0 || Arrived(k)) Uses(k, true); return; }
-		Stop(k);
+		Halt(k);
 		Uses(k, false);
-		Want(k, CeilFloor(k));
+		Want(k, FloorOf(k));
 		if (start) Snap(k);
 	}
 
@@ -500,12 +500,12 @@ class AjarLeakHandler : EventHandler
 		leafSpeed[k] = max(abs(CeilZ(k) - z) / MOVE_TICS, 0.25);
 	}
 
-	double CeilFloor(int k) { return leaf[k].floorplane.ZAtPoint(leaf[k].centerspot); }
+	double FloorOf(int k) { return leaf[k].floorplane.ZAtPoint(leaf[k].centerspot); }
 	double CeilZ(int k) { return leaf[k].ceilingplane.ZAtPoint(leaf[k].centerspot); }
 	bool Arrived(int k) { return leafWant[k] < 0 || abs(CeilZ(k) - leafWant[k]) < 0.01; }
 
 	// a Doom door moving (opened by USE) stops where it is: this moves it now
-	void Stop(int k) { if (leaf[k].ceilingdata) leaf[k].ceilingdata.Destroy(); }
+	void Halt(int k) { if (leaf[k].ceilingdata) leaf[k].ceilingdata.Destroy(); }
 	void Uses(int k, bool on)
 	{
 		for (int i = 0; i < useLine.Size(); i++) if (useLeaf[i] == k) useLine[i].special = on ? useSpecial[i] : 0;
@@ -513,8 +513,8 @@ class AjarLeakHandler : EventHandler
 	void Snap(int k)
 	{
 		Sector s = leaf[k];
-		double want = leafWant[k], now = CeilZ(k);
-		if (abs(want - now) > 0.01) s.MoveCeiling(abs(want - now) + 1, s.ceilingplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
+		double goal = leafWant[k], now = CeilZ(k);
+		if (abs(goal - now) > 0.01) s.MoveCeiling(abs(goal - now) + 1, s.ceilingplane.PointToDist(s.centerspot, goal), -1, goal > now ? 1 : -1, false);
 		if (leafLive[k]) Uses(k, true);
 	}
 
@@ -524,22 +524,22 @@ class AjarLeakHandler : EventHandler
 	{
 		for (int k = 0; k < leaf.Size(); k++)
 		{
-			double want = leafWant[k];
-			if (want < 0) continue;
+			double goal = leafWant[k];
+			if (goal < 0) continue;
 			Sector s = leaf[k];
 			double now = CeilZ(k);
-			if (abs(want - now) < 0.01)
+			if (abs(goal - now) < 0.01)
 			{
 				leafWant[k] = -1;
 				if (leafLive[k]) Uses(k, true);
 				continue;
 			}
-			if (want < now)
+			if (goal < now)
 			{
 				if (Occupied(k)) continue;
-				s.MoveCeiling(leafSpeed[k], s.ceilingplane.PointToDist(s.centerspot, want), -1, -1, false);
+				s.MoveCeiling(leafSpeed[k], s.ceilingplane.PointToDist(s.centerspot, goal), -1, -1, false);
 			}
-			else s.MoveCeiling(leafSpeed[k], s.ceilingplane.PointToDist(s.centerspot, want), -1, 1, false);
+			else s.MoveCeiling(leafSpeed[k], s.ceilingplane.PointToDist(s.centerspot, goal), -1, 1, false);
 		}
 	}
 
