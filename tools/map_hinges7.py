@@ -39,10 +39,11 @@ workshop, the instrument room (YELLOW), the clock room (key 4). East wing
 (key 2): the lecture room, the planetarium, the orrery, and steps down to the
 cellar (key 3).
 
-Secrets: the lens store behind the instrument room (a squeeze; PINK and a
-frame) and beyond its bars the armoury (PINK's far side); the cave in the
-ravine (the transit house's lever, or a Stray door); the shed in the lane
-(shoot its bell through the bars); an alcove past the cistern.
+Secrets: the armoury, PINK's far side (PINK and a frame are in the lens
+store behind the instrument room, a squeeze, and the armoury is beyond its
+bars); the cave in the ravine (the transit house's lever, or a Stray door);
+the shed in the lane (shoot its bell through the bars); an alcove past the
+cistern.
 """
 import math
 import os
@@ -602,10 +603,10 @@ pictures("WC", -1184, (320, 448), "y")
 door((-1168, 800), (-1168, 864), (-1, 0), 0, "A", "WK", keys="1", line_id=301)
 opening((-1440, 1024), (-1376, 1024), (0, 1), 0, "WK", "WI")
 opening((-1440, 640), (-1376, 640), (0, -1), 0, "WK", "WC")
-# the lens store (secret): a hole no door fits through, PINK, and a frame. Beyond
-# its bars the armoury (secret): PINK's far side. The armoury's own door into the
+# the lens store: a hole no door fits through, PINK, and a frame. Beyond its
+# bars the armoury (secret): PINK's far side. The armoury's own door into the
 # instrument room is bolted inside
-m.sector(rect(-1632, 1440, -1424, 1648), ceil=112, light=150, color=ROSE, wall=LENSW, special=1024)
+m.sector(rect(-1632, 1440, -1424, 1648), ceil=112, light=150, color=ROSE, wall=LENSW)
 squeeze((-1560, 1424), (-1512, 1424), (0, 1), 0, "WI", LENSW)
 m.sector(rect(-1408, 1440, -1184, 1504), ceil=112, light=150, color=ROSE, wall=ARMW)
 m.sector(rect(-1408, 1504, -1184, 1648), ceil=112, light=150, color=ROSE, wall=ARMW, special=1024)
