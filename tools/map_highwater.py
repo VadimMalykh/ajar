@@ -1478,7 +1478,7 @@ def pair_facts(top):
                  " wheel turns only while a door in 108, U's one frame, feeds U: " + "; ".join(
                      f"{k}: {'turns' if v else 'still'}" for k, v in said.items())
                  + ". So whenever it opens both leaves hang (one in 108; or BLUE does: the harder ending, not built)"
-                 " and the door carried past it is BLUE or GREEN")
+                 " and the door carried past it at leisure is BLUE or GREEN; a leaf only by a race (6.)")
     # taken from 107 or 108: how long the sluice stays open, against the quickest run with the leaf to it
     races = []
     for n in (107, 108):

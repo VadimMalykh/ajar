@@ -24075,3 +24075,121 @@ twin is elsewhere. The measure's lines for the circle stay as they are.
 **A harder ending, not built**: no bolt, and the wheel kept turning without the leaves (BLUE brought to the
 upper yard by the lock and hung in 108: the reservoir over the spillway). Only if Vadim wants MAP20's end harder;
 it needs the measure to show BLUE can be got up at all.
+
+## MAP20: the way out built with the Pair (built 2026-11-28)
+
+Built by a worker on Opus from the section before this one, branch `map20-way-home`. `way_out` is no longer called
+in the level; the secret way out (the left-handed bath) is as it was.
+
+**What is built.**
+- *tools/ajarmap.py*: `_night_room(m, x, y, floor, turned)`, the nine sectors of the endless room taken out of
+  `way_out` as they were (every other level's wad is byte for byte as on main); `way_pair(m, x, y, colour, floor=,
+  turned=)`: that room with its two ends as recesses holding brass frames 194 (south) and 195 (north), facing each
+  other, inlaid in the colour (`AJXA8`, `AJXF8`), home=TEAL, `only=3` (the Pair's colour only), each chained to the
+  other (args[2]); their USE lines carry the HOME_MOUTH id (590); a candelabrum in each corner as before.
+  `ambush(arg=)`: an AjarAmbush's args[4].
+- *tools/gfx.py*: the frame inlays `AJXA{c}` / `AJXF{c}` made for the Pair's colours too (TEAL 8, ORANGE 9).
+- *src/zscript/ajar.zs*: in `Hang`, when a Pair leaf is joined to its twin and the two frames are a pair home
+  (`PairHome`: both `only=3`, each the other's args[2]), `ComeHome` for both leaves: the mouths Exit_Normal on
+  crossing, the leaves fixed, `wayOutBuilt`. `SayHung` says "Both leaves of the TEAL pair hang in the night room: /
+  it opens onto itself. That is the way out." `AmbushTick`: cause 66, due when the frame in args[4] (or the one it
+  is chained to) holds a door.
+- *src/zscript/water.zs*: `AjarSluiceBolt` (DoomEdNum 20146, src/mapinfo.txt): USEd by its line it is drawn for good
+  ("You wind the hand wheel round: the sluice is bolted open. / It stays open now, whatever the wheel does."; again:
+  "The sluice is bolted open."), a sound, its picture swapped for the drawn one (texture + "D"). `Wheel` keeps the
+  shutter open while a bolt for it is drawn.
+- *tools/ajarwater.py*: `bolt(m, a, b, shutter, tid, at, tex, line_id)`: the plate's wall line (USE, repeatable,
+  special 130 on the bolt's tid) and the bolt thing.
+- *tools/gfx_highwater.py*: the picture `bolt`: an iron plate, riveted, enamel SLUICE, a red hand wheel, a slot with
+  a red bar; drawn, the wheel turned an eighth and the bar green at the slot's right end (`AJVP32`, `AJVP32D`).
+- *tools/map_highwater.py*: the bolt in the tunnel's north wall at x 5232..5296 (just east of the sluice, on its
+  inner side only: the line is one-sided, the tunnel's), the wheel's lamp (`WLAMP`) repeated in the ceiling over
+  it (5232..5296, 1360..1376); the night room `ajarmap.way_pair(m, *NIGHT, TEAL, turned=True)`; company, cause 66
+  on frame 194 (either brass frame, by the chain): in the machine hall (near 640) 2 knights, 2 revenants, 2
+  chaingunners, 3 imps, 2 demons and 2 cacodemons (a second wave), in the tunnel (near 384, where the tunnel's own
+  monsters stand at the start: the tunnel has no other room) a spectre and 2 imps: 16 on skill 3, thinned on the
+  easier ones as placed monsters are; the night room has none. Test spots 1194, 1195 (before the brass frames), 2031
+  (before the bolt). The measure's facts 5 to 9 (below).
+- *src/zscript/map20.zs*, *tools/smoke_MAP20_1.cfg* (15000 tics), *_4.cfg* (54 shots), *_8.cfg* (9000 tics, new):
+  the tests below.
+
+**The measure** (new lines, after the four facts; the circle's lines are as they were: `circle, L full: TEAL
+107-108 U 179.7 2.1 s 6.1 s the wheel turning: yes (meant)`):
+```
+5. the sluice, the bolt not drawn, is open only while the wheel turns (and 3 s after), and the wheel turns only while a door in 108, U's one frame, feeds U: the circle 107-108, L full: turns; L full, nothing in 108: still; BLUE in 108 (if it could be got up there): turns. So whenever it opens both leaves hang (one in 108; or BLUE does: the harder ending, not built) and the door carried past it at leisure is BLUE or GREEN; a leaf only by a race (6.)
+6. the leaf taken from 107: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 479 swum and 921 run, 3.2 s: it comes past before the sluice shuts
+   the leaf taken from 108: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 100 swum and 2789 run, 5.1 s: it comes past before the sluice shuts
+   so a leaf comes past the sluice with the bolt not drawn only by a run quicker than the sluice (from 107, 108); then the player is inside with it and the sluice shut, and the bolt is there, inside: drawn, it opens the sluice for good (MODE=8 runs it)
+7. no one is shut in: inside are the bolt (drawn from there at any time) and the two brass frames (TEAL's leaves only: BLUE and GREEN are carried out again as carried in); the circle is broken only from outside (107 in L, 108 in U)
+8. with the bolt drawn each leaf is carried to the night room, one at a time: from 107 (a dive of 92 at most, out by L's stair, the lower yard, the sluice): yes; from 108 (U, its stair, the upper yard, the terrace's drop, the lower yard, the sluice): yes; the brass frames are come to by the tunnel, the machine hall and the exit door, with any hands
+9. a leaf in a brass frame comes down again until both hang (then both stay, as a door come home: AjarHandler.Hang, PairHome); one there while its twin hangs in 107 or 108 opens onto that frame (the Pair's rule), a way back to the wheel house; MODE=8 tries them
+```
+
+**The tests** (headless, the package built outside the worktree, one container at a time):
+- MAP20 MODE=1 (-nomonsters): `highWaterDone=1 checks=107 failed=0`, `levelExited=1` (was 90). New after the
+  circle: through the sluice; the bolt on the tunnel's side only (its line one-sided, east of the sluice), not
+  drawn; no company yet (16 of 16 waiting); the bolt drawn (said); the exit door, the night room, two empty brass
+  frames (TEAL, `only=3`, chained, the mouths still their USE lines); the leaf out of 107: the wheel stops after
+  3.1 s, the sluice still open 5 s later (96, the bolt), the fountain stops with the wheel; carried through the
+  sluice, the hall and the exit door into the south frame (it opens onto 108, no way out); out again, west through
+  the hall and the tunnel: the company came (16 of 16); the leaf out of 108 (the first now shut); carried in, into
+  the north frame: `wayOutBuilt`, both leaves come home (fixed, each onto the other's frame), both mouths
+  Exit_Normal on crossing, said; the south leaf used again: "This is the way out now."; into the north mouth: out
+  (`exitByTheWayOut`, next MAP21).
+- MAP20 MODE=8 (-nomonsters, new): `highWaterDone=1 checks=29 failed=0`. The circle; the leaf out of 108 with the
+  bolt not drawn: the wheel stops after 3.1 s, the sluice shut after 6.8 s (`sluiceShutsWithoutTheBolt`); the
+  circle again; a scripted run with the leaf from 107 (swim, L's stair, the lower yard, run key): at the sluice
+  after 4.7 s, past it, inside with the leaf when it shut (`racerInsideTheSluiceShut`); the bolt drawn from inside
+  opens it in 13 tics; 12 s on, the wheel still, the sluice open (`sluiceStaysOpenWithTheBolt`); the south frame
+  refuses BLUE and the north GREEN ("This frame takes a TEAL leaf"); one leaf in the south frame with its twin in
+  108 opens onto 108 and is walked through into U; its twin taken down: shut, walked into: nothing ends; the empty
+  north frame walked into: nothing; the twin in 108 again, the leaf taken down from the brass frame ("You unhinge a
+  leaf of the TEAL pair."); into the north frame, its twin out of 108 into the south one: the way out, both mouths
+  Exit_Normal; the leaves stay ("This is the way out now."), GREEN is no swap either.
+- MAP20 MODE=4: 53 views and the map (was 46), `viewFountainPlays=1`, `viewFountainDryOnceTheCircleIsBroken=1`.
+- MAP20 MODE=2 `highWaterDone=1 checks=40 failed=0`; MODE=3 `checks=31 failed=0`; MODE=5 `checks=25 failed=0`;
+  MODE=6 (-nomonsters) `checks=35 failed=0`, `levelExited=1` (the secret way out, `secretFound=1`).
+- Regressions on the same package: WATER MODE=1 `waterDone=1 checks=10 failed=0`, MODE=2 `checks=8 failed=0`;
+  MAP11 MODE=1 (the Pair's level, its way out by way_home) 24 checks, none failed, `levelExited=1`; MAP08 MODE=1 61
+  checks, none failed, `levelExited=1`; MAP24 MODE=1 `leftHangingDone=1 checks=56 failed=0`, `levelExited=1`; MODE=2
+  `checks=82 failed=0`; MAP23 MODE=1 `sleepingDogsDone=1 checks=63 failed=0`, `levelExited=1` (the first run).
+- The package against main's `build/ajar.pk3`: every other map's wad byte for byte the same; differ: maps/MAP20.wad,
+  mapinfo.txt, zscript/ajar.zs, water.zs, map20.zs; new: textures AJXA8, AJXA9, AJVP32, AJVP32D, flats AJXF8,
+  AJXF9. Every level's proof line as before.
+
+**Gaps.** No new gap or drop: the two frames' recesses (64 wide) are at the ends of a closed room on its floor; the
+bolt is a wall of the tunnel (128 wide). No scripted gap run was needed.
+
+**What reads badly** (MODE=4, views 46 to 52, looked at by the worker):
+- The bolt (views 46, 47) reads: an iron plate in the tunnel's brick wall, SLUICE in enamel over it, a red hand
+  wheel, the bar in its slot red, then turned and green. But it stands in a dark column: the lamp over it is the
+  wheel's lamp (light 96 while the wheel is still), so in the views it is dark on the plate, the wall and the floor,
+  and it stays dark when the bolt is drawn (it follows the wheel, not the bolt). The plate is near black on black.
+- The night room's ends (views 48, 49): each brass frame's recess has the TEAL inlay (`AJXA8`, striped teal and
+  brass) as its upper wall all the way up to the room's high ceiling, a striped pillar over a small frame; heavy.
+- An empty brass frame (48, 49) shows the frame's own dark panel with two hinges: it reads as a shut black door
+  rather than an empty frame (as empty frames do elsewhere).
+- The first leaf hung in a brass frame while its twin still hangs in 108 (the way MODE=1 plays it) says the Pair's
+  "Both leaves of the TEAL pair hang: ..." (they do, one in 108): it can be read as "the way out is built" when it
+  is not. The night room's own line comes only with both in the brass frames.
+- One leaf (50): the TEAL door shut in the frame, with "One leaf of the TEAL pair. It stays shut until its twin
+  hangs in a frame somewhere." Reads.
+- Built (51, 52): through either end the room again and the player's own back, both ways; the leaves are not seen
+  (come home, they are hidden as a nailed door is). Reads as the old way out did.
+
+**Bends from the design.**
+- **"Before that no door comes past the sluice" does not hold for a running player.** With the bolt not drawn, a
+  leaf taken from 107 leaves the sluice open 6.4 s (the wheel stops after 3.1 s, the shutter waits 3 s and is under
+  the player's height 0.3 s later); the measured quickest run from 107 to the sluice is 3.2 s (479 swum, 921 run),
+  from 108 5.1 s (100 swum, 2789 run). In MODE=8 a scripted run from 107 came past in 4.7 s. Nothing is lost by it:
+  the player is then inside with the leaf and the sluice shut, and the bolt is there, inside, and opens it for good
+  (MODE=8 runs it). The measure says so (5., 6.); it is not a problem line. If the design wants it to hold, the
+  shutter must shut sooner (SHUT_AFTER) or the run be longer; not changed.
+- One leaf in a brass frame while its twin still hangs in 107 or 108 opens onto that frame (the Pair's rule: a
+  joined leaf opens onto its twin): the night room has then a way back into the wheel house (L or U) and the wheel
+  house one into the night room. MODE=8 walks it (into U). Monsters can walk it too, so the night room is empty only
+  until a leaf is hung there with its twin still in the circle. No water comes through: the night room is no basin.
+- The design's company comes "when the first leaf is hung": it is cause 66 on the brass frames, due when either
+  holds a door; their `near` (640 in the hall, 384 in the tunnel) makes them wait for the player to come by.
+- The bolt can be drawn only from the tunnel's side by construction (its line is the tunnel's wall), not by a
+  check of the side.
