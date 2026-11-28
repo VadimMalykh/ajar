@@ -23700,3 +23700,140 @@ back from the bundle in `~/data-rescue-2026-11-28/` after the reboot, and the bu
 
 **Not checked: how any of them sounds.** Nobody has heard them. No map plays any of the ten; the game has no end
 sequence or credits yet (MAP24 is the last map), so the epic one waits for those.
+
+## Music: Twin Guitars for the credits, Cathedral under MAP31's reel (2026-11-28)
+
+**Vadim**, having heard the ten in the sound lab: "Ok, I like all of them. I think #45 should definetely go to
+final titles/credits. I also like #48 very much, maybe we could put it into map31 ending (final movie)? Not sure
+about other epic versions, I like them all actually. Not sure if we can use them somewhere."
+
+- **45, Paradox Engine, Twin Guitars (AJM_ENE2): the end titles and credits.** Decided; nothing to put it on yet
+  (no end sequence, no credits). Whoever builds them takes this piece.
+- **48, Paradox Engine, Cathedral (AJM_ENE5): MAP31's final movie**, the reel watched from the screening room.
+  `AjarTimeHandler.StartReel` (time.zs) puts it on as the lights go down (`REEL_MUSIC`, `S_ChangeMusic`); it
+  plays through the clips and THE END until the level ends. The level's own piece, One Door Short, plays up to
+  then as before. The piece begins with four quiet bars (a bell and an organ pedal, 16 s) while the screen comes
+  down; the reel is not timed to the music. Test: `MAP=MAP31 MODE=3`, new check `theReelsMusic` beside
+  `theReelBegins`.
+- **39, Paradox Engine, Borrowed Rooms (AJM_ENA1): MAP01.** Vadim, a little later: "Also let's put #39 on
+  map01". `src/mapinfo.txt`; it had After Hours. So part I has the theme twice (MAP01, MAP07). After Hours plays
+  on no level now; it is still the earlier time's music in MAP21, MAP23 and MAP24 (`THEN_MUSIC`, then.zs), chosen
+  when it was MAP01's piece. Whether that should become Borrowed Rooms is open (not changed here: then.zs is in
+  another task's hands today).
+- **41, Paradox Engine, Ground (AJM_ENA3): MAP10.** Vadim, after that: "Also put 41 on map10". It had Distant
+  Galaxy II (his choice of 2026-11-25), which plays on no map now. So part I has the theme three times: MAP01
+  (the first level), MAP07, MAP10 (the last). 40, 42 and 43 play on no map.
+
+**Where the other epic ones could go** (Claude's proposals, not decided):
+
+| Lab | Piece | Proposal | Why |
+|---|---|---|---|
+| 47 | Mysterium Engine, Finale | MAP30, the last level | part III already plays this family (MAP22, MAP23, MAP24); the Finale is its end, and it grows over three minutes as a last level should |
+| 44 | Paradox Engine, March | the title screen and menus | they still play Doom II's title music; an orchestra with no guitars is an overture, and the theme is then the first thing heard |
+| 46 | Paradox Engine, The Ride | the bus level of part III (the outline's level 25: the new bus, then the monsters come), or its biggest fight | a ride in triplets for the level that is a ride; it would count as one of part III's six or seven |
+| 42 | Paradox Engine, Hymn (if not MAP01's) | the text screens between the parts | it is Cathedral's chorale far off, so the reel and the end answer it |
+
+## MAP03: YELLOW in the booth is an old door (Vadim's idea, 2026-11-28; built)
+
+**Vadim** (2026-11-28): "As now we have old doors concept (colour doors that was hang in the past), I just got an
+idea. Maybe we can put one in some map from part I (map01 - map10)? So user see it, but have no idea what is it and
+how it got there until part III?" One map, one appearance ("so user remembers it, and realizes later (in part III)
+what was it"). And, with a picture of MAP03's booth: "here, in map03 - yellow door already hangs, and no need to
+move it anyway. Maybe just make it old door?"
+
+**Decided**: MAP03's YELLOW, which hangs in the lighting booth's frame 105 from the start, is an old door: forty
+years' look, its far side's surround in the gods aged with it, "Rusted to its frame." It is the only old door of
+parts I and II.
+
+**Why this door** (Claude on Fable):
+- Every player goes through it: key 3 lies in the booth, and the way in is YELLOW's far side in the gods.
+- Nothing in the level needed it moved: the solver with YELLOW fixed in 105 gives the same way through (8 door
+  actions, 0 stuck, nothing lost). What the player loses is a spare door and a spare frame.
+- It is a riddle as it stands: a door hanging in a room bolted from the inside. Who hung it, and how did they leave?
+- It is first met from its far side, so the aged surround in the gods is seen before the door.
+- No other map changes: MAP10's and MAP22's theatre are the foyer, the house and the rooms behind; the gods and the
+  booth are in neither.
+
+**Owed in part III** (not designed, nothing built): a level at the theatre THEN, with the gods and the booth, where
+the player hangs YELLOW in the booth's frame and leaves it, and sees that it is MAP03's door. "On Loan" (a thing
+found now that the player owes to then; MAP25 is free) is the natural place. Until that level exists the door in
+MAP03 is a question with no answer in the game.
+
+**The story's line 5** ("the doors of the hotel, the theatre and the station were hung where MAP01 to MAP10 found
+them by the player, then") no longer holds as written: under the old door law a door left hanging then is rusted
+now, and part I's doors come off. This YELLOW is the one door of part I for which it is true. The line is to be
+reworded with Vadim.
+
+**Built** (2026-11-28, on Opus). `ajarmap.door(..., old=40)` (needs `frame`) puts args[3] 4 on the door thing
+(`ajarmap.OLD_DOOR`, `AjarDoor.OLD_FROM_START`); args[1] stays the colour, so to every Python tool it is the
+colour door it was. At load (ajar.zs, WorldLoaded's door loop) such a door becomes an old door before it is hung:
+`oldColour` its colour, `oldYears` 40, `oldOf` null, args[1] `AjarDoor.OLD`, args[3] 0; then it is linked and hung in
+its frame as any placed door, and its far side's surround is aged (`AgeFar(..., "Q")`). No `AjarThen` is needed;
+then.zs is not changed (every `oldOf` test there compares with a door that is not null). MAP03 (tools/map_hinges3.py):
+YELLOW `old=40`, its PUZZLE `stays={105: YELLOW}`, the docstring. The solver: "MAP03: solvable in 8 door actions,
+13670 states, 0 stuck", the same way through, "can be lost for good: nothing" (60,620 states before). The test:
+`MAP=MAP03 MODE=3 tools/smoke.sh` (src/zscript/map03.zs, `StageDoorOld`; tools/smoke_MAP03_3.cfg), 12 checks, all
+pass: one time only; YELLOW in 105 old, forty years, no `oldOf`, the only old door; Stuck; open onto 204 both ways;
+the AJQ4 look; the surround of 204 all AJTR4Q / AJTF4Q; no other far side aged; USE at 105 empty-handed and with
+GREEN in hand, "Rusted to its frame." and nothing moves; walked from the gods through 204 into the booth and back;
+YELLOW still hangs. Its two views (tics about 180 and 320): inside the booth facing the door, the gods facing 204.
+Also run on this build: MAP03 MODE=1 (its walkthrough, through YELLOW into the booth), `MAP=BEFORE MODE=5` (the
+old door rule, 32 checks, 0 failed), MAP10 MODE=3; mapcheck, thingcheck, itemcheck on map_hinges3 as on main (the
+same 9 mapcheck notes, 0 and 0). Against main's package every entry is the same but maps/MAP03.wad, zscript.zs,
+zscript/ajar.zs and the new zscript/map03.zs (53 of 54 maps the same, MAP10 and MAP22 among them); every other
+level's proof lines are main's. **Not tested / not played by hand**: nobody has played MAP03 with it; a thief or a
+nailer at it (MAP03 has none; `Stuck()` is checked); a monster following through it; save and load (it is made
+from a map thing at load, and WorldLoaded does nothing on a saved game, so it should keep its fields).
+
+## The nailer is out of the game (Vadim, 2026-11-28; built)
+
+**Vadim** (2026-11-28): "Also we maybe could just remove moster that neils doors, I don't see any useful case of
+him so far."
+
+**Decided**: the nailer (AjarNailer, thing 20004; its look was the hell knight's shadow, chosen 2026-11-16) is
+removed: from MAP05's engine shed, from MAP16's ambush on VIOLET, from the test box and the Pair lab, and from the
+engine.
+
+**Why** (Claude on Fable):
+- No puzzle used it. The solver never kept its nails ("while the nailer lives, taking down or swapping a door in
+  its zone is luck, never something a win may depend on"), and MAP16's own text says "The nailer is never needed".
+  Both levels are proved again without it and solve by the same way through: MAP05 in 10 door actions (270,076
+  states, where there were 450,927), MAP16 in 10 (4,788, where 9,529), 0 stuck, nothing lost.
+- Its answer is a shot, not a thought: a door puzzle turned into a kill.
+- MAP03's YELLOW is an old door since today. A door that does not come off should have one reason in parts I and
+  II, and one the player cannot shoot: rust. Planks two levels later would send the player back to MAP03's riddle
+  looking for something to kill.
+
+**What stays**: a door can still be nailed, with no monster to it: a fixed doorway, the doors of a closed way out
+while the player is on the line, MAP22's excerpts. The planks, NAILED on the HUD and `AjarDoor.nailer` are theirs.
+`tools/solve.py` keeps its `nailer` option, unused (changing the solver runs every proof again).
+
+**In its place**: MAP05 a demon where it stood in the shed; MAP16 nothing (the revenants and the cacodemons of
+VIOLET's ambush stay).
+
+**Built** (2026-11-28, branch no-nailer). Deleted: `AjarNailer` and `AjarNailerEyes` (src/zscript/enemies.zs),
+`20004 = AjarNailer` (src/mapinfo.txt), `case 20004` in `AmbushClass`, the handler's `Nail()` and `Unnail()` (only
+the monster called them: "The nails fall out." went with them) and UseFrame's "Someone with a hammer did that."
+(a door is now only ever nailed by itself), the test box's MODE=6 (`NailerScript`) and the Pair lab's MODE=3
+(`LabNailerScript`) with tools/smoke_TEST_6.cfg and tools/smoke_LAB_3.cfg, MAP16 MODE=3's phases 4 to 6 (the
+nailer nails the leaf at the foot, the porter leaves the nailed leaf, the nails fall: three checks; phase 3 now
+ends with the player at the foot and goes on to 7, the numbers after it kept), the eyes' sprite AJNEA0 and its
+drawing in tools/gfx.py (the body was Doom's BOS2, the sounds Doom's skeleton/*: nothing else of its own), its
+entries in tools/thingcheck.py, itemcheck.py, mapcheck.py and budget.py, the test box's thing (`ajar_only` keeps
+its numbers: 2 now keeps none of Ajar's own). Kept, being the state's: `AjarDoor.nailer`, `Stuck()`, the plank
+sprites and `nailedSpr`, NAILED on the HUD and StrayTime's `held`, `if (d.nailer)` in StrayTick, the fixed doorway,
+the closed way out, SayHung's way-out lines, the thief's and porter's `Stuck()` refusals. MAP05: a demon at
+(1376, 2080), angle 270, `skill=1` (on every difficulty as the nailer was, so the demons placed after it are
+thinned as before). MAP16: the ambush on VIOLET loses its first thing; `m.ambushers = 0` keeps its turn, so every
+ambusher after it is on the difficulties it was (on the easiest VIOLET still brings a revenant and a cacodemon).
+Proofs: "MAP05: solvable in 10 door actions, 270076 states, 0 stuck" and "MAP16: solvable in 10 door actions, 4788
+states, 0 stuck", the same ways through, "can be lost for good: nothing"; every other level's proof is main's.
+Monsters (tools/budget.py, skill 3 / skill 1): MAP05 141 / 75 before and after (a pink demon for the nailer, hp
+15550 to 15620); MAP16 146 / 76 before, 145 / 75 after. Against main's package: only MAP05, MAP16, TEST,
+mapinfo.txt and the changed zscript files differ, and AJNEA0 is gone; MAP10 and MAP22 (which lift MAP05) are the
+same; no map has a thing 20004. Tests, all passing: MAP05 MODE=1 28 checks, MODE=3 8; MAP16 MODE=1 50, MODE=3 42
+(TIMEOUT=260: the porter's, the weighbridge's and the barons' phases, 1 to 3 and 7 to 15); the test box MODE=1 4,
+MODE=5 (the thief) 7; LAB MODE=2 (the Pair lab's thief) 9; no ZScript error or warning. thingcheck and itemcheck
+0 problems on map_hinges5, map_institute6, map_test; mapcheck's notes as on main. **Not tested / not played by
+hand**: nobody has played MAP05's shed with the demon or MAP16 without the nailer; BEFORE (its check renamed
+`thiefLeavesIt`, nothing else changed) was not run; `MAP=LAB MODE=3` now runs the lab's plain script.
