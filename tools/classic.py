@@ -33,7 +33,13 @@ How a map becomes a piece of the level:
 python3 tools/classic.py builds build/ajar-classic.pk3 (./build.sh calls it
 when it finds the IWAD); `survey MAPxx` and `walls MAPxx x y` print what is
 needed to choose indices; `check` writes a test package that holds id's maps
-converted under other names, to compare them with GZDoom's own loading.
+converted under other names, to compare them with GZDoom's own loading;
+`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level.
+
+A piece can also be entered on foot from the level's own map (Piece.seam: the
+Doom piece lab, PIECE, whose own map is tools/map_piece.py on
+ajarthen.Times): one of its walls and an edge of an own sector between the
+same two points become one two-sided line.
 """
 import hashlib
 import math
@@ -685,6 +691,24 @@ def textmap(pieces, own=None):
     def block(kind, d):
         return kind + "{" + "".join(f"{k}={val(v)};" for k, v in d.items()) + "}\n"
 
+    verts, lines, sides, sectors, things = records(pieces, own)
+    out = ['namespace="zdoom";\n']
+    for x, y in verts:
+        out.append(block("vertex", dict(x=float(x), y=float(y))))
+    for ld in lines:
+        out.append(block("linedef", ld))
+    for sd in sides:
+        out.append(block("sidedef", sd))
+    for d in sectors:
+        out.append(block("sector", d))
+    for d in things:
+        out.append(block("thing", d))
+    return "".join(out)
+
+
+def records(pieces, own=None):
+    """The level's UDMF records, (vertices, linedefs, sidedefs, sectors, things): the pieces in order, then
+    Ajar's own map, the seams sewn (textmap() writes them; `mapcheck` reads them)."""
     verts, lines, sides, sectors, things = [], [], [], [], []
     parts = [(p.verts, p.lines, p.sides, p.sectors, p.things) for p in pieces]
     if own is not None:
@@ -719,18 +743,7 @@ def textmap(pieces, own=None):
         if own_v is None:
             raise ValueError("a seam (Piece.seam) needs the level's own map")
         verts, lines = _sew(verts, lines, sides, seams, own_v, own_l)
-    out = ['namespace="zdoom";\n']
-    for x, y in verts:
-        out.append(block("vertex", dict(x=float(x), y=float(y))))
-    for ld in lines:
-        out.append(block("linedef", ld))
-    for sd in sides:
-        out.append(block("sidedef", sd))
-    for d in sectors:
-        out.append(block("sector", d))
-    for d in things:
-        out.append(block("thing", d))
-    return "".join(out)
+    return verts, lines, sides, sectors, things
 
 
 def _sew(verts, lines, sides, seams, own_v, own_l):
@@ -951,6 +964,56 @@ def walls(wadf, xl, name, x, y, r=512):
               f"tex {p.sides[l['sidefront']].get('texturemiddle')} cut at {ok[:3]}{'...' if len(ok) > 3 else ''}{ok[-1:] if len(ok) > 3 else ''}")
 
 
+def mapcheck(wadf, xl, name, png=None):
+    """tools/mapcheck.py on a joined level (`classic.py mapcheck PIECE [out.png]`): its checks read a udmf.Map's
+    polygons, sectors, things and line properties, so these are made from the level's records. A sector is its
+    boundary loops (traced from the lines) as one polygon: each further loop is reached from the first one's
+    start and left the same way, so every edge but the loops' own is gone over twice, both ways, and counts for
+    nothing (a hall with two columns). Line properties: the special, the id, blocking, and a middle texture on a
+    two-sided line (bars). Writes nothing but the picture, if asked for."""
+    import types
+    pieces, own = levels(wadf, xl)[name]
+    verts, lines, sides, sectors, things = records(pieces, own)
+    edges = {}                                  # sector -> [(a, b)], the sector on the right
+    props = {}
+    for ld in lines:
+        a, b = tuple(verts[ld["v1"]]), tuple(verts[ld["v2"]])
+        f = sides[ld["sidefront"]]
+        edges.setdefault(f["sector"], []).append((a, b))
+        if "sideback" in ld:
+            edges.setdefault(sides[ld["sideback"]]["sector"], []).append((b, a))
+        p = {k: ld[k] for k in ("special", "id", "blocking") if ld.get(k)}
+        mid = "sideback" in ld and (f.get("texturemiddle") or sides[ld["sideback"]].get("texturemiddle"))
+        if mid:
+            p["mid"] = mid
+        if p:
+            props[frozenset((a, b))] = p
+    polys = []
+    for i in range(len(sectors)):
+        todo = list(edges.get(i, []))
+        loops = []
+        while todo:
+            a, b = todo.pop(0)
+            loop = [a]
+            while b != loop[0]:
+                k = next((k for k, e in enumerate(todo) if e[0] == b), None)
+                if k is None:
+                    break                       # (an open chain: taken as it is)
+                loop.append(b)
+                b = todo.pop(k)[1]
+            loops.append(loop)
+        poly = list(loops[0]) if loops else []
+        for loop in loops[1:]:
+            poly += [loops[0][0], loop[0]] + loop[1:] + [loop[0]]
+        polys.append(poly)
+    secs = [dict(floor=s["heightfloor"], ceil=s["heightceiling"], id=s.get("id", 0), special=s.get("special", 0)) for s in sectors]
+    ths = [dict(t, args=tuple(t.get(f"arg{k}", 0) for k in range(5))) for t in things]
+    m = types.SimpleNamespace(polys=polys, sectors=secs, things=ths, lineprops=props)
+    sys.modules["joined_level"] = types.SimpleNamespace(m=m)
+    sys.argv = ["mapcheck.py", "joined_level"] + ([png] if png else [])
+    import mapcheck                             # noqa: F401 (it runs its checks as it is imported)
+
+
 # --- the check: id's maps converted, beside GZDoom's own loading of them ----------------------------------
 # build/classic-check.pk3 holds every map of doom2.wad converted as a piece (number 0: tags as they are,
 # exits kept) under the name CVxx, and a handler that prints what the engine loaded, line by line, for
@@ -1060,6 +1123,8 @@ if __name__ == "__main__":
             survey(w, x, n)
     elif args and args[0] == "walls":
         walls(Wad(IWAD), Xlat(), args[1], float(args[2]), float(args[3]), float(args[4]) if len(args) > 4 else 512)
+    elif args and args[0] == "mapcheck":
+        mapcheck(Wad(IWAD), Xlat(), args[1], args[2] if len(args) > 2 else None)
     elif args and args[0] == "check":
         check(Wad(IWAD), Xlat(), "build/classic-check.pk3")
     elif args and args[0] == "compare":

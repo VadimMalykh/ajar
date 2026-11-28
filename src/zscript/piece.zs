@@ -79,7 +79,7 @@ class PieceTest : EventHandler
 		if (walking)
 		{
 			Vector2 d = walkGoal - mo.pos.xy;
-			if (d.Length() < 6) { walking = false; Keys(); }
+			if (d.Length() < 6) { walking = false; Keys(); mo.vel.xy = (0, 0); }     // (it stops there: the ledge is 128 deep)
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 		}
 		if (!(fwd || btn)) return;
@@ -142,7 +142,7 @@ class PieceTest : EventHandler
 		return s;
 	}
 
-	Line seam;
+	Line seamLine;
 	override void WorldTick()
 	{
 		if (!Testing()) return;
@@ -164,7 +164,7 @@ class PieceTest : EventHandler
 				else if (d.IsClocked()) clocked = d;
 				else if (d.args[1] == 1) red = d;
 			}
-			for (int i = 0; i < level.lines.Size(); i++) if (level.lines[i].GetUDMFInt('user_seam')) seam = level.lines[i];
+			for (int i = 0; i < level.lines.Size(); i++) if (level.lines[i].GetUDMFInt('user_seam')) seamLine = level.lines[i];
 			mo.player.cheats |= CF_GODMODE;
 			if (mode == 2 || mode == 4 || mode == 5) mo.player.cheats |= CF_NOTARGET;
 			if (mode == 2 || mode == 4 || mode == 5) ClearBut(null);
@@ -190,9 +190,9 @@ class PieceTest : EventHandler
 		{
 			int n = 0;
 			for (int i = 0; i < level.lines.Size(); i++) if (level.lines[i].GetUDMFInt('user_seam')) n++;
-			Sector f = seam ? seam.frontsector : null, b = seam ? seam.backsector : null;
-			Check("oneSeamLine", n == 1 && seam && b && !(seam.flags & Line.ML_BLOCKING) && abs(seam.delta.Length() - 64) < 0.01,
-				seam ? String.Format("%d lines; line %d, %.0f long, flags %x, back sector %d", n, seam.Index(), seam.delta.Length(), seam.flags, b ? b.Index() : -1) : "none");
+			Sector f = seamLine ? seamLine.frontsector : null, b = seamLine ? seamLine.backsector : null;
+			Check("oneSeamLine", n == 1 && seamLine && b && !(seamLine.flags & Line.ML_BLOCKING) && abs(seamLine.delta.Length() - 64) < 0.01,
+				seamLine ? String.Format("%d lines; line %d, %.0f long, flags %x, back sector %d", n, seamLine.Index(), seamLine.delta.Length(), seamLine.flags, b ? b.Index() : -1) : "none");
 			Check("seamJoinsIdsLedgeAndAjarsCorridor", f && b && f.GetUDMFInt('user_piece') == 1 && f.GetUDMFInt('user_doom') && b.GetUDMFInt('user_piece') == 0 && !b.GetUDMFInt('user_doom'),
 				f && b ? String.Format("front sector %d piece %d, back %d piece %d", f.Index(), f.GetUDMFInt('user_piece'), b.Index(), b.GetUDMFInt('user_piece')) : "-");
 			Check("seamFloorsMeet", f && b && abs(f.CenterFloor() - b.CenterFloor()) < 0.01 && f.CenterFloor() == 56,
@@ -212,18 +212,20 @@ class PieceTest : EventHandler
 		if (At()) { Pose(mo, -96, 760, 180); mo.player.cheats &= ~CF_NOTARGET; imp.Activate(null); Wake(imp, mo); }
 		if (Seg(30)) {}
 		if (At()) WalkTo(-96, 260);
-		if (Seg(420))
+		if (Seg(600))
 		{
 			if (!impOutAt && imp && PieceOf(imp) == 0) { impOutAt = tt + 1; Info(String.Format("the imp is in Ajar's corridor after %d tics: %s", tt, Where(imp))); }
 			if (tt % 70 == 0) Info("imp " .. Where(imp) .. "; player " .. Where(mo));
-			if (tt == 419) Check("impFollowsOutIntoTheCorridor", impOutAt > 0, Where(imp));
+			if (tt == 599) Check("impFollowsOutIntoTheCorridor", impOutAt > 0, Where(imp));
 		}
 		// and back in: the player on the ledge again, the imp after him from the corridor into id's room
 		if (At()) { Pose(mo, -96, 800, 270); Wake(imp, mo); }
-		if (Seg(420))
+		if (Seg(600))
 		{
 			if (impOutAt && !impBackAt && imp && PieceOf(imp) == 1) { impBackAt = tt + 1; Info(String.Format("the imp is back in Entryway after %d tics: %s", tt, Where(imp))); }
-			if (tt == 419) Check("impFollowsBackIntoEntryway", impBackAt > 0, Where(imp));
+			if (tt % 70 == 0 && imp) Info(String.Format("imp %s speed %.0f %s target %s dormant %d; player %s", Where(imp), imp.speed, imp.InStateSequence(imp.CurState, imp.SeeState) ? "chasing" : "not chasing",
+				imp.target ? imp.target.GetClassName() : 'none', imp.bDormant, Where(mo)));
+			if (tt == 599) Check("impFollowsBackIntoEntryway", impBackAt > 0, Where(imp));
 		}
 		// sight, hitscan and a rocket through the seam: a zombie on the ledge, the player in the corridor, and back
 		if (At())
@@ -357,6 +359,21 @@ class PieceTest : EventHandler
 			if (z2 != z1) led.Push(z2);
 			ClearBut(z1, z2);
 			Check("twoMonstersOfThePieceInTheHall", led.Size() == 2 && PieceOf(z1) == 1 && PieceOf(z2) == 1, Monsters());
+			// id keeps them on the stairs: the stairs' foot (its lines 34 and 35) blocks monsters. Brought
+			// down onto the hall floor west of the stairs, where they can make for frame 101.
+			int held = 0;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if ((l.flags & Line.ML_BLOCKMONSTERS) && l.frontsector && l.backsector
+					&& l.frontsector.GetUDMFInt('user_piece') == 1 && l.backsector.floorplane.ZAtPoint(l.v1.p) == 16) held++;
+			}
+			Check("idsStairsHoldTheirMonsters", held == 2, String.Format("%d lines at the stairs' foot block monsters", held));
+			for (int i = 0; i < led.Size(); i++)
+			{
+				Vector2 p = i ? (-200, 1070) : (-320, 1070);
+				led[i].SetOrigin((p, FloorAt(p)), false);
+			}
 			clocked.Used(mo);
 			Pose(mo, -288, 1230, 90);
 			PressUse(mo);
@@ -459,7 +476,7 @@ class PieceTest : EventHandler
 		View(mo, 7, -96, OFF + 784, 90, "THEN: the anteroom from where Doom II's start is NOW");
 		View(mo, 8, -96, OFF + 694, 90, "THEN: the anteroom from the throat");
 		View(mo, 9, -110, 760, 200, "the ledge's low passage west, the barred window and the yard under the sky");
-		View(mo, 10, 0, 240, 150, "the corridor NOW: frame 102, the clocked door's place, RED");
+		View(mo, 10, 160, 120, 150,"the corridor NOW: frame 102, the clocked door's place, RED");
 		if (tic == 20 + 70 * 11 + 10) Console.Printf("AJARTEST pieceViews=1");
 	}
 }
