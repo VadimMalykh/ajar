@@ -514,7 +514,8 @@ class AjarHandler : EventHandler
 	// 62, MAP21's bolted sector tag args[4] first open; 63, a long cause (tid args[4] / 16) first set to the
 	// setting args[4] % 16 (then.zs). 64, MAP22's turn: the two times first joined (then.zs, JoinedDue); one
 	// with args[4] 1..4 carries that room key (map22.zs, AjarKeyBearer). 65, the two room keys args[4] names
-	// both in hand (34: keys 3 and 4).
+	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
+	// frame of its night room (ajarmap.way_pair).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -589,6 +590,12 @@ class AjarHandler : EventHandler
 				else if (g == 65)                               // MAP22: the two keys args[4] names (34: 3 and 4) both in hand
 				{
 					if (!Has(mo, a.args[4] / 10) || !Has(mo, a.args[4] % 10)) continue;
+				}
+				else if (g == 66)                               // MAP20: a door hangs in frame args[4], or in the brass frame it names (way_pair)
+				{
+					AjarFrame hf = FindFrame(a.args[4]);
+					AjarFrame of = hf && hf.args[2] && hf.args[4] == 3 ? FindFrame(hf.args[2]) : null;
+					if (!(hf && hf.door) && !(of && of.door)) continue;
 				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
@@ -698,6 +705,15 @@ class AjarHandler : EventHandler
 			l.activation = SPAC_Cross;
 		}
 	}
+	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames take a
+	// leaf of one Pair each (only 3, args[1] its colour) and name each other (args[2]). One leaf there is a leaf
+	// like any other and comes down again; with both hung, one in each, the room opens onto itself and both
+	// come home (Hang: ComeHome for both).
+	static bool PairHome(AjarFrame f, AjarFrame g)
+	{
+		return f && g && f != g && f.args[4] == 3 && g.args[4] == 3 && f.args[2] && f.args[2] == g.args[0] && g.args[2] == f.args[0];
+	}
+
 	// The old self that made the way out goes: the room no longer opens onto itself.
 	void LeaveHome(AjarDoor d, AjarFrame f)
 	{
@@ -924,6 +940,8 @@ class AjarHandler : EventHandler
 			{
 				tw.args[0] = f.args[0];
 				JoinFor(d, tw, 35 * JoinSeconds(f.args[0], tw.frame.args[0]));      // (goes.zs: a Pair joined for a time)
+				// the two brass frames of a night room (ajarmap.way_pair), one leaf in each: the way out, both for good
+				if (PairHome(f, tw.frame)) { ComeHome(d, f); ComeHome(tw, tw.frame); }
 			}
 		}
 		Link(f.args[0], d.args[0], d.IsPair() ? d.BackTex() : FRAME_TEX);
@@ -1065,6 +1083,8 @@ class AjarHandler : EventHandler
 		if (d.IsClocked())
 			Say((old ? "You swap the " .. (old.IsClocked() ? old.ClockName() : old.Label()) .. " door for the " .. d.ClockName() .. " one.\n" : "") ..
 				"The " .. d.ClockName() .. " door opens onto this very frame,\n" .. (d.SpanFrom() ? "ten" : "forty") .. " years before (or after).");
+		else if (d.IsPair() && d.nailer == d)
+			Say("Both leaves of the " .. d.Label() .. " pair hang in the night room:\nit opens onto itself. That is the way out.");
 		else if (d.IsPair() && d.args[0] && pairSaidAt == level.maptime + 1)
 			return;             // (the first join for a time has said so: goes.zs, JoinFor)
 		else if (d.IsPair() && d.args[0])

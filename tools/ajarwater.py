@@ -58,6 +58,12 @@ For a level (MAP20, tools/map_highwater.py):
     float_gate(m, x, y, basin, mark, gate)
         a float in `basin`: once the water has stood at `mark` or over for
         2 s it raises the gate (sector tag `gate`) for good
+    bolt(m, a, b, shutter, tid, at, tex, line_id)
+        a weir's bolt: a hand wheel on the wall piece a-b (texture `tex`;
+        its texture with D on the end, if there is one, once drawn). USE
+        draws it, and the weir's shutter (tag `shutter`) stays open for good
+        whatever the wheel does. `tid` a thing id of its own, `at` any spot
+        for the thing; `line_id` names the plate's line (MAP20's sluice)
     water_ambush(m, over, tag, height, kind, *spots, ...)
         ajarmap.ambush's monsters, brought by water: they come when basin
         `tag` first stands at or over (`over`) or at or under `height`
@@ -148,6 +154,16 @@ def pressure_door(m, a, b, out, sill, tag, sides, lamp, *, thick=32, auto=False,
 
 def float_gate(m, x, y, basin_tag, mark, gate, seconds=2):
     m.thing(x, y, FLOAT_T, args=(basin_tag, mark, gate, seconds))
+
+
+BOLT_T = 20146                          # AjarSluiceBolt (water.zs)
+
+
+def bolt(m, a, b, shutter, tid, at, tex, line_id):
+    m.cut(a, b)
+    m.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=True, mid=tex, exact=True, id=line_id,
+           dontpegbottom=True)
+    m.thing(at[0], at[1], BOLT_T, id=tid, args=(shutter, line_id))
 
 
 def water_ambush(m, over, tag, height, kind, *spots, angle=0, after=0, near=0):

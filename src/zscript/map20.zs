@@ -2,8 +2,11 @@
 // MAP=MAP20 MODE=n tools/smoke.sh "$PWD/build/smoke20_n" (PLAN.md, the MAP20 write-up)
 //   MODE=1 (EXTRA=-nomonsters) the whole level by the answers meant, stage by stage, each
 //          level at rest read against the generator's measure (its MapSpots 3101..: args[0]
-//          the level x 100), to the wheel turning, the sluice open and the way out: the Doom exit
-//          door USEd, through it into the night room, and into the brass doorway's north end
+//          the level x 100), to the wheel turning, the sluice open, the sluice's bolt drawn in the
+//          tunnel, the Doom exit door USEd, the night room's two empty brass frames; then the way out
+//          built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"): the leaf from 107
+//          carried through the sluice (held open by the bolt) into the south brass frame, the company
+//          for the walk back, the leaf from 108 into the north one, and out by its mouth
 //   MODE=2 the player in the water: floating up when idle, out onto the ledge, a dive to 113
 //          with GREEN, a swim through the TEAL pipe, the lock as written, a pressure door
 //          refusing, opening dry and shutting itself (on no one), the float gate
@@ -11,7 +14,9 @@
 //          with the player on the boiler house's side; the lower yard with K full; the gates
 //   MODE=4 a tour of fixed views (tools/smoke_MAP20_4.cfg shoots at 78 + 80 n); from view 21 the fountain
 //          playing, the wheel close, the circle broken and the fountain dry again (two checks); views 41..44
-//          the way out: the exit door open from the hall, the night room behind it
+//          the way out: the exit door open from the hall, the night room behind it (its frames empty);
+//          46, 47 the sluice's bolt in the tunnel, and drawn; 48..52 the night room's brass frames empty
+//          (north, south), the north one with one leaf, the way out built (north, south)
 //   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
@@ -19,6 +24,12 @@
 //          the copy's door, the secret, the Exit_Secret line (PLAN.md, "MAP20: the secret way out, built")
 //   MODE=7 views of the pane wall for tools/highwater_compare.py (tools/smoke_MAP20_7.cfg shoots at
 //          78 + 80 n), as built and with AJAR_SBMIRROR=1 (the fourth pane a mirror); the notch views
+//   MODE=8 (EXTRA=-nomonsters) the way out built with the Pair, by script: the sluice shuts after a leaf is
+//          taken with the bolt not drawn; a run with the leaf from 107 at the sluice (the measure says it comes
+//          past: inside, the bolt lets him out); with the bolt drawn the sluice stays open; the brass frames
+//          refuse BLUE and GREEN; one leaf there opens onto its twin's frame (walked through into U), shut it
+//          is a wall and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the
+//          way out, and they stay
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -39,6 +50,12 @@ class HighWaterTest : EventHandler
 	const WALKKEY = 0x1900;
 	const RUNKEY = 0x3200;
 	const RUN = 16.7;
+	// the way out built with the Pair (map_highwater: BRASS_S, BRASS_N, BOLT_TID / BOLT_LINE, PAIR_COMPANY)
+	const BRASS_S = 194; const BRASS_N = 195;
+	const BOLT_LINE = 9665;
+	const HOME_MOUTH = 590;
+	const PAIR_COMPANY = 66;
+	const BOLT_SPOT = 2031;
 
 	int tic, checks, fails;
 	int pc, k, opT, lastPc;
@@ -310,6 +327,7 @@ class HighWaterTest : EventHandler
 			lastPc = -1;
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			if (mode != 5) ClearOut();
+			companyAtStart = CompanyLeft();
 			let it = ThinkerIterator.Create("AjarAmbush");
 			Actor a;
 			while (a = Actor(it.Next()))
@@ -334,6 +352,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 5) Fights(mo);
 		else if (mode == 6) Secret(mo);
 		else if (mode == 7) PaneViews(mo);
+		else if (mode == 8) PairWay(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -363,6 +382,68 @@ class HighWaterTest : EventHandler
 		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 		finished = false;
 		Summary();
+	}
+
+	// --- the way out built with the Pair: the bolt, the brass frames, the company ------------------------
+	int companyAtStart;
+	AjarSluiceBolt Bolt()
+	{
+		let it = ThinkerIterator.Create("AjarSluiceBolt");
+		return AjarSluiceBolt(it.Next());
+	}
+	Line BoltLine() { return h.FindLine(BOLT_LINE); }
+	// the bolt's plate: a wall of the tunnel's (one-sided, its sector east of the sluice), USEd by the player
+	bool BoltInside()
+	{
+		Line l = BoltLine();
+		return l && !l.backsector && l.v1.p.x > 5216 && l.v2.p.x > 5216 && l.special == 130;
+	}
+	bool DrawBolt(Actor mo)
+	{
+		Line l = BoltLine();
+		h.said = "";
+		return l && l.Activate(mo, 0, SPAC_Use);
+	}
+	AjarFrame F(int n) { return h.FindFrame(n); }
+	// both mouths of the night room: Exit_Normal on crossing (ComeHome), or still the frames' USE lines
+	int MouthsExit()
+	{
+		int n = 0;
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0) if (level.lines[i].special == 243 && (level.lines[i].activation & SPAC_Cross) != 0) n++;
+		return n;
+	}
+	string Mouths()
+	{
+		string s = "";
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0) s = s .. String.Format("%s%d/%d", s == "" ? "" : " ", level.lines[i].special, level.lines[i].activation);
+		return s;
+	}
+	int CompanyLeft()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.args[0] == PAIR_COMPANY) n++;
+		return n;
+	}
+	string Brass()
+	{
+		AjarFrame s = F(BRASS_S), n = F(BRASS_N);
+		return String.Format("south %s, north %s; way out %d, mouths %s; carrying %s",
+			s && s.door ? s.door.Label() .. (s.door.Shut() ? " (shut)" : String.Format(" (onto %d)", s.door.args[0])) : "-",
+			n && n.door ? n.door.Label() .. (n.door.Shut() ? " (shut)" : String.Format(" (onto %d)", n.door.args[0])) : "-",
+			h.wayOutBuilt, Mouths(), Carrying());
+	}
+	// run east from the lower yard through the sluice, the tunnel and the machine hall to the exit door
+	bool RunEast(Actor mo, double to = 5990)
+	{
+		mo.angle = 0;
+		mo.vel.xy = (RUN, 0);
+		return mo.pos.x >= to || opT >= 140;
 	}
 
 	// --- MODE=1: the whole level by the answers meant ------------------------------------------
@@ -546,11 +627,27 @@ class HighWaterTest : EventHandler
 			PoseF(mo, 5150, 1312, 0);
 			Next();
 		}
+		// 6. the way out built with the Pair. Through the sluice into the tunnel: its bolt, drawn
+		if (Op() && RunEast(mo, 5250)) Next();
 		if (Op())
 		{
-			mo.vel.xy = (RUN, 0);
-			if (mo.pos.x >= 5990 || opT >= 120) Next();
+			mo.vel.xy = (0, 0);
+			Check("throughTheSluice", mo.pos.x > 5216, PStr(mo.pos));
+			let bt = Bolt();
+			Check("boltOnTheTunnelsSideOnly", bt && !bt.drawn && BoltInside(), bt ? String.Format("drawn %d", bt.drawn) : "no bolt");
+			Check("noCompanyYet", companyAtStart > 0 && CompanyLeft() == companyAtStart, String.Format("%d of %d", CompanyLeft(), companyAtStart));
+			PoseAt(mo, BOLT_SPOT);
+			Next();
 		}
+		if (Op())
+		{
+			bool used = DrawBolt(mo);
+			let bt = Bolt();
+			Check("boltDrawn", used && bt && bt.drawn && h.said.IndexOf("bolted open") >= 0, String.Format("said \"%s\"", h.said));
+			PoseF(mo, 5300, 1312, 0);
+			Next();
+		}
+		if (Op() && RunEast(mo)) Next();
 		if (Op())     // the exit door, a Doom door in the machine hall's east wall: USE it, wait, walk on
 		{
 			if (opT == 0)
@@ -565,10 +662,112 @@ class HighWaterTest : EventHandler
 			if (Toward(mo, (NIGHT_RUNNER, 1312)) || opT >= 200)
 			{
 				Check("inTheNightRoom", InNightRoom(mo), String.Format("%s on %s", PStr(mo.pos), TexMan.GetName(mo.CurSector.GetTexture(Sector.floor))));
+				AjarFrame s = F(BRASS_S), n = F(BRASS_N);
+				Check("twoEmptyBrassFrames", s && n && !s.door && !n.door && s.args[1] == 8 && s.args[2] == BRASS_N && n.args[2] == BRASS_S
+					&& s.args[4] == 3 && n.args[4] == 3 && !h.wayOutBuilt && MouthsExit() == 0, Brass());
 				Next();
 			}
 		}
-		if (Op())     // a quarter turn to the left and on into the brass doorway's north end: the level ends
+		// the first leaf: out of 107 (a dive in L); the wheel stops, the sluice stays open (the bolt)
+		if (Op() && PoseAt(mo, FRONT + 107)) Next();
+		if (Op() && TakeDown(mo, "leafOutOf107", tealA, true)) Next();
+		if (Op())
+		{
+			let wr = wh.weirs[0];
+			if (wr.turning && opT < 350) return;
+			Check("wheelStopsWithTheLeafTaken", !wr.turning, String.Format("after %.1f s; %s", opT / 35., Levels()));
+			Next();
+		}
+		if (Op())
+		{
+			if (opT < 175) return;
+			Check("sluiceHeldOpenByTheBolt", Opening(SLUICE) >= 56 && !wh.weirs[0].turning, String.Format("opening %.1f, 5 s after the wheel stopped", Opening(SLUICE)));
+			FountainCheck("fountainStopsWithTheWheel", false);
+			PoseF(mo, 5150, 1312, 0);
+			Next();
+		}
+		// carried through the sluice, the tunnel, the hall and the exit door into the night room's south frame
+		if (Op() && RunEast(mo)) Next();
+		if (Op())
+		{
+			if (opT == 0) { mo.vel.xy = (0, 0); UseExitDoor(mo); }
+			if (opT >= 40) Next();
+		}
+		if (Op())
+		{
+			if (Toward(mo, (NIGHT_RUNNER, 1200)) || opT >= 200)
+			{
+				Check("firstLeafCarriedIn", InNightRoom(mo) && h.carried == tealA, String.Format("%s, carrying %s", PStr(mo.pos), Carrying()));
+				Next();
+			}
+		}
+		if (Op())
+		{
+			h.UseFrame(F(BRASS_S), mo);
+			Check("firstLeafInTheSouthFrame", F(BRASS_S).door == tealA && !h.carried && !h.wayOutBuilt && MouthsExit() == 0 && tealA.args[0] == 108,
+				String.Format("%s; said \"%s\"", Brass(), h.said));
+			Next();
+		}
+		// the walk back for the second: out by the exit door, west through the hall and the tunnel: the company
+		if (Op())
+		{
+			if (Toward(mo, (6100, 1312)) || opT >= 140) Next();
+		}
+		if (Op())
+		{
+			if (opT == 0) { Keys(); UseExitDoor(mo); }
+			if (opT >= 40) Next();
+		}
+		if (Op())
+		{
+			mo.angle = 180;
+			mo.vel.xy = (-RUN, 0);
+			if (mo.pos.x <= 5240 || opT >= 140) Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + 108)) Next();
+		if (Op() && Stand(mo, 280)) Next();
+		if (Op())
+		{
+			Check("companyForTheWalkBack", companyAtStart > 0 && CompanyLeft() == 0, String.Format("%d of %d came", companyAtStart - CompanyLeft(), companyAtStart));
+			Next();
+		}
+		// the second leaf: out of 108 (U); the first shuts; the long way round to the sluice, and in by it
+		if (Op() && TakeDown(mo, "leafOutOf108", tealB, true)) Next();
+		if (Op())
+		{
+			Check("firstLeafShutNow", tealA.Shut() && F(BRASS_S).door == tealA, Brass());
+			PoseF(mo, 5150, 1312, 0);
+			Next();
+		}
+		if (Op() && RunEast(mo)) Next();
+		if (Op())
+		{
+			if (opT == 0) { mo.vel.xy = (0, 0); UseExitDoor(mo); }
+			if (opT >= 40) Next();
+		}
+		if (Op())
+		{
+			if (Toward(mo, (NIGHT_RUNNER, 1312)) || opT >= 200) Next();
+		}
+		if (Op())
+		{
+			if (Toward(mo, (NIGHT_RUNNER, 1420)) || opT >= 200)
+			{
+				Check("secondLeafCarriedIn", InNightRoom(mo) && h.carried == tealB, String.Format("%s, carrying %s", PStr(mo.pos), Carrying()));
+				Next();
+			}
+		}
+		if (Op())
+		{
+			h.UseFrame(F(BRASS_N), mo);
+			Check("wayOutBuiltWithThePair", h.wayOutBuilt && F(BRASS_N).door == tealB && F(BRASS_S).door == tealA && tealA.nailer == tealA
+				&& tealB.nailer == tealB && tealA.args[0] == BRASS_N && tealB.args[0] == BRASS_S && MouthsExit() == 2 && h.said.IndexOf("the way out") >= 0,
+				String.Format("%s; said \"%s\"", Brass(), h.said));
+			h.UseFrame(F(BRASS_S), mo);
+			Check("leavesStay", F(BRASS_S).door == tealA && !h.carried && h.said == "This is the way out now.", String.Format("said \"%s\"", h.said));
+			Next();
+		}
+		if (Op())     // on into the north frame's mouth: the level ends
 		{
 			testing1 = true;
 			lastPos = mo.pos;
@@ -1099,7 +1298,7 @@ class HighWaterTest : EventHandler
 			if (st == 70) Info(String.Format("view 42: the exit door's opening %.1f", ExitDoorOpening()));
 			Look(mo, st, 6298, 1290, 172, 0);
 			break;
-		case 43:    // down the night room to the brass doorway's north end: the room again in it, and your back
+		case 43:    // down the night room to its north end: the empty brass frame there (the way out not built yet)
 			Look(mo, st, 6208, 1200, 90, 0);
 			break;
 		case 44:    // the door shut again, from inside: its back, EXITDOOR, under the night room's wall
@@ -1109,6 +1308,34 @@ class HighWaterTest : EventHandler
 		case 45:    // the upper yard's south-west corner: the wall over the squeeze stair's doorway (2026-11-25: the
 			        // doorway had a sky of its own, so nothing was drawn over it and the sky showed in a stripe)
 			Look(mo, st, 3900, 2560, 222, -12);
+			break;
+		// the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair")
+		case 46:    // the sluice's bolt in the tunnel's north wall, the wheel's lamp over it (dark: the wheel stopped)
+			Look(mo, st, 5264, 1280, 90, -4);
+			break;
+		case 47:    // ... drawn
+			if (st == 1) DrawBolt(mo);
+			if (st == 70) Info(String.Format("view 47: the bolt drawn %d, the sluice's opening %.1f", (Bolt() && Bolt().drawn) ? 1 : 0, Opening(SLUICE)));
+			Look(mo, st, 5264, 1280, 90, -4);
+			break;
+		case 48:    // the night room's north end: its empty brass frame, inlaid TEAL
+			Look(mo, st, 6208, 1236, 90, 0);
+			break;
+		case 49:    // ... its south end, the other
+			Look(mo, st, 6208, 1388, 270, 0);
+			break;
+		case 50:    // one leaf in the north frame (its twin leaning on C's floor): a shut door
+			if (st == 1) HangQuiet(mo, Leaf(0), BRASS_N);
+			if (st == 70) Info("view 50: " .. Brass());
+			Look(mo, st, 6208, 1236, 90, 0);
+			break;
+		case 51:    // its twin in the south frame: the way out built, the room again through the north end
+			if (st == 1) HangQuiet(mo, Leaf(1), BRASS_S);
+			if (st == 70) Info("view 51: " .. Brass());
+			Look(mo, st, 6208, 1236, 90, 0);
+			break;
+		case 52:    // ... and through the south end
+			Look(mo, st, 6208, 1388, 270, 0);
 			break;
 		}
 	}
@@ -1494,6 +1721,189 @@ class HighWaterTest : EventHandler
 			Keys(WALKKEY);
 			if (opT < 280) return;
 			Check("exitLineNotReached", false, String.Format("still here: %s; secrets %d", PStr(mo.pos), level.found_secrets));
+			Next();
+		}
+	}
+
+	// --- MODE=8: the way out built with the Pair, by script --------------------------------------------------
+	int stopT, raceT;
+	bool raceIn;
+	// the run with the leaf from 107 at the sluice: west along L under water, up its stair, across the lower yard
+	static const double RACEX[] = { 4640, 4560, 4560, 5150, 5300 };
+	static const double RACEY[] = { 1960, 1900, 1836, 1312, 1312 };
+	// in the night room or in one of its frames' recesses (not gone through one)
+	bool InNightRoomOrFrame(Actor mo) { return mo.pos.x > 6080 && mo.pos.x < 6336 && mo.pos.y > 1120 && mo.pos.y < 1504; }
+	void PairWay(Actor mo)
+	{
+		AjarDoor blue = Blue(), green = Green(), tealA = Leaf(0), tealB = Leaf(1);
+		let wr = wh.weirs[0];
+		// the circle: L full, a leaf in 107, its twin in 108; the wheel turns, the sluice opens
+		if (Op()) { Set(TL, -4); Next(); }
+		if (Op()) { Free(TL); Next(); }
+		if (Op() && Hang(mo, "leafIn107", tealA, 107)) Next();
+		if (Op() && Hang(mo, "leafIn108", tealB, 108)) Next();
+		if (Op())
+		{
+			if (!wr.turning && opT < 700) return;
+			Check("circleTurnsTheWheel", wr.turning, String.Format("after %.1f s; %s", opT / 35., Levels()));
+			Next();
+		}
+		if (Op() && DoorState("sluiceOpensWithTheCircle", SLUICE, true, 140)) Next();
+		// the bolt not drawn: a leaf taken, the wheel stops and the sluice shuts
+		if (Op() && TakeDown(mo, "leafOutOf108_boltNotDrawn", tealB, true)) Next();
+		if (Op())
+		{
+			if (opT == 0) stopT = -1;
+			if (stopT < 0 && !wr.turning) stopT = opT;
+			if (Opening(SLUICE) > 0.01 && opT < 700) return;
+			Check("sluiceShutsWithoutTheBolt", Opening(SLUICE) <= 0.01 && !Bolt().drawn,
+				String.Format("the wheel stopped %.1f s after the take, the sluice shut after %.1f s (the measure: under the player's height after 6.4 s)", stopT / 35., opT / 35.));
+			Next();
+		}
+		// the circle again; then a run with the leaf from 107 at the sluice, the bolt not drawn
+		if (Op() && Hang(mo, "leafIn108_again", tealB, 108)) Next();
+		if (Op())
+		{
+			if (!wr.turning && opT < 700) return;
+			Check("circleTurnsTheWheelAgain", wr.turning, String.Format("after %.1f s; %s", opT / 35., Levels()));
+			Next();
+		}
+		if (Op() && DoorState("sluiceOpenAgain", SLUICE, true, 140)) Next();
+		if (Op() && PoseAt(mo, FRONT + 107)) Next();
+		if (Op())
+		{
+			TakeDoor(mo, tealA);
+			wp = 0;
+			raceT = -1;
+			stopT = -1;
+			Next();
+		}
+		if (Op())
+		{
+			if (wp < 5 && Toward(mo, (RACEX[wp], RACEY[wp]), RUNKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 24)) wp++;
+			if (stopT < 0 && !wr.turning) stopT = opT;
+			if (raceT < 0 && mo.pos.x > 5216) raceT = opT;
+			if (wp < 5 && opT < 420) return;
+			Keys();
+			mo.vel.xy = (0, 0);
+			raceIn = mo.pos.x > 5216;
+			Info(String.Format("the run with the leaf from 107: %s; at the sluice after %.1f s (the measure: 3.2 s), the wheel stopped after %.1f s; at point %d of 5; the sluice's opening now %.1f; carrying %s; player %s",
+				raceIn ? "came past the sluice" : "did not come past", raceT / 35., stopT / 35., wp, Opening(SLUICE), Carrying(), PStr(mo.pos)));
+			Next();
+		}
+		// in with the leaf and the sluice shut behind him: the bolt is there, inside, and lets him out
+		if (Op())
+		{
+			if (raceIn && Opening(SLUICE) > 0.01 && opT < 420) return;
+			if (raceIn) Check("racerInsideTheSluiceShut", Opening(SLUICE) <= 0.01 && h.carried == tealA && mo.pos.x > 5216,
+				String.Format("opening %.1f, carrying %s, player %s", Opening(SLUICE), Carrying(), PStr(mo.pos)));
+			PoseAt(mo, BOLT_SPOT);
+			bool used = DrawBolt(mo);
+			Check("boltDrawnFromInside", used && Bolt().drawn, String.Format("said \"%s\"", h.said));
+			Next();
+		}
+		if (Op() && DoorState("boltOpensTheSluice", SLUICE, true, 140)) Next();
+		// with the bolt drawn and a leaf out of the circle, the sluice stays open
+		if (Op())
+		{
+			if (opT < 420) return;
+			Check("sluiceStaysOpenWithTheBolt", Opening(SLUICE) >= 56 && !wr.turning && !tealA.frame,
+				String.Format("opening %.1f 12 s on, the wheel %s; %s", Opening(SLUICE), wr.turning ? "turning" : "still", Levels()));
+			Next();
+		}
+		// the brass frames refuse BLUE and GREEN
+		if (Op())
+		{
+			TakeDoor(mo, blue);
+			PoseAt(mo, FRONT + BRASS_S);
+			h.UseFrame(F(BRASS_S), mo);
+			Check("southFrameRefusesBlue", !F(BRASS_S).door && h.carried == blue && h.said.IndexOf("TEAL leaf") >= 0, String.Format("said \"%s\"", h.said));
+			TakeDoor(mo, green);
+			PoseAt(mo, FRONT + BRASS_N);
+			h.UseFrame(F(BRASS_N), mo);
+			Check("northFrameRefusesGreen", !F(BRASS_N).door && h.carried == green && h.said.IndexOf("TEAL leaf") >= 0, String.Format("said \"%s\"", h.said));
+			if (h.carried) h.BeltPutBack(h.carried);
+			Next();
+		}
+		// one leaf in a brass frame, its twin in 108: it opens onto 108 (the Pair's rule); walked into, U; nothing ends
+		if (Op())
+		{
+			TakeDoor(mo, tealA);
+			PoseAt(mo, FRONT + BRASS_S);
+			h.UseFrame(F(BRASS_S), mo);
+			Check("oneLeafOpensOntoItsTwin", F(BRASS_S).door == tealA && tealA.args[0] == 108 && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + BRASS_S)) Next();
+		if (Op())
+		{
+			Keys(WALKKEY);
+			bool inU = mo.pos.x > 4416 && mo.pos.x < 4832 && mo.pos.y > 2144 && mo.pos.y < 2240;
+			if (!inU && opT < 140) return;
+			Keys();
+			Check("throughTheLeafIntoU", inU && !h.wayOutBuilt, String.Format("player %s after %d tics", PStr(mo.pos), opT));
+			Next();
+		}
+		// its twin taken down: shut, a wall; walked into, nothing ends; nor at the empty frame
+		if (Op() && TakeDown(mo, "twinOutOf108", tealB, true)) Next();
+		if (Op())
+		{
+			Check("leafAloneIsShut", tealA.Shut() && !tealA.args[0], Brass());
+			PoseAt(mo, FRONT + BRASS_S);
+			Next();
+		}
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("shutLeafEndsNothing", InNightRoomOrFrame(mo) && !h.wayOutBuilt && MouthsExit() == 0, String.Format("player %s", PStr(mo.pos)));
+			PoseAt(mo, FRONT + BRASS_N);
+			Next();
+		}
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("emptyFrameEndsNothing", InNightRoomOrFrame(mo) && !h.wayOutBuilt, String.Format("player %s", PStr(mo.pos)));
+			Next();
+		}
+		// a leaf comes down again from a brass frame while its twin hangs elsewhere (in 108)
+		if (Op() && Hang(mo, "twinIn108", tealB, 108)) Next();
+		if (Op())
+		{
+			Check("leafOpenAgainOntoItsTwin", tealA.args[0] == 108, Brass());
+			PoseAt(mo, FRONT + BRASS_S);
+			h.UseFrame(F(BRASS_S), mo);
+			Check("leafComesDownAgain", h.carried == tealA && !F(BRASS_S).door && !h.wayOutBuilt && tealB.Shut(), String.Format("%s; said \"%s\"", Brass(), h.said));
+			Next();
+		}
+		// both: this leaf into the north frame (onto 108 again), its twin out of 108 into the south one: the way out
+		if (Op())
+		{
+			PoseAt(mo, FRONT + BRASS_N);
+			h.UseFrame(F(BRASS_N), mo);
+			Check("leafInTheNorthFrame", F(BRASS_N).door == tealA && tealA.args[0] == 108 && !h.wayOutBuilt, Brass());
+			Next();
+		}
+		if (Op() && TakeDown(mo, "twinOutOf108Again", tealB, true)) Next();
+		if (Op())
+		{
+			PoseAt(mo, FRONT + BRASS_S);
+			h.UseFrame(F(BRASS_S), mo);
+			Check("bothHungTheWayOut", h.wayOutBuilt && MouthsExit() == 2 && tealA.nailer == tealA && tealB.nailer == tealB
+				&& tealA.args[0] == BRASS_S && tealB.args[0] == BRASS_N, String.Format("%s; said \"%s\"", Brass(), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			h.UseFrame(F(BRASS_S), mo);
+			Check("leavesStayForGood", F(BRASS_S).door == tealB && !h.carried && h.said == "This is the way out now.", String.Format("said \"%s\"", h.said));
+			TakeDoor(mo, green);
+			h.UseFrame(F(BRASS_S), mo);
+			Check("noSwapEither", F(BRASS_S).door == tealB && h.carried == green, String.Format("said \"%s\"", h.said));
+			if (h.carried) h.BeltPutBack(h.carried);
 			Next();
 		}
 	}

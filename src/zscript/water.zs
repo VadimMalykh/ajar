@@ -322,6 +322,33 @@ class AjarFloatGate : Actor
 	}
 }
 
+// A weir's bolt (thing 20146, ajarwater.bolt; MAP20, 2026-11-28): a hand wheel on a wall, used by the line
+// with Thing_Activate(its tid). args[0] the tag of the weir's shutter, args[1] the line id of the plate (its
+// texture goes to the same name with D on the end, if there is one: the bolt drawn). Drawn once, the shutter
+// stays open for good, whatever the wheel does (AjarWaterHandler.Wheel).
+class AjarSluiceBolt : Actor
+{
+	bool drawn;
+	int drawnAt;
+
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOINTERACTION
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+
+	override void Activate(Actor activator)
+	{
+		let wh = AjarWaterHandler.Get();
+		if (wh) wh.DrawBolt(self, activator);
+	}
+}
+
 class AjarWaterHandler : EventHandler
 {
 	const K = 2048.;           // volume a tic, per unit of head difference, through a hung door
@@ -350,6 +377,7 @@ class AjarWaterHandler : EventHandler
 	Array<AjarBuoy> buoys;
 	Array<AjarPressureDoor> pdoors;
 	Array<AjarFloatGate> floats;
+	Array<AjarSluiceBolt> bolts;
 	Array<int> lastWater;      // by player: his waterlevel last tic (the splash)
 	bool saidSwim;
 	int floatTics;             // tics the player has been floated up (the tests)
@@ -486,6 +514,38 @@ class AjarWaterHandler : EventHandler
 			int s;
 			while ((s = si.Next()) >= 0) fg.gate.Push(s);
 			floats.Push(fg);
+		}
+		let bi = ThinkerIterator.Create("AjarSluiceBolt");
+		AjarSluiceBolt bt;
+		while (bt = AjarSluiceBolt(bi.Next())) bolts.Push(bt);
+	}
+
+	// --- MAP20: a weir's bolt (AjarSluiceBolt) ------------------------------------------------------
+	bool Bolted(int shutterTag)
+	{
+		for (int i = 0; i < bolts.Size(); i++) if (bolts[i] && bolts[i].drawn && bolts[i].args[0] == shutterTag) return true;
+		return false;
+	}
+
+	void DrawBolt(AjarSluiceBolt bt, Actor user)
+	{
+		if (bt.drawn)
+		{
+			if (h) h.Say("The sluice is bolted open.");
+			return;
+		}
+		bt.drawn = true;
+		bt.drawnAt = level.maptime;
+		if (user) user.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.6);
+		if (h) h.Say("You wind the hand wheel round: the sluice is bolted open.\nIt stays open now, whatever the wheel does.");
+		// the plate: the same picture with the bolt drawn, if the look has one
+		let li = level.CreateLineIdIterator(bt.args[1]);
+		int l;
+		while ((l = li.Next()) >= 0)
+		{
+			Side sd = level.lines[l].sidedef[0];
+			TextureID tex = TexMan.CheckForTexture(TexMan.GetName(sd.GetTexture(Side.mid)) .. "D", TexMan.Type_Any);
+			if (tex.IsValid()) sd.SetTexture(Side.mid, tex);
 		}
 	}
 
@@ -712,8 +772,8 @@ class AjarWaterHandler : EventHandler
 		while ((s = li.Next()) >= 0) level.sectors[s].SetLightLevel(wr.turning ? 255 : 96);
 		if (wr.turning && !was) wr.A_AttachLight('wheel', DynamicLight.PointLight, 0xFFE070, 160, 160);
 		if (was && !wr.turning) wr.A_RemoveLight('wheel');
-		// the shutter: up while it turns, down SHUT_AFTER after it stopped
-		bool open = wr.turning || (wr.stoppedAt >= 0 && level.maptime - wr.stoppedAt < SHUT_AFTER);
+		// the shutter: up while it turns, down SHUT_AFTER after it stopped; up for good once its bolt is drawn
+		bool open = wr.turning || (wr.stoppedAt >= 0 && level.maptime - wr.stoppedAt < SHUT_AFTER) || Bolted(wr.ShutterTag());
 		let si = level.CreateSectorTagIterator(wr.ShutterTag());
 		while ((s = si.Next()) >= 0)
 		{

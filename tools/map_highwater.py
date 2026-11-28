@@ -22,7 +22,10 @@ Places (x east, y north; floor 0 is the baths' floor):
   the lower yard (0) and the upper yard (192), the lock K between them
     (stage 4; 131, 135 at its floor, 133 on a shelf at 88), the wheel house
     (stage 5; L at -96 with 107 and 109, U at 128 with 108, the spillway and
-    the wheel), the sluice, the tunnel and the machine hall (the way out)
+    the wheel), the sluice, the tunnel (the sluice's bolt) and the machine
+    hall, and behind its Doom exit door the night room: the way out, built
+    with the Pair (two brass frames that take TEAL's leaves; PLAN.md, "MAP20:
+    the way out built with the Pair")
   the reservoir (behind glass from the upper yard) and the outfall (from the
     lower yard): BLUE's and GREEN's far sides, not walked but through a door
 
@@ -620,17 +623,28 @@ for y in (1280, 1344):
 AVOID.append((5160, 1312))
 TUNNEL = (5216, 1248, 5600, 1376)
 SEAM = 5408                     # the tunnel's brick gives way to Doom's here (the look)
+# the sluice's bolt, on the tunnel's side only (PLAN.md, "MAP20: the way out built with the Pair"): a hand wheel on
+# a plate marked SLUICE in the tunnel's north wall by the sluice, the wheel's lamp repeated over it (a strip of
+# ceiling before the plate, tagged as the yard's lamp over the sluice: lit while the wheel turns). Drawn, it
+# holds the sluice open for good, whatever the wheel does (water.zs, AjarSluiceBolt)
+BOLT_AT = ((5232, TUNNEL[3]), (5296, TUNNEL[3]))
+BOLT_LAMP = (5232, TUNNEL[3] - 16, 5296, TUNNEL[3])
+BOLT_TID = BOLT_LINE = 9600 + SLUICE
+_tn = look("TN", 140, 128, COLD)
+_lamp = [(BOLT_LAMP, dict(ceil=112, ctex="TLITE6_5", light=96, id=WLAMP))]
 if LOOK:
-    S((TUNNEL[0], TUNNEL[1], SEAM, TUNNEL[3]), 0, look("TN", 140, 128, COLD))
+    CD.fit((TUNNEL[0], TUNNEL[1], SEAM, TUNNEL[3]), _lamp, floor=0, **_tn)
     S((SEAM, TUNNEL[1], TUNNEL[2], TUNNEL[3]), 0, look("TD", 140, 128, COLD))
 else:
-    S(TUNNEL, 0, look("TN", 140, 128, COLD))
+    CD.fit(TUNNEL, _lamp, floor=0, **_tn)
 area("tunnel", TUNNEL, 0)
+W.bolt(m, *BOLT_AT, SLUICE, BOLT_TID, (5264, 1320), "SW1STON1", BOLT_LINE)
+AVOID.append((5264, TUNNEL[3] - 8))                    # (nothing stands before the bolt)
 # the machine hall, and the way out: a Doom exit door in the middle of its east wall (a strip as high as the
 # door before it, the door 16 thick, Door_Raise by USE), Doom's EXIT sign on a box hung from the hall's ceiling
-# before the door (nothing stands or walks so high), and behind the door our own way out, the night room
-# (ajarmap.way_out), turned a quarter so that the door opens straight into it (Vadim, 2026-11-24: "door can be
-# marked this way, yes, but inside should be our portal exit")
+# before the door (nothing stands or walks so high), and behind the door our own way out, the night room, turned
+# a quarter so that the door opens straight into it (Vadim, 2026-11-24: "door can be marked this way, yes, but
+# inside should be our portal exit"); since 2026-11-28 a way out the player builds with the Pair (ajarmap.way_pair)
 MH = (5600, 1056, 6048, 1568)
 EXIT_MOUTH, EXIT_H = (1280, 1344), 72               # EXITDOOR is 72 high
 SIGNBOX = (5992, 1296, 6008, 1328)                  # (EXITSIGN's sign is its left 32)
@@ -656,13 +670,18 @@ m.sector(rect(*NIGHT_STRIP), floor=0, ceil=EXIT_H, light=180, wall="AJXW2", ftex
          raw=dict(rotationfloor=90.0, rotationceiling=90.0))
 for _y in EXIT_MOUTH:
     m.line((NIGHT_STRIP[0], _y), (NIGHT_STRIP[2], _y), dontpegbottom=True)
-# the night room: 256 by 320, its west wall's middle the strip (its way in, y 1280..1344), the brass doorway
-# joining its south and north ends (Exit_Normal at both mouths, x 6176..6240 at y 1152 and 1472)
+# the night room: 256 by 320, its west wall's middle the strip (its way in, y 1280..1344), and in its south and
+# north ends (x 6176..6240 at y 1152 and 1472) two empty brass frames inlaid TEAL, facing each other down the
+# room, which take a TEAL leaf each and no other door (PLAN.md, "MAP20: the way out built with the Pair"): both
+# leaves hung, one in each, the room opens onto itself, both mouths end the level (Exit_Normal) and the leaves
+# stay (ajarmap.way_pair; AjarHandler.Hang). No ready-made way out: way_out is not called in this level.
 NIGHT = (NIGHT_STRIP[2], EXIT_MOUTH[0] - 128)      # its south-west corner, (6080, 1152)
 NIGHT_BOX = (NIGHT[0], NIGHT[1] - ajarmap.DEPTH - ajarmap.STUB, NIGHT[0] + 256, NIGHT[1] + 320 + ajarmap.DEPTH + ajarmap.STUB)
-NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 13)  # its 9 cells and its doorway's 2 recesses and 2 stubs
-ajarmap.way_out(m, *NIGHT, None, turned=True)
+NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 13)  # its 9 cells and its two frames' recesses and stubs
+ajarmap.way_pair(m, *NIGHT, TEAL, turned=True)
 assert len(m.sectors) == NIGHT_SECTORS.stop
+BRASS_S, BRASS_N = ajarmap.PAIR_HOME, ajarmap.PAIR_HOME2       # the south frame (mouth y 1152) and the north (y 1472)
+BRASS_MOUTH = {BRASS_S: (NIGHT[0] + 128, NIGHT[1]), BRASS_N: (NIGHT[0] + 128, NIGHT[1] + 320)}
 # the wall over the strip, from inside, hung from the room's ceiling as the walls beside it (the stars run on)
 m.line((NIGHT[0], EXIT_MOUTH[0]), (NIGHT[0], EXIT_MOUTH[1]), dontpegtop=True)
 area("mh", MH, 0)
@@ -861,6 +880,11 @@ for _ya, _yb in ((MH[1], TUNNEL[1]), (MH[3], TUNNEL[3])):
     pieces((MH[0], _ya), (MH[0], _yb), [(64, None), (64, "SUPPORT3"), (64, None)])
 for _ya, _yb in ((MH[1], EXIT_MOUTH[0]), (MH[3], EXIT_MOUTH[1])):
     pieces((MH[2], _ya), (MH[2], _yb), [(64, None), (64, "SUPPORT3"), (64, None), (32, "SUPPORT3")])
+# the sluice's bolt in the tunnel (2026-11-28), and the same plate with the bolt drawn (its name and D: water.zs,
+# AjarSluiceBolt, swaps it in)
+BOLT_PIC = hang(m, *BOLT_AT, (0, 1), "bolt", "AJVTN")
+if BOLT_PIC:
+    PICS[BOLT_PIC + "D"] = dict(PICS[BOLT_PIC], drawn=True)
 
 
 # =================================================================================================
@@ -930,9 +954,9 @@ def wambush(name, over, tag, height, kind, n, angle=0, after=0, near=0):
     COMPANY[key][kind] = COMPANY[key].get(kind, 0) + n
 
 
-def ambush(name, cause, kind, n, angle=0, after=0, near=0):
+def ambush(name, cause, kind, n, angle=0, after=0, near=0, arg=0):
     spots = [spot(name, R.get(kind, 20)) for _ in range(n)]
-    ajarmap.ambush(m, cause, kind, *spots, angle=angle, after=after, near=near)
+    ajarmap.ambush(m, cause, kind, *spots, angle=angle, after=after, near=near, arg=arg)
     key = f"{name} (ambush)"
     COMPANY.setdefault(key, {})
     COMPANY[key][kind] = COMPANY[key].get(kind, 0) + n
@@ -1045,6 +1069,25 @@ put("mh", KNIGHT, 2, angle=180)
 put("mh", BARON, 1, angle=180)
 put("mh", REVENANT, 2, angle=180)
 put("mh", CHAINGUNNER, 2, angle=180)
+# when the first leaf is hung in the night room: company in the machine hall and the tunnel for the walk back for the
+# second (PLAN.md, "MAP20: the way out built with the Pair"; AjarAmbush cause 66: a door first hung in either brass
+# frame). Each holds back until the player is near it and in sight (the exit door shut between: not while he is in
+# the night room, which stays empty), facing the way he comes back; thinned by skill as the level's others
+PAIR_COMPANY = 66
+AVOID.append((EX - 32, sum(EXIT_MOUTH) / 2))           # (nothing before the exit door)
+ambush("mh", PAIR_COMPANY, KNIGHT, 2, angle=0, near=640, arg=BRASS_S)
+ambush("mh", PAIR_COMPANY, REVENANT, 2, angle=0, near=640, arg=BRASS_S)
+ambush("mh", PAIR_COMPANY, CHAINGUNNER, 2, angle=0, near=640, arg=BRASS_S)
+ambush("mh", PAIR_COMPANY, IMP, 3, angle=0, near=640, arg=BRASS_S)
+ambush("mh", PAIR_COMPANY, CACO, 2, angle=0, after=4, near=640, arg=BRASS_S)
+ambush("mh", PAIR_COMPANY, DEMON, 2, angle=0, near=640, arg=BRASS_S)
+# the tunnel is full (128 wide, its things, the sluice's and the bolt's fronts): its company comes where the
+# tunnel's own monsters stood (they came out when the wheel first turned; one still there is waited for)
+for _t in [t for t in m.things if t["type"] in (DEMON, IMP) and TUNNEL[0] < t["x"] < TUNNEL[2] and TUNNEL[1] < t["y"] < TUNNEL[3]]:
+    _kind = SPECTRE if _t["type"] == DEMON else IMP
+    ajarmap.ambush(m, PAIR_COMPANY, _kind, (_t["x"], _t["y"]), angle=0, near=384, arg=BRASS_S)
+    COMPANY.setdefault("tunnel (ambush)", {})
+    COMPANY["tunnel (ambush)"][_kind] = COMPANY["tunnel (ambush)"].get(_kind, 0) + 1
 
 # where the tests stand the player (map20.zs: MapSpot tids)
 TEST_SPOTS = {}
@@ -1070,6 +1113,9 @@ VIEWS = {2001: (520, 480, 315), 2002: (2336, 736, 315), 2003: (2976, 200, 270), 
          2027: (3950, 192, 0), 2028: (3320, -230, 270), 2029: (5280, 1280, 30), 2030: (5850, 1312, 0)}
 for tid, (x, y, a) in VIEWS.items():
     test_spot(tid, x, y, a)
+for _n, (_x, _y) in BRASS_MOUTH.items():               # 1000 + n: before the brass frame n, facing it
+    test_spot(1000 + _n, _x, _y + (40 if _n == BRASS_S else -40), 270 if _n == BRASS_S else 90)
+test_spot(2031, (BOLT_AT[0][0] + BOLT_AT[1][0]) // 2, BOLT_AT[0][1] - 44, 90)     # before the bolt, facing it
 
 
 # =================================================================================================
@@ -1379,6 +1425,105 @@ def measure():
                  "lower side to the upper only by the lock: " + ("yes" if not bad else "no"))
     lines.append("  4. the stage gates stay open once opened (the ledge door and the gallery's and gangway's bolts:"
                  " Door_Open; the yard gate: the float raises it for good): by construction; MODE=3 tries them")
+    pair_lines, pair_problems = pair_facts(top)
+    return lines + pair_lines, problems + pair_problems
+
+
+# --- the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair") ----------------------
+# Behind the sluice: the tunnel and the machine hall ("inside"), and the night room with its two brass frames
+# ("night"), which take TEAL's leaves only. The sluice is open while the wheel turns, for SHUT_AFTER after it stops
+# and for good once the bolt (inside) is drawn; the exit door opens from both sides.
+SHUT_AFTER, SHUTTER_UP, SHUTTER_SPEED = 105, 96, 4      # water.zs: a shutter waits 3 s after its wheel stops, then comes down 4 a tic
+PLAYER_H = 56
+RUN, SWIM = 16.7, 8.35                                  # the player's top speed running on foot, and swimming (half: GZDoom's water)
+# the shortest runs with a leaf to the sluice's mouth (x 5184), as polylines (swum, then run)
+RUNS = {107: dict(swim=[(5080, 2016), (4608, 1936)], run=[(4608, 1936), (4560, 1856), (5184, 1312)]),
+        108: dict(swim=[(4456, 2192), (4544, 2240)], run=[(4544, 2240), (4544, 2304), (3776, 2304), (3776, 1856),
+                                                           (5184, 1312)])}
+
+
+def _length(pts):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+
+
+def _wheel_turns(flow, seconds=60):
+    """Does the wheel turn (for good) with these hangings?"""
+    return _pair_once(flow).run(TU, lambda v: True, seconds=seconds)[3] is not None
+
+
+def sluice_open_after(n):
+    """Tics from taking the leaf out of frame n (the circle at rest, L full) to the sluice shut below the
+    player's height: the wheel stops when the spill is no more than 2 over the crest, the shutter waits
+    SHUT_AFTER, then comes down."""
+    f = _pair_once(Flow({TL: L_BRIM}).hang(TEAL, 107, 108).hang(TEAL, 108, 107))
+    f.run(TU, lambda v: True, seconds=60)
+    f.take(n)
+    stop = 0
+    while f.spill > 2 * f.k:
+        f.tic()
+        stop += 1
+    return stop, stop + SHUT_AFTER + (SHUTTER_UP - PLAYER_H) / SHUTTER_SPEED
+
+
+def pair_facts(top):
+    lines, problems = [], []
+    # what turns the wheel (and so holds the sluice open, the bolt not drawn): U is fed only through 108, its one frame
+    turns = {"the circle 107-108, L full": Flow({TL: L_BRIM}).hang(TEAL, 107, 108).hang(TEAL, 108, 107),
+             "L full, nothing in 108": Flow({TL: L_BRIM}),
+             "BLUE in 108 (if it could be got up there)": Flow().hang(BLUE, 108)}
+    said = {k: _wheel_turns(f) for k, f in turns.items()}
+    if not said["the circle 107-108, L full"] or said["L full, nothing in 108"]:
+        problems.append("the wheel turns otherwise than the plan has it: " + repr(said))
+    lines.append("  5. the sluice, the bolt not drawn, is open only while the wheel turns (and 3 s after), and the"
+                 " wheel turns only while a door in 108, U's one frame, feeds U: " + "; ".join(
+                     f"{k}: {'turns' if v else 'still'}" for k, v in said.items())
+                 + ". So whenever it opens both leaves hang (one in 108; or BLUE does: the harder ending, not built)"
+                 " and the door carried past it is BLUE or GREEN")
+    # taken from 107 or 108: how long the sluice stays open, against the quickest run with the leaf to it
+    races = []
+    for n in (107, 108):
+        stop, shut = sluice_open_after(n)
+        r = RUNS[n]
+        sw, rn = _length(r["swim"]), _length(r["run"])
+        t = sw / SWIM + rn / RUN
+        races.append((n, t, shut))
+        lines.append(f"  {'6.' if n == 107 else '  '} the leaf taken from {n}: the wheel stops after {stop / TIC:.1f} s, the sluice is under the"
+                     f" player's height {shut / TIC:.1f} s after the take; the quickest run with the leaf to it is"
+                     f" {sw:.0f} swum and {rn:.0f} run, {t / TIC:.1f} s: "
+                     + ("it comes past before the sluice shuts" if t < shut else "the sluice shuts before it comes"))
+    beaten = [n for n, t, shut in races if t < shut]
+    lines.append("     so a leaf comes past the sluice with the bolt not drawn " + (
+        f"only by a run quicker than the sluice (from {', '.join(map(str, beaten))}); then the player is inside with it"
+        " and the sluice shut, and the bolt is there, inside: drawn, it opens the sluice for good (MODE=8 runs it)"
+        if beaten else "never: a leaf comes in only once the bolt is drawn"))
+    # the inside: no frame there takes BLUE or GREEN, and the circle is broken only from outside, so with empty
+    # hands, BLUE or GREEN a player inside leaves the way he came while the circle stands; the bolt is inside
+    lines.append("  7. no one is shut in: inside are the bolt (drawn from there at any time) and the two brass frames"
+                 " (TEAL's leaves only: BLUE and GREEN are carried out again as carried in); the circle is broken only"
+                 " from outside (107 in L, 108 in U)")
+    # both leaves, one at a time, to the night room once the bolt is drawn: the graph with the sluice open
+    worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
+    ways = CARRY + [("ly", "inside", None), ("inside", "ly", None), ("inside", "night", None), ("night", "inside", None)]
+    got = {}
+    for n, place in ((107, "l"), (108, "u")):
+        seen, todo = {place}, [place]
+        while todo:
+            a = todo.pop()
+            for x, y, need in ways:
+                if x == a and y not in seen and (need is None or worst[need[0]] >= need[1]):
+                    seen.add(y)
+                    todo.append(y)
+        got[n] = "night" in seen
+        if not got[n]:
+            problems.append(f"the leaf in {n} cannot be carried to the night room with the bolt drawn")
+    lines.append("  8. with the bolt drawn each leaf is carried to the night room, one at a time: from 107 (a dive of "
+                 f"{max(top[TL] - FRAMES[107]['sill'], 0):.0f} at most, out by L's stair, the lower yard, the sluice): "
+                 f"{'yes' if got[107] else 'no'}; from 108 (U, its stair, the upper yard, the terrace's drop, the lower"
+                 f" yard, the sluice): {'yes' if got[108] else 'no'}; the brass frames are come to by the tunnel, the"
+                 " machine hall and the exit door, with any hands")
+    lines.append("  9. a leaf in a brass frame comes down again until both hang (then both stay, as a door come home:"
+                 " AjarHandler.Hang, PairHome); one there while its twin hangs in 107 or 108 opens onto that frame"
+                 " (the Pair's rule), a way back to the wheel house; MODE=8 tries them")
     return lines, problems
 
 
