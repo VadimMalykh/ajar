@@ -652,6 +652,44 @@ def p_patent(spec, w):
     w.centre("REFUSED", cx, top - 60, red)
 
 
+def p_bolt(spec, w):
+    """The sluice's bolt (PLAN.md, "MAP20: the way out built with the Pair"): an iron plate on the tunnel's
+    wall marked SLUICE, a red hand wheel at hand height on it and under it the bolt in its slot: to the left
+    (red) as found, to the right (green) and the wheel turned an eighth once it is drawn (`drawn`)."""
+    W_, drawn = spec["w"], spec.get("drawn", False)
+    cx = W_ // 2
+    top, bot = 84, 18
+    w.rect(cx - 23, top + 1, cx + 24, bot - 1, (30, 26, 22))                # its shadow on the brick
+    w.rect(cx - 22, top, cx + 22, bot, IRON)
+    w.frame(cx - 22, top, cx + 22, bot, shade(IRON, 0.6))
+    w.rect(cx - 21, top - 1, cx + 21, top - 2, shade(IRON, 1.4))
+    for c, z in ((cx - 19, top - 3), (cx + 18, top - 3), (cx - 19, bot + 4), (cx + 18, bot + 4)):
+        w.disc(c + 0.5, z, 1.2, shade(IRON, 1.6))                         # rivets
+    enamel(w, cx, 104, ("SLUICE",))
+    wz = 56                                                                 # the wheel's middle
+    red = (176, 40, 32)
+    w.ring(cx, wz, 13, 16, red)
+    w.ring(cx, wz, 15.2, 16, shade(red, 0.6))
+    w.ring(cx, wz, 13, 13.8, shade(red, 1.35))
+    for k in range(4):
+        a = math.pi / 4 * (2 * k + (1 if drawn else 0))
+        for t in range(3, 14):
+            c, z = cx + math.cos(a) * t, wz + math.sin(a) * t
+            w.disc(c, z, 1.1, red)
+    w.disc(cx, wz, 3.5, shade(red, 0.8))
+    w.disc(cx, wz, 1.5, (210, 200, 180))
+    for k in range(8):                                                      # the grips round its rim
+        a = math.pi / 4 * k + (math.pi / 8 if drawn else 0)
+        w.disc(cx + math.cos(a) * 14.5, wz + math.sin(a) * 14.5, 1.4, shade(red, 1.2))
+    sz = 32                                                                 # the bolt in its slot
+    w.rect(cx - 16, sz + 3, cx + 17, sz - 3, (16, 14, 14))
+    bar = (60, 170, 80) if drawn else red
+    c1 = cx + 1 if drawn else cx - 15
+    w.rect(c1, sz + 2, c1 + 15, sz - 2, bar)
+    w.rect(c1, sz + 2, c1 + 15, sz + 1, shade(bar, 1.4))
+    w.rect(cx - 2, sz + 3, cx - 1, sz - 3, shade(IRON, 1.5))               # the middle of the slot
+
+
 def p_seam(spec, w):
     enamel(w, spec["w"] // 2, 96, ("END OF", "INSTITUTE", "PREMISES"), ground=(232, 224, 200), ink=(28, 26, 26),
            rim=(140, 30, 28))
@@ -686,7 +724,7 @@ def p_tower(spec, w):
 
 PAINT = dict(sign=p_sign, plate=p_plate, plaque=p_plaque, flood=p_flood, words=p_words, lockers=p_lockers,
              rules=p_rules, clock=p_clock, boilers=p_boilers, section=p_section, patent=p_patent, seam=p_seam,
-             culvert=p_culvert, tower=p_tower)
+             culvert=p_culvert, tower=p_tower, bolt=p_bolt)
 
 
 def picture(spec):
