@@ -33,7 +33,13 @@ How a map becomes a piece of the level:
 python3 tools/classic.py builds build/ajar-classic.pk3 (./build.sh calls it
 when it finds the IWAD); `survey MAPxx` and `walls MAPxx x y` print what is
 needed to choose indices; `check` writes a test package that holds id's maps
-converted under other names, to compare them with GZDoom's own loading.
+converted under other names, to compare them with GZDoom's own loading;
+`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level.
+
+A piece can also be entered on foot from the level's own map (Piece.seam: the
+Doom piece lab, PIECE, whose own map is tools/map_piece.py on
+ajarthen.Times): one of its walls and an edge of an own sector between the
+same two points become one two-sided line.
 """
 import hashlib
 import math
@@ -306,6 +312,7 @@ class Piece:
             self.lines.append(d)
         self.things = []                # thing i is Doom's thing i (None: taken out), for edits by index
         self.notes = []                 # what trim() and the edits did, for the build's summary
+        self.seams = []                 # lines sewn to Ajar's own map by textmap(): seam()
         for t in things:
             if t["type"] in (2, 3, 4, 11) or (t["type"] == 1 and not start):
                 self.things.append(None)
@@ -587,6 +594,32 @@ class Piece:
         self.lines += pieces[1:]
         return m1, m2, out
 
+    def seam(self, line, a, b):
+        """A way on foot from one of the map's one-sided walls into Ajar's own map (the Doom piece lab):
+        textmap() sews `line` to the edge of the own map's sector that runs between the same two points, so
+        that the two are one two-sided line with id's sector in front and Ajar's behind, and the own map's
+        vertices there become the piece's. `a`, `b` are the wall's ends as the own map is drawn to them (a
+        guard, like the checksum): its first vertex and its second, in the level's coordinates. The wall's
+        texture goes on above and below the opening (pegged to the ceiling, as the wall's own is). Refuses a
+        two-sided line or one whose ends are not a, b; textmap() refuses a seam the own map has no edge for."""
+        l = self.lines[line]
+        if l is None or "sideback" in l:
+            raise ValueError(f"{self.name} line {line} is not a one-sided wall")
+        ends = (self.verts[l["v1"]], self.verts[l["v2"]])
+        if not (_same(ends[0], a) and _same(ends[1], b)):
+            raise ValueError(f"{self.name} line {line} runs {ends}, not {(a, b)} as the own map has it")
+        sd = self.sides[l["sidefront"]]
+        if sum(1 for o in self.lines if o is not None and l["sidefront"] in (o.get("sidefront"), o.get("sideback"))) > 1:
+            self.sides.append(dict(sd))                # a side of its own (id's maps share some); the old one stays used
+            l["sidefront"] = len(self.sides) - 1
+            sd = self.sides[-1]
+        wall = sd.pop("texturemiddle", None) or "-"
+        sd.update(texturetop=wall, texturebottom=wall)
+        l.pop("blocking", None)
+        l.update(twosided=True, dontpegtop=True, user_seam=1)
+        self.seams.append(line)
+        self.notes.append(f"line {line} a seam on foot into Ajar's map")
+
     def gate(self, line, line_id, target):
         """One of the map's own Doom doors made a frame, as the Doom door lab does it while
         MAP22 loads (doomlab.zs, AjarDoomLabPost), here at build time: the door's face `line`
@@ -658,31 +691,7 @@ def textmap(pieces, own=None):
     def block(kind, d):
         return kind + "{" + "".join(f"{k}={val(v)};" for k, v in d.items()) + "}\n"
 
-    verts, lines, sides, sectors, things = [], [], [], [], []
-    parts = [(p.verts, p.lines, p.sides, p.sectors, p.things) for p in pieces]
-    if own is not None:
-        parts.append(own.parts())
-    def index(items, base):          # old index -> new, what is None (taken out by Piece.trim) left out
-        out = {}
-        for i, x in enumerate(items):
-            if x is not None:
-                out[i] = base + len(out)
-        return out
-
-    for cv, cl, cs, csec, cth in parts:
-        vi, si, seci, li = index(cv, len(verts)), index(cs, len(sides)), index(csec, len(sectors)), index(cl, len(lines))
-        verts += [v for v in cv if v is not None]
-        for ld in cl:
-            if ld is None:
-                continue
-            ld = dict(ld, v1=vi[ld["v1"]], v2=vi[ld["v2"]])
-            for k in ("sidefront", "sideback"):
-                if k in ld:
-                    ld[k] = si[ld[k]]
-            lines.append(ld)
-        sides += [dict(sd, sector=seci[sd["sector"]]) for sd in cs if sd is not None]
-        sectors += [d for d in csec if d is not None]
-        things += [dict(t, arg0=li[t["arg0"]]) if t["type"] == NOTE_T else t for t in cth if t is not None]     # see Piece.gate
+    verts, lines, sides, sectors, things = records(pieces, own)
     out = ['namespace="zdoom";\n']
     for x, y in verts:
         out.append(block("vertex", dict(x=float(x), y=float(y))))
@@ -695,6 +704,83 @@ def textmap(pieces, own=None):
     for d in things:
         out.append(block("thing", d))
     return "".join(out)
+
+
+def records(pieces, own=None):
+    """The level's UDMF records, (vertices, linedefs, sidedefs, sectors, things): the pieces in order, then
+    Ajar's own map, the seams sewn (textmap() writes them; `mapcheck` reads them)."""
+    verts, lines, sides, sectors, things = [], [], [], [], []
+    parts = [(p.verts, p.lines, p.sides, p.sectors, p.things) for p in pieces]
+    if own is not None:
+        parts.append(own.parts())
+    def index(items, base):          # old index -> new, what is None (taken out by Piece.trim) left out
+        out = {}
+        for i, x in enumerate(items):
+            if x is not None:
+                out[i] = base + len(out)
+        return out
+
+    seams, own_v, own_l = [], None, None
+    for k, (cv, cl, cs, csec, cth) in enumerate(parts):
+        vi, si, seci, li = index(cv, len(verts)), index(cs, len(sides)), index(csec, len(sectors)), index(cl, len(lines))
+        if k < len(pieces):
+            seams += [(pieces[k], i, li[i]) for i in pieces[k].seams]
+        else:
+            own_v, own_l = len(verts), len(lines)
+        verts += [v for v in cv if v is not None]
+        for ld in cl:
+            if ld is None:
+                continue
+            ld = dict(ld, v1=vi[ld["v1"]], v2=vi[ld["v2"]])
+            for k in ("sidefront", "sideback"):
+                if k in ld:
+                    ld[k] = si[ld[k]]
+            lines.append(ld)
+        sides += [dict(sd, sector=seci[sd["sector"]]) for sd in cs if sd is not None]
+        sectors += [d for d in csec if d is not None]
+        things += [dict(t, arg0=li[t["arg0"]]) if t["type"] == NOTE_T else t for t in cth if t is not None]     # see Piece.gate
+    if seams:
+        if own_v is None:
+            raise ValueError("a seam (Piece.seam) needs the level's own map")
+        verts, lines = _sew(verts, lines, sides, seams, own_v, own_l)
+    return verts, lines, sides, sectors, things
+
+
+def _sew(verts, lines, sides, seams, own_v, own_l):
+    """Piece.seam's ways on foot, in the whole level's records (own_v, own_l: where the own map's vertices
+    and lines begin): each seam line of a piece takes as its back side the front side of the own map's
+    one-sided line between the same two points (the other way round), whose middle texture goes above and
+    below instead; that line goes, and so do the own map's vertices at the two points (its lines there
+    take the piece's). Returns the new vertices and lines."""
+    same = {}                                   # own vertex index -> the piece's
+    gone = set()
+    for p, i, g in seams:
+        l = lines[g]
+        a, b = l["v1"], l["v2"]
+        match = [j for j in range(own_l, len(lines)) if "sideback" not in lines[j]
+                 and _same(verts[lines[j]["v1"]], verts[b]) and _same(verts[lines[j]["v2"]], verts[a])]
+        if len(match) != 1:
+            raise ValueError(f"{p.name} line {i} (a seam, {verts[a]}-{verts[b]}): the own map has {len(match)} "
+                             "one-sided edges there, not one")
+        o = lines[match[0]]
+        sd = sides[o["sidefront"]]
+        wall = sd.pop("texturemiddle", None) or "-"
+        sd.setdefault("texturetop", wall)
+        sd.setdefault("texturebottom", wall)
+        l["sideback"] = o["sidefront"]
+        gone.add(match[0])
+        for v in range(own_v, len(verts)):
+            for w in (a, b):
+                if _same(verts[v], verts[w]):
+                    same[v] = w
+    keep = [v for v in range(len(verts)) if v not in same]
+    new = {v: k for k, v in enumerate(keep)}
+    vmap = {v: new[same.get(v, v)] for v in range(len(verts))}
+    out = []
+    for j, ld in enumerate(lines):
+        if j not in gone:
+            out.append(dict(ld, v1=vmap[ld["v1"]], v2=vmap[ld["v2"]]))
+    return [verts[v] for v in keep], out
 
 
 def wad(name, text):
@@ -780,12 +866,43 @@ def far_pieces(wadf, xl):
     return [n21, n22]
 
 
+# PIECE, the Doom piece lab (PLAN.md, "The Doom piece lab"): Entryway's first room, trimmed, as the far end of a
+# level of Ajar's built at two times (tools/map_piece.py, the level's own map). Doom II's start (thing 0, facing
+# north) stands in the start ledge (sector 7, floor 56); the wall behind it is line 1, 64 long, along y, right
+# behind the start: Ajar's corridor comes in through it (a seam, no frame). Kept: the ledge, the hall below it
+# with its two columns (0), the stairs (2 to 6), the green corridor at their top (52, seen from the start), and
+# the low passage west of the ledge (9) with the barred window (10) onto the yard under the sky (11). Gone: the
+# rest, with the secret closet behind the start (8), whose wall touched the way in (its line 3 runs along
+# x -64, where the corridor's east wall has to be), and its door and lift (22, 21).
+PIECE_KEEP = (0, 2, 3, 4, 5, 6, 7, 9, 10, 11, 52)
+
+
+def entryway_room(wadf, xl, n=1):
+    import map_piece
+    p = Piece(wadf, xl, "MAP01", n, E_DX, E_DY)
+    # the closet's imp (thing 5, skill 3 up), whose closet is cut away, into the low passage by the ledge: the
+    # one monster of the piece on the ledge's level (the hall is 48 below it, as in Doom: one way down)
+    p.move_thing(5, *map_piece.IMP, angle=0)
+    p.trim(sectors=PIECE_KEEP)
+    p.seam(1, *map_piece.SEAM[::-1])                   # line 1 runs from x -64 to -128 (its front, the ledge, north)
+    a, b, out, floor = map_piece.TWIN[101]
+    got = p.cut(16, 0, 101, 121)                        # the hall's north wall west of the stairs (the joined maps lab's 101)
+    sec = p.sectors[p.side_sector(16, 0)]
+    if not (_same(got[0], a) and _same(got[1], b) and _same(got[2], out)) or sec["heightfloor"] != floor:
+        raise ValueError(f"frame 101 in Entryway's line 16 is at {got}, floor {sec['heightfloor']}, not where map_piece "
+                         f"puts its twin THEN ({a}, {b}, {out}, {floor})")
+    p.cut(11, 0, 103, 101)                              # the same wall east of the stairs: no twin THEN
+    return p
+
+
 def levels(wadf, xl):
     """name -> (pieces, Ajar's own map)"""
     out = {"CLASSIC": ([entryway(wadf, xl), dead_simple(wadf, xl)], ajar_room())}
     room = ajar_room()
     ajarmap.door(room, ajarmap.GREEN, -96, 1150, angle=270)
     out["CLASSIC4"] = ([entryway(wadf, xl), dead_simple(wadf, xl)] + far_pieces(wadf, xl), room)
+    import map_piece
+    out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
     return out
 
 
@@ -845,6 +962,57 @@ def walls(wadf, xl, name, x, y, r=512):
                 pass
         print(f"line {i} {a}->{b} len {length:.0f} sector {sec} floor {s['heightfloor']} ceil {s['heightceiling']} "
               f"tex {p.sides[l['sidefront']].get('texturemiddle')} cut at {ok[:3]}{'...' if len(ok) > 3 else ''}{ok[-1:] if len(ok) > 3 else ''}")
+
+
+def mapcheck(wadf, xl, name, png=None):
+    """tools/mapcheck.py on a joined level (`classic.py mapcheck PIECE [out.png]`): its checks read a udmf.Map's
+    polygons, sectors, things and line properties, so these are made from the level's records. A sector is its
+    boundary loops (traced from the lines) as one polygon: each further loop is reached from the first one's
+    start and left the same way, so every edge but the loops' own is gone over twice, both ways, and counts for
+    nothing (a hall with two columns). Line properties: the special, the id, blocking, and a middle texture on a
+    two-sided line (bars). Writes nothing but the picture, if asked for."""
+    import types
+    pieces, own = levels(wadf, xl)[name]
+    verts, lines, sides, sectors, things = records(pieces, own)
+    verts = [tuple(int(c) if c == int(c) else c for c in v) for v in verts]     # whole numbers, for the picture
+    edges = {}                                  # sector -> [(a, b)], the sector on the right
+    props = {}
+    for ld in lines:
+        a, b = tuple(verts[ld["v1"]]), tuple(verts[ld["v2"]])
+        f = sides[ld["sidefront"]]
+        edges.setdefault(f["sector"], []).append((a, b))
+        if "sideback" in ld:
+            edges.setdefault(sides[ld["sideback"]]["sector"], []).append((b, a))
+        p = {k: ld[k] for k in ("special", "id", "blocking") if ld.get(k)}
+        mid = "sideback" in ld and (f.get("texturemiddle") or sides[ld["sideback"]].get("texturemiddle"))
+        if mid:
+            p["mid"] = mid
+        if p:
+            props[frozenset((a, b))] = p
+    polys = []
+    for i in range(len(sectors)):
+        todo = list(edges.get(i, []))
+        loops = []
+        while todo:
+            a, b = todo.pop(0)
+            loop = [a]
+            while b != loop[0]:
+                k = next((k for k, e in enumerate(todo) if e[0] == b), None)
+                if k is None:
+                    break                       # (an open chain: taken as it is)
+                loop.append(b)
+                b = todo.pop(k)[1]
+            loops.append(loop)
+        poly = list(loops[0]) if loops else []
+        for loop in loops[1:]:
+            poly += [loops[0][0], loop[0]] + loop[1:] + [loop[0]]
+        polys.append(poly)
+    secs = [dict(floor=s["heightfloor"], ceil=s["heightceiling"], id=s.get("id", 0), special=s.get("special", 0)) for s in sectors]
+    ths = [dict(t, args=tuple(t.get(f"arg{k}", 0) for k in range(5))) for t in things]
+    m = types.SimpleNamespace(polys=polys, sectors=secs, things=ths, lineprops=props)
+    sys.modules["joined_level"] = types.SimpleNamespace(m=m)
+    sys.argv = ["mapcheck.py", "joined_level"] + ([png] if png else [])
+    import mapcheck                             # noqa: F401 (it runs its checks as it is imported)
 
 
 # --- the check: id's maps converted, beside GZDoom's own loading of them ----------------------------------
@@ -956,6 +1124,8 @@ if __name__ == "__main__":
             survey(w, x, n)
     elif args and args[0] == "walls":
         walls(Wad(IWAD), Xlat(), args[1], float(args[2]), float(args[3]), float(args[4]) if len(args) > 4 else 512)
+    elif args and args[0] == "mapcheck":
+        mapcheck(Wad(IWAD), Xlat(), args[1], args[2] if len(args) > 2 else None)
     elif args and args[0] == "check":
         check(Wad(IWAD), Xlat(), "build/classic-check.pk3")
     elif args and args[0] == "compare":

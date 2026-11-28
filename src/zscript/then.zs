@@ -812,6 +812,7 @@ class AjarThenHandler : EventHandler
 	// --- music by time ---------------------------------------------------------------------------
 	void Music(Actor mo)
 	{
+		if (AjarClassic.Get()) return;         // a joined level (the Doom piece lab): AjarClassic plays by place and time (classic.zs)
 		int th = musicOff ? AjarThen.T_NOW : when.TimeOf(mo.pos.xy);
 		if (th == musicThen) return;
 		musicThen = th;
