@@ -24026,7 +24026,22 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
 
-## Look: MAP24, the endurance wing (board in the making, 2026-11-28; nothing chosen)
+## Look: MAP24, the endurance wing (board of three looks published 2026-11-28; nothing chosen)
+
+> Vadim, 2026-11-28, with two pictures of the level (the stair bay, yard A): "Is map24 decorated as it is, or
+> it's just planned?", then: "Ok, let's decorate map24 then"
+
+Board: https://claude.ai/artifact/42B1pvEUPN8UitY8XqQfXQ (source `design/map24-board.html`; its folder is put
+together by `tools/board24_page.sh <outdir>`: the page, `0/` today's level, `1/`, `2/`, `3/` the looks, 55 of
+the tour's 83 views each, `tex/` eight swatches a look; 245 files). Published from the session's scratchpad;
+a copy of that folder and of the contact sheets is in `~/data-rescue-2026-11-28/board24/`. **Nothing is
+chosen: `MIX` is `None` and the level in the game is the plain one until Vadim picks, group by group.**
+
+Decided by Claude (Fable): the three looks, the groups, what hangs and stands where, and two things Vadim has
+not been asked about and may refuse on the board: every frame carries its letter A to E at all three times
+(and the wing's plan shows them), and the instrument beside frames A and C stands on the same spot at all
+three times. Built by Claude on Opus: the mechanism, the tour, look 1 and the page by one worker, looks 2 and
+3 by one worker each. Not played by hand.
 
 MAP24 "Left Hanging" gets a look on the model of MAP23's (tools/dogs23.py), switched by `AJAR_LOOK24`:
 `0` the plain level (tools/look24.py is not even imported); `1`, `2`, `3` that look for every group (the look
@@ -24039,8 +24054,41 @@ under its own names, and the build says so. The three answers to "what wears a d
    the Institute's courtyard (stock-brick neighbours with steel windows, the old building's bricked-up arches,
    board-marked concrete piers with rebar and a stencilled number, the dig shored in steel trench sheets); NOW the
    enamel flaked to plaster and brick in patches, the yellow faded, floors worn to the screed, ceiling tiles gone.
-2. **The Long Watch** (to paint): years; nobody touches the doors, clerks watch and write.
-3. **The Exposure Station** (to paint): weather on a timetable.
+2. **The Long Watch** (built, `tools/gfx_look24_2.py`): years; nobody touches the doors, clerks watch and
+   write. Dark oak, cream distemper, brass, oxblood, black iron, red brick. BEFORE: neighbours in red
+   English-bond brick with white sashes, stone sills, a band and a cornice; the old building the same brick
+   soot-darkened with a blind arcade; piers of new brick in pale mortar on a slate damp course, toothed at the
+   top, the brass pier with brass bands and a stone cap; the dig in poling boards, walings and strut ends;
+   trodden clay with straw. THEN: the lobby an oak panelled dado under distemper with a picture rail; the test
+   room oak panelling with glazed cases of ledgers; the hall a brown glazed-brick dado, an oxblood stencilled
+   band, plaster pilasters with brass bay numbers, oxblood cast-iron columns in the bays, oak risers with brass
+   nosings; the strongroom rusticated stone with iron studs outside, oxblood plate and deed boxes inside; the
+   pump bay salt-glazed brick with a brass pipe; the store limewashed brick with oak shelves of ledger boxes;
+   herringbone parquet, red quarry tile with small black squares, paviours, boards and joists. Lettering:
+   brass plates engraved black on mahogany; the frame letters BEFORE white on a painted black square; the
+   record a ledger page under glass (3 652, rows of five-bar tallies, a signature); the charts a year planner
+   and a calendar with the days struck off. Things: a clerk's folding table and stool under a canvas shade
+   BEFORE, an oak lectern with a ledger and a brass lamp THEN; stacks of bricks, deed boxes; a wooden barrow, a
+   library trolley. NOW: panels split or gone to the brick, distemper off in sheets, parquet blocks gone,
+   brass dull, the record stopped at 12 784 with its last lines blank, the lectern fallen.
+3. **The Exposure Station** (built, `tools/gfx_look24_3.py`): weather on a timetable. Cream vitreous enamel,
+   aluminium, cork, black rubber, one orange accent. BEFORE an exposure field on dull yellow-olive mown turf:
+   white-rendered neighbours, rain-streaked, with steel windows and louvred vents; the old building grey
+   roughcast with small windows; piers of white-painted concrete with tarred feet, lead caps and a stencilled
+   number, the brass pier with a brass cap, bands and corner strips; the dig in precast concrete linings.
+   THEN a climate chamber: the lobby cream enamel panels with aluminium cover strips and portholes over black
+   rubber; the test room quilted aluminium under a spray bar and a row of orange heat lamps; the hall cream
+   panels over a ribbed rubber dado with an orange line and an aluminium duct riser with a louvred grille every
+   256 (narrow: a wide grille would cross the hall's cuts); the bays ribbed aluminium; the strongroom a white
+   riveted cold-store plate with frost at its foot, cork banded with aluminium inside; the pump bay bolted
+   galvanised tank plates pressed with an X; the store a pegboard of hinges, knobs and coils; cork tile,
+   studded rubber, grating, duckboards. Lettering: white enamel plates, black capitals, an orange stripe; the
+   frame letters on discs; the record a barograph in a glazed case over a count plate; the plan with a wind
+   rose; the charts a weather map with isobars and a timetable (RAIN, FROST, SUN, SALT). Things: a Stevenson
+   screen on legs; sandbags and a hose, then SALT sacks and an orange drum; a hand water-cart, then a spray
+   trolley. NOW: panels fallen to studs and glass wool, enamel chipped to the iron, cork lifted, the pump bay
+   brown below its tide line, the sump's tanking peeling in sheets, the barograph's paper run out (the count
+   stopped at 4 383), the screen on a broken leg.
 
 ### The rule: nothing moves
 
@@ -24108,9 +24156,33 @@ look24.py changes for a new look.
 - Look 1: MODE=1 56 checks, 0 failed, levelExited=1; MODE=2 82 checks, 0 failed.
 - MODE=5: 83 views shot in plain and in look 1.
 
-### What still reads badly in look 1
+### After look 1's review (Claude on Fable, 2026-11-28)
 
-- NOW is dark at light 120 whatever the paint (the plain level's NOW is as dark: views 23, 29, 63, 71, 73); the
-  south wall of the hall NOW reads nearly black from the middle of the hall.
-- The cistern full and dry (views 38, 39) look much alike through the bars.
-- The NOW rubble heap is too white for a ruin at that light; the NOW hall's brick patches are many.
+Mended in look 1 and the tour: the wavy crack that repeated on every tile of the NOW floors is gone (HF, UF);
+the NOW heap is dull grey-brown rubble with a rusty bar (the white piles in the hall NOW are the level's bones,
+its steps, not a look's); the bays' walls NOW are lighter (they were darker than the plain level's at bay C's
+east wall, and nowhere else); views 38 and 39 are taken from the cistern's top step, dry and full (the tour
+opens the valve THEN; the water stands at the tide line the looks paint, z -24).
+
+### Checks of the three looks as on the board (2026-11-28, quick builds)
+
+- Look 1 after the mends: look24_compare all the same (the numbers above); MODE=5 83 views in look 1 and in
+  plain; MODE=1 56 checks, 0 failed, levelExited=1 (a first run was cut off by the 170 s limit
+  with the machine busy: TIMEOUT=600).
+- Look 2 (the build of its last commit): look24_compare all the same (53 other maps byte for byte, 196 things
+  and 32 decor, 213 sectors, 52 lines with a special, 714 lines become 787); MODE=5 83 views.
+- Look 3 (the build of its last commit): look24_compare all the same (the same numbers); MODE=5 83 views.
+- Not run: MODE=1 and 2 in looks 2 and 3 (they differ from look 1 in pixels only; the notice check takes any
+  look's notice by its name); the full build with the solver in any look; any look played by hand.
+
+### Known and left
+
+- NOW is dark at light 120 whatever the paint, in the plain level too (views 14, 16, 23, 29, 45, 63, 71, 73):
+  the hall's south wall and the strongroom NOW read nearly black, the NOW charts and STRONGROOM cannot be
+  read. Light is not a look's to change: a task of its own if Vadim wants the ruin brighter.
+- Look 1: the NOW hall shows many brick patches. Look 2: the gallery's edge reads as stacked boards (an oak
+  riser with a nosing every 16, view 32); the charts read only as "a calendar" from the camera; the hall's
+  ceiling beams are a strong stripe; the NOW hall's damage repeats every 256 near the cuts. Look 3: the hall's
+  studded rubber floor is nearly black down the long hall even THEN; the sump's peeled tanking reads as a
+  row of bars (view 42); one fallen panel recurs every 256 along the NOW hall; every shelf label reads R1.
+- The second builds of looks 2 and 3 were looked at by Claude (Fable) on single views only, not view by view.
