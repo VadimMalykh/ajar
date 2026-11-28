@@ -649,6 +649,11 @@ class LeakTest : EventHandler
 				n, lk.flipTic, lk.flipSectors, lk.flipSides, lk.flipTenants, lk.flipItems, lk.flipMs, lk.taken));
 			if (End(35)) { Info(String.Format("measure %d: the longest gap between tics: %.1f ms in the 35 before, %.1f ms in the 35 after", n, baseGap, gapMax)); gapMax = 0; }
 		}
-		if (At()) Check("flippedEightRegions", lk.flips >= 8 && lk.flipSectors > 0, String.Format("%d flips", lk.flips));
+		if (At())
+		{
+			Check("flippedEightRegions", lk.flips >= 8 && lk.flipSectors > 0, String.Format("%d flips", lk.flips));
+			Info(String.Format("measure: the leak's own time on a tic with no change: %.4f ms on average, %.3f ms at most, in %d tics",
+				lk.tickMs / max(lk.ticks, 1), lk.tickMax, lk.ticks));
+		}
 	}
 }

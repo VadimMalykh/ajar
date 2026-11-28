@@ -112,6 +112,8 @@ class AjarLeakHandler : EventHandler
 	// measured (the tests): the last flip
 	int flips, flipTic, flipSectors, flipSides, flipTenants, flipItems;
 	double flipMs;
+	double tickMs, tickMax;       // the leak's own time each tic, without the flips (the measure: leaktest.zs MODE=8)
+	int ticks;
 	int fdChanges;
 
 	static AjarLeakHandler Get() { return AjarLeakHandler(EventHandler.Find("AjarLeakHandler")); }
@@ -567,10 +569,15 @@ class AjarLeakHandler : EventHandler
 			Setup();
 			return;
 		}
+		double t0 = MSTimeF();
 		int now = Compute();
-		if (now != taken) Flip(now);
+		bool flip = now != taken;
+		if (flip) Flip(now);
 		FireDoors();
 		MoveLeaves();
 		for (int i = 0; i < tenants.Size(); i++) { if (Waiting(i)) Back(i); Drops(i); }
+		if (flip) return;
+		double t = MSTimeF() - t0;
+		tickMs += t; tickMax = max(tickMax, t); ticks++;
 	}
 }
