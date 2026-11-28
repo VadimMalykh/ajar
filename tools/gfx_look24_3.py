@@ -334,7 +334,7 @@ def pier(w, time, n=None, brass=False):
             return shade(BRASS, 1.2 if k == 0 else 0.84 if k == 3 else 1.0)
         if brass and x % 64 in (0, 1, 2, 3):
             return shade(BRASS, 1.12 if x % 64 == 1 else 0.85)
-        top = 18 + int(5 * h32(x // 3, 0, 43)) + (3 if h32(x, 1, 44) < 0.12 else 0)
+        top = 19 + int(4 * wnoise(x, 0, 43, 12, 1, w.period)) + (1 if h32(x, 1, 44) < 0.3 else 0)
         if z <= top:
             c = jt(TAR, x, z, 45, 0.1)
             return shade(c, 1.7) if z == top else c              # the tar's sheen at its edge
@@ -1447,8 +1447,10 @@ def p_name(w, spec, time):
 
 def p_sign(w, spec, time):
     s = spec["lines"][0]
-    sc = 2 if text_width(s, 2) + 6 <= w.w - 2 else 1
+    sc = 2 if text_width(s, 2) + 4 <= w.w - 2 else 1
     wd = min(w.w - 2, text_width(s, sc) + 14)
+    if sc == 2 and text_width(s, sc) + 14 > w.w - 2:
+        wd = text_width(s, sc) + 4
     ht = 5 * sc + 14
     z = spec.get("z", 0)
     ztop = z + (78 if z > 100 else 170)
@@ -1552,8 +1554,8 @@ def p_chart(w, spec, time):
             for z in range(zb + 2, zt - 14):
                 dl = math.hypot((c - L[0]) / 1.2, z - L[1])
                 dh = math.hypot((c - H[0]) / 1.3, z - H[1])
-                v = 30 / (1 + dl / 14) - 22 / (1 + dh / 16) + 0.06 * c
-                if abs((v * 1.0) % 4 - 2) < 0.22:
+                v = 26 / (1 + dl / 16) - 20 / (1 + dh / 18) + 0.16 * (c - c1) + 0.1 * (z - zb)
+                if abs(v % 5 - 2.5) < 0.24:
                     w.at(c, z, ink)
         w.text("L", L[0] - 2, L[1] + 3, acc, 1)
         w.text("H", H[0] - 2, H[1] + 3, acc, 1)
@@ -1585,7 +1587,7 @@ def p_chart(w, spec, time):
                 v = wnoise(c, z, 593 + n, 18, 14, 128)
                 if v > 0.62:
                     w.at(c, z, (168, 138, 94), min(0.55, (v - 0.62) * 2.5))
-            tear = zb + 18 + int(10 * h32(c // 4, n, 594))
+            tear = zb + 18 + int(12 * wnoise(c, n, 594, 10, 1, 128) + 2 * h32(c, n, 595))
             for z in range(zb, tear):
                 w.at(c, z, (120, 112, 98))                       # the foot torn away: the backing board
         w.rect(c1 - 2, zt + 2, c2 + 2, zt + 1, shade(fr, 0.8))
