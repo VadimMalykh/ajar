@@ -59,13 +59,24 @@ class AjarClassic : EventHandler
 		return n;
 	}
 
-	// music by piece: the music of the map whose piece the player stands in (the Ajar room has none of its own)
+	// music by piece: the music of the map whose piece the player stands in (the Ajar room has none of its own).
+	// On a level built at two times (the Doom piece lab, PIECE: an AjarThenHandler is there) by place and time, and
+	// this handler alone, the THEN handler standing down (then.zs, Music): THEN that handler's piece for THEN (or
+	// BEFORE's), NOW the piece's own where the player stands in a piece, else the level's own (mapinfo).
 	override void WorldTick()
 	{
 		if (CVar.GetCVar("ajar_autotest").GetInt() == 7) Console.Printf("AJARTEST info %s tic %d at %d ms", level.mapname, level.maptime, MSTime());
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		string m = mo.CurSector.GetUDMFString('user_music');
+		let th = AjarThenHandler.Get();
+		if (th && th.ready && th.when)
+		{
+			int t = th.musicOff ? AjarThen.T_NOW : th.when.TimeOf(mo.pos.xy);
+			if (t == AjarThen.T_BEFORE) m = AjarThenHandler.BEFORE_MUSIC;
+			else if (t == AjarThen.T_THEN) m = th.ThenMusic();
+			else if (m == "") m = th.nowMusic;
+		}
 		if (m == "" || m == playing) return;
 		if (playing != "") musicChanges++;
 		playing = m;
