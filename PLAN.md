@@ -24618,7 +24618,7 @@ answer them).
 - Anything that depends on what the player did in an earlier level (the barons sent to MAP04's kennel, found as
   bones): levels carry no state to each other, so it would be true for some players only.
 
-## Look: MAP22, the town THEN (board made 2026-11-29: three looks, not chosen yet)
+## Look: MAP22, the town THEN (2026-11-29; chosen from a board of three looks: look 1, Working Day; built)
 
 > Vadim, 2026-11-28: "Is map22 fully decorated, or there's something to do?" and, to the answer (THEN wears MAP10's
 > ruin by day; the look of then was promised as a board in "the first version, as decided"): "Let's decorate map22"
@@ -24629,8 +24629,16 @@ below), `tex/` eight swatches a look; a copy of all of it in `~/data-rescue-2026
 
 Decided by Claude (Fable): what is dressed and what is not, the groups, the three looks, the pictures' words, the
 things. Built by Claude on Opus: the mechanism, the shared part, look 1 and the tour by one worker; looks 2 and 3
-each by one worker in its own module. **Not chosen yet, and not played by hand.** Until the choice the level in the
-game is the plain level.
+each by one worker in its own module. Not played by hand.
+
+**The choice.**
+
+> Vadim, 2026-11-29, with the board published: "1 Working day is good, let's go"
+
+Read by Claude as look 1, Working Day, for every group (the sky too: `AJ22SKY`'s clouds with a far town along the
+horizon, not the bare `AJ22SKY` of MAP23 and MAP24), and told to him so. The level in the game is one line in
+`tools/look22.py`: `MIX = dict(square=1, stop=1, depot=1, buses=1, sky=1, pictures=1, things=1)`. A later change of
+mind, a mix by group included, is a change of that line. The board says "Chosen" and presets his picks.
 
 **What was wrong.** THEN's own ground (the square, both stops, the lane, the shelter, the kiosk, the depot) wore
 MAP10's aged surfaces lit by day: the cracked fence, the rusted shelter, cracked asphalt, mossy benches, torn
@@ -24648,11 +24656,11 @@ where Vadim asked for "as the other maps": here that is what NOW and the indoor 
 row of the board can also be picked "as it is today"; for the sky that is `AJ22SKY`, the sky MAP23 and MAP24 have
 THEN.)
 
-**The switch.** `AJAR_TOWN` unset or `0`: the plain level (every map lump, texture, flat and sprite byte for byte
-as before; `look22` is not imported). `1`, `2`, `3`: that look for every group. `mix`: the table `look22.MIX`
-(group to look), refused while it is `None`; to make the picks the level, set `MIX` and
-`map_dayreturn.TOWN_DEFAULT = "mix"`. **Not built yet:** a group left plain (0) inside a mix, and a mix has never
-been built; that is the choice's task.
+**The switch.** `AJAR_TOWN` unset (or `mix`): the chosen looks, the table `look22.MIX` (group to look):
+the level in the game (`map_dayreturn.TOWN_DEFAULT = "mix"`). `0`: the plain level as it was before the looks
+(every map lump, texture, flat and sprite byte for byte; `look22` is not imported). `1`, `2`, `3`: that look for
+every group, as on the board. (Until the choice, unset was the plain level.) **Not built:** a group left plain (0)
+inside a mix, and a mix of different looks has never been built (the choice is one look throughout).
 
 **Groups** (the board's rows): `square` (the open ground of both stops and the lane: the fence, the museum's side,
 window and canopy edge, asphalt, slabs, benches), `stop` (the shelter, its soffit and edge, the kiosk's front and
@@ -24720,6 +24728,12 @@ mapcheck's 16 notes as the plain level's, thingcheck 0, itemcheck 0; `MODE=1` `l
 failed; `MODE=2` 14 checks, 0 failed. The tour: 40 views in 0, 1, 2 and 3, looked at on the sheets by the workers
 and by Claude (Fable). Not run: `MODE=1` and `2` in looks 2 and 3 (they differ from look 1 in pixels only); a full
 build with the solver; a mix.
+
+**Checked (the level as chosen, quick builds, 2026-11-29, after merging main with MAP24's look).** Unset against
+`AJAR_TOWN=1`: every file of the two packages the same (`diff -r` of the unzipped packages: nothing). `AJAR_TOWN=1`
+against the plain build of the same tree (then still the unset build): `look22_compare` all the same, with the
+numbers above. The chosen package: `MODE=1` `levelExited=1`, 105 checks, 0 failed; `MODE=2` 14 checks, 0 failed.
+Not built after the choice: `AJAR_TOWN=0` (it takes the path the unset build took before: `look22` not imported).
 
 **Known and left.** The museum's door face `AJQMD1` keeps 32 rows of MAP10's aged front beside the clean wall. The
 far town in the sky hardly shows over the 144-high fence. Look 2: the depot differs from look 1 mainly by its dado,
