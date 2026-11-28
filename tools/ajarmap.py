@@ -617,7 +617,10 @@ def roomdoor(m, a, b, out, floor, *, thick=16, keys="", line_id=0, look="", skin
     itself, and monsters can open it too. It fills the wall between two
     rooms that are `thick` apart; a-b is its 64-wide mouth on one side and
     `out` points to the other. It is plain wood and nobody can carry it.
-    Declare both rooms first, so that the door is at the back of its lines.
+    The door is at the back of both its lines whichever order it and the two
+    rooms are declared in (back=: a line is used from its front only. Until
+    2026-11-28 the rooms had to come first, and MAP23's and MAP24's brass
+    doors, declared before their passages, did not open from inside).
     The rooms should be no more than 256 high where it stands (see gfx.py).
 
     With `keys` ("1", "23"...) it is locked and needs every one of those
@@ -634,14 +637,14 @@ def roomdoor(m, a, b, out, floor, *, thick=16, keys="", line_id=0, look="", skin
     plain = skin or (f"AJ2D{look}" if look else "AJHDOR")
     face = (skin + keys if skin else f"AJ2K{look}{keys}" if look else f"AJHK{keys}") if keys else plain
     PLAIN[face] = plain
-    m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall=face, ftex="AJTRIMF", ctex="AJTRIMF")
+    leaf = m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall=face, ftex="AJTRIMF", ctex="AJTRIMF")
     for p, q in ((a, b), (c, d)):
         if keys and not (free_inside and p == c):
             m.line(p, q, special=13, args=(0, 24, 150, LOCK[keys]), playeruse=True, repeatspecial=True,
-                   exact=True)
+                   exact=True, back=leaf)
         else:
             m.line(p, q, special=12, args=(0, 24, 150), playeruse=True, monsteruse=True,
-                   repeatspecial=True, exact=True)             # one leaf, even where the room's floor cuts its line
+                   repeatspecial=True, exact=True, back=leaf)  # one leaf, even where the room's floor cuts its line
     if line_id:
         m.line(a, b, id=line_id)
     for p, q in ((a, c), (b, d)):
