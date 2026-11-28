@@ -306,6 +306,7 @@ class Piece:
             self.lines.append(d)
         self.things = []                # thing i is Doom's thing i (None: taken out), for edits by index
         self.notes = []                 # what trim() and the edits did, for the build's summary
+        self.seams = []                 # lines sewn to Ajar's own map by textmap(): seam()
         for t in things:
             if t["type"] in (2, 3, 4, 11) or (t["type"] == 1 and not start):
                 self.things.append(None)
@@ -587,6 +588,32 @@ class Piece:
         self.lines += pieces[1:]
         return m1, m2, out
 
+    def seam(self, line, a, b):
+        """A way on foot from one of the map's one-sided walls into Ajar's own map (the Doom piece lab):
+        textmap() sews `line` to the edge of the own map's sector that runs between the same two points, so
+        that the two are one two-sided line with id's sector in front and Ajar's behind, and the own map's
+        vertices there become the piece's. `a`, `b` are the wall's ends as the own map is drawn to them (a
+        guard, like the checksum): its first vertex and its second, in the level's coordinates. The wall's
+        texture goes on above and below the opening (pegged to the ceiling, as the wall's own is). Refuses a
+        two-sided line or one whose ends are not a, b; textmap() refuses a seam the own map has no edge for."""
+        l = self.lines[line]
+        if l is None or "sideback" in l:
+            raise ValueError(f"{self.name} line {line} is not a one-sided wall")
+        ends = (self.verts[l["v1"]], self.verts[l["v2"]])
+        if not (_same(ends[0], a) and _same(ends[1], b)):
+            raise ValueError(f"{self.name} line {line} runs {ends}, not {(a, b)} as the own map has it")
+        sd = self.sides[l["sidefront"]]
+        if sum(1 for o in self.lines if o is not None and l["sidefront"] in (o.get("sidefront"), o.get("sideback"))) > 1:
+            self.sides.append(dict(sd))                # a side of its own (id's maps share some); the old one stays used
+            l["sidefront"] = len(self.sides) - 1
+            sd = self.sides[-1]
+        wall = sd.pop("texturemiddle", None) or "-"
+        sd.update(texturetop=wall, texturebottom=wall)
+        l.pop("blocking", None)
+        l.update(twosided=True, dontpegtop=True, user_seam=1)
+        self.seams.append(line)
+        self.notes.append(f"line {line} a seam on foot into Ajar's map")
+
     def gate(self, line, line_id, target):
         """One of the map's own Doom doors made a frame, as the Doom door lab does it while
         MAP22 loads (doomlab.zs, AjarDoomLabPost), here at build time: the door's face `line`
@@ -669,8 +696,13 @@ def textmap(pieces, own=None):
                 out[i] = base + len(out)
         return out
 
-    for cv, cl, cs, csec, cth in parts:
+    seams, own_v, own_l = [], None, None
+    for k, (cv, cl, cs, csec, cth) in enumerate(parts):
         vi, si, seci, li = index(cv, len(verts)), index(cs, len(sides)), index(csec, len(sectors)), index(cl, len(lines))
+        if k < len(pieces):
+            seams += [(pieces[k], i, li[i]) for i in pieces[k].seams]
+        else:
+            own_v, own_l = len(verts), len(lines)
         verts += [v for v in cv if v is not None]
         for ld in cl:
             if ld is None:
@@ -683,6 +715,10 @@ def textmap(pieces, own=None):
         sides += [dict(sd, sector=seci[sd["sector"]]) for sd in cs if sd is not None]
         sectors += [d for d in csec if d is not None]
         things += [dict(t, arg0=li[t["arg0"]]) if t["type"] == NOTE_T else t for t in cth if t is not None]     # see Piece.gate
+    if seams:
+        if own_v is None:
+            raise ValueError("a seam (Piece.seam) needs the level's own map")
+        verts, lines = _sew(verts, lines, sides, seams, own_v, own_l)
     out = ['namespace="zdoom";\n']
     for x, y in verts:
         out.append(block("vertex", dict(x=float(x), y=float(y))))
@@ -695,6 +731,43 @@ def textmap(pieces, own=None):
     for d in things:
         out.append(block("thing", d))
     return "".join(out)
+
+
+def _sew(verts, lines, sides, seams, own_v, own_l):
+    """Piece.seam's ways on foot, in the whole level's records (own_v, own_l: where the own map's vertices
+    and lines begin): each seam line of a piece takes as its back side the front side of the own map's
+    one-sided line between the same two points (the other way round), whose middle texture goes above and
+    below instead; that line goes, and so do the own map's vertices at the two points (its lines there
+    take the piece's). Returns the new vertices and lines."""
+    same = {}                                   # own vertex index -> the piece's
+    gone = set()
+    for p, i, g in seams:
+        l = lines[g]
+        a, b = l["v1"], l["v2"]
+        match = [j for j in range(own_l, len(lines)) if "sideback" not in lines[j]
+                 and _same(verts[lines[j]["v1"]], verts[b]) and _same(verts[lines[j]["v2"]], verts[a])]
+        if len(match) != 1:
+            raise ValueError(f"{p.name} line {i} (a seam, {verts[a]}-{verts[b]}): the own map has {len(match)} "
+                             "one-sided edges there, not one")
+        o = lines[match[0]]
+        sd = sides[o["sidefront"]]
+        wall = sd.pop("texturemiddle", None) or "-"
+        sd.setdefault("texturetop", wall)
+        sd.setdefault("texturebottom", wall)
+        l["sideback"] = o["sidefront"]
+        gone.add(match[0])
+        for v in range(own_v, len(verts)):
+            for w in (a, b):
+                if _same(verts[v], verts[w]):
+                    same[v] = w
+    keep = [v for v in range(len(verts)) if v not in same]
+    new = {v: k for k, v in enumerate(keep)}
+    vmap = {v: new[same.get(v, v)] for v in range(len(verts))}
+    out = []
+    for j, ld in enumerate(lines):
+        if j not in gone:
+            out.append(dict(ld, v1=vmap[ld["v1"]], v2=vmap[ld["v2"]]))
+    return [verts[v] for v in keep], out
 
 
 def wad(name, text):
@@ -780,12 +853,43 @@ def far_pieces(wadf, xl):
     return [n21, n22]
 
 
+# PIECE, the Doom piece lab (PLAN.md, "The Doom piece lab"): Entryway's first room, trimmed, as the far end of a
+# level of Ajar's built at two times (tools/map_piece.py, the level's own map). Doom II's start (thing 0, facing
+# north) stands in the start ledge (sector 7, floor 56); the wall behind it is line 1, 64 long, along y, right
+# behind the start: Ajar's corridor comes in through it (a seam, no frame). Kept: the ledge, the hall below it
+# with its two columns (0), the stairs (2 to 6), the green corridor at their top (52, seen from the start), and
+# the low passage west of the ledge (9) with the barred window (10) onto the yard under the sky (11). Gone: the
+# rest, with the secret closet behind the start (8), whose wall touched the way in (its line 3 runs along
+# x -64, where the corridor's east wall has to be), and its door and lift (22, 21).
+PIECE_KEEP = (0, 2, 3, 4, 5, 6, 7, 9, 10, 11, 52)
+
+
+def entryway_room(wadf, xl, n=1):
+    import map_piece
+    p = Piece(wadf, xl, "MAP01", n, E_DX, E_DY)
+    # the closet's imp (thing 5, skill 3 up), whose closet is cut away, into the low passage by the ledge: the
+    # one monster of the piece on the ledge's level (the hall is 48 below it, as in Doom: one way down)
+    p.move_thing(5, *map_piece.IMP, angle=0)
+    p.trim(sectors=PIECE_KEEP)
+    p.seam(1, *map_piece.SEAM[::-1])                   # line 1 runs from x -64 to -128 (its front, the ledge, north)
+    a, b, out, floor = map_piece.TWIN[101]
+    got = p.cut(16, 0, 101, 121)                        # the hall's north wall west of the stairs (the joined maps lab's 101)
+    sec = p.sectors[p.side_sector(16, 0)]
+    if not (_same(got[0], a) and _same(got[1], b) and _same(got[2], out)) or sec["heightfloor"] != floor:
+        raise ValueError(f"frame 101 in Entryway's line 16 is at {got}, floor {sec['heightfloor']}, not where map_piece "
+                         f"puts its twin THEN ({a}, {b}, {out}, {floor})")
+    p.cut(11, 0, 103, 101)                              # the same wall east of the stairs: no twin THEN
+    return p
+
+
 def levels(wadf, xl):
     """name -> (pieces, Ajar's own map)"""
     out = {"CLASSIC": ([entryway(wadf, xl), dead_simple(wadf, xl)], ajar_room())}
     room = ajar_room()
     ajarmap.door(room, ajarmap.GREEN, -96, 1150, angle=270)
     out["CLASSIC4"] = ([entryway(wadf, xl), dead_simple(wadf, xl)] + far_pieces(wadf, xl), room)
+    import map_piece
+    out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
     return out
 
 

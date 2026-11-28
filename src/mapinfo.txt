@@ -831,3 +831,20 @@ map CLASSIC4 "Ajar: Doom II joined, four maps"
 	map07special
 	EventHandlers = "AjarClassic", "ClassicTest"
 }
+
+// The Doom piece lab (tools/map_piece.py, tools/classic.py, src/zscript/piece.zs; PLAN.md, "The Doom piece lab"): a
+// level of Ajar's built at two times whose far end NOW is Entryway's first room, trimmed, entered on foot from an
+// Ajar corridor through the wall behind Doom II's start. Like CLASSIC it is in build/ajar-classic.pk3 only, made
+// from the player's own doom2.wad; without that file this entry names a map that is not there. MAP=PIECE ./run.sh.
+// Music: AjarClassic plays by place and time (Entryway's own in id's room NOW, this level's in the corridor NOW,
+// then.zs's THEN).
+map PIECE "Ajar: a piece of Doom"
+{
+	next = "PIECE"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "AJM_DEAD"
+	EventHandlers = "AjarClassic", "AjarThenHandler", "PieceTest"
+}

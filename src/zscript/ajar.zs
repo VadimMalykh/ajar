@@ -1228,8 +1228,9 @@ class AjarHandler : EventHandler
 		// Monsters would walk into the scripted smoke tests. (In a real level
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
-		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's and MAP23's tests clear what they do not use)
-		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23"))
+		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's and the Doom piece lab's tests clear what they do not use)
+		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
+			&& !(level.mapname ~== "PIECE"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1495,6 +1496,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "YARD") return;      // and the yard lab (yardtest.zs, from third.zs's tic)
 		if (level.mapname ~== "THEN") return;      // and the then and now lab (thentest.zs)
 		if (level.mapname.Left(7) ~== "CLASSIC") return;     // and the joined maps lab (classic.zs)
+		if (level.mapname ~== "PIECE") return;     // and the Doom piece lab (piece.zs)
 		if (level.mapname ~== "MAP21") return;     // and MAP21 (map21.zs, LongRunTest)
 		if (level.mapname ~== "MAP22") return;     // and MAP22 (map22.zs, DayReturnTest)
 		if (level.mapname ~== "KENNEL") return;    // and the kennel lab (kenneltest.zs)
