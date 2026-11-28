@@ -712,11 +712,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "yard B BEFORE from 143: the hoist's gantry and deck (down), its lever on its post", 1792, 2 * OFF + 700, 330);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the stair's top THEN, the deck down: the shaft, the gallery 48 over the top across it, the valve's lever beyond", 2066, OFF + 448, 12, -4);
+		if (At()) View(mo, "the stair's top THEN at its edge, the deck down: the shaft below, the gallery 48 over the top across it, the valve's lever beyond", 2150, OFF + 448, 16, 14);
 		if (Seg(69)) {}
 		if (At()) { Set(HOIST, 1); View(mo, "yard B BEFORE: the deck up (the lever pulled)", 1880, 2 * OFF + 300, 20); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the stair's top THEN, the deck up: top 80, deck 104, gallery 128, two steps of 24", 2066, OFF + 448, 12, -4);
+		if (At()) View(mo, "the stair's top THEN at its edge, the deck up: top 80, deck 104, gallery 128, two steps of 24", 2150, OFF + 448, 16, 14);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hoist bay NOW: the same deck, a landing", 2100, 250, 60, -5);
 		if (Seg(69)) {}
