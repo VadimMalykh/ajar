@@ -23408,3 +23408,35 @@ corpse lies in the crush (its Doom gate keeps off, AjarStockGate.Kept, as before
   secret THEN, as decided.
 - Not tested: the look board's tour (MODE=5) has no view of the new places; the solver's other ways (BLUE THEN
   into the wings, now possible by the mend) are proved by the solver only; difficulty 1 and 2 not played.
+
+## The two laws in MAP21, MAP22 and MAP24: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28): the old door law and bones as steps should hold in every level with two times, "without much
+focus on it in 21-23": the laws work and can be found by the player; the levels' own ideas stay what they are.
+MAP23 has both since its way out was built. This is the rest.
+
+**The old door rule** (`Times(old=True)`, the PUZZLE's `old`; "The old door lab" and "The old door rule, mended").
+- *MAP22*: switched on, nothing mended. Measured on the puzzle as built: 10 door actions (12 without the rule),
+  588,072 states, 0 stuck, nothing lost. The two actions saved are a short cut the law itself gives: RED hangs
+  THEN in the square from the start, so its old self hangs NOW in the square's frame from the first tic and opens
+  the theatre NOW; RED need not be carried across. Allowed (Claude's decision; Vadim can have it shut): it is the
+  law found, not a break, and the way as designed still works.
+- *MAP21*: switched on, one frame mended. With the rule alone 192 states of 3,226,213 are stuck, one family: two
+  colour doors down in the pocket THEN (one in 123, one in hand) while a third hangs NOW in 104, the twin of the
+  pocket's second frame 124: 124 then refuses the door in hand ("a door hangs in this frame at a later time") and
+  nothing is carried up the squeeze. The mend: **104 NOW takes only the clocked door, as 103 NOW does** (124 THEN
+  any door's, as 123), the puzzle's `built_exit(second="clock")`. Measured with the rule on: 16 door actions (as
+  now), 2,377,061 states, 0 stuck, nothing lost. A colour door hung THEN in 123 or 124 still shows as its old self
+  NOW in 103 or 104: an old door is not hung by anyone, the frame's rule is about what the player hangs.
+- In both: every door that hangs THEN at the start has its old self NOW from the first tic. Each is listed and
+  looked at once (a view) when built.
+
+**Bones as steps** (kennel.zs, `AjarKennel`: the bones of a monster of Mass 1000 or more, killed THEN, are a step
+24 high NOW). Switched on in MAP21, MAP22 and MAP24 by the handler alone; no level is changed to use it. Each
+level is scanned for what a step would wrongly give: every rise NOW of more than 24 and no more than 48 beside a
+floor where a big one's bones can lie (anywhere a big monster placed THEN can walk or be led), whose upper side is
+not reached on foot anyway. Where the upper side is behind something the puzzle or a secret counts on, the least
+change that shuts it: the rise made more than 48, or the big ones kept off that floor THEN. A level with no big
+monster THEN has the law on and silent; none is added for its sake.
+
+**Not changed**: the labs THEN and KENNEL; the ways through as designed; the fights.
