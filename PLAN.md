@@ -24105,3 +24105,98 @@ not open from its front: give its m.line() back=<the door's sector>`.
 all 54 maps, no USE door line faces the wrong way, MAP23.wad is byte for byte the one tested above. MAP24 MODE=1
 `leftHangingDone=1 checks=57 failed=0`, `levelExited=1`. MAP24 MODE=2 was not run again on the merged build (the
 run was stopped: the PC was short of memory); it passed before the merge, and the merge changes no line of its test.
+
+## MAP25: the leak follows open doors, the loan, and the experiment as its end (2026-11-28, chosen; the labs first, nothing designed in full)
+
+**Vadim** (2026-11-28): "Let's start working on map25. Would be great if we could do it as big as map19 or bigger.
+Also we discussed moving player to the future (with doom places). Is this time already?", and: "Or maybe map18 even
+better, with its loooong corridors". Claude (Fable) put three ideas: (1) the leak follows open doors, with the first
+whole Doom place at the building's far end; (2) "On Loan"; (3) go now: the experiment, and after. **Vadim**: "can we
+get all 3 ideas, or they're conflicting?"; told how they fit: asked which of Doom II's maps Claude would take
+(Underhalls, with Entryway kept for the arrival in MAP26), then "And it can be not full map for now, right? Just
+some recognizable part", and "Yes, let's go with Entryway then".
+
+**Decided.**
+- MAP25 is the three ideas in one level. Its name is open.
+- **The place**: the institute's main block in MAP18's manner: one building walked on foot by doors, stairs and a
+  lift, with frames on top, and one corridor the length of the level. THEN and NOW. Aim: about 12000 long, 1200
+  sectors or more, about 250 monsters (MAP18: about 8000 x 4000, 874 sectors, 203; MAP19: 7952 x 5568, 889, 207).
+- **Is it the future yet**: the player does not go there in this level until its last step; the future arrives.
+  The far end of the building NOW is a recognisable part of Entryway (Doom II's MAP01), read from the player's
+  doom2.wad at build time ("The classic levels are joined maps"), and beyond it, sealed, the machine hall.
+- **Law 1, the leak** (idea 1): "everything that goes through a door has gone through it all that time", said of
+  the leak itself. NOW, Doom has taken the building from the machine's end up to the first fire door shut THEN. The
+  player walks the corridor THEN in peace, shuts and opens doors, and so draws the frontier NOW. A wing kept shut
+  THEN is quiet and Ajar's NOW; a wing left open is Doom's, with its tenants and with what only Doom brings (a
+  skull key, a weapon, a Doom door that opens by USE). The puzzle: which wings to give away, and in which order.
+- **Law 2, the loan** (idea 2, reserved since MAP23): what is taken from a Doom wing NOW is owed to THEN, and the
+  brass door at the end counts what is still owed. It is the leak's law read the other way. Second version.
+- **The end** (idea 3, shrunk to the last act): the corridor ends where the leak comes from. THEN, at a quarter to,
+  the player runs the machine and steps through the door to after. The outline's 26 ("the experiment") is so part
+  of 25; MAP26 starts in the future, and 26 to 29 are four Doom levels, or one of them is free for the depot's
+  loop. The player runs the experiment whose leak they have spent the level fencing in: a loop more.
+- **Not in the first version**: the town, the bus, the theatre and MAP03's YELLOW (still owed in part III); a
+  second half in "after".
+
+**The order** (each stage playable): the two labs below; the first playable version (the block at full size, the
+leak, the part of Entryway, a built way out); the loans and the ledger; the machine hall at a quarter to.
+
+**Open.** Which part of Entryway (the piece lab takes its first room, entered from behind Doom II's player start,
+so that the first sight is the view everybody knows); the name; whether Entryway is then also where MAP26 begins
+(Claude had kept it for that; Vadim chose it for 25, and a part here does not spend the whole map); what MAP25 is
+on a machine that builds without doom2.wad (a walled end, or no level).
+
+## The leak lab: what it has to show (2026-11-28, Claude on Fable; to be built)
+
+Map LEAK ("Ajar: the leak"), `MAP=LEAK ./run.sh`; tools/map_leak.py on `ajarthen.Times(old=True)`, src/zscript/leak.zs,
+tests src/zscript/leaktest.zs. An engine and rules lab, as THEN was for MAP21: no puzzle, no Doom piece (that is the
+piece lab's).
+
+**The rule.**
+- The level NOW is cut into *regions*. One or more are *sources* (always Doom's). The regions are joined by
+  *edges*, and an edge is open or shut by what was left THEN:
+  - a **fire door** THEN, a long cause of two settings (shut, open) worked THEN by USE at the door itself, and by
+    a target that can be shot (so from NOW through the clocked door);
+  - a **colour door left hanging THEN** (the old door law): its frame's region and its far side's region are
+    joined while it hangs.
+- A region is **taken** NOW when a chain of open edges joins it to a source. Worked out again whenever an edge
+  changes; the change NOW is at once ("the room changes round the player who did it").
+- **What taken means.** (a) The look: the region's walls, floors and ceilings and its light are Doom's (textures
+  of the IWAD by name, never copied), otherwise Post Box as built. (b) Tenants: the region's monsters are there.
+  (c) Doom's things: the region's items are there. (d) Geometry: sectors of the region may stand differently
+  (a Doom door by USE where the untaken region has plain wall; a pit of nukage), moved as a cause's sectors are
+  (64 tics, nothing crushed, a ceiling waits for whoever stands under it).
+- **Killed is for good** (MAP23's law): a tenant killed stays killed. Its region untaken, the corpse is not there;
+  taken again, the corpse is there, not the monster. A tenant alive is not there while its region is untaken,
+  wherever it has walked to, and is back at its own spot when the region is taken again (it waits if the spot is
+  not free).
+- **Taken away is taken**: an item picked up stays with the player when its region is untaken and does not lie
+  there again. (The loan will count it; not in this lab.)
+- **The fire door NOW.** Shut THEN: shut NOW too, opened NOW by the player's USE as a Doom door (it shuts again by
+  itself; monsters do not open it), which changes nothing of the leak: the law is about THEN. Open THEN: it
+  stands open NOW and cannot be shut. So everything is still walked on foot at both times.
+- THEN is never taken and has no tenants of its own.
+
+**The map.** One straight corridor, west to east, five stretches of 512 with a fire door between each two and a
+source room beyond the last; so from the west end the whole length is in one view, at both times. Two side rooms
+off the middle stretches, each behind a fire door of its own. One sealed room with a frame, and a colour door
+(RED) whose far side is in the stretch next to the source: the edge by a door left hanging. The clocked door and
+RED lean at the start (west end, NOW). Tenants: a few of Doom's commonest in each stretch, more towards the
+source. Items: something only Doom brings in each of two regions (a skull key that opens a Doom door of a taken
+region; a weapon).
+
+**Tests** (`MAP=LEAK MODE=n tools/smoke.sh`).
+1. The law: every door open, all is taken; each door shut in turn, the frontier stands at it (regions' states,
+   a named wall's texture and a sector's light on each side of it); a side room by its own door.
+2. Tenants: there when taken, gone when untaken (also one that has walked out of its region); one killed: no
+   corpse while untaken, the corpse and no monster when taken again; a spot the player stands on waits.
+3. Items: there only while taken; one picked up is kept, and does not lie there again.
+4. The fire door NOW: shut THEN, it is shut NOW, opens by USE, shuts again, no monster opens it; open THEN, it
+   stands open NOW.
+5. The door left hanging: RED hung THEN in the sealed room's frame: the room is taken NOW; taken down: it is not.
+6. Cause and effect in one view: a fire door's target shot from NOW through the hung clocked door; the stretch
+   the player stands in changes round them; nobody is hurt, a moving sector waits for the player in it.
+7. Views from the west end NOW with the frontier at each door, and one of each look close by.
+
+**To measure**: how long a change takes in tics and whether the frame stutters when the longest chain flips at
+once (count the sides and sectors changed); what a level of 1200 sectors would cost by that count.
