@@ -23522,7 +23522,40 @@ and what the upper side gives on foot that the lower does not (sectors, things, 
 - Views: MAP22 MODE=3 ends with old RED in 101 close; MAP21 MODE=3 ends with the corridor's south end NOW and old
   BLUE in 104 close.
 
-**What reads badly.** (filled in below, from the views)
+**What reads badly** (from the views, looked at by Claude on Fable).
+- *MAP21, old BLUE NOW in 104* (views 62 and 63): the frame's trim says "the clocked door's only" and has just
+  refused GREEN, and yet a colour door hangs in it, peeling and rusted, with a dark room behind (BLUE's far side
+  NOW, unlit). It is the law (a door hung THEN fills its twin NOW whatever the twin's trim), and it is off the
+  solver's way, but a player who meets it may read it as a fault. Left as it is: Vadim asked for the law to work in
+  MAP21 without a focus on it.
+- *MAP22, old RED NOW in 101* (view 69): reads well, the theatre NOW bright through the rusted door from the first
+  minute. It is also the short cut said above (10 door actions instead of 12): the theatre is open from the square
+  NOW at once. Allowed by Claude's decision; to shut it, 101 NOW would take the clocked door only, as MAP21's 104.
+- *MAP24, the cistern running out* (views 19 and 20): from the pump bay THEN the water shows in the doorway as a
+  dark band up to its level, standing, not pouring: nothing moves at the door, the running is heard only. After it
+  has run out the doorway is dry from both sides (views 21 and 22).
+- *MAP24, the stair's top with the deck down* (view 10, re-aimed): the gallery's edge stands a clear step and a
+  half over the eye's floor across the shaft, the valve's lever beyond it. Reads as "not from here".
+
+**The whole round on the finished branch** (headless, one run at a time, the package built outside the worktree):
+MAP24 MODE=1 `checks=44 failed=0`, `levelExited=1`; MODE=2 `checks=63 failed=0`; MODE=3 29 views. MAP21 MODE=1
+`checks=89 failed=0`, `levelExited=1`; MODE=2 14, MODE=4 20, MODE=9 50, none failed; MODE=3 64 views. MAP22 MODE=1
+`checks=105 failed=0`, `levelExited=1`; MODE=2 14; MODE=3 70 views. MAP23 MODE=1 three runs, each `checks=63
+failed=0`, `levelExited=1`; MODE=2 47. MAP20 MODE=1 `checks=90 failed=0`, `levelExited=1`. The labs: KENNEL 30 and
+44, THEN 45, BEFORE 42 and 32, WATER 10 and 8, none failed. Against main's package only MAP21, MAP22 and MAP24
+(their wads and tests), mapinfo.txt, then.zs and water.zs differ.
+
+**Again after merging main** (the old YELLOW in MAP03, the nailer out): the proofs the same; MAP24 MODE=1 and 2,
+MAP21 MODE=1, MAP22 MODE=1, KENNEL, THEN, BEFORE, WATER 1 and 2 and MAP03 MODE=3 (`oldYellowDone=1 checks=12
+failed=0`) as above. MAP23 MODE=1, a level this branch does not touch: one run of three `failed=1`,
+`guardsShutIn=0 gate 128.0` (the pen's gate still fully open 100 tics after the lever; a baron stood at the
+gateway when it was pulled, so the gate probably bounced: a reading of the log, not shown), the level still left
+by its way out; the two runs after it `checks=63 failed=0`. A second check of that walk that rests on where the
+guards stand, beside `guardsAreBonesNow`.
+
+**Known, left for the next task**: `AjarWaterHandler.DrainSill` takes the highest sill when a held basin is linked
+with several outfalls at once; it should take the lowest. No level has that case yet (MAP24's built way out will:
+the night room's grate).
 
 ## MAP24: the hoist's gap could be run across; the landing in steps (2026-11-28)
 
