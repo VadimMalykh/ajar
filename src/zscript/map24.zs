@@ -5,15 +5,21 @@
 // C the hall's bay 102 / 122 / 142, D the strongroom 104 / 124 / 144, E the wet bay 103 / 123 / 143. GREEN's far
 // side 203 / 223 / 243 (the sump, the store, the cellar). Causes: 11 the test room's mouth (follows 141), 12 the
 // hoist (BEFORE), 13 the valve (THEN). Basins NOW: 2410 the cistern, 2411 the sump, 2412..2415 the outfalls
-// before 101, 105, 102, 104.
+// before 101, 105, 102, 104, 2417 the outfall before BLUE's far side 202 in the night room.
+// The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW (way_home
+// with the grille) has BLUE's far side 202 and BLUE in its west half, the brass frame 106 (BLUE's alone) in its east
+// half; 126 THEN in the sealed store (BLUE's far side 222 there), 146 BEFORE a brass pier in yard A (BLUE's far side
+// 242 the trial pit). BLUE hung in 146: old BLUE in 126 and 106, the room open onto itself (ajar.zs, ComeHome).
 //
 // AjarLeftHanging: what is said. The test room's mouth first shut: "The test room was never built."; open again by
-// a change (a colour door hung back BEFORE in 141): "It was found after all."
+// a change (a colour door hung back BEFORE in 141): "It was found after all." The way out built by BLUE's old self
+// in 106: "Fifty years on, the BLUE door hangs in the brass frame. ..."; undone again: "The brass frame is empty
+// again. ..."
 
 class AjarLeftHanging : EventHandler
 {
 	const MOUTH = 11;
-	bool saidGone, saidFound;
+	bool saidGone, saidFound, built;
 
 	static bool Here() { return level.mapname ~== "MAP24"; }
 
@@ -33,17 +39,27 @@ class AjarLeftHanging : EventHandler
 		if (!c) return;
 		if (!saidGone && c.setting == 0) { saidGone = true; Say("The test room was never built."); }
 		if (saidGone && !saidFound && AjarThenHandler.CauseDue(MOUTH * 16 + 1)) { saidFound = true; Say("It was found after all."); }
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h && h.wayOutBuilt != built)
+		{
+			built = h.wayOutBuilt;
+			Say(built ? "Fifty years on, the BLUE door hangs in the brass frame.\nThe night room has opened onto itself."
+				: "The brass frame is empty again.\nThe BLUE door was never left hanging.");
+		}
 	}
 }
 
 // The checks: MAP=MAP24 MODE=n tools/smoke.sh.
-//   1 the way through (tools/puzzle24.py's shortest, 12 door actions), to the way out: door actions by USE, the
-//     frames walked through, the landing and the stair walked, the swim to the ledge; ordinary company removed
-//     (the ambushes are seen to come: ajar.zs takes each away as it comes)
+//   1 the way through (tools/puzzle24.py's shortest, 14 door actions), to the way out: door actions by USE, the
+//     frames walked through, the landing and the stair walked, the swim to the ledge; BLUE from the night room
+//     carried back to yard A and hung in 146; the night room walked into through the grille's gap, out by old BLUE
+//     in 106; ordinary company removed (the ambushes are seen to come: ajar.zs takes each away as it comes)
 //   2 the level's rules, posed: the old GREEN from the first tic; rusted; the mouth following 141 (waiting for the
 //     player); the swaps at 122 and 123; the old door's refusals; the sump filling through old GREEN in 103 and
 //     draining through old GREEN in the lobby's outfall room; key 2 not reachable dry; the hoist and the levers;
-//     the megasphere by the ten-year door in 144
+//     the megasphere by the ten-year door in 144; the way out built: the grille, the brass frames that take BLUE
+//     only, BLUE in 146 (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old
+//     BLUE in 103 (the cistern runs out into the night room's grate)
 //   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n)
 class LeftHangingTest : EventHandler
 {
@@ -53,6 +69,8 @@ class LeftHangingTest : EventHandler
 	const SIDERUNKEY = 0x2800;     // strafing at a run (sidemove, right)
 	const MOUTH = 11; const HOIST = 12; const VALVE = 13;
 	const CISTERN = 2410; const SUMP = 2411; const OUT_E = 2416;     // OUT_E: the pump bay THEN, an outfall
+	const OUT_N = 2417;            // the night room's grate before BLUE's far side 202 (NOW), an outfall
+	const HOME_MOUTH = 590;        // the night room's two mouths (ajarmap.way_home)
 	const BOTTOM = -128;
 	// the hoist (map_lefthanging.py; since 2026-11-28 the landing rises in steps): the stair's top, the deck down and
 	// up, the gallery
@@ -61,7 +79,7 @@ class LeftHangingTest : EventHandler
 	int checks, fails, cleared;
 	AjarHandler h;
 	AjarThenHandler th;
-	AjarDoor clocked, shadow, ten, tenShadow, green;
+	AjarDoor clocked, shadow, ten, tenShadow, green, blue;
 	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
 	// killed THEN by script, and its bones NOW a step, solid
 	Actor bigOne;
@@ -157,22 +175,56 @@ class LeftHangingTest : EventHandler
 	string DoorsSaid()
 	{
 		string s = "";
-		for (int i = 0; i < 5; i++)
+		for (int i = 0; i < 6; i++)
 		{
-			AjarDoor d = i == 0 ? clocked : i == 1 ? shadow : i == 2 ? ten : i == 3 ? tenShadow : green;
+			AjarDoor d = i == 0 ? clocked : i == 1 ? shadow : i == 2 ? ten : i == 3 ? tenShadow : i == 4 ? green : blue;
 			s = s .. String.Format("%s%s in %d; ", d.Label(), d.IsShadow() ? "(shadow)" : "", d.frame ? d.frame.args[0] : 0);
 		}
 		return s .. "carried " .. Carried() .. "; " .. Olds() .. "; said: " .. h.said;
 	}
 	// the old door in frame id: GREEN's, so many years old, open onto its far side `far` at that time
-	bool OldOf(int id, int years, int far)
+	bool OldOf(int id, int years, int far) { return OldOfDoor(green, id, years, far); }
+	bool OldOfDoor(AjarDoor of, int id, int years, int far)
 	{
 		AjarFrame f = F(id);
 		AjarDoor o = f ? f.door : null;
-		if (!o || !o.IsOld() || o.oldOf != green || o.oldYears != years || o.args[0] != far || !Open(far) || !Open(id)) return false;
-		string spr = String.Format("%s%d", years > 10 ? "AJQ" : "AJO", green.Colour());
+		if (!o || !o.IsOld() || o.oldOf != of || o.oldYears != years || o.args[0] != far || !Open(far) || !Open(id)) return false;
+		string spr = String.Format("%s%d", years > 10 ? "AJQ" : "AJO", of.Colour());
 		return o.sprite == Actor.GetSpriteIndex(spr) && !o.bInvisible;
 	}
+	// the night room's mouths: both an exit to walk into (ComeHome), or as built (the frame's mouth the frame's use
+	// line, the far side's plain)
+	bool MouthsExit()
+	{
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i, n = 0;
+		while ((i = it.Next()) >= 0) { Line l = level.lines[i]; if (l.special != 243 || !(l.activation & SPAC_Cross)) return false; n++; }
+		return n == 2;
+	}
+	bool MouthsShut()
+	{
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i, n = 0;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			bool frame = l.v1.p.x > 600;
+			if (frame ? l.special != 130 || l.args[0] != 106 || !(l.activation & SPAC_Use) : l.special != 0) return false;
+			n++;
+		}
+		return n == 2;
+	}
+	string Mouths()
+	{
+		string s = "mouths:";
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0) { Line l = level.lines[i]; s = s .. String.Format(" x %.0f special %d args[0] %d activation %d;", l.v1.p.x, l.special, l.args[0], l.activation); }
+		return s .. String.Format(" wayOutBuilt %d", h.wayOutBuilt);
+	}
+	bool BlueLeans() { return !blue.frame && !blue.carried && !blue.bInvisible && (blue.pos.xy - blue.SpawnPoint.xy).Length() < 1; }
+	bool InNightW(Actor a) { return InBox(a, 0, 368, 992, 528, 1248); }
+	bool InNightE(Actor a) { return InBox(a, 0, 528, 992, 688, 1248); }
 	int OldCount()
 	{
 		int n = 0;
@@ -303,12 +355,14 @@ class LeftHangingTest : EventHandler
 				if (d.args[1] == AjarDoor.CLOCKED) { if (d.IsShadow()) shadow = d; else clocked = d; }
 				else if (d.args[1] == AjarDoor.TENYEAR) { if (d.IsShadow()) tenShadow = d; else ten = d; }
 				else if (d.args[1] == 3) green = d;
+				else if (d.args[1] == 2) blue = d;
 			}
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 3) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("times %d, old doors %d; causes %d, cause sectors %d; clocked %d shadow %d ten-year %d shadow %d green %d; basins %d %d",
 				th.when.Times(), th.when.OldDoors(), th.causes.Size(), th.secIdx.Size(),
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
+			Info(String.Format("blue %d, the night room's outfall %d", blue != null, Basin(OUT_N) != null));
 		}
 		if (mode != 3 ? tic % 35 == 1 : tic == 1) ClearOrdinary();          // (the views: the places, not their company)
 		cur = 2;
@@ -430,19 +484,52 @@ class LeftHangingTest : EventHandler
 			Check("lastFightCame", ToCome(63, MOUTH * 16 + 1) == 0, String.Format("%d to come", ToCome(63, MOUTH * 16 + 1)));
 			Check("sumpDrainsThroughOldGreenIn101", sump.w < BOTTOM + 90, Water());
 		}
-		// the test room, the brass door (keys 1 and 2), the night room, out
+		// the test room, the brass door (keys 1 and 2), the night room: not yet opened onto itself
 		if (At()) WalkTo(320, 800);
 		if (Seg(90) && tt == 89) Check("intoTheTestRoom", InBox(mo, 0, 128, 528, 512, 912), Where(mo));
 		if (At()) Use(mo, 464, 870, 90);
 		if (Seg(40) && tt == 39) Check("brassDoorOpens", CZ(464, 920) > 64, String.Format("ceiling %.0f", CZ(464, 920)));
 		if (At()) WalkTo(464, 1120);
 		if (Seg(60) && tt == 59)
+			Check("inTheNightRoomUnbuilt", InNightW(mo) && BlueLeans() && !F(106).door && !h.wayOutBuilt && MouthsShut(), Where(mo) .. "; " .. Mouths());
+		// 13: BLUE picked up in the west half
+		if (At()) { Pose(mo, 464, 1150, 90); blue.Used(mo); }
+		if (At()) Check("tookBlue", h.carried == blue, DoorsSaid());
+		// back out through the brass door (still open: it waits 150 octics, about 19 seconds), the test room, the lobby
+		if (At()) Check("brassDoorStillOpen", CZ(464, 920) > 64, String.Format("ceiling %.0f", CZ(464, 920)));
+		if (At()) WalkTo(464, 860);
+		if (Seg(60) && tt == 59) { Check("backInTheTestRoomWithBlue", InBox(mo, 0, 128, 528, 512, 912) && h.carried == blue, Where(mo)); WalkTo(320, 860); }
+		if (Seg(40) && tt == 39) WalkTo(320, 300);
+		if (Seg(90) && tt == 89) Check("outIntoTheLobbyWithBlue", InHallOrLobby(mo, 0) && h.carried == blue, Where(mo));
+		// THEN through the clocked door in 105 (a handful comes into the hall, BLUE first come through), yard A
+		if (At()) Through(mo, 60, 256, 180);
+		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyThenWithBlue", InHallOrLobby(mo, 1) && h.carried == blue, Where(mo)); WalkTo(760, OFF + 300); }
+		if (Seg(120) && tt == 119) { walking = false; Keys(); }
+		if (At()) Through(mo, 832, OFF + 516, 90);
+		if (Seg(24) && tt == 23) { Keys(); Check("intoYardAWithBlue", InBox(mo, 2, -192, -384, 1024, 1216) && h.carried == blue, Where(mo)); }
+		// 14: BLUE hung BEFORE in the brass pier 146: old BLUE in 126 (ten years) and 106 (fifty), the room open
+		if (At()) Use(mo, 646, 2 * OFF + 1120, 0);
+		if (At()) Check("blueIn146", blue.frame == F(146) && !h.carried && OldOfDoor(blue, 126, 10, 222) && OldOfDoor(blue, 106, 50, 202) && h.wayOutBuilt && MouthsExit(),
+			DoorsSaid() .. "; " .. Mouths());
+		if (Seg(10) && tt == 9) Check("saidOpenedOntoItself", Said("The night room has opened onto itself."), h.said);
+		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
+		if (Seg(24) && tt == 23) Keys();
+		if (At()) Check("ambushAtBlue", ToCome(12) == 0, String.Format("%d to come", ToCome(12)));
+		if (At()) Through(mo, 60, OFF + 256, 180);
+		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); WalkTo(320, 800); }
+		// the test room, the brass door, the night room: through the grille's gap with empty hands, out by old BLUE
+		if (Seg(90) && tt == 89) Check("intoTheTestRoomAgain", InBox(mo, 0, 128, 528, 512, 912), Where(mo));
+		if (At()) Use(mo, 464, 870, 90);
+		if (Seg(40) && tt == 39) WalkTo(464, 1040);
+		if (Seg(60) && tt == 59) { Check("inTheNightRoomBuilt", InNightW(mo) && !h.carried && h.wayOutBuilt, Where(mo)); WalkTo(580, 1032); }
+		if (Seg(50) && tt == 49)
 		{
-			Check("inTheNightRoom", InBox(mo, 0, 304, 992, 624, 1248), Where(mo));
+			Check("throughTheGrillesGap", InNightE(mo), Where(mo));
 			Info(String.Format("ordinary company cleared %d; %s", cleared, Water()));
 			Done();
+			WalkTo(620, 1120);
 		}
-		if (At()) WalkTo(700, 1120);
+		if (Seg(30) && tt == 29) WalkTo(760, 1120);         // into old BLUE in 106: the mouth ends the level
 	}
 
 	// === MODE=2: the rules ===========================================================================================
@@ -677,7 +764,68 @@ class LeftHangingTest : EventHandler
 		if (At()) Through(mo, 1792, 2 * OFF - 452, 270);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoTheStrongroomThen", InStrong(mo, 1), Where(mo)); WalkTo(1792, OFF - 300); }
 		if (Seg(50) && tt == 49) Check("megasphereThen", mo.health >= 200, String.Format("health %d", mo.health));
+		// === the way out built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago") =====================
+		if (At()) { ScriptHang(ten, 122); h.carried = null; }
+		if (At()) Check("nightRoomUnbuilt", BlueLeans() && !F(106).door && !F(126).door && !F(146).door && !h.wayOutBuilt && MouthsShut(), DoorsSaid() .. "; " .. Mouths());
+		// the grille: BLUE in hand, the gap stops the player; with empty hands he goes through
+		if (At()) { InHand(blue); Pose(mo, 470, 1032, 0); WalkTo(600, 1032); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("grilleStopsBlue", InNightW(mo) && h.carried == blue, Where(mo) .. "; said: " .. h.said); }
+		if (At()) { PutBack(blue); Pose(mo, 470, 1032, 0); WalkTo(600, 1032); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("grilleLetsEmptyHandsThrough", InNightE(mo) && !h.carried, Where(mo)); }
+		if (At()) { Pose(mo, 600, 1032, 180); WalkTo(470, 1032); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("grilleBackEmptyHanded", InNightW(mo), Where(mo)); }
+		// the home spot's frames take BLUE only: 106 NOW, 126 THEN, 146 BEFORE refuse GREEN (and 106 the clocked door)
+		if (At()) { InHand(green); Use(mo, 646, 1120, 0); }
+		if (At()) Check("refuses106Green", h.carried == green && !F(106).door && Said("The brass frame takes one door only"), h.said);
+		if (At()) { InHand(clocked); Use(mo, 646, 1120, 0); }
+		if (At()) Check("refuses106Clocked", h.carried == clocked && !F(106).door && !F(126).door, h.said);
+		if (At()) { InHand(green); Use(mo, 646, OFF + 1120, 0); }
+		if (At()) Check("refuses126Green", h.carried == green && !F(126).door && Said("This frame takes"), h.said);
+		if (At()) Use(mo, 646, 2 * OFF + 1120, 0);
+		if (At()) Check("refuses146Green", h.carried == green && !F(146).door && Said("This frame takes"), h.said);
+		// BLUE hung BEFORE in 146 in play: old BLUE in 126 and 106, the room open onto itself, both mouths an exit
+		if (At()) { InHand(blue); Use(mo, 646, 2 * OFF + 1120, 0); }
+		if (At()) Check("blueIn146OldBlueIn126And106", blue.frame == F(146) && !h.carried && OldOfDoor(blue, 126, 10, 222) && OldOfDoor(blue, 106, 50, 202),
+			DoorsSaid());
+		if (At()) Check("theMouthsEndTheLevel", h.wayOutBuilt && MouthsExit() && Open(202) && Open(106), Mouths());
+		if (Seg(5) && tt == 4) Check("saidOpenedOntoItself", Said("The night room has opened onto itself."), h.said);
+		// ... and taken down again BEFORE: the old selves gone, the room shut again, the frame's use line back
+		if (At()) Use(mo, 646, 2 * OFF + 1120, 0);
+		if (At()) Check("blueTakenDownTheRoomShut", h.carried == blue && !F(146).door && !F(126).door && !F(106).door && !h.wayOutBuilt && MouthsShut(), DoorsSaid() .. "; " .. Mouths());
+		if (Seg(5) && tt == 4) Check("saidEmptyAgain", Said("The brass frame is empty again."), h.said);
+		if (At()) { PutBack(blue); Use(mo, 646, 1120, 0); }
+		if (At()) Check("theEmptyBrassFrameAgain", !h.carried && !F(106).door && Said("An empty frame."), h.said);
+		if (At()) { Pose(mo, 620, 1120, 0); Keys(WALKKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("noWayOutByTheEmptyFrame", InBox(mo, 0, 528, 992, 760, 1248), Where(mo)); }
+		// old BLUE NOW in the cistern's frame 103 (BLUE hung THEN in 123), the valve open: the cistern runs out through
+		// it into the night room's grate (an outfall), within the cause's time; the night room stays dry
+		if (At()) { Set(VALVE, 1); Pose(mo, 420, 1120, 180); }
+		if (Seg(70) && tt == 69) Check("cisternFullForBlue", abs(cistern.w + 24) < 0.01, Water());
+		if (At()) { ScriptHang(blue, 123); h.carried = null; drainAt = -1; heard = 0; }
+		if (Seg(70))
+		{
+			if (drainAt < 0 && !cistern.Wet()) drainAt = tt;
+			if (tt < 40 && RunningOutTo(103, OUT_N)) heard++;
+			if (tt == 69) Check("cisternRunsOutIntoTheNightRoom", OldOfDoor(blue, 103, 40, 202) && !cistern.Wet() && abs(cistern.w - CISTERN_FLOOR) < 0.01 && drainAt >= 0 && drainAt <= 66 && heard > 0,
+				String.Format("dry in %d tics, running from 103 to the grate for %d of its first 40 tics; %s", drainAt, heard, Water()));
+		}
+		if (Seg(3) && tt == 2) { let n = Basin(OUT_N); Check("theNightRoomStaysDry", mo.waterlevel == 0 && n && !n.Wet() && InNightW(mo), String.Format("waterlevel %d", mo.waterlevel)); }
+		if (At()) { ScriptUnhang(blue); PutBack(blue); fullAt = -1; }
+		if (Seg(70))
+		{
+			if (fullAt < 0 && abs(cistern.w + 24) < 0.01) fullAt = tt;
+			if (tt == 69) Check("cisternFullAgainAfterBlue", abs(cistern.w + 24) < 0.01 && fullAt >= 0 && OldCount() == 0, String.Format("full in %d tics; %s", fullAt, Water()));
+		}
+		if (At()) Set(VALVE, 0);
 		if (At()) Done();
+	}
+	// a link this tic from the door in frame f into the basin tagged tag, that runs enough to be heard
+	bool RunningOutTo(int f, int tag)
+	{
+		let wh = AjarWaterHandler.Get();
+		if (wh) for (int i = 0; i < wh.linkF.Size(); i++)
+			if (wh.linkF[i] == F(f) && (wh.linkA[i].Tag() == tag || wh.linkB[i].Tag() == tag) && abs(wh.linkQ[i]) > 32) return true;
+		return false;
 	}
 
 	// === MODE=3: views for a person to judge (smoke_MAP24_3.cfg: a shot at 70 n) ===================================
@@ -750,7 +898,36 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the cellar BEFORE (GREEN's far side 243)", 1300, 2 * OFF + 760, 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW", 340, 1120, 0);
+		// the way out (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): unbuilt, then BLUE in 146
+		if (At()) { PutBack(green); View(mo, "the night room NOW from the way in: BLUE leaning, its far side and the grate, the grille", 470, 1000, 120, 5); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW, west half: BLUE's far side 202 (shut), the grate before it", 500, 1120, 180, 5);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW, from the west half through the grille: the brass frame 106 (inlaid BLUE), empty", 400, 1120, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW, east half: the brass frame 106 close, empty", 580, 1100, 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the store THEN (the night room's place, sealed): BLUE's far side 222 west, shelves", 640, OFF + 1120, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the store THEN: frame 126 east (inlaid BLUE), empty", 420, OFF + 1120, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard A BEFORE from 142: GREEN in 141, the brass pier 146, the trial pit's rail", 832, 2 * OFF + 520, 110, 3);
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard A BEFORE: the brass pier 146 (inlaid BLUE), empty", 600, 2 * OFF + 1060, 30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard A BEFORE: the trial pit from its rail, BLUE's far side 242 at its west end", 560, 2 * OFF + 1010, 140, 25);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(blue, 146); h.carried = null; View(mo, "the trial pit BEFORE from its floor (BLUE hung in 146: its far side open)", 520, 2 * OFF + 1120, 180); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard A BEFORE: BLUE in the brass pier 146", 600, 2 * OFF + 1060, 30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the store THEN: old BLUE in 126, ten years", 420, OFF + 1120, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW built, east half: old BLUE in 106, fifty years, open onto the room", 580, 1120, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW built, west half: BLUE's far side 202 open onto the brass frame", 500, 1120, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW built, from the way in", 470, 1000, 60, 5);
 		if (Seg(69)) {}
 		if (At()) Console.Printf("AJARTEST leftHangingViews=%d", viewN);
 	}

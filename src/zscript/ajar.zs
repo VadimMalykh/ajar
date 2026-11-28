@@ -238,7 +238,9 @@ class AjarDoor : Actor
 	{
 		static const name spr[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6', 'AJD7', 'AJD8', 'AJD9', 'AJDT', 'AJDY' };
 		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
-		if (nailer == self || Shut()) { Hide(); return; }      // a fixed doorway has no leaf; a shut one is drawn on its line
+		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
+		// BLUE in the brass frame, stays to be seen: ComeHome)
+		if ((nailer == self && !IsOld()) || Shut()) { Hide(); return; }
 		if (IsShadow() && !frame) { Hide(); return; }          // the clocked door's other leaf is only ever seen hung
 		int c = Colour();
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
@@ -669,7 +671,13 @@ class AjarHandler : EventHandler
 	// The same in the brass frame SECRET_HOME (MAP15, 2026-11-19) is a secret
 	// way out: its mouths end the level by Exit_Secret, and the plain way out
 	// (wayOutBuilt, HOME_MOUTH) is left as it was.
+	//
+	// The door's old self (then.zs, a door left hanging: MAP24, 2026-11-28) does the same: the door hung at an
+	// earlier time in the home frame's twin, its old self in the home frame. That old self is there only while the
+	// door hangs at that earlier time, so when it goes (OldUnhang) the room shuts again (LeaveHome): the mouths are as
+	// they were, wayOutBuilt false.
 	bool wayOutBuilt, secretOutBuilt;
+	Array<int> homeLine, homeSpecial, homeArg, homeAct;      // the mouths as they were before ComeHome (LeaveHome)
 	void ComeHome(AjarDoor d, AjarFrame f)
 	{
 		d.nailer = d;
@@ -681,9 +689,31 @@ class AjarHandler : EventHandler
 		while ((i = it.Next()) >= 0)
 		{
 			Line l = level.lines[i];
+			if (homeLine.Find(i) == homeLine.Size())
+			{
+				homeLine.Push(i); homeSpecial.Push(l.special); homeArg.Push(l.args[0]); homeAct.Push(l.activation);
+			}
 			l.special = secret ? 244 /* Exit_Secret */ : 243 /* Exit_Normal */;
 			l.args[0] = 0;
 			l.activation = SPAC_Cross;
+		}
+	}
+	// The old self that made the way out goes: the room no longer opens onto itself.
+	void LeaveHome(AjarDoor d, AjarFrame f)
+	{
+		bool secret = f.args[0] == SECRET_HOME;
+		if (secret) secretOutBuilt = false;
+		else wayOutBuilt = false;
+		let it = level.CreateLineIdIterator(secret ? SECRET_MOUTH : HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			int k = homeLine.Find(i);
+			if (k == homeLine.Size()) continue;
+			Line l = level.lines[i];
+			l.special = homeSpecial[k];
+			l.args[0] = homeArg[k];
+			l.activation = homeAct[k];
 		}
 	}
 
@@ -878,7 +908,8 @@ class AjarHandler : EventHandler
 			AjarDoor o;
 			while (o = AjarDoor(si.Next())) if (o.IsStray() && o.frame && o.args[0] == d.args[0]) { StrayShut(o); break; }
 			// (a sprung frame made with `only` takes its door and is no way out: shut.zs)
-			if (!f.args[3] && f.args[4] != 2 && f.args[4] != 5 && f.args[1] && f.args[1] == d.args[0] && !PlateFor(f) && !d.IsOld()) ComeHome(d, f);
+			if (!f.args[3] && f.args[4] != 2 && f.args[4] != 5 && f.args[1] && f.args[1] == d.args[0] && !PlateFor(f) && (!d.IsOld() || d.oldOf)) ComeHome(d, f);
+			// (an old door: only the old self of a door left hanging, made by OldHang; then.zs, OldUnhang undoes it)
 		}
 		// A Pair leaf leads to the frame its twin hangs in, if it hangs; and
 		// then the twin leads here.

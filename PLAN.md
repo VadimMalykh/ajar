@@ -23870,3 +23870,158 @@ MODE=5 (the thief) 7; LAB MODE=2 (the Pair lab's thief) 9; no ZScript error or w
 0 problems on map_hinges5, map_institute6, map_test; mapcheck's notes as on main. **Not tested / not played by
 hand**: nobody has played MAP05's shed with the demon or MAP16 without the nailer; BEFORE (its check renamed
 `thiefLeavesIt`, nothing else changed) was not run; `MAP=LAB MODE=3` now runs the lab's plain script.
+
+## MAP24: the way out built: BLUE hung fifty years ago: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28), at the first version's ready-made night room: no level after the first four may have a
+ready-made way out; the player always builds it. MAP24's is built by the level's own law: **the way out is a door
+the player left hanging fifty years ago.**
+
+**What the player meets.** Behind the brass door (keys 1 and 2, in the test room's back wall, as now) the night
+room NOW, not yet opened onto itself (`ajarmap.way_home`, with the grille): in its west half BLUE's far side and
+BLUE itself, leaning; across the middle the brass grille with the gap that only empty hands pass; in the east half
+the brass frame 106, inlaid BLUE (it takes BLUE only). So BLUE cannot be carried to its frame. The frame's spot at
+the earlier times: 126 THEN, in a sealed room nobody enters with a door; 146 BEFORE, a brass pier standing free in
+yard A, seen from the first visit (inlaid BLUE: "the last frame", as 141 is the first). BLUE is carried back
+through the clocked door and the ten-year door and hung BEFORE in 146. Its old self, fifty years rusted, hangs NOW
+in the brass frame: the room has opened onto itself, and walking into either end ends the level.
+
+**BLUE** (the fourth door; the first version had dropped it for the solver's sake: it is bearable now because it
+is got only at the very end).
+- A colour door like GREEN: it hangs in every frame GREEN hangs in (so the ten-year door can always be moved with
+  BLUE in hand: BLUE confined to its own spot strands the player, 64 stuck states) and the old door rule holds for
+  it.
+- Its far sides: NOW the night room's west half; THEN the west end of the sealed room at the night room's place
+  (the programme's store: plain, shelves, the frame 126 in its east end); BEFORE a sealed trial pit of the dig
+  (open to the sky, walls too high to leave). Only BLUE leads to the last two.
+- The home spot's frames 106, 126 and 146 take BLUE only (else GREEN hung in 146 is an old GREEN in 106 and a way
+  into the night room without keys, and a trap in the test room: measured).
+- Old BLUE NOW can hang in the cistern's frame 103 (BLUE left THEN in 123 or BEFORE in 143): the night room's
+  west half NOW is an outfall (a grate before BLUE's far side), so the cistern runs out there as it does through
+  the clocked door ("Water goes through the clocked door").
+
+**The engine.** The room opens onto itself when BLUE's old self hangs in the home frame, as when the door itself
+is hung there (`AjarHandler.ComeHome`), and shuts again if BLUE is taken down BEFORE (the old self gone). The
+rusted door stays to be seen in the brass frame.
+
+**The puzzle** (tools/puzzle24.py; measured on a copy): frames 106 (`nightE`), 126 (`nstoreT`), 146 (`yardA`),
+all BLUE only; BLUE `home="nightW"`, `home_then="nstoreT"`, `home_before="pitB"`, leaning in `nightW`; walks
+testN to nightW with keys 1 and 2 and back freely, nightW and nightE a squeeze both ways, nightE (and nightW) to
+`exit` when BLUE hangs in 106 (its old self). **14 door actions, 19,792 states, 0 stuck, nothing lost.** The way:
+the first version's 12 actions, then the brass door, BLUE picked up (13), carried NOW to THEN to yard A, hung in
+146 (14), and the walk back to the night room. To prove besides the first version's lines: no way out without
+BLUE hung in 146.
+
+**Fights**: as built; and a handful THEN in the hall when BLUE first comes through (by skill). BEFORE stays quiet.
+
+**The walk and the checks** (MODE=1 to the exit by the 14 actions; MODE=2): the grille stops the player with BLUE
+in hand and lets him through with empty hands; 106 refuses GREEN (by script); BLUE hung in 146: old BLUE in 126
+and 106, the mouths end the level; BLUE taken down again BEFORE: the room is shut again; old BLUE in 103: the
+cistern runs out into the night room's grate.
+
+## MAP24: the way out built: BLUE hung fifty years ago (built 2026-11-28)
+
+Built by a worker on Opus from the section before this one, branch `map24-way-home`. No ready-made way out is left
+in the level: `way_out` is not called.
+
+**What is built.**
+- *tools/puzzle24.py*: BLUE (`home="nightW"`, `home_then="nstoreT"`, `home_before="pitB"`, leaning in `nightW`);
+  frames 106 (`nightE`), 126 (`nstoreT`), 146 (`yardA`), twins 106 / 126 and befores 126 / 146, all three BLUE's
+  alone (`only`); the brass door testN to nightW (keys 1 and 2) and back freely; nightW and nightE a squeeze both
+  ways; nightE and nightW to `exit` while BLUE hangs in 106 (only ever its old self). One more than the measured copy
+  (blue2.py): the test room's mouth opens for BLUE in 141 as for GREEN (`OPENS`), since the engine's cause follows
+  any colour door in 141. A new "To prove" line: without BLUE hung in 146 (the pier takes no door) no solution.
+- *tools/map_lefthanging.py*: the night room NOW is `ajarmap.way_home(m, 368, 992, BLUE, grille=True, only=True,
+  frame=106, grate=(2417, AJGRATE))`, the brass door's passage (x 432..496) coming into its west half; BLUE leans at
+  (464, 1200) facing the way in; the west half's grate (368..400, 1088..1152) and BLUE's far side 202 are an
+  OUTFALL basin (2417). THEN on the spot the programme's store, sealed (look 2, a shelf 40 high along each long wall,
+  wall to wall), BLUE's far side 222 in its west wall, frame 126 in its east wall (brass inlaid BLUE, `only=5`: it
+  takes BLUE and is no way out). BEFORE: the brass pier of frame 146 standing free in yard A at x 688 (mouth west,
+  inlaid BLUE, `only=5`), and the trial pit (368, 1040, 576, 1216), 160 deep, open to the sky, railed off (AJRAIL,
+  blocking) on its south and east sides, rock on the others, BLUE's far side 242 in its west wall. The ambush THEN:
+  cause 12 (BLUE carried), with `near=768`, in the hall THEN (656..1400): 3 imps, 2 sergeants, a knight (a second
+  wave), thinned by skill (6 on skill 3, 3 on 1); a box of shells in the lobby THEN. BEFORE stays quiet.
+- *tools/ajarmap.py*: `way_home(grate=(tag, flat))`: a grate 32 deep across the runner before the far side, it
+  and the far side's recess with that tag. Without `grate` nothing changes (every other level's wad is byte for
+  byte as on main).
+- *src/zscript/ajar.zs*: `Hang` calls `ComeHome` for an old door too when it is the old self of a door left hanging
+  (`oldOf` set; an old door from the start is not); `ComeHome` keeps the mouths' special, first argument and
+  activation as they were; `LeaveHome` puts them back and clears `wayOutBuilt`. An old self that made the way out
+  stays to be seen (`Show`: a nailed-by-itself door is hidden unless it is old).
+- *src/zscript/then.zs*: `OldUnhang` calls `LeaveHome` for the old self that made the way out before it comes
+  down.
+- *src/zscript/water.zs*: `DrainSill` takes the lowest sill of the outfalls a held basin is linked with.
+- *src/zscript/map24.zs*: `AjarLeftHanging` says "Fifty years on, the BLUE door hangs in the brass frame. / The
+  night room has opened onto itself." when the way out is built, and "The brass frame is empty again. / The BLUE
+  door was never left hanging." when it is undone. The tests below. tools/smoke_MAP24_1..3.cfg: 6000 tics, 6400
+  tics, 44 shots.
+
+**The solver** (`python3 tools/puzzle24.py all`): `MAP24: solvable in 14 door actions, 20504 states, 0 stuck`,
+nothing lost. The way: the first version's 12 actions; the brass door, BLUE picked up (13); back to the test room,
+the lobby, through the clocked door in 105 and the ten-year door in 122 to yard A, BLUE in 146 (14); back the same
+way, the brass door, nightW, through the gap, nightE, out. (blue2.py, without BLUE opening the mouth: 14, 19,792,
+0 stuck, nothing lost.)
+- without the hoist: no solution (666 states); without the valve: none (1528); without GREEN left in 144: none
+  (2658); without GREEN at the wet bay's spot at any time: none (2366);
+- without GREEN left THEN in 123: the way round, 19 door actions against 14 (19,226 states, 0 stuck, nothing
+  lost): longer, as the line asks;
+- yard B only by the ten-year door in 123: without it no solution (155 states), yard B never reached;
+- the megasphere only by the ten-year door in 144: without it solvable (14, 18,776 states, 0 stuck), the
+  strongroom THEN never reached;
+- **without BLUE hung in 146: no solution (18,260 states, 0 stuck).**
+`To prove: all hold`. Every other level's proof lines are as in main's `build/proofs.json`.
+
+**The tests** (headless, the package built outside the worktree, one container at a time):
+- MAP24 MODE=1: `leftHangingDone=1 checks=56 failed=0`, `levelExited=1` (was 44). New: the night room unbuilt
+  (BLUE leaning, 106 empty, the mouths as built); BLUE taken (13); the brass door still open on the way back (it
+  waits 150 octics, about 19 s); the test room and the lobby with BLUE; THEN through 105, the ambush came (6 of 6
+  at skill 3: 3 imps, 2 sergeants, a knight); yard A through 122; BLUE in 146 (14): old BLUE in 126 (10 years,
+  onto 222) and in 106 (50 years, onto 202), `wayOutBuilt`, both mouths Exit_Normal on crossing, said; back NOW,
+  the brass door, nightW with empty hands, through the grille's gap into nightE, into old BLUE in 106: out.
+- MAP24 MODE=2: `leftHangingDone=1 checks=82 failed=0` (was 63). New: the night room unbuilt; the grille stops
+  the player with BLUE in hand (walked at the gap: stays at x 512) and lets him through with empty hands (x 621),
+  and back; 106 refuses GREEN ("The brass frame takes one door only") and the clocked door; 126 THEN and 146 BEFORE
+  refuse GREEN ("This frame takes one door and no other."); BLUE hung in 146 in play: old BLUE in 126 and 106, the
+  mouths an exit, 202 and 106 open, said; BLUE taken down again in play: no old BLUE, `wayOutBuilt` 0, the mouths
+  back (106's its USE line again, 202's plain), said; the empty 106 used: "An empty frame."; walked into: no exit;
+  old BLUE NOW in 103 (BLUE hung THEN in 123) with the valve open: the cistern dry in 63 tics, running from 103
+  into the night room's grate for 40 of its first 40 tics; the night room dry; BLUE taken down, the cistern full
+  again in 63 tics.
+- MAP24 MODE=3: `leftHangingViews=43` (the old "night room NOW" view replaced by 15: the night room unbuilt from
+  the way in, its west half, 106 through the grille, 106 close; the store THEN and 126; yard A from 142, the pier
+  146 empty, the pit from its rail; BLUE in 146: the pit from its floor, BLUE in the pier, old BLUE in 126, the
+  night room built from the east half, the west half and the way in).
+- Regressions, on the same package: MAP23 MODE=1 `sleepingDogsDone=1 checks=63 failed=0`, `levelExited=1` (first
+  run); MAP23 MODE=2 `checks=47 failed=0`; MAP21 MODE=1 `longRunDone=1 checks=89 failed=0`, `levelExited=1`; MAP22
+  MODE=1 `dayReturnDone=1 checks=105 failed=0`, `levelExited=1`; WATER MODE=1 `checks=10 failed=0`, MODE=2 `checks=8
+  failed=0`; THEN MODE=1 `checks=45 failed=0`; BEFORE MODE=1 `checks=42 failed=0`. Every other map's wad in the
+  package is byte for byte main's; the zscript differs in ajar.zs, then.zs, water.zs, map24.zs.
+
+**Gaps, drops and bars the puzzle rests on.** No new gap: the trial pit is behind blocking railings on the yard's
+side and rock on the others (160 deep inside); the sealed store THEN has walls only; the grille is blocking bars
+and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run was added.
+
+**What reads badly** (MODE=3, looked at by the worker):
+- View 34 ("yard A from 142") is aimed badly: it stands against 142's pier with the ten-year door's leaf filling
+  half of it and shows THEN's hall through the door, not the yard, the pier or the pit.
+- The trial pit (views 36, 37): its railed sides show yard A's white tiles down to the pit's floor, under the
+  rail, so it reads as a tiled well with two rock sides rather than a trial pit of the dig.
+- The brass pier 146 (views 35, 38) is look 1's white tiles round a brass frame, like the other piers: the BLUE
+  inlay shows only as blue stripes in the frame's brass. It does not stand out from 141's and 142's piers as "the
+  last frame".
+- The night room built (views 40 to 42) reads as the old way out: the endless room through old BLUE; old BLUE's
+  rusted leaf stands open against the jamb in the east half and is seen through the grille from the way in.
+- The store THEN (views 32, 33, 39) reads plain and clean; the shelves are low perforated counters wall to wall.
+- The squeeze's message ("The BLUE door will not go through here.") was not said when the scripted walk met the
+  gap with BLUE in hand (said was empty; the player was stopped all the same). Not looked into: the other levels'
+  tests do not check it either.
+
+**Bends from the design.**
+- The puzzle's state count is 20,504, not 19,792: BLUE in 141 opens the test room's mouth as GREEN does (the
+  engine's cause follows any colour door in 141); the measured copy left that out. 14 door actions, 0 stuck,
+  nothing lost, as measured.
+- 126 and 146 are `only=5` frames (take BLUE, never a way out), not brass way_home frames; 106 alone is the home
+  frame. Their refusal says "This frame takes one door and no other." (the BLUE door is not named: it is carried
+  with its own far side, not the copy at the frame's time).
+- The level says a line when the way out is built and when it is undone (not in the design).
+- `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.

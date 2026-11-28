@@ -663,7 +663,8 @@ class AjarWaterHandler : EventHandler
 	}
 
 	// A held basin (then.zs: a cause's) that this tic's links join to an OUTFALL: the sill on its own side of
-	// that door, the highest if there are more (then.zs lets it run out down to there)
+	// that door, the lowest if there are more (then.zs lets it run out down to there: through the lowest door it
+	// runs out furthest)
 	bool DrainSill(AjarBasin b, out double sill)
 	{
 		bool found = false;
@@ -673,7 +674,7 @@ class AjarWaterHandler : EventHandler
 			if (linkA[i] == b && linkB[i].Outfall()) si = linkSA[i];
 			else if (linkB[i] == b && linkA[i].Outfall()) si = linkSB[i];
 			else continue;
-			sill = found ? max(sill, si) : si;
+			sill = found ? min(sill, si) : si;
 			found = true;
 		}
 		return found;

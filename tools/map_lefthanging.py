@@ -8,11 +8,21 @@ on test), THEN = NOW + (0, 8192), and BEFORE (ten years before THEN, the wing's
 site under the sky, look 1), BEFORE = NOW + (0, 16384). A colour door hung at an
 earlier time is an old door in the same frame at every later time.
 
-Three doors: the clocked door (NOW and THEN; leans in the lobby NOW), the ten-year
+Four doors: the clocked door (NOW and THEN; leans in the lobby NOW), the ten-year
 door (THEN and BEFORE; hangs on test in 122 / 142 at the start), GREEN (hangs
 BEFORE in the first frame 141 at the start: old GREEN THEN in 121, ten years, and
-NOW in 101, fifty, from the first tic). GREEN's far side: NOW the sump, THEN the
-store, BEFORE the old building's cellar.
+NOW in 101, fifty, from the first tic) and BLUE (leans in the night room NOW).
+GREEN's far side: NOW the sump, THEN the store, BEFORE the old building's cellar.
+BLUE's: NOW the night room's west half, THEN the sealed store at its place, BEFORE
+a sealed trial pit in yard A.
+
+The way out is built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years
+ago"): the night room behind the brass door is ajarmap.way_home with the grille,
+BLUE's far side and BLUE in its west half, the brass frame 106 (BLUE's alone) in
+its east half. Its twins, BLUE's alone too: 126 THEN in the sealed store, 146
+BEFORE a brass pier standing free in yard A. BLUE hung BEFORE in 146 is old BLUE
+in 126 and 106: the room opens onto itself (AjarHandler.ComeHome) and walking into
+either end ends the level; BLUE taken down again BEFORE, it shuts again.
 
 Places (NOW's coordinates; x east, y north):
   lobby    (0, 0, 640, 512) the start; frame 105 (B) in its west wall (no BEFORE);
@@ -22,8 +32,14 @@ Places (NOW's coordinates; x east, y north):
            standing in the mouth)
   test room (128, 528, 512, 912) THEN and NOW: frame 101 / 121 (A) in its east
            wall, THEN under the notice ON TEST. DO NOT REMOVE.; NOW the brass
-           door (keys 1 and 2) in its north wall, and behind it the night room,
-           the way out
+           door (keys 1 and 2) in its north wall, and behind it a passage
+  night room (368, 992, 688, 1248) NOW: way_home with the grille (x 528, the gap
+           by the south wall); BLUE's far side 202 in its west wall, a grate
+           before it (an outfall); BLUE leaning; the brass frame 106 in its east
+           wall. THEN on the same spot the programme's store, sealed (shelves;
+           BLUE's far side 222 west, frame 126 east); BEFORE yard A there: the
+           trial pit (368, 1040, 576, 1216), 160 deep behind railings, BLUE's far
+           side 242 in its west wall, and the pier of frame 146 at x 688
   hall     (640, 0, 2048, 384): bay C (704, 384, 960, 576) off its north side with
            frame 102 / 122 (the test rig THEN); the sump's landing (NOW) or the
            store's wall (THEN) at x 1024..1600; the wet bay E (1664, 384, 1920,
@@ -56,7 +72,9 @@ Places (NOW's coordinates; x east, y north):
            the dig (1024, -384, 1600, 384) behind railings: no way across, in sight
 Water (water.zs): the cistern NOW (held by the valve), the sump (a basin), and an
 outfall before every other frame NOW (the test room's, the lobby's, bay C's, the
-strongroom's), so that the sump's water runs out through an old GREEN hung there.
+strongroom's), so that the sump's water runs out through an old GREEN hung there;
+and before BLUE's far side in the night room, so that the cistern runs out there
+through an old BLUE in 103.
 The checks: src/zscript/map24.zs (MODE=1..3 tools/smoke.sh).
 """
 import math
@@ -68,7 +86,7 @@ import budget
 import gfx_lefthanging as G
 import map_institute1 as I1
 import puzzle24
-from ajarmap import GREEN
+from ajarmap import BLUE, GREEN
 from ajarthen import Times, Part, NOW, THEN, BEFORE, THEN_ID, heights
 from udmf import Map, rect
 
@@ -96,9 +114,11 @@ MOUTH_TAG, HOIST_TAG = 2401, 2402           # the test room's mouth (THEN and NO
 CISTERN, SUMP = 2410, 2411                  # NOW's basins
 OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before 101, 105, 102, 104
 OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
+OUT_N = 2417                                # NOW's outfall in the night room, before BLUE's far side 202
 MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the mouth follows 141; the hoist BEFORE; the valve THEN
 BRASS_LINE = 2490                           # the brass door's mouth in the test room (the tests)
 A_FRAME = 141
+HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
 
 
 def fit(c, box, features, **base):
@@ -207,7 +227,47 @@ m.thing(*START, 1, angle=90)                                            # facing
 # NOW: the brass door (keys 1 and 2) in the test room's north wall, and the night room behind it
 ajarmap.roomdoor(m, (BRASS[0], 912), (BRASS[1], 912), (0, 1), 0, keys="12", line_id=BRASS_LINE)
 m.sector(rect(BRASS[0], 928, BRASS[1], 992), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-ajarmap.way_out(m, BRASS[0] - 128, 992, None)                          # (a passage of 64: clear of the first frame's stub)
+# The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW is way_home
+# with the grille, the passage coming into its west half (x 432..496 of 368..528). In the west half BLUE's far side
+# 202 (a grate before it: an outfall) and BLUE leaning; across the middle the grille, its gap by the south wall; in
+# the east half the brass frame 106, inlaid BLUE (BLUE's alone). No ready-made way out
+NIGHT = (368, 992)                                                      # the night room's south-west corner
+NIGHT_BOX = (NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 256)
+FAR_N = ((NIGHT[0], NIGHT[1] + 96), (NIGHT[0], NIGHT[1] + 160))         # BLUE's far side, at every time (out west)
+HOME_AB = ((NIGHT[0] + 320, NIGHT[1] + 96), (NIGHT[0] + 320, NIGHT[1] + 160))     # the brass frame, its twins (out east)
+GRATE_N = (NIGHT[0], NIGHT[1] + 96, NIGHT[0] + 32, NIGHT[1] + 160)
+BLUE_AT = (464, 1200)                                                   # BLUE leans there, facing the way in
+BRASS_BLUE = (f"AJXA{BLUE}", f"AJXF{BLUE}")                             # brass inlaid BLUE: BLUE's alone
+ajarmap.way_home(m, *NIGHT, BLUE, grille=True, only=True, frame=HOME_N, grate=(OUT_N, GRATE))
+t.used(ajarmap.far_id(BLUE), "far side 2 (the night room's west half)")
+t.used(HOME_N, "the brass frame")
+ajarmap.door(m, BLUE, *BLUE_AT, angle=270)
+W.basin(m, OUT_N, (GRATE_N[2] - GRATE_N[0]) * (GRATE_N[3] - GRATE_N[1]), 0, floor=0, kind=W.OUTFALL,
+        at=((GRATE_N[0] + GRATE_N[2]) / 2, (GRATE_N[1] + GRATE_N[3]) / 2))
+# THEN on the same spot the programme's store, sealed: shelves along its long walls; BLUE's far side 222 in its west
+# end, frame 126 (BLUE's alone, the brass frame's twin) in its east end. Only BLUE leads there
+SHELVES = [((NIGHT[0], NIGHT[1] + 224, NIGHT[0] + 320, NIGHT[1] + 256), dict(floor=40)),     # (wall to wall: no slot
+           ((NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 32), dict(floor=40))]                # at their ends)
+fit(t.then, NIGHT_BOX, SHELVES, floor=0, ceil=128, wall=LA, ftex=FA, ctex=KA, side=AR, light=t.then.light - 24)
+PIT = (NIGHT[0], NIGHT[1] + 48, NIGHT[0] + 208, NIGHT[1] + 224)        # BEFORE: the trial pit (368, 1040, 576, 1216)
+PIT_Z = -160
+for c in (t.then, t.before):                                           # BLUE's far side THEN and BEFORE
+    other = t.copies[0 if c.then else 1]
+    t.used(c.far_line(BLUE), f"far side {BLUE}")
+    ajarmap.recess(m, c.P(FAR_N[0]), c.P(FAR_N[1]), (-1, 0), PIT_Z if c.before else 0, c.far_line(BLUE),
+                   other.far_line(BLUE), far_colour=BLUE)
+for c in (t.then, t.before):                                           # frames 126 and 146, BLUE's alone, no way out
+    first = len(m.polys)
+    c.frame(*HOME_AB, (1, 0), HOME_N, 0, trim=BRASS_BLUE, home=c.far_line(BLUE), only=5)
+    if c.before:                                                        # the last frame: a brass pier in yard A
+        pier(*HOME_AB, (1, 0))
+        a2, b2 = c.P(HOME_AB[0]), c.P(HOME_AB[1])
+        recess = next(i for i in range(first, len(m.polys)) if a2 in m.polys[i] and b2 in m.polys[i])
+        m.line(a2, b2, back=recess)
+    else:
+        c.line(*HOME_AB, upper=LA, **OVER)
+PIERS.append(PIT)                                                       # (built in 5., with the dig)
+PIERS.append((NIGHT[0] - 64, PIT[1], NIGHT[0], PIT[3]))                 # the far side's recess and stub BEFORE, in rock
 
 # =================================================================================================================
 # 2. THE HALL, BAY C, THE WET BAY, THE STRONGROOM (NOW and THEN)
@@ -382,6 +442,12 @@ for area in (YARD_A, YARD_B):
     for r in tiles(area, [p for p in PIERS if p[0] < area[2] and p[2] > area[0] and p[1] < area[3] and p[3] > area[1]]):
         b.room(r, **YARD)
 b.room(BEAM, floor=0, ceil=200, wall="SUPPORT3", ftex="FLAT10", ctex="FLAT23", light=240)
+# the trial pit, BLUE's far side BEFORE: 160 deep, open to the sky, railed off from yard A on its south and east sides
+# (its north and west sides rock): nobody gets out, nobody falls in; only BLUE leads there
+b.room(PIT, floor=PIT_Z, ceil=H, wall="TANROCK2", ftex="RROCK09", ctex="F_SKY1", light=220)
+for e in (((PIT[0], PIT[1]), (PIT[2], PIT[1])), ((PIT[2], PIT[1]), (PIT[2], PIT[3]))):
+    b.cut(*e)
+    b.line(*e, **RAIL)
 b.cut((LEVER_POST[0], LEVER_POST[1]), (LEVER_POST[0], LEVER_POST[3]))
 b.line((LEVER_POST[0], LEVER_POST[1]), (LEVER_POST[0], LEVER_POST[3]), special=130, args=(HOIST,), playeruse=True,
        repeatspecial=True, mid=ajarthen.LIVE[BEFORE], exact=True, dontpegbottom=True)
@@ -536,6 +602,12 @@ ambush("hall then", (2192, 16, 2416, 368), ajarthen.AMBUSH_CAUSE, KNIGHT, 1, ang
        when=THEN)
 items("store then", (1300, 700, 2002), (1250, 760, 2048), (1350, 760, 2048), (1300, 900, 2049), when=THEN)
 items("gallery then", (2496, 480, 2049), (2368, 640, 2012), when=THEN)
+# --- THEN: a handful in the hall when BLUE first comes through (BLUE carried THEN, the player near them)
+BLUE_IN = (656, 16, 1400, 368)
+ambush("blue then", BLUE_IN, 10 + BLUE, IMP, 3, angle=180, near=768, when=THEN)
+ambush("blue then", BLUE_IN, 10 + BLUE, SERGEANT, 2, angle=180, near=768, when=THEN)
+ambush("blue then", BLUE_IN, 10 + BLUE, KNIGHT, 1, angle=180, after=1, near=768, when=THEN)
+items("blue then", (560, 120, 2049), when=THEN)                        # (a box of shells in the lobby THEN, for them)
 # --- secrets: the strongroom THEN (the megasphere); BEFORE: the cellar (armour, stimpacks)
 items("secrets", (1792, -300, 83), (1700, -120, 2049), when=THEN)
 items("cellar", (1200, 900, 2018), (1300, 900, 2011), (1400, 900, 2011), (1300, 800, 2011), when=BEFORE)

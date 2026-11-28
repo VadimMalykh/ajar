@@ -1,17 +1,20 @@
 """MAP24 "Left Hanging": the door puzzle (PLAN.md, "MAP24 "Left Hanging": the
-first version, as decided"), checked in the build as MAP21's to MAP23's.
+first version, as decided", and "MAP24: the way out built: BLUE hung fifty
+years ago"), checked in the build as MAP21's to MAP23's.
 
     python3 tools/puzzle24.py              PUZZLE24: solution, states, stuck, lost
     python3 tools/puzzle24.py all          that, and the design's "To prove" lines, each by a variant
 
 The endurance wing three times: NOW (the ruin), THEN (the 1960s, the doors on
 test) and BEFORE (ten years before THEN: the wing's site, two yards under the
-sky). Three doors: the clocked door (NOW and THEN; leans in the lobby NOW),
-the ten-year door (THEN and BEFORE; hangs on test in 122 / 142 at the start)
-and GREEN (hangs BEFORE in the first frame 141 at the start, so old GREEN
-hangs THEN in 121 and NOW in 101 from the first tic). A door left hanging is
-an old door at every later time (`old`). Regions NOW end in N, THEN in T,
-BEFORE are the yards and the cellar; `exit` is the goal.
+sky). Four doors: the clocked door (NOW and THEN; leans in the lobby NOW),
+the ten-year door (THEN and BEFORE; hangs on test in 122 / 142 at the start),
+GREEN (hangs BEFORE in the first frame 141 at the start, so old GREEN hangs
+THEN in 121 and NOW in 101 from the first tic) and BLUE (leans in the night
+room NOW, behind the brass door). A door left hanging is an old door at every
+later time (`old`). Regions NOW end in N, THEN in T, BEFORE are the yards, the
+cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
+106 (BLUE hung BEFORE in 146, fifty years ago).
 
   hallN     the start: the lobby (frame 105, the clocked door leaning), the
             hall off it with bay C (frame 102), the wet bay E five steps down
@@ -20,8 +23,15 @@ BEFORE are the yards and the cellar; `exit` is the goal.
             itself (a broken stair down to its bottom 128 under the hall),
             GREEN's far side NOW in the bottom's wall
   testN     the test room NOW (frame 101), open to the lobby only while a
-            colour door hangs BEFORE in 141 (a cause that follows that frame);
-            the brass door (keys 1 and 2) in its back wall to `exit`
+            colour door hangs BEFORE in 141 (a cause that follows that frame:
+            GREEN or BLUE); the brass door (keys 1 and 2) in its back wall to
+            the night room
+  nightW    the night room's west half NOW (ajarmap.way_home with the
+            grille): BLUE's far side, BLUE leaning at the start; an outfall
+            (a grate before the far side). Back to the test room freely
+  nightE    its east half beyond the grille (a squeeze both ways): the brass
+            frame 106, BLUE's alone. With BLUE's old self in it the room
+            opens onto itself and walking into either end is `exit`
   strongN   the strongroom NOW: frame 104 and no other way in; key 1
   galleryN  the gallery NOW, across the hoist's landing (there while the
             hoist was left up BEFORE); down is a drop into the shaft. A secret
@@ -43,6 +53,13 @@ BEFORE are the yards and the cellar; `exit` is the goal.
   yardB     the far yard BEFORE: piers 143 and 144 (the strongroom's ground),
             the hoist and its lever. No way between the yards
   cellarB   GREEN's far side BEFORE: the old building's cellar
+  nstoreT   the night room's place THEN, the programme's store, sealed:
+            BLUE's far side THEN in its west end, frame 126 (BLUE's alone,
+            the twin of 106) in its east end. Only BLUE leads there
+  pitB      BLUE's far side BEFORE: a trial pit of the dig, sealed, open to
+            the sky. Only BLUE leads there
+  (yardA also has the brass pier 146 BEFORE, BLUE's alone: the last frame,
+  the twin of 126 and 106)
 
 The sump keeps its water when GREEN comes off (water.zs keeps no history) and
 drains only through an old GREEN NOW in an outfall room: the solver asks for
@@ -52,31 +69,38 @@ import copy
 import sys
 
 import solve
-from ajarmap import GREEN, NAMES
+from ajarmap import BLUE, GREEN, NAMES
 from ajarthen import THEN_ID, CLOCKED, TENYEAR
 
 NOW_FRAMES = {101: "testN", 102: "hallN", 103: "cisternN", 104: "strongN", 105: "hallN"}
 THEN_FRAMES = {121: "testT", 122: "hallT", 123: "hallT", 124: "strongT", 125: "hallT"}
 BEFORE_FRAMES = {141: "yardA", 142: "yardA", 143: "yardB", 144: "yardB"}
+HOME_FRAMES = {106: "nightE", 126: "nstoreT", 146: "yardA"}     # the night room's spot: the brass frame, its twins
+HOME, HOME_THEN, HOME_BEFORE = 106, 126, 146
 A_FRAME = 141                                   # the first frame BEFORE: the test room follows it
 SUMP_FULL = {"valve": "open", "hung": (GREEN, 103)}     # GREEN in 103, or old in 103 (hung in 123 or 143)
-OPEN = {"hung": (GREEN, A_FRAME)}               # a colour door BEFORE in 141: GREEN is the only one
+OPENS = ({"hung": (GREEN, A_FRAME)}, {"hung": (BLUE, A_FRAME)})     # a colour door BEFORE in 141: GREEN or BLUE
+OUT = {"hung": (BLUE, HOME)}                    # BLUE in 106: its old self (BLUE hung BEFORE in 146)
 
 PUZZLE24 = dict(
     start="hallN", goal="exit", old=True, complete=True,
     names={**NAMES, CLOCKED: "the clocked door", TENYEAR: "the ten-year door"},
-    frames={**NOW_FRAMES, **THEN_FRAMES, **BEFORE_FRAMES},
-    twins={f: f + THEN_ID for f in NOW_FRAMES},
-    befores={f: f + THEN_ID for f in THEN_FRAMES if f + THEN_ID in BEFORE_FRAMES},
+    frames={**NOW_FRAMES, **THEN_FRAMES, **BEFORE_FRAMES, **HOME_FRAMES},
+    twins={**{f: f + THEN_ID for f in NOW_FRAMES}, HOME: HOME_THEN},
+    befores={**{f: f + THEN_ID for f in THEN_FRAMES if f + THEN_ID in BEFORE_FRAMES}, HOME_THEN: HOME_BEFORE},
     doors={CLOCKED: dict(clock=True, lean="hallN"),
            TENYEAR: dict(clock=True, span=1, frame=122),
-           GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_FRAME)},
+           GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_FRAME),
+           BLUE: dict(home="nightW", home_then="nstoreT", home_before="pitB", lean="nightW")},
+    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE},       # the home spot's frames take BLUE only
     causes={"hoist": dict(states=("down", "up"), start="down", at=["yardB"]),
             "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"])},
     walk=[
-        ("hallN", "testN", "", None, OPEN), ("testN", "hallN", "", None, OPEN),     # the test room's mouth
-        ("hallT", "testT", "", None, OPEN), ("testT", "hallT", "", None, OPEN),
-        ("testN", "exit", "12"),                                                   # the brass door
+        *[link for o in OPENS for link in (("hallN", "testN", "", None, o), ("testN", "hallN", "", None, o),
+                                           ("hallT", "testT", "", None, o), ("testT", "hallT", "", None, o))],
+        ("testN", "nightW", "12"), ("nightW", "testN"),                            # the brass door
+        ("nightW", "nightE", "", "squeeze"), ("nightE", "nightW", "", "squeeze"),  # the grille's gap
+        ("nightE", "exit", "", None, OUT), ("nightW", "exit", "", None, OUT),      # into either end of the room opened
         ("hallN", "galleryN", "", None, {"hoist": "up"}), ("galleryN", "hallN"),   # across the landing; a drop
         ("hallT", "galleryT", "", None, {"hoist": "up"}), ("galleryT", "hallT"),
         ("hallN", "ledgeN", "", None, SUMP_FULL), ("ledgeN", "hallN"),             # a swim; a drop
@@ -111,6 +135,11 @@ def not_in(frame, door, also=None):
     return change
 
 
+def no_blue_in_146(q):
+    """BLUE never hangs BEFORE in 146 (the pier takes no door)."""
+    q["only"][HOME_BEFORE] = ()
+
+
 def no_green_at_e(q):
     """GREEN at the wet bay's spot at no time (103, 123, 143)."""
     for f in (103, 123, 143):
@@ -125,6 +154,7 @@ VARIANTS = [
     ("without GREEN at the wet bay's spot at any time (103, 123, 143)", no_green_at_e),
     ("without the ten-year door in 123 (143)", not_in(123, TENYEAR, also=103)),
     ("without the ten-year door in 144 (124)", not_in(144, TENYEAR)),
+    ("without BLUE hung in 146 (the pier takes no door)", no_blue_in_146),
 ]
 
 
