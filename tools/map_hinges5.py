@@ -33,9 +33,9 @@ office (BLUE's far side; key 4), bolted inside, and the night room. North
 of everything the goods yard, the engine shed, the loft over it (YELLOW's
 far side) and the station master's office (keys 3 and 4): VIOLET.
 
-Secrets: the lockers and PINK's store; the lamp room (the lever in the
-signal box, or a Stray door); the kiosk in the concourse (shoot its bell
-through the bars, or a Stray door); a nook off the gallery.
+Secrets: PINK's store (PINK hangs in the lockers); the lamp room (the
+lever in the signal box, or a Stray door); the kiosk in the concourse
+(shoot its bell through the bars, or a Stray door); a nook off the gallery.
 """
 import os
 
@@ -203,8 +203,8 @@ ajarmap.fitted(m, (960, 16, 1408, 240), [((960, 128, 1280, 160), dict(WOOD, floo
                                          ((976, 16, 1072, 48), dict(WOOD, floor=64))],
                ceil=128, light=170, color=GOLD, **OFFICE)
 ajarmap.roomdoor(m, (1056, 256), (1120, 256), (0, -1), 0, keys="12", line_id=301, skin=DOOR)
-# the lockers, through a hole behind the counter (secret): PINK hangs here
-m.sector(rect(1424, 16, 1600, 240), ceil=112, light=140, color=ROSE, wall="AJSAFE", special=1024)
+# the lockers, through a hole behind the counter: PINK hangs here
+m.sector(rect(1424, 16, 1600, 240), ceil=112, light=140, color=ROSE, wall="AJSAFE")
 ajarmap.squeeze(m, (1408, 56), (1408, 104), (1, 0), 0)
 recess((1600, 96), (1600, 160), (1, 0), 0, 106, 201, color=ROSE)
 # the lamp room (secret): the signal box's lever opens it, or you come by Stray door

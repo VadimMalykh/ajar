@@ -306,7 +306,7 @@ class Map:
             things.append(d)
         return verts, lines, sides, sectors, things
 
-    def textmap(self):
+    def textmap(self, name="the map"):
         def val(v):
             if isinstance(v, bool):
                 return "true" if v else "false"
@@ -332,6 +332,16 @@ class Map:
             sides = sides + [dict(sd, sector=sd["sector"] + nsec) for sd in cs]
             sectors = sectors + list(csec)
             things = things + list(cth)
+        # a door opened by USE (special 12 or 13 with no tag) moves the sector at the
+        # line's back and is used from its front only: a door at the front cannot be
+        # opened from that side (MAP23's and MAP24's brass doors until 2026-11-28)
+        for ld in lines:
+            if ld.get("special") in (12, 13) and not ld.get("arg0") and "sideback" in ld:
+                k = sectors[sides[ld["sideback"]]["sector"]]
+                if k["heightfloor"] != k["heightceiling"]:
+                    raise SystemExit(f"{name}: the USE door line {verts[ld['v1']]}-{verts[ld['v2']]} (special "
+                                     f"{ld['special']}, no tag) has no shut sector at its back, so it does not "
+                                     "open from its front: give its m.line() back=<the door's sector>")
         out = ['namespace="zdoom";\n']
         for x, y in verts:
             out.append(block("vertex", dict(x=float(x), y=float(y))))
@@ -346,7 +356,7 @@ class Map:
         return "".join(out)
 
     def wad(self, name="MAP01"):
-        lumps = [(name, b""), ("TEXTMAP", self.textmap().encode()), ("ENDMAP", b"")]
+        lumps = [(name, b""), ("TEXTMAP", self.textmap(name).encode()), ("ENDMAP", b"")]
         data, direc, pos = b"", b"", 12
         for n, d in lumps:
             direc += struct.pack("<ii8s", pos, len(d), n.encode())

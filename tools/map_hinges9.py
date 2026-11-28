@@ -61,11 +61,11 @@ supervisor's gallery and the cable loft north of it (GREEN's). The cloakroom
 office (key 4): BLUE.
 
 Secrets: the kiosk in the forecourt (a lever at the trunk positions puts a
-call through and draws its bolt, or a Stray door); the stationery store
-behind the cloakroom's coats (a squeeze; PINK and a frame) and beyond its
-bars the strongroom (PINK's far side); an alcove behind the cable drums in
-the loft, with a lever in it that draws the generator room's bolt (otherwise
-only a Stray door leads there).
+call through and draws its bolt, or a Stray door); the strongroom, PINK's
+far side (PINK and a frame are in the stationery store behind the
+cloakroom's coats, a squeeze, and the strongroom is beyond its bars); an
+alcove behind the cable drums in the loft, with a lever in it that draws
+the generator room's bolt (otherwise only a Stray door leads there).
 """
 import os
 
@@ -450,10 +450,10 @@ door((-768, 0), (-768, 64), (-1, 0), 0, "HP", "CN", thick=80)
 door((-1360, -128), (-1360, -64), (-1, 0), 0, "CN", "CK", keys="1", line_id=301)
 door((-1168, 96), (-1104, 96), (0, 1), 0, "CN", "RR")
 recess((-1360, 168), (-1360, 232), (-1, 0), 0, 103, 201, color=PLUM)         # the rest room's frame
-# the stationery store (secret): a hole behind the coats that no door fits
-# through, PINK, and a frame. Beyond its bars the strongroom (secret): PINK's
-# far side. The strongroom's own door into the cloakroom is bolted inside
-m.sector(rect(-1904, -288, -1696, -112), ceil=112, light=150, color=ROSE, wall=STOREW, special=1024)
+# the stationery store: a hole behind the coats that no door fits through,
+# PINK, and a frame. Beyond its bars the strongroom (secret): PINK's far side.
+# The strongroom's own door into the cloakroom is bolted inside
+m.sector(rect(-1904, -288, -1696, -112), ceil=112, light=150, color=ROSE, wall=STOREW)
 squeeze((-1680, -216), (-1680, -168), (-1, 0), 0, "CK", STOREW)
 m.sector(rect(-1760, -96, -1696, 32), ceil=112, light=150, color=ROSE, wall="AJSAFE")
 m.sector(rect(-1920, -96, -1760, 32), ceil=112, light=150, color=ROSE, wall="AJSAFE", special=1024)
