@@ -1,7 +1,7 @@
 """MAP22's looks, the map's side. tools/map_dayreturn.py calls apply() once the map is built and checked:
-AJAR_TOWN unset or 0 is the plain level (this file is not imported), 1, 2, 3 one look for every group (the look
-board's builds), "mix" the table MIX below (none until Vadim has chosen; to make it the level in the game, set MIX
-and map_dayreturn.TOWN_DEFAULT = "mix").
+AJAR_TOWN 0 is the plain level as it was (this file is not imported), 1, 2, 3 one look for every group (the look
+board's builds), unset or "mix" the table MIX below: Vadim's picks, and the level in the game, since
+map_dayreturn.TOWN_DEFAULT is "mix" (chosen 2026-11-29).
 
 The art is tools/gfx_look22.py (the slots, shared) and tools/gfx_look22_<n>.py (each look's painters). This file says
 which slot each surface of THEN wears, where the pictures hang and where the decor things stand: the same for every
@@ -31,9 +31,10 @@ import gfx_look22
 from power33 import _dot, _line_key, oriented
 
 GROUPS = ("square", "stop", "depot", "buses", "sky", "pictures", "things")
-# MAP22's look as Vadim will pick it from the look board, group -> look (1 Working Day, 2 Holiday, 3 New Town).
-# None until he has chosen (AJAR_TOWN=mix is refused until then).
-MIX = None
+# MAP22's look as Vadim picked it from the look board, group -> look (1 Working Day, 2 Holiday, 3 New Town).
+# 2026-11-29: "1 Working day is good, let's go": Working Day for every group. A change of mind is a change of this
+# line (a group left plain, 0, is not built: every group wears a look).
+MIX = dict(square=1, stop=1, depot=1, buses=1, sky=1, pictures=1, things=1)
 
 DECOR_T = {k: v["ednum"] for k, v in gfx_look22.SPRITES.items()}         # town.zs: AjarTownTub, ... Bin, Stand, Kit
 B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"

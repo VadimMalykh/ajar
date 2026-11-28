@@ -1425,7 +1425,7 @@ def make_all():
     gfx_power.make(out, map_station)
     import gfx_dayreturn                                         # MAP22's new bus, day sky and plates
     gfx_dayreturn.make(out)
-    import map_dayreturn                                         # MAP22's look (AJAR_TOWN; unset or 0: nothing, and
+    import map_dayreturn                                         # MAP22's look (AJAR_TOWN; 0, the plain level: nothing, and
     if getattr(map_dayreturn, "LOOKSPEC", None):                 # its art modules are not imported)
         import gfx_look22
         gfx_look22.make(out, map_dayreturn)

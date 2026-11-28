@@ -1047,9 +1047,9 @@ assert not PROBLEMS, PROBLEMS
 PUZZLE = puzzle22.PUZZLE22
 
 # THE LOOK (tools/look22.py, tools/gfx_look22.py): THEN's own surfaces, forty years younger than NOW's. AJAR_TOWN 1, 2,
-# 3: that look for every group; unset or 0: the plain level, and the look's files are not imported. Once Vadim has
-# chosen (look22.MIX), TOWN_DEFAULT = "mix" makes his picks the level when AJAR_TOWN is unset.
-TOWN_DEFAULT = "0"
+# 3: that look for every group; 0: the plain level as it was before the looks, and the look's files are not imported;
+# unset or mix: Vadim's picks (look22.MIX), the level in the game (chosen 2026-11-29: look 1, Working Day).
+TOWN_DEFAULT = "mix"
 import os                                                               # noqa: E402
 if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
     import sys                                                          # noqa: E402

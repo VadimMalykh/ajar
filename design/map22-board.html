@@ -93,11 +93,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 <div class="wrap">
   <header>
-    <div class="stamp"><b>Not chosen yet</b> &nbsp;MAP22 "Day Return" · the town THEN · captured 29 Nov 2026 · GZDoom, monsters off</div>
+    <div class="stamp"><b>Chosen 29 Nov 2026</b> &nbsp;MAP22 "Day Return" · the town THEN · captured 29 Nov 2026 · GZDoom, monsters off</div>
     <h1>Day Return: three looks for the town forty years ago</h1>
-    <p>THEN, the square is the same square as NOW, by day. Today it also wears the same surfaces: MAP10's ruin with the light turned up. The fence is cracked, the shelter is rusted and the benches are mossy on the day the bus was new.</p>
-    <p>Here are three looks for THEN. In each of them every object is the one you know from NOW, forty years younger: the same cast fence, the same steel shelter, the same kiosk, the same brick. They differ in what day it was: a working day, a holiday, or the week the town was handed over.</p>
-    <p class="muted">Pick row by row; rows mix freely, and "as it is today" is a pick too. Then paste the line near the bottom into the chat. Click a picture to enlarge it.</p>
+    <p>THEN, the square is the same square as NOW, by day. Until now it also wore the same surfaces: MAP10's ruin with the light turned up. The fence was cracked, the shelter rusted and the benches mossy on the day the bus was new.</p>
+    <p>Here are the three looks that were built for THEN. In each of them every object is the one you know from NOW, forty years younger: the same cast fence, the same steel shelter, the same kiosk, the same brick. They differ in what day it was: a working day, a holiday, or the week the town was handed over.</p>
+    <p><b>The choice is made:</b> look 1, Working Day, for every row. That is the level in the game now.</p>
+    <p class="muted">The other two looks and the level as it was stay beside it for comparison. A change of mind is still cheap, and rows mix freely: pick again in any row ("as it was" is a pick too) and paste the line near the bottom into the chat. Click a picture to enlarge it.</p>
   </header>
 
   <section class="stack">
@@ -110,7 +111,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <div class="kept">
       <div><b>NOW stays MAP10's</b>The square at night, the old buses, the depot NOW: every wall, floor and thing as in MAP10. Under some cameras you see NOW for comparison; it is the same picture in every look.</div>
       <div><b>The indoor places stay their own maps'</b>The hotel (MAP02), the theatre (MAP03), the station (MAP05), the museum's rooms (MAP06) and the observatory (MAP07) wear the looks you chose for those maps, at both times.</div>
-      <div><b>The sky can stay MAP23's and MAP24's</b>Those maps use today's day sky THEN. Pick "as it is today" in the sky's row and all three share one sky.</div>
+      <div><b>The sky can stay MAP23's and MAP24's</b>Those maps use today's day sky THEN. Pick "as it was" in the sky's row and all three share one sky.</div>
       <div><b>Nothing moves</b>Only textures, pictures on walls and a few things that block nobody. Doors, frames, plates, the route board, the night room and the level's tests are as they were.</div>
     </div>
   </section>
@@ -125,7 +126,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   <section class="sum" id="summary">
     <h2>Your picks</h2>
-    <p class="muted" style="font-size:13.5px">Picks are kept in this browser only. To have the level built, paste this line into the chat.</p>
+    <p class="muted" style="font-size:13.5px">The level is built as this line reads when nothing is changed above. Picks are kept in this browser only; to change the level, pick again and paste the line into the chat.</p>
     <output id="picksline"></output>
     <div class="row"><button type="button" class="copy" id="copy">Copy</button><span class="muted" id="copied" style="font-size:13px" role="status"></span></div>
   </section>
@@ -135,7 +136,7 @@ const LOOKS = [
   ["1", "Working Day", "An ordinary day, the town in use. Clean grey concrete, the shelter in fresh blue-green paint, a blue kiosk with its shutter down, park-green benches, a green dado in the depot. Sober letterpress posters, marigolds in concrete planters, a clock on the stop's post at a quarter to."],
   ["2", "Holiday", "Town Day, the 14th. Everything was whitewashed and painted the day before: a white fence under a cord of pennants, red and white benches, a cream and red shelter, a striped kiosk, flags on the buses. Colour posters, tulips in painted tyres, a loudspeaker on a pole. Festive, and nobody about."],
   ["3", "New Town", "Handed over last week. Concrete fresh from the mould with chalked panel numbers, jet-black asphalt, benches of bare pine, the shelter still in red-lead primer, the glaziers' crosses on the museum's windows. Stencilled boards for posters, staked saplings, the stop's clock still wrapped in paper."]];
-const PLAIN = ["0", "As it is today"];
+const PLAIN = ["0", "As it was"];
 const SW = ["QF0", "MW0", "SS0", "KS0", "DB1", "AS", "PV", "P01H"];
 const SWCAP = "The fence, the museum's window, the shelter, the kiosk, the depot's brick, asphalt, paving, the opera's bill";
 // the tour's places (src/zscript/map22.zs, MODE=7; tools/board22_shots.sh): [x, y, angle, label, view THEN, view NOW]
@@ -173,13 +174,13 @@ const PARTS = [
    asks: ["Working Day leaves them exactly as they are. Holiday hangs pennants and flags on them. New Town leaves the delivery marks on.", "The route plates keep their words in every look."]},
   {id: "sky", name: "The sky", cams: [22, 23],
    text: "THEN's sky, over the square, the depot and the station's platforms.",
-   asks: ["Each look adds a far line of the town along the horizon. The fence hides most of it from the square.", "\"As it is today\" is the sky MAP23 and MAP24 have THEN."]},
+   asks: ["Each look adds a far line of the town along the horizon. The fence hides most of it from the square.", "\"As it was\" is the sky MAP23 and MAP24 have THEN."]},
   {id: "pictures", name: "Posters and notices", cams: [24, 25, 26, 27, 28, 29, 30, 31],
    text: "New THEN. A whole poster hangs exactly where NOW shows what is left of one. The words are the same in every look; the hand differs.",
-   asks: ["All of it is Claude's invention. Say if a line should go or read differently.", "The notice is the town's hint of the turn: LINE 6 CLOSED TOMORROW FROM A QUARTER TO.", "The paper is dated THE 14TH, as MAP21's calendar is.", "\"As it is today\" means none of these: the fence keeps MAP10's torn posters by day."]},
+   asks: ["All of it is Claude's invention. Say if a line should go or read differently.", "The notice is the town's hint of the turn: LINE 6 CLOSED TOMORROW FROM A QUARTER TO.", "The paper is dated THE 14TH, as MAP21's calendar is.", "\"As it was\" means none of these: the fence keeps MAP10's torn posters by day."]},
   {id: "things", name: "Things on the ground", cams: [32, 33, 34],
    text: "New THEN, and they block nobody: something planted between the benches and by the museum's door, a litter bin at each bench's end, a tall thing on a post at each stop, and a fitters' kit in the depot.",
-   asks: ["Doom's own lamps stay where MAP10 has them, at both times.", "\"As it is today\" means none of these."]}];
+   asks: ["Doom's own lamps stay where MAP10 has them, at both times.", "\"As it was\" means none of these."]}];
 const pad = n => String(n).padStart(2, "0");
 const lookName = l => l === "0" ? PLAIN[1] : LOOKS[+l - 1][1];
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -190,8 +191,10 @@ document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
    <div class="swcap">${SWCAP}</div>
    <p>${d}</p></div>`).join("");
 const OPTIONS = [...LOOKS.map(l => [l[0], l[1]]), PLAIN];
-let picks = {}, cams = {};
-try { const kept = JSON.parse(localStorage.getItem("map22-picks") || "null"); if (kept) picks = kept; } catch (e) {}
+// Vadim's choice, 29 Nov 2026 ("1 Working day is good, let's go"); tools/look22.py MIX builds it
+const CHOSEN = {square: "1", stop: "1", depot: "1", buses: "1", sky: "1", pictures: "1", things: "1"};
+let picks = {...CHOSEN}, cams = {};
+try { const kept = JSON.parse(localStorage.getItem("map22-picks-2") || "null"); if (kept && Object.keys(kept).length) picks = kept; } catch (e) {}
 PARTS.forEach(p => cams[p.id] = p.cams[0]);
 function drawPart(p) {
   const cam = cams[p.id], place = PLACES[cam], label = place[3];
@@ -219,7 +222,7 @@ function drawSummary() {
   const line = PARTS.map(p => `${p.id} ${picks[p.id] ? picks[p.id] + " (" + lookName(picks[p.id]) + ")" : "?"}`).join("; ");
   document.getElementById("picksline").textContent = "MAP22 look. " + line + ".";
 }
-function save() { try { localStorage.setItem("map22-picks", JSON.stringify(picks)); } catch (e) {} }
+function save() { try { localStorage.setItem("map22-picks-2", JSON.stringify(picks)); } catch (e) {} }
 document.getElementById("parts").innerHTML = PARTS.map(p =>
   `<article class="part" id="${p.id}">
      <div class="side">
