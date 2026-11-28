@@ -24275,7 +24275,7 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
    through the clocked door in 101 (`AjarSight.ImageThrough`), no god mode: the cause is set in that tic, S1 is Post
    Box round the player the next tic, S1's tenant gone; the alcove (going down) waits 100 tics with the player under
    it, health 100; shuts once he steps out (its face AJICO3).
-7. Views: 18 (tools/smoke_LEAK_7.cfg): the start; each stretch S1..S5 untaken with its own fire door opened NOW by
+7. Views: 18 (tools/smoke_LEAK_7.cfg; this run's in the session's scratchpad, leak/final/m7): the start; each stretch S1..S5 untaken with its own fire door opened NOW by
    hand onto Doom's; every door open from the west end, NOW and THEN; S2 close untaken and taken; the frontier at F3
    close; S1's south wall taken (the Doom door) and untaken; the pit taken and not; the sealed room through old RED;
    S1 through the clocked door; the source room.
@@ -24286,11 +24286,13 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
 - A change takes one tic: the cause is set in tic N, the look, tenants and items flip in tic N + 1, the geometry
   then moves in 64 tics (the alcove: open after 63).
 - F5 flipped with every door open and RED hung: 8 regions change at once, 15 sectors, 134 side parts, 16 tenants and
-  5 items, in 0.11 to 0.34 ms (8 flips). The longest gap between two tics in the 35 tics before a flip and the 35
-  after: 45 to 66 ms both, no difference (that is the headless renderer's own pace, about 50 ms a frame). No stutter
+  5 items, in 0.16 to 0.21 ms (8 flips on the full build; 0.11 to 0.34 in an earlier run). The longest gap between
+  two tics in the 35 tics before a flip and the 35 after: 37 to 48 ms both, no difference (that is the headless
+  renderer's own pace, about 40 ms a frame). No stutter
   can be told from it.
-- The leak's work on a tic with no change (the fixpoint, the leaves, waiting tenants): 0.017 ms on average, 0.63 ms
-  at most (661 tics).
+- The leak's work on a tic with no change (the fixpoint, the leaves, waiting tenants): 0.015 ms on average, 0.05 ms
+  at most (661 tics; 0.63 at most in the earlier run). While a leaf comes down, its "anyone in it" test walks every
+  actor each tic.
 - So about 1.2 microseconds an entry (0.2 ms / 170 sectors, side parts, tenants, items). A level of 1200 sectors at
   this map's density (some 9 side parts a sector with a look) is about 12 000 entries: some 15 ms if all of it
   flipped in one tic, half a tic, a single dropped frame at worst; a flip of one region of a hundred sectors about
