@@ -624,21 +624,23 @@ AVOID.append((5160, 1312))
 TUNNEL = (5216, 1248, 5600, 1376)
 SEAM = 5408                     # the tunnel's brick gives way to Doom's here (the look)
 # the sluice's bolt, on the tunnel's side only (PLAN.md, "MAP20: the way out built with the Pair"): a hand wheel on
-# a plate marked SLUICE in the tunnel's north wall by the sluice, the wheel's lamp repeated over it (a strip of
-# ceiling before the plate, tagged as the yard's lamp over the sluice: lit while the wheel turns). Drawn, it
-# holds the sluice open for good, whatever the wheel does (water.zs, AjarSluiceBolt)
+# a plate marked SLUICE in the tunnel's north wall by the sluice, a lamp of its own over it (a strip of ceiling
+# before the plate, BLAMP: bright while the sluice is held open, by the wheel or by the bolt, and never so dark
+# that the plate cannot be read: water.zs). Drawn, it holds the sluice open for good, whatever the wheel does
+# (water.zs, AjarSluiceBolt)
 BOLT_AT = ((5232, TUNNEL[3]), (5296, TUNNEL[3]))
 BOLT_LAMP = (5232, TUNNEL[3] - 16, 5296, TUNNEL[3])
 BOLT_TID = BOLT_LINE = 9600 + SLUICE
+BLAMP = 9700 + SLUICE             # the bolt's lamp (a sector tag)
 _tn = look("TN", 140, 128, COLD)
-_lamp = [(BOLT_LAMP, dict(ceil=112, ctex="TLITE6_5", light=96, id=WLAMP))]
+_lamp = [(BOLT_LAMP, dict(ceil=112, ctex="TLITE6_5", light=144, id=BLAMP))]
 if LOOK:
     CD.fit((TUNNEL[0], TUNNEL[1], SEAM, TUNNEL[3]), _lamp, floor=0, **_tn)
     S((SEAM, TUNNEL[1], TUNNEL[2], TUNNEL[3]), 0, look("TD", 140, 128, COLD))
 else:
     CD.fit(TUNNEL, _lamp, floor=0, **_tn)
 area("tunnel", TUNNEL, 0)
-W.bolt(m, *BOLT_AT, SLUICE, BOLT_TID, (5264, 1320), "SW1STON1", BOLT_LINE)
+W.bolt(m, *BOLT_AT, SLUICE, BOLT_TID, (5264, 1320), "SW1STON1", BOLT_LINE, lamp=BLAMP)
 AVOID.append((5264, TUNNEL[3] - 8))                    # (nothing stands before the bolt)
 # the machine hall, and the way out: a Doom exit door in the middle of its east wall (a strip as high as the
 # door before it, the door 16 thick, Door_Raise by USE), Doom's EXIT sign on a box hung from the hall's ceiling

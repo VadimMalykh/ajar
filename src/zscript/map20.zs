@@ -1310,7 +1310,7 @@ class HighWaterTest : EventHandler
 			Look(mo, st, 3900, 2560, 222, -12);
 			break;
 		// the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair")
-		case 46:    // the sluice's bolt in the tunnel's north wall, the wheel's lamp over it (dark: the wheel stopped)
+		case 46:    // the sluice's bolt in the tunnel's north wall, its own lamp over it (dim: the sluice not held open)
 			Look(mo, st, 5264, 1280, 90, -4);
 			break;
 		case 47:    // ... drawn

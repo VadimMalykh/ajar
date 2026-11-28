@@ -24193,6 +24193,15 @@ bolt is a wall of the tunnel (128 wide). No scripted gap run was needed.
   holds a door; their `near` (640 in the hall, 384 in the tunnel) makes them wait for the player to come by.
 - The bolt can be drawn only from the tunnel's side by construction (its line is the tunnel's wall), not by a
   check of the side.
+
+**After the worker's views (Claude on Fable): the bolt has a lamp of its own.** The strip of ceiling before the
+plate is no longer the wheel's lamp (`WLAMP`) but `BLAMP` (tag 9765, the bolt thing's args[2]; `ajarwater.bolt(lamp=)`,
+water.zs `Wheel`): bright (255) while the sluice is held open, by the wheel or by the bolt, and 144 while it is
+not, never 96. So the plate is read at any time, and once the bolt is drawn its lamp stays on for good: the lamp
+says "the sluice is held". The two bends above are left as they are, by decision: the race past the shutter loses
+nothing and ends at the bolt, and the leaf in a brass frame that opens onto its twin in 108 is the Pair's own
+short way back to the wheel house (the second leaf still has to be carried in through the tunnel and the hall).
+
 ## One find, one secret (2026-11-28)
 
 **Vadim** (2026-11-28, from play): in MAP04 "this room counts twice as a secret", and MAP05 and others seemed to do

@@ -325,7 +325,8 @@ class AjarFloatGate : Actor
 // A weir's bolt (thing 20146, ajarwater.bolt; MAP20, 2026-11-28): a hand wheel on a wall, used by the line
 // with Thing_Activate(its tid). args[0] the tag of the weir's shutter, args[1] the line id of the plate (its
 // texture goes to the same name with D on the end, if there is one: the bolt drawn). Drawn once, the shutter
-// stays open for good, whatever the wheel does (AjarWaterHandler.Wheel).
+// stays open for good, whatever the wheel does (AjarWaterHandler.Wheel). args[2] the sector tag of its lamp, if it
+// has one: bright while the shutter is held open (by the wheel or by the bolt), dim while it is not.
 class AjarSluiceBolt : Actor
 {
 	bool drawn;
@@ -774,6 +775,13 @@ class AjarWaterHandler : EventHandler
 		if (was && !wr.turning) wr.A_RemoveLight('wheel');
 		// the shutter: up while it turns, down SHUT_AFTER after it stopped; up for good once its bolt is drawn
 		bool open = wr.turning || (wr.stoppedAt >= 0 && level.maptime - wr.stoppedAt < SHUT_AFTER) || Bolted(wr.ShutterTag());
+		// the bolt's lamp: bright while the shutter is held open, by the wheel or by the bolt; never dark (the plate is read by it)
+		for (int i = 0; i < bolts.Size(); i++)
+		{
+			if (!bolts[i] || bolts[i].args[0] != wr.ShutterTag() || !bolts[i].args[2]) continue;
+			let bl = level.CreateSectorTagIterator(bolts[i].args[2]);
+			while ((s = bl.Next()) >= 0) level.sectors[s].SetLightLevel(open ? 255 : 144);
+		}
 		let si = level.CreateSectorTagIterator(wr.ShutterTag());
 		while ((s = si.Next()) >= 0)
 		{
