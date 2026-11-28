@@ -1365,7 +1365,15 @@ class SleepingDogsTest : EventHandler
 			Put(mo, -368, 584, 270);
 		}
 		if (S()) { h.said = ""; Use(mo, 270); }
-		if (S()) { Check("oldRedRustedNow", !h.carried && F(102).door && F(102).door.IsOld(), h.said); Done(); }
+		if (S()) { Check("oldRedRustedNow", !h.carried && F(102).door && F(102).door.IsOld(), h.said); Next(); }
+		// the brass door shut, the player in the passage east of it with keys 1 and 2: USE opens it from inside
+		// (2026-11-28: it did not, as MAP24's did not)
+		if (S()) { mo.GiveInventory("AjarKey1", 1); mo.GiveInventory("AjarKey2", 1); Put(mo, 960, -1104, 180); }
+		if (S()) { Check("brassDoorShut", CZ(920, -1104) == 48, String.Format("ceiling %.0f", CZ(920, -1104))); Next(); }
+		if (S()) Wait(35);                  // the key let go: USE a few tics after the last press is still held (usedown)
+		if (S()) { Check("brassDoorUseKeyUp", !mo.player.usedown, Where(mo)); Use(mo, 180); }
+		if (S()) Wait(40);
+		if (S()) { Check("brassDoorOpensFromInside", CZ(920, -1104) > 48 + 64, String.Format("ceiling %.0f", CZ(920, -1104))); Done(); }
 	}
 
 	// === MODE=3: measurements ==========================================================================
