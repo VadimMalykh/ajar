@@ -24105,3 +24105,37 @@ not open from its front: give its m.line() back=<the door's sector>`.
 all 54 maps, no USE door line faces the wrong way, MAP23.wad is byte for byte the one tested above. MAP24 MODE=1
 `leftHangingDone=1 checks=57 failed=0`, `levelExited=1`. MAP24 MODE=2 was not run again on the merged build (the
 run was stopped: the PC was short of memory); it passed before the merge, and the merge changes no line of its test.
+
+## The Doom piece lab: what it has to show (2026-11-28, Claude on Fable; to be built)
+
+For MAP25 ("MAP25: the leak follows open doors", a section of the task `leak-lab`): the far end of a level built at
+two times is a part of Entryway. "The joined maps lab" joined whole maps to one Ajar room at one time, through
+frames only. `Piece.trim` is there since that lab (Nirvana's strip). New here:
+
+- **A generator level as the joined level's own map.** Map PIECE ("Ajar: a piece of Doom"), in
+  `build/ajar-classic.pk3` like CLASSIC: its own map is written by a module of its own (tools/map_piece.py) on
+  `ajarthen.Times`, as MAP25's will be, and joined with the piece by tools/classic.py.
+- **The part.** Entryway's first room (where Doom II begins), trimmed, with what must stay for it to read as
+  itself; the rest of the map is not in the level. Nothing of id's in git or in ajar.pk3, as ever: indices,
+  offsets and the checksum only.
+- **A seam on foot.** An Ajar corridor NOW runs east into that room through the wall behind Doom II's player
+  start (which is not a start here), so that the first sight is the known view. No frame: a doorway, the two
+  floors meeting (or steps of Ajar's making), walked both ways by the player and by monsters, seen and shot
+  through, no gap in the picture.
+- **Two times.** THEN, at the same spot (the piece's place plus the shift), Ajar's own room of the same outline
+  roughly (Thaw; the machine hall's anteroom to be). A frame cut into id's wall NOW (`Piece.cut`) has its twin
+  THEN in that room at the same spot exactly, so the clocked door hangs in either and joins them both ways. A
+  second frame in the corridor, twinned as usual.
+- **The laws of two times in id's room**: a monster of the piece led THEN and killed there is an old corpse NOW
+  on id's floor; the stand-in for one alive THEN, likewise.
+- **Music**: the piece plays its own (D_RUNNIN) while the player stands in it NOW, the corridor NOW the map's,
+  THEN then.zs's; the three do not fight.
+- **Checks**: the build's map check on the joined level if it can be run there (ways under 48 at the seam).
+
+**Tests** (`MAP=PIECE MODE=n tools/smoke.sh`): 1 the seam (walk in and back, a monster of the piece follows out
+into the corridor, a shot through it); 2 the clocked door in id's wall and its twin, both ways, the refusals;
+3 company (the old corpse and the stand-in NOW in id's room); 4 music by place and time; 5 views (the seam from
+both sides, the known view from the doorway, the frame in id's wall, the same spot THEN).
+
+**To say at the end**: what of this MAP25 can rely on, the limits met (heights at the seam, tags, the sky of an
+outdoor part if the first room's window is kept), and what a build without doom2.wad makes of such a level.
