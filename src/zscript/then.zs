@@ -1013,6 +1013,8 @@ extend class AjarHandler
 		while (o = AjarDoor(di.Next())) if (o.IsOld() && o.oldOf == d) old.Push(o);
 		for (int i = 0; i < old.Size(); i++)
 		{
+			// the old self that made the way out (ComeHome, in the home frame): the room shuts again (MAP24)
+			if (old[i].frame && old[i].nailer == old[i]) LeaveHome(old[i], old[i].frame);
 			if (old[i].frame) Unhang(old[i].frame);
 			AgeFar(old[i].args[0], old[i].oldColour, "");
 			old[i].Destroy();
