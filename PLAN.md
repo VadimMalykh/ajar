@@ -25138,3 +25138,130 @@ things would shift; a monster standing in a fire door leaf NOW when the leak low
 not only the player, but that was tested with the player only); items that roll or are pushed out of their region;
 save and load; more than 30 regions (a bit each); the per-tic cost with hundreds of tenants waiting for their
 spots; and whether 104 untaken is too dark to read (the views say it is dark).
+
+## MAP25 "Open Door Policy": the first version, as decided (2026-11-29, Claude on Fable; after the two labs)
+
+What follows is Claude's, settled so that a first version can be built on "The leak lab" and "The Doom piece lab";
+Vadim has agreed the level's three ideas and Entryway ("MAP25: the leak follows open doors"), not this text. None
+of it has been played. The name (the other: "Keep Shut") is Claude's.
+
+**One idea**: NOW, Doom has the building as far as doors were left open THEN. The first version is law 1 alone, at
+full size, with a built way out. Not in it: the loans and the ledger, the theatre and YELLOW, the machine run.
+
+### What the labs fix
+
+- Entryway's first room cannot be turned, and Doom II's start faces north. So **the corridor runs south to north**
+  and Entryway caps its north end: the whole length of the building is walked towards the view everybody knows.
+  THEN is NOW shifted east (`Times(off=)`), not north.
+- The seam is one line 64 wide with equal floors (56): the corridor's last stretch climbs to 56 and narrows to a
+  throat of 64.
+- At most 30 regions. A change NOW comes one tic after its cause; that stands.
+- Untaken Post Box at light 104 is black beside Doom's walls: NOW untaken is lit 128 to 144, with pools of light
+  under the lamps that still burn.
+
+### The building
+
+About 11500 south to north and 4000 across; ground 0, upper 256, the duct -128. Walked on foot everywhere at both
+times, in MAP18's manner; THEN is at peace, lit, whole, nobody about, never taken.
+
+- **The hall** (south end; the start NOW; region 1). The street doors behind the start. The clocked door and GREEN
+  lean here. On every fire door of the building, at both times: FIRE DOORS MUST BE KEPT SHUT.
+- **The spine**: eight stretches A to H, about 1280 each, 256 wide, with fire doors D1 (hall to A) to D8 (G to
+  H) and D9 (H to the throat). From the hall's end THEN the whole length is one view through the open doors.
+  **D9 cannot be shut**: THEN the machine's cables run through it ("The cables hold it open."). So H is always
+  Doom's NOW, as Entryway is.
+- **Wings**, each off its stretch behind a fire door of its own: W1 the dispensary (off A, west), E2 the
+  strongroom wing (off C, east), W3 the stair wing (off D, west), W5 the stores (off G, west), E5 the north stair
+  (off G, east), and two or three more for size and fights (E3, W4, E4: reading rooms, labs, the canteen), which
+  the way through does not need.
+- **E1, the sealed specimen room** (beside A, east): THEN an ordinary room with an ordinary door; NOW that door is
+  bricked up, and the room has no fire door. Two frames in it.
+- **The upper spine** over C to F: four stretches U1 to U4 with fire doors between, joined to the ground at W3's
+  stair head (fire door DU1) and at E5's stair head (DU2). So the leak goes round a shut door on the ground by
+  the floor above.
+- **The duct** under D to F: one region, a hatch (a fire door) at each end, entered by steps in two wings. The
+  leak's and the player's way round below.
+- **The throat, Entryway** (the source) **and the night room** north-east of it, joined to Entryway's green
+  corridor by one passage with two doors in a row: a Doom door (yellow card; Entryway's side, always Doom's) and
+  then the fire door DN. THEN, at Entryway's spot: the machine hall's
+  anteroom, Ajar's own (the piece lab's room, larger), the machine hall's doors beyond it shut: EXPERIMENT 1
+  TOMORROW AT A QUARTER TO.
+
+About 25 regions. Frames (twins at both times) in the hall, in every second stretch and in each wing.
+
+### What a region is, taken and not
+
+As the leak lab has it, and in this level besides:
+- **Doom's only** (there while taken): tenants; ammunition and weapons (the building of itself has next to
+  none); the three keys below; Doom doors, by USE, where the untaken region has plain wall.
+- **Ajar's only** (there while not taken): W3's stair (taken, its flights are a pit of nukage with no way up);
+  the brass frame of the night room (taken, Doom's stone stands over it, the brass showing at its edge).
+- A fire door shut THEN opens NOW by USE, so nothing NOW is ever out of reach on foot; what it holds differs.
+
+### The doors
+
+- **The clocked door**: at the start.
+- **GREEN**: at the start; its far side is the hall's own wall. The commuter's door in a long building. Left
+  hanging THEN it joins its frame's region to the hall, so it can carry the leak home: a mistake the player can
+  make and undo.
+- **RED**: in E2's strongroom. Its far side is in H. Left hanging THEN it delivers the leak to one room.
+- **BLUE**: in W5's closet. The way out's door (`ajarmap.way_home`; the brass frame takes BLUE only).
+
+### The way through
+
+Start state THEN: D1 shut, every other door open. So NOW the hall is quiet and the building behind D1 is Doom's.
+
+1. *See it.* The hall NOW; a pane in D1 shows Doom's corridor. The clocked door in the hall's frame: THEN, the
+   white corridor to its far end. Shutting a door there and looking back NOW teaches the law.
+2. *Doom's things are in Doom's rooms.* The blue card lies in W1, taken. Fought for, in A and W1.
+3. *A Doom door is there only while its room is Doom's.* E2 taken: a Doom door (blue card) in its back wall, the
+   strongroom, RED.
+4. *The leak goes round by the floor above.* The yellow card lies in the upper spine's U3, Doom's only. The one
+   stair that can be climbed is W3's, and only while W3 is not taken. So THEN: shut W3's door and DU1 at the
+   stair's head, and leave the north chain open (G, E5, DU2, the upper doors). NOW: up the whole stair, DU1 by
+   USE, into Doom's upper spine. (E5's stair NOW has lost its lower flight for good: down only.)
+5. *A door left hanging carries the leak.* The red skull lies in E1, sealed NOW, and Doom's only. THEN: RED hung
+   in E1's frame and left. NOW E1 is Doom's through old RED; the way in is through RED's far side in H, or the
+   clocked door hung in E1's second frame THEN.
+6. *BLUE.* W5 taken: a Doom door (red skull) to the closet where BLUE leans.
+7. *The way out is built.* The night room NOW: BLUE's far side, and the brass frame under Doom's stone. THEN:
+   shut DN in the anteroom. NOW the night room is cut off from the source and is Ajar's: the frame is clear.
+   Through Entryway, the yellow door, BLUE hung in the brass frame: the room opens onto itself.
+
+Fighting through everything is a way to play it as a Doom level, but steps 4, 5 and 7 cannot be fought: each
+needs a room that is not Doom's, or a room that is Doom's and stands apart.
+
+### Nothing can be lost; how it is proved
+
+Every fire door can be set again THEN on foot, THEN is always one piece, NOW is one piece on foot in every state
+of the leak but for E1, and no door hangs where it cannot be fetched. E1 NOW is the one place entered only through
+a door: it has two frames, whoever is in it came through a door that still hangs there, and what hangs in it is
+fetched THEN, where E1 has its ordinary door. The level's module declares the leak as a graph (regions, fire doors, the
+frames' regions, the far sides' regions), and a check at build time:
+- works out the taken regions by the engine's rule, for every setting of the doors the way through uses and of
+  where RED and GREEN hang (the other doors open);
+- shows for each such state that every region NOW and THEN is reached on foot from the hall, with or without a
+  door in hand where the way needs one, and that the clocked door, RED, GREEN and BLUE can each be fetched;
+- plays the seven steps above and says that each key and door is where the step needs it, and that steps 4, 5
+  and 7 have no shorter way (no stair but W3's, E1 Doom's only by a hung door, no brass frame while DN is open).
+
+### Fights and supplies
+
+About 250 monsters on skill 3, most of them waiting in limbo at any moment. Each region's Doom items pay for its
+own tenants (ammunition's damage at least 1.6 times their health, `tools/budget.py`, by region), so a region taken
+pays for itself and a region kept shut costs nothing. Heavier northwards; H and Entryway the heaviest. Entryway
+keeps its own tenants, more of them. A handful appear behind the player at each key (ambushes: no two alike).
+Three secrets (one find, one secret), one of them a Doom closet that exists only when a quiet room is given
+away with GREEN.
+
+### Without doom2.wad at the build
+
+The level's own map is whole by itself: in `ajar.pk3` MAP25 ends the throat in a plain room of Doom's stone (the
+source) with the night room off it. `build/ajar-classic.pk3`, when it is built, holds MAP25 with Entryway sewn in
+and is loaded after, so it is the one played. Whoever has only the package still has the level.
+
+### Doom's look, the music, the name
+
+Taken regions wear the IWAD's textures by name, as the lab; nearer the source, more of Entryway's own (BROWN,
+STARTAN, the green of its corridor). Music: the map's own NOW, then.zs's THEN, D_RUNNIN in Entryway. MAPINFO:
+MAP24's next is MAP25; MAP25's next starts it again until there is a MAP26.
