@@ -25,7 +25,7 @@ from gfx import text
 
 # --- the palette ------------------------------------------------------------------------------------------------
 CREAM = (234, 226, 198)          # vitreous enamel
-CREAM_N = (214, 206, 180)        # the same forty years on (dulled, a little lighter than true)
+CREAM_N = (226, 218, 192)        # the same forty years on (dulled, a little lighter than true)
 ALU = (198, 202, 206)
 ALU_D = (146, 152, 158)
 ALU_L = (232, 236, 238)
@@ -695,7 +695,7 @@ def strong_face(w, time):
 
     def fn(x, z):
         xx, zz = x % 64, z % 64
-        c = jt((238, 240, 236) if time != NOW else (220, 218, 206), x // 64, z // 64, seed, 0.012)
+        c = jt((238, 240, 236) if time != NOW else (236, 232, 220), x // 64, z // 64, seed, 0.012)
         c = shade(c, 1.02 - 0.05 * zz / 64)
         if xx in (0, 63) or zz in (0, 1):
             c = shade(c, 0.72)
@@ -709,12 +709,11 @@ def strong_face(w, time):
                 rime = (204, 214, 220) if h32(x, z // 2, seed + 3) < 0.55 else (250, 252, 252)   # feathers of rime
                 c = mix(c, rime, min(1.0, fr * 1.6))
         else:
-            c = chipped(c, x, z, seed + 4, P, 0.08, 10, 10)
+            c = chipped(c, x, z, seed + 4, P, 0.05, 10, 10)
             if z < 40:
                 c = mix(c, (150, 130, 100), 0.35 * (1 - z / 40) * (0.5 + wnoise(x, z, seed + 5, 12, 8, P)))
             if z in (30, 31) and h32(x // 4, 0, seed + 6) < 0.7:
                 c = (132, 108, 80)                               # the old melt's tide line
-            c = mix(c, DUST, 0.12)
         return c
     w.fill(w.z0, w.bot, fn)
     zs = [z for z in (6, 58, 70, 122, 134, 186, 198, 250) if w.bot < z <= w.z0]
@@ -770,10 +769,10 @@ def wet_wall(w, time):
             if z <= TIDE:
                 if z > TIDE - 2:
                     return (100, 74, 50)                         # the tide line
-                f = 0.3 + 0.35 * wnoise(x, z, seed + 2, 16, 12, P)
-                c = mix(c, (138, 108, 76), f)
-                if wnoise(x, z, seed + 3, 10, 6, P) > 0.66:
-                    c = mix(c, (230, 226, 212), 0.6)             # lime
+                f = 0.38 + 0.12 * wnoise(x, z, seed + 2, 16, 12, P) + 0.1 * (TIDE - z) / 100
+                c = mix(c, (150, 118, 82), f)                    # stained brown under the water's line
+                if h32(x, z, seed + 3) < 0.05 + 0.1 * (wnoise(x, z, seed + 6, 8, 6, P) > 0.7):
+                    c = mix(c, (226, 220, 204), 0.45)            # specks of lime
             else:
                 c = mix(c, (214, 212, 204), 0.2 + 0.25 * wnoise(x, z, seed + 4, 20, 20, P))   # zinc white
                 if TIDE < z <= TIDE + 3:
@@ -845,15 +844,19 @@ def store_wall(w, time):
             if (z - 1) % 32 == 0:
                 c = shade(c, 0.86)                               # the shuttering's lines
             if z <= -6:
-                v = patch(x, z, seed + 1, P, 22, 26)
-                if v < _cut(0.5) - 0.04:                         # the tanking, black and peeling
-                    t = jt((70, 68, 64), x, z // 2, seed + 2, 0.06)
-                    if (x + z) % 9 == 0:
-                        t = shade(t, 1.3)                        # its sheen
+                sheet = x // 32
+                peel = -6 - int(16 + 90 * h32(sheet, 0, seed + 1) ** 1.5)    # each sheet peeled down to here
+                edge = peel + int(4 * wnoise(x, z, seed + 2, 8, 1, P))
+                if z <= edge:                                    # the tanking, black, in sheets
+                    t = jt((78, 74, 68), x // 2, z // 3, seed + 3, 0.05)
+                    if x % 32 in (0, 1):
+                        t = shade(t, 0.75)                       # a lap
+                    if (x + z) % 11 == 0:
+                        t = shade(t, 1.2)                        # its sheen
                     return t
-                if v < _cut(0.5) - 0.01:
-                    return (128, 124, 114)                       # its curled edge
-                c = mix(c, (130, 116, 96), 0.3 * wnoise(x, z, seed + 3, 10, 8, P))
+                if z <= edge + 3:
+                    return (126, 120, 108)                       # its curled edge
+                c = mix(c, (128, 112, 90), 0.2 * wnoise(x, z, seed + 4, 10, 8, P))   # the bitumen's ghost
             if z > -6:
                 c = shade(c, 1.1)
             return c
@@ -1491,9 +1494,9 @@ def p_pump(w, spec, time):
             for z in range(zb, zt + 1):
                 v = wnoise(c, z, 562, 14, 10, 128)
                 if z <= TIDE:
-                    w.at(c, z, (150, 120, 86), 0.25 + 0.3 * v)
-                    if v > 0.7:
-                        w.at(c, z, (232, 228, 214), 0.6)         # lime
+                    w.at(c, z, (150, 120, 86), 0.3 + 0.15 * v)
+                    if h32(c, z, 563) < 0.05:
+                        w.at(c, z, (232, 228, 214), 0.5)         # specks of lime
         rust_run(w, c1 + 4, zb, 8, RUST, 0.6, 2)
         rust_run(w, c2 - 6, zb, 6, RUST, 0.6, 2)
 
@@ -1536,8 +1539,8 @@ def p_chart(w, spec, time):
     against the days). In an aluminium frame; NOW faded, stained, its foot torn."""
     n = spec.get("n", 1)
     c1, c2, zt, zb = 8, w.w - 8, 198, 106
-    paper = (244, 242, 234) if time == THEN else (212, 198, 162)
-    ink = BLACK if time == THEN else (100, 92, 78)
+    paper = (244, 242, 234) if time == THEN else (230, 218, 186)
+    ink = BLACK if time == THEN else (70, 64, 56)
     acc = ORANGE if time == THEN else ORANGE_N
     fr = ALU if time == THEN else ALU_N
     shadow(w, c1 - 2, zt + 2, c2 + 2, zb - 2)
@@ -1583,11 +1586,11 @@ def p_chart(w, spec, time):
         for c in range(c1, c2):
             for z in range(zb, zt):
                 v = wnoise(c, z, 593 + n, 18, 14, 128)
-                if v > 0.62:
-                    w.at(c, z, (168, 138, 94), min(0.55, (v - 0.62) * 2.5))
+                if v > 0.66:
+                    w.at(c, z, (176, 146, 102), min(0.45, (v - 0.66) * 2.5))
             tear = zb + 18 + int(12 * wnoise(c, n, 594, 10, 1, 128) + 2 * h32(c, n, 595))
             for z in range(zb, tear):
-                w.at(c, z, (120, 112, 98))                       # the foot torn away: the backing board
+                w.at(c, z, (168, 156, 134))                      # the foot torn away: the backing board
         w.rect(c1 - 2, zt + 2, c2 + 2, zt + 1, shade(fr, 0.8))
 
 
