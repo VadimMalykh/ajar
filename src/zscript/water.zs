@@ -10,7 +10,10 @@
 // the RESERVOIR (always `depth` over its floor) and the OUTFALL (always dry).
 //
 // Each tic, every hung door links the basin of its frame with that of its
-// far side (a Pair's two leaves, the basins of their two frames): with the
+// far side (a Pair's two leaves, the basins of their two frames; the clocked
+// door and the ten-year door, the basins of the frame it hangs in and of the
+// twin frame its shadow hangs in: water goes through the clocked door too,
+// PLAN.md, "Water goes through the clocked door", 2026-11-28): with the
 // heads hA = wA - sA and hB = wB - sB over the two sills, a volume
 // q = K (hA - hB) goes from A to B (K FREE times that when B is dry at its
 // sill: the water falls out freely); never so much that the heads cross,
@@ -82,6 +85,7 @@ class AjarBasin : Actor
 	int Tag() { return args[0]; }
 	bool Fixed() { return args[3] != 0 || held; }
 	bool Reservoir() { return args[3] == 1; }
+	bool Outfall() { return args[3] == 2; }
 	bool Follows() { return args[3] == 3; }
 	double Depth() { return max(w - floorZ, 0); }
 	bool Wet() { return w > floorZ + 0.5; }
@@ -352,6 +356,7 @@ class AjarWaterHandler : EventHandler
 	int keysUntil;             // a test's script holds keys down until this tic: he is not idle (map20.zs)
 	Array<int> dueKeys;        // WaterDue's causes once met: cause * 65536 + args[4]
 	Array<AjarFrame> linkF;    // this tic's links: the frame whose door made it (its sound)
+	Array<AjarFrame> linkG;    // ... and the clocked door's twin frame (its sound too), or null
 
 	bool ready, any;
 	bool bDrown;               // the drowning rule (PLAN.md, "The water lab", E)
@@ -634,7 +639,7 @@ class AjarWaterHandler : EventHandler
 	void Links()
 	{
 		linkA.Clear(); linkB.Clear(); linkSA.Clear(); linkSB.Clear(); linkQ.Clear(); linkFrame.Clear(); linkLA.Clear(); linkLB.Clear();
-		linkF.Clear();
+		linkF.Clear(); linkG.Clear();
 		for (int i = 0; i < frames.Size(); i++)
 		{
 			let f = frames[i];
@@ -642,7 +647,9 @@ class AjarWaterHandler : EventHandler
 			let d = f.door;
 			int far = d.args[0];
 			if (!far) continue;                                  // a Pair's leaf hung alone: a shut door
-			if (d.IsPair() && f.args[0] > far) continue;         // a Pair: once, from the leaf in the lower-numbered frame
+			// the clocked door (and the ten-year door): once, from the door itself, not also from its shadow; its far
+			// side is the twin frame its shadow hangs in. Another Pair: once, from the leaf in the lower-numbered frame
+			if (d.IsClocked() ? d.IsShadow() : d.IsPair() && f.args[0] > far) continue;
 			Line la = h.FindLine(f.args[0]), lb = h.FindLine(far);
 			AjarBasin a = BasinAtLine(la), b = BasinAtLine(lb);
 			if (!a || !b || a == b) continue;
@@ -651,7 +658,25 @@ class AjarWaterHandler : EventHandler
 			linkA.Push(a); linkB.Push(b); linkSA.Push(sa); linkSB.Push(sb); linkQ.Push(q); linkFrame.Push(f.args[0]);
 			linkLA.Push(la.Index()); linkLB.Push(lb.Index());
 			linkF.Push(f);
+			linkG.Push(d.IsClocked() ? h.FindFrame(far) : null);
 		}
+	}
+
+	// A held basin (then.zs: a cause's) that this tic's links join to an OUTFALL: the sill on its own side of
+	// that door, the highest if there are more (then.zs lets it run out down to there)
+	bool DrainSill(AjarBasin b, out double sill)
+	{
+		bool found = false;
+		for (int i = 0; i < linkA.Size(); i++)
+		{
+			double si;
+			if (linkA[i] == b && linkB[i].Outfall()) si = linkSA[i];
+			else if (linkB[i] == b && linkA[i].Outfall()) si = linkSB[i];
+			else continue;
+			sill = found ? max(sill, si) : si;
+			found = true;
+		}
+		return found;
 	}
 
 	void Spills()
@@ -820,7 +845,8 @@ class AjarWaterHandler : EventHandler
 			let f = frames[i];
 			if (!f) continue;
 			int j = linkF.Find(f);
-			double q = j < linkF.Size() ? abs(linkQ[j]) : 0;
+			if (j == linkF.Size()) j = linkG.Find(f);            // the clocked door's twin frame: it runs there too
+			double q = j < linkQ.Size() ? abs(linkQ[j]) : 0;
 			if (q > 32)
 			{
 				double v = clamp(sqrt(q / (kFlow * 64)), 0.15, 1);

@@ -456,7 +456,17 @@ class AjarThenHandler : EventHandler
 	static double FloorZ(Sector s) { return s.floorplane.ZAtPoint(s.centerspot); }
 	static double CeilZ(Sector s) { return s.ceilingplane.ZAtPoint(s.centerspot); }
 
-	double WaterWant(AjarThenCause c, AjarBasin b) { return c.setting >= 1 ? b.floorZ + c.args[3] : b.floorZ; }
+	// A held basin linked this tic with an OUTFALL (a door between them: MAP24's cistern NOW through the clocked
+	// door into the pump bay THEN) runs out down to the higher of its floor and that door's sill on its side, at
+	// the cause's own pace, and rises again to the setting's level once the link is gone (PLAN.md, "Water goes
+	// through the clocked door", 2026-11-28). Linked with a NORMAL basin it keeps the setting's level, as before.
+	double WaterWant(AjarThenCause c, AjarBasin b)
+	{
+		double want = c.setting >= 1 ? b.floorZ + c.args[3] : b.floorZ;
+		double sill;
+		if (wh && wh.DrainSill(b, sill)) want = min(want, max(b.floorZ, sill));
+		return want;
+	}
 
 	// --- a cause set: NOW follows at once (over MOVE_TICS) ------------------------------------------
 	int changes;               // (the tests)
