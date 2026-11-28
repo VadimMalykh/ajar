@@ -64,8 +64,8 @@ DoomEdNums
 	20185 = AjarThenMusic             // ... the lever that turns the music by time off
 	20186 = AjarThenLocked            // ... a door then, locked for the night (MAP21)
 	20208 = AjarThenFrameCause        // ... a long cause that follows what hangs in a frame (the old door lab)
-	20220 = AjarLeakRegion            // the leak lab (leak.zs): a region of the leak NOW (a long cause: taken or not)
-	20221 = AjarLeakLimbo             // ... where a tenant waits while its region is untaken
+	20230 = AjarLeakRegion            // the leak lab (leak.zs): a region of the leak NOW (a long cause: taken or not)
+	20231 = AjarLeakLimbo             // ... where a tenant waits while its region is untaken
 	20187 = AjarLongRunDesk           // MAP21's desk (map21.zs): keys 1 and 2 turned then start the machine
 	20188 = AjarGoodsIn               // ... MAP21's goods-in THEN (map21.zs): crates on the belt, into the hatch; in dust NOW
 	20189 = AjarEmitterWreck          // ... the emitter's wreck NOW
@@ -444,6 +444,15 @@ map MAP22 "Day Return"
 	nocrouch
 	music = "AJM_ENS4"
 	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest"
+}
+
+// MAP22's decor THEN (tools/look22.py, src/zscript/town.zs): sprites only, args[0] the look; only in a look's build
+DoomEdNums
+{
+	20220 = AjarTownTub               // something planted
+	20221 = AjarTownBin               // a litter bin
+	20222 = AjarTownStand             // a tall thing on a post at a stop
+	20223 = AjarTownKit               // the depot's fitter's kit
 }
 
 // Act 3, level 3 (tools/map_sleepingdogs.py, src/zscript/map23.zs; kennel.zs): the animal house then and now. The

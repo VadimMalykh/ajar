@@ -24789,6 +24789,131 @@ package (like CLASSIC) or not built from Entryway.
 than one line, or across a difference in floors; saving and loading on PIECE; the frame in one of id's doors
 (`gate`, tested in the joined maps lab) on a level at two times.
 
+## Look: MAP22, the town THEN (2026-11-29; chosen from a board of three looks: look 1, Working Day; built)
+
+> Vadim, 2026-11-28: "Is map22 fully decorated, or there's something to do?" and, to the answer (THEN wears MAP10's
+> ruin by day; the look of then was promised as a board in "the first version, as decided"): "Let's decorate map22"
+
+Board: https://claude.ai/artifact/Bg4TTe7noucsCbjkosCgBC (source `design/map22-board.html`; published 2026-11-29
+from the session's scratchpad: the page, `0/` today's level, `1/`, `2/`, `3/` the looks (40 views each, the tour
+below), `tex/` eight swatches a look; a copy of all of it in `~/data-rescue-2026-11-28/look22-board/`).
+
+Decided by Claude (Fable): what is dressed and what is not, the groups, the three looks, the pictures' words, the
+things. Built by Claude on Opus: the mechanism, the shared part, look 1 and the tour by one worker; looks 2 and 3
+each by one worker in its own module. Not played by hand.
+
+**The choice.**
+
+> Vadim, 2026-11-29, with the board published: "1 Working day is good, let's go"
+
+Read by Claude as look 1, Working Day, for every group (the sky too: `AJ22SKY`'s clouds with a far town along the
+horizon, not the bare `AJ22SKY` of MAP23 and MAP24), and told to him so. The level in the game is one line in
+`tools/look22.py`: `MIX = dict(square=1, stop=1, depot=1, buses=1, sky=1, pictures=1, things=1)`. A later change of
+mind, a mix by group included, is a change of that line. The board says "Chosen" and presets his picks.
+
+**What was wrong.** THEN's own ground (the square, both stops, the lane, the shelter, the kiosk, the depot) wore
+MAP10's aged surfaces lit by day: the cracked fence, the rusted shelter, cracked asphalt, mossy benches, torn
+posters. The buses were already new (liveries E and F) and the indoor places whole.
+
+**The rule: the same objects, forty years younger; nothing moves; NOW is not touched.** A look changes THEN's wall
+textures and their offsets, its flats, hangs pictures on pieces of one-sided walls (a line split, never a new
+sector), swaps the texture of THEN's sky transfer line (tag 2200) and appends decor things (`src/zscript/town.zs`:
+no tid, no special, not solid, not shootable, not counted). Untouched: all of NOW (MAP10's own, as MAP10 has it);
+THEN's indoor places, which keep their own maps' looks (the hotel MAP02, the theatre MAP03, the station MAP05, the
+museum's rooms MAP06, the observatory MAP07, the night room and its stair); frames and their trim, far sides, door
+leaves, the clocked door, the colour doors, the route board, the museum's door face (`AJQMD1`), the route plates'
+words, Doom's stone. `tools/look22_compare.py build/plain.pk3 build/look<n>.pk3` proves it. (After MAP24's board,
+where Vadim asked for "as the other maps": here that is what NOW and the indoor places are in every look, and every
+row of the board can also be picked "as it is today"; for the sky that is `AJ22SKY`, the sky MAP23 and MAP24 have
+THEN.)
+
+**The switch.** `AJAR_TOWN` unset (or `mix`): the chosen looks, the table `look22.MIX` (group to look):
+the level in the game (`map_dayreturn.TOWN_DEFAULT = "mix"`). `0`: the plain level as it was before the looks
+(every map lump, texture, flat and sprite byte for byte; `look22` is not imported). `1`, `2`, `3`: that look for
+every group, as on the board. (Until the choice, unset was the plain level.) **Not built:** a group left plain (0)
+inside a mix, and a mix of different looks has never been built (the choice is one look throughout).
+
+**Groups** (the board's rows): `square` (the open ground of both stops and the lane: the fence, the museum's side,
+window and canopy edge, asphalt, slabs, benches), `stop` (the shelter, its soffit and edge, the kiosk's front and
+edge; the timetable and the brass door's skin redrawn on the look's steel with the same content), `depot` (brick,
+the gate's edge, floor, the parked buses' roofs, the fitters' bench; the fitters' tag redrawn on the look's brick),
+`buses` (a look's `BUS` hook paints over gfx_dayreturn's pieces of the new 10 and 20; plates keep their words),
+`sky`, `pictures`, `things`.
+
+**Names.** Textures and flats `AJJ<look><slot>...` (walls `AJJ1QF0`, flats `AJJ1AS`, pictures `AJJ1P<nn>`, drawn at
+twice the size in `patches/` and scaled by textures.txt, the sky `AJJ1SKY`, the buses' pieces `AJJ<look>` + their
+names less `AJ`), decor sprites `AJJT` (tub), `AJJB` (bin), `AJJS` (stand), `AJJK` (kit), frames A, B, C by look;
+DoomEdNums 20220 to 20223. Files: `tools/look22.py` (the map's side), `tools/gfx_look22.py` (slots, words, the
+contract a look module fills: `WALLS`, `EDGES`, `FLATS`, `PICTURES`, `SPRITES`, `SKY`, `BUS`),
+`tools/gfx_look22_<n>.py`, options in `gfx_square.py` (`aged=`, `conc=`, `paint=`) and `gfx_dayreturn.py` (painters
+`*_on(im)`, `sky_image`, the bus hook), a hook at the foot of `tools/map_dayreturn.py`.
+
+**Pictures** (THEN only; the words are shared, each look writes them in its own hand; all of them Claude's
+invention). A whole poster hangs where NOW's fence shows what is left of one (the six `AJQFA` pieces): `notice`
+(THE INSTITUTE / NOTICE / LINE 6 CLOSED / TOMORROW / FROM A QUARTER TO) on the square's south fence (-192..-128,
+-640) and the other stop's south fence (384..448, 2880); `bill` (THE OPERA / TONIGHT AT 7) on the lane's north
+fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (GRAND HOTEL / ROOMS) at
+(256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
+(PLANETARIUM / THE NIGHT SKY / DAILY AT 6) at (-320..-256, 2880); `paper` (the day's paper in a glazed board: THE
+14TH, THE INSTITUTE: TOMORROW) on the shut kiosk's front (-384..-320, -640); `nosmoke` on the depot's east wall
+(512, 608..672); `bays` (BAY 1 / 10, BAY 2 / 20, two empty rows) on its west wall (-512, 608..736). The four
+`AJQFB` pieces are whole fence THEN. NOW's coordinates; THEN is + (0, 12288).
+
+**Things** (THEN only): tubs at (0, -384), (0, 320), (0, 2976), (-476, -456), (-476, -280); bins at (-216, -384),
+(208, -384), (-216, 320), (216, 320), (-216, 2976), (216, 2976); stands at (208, -232), (0, 2900); kits at
+(472, 916), (-280, 962).
+
+**The three looks** (three answers to "what day was it").
+1. **Working Day** (`gfx_look22_1.py`): gfx_square's own fence, museum front and ribbed sheet with the ageing off:
+   clean grey concrete, the shelter in fresh blue-green, the kiosk blue with a galvanised shutter down, park-green
+   benches, even dark asphalt, pale slabs, a dark green dado to 48 in the depot. The sky is `AJ22SKY` with a pale far
+   town in its lowest 23 rows. The buses as built. Letterpress posters, a white enamel NO SMOKING plate, a black bay
+   board; a concrete planter with marigolds, a green bin on a post, the stop's post with a clock at a quarter to, a
+   red tool trolley.
+2. **Holiday** (`gfx_look22_2.py`; Town Day, the 14th): the fence limewashed under a cord of pennants, red and
+   white benches, hosed asphalt with a little confetti, pennants and a window box on the museum, the shelter cream
+   with a red band, the kiosk in blue and white stripes, a white dado with a red line in the depot, pennants and
+   crossed flags on the buses, a deeper sky with four balloons and flags on the far roofs. Colour lithograph
+   posters (the notice stays a sober sheet), a red NO SMOKING plate, a green bay board under a garland; tulips in a
+   painted tyre, a silver urn, a loudspeaker on a pole, a step-ladder with a paint pot and a banner.
+3. **New Town** (`gfx_look22_3.py`; handed over last week): the fence fresh from the mould with lifting loops and
+   a crayon mark, jet asphalt, slabs with sand in the joints, benches of bare pine, the glaziers' crosses on the
+   museum's panes, the shelter in red-lead primer, the kiosk in grey primer, new brick with a snapped blue chalk
+   line at 48 and no dado, delivery marks on the buses, a pale morning sky with cranes and bare frames far off.
+   Stencilled plywood boards for posters, the notice a typed sheet with a stamp, NO SMOKING stencilled on the
+   brick; a staked sapling, a galvanised dustbin with its label, the stop's clock still wrapped in paper, a cable
+   drum with tins.
+
+**The board's pictures.** `MAP=MAP22 MODE=7` (`src/zscript/map22.zs`, a camera of its own, `tools/smoke_MAP22_7.cfg`,
+run with `-nomonsters`); `tools/board22_shots.sh <n> <pk3>` writes 40 views (numbered in its header),
+`build/board22/sheet_look<n>.jpg` and the swatches `build/board22/tex_<n>/`; `build/board22` may be a link to a
+folder off the disk (it was: the scratchpad).
+
+**Checked** (quick builds, 2026-11-28 and 29). `AJAR_TOWN=0`: 54 maps, 2420 textures, 695 flats, 389 sprites, 25
+patches byte for byte as the build before the work; the package differs in `mapinfo.txt`, `zscript.zs`,
+`zscript/map22.zs` and the new `zscript/town.zs` only. Looks 1, 2 and 3: `look22_compare` all the same (the other
+53 maps byte for byte; 496 things the same and 15 decor after them; 1561 sectors the same but for flats, 156 with a
+flat of the look; 109 lines with specials the same; 4524 lines become 4527; NOW's half identical, 1816 lines and
+641 sectors; the hotel, station, theatre, museum's rooms, observatory and night room THEN identical). Look 1:
+mapcheck's 16 notes as the plain level's, thingcheck 0, itemcheck 0; `MODE=1` `levelExited=1`, 105 checks, 0
+failed; `MODE=2` 14 checks, 0 failed. The tour: 40 views in 0, 1, 2 and 3, looked at on the sheets by the workers
+and by Claude (Fable). Not run: `MODE=1` and `2` in looks 2 and 3 (they differ from look 1 in pixels only); a full
+build with the solver; a mix.
+
+**Checked (the level as chosen, quick builds, 2026-11-29, after merging main with MAP24's look).** Unset against
+`AJAR_TOWN=1`: every file of the two packages the same (`diff -r` of the unzipped packages: nothing). `AJAR_TOWN=1`
+against the plain build of the same tree (then still the unset build): `look22_compare` all the same, with the
+numbers above. The chosen package: `MODE=1` `levelExited=1`, 105 checks, 0 failed; `MODE=2` 14 checks, 0 failed.
+Not built after the choice: `AJAR_TOWN=0` (it takes the path the unset build took before: `look22` not imported).
+
+**Known and left.** The museum's door face `AJQMD1` keeps 32 rows of MAP10's aged front beside the clean wall. The
+far town in the sky hardly shows over the 144-high fence. Look 2: the depot differs from look 1 mainly by its dado,
+the buses' flags are light, the BUS STOP edge's end flags meet in pairs, the confetti repeats every 64. Look 3: the
+depot's corner under its lamp washes out (as look 1's brick does there), the crayon mark, the kiosk's label and the
+"14" on the bus repeat with the tile, the sapling is small. Ideas not built: dressing inside the THEN excerpts (a
+paper on the hotel's desk), THEN's own street lamps in place of Doom's, the museum's empty plinth ("Seen early,
+explained later", 2).
+
 ## MAP25: the leak follows open doors, the loan, and the experiment as its end (2026-11-28, chosen; the labs first, nothing designed in full)
 
 **Vadim** (2026-11-28): "Let's start working on map25. Would be great if we could do it as big as map19 or bigger.
@@ -24902,7 +25027,7 @@ The skull key lies in R3. At the start F1 is shut THEN and F2..F7 open: S1 Post 
 The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, not regions').
 
 **How it works** (leak.zs, `AjarLeakHandler`, after `AjarThenHandler`).
-- *Regions* are `AjarLeakRegion` things (20220, tid 20 + n; args[0] 1 for a source, args[1] the tag of the
+- *Regions* are `AjarLeakRegion` things (20230, tid 20 + n; args[0] 1 for a source, args[1] the tag of the
   sectors that stand differently while taken). The class is an `AjarThenCause` of two settings, so then.zs moves
   its sectors (`user_f0/f1`, `user_c0/c1`, hold) in 64 tics like any cause: the alcove (ceiling 0 to 72) and the pit
   (floor 0 to -16). A sector's region is its `user_leak`.
@@ -24917,7 +25042,7 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
   `PrecacheTextures`.
 - *Tenants and items* are the things with tid 950 (`ajarthen.DOOMS`); their region is where they stand at the
   start. A tenant whose region goes untaken: alive, it is made dormant, its target cleared, moved to a slot in the
-  limbo room (`AjarLeakLimbo`, 20221, a closed room at -1024..-512) and hidden; killed, its corpse is only hidden.
+  limbo room (`AjarLeakLimbo`, 20231, a closed room at -1024..-512) and hidden; killed, its corpse is only hidden.
   Taken again: the corpse is shown; a live one goes back to its own spot, angle and spawn state, at once if the spot
   is free (no player or solid thing overlaps it), otherwise it waits and is tried each tic. Items are hidden and
   not touchable (`bSpecial` off) while untaken; one picked up is no longer listed. What a tenant drops in the 70
@@ -25001,9 +25126,9 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
 - The pit is S4's, -16, 5 damage every 32 tics (Doom's nukage), NUKAGE1 (NUKAGE2/3 precached for the animation).
 - Start: F1 shut, F2..F7 open, so the player starts in Post Box and sees Doom's beyond F1.
 - ajar.zs: LEAK keeps its monsters in the smoke tests (they are tenants) and its general test script leaves LEAK to
-  leaktest.zs, as for THEN and BEFORE. tools/itemcheck.py skips the limbo mark (20221).
+  leaktest.zs, as for THEN and BEFORE. tools/itemcheck.py skips the limbo mark (20231).
   (2026-11-29, at the merge with main: the two numbers were 20210 and 20211, which MAP24's decor had taken on main
-  meanwhile; moved to 20220 and 20221.)
+  meanwhile; moved to 20220 and 20221, which MAP22's decor took in the next merge; now 20230 and 20231.)
 - The flip is one tic after the cause (the leak's WorldTick reads the causes); not made same-tic.
 
 **Not tested / not played by hand**: nothing here has been played by a person, and nothing has been heard.

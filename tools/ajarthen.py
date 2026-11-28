@@ -406,7 +406,7 @@ class Times:
             self.target(*target, tid)
 
 
-LEAK_REGION_T, LEAK_LIMBO_T = 20220, 20221     # AjarLeakRegion, AjarLeakLimbo (leak.zs)
+LEAK_REGION_T, LEAK_LIMBO_T = 20230, 20231     # AjarLeakRegion, AjarLeakLimbo (leak.zs)
 REGION_TID = 20     # a region's thing has the tid REGION_TID + its number (it is a long cause: then.zs moves its sectors)
 DOOMS = 950         # Doom's things (tenants and items) carry this tid; a thing's region is where it stands at the start
 

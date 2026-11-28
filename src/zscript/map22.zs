@@ -388,6 +388,7 @@ class DayReturnTest : EventHandler
 		if (mode == 1) Walk(mo);
 		else if (mode == 2) TheTurn(mo);
 		else if (mode == 3) Views(mo);
+		else if (mode == 7) { Tour(mo); return; }
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1016,4 +1017,84 @@ class DayReturnTest : EventHandler
 		V(mo, "NOW door 2 of the old bus close: old RED in 101, forty years (RED hangs THEN in 121)", -192, -110, 90, 2);
 		if (S()) { Info("views done"); Next(); }
 	}
+
+	// === MODE=7: the tour of the look board (tools/look22.py; tools/board22_shots.sh, whose header numbers the
+	// shots) ============================================================================================================
+	// A camera of its own (AjarTourCam22) at each view for 70 tics from tic 20 (tools/smoke_MAP22_7.cfg shoots every
+	// 35: two a shot, the later kept). The player stays at the start, not drawn; run with EXTRA=-nomonsters. A view
+	// is x, y (NOW's), angle, pitch, when: 0 THEN and then NOW from the same spot (THEN is y + OFF), 1 THEN only,
+	// 2 NOW only.
+	static const double PLACES7[] = {
+		-64, -592, 90, -6, 0,      // the square from the start
+		-64, -300, 90, 0, 1,       // the bus nearer
+		-360, -160, 20, 0, 1,      // along the bus from its west end
+		-300, -300, 180, -4, 1,    // the museum's side and door
+		-352, -420, 270, -4, 0,    // the kiosk's front, the south fence
+		0, -150, 270, -6, 1,       // the benches, a poster on the fence behind them
+		600, 400, 180, 0, 0,       // the lane
+		420, 230, 330, 0, 1,       // the square's east end
+		0, 2930, 90, -4, 0,        // the other stop, wide
+		-480, 3420, 80, 0, 1,      // the 20's back, the north fence
+		-620, 3240, 0, 0, 1,       // the 20's front from the west
+		100, -100, 0, 0, 1,        // the shelter from outside, west
+		320, -40, 270, 4, 0,       // the shelter inside
+		-352, -560, 270, 0, 1,     // the kiosk close
+		0, 620, 90, -4, 1,         // the depot from YELLOW's far side
+		40, 900, 15, -6, 1,        // the fitters' corner
+		-100, 600, 150, 0, 1,      // the depot's west half
+		300, 700, 135, -4, 2,      // the depot NOW
+		-520, 72, 0, 0, 1,         // the 10's front close
+		200, -90, 60, 0, 1,        // the 10's side close
+		200, 3058, 90, 0, 1,       // the 20's side close
+		0, 640, 150, -4, 1,        // the parked bus
+		-300, -500, 60, -12, 1,    // the sky from the square
+		3520, 290, 20, -4, 1,      // the sky from the station's near platform
+		-160, -490, 270, -6, 1,    // notice (the square's south fence)
+		-416, 260, 90, -6, 1,      // bill (the lane's north fence, west)
+		288, 260, 90, -6, 1,       // hotel (the lane's north fence, east)
+		500, 96, 0, -6, 1,         // museum (the square's east fence)
+		-288, 3030, 270, -6, 1,    // planet (the other stop's south fence)
+		-352, -500, 270, -4, 1,    // paper (the kiosk's front)
+		400, 640, 0, -10, 1,       // nosmoke (the depot's east wall)
+		-400, 672, 180, -10, 1,    // bays (the depot's west wall)
+		0, -120, 270, 10, 1,       // a tub and the bins by a bench
+		120, -120, 315, 0, 1,      // the stand by the shelter
+		480, 760, 90, 10, 1        // a kit by the fitters' bench
+	};
+	AjarTourCam22 tourCam;
+
+	void Tour(Actor mo)
+	{
+		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 18) Console.MidPrint(smallfont, "");       // the level's opening hint, off the first view
+		if (tic < 20 || (tic - 20) % 70) return;
+		int i = (tic - 20) / 70, k = 0;
+		for (int v = 0; v * 5 < PLACES7.Size(); v++)
+		{
+			int when = int(PLACES7[v * 5 + 4]);
+			int times = when == 0 ? 2 : 1;
+			for (int t = 0; t < times; t++)
+			{
+				k++;
+				if (k - 1 != i) continue;
+				bool early = when == 1 || (when == 0 && t == 0);
+				double x = PLACES7[v * 5], y = PLACES7[v * 5 + 1] + (early ? OFF : 0);
+				if (!tourCam) tourCam = AjarTourCam22(Actor.Spawn("AjarTourCam22", (x, y, 0)));
+				tourCam.SetOrigin((x, y, FZ(x, y) + 41), false);
+				tourCam.angle = PLACES7[v * 5 + 2];
+				tourCam.pitch = PLACES7[v * 5 + 3];
+				tourCam.ClearInterpolation();
+				mo.player.camera = tourCam;
+				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=%d %s (%d,%d) %d", i, v, early ? "THEN" : "NOW", x, y - (early ? OFF : 0), PLACES7[v * 5 + 2]);
+				return;
+			}
+		}
+		if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", k);
+	}
+}
+
+class AjarTourCam22 : Actor        // the tour's eye (MODE=7): holds still where it is put
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH CameraHeight 0; Height 2; Radius 1; }
+	States { Spawn: TNT1 A -1; Stop; }
 }

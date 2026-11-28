@@ -1,0 +1,44 @@
+// MAP22's decor THEN (tools/look22.py places them, tools/gfx_look22_<n>.py paints them): sprites in one of three
+// looks, args[0] the look (1 Working Day, 2 Holiday, 3 New Town): frame A, B, C. Only THEN, only in a look's build
+// (AJAR_TOWN). Not solid, not shot, no tid, counted for nothing: the level plays as without them.
+class AjarTownDecor : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 16;
+		+NOBLOCKMAP
+		+DONTSPLASH
+		+NOTAUTOAIMED
+		+NOINTERACTION
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		frame = clamp(args[0], 1, 3) - 1;
+	}
+}
+
+class AjarTownTub : AjarTownDecor           // something planted: between the benches, by the museum's door
+{
+	Default { Height 30; }
+	States { Spawn: AJJT A -1; Stop; }
+}
+
+class AjarTownBin : AjarTownDecor           // a litter bin at a bench's outer end
+{
+	Default { Height 32; }
+	States { Spawn: AJJB A -1; Stop; }
+}
+
+class AjarTownStand : AjarTownDecor         // a tall thing on a post, one at each stop
+{
+	Default { Height 100; }
+	States { Spawn: AJJS A -1; Stop; }
+}
+
+class AjarTownKit : AjarTownDecor           // the depot's: by the fitters' bench, and in its west half
+{
+	Default { Height 30; }
+	States { Spawn: AJJK A -1; Stop; }
+}

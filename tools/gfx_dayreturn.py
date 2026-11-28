@@ -80,13 +80,18 @@ def new_plate(im, x1, y1, x2, y2):
         im.set(cx, y1 + 2, (120, 120, 124))
 
 
-def bus(out, letter, colour, number, goes, blank):
-    """One new bus in its livery (LIVERIES)."""
+def bus(out, letter, colour, number, goes, blank, hook=None, prefix="AJ"):
+    """One new bus in its livery (LIVERIES). MAP22's looks (tools/gfx_look22.py) may paint over it: `hook(im,
+    letter, part, seed)` is called on each piece when it is drawn (part "side": a panel between two doors, "end",
+    "front", "back"; "top": the piece over a door, before its route plate is put on it, so that the plate keeps its
+    words), and the pieces are named `prefix` + the rest of their names (AJ: the build's own)."""
     seed = 2200 if letter == "E" else 2300
+    done = hook or (lambda im, letter, part, seed: None)
     for v in range(5):                                                       # no two panels alike: only the grain differs
         body = paint(64, seed + v, colour)
         clean_window(body, 7, 46, 57, 90, seed + v)
-        out[f"textures/AJ{letter}US{v or ''}.png"] = body.png()
+        done(body, letter, "side", seed + v)
+        out[f"textures/{prefix}{letter}US{v or ''}.png"] = body.png()
     for name, left in (("Z", True), ("Y", False)):
         end = paint(48, seed + 10 + left, colour)
         clean_window(end, 9, 46, 39, 90, seed + 11)
@@ -97,7 +102,8 @@ def bus(out, letter, colour, number, goes, blank):
         end.disc(cx, H - 18, 3, (90, 90, 94))
         x = 0 if left else 44
         end.rect(x, 0, x + 4, H - 10, STRIPE)
-        out[f"textures/AJ{letter}US{name}.png"] = end.png()
+        done(end, letter, "end", seed + 10 + left)
+        out[f"textures/{prefix}{letter}US{name}.png"] = end.png()
     front = paint(144, seed + 20, colour)
     for pane in ((14, 40, 70, 92), (74, 40, 130, 92)):
         clean_window(front, *pane, seed + 21)
@@ -116,7 +122,8 @@ def bus(out, letter, colour, number, goes, blank):
     front.rect(0, H - 14, 144, H - 13, (220, 222, 226))
     for x in (0, 140):
         front.rect(x, 0, x + 4, H - 14, STRIPE)
-    out[f"textures/AJ{letter}USF.png"] = front.png()
+    done(front, letter, "front", seed + 20)
+    out[f"textures/{prefix}{letter}USF.png"] = front.png()
     back = paint(144, seed + 30, colour)
     clean_window(back, 30, 44, 114, 84, seed + 31)
     back.rect(40, 108, 104, 130, shade(colour, 0.85))
@@ -133,12 +140,14 @@ def bus(out, letter, colour, number, goes, blank):
     back.rect(0, H - 14, 144, H - 13, (220, 222, 226))
     for x in (0, 140):
         back.rect(x, 0, x + 4, H - 14, STRIPE)
-    out[f"textures/AJ{letter}USR.png"] = back.png()
+    done(back, letter, "back", seed + 30)
+    out[f"textures/{prefix}{letter}USR.png"] = back.png()
     for n in range(10):                                                      # over each door
         top = Img(64, 48, colour)
         top.rect(0, 0, 64, 9, STRIPE)
         top.rect(0, 9, 64, 11, shade(STRIPE, 0.6))
         top.noise(3, seed + 40 + n)
+        done(top, letter, "top", seed + 40 + n)
         name = goes.get(n, "")
         wide = 2 if len(name) > 9 else 0
         new_plate(top, 3 - wide, 15, 61 + wide, 45)
@@ -146,10 +155,14 @@ def bus(out, letter, colour, number, goes, blank):
             digit(top, str(n), 27, 18 if name else 21, INK, 3 if name else 4)
             if name:
                 cyr(top, name, 32 - len(name) * 3, 37, (170, 30, 26), 1)
-        out[f"textures/AJ{letter}N{n}.png"] = top.png()
+        out[f"textures/{prefix}{letter}N{n}.png"] = top.png()
 
 
 def sky(out):
+    out["textures/AJ22SKY.png"] = sky_image().png()
+
+
+def sky_image():
     """A day sky, once round, 1024 by 256: blue going pale at the horizon, a few
     soft fair-weather clouds, a sun low in the south-east."""
     w, h = 1024, 256
@@ -181,17 +194,26 @@ def sky(out):
             if d < 40:
                 p = im.px[y * w + x]
                 p[:3] = mix(p[:3], (255, 250, 226), 1 if d < 9 else 0.45 * (1 - d / 40) ** 2)
-    out["textures/AJ22SKY.png"] = im.png()
+    return im
+
+
+def tiled(base, w, h):
+    """A w x h image of the texture `base` repeated."""
+    im = Img(w, h)
+    for y in range(h):
+        for x in range(w):
+            im.px[y * w + x] = list(base.px[(y % base.h) * base.w + x % base.w])
+    return im
 
 
 def brass_door(out):
     """The shelter's brass door THEN: the shelter's steel over a brass leaf (96)
     with two lock plates, 3 and 4, and LINE 6 over it."""
-    steel = unpng(out["textures/AJQS.png"])
-    im = Img(64, 128)
-    for y in range(128):
-        for x in range(64):
-            im.px[y * 64 + x] = list(steel.px[(y % steel.h) * steel.w + x % steel.w])
+    out["textures/AJ22D34.png"] = brass_door_on(tiled(unpng(out["textures/AJQS.png"]), 64, 128)).png()
+
+
+def brass_door_on(im):
+    """The brass door drawn on `im` (64 x 128: the shelter's wall, its row 0 at the shelter's ceiling)."""
     im.rect(4, 10, 60, 26, (34, 32, 30))                                     # the plate over it: LINE 6
     im.frame(4, 10, 60, 26, BRASS, 1)
     text(im, "LINE 6", 8, 14, BRASS, 1)
@@ -208,16 +230,16 @@ def brass_door(out):
         digit(im, ch, x + 5, 65, BRASS)
         im.rect(x + 7, 77, x + 9, 80, (20, 14, 6))
     im.noise(3, 2231)
-    out["textures/AJ22D34.png"] = im.png()
+    return im
 
 
 def timetable(out):
     """The shelter's wall piece THEN: the stop's sign and its timetable, new."""
-    steel = unpng(out["textures/AJQS.png"])
-    im = Img(64, 128)
-    for y in range(128):
-        for x in range(64):
-            im.px[y * 64 + x] = list(steel.px[(y % steel.h) * steel.w + x % steel.w])
+    out["textures/AJ22TT.png"] = timetable_on(tiled(unpng(out["textures/AJQS.png"]), 64, 128)).png()
+
+
+def timetable_on(im):
+    """The stop's sign and the timetable drawn on `im` (64 x 128: the shelter's wall)."""
     im.rect(6, 6, 58, 34, (236, 232, 214))                                   # the stop's sign
     im.frame(6, 6, 58, 34, (40, 60, 100), 2)
     im.disc(32, 20, 9, (40, 60, 100))
@@ -235,7 +257,7 @@ def timetable(out):
             cyr(im, words, 8, y, (60, 60, 70), 1)
     for x, y in ((3, 42), (60, 42), (3, 115), (60, 115)):
         im.set(x, y, (150, 40, 40))
-    out["textures/AJ22TT.png"] = im.png()
+    return im
 
 
 def fitters_plate(out):
@@ -249,6 +271,12 @@ def fitters_plate(out):
     for y in range(h):
         for x in range(w):
             im.px[y * w + x] = list(brick.px[((y - h) % brick.h) * brick.w + x % brick.w])
+    out["textures/AJ22P4.png"] = fitters_tag_on(im).png()
+
+
+def fitters_tag_on(im):
+    """The fitters' tag drawn on `im` (128 x 512: the depot's wall, its last row at the depot's floor)."""
+    w, h = im.w, im.h
     y1, y2 = h - 144, h - 104                                                # a manila card, a nail, its string
     nail = (64, y1 - 14)
     im.rect(nail[0] - 2, nail[1] - 2, nail[0] + 2, nail[1] + 2, (70, 70, 76))
@@ -263,7 +291,7 @@ def fitters_plate(out):
     text(im, "FOUND IN THE YARD.", 10, y1 + 10, pencil, 1)
     text(im, "NOT OURS.", 37, y1 + 24, pencil, 1)
     im.noise(2, 2240)
-    out["textures/AJ22P4.png"] = im.png()
+    return im
 
 
 def make(out):
