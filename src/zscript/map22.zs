@@ -1032,7 +1032,7 @@ class DayReturnTest : EventHandler
 		-352, -420, 270, -4, 0,    // the kiosk's front, the south fence
 		0, -150, 270, -6, 1,       // the benches, a poster on the fence behind them
 		600, 400, 180, 0, 0,       // the lane
-		420, 230, 330, 0, 1,       // the square's east end
+		470, -150, 45, 0, 1,       // the square's east end
 		0, 2930, 90, -4, 0,        // the other stop, wide
 		-480, 3420, 80, 0, 1,      // the 20's back, the north fence
 		-620, 3240, 0, 0, 1,       // the 20's front from the west

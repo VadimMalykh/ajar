@@ -17,7 +17,7 @@
 #   05 THEN, 06 NOW  (-352, -420) 270 pitch -4  the kiosk's front, the south fence
 #   07 THEN          (0, -150) 270 pitch -6     the benches, a poster on the fence behind them
 #   08 THEN, 09 NOW  (600, 400) 180             the lane
-#   10 THEN          (420, 230) 330             the square's east end
+#   10 THEN          (470, -150) 45             the square's east end
 #   11 THEN, 12 NOW  (0, 2930) 90 pitch -4      the other stop, wide
 #   13 THEN          (-480, 3420) 80            the 20's back, the north fence
 #   14 THEN          (-620, 3240) 0             the 20's front from the west
