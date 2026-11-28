@@ -63,6 +63,8 @@ DoomEdNums
 	20185 = AjarThenMusic             // ... the lever that turns the music by time off
 	20186 = AjarThenLocked            // ... a door then, locked for the night (MAP21)
 	20208 = AjarThenFrameCause        // ... a long cause that follows what hangs in a frame (the old door lab)
+	20210 = AjarLeakRegion            // the leak lab (leak.zs): a region of the leak NOW (a long cause: taken or not)
+	20211 = AjarLeakLimbo             // ... where a tenant waits while its region is untaken
 	20187 = AjarLongRunDesk           // MAP21's desk (map21.zs): keys 1 and 2 turned then start the machine
 	20188 = AjarGoodsIn               // ... MAP21's goods-in THEN (map21.zs): crates on the belt, into the hatch; in dust NOW
 	20189 = AjarEmitterWreck          // ... the emitter's wreck NOW
@@ -624,6 +626,20 @@ map MAP24 "Left Hanging"
 	nocrouch
 	music = "AJM_EMY2"
 	EventHandlers = "AjarWaterHandler", "AjarThenHandler", "AjarKennel", "AjarLeftHanging", "LeftHangingTest"
+}
+
+// The leak lab (tools/map_leak.py, src/zscript/leak.zs): MAP=LEAK ./run.sh. NOW cut into regions; a region is Doom's
+// while doors left open THEN join it to the source, for MAP25. Doom's look is the IWAD's textures by name, swapped at
+// run time: they are loaded with the level (PrecacheTextures), so that the first change does not wait for them.
+map LEAK "Ajar: the leak"
+{
+	next = "LEAK"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	PrecacheTextures = "STARTAN3", "FLOOR4_8", "CEIL3_5", "BROWN1", "FLOOR5_1", "CEIL5_1", "GRAY1", "FLOOR0_1", "CEIL3_3", "DOOR3", "DOORRED", "FLAT20", "NUKAGE1", "NUKAGE2", "NUKAGE3"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "LeakTest"
 }
 
 // The left-handed room lab (tools/map_lefthand.py, src/zscript/lefthand.zs): MAP=LEFT ./run.sh
