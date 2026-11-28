@@ -974,6 +974,7 @@ def mapcheck(wadf, xl, name, png=None):
     import types
     pieces, own = levels(wadf, xl)[name]
     verts, lines, sides, sectors, things = records(pieces, own)
+    verts = [tuple(int(c) if c == int(c) else c for c in v) for v in verts]     # whole numbers, for the picture
     edges = {}                                  # sector -> [(a, b)], the sector on the right
     props = {}
     for ld in lines:
