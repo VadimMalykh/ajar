@@ -1032,7 +1032,7 @@ class DayReturnTest : EventHandler
 		-352, -420, 270, -4, 0,    // the kiosk's front, the south fence
 		0, -150, 270, -6, 1,       // the benches, a poster on the fence behind them
 		600, 400, 180, 0, 0,       // the lane
-		300, 96, 0, 0, 1,          // the square's east end
+		470, -150, 45, 0, 1,       // the square's east end
 		0, 2930, 90, -4, 0,        // the other stop, wide
 		-480, 3420, 80, 0, 1,      // the 20's back, the north fence
 		-620, 3240, 0, 0, 1,       // the 20's front from the west
@@ -1049,17 +1049,17 @@ class DayReturnTest : EventHandler
 		0, 640, 150, -4, 1,        // the parked bus
 		-300, -500, 60, -12, 1,    // the sky from the square
 		3520, 290, 20, -4, 1,      // the sky from the station's near platform
-		-160, -560, 270, -4, 1,    // notice (the square's south fence)
-		-416, 380, 90, -4, 1,      // bill (the lane's north fence, west)
-		288, 380, 90, -4, 1,       // hotel (the lane's north fence, east)
-		580, 96, 0, -4, 1,         // museum (the square's east fence)
-		-288, 2940, 270, -4, 1,    // planet (the other stop's south fence)
-		-352, -596, 270, -2, 1,    // paper (the kiosk's front)
-		440, 640, 0, -10, 1,       // nosmoke (the depot's east wall)
+		-160, -490, 270, -6, 1,    // notice (the square's south fence)
+		-416, 260, 90, -6, 1,      // bill (the lane's north fence, west)
+		288, 260, 90, -6, 1,       // hotel (the lane's north fence, east)
+		500, 96, 0, -6, 1,         // museum (the square's east fence)
+		-288, 3030, 270, -6, 1,    // planet (the other stop's south fence)
+		-352, -500, 270, -4, 1,    // paper (the kiosk's front)
+		400, 640, 0, -10, 1,       // nosmoke (the depot's east wall)
 		-400, 672, 180, -10, 1,    // bays (the depot's west wall)
-		0, -260, 270, 12, 1,       // a tub and the bins by a bench
+		0, -120, 270, 10, 1,       // a tub and the bins by a bench
 		120, -120, 315, 0, 1,      // the stand by the shelter
-		400, 820, 60, 8, 1         // a kit by the fitters' bench
+		480, 760, 90, 10, 1        // a kit by the fitters' bench
 	};
 	AjarTourCam22 tourCam;
 

@@ -245,7 +245,7 @@ def hang(S, L):
 SPOTS = [
     ("tub", 0, -384), ("tub", 0, 320), ("tub", 0, BY - 192),                      # between each pair of benches
     ("tub", -476, -456), ("tub", -476, -280),                                     # either side of the museum's door
-    ("bin", -216, -384), ("bin", 216, -384), ("bin", -216, 320), ("bin", 216, 320),
+    ("bin", -216, -384), ("bin", 208, -384), ("bin", -216, 320), ("bin", 216, 320),
     ("bin", -216, BY - 192), ("bin", 216, BY - 192),                              # at the benches' outer ends
     ("stand", 208, -232), ("stand", 0, BY - 268),                                 # one at each stop
     ("kit", 472, 916), ("kit", -280, 962),                                        # the depot: by the fitters' bench's

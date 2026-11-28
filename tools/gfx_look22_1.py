@@ -117,8 +117,19 @@ def w_kiosk(w):
     from_img(w, cached("kiosk", kiosk_img), 128)
 
 
+def lime_img():
+    """gfx_square's bricks, the brick across the tile's edge in one colour (in its own drawing the two ends differ:
+    a seam every 64)."""
+    im = gfx_square.bricks(64, 64, LIME, 321, mortar=0.8)
+    for y in range(64):
+        if (y // 8) % 2 and y % 8 != 7:
+            for x in range(7):
+                im.px[y * 64 + x][:3] = im.px[y * 64 + x + 56][:3]
+    return im
+
+
 def w_brick(w, F=0):
-    lime = cached("lime", lambda: gfx_square.bricks(64, 64, LIME, 321, mortar=0.8))
+    lime = cached("lime", lime_img)
 
     def fn(x, z):
         p = lime.px[(int(-z) % 64) * 64 + x]
@@ -215,7 +226,7 @@ def f_depot():
             for x in range(cx - rad, cx + rad):
                 d = math.hypot(x - cx, y - cy) / rad
                 if d < 1:
-                    blend(im, x, y, (110, 106, 104), 0.25 * (1 - d * d))
+                    blend(im, x, y, (110, 106, 104), 0.1 * (1 - d * d))
     return im
 
 
@@ -544,7 +555,7 @@ def SKY(base):
             y = H - 1 - h
             p = im.px[y * W + xx]
             far = (150, 160, 176) if kind[xx] != 1 else (140, 160, 160)
-            a = 0.42 if kind[xx] != 2 else 0.5
+            a = 0.55 if kind[xx] != 2 else 0.62
             p[:3] = mix(p[:3], far, a * (0.9 + 0.2 * h32(xx // 3, h // 2, 31)))
     return im
 

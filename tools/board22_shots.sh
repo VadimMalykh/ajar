@@ -5,7 +5,7 @@
 # rows cropped off), a contact sheet build/board22/sheet_look<n>.jpg (each view's number on it) and the look's
 # textures, flats, pictures and sprites in build/board22/tex_<n>/ with their sheet build/board22/tex_<n>/sheet.jpg.
 #   AJAR_QUICK=1 AJAR_TOWN=1 AJAR_OUT=build/look1.pk3 ./build.sh
-#   flock build/.disklock tools/board22_shots.sh 1 build/look1.pk3     (0 and the plain package: today's level)
+#   flock build/.disklock tools/board22_shots.sh 1 build/look1.pk3     (0 and build/town0.pk3, AJAR_TOWN=0: today's level)
 # FROM=dir: the screenshots of a tour already run (Screenshot_*.png in dir).
 #
 # The views, by number (NOW's coordinates; THEN is y + 12288; facing in degrees, east 0, north 90; pitch below 0
@@ -17,7 +17,7 @@
 #   05 THEN, 06 NOW  (-352, -420) 270 pitch -4  the kiosk's front, the south fence
 #   07 THEN          (0, -150) 270 pitch -6     the benches, a poster on the fence behind them
 #   08 THEN, 09 NOW  (600, 400) 180             the lane
-#   10 THEN          (300, 96) 0                the square's east end
+#   10 THEN          (470, -150) 45             the square's east end
 #   11 THEN, 12 NOW  (0, 2930) 90 pitch -4      the other stop, wide
 #   13 THEN          (-480, 3420) 80            the 20's back, the north fence
 #   14 THEN          (-620, 3240) 0             the 20's front from the west
@@ -34,17 +34,17 @@
 #   26 THEN          (0, 640) 150 pitch -4      the parked bus
 #   27 THEN          (-300, -500) 60 pitch -12  the sky from the square
 #   28 THEN          (3520, 290) 20 pitch -4    the sky from the station's near platform
-#   29 THEN          (-160, -560) 270 pitch -4  notice (the square's south fence)
-#   30 THEN          (-416, 380) 90 pitch -4    bill (the lane's north fence, west)
-#   31 THEN          (288, 380) 90 pitch -4     hotel (the lane's north fence, east)
-#   32 THEN          (580, 96) 0 pitch -4       museum (the square's east fence)
-#   33 THEN          (-288, 2940) 270 pitch -4  planet (the other stop's south fence)
-#   34 THEN          (-352, -596) 270 pitch -2  paper (the kiosk's front)
-#   35 THEN          (440, 640) 0 pitch -10     nosmoke (the depot's east wall)
+#   29 THEN          (-160, -490) 270 pitch -6  notice (the square's south fence)
+#   30 THEN          (-416, 260) 90 pitch -6    bill (the lane's north fence, west)
+#   31 THEN          (288, 260) 90 pitch -6     hotel (the lane's north fence, east)
+#   32 THEN          (500, 96) 0 pitch -6       museum (the square's east fence)
+#   33 THEN          (-288, 3030) 270 pitch -6  planet (the other stop's south fence)
+#   34 THEN          (-352, -500) 270 pitch -4  paper (the kiosk's front)
+#   35 THEN          (400, 640) 0 pitch -10     nosmoke (the depot's east wall)
 #   36 THEN          (-400, 672) 180 pitch -10  bays (the depot's west wall)
-#   37 THEN          (0, -260) 270 pitch 12     a tub and the bins by a bench
+#   37 THEN          (0, -120) 270 pitch 10     a tub and the bins by a bench
 #   38 THEN          (120, -120) 315            the stand by the shelter
-#   39 THEN          (400, 820) 60 pitch 8      a kit by the fitters' bench
+#   39 THEN          (480, 760) 90 pitch 10     a kit by the fitters' bench
 set -e -o pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
