@@ -84,6 +84,8 @@ import map_before                               # the three times lab (then.zs):
 MAPS["BEFORE"] = map_before                     # moves
 import map_lefthanging                          # MAP24 "Left Hanging" (then.zs, water.zs, map24.zs): after BEFORE, so
 MAPS["MAP24"] = map_lefthanging                 # that no other map's numbering moves
+import map_leak                                 # the leak lab (then.zs, leak.zs): last, so that no other map's numbering
+MAPS["LEAK"] = map_leak                         # moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

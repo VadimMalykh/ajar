@@ -24913,3 +24913,228 @@ depot's corner under its lamp washes out (as look 1's brick does there), the cra
 "14" on the bus repeat with the tile, the sapling is small. Ideas not built: dressing inside the THEN excerpts (a
 paper on the hotel's desk), THEN's own street lamps in place of Doom's, the museum's empty plinth ("Seen early,
 explained later", 2).
+
+## MAP25: the leak follows open doors, the loan, and the experiment as its end (2026-11-28, chosen; the labs first, nothing designed in full)
+
+**Vadim** (2026-11-28): "Let's start working on map25. Would be great if we could do it as big as map19 or bigger.
+Also we discussed moving player to the future (with doom places). Is this time already?", and: "Or maybe map18 even
+better, with its loooong corridors". Claude (Fable) put three ideas: (1) the leak follows open doors, with the first
+whole Doom place at the building's far end; (2) "On Loan"; (3) go now: the experiment, and after. **Vadim**: "can we
+get all 3 ideas, or they're conflicting?"; told how they fit: asked which of Doom II's maps Claude would take
+(Underhalls, with Entryway kept for the arrival in MAP26), then "And it can be not full map for now, right? Just
+some recognizable part", and "Yes, let's go with Entryway then".
+
+**Decided.**
+- MAP25 is the three ideas in one level. Its name is open.
+- **The place**: the institute's main block in MAP18's manner: one building walked on foot by doors, stairs and a
+  lift, with frames on top, and one corridor the length of the level. THEN and NOW. Aim: about 12000 long, 1200
+  sectors or more, about 250 monsters (MAP18: about 8000 x 4000, 874 sectors, 203; MAP19: 7952 x 5568, 889, 207).
+- **Is it the future yet**: the player does not go there in this level until its last step; the future arrives.
+  The far end of the building NOW is a recognisable part of Entryway (Doom II's MAP01), read from the player's
+  doom2.wad at build time ("The classic levels are joined maps"), and beyond it, sealed, the machine hall.
+- **Law 1, the leak** (idea 1): "everything that goes through a door has gone through it all that time", said of
+  the leak itself. NOW, Doom has taken the building from the machine's end up to the first fire door shut THEN. The
+  player walks the corridor THEN in peace, shuts and opens doors, and so draws the frontier NOW. A wing kept shut
+  THEN is quiet and Ajar's NOW; a wing left open is Doom's, with its tenants and with what only Doom brings (a
+  skull key, a weapon, a Doom door that opens by USE). The puzzle: which wings to give away, and in which order.
+- **Law 2, the loan** (idea 2, reserved since MAP23): what is taken from a Doom wing NOW is owed to THEN, and the
+  brass door at the end counts what is still owed. It is the leak's law read the other way. Second version.
+- **The end** (idea 3, shrunk to the last act): the corridor ends where the leak comes from. THEN, at a quarter to,
+  the player runs the machine and steps through the door to after. The outline's 26 ("the experiment") is so part
+  of 25; MAP26 starts in the future, and 26 to 29 are four Doom levels, or one of them is free for the depot's
+  loop. The player runs the experiment whose leak they have spent the level fencing in: a loop more.
+- **Not in the first version**: the town, the bus, the theatre and MAP03's YELLOW (still owed in part III); a
+  second half in "after".
+
+**The order** (each stage playable): the two labs below; the first playable version (the block at full size, the
+leak, the part of Entryway, a built way out); the loans and the ledger; the machine hall at a quarter to.
+
+**Open.** Which part of Entryway (the piece lab takes its first room, entered from behind Doom II's player start,
+so that the first sight is the view everybody knows); the name; whether Entryway is then also where MAP26 begins
+(Claude had kept it for that; Vadim chose it for 25, and a part here does not spend the whole map); what MAP25 is
+on a machine that builds without doom2.wad (a walled end, or no level).
+
+## The leak lab: what it has to show (2026-11-28, Claude on Fable; to be built)
+
+Map LEAK ("Ajar: the leak"), `MAP=LEAK ./run.sh`; tools/map_leak.py on `ajarthen.Times(old=True)`, src/zscript/leak.zs,
+tests src/zscript/leaktest.zs. An engine and rules lab, as THEN was for MAP21: no puzzle, no Doom piece (that is the
+piece lab's).
+
+**The rule.**
+- The level NOW is cut into *regions*. One or more are *sources* (always Doom's). The regions are joined by
+  *edges*, and an edge is open or shut by what was left THEN:
+  - a **fire door** THEN, a long cause of two settings (shut, open) worked THEN by USE at the door itself, and by
+    a target that can be shot (so from NOW through the clocked door);
+  - a **colour door left hanging THEN** (the old door law): its frame's region and its far side's region are
+    joined while it hangs.
+- A region is **taken** NOW when a chain of open edges joins it to a source. Worked out again whenever an edge
+  changes; the change NOW is at once ("the room changes round the player who did it").
+- **What taken means.** (a) The look: the region's walls, floors and ceilings and its light are Doom's (textures
+  of the IWAD by name, never copied), otherwise Post Box as built. (b) Tenants: the region's monsters are there.
+  (c) Doom's things: the region's items are there. (d) Geometry: sectors of the region may stand differently
+  (a Doom door by USE where the untaken region has plain wall; a pit of nukage), moved as a cause's sectors are
+  (64 tics, nothing crushed, a ceiling waits for whoever stands under it).
+- **Killed is for good** (MAP23's law): a tenant killed stays killed. Its region untaken, the corpse is not there;
+  taken again, the corpse is there, not the monster. A tenant alive is not there while its region is untaken,
+  wherever it has walked to, and is back at its own spot when the region is taken again (it waits if the spot is
+  not free).
+- **Taken away is taken**: an item picked up stays with the player when its region is untaken and does not lie
+  there again. (The loan will count it; not in this lab.)
+- **The fire door NOW.** Shut THEN: shut NOW too, opened NOW by the player's USE as a Doom door (it shuts again by
+  itself; monsters do not open it), which changes nothing of the leak: the law is about THEN. Open THEN: it
+  stands open NOW and cannot be shut. So everything is still walked on foot at both times.
+- THEN is never taken and has no tenants of its own.
+
+**The map.** One straight corridor, west to east, five stretches of 512 with a fire door between each two and a
+source room beyond the last; so from the west end the whole length is in one view, at both times. Two side rooms
+off the middle stretches, each behind a fire door of its own. One sealed room with a frame, and a colour door
+(RED) whose far side is in the stretch next to the source: the edge by a door left hanging. The clocked door and
+RED lean at the start (west end, NOW). Tenants: a few of Doom's commonest in each stretch, more towards the
+source. Items: something only Doom brings in each of two regions (a skull key that opens a Doom door of a taken
+region; a weapon).
+
+**Tests** (`MAP=LEAK MODE=n tools/smoke.sh`).
+1. The law: every door open, all is taken; each door shut in turn, the frontier stands at it (regions' states,
+   a named wall's texture and a sector's light on each side of it); a side room by its own door.
+2. Tenants: there when taken, gone when untaken (also one that has walked out of its region); one killed: no
+   corpse while untaken, the corpse and no monster when taken again; a spot the player stands on waits.
+3. Items: there only while taken; one picked up is kept, and does not lie there again.
+4. The fire door NOW: shut THEN, it is shut NOW, opens by USE, shuts again, no monster opens it; open THEN, it
+   stands open NOW.
+5. The door left hanging: RED hung THEN in the sealed room's frame: the room is taken NOW; taken down: it is not.
+6. Cause and effect in one view: a fire door's target shot from NOW through the hung clocked door; the stretch
+   the player stands in changes round them; nobody is hurt, a moving sector waits for the player in it.
+7. Views from the west end NOW with the frontier at each door, and one of each look close by.
+
+**To measure**: how long a change takes in tics and whether the frame stutters when the longest chain flips at
+once (count the sides and sectors changed); what a level of 1200 sectors would cost by that count.
+
+## The leak lab (built 2026-11-28)
+
+Map LEAK ("Ajar: the leak"), `MAP=LEAK ./run.sh`: tools/map_leak.py, src/zscript/leak.zs, tests
+src/zscript/leaktest.zs (`MAP=LEAK MODE=n tools/smoke.sh`, cfgs tools/smoke_LEAK_1..8.cfg). The leak's helpers are in
+tools/ajarthen.py (`Times.region`, `limbo`, `look`, `fire_door`; `leak()` for a sector's fields).
+
+**What is built.** As the spec has it: a corridor 256 wide (ceiling 160), five stretches S1..S5 of 512 (x 0, 528,
+1056, 1584, 2112), fire doors F1..F4 between them and F5 into the source room (x 2640..3152, TEKGREN2, always
+Doom's). R3 and R4, 256 x 384, off the north wall of S3 and S4 behind F6 and F7. The sealed room (x 656..912, y
+-528..-144) off S2's south wall: an opening from S2 THEN only, frame 103 / 123 in its own south wall; RED's far side
+201 / 221 in S5's south wall. S1: frame 101 / 121 in its north wall, F1's target across from it THEN; while S1 is
+taken, a Doom door (DOOR3 in a DOORRED-trimmed alcove 64 wide, 32 deep) in its south wall, Doom's lock "any red"
+(129), onto a closet with a rocket launcher. S4: a nukage pit (256 x 128, -16, 5 damage every 32 tics) while taken.
+The skull key lies in R3. At the start F1 is shut THEN and F2..F7 open: S1 Post Box, all the rest Doom's. 22 tenants
+(zombiemen, imps, sergeants, demons; 6 in the source room), 5 Doom items (key, launcher, clip, stimpack, medikit).
+The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, not regions').
+
+**How it works** (leak.zs, `AjarLeakHandler`, after `AjarThenHandler`).
+- *Regions* are `AjarLeakRegion` things (20230, tid 20 + n; args[0] 1 for a source, args[1] the tag of the
+  sectors that stand differently while taken). The class is an `AjarThenCause` of two settings, so then.zs moves
+  its sectors (`user_f0/f1`, `user_c0/c1`, hold) in 64 tics like any cause: the alcove (ceiling 0 to 72) and the pit
+  (floor 0 to -16). A sector's region is its `user_leak`.
+- *Edges*: a fire door is a NOW leaf sector with `user_fire` = its cause's tid; its two neighbours' regions are the
+  edge, open while the cause's setting is 1. A frame NOW in a region whose door `IsOld()` joins the frame's region
+  to the region of the line its door opens onto (`args[0]`, the far side's id). `Compute()` is a fixpoint from the
+  sources over the open edges; a bit per region (up to 30).
+- *The look*: each sector's `user_look` is "PostBoxName=DoomName ..." pairs, plus `user_dlight` (Doom's light) and
+  `user_ddamage`. At setup every floor, ceiling and side part whose texture has a pair is listed once (a mid by its
+  own sector's look, an upper or lower by the other sector's, so a door's faces go with its leaf). A flip sets the
+  listed textures, lights and damage of the changed regions only. The Doom textures are named in LEAK's
+  `PrecacheTextures`.
+- *Tenants and items* are the things with tid 950 (`ajarthen.DOOMS`); their region is where they stand at the
+  start. A tenant whose region goes untaken: alive, it is made dormant, its target cleared, moved to a slot in the
+  limbo room (`AjarLeakLimbo`, 20231, a closed room at -1024..-512) and hidden; killed, its corpse is only hidden.
+  Taken again: the corpse is shown; a live one goes back to its own spot, angle and spawn state, at once if the spot
+  is free (no player or solid thing overlaps it), otherwise it waits and is tried each tic. Items are hidden and
+  not touchable (`bSpecial` off) while untaken; one picked up is no longer listed. What a tenant drops in the 70
+  tics after it dies becomes an item of its region.
+- *The fire door NOW*: shut THEN, its leaf is a Doom door (Door_Raise 24 by USE on both faces, `playeruse` only,
+  open at 156, shuts by itself). Open THEN, the leak stops any door move, takes the USE specials off and raises the
+  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it,
+  and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
+- The S1 Doom door's leaf (`user_doom`) is the same kind of leaf: USE-able (Door_LockedRaise, lock 129) only while
+  S1 is taken; untaken, it is brought down (waiting for whoever stands in it) and the alcove closes over it.
+- The flip runs in the first WorldTick after the edge changed: a shot or USE in tic N shows in tic N + 1.
+
+**Tests** (`MAP=LEAK MODE=n tools/smoke.sh`, all pass; tools/smoke.sh run on the full build):
+1. The law (25 checks): the start state and its looks; F1 opened by a real USE THEN: all taken, S1 Doom's at once,
+   the sealed room not; the alcove opens in 63 tics; the pit is there (-16, NUKAGE1, damage 5); each of F1..F5 shut
+   in turn: the frontier stands at it (the region bits; the named walls 300 + k / 310 + k AJICO3 / STARTAN3 or
+   TEKGREN2 and the lights 104 / 176 or 192 either side); R3 and R4 alone by F6, F7 (walls 316 / 326, 317 / 327);
+   F3 shut by a real shot at its target THEN; the pit gone with S4 untaken.
+2. Tenants (14): S1's zombieman in limbo at the start; S2's home; S2's demon chases the player into S3, then F2 shut:
+   the demon (walked out) and the zombieman are in limbo, S3's stay; F2 open: both back at their own spots, facing
+   as placed, no target; an imp of S3 killed: F3 shut, its corpse hidden, the other imp in limbo; F3 open with the
+   player on that imp's spot: the corpse shown, the imp waits 20 tics, and is back once the player steps off.
+3. Items (15): the key there taken, the launcher not there untaken; R3 untaken: the key hidden and not picked up by
+   walking over it; taken: picked up, kept with R3 untaken, not lying there again; S1 taken: the launcher there,
+   the Doom door opened by USE with the key, the launcher picked up and kept with S1 untaken; a clip dropped by
+   S2's zombieman is S2's (hidden untaken, back taken).
+4. The fire door NOW (12): F1 shut THEN is shut NOW and a Doom door; USE opens it to 156, it shuts by itself; S2's
+   demon after the player behind it does not open it in 200 tics, and its line's `Activate` with the demon and
+   SPAC_Use refuses; F2 open THEN stands at 156 with no special, USE does not shut it; F1 opened NOW, then opened
+   THEN while it rises: it stands open; shut THEN with the player in its doorway: it waits, shuts once he is clear
+   and is a Doom door again.
+5. The door left hanging (13): the sealed room untaken with its imp in limbo; the clocked door hung in 101, RED
+   carried through into THEN and hung in 123: old RED in 103 onto 201, the sealed room taken (light 144, FLOOR0_1,
+   its imp home); walked NOW from S5 through old RED into the sealed room; F5 shut: S5 and the sealed room untaken
+   together (the chain runs through the old door); F5 open: back; RED taken down THEN: the old door gone, the room
+   untaken while S5 stays taken.
+6. Cause and effect in one view (7): the player stands in the open alcove NOW (S1 taken), shoots F1's target THEN
+   through the clocked door in 101 (`AjarSight.ImageThrough`), no god mode: the cause is set in that tic, S1 is Post
+   Box round the player the next tic, S1's tenant gone; the alcove (going down) waits 100 tics with the player under
+   it, health 100; shuts once he steps out (its face AJICO3).
+7. Views: 18 (tools/smoke_LEAK_7.cfg; this run's in the session's scratchpad, leak/final/m7): the start; each stretch S1..S5 untaken with its own fire door opened NOW by
+   hand onto Doom's; every door open from the west end, NOW and THEN; S2 close untaken and taken; the frontier at F3
+   close; S1's south wall taken (the Doom door) and untaken; the pit taken and not; the sealed room through old RED;
+   S1 through the clocked door; the source room.
+8. The measure (2 checks, and the timings below): every door open and RED hung (the longest chain, all 9 regions
+   taken), F5 flipped 8 times.
+
+**Measured** (headless: software GL in docker on this PC; a person's machine draws faster, the CPU side is alike).
+- A change takes one tic: the cause is set in tic N, the look, tenants and items flip in tic N + 1, the geometry
+  then moves in 64 tics (the alcove: open after 63).
+- F5 flipped with every door open and RED hung: 8 regions change at once, 15 sectors, 134 side parts, 16 tenants and
+  5 items, in 0.16 to 0.21 ms (8 flips on the full build; 0.11 to 0.34 in an earlier run). The longest gap between
+  two tics in the 35 tics before a flip and the 35 after: 37 to 48 ms both, no difference (that is the headless
+  renderer's own pace, about 40 ms a frame). No stutter
+  can be told from it.
+- The leak's work on a tic with no change (the fixpoint, the leaves, waiting tenants): 0.015 ms on average, 0.05 ms
+  at most (661 tics; 0.63 at most in the earlier run). While a leaf comes down, its "anyone in it" test walks every
+  actor each tic.
+- So about 1.2 microseconds an entry (0.2 ms / 170 sectors, side parts, tenants, items). A level of 1200 sectors at
+  this map's density (some 9 side parts a sector with a look) is about 12 000 entries: some 15 ms if all of it
+  flipped in one tic, half a tic, a single dropped frame at worst; a flip of one region of a hundred sectors about
+  1.5 ms. The per-tic fixpoint grows with the edges (tens), not the sectors. Precached, the textures do not load at
+  the flip.
+- mapcheck: 57 sectors, 62 things, 22 monsters, 0 problems, no SLOT (the ways are 128 and 256 wide, the alcove and
+  the closet 64 and 128); thingcheck and itemcheck: 0 problems. Every other map's wad is byte-identical to the
+  branch's start (53 maps by sha1 of `m.wad(name)`).
+
+**Choices made here**:
+- The look is per sector in UDMF (`user_look` pairs of texture names, `user_dlight`, `user_ddamage`), read once at
+  setup into lists; uppers and lowers go by the other sector's look.
+- Tenants and items are marked by tid 950, their region by where they stand at the start (a tenant that walks
+  away still belongs to its home region).
+- Limbo is a closed room NOW at -1024..-512 (`AjarLeakLimbo`), tenants dormant and hidden on a grid of slots.
+- Region things are then.zs causes, so their geometry moves by then.zs's code (64 tics, hold), not by new code.
+- The fire door's leaf NOW is moved by leak.zs, not then.zs (a cause's sector move would fight the Door_Raise);
+  its open height is 156, Door_Raise's (4 under the lowest neighbour ceiling).
+- Fire doors are 128 wide and 16 thick, faced AJBOLT, AJTRIM jambs; F1's target across from frame 101, the
+  others' on the north wall at x + 464, their causes' things at x + 464, -96.
+- The Doom door in S1 uses Doom's lock 129 ("any red": Ajar's lockdefs.txt leaves Doom's locks in), so the skull key
+  opens it.
+- The pit is S4's, -16, 5 damage every 32 tics (Doom's nukage), NUKAGE1 (NUKAGE2/3 precached for the animation).
+- Start: F1 shut, F2..F7 open, so the player starts in Post Box and sees Doom's beyond F1.
+- ajar.zs: LEAK keeps its monsters in the smoke tests (they are tenants) and its general test script leaves LEAK to
+  leaktest.zs, as for THEN and BEFORE. tools/itemcheck.py skips the limbo mark (20231).
+  (2026-11-29, at the merge with main: the two numbers were 20210 and 20211, which MAP24's decor had taken on main
+  meanwhile; moved to 20220 and 20221, which MAP22's decor took in the next merge; now 20230 and 20231.)
+- The flip is one tic after the cause (the leak's WorldTick reads the causes); not made same-tic.
+
+**Not tested / not played by hand**: nothing here has been played by a person, and nothing has been heard.
+Monsters fighting at a frontier (a tenant that walks out of its region keeps fighting there until its region is
+untaken); a tenant in mid-air or on a moving sector when it goes to limbo; a corpse that a crusher or Ajar's moved
+things would shift; a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
+not only the player, but that was tested with the player only); items that roll or are pushed out of their region;
+save and load; more than 30 regions (a bit each); the per-tic cost with hundreds of tenants waiting for their
+spots; and whether 104 untaken is too dark to read (the views say it is dark).

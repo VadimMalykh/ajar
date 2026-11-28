@@ -45,6 +45,13 @@ A door left hanging (the old door lab, the same map; PLAN.md, "The old door
 lab"): Times(old=True) switches on the rule that a colour door hung at an
 earlier time is an old door in the same frame at every later time (then.zs).
 frame_cause() is a long cause whose setting follows what hangs in a frame.
+
+The leak (the leak lab, tools/map_leak.py; PLAN.md, "The leak lab";
+src/zscript/leak.zs): NOW cut into regions (region(), and leak() in each
+sector's raw=), a region Doom's while fire doors (fire_door()) and colour doors
+left hanging THEN join it to a source. Its look taken is look() (Post Box
+names to the IWAD's), its tenants and items the things with tid DOOMS, and
+limbo() is where a tenant waits while its region is untaken.
 """
 import ajarmap
 from udmf import rect
@@ -350,6 +357,79 @@ class Times:
         """The thing that says "Locked for the night." for every line that
         does Thing_Activate(tid) (then's doors: locked_door())."""
         self.then.thing(x, y, LOCKED_T, id=tid)
+
+
+    # --- the leak (the leak lab, tools/map_leak.py; PLAN.md, "The leak lab"; src/zscript/leak.zs) -------------------
+    def region(self, n, x, y, *, source=False, tag=0):
+        """Region n (1..30) of the leak NOW: its thing at x, y (tid REGION_TID + n). `source`: always Doom's.
+        `tag`: its NOW sectors that stand differently while it is taken (heights(): setting 0 untaken, 1 taken;
+        moved as a cause's are, then.zs). Its sectors are those whose raw= has leak(n)."""
+        assert 1 <= n <= 30
+        self.now.thing(x, y, LEAK_REGION_T, id=REGION_TID + n, args=(1 if source else 0, tag))
+
+    def limbo(self, box, **k):
+        """NOW, out of the way: where a tenant waits while its region is not taken (a closed room nobody sees)."""
+        self.now.room(box, **k)
+        self.now.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LEAK_LIMBO_T)
+
+    def look(self, parts):
+        """A region's look taken, for leak(look=): {Part or a texture name of NOW: Doom's texture (the IWAD's,
+        by name)}, as the string the sector carries ("AJICO3=STARTAN3 ...")."""
+        return " ".join(f"{self.now.tex(k)}={v}" for k, v in parts.items())
+
+    def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
+                  face="AJBOLT", light=160):
+        """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any width),
+        `out` toward the other side; the two places NOW are the regions it joins. THEN a long cause (`tid`, two
+        settings: shut, open; `start`), its leaf (sectors tagged `tag`) moved by it up to `high`, worked by USE
+        at either face and by `target` (x, y), a thing to shoot; the cause's thing stands at `at`. NOW, while
+        shut THEN, a Doom door (USE, shuts by itself; no monster opens it); while open THEN it stands open and
+        cannot be shut (leak.zs). The leak follows the setting THEN."""
+        c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
+        d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
+        for cp in (self.now, self.then):
+            P = cp.P
+            dress = dict(floor=floor, ceil=floor, light=light, wall=face, ftex="AJTRIMF", ctex="AJTRIMF")
+            if cp.now:
+                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, raw=leak(0, fire=tid))
+                use = dict(special=12, args=(0, 24, 150))
+            else:
+                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, id=tag, raw=heights(ceils=(floor, high), hold=True))
+                use = dict(special=130, args=(tid,))
+            for p, q in ((a, b), (c, d)):
+                self.m.line(P(p), P(q), **use, playeruse=True, repeatspecial=True, exact=True, back=leaf)
+            for p, q in ((a, c), (b, d)):
+                self.m.line(P(p), P(q), mid="AJTRIM", dontpegbottom=True)
+        self.cause(*(at or ((a[0] + b[0]) / 2 - out[0] * 32, (a[1] + b[1]) / 2 - out[1] * 32)), tid, 2, tag=tag,
+                   start=start)
+        if target:
+            self.target(*target, tid)
+
+
+LEAK_REGION_T, LEAK_LIMBO_T = 20230, 20231     # AjarLeakRegion, AjarLeakLimbo (leak.zs)
+REGION_TID = 20     # a region's thing has the tid REGION_TID + its number (it is a long cause: then.zs moves its sectors)
+DOOMS = 950         # Doom's things (tenants and items) carry this tid; a thing's region is where it stands at the start
+
+
+def leak(region, look="", light=None, *, doom=False, fire=0, damage=0):
+    """UDMF fields (a NOW sector's raw=) for the leak (leak.zs): the sector is of region `region` (0: of none).
+    `look`: Times.look(), its textures taken, by the Post Box name each stands for: flats by its own, a wall's
+    middle by its own, a step's or a lintel's face (a line's upper and lower) by the look of the sector that face
+    belongs to (udmf.py names it after that sector's wall). `light`: its light taken. `doom`: a Doom door's leaf,
+    whose lines' USE specials work only while it is taken. `fire`: the leaf NOW of a fire door, the cause's tid.
+    `damage`: what it does to the player taken (nukage), every 32 tics."""
+    raw = {"user_leak": region} if region else {}
+    if look:
+        raw["user_look"] = look
+    if light is not None:
+        raw["user_dlight"] = light
+    if doom:
+        raw["user_doom"] = 1
+    if fire:
+        raw["user_fire"] = fire
+    if damage:
+        raw["user_ddamage"] = damage
+    return raw
 
 
 CLOCK_ONLY = 6                          # AjarFrame args[4]: it takes the clocked door only (then.zs, ClockedRefuses)

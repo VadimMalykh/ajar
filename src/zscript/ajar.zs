@@ -1248,9 +1248,10 @@ class AjarHandler : EventHandler
 		// Monsters would walk into the scripted smoke tests. (In a real level
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
-		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's and the Doom piece lab's tests clear what they do not use)
+		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's and the Doom piece lab's tests clear what they do not use;
+		// the leak lab's monsters are its tenants, kept still by its tests where they are in the way: leaktest.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
-			&& !(level.mapname ~== "PIECE"))
+			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1523,6 +1524,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP23") return;     // and MAP23 (map23.zs, SleepingDogsTest)
 		if (level.mapname ~== "BEFORE") return;    // and the three times lab (beforetest.zs)
 		if (level.mapname ~== "MAP24") return;     // and MAP24 (map24.zs, LeftHangingTest)
+		if (level.mapname ~== "LEAK") return;      // and the leak lab (leaktest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

@@ -23,7 +23,8 @@ SKIP = set(MONSTERS) | set(ajarmap.SCENERY_T) | {1, 2, 3, 4, 11, 14, 9001, 9024,
                                                  20195, 20196, 20197, 20198,   # MAP21's apparatus (apparatus.zs): sprites, not pickups
                                                  20199, 20202, 20203,   # MAP23's decor (dogs.zs, dogs23.py): sprites, not pickups
                                                  20210, 20211, 20212,   # MAP24's decor (hanging.zs, look24.py): the same
-                                                 20220, 20221, 20222, 20223}   # MAP22's decor (town.zs, look22.py)
+                                                 20220, 20221, 20222, 20223,   # MAP22's decor (town.zs, look22.py)
+                                                 20231}          # the leak's limbo (leak.zs): a mark in a closed room, not a pickup
 
 
 def inside(poly, x, y):
