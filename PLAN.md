@@ -659,7 +659,7 @@ treatment (much bigger, keys, secrets).
 Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges4.py`: houses round an open yard. Six doors, four keys,
 six frames, 10 door actions, 38158 states, none stuck, nothing losable.
-87 monsters, 4 secrets. `MAP=MAP04 ./run.sh`; MAP03's exit now leads here.
+87 monsters, 3 secrets. `MAP=MAP04 ./run.sh`; MAP03's exit now leads here.
 
 User's brief: much bigger, open space as well as closed, multi-level,
 puzzles out of carrying only one door (which door, or none), the thief,
@@ -695,7 +695,7 @@ secrets. All agreed 2026-11-15, with the Stray door moved to MAP05.
   a step through one by accident is undone in `AjarThief.Tick`). It also no
   longer tries to reach anything through a squeeze.
 - **Secrets.** PINK hangs in the pantry behind a squeeze, cannot be carried
-  out, and opens onto a store (both count). A target in a hole high in the
+  out, and opens onto a store (the store counts). A target in a hole high in the
   south wall can only be seen from the edge of the roof (two bonuses mark
   the spot); shooting it opens a closet in the yard. A nook off the roof.
   Not done, though proposed: a hidden frame (it would undo the catch) and
@@ -736,7 +736,7 @@ or the holes need a sign.
 Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges5.py`: a railway terminus. Five doors in the puzzle (PINK
 is a sixth, in a secret), four keys, five frames, four Stray doors, 10 door
-actions, 322864 states, none stuck, nothing losable. 133 monsters, 5
+actions, 322864 states, none stuck, nothing losable. 133 monsters, 4
 secrets. `MAP=MAP05 ./run.sh`; MAP04's exit leads here. The user played
 MAP04 and confirmed it ("looks great, we can go next").
 
@@ -884,7 +884,7 @@ first has to lay a fast route of doors from the switch to it.
 Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges6.py`: a museum at night. Five doors in the puzzle (PINK is
 a sixth, in a secret), four keys, six frames, four Stray doors, 13 door
-actions, 271787 states, none stuck, nothing losable. 149 monsters, 5
+actions, 271787 states, none stuck, nothing losable. 149 monsters, 4
 secrets. `MAP=MAP06 ./run.sh`; MAP05's exit leads here.
 
 Vadim's brief: no new ideas (there was one in each of the first five
@@ -956,7 +956,7 @@ Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges7.py`: an observatory on a hill at night. Five doors in the
 puzzle (PINK is a sixth, in a secret), four keys, six frames, five Stray
 doors, 12 door actions, 268139 states, none stuck, nothing losable. 170
-monsters, 5 secrets. `MAP=MAP07 ./run.sh`; MAP06's exit leads here.
+monsters, 4 secrets. `MAP=MAP07 ./run.sh`; MAP06's exit leads here.
 
 Vadim's brief: the new exit; "side by side" as the level's motif; an
 observatory; bigger than MAP06; a calm beginning, monsters a little later;
@@ -1054,7 +1054,7 @@ Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges8.py`: a department store after the doors are locked. Five
 doors in the puzzle (PINK is a sixth, in a secret), four keys, five frames
 and the brass one, five Stray doors, 10 door actions, 547056 states, none
-stuck, nothing losable. 184 monsters, 5 secrets. `MAP=MAP08 ./run.sh`;
+stuck, nothing losable. 184 monsters, 4 secrets. `MAP=MAP08 ./run.sh`;
 MAP07's exit leads here.
 
 Vadim's brief: the timed exit (see "Idea for a later level"), chosen from
@@ -2112,7 +2112,7 @@ Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges9.py`: a telephone exchange at night. Five doors in the
 puzzle (PINK is a sixth, in a secret), four keys, six frames and the two
 brass ones, five Stray doors, 12 door actions, 513330 states, none stuck,
-nothing losable. 166 monsters, 4 secrets. `MAP=MAP09 ./run.sh`; MAP08's exit
+nothing losable. 166 monsters, 3 secrets. `MAP=MAP09 ./run.sh`; MAP08's exit
 leads here.
 
 Vadim's brief: the way out as a chain (see "Ideas for the next levels", 2);
@@ -24025,6 +24025,40 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
   with its own far side, not the copy at the frame's time).
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
+
+## One find, one secret (2026-11-28)
+
+**Vadim** (2026-11-28, from play): in MAP04 "this room counts twice as a secret", and MAP05 and others seemed to do
+the same.
+
+**What was wrong.** The engine credits one secret for every sector with special 1024 the player enters. In MAP04 to
+MAP09 the hidden room where PINK hangs and the room PINK opens onto were both secret sectors, and getting into the
+first gives the second for free through PINK: one find, two "A secret is revealed!" and two of the count. In MAP24
+the gallery NOW is two rooms side by side, both secret: walking in gave two.
+
+**The rule: one find, one secret.** Where a door's room and its far side are both hidden, the far side is the
+secret: it is the treasure room, it is credited whichever way the player gets in (by PINK or by a Stray door), and
+it is how MAP03 already does it. A place built of several sectors is a secret in one of them.
+
+**What changed** (special 1024 taken off; every other secret stays as it was):
+- MAP04 (`tools/map_hinges4.py`): the pantry (-416, -288, -160, -16); the store stays the secret.
+- MAP05 (`tools/map_hinges5.py`): the lockers (1424, 16, 1600, 240); the store stays.
+- MAP06 (`tools/map_hinges6.py`): the stockroom (960, 64, 1136, 320); the store stays.
+- MAP07 (`tools/map_hinges7.py`): the lens store (-1632, 1440, -1424, 1648); the armoury stays.
+- MAP08 (`tools/map_hinges8.py`): the lamp store (992, -208, 1200, 0); the strongroom stays.
+- MAP09 (`tools/map_hinges9.py`): the stationery store (-1904, -288, -1696, -112); the strongroom stays.
+- MAP24 (`tools/map_lefthanging.py`): the gallery NOW's west piece (2304, 512, 2432, 704); the east piece (2432,
+  384, 2560, 704), where the rocket launcher lies, stays.
+The generators' "Secrets:" paragraphs and the comments by those sectors say which room is the secret.
+
+**Secret sectors now**: MAP04 3, MAP05 4, MAP06 4, MAP07 4, MAP08 4, MAP09 3, MAP24 2 (the strongroom THEN, the
+gallery NOW). Every other map as before (MAP03 2, MAP10 3, MAP17 3, MAP21 3, MAP22 3, MAP33 3). The totals in the
+"Playable" paragraphs of MAP04 to MAP09 above are corrected.
+
+**The check.** `tools/mapcheck.py` reports two secret sectors that share a line ("SECRETS two secret sectors touch
+...: one place would count twice") as a problem. It found MAP24's gallery before the change and finds nothing in any
+level after it. It does not see secrets joined only by a frame or a portal (MAP04 to MAP09's pairs were such): for
+those the rule above is the guard.
 
 ## MAP23, MAP24: the brass door did not open from inside (2026-11-28)
 

@@ -386,10 +386,10 @@ def hoist(c):
     c.room((2048, 128, 2080, 384), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room(STAIR_TOP, floor=TOP, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room(SHAFT, ceil=320, wall=LA, ctex=KA, **landing)                 # the same deck, a landing
-    secret = dict(special=1024) if c.now else {}
+    secret = dict(special=1024) if c.now else {}                     # NOW the east piece, with the rocket launcher
     c.room((2304, 384, 2432, 512), floor=GALLERY_Z, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room((2432, 384, 2560, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
-    c.room((2304, 512, 2432, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
+    c.room((2304, 512, 2432, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8)
 
 
 t.both(hoist)
