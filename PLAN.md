@@ -24385,3 +24385,59 @@ folder, 32 swatches, the page).
 - The watcher by record A stands in front of the cabinet's lower half from the test room (views 19, 53): the
   count, above it, reads.
 - BAY C's plate is in small capitals (scale 1): its piece of wall is 64 wide.
+
+## Seen early, explained later: things worth going back for (2026-11-28; ideas to build later, nothing built)
+
+**Vadim** (2026-11-28), on MAP03's YELLOW (the old door in the booth, "MAP03: YELLOW in the booth is an old door"):
+"I like your idea to show theatre yellow door (map03) story here [MAP25]. And it will probably make some users to
+go back to map03 and find out that it was really old door (maybe unnoticed originally). Can you spot other
+places/things in game that we could use similar way. That user maybe didn't notice/understand, but we later
+explain and he maybe would like to return and look again? Maybe not for the map25, in general for the whole game?"
+To the list below: "Yes, great, document that ideas to implement later (all that not for map25)".
+
+The list is Claude's (Fable), made from this file and not from every map's pictures: "there already" means the
+plan says so. Each is a small thing in an early map and its answer in part III. None is built, none is a task yet.
+
+**For MAP25 itself** (decided the same day; the level's section is "MAP25: the leak follows open doors", on the
+task `leak-lab` until it merges): YELLOW's debt is the first of the loans. The ledger at the brass door has "a
+door in the theatre's booth" on it; the player takes line 6 to the theatre THEN, with the gods and the booth,
+hangs YELLOW in the booth's frame and has to leave it. Built with the loans, after the first playable version.
+
+**There already, waiting for an answer.**
+- MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
+  MAP25's end, where the player makes that minute.
+- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. Nothing yet
+  says that the painting is that door (its colour, the pier, the site behind it).
+- MAP11's lobby: the board of honour with two photographs taken down. No answer yet (see 9).
+- MAP11: the machine, DO NOT OPEN ANYTHING. Answer: MAP25's end.
+- MAP01's cell: RED leaning by an empty frame. Answer: MAP30's end.
+- MAP22's depot: FOUND IN THE YARD. NOT OURS. Answer: the depot's loop ("The time door in the depot").
+- MAP10's bus: lodgers in its empty frames. Answer: a frame left empty for forty years has a lodger, one with a
+  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). No level teaches it yet.
+
+**To add** (Claude's order: 1, 2 and 5 first, pictures only; 3 with the loans; the rest with the levels that
+answer them).
+1. **Every dead clock stands at a quarter to**: the hotel, the station, the store, the observatory's clock room,
+   the clock department, as MAP11's lobby. One stopped clock is not noticed; after MAP25 it was the same minute
+   everywhere. To check first: what each clock in 1 to 20 shows now.
+2. **The museum's great skeleton** (MAP06): a big skeleton on a plinth in the great hall. After MAP23 (big bones
+   are what a specimen penned THEN leaves) it is one of those. MAP22's museum THEN: the plinth stands empty.
+3. **The lost property office** (MAP05): a shelf of things with tags in the fitters' hand: what the player owes
+   in the loans, where lost things end up. One a slate door leaf: nothing in MAP05, the ten-year door after MAP24.
+4. **The door showroom** (MAP08): a notice that the doors are on trial from the institute, with its mark. Nothing
+   until MAP11; after "the town was the field trial" the sentence was in plain sight.
+5. **The institute's mark on every frame**: a small brass plate, the lobby mosaic's atom and door, on frames from
+   MAP01 on. Decoration for ten levels.
+6. **Bones as a step to a secret** in a map of part 1 or 2: a big skeleton under a ledge with a secret on it.
+   Climbed from the first day, understood after MAP23 (somebody was penned here). Needs kennel.zs's step there.
+7. **The remains in MAP01's pit** (there already): the player's own, if MAP30's end is decided so ("death in the
+   cell leads the same way"). The darkest; waits for MAP30.
+8. **The cinema's posters** (MAP31: six, the town's places as films): a seventh, of a place not yet seen (the
+   machine hall, or Entryway), "coming soon".
+9. **One photograph back on the board of honour**: THEN, in a level of part III, the board is whole; the two
+   missing NOW are seen, and one is of nobody: a frame with a door in it.
+
+**Held back, and why.**
+- More old doors in part 1: MAP03's YELLOW works because it is the only one, and each needs a level THEN.
+- Anything that depends on what the player did in an earlier level (the barons sent to MAP04's kennel, found as
+  bones): levels carry no state to each other, so it would be true for some players only.
