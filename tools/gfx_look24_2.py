@@ -1028,8 +1028,10 @@ def cellar_wall(w, time):
             c = mix(stretcher(x, z, (150, 108, 84), (190, 184, 168), 151, P, 16, 8), LIME, 0.6)
         else:
             c = limewash(x, z, THEN, 152, P)
-        if vnp(x, z, 8, 8, 153, P) > 0.7:
-            c = mix(c, (150, 104, 80), 0.45)                       # the wash thin over a brick
+        row = (z - 1) // 8
+        b = ((x + (16 if row % 2 else 0)) // 32) % max(1, P // 32)
+        if h32(b, row, 153) < 0.12 and (z - 1) % 8 and (x + (16 if row % 2 else 0)) % 32:
+            c = mix(c, (156, 112, 88), 0.3)                        # the wash thin over a brick
         if z < -36:
             c = mix(c, (112, 100, 80), min(0.55, 0.5 * (-36 - z) / 28))
         return c
@@ -1152,14 +1154,21 @@ def plaster_ceiling(time, seed=221):
 
 
 def quarry(time):
-    """Red and black quarry tile, 16 squares, the black ones on the diagonal; NOW dulled, a few cracked."""
+    """Red quarry tile, 16 squares, with a small black square set where four meet; NOW dulled, a few cracked."""
     def fn(x, y):
         tx, ty = x // 16, y // 16
-        if x % 16 == 0 or y % 16 == 0:
+        u, v = (x + 4) % 16, (y + 4) % 16
+        if u < 8 and v < 8:                                     # the black square on the corner
+            if u in (0, 7) or v in (0, 7):
+                c = (120, 108, 94)
+            else:
+                c = jt((52, 44, 40), (x + 4) // 16 % 4, (y + 4) // 16 % 4, 243, 0.06)
+                if u == 1 or v == 1:
+                    c = shade(c, 1.25)
+        elif x % 16 == 0 or y % 16 == 0:
             c = (128, 116, 100)
         else:
-            black = (tx + ty) % 4 == 0 or (tx - ty) % 4 == 2
-            c = jt((42, 38, 36) if black else (150, 72, 52), tx, ty, 241, 0.05)
+            c = jt((150, 72, 52), tx, ty, 241, 0.05)
             c = jt(c, x, y, 242, 0.03)
             if x % 16 == 1 or y % 16 == 1:
                 c = shade(c, 1.1)
@@ -1843,13 +1852,13 @@ def s_heap(time):
         x, y = r.uniform(4, 48), r.uniform(18, 40)
         if (x - 26) ** 2 / 480 + (y - 42) ** 2 / 520 > 1:
             continue
-        col = r.choice((BRICK_N, shade(BRICK_N, 0.8), (150, 132, 110), (120, 104, 88), (170, 150, 120)))
+        col = r.choice((BRICK_N, shade(BRICK_N, 0.8), (160, 96, 72), (128, 82, 62), (112, 90, 70)))
         im.disc(x, y, r.uniform(1.2, 3.2), col)
-    im.rect(6, 20, 24, 34, (96, 88, 82))                        # a deed box, burst
-    im.rect(6, 20, 24, 21, (130, 122, 114))
-    line(im, 24, 20, 30, 14, (110, 100, 92), 1)
+    im.rect(6, 20, 24, 34, (70, 58, 50))                        # a deed box, burst
+    im.rect(6, 20, 24, 21, (104, 90, 78))
+    line(im, 24, 20, 30, 14, (90, 76, 64), 1)
     for k in range(6):                                          # its papers, brown
-        im.rect(28 + k * 3, 30 - k, 32 + k * 3, 33 - k, (184, 160, 116))
+        im.rect(28 + k * 3, 30 - k, 32 + k * 3, 33 - k, (164, 132, 90))
     return im, (26, 41)
 
 
