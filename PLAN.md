@@ -24139,3 +24139,140 @@ both sides, the known view from the doorway, the frame in id's wall, the same sp
 
 **To say at the end**: what of this MAP25 can rely on, the limits met (heights at the seam, tags, the sky of an
 outdoor part if the first room's window is kept), and what a build without doom2.wad makes of such a level.
+
+## The Doom piece lab (built 2026-11-28)
+
+For MAP25 (the previous section says what it had to show). `MAP=PIECE ./run.sh` ("Ajar: a piece of Doom") and
+`MAP=PIECE MODE=1..5 tools/smoke.sh`. **Yes: a part of Entryway is the far end of a level of Ajar's built at
+two times.** An Ajar corridor runs into Entryway's first room on foot, through the wall behind Doom II's start,
+and the first sight is the known view; walked, followed by a monster, seen and shot through, both ways. The
+clocked door hangs in a frame cut into id's wall and in its twin THEN at the same spot, and joins them both
+ways. The two laws hold on id's floor, and the music goes by place and time. Run headless only (docker,
+software GL, GZDoom 4.12.2): **not played by hand**.
+
+**The part, and the wall.** Doom II's start (Entryway's thing 0) stands on the start ledge (sector 7, floor
+56) and **faces north**, not east: so the wall behind it is the ledge's south wall, **line 1**, (-64, 704) to
+(-128, 704), 64 long (BRONZE1), the start's x right in its middle. The corridor comes in from the south, through
+that very line: no nearer wall was needed. What was behind it, the secret closet (sector 8, its three imps), its
+lift (21) and its door (22), is cut away: the closet's line 3 runs along x -64, where the corridor's east wall
+has to be. **Kept** (`PIECE_KEEP` in classic.py, 11 of Entryway's 59 sectors): the ledge (7) and the hall 48
+below it (0) with its two columns, the five stairs (2 to 6) and the green corridor at their top (52), because
+together they are the view Doom II begins with; and the low passage west of the ledge (9) with the barred window
+(10) onto the yard under the sky (11), because the window is the room's other known sight, and it shows how a
+piece's sky reads in a joined level. Gone: the rest of the map (285 lines and 45 things taken out, 8 lines made
+walls).
+
+**How it is made.**
+
+- `tools/map_piece.py`: the level's own map, on `ajarthen.Times` (THEN is NOW + (0, 4096)), as MAP25's will be;
+  classic.py imports its `m`. The corridor (both times; Post Box NOW, Thaw THEN): a room x -224..32, y 192..576
+  on the ledge's floor (56, ceiling 192) and its throat, 64 wide, x -128..-64, up to y 704 (ceiling 160). Frame
+  102/122 in its west wall, RED's far side 201/221 in its south wall; the player starts there NOW facing the
+  doorway, the clocked door and RED lean by the south wall. THEN, where id's room is NOW, Ajar's own anteroom
+  (Thaw's hall look): the throat comes out on a platform at 56, five steps of 8 go down to a hall at 8, and the
+  hall has two columns where id's has its two. Its outline lies inside id's room, so whatever dies THEN lies NOW
+  on id's floor. Frame 121 in its north wall is the twin of frame 101. The few points of Entryway the map is
+  drawn to are constants there (`SEAM`, `TWIN`, `IMP`, `LEDGE`, `HALL`), and classic.py stops the build when
+  the map it reads does not agree (as the checksum guards the indices).
+- `Piece.seam(line, a, b)` (tools/classic.py): one of id's one-sided walls becomes a two-sided line, its other
+  side the own map's sector whose one-sided edge runs the same two points the other way. It refuses a wall that
+  is two-sided or whose ends are not (a, b). The wall's middle texture becomes its upper and lower (so the
+  difference in ceilings is id's wall, pegged from the top), blocking goes, and it is marked `user_seam`. When
+  the level is written (`records`, shared by `textmap` and `mapcheck`), the own map's edge is dropped, the id
+  line gets the own side as its back side (its middle moved to upper and lower too), and the own vertices at
+  the ends are merged into id's. Nothing else of the own map is touched. One line, no gap: the floors meet at 56,
+  the ceilings are id's 264 and the throat's 160.
+- The twin frame: `Piece.cut(16, 0, 101, 121)`, frame 101 in Entryway's line 16 (the hall's north wall west of
+  the stairs, -320..-256 at y 1280), and `t.then.frame` at the same mouth plus the shift in map_piece.py; the
+  cut is guarded against `TWIN[101]` (mouth, facing, floor). then.zs finds twins by position (`FrameAt`), so a
+  cut in id's wall twins like any frame. A second cut, frame 103 in line 11 (128..192 at y 1280), has no twin:
+  the refusal.
+- Music: on a joined level `AjarClassic` plays it all (then.zs's `Music()` stands down when there is one): NOW
+  the sector's `user_music` (D_RUNNIN in id's sectors), or, where it is empty, then.zs's NOW music (the map's,
+  AJM_DEAD); THEN then.zs's THEN music (AJM_AFTR); the time from then.zs's `TimeOf`. CLASSIC is played as
+  before.
+- `classic.py mapcheck LEVEL [out.png]`: tools/mapcheck.py on a joined level, its sectors traced from the
+  level's lines.
+- Map PIECE in MAPINFO (handlers AjarClassic, AjarThenHandler, PieceTest; sky SKY1, music AJM_DEAD); ajar.zs
+  stands down on PIECE and keeps its monsters in tests; `src/zscript/piece.zs`, `tools/smoke_PIECE_1..5.cfg`.
+
+**What the runs showed** (the classic package from a full `./build.sh`; `pieceDone=1`, all passed):
+
+- The seam (`MODE=1`, 12 checks): one seam line, 64 long, not blocking, id's ledge in front and Ajar's throat
+  behind, floors meeting. Walked from the corridor into Entryway (778 north, on id's ledge) and back. The imp of
+  the piece (thing 5, moved to the low passage) follows the player out into the corridor, and back into
+  Entryway. Seen through it (sight from the corridor to a zombieman on the ledge); hitscan and a rocket from the
+  corridor hit in Entryway, hitscan from Entryway hits in the corridor.
+- The clocked door in id's wall (`MODE=2`, 22 checks): hung in frame 101 from id's hall, linked 121 and 101
+  both ways; walked into THEN (arriving facing into the anteroom) and back into id's hall; taken down THEN, hung
+  THEN in 121 (its shadow in id's wall), through both ways again; hung in the corridor's 102 and through to 122
+  and back. The refusals: frame 103 in id's wall says "This frame has no other time."; with RED hung THEN in
+  121, frame 101 says "At the other time a door hangs in this frame.".
+- Company (`MODE=3`, 11 checks): Entryway's two zombiemen on the stairs (things 6 and 7). **id keeps them
+  there**: the stairs' foot (its lines 34 and 35) blocks monsters (`idsStairsHoldTheirMonsters`), so they are put
+  on the hall floor west of the stairs, woken, and follow the player through 101 into THEN (both in one run, one
+  of the two in the final run; the check asks for one, and one that does not follow is brought THEN by the
+  script, as the log says). One killed THEN: its old corpse NOW at the same spot, on id's floor (the hall's 8; in
+  the other run on the stairs' 16, where it fell). The other alive THEN, the door taken down THEN: its stand-in
+  NOW on id's floor (the stairs' 24 at (0, 1150)). The dead one's corpse stays; hung again, the stand-in goes and
+  the corpse stays.
+- Music (`MODE=4`, 9 checks): the corridor NOW AJM_DEAD, id's room NOW D_RUNNIN, the corridor again AJM_DEAD,
+  THEN (through 102) AJM_AFTR, back AJM_DEAD, id's hall D_RUNNIN, the anteroom THEN AJM_AFTR, back into id's hall
+  D_RUNNIN. **No fight**: AjarClassic changed the music 7 times, once per change of place or time, then.zs's
+  handler never. Read from the handler, not heard: the runs have no sound.
+- Views (`MODE=5`, 11 screenshots, looked at): the corridor from the start, the doorway ahead with Entryway in it;
+  **from the doorway, Entryway as Doom II begins** (the stairs, the green corridor at their top, the columns'
+  edges), and Doom II's own start for comparison (the same picture from 90 nearer); the seam from id's side (the
+  doorway in the ledge's south wall, the white corridor and RED beyond) and from the hall below; the clocked door
+  in frame 101, the anteroom THEN through it, id's stairs beside; the same spot THEN (frame 121, id's dark hall
+  through it); the anteroom THEN from where Doom II's start is NOW and from the throat; the low passage and the
+  barred window; the corridor NOW from its north-east corner, RED leaning by its far side, frame 102.
+- The map check on the joined level: 40 sectors, 26 things, 7 monsters; **nothing at the seam**. Its two
+  problems are id's own: 32-wide slots at (-568, 696..728) in the low passage by the window and at (-504, 1128)
+  in the yard beyond the bars, where nobody goes.
+- Load: 198 lines, 40 sectors (11 of id's), 175 vertices, 27 things; secrets 0, monsters 6, items 1 (skill 3).
+- CLASSIC and CLASSIC4 come out as before (their textmaps the same to the byte, md5 00b932b6..., bee917e6...),
+  and so does every map of ajar.pk3 (nothing of theirs was touched; the full build passes).
+
+**Limits met.**
+
+- The seam is exactly as wide as id's wall: 64 (line 1). The throat is 64 wide; wider would need a wall longer
+  than 64 or a seam of several lines (not written: `seam` takes one line).
+- Heights: the floors must meet (56 and 56); the ceilings need not (264 and 160; id's wall texture fills the
+  upper). The ledge is 48 above the hall, one way down as in Doom: only a monster on the ledge's level can come
+  out through the seam, so the imp of the closet that is cut away was moved to the low passage (no monster of
+  id's room stands on the ledge). The THEN anteroom has steps where id's room has a drop.
+- Tags: the piece's are 10000 + tag (Entryway's kept sectors have none left that matter: its door and lift went
+  with the closet).
+- The sky: one per level, SKY1, which is MAP01's own; the yard through the window looks as in Doom. A piece
+  from a level with another sky would lose it (as Nirvana does in CLASSIC4). The yard has no THEN: the anteroom
+  has no window.
+- id's monsters keep id's rules: the stair zombies cannot leave the stairs (blockmonsters at the stairs' foot).
+- The joined level fits easily (about 600 by 5100).
+
+**Choices made here.** The closet's imp moved, not taken out, so that the seam has a monster of the piece to
+follow through it. Frame 101 at line 16 (west of the stairs, where the anteroom's hall lies under it THEN);
+frame 103 at line 11 as the twinless one. RED's far side in the corridor's south wall, frame 102 in its west
+wall. The level's music AJM_DEAD (Post Box's, as the corridor's look), THEN's AJM_AFTR (then.zs's). The
+anteroom's two columns at id's pillars' spots, so that THEN reads as the same room. AjarClassic owns the music
+on a joined level, then.zs stands down (rather than the other way), because AjarClassic already plays by
+sector. The 11 sectors kept are listed above with why.
+
+**What MAP25 can rely on.** A map on `Times` written by its own module and joined with a trimmed piece by
+classic.py; `Piece.seam` for a doorway on foot into one of id's walls (one line, floors equal); `Piece.cut` in
+id's wall with a twin THEN in the own map at the same spot (guard it with the mouth and floor, as `TWIN`); the
+clocked door, RED, the refusals, company and the music working in and out of id's sectors as in any map at two
+times; `classic.py mapcheck` on the joined level. To keep in mind: a piece's monsters are where id put them and
+bound by id's lines; a drop in id's room is one way; the piece's light and textures are id's (the seam's upper
+is id's wall).
+
+**Without doom2.wad** (or without /opt/gzdoom/gzdoom.pk3): `./build.sh` prints its one line and builds no
+`build/ajar-classic.pk3`, so there is no map PIECE, as there is no CLASSIC: its MAPINFO entry in ajar.pk3 names a
+map nobody has. Tried (`CLASSIC=build/none.pk3 MAP=PIECE tools/smoke.sh`): GZDoom says "Can't find map PIECE" and
+goes on to Ajar's title map. (build.sh's line still names MAP=CLASSIC only; left as it is.) MAP25 as a real map of the game cannot be
+made this way: a level that needs id's room only exists where doom2.wad is, so MAP25 is either a separate
+package (like CLASSIC) or not built from Entryway.
+
+**Not tested.** Played by hand; sound (the music checks read the handler); skills other than 3; a seam wider
+than one line, or across a difference in floors; saving and loading on PIECE; the frame in one of id's doors
+(`gate`, tested in the joined maps lab) on a level at two times.
