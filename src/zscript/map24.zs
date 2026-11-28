@@ -952,9 +952,9 @@ class LeftHangingTest : EventHandler
 		100, 200, 60, 0, 1, 0,         // yard A wide: frame 141 (GREEN), pier 142
 		320, 640, 90, -6, 1, 0,        // frame 141 with GREEN in it, its letter
 		832, 330, 90, -6, 1, 0,        // pier 142: the ten-year door's other leaf
-		520, 1120, 0, -4, 1, 0,        // the brass pier 146
+		850, 1120, 180, -6, 1, 0,      // the brass pier 146
 		560, 1010, 140, 25, 1, 0,      // the trial pit from its rail
-		700, 576, 0, -4, 1, 0,         // the old building's west face, the site board
+		900, 520, 20, -10, 1, 0,       // the old building's west face, the site board
 		880, 100, 10, 12, 1, 0,        // the dig from yard A
 		2500, -600, 135, 0, 1, 0,      // yard B wide
 		1792, 560, 90, -6, 1, 0,       // pier 143
@@ -979,8 +979,8 @@ class LeftHangingTest : EventHandler
 		// water
 		1792, 420, 90, 10, 2, 0,       // the pump bay THEN from the steps
 		1720, 640, 20, 0, 2, 0,        // the pump bay THEN inside: the gauge panel
-		1792, 300, 90, 8, 4, 0,        // the cistern NOW through the bars, dry
-		1792, 300, 90, 8, 4, 1,        // the cistern NOW full (the valve opened THEN)
+		1792, 300, 90, 24, 4, 0,       // the cistern NOW through the bars, dry
+		1792, 300, 90, 24, 4, 1,       // the cistern NOW full (the valve opened THEN)
 		// stores
 		1300, 600, 90, 0, 2, 2,        // the store THEN: GREEN's far side 223 (the valve shut again)
 		1100, 480, 40, 0, 2, 0,        // the store THEN: its racking
@@ -993,22 +993,22 @@ class LeftHangingTest : EventHandler
 		832, 440, 90, -22, 7, 0,       // letter C
 		320, 780, 90, -22, 6, 0,       // the notice over frame A
 		208, 790, 90, -8, 6, 0,        // record A
-		128, 400, 90, -14, 6, 0,       // the plan (lobby)
-		850, 576, 0, -8, 1, 0,         // the plan BEFORE (the site board, yard A)
-		512, 400, 90, -14, 6, 0,       // the name
-		1792, 250, 90, -20, 6, 0,      // the sign PUMP BAY
-		1792, 140, 270, -14, 6, 0,     // the sign STRONGROOM
+		128, 330, 90, -22, 6, 0,       // the plan (lobby)
+		900, 576, 0, -18, 1, 0,        // the plan BEFORE (the site board, yard A)
+		512, 380, 90, -20, 6, 0,       // the name
+		1792, 200, 90, -20, 6, 0,      // the sign PUMP BAY
+		1792, 200, 270, -16, 6, 0,     // the sign STRONGROOM
 		1800, 640, 0, -4, 6, 0,        // the pump's panel
 		2480, 512, 0, -10, 6, 0,       // the valve's plate
 		2130, 448, 180, -10, 6, 0,     // the hoist's plate
-		960, 140, 270, -10, 6, 0,      // chart 1
-		1280, 140, 270, -10, 6, 0,     // chart 2
+		960, 220, 270, -14, 6, 0,      // chart 1
+		1280, 220, 270, -14, 6, 0,     // chart 2
 		// things
 		316, 700, 90, 4, 7, 0,         // the watchers by frame A
 		800, 870, 25, 6, 1, 0,         // heaps by the old building and pier 142
 		1000, 200, 80, 6, 6, 0,        // a heap and a barrow in the hall
 		450, 200, 30, 6, 1, 0,         // a barrow in yard A
-		2250, 150, 20, 4, 6, 0         // the hoist bay's heap and barrow
+		2120, 250, 345, 4, 6, 0        // the hoist bay's heap and barrow
 	};
 	AjarTourCam24 tourCam;
 	int tourAction;

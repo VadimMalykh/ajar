@@ -49,10 +49,38 @@ def jt(c, x, z, s, a):
 
 
 # --- what forty years do (NOW) ------------------------------------------------------------------------------
+def blob(x, z, seed, sx, sz):
+    """Smooth value noise 0..1, cells sx by sz: the shape of a patch of damage, not a speckle."""
+    gx, gz = x / sx, z / sz
+    ix, iz = int(math.floor(gx)), int(math.floor(gz))
+    fx, fz = gx - ix, gz - iz
+    fx, fz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
+    a = h32(ix, iz, seed) * (1 - fx) + h32(ix + 1, iz, seed) * fx
+    b = h32(ix, iz + 1, seed) * (1 - fx) + h32(ix + 1, iz + 1, seed) * fx
+    return a * (1 - fz) + b * fz
+
+
+_Q = ((0.05, 0.777), (0.1, 0.726), (0.15, 0.686), (0.2, 0.653), (0.3, 0.596), (0.5, 0.497))   # blob's quantiles
+
+
+def _cut(a):
+    """The blob value above which a share `a` of a wall lies (measured)."""
+    for (a1, t1), (a2, t2) in zip(_Q, _Q[1:]):
+        if a <= a2:
+            return t1 + (t2 - t1) * (max(a, a1) - a1) / (a2 - a1)
+    return _Q[-1][1]
+
+
 def flake(c, x, z, seed, under, amount=0.2, cx=6, cz=5):
-    """Paint or enamel flaked off in patches down to `under` (a colour or fn(x, z))."""
-    if h32(x // cx, z // cz, seed) < amount and h32(x // (cx * 2), z // (cz * 2), seed + 1) < 0.7:
-        return under(x, z) if callable(under) else jt(under, x, z, seed + 2, 0.05)
+    """Paint or enamel flaked off in patches (blobs some 4 cx by 4 cz, a ragged edge) down to `under` (a colour or
+    fn(x, z)); `amount` about the share flaked."""
+    v = 0.75 * blob(x, z, seed, cx * 4, cz * 4) + 0.25 * blob(x, z, seed + 1, cx, cz)
+    t = _cut(amount)
+    if v > t:
+        u = under(x, z) if callable(under) else jt(under, x, z, seed + 2, 0.05)
+        return shade(u, 0.8) if v < t + 0.015 else u        # the shadow at the paint's broken edge
+    if v > t - 0.02:
+        return shade(c, 1.06)                                  # the paint lifting at the edge
     return c
 
 
@@ -142,7 +170,7 @@ def conduit(x, z, time, zc, seed):
 
 def rivets(w, c1, c2, z, every, col, start=4):
     for c in range(w.w):
-        xw = (w.shift + c) % w.period
+        xw = (w.shift + c) % w.period % 64
         if (xw - start) % every == 0 and c1 <= xw < c2:
             w.at(c, z, col)
             w.at(c + 1, z - 1, shade(col, 0.5))
@@ -533,29 +561,43 @@ def lino(time):
         if x % 32 == 0 or y % 32 == 0:
             c = shade(c, 0.82)
         if time == NOW:
-            if h32(x // 16, y // 16, 213) < 0.3 or abs(math.sin(x * 0.08 + 2 * math.sin(y * 0.06))) < 0.08:
-                c = jt((150, 144, 128), x, y, 214, 0.08)            # worn to the screed
-            c = mix(c, (170, 162, 140), 0.2)
-            if h32(x // 6, y // 6, 215) < 0.05:
-                c = OIL
+            if tile_blob(x, y, 213, 16) > 0.62:
+                c = jt((168, 160, 140), x, y, 214, 0.06)            # worn through to the screed
+            c = mix(c, (176, 168, 146), 0.2)
+            v = tile_blob(x, y, 215, 12)
+            if v > 0.7:
+                c = mix(c, OIL, min(0.5, (v - 0.7) * 4))              # a stain
         return c
     return flat(fn)
 
 
+def tile_blob(x, y, seed, cell):
+    """Smooth noise that tiles over a 64 flat (cell divides 64)."""
+    n = 64 // cell
+    gx, gy = x / cell, y / cell
+    ix, iy = int(gx), int(gy)
+    fx, fy = gx - ix, gy - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    g = lambda i, j: h32(i % n, j % n, seed)
+    a = g(ix, iy) * (1 - fx) + g(ix + 1, iy) * fx
+    b = g(ix, iy + 1) * (1 - fx) + g(ix + 1, iy + 1) * fx
+    return a * (1 - fy) + b * fy
+
+
 def ceiling_tiles(time, seed=221):
-    """White ceiling tile (32 squares) with a strip light; NOW tiles gone to the dark, the strip dead."""
+    """White ceiling tile (16 squares) with a strip light; NOW tiles gone to the dark, the strip dead."""
     def fn(x, y):
         if 28 <= x < 36 and 4 <= y < 60:
             if time == NOW:
                 return (80, 80, 76)
             return (252, 252, 240) if 29 <= x < 35 else (160, 160, 156)
-        if x % 32 == 0 or y % 32 == 0:
+        if x % 16 == 0 or y % 16 == 0:
             return (156, 158, 156)
         c = jt((228, 228, 224), x, y, seed, 0.015)
         if (x * 3 + y * 7) % 13 == 0:
             c = shade(c, 0.88)
         if time == NOW:
-            if h32(x // 32, y // 32, seed + 1) < 0.3:
+            if h32(x // 16, y // 16, seed + 1) < 0.22:
                 return jt((44, 42, 40), x, y, seed + 2, 0.1)
             c = mix(c, (150, 130, 96), 0.3 * h32(x // 6, y // 6, seed + 3))
         return c
@@ -570,11 +612,12 @@ def sealed_concrete(time, seed=231):
         if x % 64 in (0, 63) or y % 64 in (0, 63):
             c = shade(c, 0.72)
         if time == NOW:
-            c = mix(c, (168, 160, 140), 0.25)
-            if h32(x // 9, y // 9, seed + 2) < 0.15:
-                c = mix(c, OIL, 0.45)
-            if abs(math.sin(x * 0.11 + 3 * math.sin(y * 0.05))) < 0.03:
-                c = (60, 58, 54)
+            c = mix(c, (170, 162, 142), 0.25)
+            v = tile_blob(x, y, seed + 2, 16)
+            if v > 0.66:
+                c = mix(c, OIL, min(0.45, (v - 0.66) * 3))            # stains
+            if abs(y - 40 - 6 * math.sin(x * 2 * math.pi / 64)) < 0.6:
+                c = shade(c, 0.6)                                   # a hairline crack
         return c
     return flat(fn)
 

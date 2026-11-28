@@ -62,8 +62,8 @@ SLOTS = {
     "SD": dict(w=64, group="site", what="the faces of the dig (-160..0) and the trial pit (-160..0): shoring. "
                                          "params: above (SB or SO): on a one-sided wall the slot painted over z 0"),
     # lobby
-    "LW": dict(w=64, group="lobby", what="the lobby's walls (0..256), the jambs and head of the test room's mouth"),
-    "TW": dict(w=64, group="lobby", what="the test room's walls (0..256)"),
+    "LW": dict(w=128, group="lobby", what="the lobby's walls (0..256), the jambs and head of the test room's mouth"),
+    "TW": dict(w=128, group="lobby", what="the test room's walls (0..256)"),
     # hall
     "HW": dict(w=256, group="hall", what="the hall's walls (0..256), the uppers over the wet bay's mouth and the "
                                           "sump's landing (160..256, 192..256). params: n, the stanchion in this "
@@ -71,20 +71,20 @@ SLOTS = {
                                           "upper: no stanchion drawn), dir (1: the north wall, the painter's x is "
                                           "world x mod 256; -1: the south wall, laid westward, world x = -x - 1 "
                                           "mod 256)"),
-    "BW": dict(w=64, group="hall", what="bay C's walls (0..256), the hoist bay's (0..320), the stair top's (80..320) "
+    "BW": dict(w=128, group="hall", what="bay C's walls (0..256), the hoist bay's (0..320), the stair top's (80..320) "
                                          "and the gallery's (128..320). params: F the place's floor (the steel "
                                          "sheet to F + 128), riser True: a step's side (the stair's, the stair "
                                          "top's, the gallery's edge, 0..128)"),
-    "HS": dict(w=64, group="hall", what="the strongroom's blank wall seen from the hall: the hall's south wall x "
+    "HS": dict(w=128, group="hall", what="the strongroom's blank wall seen from the hall: the hall's south wall x "
                                          "1536..2048 (0..256)"),
     # water
-    "WW": dict(w=64, group="water", what="the wet bay's walls (-120..160) and its steps' sides (each 24, the top "
+    "WW": dict(w=128, group="water", what="the wet bay's walls (-120..160) and its steps' sides (each 24, the top "
                                           "one the hall's edge); NOW a tide line at -24 (the full cistern)"),
     # stores
-    "UW": dict(w=64, group="stores", what="the store THEN (0..192), the sump NOW (the same walls, -128..192; below z "
+    "UW": dict(w=128, group="stores", what="the store THEN (0..192), the sump NOW (the same walls, -128..192; below z "
                                            "0 the footings laid bare), the sealed store THEN (0..128)"),
     "QS": dict(w=64, group="stores", what="a shelf's face in the sealed store THEN (0..40)"),
-    "RW": dict(w=64, group="stores", what="the strongroom inside (0..192), THEN and NOW"),
+    "RW": dict(w=128, group="stores", what="the strongroom inside (0..192), THEN and NOW"),
     "CW": dict(w=64, group="stores", what="the old building's cellar BEFORE (-64..64)"),
 }
 RISER_FORCE = (0, 128)          # a riser by the hoist's deck: the deck goes from 16 to 104
