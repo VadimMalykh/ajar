@@ -24100,3 +24100,8 @@ not open from its front: give its m.line() back=<the door's sector>`.
   (`brassDoorOpensFromInside`, ceiling 156). `sleepingDogsDone=1 checks=50 failed=0` (was 47).
 - Unchanged: MAP24 MODE=2 `leftHangingDone=1 checks=82 failed=0`; MAP23 MODE=1 `sleepingDogsDone=1 checks=63
   failed=0`, `levelExited=1` (it needs TIMEOUT above 600 here: its cfg waits 20000 tics).
+
+**Again after merging main** (One find, one secret: MAP24's gallery one secret sector): the build's check passes for
+all 54 maps, no USE door line faces the wrong way, MAP23.wad is byte for byte the one tested above. MAP24 MODE=1
+`leftHangingDone=1 checks=57 failed=0`, `levelExited=1`. MAP24 MODE=2 was not run again on the merged build (the
+run was stopped: the PC was short of memory); it passed before the merge, and the merge changes no line of its test.
