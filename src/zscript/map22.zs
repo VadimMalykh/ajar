@@ -139,6 +139,56 @@ class DayReturnTest : EventHandler
 	AjarThenHandler th;
 	AjarDoor clocked, shadow, red, blue, yellow;
 	int viewN;
+	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
+	// killed THEN by script, and its bones NOW a step, solid
+	Actor bigOne;
+	AjarKennelStep StepAt(Vector2 p)
+	{
+		let it = ThinkerIterator.Create("AjarKennelStep");
+		AjarKennelStep s;
+		while (s = AjarKennelStep(it.Next())) if ((s.pos.xy - p).Length() < 2) return s;
+		return null;
+	}
+	string StepInfo(AjarKennelStep s)
+	{
+		if (!s) return "no step";
+		string who = s.bones && s.bones.who ? "" .. s.bones.who.GetClassName() : "nothing";
+		return String.Format("step at (%.0f,%.0f,%.0f), radius %.0f, height %.0f, solid %d, the bones of a %s", s.pos.x, s.pos.y, s.pos.z, s.radius, s.height, s.bSolid, who);
+	}
+	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
+	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
+	void KillThen(double x, double y)
+	{
+		Vector2 p = (x, y + OFF);
+		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
+	}
+	// its body THEN and its bones NOW gone again (the step goes with its bones)
+	void ClearBones()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(it.Next())) if (c.who == bigOne) gone.Push(c);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+		if (bigOne) { bigOne.ClearCounters(); bigOne.Destroy(); }
+	}
+	string oldAtFirstTic;      // the old doors NOW at the test's first tic (the old door rule: PLAN.md, "The two laws")
+	// the old door rule: frame f holds the old self of d, `years` old, open onto `far`
+	bool OldSelf(int f, AjarDoor d, int years, int far)
+	{
+		let o = F(f) ? F(f).door : null;
+		return o && o.IsOld() && o.oldOf == d && o.oldYears == years && o.args[0] == far;
+	}
+	string OldDoors()
+	{
+		string olds = "";
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next()))
+			if (d.IsOld() && d.frame) olds = olds .. String.Format("%s%s in %d (%d years, onto %d)", olds != "" ? ", " : "", d.Label(), d.frame.args[0], d.oldYears, d.args[0]);
+		return olds;
+	}
 	const GATE_X = 504;        // the middle of the gate's wall (map_dayreturn.py, GATE_X + 8), on the runner at y -432
 	const GATE_TAG = 2202;
 	bool GateOpen() { return CZ(GATE_X, OFF - 432) > FZ(GATE_X, OFF - 432) + 56; }
@@ -324,6 +374,7 @@ class DayReturnTest : EventHandler
 				else if (d.args[1] == 4) yellow = d;
 			}
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			oldAtFirstTic = OldDoors();
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
 			if (mode != 2)
@@ -379,7 +430,10 @@ class DayReturnTest : EventHandler
 		if (S())
 		{
 			Check("startsThen", InThen(mo), Where(mo));
-			Check("redHungIn121", red && F(121).door == red && red.args[0] == 221 && !F(101).door, red ? String.Format("RED leads to %d", red.args[0]) : "no RED");
+			Check("redHungIn121", red && F(121).door == red && red.args[0] == 221, red ? String.Format("RED leads to %d", red.args[0]) : "no RED");
+			// the old door rule (2026-11-28): every door hung THEN at the start has its old self NOW in the twin
+			// from the first tic; here RED alone (121): old RED NOW in 101, forty years, onto RED's far side NOW
+			Check("oldRedNowIn101FromTheFirstTic", oldAtFirstTic == "RED in 101 (40 years, onto 201)" && OldSelf(101, red, 40, 201), "at the first tic: " .. oldAtFirstTic);
 			Check("clockedLeansInDepotThen", clocked && !clocked.frame && !clocked.carried && InThen(clocked) && clocked.pos.y > OFF + 544 && clocked.pos.y < OFF + 992);
 			Check("yellowLeansOnPlatformThen", yellow && !yellow.frame && InThen(yellow) && yellow.pos.x > SX);
 			Check("blueLeansInTheatreNow", blue && !blue.frame && !InThen(blue) && blue.pos.y < 0);
@@ -392,6 +446,16 @@ class DayReturnTest : EventHandler
 			Check("key3LiesInTheDomeNow", Key3Lying());
 			Next();
 		}
+		// bones as steps: a HellKnight killed THEN in the lane before the depot's gate; NOW its bones are a step there,
+		// and the gate's sill NOW (56 over the lane since the two laws, tools/stepscan.py) is out of reach from it
+		if (S()) { KillThen(464, 400); Next(); }
+		if (S()) Wait(10);
+		if (S()) { let s = StepAt((464, 400)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); Next(); }
+		if (S()) Put(mo, 464, 320, 90);
+		if (S()) Go(mo, 464, 400);
+		if (S()) { Check("upOnTheBonesNow", !InThen(mo) && abs(mo.pos.z - 24) < 1, Where(mo)); Next(); }
+		if (S()) Push(mo, 90, 40);
+		if (S()) { Check("noWayIntoTheDepotNowFromTheBones", !InThen(mo) && mo.pos.y < 448 && mo.pos.z < 25, Where(mo)); ClearBones(); Next(); }
 		// the gate THEN, from its west side (posed: the way there needs keys 3 and 4): bolted, USE does nothing
 		if (S()) { Check("gateShutAtStart", GateShut(), String.Format("ceiling %.0f", CZ(GATE_X, OFF - 432))); Next(); }
 		if (S()) Put(mo, 470, OFF - 432, 0);
@@ -451,7 +515,7 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("yellowCarriedToTheOtherStop", AtStop2(mo, true) && h.carried == yellow, Where(mo)); Next(); }
 		if (S()) Go(mo, 192, OFF + BY - 24);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("yellowIn126", F(126).door == yellow && yellow.args[0] == 224 && !F(106).door && !h.carried, h.said); Next(); }
+		if (S()) { Check("yellowIn126", F(126).door == yellow && yellow.args[0] == 224 && OldSelf(106, yellow, 40, 204) && !h.carried, h.said .. "; old: " .. OldDoors()); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("yellowFrom126ToDepotThen", InThen(mo) && mo.pos.y > OFF + 544 && mo.pos.y < OFF + 700 && abs(mo.pos.z - 48) < 1, Where(mo)); Next(); }
 		if (S()) Go(mo, 96, OFF + 700);
@@ -485,6 +549,15 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("throughClockedToNow", !InThen(mo) && abs(mo.pos.x - 64) < 40 && mo.pos.y < 0 && mo.pos.y > -300, Where(mo)); Next(); }
 		if (S()) Wait(3);
 		if (S()) { Check("nowMusicNow", th.musicThen == 0); Next(); }
+		// the old door rule: old RED in 101 is rusted to its frame, and leads to the theatre NOW (the short cut the
+		// law gives: RED need not be carried across; PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
+		if (S()) Put(mo, -192, -60, 90);
+		if (S()) Go(mo, -192, -24);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) { Check("oldRedRustedIn101", !h.carried && OldSelf(101, red, 40, 201) && Said("Rusted"), h.said); Next(); }
+		if (S()) Through(mo, 90);
+		if (S()) { Check("oldRedNowLeadsToTheatreNow", !InThen(mo) && mo.pos.y > TY + 1000 && mo.pos.y < TY + 1700, Where(mo)); Next(); }
 		// now, without keys (posed: the walks are later): the museum and the dome locked
 		if (S()) Put(mo, -470, -368, 180);
 		if (S()) Use(mo, 180);
@@ -545,7 +618,7 @@ class DayReturnTest : EventHandler
 		ToFront(mo, OFF);
 		if (S()) Go(mo, -192, OFF - 24);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("redDownFrom121", h.carried == red && !F(121).door, h.said); Next(); }
+		if (S()) { Check("redDownFrom121", h.carried == red && !F(121).door && !F(101).door, h.said .. "; old: " .. OldDoors()); Next(); }
 		if (S()) Go(mo, 64, OFF - 24);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("redCarriedToNow", !InThen(mo) && h.carried == red, Where(mo)); Next(); }
@@ -939,6 +1012,8 @@ class DayReturnTest : EventHandler
 		V(mo, "NOW the cellar's stair", -1528, -300, 90, -10);
 		V(mo, "NOW the top of the cellar's stair: a plain opening to the gallery", -1528, 120, 90);
 		V(mo, "THEN the gallery from the cellar's stair", -1528, OFF + 176, 0);
+		// the two laws (2026-11-28): RED hangs THEN in 121 from the start, so old RED hangs NOW in 101
+		V(mo, "NOW door 2 of the old bus close: old RED in 101, forty years (RED hangs THEN in 121)", -192, -110, 90, 2);
 		if (S()) { Info("views done"); Next(); }
 	}
 }

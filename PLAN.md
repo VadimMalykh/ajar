@@ -23037,7 +23037,8 @@ the start; an ambush when key 1 is taken (in the hall, on the way back); in the 
 more come into the hall when the valve is opened. BEFORE: nothing. Weapons: shotgun (the lobby NOW), chaingun
 (the store THEN), super shotgun (the hall NOW), plasma rifle (the strongroom NOW), rocket launcher (the gallery
 NOW, a secret). Company: a monster killed THEN lies as bones NOW (then.zs, as MAP21 and MAP22); bones as steps
-(kennel.zs) stay off here until that law's own task.
+(kennel.zs) stay off here until that law's own task. (Note, 2026-11-28: they are on here since "The two laws in
+MAP21, MAP22 and MAP24 (built 2026-11-28)", at the end.)
 
 **To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; no way to the brass door without the hoist,
 the valve, GREEN left in 144 and GREEN left in 123; yard B only by C10 in 123; the megasphere only by C10 in 144.
@@ -23440,3 +23441,79 @@ change that shuts it: the rise made more than 48, or the big ones kept off that 
 monster THEN has the law on and silent; none is added for its sake.
 
 **Not changed**: the labs THEN and KENNEL; the ways through as designed; the fights.
+
+## The two laws in MAP21, MAP22 and MAP24 (built 2026-11-28)
+
+As decided in the section before this one. Built by Claude on Opus, branch `two-laws`.
+
+**What is built.**
+- *MAP22*: the old door rule on (`Times(old=True)` in tools/map_dayreturn.py, `old=True` in PUZZLE22). Nothing
+  else in the puzzle changed.
+- *MAP21*: the old door rule on (tools/map_longrun.py), and frame 104 NOW takes only the clocked door, as 103 NOW
+  does. 124 THEN takes any door, as 123. In the puzzle: `built_exit(second="clock")` with `old` (tools/puzzle21.py;
+  the old BUILT with any door in 104 is kept as `BUILT_ANY`).
+- *MAP21, MAP22, MAP24*: `AjarKennel` after `AjarThenHandler` in their EventHandlers (src/mapinfo.txt): bones of
+  a big one killed THEN are a step NOW.
+- *MAP22, the depot's gate NOW*: its sill is 56 over the lane instead of 48 (THEN it stays 48). The only mend the
+  scan asked for; see below.
+- *tools/stepscan.py*: the scan, run against a built package (`python3 tools/stepscan.py build/lab.pk3 MAP21
+  MAP22 MAP24` in the ajar-tools image).
+
+**The proofs.**
+- MAP22: solvable in 10 door actions, 588,072 states, 0 stuck, nothing lost (main: 12, 761,148). Its other proofs,
+  all still solvable in 10 with nothing lost: the theatre with no way out but RED 526,102 states (main 12,
+  677,778); without frame 102 180,323 (12, 258,116); without 123 341,704 (12, 496,340); without 106 180,233 (12,
+  258,026); without 104 180,323 (12, 258,116). None of them was a "needed" proof, and none of them now fails.
+- MAP21: solvable in 16 door actions, 2,377,061 states, 0 stuck, nothing lost (main: 16, 2,657,941). With the old
+  rule and 104 still any door's: 16 actions, 3,226,213 states, 192 stuck (two families of 96, the pocket's: the
+  one in the section before). The causes are still needed: the valve frozen gives no solution (592,757 states;
+  main 662,541), the belt frozen none (46,629; 60,709), the beam frozen none (45,765; 39,557). The vestibule is
+  still needed: without its bolted doors no solution (1,918,501; 2,001,485).
+
+**Old selves at the start.**
+- MAP21: none. No colour door hangs THEN at the start.
+- MAP22: old RED NOW in 101, 40 years, open onto 201 (the theatre NOW): RED hangs THEN in 121 from the start.
+  Old RED is rusted to its frame; through it the theatre NOW.
+- MAP24 (on before this task): old GREEN THEN in 121 (10 years) and NOW in 101 (50 years), from GREEN hung BEFORE
+  in 141.
+
+**The walks (MODE=1).**
+- MAP22: every step of the way as designed is legal under the rule. Old YELLOW in 106 NOW, from YELLOW hung in
+  126, is now checked as an old self. While RED hangs THEN in 121 the checks find old RED NOW in 101; once RED is
+  taken from 121, 101 is empty again.
+- MAP21: the RED and BLUE steps are legal (old RED NOW in 108 from RED in 128, old BLUE NOW in 103 from BLUE in
+  123). GREEN hung NOW in 104 is not: 104 now refuses it. That stretch is now the solver's way: GREEN carried
+  straight to the hall THEN; the visit to the dead night room NOW through GREEN in 104 is gone. The walk instead
+  hangs BLUE THEN in 124 (its old self NOW in 104, though 104 takes only the clocked door), takes it back to 123,
+  and has 104 refuse GREEN.
+
+**Bones as steps: the scan.** For each level: the big ones THEN (Mass 1000 or more) by skill, every floor they
+can walk on or be led onto THEN (monster-blocking lines, steps of 24, headroom, doors they open, the times joined
+by portals), and every rise NOW of more than 24 and no more than 48 beside such a floor. For each rise it says
+whether a line blocks the player there anyway, whether the upper side is reached on foot from the lower anyway,
+and what the upper side gives on foot that the lower does not (sectors, things, frames and specials, secrets).
+- *MAP21*: one HellKnight THEN, the lobby's (its ambush, all skills). Every rise harmless: the hall's desk box
+  (40; on top only the desk's panel, which is used from the floor), the vestibule's and the pit's stairs and the
+  heap's steps (on foot anyway), the lobby's reception desk (40) and the cloakroom's counter (48; nothing on top).
+- *MAP22*: 13 big ones THEN (10 HellKnights, 2 Barons and a Mancubus, the bearers; 9 at skill 1, 11 at 2, 13 at
+  3 and up). Harmless: the kiosk's and the PINK store's bars (a line blocks the player; behind them the two
+  secrets), the depot's bench (48 to 96), the theatre's seats (28 and 40), the pit to the stage door's ledge (48;
+  the theatre NOW is reached anyway, by old RED), the museum's cases (40; nothing on them), the museum cellar's
+  crates (48). Not harmless: the depot's gate NOW, 48 over the lane. Bones in the lane NOW would let the player
+  into the depot NOW, YELLOW's far side with its company and the cache's secret, without YELLOW. Mended: the
+  gate's sill NOW is 8 higher, 56 over the lane (32 over the bones). The lane and the depot play as before.
+- *MAP24*: one HellKnight THEN, at the hall's east end (the valve's ambush, skills 3 and up). The sump's broken
+  stair and the hoist bay's stair are on foot anyway. Nothing mended.
+
+**Tests.**
+- MAP22 MODE=1: old RED NOW in 101 from the first tic, and the only old door then; old RED rusted; through it
+  the theatre NOW. A HellKnight killed THEN by script in the lane: its bones NOW a step, solid; the player stands
+  on it and cannot get up into the gate.
+- MAP21 MODE=1: no old door at the start; 104 and 103 NOW the clocked door's only, 124 and 123 not; old RED NOW
+  in 108; BLUE in 124 THEN and old BLUE NOW in 104; GREEN refused at 104 NOW. A HellKnight killed THEN by script
+  where the lobby's knight stands: its bones NOW a step, solid.
+- MAP24 MODE=2: the same step, in the hall.
+- Views: MAP22 MODE=3 ends with old RED in 101 close; MAP21 MODE=3 ends with the corridor's south end NOW and old
+  BLUE in 104 close.
+
+**What reads badly.** (filled in below, from the views)

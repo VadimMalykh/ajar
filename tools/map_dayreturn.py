@@ -69,7 +69,8 @@ m = Map()
 OFF = (0, 12288)                    # THEN is NOW shifted by this: the NOW theatre (to y -2464) and the THEN theatre
                                     # (from y 7552) lie either side of the half (6144 + AT's y)
 AT = (0, -200)                      # the AjarThen thing, in the square NOW
-t = Times(m, off=OFF, at=AT)
+t = Times(m, off=OFF, at=AT, old=True)      # a door left hanging: the old door rule (2026-11-28, PLAN.md, "The two
+                                            # laws in MAP21, MAP22 and MAP24"): RED hung THEN in 121 is old RED NOW in 101
 if ten.LOOK:
     import gfx_square
     m.align |= gfx_square.ALIGNED
@@ -367,8 +368,10 @@ for c in t.copies:
         feats.append((FITTERS, dict(ftex="AJWOOD", side="AJWOOD", floor=D + 40)))
     ajarmap.fitted(S, (-512, 192 + DY, 512, 640 + DY), feats, floor=D, light=DAY if c.then else NIGHT,
                    ftex="AJQOC" if ten.LOOK else "AJSTEEL", **OPEN)
-    # the gate: out to the lane behind the bus, a step down, and never in
-    ajarmap.opening(S, (432, 192 + DY), (496, 192 + DY), (0, -1), D, thick=96)
+    # the gate: out to the lane behind the bus, a step down, and never in. NOW its sill is 8 higher, 56 over the
+    # lane: with bones as steps (kennel.zs), a big one killed THEN in the lane is a step 24 high NOW, and 48 from
+    # it would let the player into the depot NOW (its cache a secret) without YELLOW (2026-11-28, tools/stepscan.py)
+    ajarmap.opening(S, (432, 192 + DY), (496, 192 + DY), (0, -1), D if c.then else D + 8, thick=96)
     for a, b in (((-32, 192 + DY), (32, 192 + DY)), ((432, 192 + DY), (448, 192 + DY)), ((448, 192 + DY), (496, 192 + DY))):
         over(S, a, b, BRICK)
     S.line((432, 448), (496, 448), lower=BRICK, upper="AJTRIM")

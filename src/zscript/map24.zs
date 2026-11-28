@@ -58,6 +58,40 @@ class LeftHangingTest : EventHandler
 	AjarHandler h;
 	AjarThenHandler th;
 	AjarDoor clocked, shadow, ten, tenShadow, green;
+	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
+	// killed THEN by script, and its bones NOW a step, solid
+	Actor bigOne;
+	AjarKennelStep StepAt(Vector2 p)
+	{
+		let it = ThinkerIterator.Create("AjarKennelStep");
+		AjarKennelStep s;
+		while (s = AjarKennelStep(it.Next())) if ((s.pos.xy - p).Length() < 2) return s;
+		return null;
+	}
+	string StepInfo(AjarKennelStep s)
+	{
+		if (!s) return "no step";
+		string who = s.bones && s.bones.who ? "" .. s.bones.who.GetClassName() : "nothing";
+		return String.Format("step at (%.0f,%.0f,%.0f), radius %.0f, height %.0f, solid %d, the bones of a %s", s.pos.x, s.pos.y, s.pos.z, s.radius, s.height, s.bSolid, who);
+	}
+	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
+	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
+	void KillThen(double x, double y)
+	{
+		Vector2 p = (x, y + OFF);
+		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
+	}
+	// its body THEN and its bones NOW gone again (the step goes with its bones)
+	void ClearBones()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(it.Next())) if (c.who == bigOne) gone.Push(c);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+		if (bigOne) { bigOne.ClearCounters(); bigOne.Destroy(); }
+	}
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP24"; }
 
@@ -418,6 +452,9 @@ class LeftHangingTest : EventHandler
 			Check("causesAtTheStart", Cause(MOUTH).setting == 1 && Cause(HOIST).setting == 0 && Cause(VALVE).setting == 0 && FZ(2240, 448) == 16 && FZ(2240, OFF + 448) == 16 && FZ(2240, 2 * OFF + 448) == 16,
 				MouthInfo() .. String.Format("; landing %.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		}
+		// bones as steps: a HellKnight killed THEN in the hall (where the valve's knight comes); its bones NOW a step
+		if (At()) KillThen(1300, 200);
+		if (Seg(10) && tt == 9) { let s = StepAt((1300, 200)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); }
 		// rusted, NOW and THEN
 		if (At()) Use(mo, 320, 870, 90);
 		if (At()) Check("rustedNow", Said("Rusted to its frame.") && !h.carried, h.said);
