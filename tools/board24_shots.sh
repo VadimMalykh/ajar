@@ -6,7 +6,9 @@
 # look's textures, flats and sprites in build/board24/tex_<n>/ with their sheet build/board24/tex_sheet_<n>.jpg.
 #   AJAR_QUICK=1 AJAR_LOOK24=1 AJAR_OUT=build/look1.pk3 ./build.sh
 #   flock build/.disklock tools/board24_shots.sh 1 build/look1.pk3       (0 and the plain package: the plain level;
-#                                                                          mix: the picks, textures of all three)
+#                                                                          mix: the game's own build, look24.MIX, as
+#                                                                          chosen: into look4/, textures of all four)
+#   AJAR_QUICK=1 AJAR_OUT=build/mix.pk3 ./build.sh; tools/board24_shots.sh mix build/mix.pk3
 # FROM=dir: the screenshots of a tour already run (Screenshot_*.png in dir).
 # build/board24 may be a link to a folder off the /data disk (the scratchpad): it is mounted by its real path.
 #
@@ -27,7 +29,7 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 n="$1"; pk3="$2"
 [ "$n" = mix ] && n=4
-P="$n"; [ "$n" = 4 ] && P="[123]"
+P="$n"; [ "$n" = 4 ] && P="[1234]"
 mkdir -p build/board24
 B="$(readlink -f build/board24)"
 raw="$B/raw_$n"

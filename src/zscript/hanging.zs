@@ -1,6 +1,7 @@
-// MAP24's decor (tools/look24.py places them, tools/gfx_look24_<n>.py paints them): sprites in one of three looks,
-// args[0] the look (1 The Proving House, 2 The Long Watch, 3 The Exposure Station), args[1] the time (0 NOW, 1 THEN,
-// 2 BEFORE). Frames A, B, C (BEFORE, THEN, NOW) in look 1, D, E, F in look 2, G, H, I in look 3. Not solid, not
+// MAP24's decor (tools/look24.py places them, tools/gfx_look24_<n>.py paints them): sprites in one of four looks,
+// args[0] the look (1 The Proving House, 2 The Long Watch, 3 The Exposure Station, 4 The Institute), args[1] the time
+// (0 NOW, 1 THEN, 2 BEFORE). Frames A, B, C (BEFORE, THEN, NOW) in look 1, D, E, F in look 2, G, H, I in look 3,
+// J, K, L in look 4 (it has no BEFORE: J is never drawn). Not solid, not
 // shot, no tid, counted for nothing: the level plays as without them. Only a look's build places them.
 class AjarHangingDecor : Actor
 {
@@ -16,7 +17,7 @@ class AjarHangingDecor : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		frame = (clamp(args[0], 1, 3) - 1) * 3 + (2 - clamp(args[1], 0, 2));
+		frame = (clamp(args[0], 1, 4) - 1) * 3 + (2 - clamp(args[1], 0, 2));
 	}
 }
 

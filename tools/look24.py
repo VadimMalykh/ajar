@@ -1,12 +1,18 @@
 """MAP24's looks, the map's side (PLAN.md, "Look: MAP24, the endurance wing"). tools/map_lefthanging.py calls
 dress() at its end, once every thing of the map is placed: AJAR_LOOK24 unset (or "mix") the table MIX below
-(Vadim's picks, group by group; None until he chooses: the plain level); 1, 2, 3 one look for every group (the
-look board's builds); 0 the plain level, and this file is not imported.
+(Vadim's choice, group by group and time by time); 1, 2, 3 one look for every group at every time (the look board's
+builds); 4 look 4 for every group THEN and NOW, BEFORE the plain level; 0 the plain level, and this file is not
+imported.
 
 The art is tools/gfx_look24.py (the slots, shared) and tools/gfx_look24_<n>.py (each look's painters). This file
 says which slot each surface of the map wears, where the pictures hang and where the decor things stand: the same
 for every look. A look goes by place and time: each sector belongs to a group by its box (NOW's coordinates) and
-its time (NOW, THEN = NOW + (0, 8192), BEFORE = NOW + (0, 16384)) and wears that group's look.
+its time (NOW, THEN = NOW + (0, 8192), BEFORE = NOW + (0, 16384)) and wears that group's look at that time.
+
+Two looks paint no walls: 0 (the group at that time exactly as the plain level has it: no walls, no pictures, no
+things) and 4, "The Institute" (THEN and NOW only: the walls and flats stay the plain level's, MAP11's; pictures and
+things are look 4's). A picture whose place keeps the plain wall is painted over that wall as the plain level lays
+it there (the hook finds its texture, its column and its rows: `plain_under`).
 
 The rule: nothing moves. A look changes wall textures and offsets, flats, hangs pictures on pieces cut out of walls
 (a line split, never a new sector; the uppers over frames and mouths count as walls), and appends decor things
@@ -33,10 +39,23 @@ import gfx_look24 as G
 from power33 import _dot, _line_key, oriented
 
 GROUPS = ("site", "lobby", "hall", "water", "stores", "plates", "things")
-# MAP24's look as Vadim picks it from the look board, group -> look (1 The Proving House, 2 The Long Watch, 3 The
-# Exposure Station). None until he chooses: the plain level. A choice is this line, e.g.
-# MIX = dict(site=1, lobby=1, hall=1, water=1, stores=1, plates=1, things=1)
-MIX = None
+TIMES = (G.BEFORE, G.THEN, G.NOW)
+PAINTED = (1, 2, 3)                          # the looks that paint walls and flats
+# MAP24's look as Vadim chose it (2026-11-28, PLAN.md "Look: MAP24, the endurance wing"): for each group the look it
+# wears BEFORE, THEN and NOW. 1 The Proving House, 2 The Long Watch, 3 The Exposure Station, 4 The Institute (THEN
+# and NOW only: the plain level's MAP11 walls with MAP21's Lamps and Reels on them), 0 the group at that time as the
+# plain level has it. A change of mind is a change of this table. The site is there only BEFORE; the lobby, the hall
+# and the water only THEN and NOW; the stores (the cellar BEFORE), the plates and the things at all three times. A
+# number at a time a group is not there is not used.
+MIX = {           # BEFORE  THEN  NOW
+    "site":         (2,      4,    4),
+    "lobby":        (2,      4,    4),
+    "hall":         (2,      4,    4),
+    "water":        (2,      4,    4),
+    "stores":       (2,      4,    4),
+    "plates":       (2,      4,    4),
+    "things":       (2,      4,    4),
+}
 
 DECOR_T = dict(watcher=20210, heap=20211, barrow=20212)      # hanging.zs: AjarHangingWatcher, ...Heap, ...Barrow
 TCODE = {G.NOW: 0, G.THEN: 1, G.BEFORE: 2}                   # a decor thing's args[1] (ajarthen's NOW, THEN, BEFORE)
@@ -47,13 +66,13 @@ HS_X = 1536                                  # the hall's south wall from here e
 
 
 def setting():
-    """AJAR_LOOK24: "mix" (unset or mix: the picks; the plain level while MIX is None), 0, 1, 2 or 3."""
+    """AJAR_LOOK24: "mix" (unset or mix: the table MIX), 0, 1, 2, 3 or 4."""
     v = (os.environ.get("AJAR_LOOK24") or "mix").strip()
     if v == "0":
         return 0
     if v == "mix":
         return "mix"
-    assert v in ("1", "2", "3"), f"AJAR_LOOK24={v}: unset, mix, 0, 1, 2 or 3"
+    assert v in ("1", "2", "3", "4"), f"AJAR_LOOK24={v}: unset, mix, 0, 1, 2, 3 or 4"
     return int(v)
 
 
@@ -72,7 +91,15 @@ class Look:
 
     def __init__(self, n):
         self.n = n
-        self.looks = dict(MIX) if n == "mix" else {g: n for g in GROUPS}
+        if n == "mix":
+            self.looks = {g: dict(zip(TIMES, MIX[g])) for g in GROUPS}
+        elif n == 4:
+            self.looks = {g: {G.BEFORE: 0, G.THEN: 4, G.NOW: 4} for g in GROUPS}
+        else:
+            self.looks = {g: {t: n for t in TIMES} for g in GROUPS}
+        for g, by in self.looks.items():
+            assert set(by) == set(TIMES) and all(k in (0, 1, 2, 3, 4) for k in by.values()), (g, by)
+            assert by[G.BEFORE] != 4, f"{g}: look 4 has no BEFORE"
         self.tex = {}                 # name -> spec
         self.keys = {}
         self.count = {}
@@ -82,8 +109,14 @@ class Look:
         self.problems = []
         self.collect = False
 
+    def at(self, group, time):
+        return self.looks[group][time]
+
     def wall(self, group, slot, time, **params):
-        lk = self.looks[group]
+        """The look's texture for the slot; None where the group keeps the plain level's walls at that time."""
+        lk = self.at(group, time)
+        if lk not in PAINTED:
+            return None
         key = ("wall", lk, slot, time, tuple(sorted(params.items())))
         if key not in self.keys:
             assert slot in G.SLOTS, slot
@@ -98,18 +131,24 @@ class Look:
 
     def flat(self, group, slot, time):
         assert slot in G.FLATS and G.FLATS[slot]["group"] == group, (slot, group)
-        lk = self.looks[group]
+        lk = self.at(group, time)
+        if lk not in PAINTED:
+            return None
         name = f"AJ4{lk}{slot}{time}"
         self.flats[name] = (lk, slot, time)
         return name
 
     def pic(self, kind, time, w, base, **params):
+        """A picture of the plates' look at that time (None for look 0) over the wall `base` (a look's texture, or
+        None: the plain level's wall there, found by the hook)."""
         assert kind in G.PICTURES, kind
-        lk = self.looks["plates"]
+        lk = self.at("plates", time)
+        if lk == 0:
+            return None
         i = self.count[(lk, "P", time)] = self.count.get((lk, "P", time), -1) + 1
         name = f"AJ4{lk}P{B36[i // 36]}{B36[i % 36]}{time}"
         self.tex[name] = dict(kind="pic", look=lk, pic=kind, time=time, w=w, base=base, params=params, lo=1e9,
-                              hi=-1e9, shift=0, force=self.tex[base].get("force"))
+                              hi=-1e9, shift=0, force=self.tex[base].get("force") if base else None)
         return name
 
 
@@ -184,7 +223,7 @@ def apply(S, n):
         p = polys[i]
         return (min(q[0] for q in p), min(q[1] for q in p) - d, max(q[0] for q in p), max(q[1] for q in p) - d)
 
-    D = dict(info={}, walls=set())
+    D = dict(info={}, walls=set(), plain=set())
 
     def look_tex(v):
         return isinstance(v, str) and v.startswith("AJI")
@@ -195,13 +234,16 @@ def apply(S, n):
         ceiling the flats `ftex`, `ctex`; only where it wears MAP11's look (or FLAT10, or TANROCK2 with `rock`)."""
         t = time_of(i)
         s = secs[i]
+        if L.at(group, t) not in PAINTED:                               # the plain level's walls and flats
+            D["plain"].add(i)
+            return
         if wall and (look_tex(s["wall"]) or (rock and s["wall"] == "TANROCK2")):
             if kind == "plain":                                         # (the others: the hook, side by side)
                 s["wall"] = L.wall(group, wall, t, **params)
             D["walls"].add(i)
         if side and look_tex(s["side"]):
             g, sl, pr = side if isinstance(side, tuple) else (group, side, params)
-            s["side"] = L.wall(g, sl, t, **pr)
+            s["side"] = L.wall(g, sl, t, **pr) or s["side"]
         if ftex and (look_tex(s["ftex"]) or s["ftex"] == "FLAT10"):
             s["ftex"] = L.flat(group, ftex, t)
         if ctex and look_tex(s["ctex"]):
@@ -249,6 +291,8 @@ def apply(S, n):
     # the hall's walls cut so that each piece holds at most one stanchion; the strongroom's wall from HS_X east
     P, s0, sw = STANCHION
     for dy in (0, OFF):
+        if L.at("hall", G.NOW if dy == 0 else G.THEN) not in PAINTED:
+            continue
         for y in (S.HALL[1], S.HALL[3]):
             for k in range(-2, 12):
                 x = P * k + s0 - 2
@@ -272,15 +316,20 @@ def apply(S, n):
             tx["lo"], tx["hi"] = min(tx["lo"], tx["force"][0]), max(tx["hi"], tx["force"][1])
         tx["z0"], tx["H"] = int(math.ceil(tx["hi"])), int(math.ceil(tx["hi"]) - math.floor(tx["lo"]))
     for name, tx in L.tex.items():          # a picture is painted on its wall's texture: that texture's heights
-        if tx["kind"] == "pic":
+        if tx["kind"] == "pic" and tx["base"] is None:                  # or the plain level's wall where it hangs
+            if not tx.get("plain"):
+                L.problems.append(f"{name}: no plain wall found under it")
+                continue
+            tx["basespec"] = dict(plain=True, **tx["plain"])
+        elif tx["kind"] == "pic":
             b = L.tex[tx["base"]]
             tx["basespec"] = dict(slot=b["slot"], W=b["W"], params=b["params"], look=b["look"], time=b["time"])
     m.parts()                               # once more as the build lays it: the heights and MAP11's walls checked
     L.problems += [f"the face {fc['name']} on {fc['P0']}-{fc['P1']} ({fc['part']}) is on no line"
                    for fc in L.faces if not fc.get("used")]
     assert not L.problems, L.problems[:8]
-    what = (f"the mix ({', '.join(f'{g} {k}' for g, k in L.looks.items())})" if n == "mix"
-            else f"the look {n} ({G.NAMES.get(n, '?')})")
+    what = (f"the mix ({', '.join(f'{g} ' + '/'.join(str(by[t]) for t in TIMES) for g, by in L.looks.items())}, "
+            f"BEFORE/THEN/NOW)" if n == "mix" else f"the look {n} ({G.NAMES.get(n, '?')})")
     S.MEASURE = getattr(S, "MEASURE", []) + [
         f"MAP24: {what}: {sum(1 for t in L.tex.values() if t['kind'] == 'wall')} wall textures, "
         f"{sum(1 for t in L.tex.values() if t['kind'] == 'pic')} pictures and plates, {len(L.flats)} flats, "
@@ -298,6 +347,8 @@ def hang(S, L, D):
     N, T, Bf = G.NOW, G.THEN, G.BEFORE
 
     def shift_of(P0, P1, base):
+        if base is None:                                                # the plain wall: the hook finds it
+            return 0
         d = (P1[0] - P0[0], P1[1] - P0[1])
         ln = math.hypot(*d)
         return int(round((P0[0] * d[0] + P0[1] * d[1]) / ln)) % L.tex[base]["W"]
@@ -307,6 +358,8 @@ def hang(S, L, D):
         P0, P1 = oriented((a[0], a[1] + dy), (b[0], b[1] + dy), out)
         w = int(round(math.hypot(P1[0] - P0[0], P1[1] - P0[1])))
         name = L.pic(kind, time, w, base, **params)
+        if name is None:                                                # look 0: nothing hangs
+            return None
         L.tex[name]["shift"] = shift_of(P0, P1, base)
         if cut:
             m.cut(P0, P1)
@@ -399,9 +452,11 @@ def decor(S, L):
     m = S.m
     OFF = S.OFF[1]
     DY = {G.NOW: 0, G.THEN: OFF, G.BEFORE: 2 * OFF}
-    lk = L.looks["things"]
     for kind, x, y, times in SPOTS:
         for t in times:
+            lk = L.at("things", t)
+            if lk == 0 or (kind, t) in G.NO_THING.get(lk, ()):            # (look 4 NOW: MAP21's sprites leave nothing)
+                continue
             L.sprites.add((kind, lk, t))
             m.thing(x, y + DY[t], DECOR_T[kind], angle=0, args=(lk, TCODE[t]))
             NOTES.append(f"thing {kind} {dict(B='BEFORE', T='THEN', N='NOW')[t]} at {(x, y)} (NOW's)")
@@ -410,6 +465,33 @@ def decor(S, L):
 # =============================================================================================================
 # THE HOOK
 # =============================================================================================================
+def plain_under(sd, key, part, ld, F, Bk, t1):
+    """The plain level's wall on the side sd's part (before a picture takes it), as a picture painted over it needs
+    it: its texture (MAP11's AJI<part><look>; the level's notice AJLHN0 is MAP11's LA of look 2 under a card), the
+    column of that 64 at the face's start (t1 back from this side's start) and the height of its row 0 (Doom's
+    pegging, the side's offsets)."""
+    import gfx_institute as GI
+    import gfx_lefthanging as LH
+    nm, extra = sd.get(key), 0
+    if nm == LH.NOTICE:
+        nm, extra = f"AJI{LH.PART}{LH.LOOK}", LH.SHIFT
+    if not (isinstance(nm, str) and len(nm) == 6 and nm.startswith("AJI") and nm[5] in "123" and nm[3:5] in GI.WALLS):
+        return dict(bad=nm)
+    if any(k.startswith("scale") for k in sd):
+        return dict(bad=f"{nm} scaled")
+    pt, look = nm[3:5], int(nm[5])
+    Hp = GI.HEIGHT.get(pt, 256)
+    offx = float(sd.get("offsetx", 0)) + float(sd.get("offsetx_" + part, 0))
+    offy = float(sd.get("offsety", 0)) + float(sd.get("offsety_" + part, 0))
+    if part == "mid":
+        anchor = F["floor"] + Hp if ld.get("dontpegbottom") else F["ceil"]
+    elif part == "top":
+        anchor = F["ceil"] if ld.get("dontpegtop") else Bk["ceil"] + Hp
+    else:
+        anchor = F["ceil"] if ld.get("dontpegbottom") else Bk["floor"]
+    return dict(tex=nm, part=pt, look=look, Hp=Hp, zp=anchor + offy, col0=int(round(extra + offx - t1)) % 64)
+
+
 def make_hook(S, L, D):
     """udmf's line hook: each side's texture by its room (the yards' faces by what stands behind them, the dig's
     and the pit's by what stands over them, the hall's by its stanchions), the uppers over frames, mouths and
@@ -424,7 +506,7 @@ def make_hook(S, L, D):
     index = {}
     for fc in L.faces:
         index.setdefault(_line_key(fc["P0"], fc["P1"]), []).append(fc)
-    info, walls = D["info"], D["walls"]
+    info, walls, plain = D["info"], D["walls"], D["plain"]
     frame_piers, brass_pier = piers(S)
 
     def find(p, q, part):
@@ -509,6 +591,15 @@ def make_hook(S, L, D):
                 name = sd.get(key)
                 fc, t1 = find(p, q, part)
                 if fc is not None and (Bk is None) == (part == "mid"):
+                    pt = L.tex[fc["name"]]
+                    if pt["base"] is None:                              # painted over the plain wall: which, where
+                        rec = plain_under(sd, key, part, ld, F, Bk, t1)
+                        if "bad" in rec:
+                            L.problems.append(f"{fc['name']} hangs on {rec['bad']} at {p}-{q}: no plain wall to paint")
+                        elif pt.get("plain") is None and L.collect:
+                            pt["plain"] = rec
+                        elif pt.get("plain") != rec:
+                            L.problems.append(f"{fc['name']}: its pieces' walls differ: {pt.get('plain')} / {rec}")
                     name = sd[key] = fc["name"]
                     fc["used"] = True
                     u = t1 % fc["w"]
@@ -530,7 +621,7 @@ def make_hook(S, L, D):
                         continue
                     lo, hi = F["floor"], Bk["floor"]
                 if tx is None:
-                    if name and name.startswith("AJI") and not L.collect:
+                    if name and name.startswith("AJI") and not L.collect and f not in plain:
                         L.problems.append(f"MAP11's {name} left on {p}-{q} ({part})")
                     continue
                 d = (q[0] - p[0], q[1] - p[1])

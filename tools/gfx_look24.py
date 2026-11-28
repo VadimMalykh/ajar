@@ -2,8 +2,10 @@
 tools/look24.py). Three answers to "what wears a door out", so what the wing is for:
 
   1 "The Proving House"     machines open and shut the doors and count (tools/gfx_look24_1.py)
-  2 "The Long Watch"        years: nobody touches the doors; clerks watch and write (tools/gfx_look24_2.py, to come)
-  3 "The Exposure Station"  weather: rain, frost, sun and salt on a timetable (tools/gfx_look24_3.py, to come)
+  2 "The Long Watch"        years: nobody touches the doors; clerks watch and write (tools/gfx_look24_2.py)
+  3 "The Exposure Station"  weather: rain, frost, sun and salt on a timetable (tools/gfx_look24_3.py)
+  4 "The Institute"         THEN and NOW only: the plain level's (MAP11's) walls not repainted, MAP21's apparatus
+                            look 1 "Lamps and Reels" on them (tools/gfx_look24_4.py; WALLS and FLATS empty)
 
 The wing at three times: BEFORE (the 1950s: its ground an open site, a courtyard inside the Institute, the frames
 standing in the open in their piers), THEN (ten years later: the wing built round them and working), NOW (forty
@@ -14,14 +16,17 @@ years after THEN: the ruin of the same rooms). A look is one module, art only, t
            on every wall of a place. Parameters: SLOTS[slot]["params"].
   FLATS    {slot: painter(time) -> Img}        64 square, or FLATS[slot]["size"].
   PICTURES {kind: painter(w, spec, time)}      w is the wall it hangs on, already painted (in the look of the place
-           it hangs in); the painter draws the picture over it. spec: the picture's parameters (PICTURES[kind]),
+           it hangs in, or the plain level's wall there where the place keeps it); the painter draws the picture
+           over it. w.canvas(ztop, H, clean=False) gives the same wall at other heights (an Img, row y at the height
+           ztop - y; clean: MAP11's wall without its wear, for a ghost). spec: the picture's parameters (PICTURES[kind]),
            "w" its width, "z" the height its place gives (a frame's head, a floor), z0 and H as walls'.
   SPRITES  {kind: painter(time) -> (Img, grab)} the decor things (transparent ground; grab: the foot's middle).
 
 `time` is BEFORE ("B": light 240, a site under the sky, new), THEN ("T": light about 216, whole and working) or NOW
 ("N": light about 120, the same surface forty years on: paint it so that it still reads at 120). Names: walls
 AJ4<look><slot><time><v>, flats AJ4<look><slot><time>, pictures AJ4<look>P<nn><time>, sprites AJ47 (watcher),
-AJ48 (heap), AJ49 (barrow), frame A..I = look 1 BEFORE, THEN, NOW, look 2 BEFORE, ... A look missing (no
+AJ48 (heap), AJ49 (barrow), frame A..L = look 1 BEFORE, THEN, NOW, look 2 BEFORE, ... (NO_THING: a kind a look
+leaves out at a time). A look missing (no
 gfx_look24_<n>.py yet) is drawn with look 1's art under its own names (said in the build). To add a look: write
 tools/gfx_look24_<n>.py with the four tables (gfx_look24_1.py is the model), build it with
 AJAR_QUICK=1 AJAR_LOOK24=<n> AJAR_OUT=build/look<n>.pk3 ./build.sh and shoot it with
@@ -38,12 +43,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 from gfx import Img                                         # noqa: E402
 from gfx_power import Wall, flat, h32, jit, mix, shade, text_width     # noqa: E402,F401  (the letters too)
 
-NAMES = {1: "The Proving House", 2: "The Long Watch", 3: "The Exposure Station"}
-LOOKS = (1, 2, 3)
+NAMES = {1: "The Proving House", 2: "The Long Watch", 3: "The Exposure Station", 4: "The Institute"}
+LOOKS = (1, 2, 3, 4)
 BEFORE, THEN, NOW = "B", "T", "N"
 TIMES = (BEFORE, THEN, NOW)
 WHEN = {0: NOW, 1: THEN, 2: BEFORE}         # ajarthen's numbers (NOW 0, THEN 1, BEFORE 2) to these
 FRAME_OF_TIME = {BEFORE: 0, THEN: 1, NOW: 2}
+NO_THING = {4: {("heap", NOW), ("barrow", NOW)}}      # look 4 NOW: MAP21's rule, a sprite leaves nothing
 
 # --- the wall slots: what each one is, where, its period along the wall, its parameters; `force`: heights it
 # must cover (a surface that moves) ----------------------------------------------------------------------------
@@ -146,7 +152,7 @@ SPRITES = {
 # === shared helpers ==========================================================================================
 def frame_of(look, time):
     """The sprite frame of a look at a time (hanging.zs: AjarHangingDecor)."""
-    return "ABCDEFGHI"[(look - 1) * 3 + FRAME_OF_TIME[time]]
+    return "ABCDEFGHIJKL"[(look - 1) * 3 + FRAME_OF_TIME[time]]
 
 
 def lines_height(scales, gap=3):
@@ -252,13 +258,48 @@ def wall_image(look, spec, w=None, H=None, z0=None, shift=0):
     return out
 
 
+_PLAIN = {}
+
+
+def plain_texture(look, part, clean=False):
+    """MAP11's wall (gfx_institute), as the plain level shows it; clean: without what time did to it
+    (gfx_longrun.clean_wall, MAP21's ghosts)."""
+    key = (look, part, clean)
+    if key not in _PLAIN:
+        import gfx_institute as GI
+        if clean:
+            import gfx_longrun
+            _PLAIN[key] = gfx_longrun.clean_wall(part, look)
+        else:
+            _PLAIN[key] = GI.wall(look, part)
+    return _PLAIN[key]
+
+
+def plain_wall(b, w, H, z0, clean=False):
+    """The plain level's wall where a picture hangs (b: look24.plain_under's record): row r at z0 - r, column c at
+    b["col0"] + c of its 64."""
+    img = plain_texture(b["look"], b["part"], clean)
+    out = Wall(w, H, z0, b["col0"], 64)
+    for r in range(H):
+        row = int(b["zp"] - (z0 - r)) % img.h
+        src = img.px[row * img.w:(row + 1) * img.w]
+        out.im.px[r * w:(r + 1) * w] = [list(src[(b["col0"] + c) % img.w]) for c in range(w)]
+    return out
+
+
 def picture(look, spec, base_look):
-    """A picture painted by `look` over its wall (spec["basespec"]) painted by `base_look`."""
+    """A picture painted by `look` over its wall (spec["basespec"]) painted by `base_look`, or over the plain
+    level's wall there (basespec["plain"])."""
     b = spec.get("basespec")
-    if b:
-        w = wall_image(base_look, b, spec["w"], spec["H"], spec["z0"], spec["shift"])
-    else:
-        w = Wall(spec["w"], spec["H"], spec["z0"])
+
+    def base(wd, H, z0, clean=False):
+        if b and b.get("plain"):
+            return plain_wall(b, wd, H, z0, clean)
+        if b:
+            return wall_image(base_look, b, wd, H, z0, spec["shift"])
+        return Wall(wd, H, z0)
+    w = base(spec["w"], spec["H"], spec["z0"])
+    w.canvas = lambda ztop, H=256, clean=False: base(spec["w"], H, ztop, clean).im
     look.PICTURES[spec["pic"]](w, spec, spec["time"])
     return w
 
@@ -286,7 +327,7 @@ def make(out, S):
         else:
             b = spec.get("basespec")
             put("textures", nm, picture(mod(spec["look"]), dict(spec, **spec["params"]),
-                                        mod(b["look"]) if b else None).im.png())
+                                        mod(b["look"]) if b and not b.get("plain") else None).im.png())
     for nm, (lk, slot, time) in sorted(L.flats.items()):
         im = mod(lk).FLATS[slot](time)
         size = FLATS[slot].get("size", 64)

@@ -629,9 +629,9 @@ assert r["dmg"] >= 1.6 * r["hp"], budget.line("the level", r, 3)
 
 PUZZLE = puzzle24.PUZZLE24
 
-# THE LOOK (PLAN.md, "Look: MAP24, the endurance wing"): AJAR_LOOK24 unset (or mix) the picks (tools/look24.py, MIX:
-# None until Vadim chooses, and None is the plain level), 1, 2, 3 a look for every group; 0 the plain level, and the
-# look's files are not imported. Last, so that its decor things come after every other thing
+# THE LOOK (PLAN.md, "Look: MAP24, the endurance wing"): AJAR_LOOK24 unset (or mix) Vadim's choice (tools/look24.py,
+# MIX: BEFORE look 2, THEN and NOW look 4), 1, 2, 3 a look for every group, 4 look 4 THEN and NOW; 0 the plain level,
+# and the look's files are not imported. Last, so that its decor things come after every other thing
 import os                                                               # noqa: E402
 if (os.environ.get("AJAR_LOOK24") or "mix").strip() != "0":
     import sys                                                          # noqa: E402

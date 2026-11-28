@@ -94,11 +94,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 <div class="wrap">
   <header>
-    <div class="stamp"><b>Nothing chosen yet</b> &nbsp;MAP24 "Left Hanging" · the endurance wing · captured 28 Nov 2026 · GZDoom</div>
-    <h1>Left Hanging: three looks for the endurance wing</h1>
-    <p>MAP24 is the wing where the institute tested its doors to the end: frames that hung for years, a door clocked through ten years, one through fifty. Today it wears borrowed walls. Here are three looks of its own, each an answer to one question: what wears a door out? Use, years, or weather.</p>
+    <div class="stamp"><b>Chosen 28 Nov 2026: BEFORE look 2, THEN and NOW look 4</b> &nbsp;MAP24 "Left Hanging" · the endurance wing · captured 28 Nov 2026 · GZDoom</div>
+    <h1>Left Hanging: the looks for the endurance wing</h1>
+    <p>MAP24 is the wing where the institute tested its doors to the end: frames that hung for years, a door clocked through ten years, one through fifty. Today it wears borrowed walls. Here are three looks of its own, each an answer to one question: what wears a door out? Use, years, or weather; and a fourth, the Institute as MAP21 shows it.</p>
+    <p><b>Chosen, by time.</b> BEFORE wears look 2, The Long Watch, in every group: the bricklayers' site. THEN and NOW wear look 4, The Institute (as MAP21): the walls, floors and ceilings stay the ones MAP21's rooms have (MAP11's "Thaw" THEN, "Post Box" NOW), and the plates, the instruments and the things on the floor are MAP21's apparatus look, "Lamps and Reels". In every row the first tile, <i>As chosen</i>, is the level as it is now built.</p>
     <p>The wing is seen at three times, as the level is played: BEFORE, the 1950s, an open site in the institute's courtyard with the frames standing free in their piers; THEN, ten years on, the wing built round them and working; NOW, forty years after that, the ruin of the same rooms. Nothing moves between the looks: only wall and floor textures, the pictures on the walls and a few things on the floor change, and the level plays and tests the same.</p>
-    <p class="muted">Pick a look for each group below; rows can be mixed freely. Paste the line near the bottom into the chat. Click a picture to enlarge it. A look not yet photographed shows an empty tile.</p>
+    <p class="muted">The picks below are set to the choice. To change your mind, pick a look for a group BEFORE, or THEN and NOW (look 4 has no BEFORE), and paste the line near the bottom into the chat; rows can be mixed freely. Click a picture to enlarge it. A look not yet photographed shows an empty tile.</p>
   </header>
 
   <section class="stack">
@@ -116,7 +117,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   <section class="sum" id="summary">
     <h2>Your picks</h2>
-    <p class="muted" style="font-size:13.5px">Picks are kept in this browser only; to change the level, pick and paste the line into the chat. Until a choice is made the level stays as it is today.</p>
+    <p class="muted" style="font-size:13.5px">The line below is the choice as built (BEFORE look 2, THEN and NOW look 4). Picks you change are kept in this browser only; to change the level, pick and paste the line into the chat.</p>
     <output id="picksline"></output>
     <div class="row"><button type="button" class="copy" id="copy">Copy</button><span class="muted" id="copied" style="font-size:13px" role="status"></span></div>
   </section>
@@ -128,11 +129,16 @@ const VIEWS = [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, 17, 18, 19, 20, 22, 23, 2
   40, 42, 44, 45, 46, 47, 48, 50, 51, 52, 53, 54, 57, 58, 60, 62, 64, 65, 66, 68, 70, 74, 75, 76, 78, 79, 80, 81];
 // The swatches, tex/AJ4<look><slot><time><v>.png (also copied by tools/board24_page.sh)
 const SW = ["SBB0", "SPB0", "LWT0", "TWT0", "HWT3", "WWT0", "UWT0", "HWN3"];
+// look 4 paints no walls: its swatches are pictures, tex/AJ44<these>.png (the notice, record A, the plan, the gauge
+// board and the newspaper THEN; record A, the plan and the newspaper NOW, their ghosts)
+const SW4 = ["P00T", "P05T", "P07T", "P0DT", "P0GT", "P05N", "P07N", "P0FN"];
+const SWCAP4 = "THEN the notice, a record, the plan, the gauge board, the newspaper; NOW the record's, the plan's and the newspaper's ghosts";
 const SWCAP = "BEFORE the neighbours and a pier; THEN the lobby, the test room, the hall, the pump bay and the store; the hall forty years on";
 const LOOKS = [
   ["1", "The Proving House", "Use. Machines open and shut the doors and count. Dove-grey machine enamel, off-white painted brick over a grey dado, safety yellow, black laminate plates with white letters, drum counters, chequer plate. BEFORE a clean building site in stock brick and fresh concrete; NOW the enamel flaked to plaster and brick, the yellow faded, the counters stopped."],
   ["2", "The Long Watch", "Years. Nobody touches the doors; clerks watch them and write it down, year after year. Dark oak panelling, cream distemper, brass plates, oxblood iron, glazed cases of ledgers, a ledger page under glass that counts the days, red quarry tile. BEFORE a bricklayers' site in red brick and timber shoring on trodden clay, a clerk's table set up in the open; NOW the panels split to the brick, the brass dull, the paper foxed, the record stopped."],
-  ["3", "The Exposure Station", "Weather. Rain, frost, sun and salt on a timetable, turned on the doors. Cream enamel panels with portholes, quilted aluminium under heat lamps and a spray bar, cork and studded rubber, galvanised tank plates, white enamel plates with an orange stripe, a barograph that draws the days. BEFORE an exposure field of white posts on mown turf with weather screens on legs; NOW the panels fallen to studs and wool, the enamel chipped, the paper run out."]];
+  ["3", "The Exposure Station", "Weather. Rain, frost, sun and salt on a timetable, turned on the doors. Cream enamel panels with portholes, quilted aluminium under heat lamps and a spray bar, cork and studded rubber, galvanised tank plates, white enamel plates with an orange stripe, a barograph that draws the days. BEFORE an exposure field of white posts on mown turf with weather screens on legs; NOW the panels fallen to studs and wool, the enamel chipped, the paper run out."],
+  ["4", "The Institute (as MAP21)", "THEN and NOW only. The rooms are the Institute's own, as in MAP21: MAP11's white perforated panels, ash and pale blue THEN and its oil paint over whitewash, khaki and lino NOW, not repainted. On them MAP21's Lamps and Reels: black legend plates with white letters, the notice as it hangs today with a small A, a counting cabinet in grey-blue and cream enamel with a counter window, tape reels, lamps and white keys, the plan drawn as MAP21's schematic, the gauge board, a wall newspaper and the calendar at the 14th; a tape drive watching frame A, a scope trolley, cases of tapes. NOW the instruments are gone and leave their ghosts on the wall, clean paint in a rim of soot with bolt holes; the plates and the notice stay, dulled and yellowed; the tape drive is a wreck."]];
 // the tour's places (src/zscript/map24.zs PLACES5): [x, y, angle, label, view BEFORE, THEN, NOW] (NOW's coordinates)
 const PLACES = [
   [100, 200, 60, "Yard A: frame 141 with GREEN, pier 142", 0, null, null],
@@ -178,73 +184,82 @@ const PLACES = [
   [450, 200, 30, "A barrow in yard A", 80, null, null],
   [2120, 250, 345, "The hoist bay's heap and barrow", null, 81, null]];
 const PARTS = [
-  {id: "site", name: "The site", cams: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  {id: "site", spans: ["B"], name: "The site", cams: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
    text: "BEFORE only: the institute's courtyard as a building site. The neighbours round it, the old building in the middle, the frames standing free in their piers, the brass pier, the trial pit, the dig and the hoist.",
    asks: ["The frames, their trim, the railings, the hoist's deck and posts and the sky are the level's and stay as they are."]},
-  {id: "lobby", name: "The lobby and the test room", cams: [10, 11, 12],
+  {id: "lobby", spans: ["TN"], name: "The lobby and the test room", cams: [10, 11, 12],
    text: "The start, THEN and NOW: the lobby with frame B, the mouth to the test room, the test room with frame A under its notice.",
    asks: ["NOW the brass door and the night room behind it stay the level's."]},
-  {id: "hall", name: "The hall", cams: [13, 14, 15, 16, 17],
+  {id: "hall", spans: ["TN"], name: "The hall", cams: [13, 14, 15, 16, 17],
    text: "The long hall with bay C, the strongroom's blank wall, the hoist bay with its stair, the stair top and the gallery with the valve's lever.",
    asks: ["NOW is dark at the level's light; the looks do not change any light."]},
-  {id: "water", name: "The wet bay", cams: [18, 19, 20, 21],
+  {id: "water", spans: ["TN"], name: "The wet bay", cams: [18, 19, 20, 21],
    text: "Five steps down off the hall: THEN the dry pump bay, NOW the cistern, which the valve THEN fills 96 deep, to its tide line.",
    asks: ["The water and the bars are the level's."]},
-  {id: "stores", name: "The stores", cams: [22, 23, 24, 25, 26],
+  {id: "stores", spans: ["B", "TN"], name: "The stores", cams: [22, 23, 24, 25, 26],
    text: "The store THEN and its fallen floor NOW (the sump), the strongroom, the sealed store THEN, and BEFORE the old building's cellar.",
    asks: ["The sump's rock stair and ledge are the level's."]},
-  {id: "plates", name: "Plates and signs", cams: [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37],
+  {id: "plates", spans: ["B", "TN"], name: "Plates and signs", cams: [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37],
    text: "The lettering, each plate painted over the wall of its own place: the frames' letters, the notice over frame A, the records, the plan, the wing's name, the signs, the pump's gauges, the valve's and the hoist's plates, the charts.",
    asks: ["All of it is Claude's invention. Say if a line should go or read differently."]},
-  {id: "things", name: "Things on the floor", cams: [38, 39, 40, 41],
+  {id: "things", spans: ["B", "TN"], name: "Things on the floor", cams: [38, 39, 40, 41],
    text: "A few small things, the same places at each time they stand: the instruments that watch frame A, heaps of materials, stores or rubble, and something on wheels. They block nobody.",
    asks: ["The white piles NOW are the level's bones (its steps), not a look's."]}];
 const TIMES = [["BEFORE", "the site, the 1950s"], ["THEN", "the wing at work, ten years on"], ["NOW", "the same spot forty years later"]];
 const pad = n => String(n).padStart(2, "0");
 const lookName = l => LOOKS[+l - 1][1];
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
-  `<div class="look"><h4><span>${n}</span>${name}</h4>
-   <div class="sws" role="img" aria-label="${name}: ${SWCAP}">${SW.map(t =>
+document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) => {
+  const sw = n === "4" ? SW4 : SW, cap = n === "4" ? SWCAP4 : SWCAP;
+  return `<div class="look"><h4><span>${n}</span>${name}</h4>
+   <div class="sws" role="img" aria-label="${name}: ${cap}">${sw.map(t =>
      `<i style="background-image:url(tex/AJ4${n}${t}.png)"></i>`).join("")}</div>
-   <div class="swcap">${SWCAP}</div>
-   <p>${d}</p></div>`).join("");
-// Nothing chosen yet (tools/look24.py MIX is None: the level as it is today)
+   <div class="swcap">${cap}</div>
+   <p>${d}</p></div>`; }).join("");
+// The choice built (tools/look24.py MIX, 28 Nov 2026): every group BEFORE look 2, THEN and NOW look 4. Picks go by
+// time: B (BEFORE: looks 1 to 3) and TN (THEN and NOW: looks 1 to 4), for the times a group has.
+const SPANS = [["B", "BEFORE", ["1", "2", "3"]], ["TN", "THEN and NOW", ["1", "2", "3", "4"]]];
 const CHOSEN = {};
-let picks = {...CHOSEN}, cams = {};
-try { const kept = JSON.parse(localStorage.getItem("map24-picks") || "null"); if (kept && Object.keys(kept).length) picks = kept; } catch (e) {}
-PARTS.forEach(p => cams[p.id] = p.cams[0]);
+PARTS.forEach(p => { CHOSEN[p.id] = {}; p.spans.forEach(k => CHOSEN[p.id][k] = k === "B" ? "2" : "4"); });
+let picks = JSON.parse(JSON.stringify(CHOSEN)), cams = {};
+try { const kept = JSON.parse(localStorage.getItem("map24-picks-bytime") || "null"); if (kept && Object.keys(kept).length) picks = kept; } catch (e) {}
+PARTS.forEach(p => { cams[p.id] = p.cams[0]; picks[p.id] = picks[p.id] || {}; });
 function drawPart(p) {
   const cam = cams[p.id], place = PLACES[cam], label = place[3];
   const camBar = `<div class="cams" role="group" aria-label="Camera, ${p.name}">${p.cams.map(v =>
     `<button type="button" id="cam-${p.id}-${v}" data-part="${p.id}" data-cam="${v}" aria-pressed="${v === cam}">${v + 1}. ${esc(PLACES[v][3])}</button>`).join("")}</div>`;
-  const tile = (l, view, title, when, cls) =>
+  const tile = (l, view, title, num, when, cls) =>
     `<div class="opt${cls}">
        <button type="button" class="shot" aria-label="Enlarge: ${title}, ${when}, ${esc(label)}"><img src="${l}/view_${pad(view)}.jpg" alt="${title}, ${when}: ${esc(label)}" loading="lazy" onerror="this.closest('.opt').classList.add('missing')"><span class="none">Not photographed yet</span></button>
-       <h4>${/^[123]$/.test(l) ? `<span>${l}</span>` : ""}${title}</h4>
+       <h4>${num ? `<span>${num}</span>` : ""}${title}</h4>
      </div>`;
-  const band = (view, [when, note]) => view === null ? "" :
-    `<div class="when"><h3><b>${when}</b> · ${note}</h3><div class="opts">` +
-    ["1", "2", "3"].map(l => tile(l, view, lookName(l), when, picks[p.id] === l ? " chosen" : "")).join("") +
-    tile("0", view, "The level today", when, " plain") + `</div></div>`;
-  document.getElementById("main-" + p.id).innerHTML = camBar + [4, 5, 6].map((k, i) => band(place[k], TIMES[i])).join("");
+  const band = (view, [when, note], k) => {
+    if (view === null) return "";
+    const span = k === 0 ? "B" : "TN", mine = picks[p.id][span];
+    const built = k === 0 ? "2" : "4";
+    return `<div class="when"><h3><b>${when}</b> · ${note}</h3><div class="opts">` +
+      tile("4", view, `As chosen (look ${built}, ${lookName(built)})`, "", when, mine === built ? " chosen" : "") +
+      ["1", "2", "3"].map(l => tile(l, view, lookName(l), l, when, mine === l && l !== built ? " chosen" : "")).join("") +
+      tile("0", view, "The level before the choice", "", when, " plain") + `</div></div>`; };
+  document.getElementById("main-" + p.id).innerHTML = camBar + [4, 5, 6].map((k, i) => band(place[k], TIMES[i], i)).join("");
 }
 function drawPicks(p) {
-  document.getElementById("picks-" + p.id).innerHTML = LOOKS.map(([v, n], i) =>
-    `<button type="button" id="pick-${p.id}-${i}" data-part="${p.id}" data-pick="${i}" aria-pressed="${picks[p.id] === v}">${v}. ${n}</button>`).join("");
+  document.getElementById("picks-" + p.id).innerHTML = SPANS.filter(([k]) => p.spans.includes(k)).map(([k, label, opts]) =>
+    `<div class="picks" role="group" aria-label="Pick for ${p.name}, ${label}"><span class="muted" style="font-size:12.5px;align-self:center;min-width:92px">${label}</span>${opts.map(v =>
+      `<button type="button" id="pick-${p.id}-${k}-${v}" data-part="${p.id}" data-span="${k}" data-pick="${v}" aria-pressed="${picks[p.id][k] === v}">${v}. ${lookName(v)}</button>`).join("")}</div>`).join("");
 }
 function drawSummary() {
-  const line = PARTS.map(p => `${p.id} ${picks[p.id] ? picks[p.id] + " (" + lookName(picks[p.id]) + ")" : "?"}`).join("; ");
+  const line = PARTS.map(p => p.spans.map(k => `${p.id} ${k === "B" ? "BEFORE" : "THEN/NOW"} ${picks[p.id][k] ? picks[p.id][k] + " (" + lookName(picks[p.id][k]) + ")" : "?"}`).join("; ")).join("; ");
   document.getElementById("picksline").textContent = "MAP24 look. " + line + ".";
 }
-function save() { try { localStorage.setItem("map24-picks", JSON.stringify(picks)); } catch (e) {} }
+function save() { try { localStorage.setItem("map24-picks-bytime", JSON.stringify(picks)); } catch (e) {} }
 document.getElementById("parts").innerHTML = PARTS.map(p =>
   `<article class="part" id="${p.id}">
      <div class="side">
        <h2>${p.name}</h2>
        <p>${p.text}</p>
        ${p.asks.length ? `<ul>${p.asks.map(a => `<li>${a}</li>`).join("")}</ul>` : ""}
-       <h3>Your pick</h3><div class="picks" id="picks-${p.id}" role="group" aria-label="Pick for ${p.name}"></div>
+       <h3>Your pick, by time</h3><div class="stack" style="gap:8px" id="picks-${p.id}"></div>
      </div>
      <div class="main" id="main-${p.id}"></div>
    </article>`).join("");
@@ -261,11 +276,11 @@ document.getElementById("parts").addEventListener("click", e => {
     drawPart(p);
     document.getElementById(`cam-${p.id}-${b.dataset.cam}`).focus();
   } else if (b.dataset.pick !== undefined) {
-    const v = LOOKS[+b.dataset.pick][0];
-    if (picks[p.id] === v) delete picks[p.id]; else picks[p.id] = v;
+    const k = b.dataset.span, v = b.dataset.pick;
+    if (picks[p.id][k] === v) delete picks[p.id][k]; else picks[p.id][k] = v;
     save();
     drawPart(p); drawPicks(p); drawSummary();
-    document.getElementById(`pick-${p.id}-${b.dataset.pick}`).focus();
+    document.getElementById(`pick-${p.id}-${k}-${v}`).focus();
   }
 });
 document.getElementById("copy").addEventListener("click", () => {
