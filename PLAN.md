@@ -24345,7 +24345,8 @@ build, BEFORE look 2, THEN and NOW look 4), then looks 1, 2, 3 and the level bef
 go by time (BEFORE: 1 to 3; THEN and NOW: 1 to 4, for the times a group has) and are preset to the choice, so
 that a later change of mind is picked and pasted as before. `tools/board24_shots.sh mix build/mix.pk3` shoots the
 game's own build into `build/board24/look4/` (sheet `sheet_look4.jpg`, its textures in `tex_4/` and
-`tex_sheet_4.jpg`); `tools/board24_page.sh <outdir>` copies `0/` to `4/` and the swatches.
+`tex_sheet_4.jpg`); `tools/board24_page.sh <outdir>` copies `0/` to `4/` and the swatches (308 files: 55 views a
+folder, 32 swatches, the page).
 
 ### Checks of the choice (2026-11-28, quick builds)
 
