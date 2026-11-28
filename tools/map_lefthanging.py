@@ -41,10 +41,11 @@ Places (NOW's coordinates; x east, y north):
   strongroom (1536, -512, 2048, -16): no way in but frame 104 / 124 in its south
            wall. NOW key 1 and the plasma rifle; THEN the megasphere (a secret)
   hoist bay (2048, 0, 2432, 384) off the hall's east end: a stair up to its top
-           (2048, 384, 2176, 512) at 128, the hoist's shaft (2176, 384, 2304, 512),
+           (2048, 384, 2176, 512) at 80, the hoist's shaft (2176, 384, 2304, 512),
            the gallery (2304, 384, 2560, 704) at 128 beyond it. The landing in the
-           shaft is up (128) THEN and NOW only while the hoist was left up BEFORE;
-           down is a drop. THEN the valve's lever on the gallery's east wall; NOW
+           shaft is up (104: two steps of 24, top to deck to gallery) THEN and NOW
+           only while the hoist was left up BEFORE; down (16) the gallery is 48 over
+           the stair's top across the shaft, and the way back a drop. THEN the valve's lever on the gallery's east wall; NOW
            the rocket launcher (a secret)
   the site BEFORE: yard A (-192, -384, 1024, 1216) with frame 141 standing free
            in its pier (GREEN in it) and pier 142; yard B (1600, -704, 2624,
@@ -292,7 +293,13 @@ BAY = (2048, 0, 2432, 384)
 STAIR_TOP = (2048, 384, 2176, 512)
 SHAFT = (2176, 384, 2304, 512)
 GALLERY = (2304, 384, 2560, 704)
-UP, DOWN = 128, 16                          # the hoist's deck: up, or a step over the ground
+# The landing rises in steps (2026-11-28; PLAN.md, "MAP24: the hoist's gap could be run across"): the stair's top
+# at 80, the deck up at 104, the gallery at 128. Level with both sides, the 128 of the shaft were run across with the
+# deck down (96 in the air, 6 tics at a run, a fall of 20, within the 24 the player steps up); now, with the deck
+# down, the gallery is 48 over the stair's top across the shaft, which no run reaches
+UP, DOWN = 104, 16                          # the hoist's deck: up, or a step over the ground
+TOP = 80                                    # the stair's top
+GALLERY_Z = 128                             # the gallery
 DECK = dict(ftex="FLAT23", side="SUPPORT3")  # the deck's plate and edge, at every time
 
 
@@ -306,15 +313,16 @@ def hoist(c):
         return
     c.room((BAY[0], BAY[1], BAY[2], 128), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room((2176, 128, BAY[2], BAY[3]), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    for k in range(8):                                                  # the stair, 16 a step, up to 128
-        c.room((2080, 128 + 32 * k, 2176, 160 + 32 * k), floor=16 * (k + 1), ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room((2080, 128, 2176, 224), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    for k in range(5):                                                  # the stair, 16 a step, up to its top at 80
+        c.room((2080, 224 + 32 * k, 2176, 256 + 32 * k), floor=16 * (k + 1), ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room((2048, 128, 2080, 384), floor=0, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    c.room(STAIR_TOP, floor=UP, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room(STAIR_TOP, floor=TOP, ceil=320, wall=LA, ftex=FA, ctex=KA)
     c.room(SHAFT, ceil=320, wall=LA, ctex=KA, **landing)                 # the same deck, a landing
     secret = dict(special=1024) if c.now else {}
-    c.room((2304, 384, 2432, 512), floor=UP, ceil=320, wall=LA, ftex=FA, ctex=KA)
-    c.room((2432, 384, 2560, 704), floor=UP, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
-    c.room((2304, 512, 2432, 704), floor=UP, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
+    c.room((2304, 384, 2432, 512), floor=GALLERY_Z, ceil=320, wall=LA, ftex=FA, ctex=KA)
+    c.room((2432, 384, 2560, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
+    c.room((2304, 512, 2432, 704), floor=GALLERY_Z, ceil=288, wall=LA, ftex=FA, ctex=KA, light=c.light - 8, **secret)
 
 
 t.both(hoist)

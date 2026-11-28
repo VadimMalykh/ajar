@@ -23456,6 +23456,9 @@ As decided in the section before this one. Built by Claude on Opus, branch `two-
   a big one killed THEN are a step NOW.
 - *MAP22, the depot's gate NOW*: its sill is 56 over the lane instead of 48 (THEN it stays 48). The only mend the
   scan asked for; see below.
+- *MAP24, the hoist's landing*: in steps, the stair's top at 80, the deck up at 104, the gallery at 128 (a fix
+  asked for in the same task: "MAP24: the hoist's gap could be run across; the landing in steps", below). MAP24's
+  wad changes by it; its proof lines do not.
 - *tools/stepscan.py*: the scan, run against a built package (`python3 tools/stepscan.py build/lab.pk3 MAP21
   MAP22 MAP24` in the ajar-tools image).
 
@@ -23517,3 +23520,43 @@ and what the upper side gives on foot that the lower does not (sectors, things, 
   BLUE in 104 close.
 
 **What reads badly.** (filled in below, from the views)
+
+## MAP24: the hoist's gap could be run across; the landing in steps (2026-11-28)
+
+**Vadim's report** (playing MAP24): the hoist's gap can be run across with the hoist down.
+
+**The measure.** The stair's top (2048, 384, 2176, 512) stood at 128, the shaft (2176..2304) 128 wide with the deck
+down at 16, and the gallery beyond at 128, level with the top. The player's box is 32 wide, so only 96 are crossed
+in the air: at a run that is 6 tics and a fall of about 20, within the 24 the player steps up. So the gallery THEN
+(the valve) and NOW (the secret) were reached without the hoist, and the proof line "no way without the hoist" did
+not hold in the engine. Measured with the new runs (below) against the old landing: all four runs, NOW and THEN,
+straight and diagonal, end on the gallery at 128.
+
+**The fix (decided): the landing rises in steps.** The stair's top at 80 (the stair 5 steps of 16 instead of 8;
+its foot moved 96 north, the bay floor at 0 where its first three steps stood, 96 of clear way beside it), the
+deck UP at 104 (DOWN stays 16; the same at all three times, BEFORE too), the gallery at 128, nothing of the
+gallery moved. With the deck up: 80 to 104 to 128, two steps of 24. With the deck down: 48 up across the gap,
+which no run reaches, and a 24-high step of bones on the top does not help either (the player falls while
+crossing). The way back (gallery to the top) stays a drop. tools/puzzle24.py is not changed, nor are MAP24's
+proof lines.
+
+**Tests** (MAP24 MODE=2). The deck's heights now 104 up (`hoistUp` in MODE=1, `landingAtAllThreeTimes`). New:
+the speeds a long run reaches are measured first in the hall (15.06 a tic running, 19.29 running and strafing);
+with the hoist down, NOW and THEN, the player starts at the back of the top at that speed, running straight at the
+gallery, then running and strafing on the diagonal along the same line (the fastest a player goes): each ends in
+the shaft at 16 (`runAcrossTheShaftNowFails`, `diagonalRunAcrossTheShaftNowFails`, and THEN). The stair's top is
+too short to come up to speed on, so a run started from rest proves nothing: from rest even the old landing was
+not crossed. With the hoist up the player walks top, deck and gallery (`stairTopDeckGalleryInTwoSteps`).
+The MODE=1 walk reaches the exit.
+
+**Other gaps and drops in MAP24** that a missing walk in tools/puzzle24.py rests on:
+- the sump's ledge (key 2): 352 from the stair, 416 from the landing, and 16 under the landing: no. Run at
+  already in MODE=2 (off the landing, from the stair's top and foot).
+- the wet bay NOW: a blocking line of bars across its mouth: a wall, not a gap. Walked and run at in MODE=2.
+- the two yards BEFORE: between them the dig (576 wide, its floor at -160) behind blocking railings on both
+  sides, and the old building, a solid block: walls.
+- the strongroom: walls on every side, frame 104 / 124 its only way in.
+- the gallery and the ledge back to the hall: drops, as the puzzle has them.
+None is under 256 wide with its far side within 24 of the near one, so no other run was needed.
+
+**Views** (MODE=3): the stair's top THEN with the deck down, and with it up.

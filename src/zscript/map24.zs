@@ -50,9 +50,13 @@ class LeftHangingTest : EventHandler
 	const OFF = 8192;
 	const WALKKEY = 0x1900;
 	const RUNKEY = 0x3200;
+	const SIDERUNKEY = 0x2800;     // strafing at a run (sidemove, right)
 	const MOUTH = 11; const HOIST = 12; const VALVE = 13;
 	const CISTERN = 2410; const SUMP = 2411;
 	const BOTTOM = -128;
+	// the hoist (map_lefthanging.py; since 2026-11-28 the landing rises in steps): the stair's top, the deck down and
+	// up, the gallery
+	const STAIRTOP_Z = 80; const DECK_DOWN = 16; const DECK_UP = 104; const GALLERY_Z = 128;
 	int tic, cur, tt;
 	int checks, fails, cleared;
 	AjarHandler h;
@@ -214,11 +218,11 @@ class LeftHangingTest : EventHandler
 	}
 
 	// --- the player's controls, as beforetest.zs ------------------------------------------------------------------
-	int fwd;
+	int fwd, strafe;
 	uint btn;
 	Vector2 walkGoal;
 	bool walking;
-	void Keys(int f = 0, uint b = 0) { fwd = f; btn = b; }
+	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; strafe = s; }
 	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
@@ -230,8 +234,9 @@ class LeftHangingTest : EventHandler
 			if (d.Length() < 6) { walking = false; Keys(); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 		}
-		if (!(fwd || btn)) return;
+		if (!(fwd || btn || strafe)) return;
 		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.sidemove = strafe;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
 	}
@@ -373,7 +378,7 @@ class LeftHangingTest : EventHandler
 		if (At()) Through(mo, 1792, OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardBAgain", InBox(mo, 2, 1600, -704, 2624, 1216), Where(mo)); }
 		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
-		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == 128 && FZ(2240, OFF + 448) == 128 && FZ(2240, 2 * OFF + 448) == 128,
+		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
 			String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		if (At()) Check("ambushAtKey1", ToCome(1) == 0, String.Format("%d to come, %d tics after key 1", ToCome(1), tic - key1At));
 		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
@@ -442,6 +447,8 @@ class LeftHangingTest : EventHandler
 
 	// === MODE=2: the rules ===========================================================================================
 	int drainAt;
+	int onDeck;
+	double runV, diagV;        // the speeds a long run reaches, straight and with strafing (measured in the hall)
 	void Rules(Actor mo)
 	{
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
@@ -584,15 +591,43 @@ class LeftHangingTest : EventHandler
 		// the hoist: down, the landing a drop; its lever BEFORE (dead THEN and NOW); up, the landing at all times
 		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); }
 		if (Seg(80) && tt == 79) { walking = false; Keys(); Check("noLandingWhileDown", mo.pos.x < 2310 && mo.pos.z < 17, Where(mo)); }
+		// the hoist down, NOW and THEN: from the back of the stair's top straight at the gallery, at a run, then
+		// running and strafing at once on the diagonal (the fastest a player goes): into the shaft, never onto the
+		// gallery (before 2026-11-28 both sides stood at 128 and a run crossed the 128 of the shaft). The stair's top
+		// is too short to come up to speed on, so each run starts at the speed a long run reaches (measured first,
+		// in the hall): as if the player had come onto the top already running flat out
+		if (At()) { Pose(mo, 700, 200, 0); Keys(RUNKEY); }
+		if (Seg(60) && tt == 59) { runV = mo.vel.xy.Length(); Keys(); }
+		if (At()) { Pose(mo, 700, 200, VectorAngle(RUNKEY, SIDERUNKEY)); Keys(RUNKEY, 0, SIDERUNKEY); }
+		if (Seg(60) && tt == 59) { diagV = mo.vel.xy.Length(); Keys(); Info(String.Format("flat out: running %.2f a tic, running and strafing %.2f", runV, diagV)); }
+		for (int t = 0; t < 2; t++)
+		{
+			if (At())
+			{
+				Check(t ? "stairTopThen" : "stairTopNow", Cause(HOIST).setting == 0 && FZ(2112, t * OFF + 448) == STAIRTOP_Z && FZ(2240, t * OFF + 448) == DECK_DOWN && FZ(2400, t * OFF + 448) == GALLERY_Z,
+					String.Format("top %.0f, deck %.0f, gallery %.0f", FZ(2112, t * OFF + 448), FZ(2240, t * OFF + 448), FZ(2400, t * OFF + 448)));
+				Pose(mo, 2066, t * OFF + 448, 0);
+				mo.vel = (runV, 0, 0);
+				Keys(RUNKEY);
+			}
+			if (Seg(70) && tt == 69) { Keys(); Check(t ? "runAcrossTheShaftThenFails" : "runAcrossTheShaftNowFails", InBox(mo, t, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_DOWN) < 1, Where(mo)); }
+			if (At()) { Pose(mo, 2066, t * OFF + 448, VectorAngle(RUNKEY, SIDERUNKEY)); mo.vel = (diagV, 0, 0); Keys(RUNKEY, 0, SIDERUNKEY); }
+			if (Seg(70) && tt == 69) { Keys(); Check(t ? "diagonalRunAcrossTheShaftThenFails" : "diagonalRunAcrossTheShaftNowFails", InBox(mo, t, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_DOWN) < 1, Where(mo)); }
+		}
 		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
 		if (Seg(90))
 		{
 			if (tt == 0) Check("hoistLeverBefore", Cause(HOIST).setting == 1);
-			if (tt == 89) Check("landingAtAllThreeTimes", FZ(2240, 448) == 128 && FZ(2240, OFF + 448) == 128 && FZ(2240, 2 * OFF + 448) == 128,
+			if (tt == 89) Check("landingAtAllThreeTimes", FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
 				String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		}
-		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); }
-		if (Seg(80) && tt == 79) Check("acrossTheLandingNow", InBox(mo, 0, 2304, 384, 2560, 704) && abs(mo.pos.z - 128) < 1 && mo.FindInventory("RocketLauncher") == null, Where(mo));
+		if (At()) { Pose(mo, 2112, 448, 0); WalkTo(2400, 448); onDeck = 0; }
+		if (Seg(80))
+		{
+			if (InBox(mo, 0, 2176, 384, 2304, 512) && abs(mo.pos.z - DECK_UP) < 1) onDeck++;
+			if (tt == 79) Check("stairTopDeckGalleryInTwoSteps", onDeck > 0 && abs(mo.pos.z - GALLERY_Z) < 1, String.Format("%d tics on the deck at %d", onDeck, DECK_UP));
+		}
+		if (At()) Check("acrossTheLandingNow", InBox(mo, 0, 2304, 384, 2560, 704) && abs(mo.pos.z - 128) < 1 && mo.FindInventory("RocketLauncher") == null, Where(mo));
 		if (At()) WalkTo(2496, 640);
 		if (Seg(50) && tt == 49) Check("rocketLauncherNow", mo.FindInventory("RocketLauncher") != null, Where(mo));
 		if (At()) { Set(VALVE, 0); Use(mo, 2530, 608, 0); }
@@ -638,7 +673,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "yard B BEFORE from 143: the hoist's gantry and deck (down), its lever on its post", 1792, 2 * OFF + 700, 330);
 		if (Seg(69)) {}
+		if (At()) View(mo, "the stair's top THEN, the deck down: the shaft, the gallery 48 over the top across it, the valve's lever beyond", 2066, OFF + 448, 12, -4);
+		if (Seg(69)) {}
 		if (At()) { Set(HOIST, 1); View(mo, "yard B BEFORE: the deck up (the lever pulled)", 1880, 2 * OFF + 300, 20); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the stair's top THEN, the deck up: top 80, deck 104, gallery 128, two steps of 24", 2066, OFF + 448, 12, -4);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hoist bay NOW: the same deck, a landing", 2100, 250, 60, -5);
 		if (Seg(69)) {}
