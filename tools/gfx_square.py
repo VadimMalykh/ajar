@@ -63,9 +63,12 @@ def crack(im, x, y, n, rnd, c=(30, 30, 30), f=0.7, wrap=False):
         y += rnd.choice((0, 1, 1))
 
 
-def fence(seed, posters=False, broken=False):
+def fence(seed, posters=False, broken=False, aged=True, conc=CONC):
     """A panel of the concrete fence every Soviet yard had: lozenges cast in
-    relief, a rim round them, two blocks to stand in."""
+    relief, a rim round them, two blocks to stand in. `aged` False: the panel
+    new (no crack, no grime, no moss: MAP22's looks THEN, tools/gfx_look22.py),
+    cast in `conc`."""
+    CONC = conc
     im = Img(64, 144, CONC)
     rnd = random.Random(seed)
     im.noise(7, seed)
@@ -89,7 +92,8 @@ def fence(seed, posters=False, broken=False):
     for x1, x2 in ((0, 14), (50, 64)):                                       # the blocks it stands in
         im.rect(x1, 120, x2, 144, shade(CONC, 0.95))
         im.rect(x1, 120, x2, 122, shade(CONC, 1.12))
-    crack(im, rnd.randrange(8, 56), 4, rnd.randrange(30, 90), rnd)
+    if aged:
+        crack(im, rnd.randrange(8, 56), 4, rnd.randrange(30, 90), rnd)
     if posters:
         for px, py, c in ((8, 40, (190, 182, 160)), (34, 52, (168, 150, 120))):
             for y in range(py, py + 26):
@@ -105,7 +109,8 @@ def fence(seed, posters=False, broken=False):
         for x in (46, 53):
             for y in range(4, 26):
                 im.set(x + (y // 9) % 2, y, RUST)
-    grime(im, seed + 1, foot=40)
+    if aged:
+        grime(im, seed + 1, foot=40)
     return im
 
 
@@ -126,8 +131,8 @@ def bricks(w, h, base, seed, bw=16, bh=8, mortar=0.7):
     return im
 
 
-def museum(seed, window=False):
-    """The museum's side: terracotta brick between a stone cornice and a stone foot."""
+def museum(seed, window=False, aged=True):
+    """The museum's side: terracotta brick between a stone cornice and a stone foot (`aged` False: clean)."""
     im = bricks(64, 144, TERRA, seed)
     im.rect(0, 0, 64, 14, BUFF)
     im.rect(0, 14, 64, 16, shade(BUFF, 0.6))
@@ -142,7 +147,8 @@ def museum(seed, window=False):
         im.rect(31, 34, 33, 96, shade(BUFF, 0.8))
         im.rect(18, 62, 46, 64, shade(BUFF, 0.8))
         im.rect(12, 100, 52, 104, shade(BUFF, 1.05))
-    grime(im, seed + 1, foot=30, streaks=6)
+    if aged:
+        grime(im, seed + 1, foot=30, streaks=6)
     return im
 
 
@@ -152,21 +158,21 @@ def crop(im, y0, y1):
     return out
 
 
-def sheet(seed, h=128, paint=STEEL):
-    """Ribbed sheet steel, painted once."""
+def sheet(seed, h=128, paint=STEEL, aged=True):
+    """Ribbed sheet steel, painted once (`aged` False: the paint fresh, no rust)."""
     im = Img(64, h, paint)
     rnd = random.Random(seed)
     for x in range(64):
         f = (1.1, 1.0, 0.88, 0.76)[x % 8 // 2]
         for y in range(h):
             im.set(x, y, shade(paint, f))
-    for _ in range(30):                                                      # rust: through the paint, and running
+    for _ in range(30 if aged else 0):                                       # rust: through the paint, and running
         x, y, n = rnd.randrange(64), rnd.randrange(h), rnd.randrange(4, 30)
         for k in range(n):
             blend(im, x, y + k, RUST, 0.6 * (1 - k / n))
         blend(im, x + 1, y, RUST, 0.6)
         blend(im, x - 1, y + 1, RUST, 0.5)
-    for y in range(h - 26, h):
+    for y in range(h - 26, h) if aged else ():
         for x in range(64):
             if rnd.random() < ((y - (h - 26)) / 26) ** 1.5:
                 blend(im, x, y, RUST, 0.7)
@@ -175,7 +181,7 @@ def sheet(seed, h=128, paint=STEEL):
     return im
 
 
-def fascia(word, paint, ink, seed, sign=False):
+def fascia(word, paint, ink, seed, sign=False, aged=True):
     im = Img(64, 16, paint)
     im.rect(0, 0, 64, 1, shade(paint, 1.2))
     im.rect(0, 14, 64, 16, shade(paint, 0.5))
@@ -187,7 +193,7 @@ def fascia(word, paint, ink, seed, sign=False):
         text(im, "A", x - 11, 5, (30, 28, 24), 1)
     text(im, word, x, 5, ink, 1)
     rnd = random.Random(seed)
-    for _ in range(8):
+    for _ in range(8 if aged else 0):
         x, n = rnd.randrange(64), rnd.randrange(3, 12)
         for k in range(n):
             blend(im, x, 2 + k, RUST, 0.5 * (1 - k / n))

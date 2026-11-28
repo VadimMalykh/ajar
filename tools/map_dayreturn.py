@@ -1046,6 +1046,17 @@ assert not PROBLEMS, PROBLEMS
 
 PUZZLE = puzzle22.PUZZLE22
 
+# THE LOOK (tools/look22.py, tools/gfx_look22.py): THEN's own surfaces, forty years younger than NOW's. AJAR_TOWN 1, 2,
+# 3: that look for every group; 0: the plain level as it was before the looks, and the look's files are not imported;
+# unset or mix: Vadim's picks (look22.MIX), the level in the game (chosen 2026-11-29: look 1, Working Day).
+TOWN_DEFAULT = "mix"
+import os                                                               # noqa: E402
+if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
+    import sys                                                          # noqa: E402
+    import look22                                                       # noqa: E402
+    TOWN = look22.setting(TOWN_DEFAULT)
+    look22.apply(sys.modules[__name__], TOWN)
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["budget"]:
