@@ -185,7 +185,7 @@ def glazed(x, z, per, time, seed, base=GLAZE):
     return c
 
 
-def distemper(x, z, time, seed, per, under=None, amount=0.12, brick_courses=False):
+def distemper(x, z, time, seed, per, under=None, amount=0.12, brick_courses=False, pv=None):
     """Cream distemper (soft, brushy); NOW chalky and off in sheets to the plaster, the brick under that."""
     if brick_courses:
         row = (z - 1) // 8
@@ -197,7 +197,7 @@ def distemper(x, z, time, seed, per, under=None, amount=0.12, brick_courses=Fals
     if time != NOW:
         return c
     c = mix(c, CREAM_N, 0.7)
-    v = patches(x, z, seed + 5, per)
+    v = patches(x, z, seed + 5, per) if pv is None else pv
     t, tb = cut(amount), cut(amount / 3)
     if v > t:
         if v > tb or under == "brick":
@@ -634,7 +634,15 @@ def hall_wall(w, time, n=None, post=True, dir=1):
             return c if time == THEN else mix(c, CREAM_N, 0.6)
         if 236 < z <= 238:
             return OXB if time == THEN else mix(OXB_N, CREAM_N, 0.3)    # a lining-out under the cornice
-        return distemper(x, z, time, seed + 5, P, amount=0.14, brick_courses=True)
+        pv = None
+        if time == NOW and n is not None:
+            # each piece its own damage in its middle, the common one near the cuts (world x 256k + 98)
+            d = abs((X(x) - 98 + 128) % 256 - 128)
+            f = min(1.0, max(0.0, (d - 20) / 40))
+            pv = patches(x, z, seed + 10, P)
+            if f:
+                pv = (1 - f) * pv + f * patches(x, z, seed + 10 + 31 * n, P)
+        return distemper(x, z, time, seed + 5, P, amount=0.14, brick_courses=True, pv=pv)
     w.fill(w.z0, w.bot, fn)
     if post and n is not None:
         for c in range(w.w):
@@ -1109,11 +1117,10 @@ def parquet(time):
             c = shade(c, 0.72)
         if time == NOW:
             c = mix(c, OAK_N, 0.6)
-            v = vn2(x, y, 16, 214)
-            if v > 0.66 and h32(k, 2, 215) < 0.8:
+            if h32(k, 2, 215) < 0.08:
                 return jt((150, 140, 120), x // 2, y // 2, 216, 0.05) if not (j == 0 or i == 0) \
                     else (110, 100, 86)                            # a block gone: the screed, its bitumen line
-            if v > 0.58 and h32(k, 3, 217) < 0.4:
+            if h32(k, 3, 217) < 0.14:
                 c = shade(c, 1.12 if j == 3 else 0.86)             # lifted
             c = lift(c, 0.06)
         return c
@@ -1135,11 +1142,11 @@ def plaster_ceiling(time, seed=221):
             c = shade(c, 1.08 if math.hypot(x - 30.5, y - 30.5) < 2 else 0.9)    # the boss
         if time == NOW:
             c = mix(c, CREAM_N, 0.6)
-            v = vn2(x, y, 16, seed + 1)
+            v = 0.6 * vn2(x, y, 16, seed + 1) + 0.4 * vn2(x, y, 8, seed + 3)
             if v > 0.7:
-                c = jt((120, 104, 84), x, y, seed + 2, 0.08) if v > 0.77 else shade(c, 0.78)   # down to the lath
-            elif v > 0.55:
-                c = mix(c, (170, 146, 104), 0.25)                  # a water stain
+                c = jt((132, 114, 92), x, y, seed + 2, 0.08) if v > 0.74 else shade(c, 0.8)    # down to the lath
+            elif v > 0.58:
+                c = mix(c, (170, 146, 104), 0.15)                  # a water stain
         return c
     return flat(fn)
 
@@ -1177,8 +1184,9 @@ def beams(time, seed=251):
         c = jt(CREAM, x // 2, y // 2, seed + 1, 0.015)
         if time == NOW:
             c = mix(c, CREAM_N, 0.6)
-            if vn2(x, y, 16, seed + 2) > 0.66:
-                c = mix(c, (150, 128, 96), 0.35)
+            v = 0.6 * vn2(x, y, 16, seed + 2) + 0.4 * vn2(x, y, 8, seed + 3)
+            if v > 0.62:
+                c = mix(c, (150, 128, 96), 0.22)
         return c
     return flat(fn)
 
@@ -1232,7 +1240,7 @@ def boards(time, seed=281, base=(150, 112, 74)):
             c = (60, 50, 40)                                        # nails
         if time == NOW:
             c = lift(mix(c, (144, 132, 112), 0.5), 0.06)
-            if h32(k, 9, seed + 2) < 0.18 and 8 <= x % 32 < 30:
+            if h32(k, x // 32, seed + 2) < 0.1 and 8 <= x % 32 < 30:
                 return (30, 24, 20) if x % 32 not in (8, 29) else (70, 60, 50)       # a board gone, the void
             if vn2(x, y, 16, seed + 3) > 0.68:
                 c = shade(c, 0.86)
