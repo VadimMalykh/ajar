@@ -1217,7 +1217,9 @@ def make_all():
     # ... and the brass of a frame that takes one door only (MAP08's;
     # ajarmap.way_home(only=True)): inlaid with that door's colour, so that it
     # can be told from a brass frame that takes any (Vadim, 2026-11-18)
-    for c, col in DOOR_COLOURS.items():
+    # ... and inlaid with a Pair's colour (TEAL, ORANGE): the two brass frames of a way out built with a Pair
+    # (ajarmap.way_pair, MAP20), each of which takes a leaf of that Pair only
+    for c, col in list(DOOR_COLOURS.items()) + list(PAIR_COLOURS.items()):
         xo = Img(64, 64, BRASSY)
         xo.noise(5, 68)
         for y in range(0, 64, 32):
@@ -1229,6 +1231,8 @@ def make_all():
             xo.rect(0, y + 26, 64, y + 27, shade(BRASSY, 0.55))
         out[f"textures/AJXA{c}.png"] = xo.png()
         out[f"flats/AJXF{c}.png"] = xo.png()
+        if c in PAIR_COLOURS:
+            continue
         # ... and the trim of a plain frame that takes any door but that one
         # (MAP11's archive; ajarmap.recess(only=4)): a plate of the door's
         # colour, struck through
@@ -1429,6 +1433,10 @@ def make_all():
         gfx_dogs.make(out, map_sleepingdogs)
     import gfx_lefthanging                                       # MAP24's notice over its first frame
     gfx_lefthanging.make(out)
+    import map_lefthanging                                       # MAP24's look (AJAR_LOOK24; 0: nothing, and
+    if getattr(map_lefthanging, "LOOKSPEC", None):               # its art modules are not imported)
+        import gfx_look24
+        gfx_look24.make(out, map_lefthanging)
     import ajarmap
     import map_hinges10                                          # the doors of other levels it shows nailed up
     boarded(out, ajarmap.BOARDED)
