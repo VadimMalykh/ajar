@@ -39,6 +39,7 @@ DoomEdNums
 	20143 = AjarWaterRate             // MAP20 (water.zs): the level's own rate of flow and rules
 	20144 = AjarPressureDoor          // ... a door that water holds shut
 	20145 = AjarFloatGate             // ... a float that raises a gate for good
+	20146 = AjarSluiceBolt            // ... a weir's bolt: a hand wheel that holds its shutter open for good
 	20160 = AjarThird                 // a map played whole in goes (third.zs; MAP33, the lab THIRD)
 	20161 = AjarThirdHall             // ... a window hall
 	20162 = AjarThirdPost             // ... a monster of the future seen
@@ -473,6 +474,15 @@ DoomEdNums
 	20199 = AjarDogsBowl              // a feed bowl at a hatch
 	20202 = AjarDogsBucket            // a bucket with a brush
 	20203 = AjarDogsStore             // a store in a passage's corner
+}
+
+// MAP24's decor (tools/look24.py places them, tools/gfx_look24_<n>.py paints them; src/zscript/hanging.zs): sprites in
+// one of three looks, args (look, 0 NOW / 1 THEN / 2 BEFORE); only in a look's build
+DoomEdNums
+{
+	20210 = AjarHangingWatcher        // the instrument that watches a frame
+	20211 = AjarHangingHeap           // materials, stores, rubble
+	20212 = AjarHangingBarrow         // something on wheels
 }
 
 // The second secret level (tools/map_secret2.py), from MAP15's secret way

@@ -5,7 +5,8 @@ doorway number n uses 150 + n and 250 + n
 (number 9 is every level's way out: way_out()). 270-289 are the places a
 Stray door may open onto (stray_place). 190 is the frame of a way out the
 player builds (way_home), 590 both of its mouths; 193 and 591 the same for
-a secret way out the player builds (MAP15).
+a secret way out the player builds (MAP15). 194 and 195 are the two brass
+frames of a way out built with a Pair (way_pair, MAP20).
 """
 FRAME_T, DOOR_T = 20001, 20002
 KEY_T = {"1": 20011, "2": 20012, "3": 20013, "4": 20014}      # room keys, by number
@@ -231,13 +232,32 @@ def way_out(m, x, y, colour, *, floor=0, turned=False):
 
     It uses doorway number WAY_OUT (line ids 159 and 259). `floor`: the
     room's floor, where it is not 0 (MAP18's is in the basement)."""
-    def P(dx, dy):                      # a point of the room, (dx, dy) from its corner as it lies along x
+    first = len(m.sectors)
+    P, O = _night_room(m, x, y, floor, turned)
+    if colour:
+        recess(m, P(128, 0), P(192, 0), O(0, -1), floor, far_id(colour), 150 + WAY_OUT, far_colour=colour)
+    doorway(m, WAY_OUT, P(320, 96), P(320, 160), O(1, 0), floor,
+            P(0, 96), P(0, 160), O(-1, 0), floor, trim=("AJXA", "AJXAF"))
+    for xx in (0, 320):
+        m.line(P(xx, 96), P(xx, 160), special=243, args=(), playeruse=False, repeatspecial=False,
+               playercross=True)
+    for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
+        m.thing(*P(cx, cy), 35)                                   # candelabra
+    if turned:
+        for s in m.sectors[first:]:
+            s["raw"] = dict(s["raw"], rotationfloor=90.0, rotationceiling=90.0)
+
+
+def _night_room(m, x, y, floor, turned):
+    """The night room's nine cells (way_out, way_pair): 320 by 256 with its south-west corner at x, y, or
+    turned a quarter. Returns P(dx, dy), a point of the room (dx, dy) from its corner as it lies along x,
+    and O(ox, oy), a direction, the same way."""
+    def P(dx, dy):
         return (x + dy, y + dx) if turned else (x + dx, y + dy)
 
-    def O(ox, oy):                      # a direction, the same way
+    def O(ox, oy):
         return (oy, ox) if turned else (ox, oy)
 
-    first = len(m.sectors)
     along, across, runner = [0, 128, 192, 320], [0, 96, 160, 256], lambda i, j: j == 1 or (i == 1 and j == 0)
     if turned:
         room(m, [x + v for v in across], [y + v for v in along], lambda i, j: runner(j, i),
@@ -247,13 +267,41 @@ def way_out(m, x, y, colour, *, floor=0, turned=False):
         room(m, [x + v for v in along], [y + v for v in across], runner,
              ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
              **(dict(floor=floor) if floor else {}))
-    if colour:
-        recess(m, P(128, 0), P(192, 0), O(0, -1), floor, far_id(colour), 150 + WAY_OUT, far_colour=colour)
-    doorway(m, WAY_OUT, P(320, 96), P(320, 160), O(1, 0), floor,
-            P(0, 96), P(0, 160), O(-1, 0), floor, trim=("AJXA", "AJXAF"))
+    return P, O
+
+
+PAIR_HOME, PAIR_HOME2 = 194, 195        # the two brass frames of a way out built with a Pair (way_pair)
+
+
+def way_pair(m, x, y, colour, *, floor=0, turned=False):
+    """A way out the player builds with a Pair (MAP20, 2026-11-28). The
+    night room of way_out(), but its two ends are not joined: in each stands
+    an empty brass frame inlaid with the Pair's colour (line ids PAIR_HOME
+    at the west end, PAIR_HOME2 at the east; turned, the south and north
+    ends), the two facing each other down the room. Each takes a leaf of
+    the Pair `colour` (TEAL, ORANGE) and no other door (recess only=3).
+    One leaf hung there is a leaf like any other: shut while its twin hangs
+    nowhere, open onto its twin's frame while it hangs somewhere. Both
+    hung, one in each, the room opens onto itself (each leaf leads to the
+    other's frame, the Pair's own rule), both leaves stay for good and
+    walking into either end ends the level (AjarHandler.ComeHome, for both
+    leaves: Hang). Until then either can be taken down again.
+
+    No far side: the room needs a way in by which the leaves are carried,
+    the caller's (`turned`: the middle of its west wall, as way_out's; not
+    turned, its south wall). Both mouths have line id HOME_MOUTH. Each
+    frame's args[2] names the other (the way home of a Pair: AjarHandler.
+    PairHome), args[3] stays 0 (it is no chain's)."""
+    assert colour in (TEAL, ORANGE)
+    first = len(m.sectors)
+    P, O = _night_room(m, x, y, floor, turned)
+    trim = (f"AJXA{colour}", f"AJXF{colour}")
+    recess(m, P(320, 96), P(320, 160), O(1, 0), floor, PAIR_HOME2, PAIR_HOME, trim=trim, home=colour,
+           chain=(PAIR_HOME, 0), only=3)
+    recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, PAIR_HOME, PAIR_HOME2, trim=trim, home=colour,
+           chain=(PAIR_HOME2, 0), only=3)
     for xx in (0, 320):
-        m.line(P(xx, 96), P(xx, 160), special=243, args=(), playeruse=False, repeatspecial=False,
-               playercross=True)
+        m.line(P(xx, 96), P(xx, 160), id=HOME_MOUTH)
     for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
         m.thing(*P(cx, cy), 35)                                   # candelabra
     if turned:
@@ -387,7 +435,7 @@ def way_round(m, x, y, colour, *, frame=HOME, n=WAY_OUT, floor=0):
 AMBUSH_T = 20030    # AjarAmbush: a monster that is not there yet
 
 
-def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None):
+def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None, arg=0):
     """Monsters of Doom editor number `kind` that come in a flash at `spots`
     when the player takes something: `cause` is a room key's number (1..4),
     or 10 plus the colour of a door, taken for the first time; or 20 plus the
@@ -406,10 +454,13 @@ def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None):
     like all of it. `skill`: the lowest difficulty they are there on,
     instead of the thinning (MAP19's cyberdemon and arch-vile, 2026-11-24);
     they still take their turns in the count, so that the thinning of the
-    ambushers after them is as it would be with thinned ones in their place."""
+    ambushers after them is as it would be with thinned ones in their place.
+    `arg`: the cause's own argument (args[4]): MAP20's cause 66, a door first
+    hung in the brass frame `arg` or in the other of its night room
+    (way_pair; AjarHandler.AmbushTick)."""
     for x, y in spots:
         i = m.ambushers = getattr(m, "ambushers", -1) + 1
-        m.thing(x, y, AMBUSH_T, angle=angle, args=(cause, kind, after, near),
+        m.thing(x, y, AMBUSH_T, angle=angle, args=(cause, kind, after, near) + ((arg,) if arg else ()),
                 skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
 
 
