@@ -24025,3 +24025,53 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
   with its own far side, not the copy at the frame's time).
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
+
+## MAP20: the way out built with the Pair: as decided (2026-11-28, Claude on Fable)
+
+Vadim (2026-11-28): no level after the first four has a ready-made way out, MAP20 too ("we should build the exit,
+not have ready one"); and: "why we never used pair doors to build exit, which sounds as natural thing to do? Maybe
+we can make it in map20?" It is the natural thing: the way out is a room that opens onto itself, and a Pair is
+two leaves that open onto each other.
+
+**The night room** (where it is: behind Doom's exit door in the machine hall, turned a quarter, entered by the
+middle of its west wall). Its two ends are no longer joined: in each stands an empty brass frame, inlaid TEAL, the
+two facing each other down the room. Each takes a TEAL leaf and no other door (BLUE there would let the reservoir
+in). One leaf hung alone is a shut door, as anywhere. Both hung: the room opens onto itself (the Pair's own
+doorway: the room again, and your own back in it), and walking into either ends the level. The secret way out
+(the left-handed bath) is not touched.
+
+**The catch, and the level's own answer to it.** The leaves are what holds the way open: the circle (a leaf in
+107, its twin in 108) turns the wheel, and the wheel holds the sluice. Take a leaf down and the sluice shuts 3 s
+after the wheel stops. So, on the tunnel's side of the sluice, a bolt (the level's idiom: the gallery's and the
+gangway's bolts): a hand wheel on a plate, SLUICE, with the wheel's lamp repeated over it. Drawn, it holds the
+sluice open for good, whatever the wheel does. It can be drawn only from inside, so only by a player who has
+made the circle.
+
+**The way** (after stage 5 as it is): the wheel turns, the sluice opens; the tunnel: the bolt, drawn; the machine
+hall, Doom's exit door, the night room: two empty brass frames. Back: the leaf from 107 (a dive in L) and the
+leaf from 108 (U, from the upper yard; a door in hand may always drop to the lower yard), one at a time, through
+the open sluice, each hung in a brass frame. The wheel stops with the first leaf taken, its lamp goes out, the
+fountain stops: the works are shut down by the leaving. With the second leaf hung the room opens: out.
+
+**Nothing can be lost** (the build's four facts, with these added): the two brass frames are come to with empty
+hands and a leaf carried to them once the bolt is drawn; before that no door comes past the sluice (it is open
+only while both leaves hang in the circle); a player inside when the sluice is shut cannot be (the circle can
+only be broken from outside); a leaf hung in a brass frame can be taken down again until both hang (then they
+stay, as a door come home does).
+
+**Fights**: as built; and when the first leaf is hung in the night room, company in the machine hall and the
+tunnel for the walk back for the second (by skill; Doom's own, the level's mix). The night room stays empty.
+
+**The engine** (`ajar.zs`, `ajarmap.py`): a way home for a Pair: two brass frames in one night room, and the way
+out made when both leaves of the Pair hang in them (the mouths' Exit_Normal, the leaves fixed: `ComeHome` for
+both). `ajarmap`: the room as `way_out(turned=True)` builds it, but with the two ends as frames (a new
+`way_pair()`, or `way_home(pair=)`).
+
+**Checks**: MAP20's walk (MODE=1) goes on from the wheel to the bolt, the two leaves and the end of the level;
+by script: the sluice shuts after a leaf is taken with the bolt not drawn and stays open with it drawn; a brass
+frame refuses BLUE and GREEN; one leaf alone ends nothing; a leaf taken down again from a brass frame while its
+twin is elsewhere. The measure's lines for the circle stay as they are.
+
+**A harder ending, not built**: no bolt, and the wheel kept turning without the leaves (BLUE brought to the
+upper yard by the lock and hung in 108: the reservoir over the spillway). Only if Vadim wants MAP20's end harder;
+it needs the measure to show BLUE can be got up at all.
