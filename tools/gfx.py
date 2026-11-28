@@ -1421,6 +1421,10 @@ def make_all():
     gfx_power.make(out, map_station)
     import gfx_dayreturn                                         # MAP22's new bus, day sky and plates
     gfx_dayreturn.make(out)
+    import map_dayreturn                                         # MAP22's look (AJAR_TOWN; unset or 0: nothing, and
+    if getattr(map_dayreturn, "LOOKSPEC", None):                 # its art modules are not imported)
+        import gfx_look22
+        gfx_look22.make(out, map_dayreturn)
     import gfx_kennel                                            # the kennel lab's readout digits (map KENNEL)
     gfx_kennel.make(out)
     import map_sleepingdogs                                      # MAP23's look (AJAR_DOGS; 0: nothing, and
