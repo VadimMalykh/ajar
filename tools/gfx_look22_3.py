@@ -36,13 +36,13 @@ SAND = (212, 180, 108)               # yellow building sand
 PRIMER = (186, 84, 50)               # red-lead primer, matt
 GREY = (138, 140, 136)               # grey primer
 GALV = (184, 188, 190)               # bare galvanised steel
-PINE = (226, 196, 146)               # planed pine, unpainted
+PINE = (214, 184, 136)               # planed pine, unpainted
 PLY = (220, 192, 146)                # unpainted plywood
 TERRA = (196, 92, 56)                # brand-new terracotta
 MORTAR = (226, 216, 198)             # its mortar, crisp and pale
 STONE = (224, 190, 134)              # the museum's stone, new
-LIME = (212, 208, 194)               # sand-lime brick, new
-WHITE_MORTAR = (242, 240, 234)
+LIME = (200, 196, 182)               # sand-lime brick, new
+WHITE_MORTAR = (232, 230, 222)
 CHALK_BLUE = (64, 104, 190)
 INK = (24, 22, 22)                   # stencil black
 BLUE = (34, 74, 156)                 # the posters' one colour
@@ -205,7 +205,7 @@ def fence_img():
             if in_lozenge(x, y):
                 continue
             p = im.px[y * 64 + x]
-            f = t * (0.93 if y % 8 == 0 else 1.0) * (0.99 + 0.02 * h32(x // 5, board, 62))
+            f = t * (0.9 if y % 8 == 0 else 1.0) * (0.99 + 0.02 * h32(x // 5, board, 62))
             p[:3] = shade(p[:3], f)
     wire = (92, 90, 88)
     for x0 in (15, 45):                                             # lifting loops, cast in, sticking up
@@ -221,7 +221,7 @@ def fence_img():
         for j in range(5):
             for i in range(3):
                 if g[j * 3 + i] == "1":
-                    blend(im, 44 + n * 4 + i, 104 + j, crayon, 0.5 + 0.2 * h32(i, j, 63))
+                    blend(im, 44 + n * 4 + i, 104 + j, crayon, 0.3 + 0.12 * h32(i, j, 63))
     r = random.Random(64)                                           # sand heaped at the foot, blown into the gap
     prof = [3 + 2.2 * math.sin(x * 0.21 + 1) + 1.4 * math.sin(x * 0.53 + 2) for x in range(64)]
     for x in range(64):
@@ -507,11 +507,11 @@ def f_asphalt():
             band = 1 + 0.035 * math.cos((x + 3) / 64 * 2 * math.pi * 3)
             im.set(x, y, shade((38, 38, 42), band * (0.95 + 0.1 * h32(x, y, 401))))
     r = random.Random(402)
-    for _ in range(90):
+    for _ in range(50):
         x, y = r.randrange(64), r.randrange(64)
-        im.set(x, y, (84, 84, 88) if r.random() < 0.5 else (62, 62, 68))
-    for _ in range(10):
-        im.set(r.randrange(64), r.randrange(64), (132, 132, 136))
+        im.set(x, y, (64, 64, 68) if r.random() < 0.5 else (54, 54, 60))
+    for _ in range(5):
+        im.set(r.randrange(64), r.randrange(64), (96, 96, 100))
     return im
 
 
