@@ -476,7 +476,7 @@ class PieceTest : EventHandler
 		View(mo, 7, -96, OFF + 784, 90, "THEN: the anteroom from where Doom II's start is NOW");
 		View(mo, 8, -96, OFF + 694, 90, "THEN: the anteroom from the throat");
 		View(mo, 9, -110, 760, 200, "the ledge's low passage west, the barred window and the yard under the sky");
-		View(mo, 10, 160, 120, 150,"the corridor NOW: frame 102, the clocked door's place, RED");
+		View(mo, 10, 16, 560, 220, "the corridor NOW: frame 102, the clocked door's place, RED");
 		if (tic == 20 + 70 * 11 + 10) Console.Printf("AJARTEST pieceViews=1");
 	}
 }
