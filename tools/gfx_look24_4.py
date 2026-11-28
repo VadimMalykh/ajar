@@ -166,9 +166,10 @@ def p_name(w, spec, time):
 
 def p_sign(w, spec, time):
     s = spec["lines"][0]
-    sc = 2 if text_width(s, 2) + 16 <= w.w else 1
+    sc = 2 if text_width(s, 2) + 10 <= w.w else 1                # (STRONGROOM fits 128 at 2, its plate wall to wall)
     z = spec.get("z", 0)
-    im = plate_img((s,), (sc,), time, pad=(6, 4), seed=len(s))
+    px = max(3, min(6, (w.w - text_width(s, sc) - 6) // 2))
+    im = plate_img((s,), (sc,), time, pad=(px, 4), seed=len(s))
     ztop = z + (78 if z > 100 else 170)
     if z >= 150:                                                 # on an upper over a way: low on it
         ztop = z + 6 + im.h + 30
@@ -363,8 +364,11 @@ def p_plan(w, spec, time):
 
 
 # === the pump: MAP21's gauge board =====================================================================================
+PUMP_DOWN = 64                              # MAP21's gauge board stands from the floor here (its close camera is low)
+
+
 def p_pump(w, spec, time):
-    F = spec.get("z", -120)
+    F = spec.get("z", -120) - PUMP_DOWN
     if time == NOW:
         ghost(w, F, LR.RECT["GB"], 630, stubs=2)
         return
