@@ -24025,3 +24025,44 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
   with its own far side, not the copy at the frame's time).
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
+
+## MAP23, MAP24: the brass door did not open from inside (2026-11-28)
+
+**Vadim's report** (playing MAP24): with BLUE in hand in the night room's west half, the brass door (keys 1 and 2)
+shut behind him after its 150 octics, and USE on it from inside did nothing: "looks like I'm blocked here, because
+I cannot open that door from inside".
+
+**The cause.** `ajarmap.roomdoor` made the door's two USE lines (special 13, or 12 unlocked, with tag 0: they move
+the sector at the line's back and are used from the line's front only) without saying which way they face, and
+tools/udmf.py faces a line's front to whichever of its two sectors was declared first. Its docstring asked for both
+rooms to be declared first. tools/map_lefthanging.py (MAP24) and tools/map_sleepingdogs.py (MAP23) declare the
+roomdoor before the passage behind it, so the inner line had the door leaf in front and the passage at its back:
+MAP24's line (432,928)-(496,928), MAP23's (928,-1072)-(928,-1136). Every other tag-0 USE door line in the 54 maps
+(302 in all) faced the right way. MAP23 had the same fault: a player who went in without BLUE hung anywhere was
+locked in there too. The MODE=1 walks never met it: MAP24's walked out while the door was still open
+(`brassDoorStillOpen`), MAP23's never comes back through it.
+
+**The fix.** `roomdoor` gives both its lines `back=` the leaf's sector, as the hand-made doors do (`back=d` in
+map_longrun.py, map_lefthand.py), so the door is at the back of both lines in whatever order things are declared.
+The two maps are not changed. Only MAP23.wad and MAP24.wad differ from main's, each in its one inner line (flipped,
+its two sides swapped; MAP24's vertices are numbered afresh in the order the lines are written); every other wad
+is byte for byte main's.
+
+**The build's check** (tools/udmf.py, `textmap`): any two-sided line with special 12 or 13 and no tag whose back
+sector is not shut (floor == ceiling) stops the build, naming the map, the line and what to do. It passes for all
+54 maps. With `back=leaf` taken out of the locked line it stopped the build at:
+`MAP23: the USE door line (928, -1072)-(928, -1136) (special 13, no tag) has no shut sector at its back, so it does
+not open from its front: give its m.line() back=<the door's sector>`.
+
+**Tests.**
+- MAP24 MODE=1: BLUE taken, the player put in the passage (x 432..496, y 928..992; put, not walked: a walk's glide
+  carried him out through the open door), the door shut behind after 700 tics (`brassDoorShutBehind`, ceiling at
+  (464, 920) 0), a real USE facing south opens it (`brassDoorOpensFromInside`, ceiling 108, BLUE still carried),
+  then out as before. tools/smoke_MAP24_1.cfg 6000 to 6800 tics. `leftHangingDone=1 checks=57 failed=0`,
+  `levelExited=1` (was 56: `brassDoorStillOpen` gone, two new).
+- MAP23 MODE=2, at the end: keys 1 and 2 given, the player put in the passage at (960, -1104) facing west, the door
+  shut (`brassDoorShut`), 35 tics for the key to be let go (`brassDoorUseKeyUp`: a press 4 tics after the test's
+  last one found `usedown` still set and the engine took it as USE held; measured), a real USE opens it
+  (`brassDoorOpensFromInside`, ceiling 156). `sleepingDogsDone=1 checks=50 failed=0` (was 47).
+- Unchanged: MAP24 MODE=2 `leftHangingDone=1 checks=82 failed=0`; MAP23 MODE=1 `sleepingDogsDone=1 checks=63
+  failed=0`, `levelExited=1` (it needs TIMEOUT above 600 here: its cfg waits 20000 tics).
