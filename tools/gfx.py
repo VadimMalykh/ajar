@@ -1429,6 +1429,10 @@ def make_all():
         gfx_dogs.make(out, map_sleepingdogs)
     import gfx_lefthanging                                       # MAP24's notice over its first frame
     gfx_lefthanging.make(out)
+    import map_lefthanging                                       # MAP24's look (AJAR_LOOK24; 0: nothing, and
+    if getattr(map_lefthanging, "LOOKSPEC", None):               # its art modules are not imported)
+        import gfx_look24
+        gfx_look24.make(out, map_lefthanging)
     import ajarmap
     import map_hinges10                                          # the doors of other levels it shows nailed up
     boarded(out, ajarmap.BOARDED)
