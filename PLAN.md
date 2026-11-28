@@ -24025,3 +24025,92 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
   with its own far side, not the copy at the frame's time).
 - The level says a line when the way out is built and when it is undone (not in the design).
 - `LeaveHome` restores the mouths it changed; `ComeHome` is otherwise as it was.
+
+## Look: MAP24, the endurance wing (board in the making, 2026-11-28; nothing chosen)
+
+MAP24 "Left Hanging" gets a look on the model of MAP23's (tools/dogs23.py), switched by `AJAR_LOOK24`:
+`0` the plain level (tools/look24.py is not even imported); `1`, `2`, `3` that look for every group (the look
+board's builds); unset or `mix` the table `MIX` in tools/look24.py, group by group, which is `None` (the plain
+level) until Vadim chooses. A look missing its art (no tools/gfx_look24_<n>.py) falls back to look 1's painters
+under its own names, and the build says so. The three answers to "what wears a door out":
+
+1. **The Proving House** (built): machines open and shut the doors and count. Dove-grey enamel, off-white
+   painted brick over a grey dado, safety yellow, black laminate plates with white letters; BEFORE an open site in
+   the Institute's courtyard (stock-brick neighbours with steel windows, the old building's bricked-up arches,
+   board-marked concrete piers with rebar and a stencilled number, the dig shored in steel trench sheets); NOW the
+   enamel flaked to plaster and brick in patches, the yellow faded, floors worn to the screed, ceiling tiles gone.
+2. **The Long Watch** (to paint): years; nobody touches the doors, clerks watch and write.
+3. **The Exposure Station** (to paint): weather on a timetable.
+
+### The rule: nothing moves
+
+A look changes only wall textures and offsets and flats; hangs pictures on pieces cut out of walls (line splits,
+never a sector; uppers over frames and mouths count as walls); appends decor things after all other things (not
+solid, no tid, no special, counted for nothing; skipped by mapcheck, thingcheck and itemcheck). Untouched: frames
+and trim (brass too), far sides and their surrounds and uppers, door leaves, the clocked door and the ten-year
+door, the levers, AJGRATE, AJRAIL, the brass door, its passage and the NOW night room (AJXW2/AJXG2/AJXC2), the
+water, Doom's TANROCK2 as a side, RROCK09, FLAT23/SUPPORT3, MIDBARS3, TLITE6_4, F_SKY1. The one bit of Doom's rock
+a look takes: the dig's and the trial pit's own walls (TANROCK2 as a wall) are the slot SD.
+
+### Where it lives
+
+- tools/look24.py (the map's side, the same for every look): sectors to groups and slots by box and time; the hall
+  walls cut at x = 256k + 98 so that each piece holds at most one stanchion; the pictures' places (`hang`), the
+  decor's (`SPOTS`); a line hook that lays every texture by world position and absolute height and refuses an AJI
+  texture left visible or a texture shown outside the rows it was painted for.
+- tools/gfx_look24.py (the art's shared part): the slots (walls SB SO SP SH SD LW TW HW BW HS WW UW QS RW CW;
+  flats SG LF LC HF HC WF WC UF UC QT RF; pictures letter, notice, record, plan, name, sign, pump, valve, hoist,
+  chart; sprites watcher, heap, barrow), the shared texts, `make()`. Its docstring says how to write a look.
+- tools/gfx_look24_1.py: look 1's painters (the model for looks 2 and 3).
+- src/zscript/hanging.zs: the decor actors (DoomEdNums 20210 watcher, 20211 heap, 20212 barrow; sprites AJ47,
+  AJ48, AJ49, frames A..I = look 1 BEFORE/THEN/NOW, look 2 ..., args (look, time 0 NOW / 1 THEN / 2 BEFORE)).
+- src/zscript/map24.zs: MODE=5, the board's tour (83 views by group: site 13, lobby 9, hall 14, water 4, stores 8,
+  plates 26, things 9); the MODE=1 check `theNoticeOverOldGreen` accepts a look's notice (AJ4<n>P00T) too.
+- tools/board24_shots.sh <n> <pk3> (views, contact sheet, the look's textures and their sheet into build/board24,
+  which may be a link off the /data disk), tools/smoke_MAP24_5.cfg, tools/look24_compare.py.
+- build.sh passes AJAR_ variables with digits in their names (AJAR_LOOK24) into the container.
+
+### To add look 2 or 3
+
+Write tools/gfx_look24_<n>.py with the four tables `WALLS`, `FLATS`, `PICTURES`, `SPRITES` (every slot of
+gfx_look24.SLOTS, FLATS, PICTURES, SPRITES; gfx_look24_1.py is the model). Then
+`AJAR_QUICK=1 AJAR_LOOK24=<n> AJAR_OUT=build/look<n>.pk3 ./build.sh`, `tools/board24_shots.sh <n> build/look<n>.pk3`,
+`python3 tools/look24_compare.py build/plain.pk3 build/look<n>.pk3`, and smoke MODE=1 and 2 on it. Nothing in
+look24.py changes for a new look.
+
+### Bends from the brief
+
+- A flat slot WC added: the wet bay's ceiling (160 high, a soffit) is none of the others.
+- HW is 256 wide: a stanchion every 256 at world x 100..112 (mod 256), its number (piece n - 2: 1..5) painted
+  per piece (param n), mirrored on the south wall (param dir); uppers over ways (post False) have none.
+- The rooms' walls (LW TW BW HS WW UW RW) are 128 wide, not 64: at 64 a panel gone or a flake repeated on every
+  64 of a wall.
+- The strongroom's ceiling wears UC (no RC slot).
+- Records are 80 wide (A at x 168..248, C at 712..792) and the hoist's plate 96 (y 400..496): the texts
+  "DAYS ON TEST" and "LOAD 500 KG" do not fit 64.
+- SP's stencilled number repeats every 64 along a pier's faces; SH's corner bands are by x % 64, not at the
+  pier's real corners.
+- Far sides' uppers (the AJTR trim column over far-side mouths) are left as they are, as part of the surrounds.
+- The MODE=1 notice check accepts the look's notice (AJ4<n>P00T) as well as AJLHN0.
+- Sprites are AJ47/AJ48/AJ49, not AJ4W/AJ4M/AJ4R: those are MAP04's (gfx_yard: AJ4W suite, AJ4M roof, AJ4R roof
+  front).
+
+### Checks (2026-11-28, quick builds)
+
+- AJAR_LOOK24 unset and 0: the same package by content; every map byte for byte main's (54 of 54, MAP24's TEXTMAP
+  172803 bytes); the package differs from main's only in mapinfo.txt, zscript.zs, zscript/map24.zs, plus
+  zscript/hanging.zs.
+- look24_compare, look 1 against plain: every other map (53) byte for byte; things 196 the same and 32 decor
+  after them (9 watchers, 17 heaps, 6 barrows); sectors 213 the same but flats (135 with other flats); 52 lines
+  with a special, 44 kinds, the same; 714 plain lines, 787 in the look (25 cut, 73 pieces more), all the same
+  once joined.
+- mapcheck, thingcheck, itemcheck: 0 problems plain and in look 1 (look 1: 228 things, 196 plain).
+- Look 1: MODE=1 56 checks, 0 failed, levelExited=1; MODE=2 82 checks, 0 failed.
+- MODE=5: 83 views shot in plain and in look 1.
+
+### What still reads badly in look 1
+
+- NOW is dark at light 120 whatever the paint (the plain level's NOW is as dark: views 23, 29, 63, 71, 73); the
+  south wall of the hall NOW reads nearly black from the middle of the hall.
+- The cistern full and dry (views 38, 39) look much alike through the bars.
+- The NOW rubble heap is too white for a ruin at that light; the NOW hall's brick patches are many.
