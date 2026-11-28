@@ -41,10 +41,11 @@ furniture (GREEN, a frame). East wing (key 2): china (key 3), linen, carpets
 (YELLOW). The cash office (keys 3 and 4): BLUE.
 
 Secrets: the shop window (the cash office's lever, or a Stray door); the
-kiosk in the arcade (shoot its bell through the bars); the lamp store behind
-the carpets (a squeeze; PINK and a frame) and beyond its bars the strongroom
-(PINK's far side); an alcove off the stockroom, with a lever in it that
-draws the boiler room's bolt (otherwise only a Stray door leads there).
+kiosk in the arcade (shoot its bell through the bars); the strongroom, PINK's
+far side (PINK and a frame are in the lamp store behind the carpets, a
+squeeze, and the strongroom is beyond its bars); an alcove off the
+stockroom, with a lever in it that draws the boiler room's bolt (otherwise
+only a Stray door leads there).
 """
 import os
 
@@ -569,10 +570,10 @@ shelves("CP", 1440, (64, 192), "y")
 door((512, 48), (512, 112), (1, 0), 0, "A", "CH", keys="2", line_id=302)
 opening((720, 336), (784, 336), (0, 1), 0, "CH", "LN", plates=(("LINEN",), ("CHINA",)))
 door((976, 144), (976, 208), (1, 0), 0, "CH", "CP", plates=(("CARPETS",), ("CHINA",)))
-# the lamp store (secret): a hole no door fits through, PINK, and a frame. Beyond
-# its bars the strongroom (secret): PINK's far side. The strongroom's own door
+# the lamp store: a hole no door fits through, PINK, and a frame. Beyond its
+# bars the strongroom (secret): PINK's far side. The strongroom's own door
 # into the carpets is bolted inside
-m.sector(rect(992, -208, 1200, 0), ceil=112, light=150, color=ROSE, wall=LAMPW, special=1024)
+m.sector(rect(992, -208, 1200, 0), ceil=112, light=150, color=ROSE, wall=LAMPW)
 squeeze((1064, 16), (1112, 16), (0, -1), 0, "CP", LAMPW)
 m.sector(rect(1216, -64, 1440, 0), ceil=112, light=150, color=ROSE, wall="AJSAFE")
 m.sector(rect(1216, -208, 1440, -64), ceil=112, light=150, color=ROSE, wall="AJSAFE", special=1024)

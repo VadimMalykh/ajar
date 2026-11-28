@@ -500,8 +500,12 @@ class LeftHangingTest : EventHandler
 		// 13: BLUE picked up in the west half
 		if (At()) { Pose(mo, 464, 1150, 90); blue.Used(mo); }
 		if (At()) Check("tookBlue", h.carried == blue, DoorsSaid());
-		// back out through the brass door (still open: it waits 150 octics, about 19 seconds), the test room, the lobby
-		if (At()) Check("brassDoorStillOpen", CZ(464, 920) > 64, String.Format("ceiling %.0f", CZ(464, 920)));
+		// back out through the brass door: into the passage, where the door shuts behind (150 octics, about 19 seconds),
+		// and opened from inside by USE with BLUE in hand (2026-11-28: Vadim was locked in here), the test room, the lobby
+		if (At()) Pose(mo, 464, 960, 270);                  // (put, not walked: a walk's glide carried him out through the door)
+		if (Seg(700) && tt == 699) Check("brassDoorShutBehind", CZ(464, 920) == 0 && InBox(mo, 0, 432, 928, 496, 992), String.Format("ceiling %.0f; %s", CZ(464, 920), Where(mo)));
+		if (At()) Use(mo, 464, 960, 270);
+		if (Seg(40) && tt == 39) Check("brassDoorOpensFromInside", CZ(464, 920) > 64 && h.carried == blue, String.Format("ceiling %.0f", CZ(464, 920)));
 		if (At()) WalkTo(464, 860);
 		if (Seg(60) && tt == 59) { Check("backInTheTestRoomWithBlue", InBox(mo, 0, 128, 528, 512, 912) && h.carried == blue, Where(mo)); WalkTo(320, 860); }
 		if (Seg(40) && tt == 39) WalkTo(320, 300);

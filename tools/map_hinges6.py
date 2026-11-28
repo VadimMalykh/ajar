@@ -27,9 +27,10 @@ west wing (key 1): four rooms round, YELLOW, a frame, and the office (keys
 3 and 4) with the hole into the strongroom. The east wing (key 2): four
 rooms round, VIOLET, and the archive (keys 2 and 3): Stray doors.
 
-Secrets: the stockroom behind the gift shop (a squeeze) and PINK's store;
-the grotto off the court (the office's lever, or a Stray door); the
-gardener's shed (shoot its bell through the bars); a nook off the roof.
+Secrets: PINK's store (PINK hangs in the stockroom behind the gift shop,
+through a squeeze); the grotto off the court (the office's lever, or a
+Stray door); the gardener's shed (shoot its bell through the bars); a nook
+off the roof.
 """
 import os
 
@@ -258,11 +259,11 @@ ajarmap.fitted(m, (-288, 64, -16, 320), [((-288, 64, -256, 256), dict(WOOD, floo
                                          ((-160, 288, -64, 320), dict(WOOD, floor=48))],
                ceil=128, light=170, color=WARM, **CLOAK)
 door((0, 160), (0, 224), (-1, 0), 0, "AB")
-# the gift shop, and behind its counter a hole into the stockroom (secret): PINK hangs there
+# the gift shop, and behind its counter a hole into the stockroom: PINK hangs there
 ajarmap.fitted(m, (656, 64, 944, 320), [((736, 128, 864, 192), CASE), ((672, 288, 800, 320), dict(WOOD, floor=64))],
                ceil=128, light=175, color=GOLD, **SHOP)
 door((640, 160), (640, 224), (1, 0), 0, "AC")
-m.sector(rect(960, 64, 1136, 320), ceil=112, light=140, color=ROSE, special=1024, **STOCK)
+m.sector(rect(960, 64, 1136, 320), ceil=112, light=140, color=ROSE, **STOCK)
 squeeze((944, 232), (944, 280), (1, 0), 0, T("M"), "AJ6XK")
 recess((1016, 320), (1080, 320), (0, 1), 0, 107, 201, color=ROSE)
 
