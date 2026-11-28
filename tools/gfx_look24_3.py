@@ -704,10 +704,13 @@ def strong_face(w, time):
         if 48 < z <= 51:
             c = ORANGE if time != NOW else ORANGE_N              # the hall's orange line, carried across
         if time == THEN:
-            fr = (60 - z) / 60 + 0.6 * (wnoise(x, z, seed + 1, 10, 8, P) - 0.5) + 0.25 * (h32(x, z, seed + 2) - 0.5)
+            fr = (60 - z) / 60 + 0.6 * (wnoise(x, z, seed + 1, 12, 10, P) - 0.5)
             if fr > 0.12:
-                rime = (204, 214, 220) if h32(x, z // 2, seed + 3) < 0.55 else (250, 252, 252)   # feathers of rime
+                f2 = wnoise(x, z, seed + 2, 4, 6, P)             # feathers of rime, grey-white
+                rime = mix((206, 214, 218), (250, 252, 252), f2)
                 c = mix(c, rime, min(1.0, fr * 1.6))
+                if fr < 0.2:
+                    c = shade(c, 0.94)                           # the bloom's edge
         else:
             c = chipped(c, x, z, seed + 4, P, 0.05, 10, 10)
             if z < 40:
