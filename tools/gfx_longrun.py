@@ -1519,31 +1519,33 @@ def clean_wall(part, look=3):
     return _CLEAN[(part, look)]
 
 
-def ghost(part, w, rects, shift=0, seed=0, look=3, stubs=None):
+def ghost(part, w, rects, shift=0, seed=0, look=3, stubs=None, base=None, clean=None):
     """The wall `part` of look 3, w wide (`shift` into its 64), where things
     stood or hung: in each rectangle (x1, y1, x2, y2; y from the top of the
     256) the paint as it was painted, unfaded and unworn, a rim of dirt round
     it, bolt holes at its corners and here and there a cut cable.
-    `stubs`: for each rectangle, how many cables (default: 1 for a big one)."""
-    base = GI.wall(look, part)
-    clean = clean_wall(part, look)
+    `stubs`: for each rectangle, how many cables (default: 1 for a big one). `base` and `clean`: the wall and
+    the wall unworn to use instead (any width: MAP24's look 4 gives its own place's wall)."""
+    base = base or GI.wall(look, part)
+    clean = clean or clean_wall(part, look)
+    bw = base.w
     im = Img(w, base.h)
     for y in range(base.h):
         for x in range(w):
-            im.px[y * w + x] = list(base.px[y * 64 + (x + shift) % 64])
+            im.px[y * w + x] = list(base.px[y * bw + (x + shift) % bw])
     rnd = random.Random(6000 + seed)
     for i, (x1, y1, x2, y2) in enumerate(rects):
         x1, x2 = max(0, x1), min(w, x2)
         y1, y2 = max(0, y1), min(base.h, y2)
         # on a pale wall (the yellowed whitewash over the dado) the same ghost hardly shows: there the
         # paint as it was is whiter and the soot round it darker, by how pale the wall is where it hung
-        lum = sum(sum(base.px[y * 64 + (x + shift) % 64][:3]) / 3 for y in range(y1, y2) for x in range(x1, x2))
+        lum = sum(sum(base.px[y * bw + (x + shift) % bw][:3]) / 3 for y in range(y1, y2) for x in range(x1, x2))
         k_pale = min(1.0, max(0.0, (lum / max(1, (y2 - y1) * (x2 - x1)) - 110) / 70))
         sat, bright = 1.4 + 0.3 * k_pale, 1.2 + 0.1 * k_pale
         soot, edge = 0.42 + 0.33 * k_pale, 0.6 + 0.3 * k_pale
         for y in range(y1, y2):
             for x in range(x1, x2):
-                p = clean.px[y * 64 + (x + shift) % 64][:3]
+                p = clean.px[y * bw + (x + shift) % bw][:3]
                 g = sum(p) / 3                                   # unfaded: brighter, the colour as it was
                 q = shade(tuple(g + (v - g) * sat for v in p), bright)
                 if k_pale:                                       # whitewash as it was: whiter, not yellower

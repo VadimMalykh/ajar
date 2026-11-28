@@ -24281,3 +24281,283 @@ not open from its front: give its m.line() back=<the door's sector>`.
 all 54 maps, no USE door line faces the wrong way, MAP23.wad is byte for byte the one tested above. MAP24 MODE=1
 `leftHangingDone=1 checks=57 failed=0`, `levelExited=1`. MAP24 MODE=2 was not run again on the merged build (the
 run was stopped: the PC was short of memory); it passed before the merge, and the merge changes no line of its test.
+
+## Look: MAP24, the endurance wing (chosen 2026-11-28: BEFORE look 2, THEN and NOW look 4, the Institute as MAP21)
+
+> Vadim, 2026-11-28, with two pictures of the level (the stair bay, yard A): "Is map24 decorated as it is, or
+> it's just planned?", then: "Ok, let's decorate map24 then"
+
+**The choice.** Vadim, 2026-11-28, with the board published:
+
+> "Ok, for BEFORE, I like 2The Long Watch
+> But for THEN and NOW this should correspond the other maps, right? I don't see that option, please take look for THEN and NOW from maps 21-23"
+
+Read by Claude (Fable): BEFORE wears look 2, The Long Watch, in every group. THEN and NOW wear the Institute's
+look of the maps before it, MAP21's: MAP11's walls ("Thaw" THEN, "Post Box" NOW) with MAP21's apparatus look 1,
+"Lamps and Reels", and MAP21's ghosts' rule NOW. MAP23's look (The Kennels) is the animal house's own and MAP22
+is a town, so MAP21 is the one that shows what the Institute's rooms look like THEN and NOW. That is a fourth
+look, THEN and NOW only: look 4, "The Institute". The level in the game now wears this choice (`MIX` below);
+the board shows it as the first tile of every row, "As chosen".
+
+Board: https://claude.ai/artifact/42B1pvEUPN8UitY8XqQfXQ (source `design/map24-board.html`; its folder is put
+together by `tools/board24_page.sh <outdir>`: the page, `0/` today's level, `1/`, `2/`, `3/` the looks, 55 of
+the tour's 83 views each, `tex/` eight swatches a look; 245 files). Published from the session's scratchpad;
+a copy of that folder and of the contact sheets is in `~/data-rescue-2026-11-28/board24/`. That was the board
+Vadim chose from; the page has since been updated for the choice (below, "The board after the choice").
+
+Decided by Claude (Fable): the three looks, the groups, what hangs and stands where, and two things Vadim has
+not been asked about and may refuse on the board: every frame carries its letter A to E at all three times
+(and the wing's plan shows them), and the instrument beside frames A and C stands on the same spot at all
+three times. Built by Claude on Opus: the mechanism, the tour, look 1 and the page by one worker, looks 2 and
+3 by one worker each. Not played by hand.
+
+MAP24 "Left Hanging" gets a look on the model of MAP23's (tools/dogs23.py), switched by `AJAR_LOOK24`:
+`0` the plain level (tools/look24.py is not even imported); `1`, `2`, `3` that look for every group at every
+time (the look board's builds); `4` look 4 for every group THEN and NOW, BEFORE the plain level; unset or `mix`
+the table `MIX` in tools/look24.py, group by group and time by time (Vadim's choice). A look missing its art (no tools/gfx_look24_<n>.py) falls back to look 1's painters
+under its own names, and the build says so. The three answers to "what wears a door out", and the fourth look:
+
+1. **The Proving House** (built): machines open and shut the doors and count. Dove-grey enamel, off-white
+   painted brick over a grey dado, safety yellow, black laminate plates with white letters; BEFORE an open site in
+   the Institute's courtyard (stock-brick neighbours with steel windows, the old building's bricked-up arches,
+   board-marked concrete piers with rebar and a stencilled number, the dig shored in steel trench sheets); NOW the
+   enamel flaked to plaster and brick in patches, the yellow faded, floors worn to the screed, ceiling tiles gone.
+2. **The Long Watch** (built, `tools/gfx_look24_2.py`): years; nobody touches the doors, clerks watch and
+   write. Dark oak, cream distemper, brass, oxblood, black iron, red brick. BEFORE: neighbours in red
+   English-bond brick with white sashes, stone sills, a band and a cornice; the old building the same brick
+   soot-darkened with a blind arcade; piers of new brick in pale mortar on a slate damp course, toothed at the
+   top, the brass pier with brass bands and a stone cap; the dig in poling boards, walings and strut ends;
+   trodden clay with straw. THEN: the lobby an oak panelled dado under distemper with a picture rail; the test
+   room oak panelling with glazed cases of ledgers; the hall a brown glazed-brick dado, an oxblood stencilled
+   band, plaster pilasters with brass bay numbers, oxblood cast-iron columns in the bays, oak risers with brass
+   nosings; the strongroom rusticated stone with iron studs outside, oxblood plate and deed boxes inside; the
+   pump bay salt-glazed brick with a brass pipe; the store limewashed brick with oak shelves of ledger boxes;
+   herringbone parquet, red quarry tile with small black squares, paviours, boards and joists. Lettering:
+   brass plates engraved black on mahogany; the frame letters BEFORE white on a painted black square; the
+   record a ledger page under glass (3 652, rows of five-bar tallies, a signature); the charts a year planner
+   and a calendar with the days struck off. Things: a clerk's folding table and stool under a canvas shade
+   BEFORE, an oak lectern with a ledger and a brass lamp THEN; stacks of bricks, deed boxes; a wooden barrow, a
+   library trolley. NOW: panels split or gone to the brick, distemper off in sheets, parquet blocks gone,
+   brass dull, the record stopped at 12 784 with its last lines blank, the lectern fallen.
+3. **The Exposure Station** (built, `tools/gfx_look24_3.py`): weather on a timetable. Cream vitreous enamel,
+   aluminium, cork, black rubber, one orange accent. BEFORE an exposure field on dull yellow-olive mown turf:
+   white-rendered neighbours, rain-streaked, with steel windows and louvred vents; the old building grey
+   roughcast with small windows; piers of white-painted concrete with tarred feet, lead caps and a stencilled
+   number, the brass pier with a brass cap, bands and corner strips; the dig in precast concrete linings.
+   THEN a climate chamber: the lobby cream enamel panels with aluminium cover strips and portholes over black
+   rubber; the test room quilted aluminium under a spray bar and a row of orange heat lamps; the hall cream
+   panels over a ribbed rubber dado with an orange line and an aluminium duct riser with a louvred grille every
+   256 (narrow: a wide grille would cross the hall's cuts); the bays ribbed aluminium; the strongroom a white
+   riveted cold-store plate with frost at its foot, cork banded with aluminium inside; the pump bay bolted
+   galvanised tank plates pressed with an X; the store a pegboard of hinges, knobs and coils; cork tile,
+   studded rubber, grating, duckboards. Lettering: white enamel plates, black capitals, an orange stripe; the
+   frame letters on discs; the record a barograph in a glazed case over a count plate; the plan with a wind
+   rose; the charts a weather map with isobars and a timetable (RAIN, FROST, SUN, SALT). Things: a Stevenson
+   screen on legs; sandbags and a hose, then SALT sacks and an orange drum; a hand water-cart, then a spray
+   trolley. NOW: panels fallen to studs and glass wool, enamel chipped to the iron, cork lifted, the pump bay
+   brown below its tide line, the sump's tanking peeling in sheets, the barograph's paper run out (the count
+   stopped at 4 383), the screen on a broken leg.
+4. **The Institute** (as MAP21; built, `tools/gfx_look24_4.py`; THEN and NOW only): see "Look 4" below.
+
+### The choice by time: `MIX`
+
+`MIX` in tools/look24.py is a table: for each group the look it wears BEFORE, THEN and NOW. As chosen every row
+is `(2, 4, 4)`. A change of mind, group by group and time by time, is a change of one number in that table. A
+look number means: 1, 2, 3 the board's looks (walls, flats, pictures, things painted); 4 The Institute (walls
+and flats left as the plain level has them, pictures and things look 4's; not allowed BEFORE: the build stops);
+0 the group at that time exactly as the plain level has it (no walls, no pictures, no things). Which groups are
+there at which time: the site BEFORE only; the lobby, the hall and the water THEN and NOW only; the stores (the
+cellar BEFORE), the plates and the things at all three times, so the letters on the piers, the site boards and
+the things in the yards are look 2's, and THEN and NOW they are look 4's. A number at a time a group is not there
+is not used. The hall's walls are cut at its stanchions only at a time the hall wears a painted look (1 to 3).
+
+A picture over a wall the plain level keeps (look 0 or 4 there, whatever the plates wear) is painted over that
+wall exactly as the level lays it: the line hook (`look24.plain_under`) reads, at the picture's own line, the
+plain texture (MAP11's `AJI<part><look>`; the level's notice `AJLHN0` counts as MAP11's LA of look 2 under a
+card), its column at the picture's start and the height of its row 0 from Doom's pegging and the side's
+offsets; `gfx_look24.plain_wall` paints that piece. Painters also get `w.canvas(ztop, H, clean)`: the same wall
+at other heights (clean: MAP11's wall without its wear, for MAP21's ghosts).
+
+### Look 4, "The Institute" (as MAP21)
+
+THEN and NOW the wing is the Institute of MAP21's rooms. **Not repainted:** every wall and flat keeps the plain
+level's texture, offsets and flags (MAP11's walls by `gfx_institute`: Thaw THEN, Post Box NOW; Doom's flats
+where they are); `WALLS` and `FLATS` of gfx_look24_4.py are empty. Only the pieces cut for pictures change.
+
+**Reused from MAP21** (tools/gfx_longrun.py, look 1 "Lamps and Reels"): the gauge board (`gauge_board`, with
+KEEP DRY on a legend plate over its VALVE 3) for the pump; the wall newspaper IMPULSE (`newspaper`) for chart 1;
+the tear-off calendar at the 14th (`calendar`) for chart 2, yellowed NOW; the ghosts NOW (`ghost`: the paint as
+it was inside the outline, a hard edge and soot round it, bolt holes with rust runs, a cut cable); the tall piece
+(`tall`, AJUB: a tape drive) for the watcher THEN, the trolley (`trolley`, AJUA: a scope) for the barrow THEN;
+the helpers (`legend`, `lamp`, `reel`, `louvres`, `bevel`, `cyl_v`, `fill`, `glass_glint`, `screw`) and the
+level's own notice card (tools/gfx_lefthanging.py). MAP21's painters draw on a 256 high wall from the floor up:
+`via_canvas` hands them this place's wall at those heights and copies back only what they changed (within 3 of
+the wall stays the wall's, so their noise leaves no edge).
+
+**New:** the letters, the name, the signs, the valve's and the hoist's plates are black legend plates with white
+capitals in an aluminium edge (NOW dulled and dusty, a frame letter's plate with a corner chipped; a small amber
+lamp on a frame's letter THEN; an orange rule under the name and the hoist's first line); the notice is the
+level's card with a small A in a ring in its corner, NOW yellowed, foxed, its corner curled; the record is an
+instrument cabinet front 160 high from the floor, as wide as its place (78 of 80): FRAME A or C on a legend plate
+in its cream band, 3 652 in a counter window of drums, DAYS ON TEST, two reels behind glass, lamps, white keys
+with one orange, louvres, a plinth (160, not MAP21's 128, so that the count stands above the watcher in front of
+record A); NOW its ghost from the floor up. The plan is drawn as MAP21's schematic (an aluminium frame, a grid,
+white lines, a title block) with the wing's plan and ENDURANCE WING; NOW its ghost. The watcher NOW is the tape
+drive's wreck in the manner of MAP21's emitter wreck (glass and reels gone, lamps dead, two keys gone, the
+louvres off and the cables out, dulled, rust); the heap THEN is a stack of instrument cases and tape boxes. NOW
+the heap and the barrow leave nothing (MAP21's rule: sprites leave nothing; `gfx_look24.NO_THING`). Sprites are
+AJ47, AJ48, AJ49 frames J, K, L (look 4 BEFORE, THEN, NOW; J is never drawn): hanging.zs takes look 4.
+
+**Bends from the brief:** the plan's blueprint is MAP21's blue dulled to (46, 72, 110) (MAP21's own is
+(40, 86, 156)), and a ghost's paint as it was is about the wall's own colour, not MAP21's 1.4 times as saturated
+(on NOW's green and blue dados the ghosts were large fields of saturated green or blue, which the looks' rule
+forbids: GREEN and BLUE are doors); a cut cable's red insulation is grey (red on the pale tiles read as blood);
+the record is 160 high.
+
+### The rule: nothing moves
+
+A look changes only wall textures and offsets and flats; hangs pictures on pieces cut out of walls (line splits,
+never a sector; uppers over frames and mouths count as walls); appends decor things after all other things (not
+solid, no tid, no special, counted for nothing; skipped by mapcheck, thingcheck and itemcheck). Untouched: frames
+and trim (brass too), far sides and their surrounds and uppers, door leaves, the clocked door and the ten-year
+door, the levers, AJGRATE, AJRAIL, the brass door, its passage and the NOW night room (AJXW2/AJXG2/AJXC2), the
+water, Doom's TANROCK2 as a side, RROCK09, FLAT23/SUPPORT3, MIDBARS3, TLITE6_4, F_SKY1. The one bit of Doom's rock
+a look takes: the dig's and the trial pit's own walls (TANROCK2 as a wall) are the slot SD.
+
+### Where it lives
+
+- tools/look24.py (the map's side, the same for every look): sectors to groups and slots by box and time; the hall
+  walls cut at x = 256k + 98 so that each piece holds at most one stanchion; the pictures' places (`hang`), the
+  decor's (`SPOTS`); a line hook that lays every texture by world position and absolute height and refuses an AJI
+  texture left visible or a texture shown outside the rows it was painted for.
+- tools/gfx_look24.py (the art's shared part): the slots (walls SB SO SP SH SD LW TW HW BW HS WW UW QS RW CW;
+  flats SG LF LC HF HC WF WC UF UC QT RF; pictures letter, notice, record, plan, name, sign, pump, valve, hoist,
+  chart; sprites watcher, heap, barrow), the shared texts, `make()`. Its docstring says how to write a look.
+- tools/gfx_look24_1.py: look 1's painters (the model for looks 2 and 3).
+- tools/gfx_look24_4.py: look 4's painters (pictures and sprites only; MAP21's tools/gfx_longrun.py reused).
+- src/zscript/hanging.zs: the decor actors (DoomEdNums 20210 watcher, 20211 heap, 20212 barrow; sprites AJ47,
+  AJ48, AJ49, frames A..L = look 1 BEFORE/THEN/NOW, look 2 ..., args (look, time 0 NOW / 1 THEN / 2 BEFORE)).
+- src/zscript/map24.zs: MODE=5, the board's tour (83 views by group: site 13, lobby 9, hall 14, water 4, stores 8,
+  plates 26, things 9); the MODE=1 check `theNoticeOverOldGreen` accepts a look's notice (AJ4<n>P00T) too.
+- tools/board24_shots.sh <n> <pk3> (views, contact sheet, the look's textures and their sheet into build/board24,
+  which may be a link off the /data disk), tools/smoke_MAP24_5.cfg, tools/look24_compare.py.
+- build.sh passes AJAR_ variables with digits in their names (AJAR_LOOK24) into the container.
+
+### To add look 2 or 3
+
+Write tools/gfx_look24_<n>.py with the four tables `WALLS`, `FLATS`, `PICTURES`, `SPRITES` (every slot of
+gfx_look24.SLOTS, FLATS, PICTURES, SPRITES; gfx_look24_1.py is the model). Then
+`AJAR_QUICK=1 AJAR_LOOK24=<n> AJAR_OUT=build/look<n>.pk3 ./build.sh`, `tools/board24_shots.sh <n> build/look<n>.pk3`,
+`python3 tools/look24_compare.py build/plain.pk3 build/look<n>.pk3`, and smoke MODE=1 and 2 on it. Nothing in
+look24.py changes for a new look.
+
+### Bends from the brief
+
+- A flat slot WC added: the wet bay's ceiling (160 high, a soffit) is none of the others.
+- HW is 256 wide: a stanchion every 256 at world x 100..112 (mod 256), its number (piece n - 2: 1..5) painted
+  per piece (param n), mirrored on the south wall (param dir); uppers over ways (post False) have none.
+- The rooms' walls (LW TW BW HS WW UW RW) are 128 wide, not 64: at 64 a panel gone or a flake repeated on every
+  64 of a wall.
+- The strongroom's ceiling wears UC (no RC slot).
+- Records are 80 wide (A at x 168..248, C at 712..792) and the hoist's plate 96 (y 400..496): the texts
+  "DAYS ON TEST" and "LOAD 500 KG" do not fit 64.
+- SP's stencilled number repeats every 64 along a pier's faces; SH's corner bands are by x % 64, not at the
+  pier's real corners.
+- Far sides' uppers (the AJTR trim column over far-side mouths) are left as they are, as part of the surrounds.
+- The MODE=1 notice check accepts the look's notice (AJ4<n>P00T) as well as AJLHN0.
+- Sprites are AJ47/AJ48/AJ49, not AJ4W/AJ4M/AJ4R: those are MAP04's (gfx_yard: AJ4W suite, AJ4M roof, AJ4R roof
+  front).
+
+### Checks (2026-11-28, quick builds)
+
+- AJAR_LOOK24 unset and 0: the same package by content; every map byte for byte main's (54 of 54, MAP24's TEXTMAP
+  172803 bytes); the package differs from main's only in mapinfo.txt, zscript.zs, zscript/map24.zs, plus
+  zscript/hanging.zs.
+- look24_compare, look 1 against plain: every other map (53) byte for byte; things 196 the same and 32 decor
+  after them (9 watchers, 17 heaps, 6 barrows); sectors 213 the same but flats (135 with other flats); 52 lines
+  with a special, 44 kinds, the same; 714 plain lines, 787 in the look (25 cut, 73 pieces more), all the same
+  once joined.
+- mapcheck, thingcheck, itemcheck: 0 problems plain and in look 1 (look 1: 228 things, 196 plain).
+- Look 1: MODE=1 56 checks, 0 failed, levelExited=1; MODE=2 82 checks, 0 failed.
+- MODE=5: 83 views shot in plain and in look 1.
+
+### After look 1's review (Claude on Fable, 2026-11-28)
+
+Mended in look 1 and the tour: the wavy crack that repeated on every tile of the NOW floors is gone (HF, UF);
+the NOW heap is dull grey-brown rubble with a rusty bar (the white piles in the hall NOW are the level's bones,
+its steps, not a look's); the bays' walls NOW are lighter (they were darker than the plain level's at bay C's
+east wall, and nowhere else); views 38 and 39 are taken from the cistern's top step, dry and full (the tour
+opens the valve THEN; the water stands at the tide line the looks paint, z -24).
+
+### Checks of the three looks as on the board (2026-11-28, quick builds)
+
+- Look 1 after the mends: look24_compare all the same (the numbers above); MODE=5 83 views in look 1 and in
+  plain; MODE=1 56 checks, 0 failed, levelExited=1 (a first run was cut off by the 170 s limit
+  with the machine busy: TIMEOUT=600).
+- Look 2 (the build of its last commit): look24_compare all the same (53 other maps byte for byte, 196 things
+  and 32 decor, 213 sectors, 52 lines with a special, 714 lines become 787); MODE=5 83 views.
+- Look 3 (the build of its last commit): look24_compare all the same (the same numbers); MODE=5 83 views.
+- Not run: MODE=1 and 2 in looks 2 and 3 (they differ from look 1 in pixels only; the notice check takes any
+  look's notice by its name); the full build with the solver in any look; any look played by hand.
+
+### Known and left
+
+- NOW is dark at light 120 whatever the paint, in the plain level too (views 14, 16, 23, 29, 45, 63, 71, 73):
+  the hall's south wall and the strongroom NOW read nearly black, the NOW charts and STRONGROOM cannot be
+  read. Light is not a look's to change: a task of its own if Vadim wants the ruin brighter.
+- Look 1: the NOW hall shows many brick patches. Look 2: the gallery's edge reads as stacked boards (an oak
+  riser with a nosing every 16, view 32); the charts read only as "a calendar" from the camera; the hall's
+  ceiling beams are a strong stripe; the NOW hall's damage repeats every 256 near the cuts. Look 3: the hall's
+  studded rubber floor is nearly black down the long hall even THEN; the sump's peeled tanking reads as a
+  row of bars (view 42); one fallen panel recurs every 256 along the NOW hall; every shelf label reads R1.
+- The second builds of looks 2 and 3 were looked at by Claude (Fable) on single views only, not view by view.
+
+### The board after the choice (2026-11-28)
+
+`design/map24-board.html` now carries the choice: the stamp "Chosen 28 Nov 2026: BEFORE look 2, THEN and NOW look
+4", a short "Chosen, by time" note at the top, the fourth look "4 The Institute (as MAP21)" with its own swatches
+(`SW4`: its pictures, since it paints no walls), and in every row first the tile "As chosen" (`4/`: the game's own
+build, BEFORE look 2, THEN and NOW look 4), then looks 1, 2, 3 and the level before the choice (`0/`). The picks
+go by time (BEFORE: 1 to 3; THEN and NOW: 1 to 4, for the times a group has) and are preset to the choice, so
+that a later change of mind is picked and pasted as before. `tools/board24_shots.sh mix build/mix.pk3` shoots the
+game's own build into `build/board24/look4/` (sheet `sheet_look4.jpg`, its textures in `tex_4/` and
+`tex_sheet_4.jpg`); `tools/board24_page.sh <outdir>` copies `0/` to `4/` and the swatches (308 files: 55 views a
+folder, 32 swatches, the page).
+
+### Checks of the choice (2026-11-28, quick builds)
+
+- `AJAR_LOOK24=0`: not rebuilt (nothing a plain build makes changed but a comment, hanging.zs's frames and the
+  refactored `gfx_longrun.ghost`): the map module's MAP24 TEXTMAP with 0 is byte for byte the plain build's
+  (172790 bytes), whose 54 maps are main's (build/base2.pk3), byte for byte; MAP21's 15 ghost textures painted
+  by the changed `ghost` are byte for byte the plain build's.
+- Looks 1 to 3: the map module's TEXTMAP with 1 is byte for byte build/look1.pk3's (built after main came in),
+  and the 120 textures, flats and sprites look 1 paints are byte for byte that package's. Looks 2 and 3 differ
+  from their packages by 13 bytes, as look 1's would: those were built before main came in; not rebuilt.
+- The mix (unset), `look24_compare.py build/plain.pk3 build/mix.pk3 build/base2.pk3`: every other map (53) byte
+  for byte; things 196 the same and 26 decor after them (9 watchers, 13 heaps, 4 barrows: look 4 has none NOW);
+  sectors 213 the same, 27 with other flats (BEFORE's, look 2); 52 lines with a special, 44 kinds, the same; 714
+  plain lines, 765 in the mix (21 cut, 51 pieces more), all the same once joined. The look-4 rule (new in the
+  tool): THEN and NOW 169 sectors, every flat the plain level's; 824 sides, 2437 of their parts the plain
+  level's texture at its place (offsets along and up the wall; a cut piece's x offset is the plain side's plus
+  its distance from its start, modulo the texture's width: Doom 2's MIDBARS3 under the PUMP BAY sign taken as
+  64), 35 parts on 35 sides pictures, nothing else changed.
+- mapcheck, thingcheck, itemcheck on the mix: 0 problems each (213 sectors, 222 things, 52 monsters, 2 secret
+  sectors), as plain (196 things).
+- The mix, MAP24 MODE=1 (TIMEOUT=600): 57 checks, 0 failed, levelExited=1 (`theNoticeOverOldGreen` took
+  AJ44P00T); MODE=2: 82 checks, 0 failed.
+- MODE=5 on the mix: 83 views (`build/board24/look4/`), looked at view by view on the sheet and singly (13,
+  19, 26, 36, 51, 53 to 56, 62, 64, 65, 70, 72, 78, 81). Mended after the first build: the pump's gauge board
+  stood too high for its close camera (64), STRONGROOM was small; the second build (textures only, its maps
+  byte for byte the first's) was shot again.
+- Not run: the full build with the solver; MODE=1 and 2 on the second mix build (its maps are the first's);
+  look 4 alone (`AJAR_LOOK24=4`) built; any of it played by hand.
+
+### Known and left (look 4)
+
+- NOW is dark at light 120 as in the plain level: the hall's south wall (the calendar, the newspaper's ghost),
+  STRONGROOM NOW, the plan's ghost in the lobby (views 56, 63, 71, 73) hardly read. Light is not a look's.
+- The plain wet bay's wall repeats its top band under its skirting near the bottom (a 256 texture on a 280
+  wall): the gauge board now stands over it; NOW its ghost crosses the skirting line.
+- The watcher by record A stands in front of the cabinet's lower half from the test room (views 19, 53): the
+  count, above it, reads.
+- BAY C's plate is in small capitals (scale 1): its piece of wall is 64 wide.

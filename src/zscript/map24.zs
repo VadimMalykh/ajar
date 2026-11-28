@@ -61,6 +61,7 @@ class AjarLeftHanging : EventHandler
 //     only, BLUE in 146 (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old
 //     BLUE in 103 (the cistern runs out into the night room's grate)
 //   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n)
+//   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 class LeftHangingTest : EventHandler
 {
 	const OFF = 8192;
@@ -251,6 +252,9 @@ class LeftHangingTest : EventHandler
 		while (a = Actor(it.Next())) if (a.args[0] == g && (arg < 0 || a.args[4] == arg)) n++;
 		return n;
 	}
+	// the notice over 121: the plain level's (gfx_lefthanging), or a look's (tools/look24.py hangs it first: its
+	// first picture THEN, AJ4<look>P00T)
+	bool IsNotice(string n) { n = n.MakeUpper(); return n == "AJLHN0" || (n.Left(3) == "AJ4" && n.Mid(4) == "P00T"); }
 	// the upper texture of the line a-b (either side)
 	string UpperAt(double x1, double y1, double x2, double y2)
 	{
@@ -364,11 +368,12 @@ class LeftHangingTest : EventHandler
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
 			Info(String.Format("blue %d, the night room's outfall %d", blue != null, Basin(OUT_N) != null));
 		}
-		if (mode != 3 ? tic % 35 == 1 : tic == 1) ClearOrdinary();          // (the views: the places, not their company)
+		if (mode == 5 || (mode != 3 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();     // (the views: the places, not their company)
 		cur = 2;
 		if (mode == 1) Way(mo);
 		else if (mode == 2) Rules(mo);
 		else if (mode == 3) Views(mo);
+		else if (mode == 5) { Tour(mo); return; }
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
@@ -392,7 +397,7 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("clockedIn105", clocked.frame == F(105) && shadow.frame == F(125), DoorsSaid());
 		if (At()) Through(mo, 60, 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyThen", InHallOrLobby(mo, 1) && Facing(mo, 0), Where(mo)); }
-		if (At()) Check("theNoticeOverOldGreen", UpperAt(288, OFF + 912, 352, OFF + 912) ~== "AJLHN0" && OldOf(121, 10, 223), UpperAt(288, OFF + 912, 352, OFF + 912));
+		if (At()) Check("theNoticeOverOldGreen", IsNotice(UpperAt(288, OFF + 912, 352, OFF + 912)) && OldOf(121, 10, 223), UpperAt(288, OFF + 912, 352, OFF + 912));
 		// through the ten-year door on its rig into yard A
 		if (At()) Through(mo, 832, OFF + 516, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardA", InBox(mo, 2, -192, -384, 1024, 1216), Where(mo)); }
@@ -937,4 +942,117 @@ class LeftHangingTest : EventHandler
 	}
 	// (the mouth shut at once, for the view)
 	void ShutMouth() { if (green.frame == F(141)) ScriptUnhang(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); }
+
+	// === MODE=5: the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the
+	// shots) ===========================================================================================================
+	// A camera of its own (AjarTourCam24) at each view for 70 tics from tic 20 (tools/smoke_MAP24_5.cfg shoots every
+	// 35: two a shot, the later kept). The player stays at the start, not drawn, no target; the ordinary company is
+	// cleared every tic. Nothing is changed but for the one view of the cistern full (the valve opened THEN, shut
+	// again at the next view): the level as at its start, GREEN in 141 (so the test room is there). A view is x, y
+	// (NOW's), angle, pitch, times (1 BEFORE, 2 THEN, 4 NOW: a shot at each, in that order; BEFORE is y + 2 OFF, THEN
+	// y + OFF), what is done first (1 the valve opened, the cistern held full; 2 the valve shut, the cistern dry).
+	static const double PLACES5[] = {
+		// site (BEFORE)
+		100, 200, 60, 0, 1, 0,         // yard A wide: frame 141 (GREEN), pier 142
+		320, 640, 90, -6, 1, 0,        // frame 141 with GREEN in it, its letter
+		832, 330, 90, -6, 1, 0,        // pier 142: the ten-year door's other leaf
+		850, 1120, 180, -6, 1, 0,      // the brass pier 146
+		560, 1010, 140, 25, 1, 0,      // the trial pit from its rail
+		900, 520, 20, -10, 1, 0,       // the old building's west face, the site board
+		880, 100, 10, 12, 1, 0,        // the dig from yard A
+		2500, -600, 135, 0, 1, 0,      // yard B wide
+		1792, 560, 90, -6, 1, 0,       // pier 143
+		1792, -300, 270, -6, 1, 0,     // pier 144
+		1900, 250, 25, -4, 1, 0,       // the hoist and its lever
+		1950, 576, 180, -4, 1, 0,      // the old building's east face, the site board
+		1720, -100, 180, 12, 1, 0,     // the dig from yard B
+		// lobby
+		320, 96, 90, 0, 6, 0,          // the start's view north through the mouth to frame A
+		100, 300, 350, 0, 6, 0,        // the lobby east to the hall
+		420, 256, 180, 0, 6, 0,        // frame B, the west wall
+		320, 600, 90, 0, 6, 0,         // the test room: the notice, the record, the watchers
+		380, 720, 60, 0, 4, 0,         // the brass door NOW
+		// hall
+		700, 200, 0, 0, 6, 0,          // along the hall, east
+		2000, 200, 180, 0, 6, 0,       // along the hall, west
+		832, 300, 90, 0, 6, 0,         // bay C
+		1300, 340, 300, 0, 6, 0,       // the south wall: the charts, STRONGROOM
+		2100, 60, 60, -4, 6, 0,        // the hoist bay and the stair
+		2150, 448, 16, 14, 6, 0,       // the stair top's edge: the shaft, the gallery
+		2340, 600, 0, 0, 6, 0,         // the gallery: the valve's plate and lever
+		// water
+		1792, 420, 90, 10, 2, 0,       // the pump bay THEN from the steps
+		1720, 640, 20, 0, 2, 0,        // the pump bay THEN inside: the gauge panel
+		1792, 400, 90, 30, 4, 0,       // the cistern NOW from its top step, dry: the steps down, the tide line
+		1792, 400, 90, 30, 4, 1,       // the cistern NOW from its top step, full to the tide line (the valve opened THEN)
+		// stores
+		1300, 600, 90, 0, 2, 2,        // the store THEN: GREEN's far side 223 (the valve shut again)
+		1100, 480, 40, 0, 2, 0,        // the store THEN: its racking
+		1150, 420, 55, 15, 4, 0,       // the sump NOW from the landing
+		1250, 900, 250, 0, 4, 0,       // the sump NOW from the bottom
+		1792, -150, 270, 0, 6, 0,      // the strongroom
+		640, 1120, 180, 0, 2, 0,       // the sealed store THEN: shelves, BLUE's far side 222
+		1300, 760, 90, 0, 1, 0,        // the cellar BEFORE: GREEN's far side 243
+		// pictures
+		832, 440, 90, -22, 7, 0,       // letter C
+		320, 780, 90, -22, 6, 0,       // the notice over frame A
+		208, 790, 90, -8, 6, 0,        // record A
+		128, 330, 90, -22, 6, 0,       // the plan (lobby)
+		900, 576, 0, -18, 1, 0,        // the plan BEFORE (the site board, yard A)
+		512, 380, 90, -20, 6, 0,       // the name
+		1792, 200, 90, -20, 6, 0,      // the sign PUMP BAY
+		1792, 200, 270, -16, 6, 0,     // the sign STRONGROOM
+		1800, 640, 0, -4, 6, 0,        // the pump's panel
+		2480, 512, 0, -10, 6, 0,       // the valve's plate
+		2130, 448, 180, -10, 6, 0,     // the hoist's plate
+		960, 220, 270, -14, 6, 0,      // chart 1
+		1280, 220, 270, -14, 6, 0,     // chart 2
+		// things
+		316, 700, 90, 4, 7, 0,         // the watchers by frame A
+		800, 870, 25, 6, 1, 0,         // heaps by the old building and pier 142
+		1000, 200, 80, 6, 6, 0,        // a heap and a barrow in the hall
+		450, 200, 30, 6, 1, 0,         // a barrow in yard A
+		2120, 250, 345, 4, 6, 0        // the hoist bay's heap and barrow
+	};
+	AjarTourCam24 tourCam;
+	int tourAction;
+
+	void Tour(Actor mo)
+	{
+		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 18) Console.MidPrint(smallfont, "");       // the level's opening hint, off the first view
+		let cistern = Basin(CISTERN);
+		if (tourAction == 1 && cistern) cistern.w = CISTERN_FLOOR + 96;
+		if (tic < 20 || (tic - 20) % 70) return;
+		int i = (tic - 20) / 70, k = 0;
+		for (int v = 0; v * 6 < PLACES5.Size(); v++)
+		{
+			int mask = int(PLACES5[v * 6 + 4]);
+			for (int t = 2; t >= 0; t--)
+			{
+				if (!(mask & (1 << (2 - t)))) continue;
+				k++;
+				if (k - 1 != i) continue;
+				double x = PLACES5[v * 6], y = PLACES5[v * 6 + 1] + t * OFF;
+				int act = int(PLACES5[v * 6 + 5]);
+				if (act == 1) { Set(VALVE, 1); tourAction = 1; if (cistern) cistern.w = CISTERN_FLOOR + 96; }
+				if (act == 2) { tourAction = 0; Set(VALVE, 0); if (cistern) cistern.w = CISTERN_FLOOR; }
+				if (!tourCam) tourCam = AjarTourCam24(Actor.Spawn("AjarTourCam24", (x, y, 0)));
+				tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
+				tourCam.angle = PLACES5[v * 6 + 2];
+				tourCam.pitch = PLACES5[v * 6 + 3];
+				tourCam.ClearInterpolation();
+				mo.player.camera = tourCam;
+				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=%d %s (%d,%d) %d", i, v, timeNames[t], int(x), int(y - t * OFF), int(PLACES5[v * 6 + 2]));
+				return;
+			}
+		}
+		if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", k);
+	}
+}
+
+class AjarTourCam24 : Actor        // the tour's eye (MODE=5): holds still where it is put
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH CameraHeight 0; Height 2; Radius 1; }
+	States { Spawn: TNT1 A -1; Stop; }
 }
