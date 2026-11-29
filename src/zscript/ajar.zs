@@ -20,7 +20,10 @@
 //    any other, no way out (MAP32's). 6 if the clocked door only (then.zs).
 //    7 (PAIR_ANY) if it takes any door, and it is a pair home with the frame
 //    in args[2] (ajarmap.way_pair, MAP20): both leaves of one Pair hung in
-//    the two, one in each, are the way out (AjarHandler.PairHome).
+//    the two, one in each, are the way out (AjarHandler.PairHome). Frames
+//    196 and 197 are the same for a secret way out (MAP20's second night
+//    room, behind the left-handed bath), their mouths lines 591: both leaves
+//    there make those Exit_Secret, and the plain way out is not touched.
 //  * AjarFrame args[1]: the far-side line id of the door that turns this
 //    frame into the way out (ajarmap.way_home); lines 590 are its mouths.
 //    Frame 193 is the same for a secret way out (MAP15), and lines 591 its
@@ -290,6 +293,8 @@ class AjarHandler : EventHandler
 	const HOME_MOUTH = 590;       // both mouths of a way out the player builds (ajarmap.way_home)
 	const SECRET_HOME = 193;      // the brass frame of a secret way out the player builds (ajarmap.SECRET_HOME)
 	const SECRET_MOUTH = 591;     // and both its mouths
+	const SECRET_PAIR = 196;      // the two brass frames of a secret way out built with a Pair (ajarmap.SECRET_PAIR, MAP20);
+	const SECRET_PAIR2 = 197;     // their mouths are SECRET_MOUTH too
 	AjarDoor carried;
 	int testTic;
 
@@ -696,7 +701,9 @@ class AjarHandler : EventHandler
 	//
 	// The same in the brass frame SECRET_HOME (MAP15, 2026-11-19) is a secret
 	// way out: its mouths end the level by Exit_Secret, and the plain way out
-	// (wayOutBuilt, HOME_MOUTH) is left as it was.
+	// (wayOutBuilt, HOME_MOUTH) is left as it was. So are the two brass frames
+	// of a secret pair home (SECRET_PAIR, SECRET_PAIR2: MAP20, 2026-11-29),
+	// both leaves of a Pair hung there.
 	//
 	// The door's old self (then.zs, a door left hanging: MAP24, 2026-11-28) does the same: the door hung at an
 	// earlier time in the home frame's twin, its old self in the home frame. That old self is there only while the
@@ -704,10 +711,14 @@ class AjarHandler : EventHandler
 	// they were, wayOutBuilt false.
 	bool wayOutBuilt, secretOutBuilt;
 	Array<int> homeLine, homeSpecial, homeArg, homeAct;      // the mouths as they were before ComeHome (LeaveHome)
+	static bool SecretFrame(AjarFrame f)
+	{
+		return f && (f.args[0] == SECRET_HOME || f.args[0] == SECRET_PAIR || f.args[0] == SECRET_PAIR2);
+	}
 	void ComeHome(AjarDoor d, AjarFrame f)
 	{
 		d.nailer = d;
-		bool secret = f.args[0] == SECRET_HOME;
+		bool secret = SecretFrame(f);
 		if (secret) secretOutBuilt = true;
 		else wayOutBuilt = true;
 		let it = level.CreateLineIdIterator(secret ? SECRET_MOUTH : HOME_MOUTH);
@@ -727,7 +738,9 @@ class AjarHandler : EventHandler
 	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames
 	// (args[4] PAIR_ANY: plain since 2026-11-29, they take any door) name each other (args[2]). Any door hangs
 	// there as anywhere; one leaf there is a leaf like any other and comes down again; with both leaves of one
-	// Pair hung, one in each, the room opens onto itself and both come home (Hang: ComeHome for both).
+	// Pair hung, one in each, the room opens onto itself and both come home (Hang: ComeHome for both). The
+	// secret night room's two (SECRET_PAIR, SECRET_PAIR2; MAP20, 2026-11-29) are the same, and ComeHome makes
+	// their mouths Exit_Secret (SecretFrame).
 	const PAIR_ANY = 7;
 	static bool PairHome(AjarFrame f, AjarFrame g)
 	{
@@ -744,7 +757,7 @@ class AjarHandler : EventHandler
 	// The old self that made the way out goes: the room no longer opens onto itself.
 	void LeaveHome(AjarDoor d, AjarFrame f)
 	{
-		bool secret = f.args[0] == SECRET_HOME;
+		bool secret = SecretFrame(f);
 		if (secret) secretOutBuilt = false;
 		else wayOutBuilt = false;
 		let it = level.CreateLineIdIterator(secret ? SECRET_MOUTH : HOME_MOUTH);
@@ -1111,7 +1124,8 @@ class AjarHandler : EventHandler
 			Say((old ? "You swap the " .. (old.IsClocked() ? old.ClockName() : old.Label()) .. " door for the " .. d.ClockName() .. " one.\n" : "") ..
 				"The " .. d.ClockName() .. " door opens onto this very frame,\n" .. (d.SpanFrom() ? "ten" : "forty") .. " years before (or after).");
 		else if (d.IsPair() && d.nailer == d)
-			Say("Both leaves of the " .. d.Label() .. " pair hang in the night room:\nit opens onto itself. That is the way out.");
+			Say("Both leaves of the " .. d.Label() .. " pair hang in the night room:\nit opens onto itself. " ..
+				(SecretFrame(d.frame) ? "That is a secret way out!" : "That is the way out."));
 		else if (d.IsPair() && d.args[0] && pairSaidAt == level.maptime + 1)
 			return;             // (the first join for a time has said so: goes.zs, JoinFor)
 		else if (d.IsPair() && d.args[0])
@@ -1131,7 +1145,7 @@ class AjarHandler : EventHandler
 			Say("Two doors, two frames, one room at the other end of both.\nThe way out runs through it.");
 		else if (chainHung && d.frame && d.frame.args[3])
 			Say("Two doors, two brass frames, but they do not face each other:\nthe lift is at another floor.");
-		else if (d.nailer == d && d.frame && d.frame.args[0] == SECRET_HOME)
+		else if (d.nailer == d && SecretFrame(d.frame))
 			Say("The " .. d.Label() .. " door opens onto the room it hangs in.\nThat is a secret way out!");
 		else if (d.nailer == d)
 			Say("The " .. d.Label() .. " door opens onto the room it hangs in.\nThat is the way out.");
@@ -1158,7 +1172,7 @@ class AjarHandler : EventHandler
 		}
 		if (f.door && f.door.nailer)
 		{
-			bool secret = f.args[0] == SECRET_HOME;
+			bool secret = SecretFrame(f);
 			// (a door is only ever nailed by itself: a fixed doorway, the closed way out)
 			if (f.door.nailer == f.door && secret && secretOutBuilt) Say("This is a secret way out now.");
 			else Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
