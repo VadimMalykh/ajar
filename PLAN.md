@@ -25819,7 +25819,10 @@ sectors (the duct's), 607 sectors dressed in 76 looks, 103 of the Institute's th
   MODE=2 18, 0 failed; MODE=3 20 (10 as before, 10 the court's), 0 failed; MODE=4 16, 0 failed. MAP=LEAK MODE=1 25,
   0 failed; MAP=PIECE MODE=1 12, 0 failed.
 - `look25_compare.py` (AJAR_LOOK25=0 against the default, ajar.pk3 and the classic): all the same.
-- every other map in both packages the same byte for byte as a build of main 3572217 (55 and 3).
+- every other map in both packages the same byte for byte as a build of main: 3572217 (with the duct) before main
+  was merged in again, 4949822 (map20-secret-built) after (55 and 3). All the checks here were run again after that
+  merge, with the same results; PIECE's MODE=1 once gave 2 failed (the imp following out of and back into Entryway,
+  seven GZDooms at once on a loaded machine) and 12, 0 failed run alone.
 - MODE=5, `tools/board25_shots.sh 1`: 122 views, looked at: what they showed (the sill's band, the letter and the FIRST
   plates out of view, the court's views behind a pier or a mullion, U4 without a window) is fixed above.
 
