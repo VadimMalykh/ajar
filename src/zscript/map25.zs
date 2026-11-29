@@ -8,7 +8,7 @@
 //   2 the law: each fire door of the way, the round-about ways, D9, W3's stair, the brass frame
 //   3 what cannot be done
 //   4 the seam and Entryway (build/ajar-classic.pk3)
-//   5 views (tools/smoke_MAP25_5.cfg shoots)
+//   5 the look board's tour (tools/board25_shots.sh, tools/smoke_MAP25_5.cfg shoots)
 
 class OpenDoorTest : EventHandler
 {
@@ -380,60 +380,118 @@ class OpenDoorTest : EventHandler
 		if (End(60)) Check("dnDoomDoorNow", RegionAt(mo) == NIGHT && !InThen(mo), Where(mo));
 	}
 
-	// === MODE=5: views (tools/smoke_MAP25_5.cfg shoots at 70 n) =================================================
-	int viewN;
-	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
+	// === MODE=5: the look board's tour (tools/board25_shots.sh; tools/smoke_MAP25_5.cfg shoots every 35 tics, two a
+	// view, the later kept) ===================================================================================
+	// A camera of its own (AjarTourCam25) at each view for 70 tics from tic 20; the player stays at the start, not
+	// drawn (the board runs with -nomonsters). A place is shot in up to three states, in this order (its mask):
+	//   1 THEN          every fire door open THEN (THEN is never taken); the camera at x + OFF
+	//   2 NOW untaken   every fire door shut THEN (D9 cannot be): only H and the source are Doom's
+	//   4 NOW taken     every fire door open THEN, and every region forced (leak.zs `forced`: E1 and the lodge too)
+	// x, y (NOW's), facing (degrees, east 0, north 90), pitch, mask. The views by number (tools/board25_shots.sh):
+	//   hall    00-02 the hall north: D1, the directory, the clock; 03-05 the hall east: PORTER, the benches;
+	//           06-08 the lodge's pass and key board
+	//   spine   09-11 the long view from A; 12-14 A's letter; 15-16 A north: FW1's and E1's direction plates;
+	//           17-19 B's newspaper; 20-22 D's schematic; 23-24 D north: FW3, FE3 and their plates;
+	//           25-26 H: the cables' trunk to D9; 27-28 H north: MACHINE HALL by D9
+	//   care    29-31 W1: the medicine cabinet, the trolley; 32-34 W1: the hatch and the cross;
+	//           35-37 E1: the specimen jars; 38-39 E1: the label drawers
+	//   paper   40-42 E2: the card index; 43-44 E2: STRONGROOM, the Doom door; 45-47 E3: the bookcases, the
+	//           reading tables; 48-49 E3: the periodicals
+	//   labs    50-52 W4: the analysers and the console; 53-54 W4: the fume cupboard
+	//   mess    55-57 E4: the serving hatch and the menu; 58-59 E4: the tables; 60-62 the stores' racks
+	//   ways    63-65 W3: GROUND at the stair's foot; 66-67 W3: FIRST on the landing; 68-70 U2: the ACCOUNTS door;
+	//           71-72 U2: the notice board; 73-74 the north stair's head: FIRST; 75-76 the north
+	//           stair: GROUND; 77-78 the duct: its stencil
+	//   end     79-82 THEN's anteroom: the notice and the calendar, the schematic, the machine hall's doors,
+	//           the cables to the throat; 83-84 the passage to the night room (THEN, taken)
+	static const double PLACES5[] = {
+		// hall
+		-96, -9600, 90, 0, 7,        // the hall north
+		0, -9420, 0, 0, 7,           // the hall east
+		688, -9300, 270, 0, 7,       // the lodge
+		// spine
+		-96, -8960, 90, 0, 7,        // the long view
+		0, -8848, 180, 0, 7,         // A's letter
+		-96, -8640, 90, 0, 6,        // A north: the direction plates
+		0, -7136, 180, 0, 7,         // B's newspaper
+		0, -4608, 180, 0, 7,         // D's schematic
+		-96, -5200, 90, 0, 6,        // D north
+		-96, -700, 90, 0, 5,         // H: the trunk
+		-130, 180, 105, 0, 5,        // H north: MACHINE HALL
+		// care
+		-816, -8500, 90, 0, 7,       // W1 north
+		-624, -8350, 270, 0, 7,      // W1 south
+		368, -8500, 90, 0, 7,        // E1 north
+		528, -8250, 270, 0, 3,       // E1 south
+		// paper
+		450, -6250, 90, 0, 7,        // E2 north
+		600, -6000, 0, 0, 6,         // E2 east
+		304, -4900, 90, 0, 7,        // E3 north
+		700, -5248, 0, 0, 3,         // E3 east
+		// labs
+		-800, -3800, 90, 0, 7,       // W4 north
+		-736, -3700, 270, 0, 3,      // W4 south
+		// mess
+		432, -2600, 270, 0, 7,       // E4 south
+		560, -2750, 90, 0, 6,        // E4 tables
+		368, -1500, 90, 0, 7,        // the stores
+		// ways
+		-900, -5344, 180, 0, 7,      // W3: the stair's foot
+		-1184, -4780, 90, 0, 3,      // W3: the landing
+		-1392, -4320, 180, 0, 7,     // U2 west
+		-1392, -4160, 0, 0, 3,       // U2 east
+		-1300, -1936, 180, 0, 3,     // the north stair's head
+		-1200, -1300, 90, 0, 6,      // the north stair's foot
+		1130, -4352, 180, 0, 6,      // the duct
+		// end
+		128, 1400, 90, 0, 1,         // THEN's anteroom north
+		200, 1152, 0, 0, 1,          // THEN's anteroom east
+		40, 1216, 180, 0, 1,         // THEN's anteroom west: the machine hall
+		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
+		352, 1690, 90, 0, 5          // the passage
+	};
+	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
+	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken" };
+	AjarTourCam25 tourCam;
+	void TourState(int st)
 	{
+		for (int k = 0; k < FIRES.Size(); k++) Door(FIRES[k], st == 1 ? 0 : 1);
+		lk.forced = st == 2 ? 0x7FFFFFE : 0;
 		Settle();
-		Pose(mo, x, y, ang, pitch);
-		Info(String.Format("view %d: %s; %s", viewN++, what, Taking()));
 	}
 	void Views(Actor mo)
 	{
-		if (Seg(15)) {}
-		if (At()) { mo.bInvisible = true; View(mo, "the hall NOW at the start (Post Box), D1 shut", -96, -9760, 90); }
-		if (Seg(69)) {}
-		if (At()) { Door(61, 1); View(mo, "the long view NOW, every door of the spine open: Doom's to the source", -96, -9000, 90); }
-		if (Seg(69)) {}
-		if (At()) View(mo, "the long view THEN", OFF - 96, -9000, 90);
-		if (Seg(69)) {}
-		if (At()) { Door(61, 0); View(mo, "W1 NOW taken", -300, -8432, 180); }
-		if (Seg(69)) {}
-		if (At()) { Door(71, 0); View(mo, "W1 NOW untaken (FW1 shut THEN)", -300, -8432, 180); Door(71, 1); }
-		if (Seg(69)) {}
-		if (At()) View(mo, "E2 NOW taken: the strongroom's Doom door", 700, -6088, 0);
-		if (Seg(69)) {}
-		if (At()) { Door(72, 0); View(mo, "E2 NOW untaken: the same wall, plain", 700, -6088, 0); Door(72, 1); }
-		if (Seg(69)) {}
-		if (At()) View(mo, "W3 NOW taken: the stair a pit", -1000, -5340, 120);
-		if (Seg(69)) {}
-		if (At()) { Door(73, 0); Door(81, 0); View(mo, "W3 NOW untaken: the stair whole", -1000, -5340, 120); Door(73, 1); Door(81, 1); }
-		if (Seg(69)) {}
-		if (At()) View(mo, "the upper spine NOW (U2)", -1392, -4500, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the duct NOW", 1088, -4400, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "E4 NOW taken (the canteen)", 600, -2900, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the north stair NOW: its lower flight gone", -900, -1300, 200);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the north stair THEN: whole", OFF - 900, -1300, 200);
-		if (Seg(69)) {}
-		if (At()) View(mo, "H NOW: D9 held open, the vestibule", -96, 100, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "Entryway from the throat", -96, 600, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW, taken: the brass frame under Doom's stone", 250, 2144, 0);
-		if (Seg(69)) {}
-		if (At()) { Door(88, 0); View(mo, "the night room NOW, untaken: the brass frame clear", 250, 2144, 0); }
-		if (Seg(69)) {}
-		if (At()) View(mo, "the night room THEN", OFF + 250, 2144, 0);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the anteroom THEN (where Entryway is NOW)", OFF - 96, 760, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "a fire door's notice NOW (D2 from A)", -96, -7950, 70);
-		if (Seg(69)) {}
-		if (At()) View(mo, "a wing door's notice THEN (FW3 from D)", OFF - 140, -5000, 150);
-		if (Seg(69)) {}
+		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 18) Console.MidPrint(smallfont, "");
+		if (tic < 20 || (tic - 20) % 70) return;
+		int i = (tic - 20) / 70, k = 0;
+		for (int v = 0; v * 5 < PLACES5.Size(); v++)
+		{
+			int mask = int(PLACES5[v * 5 + 4]);
+			for (int st = 0; st < 3; st++)
+			{
+				if (!(mask & (1 << st))) continue;
+				k++;
+				if (k - 1 != i) continue;
+				TourState(st);
+				double x = PLACES5[v * 5] + (st == 0 ? OFF : 0), y = PLACES5[v * 5 + 1];
+				if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
+				tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
+				tourCam.angle = PLACES5[v * 5 + 2];
+				tourCam.pitch = PLACES5[v * 5 + 3];
+				tourCam.ClearInterpolation();
+				mo.player.camera = tourCam;
+				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=%d %s (%d,%d) %d; %s", i, v,
+					stateNames[st], int(PLACES5[v * 5]), int(y), int(PLACES5[v * 5 + 2]), Taking());
+				return;
+			}
+		}
+		if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", k);
 	}
+}
+
+class AjarTourCam25 : Actor        // the tour's eye (MODE=5): holds still where it is put
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH CameraHeight 0; Height 2; Radius 1; }
+	States { Spawn: TNT1 A -1; Stop; }
 }
