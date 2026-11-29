@@ -24028,6 +24028,8 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
 
 ## MAP20: the way out built with the Pair: as decided (2026-11-28, Claude on Fable)
 
+(Superseded in part by "MAP20: the night room's frames are plain, the grates, the inner gate (2026-11-29)", at the end.)
+
 Vadim (2026-11-28): no level after the first four has a ready-made way out, MAP20 too ("we should build the exit,
 not have ready one"); and: "why we never used pair doors to build exit, which sounds as natural thing to do? Maybe
 we can make it in map20?" It is the natural thing: the way out is a room that opens onto itself, and a Pair is
@@ -25405,6 +25407,130 @@ mapcheck, thingcheck, itemcheck 0 problems on looks 1 and 3 (not run on look 2).
 Known and left: Doom's textures are 128 high and repeat up the 192 walls (the looks choose ones that bear it); a
 picture cannot be set lower on its wall; things stand only at corners, jambs, walls and centres; the cables' trunk
 in H reads a little like a window band; C, E, F, G and U1, U3, U4 have no close view on the board.
+
+## MAP20: the night room's frames are plain, the grates, the inner gate (2026-11-29)
+
+**Vadim** (2026-11-29, from play, looking at a brass frame in the night room): "I think here we can use simple
+frame (taking any door), but because they're both frames (no color exit), the only way is to use pair door here.
+This is something player should come up with, without us pointing with specific frames."
+
+**As decided** (Claude on Fable): the night room's two frames no longer say which door they want; that a Pair is the
+only thing that makes a room with two empty frames and no colour's far side open onto itself is the player's to
+work out.
+- The two frames are plain brass (`AJXA`, as `way_home`'s) and take any door: BLUE, GREEN, either leaf hang and swap
+  there as in any frame. They are still known to the engine as a pair home: a new mark, args[4] 7 (`PAIR_ANY`),
+  the frames naming each other in args[2]. Both leaves of one Pair hung there, one in each: the way out, as before.
+  Anything else there makes nothing. `only=3` and its refusal stay for MAP12's booth.
+- The company (cause 66) comes for a leaf of a Pair in a brass frame, not for any door.
+- Water: the level's one rule is that water stands level on both sides of a hung door, and with plain frames BLUE
+  (the reservoir, 96 over its sill) or a leaf (onto 107 under L's water) can hang in the night room. So each
+  frame's recess and a grate 32 deep across the runner before it are an OUTFALL basin, MAP24's idiom: what comes
+  through falls out and runs away down the grate. Accepted, and stated by the measure: BLUE there runs the reservoir
+  into the grate for as long as it hangs; a leaf there with its twin in 107 or 108 runs L or U out down to that
+  sill (L is filled again by BLUE in 109).
+- The danger with plain frames: with the bolt not drawn, BLUE carried in through the open sluice and hung in a brass
+  frame, the leaf taken out of 108 and dropped to the lower yard: the sluice shuts, and to open it again the leaf
+  must go up to 108, which needs the lock, which needs BLUE, which is behind the sluice. So the tunnel gets an inner
+  gate at its east end, where it meets the machine hall, shut from the start; the sluice's hand wheel (the bolt)
+  raises it for good as it bolts the sluice open. No door reaches the machine hall or the night room before the
+  bolt is drawn; once it is drawn the way from the night room to every frame is open for good.
+
+**What is built.**
+- *tools/ajarmap.py*: `way_pair(m, x, y, *, floor=, turned=, grate=)`: the colour argument is gone; both frames
+  plain brass, `only=PAIR_ANY` (7), home 0, each chained to the other (args[2]). `grate=(tag, flat)`: the night
+  room's cells cut at 32 and 288 along it (`_night_room(cuts=)`; `way_out`'s room is as it was, every other wad byte
+  for byte the same), the two runner cells before the frames that flat and tag, both recesses that tag.
+- *tools/gfx.py*: the inlays `AJXA8`, `AJXA9`, `AJXF8`, `AJXF9` (the Pairs' colours) are no longer made: nothing
+  used them but `way_pair`.
+- *src/zscript/ajar.zs*: args[4] 7 in the list at the top (and 6, the clocked door's, then.zs); `PAIR_ANY`;
+  `PairHome` on it; `PairLeafIn(n)`, a leaf of a Pair in frame n or its pair-home partner (cause 66); "This is the
+  way out now." for a come-home leaf in such a frame (it has no args[1]).
+- *src/zscript/water.zs*: `AjarSluiceBolt` args[3], the inner gate's sector tag: shut until the bolt is drawn, then
+  up for good with the sluice (`Wheel`, `MoveShutter`); drawn, it says "You wind the hand wheel round: the inner gate
+  goes up, / and the sluice is bolted open. Both stay so, whatever the wheel does." (again: "The sluice is bolted
+  open."). `AjarSluiceGate` (20147, src/mapinfo.txt): USE on the gate's face while it is shut: "A sluice gate. It
+  has no handle on it."; open, nothing.
+- *tools/ajarwater.py*: `bolt(gate=)`; `inner_gate(m, box, tag, face, tid, at)`: the gate sector (shut, `AJSHUT`,
+  its two ends `AJTRIM` in the tunnel's walls), the USE line on its face, the thing.
+- *tools/map_highwater.py*: the inner gate at x 5568..5600 across the tunnel's 128 (tag 68, its face to the tunnel,
+  in the Doom half, the sluice's own look); the tunnel's sectors and its area for things end at 5568 (nothing
+  stands in the gate; the tunnel's demon nearest it at 5520); the machine hall's placed monsters now wait behind it.
+  The bolt holds both (`gate=68`). The night room `way_pair(m, *NIGHT, turned=True, grate=(31, "AJGRATE"))`, basin
+  31 "the night room's grates" an OUTFALL (2 x 64 x 32). The measure's facts 5 to 9 rewritten (below); the build
+  fails if a frame's place reaches the machine hall or the night room before the bolt, if anything a door hangs in
+  is between the gates, if the bolt is not between them or does not hold both, if with the bolt drawn a door cannot
+  be carried between a brass frame and every frame (the upper yard only by the lock), if BLUE or GREEN in a brass
+  frame moves any basin's water, or if a leaf there with its twin in any frame does other than GREEN in that frame
+  or raises any basin.
+- *src/zscript/map20.zs*, *tools/smoke_MAP20_4.cfg* (57 shots), *_8.cfg* (10800 tics): the tests below.
+
+**The measure** (new lines; the four facts and the circle's lines as they were):
+```
+5. the sluice, the bolt not drawn, is open only while the wheel turns (and 3 s after), and the wheel turns only while a door in 108, U's one frame, feeds U: the circle 107-108, L full: turns; L full, nothing in 108: still; BLUE in 108 (if it could be got up there): turns. Behind it the inner gate (x 5568..5600, across the tunnel) is shut until the bolt is drawn, and between the two is nothing a door hangs in: so before the bolt is drawn no door comes to a brass frame, whichever door and however fast (from every frame, the sluice open: the tunnel and no further: yes)
+6. the leaf taken from 107: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 479 swum and 921 run, 3.2 s: it comes past before the sluice shuts
+   the leaf taken from 108: the wheel stops after 3.1 s, the sluice is under the player's height 6.4 s after the take; the quickest run with the leaf to it is 100 swum and 2789 run, 5.1 s: it comes past before the sluice shuts
+   so a leaf comes past the sluice with the bolt not drawn only by a run quicker than the sluice (from 107, 108), and it ends between the gates, where the bolt is (x 5232..5296): drawn, the inner gate goes up and the sluice is bolted open, both for good (MODE=8 runs it)
+7. no one is shut in: between the gates is the bolt (drawn from there at any time: both gates then open for good); beyond the inner gate is come to only once it is drawn, and then both gates are open for good; the circle is broken only from outside (107 in L, 108 in U)
+8. with the bolt drawn every door (BLUE, GREEN, each leaf) is carried from a brass frame to every frame (10 places), and from every frame to a brass frame, up from the lower side to the upper only by the lock: yes; the leaf from 107 (a dive of 92 at most, out by L's stair, the lower yard, the sluice): yes; from 108 (U, its stair, the upper yard, the terrace's drop, the lower yard, the sluice): yes; the two frames of the night room are come to with empty hands by the same ways (the tunnel, the inner gate, the machine hall, the exit door)
+9. in a brass frame (the grate before it an outfall, always dry): BLUE runs the reservoir into the grate, 576000 a tic, for as long as it hangs (nothing fills, nothing drains: R stays at 288); GREEN does nothing (both sides dry); one leaf alone is shut, and with its twin in 107 L runs out down the grate from -4 to -96 (107's sill) in 2.5 s, in 108 U from 184 to 128 (108's sill) in 0.9 s (L is filled again by BLUE in 109, as before); with its twin in any frame the same as GREEN in that frame, and no basin rises (14 frames: yes); both leaves, one in each, the two frames one basin and no water: the way out (AjarHandler.PairHome), both stay; a leaf in one and BLUE in the other: nothing between them. A leaf there comes down again until both hang; MODE=8 tries them
+```
+
+**The tests** (headless, the worktree's package, one container at a time):
+- MAP20 MODE=1 (-nomonsters): `highWaterDone=1 checks=113 failed=0`, `levelExited=1` (was 107). New: the inner gate
+  shut (its face to the tunnel); a run east from the sluice stops at it (x 5551.7); USE on it: "A sluice gate. It
+  has no handle on it."; the bolt drawn (both lines said); the inner gate up (56 in 13 tics); USEd open, it says
+  nothing; two empty plain brass frames (args[1] 0, args[4] 7, chained); the grates one outfall, dry, `AJGRATE`
+  before both; 5 s after the wheel stopped the sluice and the inner gate both at 96. The rest of the walk as before
+  (the company 16 of 16; U ran out down the grate while the first leaf hung in the south frame with its twin in 108:
+  U at 128 when the second leaf was taken), out by the north mouth (`exitByTheWayOut`, next MAP21).
+- MAP20 MODE=8 (-nomonsters, 10800 tics): `highWaterDone=1 checks=39 failed=0` (was 29). The race from 107: at the
+  sluice after 4.7 s, past it, `racerBetweenTheGates` (the sluice and the inner gate shut, x 5277); the bolt drawn
+  from there opens the sluice and raises the inner gate; 12 s on both at 96. BLUE in the south frame ("The BLUE door
+  opens where it always opens."), no way out, no company due; 3 s on the grates dry, R at 288, 576000 a tic into the
+  grate; the empty north frame walked into: nothing; BLUE taken down. GREEN in the north frame: the same words,
+  nothing runs, taken down. One leaf in the south frame onto 108, the company due; BLUE in the north one with it: no
+  way out; BLUE out; U run out to 128.45 in 0.8 s; then the cases as before (walked through into U, shut, a wall,
+  down again, both: the way out, they stay, no swap).
+- MAP20 MODE=4: 56 views and the map (was 53), `viewFountainPlays=1`, `viewFountainDryOnceTheCircleIsBroken=1`.
+- MAP20 MODE=2 `checks=40 failed=0`; MODE=3 `checks=31 failed=0`; MODE=5 `checks=25 failed=0`; MODE=6
+  (-nomonsters) `checks=35 failed=0`, `levelExited=1`; MODE=7 the pane views, as before.
+- Regressions on the same package: WATER MODE=1 `waterDone=1 checks=10 failed=0`, MODE=2 `checks=8 failed=0`; MAP11
+  MODE=1 every check passed (21), `levelExited=1`; MAP12 MODE=1 (the `only=3` booth: `leafHangsInBooth`) every check
+  passed (30), `levelExited=1`, with monsters and -nomonsters; MAP08 MODE=1 every check passed (40 lines), `levelExited=1`; MAP24 MODE=1
+  `leftHangingDone=1 checks=57 failed=0`, `levelExited=1`; MODE=2 `checks=82 failed=0`; MAP23 MODE=1 `sleepingDogsDone=1
+  checks=63 failed=0`, `levelExited=1` (TIMEOUT 660: the first run, at 520, was cut off by the busy machine at
+  `brassDoorOpens`, every check till then passed). Not run: the other maps' tests, mapcheck, any of it played by hand.
+
+**The package** against one built from `main` (2ff2a23) in the same worktree: differ only maps/MAP20.wad,
+mapinfo.txt, zscript/ajar.zs, map20.zs, water.zs; gone: textures AJXA8, AJXA9, flats AJXF8, AJXF9; nothing new.
+
+**Gaps.** No new gap or drop. The inner gate is a shutter across the tunnel's full 128 (up 96 when raised, under the
+tunnel's 128); the grates are flat floor at the night room's own height.
+
+**What reads badly** (MODE=4, views 46, 49 to 55):
+- The inner gate (46, 49): shut, the sluice's grey shutter fills the tunnel's end, a lighter grey band over it to the
+  ceiling; up, its slatted foot and two grey grips show under the band and the machine hall beyond. Reads as a
+  shutter; it is Institute grey in Doom's marble half of the tunnel (as the design allowed).
+- The grates (50 to 55): a narrow striped band at the foot of each frame, on the runner; seen, but small. With the
+  way out built (54, 55) the band repeats in every doorway down the endless room: reads.
+- An empty plain brass frame (50, 51) still shows the frame's dark panel with two hinges: it reads as a shut black
+  door rather than an empty frame (noted before; unchanged). The brass over each frame, plain now, runs up to the
+  high ceiling in blocks: lighter than the striped TEAL was, still a tall pillar over a small frame.
+- BLUE in a frame (52): the door open onto the reservoir, its interior through the doorway, the night room's floor
+  dry at the sill. Nothing shows water coming through or falling into the grate: the running water is a sound only
+  (and the tests run -nosound). In play this may read as water held in the doorway by nothing.
+- One leaf (53) and built (54, 55): as before.
+
+**Bends from the design.**
+- `way_pair` lost its colour argument (any Pair's leaves make the way out; the frames have no colour to show).
+- One grate basin (tag 31) for both ends: the two frames in one basin link no water between them, which the way out
+  needs.
+- The inner gate has no sound of its own when it goes up; the bolt's sound is heard at the hand wheel.
+- The tunnel's area for things ends at the gate (5568): the halton places of the tunnel's demons, imp and ammo moved
+  a little (nothing stands in the gate). An AVOID mark before the gate left the tunnel no room for its things and was
+  dropped: a thing may stand in the tunnel before the gate (the tunnel is 128 wide).
+- MODE=8 does not check the water's sound at the frame (the tests run -nosound): it checks the flow (over 32 a tic,
+  what `Running` sounds).
 
 ## MAP25: the ledge behind Entryway's start is a lift (2026-11-29)
 

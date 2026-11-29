@@ -65,7 +65,15 @@ For a level (MAP20, tools/map_highwater.py):
         whatever the wheel does. `tid` a thing id of its own, `at` any spot
         for the thing; `line_id` names the plate's line (MAP20's sluice);
         `lamp` a sector tag: bright while the shutter is held open (by the
-        wheel or by the bolt), dim (144) while it is not
+        wheel or by the bolt), dim (144) while it is not; `gate` the sector
+        tag of an inner gate (inner_gate) that the same turn raises for good
+    inner_gate(m, box, tag, face, tid, at, tex)
+        a gate across a passage (MAP20's tunnel, 2026-11-29): the sector
+        `box` (wall to wall, 32 deep), shut, with the sector tag `tag`; only
+        a bolt with gate=tag raises it, for good. `face` (a, b) is its face
+        on the side it is come to from, front to that side: USE on it while
+        it is shut says that it has no handle (AjarSluiceGate, thing id `tid`
+        at `at`). `tex` its face (the sluice's own, AJSHUT)
     water_ambush(m, over, tag, height, kind, *spots, ...)
         ajarmap.ambush's monsters, brought by water: they come when basin
         `tag` first stands at or over (`over`) or at or under `height`
@@ -158,14 +166,31 @@ def float_gate(m, x, y, basin_tag, mark, gate, seconds=2):
     m.thing(x, y, FLOAT_T, args=(basin_tag, mark, gate, seconds))
 
 
-BOLT_T = 20146                          # AjarSluiceBolt (water.zs)
+BOLT_T, GATE_T = 20146, 20147           # AjarSluiceBolt, AjarSluiceGate (water.zs)
 
 
-def bolt(m, a, b, shutter, tid, at, tex, line_id, lamp=0):
+def bolt(m, a, b, shutter, tid, at, tex, line_id, lamp=0, gate=0):
     m.cut(a, b)
     m.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=True, mid=tex, exact=True, id=line_id,
            dontpegbottom=True)
-    m.thing(at[0], at[1], BOLT_T, id=tid, args=(shutter, line_id, lamp))
+    m.thing(at[0], at[1], BOLT_T, id=tid, args=(shutter, line_id, lamp, gate))
+
+
+def inner_gate(m, box, tag, face, tid, at, tex="AJSHUT", floor=0):
+    x1, y1, x2, y2 = box
+    i = m.sector([(x1, y1), (x1, y2), (x2, y2), (x2, y1)], floor=floor, ceil=floor, light=160, wall=tex,
+                 ftex="AJTRIMF", ctex="AJTRIMF", id=tag)
+    a, b = face
+    m.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=True)
+    # its two ends run in the passage's walls, as the sluice's own in its track
+    if a[0] == b[0]:
+        for y in (y1, y2):
+            m.line((x1, y), (x2, y), mid="AJTRIM", dontpegbottom=True)
+    else:
+        for x in (x1, x2):
+            m.line((x, y1), (x, y2), mid="AJTRIM", dontpegbottom=True)
+    m.thing(at[0], at[1], GATE_T, id=tid, args=(tag,))
+    return i
 
 
 def water_ambush(m, over, tag, height, kind, *spots, angle=0, after=0, near=0):

@@ -40,6 +40,7 @@ DoomEdNums
 	20144 = AjarPressureDoor          // ... a door that water holds shut
 	20145 = AjarFloatGate             // ... a float that raises a gate for good
 	20146 = AjarSluiceBolt            // ... a weir's bolt: a hand wheel that holds its shutter open for good
+	20147 = AjarSluiceGate            // ... an inner gate behind a weir's shutter, that only its bolt raises
 	20160 = AjarThird                 // a map played whole in goes (third.zs; MAP33, the lab THIRD)
 	20161 = AjarThirdHall             // ... a window hall
 	20162 = AjarThirdPost             // ... a monster of the future seen

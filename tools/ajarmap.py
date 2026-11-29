@@ -5,8 +5,8 @@ doorway number n uses 150 + n and 250 + n
 (number 9 is every level's way out: way_out()). 270-289 are the places a
 Stray door may open onto (stray_place). 190 is the frame of a way out the
 player builds (way_home), 590 both of its mouths; 193 and 591 the same for
-a secret way out the player builds (MAP15). 194 and 195 are the two brass
-frames of a way out built with a Pair (way_pair, MAP20).
+a secret way out the player builds (MAP15). 194 and 195 are the two plain
+brass frames of a way out built with a Pair (way_pair, MAP20).
 """
 FRAME_T, DOOR_T = 20001, 20002
 KEY_T = {"1": 20011, "2": 20012, "3": 20013, "4": 20014}      # room keys, by number
@@ -58,7 +58,10 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     frame takes a leaf of that Pair and nothing else (MAP12's booth; in a
     PUZZLE graph `only={frame: the two leaves' keys}`). `only=4` with `home` a
     plain colour: the frame takes any door but that one, and its trim says so
-    (MAP11's archive; in a PUZZLE graph `only={frame: every other door}`). `tag` is a sector tag for the recess and its stub: that of
+    (MAP11's archive; in a PUZZLE graph `only={frame: every other door}`).
+    `only=PAIR_ANY` (7) with `chain` (the other frame, 0): the frame takes any
+    door, and it is one of the two frames of a way out built with a Pair
+    (way_pair). `tag` is a sector tag for the recess and its stub: that of
     the lift car it is in, so that it rides with the car (see lift_button).
     """
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -248,17 +251,19 @@ def way_out(m, x, y, colour, *, floor=0, turned=False):
             s["raw"] = dict(s["raw"], rotationfloor=90.0, rotationceiling=90.0)
 
 
-def _night_room(m, x, y, floor, turned):
+def _night_room(m, x, y, floor, turned, cuts=()):
     """The night room's nine cells (way_out, way_pair): 320 by 256 with its south-west corner at x, y, or
     turned a quarter. Returns P(dx, dy), a point of the room (dx, dy) from its corner as it lies along x,
-    and O(ox, oy), a direction, the same way."""
+    and O(ox, oy), a direction, the same way. `cuts`: more places along it where its cells are cut (way_pair's
+    grates), the runner and the way in to it as they were."""
     def P(dx, dy):
         return (x + dy, y + dx) if turned else (x + dx, y + dy)
 
     def O(ox, oy):
         return (oy, ox) if turned else (ox, oy)
 
-    along, across, runner = [0, 128, 192, 320], [0, 96, 160, 256], lambda i, j: j == 1 or (i == 1 and j == 0)
+    along, across = sorted([0, 128, 192, 320] + list(cuts)), [0, 96, 160, 256]
+    runner = lambda i, j: j == 1 or (along[i] == 128 and j == 0)
     if turned:
         room(m, [x + v for v in across], [y + v for v in along], lambda i, j: runner(j, i),
              ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
@@ -271,35 +276,45 @@ def _night_room(m, x, y, floor, turned):
 
 
 PAIR_HOME, PAIR_HOME2 = 194, 195        # the two brass frames of a way out built with a Pair (way_pair)
+PAIR_ANY = 7                            # a frame's args[4] (recess only=): any door; a pair home with the frame in args[2]
 
 
-def way_pair(m, x, y, colour, *, floor=0, turned=False):
-    """A way out the player builds with a Pair (MAP20, 2026-11-28). The
-    night room of way_out(), but its two ends are not joined: in each stands
-    an empty brass frame inlaid with the Pair's colour (line ids PAIR_HOME
-    at the west end, PAIR_HOME2 at the east; turned, the south and north
-    ends), the two facing each other down the room. Each takes a leaf of
-    the Pair `colour` (TEAL, ORANGE) and no other door (recess only=3).
-    One leaf hung there is a leaf like any other: shut while its twin hangs
-    nowhere, open onto its twin's frame while it hangs somewhere. Both
-    hung, one in each, the room opens onto itself (each leaf leads to the
+def way_pair(m, x, y, *, floor=0, turned=False, grate=None):
+    """A way out the player builds with a Pair (MAP20, 2026-11-28; plain
+    frames since 2026-11-29). The night room of way_out(), but its two ends
+    are not joined: in each stands an empty frame of plain brass, as
+    way_home()'s (line ids PAIR_HOME at the west end, PAIR_HOME2 at the
+    east; turned, the south and north ends), the two facing each other down
+    the room. Neither says which door it wants: each takes any door, which
+    hangs and swaps there as in any frame (recess only=PAIR_ANY) and opens
+    where it always opens. Both leaves of one Pair (any Pair) hung there,
+    one in each, and the room opens onto itself (each leaf leads to the
     other's frame, the Pair's own rule), both leaves stay for good and
     walking into either end ends the level (AjarHandler.ComeHome, for both
-    leaves: Hang). Until then either can be taken down again.
+    leaves: Hang, PairHome). Until then either can be taken down again. Any
+    other door there makes nothing: a leaf alone is shut or opens onto its
+    twin's frame, as anywhere.
 
-    No far side: the room needs a way in by which the leaves are carried,
+    No far side: the room needs a way in by which the doors are carried,
     the caller's (`turned`: the middle of its west wall, as way_out's; not
     turned, its south wall). Both mouths have line id HOME_MOUTH. Each
     frame's args[2] names the other (the way home of a Pair: AjarHandler.
-    PairHome), args[3] stays 0 (it is no chain's)."""
-    assert colour in (TEAL, ORANGE)
+    PairHome), args[1] and args[3] stay 0.
+
+    `grate` (MAP20, as way_home's for MAP24): (tag, flat), the 32 of runner
+    before each frame a grate of that flat, it and both frames' recesses
+    with that sector tag (one OUTFALL basin, ajarwater: what comes through a
+    door there runs away; the two frames, in one basin, link no water)."""
     first = len(m.sectors)
-    P, O = _night_room(m, x, y, floor, turned)
-    trim = (f"AJXA{colour}", f"AJXF{colour}")
-    recess(m, P(320, 96), P(320, 160), O(1, 0), floor, PAIR_HOME2, PAIR_HOME, trim=trim, home=colour,
-           chain=(PAIR_HOME, 0), only=3)
-    recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, PAIR_HOME, PAIR_HOME2, trim=trim, home=colour,
-           chain=(PAIR_HOME2, 0), only=3)
+    P, O = _night_room(m, x, y, floor, turned, (32, 288) if grate else ())
+    if grate:
+        for a, b in ((0, 32), (288, 320)):
+            cell = {P(a, 96), P(a, 160), P(b, 160), P(b, 96)}
+            k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
+            m.sectors[k].update(ftex=grate[1], id=grate[0])
+    brass = dict(trim=("AJXA", "AJXAF"), only=PAIR_ANY, **(dict(tag=grate[0]) if grate else {}))
+    recess(m, P(320, 96), P(320, 160), O(1, 0), floor, PAIR_HOME2, PAIR_HOME, chain=(PAIR_HOME, 0), **brass)
+    recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, PAIR_HOME, PAIR_HOME2, chain=(PAIR_HOME2, 0), **brass)
     for xx in (0, 320):
         m.line(P(xx, 96), P(xx, 160), id=HOME_MOUTH)
     for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):

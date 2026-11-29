@@ -17,7 +17,10 @@
 //    3 if none but a leaf of the Pair whose colour is args[1] (MAP12).
 //    4 if any door but the one whose colour is args[1] (MAP11's archive).
 //    5 if no door but that of args[1] hangs in it, and it is a frame like
-//    any other, no way out (MAP32's).
+//    any other, no way out (MAP32's). 6 if the clocked door only (then.zs).
+//    7 (PAIR_ANY) if it takes any door, and it is a pair home with the frame
+//    in args[2] (ajarmap.way_pair, MAP20): both leaves of one Pair hung in
+//    the two, one in each, are the way out (AjarHandler.PairHome).
 //  * AjarFrame args[1]: the far-side line id of the door that turns this
 //    frame into the way out (ajarmap.way_home); lines 590 are its mouths.
 //    Frame 193 is the same for a secret way out (MAP15), and lines 591 its
@@ -515,7 +518,7 @@ class AjarHandler : EventHandler
 	// setting args[4] % 16 (then.zs). 64, MAP22's turn: the two times first joined (then.zs, JoinedDue); one
 	// with args[4] 1..4 carries that room key (map22.zs, AjarKeyBearer). 65, the two room keys args[4] names
 	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
-	// frame of its night room (ajarmap.way_pair).
+	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -591,11 +594,9 @@ class AjarHandler : EventHandler
 				{
 					if (!Has(mo, a.args[4] / 10) || !Has(mo, a.args[4] % 10)) continue;
 				}
-				else if (g == 66)                               // MAP20: a door hangs in frame args[4], or in the brass frame it names (way_pair)
+				else if (g == 66)                               // MAP20: a leaf hangs in frame args[4], or in the brass frame it names (way_pair)
 				{
-					AjarFrame hf = FindFrame(a.args[4]);
-					AjarFrame of = hf && hf.args[2] && hf.args[4] == 3 ? FindFrame(hf.args[2]) : null;
-					if (!(hf && hf.door) && !(of && of.door)) continue;
+					if (!PairLeafIn(a.args[4])) continue;
 				}
 				else if (g == 67)                               // MAP25: one of Doom's keys (args[4] its editor number) in hand
 				{
@@ -723,13 +724,21 @@ class AjarHandler : EventHandler
 			l.activation = SPAC_Cross;
 		}
 	}
-	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames take a
-	// leaf of one Pair each (only 3, args[1] its colour) and name each other (args[2]). One leaf there is a leaf
-	// like any other and comes down again; with both hung, one in each, the room opens onto itself and both
-	// come home (Hang: ComeHome for both).
+	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames
+	// (args[4] PAIR_ANY: plain since 2026-11-29, they take any door) name each other (args[2]). Any door hangs
+	// there as anywhere; one leaf there is a leaf like any other and comes down again; with both leaves of one
+	// Pair hung, one in each, the room opens onto itself and both come home (Hang: ComeHome for both).
+	const PAIR_ANY = 7;
 	static bool PairHome(AjarFrame f, AjarFrame g)
 	{
-		return f && g && f != g && f.args[4] == 3 && g.args[4] == 3 && f.args[2] && f.args[2] == g.args[0] && g.args[2] == f.args[0];
+		return f && g && f != g && f.args[4] == PAIR_ANY && g.args[4] == PAIR_ANY && f.args[2] && f.args[2] == g.args[0] && g.args[2] == f.args[0];
+	}
+	// AjarAmbush cause 66 (MAP20): a leaf of a Pair hangs in frame n, or in the other frame of its pair home
+	bool PairLeafIn(int n)
+	{
+		AjarFrame hf = FindFrame(n);
+		AjarFrame of = hf && hf.args[2] && hf.args[4] == PAIR_ANY ? FindFrame(hf.args[2]) : null;
+		return (hf && hf.door && hf.door.IsPair()) || (of && of.door && of.door.IsPair());
 	}
 
 	// The old self that made the way out goes: the room no longer opens onto itself.
@@ -1152,7 +1161,7 @@ class AjarHandler : EventHandler
 			bool secret = f.args[0] == SECRET_HOME;
 			// (a door is only ever nailed by itself: a fixed doorway, the closed way out)
 			if (f.door.nailer == f.door && secret && secretOutBuilt) Say("This is a secret way out now.");
-			else Say(wayOutBuilt && f.args[1] && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
+			else Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
 			return;
 		}
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
@@ -1168,7 +1177,8 @@ class AjarHandler : EventHandler
 		}
 		if (carried && f.args[4] == 3 && !(carried.IsPair() && carried.args[1] == f.args[1]))
 		{
-			// MAP12's booth: a frame for a leaf of one Pair (args[1] its colour)
+			// MAP12's booth: a frame for a leaf of one Pair (args[1] its colour). (MAP20's brass frames, a pair
+			// home, take any door: PAIR_ANY)
 			Say("This frame takes a " .. (f.args[1] == 8 ? "TEAL" : "ORANGE") .. " leaf\nand no other door.");
 			return;
 		}
