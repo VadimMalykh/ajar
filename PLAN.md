@@ -26062,3 +26062,50 @@ thingcheck, itemcheck 0; `MAP=MAP33 MODE=1` 342 passed, `2` 49, `4` 183, none fa
 `MODE=3` 351 against 355 and none failed: the boiler house's fight in go 1 starts 6 tics later and is sampled
 twice, not three times (`boilerAsItWas`, `boilerRealUnseen` print once per sample); which piece shifts it was
 not found. The tour (`MODE=5`) has 51 views (35 as before, 16 new at the end); `tools/board33_shots.sh 5 <pk3>`.
+
+## MAP25: light wells east of A and B (2026-11-29)
+
+Task `map25-lightwell` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong.** `SKY_WINDOWS` put painted windows to the sky (a sky box and a horizon line behind AJWIN bars)
+into both walls of A and B. The east wall of A and B (x -1136) is no outer wall: behind it stand B's east office,
+E2, its strongroom and C's south wall, and E1 to the south. Out of those windows the player saw sky to the horizon
+where the building's own inner corner is. And the bars of every window to the sky (AJWIN, 64 by 56, made for
+ajarmap.window's opening of 56) filled only the lower 56 of MAP25's opening of 128 (SILL 32, HEAD 160): bare sky
+above them. The wall over the head was drawn; the texture was short.
+
+**What was built** (`tools/map_opendoor.py`):
+- *Two light wells* of the court's kind (`Level.wells`, `Level.yard`: open to the sky at COURT_CEIL, floor 0, the
+  court's paving and brick at each time, never entered, of no region, the same at both times), lit 144 NOW and 200
+  THEN (`WELL_LIGHT`, a little under the court's 168/232). Each is its box (`WELLS`) less the building round it
+  grown by 16 (`WELL_OUT`: E2, the strongroom (standing at both times here, so a well has one shape), frame 103's
+  recess and stub in B's east wall, frame 108's in E2's south wall), cut into rectangles by `open_cells` (the
+  court's own cutting, now a function; the court's cells are as before) and joined along y:
+  - well A, between E1 and B's east office: (-1120, -5728, -800, -5424), one cell, 320 by 304; its east wall stands
+    where nothing does (in line with B's east office's east wall).
+  - well B: (-1120, -5136, -800, -5056), (-1120, -5056, -928, -4992), (-1120, -4992, -1056, -4964) south of E2 (the
+    wider part, round frame 108's stub), and the slot (-1120, -4868, -1056, -4352) between B and E2 up to C. Frame
+    103's recess and stub (x -1136..-1072, y -4948..-4884) leave no room for the slot to go round them (16 off the
+    stub is x -1056, E2's 16 off): the slot is cut there, and well B is two yards, each closed. The nook of 32 east of
+    frame 108's stub, north of the strongroom, is left out (nobody sees it).
+  `wells()` asserts that every cell is 16 off every sector built before it (all of NOW) and that each window faces
+  well ground all along its width.
+- *Windows onto them* (`WELL_WINDOWS`), as the court's (`court_window`, now with the yard's light): A at y -5680..
+  -5616; B at -5040..-4976, -4784..-4720, -4592..-4528, -4464..-4400, all where they were, none moved (-5040..-4976
+  faces the wider part and the strip beside the slot's foot all along). In `self.windows` with the court's. They
+  are no longer in `SKY_WINDOWS`, which keeps the true outer walls: A's and B's west, C's north (7).
+- *The bars of the windows to the sky*: `SKY_BARS` (AJ5WIN, tools/gfx_opendoor.py `sky_bars`), 64 by 128, AJWIN's
+  manner (a pale frame, a mullion, two transoms: six panes), as tall as the opening.
+- The tour (MODE=5, src/zscript/map25.zs): views 122..132 after the court's: out of B's window by D3 north-east into
+  the slot (THEN, NOW untaken, NOW taken), across the slot, into well B's wider part, into well A, and a window to the
+  sky in B's west wall. tools/smoke_MAP25_5c.cfg shoots 22 more; tools/board25_shots.sh says 133 views.
+- Files: tools/map_opendoor.py, tools/gfx_opendoor.py, src/zscript/map25.zs, tools/smoke_MAP25_5c.cfg,
+  tools/board25_shots.sh, PLAN.md.
+
+**Checks** (the worktree's full build, `AJAR_OUT=build/lw.pk3`): the build ends `built`; puzzle25's check unchanged
+(its module untouched), the budget as before (x2.83, 2.27, 2.06, 2.06; monsters 125, 187, 242, 242); MAP25 1516
+sectors (1506 + 10). mapcheck, thingcheck, itemcheck of map_opendoor, the look on and AJAR_LOOK25=0: 0 problems
+each (the one SLOT note). Against main's package: only MAP25, map25.zs and the new AJ5WIN differ. MODE=2 18 checks,
+0 failed; MODE=3 20, 0 failed; MODE=4 16, 0 failed; MAP=LEAK MODE=1 25, 0 failed. MODE=1 needs a longer TIMEOUT
+than smoke.sh's 170 (it was cut off at t=1820 by the default). MODE=5: 133 views; the wells' views looked at: the
+wells' brick and paving and their inner corners through the glass, no sky to the horizon.

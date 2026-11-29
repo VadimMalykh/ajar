@@ -19,7 +19,12 @@ south-east corner, east: the reading rooms; the duct's south hatch), W4 (E, east
 canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, BLUE), the north stair (G,
 south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
 the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
-nothing passes, shoots or sees through but the eye. Beyond Entryway, north of its green corridor: the yellow door,
+nothing passes, shoots or sees through but the eye. East of A and B, where the building turns round its own inner
+corner, two light wells of the court's kind (Level.wells; PLAN.md, "MAP25: light wells east of A and B"): well A
+between E1 and B's east office, well B from that office north to C, south of E2 and up the slot between B and E2
+(frame 103's recess and stub cut the slot in two), each with windows onto it from A and B as the court's. The windows
+to the sky (SKY_WINDOWS) are in the true outer walls alone, A's and B's west and C's north; their bars (SKY_BARS)
+are as tall as the opening. Beyond Entryway, north of its green corridor: the yellow door,
 DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken). The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light.
@@ -123,14 +128,47 @@ COURT_WINDOWS = [
     (P.U3, ("x", -32), -2472, -2028, (1, 0), UP, 64, 64),
     (P.U4, ("x", -32), -1980, -1792, (1, 0), UP, 64, 48),       # (U4's court side is short: piers of 48)
 ]
-# windows to the sky in the outer walls of A, B and C: (region, a, b, out)
+# windows to the sky in the outer walls of A, B and C (west of A and B, north of C): (region, a, b, out); their
+# glazing bars a texture as tall as the opening (SILL..HEAD: 128; tools/gfx_opendoor.py, sky_bars)
 SKY_WINDOWS = [
-    (P.A, (-1264, -5680), (-1264, -5616), (-1, 0)), (P.A, (-1136, -5680), (-1136, -5616), (1, 0)),
+    (P.A, (-1264, -5680), (-1264, -5616), (-1, 0)),
     (P.B, (-1264, -5456), (-1264, -5392), (-1, 0)), (P.B, (-1264, -5008), (-1264, -4944), (-1, 0)),
     (P.B, (-1264, -4528), (-1264, -4464), (-1, 0)), (P.B, (-1264, -4400), (-1264, -4336), (-1, 0)),
+    (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
+]
+SKY_BARS = "AJ5WIN"
+# the light wells (2026-11-29): east of A and B the building's own inner corner, not the sky. Two yards of the
+# court's kind (open to the sky, floor 0, never entered, no region, the same at both times), each its box less the
+# building round it grown by 16 (WELL_OUT; the strongroom stands at both times here, so that a well has one shape),
+# and windows onto them in A's and B's east wall as the court's (court_window): (region, a, b, out)
+WELLS = {
+    "A": (-1120, E1_BOX[3] + 16, -800, OFFICES[P.B][2][0][1] - 16),     # between E1 and B's east office
+    "B": (-1120, OFFICES[P.B][2][0][3] + 16, -800, STRETCH_BOX[P.C][1] - 16),   # B's east office to C, E2 west
+}
+FRAME103 = ((-1136, -4948), (-1136, -4884), (1, 0))       # in B's east wall: its recess and stub go into well B
+FRAME108 = ((-912, E2_BOX[1]), (-848, E2_BOX[1]), (0, -1))  # in E2's south wall: the same
+
+
+def recess_box(a, b, out):
+    """The box a frame's recess and its stub stand in (ajarmap.recess: DEPTH, then STUB)."""
+    d = ajarmap.DEPTH + ajarmap.STUB
+    xs = (a[0], b[0], a[0] + out[0] * d, b[0] + out[0] * d)
+    ys = (a[1], b[1], a[1] + out[1] * d, b[1] + out[1] * d)
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def grown(box, k=16):
+    return (box[0] - k, box[1] - k, box[2] + k, box[3] + k)
+
+
+WELL_OUT = [grown(b) for b in (E2_BOX, STRONG_BOX, recess_box(*FRAME103), recess_box(*FRAME108))]
+WELL_OUT.append((WELL_OUT[3][2], WELL_OUT[3][1], -800, WELL_OUT[0][1]))  # the nook (32 wide) east of frame 108's
+                                                                        # stub, north of the strongroom: nobody sees it
+WELL_LIGHT = {"now": 144, "then": 200}  # a little under the court's: narrow wells
+WELL_WINDOWS = [
+    (P.A, (-1136, -5680), (-1136, -5616), (1, 0)),
     (P.B, (-1136, -5040), (-1136, -4976), (1, 0)), (P.B, (-1136, -4784), (-1136, -4720), (1, 0)),
     (P.B, (-1136, -4592), (-1136, -4528), (1, 0)), (P.B, (-1136, -4464), (-1136, -4400), (1, 0)),
-    (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
 ]
 NIGHT = (192, 2016)                 # the night room's south-west corner (ajarmap.way_home: 320 by 256)
 BRASS_TAG = 499                     # (the night room's region tag: the stone over the brass frame)
@@ -241,6 +279,41 @@ DUCT = DuctPlace((2256, -4144), 1)              # x 2256..2384, y -4144..-1888, 
                                                 # (the court plan: the old place moved by (1232, +656))
 PRECACHE = sorted({v for d in DOOMLOOK.values() for v in d.values()} | set(LOCKTRIM.values())
                   | {"DOOR3", "NUKAGE1", "NUKAGE2", "NUKAGE3", "FLAT20"})
+
+
+def open_cells(box, outs, merge=False):
+    """The open ground of `box` less the boxes `outs`, as rectangles: a grid on every edge, each row's free cells
+    joined along x; `merge`, then cells of the same x span one above the other joined along y."""
+    xs = {box[0], box[2]}
+    ys = {box[1], box[3]}
+    for b in outs:
+        xs |= {min(max(b[0], box[0]), box[2]), min(max(b[2], box[0]), box[2])}
+        ys |= {min(max(b[1], box[1]), box[3]), min(max(b[3], box[1]), box[3])}
+    xs, ys = sorted(xs), sorted(ys)
+    def free(x, y):
+        return not any(b[0] < x < b[2] and b[1] < y < b[3] for b in outs)
+    cells = []
+    for j in range(len(ys) - 1):
+        i = 0
+        while i < len(xs) - 1:
+            if not free((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2):
+                i += 1
+                continue
+            k = i
+            while k + 1 < len(xs) - 1 and free((xs[k + 1] + xs[k + 2]) / 2, (ys[j] + ys[j + 1]) / 2):
+                k += 1
+            cells.append((xs[i], ys[j], xs[k + 1], ys[j + 1]))
+            i = k + 1
+    if merge:
+        joined = []
+        for c in cells:
+            below = next((d for d in joined if d[0] == c[0] and d[2] == c[2] and d[3] == c[1]), None)
+            if below:
+                joined[joined.index(below)] = (c[0], below[1], c[2], c[3])
+            else:
+                joined.append(c)
+        cells = joined
+    return cells
 
 
 def cuts(lo, hi, step):
@@ -531,7 +604,7 @@ class Level:
             for box, (a, b), out in rooms:
                 self.area(box, r, "wing", floor=floor, ceil=floor + (128 if floor else CEIL), step=128)
                 self.room_door(r, a, b, out, floor=floor, ceil=96 if floor else 128)
-        self.frame(103, (-1136, -4948), (-1136, -4884), (1, 0))
+        self.frame(103, *FRAME103)
         self.frame(104, (720, -4336), (784, -4336), (0, -1))
         self.frame(105, (1264, -2448), (1264, -2384), (1, 0))
         self.frame(106, (x0, -600), (x0, -536), (-1, 0))
@@ -542,7 +615,7 @@ class Level:
         self.wing(P.W1, [W1_BOX], "FW1", (-1264, -6144), (-1264, -6016), (-1, 0))
         self.frame(107, (W1_BOX[0], -6112), (W1_BOX[0], -6048), (-1, 0))
         self.wing(P.E2, [E2_BOX], "FE2", (-656, -4336), (-528, -4336), (0, -1))
-        self.frame(108, (-912, E2_BOX[1]), (-848, E2_BOX[1]), (0, -1))
+        self.frame(108, *FRAME108)
         self.wing(P.W3, W3_BOXES, "FW3", (288, -4208), (416, -4208), (0, 1))
         self.frame(109, (300, W3_BOXES[1][3]), (364, W3_BOXES[1][3]), (0, 1))
         self.wing(P.E3, [E3_BOX], "FE3", (1264, -4336), (1264, -4208), (1, 0), notes=("a", "b+"))
@@ -609,8 +682,9 @@ class Level:
         assert x1 + 256 == NS_BOXES[1][0]
         # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (Level.duct, from DUCT)
         self.duct()
-        # the court and its windows
+        # the court and its windows; the light wells east of A and B and theirs
         self.court()
+        self.wells()
         # beyond D9: the vestibule, seven steps up to the ledge's floor, the throat (Entryway's line 1 at its end)
         self.area((x0, 336, x1, 384), P.SRC, "spine", step=256, lamps=False)
         for i in range(7):
@@ -657,7 +731,7 @@ class Level:
         t.sector([off(a, 8), off(b, 8), off(b, 12), off(a, 12)], floor=SILL, ceil=HEAD, light=255, wall=CO,
                  ftex="F_SKY1", ctex="F_SKY1")
         t.line(off(a, 12), off(b, 12), special=9)                          # Line_Horizon
-        t.line(a, b, mid="AJWIN", midboth=True, blocking=True, dontpegbottom=True, dontpegtop=True)
+        t.line(a, b, mid=SKY_BARS, midboth=True, blocking=True, dontpegbottom=True, dontpegtop=True)
 
     def court(self):
         """The court: open to the sky (COURT_CEIL), floor 0, never entered, of no region (always the institute's), at
@@ -666,33 +740,8 @@ class Level:
         court's half (8), the sill and the head between, and glass on the line between the halves, which nothing
         passes (players, monsters, shots, hitscans) and nothing sees through but the eye (blocksight; and it stops
         sound: blocksound, so that a shot across the court wakes nobody on the far side)."""
-        t = self.t
-        self.court_cells = []
-        xs = {COURT[0], COURT[2]}
-        ys = {COURT[1], COURT[3]}
-        for b in COURT_OUT:
-            xs |= {min(max(b[0], COURT[0]), COURT[2]), min(max(b[2], COURT[0]), COURT[2])}
-            ys |= {min(max(b[1], COURT[1]), COURT[3]), min(max(b[3], COURT[1]), COURT[3])}
-        xs, ys = sorted(xs), sorted(ys)
-        def free(x, y):
-            return not any(b[0] < x < b[2] and b[1] < y < b[3] for b in COURT_OUT)
-        for j in range(len(ys) - 1):
-            i = 0
-            while i < len(xs) - 1:
-                if not free((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2):
-                    i += 1
-                    continue
-                k = i
-                while k + 1 < len(xs) - 1 and free((xs[k + 1] + xs[k + 2]) / 2, (ys[j] + ys[j + 1]) / 2):
-                    k += 1
-                self.court_cells.append((xs[i], ys[j], xs[k + 1], ys[j + 1]))
-                i = k + 1
-        for box in self.court_cells:
-            xs2, ys2 = cuts(box[0], box[2], 384), cuts(box[1], box[3], 384)
-            for i in range(len(xs2) - 1):
-                for j in range(len(ys2) - 1):
-                    t.room((xs2[i], ys2[j], xs2[i + 1], ys2[j + 1]), floor=0, ceil=COURT_CEIL, **STYLE["court"],
-                           now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
+        self.court_cells = open_cells(COURT, COURT_OUT)
+        self.yard(self.court_cells, COURT_LIGHT)
         self.windows = []
         for region, (axis, at), lo, hi, out, floor, w, pier in COURT_WINDOWS:
             n = (hi - lo - pier) // (w + pier)
@@ -704,7 +753,50 @@ class Level:
                 self.court_window(region, a, b, out, floor + sill, floor + head)
                 self.windows.append((region, a, b, out, floor))
 
-    def court_window(self, region, a, b, out, sill, head):
+    def yard(self, cells, light):
+        """Open ground of the court's kind on `cells` (each cut at 384, so that none is concave): floor 0, the sky at
+        COURT_CEIL, no region, the court's paving and brick at each time, `light` (now, then)."""
+        t = self.t
+        for box in cells:
+            xs2, ys2 = cuts(box[0], box[2], 384), cuts(box[1], box[3], 384)
+            for i in range(len(xs2) - 1):
+                for j in range(len(ys2) - 1):
+                    t.room((xs2[i], ys2[j], xs2[i + 1], ys2[j + 1]), floor=0, ceil=COURT_CEIL, **STYLE["court"],
+                           now=dict(light=light["now"]), then=dict(light=light["then"], **COURT_THEN))
+
+    def wells(self):
+        """The light wells east of A and B (WELLS, less WELL_OUT): yards of the court's kind, lit WELL_LIGHT, each
+        16 off every wall of the building round it (checked here against every sector built so far), and their
+        windows in A's and B's east wall (WELL_WINDOWS: as the court's, 64 wide, sill SILL, head HEAD; in
+        self.windows with the court's)."""
+        first = len(self.m.polys)
+        self.well_cells = {k: open_cells(box, WELL_OUT, merge=True) for k, box in WELLS.items()}
+        for name, cells in self.well_cells.items():
+            for c in cells:
+                for poly in self.m.polys[:first]:
+                    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+                    if min(xs) >= 2976:
+                        continue                                    # (THEN's: the wells are laid NOW's way)
+                    assert (min(xs) - c[2] >= 16 or c[0] - max(xs) >= 16 or min(ys) - c[3] >= 16
+                            or c[1] - max(ys) >= 16), (name, c, poly)
+            self.yard(cells, WELL_LIGHT)
+        for region, a, b, out in WELL_WINDOWS:
+            assert self._faces(a, b, out), (a, b)
+            self.court_window(region, a, b, out, SILL, HEAD, light=WELL_LIGHT)
+            self.windows.append((region, a, b, out, 0))
+
+    def _faces(self, a, b, out):
+        """The window a-b (on an x wall, `out` east or west) faces well ground all along its width."""
+        x = a[0] + 16 * out[0]
+        lo, hi = sorted((a[1], b[1]))
+        spans = sorted((c[1], c[3]) for c in sum(self.well_cells.values(), []) if (c[0] if out[0] > 0 else c[2]) == x)
+        y = lo
+        for y0, y1 in spans:
+            if y0 <= y < y1:
+                y = y1
+        return y >= hi
+
+    def court_window(self, region, a, b, out, sill, head, light=COURT_LIGHT):
         def off(p, k):
             return (p[0] + out[0] * k, p[1] + out[1] * k)
         t = self.t
@@ -712,7 +804,7 @@ class Level:
         t.sector([a, b, off(b, 8), off(a, 8)], floor=sill, ceil=head, **kind,
                  now=dict(light=LIGHT["now"] + 16, raw=self.leakraw(region)), then=dict(light=LIGHT["then"] + 16))
         t.sector([off(a, 8), off(b, 8), off(b, 16), off(a, 16)], floor=sill, ceil=head, **dict(STYLE["court"], ctex=KL),
-                 now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
+                 now=dict(light=light["now"]), then=dict(light=light["then"], **COURT_THEN))
         t.line(off(a, 8), off(b, 8), mid="AJGLAS", midboth=True, blocking=True, blockhitscan=True,
                blockprojectiles=True, blocksight=True, blocksound=True)
         t.line(a, b, dontpegbottom=True, dontpegtop=True)            # the sill's face and the head's: as the wall runs

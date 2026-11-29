@@ -8,6 +8,8 @@ And the court's (map_opendoor.court; never anyone's but the institute's): its pa
 the brick of the blocks round it (AJ5CW2, AJ5CW3, 64 by 128). THEN a fine day: pale slabs swept, clean brick with
 white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows.
 
+The windows to the sky's glazing bars (map_opendoor.SKY_BARS, sky_bars), as tall as their opening.
+
 The duct's own (map_opendoor.Level.duct, which wears MAP11's pump room): its stairwells' wall, 256 high (DUCT_TALL,
 duct_tall), and NOW a dead lamp (DUCT_DEAD, duct_dead_lamp). The pipes' paint is the look's (tools/gfx_look25.py)."""
 import random
@@ -127,6 +129,21 @@ def duct_dead_lamp():
     return im
 
 
+def sky_bars():
+    """The glazing bars of the windows to the sky (map_opendoor.SKY_BARS), 64 by 128: as tall as the opening (SILL 32
+    to HEAD 160), so that they fill it (ajarmap.window's AJWIN is 56 high, for an opening of 56: in MAP25's 128 it
+    filled the lower part and left bare sky above). AJWIN's manner: a pale frame 4 wide, a mullion in the middle,
+    and two transoms, six panes, see-through."""
+    im = Img(64, 128, (0, 0, 0, 0))
+    pale = (232, 228, 214)
+    im.frame(0, 0, 64, 128, pale, 4)
+    im.rect(30, 0, 34, 128, pale)
+    for y in (41, 83):
+        im.rect(0, y, 64, y + 4, pale)
+    im.frame(0, 0, 64, 128, (150, 146, 136), 1)
+    return im
+
+
 def make(out):
     for now in (0, 1):
         n = 3 if now else 2
@@ -138,3 +155,4 @@ def make(out):
     for look, name in map_opendoor.DUCT_TALL.items():
         out[f"textures/{name}.png"] = duct_tall(look).png()
     out[f"flats/{map_opendoor.DUCT_DEAD}.png"] = duct_dead_lamp().png()
+    out[f"textures/{map_opendoor.SKY_BARS}.png"] = sky_bars().png()
