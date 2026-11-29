@@ -25569,3 +25569,70 @@ Entryway's own geometry as before the change; thingcheck and itemcheck of map_op
 the commit before (2ff2a23, built in the scratchpad): all 56 maps of ajar.pk3 and CLASSIC, CLASSIC4 and PIECE of
 ajar-classic.pk3 byte for byte the same; MAP25.wad of ajar-classic.pk3 differs (the lift), and in ajar.pk3 only
 `zscript/map25.zs`. Not done: playing it by hand.
+
+## MAP25: the building re-laid as blocks round a court (2026-11-29, decided; Claude on Fable)
+
+> Vadim, 2026-11-29, MAP25 played: "not sure if I like that one single very long corridor conception. Can it be
+> more like maps 18-19, with several still long but narrower corridors, more like something you can find in real
+> institute?"
+
+Shown three plans (blocks round a court; three long runs set off sideways; two corridors with cross passages, which
+changes the puzzle), he chose **blocks round a court**. What follows is Claude's working out of it; the figures are
+to be kept to within what the helpers need (16s for doors, 64s for frames), the arrangement exactly.
+
+**What does not change.** `tools/puzzle25.py` whole: the 26 regions, the 25 fire doors and which regions each joins,
+the frames' and far sides' regions, the keys, the seven steps, the check. The laws, leak.zs, the tids and tags.
+Entryway, the throat, the two seams, the passage, the yellow door, DN, the night room and THEN's anteroom: where
+they are. THEN is NOW + (6144, 0); NOW stays west of x 2976 (the plan below is x -2112..2560).
+
+**Corridors.** Every stretch A..H is 128 wide (MAP18's spine), ceiling 192. A fire door across a corridor is the
+corridor's width, 16 thick; its notice goes on the corridor's side wall beside it, on each face. A corner square
+belongs to the stretch nearer the hall and the fire door stands just past it. The vestibule beyond D9 is 128 wide too.
+
+**The plan** (NOW; y grows north; boxes are inner faces):
+- *H*: where it is, narrowed: x -160..-32, y -832..320. D9, frame 106 and RED's far side as they are. D8 at its foot.
+- *G* (the north block's corridor): y -976..-848, from the corner under H (x -160) east to x 1136. D7 at its east end.
+- *F and E* (the east corridor): x 1136..1264, from y -976 south to -4208, two stretches of about 1600 with D6
+  between them (the longest view of the level, some 3200 with D6 open). The north-east corner is F's.
+- *D and C* (the south block's corridor): y -4336..-4208, from x 1264 west to -1264. D4 at about x -184; the
+  south-east corner is D's, D5 at the foot of E.
+- *B and A* (the west corridor): x -1264..-1136, y -4336 south to -6656: the old A and B moved by (-1104, +2352).
+  The south-west corner is B's, D3 just east of it. D2 between A and B.
+- *The hall*, the lodge and its closet, W1, E1: the old ones moved by (-1104, +2352) (the hall (-1840, -7440)-
+  (-560, -6672), the start (-1200, -7248) facing north); W1 and E1 64 deeper so that they still meet the corridor.
+- *E2* (off C): south of the block, about (-1040, -4976)-(-144, -4352), its strongroom south of it.
+- *The east group*: E3, E4, the duct, its hatches and its closet are the old ones moved by (1232, +656), all east
+  of the east corridor, the duct outermost (x 2256..2384), as before. E3's fire door is in the east wall of the
+  south-east corner (D's), E4's in F's east wall. Kept as one translation so that task `map25-duct`'s work on the
+  duct carries over.
+- *W4* (off E): east of E between E3 and E4, about (1280, -3700)-(2160, -2804).
+- *The court*: (-32, -4208)-(1136, -976) less W3 and the north stair's wing. Open to the sky, floor 0, never
+  entered, no region (always the Institute's). Windows onto it from D's north wall, from E's and F's west wall all
+  along, from G's south wall and from the gallery above: a window is a low sill and a head with glass between, seen
+  through at both times, that blocks the player, monsters, shots and monsters' sight. Through them a taken corridor is
+  seen from an untaken one across the court. The outer walls of A, B and C get ordinary windows to the sky
+  (ajarmap.window's manner) where no room stands.
+- *W3, the stair hall* (off D, in the court's south-west corner): about (-32, -4192)-(720, -3440). Its stair goes up
+  north in the strip x -160..-32 along the court's west side (16 steps of 16, foot at the block's wall), the landing
+  at 256, DU1 north of the landing. The stair's steps and the pit taken, the berserk pack at the landing's edge: as
+  now.
+- *The gallery* (the floor above, U1..U4): the same strip x -160..-32 at 256, 128 wide, from DU1 north to DU2
+  (about y -3536..-1500), four stretches of about 500 with DUa..DUc, windows east down onto the court. Nothing is
+  under it but wall.
+- *The north stair* (off G, in the court's north-west corner): its wing south of G's west end, about (-32, -1760)-
+  (990, -992); its head at the gallery's north end beyond DU2, the upper flight down to the landing at 128, the
+  lower flight THEN only (NOW a wall of 128, down only), as now.
+- *The stores* (off G): north of G and east of H, about (300, -832)-(1004, -132), the closet (the red skull's Doom
+  door, BLUE) north of them.
+- *Rooms of the corridors*: a 128 corridor cannot hold a stretch's tenants. Each stretch gets two to four rooms of
+  its own region off it (offices, about 256 by 320, an open doorway 64 wide, on the side where nothing else stands),
+  and its tenants and supplies are shared between corridor and rooms. Nothing wider than the corridor bears stands
+  in a corridor (the mancubus and the arachnotron in rooms).
+
+**What is lost, known**: the one view from the hall THEN down the whole building. The court's windows take its
+place: the lesson of step 1 is seen across the court and down the east corridor.
+
+**Said to Vadim and changed in the working out**: the floor above is a gallery along the court's west side, not a
+bridge across it, and the duct runs outside the east corridor, not under the court (the engine as we use it has no
+room over a room). The building is about 4700 by 7800 (said: 4500 by 6500): E and F are 1600 each so that the
+gallery has length.
