@@ -675,7 +675,8 @@ def make_hook(lv, L, info):
     """udmf's line hook: a picture's face gets its texture (its start at the face's start; the plain wall under it
     recorded for its painter), a piece its alias (its start at the piece's start: the alias is the Post Box wall
     shifted by the piece's place, so that it draws as before); NOW's other walls of MAP11's Post Box (and the steps'
-    aliases) are laid by world position modulo 256, which draws them as before and runs Doom's wider textures on."""
+    aliases) laid by world position (udmf's m.align, modulo 64) are laid modulo 256 instead, which draws them as
+    before and runs Doom's wider textures on."""
     m = lv.m
     secs = m.sectors
     index = {}
@@ -744,7 +745,8 @@ def make_hook(lv, L, info):
                 continue
             u = along(p, p, q) % 256
             for part, key in (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom")):
-                if laid(sd.get(key)) and not any(k.startswith("scale") for k in sd):
+                have = float(sd.get("offsetx_" + part, 0)) + float(sd.get("offsetx", 0))
+                if laid(sd.get(key)) and not any(k.startswith("scale") for k in sd) and (have - u) % 64 == 0:
                     if u:
                         sd["offsetx_" + part] = float(u)
                     else:
