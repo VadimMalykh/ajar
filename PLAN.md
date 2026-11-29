@@ -26062,3 +26062,50 @@ thingcheck, itemcheck 0; `MAP=MAP33 MODE=1` 342 passed, `2` 49, `4` 183, none fa
 `MODE=3` 351 against 355 and none failed: the boiler house's fight in go 1 starts 6 tics later and is sampled
 twice, not three times (`boilerAsItWas`, `boilerRealUnseen` print once per sample); which piece shifts it was
 not found. The tour (`MODE=5`) has 51 views (35 as before, 16 new at the end); `tools/board33_shots.sh 5 <pk3>`.
+
+## MAP25: Doom's music wherever Doom is (2026-11-29)
+
+Vadim asked that Doom's music, once heard, follow Doom: before this, D_RUNNIN played only while the player stood
+in Entryway itself (its sectors' `user_music`) and stopped at the first step back into an institute corridor,
+even one Doom had taken. The music is `AjarClassic.WorldTick` (`src/zscript/classic.zs`); the change is there
+alone, and only on a level with an `AjarLeakHandler` (MAP25): CLASSIC, CLASSIC4, PIECE and the others are as they
+were.
+
+The rules (as decided with Vadim):
+1. Until the player has first heard a piece's music on the level (stood NOW in a sector with `user_music`), nothing
+   changes: taken regions play the level's own (AJM_DEAD). The first time Doom's music starts is still Entryway.
+2. After that, that music (the last `user_music` heard, `doomMusic`) plays wherever the player stands NOW in a
+   sector of no music of its own whose region (`user_leak`) is taken. A sector with its own music wins as before;
+   THEN and BEFORE play their own (never Doom's); the music lever (`th.musicOff`) keeps its meaning; a sector of
+   no region (the court) or of an untaken one plays the level's own.
+3. No choppy restarts: a change between the level's own music and Doom's that rule 2 makes (walked across, or a
+   region taken or untaken under the player) is made only once the wanted music has been the same, and not the one
+   playing, for `AjarClassic.DOOM_MUSIC_WAIT` (70) tics in a row. Every other change (into a sector with its own
+   music, to THEN or BEFORE and back, the first tic) is at once, as before. So stepping out of Entryway into an
+   untaken corridor now keeps D_RUNNIN for two seconds before AJM_DEAD, and from THEN into a taken corridor
+   D_RUNNIN starts at once.
+
+The state (`doomMusic`, `doomWant`, `doomWaited`) is in the handler's fields and so in a savegame as `playing` is;
+GZDoom 4.12 itself puts on again at a load the music that played when the game was saved (seen in a run with
+sound on OpenAL's null device: loaded while AJM_DEAD played, the engine played D_RUNNIN again before any tic), so
+nothing is done at a load. WorldLoaded is not called for the level's handlers at a load (MODE=7 found it).
+
+In `ajar.pk3` alone the stand-in room on Entryway's spot has no `user_music`, so no piece's music is ever heard and
+the level plays as before (AJM_DEAD NOW everywhere).
+
+**Tests** (`src/zscript/map25.zs`, OpenDoorTest; both need `build/ajar-classic.pk3`):
+- MODE=6 (`tools/smoke_MAP25_6.cfg`), 15 checks: A (taken) before Entryway: the level's own, no change; Entryway:
+  D_RUNNIN the next tic; A again for 100 tics: D_RUNNIN, no change counted; D1 opened from A, a walk into the hall
+  and back (47 tics out of a taken region): nothing changes; the hall (untaken): D_RUNNIN still at 69 tics, AJM_DEAD
+  at 70; A again: the same the other way; A untaken under the player (D2 shut THEN): D_RUNNIN at 60 tics, AJM_DEAD
+  by 90, and taken again (D2 open): the same back; THEN: AJM_AFTR at once; NOW again in A: D_RUNNIN at once.
+- MODE=7 (`tools/smoke_MAP25_7.cfg` saves at 120 tics and loads 20 later), 5 checks: Entryway heard, A: D_RUNNIN;
+  after the load D_RUNNIN (the engine's music too where there is sound: "" under smoke.sh's -nosound), the state
+  kept, and the hall the level's own after the wait.
+
+**Checks** (in the worktree: one full `./build.sh` with the change, then `AJAR_QUICK=1` builds of ajar.pk3 for the
+test's edits; build/ajar-classic.pk3 as built): MAP25 MODE=1 37 checks, 0 failed, levelExited (and the same with
+`CLASSIC=build/none.pk3`; on a loaded machine it needs `TIMEOUT=500`, the 170 s default cut it off at step 5);
+MODE=2 18, MODE=3 20, MODE=4 16, MODE=6 15, MODE=7 5, none failed; CLASSIC MODE=1 29 (musicEntrywayAtStart,
+musicDeadSimple, musicEntrywayAgain as before), PIECE MODE=1 12, PIECE MODE=4 (its music) 9, LEAK MODE=1 25, none
+failed. Not done: played by hand with sound.

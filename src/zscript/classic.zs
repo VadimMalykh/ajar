@@ -26,8 +26,15 @@
 
 class AjarClassic : EventHandler
 {
+	const DOOM_MUSIC_WAIT = 70;   // tics the leak's change of music must be wanted, the same, before it is made (WorldTick)
+
 	string playing;          // the music of the piece the player is in (user_music), "" before the first tic
 	int musicChanges;
+	string doomMusic;        // a level with a leak (MAP25): the last piece's music heard NOW (user_music), "" before it
+	string doomWant;         // ... the music the leak's rule wants and is not playing yet, wanted doomWaited tics
+	int doomWaited;
+	// all kept in a savegame, and GZDoom (4.12) puts on again at a load the music that played when it was saved
+	// (map25.zs MODE=7)
 
 	static AjarClassic Get() { return AjarClassic(EventHandler.Find("AjarClassic")); }
 	static int PieceAt(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
@@ -63,21 +70,46 @@ class AjarClassic : EventHandler
 	// On a level built at two times (the Doom piece lab, PIECE: an AjarThenHandler is there) by place and time, and
 	// this handler alone, the THEN handler standing down (then.zs, Music): THEN that handler's piece for THEN (or
 	// BEFORE's), NOW the piece's own where the player stands in a piece, else the level's own (mapinfo).
+	// Doom's music wherever Doom is (a level with a leak, AjarLeakHandler: MAP25; PLAN.md, "MAP25: Doom's music
+	// wherever Doom is", 2026-11-29): once the player has heard a piece's music NOW (doomMusic: Entryway's, the
+	// first time he stands in it), a sector NOW of no music of its own in a region that is taken (leak.zs) plays
+	// that music instead of the level's own; a sector of no region or of one untaken the level's own, as before.
+	// A change between those two (walked across, or a region taken or untaken under the player) is made only once
+	// it has been wanted, the same, for DOOM_MUSIC_WAIT tics in a row: a piece starts from its beginning, and a fire
+	// door's leaf or a short step across would chop it. Every other change is made at once, as before.
 	override void WorldTick()
 	{
 		if (CVar.GetCVar("ajar_autotest").GetInt() == 7) Console.Printf("AJARTEST info %s tic %d at %d ms", level.mapname, level.maptime, MSTime());
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		string m = mo.CurSector.GetUDMFString('user_music');
+		bool slow = false;
 		let th = AjarThenHandler.Get();
 		if (th && th.ready && th.when)
 		{
 			int t = th.musicOff ? AjarThen.T_NOW : th.when.TimeOf(mo.pos.xy);
+			let lk = AjarLeakHandler.Get();
 			if (t == AjarThen.T_BEFORE) m = AjarThenHandler.BEFORE_MUSIC;
 			else if (t == AjarThen.T_THEN) m = th.ThenMusic();
-			else if (m == "") m = th.nowMusic;
+			else if (m != "") { if (lk) doomMusic = m; }
+			else
+			{
+				m = th.nowMusic;
+				if (lk && lk.ready && doomMusic != "" && doomMusic != m)
+				{
+					if (lk.IsTaken(AjarLeakHandler.RegionOf(mo.CurSector))) m = doomMusic;
+					slow = playing == doomMusic || playing == th.nowMusic;
+				}
+			}
 		}
-		if (m == "" || m == playing) return;
+		if (m == "" || m == playing) { doomWant = ""; doomWaited = 0; return; }
+		if (slow)
+		{
+			if (m != doomWant) { doomWant = m; doomWaited = 0; }
+			if (++doomWaited < DOOM_MUSIC_WAIT) return;
+		}
+		doomWant = "";
+		doomWaited = 0;
 		if (playing != "") musicChanges++;
 		playing = m;
 		S_ChangeMusic(m);
