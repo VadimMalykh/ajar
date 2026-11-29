@@ -597,6 +597,10 @@ class AjarHandler : EventHandler
 					AjarFrame of = hf && hf.args[2] && hf.args[4] == 3 ? FindFrame(hf.args[2]) : null;
 					if (!(hf && hf.door) && !(of && of.door)) continue;
 				}
+				else if (g == 67)                               // MAP25: one of Doom's keys (args[4] its editor number) in hand
+				{
+					if (!HasDoomKey(mo, a.args[4])) continue;
+				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
 					if (!delayFirstLap) continue;
@@ -629,6 +633,11 @@ class AjarHandler : EventHandler
 			m.angle = a.angle;
 			Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
 			bool hid = UnseenJoin(m);                           // come into a room only the glass shows
+			if (a.tid == AjarLeakHandler.ADOPTED)               // MAP25: a tenant of the region it came in (leak.zs)
+			{
+				let lk = AjarLeakHandler.Get();
+				if (lk) lk.Adopt(m);
+			}
 			if (g >= 0 && g < 50) { if (hid) ambushHid[g]++; else ambushShown[g]++; }
 			bool bears = g == 64 && a.args[4] >= 1 && a.args[4] <= 4;      // MAP22: it carries a room key (map22.zs)
 			if (bears) AjarKeyBearer.Bear(m, a.args[4]);
@@ -653,6 +662,15 @@ class AjarHandler : EventHandler
 			}
 			a.Destroy();
 		}
+	}
+
+	// AjarAmbush cause 67 (MAP25): Doom's key of editor number n in hand
+	static bool HasDoomKey(Actor mo, int n)
+	{
+		static const int NUM[] = { 5, 6, 13, 38, 39, 40 };
+		static const string CLS[] = { "BlueCard", "YellowCard", "RedCard", "RedSkull", "YellowSkull", "BlueSkull" };
+		for (int i = 0; i < 6; i++) if (NUM[i] == n) return mo.FindInventory(CLS[i]) != null;
+		return false;
 	}
 
 	void ShutterTick()
@@ -1249,9 +1267,9 @@ class AjarHandler : EventHandler
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's and the Doom piece lab's tests clear what they do not use;
-		// the leak lab's monsters are its tenants, kept still by its tests where they are in the way: leaktest.zs)
+		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
-			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK"))
+			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1362,7 +1380,7 @@ class AjarHandler : EventHandler
 		if (mode == 3 && level.mapname ~== "MAP32") CVar.FindCVar("ajar_autotest").SetInt(0);
 		// MAP17's, MAP18's and MAP19's tests end with the level: the next map must not take the test up
 		if (level.mapname ~== "MAP17" || level.mapname ~== "MAP18" || level.mapname ~== "MAP19" || level.mapname ~== "MAP20" || level.mapname ~== "MAP21" || level.mapname ~== "MAP22" || level.mapname ~== "MAP23"
-			|| level.mapname ~== "MAP24") CVar.FindCVar("ajar_autotest").SetInt(0);
+			|| level.mapname ~== "MAP24" || level.mapname ~== "MAP25") CVar.FindCVar("ajar_autotest").SetInt(0);
 	}
 
 	// --- shooting yourself through a door ---------------------------------
@@ -1525,6 +1543,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "BEFORE") return;    // and the three times lab (beforetest.zs)
 		if (level.mapname ~== "MAP24") return;     // and MAP24 (map24.zs, LeftHangingTest)
 		if (level.mapname ~== "LEAK") return;      // and the leak lab (leaktest.zs)
+		if (level.mapname ~== "MAP25") return;     // and MAP25 (map25.zs, OpenDoorTest)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

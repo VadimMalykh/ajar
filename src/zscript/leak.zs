@@ -45,6 +45,24 @@ class AjarLeakLimbo : Actor
 	States { Spawn: TNT1 A -1; Stop; }
 }
 
+// A fire door that cannot be shut THEN (ajarthen.Times.fire_door(held=); MAP25's D9): its USE lines THEN activate
+// this thing (tid of its own), which says why. args[0]: why (1 the machine's cables). The cause stands open from the
+// start and nothing sets it, so NOW the door stands open as any fire door left open THEN.
+class AjarLeakHeld : Actor
+{
+	static const string WHY[] = { "It will not shut.", "The cables hold it open." };
+	int said;                      // (the tests)
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Activate(Actor activator)
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h) h.Say(WHY[clamp(args[0], 0, 1)]);
+		A_StartSound("*usefail", CHAN_AUTO);
+		said++;
+	}
+}
+
 // A sector's look taken: the Post Box names and Doom's for them (its user_look, parsed once per string).
 class AjarLeakLook
 {
@@ -431,6 +449,21 @@ class AjarLeakHandler : EventHandler
 	}
 
 	bool Waiting(int i) { return isAway[i] && IsTaken(tenantRegion[i]); }
+
+	// A monster that came later (an ambusher whose spot has tid ADOPTED: ajar.zs, AmbushTick; MAP25) is a tenant of
+	// the region it came in, its spot its own; in limbo at once if that region is not taken.
+	const ADOPTED = 951;           // ajarthen.ADOPTED
+	int adoptions;                 // (the tests)
+	void Adopt(Actor a)
+	{
+		if (!ready || !a) return;
+		int n = RegionOf(level.PointInSector(a.pos.xy));
+		if (n <= 0) return;
+		tenants.Push(a); tenantRegion.Push(n); isAway.Push(false); diedAt.Push(-1);
+		homeX.Push(a.pos.x); homeY.Push(a.pos.y); homeZ.Push(a.pos.z); homeAngle.Push(a.angle);
+		adoptions++;
+		if (!IsTaken(n)) Away(tenants.Size() - 1);
+	}
 
 	void ShowItem(int i, bool there)
 	{

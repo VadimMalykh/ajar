@@ -895,6 +895,23 @@ def entryway_room(wadf, xl, n=1):
     return p
 
 
+# MAP25 "Open Door Policy" (tools/map_opendoor.py): the same piece of Entryway, the source of the leak, at the north
+# end of the institute's corridor: the corridor's throat comes in through line 1 behind the start, as in PIECE, and
+# from Entryway's green corridor (52) a passage goes on north to the night room through line 302 (its north wall,
+# x 320..384: TEKGREN2). No frame in it; Doom's own start is left out (the level starts in the institute's hall).
+SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs; map_opendoor's passage begins there
+
+
+def entryway_open(wadf, xl, n=1):
+    import map_piece
+    p = Piece(wadf, xl, "MAP01", n, E_DX, E_DY)
+    p.move_thing(5, *map_piece.IMP, angle=0)            # the closet's imp into the low passage, as in PIECE
+    p.trim(sectors=PIECE_KEEP)
+    p.seam(1, *map_piece.SEAM[::-1])
+    p.seam(302, *SEAM25)
+    return p
+
+
 def levels(wadf, xl):
     """name -> (pieces, Ajar's own map)"""
     out = {"CLASSIC": ([entryway(wadf, xl), dead_simple(wadf, xl)], ajar_room())}
@@ -903,6 +920,8 @@ def levels(wadf, xl):
     out["CLASSIC4"] = ([entryway(wadf, xl), dead_simple(wadf, xl)] + far_pieces(wadf, xl), room)
     import map_piece
     out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
+    import map_opendoor
+    out["MAP25"] = ([entryway_open(wadf, xl)], map_opendoor.build(classic=True).m)
     return out
 
 

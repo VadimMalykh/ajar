@@ -378,13 +378,15 @@ class Times:
         return " ".join(f"{self.now.tex(k)}={v}" for k, v in parts.items())
 
     def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
-                  face="AJBOLT", light=160):
+                  face="AJBOLT", light=160, held=None):
         """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any width),
         `out` toward the other side; the two places NOW are the regions it joins. THEN a long cause (`tid`, two
         settings: shut, open; `start`), its leaf (sectors tagged `tag`) moved by it up to `high`, worked by USE
         at either face and by `target` (x, y), a thing to shoot; the cause's thing stands at `at`. NOW, while
         shut THEN, a Doom door (USE, shuts by itself; no monster opens it); while open THEN it stands open and
-        cannot be shut (leak.zs). The leak follows the setting THEN."""
+        cannot be shut (leak.zs). The leak follows the setting THEN. `held` (MAP25's D9): (the tid of a thing of
+        its own, why): a door that cannot be shut THEN either; it stands open from the start, and USE at it THEN
+        says why (AjarLeakHeld, leak.zs: why 1 "The cables hold it open."); no target."""
         c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
         d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
         for cp in (self.now, self.then):
@@ -395,18 +397,23 @@ class Times:
                 use = dict(special=12, args=(0, 24, 150))
             else:
                 leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, id=tag, raw=heights(ceils=(floor, high), hold=True))
-                use = dict(special=130, args=(tid,))
+                use = dict(special=130, args=(held[0] if held else tid,))
             for p, q in ((a, b), (c, d)):
                 self.m.line(P(p), P(q), **use, playeruse=True, repeatspecial=True, exact=True, back=leaf)
             for p, q in ((a, c), (b, d)):
                 self.m.line(P(p), P(q), mid="AJTRIM", dontpegbottom=True)
-        self.cause(*(at or ((a[0] + b[0]) / 2 - out[0] * 32, (a[1] + b[1]) / 2 - out[1] * 32)), tid, 2, tag=tag,
-                   start=start)
-        if target:
+        at = at or ((a[0] + b[0]) / 2 - out[0] * 32, (a[1] + b[1]) / 2 - out[1] * 32)
+        self.cause(*at, tid, 2, tag=tag, start=1 if held else start)
+        if held:
+            self.then.thing(*at, LEAK_HELD_T, id=held[0], args=(held[1],))
+        elif target:
             self.target(*target, tid)
 
 
 LEAK_REGION_T, LEAK_LIMBO_T = 20230, 20231     # AjarLeakRegion, AjarLeakLimbo (leak.zs)
+LEAK_HELD_T = 20232                             # AjarLeakHeld (leak.zs): a fire door held open THEN says why (MAP25's D9)
+HELD_CABLES = 1                                 # ... "The cables hold it open."
+ADOPTED = 951       # an ambusher's tid (AjarAmbush, ajar.zs): what comes is a tenant of the region it comes in (leak.zs)
 REGION_TID = 20     # a region's thing has the tid REGION_TID + its number (it is a long cause: then.zs moves its sectors)
 DOOMS = 950         # Doom's things (tenants and items) carry this tid; a thing's region is where it stands at the start
 

@@ -1,0 +1,514 @@
+"""MAP25 "Open Door Policy": the leak as a graph, and the check the build runs (PLAN.md, "MAP25 "Open Door Policy":
+the first version, as decided", "Nothing can be lost; how it is proved"; tools/map_opendoor.py builds the level
+from the numbers here, src/zscript/leak.zs is the engine's rule).
+
+    python3 tools/puzzle25.py            the check, its figures
+    python3 tools/puzzle25.py steps      ... and the seven steps, played in the model, line by line
+
+The level NOW is cut into regions (REGIONS); a region is taken while a chain of open edges joins it to the source
+(SRC). An edge is a fire door left open THEN (FIRE: its cause's tid, the two regions, its setting at the start), or
+a colour door left hanging THEN: its old self NOW in a frame of a region (FRAMES) joins that region to the region of
+its far side (FAR). D9 cannot be shut (the cables hold it open THEN), so H is always taken, as the source is.
+
+The player walks NOW between places (PLACES, a region each, some regions cut in two by something that is there
+only taken or only untaken: W3's stair, the strongroom's Doom door ...) by the links in walks_now(), and THEN
+between the places THEN by walks_then() (a fire door THEN is gone through by opening it and shutting it again
+behind: THEN is one piece). A hung door joins places: the clocked door its frame NOW and THEN; a colour door its
+frame's place and its far side's place at the frame's time; an old door NOW (a colour door hung THEN) its frame's
+place NOW and its far side's place NOW. A Doom key (KEYS) lies in its region and is there only while that region
+is taken; picked up it is the player's for good.
+
+What the check shows (check(), the build stops on the first thing that does not hold):
+  * for every setting of the fire doors the way through uses (WAY_DOORS; every other one open) and every place
+    RED and GREEN can be (leaning at home, or hung in any frame NOW or THEN), with the clocked door in the hall's
+    frame 101 and BLUE leaning in its closet: every place NOW is reached on foot from the hall but those that only
+    a door leads to (E1, entered through a door that hangs there) and the upper spine while W3 is taken (its stair
+    a pit); every place THEN is reached; and each of the four doors can be fetched from where it is;
+  * the seven steps, played (steps()): each key and door is where the step needs it, and the step is needed (what
+    it gets is not to be had in the state before it);
+  * no shorter way (no_shorter()): the upper spine has no way up NOW but W3's stair, which is there only while W3
+    is not taken, and no frame; E1 has no fire door, and is never taken in any setting of the fire doors without
+    a door left hanging in one of its frames; the brass frame is covered in every setting with DN open.
+"""
+import itertools
+import sys
+
+# --- the regions (leak.zs: a bit each, 1..30) ---------------------------------------------------------------------
+HALL, A, B, C, D, E, F, G, H = range(1, 10)          # the hall; the spine's stretches A (by the hall) to H (by the source)
+W1, E1, E2, W3, E3, W4, E4, ST, NS = range(10, 19)   # the wings, E1 the sealed specimen room; ST the stores, NS the north stair
+U1, U2, U3, U4 = range(19, 23)                       # the upper spine
+DUCT, NIGHT, SRC, LODGE = range(23, 27)              # the duct; the night room; the source (the throat, Entryway); the porter's lodge
+STRETCHES = (A, B, C, D, E, F, G, H)
+REGIONS = {HALL: "the hall", A: "A", B: "B", C: "C", D: "D", E: "E", F: "F", G: "G", H: "H",
+           W1: "W1 the dispensary", E1: "E1 the specimen room", E2: "E2 the strongroom wing", W3: "W3 the stair wing",
+           E3: "E3 the reading rooms", W4: "W4 the laboratories", E4: "E4 the canteen", ST: "the stores",
+           NS: "the north stair", U1: "U1", U2: "U2", U3: "U3", U4: "U4", DUCT: "the duct", NIGHT: "the night room",
+           SRC: "the source (the throat, Entryway)", LODGE: "the porter's lodge"}
+SOURCES = {SRC}
+
+# --- the fire doors: name -> (the cause's tid, region, region, start setting THEN: 0 shut, 1 open) --------------------
+FIRE = {
+    "D1": (61, HALL, A, 0), "D2": (62, A, B, 1), "D3": (63, B, C, 1), "D4": (64, C, D, 1), "D5": (65, D, E, 1),
+    "D6": (66, E, F, 1), "D7": (67, F, G, 1), "D8": (68, G, H, 1), "D9": (69, H, SRC, 1),
+    "FW1": (71, A, W1, 1), "FE2": (72, C, E2, 1), "FW3": (73, D, W3, 1), "FE3": (74, D, E3, 1), "FW4": (75, E, W4, 1),
+    "FE4": (76, F, E4, 1), "FST": (77, G, ST, 1), "FNS": (78, G, NS, 1),
+    "DU1": (81, W3, U1, 1), "DUa": (82, U1, U2, 1), "DUb": (83, U2, U3, 1), "DUc": (84, U3, U4, 1), "DU2": (85, NS, U4, 1),
+    "HS": (86, E3, DUCT, 1), "HN": (87, DUCT, E4, 1),
+    "DN": (88, SRC, NIGHT, 1),
+}
+HELD = {"D9"}                        # cannot be shut: THEN the machine's cables run through it
+WAY_DOORS = ("D1", "FW3", "DU1", "DN")   # the fire doors the way through sets (the check's states)
+
+# --- frames (NOW line id -> region; THEN's is + 20) and far sides (colour -> region NOW) ---------------------------------
+THEN_ID = 20
+FRAMES = {101: HALL, 102: HALL, 103: B, 104: D, 105: F, 106: H, 107: W1, 108: E2, 109: W3, 110: E3, 111: W4, 112: E4,
+          113: ST, 114: NS, 115: E1, 116: E1, 118: LODGE}
+BRASS = 117                          # the night room's brass frame: NOW only, BLUE's alone, covered while the room is taken
+RED, BLUE, GREEN = 1, 2, 3           # (ajarmap's colours)
+CLOCKED = 10
+FAR = {RED: H, BLUE: NIGHT, GREEN: HALL}
+NAMES = {RED: "RED", BLUE: "BLUE", GREEN: "GREEN", CLOCKED: "the clocked door"}
+
+# --- places NOW (a region each) and what joins them ---------------------------------------------------------------------
+PLACES = {"HALL": HALL, "LODGE": LODGE, "LODGE_CL": LODGE, "W1": W1, "E1": E1, "E2": E2, "E2_ST": E2, "W3": W3,
+          "W3_HEAD": W3, "E3": E3, "W4": W4, "E4": E4, "ST": ST, "ST_CL": ST, "NS": NS, "NS_HEAD": NS,
+          "U1": U1, "U2": U2, "U3": U3, "U4": U4, "DUCT": DUCT, "NIGHT": NIGHT, "SRC": SRC, "SRC_P2": SRC,
+          **{n: r for n, r in zip("ABCDEFGH", STRETCHES)}}
+PLACE_OF = {HALL: "HALL", LODGE: "LODGE", W3: "W3", NS: "NS", E2: "E2", ST: "ST", SRC: "SRC"}     # a region's main place
+for _n, _r in PLACES.items():
+    PLACE_OF.setdefault(_r, _n)
+FRAME_PLACE = {n: PLACE_OF[r] for n, r in FRAMES.items()}
+FRAME_PLACE[BRASS] = "NIGHT"
+FAR_PLACE = {RED: "H", BLUE: "NIGHT", GREEN: "HALL"}
+# where a fire door is walked through NOW (its two places), where it is not a region's main place
+FIRE_PLACES = {"DU1": ("W3_HEAD", "U1"), "DU2": ("NS_HEAD", "U4"), "DN": ("SRC_P2", "NIGHT")}
+# Doom's keys: name -> (editor number, the place it lies in); there only while that place's region is taken
+KEYS = {"blue card": (5, "W1"), "yellow card": (6, "U3"), "red skull": (38, "E1")}
+# the doors at the start: (leaning, place) or (hung, frame id NOW / THEN)
+START_DOORS = {CLOCKED: ("lean", "HALL"), GREEN: ("lean", "HALL"), RED: ("lean", "E2_ST"), BLUE: ("lean", "ST_CL")}
+UPPER = {"U1", "U2", "U3", "U4"}
+
+
+def place_doors():
+    for name, (tid, a, b, start) in FIRE.items():
+        yield name, FIRE_PLACES.get(name, (PLACE_OF[a], PLACE_OF[b]))
+
+
+def walks_now(taken, keys):
+    """The links on foot NOW, (from, to), in a state of the leak (`taken`, a bit per region) with `keys` in hand."""
+    t = lambda r: bool(taken >> r & 1)
+    out = []
+    for name, (p, q) in place_doors():
+        out += [(p, q), (q, p)]                                   # shut THEN: a Doom door by USE; open: open
+    if t(LODGE):
+        out += [("LODGE", "LODGE_CL"), ("LODGE_CL", "LODGE")]      # the lodge's closet: a Doom door, no lock
+    if t(E2):
+        out += [("E2_ST", "E2")] + ([("E2", "E2_ST")] if "blue card" in keys else [])
+    if t(ST):
+        out += [("ST_CL", "ST")] + ([("ST", "ST_CL")] if "red skull" in keys else [])
+    if not t(W3):
+        out.append(("W3", "W3_HEAD"))                              # W3's stair: whole only while W3 is not taken
+    out.append(("W3_HEAD", "W3"))                                  # (down: the stair, or a drop into the pit)
+    out.append(("NS_HEAD", "NS"))                                  # the north stair's upper flight and a drop: down only
+    if "yellow card" in keys:
+        out.append(("SRC", "SRC_P2"))                              # the yellow door (from inside, no key)
+    out.append(("SRC_P2", "SRC"))
+    return out
+
+
+def walks_then():
+    """THEN on foot: every fire door (opened, gone through, shut again), the stairs whole, E1's and the lodge's
+    ordinary doorways (NOW walled up)."""
+    out = []
+    for name, (p, q) in place_doors():
+        out += [(p, q), (q, p)]
+    for p, q in (("HALL", "LODGE"), ("A", "E1"), ("W3", "W3_HEAD"), ("NS", "NS_HEAD"), ("SRC", "SRC_P2")):
+        out += [(p, q), (q, p)]
+    return [("T_" + p, "T_" + q) for p, q in out]
+
+
+THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL")}     # (the closets are sealed THEN)
+
+
+# --- the law ------------------------------------------------------------------------------------------------------------
+def taken(fire, olds=()):
+    """The regions taken (a bit each): `fire` {name: setting THEN}, `olds` [(region, region)] joined by old doors."""
+    edges = [(a, b) for n, (tid, a, b, s) in FIRE.items() if fire.get(n, s) == 1] + list(olds)
+    t = sum(1 << s for s in SOURCES)
+    grew = True
+    while grew:
+        grew = False
+        for a, b in edges:
+            ia, ib = t >> a & 1, t >> b & 1
+            if ia != ib:
+                t |= (1 << a) | (1 << b)
+                grew = True
+    return t
+
+
+def regions_of(t):
+    return [REGIONS[r] for r in sorted(REGIONS) if t >> r & 1]
+
+
+class State:
+    """Where things stand: the fire doors THEN, the doors (colour -> ("lean", place) | ("now", frame) | ("then",
+    frame NOW id) | ("carried",)), the keys in hand, the player's place ("T_..." THEN)."""
+
+    def __init__(self, fire=None, doors=None, keys=(), at="HALL"):
+        self.fire = {n: s for n, (tid, a, b, s) in FIRE.items()}
+        self.fire.update(fire or {})
+        self.doors = {**START_DOORS, **(doors or {})}
+        self.keys = set(keys)
+        self.at = at
+
+    def copy(self):
+        return State(dict(self.fire), dict(self.doors), set(self.keys), self.at)
+
+    def olds(self):
+        """The old doors NOW: (frame, colour) of every colour door hung THEN."""
+        return [(w[1], c) for c, w in self.doors.items() if c != CLOCKED and w[0] == "then"]
+
+    def taken(self):
+        return taken(self.fire, [(FRAMES[f], FAR[c]) for f, c in self.olds()])
+
+    def links(self):
+        """Every link the player can walk now (both times), the hung doors' too."""
+        t = self.taken()
+        out = walks_now(t, self.keys) + walks_then()
+        for c, w in self.doors.items():
+            if w[0] == "now":
+                p = FRAME_PLACE[w[1]]
+                out += [(p, "T_" + p), ("T_" + p, p)] if c == CLOCKED else [(p, FAR_PLACE[c]), (FAR_PLACE[c], p)]
+            elif w[0] == "then" and c != CLOCKED:
+                p = FRAME_PLACE[w[1]]
+                out += [(p, FAR_PLACE[c]), (FAR_PLACE[c], p)]     # the old door NOW (THEN it opens onto THEN's far side)
+                out += [("T_" + p, "T_" + FAR_PLACE[c]), ("T_" + FAR_PLACE[c], "T_" + p)]
+        return out
+
+    def reach(self, frm=None):
+        frm = frm or self.at
+        nxt = {}
+        for p, q in self.links():
+            nxt.setdefault(p, set()).add(q)
+        seen, todo = {frm}, [frm]
+        while todo:
+            p = todo.pop()
+            for q in nxt.get(p, ()):
+                if q not in seen:
+                    seen.add(q)
+                    todo.append(q)
+        return seen
+
+    def where(self, c):
+        """The places from which door c is taken down or picked up."""
+        w = self.doors[c]
+        if w[0] == "lean":
+            return {w[1]}
+        if w[0] == "carried":
+            return {self.at}
+        p = FRAME_PLACE[w[1]]
+        if c == CLOCKED:
+            return {p, "T_" + p}
+        return {p} if w[0] == "now" else {"T_" + p}
+
+    def frame_free(self, f, when):
+        """Frame f (NOW id) at `when` ("now", "then") is free: nothing hangs in it, nor an old door NOW."""
+        for c, w in self.doors.items():
+            if w[0] in ("now", "then") and w[1] == f:
+                if c == CLOCKED or w[0] == when or (w[0] == "then" and when == "now"):
+                    return False
+        return True
+
+    def brass_clear(self):
+        return not self.taken() >> NIGHT & 1
+
+
+# --- the actions of the seven steps (each checks what it needs) -------------------------------------------------------------
+class Stuck(Exception):
+    pass
+
+
+def go(s, to, why=""):
+    if to not in s.reach():
+        raise Stuck(f"{to} is not reached from {s.at}{': ' + why if why else ''}")
+    s.at = to
+
+
+def take(s, c):
+    if s.at not in s.where(c):
+        raise Stuck(f"{NAMES[c]} is not at {s.at} ({s.doors[c]})")
+    if any(w[0] == "carried" for w in s.doors.values()):
+        raise Stuck("hands full")
+    s.doors[c] = ("carried",)
+
+
+def hang(s, c, f, when):
+    if s.doors[c] != ("carried",):
+        raise Stuck(f"{NAMES[c]} is not in hand")
+    p = FRAME_PLACE[f] if when == "now" else "T_" + FRAME_PLACE[f]
+    if s.at != p:
+        raise Stuck(f"the player is at {s.at}, frame {f} {when} is at {p}")
+    if f == BRASS and (c != BLUE or when != "now" or not s.brass_clear()):
+        raise Stuck("the brass frame refuses (covered, or not BLUE)")
+    if not s.frame_free(f, when) or (c == CLOCKED and not s.frame_free(f, "then" if when == "now" else "now")):
+        raise Stuck(f"frame {f} is not free")
+    s.doors[c] = (when, f)
+
+
+def key(s, name):
+    num, p = KEYS[name]
+    if s.at != p:
+        raise Stuck(f"the {name} lies in {p}, the player is at {s.at}")
+    if not s.taken() >> PLACES[p] & 1:
+        raise Stuck(f"the {name} is not there: {REGIONS[PLACES[p]]} is not taken")
+    s.keys.add(name)
+
+
+def setfire(s, name, v):
+    if not s.at.startswith("T_"):
+        raise Stuck(f"{name} is set THEN, the player is at {s.at}")
+    if name in HELD:
+        raise Stuck(f"{name} cannot be shut")
+    s.fire[name] = v
+
+
+def has_key_now(s, name):
+    """The key can be picked up from here in this state (its place reached, its region taken)."""
+    num, p = KEYS[name]
+    return p in s.reach() and bool(s.taken() >> PLACES[p] & 1)
+
+
+def steps(say=print):
+    """The way through, in the model; each step says what it needs and that it is needed. Returns the state at
+    the end (the way out built)."""
+    s = State()
+    out = []
+
+    def note(line):
+        out.append(line)
+        say(line)
+
+    t = s.taken()
+    assert not t >> HALL & 1 and all(t >> r & 1 for r in STRETCHES) and not t >> E1 & 1 and t >> NIGHT & 1, regions_of(t)
+    note(f"start: D1 shut THEN, the rest open: taken {len(regions_of(t))} of {len(REGIONS)} (not the hall, the "
+         "lodge, E1); the brass frame covered")
+    # 1. See it: the clocked door into the hall's frame 101; THEN the white corridor to its far end
+    take(s, CLOCKED)
+    hang(s, CLOCKED, 101, "now")
+    go(s, "T_HALL")
+    assert {"T_" + p for p in "ABCDEFGH"} <= s.reach()
+    go(s, "HALL")
+    note("1  the clocked door in 101: THEN the corridor to its far end, every door of it walked")
+    # 2. Doom's things are in Doom's rooms: the blue card in W1, taken
+    before = has_key_now(s, "blue card")
+    off = s.copy()
+    off.fire["FW1"] = 0
+    assert not has_key_now(off, "blue card"), "the blue card is there with W1 kept shut"
+    go(s, "W1", "through D1 by USE, A")
+    key(s, "blue card")
+    note(f"2  the blue card in W1 (taken: {before}; with FW1 shut THEN it is not there)")
+    # 3. A Doom door is there only while its room is Doom's: E2's strongroom, RED
+    off = s.copy()
+    off.fire["FE2"] = 0
+    assert "E2_ST" not in off.reach(), "the strongroom is reached with E2 kept shut"
+    nokey = s.copy()
+    nokey.keys.discard("blue card")
+    assert "E2_ST" not in nokey.reach(), "the strongroom is reached without the blue card"
+    go(s, "E2_ST")
+    take(s, RED)
+    note("3  E2 taken: its Doom door (blue card), the strongroom, RED (not reached with FE2 shut, nor without the card)")
+    # 4. The leak goes round by the floor above: the yellow card in U3, W3's stair
+    assert not has_key_now(s, "yellow card"), "the yellow card is to be had before W3 and DU1 are shut"
+    go(s, "HALL")
+    go(s, "T_HALL", "through the clocked door with RED")
+    go(s, "T_W3")
+    setfire(s, "FW3", 0)
+    go(s, "T_W3_HEAD")
+    setfire(s, "DU1", 0)
+    go(s, "T_HALL")
+    go(s, "HALL")
+    t = s.taken()
+    assert not t >> W3 & 1 and t >> U3 & 1, regions_of(t)
+    go(s, "W3_HEAD", "W3's stair, whole")
+    go(s, "U3", "DU1 by USE, U1, U2")
+    key(s, "yellow card")
+    note("4  THEN FW3 and DU1 shut: W3 Post Box, its stair whole; NOW up it, DU1 by USE, the yellow card in U3 (Doom's)")
+    # 5. A door left hanging carries the leak: RED hung THEN in E1's frame 115; the red skull through RED's far side in H
+    assert not has_key_now(s, "red skull"), "the red skull is to be had before RED hangs THEN in E1"
+    go(s, "NS", "U4, DU2 by USE, the north stair's upper flight, the drop")
+    go(s, "HALL")
+    go(s, "T_HALL")
+    go(s, "T_E1", "E1's ordinary door THEN")
+    hang(s, RED, 115, "then")
+    t = s.taken()
+    assert t >> E1 & 1, regions_of(t)
+    go(s, "T_HALL")
+    go(s, "HALL")
+    go(s, "H")
+    go(s, "E1", "RED's far side in H, onto old RED in 115")
+    key(s, "red skull")
+    go(s, "H")
+    note("5  RED hung THEN in E1's 115: old RED NOW onto its far side in H, E1 taken; in from H: the red skull")
+    # 6. BLUE: the stores taken, their Doom door (red skull), the closet
+    nokey = s.copy()
+    nokey.keys.discard("red skull")
+    assert "ST_CL" not in nokey.reach()
+    go(s, "ST_CL", "the stores' Doom door (red skull)")
+    take(s, BLUE)
+    note("6  the stores taken: their Doom door (red skull), the closet, BLUE")
+    # 7. The way out is built: DN shut THEN; NOW through Entryway, the yellow door, BLUE in the brass frame
+    assert not s.brass_clear(), "the brass frame is clear with DN open"
+    go(s, "HALL")
+    go(s, "T_HALL", "the clocked door, with BLUE")
+    go(s, "T_SRC_P2", "THEN: the anteroom")
+    setfire(s, "DN", 0)
+    go(s, "T_HALL")
+    go(s, "HALL")
+    assert s.brass_clear()
+    nokey = s.copy()
+    nokey.keys.discard("yellow card")
+    assert "NIGHT" not in nokey.reach() or nokey.doors[BLUE][0] != "carried", "the night room on foot without the card"
+    go(s, "SRC", "H, D9, the throat, Entryway")
+    go(s, "NIGHT", "the yellow door, DN by USE")
+    hang(s, BLUE, BRASS, "now")
+    note("7  DN shut THEN: the night room Post Box, the brass frame clear; NOW BLUE carried through Entryway and the "
+         "yellow door, hung in the brass frame: the way out")
+    return s, out
+
+
+# --- nothing can be lost ------------------------------------------------------------------------------------------------
+def positions(c):
+    """Every place door c can be: leaning at home, hung NOW or THEN in a frame that takes it."""
+    yield START_DOORS[c]
+    for f in FRAMES:
+        yield ("now", f)
+        yield ("then", f)
+    if c == BLUE:
+        yield ("now", BRASS)
+
+
+def check_states():
+    """The check's states: the way doors' settings x RED x GREEN; returns (states, the exceptions seen)."""
+    n, seen = 0, {}
+    for bits in itertools.product((0, 1), repeat=len(WAY_DOORS)):
+        fire = dict(zip(WAY_DOORS, bits))
+        for red in positions(RED):
+            for green in positions(GREEN):
+                if red[0] != "lean" and green[0] != "lean" and red[1] == green[1]:
+                    continue                                   # one door to a frame
+                if 101 in (red[1], green[1]):
+                    continue                                   # (the clocked door fills 101 and its twin)
+                s = State(fire, {CLOCKED: ("now", 101), RED: red, GREEN: green}, keys=KEYS)
+                # an old door NOW fills its frame NOW: no colour door hangs there NOW as well
+                bad = False
+                for c1, w1 in ((RED, red), (GREEN, green)):
+                    for c2, w2 in ((RED, red), (GREEN, green)):
+                        if c1 != c2 and w1[0] == "then" and w2[0] == "now" and w1[1] == w2[1]:
+                            bad = True
+                if bad:
+                    continue
+                n += 1
+                t = s.taken()
+                r = s.reach("HALL")
+                missing = sorted(set(PLACES) - r)
+                allowed = set()
+                if t >> W3 & 1:
+                    allowed |= UPPER | {"W3_HEAD", "NS_HEAD"}  # the floor above NOW: W3's stair is a pit
+                allowed |= {"E1", "LODGE"}                     # (only a door leads into E1 NOW, or the lodge)
+                if not t >> LODGE & 1:
+                    allowed.add("LODGE_CL")                    # (the lodge's closet: Doom's only)
+                if not t >> E2 & 1:
+                    allowed.add("E2_ST")
+                if not t >> ST & 1:
+                    allowed.add("ST_CL")
+                extra = set(missing) - allowed
+                assert not extra, f"{fire} RED {red} GREEN {green}: NOW not reached: {sorted(extra)}"
+                assert THEN_PLACES <= r, f"{fire} RED {red} GREEN {green}: THEN not reached: {sorted(THEN_PLACES - r)}"
+                for c in (CLOCKED, RED, GREEN, BLUE):
+                    if not s.where(c) & r:
+                        # a door in a closet that is Doom's only, or in E1 NOW: fetched once the region is taken
+                        # again (its fire door opened THEN), or (E1) through the door itself
+                        if fetch_after(s, c):
+                            seen.setdefault(f"{NAMES[c]} fetched after a change THEN", 0)
+                            seen[f"{NAMES[c]} fetched after a change THEN"] += 1
+                            continue
+                        raise AssertionError(f"{fire} RED {red} GREEN {green}: {NAMES[c]} at {s.doors[c]} cannot be fetched")
+                for p in missing:
+                    seen[p] = seen.get(p, 0) + 1
+    return n, seen
+
+
+def fetch_after(s, c):
+    """Door c is fetched once every fire door is opened again THEN (the player can reach THEN in every state)."""
+    o = s.copy()
+    o.fire = {k: 1 for k in FIRE}
+    return bool(o.where(c) & o.reach("HALL"))
+
+
+def no_shorter():
+    """Steps 4, 5 and 7 have no shorter way. Returns lines to print."""
+    out = []
+    # 4: the only link NOW onto the upper floor from below is W3's stair, and it is there only while W3 is untaken
+    ups = set()
+    for tk in (0, (1 << 31) - 2):                                       # nothing taken; everything taken
+        for p, q in walks_now(tk, set(KEYS)):
+            if q in UPPER | {"W3_HEAD", "NS_HEAD"} and p not in UPPER | {"W3_HEAD", "NS_HEAD"}:
+                ups.add((p, q, tk))
+    assert {(p, q) for p, q, tk in ups} == {("W3", "W3_HEAD")} and all(tk == 0 for p, q, tk in ups), ups
+    assert not [f for f, r in FRAMES.items() if r in (U1, U2, U3, U4)], "a frame in the upper spine"
+    assert PLACES[KEYS["yellow card"][1]] in (U1, U2, U3, U4)
+    out.append("step 4: the one way up NOW is W3's stair, there only while W3 is not taken (E5's has lost its lower "
+               "flight); the upper spine has no frame; the yellow card is Doom's, in U3")
+    # ... and with W3 not taken and U3 taken, over every setting of the doors round them (the rest open)
+    round_ = ("FW3", "DU1", "DUa", "DUb", "DUc", "DU2", "FNS", "D4", "D5", "D6", "D7", "D8", "FW1", "D2", "D3")
+    ways, best = 0, None
+    for bits in itertools.product((0, 1), repeat=len(round_)):
+        fire = dict(zip(round_, bits))
+        t = taken(fire)
+        if not t >> W3 & 1 and t >> U3 & 1:
+            ways += 1
+            changed = tuple(n for n in round_ if fire[n] != FIRE[n][3])
+            if best is None or len(changed) < len(best[0]):
+                best = [changed]
+            elif len(changed) == len(best[0]):
+                best.append(changed)
+    assert best and min(len(b) for b in best) == 2 and ("FW3", "DU1") in best, best
+    out.append(f"   of {2 ** len(round_)} settings of {len(round_)} doors round W3 and the floor above, {ways} have "
+               f"W3 untaken and U3 taken; the fewest changes from the start: {len(best[0])}, "
+               + " or ".join("+".join(b) for b in best))
+    # 5: E1 has no fire door; never taken without a door left hanging in its frames
+    assert not [n for n, (tid, a, b, s) in FIRE.items() if E1 in (a, b)]
+    names = [n for n in FIRE if n not in HELD]
+    every = [taken({n: v for n in names}) for v in (0, 1)]
+    olds = [taken({n: 1 for n in names}, [(FRAMES[f], FAR[c])]) for f in FRAMES if FRAMES[f] != E1 for c in FAR]
+    assert not any(t >> E1 & 1 for t in every + olds)
+    out.append("step 5: E1 has no fire door, so no setting of the fire doors takes it (every door open, every door "
+               "shut, and every other frame with a door left hanging in it, looked at); only an old door in 115 or 116")
+    # 7: DN open: the night room is taken whatever else stands
+    for bits in itertools.product((0, 1), repeat=12):
+        fire = dict(zip(names[:12], bits), DN=1)
+        assert taken(fire) >> NIGHT & 1
+    for c in (RED, GREEN, BLUE):
+        for f in FRAMES:
+            assert taken({"DN": 1}, [(FRAMES[f], FAR[c])]) >> NIGHT & 1
+    out.append("step 7: with DN open the night room is taken in every setting looked at (4096, and each door left "
+               "hanging in each frame): the brass frame is covered")
+    return out
+
+
+def check(say=lambda s: None):
+    """The build's check (tools/map_opendoor.py runs it): lines to print. Stops the build if anything fails."""
+    s, lines = steps(say)
+    n, seen = check_states()
+    out = [f"MAP25: the leak: {len(REGIONS)} regions, {len(FIRE)} fire doors ({', '.join(sorted(HELD))} held open), "
+           f"{len(FRAMES) + 1} frames NOW"]
+    out += ["    " + line for line in lines]
+    out.append(f"    nothing can be lost: {n} states (the settings of {', '.join(WAY_DOORS)} x RED x GREEN), "
+               "every place THEN reached in each, every place NOW but those a door alone leads to, every door fetched")
+    out.append("        not reached on foot NOW, in how many states: " + ", ".join(f"{k} {v}" for k, v in sorted(seen.items())))
+    out += ["    " + line for line in no_shorter()]
+    return out
+
+
+if __name__ == "__main__":
+    print("\n".join(check(print if sys.argv[1:] == ["steps"] else (lambda s: None))))
