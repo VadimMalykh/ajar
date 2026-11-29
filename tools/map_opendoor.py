@@ -32,7 +32,8 @@ landing) wear a wall picture of their own height each (stair_wall, Level.stair_f
 the rows level along a flight, the foot at each step. The fire doors show that they can be shut (2026-11-29; PLAN.md,
 "MAP25: fire doors that show they can be shut"): open, a leaf hangs HANG into its opening at both times (Level.fire),
 and beside each face is its notice with a release button under it (Level.notices; Times.release; leak.zs lights its
-lamp and makes the sounds).
+lamp and makes the sounds). D1 alone has a closer (P.SHUT; PLAN.md "MAP25: RED is needed: D1 shuts itself"):
+THEN it shuts itself a few seconds after it is opened, so it is never left open; no button, no hang.
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
@@ -342,6 +343,7 @@ LABEL = {P.W1: "DISPENSARY", P.E2: "RECORDS", P.W3: "STAIRS", P.E3: "READING", P
 # a fire door open THEN (and NOW while it is open THEN) hangs HANG under the opening's top, but leaves at least CLEAR
 # under it (Level.fire); its release button's centre is BUTTON_Z over the floor (gfx_opendoor.notice)
 HANG, CLEAR, BUTTON_Z = 48, 96, 48
+CLOSER = 150            # D1's closer (P.SHUT): THEN it stands open this many tics (about 4 s, a Doom door's), then shuts
 NIGHT_WALL = "AJXW2"    # the night room's wall at both times (ajarmap.way_home): DN's face there carries its button
 
 
@@ -414,18 +416,21 @@ class Level:
         top. Open THEN its leaf hangs into the opening (2026-11-29, PLAN.md "MAP25: fire doors that show they can be
         shut"): HANG under the top, but never leaving less than CLEAR under it (then what fits, at least 16;
         self.hangs: name -> hang), at both times (fire_door(hangs=)). Beside it, on each face, its notice with a
-        release button under it (notices; D9, held open, keeps its plain notice and its leaf as it was)."""
+        release button under it (notices; D9, held open, keeps its plain notice and its leaf as it was).
+        D1 (P.SHUT, 2026-11-29; PLAN.md "MAP25: RED is needed: D1 shuts itself") has a closer: THEN a Doom door that
+        shuts itself after CLOSER tics (fire_door(closer=)), its cause never set; plain notices (KEEP SHUT, which it
+        obeys) and no release button, no hang."""
         tid, ra, rb, start = P.FIRE[name]
         k = list(P.FIRE).index(name)
-        held = name in P.HELD
+        held, closer = name in P.HELD, name in P.SHUT
         top = high + 4
-        hang = 0 if held else HANG if top - floor - HANG >= CLEAR else max(16, top - floor - CLEAR)
-        assert top - floor - hang >= CLEAR or held, (name, top - floor, hang)
+        hang = 0 if held or closer else HANG if top - floor - HANG >= CLEAR else max(16, top - floor - CLEAR)
+        assert top - floor - hang >= CLEAR or held or closer, (name, top - floor, hang)
         self.hangs[name] = hang
-        pieces = self.notices(name, a, b, out, notes, lay=held)
+        pieces = self.notices(name, a, b, out, notes, lay=held or closer)
         self.t.fire_door(a, b, out, tid, LEAF_TAG + k, floor=floor, high=top - hang if hang else high, start=start,
-                         at=at, held=(HELD_TID, HELD_CABLES) if held else None, hangs=not held,
-                         buttons=[] if held else pieces)
+                         at=at, held=(HELD_TID, HELD_CABLES) if held else None, hangs=not (held or closer),
+                         buttons=[] if held or closer else pieces, closer=CLOSER if closer else 0)
         self.leaf_open[name] = top - hang if hang else high
 
     def notices(self, name, a, b, out, notes=("b+", "b+"), lay=True):
@@ -1157,11 +1162,12 @@ def build(classic=False):
 _lv = build()
 m = _lv.m
 MEASURE = P.check() + _lv.budgeted
-_odd = {n: h for n, h in _lv.hangs.items() if h != HANG}
+_odd = {n: h for n, h in _lv.hangs.items() if h != HANG and n not in P.SHUT}
 MEASURE.append(f"    MAP25 fire doors: {len(_lv.buttons)} release buttons on {len({b[0] for b in _lv.buttons})} doors; "
                f"open THEN a leaf hangs {HANG} into the opening but at " + ", ".join(f"{n} {h}" for n, h in _odd.items())
                + "; faces without a notice: " + (", ".join(f"{n} {f}" for n, f, p, q, w in _lv.unnoticed) or "none")
-               + f"; {len(NOTICES)} notice pictures")
+               + f"; {len(NOTICES)} notice pictures; " + ", ".join(sorted(P.SHUT))
+               + f" shuts itself THEN after {CLOSER} tics (a closer: no button, no hang)")
 if getattr(_lv, "LOOKSPEC", None):
     import look25
     MEASURE.append("    " + _lv.MEASURE_LOOK)
