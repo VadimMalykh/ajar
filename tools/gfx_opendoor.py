@@ -9,9 +9,8 @@ open by the cables) has none. DN's face in the night room is on that room's wall
 
 And the court's (map_opendoor.court; never anyone's but the institute's): its paving (AJ5CF2 THEN, AJ5CF3 NOW) and
 the brick of the blocks round it (AJ5CW2, AJ5CW3, 64 by 128). THEN a fine day: pale slabs swept, clean brick with
-white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows.
-
-The windows to the sky's glazing bars (map_opendoor.SKY_BARS, sky_bars), as tall as their opening.
+white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows. The light
+wells and the yards outside wear the same, the yards' boundary walls too (map_opendoor.Level.yards).
 
 The stairs' walls (map_opendoor.stair_wall, stair_wall): the wing's wall at the height of each step's wall, laid
 from the ceiling, its foot at the step (MAP11's 256 ran on down a stair's 400 and began again mid-wall).
@@ -190,21 +189,6 @@ def duct_dead_lamp():
     return im
 
 
-def sky_bars():
-    """The glazing bars of the windows to the sky (map_opendoor.SKY_BARS), 64 by 128: as tall as the opening (SILL 32
-    to HEAD 160), so that they fill it (ajarmap.window's AJWIN is 56 high, for an opening of 56: in MAP25's 128 it
-    filled the lower part and left bare sky above). AJWIN's manner: a pale frame 4 wide, a mullion in the middle,
-    and two transoms, six panes, see-through."""
-    im = Img(64, 128, (0, 0, 0, 0))
-    pale = (232, 228, 214)
-    im.frame(0, 0, 64, 128, pale, 4)
-    im.rect(30, 0, 34, 128, pale)
-    for y in (41, 83):
-        im.rect(0, y, 64, y + 4, pale)
-    im.frame(0, 0, 64, 128, (150, 146, 136), 1)
-    return im
-
-
 def stair_wall(look, h):
     """A stair's wall h high (map_opendoor.stair_wall, Level.stair_faces): the wing's wall (MAP11's LA) as a room of
     that height would show it, laid from its ceiling. Look 2 (THEN): the head (rows 0..24 of MAP11's, the cap and a
@@ -236,6 +220,5 @@ def make(out):
     for look, name in map_opendoor.DUCT_TALL.items():
         out[f"textures/{name}.png"] = duct_tall(look).png()
     out[f"flats/{map_opendoor.DUCT_DEAD}.png"] = duct_dead_lamp().png()
-    out[f"textures/{map_opendoor.SKY_BARS}.png"] = sky_bars().png()
     for name in map_opendoor._lv.stair_tex:
         out[f"textures/{name}.png"] = stair_wall(int(name[4]), int(name[5:])).png()

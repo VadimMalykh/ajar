@@ -25763,7 +25763,9 @@ and carried over by its origin alone.
   its region, its look taken) and the court's (8, no region, the court's brick and paving, not a sky ceiling), the
   glass (AJGLAS, midtexture both sides) on the line between them, blocking players and monsters, hitscans,
   projectiles, sight and sound. The sill's and head's faces are unpegged so that the wall runs on round them.
-- *Windows to the sky* (`SKY_WINDOWS`, 12, 64 wide) in A's, B's and C's outer walls where no room stands.
+- *Windows to the sky* (`SKY_WINDOWS`, 12, 64 wide) in A's, B's and C's outer walls where no room stands. (None are
+  left: five became windows onto the light wells, the other seven onto the yards outside; see "MAP25: light wells
+  east of A and B" and "MAP25: yards outside the west and north walls", 2026-11-29.)
 - *The east group* and the duct: `DUCT = DuctPlace((2256, -4144), 1)`, the old place moved by (1232, +656), side 1:
   x 2256..2384, y -4144..-1888, HS into E3, HN into E4, its closet and soul sphere at u 176..304. `Level.duct` is
   map25-duct's, unchanged.
@@ -26098,9 +26100,12 @@ above them. The wall over the head was drawn; the texture was short.
 - *Windows onto them* (`WELL_WINDOWS`), as the court's (`court_window`, now with the yard's light): A at y -5680..
   -5616; B at -5040..-4976, -4784..-4720, -4592..-4528, -4464..-4400, all where they were, none moved (-5040..-4976
   faces the wider part and the strip beside the slot's foot all along). In `self.windows` with the court's. They
-  are no longer in `SKY_WINDOWS`, which keeps the true outer walls: A's and B's west, C's north (7).
+  are no longer in `SKY_WINDOWS`, which keeps the true outer walls: A's and B's west, C's north (7). (Those seven
+  open onto yards outside since the next task, "MAP25: yards outside the west and north walls": `SKY_WINDOWS` is
+  gone.)
 - *The bars of the windows to the sky*: `SKY_BARS` (AJ5WIN, tools/gfx_opendoor.py `sky_bars`), 64 by 128, AJWIN's
-  manner (a pale frame, a mullion, two transoms: six panes), as tall as the opening.
+  manner (a pale frame, a mullion, two transoms: six panes), as tall as the opening. (Removed with the windows to
+  the sky by the yards' task.)
 - The tour (MODE=5, src/zscript/map25.zs): views 122..132 after the court's: out of B's window by D3 north-east into
   the slot (THEN, NOW untaken, NOW taken), across the slot, into well B's wider part, into well A, and a window to the
   sky in B's west wall. tools/smoke_MAP25_5c.cfg shoots 22 more; tools/board25_shots.sh says 133 views.
@@ -26291,6 +26296,65 @@ levelExited, and the same with CLASSIC none; MODE=2 18, MODE=3 20, MODE=4 16, MO
 MODE=1 25, 2 14, 3 15, 4 12, 5 13, 6 7, 8 2, 0 failed; PIECE MODE=1 12, 0 failed. The tour: 175 views; the new ones
 looked at (the leaf reads as a steel door hung in the opening, the box and its lamp read from down the corridor, the
 night room's piece on its own wall, nothing mis-pegged). Not done: played by hand with sound.
+
+## MAP25: yards outside the west and north walls (2026-11-29)
+
+Task `map25-outer-yard` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong.** After the light wells, seven painted windows to the sky (`SKY_WINDOWS`: a sky box and a horizon
+line behind the AJ5WIN bars) were left in the building's true outer walls: A's and B's west (x -1264) and C's north
+(y -4208). Every other window in MAP25 looks at a real place (the court, the wells); these looked at a picture. And
+B's letter plate (tools/look25.py, (-1264, -5456)..(-5328)) hung half over one of them: its other half was the
+window's sill and head, which a picture is not painted on.
+
+**What was built** (`tools/map_opendoor.py` `YARDS`, `YARD_WINDOWS`, `LOW_WALL`, `Level.yards`):
+- *Four yards outside*, ground of the court's kind (`Level.yard`: floor 0, open to the sky at COURT_CEIL, the court's
+  paving and brick at each time, never entered, no region, the same at both times), lit as the court (`COURT_LIGHT`,
+  168 NOW, 232 THEN), each in the gap between the wings that stand out from the outer wall, 16 off every wall of the
+  building (the window fills that 16), each one cell:
+  1. west south (-1600, -5728, -1280, -5376), between W1 and B's first west office: windows from A (y -5680..-5616)
+     and B (-5456..-5392);
+  2. west middle (-1600, -5088, -1280, -4928), between B's two west offices: B (-5008..-4944);
+  3. west north (-1600, -4640, -1280, -4192), north of B's second west office: B (-4528..-4464, -4400..-4336);
+  4. north (-736, -4192, -512, -3872), between C's two north offices: C (x -720..-656, -592..-528).
+  The boxes are the brief's; none needed fitting.
+- *The boundary wall*, what makes a yard read as outside and not as a fifth well: on the side away from the building
+  (1 and 2 west, 3 west and north, 4 north) the yard's edge is no 512 of brick but a wall `LOW_WALL` 160 high with
+  only the sky over it. Doom's way: beyond the edge a strip 16 deep, shut (floor and F_SKY1 ceiling both at 160), so
+  that the yard sees a lower face 0..160, the court's brick of each time, lower-unpegged (laid from the yard's
+  ceiling at 512: its courses level with the flanks'). The face between the two sky ceilings is not drawn and GZDoom
+  draws a shut sector's sky down to it: sky over the wall, looked at in the tour, nothing else. Nothing beyond the
+  strip is built or seen. The flanks (where a wing stands) are the court's brick to 512, as in the wells.
+- *The windows* (`YARD_WINDOWS`), the seven windows to the sky where they were, none moved, now as the court's
+  (`court_window`: sill 32, head 160, the corridor's half and the yard's, AJGLAS glass that nothing passes); in
+  `self.windows` with the court's and the wells'. Nothing reads `self.windows` but the build.
+- `Level.yards` asserts, as `wells()` does, that every yard and every boundary strip is 16 off every NOW sector built
+  before it (`Level._clear`, now shared with `wells()`), and that each window faces yard ground all along its width
+  (`Level._faces`, now for y walls too, given the cells).
+- *Removed*: `SKY_WINDOWS`, `Level.sky_window`, `SKY_BARS` and its texture AJ5WIN, tools/gfx_opendoor.py `sky_bars`.
+  No window in MAP25 looks at a painted sky now.
+- *B's letter* (tools/look25.py) moved to (-1264, -5392)..(-5264), beside the window and before the office doorway:
+  whole now. Its picture is the same texture (the wall under it is laid alike); one trim piece fewer (T 569: the
+  one that stood between the old letter and the doorway).
+- The tour (MODE=5, src/zscript/map25.zs): view 131-132 (was a window to the sky in B's west wall) is now out of B's
+  window into yard 2; views 175..187 after the fire doors', each THEN and NOW untaken: A west into yard 1; B
+  south-west into yard 1 (its paving, the low wall); B by D3 north-west into yard 3 (its two low walls, the sky over
+  them); B south-west into yard 3; C north into yard 4 (and NOW taken); C north-west into yard 4.
+  `tools/smoke_MAP25_5d.cfg` shoots 26 more; tools/board25_shots.sh says 188 views.
+- Files: tools/map_opendoor.py, tools/gfx_opendoor.py, tools/look25.py, src/zscript/map25.zs,
+  tools/smoke_MAP25_5d.cfg, tools/board25_shots.sh, PLAN.md. Nothing in shared code.
+
+**Checks** (the worktree's full `./build.sh`, `AJAR_OUT=build/oy.pk3`; then one `AJAR_QUICK=1` build,
+build/oyq.pk3, for two re-aimed tour views: against oy.pk3 only map25.zs differs): the build ends `built`;
+puzzle25's check unchanged (its module untouched), the budget and monsters as before (x2.83, 2.27, 2.06, 2.06;
+125, 187, 242, 242); MAP25 1534 sectors (1516 less the 28 of the windows to the sky, plus 8 of yard, 10 of
+boundary strips and 28 of the windows' halves); pieces T 569 J 137 P 142. mapcheck, thingcheck, itemcheck of
+map_opendoor, the look on (1534 sectors, 700 things) and AJAR_LOOK25=0 (512 things): 0 problems each (the SLOT
+note). Against main's package: only MAP25 and map25.zs differ, and AJ5WIN is gone. MAP25 MODE=1 (TIMEOUT=900) 37
+checks, 0 failed, levelExited; MODE=2 18, MODE=3 20, MODE=4 16, 0 failed; MAP=LEAK MODE=1 25, 0 failed. MODE=5: 188
+views; the yards' (131-132, 175-187) looked at: paving, the flanks' brick to the top, the boundary wall 160 high
+with the sky over it and nothing else, its courses level with the flanks', no hall of mirrors, no missing texture;
+the glass and frame as the court's; B's letter whole beside its window. Not done: played by hand.
 
 ## MAP25: the red skull's ambush, bigger (2026-11-29)
 

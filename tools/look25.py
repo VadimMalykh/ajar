@@ -128,10 +128,11 @@ def places():
     def pic(region, a, b, look_out, kind, times="TN", **params):
         out.append((region, a, b, look_out, kind, times, params))
 
-    # the corridor: a stretch's letter on its wall soon after the door it is entered by from the hall; a direction
-    # plate beside each wing's door (on the corridor's wall, at the mouth's far end from its notice)
+    # the corridor: a stretch's letter on its wall soon after the door it is entered by from the hall (B's beside the
+    # window onto the yard, not over it: map_opendoor.YARD_WINDOWS); a direction plate beside each wing's door (on
+    # the corridor's wall, at the mouth's far end from its notice)
     for r, (a, b, look_out) in (
-            (P.A, ((-1264, -6496), (-1264, -6368), (-1, 0))), (P.B, ((-1264, -5456), (-1264, -5328), (-1, 0))),
+            (P.A, ((-1264, -6496), (-1264, -6368), (-1, 0))), (P.B, ((-1264, -5392), (-1264, -5264), (-1, 0))),
             (P.C, ((-1072, -4336), (-944, -4336), (0, -1))), (P.D, ((-160, -4336), (-32, -4336), (0, -1))),
             (P.E, ((1264, -4096), (1264, -3968), (1, 0))), (P.F, ((1264, -2352), (1264, -2224), (1, 0))),
             (P.G, ((976, -976), (1104, -976), (0, -1))), (P.H, ((-160, -800), (-160, -672), (-1, 0)))):
@@ -698,7 +699,8 @@ def what(L):
 
 
 def region_spots(lv, info, sector_at, openings, before):
-    """Where Doom's things may stand in each region: corners (40 in from each corner of its rooms), walls (every
+    """Where Doom's things may stand in each region: corners (40 in from each corner of its rooms; none in a box
+    under 192 wide, a corridor: 40 in is the middle of its walk), walls (every
     256, 32 out), jambs (beside each door and frame, 40 out and 28 aside), centre; each in a sector of that region,
     none within 40 of a thing of the plain level."""
     import map_opendoor as M
@@ -718,7 +720,7 @@ def region_spots(lv, info, sector_at, openings, before):
         d = out.setdefault(region, dict(corners=[], walls=[], jambs=[], centre=[], y=(bxs[0][1] + bxs[0][3]) / 2))
         for x0, y0, x1, y1 in bxs:
             for x, y in ((x0 + 40, y0 + 40), (x1 - 40, y0 + 40), (x1 - 40, y1 - 40), (x0 + 40, y1 - 40)):
-                if ok(x, y, region):
+                if min(x1 - x0, y1 - y0) >= 192 and ok(x, y, region):
                     d["corners"].append((x, y))
             for side in range(4):
                 if side % 2 == 0:
