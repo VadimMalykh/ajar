@@ -6,7 +6,8 @@
 // room), GREEN 203 (the hall), +20 THEN.
 //   1 the way through: the seven steps by script, to the end of the level (also with ajar.pk3 alone)
 //   2 the law: each fire door of the way, the round-about ways, D9, W3's stair, the brass frame
-//   3 what cannot be done
+//   3 what cannot be done (and the court: not got into from its windows; a monster in a taken corridor neither sees
+//     nor hits the player across it)
 //   4 the seam and Entryway (build/ajar-classic.pk3)
 //   5 the look board's tour (tools/board25_shots.sh, tools/smoke_MAP25_5.cfg shoots)
 
@@ -107,7 +108,7 @@ class OpenDoorTest : EventHandler
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) { if (still) a.Deactivate(null); else a.Activate(null); a.bSolid = !still; }
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a != spy) { if (still) a.Deactivate(null); else a.Activate(null); a.bSolid = !still; }
 	}
 
 	override void WorldTick()
@@ -189,8 +190,8 @@ class OpenDoorTest : EventHandler
 	// through a frame or a far side: posed in front of it, a few steps on
 	void Into(Actor mo, double x, double y, double ang) { Pose(mo, x, y, ang); Keys(WALKKEY); }
 	// THEN, at the hall's frame 121 (the clocked door's shadow), back to NOW; NOW at 101, to THEN
-	void BackNow(Actor mo) { Into(mo, OFF - 448, -9760, 270); }
-	void ToThen(Actor mo) { Into(mo, -448, -9760, 270); }
+	void BackNow(Actor mo) { Into(mo, OFF - 1552, -7408, 270); }
+	void ToThen(Actor mo) { Into(mo, -1552, -7408, 270); }
 
 	// === MODE=1: the way through ================================================================================
 	void WayThrough(Actor mo)
@@ -199,17 +200,17 @@ class OpenDoorTest : EventHandler
 		{
 			Check("startTaken", !Taken(HALL) && !Taken(LODGE) && !Taken(E1) && Taken(RA) && Taken(RH) && Taken(W3) && Taken(NIGHT) && Taken(SRC), Taking());
 			Check("startBrassCovered", CZ(480, 2144) <= 56.5, String.Format("cover %.1f", CZ(480, 2144)));
-			Check("startW3Pit", FZ(-1184, -4900) == -16, String.Format("step %.1f", FZ(-1184, -4900)));
+			Check("startW3Pit", FZ(-96, -3730) == -16, String.Format("step %.1f", FZ(-96, -3730)));
 			Check("startD1ShutThen", Setting(61) == 0 && Setting(62) == 1 && Setting(69) == 1);
 			// 1. the clocked door into the hall's frame 101
 			clocked.Used(mo);
-			Pose(mo, -448, -9760, 270);
+			Pose(mo, -1552, -7408, 270);
 			PressUse(mo);
 		}
 		if (At()) { Check("s1ClockedIn101", clocked.frame == F(101) && shadow.frame == F(121), Said()); ToThen(mo); }
-		if (End(30)) { Keys(); Check("s1IntoThen", InThen(mo), Where(mo)); Pose(mo, OFF - 96, -9060, 90); PressUse(mo); }
-		if (End(80)) { Info(String.Format("D1 THEN opened: setting %d", Setting(61))); WalkTo(OFF - 96, -8800); }
-		if (End(70)) { Pose(mo, OFF - 96, -8960, 270); PressUse(mo); }          // shut behind, from A's side
+		if (End(30)) { Keys(); Check("s1IntoThen", InThen(mo), Where(mo)); Pose(mo, OFF - 1200, -6708, 90); PressUse(mo); }
+		if (End(80)) { Info(String.Format("D1 THEN opened: setting %d", Setting(61))); WalkTo(OFF - 1200, -6448); }
+		if (End(70)) { Pose(mo, OFF - 1200, -6608, 270); PressUse(mo); }          // shut behind, from A's side
 		if (End(80))
 		{
 			Check("s1D1ShutAgain", Setting(61) == 0 && !Taken(HALL), Taking());
@@ -221,43 +222,43 @@ class OpenDoorTest : EventHandler
 			BackNow(mo);
 		}
 		// 2. NOW: D1 by USE, A, FW1 open: the blue card in W1
-		if (End(30)) { Keys(); Check("s1BackNow", !InThen(mo), Where(mo)); Pose(mo, -96, -9060, 90); PressUse(mo); }
-		if (End(50)) WalkTo(-96, -8800);
-		if (End(70)) { Check("s2ThroughD1", RegionAt(mo) == RA, Where(mo)); Pose(mo, -640, -8432, 180); WalkTo(-760, -8432); }
+		if (End(30)) { Keys(); Check("s1BackNow", !InThen(mo), Where(mo)); Pose(mo, -1200, -6708, 90); PressUse(mo); }
+		if (End(50)) WalkTo(-1200, -6448);
+		if (End(70)) { Check("s2ThroughD1", RegionAt(mo) == RA, Where(mo)); Pose(mo, -1744, -6080, 180); WalkTo(-1864, -6080); }
 		if (End(40)) Check("s2BlueCard", HasKey(mo, "BlueCard"), Where(mo));
 		// 3. E2's Doom door (the blue card), the strongroom, RED
-		if (At()) { Pose(mo, 952, -6088, 0); PressUse(mo); }
-		if (End(50)) WalkTo(1080, -6088);
+		if (At()) { Pose(mo, -592, -4968, 270); PressUse(mo); }
+		if (End(50)) WalkTo(-592, -5100);
 		if (End(60))
 		{
-			Check("s3InStrongroom", mo.pos.x > 1000 && RegionAt(mo) == E2, Where(mo));
+			Check("s3InStrongroom", mo.pos.y < -5024 && RegionAt(mo) == E2, Where(mo));
 			red.Used(mo);
 		}
 		if (At()) Check("s3CarryingRed", h.carried == red, Said());
 		// 4. THEN FW3 and DU1 shut; NOW up W3's stair, DU1 by USE, the yellow card in U3
 		if (At()) ToThen(mo);
-		if (End(30)) { Keys(); Check("s4ThenWithRed", InThen(mo) && h.carried == red, Where(mo)); Pose(mo, OFF - 184, -4928, 180); PressUse(mo); }
-		if (End(80)) { Check("s4FW3Shut", Setting(73) == 0, String.Format("FW3 %d", Setting(73))); Pose(mo, OFF - 1200, -4736, 180); PressUse(mo); }
+		if (End(30)) { Keys(); Check("s4ThenWithRed", InThen(mo) && h.carried == red, Where(mo)); Pose(mo, OFF + 352, -4240, 90); PressUse(mo); }
+		if (End(80)) { Check("s4FW3Shut", Setting(73) == 0, String.Format("FW3 %d", Setting(73))); Pose(mo, OFF - 96, -3520, 90); PressUse(mo); }
 		if (End(80)) { Check("s4DU1Shut", Setting(81) == 0, String.Format("DU1 %d", Setting(81))); BackNow(mo); }
 		if (End(100))
 		{
 			Keys();
 			Check("s4W3Untaken", !Taken(W3) && Taken(U3) && Taken(U1), Taking());
-			Check("s4StairWhole", FZ(-1184, -4900) == 208 && FZ(-1184, -5296) == 16, String.Format("steps %.1f %.1f", FZ(-1184, -5296), FZ(-1184, -4900)));
-			Pose(mo, -1184, -5360, 90);
-			WalkTo(-1184, -4740);
+			Check("s4StairWhole", FZ(-96, -3730) == 208 && FZ(-96, -4112) == 16, String.Format("steps %.1f %.1f", FZ(-96, -4112), FZ(-96, -3730)));
+			Pose(mo, -96, -4176, 90);
+			WalkTo(-96, -3540);
 		}
-		if (End(200)) { Check("s4UpTheStair", mo.pos.z == 256, Where(mo)); Pose(mo, -1212, -4736, 180); PressUse(mo); }
-		if (End(50)) WalkTo(-1392, -4736);
-		if (End(70)) { Check("s4InU1", RegionAt(mo) == U1, Where(mo)); Pose(mo, -1392, -3380, 90); WalkTo(-1392, -3260); }
+		if (End(200)) { Check("s4UpTheStair", mo.pos.z == 256, Where(mo)); Pose(mo, -96, -3516, 90); PressUse(mo); }
+		if (End(50)) WalkTo(-96, -3420);
+		if (End(70)) { Check("s4InU1", RegionAt(mo) == U1, Where(mo)); Pose(mo, -96, -2160, 90); WalkTo(-96, -2040); }
 		if (End(50)) Check("s4YellowCard", HasKey(mo, "YellowCard"), Where(mo));
 		// 5. down the north stair; RED hung THEN in E1's 115 (135); NOW from H through RED's far side: the red skull
-		if (At()) { Pose(mo, -1392, -2056, 90); PressUse(mo); }
-		if (End(50)) WalkTo(-1392, -1940);
-		if (End(60)) WalkTo(-1328, -1560);
-		if (End(120)) WalkTo(-1000, -1500);
+		if (At()) { Pose(mo, -96, -1556, 90); PressUse(mo); }
+		if (End(50)) WalkTo(-96, -1440);
+		if (End(60)) WalkTo(-96, -1060);
+		if (End(120)) WalkTo(300, -1060);
 		if (End(100)) { Check("s5DownTheNorthStair", RegionAt(mo) == NS && mo.pos.z == 0, Where(mo)); ToThen(mo); }
-		if (End(30)) { Keys(); Pose(mo, OFF + 656, -8368, 0); PressUse(mo); }
+		if (End(30)) { Keys(); Pose(mo, OFF - 448, -6016, 0); PressUse(mo); }
 		if (End(80)) { Check("s5RedHungThenInE1", red.frame == F(135), Said()); BackNow(mo); }
 		if (End(100))
 		{
@@ -265,15 +266,15 @@ class OpenDoorTest : EventHandler
 			AjarDoor old = F(115).door;
 			Check("s5OldRedNow", old && old.IsOld() && old.oldOf == red, Said());
 			Check("s5E1Taken", Taken(E1), Taking());
-			Into(mo, 0, -368, 0);
+			Into(mo, -64, -368, 0);
 		}
-		if (End(30)) { Keys(); Check("s5InE1", RegionAt(mo) == E1 && !InThen(mo), Where(mo)); WalkTo(400, -8300); }
-		if (End(100)) { Check("s5RedSkull", HasKey(mo, "RedSkull"), Where(mo)); Into(mo, 640, -8368, 0); }
+		if (End(30)) { Keys(); Check("s5InE1", RegionAt(mo) == E1 && !InThen(mo), Where(mo)); WalkTo(-704, -5948); }
+		if (End(100)) { Check("s5RedSkull", HasKey(mo, "RedSkull"), Where(mo)); Into(mo, -464, -6016, 0); }
 		if (End(30)) { Keys(); Check("s5BackInH", RegionAt(mo) == RH, Where(mo)); }
 		// 6. the stores' Doom door (the red skull), the closet, BLUE
-		if (At()) { Pose(mo, 760, -1448, 0); PressUse(mo); }
-		if (End(50)) WalkTo(880, -1448);
-		if (End(60)) { Check("s6InCloset", mo.pos.x > 800 && RegionAt(mo) == ST, Where(mo)); blue.Used(mo); }
+		if (At()) { Pose(mo, 652, -140, 90); PressUse(mo); }
+		if (End(50)) WalkTo(652, 0);
+		if (End(60)) { Check("s6InCloset", mo.pos.y > -84 && RegionAt(mo) == ST, Where(mo)); blue.Used(mo); }
 		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
 		// 7. DN shut THEN; NOW the yellow door, DN by USE, BLUE in the brass frame
 		if (At()) ToThen(mo);
@@ -302,9 +303,9 @@ class OpenDoorTest : EventHandler
 		if (End(150)) { Check("lawD1Open", Taken(HALL) && LeafOpen(61) && !LeafUse(61), Taking()); Door(61, 0); Door(73, 0); }
 		if (End(150)) Check("lawFW3ShutW3StillTaken", !Taken(HALL) && Taken(W3) && Taken(U1) && LeafUse(73) && !LeafOpen(73), Taking());
 		// W3 by the floor above (DU1 open): taken, its stair a pit
-		if (At()) Check("lawW3PitByTheFloorAbove", FZ(-1184, -4900) == -16, String.Format("step %.1f", FZ(-1184, -4900)));
+		if (At()) Check("lawW3PitByTheFloorAbove", FZ(-96, -3730) == -16, String.Format("step %.1f", FZ(-96, -3730)));
 		if (At()) Door(81, 0);
-		if (End(150)) Check("lawW3UntakenStairWhole", !Taken(W3) && Taken(U1) && FZ(-1184, -4900) == 208 && LeafUse(81), Taking() .. String.Format(" step %.1f", FZ(-1184, -4900)));
+		if (End(150)) Check("lawW3UntakenStairWhole", !Taken(W3) && Taken(U1) && FZ(-96, -3730) == 208 && LeafUse(81), Taking() .. String.Format(" step %.1f", FZ(-96, -3730)));
 		// the round-about way by the floor above: DU2 shut too, the floor above is cut off
 		if (At()) Door(85, 0);
 		if (End(150)) { Check("lawUpperCutOff", !Taken(U1) && !Taken(U2) && !Taken(U3) && !Taken(U4) && Taken(NS), Taking()); Door(85, 1); Door(81, 1); Door(73, 1); }
@@ -315,15 +316,15 @@ class OpenDoorTest : EventHandler
 		if (End(150)) { Check("lawE3CutOff", !Taken(E3) && !Taken(DUCT) && Taken(E4), Taking()); Door(87, 1); Door(74, 1); }
 		if (End(150)) Check("lawE3Back", Taken(E3) && Taken(DUCT), Taking());
 		// GREEN carries the leak home: hung THEN in W1's frame (127), old GREEN NOW in 107 onto the hall
-		if (At()) { green.Used(mo); Pose(mo, OFF - 976, -8432, 180); PressUse(mo); }
+		if (At()) { green.Used(mo); Pose(mo, OFF - 2080, -6080, 180); PressUse(mo); }
 		if (End(150)) { Check("lawGreenCarriesHome", green.frame == F(127) && Taken(HALL), Said() .. " " .. Taking()); PressUse(mo); }
 		if (End(150)) Check("lawGreenDownHallUntaken", h.carried == green && !Taken(HALL), Said() .. " " .. Taking());
-		if (At()) { Pose(mo, -96, -9600, 90); h.DropDoor(h.carried, mo); h.carried = null; }
+		if (At()) { Pose(mo, -1200, -7248, 90); h.DropDoor(h.carried, mo); h.carried = null; }
 		// RED delivers the leak to E1: hung THEN in 116 (136); down again, E1 untaken
-		if (At()) { red.Used(mo); Pose(mo, OFF + 368, -8608, 270); PressUse(mo); }
+		if (At()) { red.Used(mo); Pose(mo, OFF - 736, -6256, 270); PressUse(mo); }
 		if (End(150)) { Check("lawRedDeliversE1", red.frame == F(136) && Taken(E1), Said() .. " " .. Taking()); PressUse(mo); }
 		if (End(150)) Check("lawRedDownE1Untaken", h.carried == red && !Taken(E1), Said() .. " " .. Taking());
-		if (At()) { Pose(mo, -96, -9600, 90); h.DropDoor(h.carried, mo); h.carried = null; }
+		if (At()) { Pose(mo, -1200, -7248, 90); h.DropDoor(h.carried, mo); h.carried = null; }
 		// D9 refuses to shut
 		if (At()) { saidBefore = heldSaid(); Pose(mo, OFF - 96, 290, 90); PressUse(mo); }
 		if (End(100)) Check("lawD9Refuses", Setting(69) == 1 && heldSaid() == saidBefore + 1 && Taken(RH) && LeafOpen(69) && !LeafUse(69), String.Format("said %d -> %d; %s", saidBefore, heldSaid(), Said()));
@@ -337,25 +338,75 @@ class OpenDoorTest : EventHandler
 	void Cannot(Actor mo)
 	{
 		// no way up but W3's stair, and it is a pit while W3 is taken: a run at it from the room
-		if (At()) { Check("noUpW3Taken", Taken(W3) && FZ(-1184, -4900) == -16); Pose(mo, -1184, -5340, 90); Keys(WALKKEY); }
-		if (End(140)) { Keys(); Check("noUpThePit", mo.pos.z < 100 && mo.pos.y < -4800, Where(mo)); Pose(mo, -1000, -4740, 180); Keys(WALKKEY); }
+		if (At()) { Check("noUpW3Taken", Taken(W3) && FZ(-96, -3730) == -16); Pose(mo, -96, -4160, 90); Keys(WALKKEY); }
+		if (End(140)) { Keys(); Check("noUpThePit", mo.pos.z < 100 && mo.pos.y < -3616, Where(mo)); Pose(mo, 100, -3680, 180); Keys(WALKKEY); }
 		if (End(100)) { Keys(); Check("noUpFromTheRoomSide", mo.pos.z < 100, Where(mo)); }
-		// the north stair's missing flight: a run at its landing (128 up) from the room
-		if (At()) { Pose(mo, -1328, -1260, 270); Keys(WALKKEY); }
-		if (End(140)) { Keys(); Check("noUpTheMissingFlight", mo.pos.z < 100, Where(mo)); Pose(mo, -1100, -1552, 180); Keys(WALKKEY); }
+		// the north stair's missing flight: a run at its landing (128 up) from the room, along the flight and slant
+		if (At()) { Pose(mo, 200, -1056, 180); Keys(WALKKEY); }
+		if (End(140)) { Keys(); Check("noUpTheMissingFlight", mo.pos.z < 100, Where(mo)); Pose(mo, 260, -1110, 165); Keys(WALKKEY); }
 		if (End(100)) { Keys(); Check("noUpToTheLanding", mo.pos.z < 100, Where(mo)); }
 		// E1 is never Doom's without a door left hanging: every fire door open, then every one shut
 		if (At()) { for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 1); }
 		if (End(150)) { Check("e1NotWithAllOpen", !Taken(E1) && Taken(HALL) && Taken(U1), Taking()); for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 0); }
 		if (End(150)) Check("e1NotWithAllShut", !Taken(E1) && !Taken(RA) && Taken(RH), Taking());
 		// a Doom door whose room is not taken shows nothing: E2's alcove shut to the wall
-		if (At()) Check("doomDoorNoPlateUntaken", !Taken(E2) && CZ(960, -6088) <= 0.5, String.Format("alcove %.1f", CZ(960, -6088)));
+		if (At()) Check("doomDoorNoPlateUntaken", !Taken(E2) && CZ(-592, -4992) <= 0.5, String.Format("alcove %.1f", CZ(-592, -4992)));
 		if (At()) { for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, FireStart(tid)); }
-		if (End(150)) Check("doomDoorShowsTaken", Taken(E2) && CZ(960, -6088) >= 71.5, String.Format("alcove %.1f", CZ(960, -6088)));
+		if (End(150)) Check("doomDoorShowsTaken", Taken(E2) && CZ(-592, -4992) >= 71.5, String.Format("alcove %.1f", CZ(-592, -4992)));
 		// BLUE refused by the covered brass frame (DN open THEN)
 		if (At()) { blue.Used(mo); Pose(mo, 424, 2144, 0); PressUse(mo); }
 		if (At()) Check("blueRefusedCovered", Taken(NIGHT) && h.carried == blue && blue.frame != F(117), Said());
+		// the court (map_opendoor.court): never entered. Walks at its windows: from E west, and slant; from the
+		// gallery east; from D north
+		if (At()) { Pose(mo, 1200, -3360, 180); Keys(WALKKEY); }
+		if (End(70)) { Keys(); Check("courtNotFromE", mo.pos.x > 1136 && RegionAt(mo) == RE, Where(mo)); Pose(mo, 1220, -3420, 160); Keys(WALKKEY); }
+		if (End(70)) { Keys(); Check("courtNotFromESlant", mo.pos.x > 1136 && RegionAt(mo) == RE, Where(mo)); Pose(mo, -96, -2658, 0); Keys(WALKKEY); }
+		if (End(70)) { Keys(); Check("courtNotFromTheGallery", mo.pos.x < -32 && mo.pos.z == 256, Where(mo)); Pose(mo, 888, -4272, 90); Keys(WALKKEY); }
+		if (End(70)) { Keys(); Check("courtNotFromD", mo.pos.y < -4208 && RegionAt(mo) == RD, Where(mo)); }
+		// a monster in a taken corridor does not see or hit the player across the court: D's window and G's face
+		// each other at x 824..952, 3200 apart. First, as a control, the monster in G with the player: it sees and
+		// hits; then in D, facing the player in G: no sight, its bullets and its fireball stop at the glass, and
+		// hunting for five seconds it does him no harm (god mode and notarget off meanwhile)
+		if (At())
+		{
+			spy = Actor.Spawn("ChaingunGuy", (944, -912, 0));     // (east of G's tenants: the last at x 816)
+			spy.angle = 0;
+			Pose(mo, 1040, -912, 180);
+			mo.player.cheats &= ~(CF_GODMODE | CF_NOTARGET);
+			mo.health = 100; mo.player.health = 100;
+		}
+		if (At())
+		{
+			FLineTraceData tg;                                     // the control: its shot meets the player
+			spy.LineTrace(0, 8192, 0, 0, spy.height / 2 + 8, 0, 0, tg);
+			controlHit = tg.HitType == TRACE_HitActor && tg.HitActor == mo;
+			Check("spySeesInG", spy.CheckSight(mo));
+			spy.LineAttack(0, 8192, 0, 20, 'Hitscan', "BulletPuff");
+		}
+		if (At()) { Check("spyHitsInG", controlHit, String.Format("health %d (god %d)", mo.health, mo.player.cheats & CF_GODMODE)); mo.health = 100; mo.player.health = 100; }
+		if (At()) { spy.SetOrigin((888, -4272, 0), false); spy.angle = 90; Pose(mo, 888, -912, 270); }
+		if (At())
+		{
+			FLineTraceData tr;                                     // through D's tenants: where its shot stops
+			spy.LineTrace(90, 8192, 0, TRF_THRUACTORS, spy.height / 2 + 8, 0, 0, tr);
+			glassAt = tr.HitType == TRACE_HitWall && tr.HitLine && (tr.HitLine.flags & Line.ML_BLOCKHITSCAN) ? tr.HitLocation.y : 0;
+			Check("spyBlindAcrossTheCourt", !spy.CheckSight(mo) && Taken(RD) && Taken(RG), Taking());
+			spy.LineAttack(90, 8192, 0, 20, 'Hitscan', "BulletPuff");
+			spy.SpawnMissile(mo, "DoomImpBall");
+		}
+		if (At()) Check("spyBulletStopsAtTheGlass", mo.health == 100 && glassAt > -4216 && glassAt < -4184, String.Format("health %d; the trace stops at y %.0f", mo.health, glassAt));
+		if (End(140)) Check("spyFireballStopsAtTheGlass", mo.health == 100, String.Format("health %d", mo.health));
+		if (At()) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); }
+		if (End(175))
+		{
+			Check("spyHuntsInVain", mo.health == 100 && !spy.CheckSight(mo) && spy.pos.y < -4000, String.Format("health %d; spy (%.0f,%.0f)", mo.health, spy.pos.x, spy.pos.y));
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			spy.Destroy();
+		}
 	}
+	Actor spy;
+	double glassAt;
+	bool controlHit;
 	int FireStart(int tid) { return tid == 61 ? 0 : 1; }
 
 	// === MODE=4: the seam and Entryway ==========================================================================
@@ -419,57 +470,65 @@ class OpenDoorTest : EventHandler
 	//           the cables to the throat; 83-84 the passage to the night room (THEN, taken)
 	static const double PLACES5[] = {
 		// hall
-		-96, -9600, 90, 0, 7,        // the hall north
-		0, -9420, 0, 0, 7,           // the hall east
-		688, -9300, 270, 0, 7,       // the lodge
+		-1200, -7248, 90, 0, 7,      // the hall north
+		-1104, -7068, 0, 0, 7,       // the hall east
+		-416, -6948, 270, 0, 7,      // the lodge
 		// spine
-		-96, -8960, 90, 0, 7,        // the long view
-		0, -8848, 180, 0, 7,         // A's letter
-		-96, -8640, 90, 0, 6,        // A north: the direction plates
-		0, -7136, 180, 0, 7,         // B's newspaper
-		0, -4608, 180, 0, 7,         // D's schematic
-		-96, -5200, 90, 0, 6,        // D north
-		-96, -700, 90, 0, 5,         // H: the trunk
-		-40, 60, 118, 0, 5,          // H north: MACHINE HALL
+		-1200, -6608, 90, 0, 7,      // the long view: A north from D1
+		-1146, -6432, 180, 0, 7,     // A's letter
+		-1200, -6400, 90, 0, 6,      // A north: the direction plates
+		-1146, -4592, 180, 0, 7,     // B's newspaper
+		240, -4220, 270, 0, 7,       // D's schematic
+		-100, -4272, 0, 0, 6,        // D east: FW3, FE3 and their plates
+		-96, -100, 90, 0, 5,         // H: the trunk
+		-60, 120, 105, 0, 5,         // H north: MACHINE HALL
 		// care
-		-816, -8500, 90, 0, 7,       // W1 north
-		-624, -8350, 270, 0, 7,      // W1 south
-		368, -8500, 90, 0, 7,        // E1 north
-		528, -8250, 270, 0, 3,       // E1 south
+		-1920, -6148, 90, 0, 7,      // W1 north
+		-1728, -5998, 270, 0, 7,     // W1 south
+		-736, -6148, 90, 0, 7,       // E1 north
+		-576, -5898, 270, 0, 3,      // E1 south
 		// paper
-		450, -6250, 90, 0, 7,        // E2 north
-		600, -6000, 0, 0, 6,         // E2 east
-		304, -4900, 90, 0, 7,        // E3 north
-		700, -5248, 0, 0, 3,         // E3 east
+		-592, -4850, 90, 0, 7,       // E2 north
+		-496, -4500, 270, 0, 6,      // E2 south: STRONGROOM, the Doom door
+		1536, -4244, 90, 0, 7,       // E3 north
+		1932, -4592, 0, 0, 3,        // E3 east
 		// labs
-		-800, -3800, 90, 0, 7,       // W4 north
-		-736, -3700, 270, 0, 3,      // W4 south
+		1600, -3550, 90, 0, 7,       // W4 north
+		1664, -3350, 270, 0, 3,      // W4 south
 		// mess
-		432, -2600, 270, 0, 7,       // E4 south
-		560, -2750, 90, 0, 6,        // E4 tables
-		368, -1500, 90, 0, 7,        // the stores
+		1664, -1944, 270, 0, 7,      // E4 south
+		1792, -2094, 90, 0, 6,       // E4 tables
+		620, -700, 90, 0, 7,         // the stores
 		// ways
-		-900, -5344, 180, 0, 7,      // W3: the stair's foot
-		-1184, -4780, 90, 0, 3,      // W3: the landing
-		-1392, -4320, 180, 0, 7,     // U2 west
-		-1392, -4160, 0, 0, 3,       // U2 east
-		-1300, -1936, 180, 0, 3,     // the north stair's head
-		-1200, -1300, 90, 0, 6,      // the north stair's foot
-		1130, -4352, 180, 0, 6,      // the duct
+		150, -4160, 180, 0, 7,       // W3: the stair's foot
+		-130, -3600, 30, 0, 3,       // W3: the landing
+		-96, -2648, 180, 0, 7,       // U2 west
+		-336, -2800, 90, 0, 3,       // U2's office: the notice board
+		-120, -1456, 0, 0, 3,        // the north stair's head
+		500, -1060, 180, 0, 6,       // the north stair's foot
+		2362, -3696, 180, 0, 6,      // the duct
 		// end
 		128, 1400, 90, 0, 1,         // THEN's anteroom north
 		200, 1152, 0, 0, 1,          // THEN's anteroom east
 		40, 1216, 180, 0, 1,         // THEN's anteroom west: the machine hall
 		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
-		352, 1690, 90, 0, 5          // the passage
+		352, 1690, 90, 0, 5,         // the passage
+		// the court (mask 15 + 16 x the far corridor's region: shot a fourth time, every fire door shut and that
+		// region alone taken, seen from untaken)
+		888, -4300, 90, 0, 143,      // from D north across the court to G (8)
+		1230, -3360, 180, 0, 319,    // from E west to the gallery's U1 (19)
+		1230, -1900, 180, 0, 367,    // from F west to U4 (22)
+		888, -900, 270, 0, 95,       // from G south to D (5)
+		-96, -2660, 0, 0, 111,       // from the gallery east to E (6)
+		-80, -2900, 30, 20, 7        // the court from the gallery, looking down
 	};
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
-	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken" };
+	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken" };
 	AjarTourCam25 tourCam;
-	void TourState(int st)
+	void TourState(int st, int far)
 	{
-		for (int k = 0; k < FIRES.Size(); k++) Door(FIRES[k], st == 1 ? 0 : 1);
-		lk.forced = st == 2 ? 0x7FFFFFE : 0;
+		for (int k = 0; k < FIRES.Size(); k++) Door(FIRES[k], st == 1 || st == 3 ? 0 : 1);
+		lk.forced = st == 2 ? 0x7FFFFFE : st == 3 ? 1 << far : 0;
 		Settle();
 	}
 	void Views(Actor mo)
@@ -481,12 +540,12 @@ class OpenDoorTest : EventHandler
 		for (int v = 0; v * 5 < PLACES5.Size(); v++)
 		{
 			int mask = int(PLACES5[v * 5 + 4]);
-			for (int st = 0; st < 3; st++)
+			for (int st = 0; st < 4; st++)
 			{
 				if (!(mask & (1 << st))) continue;
 				k++;
 				if (k - 1 != i) continue;
-				TourState(st);
+				TourState(st, mask >> 4);
 				double x = PLACES5[v * 5] + (st == 0 ? OFF : 0), y = PLACES5[v * 5 + 1];
 				if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
 				tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
