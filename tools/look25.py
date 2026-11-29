@@ -128,10 +128,11 @@ def places():
     def pic(region, a, b, look_out, kind, times="TN", **params):
         out.append((region, a, b, look_out, kind, times, params))
 
-    # the corridor: a stretch's letter on its wall soon after the door it is entered by from the hall; a direction
-    # plate beside each wing's door (on the corridor's wall, at the mouth's far end from its notice)
+    # the corridor: a stretch's letter on its wall soon after the door it is entered by from the hall (B's beside the
+    # window onto the yard, not over it: map_opendoor.YARD_WINDOWS); a direction plate beside each wing's door (on
+    # the corridor's wall, at the mouth's far end from its notice)
     for r, (a, b, look_out) in (
-            (P.A, ((-1264, -6496), (-1264, -6368), (-1, 0))), (P.B, ((-1264, -5456), (-1264, -5328), (-1, 0))),
+            (P.A, ((-1264, -6496), (-1264, -6368), (-1, 0))), (P.B, ((-1264, -5392), (-1264, -5264), (-1, 0))),
             (P.C, ((-1072, -4336), (-944, -4336), (0, -1))), (P.D, ((-160, -4336), (-32, -4336), (0, -1))),
             (P.E, ((1264, -4096), (1264, -3968), (1, 0))), (P.F, ((1264, -2352), (1264, -2224), (1, 0))),
             (P.G, ((976, -976), (1104, -976), (0, -1))), (P.H, ((-160, -800), (-160, -672), (-1, 0)))):

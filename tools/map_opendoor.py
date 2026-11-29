@@ -22,9 +22,11 @@ the hall. The court is never entered and is no region: windows onto it from D, E
 nothing passes, shoots or sees through but the eye. East of A and B, where the building turns round its own inner
 corner, two light wells of the court's kind (Level.wells; PLAN.md, "MAP25: light wells east of A and B"): well A
 between E1 and B's east office, well B from that office north to C, south of E2 and up the slot between B and E2
-(frame 103's recess and stub cut the slot in two), each with windows onto it from A and B as the court's. The windows
-to the sky (SKY_WINDOWS) are in the true outer walls alone, A's and B's west and C's north; their bars (SKY_BARS)
-are as tall as the opening. Beyond Entryway, north of its green corridor: the yellow door,
+(frame 103's recess and stub cut the slot in two), each with windows onto it from A and B as the court's. Beyond the
+true outer walls, A's and B's west and C's north, four yards outside of the same kind (Level.yards; PLAN.md, "MAP25:
+yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
+as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
+and not as a well. No window in MAP25 looks at a painted sky. Beyond Entryway, north of its green corridor: the yellow door,
 DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken). The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
@@ -133,15 +135,6 @@ COURT_WINDOWS = [
     (P.U3, ("x", -32), -2472, -2028, (1, 0), UP, 64, 64),
     (P.U4, ("x", -32), -1980, -1792, (1, 0), UP, 64, 48),       # (U4's court side is short: piers of 48)
 ]
-# windows to the sky in the outer walls of A, B and C (west of A and B, north of C): (region, a, b, out); their
-# glazing bars a texture as tall as the opening (SILL..HEAD: 128; tools/gfx_opendoor.py, sky_bars)
-SKY_WINDOWS = [
-    (P.A, (-1264, -5680), (-1264, -5616), (-1, 0)),
-    (P.B, (-1264, -5456), (-1264, -5392), (-1, 0)), (P.B, (-1264, -5008), (-1264, -4944), (-1, 0)),
-    (P.B, (-1264, -4528), (-1264, -4464), (-1, 0)), (P.B, (-1264, -4400), (-1264, -4336), (-1, 0)),
-    (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
-]
-SKY_BARS = "AJ5WIN"
 # the light wells (2026-11-29): east of A and B the building's own inner corner, not the sky. Two yards of the
 # court's kind (open to the sky, floor 0, never entered, no region, the same at both times), each its box less the
 # building round it grown by 16 (WELL_OUT; the strongroom stands at both times here, so that a well has one shape),
@@ -174,6 +167,27 @@ WELL_WINDOWS = [
     (P.A, (-1136, -5680), (-1136, -5616), (1, 0)),
     (P.B, (-1136, -5040), (-1136, -4976), (1, 0)), (P.B, (-1136, -4784), (-1136, -4720), (1, 0)),
     (P.B, (-1136, -4592), (-1136, -4528), (1, 0)), (P.B, (-1136, -4464), (-1136, -4400), (1, 0)),
+]
+# the yards outside (2026-11-29): beyond the building's true outer walls, A's and B's west (x -1264) and C's north
+# (y -4208), where the painted windows to the sky were. Ground of the court's kind (Level.yard: open to the sky,
+# floor 0, never entered, no region, the same at both times, lit as the court), each in the gap between two wings
+# that stand out from the outer wall, 16 off every wall of the building: box, and its sides away from the building
+# ("w" west, "n" north). Those are no building's brick but a boundary wall LOW_WALL high with nothing over it but
+# the sky (Level.yards: a strip 16 deep beyond the edge, its floor and its sky ceiling at LOW_WALL); the flanks are
+# the court's brick to COURT_CEIL, as a well's walls
+YARDS = {
+    "west south": ((-1600, -5728, -1280, -5376), "w"),     # between W1 and B's first west office
+    "west middle": ((-1600, -5088, -1280, -4928), "w"),    # between B's two west offices
+    "west north": ((-1600, -4640, -1280, -4192), "wn"),    # north of B's second west office
+    "north": ((-736, -4192, -512, -3872), "n"),            # between C's two north offices
+}
+LOW_WALL = 160
+# and the windows onto them as the court's (court_window), where the windows to the sky were: (region, a, b, out)
+YARD_WINDOWS = [
+    (P.A, (-1264, -5680), (-1264, -5616), (-1, 0)),
+    (P.B, (-1264, -5456), (-1264, -5392), (-1, 0)), (P.B, (-1264, -5008), (-1264, -4944), (-1, 0)),
+    (P.B, (-1264, -4528), (-1264, -4464), (-1, 0)), (P.B, (-1264, -4400), (-1264, -4336), (-1, 0)),
+    (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
 ]
 # the stairs' walls (2026-11-29): MAP11's wall picture is 256 high, drawn from the ceiling, and a room of 192 shows its
 # top 192 (the wing's LA: the head under the ceiling, the tiles, the rail at the foot). A stair's walls are up to 400
@@ -665,8 +679,6 @@ class Level:
         self.frame(105, (1264, -2448), (1264, -2384), (1, 0))
         self.frame(106, (x0, -600), (x0, -536), (-1, 0))
         self.far(RED, (x1, -400), (x1, -336), (1, 0))
-        for region, a, b, out in SKY_WINDOWS:
-            self.sky_window(region, a, b, out)
         # the wings, each behind its fire door in the corridor's wall
         self.wing(P.W1, [W1_BOX], "FW1", (-1264, -6144), (-1264, -6016), (-1, 0))
         self.frame(107, (W1_BOX[0], -6112), (W1_BOX[0], -6048), (-1, 0))
@@ -741,9 +753,10 @@ class Level:
         assert x1 + 256 == NS_BOXES[1][0]
         # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (Level.duct, from DUCT)
         self.duct()
-        # the court and its windows; the light wells east of A and B and theirs
+        # the court and its windows; the light wells east of A and B and theirs; the yards outside and theirs
         self.court()
         self.wells()
+        self.yards()
         # beyond D9: the vestibule, seven steps up to the ledge's floor, the throat (Entryway's line 1 at its end)
         self.area((x0, 336, x1, 384), P.SRC, "spine", step=256, lamps=False)
         for i in range(7):
@@ -822,20 +835,6 @@ class Level:
                 if extra:
                     raw["user_look"] += " " + " ".join(extra)
 
-    def sky_window(self, region, a, b, out):
-        """A window in the corridor's outer wall a-b (64), looking `out` at the sky (ajarmap.window's manner, at both
-        times): glazing bars nobody passes on the wall's line, a sill and a head 8 deep, the sky's 4 beyond, a
-        horizon line. NOW the sill is the corridor's region (its look taken)."""
-        def off(p, k):
-            return (p[0] + out[0] * k, p[1] + out[1] * k)
-        t = self.t
-        t.sector([a, b, off(b, 8), off(a, 8)], floor=SILL, ceil=HEAD, **STYLE["spine"],
-                 now=dict(light=LIGHT["now"] + 16, raw=self.leakraw(region)), then=dict(light=LIGHT["then"] + 16))
-        t.sector([off(a, 8), off(b, 8), off(b, 12), off(a, 12)], floor=SILL, ceil=HEAD, light=255, wall=CO,
-                 ftex="F_SKY1", ctex="F_SKY1")
-        t.line(off(a, 12), off(b, 12), special=9)                          # Line_Horizon
-        t.line(a, b, mid=SKY_BARS, midboth=True, blocking=True, dontpegbottom=True, dontpegtop=True)
-
     def court(self):
         """The court: open to the sky (COURT_CEIL), floor 0, never entered, of no region (always the institute's), at
         both times; 16 off every wall of the building round it (COURT, less COURT_OUT) but where its windows are.
@@ -876,23 +875,63 @@ class Level:
         self.well_cells = {k: open_cells(box, WELL_OUT, merge=True) for k, box in WELLS.items()}
         for name, cells in self.well_cells.items():
             for c in cells:
-                for poly in self.m.polys[:first]:
-                    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
-                    if min(xs) >= 2976:
-                        continue                                    # (THEN's: the wells are laid NOW's way)
-                    assert (min(xs) - c[2] >= 16 or c[0] - max(xs) >= 16 or min(ys) - c[3] >= 16
-                            or c[1] - max(ys) >= 16), (name, c, poly)
+                self._clear(c, first, name)
             self.yard(cells, WELL_LIGHT)
         for region, a, b, out in WELL_WINDOWS:
-            assert self._faces(a, b, out), (a, b)
+            assert self._faces(a, b, out, self.well_cells), (a, b)
             self.court_window(region, a, b, out, SILL, HEAD, light=WELL_LIGHT)
             self.windows.append((region, a, b, out, 0))
 
-    def _faces(self, a, b, out):
-        """The window a-b (on an x wall, `out` east or west) faces well ground all along its width."""
-        x = a[0] + 16 * out[0]
-        lo, hi = sorted((a[1], b[1]))
-        spans = sorted((c[1], c[3]) for c in sum(self.well_cells.values(), []) if (c[0] if out[0] > 0 else c[2]) == x)
+    def yards(self):
+        """The yards outside A's and B's west wall and C's north wall (YARDS): ground of the court's kind, lit as the
+        court, each 16 off every wall of the building (checked here against every sector built so far, as are its
+        boundary strips), and their windows (YARD_WINDOWS: as the court's, 64 wide, sill SILL, head HEAD; in
+        self.windows with the court's and the wells'). On each side away from the building (its `low` sides) a
+        boundary wall LOW_WALL high with the sky over it, Doom's way: beyond the edge a strip 16 deep, shut (its floor
+        and its F_SKY1 ceiling both at LOW_WALL), so that the yard sees a lower face LOW_WALL high, the court's brick
+        of each time laid from the yard's ceiling (lower-unpegged: its courses level with the flanks'), and over it
+        nothing but the sky (the face between two sky ceilings is not drawn; a shut sector's sky is drawn down to it).
+        Nothing beyond is ever seen."""
+        first = len(self.m.polys)
+        self.yard_cells = {}
+        strips = []
+        for name, (box, low) in YARDS.items():
+            self._clear(box, first, name)
+            self.yard_cells[name] = [box]
+            x0, y0, x1, y1 = box
+            for side in low:
+                strip, a, b = {"w": ((x0 - 16, y0, x0, y1), (x0, y0), (x0, y1)),
+                               "n": ((x0, y1, x1, y1 + 16), (x0, y1), (x1, y1))}[side]
+                self._clear(strip, first, name + " (its boundary)")
+                strips.append((strip, a, b))
+        for name, cells in self.yard_cells.items():
+            self.yard(cells, COURT_LIGHT)
+        for strip, a, b in strips:
+            self.t.room(strip, floor=LOW_WALL, ceil=LOW_WALL, **STYLE["court"],
+                        now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
+            self.t.line(a, b, dontpegbottom=True)
+        for region, a, b, out in YARD_WINDOWS:
+            assert self._faces(a, b, out, self.yard_cells), (a, b)
+            self.court_window(region, a, b, out, SILL, HEAD)
+            self.windows.append((region, a, b, out, 0))
+
+    def _clear(self, c, first, name):
+        """The box c is 16 off every sector of NOW among the first `first` (THEN's are laid NOW's way)."""
+        for poly in self.m.polys[:first]:
+            xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+            if min(xs) >= 2976:
+                continue
+            assert (min(xs) - c[2] >= 16 or c[0] - max(xs) >= 16 or min(ys) - c[3] >= 16
+                    or c[1] - max(ys) >= 16), (name, c, poly)
+
+    def _faces(self, a, b, out, cells):
+        """The window a-b (in an x wall, `out` east or west, or a y wall, `out` north or south) faces the ground of
+        `cells` (name -> boxes) all along its width: 16 out of it, a cell's near edge covers a..b."""
+        ax = 0 if out[0] else 1                  # the coordinate across the wall
+        at = a[ax] + 16 * (out[0] or out[1])
+        lo, hi = sorted((a[1 - ax], b[1 - ax]))
+        spans = sorted((c[1 - ax], c[3 - ax]) for c in sum(cells.values(), [])
+                       if (c[ax] if (out[0] or out[1]) > 0 else c[ax + 2]) == at)
         y = lo
         for y0, y1 in spans:
             if y0 <= y < y1:
