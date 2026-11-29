@@ -363,7 +363,20 @@ class OpenDoorTest : EventHandler
 	{
 		bool classic = AjarClassic.PieceAt((-96, 800)) == 1;
 		if (At()) { Check("classicLoaded", classic, "(MODE=4 needs build/ajar-classic.pk3)"); Pose(mo, -96, 600, 90); WalkTo(-96, 780); }
-		if (End(60)) { Check("seamIntoEntryway", AjarClassic.PieceAt(mo.pos.xy) == 1 && mo.pos.y > 704, Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); WalkTo(-96, 1000); }
+		if (End(60)) { Check("seamIntoEntryway", AjarClassic.PieceAt(mo.pos.xy) == 1 && mo.pos.y > 704, Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); WalkTo(-96, 900); }
+		// the ledge behind Entryway's start (its face y 832, x -192..64, 48 over the hall) is a lift (classic.py,
+		// Piece.lift): off it into the hall, no way back up on foot; USE at the face, ride up, back into the throat
+		if (End(50)) { Check("ledgeDroppedIntoTheHall", mo.pos.y > 840 && abs(mo.pos.z - 8) < 0.5 && FZ(-96, 780) == 56, Where(mo)); Pose(mo, -96, 900, 270); Keys(WALKKEY); }
+		if (End(50)) { Keys(); Check("ledgeNoWayUpOnFoot", mo.pos.y > 840 && abs(mo.pos.z - 8) < 0.5, Where(mo)); PressUse(mo); }
+		if (End(30)) { Check("ledgeLiftDown", FZ(-96, 780) == 8, String.Format("ledge %.1f", FZ(-96, 780))); WalkTo(-96, 770); }
+		if (End(150)) { Check("ledgeLiftRodeUp", FZ(-96, 780) == 56 && abs(mo.pos.z - 56) < 0.5 && mo.pos.y < 832, Where(mo)); WalkTo(-96, 640); }
+		if (End(60)) Check("ledgeBackIntoTheThroat", mo.pos.y < 704 && abs(mo.pos.z - 56) < 0.5 && AjarClassic.PieceAt(mo.pos.xy) == 0, Where(mo));
+		// USE anywhere along the face: at its east end and at its west end, from the hall's floor
+		if (At()) { Pose(mo, 40, 850, 270); PressUse(mo); }
+		if (End(30)) Check("ledgeLiftByItsEastEnd", abs(mo.pos.z - 8) < 0.5 && FZ(-96, 780) == 8, Where(mo) .. String.Format(" ledge %.1f", FZ(-96, 780)));
+		if (End(150)) { Pose(mo, -176, 850, 270); PressUse(mo); }
+		if (End(30)) Check("ledgeLiftByItsWestEnd", abs(mo.pos.z - 8) < 0.5 && FZ(-96, 780) == 8, Where(mo) .. String.Format(" ledge %.1f", FZ(-96, 780)));
+		if (End(150)) { Check("ledgeLiftUpAgain", FZ(-96, 780) == 56, String.Format("ledge %.1f", FZ(-96, 780))); Pose(mo, -96, 780, 90); WalkTo(-96, 1000); }
 		if (End(90)) WalkTo(-64, 1300);
 		if (End(120)) WalkTo(-64, 1600);
 		if (End(90)) WalkTo(352, 1600);

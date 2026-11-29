@@ -644,6 +644,68 @@ class Piece:
         l.update(id=line_id, special=156, arg0=target, arg1=line_id, arg2=1, arg3=1)
         return a, b
 
+    def lift(self, line, a, b, tag, *, face="PLAT1", speed=32, delay=105):
+        """A Doom lift: the sector behind the two-sided line `line` (its back, the higher floor) goes down by USE
+        of the line's front, again and again (to the lowest floor beside it, `delay` tics there, up again: Doom's
+        lift, linedef type 62, as GZDoom's table makes it, Plat_DownWaitUpStayLip with a lip of 0; ZDoom's own
+        Plat_DownWaitUpStay stops 8 above the floor, and left a step of 8 here). The sector gets the piece's tag `tag` (self.tag(tag)). The front's lower part, the
+        lift's face, wears `face`, pegged to the lift's top so that it rides with it. Every other line round the
+        sector whose far floor is above the lowest gets a lower texture on the lift's side (its upper one, or a
+        wall of the sector), pegged to the ceiling as the walls beside it are, so that nothing is bare while the
+        lift is down; a seam's lower part is seam()'s (call this after seam()). The lowest floor is found among the
+        piece's own sectors: a seam's other side, Ajar's, must not be lower than it. `a`, `b`: the line's ends,
+        its first vertex and its second, in the level's coordinates (a guard, as in seam()). Refuses a one-sided
+        line, one whose ends are not a, b, one whose back is not the higher floor, or a sector with a tag of its
+        own."""
+        l = self.lines[line]
+        if l is None or "sideback" not in l:
+            raise ValueError(f"{self.name} line {line} is not a two-sided line")
+        ends = (self.verts[l["v1"]], self.verts[l["v2"]])
+        if not (_same(ends[0], a) and _same(ends[1], b)):
+            raise ValueError(f"{self.name} line {line} runs {ends}, not {(a, b)}")
+        lo, hi = self.side_sector(line, 0), self.side_sector(line, 1)
+        sec = self.sectors[hi]
+        if self.sectors[lo]["heightfloor"] >= sec["heightfloor"]:
+            raise ValueError(f"{self.name} line {line}: its back (sector {hi}) is not the higher floor")
+        if sec.get("id"):
+            raise ValueError(f"{self.name} sector {hi} has a tag already ({sec['id']})")
+        sec["id"] = self.tag(tag)
+        round_ = [i for i, o in enumerate(self.lines) if o is not None and hi in (self.side_sector(i, 0), self.side_sector(i, 1))]
+        low = min(self.sectors[s]["heightfloor"] for i in round_ for s in (self.side_sector(i, 0), self.side_sector(i, 1))
+                  if s is not None and s != hi)
+        plain = next((self.sides[self.lines[i]["sidefront"]]["texturemiddle"] for i in round_
+                      if "sideback" not in self.lines[i] and i not in self.seams
+                      and self.sides[self.lines[i]["sidefront"]].get("texturemiddle")), "STARTAN2")
+
+        def own_side(i, k):                     # line i's side k, a side of its own (id's maps share some)
+            o = self.lines[i]
+            if sum(1 for p in self.lines if p is not None and o[k] in (p.get("sidefront"), p.get("sideback"))) > 1:
+                self.sides.append(dict(self.sides[o[k]]))
+                o[k] = len(self.sides) - 1
+            return self.sides[o[k]]
+
+        own_side(line, "sidefront")["texturebottom"] = face
+        l.pop("dontpegbottom", None)
+        for k in [k for k in l if k == "special" or k.startswith("arg") or k in self.ACTIVATION]:
+            del l[k]
+        l.update(special=SPECIALS["Plat_DownWaitUpStayLip"], arg0=self.tag(tag), arg1=speed, arg2=delay, playeruse=True,
+                 repeatspecial=True)        # (arg3, the lip, 0)
+        walls = []
+        for i in round_:
+            o = self.lines[i]
+            if i == line or ("sideback" not in o and i not in self.seams):
+                continue                        # the face; a one-sided wall (its middle reaches the floor)
+            k = "sidefront" if self.side_sector(i, 0) == hi else "sideback"
+            far = self.side_sector(i, 1 if k == "sidefront" else 0)
+            if far is not None and self.sectors[far]["heightfloor"] <= low:
+                continue
+            sd = own_side(i, k)
+            sd.setdefault("texturebottom", sd.get("texturetop") or plain)
+            o["dontpegbottom"] = True
+            walls.append(i)
+        self.notes.append(f"line {line} a lift's face ({face}): sector {hi} (tag {self.tag(tag)}) down to {low} by USE, "
+                          f"Plat_DownWaitUpStayLip {speed} {delay} 0; lower walls on lines {walls}")
+
     def vertex(self, v):
         for i, w in enumerate(self.verts):
             if w is not None and abs(w[0] - v[0]) < 1e-6 and abs(w[1] - v[1]) < 1e-6:
@@ -900,6 +962,11 @@ def entryway_room(wadf, xl, n=1):
 # from Entryway's green corridor (52) a passage goes on north to the night room through line 302 (its north wall,
 # x 320..384: TEKGREN2). No frame in it; Doom's own start is left out (the level starts in the institute's hall).
 SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs; map_opendoor's passage begins there
+# The ledge behind the start (sector 7, floor 56) is a lift in MAP25 (2026-11-29): its face, line 8, 256 long, is 48
+# over the hall (sector 0, floor 8), and the ways up to it are trimmed off, so a player who dropped into the hall
+# without the yellow card was shut in. USE at the face from the hall: down to 8, three seconds, up again. Tag 7 is
+# the first MAP01 does not use (10007 in the level).
+LEDGE25 = dict(line=8, a=(64, 832), b=(-192, 832), tag=7)
 
 
 def entryway_open(wadf, xl, n=1):
@@ -909,6 +976,7 @@ def entryway_open(wadf, xl, n=1):
     p.trim(sectors=PIECE_KEEP)
     p.seam(1, *map_piece.SEAM[::-1])
     p.seam(302, *SEAM25)
+    p.lift(**LEDGE25)                                   # (after the seams: line 1 is one of the ledge's lines)
     return p
 
 
