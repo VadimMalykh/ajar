@@ -28,6 +28,11 @@
 // open THEN, it stands open (moved up over MOVE_TICS) and its lines do nothing, so it cannot be shut. Neither is
 // the leak's business: the leak goes by THEN.
 // THEN is never taken and has no tenants. Measured (the tests' MODE=8): Flip's sectors, sides and milliseconds.
+//
+// A look's decor (MAP25: tools/look25.py; decor25.zs): an AjarDecor25 with args[1] 1 (the Institute's, NOW: a wreck)
+// stands only while its region is not taken, one with args[1] 2 (Doom's) only while it is; args[1] 0 (THEN's)
+// always. A look's pictures and the pieces of wall a Doom look trims are textures of their region like any other
+// wall: the region's user_look names what stands there taken (tools/look25.py writes it).
 
 class AjarLeakRegion : AjarThenCause
 {
@@ -118,6 +123,11 @@ class AjarLeakHandler : EventHandler
 	Array<Actor> items;
 	Array<int> itemRegion;
 	Vector3 limbo;
+	// a look's decor NOW (decor25.zs): shown by its region's state
+	Array<AjarDecor25> decor;
+	Array<int> decorRegion;
+	// the tour's (map25.zs MODE=5, the look board): regions taken whatever THEN says (a bit each), 0 in play
+	int forced;
 
 	// leaves NOW that this moves: fire doors (kind 0, `of` the fire door's index) and Doom doors (kind 1, `of` the
 	// region); their USE lines and specials
@@ -251,13 +261,20 @@ class AjarLeakHandler : EventHandler
 			}
 			else { items.Push(a); itemRegion.Push(n); }
 		}
+		let dci = ThinkerIterator.Create("AjarDecor25");
+		AjarDecor25 dc;
+		while (dc = AjarDecor25(dci.Next()))
+		{
+			int n = dc.When() ? RegionOf(level.PointInSector(dc.pos.xy)) : 0;
+			if (n > 0) { decor.Push(dc); decorRegion.Push(n); }
+		}
 		// at the start: as THEN stands, at once
 		int now = Compute();
 		Flip(now, true);
 		FireDoors(true);
 		if (Testing())
-			Console.Printf("AJARTEST info leak: %d regions (sources %x), %d fire doors, %d frames, %d look sectors, %d look parts, %d tenants, %d items, %d leaves; taken %x",
-				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), taken);
+			Console.Printf("AJARTEST info leak: %d regions (sources %x), %d fire doors, %d frames, %d look sectors, %d look parts, %d tenants, %d items, %d leaves, %d decor; taken %x",
+				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), decor.Size(), taken);
 	}
 	int CountRegions() { int k = 0; for (int i = 0; i < region.Size(); i++) if (region[i]) k++; return k; }
 	static bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
@@ -305,7 +322,7 @@ class AjarLeakHandler : EventHandler
 	// The regions a chain of open edges joins to a source, a bit each.
 	int Compute()
 	{
-		int t = sources;
+		int t = sources | forced;
 		for (bool grew = true; grew; )
 		{
 			grew = false;
@@ -388,6 +405,12 @@ class AjarLeakHandler : EventHandler
 		}
 		for (int k = 0; k < leaf.Size(); k++)
 			if (leafKind[k] == 1 && (changed & (1 << leafOf[k]))) DoomDoor(k, IsTaken(leafOf[k]), start);
+		for (int i = 0; i < decor.Size(); i++)
+		{
+			if (!(changed & (1 << decorRegion[i])) || !decor[i]) continue;
+			bool on = IsTaken(decorRegion[i]);
+			decor[i].bInvisible = decor[i].When() == 1 ? on : !on;
+		}
 		double t1 = MSTimeF();
 		if (start) return;
 		flips++;

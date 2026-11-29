@@ -20,6 +20,7 @@ Doom's stone covers while the room is taken).
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
+import os
 import ajarmap
 import ajarthen
 import puzzle25 as P
@@ -568,12 +569,21 @@ def build(classic=False):
     lv.budgeted = lv.budget()
     problems = ajarthen.check_ids(lv.m)
     assert not problems, problems
+    # the look (tools/look25.py; AJAR_LOOK25: 0 the plain level, and look25 is not even imported)
+    if (os.environ.get("AJAR_LOOK25") or "mix").strip() != "0":
+        import look25
+        look25.dress(lv)
     return lv
 
 
 _lv = build()
 m = _lv.m
 MEASURE = P.check() + _lv.budgeted
+if getattr(_lv, "LOOKSPEC", None):
+    import look25
+    MEASURE.append("    " + _lv.MEASURE_LOOK)
+    MEASURE += ["      " + n for n in look25.NOTES]
+    MAPINFO = look25.mapinfo(_lv.LOOKSPEC)
 _xs = [x for poly in m.polys for x, y in poly if x < 2976]
 _ys = [y for poly in m.polys for x, y in poly if x < 2976]
 MEASURE.append(f"    MAP25: {len(m.sectors)} sectors, {len(m.things)} things; NOW {max(_xs) - min(_xs)} x {max(_ys) - min(_ys)}"
