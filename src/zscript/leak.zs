@@ -28,6 +28,8 @@
 // open THEN, it stands open (moved up over MOVE_TICS) and its lines do nothing, so it cannot be shut. Neither is
 // the leak's business: the leak goes by THEN. Open, it stands 4 under the lowest ceiling beside it, or where its
 // leaf's user_fopen says (MAP25 since 2026-11-29: hung into the opening as it is THEN, ajarthen fire_door(hangs=)).
+// A fire door with a closer (MAP25's D1, ajarthen fire_door(closer=)) is a Doom door THEN too, shutting itself, and
+// never sets its cause: for the leak it is always shut. Nothing here knows it.
 // Fire doors are heard and their release buttons show the door (2026-11-29, FireSetup and after): every leaf at
 // both times sounds as it moves (Doom II's door opening and closing, a thud as it lands shut; a Doom door by USE
 // NOW has Doom's own sequence), and a release button THEN (a line with user_lampopen: Thing_Activate on the

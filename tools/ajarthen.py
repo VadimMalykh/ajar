@@ -378,7 +378,7 @@ class Times:
         return " ".join(f"{self.now.tex(k)}={v}" for k, v in parts.items())
 
     def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
-                  face="AJBOLT", light=160, held=None, hangs=False, buttons=()):
+                  face="AJBOLT", light=160, held=None, hangs=False, buttons=(), closer=0):
         """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any width),
         `out` toward the other side; the two places NOW are the regions it joins. THEN a long cause (`tid`, two
         settings: shut, open; `start`), its leaf (sectors tagged `tag`) moved by it up to `high`, worked by USE
@@ -391,7 +391,11 @@ class Times:
         door is seen to be a door), and NOW too a door open THEN stands at `high` (its leaf's user_fopen), not 4
         under the lowest ceiling beside it; a door shut THEN keeps Doom's travel when opened by USE NOW.
         `buttons`: release buttons beside it (release()), each (p, q, pictures) on a 64 piece of wall.
-        Either way the leaves sound as they move (leak.zs: the THEN leaf carries user_firethen, the cause's tid)."""
+        Either way the leaves sound as they move (leak.zs: the THEN leaf carries user_firethen, the cause's tid).
+        `closer` (MAP25's D1, 2026-11-29: PLAN.md "MAP25: RED is needed: D1 shuts itself"): a door that cannot be left
+        open. THEN its leaf is a Doom door (Door_Raise by USE at either face, open `closer` tics, then it shuts
+        itself, Doom's sound sequence) and never sets its cause, which stays shut (0): for the leak it is always
+        shut, and NOW it is a Doom door, as any fire door shut THEN. No target, no release button."""
         c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
         d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
         for cp in (self.now, self.then):
@@ -401,6 +405,9 @@ class Times:
                 raw = dict(leak(0, fire=tid), **({"user_fopen": high} if hangs and not held else {}))
                 leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, raw=raw)
                 use = dict(special=12, args=(0, 24, 150))
+            elif closer:
+                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, raw=dict(user_firethen=tid))
+                use = dict(special=12, args=(0, 24, closer))
             else:
                 leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, id=tag,
                                      raw=dict(heights(ceils=(floor, high), hold=True), user_firethen=tid))
@@ -410,7 +417,8 @@ class Times:
             for p, q in ((a, c), (b, d)):
                 self.m.line(P(p), P(q), mid="AJTRIM", dontpegbottom=True)
         at = at or ((a[0] + b[0]) / 2 - out[0] * 32, (a[1] + b[1]) / 2 - out[1] * 32)
-        self.cause(*at, tid, 2, tag=tag, start=1 if held else start)
+        assert not (closer and (held or target or buttons or start)), "a door with a closer is shut, its own"
+        self.cause(*at, tid, 2, tag=0 if closer else tag, start=1 if held else start)
         if held:
             self.then.thing(at[0] - out[0] * 16, at[1] - out[1] * 16, LEAK_HELD_T, id=held[0], args=(held[1],))
         elif target:

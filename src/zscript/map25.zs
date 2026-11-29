@@ -5,7 +5,8 @@
 // Frames 101..118 NOW (+20 THEN), the brass frame 117 (NOW only); far sides RED 201 (H), BLUE 202 (the night
 // room), GREEN 203 (the hall), +20 THEN.
 //   1 the way through: the seven steps by script, to the end of the level (also with ajar.pk3 alone)
-//   2 the law: each fire door of the way, the round-about ways, D9, W3's stair, the brass frame
+//   2 the law: each fire door of the way, the round-about ways, D9, D1's closer (GREEN in E1's frames: E1 not
+//     taken), W3's stair, the brass frame
 //   3 what cannot be done (and the court: not got into from its windows; a monster in a taken corridor neither sees
 //     nor hits the player across it)
 //   4 the seam and Entryway (build/ajar-classic.pk3)
@@ -184,6 +185,7 @@ class OpenDoorTest : EventHandler
 		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].special) return true;
 		return false;
 	}
+	int leakTics;
 	int heldSaid()
 	{
 		let it = ThinkerIterator.Create("AjarLeakHeld");
@@ -216,11 +218,10 @@ class OpenDoorTest : EventHandler
 		}
 		if (At()) { Check("s1ClockedIn101", clocked.frame == F(101) && shadow.frame == F(121), Said()); ToThen(mo); }
 		if (End(30)) { Keys(); Check("s1IntoThen", InThen(mo), Where(mo)); Pose(mo, OFF - 1200, -6708, 90); PressUse(mo); }
-		if (End(80)) { Info(String.Format("D1 THEN opened: setting %d", Setting(61))); WalkTo(OFF - 1200, -6448); }
-		if (End(70)) { Pose(mo, OFF - 1200, -6608, 270); PressUse(mo); }          // shut behind, from A's side
-		if (End(80))
+		if (End(80)) { Info(String.Format("D1 THEN opened: leaf %.0f, setting %d", CZ(OFF - 1200, -6664), Setting(61))); WalkTo(OFF - 1200, -6448); }
+		if (End(220))            // through; D1 shuts itself behind (its closer: puzzle25.SHUT)
 		{
-			Check("s1D1ShutAgain", Setting(61) == 0 && !Taken(HALL), Taking());
+			Check("s1D1ShutItself", Setting(61) == 0 && !Taken(HALL) && Near(CZ(OFF - 1200, -6664), 0), Taking() .. String.Format(" leaf %.0f", CZ(OFF - 1200, -6664)));
 			bool open = true;
 			for (int tid = 62; tid <= 69; tid++) if (Setting(tid) != 1) open = false;
 			Check("s1CorridorOpenThen", open && InThen(mo) && RegionAt(mo) == 0, Where(mo));
@@ -306,8 +307,9 @@ class OpenDoorTest : EventHandler
 	void Law(Actor mo)
 	{
 		// each fire door of the way: shut THEN, a Doom door NOW, its region cut off; open THEN, standing open NOW
-		if (At()) { Check("lawStart", !Taken(HALL) && Taken(RA) && LeafUse(61) && !LeafOpen(61), Taking()); Door(61, 1); }
-		if (End(150)) { Check("lawD1Open", Taken(HALL) && LeafOpen(61) && !LeafUse(61), Taking()); Door(61, 0); Door(73, 0); }
+		if (At()) { Check("lawStart", !Taken(HALL) && Taken(RA) && LeafUse(61) && !LeafOpen(61), Taking()); Door(62, 0); }
+		if (End(150)) { Check("lawD2ShutACutOff", !Taken(RA) && !Taken(W1) && Taken(RB) && LeafUse(62) && !LeafOpen(62), Taking()); Door(62, 1); }
+		if (End(150)) { Check("lawD2Open", Taken(RA) && Taken(W1) && LeafOpen(62) && !LeafUse(62), Taking()); Door(73, 0); }
 		if (End(150)) Check("lawFW3ShutW3StillTaken", !Taken(HALL) && Taken(W3) && Taken(U1) && LeafUse(73) && !LeafOpen(73), Taking());
 		// W3 by the floor above (DU1 open): taken, its stair a pit
 		if (At()) Check("lawW3PitByTheFloorAbove", FZ(-96, -3730) == -16, String.Format("step %.1f", FZ(-96, -3730)));
@@ -332,6 +334,36 @@ class OpenDoorTest : EventHandler
 		if (End(150)) { Check("lawRedDeliversE1", red.frame == F(136) && Taken(E1), Said() .. " " .. Taking()); PressUse(mo); }
 		if (End(150)) Check("lawRedDownE1Untaken", h.carried == red && !Taken(E1), Said() .. " " .. Taking());
 		if (At()) { Pose(mo, -1200, -7248, 90); h.DropDoor(h.carried, mo); h.carried = null; }
+		// D1 has a closer (puzzle25.SHUT; PLAN.md "MAP25: RED is needed: D1 shuts itself"): GREEN hung THEN in E1's
+		// 115 (135), then D1 opened THEN by USE from the hall: it stands open a while and shuts itself, its cause
+		// never set; neither the hall nor E1 is taken meanwhile or after (counted every tic). Then GREEN in 116 (136)
+		if (At()) { green.Used(mo); Pose(mo, OFF - 448, -6016, 0); PressUse(mo); }
+		if (End(100))
+		{
+			Check("lawGreenThenIn115", green.frame == F(135) && !Taken(HALL) && !Taken(E1), Said() .. " " .. Taking());
+			leakTics = 0;
+			Pose(mo, OFF - 1200, -6708, 90);
+			PressUse(mo);
+		}
+		if (Seg(100))
+		{
+			if (Taken(HALL) || Taken(E1) || Setting(61) != 0) leakTics++;
+			if (tt == 99) Check("lawD1OpenThen", CZ(OFF - 1200, -6664) > 150 && LeafUse(61) && !LeafOpen(61), String.Format("leaf THEN %.0f, NOW %.0f", CZ(OFF - 1200, -6664), CZ(-1200, -6664)));
+		}
+		if (Seg(250))
+		{
+			if (Taken(HALL) || Taken(E1) || Setting(61) != 0) leakTics++;
+			if (tt == 249)
+			{
+				Check("lawD1ShutItself", Near(CZ(OFF - 1200, -6664), 0) && Setting(61) == 0 && leakTics == 0 && !Taken(HALL) && !Taken(E1),
+					String.Format("leaf THEN %.0f, setting %d, %d tics the hall or E1 taken; ", CZ(OFF - 1200, -6664), Setting(61), leakTics) .. Taking());
+				Pose(mo, OFF - 448, -6016, 0);
+				PressUse(mo);
+			}
+		}
+		if (End(100)) { Pose(mo, OFF - 736, -6256, 270); PressUse(mo); }
+		if (End(100)) { Check("lawGreenThenIn116", green.frame == F(136) && !Taken(HALL) && !Taken(E1), Said() .. " " .. Taking()); PressUse(mo); }
+		if (End(100)) { Pose(mo, -1200, -7248, 90); h.DropDoor(h.carried, mo); h.carried = null; }
 		// D9 refuses to shut
 		if (At()) { saidBefore = heldSaid(); Pose(mo, OFF - 96, 290, 90); PressUse(mo); }
 		if (End(100)) Check("lawD9Refuses", Setting(69) == 1 && heldSaid() == saidBefore + 1 && Taken(RH) && LeafOpen(69) && !LeafUse(69), String.Format("said %d -> %d; %s", saidBefore, heldSaid(), Said()));
@@ -352,9 +384,9 @@ class OpenDoorTest : EventHandler
 		if (At()) { Pose(mo, 200, -1056, 180); Keys(WALKKEY); }
 		if (End(140)) { Keys(); Check("noUpTheMissingFlight", mo.pos.z < 100, Where(mo)); Pose(mo, 260, -1110, 165); Keys(WALKKEY); }
 		if (End(100)) { Keys(); Check("noUpToTheLanding", mo.pos.z < 100, Where(mo)); }
-		// E1 is never Doom's without a door left hanging: every fire door open, then every one shut
-		if (At()) { for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 1); }
-		if (End(150)) { Check("e1NotWithAllOpen", !Taken(E1) && Taken(HALL) && Taken(U1), Taking()); for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 0); }
+		// E1 is never Doom's without a door left hanging: every fire door open (but D1, which cannot be: its closer), then every one shut
+		if (At()) { for (int tid = 62; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 1); }
+		if (End(150)) { Check("e1NotWithAllOpen", !Taken(E1) && !Taken(HALL) && Taken(U1), Taking()); for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, 0); }
 		if (End(150)) Check("e1NotWithAllShut", !Taken(E1) && !Taken(RA) && Taken(RH), Taking());
 		// a Doom door whose room is not taken shows nothing: E2's alcove shut to the wall
 		if (At()) Check("doomDoorNoPlateUntaken", !Taken(E2) && CZ(-592, -4992) <= 0.5, String.Format("alcove %.1f", CZ(-592, -4992)));
@@ -528,7 +560,8 @@ class OpenDoorTest : EventHandler
 	// times, and the player walks under it. D3 (B to C) and FW1 (A to W1) worked THEN by the release buttons on each
 	// face, and by D3's own face: the leak follows, both faces' lamps follow (green open, red shut), and the sounds
 	// are counted (leak.zs FireSounds: one opening, or one closing and one thud, at each time; a click per button).
-	// NOW the button is dead. NOW D1 (shut THEN) opened by USE: Doom's door, Doom's own sound sequence, not ours.
+	// NOW the button is dead. NOW D1 (shut THEN) opened by USE: Doom's door, Doom's own sound sequence, not ours. D1 has
+// no button (its closer: it shuts itself THEN); THEN by USE it is a Doom door too, and shuts itself.
 	int bNO, bNC, bNT, bTO, bTC, bTT, bCl;
 	string fdNote;
 	void Base() { bNO = lk.nowOpens; bNC = lk.nowCloses; bNT = lk.nowThuds; bTO = lk.thenOpens; bTC = lk.thenCloses; bTT = lk.thenThuds; bCl = lk.clicks; }
@@ -579,7 +612,7 @@ class OpenDoorTest : EventHandler
 				&& Near(CZ(-96, 328), 188) && Near(CZ(-1200, -6664), 0);
 			Check("fdHungOpenThen", then, hang);
 			Check("fdHungOpenNow", now, hang);
-			Check("fdLampsAtStart", Lamps(bx, by, cx, by, 1) && Lamps(ax, ay, wx, ay, 1) && Lamps(-1104, -6672, -1136, -6608, 0),
+			Check("fdLampsAtStart", Lamps(bx, by, cx, by, 1) && Lamps(ax, ay, wx, ay, 1) && Lamp(-1104, -6672) < 0 && Lamp(-1136, -6608) < 0,
 				LampsSay(bx, by, cx, by) .. " " .. LampsSay(ax, ay, wx, ay) .. " D1 " .. LampsSay(-1104, -6672, -1136, -6608) .. String.Format("; %d buttons", lk.btnLine.Size()));
 			Line nl = LineAt(bx, by);
 			Check("fdNowButtonNoSpecial", nl && !nl.special && lk.LampOf(nl) == -1,      // (B taken: its look's notice)
@@ -663,6 +696,20 @@ class OpenDoorTest : EventHandler
 		if (End(300))
 		{
 			Check("fdNowDoomDoorShutItsOwn", Near(CZ(-1200, -6664), 0) && Heard(0, 0, 0, 0, 0, 0, 0), String.Format("leaf %.0f; ", CZ(-1200, -6664)) .. Sounds());
+			Pose(mo, OFF - 1200, -6708, 90);
+			PressUse(mo);
+		}
+		// THEN D1 by USE (its closer): Doom's door too, Doom's sequence; its cause not set; shut by itself
+		if (At())
+		{
+			Sector s = SectorAt(OFF - 1200, -6664);
+			fdNote = Seq(s);
+			Check("fdThenD1DoomDoorSequence", s.ceilingdata && fdNote != "" && Setting(61) == 0, fdNote);
+		}
+		if (End(100)) Check("fdThenD1Open", CZ(OFF - 1200, -6664) > 150 && Setting(61) == 0 && !Taken(HALL) && Heard(0, 0, 0, 0, 0, 0, 0), String.Format("leaf %.0f; ", CZ(OFF - 1200, -6664)) .. Sounds());
+		if (End(250))
+		{
+			Check("fdThenD1ShutItself", Near(CZ(OFF - 1200, -6664), 0) && Setting(61) == 0 && !Taken(HALL) && Heard(0, 0, 0, 0, 0, 0, 0), String.Format("leaf %.0f; ", CZ(OFF - 1200, -6664)) .. Sounds());
 			Done();
 		}
 	}
@@ -671,9 +718,10 @@ class OpenDoorTest : EventHandler
 	// view, the later kept) ===================================================================================
 	// A camera of its own (AjarTourCam25) at each view for 70 tics from tic 20; the player stays at the start, not
 	// drawn (the board runs with -nomonsters). A place is shot in up to three states, in this order (its mask):
-	//   1 THEN          every fire door open THEN (THEN is never taken); the camera at x + OFF
+	//   1 THEN          every fire door open THEN but D1 (its closer: never left open; THEN is never taken); the
+	//                   camera at x + OFF
 	//   2 NOW untaken   every fire door shut THEN (D9 cannot be): only H and the source are Doom's
-	//   4 NOW taken     every fire door open THEN, and every region forced (leak.zs `forced`: E1 and the lodge too)
+	//   4 NOW taken     every fire door open THEN (but D1), and every region forced (leak.zs `forced`: E1 and the lodge too)
 	// x, y (NOW's), facing (degrees, east 0, north 90), pitch, mask. The views by number (tools/board25_shots.sh):
 	//   hall    00-02 the hall north: D1, the directory, the clock; 03-05 the hall east: PORTER, the benches;
 	//           06-08 the lodge's pass and key board
@@ -813,7 +861,7 @@ class OpenDoorTest : EventHandler
 		-560, -4300, 115, -10, 3     // C north, slant north-west: the same, the west office's side, the low wall
 	};
 	const THEN_SHUT = 1024;
-	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
+	static const int FIRES[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut" };
 	AjarTourCam25 tourCam;
 	void TourState(int st, int far)
