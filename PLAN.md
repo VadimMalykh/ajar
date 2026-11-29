@@ -12620,6 +12620,9 @@ a visible notch at the K, E2 and cell doors when they stand in water.
 
 ## MAP20: the secret way out, as decided (2026-11-24)
 
+(Superseded in part by "MAP20: the secret way out built by the player (2026-11-29)": the Exit_Secret line
+is gone; the passage leads to a secret night room built with the Pair, and the copy has steps at the fourth pane.)
+
 Settled by Claude on Fable after "The left-handed room lab", for the task
 `map20-secret`. Vadim's part is the idea (2026-11-19: the left-handed copy
 "for MAP20's secret exit") and that MAP20 has a secret way out; the rest
@@ -13005,6 +13008,9 @@ tics each; its cfg shoots at a view's tic + 35 (runs differ by up to about
 - Skills other than 3: counted, not played.
 
 ## MAP20: the secret way out, built (2026-11-24)
+
+(Superseded in part by "MAP20: the secret way out built by the player (2026-11-29)": the Exit_Secret line
+is gone; the passage leads to a secret night room built with the Pair, and the copy has steps at the fourth pane.)
 
 Built by Claude on Opus in the task `map20-secret`, on "MAP20: the secret
 way out, as decided" above. Not played by hand: everything below is what
@@ -14192,7 +14198,8 @@ stopped and the bowl dry within 150 tics of the leaf coming down).
   TIMEOUT=900 here (cut off at 400 on the first try, with other sessions'
   runs on the machine; the game time is as before). MODE=4: 25 views and the automap
   (26 shots; views 21..24 new) and its two checks pass.
-- MODE=7 against `AJAR_SBMIRROR=1` (tools/highwater_compare.py): the
+- MODE=7 against `AJAR_SBMIRROR=1` (tools/highwater_compare.py; run before the room's marker, which changes only
+  the automap): the
   still-water views 23..31 differ by 2, 2, 10, 7, 7, 22, 10, 10, 21 pixels,
   the player before each pane 23, 15, 33, 163, 16, along the wall 1693,
   BLUE in 142 1598: the numbers of "MAP20: the secret way out, built" to
@@ -25645,3 +25652,168 @@ Entryway's own geometry as before the change; thingcheck and itemcheck of map_op
 the commit before (2ff2a23, built in the scratchpad): all 56 maps of ajar.pk3 and CLASSIC, CLASSIC4 and PIECE of
 ajar-classic.pk3 byte for byte the same; MAP25.wad of ajar-classic.pk3 differs (the lift), and in ajar.pk3 only
 `zscript/map25.zs`. Not done: playing it by hand.
+
+## MAP20: the secret way out built by the player (2026-11-29)
+
+**Vadim** (2026-11-29): "Map 20 - secret exit, should be exit (way-out, built by player), not like it's done now."
+The standing rule: no level after the first four ends in a ready-made way out; the player always builds it by
+hanging doors. MAP20's plain way out followed it (the night room's two plain brass frames, both leaves of the TEAL
+Pair); the secret one did not: behind the fourth pane, in the left-handed bath, an ordinary door, a passage (its
+first part the level's one secret sector) and a line with `Exit_Secret`.
+
+**As decided** (Claude on Fable; none of it played):
+1. *What stays*: the swimming bath, the fourth pane as the fixed opening onto the left-handed bath, the copy's water
+   following the bath's, the tells, the copy's door in the north wall by the shallow end, the passage behind it,
+   and the passage's first part as the level's one secret sector (`total_secrets` 1).
+2. *What goes*: the `Exit_Secret` line at the passage's end. No line carries special 244 at load.
+3. *The secret night room*: the passage opens onto a second pair home, the secret one: the room of `way_pair` in
+   PINK's rose, two empty plain brass frames facing each other down the room, each taking any door and naming the
+   other, a grate 32 deep before each, the grates and both recesses one OUTFALL basin of their own. Its carpet is no
+   secret sector ("One find, one secret": the passage is). Both leaves of the Pair hung there, one in each: the room
+   opens onto itself, both leaves stay, and walking into either mouth ends the level by `Exit_Secret`. The plain way
+   out is not touched (as MAP15's secret home leaves the plain one alone). One leaf alone or any other door there
+   makes nothing.
+4. *Nothing can be lost: steps out of the copy's pit.* With a built exit the player in the copy needs to come back
+   (with empty hands, the bath drained behind him). So the copy has a thing the room has not: in its pit at the
+   fourth pane a flight of steps from the pit's floor (-160) to the pane's sill, 8 risers of 20, the treads at
+   -140 .. -20 (the top one 20 under the sill, so nothing of it shows over the sill from the poolside), 24 deep and
+   64 wide, running out from the pane's wall; their sectors are the copy's water's. From the copy the player walks
+   back into the room at any level, with a door or without (he drops into the room's pit and leaves by its steps);
+   into the copy he still comes only by swimming, the water at -24 or higher.
+5. *The measure* gets the secret night room as a place, and the build fails on a broken fact (below).
+
+**What is built** (Claude on Opus, task `map20-secret-built`):
+- *tools/map_highwater.py*: in the copy's source (`swimming_bath(copy=True)`) the pit is cut round the steps
+  (`SB_STEP, SB_STEPS, SB_TREAD = 20, 7, 24`, the foot at x -664 in room terms), the steps tagged 30 (TSBL) like the
+  pit; the passage is as it was to y 792 (96 wide, its part 664..792 the secret), then 64 wide (the door's width,
+  x -480..-416) to its end at 856; the `Exit_Secret` line is gone. The room's own pit is as it was. The secret night
+  room is built into the level's map (things stand in it, which the copy's source may not have):
+  `ajarmap.way_pair(m, -1376, -1192, grate=(32, "AJGRATE"), frames=(196, 197), mouth=591, rose=True)`, not turned,
+  so its way in is the middle 64 of its south wall, x -1248..-1184 at y -1192: exactly the passage's end (the copy's
+  room point (x, y) is (-1664 - x, y - 2048)). The west frame is 196 (mouth x -1376), the east 197 (x -1056), the
+  mouths at y -1096..-1032. Basin 32, "the secret night room's grates" (`TNS`, short `NS`), an OUTFALL of 2 x 64 x
+  32, as 31 is for the plain night room. The room's ground (its box with both recesses, x -1440..-992, y -1192..-936)
+  is checked free of every other sector, and the copy's box ends where it begins (the copy is
+  (-1664, -2112)..(-768, -1192)). Test spots 1196 and 1197 before the two frames.
+- *tools/udmf.py*: `Map.join(a, b)`. The copy is a chunk (`lefthand.left_handed`) and shared no vertex or line with
+  the level; a joined edge is a wall of one of the map's own sectors and, back to back, of a chunk's: `textmap()`
+  makes the two one-sided lines one two-sided line (each side's wall texture its upper and lower, offsets with it)
+  and the chunk's two vertices there the map's own, and drops the vertices no line uses. MAP20 joins the passage's
+  end to the night room's way in; the night room's side of it is hung from its ceiling (`dontpegtop`, as the plain
+  night room's strip), so its stars run on over the passage. No other map has a join: every other wad is byte for
+  byte as before.
+- *tools/ajarmap.py*: `way_pair(..., frames=, mouth=, rose=)`; `SECRET_PAIR, SECRET_PAIR2 = 196, 197` (free in
+  tools/ and src/); `_night_room(color=)` for the tint. Without the new arguments the room is as it was.
+- *tools/lefthand.py*: the docstring says what a join is; `hidden(m, box)` (the automap, below).
+- *src/zscript/lefthand.zs*: AjarLeftHanded args[3] 1: no flipping, only hiding; `HiddenByAnother`.
+- *src/zscript/ajar.zs*: `SECRET_PAIR`, `SECRET_PAIR2`; `SecretFrame(f)`: `SECRET_HOME` or either secret pair frame.
+  `ComeHome`, `LeaveHome`, the words on hanging ("... it opens onto itself. That is a secret way out!") and on USE of
+  a come-home door ("This is a secret way out now.") ask it instead of `args[0] == SECRET_HOME`; `PairHome` is as it
+  was (the two frames name each other), so `Hang`'s `ComeHome` for both leaves turns the 591 mouths into
+  `Exit_Secret`, `secretOutBuilt` true, `wayOutBuilt` and the 590 mouths untouched. MAP15's secret home (193) is
+  decided exactly as before. The contract at the head of the file says so.
+- *src/zscript/map20.zs*: MODE=6 goes on to the built secret way out (below); `InCopy` is now y under -1192 (the
+  secret night room is north of the copy); the exit check is by a mouth of the secret night room.
+
+**The measure's new lines** (every build):
+
+    10. the secret way out (the left-handed bath, its passage, the secret night room and its two plain brass frames,
+        a grate before each): BLUE in 142 brings the swimming bath to 0.0 (the panes' sill 0), within 24 of it after
+        11.1 s, so that a door is swum to the fourth pane; taken down again, BLUE leaves the bath at that level, so
+        that it too is swum through
+    11. every door (BLUE, GREEN, each leaf) is carried from every frame's place (11, the night room's with them) to
+        the secret night room with the bath so filled: yes (and with it under -24 from none: yes); the leaf from 107
+        (L, its stair, the lower yard, the gate, the boiler house and back to the baths, the swim, the copy's door):
+        yes; from 108 (U, the upper yard, the terrace's drop, the same): yes; and from the secret night room back to
+        every frame's place with the bath dry, at -64 and full, up from the lower side to the upper only by the
+        lock: yes
+    12. in a secret brass frame (the grate before it an outfall of its own, tag 32, always dry): BLUE runs the
+        reservoir into the grate, 576000 a tic (R stays at 288); GREEN does nothing; one leaf alone is shut, and
+        with its twin in any frame the same as GREEN in that frame, no basin rising (14 of 14 frames); with its twin
+        in 141 the bath runs down from 0 to -160 (141's sill) in 6.3 s, in 142 to -96 (142's sill) in 5.6 s, the
+        copy with it, and a player in the copy leaves it by its steps (13.); both leaves, one in each, one basin and
+        no water: the secret way out (Exit_Secret), both stay, the plain way out untouched. MODE=6 tries them
+    13. no one is shut in the left-handed bath at any level: from its pit's floor (-160) 8 risers of 20 (a player
+        steps up 24) up its steps at the fourth pane, the top tread 20 under the sill (nothing of them over it), 7
+        treads 24 deep and 64 wide (the pane's), the copy's water's; through the opening and down into the room's
+        pit, out by its steps; with a door or without. The room has no such steps: into the copy only by swimming,
+        the bath at -24 or over
+
+In the graph (`SECRET_WAYS`): "sb" to "copy" only while the bath stands at -24 or over, "copy" to "sb" at any level
+(the steps), "copy" to and from "snight" (the door and the passage). The build fails if any of 10 to 13 does not
+hold: the bath not brought within 24 of the sill; a frame's place (or the plain night room) that cannot reach the
+secret night room with the bath full, or that can with it under -24; a frame's place not reached back from it with
+the bath dry, at -64 or full (the upper yard and U only by the lock, as line 8); BLUE or GREEN in a secret frame
+moving any water, a leaf there doing other than GREEN in its twin's frame or raising a basin, the bath not running
+down to 141's or 142's sill; a riser over 24, a top tread less than 20 under the sill, a step not the copy's water's,
+or steps at the fourth pane in the room itself. The bath's line (`bath_checks`) adds: no line with special 244
+anywhere in the level at load, the copy's lines may carry only 0, 156, 130 and 12 now, the secret night room's two
+frames are plain pair homes naming each other (args (196, 0, 197, 0, 7) and (197, 0, 196, 0, 7)) with mouths 591,
+and exactly one secret sector in the level:
+
+    the swimming bath's opening (pane 4): 8 mirror lines in it and its copy, all in the glass's plane x -848; nothing
+    stands in it; its copy at (-1664, -2112, -768, -1192), 38 sectors, 7 wall textures and 3 flats, all the game's
+    own (...); no line with Exit_Secret; the secret night room's frames 196 and 197 plain pair homes naming each
+    other, its mouths 591; 1 secret sector (the copy's passage)
+
+**The automap.** The copy stays off the automap until it is entered (its marker, as before). The secret night room is
+the level's own, outside that box, and cannot be seen from the bath (the copy's door is shut, the passage behind
+it). But it would have given itself away: in two of three MODE=6 runs none of its lines was mapped on first coming
+into the copy, in the other 20 were (its runner's and west end's inner lines, flag ML_MAPPED), at the tic the view
+crossed the opening. The likeliest cause is a frame drawn from between the two ends of the teleporting portal, in
+the void, from where everything is seen; not proven. So it has a marker of its own: `lefthand.hidden(m, box)`, an
+AjarLeftHanded with args[3] 1, which flips nothing and keeps the lines in its box (the room and both recesses)
+ML_DONTDRAW until the player stands in it; a line in the box of a marker still hidden stays hidden when another is
+revealed (the room's south wall is in both boxes). MODE=6 checks it: nothing of the room drawn at load or on coming
+into the copy (seen or not), its marker not revealed and nothing flipped; once he stands in it, on the map.
+
+**The tests** (on this build; `-nomonsters` where the MODE asks for it):
+- MAP20 MODE=6 (TIMEOUT 900): `highWaterDone=1 checks=61 failed=0` (was 35). At load: no line with an exit special
+  (243 or 244), the secret night room's two mouths the frames' USE lines (130), none of its lines on the automap; on
+  coming into the copy still none drawn ("0 seen, 22 kept off the map; its marker revealed 0"); once he stands in
+  the room, 20 drawn. As
+  before up to "in again": the opening a pure shift, the copy off the map until entered (142 lines), following the
+  bath to 0.000000000, one secret, no frame in the copy, BLUE in 142 (the bath at 0), through the pane and back, a
+  mirror pane a wall, the shots. Then: BLUE moved to 141 behind him, both at -63.886; from the copy's water at the
+  foot of its steps he walks up them and through the opening into the room's water (`backByTheStepsAtMinus64`, in
+  63 tics), and cannot swim back in (the sill 64 over the water); GREEN in 141 drains both; from the room's dry pit
+  no way in; from the copy's dry pit up the steps and out into the room's pit (-160), in 56 tics with empty hands
+  and in 56 with a TEAL leaf in hand. Posed back in the copy with the leaf: to its door in 4.5 s, the door opens,
+  through the passage (the secret: 1 of 1) into the secret night room, the leaf still in hand. There: two empty
+  plain brass frames (args[1] 0, args[4] 7, each naming the other), its grates an outfall of their own, dry,
+  `AJGRATE` before both; the empty west frame walked into ends nothing; the leaf alone there shut, and walked into
+  ends nothing; BLUE in the east one ("The BLUE door opens where it always opens."): the reservoir into the grate,
+  576000 a tic, the grates dry, R at 288, nothing ends; BLUE down; the leaf down again and up again; its twin into
+  the east frame: the secret way out (`secretOutBuilt`, both mouths 244 on crossing, each leaf onto the other's
+  frame, "Both leaves of the TEAL pair hang in the night room: / it opens onto itself. That is a secret way out!"),
+  the plain way out untouched (`wayOutBuilt` 0, its mouths 130 as at load, its frames empty), the leaves stay ("This
+  is a secret way out now."), no swap (GREEN refused). Into the west mouth: `exitBySecretWayOut=1`, last seen at
+  (-1374, -1064), next map MAP33 (`secretnext`; `next` MAP21); `copyKeptAtTheBathsLevelEveryTic` 0.000000000;
+  `secretFound` 1 of 1.
+  Before the room had its own marker, two runs of three passed and one failed `secretNightRoomStillOffTheMap`
+  (20 lines mapped, "The automap" above).
+- MAP20 MODE=1 (TIMEOUT 900): `highWaterDone=1 checks=113 failed=0`, `exitByTheWayOut=1` (next MAP21), as before.
+- MAP20 MODE=8 (TIMEOUT 900): `highWaterDone=1 checks=39 failed=0`, as before.
+- MAP15 MODE=3 (the secret home, engine-shared): 16 checks, all passed (`secretWayOutBuilt`, `plainWayOutUntouched`),
+  `levelExited=1`.
+- MODE=7 against `AJAR_SBMIRROR=1` (tools/highwater_compare.py; run before the room's marker, which changes only
+  the automap): the still-water views 23..31 differ by 2, 2, 10,
+  22, 23, 37, 12, 13, 23 pixels of 419328 (before this change the look's numbers were "2 to 37"); the player
+  before each pane 24, 46, 45, 166, 27; along the wall 1469 (the copy's door), BLUE in 142 1493, from the copy 3245
+  (before: 1468, 1493, 3247). As built against a run of the commit before (f9c2901) as built: the still-water views
+  0, 0, 0, 1, 1, 2, 1, 1, 2 pixels, the views 9..18 0 to 3: the steps do not show from the poolside at any level.
+  Only view 22 (from the copy, the camera over its steps) differs, 8881, by the steps themselves. The views with
+  the water animated (0..8) differ by the animation's phase, as before.
+- mapcheck: MAP20 345 sectors (was 324), 0 problems; the copy's source alone 38 sectors (was 30), 1 secret sector,
+  0 problems. itemcheck 0 problems. thingcheck 3 problems, the same 3 as on main before this change (ambushers
+  standing on the tunnel's monsters' spots, which they come to after those have left: "MAP20: the way out built
+  with the Pair").
+- The package against the commit before, built in this worktree: only `maps/MAP20.wad`, `zscript/ajar.zs` and
+  `zscript/map20.zs` differ; no texture or flat new or gone (the copy's steps use the bath's own flipped ones).
+
+**Not played by hand.** Nobody has played any of it: the swim with a door to the fourth pane, the copy's steps (how
+they look from inside the copy, whether walking up them out of the water feels right), the passage and the secret
+night room (its rose tint by the copy's tiles, the join of the passage's walls to its south wall, the stars over the
+passage), the grates' sound and look, the words, and the secret way out walked into. MODE=7 says the steps do not
+show from the poolside; it is not a look by eye. The steps make the copy no longer a perfect mirror of the room from
+inside the copy (view 22): a player who swims in and turns round sees steps where the room has none.

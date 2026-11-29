@@ -34,6 +34,7 @@ class Map:
         # None) and the textures the line was given; it may change the line and its sides
         self.line_hook = None
         self.chunks = []       # UDMF records put in whole: see textmap()
+        self.joins = []        # edges where a chunk meets this map's own sectors: see join()
 
     def sector(self, poly, floor=0, ceil=192, light=200, wall="AJWALL",
                ftex="AJFLOOR", ctex="AJCEIL", color=None, side=None, id=0, special=0, raw=None, lift=0):
@@ -57,6 +58,15 @@ class Map:
         """Split whatever edge each point lies on, so that part of a wall can
         be given its own texture with line()."""
         self.cuts.update(tuple(p) for p in points)
+
+    def join(self, a, b):
+        """The edge a-b is a wall of one of this map's own sectors and, the
+        other way round, of a sector of a chunk (tools/lefthand.py): textmap()
+        makes the two one-sided lines one two-sided line, and the chunk's two
+        vertices there the map's own, so that the two meet as any two sectors
+        do. Each side's wall texture is then its upper and lower (MAP20's
+        secret night room, joined to the passage of the left-handed bath)."""
+        self.joins.append((tuple(a), tuple(b)))
 
     def thing(self, x, y, type, angle=0, **props):
         """`skill=N` (1 to 4): the thing is only there from that difficulty up
@@ -318,6 +328,7 @@ class Map:
             return kind + "{" + "".join(f"{k}={val(v)};" for k, v in d.items()) + "}\n"
 
         verts, lines, sides, sectors, things = self.parts()
+        own_lines = len(lines)
         # pieces made elsewhere and put in whole (tools/lefthand.py: a room built
         # reflected): their indices are moved past this map's own
         for cv, cl, cs, csec, cth in self.chunks:
@@ -332,6 +343,36 @@ class Map:
             sides = sides + [dict(sd, sector=sd["sector"] + nsec) for sd in cs]
             sectors = sectors + list(csec)
             things = things + list(cth)
+        for a, b in self.joins:
+            ones = [i for i, ld in enumerate(lines) if "sideback" not in ld and {verts[ld["v1"]], verts[ld["v2"]]} == {a, b}]
+            if len(ones) != 2 or ones[0] >= own_lines or ones[1] < own_lines:
+                raise SystemExit(f"{name}: the join {a}-{b} is not one wall of the map's own and one of a chunk's "
+                                 f"(one-sided lines there: {len(ones)})")
+            ld, other = lines[ones[0]], lines[ones[1]]
+            # the chunk's line runs the other way: its v1 is the map's v2 and its v2 the map's v1
+            same = {other["v1"]: ld["v2"], other["v2"]: ld["v1"]}
+            assert all(verts[o] == verts[n] for o, n in same.items()), f"{name}: the join {a}-{b} runs the same way twice"
+            for l2 in lines[own_lines:]:
+                for k in ("v1", "v2"):
+                    l2[k] = same.get(l2[k], l2[k])
+            ld["sideback"] = other["sidefront"]
+            for k in ("sidefront", "sideback"):
+                sd = sides[ld[k]]
+                mid = sd.pop("texturemiddle", None)
+                if mid:
+                    sd["texturetop"] = sd["texturebottom"] = mid
+                for o in ("offsetx", "offsety"):
+                    if o + "_mid" in sd:
+                        sd[o + "_top"] = sd[o + "_bottom"] = sd.pop(o + "_mid")
+            ld.pop("blocking", None)
+            ld["twosided"] = True
+            del lines[ones[1]]
+        if self.joins:                          # the chunk's vertices that are now the map's own go
+            used = sorted({ld[k] for ld in lines for k in ("v1", "v2")})
+            new = {v: i for i, v in enumerate(used)}
+            verts = [verts[v] for v in used]
+            for ld in lines:
+                ld["v1"], ld["v2"] = new[ld["v1"]], new[ld["v2"]]
         # a door opened by USE (special 12 or 13 with no tag) moves the sector at the
         # line's back and is used from its front only: a door at the front cannot be
         # opened from that side (MAP23's and MAP24's brass doors until 2026-11-28)
