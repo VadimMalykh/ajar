@@ -26,6 +26,8 @@ and shoot it with tools/board25_shots.sh <n> build/look<n>.pk3 (tools/look25_com
     floor, ceil   the flats; lamp   the ceiling of the lit cells (every other cell of every other row) -> ceil
     notice  the fire doors' notices (64 wide, beside each door)                -> jamb
     pic64, pic128   what stands where a picture hangs, by its width           -> panel, wall
+    pipe, pipeflat  the duct's two pipe runs: their faces (24 and 16 high) and their flats (the main's underside,
+            the small bore's top)                                              -> trim, ceil
     pics    {picture kind: texture}: one kind in its own (look25.places' kinds: letter, direction, newspaper ...)
     things  [(sprite, where, every)]: Doom's own decorations (src/zscript/decor25.zs KINDS: add one at the end of
             its four tables if it is not there), at the region's spots `where` (corners: 40 in from each corner of
@@ -71,5 +73,5 @@ REGIONS = {
     "ST": dict(wall="BROWN96", trim="PIPE4", jamb="SUPPORT3", panel="PIPES", floor="RROCK09", ceil="FLOOR7_1",
                lamp="CEIL1_3", pic128="BROWNPIP", pic64="PIPES", things=[("TLP2", "corners", 2)]),
     "duct": dict(wall="BROWN96", trim="PIPE2", jamb="SUPPORT3", panel="PIPES", floor="RROCK09", ceil="CEIL5_1",
-                 lamp="CEIL1_3", pic128="BROWNPIP", pic64="PIPES"),
+                 lamp="CEIL1_3", pic128="BROWNPIP", pic64="PIPES", pipe="PIPE2", pipeflat="FLAT23"),
 }

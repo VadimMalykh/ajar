@@ -14,21 +14,28 @@ Half I, "The Institute" (one version, on in looks 1 to 3; MIX's first number): t
 the plain level's; pictures hang on pieces cut out of walls (PLACES: a picture texture per place and time, painted
 over the plain wall exactly as the level lays it there) and things stand THEN (SPRITES, sprite AJ5Z). NOW, by
 MAP21's ghosts' rule, a board or cabinet that hung THEN leaves its ghost on the Post Box wall, plates and paper stay
-(dulled, yellowed), sprites leave nothing but the three wrecks (WRECKS).
+(dulled, yellowed), sprites leave nothing but the three wrecks (WRECKS). The duct's two pipe runs (sectors of
+map_opendoor.Level.duct, plain in the plain level) are painted round: their faces to the walk and their flats
+(PIPE_FACE, PIPE_FLAT; gfx_look25.pipe_face, pipe_flat), THEN painted, NOW rusted.
 Half II, Doom's look of a taken region (MIX's second number; gfx_look25_<n>.LOOK, by region): the region's walls,
 the narrow pieces at its corners (trim), at its door and frame jambs (jamb) and every 256 (panel), its step faces
-(step), its floor, its ceiling and its lamp cells' ceiling (the plain level lights every other cell: light 160 NOW),
-what stands at each picture's place (a texture of the picture's width, or the wall), what stands at the fire doors'
-notices (AJ5N, gfx_opendoor), and Doom's own things (AjarDecorDoom, by sprite name).
+(step), its floor, its ceiling and its lamp cells' ceiling (the plain level lights every other cell: light 160 NOW;
+the duct's lamps are its KQ cells), what stands at each picture's place (a texture of the picture's width, or the
+wall), what stands at the fire doors' notices (AJ5N, gfx_opendoor), the duct's pipes (pipe: their faces; pipeflat),
+and Doom's own things (AjarDecorDoom, by sprite name).
 
 How the leak swaps it (leak.zs reads nothing new for walls and flats):
   * a picture NOW is a texture of its own (AJ5Q<nnn>N, THEN AJ5Q<nnn>T) on its piece of wall; the region's
     user_look names what stands there taken (AJ5Q<nnn>N=COMPSTA1), as notice_looks does for the cards;
   * a trim, jamb, panel or step piece NOW wears a second name of the Post Box wall (AJ5U<part><role>: role T trim,
-    J jamb, P panel, S step face; part CO, LA, LB, AR), a copy of AJI<part>3 that draws exactly the same, laid as
+    J jamb, P panel, S step face; part CO, LA, LB, AR, PU), a copy of AJI<part>3 that draws exactly the same, laid as
     the plain wall is, so untaken the piece looks no different; the region's user_look maps that name to the
     look's trim, jamb, panel or step (AJ5UCOJ=TEKGREN4). A step face is the lower texture of the step's sector
-    (its `side`), mapped by the step's own look, as leak.zs maps a lower face;
+    (its `side`), mapped by the step's own look, as leak.zs maps a lower face (not the small bore's: its `side` is
+    its pipe face);
+  * the duct's pipes NOW: the main's face is the upper of the line to the walk, the bore's the lower (both mapped by
+    the pipe's own look), their flats the main's ceiling and the bore's floor; the duct's stairwells' wall
+    (map_opendoor.DUCT_TALL) and its dead lamps (DUCT_DEAD) are mapped as its wall and its lamps;
   * NOW's walls of a dressed region are laid by world position modulo 256 (not 64): the same for the Post Box
     walls (64 wide), and Doom's 128 and 256 wide textures run on across the cells' cuts;
   * decor things: appended after every other thing (not solid, no tid, no special): AjarDecor25 (20233, the
@@ -36,8 +43,9 @@ How the leak swaps it (leak.zs reads nothing new for walls and flats):
     (index of decor25.zs KINDS, 2 NOW while taken)); leak.zs shows and hides them by their region (Decor).
 Untouched in every look: frames and trim, far sides and their surrounds, door leaves (fire doors, Doom doors and
 their alcoves and lock trims), the fire doors' notices (they keep their cards; taken they go with the look), the
-clocked door, W3's nukage pit and its steps (their walls follow the room's wall), the night room's AJX* and its
-stone cover, the stand-in source room (ajar.pk3 only), Entryway (classic), limbo, the two seams.
+clocked door, W3's nukage pit and its steps (their walls follow the room's wall), the duct's stairwells' walls (no
+pieces cut there), the night room's AJX* and its stone cover, the stand-in source room (ajar.pk3 only), Entryway
+(classic), limbo, the two seams.
 
 Groups (the board's rows and MIX): hall (the hall, the lodge), spine (A to H, the vestibule and the throat), care
 (W1, E1), paper (E2 and its strongroom, E3), labs (W4), mess (E4, the stores and their closet), ways (W3's wing and
@@ -66,7 +74,7 @@ MIX = {
 OFF = 6144
 INSTITUTE_T, DOOM_T = 20233, 20234          # decor25.zs: AjarDecor25, AjarDecorDoom
 ALWAYS, UNTAKEN, TAKEN = 0, 1, 2            # args[1]
-WALL_PARTS = ("LB", "CO", "LA", "AR")
+WALL_PARTS = ("LB", "CO", "LA", "AR", "PU")       # PU: MAP11's pump room, the duct's (map_opendoor.STYLE["duct"])
 ROLES = ("T", "J", "P", "S")                # trim (corners), jamb (doors, frames), panel (every 256), step face
 TRIM_W, JAMB_W, PANEL_W, PANEL_EVERY = 16, 64, 64, 256
 STEP_MAX = 24                               # a step face: a sector at most this much over each lower neighbour
@@ -77,6 +85,11 @@ NAME = {P.HALL: "hall", P.LODGE: "lodge", P.A: "A", P.B: "B", P.C: "C", P.D: "D"
 GROUP = {P.HALL: "hall", P.LODGE: "hall", **{r: "spine" for r in P.STRETCHES}, P.W1: "care", P.E1: "care",
          P.E2: "paper", P.E3: "paper", P.W4: "labs", P.E4: "mess", P.ST: "mess",
          **{r: "ways" for r in (P.W3, P.NS, P.U1, P.U2, P.U3, P.U4, P.DUCT)}, P.SRC: "spine", P.NIGHT: "end"}
+# the duct's pipes (map_opendoor.Level.duct: lv.duct_pipes, lv.duct_faces), painted by gfx_look25 (pipe_face,
+# pipe_flat): + "T" THEN, "N" NOW. The main's face to the walk is the upper of the line between them, the small bore's
+# the lower (its sector's `side`: not a step's face); the main's underside is its ceiling, the bore's top its floor.
+PIPE_FACE = {"main": "AJDUM", "bore": "AJDUB"}
+PIPE_FLAT = {"main": "AJDUFM", "bore": "AJDUFB"}
 ANTEROOM = (-192, 704, 448, 1664)           # THEN's (NOW's coordinates), where Entryway is NOW
 SEAMS = (((-128, 704), (-64, 704)), ((320, 1664), (384, 1664)))     # tools/classic.py sews these: never cut
 NOTES = []
@@ -197,10 +210,13 @@ def places():
     pic(P.NS, (-1520, -2000), (-1520, -1872), (-1, 0), "floorplate", lines=("FIRST",), arrow="S", up=None)
     pic(P.NS, (-1264, -1104), (-1136, -1104), (0, 1), "floorplate", lines=("GROUND",), arrow="W", up="FIRST")
     # the duct
-    pic(P.DUCT, (1024, -4416), (1024, -4288), (-1, 0), "stencil", lines=("DUCT", "D TO F"))
-    pic(P.DUCT, (1152, -4224), (1152, -4160), (1, 0), "pipes", n=1)
-    pic(P.DUCT, (1024, -3584), (1024, -3520), (-1, 0), "valve")
-    pic(P.DUCT, (1152, -3200), (1152, -3136), (1, 0), "pipes", n=2)
+    # the duct: laid from map_opendoor.DUCT (its u, v: the bore's wall u 0, the main's u 128); the valve stands on
+    # the small bore, the two branches hang from the main
+    d = M.DUCT
+    for u, v, kind, params in ((0, 384, "stencil", dict(lines=("DUCT", "D TO F"))), (d.W, 576, "pipes", dict(n=1)),
+                               (0, 1216, "valve", {}), (d.W, 1600, "pipes", dict(n=2))):
+        w = 128 if kind == "stencil" else 64
+        pic(P.DUCT, d.p(u, v), d.p(u, v + w), d.out(1 if u else -1), kind, **params)
     # THEN's anteroom (where Entryway is NOW): the experiment's notice and calendar, the machine's schematic, the
     # machine hall's doors shut and the cables out from under them to the throat
     ax0, ay0, ax1, ay1 = ANTEROOM
@@ -258,6 +274,7 @@ class Look:
         self.doom = set()           # Doom's textures and flats named
         self.doom_sprites = set()   # Doom's sprites named
         self.faces = []             # dict(P0, P1, name, kind, w, used)
+        self.pipes = set()          # the duct's pipes' faces and flats (PIPE_FACE, PIPE_FLAT names)
         self.problems = []
         self.counts = {}
         self.mods = {}
@@ -404,6 +421,24 @@ def apply(lv, n):
             if t == "N":
                 pictures_by_region.setdefault(region, []).append((name, kind, w))
 
+    # --- the duct's pipes (half I): painted round, at both times -----------------------------------------------
+    pipes = {si: kind for si, kind in getattr(lv, "duct_pipes", {}).items() if inst_of(info[si][2])}
+    for si, kind in pipes.items():
+        t, s = info[si][0], secs[si]
+        if kind == "main":
+            s["ctex"] = PIPE_FLAT["main"] + t
+        else:
+            s["ftex"] = PIPE_FLAT["bore"] + t
+            s["side"] = PIPE_FACE["bore"] + t
+            L.pipes.add(PIPE_FACE["bore"] + t)
+        L.pipes.add(PIPE_FLAT[kind] + t)
+    if pipes:
+        for a, b in lv.duct_faces["main"]:
+            for t, dx in (("N", 0), ("T", OFF)):
+                m.line((a[0] + dx, a[1]), (b[0] + dx, b[1]), upper=PIPE_FACE["main"] + t)
+                L.pipes.add(PIPE_FACE["main"] + t)
+    m.align |= {nm for nm in L.pipes if nm.startswith(tuple(PIPE_FACE.values()))}
+
     # --- the trims, jambs and panels NOW (half II): pieces of the dressed sectors' one-sided walls -------------
     claimed = {}                                        # line key -> [(lo, hi)] along it: kept as they are
     for key in m.lineprops:
@@ -513,7 +548,7 @@ def apply(lv, n):
             rise = secs[si]["floor"] - secs[o]["floor"]
             if rise > 0:
                 low.setdefault(si, []).append(rise)
-    steps = sorted(si for si, rises in low.items() if max(rises) <= STEP_MAX)
+    steps = sorted(si for si, rises in low.items() if max(rises) <= STEP_MAX and si not in pipes)
     region_aliases = {}
     for fc in L.faces:
         if fc["kind"] == "alias":
@@ -541,15 +576,21 @@ def apply(lv, n):
             L.doom.add(lk["wall"])
             continue
         pairs = dict(kv.split("=", 1) for kv in raw["user_look"].split())
-        lamp = s["light"] >= M.LIGHT["now"] + 24
+        lamp = s["light"] >= M.LIGHT["now"] + 24 or s["ctex"] in ("AJIKQ3", M.DUCT_DEAD)   # (the duct's lamps)
         for part in WALL_PARTS:
             pairs[f"AJI{part}3"] = lk["wall"]
+        if M.DUCT_TALL[3] in pairs:                     # the duct's stairwells' wall
+            pairs[M.DUCT_TALL[3]] = lk["wall"]
         for nm in sorted(region_aliases.get(r, ())):
             pairs[nm] = lk[role_key[nm[6]]]
         if isinstance(s["ftex"], str) and s["ftex"].startswith("AJIF"):
             pairs[s["ftex"]] = lk["floor"]
-        if isinstance(s["ctex"], str) and s["ctex"].startswith("AJIK"):
+        if isinstance(s["ctex"], str) and (s["ctex"].startswith("AJIK") or s["ctex"] == M.DUCT_DEAD):
             pairs[s["ctex"]] = lk["lamp"] if lamp else lk["ceil"]
+        if i in pipes:                                  # the duct's pipes: their faces and flats
+            kind = pipes[i]
+            pairs[PIPE_FLAT[kind] + "N"] = lk["pipeflat"]
+            pairs[PIPE_FACE[kind] + "N"] = lk["pipe"]
         for nm, kind, w in pictures_by_region.get(r, ()):
             pairs[nm] = look_mod(g).picture(NAME[r], kind, w)
         for tex, pt in sorted(lv.notes.get(r, ())):
@@ -603,7 +644,8 @@ def apply(lv, n):
     check_iwad(L)
     lv.MEASURE_LOOK = (
         f"MAP25: {what(L)}: {len(L.pics)} pictures, pieces cut NOW {L.counts['pieces']} (T trim, J jamb, P panel), "
-        f"{L.counts['steps']} step sectors, {L.counts['dressed']} sectors dressed in {L.counts['looks']} looks; "
+        f"{L.counts['steps']} step sectors, {len(pipes)} pipe sectors (the duct's, {len(L.pipes)} faces and flats), "
+        f"{L.counts['dressed']} sectors dressed in {L.counts['looks']} looks; "
         f"{L.counts['things'][0]} of the Institute's things and {L.counts['things'][1]} of Doom's; "
         f"{len(L.doom)} Doom textures and flats, {len(L.doom_sprites)} Doom sprites")
 
@@ -630,7 +672,7 @@ def region_spots(lv, info, sector_at, openings, before):
              P.E4: [(48, -3000, 1008, -2200)], P.ST: [(48, -1800, 752, -1100)], P.NS: [(-1264, -1872, -240, -1104)],
              **{r: [(M.U_BOX[0], M.U_Y[2 * k], M.U_BOX[1], M.U_Y[2 * k + 1])]
                 for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))},
-             P.DUCT: [(1024, -4480, 1152, -2864)], P.SRC: [(M.SPINE[0], 336, M.SPINE[1], 576)]}
+             P.DUCT: [M.DUCT.box(0, M.DUCT.CRAWL_V[0], M.DUCT.W, M.DUCT.CRAWL_V[1])], P.SRC: [(M.SPINE[0], 336, M.SPINE[1], 576)]}
     secs = lv.m.sectors
 
     def ok(x, y, region):
@@ -728,9 +770,9 @@ def make_hook(lv, L, info):
                             if ld.get("dontpegbottom"):
                                 L.problems.append(f"{fc['name']}: on a lower-unpegged line at {p}-{q}")
                         sd["texturemiddle"] = fc["name"]
-                        sd.pop("offsety_mid", None)
-                        if F["lift"]:
-                            L.problems.append(f"{fc['name']}: in a lifted room")
+                        sd.pop("offsety_mid", None)     # (a lifted room's too, the duct's main: the picture is
+                                                        # its room's height from its ceiling, and the wall under
+                                                        # it was taken with its offsets: plain_under)
                     else:
                         if not aji3(tex) or tex[3:5] != fc["name"][4:6]:
                             L.problems.append(f"the piece {fc['name']} on {tex} at {p}-{q}")

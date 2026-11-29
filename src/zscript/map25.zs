@@ -417,6 +417,12 @@ class OpenDoorTest : EventHandler
 	//           stair: GROUND; 77-78 the duct: its stencil
 	//   end     79-82 THEN's anteroom: the notice and the calendar, the schematic, the machine hall's doors,
 	//           the cables to the throat; 83-84 the passage to the night room (THEN, taken)
+	//   duct    (2026-11-29, the service duct: added at the end, so that 00-84 keep their numbers)
+	//           85-87 the crawl north from the south stair's foot: the main under the ceiling, the small bore on
+	//           the floor, the lamps; 88-90 the valve on the small bore; 91-93 a branch from the main: the gauge,
+	//           the stopcock, the elbow (P2); 94-95 the east wall where the Doom door is (untaken nothing; taken
+	//           the door under the main); 96-98 the south stair from the crawl: the walls over its mouth, the
+	//           stairwell's tall wall
 	static const double PLACES5[] = {
 		// hall
 		-96, -9600, 90, 0, 7,        // the hall north
@@ -455,13 +461,23 @@ class OpenDoorTest : EventHandler
 		-1392, -4160, 0, 0, 3,       // U2 east
 		-1300, -1936, 180, 0, 3,     // the north stair's head
 		-1200, -1300, 90, 0, 6,      // the north stair's foot
-		1130, -4352, 180, 0, 6,      // the duct
+		1130, -4352, 180, 0, 6,      // the duct (views 77-78: its group below says how it is placed)
 		// end
 		128, 1400, 90, 0, 1,         // THEN's anteroom north
 		200, 1152, 0, 0, 1,          // THEN's anteroom east
 		40, 1216, 180, 0, 1,         // THEN's anteroom west: the machine hall
 		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
-		352, 1690, 90, 0, 5          // the passage
+		352, 1690, 90, 0, 5,         // the passage
+		// the duct (views 85-98; and 77-78 above, kept where it was for the views' numbers). Each is a point of
+		// the duct's own (u, v) of tools/map_opendoor.py DuctPlace, put in the level as DUCT is today: x = 1024 + u,
+		// y = -4800 + v, the main's wall east (angle 0 looks at it, 180 at the bore's). If the duct moves, x and y
+		// move with its origin; mirrored (side -1), x = origin + 128 - u and 0 and 180 swap. As (u, v, angle):
+		// 77-78 (106, 448, 180); then (60, 308, 90), (72, 1248, 180), (48, 1632, 0), (40, 1132, 0), (60, 420, 270)
+		1084, -4492, 90, 0, 7,       // the crawl north from the south stair's foot
+		1096, -3552, 180, 6, 7,      // the valve
+		1072, -3168, 0, -10, 7,      // a branch from the main (P2)
+		1064, -3668, 0, 0, 6,        // the Doom door's wall
+		1084, -4380, 270, -12, 7     // the south stair from the crawl
 	};
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken" };
