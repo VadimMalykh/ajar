@@ -26,7 +26,12 @@
 //     with user_ddamage hurts the player standing on it while taken (nukage).
 // The fire door NOW: shut THEN, it is a Doom door (its lines' Door_Raise: USE, it shuts by itself; no monsteruse);
 // open THEN, it stands open (moved up over MOVE_TICS) and its lines do nothing, so it cannot be shut. Neither is
-// the leak's business: the leak goes by THEN.
+// the leak's business: the leak goes by THEN. Open, it stands 4 under the lowest ceiling beside it, or where its
+// leaf's user_fopen says (MAP25 since 2026-11-29: hung into the opening as it is THEN, ajarthen fire_door(hangs=)).
+// Fire doors are heard and their release buttons show the door (2026-11-29, FireSetup and after): every leaf at
+// both times sounds as it moves (Doom II's door opening and closing, a thud as it lands shut; a Doom door by USE
+// NOW has Doom's own sequence), and a release button THEN (a line with user_lampopen: Thing_Activate on the
+// cause, as the door's faces) shows its lamp green while the door is open, red while it is shut, and clicks.
 // THEN is never taken and has no tenants. Measured (the tests' MODE=8): Flip's sectors, sides and milliseconds.
 //
 // A look's decor (MAP25: tools/look25.py; decor25.zs): an AjarDecor25 with args[1] 1 (the Institute's, NOW: a wreck)
@@ -66,6 +71,13 @@ class AjarLeakHeld : Actor
 		A_StartSound("*usefail", CHAN_AUTO);
 		said++;
 	}
+}
+
+// Where a fire door's leaf or its release button is heard from (AjarLeakHandler.FireSetup): it stands still there.
+class AjarFireSound : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH +NOTONAUTOMAP Radius 1; Height 2; }
+	States { Spawn: TNT1 A -1; Stop; }
 }
 
 // A sector's look taken: the Post Box names and Doom's for them (its user_look, parsed once per string).
@@ -272,6 +284,7 @@ class AjarLeakHandler : EventHandler
 		int now = Compute();
 		Flip(now, true);
 		FireDoors(true);
+		FireSetup();
 		if (Testing())
 			Console.Printf("AJARTEST info leak: %d regions (sources %x), %d fire doors, %d frames, %d look sectors, %d look parts, %d tenants, %d items, %d leaves, %d decor; taken %x",
 				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), decor.Size(), taken);
@@ -313,6 +326,8 @@ class AjarLeakHandler : EventHandler
 			if (l.special && (l.backsector == s || l.frontsector == s)) { useLine.Push(l); useLeaf.Push(k); useSpecial.Push(l.special); }
 		}
 		leafWant.Push(-1);
+		int fopen = kind == 0 ? s.GetUDMFInt('user_fopen') : 0;
+		if (fopen) low = fopen + 4;    // a fire door hung into its opening (MAP25): open, it stands where it does THEN
 		leafOpen.Push(low - 4);        // as Doom's doors open: 4 under the lowest ceiling beside
 		leafSpeed.Push(max((low - 4 - s.floorplane.ZAtPoint(s.centerspot)) / MOVE_TICS, 0.25));
 		lx1.Push(x1); ly1.Push(y1); lx2.Push(x2); ly2.Push(y2);
@@ -562,8 +577,13 @@ class AjarLeakHandler : EventHandler
 	double CeilZ(int k) { return leaf[k].ceilingplane.ZAtPoint(leaf[k].centerspot); }
 	bool Arrived(int k) { return leafWant[k] < 0 || abs(CeilZ(k) - leafWant[k]) < 0.01; }
 
-	// a Doom door moving (opened by USE) stops where it is: this moves it now
-	void Halt(int k) { if (leaf[k].ceilingdata) leaf[k].ceilingdata.Destroy(); }
+	// a Doom door moving (opened by USE) stops where it is: this moves it now (and is heard doing it: FireSounds)
+	void Halt(int k)
+	{
+		if (!leaf[k].ceilingdata) return;
+		leaf[k].ceilingdata.Destroy();
+		for (int i = 0; i < fsSec.Size(); i++) if (fsSec[i] == leaf[k]) fsOwned[i] = false;
+	}
 	void Uses(int k, bool on)
 	{
 		for (int i = 0; i < useLine.Size(); i++) if (useLeaf[i] == k) useLine[i].special = on ? useSpecial[i] : 0;
@@ -615,6 +635,123 @@ class AjarLeakHandler : EventHandler
 		return false;
 	}
 
+	// --- fire doors heard, and their release buttons (2026-11-29; PLAN.md "MAP25: fire doors that show they can be
+	// shut") ---------------------------------------------------------------------------------------------------
+	// Every fire door's leaf at both times (NOW: user_fire; THEN: user_firethen, the cause's tid) is heard from its
+	// own place as it moves, whatever moves it (its cause THEN, the leak NOW): Doom II's door opening as it starts up,
+	// its door closing as it starts down, a thud (the platform's stop) as it lands shut. Not at the first tic's snap
+	// to the start; a leaf held while someone stands under it is not heard again when it goes on. A leaf moved by
+	// its Doom door (Door_Raise NOW, ceilingdata) is Doom's own and plays Doom's sound sequence, not these.
+	// A release button (ajarthen.Times.release: a line with user_lampopen and user_lampshut, THEN, Thing_Activate
+	// on the cause's tid) shows its lamp by the cause's setting each tic (green open, red shut), and clicks (the
+	// switch's sound) at its place when it is used. Counted for the tests (as AjarClassic.musicChanges).
+	Array<Sector> fsSec;
+	Array<int> fsWhen, fsDir;
+	Array<double> fsZ;
+	Array<bool> fsOwned;
+	Array<Actor> fsEmit;
+	Array<Line> btnLine;
+	Array<AjarThenCause> btnCause;
+	Array<int> btnOpen, btnShut;
+	Array<Actor> btnEmit;
+	int nowOpens, nowCloses, nowThuds, thenOpens, thenCloses, thenThuds, clicks;      // (the tests)
+
+	void FireSetup()
+	{
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			int when = s.GetUDMFInt('user_fire') ? 0 : s.GetUDMFInt('user_firethen') ? 1 : -1;
+			if (when < 0) continue;
+			double f = s.floorplane.ZAtPoint(s.centerspot);
+			fsSec.Push(s); fsWhen.Push(when); fsDir.Push(0); fsOwned.Push(false);
+			fsZ.Push(s.ceilingplane.ZAtPoint(s.centerspot));
+			fsEmit.Push(Actor.Spawn("AjarFireSound", (s.centerspot, f + 56)));
+		}
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line ln = level.lines[i];
+			string o = ln.GetUDMFString('user_lampopen');
+			if (o == "") continue;
+			btnLine.Push(ln);
+			btnCause.Push(th.FindCause(ln.args[0]));
+			btnOpen.Push(Tex(o));
+			btnShut.Push(Tex(ln.GetUDMFString('user_lampshut')));
+			Vector2 mid = (ln.v1.p + ln.v2.p) / 2;
+			Sector fs = ln.frontsector;
+			btnEmit.Push(Actor.Spawn("AjarFireSound", (mid, (fs ? fs.floorplane.ZAtPoint(mid) : 0) + 48)));
+		}
+		Lamps();
+	}
+
+	static const string SND[] = { "doors/dr1_open", "doors/dr1_clos", "plats/pt1_stop" };
+	void FireSound(int i, int kind)
+	{
+		if (fsEmit[i]) fsEmit[i].A_StartSound(SND[kind], kind == 2 ? CHAN_AUTO : CHAN_BODY, CHANF_DEFAULT, 1.0, ATTN_NORM);
+		if (fsWhen[i] == 0) { if (kind == 0) nowOpens++; else if (kind == 1) nowCloses++; else nowThuds++; }
+		else { if (kind == 0) thenOpens++; else if (kind == 1) thenCloses++; else thenThuds++; }
+		if (Testing()) Console.Printf("AJARTEST info fire door sound %s %s at t=%d (%.0f,%.0f)", fsWhen[i] ? "THEN" : "NOW", SND[kind], level.maptime, fsSec[i].centerspot.x, fsSec[i].centerspot.y);
+	}
+
+	void FireSounds()
+	{
+		for (int i = 0; i < fsSec.Size(); i++)
+		{
+			Sector s = fsSec[i];
+			double z = s.ceilingplane.ZAtPoint(s.centerspot), f = s.floorplane.ZAtPoint(s.centerspot);
+			double dz = z - fsZ[i];
+			fsZ[i] = z;
+			if (s.ceilingdata) { fsOwned[i] = true; fsDir[i] = 0; continue; }     // Doom's door: its own sequence
+			if (fsOwned[i]) { if (abs(dz) < 0.001) fsOwned[i] = false; continue; }  // (the tic it ends)
+			if (dz > 0.001)
+			{
+				if (fsDir[i] != 1) FireSound(i, 0);
+				fsDir[i] = 1;
+			}
+			else if (dz < -0.001)
+			{
+				if (fsDir[i] != -1) FireSound(i, 1);
+				fsDir[i] = -1;
+			}
+			else if (fsDir[i] == 1) fsDir[i] = 0;
+			if (fsDir[i] == -1 && z <= f + 0.01) { FireSound(i, 2); fsDir[i] = 0; }
+		}
+	}
+
+	void Lamps()
+	{
+		for (int i = 0; i < btnLine.Size(); i++)
+		{
+			let c = btnCause[i];
+			if (!c) continue;
+			TextureID want = texs[c.setting == 1 ? btnOpen[i] : btnShut[i]].id;
+			Side sd = btnLine[i].sidedef[0];
+			if (sd.GetTexture(Side.mid) != want) sd.SetTexture(Side.mid, want);
+		}
+	}
+	// the button's lamp now: 1 open (green), 0 shut (red), -1 neither (the tests)
+	int LampOf(Line ln)
+	{
+		for (int i = 0; i < btnLine.Size(); i++)
+		{
+			if (btnLine[i] != ln) continue;
+			TextureID t = ln.sidedef[0].GetTexture(Side.mid);
+			return t == texs[btnOpen[i]].id ? 1 : t == texs[btnShut[i]].id ? 0 : -1;
+		}
+		return -1;
+	}
+
+	override void WorldLineActivated(WorldEvent e)
+	{
+		if (!ready || !e.ActivatedLine) return;
+		for (int i = 0; i < btnLine.Size(); i++)
+		{
+			if (btnLine[i] != e.ActivatedLine) continue;
+			if (btnEmit[i]) btnEmit[i].A_StartSound("switches/normbutn", CHAN_AUTO, CHANF_DEFAULT, 1.0, ATTN_NORM);
+			clicks++;
+		}
+	}
+
 	// --- each tic -----------------------------------------------------------------------------------------------
 	override void WorldTick()
 	{
@@ -631,6 +768,8 @@ class AjarLeakHandler : EventHandler
 		if (flip) Flip(now);
 		FireDoors();
 		MoveLeaves();
+		FireSounds();
+		Lamps();
 		for (int i = 0; i < tenants.Size(); i++) { if (Waiting(i)) Back(i); Drops(i); }
 		if (flip) return;
 		double t = MSTimeF() - t0;

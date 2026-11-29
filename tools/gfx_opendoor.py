@@ -2,7 +2,10 @@
 card on the wall: FIRE DOOR / KEEP SHUT, with the name of what lies beyond where the door leads off the corridor
 (as MAP24's notice, gfx_lefthanging: a card pinned to the wall of the look and part it hangs on, the wall laid from
 where the piece starts in its 64). NOW in look 3, THEN in look 2; NOW taken, the card goes with the wall (the
-region's look names Doom's wall for it).
+region's look names Doom's wall for it). Since 2026-11-29 under each card the door's release button (button(): a red
+box at hand height, FIRE DOOR / RELEASE, a lamp and a push), three pictures a piece: THEN lit green (open) and red
+(shut), the leak swapping them by the door's setting (leak.zs Lamps); NOW dead, the box dulled. D9's card (held
+open by the cables) has none. DN's face in the night room is on that room's wall (night_wall, AJXW2's own picture).
 
 And the court's (map_opendoor.court; never anyone's but the institute's): its paving (AJ5CF2 THEN, AJ5CF3 NOW) and
 the brick of the blocks round it (AJ5CW2, AJ5CW3, 64 by 128). THEN a fine day: pale slabs swept, clean brick with
@@ -21,13 +24,43 @@ from gfx import Img, shade
 from gfx_lefthanging import words
 
 
-def notice(look, part, shift, label):
-    im = GI.on_wall(look, part, 64, shift)
+def night_wall():
+    """The night room's wall, AJXW2, as tools/gfx.py draws it (the same seeds: the same picture), for DN's button."""
+    INK, BRASSY = (20, 22, 36), (204, 170, 92)
+    night = Img(64, 160, INK)
+    night.noise(3, 62)
+    rnd = random.Random(62)
+    for _ in range(14):
+        x, y, big = rnd.randrange(4, 60), rnd.randrange(6, 146), rnd.random() < 0.3
+        night.set(x, y, (255, 226, 140))
+        if big:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                night.set(x + dx, y + dy, BRASSY)
+    night.rect(0, 150, 64, 152, BRASSY)
+    night.rect(0, 152, 64, 160, (8, 8, 14))
+    return night
+
+
+def notice(look, part, shift, label, h=192, lamp=None, z=48):
+    """The card beside a fire door (map_opendoor.notice_name), on a wall `h` high laid from its ceiling. With `lamp`
+    (2026-11-29, PLAN.md "MAP25: fire doors that show they can be shut") the door's release button under it: a red
+    box 56 by 32, its centre `z` over the floor, FIRE DOOR / RELEASE in white, a lamp (left) and a push (right) in
+    black bezels; the lamp "open" lit green, "shut" red, "dead" dark (NOW: the box dulled with the years); the card
+    goes up as far as the box needs (a low room: the duct's landings, the passage by DN)."""
+    if part == "XW":
+        im = Img(64, 160)
+        im.px = [list(p) for p in night_wall().px]
+    else:
+        im = GI.on_wall(look, part, 64, shift)
     red, ink, card = (186, 40, 32), (40, 52, 96), (240, 238, 228) if look == 2 else (222, 218, 200)
     lines = ([(label, ink), ("-", red)] if label else []) + [("FIRE DOOR", red), ("KEEP SHUT", red)]
-    h = 8 + 10 * len(lines) - (3 if label else 0)
+    ch = 8 + 10 * len(lines) - (3 if label else 0)
     x1, y1, x2 = 3, 72, 61
-    y2 = y1 + h
+    if lamp:
+        by = h - z - 16                          # the box's top row (the picture is laid from the ceiling)
+        y1 = max(4, min(y1, by - 6 - ch))
+        button(im, by, lamp, look)
+    y2 = y1 + ch
     im.rect(x1 + 1, y1 + 1, x2 + 1, y2 + 1, (40, 40, 40))
     im.rect(x1, y1, x2, y2, card)
     im.frame(x1, y1, x2, y2, red, 1)
@@ -42,6 +75,31 @@ def notice(look, part, shift, label):
         y += 10
     im.disc(32, y1 - 0.5, 1.5, (80, 80, 84))
     return im
+
+
+LAMPS = {"open": ((70, 230, 96), (214, 255, 214)), "shut": ((240, 52, 36), (255, 196, 170)),
+         "dead": ((58, 52, 48), (76, 70, 64))}     # a lamp's glass and its highlight
+
+
+def button(im, by, lamp, look):
+    """A fire door's release button on `im` (64 wide), the box's top at row `by` (notice)."""
+    old = look == 3
+    red = (150, 54, 44) if old else (196, 30, 26)
+    edge, white = shade(red, 0.55), (214, 204, 186) if old else (250, 248, 240)
+    x1, x2, y2 = 3, 61, by + 32
+    im.rect(x1 + 1, by + 1, x2 + 1, y2 + 1, (36, 34, 34))        # its shadow on the wall
+    im.rect(x1, by, x2, y2, red)
+    im.frame(x1, by, x2, y2, edge, 1)
+    words(im, "FIRE DOOR", 32 - 53 // 2, by + 4, white)
+    words(im, "RELEASE", 32 - 41 // 2, by + 11, white)
+    glass, hi = LAMPS[lamp]
+    im.disc(19, by + 23, 6, (24, 24, 26))                         # the lamp in its bezel
+    im.disc(19, by + 23, 4.5, glass)
+    if lamp != "dead":
+        im.disc(18, by + 22, 1.6, hi)
+    im.disc(45, by + 23, 6, (24, 24, 26))                         # the push
+    im.disc(45, by + 23, 4.5, (176, 170, 160) if old else (226, 222, 212))
+    im.disc(44, by + 22, 2, (200, 194, 184) if old else (250, 250, 246))
 
 
 def paving(now):
@@ -173,8 +231,8 @@ def make(out):
         out[f"flats/AJ5CF{n}.png"] = paving(now).png()
         out[f"textures/AJ5CW{n}.png"] = brick(now).png()
     import map_opendoor
-    for name, (look, part, shift, label) in map_opendoor.NOTICES.items():
-        out[f"textures/{name}.png"] = notice(look, part, shift, label).png()
+    for name, (look, part, shift, label, h, lamp) in map_opendoor.NOTICES.items():
+        out[f"textures/{name}.png"] = notice(look, part, shift, label, h, lamp, map_opendoor.BUTTON_Z).png()
     for look, name in map_opendoor.DUCT_TALL.items():
         out[f"textures/{name}.png"] = duct_tall(look).png()
     out[f"flats/{map_opendoor.DUCT_DEAD}.png"] = duct_dead_lamp().png()

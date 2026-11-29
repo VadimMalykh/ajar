@@ -12,6 +12,8 @@
 //   5 the look board's tour (tools/board25_shots.sh, tools/smoke_MAP25_5.cfg shoots)
 //   6 Doom's music wherever Doom is (classic.zs, AjarClassic.WorldTick; build/ajar-classic.pk3)
 //   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
+//   8 the fire doors shown and heard: hung open at both times, the release buttons THEN and dead NOW, their lamps,
+//     the sounds by count (leak.zs FireSounds; -nosound), Doom's own door NOW
 
 class OpenDoorTest : EventHandler
 {
@@ -151,6 +153,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 5) Views(mo);
 		else if (mode == 6) DoomMusic(mo);
 		else if (mode == 7) SaveLoad(mo);
+		else if (mode == 8) FireDoorsShown(mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -520,6 +523,150 @@ class OpenDoorTest : EventHandler
 		Done();
 	}
 
+	// === MODE=8: the fire doors shown and heard (2026-11-29; PLAN.md "MAP25: fire doors that show they can be shut")
+	// An open door hangs 48 into its opening (144 under 192; the gallery's 368, the duct's hatches 96, DN 152) at both
+	// times, and the player walks under it. D3 (B to C) and FW1 (A to W1) worked THEN by the release buttons on each
+	// face, and by D3's own face: the leak follows, both faces' lamps follow (green open, red shut), and the sounds
+	// are counted (leak.zs FireSounds: one opening, or one closing and one thud, at each time; a click per button).
+	// NOW the button is dead. NOW D1 (shut THEN) opened by USE: Doom's door, Doom's own sound sequence, not ours.
+	int bNO, bNC, bNT, bTO, bTC, bTT, bCl;
+	string fdNote;
+	void Base() { bNO = lk.nowOpens; bNC = lk.nowCloses; bNT = lk.nowThuds; bTO = lk.thenOpens; bTC = lk.thenCloses; bTT = lk.thenThuds; bCl = lk.clicks; }
+	bool Heard(int no, int nc, int nt, int to, int tc, int tt, int cl)
+	{
+		return lk.nowOpens - bNO == no && lk.nowCloses - bNC == nc && lk.nowThuds - bNT == nt && lk.thenOpens - bTO == to
+			&& lk.thenCloses - bTC == tc && lk.thenThuds - bTT == tt && lk.clicks - bCl == cl;
+	}
+	string Sounds()
+	{
+		return String.Format("since: NOW open %d close %d thud %d, THEN open %d close %d thud %d, clicks %d", lk.nowOpens - bNO,
+			lk.nowCloses - bNC, lk.nowThuds - bNT, lk.thenOpens - bTO, lk.thenCloses - bTC, lk.thenThuds - bTT, lk.clicks - bCl);
+	}
+	Line LineAt(double x, double y)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p + l.v2.p) / 2 - (x, y)).Length() < 2) return l;
+		}
+		return null;
+	}
+	int Lamp(double x, double y) { Line l = LineAt(x + OFF, y); return l ? lk.LampOf(l) : -9; }
+	bool Lamps(double x0, double y0, double x1, double y1, int want) { return Lamp(x0, y0) == want && Lamp(x1, y1) == want; }
+	string LampsSay(double x0, double y0, double x1, double y1) { return String.Format("lamps %d %d", Lamp(x0, y0), Lamp(x1, y1)); }
+	bool Near(double a, double b) { return abs(a - b) < 0.5; }
+	string Seq(Sector s)
+	{
+		for (int c = 0; c < 8; c++) { let q = s.CheckSoundSequence(c); if (q) return String.Format("%s (channel %d)", q.GetSequenceName(), c); }
+		return "";
+	}
+	void FireDoorsShown(Actor mo)
+	{
+		// B and C's buttons of D3, A's and W1's of FW1 (their middles, NOW's coordinates)
+		double bx = -1184, cx = -1072, by = -4208, ax = -1264, wx = -1280, ay = -5984;
+		if (At())
+		{
+			Check("fdNoSoundAtStart", lk.nowOpens + lk.nowCloses + lk.nowThuds + lk.thenOpens + lk.thenCloses + lk.thenThuds + lk.clicks == 0, Sounds());
+			string hang = String.Format("D3 %.0f/%.0f FW1 %.0f/%.0f DU1 %.0f/%.0f HS %.0f/%.0f HN %.0f/%.0f DN %.0f/%.0f D9 %.0f/%.0f D1 %.0f/%.0f",
+				CZ(OFF - 1128, -4272), CZ(-1128, -4272), CZ(OFF - 1272, -6080), CZ(-1272, -6080), CZ(OFF - 96, -3480), CZ(-96, -3480),
+				CZ(OFF + 2248, -4080), CZ(2248, -4080), CZ(OFF + 2248, -1952), CZ(2248, -1952), CZ(OFF + 352, 2008), CZ(352, 2008),
+				CZ(OFF - 96, 328), CZ(-96, 328), CZ(OFF - 1200, -6664), CZ(-1200, -6664));
+			bool then = Near(CZ(OFF - 1128, -4272), 144) && Near(CZ(OFF - 1272, -6080), 144) && Near(CZ(OFF - 96, -3480), 368)
+				&& Near(CZ(OFF + 2248, -4080), 96) && Near(CZ(OFF + 2248, -1952), 96) && Near(CZ(OFF + 352, 2008), 152)
+				&& Near(CZ(OFF - 96, 328), 188) && Near(CZ(OFF - 1200, -6664), 0);
+			bool now = Near(CZ(-1128, -4272), 144) && Near(CZ(-1272, -6080), 144) && Near(CZ(-96, -3480), 368)
+				&& Near(CZ(2248, -4080), 96) && Near(CZ(2248, -1952), 96) && Near(CZ(352, 2008), 152)
+				&& Near(CZ(-96, 328), 188) && Near(CZ(-1200, -6664), 0);
+			Check("fdHungOpenThen", then, hang);
+			Check("fdHungOpenNow", now, hang);
+			Check("fdLampsAtStart", Lamps(bx, by, cx, by, 1) && Lamps(ax, ay, wx, ay, 1) && Lamps(-1104, -6672, -1136, -6608, 0),
+				LampsSay(bx, by, cx, by) .. " " .. LampsSay(ax, ay, wx, ay) .. " D1 " .. LampsSay(-1104, -6672, -1136, -6608) .. String.Format("; %d buttons", lk.btnLine.Size()));
+			Line nl = LineAt(bx, by);
+			Check("fdNowButtonNoSpecial", nl && !nl.special && lk.LampOf(nl) == -1,      // (B taken: its look's notice)
+				nl ? TexMan.GetName(nl.sidedef[0].GetTexture(Side.mid)) : "no line");
+			Pose(mo, OFF - 1200, -4272, 0);
+			WalkTo(OFF - 1040, -4272);
+		}
+		if (End(70)) { Check("fdWalkUnderThen", mo.pos.x > OFF - 1120 && Near(CZ(OFF - 1128, -4272), 144), Where(mo)); Pose(mo, -1200, -4272, 0); WalkTo(-1040, -4272); }
+		if (End(70)) { Check("fdWalkUnderNow", mo.pos.x > -1120 && Near(CZ(-1128, -4272), 144), Where(mo)); Base(); Pose(mo, OFF + bx, by - 32, 90); PressUse(mo); }
+		// D3: B's button shuts it, C's opens it, its face (from C) shuts it, B's opens it again
+		if (End(80))
+		{
+			Check("fdButtonBShutsD3", Setting(63) == 0 && !Taken(RB) && Taken(RC) && Near(CZ(OFF - 1128, -4272), 0) && Near(CZ(-1128, -4272), 0) && LeafUse(63),
+				Taking() .. String.Format(" leaf %.0f/%.0f", CZ(OFF - 1128, -4272), CZ(-1128, -4272)));
+			Check("fdLampsRedD3", Lamps(bx, by, cx, by, 0), LampsSay(bx, by, cx, by));
+			Check("fdShutHeard", Heard(0, 1, 1, 0, 1, 1, 1), Sounds());
+			Base();
+			Pose(mo, OFF + cx, by - 32, 90);
+			PressUse(mo);
+		}
+		if (End(80))
+		{
+			Check("fdButtonCOpensD3", Setting(63) == 1 && Taken(RB) && Near(CZ(OFF - 1128, -4272), 144) && Near(CZ(-1128, -4272), 144) && !LeafUse(63),
+				Taking() .. String.Format(" leaf %.0f/%.0f", CZ(OFF - 1128, -4272), CZ(-1128, -4272)));
+			Check("fdLampsGreenD3", Lamps(bx, by, cx, by, 1), LampsSay(bx, by, cx, by));
+			Check("fdOpenHeard", Heard(1, 0, 0, 1, 0, 0, 1), Sounds());
+			Base();
+			Pose(mo, OFF - 1090, -4272, 180);
+			PressUse(mo);
+		}
+		if (End(80))
+		{
+			Check("fdFaceShutsD3LampsFollow", Setting(63) == 0 && !Taken(RB) && Lamps(bx, by, cx, by, 0), Taking() .. " " .. LampsSay(bx, by, cx, by));
+			Check("fdFaceShutHeard", Heard(0, 1, 1, 0, 1, 1, 0), Sounds());
+			Base();
+			Pose(mo, OFF + bx, by - 32, 90);
+			PressUse(mo);
+		}
+		if (End(80))
+		{
+			Check("fdButtonBOpensD3", Setting(63) == 1 && Taken(RB) && Lamps(bx, by, cx, by, 1), Taking() .. " " .. LampsSay(bx, by, cx, by));
+			Check("fdOpenAgainHeard", Heard(1, 0, 0, 1, 0, 0, 1), Sounds());
+			Base();
+			Pose(mo, OFF + wx - 32, ay, 0);
+			PressUse(mo);
+		}
+		// FW1: W1's button shuts it, A's opens it
+		if (End(80))
+		{
+			Check("fdButtonW1ShutsFW1", Setting(71) == 0 && !Taken(W1) && Taken(RA) && Near(CZ(OFF - 1272, -6080), 0) && Lamps(ax, ay, wx, ay, 0),
+				Taking() .. " " .. LampsSay(ax, ay, wx, ay));
+			Check("fdWingShutHeard", Heard(0, 1, 1, 0, 1, 1, 1), Sounds());
+			Base();
+			Pose(mo, OFF + ax + 32, ay, 180);
+			PressUse(mo);
+		}
+		if (End(80))
+		{
+			Check("fdButtonAOpensFW1", Setting(71) == 1 && Taken(W1) && Near(CZ(OFF - 1272, -6080), 144) && Lamps(ax, ay, wx, ay, 1),
+				Taking() .. " " .. LampsSay(ax, ay, wx, ay));
+			Check("fdWingOpenHeard", Heard(1, 0, 0, 1, 0, 0, 1), Sounds());
+			Base();
+			Pose(mo, bx, by - 32, 90);
+			PressUse(mo);
+		}
+		// NOW: B's button is dead
+		if (End(80))
+		{
+			Check("fdNowButtonDead", Setting(63) == 1 && Taken(RB) && Heard(0, 0, 0, 0, 0, 0, 0), Sounds());
+			Pose(mo, -1200, -6708, 90);
+			PressUse(mo);
+		}
+		// NOW D1 (shut THEN) by USE: Doom's door; its sound is Doom's sequence, not the leak's
+		if (At())
+		{
+			Sector s = FireLeaf(61);
+			fdNote = s ? Seq(s) : "no leaf";
+			Check("fdNowDoomDoorSequence", s && s.ceilingdata && fdNote != "", fdNote);
+		}
+		if (End(60)) Check("fdNowDoomDoorRises", CZ(-1200, -6664) > 100 && Heard(0, 0, 0, 0, 0, 0, 0), String.Format("leaf %.0f; ", CZ(-1200, -6664)) .. Sounds());
+		if (End(300))
+		{
+			Check("fdNowDoomDoorShutItsOwn", Near(CZ(-1200, -6664), 0) && Heard(0, 0, 0, 0, 0, 0, 0), String.Format("leaf %.0f; ", CZ(-1200, -6664)) .. Sounds());
+			Done();
+		}
+	}
+
 	// === MODE=5: the look board's tour (tools/board25_shots.sh; tools/smoke_MAP25_5.cfg shoots every 35 tics, two a
 	// view, the later kept) ===================================================================================
 	// A camera of its own (AjarTourCam25) at each view for 70 tics from tic 20; the player stays at the start, not
@@ -562,6 +709,11 @@ class OpenDoorTest : EventHandler
 	//           stair hall north along the flight's side; 136-138 W3's stair from its 6th step, up; 139-141 the north
 	//           stair's landing east over the lower flight; 142-144 the lower flight from the wing, west; 145-147
 	//           the north stair's head north down the upper flight
+	//   fire    (the fire doors' hang and release buttons, 2026-11-29: after the stairs') each THEN, NOW untaken, NOW
+	//           taken and THEN with every fire door shut (the fifth state, mask THEN_SHUT, shot last): 148-151 D3 from
+	//           B; 152-155 D3 from C; 156-158 B's button close (THEN lit, NOW dead, THEN red); 159-162 FW1 from A;
+	//           163-166 DUa from U1 (the gallery); 167-170 HS from the duct's south landing; 171-174 DN from the
+	//           night room
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -636,14 +788,28 @@ class OpenDoorTest : EventHandler
 		-96, -3900, 90, -12, 7,      // W3's stair from its 6th step, up: its west wall, its side over the hall
 		-96, -1056, 0, -20, 7,       // the north stair's landing east, up: the lower flight under its wall
 		400, -1056, 180, 0, 7,       // the north stair's lower flight from the wing (THEN steps, NOW flat)
-		-96, -1450, 90, 6, 7         // the north stair's head north down the upper flight
+		-96, -1450, 90, 6, 7,        // the north stair's head north down the upper flight
+		// the fire doors' hang and release buttons (2026-11-29: after the stairs'); mask 1024 (THEN_SHUT): THEN with
+		// every fire door shut
+		-1250, -4480, 62, -6, 1031,  // D3 from B: the leaf hung in the opening, the button on B's north wall
+		-900, -4300, 163, 0, 1031,   // D3 from C: the same from its other face
+		-1184, -4290, 90, 0, 1027,   // B's button close: lit green, NOW dead, red
+		-1140, -6060, 175, -12, 1031, // FW1 from A: a wing's door, across the corridor
+		-60, -3200, 108, 0, 1031,    // DUa from U1: the gallery's (its ceiling 160)
+		2350, -4040, 225, 0, 1031,   // HS from the duct's south landing: the hatch (16 hung), its button on the end wall
+		400, 2150, 275, 0, 1031      // DN from the night room: its button on the night room's wall
 	};
+	const THEN_SHUT = 1024;
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
-	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken" };
+	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut" };
 	AjarTourCam25 tourCam;
 	void TourState(int st, int far)
 	{
-		for (int k = 0; k < FIRES.Size(); k++) Door(FIRES[k], st == 1 || st == 3 ? 0 : 1);
+		for (int k = 0; k < FIRES.Size(); k++)
+		{
+			Door(FIRES[k], st == 1 || st == 3 || st == 4 ? 0 : 1);
+			th.Snap(Cause(FIRES[k]));          // the leaves THEN at once too (THEN shut: shot before they were down)
+		}
 		lk.forced = st == 2 ? 0x7FFFFFE : st == 3 ? 1 << far : 0;
 		Settle();
 	}
@@ -656,13 +822,13 @@ class OpenDoorTest : EventHandler
 		for (int v = 0; v * 5 < PLACES5.Size(); v++)
 		{
 			int mask = int(PLACES5[v * 5 + 4]);
-			for (int st = 0; st < 4; st++)
+			for (int st = 0; st < 5; st++)
 			{
-				if (!(mask & (1 << st))) continue;
+				if (!(mask & (st == 4 ? THEN_SHUT : 1 << st))) continue;
 				k++;
 				if (k - 1 != i) continue;
-				TourState(st, mask >> 4);
-				double x = PLACES5[v * 5] + (st == 0 ? OFF : 0), y = PLACES5[v * 5 + 1];
+				TourState(st, (mask >> 4) & 63);
+				double x = PLACES5[v * 5] + (st == 0 || st == 4 ? OFF : 0), y = PLACES5[v * 5 + 1];
 				if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
 				tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
 				tourCam.angle = PLACES5[v * 5 + 2];

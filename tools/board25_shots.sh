@@ -1,6 +1,6 @@
 #!/bin/bash
 # MAP25's look board (tools/look25.py): photographs the tour (MAP=MAP25 MODE=5, src/zscript/map25.zs Views,
-# tools/smoke_MAP25_5.cfg, _5b.cfg and _5c.cfg: two shots a view, 148 views; the console cuts a line of more than
+# tools/smoke_MAP25_5.cfg, _5b.cfg, _5c.cfg and _5d.cfg: two shots a view, 175 views; the console cuts a line of more than
 # about 4000 characters, so each file runs the next; a camera of its own, -nomonsters, each place THEN, NOW untaken, NOW
 # taken) of a built package into build/board25/look<n>/view_NN.jpg, a contact sheet build/board25/sheet_look<n>.jpg,
 # the look's own textures and sprites (the Institute's pictures AJ5Q, the pieces' aliases AJ5U, the things AJ5Z) in
