@@ -21,8 +21,16 @@ How a place is detailed (the parts' tables: tools/detail33_p1.py, detail33_p2.py
   AFTER = [fn(S, X)]                       run once the map is built and before its checks: new sectors beyond the
                                            walls (niches, bays, rims), splits of plain sectors (corridors), 3D floors,
                                            mid-texture lines, decoration things (X is a Ctx).
+  DRESS = [fn(S, L, X)]                    run inside power33.apply once every sector is dressed (L: its Look):
+                                           faces that need the look (L.faces), and the like.
 A feat's change dict may carry notes (d_<name>, never written to the map; udmf.Map.sector) that tell dress() what
-to wear; see NOTES below.
+to wear; see NOTES below. The vocabulary: corridor() (ribs, a pipe run, lamp niches, a runner), lift() (a strip
+along a yard's wall whose sky is higher: the wall drawn up into a roofline, slot YL), bays(), mound() (finer tiers
+of coal inside a heap's first), insert_crossings() (for natural(): feats that cross), ngon(); on the Ctx:
+recess() (a niche or bay behind a wall, only where free() finds the plan behind it empty), split(), deck() (a 3D
+floor), face_on(), sprite(), and X.mids (mid-texture lines, set by power33's line hook, not as line properties).
+A new wall or flat slot goes in tools/gfx_detail33.py (SLOTS/FLATS and a painter, for every look).
+Every change must keep tools/detail33_compare.py passing (plain.pk3 with AJAR_DETAIL=0 against the detail's).
 """
 import math
 import os
