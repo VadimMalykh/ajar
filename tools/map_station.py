@@ -108,10 +108,12 @@ import ajarmap
 import ajartime
 import ajarthird
 import budget
+import detail33 as D            # the detail pass (AJAR_DETAIL; tools/detail33.py): D.place() hooks below, D.after()
 from ajarmap import BLUE, VIOLET, PINK, far_id
 from udmf import Map, rect, MONSTERS
 
 m = Map()
+M = sys.modules[__name__]       # (what the detail pass's hooks are handed: this map as built so far)
 
 # --- heights, tags, colours -----------------------------------------------------------
 G, RF, CAT = 0, -128, 128       # the ground; the turbine hall's floor; the boiler house's catwalk and the pump room
@@ -774,8 +776,8 @@ def three(a, b, out, floor, **look):
 # =====================================================================================
 # --- S, the gatehouse: the start; box 2 and box 3 look into it from the south ---------
 S_BOX = (0, 2560, 768, 3200)
-area(S_BOX, [((96, 2976, 352, 3040), dict(floor=40, side="AJWOOD")),          # the gatekeeper's counter
-             ((96, 3040, 128, 3136), dict(floor=40, side="AJWOOD"))],
+area(S_BOX, D.place("S", M, [((96, 2976, 352, 3040), dict(floor=40, side="AJWOOD")),          # the gatekeeper's counter
+                             ((96, 3040, 128, 3136), dict(floor=40, side="AJWOOD"))]),
      holes=[(224, 2752, 288, 2816), (480, 2752, 544, 2816)],                   # two pillars
      ceil=192, light=200, color=Y_ROOM)
 m.thing(384, 2640, 1, angle=90)
@@ -812,6 +814,7 @@ YBANKS = [bank(21, [(256, 4600), (256, 3712), (340, 3712)],                     
                [(0, 0), (30, 50), (82, 60), (200, 60), (330, 58), (400, 95), (460, 50), (487, 0)], ground=G,
                heights=(40, 88), gaps=((30, 40),))]
 yfeat += [(t, dict(floor=G + h, **COALY)) for b in YBANKS for h, ts in zip((40, 88, 136), b) for t in ts]
+yfeat = D.place("coalyard", M, yfeat)
 natural(YARD_BOX, yfeat, ceil=SKY, ctex="F_SKY1", light=210, wall="AJBRICK", color=Y_ROOM, id=YARD)
 ajarthird.hall(m, 400, 3740, H_YARD, 1, YARD, YLOB)
 ajarthird.lock(m, 512, 3640, H_YARD, YOUT, YIN, YLOB)
@@ -850,6 +853,7 @@ bfeat = [(CATWALK, dict(floor=CAT, color=Y_WAY))]
 for b in BOILERS:
     bfeat.append((b, dict(floor=288, side="AJBOLT", ftex="AJTRIMF", color=STEELC)))
     bfeat.append(((b[0] + 32, b[1] - 32, b[2] - 32, b[1]), dict(floor=16, side="AJBRICK", color=0xB0A090)))  # its firing step
+bfeat = D.place("boiler", M, bfeat)
 area(BOIL_BOX, bfeat, holes=[(FRAME_B[0], 4224, FRAME_B[1], 4288), (2048, 4352, 2080, 4480)],     # (the lobby's end)
      ceil=384, light=172, wall="AJBRICK", color=Y_ROOM, id=BOIL)
 ajarmap.recess(m, (FRAME_B[0], 4224), (FRAME_B[1], 4224), (0, 1), G, F_BLUE, far_id(BLUE), color=Y_WAY, tag=BOIL)
@@ -882,7 +886,7 @@ items(2049, (3000, 4930))
 
 # --- the ash tunnel (from the boiler house floor) and the cache at its end (the
 # secret of part 1): frame 104 there takes BLUE back to the catwalk, a short cut ----
-area((3600, 3840, 4352, 3968), [((3600, 3840, 4352, 3872), dict(ceil=80)), ((3600, 3936, 4352, 3968), dict(ceil=80))],
+area((3600, 3840, 4352, 3968), D.place("ash", M, [((3600, 3840, 4352, 3872), dict(ceil=80)), ((3600, 3936, 4352, 3968), dict(ceil=80))]),
      ceil=104, light=112, color=Y_WAY, ftex="AJPIT")
 mon(3002, [(3760, 3904), (4000, 3904)], angle=180)
 mon(58, [(3880, 3904), (4120, 3904), (4260, 3904)], angle=180)
@@ -898,7 +902,7 @@ items(2048, (4550, 3820))
 # --- the pump room, 128 up, from the catwalk -------------------------------------------
 PUMP1 = (3600, 4352, 4608, 4992)
 PUMPS1 = [(3776, 4480, 3904, 4608), (4160, 4480, 4288, 4608), (3776, 4736, 3904, 4864), (4160, 4736, 4288, 4864)]
-area(PUMP1, [(ajarmap.octagon(*p, 40), dict(floor=CAT + 72, side="AJBOLT", color=STEELC)) for p in PUMPS1],
+area(PUMP1, D.place("pump", M, [(ajarmap.octagon(*p, 40), dict(floor=CAT + 72, side="AJBOLT", color=STEELC)) for p in PUMPS1]),
      floor=CAT, ceil=CAT + 192, light=176, color=Y_ROOM)
 mon(3002, [(3700, 4420), (4040, 4680), (4480, 4900)], angle=180)
 mon(58, [(3700, 4700), (4040, 4420), (4400, 4420), (4040, 4920)], angle=180)
@@ -930,6 +934,7 @@ SBANKS = [(bank(31, [(4864, 4480), (4864, 3872)], [(0, 0), (70, 170), (250, 300)
                 heights=(96, 144, 192), gaps=((100, 124), (48, 64))), (96, 144, 192))]
 sfeat = [(t, dict(floor=G + h, **(dict(side="AJBRICK", ftex="AJTRIMF") if h == 96 else EARTH)))
          for b, hs in SBANKS for h, ts in zip(hs, b) for t in ts]
+sfeat = D.place("stack", M, sfeat)
 natural(STACK, sfeat, holes=[CHIMNEY], ceil=SKY, ctex="F_SKY1", light=204, wall="AJBRICK", color=Y_ROOM)
 put(3003, [(5200, 4240), (5820, 4100)], G, angle=180)
 put(64, [(5504, 3800)], G, angle=90, skill=3)               # the arch-vile, on the higher difficulties
@@ -986,7 +991,7 @@ rfeat = [(c, dict(floor=RF + CASING_H, side="AJBOLT", ftex="AJTRIMF", color=STEE
 rfeat.append((SPIDER_PIT, dict(floor=RF - PIT_SPIDER, ftex="AJPIT", light=150)))
 rfeat += [(c, dict(floor=RF - PIT_COND, ftex="AJPIT", light=150)) for c in CONDENSERS]
 rfeat += [(b, dict(floor=RF + BAY_H, side="AJBRICK", ftex="AJTRIMF")) for b in BAYS]
-area(R_BOX, rfeat, floor=RF, ceil=384, light=168, color=HALLC, id=RT)
+area(R_BOX, D.place("R", M, rfeat), floor=RF, ceil=384, light=168, color=HALLC, id=RT)
 for x1, y1, x2, y2 in [SPIDER_PIT] + CONDENSERS:              # the pits: railings nothing passes
     for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
         railing(a, b)
@@ -1104,7 +1109,7 @@ items(2011, (960, 2640))
 
 # --- the gallery: windows onto the coal yard and the boiler house's floor --------------
 GALLERY = (896, 3520, 3840, 3696)
-area(GALLERY, [((896 + 192 * i, 3520, 896 + 192 * i + 64, 3552), dict(ceil=128)) for i in range(15)],
+area(GALLERY, D.place("gallery", M, [((896 + 192 * i, 3520, 896 + 192 * i + 64, 3552), dict(ceil=128)) for i in range(15)]),
      ceil=160, light=176, color=G_ROOM)
 for a, b in (((960, 3712), (1344, 3712)), ((1472, 3712), (1856, 3712)), ((2112, 3712), (2560, 3712))):
     ajartime.glass(m, a, b, (0, -1), G, top=128)
@@ -1148,7 +1153,7 @@ BENCHES = [(2944, 2432, 3200, 2496), (3328, 2432, 3584, 2496), (2944, 2752, 3200
 LATHES = [(3072, 2560, 3200, 2688), (3456, 2560, 3584, 2688)]
 wfeat = [(b, dict(floor=40, side="AJWOOD", ftex="AJTRIMF")) for b in BENCHES]
 wfeat += [(b, dict(floor=72, side="AJBOLT", color=STEELC)) for b in LATHES]
-area(WORK_BOX, wfeat, ceil=256, light=184, color=G_ROOM, id=WORK)
+area(WORK_BOX, D.place("workshop", M, wfeat), ceil=256, light=184, color=G_ROOM, id=WORK)
 ajarthird.hall(m, 2740, 3020, H_WORK, 2, WORK, WLOB)
 ajarthird.lock(m, 2848, 3160, H_WORK, WOUT, WIN_, WLOB)
 ARMOURY = (2368, 2240, 2688, 2496)
@@ -1283,7 +1288,7 @@ YBANKS2 = [bank(71, [(YX1, YY2 - 64), (YX1, 3024)],                      # the w
                 [(0, 0), (60, 80), (200, 96), (360, 70), (480, 90), (560, 0)], ground=FLOOR2, heights=(40, 88),
                 gaps=((30, 40),), avoid=PIPES)]
 yfeat2 += [(t, dict(floor=FLOOR2 + h, id=YPLACE, **EARTHY)) for b in YBANKS2 for h, ts in zip((40, 88), b) for t in ts]
-FLOOR_SECS = natural(FLOOR_OUT, yfeat2, floor=FLOOR2, light=206, wall="AJBRICK", color=YCOL, id=L2, **YSKY)
+FLOOR_SECS = natural(FLOOR_OUT, D.place("yardfloor", M, yfeat2), floor=FLOOR2, light=206, wall="AJBRICK", color=YCOL, id=L2, **YSKY)
 # the rims: the north ledge's and the terrace's fronts, the south ledge's (the corner piece is walled to the north)
 ajarthird.rim(m, (YX1, YY2), (YX2, YY2))
 ajarthird.rim(m, (YX2, TERRACE[1]), (YX2, YY2))
@@ -1435,9 +1440,9 @@ opening((256, 2304), (128, 2304), (0, -1), G, R_WAY)
 items(2023, (272, 2400))
 # --- the cable tunnel: low and dark, trays of cable along its walls ----------------------
 TUN = [(128, 1984, 256, 2288), (256, 1984, 1280, 2112)]
-area(TUN[0], [((128, 1984, 152, 2288), dict(ceil=72)), ((232, 1984, 256, 2288), dict(ceil=72))],
+area(TUN[0], D.place("tunnel0", M, [((128, 1984, 152, 2288), dict(ceil=72)), ((232, 1984, 256, 2288), dict(ceil=72))]),
      ceil=96, light=112, color=R_WAY, ftex="AJPIT")
-area(TUN[1], [((256, 1984, 1280, 2008), dict(ceil=72)), ((256, 2088, 1280, 2112), dict(ceil=72))],
+area(TUN[1], D.place("tunnel1", M, [((256, 1984, 1280, 2008), dict(ceil=72)), ((256, 2088, 1280, 2112), dict(ceil=72))]),
      ceil=96, light=112, color=R_WAY, ftex="AJPIT")
 mon(58, [(192, 2100), (500, 2048), (760, 2048), (1000, 2048), (1170, 2030), (640, 2060)], angle=180)
 mon(3001, [(420, 2048), (880, 2048), (1100, 2048), (1240, 2040)], angle=180)
@@ -1468,7 +1473,7 @@ WBANKS = [bank(41, [(2560, 2112), (1560, 2112)], [(0, 0), (60, 150), (110, 80), 
                avoid=PLINTHS),
           bank(43, [(2816, 1590), (2816, 1860)], [(0, 0), (60, 140), (150, 170), (220, 110), (270, 0)], ground=G, avoid=PLINTHS)]
 sfeat += [(t, dict(floor=G + h, **GRAVEL)) for b in WBANKS for h, ts in zip((40, 88, 136), b) for t in ts]
-natural(SW, sfeat, ceil=SKY, ctex="F_SKY1", light=200, wall="AJBRICK", color=R_ROOM)
+natural(SW, D.place("switchyard", M, sfeat), ceil=SKY, ctex="F_SKY1", light=200, wall="AJBRICK", color=R_ROOM)
 ajarmap.door(m, PINK, 1400, 1860, angle=0)
 ajarmap.recess(m, (2816, 1408), (2816, 1472), (1, 0), G, F_PINK, far_id(PINK), color=R_WAY)
 # the relay room's shutter, which does not open
@@ -1498,7 +1503,7 @@ items(2012, (2860, 1030))
 # --- the relay room: PINK's far side; a window onto the workshop; the doorway south to the pond ---
 RELAY = (2944, 1792, 3584, 2160)
 CABINETS = [(3072, 1792, 3328, 1840)]
-area(RELAY, [(c, dict(floor=96, side="AJBOLT", ftex="AJTRIMF", color=STEELC)) for c in CABINETS],
+area(RELAY, D.place("relay", M, [(c, dict(floor=96, side="AJBOLT", ftex="AJTRIMF", color=STEELC)) for c in CABINETS]),
      ceil=192, light=168, color=R_ROOM)
 ajarmap.recess(m, (2944, 1856), (2944, 1920), (-1, 0), G, far_id(PINK), F_PINK, far_colour=PINK)
 ajartime.glass(m, (3008, 2176), (3520, 2176), (0, -1), G)          # onto the workshop (from its side)
@@ -1545,7 +1550,7 @@ pfeat = [(t, dict(floor=PG + h, **(dict(side="AJBRICK", ftex="AJTRIMF", color=0x
          for b, hs in PBANKS for h, ts in zip(hs, b) for t in ts]
 pfeat.append((POND_WATER, dict(floor=PW, ftex="FWATER1", side="AJBRICK", color=None, light=190)))
 pfeat += [(isl, dict(floor=ISLE, **MUD)) for isl in ISLANDS]
-natural(POND, pfeat, floor=PG, ceil=SKY, ctex="F_SKY1", light=204, wall="AJBRICK", color=R_ROOM)
+natural(POND, D.place("pond", M, pfeat), floor=PG, ceil=SKY, ctex="F_SKY1", light=204, wall="AJBRICK", color=R_ROOM)
 # the outfall: a channel east, 16 over the dry ground, and a drop of 56 into the tower
 CHANNEL = (4416, 960, 4544, 1088)
 m.sector(rect(*CHANNEL), floor=-8, ceil=SKY, ctex="F_SKY1", light=200, wall="AJBRICK", ftex="AJTRIMF", color=R_WAY)
@@ -1610,7 +1615,7 @@ tfeat = [(ledge_piece(a), dict(floor=TF + 96, side="AJBRICK", ftex="AJTRIMF")) f
 BASIN = ngon(TC[0], TC[1], 176, 24)
 tfeat.append((BASIN, dict(floor=TF - 16, ftex="FWATER1", color=None, light=190)))
 PILLARS = [ajarmap.octagon(x - 32, y - 32, x + 32, y + 32, 19) for x, y in (tower_at(384, 22.5 + 45 * k) for k in range(8))]
-natural(TOWER_OUT, tfeat, holes=PILLARS, floor=TF, ceil=SKY, ctex="F_SKY1", light=196, wall="AJBRICK", color=R_ROOM,
+natural(TOWER_OUT, D.place("tower", M, tfeat), holes=PILLARS, floor=TF, ceil=SKY, ctex="F_SKY1", light=196, wall="AJBRICK", color=R_ROOM,
         id=TOWER)
 no_monsters((4544, 960), (4544, 1088))
 ajarthird.hall(m, 4620, 1024, H_TOWER, 3, TOWER)
@@ -1648,7 +1653,7 @@ ajarmap.stairs(m, (4880, 1856), (4880, 1984), (1, 0), TF, RF - TF, steps=8, dept
 
 # --- the duct along R's south wall, behind glass -------------------------------------------
 DUCT = (5056, 1856, 7040, 2032)
-area(DUCT, [((5056 + 256 * i, 1856, 5056 + 256 * i + 32, 1888), dict(ceil=RF + 96)) for i in range(8)],
+area(DUCT, D.place("duct", M, [((5056 + 256 * i, 1856, 5056 + 256 * i + 32, 1888), dict(ceil=RF + 96)) for i in range(8)]),
      floor=RF, ceil=RF + 128, light=140, color=R_ROOM)
 DUCT_WINDOWS = [(5120, 5344), (5504, 5984), (6144, 6592), (6752, 7008)]
 for x1, x2 in DUCT_WINDOWS:
@@ -1819,6 +1824,10 @@ for x, y in VENTS:
 ajarthird.last(m, 9040, 2860, LASTT, gate=ALARM, stagger=60)
 
 ajarthird.third(m, 9040, 2900, EXIT, OUT, (-1264, 0, 9400, 5400))      # (its middle on the yard's floor)
+
+# THE DETAIL (tools/detail33.py; AJAR_DETAIL=0, or AJAR_POWER=0, leaves it out): what goes beyond the walls, over
+# the floors and on them as sprites, once everything that plays is in place and before the checks below
+D.after(M)
 
 # =====================================================================================
 # CHECKS

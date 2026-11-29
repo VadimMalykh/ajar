@@ -36,17 +36,20 @@ class Map:
         self.chunks = []       # UDMF records put in whole: see textmap()
 
     def sector(self, poly, floor=0, ceil=192, light=200, wall="AJWALL",
-               ftex="AJFLOOR", ctex="AJCEIL", color=None, side=None, id=0, special=0, raw=None, lift=0):
+               ftex="AJFLOOR", ctex="AJCEIL", color=None, side=None, id=0, special=0, raw=None, lift=0, **notes):
         """`wall` is what the sector's own walls show; `side` (default: the
         same) is what a step up to it shows, e.g. the side of a bed. `raw` is
         a dict of further UDMF sector properties (lightfloor and the like).
         `lift` says the ceiling is that much higher than the room's (a strip
         of lights): walls hung from the ceiling are then drawn that much
-        lower, so that they stay in line with the rest of the room's."""
+        lower, so that they stay in line with the rest of the room's.
+        `notes`: d_<name>=value, kept with the sector for a later pass (MAP33's
+        detail, tools/detail33.py) and never written to the map."""
+        assert all(k.startswith("d_") for k in notes), notes
         self.polys.append(_clockwise([tuple(p) for p in poly]))
         self.sectors.append(dict(floor=floor, ceil=ceil, light=light, wall=wall,
                                  ftex=ftex, ctex=ctex, color=color, side=side or wall,
-                                 id=id, special=special, raw=raw or {}, lift=lift))
+                                 id=id, special=special, raw=raw or {}, lift=lift, **notes))
         return len(self.sectors) - 1
 
     def line(self, a, b, **props):

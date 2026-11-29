@@ -419,6 +419,8 @@ def apply(S, n):
             L.use("yards" if s["ctex"] == SKY else PART_GROUP[p])
             dress(i, wall=W("CO", F=s["floor"], part=p, top=s["ceil"]), side=riser(i),
                   ftex=F_("TZ"), ctex=SKY if s["ctex"] == SKY else F_("PK"), tint=None, way=True, role="way")
+    import detail33                         # the detail pass's own pieces (AJAR_DETAIL; nothing when it is off)
+    detail33.dress(S, L, ROLE, LOOKOF)
     LEFT = [i for i, s in enumerate(secs) if i not in KEEP and i not in ROLE]
     assert not LEFT, ("sectors the look does not dress", [(i, bbox(i), secs[i]["wall"], secs[i]["color"]) for i in LEFT[:12]])
 
@@ -460,6 +462,20 @@ def make_hook(S, L, OPEN, GLASS, WAYS, BAYS, ROLE, LOOKOF):
     for fc in L.faces:
         index.setdefault(_line_key(fc["P0"], fc["P1"]), []).append(fc)
     over = OPEN | GLASS | BAYS
+    niches, uppers = getattr(L, "niches", ()), getattr(L, "uppers", {})     # (the detail pass's: detail33.dress)
+    mid_lines = getattr(L, "mid_lines", ())
+
+    def mid_line(a, b):
+        for p0, p1, name in mid_lines:
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            ok = True
+            for v in (a, b):
+                px, py = v[0] - p0[0], v[1] - p0[1]
+                t = (px * dx + py * dy) / (dx * dx + dy * dy)
+                ok = ok and dx * py - dy * px == 0 and 0 <= t <= 1
+            if ok:
+                return name
+        return None
 
     def find(p, q, part):
         for fc in index.get(_line_key(p, q), ()):
@@ -481,12 +497,24 @@ def make_hook(S, L, OPEN, GLASS, WAYS, BAYS, ROLE, LOOKOF):
         both = [(sides[ld["sidefront"]], si, other, a, b)]
         if other is not None:
             both.append((sides[ld["sideback"]], other, si, b, a))
+            if mid_lines and given["mid"] is None:
+                name = mid_line(a, b)
+                if name:                                   # a truss (detail33): on both sides
+                    for sd, *_ in both:
+                        sd["texturemiddle"] = name
         for sd, f, o, p, q in both:
             F, B = secs[f], (secs[o] if o is not None else None)
             if B is not None and given["upper"] is None and F["ceil"] > B["ceil"] and f not in over:
                 # the room's own wall over a doorway, a window, a bay, a way
                 if o in over or (o in WAYS and f not in WAYS):
                     sd["texturetop"] = F["wall"]
+            if B is not None and o in niches and f not in niches:   # a niche: the room's own wall over and under it
+                if given["upper"] is None and F["ceil"] > B["ceil"]:
+                    sd["texturetop"] = F["wall"]
+                if given["lower"] is None and F["floor"] < B["floor"]:
+                    sd["texturebottom"] = F["wall"]
+            if B is not None and given["upper"] is None and F["ceil"] > B["ceil"] and o in uppers:
+                sd["texturetop"] = uppers[o]               # a rib's, a beam's, a pipe's face
             if B is not None and given["lower"] is None and o in OPEN and f not in OPEN:
                 sd["texturebottom"] = F["side"]
             if B is not None and F["floor"] < B["floor"] and given["lower"] is None:
