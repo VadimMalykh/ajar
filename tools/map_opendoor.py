@@ -75,7 +75,7 @@ E4_BOX = (1280, -2344, 2240, -1544)
 ST_BOX, ST_CLOSET = (300, -832, 1004, -132), (524, -84, 780, 220)
 NS_BOXES = ((-16, -1760, 672, -1136), (224, -1136, 672, -992))     # the north stair's wing (the lower flight apart)
 # the stairs and the gallery, in the strip x -160..-32 up the court's west side
-W3_FOOT = -4192                     # W3's stair: its foot (64), 16 steps of 32 to the landing (128), DU1
+W3_FOOT = -4192                     # W3's stair: its foot (64 long), 16 steps (32 long, 16 up) to the landing (256), DU1
 W3_LANDING = (-3616, -3488)
 U_Y = [-3472, -2996, -2980, -2504, -2488, -2012, -1996, -1520]      # U1..U4: south, north ends (doors between)
 NS_HEAD = (-1504, -1376)            # DU2 south of it; the upper flight 8 of 32 down north to the landing at 128
@@ -121,7 +121,7 @@ COURT_WINDOWS = [
     (P.U1, ("x", -32), -3408, -3012, (1, 0), UP, 64, 64),
     (P.U2, ("x", -32), -2964, -2520, (1, 0), UP, 64, 64),
     (P.U3, ("x", -32), -2472, -2028, (1, 0), UP, 64, 64),
-    (P.U4, ("x", -32), -1980, -1792, (1, 0), UP, 64, 64),
+    (P.U4, ("x", -32), -1980, -1792, (1, 0), UP, 64, 48),       # (U4's court side is short: piers of 48)
 ]
 # windows to the sky in the outer walls of A, B and C: (region, a, b, out)
 SKY_WINDOWS = [
@@ -657,7 +657,7 @@ class Level:
         t.sector([off(a, 8), off(b, 8), off(b, 12), off(a, 12)], floor=SILL, ceil=HEAD, light=255, wall=CO,
                  ftex="F_SKY1", ctex="F_SKY1")
         t.line(off(a, 12), off(b, 12), special=9)                          # Line_Horizon
-        t.line(a, b, mid="AJWIN", midboth=True, blocking=True)
+        t.line(a, b, mid="AJWIN", midboth=True, blocking=True, dontpegbottom=True, dontpegtop=True)
 
     def court(self):
         """The court: open to the sky (COURT_CEIL), floor 0, never entered, of no region (always the institute's), at
@@ -715,6 +715,7 @@ class Level:
                  now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
         t.line(off(a, 8), off(b, 8), mid="AJGLAS", midboth=True, blocking=True, blockhitscan=True,
                blockprojectiles=True, blocksight=True, blocksound=True)
+        t.line(a, b, dontpegbottom=True, dontpegtop=True)            # the sill's face and the head's: as the wall runs
 
     def yellow_door(self, a, b):
         """NOW a Doom door across the passage, Entryway's yellow card's (131), in the source (always Doom's); THEN

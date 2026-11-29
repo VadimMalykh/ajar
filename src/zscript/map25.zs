@@ -485,7 +485,7 @@ class OpenDoorTest : EventHandler
 		-416, -6948, 270, 0, 7,      // the lodge
 		// spine
 		-1200, -6608, 90, 0, 7,      // the long view: A north from D1
-		-1146, -6432, 180, 0, 7,     // A's letter
+		-1146, -6432, 180, -30, 7,   // A's letter (high on the wall)
 		-1200, -6400, 90, 0, 6,      // A north: the direction plates
 		-1146, -4592, 180, 0, 7,     // B's newspaper
 		240, -4220, 270, 0, 7,       // D's schematic
@@ -511,10 +511,10 @@ class OpenDoorTest : EventHandler
 		620, -700, 90, 0, 7,         // the stores
 		// ways
 		150, -4160, 180, 0, 7,       // W3: the stair's foot
-		-130, -3600, 30, 0, 3,       // W3: the landing
+		-140, -3568, 0, -25, 3,      // W3: the landing
 		-96, -2648, 180, 0, 7,       // U2 west
 		-336, -2800, 90, 0, 3,       // U2's office: the notice board
-		-120, -1456, 0, 0, 3,        // the north stair's head
+		-140, -1456, 0, -25, 3,      // the north stair's head
 		500, -1060, 180, 0, 6,       // the north stair's foot
 		2362, -3696, 180, 0, 6,      // the duct
 		// end
@@ -535,12 +535,12 @@ class OpenDoorTest : EventHandler
 		2316, -3724, 270, -12, 7,    // the south stair from the crawl
 		// the court (mask 15 + 16 x the far corridor's region: shot a fourth time, every fire door shut and that
 		// region alone taken, seen from untaken)
-		888, -4300, 90, 0, 143,      // from D north across the court to G (8)
-		1230, -3360, 180, 0, 319,    // from E west to the gallery's U1 (19)
-		1230, -1900, 180, 0, 367,    // from F west to U4 (22)
-		888, -900, 270, 0, 95,       // from G south to D (5)
-		-96, -2660, 0, 0, 111,       // from the gallery east to E (6)
-		-80, -2900, 30, 20, 7        // the court from the gallery, looking down
+		848, -4232, 90, 0, 143,      // from D north across the court to G (8)
+		1160, -3320, 180, 0, 319,    // from E west to the gallery's U1 (19)
+		1160, -1780, 180, 0, 367,    // from F west to U4 (22)
+		928, -952, 270, 0, 95,       // from G south to D (5)
+		-56, -2658, 0, 0, 111,       // from the gallery east to E (6)
+		-44, -2827, 0, 25, 7         // the court from the gallery, looking down
 	};
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken" };
