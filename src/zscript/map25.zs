@@ -704,7 +704,8 @@ class OpenDoorTest : EventHandler
 	//   wells   (the light wells, 2026-11-29: after the court's) 122-124 out of B's window by D3 (y -4464..-4400)
 	//           north-east into well B's slot to its end under C (THEN, NOW untaken, NOW taken); 125-126 out of B's
 	//           window at y -4784..-4720 across the slot, up; 127-128 out of B's at y -5040..-4976 into the well's
-	//           wider part; 129-130 out of A's east window into well A; 131-132 a window to the sky in B's west wall
+	//           wider part; 129-130 out of A's east window into well A; 131-132 out of B's west window at y -5008..-4944
+	//           into the yard between B's two west offices (a window to the sky before the yards)
 	//   stairs  (the stairs' walls, 2026-11-29: after the wells') each THEN, NOW untaken, NOW taken: 133-135 W3's
 	//           stair hall north along the flight's side; 136-138 W3's stair from its 6th step, up; 139-141 the north
 	//           stair's landing east over the lower flight; 142-144 the lower flight from the wing, west; 145-147
@@ -714,6 +715,11 @@ class OpenDoorTest : EventHandler
 	//           B; 152-155 D3 from C; 156-158 B's button close (THEN lit, NOW dead, THEN red); 159-162 FW1 from A;
 	//           163-166 DUa from U1 (the gallery); 167-170 HS from the duct's south landing; 171-174 DN from the
 	//           night room
+	//   yards   (the yards outside the west and north walls, 2026-11-29: after the fire doors') each THEN and NOW
+	//           untaken: 175-176 out of A's west window into the south yard; 177-178 out of B's south-west, the same
+	//           yard; 179-180 out of B's by D3 north-west: the north yard's low walls with the sky over them; 181-182
+	//           the north yard south-west; 183-185 out of C's north windows into the yard between its offices (THEN,
+	//           NOW untaken, NOW taken); 186-187 the same, slant north-west
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -782,7 +788,7 @@ class OpenDoorTest : EventHandler
 		-1160, -4752, 0, -20, 3,     // B east across the slot: E2's side of it, up to the sky
 		-1160, -5008, 0, -10, 3,     // B's southern window: well B's wider part south of E2
 		-1160, -5648, 0, -10, 3,     // A east: well A
-		-1136, -4496, 180, -14, 3,   // B west: a window to the sky, its bars the opening's height
+		-1160, -4976, 180, -8, 3,    // B west: the yard outside between B's two west offices (was: a window to the sky)
 		// the stairs' walls (2026-11-29: after the wells')
 		64, -4000, 104, 0, 7,        // W3's stair hall north along the flight's side (x -32): under the flight
 		-96, -3900, 90, -12, 7,      // W3's stair from its 6th step, up: its west wall, its side over the hall
@@ -797,7 +803,14 @@ class OpenDoorTest : EventHandler
 		-1140, -6060, 175, -12, 1031, // FW1 from A: a wing's door, across the corridor
 		-60, -3200, 108, 0, 1031,    // DUa from U1: the gallery's (its ceiling 160)
 		2350, -4040, 225, 0, 1031,   // HS from the duct's south landing: the hatch (16 hung), its button on the end wall
-		400, 2150, 275, 0, 1031      // DN from the night room: its button on the night room's wall
+		400, 2150, 275, 0, 1031,     // DN from the night room: its button on the night room's wall
+		// the yards outside the west and north walls (2026-11-29: after the fire doors'), each THEN and NOW untaken
+		-1160, -5648, 180, -8, 3,    // A west: the yard between W1 and B's first west office, its low wall west
+		-1200, -5424, 200, 0, 3,     // B west, slant south-west: the same yard, its paving and the low wall
+		-1150, -4500, 150, -10, 3,   // B west by D3, north-west: the north yard's low walls west and north, sky over
+		-1160, -4432, 200, -8, 3,    // B west, slant south-west: the north yard, B's second west office's side
+		-688, -4250, 90, 0, 7,       // C north: the yard between C's two north offices, its paving, the low wall
+		-560, -4300, 115, -10, 3     // C north, slant north-west: the same, the west office's side, the low wall
 	};
 	const THEN_SHUT = 1024;
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
