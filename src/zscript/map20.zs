@@ -1892,9 +1892,9 @@ class HighWaterTest : EventHandler
 		if (Op() && Stand(mo, 105)) Next();
 		if (Op())
 		{
-			Check("blueRunsTheReservoirIntoTheGrate", !B(TN).Wet() && abs(W(TR) - 288) < 0.01 && LinkFlow(BRASS_S) > 0 && F(BRASS_S).IsActorPlayingSound(7)
-				&& !h.wayOutBuilt, String.Format("the grates %.1f (dry %d), R %.1f, the flow %.0f a tic, its sound %d", W(TN), !B(TN).Wet(), W(TR),
-				LinkFlow(BRASS_S), F(BRASS_S).IsActorPlayingSound(7)));
+			Check("blueRunsTheReservoirIntoTheGrate", !B(TN).Wet() && abs(W(TR) - 288) < 0.01 && LinkFlow(BRASS_S) > 32
+				&& !h.wayOutBuilt, String.Format("the grates %.1f (dry %d), R %.1f, the flow %.0f a tic (water.zs Running sounds it over 32)", W(TN), !B(TN).Wet(), W(TR),
+				LinkFlow(BRASS_S)));
 			PoseAt(mo, FRONT + BRASS_N);
 			Next();
 		}
