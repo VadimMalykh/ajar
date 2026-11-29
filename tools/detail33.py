@@ -446,7 +446,7 @@ def corridor(S, X, box, *, pipe="n", lamps=True, runner=True, ribs=True, end=16,
                         a, b, out = (wx, p), (wx, p + LAMP_W), (-1 if sd == "w" else 1, 0)
                         room = (wx - 8 * out[0], p + LAMP_W // 2)
                     n = X.recess(a, b, out, LAMP_DEEP, F + 64, F + 96, room=room, light=min(255, s["light"] + 24),
-                                 wall=("LF", {}), face=("LN", {}), ctex="LC", ftex="SP")
+                                 wall=("LF", {}), face=("LN", dict(c=F + 80)), ctex="LC", ftex="SP")
                     if n is not None:
                         break
             k += 1
@@ -460,7 +460,7 @@ def lift(box, top, kind):
     return (box, dict(ceil=top, d_lift=(top, kind)))
 
 
-def bays(S, X, a, b, out, spans, *, depth=24, plinth=40, top=None, room_in=8, faces=(), group="yards"):
+def bays(S, X, a, b, out, spans, *, depth=24, plinth=40, top=None, room_in=4, faces=(), group="yards"):
     """Wall bays in a yard's wall a-b (`out` points into the wall): for each (t1, t2) along it, the wall set back
     `depth` behind a plinth `plinth` over the floor before it (its sky at `top`, default the room's ceiling),
     where there is free plan behind. faces: for each bay (slot, params) or None on its back wall."""
@@ -486,6 +486,8 @@ def bays(S, X, a, b, out, spans, *, depth=24, plinth=40, top=None, room_in=8, fa
             continue
         f = max(fl) + plinth
         face = faces[k] if k < len(faces) else None
+        if face:                                       # (its texture by the heights it is shown at)
+            face = (face[0], dict(face[1], top=top or rs["ceil"], F=f - plinth))
         s = X.recess(p, q, out, depth, f, top or rs["ceil"], room=room, sky=rs["ctex"] == "F_SKY1",
                      side=("SF", {}), face=face, group=group, niche=False)
         if s is not None:

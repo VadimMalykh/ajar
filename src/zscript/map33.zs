@@ -1836,7 +1836,7 @@ extend class AjarTimeHandler
 		case 33: return 3420, 1984, 108, 0, 0, "picture 4, the single-line diagram";
 		case 34: return 8000, 3230, 138, 90, 0, "picture 5, the synchroscope";
 		// the detail's (tools/detail33.py)
-		case 35: return 1100, 4500, F, 90, -28, "the coal yard: the conveyor gallery from below";
+		case 35: return 1100, 4610, F, 90, -26, "the coal yard: the conveyor gallery from the bunker's wall";
 		case 36: return 1000, 3780, F, 90, -10, "the coal yard: its skyline from the south";
 		case 37: return 520, 3360, F, 146, -4, "a corridor's lamp niche close up";
 		case 38: return 5000, 3700, F, 46, -22, "the stack court: the chimney on its plinth";

@@ -191,8 +191,8 @@ def w_PP(w, look, P, kind="conduit", z=None, **_):
     w.fill(w.z0, w.bot, f)
 
 
-def w_LN(w, look, P, **_):
-    cz = (w.z0 + w.bot) / 2
+def w_LN(w, look, P, c=None, **_):
+    cz = (w.z0 + w.bot) / 2 if c is None else c      # (c: the lamp's middle, the same texture at every floor)
     w.fill(w.z0, w.bot, lambda x, z: jit(P["dark"], x // 2, z // 2, 72, 0.06))
     for x in range(w.w):
         for z in range(w.bot, w.z0 + 1):

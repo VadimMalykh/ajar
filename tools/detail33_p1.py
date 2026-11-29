@@ -143,6 +143,7 @@ def coal_after(S, X):
     # bays in the east wall between its windows, sky at the boiler house's 640
     D.bays(S, X, (1920, 3712), (1920, 4992), (1, 0), [(a - 3712, b - 3712) for a, b, _ in EAST_BAYS], top=640,
            faces=[f for _, _, f in EAST_BAYS])
+    # (no bays in the south wall: the gallery's own window bays fill the 16 behind it, from 960 to 1856)
     # the conveyor gallery and the tripper house over the bunker (their undersides 304 and 288 over the coal at 48)
     X.deck("gallery", 352, 448, ("GA", {}), "GU", "CQ", "yards")
     X.deck("tripper", 336, 448, ("GT", {}), "GU", "CQ", "yards")
@@ -153,8 +154,12 @@ def coal_after(S, X):
                                             d_floor=("KS", f))) for x, f in ((560, 760), (800, 720), (1040, 780))]
     feats.append(((1344, 5056, 1600, 5312), dict(floor=680, ceil=1000, d_wall=("HT", {}), d_side=("HT", {}),
                                                  d_floor=("KS", 680))))
-    S.natural(rim, feats, floor=424, ceil=470, ctex="F_SKY1", light=200, wall="AJWALL", color=None,
-              d_group="yards", d_wallfrom=(1000, 4960))
+    # (a sky lower than a silo's top cuts it off at that height, as GZDoom draws a step up no higher than the
+    # ceiling before it: so the rim's sky is at 1000 from the wall to the silos' and the tower's middles, and 470
+    # round that, where its walls are, so that no wall of the rim's stands higher than the yard sees)
+    band = ((400, 4992, 1700, 5184), dict(ceil=1000))
+    S.natural(rim, D.insert_crossings([band] + feats), floor=424, ceil=470, ctex="F_SKY1", light=200,
+              wall="AJWALL", color=None, d_group="yards", d_wallfrom=(1000, 4960))
     S.m.line((256, 4992), (1920, 4992), blocking=True, blockmonsters=True)       # (nothing goes over: 24 high)
     # the rail gate: a face on the west wall (the bank lies against its foot)
     X.face_on((256, RAIL_GATE[0]), (256, RAIL_GATE[1]), (-1, 0), ("RG", {}), "yards")
@@ -217,7 +222,7 @@ def ash_after(S, X):
         side = k % 2
         y, out = (3840, (0, -1)) if side == 0 else (3968, (0, 1))
         X.recess((x, y), (x + 32, y), out, 8, 40, 72, room=(x + 16, y - 8 * out[1]), light=150,
-                 wall=("LF", {}), face=("LN", dict(z=72)), ctex="LC", ftex="SP")
+                 wall=("LF", {}), face=("LN", dict(c=56)), ctex="LC", ftex="SP")
         k += 1
     # the cache's shelves
     for a, b, out in (((4384, 4032), (4512, 4032), (0, 1)), ((4448, 3776), (4576, 3776), (0, -1))):
