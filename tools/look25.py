@@ -225,16 +225,24 @@ def places():
             else:
                 y = box[1] if o[1] < 0 else box[3]
                 pic(r, (cx - 64, y), (cx + 64, y), o, kind, **({"n": k + 1} if kind != "noticeboard" else {}))
-    # THEN's anteroom (where Entryway is NOW): the experiment's notice and calendar, the machine's schematic, the
-    # machine hall's doors shut and the cables out from under them to the throat
+    # THEN's anteroom (where Entryway is NOW): the experiment's notice (TODAY) and calendar (the 15th) on the way to
+    # the passage, the machine's schematic; the cables from the machine hall's doors in the passage (since part B of
+    # the second version, 2026-11-30: the real doors, tools/map_opendoor_machine.py, where the picture of them hung
+    # on the west wall before) along the passage's east side, into the anteroom by the mouth's east corner, down its
+    # east wall and along its south wall to the throat
     ax0, ay0, ax1, ay1 = ANTEROOM
     pic(None, (64, ay1), (128, ay1), (0, 1), "notice", times="T")
     pic(None, (128, ay1), (192, ay1), (0, 1), "calendar", times="T")
-    pic(None, (ax1, 1088), (ax1, 1216), (1, 0), "schematic", times="T")
-    pic(None, (ax0, 1280), (ax0, 1152), (-1, 0), "mdoors", times="T")
-    for k, (ya, yb) in enumerate(((1152, 1024), (1024, 896), (896, 768), (768, 704))):
-        pic(None, (ax0, ya), (ax0, yb), (-1, 0), "trunk", times="T", door=False)
-    pic(None, (ax0, ay0), (-128, ay0), (0, -1), "trunk", times="T", door="L", plate=("FROM THE", "MACHINE"))
+    pic(None, (ax0, 1280), (ax0, 1152), (-1, 0), "schematic", times="T")
+    pic(None, (416, 1760), (416, 1728), (1, 0), "trunk", times="T", door="L")        # from the doors (their south jamb)
+    pic(None, (416, 1728), (384, 1728), (0, -1), "trunk", times="T", door=False)
+    pic(None, (384, 1728), (384, 1664), (1, 0), "trunk", times="T", door=False)
+    pic(None, (384, ay1), (ax1, ay1), (0, 1), "trunk", times="T", door=False)
+    for ya in range(1664, 704, -128):
+        pic(None, (ax1, ya), (ax1, max(704, ya - 128)), (1, 0), "trunk", times="T", door=False)
+    for xa in range(448, 0, -128):
+        pic(None, (xa, ay0), (max(0, xa - 128), ay0), (0, -1), "trunk", times="T", door=False)
+    pic(None, (0, ay0), (-64, ay0), (0, -1), "trunk", times="T", door="R", plate=("FROM THE", "MACHINE"))
     return out
 
 

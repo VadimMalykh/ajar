@@ -15,6 +15,11 @@
 //   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
 //   8 the fire doors shown and heard: hung open at both times, the release buttons THEN and dead NOW, their lamps,
 //     the sounds by count (leak.zs FireSounds; -nosound), Doom's own door NOW
+//  10 the ledger and the machine (ledger25.zs, LedgerTest): the hall's door bolted from the passage, BLUE refused at
+//     the brass frame while the clocked door is owed, the clocked door hung in the machine THEN (it runs, it cannot be
+//     taken), through it NOW the last fight in its waves, the door drawn from inside, then BLUE: the way out
+// The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 150 NOW, 170 THEN; step E of MODE=1
+// (Experiment) between steps 6 and 7; its views at the end of the tour (MachineViews).
 
 class OpenDoorTest : EventHandler
 {
@@ -155,6 +160,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 6) DoomMusic(mo);
 		else if (mode == 7) SaveLoad(mo);
 		else if (mode == 8) FireDoorsShown(mo);
+		else if (mode == 10) LedgerTest(mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -284,10 +290,12 @@ class OpenDoorTest : EventHandler
 		if (End(50)) WalkTo(652, 0);
 		if (End(60)) { Check("s6InCloset", mo.pos.y > -84 && RegionAt(mo) == ST, Where(mo)); blue.Used(mo); }
 		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
-		// 7. DN shut THEN; NOW the yellow door, DN by USE, BLUE in the brass frame
-		if (At()) ToThen(mo);
+		// E. the experiment (ledger25.zs): BLUE waits in 106, the clocked door into the machine THEN, the last fight NOW
+		Experiment(mo);
+		// 7. DN shut THEN (through the machine); NOW the yellow door, DN by USE, nothing owed: BLUE in the brass frame
+		if (At()) MachineThen(mo);
 		if (End(30)) { Keys(); Pose(mo, OFF + 352, 1964, 90); PressUse(mo); }
-		if (End(80)) { Check("s7DNShutThen", Setting(88) == 0, String.Format("DN %d", Setting(88))); BackNow(mo); }
+		if (End(80)) { Check("s7DNShutThen", Setting(88) == 0, String.Format("DN %d", Setting(88))); MachineNow(mo); }
 		if (End(100))
 		{
 			Keys();
@@ -810,7 +818,7 @@ class OpenDoorTest : EventHandler
 		// end
 		128, 1400, 90, 0, 1,         // THEN's anteroom north
 		200, 1152, 0, 0, 1,          // THEN's anteroom east
-		40, 1216, 180, 0, 1,         // THEN's anteroom west: the machine hall
+		40, 1216, 180, 0, 1,         // THEN's anteroom west: the schematic (the machine hall's doors: the passage's)
 		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
 		352, 1690, 90, 0, 5,         // the passage
 		// the duct (views 85-98; and 77-78 above, kept where it was for the views' numbers). Each is a point of
@@ -901,7 +909,7 @@ class OpenDoorTest : EventHandler
 				return;
 			}
 		}
-		if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", k);
+		if (i >= k) MachineViews(mo, i - k, k);         // the machine hall's (ledger25.zs), then "tour over"
 	}
 }
 

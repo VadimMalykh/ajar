@@ -25155,7 +25155,8 @@ Vadim has agreed the level's three ideas and Entryway ("MAP25: the leak follows 
 of it has been played. The name (the other: "Keep Shut") is Claude's.
 
 **One idea**: NOW, Doom has the building as far as doors were left open THEN. The first version is law 1 alone, at
-full size, with a built way out. Not in it: the loans and the ledger, the theatre and YELLOW, the machine run.
+full size, with a built way out. Not in it: the loans and the ledger, the theatre and YELLOW, the machine run (the
+machine run and the ledger came in part B of the second version, 2026-11-30: see there).
 
 ### What the labs fix
 
@@ -25243,7 +25244,9 @@ be left open.
 6. *BLUE.* W5 taken: a Doom door (red skull) to the closet where BLUE leans.
 7. *The way out is built.* The night room NOW: BLUE's far side, and the brass frame under Doom's stone. THEN:
    shut DN in the anteroom. NOW the night room is cut off from the source and is Ajar's: the frame is clear.
-   Through Entryway, the yellow door, BLUE hung in the brass frame: the room opens onto itself.
+   Through Entryway, the yellow door, BLUE hung in the brass frame: the room opens onto itself. (Since part B of
+   the second version, 2026-11-30, BLUE in the brass frame is not all the way out needs: the experiment comes
+   first, step E, and the brass frame takes BLUE only when nothing is owed; see there.)
 
 Fighting through everything is a way to play it as a Doom level, but steps 4, 5 and 7 cannot be fought: each
 needs a room that is not Doom's, or a room that is Doom's and stands apart.
@@ -26510,3 +26513,135 @@ before, the lines above; the budget and monsters unchanged (x2.83, 2.27, 2.06, 2
 MAP25 MODE=1 (TIMEOUT=900) 37 checks, MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, 0 failed each, levelExited at
 MODE=1 ("D1 THEN opened: leaf 188, setting 0"); "cause 61 set to" in no log. LEAK MODE=1 25 checks, 0 failed (the
 lab untouched). Not done: played by hand; the tour (MODE=5) not shot again.
+
+
+## MAP25, second version, part B: the experiment, and the ledger at the brass frame (2026-11-30)
+
+Vadim: "Shouldn't I launch some experiment in map25? ... And left time door in institute machine?", then "let's
+build EXPERIMENT too". On the exit: "So level exit will be through time door, not usual way-out? Not sure if it's a
+good idea. Maybe we use the same exit as in map21? It's already there?" So the way out stays BLUE in the night
+room's brass frame (MAP21's), and the experiment comes before it: the clocked door is left in the machine, for good.
+Part A (the YELLOW door's trip to the theatre, branch `map25-theatre`) is built beside it; the one join is
+`AjarLedger.TheatrePaid()` (below). Built by Claude on Opus as decided on Fable.
+
+### The machine hall (tools/map_opendoor_machine.py)
+
+MAP21's machine hall (map_longrun section 1, its numbers as a local frame), 1024 x 768, its south-west corner at
+O = (640, 1408) NOW (THEN + 6144), floor 56 (the passage's), 256 high: east of the passage north of Entryway, 64
+off the brass recess and 128 off Entryway, free THEN. Its doorway is in its west wall at local y 352..416; a
+corridor 64 wide (x 432..640, y 1760..1824) runs west to the passage's east wall (x 416), south of the yellow
+door (y 1856).
+- **THEN**: the quiet morning hall, MAP21's look (EX walls, light 176, tag 2502): the machine, its frame **170**
+  (the clocked door's alone, CLOCK_TRIM), the desk on its dais, the banks and consoles, the ducts, the clock, the
+  controls, the warning, the schematic, the apparatus; by the doorway the notice EXPERIMENT 1 TODAY AT (a quarter
+  to) KEEP CLEAR OF THE MACHINE (AJMHNT2) and the calendar at the 15th (AJMHCL2). Nobody. Its doors in the passage
+  (a sector at x 416..432, tag 2501, the MACHINE HALL face AJMHDR2) are shut while debt 1 is unpaid ("No
+  experiment while a loan is out.", AjarLedgerSay 2, tid 2512) and open (ceiling to 124 over the floor) once it is
+  paid. With the glue stub they are open from the start.
+- **NOW**: the source's, region SRC, Doom's textures by name (STARTAN3, FLOOR4_8, CEIL3_5; light 160): the machine
+  dead (its faces lit 140), its frame **150**, the desk and dais. Sealed: its door is `ajarmap.bolted` (tag 2500)
+  with the bolt on the corridor's side; from the passage USE says "Bolted on the far side." (AjarLedgerSay 1, tid
+  2511); from the corridor it opens for good.
+- The frame is `t.clock_frame(..., MACHINE=150, when=(NOW, THEN))`, under `lv.tagged(SRC)`; not in the leak's
+  frames or region join (puzzle25 FRAMES): it joins nothing but the two halls.
+- The old anteroom picture of the hall's shut doors (look25 `mdoors`) is gone: the doors are real now. The
+  schematic moved to the anteroom's west wall, and the cables "FROM THE MACHINE" run from the real doors' south
+  jamb along the passage, into the anteroom by the mouth's east corner, down its east wall and along its south wall
+  to the throat. The anteroom's notice says TODAY and the calendar the 15th too (THEN is the morning after MAP21).
+- The LOANS plate (AJMHLN, 64 x 160, a card in a brass frame on the night room's wall: LOANS / A DOOR / THEATRE /
+  LINE 6 / CLOCKED / DOOR / MACHINE / RETURN BOTH) on the night room's north wall at (384, 2272)-(448, 2272), round
+  the corner from the brass frame (the east wall beside the frame has way_home's candelabra before it). The cover's
+  reasons at the brass frame stay first (the stone over it is the leak's).
+
+### The experiment and the ledger (src/zscript/ledger25.zs)
+
+`AjarLedger` (DoomEdNum 20250, one thing in the hall NOW) and `AjarLedgerSay` (20251). Nothing acts in a level
+without an AjarLedger: `AjarHandler.UseFrame` asks `AjarLedger.Refuses` first (before ClockedRefuses), and
+AjarAmbush cause 68 waits for `AjarLedger.Arrived()`, both false without one. `way_home` is untouched.
+- **Debt 1**, a door to the Theatre's lighting booth (line 6): `static bool TheatrePaid() { return true; } //
+  GLUE: return AjarTheatre.YellowHung(); (part A, branch map25-theatre)`.
+- **Debt 2**, the clocked door to the machine: paid once it hangs in 150 or 170. Then the machine runs: the hall
+  THEN to light 240, the BFG's and a lift's sound, "EXPERIMENT 1. / The clocked door opens onto this very frame, /
+  forty years after." It is held: USE on the frame at either time says "The machine holds it." and nothing moves.
+  It works as a clocked door: through it, the hall NOW from THEN and back.
+- `Owed()` counts what is unpaid; while it is not 0 the brass frame (117) refuses BLUE in hand with "Still owed:"
+  and a line for each unpaid debt ("a door, to the Theatre's lighting booth (line 6)", "the clocked door, to the
+  machine").
+- A player cannot put a door down, only hang it, so whoever comes with BLUE in hand (after step 6) hangs it in H's
+  frame 106 NOW while the experiment is run, and takes it back after (the model and MODE=1 do so).
+
+### The last fight
+
+In the hall NOW, the first time the player stands in it (it is reached only through the clocked door in the
+machine, or later by the drawn bolt): AjarAmbush things, cause 68, id ADOPTED (the hall's own tenants), each
+turned to the frame's mouth; no placed monsters. The thinning is the ambushers' (skill 1 half, skill 2 three in
+four), the arch-vile on skill 2 and up.
+
+| when | where (local; the mouth at (512, 320)) | what |
+|---|---|---|
+| at once | round the machine's south face, 128..256 from the mouth | 2 HK (320, 224), (704, 224); 4 imps (400, 96), (624, 96), (336, 336), (688, 336) |
+| after 3 s | the west and east walls | 2 revenants (96 / 928, 288), 2 chaingunners (96 / 928, 160), 2 cacodemons (112 / 912, 576) |
+| after 7 s | north of the machine | 1 arch-vile (512, 640), skill 2+, the machine between it and the mouth (ray-checked); 2 demons (352 / 672, 624) |
+| after 12 s | the corners | 2 barons (64, 64), (960, 64); 1 mancubus (944, 704); 2 imps (64, 704), (144, 704) |
+
+20 on skill 3 (6500 hit points), 15 on skill 2, 9 on skill 1. Supplies by the level's rule, the hall as its own
+place (tier 2: cells, shells, bullets; RATIO 2.0 on skill 3; a medikit every 500 hit points, a stimpack every 400),
+along the walls 40 in, clear of the ambushers and the doorway, tid DOOMS: 10 ammunition, 13 medikits, 16
+stimpacks; a megasphere on the dais by the desk (584, 160). Ammunition to hit points: skill 1 x5.31, 2 x2.70, 3
+x2.14, 4 x2.14 (asserted >= 1.6 at every skill).
+
+### The model (tools/puzzle25.py)
+
+MACHINE = 150, place MH (region SRC) joined to SRC only through the drawn bolt, and to the hall THEN through the
+open doors (THEATRE_PAID, the glue). `take` refuses the held clocked door; `hang` takes only the clocked door in
+the machine and refuses BLUE in the brass frame while anything is owed. Step E (after step 6, before 7): BLUE
+parked in 106, the clocked door from 121 THEN into 170, through it to the hall NOW, the bolt drawn, BLUE back.
+Step 7 goes THEN through the machine and ends with nothing owed. The lines it adds:
+
+    E  the experiment: BLUE hung NOW in H's 106 (hands needed); THEN the clocked door down from 101, along the spine
+       THEN to the machine hall, hung in the machine (170): it runs; NOW through it (150), the last fight; the hall's
+       door drawn from inside; BLUE taken down again; the clocked door is the machine's for good
+    7  DN shut THEN (through the machine): the night room Post Box, the brass frame clear, nothing owed; NOW BLUE
+       carried through the yellow door, hung in the brass frame: the way out
+    nothing can be lost: 8200 states ... not reached on foot NOW: ... MH 8200 (the hall NOW: bolted on its side)
+    the experiment: the machine's frame 150 (THEN 170) takes the clocked door only and holds it for good; it joins
+      the machine hall NOW (bolted on its own side, of the source) to the hall THEN (its doors open: the theatre's
+      loan paid). In 18512 states (the settings of FW3, DU1, DN x RED x GREEN, 101 free for them now, each from the
+      hall NOW with the machine hall's door drawn and from the hall THEN with it bolted): every place THEN reached,
+      every place NOW but those a door alone leads to, every door fetched but the clocked door (the machine's), and
+      the level finishable (DN shut THEN, the brass frame clear, BLUE carried to it on foot, nothing owed)
+        not reached on foot NOW: E1 14416, LODGE 16400, LODGE_CL 17952, NS_HEAD 14024, U1..U4 14024, W3_HEAD 14024
+    the experiment after any of steps 1..6 (a door in hand waiting in H's 106 meanwhile): the rest of the way ends
+      in the brass frame, nothing owed; before it the machine hall NOW is reached on foot in none of the 8200 states
+      of the check (bolted on its own side); the brass frame refuses BLUE while the clocked door is owed
+    RED is still needed with the clocked door in the machine (280 states more: E1 never taken, no way into the
+      strongroom or the stores' closet without their keys)
+
+The old lines hold as they were (8200 states; step 4, 5, 7; RED is needed in 4768 states).
+
+### The checks (src/zscript/ledger25.zs: OpenDoorTest.Experiment, LedgerTest, MachineViews)
+
+- MODE=1: step E between 6 and 7 (sEOwedBefore .. sEBlueAgain), and step 7 goes THEN and back through the machine.
+  The fight logged at skill 3: 6 at once (0.6..1.3 s after the hall was first stood in), 6 at 3 s (3.6..4.3), 3
+  at 7 s (7.9..8.3), 5 at 12 s (12.8..13.3), none out of time. `tools/smoke_MAP25_1.cfg` waits 7800 tics.
+- MODE=10 (new, `tools/smoke_MAP25_10.cfg`): the hall's door bolted from the passage ("Bolted on the far side."),
+  THEN's doors open (the loan paid), the hall NOW empty; BLUE refused at the brass frame ("Still owed: / the
+  clocked door, to the machine"); the clocked door hung in 170 THEN, the machine runs (light 240, the message),
+  "The machine holds it." at both times, nothing owed; through it NOW, the fight in its waves; through it THEN
+  and back; the bolt drawn from the corridor, out into the passage, open for good; BLUE in the brass frame, the
+  level ends.
+- MODE=5: 10 views more at the tour's end (188..197; `tools/smoke_MAP25_5d.cfg` shoots 20 more): the hall THEN
+  from its doorway; the frame THEN empty from the desk; THEN's doors from the passage; the door NOW from the
+  passage and from the corridor; the hall NOW from inside; the LOANS plate; the frame THEN with the door hung, the
+  machine running; through the door from THEN; the hall NOW with the door in the machine.
+
+Results (2026-11-30, the full build `built`, its classic package from doom2.wad): MAP25 MODE=1 (TIMEOUT 900) 49
+checks, 0 failed, levelExited; the same without ajar-classic.pk3 (no Entryway: the build without doom2.wad) 49, 0
+failed, levelExited; MODE=10 26, 0 failed, levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, 0 failed
+each; MAP=LEAK MODE=1 25, 0 failed; MODE=5 "tour over: 198 views". mapcheck (look on and AJAR_LOOK25=0) 0
+problems (the SLOT note), thingcheck and itemcheck 0 problems. MAP21's map and map21.zs in the package byte for
+byte as main's. The budget line unchanged (x2.83, 2.27, 2.06, 2.06); monsters with the key ambushes before 131,
+197, 255, 255, after 140, 212, 275, 275 (+9, +15, +20, +20: the fight); MAP25 1534 sectors and 720 things before,
+1830 and 789 after (the hall's fit and its items). Not done: played by hand; part A's glue
+(`AjarLedger.TheatrePaid`) still the stub, so "No experiment while a loan is out." and the first line of "Still
+owed" are seen in no check yet.

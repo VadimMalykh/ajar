@@ -607,6 +607,10 @@ class AjarHandler : EventHandler
 				{
 					if (!HasDoomKey(mo, a.args[4])) continue;
 				}
+				else if (g == 68)                               // MAP25: the machine hall NOW first stood in (ledger25.zs)
+				{
+					if (!AjarLedger.Arrived()) continue;
+				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
 					if (!delayFirstLap) continue;
@@ -1178,6 +1182,7 @@ class AjarHandler : EventHandler
 			else Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
 			return;
 		}
+		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine holds the clocked door; BLUE while a loan is out (ledger25.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		Actor line = ChainRoom();
