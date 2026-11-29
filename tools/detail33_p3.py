@@ -181,11 +181,11 @@ def relay_feats(S, feats):
 def relay_after(S, X):
     rack = dict(face=("K3", {}), wall=("NW", {}), ctex="NB", ftex="NB")
     for a, b, out in (((2960, 1792), (3056, 1792), (0, -1)), ((3344, 1792), (3408, 1792), (0, -1)),
-                      ((2944, 1936), (2944, 1976), (-1, 0)), ((3584, 1800), (3584, 1848), (1, 0))):
+                      ((2944, 1928), (2944, 1976), (-1, 0)), ((3584, 1800), (3584, 1848), (1, 0))):
         X.recess(a, b, out, 16, 32, 176, room=((a[0] + b[0]) // 2 - 4 * out[0], (a[1] + b[1]) // 2 - 4 * out[1]),
                  gap=4, **rack)                          # (PINK's way and a room behind the west wall: 4 apart)
-    # the desk lamp: a niche in the north wall by the east corner, lit
-    X.recess((3536, 2160), (3576, 2160), (0, 1), 8, 32, 128, room=(3556, 2156), light=240, face=("Q3", {}),
+    # the desk lamp: a niche in the north wall by the east corner, lit (48 high: no body stands in it)
+    X.recess((3536, 2160), (3576, 2160), (0, 1), 8, 32, 80, room=(3556, 2156), light=240, face=("Q3", {}),
              wall=("NW", {}), ctex="NB", ftex="NB", gap=4)  # (the workshop 16 behind the wall)
     # the conduits dropping from the duct into the cabinets, on the wall behind them
     X.face_on((3072, 1792), (3328, 1792), (0, -1), ("C3", {}), "cable")
