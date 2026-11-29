@@ -8,14 +8,17 @@
    - the things the same (every field, in order), but for the decor appended after them: each 20233 (the
      Institute's, args (frame, 0 or 1)) or 20234 (Doom's, args (kind, 2)), with no tid and no special;
    - the sectors the same, every field (heights, light, flats, tags, specials, user fields) but user_look (the
-     names the leak swaps in while a region is taken: the look's);
+     names the leak swaps in while a region is taken: the look's), and but the duct's pipes' flats: a floor of
+     MAP11's pump room (AJIFP<n>) may be the small bore's top (AJDUFB<T|N>), a ceiling (AJIKP<n>) the main's
+     underside (AJDUFM<T|N>);
    - the lines the same once the pieces the look cut out of a line are joined again (each plain line covered
      exactly by lines of the look on it, every one with the plain line's flags, special, arguments, id and its
      sides' sectors); the multiset of line specials the same;
    - every side's part: the plain level's texture where that is not one of MAP11's walls (AJI..: frames, trims,
      far sides, leaves, notices, the night room, Entryway, the stand-in: untouched), with its offsets; where it
      is MAP11's wall, that wall (its x offset the same modulo 64, its y offset the same), a piece's alias (AJ5U,
-     NOW only) or a picture (AJ5Q).
+     NOW only), a picture (AJ5Q) or, on an upper or lower part where it is the pump room's wall (AJIPU<n>), a face
+     of the duct's pipes (AJDUM, AJDUB + T or N; its offsets as the wall's).
 """
 import collections
 import re
@@ -27,6 +30,18 @@ MAP = "MAP25"
 DECOR = {"20233": ("0", "1"), "20234": ("2",)}
 OFF = 6144
 MAP11 = re.compile(r"^AJI(LB|CK|CO|LA|CA|AR|PU|EX|EV)[123]$")
+PIPE_FACE = re.compile(r"^AJDU[MB][TN]$")                       # look25.PIPE_FACE
+PIPE_FLAT = {"texturefloor": (re.compile(r"^AJIFP[123]$"), re.compile(r"^AJDUFB[TN]$")),     # look25.PIPE_FLAT
+             "textureceiling": (re.compile(r"^AJIKP[123]$"), re.compile(r"^AJDUFM[TN]$"))}
+
+
+def pipe_flats(a, b):
+    """The plain sector a and the look's b: b's flats, but for a pipe's own (the plain level's under it)."""
+    out = dict(b)
+    for k, (plain, pipe) in PIPE_FLAT.items():
+        if pipe.match(b.get(k, "").strip('"')) and plain.match(a.get(k, "").strip('"')):
+            out[k] = a[k]
+    return out
 PARTS = (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom"))
 
 
@@ -48,7 +63,8 @@ def compare(plain, look):
         ok = False
         res.append(f"SECTOR COUNT DIFFERS: {len(P['sector'])} plain, {len(L['sector'])} look")
     else:
-        bad = [i for i, (a, b) in enumerate(zip(P["sector"], L["sector"])) if strip(a) != strip(b)]
+        bad = [i for i, (a, b) in enumerate(zip(P["sector"], L["sector"])) if strip(a) != strip(pipe_flats(a, b))]
+        pipes = sum(pipe_flats(a, b) != b for a, b in zip(P["sector"], L["sector"]))
         looks = sum(a.get("user_look") != b.get("user_look") for a, b in zip(P["sector"], L["sector"]))
         if bad:
             ok = False
@@ -56,7 +72,7 @@ def compare(plain, look):
                        f"{strip(L['sector'][bad[0]])}")
         else:
             res.append(f"sectors the same (heights, light, flats, tags, specials, user fields): {len(P['sector'])}; "
-                       f"{looks} with another user_look (Doom's names taken)")
+                       f"{looks} with another user_look (Doom's names taken), {pipes} with a pipe's flat (the duct)")
     spec = lambda m: collections.Counter(
         tuple((k, v) for k, v in sorted(ld.items()) if k == "special" or k.startswith("arg"))
         for ld in m["linedef"] if "special" in ld)
@@ -156,6 +172,14 @@ def sides_rule(P, L):
                 if tl.startswith("AJ5Q"):
                     count["picture"] += 1
                     continue
+                if PIPE_FACE.match(tl) and tp[3:5] == "PU" and part in ("top", "bottom"):
+                    dx = ox(sl) - ox(sp) - dist
+                    if oy(sl) != oy(sp) or abs((dx + 32) % 64 - 32) > 1e-3:
+                        bad.append(f"{a}-{b} {k} {part} {tl}: offsets ({ox(sp)}, {oy(sp)}) became ({ox(sl)}, "
+                                   f"{oy(sl)}) {dist} along")
+                    else:
+                        count["pipe"] += 1
+                    continue
                 if tl.startswith("AJ5U"):
                     if then or tl[4:6] != tp[3:5] or tp[5] != "3":
                         bad.append(f"{a}-{b} {k} {part}: {tp} became the alias {tl}")
@@ -178,7 +202,7 @@ def sides_rule(P, L):
         return False, [f"SIDES: {len(bad)} parts not as the rule says, e.g. {bad[:4]}"]
     return True, [f"sides: {count['untouched']} parts untouched (not MAP11's walls: texture and offsets), "
                   f"{count['wall']} of MAP11's walls at their place (x modulo 64), {count['alias']} pieces' aliases "
-                  f"(NOW), {count['picture']} pictures"]
+                  f"(NOW), {count['picture']} pictures, {count['pipe']} faces of the duct's pipes"]
 
 
 def main():

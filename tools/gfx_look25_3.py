@@ -96,5 +96,5 @@ REGIONS = {
     **{u: UPPER for u in ("U1", "U2", "U3", "U4")},
     "duct": dict(wall="PIPEWAL2", trim="SUPPORT3", jamb="PIPES", panel="TEKWALL1", floor="FLOOR4_8", ceil="CEIL5_1",
                  lamp="TLITE6_1", pic128="TEKWALL1", pic64="PIPEWAL1",
-                 pics={"stencil": "TEKWALL1", "pipes": "PIPES", "valve": "PIPEWAL1"}),
+                 pics={"stencil": "TEKWALL1", "pipes": "PIPES", "valve": "PIPEWAL1"}, pipe="PIPE2", pipeflat="FLAT19"),
 }

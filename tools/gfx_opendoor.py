@@ -6,9 +6,11 @@ region's look names Doom's wall for it).
 
 And the court's (map_opendoor.court; never anyone's but the institute's): its paving (AJ5CF2 THEN, AJ5CF3 NOW) and
 the brick of the blocks round it (AJ5CW2, AJ5CW3, 64 by 128). THEN a fine day: pale slabs swept, clean brick with
-white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows."""
-import random
+white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows.
 
+The duct's own (map_opendoor.Level.duct, which wears MAP11's pump room): its stairwells' wall, 256 high (DUCT_TALL,
+duct_tall), and NOW a dead lamp (DUCT_DEAD, duct_dead_lamp). The pipes' paint is the look's (tools/gfx_look25.py)."""
+import random
 import gfx_institute as GI
 from gfx import Img, shade
 from gfx_lefthanging import words
@@ -99,6 +101,32 @@ def brick(now):
     return im
 
 
+def duct_tall(look):
+    """The duct's stairwells' wall (map_opendoor.DUCT_TALL), 256 high: MAP11's pump room wall (AJIPU<look>, 192) laid
+    from the stairwell's ceiling as it is, its lower band going on down past row 164 (row r shows the wall's r - 64:
+    the concrete's lines and ties and the tar's courses repeat every 32 and 64), so that the steps' walls, up to 240
+    high, do not show it twice. MAP11's own wall is not changed."""
+    from gfx import Img
+    base = GI.wall(look, "PU")
+    im = Img(64, 256)
+    for r in range(256):
+        src = r if r < 164 else r - 64
+        im.px[r * 64:(r + 1) * 64] = [list(p) for p in base.px[src * 64:(src + 1) * 64]]
+    return im
+
+
+def duct_dead_lamp():
+    """NOW, a dead lamp of the duct (map_opendoor.DUCT_DEAD): MAP11's pump room lamp (AJIKQ3), its glass dark."""
+    im = GI.pump_lamp(3)
+    glass, dark = [255, 232, 170, 255], (58, 54, 46)
+    for i, p in enumerate(im.px):
+        if p == glass:
+            x, y = i % 64, i // 64
+            im.px[i] = [v + (14 if (x + 2 * y) % 9 == 0 else 0) for v in dark] + [255]
+    im.noise(3, 2531)
+    return im
+
+
 def make(out):
     for now in (0, 1):
         n = 3 if now else 2
@@ -107,3 +135,6 @@ def make(out):
     import map_opendoor
     for name, (look, part, shift, label) in map_opendoor.NOTICES.items():
         out[f"textures/{name}.png"] = notice(look, part, shift, label).png()
+    for look, name in map_opendoor.DUCT_TALL.items():
+        out[f"textures/{name}.png"] = duct_tall(look).png()
+    out[f"flats/{map_opendoor.DUCT_DEAD}.png"] = duct_dead_lamp().png()

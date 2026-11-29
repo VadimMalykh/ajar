@@ -77,7 +77,7 @@ ST = dict(wall="STARGR1", trim="SUPPORT2", jamb="SUPPORT2", panel="CRATE2", floo
 NS = dict(wall="TEKWALL4", trim="LITE5", jamb="SUPPORT2", panel="METAL1", floor="FLOOR5_2", ceil="CEIL5_1",
           lamp="TLITE6_4", pic128="SPACEW2", pic64="METAL1", things=[("TLMP", "corners", 2)])
 DUCT = dict(wall="PIPEWAL2", trim="SUPPORT2", jamb="PIPEWAL1", panel="PIPES", floor="FLOOR0_7", ceil="CEIL5_1",
-            lamp="TLITE6_4", pic128="PIPEWAL1", pic64="PIPES")
+            lamp="TLITE6_4", pic128="PIPEWAL1", pic64="PIPES", pipe="PIPE4", pipeflat="CEIL5_2")
 
 REGIONS = {
     "hall": HALL, "lodge": LODGE, "A": A, "B": B, "W1": W1, "E1": E1,

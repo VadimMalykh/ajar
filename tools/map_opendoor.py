@@ -20,7 +20,9 @@ canteen; the duct's north hatch), the stores (G, north: their closet behind a Do
 south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
 the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
 nothing passes, shoots or sees through but the eye. Beyond Entryway, north of its green corridor: the yellow door,
-DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken).
+DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken). The duct
+between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
+in MAP11's pump room, with two pipe runs as sectors and its own light.
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
@@ -130,8 +132,6 @@ SKY_WINDOWS = [
     (P.B, (-1136, -4592), (-1136, -4528), (1, 0)), (P.B, (-1136, -4464), (-1136, -4400), (1, 0)),
     (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
 ]
-# the duct (task map25-duct works on it): everything of it relative to one origin, its top's south-west corner
-DUCT_O = (2256, -4144)
 NIGHT = (192, 2016)                 # the night room's south-west corner (ajarmap.way_home: 320 by 256)
 BRASS_TAG = 499                     # (the night room's region tag: the stone over the brass frame)
 HELD_TID = 89                       # D9's AjarLeakHeld
@@ -145,25 +145,23 @@ def rooms_of(region):
     out += [box for box, door, o in OFFICES.get(region, ())]
     out += {P.HALL: [HALL_BOX], P.LODGE: [LODGE_BOX], P.W1: [W1_BOX], P.E1: [E1_BOX], P.E2: [E2_BOX, STRONG_BOX],
             P.W3: list(W3_BOXES), P.E3: [E3_BOX], P.W4: [W4_BOX], P.E4: [E4_BOX], P.ST: [ST_BOX], P.NS: list(NS_BOXES),
-            P.DUCT: [duct_box(0, 320, 128, 1936)], P.SRC: [(DOOR[0], 336, DOOR[1], 576)],
+            P.DUCT: [DUCT.box(0, DuctPlace.CRAWL_V[0], DuctPlace.W, DuctPlace.CRAWL_V[1])], P.SRC: [(DOOR[0], 336, DOOR[1], 576)],
             **{r: [(DOOR[0], U_Y[2 * k], DOOR[1], U_Y[2 * k + 1])]
                for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))}}.get(region, [])
     return out
 
 
-def duct_p(x, y):
-    """A point of the duct, given from its origin DUCT_O."""
-    return (DUCT_O[0] + x, DUCT_O[1] + y)
-
-
-def duct_box(x0, y0, x1, y1):
-    return duct_p(x0, y0) + duct_p(x1, y1)
-
-
 # --- the looks: NOW (MAP11's look 3) as built; taken, Doom's (the IWAD's textures by name) -----------------------------
+PU, FP, KP, KQ = Part("PU"), Part("FP"), Part("KP"), Part("KQ")     # MAP11's pump room: wall (192 high), floor,
+                                                                    # ceiling, the ceiling where its lamp is
 STYLE = {"hall": dict(wall=LB, ftex=FL, ctex=KL), "spine": dict(wall=CO, ftex=FC, ctex=KC),
          "court": dict(wall="AJ5CW3", ftex="AJ5CF3", ctex="F_SKY1"),
-         "wing": dict(wall=LA, ftex=FA, ctex=KA), "store": dict(wall=AR, ftex=FR, ctex=KA)}
+         "wing": dict(wall=LA, ftex=FA, ctex=KA), "store": dict(wall=AR, ftex=FR, ctex=KA),
+         "duct": dict(wall=PU, ftex=FP, ctex=KP)}
+# the duct's own art (tools/gfx_opendoor.py): its stairwells' wall, 256 high (MAP11's pump room wall is 192 and the
+# stairs are up to 240: rows 0..164 are AJIPU<n>'s, below them its lower band goes on), THEN and NOW; a dead lamp NOW
+DUCT_TALL = {2: "AJDUW2", 3: "AJDUW3"}
+DUCT_DEAD = "AJDUKD3"
 DOOMLOOK = {   # region -> {part: Doom's}; nearer the source, more of Entryway's own
     P.HALL: {LB: "STARTAN3", FL: "FLOOR4_8", KL: "CEIL3_5"},
     P.A: {CO: "STARTAN3", FC: "FLOOR4_8", KC: "CEIL3_5"}, P.B: {CO: "STARTAN3", FC: "FLOOR4_8", KC: "CEIL3_5"},
@@ -177,7 +175,8 @@ DOOMLOOK = {   # region -> {part: Doom's}; nearer the source, more of Entryway's
     P.NS: {LA: "STONE2", FA: "FLAT1", KA: "CEIL3_3"}, P.LODGE: {LA: "BROWN1", FA: "FLOOR5_1", KA: "CEIL5_1"},
     P.U1: {CO: "STONE2", FC: "FLAT5_4", KC: "CEIL3_3"}, P.U2: {CO: "STONE2", FC: "FLAT5_4", KC: "CEIL3_3"},
     P.U3: {CO: "STONE3", FC: "FLAT5_4", KC: "CEIL3_3"}, P.U4: {CO: "STONE3", FC: "FLAT5_4", KC: "CEIL3_3"},
-    P.DUCT: {CO: "SUPPORT3", FC: "FLOOR4_8", KC: "CEIL5_2"},
+    P.DUCT: {PU: "SUPPORT3", FP: "FLOOR4_8", KP: "CEIL5_2", KQ: "CEIL5_2", DUCT_TALL[3]: "SUPPORT3",
+             DUCT_DEAD: "CEIL5_2"},
     P.NIGHT: {"AJXW2": "STONE2", "AJXG2": "FLOOR0_1", "AJXR2": "FLOOR0_1", "AJXC2": "CEIL3_3", "AJXR2L": "CEIL3_3"},
     P.SRC: {CO: "STARTAN3", FC: "FLOOR4_8", KC: "CEIL3_5"},
 }
@@ -187,6 +186,59 @@ LOCKTRIM = {0: "DOORTRAK", 129: "DOORRED", 130: "DOORBLU", 131: "DOORYEL"}
 LIGHT = {"now": 136, "then": 216, "doom": 176}
 COURT_LIGHT = {"now": 168, "then": 232}  # the court: a grey sky NOW, a fine day THEN
 COURT_THEN = dict(wall="AJ5CW2", ftex="AJ5CF2")        # (gfx_opendoor: the paving and the brick THEN; NOW's: STYLE)
+# the duct (Level.duct): lower than the rest; along the crawl a lamp every other cell, its pool brighter
+DUCT_LIGHT = {"then": 160, "then_pool": 208, "now": 112, "now_pool": 144, "then_stair": 176, "now_stair": 120}
+DUCT_DEAD_CELLS = (8, 18)                       # the crawl's cells (of 64, from the south) whose lamp is dead NOW
+
+
+class DuctPlace:
+    """Where the duct is: everything of it (Level.duct, look25's pictures and Doom's spots there, the tour's views in
+    map25.zs by hand) is laid in the duct's own coordinates (u, v) and put in the level by this. u runs across, from
+    the bore's wall (u 0) to the main's (u 128: the main and the Doom door's closet are on this wall); v runs north,
+    from the south end of the south landing (v 0) to the north end of the north one (v 2256). `origin` is the level
+    point of the bore's wall at v 0; `side` +1 puts the main's wall east of the bore's (x grows with u), -1 west (the
+    duct mirrored east-west). The hatches HS and HN are in the bore's wall. Along v (the same at any place):
+      0..128      the south landing (floor 0), HS in its wall at u -16..0
+      128..320    eight steps of 24, each 16 down (the last, 296..320, at the crawl's floor -128)
+      320..1936   the crawl (CRAWL_V), cells of 64 from its south mouth (the last one 16)
+      1936..2128  eight steps up; 2128..2256 the north landing, HN in its wall at u 0..-16
+    Across: the small bore u 0..16 (BORE_U), the walk 16..104, the main 104..128 (MAIN_U); the Doom door's mouth at
+    u 128, v 1100..1164, the closet u 176..304, v 1068..1196. The lamps' flat (KQ: its lamp at the flat's corners)
+    is panned to have its lamp at u 64 and in each lamp cell's middle (today's place: no x panning, y 32)."""
+    W, LEN = 128, 2256
+    CRAWL_V = (320, 1936)
+    BORE_U, MAIN_U = 16, 104
+    DOOR_V, CLOSET = (1100, 1164), (176, 1068, 304, 1196)
+
+    def __init__(self, origin, side):
+        self.origin, self.side = origin, side
+
+    def x(self, u):
+        return self.origin[0] + (u if self.side > 0 else self.W - u)
+
+    def p(self, u, v):
+        return (self.x(u), self.origin[1] + v)
+
+    def y(self, v):
+        return self.origin[1] + v
+
+    def box(self, u0, v0, u1, v1):
+        xa, xb = sorted((self.x(u0), self.x(u1)))
+        return (xa, self.y(v0), xb, self.y(v1))
+
+    def out(self, du):
+        """A direction across the duct (+1: toward the main's wall) in the level."""
+        return (du * self.side, 0)
+
+    def lamp_pan(self):
+        """The lamp flat's panning (x, y) for a lamp at u 64 and in the middle of the crawl's cells. Today's place
+        gives (0, 32), which was looked at; elsewhere it assumes a flat's texture is read at (x + x panning, -y + y
+        panning), not tried: look at the lamps after a move."""
+        return ((-self.x(64)) % 64, (self.y(self.CRAWL_V[0]) + 32) % 64)
+
+
+DUCT = DuctPlace((2256, -4144), 1)              # x 2256..2384, y -4144..-1888, the main on the east wall
+                                                # (the court plan: the old place moved by (1232, +656))
 PRECACHE = sorted({v for d in DOOMLOOK.values() for v in d.values()} | set(LOCKTRIM.values())
                   | {"DOOR3", "NUKAGE1", "NUKAGE2", "NUKAGE3", "FLAT20"})
 
@@ -321,19 +373,24 @@ class Level:
                 if c.now:
                     self.notes.setdefault(here, set()).add((tex, part))
 
-    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True):
+    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine"):
         """A Doom door in a wall of `region` (a-b its mouth on the room's side, `out` through it, 48 deep: an
         alcove of 32 and the leaf), there only while the region is taken: untaken the alcove is shut to the wall
         (its ceiling on its floor) and shows nothing, no lock. `lock`: Doom's lock (129 red, 130 blue, 131 yellow,
-        0 none). The alcove's ceiling moves with the region's tag. THEN (`then`) the wall is plain."""
+        0 none). The alcove's ceiling moves with the region's tag. THEN (`then`) the wall is plain. `kind`: the
+        STYLE the alcove wears (the room's: shut, its wall is what the room shows at the mouth). For the duct
+        ("duct") the mouth is upper-unpegged too, so that the shut alcove's face is laid from the room's ceiling
+        as the walls either side of it are (the duct's own reason: the secret is not to show)."""
         m, t = self.m, self.t
         def p(q, d):
             return (q[0] + out[0] * d, q[1] + out[1] * d)
         look = self.t.look(dict(DOOMLOOK.get(region, {}), AJTRIM=LOCKTRIM[lock]))
         leaflook = self.t.look({CO: "DOOR3", "AJTRIM": LOCKTRIM[lock], "AJTRIMF": "FLAT20"})
-        al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor, wall=CO, ftex=FC, ctex=KC,
+        al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor, **STYLE[kind],
                           light=LIGHT["now"], id=REGION_TAG + region,
                           raw=dict(leak(region, look, 160), **heights(ceils=(floor, floor + 72), hold=True)))
+        if kind == "duct":
+            t.now.line(a, b, dontpegtop=True)
         for q in (a, b):
             t.now.line(q, p(q, 32), mid="AJTRIM", dontpegbottom=True)
         leaf = t.now.sector([p(a, 32), p(b, 32), p(b, 48), p(a, 48)], floor=floor, ceil=floor, wall=CO,
@@ -349,6 +406,83 @@ class Level:
         for q in (a, b):
             t.now.line(p(q, 32), p(q, 48), mid="AJTRIM", dontpegbottom=True)
         return al
+
+    def duct(self):
+        """The service duct (P.DUCT), from E3 (HS) north to E4 (HN), 128 down in the middle, at both times in MAP11's
+        pump room (STYLE["duct"]: AJIPU, 192 high; THEN concrete with a painted pipe band, NOW whitewashed brick over
+        tar). All of it is laid from DUCT (a DuctPlace: its origin and side; the numbers below are its u and v).
+        Each end a landing (floor 0) and eight steps of 16 down, their ceiling 112, light THEN 176 / NOW 120, no
+        lamps; the steps' walls (up to 240 high) the duct's tall wall (DUCT_TALL). Between them the crawl (v 320..
+        1936; today y -4480..-2864), floor -128, ceiling -16, cut along its length into cells of 64 (the last 16 a
+        cell of its own) and across into three strips:
+          the small bore  u 0..16 (today x 1024..1040), its floor 16 up: a pipe on the floor; it runs on over the
+                          south stair's last step (which is at the crawl's floor) into the riser of the step above
+                          it, and at the north end into the first step's;
+          the walk        u 16..104;
+          the main        u 104..128 (today x 1128..1152), its ceiling 24 down: a pipe under the ceiling (its walls
+                          laid from the crawl's ceiling: lift -24); it ends in the walls over the two mouths, which
+                          are laid from the stairwells' ceiling (upper-unpegged).
+        Every other cell a lamp over the walk (KQ, panned so that its lamp is the cell's middle: DuctPlace.lamp_pan)
+        and a pool of light across the three strips: THEN 160 / 208, NOW 112 / 144, two lamps dead NOW
+        (DUCT_DEAD_CELLS: their flat DUCT_DEAD, no pool); taken LIGHT["doom"], +32 in every lamp's cell. In the
+        main's wall, under the main, the Doom door to Doom's closet (the duct's secret). The plain level's pipes wear
+        the duct's wall and flats; tools/look25.py paints them (self.duct_pipes: sector -> "main" or "bore", both
+        times; self.duct_faces: the main's face to the walk, NOW's coordinates)."""
+        t, d = self.t, DUCT
+        D = DUCT_LIGHT
+        W, (c0, c1) = d.W, d.CRAWL_V
+        st = STYLE["duct"]
+        self.m.align |= set(DUCT_TALL.values())
+        self.duct_pipes = {}
+        self.duct_faces = {"main": [(d.p(d.MAIN_U, c0), d.p(d.MAIN_U, c1))]}
+        xpan, ypan = d.lamp_pan()
+        pan = dict({"xpanningceiling": float(xpan)} if xpan else {}, **({"ypanningceiling": float(ypan)} if ypan else {}))
+
+        def stair(v0, v1, floor, u0=0, u1=W, tall=True, pipe=None):
+            box = d.box(u0, v0, u1, v1)
+            made = t.room(box, floor=floor, ceil=112, **st, now=dict(light=D["now_stair"], raw=self.leakraw(P.DUCT)),
+                          then=dict(light=D["then_stair"]))
+            if tall:
+                for u in (u for u in (0, W) if u in (u0, u1)):
+                    t.line(d.p(u, v0), d.p(u, v1), now=dict(mid=DUCT_TALL[3]), then=dict(mid=DUCT_TALL[2]))
+            if pipe:
+                self.duct_pipes.update((si, pipe) for si in made)
+
+        stair(0, 128, 0, tall=False)                                 # the south landing, HS in the bore's wall
+        self.fire("HS", d.p(-16, 0), d.p(-16, 128), d.out(1), high=108, at=d.p(-48, 64))
+        for i in range(7):
+            stair(128 + 24 * i, 152 + 24 * i, -16 * (i + 1))
+        stair(c0 - 24, c0, -112, u1=d.BORE_U, pipe="bore")            # the last step: the small bore on it
+        stair(c0 - 24, c0, -128, u0=d.BORE_U)
+        vs = list(range(c0, c1, 64)) + [c1]
+        for j, (va, vb) in enumerate(zip(vs, vs[1:])):
+            lamp = j % 2 == 0 and vb - va == 64
+            dead = lamp and j in DUCT_DEAD_CELLS
+            for ua, ub, kind in ((0, d.BORE_U, "bore"), (d.BORE_U, d.MAIN_U, "walk"), (d.MAIN_U, W, "main")):
+                k = dict(st, floor=-112 if kind == "bore" else -128, ceil=-40 if kind == "main" else -16)
+                if kind == "main":
+                    k["lift"] = -24
+                walk_lamp = kind == "walk" and lamp
+                if walk_lamp:
+                    k["ctex"] = KQ
+                nw = dict(light=D["now_pool"] if lamp and not dead else D["now"],
+                          raw=dict(self.leakraw(P.DUCT, LIGHT["doom"] + (32 if lamp else 0)), **(pan if walk_lamp else {})))
+                if walk_lamp and dead:
+                    nw["ctex"] = DUCT_DEAD
+                th = dict(light=D["then_pool"] if lamp else D["then"], raw=dict(pan if walk_lamp else {}))
+                made = t.room(d.box(ua, va, ub, vb), **k, now=nw, then=th)
+                if kind != "walk":
+                    self.duct_pipes.update((si, kind) for si in made)
+        for v in (c0, c1):                                           # the walls over the mouths
+            t.line(d.p(0, v), d.p(W, v), dontpegtop=True)
+        # off the crawl, under the main, Doom's only: a closet behind a Doom door (no lock), the duct's secret
+        self.doom_door(d.p(W, d.DOOR_V[0]), d.p(W, d.DOOR_V[1]), d.out(1), P.DUCT, 0, floor=-128, kind="duct")
+        self.area(d.box(*d.CLOSET), P.DUCT, "duct", floor=-128, ceil=-32, step=128, only=NOW, lamps=False,
+                  now=dict(special=1024))
+        for i in range(8):
+            stair(c1 + 24 * i, c1 + 24 * (i + 1), -128 + 16 * (i + 1))
+        stair(c1 + 192, d.LEN, 0, tall=False)                        # the north landing, HN in the bore's wall
+        self.fire("HN", d.p(0, c1 + 192), d.p(0, d.LEN), d.out(-1), high=108, at=d.p(32, c1 + 256))
 
     # --- the building -----------------------------------------------------------------------------------------------
     def room_door(self, region, a, b, out, *, floor=0, ceil=128):
@@ -473,7 +607,7 @@ class Level:
             self.area((x, NS_LANDING[0], x + 32, NS_LANDING[1]), P.NS, "wing", floor=0, step=128, lamps=False,
                       then=dict(floor=z))
         assert x1 + 256 == NS_BOXES[1][0]
-        # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (task map25-duct's: its own method)
+        # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (Level.duct, from DUCT)
         self.duct()
         # the court and its windows
         self.court()
@@ -500,7 +634,7 @@ class Level:
         # the regions, limbo
         spots = {P.HALL: (-1200, -7048), P.LODGE: (-352, -7056), P.W1: (-1728, -6080), P.E1: (-736, -6016),
                  P.E2: (-592, -4664), P.W3: (344, -3816), P.E3: (1760, -4272), P.W4: (1720, -3442),
-                 P.E4: (1760, -1944), P.ST: (652, -482), P.NS: (448, -1376), P.DUCT: duct_p(64, 1200),
+                 P.E4: (1760, -1944), P.ST: (652, -482), P.NS: (448, -1376), P.DUCT: DUCT.p(64, 1200),
                  P.NIGHT: (272, 2144), P.SRC: (-96, 360),
                  **{r: (rooms[0][0][0] + 40, rooms[0][0][1] + 40) for r, rooms in OFFICES.items()}}
                     # (a stretch's: in a corner of its first office)
@@ -510,29 +644,6 @@ class Level:
         for n, (x, y) in spots.items():
             t.region(n, x, y, source=n in P.SOURCES, tag=BRASS_TAG if n == P.NIGHT else REGION_TAG + n if n in tags else 0)
         t.limbo((1600, -7440, 2112, -6928), ceil=128, wall=CO, ftex=FC, ctex=KC)
-
-    def duct(self):
-        """The duct, from DUCT_O (its top's south-west corner; E3's east wall is 16 west of it): its top by E3, the
-        hatch HS in E3's east wall, eight steps of 16 down, the crawl 128 under the ground (its ceiling 112 over its
-        floor), off it a Doom door (no lock) and the duct's secret, eight steps up, its top by E4, the hatch HN into
-        E4's east wall."""
-        P_, B_ = duct_p, duct_box
-        self.area(B_(0, 0, 128, 128), P.DUCT, "spine", ceil=112, step=128, lamps=False)
-        self.fire("HS", P_(-16, 0), P_(-16, 128), (1, 0), high=108, at=P_(-48, 64))
-        for i in range(8):
-            y = 128 + 24 * i
-            self.area(B_(0, y, 128, y + 24), P.DUCT, "spine", floor=-16 * (i + 1), ceil=112, step=128, lamps=False)
-        self.area(B_(0, 320, 128, 1936), P.DUCT, "spine", floor=-128, ceil=-16, step=160)
-        # off the crawl, Doom's only: a closet behind a Doom door (no lock), the duct's secret
-        self.doom_door(P_(128, 1100), P_(128, 1164), (1, 0), P.DUCT, 0, floor=-128)
-        self.area(B_(176, 1068, 304, 1196), P.DUCT, "spine", floor=-128, ceil=-32, step=128, only=NOW, lamps=False,
-                  now=dict(special=1024))
-        for i in range(8):
-            y = 1936 + 24 * i
-            self.area(B_(0, y, 128, y + 24), P.DUCT, "spine", floor=-128 + 16 * (i + 1), ceil=112, step=128,
-                      lamps=False)
-        self.area(B_(0, 2128, 128, 2256), P.DUCT, "spine", ceil=112, step=128, lamps=False)
-        self.fire("HN", P_(0, 2128), P_(0, 2256), (-1, 0), high=108, at=P_(32, 2192))
 
     def sky_window(self, region, a, b, out):
         """A window in the corridor's outer wall a-b (64), looking `out` at the sky (ajarmap.window's manner, at both
@@ -751,7 +862,7 @@ class Level:
         ajarmap.door(m, BLUE, *BLUE_AT, angle=270)                       # in the stores' closet
         t.now.thing(-384, -6752, 2023, id=DOOMS)                        # the lodge's secret: a berserk pack, ...
         t.now.thing(-320, -6752, 2019, id=DOOMS)                        # ... a blue armour
-        t.now.thing(*duct_p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere
+        t.now.thing(*DUCT.p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere, in its closet
         t.now.thing(-96, W3_LANDING[0] + 32, 2023, id=DOOMS)            # W3's landing, taken: a berserk pack at the
                                                                          # edge, before the drop into the pit
         for name, (num, place) in P.KEYS.items():
@@ -789,7 +900,7 @@ TENANTS = {
     P.D: (_O(P.D) + [_S(P.D)], [(ZOM, 2), (SGT, 4), (IMP, 6), (PINK, 3), (SPEC, 2)], None),
     P.W3: ([W3_BOXES[0]], [(IMP, 6), (CACO, 2)], None),
     P.E3: ([E3_BOX], [(IMP, 4), (CG, 3), (REV, 2)], 2003),
-    P.DUCT: ([duct_box(0, 320, 128, 1936)], [(PINK, 4), (SPEC, 2)], None),
+    P.DUCT: ([DUCT.box(0, DuctPlace.CRAWL_V[0], DuctPlace.W, DuctPlace.CRAWL_V[1])], [(PINK, 4), (SPEC, 2)], None),
     P.E: (_O(P.E) + [_S(P.E)], [(CG, 4), (IMP, 6), (PINK, 2), (HK, 2)], None),
     P.W4: ([W4_BOX], [(IMP, 5), (REV, 2), (CACO, 2)], None),
     P.E4: ([E4_BOX], [(CG, 4), (IMP, 4), (MANC, 1), (REV, 2)], 2004),

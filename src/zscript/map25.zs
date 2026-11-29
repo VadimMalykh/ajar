@@ -468,6 +468,16 @@ class OpenDoorTest : EventHandler
 	//           stair: GROUND; 77-78 the duct: its stencil
 	//   end     79-82 THEN's anteroom: the notice and the calendar, the schematic, the machine hall's doors,
 	//           the cables to the throat; 83-84 the passage to the night room (THEN, taken)
+	//   duct    (2026-11-29, the service duct: added at the end, so that 00-84 keep their numbers)
+	//           85-87 the crawl north from the south stair's foot: the main under the ceiling, the small bore on
+	//           the floor, the lamps; 88-90 the valve on the small bore; 91-93 a branch from the main: the gauge,
+	//           the stopcock, the elbow (P2); 94-95 the east wall where the Doom door is (untaken nothing; taken
+	//           the door under the main); 96-98 the south stair from the crawl: the walls over its mouth, the
+	//           stairwell's tall wall
+	//   court   (the court plan, 2026-11-29: after the duct's) each THEN, NOW untaken, NOW taken, and NOW with only
+	//           the far corridor taken (every fire door shut): 99-102 from D north across the court to G;
+	//           103-106 from E west to the gallery (U1); 107-110 from F west to U4; 111-114 from G south to D;
+	//           115-118 from the gallery east to E; 119-121 the court from the gallery, looking down
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -513,6 +523,16 @@ class OpenDoorTest : EventHandler
 		40, 1216, 180, 0, 1,         // THEN's anteroom west: the machine hall
 		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
 		352, 1690, 90, 0, 5,         // the passage
+		// the duct (views 85-98; and 77-78 above, kept where it was for the views' numbers). Each is a point of
+		// the duct's own (u, v) of tools/map_opendoor.py DuctPlace, put in the level as DUCT is (the court plan): x = 2256 + u,
+		// y = -4144 + v, the main's wall east (angle 0 looks at it, 180 at the bore's). If the duct moves, x and y
+		// move with its origin; mirrored (side -1), x = origin + 128 - u and 0 and 180 swap. As (u, v, angle):
+		// 77-78 (106, 448, 180); then (60, 308, 90), (72, 1248, 180), (48, 1632, 0), (40, 1132, 0), (60, 420, 270)
+		2316, -3836, 90, 0, 7,       // the crawl north from the south stair's foot
+		2328, -2896, 180, 6, 7,      // the valve
+		2304, -2512, 0, -10, 7,      // a branch from the main (P2)
+		2296, -3012, 0, 0, 6,        // the Doom door's wall
+		2316, -3724, 270, -12, 7,    // the south stair from the crawl
 		// the court (mask 15 + 16 x the far corridor's region: shot a fourth time, every fire door shut and that
 		// region alone taken, seen from untaken)
 		888, -4300, 90, 0, 143,      // from D north across the court to G (8)

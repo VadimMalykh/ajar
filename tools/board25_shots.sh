@@ -1,8 +1,9 @@
 #!/bin/bash
 # MAP25's look board (tools/look25.py): photographs the tour (MAP=MAP25 MODE=5, src/zscript/map25.zs Views,
-# tools/smoke_MAP25_5.cfg: a camera of its own, -nomonsters, each place THEN, NOW untaken, NOW taken) of a built
-# package into build/board25/look<n>/view_NN.jpg, a contact sheet build/board25/sheet_look<n>.jpg, the look's own
-# textures and sprites (the Institute's pictures AJ5Q, the pieces' aliases AJ5U, the things AJ5Z) in
+# tools/smoke_MAP25_5.cfg, _5b.cfg and _5c.cfg: two shots a view, 122 views; the console cuts a line of more than
+# about 4000 characters, so each file runs the next; a camera of its own, -nomonsters, each place THEN, NOW untaken, NOW
+# taken) of a built package into build/board25/look<n>/view_NN.jpg, a contact sheet build/board25/sheet_look<n>.jpg,
+# the look's own textures and sprites (the Institute's pictures AJ5Q, the pieces' aliases AJ5U, the things AJ5Z) in
 # build/board25/tex_<n>/ with their sheet build/board25/tex_sheet_<n>.jpg, and the IWAD names Doom look n uses on
 # build/board25/doom_sheet_<n>.jpg (when doom2.wad is there).
 #   AJAR_QUICK=1 AJAR_LOOK25=1 AJAR_OUT=build/look1.pk3 ./build.sh; cp build/ajar-classic.pk3 build/classic1.pk3
