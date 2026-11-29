@@ -10,6 +10,8 @@
 //     nor hits the player across it)
 //   4 the seam and Entryway (build/ajar-classic.pk3)
 //   5 the look board's tour (tools/board25_shots.sh, tools/smoke_MAP25_5.cfg shoots)
+//   6 Doom's music wherever Doom is (classic.zs, AjarClassic.WorldTick; build/ajar-classic.pk3)
+//   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
 
 class OpenDoorTest : EventHandler
 {
@@ -147,6 +149,8 @@ class OpenDoorTest : EventHandler
 		else if (mode == 3) Cannot(mo);
 		else if (mode == 4) Seam(mo);
 		else if (mode == 5) Views(mo);
+		else if (mode == 6) DoomMusic(mo);
+		else if (mode == 7) SaveLoad(mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -442,6 +446,78 @@ class OpenDoorTest : EventHandler
 		if (End(150)) { Check("dnShutThenByUse", Setting(88) == 0 && LeafUse(88) && !LeafOpen(88)); Pose(mo, 352, 1964, 90); PressUse(mo); }
 		if (End(50)) WalkTo(352, 2080);
 		if (End(60)) Check("dnDoomDoorNow", RegionAt(mo) == NIGHT && !InThen(mo), Where(mo));
+	}
+
+	// === MODE=6: Doom's music wherever Doom is (AjarClassic.WorldTick) ==========================================
+	// A (taken at the start) before Entryway: the level's own; Entryway: its own at once; A again: still Entryway's;
+	// a walk through D1 into the hall (untaken) and back, shorter than the wait: nothing; the hall: the level's own
+	// only after AjarClassic.DOOM_MUSIC_WAIT tics; A: Entryway's again after as long; A untaken under the player (D2
+	// shut THEN) and taken again: the same; THEN its own at once, and NOW in A Entryway's at once.
+	AjarClassic mc;
+	int away;
+	bool walkCount;
+	string Music() { return String.Format("music %s (the engine: %s), changes %d; Doom's %s, waited %d for %s; %s", mc.playing, musplaying.name, mc.musicChanges, mc.doomMusic, mc.doomWaited, mc.doomWant, Taking()); }
+	void DoomMusic(Actor mo)
+	{
+		int WAIT = AjarClassic.DOOM_MUSIC_WAIT;
+		mc = AjarClassic.Get();
+		string own = th.nowMusic, doom = "D_RUNNIN";
+		if (walkCount && !Taken(RegionAt(mo))) away++;
+		if (At()) { Check("classicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=6 needs build/ajar-classic.pk3)"); Pose(mo, -1200, -6200, 90); }
+		if (End(80)) { Check("musicTakenBeforeEntryway", RegionAt(mo) == RA && Taken(RA) && mc.playing == own && mc.musicChanges == 0 && mc.doomMusic == "", Music()); Pose(mo, -96, 900, 270); }
+		if (At()) { Check("musicEntrywayAtOnce", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == doom && mc.musicChanges == 1, Music()); Pose(mo, -1200, -6200, 270); }
+		if (End(100)) Check("musicTakenKeepsEntryways", RegionAt(mo) == RA && mc.playing == doom && mc.musicChanges == 1, Music());
+		// a short crossing: D1 opened from A, a few steps into the hall and back
+		if (At()) { Pose(mo, -1200, -6620, 270); PressUse(mo); }
+		if (End(50)) { WalkTo(-1200, -6740); walkCount = true; away = 0; }
+		if (End(30)) { Info(String.Format("the walk: %s, %s", Where(mo), Music())); WalkTo(-1200, -6448); }
+		if (End(60))
+		{
+			walkCount = false;
+			Check("musicShortCrossingNothing", away > 0 && away < WAIT && RegionAt(mo) == RA && mc.playing == doom && mc.musicChanges == 1, String.Format("%d tics out of a taken region; ", away) .. Music());
+			Pose(mo, -1200, -7000, 90);
+		}
+		// the hall (untaken), then A (taken): each change only after the wait
+		if (End(WAIT - 1)) Check("musicUntakenNotBeforeTheWait", RegionAt(mo) == HALL && !Taken(HALL) && mc.playing == doom && mc.musicChanges == 1, Music());
+		if (At()) { Check("musicUntakenAfterTheWait", mc.playing == own && mc.musicChanges == 2, Music()); Pose(mo, -1200, -6200, 90); }
+		if (End(WAIT - 1)) Check("musicTakenNotBeforeTheWait", mc.playing == own && mc.musicChanges == 2, Music());
+		if (At()) Check("musicTakenAfterTheWait", mc.playing == doom && mc.musicChanges == 3, Music());
+		// A untaken under the player and taken again (D2 shut and opened THEN)
+		if (At()) Door(62, 0);
+		if (End(60)) Check("musicMadeUntakenWaits", !Taken(RA) && mc.playing == doom && mc.musicChanges == 3, Music());
+		if (End(30)) { Check("musicMadeUntakenOwn", !Taken(RA) && mc.playing == own && mc.musicChanges == 4, Music()); Door(62, 1); }
+		if (End(60)) Check("musicMadeTakenWaits", Taken(RA) && mc.playing == own && mc.musicChanges == 4, Music());
+		if (End(30)) Check("musicMadeTakenEntryways", Taken(RA) && mc.playing == doom && mc.musicChanges == 5, Music());
+		// THEN: its own at once; NOW again, in A: Entryway's at once (a change of time, as before)
+		if (At()) Pose(mo, OFF - 1200, -6200, 90);
+		if (At()) { Check("musicThenItsOwn", InThen(mo) && mc.playing == th.ThenMusic() && mc.musicChanges == 6, Music()); Pose(mo, -1200, -6200, 90); }
+		if (At()) { Check("musicNowFromThenAtOnce", !InThen(mo) && Taken(RA) && mc.playing == doom && mc.musicChanges == 7, Music()); Done(); }
+	}
+
+	// === MODE=7: the same kept over a save and a load (smoke_MAP25_7.cfg: save at 120 tics, load 20 after) ======
+	// Entryway's music heard, A taken: Entryway's plays; saved and loaded: Entryway's again (GZDoom puts on the music
+	// saved; "the engine" is "" under smoke.sh's -nosound), and the leak's rule after it: the hall the level's own
+	// after the wait. A load is told by a transient field (false again after it): WorldLoaded is not called then.
+	transient bool live7;
+	int loadedAt;
+	void SaveLoad(Actor mo)
+	{
+		mc = AjarClassic.Get();
+		bool loaded = !live7 && tic > 1;
+		live7 = true;
+		if (At()) { Check("classicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=7 needs build/ajar-classic.pk3)"); Pose(mo, -96, 900, 270); }
+		if (End(5)) Pose(mo, -1200, -6200, 90);
+		if (End(40)) Check("saveEntrywaysInA", Taken(RA) && mc.playing == "D_RUNNIN" && mc.musicChanges == 1, Music());
+		if (loaded)
+		{
+			Check("loadEntrywaysInA", RegionAt(mo) == RA && mc.playing == "D_RUNNIN" && mc.musicChanges == 1 && mc.doomMusic == "D_RUNNIN" && (musplaying.name == "" || musplaying.name ~== "D_RUNNIN"), Music());
+			loadedAt = tic;
+			Pose(mo, -1200, -7000, 90);
+		}
+		if (loadedAt && tic == loadedAt + AjarClassic.DOOM_MUSIC_WAIT - 1) Check("loadHallNotBeforeTheWait", RegionAt(mo) == HALL && mc.playing == "D_RUNNIN", Music());
+		if (!loadedAt || tic != loadedAt + AjarClassic.DOOM_MUSIC_WAIT) return;
+		Check("loadHallAfterTheWait", mc.playing == th.nowMusic && mc.musicChanges == 2, Music());
+		Done();
 	}
 
 	// === MODE=5: the look board's tour (tools/board25_shots.sh; tools/smoke_MAP25_5.cfg shoots every 35 tics, two a
