@@ -25259,7 +25259,8 @@ frames' regions, the far sides' regions), and a check at build time:
 About 250 monsters on skill 3, most of them waiting in limbo at any moment. Each region's Doom items pay for its
 own tenants (ammunition's damage at least 1.6 times their health, `tools/budget.py`, by region), so a region taken
 pays for itself and a region kept shut costs nothing. Heavier northwards; H and Entryway the heaviest. Entryway
-keeps its own tenants, more of them. A handful appear behind the player at each key (ambushes: no two alike).
+keeps its own tenants, more of them. A handful appear behind the player at each key (ambushes: no two alike; the
+red skull's 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger").
 Three secrets (one find, one secret), one of them a Doom closet that exists only when a quiet room is given
 away with GREEN.
 
@@ -25338,9 +25339,10 @@ settings that give step 4 with two changes: FW3 + DU1 as designed, FW3 + DUa or 
 Doom door by USE), and D7 + DU1 or DUa or DUb (the whole south untaken, the floor above fed from the north). None is
 shorter; they are other ways of the same step, left in.
 
-**Fights and supplies.** 229 tenants placed (skill 3), 15 ambushers on the three keys (AjarAmbush cause 67, tid
-951: a tenant of the region they come in, in limbo at once if it is not taken): 242 monsters on skills 3 and 4, 187
-on 2, 125 on 1, plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
+**Fights and supplies.** 229 tenants placed (skill 3), 26 ambushers on the three keys (AjarAmbush cause 67, tid
+951: a tenant of the region they come in, in limbo at once if it is not taken; the blue card 6, the yellow card 4,
+the red skull 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger"; it was 13, the red skull
+3): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
 revenants, hell knights, a mancubus, an arachnotron, a baron in H). Doom's weapons in the wings (chaingun W1, super
 shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled to twice its tenants' hit points
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
@@ -25783,7 +25785,9 @@ and carried over by its origin alone.
   end, its doors) after, so that the mancubus and the arachnotron stand in rooms. The key ambushes go in the first
   of their region's rooms with room for them, 56 at the least from every tenant and supply (they stood on each other
   in U3's office: thingcheck SAME SPOT), and U3's office is 392 deep for it. The budget is the same as before
-  (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242).
+  (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242). (Since
+  2026-11-29 the blue card's and the yellow card's still do; the red skull's waves stand in parts of E1 and the
+  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger".)
 - W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
 - The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
   facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
@@ -25806,7 +25810,8 @@ and carried over by its origin alone.
 
 **Measured** (the full build, 2026-11-29): MAP25 1506 sectors, 512 things (700 with the look's decor); NOW 4736 by
 9776 without Entryway; 26 regions of 30, 25 fire doors (D9 held open), 18 frames NOW; 229 monsters placed (242 on
-skill 3 with the key ambushes; 125, 187, 242, 242 by skill); the budget's least ratio x2.83, 2.27, 2.06, 2.06 by
+skill 3 with the key ambushes; 125, 187, 242, 242 by skill; 255 and 131, 197, 255, 255 since the red skull's
+ambush grew, "MAP25: the red skull's ambush, bigger"); the budget's least ratio x2.83, 2.27, 2.06, 2.06 by
 skill; the court 1136 by 3200, 21 windows onto it, 12 to the sky; the look: 191 pictures, 31 step sectors, 106 pipe
 sectors (the duct's), 607 sectors dressed in 76 looks, 103 of the Institute's things (16 of them the court's) and
 85 of Doom's.
@@ -26286,3 +26291,69 @@ levelExited, and the same with CLASSIC none; MODE=2 18, MODE=3 20, MODE=4 16, MO
 MODE=1 25, 2 14, 3 15, 4 12, 5 13, 6 7, 8 2, 0 failed; PIECE MODE=1 12, 0 failed. The tour: 175 views; the new ones
 looked at (the leaf reads as a steel door hung in the opening, the box and its lamp read from down the corridor, the
 night room's piece on its own wall, nothing mis-pegged). Not done: played by hand with sound.
+
+## MAP25: the red skull's ambush, bigger (2026-11-29)
+
+Task `map25-red-ambush` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-11-29, playing MAP25: "Ambush here for red key is too small"
+
+**What was wrong.** Taking the red skull in E1 (the specimen room, E1_BOX (-1120, -6288, -416, -5744), the skull at
+KEYSPOT (-704, -5948)) brought 1 hell knight and 2 imps, all at once, laid row by row from the room's south-west
+corner.
+
+**What was built** (`tools/map_opendoor.py`; nothing else). Now 16, in four waves, all in E1 (tid ADOPTED: tenants
+of E1, as before):
+
+| when | where in E1 | what | the spots |
+|---|---|---|---|
+| at once | round the skull, a ring 96..160 from it | 2 hell knights, 4 imps | HK (-704, -5824), (-816, -5888); imps (-816, -6016), (-704, -6096), (-592, -6016), (-592, -5888) |
+| `after=2` | the west half (x <= -768) | 2 chaingunners, 3 demons | CG (-1072, -6160), (-912, -6176); demons (-1008, -6048), (-816, -5952), (-944, -5856) |
+| `after=5` | the corners, the two furthest from the skull first (SW, NW, then SE, NE) | 2 revenants, 2 cacodemons | revenants (-992, -6224) SW, (-1056, -5808) NW; cacodemons (-480, -6224) SE, (-480, -5808) NE |
+| `after=8` | the corner furthest from the skull (SW) | a baron, from skill 2 up (`skill=2`), not thinned | (-1008, -6160) |
+
+Each faces the skull (to the nearest 45). AjarHandler.AmbushTick honours args[2] for every cause, 67 too: an armed
+ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at about 0.6..1.3 s, 2.6..3.3 s,
+5.6..6.3 s and 8.6..9.3 s after the skull is taken.
+
+- `AMBUSHES` says waves: key -> (region, [(kind, count, after, where, skill)]). `where` None is the old fill (the
+  region's rooms row by row, 56 off every tenant and supply): the blue card's (6 imps and sergeants) and the yellow
+  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay. `where` is one of `WHERE`:
+  "ring" round the key (`RING` 96..160), "west" the room's west half, "corners" its corners by distance from the key,
+  "far" the furthest corner. `Level.ambush_spots` lays such waves for the region's first room in the region's turn,
+  after its tenants and before its supplies: each spot on the 16s, 48 in from the walls, clear (72) of `avoid` and of
+  the frames' mouths (E1's 115 and 116: `Level.frame` keeps `mouths`), clear of the tenants and of the spots before
+  it by both radii and 8; the nearest such to its target (a wave's targets: six round the ring from north; spread()
+  over the west half; the corners). The supplies then keep 28 more than an ambusher's radius off its spot.
+- The thinning is as ambushers' always is, by the count of the level's ambushers in the order laid: the red skull's
+  are laid last (blue, yellow, red), so the blue card's and the yellow card's keep the skills they had (every thing
+  outside E1 the same as before, skills too). The baron takes its turn in the count with `skill=2`.
+- The budget: E1's ambushers' hit points went from 620 to 4230 (E1 4710 with its 5 tenants), so `tenants()` fills its
+  ammunition to twice that: 13 pickups (5 boxes of shells, 4 of bullets, 4 shells) and 9 medikits and 11 stimpacks
+  (they were 4, 2 and 2). E1's 13 spots from spread() were too few: `more_spots` gives a region short of them more,
+  on the 16s, 48 in, clear of `avoid`, 28 more than each tenant's and ambusher's radius off it and 40 off each other
+  supply, each the furthest from all of these (E1: 25 more; 5 of spread()'s 13 were too near an ambusher, 8 kept).
+  E1's own ratio x5.21, 2.87, 2.19, 2.19 by skill (was x4.31, 3.44, 3.25, 3.25); the least by region is as before.
+- budget.HP and budget.NAME know every kind used (asserted); RADIUS knows the wide ones (HK, BARON 24, PINK 30, CACO
+  31), imps, chaingunners and revenants are its default 20, their true radius.
+- The look loses two of Doom's decor things in E1 (look25.region_spots keeps 40 off every thing of the plain level).
+
+**Monsters by skill** (the build's line, with the key ambushes): before 125, 187, 242, 242; now 131, 197, 255, 255.
+The red skull's: before 2, 2, 3, 3 (skill 1: the hell knight and an imp); now 8, 12, 16, 16 (skill 1: a hell
+knight, 2 imps, a chaingunner, 2 demons, a revenant, a cacodemon; skill 2 as 1 and an imp, a chaingunner, a
+revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before.
+
+**Seen in the walkthrough** (MAP25 MODE=1, TIMEOUT=900, skill 3; ajar_autotest prints each ambusher as it comes and
+takes it away): the player at the skull by t=1820; between t=1820 and 1890 the 2 hell knights and 4 imps, between
+1890 and 1960 the 2 chaingunners and 3 demons, between 1995 and 2030 the 2 revenants and 2 cacodemons, between 2100
+and 2135 the baron: 16, in the waves' order, about 2, 5 and 8 s apart. The blue card's 6 and the yellow card's 4
+came as before. No test counts the ambushers; map25.zs is unchanged.
+
+**Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ra.pk3`): the build ends `built`; puzzle25's check
+unchanged (its module untouched); the budget line as before ("the least ammunition to hit points, skill 1 x2.83,
+skill 2 x2.27, skill 3 x2.06, skill 4 x2.06"); the monsters line "skill 1 131, skill 2 197, skill 3 255, skill 4
+255" (was 125, 187, 242, 242); MAP25 1516 sectors, 736 things (550 without the look; 512 before). Every thing of the
+plain level outside E1 as before (kind, place, angle, args, tid, skill), and with the look but two of Doom's decor
+things in E1. mapcheck (look on and AJAR_LOOK25=0) 0 problems (the SLOT note), thingcheck 0 problems both,
+itemcheck 0 problems. MODE=2 18 checks, MODE=3 20, MODE=4 16, MODE=1 (TIMEOUT=900) 37 and levelExited, MAP=LEAK
+MODE=1 25: 0 failed each.

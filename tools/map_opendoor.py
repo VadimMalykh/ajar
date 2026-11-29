@@ -404,6 +404,7 @@ class Level:
                 s["raw"]["user_leak"] = region
 
     def frame(self, n, a, b, out, floor=0):
+        self.mouths = getattr(self, "mouths", []) + [((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)]     # (ambush_spots)
         self.tagged(P.FRAMES[n], lambda: self.t.frame(a, b, out, n, floor=floor))
 
     def far(self, colour, a, b, out, floor=0):
@@ -970,6 +971,7 @@ class Level:
         avoid = [START, CLOCKED_AT, GREEN_AT, RED_AT, BLUE_AT, *KEYSPOT.values(),
                  *self.region_spots, *((NIGHT[0] + cx, NIGHT[1] + cy) for cx in (32, 288) for cy in (48, 208))]
         self.region_of = {}                              # thing index -> region (the budget)
+        reserved = {}                                    # key -> its ambushers in parts of its region (ambush_spots)
         def put(region, x, y, type, **k):
             self.region_of[len(m.things)] = region
             t.now.thing(x, y, type, id=DOOMS, **k)
@@ -994,8 +996,15 @@ class Level:
             rest = mons + rest
             if weapon:
                 put(region, *rest.pop(), weapon)
-            hp = sum(budget.HP[k] for k in kinds) + sum(budget.HP[k] for name, (r, mx) in AMBUSHES.items()
-                                                         if r == region for k, n in mx for _ in range(n))
+            # the key ambushes that stand in parts of this region (WHERE): their spots now, clear of its tenants, so
+            # that its supplies keep clear of them (laid below, in AMBUSHES' order)
+            taken = []                                     # (x, y, radius) of this region's ambushers
+            for name, (r_, waves) in AMBUSHES.items():
+                if r_ == region and any(w[3] for w in waves):
+                    reserved[name] = self.ambush_spots(name, boxes[0], waves, avoid, placed, taken)
+            rest = [p for p in rest if all(max(abs(p[0] - a), abs(p[1] - b)) >= rb + AMBUSH_CLEAR for a, b, rb in taken)]
+            hp = sum(budget.HP[k] for k in kinds) + sum(budget.HP[k] * n for name, (r_, waves) in AMBUSHES.items()
+                                                         if r_ == region for k, n, after, where, skill in waves)
             have = sum(budget.DMG[budget.DROP[k][0]] * budget.DROP[k][1] for k in kinds if k in budget.DROP)
             items, i = [], 0
             while have < RATIO * hp:
@@ -1005,29 +1014,81 @@ class Level:
                 have += budget.DMG[a] * v
                 i += 1
             items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
+            if len(items) > len(rest) and taken:            # (E1: the red skull's ambush asks for more)
+                rest += more_spots(boxes, len(items) - len(rest), avoid, placed + taken, rest)
             assert len(items) <= len(rest), (region, len(items), len(rest))
             for kind, (x, y) in zip(items, rest):
                 put(region, x, y, kind)
         # the key ambushes
-        for name, (region, mix) in AMBUSHES.items():
-            kinds = [k for k, n in mix for _ in range(n)]
+        for name, (region, waves) in AMBUSHES.items():
+            assert all(k in budget.HP and k in budget.NAME for k, n, after, where, skill in waves), name
+            assert all(where in WHERE + (None,) for k, n, after, where, skill in waves), name
+            row = [(k, after, skill) for k, n, after, where, skill in waves if not where for _ in range(n)]
             mine = [(th["x"], th["y"]) for i, th in enumerate(m.things) if self.region_of.get(i) == region]
             spots = []                                     # its rooms in turn, on the 16s, clear of its tenants
             for box in TENANTS[region][0]:
                 for y in range(box[1] + 48, box[3] - 47, 16):
                     for x in range(box[0] + 48, box[2] - 47, 16):
-                        if (len(spots) < len(kinds) and all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in avoid)
+                        if (len(spots) < len(row) and all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in avoid)
                                 and all(max(abs(x - a), abs(y - b)) >= 56 for a, b in mine + spots)):
                             spots.append((x, y))
-            assert len(spots) == len(kinds), (name, region)
-            for kind, (x, y) in zip(kinds, spots):
+            assert len(spots) == len(row), (name, region)
+            laid = [(k, x, y, 90, after, skill) for (k, after, skill), (x, y) in zip(row, spots)]
+            laid += reserved.get(name, [])
+            for kind, x, y, angle, after, skill in laid:
                 i = m.ambushers = getattr(m, "ambushers", -1) + 1
                 self.region_of[len(m.things)] = region
-                m.thing(x, y, ajarmap.AMBUSH_T, angle=90, id=ADOPTED, args=(AMBUSH_KEY, kind, 0, 0, P.KEYS[name][0]),
-                        skill=1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
+                m.thing(x, y, ajarmap.AMBUSH_T, angle=angle, id=ADOPTED,
+                        args=(AMBUSH_KEY, kind, after, 0, P.KEYS[name][0]),
+                        skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
+        self.ambush_laid = reserved                         # (the report)
         # the hall's own (not Doom's: there at every time): a shotgun, shells, a green armour
         for x, y, kind in ((-1264, -7148, 2001), (-1136, -7148, 2049), (-1040, -7148, 2015), (-1328, -7148, 2015)):
             m.thing(x, y, kind)
+
+    def ambush_spots(self, name, box, waves, avoid, placed, taken):
+        """The spots of a key's waves that stand in parts of its region's first room (WHERE), in the waves' order:
+        [(kind, x, y, angle, after, skill)]. Each on the 16s, 48 in from the walls, clear (72) of `avoid` and of the
+        frames' mouths, clear of the tenants `placed` and of the spots before it (`taken`, which it adds to) by both
+        radii and 8; the nearest such to its target: a wave's targets spread over its part (one wave: the same
+        `after` and `where`). Facing the key."""
+        import math
+        kx, ky = KEYSPOT[name]
+        x0, y0, x1, y1 = box
+        mid = (x0 + x1) // 2
+        corners = sorted(((x0 + 64, y0 + 64), (x0 + 64, y1 - 64), (x1 - 64, y0 + 64), (x1 - 64, y1 - 64)),
+                         key=lambda c: -math.hypot(c[0] - kx, c[1] - ky))
+        part = {"ring": lambda x, y: RING[0] <= math.hypot(x - kx, y - ky) <= RING[1],
+                "west": lambda x, y: x <= mid,
+                "corners": lambda x, y: True, "far": lambda x, y: True}
+        def targets(where, n):
+            if where == "ring":
+                return [(kx + 128 * math.cos(math.radians(90 + 360 * j / n)),
+                         ky + 128 * math.sin(math.radians(90 + 360 * j / n))) for j in range(n)]
+            if where == "west":
+                return spread((x0, y0, mid, y1), n, margin=48)
+            if where == "corners":
+                return [corners[j % 4] for j in range(n)]
+            return [corners[0]] * n
+        shut = list(avoid) + getattr(self, "mouths", [])
+        cand = [(x, y) for y in range(y0 + 48, y1 - 47, 16) for x in range(x0 + 48, x1 - 47, 16)
+                if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in shut)]
+        out, groups = [], {}
+        for kind, n, after, where, skill in waves:
+            if where:
+                groups.setdefault((after, where), []).extend([(kind, skill)] * n)
+        for (after, where), wave in groups.items():
+            for (kind, skill), (tx, ty) in zip(wave, targets(where, len(wave))):
+                r = RADIUS.get(kind, 20)
+                ok = [p for p in cand if part[where](*p)
+                      and all(max(abs(p[0] - a), abs(p[1] - b)) >= r + rb + 8 for a, b, rb in placed + taken)]
+                assert ok, (name, kind, where)
+                x, y = min(ok, key=lambda p: (math.hypot(p[0] - tx, p[1] - ty), p))
+                assert where in ("ring", "west") or math.hypot(x - tx, y - ty) <= 192, (name, kind, where, (x, y))
+                taken.append((x, y, r))
+                angle = round(math.degrees(math.atan2(ky - y, kx - x)) / 45) * 45 % 360
+                out.append((kind, x, y, angle, after, skill))
+        return out
 
     def budget(self):
         import budget
@@ -1111,10 +1172,27 @@ TENANTS = {
     P.H: (_O(P.H) + [_S(P.H)], [(CG, 4), (IMP, 6), (HK, 2), (BARON, 1), (REV, 2)], None),
     P.NIGHT: ([(192, 2016, 512, 2272)], [(SGT, 2)], None),
 }
-# Doom's keys bring more (AjarAmbush cause 67: args[4] the key's editor number; tid ADOPTED: a tenant of where it comes)
+# Doom's keys bring more (AjarAmbush cause 67: args[4] the key's editor number; tid ADOPTED: a tenant of where it comes).
+# key -> (the region it lies in, its waves in the order they are laid: (kind, count, after: the seconds it holds back
+# once the key is taken (args[2]), where in the region (WHERE; None: its rooms row by row from the first one's
+# south-west corner, as all three were before 2026-11-29), skill: the lowest difficulty it is there on (None: thinned
+# as ambushers are, ajarmap.ambush))). Laid in this order and counted in it for the thinning: the red skull's last,
+# so that the blue card's and the yellow card's keep their difficulty (PLAN.md, "MAP25: the red skull's ambush,
+# bigger")
 AMBUSH_KEY = 67
-AMBUSHES = {"blue card": (P.W1, [(IMP, 4), (SGT, 2)]), "yellow card": (P.U3, [(SPEC, 2), (IMP, 2)]),
-            "red skull": (P.E1, [(HK, 1), (IMP, 2)])}
+AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None)]),
+            "yellow card": (P.U3, [(SPEC, 2, 0, None, None), (IMP, 2, 0, None, None)]),
+            "red skull": (P.E1, [(HK, 2, 0, "ring", None), (IMP, 4, 0, "ring", None),
+                                 (CG, 2, 2, "west", None), (PINK, 3, 2, "west", None),
+                                 (REV, 2, 5, "corners", None), (CACO, 2, 5, "corners", None),
+                                 (BARON, 1, 8, "far", 2)])}
+# where a wave stands in the region's first room: "ring" round the key, RING from it; "west" its west half; "corners"
+# its corners, the furthest from the key first; "far" the corner furthest from the key. Each spot 48 in from the
+# walls, clear of `avoid` and of the frames' mouths (72), of the region's tenants and of each other by their radii
+# (+8); the region's supplies keep AMBUSH_CLEAR more than an ambusher's radius off its spot
+WHERE = ("ring", "west", "corners", "far")
+RING = (96, 160)
+AMBUSH_CLEAR = 28                   # an item's radius (20) and 8
 # supplies, by tier (the stretches' order): what fills a region's ammunition to RATIO times its tenants' hit points
 SUPPLY = {0: (2049, 2048, 2008), 1: (2049, 2048, 2046), 2: (2049, 2046, 17)}
 RATIO = 2.0
@@ -1135,6 +1213,23 @@ def spread(box, n, margin=64, step=64, avoid=()):
         return spread(box, n, margin, step - 16, avoid)
     assert len(pts) >= n, (box, n, len(pts))
     return [pts[(i * len(pts)) // n] for i in range(n)] if n else []
+
+
+def more_spots(boxes, n, avoid, things, have):
+    """n more spots for supplies in the boxes (a region short of them: E1 with the red skull's ambush), on the 16s and
+    48 in from the walls, clear (72) of `avoid`, AMBUSH_CLEAR more than each of `things` (x, y, radius: its tenants
+    and ambushers) and 40 off each of `have` and of each other; each the one furthest from all of these."""
+    cand = [(x, y) for b in boxes for y in range(b[1] + 48, b[3] - 47, 16) for x in range(b[0] + 48, b[2] - 47, 16)
+            if all(abs(x - a) > 72 or abs(y - c) > 72 for a, c in avoid)
+            and all(max(abs(x - a), abs(y - c)) >= r + AMBUSH_CLEAR for a, c, r in things)]
+    near = [(a, c) for a, c, r in things] + list(have)
+    out = []
+    for _ in range(n):
+        ok = [p for p in cand if all(max(abs(p[0] - a), abs(p[1] - c)) >= 40 for a, c in list(have) + out)]
+        assert ok, (boxes, n, len(out))
+        p = max(ok, key=lambda p: (min(max(abs(p[0] - a), abs(p[1] - c)) for a, c in near + out), p))
+        out.append(p)
+    return out
 
 
 def build(classic=False):
