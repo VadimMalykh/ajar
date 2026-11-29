@@ -153,14 +153,15 @@ def sw_after(S, X):
     for (x, y), _, ang in FLOODS:
         X.sprite(x, y, FLOOD, z=360, angle=ang)
     # the skyline: a rim beyond the south wall (its floor 24 under the wall's top, a sky just over it), a band of
-    # sky at 1000 from the wall to beyond the pylons' line, the line of two pylons and their wires (a mid texture)
+    # sky at 1000 from the wall to beyond the pylons' line, the line of two pylons and their wires: the side of a
+    # strip 8 wide raised to 990, its texture with holes (a mid texture there was not drawn: GZDoom leaves out a
+    # masked mid texture seen over a lower sky, as the switchyard's is from the yard)
     assert X.free(RIM, "n", 8), "the rim beyond the switchyard's south wall"
     band = ((1344, 576, 2752, 896), dict(ceil=1000))
-    line = ((1376, PYLON_Y, 2720, PYLON_Y + 32), {})
+    line = ((1376, PYLON_Y, 2720, PYLON_Y + 8), dict(floor=990, d_side=("P3", {})))
     S.natural(RIM, [band, line], floor=424, ceil=470, ctex="F_SKY1", light=200, wall="AJWALL", color=None,
               d_group="yards", d_wallfrom=(2000, 1040))
     S.m.line((S.SW[0], S.SW[1]), (S.SW[2], S.SW[1]), blocking=True, blockmonsters=True)     # (264 over the gantry)
-    X.mids.append(((1376, PYLON_Y), (2720, PYLON_Y), "P3", {}, 424, 1000, "yards"))
 
 
 # =====================================================================================================================

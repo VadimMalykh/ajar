@@ -1849,7 +1849,7 @@ extend class AjarTimeHandler
 		case 44: return 3600, 3620, F, 185, 4, "the gallery: lockers, radiators, beams, coffers";
 		case 45: return 4000, 3510, F, 300, 2, "the middle yard from the north ledge: the turbine hall's side";
 		// part 3's detail (tools/detail33_p3.py)
-		case 46: return 1984, 1010, F, 90, -20, "the switchyard: the catenary, the portals";
+		case 46: return 2176, 1010, F, 90, -20, "the switchyard: the catenary, the portals";
 		case 47: return 2140, 1700, F, 270, -12, "the switchyard to the south: the pylons beyond its wall";
 		case 48: return 3500, 1300, F, 0, -16, "the pond: the tower's shell over its east wall";
 		case 49: return 5000, 900, F, 10, -30, "the tower: the shell to its rim, the ladder, the ring beam, the spray main";

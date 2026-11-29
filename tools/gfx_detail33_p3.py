@@ -19,8 +19,9 @@ SLOTS = {
     "G3": dict(w=64, what="a steel portal's beam: a lattice girder's side (408 to 440)"),
     "L3": dict(w=32, what="a portal's lattice leg on the yard's wall (the wall as it is, YD or YL: F, part, top, kind, "
                           "at its column)"),
-    "P3": dict(w=2048, what="two lattice pylons beyond the switchyard's south wall and their lines going off (a middle "
-                            "texture, 424 to 1000; column c at world x 2048 - c, or 4096 - c past 1024)"),
+    "P3": dict(w=2048, what="two lattice pylons beyond the switchyard's south wall and their lines going off (the side "
+                            "of a strip raised to 990, with holes, 424 to 990; column c at world x 2048 - c, or "
+                            "4096 - c past 1024)"),
     "K3": dict(w=48, what="a relay rack in a niche: panels of relays, white lamps, terminal strips"),
     "C3": dict(w=256, what="conduits dropping from the relay room's duct into the cabinets, a marshalling panel"),
     "Q3": dict(w=40, what="a desk lamp's niche: a lamp over papers, its light on the board"),
@@ -159,7 +160,7 @@ def w_P3(w, look, P, **_):
     _clear(w)
     steel = shade(P["metal"], 0.45)
     dark = (30, 30, 30)
-    z0, z1 = 424, 980
+    z0, z1 = 424, 950
 
     def put(x, z, col):
         c = (2048 - x) if x <= 2048 else (4096 - x)
