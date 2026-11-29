@@ -157,8 +157,8 @@ def sw_after(S, X):
     # strip 8 wide raised to 990, its texture with holes (a mid texture there was not drawn: GZDoom leaves out a
     # masked mid texture seen over a lower sky, as the switchyard's is from the yard)
     assert X.free(RIM, "n", 8), "the rim beyond the switchyard's south wall"
-    band = ((1344, 576, 2752, 896), dict(ceil=1000))
-    line = ((1376, PYLON_Y, 2720, PYLON_Y + 8), dict(floor=990, d_side=("P3", {})))
+    band = ((1344, PYLON_Y, 2752, 896), dict(ceil=1000))           # (the strip across it whole: no pockets)
+    line = ((1344, PYLON_Y, 2752, PYLON_Y + 8), dict(floor=990, d_side=("P3", {})))
     S.natural(RIM, [band, line], floor=424, ceil=470, ctex="F_SKY1", light=200, wall="AJWALL", color=None,
               d_group="yards", d_wallfrom=(2000, 1040))
     S.m.line((S.SW[0], S.SW[1]), (S.SW[2], S.SW[1]), blocking=True, blockmonsters=True)     # (264 over the gantry)
