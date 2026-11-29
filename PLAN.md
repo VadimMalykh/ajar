@@ -25406,6 +25406,82 @@ Known and left: Doom's textures are 128 high and repeat up the 192 walls (the lo
 picture cannot be set lower on its wall; things stand only at corners, jambs, walls and centres; the cables' trunk
 in H reads a little like a window band; C, E, F, G and U1, U3, U4 have no close view on the board.
 
+## MAP25: the duct, a service duct (2026-11-29)
+
+> Vadim, 2026-11-29: "do the duct"
+
+He asked for bare concrete, real pipe runs and lower light. Everything below is Claude's (Fable's design, built on
+Opus), not his.
+
+**What the duct is now** (`tools/map_opendoor.py` `Level.duct`, laid from `DUCT`, a `DuctPlace`):
+- **Surfaces**: MAP11's pump room, part PU, a fifth style "duct" (wall AJIPU<look>, 192 high; floor FP; ceiling
+  KP; the lamp cells' ceiling KQ): THEN concrete with a painted pipe band, NOW whitewashed brick over tar. On the
+  landings, the stairs, the crawl, the Doom closet and the Doom door's alcove; untaken the shut alcove's face is
+  laid from the crawl's ceiling as the walls beside it are (upper-unpegged), so the secret does not show. The
+  stairwells are up to 240 high: their walls wear `AJDUW2`/`AJDUW3` (gfx_opendoor `duct_tall`, MAP25's own, 256
+  high: AJIPU's rows 0..163 and below them its lower band going on), so the wall does not start again up the stair.
+  No MAP11 texture changed. Taken, DOOMLOOK[P.DUCT] maps PU, FP, KP, KQ and the duct's own names to SUPPORT3,
+  FLOOR4_8, CEIL5_2 as before, and look 1's region "duct" is unchanged. HS and HN keep their notices on the rooms'
+  sides; on the duct's side there were none before either (the steps there are 24 long: no wall for a card).
+- **Two pipe runs, as sectors at both times**: the main, x 1128..1152 the whole crawl, its ceiling 24 below the
+  crawl's (-40), ending flush in the walls over the two mouths and passing over the Doom door (the alcove's top is
+  -56, under it; taken the door opens as before); the small bore, x 1024..1040, floor -112, running at each end into
+  the riser of the step above the crawl's floor (on the south stair its last step is split for it). The walk is 112
+  wide at the floor and 104 under full headroom. Plain (`AJAR_LOOK25=0`) they wear the duct's wall and flats; with
+  the Institute's dressing (`tools/look25.py`, art in `tools/gfx_look25.py` `pipe_face`, `pipe_flat`) they are
+  painted round: the side face with cylinder shading, the main's underside and the bore's top as flats shaded the
+  same across, a flange every 64, a strap or saddle; THEN painted grey-blue, NOW rusted (AJDUM/AJDUB<T|N> faces,
+  AJDUFM/AJDUFB<T|N> flats); taken Doom's (looks' new keys `pipe`, `pipeflat`: look 1 PIPE2/FLAT23, look 2
+  PIPE4/CEIL5_2, look 3 PIPE2/FLAT19).
+- **The pictures hang on the pipes**: the valve rises from the bore (its foot is the bore's top: a collar, a body, a
+  bonnet, a stem to the hand wheel); "pipes" n=1 a branch from the main straight down to the floor with a strap and
+  a foot; n=2 a branch with a gauge and a stopcock that turns into the wall in an elbow; both tops at the main's
+  underside. The stencil is as it was.
+- **Light**: no strip lamps. Every other crawl cell (13 of 26) a lamp in the ceiling over the walk (KQ, panned so
+  that the lamp is the cell's middle) and a pool across the duct: THEN 160, pools 208; NOW 112, pools 144, two
+  lamps dead NOW (cells 8 and 18: `AJDUKD3`, the lamp's glass dark, no pool). Stairs and landings THEN 176, NOW 120.
+  Taken as the level does it (LIGHT["doom"], +32 in the lamps' cells).
+- **The tour** (`src/zscript/map25.zs`, MODE=5): four places at the end of PLACES5, the old 85 views under their
+  numbers: 85-87 the crawl north from the south stair's foot, 88-90 the valve, 91-93 the branch P2, 94-95 the Doom
+  door's wall (NOW only), and a fifth, 96-98, the south stair from the crawl (the walls over the mouth, the tall
+  wall). 99 views in all. `tools/smoke_MAP25_5.cfg` (board25_shots.sh's) took 170 shots, 85 views: now 198, in
+  two files (`_5b.cfg`, run by the first: the console cuts a line of more than about 4000 characters); tried, 198
+  shots, "tour over: 99 views". `tools/board25_page.sh` still puts views 0..84 on the board's page, as published.
+- **One origin** (asked by the session that re-lays the building, task map25-court, before this was merged): the
+  duct is laid in its own (u, v) from `DUCT = DuctPlace((1024, -4800), 1)`: the landings, stairs, crawl, pipes,
+  lamps, HS and HN, the Doom door, the closet and its soul sphere, the region's spot and monster box in
+  map_opendoor, the four pictures and Doom's spots in look25. `side` -1 mirrors it east-west in its box (the main
+  and the closet on the west wall, the hatches on the east). Today's place gives byte for byte the same MAP25 as
+  the numbers did. Tried mirrored in place: it builds, look25 has no problems, thingcheck and itemcheck 0, mapcheck
+  1 problem: HS's cause THEN stands in the void east of the duct, since the hatches then open where E3 and E4 are
+  not: a move has to put rooms behind them. The tour's duct views are one commented group in map25.zs with their
+  (u, v, angle); they are numbers there and move by hand. The lamps' panning off today's place is worked out but
+  not looked at.
+
+Checks (quick builds, `AJAR_QUICK=1`; the game's build is the switch unset, the mix):
+- Every map but MAP25 byte for byte the same as the build of the commit before (`build/before.pk3`, the mix), in
+  the mix and in the plain build: 55 of 55 in ajar.pk3, 3 of 3 (CLASSIC, CLASSIC4, PIECE) in ajar-classic.pk3.
+- `tools/look25_compare.py` plain against the mix: "all the same" for ajar.pk3's MAP25 (1444 sectors, 650 with
+  another user_look, 106 with a pipe's flat; 233 pictures, 266 faces of the pipes) and the classic one (1454
+  sectors). The compare now allows, and counts, the pipes: a pump room floor or ceiling that is a pipe's flat, and
+  a pump room upper or lower that is a pipe's face with the wall's offsets.
+- Looks 2 and 3: MAP25 and its art made by the module (`AJAR_LOOK25=2`, `3`: 287 art files, the Doom names checked
+  against doom2.wad); not built into a package.
+- MAP25 on the mix (ajar.pk3 and its classic): MODE=1 37 checks, 0 failed, levelExited; MODE=2 18, 0 failed; MODE=3
+  10, 0 failed; MODE=4 16, 0 failed. No warnings in the logs.
+- mapcheck, thingcheck, itemcheck, plain and mix: 0 problems each (1444 sectors, 512 / 610 things, 229 monsters,
+  2 secret sectors; the usual SLOT note).
+- The tour (MODE=5, `-nomonsters`, the mix with its classic): 99 views, no engine warnings, the old 85 under their
+  numbers (places 0..35 as they were).
+- The refactor to one origin came after the two builds: the code after it makes MAP25 (wad and every art file, mix
+  and plain) and the whole classic package (mix and plain) byte for byte as those builds have them, so the checks
+  above stand for it; mapcheck, thingcheck and itemcheck were run again on it.
+
+Not run: a full build with the solver; the smoke tests and the tour on looks 2 and 3; the tour on the plain build;
+playing it by hand. Known and left: the E2, stores and lodge Doom-door alcoves show their walls laid differently
+from the walls beside them while untaken (as before; only the duct's was put right); HS and HN have no notice on
+the duct's side (as before).
+
 ## MAP25: the ledge behind Entryway's start is a lift (2026-11-29)
 
 Vadim, playing MAP25, walked through the throat onto Entryway's ledge behind the start (MAP01's sector 7, floor 56)
