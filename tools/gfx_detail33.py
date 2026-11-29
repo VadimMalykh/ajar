@@ -623,3 +623,10 @@ def sprites(out):
             if 6.5 <= d <= 8.5 or (d < 7 and (abs(x - 8.5) < 1 or abs(y - 8.5) < 1)) or d < 2:
                 c.set(x, y, (70, 70, 66) if d > 6 else (150, 136, 96))
     out["sprites/AJ3DC0.png"] = c.png(grab=(9, 18))
+
+
+# part 2's slots (tools/gfx_detail33_p2.py: names ending in 2), joined to these
+import gfx_detail33_p2 as _p2                          # noqa: E402
+for _d, _e in ((SLOTS, _p2.SLOTS), (FLATS, _p2.FLATS), (WALLS, _p2.WALLS), (FLAT, _p2.FLAT)):
+    assert not set(_d) & set(_e), set(_d) & set(_e)
+    _d.update(_e)

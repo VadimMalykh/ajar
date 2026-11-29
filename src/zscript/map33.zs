@@ -1794,7 +1794,7 @@ extend class AjarTimeHandler
 		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d t=%d %s (%d,%d,%d) %d", i, t, name, x, y, z, ang);
 	}
 
-	const TOUR33_N = 41;
+	const TOUR33_N = 46;
 	double, double, double, double, double, String TourView33(int i)
 	{
 		double F = -1e9;            // (the floor under the view, + 41)
@@ -1842,6 +1842,12 @@ extend class AjarTimeHandler
 		case 38: return 5000, 3700, F, 46, -22, "the stack court: the chimney on its plinth";
 		case 39: return 2300, 3800, F, 60, -22, "the boiler house: the trusses and the high windows";
 		case 40: return 384, 2700, F, 90, -24, "S: the coffered ceiling";
+		// part 2's detail (tools/detail33_p2.py)
+		case 41: return 2760, 2240, F, 40, -22, "the workshop: the north-light roof, the lineshaft, its belts";
+		case 42: return 4100, 2300, F, 45, -14, "the middle yard: the pipe bridge, the walls drawn up";
+		case 43: return 6300, 2250, F, 40, -24, "R: the crane, its rails, the roof trusses";
+		case 44: return 3600, 3620, F, 185, 4, "the gallery: lockers, radiators, beams, coffers";
+		case 45: return 4000, 3510, F, 300, 2, "the middle yard from the north ledge: the turbine hall's side";
 		}
 		return 0, 0, 0, 0, 0, "";
 	}
