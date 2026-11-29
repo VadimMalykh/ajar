@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 n="$1"; pk3="$2"
 [ "$n" = mix ] && n=4
-P="$n"; { [ "$n" = 4 ] || [ "$n" = 5 ] || [ "$n" = 6 ]; } && P="[123]"     # (the mix's textures are of all three looks; 5: the
+P="$n"; { [ "$n" = 4 ] || [ "$n" = 5 ] || [ "$n" = 6 ] || [ "$n" = 7 ]; } && P="[123]"     # (the mix's textures are of all three looks; 5: the
                                                        # mix with MAP33's detail, tools/detail33.py: look5/)
 B="$PWD/build/board33"
 out="$B/raw_$n"

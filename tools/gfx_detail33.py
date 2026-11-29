@@ -630,3 +630,15 @@ import gfx_detail33_p2 as _p2                          # noqa: E402
 for _d, _e in ((SLOTS, _p2.SLOTS), (FLATS, _p2.FLATS), (WALLS, _p2.WALLS), (FLAT, _p2.FLAT)):
     assert not set(_d) & set(_e), set(_d) & set(_e)
     _d.update(_e)
+
+# part 3's slots (tools/gfx_detail33_p3.py: names ending in 3) and its sprites (W to Z), joined to these
+import gfx_detail33_p3 as _p3                          # noqa: E402
+for _d, _e in ((SLOTS, _p3.SLOTS), (FLATS, _p3.FLATS), (WALLS, _p3.WALLS), (FLAT, _p3.FLAT)):
+    assert not set(_d) & set(_e), set(_d) & set(_e)
+    _d.update(_e)
+_sprites12 = sprites
+
+
+def sprites(out):                                      # noqa: F811
+    _sprites12(out)
+    _p3.sprites(out)
