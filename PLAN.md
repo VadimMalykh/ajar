@@ -25337,6 +25337,11 @@ shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled 
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
 build stops under 1.6). Medikits and stimpacks by region. Two secrets (the lodge's closet, the duct's).
 
+Added 2026-11-29 (Vadim, playing, at W3's stair head with the wing taken: "here before way-down can we get berserk
+pack?"): a berserk pack on W3's landing at (-1184, -4768), the edge over the pit; Doom's (tid DOOMS, W3's), so it is
+there only while W3 is taken, when the landing is a way down into the nukage. The place is Claude's reading of his
+screenshot.
+
 **Measured.** 1306 sectors and 511 things in the own map (both times); NOW the building is 2848 wide (x -1520..1328)
 and 12064 long (y -9792..2272), limbo apart; 26 regions of 30. The biggest flip seen (MODE=3: every fire door shut,
 then every one open): 525 sectors, 3880 sides, 201 tenants and 132 items in 0.95 ms. mapcheck: 0 problems (2
