@@ -115,92 +115,101 @@ def places():
     def pic(region, a, b, look_out, kind, times="TN", **params):
         out.append((region, a, b, look_out, kind, times, params))
 
-    W, E = M.SPINE                                   # the spine's walls: x -224, 32
-    # the spine: a stretch's letter on its wall soon after its south door; a direction plate beside each wing's door
-    for r, letter in zip(P.STRETCHES, "ABCDEFGH"):
-        y0 = _stretch(r)[0]
-        if r == P.H:
-            pic(r, (E, y0 + 96), (E, y0 + 224), (1, 0), "letter", letter=letter)
-        elif r == P.D:
-            pic(r, (W, y0 + 128), (W, y0 + 256), (-1, 0), "letter", letter=letter)
-        else:
-            pic(r, (W, y0 + 96), (W, y0 + 224), (-1, 0), "letter", letter=letter)
-    for name, region, y, west in (("FW1", P.A, -8432, True), ("FE2", P.C, -6088, False), ("FW3", P.D, -4928, True),
-                                  ("FE3", P.D, -4928, False), ("FW4", P.E, -3760, True), ("FE4", P.F, -2608, False),
-                                  ("FST", P.G, -1448, False), ("FNS", P.G, -1448, True)):
+    # the corridor: a stretch's letter on its wall soon after the door it is entered by from the hall; a direction
+    # plate beside each wing's door (on the corridor's wall, at the mouth's far end from its notice)
+    for r, (a, b, look_out) in (
+            (P.A, ((-1264, -6496), (-1264, -6368), (-1, 0))), (P.B, ((-1264, -5456), (-1264, -5328), (-1, 0))),
+            (P.C, ((-1072, -4336), (-944, -4336), (0, -1))), (P.D, ((-160, -4336), (-32, -4336), (0, -1))),
+            (P.E, ((1264, -4096), (1264, -3968), (1, 0))), (P.F, ((1264, -2352), (1264, -2224), (1, 0))),
+            (P.G, ((976, -976), (1104, -976), (0, -1))), (P.H, ((-160, -800), (-160, -672), (-1, 0)))):
+        pic(r, a, b, look_out, "letter", letter="ABCDEFGH"[P.STRETCHES.index(r)])
+    for name, region, a, b, look_out in (
+            ("FW1", P.A, (-1264, -6208), (-1264, -6144), (-1, 0)), ("FE2", P.C, (-720, -4336), (-656, -4336), (0, -1)),
+            ("FW3", P.D, (224, -4208), (288, -4208), (0, 1)), ("FE3", P.D, (1104, -4336), (1168, -4336), (0, -1)),
+            ("FW4", P.E, (1264, -3568), (1264, -3504), (1, 0)), ("FE4", P.F, (1264, -2080), (1264, -2016), (1, 0)),
+            ("FST", P.G, (524, -848), (588, -848), (0, 1)), ("FNS", P.G, (224, -976), (288, -976), (0, -1))):
         there = P.FIRE[name][2]
-        x = W if west else E
-        pic(region, (x, y - 128), (x, y - 64), (-1, 0) if west else (1, 0), "direction", label=M.LABEL[there],
-            side=-1 if west else 1)
-    pic(P.A, (E, -8496), (E, -8432), (1, 0), "direction", label="SPECIMENS", side=1)      # E1's doorway THEN
+        side = -1 if oriented(a, b, look_out)[1] == b else 1        # the door on the viewer's right: -1
+        pic(region, a, b, look_out, "direction", label=M.LABEL[there], side=side)
+    pic(P.A, (-1136, -6144), (-1136, -6080), (1, 0), "direction", label="SPECIMENS", side=1)    # E1's doorway THEN
     # a wall newspaper or the machine's schematic every two stretches
-    for r, kind, west, dy in ((P.B, "newspaper", True, 640), (P.D, "schematic", True, 832), (P.F, "newspaper", True, 640),
-                              (P.H, "schematic", False, 640)):
-        y0 = _stretch(r)[0]
-        x = W if west else E
-        pic(r, (x, y0 + dy), (x, y0 + dy + 128), (-1, 0) if west else (1, 0), kind)
+    pic(P.B, (-1264, -4656), (-1264, -4528), (-1, 0), "newspaper")
+    pic(P.D, (176, -4336), (304, -4336), (0, -1), "schematic")
+    pic(P.F, (1264, -1336), (1264, -1208), (1, 0), "newspaper")
+    pic(P.H, (-32, -704), (-32, -576), (1, 0), "schematic")
     # H THEN: the machine's cables in a trunk at head height along the west wall, north into D9 (it holds it open)
-    y1 = _stretch(P.H)[1]
-    ys = [-512, -384, -256, -128, 0, 128, 256, y1]
-    for k, (ya, yb) in enumerate(zip(ys, ys[1:])):
-        pic(P.H, (W, ya), (W, yb), (-1, 0), "trunk", times="T", door=False)
-    pic(P.H, (W, y1), (-160, y1), (0, 1), "trunk", times="T", door="R", plate=("MACHINE", "HALL"))
+    y1 = M.STRETCH_BOX[P.H][3]
+    pic(P.H, (-160, 176), (-160, 256), (-1, 0), "trunk", times="T", door=False)
+    pic(P.H, (-160, 256), (-160, y1), (-1, 0), "trunk", times="T", door="R", plate=("MACHINE", "HALL"))
     # the hall and the porter's lodge
     hb = M.HALL_BOX
-    pic(P.HALL, (-480, hb[3]), (-352, hb[3]), (0, 1), "directory")
-    pic(P.HALL, (192, hb[3]), (256, hb[3]), (0, 1), "clock", stopped="10 TO 4")
-    pic(P.HALL, (hb[2], -9536), (hb[2], -9472), (1, 0), "plate", lines=("PORTER",), arrow=0)
-    pic(P.LODGE, (624, -9600), (752, -9600), (0, -1), "passboard")
+    pic(P.HALL, (-1584, hb[3]), (-1456, hb[3]), (0, 1), "directory")
+    pic(P.HALL, (-912, hb[3]), (-848, hb[3]), (0, 1), "clock", stopped="10 TO 4")
+    pic(P.HALL, (hb[2], -7184), (hb[2], -7120), (1, 0), "plate", lines=("PORTER",), arrow=0)
+    pic(P.LODGE, (-480, -7248), (-352, -7248), (0, -1), "passboard")
     # W1 the dispensary
-    pic(P.W1, (-880, -8096), (-752, -8096), (0, 1), "medicine")
-    pic(P.W1, (-720, -8768), (-592, -8768), (0, -1), "hatch", bell=True)
-    pic(P.W1, (-592, -8768), (-528, -8768), (0, -1), "cross")
+    pic(P.W1, (-1984, -5744), (-1856, -5744), (0, 1), "medicine")
+    pic(P.W1, (-1824, -6416), (-1696, -6416), (0, -1), "hatch", bell=True)
+    pic(P.W1, (-1696, -6416), (-1632, -6416), (0, -1), "cross")
     # E1 the specimen room
-    for x in (176, 304, 432):
-        pic(P.E1, (x, -8096), (x + 128, -8096), (0, 1), "jars", n=x)
-    pic(P.E1, (688, -8592), (688, -8464), (1, 0), "jars", n=7)
-    pic(P.E1, (688, -8272), (688, -8144), (1, 0), "jars", n=8)
-    pic(P.E1, (464, -8640), (592, -8640), (0, -1), "drawers")
+    for x in (-928, -800, -672):
+        pic(P.E1, (x, -5744), (x + 128, -5744), (0, 1), "jars", n=x + 1104)
+    pic(P.E1, (-416, -6240), (-416, -6112), (1, 0), "jars", n=7)
+    pic(P.E1, (-416, -5920), (-416, -5792), (1, 0), "jars", n=8)
+    pic(P.E1, (-640, -6288), (-512, -6288), (0, -1), "drawers")
     # E2 the records room, its strongroom
-    for x in (128, 256, 640):
-        pic(P.E2, (x, -5776), (x + 128, -5776), (0, 1), "cardindex", n=x)
-    pic(P.E2, (192, -6400), (320, -6400), (0, -1), "plate", lines=("RECORDS", "ISSUE"), arrow=0, big=True)
-    pic(P.E2, (944, -6056), (944, -5928), (1, 0), "strongroom")
-    # W3 the stair wing: GROUND at the stair's foot, FIRST at its head
-    pic(P.W3, (-1248, -5376), (-1248, -5312), (-1, 0), "floorplate", lines=("GROUND",), arrow="N", up="FIRST")
-    pic(P.W3, (-1248, -4672), (-1120, -4672), (0, 1), "floorplate", lines=("FIRST",), arrow="W", up=None)
+    for x in (-960, -832, -448):
+        pic(P.E2, (x, -4352), (x + 128, -4352), (0, 1), "cardindex", n=x + 1088)
+    pic(P.E2, (-400, -4976), (-272, -4976), (0, -1), "plate", lines=("RECORDS", "ISSUE"), arrow=0, big=True)
+    pic(P.E2, (-560, -4976), (-432, -4976), (0, -1), "strongroom")
+    # W3 the stair hall: GROUND at the stair's foot, FIRST at its head
+    pic(P.W3, (-160, -4192), (-160, -4128), (-1, 0), "floorplate", lines=("GROUND",), arrow="N", up="FIRST")
+    pic(P.W3, (-32, -3600), (-32, -3536), (1, 0), "floorplate", lines=("FIRST",), arrow="N", up=None)
     # E3 the reading rooms
-    for x in (112, 240, 368):
-        pic(P.E3, (x, -4480), (x + 128, -4480), (0, 1), "bookcase", n=x)
-    pic(P.E3, (1008, -5312), (1008, -5184), (1, 0), "periodicals")
-    pic(P.E3, (176, -5376), (304, -5376), (0, -1), "plate", lines=("SILENCE",), arrow=0, big=True)
+    for x in (1344, 1472, 1600):
+        pic(P.E3, (x, -3824), (x + 128, -3824), (0, 1), "bookcase", n=x - 1232)
+    pic(P.E3, (2240, -4656), (2240, -4528), (1, 0), "periodicals")
+    pic(P.E3, (1408, -4720), (1536, -4720), (0, -1), "plate", lines=("SILENCE",), arrow=0, big=True)
     # W4 the laboratories
-    pic(P.W4, (-1056, -3312), (-928, -3312), (0, 1), "labcab", n=1)
-    pic(P.W4, (-928, -3312), (-800, -3312), (0, 1), "labcab", n=2)
-    pic(P.W4, (-672, -3312), (-544, -3312), (0, 1), "console")
-    pic(P.W4, (-800, -4208), (-672, -4208), (0, -1), "fume")
+    pic(P.W4, (1344, -3184), (1472, -3184), (0, 1), "labcab", n=1)
+    pic(P.W4, (1472, -3184), (1600, -3184), (0, 1), "labcab", n=2)
+    pic(P.W4, (1728, -3184), (1856, -3184), (0, 1), "console")
+    pic(P.W4, (1600, -3700), (1728, -3700), (0, -1), "fume")
     # E4 the canteen
-    pic(P.E4, (304, -3000), (432, -3000), (0, -1), "serving")
-    pic(P.E4, (432, -3000), (560, -3000), (0, -1), "menu")
-    pic(P.E4, (1008, -2896), (1008, -2832), (1, 0), "clock", stopped="20 PAST 2")
+    pic(P.E4, (1536, -2344), (1664, -2344), (0, -1), "serving")
+    pic(P.E4, (1664, -2344), (1792, -2344), (0, -1), "menu")
+    pic(P.E4, (2240, -2240), (2240, -2176), (1, 0), "clock", stopped="20 PAST 2")
     # the stores
-    for k, x in enumerate((112, 240, 368, 496)):
-        pic(P.ST, (x, -1100), (x + 128, -1100), (0, 1), "rack", bay=k + 1)
-    pic(P.ST, (752, -1736), (752, -1608), (1, 0), "plate", lines=("STORES", "ISSUE"), arrow=0, big=True)
-    # the floor above: office doors, a notice board
-    for region, (x, ya), name in ((P.U1, (M.U_BOX[0], -5376), ("DIRECTOR",)), (P.U2, (M.U_BOX[0], -4352), ("ACCOUNTS",)),
-                                  (P.U3, (M.U_BOX[1], -3456), ("DRAWING", "OFFICE")), (P.U4, (M.U_BOX[0], -2560), ("TYPING",))):
-        west = x == M.U_BOX[0]
-        pic(region, (x, ya), (x, ya + 64), (-1, 0) if west else (1, 0), "office", name=name)
-    pic(P.U2, (M.U_BOX[1], -4224), (M.U_BOX[1], -4096), (1, 0), "noticeboard")
+    for k, x in enumerate((316, 444, 700, 828)):
+        pic(P.ST, (x, -132), (x + 128, -132), (0, 1), "rack", bay=k + 1)
+    pic(P.ST, (1004, -760), (1004, -632), (1, 0), "plate", lines=("STORES", "ISSUE"), arrow=0, big=True)
+    # the gallery: the doors of offices further on, a notice board in U2's office
+    for region, ya, name in ((P.U1, -3184, ("DIRECTOR",)), (P.U2, -2680, ("ACCOUNTS",)),
+                             (P.U3, -2180, ("DRAWING", "OFFICE")), (P.U4, -1680, ("TYPING",))):
+        pic(region, (-160, ya), (-160, ya + 64), (-1, 0), "office", name=name)
+    pic(P.U2, (-400, -2616), (-272, -2616), (0, 1), "noticeboard")
     # the north stair: FIRST at its head, GROUND by the foot of its (THEN's) lower flight
-    pic(P.NS, (-1520, -2000), (-1520, -1872), (-1, 0), "floorplate", lines=("FIRST",), arrow="S", up=None)
-    pic(P.NS, (-1264, -1104), (-1136, -1104), (0, 1), "floorplate", lines=("GROUND",), arrow="W", up="FIRST")
-    # the duct
-    pic(P.DUCT, (1024, -4416), (1024, -4288), (-1, 0), "stencil", lines=("DUCT", "D TO F"))
-    pic(P.DUCT, (1152, -4224), (1152, -4160), (1, 0), "pipes", n=1)
-    pic(P.DUCT, (1024, -3584), (1024, -3520), (-1, 0), "valve")
-    pic(P.DUCT, (1152, -3200), (1152, -3136), (1, 0), "pipes", n=2)
+    pic(P.NS, (-32, -1488), (-32, -1424), (1, 0), "floorplate", lines=("FIRST",), arrow="N", up=None)
+    pic(P.NS, (480, -992), (608, -992), (0, 1), "floorplate", lines=("GROUND",), arrow="W", up="FIRST")
+    # the duct (from its origin: map_opendoor.duct_p)
+    dp = M.duct_p
+    pic(P.DUCT, dp(0, 384), dp(0, 512), (-1, 0), "stencil", lines=("DUCT", "D TO F"))
+    pic(P.DUCT, dp(128, 576), dp(128, 640), (1, 0), "pipes", n=1)
+    pic(P.DUCT, dp(0, 1216), dp(0, 1280), (-1, 0), "valve")
+    pic(P.DUCT, dp(128, 1600), dp(128, 1664), (1, 0), "pipes", n=2)
+    # the offices of the corridor: a notice board or a cabinet on the wall facing the doorway
+    for r, rooms in M.OFFICES.items():
+        if r in (P.U2,):
+            continue
+        for k, (box, (da, db), o) in enumerate(rooms):
+            kind = ("cardindex", "noticeboard", "labcab")[(P.STRETCHES + (P.U1, P.U2, P.U3, P.U4)).index(r) % 3]
+            cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+            if o[0]:                                     # the doorway in its east or west wall: the far wall
+                x = box[0] if o[0] < 0 else box[2]
+                pic(r, (x, cy - 64), (x, cy + 64), o, kind, **({"n": k + 1} if kind != "noticeboard" else {}))
+            else:
+                y = box[1] if o[1] < 0 else box[3]
+                pic(r, (cx - 64, y), (cx + 64, y), o, kind, **({"n": k + 1} if kind != "noticeboard" else {}))
     # THEN's anteroom (where Entryway is NOW): the experiment's notice and calendar, the machine's schematic, the
     # machine hall's doors shut and the cables out from under them to the throat
     ax0, ay0, ax1, ay1 = ANTEROOM
@@ -219,22 +228,41 @@ def places():
 # =============================================================================================================
 SPRITES = ("bench", "trolley", "screen", "jarstand", "libtrolley", "files", "readtable", "chair", "stool",
            "cylinders", "table1", "table2", "cases", "sacktruck", "coatstand", "drum", "trolley_down", "coat_down",
-           "table_down")                     # AJ5Z frames A, B, C ... in this order (gfx_look25.SPRITES)
+           "table_down", "tree", "tree_bare", "lamppost", "lamppost_old")
+                                             # AJ5Z frames A, B, C ... in this order (gfx_look25.SPRITES)
 WRECKS = {"trolley": "trolley_down", "coatstand": "coat_down", "table1": "table_down"}
 THINGS = [
-    ("bench", P.HALL, -560, -9100), ("bench", P.HALL, 360, -9100),
-    ("trolley", P.W1, -820, -8200), ("screen", P.W1, -380, -8700),
-    ("jarstand", P.E1, 260, -8300), ("jarstand", P.E1, 520, -8500),
-    ("libtrolley", P.E2, 450, -5880), ("files", P.E2, 860, -6330), ("files", P.E2, 120, -6330),
-    ("readtable", P.E3, 360, -4800), ("chair", P.E3, 300, -4800), ("readtable", P.E3, 720, -4800),
-    ("chair", P.E3, 780, -4800), ("chair", P.E3, 360, -5050),
-    ("stool", P.W4, -900, -3420), ("stool", P.W4, -620, -3420), ("cylinders", P.W4, -320, -4130),
-    ("table1", P.E4, 300, -2400), ("table2", P.E4, 560, -2400), ("table1", P.E4, 820, -2400),
-    ("table2", P.E4, 300, -2700),
-    ("cases", P.ST, 640, -1740), ("cases", P.ST, 120, -1740), ("sacktruck", P.ST, 360, -1250),
-    ("coatstand", P.U2, -1490, -4560), ("coatstand", P.U3, -1300, -3700),
+    ("bench", P.HALL, -1664, -6748), ("bench", P.HALL, -744, -6748),
+    ("trolley", P.W1, -1924, -5848), ("screen", P.W1, -1484, -6348),
+    ("jarstand", P.E1, -844, -5948), ("jarstand", P.E1, -584, -6148),
+    ("libtrolley", P.E2, -638, -4456), ("files", P.E2, -228, -4906), ("files", P.E2, -968, -4906),
+    ("readtable", P.E3, 1592, -4144), ("chair", P.E3, 1532, -4144), ("readtable", P.E3, 1952, -4144),
+    ("chair", P.E3, 2012, -4144), ("chair", P.E3, 1592, -4394),
+    ("stool", P.W4, 1440, -3290), ("stool", P.W4, 1720, -3290), ("cylinders", P.W4, 2060, -3620),
+    ("table1", P.E4, 1532, -1744), ("table2", P.E4, 1792, -1744), ("table1", P.E4, 2052, -1744),
+    ("table2", P.E4, 1532, -2044),
+    ("cases", P.ST, 892, -772), ("cases", P.ST, 372, -772), ("sacktruck", P.ST, 612, -282),
+    ("coatstand", P.U2, -460, -2650), ("coatstand", P.U3, -460, -2160),
     ("drum", None, 160, 1300),
 ]
+# the offices of the corridor: a table and a chair in each (map_opendoor.OFFICES), a coat stand by every second door
+def _office_things():
+    import map_opendoor as M
+    out = []
+    for r, rooms in M.OFFICES.items():
+        for k, (box, (da, db), o) in enumerate(rooms):
+            cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+            out += [("table2" if k % 2 else "table1", r, cx + o[0] * 32, cy + o[1] * 32),
+                    ("chair", r, cx + o[0] * 32 - o[1] * 48 + o[0] * 0, cy + o[1] * 32 + o[0] * 48)]
+            if k % 2 == 0 and r not in (P.U2, P.U3):
+                out.append(("coatstand", r, (da[0] + db[0]) // 2 + o[0] * 40 + abs(o[1]) * 64,
+                            (da[1] + db[1]) // 2 + o[1] * 40 + abs(o[0]) * 64))
+    return out
+# the court: never anyone's but the institute's (its things stand at both times, by no region): THEN two young trees
+# in leaf and the lamp posts lit, a bench; NOW the trees bare, the posts rusted and dark (frames *_bare, *_old)
+COURT_THINGS = [("tree", 360, -2900), ("tree", 760, -2100), ("lamppost", 160, -2500), ("lamppost", 960, -2500),
+                ("lamppost", 560, -3300), ("lamppost", 560, -1900), ("bench", 560, -2620), ("bench", 900, -3900)]
+COURT_NOW = {"tree": "tree_bare", "lamppost": "lamppost_old", "bench": "bench"}
 WRECK_AT = {("trolley", P.W1), ("coatstand", P.U2), ("table1", P.E4)}       # the three wrecks NOW (by the first)
 
 
@@ -564,7 +592,7 @@ def apply(lv, n):
     before = [(t["x"], t["y"]) for t in m.things]
     inst = 0
     wrecked = set()
-    for kind, region, x, y in THINGS:
+    for kind, region, x, y in THINGS + _office_things():
         g = group_of(region, y) if region else "end"
         if not inst_of(g):
             continue
@@ -578,6 +606,13 @@ def apply(lv, n):
             m.thing(x + 24, y + 8, INSTITUTE_T, angle=0, args=(fw, UNTAKEN))
             L.sprites.add(fw)
             inst += 1
+    if any(inst for inst, dl in L.groups.values()):
+        for kind, x, y in COURT_THINGS:                 # the court's: THEN as they were, NOW as they are, always
+            for t, k, dx in (("T", kind, OFF), ("N", COURT_NOW[kind], 0)):
+                fr = SPRITES.index(k)
+                m.thing(x + dx, y, INSTITUTE_T, angle=0, args=(fr, ALWAYS))
+                L.sprites.add(fr)
+                inst += 1
     import gfx_look25
     kinds = gfx_look25.doom_kinds()
     spots = region_spots(lv, info, sector_at, openings, before)
@@ -623,14 +658,7 @@ def region_spots(lv, info, sector_at, openings, before):
     256, 32 out), jambs (beside each door and frame, 40 out and 28 aside), centre; each in a sector of that region,
     none within 40 of a thing of the plain level."""
     import map_opendoor as M
-    boxes = {P.HALL: [M.HALL_BOX], P.LODGE: [(560, -9600, 944, -9216)],
-             **{r: [(M.SPINE[0], M.STRETCH[r][0], M.SPINE[1], M.STRETCH[r][1])] for r in P.STRETCHES},
-             P.W1: [(-1008, -8768, -240, -8096)], P.E1: [(48, -8640, 688, -8096)], P.E2: [(48, -6400, 944, -5776)],
-             P.W3: [(-1120, -5376, -240, -4480)], P.E3: [(48, -5376, 1008, -4480)], P.W4: [(-1120, -4208, -240, -3312)],
-             P.E4: [(48, -3000, 1008, -2200)], P.ST: [(48, -1800, 752, -1100)], P.NS: [(-1264, -1872, -240, -1104)],
-             **{r: [(M.U_BOX[0], M.U_Y[2 * k], M.U_BOX[1], M.U_Y[2 * k + 1])]
-                for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))},
-             P.DUCT: [(1024, -4480, 1152, -2864)], P.SRC: [(M.SPINE[0], 336, M.SPINE[1], 576)]}
+    boxes = {r: M.rooms_of(r) for r in P.REGIONS if M.rooms_of(r)}
     secs = lv.m.sectors
 
     def ok(x, y, region):
