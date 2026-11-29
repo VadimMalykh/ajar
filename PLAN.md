@@ -26211,3 +26211,78 @@ test's edits; build/ajar-classic.pk3 as built): MAP25 MODE=1 37 checks, 0 failed
 MODE=2 18, MODE=3 20, MODE=4 16, MODE=6 15, MODE=7 5, none failed; CLASSIC MODE=1 29 (musicEntrywayAtStart,
 musicDeadSimple, musicEntrywayAgain as before), PIECE MODE=1 12, PIECE MODE=4 (its music) 9, LEAK MODE=1 25, none
 failed. Not done: played by hand with sound.
+
+## MAP25: fire doors that show they can be shut (2026-11-29)
+
+Task `map25-fire-doors` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong** (Vadim, playing): "Those fire doors, it's not very obvious that we can close them, I couldn't
+realize that for quite a long time." and "Fire doors open and close with no sound at all." Open THEN a fire door's
+leaf went up to 4 under the ceiling: an open door was a plain gap in the wall, and nobody presses USE on a gap. The
+only hint was the card FIRE DOOR KEEP SHUT beside it. And a long cause's sectors move by script (then.zs MoveCause,
+leak.zs MoveLeaves), which plays nothing.
+
+**What was built:**
+1. *An open door stays in view.* Open THEN the leaf hangs into the opening, HANG 48 under its top, never leaving
+   less than CLEAR 96 under it (`map_opendoor.Level.fire`; `ajarthen.Times.fire_door(hangs=True)`): 144 clear in
+   the corridors and wings (under 192), 112 in the gallery (DU1, DUa..DUc, DU2: 368 under 416). Doors that cannot
+   hang 48: the duct's hatches HS and HN hang 16 (96 clear under the landings' 112), DN hangs 32 (96 under the
+   passage's 128). D9 (held open by the cables) is as it was: no hang, no button. NOW a door open THEN stands at the
+   same height (the NOW leaf's `user_fopen`, leak.zs AddLeaf), so both times agree; a door shut THEN is NOW Doom's
+   door by USE with Doom's travel, as before. Every Doom monster fits under every hang: the tallest on the map are
+   64 (hell knights, the baron, the mancubi, the arachnotron; the rest 56) and the least clear is 96 (HS, HN, DN;
+   the duct's own tenants are pinkies and spectres, the night room's sergeants). mapcheck sees the leaves shut, as
+   built, so its 0 problems say nothing of this; the reckoning is by the monsters' heights.
+2. *A release button beside every fire door, on each face* (`Level.notices`, `Times.release`,
+   `gfx_opendoor.button`): under each card, at hand height (its centre 48 over the floor), a red box FIRE DOOR /
+   RELEASE with a lamp and a push; the card goes up where the room is low. One picture a piece, three a place:
+   THEN lit green (open) and red (shut), NOW dead (the box dulled, the lamp dark). THEN the piece is Thing_Activate
+   on the door's cause, as its own faces (which still work); the line carries `user_lampopen` and `user_lampshut`
+   and leak.zs (Lamps) shows the one for the cause's setting every tic, however it was set. NOW the box is there
+   but has no special; taken it goes with the wall as the cards did. 48 buttons on 24 doors. The faces that had no
+   card get one with its button: HS's on the duct's south landing's end wall, HN's on the north landing's end wall,
+   DN's on the passage's east wall and, in the night room, on its south wall (the night room's own wall, AJXW2,
+   painted with the box; `night_room()` is now built before DN). 95 notice pictures (52 before).
+3. *Sound*, Doom II's own, from the door's place (an AjarFireSound standing in each leaf, at each button; leak.zs
+   FireSounds): as a leaf starts up `doors/dr1_open`, as it starts down `doors/dr1_clos`, as it lands shut
+   `plats/pt1_stop`; at both times, whatever moves it (the cause THEN, the leak NOW); not at the first tic's snap; a
+   leaf that waits for someone under it is not heard again when it goes on. The button: `switches/normbutn`
+   (WorldLineActivated). Counted for the tests (nowOpens, nowCloses, nowThuds, thenOpens, thenCloses, thenThuds,
+   clicks). NOW's silence: a door shut THEN is a Doom door by USE NOW and does sound (MODE=8 sees its leaf play
+   Doom's sound sequence DoorOpenNormal on the ceiling's channel while it moves); what was silent NOW were the leaves the
+   leak moves when a door is opened or shut THEN, and every leaf THEN. Those sound now; a leaf moved by its Doom door
+   (ceilingdata) is left to Doom's own sequence.
+4. The start states, puzzle25 and its check are untouched (D1 shut THEN at the start, the rest open).
+5. The leak lab (MAP=LEAK) keeps its doors as they were (no hang, no buttons: `fire_door`'s new options are off by
+   default); it gets the sounds (its THEN leaves carry `user_firethen` too).
+
+**Tests** (`src/zscript/map25.zs`): MODE=8 (`tools/smoke_MAP25_8.cfg`), 25 checks: no sound at the start; the
+hang at both times (the leaf's lower edge: D3, FW1 144, DU1 368, HS, HN 96, DN 152 over its ledge at 56, D9 188, D1 shut); the lamps at the start (D3, FW1
+green, D1 red); NOW's piece has no special; walked under D3 THEN and NOW; D3 shut by B's button, opened by C's,
+shut by its own face from C, opened by B's: the leak each time (B untaken and taken again), both lamps each time,
+and the sounds (a shutting one close and one thud at each time and a click, an opening one open at each time and a
+click, the face no click); FW1 shut by W1's button and opened by A's (W1 untaken and taken); NOW B's button does
+nothing; NOW D1 by USE: Doom's sequence, none of ours, rising and shut again. The tour (MODE=5) has a fifth state,
+THEN with every fire door shut (mask THEN_SHUT, 1024), and its fire doors are snapped THEN too (a THEN view was shot
+before the leaves were down); views 148..174 after the stairs': D3 from B and from C, B's button close (lit, dead,
+red), FW1 from A, DUa from U1, HS from the duct's south landing, DN from the night room (each THEN, NOW untaken, NOW
+taken, THEN shut). `tools/smoke_MAP25_5d.cfg` shoots 54 more; board25_shots.sh says 175 views.
+
+Files: tools/ajarthen.py (`fire_door(hangs=, buttons=)`, `release`), tools/map_opendoor.py, tools/gfx_opendoor.py,
+src/zscript/leak.zs, src/zscript/map25.zs, tools/smoke_MAP25_5c.cfg, tools/smoke_MAP25_5d.cfg,
+tools/smoke_MAP25_8.cfg, tools/board25_shots.sh, PLAN.md.
+
+**Checks** (the worktree: one full `./build.sh`, then `AJAR_QUICK=1` builds for the tests' and the tour's edits;
+a plain `AJAR_QUICK=1 AJAR_LOOK25=0` package for the compare): the build ends `built`; puzzle25's check unchanged,
+the budget and monsters as before (x2.83, 2.27, 2.06, 2.06; 125, 187, 242, 242), MAP25 1516 sectors; the build
+prints "MAP25 fire doors: 48 release buttons on 24 doors; open THEN a leaf hangs 48 into the opening but at D9 0,
+HS 16, HN 16, DN 32; faces without a notice: none; 95 notice pictures". mapcheck, thingcheck, itemcheck, look=mix and
+look=0: 0 problems each (1516 sectors, 700 and 512 things, 229 monsters; the SLOT note). look25_compare, the plain
+package against the look and the plain classic against the look's: "all the same" both (512 and 528 things the same,
+1516 and 1526 sectors, 291 and 292 lines with a special, 312 pictures). MODE=8 25 checks, 0 failed (its first
+run failed one: NOW's piece was looked for by its own picture, but B is taken at the start and wears its look's
+there; the check now asks only that it has no special and no lamp). MODE=1 (TIMEOUT=900) 37 checks, 0 failed,
+levelExited, and the same with CLASSIC none; MODE=2 18, MODE=3 20, MODE=4 16, MODE=6 15, MODE=7 5, 0 failed; LEAK
+MODE=1 25, 2 14, 3 15, 4 12, 5 13, 6 7, 8 2, 0 failed; PIECE MODE=1 12, 0 failed. The tour: 175 views; the new ones
+looked at (the leaf reads as a steel door hung in the opening, the box and its lamp read from down the corridor, the
+night room's piece on its own wall, nothing mis-pegged). Not done: played by hand with sound.

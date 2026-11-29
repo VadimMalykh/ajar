@@ -29,7 +29,10 @@ DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers 
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
 landing) wear a wall picture of their own height each (stair_wall, Level.stair_faces): the head under the ceiling,
-the rows level along a flight, the foot at each step.
+the rows level along a flight, the foot at each step. The fire doors show that they can be shut (2026-11-29; PLAN.md,
+"MAP25: fire doors that show they can be shut"): open, a leaf hangs HANG into its opening at both times (Level.fire),
+and beside each face is its notice with a release button under it (Level.notices; Times.release; leak.zs lights its
+lamp and makes the sounds).
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
@@ -333,13 +336,21 @@ def cuts(lo, hi, step):
     return [lo] + [lo + round((hi - lo) * i / n / 8) * 8 for i in range(1, n)] + [hi]
 
 
-NOTICES = {}            # texture name -> (look, part, shift, label): gfx_opendoor draws them
+NOTICES = {}            # texture name -> (look, part, shift, label, h, lamp): gfx_opendoor draws them
 LABEL = {P.W1: "DISPENSARY", P.E2: "RECORDS", P.W3: "STAIRS", P.E3: "READING", P.W4: "LABS", P.E4: "CANTEEN",
          P.ST: "STORES", P.NS: "STAIRS", P.DUCT: "DUCT", P.SRC: "MACHINE", P.NIGHT: "NIGHT ROOM"}
+# a fire door open THEN (and NOW while it is open THEN) hangs HANG under the opening's top, but leaves at least CLEAR
+# under it (Level.fire); its release button's centre is BUTTON_Z over the floor (gfx_opendoor.notice)
+HANG, CLEAR, BUTTON_Z = 48, 96, 48
+NIGHT_WALL = "AJXW2"    # the night room's wall at both times (ajarmap.way_home): DN's face there carries its button
 
 
-def notice_name(look, part, shift, label):
-    key = (look, part, shift, label)
+def notice_name(look, part, shift, label, h=192, lamp=None):
+    """The picture of a fire door's notice: MAP11's wall `part` in `look` (or the night room's, part "XW"), from
+    `shift` into its 64, on a wall `h` high (laid from the ceiling); `label` what lies beyond; `lamp` None the
+    card alone (D9's), else the card over the release button: "dead" (NOW), "open" (THEN, lit green), "shut"
+    (THEN, red)."""
+    key = (look, part, shift, label, h, lamp)
     for name, k in NOTICES.items():
         if k == key:
             return name
@@ -359,6 +370,8 @@ class Level:
         self.notes = {}                                  # region -> the notices on its walls NOW (and their parts)
         self.stair_steps, self.stair_rooms = set(), set()   # Level.stair_faces: the walls it lays; the stairs' pieces
         self.unnoticed = []                              # notices left out: (door, face, p, q, what the wall was)
+        self.hangs, self.leaf_open = {}, {}              # fire door -> its leaf's hang open, its open ceiling
+        self.buttons = []                                # release buttons: (door, face, p, q)
 
     # --- helpers ----------------------------------------------------------------------------------------------------
     def leakraw(self, region, light=None, **k):
@@ -397,20 +410,37 @@ class Level:
         self.tagged(P.FAR[colour], lambda: self.t.far(a, b, out, colour, floor=floor))
 
     def fire(self, name, a, b, out, *, floor=0, high=OPEN, at=None, notes=("b+", "b+")):
+        """Fire door `name` (P.FIRE), a-b its mouth, `out` from the first region's side, `high` 4 under the opening's
+        top. Open THEN its leaf hangs into the opening (2026-11-29, PLAN.md "MAP25: fire doors that show they can be
+        shut"): HANG under the top, but never leaving less than CLEAR under it (then what fits, at least 16;
+        self.hangs: name -> hang), at both times (fire_door(hangs=)). Beside it, on each face, its notice with a
+        release button under it (notices; D9, held open, keeps its plain notice and its leaf as it was)."""
         tid, ra, rb, start = P.FIRE[name]
         k = list(P.FIRE).index(name)
-        self.t.fire_door(a, b, out, tid, LEAF_TAG + k, floor=floor, high=high, start=start, at=at,
-                         held=(HELD_TID, HELD_CABLES) if name in P.HELD else None)
-        self.notices(name, a, b, out, notes)
+        held = name in P.HELD
+        top = high + 4
+        hang = 0 if held else HANG if top - floor - HANG >= CLEAR else max(16, top - floor - CLEAR)
+        assert top - floor - hang >= CLEAR or held, (name, top - floor, hang)
+        self.hangs[name] = hang
+        pieces = self.notices(name, a, b, out, notes, lay=held)
+        self.t.fire_door(a, b, out, tid, LEAF_TAG + k, floor=floor, high=top - hang if hang else high, start=start,
+                         at=at, held=(HELD_TID, HELD_CABLES) if held else None, hangs=not held,
+                         buttons=[] if held else pieces)
+        self.leaf_open[name] = top - hang if hang else high
 
-    def notices(self, name, a, b, out, notes=("b+", "b+")):
+    def notices(self, name, a, b, out, notes=("b+", "b+"), lay=True):
         """The fire door's notice (gfx_opendoor) on the wall beside it, on each face (`notes`: the first region's
         face, the second's), 64 of wall at both times: "b+" (or "a+") the wall the mouth's line runs on past its
         end b (a), a door in a corridor's side wall; "b" (or "a") the side wall at that end of the mouth, from 16
         back from the face, a door across a corridor; None none. On the corridor's face of a door that leads off it,
-        the name of what is beyond. A piece that is no plain wall of MAP11's (or not one sector's edge) is left
-        out, and said (self.unnoticed)."""
+        the name of what is beyond. A piece that is no plain wall of MAP11's (or of the night room's, AJXW2), or not
+        one sector's edge, is left out, and said (self.unnoticed).
+        Since 2026-11-29 each notice has the door's release button under it (gfx_opendoor.notice: the button at
+        hand height, the card above it): the pieces are returned as fire_door(buttons=) takes them, (p, q,
+        {NOW: dead, "open": lit green, "shut": red}), and laid by fire_door; `lay` (D9, held open, no button):
+        laid here as plain notices, as before. self.buttons: (door, face, p, q) of each button."""
         tid, ra, rb, start = P.FIRE[name]
+        made = []
         d = ((b[0] - a[0]) // max(abs(b[0] - a[0]), 1), (b[1] - a[1]) // max(abs(b[1] - a[1]), 1))
         def at(p, v, k):
             return (p[0] + v[0] * k, p[1] + v[1] * k)
@@ -428,14 +458,14 @@ class Level:
             def on(u, v, w):                     # w on the segment u-v (axis-aligned walls)
                 return (min(u[0], v[0]) <= w[0] <= max(u[0], v[0]) and min(u[1], v[1]) <= w[1] <= max(u[1], v[1])
                         and (u[0] == v[0] == w[0] or u[1] == v[1] == w[1]))
-            wall = None
+            wall, room = None, None
             for slide in range(3):               # a cell's edge ends between p and q: on from that end
                 ends = []
                 for sec, poly in zip(self.m.sectors, self.m.polys):
                     for i in range(len(poly)):
                         u, v = poly[i - 1], poly[i]
                         if on(u, v, p) and on(u, v, q):
-                            wall = sec.get("wall")
+                            wall, room = sec.get("wall"), sec
                             break
                         if on(u, v, p) and (u[0] == v[0] == q[0] or u[1] == v[1] == q[1]):
                             ends += [w for w in (u, v) if w != p and on(p, q, w)]
@@ -447,17 +477,28 @@ class Level:
                 p = min(ends, key=lambda w: abs(w[0] - p[0]) + abs(w[1] - p[1]))
                 q = (p[0] + step[0] * 64, p[1] + step[1] * 64)
             self.t.cut(p, q)
-            if not (isinstance(wall, str) and wall.startswith("AJI") and wall.endswith("3")):
+            night = wall == NIGHT_WALL
+            if not (night or isinstance(wall, str) and wall.startswith("AJI") and wall.endswith("3")):
                 self.unnoticed.append((name, face, p, q, wall))
                 continue
-            part = wall[3:5]
+            part = "XW" if night else wall[3:5]
             shift = min(p[p[1] != q[1]], q[p[1] != q[1]]) % 64
             label = LABEL.get(there) if here in P.STRETCHES and there not in P.STRETCHES else None
-            for c in (self.t.now, self.t.then):
-                tex = notice_name(c.look, part, shift, label)
-                c.line(p, q, mid=tex)
-                if c.now:
-                    self.notes.setdefault(here, set()).add((tex, part))
+            h = room["ceil"] - room["floor"]
+            if lay:
+                for c in (self.t.now, self.t.then):
+                    tex = notice_name(c.look, part, shift, label, h)
+                    c.line(p, q, mid=tex)
+                    if c.now:
+                        self.notes.setdefault(here, set()).add((tex, part))
+                continue
+            pics = {NOW: notice_name(3, part, shift, label, h, "dead"),
+                    "open": notice_name(2, part, shift, label, h, "open"),
+                    "shut": notice_name(2, part, shift, label, h, "shut")}
+            self.notes.setdefault(here, set()).add((pics[NOW], part))
+            self.buttons.append((name, face, p, q))
+            made.append((p, q, pics))
+        return made
 
     def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine"):
         """A Doom door in a wall of `region` (a-b its mouth on the room's side, `out` through it, 48 deep: an
@@ -535,7 +576,8 @@ class Level:
                 self.duct_pipes.update((si, pipe) for si in made)
 
         stair(0, 128, 0, tall=False)                                 # the south landing, HS in the bore's wall
-        self.fire("HS", d.p(-16, 0), d.p(-16, 128), d.out(1), high=108, at=d.p(-48, 64))
+        self.fire("HS", d.p(-16, 0), d.p(-16, 128), d.out(1), high=108, at=d.p(-48, 64),
+                  notes=("b+", "a"))                                     # (the duct's face: the landing's end wall)
         for i in range(7):
             stair(128 + 24 * i, 152 + 24 * i, -16 * (i + 1))
         stair(c0 - 24, c0, -112, u1=d.BORE_U, pipe="bore")            # the last step: the small bore on it
@@ -568,7 +610,8 @@ class Level:
         for i in range(8):
             stair(c1 + 24 * i, c1 + 24 * (i + 1), -128 + 16 * (i + 1))
         stair(c1 + 192, d.LEN, 0, tall=False)                        # the north landing, HN in the bore's wall
-        self.fire("HN", d.p(0, c1 + 192), d.p(0, d.LEN), d.out(-1), high=108, at=d.p(32, c1 + 256))
+        self.fire("HN", d.p(0, c1 + 192), d.p(0, d.LEN), d.out(-1), high=108, at=d.p(32, c1 + 256),
+                  notes=("b", "b+"))                                     # (the duct's face: the landing's end wall)
 
     # --- the building -----------------------------------------------------------------------------------------------
     def room_door(self, region, a, b, out, *, floor=0, ceil=128):
@@ -719,8 +762,9 @@ class Level:
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
         self.yellow_door((288, 1856), (416, 1856))
         self.area((288, 1872, 416, 2000), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
-        self.fire("DN", (288, 2000), (416, 2000), (0, 1), floor=LEDGE, high=LEDGE + 124, at=(352, 1968))
-        self.night_room()
+        self.night_room()                                # (before DN: its button is on the night room's wall)
+        self.fire("DN", (288, 2000), (416, 2000), (0, 1), floor=LEDGE, high=LEDGE + 124, at=(352, 1968),
+                  notes=("b", "b+"))             # (the passage's east wall; the night room's south wall, NIGHT_WALL)
         # the regions, limbo
         spots = {P.HALL: (-1200, -7048), P.LODGE: (-352, -7056), P.W1: (-1728, -6080), P.E1: (-736, -6016),
                  P.E2: (-592, -4664), P.W3: (344, -3816), P.E3: (1760, -4272), P.W4: (1720, -3442),
@@ -911,8 +955,9 @@ class Level:
             r = raw.get("user_leak")
             if r in self.notes and raw.get("user_look"):
                 doom = DOOMLOOK.get(r, {})
-                extra = " ".join(f"{tex}={doom[Part]}" for tex, part in sorted(self.notes[r])
-                                 for Part in doom if isinstance(Part, ajarthen.Part) and Part == part)
+                extra = " ".join(f"{tex}={doom[Part]}" for tex, part in sorted(self.notes[r]) for Part in doom
+                                 if isinstance(Part, ajarthen.Part) and Part == part
+                                 or part == "XW" and Part == NIGHT_WALL)          # (DN's button in the night room)
                 if extra and extra not in raw["user_look"]:
                     raw["user_look"] = raw["user_look"] + " " + extra
 
@@ -1112,6 +1157,11 @@ def build(classic=False):
 _lv = build()
 m = _lv.m
 MEASURE = P.check() + _lv.budgeted
+_odd = {n: h for n, h in _lv.hangs.items() if h != HANG}
+MEASURE.append(f"    MAP25 fire doors: {len(_lv.buttons)} release buttons on {len({b[0] for b in _lv.buttons})} doors; "
+               f"open THEN a leaf hangs {HANG} into the opening but at " + ", ".join(f"{n} {h}" for n, h in _odd.items())
+               + "; faces without a notice: " + (", ".join(f"{n} {f}" for n, f, p, q, w in _lv.unnoticed) or "none")
+               + f"; {len(NOTICES)} notice pictures")
 if getattr(_lv, "LOOKSPEC", None):
     import look25
     MEASURE.append("    " + _lv.MEASURE_LOOK)

@@ -378,7 +378,7 @@ class Times:
         return " ".join(f"{self.now.tex(k)}={v}" for k, v in parts.items())
 
     def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
-                  face="AJBOLT", light=160, held=None):
+                  face="AJBOLT", light=160, held=None, hangs=False, buttons=()):
         """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any width),
         `out` toward the other side; the two places NOW are the regions it joins. THEN a long cause (`tid`, two
         settings: shut, open; `start`), its leaf (sectors tagged `tag`) moved by it up to `high`, worked by USE
@@ -386,17 +386,24 @@ class Times:
         shut THEN, a Doom door (USE, shuts by itself; no monster opens it); while open THEN it stands open and
         cannot be shut (leak.zs). The leak follows the setting THEN. `held` (MAP25's D9): (the tid of a thing of
         its own, why): a door that cannot be shut THEN either; it stands open from the start, and USE at it THEN
-        says why (AjarLeakHeld, leak.zs: why 1 "The cables hold it open."); no target."""
+        says why (AjarLeakHeld, leak.zs: why 1 "The cables hold it open."); no target.
+        `hangs` (MAP25, 2026-11-29): `high` is a leaf hung down into the opening (under its top, so that an open
+        door is seen to be a door), and NOW too a door open THEN stands at `high` (its leaf's user_fopen), not 4
+        under the lowest ceiling beside it; a door shut THEN keeps Doom's travel when opened by USE NOW.
+        `buttons`: release buttons beside it (release()), each (p, q, pictures) on a 64 piece of wall.
+        Either way the leaves sound as they move (leak.zs: the THEN leaf carries user_firethen, the cause's tid)."""
         c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
         d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
         for cp in (self.now, self.then):
             P = cp.P
             dress = dict(floor=floor, ceil=floor, light=light, wall=face, ftex="AJTRIMF", ctex="AJTRIMF")
             if cp.now:
-                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, raw=leak(0, fire=tid))
+                raw = dict(leak(0, fire=tid), **({"user_fopen": high} if hangs and not held else {}))
+                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, raw=raw)
                 use = dict(special=12, args=(0, 24, 150))
             else:
-                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, id=tag, raw=heights(ceils=(floor, high), hold=True))
+                leaf = self.m.sector([P(a), P(b), P(d), P(c)], **dress, id=tag,
+                                     raw=dict(heights(ceils=(floor, high), hold=True), user_firethen=tid))
                 use = dict(special=130, args=(held[0] if held else tid,))
             for p, q in ((a, b), (c, d)):
                 self.m.line(P(p), P(q), **use, playeruse=True, repeatspecial=True, exact=True, back=leaf)
@@ -408,6 +415,20 @@ class Times:
             self.then.thing(at[0] - out[0] * 16, at[1] - out[1] * 16, LEAK_HELD_T, id=held[0], args=(held[1],))
         elif target:
             self.target(*target, tid)
+        assert not (held and buttons), "a door held open has no release button"
+        for p, q, pics in buttons:
+            self.release(p, q, tid, pics, start)
+
+    def release(self, p, q, tid, pics, start=0):
+        """A fire door's release button on the 64 piece of wall p-q (MAP25, 2026-11-29): `pics` its pictures,
+        {NOW: dead, "open": lamp green, "shut": lamp red}. THEN the piece works the door's cause as USE at its face
+        does (Thing_Activate `tid`), and its lamp follows the cause's setting however it was changed (leak.zs: the
+        line's user_lampopen and user_lampshut; it starts as `start`); a click is heard at it. NOW the same box,
+        dead: its lamp dark, no special."""
+        self.cut(p, q)
+        self.then.line(p, q, special=130, args=(tid,), playeruse=True, repeatspecial=True,
+                       mid=pics["open" if start else "shut"], user_lampopen=pics["open"], user_lampshut=pics["shut"])
+        self.now.line(p, q, mid=pics[NOW])
 
 
 LEAK_REGION_T, LEAK_LIMBO_T = 20230, 20231     # AjarLeakRegion, AjarLeakLimbo (leak.zs)
