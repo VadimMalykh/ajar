@@ -16,7 +16,9 @@ between the places THEN by walks_then() (a fire door THEN is gone through by ope
 behind: THEN is one piece). A hung door joins places: the clocked door its frame NOW and THEN; a colour door its
 frame's place and its far side's place at the frame's time; an old door NOW (a colour door hung THEN) its frame's
 place NOW and its far side's place NOW. A Doom key (KEYS) lies in its region and is there only while that region
-is taken; picked up it is the player's for good.
+is taken; picked up it is the player's for good. The source is one place on foot (SRC): Entryway's ledge behind its
+start, where the throat comes in, is a lift (classic.py, Piece.lift, 2026-11-29), so the way back south from
+Entryway's room to the throat is there (before, a drop of 48 into the room was one way).
 
 What the check shows (check(), the build stops on the first thing that does not hold):
   * for every setting of the fire doors the way through uses (WAY_DOORS; every other one open) and every place

@@ -25339,6 +25339,11 @@ shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled 
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
 build stops under 1.6). Medikits and stimpacks by region. Two secrets (the lodge's closet, the duct's).
 
+Added 2026-11-29 (Vadim, playing, at W3's stair head with the wing taken: "here before way-down can we get berserk
+pack?"): a berserk pack on W3's landing at (-1184, -4768), the edge over the pit; Doom's (tid DOOMS, W3's), so it is
+there only while W3 is taken, when the landing is a way down into the nukage. The place is Claude's reading of his
+screenshot.
+
 **Measured.** 1306 sectors and 511 things in the own map (both times); NOW the building is 2848 wide (x -1520..1328)
 and 12064 long (y -9792..2272), limbo apart; 26 regions of 30. The biggest flip seen (MODE=3: every fire door shut,
 then every one open): 525 sectors, 3880 sides, 201 tenants and 132 items in 0.95 ms. mapcheck: 0 problems (2
@@ -25526,3 +25531,41 @@ tunnel's 128); the grates are flat floor at the night room's own height.
   dropped: a thing may stand in the tunnel before the gate (the tunnel is 128 wide).
 - MODE=8 does not check the water's sound at the frame (the tests run -nosound): it checks the flow (over 32 a tic,
   what `Running` sounds).
+
+## MAP25: the ledge behind Entryway's start is a lift (2026-11-29)
+
+Vadim, playing MAP25, walked through the throat onto Entryway's ledge behind the start (MAP01's sector 7, floor 56)
+and dropped into the hall below it (sector 0, floor 8) without the yellow card: "I also cannot go be here, it's too
+heigh". The ledge's face (MAP01's line 8, (64, 832)-(-192, 832)) is 48 high, and the ways up to the ledge are trimmed
+off with the rest of Entryway, so he was shut in: the yellow door north of the room needs the card, and the card is
+back south in U3. The plan promised "NOW is one piece on foot"; it was not.
+
+The change, in MAP25's piece only (`entryway_open()`; `entryway()`, `entryway_room()`, CLASSIC, CLASSIC4 and PIECE
+as they were):
+- `tools/classic.py`: `Piece.lift(line, a, b, tag, face=, speed=, delay=)`, in the manner of `seam()`: guards on the
+  line's ends and on its being two-sided with the higher floor behind; the sector behind gets the piece's tag; the
+  line gets Doom's lift, by USE, repeatable; the face (the front's lower texture) wears `face`, pegged to the lift's
+  top so it rides with it; every other line round the sector whose far floor is above the lowest gets a lower texture
+  on the lift's side (its upper one), pegged to the ceiling as the walls beside it; a note goes in the build's line.
+  `LEDGE25` and one call in `entryway_open()` after the seams: line 8, tag 7 (MAP01 uses 2 to 6; 10007 in the
+  level, clear of map_opendoor's 300+, 400+, 499), face PLAT1 (its top 48 sits well on the 256: the grey band and
+  the row of lights; SUPPORT2 not needed). Down to 8, three seconds, up again. The walls the lowered ledge
+  uncovers: the throat's seam (line 1, BRONZE1, seam()'s) and the line to the low passage west (354, BRONZE1); the
+  rest round the ledge are one-sided walls.
+- The special is Plat_DownWaitUpStayLip (206) with a lip of 0, speed 32, delay 105: what GZDoom's own table makes of
+  Doom's type 62. Plat_DownWaitUpStay (62), as first written, is ZDoom's Hexen lift, which stops 8 above the lowest
+  floor: the first test run found the ledge down at 16.
+- `tools/puzzle25.py`: a line in the docstring (the source is one place on foot because the ledge is a lift); the
+  model is as it was.
+- `src/zscript/map25.zs`, MODE=4: from the throat off the ledge into the hall (floor 8, the ledge at 56), a walk
+  south at the face that does not get up (the trap as it was), USE, the ledge at 8, onto it, up with it to 56, south
+  into the throat (y < 704, z 56); then USE at the face's east end (x 40) and its west end (x -176) from the hall's
+  floor, each bringing it down, and up again; then the old walk through Entryway.
+
+Checks (a full `./build.sh` in the worktree): MAP25 MODE=1 37 checks, 0 failed, levelExited; MODE=2 18, 0 failed;
+MODE=3 10, 0 failed; MODE=4 16 (8 before), 0 failed. Shots from the hall (first run, the ledge down at 16): the face
+reads as a lift, the seam's lower wall textured, no bare wall seen. `classic.py mapcheck MAP25`: the same 2 SLOT notes in
+Entryway's own geometry as before the change; thingcheck and itemcheck of map_opendoor: 0. Against a full build of
+the commit before (2ff2a23, built in the scratchpad): all 56 maps of ajar.pk3 and CLASSIC, CLASSIC4 and PIECE of
+ajar-classic.pk3 byte for byte the same; MAP25.wad of ajar-classic.pk3 differs (the lift), and in ajar.pk3 only
+`zscript/map25.zs`. Not done: playing it by hand.
