@@ -26063,6 +26063,108 @@ thingcheck, itemcheck 0; `MAP=MAP33 MODE=1` 342 passed, `2` 49, `4` 183, none fa
 twice, not three times (`boilerAsItWas`, `boilerRealUnseen` print once per sample); which piece shifts it was
 not found. The tour (`MODE=5`) has 51 views (35 as before, 16 new at the end); `tools/board33_shots.sh 5 <pk3>`.
 
+## MAP25: light wells east of A and B (2026-11-29)
+
+Task `map25-lightwell` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong.** `SKY_WINDOWS` put painted windows to the sky (a sky box and a horizon line behind AJWIN bars)
+into both walls of A and B. The east wall of A and B (x -1136) is no outer wall: behind it stand B's east office,
+E2, its strongroom and C's south wall, and E1 to the south. Out of those windows the player saw sky to the horizon
+where the building's own inner corner is. And the bars of every window to the sky (AJWIN, 64 by 56, made for
+ajarmap.window's opening of 56) filled only the lower 56 of MAP25's opening of 128 (SILL 32, HEAD 160): bare sky
+above them. The wall over the head was drawn; the texture was short.
+
+**What was built** (`tools/map_opendoor.py`):
+- *Two light wells* of the court's kind (`Level.wells`, `Level.yard`: open to the sky at COURT_CEIL, floor 0, the
+  court's paving and brick at each time, never entered, of no region, the same at both times), lit 144 NOW and 200
+  THEN (`WELL_LIGHT`, a little under the court's 168/232). Each is its box (`WELLS`) less the building round it
+  grown by 16 (`WELL_OUT`: E2, the strongroom (standing at both times here, so a well has one shape), frame 103's
+  recess and stub in B's east wall, frame 108's in E2's south wall), cut into rectangles by `open_cells` (the
+  court's own cutting, now a function; the court's cells are as before) and joined along y:
+  - well A, between E1 and B's east office: (-1120, -5728, -800, -5424), one cell, 320 by 304; its east wall stands
+    where nothing does (in line with B's east office's east wall).
+  - well B: (-1120, -5136, -800, -5056), (-1120, -5056, -928, -4992), (-1120, -4992, -1056, -4964) south of E2 (the
+    wider part, round frame 108's stub), and the slot (-1120, -4868, -1056, -4352) between B and E2 up to C. Frame
+    103's recess and stub (x -1136..-1072, y -4948..-4884) leave no room for the slot to go round them (16 off the
+    stub is x -1056, E2's 16 off): the slot is cut there, and well B is two yards, each closed. The nook of 32 east of
+    frame 108's stub, north of the strongroom, is left out (nobody sees it).
+  `wells()` asserts that every cell is 16 off every sector built before it (all of NOW) and that each window faces
+  well ground all along its width.
+- *Windows onto them* (`WELL_WINDOWS`), as the court's (`court_window`, now with the yard's light): A at y -5680..
+  -5616; B at -5040..-4976, -4784..-4720, -4592..-4528, -4464..-4400, all where they were, none moved (-5040..-4976
+  faces the wider part and the strip beside the slot's foot all along). In `self.windows` with the court's. They
+  are no longer in `SKY_WINDOWS`, which keeps the true outer walls: A's and B's west, C's north (7).
+- *The bars of the windows to the sky*: `SKY_BARS` (AJ5WIN, tools/gfx_opendoor.py `sky_bars`), 64 by 128, AJWIN's
+  manner (a pale frame, a mullion, two transoms: six panes), as tall as the opening.
+- The tour (MODE=5, src/zscript/map25.zs): views 122..132 after the court's: out of B's window by D3 north-east into
+  the slot (THEN, NOW untaken, NOW taken), across the slot, into well B's wider part, into well A, and a window to the
+  sky in B's west wall. tools/smoke_MAP25_5c.cfg shoots 22 more; tools/board25_shots.sh says 133 views.
+- Files: tools/map_opendoor.py, tools/gfx_opendoor.py, src/zscript/map25.zs, tools/smoke_MAP25_5c.cfg,
+  tools/board25_shots.sh, PLAN.md.
+
+**Checks** (the worktree's full build, `AJAR_OUT=build/lw.pk3`): the build ends `built`; puzzle25's check unchanged
+(its module untouched), the budget as before (x2.83, 2.27, 2.06, 2.06; monsters 125, 187, 242, 242); MAP25 1516
+sectors (1506 + 10). mapcheck, thingcheck, itemcheck of map_opendoor, the look on and AJAR_LOOK25=0: 0 problems
+each (the one SLOT note). Against main's package: only MAP25, map25.zs and the new AJ5WIN differ. MODE=2 18 checks,
+0 failed; MODE=3 20, 0 failed; MODE=4 16, 0 failed; MAP=LEAK MODE=1 25, 0 failed. MODE=1 needs a longer TIMEOUT
+than smoke.sh's 170 (it was cut off at t=1820 by the default). MODE=5: 133 views; the wells' views looked at: the
+wells' brick and paving and their inner corners through the glass, no sky to the horizon.
+
+## MAP25: the stairs' walls (2026-11-29)
+
+Same task (`map25-lightwell`), from three of Vadim's shots.
+
+**What was wrong.** MAP11's wall pictures are 256 high and drawn from the ceiling; a room of 192 shows the top 192
+(the wing's LA: THEN its cap, the tiles, the rail at the floor; NOW the plain upper wall, a line, a dado of small
+tiles to the floor). A stair is taller (W3's and the north stair's ceiling is at 416, the steps' floors 16..256):
+- on a step's own wall (one-sided, from the ceiling) the picture ran on past its 256 and began again: its foot
+  (THEN the rail, the white under it and the skirting; NOW the skirting) stood mid-wall, the cap of the next copy
+  under it;
+- on the faces under W3's flight seen from the stair hall (x -32, each the lower face of a step, Doom's pegging: the
+  picture's top at the step's floor) the picture began at each step's own height: NOW the dado climbed in steps of
+  16 over a flat floor (shot 6), THEN the rail and the white under it did (shot 4);
+- the faces over a lower ceiling beside a stair (W3's side over the stair hall, the north stair's landing over the
+  lower flight) were laid from the lower ceiling: the picture's foot at 192, mid-wall (shot 5: the landing east).
+
+**What was built** (`tools/map_opendoor.py` `stair_wall`, `Level.stair_faces`; `tools/gfx_opendoor.py` `stair_wall`;
+`tools/look25.py`):
+- Each step's wall not 192 high (W3's 16 steps, the north stair's upper flight, its landing, and THEN its lower
+  flight, whose steps NOW are a flat floor) wears a picture of its own height, `AJSW<look><h>` (look 2 THEN, 3
+  NOW), laid from the ceiling: THEN the cap and the tiles on down from the ceiling (MAP11's five rows of tiles in
+  turn), so that the rows are level along the flight, and the rail at the step's floor; NOW MAP11's wall drawn 64
+  higher than the wall and its top part shown, as a room of 192 shows the top of 256: the plain wall takes the
+  height, the dado and skirting stand on the step (its tiles are 16, the steps 16: the rows run level). Its faces
+  over a lower ceiling beside it wear the same, upper-unpegged.
+- The faces under a flight seen from the room beside it (W3's from the stair hall), and a face higher than a step
+  (the north stair's landing over the lower flight NOW, 128), are lower-unpegged: laid from that room's ceiling as
+  its own wall is, so the wall under the stair is the stair hall's wall, level, its foot on the hall's floor.
+- At each time the wall follows that time's floor: NOW the lower flight is gone and its walls are the room's (192,
+  MAP11's own picture, level); THEN the stepped pictures. W3's steps taken are a nukage pit (their floors go to -16):
+  taken, every wall there is Doom's look (STARTAN-like, which repeats every 128 by design), laid from the same
+  ceiling as untaken.
+- NOW taken: the region's look names the new pictures too (`user_look`: map_opendoor adds them with DOOMLOOK's
+  wall, look25 sets the look's wall as for MAP11's). look25 lays no trims or panels on the stairs' walls now (they
+  are claimed by their line properties): pieces 573, 137, 143 became 570, 137, 142.
+- W3's landing and the north stair's head (160 high, each with its FIRST plate, which look25 paints on MAP11's own
+  wall) keep MAP11's wall: there the foot is out of sight as in any room under 192.
+- Sectors whose floor differs between NOW and THEN or untaken and taken: the north stair's lower flight (THEN
+  steps 112..0, NOW 0) and W3's steps (taken, the pit at -16). No other (the rest that move are ceilings: doors'
+  leaves and alcoves, the brass frame's cover).
+- The tour: views 133..147, each THEN, NOW untaken, NOW taken: W3's stair hall north along the flight's side (shot
+  4's and 6's place), W3's stair from its 6th step up, the north stair's landing east (shot 5's), the lower flight
+  from the wing west, the north stair's head down the upper flight.
+- Files: tools/map_opendoor.py, tools/gfx_opendoor.py, tools/look25.py, src/zscript/map25.zs,
+  tools/smoke_MAP25_5c.cfg, tools/board25_shots.sh, PLAN.md. Nothing in shared code (ajarthen, ajarmap, udmf).
+
+**Checks** (`AJAR_OUT=build/st.pk3`, light wells and stairs): the build ends `built`, the budget and monsters as
+before (x2.83, 2.27, 2.06, 2.06; 125, 187, 242, 242), MAP25 1516 sectors, pieces T 570 J 137 P 142. mapcheck,
+thingcheck, itemcheck, the look on and AJAR_LOOK25=0: 0 problems each (the SLOT note). look25_compare plain
+(`AJAR_QUICK=1 AJAR_LOOK25=0`) against the look, ajar.pk3's MAP25 and the classic: all the same. Against main's
+package: MAP25, map25.zs and the new AJ5WIN and AJSW textures. MODE=1 (TIMEOUT=900) 37 checks, 0 failed, level
+exited, and the same with CLASSIC none; MODE=2 18, MODE=3 20, MODE=4 16, 0 failed; LEAK 25, PIECE 12, 0 failed.
+The tour, 148 views, before and after (views 133..147): the rows level up the flights, the foot at each step THEN
+and the dado level NOW under W3's flight and on the lower flight, no mid-wall foot on the landing.
+
 ## MAP25: Doom's music wherever Doom is (2026-11-29)
 
 Vadim asked that Doom's music, once heard, follow Doom: before this, D_RUNNIN played only while the player stood

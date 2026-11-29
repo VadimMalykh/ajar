@@ -597,7 +597,8 @@ def apply(lv, n):
         t, r, g = info[i]
         lk = look_mod(g).region(NAME[r])
         if i in w3_steps:                               # W3's pit: its flats and faces as they are, its wall the room's
-            pairs = [kv for kv in raw["user_look"].split() if not kv.startswith(f"AJI{s['wall'][3:5]}3=")]
+            pairs = [kv if not kv.startswith("AJSW") else kv.split("=")[0] + "=" + lk["wall"]    # (the stair's walls)
+                     for kv in raw["user_look"].split() if not kv.startswith(f"AJI{s['wall'][3:5]}3=")]
             raw["user_look"] = " ".join([f"AJI{s['wall'][3:5]}3={lk['wall']}"] + pairs)
             L.doom.add(lk["wall"])
             continue
@@ -607,6 +608,9 @@ def apply(lv, n):
             pairs[f"AJI{part}3"] = lk["wall"]
         if M.DUCT_TALL[3] in pairs:                     # the duct's stairwells' wall
             pairs[M.DUCT_TALL[3]] = lk["wall"]
+        for nm in getattr(lv, "stair_tex", ()):         # the stairs' walls (map_opendoor.stair_wall): the wall
+            if nm in pairs:
+                pairs[nm] = lk["wall"]
         for nm in sorted(region_aliases.get(r, ())):
             pairs[nm] = lk[role_key[nm[6]]]
         if isinstance(s["ftex"], str) and s["ftex"].startswith("AJIF"):
