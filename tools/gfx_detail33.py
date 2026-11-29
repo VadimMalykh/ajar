@@ -93,12 +93,22 @@ def _yard(w, look, F=0, part=1, damp=0, top=None):
         G.SKY_TOP = old
 
 
-def w_YL(w, look, P, top=448, kind="block", F=0, part=1, damp=0):
+def w_YL(w, look, P, top=448, kind="block", F=0, part=1, damp=0, **_):
     """The wall to 448 as it is (its own painter, sky at 448), and above: the bulk of what stands behind."""
     _yard(w, look, F, part, damp, top=448)
     if top <= 448:
         return
     Wd = w.period
+    if kind == "chimney":           # the boiler house to 640, the chimney's shaft over it, banded, capped
+        w_YL(w, look, P, top=640, kind="bh", F=F, part=part, damp=damp)
+        brick = look.WALLS["CH"]
+        old = w.z0
+        sub = G.Wall(w.w, top - 640, top, w.shift, w.period)
+        brick(sub)
+        for r in range(sub.H):
+            w.im.px[r * w.w:(r + 1) * w.w] = sub.im.px[r * w.w:(r + 1) * w.w]
+        assert old == w.z0
+        return
     if kind == "bh":                # the boiler house: high cladding, a second strip of windows, a roof edge
         base = P["clad"]
         w.fill(top, 448, lambda x, z: jit(shade(base, 0.9 + 0.12 * ((x // 8) % 2) - (0.08 if x % 8 == 0 else 0)),
@@ -143,7 +153,7 @@ def w_YL(w, look, P, top=448, kind="block", F=0, part=1, damp=0):
             w.rect(x0, top - 14, x0 + 3, 448, shade(P["metal"], 0.9))
 
 
-def w_BM(w, look, P, kind="plaster", z=None):
+def w_BM(w, look, P, kind="plaster", z=None, **_):
     top = w.z0 if z is None else z
     if kind == "rib":
         def f(x, zz):
@@ -166,7 +176,7 @@ def w_BM(w, look, P, kind="plaster", z=None):
     w.fill(w.z0, w.bot, f)
 
 
-def w_PP(w, look, P, kind="conduit", z=None):
+def w_PP(w, look, P, kind="conduit", z=None, **_):
     H = max(1, w.H)
     base = P["metal"] if kind == "main" else P["metal2"]
 
@@ -181,7 +191,7 @@ def w_PP(w, look, P, kind="conduit", z=None):
     w.fill(w.z0, w.bot, f)
 
 
-def w_LN(w, look, P):
+def w_LN(w, look, P, **_):
     cz = (w.z0 + w.bot) / 2
     w.fill(w.z0, w.bot, lambda x, z: jit(P["dark"], x // 2, z // 2, 72, 0.06))
     for x in range(w.w):
@@ -196,11 +206,11 @@ def w_LN(w, look, P):
                 w.at(x, z, shade(P["metal"], 1.0))
 
 
-def w_LF(w, look, P):
+def w_LF(w, look, P, **_):
     w.fill(w.z0, w.bot, lambda x, z: shade(P["metal"], 0.85 + 0.1 * ((x // 4) % 2)))
 
 
-def w_NW(w, look, P):
+def w_NW(w, look, P, **_):
     def f(x, z):
         c = shade(P["wood"], 0.85 + 0.15 * h32(x // 16, 0, 73))
         if x % 16 == 0:
@@ -209,7 +219,7 @@ def w_NW(w, look, P):
     w.fill(w.z0, w.bot, f)
 
 
-def w_PH(w, look, P):
+def w_PH(w, look, P, **_):
     w_NW(w, look, P)
     lo, hi = w.bot + 8, w.z0 - 8
     rows = max(2, (hi - lo) // 20)
@@ -226,7 +236,7 @@ def w_PH(w, look, P):
     w.text("KEYS", 52, w.z0 - 1, P["brass"])
 
 
-def w_TC(w, look, P):
+def w_TC(w, look, P, **_):
     w_NW(w, look, P)
     lo, hi = w.bot, w.z0
     for c0 in (4, 92):                           # the card racks
@@ -249,7 +259,7 @@ def w_TC(w, look, P):
     w.rect(56, cz - 22, 72, cz - 28, P["dark"])  # the card slot
 
 
-def w_RA(w, look, P):
+def w_RA(w, look, P, **_):
     def f(x, z):
         if z > w.z0 - 4 or z < w.bot + 10:
             return jit(P["dark"], x, z, 78, 0.05)
@@ -259,7 +269,7 @@ def w_RA(w, look, P):
     w.fill(w.z0, w.bot, f)
 
 
-def w_GA(w, look, P):
+def w_GA(w, look, P, **_):
     base = P["clad"]
 
     def f(x, z):
@@ -276,13 +286,13 @@ def w_GA(w, look, P):
         w.rect(c, w.z0, c + 4, w.bot, shade(P["metal"], 0.85))
 
 
-def w_GT(w, look, P):
+def w_GT(w, look, P, **_):
     w_GA(w, look, P)
     w.rect(40, w.bot + 30, 88, w.bot, shade(P["dark"], 0.8))          # the chute's mouth
     w.text("TRIPPER", 22, w.z0 - 10, shade(P["dark"], 1.2))
 
 
-def w_SI(w, look, P):
+def w_SI(w, look, P, **_):
     base = P["conc"]
 
     def f(x, z):
@@ -297,7 +307,7 @@ def w_SI(w, look, P):
     w.fill(w.z0, w.bot, f)
 
 
-def w_HT(w, look, P):
+def w_HT(w, look, P, **_):
     base = P["clad"]
 
     def f(x, z):
@@ -322,13 +332,13 @@ def _door(w, P, c1, c2, zb, zt, slats=True):
             w.at(c, z + 1, jit(shade(P["metal2"], g), c // 4, z, 82, 0.03))
 
 
-def w_RD(w, look, P, F=0, part=1):
+def w_RD(w, look, P, F=0, part=1, **_):
     _yard(w, look, F, part)
     zb = w.bot
     _door(w, P, 12, w.w - 12, zb, min(w.z0 - 16, zb + 168))
 
 
-def w_LV(w, look, P, F=0, part=1):
+def w_LV(w, look, P, F=0, part=1, **_):
     _yard(w, look, F, part)
     zb = w.bot + 24
     zt = min(w.z0 - 16, zb + 128)
@@ -339,7 +349,7 @@ def w_LV(w, look, P, F=0, part=1):
             w.at(c, z + 1, shade(P["metal"], (0.5, 0.7, 0.9, 1.05, 1.15, 1.1, 0.9, 0.6)[k]))
 
 
-def w_RG(w, look, P, F=0, part=1):
+def w_RG(w, look, P, F=0, part=1, **_):
     _yard(w, look, F, part)
     zb = w.bot
     zt = min(w.z0 - 24, 288)
@@ -349,7 +359,7 @@ def w_RG(w, look, P, F=0, part=1):
         w.rect(c - 2, zt, c + 2, zb, shade(P["dark"], 1.2))
 
 
-def w_WN(w, look, P):
+def w_WN(w, look, P, **_):
     def f(x, z):
         if x < 6 or x > 57 or z > w.z0 - 6 or z < w.bot + 6:
             return jit(P["wall"] if _lk(look) == 2 else P["conc"], x // 2, z // 2, 83, 0.05)
@@ -360,7 +370,7 @@ def w_WN(w, look, P):
     w.fill(w.z0, w.bot, f)
 
 
-def w_GB(w, look, P, z=None):
+def w_GB(w, look, P, z=None, **_):
     top = w.z0 if z is None else z
     w.fill(w.z0, w.bot, lambda x, zz: jit(P["paint"], x // 3, zz // 3, 85, 0.04))
     w.frame(2, top - 2, w.w - 2, w.bot + 2, shade(P["metal"], 1.1), 2)
@@ -378,7 +388,7 @@ def w_GB(w, look, P, z=None):
     w.rect(48, cz - 82, 80, cz - 90, shade(P["metal2"], 1.1))
 
 
-def w_FD(w, look, P, z=None):
+def w_FD(w, look, P, z=None, **_):
     def f(x, zz):
         c = shade(P["metal"], 0.9)
         if x % 64 < 2 or (zz - w.bot) % 32 < 2:
@@ -389,7 +399,7 @@ def w_FD(w, look, P, z=None):
     w.fill(w.z0, w.bot, f)
 
 
-def w_TX(w, look, P):
+def w_TX(w, look, P, **_):
     top, bot = w.z0, w.bot
     H = top - bot
     im = w.im
@@ -409,7 +419,7 @@ def w_TX(w, look, P):
                 im.px[r * w.w + c] = [0, 0, 0, 0]
 
 
-def w_SV(w, look, P):
+def w_SV(w, look, P, **_):
     w_NW(w, look, P)
     for z in range(w.bot + 4, w.z0, 26):
         w.rect(0, z, w.w, z - 3, shade(P["wood"], 1.25))
@@ -423,7 +433,7 @@ def w_SV(w, look, P):
             c += bw + 2 + int(h32(c, z, 92) * 6)
 
 
-def w_CK(w, look, P, kind="ladder"):
+def w_CK(w, look, P, kind="ladder", **_):
     look.WALLS["CH"](w)
     if kind == "ladder":
         for z in range(w.bot + 40, w.z0 - 8):

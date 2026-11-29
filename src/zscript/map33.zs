@@ -1794,7 +1794,7 @@ extend class AjarTimeHandler
 		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d t=%d %s (%d,%d,%d) %d", i, t, name, x, y, z, ang);
 	}
 
-	const TOUR33_N = 35;
+	const TOUR33_N = 41;
 	double, double, double, double, double, String TourView33(int i)
 	{
 		double F = -1e9;            // (the floor under the view, + 41)
@@ -1835,6 +1835,13 @@ extend class AjarTimeHandler
 		case 32: return 3690, 2560, 110, 0, 0, "picture 3, the shadow board";
 		case 33: return 3420, 1984, 108, 0, 0, "picture 4, the single-line diagram";
 		case 34: return 8000, 3230, 138, 90, 0, "picture 5, the synchroscope";
+		// the detail's (tools/detail33.py)
+		case 35: return 1100, 4500, F, 90, -28, "the coal yard: the conveyor gallery from below";
+		case 36: return 1000, 3780, F, 90, -10, "the coal yard: its skyline from the south";
+		case 37: return 520, 3360, F, 146, -4, "a corridor's lamp niche close up";
+		case 38: return 5000, 3700, F, 46, -22, "the stack court: the chimney on its plinth";
+		case 39: return 2300, 3800, F, 60, -22, "the boiler house: the trusses and the high windows";
+		case 40: return 384, 2700, F, 90, -24, "S: the coffered ceiling";
 		}
 		return 0, 0, 0, 0, 0, "";
 	}

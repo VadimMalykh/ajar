@@ -99,6 +99,7 @@ YARD_LIFTS = [  # (box, top, kind): the strips along its walls' feet
     ((896, 3712, 1920, 3720), 512, "parapet"),                                           # the gallery's parapet
     ((1912, 3720, 1920, 4352), 640, "bh"), ((1912, 4480, 1920, 4992), 640, "bh"),        # the boiler house (east)
     ((256, 3720, 264, 4672), 576, "store"),                                              # the coal store (west)
+    ((1912, 4504, 1920, 4552), 1000, "chimney"),     # the stack court's chimney, seen over the boiler house's roof
 ]
 EAST_BAYS = [(3728, 3824, ("LV", {})), (3920, 4016, ("RD", {})), (4112, 4208, ("LV", {}))]
 TRACKS = [(3776, 3840), (3904, 3968)]
