@@ -115,6 +115,13 @@ def left_handed(dest, src, axis, at, shift, *, marker=True, hide=False):
     return box
 
 
+def hidden(dest, box):
+    """A marker (AjarLeftHanded, args[3] 1) that flips nothing and keeps the lines in `box` (x1, y1, x2, y2) off the
+    automap until a player stands in it, as left_handed(hide=True) keeps a copy's (MAP20's secret night room)."""
+    dest.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LEFTHANDED_T,
+               args=(int((box[2] - box[0]) / 2) + 1, int((box[3] - box[1]) / 2) + 1, 1, 1))
+
+
 def flip_all(out):
     """The flipped copies FLIPPED asks for, from the textures and flats in
     `out` (gfx.make_all's dict): a wall texture flipped left to right goes to

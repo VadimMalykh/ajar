@@ -832,7 +832,7 @@ W.basin(m, TSBL, BASINS[TSB]["area"], BASINS[TSB]["brim"], floor=BASINS[TSB]["fl
 # Both leaves of the Pair hung there, one in each: the room opens onto itself, both stay, and the mouths end the level
 # by Exit_Secret (AjarHandler.SecretFrame, ComeHome); the plain way out is not touched. Its carpet is no secret: the
 # passage is the level's one (PLAN.md, "One find, one secret"). It is the level's own (things stand in it, which the
-# copy may not have), outside the copy's box: off the automap until seen, which it cannot be from the bath.
+# copy may not have), outside the copy's box, and kept off the automap until the player stands in it (its own marker).
 SNIGHT = (_copy_x(SB_DOOR[1]) - 128, SB_PASSAGE_END + SB_SHIFT[1])     # its south-west corner, (-1376, -1192)
 SNIGHT_BOX = (SNIGHT[0] - ajarmap.DEPTH - ajarmap.STUB, SNIGHT[1], SNIGHT[0] + 320 + ajarmap.DEPTH + ajarmap.STUB,
               SNIGHT[1] + 256)
@@ -852,6 +852,9 @@ SNIGHT_IN = ((SNIGHT[0] + 128, SNIGHT[1]), (SNIGHT[0] + 192, SNIGHT[1]))        
 assert SNIGHT_IN == tuple(sorted((_copy_x(x), SNIGHT[1]) for x in SB_DOOR)), "the way in is not the passage's end"
 m.join(*SNIGHT_IN)
 m.line(*SNIGHT_IN, dontpegtop=True)     # the room's wall over the passage, from inside, hung from its ceiling (the stars run on)
+# off the automap until the player stands in it: seen from the void while the view crosses the opening (a frame of the
+# teleporting portal), its lines were sometimes mapped on first coming into the copy (MODE=6, 2026-11-29)
+lefthand.hidden(m, SNIGHT_BOX)
 
 # =================================================================================================
 # THE DOORS

@@ -1515,10 +1515,24 @@ class HighWaterTest : EventHandler
 	// --- MODE=6: the secret way out -------------------------------------------------------------
 	Vector2 Copy(double x, double y) { return (CX - x, y + CY); }
 	bool InCopy(Vector2 p) { return p.y < -1192; }      // (the copy ends at -1192: the secret night room is north of it)
-	AjarLeftHanded Marker()
+	// the copy's marker (args[3] 0), or the secret night room's (args[3] 1: it flips nothing, it only hides)
+	AjarLeftHanded Marker(bool room = false)
 	{
 		let it = ThinkerIterator.Create("AjarLeftHanded");
-		return AjarLeftHanded(it.Next());
+		AjarLeftHanded mk;
+		while (mk = AjarLeftHanded(it.Next())) if ((mk.args[3] != 0) == room) return mk;
+		return null;
+	}
+	// lines of the secret night room the automap draws (seen, and not kept off it)
+	int SecretRoomOnTheMap()
+	{
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (InSecretNightOrFrame(l.v1.p) && InSecretNightOrFrame(l.v2.p) && (l.flags & Line.ML_MAPPED) && !(l.flags & Line.ML_DONTDRAW)) n++;
+		}
+		return n;
 	}
 	// walks (keys held) towards (x, y); true once within r
 	bool Toward(Actor mo, Vector2 to, int key = WALKKEY, int b = 0, double r = 12)
@@ -1678,15 +1692,18 @@ class HighWaterTest : EventHandler
 			Check("inTheCopysWater", InCopy(mo.pos.xy) && mo.pos.x < CX + 832 && mo.waterlevel >= 1 && abs(W(TSBL) - W(TSB)) < 1e-6,
 				String.Format("player %s waterlevel %d; copy %.2f, bath %.2f", PStr(mo.pos), mo.waterlevel, W(TSBL), W(TSB)));
 			Check("copyOnTheMapOnceEntered", mk && mk.revealed);
-			int mapped = 0;
+			int mapped = 0, hidden = 0;
 			for (int i = 0; i < level.lines.Size(); i++)
-				if (InSecretNightOrFrame(level.lines[i].v1.p) && InSecretNightOrFrame(level.lines[i].v2.p) && (level.lines[i].flags & Line.ML_MAPPED))
-				{
-					mapped++;
-					Line l = level.lines[i];
-					Info(String.Format("mapped: line %d (%.0f,%.0f)-(%.0f,%.0f) flags %x special %d", i, l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.flags, l.special));
-				}
-			Check("secretNightRoomStillOffTheMap", mapped == 0, String.Format("%d of its lines mapped (seen) on coming into the copy", mapped));
+			{
+				Line l = level.lines[i];
+				if (!InSecretNightOrFrame(l.v1.p) || !InSecretNightOrFrame(l.v2.p)) continue;
+				if (l.flags & Line.ML_MAPPED) mapped++;
+				if (l.flags & Line.ML_DONTDRAW) hidden++;
+			}
+			let rm = Marker(true);
+			Check("secretNightRoomStillOffTheMap", SecretRoomOnTheMap() == 0 && rm && !rm.revealed && !rm.flippedCount,
+				String.Format("%d of its lines drawn on coming into the copy (%d seen, %d kept off the map); its marker revealed %d, flipped %d",
+				SecretRoomOnTheMap(), mapped, hidden, rm && rm.revealed, rm ? rm.flippedCount : -1));
 			Next();
 		}
 		// and back: the copy's fourth pane, from its water, into the bath
@@ -1827,6 +1844,8 @@ class HighWaterTest : EventHandler
 			if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return;
 			Keys();
 			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			let rm = Marker(true);
+			Check("secretNightRoomOnTheMapOnceEntered", rm && rm.revealed && SecretRoomOnTheMap() > 0, String.Format("%d of its lines drawn", SecretRoomOnTheMap()));
 			Check("inTheSecretNightRoomWithTheLeaf", InSecretNight(mo.pos.xy) && h.carried == tealA,
 				String.Format("%s on %s, carrying %s", PStr(mo.pos), TexMan.GetName(mo.CurSector.GetTexture(Sector.floor)), Carrying()));
 			AjarFrame w = F(SECRET_W), e = F(SECRET_E);
