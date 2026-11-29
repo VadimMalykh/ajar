@@ -698,7 +698,8 @@ def what(L):
 
 
 def region_spots(lv, info, sector_at, openings, before):
-    """Where Doom's things may stand in each region: corners (40 in from each corner of its rooms), walls (every
+    """Where Doom's things may stand in each region: corners (40 in from each corner of its rooms; none in a box
+    under 192 wide, a corridor: 40 in is the middle of its walk), walls (every
     256, 32 out), jambs (beside each door and frame, 40 out and 28 aside), centre; each in a sector of that region,
     none within 40 of a thing of the plain level."""
     import map_opendoor as M
@@ -718,7 +719,7 @@ def region_spots(lv, info, sector_at, openings, before):
         d = out.setdefault(region, dict(corners=[], walls=[], jambs=[], centre=[], y=(bxs[0][1] + bxs[0][3]) / 2))
         for x0, y0, x1, y1 in bxs:
             for x, y in ((x0 + 40, y0 + 40), (x1 - 40, y0 + 40), (x1 - 40, y1 - 40), (x0 + 40, y1 - 40)):
-                if ok(x, y, region):
+                if min(x1 - x0, y1 - y0) >= 192 and ok(x, y, region):
                     d["corners"].append((x, y))
             for side in range(4):
                 if side % 2 == 0:
