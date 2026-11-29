@@ -405,7 +405,7 @@ class Times:
         at = at or ((a[0] + b[0]) / 2 - out[0] * 32, (a[1] + b[1]) / 2 - out[1] * 32)
         self.cause(*at, tid, 2, tag=tag, start=1 if held else start)
         if held:
-            self.then.thing(*at, LEAK_HELD_T, id=held[0], args=(held[1],))
+            self.then.thing(at[0] - out[0] * 16, at[1] - out[1] * 16, LEAK_HELD_T, id=held[0], args=(held[1],))
         elif target:
             self.target(*target, tid)
 

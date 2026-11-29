@@ -1437,6 +1437,8 @@ def make_all():
         gfx_dogs.make(out, map_sleepingdogs)
     import gfx_lefthanging                                       # MAP24's notice over its first frame
     gfx_lefthanging.make(out)
+    import gfx_opendoor                                          # MAP25's notices by its fire doors
+    gfx_opendoor.make(out)
     import map_lefthanging                                       # MAP24's look (AJAR_LOOK24; 0: nothing, and
     if getattr(map_lefthanging, "LOOKSPEC", None):               # its art modules are not imported)
         import gfx_look24

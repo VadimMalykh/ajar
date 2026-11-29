@@ -77,14 +77,30 @@ def cuts(lo, hi, step):
     return [lo] + [lo + round((hi - lo) * i / n / 8) * 8 for i in range(1, n)] + [hi]
 
 
+NOTICES = {}            # texture name -> (look, part, shift, label): gfx_opendoor draws them
+LABEL = {P.W1: "DISPENSARY", P.E2: "RECORDS", P.W3: "STAIRS", P.E3: "READING", P.W4: "LABS", P.E4: "CANTEEN",
+         P.ST: "STORES", P.NS: "STAIRS", P.DUCT: "DUCT", P.SRC: "MACHINE", P.NIGHT: "NIGHT ROOM"}
+
+
+def notice_name(look, part, shift, label):
+    key = (look, part, shift, label)
+    for name, k in NOTICES.items():
+        if k == key:
+            return name
+    name = f"AJ5N{len(NOTICES):03d}"
+    NOTICES[name] = key
+    return name
+
+
 class Level:
     def __init__(self, classic):
         self.classic = classic
         self.m = m = Map()
         import gfx_institute
         m.align |= gfx_institute.ALIGNED
-        self.t = Times(m, off=OFF, at=(-96, -9600), old=True)
+        self.t = Times(m, off=OFF, at=(-96, -9440), old=True)
         self.looks = {r: self.t.look(d) for r, d in DOOMLOOK.items()}
+        self.notes = {}                                  # region -> the notices on its walls NOW (and their parts)
 
     # --- helpers ----------------------------------------------------------------------------------------------------
     def leakraw(self, region, light=None, **k):
@@ -126,6 +142,36 @@ class Level:
         k = list(P.FIRE).index(name)
         self.t.fire_door(a, b, out, tid, LEAF_TAG + k, floor=floor, high=high, start=start, at=at,
                          held=(HELD_TID, HELD_CABLES) if name in P.HELD else None)
+        self.notices(name, a, b, out)
+
+    def notices(self, name, a, b, out):
+        """The fire door's notice (gfx_opendoor) on the wall beside it, on each face where there is one: the 64 of
+        wall past its mouth's end b, at both times; on the corridor's face of a door that leads off it, the name of
+        what is beyond."""
+        tid, ra, rb, start = P.FIRE[name]
+        d = ((b[0] - a[0]) // max(abs(b[0] - a[0]), 1), (b[1] - a[1]) // max(abs(b[1] - a[1]), 1))
+        faces = ((b, ra, rb), ((b[0] + out[0] * 16, b[1] + out[1] * 16), rb, ra))
+        for p, here, there in faces:
+            q = (p[0] + d[0] * 64, p[1] + d[1] * 64)
+            self.t.cut(q)
+            wall = None
+            def on(u, v, w):                     # w on the segment u-v (axis-aligned walls)
+                return (min(u[0], v[0]) <= w[0] <= max(u[0], v[0]) and min(u[1], v[1]) <= w[1] <= max(u[1], v[1])
+                        and (u[0] == v[0] == w[0] or u[1] == v[1] == w[1]))
+            for sec, poly in zip(self.m.sectors, self.m.polys):
+                if any(on(poly[i - 1], poly[i], p) and on(poly[i - 1], poly[i], q) for i in range(len(poly))):
+                    wall = sec.get("wall")
+                    break
+            if not (isinstance(wall, str) and wall.startswith("AJI") and wall.endswith("3")):
+                continue
+            part = wall[3:5]
+            shift = min(p[d[0] == 0], q[d[0] == 0]) % 64
+            label = LABEL.get(there) if here in P.STRETCHES and there not in P.STRETCHES else None
+            for c in (self.t.now, self.t.then):
+                tex = notice_name(c.look, part, shift, label)
+                c.line(p, q, mid=tex)
+                if c.now:
+                    self.notes.setdefault(here, set()).add((tex, part))
 
     def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True):
         """A Doom door in a wall of `region` (a-b its mouth on the room's side, `out` through it, 48 deep: an
@@ -179,7 +225,7 @@ class Level:
         for r in P.STRETCHES:
             y0, y1 = STRETCH[r]
             for xa, xb in ((x0, DOOR[0]), DOOR, (DOOR[1], x1)):
-                self.area((xa, y0, xb, y1), r, "spine", step=192)
+                self.area((xa, y0, xb, y1), r, "spine", step=128)
         doors = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"]
         for r, name in zip(P.STRETCHES, doors):
             y = STRETCH[r][1]
@@ -190,7 +236,7 @@ class Level:
         self.frame(106, (x0, -600), (x0, -536), (-1, 0))
         self.far(RED, (x1, -400), (x1, -336), (1, 0))
         # the wings: (region, box, fire door, its mouth's y (west and east walls) or x)
-        def wing(region, box, name, y, west, kind="wing", step=192, ceil=CEIL):
+        def wing(region, box, name, y, west, kind="wing", step=160, ceil=CEIL):
             self.area(box, region, kind, step=step, ceil=ceil)
             x = x0 if west else x1
             self.fire(name, (x, y - 64), (x, y + 64), (-1, 0) if west else (1, 0),
@@ -225,15 +271,16 @@ class Level:
         self.area((800, -1600, 1056, -1296), P.ST, "store", step=128, only=NOW, ceil=128)
         # W3's stair: whole while W3 is not taken; taken, a pit of nukage 16 deep (its steps are the region's tag)
         for i in range(16):
-            y = -5376 + 32 * i
+            y = -5312 + 32 * i
             z = 16 * (i + 1)
             t.room((-1248, y, -1120, y + 32), floor=z, ceil=UCEIL, **STYLE["wing"],
                    now=dict(light=LIGHT["now"], id=REGION_TAG + P.W3,
                             raw=dict(self.leakraw(P.W3, damage=5), **heights(floors=(z, -16)),
                                      user_look=self.t.look(dict(DOOMLOOK[P.W3], **{FA: "NUKAGE1"})))),
                    then=dict(light=LIGHT["then"]))
-        self.area((-1248, -4864, -1120, -4736), P.W3, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
-        self.fire("DU1", (-1248, -4864), (-1248, -4736), (-1, 0), floor=UP, high=UCEIL - 4, at=(-1184, -4800))
+        self.area((-1248, -5376, -1120, -5312), P.W3, "wing", step=128, lamps=False)       # the stair's foot
+        self.area((-1248, -4800, -1120, -4672), P.W3, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
+        self.fire("DU1", (-1248, -4800), (-1248, -4672), (-1, 0), floor=UP, high=UCEIL - 4, at=(-1184, -4736))
         # the floor above: U1..U4, fire doors between
         names = ["DUa", "DUb", "DUc"]
         for k, r in enumerate((P.U1, P.U2, P.U3, P.U4)):
@@ -263,6 +310,10 @@ class Level:
             self.area((DX[0], y, DX[1], y + 24), P.DUCT, "spine", floor=-16 * (i + 1), ceil=112, step=128,
                       lamps=False)
         self.area((DX[0], -4480, DX[1], -2864), P.DUCT, "spine", floor=-128, ceil=-16, step=160)
+        # off the crawl, Doom's only: a closet behind a Doom door (no lock), the duct's secret
+        self.doom_door((1152, -3700), (1152, -3636), (1, 0), P.DUCT, 0, floor=-128)
+        self.area((1200, -3732, 1328, -3604), P.DUCT, "spine", floor=-128, ceil=-32, step=128, only=NOW, lamps=False,
+                  now=dict(special=1024))
         for i in range(8):
             y = -2864 + 24 * i
             self.area((DX[0], y, DX[1], y + 24), P.DUCT, "spine", floor=-128 + 16 * (i + 1), ceil=112, step=128,
@@ -297,7 +348,8 @@ class Level:
                  **{r: (-96, (STRETCH[r][0] + STRETCH[r][1]) // 2) for r in P.STRETCHES},
                  **{r: (-1392, (U_Y[2 * k] + U_Y[2 * k + 1]) // 2) for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))}}
         assert set(spots) == set(P.REGIONS), set(P.REGIONS) ^ set(spots)
-        tags = {P.W3, P.E2, P.ST, P.LODGE}
+        self.region_spots = list(spots.values())
+        tags = {P.W3, P.E2, P.ST, P.LODGE, P.DUCT}
         for n, (x, y) in spots.items():
             t.region(n, x, y, source=n in P.SOURCES, tag=BRASS_TAG if n == P.NIGHT else REGION_TAG + n if n in tags else 0)
         t.limbo((2200, -10000, 2712, -9488), ceil=128, wall=CO, ftex=FC, ctex=KC)
@@ -338,13 +390,26 @@ class Level:
         ajarmap.recess(m, (X, Y + 96), (X, Y + 160), (-1, 0), LEDGE, far_id(BLUE) + THEN_ID, far_id(BLUE),
                        far_colour=BLUE)
 
+    def notice_looks(self):
+        """A region taken: its notices are Doom's wall too (they are walls of its sectors: the look names them)."""
+        for s in self.m.sectors:
+            raw = s.get("raw") or {}
+            r = raw.get("user_leak")
+            if r in self.notes and raw.get("user_look"):
+                doom = DOOMLOOK.get(r, {})
+                extra = " ".join(f"{tex}={doom[Part]}" for tex, part in sorted(self.notes[r])
+                                 for Part in doom if isinstance(Part, ajarthen.Part) and Part == part)
+                if extra and extra not in raw["user_look"]:
+                    raw["user_look"] = raw["user_look"] + " " + extra
+
     def tenants(self):
         """Doom's monsters and supplies, each a thing of its region (tid DOOMS: there while the region is taken), and
         the key ambushes; then the budget, by region (budget.reckon): its supplies' damage at least 1.6 times its
         tenants' hit points at every skill."""
         import budget
         m, t = self.m, self.t
-        avoid = [(-96, -9600), (-448, -9700), (288, -9700), (1120, -6088), (928, -1448), *KEYSPOT.values()]
+        avoid = [(-96, -9600), (-448, -9700), (288, -9700), (1120, -6088), (928, -1448), *KEYSPOT.values(),
+                 *self.region_spots, *((NIGHT[0] + cx, NIGHT[1] + cy) for cx in (32, 288) for cy in (48, 208))]
         self.region_of = {}                              # thing index -> region (the budget)
         def put(region, x, y, type, **k):
             self.region_of[len(m.things)] = region
@@ -359,8 +424,15 @@ class Level:
                 sp = spread(b, 2 * n + (8 if k == 0 else 1), avoid=avoid)
                 mons += sp[0:2 * n:2]
                 rest += sp[1:2 * n:2] + sp[2 * n:]
-            for kind, (x, y) in zip(kinds, mons):
-                put(region, x, y, kind, angle=270 if region in P.STRETCHES else 90)
+            placed = []
+            for kind in sorted(kinds, key=lambda k: -RADIUS.get(k, 20)):
+                r = RADIUS.get(kind, 20)
+                spot = next(p for p in mons + rest if all(max(abs(p[0] - a), abs(p[1] - b)) > r + rb + 8
+                                                        for a, b, rb in placed))
+                (mons if spot in mons else rest).remove(spot)
+                placed.append((*spot, r))
+                put(region, *spot, kind, angle=270 if region in P.STRETCHES else 90)
+            rest = mons + rest
             if weapon:
                 put(region, *rest.pop(), weapon)
             hp = sum(budget.HP[k] for k in kinds) + sum(budget.HP[k] for name, (r, mx) in AMBUSHES.items()
@@ -418,6 +490,9 @@ class Level:
         ajarmap.door(m, GREEN, 288, -9700, angle=90)
         ajarmap.door(m, RED, 1120, -6088, angle=180)                     # in E2's strongroom
         ajarmap.door(m, BLUE, 928, -1448, angle=180)                     # in the stores' closet
+        t.now.thing(720, -9104, 2023, id=DOOMS)                         # the lodge's secret: a berserk pack, ...
+        t.now.thing(784, -9104, 2019, id=DOOMS)                         # ... a blue armour
+        t.now.thing(1264, -3668, 2013, id=DOOMS)                        # the duct's: a soul sphere
         for name, (num, place) in P.KEYS.items():
             x, y = KEYSPOT[name]
             t.now.thing(x, y, num, id=DOOMS)
@@ -427,6 +502,7 @@ KEYSPOT = {"blue card": (-700, -8432), "yellow card": (-1392, -3320), "red skull
 
 # --- tenants and supplies -----------------------------------------------------------------------------------------------
 ZOM, SGT, IMP, PINK, SPEC, CG, HK, BARON, REV, CACO, MANC, ARACH = 3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3005, 67, 68
+RADIUS = {PINK: 30, SPEC: 30, HK: 24, BARON: 24, CACO: 31, MANC: 48, ARACH: 64}
 _S = lambda r: (SPINE[0], STRETCH[r][0] + 96, SPINE[1], STRETCH[r][1] - 96)
 _U = lambda k: (U_BOX[0], U_Y[2 * k], U_BOX[1], U_Y[2 * k + 1])
 # region -> (the boxes its tenants and its supplies stand in, its tenants at skill 3 (thinned below it), the weapon
@@ -476,6 +552,8 @@ def spread(box, n, margin=64, step=64, avoid=()):
         return [lo + margin + (hi - lo - 2 * margin) * i // k for i in range(k + 1)]
     pts = [(x, y) for y in axis(box[1], box[3]) for x in axis(box[0], box[2])
            if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in avoid)]
+    if len(pts) < n and step > 32:
+        return spread(box, n, margin, step - 16, avoid)
     assert len(pts) >= n, (box, n, len(pts))
     return [pts[(i * len(pts)) // n] for i in range(n)] if n else []
 
@@ -485,6 +563,7 @@ def build(classic=False):
     lv = Level(classic)
     lv.build()
     lv.things()
+    lv.notice_looks()
     lv.tenants()
     lv.budgeted = lv.budget()
     problems = ajarthen.check_ids(lv.m)
