@@ -80,12 +80,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 <div class="wrap">
   <header>
-    <div class="stamp"><b>To choose</b> &nbsp;MAP25 "Open Door Policy" · the Institute's main block · captured 29 Nov 2026 · GZDoom</div>
+    <div class="stamp"><b>Chosen 29 Nov 2026: the Institute's dressing, Doom look 1</b> &nbsp;MAP25 "Open Door Policy" · the Institute's main block · captured 29 Nov 2026 · GZDoom</div>
     <h1>Open Door Policy: the main block, dressed</h1>
     <p>MAP25 is one corridor 12000 long with a wing behind every fire door. Every place in it has three states: THEN, the Institute at work; NOW while the fire doors kept Doom out; and NOW once Doom has taken it. Today the rooms are empty boxes and a taken room is one Doom texture tiled.</p>
     <p><b>The Institute, one dressing.</b> THEN and NOW not taken, the walls stay the ones MAP21 to MAP24 have, because it is the same building. Each room gets what its job needs, in MAP21's Lamps and Reels manner: a medicine cabinet and a hatch, jar shelves, card indexes, bookcases, a serving hatch and a menu. NOW they leave ghosts on the wall, and paper stays, yellowed. Each stretch of the corridor carries its letter, A to H, and every wing door a plate that names the wing.</p>
     <p><b>Doom, three looks to choose from.</b> What a place wears while it is taken is new to this level, so here are three answers. Only Doom II's own textures and decorations are used, by name.</p>
-    <p class="muted">Nothing moves in any of this: wall and floor textures, pictures on the walls and a few things on the floor that block nobody. Pick a Doom look for each group, say whether it keeps the Institute's dressing, and paste the line near the bottom into the chat. Rows can be mixed freely. Click a picture to enlarge it. The picks start on Claude's suggestion, look 3 everywhere.</p>
+    <p class="muted">Nothing moves in any of this: wall and floor textures, pictures on the walls and a few things on the floor that block nobody. Pick a Doom look for each group, say whether it keeps the Institute's dressing, and paste the line near the bottom into the chat. Rows can be mixed freely. Click a picture to enlarge it. The picks are set to the choice: the Institute's dressing and look 1, Entryway Spreads, in every group.</p>
   </header>
 
   <section class="stack">
@@ -145,8 +145,8 @@ const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, 
 document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
   `<div class="look"><h4><span>${n}</span>${name}</h4><img src="${n}/view_11.jpg" alt="${name}: the corridor taken, looking north" loading="lazy"><p>${d}</p></div>`).join("");
 let picks = {}, cams = {}, big = null;
-try { picks = JSON.parse(localStorage.getItem("map25-picks") || "{}") || {}; } catch (e) { picks = {}; }
-PARTS.forEach(p => { cams[p.id] = p.cams[0]; picks[p.id] = Object.assign({inst: "1", doom: "3"}, picks[p.id] || {}); });
+try { picks = JSON.parse(localStorage.getItem("map25-picks-chosen") || "{}") || {}; } catch (e) { picks = {}; }
+PARTS.forEach(p => { cams[p.id] = p.cams[0]; picks[p.id] = Object.assign({inst: "1", doom: "1"}, picks[p.id] || {}); });
 function tile(p, src, title, num, cls, alt) {
   const key = p.id + "|" + src;
   return `<div class="opt ${cls}${big === key ? " big" : ""}"><button type="button" class="shot" data-big="${key}" aria-label="Enlarge: ${esc(alt)}"><img src="${src}" alt="${esc(alt)}" loading="lazy"></button><h4>${num ? `<span>${num}</span>` : ""}${title}</h4></div>`;
@@ -179,7 +179,7 @@ function line() {
 function draw() {
   document.getElementById("parts").innerHTML = PARTS.map(drawPart).join("");
   document.getElementById("picksline").textContent = line();
-  try { localStorage.setItem("map25-picks", JSON.stringify(picks)); } catch (e) {}
+  try { localStorage.setItem("map25-picks-chosen", JSON.stringify(picks)); } catch (e) {}
 }
 document.getElementById("parts").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;

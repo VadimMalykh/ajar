@@ -25359,9 +25359,15 @@ from the throat, through Entryway, the second seam, the yellow door, DN at both 
 - The notices are cards on the wall beside each fire door (66 lines, both times); taken, a region's look names
   Doom's wall for its cards, so they go with the wall.
 
-## Look: MAP25, the main block (2026-11-29; the board published, Vadim's choice still to come)
+## Look: MAP25, the main block (2026-11-29; chosen: the Institute's dressing and Doom look 1)
 
 > Vadim, 2026-11-29: "Let's decorate map25"
+
+**The choice.** Vadim, 2026-11-29, with the board published: "Ok, let's take a (Entryway Spreads)", and: "And
+Institute Dressing". So every group wears the Institute's dressing THEN and NOW not taken and Doom look 1 taken:
+`MIX` is (1, 1) everywhere, and the game's build (the switch unset) is file for file the `AJAR_LOOK25=1` build that
+was tested (`diff -r` of the unzipped packages, ajar.pk3 and ajar-classic.pk3, quick builds). Looks 2 and 3 stay
+in the tree for a change of mind (`MIX`).
 
 Board: https://claude.ai/artifact/QMTLdg5W4SQ7sAnMYdjzTN (source `design/map25-board.html`; its folder is put
 together by `tools/board25_page.sh <outdir>`: `0/` the level as it was, `i/` the Institute's dressing THEN and NOW
@@ -25370,8 +25376,8 @@ sheets is in `~/data-rescue-2026-11-29/board25/`.
 
 Decided by Claude (Fable), not by Vadim: the board's shape. Every place has three states, so the dressing has two
 halves, switched by `AJAR_LOOK25` (`0` plain, byte for byte; `1` `2` `3` the Institute half and that Doom look;
-unset or `mix` the table `MIX` in `tools/look25.py`: group -> (Institute on or off, Doom look 0 to 3), for now
-(1, 1) everywhere until the choice):
+unset or `mix` the table `MIX` in `tools/look25.py`: group -> (Institute on or off, Doom look 0 to 3), (1, 1)
+everywhere, the choice):
 - **The Institute** (one version; THEN and NOW not taken): the walls stay MAP11's, as MAP21 to MAP24 have them;
   pictures and things in MAP21's Lamps and Reels manner by each room's job, ghosts NOW, a letter plate A to H on
   every stretch and a direction plate at every wing door.
