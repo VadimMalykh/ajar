@@ -494,6 +494,8 @@ class Level:
         t.now.thing(720, -9104, 2023, id=DOOMS)                         # the lodge's secret: a berserk pack, ...
         t.now.thing(784, -9104, 2019, id=DOOMS)                         # ... a blue armour
         t.now.thing(1264, -3668, 2013, id=DOOMS)                        # the duct's: a soul sphere
+        t.now.thing(-1184, -4768, 2023, id=DOOMS)                       # W3's landing, taken: a berserk pack at the
+                                                                         # edge, before the drop into the pit
         for name, (num, place) in P.KEYS.items():
             x, y = KEYSPOT[name]
             t.now.thing(x, y, num, id=DOOMS)
