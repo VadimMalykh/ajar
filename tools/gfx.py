@@ -1443,6 +1443,10 @@ def make_all():
     if getattr(map_lefthanging, "LOOKSPEC", None):               # its art modules are not imported)
         import gfx_look24
         gfx_look24.make(out, map_lefthanging)
+    import map_opendoor                                          # MAP25's look (AJAR_LOOK25; 0: nothing, and
+    if getattr(map_opendoor._lv, "LOOKSPEC", None):              # its art modules are not imported)
+        import gfx_look25
+        gfx_look25.make(out, map_opendoor._lv.LOOKSPEC)
     import ajarmap
     import map_hinges10                                          # the doors of other levels it shows nailed up
     boarded(out, ajarmap.BOARDED)

@@ -1,0 +1,816 @@
+"""MAP25's looks, the map's side (tools/map_opendoor.py calls dress() at the end of build(), once every other thing
+of the map is placed; both versions of the map: ajar.pk3's and the one tools/classic.py sews to Entryway).
+AJAR_LOOK25: 0 the plain level (this file is not even imported); 1, 2, 3 the Institute's dressing (half I) and that
+Doom look (half II) for every group; unset or "mix" the table MIX below, group by group (Vadim's choice to come).
+The art: tools/gfx_look25.py (the Institute's pictures and things, the shared slots, make()), and
+tools/gfx_look25_<n>.py (Doom look n, data only: what each region wears while it is taken).
+
+Every place NOW has two states and THEN a third:
+  THEN          the Institute at peace (MAP11's "Thaw" walls, look 2), never taken;
+  NOW untaken   the Institute forty years on (MAP11's "Post Box" walls, look 3);
+  NOW taken     Doom's: the IWAD's textures by name, swapped in by src/zscript/leak.zs through each sector's
+                user_look ("Post Box name=Doom's name ...", worked out per sector here).
+Half I, "The Institute" (one version, on in looks 1 to 3; MIX's first number): the walls, floors and ceilings stay
+the plain level's; pictures hang on pieces cut out of walls (PLACES: a picture texture per place and time, painted
+over the plain wall exactly as the level lays it there) and things stand THEN (SPRITES, sprite AJ5Z). NOW, by
+MAP21's ghosts' rule, a board or cabinet that hung THEN leaves its ghost on the Post Box wall, plates and paper stay
+(dulled, yellowed), sprites leave nothing but the three wrecks (WRECKS).
+Half II, Doom's look of a taken region (MIX's second number; gfx_look25_<n>.LOOK, by region): the region's walls,
+the narrow pieces at its corners (trim), at its door and frame jambs (jamb) and every 256 (panel), its step faces
+(step), its floor, its ceiling and its lamp cells' ceiling (the plain level lights every other cell: light 160 NOW),
+what stands at each picture's place (a texture of the picture's width, or the wall), what stands at the fire doors'
+notices (AJ5N, gfx_opendoor), and Doom's own things (AjarDecorDoom, by sprite name).
+
+How the leak swaps it (leak.zs reads nothing new for walls and flats):
+  * a picture NOW is a texture of its own (AJ5Q<nnn>N, THEN AJ5Q<nnn>T) on its piece of wall; the region's
+    user_look names what stands there taken (AJ5Q<nnn>N=COMPSTA1), as notice_looks does for the cards;
+  * a trim, jamb, panel or step piece NOW wears a second name of the Post Box wall (AJ5U<part><role>: role T trim,
+    J jamb, P panel, S step face; part CO, LA, LB, AR), a copy of AJI<part>3 that draws exactly the same, laid as
+    the plain wall is, so untaken the piece looks no different; the region's user_look maps that name to the
+    look's trim, jamb, panel or step (AJ5UCOJ=TEKGREN4). A step face is the lower texture of the step's sector
+    (its `side`), mapped by the step's own look, as leak.zs maps a lower face;
+  * NOW's walls of a dressed region are laid by world position modulo 256 (not 64): the same for the Post Box
+    walls (64 wide), and Doom's 128 and 256 wide textures run on across the cells' cuts;
+  * decor things: appended after every other thing (not solid, no tid, no special): AjarDecor25 (20233, the
+    Institute's: args (frame of AJ5Z, 0 THEN always / 1 NOW while untaken)), AjarDecorDoom (20234, Doom's: args
+    (index of decor25.zs KINDS, 2 NOW while taken)); leak.zs shows and hides them by their region (Decor).
+Untouched in every look: frames and trim, far sides and their surrounds, door leaves (fire doors, Doom doors and
+their alcoves and lock trims), the fire doors' notices (they keep their cards; taken they go with the look), the
+clocked door, W3's nukage pit and its steps (their walls follow the room's wall), the night room's AJX* and its
+stone cover, the stand-in source room (ajar.pk3 only), Entryway (classic), limbo, the two seams.
+
+Groups (the board's rows and MIX): hall (the hall, the lodge), spine (A to H, the vestibule and the throat), care
+(W1, E1), paper (E2 and its strongroom, E3), labs (W4), mess (E4, the stores and their closet), ways (W3's wing and
+stair, the north stair, the floor above, the duct), end (THEN's anteroom, the passage NOW and THEN).
+tools/look25_compare.py checks that nothing moved; tools/board25_shots.sh photographs the tour (map25.zs MODE=5).
+"""
+import math
+import os
+import re
+
+import puzzle25 as P
+
+GROUPS = ("hall", "spine", "care", "paper", "labs", "mess", "ways", "end")
+# The choice (to be Vadim's): for each group (the Institute's half on 1 / off 0, the Doom look 0..3; 0 the plain
+# level's DOOMLOOK there). As built: the Institute on and Doom look 1 everywhere.
+MIX = {
+    "hall":  (1, 1),
+    "spine": (1, 1),
+    "care":  (1, 1),
+    "paper": (1, 1),
+    "labs":  (1, 1),
+    "mess":  (1, 1),
+    "ways":  (1, 1),
+    "end":   (1, 1),
+}
+OFF = 6144
+INSTITUTE_T, DOOM_T = 20233, 20234          # decor25.zs: AjarDecor25, AjarDecorDoom
+ALWAYS, UNTAKEN, TAKEN = 0, 1, 2            # args[1]
+WALL_PARTS = ("LB", "CO", "LA", "AR")
+ROLES = ("T", "J", "P", "S")                # trim (corners), jamb (doors, frames), panel (every 256), step face
+TRIM_W, JAMB_W, PANEL_W, PANEL_EVERY = 16, 64, 64, 256
+STEP_MAX = 24                               # a step face: a sector at most this much over each lower neighbour
+NAME = {P.HALL: "hall", P.LODGE: "lodge", P.A: "A", P.B: "B", P.C: "C", P.D: "D", P.E: "E", P.F: "F", P.G: "G",
+        P.H: "H", P.W1: "W1", P.E1: "E1", P.E2: "E2", P.W3: "W3", P.E3: "E3", P.W4: "W4", P.E4: "E4", P.ST: "ST",
+        P.NS: "NS", P.U1: "U1", P.U2: "U2", P.U3: "U3", P.U4: "U4", P.DUCT: "duct", P.SRC: "src",
+        P.NIGHT: "night"}
+GROUP = {P.HALL: "hall", P.LODGE: "hall", **{r: "spine" for r in P.STRETCHES}, P.W1: "care", P.E1: "care",
+         P.E2: "paper", P.E3: "paper", P.W4: "labs", P.E4: "mess", P.ST: "mess",
+         **{r: "ways" for r in (P.W3, P.NS, P.U1, P.U2, P.U3, P.U4, P.DUCT)}, P.SRC: "spine", P.NIGHT: "end"}
+ANTEROOM = (-192, 704, 448, 1664)           # THEN's (NOW's coordinates), where Entryway is NOW
+SEAMS = (((-128, 704), (-64, 704)), ((320, 1664), (384, 1664)))     # tools/classic.py sews these: never cut
+NOTES = []
+
+
+def setting():
+    """AJAR_LOOK25: "mix" (unset or mix: the table MIX), 0, 1, 2 or 3."""
+    v = (os.environ.get("AJAR_LOOK25") or "mix").strip()
+    if v == "0":
+        return 0
+    if v == "mix":
+        return "mix"
+    assert v in ("1", "2", "3"), f"AJAR_LOOK25={v}: unset, mix, 0, 1, 2 or 3"
+    return int(v)
+
+
+def group_of(region, y):
+    if region == P.SRC:
+        return "spine" if y < 704 else "end"
+    return GROUP.get(region)
+
+
+# =============================================================================================================
+# THE PICTURES: (region, a, b (NOW's coordinates: the piece of wall), out (the way the viewer looks at it), kind,
+# times ("T" THEN, "N" NOW), params). Kinds: gfx_look25.PICTURES. A picture's index here is its name's number.
+# =============================================================================================================
+def _stretch(r):
+    import map_opendoor as M
+    return M.STRETCH[r]
+
+
+def places():
+    import map_opendoor as M
+    out = []
+
+    def pic(region, a, b, look_out, kind, times="TN", **params):
+        out.append((region, a, b, look_out, kind, times, params))
+
+    W, E = M.SPINE                                   # the spine's walls: x -224, 32
+    # the spine: a stretch's letter on its wall soon after its south door; a direction plate beside each wing's door
+    for r, letter in zip(P.STRETCHES, "ABCDEFGH"):
+        y0 = _stretch(r)[0]
+        if r == P.H:
+            pic(r, (E, y0 + 96), (E, y0 + 224), (1, 0), "letter", letter=letter)
+        elif r == P.D:
+            pic(r, (W, y0 + 128), (W, y0 + 256), (-1, 0), "letter", letter=letter)
+        else:
+            pic(r, (W, y0 + 96), (W, y0 + 224), (-1, 0), "letter", letter=letter)
+    for name, region, y, west in (("FW1", P.A, -8432, True), ("FE2", P.C, -6088, False), ("FW3", P.D, -4928, True),
+                                  ("FE3", P.D, -4928, False), ("FW4", P.E, -3760, True), ("FE4", P.F, -2608, False),
+                                  ("FST", P.G, -1448, False), ("FNS", P.G, -1448, True)):
+        there = P.FIRE[name][2]
+        x = W if west else E
+        pic(region, (x, y - 128), (x, y - 64), (-1, 0) if west else (1, 0), "direction", label=M.LABEL[there],
+            side=-1 if west else 1)
+    pic(P.A, (E, -8496), (E, -8432), (1, 0), "direction", label="SPECIMENS", side=1)      # E1's doorway THEN
+    # a wall newspaper or the machine's schematic every two stretches
+    for r, kind, west, dy in ((P.B, "newspaper", True, 640), (P.D, "schematic", True, 832), (P.F, "newspaper", True, 640),
+                              (P.H, "schematic", False, 640)):
+        y0 = _stretch(r)[0]
+        x = W if west else E
+        pic(r, (x, y0 + dy), (x, y0 + dy + 128), (-1, 0) if west else (1, 0), kind)
+    # H THEN: the machine's cables in a trunk at head height along the west wall, north into D9 (it holds it open)
+    y1 = _stretch(P.H)[1]
+    ys = [-512, -384, -256, -128, 0, 128, 256, y1]
+    for k, (ya, yb) in enumerate(zip(ys, ys[1:])):
+        pic(P.H, (W, ya), (W, yb), (-1, 0), "trunk", times="T", door=False)
+    pic(P.H, (W, y1), (-160, y1), (0, 1), "trunk", times="T", door="R", plate="MACHINE HALL")
+    # the hall and the porter's lodge
+    hb = M.HALL_BOX
+    pic(P.HALL, (-480, hb[3]), (-352, hb[3]), (0, 1), "directory")
+    pic(P.HALL, (192, hb[3]), (256, hb[3]), (0, 1), "clock", stopped="10 TO 4")
+    pic(P.HALL, (hb[2], -9536), (hb[2], -9472), (1, 0), "plate", lines=("PORTER",), arrow=0)
+    pic(P.LODGE, (624, -9600), (752, -9600), (0, -1), "passboard")
+    # W1 the dispensary
+    pic(P.W1, (-880, -8096), (-752, -8096), (0, 1), "medicine")
+    pic(P.W1, (-720, -8768), (-592, -8768), (0, -1), "hatch", bell=True)
+    pic(P.W1, (-592, -8768), (-528, -8768), (0, -1), "cross")
+    # E1 the specimen room
+    for x in (176, 304, 432):
+        pic(P.E1, (x, -8096), (x + 128, -8096), (0, 1), "jars", n=x)
+    pic(P.E1, (688, -8592), (688, -8464), (1, 0), "jars", n=7)
+    pic(P.E1, (688, -8272), (688, -8144), (1, 0), "jars", n=8)
+    pic(P.E1, (464, -8640), (592, -8640), (0, -1), "drawers")
+    # E2 the records room, its strongroom
+    for x in (128, 256, 640):
+        pic(P.E2, (x, -5776), (x + 128, -5776), (0, 1), "cardindex", n=x)
+    pic(P.E2, (192, -6400), (320, -6400), (0, -1), "plate", lines=("RECORDS", "ISSUE"), arrow=0, big=True)
+    pic(P.E2, (944, -6056), (944, -5928), (1, 0), "strongroom")
+    # W3 the stair wing: GROUND at the stair's foot, FIRST at its head
+    pic(P.W3, (-1248, -5376), (-1248, -5312), (-1, 0), "floorplate", lines=("GROUND",), arrow="N", up="FIRST")
+    pic(P.W3, (-1248, -4672), (-1120, -4672), (0, 1), "floorplate", lines=("FIRST",), arrow="W", up=None)
+    # E3 the reading rooms
+    for x in (112, 240, 368):
+        pic(P.E3, (x, -4480), (x + 128, -4480), (0, 1), "bookcase", n=x)
+    pic(P.E3, (1008, -5312), (1008, -5184), (1, 0), "periodicals")
+    pic(P.E3, (176, -5376), (304, -5376), (0, -1), "plate", lines=("SILENCE",), arrow=0, big=True)
+    # W4 the laboratories
+    pic(P.W4, (-1056, -3312), (-928, -3312), (0, 1), "labcab", n=1)
+    pic(P.W4, (-928, -3312), (-800, -3312), (0, 1), "labcab", n=2)
+    pic(P.W4, (-672, -3312), (-544, -3312), (0, 1), "console")
+    pic(P.W4, (-800, -4208), (-672, -4208), (0, -1), "fume")
+    # E4 the canteen
+    pic(P.E4, (304, -3000), (432, -3000), (0, -1), "serving")
+    pic(P.E4, (432, -3000), (560, -3000), (0, -1), "menu")
+    pic(P.E4, (1008, -2896), (1008, -2832), (1, 0), "clock", stopped="20 PAST 2")
+    # the stores
+    for k, x in enumerate((112, 240, 368, 496)):
+        pic(P.ST, (x, -1100), (x + 128, -1100), (0, 1), "rack", bay=k + 1)
+    pic(P.ST, (752, -1736), (752, -1608), (1, 0), "plate", lines=("STORES", "ISSUE"), arrow=0, big=True)
+    # the floor above: office doors, a notice board
+    for region, (x, ya), name in ((P.U1, (M.U_BOX[0], -5376), ("DIRECTOR",)), (P.U2, (M.U_BOX[0], -4352), ("ACCOUNTS",)),
+                                  (P.U3, (M.U_BOX[1], -3456), ("DRAWING", "OFFICE")), (P.U4, (M.U_BOX[0], -2560), ("TYPING",))):
+        west = x == M.U_BOX[0]
+        pic(region, (x, ya), (x, ya + 64), (-1, 0) if west else (1, 0), "office", name=name)
+    pic(P.U2, (M.U_BOX[1], -4224), (M.U_BOX[1], -4096), (1, 0), "noticeboard")
+    # the north stair: FIRST at its head, GROUND by the foot of its (THEN's) lower flight
+    pic(P.NS, (-1520, -2000), (-1520, -1872), (-1, 0), "floorplate", lines=("FIRST",), arrow="S", up=None)
+    pic(P.NS, (-1264, -1104), (-1136, -1104), (0, 1), "floorplate", lines=("GROUND",), arrow="W", up="FIRST")
+    # the duct
+    pic(P.DUCT, (1024, -4416), (1024, -4288), (-1, 0), "stencil", lines=("DUCT", "D TO F"))
+    pic(P.DUCT, (1152, -4224), (1152, -4160), (1, 0), "pipes", n=1)
+    pic(P.DUCT, (1024, -3584), (1024, -3520), (-1, 0), "valve")
+    pic(P.DUCT, (1152, -3200), (1152, -3136), (1, 0), "pipes", n=2)
+    # THEN's anteroom (where Entryway is NOW): the experiment's notice and calendar, the machine's schematic, the
+    # machine hall's doors shut and the cables out from under them to the throat
+    ax0, ay0, ax1, ay1 = ANTEROOM
+    pic(None, (64, ay1), (128, ay1), (0, 1), "notice", times="T")
+    pic(None, (128, ay1), (192, ay1), (0, 1), "calendar", times="T")
+    pic(None, (ax1, 1088), (ax1, 1216), (1, 0), "schematic", times="T")
+    pic(None, (ax0, 1280), (ax0, 1152), (-1, 0), "mdoors", times="T")
+    for k, (ya, yb) in enumerate(((1152, 1024), (1024, 896), (896, 768), (768, 704))):
+        pic(None, (ax0, ya), (ax0, yb), (-1, 0), "trunk", times="T", door=False)
+    pic(None, (ax0, ay0), (-128, ay0), (0, -1), "trunk", times="T", door="L", plate="TO MACHINE")
+    return out
+
+
+# =============================================================================================================
+# THE INSTITUTE'S THINGS: (kind, region, x, y (NOW's), times: "T" THEN always, "W" NOW the wreck while untaken)
+# =============================================================================================================
+SPRITES = ("bench", "trolley", "screen", "jarstand", "libtrolley", "files", "readtable", "chair", "stool",
+           "cylinders", "table1", "table2", "cases", "sacktruck", "coatstand", "drum", "trolley_down", "coat_down",
+           "table_down")                     # AJ5Z frames A, B, C ... in this order (gfx_look25.SPRITES)
+WRECKS = {"trolley": "trolley_down", "coatstand": "coat_down", "table1": "table_down"}
+THINGS = [
+    ("bench", P.HALL, -560, -9100), ("bench", P.HALL, 360, -9100),
+    ("trolley", P.W1, -820, -8200), ("screen", P.W1, -380, -8700),
+    ("jarstand", P.E1, 260, -8300), ("jarstand", P.E1, 520, -8500),
+    ("libtrolley", P.E2, 450, -5880), ("files", P.E2, 860, -6330), ("files", P.E2, 120, -6330),
+    ("readtable", P.E3, 360, -4800), ("chair", P.E3, 300, -4800), ("readtable", P.E3, 720, -4800),
+    ("chair", P.E3, 780, -4800), ("chair", P.E3, 360, -5050),
+    ("stool", P.W4, -900, -3420), ("stool", P.W4, -620, -3420), ("cylinders", P.W4, -320, -4130),
+    ("table1", P.E4, 300, -2400), ("table2", P.E4, 560, -2400), ("table1", P.E4, 820, -2400),
+    ("table2", P.E4, 300, -2700),
+    ("cases", P.ST, 640, -1740), ("cases", P.ST, 120, -1740), ("sacktruck", P.ST, 360, -1250),
+    ("coatstand", P.U2, -1490, -4560), ("coatstand", P.U3, -1300, -3700),
+    ("drum", None, 160, 1300),
+]
+WRECK_AT = {("trolley", P.W1), ("coatstand", P.U2), ("table1", P.E4)}       # the three wrecks NOW (by the first)
+
+
+# =============================================================================================================
+# APPLY
+# =============================================================================================================
+SHIFTS = "0123456789ABCDEF"                 # an alias's shift into its 64, in 4s (AJ5U<part><role><shift>)
+
+
+class Look:
+    """What the build asks gfx_look25 for (lv.LOOKSPEC): pictures, aliases, sprites, Doom's names used."""
+
+    def __init__(self, n):
+        self.n = n
+        self.groups = dict(MIX) if n == "mix" else {g: (1, n) for g in GROUPS}
+        for g, (inst, dl) in self.groups.items():
+            assert inst in (0, 1) and dl in (0, 1, 2, 3), (g, inst, dl)
+        self.pics = {}              # name -> spec (gfx_look25.picture)
+        self.aliases = set()        # AJ5U<part><role><shift>
+        self.sprites = set()        # frames of AJ5Z (0 = A)
+        self.doom = set()           # Doom's textures and flats named
+        self.doom_sprites = set()   # Doom's sprites named
+        self.faces = []             # dict(P0, P1, name, kind, w, used)
+        self.problems = []
+        self.counts = {}
+        self.mods = {}
+        self.collect = False
+        self.doom_looks = sorted({dl for _, dl in self.groups.values()})
+
+    def module(self, k):
+        if k not in self.mods:
+            import gfx_look25
+            self.mods[k] = gfx_look25.module(k)
+        return self.mods[k]
+
+
+def dress(lv):
+    """map_opendoor's last step: the look the build asks for, or nothing (the plain level)."""
+    n = setting()
+    if n == 0:
+        return None
+    apply(lv, n)
+    return n
+
+
+def inside(p, box):
+    return box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]
+
+
+def point_in(poly, x, y):
+    n = False
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[1] > y) != (b[1] > y) and x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            n = not n
+    return n
+
+
+def oriented(a, b, out):
+    """(P0, P1) of the wall a-b seen looking `out`: P0 at the viewer's left."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    return (a, b) if dy * -out[0] - dx * -out[1] > 0 else (b, a)
+
+
+def along(p, a, b):
+    """The texture's u at p on a side running a -> b (udmf.side's world position, axis-aligned walls)."""
+    if a[1] == b[1]:
+        return p[0] if b[0] > a[0] else -p[0]
+    return p[1] if b[1] > a[1] else -p[1]
+
+
+def line_key(p, q):
+    if p[1] == q[1]:
+        return ("h", p[1])
+    if p[0] == q[0]:
+        return ("v", p[0])
+    return ("s", p, q)
+
+
+def aji3(name):
+    return isinstance(name, str) and len(name) == 6 and name[:3] == "AJI" and name[5] == "3" and name[3:5] in WALL_PARTS
+
+
+def apply(lv, n):
+    import map_opendoor as M
+    m = lv.m
+    L = Look(n)
+    lv.LOOKSPEC = L
+    secs, polys = m.sectors, m.polys
+    NOTES.clear()
+
+    # --- every sector: its time, region, group --------------------------------------------------------------
+    def box(i):
+        p = polys[i]
+        return (min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p))
+    twin = {}
+    for i in range(len(secs)):
+        if box(i)[0] < 2976:
+            twin[frozenset(polys[i])] = i
+    info = {}                                           # i -> (time "N"/"T", region or None, group or None)
+    for i, s in enumerate(secs):
+        b = box(i)
+        c = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        if b[0] < 2976:
+            r = (s.get("raw") or {}).get("user_leak")
+            info[i] = ("N", r, group_of(r, c[1]) if r else None)
+        else:
+            j = twin.get(frozenset((x - OFF, y) for x, y in polys[i]))
+            r = (secs[j].get("raw") or {}).get("user_leak") if j is not None else None
+            g = group_of(r, c[1]) if r else ("end" if inside((c[0] - OFF, c[1]), ANTEROOM) else None)
+            info[i] = ("T", r, g)
+
+    def sector_at(x, y):
+        for i, poly in enumerate(polys):
+            if point_in(poly, x + 0.25, y + 0.25):
+                return i
+        return None
+
+    def doom_of(group):
+        return L.groups[group][1] if group else 0
+
+    def inst_of(group):
+        return L.groups[group][0] if group else 0
+
+    def look_mod(group):
+        return L.module(doom_of(group))
+
+    # the sectors a Doom look dresses: NOW, of a region the leak takes, with a look string of Post Box names; not
+    # the doors' leaves and alcoves (AJTRIM), the night room, the stand-in, frames and far sides (not MAP11's walls)
+    def plain_look(i):
+        s = secs[i]
+        raw = s.get("raw") or {}
+        t, r, g = info[i]
+        if t != "N" or not r or r == P.NIGHT or not raw.get("user_look") or raw.get("user_doom"):
+            return False
+        return "AJTRIM" not in raw["user_look"] and aji3(s["wall"])
+    w3_steps = {i for i, s in enumerate(secs) if info[i][0] == "N" and info[i][1] == P.W3
+                and "NUKAGE1" in (s.get("raw") or {}).get("user_look", "")}
+    dressed = {i for i in range(len(secs)) if plain_look(i) and i not in w3_steps}
+
+    # --- the pictures (half I) --------------------------------------------------------------------------------
+    pictures_by_region = {}                             # region -> [(name NOW, kind, w)]
+    for idx, (region, a, b, look_out, kind, times, params) in enumerate(places()):
+        g = group_of(region, a[1]) if region else "end"
+        if not inst_of(g):
+            continue
+        for t in times:
+            dx = OFF if t == "T" else 0
+            A, B = (a[0] + dx, a[1]), (b[0] + dx, b[1])
+            P0, P1 = oriented(A, B, look_out)
+            w = int(round(math.hypot(P1[0] - P0[0], P1[1] - P0[1])))
+            mid = ((P0[0] + P1[0]) / 2 - look_out[0] * 2, (P0[1] + P1[1]) / 2 - look_out[1] * 2)
+            si = sector_at(*mid)
+            if si is None:
+                L.problems.append(f"picture {idx} {kind} {t}: no sector at {mid}")
+                continue
+            s = secs[si]
+            wall = s["wall"]
+            if not (isinstance(wall, str) and len(wall) == 6 and wall[:3] == "AJI" and wall[3:5] in WALL_PARTS):
+                L.problems.append(f"picture {idx} {kind} {t}: on {wall}")
+                continue
+            name = f"AJ5Q{idx:03d}{t}"
+            m.cut(P0, P1)
+            L.faces.append(dict(P0=P0, P1=P1, name=name, kind="pic", w=w, used=False))
+            L.pics[name] = dict(pic=kind, time=t, w=w, H=s["ceil"] - s["floor"], z0=s["ceil"], F=s["floor"],
+                                C=s["ceil"], shift=0, region=region, group=g, idx=idx, params=params,
+                                basespec=None)
+            if t == "N":
+                pictures_by_region.setdefault(region, []).append((name, kind, w))
+
+    # --- the trims, jambs and panels NOW (half II): pieces of the dressed sectors' one-sided walls -------------
+    claimed = {}                                        # line key -> [(lo, hi)] along it: kept as they are
+    for key in m.lineprops:
+        p1, p2 = tuple(key)
+        k = line_key(p1, p2)
+        if k[0] == "s":
+            continue
+        c = 0 if k[0] == "h" else 1
+        claimed.setdefault(k, []).append((min(p1[c], p2[c]), max(p1[c], p2[c])))
+    for fc in L.faces:
+        k = line_key(fc["P0"], fc["P1"])
+        c = 0 if k[0] == "h" else 1
+        claimed.setdefault(k, []).append((min(fc["P0"][c], fc["P1"][c]), max(fc["P0"][c], fc["P1"][c])))
+    for a, b in SEAMS:
+        claimed.setdefault(line_key(a, b), []).append((min(a[0], b[0]), max(a[0], b[0])))
+    split = m._split()
+    edges = {}
+    for si, poly in enumerate(split):
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            edges[(a, b)] = si
+    runs = {}                                           # (line key, direction sign) -> [(lo, hi, si)]
+    for (a, b), si in edges.items():
+        if (b, a) in edges or si not in dressed:
+            continue
+        k = line_key(a, b)
+        if k[0] == "s":
+            continue
+        c = 0 if k[0] == "h" else 1
+        sgn = 1 if b[c] > a[c] else -1
+        runs.setdefault((k, sgn), []).append((min(a[c], b[c]), max(a[c], b[c]), si))
+    merged = []                                         # (key, sgn, lo, hi, [(lo, hi, si)])
+    for (k, sgn), segs in runs.items():
+        segs.sort()
+        cur = None
+        for seg in segs:
+            if cur and abs(cur[1] - seg[0]) < 1e-6:
+                cur[1] = seg[1]
+                cur[2].append(seg)
+            else:
+                if cur:
+                    merged.append((k, sgn, cur[0], cur[1], cur[2]))
+                cur = [seg[0], seg[1], [seg]]
+        if cur:
+            merged.append((k, sgn, cur[0], cur[1], cur[2]))
+    ends = {}
+    for k, sgn, lo, hi, segs in merged:
+        for t in (lo, hi):
+            ends.setdefault(pt_of(k, t), set()).add(k[0])
+
+    openings = []                                       # (point, inward normal, region, along away from it)
+    pieces = []                                         # (start, end (in the side's direction), role, si)
+    for k, sgn, lo, hi, segs in merged:
+        cl = sorted((max(lo, a), min(hi, b)) for a, b in claimed.get(k, ()) if a < hi and b > lo)
+        free, pos = [], lo
+        for a, b in cl:
+            if a > pos:
+                free.append((pos, a))
+            pos = max(pos, b)
+        if pos < hi:
+            free.append((pos, hi))
+        d = (1, 0) if k[0] == "h" else (0, 1)
+        d = (d[0] * sgn, d[1] * sgn)
+        inward = (d[1], -d[0])                          # the room is to the right of the side's direction
+        for f0, f1 in free:
+            if f1 - f0 < 16:
+                continue
+            spans = []
+            for t, inner in ((f0, 1), (f1, -1)):
+                if t not in (lo, hi):
+                    continue                            # beside a picture, a notice, a lever: nothing more
+                corner = len(ends.get(pt_of(k, t), ())) > 1
+                wd = min(TRIM_W if corner else JAMB_W, (f1 - f0) // 2) // 8 * 8
+                if wd >= 8:
+                    spans.append((min(t, t + inner * wd), max(t, t + inner * wd), "T" if corner else "J"))
+                if not corner:
+                    seg = next(sg for sg in segs if sg[0] <= t <= sg[1])
+                    openings.append((pt_of(k, t), inward, info[seg[2]][1], (d[0] * inner * sgn, d[1] * inner * sgn)))
+            for kk in range(int(math.floor(f0 / PANEL_EVERY)) - 1, int(math.ceil(f1 / PANEL_EVERY)) + 1):
+                a, b = kk * PANEL_EVERY + 96, kk * PANEL_EVERY + 96 + PANEL_W
+                if a >= f0 and b <= f1 and all(b + 16 <= s0 or a - 16 >= s1 for s0, s1, _ in spans):
+                    spans.append((a, b, "P"))
+            for a, b, role in spans:
+                seg = next(sg for sg in segs if sg[0] <= (a + b) / 2 <= sg[1])
+                p, q = pt_of(k, a), pt_of(k, b)
+                if sgn < 0:
+                    p, q = q, p
+                pieces.append((p, q, role, seg[2]))
+    kept = []
+    for p, q, role, si in pieces:
+        part = secs[si]["wall"][3:5]
+        u0 = along(p, p, q) % 64
+        if u0 % 4:
+            NOTES.append(f"no {role} piece at {p}-{q}: not on the 4s")
+            continue
+        kept.append((p, q, role, si))
+        name = f"AJ5U{part}{role}{SHIFTS[int(u0) // 4]}"
+        m.cut(p, q)
+        L.faces.append(dict(P0=p, P1=q, name=name, kind="alias", w=int(math.hypot(q[0] - p[0], q[1] - p[1])),
+                            used=False, region=info[si][1]))
+    L.counts["pieces"] = {r: sum(1 for x in kept if x[2] == r) for r in "TJP"}
+
+    # --- step faces: a dressed sector a little over its lower neighbours wears the step's name as its `side` -----
+    low = {}
+    for (a, b), si in edges.items():
+        o = edges.get((b, a))
+        if o is not None and si in dressed:
+            rise = secs[si]["floor"] - secs[o]["floor"]
+            if rise > 0:
+                low.setdefault(si, []).append(rise)
+    steps = sorted(si for si, rises in low.items() if max(rises) <= STEP_MAX)
+    region_aliases = {}
+    for fc in L.faces:
+        if fc["kind"] == "alias":
+            region_aliases.setdefault(fc["region"], set()).add(fc["name"])
+    for si in steps:
+        nm = f"AJ5U{secs[si]['wall'][3:5]}S0"
+        secs[si]["side"] = nm
+        m.align.add(nm)
+        region_aliases.setdefault(info[si][1], set()).add(nm)
+    L.counts["steps"] = len(steps)
+    for names in region_aliases.values():
+        L.aliases |= names
+
+    # --- each dressed sector's look taken: its old pairs, then the look's -------------------------------------------
+    looks = {}
+    role_key = {"T": "trim", "J": "jamb", "P": "panel", "S": "step"}
+    for i in sorted(dressed | w3_steps):
+        s = secs[i]
+        raw = s["raw"]
+        t, r, g = info[i]
+        lk = look_mod(g).region(NAME[r])
+        if i in w3_steps:                               # W3's pit: its flats and faces as they are, its wall the room's
+            pairs = [kv for kv in raw["user_look"].split() if not kv.startswith(f"AJI{s['wall'][3:5]}3=")]
+            raw["user_look"] = " ".join([f"AJI{s['wall'][3:5]}3={lk['wall']}"] + pairs)
+            L.doom.add(lk["wall"])
+            continue
+        pairs = dict(kv.split("=", 1) for kv in raw["user_look"].split())
+        lamp = s["light"] >= M.LIGHT["now"] + 24
+        for part in WALL_PARTS:
+            pairs[f"AJI{part}3"] = lk["wall"]
+        for nm in sorted(region_aliases.get(r, ())):
+            pairs[nm] = lk[role_key[nm[6]]]
+        if isinstance(s["ftex"], str) and s["ftex"].startswith("AJIF"):
+            pairs[s["ftex"]] = lk["floor"]
+        if isinstance(s["ctex"], str) and s["ctex"].startswith("AJIK"):
+            pairs[s["ctex"]] = lk["lamp"] if lamp else lk["ceil"]
+        for nm, kind, w in pictures_by_region.get(r, ()):
+            pairs[nm] = look_mod(g).picture(NAME[r], kind, w)
+        for tex, pt in sorted(lv.notes.get(r, ())):
+            pairs[tex] = lk["notice"]
+        raw["user_look"] = " ".join(f"{a}={b}" for a, b in pairs.items())
+        L.doom |= {v for k, v in pairs.items()}
+        looks[raw["user_look"]] = looks.get(raw["user_look"], 0) + 1
+    L.counts["looks"] = len(looks)
+    L.counts["dressed"] = len(dressed)
+
+    # --- the decor things, after every other thing ------------------------------------------------------------
+    before = [(t["x"], t["y"]) for t in m.things]
+    inst = 0
+    wrecked = set()
+    for kind, region, x, y in THINGS:
+        g = group_of(region, y) if region else "end"
+        if not inst_of(g):
+            continue
+        fr = SPRITES.index(kind)
+        m.thing(x + OFF, y, INSTITUTE_T, angle=0, args=(fr, ALWAYS))
+        L.sprites.add(fr)
+        inst += 1
+        if (kind, region) in WRECK_AT and (kind, region) not in wrecked:
+            wrecked.add((kind, region))
+            fw = SPRITES.index(WRECKS[kind])
+            m.thing(x + 24, y + 8, INSTITUTE_T, angle=0, args=(fw, UNTAKEN))
+            L.sprites.add(fw)
+            inst += 1
+    import gfx_look25
+    kinds = gfx_look25.doom_kinds()
+    spots = region_spots(lv, info, sector_at, openings, before)
+    doomt = 0
+    for region in sorted(spots):
+        g = group_of(region, spots[region]["y"])
+        for kind, where, every in look_mod(g).region(NAME[region]).get("things", ()):
+            assert kind in kinds, f"{kind}: not in decor25.zs KINDS"
+            for x, y in spots[region].get(where, ())[::every]:
+                m.thing(x, y, DOOM_T, angle=0, args=(kinds.index(kind), TAKEN))
+                L.doom_sprites.add(kind)
+                doomt += 1
+    L.counts["things"] = (inst, doomt)
+
+    # --- the hook: the faces' textures; NOW's aligned walls by world position mod 256 ---------------------------
+    m.line_hook = make_hook(lv, L, info)
+    L.collect = True
+    m.parts()
+    L.collect = False
+    L.problems += [f"the face {fc['name']} on {fc['P0']}-{fc['P1']} is on no line" for fc in L.faces if not fc["used"]]
+    L.problems += [f"{nm}: no wall under it" for nm, sp in L.pics.items() if not sp["basespec"]]
+    assert not L.problems, L.problems[:8]
+    check_iwad(L)
+    lv.MEASURE_LOOK = (
+        f"MAP25: {what(L)}: {len(L.pics)} pictures, pieces cut NOW {L.counts['pieces']} (T trim, J jamb, P panel), "
+        f"{L.counts['steps']} step sectors, {L.counts['dressed']} sectors dressed in {L.counts['looks']} looks; "
+        f"{L.counts['things'][0]} of the Institute's things and {L.counts['things'][1]} of Doom's; "
+        f"{len(L.doom)} Doom textures and flats, {len(L.doom_sprites)} Doom sprites")
+
+
+def pt_of(k, t):
+    return (t, k[1]) if k[0] == "h" else (k[1], t)
+
+
+def what(L):
+    if L.n == "mix":
+        return "the mix (" + ", ".join(f"{g} {a}/{b}" for g, (a, b) in L.groups.items()) + ", Institute/Doom)"
+    return f"look {L.n} (the Institute and Doom look {L.n})"
+
+
+def region_spots(lv, info, sector_at, openings, before):
+    """Where Doom's things may stand in each region: corners (40 in from each corner of its rooms), walls (every
+    256, 32 out), jambs (beside each door and frame, 40 out and 28 aside), centre; each in a sector of that region,
+    none within 40 of a thing of the plain level."""
+    import map_opendoor as M
+    boxes = {P.HALL: [M.HALL_BOX], P.LODGE: [(560, -9600, 944, -9216)],
+             **{r: [(M.SPINE[0], M.STRETCH[r][0], M.SPINE[1], M.STRETCH[r][1])] for r in P.STRETCHES},
+             P.W1: [(-1008, -8768, -240, -8096)], P.E1: [(48, -8640, 688, -8096)], P.E2: [(48, -6400, 944, -5776)],
+             P.W3: [(-1120, -5376, -240, -4480)], P.E3: [(48, -5376, 1008, -4480)], P.W4: [(-1120, -4208, -240, -3312)],
+             P.E4: [(48, -3000, 1008, -2200)], P.ST: [(48, -1800, 752, -1100)], P.NS: [(-1264, -1872, -240, -1104)],
+             **{r: [(M.U_BOX[0], M.U_Y[2 * k], M.U_BOX[1], M.U_Y[2 * k + 1])]
+                for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))},
+             P.DUCT: [(1024, -4480, 1152, -2864)], P.SRC: [(M.SPINE[0], 336, M.SPINE[1], 576)]}
+    secs = lv.m.sectors
+
+    def ok(x, y, region):
+        i = sector_at(x, y)
+        if i is None or info[i][1] != region or info[i][0] != "N":
+            return False
+        s = secs[i]
+        if s["ceil"] - s["floor"] < 96 or (s.get("raw") or {}).get("user_doom"):
+            return False
+        return all(abs(x - a) > 40 or abs(y - b) > 40 for a, b in before)
+    out = {}
+    for region, bxs in boxes.items():
+        d = out.setdefault(region, dict(corners=[], walls=[], jambs=[], centre=[], y=(bxs[0][1] + bxs[0][3]) / 2))
+        for x0, y0, x1, y1 in bxs:
+            for x, y in ((x0 + 40, y0 + 40), (x1 - 40, y0 + 40), (x1 - 40, y1 - 40), (x0 + 40, y1 - 40)):
+                if ok(x, y, region):
+                    d["corners"].append((x, y))
+            for side in range(4):
+                if side % 2 == 0:
+                    yy = y0 + 32 if side == 0 else y1 - 32
+                    for x in range(int(math.ceil((x0 + 128) / 256)) * 256, int(x1) - 96, 256):
+                        if ok(x, yy, region):
+                            d["walls"].append((x, yy))
+                else:
+                    xx = x1 - 32 if side == 1 else x0 + 32
+                    for y in range(int(math.ceil((y0 + 128) / 256)) * 256, int(y1) - 96, 256):
+                        if ok(xx, y, region):
+                            d["walls"].append((xx, y))
+            c = ((x0 + x1) // 2, (y0 + y1) // 2)
+            if ok(*c, region):
+                d["centre"].append(c)
+    for (px, py), inward, region, away in openings:
+        if region not in out:
+            continue
+        x, y = px + inward[0] * 40 + away[0] * 28, py + inward[1] * 40 + away[1] * 28
+        if ok(x, y, region) and all(abs(x - a) > 48 or abs(y - b) > 48 for a, b in out[region]["jambs"]):
+            out[region]["jambs"].append((x, y))
+    return out
+
+
+def make_hook(lv, L, info):
+    """udmf's line hook: a picture's face gets its texture (its start at the face's start; the plain wall under it
+    recorded for its painter), a piece its alias (its start at the piece's start: the alias is the Post Box wall
+    shifted by the piece's place, so that it draws as before); NOW's other walls of MAP11's Post Box (and the steps'
+    aliases) are laid by world position modulo 256, which draws them as before and runs Doom's wider textures on."""
+    m = lv.m
+    secs = m.sectors
+    index = {}
+    for fc in L.faces:
+        index.setdefault(line_key(fc["P0"], fc["P1"]), []).append(fc)
+    import look24
+
+    def find(p, q):
+        for fc in index.get(line_key(p, q), ()):
+            P0, P1 = fc["P0"], fc["P1"]
+            d = (P1[0] - P0[0], P1[1] - P0[1])
+            ln = math.hypot(*d)
+            u = (d[0] / ln, d[1] / ln)
+            if (q[0] - p[0]) * u[0] + (q[1] - p[1]) * u[1] <= 0:
+                continue
+            t1 = (p[0] - P0[0]) * u[0] + (p[1] - P0[1]) * u[1]
+            t2 = (q[0] - P0[0]) * u[0] + (q[1] - P0[1]) * u[1]
+            if -0.01 <= t1 and t2 <= ln + 0.01:
+                return fc, t1
+        return None, 0
+
+    def laid(name):
+        return aji3(name) or (isinstance(name, str) and name.startswith("AJ5U") and name.endswith("S0"))
+
+    def hook(ld, sides, a, b, si, other, given):
+        both = [(sides[ld["sidefront"]], si, a, b)]
+        if other is not None:
+            both.append((sides[ld["sideback"]], other, b, a))
+        for sd, f, p, q in both:
+            F = secs[f]
+            if other is None:
+                fc, t1 = find(p, q)
+                if fc is not None:
+                    fc["used"] = True
+                    tex = sd.get("texturemiddle")
+                    if fc["kind"] == "pic":
+                        spec = L.pics[fc["name"]]
+                        if L.collect:
+                            rec = look24.plain_under(sd, "texturemiddle", "mid", ld, F, None, t1)
+                            if "bad" in rec:
+                                L.problems.append(f"{fc['name']}: on {rec['bad']} at {p}-{q}")
+                            elif spec["basespec"] is None:
+                                spec["basespec"] = dict(rec, plain=True)
+                            elif dict(spec["basespec"], plain=None) != dict(rec, plain=None):
+                                L.problems.append(f"{fc['name']}: the wall under it differs at {p}-{q}: {rec}, "
+                                                  f"{spec['basespec']}")
+                            if F["ceil"] != spec["C"] or F["floor"] != spec["F"]:
+                                L.problems.append(f"{fc['name']}: its pieces' heights differ at {p}-{q}")
+                            if ld.get("dontpegbottom"):
+                                L.problems.append(f"{fc['name']}: on a lower-unpegged line at {p}-{q}")
+                        sd["texturemiddle"] = fc["name"]
+                        sd.pop("offsety_mid", None)
+                        if F["lift"]:
+                            L.problems.append(f"{fc['name']}: in a lifted room")
+                    else:
+                        if not aji3(tex) or tex[3:5] != fc["name"][4:6]:
+                            L.problems.append(f"the piece {fc['name']} on {tex} at {p}-{q}")
+                            continue
+                        sd["texturemiddle"] = fc["name"]
+                    if t1 > 0.01:
+                        sd["offsetx_mid"] = round(t1, 3)
+                    else:
+                        sd.pop("offsetx_mid", None)
+                    continue
+            if info.get(f, ("T",))[0] != "N" or (p[0] != q[0] and p[1] != q[1]):
+                continue
+            u = along(p, p, q) % 256
+            for part, key in (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom")):
+                if laid(sd.get(key)) and not any(k.startswith("scale") for k in sd):
+                    if u:
+                        sd["offsetx_" + part] = float(u)
+                    else:
+                        sd.pop("offsetx_" + part, None)
+    return hook
+
+
+# =============================================================================================================
+# THE IWAD: every Doom name a look uses is one doom2.wad has (when it is there: tools/classic.py's run, and the
+# build's when build.sh mounts it)
+# =============================================================================================================
+IWAD = os.environ.get("AJAR_IWAD", "/iwad/doom2.wad")
+
+
+def iwad_names(path):
+    import struct
+    with open(path, "rb") as f:
+        data = f.read()
+    kind, n, at = struct.unpack_from("<4sii", data, 0)
+    d = [(data[at + 16 * i + 8:at + 16 * i + 16].rstrip(b"\0").decode("latin1").upper(),
+          *struct.unpack_from("<ii", data, at + 16 * i)) for i in range(n)]
+    lump = {nm: (p, s) for nm, p, s in d}
+    tex = set()
+    for tl in ("TEXTURE1", "TEXTURE2"):
+        if tl in lump:
+            p, s = lump[tl]
+            k = struct.unpack_from("<i", data, p)[0]
+            for o in struct.unpack_from(f"<{k}i", data, p + 4):
+                tex.add(data[p + o:p + o + 8].rstrip(b"\0").decode("latin1").upper())
+    flats, sprites, mode = set(), set(), None
+    for nm, p, s in d:
+        if nm in ("F_START", "FF_START", "S_START", "SS_START"):
+            mode = nm[0] if nm[0] != "F" or nm == "F_START" else "F"
+            mode = "F" if "F" in nm[:2] else "S"
+            continue
+        if nm in ("F_END", "FF_END", "S_END", "SS_END"):
+            mode = None
+            continue
+        if mode == "F":
+            flats.add(nm)
+        elif mode == "S":
+            sprites.add(nm[:4])
+    return tex, flats, sprites
+
+
+def check_iwad(L):
+    if not os.path.exists(IWAD):
+        NOTES.append(f"the Doom names not checked: no IWAD at {IWAD}")
+        return
+    tex, flats, sprites = iwad_names(IWAD)
+    bad = sorted(nm for nm in L.doom if nm not in tex and nm not in flats)
+    bad += sorted(f"sprite {nm}" for nm in L.doom_sprites if nm not in sprites)
+    assert not bad, f"MAP25's look names what doom2.wad does not have: {bad}"
+    NOTES.append(f"the Doom names checked against {IWAD}: {len(L.doom)} textures and flats, "
+                 f"{len(L.doom_sprites)} sprites")
+
+
+def mapinfo(L):
+    """build.py's MAPINFO edit: MAP25's PrecacheTextures with the look's Doom names added (they are swapped in at
+    run time and must be loaded with the level, as the plain level's are)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "src", "mapinfo.txt")) as f:
+        text = f.read()
+    at = text.index('\nmap MAP25 "')
+    block = text[at:text.index("\n}", at)]
+    line = next(ln for ln in block.split("\n") if ln.strip().startswith("PrecacheTextures"))
+    old = re.findall(r'"([^"]+)"', line)
+    names = sorted(set(old) | {n for n in L.doom if not n.startswith("AJ")})
+    return {line.strip(): "PrecacheTextures = " + ", ".join(f'"{n}"' for n in names)}

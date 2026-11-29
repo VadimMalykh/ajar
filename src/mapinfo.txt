@@ -497,6 +497,14 @@ DoomEdNums
 	20212 = AjarHangingBarrow         // something on wheels
 }
 
+// MAP25's decor (tools/look25.py places them, src/zscript/decor25.zs; the leak shows and hides them): sprites only,
+// args (what, when: 0 always, 1 NOW while its region is not taken, 2 NOW while it is); only in a look's build
+DoomEdNums
+{
+	20233 = AjarDecor25               // the Institute's own (sprite AJ5Z, painted by tools/gfx_look25.py)
+	20234 = AjarDecorDoom             // Doom II's decorations, by sprite name (KINDS in decor25.zs)
+}
+
 // The second secret level (tools/map_secret2.py), from MAP15's secret way
 // out: five rooms where earlier selves work with you (rebuilt 2026-11-20; the
 // first build is the lab SHIFT). Its way out leads on to MAP16, as MAP15's
