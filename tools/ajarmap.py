@@ -251,11 +251,11 @@ def way_out(m, x, y, colour, *, floor=0, turned=False):
             s["raw"] = dict(s["raw"], rotationfloor=90.0, rotationceiling=90.0)
 
 
-def _night_room(m, x, y, floor, turned, cuts=()):
+def _night_room(m, x, y, floor, turned, cuts=(), color=None):
     """The night room's nine cells (way_out, way_pair): 320 by 256 with its south-west corner at x, y, or
     turned a quarter. Returns P(dx, dy), a point of the room (dx, dy) from its corner as it lies along x,
     and O(ox, oy), a direction, the same way. `cuts`: more places along it where its cells are cut (way_pair's
-    grates), the runner and the way in to it as they were."""
+    grates), the runner and the way in to it as they were. `color`: a tint (way_pair's rose)."""
     def P(dx, dy):
         return (x + dy, y + dx) if turned else (x + dx, y + dy)
 
@@ -267,19 +267,20 @@ def _night_room(m, x, y, floor, turned, cuts=()):
     if turned:
         room(m, [x + v for v in across], [y + v for v in along], lambda i, j: runner(j, i),
              ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
-             **(dict(floor=floor) if floor else {}))
+             **(dict(floor=floor) if floor else {}), **(dict(color=color) if color is not None else {}))
     else:
         room(m, [x + v for v in along], [y + v for v in across], runner,
              ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
-             **(dict(floor=floor) if floor else {}))
+             **(dict(floor=floor) if floor else {}), **(dict(color=color) if color is not None else {}))
     return P, O
 
 
 PAIR_HOME, PAIR_HOME2 = 194, 195        # the two brass frames of a way out built with a Pair (way_pair)
+SECRET_PAIR, SECRET_PAIR2 = 196, 197    # ... of a secret way out built with a Pair (way_pair(frames=, mouth=SECRET_MOUTH))
 PAIR_ANY = 7                            # a frame's args[4] (recess only=): any door; a pair home with the frame in args[2]
 
 
-def way_pair(m, x, y, *, floor=0, turned=False, grate=None):
+def way_pair(m, x, y, *, floor=0, turned=False, grate=None, frames=None, mouth=None, rose=False):
     """A way out the player builds with a Pair (MAP20, 2026-11-28; plain
     frames since 2026-11-29). The night room of way_out(), but its two ends
     are not joined: in each stands an empty frame of plain brass, as
@@ -297,26 +298,37 @@ def way_pair(m, x, y, *, floor=0, turned=False, grate=None):
 
     No far side: the room needs a way in by which the doors are carried,
     the caller's (`turned`: the middle of its west wall, as way_out's; not
-    turned, its south wall). Both mouths have line id HOME_MOUTH. Each
-    frame's args[2] names the other (the way home of a Pair: AjarHandler.
-    PairHome), args[1] and args[3] stay 0.
+    turned, the middle of its south wall, x + 128 .. x + 192). Both mouths
+    have line id HOME_MOUTH. Each frame's args[2] names the other (the way
+    home of a Pair: AjarHandler.PairHome), args[1] and args[3] stay 0.
 
     `grate` (MAP20, as way_home's for MAP24): (tag, flat), the 32 of runner
     before each frame a grate of that flat, it and both frames' recesses
     with that sector tag (one OUTFALL basin, ajarwater: what comes through a
-    door there runs away; the two frames, in one basin, link no water)."""
+    door there runs away; the two frames, in one basin, link no water).
+
+    A secret way out built with a Pair (MAP20's second night room, behind
+    the left-handed bath, 2026-11-29): `frames` (SECRET_PAIR, SECRET_PAIR2)
+    are the two frames' line ids instead (the first at the west or south
+    end), `mouth` SECRET_MOUTH the mouths', and `rose` gives it the look of
+    PINK's places (ROSE, as way_home(rose=True); its carpet is no secret
+    sector here: the caller's way in is). Both leaves hung there, the mouths
+    end the level by Exit_Secret, and the plain way out is not touched
+    (AjarHandler.SecretFrame, ComeHome), as with way_home's SECRET_HOME."""
+    one, two = frames or (PAIR_HOME, PAIR_HOME2)
+    tinted = dict(color=ROSE) if rose else {}
     first = len(m.sectors)
-    P, O = _night_room(m, x, y, floor, turned, (32, 288) if grate else ())
+    P, O = _night_room(m, x, y, floor, turned, (32, 288) if grate else (), **tinted)
     if grate:
         for a, b in ((0, 32), (288, 320)):
             cell = {P(a, 96), P(a, 160), P(b, 160), P(b, 96)}
             k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
             m.sectors[k].update(ftex=grate[1], id=grate[0])
-    brass = dict(trim=("AJXA", "AJXAF"), only=PAIR_ANY, **(dict(tag=grate[0]) if grate else {}))
-    recess(m, P(320, 96), P(320, 160), O(1, 0), floor, PAIR_HOME2, PAIR_HOME, chain=(PAIR_HOME, 0), **brass)
-    recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, PAIR_HOME, PAIR_HOME2, chain=(PAIR_HOME2, 0), **brass)
+    brass = dict(trim=("AJXA", "AJXAF"), only=PAIR_ANY, **(dict(tag=grate[0]) if grate else {}), **tinted)
+    recess(m, P(320, 96), P(320, 160), O(1, 0), floor, two, one, chain=(one, 0), **brass)
+    recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, one, two, chain=(two, 0), **brass)
     for xx in (0, 320):
-        m.line(P(xx, 96), P(xx, 160), id=HOME_MOUTH)
+        m.line(P(xx, 96), P(xx, 160), id=mouth or HOME_MOUTH)
     for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
         m.thing(*P(cx, cy), 35)                                   # candelabra
     if turned:

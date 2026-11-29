@@ -30,6 +30,14 @@ Places (x east, y north; floor 0 is the baths' floor):
     plain, the grates, the inner gate")
   the reservoir (behind glass from the upper yard) and the outfall (from the
     lower yard): BLUE's and GREEN's far sides, not walked but through a door
+  the secret way out: behind the swimming bath's fourth pane the left-handed
+    bath (its copy, reflected: tools/lefthand.py), swum to with the bath at
+    the panes' sill and left at any level by its steps at that pane; its
+    door, a passage (the level's one secret), and the secret night room, a
+    second pair home in PINK's rose: both leaves of the Pair hung in its two
+    plain brass frames and its mouths end the level by Exit_Secret (PLAN.md,
+    "MAP20: the secret way out built by the player"). No line ends the level
+    at load: both ways out are built
 
 No solver PUZZLE: water levels are numbers, not places. Instead the measure
 (MEASURE, every build) runs the lab's rule of flow, written again here, to
@@ -74,6 +82,7 @@ FLOAT_MARK, FLOAT_SECONDS = 216, 2
 # === tags ========================================================================================
 TP, TC, TT, TK, TL, TU, TSB, TR, TO = 21, 22, 23, 24, 25, 26, 27, 28, 29     # basins
 TN = 31                 # ... the night room's grates (an outfall; 30 is the left-handed bath's, TSBL)
+TNS = 32                # ... the secret night room's grates (an outfall)
 PD_P, PD_E2, PD_CA, PD_CB, PD_T, PD_K = 41, 42, 43, 44, 45, 46                # pressure doors (sector tags)
 LAMP0 = 50              # + (pressure door tag - 40): its two lamps
 GD_TAG, GW_TAG, LEDGE_TAG, YARD_TAG, SLUICE, WLAMP, CHUTE = 61, 62, 63, 64, 65, 66, 67
@@ -82,8 +91,8 @@ FOUNTAIN_TAG = W.FOUNTAIN + CHUTE        # the lower yard's fountain: dry at res
 MAPSPOT = 9001
 NAMES = {TP: "P (the plunge hall)", TC: "C (the cooling hall)", TT: "T (the feed tank)", TK: "K (the lock)",
          TL: "L (the lower pool)", TU: "U (the upper pool)", TSB: "the swimming bath", TR: "the reservoir",
-         TO: "the outfall", TN: "the night room's grates"}
-SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O", TN: "N"}
+         TO: "the outfall", TN: "the night room's grates", TNS: "the secret night room's grates"}
+SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O", TN: "N", TNS: "NS"}
 
 # === the look ======================================================================================
 # "Municipal" (PLAN.md, "Look: MAP20, Municipal"): a town waterworks and public baths of 1900-1930, drawn
@@ -369,12 +378,15 @@ area("cr0", CR0, 0)
 m.thing(224, 64, 1, angle=90)
 TAKEN.append((224, 64, 64))
 # --- the swimming bath, off it: the pool (the pit at -160, the shallow end at -96, steps up to the poolside)
-# and the secret way out (PLAN.md, "MAP20: the secret way out, as decided"): the fourth of the five panes in
-# the pit's far wall is not a mirror but a fixed line portal onto the left-handed bath, the bath built a
-# second time reflected in the panes' plane (tools/lefthand.py), whose water is kept at this one's (water.zs,
-# a FOLLOW basin) and which has one thing more: a door in the north wall by the shallow end, a passage, a
-# secret sector and the Exit_Secret line. AJAR_SBMIRROR=1 ./build.sh makes the fourth pane a mirror like the
-# others (for the comparison of the two only).
+# and the secret way out (PLAN.md, "MAP20: the secret way out, as decided"; since 2026-11-29 "MAP20: the secret
+# way out built by the player"): the fourth of the five panes in the pit's far wall is not a mirror but a fixed
+# line portal onto the left-handed bath, the bath built a second time reflected in the panes' plane
+# (tools/lefthand.py), whose water is kept at this one's (water.zs, a FOLLOW basin) and which has two things
+# more: a door in the north wall by the shallow end and a passage behind it (its first part the level's one
+# secret sector) to the secret night room (built into the level's map, below), and in its pit at the fourth
+# pane a flight of steps up to 20 under the sill, so that from the copy the player comes back into the room at
+# any level of the water, with a door or without (into it he comes only by swimming). AJAR_SBMIRROR=1
+# ./build.sh makes the fourth pane a mirror like the others (for the comparison of the two only).
 SBL = look("SB", 215, 320, PALE)
 SB_PIT = -160
 wall_tex("AJVSB", SBL["ceil"] - SB_PIT, SBL["ceil"], "bath", rim=0)     # the pit's floor to the roof
@@ -384,10 +396,22 @@ SB_PANES = (32, 128, 224, 320, 416)
 SB_OPEN = 3                     # the fourth pane (y 320..384) is the opening
 SB_OPENING, SB_FAR = 1440, 1441     # its portal line, and its image in the copy
 SB_SHIFT = (32, -2048)          # the copy is reflected in x = -848, then moved by this: (x, y) -> (-1664 - x, y - 2048)
+
+
+def _copy_x(x):
+    return 2 * SB_GLASS - x + SB_SHIFT[0]
+
+
 SB_MIRROR = bool(_os.environ.get("AJAR_SBMIRROR"))
 SB_BOX = (-896, -64, 0, 640)    # the bath, its panes' stub and its frames' recesses (the build's checks)
 SB_DOOR = (-480, -416)          # the copy's door in the north wall (y 640), by the shallow end
-EXIT_SECRET = 244
+SB_PASSAGE_END = 856            # the end of the passage behind it (the copy's y -1192): the secret night room's way in
+# the copy's steps at the fourth pane (PLAN.md, "MAP20: the secret way out built by the player"): from the pit's floor
+# up to SB_STEP under the panes' sill (0), so that nothing of them shows over it, each tread SB_TREAD deep and as wide
+# as the pane, running out from the pane's wall (x -832) into the pit; the room has none
+SB_STEP, SB_STEPS, SB_TREAD = 20, 7, 24     # 7 treads at -140 .. -20, 8 risers of 20 (the last up to the sill)
+SB_STEPS_X = -832 + SB_STEPS * SB_TREAD     # -664: the foot of the steps
+EXIT_SECRET = 244               # (no line carries it at load: the secret way out is built)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 
 
@@ -405,8 +429,16 @@ def empty_recess(mm, a, b, out, sill, tag):
 def swimming_bath(mm, tag, copy=False):
     """The swimming bath into the Map mm, its water's sectors tagged `tag`: the room (mm the level's map),
     or the source of the left-handed bath (`copy`: its frames empty recesses, its way in a door that does
-    not open, and the one thing more: the door in the north wall and the way out behind it)."""
-    S((-832, 0, -576, 384), -160, SBL, tag=tag, mm=mm)                         # the pit ...
+    not open, and the two things more: the steps at the fourth pane, and the door in the north wall with the
+    passage behind it to the secret night room)."""
+    if copy:                                                                   # the pit (in the copy round its steps) ...
+        S((-832, 0, -576, SB_PANES[SB_OPEN]), SB_PIT, SBL, tag=tag, mm=mm)
+        S((SB_STEPS_X, SB_PANES[SB_OPEN], -576, SB_PANES[SB_OPEN] + 64), SB_PIT, SBL, tag=tag, mm=mm)
+        # the copy's steps at the fourth pane: from the pit's floor up to 20 under the sill, out from the pane's wall
+        stairs((SB_STEPS_X, SB_PANES[SB_OPEN] + 64), (SB_STEPS_X, SB_PANES[SB_OPEN]), (-1, 0), SB_PIT,
+               SB_STEP * SB_STEPS, SB_STEPS, SB_TREAD, SBL, tag=tag, mm=mm)
+    else:
+        S((-832, 0, -576, 384), SB_PIT, SBL, tag=tag, mm=mm)                   # the pit ...
     S((-832, 384, -672, 512), -160, SBL, tag=tag, mm=mm)
     stairs((-672, 384), (-672, 512), (1, 0), -160, 64, 4, 24, SBL, tag=tag, mm=mm)     # ... its steps up to the shallow end
     S((-576, 0, -416, 512), -96, SBL, tag=tag, mm=mm)                          # the shallow end
@@ -445,18 +477,18 @@ def swimming_bath(mm, tag, copy=False):
     hang(mm, (-576, 512), (-448, 512), (0, 1), "words", "AJVSB", part="lower", H=96, z0=0, words=("SHALLOW END",), at=-12)
     if copy:
         # the one thing not as it was: a door in the north wall by the shallow end (an ordinary one, in a trim
-        # surround), a short passage, the secret sector, and the line with Exit_Secret
+        # surround), a short passage whose first part is the level's one secret sector, and at its end, as wide as
+        # the door, the way into the secret night room (built into the level's map: it is joined to this end)
         x1, x2 = SB_DOOR
         mm.sector(rect(x1, 640, x2, 648), floor=0, ceil=96, light=170, **TRIM)
         mm.line((x1, 640), (x2, 640), upper=SBL.get("wall", "AJWALL"))                           # the bath's own wall over it
         d = mm.sector(rect(x1, 648, x2, 664), floor=0, ceil=0, light=160, wall="AJHDOR", ftex="AJTRIMF", ctex="AJTRIMF")
         mm.sector(rect(x1 - 16, 664, x2 + 16, 792), floor=0, ceil=128, light=200, special=1024, **TRIM)   # secret
-        mm.sector(rect(x1 - 16, 792, x2 + 16, 856), floor=0, ceil=128, light=200, **TRIM)
+        mm.sector(rect(x1, 792, x2, SB_PASSAGE_END), floor=0, ceil=128, light=200, **TRIM)
         for y in (648, 664):
             mm.line((x1, y), (x2, y), back=d, special=12, args=(0, 16, 150), playeruse=True, repeatspecial=True)
         for x in (x1, x2):
             mm.line((x, 648), (x, 664), mid="AJTRIM", dontpegbottom=True)
-        mm.line((x1 - 16, 792), (x2 + 16, 792), special=EXIT_SECRET, playercross=True)
 
 
 swimming_bath(m, TSB)
@@ -780,9 +812,10 @@ for tag, b in BASINS.items():
     W.basin(m, tag, b["area"], b["brim"], floor=b["floor"], kind=b["kind"], depth=b["depth"], at=b["at"])
 W.rate(m, 224, 192, K_FLOW, FREE, W.FLOAT | W.OVERFLOW, WHEEL_TICS)
 
-# --- the left-handed bath: the swimming bath built again on its own (with its one thing more), reflected in
-# the panes' plane and put far south, an island joined to the level only by the opening; off the automap until
-# the player stands in it. Its water is not a basin of its own: it follows the swimming bath's every tic.
+# --- the left-handed bath: the swimming bath built again on its own (with its two things more), reflected in
+# the panes' plane and put far south, joined to the level by the opening and, at its passage's end, to the secret
+# night room (udmf.Map.join); off the automap until the player stands in it. Its water is not a basin of its own:
+# it follows the swimming bath's every tic.
 SB_SRC = Map()
 SB_SRC.align = set(m.align)
 SB_SRC.line_hook = make_hook(SB_SRC, set())
@@ -790,6 +823,35 @@ swimming_bath(SB_SRC, TSBL, copy=True)
 SB_COPY_BOX = lefthand.left_handed(m, SB_SRC, "x", SB_GLASS, SB_SHIFT, hide=True)
 W.basin(m, TSBL, BASINS[TSB]["area"], BASINS[TSB]["brim"], floor=BASINS[TSB]["floor"], kind=W.FOLLOW, depth=TSB,
         at=(-704, 320))                     # (the thing only names it: it stands by the swimming bath's own)
+
+# --- the secret night room (PLAN.md, "MAP20: the secret way out built by the player"): at the end of the copy's
+# passage, a second pair home, the secret one: the night room of way_pair in PINK's rose, not turned, its way in the
+# middle of its south wall (x -1248..-1184 at y -1192: the passage's end, joined to it), two empty frames of plain
+# brass in its west and east ends facing each other down the room, each taking any door and naming the other, a grate
+# before each, the grates and both recesses one OUTFALL basin of their own (TNS, as TN for the plain night room).
+# Both leaves of the Pair hung there, one in each: the room opens onto itself, both stay, and the mouths end the level
+# by Exit_Secret (AjarHandler.SecretFrame, ComeHome); the plain way out is not touched. Its carpet is no secret: the
+# passage is the level's one (PLAN.md, "One find, one secret"). It is the level's own (things stand in it, which the
+# copy may not have), outside the copy's box: off the automap until seen, which it cannot be from the bath.
+SNIGHT = (_copy_x(SB_DOOR[1]) - 128, SB_PASSAGE_END + SB_SHIFT[1])     # its south-west corner, (-1376, -1192)
+SNIGHT_BOX = (SNIGHT[0] - ajarmap.DEPTH - ajarmap.STUB, SNIGHT[1], SNIGHT[0] + 320 + ajarmap.DEPTH + ajarmap.STUB,
+              SNIGHT[1] + 256)
+SECRET_W, SECRET_E = ajarmap.SECRET_PAIR, ajarmap.SECRET_PAIR2         # the west frame (mouth x -1376) and the east (-1056)
+SGRATE_W = (SNIGHT[0], SNIGHT[1] + 96, SNIGHT[0] + 32, SNIGHT[1] + 160)        # before the west frame
+SGRATE_E = (SNIGHT[0] + 288, SNIGHT[1] + 96, SNIGHT[0] + 320, SNIGHT[1] + 160)  # before the east frame
+basin(TNS, 0, kind=W.OUTFALL, at=((SGRATE_W[0] + SGRATE_W[2]) / 2, (SGRATE_W[1] + SGRATE_W[3]) / 2))
+BASINS[TNS].update(floor=0, area=2 * 64 * 32)
+SNIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 19)
+ajarmap.way_pair(m, *SNIGHT, grate=(TNS, GRATE), frames=(SECRET_W, SECRET_E), mouth=ajarmap.SECRET_MOUTH, rose=True)
+assert len(m.sectors) == SNIGHT_SECTORS.stop
+W.basin(m, TNS, BASINS[TNS]["area"], BASINS[TNS]["brim"], floor=BASINS[TNS]["floor"], kind=W.OUTFALL,
+        at=BASINS[TNS]["at"])
+SECRET_MOUTHS = {SECRET_W: (SNIGHT[0], SNIGHT[1] + 128), SECRET_E: (SNIGHT[0] + 320, SNIGHT[1] + 128)}
+SBRASS = {n: dict(basin=TNS, sill=0, place="snight") for n in SECRET_MOUTHS}     # (the measure's)
+SNIGHT_IN = ((SNIGHT[0] + 128, SNIGHT[1]), (SNIGHT[0] + 192, SNIGHT[1]))        # its way in: the passage's end
+assert SNIGHT_IN == tuple(sorted((_copy_x(x), SNIGHT[1]) for x in SB_DOOR)), "the way in is not the passage's end"
+m.join(*SNIGHT_IN)
+m.line(*SNIGHT_IN, dontpegtop=True)     # the room's wall over the passage, from inside, hung from its ceiling (the stars run on)
 
 # =================================================================================================
 # THE DOORS
@@ -1139,6 +1201,8 @@ for tid, (x, y, a) in VIEWS.items():
 for _n, (_x, _y) in BRASS_MOUTH.items():               # 1000 + n: before the brass frame n, facing it
     test_spot(1000 + _n, _x, _y + (40 if _n == BRASS_S else -40), 270 if _n == BRASS_S else 90)
 test_spot(2031, (BOLT_AT[0][0] + BOLT_AT[1][0]) // 2, BOLT_AT[0][1] - 44, 90)     # before the bolt, facing it
+for _n, (_x, _y) in SECRET_MOUTHS.items():             # 1000 + n: before the secret night room's frame n, facing it
+    test_spot(1000 + _n, _x + (40 if _n == SECRET_W else -40), _y, 180 if _n == SECRET_W else 0)
 
 
 # =================================================================================================
@@ -1146,6 +1210,11 @@ test_spot(2031, (BOLT_AT[0][0] + BOLT_AT[1][0]) // 2, BOLT_AT[0][1] - 44, 90)   
 # Apply), run to rest for every hanging the plan names; the four facts of "nothing can be lost"
 # =================================================================================================
 TIC = 35
+
+
+def _frame(n):
+    """A frame of the measure's: a door's frame, a brass frame of the night room or of the secret one."""
+    return FRAMES.get(n) or BRASS.get(n) or SBRASS[n]
 
 
 class Flow:
@@ -1168,9 +1237,9 @@ class Flow:
         return BASINS[t]["kind"] != W.NORMAL
 
     def hang(self, door, n, twin=None):
-        f = FRAMES.get(n) or BRASS[n]
+        f = _frame(n)
         if door == TEAL:
-            g = FRAMES.get(twin) or BRASS[twin]
+            g = _frame(twin)
             self.links.append((f["basin"], f["sill"], g["basin"], g["sill"]))
         else:
             g = FARS[door]
@@ -1178,7 +1247,7 @@ class Flow:
         return self
 
     def take(self, n):
-        f = FRAMES.get(n) or BRASS[n]
+        f = _frame(n)
         s = f["sill"], f["basin"]
         self.links = [l for l in self.links if (l[1], l[0]) != s and (l[3], l[2]) != s]
         return self
@@ -1369,6 +1438,7 @@ def _reach(start, levels):
 
 
 REST = {}               # each named hanging's level at rest (the measure)
+REACHED = {}            # ... and the seconds until what it is for is reached (None: never)
 # the ones map20.zs compares its own with: MapSpot 3100 + n, args[0] the level at rest x 100
 EXPECT = ["BLUE in 102", "GREEN in 112", "GREEN in 113", "TEAL 113-121, BLUE in 111", "BLUE in 131 (alone)",
           "then BLUE in 133", "BLUE in 109", "circle, L full: TEAL 107-108", "BLUE in 101", "BLUE in 121",
@@ -1397,6 +1467,7 @@ def measure():
         REST[r["name"]] = rest
         if what.startswith("the wheel"):
             at = wheel
+        REACHED[r["name"]] = at
         ok, t = at is not None, at
         tt = f"{t:.1f} s" if t is not None else "-"
         lines.append(f"  {r['name']:36} {SHORT[r['watch']]:5} {rest:9.1f} {settle:6.1f} s {tt:>7}  {what}: "
@@ -1450,7 +1521,8 @@ def measure():
     lines.append("  4. the stage gates stay open once opened (the ledge door and the gallery's and gangway's bolts:"
                  " Door_Open; the yard gate: the float raises it for good): by construction; MODE=3 tries them")
     pair_lines, pair_problems = pair_facts(top)
-    return lines + pair_lines, problems + pair_problems
+    secret_lines, secret_problems = secret_facts(top)
+    return lines + pair_lines + secret_lines, problems + pair_problems + secret_problems
 
 
 # --- the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"; "MAP20: the night room's
@@ -1630,6 +1702,123 @@ def pair_facts(top):
     return lines, problems
 
 
+# --- the secret way out built with the Pair (PLAN.md, "MAP20: the secret way out built by the player") ------------
+# The left-handed bath ("copy") is come into from the swimming bath only by swimming through the fourth pane, the
+# water no more than REACH under the panes' sill; it is left at any level, with a door or without, by its steps at the
+# fourth pane (up to the sill, through the opening and down into the room's pit, out by the pit's steps); its door and
+# passage lead to the secret night room ("snight") and back
+SECRET_WAYS = [("sb", "copy", (TSB, PANE_SILL - REACH)), ("copy", "sb", None), ("copy", "snight", None),
+               ("snight", "copy", None)]
+STEP_UP = 24            # the most a player steps up (GZDoom's MaxStepHeight)
+
+
+def copy_steps():
+    """The floors from the copy's pit, at the foot of its steps at the fourth pane, up to the pane's sill, as
+    built in the copy's source (room terms): [(x of the step's foot, floor)], and the problems with them."""
+    y1, y2 = SB_PANES[SB_OPEN], SB_PANES[SB_OPEN] + 64
+    got, problems = [], []
+    for p, sec in zip(SB_SRC.polys, SB_SRC.sectors):
+        xs, ys = [q[0] for q in p], [q[1] for q in p]
+        if min(ys) == y1 and max(ys) == y2 and min(xs) >= -832 and max(xs) <= SB_STEPS_X:
+            got.append((max(xs), sec["floor"]))
+            if sec["id"] != TSBL:
+                problems.append(f"the copy's step at x {min(xs)}..{max(xs)} is not the copy's water's (tag {sec['id']})")
+    got.sort(reverse=True)
+    if [f for _, f in got] != sorted(f for _, f in got) or not got:
+        problems.append(f"the copy's steps do not rise towards the pane: {got}")
+    return [(SB_STEPS_X, SB_PIT)] + got + [(-832, PANE_SILL)], problems
+
+
+def secret_facts(top):
+    lines, problems = [], []
+    worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
+    # 10. the bath filled to the panes' sill, so that a door is swum to the opening
+    full, t142 = REST["BLUE in 142"], REACHED["BLUE in 142"]
+    full = 0.0 if abs(full) < 0.05 else full            # (-0.0 at rest: printed as 0)
+    if full < PANE_SILL - REACH or t142 is None:
+        problems.append(f"BLUE in 142 brings the bath to {full:.1f}, not within {REACH} of the panes' sill")
+    lines.append(f"  10. the secret way out (the left-handed bath, its passage, the secret night room and its two plain "
+                 f"brass frames, a grate before each): BLUE in 142 brings the swimming bath to {full:.1f} (the panes' "
+                 f"sill {PANE_SILL}), within {REACH} of it after {t142 or 0:.1f} s, so that a door is swum to the "
+                 f"fourth pane; taken down again, BLUE leaves the bath at that level, so that it too is swum through")
+    # 11. every door carried to the secret night room with the bath so filled, and back from it at any level
+    places = sorted({f["place"] for f in FRAMES.values()}) + ["night"]
+    ways = CARRY + BEHIND_SLUICE + BEHIND_GATE + SECRET_WAYS
+    filled = {**worst, TSB: full}
+    to_bad = [a for a in places if "snight" not in _reach_in(a, ways, filled)]
+    levels = {"dry": BASINS[TSB]["floor"], "at -64 (BLUE in 141)": REST["BLUE in 141"], "full": full}
+    back_bad = []
+    for name, v in levels.items():
+        got = _reach_in("snight", ways, {**worst, TSB: v})
+        back_bad += [f"{b} ({name})" for b in places if b not in got and b not in UPPER]   # (up only by the lock)
+    no_water = [a for a in places if "snight" in _reach_in(a, ways, {**worst, TSB: PANE_SILL - REACH - 1})]
+    leaves = {n: "snight" in _reach_in(FRAMES[n]["place"], CARRY + SECRET_WAYS, filled) for n in (107, 108)}
+    if to_bad or back_bad or no_water or not all(leaves.values()):
+        problems.append(f"the secret night room: a door is not carried to it from {to_bad} or back from it to "
+                        f"{back_bad}, or is carried to it with the bath under {PANE_SILL - REACH} from {no_water}, "
+                        f"or the leaves from 107, 108: {leaves}")
+    lines.append(f"  11. every door (BLUE, GREEN, each leaf) is carried from every frame's place ({len(places)}, the "
+                 f"night room's with them) to the secret night room with the bath so filled: "
+                 f"{'yes' if not to_bad else 'no'} (and with it under {PANE_SILL - REACH} from none: "
+                 f"{'yes' if not no_water else 'no'}); the leaf from 107 (L, its stair, the lower yard, the gate, the "
+                 f"boiler house and back to the baths, the swim, the copy's door): {'yes' if leaves[107] else 'no'}; "
+                 f"from 108 (U, the upper yard, the terrace's drop, the same): {'yes' if leaves[108] else 'no'}; "
+                 f"and from the secret night room back to every frame's place with the bath dry, at -64 and full, "
+                 f"up from the lower side to the upper only by the lock: {'yes' if not back_bad else 'no'}")
+    # 12. what each door does in a secret brass frame (its grates an outfall of their own, always dry)
+    s_ = SBRASS[SECRET_W]
+    rb, _, qb = _rest_with({}, [(FARS[BLUE]["basin"], FARS[BLUE]["sill"], TNS, s_["sill"])], seconds=20)
+    rg, _, qg = _rest_with({}, [(TNS, s_["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])], seconds=20)
+    found = Flow().w
+    if any(abs(rb[t] - found[t]) > 1e-9 for t in found) or qb <= 0:
+        problems.append(f"BLUE in a secret brass frame: the water moves otherwise than into the grate ({qb})")
+    if any(abs(rg[t] - found[t]) > 1e-9 for t in found) or qg != 0:
+        problems.append(f"GREEN in a secret brass frame: water runs ({qg})")
+    same = 0
+    for n, f in sorted(FRAMES.items()):
+        start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
+        leaf, _, _ = _rest_with(start, [(TNS, s_["sill"], f["basin"], f["sill"])])
+        green, _, _ = _rest_with(start, [(f["basin"], f["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])])
+        if any(abs(leaf[t] - green[t]) > 0.5 for t in leaf) or any(leaf[t] > start[t] + 1e-9 for t in start):
+            problems.append(f"a leaf in a secret brass frame, its twin in {n}: not as GREEN in {n} "
+                            f"({leaf[f['basin']]:.1f}, {green[f['basin']]:.1f})")
+        else:
+            same += 1
+    bath = {}
+    for n in (141, 142):
+        r, t, _ = _rest_with({TSB: full}, [(TNS, s_["sill"], TSB, FRAMES[n]["sill"])])
+        bath[n] = (r[TSB], t)
+        if abs(r[TSB] - FRAMES[n]["sill"]) > 0.5:
+            problems.append(f"a leaf in a secret brass frame, its twin in {n}: the bath rests at {r[TSB]:.1f}, not at "
+                            f"{n}'s sill {FRAMES[n]['sill']}")
+    lines.append(f"  12. in a secret brass frame (the grate before it an outfall of its own, tag {TNS}, always dry): "
+                 f"BLUE runs the reservoir into the grate, {qb:.0f} a tic (R stays at {rb[TR]:.0f}); GREEN does nothing; "
+                 f"one leaf alone is shut, and with its twin in any frame the same as GREEN in that frame, no basin "
+                 f"rising ({same} of {len(FRAMES)} frames); with its twin in 141 the bath runs down from {full:.0f} to "
+                 f"{bath[141][0]:.0f} (141's sill) in {bath[141][1]:.1f} s, in 142 to {bath[142][0]:.0f} (142's sill) in "
+                 f"{bath[142][1]:.1f} s, the copy with it, and a player in the copy leaves it by its steps (13.); both "
+                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), both stay, the plain "
+                 f"way out untouched. MODE=6 tries them")
+    # 13. no one is shut in the copy: its steps at the fourth pane
+    floors, step_problems = copy_steps()
+    problems += step_problems
+    risers = [b[1] - a[1] for a, b in zip(floors, floors[1:])]
+    if not risers or max(risers) > STEP_UP or min(risers) <= 0 or PANE_SILL - floors[-2][1] < SB_STEP:
+        problems.append(f"the copy's steps at the fourth pane: risers {risers} (no more than {STEP_UP}), the top tread "
+                        f"at {floors[-2][1]} (at least {SB_STEP} under the sill)")
+    room_steps = [p for p, sec in zip(m.polys, m.sectors) if sec["id"] == TSB and min(q[1] for q in p) >= SB_PANES[SB_OPEN]
+                  and max(q[1] for q in p) <= SB_PANES[SB_OPEN] + 64 and sec["floor"] > SB_PIT]
+    if room_steps:
+        problems.append(f"the swimming bath has steps at the fourth pane: {room_steps}")
+    lines.append(f"  13. no one is shut in the left-handed bath at any level: from its pit's floor ({SB_PIT}) {len(risers)}"
+                 f" risers of {', '.join(str(r) for r in sorted(set(risers)))} (a player steps up {STEP_UP}) up its "
+                 f"steps at the fourth pane, the top tread {PANE_SILL - floors[-2][1]} under the sill (nothing of them "
+                 f"over it), {len(floors) - 2} treads {SB_TREAD} deep and 64 wide (the pane's), the copy's water's; "
+                 f"through the opening and down into the room's pit, out by its steps; with a door or without. The "
+                 f"room has no such steps: into the copy only by swimming, the bath at {PANE_SILL - REACH} or over")
+    return lines, problems
+
+
 def bath_checks():
     """What "The left-handed room lab" asks of a room with an opening, checked on the swimming bath (the
     level's own records in SB_BOX) and on the left-handed bath's source: (1) no mirror the opening can see:
@@ -1637,7 +1826,10 @@ def bath_checks():
     but the invisible markers, no light effect, no line special but the bath's own (mirrors, the opening,
     frames, doors, the way out); (3) every wall and flat is the game's own (made by tools/gfx*.py, so that
     lefthand.flip_all can flip it: it stops the build on any other). The water's surface is the one
-    exception, and it is not in the copy: it is the control sector's (ajarwater.basin), FWATER1 unflipped."""
+    exception, and it is not in the copy: it is the control sector's (ajarwater.basin), FWATER1 unflipped.
+    And since the secret way out is built by the player (2026-11-29): no line with Exit_Secret anywhere at
+    load; the secret night room's two frames plain pair homes naming each other, its mouths SECRET_MOUTH; one
+    secret sector in the level."""
     problems = []
     x1, y1, x2, y2 = SB_BOX
     inside = lambda p: x1 <= p[0] <= x2 and y1 <= p[1] <= y2
@@ -1651,8 +1843,22 @@ def bath_checks():
             mirrors += 1
             if not a[0] == b[0] == SB_GLASS:
                 problems.append(f"the swimming bath: a mirror at {a}-{b}, which the opening can see")
-        elif sp not in (0, 156, 130, 12, EXIT_SECRET):
+        elif sp not in (0, 156, 130, 12):
             problems.append(f"the swimming bath: line special {sp} at {a}-{b} (only mirrors, the opening, frames, doors)")
+    # the secret way out is built by the player: no line carries Exit_Secret at load, anywhere
+    exits = [tuple(k) for mm in (m, SB_SRC) for k, props in mm.lineprops.items() if props.get("special") == EXIT_SECRET]
+    if exits:
+        problems.append(f"a line with Exit_Secret at load: {exits}")
+    # the secret night room: two plain brass pair homes naming each other, their mouths SECRET_MOUTH
+    frames = {t["id"]: tuple(t["args"]) for t in m.things if t["type"] == ajarmap.FRAME_T and t.get("id") in SBRASS}
+    want = {SECRET_W: (SECRET_W, 0, SECRET_E, 0, ajarmap.PAIR_ANY), SECRET_E: (SECRET_E, 0, SECRET_W, 0, ajarmap.PAIR_ANY)}
+    mouths = [m.lineprops.get(frozenset(((x, y - 32), (x, y + 32))), {}).get("id") for x, y in SECRET_MOUTHS.values()]
+    if frames != want or mouths != [ajarmap.SECRET_MOUTH] * 2:
+        problems.append(f"the secret night room's frames are not two plain pair homes naming each other ({frames}) or "
+                        f"its mouths not {ajarmap.SECRET_MOUTH} ({mouths})")
+    secrets = sum(1 for mm in (m, SB_SRC) for sec in mm.sectors if sec["special"] == 1024)
+    if secrets != 1:
+        problems.append(f"{secrets} secret sectors in the level (the copy's passage is the one)")
     still = {MAPSPOT, W.BASIN_T, ajarmap.FRAME_T}
     for t in m.things:
         if inside((t["x"], t["y"])) and t["type"] not in still:
@@ -1673,7 +1879,9 @@ def bath_checks():
     line = (f"  the swimming bath's opening (pane {SB_OPEN + 1}{', a mirror: AJAR_SBMIRROR' if SB_MIRROR else ''}): "
             f"{mirrors} mirror lines in it and its copy, all in the glass's plane x {SB_GLASS}; nothing stands in it; "
             f"its copy at {SB_COPY_BOX}, {len(sectors)} sectors, {len(walls)} wall textures and {len(flats)} flats, "
-            f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped)")
+            f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped); no line "
+            f"with Exit_Secret; the secret night room's frames {SECRET_W} and {SECRET_E} plain pair homes naming each "
+            f"other, its mouths {ajarmap.SECRET_MOUTH}; {secrets} secret sector (the copy's passage)")
     return line, problems
 
 
@@ -1725,6 +1933,13 @@ for _i, _p in enumerate(m.polys):
     if _i not in NIGHT_SECTORS and min(q[0] for q in _p) < NIGHT_BOX[2] and max(q[0] for q in _p) > NIGHT_BOX[0] \
             and min(q[1] for q in _p) < NIGHT_BOX[3] and max(q[1] for q in _p) > NIGHT_BOX[1]:
         PROBLEMS.append(f"sector {_i} reaches into the night room's ground {NIGHT_BOX}")
+# ... and so is the secret night room's (SNIGHT_BOX), but where it meets the copy's passage
+for _i, _p in enumerate(m.polys):
+    if _i not in SNIGHT_SECTORS and min(q[0] for q in _p) < SNIGHT_BOX[2] and max(q[0] for q in _p) > SNIGHT_BOX[0] \
+            and min(q[1] for q in _p) < SNIGHT_BOX[3] and max(q[1] for q in _p) > SNIGHT_BOX[1]:
+        PROBLEMS.append(f"sector {_i} reaches into the secret night room's ground {SNIGHT_BOX}")
+if SB_COPY_BOX[3] > SNIGHT_BOX[1] or SB_COPY_BOX[3] != SNIGHT[1]:
+    PROBLEMS.append(f"the copy {SB_COPY_BOX} does not end where the secret night room begins ({SNIGHT})")
 if PROBLEMS:
     raise SystemExit("MAP20: " + "; ".join(PROBLEMS) + "\n" + "\n".join(MEASURE))
 

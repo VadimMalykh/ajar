@@ -12620,6 +12620,9 @@ a visible notch at the K, E2 and cell doors when they stand in water.
 
 ## MAP20: the secret way out, as decided (2026-11-24)
 
+(Superseded in part by "MAP20: the secret way out built by the player (2026-11-29)": the Exit_Secret line
+is gone; the passage leads to a secret night room built with the Pair, and the copy has steps at the fourth pane.)
+
 Settled by Claude on Fable after "The left-handed room lab", for the task
 `map20-secret`. Vadim's part is the idea (2026-11-19: the left-handed copy
 "for MAP20's secret exit") and that MAP20 has a secret way out; the rest
@@ -13005,6 +13008,9 @@ tics each; its cfg shoots at a view's tic + 35 (runs differ by up to about
 - Skills other than 3: counted, not played.
 
 ## MAP20: the secret way out, built (2026-11-24)
+
+(Superseded in part by "MAP20: the secret way out built by the player (2026-11-29)": the Exit_Secret line
+is gone; the passage leads to a secret night room built with the Pair, and the copy has steps at the fourth pane.)
 
 Built by Claude on Opus in the task `map20-secret`, on "MAP20: the secret
 way out, as decided" above. Not played by hand: everything below is what

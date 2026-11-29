@@ -36,7 +36,10 @@ What is reflected, and how:
 
 The copy is put in whole (Map.chunks): it shares no vertex or line with the
 rest of `m`, so it is an island, joined to the rest only by portals (and
-it is not seen by tools/mapcheck.py, which reads Map.polys: check `src`).
+it is not seen by tools/mapcheck.py, which reads Map.polys: check `src`),
+unless `m.join(a, b)` names an edge where one of the copy's walls and one
+of `m`'s own meet, back to back: the two become one two-sided line (MAP20's
+secret night room, in `m`, at the end of the copy's passage).
 Only textures made by the build (tools/gfx*.py) can be flipped; a Doom
 texture stops the build (flip_all).
 """
