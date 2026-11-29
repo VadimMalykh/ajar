@@ -24028,6 +24028,8 @@ and its gap (48 wide, the squeeze) is the way the puzzle has. So no scripted run
 
 ## MAP20: the way out built with the Pair: as decided (2026-11-28, Claude on Fable)
 
+(Superseded in part by "MAP20: the night room's frames are plain, the grates, the inner gate (2026-11-29)", at the end.)
+
 Vadim (2026-11-28): no level after the first four has a ready-made way out, MAP20 too ("we should build the exit,
 not have ready one"); and: "why we never used pair doors to build exit, which sounds as natural thing to do? Maybe
 we can make it in map20?" It is the natural thing: the way out is a room that opens onto itself, and a Pair is
