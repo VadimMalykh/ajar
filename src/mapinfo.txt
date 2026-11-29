@@ -636,7 +636,7 @@ map BEFORE "Ajar: three times"
 // Act 3, level 4 (tools/map_lefthanging.py, src/zscript/map24.zs; then.zs, water.zs; kennel.zs, bones as steps): the endurance wing three
 // times, a door left hanging an old door later. The music follows the time: AjarThenHandler plays AJM_AFTR then and
 // AJM_EMY3 before; this level's own now: AJM_EMY2, a piece no other map plays. The sky is BEFORE's only (the yards):
-// MAP22's day. Ajar's MAP24 hides Doom II's map of that name; its own next starts it again until there is a MAP25.
+// MAP22's day. Ajar's MAP24 hides Doom II's map of that name; its next is MAP25.
 map MAP24 "Left Hanging"
 {
 	next = "MAP25"
@@ -651,6 +651,7 @@ map MAP24 "Left Hanging"
 // MAP25 (tools/map_opendoor.py, src/zscript/map25.zs; the leak: leak.zs, its graph and check tools/puzzle25.py).
 // The corridor runs into Doom II's Entryway at its north end: tools/classic.py joins the two in
 // build/ajar-classic.pk3, from the player's own doom2.wad; ajar.pk3 alone has a room of Doom's stone there instead.
+// Ajar's MAP25 hides Doom II's map of that name; its own next starts it again until there is a MAP26.
 map MAP25 "Open Door Policy"
 {
 	next = "MAP25"
