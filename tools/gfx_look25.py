@@ -1196,11 +1196,63 @@ def s_table_down():
     return wreck(im, 2812)
 
 
+def s_tree(bare=False):
+    """The court's tree: THEN a young lime in leaf; NOW (bare) its dead crown, a broken limb."""
+    rnd = random.Random(2514 + bare)
+    im = spr(112, 184)
+    bark = (88, 70, 52) if not bare else (92, 86, 78)
+    def limb(x, y, ang, ln, wd):
+        for k in range(int(ln)):
+            px, py = x + math.cos(ang) * k, y - math.sin(ang) * k
+            for d in range(-int(wd // 2), int(wd // 2) + 1):
+                im.set(int(px + d), int(py), shade(bark, 0.8 + 0.3 * rnd.random()))
+        return x + math.cos(ang) * ln, y - math.sin(ang) * ln
+    top = limb(56, 183, math.pi / 2, 90, 7)
+    tips = []
+    for ang, ln in ((1.0, 52), (1.9, 50), (1.45, 64), (0.6, 40), (2.5, 38)):
+        if bare and ang == 0.6:
+            ln = 14                                                   # the broken limb
+        e = limb(top[0], top[1], ang, ln, 3)
+        tips.append(e)
+        for k in range(3):
+            tips.append(limb(e[0], e[1], ang + rnd.uniform(-0.7, 0.7), ln * 0.4, 1))
+    if not bare:                                                      # the crown in leaf
+        for tx, ty in tips:
+            for _ in range(9):
+                im.disc(tx + rnd.uniform(-14, 14), ty + rnd.uniform(-12, 10), rnd.uniform(6, 11),
+                        shade((76, 120, 56), rnd.uniform(0.75, 1.15)))
+    im.rect(44, 180, 68, 184, (70, 64, 56))                           # its grating at the foot
+    return im
+
+
+def s_lamppost(old=False):
+    """A lamp post of the court: THEN a green iron post and a lantern alight; NOW rusted, the pane broken, dark."""
+    im = spr(28, 160)
+    iron = (52, 74, 60) if not old else (98, 70, 50)
+    im.rect(12, 30, 16, 156, iron)
+    im.rect(15, 30, 16, 156, shade(iron, 0.6))
+    im.rect(8, 150, 20, 160, shade(iron, 0.8))                       # the foot
+    im.rect(6, 28, 22, 31, iron)                                      # the lantern: its cap, frame, glass
+    im.tri(14, 6, 6, iron)
+    im.rect(7, 12, 21, 28, iron)
+    glass = (250, 226, 150) if not old else (40, 42, 44)
+    im.rect(9, 14, 19, 27, glass)
+    if not old:
+        im.rect(11, 16, 17, 25, (255, 246, 210))
+    else:
+        for k in range(6):                                            # the broken pane
+            im.set(10 + k, 15 + 2 * k % 11, (150, 150, 150))
+        im.rect(9, 20, 13, 27, (0, 0, 0, 0))
+    return im
+
+
 SPRITES = {"bench": s_bench, "trolley": lambda: LR.trolley(1), "screen": s_screen, "jarstand": s_jarstand,
            "libtrolley": s_libtrolley, "files": s_files, "readtable": s_readtable, "chair": s_chair,
            "stool": s_stool, "cylinders": s_cylinders, "table1": lambda: s_table(False),
            "table2": lambda: s_table(True), "cases": s_cases, "sacktruck": s_sacktruck, "coatstand": s_coatstand,
-           "drum": s_drum, "trolley_down": s_trolley_down, "coat_down": s_coat_down, "table_down": s_table_down}
+           "drum": s_drum, "trolley_down": s_trolley_down, "coat_down": s_coat_down, "table_down": s_table_down,
+           "tree": s_tree, "tree_bare": lambda: s_tree(True), "lamppost": s_lamppost,
+           "lamppost_old": lambda: s_lamppost(True)}
 
 
 # =============================================================================================================

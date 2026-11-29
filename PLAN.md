@@ -25653,6 +25653,188 @@ the commit before (2ff2a23, built in the scratchpad): all 56 maps of ajar.pk3 an
 ajar-classic.pk3 byte for byte the same; MAP25.wad of ajar-classic.pk3 differs (the lift), and in ajar.pk3 only
 `zscript/map25.zs`. Not done: playing it by hand.
 
+## MAP25: the building re-laid as blocks round a court (2026-11-29, decided; Claude on Fable)
+
+> Vadim, 2026-11-29, MAP25 played: "not sure if I like that one single very long corridor conception. Can it be
+> more like maps 18-19, with several still long but narrower corridors, more like something you can find in real
+> institute?"
+
+Shown three plans (blocks round a court; three long runs set off sideways; two corridors with cross passages, which
+changes the puzzle), he chose **blocks round a court**. What follows is Claude's working out of it; the figures are
+to be kept to within what the helpers need (16s for doors, 64s for frames), the arrangement exactly.
+
+**What does not change.** `tools/puzzle25.py` whole: the 26 regions, the 25 fire doors and which regions each joins,
+the frames' and far sides' regions, the keys, the seven steps, the check. The laws, leak.zs, the tids and tags.
+Entryway, the throat, the two seams, the passage, the yellow door, DN, the night room and THEN's anteroom: where
+they are. THEN is NOW + (6144, 0); NOW stays west of x 2976 (the plan below is x -2112..2560).
+
+**Corridors.** Every stretch A..H is 128 wide (MAP18's spine), ceiling 192. A fire door across a corridor is the
+corridor's width, 16 thick; its notice goes on the corridor's side wall beside it, on each face. A corner square
+belongs to the stretch nearer the hall and the fire door stands just past it. The vestibule beyond D9 is 128 wide too.
+
+**The plan** (NOW; y grows north; boxes are inner faces):
+- *H*: where it is, narrowed: x -160..-32, y -832..320. D9, frame 106 and RED's far side as they are. D8 at its foot.
+- *G* (the north block's corridor): y -976..-848, from the corner under H (x -160) east to x 1136. D7 at its east end.
+- *F and E* (the east corridor): x 1136..1264, from y -976 south to -4208, two stretches of about 1600 with D6
+  between them (the longest view of the level, some 3200 with D6 open). The north-east corner is F's.
+- *D and C* (the south block's corridor): y -4336..-4208, from x 1264 west to -1264. D4 at about x -184; the
+  south-east corner is D's, D5 at the foot of E.
+- *B and A* (the west corridor): x -1264..-1136, y -4336 south to -6656: the old A and B moved by (-1104, +2352).
+  The south-west corner is B's, D3 just east of it. D2 between A and B.
+- *The hall*, the lodge and its closet, W1, E1: the old ones moved by (-1104, +2352) (the hall (-1840, -7440)-
+  (-560, -6672), the start (-1200, -7248) facing north); W1 and E1 64 deeper so that they still meet the corridor.
+- *E2* (off C): south of the block, about (-1040, -4976)-(-144, -4352), its strongroom south of it.
+- *The east group*: E3, E4, the duct, its hatches and its closet are the old ones moved by (1232, +656), all east
+  of the east corridor, the duct outermost (x 2256..2384), as before. E3's fire door is in the east wall of the
+  south-east corner (D's), E4's in F's east wall. Kept as one translation so that task `map25-duct`'s work on the
+  duct carries over.
+- *W4* (off E): east of E between E3 and E4, about (1280, -3700)-(2160, -2804).
+- *The court*: (-32, -4208)-(1136, -976) less W3 and the north stair's wing. Open to the sky, floor 0, never
+  entered, no region (always the Institute's). Windows onto it from D's north wall, from E's and F's west wall all
+  along, from G's south wall and from the gallery above: a window is a low sill and a head with glass between, seen
+  through at both times, that blocks the player, monsters, shots and monsters' sight. Through them a taken corridor is
+  seen from an untaken one across the court. The outer walls of A, B and C get ordinary windows to the sky
+  (ajarmap.window's manner) where no room stands.
+- *W3, the stair hall* (off D, in the court's south-west corner): about (-32, -4192)-(720, -3440). Its stair goes up
+  north in the strip x -160..-32 along the court's west side (16 steps of 16, foot at the block's wall), the landing
+  at 256, DU1 north of the landing. The stair's steps and the pit taken, the berserk pack at the landing's edge: as
+  now.
+- *The gallery* (the floor above, U1..U4): the same strip x -160..-32 at 256, 128 wide, from DU1 north to DU2
+  (about y -3536..-1500), four stretches of about 500 with DUa..DUc, windows east down onto the court. Nothing is
+  under it but wall.
+- *The north stair* (off G, in the court's north-west corner): its wing south of G's west end, about (-32, -1760)-
+  (990, -992); its head at the gallery's north end beyond DU2, the upper flight down to the landing at 128, the
+  lower flight THEN only (NOW a wall of 128, down only), as now.
+- *The stores* (off G): north of G and east of H, about (300, -832)-(1004, -132), the closet (the red skull's Doom
+  door, BLUE) north of them.
+- *Rooms of the corridors*: a 128 corridor cannot hold a stretch's tenants. Each stretch gets two to four rooms of
+  its own region off it (offices, about 256 by 320, an open doorway 64 wide, on the side where nothing else stands),
+  and its tenants and supplies are shared between corridor and rooms. Nothing wider than the corridor bears stands
+  in a corridor (the mancubus and the arachnotron in rooms).
+
+**What is lost, known**: the one view from the hall THEN down the whole building. The court's windows take its
+place: the lesson of step 1 is seen across the court and down the east corridor.
+
+**Said to Vadim and changed in the working out**: the floor above is a gallery along the court's west side, not a
+bridge across it, and the duct runs outside the east corridor, not under the court (the engine as we use it has no
+room over a room). The building is about 4700 by 7800 (said: 4500 by 6500): E and F are 1600 each so that the
+gallery has length.
+
+## MAP25: blocks round a court (built 2026-11-29)
+
+Built by task `map25-court` (Claude on Opus, a worker of the Fable session) as "MAP25: the building re-laid as blocks
+round a court" decided it. `tools/puzzle25.py` is untouched; its check prints the seven steps, the states and the
+budget exactly as before (diffed against a build of the base). The duct is task `map25-duct`'s, merged in from main
+and carried over by its origin alone.
+
+**The place** (NOW; THEN is + (6144, 0); y grows north; boxes are inner faces, x0, y0, x1, y1):
+- *The hall* (-1840, -7440, -560, -6672), the start (-1200, -7248) facing north, the clocked door (-1552, -7348), GREEN
+  (-816, -7348); the lodge (-544, -7248, -160, -6864) east of it, its secret (berserk, blue armour) at y -6752. D1 in
+  the hall's north wall at x -1264..-1136.
+- *The corridor*, 128 wide, ceiling 192, eight stretches: A (-1264, -6656, -1136, -5504), B (-1264, -5488, -1136,
+  -4208, the south-west corner), C (-1120, -4336, -192, -4208), D (-176, -4336, 1264, -4208, the south-east corner),
+  E (1136, -4192, 1264, -2528), F (1136, -2512, 1264, -848, the north-east corner), G (-160, -976, 1120, -848), H
+  (-160, -832, -32, 320). D2..D8 between them (D2 y -5504, D3 x -1136, D4 x -192, D5 y -4208 at E's foot, D6 y -2528,
+  D7 x 1136, D8 y -848), D9 at H's north end (y 320), the vestibule and the throat beyond as before.
+- *The offices* (`OFFICES`): A 2, B 3, C 2, D 3, E 2, F 2, G 1, H 3 and one off each gallery stretch (U1..U4, x
+  -496..-176), 22 in all, 256 by 320 (U3's 320 by 392), each an open doorway 64 wide and 16 deep in the corridor's
+  wall, the stretch's own region, floor and ceiling.
+- *The wings*: W1 (-2112, -6416, -1280, -5744) off A west (FW1), E1 (-1120, -6288, -416, -5744) off A east (a doorway
+  THEN, sealed NOW), E2 (-1040, -4976, -144, -4352) off C south (FE2), its strongroom (-784, -5280, -400, -5024)
+  behind the Doom door (RED at (-592, -5152)); W3, the stair hall (-32, -4192, 720, -3632) and (-16, -3632, 720,
+  -3440), off D north (FW3); E3 (1280, -4720, 2240, -3824) off D's south-east corner east (FE3); W4 (1280, -3700,
+  2160, -3184) off E east (FW4); E4 (1280, -2344, 2240, -1544) off F east (FE4); the stores (300, -832, 1004, -132)
+  off G north (FST), their closet (524, -84, 780, 220) behind the Doom door (BLUE at (652, 68)); the north stair's
+  wing (-16, -1760, 672, -1136) and (224, -1136, 672, -992) off G south (FNS).
+- *The stairs and the gallery*, all in the strip x -160..-32: W3's stair from y -4192 (its foot, 64 long), 16 steps
+  of 32 long and 16 up, the pit as before, the landing (y -3616..-3488) at 256, DU1; the gallery U1..U4 at 256
+  (ceiling 416), y -3472..-1520 in four stretches of 476 with DUa..DUc; DU2 (y -1520), the north stair's head (y
+  -1504..-1376), its upper flight down north to the landing (y -1120..-992) at 128, the lower flight east into the
+  wing THEN only (NOW a wall of 128, down only).
+- *The court* (-16, -4192, 1120, -992), 1136 by 3200, open to the sky (F_SKY1 at 512), floor 0, no region (always the
+  institute's), less W3's block and the north stair's wing (16 off every wall); 9 cells. Its paving and the blocks'
+  brick are its own (tools/gfx_opendoor.py: AJ5CF2/AJ5CW2 THEN swept and clean, AJ5CF3/AJ5CW3 NOW cracked, moss in
+  the joints, the brick sooty and streaked). Light 232 THEN, 168 NOW.
+- *The windows onto it* (`COURT_WINDOWS`, 21): D's north wall at x 752..1024, E's and F's west wall all along (y
+  -4080..-2640 and -2400..-1024), G's south wall at x 704..1072, 128 wide, sill 32, head 160, piers of 64 at the least;
+  the gallery's east wall (x -32) in each stretch, 64 wide, sill 32, head 128. Each is 16 deep: the corridor's half (8,
+  its region, its look taken) and the court's (8, no region, the court's brick and paving, not a sky ceiling), the
+  glass (AJGLAS, midtexture both sides) on the line between them, blocking players and monsters, hitscans,
+  projectiles, sight and sound. The sill's and head's faces are unpegged so that the wall runs on round them.
+- *Windows to the sky* (`SKY_WINDOWS`, 12, 64 wide) in A's, B's and C's outer walls where no room stands.
+- *The east group* and the duct: `DUCT = DuctPlace((2256, -4144), 1)`, the old place moved by (1232, +656), side 1:
+  x 2256..2384, y -4144..-1888, HS into E3, HN into E4, its closet and soul sphere at u 176..304. `Level.duct` is
+  map25-duct's, unchanged.
+- *Regions' spots*: a stretch's (and U1..U4's) in the corner of its first office (+40, +40); the wings' in their
+  rooms (map_opendoor.Level.build). Limbo at (1600, -7440, 2112, -6928).
+- NOW without Entryway the level spans 4736 by 9776 (the specification said about 4700 by 7800: the hall and the
+  lodge south of A, and the night room north, are outside the blocks' 4700 by 7000).
+
+**Choices made within the specification**
+- The court is a grid of cells (the court box less the rooms grown by 16 and the frames' recesses), each split at
+  384, so that no sector of it is concave.
+- A window's court half has the court's brick and paving and a ceiling at the head of the hall's flat, never F_SKY1
+  (a sky ceiling over a low sector would cut the sky through the wall).
+- Lamp pools: in a one-cell-wide corridor every other cell is a lamp, so 128 corridors light as MAP18's spine does.
+- Notices: a fire door across the corridor has its cards on the corridor's side walls (modes "a"/"b", 16..80 from
+  the face), or on the mouth's wall beside it ("a+"/"b+"); a card slides along its wall past cell cuts. The four
+  left unnoticed (HS's inner face, HN's, DN's two) are as before.
+- Tenants: a stretch's tenants and supplies are spread over its offices first and its corridor (less 96 at each
+  end, its doors) after, so that the mancubus and the arachnotron stand in rooms. The key ambushes go in the first
+  of their region's rooms with room for them, 56 at the least from every tenant and supply (they stood on each other
+  in U3's office: thingcheck SAME SPOT), and U3's office is 392 deep for it. The budget is the same as before
+  (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242).
+- W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
+- The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
+  facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
+  just past the door it is entered by from the hall; a direction plate beside each wing's door; Doom's decor from
+  `map_opendoor.rooms_of`. The court's things (sprites of the look, gfx_look25 `s_tree`, `s_lamppost`) stand at both
+  times and in no region: THEN two young limes in leaf, four green lamp posts alight, two benches; NOW the limes bare
+  (one limb broken), the posts rusted, their panes broken and dark, the benches weathered. The paving and the brick
+  come from the plain level (gfx_opendoor), not from the look, since look25_compare allows the look nothing but
+  MAP11's walls.
+- The tour (MODE=5): views 0..84 keep their numbers, re-aimed at the same things in their new places (the letter,
+  the landing's FIRST, the north stair's FIRST looked at from under: pitch -25..-30); 85..98 are map25-duct's,
+  moved by the duct's origin; 99..121 the court: from D north to G, from E west to U1, from F west to U4, from G south
+  to D, from the gallery east to E (each THEN, NOW untaken, NOW taken, and NOW with every fire door shut and only the
+  far corridor taken: a fourth state, mask bit 3, the far region in the mask's upper bits), and the court from the
+  gallery looking down. Three cfg files (5, 5b, 5c) since GZDoom cuts a long console line.
+- MODE=3 tries the court: four walks at its windows (from E straight and slant, from the gallery, from D) that stay
+  in their corridor; then a ChaingunGuy: in G with the player (the control: it sees him and its shot meets him),
+  then in D facing him in G across the court with D and G taken: no sight, a trace of its shot stops at the glass (y
+  -4200), its bullet and an imp's fireball do him no harm, and hunting for five seconds it never finds him.
+
+**Measured** (the full build, 2026-11-29): MAP25 1506 sectors, 512 things (700 with the look's decor); NOW 4736 by
+9776 without Entryway; 26 regions of 30, 25 fire doors (D9 held open), 18 frames NOW; 229 monsters placed (242 on
+skill 3 with the key ambushes; 125, 187, 242, 242 by skill); the budget's least ratio x2.83, 2.27, 2.06, 2.06 by
+skill; the court 1136 by 3200, 21 windows onto it, 12 to the sky; the look: 191 pictures, 31 step sectors, 106 pipe
+sectors (the duct's), 607 sectors dressed in 76 looks, 103 of the Institute's things (16 of them the court's) and
+85 of Doom's.
+
+**Checks** (the worktree's full `./build.sh`, build/ajar.pk3 and build/ajar-classic.pk3):
+- the build: puzzle25's check prints the same 17 lines as the base's build (diffed), the build ends `built`.
+- `mapcheck`, `thingcheck`, `itemcheck` on map_opendoor (the look on; mapcheck and thingcheck also with
+  AJAR_LOOK25=0): 0 problems each (one SLOT note); thingcheck found the key ambushes on U3's tenants first (SAME SPOT): fixed.
+- `MAP=MAP25 tools/smoke.sh`: MODE=1 37 checks 0 failed, levelExited=1 (and the same with CLASSIC=build/none.pk3);
+  MODE=2 18, 0 failed; MODE=3 20 (10 as before, 10 the court's), 0 failed; MODE=4 16, 0 failed. MAP=LEAK MODE=1 25,
+  0 failed; MAP=PIECE MODE=1 12, 0 failed.
+- `look25_compare.py` (AJAR_LOOK25=0 against the default, ajar.pk3 and the classic): all the same.
+- every other map in both packages the same byte for byte as a build of main: 3572217 (with the duct) before main
+  was merged in again, 4949822 (map20-secret-built) after (55 and 3). All the checks here were run again after that
+  merge, with the same results; PIECE's MODE=1 once gave 2 failed (the imp following out of and back into Entryway,
+  seven GZDooms at once on a loaded machine) and 12, 0 failed run alone.
+- MODE=5, `tools/board25_shots.sh 1`: 122 views, looked at: what they showed (the sill's band, the letter and the FIRST
+  plates out of view, the court's views behind a pier or a mullion, U4 without a window) is fixed above.
+
+**Not done, or left as it is**
+- The court's far-side state (views 102, 106, 110, 114, 118): the far corridor is 1100 to 3200 away; that it is taken
+  reads only as darker windows, and from D or G the far window is a few pixels.
+- The sky over the court is MAP25's one sky (Doom's) at both times: THEN's "fine day" is the light and the clean
+  brick and paving, not a blue sky.
+- The glass (AJGLAS) shows its own diagonal streaks strongly at the court's windows from close by.
+- The duct's lamp panning (DuctPlace.lamp_pan) was only reckoned at the old place: at the new origin the lamps are
+  in their cells' middles in views 85..87 (looked at).
+
 ## MAP20: the secret way out built by the player (2026-11-29)
 
 **Vadim** (2026-11-29): "Map 20 - secret exit, should be exit (way-out, built by player), not like it's done now."
