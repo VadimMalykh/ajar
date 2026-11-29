@@ -20,7 +20,7 @@ SLOTS = {
     "L3": dict(w=32, what="a portal's lattice leg on the yard's wall (the wall as it is, YD or YL: F, part, top, kind, "
                           "at its column)"),
     "P3": dict(w=2048, what="two lattice pylons beyond the switchyard's south wall and their lines going off (the side "
-                            "of a strip raised to 990, with holes, 424 to 990; column c at world x 2048 - c, or "
+                            "of a strip raised to 990, on the sky's colour, 424 to 990; column c at world x 2048 - c, or "
                             "4096 - c past 1024)"),
     "K3": dict(w=48, what="a relay rack in a niche: panels of relays, white lamps, terminal strips"),
     "C3": dict(w=256, what="conduits dropping from the relay room's duct into the cabinets, a marshalling panel"),
@@ -156,8 +156,11 @@ PYLONS = (1000, 1700, 2400, 3100)               # world x (the two in sight, and
 PYLON_ARMS = ((812, 30), (870, 26), (928, 22))   # (height of a cross arm, its half length)
 
 
+PYLON_SKY = (225, 225, 220)    # (the overcast sky as the game draws it: lower textures are drawn whole, holes black)
+
+
 def w_P3(w, look, P, **_):
-    _clear(w)
+    w.fill(w.z0, w.bot, lambda x, z: shade(PYLON_SKY, 0.99 + 0.01 * (z < 700)))
     steel = shade(P["metal"], 0.45)
     dark = (30, 30, 30)
     z0, z1 = 424, 950
