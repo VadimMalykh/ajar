@@ -144,7 +144,7 @@ def places():
     ys = [-512, -384, -256, -128, 0, 128, 256, y1]
     for k, (ya, yb) in enumerate(zip(ys, ys[1:])):
         pic(P.H, (W, ya), (W, yb), (-1, 0), "trunk", times="T", door=False)
-    pic(P.H, (W, y1), (-160, y1), (0, 1), "trunk", times="T", door="R", plate="MACHINE HALL")
+    pic(P.H, (W, y1), (-160, y1), (0, 1), "trunk", times="T", door="R", plate=("MACHINE", "HALL"))
     # the hall and the porter's lodge
     hb = M.HALL_BOX
     pic(P.HALL, (-480, hb[3]), (-352, hb[3]), (0, 1), "directory")
@@ -210,7 +210,7 @@ def places():
     pic(None, (ax0, 1280), (ax0, 1152), (-1, 0), "mdoors", times="T")
     for k, (ya, yb) in enumerate(((1152, 1024), (1024, 896), (896, 768), (768, 704))):
         pic(None, (ax0, ya), (ax0, yb), (-1, 0), "trunk", times="T", door=False)
-    pic(None, (ax0, ay0), (-128, ay0), (0, -1), "trunk", times="T", door="L", plate="TO MACHINE")
+    pic(None, (ax0, ay0), (-128, ay0), (0, -1), "trunk", times="T", door="L", plate=("FROM THE", "MACHINE"))
     return out
 
 

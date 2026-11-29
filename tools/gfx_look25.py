@@ -305,7 +305,7 @@ def p_trunk(w, spec, time):
     by the door ("R" or "L"), down into it; `plate` under it."""
     F = spec["F"]
     zt, zb = F + 120, F + 100
-    body = shade(GB, 0.92)
+    body = shade(GB, 0.62)                                            # dark: a trunk, not a window
     w.rect(0, zt + 2, w.w, zb - 2, (24, 22, 20), 0.3)
     for z in range(zb + 1, zt + 1):
         f = 0.75 + 0.45 * math.sin(math.pi * (z - zb) / (zt - zb))
@@ -326,7 +326,8 @@ def p_trunk(w, spec, time):
             w.rect(c + 3, zb, c + 4, F, shade(col, 0.6))
         w.rect(c0 - 3, zb + 1, c0 + 21, zb - 4, ALU)
     if spec.get("plate"):
-        hang(w, (spec["plate"],), (1,), time, w.w // 2 - (10 if door != "L" else -10), zb - 10, seed=77, rule=True)
+        hang(w, spec["plate"], (1,) * len(spec["plate"]), time, w.w // 2 - (8 if door != "L" else -8), zb - 10,
+             seed=77, pad=(3, 3), rule=True)
 
 
 def p_directory(w, spec, time):
