@@ -315,7 +315,7 @@ SQUEEZE = 500       # line id of every squeeze (AjarHandler.Squeeze): see squeez
 
 
 def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, mouth=HOME_MOUTH, rose=False,
-              barred=False, far=None, grate=None):
+              barred=False, far=None, grate=None, cover=None):
     """A way out the player has to build (MAP05 on). The same night room as
     way_out(), 320 by 256 with its south-west corner at x, y on floor 0, but
     its two ends are not joined yet: the far side of the door `colour` is in
@@ -365,18 +365,25 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     `grate` (MAP24): (tag, flat), the west end an OUTFALL basin (ajarwater):
     a grate of that flat 32 deep across the runner before the far side, it
     and the far side's recess with that sector tag, so that water that comes
-    through the door runs out there."""
+    through the door runs out there.
+
+    `cover` (MAP25): a dict of sector properties for the 64 of runner before the brass frame (its own sector:
+    id, raw, wall ...), so that something can stand over the frame there (the leak's Doom stone, taken)."""
     tinted = dict(color=ROSE) if rose else {}
     far = far or far_id(colour)
     first = len(m.sectors)
     xs = [x, x + 160, x + 320] if grille else [x, x + 320]
-    room(m, sorted(xs + [x + 32]) if grate else xs, [y, y + 96, y + 160, y + 256],
+    room(m, sorted(xs + ([x + 32] if grate else []) + ([x + 256] if cover else [])), [y, y + 96, y + 160, y + 256],
          lambda i, j: j == 1, ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
          floor=floor, **tinted, **(dict(strip=dict(special=1024)) if rose else {}))
     if grate:
         cell = {(x, y + 96), (x, y + 160), (x + 32, y + 160), (x + 32, y + 96)}
         k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
         m.sectors[k].update(ftex=grate[1], id=grate[0])
+    if cover:
+        cell = {(x + 256, y + 96), (x + 256, y + 160), (x + 320, y + 160), (x + 320, y + 96)}
+        k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
+        m.sectors[k].update(cover)
     if grille:
         m.cut((x + 160, y + 16), (x + 160, y + 64))
         for a, b in ((y, y + 16), (y + 64, y + 96), (y + 96, y + 160), (y + 160, y + 256)):

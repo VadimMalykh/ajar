@@ -86,6 +86,8 @@ import map_lefthanging                          # MAP24 "Left Hanging" (then.zs,
 MAPS["MAP24"] = map_lefthanging                 # that no other map's numbering moves
 import map_leak                                 # the leak lab (then.zs, leak.zs): last, so that no other map's numbering
 MAPS["LEAK"] = map_leak                         # moves
+import map_opendoor                              # MAP25 (the leak, Entryway: tools/classic.py joins them)
+MAPS["MAP25"] = map_opendoor
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
