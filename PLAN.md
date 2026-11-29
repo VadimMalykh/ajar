@@ -25178,7 +25178,9 @@ times, in MAP18's manner; THEN is at peace, lit, whole, nobody about, never take
 - **The spine**: eight stretches A to H, about 1280 each, 256 wide, with fire doors D1 (hall to A) to D8 (G to
   H) and D9 (H to the throat). From the hall's end THEN the whole length is one view through the open doors.
   **D9 cannot be shut**: THEN the machine's cables run through it ("The cables hold it open."). So H is always
-  Doom's NOW, as Entryway is.
+  Doom's NOW, as Entryway is. **D1 cannot be left open** (since 2026-11-29, "MAP25: RED is needed: D1 shuts
+  itself"): THEN it has a closer and shuts itself a few seconds after it is opened, so the hall is never Doom's
+  through it.
 - **Wings**, each off its stretch behind a fire door of its own: W1 the dispensary (off A, west), E2 the
   strongroom wing (off C, east), W3 the stair wing (off D, west), W5 the stores (off G, west), E5 the north stair
   (off G, east), and two or three more for size and fights (E3, W4, E4: reading rooms, labs, the canteen), which
@@ -25212,13 +25214,17 @@ As the leak lab has it, and in this level besides:
 - **The clocked door**: at the start.
 - **GREEN**: at the start; its far side is the hall's own wall. The commuter's door in a long building. Left
   hanging THEN it joins its frame's region to the hall, so it can carry the leak home: a mistake the player can
-  make and undo.
+  make and undo. It never carries the leak out of the hall: the hall is not taken through D1, which shuts itself
+  (since 2026-11-29; before, D1 left open THEN and GREEN hung THEN in E1's frame took E1 through the hall, and the
+  red skull was had without RED: "MAP25: RED is needed: D1 shuts itself").
 - **RED**: in E2's strongroom. Its far side is in H. Left hanging THEN it delivers the leak to one room.
 - **BLUE**: in W5's closet. The way out's door (`ajarmap.way_home`; the brass frame takes BLUE only).
 
 ### The way through
 
 Start state THEN: D1 shut, every other door open. So NOW the hall is quiet and the building behind D1 is Doom's.
+D1 stays shut: THEN it opens by USE and shuts itself behind the player (its closer, since 2026-11-29), so it cannot
+be left open.
 
 1. *See it.* The hall NOW; a pane in D1 shows Doom's corridor. The clocked door in the hall's frame: THEN, the
    white corridor to its far end. Shutting a door there and looking back NOW teaches the law.
@@ -25231,7 +25237,9 @@ Start state THEN: D1 shut, every other door open. So NOW the hall is quiet and t
    USE, into Doom's upper spine. (E5's stair NOW has lost its lower flight for good: down only.)
 5. *A door left hanging carries the leak.* The red skull lies in E1, sealed NOW, and Doom's only. THEN: RED hung
    in E1's frame and left. NOW E1 is Doom's through old RED; the way in is through RED's far side in H, or the
-   clocked door hung in E1's second frame THEN.
+   clocked door hung in E1's second frame THEN. Only RED (or BLUE, which is behind the red skull): GREEN's far side
+   is in the hall, which is never taken through D1 (it shuts itself), so GREEN in E1's frame takes nothing; RED is
+   had only through the strongroom's Doom door, with the blue card.
 6. *BLUE.* W5 taken: a Doom door (red skull) to the closet where BLUE leans.
 7. *The way out is built.* The night room NOW: BLUE's far side, and the brass frame under Doom's stone. THEN:
    shut DN in the anteroom. NOW the night room is cut off from the source and is Ajar's: the frame is clear.
@@ -25259,7 +25267,8 @@ frames' regions, the far sides' regions), and a check at build time:
 About 250 monsters on skill 3, most of them waiting in limbo at any moment. Each region's Doom items pay for its
 own tenants (ammunition's damage at least 1.6 times their health, `tools/budget.py`, by region), so a region taken
 pays for itself and a region kept shut costs nothing. Heavier northwards; H and Entryway the heaviest. Entryway
-keeps its own tenants, more of them. A handful appear behind the player at each key (ambushes: no two alike).
+keeps its own tenants, more of them. A handful appear behind the player at each key (ambushes: no two alike; the
+red skull's 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger").
 Three secrets (one find, one secret), one of them a Doom closet that exists only when a quiet room is given
 away with GREEN.
 
@@ -25294,7 +25303,8 @@ block). Every other map's wad in both packages is byte for byte as before (compa
 - *The porter's lodge* (560, -9600)-(944, -9216): THEN an ordinary doorway from the hall, NOW the wall (as E1); frame
   118 / 138 in its east wall; off its north wall a Doom door (no lock) and a closet, the secret (a berserk pack, a
   blue armour): Doom's only while the lodge is taken, which only a door left hanging THEN in 138 (GREEN, with D1
-  open) does.
+  open) does. (Since 2026-11-29 D1 cannot be left open: the lodge is taken by RED or BLUE hung THEN in 138, or by
+  GREEN there with RED or BLUE hung THEN in the hall's 101 or 102; "MAP25: RED is needed: D1 shuts itself".)
 - *The spine* x -224..32 (256 wide), the stretches A..H, 1152 long each from y -9008, a fire door 128 wide and 16
   deep between each two (D2..D8, tids 62..68) and D9 (69) at y 320 into the source. Frames 103 (B, east), 104 (D,
   west), 105 (F, east), 106 (H, west); RED's far side 201 / 221 in H's east wall (y -400..-336).
@@ -25325,12 +25335,13 @@ block). Every other map's wad in both packages is byte for byte as before (compa
 **The leak.** 26 regions of 30 (puzzle25: the hall 1, A..H 2..9, W1 10, E1 11, E2 12, W3 13, E3 14, W4 15, E4 16,
 the stores 17, the north stair 18, U1..U4 19..22, the duct 23, the night room 24, the source 25 (vestibule, throat,
 passage; Entryway's own sectors are no region: always Doom's), the lodge 26). 25 fire doors, D1 shut at the start and
-the rest open; D9 held: its cause stands at 1 from the start and its USE lines THEN activate an AjarLeakHeld (tid 89),
+the rest open (D1 cannot be left open since 2026-11-29: its closer); D9 held: its cause stands at 1 from the start and its USE lines THEN activate an AjarLeakHeld (tid 89),
 which says "The cables hold it open." Region tags 400 + n (W3's steps, the Doom doors' alcoves of E2, the stores, the
 lodge, the duct), fire door leaves THEN 300 + k.
 
 **The check** (the build prints it): the seven steps played in the model; nothing can be lost in 16400 states
-(the settings of D1, FW3, DU1, DN x where RED and GREEN are, the clocked door in 101): every place THEN reached in
+(the settings of D1, FW3, DU1, DN x where RED and GREEN are, the clocked door in 101; 8200 since D1 has its closer,
+"MAP25: RED is needed: D1 shuts itself"): every place THEN reached in
 each, every place NOW but those only a door leads to (E1, the lodge) and the floor above while W3 is taken, every
 door fetched; no shorter way: one way up NOW (W3's stair, there only while W3 is not taken), E1 never taken by any
 setting of the fire doors, the night room taken whatever else stands while DN is open. It also finds the other
@@ -25338,9 +25349,10 @@ settings that give step 4 with two changes: FW3 + DU1 as designed, FW3 + DUa or 
 Doom door by USE), and D7 + DU1 or DUa or DUb (the whole south untaken, the floor above fed from the north). None is
 shorter; they are other ways of the same step, left in.
 
-**Fights and supplies.** 229 tenants placed (skill 3), 15 ambushers on the three keys (AjarAmbush cause 67, tid
-951: a tenant of the region they come in, in limbo at once if it is not taken): 242 monsters on skills 3 and 4, 187
-on 2, 125 on 1, plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
+**Fights and supplies.** 229 tenants placed (skill 3), 26 ambushers on the three keys (AjarAmbush cause 67, tid
+951: a tenant of the region they come in, in limbo at once if it is not taken; the blue card 6, the yellow card 4,
+the red skull 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger"; it was 13, the red skull
+3): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
 revenants, hell knights, a mancubus, an arachnotron, a baron in H). Doom's weapons in the wings (chaingun W1, super
 shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled to twice its tenants' hit points
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
@@ -25785,7 +25797,9 @@ and carried over by its origin alone.
   end, its doors) after, so that the mancubus and the arachnotron stand in rooms. The key ambushes go in the first
   of their region's rooms with room for them, 56 at the least from every tenant and supply (they stood on each other
   in U3's office: thingcheck SAME SPOT), and U3's office is 392 deep for it. The budget is the same as before
-  (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242).
+  (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242). (Since
+  2026-11-29 the blue card's and the yellow card's still do; the red skull's waves stand in parts of E1 and the
+  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger".)
 - W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
 - The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
   facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
@@ -25808,7 +25822,8 @@ and carried over by its origin alone.
 
 **Measured** (the full build, 2026-11-29): MAP25 1506 sectors, 512 things (700 with the look's decor); NOW 4736 by
 9776 without Entryway; 26 regions of 30, 25 fire doors (D9 held open), 18 frames NOW; 229 monsters placed (242 on
-skill 3 with the key ambushes; 125, 187, 242, 242 by skill); the budget's least ratio x2.83, 2.27, 2.06, 2.06 by
+skill 3 with the key ambushes; 125, 187, 242, 242 by skill; 255 and 131, 197, 255, 255 since the red skull's
+ambush grew, "MAP25: the red skull's ambush, bigger"); the budget's least ratio x2.83, 2.27, 2.06, 2.06 by
 skill; the court 1136 by 3200, 21 windows onto it, 12 to the sky; the look: 191 pictures, 31 step sectors, 106 pipe
 sectors (the duct's), 607 sectors dressed in 76 looks, 103 of the Institute's things (16 of them the court's) and
 85 of Doom's.
@@ -26257,7 +26272,8 @@ leak.zs MoveLeaves), which plays nothing.
    Doom's sound sequence DoorOpenNormal on the ceiling's channel while it moves); what was silent NOW were the leaves the
    leak moves when a door is opened or shut THEN, and every leaf THEN. Those sound now; a leaf moved by its Doom door
    (ceilingdata) is left to Doom's own sequence.
-4. The start states, puzzle25 and its check are untouched (D1 shut THEN at the start, the rest open).
+4. The start states, puzzle25 and its check are untouched (D1 shut THEN at the start, the rest open). (Since "MAP25:
+   RED is needed: D1 shuts itself", the same day, D1 has a closer instead of a button: 46 buttons on 23 doors.)
 5. The leak lab (MAP=LEAK) keeps its doors as they were (no hang, no buttons: `fire_door`'s new options are off by
    default); it gets the sounds (its THEN leaves carry `user_firethen` too).
 
@@ -26350,3 +26366,147 @@ checks, 0 failed, levelExited; MODE=2 18, MODE=3 20, MODE=4 16, 0 failed; MAP=LE
 views; the yards' (131-132, 175-187) looked at: paving, the flanks' brick to the top, the boundary wall 160 high
 with the sky over it and nothing else, its courses level with the flanks', no hall of mirrors, no missing texture;
 the glass and frame as the court's; B's letter whole beside its window. Not done: played by hand.
+
+## MAP25: the red skull's ambush, bigger (2026-11-29)
+
+Task `map25-red-ambush` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-11-29, playing MAP25: "Ambush here for red key is too small"
+
+**What was wrong.** Taking the red skull in E1 (the specimen room, E1_BOX (-1120, -6288, -416, -5744), the skull at
+KEYSPOT (-704, -5948)) brought 1 hell knight and 2 imps, all at once, laid row by row from the room's south-west
+corner.
+
+**What was built** (`tools/map_opendoor.py`; nothing else). Now 16, in four waves, all in E1 (tid ADOPTED: tenants
+of E1, as before):
+
+| when | where in E1 | what | the spots |
+|---|---|---|---|
+| at once | round the skull, a ring 96..160 from it | 2 hell knights, 4 imps | HK (-704, -5824), (-816, -5888); imps (-816, -6016), (-704, -6096), (-592, -6016), (-592, -5888) |
+| `after=2` | the west half (x <= -768) | 2 chaingunners, 3 demons | CG (-1072, -6160), (-912, -6176); demons (-1008, -6048), (-816, -5952), (-944, -5856) |
+| `after=5` | the corners, the two furthest from the skull first (SW, NW, then SE, NE) | 2 revenants, 2 cacodemons | revenants (-992, -6224) SW, (-1056, -5808) NW; cacodemons (-480, -6224) SE, (-480, -5808) NE |
+| `after=8` | the corner furthest from the skull (SW) | a baron, from skill 2 up (`skill=2`), not thinned | (-1008, -6160) |
+
+Each faces the skull (to the nearest 45). AjarHandler.AmbushTick honours args[2] for every cause, 67 too: an armed
+ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at about 0.6..1.3 s, 2.6..3.3 s,
+5.6..6.3 s and 8.6..9.3 s after the skull is taken.
+
+- `AMBUSHES` says waves: key -> (region, [(kind, count, after, where, skill)]). `where` None is the old fill (the
+  region's rooms row by row, 56 off every tenant and supply): the blue card's (6 imps and sergeants) and the yellow
+  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay. `where` is one of `WHERE`:
+  "ring" round the key (`RING` 96..160), "west" the room's west half, "corners" its corners by distance from the key,
+  "far" the furthest corner. `Level.ambush_spots` lays such waves for the region's first room in the region's turn,
+  after its tenants and before its supplies: each spot on the 16s, 48 in from the walls, clear (72) of `avoid` and of
+  the frames' mouths (E1's 115 and 116: `Level.frame` keeps `mouths`), clear of the tenants and of the spots before
+  it by both radii and 8; the nearest such to its target (a wave's targets: six round the ring from north; spread()
+  over the west half; the corners). The supplies then keep 28 more than an ambusher's radius off its spot.
+- The thinning is as ambushers' always is, by the count of the level's ambushers in the order laid: the red skull's
+  are laid last (blue, yellow, red), so the blue card's and the yellow card's keep the skills they had (every thing
+  outside E1 the same as before, skills too). The baron takes its turn in the count with `skill=2`.
+- The budget: E1's ambushers' hit points went from 620 to 4230 (E1 4710 with its 5 tenants), so `tenants()` fills its
+  ammunition to twice that: 13 pickups (5 boxes of shells, 4 of bullets, 4 shells) and 9 medikits and 11 stimpacks
+  (they were 4, 2 and 2). E1's 13 spots from spread() were too few: `more_spots` gives a region short of them more,
+  on the 16s, 48 in, clear of `avoid`, 28 more than each tenant's and ambusher's radius off it and 40 off each other
+  supply, each the furthest from all of these (E1: 25 more; 5 of spread()'s 13 were too near an ambusher, 8 kept).
+  E1's own ratio x5.21, 2.87, 2.19, 2.19 by skill (was x4.31, 3.44, 3.25, 3.25); the least by region is as before.
+- budget.HP and budget.NAME know every kind used (asserted); RADIUS knows the wide ones (HK, BARON 24, PINK 30, CACO
+  31), imps, chaingunners and revenants are its default 20, their true radius.
+- The look loses two of Doom's decor things in E1 (look25.region_spots keeps 40 off every thing of the plain level).
+
+**Monsters by skill** (the build's line, with the key ambushes): before 125, 187, 242, 242; now 131, 197, 255, 255.
+The red skull's: before 2, 2, 3, 3 (skill 1: the hell knight and an imp); now 8, 12, 16, 16 (skill 1: a hell
+knight, 2 imps, a chaingunner, 2 demons, a revenant, a cacodemon; skill 2 as 1 and an imp, a chaingunner, a
+revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before.
+
+**Seen in the walkthrough** (MAP25 MODE=1, TIMEOUT=900, skill 3; ajar_autotest prints each ambusher as it comes and
+takes it away): the player at the skull by t=1820; between t=1820 and 1890 the 2 hell knights and 4 imps, between
+1890 and 1960 the 2 chaingunners and 3 demons, between 1995 and 2030 the 2 revenants and 2 cacodemons, between 2100
+and 2135 the baron: 16, in the waves' order, about 2, 5 and 8 s apart. The blue card's 6 and the yellow card's 4
+came as before. No test counts the ambushers; map25.zs is unchanged.
+
+**Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ra.pk3`): the build ends `built`; puzzle25's check
+unchanged (its module untouched); the budget line as before ("the least ammunition to hit points, skill 1 x2.83,
+skill 2 x2.27, skill 3 x2.06, skill 4 x2.06"); the monsters line "skill 1 131, skill 2 197, skill 3 255, skill 4
+255" (was 125, 187, 242, 242); MAP25 1516 sectors, 736 things (550 without the look; 512 before). Every thing of the
+plain level outside E1 as before (kind, place, angle, args, tid, skill), and with the look but two of Doom's decor
+things in E1. mapcheck (look on and AJAR_LOOK25=0) 0 problems (the SLOT note), thingcheck 0 problems both,
+itemcheck 0 problems. MODE=2 18 checks, MODE=3 20, MODE=4 16, MODE=1 (TIMEOUT=900) 37 and levelExited, MAP=LEAK
+MODE=1 25: 0 failed each.
+
+## MAP25: RED is needed: D1 shuts itself (2026-11-29)
+
+Task `map25-red-needed` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong** (Vadim, having finished the level): "Red door - completely optional". He never took RED.
+The red skull lies in E1, there only while E1 is taken; E1 has no fire door and is taken only through a colour
+door left hanging THEN in one of its frames (115, 116), whose old self NOW joins E1 to the region of its far side.
+That was meant to be RED (far side in H, always taken; RED stands in E2's strongroom behind the blue card's Doom
+door). But GREEN, the player's from the start, has its far side in the hall, and the hall was taken whenever D1
+was left open THEN. So: D1 opened THEN and left, GREEN hung THEN in E1's frame, and NOW E1 was taken through the
+hall: the blue card, the strongroom and RED skipped. puzzle25's check did not see it: it asked that each step be
+needed along the seven steps, never whether the red skull could be had another way.
+
+**The fix, as decided: D1 THEN has a working closer, it cannot be left open.** It is the one fire door that obeys
+its notice (FIRE DOOR KEEP SHUT). THEN it opens by USE at either face, stands open 150 tics (about 4 s, as a Doom
+door) and shuts itself; it can be opened again from either side at any time (pressed while it is open it shuts at
+once, while it shuts it opens again, as Doom's doors do). For the leak it is always shut: the hall is never joined
+to A through D1. GREEN's far side stays in the hall's wall, and GREEN hung THEN in a taken region still carries the
+leak home to the hall (the mistake the plan wants the player able to make and undo). NOW nothing about D1 changes:
+shut THEN, it is a Doom door by USE.
+
+**How it is built** (`ajarthen.Times.fire_door(closer=)`, `map_opendoor.Level.fire`, `CLOSER`): THEN D1's leaf is a
+Doom door, its faces Door_Raise (0, 24, 150), the THEN leaf untagged and with no heights, so neither then.zs nor the
+leak moves it; its cause (61) is still there, at 0 from the start, and nothing ever sets it (no face, button or
+target names it), so the autotest line "cause 61 set to" is never printed and `user_fire` 61 on the NOW leaf keeps
+the leak's edge, always shut. Its sound is Doom's own sequence for a Doom door (DoorOpenNormal, DoorCloseNormal),
+as D1's NOW leaf has: leak.zs FireSounds leaves a leaf moved by `ceilingdata` to Doom. How it shows: D1's faces keep
+their FIRE DOOR KEEP SHUT cards, at both times, but plain, as D9's: no release button (a door that shuts itself has
+none), no hang (it opens to a Doom door's travel, 188, and is seen to come down). The least work that reads right:
+the card and the button are one picture, so D1 takes `notices(lay=True)` (D9's way) and no buttons. The leak lab is
+not touched (`closer` is off by default). The build's fire doors line: "46 release buttons on 23 doors; ... 96 notice
+pictures; D1 shuts itself THEN after 150 tics (a closer: no button, no hang)".
+
+**The model** (`tools/puzzle25.py`): D1 is held shut (`SHUT`, as `HELD` holds D9 open): `taken()` never counts it
+open, `setfire` refuses to leave it open, and it leaves `WAY_DOORS` (FW3, DU1, DN): the check's states go from 16400
+to 8200. THEN it is still walked through (walks_then). The seven steps are unchanged (none ever opened D1). New,
+`red_needed()`, exhaustive: while RED leans in the strongroom and BLUE in the stores' closet, in every setting of the
+way doors (8) x every place GREEN can be (35: leaning, or hung NOW or THEN in any of the 17 frames) x every place the
+clocked door can be (18: leaning, or in any frame), 4768 states, and with every fire door open (D1 shut: the leak is
+monotone in the open edges, so a region untaken then is untaken in every setting of all 23 doors that can be set),
+E1 is not taken, so the red skull is not there; and no link leads into the strongroom without the blue card, nor
+into the stores' closet without the red skull, so neither door leaves home: no red skull without the blue card. Run
+on the model as it was (D1 settable), it fails at once: D1 open, FW3, DU1, DN shut, GREEN THEN in 115: E1 taken. It
+also says, for the record, the ways E1 is taken once RED is fetched besides RED in E1's frames: RED hung THEN in the
+hall's 102 with GREEN THEN in 115 or 116 (each after the blue card; another way of step 5, left in). The check's
+lines now:
+
+    MAP25: the leak: 26 regions, 25 fire doors (D9 held open, D1 held shut by its closer), 18 frames NOW
+    nothing can be lost: 8200 states (the settings of FW3, DU1, DN x RED x GREEN), ...
+        not reached on foot NOW, in how many states: E1 6280, LODGE 7208, LODGE_CL 7944, NS_HEAD 6214, U1 6214, U2 6214, U3 6214, U4 6214, W3_HEAD 6214
+    RED is needed: in 4768 states (3 way doors' 8 settings, D1 shut: its closer, x GREEN in 35 places x the clocked door in 18; RED and BLUE at home) and with every fire door open, E1 is never taken: the red skull is not there; no way into the strongroom without the blue card, nor into the stores' closet without the red skull: no red skull without the blue card
+       with RED fetched, E1 is taken also by RED THEN in 102 + GREEN THEN in 115, RED THEN in 102 + GREEN THEN in 116 (each after the blue card)
+
+**What else it changes**: the porter's lodge (its secret, the berserk and the blue armour) was taken by GREEN hung
+THEN in its frame 118 with D1 left open. Now GREEN there takes it only with the hall taken, by RED or BLUE hung THEN
+in the hall's 101 or 102; or RED or BLUE in 118 themselves. The secret is still to be had, later, with RED.
+
+**Tests** (`src/zscript/map25.zs`): MODE=1 step 1 no longer shuts D1 behind: the player walks through and D1 shuts
+itself (`s1D1ShutItself`: the THEN leaf down, cause 61 at 0, the hall untaken). MODE=2: D2 stands for "each fire door
+of the way" (shut THEN: A and W1 cut off, a Doom door NOW; open: standing open), as D1 can no longer be opened by the
+cause; new, GREEN hung THEN in 135 (E1's 115): E1 and the hall untaken; D1 opened THEN by USE from the hall: open
+THEN after 100 tics, NOW still a Doom door; shut by itself 250 tics later, and in none of those 350 tics the hall or
+E1 taken or cause 61 set; then GREEN in 136 (116): E1 untaken. MODE=3: "E1 with every door open" leaves D1 out and
+asks that the hall is not taken. MODE=8: D1 has no lamps; THEN D1 by USE plays Doom's sequence, rises with cause 61
+at 0, none of the leak's sounds, and shuts itself. MODE=5 (the tour) leaves D1 shut in its "every fire door open"
+states.
+
+Files: tools/puzzle25.py, tools/ajarthen.py (`fire_door(closer=)`), tools/map_opendoor.py (`Level.fire`, `CLOSER`,
+the fire doors line), src/zscript/map25.zs, src/zscript/leak.zs (a comment), tools/smoke_MAP25_2.cfg (wait 4200,
+was 3000) and tools/smoke_MAP25_8.cfg (1700, was 1300): the runs are longer, PLAN.md.
+
+**Checks** (the worktree: one full `./build.sh`): the build ends `built`; puzzle25 (and `steps`): the steps as
+before, the lines above; the budget and monsters unchanged (x2.83, 2.27, 2.06, 2.06; 125, 187, 242, 242), MAP25
+1516 sectors, 700 things. mapcheck, thingcheck, itemcheck of map_opendoor: 0 problems (229 monsters; the SLOT note).
+MAP25 MODE=1 (TIMEOUT=900) 37 checks, MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, 0 failed each, levelExited at
+MODE=1 ("D1 THEN opened: leaf 188, setting 0"); "cause 61 set to" in no log. LEAK MODE=1 25 checks, 0 failed (the
+lab untouched). Not done: played by hand; the tour (MODE=5) not shot again.
