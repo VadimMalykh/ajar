@@ -301,10 +301,10 @@ def p_passboard(w, spec, time):
 
 
 def p_trunk(w, spec, time):
-    """THEN: the machine's cables in a trunk at head height (z F + 146 .. 166); `door`: they leave it at the end
+    """THEN: the machine's cables in a trunk over head height (z F + 100 .. 120); `door`: they leave it at the end
     by the door ("R" or "L"), down into it; `plate` under it."""
     F = spec["F"]
-    zt, zb = F + 166, F + 146
+    zt, zb = F + 120, F + 100
     body = shade(GB, 0.92)
     w.rect(0, zt + 2, w.w, zb - 2, (24, 22, 20), 0.3)
     for z in range(zb + 1, zt + 1):

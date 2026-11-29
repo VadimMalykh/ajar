@@ -417,7 +417,7 @@ class OpenDoorTest : EventHandler
 		0, -4608, 180, 0, 7,         // D's schematic
 		-96, -5200, 90, 0, 6,        // D north
 		-96, -700, 90, 0, 5,         // H: the trunk
-		-130, 180, 105, 0, 5,        // H north: MACHINE HALL
+		-40, 60, 118, 0, 5,          // H north: MACHINE HALL
 		// care
 		-816, -8500, 90, 0, 7,       // W1 north
 		-624, -8350, 270, 0, 7,      // W1 south
