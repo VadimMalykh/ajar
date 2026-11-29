@@ -25358,3 +25358,39 @@ from the throat, through Entryway, the second seam, the yellow door, DN at both 
   lab's (AJM_DEAD), Entryway's own in Entryway (AjarClassic, by its sectors' user_music).
 - The notices are cards on the wall beside each fire door (66 lines, both times); taken, a region's look names
   Doom's wall for its cards, so they go with the wall.
+
+## Look: MAP25, the main block (2026-11-29; the board published, Vadim's choice still to come)
+
+> Vadim, 2026-11-29: "Let's decorate map25"
+
+Board: https://claude.ai/artifact/QMTLdg5W4SQ7sAnMYdjzTN (source `design/map25-board.html`; its folder is put
+together by `tools/board25_page.sh <outdir>`: `0/` the level as it was, `i/` the Institute's dressing THEN and NOW
+not taken, `1/` `2/` `3/` each Doom look's 26 taken views; 223 files). A copy of the folder and of the four contact
+sheets is in `~/data-rescue-2026-11-29/board25/`.
+
+Decided by Claude (Fable), not by Vadim: the board's shape. Every place has three states, so the dressing has two
+halves, switched by `AJAR_LOOK25` (`0` plain, byte for byte; `1` `2` `3` the Institute half and that Doom look;
+unset or `mix` the table `MIX` in `tools/look25.py`: group -> (Institute on or off, Doom look 0 to 3), for now
+(1, 1) everywhere until the choice):
+- **The Institute** (one version; THEN and NOW not taken): the walls stay MAP11's, as MAP21 to MAP24 have them;
+  pictures and things in MAP21's Lamps and Reels manner by each room's job, ghosts NOW, a letter plate A to H on
+  every stretch and a direction plate at every wing door.
+- **Doom's look of a taken region** (three, the IWAD's names only): 1 "Entryway Spreads" (MAP01's own palette end
+  to end), 2 "Doom II, Backwards" (hell in the south, the city in the middle, the starbase in the north), 3 "Doom
+  Moves In" (each room keeps its job in Doom's words). Claude's lean is 3: a taken room can still be told.
+- Groups: hall, spine, care (W1, E1), paper (E2, E3), labs (W4), mess (E4, the stores), ways (W3, the north stair,
+  the floor above, the duct), end.
+
+The rule is MAP24's, nothing moves; how the leak swaps pictures, wall pieces and things, the files and the tour's
+85 views are in the docstrings of `tools/look25.py`, `tools/gfx_look25.py`, `tools/gfx_look25_1.py` (how to write
+a look), `src/zscript/decor25.zs` (20233, 20234) and `src/zscript/map25.zs`. Built by three workers on Opus.
+
+Checks (quick builds): `AJAR_LOOK25=0` every map of both packages byte for byte the plain build's; looks 1, 2, 3
+`tools/look25_compare.py` "all the same" in both packages; look 1 MAP25 MODE=1 to 4: 37, 18, 10, 8 checks, 0
+failed, levelExited; LEAK and PIECE mode 1 pass (leak.zs gained the decor's flip and the tour's `forced`);
+mapcheck, thingcheck, itemcheck 0 problems on looks 1 and 3 (not run on look 2). Not run: the smoke tests on looks
+2 and 3 (they differ from look 1 in names only), the full build with the solver, any of it played by hand.
+
+Known and left: Doom's textures are 128 high and repeat up the 192 walls (the looks choose ones that bear it); a
+picture cannot be set lower on its wall; things stand only at corners, jambs, walls and centres; the cables' trunk
+in H reads a little like a window band; C, E, F, G and U1, U3, U4 have no close view on the board.
