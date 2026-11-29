@@ -10,7 +10,10 @@ orange accent; no large field of saturated green, blue, red or yellow. NOW (MAP2
 dulled, rusted or yellowed. PICTURES: kind -> painter(w, spec, time); spec["F"] is the floor of the place, spec["C"]
 its ceiling, spec["w"] the width, and the place's parameters (look25.places). SPRITES: the Institute's things, frame
 by frame of AJ5Z (look25.SPRITES): painter() -> (Img, grab). Names: pictures AJ5Q<nnn><T|N>, the pieces' aliases
-AJ5U<part><role><shift> (copies of MAP11's AJI<part>3, shifted), sprites AJ5Z<frame>0.
+AJ5U<part><role><shift> (copies of MAP11's AJI<part>3, shifted), sprites AJ5Z<frame>0. The duct's pipe runs (real
+sectors, map_opendoor.Level.duct): their faces AJDUM<T|N> (the main's, 24 high) and AJDUB<T|N> (the small bore's, 16)
+and their flats AJDUFM<T|N>, AJDUFB<T|N> (pipe_face, pipe_flat): THEN painted (GB), NOW rusted; the pictures on them
+(the valve on the bore, two branches from the main: p_valve, p_pipes) start or end at the pipe.
 
 Half II, Doom's looks: data only, one module a look (tools/gfx_look25_<n>.py; gfx_look25_1.py is the model and says
 how to write another). module(n) gives look n (0: the plain level's own Doom look, map_opendoor.DOOMLOOK; a module
@@ -40,7 +43,8 @@ YELLOWED = (222, 204, 150)
 # =============================================================================================================
 # THE DOOM LOOKS
 # =============================================================================================================
-ROLES = ("wall", "trim", "jamb", "panel", "step", "floor", "ceil", "lamp", "notice", "pic64", "pic128")
+ROLES = ("wall", "trim", "jamb", "panel", "step", "floor", "ceil", "lamp", "notice", "pic64", "pic128", "pipe",
+         "pipeflat")
 
 
 class DoomLook:
@@ -61,6 +65,8 @@ class DoomLook:
         d.setdefault("notice", d["jamb"])
         d.setdefault("pic64", d["panel"])
         d.setdefault("pic128", d["wall"])
+        d.setdefault("pipe", d["trim"])
+        d.setdefault("pipeflat", d["ceil"])
         d.setdefault("pics", {})
         d.setdefault("things", ())
         return d
@@ -84,7 +90,7 @@ class PlainLook:
         floor = next(v for k, v in d.items() if str(k)[:1] == "F")
         ceil = next(v for k, v in d.items() if str(k)[:1] == "K")
         return dict(wall=wall, trim=wall, jamb=wall, panel=wall, step=wall, floor=floor, ceil=ceil, lamp=ceil,
-                    notice=wall, pic64=wall, pic128=wall, pics={}, things=())
+                    notice=wall, pic64=wall, pic128=wall, pipe=wall, pipeflat=ceil, pics={}, things=())
 
     def picture(self, name, kind, w):
         return self.region(name)["wall"]
@@ -732,38 +738,177 @@ def p_stencil(w, spec, time):
         dull(w, 0.15, 2680, 0.02, 0, F + 100, w.w, F + 30)
 
 
+def pipe_col(time):
+    """The duct's pipes: THEN painted (GB, as the valve's pipe was), NOW gone to rust."""
+    return GB if not now(time) else mix(GB, RUST, 0.45)
+
+
+def round_(t):
+    """A cylinder's shading across it, t 0..1 from its lit edge (the valve's pipe's)."""
+    return 0.55 + 0.75 * math.sin(math.pi * min(1.0, max(0.0, t)))
+
+
+def vcyl(w, c1, c2, ztop, zbot, col):
+    """An upright cylinder on a Wall: columns c1..c2, ztop down to zbot, shaded across."""
+    for c in range(int(c1), int(c2)):
+        w.rect(c, ztop, c + 1, zbot, shade(col, round_((c - c1 + 0.5) / (c2 - c1))))
+
+
 def p_pipes(w, spec, time):
+    """On the duct's east wall under the main (the picture's top is the main's underside, C): a branch dropping from
+    it down the wall, out of a tee. n 1: straight to the floor, a bracket half way, a foot; n 2: a gauge on a stub,
+    a stopcock, an elbow into the wall. NOW rusted, the stopcock's handle bare."""
     F, C = spec["F"], spec["C"]
-    for k, (cx, d) in enumerate(((18, 10), (44, 7))):
-        col = GB if k == 0 else ALU
-        if now(time):
-            col = mix(col, RUST, 0.45)
-        for c in range(cx - d, cx + d):
-            f = 0.55 + 0.75 * math.sin(math.pi * (c - cx + d) / (2 * d))
-            w.rect(c, C, c + 1, F, shade(col, f))
-        for z in range(F + 20, C, 40):                                # clamps
-            w.rect(cx - d - 2, z + 3, cx + d + 2, z, shade(ALU, 0.8))
-    w.text(f"P{spec['n']}", 4, F + 40, ORANGE if not now(time) else ORANGE_N, 1)
+    n = spec["n"]
+    col = pipe_col(time)
+    cx, d = (22, 6) if n == 1 else (30, 6)
+    dark = shade(ALU if not now(time) else ALU_N, 0.5)
+    contact(w, cx - d, C - 6, cx + d, F + 6 if n == 1 else C - 64, 0.35)
+    if n == 1:
+        vcyl(w, cx - d, cx + d, C - 6, F + 6, col)
+        w.rect(cx - d - 8, C - 40, cx + d + 8, C - 45, dark)          # the bracket: a strap, its arms bolted
+        w.rect(cx - d - 1, C - 40, cx + d + 1, C - 45, shade(dark, 1.3))
+        for c in (cx - d - 6, cx + d + 5):
+            w.disc(c, C - 42.5, 1.5, shade(dark, 1.8))
+        vcyl(w, cx - d - 3, cx + d + 3, F + 6, F, shade(col, 0.95))    # its foot on the floor
+        w.rect(cx - d - 3, F + 6, cx + d + 3, F + 5, shade(col, 0.5))
+    else:
+        vcyl(w, cx - d, cx + d, C - 6, C - 28, col)
+        w.rect(cx + d, C - 13, cx + d + 6, C - 16, shade(col, 0.8))   # a gauge on a stub
+        w.disc(cx + d + 12, C - 14, 7, dark)
+        w.disc(cx + d + 12, C - 14, 5.5, (236, 232, 218) if not now(time) else YELLOWED)
+        w.line(cx + d + 12, C - 14, cx + d + 15, C - 11, (30, 30, 34), 1)
+        w.at(cx + d + 9, C - 17, ORANGE if not now(time) else ORANGE_N)
+        vcyl(w, cx - d - 2, cx + d + 2, C - 28, C - 38, shade(col, 0.95))   # the stopcock, its handle across
+        w.rect(cx - d - 18, C - 32, cx - d - 2, C - 35, (200, 52, 36) if not now(time) else (110, 80, 66))
+        w.rect(cx - d - 3, C - 31, cx - d - 1, C - 36, dark)
+        zc = C - 62                                                   # the elbow, turning into the wall
+        w.disc(cx, zc - 1, d + 2.5, shade(dark, 0.8))                 # the wall's collar behind it
+        vcyl(w, cx - d, cx + d, C - 38, zc, col)
+        for c in range(cx - d, cx + d):                               # the bend: round, darker as it turns away
+            u = (c - cx + 0.5) / d
+            deep = int(round(d * math.sqrt(max(0.0, 1 - u * u))))
+            for k in range(deep):
+                w.at(c, zc - k, shade(col, round_((c - cx + d + 0.5) / (2 * d)) * (1 - 0.45 * k / max(1, deep))))
+    w.text(f"P{n}", 42 if n == 1 else 46, F + 60 if n == 1 else C - 34, ORANGE if not now(time) else ORANGE_N, 1)
+    w.rect(cx - d - 3, C, cx + d + 3, C - 6, shade(col, 1.05))      # the tee where it leaves the main
+    w.rect(cx - d - 3, C - 6, cx + d + 3, C - 7, shade(col, 0.5))
     if now(time):
-        dull(w, 0.2, 2690 + spec["n"], 0.08)
+        dull(w, 0.2, 2690 + n, 0.12, cx - d - 20, C, cx + d + 20, F)
+        r = random.Random(2692 + n)
+        for _ in range(3):                                            # rust run down the wall
+            c = cx + r.randrange(-d, d)
+            for z in range(C - 10, C - r.randrange(30, 70), -1):
+                w.at(c, z, RUST, 0.35)
 
 
 def p_valve(w, spec, time):
-    F, C = spec["F"], spec["C"]
-    zc = F + 56
-    col = GB if not now(time) else mix(GB, RUST, 0.45)
-    for z in range(zc - 9, zc + 9):                                   # the pipe across
-        f = 0.55 + 0.75 * math.sin(math.pi * (z - zc + 9) / 18)
-        w.rect(0, z + 1, w.w, z, shade(col, f))
-    w.rect(w.w // 2 - 6, zc + 14, w.w // 2 + 6, zc - 14, shade(ALU, 0.8))   # its body
+    """On the small bore (the picture's foot is its top, F): a valve, its body on the pipe in a collar, the bonnet,
+    the stem up to the hand wheel; NOW rusted, the wheel's paint gone."""
+    F = spec["F"]
+    cx = w.w // 2
+    col = pipe_col(time)
+    contact(w, cx - 10, F + 30, cx + 10, F, 0.3)
+    vcyl(w, cx - 12, cx + 12, F + 5, F, shade(col, 0.95))             # the collar on the pipe
+    w.rect(cx - 12, F + 5, cx + 12, F + 4, shade(col, 0.5))
+    vcyl(w, cx - 9, cx + 9, F + 20, F + 5, col)                       # the body
+    w.rect(cx - 11, F + 14, cx + 11, F + 11, shade(col, 0.75))       # its flange, bolted
+    for c in (cx - 9, cx - 3, cx + 3, cx + 8):
+        w.at(c, F + 13, shade(col, 1.4))
+    vcyl(w, cx - 5, cx + 5, F + 28, F + 20, shade(col, 0.9))         # the bonnet
+    vcyl(w, cx - 2, cx + 2, F + 52, F + 28, ALU if not now(time) else ALU_N)     # the stem
+    zc = F + 50
     wheel = ORANGE if not now(time) else (120, 76, 52)
-    w.ring(w.w // 2, zc + 26, 10, 13, wheel)
+    w.ring(cx, zc, 10, 13, wheel)
     for a in range(0, 360, 90):
         t = math.radians(a + 45)
-        w.line(w.w // 2, zc + 26, w.w // 2 + 11 * math.cos(t), zc + 26 + 11 * math.sin(t), wheel, 2)
-    w.disc(w.w // 2, zc + 26, 2.5, ALU)
+        w.line(cx, zc, cx + 11 * math.cos(t), zc + 11 * math.sin(t), wheel, 2)
+    w.disc(cx, zc, 2.5, ALU if not now(time) else ALU_N)
+    w.text("V7", 4, F + 76, ORANGE if not now(time) else ORANGE_N, 1)
     if now(time):
-        dull(w, 0.15, 2695, 0.1)
+        dull(w, 0.15, 2695, 0.12, cx - 16, F + 66, cx + 16, F)
+
+
+# =============================================================================================================
+# THE DUCT'S PIPES: real pipe runs (map_opendoor.Level.duct's sectors), their faces and flats (look25.PIPE_FACE,
+# PIPE_FLAT; THEN painted, NOW rusted). All laid by world position: a flange where y is 0 in its 64, at 32 the main's
+# bracket to the ceiling, the small bore's saddle; symmetric about both, as a texture laid by udmf's align must be.
+# =============================================================================================================
+PIPE_H = {"main": 24, "bore": 16}                 # the faces' heights
+PIPE_COLS = {"main": (40, 64), "bore": (0, 16)}   # the flats' columns the pipe shows in (world x 1128..1152, 1024..1040)
+FLANGE, RIMS, STRAP = (61, 62, 63, 0, 1, 2, 3), (60, 4), (31, 32, 33)
+
+
+def pipe_now(im, seed, top=True):
+    """NOW over a pipe's Img: rust in patches and runs, dust on its top."""
+    r = random.Random(seed)
+    for _ in range(14):
+        cx, cy, rr = r.randrange(im.w), r.randrange(im.h), r.uniform(1.5, 4.5)
+        for y in range(int(cy - rr), int(cy + rr) + 1):
+            for x in range(int(cx - rr), int(cx + rr) + 1):
+                if 0 <= y < im.h and (x - cx) ** 2 + (y - cy) ** 2 <= rr * rr:
+                    p = im.px[y * im.w + x % im.w]
+                    p[:3] = mix(p[:3], RUST, r.uniform(0.3, 0.6))
+    if top:
+        for y in range(min(3, im.h)):
+            for x in range(im.w):
+                p = im.px[y * im.w + x]
+                p[:3] = mix(p[:3], DUST, 0.35 - 0.1 * y)
+
+
+def pipe_face(kind, time):
+    """A pipe's side to the walk: 64 wide, PIPE_H[kind] high (the main's an upper face, the bore's a lower one),
+    shaded round, lit from above; the flange at x 0 (a collar, dark rims, a bolt), at 32 the main's bracket (a strap
+    up to the ceiling) or the bore's saddle (a strap, a block under it)."""
+    h = PIPE_H[kind]
+    col = pipe_col(time)
+    im = Img(64, h)
+    r = random.Random(2710 + h)
+    for y in range(h):
+        for x in range(64):
+            f = round_((y + 0.5) / h) * (1.12 if x in FLANGE else 1.0)
+            im.set(x, y, shade(col, f * r.uniform(0.97, 1.03)))
+    for x in RIMS:
+        for y in range(h):
+            im.set(x, y, shade(col, 0.45))
+    for y in (h // 3, 2 * h // 3):
+        im.set(0, y, shade(ALU, 0.45))
+    strap = shade(ALU if not now(time) else ALU_N, 0.55)
+    for x in STRAP:
+        for y in range(h):
+            im.set(x, y, shade(strap, round_((y + 0.5) / h)))
+    if kind == "bore":
+        im.rect(28, h - 4, 37, h, shade(strap, 0.7))
+    if now(time):
+        pipe_now(im, 2720 + h)
+    return im
+
+
+def pipe_flat(kind, time):
+    """A pipe seen from above (the bore's top) or below (the main's underside, darker): a flat, the pipe in the
+    columns PIPE_COLS[kind] shaded across, the flange in rows about 0, the bracket or saddle's strap at 32."""
+    c0, c1 = PIPE_COLS[kind]
+    col = pipe_col(time)
+    dim = 0.85 if kind == "main" else 1.0
+    im = Img(64, 64)
+    r = random.Random(2730 + c0)
+    for x in range(64):
+        t = (x - c0 + 0.5) / (c1 - c0) if c0 <= x < c1 else 0.5
+        for y in range(64):
+            f = round_(t) * dim * (1.12 if y in FLANGE else 1.0)
+            im.set(x, y, shade(col, f * r.uniform(0.97, 1.03)))
+    strap = shade(ALU if not now(time) else ALU_N, 0.55)
+    for x in range(64):
+        t = (x - c0 + 0.5) / (c1 - c0) if c0 <= x < c1 else 0.5
+        for y in RIMS:
+            im.set(x, y, shade(col, 0.45))
+        for y in STRAP:
+            im.set(x, y, shade(strap, round_(t)))
+    for x in (c0 + (c1 - c0) // 3, c0 + 2 * (c1 - c0) // 3):
+        im.set(x, 0, shade(ALU, 0.45))
+    if now(time):
+        pipe_now(im, 2740 + c0, top=False)
+    return im
 
 
 def p_notice(w, spec, time):
@@ -1093,4 +1238,12 @@ def make(out, L):
     for fr in sorted(L.sprites):
         im = SPRITES[look25.SPRITES[fr]]()
         put("sprites", f"AJ5Z{chr(65 + fr)}0", im.png(grab=(im.w // 2, im.h)))
-    print(f"MAP25's look: {len(L.pics)} pictures, {len(L.aliases)} aliases, {len(L.sprites)} sprites drawn")
+    for nm in sorted(L.pipes):
+        time = nm[-1]
+        for kind in ("main", "bore"):
+            if nm[:-1] == look25.PIPE_FACE[kind]:
+                put("textures", nm, pipe_face(kind, time).png())
+            elif nm[:-1] == look25.PIPE_FLAT[kind]:
+                put("flats", nm, pipe_flat(kind, time).png())
+    print(f"MAP25's look: {len(L.pics)} pictures, {len(L.aliases)} aliases, {len(L.sprites)} sprites, "
+          f"{len(L.pipes)} pipe faces and flats drawn")
