@@ -193,8 +193,10 @@ def _bays(S, X, a, b, out, spans, *, top, wall, faces, plinth=40, depth=24, id=N
 
 def _rim(S, X, box, face, top, spec, room):
     """A rim beyond a yard's wall (its floor 24 under the yard's sky, its own sky at `top`): the wall seen drawn
-    up to `top` without a new sector on the yard's side. Its mouth stops everything (nothing goes over: 24); it is
-    the place's own (YPLACE: where it meets a bay, no way out of the place)."""
+    up to `top` without a new sector on the yard's side. Its floor is 400 and more over every floor beside it (and
+    MAP33 has no jump), so its mouth only blocks monsters: a line that blocks players would narrow the walk's grid
+    (map_station.walk_lengths keeps 12 off such a line) and change --walk. It is the place's own (YPLACE: where it
+    meets a bay, no way out of the place)."""
     if not X.free(box, face, 0):
         _say("no rim at", box)
         return None
@@ -203,7 +205,7 @@ def _rim(S, X, box, face, top, spec, room):
                    id=S.YPLACE, d_group="yards", d_wall=spec, d_wallfrom=room)
     mouth = {"n": ((x1, y2), (x2, y2)), "s": ((x1, y1), (x2, y1)), "e": ((x2, y1), (x2, y2)),
              "w": ((x1, y1), (x1, y2))}[face]
-    S.m.line(*mouth, blocking=True, blockmonsters=True)
+    S.m.line(*mouth, blockmonsters=True)
     X.niches += 1
     return s
 
