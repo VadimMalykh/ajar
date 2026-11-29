@@ -213,7 +213,8 @@ rail(((0, 128), (0, 384)), ((0, 512), (0, 768)))
 recess((-256, 768), (-192, 768), (0, 1), GODS, far_id(YELLOW), 101, far_colour=YELLOW, color=GOLD)
 # the lighting booth behind them: shut, with YELLOW hanging in its frame. Its
 # door to the gods is bolted inside; a window shows what is in there
-BOOTH = dict(floor=GODS, ceil=GODS + 112, light=200, wall=BOOTHW, color=GOLD, ctex=LOWC)
+# (152, was 200: dim enough for old YELLOW's glow to show; Vadim, 2026-11-29)
+BOOTH = dict(floor=GODS, ceil=GODS + 112, light=152, wall=BOOTHW, color=GOLD, ctex=LOWC)
 m.sector(rect(-720, 320, -672, 576), **BOOTH)
 m.sector(rect(-672, 320, -464, 576), **BOOTH)
 ajarmap.unbolt(m, (-672, 320), (-672, 576), GATE_BOOTH)
