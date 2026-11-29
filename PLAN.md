@@ -25999,3 +25999,66 @@ night room (its rose tint by the copy's tiles, the join of the passage's walls t
 passage), the grates' sound and look, the words, and the secret way out walked into. MODE=7 says the steps do not
 show from the poolside; it is not a look by eye. The steps make the copy no longer a perfect mirror of the room from
 inside the copy (view 22): a player who swims in and turns round sees steps where the room has none.
+
+## MAP33: the detail pass (2026-11-29; built, not played by hand)
+
+> Vadim, 2026-11-29, with a screenshot of the coal yard: "Map33 - we need much more details here, let's work
+> more on decoration. It sill looks more like draft"
+
+Decided by Claude (Fable), built by three workers on Opus in the task `map33-detail` (one for the mechanism,
+every corridor and part 1; then one each for part 2 and part 3 at the same time). The look (the mix of
+"Look: MAP33, the power station") stays; what was missing was geometry. That section's "nothing moves" rule and
+its "real shapes are a task of its own" are answered here.
+
+**The rule: nothing that plays moves.** No new solid, step or height on a floor that is stood on; every
+thing, line special, sector tag and floor height as before. Detail goes on the walls (recessed behind the old wall
+line, sill 32 or more up, only where the plan behind is free), overhead (lowered ceiling pieces keep 176 clear in
+rooms, 104 in corridors; solids overhead are 3D floors with 288 under them), in the floor as flats at the same
+height, beyond and above the walls, and as sprites that are not solid (AjarDecor33, 20235,
+`src/zscript/decor33.zs`). The one new solid: a plinth ring 16 wide round the chimney's foot.
+`tools/detail33_compare.py build/plain.pk3 build/detail.pk3` proves it (the whole level: 702 things the same and
+71 sprites after them; the 16 lines with specials the same and 9 Sector_Set3dFloor; on a grid of 16, 83224
+points with the same tag, special and floor, 6252 under a lower ceiling within the rule, 531 under a raised sky,
+375 inside a heap's first tier, 92 on the chimney's ring). The walk lengths are unchanged.
+
+**The switch.** `AJAR_DETAIL=0` builds the level as before, MAP33's TEXTMAP byte for byte; `AJAR_POWER=0` turns
+the detail off too. Hazard stripes are white on black (yellow is part 1's colour).
+
+**The skyline** (what the engine draws, found by experiment):
+- A *lift strip*: 8 wide at a wall's foot, the same floor, tag and flat, a higher sky ceiling: the wall before it
+  is drawn up to that sky. So a yard's walls step between 448 and 640, and the chimney (its ring's sky at 1100)
+  and the cooling tower's shell (1100, all round but over the outfall and the exit) rise as they should.
+- A *rim* beyond a wall for shapes that stand free (the coal yard's silos and hopper tower, the switchyard's
+  pylons, the middle yard's ledges' walls): GZDoom draws a step up no higher than the ceiling of the sector
+  before it, so the rim's sky is high in a band from the wall to the shapes. A masked mid texture is not drawn
+  over a lower sky (the pylons are the painted side of a raised strip). Rim mouths block monsters only (a
+  blocking line moved the walk grid).
+
+**What each place got** (`tools/detail33.py` the vocabulary and hooks, `detail33_p1.py`, `_p2.py`, `_p3.py` the
+places, `gfx_detail33*.py` the art in each look; a place is added by `PLACES`, `AFTER`, `DRESS` in a part's file):
+- Every corridor: ceiling ribs, a pipe run, bulkhead lamp niches, a floor runner.
+- Part 1. Gatehouse: coffered ceiling, terrazzo border, key cabinet, time clock, radiators. Coal yard: heaps in
+  finer tiers, the stepped walls with the boiler house and the chimney over them, bays, a rail gate and two
+  tracks, a conveyor gallery over the bunker, floodlights, silos and a hopper tower beyond the north wall.
+  Boiler house: roof trusses with lamps, tall lit windows, flue ducts, gauge boards, floor plates. Ash tunnel,
+  cache, pump room (pipes overhead, drains, valves). Stack court: the chimney, a flue bridge, bays.
+- Part 2. Boxes 2 and 3, the gallery (beams, coffers, lockers and radiators), the workshop (a north-light roof,
+  a lineshaft with belts to the lathes, racks, plates), the armoury, the yard in the middle (stepped walls, a
+  pipe bridge, pads, gutters, floodlights), the mezzanine, the turbine hall (trusses, crane rails, a crane
+  girder with crab and hook, windows over the gantry, chequer plate, trench covers).
+- Part 3. Cable tunnel, the switchyard (catenary wires, two portal beams, bushings, gravel beds, trench covers,
+  bays, pylons beyond the south wall), the relay room (racks, a cable duct, floor tiles), the pond (the tower's
+  shell over its east wall, a pump house, pipe mouths, planks, reeds), the cooling tower (shell to 1100, a ring
+  beam, a spray main, a ladder), the duct, and the last hall (trusses, busbars, tall windows, all at 300 and
+  higher; nothing on its floor).
+
+**Left out.** Wires in part 1; the coal banks as mounds (only the heaps); bays where a room lies 16 behind the
+wall (the coal yard's south wall, R's south wall); a second pipe bridge over the middle yard's ledges (their
+sectors may not be split). Known: the heaps still read as stacked slabs; the spray main hangs with no supports;
+a faint edge of the pylons' strip shows against the sky.
+
+**Runs** (quick builds in the worktree): mapcheck 2583 sectors, 773 things, 288 monsters, 3 secrets, 0 problems;
+thingcheck, itemcheck 0; `MAP=MAP33 MODE=1` 342 passed, `2` 49, `4` 183, none failed, as before the pass;
+`MODE=3` 351 against 355 and none failed: the boiler house's fight in go 1 starts 6 tics later and is sampled
+twice, not three times (`boilerAsItWas`, `boilerRealUnseen` print once per sample); which piece shifts it was
+not found. The tour (`MODE=5`) has 51 views (35 as before, 16 new at the end); `tools/board33_shots.sh 5 <pk3>`.

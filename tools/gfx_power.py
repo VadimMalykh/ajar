@@ -278,6 +278,16 @@ DIGITS.update({":": ("00000", "00100", "00000", "00100", "00000"),
                "Q": ("01110", "10001", "10101", "10010", "01101"),
                "/": ("00001", "00010", "00100", "01000", "10000")})
 
+# MAP33's detail pass (tools/detail33.py): its slots, painted for every look by tools/gfx_detail33.py unless a look
+# module paints them itself
+import gfx_detail33                                     # noqa: E402
+for _k, _v in gfx_detail33.SLOTS.items():
+    assert _k not in SLOTS, _k
+    SLOTS[_k] = _v
+for _k, _v in gfx_detail33.FLATS.items():
+    assert _k not in FLATS, _k
+    FLATS[_k] = _v
+
 
 # === the dispatcher =========================================================================================
 def module(n):
@@ -294,7 +304,8 @@ def wall_image(look, spec, w=None, H=None, z0=None, shift=0):
     """The wall texture of `spec` (its slot and parameters), or a piece of it w wide for a picture."""
     W = spec["W"]
     out = Wall(w or W, H or spec["H"], spec["z0"] if z0 is None else z0, shift, W)
-    look.WALLS[spec["slot"]](out, **spec["params"])
+    slot = spec["slot"]
+    (look.WALLS.get(slot) or gfx_detail33.painter(look, slot))(out, **spec["params"])
     return out
 
 
@@ -336,5 +347,7 @@ def make(out, S):
             put("textures", nm, picture(mod(spec["look"]), dict(spec, **spec["params"]),
                                         mod(b["look"]) if b else None).im)
     for lk, slot in sorted(L.flats):
-        put("flats", f"AJP{lk}{slot}", mod(lk).FLATS[slot]())
+        put("flats", f"AJP{lk}{slot}", (mod(lk).FLATS.get(slot) or gfx_detail33.flat_painter(mod(lk), slot))())
+    if getattr(S, "DETAIL", None):                  # the detail's sprites (src/zscript/decor33.zs)
+        gfx_detail33.sprites(out)
     put("textures", f"AJP{L.sky}SKY", mod(L.sky).sky())
