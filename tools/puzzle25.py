@@ -362,6 +362,7 @@ def steps(say=print):
     key(s, "red skull")
     go(s, "H")
     note("5  RED hung THEN in E1's 115: old RED NOW onto its far side in H, E1 taken; in from H: the red skull")
+    note(theatre_trip(s))                # 5b: YELLOW to the theatre (hands empty: from step 6 on BLUE is in hand)
     # 6. BLUE: the stores taken, their Doom door (red skull), the closet
     nokey = s.copy()
     nokey.keys.discard("red skull")
@@ -556,6 +557,102 @@ def red_needed():
                + " (each after the blue card)"]
 
 
+# --- YELLOW's trip to the theatre (2026-11-30; tools/map_opendoor_theatre.py, PLAN.md "MAP25, second version, part A")
+# THEN only, and a world of its own: no door but YELLOW is ever there (line 6 takes empty hands alone, both ways), and
+# YELLOW never leaves it (no other way out; a door does not go through its own far side). So the theatre is a small
+# graph beside the Institute's, joined to it at T_HALL (the hall's front door THEN, the forecourt) by the bus. Places:
+# INST (the Institute THEN), FRONT (the theatre's stop, foyer, stalls, pit), HIGH (the lighting man's stair's head,
+# the bridge, its landing, the catwalk), BOOTH, GODS (YELLOW's far side). YELLOW: "lean" (in the foyer), "carried", or
+# hung in a frame of the theatre's (TH_FRAMES); a state is (the player's place, YELLOW).
+TH_FRAMES = {141: "FRONT", 144: "FRONT", 145: "BOOTH"}       # the foyer's, the stalls', the booth's
+TH_BOOTH = 145
+TH_WALKS = [("FRONT", "HIGH", "the lighting man's stair"), ("HIGH", "FRONT", "the stair down"),
+            ("HIGH", "BOOTH", "the catwalk's drop"), ("HIGH", "GODS", "the landing's drop"),
+            ("BOOTH", "GODS", "the booth's door, opened from inside"), ("GODS", "FRONT", "the gods' drop to the stalls")]
+TH_START, TH_GOAL = ("INST", "lean"), ("INST", TH_BOOTH)
+
+
+def th_moves(st):
+    """(next state, what is done) from state st."""
+    at, y = st
+    out = [((q, y), why) for p, q, why in TH_WALKS if p == at]
+    if y != "carried":                                           # line 6: empty hands only
+        out += [(({"INST": "FRONT", "FRONT": "INST"}[at], y), "line 6")] if at in ("INST", "FRONT") else []
+    if isinstance(y, int):                                       # through YELLOW hung, both ways
+        if at == TH_FRAMES[y]:
+            out += [(("GODS", y), "through YELLOW"), ((at, "carried"), "YELLOW taken down")]
+        if at == "GODS":
+            out.append(((TH_FRAMES[y], y), "back through YELLOW"))
+    if y == "lean" and at == "FRONT":
+        out.append(((at, "carried"), "YELLOW taken"))
+    if y == "carried":
+        out += [((at, f), f"YELLOW hung in {f}") for f, p in TH_FRAMES.items() if p == at]
+    return out
+
+
+def th_reach(st):
+    seen, todo = {st}, [st]
+    while todo:
+        for nxt, why in th_moves(todo.pop()):
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    return seen
+
+
+def th_shortest():
+    prev, todo = {TH_START: None}, [TH_START]
+    while todo:
+        st = todo.pop(0)
+        if st == TH_GOAL:
+            break
+        for nxt, why in th_moves(st):
+            if nxt not in prev:
+                prev[nxt] = (st, why)
+                todo.append(nxt)
+    path, st = [], TH_GOAL
+    while prev[st]:
+        st, why = prev[st]
+        path.append(why)
+    return path[::-1]
+
+
+def theatre_trip(s):
+    """Step 5b of the way through: the Institute's side of the trip (the hands empty, the hall's front door THEN
+    reached), and the trip in the theatre's graph; the line for steps()."""
+    assert not any(w[0] == "carried" for w in s.doors.values()), "a door in hand: the bus does not take it"
+    assert "T_HALL" in s.reach(), "THEN's hall (its front door, line 6) is not reached"
+    path = th_shortest()
+    assert path and TH_GOAL in th_reach(TH_START)
+    return (f"5b YELLOW to the theatre THEN, hands empty: the hall's front door, line 6, YELLOW from the foyer, the "
+            f"stair, the bridge, the catwalk's drop into the booth, YELLOW hung in {TH_BOOTH}, out through it into the "
+            f"gods, their drop, line 6 home ({len(path)} moves; the Institute as it was)")
+
+
+def theatre_check():
+    """Every state of the theatre's graph reached from the start: the player gets back to the stop and home, YELLOW
+    is fetched, the goal (YELLOW in the booth's frame, the player at the Institute) is reached; YELLOW comes into the
+    booth in hand only by the catwalk's drop."""
+    states = th_reach(TH_START)
+    into = set()
+    for st in states:
+        reach = th_reach(st)
+        assert any(p == "FRONT" for p, y in reach), f"{st}: the stop is not got back to"
+        assert any(p == "INST" for p, y in reach), f"{st}: the Institute is not got back to"
+        assert any(y == "carried" for p, y in reach), f"{st}: YELLOW is not fetched"
+        assert TH_GOAL in reach, f"{st}: YELLOW is never hung in the booth with the player home"
+        for nxt, why in th_moves(st):
+            if nxt[0] == "BOOTH" and st[0] != "BOOTH" and nxt[1] == "carried":
+                into.add((st[0], why))
+    assert {p for p, why in into} == {"HIGH"}, into
+    hung = sorted({y for p, y in states if isinstance(y, int)})
+    return [f"YELLOW's trip (THEN; the theatre a graph of its own, joined to THEN's hall by line 6, empty hands "
+            f"only): {len(states)} states from the start; from each the stop and the Institute are got back to, "
+            f"YELLOW fetched, YELLOW hung in {TH_BOOTH} with the player home; YELLOW hangs in "
+            + ", ".join(map(str, hung)) + "; into the booth with YELLOW in hand only by "
+            + ", ".join(sorted(why for p, why in into)) + f"; the shortest trip {len(th_shortest())} moves"]
+
+
 def check(say=lambda s: None):
     """The build's check (tools/map_opendoor.py runs it): lines to print. Stops the build if anything fails."""
     s, lines = steps(say)
@@ -569,6 +666,7 @@ def check(say=lambda s: None):
     out.append("        not reached on foot NOW, in how many states: " + ", ".join(f"{k} {v}" for k, v in sorted(seen.items())))
     out += ["    " + line for line in no_shorter()]
     out += ["    " + line for line in red_needed()[1]]
+    out += ["    " + line for line in theatre_check()]
     return out
 
 

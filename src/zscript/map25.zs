@@ -15,6 +15,8 @@
 //   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
 //   8 the fire doors shown and heard: hung open at both times, the release buttons THEN and dead NOW, their lamps,
 //     the sounds by count (leak.zs FireSounds; -nosound), Doom's own door NOW
+//   9 YELLOW's trip to the theatre THEN, by line 6 (theatre25.zs AjarTheatreTrip)
+//  10 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_10.cfg)
 
 class OpenDoorTest : EventHandler
 {
@@ -151,10 +153,11 @@ class OpenDoorTest : EventHandler
 		else if (mode == 2) Law(mo);
 		else if (mode == 3) Cannot(mo);
 		else if (mode == 4) Seam(mo);
-		else if (mode == 5) Views(mo);
+		else if (mode == 5 || mode == 10) Views(mo);
 		else if (mode == 6) DoomMusic(mo);
 		else if (mode == 7) SaveLoad(mo);
 		else if (mode == 8) FireDoorsShown(mo);
+		else if (mode == 9) AjarTheatreTrip.Run(self, mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -768,6 +771,12 @@ class OpenDoorTest : EventHandler
 	//           yard; 179-180 out of B's by D3 north-west: the north yard's low walls with the sky over them; 181-182
 	//           the north yard south-west; 183-185 out of C's north windows into the yard between its offices (THEN,
 	//           NOW untaken, NOW taken); 186-187 the same, slant north-west
+	//   theatre (YELLOW's trip, 2026-11-30: after the yards'; MODE=10 shows these alone) THEN: 188 the lodge's loans
+	//           book; 189 out of the hall's front door, the forecourt and the bus; 190 the stop's plate; 191-192 the
+	//           hall's front door NOW (untaken, taken); 193 the theatre's stop; 194 the theatre's front; 195 the foyer,
+	//           YELLOW and its docket; 196 the lighting man's stair; 197 the bridge; 198 the catwalk's drop; THEN with
+	//           YELLOW hung in the booth's frame (THEATRE_HUNG, shot last): 199 the booth; 200 the gods, YELLOW's far
+	//           side open; 201 the booth's door from the gods
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -858,11 +867,29 @@ class OpenDoorTest : EventHandler
 		-1150, -4500, 150, -10, 3,   // B west by D3, north-west: the north yard's low walls west and north, sky over
 		-1160, -4432, 200, -8, 3,    // B west, slant south-west: the north yard, B's second west office's side
 		-688, -4250, 90, 0, 7,       // C north: the yard between C's two north offices, its paving, the low wall
-		-560, -4300, 115, -10, 3     // C north, slant north-west: the same, the west office's side, the low wall
+		-560, -4300, 115, -10, 3,    // C north, slant north-west: the same, the west office's side, the low wall
+		// YELLOW's trip to the theatre (2026-11-30, theatre25.zs; after the yards'; THEATRE_V the first): THEN but the
+		// hall's door; the theatre is MAP03 + (10240, 0), so x here is MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with
+		// YELLOW hung in the booth's frame (it stays there)
+		-256, -7080, 270, 0, 1,      // the lodge: the loans book's page
+		-1200, -7470, 270, -4, 1,    // out of the hall's front door: the forecourt, the bus at line 6's stop
+		-1504, -7740, 90, -14, 1,     // the forecourt: the stop's plate on the wall, the front door
+		-1200, -7300, 270, 0, 6,     // the hall's front door NOW, nailed shut (untaken, taken)
+		3996, 1760, 90, 0, 1,        // the theatre's stop: the bus
+		4224, 1990, 270, 0, 1,       // the theatre's front from its stop
+		3676, 1520, 135, 0, 1,       // the foyer: YELLOW by the box office, its docket
+		5296, 720, 270, -20, 1,      // the lighting man's stair from its foot
+		5306, -48, 180, 0, 1,        // the bridge from the stair's head
+		3568, 150, 90, 15, 1,        // the catwalk: the drop into the booth
+		3576, 448, 180, 0, 2048,     // the booth from inside: YELLOW hung in its frame
+		3872, 560, 90, 0, 2048,      // the gods: YELLOW's far side open
+		3796, 448, 180, 0, 2048      // the gods: the booth's door, its window
 	};
 	const THEN_SHUT = 1024;
+	const THEATRE_HUNG = 2048;
+	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-201; MODE=10 shows from there)
 	static const int FIRES[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
-	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut" };
+	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut", "THEN YELLOW hung" };
 	AjarTourCam25 tourCam;
 	void TourState(int st, int far)
 	{
@@ -873,23 +900,28 @@ class OpenDoorTest : EventHandler
 		}
 		lk.forced = st == 2 ? 0x7FFFFFE : st == 3 ? 1 << far : 0;
 		Settle();
+		if (st == 5) AjarTheatre.TourHang();
 	}
+	int ViewBit(int st) { return st == 4 ? THEN_SHUT : st == 5 ? THEATRE_HUNG : 1 << st; }
 	void Views(Actor mo)
 	{
 		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
 		if (tic == 18) Console.MidPrint(smallfont, "");
 		if (tic < 20 || (tic - 20) % 70) return;
 		int i = (tic - 20) / 70, k = 0;
+		if (CVar.GetCVar("ajar_autotest").GetInt() == 10)         // the theatre's alone: from THEATRE_V on
+			for (int v = 0; v < THEATRE_V; v++)
+				for (int st = 0; st < 6; st++) if (int(PLACES5[v * 5 + 4]) & ViewBit(st)) i++;
 		for (int v = 0; v * 5 < PLACES5.Size(); v++)
 		{
 			int mask = int(PLACES5[v * 5 + 4]);
-			for (int st = 0; st < 5; st++)
+			for (int st = 0; st < 6; st++)
 			{
-				if (!(mask & (st == 4 ? THEN_SHUT : 1 << st))) continue;
+				if (!(mask & ViewBit(st))) continue;
 				k++;
 				if (k - 1 != i) continue;
 				TourState(st, (mask >> 4) & 63);
-				double x = PLACES5[v * 5] + (st == 0 || st == 4 ? OFF : 0), y = PLACES5[v * 5 + 1];
+				double x = PLACES5[v * 5] + (st == 0 || st >= 4 ? OFF : 0), y = PLACES5[v * 5 + 1];
 				if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
 				tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
 				tourCam.angle = PLACES5[v * 5 + 2];

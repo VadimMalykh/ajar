@@ -1280,6 +1280,8 @@ def build(classic=False):
     """The level (Level: its map .m); classic: no stand-in for Entryway (tools/classic.py sews Entryway in)."""
     lv = Level(classic)
     lv.build()
+    import map_opendoor_theatre                       # THEN: YELLOW's trip to the theatre (line 6, MAP03's part)
+    map_opendoor_theatre.build(lv)
     lv.things()
     lv.notice_looks()
     lv.tenants()
@@ -1296,6 +1298,7 @@ def build(classic=False):
 _lv = build()
 m = _lv.m
 MEASURE = P.check() + _lv.budgeted
+MEASURE += __import__("map_opendoor_theatre").measure(_lv)
 _odd = {n: h for n, h in _lv.hangs.items() if h != HANG and n not in P.SHUT}
 MEASURE.append(f"    MAP25 fire doors: {len(_lv.buttons)} release buttons on {len({b[0] for b in _lv.buttons})} doors; "
                f"open THEN a leaf hangs {HANG} into the opening but at " + ", ".join(f"{n} {h}" for n, h in _odd.items())

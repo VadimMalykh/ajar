@@ -512,6 +512,13 @@ DoomEdNums
 	20235 = AjarDecor33               // floodlights, hanging lamps, valve wheels (painted by tools/gfx_detail33.py)
 }
 
+// MAP25's theatre THEN (tools/map_opendoor_theatre.py, src/zscript/theatre25.zs): the watcher of the booth's frame
+// (args[0] 0) and the bolt's voice on the booth's door (1)
+DoomEdNums
+{
+	20236 = AjarTheatre
+}
+
 // The second secret level (tools/map_secret2.py), from MAP15's secret way
 // out: five rooms where earlier selves work with you (rebuilt 2026-11-20; the
 // first build is the lab SHIFT). Its way out leads on to MAP16, as MAP15's
