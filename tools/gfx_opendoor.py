@@ -4,9 +4,15 @@ card on the wall: FIRE DOOR / KEEP SHUT, with the name of what lies beyond where
 where the piece starts in its 64). NOW in look 3, THEN in look 2; NOW taken, the card goes with the wall (the
 region's look names Doom's wall for it).
 
+And the court's (map_opendoor.court; never anyone's but the institute's): its paving (AJ5CF2 THEN, AJ5CF3 NOW) and
+the brick of the blocks round it (AJ5CW2, AJ5CW3, 64 by 128). THEN a fine day: pale slabs swept, clean brick with
+white joints; NOW grey and cracked, moss in the joints, the brick sooty and streaked under the windows.
+
 The duct's own (map_opendoor.Level.duct, which wears MAP11's pump room): its stairwells' wall, 256 high (DUCT_TALL,
 duct_tall), and NOW a dead lamp (DUCT_DEAD, duct_dead_lamp). The pipes' paint is the look's (tools/gfx_look25.py)."""
+import random
 import gfx_institute as GI
+from gfx import Img, shade
 from gfx_lefthanging import words
 
 
@@ -30,6 +36,68 @@ def notice(look, part, shift, label):
         words(im, s, 32 - w // 2, y, c)
         y += 10
     im.disc(32, y1 - 0.5, 1.5, (80, 80, 84))
+    return im
+
+
+def paving(now):
+    """64 by 64: four slabs of 32, staggered by half a slab every other row."""
+    rnd = random.Random(25 + now)
+    base = (150, 148, 140) if now else (204, 200, 186)
+    joint = (72, 82, 52) if now else (150, 146, 134)
+    im = Img(64, 64, base)
+    im.noise(7 if now else 4, 250 + now)
+    for row in range(2):
+        y0 = row * 32
+        im.rect(0, y0, 64, y0 + 2, joint)
+        for x in ((0, 32) if row == 0 else (16, 48)):
+            im.rect(x, y0, x + 2, y0 + 32, joint)
+        for k in range(2):                                           # each slab a little lighter or darker
+            x0 = (k * 32 + (16 if row else 0)) % 64
+            d = rnd.uniform(0.92, 1.06)
+            for y in range(y0 + 2, y0 + 32):
+                for x in range(x0 + 2, x0 + 32):
+                    p = im.px[y * 64 + x % 64]
+                    im.px[y * 64 + x % 64] = [max(0, min(255, int(v * d))) for v in p[:3]] + [255]
+    if now:                                                          # cracks, moss, a weed or two
+        for _ in range(5):
+            x, y = rnd.randrange(64), rnd.randrange(64)
+            for _ in range(rnd.randint(6, 14)):
+                im.set(x % 64, y % 64, (88, 86, 80))
+                x += rnd.choice((-1, 0, 1, 1))
+                y += rnd.choice((-1, 1, 1))
+        for _ in range(60):
+            x, y = rnd.randrange(64), rnd.choice((0, 1, 32, 33))
+            im.set(x, y, shade((70, 104, 48), rnd.uniform(0.8, 1.2)))
+        for _ in range(4):
+            x, y = rnd.randrange(64), rnd.choice((1, 33))
+            for k in range(3):
+                im.set(x + k - 1, y + 1 - abs(k - 1), (64, 120, 44))
+    return im
+
+
+def brick(now):
+    """64 by 128: courses of 8 (brick 7, joint 1), bricks 16 long, stretcher bond."""
+    rnd = random.Random(52 + now)
+    red = (128, 82, 66) if now else (168, 92, 64)
+    joint = (96, 92, 84) if now else (226, 220, 204)
+    im = Img(64, 128, joint)
+    for course in range(16):
+        y0 = course * 8
+        off = 8 if course % 2 else 0
+        for k in range(5):
+            x0 = k * 16 - off
+            c = shade(red, rnd.uniform(0.86, 1.1))
+            for y in range(y0, y0 + 7):
+                for x in range(max(0, x0), min(64, x0 + 15)):
+                    im.set(x, y, shade(c, rnd.uniform(0.95, 1.04)))
+    if now:                                                          # soot and rain streaks
+        for x in range(64):
+            if rnd.random() < 0.35:
+                top, d = rnd.randrange(128), rnd.uniform(0.6, 0.85)
+                for y in range(top, min(128, top + rnd.randint(20, 70))):
+                    p = im.px[y * 64 + x]
+                    im.px[y * 64 + x] = [int(v * d) for v in p[:3]] + [255]
+        im.noise(6, 77)
     return im
 
 
@@ -60,6 +128,10 @@ def duct_dead_lamp():
 
 
 def make(out):
+    for now in (0, 1):
+        n = 3 if now else 2
+        out[f"flats/AJ5CF{n}.png"] = paving(now).png()
+        out[f"textures/AJ5CW{n}.png"] = brick(now).png()
     import map_opendoor
     for name, (look, part, shift, label) in map_opendoor.NOTICES.items():
         out[f"textures/{name}.png"] = notice(look, part, shift, label).png()
