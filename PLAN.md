@@ -26109,3 +26109,58 @@ each (the one SLOT note). Against main's package: only MAP25, map25.zs and the n
 0 failed; MODE=3 20, 0 failed; MODE=4 16, 0 failed; MAP=LEAK MODE=1 25, 0 failed. MODE=1 needs a longer TIMEOUT
 than smoke.sh's 170 (it was cut off at t=1820 by the default). MODE=5: 133 views; the wells' views looked at: the
 wells' brick and paving and their inner corners through the glass, no sky to the horizon.
+
+## MAP25: the stairs' walls (2026-11-29)
+
+Same task (`map25-lightwell`), from three of Vadim's shots.
+
+**What was wrong.** MAP11's wall pictures are 256 high and drawn from the ceiling; a room of 192 shows the top 192
+(the wing's LA: THEN its cap, the tiles, the rail at the floor; NOW the plain upper wall, a line, a dado of small
+tiles to the floor). A stair is taller (W3's and the north stair's ceiling is at 416, the steps' floors 16..256):
+- on a step's own wall (one-sided, from the ceiling) the picture ran on past its 256 and began again: its foot
+  (THEN the rail, the white under it and the skirting; NOW the skirting) stood mid-wall, the cap of the next copy
+  under it;
+- on the faces under W3's flight seen from the stair hall (x -32, each the lower face of a step, Doom's pegging: the
+  picture's top at the step's floor) the picture began at each step's own height: NOW the dado climbed in steps of
+  16 over a flat floor (shot 6), THEN the rail and the white under it did (shot 4);
+- the faces over a lower ceiling beside a stair (W3's side over the stair hall, the north stair's landing over the
+  lower flight) were laid from the lower ceiling: the picture's foot at 192, mid-wall (shot 5: the landing east).
+
+**What was built** (`tools/map_opendoor.py` `stair_wall`, `Level.stair_faces`; `tools/gfx_opendoor.py` `stair_wall`;
+`tools/look25.py`):
+- Each step's wall not 192 high (W3's 16 steps, the north stair's upper flight, its landing, and THEN its lower
+  flight, whose steps NOW are a flat floor) wears a picture of its own height, `AJSW<look><h>` (look 2 THEN, 3
+  NOW), laid from the ceiling: THEN the cap and the tiles on down from the ceiling (MAP11's five rows of tiles in
+  turn), so that the rows are level along the flight, and the rail at the step's floor; NOW MAP11's wall drawn 64
+  higher than the wall and its top part shown, as a room of 192 shows the top of 256: the plain wall takes the
+  height, the dado and skirting stand on the step (its tiles are 16, the steps 16: the rows run level). Its faces
+  over a lower ceiling beside it wear the same, upper-unpegged.
+- The faces under a flight seen from the room beside it (W3's from the stair hall), and a face higher than a step
+  (the north stair's landing over the lower flight NOW, 128), are lower-unpegged: laid from that room's ceiling as
+  its own wall is, so the wall under the stair is the stair hall's wall, level, its foot on the hall's floor.
+- At each time the wall follows that time's floor: NOW the lower flight is gone and its walls are the room's (192,
+  MAP11's own picture, level); THEN the stepped pictures. W3's steps taken are a nukage pit (their floors go to -16):
+  taken, every wall there is Doom's look (STARTAN-like, which repeats every 128 by design), laid from the same
+  ceiling as untaken.
+- NOW taken: the region's look names the new pictures too (`user_look`: map_opendoor adds them with DOOMLOOK's
+  wall, look25 sets the look's wall as for MAP11's). look25 lays no trims or panels on the stairs' walls now (they
+  are claimed by their line properties): pieces 573, 137, 143 became 570, 137, 142.
+- W3's landing and the north stair's head (160 high, each with its FIRST plate, which look25 paints on MAP11's own
+  wall) keep MAP11's wall: there the foot is out of sight as in any room under 192.
+- Sectors whose floor differs between NOW and THEN or untaken and taken: the north stair's lower flight (THEN
+  steps 112..0, NOW 0) and W3's steps (taken, the pit at -16). No other (the rest that move are ceilings: doors'
+  leaves and alcoves, the brass frame's cover).
+- The tour: views 133..147, each THEN, NOW untaken, NOW taken: W3's stair hall north along the flight's side (shot
+  4's and 6's place), W3's stair from its 6th step up, the north stair's landing east (shot 5's), the lower flight
+  from the wing west, the north stair's head down the upper flight.
+- Files: tools/map_opendoor.py, tools/gfx_opendoor.py, tools/look25.py, src/zscript/map25.zs,
+  tools/smoke_MAP25_5c.cfg, tools/board25_shots.sh, PLAN.md. Nothing in shared code (ajarthen, ajarmap, udmf).
+
+**Checks** (`AJAR_OUT=build/st.pk3`, light wells and stairs): the build ends `built`, the budget and monsters as
+before (x2.83, 2.27, 2.06, 2.06; 125, 187, 242, 242), MAP25 1516 sectors, pieces T 570 J 137 P 142. mapcheck,
+thingcheck, itemcheck, the look on and AJAR_LOOK25=0: 0 problems each (the SLOT note). look25_compare plain
+(`AJAR_QUICK=1 AJAR_LOOK25=0`) against the look, ajar.pk3's MAP25 and the classic: all the same. Against main's
+package: MAP25, map25.zs and the new AJ5WIN and AJSW textures. MODE=1 (TIMEOUT=900) 37 checks, 0 failed, level
+exited, and the same with CLASSIC none; MODE=2 18, MODE=3 20, MODE=4 16, 0 failed; LEAK 25, PIECE 12, 0 failed.
+The tour, 148 views, before and after (views 133..147): the rows level up the flights, the foot at each step THEN
+and the dado level NOW under W3's flight and on the lower flight, no mid-wall foot on the landing.

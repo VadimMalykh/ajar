@@ -27,7 +27,9 @@ to the sky (SKY_WINDOWS) are in the true outer walls alone, A's and B's west and
 are as tall as the opening. Beyond Entryway, north of its green corridor: the yellow door,
 DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken). The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
-in MAP11's pump room, with two pipe runs as sectors and its own light.
+in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
+landing) wear a wall picture of their own height each (stair_wall, Level.stair_faces): the head under the ceiling,
+the rows level along a flight, the foot at each step.
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
@@ -170,6 +172,16 @@ WELL_WINDOWS = [
     (P.B, (-1136, -5040), (-1136, -4976), (1, 0)), (P.B, (-1136, -4784), (-1136, -4720), (1, 0)),
     (P.B, (-1136, -4592), (-1136, -4528), (1, 0)), (P.B, (-1136, -4464), (-1136, -4400), (1, 0)),
 ]
+# the stairs' walls (2026-11-29): MAP11's wall picture is 256 high, drawn from the ceiling, and a room of 192 shows its
+# top 192 (the wing's LA: the head under the ceiling, the tiles, the rail at the foot). A stair's walls are up to 400
+# high over steps of 16: the picture ran on down them and began again, its foot mid-wall, at another height on each
+# step. Each step's wall (and the north stair's landing's) wears a picture of its own height (stair_wall(look, h),
+# tools/gfx_opendoor.py): the head under the ceiling, the tiles on down from it, level along the flight, the rail at
+# the step's floor (Level.stair_faces)
+def stair_wall(look, h):
+    return f"AJSW{look}{h:03d}"
+
+
 NIGHT = (192, 2016)                 # the night room's south-west corner (ajarmap.way_home: 320 by 256)
 BRASS_TAG = 499                     # (the night room's region tag: the stone over the brass frame)
 HELD_TID = 89                       # D9's AjarLeakHeld
@@ -345,6 +357,7 @@ class Level:
         self.t = Times(m, off=OFF, at=(-96, -4272), old=True)
         self.looks = {r: self.t.look(d) for r, d in DOOMLOOK.items()}
         self.notes = {}                                  # region -> the notices on its walls NOW (and their parts)
+        self.stair_steps, self.stair_rooms = set(), set()   # Level.stair_faces: the walls it lays; the stairs' pieces
         self.unnoticed = []                              # notices left out: (door, face, p, q, what the wall was)
 
     # --- helpers ----------------------------------------------------------------------------------------------------
@@ -642,27 +655,30 @@ class Level:
         self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
         # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
         # deep (its steps are the region's tag); its landing, DU1 into the gallery
-        self.area((x0, W3_FOOT, x1, W3_FOOT + 64), P.W3, "wing", step=128, lamps=False)        # the stair's foot
-        for i in range(16):
+        self.stair_rooms |= set(self.area((x0, W3_FOOT, x1, W3_FOOT + 64), P.W3, "wing", step=128, lamps=False))
+        for i in range(16):                                                                     # (the stair's foot)
             y = W3_FOOT + 64 + 32 * i
             z = 16 * (i + 1)
-            t.room((x0, y, x1, y + 32), floor=z, ceil=UCEIL, **STYLE["wing"],
+            self.stair_steps |= set(t.room((x0, y, x1, y + 32), floor=z, ceil=UCEIL, **STYLE["wing"],
                    now=dict(light=LIGHT["now"], id=REGION_TAG + P.W3,
                             raw=dict(self.leakraw(P.W3, damage=5), **heights(floors=(z, -16)),
                                      user_look=self.t.look(dict(DOOMLOOK[P.W3], **{FA: "NUKAGE1"})))),
-                   then=dict(light=LIGHT["then"]))
+                   then=dict(light=LIGHT["then"])))
         assert W3_FOOT + 64 + 32 * 16 == W3_LANDING[0]
-        self.area((x0, W3_LANDING[0], x1, W3_LANDING[1]), P.W3, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
+        self.stair_rooms |= set(self.area((x0, W3_LANDING[0], x1, W3_LANDING[1]), P.W3, "wing", floor=UP, ceil=UCEIL,
+                                          step=128, lamps=False))
         # the gallery: U1..U4 up the court's west side, fire doors between
         for k, r in enumerate((P.U1, P.U2, P.U3, P.U4)):
             self.area((x0, U_Y[2 * k], x1, U_Y[2 * k + 1]), r, "spine", floor=UP, ceil=UCEIL, step=128)
         # the north stair: DU2 from U4 to its head, its upper flight down north to a landing at 128, and its lower
         # flight east from the landing into the wing (THEN only: NOW the landing stands 128 over the floor)
         assert U_Y[-1] + 16 == NS_HEAD[0]
-        self.area((x0, NS_HEAD[0], x1, NS_HEAD[1]), P.NS, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
+        self.stair_rooms |= set(self.area((x0, NS_HEAD[0], x1, NS_HEAD[1]), P.NS, "wing", floor=UP, ceil=UCEIL,
+                                          step=128, lamps=False))
         for i in range(8):
             y = NS_HEAD[1] + 32 * i
-            self.area((x0, y, x1, y + 32), P.NS, "wing", floor=UP - 16 * (i + 1), ceil=UCEIL, step=128, lamps=False)
+            self.stair_steps |= set(self.area((x0, y, x1, y + 32), P.NS, "wing", floor=UP - 16 * (i + 1), ceil=UCEIL,
+                                              step=128, lamps=False))
         # their fire doors (the notices on the strip's west wall: the court's windows are on its east)
         self.fire("DU1", (x0, W3_LANDING[1]), (x1, W3_LANDING[1]), (0, 1), floor=UP, high=UCEIL - 4,
                   at=(-96, W3_LANDING[1] - 32), notes=("a", "a"))
@@ -672,13 +688,13 @@ class Level:
         self.fire("DU2", (x0, NS_HEAD[0]), (x1, NS_HEAD[0]), (0, -1), floor=UP, high=UCEIL - 4,
                   at=(-96, NS_HEAD[0] + 32), notes=("a", "a"))
         assert NS_HEAD[1] + 256 == NS_LANDING[0]
-        self.area((x0, NS_LANDING[0], x1, NS_LANDING[1]), P.NS, "wing", floor=128, ceil=UCEIL, step=128,
-                  lamps=False)
+        self.stair_steps |= set(self.area((x0, NS_LANDING[0], x1, NS_LANDING[1]), P.NS, "wing", floor=128,
+                                          ceil=UCEIL, step=128, lamps=False))
         for i in range(8):
             x = x1 + 32 * i
             z = 128 - 16 * (i + 1)
-            self.area((x, NS_LANDING[0], x + 32, NS_LANDING[1]), P.NS, "wing", floor=0, step=128, lamps=False,
-                      then=dict(floor=z))
+            self.stair_steps |= set(self.area((x, NS_LANDING[0], x + 32, NS_LANDING[1]), P.NS, "wing", floor=0,
+                                              step=128, lamps=False, then=dict(floor=z)))
         assert x1 + 256 == NS_BOXES[1][0]
         # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (Level.duct, from DUCT)
         self.duct()
@@ -718,6 +734,49 @@ class Level:
         for n, (x, y) in spots.items():
             t.region(n, x, y, source=n in P.SOURCES, tag=BRASS_TAG if n == P.NIGHT else REGION_TAG + n if n in tags else 0)
         t.limbo((1600, -7440, 2112, -6928), ceil=128, wall=CO, ftex=FC, ctex=KC)
+        self.stair_faces()
+
+    def stair_faces(self):
+        """The stairs' walls (stair_wall): every wall of a step (self.stair_steps: W3's 16, the north stair's upper
+        flight, its landing, its lower flight) not 192 high wears the picture of its own height, laid from the
+        ceiling: its one-sided walls (mid), and its face over a lower ceiling beside it (upper, upper-unpegged: W3's
+        side over the stair hall, the lower flight's start under the landing). The walls under a flight seen from the
+        room beside it (W3's from the stair hall), and a face higher than a step's (the north stair's landing over the
+        lower flight NOW, 128), are lower-unpegged, laid from that room's ceiling as its own wall is. (W3's landing and the north stair's head, 160 high and their pictures on them, keep MAP11's wall.) NOW's
+        pictures are the region's look's too (user_look: the look's wall taken)."""
+        m = self.m
+        edges = {}
+        for si, poly in enumerate(m._split()):
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                edges[(a, b)] = si
+        self.stair_tex = {}                                  # name -> the regions it is on NOW
+        for (a, b), si in sorted(edges.items()):
+            s, o = m.sectors[si], edges.get((b, a))
+            if si not in self.stair_steps:
+                continue
+            h, look = s["ceil"] - s["floor"], 3 if a[0] < 2976 else 2
+            name = s["wall"] if h == CEIL else stair_wall(look, h)
+            if o is None and h != CEIL:
+                m.line(a, b, mid=name)
+            elif o is not None and m.sectors[o]["ceil"] < s["ceil"]:
+                m.line(a, b, upper=name, dontpegtop=True)
+            else:
+                continue
+            if name != s["wall"]:
+                self.stair_tex.setdefault(name, set()).add(s["raw"].get("user_leak", 0) if look == 3 else 0)
+        for (a, b), si in edges.items():                     # (under a flight or a landing: its face toward a
+            o = edges.get((b, a))                            # room beside it, or any face higher than a step's)
+            if si in self.stair_steps and o is not None and m.sectors[o]["floor"] < m.sectors[si]["floor"] and (
+                    o not in self.stair_steps | self.stair_rooms or m.sectors[si]["floor"] - m.sectors[o]["floor"] > 24):
+                m.line(a, b, dontpegbottom=True)
+        m.align |= set(self.stair_tex)
+        for s in m.sectors:                                  # NOW taken: the look's wall
+            raw = s.get("raw") or {}
+            r = raw.get("user_leak")
+            if raw.get("user_look") and r in DOOMLOOK and LA in DOOMLOOK[r]:
+                extra = [f"{nm}={DOOMLOOK[r][LA]}" for nm, rs in sorted(self.stair_tex.items()) if r in rs]
+                if extra:
+                    raw["user_look"] += " " + " ".join(extra)
 
     def sky_window(self, region, a, b, out):
         """A window in the corridor's outer wall a-b (64), looking `out` at the sky (ajarmap.window's manner, at both

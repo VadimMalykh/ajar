@@ -482,6 +482,10 @@ class OpenDoorTest : EventHandler
 	//           north-east into well B's slot to its end under C (THEN, NOW untaken, NOW taken); 125-126 out of B's
 	//           window at y -4784..-4720 across the slot, up; 127-128 out of B's at y -5040..-4976 into the well's
 	//           wider part; 129-130 out of A's east window into well A; 131-132 a window to the sky in B's west wall
+	//   stairs  (the stairs' walls, 2026-11-29: after the wells') each THEN, NOW untaken, NOW taken: 133-135 W3's
+	//           stair hall north along the flight's side; 136-138 W3's stair from its 6th step, up; 139-141 the north
+	//           stair's landing east over the lower flight; 142-144 the lower flight from the wing, west; 145-147
+	//           the north stair's head north down the upper flight
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -550,7 +554,13 @@ class OpenDoorTest : EventHandler
 		-1160, -4752, 0, -20, 3,     // B east across the slot: E2's side of it, up to the sky
 		-1160, -5008, 0, -10, 3,     // B's southern window: well B's wider part south of E2
 		-1160, -5648, 0, -10, 3,     // A east: well A
-		-1136, -4496, 180, -14, 3    // B west: a window to the sky, its bars the opening's height
+		-1136, -4496, 180, -14, 3,   // B west: a window to the sky, its bars the opening's height
+		// the stairs' walls (2026-11-29: after the wells')
+		64, -4000, 104, 0, 7,        // W3's stair hall north along the flight's side (x -32): under the flight
+		-96, -3900, 90, -12, 7,      // W3's stair from its 6th step, up: its west wall, its side over the hall
+		-96, -1056, 0, -20, 7,       // the north stair's landing east, up: the lower flight under its wall
+		400, -1056, 180, 0, 7,       // the north stair's lower flight from the wing (THEN steps, NOW flat)
+		-96, -1450, 90, 6, 7         // the north stair's head north down the upper flight
 	};
 	static const int FIRES[] = { 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken" };

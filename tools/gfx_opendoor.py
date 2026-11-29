@@ -10,6 +10,9 @@ white joints; NOW grey and cracked, moss in the joints, the brick sooty and stre
 
 The windows to the sky's glazing bars (map_opendoor.SKY_BARS, sky_bars), as tall as their opening.
 
+The stairs' walls (map_opendoor.stair_wall, stair_wall): the wing's wall at the height of each step's wall, laid
+from the ceiling, its foot at the step (MAP11's 256 ran on down a stair's 400 and began again mid-wall).
+
 The duct's own (map_opendoor.Level.duct, which wears MAP11's pump room): its stairwells' wall, 256 high (DUCT_TALL,
 duct_tall), and NOW a dead lamp (DUCT_DEAD, duct_dead_lamp). The pipes' paint is the look's (tools/gfx_look25.py)."""
 import random
@@ -144,6 +147,26 @@ def sky_bars():
     return im
 
 
+def stair_wall(look, h):
+    """A stair's wall h high (map_opendoor.stair_wall, Level.stair_faces): the wing's wall (MAP11's LA) as a room of
+    that height would show it, laid from its ceiling. Look 2 (THEN): the head (rows 0..24 of MAP11's, the cap and a
+    part tile), the tiles on down (its five whole rows of 32 in turn, so that the rows are level from the ceiling
+    whatever the height), and its foot (rows 184..192: the rail and the white under it, what a room of 192 shows at
+    its floor). Look 3 (NOW): MAP11's wall drawn h + 64 high (its plain upper part takes the height) and its top h,
+    as a room of 192 shows the top 192 of 256: the tiles' dado follows the step (tiles of 16, steps of 16)."""
+    im = Img(64, h)
+    if look == 2:
+        base = GI.wall(2, "LA")
+        for r in range(h):
+            src = r if r < 24 else 184 + r - (h - 8) if r >= h - 8 else 24 + (r - 24) % 160
+            im.px[r * 64:(r + 1) * 64] = [list(p) for p in base.px[src * 64:(src + 1) * 64]]
+    else:
+        base = GI.wall(look, "LA", h + 64)
+        for r in range(h):
+            im.px[r * 64:(r + 1) * 64] = [list(p) for p in base.px[r * 64:(r + 1) * 64]]
+    return im
+
+
 def make(out):
     for now in (0, 1):
         n = 3 if now else 2
@@ -156,3 +179,5 @@ def make(out):
         out[f"textures/{name}.png"] = duct_tall(look).png()
     out[f"flats/{map_opendoor.DUCT_DEAD}.png"] = duct_dead_lamp().png()
     out[f"textures/{map_opendoor.SKY_BARS}.png"] = sky_bars().png()
+    for name in map_opendoor._lv.stair_tex:
+        out[f"textures/{name}.png"] = stair_wall(int(name[4]), int(name[5:])).png()
