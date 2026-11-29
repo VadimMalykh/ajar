@@ -326,7 +326,9 @@ class AjarFloatGate : Actor
 // with Thing_Activate(its tid). args[0] the tag of the weir's shutter, args[1] the line id of the plate (its
 // texture goes to the same name with D on the end, if there is one: the bolt drawn). Drawn once, the shutter
 // stays open for good, whatever the wheel does (AjarWaterHandler.Wheel). args[2] the sector tag of its lamp, if it
-// has one: bright while the shutter is held open (by the wheel or by the bolt), dim while it is not.
+// has one: bright while the shutter is held open (by the wheel or by the bolt), dim while it is not. args[3] the
+// sector tag of an inner gate, if it has one (MAP20's tunnel, 2026-11-29): shut until the bolt is drawn, then up
+// for good with the shutter.
 class AjarSluiceBolt : Actor
 {
 	bool drawn;
@@ -347,6 +349,29 @@ class AjarSluiceBolt : Actor
 	{
 		let wh = AjarWaterHandler.Get();
 		if (wh) wh.DrawBolt(self, activator);
+	}
+}
+
+// An inner gate (thing 20147, ajarwater.inner_gate; MAP20, 2026-11-29): the sectors tagged args[0] are a gate
+// that only a bolt (AjarSluiceBolt args[3]) raises. USEd by its face while it is shut, it says it has no handle.
+class AjarSluiceGate : Actor
+{
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOINTERACTION
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+
+	override void Activate(Actor activator)
+	{
+		let wh = AjarWaterHandler.Get();
+		if (!wh || !wh.h || AjarHandler.SectorOpen(args[0])) return;
+		wh.h.Say("A sluice gate. It has no handle on it.");
 	}
 }
 
@@ -538,7 +563,9 @@ class AjarWaterHandler : EventHandler
 		bt.drawn = true;
 		bt.drawnAt = level.maptime;
 		if (user) user.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.6);
-		if (h) h.Say("You wind the hand wheel round: the sluice is bolted open.\nIt stays open now, whatever the wheel does.");
+		if (h && bt.args[3])
+			h.Say("You wind the hand wheel round: the inner gate goes up,\nand the sluice is bolted open. Both stay so, whatever the wheel does.");
+		else if (h) h.Say("You wind the hand wheel round: the sluice is bolted open.\nIt stays open now, whatever the wheel does.");
 		// the plate: the same picture with the bolt drawn, if the look has one
 		let li = level.CreateLineIdIterator(bt.args[1]);
 		int l;
@@ -783,12 +810,13 @@ class AjarWaterHandler : EventHandler
 			while ((s = bl.Next()) >= 0) level.sectors[s].SetLightLevel(open ? 255 : 144);
 		}
 		let si = level.CreateSectorTagIterator(wr.ShutterTag());
-		while ((s = si.Next()) >= 0)
+		while ((s = si.Next()) >= 0) MoveShutter(level.sectors[s], open);
+		// an inner gate behind it (a bolt's args[3]): shut until the bolt is drawn, then up for good
+		for (int i = 0; i < bolts.Size(); i++)
 		{
-			Sector sec = level.sectors[s];
-			double fz = sec.floorplane.ZatPoint(sec.centerspot), cz = sec.ceilingplane.ZatPoint(sec.centerspot);
-			double want = open ? fz + SHUTTER_UP : fz;
-			if (abs(cz - want) > 0.01) sec.MoveCeiling(4, want, -1, want > cz ? 1 : -1, false);
+			if (!bolts[i] || bolts[i].args[0] != wr.ShutterTag() || !bolts[i].args[3]) continue;
+			let gi = level.CreateSectorTagIterator(bolts[i].args[3]);
+			while ((s = gi.Next()) >= 0) MoveShutter(level.sectors[s], bolts[i].drawn);
 		}
 		// the chute: wet and running while water goes down it
 		wr.scroll += min(wr.flow / 2048., 8);
@@ -800,6 +828,14 @@ class AjarWaterHandler : EventHandler
 			sec.SetYOffset(Sector.floor, wr.scroll);
 		}
 		PlayFountain(wr);
+	}
+
+	// a shutter (or an inner gate) a step on, up to SHUTTER_UP over its floor or down to it
+	void MoveShutter(Sector sec, bool open)
+	{
+		double fz = sec.floorplane.ZatPoint(sec.centerspot), cz = sec.ceilingplane.ZatPoint(sec.centerspot);
+		double want = open ? fz + SHUTTER_UP : fz;
+		if (abs(cz - want) > 0.01) sec.MoveCeiling(4, want, -1, want > cz ? 1 : -1, false);
 	}
 
 	// the surface where the basin's water is (under its floor when dry)

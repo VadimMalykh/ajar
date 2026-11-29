@@ -36,7 +36,10 @@ What is reflected, and how:
 
 The copy is put in whole (Map.chunks): it shares no vertex or line with the
 rest of `m`, so it is an island, joined to the rest only by portals (and
-it is not seen by tools/mapcheck.py, which reads Map.polys: check `src`).
+it is not seen by tools/mapcheck.py, which reads Map.polys: check `src`),
+unless `m.join(a, b)` names an edge where one of the copy's walls and one
+of `m`'s own meet, back to back: the two become one two-sided line (MAP20's
+secret night room, in `m`, at the end of the copy's passage).
 Only textures made by the build (tools/gfx*.py) can be flipped; a Doom
 texture stops the build (flip_all).
 """
@@ -110,6 +113,13 @@ def left_handed(dest, src, axis, at, shift, *, marker=True, hide=False):
                             **{f"skill{n}": True for n in range(1, 6)}, single=True, coop=True, dm=True))
     dest.chunks.append((nverts, nlines, nsides, nsectors, nthings))
     return box
+
+
+def hidden(dest, box):
+    """A marker (AjarLeftHanded, args[3] 1) that flips nothing and keeps the lines in `box` (x1, y1, x2, y2) off the
+    automap until a player stands in it, as left_handed(hide=True) keeps a copy's (MAP20's secret night room)."""
+    dest.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LEFTHANDED_T,
+               args=(int((box[2] - box[0]) / 2) + 1, int((box[3] - box[1]) / 2) + 1, 1, 1))
 
 
 def flip_all(out):

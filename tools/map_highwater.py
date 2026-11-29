@@ -22,12 +22,22 @@ Places (x east, y north; floor 0 is the baths' floor):
   the lower yard (0) and the upper yard (192), the lock K between them
     (stage 4; 131, 135 at its floor, 133 on a shelf at 88), the wheel house
     (stage 5; L at -96 with 107 and 109, U at 128 with 108, the spillway and
-    the wheel), the sluice, the tunnel (the sluice's bolt) and the machine
-    hall, and behind its Doom exit door the night room: the way out, built
-    with the Pair (two brass frames that take TEAL's leaves; PLAN.md, "MAP20:
-    the way out built with the Pair")
+    the wheel), the sluice, the tunnel (the sluice's bolt; the inner gate at
+    its east end, which the bolt raises) and the machine hall, and behind its
+    Doom exit door the night room: the way out, built with the Pair (two plain
+    brass frames that take any door, a grate before each; PLAN.md, "MAP20: the
+    way out built with the Pair" and "MAP20: the night room's frames are
+    plain, the grates, the inner gate")
   the reservoir (behind glass from the upper yard) and the outfall (from the
     lower yard): BLUE's and GREEN's far sides, not walked but through a door
+  the secret way out: behind the swimming bath's fourth pane the left-handed
+    bath (its copy, reflected: tools/lefthand.py), swum to with the bath at
+    the panes' sill and left at any level by its steps at that pane; its
+    door, a passage (the level's one secret), and the secret night room, a
+    second pair home in PINK's rose: both leaves of the Pair hung in its two
+    plain brass frames and its mouths end the level by Exit_Secret (PLAN.md,
+    "MAP20: the secret way out built by the player"). No line ends the level
+    at load: both ways out are built
 
 No solver PUZZLE: water levels are numbers, not places. Instead the measure
 (MEASURE, every build) runs the lab's rule of flow, written again here, to
@@ -71,15 +81,18 @@ FLOAT_MARK, FLOAT_SECONDS = 216, 2
 
 # === tags ========================================================================================
 TP, TC, TT, TK, TL, TU, TSB, TR, TO = 21, 22, 23, 24, 25, 26, 27, 28, 29     # basins
+TN = 31                 # ... the night room's grates (an outfall; 30 is the left-handed bath's, TSBL)
+TNS = 32                # ... the secret night room's grates (an outfall)
 PD_P, PD_E2, PD_CA, PD_CB, PD_T, PD_K = 41, 42, 43, 44, 45, 46                # pressure doors (sector tags)
 LAMP0 = 50              # + (pressure door tag - 40): its two lamps
 GD_TAG, GW_TAG, LEDGE_TAG, YARD_TAG, SLUICE, WLAMP, CHUTE = 61, 62, 63, 64, 65, 66, 67
+GATE_TAG = 68           # the tunnel's inner gate, which the sluice's bolt raises
 FOUNTAIN_TAG = W.FOUNTAIN + CHUTE        # the lower yard's fountain: dry at rest, plays while the wheel turns (water.zs)
 MAPSPOT = 9001
 NAMES = {TP: "P (the plunge hall)", TC: "C (the cooling hall)", TT: "T (the feed tank)", TK: "K (the lock)",
          TL: "L (the lower pool)", TU: "U (the upper pool)", TSB: "the swimming bath", TR: "the reservoir",
-         TO: "the outfall"}
-SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O"}
+         TO: "the outfall", TN: "the night room's grates", TNS: "the secret night room's grates"}
+SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O", TN: "N", TNS: "NS"}
 
 # === the look ======================================================================================
 # "Municipal" (PLAN.md, "Look: MAP20, Municipal"): a town waterworks and public baths of 1900-1930, drawn
@@ -365,12 +378,15 @@ area("cr0", CR0, 0)
 m.thing(224, 64, 1, angle=90)
 TAKEN.append((224, 64, 64))
 # --- the swimming bath, off it: the pool (the pit at -160, the shallow end at -96, steps up to the poolside)
-# and the secret way out (PLAN.md, "MAP20: the secret way out, as decided"): the fourth of the five panes in
-# the pit's far wall is not a mirror but a fixed line portal onto the left-handed bath, the bath built a
-# second time reflected in the panes' plane (tools/lefthand.py), whose water is kept at this one's (water.zs,
-# a FOLLOW basin) and which has one thing more: a door in the north wall by the shallow end, a passage, a
-# secret sector and the Exit_Secret line. AJAR_SBMIRROR=1 ./build.sh makes the fourth pane a mirror like the
-# others (for the comparison of the two only).
+# and the secret way out (PLAN.md, "MAP20: the secret way out, as decided"; since 2026-11-29 "MAP20: the secret
+# way out built by the player"): the fourth of the five panes in the pit's far wall is not a mirror but a fixed
+# line portal onto the left-handed bath, the bath built a second time reflected in the panes' plane
+# (tools/lefthand.py), whose water is kept at this one's (water.zs, a FOLLOW basin) and which has two things
+# more: a door in the north wall by the shallow end and a passage behind it (its first part the level's one
+# secret sector) to the secret night room (built into the level's map, below), and in its pit at the fourth
+# pane a flight of steps up to 20 under the sill, so that from the copy the player comes back into the room at
+# any level of the water, with a door or without (into it he comes only by swimming). AJAR_SBMIRROR=1
+# ./build.sh makes the fourth pane a mirror like the others (for the comparison of the two only).
 SBL = look("SB", 215, 320, PALE)
 SB_PIT = -160
 wall_tex("AJVSB", SBL["ceil"] - SB_PIT, SBL["ceil"], "bath", rim=0)     # the pit's floor to the roof
@@ -380,10 +396,22 @@ SB_PANES = (32, 128, 224, 320, 416)
 SB_OPEN = 3                     # the fourth pane (y 320..384) is the opening
 SB_OPENING, SB_FAR = 1440, 1441     # its portal line, and its image in the copy
 SB_SHIFT = (32, -2048)          # the copy is reflected in x = -848, then moved by this: (x, y) -> (-1664 - x, y - 2048)
+
+
+def _copy_x(x):
+    return 2 * SB_GLASS - x + SB_SHIFT[0]
+
+
 SB_MIRROR = bool(_os.environ.get("AJAR_SBMIRROR"))
 SB_BOX = (-896, -64, 0, 640)    # the bath, its panes' stub and its frames' recesses (the build's checks)
 SB_DOOR = (-480, -416)          # the copy's door in the north wall (y 640), by the shallow end
-EXIT_SECRET = 244
+SB_PASSAGE_END = 856            # the end of the passage behind it (the copy's y -1192): the secret night room's way in
+# the copy's steps at the fourth pane (PLAN.md, "MAP20: the secret way out built by the player"): from the pit's floor
+# up to SB_STEP under the panes' sill (0), so that nothing of them shows over it, each tread SB_TREAD deep and as wide
+# as the pane, running out from the pane's wall (x -832) into the pit; the room has none
+SB_STEP, SB_STEPS, SB_TREAD = 20, 7, 24     # 7 treads at -140 .. -20, 8 risers of 20 (the last up to the sill)
+SB_STEPS_X = -832 + SB_STEPS * SB_TREAD     # -664: the foot of the steps
+EXIT_SECRET = 244               # (no line carries it at load: the secret way out is built)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 
 
@@ -401,8 +429,16 @@ def empty_recess(mm, a, b, out, sill, tag):
 def swimming_bath(mm, tag, copy=False):
     """The swimming bath into the Map mm, its water's sectors tagged `tag`: the room (mm the level's map),
     or the source of the left-handed bath (`copy`: its frames empty recesses, its way in a door that does
-    not open, and the one thing more: the door in the north wall and the way out behind it)."""
-    S((-832, 0, -576, 384), -160, SBL, tag=tag, mm=mm)                         # the pit ...
+    not open, and the two things more: the steps at the fourth pane, and the door in the north wall with the
+    passage behind it to the secret night room)."""
+    if copy:                                                                   # the pit (in the copy round its steps) ...
+        S((-832, 0, -576, SB_PANES[SB_OPEN]), SB_PIT, SBL, tag=tag, mm=mm)
+        S((SB_STEPS_X, SB_PANES[SB_OPEN], -576, SB_PANES[SB_OPEN] + 64), SB_PIT, SBL, tag=tag, mm=mm)
+        # the copy's steps at the fourth pane: from the pit's floor up to 20 under the sill, out from the pane's wall
+        stairs((SB_STEPS_X, SB_PANES[SB_OPEN] + 64), (SB_STEPS_X, SB_PANES[SB_OPEN]), (-1, 0), SB_PIT,
+               SB_STEP * SB_STEPS, SB_STEPS, SB_TREAD, SBL, tag=tag, mm=mm)
+    else:
+        S((-832, 0, -576, 384), SB_PIT, SBL, tag=tag, mm=mm)                   # the pit ...
     S((-832, 384, -672, 512), -160, SBL, tag=tag, mm=mm)
     stairs((-672, 384), (-672, 512), (1, 0), -160, 64, 4, 24, SBL, tag=tag, mm=mm)     # ... its steps up to the shallow end
     S((-576, 0, -416, 512), -96, SBL, tag=tag, mm=mm)                          # the shallow end
@@ -441,18 +477,18 @@ def swimming_bath(mm, tag, copy=False):
     hang(mm, (-576, 512), (-448, 512), (0, 1), "words", "AJVSB", part="lower", H=96, z0=0, words=("SHALLOW END",), at=-12)
     if copy:
         # the one thing not as it was: a door in the north wall by the shallow end (an ordinary one, in a trim
-        # surround), a short passage, the secret sector, and the line with Exit_Secret
+        # surround), a short passage whose first part is the level's one secret sector, and at its end, as wide as
+        # the door, the way into the secret night room (built into the level's map: it is joined to this end)
         x1, x2 = SB_DOOR
         mm.sector(rect(x1, 640, x2, 648), floor=0, ceil=96, light=170, **TRIM)
         mm.line((x1, 640), (x2, 640), upper=SBL.get("wall", "AJWALL"))                           # the bath's own wall over it
         d = mm.sector(rect(x1, 648, x2, 664), floor=0, ceil=0, light=160, wall="AJHDOR", ftex="AJTRIMF", ctex="AJTRIMF")
         mm.sector(rect(x1 - 16, 664, x2 + 16, 792), floor=0, ceil=128, light=200, special=1024, **TRIM)   # secret
-        mm.sector(rect(x1 - 16, 792, x2 + 16, 856), floor=0, ceil=128, light=200, **TRIM)
+        mm.sector(rect(x1, 792, x2, SB_PASSAGE_END), floor=0, ceil=128, light=200, **TRIM)
         for y in (648, 664):
             mm.line((x1, y), (x2, y), back=d, special=12, args=(0, 16, 150), playeruse=True, repeatspecial=True)
         for x in (x1, x2):
             mm.line((x, 648), (x, 664), mid="AJTRIM", dontpegbottom=True)
-        mm.line((x1 - 16, 792), (x2 + 16, 792), special=EXIT_SECRET, playercross=True)
 
 
 swimming_bath(m, TSB)
@@ -627,8 +663,12 @@ SEAM = 5408                     # the tunnel's brick gives way to Doom's here (t
 # a plate marked SLUICE in the tunnel's north wall by the sluice, a lamp of its own over it (a strip of ceiling
 # before the plate, BLAMP: bright while the sluice is held open, by the wheel or by the bolt, and never so dark
 # that the plate cannot be read: water.zs). Drawn, it holds the sluice open for good, whatever the wheel does
-# (water.zs, AjarSluiceBolt)
+# (water.zs, AjarSluiceBolt); and since 2026-11-29 (PLAN.md, "MAP20: the night room's frames are plain, the grates,
+# the inner gate") the same turn raises the inner gate at the tunnel's east end for good. Until then no door comes
+# past it to the machine hall and the night room; between the sluice and the inner gate is nothing a door hangs in
 BOLT_AT = ((5232, TUNNEL[3]), (5296, TUNNEL[3]))
+GATE = (5568, TUNNEL[1], 5600, TUNNEL[3])       # the inner gate: across the tunnel's 128, where it meets the hall
+GATE_TID = 9800 + SLUICE
 BOLT_LAMP = (5232, TUNNEL[3] - 16, 5296, TUNNEL[3])
 BOLT_TID = BOLT_LINE = 9600 + SLUICE
 BLAMP = 9700 + SLUICE             # the bolt's lamp (a sector tag)
@@ -636,11 +676,12 @@ _tn = look("TN", 140, 128, COLD)
 _lamp = [(BOLT_LAMP, dict(ceil=112, ctex="TLITE6_5", light=144, id=BLAMP))]
 if LOOK:
     CD.fit((TUNNEL[0], TUNNEL[1], SEAM, TUNNEL[3]), _lamp, floor=0, **_tn)
-    S((SEAM, TUNNEL[1], TUNNEL[2], TUNNEL[3]), 0, look("TD", 140, 128, COLD))
+    S((SEAM, TUNNEL[1], GATE[0], TUNNEL[3]), 0, look("TD", 140, 128, COLD))
 else:
-    CD.fit(TUNNEL, _lamp, floor=0, **_tn)
-area("tunnel", TUNNEL, 0)
-W.bolt(m, *BOLT_AT, SLUICE, BOLT_TID, (5264, 1320), "SW1STON1", BOLT_LINE, lamp=BLAMP)
+    CD.fit((TUNNEL[0], TUNNEL[1], GATE[0], TUNNEL[3]), _lamp, floor=0, **_tn)
+area("tunnel", (TUNNEL[0], TUNNEL[1], GATE[0], TUNNEL[3]), 0)       # (nothing stands in the gate)
+W.inner_gate(m, GATE, GATE_TAG, ((GATE[0], GATE[3]), (GATE[0], GATE[1])), GATE_TID, (GATE[0] - 32, 1312))
+W.bolt(m, *BOLT_AT, SLUICE, BOLT_TID, (5264, 1320), "SW1STON1", BOLT_LINE, lamp=BLAMP, gate=GATE_TAG)
 AVOID.append((5264, TUNNEL[3] - 8))                    # (nothing stands before the bolt)
 # the machine hall, and the way out: a Doom exit door in the middle of its east wall (a strip as high as the
 # door before it, the door 16 thick, Door_Raise by USE), Doom's EXIT sign on a box hung from the hall's ceiling
@@ -673,17 +714,28 @@ m.sector(rect(*NIGHT_STRIP), floor=0, ceil=EXIT_H, light=180, wall="AJXW2", ftex
 for _y in EXIT_MOUTH:
     m.line((NIGHT_STRIP[0], _y), (NIGHT_STRIP[2], _y), dontpegbottom=True)
 # the night room: 256 by 320, its west wall's middle the strip (its way in, y 1280..1344), and in its south and
-# north ends (x 6176..6240 at y 1152 and 1472) two empty brass frames inlaid TEAL, facing each other down the
-# room, which take a TEAL leaf each and no other door (PLAN.md, "MAP20: the way out built with the Pair"): both
-# leaves hung, one in each, the room opens onto itself, both mouths end the level (Exit_Normal) and the leaves
-# stay (ajarmap.way_pair; AjarHandler.Hang). No ready-made way out: way_out is not called in this level.
+# north ends (x 6176..6240 at y 1152 and 1472) two empty frames of plain brass, facing each other down the room,
+# which take any door (PLAN.md, "MAP20: the way out built with the Pair"; plain since 2026-11-29, "MAP20: the night
+# room's frames are plain, the grates, the inner gate": Vadim, "This is something player should come up with,
+# without us pointing with specific frames"). Both leaves of the Pair hung, one in each, the room opens onto itself,
+# both mouths end the level (Exit_Normal) and the leaves stay (ajarmap.way_pair; AjarHandler.Hang, PairHome); any
+# other door there opens where it always opens. Before each frame a grate 32 deep across the runner, it and both
+# frames' recesses one OUTFALL basin (MAP24's idiom): what comes through a door hung there (the reservoir through
+# BLUE, L or U through a leaf whose twin hangs in 107 or 108) falls out and runs away, and the two frames, in one
+# basin, link no water. No ready-made way out: way_out is not called in this level.
 NIGHT = (NIGHT_STRIP[2], EXIT_MOUTH[0] - 128)      # its south-west corner, (6080, 1152)
 NIGHT_BOX = (NIGHT[0], NIGHT[1] - ajarmap.DEPTH - ajarmap.STUB, NIGHT[0] + 256, NIGHT[1] + 320 + ajarmap.DEPTH + ajarmap.STUB)
-NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 13)  # its 9 cells and its two frames' recesses and stubs
-ajarmap.way_pair(m, *NIGHT, TEAL, turned=True)
+NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 19)  # its 15 cells (cut for the grates) and its two frames' recesses and stubs
+GRATE = "AJGRATE"                                   # MAP24's outfall grate
+GRATE_S = (NIGHT[0] + 96, NIGHT[1], NIGHT[0] + 160, NIGHT[1] + 32)               # before the south frame
+GRATE_N = (NIGHT[0] + 96, NIGHT[1] + 288, NIGHT[0] + 160, NIGHT[1] + 320)        # before the north frame
+basin(TN, 0, kind=W.OUTFALL, at=((GRATE_S[0] + GRATE_S[2]) / 2, (GRATE_S[1] + GRATE_S[3]) / 2))
+BASINS[TN].update(floor=0, area=2 * 64 * 32)
+ajarmap.way_pair(m, *NIGHT, turned=True, grate=(TN, GRATE))
 assert len(m.sectors) == NIGHT_SECTORS.stop
 BRASS_S, BRASS_N = ajarmap.PAIR_HOME, ajarmap.PAIR_HOME2       # the south frame (mouth y 1152) and the north (y 1472)
 BRASS_MOUTH = {BRASS_S: (NIGHT[0] + 128, NIGHT[1]), BRASS_N: (NIGHT[0] + 128, NIGHT[1] + 320)}
+BRASS = {n: dict(basin=TN, sill=0, place="night") for n in BRASS_MOUTH}       # (the measure's)
 # the wall over the strip, from inside, hung from the room's ceiling as the walls beside it (the stars run on)
 m.line((NIGHT[0], EXIT_MOUTH[0]), (NIGHT[0], EXIT_MOUTH[1]), dontpegtop=True)
 area("mh", MH, 0)
@@ -760,9 +812,10 @@ for tag, b in BASINS.items():
     W.basin(m, tag, b["area"], b["brim"], floor=b["floor"], kind=b["kind"], depth=b["depth"], at=b["at"])
 W.rate(m, 224, 192, K_FLOW, FREE, W.FLOAT | W.OVERFLOW, WHEEL_TICS)
 
-# --- the left-handed bath: the swimming bath built again on its own (with its one thing more), reflected in
-# the panes' plane and put far south, an island joined to the level only by the opening; off the automap until
-# the player stands in it. Its water is not a basin of its own: it follows the swimming bath's every tic.
+# --- the left-handed bath: the swimming bath built again on its own (with its two things more), reflected in
+# the panes' plane and put far south, joined to the level by the opening and, at its passage's end, to the secret
+# night room (udmf.Map.join); off the automap until the player stands in it. Its water is not a basin of its own:
+# it follows the swimming bath's every tic.
 SB_SRC = Map()
 SB_SRC.align = set(m.align)
 SB_SRC.line_hook = make_hook(SB_SRC, set())
@@ -770,6 +823,38 @@ swimming_bath(SB_SRC, TSBL, copy=True)
 SB_COPY_BOX = lefthand.left_handed(m, SB_SRC, "x", SB_GLASS, SB_SHIFT, hide=True)
 W.basin(m, TSBL, BASINS[TSB]["area"], BASINS[TSB]["brim"], floor=BASINS[TSB]["floor"], kind=W.FOLLOW, depth=TSB,
         at=(-704, 320))                     # (the thing only names it: it stands by the swimming bath's own)
+
+# --- the secret night room (PLAN.md, "MAP20: the secret way out built by the player"): at the end of the copy's
+# passage, a second pair home, the secret one: the night room of way_pair in PINK's rose, not turned, its way in the
+# middle of its south wall (x -1248..-1184 at y -1192: the passage's end, joined to it), two empty frames of plain
+# brass in its west and east ends facing each other down the room, each taking any door and naming the other, a grate
+# before each, the grates and both recesses one OUTFALL basin of their own (TNS, as TN for the plain night room).
+# Both leaves of the Pair hung there, one in each: the room opens onto itself, both stay, and the mouths end the level
+# by Exit_Secret (AjarHandler.SecretFrame, ComeHome); the plain way out is not touched. Its carpet is no secret: the
+# passage is the level's one (PLAN.md, "One find, one secret"). It is the level's own (things stand in it, which the
+# copy may not have), outside the copy's box, and kept off the automap until the player stands in it (its own marker).
+SNIGHT = (_copy_x(SB_DOOR[1]) - 128, SB_PASSAGE_END + SB_SHIFT[1])     # its south-west corner, (-1376, -1192)
+SNIGHT_BOX = (SNIGHT[0] - ajarmap.DEPTH - ajarmap.STUB, SNIGHT[1], SNIGHT[0] + 320 + ajarmap.DEPTH + ajarmap.STUB,
+              SNIGHT[1] + 256)
+SECRET_W, SECRET_E = ajarmap.SECRET_PAIR, ajarmap.SECRET_PAIR2         # the west frame (mouth x -1376) and the east (-1056)
+SGRATE_W = (SNIGHT[0], SNIGHT[1] + 96, SNIGHT[0] + 32, SNIGHT[1] + 160)        # before the west frame
+SGRATE_E = (SNIGHT[0] + 288, SNIGHT[1] + 96, SNIGHT[0] + 320, SNIGHT[1] + 160)  # before the east frame
+basin(TNS, 0, kind=W.OUTFALL, at=((SGRATE_W[0] + SGRATE_W[2]) / 2, (SGRATE_W[1] + SGRATE_W[3]) / 2))
+BASINS[TNS].update(floor=0, area=2 * 64 * 32)
+SNIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 19)
+ajarmap.way_pair(m, *SNIGHT, grate=(TNS, GRATE), frames=(SECRET_W, SECRET_E), mouth=ajarmap.SECRET_MOUTH, rose=True)
+assert len(m.sectors) == SNIGHT_SECTORS.stop
+W.basin(m, TNS, BASINS[TNS]["area"], BASINS[TNS]["brim"], floor=BASINS[TNS]["floor"], kind=W.OUTFALL,
+        at=BASINS[TNS]["at"])
+SECRET_MOUTHS = {SECRET_W: (SNIGHT[0], SNIGHT[1] + 128), SECRET_E: (SNIGHT[0] + 320, SNIGHT[1] + 128)}
+SBRASS = {n: dict(basin=TNS, sill=0, place="snight") for n in SECRET_MOUTHS}     # (the measure's)
+SNIGHT_IN = ((SNIGHT[0] + 128, SNIGHT[1]), (SNIGHT[0] + 192, SNIGHT[1]))        # its way in: the passage's end
+assert SNIGHT_IN == tuple(sorted((_copy_x(x), SNIGHT[1]) for x in SB_DOOR)), "the way in is not the passage's end"
+m.join(*SNIGHT_IN)
+m.line(*SNIGHT_IN, dontpegtop=True)     # the room's wall over the passage, from inside, hung from its ceiling (the stars run on)
+# off the automap until the player stands in it: seen from the void while the view crosses the opening (a frame of the
+# teleporting portal), its lines were sometimes mapped on first coming into the copy (MODE=6, 2026-11-29)
+lefthand.hidden(m, SNIGHT_BOX)
 
 # =================================================================================================
 # THE DOORS
@@ -1062,7 +1147,8 @@ put("uy", MANCUBUS, 1, angle=270)
 # the wheel house
 put("l", IMP, 3, angle=90)
 put("u", SERGEANT, 2, angle=270)
-# behind the sluice: what it lets out when the wheel first turns
+# behind the sluice: what it lets out when the wheel first turns (the tunnel's); the machine hall's wait behind the
+# inner gate until the bolt raises it
 put("tunnel", DEMON, 2, angle=180)
 put("mh", DEMON, 1, angle=180)
 put("tunnel", IMP, 1, angle=180)
@@ -1072,8 +1158,8 @@ put("mh", BARON, 1, angle=180)
 put("mh", REVENANT, 2, angle=180)
 put("mh", CHAINGUNNER, 2, angle=180)
 # when the first leaf is hung in the night room: company in the machine hall and the tunnel for the walk back for the
-# second (PLAN.md, "MAP20: the way out built with the Pair"; AjarAmbush cause 66: a door first hung in either brass
-# frame). Each holds back until the player is near it and in sight (the exit door shut between: not while he is in
+# second (PLAN.md, "MAP20: the way out built with the Pair"; AjarAmbush cause 66: a leaf of the Pair first hung in
+# either brass frame; BLUE or GREEN there brings nothing, AjarHandler.PairLeafIn). Each holds back until the player is near it and in sight (the exit door shut between: not while he is in
 # the night room, which stays empty), facing the way he comes back; thinned by skill as the level's others
 PAIR_COMPANY = 66
 AVOID.append((EX - 32, sum(EXIT_MOUTH) / 2))           # (nothing before the exit door)
@@ -1118,6 +1204,8 @@ for tid, (x, y, a) in VIEWS.items():
 for _n, (_x, _y) in BRASS_MOUTH.items():               # 1000 + n: before the brass frame n, facing it
     test_spot(1000 + _n, _x, _y + (40 if _n == BRASS_S else -40), 270 if _n == BRASS_S else 90)
 test_spot(2031, (BOLT_AT[0][0] + BOLT_AT[1][0]) // 2, BOLT_AT[0][1] - 44, 90)     # before the bolt, facing it
+for _n, (_x, _y) in SECRET_MOUTHS.items():             # 1000 + n: before the secret night room's frame n, facing it
+    test_spot(1000 + _n, _x + (40 if _n == SECRET_W else -40), _y, 180 if _n == SECRET_W else 0)
 
 
 # =================================================================================================
@@ -1125,6 +1213,11 @@ test_spot(2031, (BOLT_AT[0][0] + BOLT_AT[1][0]) // 2, BOLT_AT[0][1] - 44, 90)   
 # Apply), run to rest for every hanging the plan names; the four facts of "nothing can be lost"
 # =================================================================================================
 TIC = 35
+
+
+def _frame(n):
+    """A frame of the measure's: a door's frame, a brass frame of the night room or of the secret one."""
+    return FRAMES.get(n) or BRASS.get(n) or SBRASS[n]
 
 
 class Flow:
@@ -1147,9 +1240,9 @@ class Flow:
         return BASINS[t]["kind"] != W.NORMAL
 
     def hang(self, door, n, twin=None):
-        f = FRAMES[n]
+        f = _frame(n)
         if door == TEAL:
-            g = FRAMES[twin]
+            g = _frame(twin)
             self.links.append((f["basin"], f["sill"], g["basin"], g["sill"]))
         else:
             g = FARS[door]
@@ -1157,7 +1250,8 @@ class Flow:
         return self
 
     def take(self, n):
-        s = FRAMES[n]["sill"], FRAMES[n]["basin"]
+        f = _frame(n)
+        s = f["sill"], f["basin"]
         self.links = [l for l in self.links if (l[1], l[0]) != s and (l[3], l[2]) != s]
         return self
 
@@ -1347,6 +1441,7 @@ def _reach(start, levels):
 
 
 REST = {}               # each named hanging's level at rest (the measure)
+REACHED = {}            # ... and the seconds until what it is for is reached (None: never)
 # the ones map20.zs compares its own with: MapSpot 3100 + n, args[0] the level at rest x 100
 EXPECT = ["BLUE in 102", "GREEN in 112", "GREEN in 113", "TEAL 113-121, BLUE in 111", "BLUE in 131 (alone)",
           "then BLUE in 133", "BLUE in 109", "circle, L full: TEAL 107-108", "BLUE in 101", "BLUE in 121",
@@ -1375,6 +1470,7 @@ def measure():
         REST[r["name"]] = rest
         if what.startswith("the wheel"):
             at = wheel
+        REACHED[r["name"]] = at
         ok, t = at is not None, at
         tt = f"{t:.1f} s" if t is not None else "-"
         lines.append(f"  {r['name']:36} {SHORT[r['watch']]:5} {rest:9.1f} {settle:6.1f} s {tt:>7}  {what}: "
@@ -1428,13 +1524,16 @@ def measure():
     lines.append("  4. the stage gates stay open once opened (the ledge door and the gallery's and gangway's bolts:"
                  " Door_Open; the yard gate: the float raises it for good): by construction; MODE=3 tries them")
     pair_lines, pair_problems = pair_facts(top)
-    return lines + pair_lines, problems + pair_problems
+    secret_lines, secret_problems = secret_facts(top)
+    return lines + pair_lines + secret_lines, problems + pair_problems + secret_problems
 
 
-# --- the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair") ----------------------
-# Behind the sluice: the tunnel and the machine hall ("inside"), and the night room with its two brass frames
-# ("night"), which take TEAL's leaves only. The sluice is open while the wheel turns, for SHUT_AFTER after it stops
-# and for good once the bolt (inside) is drawn; the exit door opens from both sides.
+# --- the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"; "MAP20: the night room's
+# frames are plain, the grates, the inner gate") --------------------------------------------------------------------
+# Behind the sluice: the tunnel ("tunnel": the bolt), the inner gate at its east end, the machine hall ("mh"), and the
+# night room with its two plain brass frames ("night"), which take any door, a grate before each (an outfall). The
+# sluice is open while the wheel turns, for SHUT_AFTER after it stops and for good once the bolt (in the tunnel) is
+# drawn; the inner gate is shut until the bolt is drawn and then up for good; the exit door opens from both sides.
 SHUT_AFTER, SHUTTER_UP, SHUTTER_SPEED = 105, 96, 4      # water.zs: a shutter waits 3 s after its wheel stops, then comes down 4 a tic
 PLAYER_H = 56
 RUN, SWIM = 16.7, 8.35                                  # the player's top speed running on foot, and swimming (half: GZDoom's water)
@@ -1442,6 +1541,11 @@ RUN, SWIM = 16.7, 8.35                                  # the player's top speed
 RUNS = {107: dict(swim=[(5080, 2016), (4608, 1936)], run=[(4608, 1936), (4560, 1856), (5184, 1312)]),
         108: dict(swim=[(4456, 2192), (4544, 2240)], run=[(4544, 2240), (4544, 2304), (3776, 2304), (3776, 1856),
                                                            (5184, 1312)])}
+SLUICE_X = (5184, 5216)                                 # the sluice's shutter (x), in the lower yard's east wall
+# the ways behind the sluice, for the graph of CARRY: the sluice (taken as open: the worst case), the inner gate, the
+# exit door
+BEHIND_SLUICE = [("ly", "tunnel", None), ("tunnel", "ly", None)]
+BEHIND_GATE = [("tunnel", "mh", None), ("mh", "tunnel", None), ("mh", "night", None), ("night", "mh", None)]
 
 
 def _length(pts):
@@ -1467,8 +1571,39 @@ def sluice_open_after(n):
     return stop, stop + SHUT_AFTER + (SHUTTER_UP - PLAYER_H) / SHUTTER_SPEED
 
 
+def _reach_in(start, ways, levels):
+    seen, todo = {start}, [start]
+    while todo:
+        a = todo.pop()
+        for x, y, need in ways:
+            if x == a and y not in seen and (need is None or levels[need[0]] >= need[1]):
+                seen.add(y)
+                todo.append(y)
+    return seen
+
+
+def _rest_with(levels, links, seconds=120):
+    """Runs the flow with these links from these levels; returns (the levels at rest, seconds until every basin is
+    within 1 of its rest, the flow a tic through the first link at the start)."""
+    f = Flow(levels)
+    f.links = list(links)
+    q0 = f.q(*links[0][:4]) if links else 0
+    trace = []
+    for t in range(seconds * TIC):
+        f.tic()
+        trace.append(dict(f.w))
+    rest = trace[-1]
+    settle = 0
+    for i in range(len(trace) - 1, -1, -1):
+        if any(abs(trace[i][k] - rest[k]) > 1 for k in rest):
+            settle = (i + 1) / TIC
+            break
+    return rest, settle, q0
+
+
 def pair_facts(top):
     lines, problems = [], []
+    worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
     # what turns the wheel (and so holds the sluice open, the bolt not drawn): U is fed only through 108, its one frame
     turns = {"the circle 107-108, L full": Flow({TL: L_BRIM}).hang(TEAL, 107, 108).hang(TEAL, 108, 107),
              "L full, nothing in 108": Flow({TL: L_BRIM}),
@@ -1476,11 +1611,23 @@ def pair_facts(top):
     said = {k: _wheel_turns(f) for k, f in turns.items()}
     if not said["the circle 107-108, L full"] or said["L full, nothing in 108"]:
         problems.append("the wheel turns otherwise than the plan has it: " + repr(said))
+    # before the bolt: from every frame, with the sluice open, the tunnel and no further; nothing a door hangs in between
+    # the sluice and the inner gate
+    places = sorted({f["place"] for f in FRAMES.values()})
+    before = {a: _reach_in(a, CARRY + BEHIND_SLUICE, worst) for a in places}
+    past = sorted(a for a, got in before.items() if got & {"mh", "night"})
+    between = sorted(n for n, f in FRAMES.items() if SLUICE_X[1] < f["mouth"][0] < GATE[2]
+                     and TUNNEL[1] <= f["mouth"][1] <= TUNNEL[3])
+    if past or between:
+        problems.append(f"before the bolt a door comes past the inner gate (from {past}) or hangs between the gates "
+                        f"({between})")
     lines.append("  5. the sluice, the bolt not drawn, is open only while the wheel turns (and 3 s after), and the"
                  " wheel turns only while a door in 108, U's one frame, feeds U: " + "; ".join(
                      f"{k}: {'turns' if v else 'still'}" for k, v in said.items())
-                 + ". So whenever it opens both leaves hang (one in 108; or BLUE does: the harder ending, not built)"
-                 " and the door carried past it at leisure is BLUE or GREEN; a leaf only by a race (6.)")
+                 + f". Behind it the inner gate (x {GATE[0]}..{GATE[2]}, across the tunnel) is shut until the bolt is"
+                 " drawn, and between the two is nothing a door hangs in: so before the bolt is drawn no door comes to a"
+                 " brass frame, whichever door and however fast (from every frame, the sluice open: the tunnel and no"
+                 " further: " + ("yes" if not past and not between else "no") + ")")
     # taken from 107 or 108: how long the sluice stays open, against the quickest run with the leaf to it
     races = []
     for n in (107, 108):
@@ -1494,38 +1641,184 @@ def pair_facts(top):
                      f" {sw:.0f} swum and {rn:.0f} run, {t / TIC:.1f} s: "
                      + ("it comes past before the sluice shuts" if t < shut else "the sluice shuts before it comes"))
     beaten = [n for n, t, shut in races if t < shut]
+    bolt_x = (BOLT_AT[0][0], BOLT_AT[1][0])
+    if not (SLUICE_X[1] < min(bolt_x) and max(bolt_x) < GATE[0]):
+        problems.append(f"the bolt ({bolt_x}) is not between the sluice and the inner gate")
+    bolts = [t for t in m.things if t["type"] == W.BOLT_T]
+    if len(bolts) != 1 or tuple(bolts[0]["args"][:4]) != (SLUICE, BOLT_LINE, BLAMP, GATE_TAG):
+        problems.append(f"the bolt does not hold both the sluice and the inner gate: {bolts}")
     lines.append("     so a leaf comes past the sluice with the bolt not drawn " + (
-        f"only by a run quicker than the sluice (from {', '.join(map(str, beaten))}); then the player is inside with it"
-        " and the sluice shut, and the bolt is there, inside: drawn, it opens the sluice for good (MODE=8 runs it)"
-        if beaten else "never: a leaf comes in only once the bolt is drawn"))
-    # the inside: no frame there takes BLUE or GREEN, and the circle is broken only from outside, so with empty
-    # hands, BLUE or GREEN a player inside leaves the way he came while the circle stands; the bolt is inside
-    lines.append("  7. no one is shut in: inside are the bolt (drawn from there at any time) and the two brass frames"
-                 " (TEAL's leaves only: BLUE and GREEN are carried out again as carried in); the circle is broken only"
-                 " from outside (107 in L, 108 in U)")
-    # both leaves, one at a time, to the night room once the bolt is drawn: the graph with the sluice open
+        f"only by a run quicker than the sluice (from {', '.join(map(str, beaten))}), and it ends between the gates,"
+        f" where the bolt is (x {bolt_x[0]}..{bolt_x[1]}): drawn, the inner gate goes up and the sluice is bolted open,"
+        " both for good (MODE=8 runs it)" if beaten else "never"))
+    lines.append("  7. no one is shut in: between the gates is the bolt (drawn from there at any time: both gates then"
+                 " open for good); beyond the inner gate is come to only once it is drawn, and then both gates are open"
+                 " for good; the circle is broken only from outside (107 in L, 108 in U)")
+    # with the bolt drawn: every door from a brass frame to every frame, from every frame to a brass frame
+    after = CARRY + BEHIND_SLUICE + BEHIND_GATE
+    low = LOWER | {"tunnel", "mh", "night"}
+    bad = []
+    for a in places + ["night"]:
+        got = _reach_in(a, after, worst)
+        for b in places + ["night"]:
+            if (a == "night" or b == "night") and b not in got and not (a in low and b in UPPER):
+                bad.append(f"{a}->{b}")
+    got = {n: "night" in _reach_in(FRAMES[n]["place"], after, worst) for n in (107, 108)}
+    if bad or not all(got.values()):
+        problems.append("with the bolt drawn a door cannot be carried " + ", ".join(bad or [f"{n}->night" for n in got]))
+    lines.append(f"  8. with the bolt drawn every door (BLUE, GREEN, each leaf) is carried from a brass frame to every"
+                 f" frame ({len(places)} places), and from every frame to a brass frame, up from the lower side to the"
+                 f" upper only by the lock: {'yes' if not bad else 'no'}; the leaf from 107 (a dive of"
+                 f" {max(top[TL] - FRAMES[107]['sill'], 0):.0f} at most, out by L's stair, the lower yard, the sluice):"
+                 f" {'yes' if got[107] else 'no'}; from 108 (U, its stair, the upper yard, the terrace's drop, the lower"
+                 f" yard, the sluice): {'yes' if got[108] else 'no'}; the two frames of the night room are come to"
+                 " with empty hands by the same ways (the tunnel, the inner gate, the machine hall, the exit door)")
+    # what each door does in a brass frame (the night room's grates: an outfall, always dry)
+    s_ = BRASS[BRASS_S]
+    rb, _, qb = _rest_with({}, [(FARS[BLUE]["basin"], FARS[BLUE]["sill"], TN, s_["sill"])], seconds=20)   # (q > 0: into N)
+    rg, _, qg = _rest_with({}, [(TN, s_["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])], seconds=20)
+    found = Flow().w
+    if any(abs(rb[t] - found[t]) > 1e-9 for t in found) or qb <= 0:
+        problems.append(f"BLUE in a brass frame: the water moves otherwise than into the grate ({qb})")
+    if any(abs(rg[t] - found[t]) > 1e-9 for t in found) or qg != 0:
+        problems.append(f"GREEN in a brass frame: water runs ({qg})")
+    runs = {}
+    for n, f in sorted(FRAMES.items()):
+        start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
+        leaf, _, _ = _rest_with(start, [(TN, s_["sill"], f["basin"], f["sill"])])
+        green, _, _ = _rest_with(start, [(f["basin"], f["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])])
+        if any(abs(leaf[t] - green[t]) > 0.5 for t in leaf) or any(leaf[t] > start[t] + 1e-9 for t in start):
+            problems.append(f"a leaf in a brass frame, its twin in {n}: not as GREEN in {n} ({leaf[f['basin']]:.1f}, "
+                            f"{green[f['basin']]:.1f})")
+        runs[n] = leaf
+    rl, tl, _ = _rest_with({TL: L_BRIM}, [(TN, s_["sill"], TL, FRAMES[107]["sill"])])
+    ru, tu, _ = _rest_with({TU: U_BRIM}, [(TN, s_["sill"], TU, FRAMES[108]["sill"])])
+    lines.append(f"  9. in a brass frame (the grate before it an outfall, always dry): BLUE runs the reservoir into the"
+                 f" grate, {qb:.0f} a tic, for as long as it hangs (nothing fills, nothing drains: R stays at"
+                 f" {rb[TR]:.0f}); GREEN does nothing (both sides dry); one leaf alone is shut, and with its twin in"
+                 f" 107 L runs out down the grate from {L_BRIM} to {rl[TL]:.0f} (107's sill) in {tl:.1f} s, in 108 U from"
+                 f" {U_BRIM} to {ru[TU]:.0f} (108's sill) in {tu:.1f} s (L is filled again by BLUE in 109, as before);"
+                 f" with its twin in any frame the same as GREEN in that frame, and no basin rises ({len(runs)} frames:"
+                 f" {'yes' if len(runs) == len(FRAMES) else 'no'}); both leaves, one in each, the two frames one basin"
+                 " and no water: the way out (AjarHandler.PairHome), both stay; a leaf in one and BLUE in the other:"
+                 " nothing between them. A leaf there comes down again until both hang; MODE=8 tries them")
+    return lines, problems
+
+
+# --- the secret way out built with the Pair (PLAN.md, "MAP20: the secret way out built by the player") ------------
+# The left-handed bath ("copy") is come into from the swimming bath only by swimming through the fourth pane, the
+# water no more than REACH under the panes' sill; it is left at any level, with a door or without, by its steps at the
+# fourth pane (up to the sill, through the opening and down into the room's pit, out by the pit's steps); its door and
+# passage lead to the secret night room ("snight") and back
+SECRET_WAYS = [("sb", "copy", (TSB, PANE_SILL - REACH)), ("copy", "sb", None), ("copy", "snight", None),
+               ("snight", "copy", None)]
+STEP_UP = 24            # the most a player steps up (GZDoom's MaxStepHeight)
+
+
+def copy_steps():
+    """The floors from the copy's pit, at the foot of its steps at the fourth pane, up to the pane's sill, as
+    built in the copy's source (room terms): [(x of the step's foot, floor)], and the problems with them."""
+    y1, y2 = SB_PANES[SB_OPEN], SB_PANES[SB_OPEN] + 64
+    got, problems = [], []
+    for p, sec in zip(SB_SRC.polys, SB_SRC.sectors):
+        xs, ys = [q[0] for q in p], [q[1] for q in p]
+        if min(ys) == y1 and max(ys) == y2 and min(xs) >= -832 and max(xs) <= SB_STEPS_X:
+            got.append((max(xs), sec["floor"]))
+            if sec["id"] != TSBL:
+                problems.append(f"the copy's step at x {min(xs)}..{max(xs)} is not the copy's water's (tag {sec['id']})")
+    got.sort(reverse=True)
+    if [f for _, f in got] != sorted(f for _, f in got) or not got:
+        problems.append(f"the copy's steps do not rise towards the pane: {got}")
+    return [(SB_STEPS_X, SB_PIT)] + got + [(-832, PANE_SILL)], problems
+
+
+def secret_facts(top):
+    lines, problems = [], []
     worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
-    ways = CARRY + [("ly", "inside", None), ("inside", "ly", None), ("inside", "night", None), ("night", "inside", None)]
-    got = {}
-    for n, place in ((107, "l"), (108, "u")):
-        seen, todo = {place}, [place]
-        while todo:
-            a = todo.pop()
-            for x, y, need in ways:
-                if x == a and y not in seen and (need is None or worst[need[0]] >= need[1]):
-                    seen.add(y)
-                    todo.append(y)
-        got[n] = "night" in seen
-        if not got[n]:
-            problems.append(f"the leaf in {n} cannot be carried to the night room with the bolt drawn")
-    lines.append("  8. with the bolt drawn each leaf is carried to the night room, one at a time: from 107 (a dive of "
-                 f"{max(top[TL] - FRAMES[107]['sill'], 0):.0f} at most, out by L's stair, the lower yard, the sluice): "
-                 f"{'yes' if got[107] else 'no'}; from 108 (U, its stair, the upper yard, the terrace's drop, the lower"
-                 f" yard, the sluice): {'yes' if got[108] else 'no'}; the brass frames are come to by the tunnel, the"
-                 " machine hall and the exit door, with any hands")
-    lines.append("  9. a leaf in a brass frame comes down again until both hang (then both stay, as a door come home:"
-                 " AjarHandler.Hang, PairHome); one there while its twin hangs in 107 or 108 opens onto that frame"
-                 " (the Pair's rule), a way back to the wheel house; MODE=8 tries them")
+    # 10. the bath filled to the panes' sill, so that a door is swum to the opening
+    full, t142 = REST["BLUE in 142"], REACHED["BLUE in 142"]
+    full = 0.0 if abs(full) < 0.05 else full            # (-0.0 at rest: printed as 0)
+    if full < PANE_SILL - REACH or t142 is None:
+        problems.append(f"BLUE in 142 brings the bath to {full:.1f}, not within {REACH} of the panes' sill")
+    lines.append(f"  10. the secret way out (the left-handed bath, its passage, the secret night room and its two plain "
+                 f"brass frames, a grate before each): BLUE in 142 brings the swimming bath to {full:.1f} (the panes' "
+                 f"sill {PANE_SILL}), within {REACH} of it after {t142 or 0:.1f} s, so that a door is swum to the "
+                 f"fourth pane; taken down again, BLUE leaves the bath at that level, so that it too is swum through")
+    # 11. every door carried to the secret night room with the bath so filled, and back from it at any level
+    places = sorted({f["place"] for f in FRAMES.values()}) + ["night"]
+    ways = CARRY + BEHIND_SLUICE + BEHIND_GATE + SECRET_WAYS
+    filled = {**worst, TSB: full}
+    to_bad = [a for a in places if "snight" not in _reach_in(a, ways, filled)]
+    levels = {"dry": BASINS[TSB]["floor"], "at -64 (BLUE in 141)": REST["BLUE in 141"], "full": full}
+    back_bad = []
+    for name, v in levels.items():
+        got = _reach_in("snight", ways, {**worst, TSB: v})
+        back_bad += [f"{b} ({name})" for b in places if b not in got and b not in UPPER]   # (up only by the lock)
+    no_water = [a for a in places if "snight" in _reach_in(a, ways, {**worst, TSB: PANE_SILL - REACH - 1})]
+    leaves = {n: "snight" in _reach_in(FRAMES[n]["place"], CARRY + SECRET_WAYS, filled) for n in (107, 108)}
+    if to_bad or back_bad or no_water or not all(leaves.values()):
+        problems.append(f"the secret night room: a door is not carried to it from {to_bad} or back from it to "
+                        f"{back_bad}, or is carried to it with the bath under {PANE_SILL - REACH} from {no_water}, "
+                        f"or the leaves from 107, 108: {leaves}")
+    lines.append(f"  11. every door (BLUE, GREEN, each leaf) is carried from every frame's place ({len(places)}, the "
+                 f"night room's with them) to the secret night room with the bath so filled: "
+                 f"{'yes' if not to_bad else 'no'} (and with it under {PANE_SILL - REACH} from none: "
+                 f"{'yes' if not no_water else 'no'}); the leaf from 107 (L, its stair, the lower yard, the gate, the "
+                 f"boiler house and back to the baths, the swim, the copy's door): {'yes' if leaves[107] else 'no'}; "
+                 f"from 108 (U, the upper yard, the terrace's drop, the same): {'yes' if leaves[108] else 'no'}; "
+                 f"and from the secret night room back to every frame's place with the bath dry, at -64 and full, "
+                 f"up from the lower side to the upper only by the lock: {'yes' if not back_bad else 'no'}")
+    # 12. what each door does in a secret brass frame (its grates an outfall of their own, always dry)
+    s_ = SBRASS[SECRET_W]
+    rb, _, qb = _rest_with({}, [(FARS[BLUE]["basin"], FARS[BLUE]["sill"], TNS, s_["sill"])], seconds=20)
+    rg, _, qg = _rest_with({}, [(TNS, s_["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])], seconds=20)
+    found = Flow().w
+    if any(abs(rb[t] - found[t]) > 1e-9 for t in found) or qb <= 0:
+        problems.append(f"BLUE in a secret brass frame: the water moves otherwise than into the grate ({qb})")
+    if any(abs(rg[t] - found[t]) > 1e-9 for t in found) or qg != 0:
+        problems.append(f"GREEN in a secret brass frame: water runs ({qg})")
+    same = 0
+    for n, f in sorted(FRAMES.items()):
+        start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
+        leaf, _, _ = _rest_with(start, [(TNS, s_["sill"], f["basin"], f["sill"])])
+        green, _, _ = _rest_with(start, [(f["basin"], f["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])])
+        if any(abs(leaf[t] - green[t]) > 0.5 for t in leaf) or any(leaf[t] > start[t] + 1e-9 for t in start):
+            problems.append(f"a leaf in a secret brass frame, its twin in {n}: not as GREEN in {n} "
+                            f"({leaf[f['basin']]:.1f}, {green[f['basin']]:.1f})")
+        else:
+            same += 1
+    bath = {}
+    for n in (141, 142):
+        r, t, _ = _rest_with({TSB: full}, [(TNS, s_["sill"], TSB, FRAMES[n]["sill"])])
+        bath[n] = (r[TSB], t)
+        if abs(r[TSB] - FRAMES[n]["sill"]) > 0.5:
+            problems.append(f"a leaf in a secret brass frame, its twin in {n}: the bath rests at {r[TSB]:.1f}, not at "
+                            f"{n}'s sill {FRAMES[n]['sill']}")
+    lines.append(f"  12. in a secret brass frame (the grate before it an outfall of its own, tag {TNS}, always dry): "
+                 f"BLUE runs the reservoir into the grate, {qb:.0f} a tic (R stays at {rb[TR]:.0f}); GREEN does nothing; "
+                 f"one leaf alone is shut, and with its twin in any frame the same as GREEN in that frame, no basin "
+                 f"rising ({same} of {len(FRAMES)} frames); with its twin in 141 the bath runs down from {full:.0f} to "
+                 f"{bath[141][0]:.0f} (141's sill) in {bath[141][1]:.1f} s, in 142 to {bath[142][0]:.0f} (142's sill) in "
+                 f"{bath[142][1]:.1f} s, the copy with it, and a player in the copy leaves it by its steps (13.); both "
+                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), both stay, the plain "
+                 f"way out untouched. MODE=6 tries them")
+    # 13. no one is shut in the copy: its steps at the fourth pane
+    floors, step_problems = copy_steps()
+    problems += step_problems
+    risers = [b[1] - a[1] for a, b in zip(floors, floors[1:])]
+    if not risers or max(risers) > STEP_UP or min(risers) <= 0 or PANE_SILL - floors[-2][1] < SB_STEP:
+        problems.append(f"the copy's steps at the fourth pane: risers {risers} (no more than {STEP_UP}), the top tread "
+                        f"at {floors[-2][1]} (at least {SB_STEP} under the sill)")
+    room_steps = [p for p, sec in zip(m.polys, m.sectors) if sec["id"] == TSB and min(q[1] for q in p) >= SB_PANES[SB_OPEN]
+                  and max(q[1] for q in p) <= SB_PANES[SB_OPEN] + 64 and sec["floor"] > SB_PIT]
+    if room_steps:
+        problems.append(f"the swimming bath has steps at the fourth pane: {room_steps}")
+    lines.append(f"  13. no one is shut in the left-handed bath at any level: from its pit's floor ({SB_PIT}) {len(risers)}"
+                 f" risers of {', '.join(str(r) for r in sorted(set(risers)))} (a player steps up {STEP_UP}) up its "
+                 f"steps at the fourth pane, the top tread {PANE_SILL - floors[-2][1]} under the sill (nothing of them "
+                 f"over it), {len(floors) - 2} treads {SB_TREAD} deep and 64 wide (the pane's), the copy's water's; "
+                 f"through the opening and down into the room's pit, out by its steps; with a door or without. The "
+                 f"room has no such steps: into the copy only by swimming, the bath at {PANE_SILL - REACH} or over")
     return lines, problems
 
 
@@ -1536,7 +1829,10 @@ def bath_checks():
     but the invisible markers, no light effect, no line special but the bath's own (mirrors, the opening,
     frames, doors, the way out); (3) every wall and flat is the game's own (made by tools/gfx*.py, so that
     lefthand.flip_all can flip it: it stops the build on any other). The water's surface is the one
-    exception, and it is not in the copy: it is the control sector's (ajarwater.basin), FWATER1 unflipped."""
+    exception, and it is not in the copy: it is the control sector's (ajarwater.basin), FWATER1 unflipped.
+    And since the secret way out is built by the player (2026-11-29): no line with Exit_Secret anywhere at
+    load; the secret night room's two frames plain pair homes naming each other, its mouths SECRET_MOUTH; one
+    secret sector in the level."""
     problems = []
     x1, y1, x2, y2 = SB_BOX
     inside = lambda p: x1 <= p[0] <= x2 and y1 <= p[1] <= y2
@@ -1550,8 +1846,22 @@ def bath_checks():
             mirrors += 1
             if not a[0] == b[0] == SB_GLASS:
                 problems.append(f"the swimming bath: a mirror at {a}-{b}, which the opening can see")
-        elif sp not in (0, 156, 130, 12, EXIT_SECRET):
+        elif sp not in (0, 156, 130, 12):
             problems.append(f"the swimming bath: line special {sp} at {a}-{b} (only mirrors, the opening, frames, doors)")
+    # the secret way out is built by the player: no line carries Exit_Secret at load, anywhere
+    exits = [tuple(k) for mm in (m, SB_SRC) for k, props in mm.lineprops.items() if props.get("special") == EXIT_SECRET]
+    if exits:
+        problems.append(f"a line with Exit_Secret at load: {exits}")
+    # the secret night room: two plain brass pair homes naming each other, their mouths SECRET_MOUTH
+    frames = {t["id"]: tuple(t["args"]) for t in m.things if t["type"] == ajarmap.FRAME_T and t.get("id") in SBRASS}
+    want = {SECRET_W: (SECRET_W, 0, SECRET_E, 0, ajarmap.PAIR_ANY), SECRET_E: (SECRET_E, 0, SECRET_W, 0, ajarmap.PAIR_ANY)}
+    mouths = [m.lineprops.get(frozenset(((x, y - 32), (x, y + 32))), {}).get("id") for x, y in SECRET_MOUTHS.values()]
+    if frames != want or mouths != [ajarmap.SECRET_MOUTH] * 2:
+        problems.append(f"the secret night room's frames are not two plain pair homes naming each other ({frames}) or "
+                        f"its mouths not {ajarmap.SECRET_MOUTH} ({mouths})")
+    secrets = sum(1 for mm in (m, SB_SRC) for sec in mm.sectors if sec["special"] == 1024)
+    if secrets != 1:
+        problems.append(f"{secrets} secret sectors in the level (the copy's passage is the one)")
     still = {MAPSPOT, W.BASIN_T, ajarmap.FRAME_T}
     for t in m.things:
         if inside((t["x"], t["y"])) and t["type"] not in still:
@@ -1572,7 +1882,9 @@ def bath_checks():
     line = (f"  the swimming bath's opening (pane {SB_OPEN + 1}{', a mirror: AJAR_SBMIRROR' if SB_MIRROR else ''}): "
             f"{mirrors} mirror lines in it and its copy, all in the glass's plane x {SB_GLASS}; nothing stands in it; "
             f"its copy at {SB_COPY_BOX}, {len(sectors)} sectors, {len(walls)} wall textures and {len(flats)} flats, "
-            f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped)")
+            f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped); no line "
+            f"with Exit_Secret; the secret night room's frames {SECRET_W} and {SECRET_E} plain pair homes naming each "
+            f"other, its mouths {ajarmap.SECRET_MOUTH}; {secrets} secret sector (the copy's passage)")
     return line, problems
 
 
@@ -1624,6 +1936,13 @@ for _i, _p in enumerate(m.polys):
     if _i not in NIGHT_SECTORS and min(q[0] for q in _p) < NIGHT_BOX[2] and max(q[0] for q in _p) > NIGHT_BOX[0] \
             and min(q[1] for q in _p) < NIGHT_BOX[3] and max(q[1] for q in _p) > NIGHT_BOX[1]:
         PROBLEMS.append(f"sector {_i} reaches into the night room's ground {NIGHT_BOX}")
+# ... and so is the secret night room's (SNIGHT_BOX), but where it meets the copy's passage
+for _i, _p in enumerate(m.polys):
+    if _i not in SNIGHT_SECTORS and min(q[0] for q in _p) < SNIGHT_BOX[2] and max(q[0] for q in _p) > SNIGHT_BOX[0] \
+            and min(q[1] for q in _p) < SNIGHT_BOX[3] and max(q[1] for q in _p) > SNIGHT_BOX[1]:
+        PROBLEMS.append(f"sector {_i} reaches into the secret night room's ground {SNIGHT_BOX}")
+if SB_COPY_BOX[3] > SNIGHT_BOX[1] or SB_COPY_BOX[3] != SNIGHT[1]:
+    PROBLEMS.append(f"the copy {SB_COPY_BOX} does not end where the secret night room begins ({SNIGHT})")
 if PROBLEMS:
     raise SystemExit("MAP20: " + "; ".join(PROBLEMS) + "\n" + "\n".join(MEASURE))
 

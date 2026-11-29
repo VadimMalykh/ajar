@@ -2,8 +2,9 @@
 // MAP=MAP20 MODE=n tools/smoke.sh "$PWD/build/smoke20_n" (PLAN.md, the MAP20 write-up)
 //   MODE=1 (EXTRA=-nomonsters) the whole level by the answers meant, stage by stage, each
 //          level at rest read against the generator's measure (its MapSpots 3101..: args[0]
-//          the level x 100), to the wheel turning, the sluice open, the sluice's bolt drawn in the
-//          tunnel, the Doom exit door USEd, the night room's two empty brass frames; then the way out
+//          the level x 100), to the wheel turning, the sluice open, the inner gate at the tunnel's east
+//          end shut and no way past it, the sluice's bolt drawn in the tunnel (the inner gate goes up),
+//          the Doom exit door USEd, the night room's two empty plain brass frames; then the way out
 //          built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"): the leaf from 107
 //          carried through the sluice (held open by the bolt) into the south brass frame, the company
 //          for the walk back, the leaf from 108 into the north one, and out by its mouth
@@ -15,21 +16,29 @@
 //   MODE=4 a tour of fixed views (tools/smoke_MAP20_4.cfg shoots at 78 + 80 n); from view 21 the fountain
 //          playing, the wheel close, the circle broken and the fountain dry again (two checks); views 41..44
 //          the way out: the exit door open from the hall, the night room behind it (its frames empty);
-//          46, 47 the sluice's bolt in the tunnel, and drawn; 48..52 the night room's brass frames empty
-//          (north, south), the north one with one leaf, the way out built (north, south)
+//          46 the inner gate shut; 47, 48 the sluice's bolt in the tunnel, and drawn; 49 the inner gate up;
+//          50..55 the night room's plain brass frames empty with their grates (north, south), BLUE in the
+//          south one (the reservoir into the grate), one leaf in the north one, the way out built (north,
+//          south)
 //   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
-//          pane is a wall, shots through the opening and at a mirror, the bath drained behind the player,
-//          the copy's door, the secret, the Exit_Secret line (PLAN.md, "MAP20: the secret way out, built")
+//          pane is a wall, shots through the opening and at a mirror, the bath drained behind the player
+//          (at -64 and dry he comes back up the copy's steps at the fourth pane, empty handed and with a leaf,
+//          but not in again), the copy's door, the secret, the passage with the leaf into the secret night
+//          room: its two empty plain brass frames, one leaf alone and BLUE there end nothing, both leaves
+//          hung the secret way out (Exit_Secret), the plain way out untouched; out by a mouth to secretnext
+//          (PLAN.md, "MAP20: the secret way out, built" and "... built by the player")
 //   MODE=7 views of the pane wall for tools/highwater_compare.py (tools/smoke_MAP20_7.cfg shoots at
 //          78 + 80 n), as built and with AJAR_SBMIRROR=1 (the fourth pane a mirror); the notch views
 //   MODE=8 (EXTRA=-nomonsters) the way out built with the Pair, by script: the sluice shuts after a leaf is
 //          taken with the bolt not drawn; a run with the leaf from 107 at the sluice (the measure says it comes
-//          past: inside, the bolt lets him out); with the bolt drawn the sluice stays open; the brass frames
-//          refuse BLUE and GREEN; one leaf there opens onto its twin's frame (walked through into U), shut it
-//          is a wall and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the
-//          way out, and they stay
+//          past: he ends between the gates, the inner gate shut, and the bolt raises it and opens the sluice);
+//          with the bolt drawn both stay open; the plain brass frames take BLUE (the reservoir into the grate,
+//          nothing else) and GREEN (nothing) as any frame; one leaf there opens onto its twin's frame (U runs
+//          out down the grate; walked through into U), with BLUE in the other no way out, shut it is a wall
+//          and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the way out,
+//          and they stay
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -56,6 +65,9 @@ class HighWaterTest : EventHandler
 	const HOME_MOUTH = 590;
 	const PAIR_COMPANY = 66;
 	const BOLT_SPOT = 2031;
+	const GATE_TAG = 68; const GATE_TID = 9865; const GATE_X = 5568;     // the tunnel's inner gate (map_highwater.GATE)
+	const TR = 28; const TN = 31;   // the reservoir; the night room's grates (an outfall)
+	const PAIR_ANY = 7;             // a brass frame of the night room: any door, a pair home (ajarmap.PAIR_ANY)
 
 	int tic, checks, fails;
 	int pc, k, opT, lastPc;
@@ -373,9 +385,9 @@ class HighWaterTest : EventHandler
 			return;
 		}
 		if (!testing6) return;
-		// the Exit_Secret line is at y 792 of the bath in the copy; the plain way out is far east (the night room
-		// behind the Doom exit door, x 6080..6336)
-		bool bySecret = InCopy(lastPos.xy) && lastPos.y > 792 + CY - 24;
+		// by a mouth of the secret night room, built with the Pair (x -1440..-992, y -1192..-936, north of the copy);
+		// the plain way out is far east (the night room behind the Doom exit door, x 6080..6336)
+		bool bySecret = exiting6 && InSecretNightOrFrame(lastPos.xy) && h && h.secretOutBuilt && !h.wayOutBuilt;
 		Check("exitBySecretWayOut", bySecret && e.NextMap ~== level.NextSecretMap,
 			String.Format("last seen at %s; next map %s (secretnext %s, next %s)", PStr(lastPos), e.NextMap, level.NextSecretMap, level.NextMap));
 		Check("copyKeptAtTheBathsLevelEveryTic", maxDev < 1e-9, String.Format("the most it was off: %.9f", maxDev));
@@ -405,6 +417,23 @@ class HighWaterTest : EventHandler
 		return l && l.Activate(mo, 0, SPAC_Use);
 	}
 	AjarFrame F(int n) { return h.FindFrame(n); }
+	// the flow this tic through the door hung in frame n (water.zs Links), or -1 if it links nothing
+	double LinkFlow(int n)
+	{
+		for (int i = 0; i < wh.linkFrame.Size(); i++) if (wh.linkFrame[i] == n) return abs(wh.linkQ[i]);
+		return -1;
+	}
+	// the inner gate's face (USE: "no handle"), its front to the tunnel
+	bool GateFaceToTheTunnel()
+	{
+		let g = SectorOf(GATE_TAG);
+		for (int i = 0; g && i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 130 && l.args[0] == GATE_TID) return l.backsector == g && l.frontsector != g && l.v1.p.x == GATE_X;
+		}
+		return false;
+	}
 	// both mouths of the night room: Exit_Normal on crossing (ComeHome), or still the frames' USE lines
 	int MouthsExit()
 	{
@@ -636,6 +665,18 @@ class HighWaterTest : EventHandler
 			let bt = Bolt();
 			Check("boltOnTheTunnelsSideOnly", bt && !bt.drawn && BoltInside(), bt ? String.Format("drawn %d", bt.drawn) : "no bolt");
 			Check("noCompanyYet", companyAtStart > 0 && CompanyLeft() == companyAtStart, String.Format("%d of %d", CompanyLeft(), companyAtStart));
+			Check("innerGateShut", Opening(GATE_TAG) <= 0.01 && GateFaceToTheTunnel(), String.Format("opening %.1f", Opening(GATE_TAG)));
+			Next();
+		}
+		// on east, the bolt not drawn: the inner gate stops him; USEd, it has no handle
+		if (Op() && RunEast(mo)) Next();
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			Check("noWayPastTheInnerGate", mo.pos.x < GATE_X && Opening(GATE_TAG) <= 0.01, PStr(mo.pos));
+			h.said = "";
+			UseLineOf(mo, GATE_TAG);
+			Check("innerGateHasNoHandle", h.said == "A sluice gate. It has no handle on it.", String.Format("said \"%s\"", h.said));
 			PoseAt(mo, BOLT_SPOT);
 			Next();
 		}
@@ -643,8 +684,17 @@ class HighWaterTest : EventHandler
 		{
 			bool used = DrawBolt(mo);
 			let bt = Bolt();
-			Check("boltDrawn", used && bt && bt.drawn && h.said.IndexOf("bolted open") >= 0, String.Format("said \"%s\"", h.said));
+			Check("boltDrawn", used && bt && bt.drawn && h.said.IndexOf("bolted open") >= 0 && h.said.IndexOf("inner gate goes up") >= 0,
+				String.Format("said \"%s\"", h.said));
 			PoseF(mo, 5300, 1312, 0);
+			Next();
+		}
+		if (Op() && DoorState("innerGateUp", GATE_TAG, true, 140)) Next();
+		if (Op())
+		{
+			h.said = "";
+			UseLineOf(mo, GATE_TAG);
+			Check("openGateSaysNothing", h.said == "", String.Format("said \"%s\"", h.said));
 			Next();
 		}
 		if (Op() && RunEast(mo)) Next();
@@ -663,8 +713,13 @@ class HighWaterTest : EventHandler
 			{
 				Check("inTheNightRoom", InNightRoom(mo), String.Format("%s on %s", PStr(mo.pos), TexMan.GetName(mo.CurSector.GetTexture(Sector.floor))));
 				AjarFrame s = F(BRASS_S), n = F(BRASS_N);
-				Check("twoEmptyBrassFrames", s && n && !s.door && !n.door && s.args[1] == 8 && s.args[2] == BRASS_N && n.args[2] == BRASS_S
-					&& s.args[4] == 3 && n.args[4] == 3 && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+				Check("twoEmptyPlainBrassFrames", s && n && !s.door && !n.door && s.args[1] == 0 && n.args[1] == 0 && s.args[2] == BRASS_N
+					&& n.args[2] == BRASS_S && s.args[4] == PAIR_ANY && n.args[4] == PAIR_ANY && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+				// before each a grate: the frames' recesses and the grates one outfall, dry
+				let bn = B(TN);
+				Check("theGratesAnOutfall", bn && bn.Outfall() && !bn.Wet() && wh.BasinAtLine(h.FindLine(BRASS_S)) == bn && wh.BasinAtLine(h.FindLine(BRASS_N)) == bn
+					&& TexMan.GetName(level.PointInSector((NIGHT_RUNNER, 1168)).GetTexture(Sector.floor)) ~== "AJGRATE"
+					&& TexMan.GetName(level.PointInSector((NIGHT_RUNNER, 1456)).GetTexture(Sector.floor)) ~== "AJGRATE", bn ? String.Format("w %.1f", bn.w) : "no basin");
 				Next();
 			}
 		}
@@ -681,7 +736,8 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			if (opT < 175) return;
-			Check("sluiceHeldOpenByTheBolt", Opening(SLUICE) >= 56 && !wh.weirs[0].turning, String.Format("opening %.1f, 5 s after the wheel stopped", Opening(SLUICE)));
+			Check("sluiceHeldOpenByTheBolt", Opening(SLUICE) >= 56 && Opening(GATE_TAG) >= 56 && !wh.weirs[0].turning,
+				String.Format("opening %.1f, the inner gate's %.1f, 5 s after the wheel stopped", Opening(SLUICE), Opening(GATE_TAG)));
 			FountainCheck("fountainStopsWithTheWheel", false);
 			PoseF(mo, 5150, 1312, 0);
 			Next();
@@ -1309,32 +1365,46 @@ class HighWaterTest : EventHandler
 			        // doorway had a sky of its own, so nothing was drawn over it and the sky showed in a stripe)
 			Look(mo, st, 3900, 2560, 222, -12);
 			break;
-		// the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair")
-		case 46:    // the sluice's bolt in the tunnel's north wall, its own lamp over it (dim: the sluice not held open)
+		// the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"; "MAP20: the night room's
+		// frames are plain, the grates, the inner gate")
+		case 46:    // the inner gate at the tunnel's east end, shut (the bolt not drawn), from the tunnel
+			if (st == 70) Info(String.Format("view 46: the inner gate's opening %.1f", Opening(GATE_TAG)));
+			Look(mo, st, 5420, 1312, 0, 0);
+			break;
+		case 47:    // the sluice's bolt in the tunnel's north wall, its own lamp over it (dim: the sluice not held open)
 			Look(mo, st, 5264, 1280, 90, -4);
 			break;
-		case 47:    // ... drawn
+		case 48:    // ... drawn
 			if (st == 1) DrawBolt(mo);
-			if (st == 70) Info(String.Format("view 47: the bolt drawn %d, the sluice's opening %.1f", (Bolt() && Bolt().drawn) ? 1 : 0, Opening(SLUICE)));
+			if (st == 70) Info(String.Format("view 48: the bolt drawn %d, the sluice's opening %.1f", (Bolt() && Bolt().drawn) ? 1 : 0, Opening(SLUICE)));
 			Look(mo, st, 5264, 1280, 90, -4);
 			break;
-		case 48:    // the night room's north end: its empty brass frame, inlaid TEAL
+		case 49:    // the inner gate up (the bolt drawn): the machine hall beyond
+			if (st == 70) Info(String.Format("view 49: the inner gate's opening %.1f", Opening(GATE_TAG)));
+			Look(mo, st, 5420, 1312, 0, 0);
+			break;
+		case 50:    // the night room's north end: its empty frame, plain brass, the grate before it
 			Look(mo, st, 6208, 1236, 90, 0);
 			break;
-		case 49:    // ... its south end, the other
+		case 51:    // ... its south end, the other
 			Look(mo, st, 6208, 1388, 270, 0);
 			break;
-		case 50:    // one leaf in the north frame (its twin leaning on C's floor): a shut door
-			if (st == 1) HangQuiet(mo, Leaf(0), BRASS_N);
-			if (st == 70) Info("view 50: " .. Brass());
+		case 52:    // BLUE in the south frame: onto the reservoir, its water standing in the doorway, run into the grate
+			if (st == 1) HangQuiet(mo, Blue(), BRASS_S);
+			if (st == 70) Info(String.Format("view 52: %s; the grates %.1f, R %.1f, the flow %.0f", Brass(), W(TN), W(TR), LinkFlow(BRASS_S)));
+			Look(mo, st, 6208, 1300, 270, 10);
+			break;
+		case 53:    // BLUE taken down; one leaf in the north frame (its twin leaning on C's floor): a shut door
+			if (st == 1) { TakeDoor(mo, Blue()); if (h.carried) h.BeltPutBack(h.carried); HangQuiet(mo, Leaf(0), BRASS_N); }
+			if (st == 70) Info("view 53: " .. Brass());
 			Look(mo, st, 6208, 1236, 90, 0);
 			break;
-		case 51:    // its twin in the south frame: the way out built, the room again through the north end
+		case 54:    // its twin in the south frame: the way out built, the room again through the north end
 			if (st == 1) HangQuiet(mo, Leaf(1), BRASS_S);
-			if (st == 70) Info("view 51: " .. Brass());
+			if (st == 70) Info("view 54: " .. Brass());
 			Look(mo, st, 6208, 1236, 90, 0);
 			break;
-		case 52:    // ... and through the south end
+		case 55:    // ... and through the south end
 			Look(mo, st, 6208, 1388, 270, 0);
 			break;
 		}
@@ -1444,11 +1514,25 @@ class HighWaterTest : EventHandler
 
 	// --- MODE=6: the secret way out -------------------------------------------------------------
 	Vector2 Copy(double x, double y) { return (CX - x, y + CY); }
-	bool InCopy(Vector2 p) { return p.y < -1000; }
-	AjarLeftHanded Marker()
+	bool InCopy(Vector2 p) { return p.y < -1192; }      // (the copy ends at -1192: the secret night room is north of it)
+	// the copy's marker (args[3] 0), or the secret night room's (args[3] 1: it flips nothing, it only hides)
+	AjarLeftHanded Marker(bool room = false)
 	{
 		let it = ThinkerIterator.Create("AjarLeftHanded");
-		return AjarLeftHanded(it.Next());
+		AjarLeftHanded mk;
+		while (mk = AjarLeftHanded(it.Next())) if ((mk.args[3] != 0) == room) return mk;
+		return null;
+	}
+	// lines of the secret night room the automap draws (seen, and not kept off it)
+	int SecretRoomOnTheMap()
+	{
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (InSecretNightOrFrame(l.v1.p) && InSecretNightOrFrame(l.v2.p) && (l.flags & Line.ML_MAPPED) && !(l.flags & Line.ML_DONTDRAW)) n++;
+		}
+		return n;
 	}
 	// walks (keys held) towards (x, y); true once within r
 	bool Toward(Actor mo, Vector2 to, int key = WALKKEY, int b = 0, double r = 12)
@@ -1546,7 +1630,7 @@ class HighWaterTest : EventHandler
 	{
 		testing6 = true;
 		lastPos = mo.pos;
-		AjarDoor blue = Blue(), green = Green();
+		AjarDoor blue = Blue(), green = Green(), tealA = Leaf(0), tealB = Leaf(1);
 		let cb = B(TSBL), sb = B(TSB);
 		if (cb && sb) maxDev = max(maxDev, abs(cb.w - sb.w));
 		if (Op())
@@ -1564,6 +1648,20 @@ class HighWaterTest : EventHandler
 			Check("copyFollowsTheBath", cb && cb.follow == sb && cb.w == sb.w && cb.floorZ == sb.floorZ,
 				cb ? String.Format("copy %.2f (floor %.1f), bath %.2f (floor %.1f)", cb.w, cb.floorZ, sb.w, sb.floorZ) : "no copy basin");
 			Check("oneSecret", level.total_secrets == 1, String.Format("%d", level.total_secrets));
+			// the secret way out is built by the player: no line ends the level at load; the secret night room's mouths
+			// are the frames' USE lines, and its lines are not on the automap (not seen)
+			int exits = 0, smouths = 0, mapped = 0;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special == 243 || l.special == 244) exits++;
+				if (InSecretNightOrFrame(l.v1.p) && InSecretNightOrFrame(l.v2.p) && (l.flags & Line.ML_MAPPED)) mapped++;
+			}
+			let it = level.CreateLineIdIterator(SECRET_MOUTH);
+			int li;
+			while ((li = it.Next()) >= 0) if (level.lines[li].special == 130 && !(level.lines[li].activation & SPAC_Cross)) smouths++;
+			Check("noExitLineAtLoad", exits == 0 && smouths == 2 && !h.secretOutBuilt && !h.wayOutBuilt, String.Format("%d exit lines, %d secret mouths as USE lines; %s", exits, smouths, SecretBrass()));
+			Check("secretNightRoomNotOnTheMap", mapped == 0, String.Format("%d of its lines mapped", mapped));
 			int frames = 0;
 			let fi = ThinkerIterator.Create("AjarFrame");
 			AjarFrame f;
@@ -1594,6 +1692,18 @@ class HighWaterTest : EventHandler
 			Check("inTheCopysWater", InCopy(mo.pos.xy) && mo.pos.x < CX + 832 && mo.waterlevel >= 1 && abs(W(TSBL) - W(TSB)) < 1e-6,
 				String.Format("player %s waterlevel %d; copy %.2f, bath %.2f", PStr(mo.pos), mo.waterlevel, W(TSBL), W(TSB)));
 			Check("copyOnTheMapOnceEntered", mk && mk.revealed);
+			int mapped = 0, hidden = 0;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (!InSecretNightOrFrame(l.v1.p) || !InSecretNightOrFrame(l.v2.p)) continue;
+				if (l.flags & Line.ML_MAPPED) mapped++;
+				if (l.flags & Line.ML_DONTDRAW) hidden++;
+			}
+			let rm = Marker(true);
+			Check("secretNightRoomStillOffTheMap", SecretRoomOnTheMap() == 0 && rm && !rm.revealed && !rm.flippedCount,
+				String.Format("%d of its lines drawn on coming into the copy (%d seen, %d kept off the map); its marker revealed %d, flipped %d",
+				SecretRoomOnTheMap(), mapped, hidden, rm && rm.revealed, rm ? rm.flippedCount : -1));
 			Next();
 		}
 		// and back: the copy's fourth pane, from its water, into the bath
@@ -1644,8 +1754,9 @@ class HighWaterTest : EventHandler
 			PoseF(mo, -760, 352, 180, -40);
 			Next();
 		}
-		// in again, and the bath's level changed behind the player: BLUE moved to 141 (both at -64), then
-		// GREEN (both dry); he cannot come back through the glass, and the copy's steps take him to its door
+		// in again, and the bath's level changed behind the player: BLUE moved to 141 (both at -64), then GREEN (both
+		// dry). Into the copy he comes only by swimming; out of it at any level by its steps at the fourth pane (PLAN.md,
+		// "MAP20: the secret way out built by the player"), with a door or without
 		if (Op() && Through(mo, "inAgain", 180, 20)) Next();
 		if (Op() && Hang(mo, "blueIn141_behindHim", blue, 141)) Next();
 		if (Op())
@@ -1656,22 +1767,18 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			Check("copyAtMinus64", abs(W(TSBL) - W(TSB)) < 1e-6 && abs(W(TSB) + 64) < 0.5, String.Format("copy %.3f, bath %.3f", W(TSBL), W(TSB)));
+			PoseF(mo, CX - (STEPS_FOOT + 24), 352 + CY, 0, W(TSB) - 20);
 			Next();
 		}
+		// at -64: from the copy's water up its steps and through the opening, into the room's water
+		if (Op() && OutByTheSteps(mo, "backByTheStepsAtMinus64", null)) Next();
 		if (Op())
 		{
-			if (!Toward(mo, Copy(-780, 352), WALKKEY, BT_JUMP, 16) && opT < 350) return;
+			Check("inTheRoomsWaterAtMinus64", !InCopy(mo.pos.xy) && mo.pos.x > -832 && mo.waterlevel >= 1, String.Format("player %s waterlevel %d", PStr(mo.pos), mo.waterlevel));
 			Next();
 		}
-		if (Op())
-		{
-			mo.angle = 0;
-			Keys(WALKKEY, BT_JUMP);
-			if (opT < 140) return;
-			Keys();
-			Check("noWayBackAtMinus64", InCopy(mo.pos.xy), String.Format("player %s (the sill 64 over the water)", PStr(mo.pos)));
-			Next();
-		}
+		// ... but not back in: the sill 64 over the room's water
+		if (Op() && NoWayIn(mo, "noWayIntoTheCopyAtMinus64")) Next();
 		if (Op() && Hang(mo, "greenIn141_drains", green, 141)) Next();
 		if (Op())
 		{
@@ -1683,22 +1790,38 @@ class HighWaterTest : EventHandler
 			Check("copyDry", abs(W(TSBL) - W(TSB)) < 1e-6 && !B(TSBL).Wet() && !B(TSB).Wet(), String.Format("copy %.3f, bath %.3f", W(TSBL), W(TSB)));
 			Next();
 		}
+		// dry: from the room's pit no way into the copy (the sill 160 over the pit's floor)
+		if (Op() && NoWayIn(mo, "noWayIntoTheCopyDry")) Next();
+		// dry, from the copy's pit: up its steps with empty hands, and with a leaf in hand
 		if (Op())
 		{
-			mo.angle = 0;
-			Keys(WALKKEY, BT_JUMP);
-			if (opT < 105) return;
-			Keys();
-			Check("noWayBackDry", InCopy(mo.pos.xy), String.Format("player %s", PStr(mo.pos)));
+			PoseF(mo, CX - (STEPS_FOOT + 24), 352 + CY, 0);
+			Check("inTheCopysDryPit", InCopy(mo.pos.xy) && abs(mo.pos.z - SB_PIT) < 1 && !h.carried, PStr(mo.pos));
+			Next();
+		}
+		if (Op() && OutByTheSteps(mo, "backByTheStepsDryEmptyHanded", null)) Next();
+		if (Op())
+		{
+			PoseF(mo, CX - (STEPS_FOOT + 24), 352 + CY, 0);
+			TakeDoor(mo, tealA);
+			Check("aLeafInHandInTheCopysDryPit", InCopy(mo.pos.xy) && h.carried == tealA, String.Format("%s, carrying %s", PStr(mo.pos), Carrying()));
+			Next();
+		}
+		if (Op() && OutByTheSteps(mo, "backByTheStepsDryWithALeaf", tealA)) Next();
+		// back in the copy (posed: the bath is dry) with the leaf: to its door, the passage, the secret night room
+		if (Op())
+		{
+			PoseF(mo, CX + 620, 450 + CY, 90);
 			wp = 0;
 			Next();
 		}
-		if (Op())        // up the copy's steps to its door: the pit's steps, the shallow end, the stair, the poolside
+		if (Op())        // the copy's pit, the steps up to the shallow end, the stair, the poolside, to its door
 		{
 			if (wp < 6 && Toward(mo, Copy(PATHX[wp], PATHY[wp]), WALKKEY, 0, 12)) wp++;
 			if (wp < 6 && opT < 1400) return;
 			Keys();
-			Check("toTheCopysDoorDry", wp == 6 && abs(mo.pos.z) < 1, String.Format("player %s after %.1f s, at point %d of 6", PStr(mo.pos), opT / 35., wp));
+			Check("toTheCopysDoorDry", wp == 6 && abs(mo.pos.z) < 1 && h.carried == tealA, String.Format("player %s after %.1f s, at point %d of 6, carrying %s",
+				PStr(mo.pos), opT / 35., wp, Carrying()));
 			Next();
 		}
 		if (Op())
@@ -1715,14 +1838,172 @@ class HighWaterTest : EventHandler
 			Next();
 		}
 		if (Op() && Stand(mo, 40)) Next();
+		// through the door and the passage (the secret) into the secret night room, the leaf in hand
 		if (Op())
 		{
-			mo.angle = 90;
-			Keys(WALKKEY);
-			if (opT < 280) return;
-			Check("exitLineNotReached", false, String.Format("still here: %s; secrets %d", PStr(mo.pos), level.found_secrets));
+			if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return;
+			Keys();
+			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			let rm = Marker(true);
+			Check("secretNightRoomOnTheMapOnceEntered", rm && rm.revealed && SecretRoomOnTheMap() > 0, String.Format("%d of its lines drawn", SecretRoomOnTheMap()));
+			Check("inTheSecretNightRoomWithTheLeaf", InSecretNight(mo.pos.xy) && h.carried == tealA,
+				String.Format("%s on %s, carrying %s", PStr(mo.pos), TexMan.GetName(mo.CurSector.GetTexture(Sector.floor)), Carrying()));
+			AjarFrame w = F(SECRET_W), e = F(SECRET_E);
+			Check("twoEmptySecretBrassFrames", w && e && !w.door && !e.door && w.args[1] == 0 && e.args[1] == 0 && w.args[2] == SECRET_E
+				&& e.args[2] == SECRET_W && w.args[4] == PAIR_ANY && e.args[4] == PAIR_ANY && !h.secretOutBuilt && SecretMouthsExit() == 0, SecretBrass());
+			let bn = B(TNS);
+			Check("theSecretGratesAnOutfall", bn && bn.Outfall() && !bn.Wet() && wh.BasinAtLine(h.FindLine(SECRET_W)) == bn
+				&& wh.BasinAtLine(h.FindLine(SECRET_E)) == bn && bn != B(TN)
+				&& TexMan.GetName(level.PointInSector((SN_X + 16, SN_Y + 128)).GetTexture(Sector.floor)) ~== "AJGRATE"
+				&& TexMan.GetName(level.PointInSector((SN_X + 304, SN_Y + 128)).GetTexture(Sector.floor)) ~== "AJGRATE", bn ? String.Format("w %.1f", bn.w) : "no basin");
 			Next();
 		}
+		// the empty west frame walked into: nothing ends
+		if (Op() && PoseAt(mo, FRONT + SECRET_W)) Next();
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("emptySecretFrameEndsNothing", InSecretNightOrFrame(mo.pos.xy) && !h.secretOutBuilt && h.carried == tealA, String.Format("player %s", PStr(mo.pos)));
+			Next();
+		}
+		// the leaf alone in the west frame: shut, nothing ends; walked into, a wall
+		if (Op())
+		{
+			PoseAt(mo, FRONT + SECRET_W);
+			h.UseFrame(F(SECRET_W), mo);
+			Check("oneLeafInASecretFrame", F(SECRET_W).door == tealA && !h.carried && tealA.Shut() && !h.secretOutBuilt && SecretMouthsExit() == 0,
+				String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("shutLeafInASecretFrameEndsNothing", InSecretNightOrFrame(mo.pos.xy) && !h.secretOutBuilt, String.Format("player %s", PStr(mo.pos)));
+			Next();
+		}
+		// BLUE in the east frame: onto the reservoir, which runs into the grate; nothing ends, and nothing between it and the leaf
+		if (Op())
+		{
+			TakeDoor(mo, blue);
+			PoseAt(mo, FRONT + SECRET_E);
+			h.UseFrame(F(SECRET_E), mo);
+			Check("blueInTheOtherSecretFrame", F(SECRET_E).door == blue && !h.carried && h.said == "The BLUE door opens where it always opens."
+				&& !h.secretOutBuilt && SecretMouthsExit() == 0 && tealA.Shut(), String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			Next();
+		}
+		if (Op() && Stand(mo, 105)) Next();
+		if (Op())
+		{
+			Check("blueRunsTheReservoirIntoTheSecretGrate", !B(TNS).Wet() && abs(W(TR) - 288) < 0.01 && LinkFlow(SECRET_E) > 32 && !h.secretOutBuilt,
+				String.Format("the grates %.1f (dry %d), R %.1f, the flow %.0f a tic", W(TNS), !B(TNS).Wet(), W(TR), LinkFlow(SECRET_E)));
+			Next();
+		}
+		if (Op() && TakeDown(mo, "blueOutOfTheSecretFrame", blue)) Next();
+		// the leaf comes down again, and goes back up
+		if (Op())
+		{
+			PoseAt(mo, FRONT + SECRET_W);
+			h.UseFrame(F(SECRET_W), mo);
+			Check("leafComesDownFromASecretFrame", h.carried == tealA && !F(SECRET_W).door && !h.secretOutBuilt, String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			h.UseFrame(F(SECRET_W), mo);
+			Check("leafBackInTheWestFrame", F(SECRET_W).door == tealA && !h.carried && !h.secretOutBuilt, SecretBrass());
+			mouthsAtLoad = Mouths();
+			Next();
+		}
+		// its twin (from C's floor, by script) into the east frame: the secret way out, both for good, the plain one untouched
+		if (Op())
+		{
+			TakeDoor(mo, tealB);
+			PoseAt(mo, FRONT + SECRET_E);
+			h.UseFrame(F(SECRET_E), mo);
+			Check("secretWayOutBuiltWithThePair", h.secretOutBuilt && F(SECRET_E).door == tealB && F(SECRET_W).door == tealA && tealA.nailer == tealA
+				&& tealB.nailer == tealB && tealA.args[0] == SECRET_E && tealB.args[0] == SECRET_W && SecretMouthsExit() == 2 && h.said.IndexOf("secret way out") >= 0,
+				String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			Check("plainWayOutUntouched", !h.wayOutBuilt && MouthsExit() == 0 && Mouths() == mouthsAtLoad && !F(BRASS_S).door && !F(BRASS_N).door,
+				String.Format("%s (as built %s)", Brass(), mouthsAtLoad));
+			h.UseFrame(F(SECRET_W), mo);
+			Check("secretLeavesStay", F(SECRET_W).door == tealA && !h.carried && h.said == "This is a secret way out now.", String.Format("said \"%s\"", h.said));
+			TakeDoor(mo, green);
+			h.UseFrame(F(SECRET_E), mo);
+			Check("noSwapInASecretFrame", F(SECRET_E).door == tealB && h.carried == green, String.Format("said \"%s\"", h.said));
+			if (h.carried) h.BeltPutBack(h.carried);
+			Next();
+		}
+		// on into the west frame's mouth: the level ends by Exit_Secret (WorldUnloaded)
+		if (Op() && PoseAt(mo, FRONT + SECRET_W)) Next();
+		if (Op())
+		{
+			exiting6 = true;
+			Keys(WALKKEY);
+			if (opT < 140) return;
+			exiting6 = false;
+			Check("levelExitedInTime", false, String.Format("still here: %s; %s", PStr(mo.pos), SecretBrass()));
+			Next();
+		}
+	}
+
+	// the copy's steps at the fourth pane (map_highwater: SB_STEPS_X, the foot; room terms), the copy's pit floor
+	const STEPS_FOOT = -664;
+	const SB_PIT = -160;
+	// the secret night room (map_highwater.SNIGHT: way_pair not turned, rose, its south-west corner (-1376, -1192), 320 by
+	// 256; the frames' mouths at x -1376 (196, west) and -1056 (197, east), y -1096..-1032; its way in the middle of its
+	// south wall, the passage's end)
+	const SECRET_W = 196; const SECRET_E = 197;
+	const SECRET_MOUTH = 591;
+	const TNS = 32;
+	const SN_X = -1376; const SN_Y = -1192; const SN_RUNNER = -1216;
+	bool exiting6;
+	string mouthsAtLoad;
+	bool InSecretNight(Vector2 p) { return p.x > SN_X && p.x < SN_X + 320 && p.y > SN_Y && p.y < SN_Y + 256; }
+	bool InSecretNightOrFrame(Vector2 p) { return p.x > SN_X - 64 && p.x < SN_X + 384 && p.y > SN_Y && p.y < SN_Y + 256; }
+	int SecretMouthsExit()
+	{
+		int n = 0;
+		let it = level.CreateLineIdIterator(SECRET_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0) if (level.lines[i].special == 244 && (level.lines[i].activation & SPAC_Cross) != 0) n++;
+		return n;
+	}
+	string SecretBrass()
+	{
+		AjarFrame w = F(SECRET_W), e = F(SECRET_E);
+		string ms = "";
+		let it = level.CreateLineIdIterator(SECRET_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0) ms = ms .. String.Format("%s%d/%d", ms == "" ? "" : " ", level.lines[i].special, level.lines[i].activation);
+		return String.Format("west %s, east %s; secret way out %d, mouths %s; carrying %s",
+			w && w.door ? w.door.Label() .. (w.door.Shut() ? " (shut)" : String.Format(" (onto %d)", w.door.args[0])) : "-",
+			e && e.door ? e.door.Label() .. (e.door.Shut() ? " (shut)" : String.Format(" (onto %d)", e.door.args[0])) : "-",
+			h.secretOutBuilt, ms, Carrying());
+	}
+	// from the copy's pit (the player posed at the foot of its steps, facing them), up the steps and through the opening
+	// into the room: true once he is through and has dropped into the room's pit (or its water), checked with `leaf` in hand
+	bool OutByTheSteps(Actor mo, string name, AjarDoor leaf)
+	{
+		mo.angle = 0;
+		Keys(WALKKEY, mo.waterlevel >= 2 ? BT_JUMP : 0);     // (swimming: up; on the steps a walk)
+		bool through = !InCopy(mo.pos.xy) && mo.pos.x > -832;
+		if (!through && opT < 280) return false;
+		if (through && opT < 280 && mo.pos.z > FloorAt(mo.pos.xy) + 1 && mo.waterlevel == 0) return false;     // (still falling)
+		Keys();
+		Check(name, through && h.carried == leaf, String.Format("player %s after %d tics (the room's pit %.0f, the water %.1f), carrying %s",
+			PStr(mo.pos), opT, FloorAt(mo.pos.xy), W(TSB), Carrying()));
+		return true;
+	}
+	// from the room's pit at the fourth pane, swimming or walking at it: he stays in the room
+	bool NoWayIn(Actor mo, string name)
+	{
+		if (opT == 0) PoseF(mo, -790, 352, 180, max(FloorAt((-790, 352)), W(TSB) - 20));
+		mo.angle = 180;
+		Keys(WALKKEY, BT_JUMP);
+		if (opT < 140) return false;
+		Keys();
+		Check(name, !InCopy(mo.pos.xy), String.Format("player %s (the water %.1f, the sill 0)", PStr(mo.pos), W(TSB)));
+		return true;
 	}
 
 	// --- MODE=8: the way out built with the Pair, by script --------------------------------------------------
@@ -1795,36 +2076,69 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			if (raceIn && Opening(SLUICE) > 0.01 && opT < 420) return;
-			if (raceIn) Check("racerInsideTheSluiceShut", Opening(SLUICE) <= 0.01 && h.carried == tealA && mo.pos.x > 5216,
-				String.Format("opening %.1f, carrying %s, player %s", Opening(SLUICE), Carrying(), PStr(mo.pos)));
+			if (raceIn) Check("racerBetweenTheGates", Opening(SLUICE) <= 0.01 && Opening(GATE_TAG) <= 0.01 && h.carried == tealA && mo.pos.x > 5216 && mo.pos.x < GATE_X,
+				String.Format("opening %.1f, the inner gate's %.1f, carrying %s, player %s", Opening(SLUICE), Opening(GATE_TAG), Carrying(), PStr(mo.pos)));
 			PoseAt(mo, BOLT_SPOT);
 			bool used = DrawBolt(mo);
 			Check("boltDrawnFromInside", used && Bolt().drawn, String.Format("said \"%s\"", h.said));
 			Next();
 		}
 		if (Op() && DoorState("boltOpensTheSluice", SLUICE, true, 140)) Next();
+		if (Op() && DoorState("boltRaisesTheInnerGate", GATE_TAG, true, 140)) Next();
 		// with the bolt drawn and a leaf out of the circle, the sluice stays open
 		if (Op())
 		{
 			if (opT < 420) return;
-			Check("sluiceStaysOpenWithTheBolt", Opening(SLUICE) >= 56 && !wr.turning && !tealA.frame,
-				String.Format("opening %.1f 12 s on, the wheel %s; %s", Opening(SLUICE), wr.turning ? "turning" : "still", Levels()));
+			Check("bothGatesStayOpenWithTheBolt", Opening(SLUICE) >= 56 && Opening(GATE_TAG) >= 56 && !wr.turning && !tealA.frame,
+				String.Format("opening %.1f, the inner gate's %.1f, 12 s on, the wheel %s; %s", Opening(SLUICE), Opening(GATE_TAG), wr.turning ? "turning" : "still", Levels()));
 			Next();
 		}
-		// the brass frames refuse BLUE and GREEN
+		// the plain brass frames take any door. BLUE in the south one opens onto the reservoir, which runs into the
+		// grate while it hangs: the night room stays dry, the reservoir as it was, no way out, no company
 		if (Op())
 		{
 			TakeDoor(mo, blue);
 			PoseAt(mo, FRONT + BRASS_S);
 			h.UseFrame(F(BRASS_S), mo);
-			Check("southFrameRefusesBlue", !F(BRASS_S).door && h.carried == blue && h.said.IndexOf("TEAL leaf") >= 0, String.Format("said \"%s\"", h.said));
+			Check("blueHangsInTheSouthFrame", F(BRASS_S).door == blue && !h.carried && h.said == "The BLUE door opens where it always opens."
+				&& !h.wayOutBuilt && MouthsExit() == 0 && !h.PairLeafIn(BRASS_S), String.Format("%s; said \"%s\"", Brass(), h.said));
+			Next();
+		}
+		if (Op() && Stand(mo, 105)) Next();
+		if (Op())
+		{
+			Check("blueRunsTheReservoirIntoTheGrate", !B(TN).Wet() && abs(W(TR) - 288) < 0.01 && LinkFlow(BRASS_S) > 32
+				&& !h.wayOutBuilt, String.Format("the grates %.1f (dry %d), R %.1f, the flow %.0f a tic (water.zs Running sounds it over 32)", W(TN), !B(TN).Wet(), W(TR),
+				LinkFlow(BRASS_S)));
+			PoseAt(mo, FRONT + BRASS_N);
+			Next();
+		}
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("emptyFrameEndsNothingWithBlueInTheOther", InNightRoomOrFrame(mo) && !h.wayOutBuilt, String.Format("player %s", PStr(mo.pos)));
+			Next();
+		}
+		if (Op() && TakeDown(mo, "blueComesDownAgain", blue)) Next();
+		// GREEN in the north one: onto the outfall, nothing runs
+		if (Op())
+		{
 			TakeDoor(mo, green);
 			PoseAt(mo, FRONT + BRASS_N);
 			h.UseFrame(F(BRASS_N), mo);
-			Check("northFrameRefusesGreen", !F(BRASS_N).door && h.carried == green && h.said.IndexOf("TEAL leaf") >= 0, String.Format("said \"%s\"", h.said));
-			if (h.carried) h.BeltPutBack(h.carried);
+			Check("greenHangsInTheNorthFrame", F(BRASS_N).door == green && !h.carried && h.said == "The GREEN door opens where it always opens."
+				&& !h.wayOutBuilt && MouthsExit() == 0 && !h.PairLeafIn(BRASS_N), String.Format("%s; said \"%s\"", Brass(), h.said));
 			Next();
 		}
+		if (Op() && Stand(mo, 70)) Next();
+		if (Op())
+		{
+			Check("greenRunsNothing", !B(TN).Wet() && LinkFlow(BRASS_N) <= 0 && !h.wayOutBuilt, String.Format("the grates %.1f, the flow %.0f", W(TN), LinkFlow(BRASS_N)));
+			Next();
+		}
+		if (Op() && TakeDown(mo, "greenComesDownAgain", green)) Next();
 		// one leaf in a brass frame, its twin in 108: it opens onto 108 (the Pair's rule); walked into, U; nothing ends
 		if (Op())
 		{
@@ -1832,6 +2146,24 @@ class HighWaterTest : EventHandler
 			PoseAt(mo, FRONT + BRASS_S);
 			h.UseFrame(F(BRASS_S), mo);
 			Check("oneLeafOpensOntoItsTwin", F(BRASS_S).door == tealA && tealA.args[0] == 108 && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+			Check("companyDueForALeaf", h.PairLeafIn(BRASS_S) && h.PairLeafIn(BRASS_N), Brass());
+			Next();
+		}
+		// with BLUE in the other frame: no way out
+		if (Op())
+		{
+			TakeDoor(mo, blue);
+			PoseAt(mo, FRONT + BRASS_N);
+			h.UseFrame(F(BRASS_N), mo);
+			Check("aLeafAndBlueNoWayOut", F(BRASS_N).door == blue && F(BRASS_S).door == tealA && tealA.args[0] == 108 && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+			Next();
+		}
+		if (Op() && TakeDown(mo, "blueOutOfTheNorthFrame", blue)) Next();
+		// U, joined to the grate by the leaf, runs out down to 108's sill
+		if (Op())
+		{
+			if (W(TU) > 128.5 && opT < 350) return;
+			Check("uRunsOutDownTheGrate", W(TU) <= 128.5 && !B(TN).Wet(), String.Format("after %.1f s; %s; the grates dry %d", opT / 35., Levels(), !B(TN).Wet()));
 			Next();
 		}
 		if (Op() && PoseAt(mo, FRONT + BRASS_S)) Next();

@@ -7,7 +7,11 @@
 // every actor standing in that box (SPRITEFLIP: the picture is drawn mirrored
 // and the rotation shown is mirrored too, as in a mirror). args[2] = 1 keeps
 // the copy off the automap until a player stands in it (every line in the box
-// is ML_DONTDRAW until then).
+// is ML_DONTDRAW until then). args[3] = 1: it flips nothing and only keeps its
+// box off the automap so (MAP20's secret night room, beside the copy: its
+// lines can be mapped from the void while the view crosses the opening, so
+// they wait for the player to stand in it). A line in the box of another
+// marker that is still hidden stays hidden when this one is revealed.
 class AjarLeftHanded : Actor
 {
 	bool revealed;
@@ -32,7 +36,7 @@ class AjarLeftHanded : Actor
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if (a != self && !a.player && Inside(a.pos.xy)) { a.bSpriteFlip = true; flippedCount++; }
+			if (!args[3] && a != self && !a.player && Inside(a.pos.xy)) { a.bSpriteFlip = true; flippedCount++; }
 		if (args[2]) Hide(true);
 	}
 
@@ -43,8 +47,17 @@ class AjarLeftHanded : Actor
 			Line l = level.lines[i];
 			if (!Inside(l.v1.p) || !Inside(l.v2.p)) continue;
 			if (hide) l.flags |= Line.ML_DONTDRAW;
-			else l.flags &= ~Line.ML_DONTDRAW;
+			else if (!HiddenByAnother(l)) l.flags &= ~Line.ML_DONTDRAW;
 		}
+	}
+
+	bool HiddenByAnother(Line l)
+	{
+		let it = ThinkerIterator.Create("AjarLeftHanded");
+		AjarLeftHanded o;
+		while (o = AjarLeftHanded(it.Next()))
+			if (o != self && o.args[2] && !o.revealed && o.Inside(l.v1.p) && o.Inside(l.v2.p)) return true;
+		return false;
 	}
 
 	override void Tick()
