@@ -1,22 +1,26 @@
 """MAP25 "Open Door Policy": MAP=MAP25 ./run.sh (PLAN.md, "MAP25 "Open Door Policy": the first version, as decided",
-and "... the first playable version (built 2026-11-29)").
+"... the first playable version (built 2026-11-29)" and "MAP25: the building re-laid as blocks round a court").
 
-The institute's long corridor, NOW and THEN (forty years earlier, 6144 east: tools/ajarthen.py, Times(old=True)), cut
-NOW into regions of the leak (src/zscript/leak.zs; the numbers, the graph and the check are tools/puzzle25.py). A
-region is Doom's NOW while a chain of doors open THEN joins it to the source: Doom II's Entryway, which the corridor
-runs into at its north end (tools/classic.py sews the two together in build/ajar-classic.pk3; in ajar.pk3 alone a
-room of Doom's stone stands where Entryway is). Untaken it is the institute as it is NOW (MAP11's look 3, Post Box).
+The institute NOW and THEN (forty years earlier, 6144 east: tools/ajarthen.py, Times(old=True)), cut NOW into
+regions of the leak (src/zscript/leak.zs; the numbers, the graph and the check are tools/puzzle25.py). A region is
+Doom's NOW while a chain of doors open THEN joins it to the source: Doom II's Entryway, which the building runs into
+at its north end (tools/classic.py sews the two together in build/ajar-classic.pk3; in ajar.pk3 alone a room of
+Doom's stone stands where Entryway is). Untaken it is the institute as it is NOW (MAP11's look 3, Post Box).
 
-South to north (y grows north): the hall (the start; the clocked door, GREEN), fire door D1, the spine's eight
-stretches A..H, 1152 each, a fire door between each two (D2..D8), D9 into the source (held open THEN by the
-machine's cables: it cannot be shut). Off the spine, each behind a fire door of its own: W1 (A, west: the
-dispensary, the blue card), E1 (A, east: the specimen room, sealed NOW, an ordinary doorway THEN; the red skull),
-E2 (C, east: its strongroom behind a Doom door, RED), W3 (D, west: the stair wing; its stair up to the floor
-above, U1..U4, behind DU1), E3 (D, east: the reading rooms; the duct's south hatch), W4 (E, west: laboratories),
-E4 (F, east: the canteen; the duct's north hatch), the stores (G, east: their closet behind a Doom door, BLUE), the
-north stair (G, west: its lower flight gone NOW; DU2 at its head into U4), the porter's lodge off the hall. Beyond
-Entryway, north of its green corridor: the yellow door, DN, the night room (BLUE's far side, the brass frame, which
-Doom's stone covers while the room is taken).
+Blocks round a court (y grows north): the hall (the start; the clocked door, GREEN) at the south-west, fire door D1,
+then one corridor 128 wide in eight stretches round an open court: A and B north up the west block, C and D east
+along the south block, E and F north up the east block, G west along the north block, H north from its west end
+to D9 and the source (D9 is held open THEN by the machine's cables: it cannot be shut). A fire door between each
+two stretches (D2..D8), each stretch with offices of its own region. Off the corridor, each behind a fire door of
+its own: W1 (A, west: the dispensary, the blue card), E1 (A, east: the specimen room, sealed NOW, an ordinary
+doorway THEN; the red skull), E2 (C, south: its strongroom behind a Doom door, RED), W3 (D, north: the stair hall
+in the court's south-west corner; its stair up the court's west side to the gallery, U1..U4, behind DU1), E3 (D's
+south-east corner, east: the reading rooms; the duct's south hatch), W4 (E, east: laboratories), E4 (F, east: the
+canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, BLUE), the north stair (G,
+south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
+the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
+nothing passes, shoots or sees through but the eye. Beyond Entryway, north of its green corridor: the yellow door,
+DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken).
 
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
@@ -25,30 +29,140 @@ import ajarmap
 import ajarthen
 import puzzle25 as P
 from ajarmap import RED, BLUE, GREEN, far_id
-from ajarthen import (Times, NOW, THEN, LB, CO, LA, AR, FL, FC, FA, FR, KL, KC, KA, heights, leak, DOOMS,
+from ajarthen import (Times, NOW, THEN, Part, LB, CO, LA, AR, FL, FC, FA, FR, KL, KC, KA, heights, leak, DOOMS,
                       THEN_ID, HELD_CABLES, ADOPTED)
 from udmf import Map
 
 OFF = (6144, 0)                     # THEN is NOW shifted by this (Times: a point east of x 2976 is THEN)
-CEIL, OPEN = 192, 188               # the spine's and the wings' ceiling; a fire door open (4 under it)
-UP, UCEIL = 256, 416                # the floor above: its floor and ceiling
+CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a fire door open (4 under it)
+UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
-SPINE = (-224, 32)                  # the spine's west and east walls (256 wide, centre -96)
-DOOR = (-160, -32)                  # a fire door across the spine (128 wide)
-L = 1152                            # a stretch's length
-Y0 = -9008                          # A's south end (D1 is 16 south of it)
-STRETCH = {r: (Y0 + (L + 16) * k, Y0 + (L + 16) * k + L) for k, r in enumerate(P.STRETCHES)}
-HALL_BOX = (-736, -9792, 544, -9024)
-U_BOX = (-1520, -1264)              # the floor above, x
-U_Y = [-5504, -4644, -4628, -3768, -3752, -2892, -2876, -2016]      # U1..U4: south, north ends (doors between)
+DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
+# the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
+# hall), the fire door between two is 16 deep, the corridor's width
+STRETCH_BOX = {
+    P.A: (-1264, -6656, -1136, -5504), P.B: (-1264, -5488, -1136, -4208),       # the west block, north
+    P.C: (-1120, -4336, -192, -4208), P.D: (-176, -4336, 1264, -4208),          # the south block, east
+    P.E: (1136, -4192, 1264, -2528), P.F: (1136, -2512, 1264, -848),            # the east block, north
+    P.G: (-160, -976, 1120, -848),                                              # the north block, west
+    P.H: (-160, -832, -32, 320),                                                # north to D9
+}
+# a fire door between two stretches: (a, b, out: from the first region's side), and where each face's notice goes
+# (fire(notes=)): "a" or "b" its side wall at that end of the mouth, "a+" or "b+" the wall the mouth's line runs on
+# past that end, None no notice on that face
+CORRIDOR_DOORS = {
+    "D1": ((-1264, -6672), (-1136, -6672), (0, 1), ("b+", "b")),
+    "D2": ((-1264, -5504), (-1136, -5504), (0, 1), ("b", "b")),
+    "D3": ((-1136, -4336), (-1136, -4208), (1, 0), ("b", "b")),
+    "D4": ((-192, -4336), (-192, -4208), (1, 0), ("b", "b")),
+    "D5": ((1136, -4208), (1264, -4208), (0, 1), ("a+", "b")),
+    "D6": ((1136, -2528), (1264, -2528), (0, 1), ("b", "a")),
+    "D7": ((1136, -976), (1136, -848), (-1, 0), ("b", "b")),
+    "D8": ((-160, -848), (-32, -848), (0, 1), ("b+", "b")),
+    "D9": ((-160, 320), (-32, 320), (0, 1), ("b", None)),
+}
+HALL_BOX = (-1840, -7440, -560, -6672)
+LODGE_BOX = (-544, -7248, -160, -6864)
+W1_BOX = (-2112, -6416, -1280, -5744)
+E1_BOX = (-1120, -6288, -416, -5744)
+E2_BOX, STRONG_BOX = (-1040, -4976, -144, -4352), (-784, -5280, -400, -5024)
+W3_BOXES = ((-32, -4192, 720, -3632), (-16, -3632, 720, -3440))   # the stair hall (16 off the landing)
+E3_BOX = (1280, -4720, 2240, -3824)
+W4_BOX = (1280, -3700, 2160, -3184)
+E4_BOX = (1280, -2344, 2240, -1544)
+ST_BOX, ST_CLOSET = (300, -832, 1004, -132), (524, -84, 780, 220)
+NS_BOXES = ((-16, -1760, 672, -1136), (224, -1136, 672, -992))     # the north stair's wing (the lower flight apart)
+# the stairs and the gallery, in the strip x -160..-32 up the court's west side
+W3_FOOT = -4192                     # W3's stair: its foot (64), 16 steps of 32 to the landing (128), DU1
+W3_LANDING = (-3616, -3488)
+U_Y = [-3472, -2996, -2980, -2504, -2488, -2012, -1996, -1520]      # U1..U4: south, north ends (doors between)
+NS_HEAD = (-1504, -1376)            # DU2 south of it; the upper flight 8 of 32 down north to the landing at 128
+NS_LANDING = (-1120, -992)
+# the offices: each stretch's rooms (its own region), (box, the doorway's mouth on the corridor's wall (a, b), out);
+# 64 wide, 16 deep, open; floor and ceiling the stretch's (the gallery's at UP)
+OFFICES = {
+    P.A: [((-1664, -6656, -1280, -6432), ((-1264, -6576), (-1264, -6512)), (-1, 0)),
+          ((-1120, -6608, -800, -6352), ((-1136, -6512), (-1136, -6448)), (1, 0))],
+    P.B: [((-1600, -5360, -1280, -5104), ((-1264, -5264), (-1264, -5200)), (-1, 0)),
+          ((-1600, -4912, -1280, -4656), ((-1264, -4816), (-1264, -4752)), (-1, 0)),
+          ((-1120, -5408, -800, -5152), ((-1136, -5312), (-1136, -5248)), (1, 0))],
+    P.C: [((-1008, -4192, -752, -3872), ((-912, -4208), (-848, -4208)), (0, 1)),
+          ((-496, -4192, -240, -3872), ((-400, -4208), (-336, -4208)), (0, 1))],
+    P.D: [((-112, -4672, 144, -4352), ((-16, -4336), (48, -4336)), (0, -1)),
+          ((336, -4672, 592, -4352), ((432, -4336), (496, -4336)), (0, -1)),
+          ((848, -4672, 1104, -4352), ((944, -4336), (1008, -4336)), (0, -1))],
+    P.E: [((1280, -3168, 1600, -2912), ((1264, -3072), (1264, -3008)), (1, 0)),
+          ((1280, -2816, 1600, -2560), ((1264, -2720), (1264, -2656)), (1, 0))],
+    P.F: [((1280, -1528, 1600, -1272), ((1264, -1432), (1264, -1368)), (1, 0)),
+          ((1280, -1192, 1600, -936), ((1264, -1096), (1264, -1032)), (1, 0))],
+    P.G: [((-16, -832, 240, -512), ((80, -848), (144, -848)), (0, 1))],
+    P.H: [((-16, -256, 240, 0), ((-32, -160), (-32, -96)), (1, 0)),
+          ((-496, -448, -176, -192), ((-160, -352), (-160, -288)), (-1, 0)),
+          ((-496, 0, -176, 256), ((-160, 96), (-160, 160)), (-1, 0))],
+    P.U1: [((-496, -3376, -176, -3120), ((-160, -3280), (-160, -3216)), (-1, 0))],
+    P.U2: [((-496, -2872, -176, -2616), ((-160, -2776), (-160, -2712)), (-1, 0))],
+    P.U3: [((-496, -2448, -176, -2056), ((-160, -2284), (-160, -2220)), (-1, 0))],
+    P.U4: [((-496, -1888, -176, -1632), ((-160, -1792), (-160, -1728)), (-1, 0))],
+}
+# the court: open to the sky, never entered, no region; 16 off every wall but where its windows are
+COURT = (-16, -4192, 1120, -992)
+COURT_CEIL = 512
+COURT_OUT = (W3_BOXES[0][0] - 16, W3_BOXES[0][1] - 16, W3_BOXES[1][2] + 16, W3_BOXES[1][3] + 16), \
+            (284, -3440, 380, -3360), (-48, -1776, NS_BOXES[0][2] + 16, -976), (284, -1840, 380, -1760)
+# its windows: (region, the corridor's wall (axis, at), from, to, out into the court, floor, window width, least pier)
+SILL, HEAD = 32, 160                # a window's sill and head over its floor (the gallery's: 32, 128)
+COURT_WINDOWS = [
+    (P.D, ("y", -4208), 752, 1024, (0, 1), 0, 128, 64),
+    (P.E, ("x", 1136), -4080, -2640, (-1, 0), 0, 128, 64),
+    (P.F, ("x", 1136), -2400, -1024, (-1, 0), 0, 128, 64),
+    (P.G, ("y", -976), 704, 1072, (0, -1), 0, 128, 64),
+    (P.U1, ("x", -32), -3408, -3012, (1, 0), UP, 64, 64),
+    (P.U2, ("x", -32), -2964, -2520, (1, 0), UP, 64, 64),
+    (P.U3, ("x", -32), -2472, -2028, (1, 0), UP, 64, 64),
+    (P.U4, ("x", -32), -1980, -1792, (1, 0), UP, 64, 64),
+]
+# windows to the sky in the outer walls of A, B and C: (region, a, b, out)
+SKY_WINDOWS = [
+    (P.A, (-1264, -5680), (-1264, -5616), (-1, 0)), (P.A, (-1136, -5680), (-1136, -5616), (1, 0)),
+    (P.B, (-1264, -5456), (-1264, -5392), (-1, 0)), (P.B, (-1264, -5008), (-1264, -4944), (-1, 0)),
+    (P.B, (-1264, -4528), (-1264, -4464), (-1, 0)), (P.B, (-1264, -4400), (-1264, -4336), (-1, 0)),
+    (P.B, (-1136, -5040), (-1136, -4976), (1, 0)), (P.B, (-1136, -4784), (-1136, -4720), (1, 0)),
+    (P.B, (-1136, -4592), (-1136, -4528), (1, 0)), (P.B, (-1136, -4464), (-1136, -4400), (1, 0)),
+    (P.C, (-720, -4208), (-656, -4208), (0, 1)), (P.C, (-592, -4208), (-528, -4208), (0, 1)),
+]
+# the duct (task map25-duct works on it): everything of it relative to one origin, its top's south-west corner
+DUCT_O = (2256, -4144)
 NIGHT = (192, 2016)                 # the night room's south-west corner (ajarmap.way_home: 320 by 256)
 BRASS_TAG = 499                     # (the night room's region tag: the stone over the brass frame)
 HELD_TID = 89                       # D9's AjarLeakHeld
 LEAF_TAG = 300                      # + the fire door's number in P.FIRE's order: its leaf THEN
 REGION_TAG = 400                    # + a region's number: its sectors that stand differently taken
 
+
+def rooms_of(region):
+    """The boxes of a region's rooms (its corridor, offices, wings), for the look (look25.region_spots)."""
+    out = [STRETCH_BOX[region]] if region in STRETCH_BOX else []
+    out += [box for box, door, o in OFFICES.get(region, ())]
+    out += {P.HALL: [HALL_BOX], P.LODGE: [LODGE_BOX], P.W1: [W1_BOX], P.E1: [E1_BOX], P.E2: [E2_BOX, STRONG_BOX],
+            P.W3: list(W3_BOXES), P.E3: [E3_BOX], P.W4: [W4_BOX], P.E4: [E4_BOX], P.ST: [ST_BOX], P.NS: list(NS_BOXES),
+            P.DUCT: [duct_box(0, 320, 128, 1936)], P.SRC: [(DOOR[0], 336, DOOR[1], 576)],
+            **{r: [(DOOR[0], U_Y[2 * k], DOOR[1], U_Y[2 * k + 1])]
+               for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))}}.get(region, [])
+    return out
+
+
+def duct_p(x, y):
+    """A point of the duct, given from its origin DUCT_O."""
+    return (DUCT_O[0] + x, DUCT_O[1] + y)
+
+
+def duct_box(x0, y0, x1, y1):
+    return duct_p(x0, y0) + duct_p(x1, y1)
+
+
 # --- the looks: NOW (MAP11's look 3) as built; taken, Doom's (the IWAD's textures by name) -----------------------------
 STYLE = {"hall": dict(wall=LB, ftex=FL, ctex=KL), "spine": dict(wall=CO, ftex=FC, ctex=KC),
+         "court": dict(wall="AJ5CW3", ftex="AJ5CF3", ctex="F_SKY1"),
          "wing": dict(wall=LA, ftex=FA, ctex=KA), "store": dict(wall=AR, ftex=FR, ctex=KA)}
 DOOMLOOK = {   # region -> {part: Doom's}; nearer the source, more of Entryway's own
     P.HALL: {LB: "STARTAN3", FL: "FLOOR4_8", KL: "CEIL3_5"},
@@ -67,8 +181,12 @@ DOOMLOOK = {   # region -> {part: Doom's}; nearer the source, more of Entryway's
     P.NIGHT: {"AJXW2": "STONE2", "AJXG2": "FLOOR0_1", "AJXR2": "FLOOR0_1", "AJXC2": "CEIL3_3", "AJXR2L": "CEIL3_3"},
     P.SRC: {CO: "STARTAN3", FC: "FLOOR4_8", KC: "CEIL3_5"},
 }
+for _r in OFFICES:                  # a stretch's offices (the wing's parts) taken: its corridor's Doom
+    DOOMLOOK[_r].update({LA: DOOMLOOK[_r][CO], FA: DOOMLOOK[_r][FC], KA: DOOMLOOK[_r][KC]})
 LOCKTRIM = {0: "DOORTRAK", 129: "DOORRED", 130: "DOORBLU", 131: "DOORYEL"}
 LIGHT = {"now": 136, "then": 216, "doom": 176}
+COURT_LIGHT = {"now": 168, "then": 232}  # the court: a grey sky NOW, a fine day THEN
+COURT_THEN = dict(wall="AJ5CW2", ftex="AJ5CF2")        # (gfx_opendoor: the paving and the brick THEN; NOW's: STYLE)
 PRECACHE = sorted({v for d in DOOMLOOK.values() for v in d.values()} | set(LOCKTRIM.values())
                   | {"DOOR3", "NUKAGE1", "NUKAGE2", "NUKAGE3", "FLAT20"})
 
@@ -99,9 +217,10 @@ class Level:
         self.m = m = Map()
         import gfx_institute
         m.align |= gfx_institute.ALIGNED
-        self.t = Times(m, off=OFF, at=(-96, -9440), old=True)
+        self.t = Times(m, off=OFF, at=(-96, -4272), old=True)
         self.looks = {r: self.t.look(d) for r, d in DOOMLOOK.items()}
         self.notes = {}                                  # region -> the notices on its walls NOW (and their parts)
+        self.unnoticed = []                              # notices left out: (door, face, p, q, what the wall was)
 
     # --- helpers ----------------------------------------------------------------------------------------------------
     def leakraw(self, region, light=None, **k):
@@ -109,12 +228,13 @@ class Level:
 
     def area(self, box, region, kind, *, ceil=CEIL, floor=0, step=192, only=None, now=None, then=None, lamps=True):
         """A room of `region` at both times (or `only` one), cut into a grid of about `step`; every other cell
-        of every other row a pool of lamp light."""
+        of every other row a pool of lamp light (a corridor, one cell across: every other cell)."""
         xs, ys = cuts(box[0], box[2], step), cuts(box[1], box[3], step)
+        line = len(xs) == 2 or len(ys) == 2
         made = []
         for i in range(len(xs) - 1):
             for j in range(len(ys) - 1):
-                lit = lamps and i % 2 == 1 and j % 2 == 1
+                lit = lamps and ((i + j) % 2 == 1 if line else i % 2 == 1 and j % 2 == 1)
                 nw = dict(light=LIGHT["now"] + (24 if lit else 0),
                           raw=self.leakraw(region, LIGHT["doom"] + (32 if lit else 0)))
                 nw.update(now or {})
@@ -138,35 +258,62 @@ class Level:
     def far(self, colour, a, b, out, floor=0):
         self.tagged(P.FAR[colour], lambda: self.t.far(a, b, out, colour, floor=floor))
 
-    def fire(self, name, a, b, out, *, floor=0, high=OPEN, at=None):
+    def fire(self, name, a, b, out, *, floor=0, high=OPEN, at=None, notes=("b+", "b+")):
         tid, ra, rb, start = P.FIRE[name]
         k = list(P.FIRE).index(name)
         self.t.fire_door(a, b, out, tid, LEAF_TAG + k, floor=floor, high=high, start=start, at=at,
                          held=(HELD_TID, HELD_CABLES) if name in P.HELD else None)
-        self.notices(name, a, b, out)
+        self.notices(name, a, b, out, notes)
 
-    def notices(self, name, a, b, out):
-        """The fire door's notice (gfx_opendoor) on the wall beside it, on each face where there is one: the 64 of
-        wall past its mouth's end b, at both times; on the corridor's face of a door that leads off it, the name of
-        what is beyond."""
+    def notices(self, name, a, b, out, notes=("b+", "b+")):
+        """The fire door's notice (gfx_opendoor) on the wall beside it, on each face (`notes`: the first region's
+        face, the second's), 64 of wall at both times: "b+" (or "a+") the wall the mouth's line runs on past its
+        end b (a), a door in a corridor's side wall; "b" (or "a") the side wall at that end of the mouth, from 16
+        back from the face, a door across a corridor; None none. On the corridor's face of a door that leads off it,
+        the name of what is beyond. A piece that is no plain wall of MAP11's (or not one sector's edge) is left
+        out, and said (self.unnoticed)."""
         tid, ra, rb, start = P.FIRE[name]
         d = ((b[0] - a[0]) // max(abs(b[0] - a[0]), 1), (b[1] - a[1]) // max(abs(b[1] - a[1]), 1))
-        faces = ((b, ra, rb), ((b[0] + out[0] * 16, b[1] + out[1] * 16), rb, ra))
-        for p, here, there in faces:
-            q = (p[0] + d[0] * 64, p[1] + d[1] * 64)
-            self.t.cut(q)
-            wall = None
+        def at(p, v, k):
+            return (p[0] + v[0] * k, p[1] + v[1] * k)
+        for face, (how, here, there) in enumerate(zip(notes, (ra, rb), (rb, ra))):
+            if how is None:
+                continue
+            e = b if how[0] == "b" else a
+            back = (-out[0], -out[1]) if face == 0 else out
+            base = e if face == 0 else at(e, out, 16)        # the face's end
+            if how.endswith("+"):
+                away = d if how[0] == "b" else (-d[0], -d[1])
+                p, q = base, at(base, away, 64)
+            else:
+                p, q = at(base, back, 16), at(base, back, 80)
             def on(u, v, w):                     # w on the segment u-v (axis-aligned walls)
                 return (min(u[0], v[0]) <= w[0] <= max(u[0], v[0]) and min(u[1], v[1]) <= w[1] <= max(u[1], v[1])
                         and (u[0] == v[0] == w[0] or u[1] == v[1] == w[1]))
-            for sec, poly in zip(self.m.sectors, self.m.polys):
-                if any(on(poly[i - 1], poly[i], p) and on(poly[i - 1], poly[i], q) for i in range(len(poly))):
-                    wall = sec.get("wall")
+            wall = None
+            for slide in range(3):               # a cell's edge ends between p and q: on from that end
+                ends = []
+                for sec, poly in zip(self.m.sectors, self.m.polys):
+                    for i in range(len(poly)):
+                        u, v = poly[i - 1], poly[i]
+                        if on(u, v, p) and on(u, v, q):
+                            wall = sec.get("wall")
+                            break
+                        if on(u, v, p) and (u[0] == v[0] == q[0] or u[1] == v[1] == q[1]):
+                            ends += [w for w in (u, v) if w != p and on(p, q, w)]
+                    if wall:
+                        break
+                if wall or not ends:
                     break
+                step = (q[0] - p[0]) // 64, (q[1] - p[1]) // 64
+                p = min(ends, key=lambda w: abs(w[0] - p[0]) + abs(w[1] - p[1]))
+                q = (p[0] + step[0] * 64, p[1] + step[1] * 64)
+            self.t.cut(p, q)
             if not (isinstance(wall, str) and wall.startswith("AJI") and wall.endswith("3")):
+                self.unnoticed.append((name, face, p, q, wall))
                 continue
             part = wall[3:5]
-            shift = min(p[d[0] == 0], q[d[0] == 0]) % 64
+            shift = min(p[p[1] != q[1]], q[p[1] != q[1]]) % 64
             label = LABEL.get(there) if here in P.STRETCHES and there not in P.STRETCHES else None
             for c in (self.t.now, self.t.then):
                 tex = notice_name(c.look, part, shift, label)
@@ -204,123 +351,132 @@ class Level:
         return al
 
     # --- the building -----------------------------------------------------------------------------------------------
+    def room_door(self, region, a, b, out, *, floor=0, ceil=128):
+        """An open doorway 16 deep (a-b its 64 mouth, `out` through it) between two places of one region."""
+        c, d = (a[0] + out[0] * 16, a[1] + out[1] * 16), (b[0] + out[0] * 16, b[1] + out[1] * 16)
+        xs, ys = sorted({a[0], b[0], c[0], d[0]}), sorted({a[1], b[1], c[1], d[1]})
+        self.area((xs[0], ys[0], xs[-1], ys[-1]), region, "spine", floor=floor, ceil=floor + ceil, step=128,
+                  lamps=False)
+
+    def wing(self, region, boxes, name, a, b, out, kind="wing", step=160, ceil=CEIL, notes=("b+", "b+")):
+        """A wing (its boxes, each a room of the region) behind fire door `name`, a-b its mouth in the corridor's
+        wall, `out` into the wing."""
+        for box in boxes:
+            self.area(box, region, kind, step=step, ceil=ceil)
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        side = (-out[1], out[0]) if out[0] == 0 else (out[1], -out[0])
+        self.fire(name, a, b, out, at=(mid[0] - out[0] * 32 + abs(side[0]) * 96, mid[1] - out[1] * 32 + abs(side[1]) * 96),
+                  notes=notes)
+
     def build(self):
         m, t = self.m, self.t
-        x0, x1 = SPINE
+        x0, x1 = DOOR
         # the hall: the start
-        self.area(HALL_BOX, P.HALL, "hall", ceil=256, step=256)
-        self.fire("D1", (DOOR[0], HALL_BOX[3]), (DOOR[1], HALL_BOX[3]), (0, 1), at=(-96, -9056))
-        self.frame(101, (-480, HALL_BOX[1]), (-416, HALL_BOX[1]), (0, -1))
-        self.frame(102, (HALL_BOX[0], -9440), (HALL_BOX[0], -9376), (-1, 0))
-        self.far(GREEN, (256, HALL_BOX[1]), (320, HALL_BOX[1]), (0, -1))
+        hb = HALL_BOX
+        self.area(hb, P.HALL, "hall", ceil=256, step=256)
+        self.frame(101, (-1584, hb[1]), (-1520, hb[1]), (0, -1))
+        self.frame(102, (hb[0], -7088), (hb[0], -7024), (-1, 0))
+        self.far(GREEN, (-848, hb[1]), (-784, hb[1]), (0, -1))
         # the porter's lodge: THEN an ordinary doorway in the hall's east wall, NOW the wall (as E1); its closet
         # a Doom door (no lock): the secret, for a lodge given away with GREEN (hung THEN in 118, the hall taken)
-        t.room((544, -9472, 560, -9344), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+        t.room((-560, -7120, -544, -6992), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
                only=THEN)
-        self.area((560, -9600, 944, -9216), P.LODGE, "wing", ceil=160, step=192)
-        self.frame(118, (944, -9440), (944, -9376), (1, 0))
-        self.doom_door((720, -9216), (784, -9216), (0, 1), P.LODGE, 0)
-        self.area((688, -9168, 816, -9040), P.LODGE, "wing", ceil=96, step=128, only=NOW, lamps=False,
+        self.area(LODGE_BOX, P.LODGE, "wing", ceil=160, step=192)
+        self.frame(118, (LODGE_BOX[2], -7088), (LODGE_BOX[2], -7024), (1, 0))
+        self.doom_door((-384, LODGE_BOX[3]), (-320, LODGE_BOX[3]), (0, 1), P.LODGE, 0)
+        self.area((-416, -6816, -288, -6688), P.LODGE, "wing", ceil=96, step=128, only=NOW, lamps=False,
                   now=dict(special=1024))                                        # the secret: Doom's closet
-        # the spine
+        # the corridor: its eight stretches, the fire doors between them, the offices
         for r in P.STRETCHES:
-            y0, y1 = STRETCH[r]
-            for xa, xb in ((x0, DOOR[0]), DOOR, (DOOR[1], x1)):
-                self.area((xa, y0, xb, y1), r, "spine", step=128)
-        doors = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"]
-        for r, name in zip(P.STRETCHES, doors):
-            y = STRETCH[r][1]
-            self.fire(name, (DOOR[0], y), (DOOR[1], y), (0, 1), at=(-96, y - 32))
-        self.frame(103, (x1, -7300), (x1, -7236), (1, 0))
-        self.frame(104, (x0, -5472), (x0, -5408), (-1, 0))
-        self.frame(105, (x1, -3136), (x1, -3072), (1, 0))
+            self.area(STRETCH_BOX[r], r, "spine", step=128)
+        for name, (a, b, out, notes) in CORRIDOR_DOORS.items():
+            mid = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
+            self.fire(name, a, b, out, at=(mid[0] - out[0] * 32, mid[1] - out[1] * 32), notes=notes)
+        for r, rooms in OFFICES.items():
+            floor = UP if r in (P.U1, P.U2, P.U3, P.U4) else 0
+            for box, (a, b), out in rooms:
+                self.area(box, r, "wing", floor=floor, ceil=floor + (128 if floor else CEIL), step=128)
+                self.room_door(r, a, b, out, floor=floor, ceil=96 if floor else 128)
+        self.frame(103, (-1136, -4948), (-1136, -4884), (1, 0))
+        self.frame(104, (720, -4336), (784, -4336), (0, -1))
+        self.frame(105, (1264, -2448), (1264, -2384), (1, 0))
         self.frame(106, (x0, -600), (x0, -536), (-1, 0))
         self.far(RED, (x1, -400), (x1, -336), (1, 0))
-        # the wings: (region, box, fire door, its mouth's y (west and east walls) or x)
-        def wing(region, box, name, y, west, kind="wing", step=160, ceil=CEIL):
-            self.area(box, region, kind, step=step, ceil=ceil)
-            x = x0 if west else x1
-            self.fire(name, (x, y - 64), (x, y + 64), (-1, 0) if west else (1, 0),
-                      at=(x + (32 if west else -32), y + 96))
-        wing(P.W1, (-1008, -8768, -240, -8096), "FW1", -8432, True)
-        self.frame(107, (-1008, -8464), (-1008, -8400), (-1, 0))
-        wing(P.E2, (48, -6400, 944, -5776), "FE2", -6088, False)
-        self.frame(108, (480, -5776), (544, -5776), (0, 1))
-        wing(P.W3, (-1120, -5376, -240, -4480), "FW3", -4928, True)
-        self.frame(109, (-700, -4480), (-636, -4480), (0, 1))
-        wing(P.E3, (48, -5376, 1008, -4480), "FE3", -4928, False)
-        self.frame(110, (500, -5376), (564, -5376), (0, -1))
-        wing(P.W4, (-1120, -4208, -240, -3312), "FW4", -3760, True)
-        self.frame(111, (-1120, -3792), (-1120, -3728), (-1, 0))
-        wing(P.E4, (48, -3000, 1008, -2200), "FE4", -2608, False)
-        self.frame(112, (500, -2200), (564, -2200), (0, 1))
-        wing(P.ST, (48, -1800, 752, -1100), "FST", -1448, False, kind="store")
-        self.frame(113, (300, -1800), (364, -1800), (0, -1))
-        wing(P.NS, (-1264, -1872, -240, -1104), "FNS", -1448, True)
-        self.frame(114, (-800, -1104), (-736, -1104), (0, 1))
+        for region, a, b, out in SKY_WINDOWS:
+            self.sky_window(region, a, b, out)
+        # the wings, each behind its fire door in the corridor's wall
+        self.wing(P.W1, [W1_BOX], "FW1", (-1264, -6144), (-1264, -6016), (-1, 0))
+        self.frame(107, (W1_BOX[0], -6112), (W1_BOX[0], -6048), (-1, 0))
+        self.wing(P.E2, [E2_BOX], "FE2", (-656, -4336), (-528, -4336), (0, -1))
+        self.frame(108, (-912, E2_BOX[1]), (-848, E2_BOX[1]), (0, -1))
+        self.wing(P.W3, W3_BOXES, "FW3", (288, -4208), (416, -4208), (0, 1))
+        self.frame(109, (300, W3_BOXES[1][3]), (364, W3_BOXES[1][3]), (0, 1))
+        self.wing(P.E3, [E3_BOX], "FE3", (1264, -4336), (1264, -4208), (1, 0), notes=("a", "b+"))
+        self.frame(110, (1732, E3_BOX[1]), (1796, E3_BOX[1]), (0, -1))
+        self.wing(P.W4, [W4_BOX], "FW4", (1264, -3504), (1264, -3376), (1, 0))
+        self.frame(111, (W4_BOX[2], -3472), (W4_BOX[2], -3408), (1, 0))
+        self.wing(P.E4, [E4_BOX], "FE4", (1264, -2016), (1264, -1888), (1, 0))
+        self.frame(112, (1732, E4_BOX[3]), (1796, E4_BOX[3]), (0, 1))
+        self.wing(P.ST, [ST_BOX], "FST", (588, -848), (716, -848), (0, 1), kind="store")
+        self.frame(113, (ST_BOX[2], -500), (ST_BOX[2], -436), (1, 0))
+        self.wing(P.NS, NS_BOXES, "FNS", (288, -976), (416, -976), (0, -1))
+        self.frame(114, (300, NS_BOXES[0][1]), (364, NS_BOXES[0][1]), (0, -1))
         # E1, the specimen room: no fire door; THEN an ordinary doorway from A, NOW the wall
-        self.area((48, -8640, 688, -8096), P.E1, "wing", step=160)
-        t.room((32, -8432, 48, -8304), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+        self.area(E1_BOX, P.E1, "wing", step=160)
+        t.room((-1136, -6080, -1120, -5952), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
                only=THEN)
-        self.frame(115, (688, -8400), (688, -8336), (1, 0))
-        self.frame(116, (336, -8640), (400, -8640), (0, -1))
-        # E2's strongroom: a Doom door (the blue card) in its east wall
-        self.doom_door((944, -6120), (944, -6056), (1, 0), P.E2, 130)
-        self.area((992, -6280, 1248, -5896), P.E2, "store", step=128, only=NOW, ceil=128)
-        # the stores' closet: a Doom door (the red skull)
-        self.doom_door((752, -1480), (752, -1416), (1, 0), P.ST, 129)
-        self.area((800, -1600, 1056, -1296), P.ST, "store", step=128, only=NOW, ceil=128)
-        # W3's stair: whole while W3 is not taken; taken, a pit of nukage 16 deep (its steps are the region's tag)
+        self.frame(115, (E1_BOX[2], -6048), (E1_BOX[2], -5984), (1, 0))
+        self.frame(116, (-768, E1_BOX[1]), (-704, E1_BOX[1]), (0, -1))
+        # E2's strongroom: a Doom door (the blue card) in its south wall
+        self.doom_door((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
+        self.area(STRONG_BOX, P.E2, "store", step=128, only=NOW, ceil=128)
+        # the stores' closet: a Doom door (the red skull) in their north wall
+        self.doom_door((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
+        self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
+        # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
+        # deep (its steps are the region's tag); its landing, DU1 into the gallery
+        self.area((x0, W3_FOOT, x1, W3_FOOT + 64), P.W3, "wing", step=128, lamps=False)        # the stair's foot
         for i in range(16):
-            y = -5312 + 32 * i
+            y = W3_FOOT + 64 + 32 * i
             z = 16 * (i + 1)
-            t.room((-1248, y, -1120, y + 32), floor=z, ceil=UCEIL, **STYLE["wing"],
+            t.room((x0, y, x1, y + 32), floor=z, ceil=UCEIL, **STYLE["wing"],
                    now=dict(light=LIGHT["now"], id=REGION_TAG + P.W3,
                             raw=dict(self.leakraw(P.W3, damage=5), **heights(floors=(z, -16)),
                                      user_look=self.t.look(dict(DOOMLOOK[P.W3], **{FA: "NUKAGE1"})))),
                    then=dict(light=LIGHT["then"]))
-        self.area((-1248, -5376, -1120, -5312), P.W3, "wing", step=128, lamps=False)       # the stair's foot
-        self.area((-1248, -4800, -1120, -4672), P.W3, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
-        self.fire("DU1", (-1248, -4800), (-1248, -4672), (-1, 0), floor=UP, high=UCEIL - 4, at=(-1184, -4736))
-        # the floor above: U1..U4, fire doors between
-        names = ["DUa", "DUb", "DUc"]
+        assert W3_FOOT + 64 + 32 * 16 == W3_LANDING[0]
+        self.area((x0, W3_LANDING[0], x1, W3_LANDING[1]), P.W3, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
+        # the gallery: U1..U4 up the court's west side, fire doors between
         for k, r in enumerate((P.U1, P.U2, P.U3, P.U4)):
-            ya, yb = U_Y[2 * k], U_Y[2 * k + 1]
-            self.area((U_BOX[0], ya, U_BOX[1], yb), r, "spine", floor=UP, ceil=UCEIL, step=192)
-            if k < 3:
-                self.fire(names[k], (-1456, yb), (-1328, yb), (0, 1), floor=UP, high=UCEIL - 4, at=(-1392, yb - 32))
-        # the north stair: its head (DU2 from U4), its upper flight, a landing, its lower flight (THEN only)
-        self.fire("DU2", (-1456, -2016), (-1328, -2016), (0, 1), floor=UP, high=UCEIL - 4, at=(-1392, -2048))
-        self.area((-1520, -2000, -1264, -1872), P.NS, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
+            self.area((x0, U_Y[2 * k], x1, U_Y[2 * k + 1]), r, "spine", floor=UP, ceil=UCEIL, step=128)
+        # the north stair: DU2 from U4 to its head, its upper flight down north to a landing at 128, and its lower
+        # flight east from the landing into the wing (THEN only: NOW the landing stands 128 over the floor)
+        assert U_Y[-1] + 16 == NS_HEAD[0]
+        self.area((x0, NS_HEAD[0], x1, NS_HEAD[1]), P.NS, "wing", floor=UP, ceil=UCEIL, step=128, lamps=False)
         for i in range(8):
-            y = -1872 + 32 * i
-            self.area((-1392, y, -1264, y + 32), P.NS, "wing", floor=UP - 16 * (i + 1), ceil=UCEIL, step=128,
-                      lamps=False)
-        self.area((-1392, -1616, -1264, -1488), P.NS, "wing", floor=128, ceil=UCEIL, step=128, lamps=False)
+            y = NS_HEAD[1] + 32 * i
+            self.area((x0, y, x1, y + 32), P.NS, "wing", floor=UP - 16 * (i + 1), ceil=UCEIL, step=128, lamps=False)
+        # their fire doors (the notices on the strip's west wall: the court's windows are on its east)
+        self.fire("DU1", (x0, W3_LANDING[1]), (x1, W3_LANDING[1]), (0, 1), floor=UP, high=UCEIL - 4,
+                  at=(-96, W3_LANDING[1] - 32), notes=("a", "a"))
+        for k, name in enumerate(["DUa", "DUb", "DUc"]):
+            yb = U_Y[2 * k + 1]
+            self.fire(name, (x0, yb), (x1, yb), (0, 1), floor=UP, high=UCEIL - 4, at=(-96, yb - 32), notes=("a", "a"))
+        self.fire("DU2", (x0, NS_HEAD[0]), (x1, NS_HEAD[0]), (0, -1), floor=UP, high=UCEIL - 4,
+                  at=(-96, NS_HEAD[0] + 32), notes=("a", "a"))
+        assert NS_HEAD[1] + 256 == NS_LANDING[0]
+        self.area((x0, NS_LANDING[0], x1, NS_LANDING[1]), P.NS, "wing", floor=128, ceil=UCEIL, step=128,
+                  lamps=False)
         for i in range(8):
-            y = -1488 + 32 * i
+            x = x1 + 32 * i
             z = 128 - 16 * (i + 1)
-            self.area((-1392, y, -1264, y + 32), P.NS, "wing", floor=0, ceil=UCEIL, step=128, lamps=False,
+            self.area((x, NS_LANDING[0], x + 32, NS_LANDING[1]), P.NS, "wing", floor=0, step=128, lamps=False,
                       then=dict(floor=z))
-        # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle
-        DX = (1024, 1152)
-        self.area((DX[0], -4800, DX[1], -4672), P.DUCT, "spine", ceil=112, step=128, lamps=False)
-        self.fire("HS", (1008, -4800), (1008, -4672), (1, 0), high=108, at=(976, -4736))
-        for i in range(8):
-            y = -4672 + 24 * i
-            self.area((DX[0], y, DX[1], y + 24), P.DUCT, "spine", floor=-16 * (i + 1), ceil=112, step=128,
-                      lamps=False)
-        self.area((DX[0], -4480, DX[1], -2864), P.DUCT, "spine", floor=-128, ceil=-16, step=160)
-        # off the crawl, Doom's only: a closet behind a Doom door (no lock), the duct's secret
-        self.doom_door((1152, -3700), (1152, -3636), (1, 0), P.DUCT, 0, floor=-128)
-        self.area((1200, -3732, 1328, -3604), P.DUCT, "spine", floor=-128, ceil=-32, step=128, only=NOW, lamps=False,
-                  now=dict(special=1024))
-        for i in range(8):
-            y = -2864 + 24 * i
-            self.area((DX[0], y, DX[1], y + 24), P.DUCT, "spine", floor=-128 + 16 * (i + 1), ceil=112, step=128,
-                      lamps=False)
-        self.area((DX[0], -2672, DX[1], -2544), P.DUCT, "spine", ceil=112, step=128, lamps=False)
-        self.fire("HN", (1024, -2672), (1024, -2544), (-1, 0), high=108, at=(1056, -2608))
+        assert x1 + 256 == NS_BOXES[1][0]
+        # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (task map25-duct's: its own method)
+        self.duct()
+        # the court and its windows
+        self.court()
         # beyond D9: the vestibule, seven steps up to the ledge's floor, the throat (Entryway's line 1 at its end)
         self.area((x0, 336, x1, 384), P.SRC, "spine", step=256, lamps=False)
         for i in range(7):
@@ -342,18 +498,112 @@ class Level:
         self.fire("DN", (288, 2000), (416, 2000), (0, 1), floor=LEDGE, high=LEDGE + 124, at=(352, 1968))
         self.night_room()
         # the regions, limbo
-        spots = {P.HALL: (-96, -9400), P.LODGE: (752, -9408), P.W1: (-624, -8432), P.E1: (368, -8368),
-                 P.E2: (496, -6088), P.W3: (-680, -4928), P.E3: (528, -4928), P.W4: (-680, -3760),
-                 P.E4: (528, -2600), P.ST: (400, -1450), P.NS: (-752, -1488), P.DUCT: (1088, -3600),
+        spots = {P.HALL: (-1200, -7048), P.LODGE: (-352, -7056), P.W1: (-1728, -6080), P.E1: (-736, -6016),
+                 P.E2: (-592, -4664), P.W3: (344, -3816), P.E3: (1760, -4272), P.W4: (1720, -3442),
+                 P.E4: (1760, -1944), P.ST: (652, -482), P.NS: (448, -1376), P.DUCT: duct_p(64, 1200),
                  P.NIGHT: (272, 2144), P.SRC: (-96, 360),
-                 **{r: (-96, (STRETCH[r][0] + STRETCH[r][1]) // 2) for r in P.STRETCHES},
-                 **{r: (-1392, (U_Y[2 * k] + U_Y[2 * k + 1]) // 2) for k, r in enumerate((P.U1, P.U2, P.U3, P.U4))}}
+                 **{r: (rooms[0][0][0] + 40, rooms[0][0][1] + 40) for r, rooms in OFFICES.items()}}
+                    # (a stretch's: in a corner of its first office)
         assert set(spots) == set(P.REGIONS), set(P.REGIONS) ^ set(spots)
         self.region_spots = list(spots.values())
         tags = {P.W3, P.E2, P.ST, P.LODGE, P.DUCT}
         for n, (x, y) in spots.items():
             t.region(n, x, y, source=n in P.SOURCES, tag=BRASS_TAG if n == P.NIGHT else REGION_TAG + n if n in tags else 0)
-        t.limbo((2200, -10000, 2712, -9488), ceil=128, wall=CO, ftex=FC, ctex=KC)
+        t.limbo((1600, -7440, 2112, -6928), ceil=128, wall=CO, ftex=FC, ctex=KC)
+
+    def duct(self):
+        """The duct, from DUCT_O (its top's south-west corner; E3's east wall is 16 west of it): its top by E3, the
+        hatch HS in E3's east wall, eight steps of 16 down, the crawl 128 under the ground (its ceiling 112 over its
+        floor), off it a Doom door (no lock) and the duct's secret, eight steps up, its top by E4, the hatch HN into
+        E4's east wall."""
+        P_, B_ = duct_p, duct_box
+        self.area(B_(0, 0, 128, 128), P.DUCT, "spine", ceil=112, step=128, lamps=False)
+        self.fire("HS", P_(-16, 0), P_(-16, 128), (1, 0), high=108, at=P_(-48, 64))
+        for i in range(8):
+            y = 128 + 24 * i
+            self.area(B_(0, y, 128, y + 24), P.DUCT, "spine", floor=-16 * (i + 1), ceil=112, step=128, lamps=False)
+        self.area(B_(0, 320, 128, 1936), P.DUCT, "spine", floor=-128, ceil=-16, step=160)
+        # off the crawl, Doom's only: a closet behind a Doom door (no lock), the duct's secret
+        self.doom_door(P_(128, 1100), P_(128, 1164), (1, 0), P.DUCT, 0, floor=-128)
+        self.area(B_(176, 1068, 304, 1196), P.DUCT, "spine", floor=-128, ceil=-32, step=128, only=NOW, lamps=False,
+                  now=dict(special=1024))
+        for i in range(8):
+            y = 1936 + 24 * i
+            self.area(B_(0, y, 128, y + 24), P.DUCT, "spine", floor=-128 + 16 * (i + 1), ceil=112, step=128,
+                      lamps=False)
+        self.area(B_(0, 2128, 128, 2256), P.DUCT, "spine", ceil=112, step=128, lamps=False)
+        self.fire("HN", P_(0, 2128), P_(0, 2256), (-1, 0), high=108, at=P_(32, 2192))
+
+    def sky_window(self, region, a, b, out):
+        """A window in the corridor's outer wall a-b (64), looking `out` at the sky (ajarmap.window's manner, at both
+        times): glazing bars nobody passes on the wall's line, a sill and a head 8 deep, the sky's 4 beyond, a
+        horizon line. NOW the sill is the corridor's region (its look taken)."""
+        def off(p, k):
+            return (p[0] + out[0] * k, p[1] + out[1] * k)
+        t = self.t
+        t.sector([a, b, off(b, 8), off(a, 8)], floor=SILL, ceil=HEAD, **STYLE["spine"],
+                 now=dict(light=LIGHT["now"] + 16, raw=self.leakraw(region)), then=dict(light=LIGHT["then"] + 16))
+        t.sector([off(a, 8), off(b, 8), off(b, 12), off(a, 12)], floor=SILL, ceil=HEAD, light=255, wall=CO,
+                 ftex="F_SKY1", ctex="F_SKY1")
+        t.line(off(a, 12), off(b, 12), special=9)                          # Line_Horizon
+        t.line(a, b, mid="AJWIN", midboth=True, blocking=True)
+
+    def court(self):
+        """The court: open to the sky (COURT_CEIL), floor 0, never entered, of no region (always the institute's), at
+        both times; 16 off every wall of the building round it (COURT, less COURT_OUT) but where its windows are.
+        A window (COURT_WINDOWS) is 16 deep in that 16: the corridor's half (8, its region, its look taken) and the
+        court's half (8), the sill and the head between, and glass on the line between the halves, which nothing
+        passes (players, monsters, shots, hitscans) and nothing sees through but the eye (blocksight; and it stops
+        sound: blocksound, so that a shot across the court wakes nobody on the far side)."""
+        t = self.t
+        self.court_cells = []
+        xs = {COURT[0], COURT[2]}
+        ys = {COURT[1], COURT[3]}
+        for b in COURT_OUT:
+            xs |= {min(max(b[0], COURT[0]), COURT[2]), min(max(b[2], COURT[0]), COURT[2])}
+            ys |= {min(max(b[1], COURT[1]), COURT[3]), min(max(b[3], COURT[1]), COURT[3])}
+        xs, ys = sorted(xs), sorted(ys)
+        def free(x, y):
+            return not any(b[0] < x < b[2] and b[1] < y < b[3] for b in COURT_OUT)
+        for j in range(len(ys) - 1):
+            i = 0
+            while i < len(xs) - 1:
+                if not free((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2):
+                    i += 1
+                    continue
+                k = i
+                while k + 1 < len(xs) - 1 and free((xs[k + 1] + xs[k + 2]) / 2, (ys[j] + ys[j + 1]) / 2):
+                    k += 1
+                self.court_cells.append((xs[i], ys[j], xs[k + 1], ys[j + 1]))
+                i = k + 1
+        for box in self.court_cells:
+            xs2, ys2 = cuts(box[0], box[2], 384), cuts(box[1], box[3], 384)
+            for i in range(len(xs2) - 1):
+                for j in range(len(ys2) - 1):
+                    t.room((xs2[i], ys2[j], xs2[i + 1], ys2[j + 1]), floor=0, ceil=COURT_CEIL, **STYLE["court"],
+                           now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
+        self.windows = []
+        for region, (axis, at), lo, hi, out, floor, w, pier in COURT_WINDOWS:
+            n = (hi - lo - pier) // (w + pier)
+            free = hi - lo - n * w
+            sill, head = (SILL, HEAD) if floor == 0 else (32, 128)
+            for k in range(n):
+                s0 = lo + round(free * (k + 1) / (n + 1) / 8) * 8 + w * k     # (on the 8s)
+                a, b = ((at, s0), (at, s0 + w)) if axis == "x" else ((s0, at), (s0 + w, at))
+                self.court_window(region, a, b, out, floor + sill, floor + head)
+                self.windows.append((region, a, b, out, floor))
+
+    def court_window(self, region, a, b, out, sill, head):
+        def off(p, k):
+            return (p[0] + out[0] * k, p[1] + out[1] * k)
+        t = self.t
+        kind = STYLE["spine"]
+        t.sector([a, b, off(b, 8), off(a, 8)], floor=sill, ceil=head, **kind,
+                 now=dict(light=LIGHT["now"] + 16, raw=self.leakraw(region)), then=dict(light=LIGHT["then"] + 16))
+        t.sector([off(a, 8), off(b, 8), off(b, 16), off(a, 16)], floor=sill, ceil=head, **dict(STYLE["court"], ctex=KL),
+                 now=dict(light=COURT_LIGHT["now"]), then=dict(light=COURT_LIGHT["then"], **COURT_THEN))
+        t.line(off(a, 8), off(b, 8), mid="AJGLAS", midboth=True, blocking=True, blockhitscan=True,
+               blockprojectiles=True, blocksight=True, blocksound=True)
 
     def yellow_door(self, a, b):
         """NOW a Doom door across the passage, Entryway's yellow card's (131), in the source (always Doom's); THEN
@@ -409,7 +659,7 @@ class Level:
         tenants' hit points at every skill."""
         import budget
         m, t = self.m, self.t
-        avoid = [(-96, -9600), (-448, -9700), (288, -9700), (1120, -6088), (928, -1448), *KEYSPOT.values(),
+        avoid = [START, CLOCKED_AT, GREEN_AT, RED_AT, BLUE_AT, *KEYSPOT.values(),
                  *self.region_spots, *((NIGHT[0] + cx, NIGHT[1] + cy) for cx in (32, 288) for cy in (48, 208))]
         self.region_of = {}                              # thing index -> region (the budget)
         def put(region, x, y, type, **k):
@@ -453,14 +703,22 @@ class Level:
         # the key ambushes
         for name, (region, mix) in AMBUSHES.items():
             kinds = [k for k, n in mix for _ in range(n)]
-            boxes = TENANTS[region][0]
-            for kind, (x, y) in zip(kinds, spread(boxes[0], len(kinds), margin=96, step=128, avoid=avoid)[::-1]):
+            mine = [(th["x"], th["y"]) for i, th in enumerate(m.things) if self.region_of.get(i) == region]
+            spots = []                                     # its rooms in turn, on the 16s, clear of its tenants
+            for box in TENANTS[region][0]:
+                for y in range(box[1] + 48, box[3] - 47, 16):
+                    for x in range(box[0] + 48, box[2] - 47, 16):
+                        if (len(spots) < len(kinds) and all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in avoid)
+                                and all(max(abs(x - a), abs(y - b)) >= 56 for a, b in mine + spots)):
+                            spots.append((x, y))
+            assert len(spots) == len(kinds), (name, region)
+            for kind, (x, y) in zip(kinds, spots):
                 i = m.ambushers = getattr(m, "ambushers", -1) + 1
                 self.region_of[len(m.things)] = region
                 m.thing(x, y, ajarmap.AMBUSH_T, angle=90, id=ADOPTED, args=(AMBUSH_KEY, kind, 0, 0, P.KEYS[name][0]),
                         skill=1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
         # the hall's own (not Doom's: there at every time): a shotgun, shells, a green armour
-        for x, y, kind in ((-160, -9500, 2001), (-32, -9500, 2049), (64, -9500, 2015), (-224, -9500, 2015)):
+        for x, y, kind in ((-1264, -7148, 2001), (-1136, -7148, 2049), (-1040, -7148, 2015), (-1328, -7148, 2015)):
             m.thing(x, y, kind)
 
     def budget(self):
@@ -486,53 +744,63 @@ class Level:
 
     def things(self):
         m, t = self.m, self.t
-        m.thing(-96, -9600, 1, angle=90)                                 # the start, in the hall
-        t.clocked(-448, -9700, 90)
-        ajarmap.door(m, GREEN, 288, -9700, angle=90)
-        ajarmap.door(m, RED, 1120, -6088, angle=180)                     # in E2's strongroom
-        ajarmap.door(m, BLUE, 928, -1448, angle=180)                     # in the stores' closet
-        t.now.thing(720, -9104, 2023, id=DOOMS)                         # the lodge's secret: a berserk pack, ...
-        t.now.thing(784, -9104, 2019, id=DOOMS)                         # ... a blue armour
-        t.now.thing(1264, -3668, 2013, id=DOOMS)                        # the duct's: a soul sphere
-        t.now.thing(-1184, -4768, 2023, id=DOOMS)                       # W3's landing, taken: a berserk pack at the
+        m.thing(*START, 1, angle=90)                                     # the start, in the hall
+        t.clocked(*CLOCKED_AT, 90)
+        ajarmap.door(m, GREEN, *GREEN_AT, angle=90)
+        ajarmap.door(m, RED, *RED_AT, angle=90)                          # in E2's strongroom
+        ajarmap.door(m, BLUE, *BLUE_AT, angle=270)                       # in the stores' closet
+        t.now.thing(-384, -6752, 2023, id=DOOMS)                        # the lodge's secret: a berserk pack, ...
+        t.now.thing(-320, -6752, 2019, id=DOOMS)                        # ... a blue armour
+        t.now.thing(*duct_p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere
+        t.now.thing(-96, W3_LANDING[0] + 32, 2023, id=DOOMS)            # W3's landing, taken: a berserk pack at the
                                                                          # edge, before the drop into the pit
         for name, (num, place) in P.KEYS.items():
             x, y = KEYSPOT[name]
             t.now.thing(x, y, num, id=DOOMS)
 
 
-KEYSPOT = {"blue card": (-700, -8432), "yellow card": (-1392, -3320), "red skull": (400, -8300)}
+START, CLOCKED_AT, GREEN_AT = (-1200, -7248), (-1552, -7348), (-816, -7348)
+RED_AT, BLUE_AT = (-592, -5152), (652, 68)
+KEYSPOT = {"blue card": (-1804, -6080), "yellow card": (-96, -2100), "red skull": (-704, -5948)}
 
 # --- tenants and supplies -----------------------------------------------------------------------------------------------
 ZOM, SGT, IMP, PINK, SPEC, CG, HK, BARON, REV, CACO, MANC, ARACH = 3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3005, 67, 68
 RADIUS = {PINK: 30, SPEC: 30, HK: 24, BARON: 24, CACO: 31, MANC: 48, ARACH: 64}
-_S = lambda r: (SPINE[0], STRETCH[r][0] + 96, SPINE[1], STRETCH[r][1] - 96)
-_U = lambda k: (U_BOX[0], U_Y[2 * k], U_BOX[1], U_Y[2 * k + 1])
+def _S(r):
+    """A stretch's corridor, less 96 at each end (its doors)."""
+    x0, y0, x1, y1 = STRETCH_BOX[r]
+    return (x0, y0 + 96, x1, y1 - 96) if y1 - y0 > x1 - x0 else (x0 + 96, y0, x1 - 96, y1)
+def _U(k):
+    return (DOOR[0], U_Y[2 * k], DOOR[1], U_Y[2 * k + 1])
+def _O(r):
+    return [box for box, door, out in OFFICES.get(r, ())]
 # region -> (the boxes its tenants and its supplies stand in, its tenants at skill 3 (thinned below it), the weapon
-# that is Doom's there): more and harder towards the source
+# that is Doom's there): more and harder towards the source. A stretch's offices first: what is wider than the
+# corridor bears stands in them (spread() fills the first box most)
 TENANTS = {
     P.HALL: ([HALL_BOX], [(ZOM, 4), (SGT, 2)], None),
-    P.LODGE: ([(560, -9600, 944, -9216)], [(IMP, 2)], None),
-    P.A: ([_S(P.A)], [(ZOM, 8), (SGT, 4), (IMP, 2)], None),
-    P.W1: ([(-1008, -8768, -240, -8096)], [(ZOM, 4), (IMP, 4), (SGT, 2)], 2002),
-    P.E1: ([(48, -8640, 688, -8096)], [(IMP, 3), (PINK, 2)], None),
-    P.B: ([_S(P.B)], [(ZOM, 8), (SGT, 4), (IMP, 4)], None),
-    P.C: ([_S(P.C)], [(SGT, 4), (IMP, 6), (PINK, 2)], None),
-    P.E2: ([(48, -6400, 944, -5776), (992, -6280, 1248, -5896)], [(IMP, 4), (SGT, 3), (CG, 2), (PINK, 2)], 82),
-    P.D: ([_S(P.D)], [(ZOM, 2), (SGT, 4), (IMP, 6), (PINK, 3), (SPEC, 2)], None),
-    P.W3: ([(-1120, -5376, -240, -4480)], [(IMP, 6), (CACO, 2)], None),
-    P.E3: ([(48, -5376, 1008, -4480)], [(IMP, 4), (CG, 3), (REV, 2)], 2003),
-    P.DUCT: ([(1024, -4480, 1152, -2864)], [(PINK, 4), (SPEC, 2)], None),
-    P.E: ([_S(P.E)], [(CG, 4), (IMP, 6), (PINK, 2), (HK, 2)], None),
-    P.W4: ([(-1120, -4208, -240, -3312)], [(IMP, 5), (REV, 2), (CACO, 2)], None),
-    P.E4: ([(48, -3000, 1008, -2200)], [(CG, 4), (IMP, 4), (MANC, 1), (REV, 2)], 2004),
-    P.F: ([_S(P.F)], [(CG, 4), (IMP, 4), (HK, 2), (CACO, 2)], None),
-    P.U1: ([_U(0)], [(IMP, 4), (SGT, 2)], None), P.U2: ([_U(1)], [(IMP, 4), (PINK, 2)], None),
-    P.U3: ([_U(2)], [(IMP, 3), (SPEC, 2), (HK, 1)], None), P.U4: ([_U(3)], [(IMP, 4), (CG, 2)], None),
-    P.G: ([_S(P.G)], [(CG, 4), (IMP, 6), (REV, 2), (MANC, 1)], None),
-    P.ST: ([(48, -1800, 752, -1100)], [(IMP, 4), (HK, 2)], None),
-    P.NS: ([(-1264, -1872, -240, -1104)], [(IMP, 4), (CACO, 2), (ARACH, 1)], None),
-    P.H: ([_S(P.H)], [(CG, 4), (IMP, 6), (HK, 2), (BARON, 1), (REV, 2)], None),
+    P.LODGE: ([LODGE_BOX], [(IMP, 2)], None),
+    P.A: (_O(P.A) + [_S(P.A)], [(ZOM, 8), (SGT, 4), (IMP, 2)], None),
+    P.W1: ([W1_BOX], [(ZOM, 4), (IMP, 4), (SGT, 2)], 2002),
+    P.E1: ([E1_BOX], [(IMP, 3), (PINK, 2)], None),
+    P.B: (_O(P.B) + [_S(P.B)], [(ZOM, 8), (SGT, 4), (IMP, 4)], None),
+    P.C: (_O(P.C) + [_S(P.C)], [(SGT, 4), (IMP, 6), (PINK, 2)], None),
+    P.E2: ([E2_BOX, STRONG_BOX], [(IMP, 4), (SGT, 3), (CG, 2), (PINK, 2)], 82),
+    P.D: (_O(P.D) + [_S(P.D)], [(ZOM, 2), (SGT, 4), (IMP, 6), (PINK, 3), (SPEC, 2)], None),
+    P.W3: ([W3_BOXES[0]], [(IMP, 6), (CACO, 2)], None),
+    P.E3: ([E3_BOX], [(IMP, 4), (CG, 3), (REV, 2)], 2003),
+    P.DUCT: ([duct_box(0, 320, 128, 1936)], [(PINK, 4), (SPEC, 2)], None),
+    P.E: (_O(P.E) + [_S(P.E)], [(CG, 4), (IMP, 6), (PINK, 2), (HK, 2)], None),
+    P.W4: ([W4_BOX], [(IMP, 5), (REV, 2), (CACO, 2)], None),
+    P.E4: ([E4_BOX], [(CG, 4), (IMP, 4), (MANC, 1), (REV, 2)], 2004),
+    P.F: (_O(P.F) + [_S(P.F)], [(CG, 4), (IMP, 4), (HK, 2), (CACO, 2)], None),
+    P.U1: (_O(P.U1) + [_U(0)], [(IMP, 4), (SGT, 2)], None), P.U2: (_O(P.U2) + [_U(1)], [(IMP, 4), (PINK, 2)], None),
+    P.U3: (_O(P.U3) + [_U(2)], [(IMP, 3), (SPEC, 2), (HK, 1)], None),
+    P.U4: (_O(P.U4) + [_U(3)], [(IMP, 4), (CG, 2)], None),
+    P.G: (_O(P.G) + [_S(P.G)], [(CG, 4), (IMP, 6), (REV, 2), (MANC, 1)], None),
+    P.ST: ([ST_BOX], [(IMP, 4), (HK, 2)], None),
+    P.NS: ([NS_BOXES[0]], [(IMP, 4), (CACO, 2), (ARACH, 1)], None),
+    P.H: (_O(P.H) + [_S(P.H)], [(CG, 4), (IMP, 6), (HK, 2), (BARON, 1), (REV, 2)], None),
     P.NIGHT: ([(192, 2016, 512, 2272)], [(SGT, 2)], None),
 }
 # Doom's keys bring more (AjarAmbush cause 67: args[4] the key's editor number; tid ADOPTED: a tenant of where it comes)
@@ -549,7 +817,7 @@ TIER = {**{r: 0 for r in (P.HALL, P.LODGE, P.A, P.W1, P.E1, P.B, P.C, P.E2)},
 def spread(box, n, margin=64, step=64, avoid=()):
     """n spots spread over the box (a lattice `step` apart, `margin` in from its walls), none within 72 of `avoid`."""
     def axis(lo, hi):
-        if hi - lo < 2 * margin:
+        if hi - lo <= 2 * margin:
             return [(lo + hi) // 2]
         k = max(1, (hi - lo - 2 * margin) // step)
         return [lo + margin + (hi - lo - 2 * margin) * i // k for i in range(k + 1)]
