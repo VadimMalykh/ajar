@@ -27907,3 +27907,121 @@ and refusals: go 2 off the plate at the owed moment; go 1 at the way on (shut).
 
 **Not in this lab**: room 5 (its own lab: old doors and goes together), the clocked door carried by an earlier
 self, shots of an earlier self at a target, the timetable's drawing of what causes will do, any look.
+
+## The paradox lab (built 2026-11-30)
+
+Built by a worker on Opus from "The paradox lab: what it has to show" above, in branch `paradox-lab`. Map PDOX
+("Ajar: the paradox lab"), `MAP=PDOX ./run.sh`. Files: tools/map_pdox.py (the map), src/zscript/pdox.zs (the
+rules), src/zscript/pdoxtest.zs (the tests), tools/smoke_PDOX_1/3/4/5/6/7/8.cfg. Hooks elsewhere: five one-line
+calls in plate.zs (BeginGoes, GoesTick, NextGo, Anew, EndGoes) and one virtual in shut.zs. Nothing in then.zs,
+goes.zs, time.zs or paradox.zs was changed. Every new rule runs only in a room that has an AjarPdoxRoom thing, so
+the other maps and labs do not see it (the regression runs below).
+
+### The map as built
+
+THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look, no monsters.
+
+- **Room 1, the bridge and the gate** (room of goes 1, box 1). Near side N (0,0)-(512,512), where the player
+  starts at (256,64) facing north. Then the trench, 96 deep, from y 512 to 832, 320 wide on each side of the
+  bridge P (192..320 wide, sector tag 11: floor 0 in setting 0, -96 in setting 1). Then the far side F
+  (0,832)-(512,1152), and in its north wall the gate G (224..288 by 1152..1168, tag 11: shut in setting 0, open
+  128 in setting 1). Behind G a passage (192..320, y 1168..1296) that ends in a 64 drop into room 2: the drop is
+  how room 1 is left, one way only. THEN: the same three spaces whole (no trench, no gate), with the cause's
+  lever on F's north wall at x 384..448: live THEN, dead NOW. The cause is AjarPdoxCause tid 31 (thing 20260,
+  args 2, 11).
+- **The fixed clocked doorway**: frame 101 on N's east wall (512, 192..256), its twin 121 THEN. The clocked
+  door is hung there from the start, both leaves, nailed by the room thing (AjarPdoxRoom 20261 at (64,64), args
+  room 1 and frame 101). Walking east into it comes out THEN walking west, as the other clocked doors.
+- **Room 1's time doors** (lines 3000+100k+j): j1 N's west wall, j2 F's west wall, j3 THEN (west wall, y
+  4736..4800), j4 in the west trench at its floor (-96). The box (-400,160)-(-208,352), its door on its east
+  side, the plate that forgets at its west end. Zones: (-80,-16)-(592,1296) NOW and (-80,4080)-(592,5272) THEN.
+- **Room 2, on credit** (room of goes 2, floor -64, NOW only). Near side A2 (128,1296)-(704,1488), under the
+  drop. The credit gate C at x 704 (y 1360..1424), AjarCreditGate 20262, sector tag 601, worked from A2. The far
+  side B2 (720,1232)-(1360,1552) with C's plate at (1232,1296) (528 from C). The way on W at x 1376, AjarCreditWay
+  20263, tag 602. The time door on B2's south wall (1008..1072, 1232) and the box below it
+  (944,880)-(1136,1072). Room thing AjarPdoxRoom at (1300,1500), args room 2, gate 601, way 602. Behind W the
+  exit (special 243 at x 1504).
+- Every region reaches a time door on foot (ajartime.on_foot and covers asserted in the generator): room 1 from
+  N, the trench, F, THEN and the passage (by the drop, out of the room); room 2 from A2 (C always opens to it)
+  and B2.
+
+### The rules as built (src/zscript/pdox.zs)
+
+- **A room in two times**: nothing new was needed. The zones cover both halls; the room's one box and clock run
+  as MAP32's; an earlier self is played where it was, THEN or NOW, and is seen through the fixed doorway (the
+  walk-through checks it with a line trace through the portal). Touching it THEN is the paradox, by paradox.zs.
+- **Causes put back and done again** (AjarTimeHandler.PdoxBegin, PdoxPutBack, PdoxLeverLog, PdoxGhostLevers):
+  the setting of each cause in the room is noted when the room is first entered; at the start of each go it is
+  put back and its sectors snapped at once. A lever pulled by the player is written in the go's log (tic, tid,
+  setting found, setting made). An earlier self pulls it at its tic if the cause is at the setting it found;
+  otherwise it mimes (nothing happens) and does nothing more to that cause in this go. The plate that forgets
+  wipes the logs with the goes.
+- **Where an earlier self could not have walked** (PdoxWatch): each tic the player's floor height is written into
+  the go's record; while an earlier self's record runs, the floor under it more than 24 off what it stood on, or
+  less than 32 between floor and ceiling there, ends the universe through paradox.zs (EndUniverse, with a line
+  saying why).
+- **Credit** (PdoxCredit, PdoxWayOpen): the credit gate opens to a player who comes up to it from A2 with its
+  plate not pressed and stays open while they pass; each tic it is open so is written as owed in the go's log.
+  In every later go, at each owed tic of an earlier go, the plate must be pressed (by anyone); the first tic it is
+  not, the universe ends. The way on opens only to a go that owes nothing and whose earlier goes' owed tics are
+  all past (and so were paid). Once the room is won the way on stays open.
+
+### Choices made
+
+- The trench has its own time door at its floor (j4), so falling in is no dead end.
+- "No room" is 32, not the player's 56: the gate G moves over 64 tics and a record a tic off would otherwise end
+  the universe at G's edge.
+- The floor is recorded at the player's centre each tic, and compared there.
+- Credit: "comes up to it" is within 96 in front of the gate and no wider than it; the pass is 48 beyond it.
+- Room 2's near side is reached only by the drop from room 1 (64, not climbed back), so its own time door is not
+  needed and was not built: the one in B2 is reached from A2 through C, which always opens to the near side.
+- The fixed clocked doorway is made by nailing both leaves of a clocked door hung in its frame (sprite AJNT, as a
+  nailed clocked door); the frame takes no other door.
+
+### The tests (MAP=PDOX MODE=n tools/smoke.sh)
+
+- MODE 1, views (7 shots): room 1 NOW from N, from F back across P, room 1 THEN with the lever, the fixed doorway
+  with THEN through it, NOW with the cause thrown (P down, G open), room 2 from A2 at C, room 2's far side. Looked
+  at; they show what they say.
+- MODE 3, the walk-through: room 1 in two goes (go 1 goes THEN and throws at ot 120; go 2 crosses P before it,
+  sees its earlier self THEN through the doorway, waits at G; the earlier self throws at its tic, G opens), room
+  2 in two goes on credit (go 1 through C with the plate empty, the way on shut to it, out by the time door; go 2
+  stands on the plate through the owed tics, the way on opens, out), the level left. 23 checks, 23 pass.
+- MODE 4, the lever before the self crossed: go 1 walks P, go 2 throws at ot 27, P goes down under go 1's self,
+  the universe ends at ot 44 with "walked here on a floor that is not there now". 2 checks pass.
+- MODE 5, the mimed throw and the plate that forgets: go 1 throws twice (60 and 100), go 2 throws first at 50, go
+  1's self mimes at 60 and does nothing at 100; in go 3 go 2's self throws at 50; the plate that forgets puts the
+  cause back and forgets the throws. 8 checks pass.
+- MODE 6, touching the earlier self THEN: the paradox. 2 checks pass.
+- MODE 7, a debt not paid: go 2 comes out of the box and stays off the plate; the universe ends at ot 85, the
+  first owed tic. 1 check passes.
+- MODE 8, refusals: the way on is shut to the go in debt; go 2 keeps the debt; the plate that forgets forgets it
+  and nothing ends after; then the hole below. 6 checks pass.
+
+### What reads differently in play than on paper
+
+- **The hole, found by MODE 8** (the design does not hold as written here): room 2's box lies beyond C. After go
+  1 ran up a debt, the plate that forgets forgets the debt and leaves the player beside the box, past C, owing
+  nothing; by the rule as written the way on is open, and the player leaves with nothing paid. Requiring a paid
+  debt instead would be a dead end, since the near side cannot be reached again. MODE 8 prints it as
+  `asWrittenTheWayOnIsOpenAfterForgetting=1`. Not redesigned; what would mend it: either the plate that forgets,
+  in a credit room, does not forget debts (they are paid only by standing on the plate at the owed tics), or the
+  plate that forgets puts the player back at the room's first way in (the near side, before C).
+- Room 2's way on stands open at the start of go 1 (it owes nothing yet) and shuts as soon as the go goes on
+  credit: a player who walks to W first finds it open. Right by the rule; it may read as a way past the puzzle
+  until one sees that C is the only way to W.
+
+### Regression runs (after the last build)
+
+All on build/ajar.pk3 of this branch; named checks passed, none failed, no script errors: PLATE MODE 3 (33),
+PLATE MODE 4 (6), SHUT MODE 3 (21), TWOKEY MODE 3 (8), THIRD MODE 3 (53, level left), MAP21 MODE 1 (59), THEN
+MODE 1 (46), 2 (13), 3 (18), 4 (16), 5 (17), 6 (views, 1), 7 (16), MAP32 MODE 3 TIMEOUT=300 (79).
+
+### Not tested / not played by hand
+
+- Nothing was played by hand; all is by scripted runs.
+- Two causes in one room, a cause in room 2, a lever pulled NOW (they are dead NOW here).
+- An earlier self pressing C's plate to pay (only the player pays in the tests), and a debt from go 2 paid in go 3.
+- The "no room" end (the ceiling) has no test of its own; only the floor end is shown.
+- The credit gate taken from B2 back to A2 (it is worked from A2 only), and a run along C's edge.
+- The hole above is shown, not mended.
