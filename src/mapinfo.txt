@@ -521,13 +521,16 @@ DoomEdNums
 	20235 = AjarDecor33               // floodlights, hanging lamps, valve wheels (painted by tools/gfx_detail33.py)
 }
 
-// MAP25's theatre THEN (tools/map_opendoor_theatre.py, src/zscript/theatre25.zs): the watcher (args[0] 0: the office's
-// neck while YELLOW leans across it, the turnstile's and the booth door's words, YELLOW hung in the booth) and the
-// bolt's voice on the booth's door (1); the machine hall's key, lying in the booth
+// MAP25's theatre THEN (tools/map_opendoor_theatre.py, src/zscript/theatre25.zs): the watcher (args[0] 0: the
+// turnstile's words) and the voices on the booth's door (1 the bolt's, 2 the lock's); the machine hall's key, lying on
+// the crew's toolbox in the booth; the trials room's and the booth's things, scenery only (args[0] the frame of AJQT)
 DoomEdNums
 {
 	20236 = AjarTheatre
 	20237 = AjarHallKey
+	20238 = AjarTrialsProp
+	20239 = AjarTrialsLeaf
+	20240 = AjarTrialsLamp
 }
 
 // The second secret level (tools/map_secret2.py), from MAP15's secret way

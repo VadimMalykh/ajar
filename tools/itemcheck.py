@@ -26,6 +26,7 @@ SKIP = set(MONSTERS) | set(ajarmap.SCENERY_T) | {1, 2, 3, 4, 11, 14, 9001, 9024,
                                                  20220, 20221, 20222, 20223,   # MAP22's decor (town.zs, look22.py)
                                                  20233, 20234,   # MAP25's decor (decor25.zs, look25.py)
                                                  20235,          # MAP33's detail (decor33.zs, detail33.py)
+                                                 20238, 20239, 20240,   # MAP25's trials room and booth (theatre25.zs): sprites
                                                  20231}          # the leak's limbo (leak.zs): a mark in a closed room, not a pickup
 
 
