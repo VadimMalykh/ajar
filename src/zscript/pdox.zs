@@ -1,0 +1,447 @@
+// The paradox lab (PLAN.md, "The fourth secret level: the paradox department",
+// "The paradox lab: what it has to show" and "The paradox lab (built
+// 2026-11-30)"; the map PDOX, tools/map_pdox.py; the tests pdoxtest.zs,
+// MAP=PDOX MODE=1, 3..8 tools/smoke.sh). Rooms of goes (plate.zs) joined with
+// THEN and NOW (then.zs) and with credit. Every rule here is switched on by
+// the lab's own things only: a room of goes without an AjarPdoxRoom is as it
+// was.
+//
+// Map contract:
+//  * AjarPdoxRoom thing (20261): args[0] a room of goes' fight number (its
+//    zones, time doors and box are a room of goes': time.zs, plate.zs);
+//    args[1] the sector tag of its credit gate (0: none), args[2] the sector
+//    tag of its way on, the gate's (0: none); args[3] a frame (its line id)
+//    whose clocked door is fixed: hung from the start (ajarthen.clocked
+//    (frame=)), it and its other leaf are nailed to their frames from the
+//    first tic (AjarDoor.nailer: the room thing), so that it takes no other
+//    door and gives it up to nobody ("This doorway is part of the building").
+//  * AjarPdoxCause thing (20260): a long cause (then.zs, AjarThenCause: the
+//    same args, its lever a line with Thing_Activate on its tid) whose lever
+//    throws are a room of goes' (below).
+//  * AjarCreditGate thing (20262): a shutter (shut.zs, AjarShutter: the same
+//    args, ajartime.shutter) with a plate (ajartime.shutter_plate) that also
+//    opens ON CREDIT (below). AjarCreditWay (20263): a shutter that is the
+//    room's way on, open by the debts (below); it points (its angle) to the
+//    side that leads out of the room.
+//
+// The rules (PLAN.md, the four new rules):
+//  * A ROOM OF GOES MAY LIE IN TWO TIMES. Its hall's zones cover the hall NOW
+//    and its copy THEN (the map's, nothing new in the engine): one clock, one
+//    box; an earlier self is played where it was, THEN or NOW, and is seen
+//    through the clocked doorway; touching it is the paradox at either time
+//    (paradox.zs, by the zones).
+//  * CAUSES ARE PUT BACK AND DONE AGAIN, AS DOORS ARE. When the room is first
+//    entered (BeginGoes) every AjarPdoxCause standing in its zones is noted
+//    with its setting. At the start of every go (NextGo) and when every go is
+//    forgotten (Anew) each is at that setting again, and NOW's sectors with
+//    it, at once (AjarThenHandler.Snap). Each go writes down what the player
+//    did to a cause's lever (the go's tic, the cause, the setting it found,
+//    the setting it made: AjarGoLog.cTic ...). An earlier self does it again
+//    at its tic if the cause is then at the setting it found (a switch's
+//    click where the self is); if not, it mimes it (nothing happens) and does
+//    nothing more to that cause in this go (cBroken). The plate that forgets
+//    forgets these with the logs.
+//  * AN EARLIER SELF WHERE IT COULD NOT HAVE WALKED ENDS THE UNIVERSE. Each go
+//    writes down, tic by tic, the height of the floor under the player's
+//    middle (AjarTake.pdxFloor). While an earlier self's record runs, the
+//    floor under its middle now is more than PDX_STEP off the floor it had
+//    then, or there is less than PDX_ROOM between that floor and the ceiling
+//    over it (a gate more than half shut): the universe ends where that self
+//    is (EndUniverse, apart; MAP33's watch is the precedent). PDX_ROOM and not
+//    the body's height: a gate's travel a tic or two later than in that go
+//    (a plate pressed a tic later) is no paradox.
+//  * CREDIT. The credit gate opens to the player who comes up to it (alive,
+//    from either side, within APPROACH of its face and before its width) while
+//    its plate is not pressed (PdoxPlateNow: by the player or an earlier self,
+//    where they stand this tic), and it shuts behind them (once they are
+//    APPROACH beyond it, or have gone away). It stood open ON CREDIT from
+//    the tic it began to open so until it is shut again, or until its plate
+//    is pressed; each such tic is OWED, written in the go's log (owed). In
+//    every later go the plate must be pressed at each owed tic of every
+//    earlier go; the first tic it is not, the universe ends where the self
+//    that ran up the debt is. The way on is open in a go only while that go
+//    has run up no debt and every owed tic of the earlier goes is past (they
+//    were covered, or the universe would have ended); so the go that ran up a
+//    debt never leaves by it. Once the room is over (left by the way on) it
+//    stays open. The plate that forgets forgets debts (they are in the logs),
+//    and in a room with a credit gate it puts the player back where they
+//    first came into the room (PdoxBegin keeps the place, the first tic they
+//    stand there; PdoxAnew): its box lies past the gate, and a player left
+//    there owing nothing would find the way on open with nothing paid.
+//    An earlier self never opens the gate on credit: it goes through it when
+//    the gate is open for it (the rule above sees to it).
+
+class AjarPdoxRoom : Actor
+{
+	bool nailed;
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (nailed || !args[3]) return;
+		nailed = true;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		AjarFrame f = h ? h.FindFrame(args[3]) : null;
+		AjarDoor d = f ? f.door : null;
+		if (!d) return;
+		AjarDoor tw = d.Twin();
+		d.nailer = self;
+		d.Show();
+		if (tw && tw.frame) { tw.nailer = self; tw.Show(); }
+	}
+}
+
+// A long cause of a room of goes: the player's throws of its lever are written down (PdoxLeverLog).
+class AjarPdoxCause : AjarThenCause
+{
+	override void Activate(Actor activator)
+	{
+		let th = AjarThenHandler.Get();
+		if (!th) return;
+		int found = setting, made = (setting + 1) % Settings();
+		if (activator && activator.player)
+		{
+			let tm = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+			if (tm) tm.PdoxLeverLog(self, found, made);
+			activator.A_StartSound("switches/normbutn", CHAN_AUTO);
+		}
+		th.SetCause(self, made, activator);
+	}
+}
+
+// The credit gate: a shutter that its plate holds open, and that opens on credit (the header).
+class AjarCreditGate : AjarShutter
+{
+	bool creditWant;            // the player has come up to it with its plate not pressed (set each tic: PdoxCredit)
+
+	override bool Wants() { return Held() || creditWant; }
+
+	// where p is from its middle: along its way (from the side it is worked from: + on that side), and across it
+	double, double Rel(Vector2 p)
+	{
+		Vector2 d = AngleToVector(angle), n = (-d.y, d.x), r = p - pos.xy;
+		return r dot d, r dot n;
+	}
+	double HalfThick() { Know(); Vector2 d = AngleToVector(angle); return (abs(d.x) > abs(d.y) ? x2 - x1 : y2 - y1) / 2; }
+	double HalfWidth() { Know(); Vector2 d = AngleToVector(angle); return (abs(d.x) > abs(d.y) ? y2 - y1 : x2 - x1) / 2; }
+}
+
+// The way on of a room with a credit gate: open by the debts (the header).
+class AjarCreditWay : AjarShutter
+{
+	override bool Wants()
+	{
+		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		return th && th.PdoxWayOpen(args[0]);
+	}
+}
+
+extend class AjarGoLog
+{
+	// the player's lever throws (AjarPdoxCause): at tic cTic, the cause of tid cTid, found at cFound, made cMade
+	Array<int> cTic, cTid, cFound, cMade;
+	int cNext;
+	Array<int> cBroken;         // the causes this go's earlier self no longer does anything to, in this go
+	Array<int> owed;            // the tics this go stood the credit gate open on credit (in order)
+}
+
+extend class AjarTake
+{
+	Array<double> pdxFloor;     // the floor under the player's middle, tic by tic (the paradox lab)
+}
+
+extend class AjarTimeHandler
+{
+	const PDX_STEP = 24;            // an earlier self's floor more than this off: it could not have walked there
+	const PDX_ROOM = 32;            // ... or less than this between floor and ceiling
+	const CREDIT_APPROACH = 96;     // the player within this of the credit gate's face (either side) has come up to it
+
+	bool pdxKnown;
+	Array<AjarPdoxRoom> pdxRooms;
+	Array<AjarThenCause> pdxCause;  // the causes of the room that is on, and their settings at its first entry
+	Array<int> pdxFirst;
+	bool pdxOnCredit;               // the credit gate stands open on credit (until it is shut or its plate pressed)
+	int pdxMimes, pdxDone;          // (the tests) earlier selves' lever throws mimed, and done
+	Vector3 pdxEntry;               // a room with a credit gate: where the player first came in (standing), and facing
+	double pdxEntryA;
+	int pdxEntryState;              // 0 none, 1 came in in the air (kept the first tic they stand), 2 kept
+
+	AjarPdoxRoom PdoxRoom(int k)
+	{
+		if (!pdxKnown)
+		{
+			pdxKnown = true;
+			let it = ThinkerIterator.Create("AjarPdoxRoom");
+			AjarPdoxRoom r;
+			while (r = AjarPdoxRoom(it.Next())) pdxRooms.Push(r);
+		}
+		for (int i = 0; i < pdxRooms.Size(); i++) if (pdxRooms[i] && pdxRooms[i].args[0] == k) return pdxRooms[i];
+		return null;
+	}
+
+	bool PdoxTesting() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
+	double PdoxFloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZAtPoint(p); }
+	double PdoxCeilAt(Vector2 p) { return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
+
+	// --- causes ----------------------------------------------------------------------------------
+	// BeginGoes (plate.zs): the room is first entered; its causes as they are now are its first entry.
+	void PdoxBegin()
+	{
+		pdxCause.Clear(); pdxFirst.Clear();
+		PdoxCreditOff();
+		pdxEntryState = 0;
+		let r = PdoxRoom(fight);
+		if (!r) return;
+		if (r.args[1]) PdoxKeepEntry(players[consoleplayer].mo, true);
+		let th = AjarThenHandler.Get();
+		if (!th) return;
+		if (!th.ready) th.Setup();          // (the first tic: the room begins before then.zs's first tic)
+		for (int i = 0; i < th.causes.Size(); i++)
+		{
+			let c = th.causes[i];
+			if (!(c is "AjarPdoxCause")) continue;
+			int k, b;
+			[k, b] = Where(c.pos.xy);
+			if (k != fight) continue;
+			pdxCause.Push(c); pdxFirst.Push(c.setting);
+		}
+	}
+
+	// Every cause of the room at its first entry's setting, NOW with it at once.
+	void PdoxPutBack()
+	{
+		let th = AjarThenHandler.Get();
+		if (!th) return;
+		for (int i = 0; i < pdxCause.Size(); i++)
+		{
+			let c = pdxCause[i];
+			if (!c) continue;
+			if (c.setting != pdxFirst[i]) th.SetCause(c, pdxFirst[i], null);
+			th.Snap(c);
+		}
+	}
+
+	// NextGo (plate.zs): a new go begins.
+	void PdoxNextGo()
+	{
+		if (!PdoxRoom(fight)) return;
+		PdoxPutBack();
+		for (int i = 0; i < logs.Size(); i++) { logs[i].cNext = 0; logs[i].cBroken.Clear(); }
+		PdoxCreditOff();
+	}
+
+	// A room with a credit gate: where the player first came in, kept the first tic they stand in it.
+	void PdoxKeepEntry(Actor mo, bool first)
+	{
+		if (!mo || (!first && pdxEntryState != 1)) return;
+		pdxEntryState = 1;
+		if (mo.pos.z > mo.floorz + 1) return;           // (in the air, as from a drop: not yet)
+		pdxEntry = mo.pos; pdxEntryA = mo.angle;
+		pdxEntryState = 2;
+	}
+
+	// Anew (plate.zs): every go forgotten (the logs, with the throws and the debts, are gone already).
+	// In a room with a credit gate the player is put back where they first came in (true), if it is free.
+	bool PdoxAnew(PlayerPawn mo)
+	{
+		let r = PdoxRoom(fight);
+		if (!r) return false;
+		PdoxPutBack();
+		PdoxCreditOff();
+		if (!r.args[1] || pdxEntryState != 2 || !mo) return false;
+		Vector3 was = mo.pos;
+		mo.SetOrigin(pdxEntry, false);
+		if (!mo.TestMobjLocation())
+		{
+			mo.SetOrigin(was, false);
+			if (PdoxTesting()) Console.Printf("AJARTEST info pdox anew: the place of first entry is not free");
+			return false;
+		}
+		mo.angle = pdxEntryA;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		at = 0;
+		if (PdoxTesting()) Console.Printf("AJARTEST info pdox anew: back at (%d,%d) where room %d was first come into", mo.pos.x, mo.pos.y, fight);
+		return true;
+	}
+
+	// EndGoes (plate.zs): the room is over.
+	void PdoxEnd()
+	{
+		if (!PdoxRoom(fight)) return;
+		PdoxCreditOff();
+		pdxCause.Clear(); pdxFirst.Clear();
+		pdxEntryState = 0;
+	}
+
+	// The player has thrown the lever of cause c (AjarPdoxCause.Activate): written down in this go's log.
+	void PdoxLeverLog(AjarThenCause c, int found, int made)
+	{
+		if (!goes || phase != LIVE || !logs.Size() || !PdoxRoom(fight)) return;
+		int k, b;
+		[k, b] = Where(c.pos.xy);
+		if (k != fight) return;
+		AjarGoLog lg = logs[logs.Size() - 1];
+		lg.cTic.Push(ot); lg.cTid.Push(c.tid); lg.cFound.Push(found); lg.cMade.Push(made);
+		if (PdoxTesting()) Console.Printf("AJARTEST info pdox lever: go %d ot %d cause %d %d to %d", logs.Size(), ot, c.tid, found, made);
+	}
+
+	// Every earlier self throws the levers it threw, at its tic, if the cause is as it found it.
+	void PdoxGhostLevers()
+	{
+		let th = AjarThenHandler.Get();
+		if (!th) return;
+		for (int i = 0; i < takes.Size() - 1 && i < logs.Size(); i++)
+		{
+			AjarGoLog lg = logs[i];
+			AjarGhost g = i < ghosts.Size() ? ghosts[i] : null;
+			for (; lg.cNext < lg.cTic.Size() && lg.cTic[lg.cNext] <= ot; lg.cNext++)
+			{
+				int e = lg.cNext, tid = lg.cTid[e];
+				if (lg.cBroken.Find(tid) < lg.cBroken.Size()) continue;
+				let c = th.FindCause(tid);
+				if (!c) continue;
+				if (c.setting != lg.cFound[e])
+				{
+					lg.cBroken.Push(tid);
+					pdxMimes++;
+					if (PdoxTesting()) Console.Printf("AJARTEST info pdox mimed: go %d's self at ot %d, cause %d at %d (it found %d)", i + 1, ot, tid, c.setting, lg.cFound[e]);
+					continue;
+				}
+				th.SetCause(c, lg.cMade[e], g);
+				pdxDone++;
+				if (g) g.A_StartSound("switches/normbutn", CHAN_AUTO);
+				if (PdoxTesting()) Console.Printf("AJARTEST info pdox done: go %d's self at ot %d, cause %d to %d", i + 1, ot, tid, lg.cMade[e]);
+			}
+		}
+	}
+
+	// --- every tic of the room (GoesTick, plate.zs, after the earlier selves' doors and presses) -------
+	void PdoxTick(PlayerPawn mo)
+	{
+		let r = PdoxRoom(fight);
+		if (!r) return;
+		// the floor under the player, for this tic of the go's record (RecordTake has written its place)
+		AjarTake t = takes[takes.Size() - 1];
+		while (t.pdxFloor.Size() < t.x.Size() - 1) t.pdxFloor.Push(t.pdxFloor.Size() ? t.pdxFloor[t.pdxFloor.Size() - 1] : PdoxFloorAt(mo.pos.xy));
+		if (t.pdxFloor.Size() < t.x.Size()) t.pdxFloor.Push(PdoxFloorAt(mo.pos.xy));
+		if (r.args[1]) PdoxKeepEntry(mo, false);
+		PdoxGhostLevers();
+		PdoxCredit(mo, r);
+		if (paradox) return;
+		PdoxWatch(mo);
+	}
+
+	// An earlier self where it could not have walked: the universe ends where it is.
+	void PdoxWatch(PlayerPawn mo)
+	{
+		for (int i = 0; i < takes.Size() - 1 && i < ghosts.Size(); i++)
+		{
+			AjarGhost g = ghosts[i];
+			AjarTake t = takes[i];
+			if (!g || ot >= t.x.Size() || ot >= t.pdxFloor.Size()) continue;
+			double f = PdoxFloorAt(g.pos.xy), c = PdoxCeilAt(g.pos.xy);
+			if (abs(f - t.pdxFloor[ot]) > PDX_STEP)
+			{
+				if (PdoxTesting()) Console.Printf("AJARTEST info pdox floor: go %d's self at ot %d stood at %d, the floor there is at %d now", i + 1, ot, t.pdxFloor[ot], f);
+				EndUniverse(mo, i, "Your earlier self walked here on a floor\nthat is not there now.", true);
+				return;
+			}
+			if (c - f < PDX_ROOM)
+			{
+				if (PdoxTesting()) Console.Printf("AJARTEST info pdox room: go %d's self at ot %d, %d between floor and ceiling there now", i + 1, ot, c - f);
+				EndUniverse(mo, i, "Your earlier self went through here,\nand now there is no way through.", true);
+				return;
+			}
+		}
+	}
+
+	// --- credit ---------------------------------------------------------------------------------------
+	AjarCreditGate PdoxGate(int tag)
+	{
+		let it = ThinkerIterator.Create("AjarCreditGate");
+		AjarCreditGate s;
+		while (s = AjarCreditGate(it.Next())) if (s.args[0] == tag) return s;
+		return null;
+	}
+
+	// Is a plate of the shutter `tag` pressed this tic: the player or an earlier self on it, where they stand now.
+	bool PdoxPlateNow(int tag, Actor mo)
+	{
+		let it = ThinkerIterator.Create("AjarPlate");
+		AjarPlate p;
+		while (p = AjarPlate(it.Next()))
+		{
+			if (p.args[1] != tag) continue;
+			if (p.On(mo)) return true;
+			for (int i = 0; i < ghosts.Size(); i++) if (ghosts[i] && p.On(ghosts[i])) return true;
+		}
+		return false;
+	}
+
+	void PdoxCreditOff()
+	{
+		pdxOnCredit = false;
+		let it = ThinkerIterator.Create("AjarCreditGate");
+		AjarCreditGate s;
+		while (s = AjarCreditGate(it.Next())) s.creditWant = false;
+	}
+
+	void PdoxCredit(PlayerPawn mo, AjarPdoxRoom r)
+	{
+		if (!r.args[1]) return;
+		AjarCreditGate gate = PdoxGate(r.args[1]);
+		if (!gate) return;
+		bool pressed = PdoxPlateNow(r.args[1], mo);
+		// the debts of the earlier goes: the plate pressed at every owed tic
+		for (int i = 0; i < takes.Size() - 1 && i < logs.Size(); i++)
+		{
+			if (pressed || logs[i].owed.Find(ot) == logs[i].owed.Size()) continue;
+			if (PdoxTesting()) Console.Printf("AJARTEST info pdox unpaid: go %d's debt at ot %d (owed %d..%d)", i + 1, ot, logs[i].owed[0], logs[i].owed[logs[i].owed.Size() - 1]);
+			EndUniverse(mo, i, "The gate stood open for your earlier self on credit,\nand nobody stood on its plate to pay for it.", true);
+			return;
+		}
+		// this go: the gate opens on credit to the player who comes up to it with its plate not pressed
+		double along, across;
+		[along, across] = gate.Rel(mo.pos.xy);
+		double ht = gate.HalfThick();
+		bool near = mo.health > 0 && abs(across) <= gate.HalfWidth() + 8 && abs(along) <= ht + CREDIT_APPROACH;
+		bool was = pdxOnCredit;
+		if (pressed) pdxOnCredit = false;
+		else if (near) pdxOnCredit = true;
+		else if (gate.IsShut()) pdxOnCredit = false;
+		gate.creditWant = !pressed && near && pdxOnCredit;
+		if (pdxOnCredit && !pressed) logs[logs.Size() - 1].owed.Push(ot);
+		if (PdoxTesting() && pdxOnCredit != was) Console.Printf("AJARTEST info pdox credit %s at ot %d (go %d)", pdxOnCredit ? "on" : "off", ot, logs.Size());
+	}
+
+	// AjarCreditWay: is the way on with sector tag `tag` open now?
+	bool PdoxWayOpen(int tag)
+	{
+		if (!tag) return false;
+		PdoxRoom(0);
+		for (int j = 0; j < pdxRooms.Size(); j++)
+		{
+			let r = pdxRooms[j];
+			if (!r || r.args[2] != tag) continue;
+			int k = r.args[0];
+			if (won.Find(k) < won.Size()) return true;          // the room is over: left by it
+			if (!goes || fight != k || phase != LIVE || !logs.Size()) return false;
+			int cur = logs.Size() - 1;
+			if (logs[cur].owed.Size()) return false;            // this go ran up a debt
+			for (int i = 0; i < cur; i++)
+			{
+				int n = logs[i].owed.Size();
+				if (n && logs[i].owed[n - 1] >= ot) return false;     // a debt not paid yet
+			}
+			return true;
+		}
+		return false;
+	}
+
+	// (the tests) the debt of go i (from 0): its first and last owed tic, or -1
+	int PdoxOwedFirst(int i) { return i < logs.Size() && logs[i].owed.Size() ? logs[i].owed[0] : -1; }
+	int PdoxOwedLast(int i) { return i < logs.Size() && logs[i].owed.Size() ? logs[i].owed[logs[i].owed.Size() - 1] : -1; }
+}
