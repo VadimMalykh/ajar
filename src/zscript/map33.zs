@@ -61,13 +61,13 @@
 // the earlier groups again at their tics with their selves firing and over at their ends, the place empty and
 // the kill counters right at each go's start, the timetable's yard lines, and that no self fires its yard
 // shots at the alarm or its hall shots in the yard.
-// The last hall's four rules (PLAN.md, "MAP33: the last hall with the four rules"), in modes 1, 3 and 4,
-// with lasttest.zs's checks: the waves (wave 1 alone at the alarm, wave 2 at the player's first step on
-// plate 2 in go 2 and at the second self's in go 3, wave 3 when the third self first stands on the
-// hall's floor); the share (pale copies, real at the alarm in go 1, taken by go 1's script at the alarm
-// + M33_SHARE, the first self's in go 2 and 3: walked onto, nothing, gone at its tic); the levers (go 1
-// opens the steam valve at the alarm + M33_VALVE, go 2 throws the breaker at + M33_BREAK; each works by
-// itself in the later goes; the steam meets wave 3 at go 3's crossing); the staggers counted.
+// The last hall's rules (PLAN.md, "MAP33: the last hall with the four rules"; the levers, the steam and
+// the breaker, and the stagger taken out again: "MAP33: the steam, the breaker, the stagger and the
+// floor squares removed"), in modes 1, 3 and 4, with lasttest.zs's checks: the waves (wave 1 alone at the alarm, wave 2 at the player's
+// first step on plate 2 in go 2 and at the second self's in go 3, wave 3 when the third self first
+// stands on the hall's floor); the share (pale copies, real at the alarm in go 1, taken by go 1's script
+// at the alarm + M33_SHARE, the first self's in go 2 and 3: walked onto, nothing, gone at its tic); the
+// no lever, no vent and no stagger in the map (a self is never staggered: counted, none).
 
 extend class AjarTimeHandler
 {
@@ -95,12 +95,9 @@ extend class AjarTimeHandler
 	const M33_QUIET = 300;
 	const M33_CROSS = 600;
 	const M33_DIE = 100;        // mode 4: killed on stand 2 at the alarm + this
-	// the four rules: go 1 opens the steam valve at the alarm + M33_VALVE and go 2 throws the breaker at +
-	// M33_BREAK (so that in go 3 both meet wave 3 as the third self crosses); go 1 takes the share at +
-	// M33_SHARE (after go 3's crossing: its plate is left meanwhile); go 2 waits on the first self's copy of
-	// it until + M33_STEP2, then steps onto plate 2 (wave 2); go 3 walks onto its copy at + M33_NOTMINE3
-	const M33_VALVE = 585;
-	const M33_BREAK = 595;
+	// the rules: go 1 takes the share at the alarm + M33_SHARE (after go 3's crossing: its plate is left
+	// meanwhile); go 2 waits on the first self's copy of it until + M33_STEP2, then steps onto plate 2
+	// (wave 2); go 3 walks onto its copy at + M33_NOTMINE3
 	const M33_SHARE = 900;
 	const M33_STEP2 = 10;
 	const M33_NOTMINE3 = 470;
@@ -618,32 +615,25 @@ extend class AjarTimeHandler
 		}
 	}
 
-	// --- the four rules (last.zs; the lab's checks, lasttest.zs) --------------------------------------
+	// --- the rules (last.zs; the lab's checks, lasttest.zs) -------------------------------------------
 	// Every tic of modes 1, 3 and 4, before a view's hold (so that nothing checked at a tic is skipped by
-	// one): the waves, the share's copies, the levers (each worked again by itself in the later goes), the
-	// staggers counted; go 1's steam valve and go 2's breaker (the lab's tests at MAP33's tics; mode 3 opens
-	// the valve without the test's dummies, which would stand in its views).
+	// one): the waves, the share's copies, the staggers counted (none: MAP33 has no stagger). (No levers:
+	// lasttest.zs's LeverChecks, SteamTest and BreakerTest are LAST's only.)
 	void Extras33(PlayerPawn mo)
 	{
 		WaveChecks(mo);
 		ShareChecks(mo);
-		LeverChecks(mo);
 		StaggerCount();
 		if (ltTurned && !m3TurnAt) m3TurnAt = ot;
-		if (alarmTic < 0) return;
-		int a = ot - alarmTic;
-		if (tgo == 1) SteamTest(mo, a, M33_VALVE, !m3Shots);
-		else if (tgo == 2) BreakerTest(mo, a, M33_BREAK);
 	}
 
-	// The staggers of a go (a number: the fight differs each run), and the rule's line once a self staggered.
+	// The staggers of a go: MAP33 has none (args[4] 0), so no earlier self staggered and the rule's line never said.
 	void StaggerReport33(int go)
 	{
 		if (go < 2 || go > 3) return;
-		int said = (ltStagNat[2 * (go - 1)] > 0) + (ltStagNat[2 * (go - 1) + 1] > 0);
-		Console.Printf("AJARTEST info go %d: staggered (hit by %d from the alarm, falling by 1 a tic), self 1 %d times, self 2 %d; the line said %d times",
+		Console.Printf("AJARTEST info go %d: staggered (no stagger: args[4] %d), self 1 %d times, self 2 %d; the line said %d times",
 			go, lastMark.args[4], ltStagNat[2 * (go - 1)], ltStagNat[2 * (go - 1) + 1], ltStagLines);
-		Check(String.Format("staggerSaidOnce%d", go), ltStagLines == said);
+		Check(String.Format("noStagger%d", go), !ltStagLines && !ltStagNat[2 * (go - 1)] && !ltStagNat[2 * (go - 1) + 1] && !lastMark.args[4]);
 	}
 
 	// The script's ammunition for the last fight, once a go (said): what the stand's supplies would give and more.
@@ -1029,11 +1019,11 @@ extend class AjarTimeHandler
 			Check("lobbiesAtTheStart", lobbies && locks.Size() == 3);
 			Check("workshopWayOnOpenBeforeItsGo", Open3(3382) && Shut3(3380) && Shut3(3381));
 			GalleryGoOne33("AtTheStart");
-			// the last hall's four rules: the cast by waves (skill 3), the share, the levers and vents, the stagger
+			// the last hall's rules: the cast by waves (skill 3), the share; no levers, no vents, no stagger
 			Console.Printf("AJARTEST info the last hall: %d guards, by wave %d, %d, %d; share copies %d; levers %d, vents %d; stagger %d",
 				guards.Size(), WaveOf(1), WaveOf(2), WaveOf(3), ShareCopiesAll(), levers.Size(), vents.Size(), lastMark.args[4]);
 			Check("lastHallRules", guards.Size() == 25 && waves == 3 && WaveOf(1) == WaveWant(1) && WaveOf(2) == WaveWant(2) && WaveOf(3) == WaveWant(3)
-				&& ShareCopiesAll() == 3 && levers.Size() == 2 && vents.Size() == 6 && lastMark.args[4] == 60);
+				&& ShareCopiesAll() == 3 && levers.Size() == 0 && vents.Size() == 0 && lastMark.args[4] == 0);
 		}
 		// the gallery again, from the coal yard (the script in it: its fight begins)
 		if (!m3GalYard && m3Step >= 1 && HallAt(mo.pos.xy) == yard) { m3GalYard = true; GalleryGoOne33("FromTheYard"); }
@@ -1173,13 +1163,6 @@ extend class AjarTimeHandler
 			if (o >= m3Mark + 8)
 			{
 				if (m3Route == 6 && m3Ix == 5 && Once33(12)) View33(mo, "the corridor to stand 1: its supplies", 7400, 3520, 0, 0);
-				// on stand 1 before the alarm: the steam valve does nothing yet
-				if (m3Mode != 2 && m3Route == 6 && m3Ix >= 6 && alarmTic < 0 && Once33(15))
-				{
-					Lever(1).Used(mo);
-					Check("leverRefusedBeforeAlarm", lvUsed[LeverIx(1)] < 0 && SaidNow().IndexOf("does nothing yet") >= 0 && Lever(1).shown == 0
-						&& !AjarThirdTake(takes[0]).leverN.Size());
-				}
 				if (Walk33(mo, 6))
 				{
 					int seen = 0, want = 0;
@@ -1222,9 +1205,9 @@ extend class AjarTimeHandler
 			Check("doorOneAtSum", plateSum == LastNeed() && LastNeed() == 35 * 30 && a >= LastNeed() - 1);
 		}
 		if (!tdOpen && plateSum == LastNeed() - 1) Check("doorOneShutBefore", !tdOpen);
-		if (a == 100) View33(mo, "stand 1 (go 1): the share's sphere, real since the alarm, and the steam valve on the east wall", 8448, 3456, 18, 8);
+		if (a == 100) View33(mo, "stand 1 (go 1): the share's sphere, real since the alarm, in the corner by the east wall", 8448, 3456, 18, 8);
 		if (a == 600) View33(mo, "stand 1 in the fight (go 1): plate 1 held, the hall below", 8448, 3456, 250, 16);
-		if (a == M33_VALVE + 100) View33(mo, "the hall from stand 1 (go 1): the green and red patches; the steam over the blue strip before the exit door", 8448, 3456, 290, 22);
+		if (a == 685) View33(mo, "the hall from stand 1 (go 1): its east half, toward the exit door", 8448, 3456, 290, 22);
 		if (a == M33_HOLD1 || (m3Quick && tdOpen && o == m3PlateAt + 50))
 		{
 			AjarTake t = takes[0];
@@ -1388,7 +1371,7 @@ extend class AjarTimeHandler
 		int o = ot;
 		if (o == m3Mark + 2) Check("standSaveTwo", standSaved && SecTagged(mo.pos.xy, StandTag(2)) && alarmTic < 0);
 		if (o == m3Mark + 4) View33(mo, "stand 2 before the alarm (go 2): plate 2, stand 1 across the hall", 7744, 2880, 20, 8);
-		if (o == m3Mark + 80) View33(mo, "stand 2 (go 2): the share's pale copy (the first self's) by the pillar, the breaker beside the wind plate", 7780, 2716, 128, 4);
+		if (o == m3Mark + 80) View33(mo, "stand 2 (go 2): the share's pale copy (the first self's) by the pillar, the wind plate beyond it", 7780, 2716, 128, 4);
 		Arm33(mo);
 		if (die && m3Died) return;
 		Vector2 copy = (7648, 2752);
@@ -1409,7 +1392,7 @@ extend class AjarTimeHandler
 		if (alarmTic < 0) return;
 		int a = o - alarmTic;
 		if (ltOn2 > alarmTic && o == ltOn2 + 30) Check("sumWhilePlateOneOn", plateSum >= 27 && plates[1].mine && plates[0].pressed);
-		if (ltOn2 > alarmTic && o == ltOn2 + 40) View33(mo, "wave 2 on its green patches, from plate 2 (go 2): the knights on the floor, the cacodemons over it", 7744, 2880, 5, 14);
+		if (ltOn2 > alarmTic && o == ltOn2 + 40) View33(mo, "wave 2 from plate 2 (go 2): the knights on the floor, the cacodemons over it", 7744, 2880, 5, 14);
 		if (a == M33_QUIET)
 		{
 			int dmg = 0;
@@ -1468,13 +1451,11 @@ extend class AjarTimeHandler
 			Check("workshopPlayed", HallPuppets(work) > 0 && HallThings(work, true) == 0);
 			Check("pinkAsAtTheStart", !Door32(6).frame);
 			for (int i = 0; i < tLine.Size(); i++) Console.Printf("AJARTEST info timetable: %s", tLine[i]);
-			// (the plates and the exit door; with waves a fire line each earlier self; the share's line; a line a lever)
-			int machines = 0;
-			for (int l = 0; l < levers.Size(); l++) if (lvSelf[l] >= 0) machines++;
+			// (the plates and the exit door; with waves a fire line each earlier self; the share's line; no lever's)
 			// (and the yard: a line each earlier self, when it is there)
 			int yardLines = 0;
 			for (int l = 0; l < tLine.Size(); l++) if (tLine[l].IndexOf(" is in the yard ") >= 0) yardLines++;
-			Check("timetableLines", tLine.Size() == 3 + 2 + (shareSelf >= 0) + machines + yardLines && FireLinesRight() && shareSelf == 0 && machines == 2
+			Check("timetableLines", tLine.Size() == 3 + 2 + (shareSelf >= 0) + yardLines && FireLinesRight() && shareSelf == 0 && !levers.Size()
 				&& yardLines == 2);
 			// the gallery: nothing spawned again (a monster that came into it from elsewhere in go 2 is told apart)
 			int n = 0, living = 0, came = 0, fresh = 0;
@@ -1541,19 +1522,6 @@ extend class AjarTimeHandler
 			if (m3Mode != 2) YardEnd33();
 			Console.Printf("AJARTEST info the exit door: %d samples, %d not as the timetable", m3ExitSeen2, m3ExitBad);
 			Check("exitAsTimetable", m3ExitSeen2 > 20 && !m3ExitBad);
-			// the steam (the first self's valve, by itself at its tic) and wave 3 on its strip; the breaker (the second self's)
-			int w3 = 0, w3hp = 0, w3dead = 0, w3hurt = 0;
-			for (int g = 0; g < guards.Size(); g++)
-			{
-				if (GuardWave(g) != 3) continue;
-				w3 += guardSteam[g];
-				if (guardSteam[g] > 0) w3hurt++;
-				if (guardIs[g]) { w3hp += guardIs[g].SpawnHealth(); if (guardIs[g].health <= 0) w3dead++; }
-			}
-			int v = LeverIx(1), b = LeverIx(2);
-			Console.Printf("AJARTEST info go 3, the steam from %d to %d, the breaker's stun from %d; wave 3 came at %d: it took %d of its %d health from the steam (%d of its %d monsters hurt by it), %d of it dead at the door; the steam did %d to monsters in all",
-				lvUsed[v], lvUntil[v], lvUsed[b], waveTic[3], w3, w3hp, w3hurt, WaveOf(3), w3dead, steamToMonster);
-			Check("steamHurtsWaveThree", w3 > 0 && lvSelf[v] == 0 && lvUsed[v] == lvSelfTic[v]);
 			if (m3Mode != 2) StaggerReport33(3);
 			PrintKills33(3);
 			Sizes33("at the exit");
@@ -1675,7 +1643,7 @@ extend class AjarTimeHandler
 			if (o == m3Mark + 2) Check("standSaveThree", standSaved && SecTagged(mo.pos.xy, StandTag(3)) && alarmTic < 0);
 			if (o == m3Mark + 4) View33(mo, "stand 3 before the alarm (go 3): the gate shut, the hall empty", 8384, 2300, 60, 10);
 			if (o == m3Mark + 80) View33(mo, "stand 3 (go 3): the share's pale copy in the corner behind the pillar", 8544, 2348, 268, 12);
-			if (o == m3Mark + 156) View33(mo, "the hall from stand 3's east end (go 3): the red patches (the strip before the exit door is behind the cabinets)", 8544, 2348, 50, 14);
+			if (o == m3Mark + 156) View33(mo, "the hall from stand 3's east end (go 3): the floor where wave 3 will come, the exit door behind the cabinets", 8544, 2348, 50, 14);
 			// onto stand 3's copy of the share (the first self's: nothing) round the pillar's west and south, and back
 			int a = alarmTic >= 0 ? o - alarmTic : -1;
 			if (a == M33_NOTMINE3 || a == M33_NOTMINE3 + 51) m3Leg = 0;

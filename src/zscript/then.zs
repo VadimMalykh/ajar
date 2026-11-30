@@ -93,6 +93,21 @@
 // the surround of the far side it opens onto ages with it (AgeFar).
 // A long cause may follow a frame instead of a lever (AjarThenFrameCause, 20208): its setting is what hangs in that
 // frame at its time.
+//
+// One time on the automap (PLAN.md, "One time on the automap", 2026-11-30): the copies lie side by side on the
+// map and would give the trick away, so the automap draws only the time the player stands in. At its first tic the
+// handler gives each line its time (TimeOf its two ends) and each sector its time (TimeOf the ends of all its
+// lines); whenever the time of players[consoleplayer].mo differs from the time shown (and at the first tic, and the
+// first after a saved game is loaded), the lines of every other time get ML_DONTDRAW and those of the player's time
+// lose it, and the sectors of every other time get SECMF_HIDDEN (the textured automap, am_textured) and those of
+// the player's lose it. Left alone, always: a line or sector already hidden at the first tic (a map's own hidden
+// lines stay hidden), and one whose ends lie at different times (counted: lineCross, secCross). ML_MAPPED is never
+// touched, so what the player has seen of a copy is on the map again when they come back to it. A map marker
+// (MapMarker, args[0] 0) standing at another time is made dormant meanwhile (none of the maps has one). Any level with
+// an AjarThen thing has it; nothing in the generators. Engine facts (GZDoom 4.12, am_map.cpp): the automap reads
+// the flags each frame, so a change shows at once with the map open; am_cheat 1..3 (iddt) draws ML_DONTDRAW lines
+// anyway; keys are drawn wherever they are only with am_showkeys_always (off by default) or on a skill with
+// EasyKey (none of Ajar's), and then at both times.
 
 class AjarThen : Actor
 {
@@ -382,6 +397,14 @@ class AjarThenHandler : EventHandler
 	int musicChanges;          // (the tests)
 	int joinedAt;              // the tic the two times were first joined; -1: not yet
 	bool atStart;              // the first tic's company: stand-ins made then are there at once
+	// one time on the automap
+	Array<int> lineTime;       // each line's time (level.lines' order); -1: left alone (hidden at the start, or across times)
+	Array<int> secTime;        // each sector's time, as lines; -1: left alone (SECMF_HIDDEN at the start, or across times)
+	int mapShown;              // the time the automap draws; -1: to be set at the next tic
+	int lineCross, secCross;   // lines and sectors whose ends lie at different times (left alone)
+	int lineKept, secKept;     // ... hidden at the start (left alone)
+	int mapTurns;              // times the automap has been turned to another time (the tests)
+	Array<Actor> markersOff;   // map markers (MapMarker, args[0] 0) made dormant here: they stand at a time not shown
 
 	static AjarThenHandler Get() { return AjarThenHandler(EventHandler.Find("AjarThenHandler")); }
 
@@ -448,6 +471,92 @@ class AjarThenHandler : EventHandler
 		AjarThenBelt bt;
 		while (bt = AjarThenBelt(bi.Next())) belts.Push(bt);
 		for (int i = 0; i < causes.Size(); i++) { Snap(causes[i]); ShowThen(causes[i]); }
+		mapShown = -1;
+		if (when) MapTimes();
+	}
+
+	// --- one time on the automap -------------------------------------------------------------------
+	// Each line's and sector's time, once, at the first tic (before anything is flipped: what is hidden now was hidden
+	// by the map and stays so).
+	void MapTimes()
+	{
+		lineTime.Clear();
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			int t = when.TimeOf(l.v1.p);
+			if (l.flags & Line.ML_DONTDRAW) { t = -1; lineKept++; }
+			else if (when.TimeOf(l.v2.p) != t) { t = -1; lineCross++; }
+			lineTime.Push(t);
+		}
+		secTime.Clear();
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			int t = SectorTime(when, s);
+			if (s.MoreFlags & Sector.SECMF_HIDDEN) { t = -1; secKept++; }
+			else if (t < 0) secCross++;
+			secTime.Push(t);
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info automap by time: %d lines (%d hidden by the map, %d across times), %d sectors (%d hidden, %d across times)",
+				lineTime.Size(), lineKept, lineCross, secTime.Size(), secKept, secCross);
+	}
+
+	// the time of all the ends of s's lines; -1 if they lie at different times (or s has none)
+	static int SectorTime(AjarThen w, Sector s)
+	{
+		int t = -1;
+		for (int k = 0; k < s.lines.Size(); k++)
+		{
+			Line l = s.lines[k];
+			int a = w.TimeOf(l.v1.p), b = w.TimeOf(l.v2.p);
+			if (a != b || (t >= 0 && a != t)) return -1;
+			t = a;
+		}
+		return t;
+	}
+
+	// The automap draws time t only.
+	void ShowTime(int t)
+	{
+		for (int i = 0; i < lineTime.Size() && i < level.lines.Size(); i++)
+		{
+			if (lineTime[i] < 0) continue;
+			if (lineTime[i] == t) level.lines[i].flags &= ~Line.ML_DONTDRAW;
+			else level.lines[i].flags |= Line.ML_DONTDRAW;
+		}
+		for (int i = 0; i < secTime.Size() && i < level.sectors.Size(); i++)
+		{
+			if (secTime[i] < 0) continue;
+			if (secTime[i] == t) level.sectors[i].MoreFlags &= ~Sector.SECMF_HIDDEN;
+			else level.sectors[i].MoreFlags |= Sector.SECMF_HIDDEN;
+		}
+		// a map marker (drawn on the automap wherever it stands, its sector seen or not) at another time is made
+		// dormant, and woken again when its time is shown; one the level made dormant itself is left so. One that
+		// marks other things (args[0], a tid) is left alone.
+		for (int i = markersOff.Size() - 1; i >= 0; i--)
+		{
+			let mk = markersOff[i];
+			if (mk && when.TimeOf(mk.pos.xy) != t) continue;
+			if (mk) mk.bDormant = false;
+			markersOff.Delete(i);
+		}
+		let mi = ThinkerIterator.Create("MapMarker", Thinker.STAT_MAPMARKER);
+		Actor mk;
+		while (mk = Actor(mi.Next()))
+			if (!mk.args[0] && !mk.bDormant && when.TimeOf(mk.pos.xy) != t) { mk.bDormant = true; markersOff.Push(mk); }
+		mapShown = t;
+		mapTurns++;
+	}
+
+	transient bool mapLive;    // false at the first tic after a saved game is loaded
+	void FollowMap(Actor mo)
+	{
+		// a saved game loaded: set again (the flags are saved with the level, so this only makes sure)
+		if (!mapLive) { mapLive = true; mapShown = -1; }
+		int t = when.TimeOf(mo.pos.xy);
+		if (t != mapShown) ShowTime(t);
 	}
 
 	// --- a sector's heights by setting ------------------------------------------------------------
@@ -847,7 +956,7 @@ class AjarThenHandler : EventHandler
 		Company();
 		atStart = false;
 		let mo = players[consoleplayer].mo;
-		if (mo) Music(mo);
+		if (mo) { Music(mo); FollowMap(mo); }
 	}
 }
 

@@ -73,12 +73,14 @@ own; no board was promised.
 
 ### MAP21 "In the Long Run"
 
-- **A: the automap.** Both times lie on it side by side and give the trick away. Plan: hide the copy the player
-  is not in (lines flagged not shown, flipped by `then.zs` at the turn), or draw THEN's copy over NOW's place
-  by an automap overlay; try in the THEN lab first; the same mend then goes to 22, 23, 24 and 25, which have
-  the same two copies. One task for all five.
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (2026-11-30, "One time on the automap"): with the player's option
+  `am_showkeys_always` on (off by default; no skill of Ajar's has EasyKey) the engine draws every key not yet
+  taken wherever it lies, so a key at the other time shows in the void beside the copy drawn. The same in 22 to
+  25. No clean mend found: the engine asks nothing of a key but MF_SPECIAL (taking that off would touch pickup
+  and then.zs's ShowHidden). Plan if wanted: a key at the time not shown made not special while the player cannot
+  be there, tried in the THEN lab first; or leave it, as the option shows every unseen key anyway.
 
 ### MAP22 "Day Return"
 
@@ -89,6 +91,7 @@ own; no board was promised.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -97,6 +100,7 @@ own; no board was promised.
   optional short cut in the last fight.
 - **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
   one way.** Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP24 "Left Hanging"
 
@@ -106,6 +110,7 @@ own; no board was promised.
   on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
   lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
   (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP25 "Open Door Policy"
 
@@ -122,6 +127,7 @@ own; no board was promised.
   bare room, "MAP25: the theatre without notices"; there too the wing stair went, and the flies and the bridge are
   scenery only, not reached). Was proposed to leave as it is: kept,
   to be built (see "Decided"); the trip as it stands needs the foyer, the stalls, the stage and the gods.
+- **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
 ### MAP32 "Double Shift"
@@ -136,16 +142,18 @@ own; no board was promised.
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: the automap of 21 to 25. (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
-   later", and MAP33's gate, "the gantry's time lock", were built 2026-11-30.)
+1. **A, the holes**: all built 2026-11-30 (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
+   later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
-   second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
+   second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
+   did too, is built).
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
-   MAP33's Pair behind bars. Where a map has a B item still open, its C items are built with it, as one version.
+   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (one task for all five). Where a map has a B
+   item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 
@@ -15662,6 +15670,8 @@ monster it sees, spending real ammunition so the record sees it):
 
 ## MAP33: the last hall with the four rules (built 2026-11-25)
 
+(Since 2026-11-30 MAP33 has only two of the four, the waves and the share: the levers (the steam with its strip and vents, the breaker), the stagger and the floor squares are taken out again; see "MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)" at the end.)
+
 > Vadim, 2026-11-24, about the last fight: "any other ideas how 3 copies can help each other there, not just fighting 3 times the same fight? ... Shouldn't be as direct as we had in map32, but still something that could improve feeling of cooperation there?" And on the four ideas: "Ok all options for fight cooperation sounds interesting. Let's try all, and if something not quite working we can remove later."
 
 The four rules of "The last fight lab: four ways the selves help each other"
@@ -17256,7 +17266,7 @@ II's map of that name, as 1 to 20 do ("The Doom door lab": the renaming is
 a decision for the classic levels, not taken here).
 
 **Left out of the first version**: the automap (both copies are on it, side
-by side); a plain door left hanging then and found now; water through a
+by side; mended 2026-11-30: one time on the automap); a plain door left hanging then and found now; water through a
 hung door between the times; Ajar's own company; the apparatus; fights
 tuned by play.
 
@@ -17517,7 +17527,7 @@ a player who sets the beam to B or C before taking BLUE and comes back
 (the solver says nothing is lost; MODE=1 walks one order); the belt
 stopped again with the player on the heap (the lab's MODE=3 tries a
 rising heap only); a saved game across the times; the automap (both copies
-side by side, as the design leaves it).
+side by side, as the design leaves it; mended 2026-11-30: one time on the automap).
 
 ## The joined maps lab (built 2026-11-26)
 
@@ -20220,7 +20230,7 @@ music by ear (the runs are `-nosound`); the day sky, the livery and the
 plates on the real machine (GLES) beyond the MODE=3 views; a player who
 goes now with YELLOW (the depot now, the cache) or hangs the clocked door in
 101 or 104 first; a saved game across the times; the automap (both copies
-side by side).
+side by side; mended 2026-11-30: one time on the automap).
 
 ## MAP22: nothing is nailed up then; the route board; the museum's door (mended 2026-11-27)
 
@@ -27820,6 +27830,136 @@ terrace's sector, on its east wall, 48 or more clear of the shutter and within 1
 meets the gantry paradox, and that loads go 2's start; nothing forgets go 1 but beginning the level again.
 
 **Not played by hand.**
+
+## One time on the automap (built 2026-11-30)
+
+The A item of MAP21 in "Owed": both times lay side by side on the automap and gave the trick away, in 21 to 25 and
+in the labs. Decided on Fable (hide the copy the player is not in, flipped as the player crosses, no flag in the
+generators), built on Opus in the task `automap-times`.
+
+**The rule** (`then.zs`, AjarThenHandler: MapTimes, ShowTime, FollowMap; its head says it too). The automap draws
+only the time the player stands in. At the handler's first tic every line gets its time (TimeOf its two ends) and
+every sector its time (TimeOf the ends of all its lines). Whenever the time of the player (`players[consoleplayer]`)
+is not the time shown, and at the first tic, and at the first tic after a saved game is loaded, the lines of every
+other time get ML_DONTDRAW and those of the player's time lose it; the sectors likewise get and lose SECMF_HIDDEN,
+which keeps their floors off the textured automap (`am_textured`). Left alone, always: a line or sector already
+hidden at the first tic (a map's own hidden lines stay hidden), and one whose ends lie at two times (none in any
+map: 0 lines and 0 sectors across times in the labs and in 21 to 25). ML_MAPPED is never touched, so what the
+player has seen of a copy is on the map again when they come back to it. A map marker (MapMarker, args[0] 0)
+standing at another time is made dormant meanwhile and woken when its time is shown (none of the maps has one).
+It is on for any level with an AjarThen thing; nothing in the generators (`ajarthen.py`'s docstring says so). The
+state is plain arrays in the handler and the flags themselves are the level's, so a saved game keeps both.
+
+**Engine facts** (GZDoom 4.12.2's `src/am_map.cpp`, the release's own source; its `zscript/` in gzdoom.pk3 for what
+ZScript may set):
+- The automap reads `Line.flags` and `Sector.MoreFlags` at every frame it draws, so a change shows at once with the
+  map open: the shots below were taken with the map open all through, the player moved between the times under it.
+- iddt (`am_cheat` 1 to 3) draws ML_DONTDRAW lines anyway; so does `am_showalllines` when set by hand (a cheat
+  cvar, off by default). The computer map (`level.allmap`, used for the shots) does not.
+- The textured automap draws a subsector seen once (SSECMF_DRAWN, not reachable from ZScript) unless its sector
+  has SECMF_HIDDEN; `Sector.MoreFlags` is writable from ZScript, so the floors go with the lines. Seen in the THEN
+  lab's textured shots: both copies had been seen, only the player's time has floors.
+- Things are drawn without cheats only so: keys, every key not yet taken wherever it lies, with
+  `am_showkeys_always` (off by default) or on a skill with EasyKey (none of Ajar's four); map markers, wherever
+  they stand (args[1] 0) or once their subsector is seen (args[1] 1). `am_showkeys` alone draws keys only with
+  iddt's things or the computer map with the scanner. So with `am_showkeys_always` on, a key at the other time is
+  drawn out in the void (seen: the THEN lab with `EXTRA="+set am_showkeys_always 1"`, a blue key THEN drawn above
+  NOW's copy). No clean mend: the engine asks nothing of a key but MF_SPECIAL, which is pickup's and ShowHidden's
+  (`then.zs`). Left open: "Owed", MAP21 to MAP25, "keys on the automap at the other time".
+- The hung doors are line portals of the teleport kind (Line_SetPortal type 1), which make no portal groups;
+  `am_portaloverlay` draws only other groups of linked portals, so nothing of the other copy is drawn through a
+  hung door. What the player sees of the other copy through a hung door is mapped (ML_MAPPED, 13 THEN lines in the
+  THEN lab's check) and stays undrawn until the player is there.
+
+**MAP25's other places.** TimeOf puts the theatre (MAP03 at x 9520..12032) THEN, east of THEN's Institute: standing in
+it the automap is THEN's copy and the theatre, and NOW's copy is not drawn; standing NOW the theatre is not drawn.
+The machine hall is built at both times, NOW at (1152, 1728) and THEN at (7296, 1728): each is drawn with its own
+copy. Entryway (the joined Doom II MAP01, NOW) is NOW and drawn with NOW's copy; its 7 lines that Doom hides itself
+stay hidden. Nothing in MAP25 lies across the two times.
+
+**Tests** (each with a shot of the automap per time; the cfgs set `am_followplayer 0`, open the map with the player
+at the middle and zoom out, then the script moves the player):
+- `MAP=THEN MODE=8` (new, `thentest.zs`, `tools/smoke_THEN_8.cfg`): a line NOW and one THEN hidden by the test
+  before the handler's first tic (WorldLoaded) stay hidden through both turns; at the start NOW 213 of 214 lines
+  drawable and none of THEN's 182; NOW looking through the clocked door in 101: THEN lines mapped, none drawable;
+  through the door THEN: THEN 181 of 182, NOW none; back NOW: as at the start; the shots NOW, THEN, and textured
+  NOW and THEN, each one copy and its map marker; a save THEN, the player put NOW, the save loaded: THEN only,
+  set again at the first tic after the load. **21 of 21.** (Before the re-setting after a load was written, the
+  same load gave THEN only too: the flags are saved with the level.)
+- `MAP=BEFORE MODE=10` (new, `beforetest.zs`, `tools/smoke_BEFORE_10.cfg`): three times, a line hidden at each kept
+  hidden; NOW, through the clocked door THEN, through the ten-year door BEFORE, and back the same way, each time
+  only its own lines (NOW 340 of 341, THEN 311 of 312, BEFORE 303 of 304) and sectors; shots NOW, THEN, BEFORE and
+  BEFORE textured. **18 of 18.**
+- `MODE=40` on MAP21 to MAP25 (new, `thenmap.zs`: AjarThenMapCheck, in the gameinfo's handlers, does nothing
+  unless `ajar_autotest` is 40 and the level has an AjarThen thing; `tools/smoke_MAPnn_40.cfg`; no map's own file
+  changed): at the start only the player's time, the player put at the same spot at each other time and back,
+  each time only that time; one shot per time (MAP25 one more in the theatre). MAP21 5 of 5 (NOW 1400 lines,
+  THEN 1410); MAP22 5 of 5 (it starts THEN: THEN 2711, NOW 1816); MAP23 5 of 5 (391, 369); MAP24 7 of 7 (382, 204,
+  179); MAP25 6 of 6 (NOW 3845 of 3852, the 7 Entryway's own; THEN 3578). No map hides a sector itself.
+- Not broken (MODE=1; TIMEOUT=900 for the maps), 0 failed each: THEN 45 checks, BEFORE 42, MAP21 89 and
+  levelExited, MAP22 105 and levelExited, MAP23 63 and levelExited, MAP24 57 and levelExited, MAP25 67 and
+  levelExited.
+- The full build, no ZScript warning.
+
+**Not played by hand.**
+
+## MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)
+
+> Vadim, 2026-11-30: "This all something complicated. Let's remove steam and squares." On the breaker: "How that 5
+> seconds can be useful at all?" On the stagger: "If they cannot be harmed, what the point for me to defend it?" ...
+> "Ok let's remove it too".
+
+Of the four rules of "MAP33: the last hall with the four rules (built 2026-11-25)" MAP33's switchgear hall keeps two:
+**the waves** and **the share**, both exactly as they were (every guard in its place, with its skill and its wave:
+wave 1 at the alarm 12, wave 2 at plate 2 6, wave 3 on the floor in go 3 7, on skill 3; the invulnerability sphere's
+three copies, one on each stand). The stands, the plates, the time doors, the exit door and the way out, and
+everything outside the last hall are as before. Decided on Fable, built on Opus in the task `map33-no-steam`.
+
+**Taken out** (`tools/map_station.py`, the last hall's section and its asserts):
+- the floor squares: the 64 x 64 lit patches under wave 2's walking guards (green) and wave 3's (red);
+- the steam: the pale blue strip before the exit door, its six vents and lever 1, the steam valve on stand 1;
+- the breaker: lever 2 on stand 2's north wall. The hall has no levers and no vents;
+- the stagger: `ajarthird.last(..., stagger=60)` is now without it (args[4] 0, the engine's "never").
+The hall's floor is one plain floor round its islands (pedestals, cabinets, stand 3's steps). The asserts about the
+patches, the strip, the vents and the levers went; those of the waves and the share stay. `tools/power33.py` lost
+its rule for the patches' and the strip's lit floors (nothing else had them). The engine (`last.zs`, `third.zs`,
+`lasttest.zs`, `tools/ajarthird.py`) is not changed: **the lab LAST still has all four rules**, and THIRD is as it
+was; a rule leaves a map by its things.
+
+**The tests** (`src/zscript/map33.zs`): `Extras33` runs only lasttest.zs's `WaveChecks`, `ShareChecks` and
+`StaggerCount` (its `LeverChecks`, `SteamTest` and `BreakerTest` want LAST's two levers); `M33_VALVE` and
+`M33_BREAK` went, and with them the valve refused before the alarm on stand 1, the valve at the alarm + 585, the
+breaker at + 595 and `steamHurtsWaveThree` with its info line. `lastHallRules` wants `levers 0, vents 0, stagger 0`;
+`timetableLines` no lever line; `staggerSaidOnce2..3` became `noStagger2..3` (no self staggered, the line never
+said). The views are kept (51 in mode 3), re-captioned where they named the valve, the breaker, the patches or the
+strip; the one at the alarm + 685 from stand 1 is now "its east half, toward the exit door". Go 1 still walks to the
+sphere at + 900. `tools/smoke_MAP33_3.cfg` rebuilt from this run's log (eight of its shots had drifted before their
+views: views 31 to 34 and 46 to 49, by 12 to 26 tics; go 2's and go 3's fights before them, not this change).
+
+**Results** (the worktree, the final state; main's package of 2832634 run the same day for the counts):
+- `./build.sh`: built, exit 0; the last hall's guards as before (skill 1 9, 2 18, 3 25, 4 28; hp 2970 / 6110 /
+  8280 / 10080). `tools/mapcheck.py map_station`: 2526 sectors, 766 things, 288 monsters, 3 secret sectors, 0
+  problems; `map_yard` 0 problems; `thingcheck.py`, `itemcheck.py` (both maps): 0 problems.
+- `power33_compare.py build/plain.pk3 build/look.pk3` (AJAR_POWER=0 / AJAR_DETAIL=0): all the same (695 things,
+  572 sectors, 16 lines with specials, 2395 lines joined; 55 other maps byte for byte). `detail33_compare.py
+  build/look.pk3 build/ajar.pk3`: nothing that plays moved (695 things and 71 sprites; on the grid of 16 83224
+  points: 75974 the same, 6252 under a lower ceiling, 531 under a raised sky, 375 in a heap's tier, 92 on the ring).
+- `MAP=MAP33 MODE=1 TIMEOUT=500` (with saves): **324 of 324**, levelExited (main the same day: 342 of 342; the 18
+  fewer are leverRefusedBeforeAlarm, leverWorks, leverOnce, steamOnStripOnly, steamStops, leversInTimetable2..3,
+  leversAtAlarm1..3, leverBySelf2_1, leverBySelf3_1, leverBySelf3_2, breakerWorks, stunnedCanBeKilled,
+  breakerHolds, actAgainAfterStun, steamHurtsWaveThree; staggerSaidOnce2..3 are noStagger2..3). Wave 3 came at
+  the alarm + 608 at full strength and unheld; the script's third self crossed among it (god mode, not firing) and
+  went through the exit door; no self staggered.
+- `MODE=2` **49 of 49** (main 49); `MODE=3 TIMEOUT=1500` **337 of 337**, levelExited, 51 views (main 351: the same
+  16 less those of steamOnStripOnly and steamStops, which mode 3 does not run, and 2 more of R's snapshots, a
+  longer fight); `MODE=4` **172 of 172** (main 183: 11 lever and steam checks); `MODE=5` the tour, 51 views;
+  `MODE=6` **64 of 64** (main 65: leverRefusedBeforeAlarm).
+- The labs: `MAP=LAST MODE=1` (with saves) **108 of 108**; `MAP=THIRD MODE=3` **53 of 53**; `MODE=7` **57 of 57**
+  twice (main's package the same day 58: `shuttersAsGoTwoWon`, at R's win + 13 in go 3, is not reached when the
+  script winds the clock on before it; R won at 326 here, 324 there. THIRD is not changed by this task).
+
+**Not played by hand.** Not known: whether the last fight is now too hard without the steam and the breaker (wave 3
+comes whole before the exit door; the script's third self is in god mode), or too plain.
 
 ## The fourth secret level: the paradox department (2026-11-30, outline; nothing built)
 
