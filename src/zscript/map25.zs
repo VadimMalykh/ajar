@@ -922,7 +922,7 @@ class OpenDoorTest : EventHandler
 		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, its sign
 		5250, 440, 26, 0, 1,         // the stage from the steps' head: the ghost light, the north leg and its sign
 		5496, 560, 39, 0, 1,         // the stage: the north masking leg, its sign pointing round its free end
-		5836, 650, 74, -22, 1,       // behind the north leg: the pass door, its sign
+		5840, 664, 72, -8, 1,        // behind the north leg: the pass door, its sign
 		5936, -32, 90, 12, 1,        // down the wing stair from its head
 		5926, -24, 180, 0, 1,        // the flies and the bridge from the stair's head
 		3568, 150, 90, 15, 1,        // the catwalk: the drop into the booth, its sign

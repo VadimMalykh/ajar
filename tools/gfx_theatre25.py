@@ -334,7 +334,7 @@ def casing(out):
 def pass_sign(out):
     """AJ6TW7: over the pass door behind the north leg (the upper from the opening's head at 192 up to 448, laid
     from its foot; the line starts 32 into the curtain's 64): the lintel (rows 240..256), a small sign over it."""
-    im = sign(unpng(out["textures/AJ3K1.png"]), 64, 256, 32, 0, (12, 176, 52, 234), "up")
+    im = sign(unpng(out["textures/AJ3K1.png"]), 64, 256, 32, 0, (14, 196, 50, 238), "up")
     band(im, 240, 256)
     return im
 
