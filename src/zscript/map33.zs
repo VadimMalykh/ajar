@@ -36,6 +36,19 @@
 //     camera of its own is put at fixed views (the player stays at the start,
 //     not drawn, and nothing of the goes is set off), one each 80 tics from
 //     t 163, each named in the log; smoke_MAP33_5.cfg shoots each at 238 + 80 n.
+//  6  the gantry's time lock as the map has it (PLAN.md, "MAP33: the gantry's
+//     time lock"): go 1 as in mode 1 to the yard's fight; way 1 shut after it
+//     with the line said once and the timetable's line; the wind plate
+//     refusing while group 1 lives (by script); then before the plate, where
+//     smoke_MAP33_6.cfg presses USE at t M33_USE_T: the clock at 6:58, the
+//     record pale over the stretch, halls 1 and 4 with their empty tics; way 1
+//     open at 7:00, the gantry, plate 1 (as mode 2: the door + 50). Go 2 in
+//     box 2: R won by script, the clock wound on in steps (ThirdWindTo, as
+//     THIRD MODE=8): way 1 shut before 7:00 and open from it, the first self
+//     pale and not in the yard's fight over its stretch, there after it, onto
+//     the gantry at or after 7:00, no paradox.
+// Modes 1 to 5 give way 1 M33_TEST_GATE seconds by script at the start (the
+// map's 420 would hold go 1 seven minutes): go 1 waits for M33_GANTRY anyway.
 // The parts are told apart by the sectors' user_part (map_station.py).
 // The yard in the middle (common.zs; PLAN.md, "MAP33: the yard in the middle, built"), in modes 1, 3 and 4
 // (until its load), with yardtest.zs's checks: go 1 comes from the stack court onto the terrace (group 1),
@@ -72,6 +85,10 @@ extend class AjarTimeHandler
 	// through the exit door by then); go 2 does not fire until the alarm +
 	// M33_QUIET; go 3 crosses from the alarm + M33_CROSS
 	const M33_GANTRY = 2100;
+	const M33_TEST_GATE = 60;   // modes 1 to 5: way 1's time, seconds (by script; M33_GANTRY's)
+	const M33_GATE_T = 14700;   // mode 6: the map's own (420 seconds, map_station.py's GANTRY_NOT_BEFORE)
+	const M33_USE_T = 1700;     // mode 6: the cfg presses USE at this t (go 1 is before the plate from about 1330)
+	const M33_WAY1 = 3383;
 	const M33_GANTRY3 = 400;    // ... and so much more in mode 3
 	const M33_HOLD1 = 1800;
 	const M33_HOLD2 = 1700;
@@ -828,8 +845,8 @@ extend class AjarTimeHandler
 		if (way && o > 2)
 		{
 			ytWaySeen++;
-			if (cmDone[k] < 0 && (way.keyed || !way.IsShut())) ytWayBad++;
-			if (cmDone[k] >= 0 && o >= cmDone[k] + 70 && !way.IsOpen()) ytWayBad++;
+			if (cmOpen[k] < 0 && (way.keyed || !way.IsShut())) ytWayBad++;
+			if (cmOpen[k] >= 0 && o >= cmOpen[k] + 70 && !way.IsOpen()) ytWayBad++;
 		}
 		if (!ytDoneSeen && cmDone[k] >= 0)
 		{
@@ -838,8 +855,10 @@ extend class AjarTimeHandler
 			for (int i = 0; i < cmMon.Size(); i++) if (cmPart[i] == k) { all++; if (cmDied[i]) died++; }
 			Console.Printf("AJARTEST info go %d: group %d all dead at %d (came at %d: %d tics); members followed %d (lost souls %d), died %d; way %d shut until then: %d tics looked at, %d bad",
 				k, k, o, cmCome[k], o - cmCome[k], all, all - ComersOf(k), died, k, ytWaySeen, ytWayBad);
-			Check(String.Format("yardDoneTic%d", k), cmDone[k] == o && !GroupLiving(k) && !CommonLives(k) && !ytWayBad && way && way.keyed == HELD_OPEN
-				&& SaidY().IndexOf("your way on from the yard is open") >= 0);
+			// (way 1 with its time not reached yet stays shut, and that is said)
+			bool opened = cmOpen[k] == o ? way && way.keyed == HELD_OPEN && SaidY().IndexOf("your way on from the yard is open") >= 0
+				: cmOpen[k] < 0 && way && !way.keyed && SaidY().IndexOf("Your way on from the yard opens at") >= 0;
+			Check(String.Format("yardDoneTic%d", k), cmDone[k] == o && !GroupLiving(k) && !CommonLives(k) && !ytWayBad && opened);
 			AjarTake tk = takes[takes.Size() - 1];
 			int bullets = 0, missiles = 0, early = 0, outside = 0;
 			for (int e = 0; e < tk.evTic.Size(); e++)
@@ -853,7 +872,7 @@ extend class AjarTimeHandler
 			Console.Printf("AJARTEST info go %d fired in the yard: %d bullets, %d missiles; %d before the coming, %d out of the yard", k, bullets, missiles, early, outside);
 			Check(String.Format("yardShotsInTake%d", k), bullets >= ComersOf(k) && missiles > 0 && !early && !outside);
 		}
-		if (way && cmDone[k] >= 0 && o == cmDone[k] + 70) Check(String.Format("yardWayOpen%d", k), way.IsOpen() && ytWayBad == 0);
+		if (way && cmOpen[k] >= 0 && o == cmOpen[k] + 70) Check(String.Format("yardWayOpen%d", k), way.IsOpen() && ytWayBad == 0);
 		// the earlier groups, again (yardtest.zs)
 		for (int j = 1; j < k; j++) AgainChecks(mo, j, false);
 		// what each earlier self fires, and where it is then: in the yard (its fight there, from its group's tic to
@@ -915,6 +934,13 @@ extend class AjarTimeHandler
 		double frame = m3Last > 0 ? now - m3Last : 0;
 		m3Last = now;
 		mo.player.cheats |= CF_GODMODE;
+		if (!m3GateSet)
+		{
+			// modes 1 to 5: way 1's time by script (mode 6: the map's own)
+			m3GateSet = true;
+			if (mode != 6) for (int i = 0; i < cmWays.Size(); i++) if (cmWays[i].args[0] == 1) cmWays[i].args[2] = M33_TEST_GATE;
+			Console.Printf("AJARTEST info way 1 (the gantry's mouth) opens no sooner than %d seconds into go 1%s", WayTime(1) / 35, mode != 6 ? " (by script)" : "");
+		}
 		if (mode == 5) { Tour33(mo, t); return; }
 		if (paradox) mo.player.cheats &= ~CF_GODMODE;
 		if (mode == 4 && m3Died > 0 && !thirdLoads) mo.player.cheats &= ~CF_GODMODE;
@@ -927,6 +953,7 @@ extend class AjarTimeHandler
 		m3Mode = mode;
 		if (mode == 2) { Map33Paradox(mo, t); return; }
 		if (mode == 4) { Map33StandSave(mo, t); return; }
+		if (mode == 6) { Map33Gate(mo, t); return; }
 		m3Shots = mode == 3;
 		if (paradox) { if (!m3Pdx) { m3Pdx = t; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
 		// measures (not while a view is held)
@@ -1119,7 +1146,13 @@ extend class AjarTimeHandler
 				Console.Printf("AJARTEST info go 1: the terrace's fight from %d to %d", cmCome[1], o);
 			}
 		}
-		if (m3Step == 9)
+		if (m3Step == 9 && m3Mode == 6)
+		{
+			// mode 6: before the wind plate until way 1 opens (Gate33Wait)
+			Clear33(mo);
+			if (Gate33Wait(mo)) m3Step = 10;
+		}
+		else if (m3Step == 9)
 		{
 			Clear33(mo);
 			StayAt(mo, (4960, 3330));
@@ -1719,6 +1752,184 @@ extend class AjarTimeHandler
 		LockChecks33();
 		if (tgo == 1) { Checks33One(mo); Go33One(mo); }
 		else if (tgo == 2) Go33Two(mo, true);
+	}
+
+	// --- mode 6: the gantry's time lock as the map has it ----------------------------------------
+	bool m3GateSet, m3Wound, m3WoundByScript, m3OntoGantry, m3SelfGantry, m3GateDone;
+	int m3Parked, m3OpensSaid, m3WaySeen6, m3WayBad6, m3Sample, m3SampleAt, m3WayBad2;
+	string m3PrevSaid;
+	static const int M33_SAMPLES[] = { 3000, 6000, 9000, 12000, 14000, 14600, 14690 };
+
+	AjarThirdWind Wind33()
+	{
+		let it = ThinkerIterator.Create("AjarThirdWind");
+		AjarThirdWind q;
+		while (q = AjarThirdWind(it.Next())) if (q.args[0] == 1) return q;
+		return null;
+	}
+
+	void Map33Gate(PlayerPawn mo, int t)
+	{
+		if (m3GateDone) { mo.vel = (0, 0, 0); return; }     // (the test is over: go 2 stays in box 2 until the cfg quits)
+		if (paradox)
+		{
+			if (!m3Pdx) { m3Pdx = t; Check("noParadox", false); Console.Printf("AJARTEST info paradox at go %d ot %d: %s", tgo, ot, paradoxWhy); }
+			return;
+		}
+		m3Quick = true;
+		if (tgo == 2 && m3Go == 1)
+		{
+			Console.Printf("AJARTEST info go 1: \"opens at\" said %d times; way 1 shut while waiting for its time: %d tics looked at, %d bad", m3OpensSaid, m3WaySeen6, m3WayBad6);
+			Check("gantryOpensAtSaidOnce", m3OpensSaid == 1 && m3WaySeen6 > 1000 && !m3WayBad6);
+		}
+		NewGo33(mo);
+		if (tgo == 1)
+		{
+			LockChecks33();
+			Yard33Checks(mo);
+			Checks33One(mo);
+			Gate33One(mo);
+			Go33One(mo);
+		}
+		else if (tgo == 2) Gate33Two(mo);
+	}
+
+	// Go 1, every tic: the timetable's line, way 1 shut until 7:00, the lines said, the plate's refusal and its wind.
+	void Gate33One(PlayerPawn mo)
+	{
+		int o = ot;
+		AjarShutter way = FindShutter(M33_WAY1);
+		let wp = Wind33();
+		let tt = AjarThirdTake(takes[0]);
+		if (o == 2)
+		{
+			Console.Printf("AJARTEST info go 1: way 1's time %d, the line \"%s\"; the plate at (%d,%d) args %d", WayTime(1), CommonWayLine(), wp ? wp.pos.x : 0, wp ? wp.pos.y : 0, wp ? wp.args[0] : -1);
+			Check("gantryGateAtStart", WayTime(1) == M33_GATE_T && CommonWayLine() == "the gantry opens 7:00" && way && way.IsShut() && !way.keyed
+				&& wp && wp.InStateSequence(wp.CurState, wp.FindState("Shutter")));
+		}
+		if (SaidY() != m3PrevSaid)
+		{
+			m3PrevSaid = SaidY();
+			if (m3PrevSaid.IndexOf("Your way on from the yard opens at") >= 0) { m3OpensSaid++; Console.Printf("AJARTEST info said at %d: %s", o, m3PrevSaid); }
+		}
+		if (o > 2 && o < M33_GATE_T)
+		{
+			m3WaySeen6++;
+			if (cmOpen[1] >= 0 || way.keyed || !way.IsShut() || CommonWayLine() != "the gantry opens 7:00") m3WayBad6++;
+		}
+		if (cmCome[1] >= 0 && o == cmCome[1] + 5)
+		{
+			TestWind(mo, wp);
+			Console.Printf("AJARTEST info go 1 at %d, group 1 alive, USE on the plate: %s", o, SaidY());
+			Check("windRefusedWhileTheyLive", ot == o && !tt.paleFrom.Size() && SaidY().IndexOf("opens at 7:00, once nothing of them lives") >= 0);
+		}
+		if (cmDone[1] >= 0 && o == cmDone[1])
+			Check("gantryShutAfterTheGroup", cmDone[1] < M33_GATE_T - 70 && cmOpen[1] < 0 && !way.keyed && way.IsShut()
+				&& SaidY().IndexOf("opens at 7:00:\nthe plate on the wall winds the clock on") >= 0);
+		if (tt.paleFrom.Size() && o == tt.paleTo[0] && !m3Wound)
+		{
+			m3Wound = true;
+			int y = HallIx(1), b = HallIx(4);
+			Console.Printf("AJARTEST info go 1 wound from %d to %d (by %s at t %d): %s; halls 1 and 4 recorded to %d, %d",
+				tt.paleFrom[0], tt.paleTo[0], m3WoundByScript ? "the script" : "USE from the cfg", m3T, SaidY(), hTrack[y].first.Size(), hTrack[b].first.Size());
+			Check("windByUse", !m3WoundByScript);
+			Check("windInGoOne", o == M33_GATE_T - 70 && tt.paleFrom.Size() == 1 && tt.paleFrom[0] > cmDone[1] && tt.x.Size() == o + 1 && tt.Pale(o - 1) && !tt.Pale(o)
+				&& SaidY().IndexOf("The clock goes on to 6:58: two seconds before\nyour way on from the yard opens.") >= 0 && way.IsShut() && cmOpen[1] < 0
+				&& hTrack[y].first.Size() == o + 1 && hTrack[b].first.Size() == o + 1);
+		}
+		if (o == M33_GATE_T)
+			Check("gantryOpensAtSeven", cmOpen[1] == M33_GATE_T && way.keyed == HELD_OPEN && CommonWayLine() == ""
+				&& SaidY().IndexOf("It is 7:00: your way on from the yard is open.") >= 0);
+		if (!m3OntoGantry && SecTagged(mo.pos.xy, M33_GANTRY_TAG))
+		{
+			m3OntoGantry = true;
+			Console.Printf("AJARTEST info go 1 onto the gantry at %d", o);
+			Check("goOneOntoTheGantryAtSeven", o >= M33_GATE_T && Open3(M33_WAY1));
+		}
+	}
+
+	// Go 1 (Go33One's step 9): before the wind plate, facing it; USE comes from the cfg at t M33_USE_T (else the
+	// script's, and windByUse fails). True once way 1 is open.
+	bool Gate33Wait(PlayerPawn mo)
+	{
+		Vector2 at = (4996, 3208);
+		StayAt(mo, at);
+		if ((mo.pos.xy - at).Length() > 2) return false;
+		mo.angle = 0;
+		mo.pitch = 0;
+		if (!m3Parked) { m3Parked = m3T; Console.Printf("AJARTEST info go 1 before the wind plate from t %d (ot %d)", m3T, ot); }
+		if (!m3Wound && !m3WoundByScript && m3T >= M33_USE_T + 70)
+		{
+			m3WoundByScript = true;
+			TestWind(mo, Wind33());
+		}
+		return cmOpen[1] >= 0 && Open3(M33_WAY1);
+	}
+
+	// Go 2: in box 2; R won by script, the clock wound on in steps; way 1 as in go 1, the first self onto the gantry after 7:00.
+	void Gate33Two(PlayerPawn mo)
+	{
+		int o = ot;
+		int r = HallIx(3);
+		AjarShutter way = FindShutter(M33_WAY1);
+		let tt = AjarThirdTake(takes[0]);
+		AjarLastSelf g = null;
+		if (ghosts.Size()) g = AjarLastSelf(ghosts[0]);
+		mo.vel = (0, 0, 0);
+		if (m3GateDone) return;
+		if (o == 1)
+		{
+			Console.Printf("AJARTEST info go 2: way 1 opened at %d in go 1, group 1 dead at %d; the first self pale %d to %d, onto the gantry at %d, in the yard %d to %d",
+				cmOpen[1], cmDone[1], tt.paleFrom.Size() ? tt.paleFrom[0] : -1, tt.paleTo.Size() ? tt.paleTo[0] : -1, watchTic.Size() ? watchTic[0] : -1, cmCome[1], cmLeave[1]);
+			Check("goTwoKnowsTheGate", cmOpen[1] == M33_GATE_T && tt.paleFrom.Size() == 1 && tt.paleTo[0] == M33_GATE_T - 70 && watchTic.Size() == 1
+				&& watchTic[0] >= M33_GATE_T && way.IsShut() && !way.keyed && CommonWayLine() == "");
+			// R is won at once (as THIRD MODE=8), so that the first self may cross the gantry
+			for (int i = 0; i < postIs.Size(); i++) if (postIs[i] && postIs[i].health > 0) postIs[i].DamageMobj(mo, mo, 10000, 'None');
+		}
+		if (o > 1 && o < 100 && o % 5 == 0)
+		{
+			// (and what R's pain elementals threw, wherever it flew: HallLives follows it)
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && HallAt(a.pos.xy) == r) a.DamageMobj(mo, mo, 10000, 'None');
+			for (int i = 0; i < hallOwn.Size(); i++) if (hallOwn[i] && hallOwnOf[i] == r && hallOwn[i].health > 0) hallOwn[i].DamageMobj(mo, mo, 10000, 'None');
+		}
+		if (o == 100) Check("rWonByScript", wonTic[r] >= 0 && wonTic[r] < 100);
+		if (o > 2 && o < M33_GATE_T && (way.keyed || !way.IsShut())) m3WayBad2++;
+		// the samples: wound to each, looked at the tic after
+		if (o >= 100 && m3Sample < M33_SAMPLES.Size() && (!m3SampleAt || o == m3SampleAt + 10))
+		{
+			TestWind(mo, null, M33_SAMPLES[m3Sample]);
+			m3SampleAt = -1;
+			return;
+		}
+		if (m3SampleAt < 0)
+		{
+			int want = M33_SAMPLES[m3Sample];
+			bool pale = PaleAt(tt, o);
+			Console.Printf("AJARTEST info go 2 wound to %d: way 1 shut %d keyed %d; the first self at (%d,%d) pale %d, in the yard's fight %d, shootable %d",
+				o, way.IsShut(), way.keyed, g ? g.pos.x : 0, g ? g.pos.y : 0, pale, CommonThere(0), g && g.bShootable);
+			bool self = pale ? g && !CommonThere(0) && !g.bShootable && g.alpha < 1 : g && CommonThere(0) && g.bShootable && g.alpha == 1;
+			Check(String.Format("gantryShutAt%d", want), o == want && way.IsShut() && !way.keyed && SelfAsRecord(0) && self
+				&& pale == (want < M33_GATE_T - 70));
+			m3Sample++;
+			m3SampleAt = o;
+		}
+		if (o == M33_GATE_T - 1) Check("gantryShutBeforeSeven", way.IsShut() && !way.keyed && !m3WayBad2);
+		if (o == M33_GATE_T) Check("gantryOpensAtSevenAsInGoOne", way.keyed == HELD_OPEN);
+		if (g && !m3SelfGantry && SecTagged(g.pos.xy, M33_GANTRY_TAG))
+		{
+			m3SelfGantry = true;
+			m3Mark = o;
+			Console.Printf("AJARTEST info go 2: the first self onto the gantry at %d (R won at %d)", o, wonTic[r]);
+			Check("selfOntoTheGantryAfterSeven", o >= M33_GATE_T && o == watchTic[0] && wonTic[r] >= 0 && way.keyed == HELD_OPEN);
+		}
+		if (m3SelfGantry && o == m3Mark + 35)
+		{
+			Check("noGantryParadox", !paradox && g && SecTagged(g.pos.xy, M33_GANTRY_TAG));
+			Console.Printf("AJARTEST info mode 6 done at t %d (go 2, ot %d)", m3T, o);
+			m3GateDone = true;
+		}
 	}
 
 	// --- mode 4: the stand's save -------------------------------------------------------------

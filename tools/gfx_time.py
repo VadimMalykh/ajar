@@ -101,6 +101,26 @@ def make(out):
         w.rect(21, 11, 24, 21, lit)                           # a self on it
         w.disc(22, 8, 2, lit)
         out[f"sprites/AJW3{fr}0.png"] = w.png(grab=(15, 30))
+    # the plate by a common place's way on that opens by its time (common.zs, AjarThirdWind args[0] 1; MAP33's at
+    # the gantry's west mouth): the same two arrowheads pointing on, to a shutter in its frame, half up
+    for fr, glow in (("A", 0.85), ("B", 1.0)):
+        w = Img(30, 30, (34, 36, 42))
+        w.frame(0, 0, 30, 30, shade((206, 180, 96), glow), 2)
+        lit = shade((250, 244, 214), glow)
+        for k in range(2):                                    # the arrowheads, pointing right
+            x0 = 3 + 6 * k
+            for i in range(6):
+                d = (5 - i) // 2 + 1
+                w.rect(x0 + i, 15 - d, x0 + i + 1, 15 + d, lit)
+        w.rect(16, 5, 27, 7, lit)                             # the frame: its head and its two posts
+        w.rect(16, 5, 18, 25, lit)
+        w.rect(25, 5, 27, 25, lit)
+        slat = shade((176, 146, 70), glow * 1.3)
+        for y in (8, 11, 14):                                 # the shutter, its slats, raised half way
+            w.rect(18, y, 25, y + 2, slat)
+        w.rect(18, 17, 25, 25, (8, 8, 12))                    # the way under it, open and dark
+        w.rect(14, 25, 28, 27, shade((250, 220, 120), glow))  # the sill
+        out[f"sprites/AJW4{fr}0.png"] = w.png(grab=(15, 30))
     # the levers on the stands of a last hall (last.zs, AjarThirdLever), in the wind plate's style: A ready,
     # B spent (in this go), C not yet (before the alarm, or an earlier self's to work). AJLV: a steam
     # valve's wheel (spent: turned, a red frame); AJBK: a breaker's handle (ready: up; spent: thrown down)
