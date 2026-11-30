@@ -27667,6 +27667,10 @@ states). The other lines of the leak hold as they were, but for the machine hall
 
 ## MAP25: the field trials room and the crew's job (2026-11-30)
 
+(Superseded in part the same day, "MAP25: the arrivals gate (2026-11-30)", at the end: portal B's end in the east wall
+is the room's arrivals gate, for every site, one way by a dark pane with no sill and no masks over it (AJ6QEB gone);
+portal B is no doorway of the door code any more but a line portal of the office's end alone.)
+
 Vadim, 2026-11-30: the travel to the theatre should look organic, and the town of parts 1 and 2 was the Institute's
 field trial. So the bare goods lobby beyond the porter's turnstile becomes the Institute's **field trials room**: a
 row of test doorways, one for each site of the town, each known only by a small picture over it; the theatre's alone
@@ -28193,3 +28197,123 @@ build, also TWOKEY MODE 3 (8), THIRD MODE 3 (53, level left), MAP21 MODE 1 (59),
   plate that forgets after a death in room 2.
 - The place kept after the drop: MODE 3 comes into room 2 by the drop but never uses its plate that forgets, and
   MODE 8 comes in standing (put into A2 by the test), so the "first tic they stand" path has no check.
+
+## MAP25: the arrivals gate (2026-11-30)
+
+Vadim, playing the trials room as "the field trials room and the crew's job" built it, of portal B's end in the east
+wall (its own doorway over a sill 64 high, the theatre's masks over it): "why we have this exclusive exit for theatre
+only? Not for other places?" and "decoration is also bad". He chose the fix: **one arrivals gate for all sites**. Task
+`map25-arrivals`, built by a worker on Opus from the Fable session's brief.
+
+**The design.** The row of test doorways is departures. Portal B's end in the east wall (x 848, y -7360..-7296, NOW's
+coordinates; THEN + 6144) becomes the room's **arrivals gate**: where every field site comes home to, not the
+theatre's. No site emblem over it; an indicator of six small lamps instead, one for each site of the row in its order
+and the sites' colours (`gfx_theatre25.SITE_COL`: cell grey, hotel green, theatre red, station blue, museum ochre,
+observatory teal), the theatre's alone lit. No words. One way by a dark pane, no sill: the gate's floor is the room's;
+from the room it shows a pane of dark glass in its opening, which the player cannot walk into and on which USE does
+nothing; from the office in the theatre the doorway is open as before, the trials room seen through it, and walking
+through sets the player down in the trials room in front of the pane, facing into the room. The theatre's end (the
+office's north wall, `PORTAL_B`) stays where it was.
+
+**How the pane is one way** (`tools/map_opendoor_theatre.py`, `arrivals_gate`, `GATE`): portal B is no longer a fixed
+doorway of the door code (`ajarmap.doorway`: no AjarFrame, no AjarDoor thing, nothing the handler links or unlinks).
+It is a line portal of the office's end alone:
+- *The office's end*: as the doorway's far end was (`ajarmap.recess(..., arch="far")`: its 16 deep opening and the stub
+  behind the portal line), the portal line (id 252) with `Line_SetPortal(152, 0, 1, 1)` (a teleporter portal, aligned
+  to the floor) authored in the map and never touched at run time (the handler empties only frames', far sides' and
+  stray places' lines), with no middle texture (the blank face the handler used to clear).
+- *The gate*: its mouth is the room's east wall line at x 848 (id 152, `GATE_ID`), a plain two-sided line: no portal of
+  its own, no special, not blocking; the wall over it is its upper texture. Behind it an opening `GATE_DEEP` (24) deep,
+  96 high, and at its back (x 872) a one-sided wall whose texture is the pane. A line portal acts for its front side
+  only and a portal's target need not lead back, so: walked into from the office, the player comes out of line 152's
+  front (into the room, facing west, 180) at the place his crossing maps to, a fraction past the mouth; the view
+  through 252 is the room's from the mouth (the opening and the pane are behind the portal's plane and not drawn). From
+  the room, 152 is just an edge of the floor: the player walks into the opening and stops against the pane (his centre
+  at x 856, the pane 16 further); USE meets a wall with no special (the engine's own grunt, nothing said); shots and
+  sight stop at the wall; nothing of the office shows. The opening is deeper than the player's radius (16) so that one
+  just come out is clear of the pane: only the mouth's line, which blocks nothing, is under him (were the pane on the
+  arrival line, he would come out half inside a blocking line and stick).
+- *Monsters and door senses*: there are none in the theatre or the trials room THEN; and as portal B is no AjarDoor,
+  nothing of the game's door senses (AjarSight.DoorImage, the lodgers, the thieves, the leak's frames) sees it at all,
+  from either side; the engine-level portal code (oddfaces, reach, RoomBeyond, PortalBetween) treats line 252 as any
+  portal and finds no portal at 152. A monster in the office walking into 252 would come out at the gate (the way the
+  door goes); nothing goes back.
+- *Tried first and kept*: nothing else was needed. (Considered and not done: keeping the doorway and unlinking its
+  room end, which leaves the door code believing in a two-way door; a blocking flag or a 3D middle texture on the
+  arrival line, which would hold the arriving player.)
+
+**The look: the plain service gate, look 3, chosen by Vadim on 2026-11-30** from a board of three (with the build
+before as "0": https://claude.ai/artifact/Htpn4QTcbdW3jydaQqSnft). A steel frame 8 a side (`GATE_JAMB`), the lintel
+16, the opening lined with steel, the six lamps as studs along the lintel; beside it (north, `PLATE_AT`) an enamel
+plate with an arrow coming out of a doorway, into the room. Nothing else. (The pane sits 24 into the wall, not flush:
+the arrival needs the depth.) Art in `tools/gfx_theatre25.py`, `arrivals`: the pane AJ6QGP (in a steel frame with
+screws), the opening's sides AJ6QGW and flats AJ6QGC (steel sheet), the frame's jambs AJ6QGL/R and the wall over the
+opening AJ6QGO, cut from one picture (`surround`), the plate AJ6QGA.
+
+*The lamps* (`gate_lamp`), redone after the choice, as the board had shown the lit one pink and the dark ones as little
+dark stars: round studs, a dark bezel, the glass 7 across. The theatre's lit in its own red at full strength (the site
+colour scaled up to its brightest channel 255; no white mixed in, a single pixel of reflection), a red glow on the steel
+round it (the steel tinted by the light, not whitened), lit whatever the room's light by a brightmap
+(`brightmaps/aj6qgo.png`, white on the glass, grey on the glow; its GLDEFS entry added to the build's `gldefs.txt`,
+which gfx_works writes before). The five dark ones the same glass in their own colours dimmed by half, with a glint:
+grey, green, blue, ochre and teal plain on the steel, none of them lit. Looked at in view 2 and view 3 (across the
+room: the red a lit point, the others coloured studs).
+
+**The two other looks, removed with the choice** (built and shot for the board only; recorded so they are not built
+again by mistake). Each was only art and scenery round the same gate and pane, behind a switch `AJAR_ARRIVALS`, also
+removed, as everything only they used: the art (`surround1`, `surround2`, `stone`, `chevrons`, `lattice`,
+`counter_side`, `counter_top`, `column`, `iron_plate`, the pane's brass and iron frames), the textures AJ6QGF, AJ6QGX,
+AJ6QGK, AJ6QGT, AJ6QGB, the sprites AJQT N and O (`s_ledger`, `s_bell`; `PROPS` ledger and bell), the map's `RAILS`,
+`CHEVRONS`, `COUNTER`, `COLUMN`, `COUNTER_THINGS`, `LATTICE_AT`, `gate_features` (the rails' footings, the strip, the
+counter and the column as floor features); and MODE=9's walk home is back to its first two legs (it had gone straight
+away from the gate first, for look 1's rails).
+1. *Arrivals bay*: the row's stone surround (AJARCH) made wider (32 a side, the lintel 24) with a brass band across the
+   lintel and down both jambs; the lamps on an enamel board over the opening (the Institute's blue, a white rim), each
+   lamp over its site's small emblem, the board hung from two brass rods; a brass rail each side (the turnstile's rail,
+   AJ6TR) from the wall 96 out into the room (`RAILS`, 112 apart); a worn chevron strip on the floor (`CHEVRONS`,
+   AJ6QGF, x 656..848, 32 wide) pointing away from the gate. The pane in a brass frame.
+2. *Signing-in gate*: the pane behind an iron lattice (a lift gate's folding front, closed: AJ6QGX, a see-through middle
+   texture on a line 8 before the pane, `LATTICE_AT`), a riveted iron front 16 a side with a band of small brass
+   diamonds on its header; beside it (south) a counter against the wall (`COUNTER`, 48 x 64, 40 high: blocked, no
+   step), polished wood with a brass edge and a green leather top, a ledger and a desk bell on it (sprites AJQT N and
+   O, `AjarTrialsProp` frames 13 and 14: pictures, no words); between it and the gate a brass column 16 x 16, 96 high
+   (`COLUMN`, AJ6QGB) with the six lamps down it.
+
+Removed from the doorway before: AJ6QEB (the masks over portal B's end), `LOBBY_B`, `TRIALS_SILL`, `EMBLEM_B`;
+portal B's frame and fixed door things (the level's things 834 to 832).
+
+**The model** (`tools/puzzle25.py`): no change in its logic (portal B, FRONT to TRIALS, one way); its words "its sill"
+for portal B are now "the gate's pane".
+
+**Board shots**: MAP=MAP25 MODE=12 (`theatre25.zs` `GateViews`, `tools/smoke_MAP25_12.cfg`; dispatched by one line in
+`map25.zs`), with `tools/arrivals_shots.sh <name> <pk3> <out>`: five views, monsters off: 1 the gate from the
+turnstile across the room; 2 the gate close, 200 off and a little to one side; 3 the room, the row and the gate in one
+view; 4 from the office in the theatre through portal B into the trials room; 5 just arrived, the pane at one's back,
+into the room. Kept after the choice (one set of views, cheap) for a later look at the gate. Shot for the board for
+the three looks and the build before; the final views of the chosen look from the full build below.
+
+**Tests and results** (the final sources, main merged in up to "one time on the automap" (MAP33's gate, automap-times):
+the full build `AJAR_OUT=build/arrivals.pk3 ./build.sh` ends `built`, the puzzle25 lines as before, the trip's "16
+states ... the shortest trip 9 moves"; every run of that package with its own `ajar-classic.pk3`; all of it run twice,
+before and after the automap's merge, with the same results):
+- MODE=9 (`theatre25.zs` AjarTheatreTrip; the sill's check replaced): on arrival by portal B the player stops where he
+  came out (the walk would carry him on) and is checked there: in the trials room on its floor (z 0), before the pane
+  (x 6991.6, a fraction past the mouth at 6992, y -7328), facing the room (180) (`thPortalBToTheGate`, MODE=1 too, in
+  place of `thPortalBToTheTrialsRoom`); line 252 a portal whose destination is line 152, 152 no portal, no special, not
+  blocking (`thPortalBOneWay`); walked into from the room, the pane stops him in the gate's opening at x 7000, 16 short
+  of it (`thPaneStops`); USE on it says nothing and changes nothing (`thPaneUseNothing`); then home across the room
+  north of the model as before. 51 checks, 0 failed.
+- MODE=1 67/0, levelExited. MODE=2 23/0. MODE=3 20/0. MODE=4 16/0. MODE=8 28/0. MODE=10 27/0, levelExited.
+  MAP=LEAK MODE=1 25/0.
+- MODE=5, the whole tour: its 225 views (450 shots), no script error. MODE=11: the theatre's views 188 to 214 as
+  before (54 shots; the tour's places not changed, `board25_shots.sh`'s counts stand); 202 shows the gate (the red lamp
+  lit), 210 the trials room through portal B from the office; no missing texture, no hall of mirrors.
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2037 sectors, 832 things, 229 monsters, 2
+  secret sectors; the SLOT note).
+- MODE=12's five views looked at: the pane dark glass, nothing of the office in it; the lamps as above; from the office
+  the room as before.
+- Note for shots and tests of MAP25: `build/ajar-classic.pk3` holds a MAP25 of its own (the level with Doom's pieces
+  joined, made by `tools/classic.py` from the same sources) and is loaded after the package, so a test of another
+  build's package must take that build's classic package (`CLASSIC=`), or it plays the last build's map.
+
+**Not played by hand.** MAP25: nothing owed by this task.

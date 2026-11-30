@@ -189,7 +189,9 @@ class AjarTrialsLamp : AjarTrialsProp      // the model's lamp at the theatre: l
 // doorways do not let the player through, nor the rack's rail, nor the model's table; portal A down into the booth, no
 // way back up to it, the booth's door "Locked.", the key taken from the toolbox, YELLOW taken and hung in 145, nothing
 // said; out through it into the gods, the booth's door bolted from there; the gods' drop, the stalls, the foyer, the
-// office's door, portal B into the trials room, no way back up to it, across the room, the turnstile, home (the stage
+// office's door, portal B into the trials room: set down on the room's floor before the arrivals gate's pane, facing
+// the room; portal B one way (the office's end a portal onto the gate's mouth, the mouth none of its own), the pane
+// stops the player walking into it, USE on it says and does nothing; across the room, the turnstile, home (the stage
 // not visited). Then the machine hall's doors open with the key, and stay open. A second trip: portal A again, YELLOW
 // taken down (no way out with it: the door locked, the sill too high), hung again, out through it.
 class AjarTheatreTrip play
@@ -203,6 +205,8 @@ class AjarTheatreTrip play
 	const TX0 = -80; const TY0 = -7648; const TX1 = 848; const TY1 = -7008;
 	const ROW_Y = -7008;
 	const RACK_Y = -7584; const TABLE_Y1 = -7232;
+	// the arrivals gate (map_opendoor_theatre.GATE, GATE_DEEP, GATE_ID): its mouth on the east wall, the pane behind it
+	const GATE_Y0 = -7360; const GATE_Y1 = -7296; const GATE_DEEP = 24; const GATE_ID = 152; const OFFICE_B = 252;
 
 	static double X(double x) { return x + DX; }
 	static bool Inside(Actor mo, double x1, double y1, double x2, double y2)
@@ -375,7 +379,7 @@ class AjarTheatreTrip play
 
 	// THEN's lodge to home again (begins with a wait of 30). `again` (MODE=9): in the trials room the dark doorways,
 	// the rack and the table stop the player; no way back up to portal A, the booth's door from inside and from the
-	// gods, no way back up to portal B.
+	// gods; portal B one way, the arrivals gate's pane not walked into, USE on it nothing.
 	static void Trip(OpenDoorTest t, Actor mo, bool again)
 	{
 		AjarDoor y = AjarTheatre.Yellow();
@@ -447,11 +451,34 @@ class AjarTheatreTrip play
 			t.Check("thIntoTheOfficeRoom", Inside(mo, -384, 1696, -128, 1968) && AjarTheatre.YellowHung(), t.Where(mo));
 			t.Into(mo, X(-256), 1930, 90);
 		}
-		if (t.End(60)) { t.Keys(); t.Check("thPortalBToTheTrialsRoom", InTrials(t, mo) && mo.pos.x > OFF + 512 && mo.pos.y < -7232 && mo.pos.y > -7424, t.Where(mo)); }
+		// portal B: the first tic in the trials room the player stops where he came out (the walk would carry him on)
+		for (int k = 0; k < 60; k++) if (t.At() && t.fwd && InTrials(t, mo)) { t.Keys(); mo.vel = (0, 0, 0); }
+		if (t.End(5))
+		{
+			t.Check("thPortalBToTheGate", InTrials(t, mo) && mo.pos.x > OFF + TX1 - GATE_DEEP && mo.pos.y > GATE_Y0 && mo.pos.y < GATE_Y1
+				&& mo.pos.z == 0 && abs(Actor.DeltaAngle(mo.angle, 180)) < 1 && !t.fwd, t.Where(mo));
+		}
 		if (again)
 		{
-			if (t.At()) { t.Pose(mo, OFF + 800, -7328, 0); t.WalkTo(OFF + 900, -7328); }
-			if (t.End(50)) { t.Keys(); t.Check("thNoWayBackToTheTheatre", InTrials(t, mo) && mo.pos.x < OFF + TX1, t.Where(mo)); }
+			// one way: the office's end a portal onto the gate's mouth, the mouth no portal (the pane's view shows nothing)
+			Line b = t.h.FindLine(OFFICE_B);
+			Line g = t.h.FindLine(GATE_ID);
+			if (t.At()) t.Check("thPortalBOneWay", b && g && b.isLinePortal() && b.getPortalDestination() == g && !g.isLinePortal()
+				&& !g.special && !(g.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING)),
+				String.Format("252 portal %d dest %d; 152 portal %d special %d flags %x", b && b.isLinePortal(), b && b.getPortalDestination() ? b.getPortalDestination().Index() : -1,
+				g && g.isLinePortal(), g ? g.special : -1, g ? g.flags : -1));
+			// the pane: walked into, it stops the player in the gate's opening; USE on it says and does nothing
+			if (t.At()) { t.Pose(mo, OFF + 780, -7328, 0); t.Keys(OpenDoorTest.WALKKEY); }
+			if (t.End(60))
+			{
+				t.Keys();
+				t.Check("thPaneStops", t.InThen(mo) && mo.pos.x > OFF + TX1 - 8 && mo.pos.x <= OFF + TX1 + GATE_DEEP - mo.radius + 0.5
+					&& mo.pos.y > GATE_Y0 && mo.pos.y < GATE_Y1 && mo.pos.z == 0, t.Where(mo));
+				t.h.said = "";
+				t.PressUse(mo);
+			}
+			if (t.End(10)) t.Check("thPaneUseNothing", t.Said() == "" && !t.h.carried && HasKey(mo) && t.InThen(mo) && mo.pos.x < OFF + TX1 + GATE_DEEP,
+				t.Said() .. " " .. t.Where(mo));
 		}
 		// across the room north of the model, the turnstile, home
 		if (t.At()) { t.Keys(); t.WalkTo(OFF + 700, -7180); }
@@ -463,5 +490,41 @@ class AjarTheatreTrip play
 			t.Check("thHomeByThePortersDoor", t.InThen(mo) && mo.pos.x > OFF - 544 && mo.pos.x < OFF - 160 && mo.pos.y > -7248 && mo.pos.y < -6864
 				&& HasKey(mo) && AjarTheatre.YellowHung(), t.Where(mo));
 		}
+	}
+
+	// MAP25 MODE=12: the arrivals gate's look board (tools/smoke_MAP25_12.cfg: a shot every 35 tics, two a view, the
+	// later kept; run with -nomonsters; tools/arrivals_shots.sh). THEN; x, y (NOW's for the trials room, THEN =
+	// + OFF; the theatre's absolute), angle, pitch: 1 the gate from the turnstile across the room; 2 the gate close,
+	// 200 off and to one side; 3 the room, the row and the gate in one view; 4 from the office in the theatre through
+	// portal B into the trials room; 5 just arrived, the pane at one's back, into the room.
+	static void GateViews(OpenDoorTest t, Actor mo)
+	{
+		static const double GATE_VIEWS[] = {
+			6104, -7200, -8, 0,          // OFF - 40
+			6796, -7268, -17, 0,         // OFF + 652
+			6164, -7610, 38, 0,          // OFF + 20
+			9984, 1800, 90, 0,           // DX - 256 (the office room)
+			6980, -7328, 180, 0          // OFF + 836
+		};
+		if (t.tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (t.tic == 18) Console.MidPrint(smallfont, "");
+		if (t.tic < 20 || (t.tic - 20) % 70) return;
+		int i = (t.tic - 20) / 70;
+		if (i * 4 >= GATE_VIEWS.Size())
+		{
+			if (i * 4 == GATE_VIEWS.Size()) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST gate views over: %d", i);
+			return;
+		}
+		double vx = GATE_VIEWS[i * 4];
+		double vy = GATE_VIEWS[i * 4 + 1];
+		let it = ThinkerIterator.Create("AjarTourCam25");
+		Actor cam = Actor(it.Next());
+		if (!cam) cam = Actor.Spawn("AjarTourCam25", (vx, vy, 0));
+		cam.SetOrigin((vx, vy, t.FloorAt((vx, vy)) + 41), false);
+		cam.angle = GATE_VIEWS[i * 4 + 2];
+		cam.pitch = GATE_VIEWS[i * 4 + 3];
+		cam.ClearInterpolation();
+		mo.player.camera = cam;
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d (%d,%d) %d", i + 1, int(vx), int(vy), int(cam.angle));
 	}
 }
