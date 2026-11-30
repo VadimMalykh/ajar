@@ -135,8 +135,8 @@ own; no board was promised.
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: MAP18's secret (started 2026-11-30, task `map18-secret`: "the quick shutter"), MAP32's
-   secret, MAP33's gate, the automap of 21 to 25.
+1. **A, the holes**: MAP32's
+   secret, MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", was built 2026-11-30.)
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18.
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
