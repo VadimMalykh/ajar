@@ -1,7 +1,8 @@
 """MAP25's machine hall and the experiment (PLAN.md, "MAP25, second version, part B: the experiment, and the ledger
-at the brass frame (2026-11-30)"): built into tools/map_opendoor.py's Level by two calls, build(lv) where the passage
-north of Entryway is laid and fight(lv) after the tenants; the ledger and the machine's run are src/zscript/ledger25.zs,
-the model's block tools/puzzle25.py (MACHINE, the experiment's step).
+at the brass frame (2026-11-30)" and "MAP25: BLUE and the way out behind the machine (2026-11-30)"): built into
+tools/map_opendoor.py's Level by two calls, build(lv) where the passage north of Entryway is laid and fight(lv) after
+the tenants; the desk's keys, the shutter and the machine's run are src/zscript/ledger25.zs, the model's block
+tools/puzzle25.py (MACHINE, the experiment's step, the pocket).
 
 MAP21's machine hall (tools/map_longrun.py, section 1: the same numbers, here as a local frame of 1024 by 768 whose
 south-west corner is at O NOW), at both times, east of the passage: its doorway in its west wall (MAP21's to the
@@ -10,19 +11,19 @@ of the yellow door. map_longrun is not imported (it builds all of MAP21 when it 
 every texture it wears has a name that does not hang on what else a process has built (classic.py imports
 map_opendoor alone).
   THEN  the quiet hall on the morning of the experiment, MAP21's look: the machine with its frame 170 (the clocked
-        door's alone) in its south face, the desk on its dais, the banks, the consoles, the ducts, the pictures, the
-        notice (TODAY) and the calendar (the 15th) by the doorway, nobody. Its doors in the passage (GATE_TAG) are
-        locked with a plain key lock (a lock plate with the key's picture on their face, as the game's locked room
-        doors have): USE without the machine hall's key, "Locked. The plate shows the machine hall's key."; with it
-        they open, for good (AjarLedgerSay 2, src/zscript/ledger25.zs). The key lies on the theatre's stage
-        (tools/map_opendoor_theatre.py). The clocked door hung in 170 runs the machine (the hall brightens, its sound)
-        and stays there.
-  NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead
-        with its frame 150, the desk and the dais. Sealed: its door in the passage is bolted on the hall's side
-        (ajarmap.bolted, BOLT_TAG; from the passage: "Bolted on the far side."), and opens for good by USE from
-        the corridor. The first time the player stands in it (through the clocked door in the machine), the last
+        door's alone) in its south face, a steel safety shutter down over the frame's mouth (SHUTTER_TAG: nothing is
+        hung there, the frame is not reached), the desk on its dais with its panel (the first key in its switch, the
+        second switch empty: PANEL), the banks, the consoles, the ducts, the pictures, the notice (TODAY) and the
+        calendar (the 15th) by the doorway, nobody. Its doors in the passage stand open (THEN is at peace). USE at the
+        panel with the machine's second key (theatre25.zs AjarHallKey, from the fitting crew's toolbox in the theatre's
+        booth): both keys turn, the shutter goes up for good, the key is spent (AjarLedgerSay 3); without it nothing.
+        The clocked door hung in 170 runs the machine (the hall brightens, its sound); taken down again THEN it stops.
+  NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead,
+        its frame 150 the clocked door's far end (no leaf is seen or taken there: ledger25.zs), the desk and the dais;
+        in the east wall a Doom door with the red skull's lock to a closet where BLUE leans (CLOSET). With the
+        corridor, the passage north of Entryway (sealed off from it: map_opendoor) and the night room it is a pocket
+        reached only through the clocked door hung in the machine. The first time the player stands in it, the last
         fight comes in four waves (FIGHT; AjarAmbush cause FIGHT_CAUSE, AjarLedger.Arrived).
-By the brass frame in the night room, on its north wall, the LOANS plate (NOW; Doom's wall while the room is taken).
 """
 import math
 
@@ -40,16 +41,22 @@ FRAME = P.MACHINE               # 150 NOW, 170 THEN (the clocked door's alone at
 DOOR = (352, 416)               # the hall's doorway in its west wall (local y; MAP21's to the vestibule, in its east wall)
 PASSAGE_X = 416                 # the passage's east wall (map_opendoor: the stretch (288, 1728, 416, 1856))
 LEAF = 16                       # the doors' leaves, against the passage
-BOLT_TAG, GATE_TAG, LIGHT_TAG = 2500, 2501, 2502    # (ledger25.zs: the same numbers)
-BOLT_SAY, GATE_SAY = 2511, 2512                    # AjarLedgerSay's tids: what the doors say
+SHUTTER_TAG, LIGHT_TAG, PANEL_LINE = 2501, 2502, 2503    # (ledger25.zs: the same numbers)
+DESK_SAY = 2513                 # AjarLedgerSay's tid: the desk's panel THEN (args[0] 3)
+SHUTTER = (480, 312, 544, 320)  # THEN: the shutter over frame 170's mouth (local), down at the start (its ceiling on
+                                # its floor), up for good once the keys are turned
+EAST_DOOR = (352, 416)          # NOW: the red skull's Doom door in the hall's east wall (local y)
+CLOSET = (1712, 1640, 1968, 1944)   # NOW: behind it (level coordinates), the source's look, BLUE leaning in it
+CLOSET_CEIL = 128
 LEDGER_T, SAY_T = 20250, 20251                     # AjarLedger, AjarLedgerSay (mapinfo.txt)
 FIGHT_CAUSE = 68                # AjarAmbush cause (ajar.zs AmbushTick): the hall NOW first stood in
 MACHINE_LIT = 140               # NOW the machine's faces' own light (MAP21's)
 NOW_LIGHT = 160
 DOOM_HALL = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5")    # the source's look (map_opendoor.DOOMLOOK)
 # the art (tools/gfx_opendoor_machine.py draws them): the notice and the calendar by the doorway THEN (EX, shift 0),
-# THEN's doors' face, the LOANS plate on the night room's wall
-NOTICE, CALENDAR, GATE_FACE, LOANS = "AJMHNT2", "AJMHCL2", "AJMHDR2", "AJMHLN"
+# THEN's doors' face, the desk's panel THEN (the first key in, the second switch empty; both turned), the shutter
+NOTICE, CALENDAR, GATE_FACE = "AJMHNT2", "AJMHCL2", "AJMHDR2"
+PANEL, PANEL_ON, SHUTTER_TEX = "AJMHKP0", "AJMHKP1", "AJMHSH2"
 
 EX, FE, KE = Part("EX"), Part("FE"), Part("KE")
 ZOM, SGT, IMP, PINK, CG, HK, BARON, REV, CACO, MANC, VILE = 3004, 9, 3001, 3002, 65, 69, 3003, 66, 3005, 67, 64
@@ -131,7 +138,8 @@ def fit(c, box, features, **base):
 
 
 def build(lv):
-    """The hall at both times, its frame, the corridor and its doors, the ledger's things, the LOANS plate."""
+    """The hall at both times, its frame (and THEN its shutter), the desk's panel, the corridor and THEN's doors, the
+    red skull's Doom door and the closet NOW, the ledger's things."""
     m, t = lv.m, lv.t
     then = t.then
     m.align |= GL.ALIGNED
@@ -141,6 +149,7 @@ def build(lv):
             furn = [(r, dict(floor=FLOOR + 128, ftex=GL.name("CT", 1), side=GL.name("CS", 1))) for r in BANKS]
             furn += [(r, dict(floor=FLOOR + 48, ftex=GL.name("CK", 1), side=GL.name("CN", 1))) for r in CONSOLES]
             base = dict(wall=EX, ftex=FE, ctex=KE, id=LIGHT_TAG, light=176)
+            furn.append((SHUTTER, dict(ceil=FLOOR, wall=SHUTTER_TEX, ctex="AJTRIMF", id=SHUTTER_TAG)))
         else:
             furn = []
             base = dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
@@ -156,7 +165,9 @@ def build(lv):
         c.line(L((480, 320)), L((544, 320)), upper=GL.mach_name("O", c.now))
         for x in (480, 544):
             c.line(L((x, 320)), L((x, 336)), lower=CLOCK_TRIM[0], dontpegbottom=True)
-    t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower="AJTHK2"))    # the desk's panel
+    t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower=PANEL, special=130, args=(DESK_SAY,),
+           playeruse=True, repeatspecial=True, id=PANEL_LINE))          # the desk's panel (THEN: its two key switches)
+    then.thing(*L((512, 200)), SAY_T, id=DESK_SAY, args=(3,))
     # THEN: the banks' fronts, the pictures, the apparatus (MAP21's places)
     for (a, b) in (((64, 448), (64, 704)), ((960, 704), (960, 448))):
         n = (abs(b[0] - a[0]) + abs(b[1] - a[1])) // 64
@@ -183,39 +194,30 @@ def build(lv):
         then.thing(*L((x, y)), kind, args=(1, solid))
     # the doorway: the hall's wall goes on over it
     t.line(L((0, DOOR[0])), L((0, DOOR[1])), now=dict(upper=DOOM_HALL["wall"]), then=dict(upper=EX), dontpegtop=True)
-    # the corridor, from the doors' leaves to the hall
+    # the corridor, from the doors' leaves to the hall; NOW from the passage itself (no door there NOW)
     y0, y1 = O[1] + DOOR[0], O[1] + DOOR[1]
     x0 = PASSAGE_X + LEAF
     t.room((x0, y0, O[0], y1), floor=FLOOR, ceil=FLOOR + 128,
            now=dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC)),
            then=dict(wall=Part("CO"), ftex=Part("FC"), ctex=Part("KC"), light=216))
-    # NOW: bolted on the hall's side; from the passage it says so (AjarLedgerSay 1)
-    leaf = len(m.sectors)
-    ajarmap.bolted(m, (PASSAGE_X, y0), (PASSAGE_X, y1), (1, 0), FLOOR, BOLT_TAG)
-    m.line((PASSAGE_X, y0), (PASSAGE_X, y1), special=130, args=(BOLT_SAY,), playeruse=True, repeatspecial=True,
-           back=leaf)
-    t.now.thing(PASSAGE_X + 64, (y0 + y1) / 2, SAY_T, id=BOLT_SAY, args=(1,))
-    # THEN: the institute's doors (the MACHINE HALL face, its lock plate), locked: the machine hall's key opens them for
-    # good (AjarLedgerSay 2; the ledger moves them)
-    gate = then.sector([(PASSAGE_X, y0), (x0, y0), (x0, y1), (PASSAGE_X, y1)], floor=FLOOR, ceil=FLOOR, wall=GATE_FACE,
-                       ftex="AJTRIMF", ctex="AJTRIMF", light=160, id=GATE_TAG)
-    for x in (PASSAGE_X, x0):
-        then.line((x, y0), (x, y1), special=130, args=(GATE_SAY,), playeruse=True, repeatspecial=True, exact=True,
-                  back=gate)
+    t.now.room((PASSAGE_X, y0, x0, y1), floor=FLOOR, ceil=FLOOR + 128, **DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
+    # THEN: the institute's doors (the MACHINE HALL face), standing open (THEN is at peace)
+    gate = then.sector([(PASSAGE_X, y0), (x0, y0), (x0, y1), (PASSAGE_X, y1)], floor=FLOOR, ceil=FLOOR + 124,
+                       wall=GATE_FACE, ftex="AJTRIMF", ctex="AJTRIMF", light=176)
     for y in (y0, y1):
         then.line((PASSAGE_X, y), (x0, y), mid="AJTRIM", dontpegbottom=True)
-    then.thing(PASSAGE_X + 64, (y0 + y1) / 2, SAY_T, id=GATE_SAY, args=(2,))
-    # the ledger: one thing NOW (it watches the machine, the doors THEN, the player's first steps in the hall NOW)
-    t.now.thing(*L((512, 700)), LEDGER_T)
-    # the LOANS plate on the night room's north wall by its east end, round the corner from the brass frame (the east
-    # wall's stretch beside the frame has a candelabra before it, ajarmap.way_home's; NOW; taken, the room's Doom wall)
+    # NOW: the red skull's Doom door in the hall's east wall (the source's: always there), the closet behind it, BLUE
+    # leaning in it (map_opendoor.BLUE_AT)
+    ex = O[0] + SIZE[0]
+    lv.doom_door((ex, O[1] + EAST_DOOR[0]), (ex, O[1] + EAST_DOOR[1]), (1, 0), P.SRC, 129, floor=FLOOR, always=True)
+    assert CLOSET[0] == ex + 48 and CLOSET[1] < O[1] + EAST_DOOR[0] and O[1] + EAST_DOOR[1] < CLOSET[3]
+    t.now.room(CLOSET, floor=FLOOR, ceil=FLOOR + CLOSET_CEIL, **DOOM_HALL, light=144, raw=leak(P.SRC))
     import map_opendoor as M                    # (being imported: what is above its build() is there)
-    nx, ny = M.NIGHT
-    a, b = (nx + 192, ny + 256), (nx + 256, ny + 256)
-    m.cut(a, b)
-    m.line(a, b, mid=LOANS, exact=True)
-    lv.notes.setdefault(P.NIGHT, set()).add((LOANS, "XW"))
-    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(x0, y0, O[0], y1), loans=(a, b))
+    bx, by = M.BLUE_AT
+    assert CLOSET[0] + 48 <= bx <= CLOSET[2] - 48 and CLOSET[1] + 48 <= by <= CLOSET[3] - 48, M.BLUE_AT
+    # the ledger: one thing NOW (it watches the machine, the desk's keys, the player's first steps in the hall NOW)
+    t.now.thing(*L((512, 700)), LEDGER_T)
+    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET)
 
 
 def fight(lv):
@@ -233,6 +235,8 @@ def fight(lv):
             r = RADIUS.get(kind, 20)
             assert r + 16 <= x <= SIZE[0] - r - 16 and r + 16 <= y <= SIZE[1] - r - 16, (kind, x, y)
             assert all(max(abs(x - a), abs(y - b)) >= r + rb + 8 for a, b, rb in spots), (kind, x, y)
+            # (clear of the way to the red skull's door in the east wall: 96 deep, 48 either side of it)
+            assert not (x + r > SIZE[0] - 96 and EAST_DOOR[0] - 48 < y + r and y - r < EAST_DOOR[1] + 48), (kind, x, y)
             spots.append((x, y, r))
             i = m.ambushers = getattr(m, "ambushers", -1) + 1
             angle = round(math.degrees(math.atan2(my - y, mx - x)) / 45) * 45 % 360
@@ -269,7 +273,8 @@ def fight(lv):
     ring += [(x, 40) for x in range(40, w - 39, 16)] + [(w - 40, y) for y in range(56, h - 39, 16)]
     ring += [(x, h - 40) for x in range(w - 56, 39, -16)] + [(40, y) for y in range(h - 56, 55, -16)]
     ok = [p for p in ring if all(max(abs(p[0] - a), abs(p[1] - b)) >= r + M.AMBUSH_CLEAR for a, b, r in spots)
-          and not (p[0] < 96 and DOOR[0] - 48 <= p[1] <= DOOR[1] + 48)]
+          and not (p[0] < 96 and DOOR[0] - 48 <= p[1] <= DOOR[1] + 48)
+          and not (p[0] > SIZE[0] - 96 and EAST_DOOR[0] - 48 <= p[1] <= EAST_DOOR[1] + 48)]
     step = len(ok) / len(items)
     picked = []
     for k in range(len(items)):
