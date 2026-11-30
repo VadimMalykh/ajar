@@ -2,7 +2,10 @@
 // and last.zs; PLAN.md, "MAP33 "Third Person": the first playable version" and
 // "MAP33: the last fight in the level, and doors at the fight halls").
 // MAP=MAP33 MODE=n tools/smoke.sh, n:
-//  1  the whole level, scripted: three goes, out by the exit door. God mode,
+//  1  the whole level, scripted: three goes, out by the exit door, up to the
+//     control room and its master switch (PLAN.md, "MAP33: the control room,
+//     the level's end": its panes, the selves seen through them, the switch
+//     the one end, worked with USE: Control33). God mode,
 //     and the script kills: in a window hall one monster at a time, the
 //     nearest, shot at for six tics and then killed; elsewhere whatever of the
 //     go's part comes in sight (or within 320) on the way, one each 4 tics.
@@ -1708,9 +1711,9 @@ extend class AjarTimeHandler
 	double m3RkMin;
 	Actor m3Rk;
 
-	// Sight in the sectors only (map_station.py's sees()): every point of the line, 8 apart, between its sector's floor
-	// and ceiling. The panes, the railings and the bays' mouths are lines: what the player sees through, not what a
-	// monster does (the panes block sight).
+	// Sight in the sectors only (map_station.py's sees()): every point of the line, 8 apart, inside the level (not in
+	// the solid between rooms: IsPointInLevel) and between its sector's floor and ceiling. The panes, the railings
+	// and the bays' mouths are lines: what the player sees through, not what a monster does (the panes block sight).
 	bool GeoSees33(Vector3 a, Vector3 b)
 	{
 		Vector3 d = b - a;
@@ -1718,6 +1721,7 @@ extend class AjarTimeHandler
 		for (int i = 1; i < n; i++)
 		{
 			Vector3 p = a + d * (double(i) / n);
+			if (!level.IsPointInLevel(p)) return false;
 			Sector s = level.PointInSector(p.xy);
 			if (!(s.floorplane.ZAtPoint(p.xy) < p.z && p.z < s.ceilingplane.ZAtPoint(p.xy))) return false;
 		}
@@ -1729,6 +1733,14 @@ extend class AjarTimeHandler
 	{
 		if (k >= ghosts.Size() || !ghosts[k] || k >= plates.Size() || !plates[k] || k >= takes.Size() - 1 || ot >= takes[k].x.Size()) return false;
 		return plates[k].pressed && !plates[k].mine && !PaleAt(takes[k], ot) && (ghosts[k].pos.xy - plates[k].pos.xy).Length() < 32;
+	}
+
+	string SelfAt33(int k)
+	{
+		if (k >= ghosts.Size() || !ghosts[k]) return "none";
+		double dx = 0, dy = 0;
+		if (k < plates.Size() && plates[k]) { dx = ghosts[k].pos.x - plates[k].pos.x; dy = ghosts[k].pos.y - plates[k].pos.y; }
+		return String.Format("(%d,%d), %d,%d from its plate", int(ghosts[k].pos.x), int(ghosts[k].pos.y), int(dx), int(dy));
 	}
 
 	bool SeenFrom33(int k, Vector3 eye)
@@ -1771,9 +1783,11 @@ extend class AjarTimeHandler
 			if (!(OnPlate33(0) && OnPlate33(1)) && o < m3PaneAt + 175) return;
 			if (o > m3PaneAt) Console.Printf("AJARTEST info at the south pane from %d: waited %d tics for both selves on their plates", m3PaneAt, o - m3PaneAt);
 			Vector3 eye = (mo.pos.xy, mo.pos.z + 41);
-			Console.Printf("AJARTEST info at the south pane at %d (the alarm + %d): self 1 on plate 1 %d, seen %d; self 2 on plate 2 %d, seen %d",
-				o, o - alarmTic, OnPlate33(0), SeenFrom33(0, eye), OnPlate33(1), SeenFrom33(1, eye));
-			Check("southPaneShowsBothSelves", OnPlate33(0) && OnPlate33(1) && SeenFrom33(0, eye) && SeenFrom33(1, eye));
+			// (plate 2 is seen whole from here; plate 1 but for its north-east corner, behind the bay's mouth: where
+			// the first self stands on it is the player's in go 1, so its sight is said, and checked at the console)
+			Console.Printf("AJARTEST info at the south pane at %d (the alarm + %d): self 1 on plate 1 %d at %s, seen %d; self 2 on plate 2 %d at %s, seen %d",
+				o, o - alarmTic, OnPlate33(0), SelfAt33(0), SeenFrom33(0, eye), OnPlate33(1), SelfAt33(1), SeenFrom33(1, eye));
+			Check("southPaneShowsTheSelves", OnPlate33(0) && OnPlate33(1) && SeenFrom33(1, eye));
 			// a monster's eye in the bay behind the pane, and one in the room: only the room's sees the player
 			let bay = Actor.Spawn("AjarTourCam33", (8992, 3072, -24 + 48));
 			let room = Actor.Spawn("AjarTourCam33", (9200, 3100, 48));
@@ -1794,7 +1808,7 @@ extend class AjarTimeHandler
 			if (!Walk33(mo, 28)) return;
 			mo.angle = 196; mo.pitch = 0;
 			Vector3 eye = (mo.pos.xy, mo.pos.z + 41);
-			Console.Printf("AJARTEST info at the north pane at %d: self 1 seen %d, self 2 seen %d", o, SeenFrom33(0, eye), SeenFrom33(1, eye));
+			Console.Printf("AJARTEST info at the north pane at %d: self 1 at %s seen %d, self 2 at %s seen %d", o, SelfAt33(0), SeenFrom33(0, eye), SelfAt33(1), SeenFrom33(1, eye));
 			Check("northPaneShowsSelfTwo", OnPlate33(1) && SeenFrom33(1, eye));
 			m3Step = 43;
 			View33(mo, "the hall through the north pane (go 3): the second self on plate 2 across the hall", mo.pos.x, mo.pos.y, 196, 0);
@@ -1825,8 +1839,8 @@ extend class AjarTimeHandler
 			// the master switch the level's one end
 			Vector3 e1 = (9056, M33_EYE_Y[0], 41), e2 = (9056, M33_EYE_Y[1], 41);
 			bool seen1 = SeenFrom33(0, e1) || SeenFrom33(0, e2), seen2 = SeenFrom33(1, e1) || SeenFrom33(1, e2);
-			Console.Printf("AJARTEST info at the console at %d (the alarm + %d; plate 1 held to %d, the exit door open to %d): self 1 on plate 1 %d seen %d, self 2 on plate 2 %d seen %d",
-				o, o - alarmTic, heldLast, exitUntil, OnPlate33(0), seen1, OnPlate33(1), seen2);
+			Console.Printf("AJARTEST info at the console at %d (the alarm + %d; plate 1 held to %d, the exit door open to %d): self 1 on plate 1 %d at %s seen %d, self 2 on plate 2 %d at %s seen %d",
+				o, o - alarmTic, heldLast, exitUntil, OnPlate33(0), SelfAt33(0), seen1, OnPlate33(1), SelfAt33(1), seen2);
 			Check("selvesOnTheirPlatesAtTheConsole", OnPlate33(0) && OnPlate33(1) && seen1 && seen2);
 			Check("noEndBeforeTheSwitch", m3Rooms == 15 && Through(mo) && !paradox);
 			int exits = 0;
