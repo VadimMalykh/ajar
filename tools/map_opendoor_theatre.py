@@ -23,18 +23,21 @@ YELLOW is the tool; the player leaves through it.
     stalls, the pit, the stage and the flies; the cloakroom's and the office's doors nailed up as excerpt does it)
     from the foyer, and the upper house (the gods, the booth through its door, the window; the bridge and its landing)
     from the gods. Changed from MAP03 in the copy (REPLACE): the trap is shut (the room under the stage and the grate
-    block are stage floor at 64, the stage's boards), and four rehearsal steps cross the pit on the aisle's line.
+    block are stage floor at 64, the stage's boards), four rehearsal steps cross the pit on the aisle's line, and two
+    masking legs (LEGS: curtain flats, solid to the stage's ceiling, 96 in front of its back wall) stand on the stage.
     Everything else is plain wall (the bar's opening, the backstage corridor's, GREEN's far side in the flies, the
     nook); none of MAP03's frames or far sides comes along: the theatre's frames are its own (FRAMES, line ids 141 the
     foyer's, 144 the stalls', 145 the booth's: THEN only, no frame at their spot NOW, so a door hung in one leaves no
     old door and joins no region), and YELLOW's far side in the gods (line id 204, THEN only).
-  * new THEN in the theatre: the porter's door's end in the foyer's north wall (FOYER_DOOR) with its plate; the wing
-    stair from an opening in the stage's east wall up 14 steps of 16 to the flies' east end; a catwalk from the
+  * new THEN in the theatre: the porter's door's end in the foyer's north wall (FOYER_DOOR: a timber surround, the
+    foyer's wall over it with an architrave) with its plate; the wing stair from a pass door in the stage's back wall
+    behind the north leg (WING, a timber surround), a dim passage south, up 14 steps of 16 to the flies' east end; a
+    catwalk from the
     landing west and north to a drop of 64 into the booth (no way back up); the booth's door to the gods, which USE
     opens from inside only (a Doom door that shuts itself after BOOTH_CLOSE tics) and which says "Bolted on the far
     side." from the gods (AjarTheatre, src/zscript/theatre25.zs); the booth's key board (KEYBOARD: a hook over the
     key's painted outline; USE with the key leaves it there for good) and frame 145's mark (MARK: YELLOW's diamond);
-    six way-signs (SIGNS: the key and an arrow) at the route's turns; a ghost light on the bare stage.
+    seven way-signs (SIGNS: the key and an arrow) at the route's turns; a ghost light on the bare stage.
   * the Institute THEN, by the machine hall's shut doors in the passage: the signal panel (PANEL: two lamps, the key's
     and the clocked door's, red while owed, green when paid; AjarTheatre swaps its picture).
 The puzzle: the porter's door with empty hands, YELLOW from the lobby, the foyer, the stalls, the steps over the pit,
@@ -83,9 +86,12 @@ AISLE = (416, 480)
 TREAD_Z = (16, 32, 48, 64)
 FOYER_DOOR = ((-128, 1680), (-64, 1680))     # the porter's door's end: the foyer's north wall (out north)
 FOYER_PLATE = ((-64, 1680), (0, 1680))       # INSTITUTE. PORTER'S LODGE.
-WING = (448, 512)                   # the opening in the stage's east wall (x 1792), 64 wide, 16 deep
-SHAFT_X = (1808, 1872)              # the wing stair: east of the stage, its foot at y 448..512 (64), 14 steps south
+WING = (800, 864)                   # the pass door in the stage's back wall (x 1792), 64 wide, 16 deep, behind the north leg
+SHAFT_X = (1808, 1872)              # the wing stair: east of the stage; its foot a level passage at 64 from the pass
+STEPS_TOP = 448                     #   door south to y STEPS_TOP, then 14 steps south
 WING_STEPS = 14
+LEGS = [(1680, 704, 1696, 896), (1680, 0, 1696, 192)]   # the masking legs, 96 in front of the back wall, full height
+CASING = [((1792, 784), (1792, 800)), ((1792, 864), (1792, 880))]   # the pass door's jambs on the stage's side
 WING_HEAD = (1792, -64, 1872, 0)    # at the flies' floor (288), joined to the flies' east end along x 1792
 GHOST = (1472, 320)                 # the ghost light (MAP03's standing lamp, ajarmap.SCENERY_T)
 LAMP = 2028
@@ -98,10 +104,11 @@ MARK = ((-720, 352), (-720, 416))            # frame 145's mark, just south of i
 SIGNS = [
     (((64, 1024), (192, 1024)), "upper", "AJ6TW1", "foyer", "up"),       # the foyer: over the way into the stalls
     (((1152, 480), (1152, 544)), "lower", "AJ6TW2", "front", "right"),   # the stage's front by the steps over the pit
-    (((1792, WING[0]), (1792, WING[1])), "upper", "AJ6TW3", "curtain", "up"),   # over the wing opening
+    (((1680, 720), (1680, 848)), "lower", "AJ6TW3", "curtain", "right"),  # the north leg's face, round its free end
     (((SHAFT_X[0], WING_HEAD[1]), (SHAFT_X[1], WING_HEAD[1])), "mid", "AJ6TW4", "stair", "right"),   # the stair's head
     (((-560, -64), (-560, 0)), "mid", "AJ6TW5", "stair", "right"),        # the catwalk's end wall, from the landing
     (((-560, 320), (-496, 320)), "upper", "AJ6TW6", "booth", "down"),     # over the drop into the booth
+    (((1792, WING[0]), (1792, WING[1])), "upper", "AJ6TW7", "curtain", "up"),   # over the pass door, behind the leg
 ]
 
 # the Institute's (NOW's coordinates; built THEN by the THEN copy)
@@ -152,6 +159,16 @@ def replaced():
         pit = 166 if a < 1056 else 167
         out[pit].append((rect(a, y1, a + 32, y2), dict(S[pit], floor=z, light=165, **wood)))
     assert x0 + 32 * len(TREAD_Z) == x1 == PIT_EAST and TREAD_Z[-1] == map_hinges3.STAGE
+    # the masking legs: curtain flats standing on the stage, solid to its ceiling (a sector with its floor there)
+    for i in (168, 169):
+        x1_, y1_, x2_, y2_ = (min(p[0] for p in src.polys[i]), min(p[1] for p in src.polys[i]),
+                              max(p[0] for p in src.polys[i]), max(p[1] for p in src.polys[i]))
+        ceil = S[i]["ceil"]
+        leg = dict(S[i], floor=ceil, side=S[i]["wall"], id=0, special=0)
+        lx1, ly1, lx2, ly2 = next(g for g in LEGS if y1_ <= g[1] and g[3] <= y2_)
+        out[i] = [(rect(x1_, y1_, lx1, y2_), dict(S[i])), (rect(lx2, y1_, x2_, y2_), dict(S[i])),
+                  (rect(lx1, ly1, lx2, ly2), leg)]
+        out[i] += [(rect(lx1, a, lx2, b), dict(S[i])) for a, b in ((y1_, ly1), (ly2, y2_)) if b > a]
     return out
 
 
@@ -224,13 +241,19 @@ def build(lv):
     # the ghost light on the bare stage
     assert LAMP in ajarmap.SCENERY_T
     m.thing(*T(GHOST), LAMP)
-    # the wing stair: an opening in the stage's east wall, its foot, 14 steps of 16 south to the flies' floor, its head
+    # the wing stair: the pass door in the stage's back wall behind the north leg (a timber surround: its jambs, its
+    # head; the casing either side on the stage's face), the foot a dim level passage south, 14 steps of 16 south
+    # to the flies' floor, its head
     w1, w2 = WING
     x1, x2 = SHAFT_X
-    m.cut(T((1792, w1)), T((1792, w2)))
-    m.sector([T(p) for p in rect(1792, w1, x1, w2)], floor=64, ceil=64 + 128, light=150,
-             **dict(look, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF"))
-    m.sector([T(p) for p in rect(x1, w1, x2, w2)], floor=64, ceil=64 + 192, light=150, **look)
+    m.align |= {"AJ6TC", "AJ6TU"}
+    m.cut(*(T(p) for ab in CASING for p in ab))
+    for a, b in CASING:
+        m.line(T(a), T(b), mid="AJ6TC")
+    m.sector([T(p) for p in rect(1792, w1, x1, w2)], floor=64, ceil=64 + 128, light=120,
+             **dict(look, wall="AJ6TA", ftex="AJBOARD", ctex="AJ6TA"))
+    m.sector([T(p) for p in rect(x1, STEPS_TOP, x2, w2)], floor=64, ceil=64 + 192, light=110, **look)
+    w1 = STEPS_TOP
     for k in range(1, WING_STEPS + 1):             # step k from the foot: 80 .. 288
         z = 64 + 16 * k
         m.sector([T(p) for p in rect(x1, w1 - 32 * k, x2, w1 - 32 * (k - 1))], floor=z, ceil=min(448, z + 192),
@@ -301,7 +324,12 @@ def build(lv):
     ajarmap.door(m, YELLOW, *then.P(YELLOW_AT), angle=90)
     a1, a2 = (then.P(p) for p in LOBBY_DOOR)
     b1, b2 = (T(p) for p in FOYER_DOOR)
-    ajarmap.doorway(m, LINE, a1, a2, (1, 0), 0, b1, b2, (0, 1), 0)
+    # (ajarmap.doorway, its foyer's end dressed as the foyer's: the timber surround, the foyer's wall over it with an
+    # architrave, laid from the foyer's ceiling as the wall beside it)
+    ajarmap.recess(m, a1, a2, (1, 0), 0, 150 + LINE, 250 + LINE, arch="frame")
+    ajarmap.recess(m, b1, b2, (0, 1), 0, 250 + LINE, 150 + LINE, arch="far", trim=("AJ6TA", "AJ6TA"))
+    m.thing((a1[0] + a2[0]) / 2 - 24, (a1[1] + a2[1]) / 2, ajarmap.DOOR_T, args=(250 + LINE, 0, 150 + LINE, 1))
+    m.line(b1, b2, upper="AJ6TU", dontpegtop=True)
     t.now.cut(d1, d2)
     t.now.line(d1, d2, mid=NOW_DOOR, exact=True)
     lv.notes.setdefault(_lodge(), set()).add((NOW_DOOR, "LA"))      # taken, Doom's wall (notice_looks)

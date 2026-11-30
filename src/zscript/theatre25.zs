@@ -226,7 +226,8 @@ class AjarTheatre : Actor
 // MAP25 MODE=9: the trip. At the start the key in the pocket (and on the HUD); NOW the lodge's service door is shut
 // wall. THEN by the clocked door in 101; the turnstile refuses the clocked door carried THEN (hung back in 121). Then
 // Trip(again): the turnstile with empty hands, YELLOW from the goods lobby (the turnstile will not take it back), the
-// porter's doorway to the foyer, the stalls, the steps over the pit, the stage, the wing stair, the flies, the
+// porter's doorway to the foyer, the stalls, the steps over the pit, the stage, round the north masking leg to the
+// pass door, the wing stair, the flies, the
 // bridge, the catwalk's drop into the booth (and no way back up). MODE=9 (again) leaves the key first and goes out by
 // the booth's door with YELLOW: "Nobody will ever get in", not paid; the door shuts itself, bolted from the gods; back
 // on the catwalk, the drop, YELLOW into 145: paid; taken down again: owed; hung again. MODE=1 (not again) hangs YELLOW
@@ -329,9 +330,13 @@ class AjarTheatreTrip play
 		if (t.End(80)) { t.Check("thIntoTheStalls", Inside(mo, 0, 0, 1024, 896) && mo.pos.z == 0, t.Where(mo)); t.WalkTo(X(240), 448); }
 		if (t.End(90)) t.WalkTo(X(1000), 448);
 		if (t.End(160)) t.WalkTo(X(1240), 448);
-		if (t.End(60)) { t.Check("thUpTheStepsOntoTheStage", Inside(mo, 1152, 0, 1792, 640) && mo.pos.z == 64 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1760), 480); }
-		if (t.End(110)) t.WalkTo(X(1840), 480);
-		if (t.End(25)) { t.Check("thAtTheWingStairsFoot", Inside(mo, 1808, 448, 1872, 512) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), -32); }
+		if (t.End(60)) { t.Check("thUpTheStepsOntoTheStage", Inside(mo, 1152, 0, 1792, 640) && mo.pos.z == 64 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1620), 672); }
+		// round the north masking leg's free end, behind it to the pass door, through it, the passage south
+		if (t.End(100)) t.WalkTo(X(1744), 672);
+		if (t.End(45)) t.WalkTo(X(1744), 832);
+		if (t.End(60)) { t.Check("thBehindTheNorthLeg", Inside(mo, 1696, 704, 1792, 896) && mo.pos.z == 64 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1840), 832); }
+		if (t.End(45)) { t.Check("thThroughThePassDoor", Inside(mo, 1808, 448, 1872, 864) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), 460); }
+		if (t.End(110)) { t.Check("thAtTheWingStairsFoot", Inside(mo, 1808, 448, 1872, 512) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), -32); }
 		if (t.End(130)) { t.Check("thUpTheWingStair", Inside(mo, 1792, -64, 1872, 0) && mo.pos.z == 288 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1700), -40); }
 		if (t.End(35)) { t.Check("thIntoTheFlies", Inside(mo, 1152, -192, 1792, 0) && mo.pos.z == 288, t.Where(mo)); t.WalkTo(X(-400), -48); }
 		if (t.End(420)) { t.Check("thAlongTheBridge", Inside(mo, -560, -96, 0, 128) && mo.pos.z == 288, t.Where(mo)); t.WalkTo(X(-528), -48); }

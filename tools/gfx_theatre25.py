@@ -11,7 +11,13 @@ share one key, the HUD's own (MAP03's key 3, graphics/AJKI3), drawn big.
   AJ6TN    64x256  the lodge's NOW wall (LA, look 3): the service door boarded up
   AJ6TR    64x56   the turnstile's brass rail (a see-through middle texture)
   AJ6TS    64x64   its pedestals' steel
-  AJ6TW1..6        the way-signs, each on the wall it hangs on: a small enamel plate, the key and an arrow
+  AJ6TW1..7        the way-signs, each on the wall it hangs on: an enamel plate, the key and an arrow (AJ6TW3, on the
+                   stage's north masking leg, 128 x 384 and big; AJ6TW7 over the pass door behind it, with its lintel)
+  AJ6TA    64x128  the theatre's dark timber (texture and flat): the porter's doorway's surround in the foyer, the
+                   pass door's jambs and head
+  AJ6TU    64x176  the foyer's wall (AJ3F1) with a wooden architrave 16 high over a 96-high opening, as MAP03's
+                   front-of-house doors have (the wall over the porter's doorway, laid from the foyer's ceiling)
+  AJ6TC    64x384  the stage's curtain (AJ3K1) with the pass door's casing below 208 (its jambs, 16 wide each)
   AJ6TK0, AJ6TK1   64x112  the booth's wall (AJ3XB): the key board, empty (the key's outline under its hook), and with
                    the key on it
   AJ6TM    64x112  the booth's wall: frame 145's mark, YELLOW's diamond on a plate (THEN's fresh paint)
@@ -262,27 +268,79 @@ def post():
     return im
 
 
-def sign(bg, w, h, shift, row, plate, way):
-    """A way-sign on its wall: bg's w x h from `row`, the enamel plate (x1, y1, x2, y2), the key and an arrow."""
+def sign(bg, w, h, shift, row, plate, way, s=2, rmax=8):
+    """A way-sign on its wall: bg's w x h from `row`, the enamel plate (x1, y1, x2, y2), the key (s/2 times the
+    HUD's) and an arrow."""
     im = tiled(bg, w, h, shift, row)
     x1, y1, x2, y2 = plate
     enamel(im, x1, y1, x2, y2)
     ph = y2 - y1
-    s = 2
     kw, kh = 28 * s // 2, 20 * s // 2
     if way in ("up", "down"):
         key(im, (x1 + x2) // 2 - kw // 2, y1 + 4, s)
-        r = min(8, (ph - 10 - kh) // 2)
+        r = min(rmax, (ph - 10 - kh) // 2)
         arrow(im, (x1 + x2) // 2, y2 - 5 - r, way, r, RED)
     else:
-        key(im, x1 + 4, y1 + (ph - kh) // 2, s)
-        r = min(7, (x2 - x1 - 10 - kw) // 2)
-        arrow(im, x2 - 5 - r, (y1 + y2) // 2, way, r, RED)
+        key(im, x1 + 6, y1 + (ph - kh) // 2, s)
+        r = min(rmax, (x2 - x1 - 14 - kw) // 2, (ph - 8) // 2)
+        arrow(im, x2 - 6 - r, (y1 + y2) // 2, way, r, RED)
+    return im
+
+
+WOOD = (104, 72, 44)                     # MAP03's front-of-house architraves (gfx_theatre.door)
+GILT = (196, 160, 84)
+
+
+def timber(w=64, h=128):
+    """The theatre's dark timber: grain, a gilt bead along each edge of a 16-wide jamb."""
+    im = Img(w, h, WOOD)
+    rnd = random.Random(611)
+    for x in range(w):
+        c = shade(WOOD, rnd.choice((0.86, 0.94, 1.0, 1.0, 1.07)))
+        im.rect(x, 0, x + 1, h, c)
+    im.noise(5, 612)
+    for x in range(0, w, 16):
+        im.rect(x, 0, x + 1, h, GILT)
+        im.rect(x + 15, 0, x + 16, h, shade(WOOD, 0.55))
+    return im
+
+
+def band(im, y1, y2):
+    """A wooden architrave across im, rows y1..y2: a lit top edge, a gilt bead, a shadowed foot."""
+    im.rect(0, y1, im.w, y2, WOOD)
+    im.rect(0, y1, im.w, y1 + 1, shade(WOOD, 1.35))
+    im.rect(0, y1 + 3, im.w, y1 + 4, GILT)
+    im.rect(0, y2 - 2, im.w, y2, shade(WOOD, 0.55))
+
+
+def foyer_lintel(out):
+    """AJ6TU: the foyer's wall over the porter's doorway, laid from the foyer's ceiling (176): the wall, then a
+    16-high architrave just over the 96-high opening (rows 64..80)."""
+    im = tiled(unpng(out["textures/AJ3F1.png"]), 64, 176, 0, 0)
+    band(im, 64, 80)
+    return im
+
+
+def casing(out):
+    """AJ6TC: the stage's curtain (AJ3K1, 384 from the stage's ceiling at 448) with the pass door's casing below
+    208 (rows 240..384): the jambs either side of the opening, 16 wide each."""
+    im = tiled(unpng(out["textures/AJ3K1.png"]), 64, 384, 0, 0)
+    band(im, 240, 248)
+    jamb = timber(64, 136)
+    blit(im, jamb, 0, 248, 64, 136)
+    return im
+
+
+def pass_sign(out):
+    """AJ6TW7: over the pass door behind the north leg (the upper from the opening's head at 192 up to 448, laid
+    from its foot; the line starts 32 into the curtain's 64): the lintel (rows 240..256), a small sign over it."""
+    im = sign(unpng(out["textures/AJ3K1.png"]), 64, 256, 32, 0, (12, 176, 52, 234), "up")
+    band(im, 240, 256)
     return im
 
 
 def signs(out):
-    """The six way-signs (map_opendoor_theatre.SIGNS). Each wall's x shift (where its line starts in the wall's 64)
+    """The seven way-signs (map_opendoor_theatre.SIGNS). Each wall's x shift (where its line starts in the wall's 64)
     and its rows are worked out from the line and how the engine lays that part: an upper from its foot (from its
     top with dontpegtop), a lower from its top, a wall from its ceiling."""
     tex = lambda n: unpng(out[f"textures/{n}.png"])
@@ -290,10 +348,11 @@ def signs(out):
     made = {
         "AJ6TW1": sign(foyer, 128, 64, 0, 0, (40, 4, 88, 46), "up"),          # over the way into the stalls (48 show)
         "AJ6TW2": sign(wood, 64, 112, 0, 0, (8, 6, 56, 44), "right"),        # the stage's front, from its top
-        "AJ6TW3": sign(curtain, 64, 256, 0, 0, (8, 200, 56, 250), "up"),     # over the wing opening (from below)
+        "AJ6TW3": sign(curtain, 128, 384, 48, 0, (6, 286, 122, 374), "right", s=4, rmax=18),   # the north leg's face
         "AJ6TW4": sign(stair, 64, 160, 48, 0, (8, 96, 56, 134), "right"),    # the stair's head, eye high
         "AJ6TW5": sign(stair, 64, 112, 0, 0, (8, 52, 56, 90), "right"),      # the catwalk's end, eye high
         "AJ6TW6": sign(booth, 64, 64, 16, 0, (8, 4, 56, 60), "down"),        # over the drop into the booth
+        "AJ6TW7": pass_sign(out),                                            # over the pass door behind the leg
     }
     assert set(made) == {s[2] for s in T.SIGNS}
     for name, im in made.items():
@@ -373,6 +432,10 @@ def make(out):
     out[f"textures/{T.TEX['rail']}.png"] = rail().png()
     out[f"textures/{T.TEX['post']}.png"] = post().png()
     signs(out)
+    t = timber()
+    out["textures/AJ6TA.png"] = out["flats/AJ6TA.png"] = t.png()
+    out["textures/AJ6TU.png"] = foyer_lintel(out).png()
+    out["textures/AJ6TC.png"] = casing(out).png()
     for k, name in enumerate(T.TEX["board"]):
         out[f"textures/{name}.png"] = key_board(out, k).png()
     out[f"textures/{T.TEX['mark']}.png"] = mark(out).png()

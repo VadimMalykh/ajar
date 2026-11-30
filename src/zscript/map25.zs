@@ -23,7 +23,7 @@
 //     doors open, BLUE refused with the clocked door alone; the hall's door bolted from the passage, the clocked
 //     door hung in the machine THEN (it runs, it cannot be taken), through it NOW the last fight in its waves, the
 //     door drawn from inside, then BLUE: the way out
-//  11 the tour's theatre views alone (188..207, from THEATRE_V on; tools/smoke_MAP25_11.cfg)
+//  11 the tour's theatre views alone (188..208, from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 150 NOW, 170 THEN; MODE=1 makes the trip
 // (5b, after step 5: AjarTheatreTrip.Trip) and then the experiment (step E, Experiment) between steps 6 and 7; its
 // views at the end of the tour (MachineViews, after the theatre's).
@@ -810,14 +810,15 @@ class OpenDoorTest : EventHandler
 	//   theatre (YELLOW's trip, 2026-11-30, the porter's door and the stage: after the yards'; MODE=11 shows these
 	//           alone) THEN: 188 the lodge's loans book; 189 the porter's door and the turnstile from the lodge; 190-191
 	//           the same wall NOW (untaken, taken); 192 the goods lobby, YELLOW and its plate; 193 the foyer's end of
-	//           the door; 194 the foyer's way-sign to the stalls; 195 the stage from the aisle, the steps over the pit;
-	//           196 the stage from the steps' head; 197 the wing opening; 198 down the wing stair; 199 the flies and
-	//           the bridge from the stair's head; 200 the catwalk's drop; 201 the key board, empty; 202 frame 145's
-	//           mark; 203 the signal panel, both lamps red; THEN with the key on its board and YELLOW hung
-	//           (THEATRE_HUNG, shot last): 204 the booth; 205 the gods, YELLOW's far side open; 206 the booth's door and
-	//           window from the gods, the key on its board; 207 the signal panel, the key's lamp green
+	//           the door; 194 the foyer's way-sign to the stalls; 195 the stage from the aisle, the steps over the pit,
+	//           the masking legs; 196 the stage from the steps' head; 197 the north leg and its sign; 198 behind the
+	//           north leg, the pass door; 199 down the wing stair; 200 the flies and the bridge from the stair's head;
+	//           201 the catwalk's drop; 202 the key board, empty; 203 frame 145's mark; 204 the signal panel, both
+	//           lamps red; THEN with the key on its board and YELLOW hung (THEATRE_HUNG, shot last): 205 the booth;
+	//           206 the gods, YELLOW's far side open; 207 the booth's door and window from the gods, the key on its
+	//           board; 208 the signal panel, the key's lamp green
 	//   machine (the machine hall, 2026-11-30: after the theatre's, so the loan is paid and its doors THEN open;
-	//           ledger25.zs MVIEWS, MachineViews) 208-217
+	//           ledger25.zs MVIEWS, MachineViews) 209-218
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -919,8 +920,9 @@ class OpenDoorTest : EventHandler
 		4000, 1360, 90, 0, 1,        // the foyer: the porter's door's end, INSTITUTE. PORTER'S LODGE.
 		3990, 1610, 292, 0, 1,       // the foyer from the porter's door: the way-sign over the way into the stalls
 		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, its sign
-		5256, 440, 8, 0, 1,          // the stage from the steps' head: the ghost light, the wing opening and its sign
-		5700, 470, 0, 0, 1,          // the wing opening from the stage
+		5250, 440, 26, 0, 1,         // the stage from the steps' head: the ghost light, the north leg and its sign
+		5496, 560, 39, 0, 1,         // the stage: the north masking leg, its sign pointing round its free end
+		5840, 712, 68, 0, 1,         // behind the north leg: the pass door, its sign
 		5936, -32, 90, 12, 1,        // down the wing stair from its head
 		5926, -24, 180, 0, 1,        // the flies and the bridge from the stair's head
 		3568, 150, 90, 15, 1,        // the catwalk: the drop into the booth, its sign
@@ -935,7 +937,7 @@ class OpenDoorTest : EventHandler
 	};
 	const THEN_SHUT = 1024;
 	const THEATRE_HUNG = 2048;
-	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-207; MODE=11 shows from there)
+	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-208; MODE=11 shows from there)
 	static const int FIRES[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut", "THEN YELLOW hung" };
 	AjarTourCam25 tourCam;
