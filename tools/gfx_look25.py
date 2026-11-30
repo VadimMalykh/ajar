@@ -913,12 +913,12 @@ def pipe_flat(kind, time):
 
 def p_notice(w, spec, time):
     F = spec["F"]
-    G4.via_canvas(w, F, lambda base: LR.notice("LB", 2, 0))
+    G4.via_canvas(w, F, lambda base: LR.notice("LB", 2, 0, words=LR.TODAY))     # MAP25 THEN: the morning of it
 
 
 def p_calendar(w, spec, time):
     F = spec["F"]
-    G4.via_canvas(w, F, lambda base: LR.calendar("LB", 2 if not now(time) else 3, 0, w=w.w, day="14"))
+    G4.via_canvas(w, F, lambda base: LR.calendar("LB", 2 if not now(time) else 3, 0, w=w.w, day="15"))
 
 
 def p_mdoors(w, spec, time):

@@ -1423,11 +1423,16 @@ def gauge_board(n, shift=0, part="LA"):
 
 NOTICE = [("EXPERIMENT", "r"), ("1", "r"), ("TOMORROW", "b"), ("@", "c"), ("LEAVE", "b"), ("EVERY ROOM", "b"),
           ("AS IT IS", "b"), ("-", "r"), ("LOCK UP", "r")]
+# MAP25 THEN is the morning after (tools/map_opendoor_machine.py): EXPERIMENT 1 TODAY AT a quarter to, KEEP CLEAR OF
+# THE MACHINE
+TODAY = [("EXPERIMENT", "r"), ("1", "r"), ("TODAY", "b"), ("AT", "b"), ("@", "c"), ("-", "r"), ("KEEP CLEAR", "b"),
+         ("OF THE", "b"), ("MACHINE", "b")]
 
 
-def notice(part, look=2, shift=0):
+def notice(part, look=2, shift=0, words=None):
     """64 wide: white card, red and blue: EXPERIMENT 1 TOMORROW, a clock at a
-    quarter to, LEAVE EVERY ROOM AS IT IS, LOCK UP. Read from 150 away."""
+    quarter to, LEAVE EVERY ROOM AS IT IS, LOCK UP. Read from 150 away.
+    `words`: other lines in the same manner (TODAY: MAP25's)."""
     im = on_wall(look, part, 64, shift)
     red, blue = (196, 36, 30), (36, 64, 140)
     x1, y1, x2, y2 = 1, 116, 63, 228
@@ -1436,7 +1441,7 @@ def notice(part, look=2, shift=0):
     im.frame(x1, y1, x2, y2, red, 1)
     im.rect(x1 + 2, y1 + 2, x2 - 2, y1 + 4, blue)
     y = y1 + 7
-    for s, c in NOTICE:
+    for s, c in words or NOTICE:
         if s == "@":                                             # a quarter to, as a clock
             im.disc(32, y + 7, 7, blue)
             im.disc(32, y + 7, 5.6, (248, 248, 244))

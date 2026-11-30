@@ -24952,7 +24952,8 @@ some recognizable part", and "Yes, let's go with Entryway then".
   the player runs the machine and steps through the door to after. The outline's 26 ("the experiment") is so part
   of 25; MAP26 starts in the future, and 26 to 29 are four Doom levels, or one of them is free for the depot's
   loop. The player runs the experiment whose leak they have spent the level fencing in: a loop more.
-- **Not in the first version**: the town, the bus, the theatre and MAP03's YELLOW (still owed in part III); a
+- **Not in the first version**: the town, the bus, the theatre and MAP03's YELLOW (still owed in part III; the
+  bus, a part of the theatre and YELLOW are built since 2026-11-30: "MAP25, second version, part A", below); a
   second half in "after".
 
 **The order** (each stage playable): the two labs below; the first playable version (the block at full size, the
@@ -25156,6 +25157,9 @@ of it has been played. The name (the other: "Keep Shut") is Claude's.
 
 **One idea**: NOW, Doom has the building as far as doors were left open THEN. The first version is law 1 alone, at
 full size, with a built way out. Not in it: the loans and the ledger, the theatre and YELLOW, the machine run.
+(The theatre and YELLOW, with the porter's loans book: since 2026-11-30, "MAP25, second version, part A"; the
+machine run and the ledger: part B of the second version, 2026-11-30; the two joined: "MAP25, second version: the
+two parts joined".)
 
 ### What the labs fix
 
@@ -25243,7 +25247,9 @@ be left open.
 6. *BLUE.* W5 taken: a Doom door (red skull) to the closet where BLUE leans.
 7. *The way out is built.* The night room NOW: BLUE's far side, and the brass frame under Doom's stone. THEN:
    shut DN in the anteroom. NOW the night room is cut off from the source and is Ajar's: the frame is clear.
-   Through Entryway, the yellow door, BLUE hung in the brass frame: the room opens onto itself.
+   Through Entryway, the yellow door, BLUE hung in the brass frame: the room opens onto itself. (Since part B of
+   the second version, 2026-11-30, BLUE in the brass frame is not all the way out needs: the experiment comes
+   first, step E, and the brass frame takes BLUE only when nothing is owed; see there.)
 
 Fighting through everything is a way to play it as a Doom level, but steps 4, 5 and 7 cannot be fought: each
 needs a room that is not Doom's, or a room that is Doom's and stands apart.
@@ -26510,3 +26516,315 @@ before, the lines above; the budget and monsters unchanged (x2.83, 2.27, 2.06, 2
 MAP25 MODE=1 (TIMEOUT=900) 37 checks, MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, 0 failed each, levelExited at
 MODE=1 ("D1 THEN opened: leaf 188, setting 0"); "cause 61 set to" in no log. LEAK MODE=1 25 checks, 0 failed (the
 lab untouched). Not done: played by hand; the tour (MODE=5) not shot again.
+
+## MAP25, second version, part A: YELLOW's trip to the theatre (2026-11-30)
+
+Task `map25-theatre` (Claude on Opus, a worker of the Fable session), as the session decided it. Part B (the machine
+hall, the ledger at the brass frame) is built beside it, on `map25-machine`.
+
+**Vadim's words** (2026-11-29/30): "Can we build yellow door story too?", "let's make Yellow trip required", and of
+the theatre "only part". MAP03's YELLOW hangs as an old door in the lighting booth, which is bolted from inside.
+MAP25 answers who hung it there: the player did, THEN, and left through it. (That the trip is required is part B's:
+the ledger asks whether the debt is paid. Here: `AjarTheatre.YellowHung()`.)
+
+**As built** (`tools/map_opendoor_theatre.py`, called by `map_opendoor.build()` once the Institute is laid;
+`src/zscript/theatre25.zs`; the pictures `tools/gfx_theatre25.py`). Coordinates: the Institute's NOW (THEN + 6144),
+the theatre's MAP03's (MAP25: + 10240, 0).
+
+- **The job.** THEN a page of the porter's loans book pinned on the lodge's south wall, x -320..-192 (`AJ6TB`, the
+  lodge's wall LA look 2): LOANS. ONE DOOR, YELLOW: TO THE THEATRE, LIGHTING BOOTH. DELIVERED. TO BE HUNG BY THE
+  BEARER. LINE 6.
+- **Line 6.** THEN the hall has an open front door in the middle of its south wall (x -1264..-1136, 16 deep, 128
+  high) onto a forecourt under the sky (the court's paving and brick THEN, sky at 256): a narrow part x -1472..-928,
+  y -7520..-7456 (48 off frame 121's recess and GREEN's far side), a wide part x -1584..-784, y -7840..-7520, low
+  boundary walls (160, the yards' way) west and east. The stop's plate on the building's wall west of the narrow
+  part, x -1536..-1472 (`AJ6TS`: STOP, a big 6, THEATRE). The bus (`ajarmap.bus`, livery E, the new red one of
+  MAP22 THEN) stands at y -7888 facing north, x -1584..-784, one door (slot 2, x -1280..-1216), its plate 6
+  (`AJEN6`). That door is `doorway()` 1 (line ids 151 here, 251 there) to the same door of the same bus at the
+  theatre's stop. Both mouths are squeezes (line id 500): with a door in hand the player is stopped there, and the
+  watcher (below) says "No doors on the bus. The YELLOW door would have to stay behind." when they stand at either
+  mouth with it. (ajar.zs's own squeeze words wait for the engine's BlockingLine, which a player walking straight
+  into a squeeze does not leave set by the time WorldTick looks: the scripted walk was stopped but never told. That
+  is so for every squeeze in the game; left as it is here, it is not this task's.) NOW the hall's front door is nailed shut (`AJ6TF0`, `AJ6TF1`: two dark leaves with
+  three boards across; taken, Doom's wall as the notices are), nothing behind it; the rest of NOW untouched.
+- **The theatre THEN**, MAP03 + (10240, 0), x 9520..11392, peaceful (no monster, no pick-up, no key: of MAP03's
+  things only its lamps). Two `ajarmap.excerpt` calls, each from a copy of MAP03 holding only the rooms that come
+  (one walk from the foyer would leave rooms of the gods behind: excerpt's scenery stops at their rows of seats):
+  the front of house (the foyer, the way into the stalls, the stalls, the pit; the cloakroom's and the office's
+  doors nailed up as excerpt does it) from the foyer; the upper house (the gods, the booth through its door, the
+  window; the bridge and its landing as scenery) from the gods. A line that bordered a room left behind is the room's
+  own wall (the circle's railings along the stalls' north wall are not hung on a blank wall). Left out: the
+  cloakroom, the office, the bar (its opening plain wall), the circle, the stage (the curtain down over the pit's
+  east wall, `AJ3K1`), the flies, the nook, every MAP03 frame and far side (plain wall). Compared line by line with
+  MAP03 moved (excerptcheck's way, by a script of the task's): 365 lines in common, 363 the same; the two others
+  the docket (`AJ6TD` where MAP03 has its foyer wall) and the bridge's east end (the stair's head where the flies
+  were); 14 more lines have a side more or less (the new stair, catwalk, front door and curtain against them).
+- **New THEN in the theatre**: its front door, the foyer's north wall x 64..192 on the runner, 16 deep, 128 high;
+  its forecourt x -592..208, y 1696..2016 (the same kit), the bus at y 2064 facing south, its door slot 2 (x
+  -288..-224). **The lighting man's stair**: from the pit (-48) through an opening in its east wall (y 672..736) to a
+  foot x 1168..1232, y 640..736, then 20 steps of 16 (32 deep, 64 wide) south to y 0 and the head x 1152..1232, y
+  -96..0 at the bridge's 288, on from its east end. **The catwalk**: from the landing's west end, x -560..-448, y
+  -96..0, north x -560..-496 to y 256, at 288; then the drop: x -560..-496, y 256..320 at the booth's floor 224, open
+  to the booth along its south wall. 64 down, no way back up. **The booth's door** to the gods (MAP03's leaf, x
+  -464..-448, y 416..480): from inside a Doom door (Door_Raise, USE) that shuts itself after 105 tics (3 s); from
+  the gods USE says "Bolted on the far side." (`AjarTheatre` args 1, Thing_Activate 946 from that line) and it does
+  not open.
+- **The frames**: 141 the foyer's (MAP03's 101 at x -256..-192, y 1024), 144 the stalls' (104, x 224..288, y 896),
+  145 the booth's (105, x -720, y 416..480). All three work, THEN only: no frame stands at their spots NOW, so a door
+  hung in one leaves no old door (`then.zs` OldHang) and joins no region (the leak counts frames NOW). **YELLOW**
+  (colour 4, new, THEN only) leans in the foyer by the box office at (-528, 1640), its docket on the foyer's north
+  wall beside it, x -640..-576 (`AJ6TD`: FROM THE INSTITUTE. FOR THE LIGHTING BOOTH.). Its far side is in the gods
+  where MAP03 has it (x -256..-192, y 768), line id 204, THEN only: `FarAt` finds no copy at 224 and opens onto its
+  own. It never leaves the theatre: the bus refuses it, and there is no other way out.
+- **The debt paid**: `static bool AjarTheatre.YellowHung()` (YELLOW in frame 145). The watcher (`AjarTheatre` args
+  0, DoomEdNum 20236) says, a second after it is first true: "The YELLOW door hangs in the lighting booth. / Forty
+  years from now somebody will wonder who hung it." No ledger, no brass frame, no night room here (part B).
+
+**The puzzle**: carry YELLOW up the stair and along the bridge, drop into the booth, hang YELLOW in 145, out through
+it into the gods; down their drop to the stalls, home by line 6. The bus takes empty hands only, so the trip is made
+between two carryings: after step 5 (RED hung in E1's frame) and before step 6 (BLUE is in hand from there to the
+end). The brief said after step 6; with BLUE in hand the bus refuses, and no door is ever put down.
+
+**The model** (`tools/puzzle25.py`, the block "YELLOW's trip to the theatre"): the theatre is a graph of its own
+beside the Institute's (THEN only; no door but YELLOW is ever there, and YELLOW never leaves), joined to THEN's hall
+by line 6. Places INST, FRONT, HIGH, BOOTH, GODS; YELLOW leaning, carried, or hung in 141, 144, 145. Every state
+reached from the start is looked at: the stop and the Institute are got back to, YELLOW is fetched, YELLOW in 145
+with the player home is reached; YELLOW comes into the booth in hand only by the catwalk's drop. Step 5b of the way
+through checks the Institute's side (the hands empty, THEN's hall reached). The build's new lines:
+
+    5b YELLOW to the theatre THEN, hands empty: the hall's front door, line 6, YELLOW from the foyer, the stair,
+       the bridge, the catwalk's drop into the booth, YELLOW hung in 145, out through it into the gods, their drop,
+       line 6 home (8 moves; the Institute as it was)
+    YELLOW's trip (THEN; the theatre a graph of its own, joined to THEN's hall by line 6, empty hands only): 24
+       states from the start; from each the stop and the Institute are got back to, YELLOW fetched, YELLOW hung in
+       145 with the player home; YELLOW hangs in 141, 144, 145; into the booth with YELLOW in hand only by the
+       catwalk's drop; the shortest trip 8 moves
+
+(each one line in the build's output; puzzle25's other lines are main's, word for word).
+
+**Tests** (`src/zscript/theatre25.zs` AjarTheatreTrip, MAP25 MODE=9, `tools/smoke_MAP25_9.cfg`): NOW the hall's
+front door does not open; THEN by the clocked door in 101, out of the front door, line 6, the foyer, YELLOW taken,
+the bus refuses it, the pit, the stair, the bridge, the catwalk's drop, no way back up, YELLOW in 145, the message,
+out through it into the gods, the booth's door bolted from there, opened from inside and shut by itself, the drop
+to the stalls, home by line 6. The tour (MODE=5) has 14 views more, 188 to 201 (`tools/smoke_MAP25_5e.cfg`, run from
+5d); MODE=10 shows them alone (`tools/smoke_MAP25_10.cfg`). The last three are THEN with YELLOW hung in the booth
+(mask THEATRE_HUNG 2048, `AjarTheatre.TourHang`).
+
+**Checks** (2026-11-30, the worktree's full build `AJAR_OUT=build/theatre.pk3 ./build.sh`): it ends `built`;
+puzzle25's lines are main's and the two above; the budget and monsters lines unchanged (131, 197, 255, 255);
+mapcheck of map_opendoor 1720 sectors, 0 problems (the SLOT note aside), thingcheck and itemcheck 0 problems; the
+package's MAP03 byte for byte main's. Smoke runs, each 0 failed: MAP25 MODE=9 (22 checks), MODE=1 (37, the level
+exits), 2 (23), 3 (20), 4 (16), 8 (28); LEAK MODE=1 (25). The 14 views (MODE=10) looked at: no missing texture, no
+hall of mirrors, no black, no sky where a wall should be.
+
+Files: tools/map_opendoor_theatre.py, tools/gfx_theatre25.py, src/zscript/theatre25.zs (new); tools/map_opendoor.py
+(three lines), tools/puzzle25.py (the block, step 5b, its lines), tools/gfx.py (two lines), src/zscript/map25.zs
+(modes 9 and 10, the views), src/zscript.zs, src/mapinfo.txt (DoomEdNum 20236), tools/smoke_MAP25_9.cfg,
+_10.cfg, _5e.cfg (new), _5d.cfg (runs 5e), tools/board25_shots.sh (a comment), PLAN.md.
+
+## MAP25, second version, part B: the experiment, and the ledger at the brass frame (2026-11-30)
+
+Vadim: "Shouldn't I launch some experiment in map25? ... And left time door in institute machine?", then "let's
+build EXPERIMENT too". On the exit: "So level exit will be through time door, not usual way-out? Not sure if it's a
+good idea. Maybe we use the same exit as in map21? It's already there?" So the way out stays BLUE in the night
+room's brass frame (MAP21's), and the experiment comes before it: the clocked door is left in the machine, for good.
+Part A (the YELLOW door's trip to the theatre, branch `map25-theatre`) is built beside it; the one join is
+`AjarLedger.TheatrePaid()` (below). Built by Claude on Opus as decided on Fable.
+
+### The machine hall (tools/map_opendoor_machine.py)
+
+MAP21's machine hall (map_longrun section 1, its numbers as a local frame), 1024 x 768, its south-west corner at
+O = (640, 1408) NOW (THEN + 6144), floor 56 (the passage's), 256 high: east of the passage north of Entryway, 64
+off the brass recess and 128 off Entryway, free THEN. Its doorway is in its west wall at local y 352..416; a
+corridor 64 wide (x 432..640, y 1760..1824) runs west to the passage's east wall (x 416), south of the yellow
+door (y 1856).
+- **THEN**: the quiet morning hall, MAP21's look (EX walls, light 176, tag 2502): the machine, its frame **170**
+  (the clocked door's alone, CLOCK_TRIM), the desk on its dais, the banks and consoles, the ducts, the clock, the
+  controls, the warning, the schematic, the apparatus; by the doorway the notice EXPERIMENT 1 TODAY AT (a quarter
+  to) KEEP CLEAR OF THE MACHINE (AJMHNT2) and the calendar at the 15th (AJMHCL2). Nobody. Its doors in the passage
+  (a sector at x 416..432, tag 2501, the MACHINE HALL face AJMHDR2) are shut while debt 1 is unpaid ("No
+  experiment while a loan is out.", AjarLedgerSay 2, tid 2512) and open (ceiling to 124 over the floor) once it is
+  paid. With the glue stub they are open from the start.
+- **NOW**: the source's, region SRC, Doom's textures by name (STARTAN3, FLOOR4_8, CEIL3_5; light 160): the machine
+  dead (its faces lit 140), its frame **150**, the desk and dais. Sealed: its door is `ajarmap.bolted` (tag 2500)
+  with the bolt on the corridor's side; from the passage USE says "Bolted on the far side." (AjarLedgerSay 1, tid
+  2511); from the corridor it opens for good.
+- The frame is `t.clock_frame(..., MACHINE=150, when=(NOW, THEN))`, under `lv.tagged(SRC)`; not in the leak's
+  frames or region join (puzzle25 FRAMES): it joins nothing but the two halls.
+- The old anteroom picture of the hall's shut doors (look25 `mdoors`) is gone: the doors are real now. The
+  schematic moved to the anteroom's west wall, and the cables "FROM THE MACHINE" run from the real doors' south
+  jamb along the passage, into the anteroom by the mouth's east corner, down its east wall and along its south wall
+  to the throat. The anteroom's notice says TODAY and the calendar the 15th too (THEN is the morning after MAP21).
+- The LOANS plate (AJMHLN, 64 x 160, a card in a brass frame on the night room's wall: LOANS / A DOOR / THEATRE /
+  LINE 6 / CLOCKED / DOOR / MACHINE / RETURN BOTH) on the night room's north wall at (384, 2272)-(448, 2272), round
+  the corner from the brass frame (the east wall beside the frame has way_home's candelabra before it). The cover's
+  reasons at the brass frame stay first (the stone over it is the leak's).
+
+### The experiment and the ledger (src/zscript/ledger25.zs)
+
+`AjarLedger` (DoomEdNum 20250, one thing in the hall NOW) and `AjarLedgerSay` (20251). Nothing acts in a level
+without an AjarLedger: `AjarHandler.UseFrame` asks `AjarLedger.Refuses` first (before ClockedRefuses), and
+AjarAmbush cause 68 waits for `AjarLedger.Arrived()`, both false without one. `way_home` is untouched.
+- **Debt 1**, a door to the Theatre's lighting booth (line 6): `static bool TheatrePaid() { return true; } //
+  GLUE: return AjarTheatre.YellowHung(); (part A, branch map25-theatre)`.
+- **Debt 2**, the clocked door to the machine: paid once it hangs in 150 or 170. Then the machine runs: the hall
+  THEN to light 240, the BFG's and a lift's sound, "EXPERIMENT 1. / The clocked door opens onto this very frame, /
+  forty years after." It is held: USE on the frame at either time says "The machine holds it." and nothing moves.
+  It works as a clocked door: through it, the hall NOW from THEN and back.
+- `Owed()` counts what is unpaid; while it is not 0 the brass frame (117) refuses BLUE in hand with "Still owed:"
+  and a line for each unpaid debt ("a door, to the Theatre's lighting booth (line 6)", "the clocked door, to the
+  machine").
+- A player cannot put a door down, only hang it, so whoever comes with BLUE in hand (after step 6) hangs it in H's
+  frame 106 NOW while the experiment is run, and takes it back after (the model and MODE=1 do so).
+
+### The last fight
+
+In the hall NOW, the first time the player stands in it (it is reached only through the clocked door in the
+machine, or later by the drawn bolt): AjarAmbush things, cause 68, id ADOPTED (the hall's own tenants), each
+turned to the frame's mouth; no placed monsters. The thinning is the ambushers' (skill 1 half, skill 2 three in
+four), the arch-vile on skill 2 and up.
+
+| when | where (local; the mouth at (512, 320)) | what |
+|---|---|---|
+| at once | round the machine's south face, 128..256 from the mouth | 2 HK (320, 224), (704, 224); 4 imps (400, 96), (624, 96), (336, 336), (688, 336) |
+| after 3 s | the west and east walls | 2 revenants (96 / 928, 288), 2 chaingunners (96 / 928, 160), 2 cacodemons (112 / 912, 576) |
+| after 7 s | north of the machine | 1 arch-vile (512, 640), skill 2+, the machine between it and the mouth (ray-checked); 2 demons (352 / 672, 624) |
+| after 12 s | the corners | 2 barons (64, 64), (960, 64); 1 mancubus (944, 704); 2 imps (64, 704), (144, 704) |
+
+20 on skill 3 (6500 hit points), 15 on skill 2, 9 on skill 1. Supplies by the level's rule, the hall as its own
+place (tier 2: cells, shells, bullets; RATIO 2.0 on skill 3; a medikit every 500 hit points, a stimpack every 400),
+along the walls 40 in, clear of the ambushers and the doorway, tid DOOMS: 10 ammunition, 13 medikits, 16
+stimpacks; a megasphere on the dais by the desk (584, 160). Ammunition to hit points: skill 1 x5.31, 2 x2.70, 3
+x2.14, 4 x2.14 (asserted >= 1.6 at every skill).
+
+### The model (tools/puzzle25.py)
+
+MACHINE = 150, place MH (region SRC) joined to SRC only through the drawn bolt, and to the hall THEN through the
+open doors (THEATRE_PAID, the glue). `take` refuses the held clocked door; `hang` takes only the clocked door in
+the machine and refuses BLUE in the brass frame while anything is owed. Step E (after step 6, before 7): BLUE
+parked in 106, the clocked door from 121 THEN into 170, through it to the hall NOW, the bolt drawn, BLUE back.
+Step 7 goes THEN through the machine and ends with nothing owed. The lines it adds:
+
+    E  the experiment: BLUE hung NOW in H's 106 (hands needed); THEN the clocked door down from 101, along the spine
+       THEN to the machine hall, hung in the machine (170): it runs; NOW through it (150), the last fight; the hall's
+       door drawn from inside; BLUE taken down again; the clocked door is the machine's for good
+    7  DN shut THEN (through the machine): the night room Post Box, the brass frame clear, nothing owed; NOW BLUE
+       carried through the yellow door, hung in the brass frame: the way out
+    nothing can be lost: 8200 states ... not reached on foot NOW: ... MH 8200 (the hall NOW: bolted on its side)
+    the experiment: the machine's frame 150 (THEN 170) takes the clocked door only and holds it for good; it joins
+      the machine hall NOW (bolted on its own side, of the source) to the hall THEN (its doors open: the theatre's
+      loan paid). In 18512 states (the settings of FW3, DU1, DN x RED x GREEN, 101 free for them now, each from the
+      hall NOW with the machine hall's door drawn and from the hall THEN with it bolted): every place THEN reached,
+      every place NOW but those a door alone leads to, every door fetched but the clocked door (the machine's), and
+      the level finishable (DN shut THEN, the brass frame clear, BLUE carried to it on foot, nothing owed)
+        not reached on foot NOW: E1 14416, LODGE 16400, LODGE_CL 17952, NS_HEAD 14024, U1..U4 14024, W3_HEAD 14024
+    the experiment after any of steps 1..6 (a door in hand waiting in H's 106 meanwhile): the rest of the way ends
+      in the brass frame, nothing owed; before it the machine hall NOW is reached on foot in none of the 8200 states
+      of the check (bolted on its own side); the brass frame refuses BLUE while the clocked door is owed
+    RED is still needed with the clocked door in the machine (280 states more: E1 never taken, no way into the
+      strongroom or the stores' closet without their keys)
+
+The old lines hold as they were (8200 states; step 4, 5, 7; RED is needed in 4768 states).
+
+### The checks (src/zscript/ledger25.zs: OpenDoorTest.Experiment, LedgerTest, MachineViews)
+
+- MODE=1: step E between 6 and 7 (sEOwedBefore .. sEBlueAgain), and step 7 goes THEN and back through the machine.
+  The fight logged at skill 3: 6 at once (0.6..1.3 s after the hall was first stood in), 6 at 3 s (3.6..4.3), 3
+  at 7 s (7.9..8.3), 5 at 12 s (12.8..13.3), none out of time. `tools/smoke_MAP25_1.cfg` waits 7800 tics.
+- MODE=10 (new, `tools/smoke_MAP25_10.cfg`): the hall's door bolted from the passage ("Bolted on the far side."),
+  THEN's doors open (the loan paid), the hall NOW empty; BLUE refused at the brass frame ("Still owed: / the
+  clocked door, to the machine"); the clocked door hung in 170 THEN, the machine runs (light 240, the message),
+  "The machine holds it." at both times, nothing owed; through it NOW, the fight in its waves; through it THEN
+  and back; the bolt drawn from the corridor, out into the passage, open for good; BLUE in the brass frame, the
+  level ends.
+- MODE=5: 10 views more at the tour's end (188..197; `tools/smoke_MAP25_5d.cfg` shoots 20 more): the hall THEN
+  from its doorway; the frame THEN empty from the desk; THEN's doors from the passage; the door NOW from the
+  passage and from the corridor; the hall NOW from inside; the LOANS plate; the frame THEN with the door hung, the
+  machine running; through the door from THEN; the hall NOW with the door in the machine.
+
+Results (2026-11-30, the full build `built`, its classic package from doom2.wad): MAP25 MODE=1 (TIMEOUT 900) 49
+checks, 0 failed, levelExited; the same without ajar-classic.pk3 (no Entryway: the build without doom2.wad) 49, 0
+failed, levelExited; MODE=10 26, 0 failed, levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, 0 failed
+each; MAP=LEAK MODE=1 25, 0 failed; MODE=5 "tour over: 198 views". mapcheck (look on and AJAR_LOOK25=0) 0
+problems (the SLOT note), thingcheck and itemcheck 0 problems. MAP21's map and map21.zs in the package byte for
+byte as main's. The budget line unchanged (x2.83, 2.27, 2.06, 2.06); monsters with the key ambushes before 131,
+197, 255, 255, after 140, 212, 275, 275 (+9, +15, +20, +20: the fight); MAP25 1534 sectors and 720 things before,
+1830 and 789 after (the hall's fit and its items). Not done: played by hand; part A's glue
+(`AjarLedger.TheatrePaid`) still the stub, so "No experiment while a loan is out." and the first line of "Still
+owed" are seen in no check yet.
+
+## MAP25, second version: the two parts joined (2026-11-30)
+
+Task `map25-v2` (Claude on Opus, a worker of the Fable session): part A (`map25-theatre`, YELLOW's trip to the
+theatre THEN) and part B (`map25-machine`, the experiment and the ledger at the brass frame) merged into one branch,
+the glue made real, the model and the walkthrough joined.
+
+**The merge.** Both branches merged as they were (A first). Conflicts, each solved by keeping both: tools/gfx.py (both
+art modules called, A's then B's), src/zscript.zs (both includes), src/zscript/map25.zs (the mode list, the
+dispatch, the tour), tools/puzzle25.py (step 5b and B's experiment hooks; both blocks of functions; both check
+lines), tools/smoke_MAP25_5d.cfg and _10.cfg (below), tools/board25_shots.sh (the count), PLAN.md (both sections,
+A then B; the one-idea paragraph names both). tools/map_opendoor.py, src/mapinfo.txt, look25, gfx_look25 and
+gfx_longrun merged by themselves. **Ids**: compared over the built map of each half against main's (line ids, sector
+tags, tids, thing types, textures): A's new 141/144/145/151/204/251/500 lines, tag 945, tids 141, 144, 145, 151,
+946, 947, DoomEdNum 20236, AJ6T* and MAP03's textures; B's new 150/170 lines, tags 2500..2502, tids 150, 170, 2511, 2512,
+DoomEdNums 20250/20251, AJMH*, MAP21's AJU*/AJI* and Doom's: nothing in common, nothing changed. **Modes**: 9 stays
+the trip (A), 10 the ledger and the machine (B), A's "the theatre's views alone" is MODE=11
+(`tools/smoke_MAP25_11.cfg`, A's old _10.cfg; it ends "theatre's views over: 188 to 201"). **The tour** (MODE=5):
+212 views, 0..187 main's, 188..201 the theatre's (A's, in PLACES5), 202..211 the machine hall's (B's MachineViews,
+after them: the loan is paid by then, YELLOW hung for views 199..201, so THEN's doors stand open in B's view of them);
+_5d.cfg shoots main's 80 and runs _5e.cfg, which shoots 48 (A's 28, B's 20): 424 shots.
+
+**The glue**: `AjarLedger.TheatrePaid()` is `AjarTheatre.YellowHung()`. **What "paid" means**: the theatre's loan
+is paid while YELLOW hangs in the booth's frame 145. Taken down again (back into the booth through its far side in
+the gods, or from inside), it is owed again until it hangs there again: the brass frame refuses BLUE again and lists
+it. The machine hall's doors THEN (`AjarLedger.GateWanted`) are open while the loan is paid or once the experiment is
+run; so before the experiment they shut again when YELLOW comes down ("No experiment while a loan is out." again),
+and after it they stay open: the experiment once run stays run (else, the loan owed again after the experiment, the
+hall THEN would be a dead end behind the clocked door in the machine, and THEN's hall, the way to the theatre, out of
+reach). The ledger now moves THEN's doors both ways (down without crushing, Doom's door's sound).
+
+**The model** (tools/puzzle25.py): `State.paid` (YELLOW in 145; `theatre_trip` pays it, `theatre_undo` owes it again,
+both from THEN's hall with empty hands, as the theatre's graph allows), `State.gate()` (paid or the clocked door in
+the machine) gives the machine hall's doors THEN; `owed()` reads both. The way through: 1..5, 5b the trip (before it
+both debts owed and the machine hall THEN not reached, after it the clocked door alone), 6, E (the experiment, after
+5b only), 7 with nothing owed. The check of the 8200 states runs with the loan out (the start): the machine hall THEN
+is not reached in any, the line says so; part B's check after the experiment runs with it paid, as before. Every
+line both halves printed is printed (the 8200 line with "(the machine hall but while the theatre's loan is out: its
+doors shut)", B's "experiment after any of steps" with "the trip just before it where it is not made yet"), and two
+more:
+
+    the two parts joined: the machine hall's doors THEN open while YELLOW hangs in 145 or once the experiment is run,
+      the brass frame takes BLUE only with nothing owed; in 53424 states (the check's before the experiment and after
+      it, each with the theatre's loan paid and out) the level is still finished from each (the trip while the loan
+      is out, the experiment while it is not run, DN shut THEN, BLUE on foot to the brass frame); BLUE is refused
+      there in the 34912 with anything owed, saying what (both debts in 8200, the theatre's door alone in 18512, the
+      clocked door alone in 8200), and taken in the 18512 with nothing; the machine hall is reached at neither time
+      in the 8200 with the loan out and the experiment not run; YELLOW taken down again owes the loan again (26712
+      states: the doors THEN shut again only before the experiment)
+    without the trip the experiment comes after none of steps 1..6 (the clocked door carried THEN stops at the
+      machine hall's shut doors); RED is still needed with the gate real (10096 states: the loan paid and out, the
+      clocked door at home, in the leak's frames or in the machine: no red skull without the blue card)
+
+(each one line in the build's output). The model's walks and leak are remembered between states (`_MEMO`): the check
+takes about a minute.
+
+**The checks** (src/zscript): MODE=1 makes the trip after step 5 (`AjarTheatreTrip.Trip`, MODE=9's script from
+THEN's hall home again) and checks what neither half could: before it THEN's doors refuse ("No experiment while a
+loan is out.", shut) and "Still owed" lists both debts; after it the doors stand open (USE says nothing) and the
+clocked door alone is owed; after the experiment nothing (s7NothingOwed). MODE=9 adds the bus refusing the clocked
+door carried THEN at the Institute's stop (thNoDoorOnTheBusHome), and YELLOW taken down again in the booth: owed
+again, THEN's doors shut; hung again: paid, open (thLoanPaid, thTakenDownOwedAgain, thHungAgainPaid). MODE=10 starts
+with the loan out: THEN's doors refuse, BLUE at the brass frame is refused with both debts; the loan is paid by script
+(YELLOW hung, as the tour does), the doors open, BLUE refused with the clocked door alone; the rest as part B.
+`smoke_MAP25_1.cfg` waits 9800 tics, _9 3200, _10 2900.
+
+Results (2026-11-30, the worktree's full build `AJAR_OUT=build/v2.pk3 ./build.sh` ends `built`, its classic package
+from doom2.wad; MAP25's map in it byte for byte the quick build's, on which the smoke runs were made): puzzle25's
+lines all there, the two above among them; the budget line x2.83, 2.27, 2.06, 2.06, monsters 140, 212, 275, 275;
+MAP25 2016 sectors, 810 things. mapcheck of map_opendoor 0 problems (the SLOT note aside), thingcheck and itemcheck
+0 problems, with the look and with AJAR_LOOK25=0 (640 things). Smoke runs, 0 failed each: MAP25 MODE=1 (TIMEOUT
+1300) 71 checks, levelExited; the same without ajar-classic.pk3 71, levelExited; MODE=9 28; MODE=10 29,
+levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25. MODE=5 "tour over: 212 views", 424
+shots (looked at: 199 YELLOW in the booth, 202..211 the machine hall, 204 THEN's doors open from the passage);
+MODE=11 "theatre's views over: 188 to 201", 28 shots. MAP03's and MAP21's maps and map03.zs, map21.zs in the package
+byte for byte main's. Not done: played by hand.

@@ -506,10 +506,24 @@ DoomEdNums
 	20234 = AjarDecorDoom             // Doom II's decorations, by sprite name (KINDS in decor25.zs)
 }
 
+// MAP25's machine hall and the ledger at the brass frame (tools/map_opendoor_machine.py, src/zscript/ledger25.zs)
+DoomEdNums
+{
+	20250 = AjarLedger                // what is owed; the machine run by the clocked door; the hall's doors THEN
+	20251 = AjarLedgerSay             // what the hall's doors say by USE (args[0] 1 bolted NOW, 2 the loan THEN)
+}
+
 // MAP33's detail (tools/detail33.py places them, src/zscript/decor33.zs): sprites only, args[0] the frame of AJ3D
 DoomEdNums
 {
 	20235 = AjarDecor33               // floodlights, hanging lamps, valve wheels (painted by tools/gfx_detail33.py)
+}
+
+// MAP25's theatre THEN (tools/map_opendoor_theatre.py, src/zscript/theatre25.zs): the watcher of the booth's frame
+// (args[0] 0) and the bolt's voice on the booth's door (1)
+DoomEdNums
+{
+	20236 = AjarTheatre
 }
 
 // The second secret level (tools/map_secret2.py), from MAP15's secret way
