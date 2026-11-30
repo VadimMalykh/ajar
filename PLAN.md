@@ -27820,3 +27820,90 @@ terrace's sector, on its east wall, 48 or more clear of the shutter and within 1
 meets the gantry paradox, and that loads go 2's start; nothing forgets go 1 but beginning the level again.
 
 **Not played by hand.**
+
+## The fourth secret level: the paradox department (2026-11-30, outline; nothing built)
+
+**Vadim** (2026-11-30): "I'd like to check if we can find enough ideas for the forth secret level. If we find and
+decide to build it - secret exit could be in map 26 or 27. So I'd like it to be full of time paradoxes and
+experimets, much like start and end of map32, but maybe mixed with fight (or maybe not, not sure). Also I like idea
+used in map25 where we change now by changing past. Anything based on that maybe? So we get time door, that moving
+us to the past and we can change something there to change the level. Any other ideas? Moving to future I guess
+cannot give any ideas? Or can it?", and: "Again something that several copies need to do together? More puzzles?"
+To the list below: "Yes, let's try it then", and "Also agreed to keep it mostly puzzles".
+
+Everything below is Claude's (Fable). **Nothing is built and the engine has not been asked.** No map number, name
+or place yet (the next free secret number is 34; "On Credit" and "Borrowed Time" are candidates for the name).
+
+**The one idea.** The secret maps have copies of the player (short time: goes, 31 to 33); 21 to 25 have THEN and
+NOW (long time: causes). No level has both in one room. This one does: rooms in a row as MAP32's, each a room of
+goes built twice (THEN and NOW), each a classic paradox made playable. It is the only place where the two kinds
+of time meet, which keeps the rule of 2026-11-23 (copies stay in the secret maps).
+
+**Decided with Vadim**: mostly puzzles; at most one fight, at the end, and of the prepared kind (6 below).
+
+**The rooms** (order and number loose):
+1. **Shoot the past** (the opening, no copies): a shot through the clocked doorway hits a target THEN and the
+   room changes round the player who fired. The THEN lab has the target; no map has used it as a sight.
+2. **The timetable is yours.** An earlier self works the past while the player stands in the present: go 1 walks
+   THEN and throws levers on its clock, go 2 walks NOW while bridges and gates come and go by that timetable.
+3. **Burn the bridge after yourself, not before.** A cause THEN takes away the way an earlier self still has to
+   walk NOW. Thrown before that self has passed: a paradox, the universe ends. After: the solution.
+4. **A go on credit.** A gate whose plate lies beyond it. It opens for the player with nobody on the plate, and
+   the moments it stood open are owed: in a later go somebody must stand on the plate at those moments, or the
+   universe ends. MAP32's room 1 turned round (there: hold first, walk after). The player is inside only because
+   they will have let themselves in.
+5. **The case is a door.** MAP32's glass cases show the room "later". Here the later room is walked into, and a
+   door or key that hangs there is taken, brought back and owed: by the room's end it must hang where it was
+   found. The thing was never made by anybody ("the future as a contract", which MAP32's secret dropped). MAP25's
+   loans and MAP24's old doors are its machinery (a door hung THEN is an old door NOW; here the old door comes
+   first). Its own lab, after the first.
+6. **The fight prepared forty years ahead** (the end, if a fight is wanted): an arena that cannot be won NOW;
+   THEN the player decides which doors stood open, so who is there and what cover stands (MAP25's leak).
+Held back: "wait them out" (shut them in, step forward, bones: close to MAP23); a room where time runs slower (a
+copy inside holds a three-second plate for twelve; the engine never asked).
+
+**The secret way out** of MAP26 or MAP27 (both "after"): room 5 in small, a door found hanging that the player
+has yet to hang. Not designed.
+
+### The paradox lab: what it has to show (2026-11-30, Claude on Fable; to be built)
+
+Map PDOX ("Ajar: the paradox lab"), `MAP=PDOX ./run.sh`; tools/map_pdox.py on `ajarthen.Times` and `ajartime`,
+src/zscript/pdox.zs, tests src/zscript/pdoxtest.zs. An engine and rules lab: plain colours, no look, no monsters.
+Two rooms of goes in a row, each with its own box and plate that forgets, as MAP32's.
+
+**New rules** (each to be shown by a test):
+- **A room of goes may lie in two times.** Its zones cover the hall NOW and the hall THEN; one clock, one box;
+  an earlier self is played wherever it was, THEN or NOW, and seen through the clocked doorway; touching it is the
+  paradox at either time.
+- **Causes are put back and done again, as doors are.** At the start of every go each cause of the room is at the
+  setting it had when the room was first entered, and NOW's sectors with it, at once. Each go writes down what
+  the player did to a cause's lever (the tic, the setting found, the setting made). An earlier self does it again
+  at its tic if the cause is then at the setting it found; if not, it mimes it and does nothing more to that cause
+  in this go. The plate that forgets forgets these too.
+- **An earlier self where it could not have walked ends the universe.** While its record runs: the floor under it
+  is more than 24 off the height it stood at, or the sector has no room for it. (MAP33's watch is the precedent.)
+- **Credit.** A credit gate (a shutter with a plate) opens to the player who comes up to it with its plate not
+  pressed, and shuts behind them; the tics it stood open so are the debt, kept with the room's goes. In every
+  later go the plate must be pressed at each of those tics (by the player or an earlier self); the first tic it is
+  not, the universe ends. The room's way on stays shut in a go until that go has paid every debt (the owed tics
+  are past and were covered); the go that ran up the debt can never leave by it. The plate that forgets forgets
+  debts.
+
+**Room 1, the bridge and the gate** (rooms 2 and 3 of the outline). NOW: a near side, a trench (96 deep, 320
+wide: not run across) with a bridge P, the far side, and a gate G in its far wall, the way on behind G. THEN:
+the same hall, whole, with the cause's lever. One cause: setting 0, P up and G shut; setting 1, P down and G
+open. A fixed clocked doorway on the near side (the clocked door hung from the start in a frame that takes no
+other and gives it up to nobody). Time doors: near side NOW, far side NOW, and THEN; the box on the near side.
+One body cannot: over P the lever is out of reach, and at the lever P is gone. Two goes: go 1 goes THEN, throws
+the lever at a moment of its choosing and leaves by the time door; go 2 crosses P before that moment and waits at
+G. The paradox: go 1 crosses P and leaves by the far time door; go 2 throws the lever before that self has
+crossed.
+
+**Room 2, on credit** (room 4 of the outline; NOW only). A near side, the credit gate, the far side with the
+gate's plate (256 or more from the gate), the box and its time door, and the way on. A time door on the near side
+is not needed (the gate always opens). Go 1 walks through on credit and leaves by the time door; go 2 comes out
+of the box, stands on the plate while its earlier self comes through, then leaves by the way on. The paradoxes
+and refusals: go 2 off the plate at the owed moment; go 1 at the way on (shut).
+
+**Not in this lab**: room 5 (its own lab: old doors and goes together), the clocked door carried by an earlier
+self, shots of an earlier self at a target, the timetable's drawing of what causes will do, any look.
