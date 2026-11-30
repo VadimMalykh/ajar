@@ -36,7 +36,7 @@ own; no board was promised.
 - **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). Needs a press
   that crushes, which the engine was never asked. Plan if kept: belt lab MODE 7 (a sleeping monster and a barrel
   on the belt through a hung door; a ceiling down to 40 over the belt), then one order whose crate is a barrel
-  and one ambush that arrives by belt. Proposed: drop, or keep as the theme of a secret.
+  and one ambush that arrives by belt. Was proposed to drop: kept (see "Decided").
 - **B: a look of its own** (wears MAP11's with its boards and crates). Plan: the usual look board, three looks of
   a goods dispatch, one worker each; `AJAR_INSTITUTE`'s mechanism as MAP20's Municipal used it.
 
@@ -56,7 +56,7 @@ own; no board was promised.
   first version, as decided". Plan: read that section's two paragraphs again, model both in the pass lab first
   (MODE 6: the quarter turn; whether the double stands the turn), then one wing off the link hall with a register
   5 of its own, optional (a secret or a megasphere, not on the way out), so the walked level is not re-proved.
-- **C: the double as a decoy for monsters.** Proposed: drop (monsters' sight does not follow the picture: "The
+- **C: the double as a decoy for monsters.** Was proposed to drop: kept, see "Decided" (monsters' sight does not follow the picture: "The
   one-sided doorway lab").
 
 ### MAP20 "High Water"
@@ -65,7 +65,7 @@ own; no board was promised.
   (the wheel's race), the raft the way over it to a second secret or to the fountain's top; `ajarwater.py` and
   the solver's water levels as they are, the raft outside the solver (a place reached, nothing carried).
 - **C: a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of play** (it
-  is the secret way out since 2026-11-24). Proposed: drop all three.
+  is the secret way out since 2026-11-24). Was proposed to drop: all three kept (see "Decided").
 
 ### MAP21 "In the Long Run"
 
@@ -74,7 +74,7 @@ own; no board was promised.
   by an automap overlay; try in the THEN lab first; the same mend then goes to 22, 23, 24 and 25, which have
   the same two copies. One task for all five.
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
-  The bones went to MAP23 (kennel lab, left off there too). Proposed: drop here.
+  The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
 
 ### MAP22 "Day Return"
 
@@ -83,7 +83,7 @@ own; no board was promised.
   Plan: a second version of the peace: two or three causes in the town (a shutter left up, a crate carried to
   the depot), each with its reading NOW; `puzzle22.py` grows by their bits; the walk re-proved.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
-  room.** Proposed: drop (the lodger's rule for forty years is written in "Seen early, explained later" and
+  room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
 
 ### MAP23 "Sleeping Dogs"
@@ -92,7 +92,7 @@ own; no board was promised.
   (the shot that starts it, by the player through a hatch), then one pair of cells with a hatch between as an
   optional short cut in the last fight.
 - **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
-  one way.** Proposed: drop.
+  one way.** Was proposed to drop: kept (see "Decided").
 
 ### MAP24 "Left Hanging"
 
@@ -108,7 +108,7 @@ own; no board was promised.
 - **Open, not owed yet: "a second half in after".** MAP26 starts in the future ("the ten levels, in outline"),
   so this is MAP26's unless Vadim wants it in 25.
 - **C: the theatre's cut rooms** (part A's theatre is MAP03 without the circle, the stage, the bar, the
-  cloakroom). Proposed: leave; the trip needs the foyer, the stalls and the gods.
+  cloakroom). Was proposed to leave as it is: kept, to be built (see "Decided"); the trip as it stands needs the foyer, the stalls and the gods.
 - Second version (2026-11-30): not played by hand.
 
 ### MAP32 "Double Shift"
@@ -117,7 +117,7 @@ own; no board was promised.
   2026-11-19, `map_shift.py` still says it waits). Plan: one mirror in a room of goes that shows a cache the
   room's own geometry hides, reached by an earlier self holding a plate; mirror lab MODE 4 first (a mirror in a
   room of goes: an earlier self in it), then the room and a MODE of its own.
-- **C: the roof beams over room 3's hall and room 4's range** (marked optional). Proposed: drop.
+- **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
 
 ### MAP33 "Third Person"
 
@@ -125,7 +125,7 @@ own; no board was promised.
   the level again. Plan: a "forget every go" lever at the start of each part (the three goes lab has Begin anew
   for a fight: the same for the map), or the gantry's gate held shut until R is won in any go; the second is
   smaller and is tried first in THIRD MODE 10.
-- **C: the Pair behind bars between two parts.** Proposed: drop.
+- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
 
 ### Order proposed
 
