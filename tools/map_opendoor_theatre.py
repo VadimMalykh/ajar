@@ -441,7 +441,7 @@ def trials_room(lv):
         feats.append(((x, y, x + 32, y + 32), dict(floor=TABLE_Z + h, ftex=f"AJ6QB{k}", side=f"AJ6QW{k}",
                                                    light=248 if lit else TRIALS_LIGHT, color=WARM if lit else None)))
     feats.append((RACK, dict(floor=RACK_Z, ftex="AJTRIMF", side="AJTRIM")))
-    feats += gate_features(FA)
+    feats += gate_features()
     shift = lambda r: (r[0] + then.dx, r[1] + then.dy, r[2] + then.dx, r[3] + then.dy)
     ajarmap.shaped(m, shift(TRIALS), [(shift(r), c) for r, c in feats], floor=0, ceil=TRIALS_CEIL,
                    light=TRIALS_LIGHT, wall=LA, ftex=FA, ctex=KA)
@@ -495,13 +495,14 @@ def trials_room(lv):
     then.line(p, q, mid=TEX["board"])
 
 
-def gate_features(floor_tex):
+def gate_features():
     """The pieces of the trials room's floor that the arrivals gate's look stands on (ajarmap.shaped features, NOW's
-    coordinates): look 1 its rails' footings and the chevron strip, look 2 the counter and the column."""
+    coordinates): look 1 its rails' footings (the trim's flat: a piece alike the room's would be joined to it, and the
+    rails' lines lost) and the chevron strip, look 2 the counter and the column."""
     g = GATE_TEX
     if ARRIVALS == 1:
         return ([(CHEVRONS, dict(floor=0, ftex=g["floor"]))]
-                + [(r, dict(floor=0, ftex=floor_tex)) for r in RAILS])
+                + [(r, dict(floor=0, ftex="AJTRIMF")) for r in RAILS])
     if ARRIVALS == 2:
         return [(COUNTER, dict(floor=COUNTER_Z, ftex=g["top"], side=g["counter"])),
                 (COLUMN, dict(floor=COLUMN_Z, ftex="AJTRIMF", side=g["column"]))]

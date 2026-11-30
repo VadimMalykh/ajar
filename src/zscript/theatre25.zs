@@ -498,15 +498,15 @@ class AjarTheatreTrip play
 	// + OFF; the theatre's absolute), angle, pitch: 1 the gate from the turnstile across the room; 2 the gate close,
 	// 200 off and to one side; 3 the room, the row and the gate in one view; 4 from the office in the theatre through
 	// portal B into the trials room; 5 just arrived, the pane at one's back, into the room.
-	static const double GATE_VIEWS[] = {
-		OFF - 40, -7200, -8, 0,
-		OFF + 652, -7268, -17, 0,
-		OFF + 20, -7610, 38, 0,
-		DX - 256, 1800, 90, 0,
-		OFF + 836, -7328, 180, 0
-	};
 	static void GateViews(OpenDoorTest t, Actor mo)
 	{
+		static const double GATE_VIEWS[] = {
+			6104, -7200, -8, 0,          // OFF - 40
+			6796, -7268, -17, 0,         // OFF + 652
+			6164, -7610, 38, 0,          // OFF + 20
+			9984, 1800, 90, 0,           // DX - 256 (the office room)
+			6980, -7328, 180, 0          // OFF + 836
+		};
 		if (t.tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
 		if (t.tic == 18) Console.MidPrint(smallfont, "");
 		if (t.tic < 20 || (t.tic - 20) % 70) return;
@@ -516,15 +516,16 @@ class AjarTheatreTrip play
 			if (i * 4 == GATE_VIEWS.Size()) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST gate views over: %d", i);
 			return;
 		}
-		double x = GATE_VIEWS[i * 4], y = GATE_VIEWS[i * 4 + 1];
+		double vx = GATE_VIEWS[i * 4];
+		double vy = GATE_VIEWS[i * 4 + 1];
 		let it = ThinkerIterator.Create("AjarTourCam25");
 		Actor cam = Actor(it.Next());
-		if (!cam) cam = Actor.Spawn("AjarTourCam25", (x, y, 0));
-		cam.SetOrigin((x, y, t.FloorAt((x, y)) + 41), false);
+		if (!cam) cam = Actor.Spawn("AjarTourCam25", (vx, vy, 0));
+		cam.SetOrigin((vx, vy, t.FloorAt((vx, vy)) + 41), false);
 		cam.angle = GATE_VIEWS[i * 4 + 2];
 		cam.pitch = GATE_VIEWS[i * 4 + 3];
 		cam.ClearInterpolation();
 		mo.player.camera = cam;
-		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d (%d,%d) %d", i + 1, int(x), int(y), int(cam.angle));
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d (%d,%d) %d", i + 1, int(vx), int(vy), int(cam.angle));
 	}
 }
