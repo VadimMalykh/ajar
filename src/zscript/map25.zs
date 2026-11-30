@@ -170,6 +170,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 7) SaveLoad(mo);
 		else if (mode == 8) FireDoorsShown(mo);
 		else if (mode == 9) AjarTheatreTrip.Run(self, mo);
+		else if (mode == 12) AjarTheatreTrip.GateViews(self, mo);      // the arrivals gate's look board (theatre25.zs)
 		else if (mode == 10) LedgerTest(mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);

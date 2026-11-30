@@ -15,15 +15,17 @@ whose empty hook carries a card with the theatre's masks). Nothing explains it, 
     (line id 500: empty hands only, both ways); behind that the trials room (TRIALS). In its north wall the row of
     test doorways (ROW, SITES), the theatre's the third: portal A (ajarmap.doorway 1, line ids 151 here, 251 in the
     booth), lit; the others dark and shut (a dark panel in the surround, or a dust sheet over the opening; the
-    mouth blocks). In its east wall portal B's end (152 here, 252 in the office room). The rack of leaves (RACK,
+    mouth blocks). In its east wall the arrivals gate, portal B's end (GATE: its mouth line 152; 252 in the office
+    room), a plain service gate (PLAN.md "MAP25: the arrivals gate (2026-11-30)"). The rack of leaves (RACK,
     LEAVES_ON_RACK: sprites behind a rail, AjarTrialsLeaf), the town model on its table (TABLE, MODEL), a trolley,
     a workbench with a mug, a clipboard on a hook. NOW the lodge's wall there shows the door boarded up (AJ6TN;
     taken, Doom's wall), nothing behind it. The lodge's wall THEN carries the porter's key board (KEY_BOARD).
-  * both portals go one way, by a sill: A's booth end is SILL above the booth's floor, in the booth's north wall
+  * both portals go one way. A by a sill: its booth end is SILL above the booth's floor, in the booth's north wall
     (PORTAL_A), so the player steps down from it into the booth and cannot climb back (64 up; no jumping in the game);
-    the booth's ceiling is raised THEN (BOOTH_CEIL) to take the doorway's height over the sill. B's trials room end
-    is TRIALS_SILL over the room's floor: from the theatre to the room only (both ways, the room would lead to the
-    theatre's ground without YELLOW ever hung).
+    the booth's ceiling is raised THEN (BOOTH_CEIL) to take the doorway's height over the sill. B by a dark pane
+    (arrivals_gate, GATE): a line portal of the office room's end alone onto the gate's mouth, which has none of its
+    own; from the room the gate shows the pane, from the theatre to the room only (both ways, the room would lead to
+    the theatre's ground without YELLOW ever hung).
   * the theatre THEN: a part of MAP03 (ajarmap.excerpt, MAP03's own look) at MAP03 + (DX, DY), east of everything
     else, peaceful (no monster, no pick-up: of MAP03's things only its lamps), a new theatre: no door in it is nailed
     up (excerpt's nailed=False: a door whose room is left out is its own face, shut and whole), and none of MAP03's
@@ -148,8 +150,26 @@ JAMB = 16                                        # stone either side of each ope
 BAY_DEEP = 16                                    # a dark doorway's recess (as ajarmap.recess's DEPTH): nothing behind
 LOBBY_A = ((ROW[2][0], ROW_Y), (ROW[2][1], ROW_Y))   # portal A's Institute end, in the row (out north)
 assert SITES[2][0] == "theatre"
-LOBBY_B = ((TRIALS[2], -7360), (TRIALS[2], -7296))   # portal B's, the room's east wall (out east), apart from the row
-TRIALS_SILL = 64                                 # ... its floor over the room's (one way: from the theatre)
+# the arrivals gate (PLAN.md, "MAP25: the arrivals gate (2026-11-30)"): portal B's end, in the room's east wall apart
+# from the row, where every field site comes home to (the row is departures). One way by a dark pane, no sill: portal B
+# is no doorway of the door code (no frame, no door thing) but a line portal of the office's end alone (line id 252,
+# its target the gate's mouth GATE_ID, 152, which has no portal of its own: a plain two-sided line, not blocking).
+# Walked through from the office, the player comes out of the mouth's front into the room, facing the room; seen from
+# the office, the view is the room's from the mouth. From the room the mouth is an opening GATE_DEEP deep, its back a
+# wall showing the pane (GATE_TEX pane): nothing passes, nothing of the office shows, USE does nothing (no special).
+# The opening is deeper than the player is wide (radius 16), so that one just come out is clear of the pane: only the
+# mouth's line is under him, and it blocks nothing.
+GATE = ((TRIALS[2], -7296), (TRIALS[2], -7360))  # its mouth, north end first (out east, into the wall)
+GATE_ID = 150 + LINE_B                           # 152
+GATE_DEEP = 24
+GATE_LIGHT = 176
+# Its look, the plain service gate (Vadim's pick of three, 2026-11-30): a steel frame GATE_JAMB a side, the opening
+# lined with steel, the six lamps as studs along the lintel (the row's sites in its order and their colours, the
+# theatre's alone lit), an enamel plate beside it with an arrow coming out of a doorway into the room (PLATE_AT).
+GATE_JAMB = 8
+GATE_TEX = dict(pane="AJ6QGP", over="AJ6QGO", left="AJ6QGL", right="AJ6QGR", side="AJ6QGW", flat="AJ6QGC",
+                plate="AJ6QGA")
+PLATE_AT = ((TRIALS[2], -7280), (TRIALS[2], -7248))   # the plate's piece of wall beside the gate (north of it)
 LIT_A = 232                                      # portal A's recess (the others 176 as ajarmap's; the dark ones DARK_BAY)
 DARK_BAY = 112
 # the rack of leaves waiting to go out, on a timber plinth behind a brass rail along the south wall: scenery (sprites)
@@ -181,8 +201,6 @@ def emblem_tex(k):
     """The wall over the k-th doorway of the row (its plate) and its jambs: AJ6QE<k>, AJ6QJ<k>L, AJ6QJ<k>R."""
     return f"AJ6QE{k}", f"AJ6QJ{k}L", f"AJ6QJ{k}R"
 
-
-EMBLEM_B = "AJ6QEB"                  # over portal B's end (the masks, lit), higher: its sill
 
 
 def T(p):
@@ -440,10 +458,7 @@ def trials_room(lv):
         for p, q, tex in (((x1 - JAMB, ROW_Y), a, left), (b, (x2 + JAMB, ROW_Y), right)):
             then.cut(p, q)
             then.line(p, q, mid=tex)
-    # portal B's end, in the east wall, over its sill (one way: from the office room)
-    (b1, b2), (p1, p2) = LOBBY_B, PORTAL_B
-    ajarmap.doorway(m, LINE_B, then.P(b1), then.P(b2), (1, 0), TRIALS_SILL, T(p1), T(p2), (0, 1), 0)
-    then.line(b1, b2, upper=EMBLEM_B, dontpegtop=True)
+    arrivals_gate(lv)
     # the rack's leaves, the model's lamps and its bus, ordinary life
     for what, site, x, angle in LEAVES_ON_RACK:
         then.thing(x, -7624 + (6 if angle > 90 else 0), LEAF_T, angle=angle, args=(PROPS[what],))
@@ -462,6 +477,29 @@ def trials_room(lv):
     then.line(p, q, mid=TEX["board"])
 
 
+def arrivals_gate(lv):
+    """Portal B, one way: the office's end a line portal to the gate's mouth (which has none of its own); the gate in
+    the trials room's east wall, its pane at the back; its steel frame and the plate beside it."""
+    m, then = lv.m, lv.t.then
+    g = GATE_TEX
+    # the office's end, as the doorway's far end was (ajarmap.recess: its opening, the stub behind the portal line),
+    # with no blank face on its portal line: it is never shut, nothing hangs there
+    p1, p2 = T(PORTAL_B[0]), T(PORTAL_B[1])
+    ajarmap.recess(m, p1, p2, (0, 1), 0, 250 + LINE_B, GATE_ID, arch="far")
+    m.line((p1[0], p1[1] + ajarmap.DEPTH), (p2[0], p2[1] + ajarmap.DEPTH), mid=None)
+    # the gate: its opening, the pane at its back (a wall), the mouth the arrival (no portal, no special, not blocking)
+    (gx, gn), (_, gs) = GATE
+    side = dict(wall=g["side"], ftex=g["flat"], ctex=g["flat"], light=GATE_LIGHT)
+    then.room((gx, gs, gx + GATE_DEEP, gn), floor=0, ceil=ajarmap.DOOR_H, **side)
+    then.line((gx + GATE_DEEP, gn), (gx + GATE_DEEP, gs), mid=g["pane"])
+    then.line((gx, gn), (gx, gs), id=GATE_ID, upper=g["over"], dontpegtop=True)
+    # the steel frame's face either side, on the room's east wall; the plate beside it
+    for p, q, tex in (((gx, gn + GATE_JAMB), (gx, gn), g["left"]), ((gx, gs), (gx, gs - GATE_JAMB), g["right"]),
+                      (PLATE_AT[0], PLATE_AT[1], g["plate"])):
+        then.cut(p, q)
+        then.line(p, q, mid=tex)
+
+
 def measure(lv):
     a, b = lv.theatre_sectors
     xs = [p[0] for poly in lv.m.polys[a:b] for p in poly]
@@ -471,9 +509,9 @@ def measure(lv):
             f"porter's door, the turnstile, the trials room and the key board; one frame, "
             + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); the "
             f"trials room's row of {len(SITES)} test doorways (" + ", ".join(f"{s} {m} {st}" for s, m, st in SITES)
-            + f"), portal A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high, portal B "
-            f"{150 + LINE_B}/{250 + LINE_B} from the office room to the trials room over one {TRIALS_SILL} high (each one "
-            f"way); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
+            + f"), portal A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high (one way), "
+            f"portal B a line portal {250 + LINE_B} of the office room's alone onto the arrivals gate's mouth {GATE_ID} "
+            f"(one way: a pane {GATE_DEEP} behind it); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
             f"turnstile; the booth's door shut for good; the machine hall's key on the crew's toolbox in the booth; "
             f"nothing nailed up, no sign"]
 

@@ -160,6 +160,8 @@ class AjarShutter : Actor
 	void Key(int tics) { keyed = tics; }
 	// wholly as held: a shutter fully open, a screen fully shut
 	bool Worked() { return Screen() ? IsShut() : IsOpen(); }
+	// open wanted now (pdox.zs: the credit gate and the way on have their own)
+	virtual bool Wants() { return Held() != Screen(); }
 
 	bool Pressed()
 	{
@@ -227,7 +229,7 @@ class AjarShutter : Actor
 			// the last three seconds: a beep each second (the press's warning)
 			if (keyed > 0 && keyed <= 105 && keyed % 35 == 0) A_StartSound("switches/exitbutn", CHAN_VOICE);
 		}
-		bool w = Held() != Screen();            // want it open: a shutter held, a screen not
+		bool w = Wants();                       // want it open: a shutter held, a screen not
 		if (w != want)
 		{
 			want = w;
