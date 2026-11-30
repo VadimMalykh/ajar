@@ -13,6 +13,15 @@ drop). Every frame of a puzzle takes its own door and no other.
    leaning, its plate 352 from the mouth. Hang it, stand on the plate, out by
    the time door; the next go walks through while the earlier self holds it.
    VIOLET's far side is in room 2.
+   The level's own secret, "the glass shows later", is here too: a mirror on
+   the east wall shows an ORANGE leaf leaning behind one who looks at it,
+   which the room seen directly does not show. A second sprung frame, FO, in
+   the south wall takes it (and only it), with a plate of its own, PO; the
+   Pair's other leaf hangs in the frame of a cache 96 up east of the hall (the
+   level's one secret sector: a megasphere, rockets, cells), left by a hole
+   in the hall's east wall, a drop. So the secret takes three goes: one on
+   PO, the next takes the leaf where the glass shows it, hangs it in FO and
+   goes in while that earlier self holds PO; the room's own two as before.
 2. Two keys (a room of goes). A gallery and a pit 96 below it. Frame A on
    the gallery and frame B in the pit join the TEAL Pair only if both leaves
    are hung within two seconds (clock lamps), and they are 1850 apart on
@@ -52,7 +61,7 @@ import sys
 
 import ajarmap
 import ajartime
-from ajarmap import RED, BLUE, GREEN, YELLOW, VIOLET, PINK, TEAL, HOME, HOME2, far_id
+from ajarmap import RED, BLUE, GREEN, YELLOW, VIOLET, PINK, TEAL, ORANGE, HOME, HOME2, far_id
 from ajartime import walk
 from udmf import Map, rect
 
@@ -106,10 +115,13 @@ JOIN = 70 * 23.6        # two seconds at the fastest run (strafing): how far apa
 # not end the room.
 FIRST = len(m.polys)
 F1 = 101
+FO, FC = 102, 103       # the secret's sprung frame in the hall (ORANGE only), the cache's frame
+CACHE = (656, 336, 896, 576)    # the secret's cache, 96 up, east of the hall off its north-east corner
+CF = 96
 m.sector(rect(0, 0, 640, 512), ceil=192, light=200, color=ROOM)
 m.sector(rect(224, -192, 416, 0), ceil=160, light=190, color=ROOM)
 m.thing(320, -120, 1, angle=90)
-ajartime.zone(m, 1, 0, 0, -192, 640, 512, grow=72, goes=True)
+ajartime.zone(m, 1, 0, 0, -192, CACHE[2], 512, grow=72, goes=True)       # one zone: the hall, the nook, the cache
 ajartime.hall_door(m, 1, 1, (0, 96), (0, 160), (-1, 0), 0, color=ROOM)
 m.sector(rect(-400, 32, -208, 224), ceil=160, light=210, color=BOX)
 ajartime.box_door(m, 1, 1, (-208, 96), (-208, 160), (1, 0), 0, color=BOX)
@@ -129,9 +141,40 @@ case((384, 512), (576, 512), (0, 1), 0, [(520, 622, "frame", VIOLET, 270), (520,
                                        (512, 600, "walking", 0, 90), (512, 600, "go", 2, 0),
                                        (430, 556, "plate", 0, 0), (430, 556, "me", 0, 35), (430, 556, "go", 1, 0)],
      color=ROOM)
-REGIONS[1] = ajartime.on_foot("room 1", {"hall": (0, -192, 640, 512), "box": (-400, 32, -208, 224)},
-                              [("box", "hall")], {"hall": [(4, 128)], "box": [(-212, 128)]})
-ajartime.covers(m, "room 1", FIRST, REGIONS[1], zone=(-72, -264, 712, 584), exempt=CASES)
+# the level's own secret, "the glass shows later" (PLAN.md, "MAP32: the level's own secret"; the lab: MIR room 4).
+# A mirror on the hall's east wall. The ORANGE Pair: leaf a leans in the hall's west half, behind one who looks at
+# the mirror, and only the glass shows it until it is taken; leaf b hangs from the start in FC, the cache's frame.
+# FO, a sprung frame in the south wall east of the nook, takes an ORANGE leaf only (inlaid, as F1); its plate PO.
+# The cache: 96 up, east of the hall off its north-east corner, part of the room (the zone above), the level's one
+# secret sector; an ordinary megasphere (had once: a room of goes puts no pick-up back), a box of rockets, a cell
+# pack; a hole 64 wide in the hall's east wall north of the mirror, from the cache's floor up, a drop of 96 back.
+# So three goes: one on PO and out by the time door; the next takes the leaf where the glass shows it, hangs it in
+# FO while that earlier self holds PO, and goes in; and the room's own two, in any order with these.
+MIRROR1 = ((640, 64), (640, 384))
+m.cut(*MIRROR1)
+m.line(*MIRROR1, special=182)       # Line_Mirror (map_mirror.mirror): one-sided, the hall its front
+HOLE1 = (432, 496)
+assert MIRROR1[1][1] < HOLE1[0] and HOLE1[1] - HOLE1[0] == 64 and CACHE[1] < HOLE1[0] and HOLE1[1] < min(CACHE[3], 512)
+m.sector(rect(*CACHE), floor=CF, ceil=CF + 128, light=190, color=ROOM, special=1024)      # the level's one secret
+m.sector(rect(640, HOLE1[0], CACHE[0], HOLE1[1]), floor=CF, ceil=CF + 96, light=150, wall="AJXA", ftex="AJTRIMF",
+         ctex="AJTRIMF")
+ajarmap.recess(m, (480, 0), (544, 0), (0, -1), 0, FO, FC, home=ORANGE, only=3, trim=inlaid(ORANGE), color=ROOM)
+ajarmap.recess(m, (CACHE[2], 424), (CACHE[2], 488), (1, 0), CF, FC, FO, home=ORANGE, only=3, trim=inlaid(ORANGE),
+               color=ROOM)
+PO = (256, 288)
+ajartime.plate(m, *PO, FO)
+assert walk(PO, (512, 0)) >= 300 and walk(PO, P1) >= 96, (walk(PO, (512, 0)), walk(PO, P1))
+LEAF1 = (112, 368)      # facing the mirror: clear of the time door, P1, F1's mouth and the nook's
+ajarmap.pair(m, ORANGE, LEAF1 + (0,), (880, 456, 180, FC), unseen=0)
+assert all(walk(LEAF1, p) >= 160 for p in ((0, 128), P1, PO, (192, 512), (320, 0)))
+MEGA1 = (848, 456)      # on the way in from FC
+spots(83, MEGA1)        # an ordinary megasphere
+spots(2046, (800, 384))
+spots(17, (800, 528))
+REGIONS[1] = ajartime.on_foot("room 1", {"hall": (0, -192, 640, 512), "box": (-400, 32, -208, 224), "cache": CACHE},
+                              [("box", "hall"), ("cache", "hall")],      # (the hall to the cache: the Pair, held)
+                              {"hall": [(4, 128)], "box": [(-212, 128)]})
+ajartime.covers(m, "room 1", FIRST, REGIONS[1], zone=(-72, -264, CACHE[2] + 72, 584), exempt=CASES)
 
 # === 2. two keys: a room of goes =============================================
 # A gallery (floor 0) and, east of it, a pit (floor -96): the gallery's east

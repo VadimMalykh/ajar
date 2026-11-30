@@ -2630,6 +2630,7 @@ class AjarTimeHandler : EventHandler
 		if (mode == 8 && level.mapname ~== "MAP32") KeyScript(PlayerPawn(mo));       // map32.zs: room 4's key levers
 		if (mode == 9 && level.mapname ~== "MAP32") GhostShotScript(PlayerPawn(mo));     // map32.zs: room 3, an earlier self's shots wake nobody
 		if (mode == 10 && level.mapname ~== "MAP32") Wind32FightScript(PlayerPawn(mo));      // map32.zs: winding the fights of goes
+		if (mode == 11 && level.mapname ~== "MAP32") GlassSecretScript(PlayerPawn(mo));      // map32.zs: room 1's own secret
 		if (mode == 20 && level.mapname ~== "MAP32") FightDemo(PlayerPawn(mo));     // fightdemo.zs: room 3 played by itself
 		if (mode == 3 && level.mapname ~== "MAP31") SecretScript(PlayerPawn(mo));
 		if (mode == 5 && level.mapname ~== "MAP31") OverScript(PlayerPawn(mo));
