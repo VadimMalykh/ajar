@@ -912,10 +912,10 @@ class OpenDoorTest : EventHandler
 		// YELLOW's trip to the theatre (2026-11-30, theatre25.zs; after the yards'; THEATRE_V the first): THEN but the
 		// hall's door; the theatre is MAP03 + (10240, 0), so x here is MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with
 		// YELLOW hung in the booth's frame (it stays there)
-		-256, -7100, 270, 0, 1,      // the lodge: the loans book (the key, the masks, YELLOW's leaf)
+		-256, -7040, 270, -6, 1,     // the lodge: the loans book (the key, the masks, YELLOW's leaf)
 		-336, -7200, 0, 0, 1,        // the lodge: the porter's door, its plate, the turnstile; the lobby, the foyer beyond
 		-336, -7200, 0, 0, 6,        // the same wall NOW: the door boarded up (untaken, taken)
-		100, -7140, 242, 0, 1,       // the goods lobby: YELLOW under its plate, the turnstile
+		60, -7120, 262, 0, 1,        // the goods lobby: YELLOW under its plate, the turnstile
 		4000, 1360, 90, 0, 1,        // the foyer: the porter's door's end, INSTITUTE. PORTER'S LODGE.
 		3990, 1610, 292, 0, 1,       // the foyer from the porter's door: the way-sign over the way into the stalls
 		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, its sign
@@ -930,7 +930,7 @@ class OpenDoorTest : EventHandler
 		// last, mask THEATRE_HUNG: the key on its board and YELLOW hung in the booth's frame (they stay)
 		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung, the key on its board
 		3872, 560, 90, 0, 2048,      // the gods: YELLOW's far side open
-		3716, 528, 180, 0, 2048,     // the gods: the booth's door, its window, the key seen on its board
+		3800, 552, 180, 0, 2048,     // the gods: the booth's door, its window, the key seen on its board
 		340, 1680, 62, 0, 2048       // the passage THEN: the signal panel, the key's lamp green
 	};
 	const THEN_SHUT = 1024;

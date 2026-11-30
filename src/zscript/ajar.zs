@@ -4262,12 +4262,12 @@ class AjarStatusBar : BaseStatusBar
 	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the theatre's key (theatre25.zs)
 	static clearscope string KeyIcons(Actor mo)
 	{
-		string out = "";
-		if (!mo) return out;
+		string icons = "";
+		if (!mo) return icons;
 		for (int k = 4; k >= 1; k--)
-			if (mo.FindInventory(String.Format("AjarKey%d", k))) out = out .. String.Format("AJKI%d ", k);
-		if (mo.FindInventory("AjarTheatreKey")) out = out .. "AJKI3 ";
-		return out;
+			if (mo.FindInventory(String.Format("AjarKey%d", k))) icons = icons .. String.Format("AJKI%d ", k);
+		if (mo.FindInventory("AjarTheatreKey")) icons = icons .. "AJKI3 ";
+		return icons;
 	}
 
 	override void Init()

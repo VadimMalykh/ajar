@@ -107,8 +107,9 @@ own; no board was promised.
 
 - **Open, not owed yet: "a second half in after".** MAP26 starts in the future ("the ten levels, in outline"),
   so this is MAP26's unless Vadim wants it in 25.
-- **C: the theatre's cut rooms** (part A's theatre is MAP03 without the circle, the stage, the bar, the
-  cloakroom). Proposed: leave; the trip needs the foyer, the stalls and the gods.
+- **C: the theatre's cut rooms** (the theatre THEN is MAP03 without the circle, the bar, the cloakroom; the stage
+  and the flies are in since 2026-11-30, "MAP25: the porter's door and the stage", but not the backstage corridor's
+  opening, GREEN's far side or the nook). Proposed: leave; the trip needs the foyer, the stalls, the stage and the gods.
 - Second version (2026-11-30): not played by hand.
 
 ### MAP32 "Double Shift"
@@ -24719,6 +24720,7 @@ plan says so. Each is a small thing in an early map and its answer in part III. 
 task `leak-lab` until it merges): YELLOW's debt is the first of the loans. The ledger at the brass door has "a
 door in the theatre's booth" on it; the player takes line 6 to the theatre THEN, with the gods and the booth,
 hangs YELLOW in the booth's frame and has to leave it. Built with the loans, after the first playable version.
+Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03), and YELLOW the way to keep it.
 
 **There already, waiting for an answer.**
 - MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
@@ -26651,6 +26653,9 @@ lab untouched). Not done: played by hand; the tour (MODE=5) not shot again.
 
 ## MAP25, second version, part A: YELLOW's trip to the theatre (2026-11-30)
 
+(Since 2026-11-30 line 6, the bus and the forecourts are gone: the way is the porter's door, and the debt is MAP03's
+key, YELLOW the way to keep it: "MAP25: the porter's door and the stage", at the end.)
+
 Task `map25-theatre` (Claude on Opus, a worker of the Fable session), as the session decided it. Part B (the machine
 hall, the ledger at the brass frame) is built beside it, on `map25-machine`.
 
@@ -26887,6 +26892,9 @@ owed" are seen in no check yet.
 
 ## MAP25, second version: the two parts joined (2026-11-30)
 
+(Since 2026-11-30 the theatre's debt is the key, left in the booth with YELLOW hung there: "MAP25: the porter's door
+and the stage", at the end.)
+
 Task `map25-v2` (Claude on Opus, a worker of the Fable session): part A (`map25-theatre`, YELLOW's trip to the
 theatre THEN) and part B (`map25-machine`, the experiment and the ledger at the brass frame) merged into one branch,
 the glue made real, the model and the walkthrough joined.
@@ -26960,3 +26968,78 @@ levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25. MOD
 shots (looked at: 199 YELLOW in the booth, 202..211 the machine hall, 204 THEN's doors open from the passage);
 MODE=11 "theatre's views over: 188 to 201", 28 shots. MAP03's and MAP21's maps and map03.zs, map21.zs in the package
 byte for byte main's. Not done: played by hand.
+
+## MAP25: the porter's door and the stage (2026-11-30)
+
+Task `map25-porter` (Claude on Opus, a worker of the Fable session), as the session decided it, with two additions
+the same day (the key's story, and words not the only clue).
+
+**Why.** Vadim, of the forecourt and the bus: "absolutely no, looks terrible". Of the theatre's dead end at the
+pit: "That is also unrealistic. There should be a stage, right? Let's build a different way out too". Of three ways
+offered (the porter's door, a service tunnel, the street at night after a look board) he chose the porter's door.
+Then, of the trip: "Now it looks like I just got there without any reason, just to hang that yellow door where it
+should be. Maybe I can go there with yellow door already (from outside)? Some reason I need to go there with yellow
+door?" Of the reasons offered (a key, a machine part) he chose "key". And: "not every user reads those messages, so
+they should help, but they can't be the only clue."
+
+**The story.** In MAP03 every player takes key 3 from the bolted lighting booth. What is taken NOW is owed to THEN:
+the player has had that key in a pocket ever since. MAP25 starts with it held (`AjarTheatreKey`, shown on the HUD
+beside the room keys, drawn as MAP03's key 3, AJKI3; it opens no lock), and the line "In your pocket: a key from
+the theatre's lighting booth. You never gave it back." once the level's first words are over. The key goes back
+where it was found, behind a door: on the booth's key board THEN. Left there, the booth would stay bolted from
+inside with nobody able to get in for it forty years on, unless a door hangs in there: YELLOW, which therefore goes
+with the bearer and hangs in the booth's frame 145. **Paid** (`AjarTheatre.Paid()`, which
+`AjarLedger.TheatrePaid()` asks) = the key on the board AND YELLOW in 145. The key stays on the board for good;
+YELLOW taken down again owes the debt again (THEN's machine-hall doors shut again before the experiment), hung
+again pays it. `YellowHung()` stays as it was. The ledger's line: "the key, to the Theatre's lighting booth".
+
+**Removed.** Line 6 whole: both forecourts, the strips, the buses, the stop plate, the bus plate, the hall's front
+door THEN (its south wall is whole again), the nailed door NOW (AJ6TF0/1 and its lv.notes), the theatre's front
+door and its docket (AJ6TD); the curtain over the pit's east wall, its opening and the lighting man's stair. Unused
+art went with them.
+
+**Built at the Institute** (NOW's coordinates; THEN is + (6144, 0)). THEN only: the porter's door, a fixed
+service doorway 64 wide in the lodge's east wall, x -160..-144, y -7232..-7168 (16 deep, ceiling 128, trim), its
+plate north of it (x -160, y -7168..-7104: masks, THEATRE. DELIVERIES., a door struck through); the turnstile's
+strip x -144..-80, the turnstile on x -80 (rails, two striped pedestals, the gap y -7224..-7176, 48: a squeeze,
+empty hands only, dressed as a rail gate); the goods lobby x -80..144, y -7312..-7104, ceiling 160, no sky; YELLOW
+leans there at (96, -7268) by its plate (x 0..64 on the south wall: masks and YELLOW's diamond, THE THEATRE DOOR.
+OPENS ON THE GALLERY.); the doorway (ajarmap.doorway, line ids 151/251) from the lobby's east wall x 144, y
+-7232..-7168 to the foyer. The loans book in the lodge (x -352..-160 on y -7248, 192 wide): LOANS. ONE KEY: THE
+THEATRE, LIGHTING BOOTH. TAKEN. TO BE LEFT WHERE IT WAS FOUND, BEHIND A DOOR. THE YELLOW DOOR GOES WITH THE
+BEARER. BY THE PORTER'S DOOR.; its right page the key, an arrow, the masks, YELLOW's leaf with its diamond. NOW the
+same wall shows a boarded door 64 wide (AJ6TN; Doom's wall when the lodge is taken). The signal panel THEN on the
+passage's east wall by the machine hall's doors (x 416, y 1824..1856): two lamps over the key and the clocked
+door, red while owed, green when paid (the key's lamp green on Paid(), red again with YELLOW down). The brass
+frame's LOANS plate NOW carries the same two pictures (the key, the clocked door) for its two lines.
+
+**Built in the theatre** (MAP03's coordinates; MAP25's are + (10240, 0)). The porter's door's end in the foyer's
+north wall, y 1680, x -128..-64 (the brief's first choice x -416..-352 is MAP03's sofa, x -480..-352, y
+1616..1680), its plate INSTITUTE. PORTER'S LODGE. with an arrow east of it (x -64..0). The stage: MAP03's sectors
+(the stage 168-169, its lips 170-171, the flies 254 at 288 with their railings, the gap x 1408..1536 a drop onto
+the stage) excerpted with the front of house; the room under the stage and the grate shut (sectors 172 and 177:
+the stage's floor at 64, its boards); the pit split into halves either side of the aisle's line, each left by the
+rehearsal treads y 416..480, x 1024..1152 at 16, 32, 48, 64 (wood, the house's ceiling), which lead onto the
+stage. Left out: the backstage corridor's opening, GREEN's far side, the nook. The wing stair: an opening 64 wide
+in the stage's east wall x 1792, y 448..512 (16 deep, ceiling 192), the foot x 1808..1872, y 448..512, 14 steps
+of 16 south to the head x 1792..1872, y -64..0 at the flies' 288 (headroom 192 up the shaft, the head's ceiling
+448), the stair look, light 150..155; the ghost light (MAP03's standing lamp) at (1472, 320). In the booth: the
+key board on its west wall (x -720, y 512..576: a dark panel, one hook, the key's outline painted; USE with the key
+hangs it there, the picture with the key on it), seen from the gods through the window (the tour's view 206);
+frame 145 wears YELLOW's mark (a plate with the yellow diamond and an arrow, x -720, y 352..416); 141 and 144 have
+none. The bridge, the landing, the catwalk, the drop, the booth's door, the frames, YELLOW's far side, the watcher:
+as part A built them.
+
+**The way-signs** (the HUD's key and an arrow, one picture everywhere): over the way from the foyer into the stalls
+(MAP03's line, x 64..192, y 1024, its upper: no plain new line can carry it there), on the stage's front by the
+treads, over the wing opening, on the stair head's south wall, on the catwalk's end wall seen from the landing, over
+the drop into the booth (arrow down). The book's page, the two plates, the board, the mark and the panel make the
+rest of the trail.
+
+**The words.** The turnstile from the lodge with a door in hand: "No doors through the turnstile. The <colour>
+door would have to stay behind."; from the lobby with YELLOW: "The YELLOW door goes to the theatre, not to the
+Institute." The hook: with the key "The key hangs where you will find it."; without it "A hook for a key.". The
+watcher, each once: the key left and the player out by the booth's door, shut, YELLOW not in 145: "The booth is
+bolted from inside. Nobody will ever get in for the key. / Unless a door hangs in there."; YELLOW in 145 without the
+key: "The YELLOW door hangs in the lighting booth. / The key is still in your pocket."; first paid: "The key is in
+the booth, and the YELLOW door is the only way in. / Forty years from now you will come for it."

@@ -39,11 +39,11 @@ class AjarTheatre : Actor
 	static const string PANEL_TEX[] = { "AJ6TL0", "AJ6TL1", "AJ6TL2", "AJ6TL3" };
 	const START_SAID = "In your pocket: a key from the theatre's lighting booth.\nYou never gave it back.";
 	const HOOKED_SAID = "The key hangs where you will find it.";
-	bool paid, given, hungSaid, boltSaid, startSaid;
+	bool paidSaid, given, hungSaid, boltSaid, startDone;
 	int seenAt, hungAt;
 	string lastSaid;            // (the watcher) what the handler said last, and when it changed
 	int lastSaidAt;
-	bool hooked;                // (the hook) the key hangs on it, for good
+	bool keyLeft;               // (the hook) the key hangs on it, for good
 	int panelShown;
 
 	Default
@@ -86,13 +86,13 @@ class AjarTheatre : Actor
 	}
 
 	// The key hangs on the booth's key board.
-	static bool Hooked() { let k = Of(2); return k && k.hooked; }
+	static bool Hooked() { let k = Of(2); return k && k.keyLeft; }
 
 	// The debt is paid: the key on the board, YELLOW in the booth's frame (the only way in, forty years on).
 	static bool Paid() { return Hooked() && YellowHung(); }
 
-	static bool Said() { let w = Of(0); return w && w.paid; }
-	static bool StartSaid() { let w = Of(0); return w && w.startSaid; }
+	static bool Said() { let w = Of(0); return w && w.paidSaid; }
+	static bool StartSaid() { let w = Of(0); return w && w.startDone; }
 	// the signal panel's picture now (AJ6TL0..3: bit 0 the key's lamp green, bit 1 the clocked door's)
 	static string PanelTex()
 	{
@@ -109,13 +109,13 @@ class AjarTheatre : Actor
 		AjarFrame f = h ? h.FindFrame(BOOTH) : null;
 		if (h && y && f && !f.door && !y.frame) h.Hang(y, f);
 		let k = Of(2);
-		if (k && !k.hooked) k.Hook(players[consoleplayer].mo, false);
+		if (k && !k.keyLeft) k.Hook(players[consoleplayer].mo, false);
 	}
 
 	// the hook: the key left there, its picture with the key on it
 	void Hook(Actor mo, bool say)
 	{
-		hooked = true;
+		keyLeft = true;
 		if (mo) mo.TakeInventory("AjarTheatreKey", 1);
 		let it = level.CreateLineIdIterator(args[1]);
 		int i;
@@ -159,7 +159,7 @@ class AjarTheatre : Actor
 		if (!given) { given = true; if (!Hooked() && !mo.FindInventory("AjarTheatreKey")) mo.GiveInventory("AjarTheatreKey", 1); }
 		// at the start, once nothing else has been said for three seconds (the handler's first words, a test's)
 		if (h.said != lastSaid) { lastSaid = h.said; lastSaidAt = level.maptime; }
-		if (!startSaid && level.maptime - lastSaidAt >= 105) { startSaid = true; if (!Hooked()) h.Say(START_SAID); }
+		if (!startDone && level.maptime - lastSaidAt >= 105) { startDone = true; if (!Hooked()) h.Say(START_SAID); }
 		TurnstileTick();
 		if (level.maptime % 5) return;
 		// the signal panel by the machine hall's doors THEN: the key's lamp, the clocked door's
@@ -186,11 +186,11 @@ class AjarTheatre : Actor
 		}
 		else hungAt = 0;
 		// first paid
-		if (paid) return;
+		if (paidSaid) return;
 		if (!Paid()) { seenAt = 0; return; }
 		if (!seenAt) { seenAt = level.maptime; return; }
 		if (level.maptime - seenAt < 35) return;           // (after what hanging or hooking it says)
-		paid = true;
+		paidSaid = true;
 		h.Say("The key is in the booth, and the YELLOW door is the only way in.\nForty years from now you will come for it.");
 	}
 
@@ -205,7 +205,7 @@ class AjarTheatre : Actor
 		let h = Handler();
 		if (args[0] == 2)                                   // the key board's hook
 		{
-			if (hooked) { if (h) h.Say(HOOKED_SAID); return; }
+			if (keyLeft) { if (h) h.Say(HOOKED_SAID); return; }
 			if (activator && activator.FindInventory("AjarTheatreKey")) Hook(activator, true);
 			else if (h) h.Say("A hook for a key.");
 			return;
@@ -303,7 +303,7 @@ class AjarTheatreTrip play
 		{
 			t.Keys();
 			t.Check("thThroughTheTurnstile", t.InThen(mo) && mo.pos.x > OFF - 64 && mo.pos.x < OFF + 144 && !t.h.carried && HasKey(mo), t.Where(mo));
-			t.Pose(mo, OFF + 32, -7220, 270);
+			t.Pose(mo, OFF + 96, -7220, 270);
 			y.Used(mo);
 		}
 		if (t.At()) t.Check("thCarryingYellow", t.h.carried == y, t.Said());
