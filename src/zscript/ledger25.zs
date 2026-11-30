@@ -4,17 +4,12 @@
 // (20251, what the hall's doors say). Nothing here acts in a level without an AjarLedger: AjarHandler.UseFrame asks
 // AjarLedger.Refuses first, and AjarAmbush cause 68 waits for AjarLedger.Arrived (ajar.zs), both false without one.
 //
-// The ledger: what the player borrowed and owes back before the way out takes BLUE.
-//   debt 1  the key, to the Theatre's lighting booth (MAP03's key 3, held from the start): paid while the key hangs
-//           on the booth's key board and the YELLOW door in its frame, the only way in (theatre25.zs AjarTheatre.Paid;
-//           PLAN.md "MAP25: the porter's door and the stage"); YELLOW taken down again (the booth is got back into
-//           through its far side in the gods), it is owed again until YELLOW hangs there again;
-//   debt 2  the clocked door, to the machine: paid once it hangs in the machine's frame (150 NOW, 170 THEN), where
-//           it stays for good ("The machine holds it.").
-// While anything is owed the brass frame (117) does not take BLUE and says what is ("Still owed: ..."). The hall's
-// doors THEN (GATE_TAG) are shut while debt 1 is unpaid and the experiment not run ("No experiment while a loan is
-// out."), and open while it is paid; once the experiment is run they stay open (GateWanted: else, YELLOW taken down
-// after it, the hall THEN would be a dead end behind the clocked door in the machine; the model: puzzle25 State.gate).
+// The ledger: what the player borrowed and owes back before the way out takes BLUE: the clocked door, to the machine:
+// paid once it hangs in the machine's frame (150 NOW, 170 THEN), where it stays for good ("The machine holds it.").
+// While it is owed the brass frame (117) does not take BLUE and says so ("Still owed: ..."). The hall's doors THEN
+// (GATE_TAG) are locked with a plain key lock (PLAN.md "MAP25: the theatre without notices"): USE without the machine
+// hall's key (theatre25.zs AjarHallKey, which lies on the theatre's stage), "Locked. The plate shows the
+// machine hall's key."; with it they open, for good (the model: puzzle25 State.gate).
 // The clocked door hung in the machine runs it (MAP21's way: the hall THEN brightens, its sound) and says so; the
 // first time the player stands in the hall NOW the last fight comes (its AjarAmbush things, cause 68).
 class AjarLedger : Actor
@@ -30,8 +25,9 @@ class AjarLedger : Actor
 	// the hall NOW (map_opendoor_machine: O and SIZE)
 	const HX0 = 640; const HY0 = 1408; const HX1 = 1664; const HY1 = 2176;
 	const EXPERIMENT = "EXPERIMENT 1.\nThe clocked door opens onto this very frame,\nforty years after.";
+	const LOCKED = "Locked. The plate shows the machine hall's key.";
 
-	bool held;                         // debt 2 paid: the clocked door is the machine's
+	bool held;                         // nothing owed: the clocked door is the machine's
 	bool stoodIn;                      // the player has stood in the hall NOW (the fight comes)
 	bool gateOpen;
 	int heldAt, arrivedAt, gateAt;
@@ -40,26 +36,29 @@ class AjarLedger : Actor
 
 	static AjarLedger Get() { return AjarLedger(ThinkerIterator.Create("AjarLedger").Next()); }
 
-	// debt 1: the theatre's key (theatre25.zs): paid while it hangs in the lighting booth and YELLOW in its frame 145
-	static bool TheatrePaid() { return AjarTheatre.Paid(); }
-
-	// the hall's doors THEN: open while the theatre's loan is paid, and for good once the experiment is run
-	static bool GateWanted() { let l = Get(); return TheatrePaid() || (l && l.held); }
-
 	static int Owed()
 	{
 		let l = Get();
 		if (!l) return 0;
-		return (TheatrePaid() ? 0 : 1) + (l.held ? 0 : 1);
+		return l.held ? 0 : 1;
 	}
 
 	static string OwedText()
 	{
 		let l = Get();
 		string s = "Still owed:";
-		if (!TheatrePaid()) s = s .. "\nthe key, to the Theatre's lighting booth";
 		if (l && !l.held) s = s .. "\nthe clocked door, to the machine";
 		return s;
+	}
+
+	// the hall's doors THEN: opened with the machine hall's key (AjarLedgerSay 2), for good
+	static bool GateUnlocked() { let l = Get(); return l && l.gateOpen; }
+	void OpenGate()
+	{
+		if (gateOpen) return;
+		gateOpen = true;
+		gateAt = level.maptime;
+		S_StartSound("doors/dr1_open", CHAN_AUTO, CHANF_UI, 0.8, ATTN_NONE);
 	}
 
 	static bool Arrived() { let l = Get(); return l && l.stoodIn; }
@@ -134,32 +133,24 @@ class AjarLedger : Actor
 				break;
 			}
 		}
-		// THEN's doors: open while the theatre's loan is paid (at once if it is at the start) or the experiment is
-		// run; shut again (Doom's door's way down, no crushing) if YELLOW is taken down before it
-		bool want = GateWanted();
-		if (want != gateOpen)
-		{
-			gateOpen = want;
-			gateAt = level.maptime;
-			if (level.maptime > 2 && want) S_StartSound("doors/dr1_open", CHAN_AUTO, CHANF_UI, 0.8, ATTN_NONE);
-			else if (level.maptime > 2) S_StartSound("doors/dr1_clos", CHAN_AUTO, CHANF_UI, 0.8, ATTN_NONE);
-		}
+		// THEN's doors: up once unlocked (Doom's door's way), and they stay up
+		if (!gateOpen) return;
 		let si = level.CreateSectorTagIterator(GATE_TAG);
 		int s;
 		while ((s = si.Next()) >= 0)
 		{
 			Sector sec = level.sectors[s];
 			double fz = sec.floorplane.ZAtPoint(sec.centerspot), cz = sec.ceilingplane.ZAtPoint(sec.centerspot);
-			double goal = gateOpen ? fz + GATE_UP : fz;
+			double goal = fz + GATE_UP;
 			if (abs(cz - goal) < 0.01) continue;
-			sec.MoveCeiling(gateAt <= 2 ? 256 : 4, sec.ceilingplane.PointToDist(sec.centerspot, goal), -1, gateOpen ? 1 : -1, false);
+			sec.MoveCeiling(4, sec.ceilingplane.PointToDist(sec.centerspot, goal), -1, 1, false);
 		}
 	}
 }
 
-// What the hall's doors say, by USE: args[0] 1 the door NOW from the passage while it is bolted ("Bolted on the far
-// side."), 2 the doors THEN while they are shut: the theatre's loan out, the experiment not run ("No experiment
-// while a loan is out.").
+// What the hall's doors do by USE: args[0] 1 the door NOW from the passage while it is bolted ("Bolted on the far
+// side."), 2 the doors THEN, locked: the machine hall's key opens them for good (the room keys' way: the key is kept),
+// without it "Locked. The plate shows the machine hall's key.".
 class AjarLedgerSay : Actor
 {
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
@@ -180,7 +171,12 @@ class AjarLedgerSay : Actor
 		if (!h) return;
 		string msg = "";
 		if (args[0] == 1 && BoltShut()) msg = "Bolted on the far side.";
-		if (args[0] == 2 && !AjarLedger.GateWanted()) msg = "No experiment while a loan is out.";
+		if (args[0] == 2 && !AjarLedger.GateUnlocked())
+		{
+			let l = AjarLedger.Get();
+			if (l && activator && activator.FindInventory("AjarHallKey")) { l.OpenGate(); return; }
+			msg = AjarLedger.LOCKED;
+		}
 		if (msg == "") return;
 		h.Say(msg);
 		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
@@ -255,7 +251,7 @@ extend class OpenDoorTest
 		// BLUE waits in H's frame 106 NOW (a door is put down only by hanging it)
 		if (At()) { Check("sEOwedBefore", lg && AjarLedger.Owed() == 1 && !lg.held && BoltShut() && GateOpen()); Pose(mo, -110, -568, 180); PressUse(mo); }
 		if (End(5)) { Check("sEBlueIn106", blue.frame == F(106) && !h.carried, Said()); ToThen(mo); }
-		// THEN the clocked door down from 121, along the spine THEN, through the hall's doors (the loan paid) to the machine
+		// THEN the clocked door down from 121, along the spine THEN, through the hall's doors (opened with the key) to the machine
 		if (End(30)) { Keys(); Check("sEThen", InThen(mo), Where(mo)); Pose(mo, OFF - 1552, -7408, 270); PressUse(mo); }
 		if (End(5)) { Check("sEClockedDownThen", h.carried == clocked && !F(121).door && !F(101).door, Said()); Pose(mo, OFF + 330, DOOR_Y, 0); WalkTo(OFF + 760, DOOR_Y); }
 		if (End(170)) { Check("sEThroughTheDoorsThen", InThen(mo) && mo.pos.x > OFF + 700, Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
@@ -282,7 +278,7 @@ extend class OpenDoorTest
 		let lg = AjarLedger.Get();
 		if (At())
 		{
-			Check("lgStart", lg && AjarLedger.Owed() == 2 && !lg.held && !lg.stoodIn, String.Format("owed %d", AjarLedger.Owed()));
+			Check("lgStart", lg && AjarLedger.Owed() == 1 && !lg.held && !lg.stoodIn, String.Format("owed %d", AjarLedger.Owed()));
 			Check("lgGateShutThen", !GateOpen(), String.Format("THEN's doors %.0f", CZ(OFF + 424, DOOR_Y)));
 			Check("lgBoltShut", BoltShut(), String.Format("leaf %.0f", CZ(424, DOOR_Y)));
 			Check("lgHallEmpty", !CountMonstersIn(), "monsters standing in the hall NOW");
@@ -290,30 +286,24 @@ extend class OpenDoorTest
 			PressUse(mo);
 		}
 		if (End(10)) { Check("lgBoltedFromThePassage", Said() == "Bolted on the far side." && BoltShut(), Said()); Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
-		if (End(10)) Check("lgDoorsThenRefuse", Said() == "No experiment while a loan is out." && !GateOpen(), Said());    // (the theatre's loan out)
-		// BLUE at the brass frame, DN shut THEN: refused while anything is owed, saying what: both debts
+		if (End(30)) Check("lgDoorsThenLocked", Said() == AjarLedger.LOCKED && !GateOpen() && !mo.FindInventory("AjarHallKey"), Said());
+		// BLUE at the brass frame, DN shut THEN: refused while the clocked door is owed, saying so
 		if (At()) Door(88, 0);
 		if (End(150)) { Check("lgNightUntaken", !Taken(NIGHT) && CZ(480, 2144) >= 215.5, Taking()); Pose(mo, 652, 20, 90); blue.Used(mo); }
 		if (At()) { Check("lgCarryingBlue", h.carried == blue, Said()); Pose(mo, 470, 2144, 0); PressUse(mo); }
-		if (End(10)) Check("lgBlueRefusedBoth", !blue.frame && h.carried == blue && Said() == "Still owed:\nthe key, to the Theatre's lighting booth\nthe clocked door, to the machine", Said());
-		// the theatre's loan paid by script (MODE=9 makes the trip): the key left on the booth's board, YELLOW hung in
-		// the booth's frame; THEN's doors open, the signal panel's key lamp green
-		if (At()) { Check("lgPanelBothRed", AjarTheatre.PanelTex() == "AJ6TL0", AjarTheatre.PanelTex()); AjarTheatre.TourHang(); }
-		if (End(60))
-		{
-			Check("lgLoanPaid", AjarTheatre.Paid() && AjarTheatre.Hooked() && !mo.FindInventory("AjarTheatreKey") && AjarLedger.Owed() == 1 && GateOpen()
-				&& AjarTheatre.PanelTex() == "AJ6TL1", String.Format("owed %d; THEN's doors %.0f; panel ", AjarLedger.Owed(), CZ(OFF + 424, DOOR_Y)) .. AjarTheatre.PanelTex());
-			Pose(mo, OFF + 380, DOOR_Y, 0);
-			PressUse(mo);
-		}
-		if (End(10)) Check("lgDoorsThenSayNothing", Said() != "No experiment while a loan is out." && Said().IndexOf("Forty years") >= 0, Said());   // (open, silent)
-		// BLUE again: refused while the clocked door is owed
-		if (At()) { Pose(mo, 470, 2144, 0); PressUse(mo); }
 		if (End(10))
 		{
 			Check("lgBlueRefused", !blue.frame && h.carried == blue && Said() == "Still owed:\nthe clocked door, to the machine", Said());
 			h.DropDoor(blue, mo);
 			h.carried = null;
+		}
+		// the trip by script (MODE=9 makes it): YELLOW hung in the booth's frame, the machine hall's key in hand; the
+		// doors THEN open by USE with it, and stay open
+		if (At()) { AjarTheatre.TourHang(); Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
+		if (End(60))
+		{
+			Check("lgDoorsOpenWithTheKey", AjarTheatre.YellowHung() && mo.FindInventory("AjarHallKey") && AjarLedger.Owed() == 1 && GateOpen()
+				&& Said() != AjarLedger.LOCKED, String.Format("owed %d; THEN's doors %.0f; ", AjarLedger.Owed(), CZ(OFF + 424, DOOR_Y)) .. Said());
 		}
 		// the clocked door into 101, THEN, down again, carried THEN to the machine
 		if (At()) { clocked.Used(mo); Pose(mo, -1552, -7408, 270); PressUse(mo); }
@@ -327,8 +317,7 @@ extend class OpenDoorTest
 			Check("lgNothingOwed", AjarLedger.Owed() == 0);
 			PressUse(mo);
 		}
-		if (End(10)) Check("lgPanelBothGreen", AjarTheatre.PanelTex() == "AJ6TL3", AjarTheatre.PanelTex());     // (the signal panel THEN)
-		if (End(5)) { Check("lgMachineHoldsItThen", clocked.frame == F(170) && !h.carried && Said() == "The machine holds it.", Said()); clocked.Used(mo); }
+		if (End(15)) { Check("lgMachineHoldsItThen", clocked.frame == F(170) && !h.carried && Said() == "The machine holds it.", Said()); clocked.Used(mo); }
 		if (End(5)) Check("lgNotTakenByHandThen", clocked.frame == F(170) && !h.carried, Said());
 		// through it: the hall NOW, the last fight in four waves
 		if (At()) MachineNow(mo);
@@ -365,11 +354,11 @@ extend class OpenDoorTest
 	static const double MVIEWS[] = {
 		6820, 1792, 5, 0, 0,              // the hall THEN from its doorway: quiet, nobody
 		7296, 1460, 90, -4, 0,            // the frame THEN, empty: the machine from the desk
-		6474, 1792, 0, 0, 0,              // the hall's doors THEN from the passage (the loan paid: open)
+		6474, 1792, 0, 0, 0,              // the hall's doors THEN from the passage: locked, the lock plate with the key's picture
 		330, 1792, 0, 0, 1,               // the hall's door NOW from the passage: bolted on the far side
 		600, 1792, 180, 0, 1,             // ... and from the corridor, the bolt side
 		700, 1460, 35, 0, 1,              // the hall NOW from inside: Doom's, the machine dead, nobody
-		416, 2110, 90, 0, 1,              // the LOANS plate by the brass frame (the night room untaken)
+		416, 2110, 90, 0, 1,              // the LOANS plate by the brass frame (the night room untaken): the clocked door
 		7296, 1460, 90, -4, 0,            // the frame THEN with the clocked door hung: the machine running
 		7296, 1650, 90, 0, 0,             // through the door from THEN: the hall NOW
 		1152, 1460, 90, -4, 1             // the hall NOW, the door in the machine
