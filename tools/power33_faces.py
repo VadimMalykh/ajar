@@ -200,13 +200,29 @@ def hang(S, L, ROLE):
             P0, P1 = oriented(a, b, out)
             name = L.pic("cabinet", c[2] - c[0], n=2 * k + j + 1)
             add(P0, P1, "bottom", name, c[2] - c[0])
+    panes = {min(a[1], b[1]) for a, b in S.PANES}
     for x1, y1, x2, y2 in S.BAYS:
+        if x1 == 8960 and y1 in panes:
+            continue                    # (its back is a pane onto the control room: glass, no edges)
         if x1 == 8960:
             doom_edges((9024, y1), (9024, y2), (1, 0), 32)
         elif y1 == 3392:
             doom_edges((x1, 3456), (x2, 3456), (0, 1), 32)
         else:
             doom_edges((x1, 2304), (x2, 2304), (0, -1), 32)
+
+    # === the control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end") ========
+    L.use("cable")
+    x1, y1, x2, y2 = S.CONSOLE
+    P0, P1 = oriented((x1, y1), (x1, y2), (-1, 0))          # the master switch's panel (the switch its middle)
+    add(P0, P1, "mid", L.wall("T3"), y2 - y1)
+    NOTES.append(f"the master switch's panel: {L.wall('T3')} on {P0}-{P1}")
+    P0, P1 = oriented((x2, y1), (x2, y2), (-1, 0))          # the desk's front, seen from the room
+    add(P0, P1, "bottom", L.wall("O3"), y2 - y1)
+    a, b = (9112, S.CONTROL[3]), (9368, S.CONTROL[3])        # the mimic board on the north wall
+    P0, P1 = oriented(a, b, (0, 1))
+    add(P0, P1, "mid", L.wall("I3"), 256, cut=True)
+    NOTES.append(f"the mimic board: {L.wall('I3')} on {P0}-{P1}")
 
 
 def _one_sided(S, P0, P1):

@@ -168,14 +168,18 @@ extend class AjarTimeHandler
 		                                          4700, 1150,  4850, 1300,  4830, 1480,  4800, 1580,  4800, 1700,  4800, 2080,  4760, 2176,  4680, 2176,  -1, -1,
 		/* 21 along the duct, up, the corridor to stand 3 */
 		                                          7000, 1950,  7550, 1920,  7550, 2288,  8150, 2288,  8384, 2300,  -1, -1,
-		/* 22 the crossing (map_station.py's CROSSING): the gate, the steps, the floor, the exit door */
-		                                          8384, 2330,  8384, 2500,  8400, 2560,  8400, 2688,  8600, 2688,  8640, 2730,  8640, 2916,  8930, 2916,  8990, 2880,  9140, 2880,  -1, -1,
+		/* 22 the crossing (map_station.py's CROSSING): the gate, the steps, the floor, the exit door; the lobby, the
+		      stair up, the landing, into the control room */
+		                                          8384, 2330,  8384, 2500,  8400, 2560,  8400, 2688,  8600, 2688,  8640, 2730,  8640, 2916,  8930, 2916,  8990, 2880,  9140, 2880,  9330, 2880,  9344, 3000,  -1, -1,
 		/* 23 into the boiler house, to its fight */  2110, 4416,  2110, 4100,  -1, -1,
 		/* 24 from the terrace's entry onto its level (group 1 comes) */  4930, 3420,  4880, 3330,  -1, -1,
 		/* 25 the yard's floor round the pumps, up the east stairs, way 2, the mezzanine, down into R */
 		                                          4320, 2640,  4420, 2580,  4420, 2368,  4500, 2368,  4720, 2368,  4800, 2368,  4960, 2368,  5150, 2400,  -1, -1,
 		/* 26 back from the south ledge, way 3, the steps down, the duct */
-		                                          4800, 2100,  4800, 1920,  4950, 1920,  5070, 1920,  5700, 1950,  -1, -1
+		                                          4800, 2100,  4800, 1920,  4950, 1920,  5070, 1920,  5700, 1950,  -1, -1,
+		/* 27 the control room: to 32 east of the south pane's middle (map_station.py's PANE_EYES) */  9056, 3072,  -1, -1,
+		/* 28 ... of the north pane's */           9120, 3184,  9056, 3296,  -1, -1,
+		/* 29 to the console (CONSOLE_AT), round the desk's corner */  9110, 3260,  9080, 3184,  -1, -1
 	};
 
 	int RouteBase(int n)
@@ -1517,6 +1521,7 @@ extend class AjarTimeHandler
 		if (Through(mo) && !m3Through)
 		{
 			m3Through = true;
+			m3ThroughAt = o;
 			Console.Printf("AJARTEST info through the exit door at %d (the exit door open until %d)", o, exitUntil);
 			Check("throughTheExitDoor", tgo == 3 && !paradox && m3Crossed);
 			if (m3Mode != 2) YardEnd33();
@@ -1682,7 +1687,162 @@ extend class AjarTimeHandler
 					}
 				m3NoMove = 0;
 			}
-			if (Walk33(mo, 22, 12)) m3Step = 13;
+			if (m3Crossed && Once33(19))
+			{
+				View33(mo, "the panes from the hall floor (go 3, before the door): the control room lit behind the two northern bays", 8400, 3060, 10, -6);
+				return;
+			}
+			if (Walk33(mo, 22, 12)) { m3Step = 40; Console.Printf("AJARTEST info go 3 in the control room at %d (the alarm + %d)", o, o - alarmTic); }
+		}
+		Control33(mo);
+	}
+
+	// --- go 3's end: the control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end") ---
+	const M33_PANE_X = 9024;                // the panes' line (map_station.py's PANES), the console's wall
+	static const double M33_EYE_Y[] = { 3072, 3296 };   // 32 east of each pane's middle (PANE_EYES)
+	bool m3GoesOn;
+	int m3ThroughAt;            // the tic of go 3 the player was first through the exit door (in the lobby)
+	int m3Rooms;                // where behind the door the player has been: 1 the lobby, 2 the stair, 4 the landing, 8 the room
+	int m3RkAt;
+	double m3RkMin;
+	Actor m3Rk;
+
+	// Sight in the sectors only (map_station.py's sees()): every point of the line, 8 apart, between its sector's floor
+	// and ceiling. The panes, the railings and the bays' mouths are lines: what the player sees through, not what a
+	// monster does (the panes block sight).
+	bool GeoSees33(Vector3 a, Vector3 b)
+	{
+		Vector3 d = b - a;
+		int n = max(1, int(d.xy.Length() / 8));
+		for (int i = 1; i < n; i++)
+		{
+			Vector3 p = a + d * (double(i) / n);
+			Sector s = level.PointInSector(p.xy);
+			if (!(s.floorplane.ZAtPoint(p.xy) < p.z && p.z < s.ceilingplane.ZAtPoint(p.xy))) return false;
+		}
+		return true;
+	}
+
+	// Self k (0, 1) on its plate: there, not pale, the plate pressed by it.
+	bool OnPlate33(int k)
+	{
+		if (k >= ghosts.Size() || !ghosts[k] || k >= plates.Size() || !plates[k] || k >= takes.Size() - 1 || ot >= takes[k].x.Size()) return false;
+		return plates[k].pressed && !plates[k].mine && !PaleAt(takes[k], ot) && (ghosts[k].pos.xy - plates[k].pos.xy).Length() < 32;
+	}
+
+	bool SeenFrom33(int k, Vector3 eye)
+	{
+		return k < ghosts.Size() && ghosts[k] && GeoSees33(eye, ghosts[k].pos + (0, 0, 41));
+	}
+
+	Line Switch33()
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 243 && l.v1.p.x == M33_PANE_X && l.v2.p.x == M33_PANE_X) return l;
+		}
+		return null;
+	}
+
+	void Control33(PlayerPawn mo)
+	{
+		int o = ot;
+		if (m3Step >= 12 && Through(mo))
+		{
+			int was = m3Rooms;
+			if (mo.pos.x < 9104) m3Rooms |= 1;
+			else if (mo.pos.x < 9296 && mo.pos.y < 2944) m3Rooms |= 2;
+			else if (mo.pos.y < 2960) m3Rooms |= 4;
+			else m3Rooms |= 8;
+			if (was != m3Rooms) Console.Printf("AJARTEST info behind the exit door at %d: %s", o,
+				m3Rooms == 1 ? "the lobby" : m3Rooms == 3 ? "the stair" : m3Rooms == 7 ? "the landing" : "the control room");
+		}
+		if (m3Through && !m3GoesOn && o >= m3ThroughAt + 35) { m3GoesOn = true; Check("levelGoesOnBehindTheDoor", Through(mo) && mo.health > 0 && !paradox); }
+		if (m3Step == 40)
+		{
+			// to the south pane: the hall through it, both selves on their plates; no monster sees through it
+			if (!Walk33(mo, 27)) return;
+			mo.angle = 168; mo.pitch = 0;
+			Vector3 eye = (mo.pos.xy, mo.pos.z + 41);
+			Console.Printf("AJARTEST info at the south pane at %d (the alarm + %d): self 1 on plate 1 %d, seen %d; self 2 on plate 2 %d, seen %d",
+				o, o - alarmTic, OnPlate33(0), SeenFrom33(0, eye), OnPlate33(1), SeenFrom33(1, eye));
+			Check("southPaneShowsBothSelves", OnPlate33(0) && OnPlate33(1) && SeenFrom33(0, eye) && SeenFrom33(1, eye));
+			// a monster's eye in the bay behind the pane, and one in the room: only the room's sees the player
+			let bay = Actor.Spawn("AjarTourCam33", (8992, 3072, -24 + 48));
+			let room = Actor.Spawn("AjarTourCam33", (9200, 3100, 48));
+			bool bs = bay.CheckSight(mo, SF_IGNOREVISIBILITY), rs = room.CheckSight(mo, SF_IGNOREVISIBILITY);
+			bay.Destroy(); room.Destroy();
+			Check("noMonsterSeesThroughThePane", !bs && rs);
+			// a bullet from the room at the hall stops at the pane
+			FLineTraceData tr;
+			mo.LineTrace(VectorAngle(-1312, -192), 2048, 0, TRF_THRUACTORS, 41, data: tr);
+			Console.Printf("AJARTEST info a bullet through the south pane: hit %d at (%d,%d)", tr.HitType, tr.HitLocation.x, tr.HitLocation.y);
+			Check("paneStopsABullet", tr.HitType == TRACE_HitWall && tr.HitLine && tr.HitLine.v1.p.x == M33_PANE_X && tr.HitLocation.x >= M33_PANE_X - 1);
+			m3Step = 41;
+			View33(mo, "the hall through the south pane (go 3): the first self on plate 1, the second on plate 2, a revenant in the bay before it", mo.pos.x, mo.pos.y, 168, 0);
+			return;
+		}
+		if (m3Step == 41)
+		{
+			// a rocket fired at the pane from the room bursts on it
+			if (!m3Rk && !m3RkAt)
+			{
+				m3Rk = Actor.Spawn("Rocket", (9050, 3040, 30));
+				m3Rk.target = mo;
+				m3Rk.angle = 180;
+				m3Rk.vel = (-m3Rk.speed, 0, 0);
+				m3RkAt = o; m3RkMin = 1e9;
+			}
+			if (m3Rk && m3Rk.bMissile) m3RkMin = min(m3RkMin, m3Rk.pos.x);
+			if (o < m3RkAt + 8) return;
+			Console.Printf("AJARTEST info a rocket at the south pane: as far west as x %d", m3RkMin);
+			Check("paneStopsARocket", m3RkMin > M33_PANE_X && (!m3Rk || !m3Rk.bMissile));
+			m3Step = 42;
+		}
+		if (m3Step == 42)
+		{
+			if (!Walk33(mo, 28)) return;
+			mo.angle = 196; mo.pitch = 0;
+			Vector3 eye = (mo.pos.xy, mo.pos.z + 41);
+			Console.Printf("AJARTEST info at the north pane at %d: self 1 seen %d, self 2 seen %d", o, SeenFrom33(0, eye), SeenFrom33(1, eye));
+			Check("northPaneShowsSelfTwo", OnPlate33(1) && SeenFrom33(1, eye));
+			m3Step = 43;
+			View33(mo, "the hall through the north pane (go 3): the second self on plate 2 across the hall", mo.pos.x, mo.pos.y, 196, 0);
+			return;
+		}
+		if (m3Step == 43)
+		{
+			if (!Walk33(mo, 29)) return;
+			mo.angle = 180; mo.pitch = 0;
+			// at the console: the selves still on their plates, each seen from a pane; the level not ended on the way;
+			// the master switch the level's one end
+			Vector3 e1 = (9056, M33_EYE_Y[0], 41), e2 = (9056, M33_EYE_Y[1], 41);
+			bool seen1 = SeenFrom33(0, e1) || SeenFrom33(0, e2), seen2 = SeenFrom33(1, e1) || SeenFrom33(1, e2);
+			Console.Printf("AJARTEST info at the console at %d (the alarm + %d; plate 1 held to %d, the exit door open to %d): self 1 on plate 1 %d seen %d, self 2 on plate 2 %d seen %d",
+				o, o - alarmTic, heldLast, exitUntil, OnPlate33(0), seen1, OnPlate33(1), seen2);
+			Check("selvesOnTheirPlatesAtTheConsole", OnPlate33(0) && OnPlate33(1) && seen1 && seen2);
+			Check("noEndBeforeTheSwitch", m3Rooms == 15 && Through(mo) && !paradox);
+			int exits = 0;
+			for (int i = 0; i < level.lines.Size(); i++) if (level.lines[i].special == 243 || level.lines[i].special == 244) exits++;
+			Line sw = Switch33();
+			Check("theSwitchIsTheOnlyEnd", exits == 1 && sw && (sw.activation & SPAC_Use) != 0 && (sw.activation & SPAC_Cross) == 0
+				&& min(sw.v1.p.y, sw.v2.p.y) <= mo.pos.y && mo.pos.y <= max(sw.v1.p.y, sw.v2.p.y));
+			m3Step = 44; m3Mark = o;
+			View33(mo, "the console and the master switch (go 3), a pane at each hand", 9200, 3184, 180, 6);
+			return;
+		}
+		if (m3Step == 44)
+		{
+			// USE, as a player presses it (the use line traced from the player at the console)
+			mo.angle = 180; mo.pitch = 0;
+			Line sw = Switch33();
+			mo.player.cmd.buttons = BT_USE;
+			mo.CheckUse();
+			mo.player.cmd.buttons = 0;
+			Console.Printf("AJARTEST info USE at the console at %d: the master switch %s", o, sw && sw.special == 0 ? "thrown" : "not thrown");
+			Check("masterSwitchEndsTheLevel", sw && sw.special == 0);
+			m3Step = 45;
 		}
 	}
 
@@ -1973,7 +2133,7 @@ extend class AjarTimeHandler
 		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d t=%d %s (%d,%d,%d) %d", i, t, name, x, y, z, ang);
 	}
 
-	const TOUR33_N = 51;
+	const TOUR33_N = 55;
 	double, double, double, double, double, String TourView33(int i)
 	{
 		double F = -1e9;            // (the floor under the view, + 41)
@@ -2008,7 +2168,7 @@ extend class AjarTimeHandler
 		case 26: return 8384, 3500, F, 270, 20, "stand 1 over L";
 		case 27: return 7900, 2880, F, 0, -5, "L's floor to the cabinets, a pedestal, the bays";
 		case 28: return 7700, 2880, F, 0, 15, "stand 2 over L";
-		case 29: return 8990, 2880, F, 0, 0, "the exit room";
+		case 29: return 8990, 2880, F, 0, -8, "the exit door's lobby: the stair up to the control room";
 		case 30: return 288, 3060, 110, 90, 0, "picture 1, the station plan";
 		case 31: return 620, 2976, 106, 0, 0, "picture 2, the safety rules";
 		case 32: return 3690, 2560, 110, 0, 0, "picture 3, the shadow board";
@@ -2033,6 +2193,11 @@ extend class AjarTimeHandler
 		case 48: return 3500, 1300, F, 0, -16, "the pond: the tower's shell over its east wall";
 		case 49: return 5000, 900, F, 10, -30, "the tower: the shell to its rim, the ladder, the ring beam, the spray main";
 		case 50: return 8600, 2900, F, 160, -20, "L: the trusses, the busbars, the high windows";
+		// the control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end")
+		case 51: return 9344, 2880, F, 100, 0, "the control room from the landing: the mimic board, the racks";
+		case 52: return 9200, 3184, F, 180, 6, "the control room: the console and the master switch, a pane at each hand";
+		case 53: return 9056, 3072, F, 168, 0, "the control room: the hall through the south pane, to stands 1 and 2";
+		case 54: return 8400, 3060, F, 10, -6, "L from its floor: the control room's panes behind the two northern bays";
 		}
 		return 0, 0, 0, 0, 0, "";
 	}

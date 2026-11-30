@@ -16,7 +16,8 @@ Rules (the session's brief, 2026-11-26):
   place's main floor (gfx_power.BAND), drawn into its wall texture. A way's band is over its own floor
   (stepped on stairs).
 - walls at absolute heights (each texture's row 0 at its z0, `hook`), patterns by world position.
-- Doom's share: the bays and pedestals of R and L, the exit room (Doom's own textures).
+- Doom's share: the bays and pedestals of R and L (Doom's own textures). The rooms behind the exit door (the
+  control room, 2026-12-01) are the station's own.
 
 The slots are named in gfx_power.SLOTS (walls) and gfx_power.FLATS (flats); pictures by gfx_power.PICTURES.
 A wall texture is f"AJP{look}{slot}{nn}": a slot with its parameters (the floor its band is over, the part),
@@ -40,7 +41,7 @@ B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # R's six bays (map_station.py names them BAYS, and then gives the name to the last hall's eight)
 R_BAYS = [(5376, 2048, 5472, 2144), (6016, 2048, 6112, 2144), (6624, 2048, 6720, 2144),
           (6944, 2304, 7040, 2400), (6944, 2560, 7040, 2656), (6944, 3072, 7040, 3168)]
-DOOM_TEX = {"MARBGRAY", "SUPPORT3", "EXITSTON"}
+DOOM_TEX = {"MARBGRAY", "SUPPORT3"}
 
 # MAP33's look as chosen by Vadim from the look board (2026-11-26): group -> look (1 "Temple of Power",
 # 2 "The Grid", 3 "Cold Reserve"). AJAR_POWER unset (or "mix") builds this; Doom's share is as it is.
@@ -373,7 +374,7 @@ def apply(S, n):
         elif within(i, S.DUCT):
             dress(i, wall=W("DK", F=S.RF, part=3), side=W("DK", F=S.RF, part=3), ftex=F_("CF"), ctex=F_("KC"), role="duct")
 
-    # --- the last hall L, its stands, the exit room ---------------------------------------------------
+    # --- the last hall L, its stands, the control room behind the exit door --------------------------------
     for i, s in enumerate(secs):
         if i in KEEP or i in ROLE:
             continue
@@ -395,10 +396,20 @@ def apply(S, n):
         elif s["id"] in S.ST:
             k = S.ST.index(s["id"]) + 1
             dress(i, wall=W("LH", F=0, part=k), side=W("LH", F=0, part=k), ftex=F_("TS"), ctex=F_("PK"), role="stand")
-        elif s["id"] == S.OUT or within(i, (9104, 2816, 9168, 2944)):
-            last = within(i, (9104, 2816, 9168, 2944))
-            dress(i, wall="EXITSTON", side="EXITSTON", ftex="FLOOR4_8", ctex="TLITE6_1" if last else "CEIL5_1",
-                  role="exitroom")
+        elif s["id"] == S.OUT:
+            # behind the exit door: the station's control room (PLAN.md, "MAP33: the control room, the level's
+            # end"), in the relay room's look (part 3's rooms indoors) and the station's own vocabulary; no band
+            # (nothing here in a part's colour), its warm light kept (tint None)
+            L.use("cable")
+            if i == S.CONSOLE_SEC:
+                dress(i, wall=W("RR", F=0, part=0), side=W("RC"), ftex=F_("RT"), ctex=F_("PK"), tint=None,
+                      role="console")
+            elif within(i, S.CONTROL) or within(i, S.LANDING):
+                dress(i, wall=W("RR", F=0, part=0), side=riser(i), ftex=F_("LI"), ctex=F_("PK"), tint=None,
+                      role="control")
+            else:                                   # the lobby and the stair up from it: a way
+                dress(i, wall=W("CO", F=fl, part=0, top=s["ceil"]), side=riser(i), ftex=F_("TZ"), ctex=F_("PK"),
+                      tint=None, way=True, role="controlway")
 
     # --- the ways: every corridor, lobby, passage and stair not dressed above -----------------------
     for i, s in enumerate(secs):
