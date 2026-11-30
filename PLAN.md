@@ -73,12 +73,14 @@ own; no board was promised.
 
 ### MAP21 "In the Long Run"
 
-- **A: the automap.** Both times lie on it side by side and give the trick away. Plan: hide the copy the player
-  is not in (lines flagged not shown, flipped by `then.zs` at the turn), or draw THEN's copy over NOW's place
-  by an automap overlay; try in the THEN lab first; the same mend then goes to 22, 23, 24 and 25, which have
-  the same two copies. One task for all five.
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (2026-11-30, "One time on the automap"): with the player's option
+  `am_showkeys_always` on (off by default; no skill of Ajar's has EasyKey) the engine draws every key not yet
+  taken wherever it lies, so a key at the other time shows in the void beside the copy drawn. The same in 22 to
+  25. No clean mend found: the engine asks nothing of a key but MF_SPECIAL (taking that off would touch pickup
+  and then.zs's ShowHidden). Plan if wanted: a key at the time not shown made not special while the player cannot
+  be there, tried in the THEN lab first; or leave it, as the option shows every unseen key anyway.
 
 ### MAP22 "Day Return"
 
@@ -89,6 +91,7 @@ own; no board was promised.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -97,6 +100,7 @@ own; no board was promised.
   optional short cut in the last fight.
 - **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
   one way.** Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP24 "Left Hanging"
 
@@ -106,6 +110,7 @@ own; no board was promised.
   on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
   lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
   (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP25 "Open Door Policy"
 
@@ -122,6 +127,7 @@ own; no board was promised.
   bare room, "MAP25: the theatre without notices"; there too the wing stair went, and the flies and the bridge are
   scenery only, not reached). Was proposed to leave as it is: kept,
   to be built (see "Decided"); the trip as it stands needs the foyer, the stalls, the stage and the gods.
+- **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
 ### MAP32 "Double Shift"
@@ -136,16 +142,18 @@ own; no board was promised.
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: the automap of 21 to 25. (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
-   later", and MAP33's gate, "the gantry's time lock", were built 2026-11-30.)
+1. **A, the holes**: all built 2026-11-30 (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
+   later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
-   second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
+   second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
+   did too, is built).
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
-   MAP33's Pair behind bars. Where a map has a B item still open, its C items are built with it, as one version.
+   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (one task for all five). Where a map has a B
+   item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 
@@ -17256,7 +17264,7 @@ II's map of that name, as 1 to 20 do ("The Doom door lab": the renaming is
 a decision for the classic levels, not taken here).
 
 **Left out of the first version**: the automap (both copies are on it, side
-by side); a plain door left hanging then and found now; water through a
+by side; mended 2026-11-30: one time on the automap); a plain door left hanging then and found now; water through a
 hung door between the times; Ajar's own company; the apparatus; fights
 tuned by play.
 
@@ -17517,7 +17525,7 @@ a player who sets the beam to B or C before taking BLUE and comes back
 (the solver says nothing is lost; MODE=1 walks one order); the belt
 stopped again with the player on the heap (the lab's MODE=3 tries a
 rising heap only); a saved game across the times; the automap (both copies
-side by side, as the design leaves it).
+side by side, as the design leaves it; mended 2026-11-30: one time on the automap).
 
 ## The joined maps lab (built 2026-11-26)
 
@@ -20220,7 +20228,7 @@ music by ear (the runs are `-nosound`); the day sky, the livery and the
 plates on the real machine (GLES) beyond the MODE=3 views; a player who
 goes now with YELLOW (the depot now, the cache) or hangs the clocked door in
 101 or 104 first; a saved game across the times; the automap (both copies
-side by side).
+side by side; mended 2026-11-30: one time on the automap).
 
 ## MAP22: nothing is nailed up then; the route board; the museum's door (mended 2026-11-27)
 
@@ -27825,6 +27833,78 @@ meets the gantry paradox, and that loads go 2's start; nothing forgets go 1 but 
 
 **Not played by hand.**
 
+## One time on the automap (built 2026-11-30)
+
+The A item of MAP21 in "Owed": both times lay side by side on the automap and gave the trick away, in 21 to 25 and
+in the labs. Decided on Fable (hide the copy the player is not in, flipped as the player crosses, no flag in the
+generators), built on Opus in the task `automap-times`.
+
+**The rule** (`then.zs`, AjarThenHandler: MapTimes, ShowTime, FollowMap; its head says it too). The automap draws
+only the time the player stands in. At the handler's first tic every line gets its time (TimeOf its two ends) and
+every sector its time (TimeOf the ends of all its lines). Whenever the time of the player (`players[consoleplayer]`)
+is not the time shown, and at the first tic, and at the first tic after a saved game is loaded, the lines of every
+other time get ML_DONTDRAW and those of the player's time lose it; the sectors likewise get and lose SECMF_HIDDEN,
+which keeps their floors off the textured automap (`am_textured`). Left alone, always: a line or sector already
+hidden at the first tic (a map's own hidden lines stay hidden), and one whose ends lie at two times (none in any
+map: 0 lines and 0 sectors across times in the labs and in 21 to 25). ML_MAPPED is never touched, so what the
+player has seen of a copy is on the map again when they come back to it. A map marker (MapMarker, args[0] 0)
+standing at another time is made dormant meanwhile and woken when its time is shown (none of the maps has one).
+It is on for any level with an AjarThen thing; nothing in the generators (`ajarthen.py`'s docstring says so). The
+state is plain arrays in the handler and the flags themselves are the level's, so a saved game keeps both.
+
+**Engine facts** (GZDoom 4.12.2's `src/am_map.cpp`, the release's own source; its `zscript/` in gzdoom.pk3 for what
+ZScript may set):
+- The automap reads `Line.flags` and `Sector.MoreFlags` at every frame it draws, so a change shows at once with the
+  map open: the shots below were taken with the map open all through, the player moved between the times under it.
+- iddt (`am_cheat` 1 to 3) draws ML_DONTDRAW lines anyway; so does `am_showalllines` when set by hand (a cheat
+  cvar, off by default). The computer map (`level.allmap`, used for the shots) does not.
+- The textured automap draws a subsector seen once (SSECMF_DRAWN, not reachable from ZScript) unless its sector
+  has SECMF_HIDDEN; `Sector.MoreFlags` is writable from ZScript, so the floors go with the lines. Seen in the THEN
+  lab's textured shots: both copies had been seen, only the player's time has floors.
+- Things are drawn without cheats only so: keys, every key not yet taken wherever it lies, with
+  `am_showkeys_always` (off by default) or on a skill with EasyKey (none of Ajar's four); map markers, wherever
+  they stand (args[1] 0) or once their subsector is seen (args[1] 1). `am_showkeys` alone draws keys only with
+  iddt's things or the computer map with the scanner. So with `am_showkeys_always` on, a key at the other time is
+  drawn out in the void (seen: the THEN lab with `EXTRA="+set am_showkeys_always 1"`, a blue key THEN drawn above
+  NOW's copy). No clean mend: the engine asks nothing of a key but MF_SPECIAL, which is pickup's and ShowHidden's
+  (`then.zs`). Left open: "Owed", MAP21 to MAP25, "keys on the automap at the other time".
+- The hung doors are line portals of the teleport kind (Line_SetPortal type 1), which make no portal groups;
+  `am_portaloverlay` draws only other groups of linked portals, so nothing of the other copy is drawn through a
+  hung door. What the player sees of the other copy through a hung door is mapped (ML_MAPPED, 13 THEN lines in the
+  THEN lab's check) and stays undrawn until the player is there.
+
+**MAP25's other places.** TimeOf puts the theatre (MAP03 at x 9520..12032) THEN, east of THEN's Institute: standing in
+it the automap is THEN's copy and the theatre, and NOW's copy is not drawn; standing NOW the theatre is not drawn.
+The machine hall is built at both times, NOW at (1152, 1728) and THEN at (7296, 1728): each is drawn with its own
+copy. Entryway (the joined Doom II MAP01, NOW) is NOW and drawn with NOW's copy; its 7 lines that Doom hides itself
+stay hidden. Nothing in MAP25 lies across the two times.
+
+**Tests** (each with a shot of the automap per time; the cfgs set `am_followplayer 0`, open the map with the player
+at the middle and zoom out, then the script moves the player):
+- `MAP=THEN MODE=8` (new, `thentest.zs`, `tools/smoke_THEN_8.cfg`): a line NOW and one THEN hidden by the test
+  before the handler's first tic (WorldLoaded) stay hidden through both turns; at the start NOW 213 of 214 lines
+  drawable and none of THEN's 182; NOW looking through the clocked door in 101: THEN lines mapped, none drawable;
+  through the door THEN: THEN 181 of 182, NOW none; back NOW: as at the start; the shots NOW, THEN, and textured
+  NOW and THEN, each one copy and its map marker; a save THEN, the player put NOW, the save loaded: THEN only,
+  set again at the first tic after the load. **21 of 21.** (Before the re-setting after a load was written, the
+  same load gave THEN only too: the flags are saved with the level.)
+- `MAP=BEFORE MODE=10` (new, `beforetest.zs`, `tools/smoke_BEFORE_10.cfg`): three times, a line hidden at each kept
+  hidden; NOW, through the clocked door THEN, through the ten-year door BEFORE, and back the same way, each time
+  only its own lines (NOW 340 of 341, THEN 311 of 312, BEFORE 303 of 304) and sectors; shots NOW, THEN, BEFORE and
+  BEFORE textured. **18 of 18.**
+- `MODE=40` on MAP21 to MAP25 (new, `thenmap.zs`: AjarThenMapCheck, in the gameinfo's handlers, does nothing
+  unless `ajar_autotest` is 40 and the level has an AjarThen thing; `tools/smoke_MAPnn_40.cfg`; no map's own file
+  changed): at the start only the player's time, the player put at the same spot at each other time and back,
+  each time only that time; one shot per time (MAP25 one more in the theatre). MAP21 5 of 5 (NOW 1400 lines,
+  THEN 1410); MAP22 5 of 5 (it starts THEN: THEN 2711, NOW 1816); MAP23 5 of 5 (391, 369); MAP24 7 of 7 (382, 204,
+  179); MAP25 6 of 6 (NOW 3845 of 3852, the 7 Entryway's own; THEN 3578). No map hides a sector itself.
+- Not broken (MODE=1; TIMEOUT=900 for the maps), 0 failed each: THEN 45 checks, BEFORE 42, MAP21 89 and
+  levelExited, MAP22 105 and levelExited, MAP23 63 and levelExited, MAP24 57 and levelExited, MAP25 67 and
+  levelExited.
+- The full build, no ZScript warning.
+
+**Not played by hand.**
+
 ## MAP25: the arrivals gate (2026-11-30)
 
 Vadim, playing the trials room as "the field trials room and the crew's job" built it, of portal B's end in the east
@@ -27943,4 +28023,3 @@ the shortest trip 9 moves"; every run of that package with its own `ajar-classic
   build's package must take that build's classic package (`CLASSIC=`), or it plays the last build's map.
 
 **Not played by hand.** MAP25: nothing owed by this task.
-
