@@ -1,16 +1,21 @@
 // MAP25's theatre THEN, YELLOW and the machine hall's key (tools/map_opendoor_theatre.py; PLAN.md "MAP25, second
-// version, part A: YELLOW's trip to the theatre (2026-11-30)", "MAP25: the porter's door and the stage" and, what stands
-// now, "MAP25: the theatre without notices (2026-11-30)"). The theatre is a part of MAP03 at MAP03's coordinates +
-// (DX, 0), reached THEN from the porter's lodge by the porter's door: a turnstile (a squeeze: empty hands only), the
-// goods lobby, and in it the Institute's test portal A, one way, down into the theatre's lighting booth.
-// No notice explains anything. THEN the machine hall's doors are locked (ledger25.zs AjarLedgerSay); their key lies on
-// the theatre's stage. The booth is shut (its door does not open THEN), YELLOW leans in it beside its frame 145, the
-// theatre's only frame: the only way out is YELLOW hung there and walked through to the gods; from the gods down to
-// the stalls, the stage and the key, and home by the office room's portal B, one way, to the goods lobby.
-//   AjarHallKey (20237): the machine hall's key, a room key of its own (on the HUD as the room keys are)
-//   AjarTheatre (20236): args[0] 0, the watcher: says what the turnstile does with a door in hand (StileTick), and
-//     says once that YELLOW hangs in the booth; 1, the bolt's voice: the booth's door from the gods (Thing_Activate
-//     from its line there), "Bolted on the far side."; 2, the lock's: the same door from inside, "Locked."
+// version, part A: YELLOW's trip to the theatre (2026-11-30)", "MAP25: the theatre without notices" and, what stands
+// now, "MAP25: the field trials room and the crew's job (2026-11-30)"). The theatre is a part of MAP03 at MAP03's
+// coordinates + (DX, 0), reached THEN from the porter's lodge by the porter's door: a turnstile (a squeeze: empty hands
+// only), the Institute's field trials room, and in its row of test doorways the theatre's, portal A, the only one
+// switched on, one way, down into the theatre's lighting booth. No notice explains anything. THEN the machine hall's
+// doors are locked (ledger25.zs AjarLedgerSay); their key is signed out from the porter's key board (its empty hook
+// carries a card with the masks) and lies on the fitting crew's toolbox in the booth. The booth is shut (its door does
+// not open THEN), YELLOW leans in it beside its new frame 145, the theatre's only frame: the only way out is YELLOW
+// hung there and walked through to the gods; from the gods down to the stalls, and home by the office room's portal
+// B, one way, to the trials room.
+//   AjarHallKey (20237): the machine hall's key, a room key of its own (on the HUD as the room keys are); no gravity:
+//     it lies on the toolbox's lid (its thing's height)
+//   AjarTheatre (20236): args[0] 0, the watcher: says what the turnstile does with a door in hand (StileTick); 1, the
+//     bolt's voice: the booth's door from the gods (Thing_Activate from its line there), "Bolted on the far side.";
+//     2, the lock's: the same door from inside, "Locked." Nothing is said when YELLOW is hung.
+//   AjarTrialsProp (20238), AjarTrialsLeaf (20239, a wall sprite), AjarTrialsLamp (20240, lit): the trials room's and
+//     the booth's things, scenery only (sprite AJQT, args[0] its frame: map_opendoor_theatre.PROPS)
 //   AjarTheatreTrip: MAP25 MODE=9 (tools/smoke_MAP25_9.cfg), the trip by script, each stage checked (Run); its
 //     part from THEN's lodge to home again (Trip) is MODE=1's step 5b too (map25.zs WayThrough)
 
@@ -21,6 +26,7 @@ class AjarHallKey : AjarKey      // the machine hall's key: lock plate on its do
 		Inventory.PickupMessage "The machine hall's key.";
 		Inventory.Icon "AJKIH";
 		Scale 1.5;
+		+NOGRAVITY
 	}
 	States { Spawn: AJKH A -1 Bright; Stop; }
 }
@@ -33,9 +39,6 @@ class AjarTheatre : Actor
 	const OFF = 6144;           // THEN is NOW + (OFF, 0)
 	// the turnstile (NOW's coordinates; THEN + OFF): its line, its gap
 	const STILE_X = -80; const GAP_Y0 = -7224; const GAP_Y1 = -7176;
-	const HUNG_SAID = "The YELLOW door hangs in the lighting booth.\nForty years from now somebody will wonder who hung it.";
-	bool hungSaid;
-	int hungAt;
 
 	Default
 	{
@@ -79,10 +82,17 @@ class AjarTheatre : Actor
 	// YELLOW leans where it was put, in the booth (not taken yet).
 	static bool Leaning() { AjarDoor y = Yellow(); return y && !y.frame && !y.carried; }
 
-	static bool Said() { let w = Of(0); return w && w.hungSaid; }
+	// The machine hall's key where it lies (on the toolbox in the booth), or null once taken.
+	static Inventory HallKeyThing()
+	{
+		let it = ThinkerIterator.Create("AjarHallKey");
+		Inventory k;
+		while (k = Inventory(it.Next())) if (!k.owner) return k;
+		return null;
+	}
 
 	// The tour (map25.zs Views) and MODE=10: YELLOW hung in the booth's frame, where it stays, and the machine hall's
-	// key in the player's hands (its thing gone from the stage).
+	// key in the player's hands (its thing gone from the toolbox).
 	static void TourHang()
 	{
 		let h = Handler();
@@ -120,13 +130,6 @@ class AjarTheatre : Actor
 		PlayerPawn mo = players[consoleplayer].mo;
 		if (!h || !mo) return;
 		StileTick(h, mo);
-		// YELLOW in 145: once, a second after it is first hung there (after what hanging it says)
-		if (hungSaid) return;
-		if (!YellowHung()) { hungAt = 0; return; }
-		if (!hungAt) { hungAt = level.maptime; return; }
-		if (level.maptime - hungAt < 35) return;
-		hungSaid = true;
-		h.Say(HUNG_SAID);
 	}
 
 	override void Tick()
@@ -144,22 +147,62 @@ class AjarTheatre : Actor
 	}
 }
 
+// The trials room's and the booth's things (map_opendoor_theatre.py PROPS): scenery only, not solid, not shot, no
+// special; args[0] the frame of AJQT (tools/gfx_theatre25.py draws them).
+class AjarTrialsProp : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 16;
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+DONTSPLASH
+		+NOTAUTOAIMED
+		+NOINTERACTION
+	}
+	States { Spawn: AJQT A -1; Stop; }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		frame = clamp(args[0], 0, 25);
+	}
+}
+
+class AjarTrialsLeaf : AjarTrialsProp      // a door leaf waiting on the rack: the leaf's picture, flat to its angle
+{
+	Default { +WALLSPRITE }
+}
+
+class AjarTrialsLamp : AjarTrialsProp      // the model's lamp at the theatre: lit (args[0] 8, its own frame I)
+{
+	States { Spawn: AJQT I -1 Bright; Stop; }
+}
+
 // MAP25 MODE=9: the trip. At the start nothing extra on the HUD, YELLOW leaning in the booth, one frame in the
-// theatre (the booth's), nothing nailed up, no picture of a door, no notice anywhere; NOW the lodge's wall where the
-// porter's door is THEN shut. THEN by the clocked door in 101; the machine hall's doors refuse without the key; the
-// turnstile refuses the clocked door carried THEN (hung back in 121). Then Trip(first): the turnstile with empty
-// hands, portal A down into the booth, no way back up to it, the booth's door "Locked.", YELLOW taken and hung in
-// 145, the line; out through it into the gods, the booth's door bolted from there; the key seen from the gods, lit;
-// the gods' drop, the steps over the pit, the stage, the key; back down, the foyer, the office's door, portal B into
-// the goods lobby, no way back up to it, the turnstile, home. Then the machine hall's doors open with the key, and
-// stay open. A second trip: portal A again, YELLOW taken down (no way out with it: the door locked, the sill too
-// high), hung again, out through it.
+// theatre (the booth's), nothing nailed up, no picture of a door, no notice anywhere; the machine hall's key on the
+// crew's toolbox in the booth, none on the stage; the trials room: its row of six test doorways, portal A lit, the
+// others dark, four leaves on the rack and none of them a door (no AjarDoor in the room), the model's one lit lamp;
+// NOW the lodge's wall where the porter's door is THEN shut. THEN by the clocked door in 101; the machine hall's doors
+// refuse without the key; the turnstile refuses the clocked door carried THEN (hung back in 121); the porter's key
+// board: USE on it does nothing. Then Trip(first): the turnstile with empty hands; in the trials room the dark
+// doorways do not let the player through, nor the rack's rail, nor the model's table; portal A down into the booth, no
+// way back up to it, the booth's door "Locked.", the key taken from the toolbox, YELLOW taken and hung in 145, nothing
+// said; out through it into the gods, the booth's door bolted from there; the gods' drop, the stalls, the foyer, the
+// office's door, portal B into the trials room, no way back up to it, across the room, the turnstile, home (the stage
+// not visited). Then the machine hall's doors open with the key, and stay open. A second trip: portal A again, YELLOW
+// taken down (no way out with it: the door locked, the sill too high), hung again, out through it.
 class AjarTheatreTrip play
 {
 	const DX = 10240;           // AjarTheatre.DX
 	const OFF = 6144;           // OpenDoorTest.OFF
 	const LOCKED = "Locked. The plate shows the machine hall's key.";
-	const KEY_X = 1424; const KEY_Y = 320;      // map_opendoor_theatre.HALL_KEY_AT
+	const KEY_X = -520; const KEY_Y = 404; const KEY_Z = 12;     // map_opendoor_theatre.HALL_KEY_AT, HALL_KEY_Z
+	// the trials room (NOW's coordinates: THEN + OFF), map_opendoor_theatre.TRIALS; its row of doorways at ROW_Y, the
+	// k-th centred at 64 + 128 k (the theatre's, portal A, k = 2); portal B's end in the east wall
+	const TX0 = -80; const TY0 = -7648; const TX1 = 848; const TY1 = -7008;
+	const ROW_Y = -7008;
+	const RACK_Y = -7584; const TABLE_Y1 = -7232;
 
 	static double X(double x) { return x + DX; }
 	static bool Inside(Actor mo, double x1, double y1, double x2, double y2)
@@ -167,11 +210,12 @@ class AjarTheatreTrip play
 		return mo.pos.x > X(x1) && mo.pos.x < X(x2) && mo.pos.y > y1 && mo.pos.y < y2;
 	}
 	static bool HasKey(Actor mo) { return mo.FindInventory("AjarHallKey") != null; }
-	static bool InLobby(OpenDoorTest t, Actor mo)
+	static bool InTrials(OpenDoorTest t, Actor mo)
 	{
-		return t.InThen(mo) && mo.pos.x > OFF - 64 && mo.pos.x < OFF + 144 && mo.pos.y > -7312 && mo.pos.y < -7104 && mo.pos.z < 8;
+		return t.InThen(mo) && mo.pos.x > OFF + TX0 && mo.pos.x < OFF + TX1 && mo.pos.y > TY0 && mo.pos.y < TY1 && mo.pos.z < 1;
 	}
 	static double LeafTop(OpenDoorTest t) { return t.CZ(X(-456), 448); }
+	static double RowX(int k) { return OFF + 64 + 128 * k; }
 
 	// how many of the level's frames stand in the theatre
 	static int TheatreFrames()
@@ -197,23 +241,40 @@ class AjarTheatreTrip play
 				{
 					string n = TexMan.GetName(sd.GetTexture(part));
 					for (int k = 0; k < names.Size(); k++)
-						if (n.IndexOf(names[k]) == 0) return String.Format("line %d (%.0f,%.0f) %s", i, l.v1.p.x, l.v1.p.y, n);
+						if (n.IndexOf(names[k]) == 0) return String.Format("line %d (%.0f,%.0f) %s special %d", i, l.v1.p.x, l.v1.p.y, n, l.special);
 				}
 			}
 		}
 		return "";
 	}
-	// the key on the stage seen from (x, y) in the gods: a line of sight from the eye to it, unbroken
-	static string KeySeen(Actor mo, OpenDoorTest t, double x, double y)
+	// what stands in the trials room: n things of `cls` (THEN)
+	static int InRoom(OpenDoorTest t, class<Actor> cls)
 	{
-		t.Pose(mo, X(x), y, 0);
-		double ez = mo.pos.z + 41;
-		Vector3 to = (X(KEY_X), KEY_Y, t.FZ(X(KEY_X), KEY_Y) + 10);
-		Vector2 d = to.xy - mo.pos.xy;
-		FLineTraceData data;
-		bool hit = mo.LineTrace(VectorAngle(d.x, d.y), d.Length(), -atan2(to.z - ez, d.Length()), TRF_THRUACTORS, 41, 0, 0, data);
-		if (hit && data.Distance < d.Length() - 24) return String.Format(" from (%.0f,%.0f): hit at (%.0f,%.0f,%.0f)", x, y, data.HitLocation.x - DX, data.HitLocation.y, data.HitLocation.z);
-		return "";
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.pos.x > OFF + TX0 && a.pos.x < OFF + TX1 + 64 && a.pos.y > TY0 && a.pos.y < TY1 + 64) n++;
+		return n;
+	}
+	// the rack's leaves' frames, a bit each (J..M: 9..12)
+	static int Leaves()
+	{
+		int s = 0;
+		let it = ThinkerIterator.Create("AjarTrialsLeaf");
+		Actor a;
+		while (a = Actor(it.Next())) s |= 1 << a.frame;
+		return s;
+	}
+	// doors in the trials room that a player could take (not the two doorways' fixed leaves: args[3] 1)
+	static int LooseDoors(OpenDoorTest t)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next()))
+			if (d.args[3] != 1 && d.pos.x > OFF + TX0 && d.pos.x < OFF + TX1 + 64 && d.pos.y > TY0 && d.pos.y < TY1 + 64) n++;
+		return n;
 	}
 
 	static void Run(OpenDoorTest t, Actor mo)
@@ -242,8 +303,24 @@ class AjarTheatreTrip play
 			gone.Push("AJ6TV");
 			s = LineWith(gone, false);
 			t.Check("thNoNoticesNoSigns", s == "", s);
-			t.Check("thKeyLit", t.Light(X(KEY_X), KEY_Y) >= 240 && t.Light(X(1300), 600) <= 140 && t.Light(X(1700), 800) <= 140,
-				String.Format("the key's pool %d, the stage %d %d", t.Light(X(KEY_X), KEY_Y), t.Light(X(1300), 600), t.Light(X(1700), 800)));
+			// the key: on the crew's toolbox in the booth, none on the stage; the stage's ghost light its own pool
+			Inventory k = AjarTheatre.HallKeyThing();
+			t.Check("thKeyOnTheToolbox", k && AjarTheatre.InBooth(k) && abs(k.pos.x - X(KEY_X)) < 1 && abs(k.pos.y - KEY_Y) < 1
+				&& abs(k.pos.z - (224 + KEY_Z)) < 1,
+				k ? String.Format("the key at (%.0f,%.0f,%.0f)", k.pos.x - DX, k.pos.y, k.pos.z) : "no key");
+			t.Check("thNoKeyOnTheStage", t.Light(X(1472), 320) >= 180 && t.Light(X(1300), 600) <= 140,
+				String.Format("the ghost light's pool %d, the stage %d", t.Light(X(1472), 320), t.Light(X(1300), 600)));
+			// the trials room: portal A lit, the others dark; the rack's four leaves are no doors; the model's one lit lamp
+			t.Check("thTrialsRoom", t.Light(RowX(2), ROW_Y + 8) >= 232 && t.Light(RowX(1), ROW_Y + 8) <= 120 && t.Light(RowX(0), ROW_Y + 8) <= 120
+				&& LooseDoors(t) == 0 && InRoom(t, "AjarTrialsLeaf") == 4 && Leaves() == 0x1E00 && InRoom(t, "AjarTrialsLamp") == 1
+				&& t.CZ(RowX(0), ROW_Y + 8) == 96,
+				String.Format("lights A %d dark %d %d; loose doors %d, leaves %d (frames %x), lit lamps %d", t.Light(RowX(2), ROW_Y + 8),
+				t.Light(RowX(1), ROW_Y + 8), t.Light(RowX(0), ROW_Y + 8), LooseDoors(t), InRoom(t, "AjarTrialsLeaf"), Leaves(),
+				InRoom(t, "AjarTrialsLamp")));
+			Array<String> board;
+			board.Push("AJ6QK");
+			s = LineWith(board, false);
+			t.Check("thKeyBoardThen", s.IndexOf("-7248") > 0 && s.IndexOf("special 0") > 0, s);
 			t.Pose(mo, -260, -7200, 0);                       // NOW: the lodge's east wall where the door is THEN
 			t.WalkTo(-40, -7200);
 		}
@@ -271,6 +348,9 @@ class AjarTheatreTrip play
 			t.PressUse(mo);
 		}
 		if (t.At()) t.Check("thClockedBackIn121", !t.h.carried && t.clocked.frame && t.shadow.frame, t.Said());
+		// the porter's key board THEN: USE does nothing
+		if (t.At()) { t.Pose(mo, OFF - 288, -7208, 270); t.h.said = ""; t.PressUse(mo); }
+		if (t.End(10)) t.Check("thKeyBoardUseNothing", t.Said() == "" && !t.h.carried && !HasKey(mo) && t.InThen(mo), t.Said() .. " " .. t.Where(mo));
 		Trip(t, mo, true);
 		// home with the key: the machine hall's doors THEN open, and stay open
 		if (t.At()) { t.Keys(); t.Pose(mo, OFF + 380, OpenDoorTest.DOOR_Y, 0); t.PressUse(mo); }
@@ -278,7 +358,7 @@ class AjarTheatreTrip play
 		if (t.End(250)) t.Check("thDoorsStayOpen", t.GateOpen(), String.Format("the doors THEN %.0f", t.CZ(OFF + 424, OpenDoorTest.DOOR_Y)));
 		// a second trip: portal A again; YELLOW taken down: no way out with it; hung again, out through it
 		if (t.At()) { t.Pose(mo, OFF - 260, -7200, 0); t.WalkTo(OFF + 20, -7200); }
-		if (t.End(80)) { t.Keys(); t.Into(mo, OFF + 100, -7200, 0); }
+		if (t.End(80)) { t.Keys(); t.Into(mo, RowX(2), ROW_Y - 52, 90); }
 		if (t.End(60)) { t.Keys(); t.Check("thBoothAgain", AjarTheatre.InBooth(mo) && AjarTheatre.YellowHung(), t.Where(mo)); y.Used(mo); }
 		if (t.End(5))
 		{
@@ -293,21 +373,36 @@ class AjarTheatreTrip play
 		if (t.End(40)) { t.Keys(); t.Check("thOutAgain", AjarTheatre.InGods(mo) && !t.h.carried && AjarTheatre.YellowHung(), t.Where(mo)); t.Done(); }
 	}
 
-	// THEN's lodge to home again (begins with a wait of 30). `again` (MODE=9): no way back up to portal A, the booth's
-	// door from inside and from the gods, the key seen from the gods, no way back up to portal B.
+	// THEN's lodge to home again (begins with a wait of 30). `again` (MODE=9): in the trials room the dark doorways,
+	// the rack and the table stop the player; no way back up to portal A, the booth's door from inside and from the
+	// gods, no way back up to portal B.
 	static void Trip(OpenDoorTest t, Actor mo, bool again)
 	{
 		AjarDoor y = AjarTheatre.Yellow();
 		AjarFrame booth = t.F(AjarTheatre.BOOTH);
-		// the porter's door: the turnstile with empty hands, the goods lobby, portal A down into the booth
+		// the porter's door: the turnstile with empty hands, the trials room
 		if (t.End(30)) { t.Keys(); t.Pose(mo, OFF - 260, -7200, 0); t.WalkTo(OFF + 20, -7200); }
-		if (t.End(80))
+		if (t.End(80)) { t.Keys(); t.Check("thThroughTheTurnstile", InTrials(t, mo) && !t.h.carried && !HasKey(mo), t.Where(mo)); }
+		if (again)
 		{
-			t.Keys();
-			t.Check("thThroughTheTurnstile", InLobby(t, mo) && !t.h.carried && !HasKey(mo), t.Where(mo));
-			t.Into(mo, OFF + 100, -7200, 0);
+			// each dark doorway of the row: walked into, it lets nobody through (the theatre's is k = 2)
+			for (int k = 0; k < 6; k++)
+			{
+				if (k == 2) continue;
+				if (t.At()) t.Into(mo, RowX(k), ROW_Y - 60, 90);
+				if (t.End(40)) { t.Keys(); t.Check(String.Format("thDarkDoorway%d", k), InTrials(t, mo) && mo.pos.y < ROW_Y - 8 && mo.pos.y > ROW_Y - 40, t.Where(mo)); }
+			}
+			// the rack: its rail stops the player, USE there takes nothing
+			if (t.At()) t.Into(mo, OFF + 352, RACK_Y + 90, 270);
+			if (t.End(50)) { t.Keys(); t.PressUse(mo); }
+			if (t.At()) t.Check("thRackNotTaken", InTrials(t, mo) && mo.pos.y > RACK_Y && mo.pos.y < RACK_Y + 40 && !t.h.carried && InRoom(t, "AjarTrialsLeaf") == 4, t.Where(mo));
+			// the model's table: not stood on
+			if (t.At()) t.Into(mo, OFF + 384, TABLE_Y1 + 40, 270);
+			if (t.End(40)) { t.Keys(); t.Check("thTableNotStoodOn", InTrials(t, mo) && mo.pos.y > TABLE_Y1 && mo.pos.z == 0, t.Where(mo)); }
 		}
-		if (t.End(60)) { t.Keys(); t.Check("thDownIntoTheBooth", AjarTheatre.InBooth(mo) && mo.pos.z == 224 && AjarTheatre.Leaning(), t.Where(mo)); }
+		// portal A, the row's theatre doorway: down into the booth
+		if (t.At()) t.Into(mo, RowX(2), ROW_Y - 52, 90);
+		if (t.End(60)) { t.Keys(); t.Check("thDownIntoTheBooth", AjarTheatre.InBooth(mo) && mo.pos.z == 224 && AjarTheatre.Leaning() && !HasKey(mo), t.Where(mo)); }
 		if (again)
 		{
 			// the sill: no way back up to portal A
@@ -317,39 +412,32 @@ class AjarTheatreTrip play
 			if (t.At()) { t.Pose(mo, X(-490), 448, 0); t.PressUse(mo); }
 			if (t.End(10)) t.Check("thBoothDoorLocked", t.Said() == "Locked." && LeafTop(t) <= 224 && AjarTheatre.InBooth(mo), t.Said());
 		}
-		// YELLOW taken, into 145: the line
+		// the key from the crew's toolbox
+		if (t.At()) { t.Pose(mo, X(-576), 520, 270); t.WalkTo(X(KEY_X), KEY_Y + 10); }
+		if (t.End(60))
+		{
+			t.Keys();
+			t.Check("thHallKeyTaken", HasKey(mo) && AjarStatusBar.KeyIcons(mo) == "AJKIH " && AjarTheatre.InBooth(mo) && !AjarTheatre.HallKeyThing()
+				&& AjarTheatre.Leaning(), t.Where(mo) .. " " .. AjarStatusBar.KeyIcons(mo));
+			t.h.said = "";
+		}
+		// YELLOW taken, into 145: nothing is said
 		if (t.At()) y.Used(mo);
 		if (t.End(3)) { t.Check("thCarryingYellow", t.h.carried == y && !AjarTheatre.Leaning(), t.Said()); t.Pose(mo, X(-680), 448, 180); t.PressUse(mo); }
 		if (t.At()) t.Check("thYellowHung", y.frame == booth && AjarTheatre.YellowHung() && !t.h.carried, t.Said());
-		if (t.End(80)) t.Check("thHungLine", AjarTheatre.Said() && t.Said() == AjarTheatre.HUNG_SAID, t.Said());
+		if (t.End(80)) t.Check("thNothingSaidOnHanging", t.Said().IndexOf("lighting booth") < 0 && t.Said().IndexOf("Forty years") < 0, t.Said());
 		// through YELLOW into the gods
 		if (t.At()) t.Into(mo, X(-700), 448, 180);
-		if (t.End(40)) { t.Keys(); t.Check("thOutIntoTheGods", AjarTheatre.InGods(mo) && !t.h.carried, t.Where(mo)); }
+		if (t.End(40)) { t.Keys(); t.Check("thOutIntoTheGods", AjarTheatre.InGods(mo) && !t.h.carried && HasKey(mo), t.Where(mo)); }
 		if (again)
 		{
 			if (t.At()) { t.Pose(mo, X(-424), 448, 180); t.PressUse(mo); }
 			if (t.End(10)) t.Check("thBoltedFromTheGods", t.Said() == "Bolted on the far side." && LeafTop(t) <= 224, t.Said());
-			if (t.At())
-			{
-				string s = KeySeen(mo, t, -100, 448) .. KeySeen(mo, t, -200, 300) .. KeySeen(mo, t, -50, 600);
-				t.Check("thKeySeenFromTheGods", s == "", s);
-			}
 		}
-		// the gods' drop to the stalls; the steps over the pit, the stage, the key
+		// the gods' drop to the stalls; the foyer, the office's door, portal B (the stage not on the way)
 		if (t.At()) { t.Keys(); t.Pose(mo, X(-120), 448, 0); t.WalkTo(X(200), 448); }
-		if (t.End(80)) { t.Keys(); t.Check("thDropToTheStalls", Inside(mo, 0, 0, 1024, 896) && mo.pos.z == 0, t.Where(mo)); t.WalkTo(X(1000), 448); }
-		if (t.End(200)) t.WalkTo(X(1240), 448);
-		if (t.End(60)) { t.Check("thUpTheStepsOntoTheStage", Inside(mo, 1152, 0, 1792, 640) && mo.pos.z == 64 && !HasKey(mo), t.Where(mo)); t.WalkTo(X(KEY_X), KEY_Y); }
-		if (t.End(80))
-		{
-			t.Keys();
-			t.Check("thHallKeyTaken", HasKey(mo) && AjarStatusBar.KeyIcons(mo) == "AJKIH " && AjarTheatre.YellowHung(), t.Where(mo) .. " " .. AjarStatusBar.KeyIcons(mo));
-			t.WalkTo(X(1240), 448);
-		}
-		// back down the steps, the stalls, the foyer, the office's door, portal B, the goods lobby, the turnstile, home
-		if (t.End(80)) t.WalkTo(X(1000), 448);
-		if (t.End(60)) t.WalkTo(X(240), 448);
-		if (t.End(200)) t.WalkTo(X(128), 860);
+		if (t.End(80)) { t.Keys(); t.Check("thDropToTheStalls", Inside(mo, 0, 0, 1024, 896) && mo.pos.z == 0, t.Where(mo)); t.WalkTo(X(240), 448); }
+		if (t.End(40)) t.WalkTo(X(128), 860);
 		if (t.End(140)) t.WalkTo(X(128), 1200);
 		if (t.End(100)) t.WalkTo(X(-256), 1600);
 		if (t.End(160)) t.WalkTo(X(-256), 1820);
@@ -359,13 +447,16 @@ class AjarTheatreTrip play
 			t.Check("thIntoTheOfficeRoom", Inside(mo, -384, 1696, -128, 1968) && AjarTheatre.YellowHung(), t.Where(mo));
 			t.Into(mo, X(-256), 1930, 90);
 		}
-		if (t.End(60)) { t.Keys(); t.Check("thPortalBToTheLobby", InLobby(t, mo), t.Where(mo)); }
+		if (t.End(60)) { t.Keys(); t.Check("thPortalBToTheTrialsRoom", InTrials(t, mo) && mo.pos.x > OFF + 512 && mo.pos.y < -7232 && mo.pos.y > -7424, t.Where(mo)); }
 		if (again)
 		{
-			if (t.At()) { t.Pose(mo, OFF + 80, -7150, 90); t.WalkTo(OFF + 80, -7000); }
-			if (t.End(50)) { t.Keys(); t.Check("thNoWayBackToTheTheatre", InLobby(t, mo), t.Where(mo)); }
+			if (t.At()) { t.Pose(mo, OFF + 800, -7328, 0); t.WalkTo(OFF + 900, -7328); }
+			if (t.End(50)) { t.Keys(); t.Check("thNoWayBackToTheTheatre", InTrials(t, mo) && mo.pos.x < OFF + TX1, t.Where(mo)); }
 		}
-		if (t.At()) { t.Keys(); t.Pose(mo, OFF + 20, -7200, 180); t.WalkTo(OFF - 260, -7200); }
+		// across the room north of the model, the turnstile, home
+		if (t.At()) { t.Keys(); t.WalkTo(OFF + 700, -7180); }
+		if (t.End(80)) t.WalkTo(OFF + 20, -7200);
+		if (t.End(220)) { t.Check("thAcrossTheTrialsRoom", InTrials(t, mo) && mo.pos.x < OFF + 40, t.Where(mo)); t.WalkTo(OFF - 260, -7200); }
 		if (t.End(100))
 		{
 			t.Keys();

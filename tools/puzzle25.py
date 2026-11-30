@@ -40,11 +40,12 @@ What the check shows (check(), the build stops on the first thing that does not 
     monotone: an edge more open takes no region less, so a region not taken with every fire door open (D1 shut: it
     cannot be open) is taken in no setting; the settings of WAY_DOORS are walked besides.
 The second version (PLAN.md, "MAP25, second version, part A", "part B" and "the two parts joined", 2026-11-30):
-  * the trip to the theatre (theatre_check, step 5b; PLAN.md "MAP25: the theatre without notices"): the theatre a
-    graph of its own beside THEN's hall, joined to it at THEN's porter's lodge by the turnstile (empty hands only);
-    the test portal A one way into the lighting booth, where YELLOW leans and the only frame is (145): YELLOW hung
-    there is the booth's only way out; the machine hall's key lies on the stage (State.hallkey, had for good once
-    taken); home by portal B, one way, from the office room;
+  * the trip to the theatre (theatre_check, step 5b; PLAN.md "MAP25: the field trials room and the crew's job"): the
+    theatre a graph of its own beside THEN's hall, joined to it at THEN's porter's lodge by the turnstile (empty hands
+    only) and the Institute's field trials room; the test portal A one way into the lighting booth, where YELLOW leans
+    and the only frame is (145): YELLOW hung there is the booth's only way out; the machine hall's key lies there too,
+    on the fitting crew's toolbox (State.hallkey, had for good once taken), so it is not brought out of the booth
+    before YELLOW hangs in 145; home by portal B, one way, from the office room to the trials room;
   * the experiment (MACHINE, step E, machine_lines): the clocked door into the machine hall's frame, for good; the
     machine hall's doors THEN open only with the machine hall's key (State.gate), the brass frame takes BLUE only with
     nothing owed (State.owed: the clocked door, to the machine);
@@ -94,7 +95,7 @@ FAR = {RED: H, BLUE: NIGHT, GREEN: HALL}
 # + 20 THEN, takes the clocked door only and is not one of the leak's frames (no region join); hung there the clocked
 # door stays for good (the machine holds it) and joins the hall NOW (MH, of the source) to the hall THEN (T_MH). THEN
 # the hall's doors onto the passage south of the yellow door are locked: the machine hall's key opens them, for good
-# (State.hallkey: taken on the theatre's stage, theatre_trip; State.gate); NOW its door there is bolted on
+# (State.hallkey: taken from the toolbox in the theatre's booth, theatre_trip; State.gate); NOW its door there is bolted on
 # the hall's side (`bolt`: drawn, for good, by anyone in MH NOW)
 MACHINE = 150
 OWE_MACHINE = "the clocked door, to the machine"             # the ledger's line (ledger25.zs OwedText)
@@ -213,7 +214,7 @@ class State:
         self.keys = set(keys)
         self.at = at
         self.bolt = bolt                 # the machine hall's door NOW drawn (from inside, for good)
-        self.hallkey = hallkey           # the machine hall's key, from the theatre's stage (theatre_trip)
+        self.hallkey = hallkey           # the machine hall's key, from the toolbox in the theatre's booth (theatre_trip)
 
     def copy(self):
         return State(dict(self.fire), dict(self.doors), set(self.keys), self.at, self.bolt, self.hallkey)
@@ -549,7 +550,7 @@ def positions(c):
 def the_states(machine=False, hallkey=False):
     """The check's states, (state, where from, what): the way doors' settings x RED x GREEN (check_states); `machine`
     the clocked door in the machine, each from the hall NOW (its door drawn) and from the machine hall THEN (bolted);
-    `hallkey` the machine hall's key had (from the theatre's stage)."""
+    `hallkey` the machine hall's key had (from the toolbox in the theatre's booth)."""
     for bits in itertools.product((0, 1), repeat=len(WAY_DOORS)):
         fire = dict(zip(WAY_DOORS, bits))
         for red in positions(RED):
@@ -751,21 +752,24 @@ def red_needed(clocks=None, hallkey=False):
                + " (each after the blue card)"]
 
 
-# --- the trip to the theatre (2026-11-30; tools/map_opendoor_theatre.py, PLAN.md "MAP25: the theatre without notices")
+# --- the trip to the theatre (2026-11-30; tools/map_opendoor_theatre.py, PLAN.md "MAP25: the theatre without notices"
+# and "MAP25: the field trials room and the crew's job")
 # THEN only, and a world of its own: no door but YELLOW is ever there (the porter's turnstile takes empty hands alone,
 # both ways), and YELLOW never leaves the booth (a door does not go through its own far side, and the booth has no
 # other way out). So the theatre is a small graph beside the Institute's, joined to it at T_LODGE (the porter's lodge
-# THEN) by the turnstile. Places: INST (the Institute THEN), LOBBY (the goods lobby, its two test portals), BOOTH (the
-# lighting booth), GODS (YELLOW's far side), FRONT (the foyer, the office room, the stalls, the pit, the stage). Portal
-# A, LOBBY to BOOTH, one way (its end in the booth a sill 64 over the floor); the booth's door to the gods never opens
-# THEN; the gods' drop to the stalls, down only; portal B, FRONT to LOBBY, one way too (its end in the lobby a sill:
-# else the stage and its key would be walked to from the lobby without YELLOW ever hung). YELLOW: "lean" (in the booth,
-# beside its frame, as at the start), "carried", or hung in the theatre's one frame (TH_FRAMES); the machine hall's
-# key: taken or not (it lies on the stage, in FRONT; once taken, kept). A state is (the player's place, YELLOW, the key).
+# THEN) by the turnstile. Places: INST (the Institute THEN), TRIALS (the field trials room: its row of test doorways,
+# portal A among them, the others shut; portal B's end), BOOTH (the lighting booth), GODS (YELLOW's far side), FRONT
+# (the foyer, the office room, the stalls, the pit, the stage). Portal A, TRIALS to BOOTH, one way (its end in the
+# booth a sill 64 over the floor); the booth's door to the gods never opens THEN; the gods' drop to the stalls, down
+# only; portal B, FRONT to TRIALS, one way too (its end in the trials room a sill: else the theatre's ground would be
+# walked to from the room without YELLOW ever hung). YELLOW: "lean" (in the booth, beside its frame, as at the start),
+# "carried", or hung in the theatre's one frame (TH_FRAMES); the machine hall's key: taken or not (it lies on the
+# fitting crew's toolbox in the booth, TH_KEY_AT; once taken, kept). A state is (the player's place, YELLOW, the key).
 TH_FRAMES = {145: "BOOTH"}                                   # the booth's: the only frame of the theatre THEN
 TH_BOOTH = 145
-TH_WALKS = [("LOBBY", "BOOTH", "portal A (one way: its sill)"), ("GODS", "FRONT", "the gods' drop to the stalls"),
-            ("FRONT", "LOBBY", "portal B (one way: its sill)")]
+TH_KEY_AT = "BOOTH"                                          # the machine hall's key, on the crew's toolbox
+TH_WALKS = [("TRIALS", "BOOTH", "portal A (one way: its sill)"), ("GODS", "FRONT", "the gods' drop to the stalls"),
+            ("FRONT", "TRIALS", "portal B (one way: its sill)")]
 TH_START, TH_GOAL = ("INST", "lean", False), ("INST", TH_BOOTH, True)
 
 
@@ -773,8 +777,8 @@ def th_moves(st, hang=True):
     """(next state, what is done) from state st (`hang` False: YELLOW is never hung)."""
     at, y, k = st
     out = [((q, y, k), why) for p, q, why in TH_WALKS if p == at]
-    if y != "carried" and at in ("INST", "LOBBY"):               # the turnstile: empty hands only
-        out.append((({"INST": "LOBBY", "LOBBY": "INST"}[at], y, k), "the porter's turnstile"))
+    if y != "carried" and at in ("INST", "TRIALS"):              # the turnstile: empty hands only
+        out.append((({"INST": "TRIALS", "TRIALS": "INST"}[at], y, k), "the porter's turnstile"))
     if isinstance(y, int):                                       # through YELLOW hung, both ways
         if at == TH_FRAMES[y]:
             out += [(("GODS", y, k), "through YELLOW"), ((at, "carried", k), "YELLOW taken down")]
@@ -784,8 +788,8 @@ def th_moves(st, hang=True):
         out.append(((at, "carried", k), "YELLOW taken"))
     if y == "carried" and hang:
         out += [((at, f, k), f"YELLOW hung in {f}") for f, p in TH_FRAMES.items() if p == at]
-    if at == "FRONT" and not k:
-        out.append(((at, y, True), "the machine hall's key taken"))
+    if at == TH_KEY_AT and not k:
+        out.append(((at, y, True), "the machine hall's key taken from the toolbox"))
     return out
 
 
@@ -818,27 +822,30 @@ def th_shortest():
 
 def theatre_trip(s):
     """Step 5b of the way through: the Institute's side of the trip (the hands empty, the porter's lodge THEN
-    reached), and the trip in the theatre's graph: YELLOW left in 145, the machine hall's key taken (s.hallkey), the
+    reached), and the trip in the theatre's graph: the machine hall's key taken (s.hallkey), YELLOW left in 145, the
     player home in the lodge THEN; the line for steps()."""
     assert not any(w[0] == "carried" for w in s.doors.values()), "a door in hand: the turnstile does not take it"
     assert "T_LODGE" in s.reach(), "THEN's porter's lodge (the porter's door) is not reached"
     path = th_shortest()
     assert path and TH_GOAL in th_reach(TH_START)
+    assert not any("stage" in why for why in path)
     s.hallkey, s.at = True, "T_LODGE"
-    return (f"5b the theatre THEN, hands empty: the porter's door, portal A down into the lighting booth (no way back), "
-            f"YELLOW taken, hung in {TH_BOOTH}, through it into the gods, their drop to the stalls, the steps over the "
-            f"pit, the stage, the machine hall's key; the office's door, portal B, the goods lobby, the porter's door "
-            f"home ({len(path)} moves; the Institute as it was)")
+    return (f"5b the theatre THEN, hands empty: the porter's door, the trials room, portal A (its row's theatre "
+            f"doorway) down into the lighting booth (no way back), the machine hall's key from the fitting crew's "
+            f"toolbox, YELLOW taken, hung in {TH_BOOTH}, through it into the gods, their drop to the stalls, the "
+            f"foyer, the office's door, portal B into the trials room, the porter's door home ({len(path)} moves; the "
+            f"stage not on the way; the Institute as it was)")
 
 
 def theatre_check():
     """Every state of the theatre's graph reached from the start: the player gets home, and the trip is finished from
     each (YELLOW in the booth's frame, the key taken, the player at the Institute); no state is stuck: the booth is
-    always left (through YELLOW: from every state in it with YELLOW in hand it is hung in 145); YELLOW never leaves
-    the booth; once it has hung there, it hangs in 145 whenever the player is anywhere but the booth (so MAP03's
-    door is there for good); the key is not had before YELLOW has hung in 145 (without hanging it, the key is never
-    reached); the booth is not got back out of by portal A, nor its door; the booth and the gods are not reached
-    from the ground but by portal A."""
+    always left (through YELLOW: from every state in it with YELLOW in hand it is hung in 145), and only through
+    YELLOW in 145 (never back by portal A, never by its door); YELLOW never leaves the booth; once it has hung there,
+    it hangs in 145 whenever the player is anywhere but the booth (so MAP03's door is there for good); the key is not
+    brought out of the booth before YELLOW hangs in 145 (every state with the key and the player outside the booth has
+    YELLOW in 145; without hanging it, the key is had in the booth alone); the booth and the gods are not reached from
+    the ground but by portal A."""
     states = th_reach(TH_START)
     for st in states:
         reach = th_reach(st)
@@ -846,12 +853,16 @@ def theatre_check():
         assert TH_GOAL in reach, f"{st}: the trip is never finished with the player home"
         if st[0] == "BOOTH":
             assert any(p == "GODS" for p, y, k in reach), f"{st}: the booth is not left"
-            assert all(q != "LOBBY" for (q, y, k), why in th_moves(st)), f"{st}: back through portal A"
+            for (q, y, k), why in th_moves(st):
+                assert q in ("BOOTH", "GODS"), f"{st}: out of the booth to {q}"
+                assert q == "BOOTH" or st[1] == TH_BOOTH and why == "through YELLOW", f"{st}: out of the booth by {why}"
         if st[1] == "carried":
             assert st[0] == "BOOTH", f"{st}: YELLOW out of the booth"
             assert any(y == TH_BOOTH for p, y, k in reach), f"{st}: YELLOW in hand, no way to {TH_BOOTH}"
         if st[0] != "BOOTH":
-            assert st[1] == TH_BOOTH or (st[1] == "lean" and st[0] in ("INST", "LOBBY") and not st[2]), st
+            assert st[1] == TH_BOOTH or (st[1] == "lean" and st[0] in ("INST", "TRIALS") and not st[2]), st
+        if st[2] and st[0] != "BOOTH":
+            assert st[1] == TH_BOOTH, f"{st}: the key out of the booth, YELLOW not in {TH_BOOTH}"
     for (p, y, k) in states:            # into the booth and the gods only by portal A; onto the ground only from the gods
         for (q, y2, k2), why in th_moves((p, y, k)):
             if q in ("BOOTH", "GODS") and p not in ("BOOTH", "GODS"):
@@ -859,21 +870,24 @@ def theatre_check():
             if q == "FRONT" and p != "FRONT":
                 assert p == "GODS", (p, q, why)
     nohang = th_reach(TH_START, hang=False)
-    assert not [st for st in nohang if st[2]], "the key without YELLOW hung"
+    assert all(st[0] == "BOOTH" for st in nohang if st[2]), "the key out of the booth without YELLOW hung"
     booth = [st for st in states if st[0] == "BOOTH"]
     carried = [st for st in states if st[1] == "carried"]
     away = [st for st in states if st[0] != "BOOTH" and st[1] != "lean"]
+    keyout = [st for st in states if st[2] and st[0] != "BOOTH"]
     hung = sorted({y for p, y, k in states if isinstance(y, int)})
     return [f"the trip to the theatre (THEN; the theatre a graph of its own, joined to THEN's porter's lodge by the "
-            f"turnstile, empty hands only; portal A one way into the booth, YELLOW leaning there, the booth's {TH_BOOTH} "
-            f"the only frame, the booth's door shut for good, the machine hall's key on the stage, portal B from the "
-            f"office room to the lobby, one way too): {len(states)} states from the start; from each the Institute is got back to "
-            f"and the trip finished (YELLOW in {TH_BOOTH}, the key taken, the player home); no state stuck: the booth "
-            f"is left from each of the {len(booth)} in it, only through YELLOW (never back by portal A, never by its "
-            f"door), YELLOW in hand is hung in {TH_BOOTH} from each of the {len(carried)} with it in hand, all in the "
-            f"booth; once hung, YELLOW hangs in {TH_BOOTH} in each of the {len(away)} states with the player outside "
-            f"the booth; without YELLOW hung the key is never had ({len(nohang)} states without hanging, the key in "
-            f"none); the booth and the gods are reached from outside only by portal A, the theatre's ground only by the gods' "
+            f"turnstile, empty hands only, and the trials room; portal A one way into the booth, YELLOW leaning there, "
+            f"the booth's {TH_BOOTH} the only frame, the booth's door shut for good, the machine hall's key on the "
+            f"crew's toolbox in the booth, portal B from the office room to the trials room, one way too): "
+            f"{len(states)} states from the start; from each the Institute is got back to and the trip finished (YELLOW "
+            f"in {TH_BOOTH}, the key taken, the player home); no state stuck: the booth is left from each of the "
+            f"{len(booth)} in it, only through YELLOW in {TH_BOOTH} (never back by portal A, never by its door), "
+            f"YELLOW in hand is hung in {TH_BOOTH} from each of the {len(carried)} with it in hand, all in the booth; "
+            f"once hung, YELLOW hangs in {TH_BOOTH} in each of the {len(away)} states with the player outside the "
+            f"booth; the key comes out of the booth only with YELLOW hung there (in each of the {len(keyout)} states "
+            f"with the key outside it; without hanging, {len(nohang)} states, the key had in the booth alone); the "
+            f"booth and the gods are reached from outside only by portal A, the theatre's ground only by the gods' "
             f"drop; YELLOW hangs in "
             + ", ".join(map(str, hung)) + f" only; the shortest trip {len(th_shortest())} moves"]
 
@@ -964,7 +978,7 @@ def joined_lines():
     rn = sum(red_needed(c, hk)[0] for hk in (False, True) for c in (None, [("now", MACHINE)]))
     ks = experiment_needs_trip()
     return [f"the two parts joined: the machine hall's doors THEN open only with the machine hall's key (from the "
-            f"theatre's stage), the brass frame takes BLUE only with nothing owed; in {n} states (the check's "
+            f"crew's toolbox in the theatre's booth), the brass frame takes BLUE only with nothing owed; in {n} states (the check's "
             f"before the experiment, with the key and without it, and after it) the level is still finished from each "
             f"(the trip while the key is not had, the experiment while it is not run, DN shut THEN, BLUE on foot to the "
             f"brass frame); BLUE is refused there in the {kinds.get((OWE_MACHINE,), 0)} with the clocked door owed, "

@@ -1,24 +1,29 @@
 """MAP25, second version: the theatre THEN, YELLOW and the machine hall's key (PLAN.md, "MAP25, second version, part
-A: YELLOW's trip to the theatre (2026-11-30)", "MAP25: the porter's door and the stage (2026-11-30)" and, what stands
-now, "MAP25: the theatre without notices (2026-11-30)"). tools/map_opendoor.py calls build(lv) once the Institute is
-laid.
+A: YELLOW's trip to the theatre (2026-11-30)", "MAP25: the porter's door and the stage (2026-11-30)", "MAP25: the
+theatre without notices (2026-11-30)" and, what stands now, "MAP25: the field trials room and the crew's job
+(2026-11-30)"). tools/map_opendoor.py calls build(lv) once the Institute is laid.
 
-The story (Vadim, 2026-11-30: "What if that test portal, created by institute leads directly into that room on the
-top? And then we need to go into theatre for some reason, and the only way is to put yellow door there? And we don't
-need way up in that case, we can have another portal on the ground to go back to institute."). THEN the machine
-hall's doors are locked with a plain key lock (tools/map_opendoor_machine.py, ledger25.zs); its key lies on the
-theatre's stage. Nothing explains it:
+The story. The town of parts 1 and 2 was the Institute's field trial of doors (PLAN.md, "The story, as it is played",
+line 1). THEN the trials room is where the jobs of that programme go out from: a row of the Institute's test doorways,
+one to each site of the town, only the theatre's switched on; door leaves waiting on a rack, a tag on each with its
+site's emblem; a table model of the town, the theatre's lamp lit. The theatre's job is half done: the fitting crew
+is out on it, in the theatre's lighting booth, where they have fitted frame 145 and left YELLOW leaning beside it,
+their coats, their flask, their toolbox and, on it, the machine hall's key (signed out from the porter's key board,
+whose empty hook carries a card with the theatre's masks). Nothing explains it, and nobody is there:
   * the Institute THEN: the porter's door, a service doorway in the lodge's east wall (PORTER_DOOR); behind it the
     turnstile, a 48 gap between two steel pedestals with brass rails to the walls on either side, the gap a squeeze
-    (line id 500: empty hands only, both ways); behind that the goods lobby, empty but for two of the Institute's
-    stone doorways (ajarmap.doorway's ends): A in its east wall (line ids 151 here, 251 in the booth), B in its north
-    wall (152 here, 252 in the office room). NOW the lodge's wall there shows the door boarded up (AJ6TN; taken,
-    Doom's wall), nothing behind it. The lodge's wall THEN is its ordinary wall.
+    (line id 500: empty hands only, both ways); behind that the trials room (TRIALS). In its north wall the row of
+    test doorways (ROW, SITES), the theatre's the third: portal A (ajarmap.doorway 1, line ids 151 here, 251 in the
+    booth), lit; the others dark and shut (a dark panel in the surround, or a dust sheet over the opening; the
+    mouth blocks). In its east wall portal B's end (152 here, 252 in the office room). The rack of leaves (RACK,
+    LEAVES_ON_RACK: sprites behind a rail, AjarTrialsLeaf), the town model on its table (TABLE, MODEL), a trolley,
+    a workbench with a mug, a clipboard on a hook. NOW the lodge's wall there shows the door boarded up (AJ6TN;
+    taken, Doom's wall), nothing behind it. The lodge's wall THEN carries the porter's key board (KEY_BOARD).
   * both portals go one way, by a sill: A's booth end is SILL above the booth's floor, in the booth's north wall
     (PORTAL_A), so the player steps down from it into the booth and cannot climb back (64 up; no jumping in the game);
-    the booth's ceiling is raised THEN (BOOTH_CEIL) to take the doorway's height over the sill. B's lobby end is
-    LOBBY_SILL over the lobby's floor: from the theatre to the lobby only (both ways, the lobby would lead to the stage
-    and the key without YELLOW ever hung).
+    the booth's ceiling is raised THEN (BOOTH_CEIL) to take the doorway's height over the sill. B's trials room end
+    is TRIALS_SILL over the room's floor: from the theatre to the room only (both ways, the room would lead to the
+    theatre's ground without YELLOW ever hung).
   * the theatre THEN: a part of MAP03 (ajarmap.excerpt, MAP03's own look) at MAP03 + (DX, DY), east of everything
     else, peaceful (no monster, no pick-up: of MAP03's things only its lamps), a new theatre: no door in it is nailed
     up (excerpt's nailed=False: a door whose room is left out is its own face, shut and whole), and none of MAP03's
@@ -35,18 +40,20 @@ theatre's stage. Nothing explains it:
     below: nothing leads up to them.
   * the Institute's in the theatre THEN, and nothing else of it: portal A's end in the booth; portal B's in the office
     room's north wall, where MAP03 has frame 106; the booth's frame (line id 145, THEN only: no frame at its spot NOW,
-    so a door hung there leaves no old door and joins no region) and YELLOW's far side in the gods (line id 204, THEN
-    only); YELLOW, leaning in the booth beside its frame; the machine hall's key (HALL_KEY_T) on the stage by the ghost
-    light.
+    so a door hung there leaves no old door and joins no region), its surround fresh plaster and new timber, and
+    YELLOW's far side in the gods (line id 204, THEN only); the crew's things in the booth (CREW): YELLOW leaning
+    beside its frame, the toolbox with the machine hall's key on it (HALL_KEY_AT, HALL_KEY_T), a flask and a mug,
+    tools by the frame, a dust sheet, two coats on hooks.
   * the booth's door to the gods does not open THEN, from either side: from inside USE says "Locked.", from the gods
     "Bolted on the far side." (AjarTheatre, src/zscript/theatre25.zs).
 A door cannot be put down, the turnstile refuses it, and the booth's only way out is YELLOW hung in its frame 145 and
 walked through to the gods; YELLOW taken down again leaves the player in the booth with it in hand, and only hung
-again lets him out. So YELLOW hangs in 145 whenever the player is anywhere but the booth, once he has been there. The
-puzzle (tools/puzzle25.py theatre_check): the porter's door with empty hands, portal A into the booth, YELLOW into 145,
-through it into the gods, their drop to the stalls, the steps over the pit, the stage, the key; the office's door,
-portal B, the goods lobby, the turnstile, home. The trip is required: the machine hall's doors THEN take the key
-(ledger25.zs AjarLedgerSay), and the experiment needs the hall THEN.
+again lets him out. So YELLOW hangs in 145 whenever the player is anywhere but the booth, once he has been there, and
+the key leaves the booth only through it. The puzzle (tools/puzzle25.py theatre_check): the porter's door with empty
+hands, portal A into the booth, the key from the toolbox, YELLOW into 145, through it into the gods, their drop to
+the stalls, the foyer, the office's door, portal B, the trials room, the turnstile, home. The stage is not on the way.
+The trip is required: the machine hall's doors THEN take the key (ledger25.zs AjarLedgerSay), and the experiment
+needs the hall THEN.
 """
 import ajarmap
 import map_hinges3
@@ -56,13 +63,17 @@ from udmf import Map, rect
 DX, DY = 10240, 0                   # the theatre THEN: MAP03 moved by this (a multiple of 64; THEN's Institute ends at x 8528)
 FRAMES = {"booth": 145}             # the theatre's one frame (outside 101..118, 121..138, 190..192)
 YELLOW_FAR = far_id(YELLOW)         # 204: its far side in the gods, THEN only (then.zs FarAt: no copy at 224, its own)
-LINE_A, LINE_B = 1, 2               # the portals: 150 + n the Institute's end (the goods lobby), 250 + n the theatre's
+LINE_A, LINE_B = 1, 2               # the portals: 150 + n the Institute's end (the trials room), 250 + n the theatre's
 BOOTH_TAG = 945                     # the booth's door's leaf (shut for good THEN)
 THEATRE_T = 20236                   # AjarTheatre (src/zscript/theatre25.zs): args[0] 0 the watcher, 1 the bolt's voice
 BOLT_TID = 946                      #   (from the gods), 2 the lock's (from inside)
 WATCH_TID = 947
 LOCK_TID = 948
 HALL_KEY_T = 20237                  # AjarHallKey (theatre25.zs): the machine hall's key
+PROP_T, LEAF_T, LAMP_T = 20238, 20239, 20240    # AjarTrialsProp, AjarTrialsLeaf (a wall sprite), AjarTrialsLamp (lit):
+                                    # scenery only (theatre25.zs), args[0] the frame of sprite AJQT (PROPS)
+PROPS = dict(toolbox=0, flask=1, tools=2, sheet=3, trolley=4, bench=5, bus=6, lamp=7, lamp_lit=8,
+             leaf_green=9, leaf_violet=10, leaf_pink=11, leaf_blue=12)
 
 # MAP03's rooms that come (map_hinges3.m's sector numbers), in two excerpts (one would leave rooms of the gods behind:
 # excerpt's scenery stops at their rows of seats). FRONT_KEEP, walked from the foyer: the foyer 0-35, the way into
@@ -89,12 +100,11 @@ AISLE = (416, 480)
 TREAD_Z = (16, 32, 48, 64)
 STAGE_LIGHT = 120                   # the stage THEN: no show, the working lights off (MAP03: 200)
 POOL = (1344, 224, 1792, 416)       # the ghost light's pool on the stage, to its back wall (seen from the booth's window)
-POOL_LIGHT = 248
+POOL_LIGHT = 200                    # (248 while the key lay in it; now the ghost light's own)
 WARM = 0xFFDCA8
 LEGS = [(1680, 704, 1696, 896), (1680, 0, 1696, 192)]   # the masking legs, 96 in front of the back wall, full height
 GHOST = (1472, 320)                 # the ghost light (MAP03's standing lamp, ajarmap.SCENERY_T), centre stage
 LAMP = 2028
-HALL_KEY_AT = (1424, 320)           # the machine hall's key, on the boards by the ghost light, on the house's side
 OFFICE = (-384, 1696, -128, 1952)   # MAP03's manager's office: THEN a bare room
 OFFICE_DOOR = 48                    # its door (MAP03's leaf, x -288..-224, y 1680..1696): open, the foyer's door
 OPEN_CEIL = 96                      # (the opening; over it the foyer's wall and the door's architrave, AJ3D<look>F)
@@ -106,21 +116,73 @@ SILL = GODS + 64                    # portal A's end: its floor over the booth's
 PORTAL_A = ((-608, 576), (-544, 576))        # in the booth's north wall (out north)
 YELLOW_AT = (-696, 536)             # YELLOW leans in the booth beside its frame (x -720, y 416..480), facing east
 BOOTH_DOOR = ((-464, 416), (-448, 416), (-448, 480), (-464, 480))   # MAP03's bolted leaf
+# the crew's job in the booth (MAP03's coordinates): what they left. The toolbox just east of portal A's line, the
+# machine hall's key on its lid (HALL_KEY_Z over the booth's floor: AjarHallKey has no gravity)
+CREW = [("toolbox", (-520, 400)), ("flask", (-548, 388)), ("tools", (-692, 392)), ("sheet", (-640, 346))]
+HALL_KEY_AT = (-520, 404)                    # on the lid, off portal A's line (x -576): not taken in passing
+HALL_KEY_Z = 12
+FRAME_JAMBS = (((-720, 384), (-720, 416)), ((-720, 480), (-720, 512)))   # fresh plaster either side of 145's mouth
+COATS = ((-592, 320), (-656, 320))  # the coats on hooks, on the booth's south wall (out south: the wall seen from inside)
 
 # the Institute's (NOW's coordinates; built THEN by the THEN copy)
 PORTER_DOOR = ((-160, -7232), (-160, -7168))     # the service doorway in the lodge's east wall (out east), 16 deep
-LOBBY = (-144, -7312, 144, -7104)                 # the goods lobby: the turnstile's strip west of x STILE, then the lobby
+STRIP = (-144, -7312, -80, -7104)                # west of the turnstile, LOW high
+LOW = 160
 STILE = -80                                     # the turnstile's line: rails, the two pedestals, the gap (a squeeze)
 GAP = (-7224, -7176)                             # 48, opposite the doorway
 POSTS = [(STILE, -7240, STILE + 16, GAP[0]), (STILE, GAP[1], STILE + 16, -7160)]   # the pedestals, east of the line
 POST_Z = 56
-LOBBY_A = ((144, -7232), (144, -7168))           # portal A's Institute end, the lobby's east wall (out east)
-LOBBY_B = ((48, -7104), (112, -7104))            # portal B's, the lobby's north wall (out north)
-LOBBY_SILL = 64                                   # ... its floor over the lobby's (one way: from the theatre)
-LOBBY_CEIL = 160                                  # (= LOBBY_SILL + the doorway's 96)
+# the trials room: the Institute's THEN look (the lodge's walls, LA), TRIALS_CEIL high so that its walls show whole
+TRIALS = (-80, -7648, 848, -7008)
+TRIALS_CEIL = 256
+TRIALS_LIGHT = 208
+# the row of test doorways in its north wall, one a site of the town of parts 1 and 2 (PLAN.md, "MAP25: the field
+# trials room and the crew's job"): (site, the map it is, its state). The theatre's is portal A; "sheet" a dust sheet
+# over the opening, "dark" a dark panel in the surround. MAP01's cell at the west end, the least finished (its emblem
+# a card pinned up, no lamp, a sheet over it: an idea for MAP30's end, not designed).
+SITES = [("cell", "MAP01", "sheet"), ("hotel", "MAP02", "dark"), ("theatre", "MAP03", "portal"),
+         ("station", "MAP05", "dark"), ("museum", "MAP06", "dark"), ("observatory", "MAP07", "sheet")]
+ROW_Y = TRIALS[3]
+ROW = [(32 + 128 * k, 96 + 128 * k) for k in range(len(SITES))]   # each opening, x1..x2 (64): the theatre's 288..352
+JAMB = 16                                        # stone either side of each opening on the room's face
+BAY_DEEP = 16                                    # a dark doorway's recess (as ajarmap.recess's DEPTH): nothing behind
+LOBBY_A = ((ROW[2][0], ROW_Y), (ROW[2][1], ROW_Y))   # portal A's Institute end, in the row (out north)
+assert SITES[2][0] == "theatre"
+LOBBY_B = ((TRIALS[2], -7360), (TRIALS[2], -7296))   # portal B's, the room's east wall (out east), apart from the row
+TRIALS_SILL = 64                                 # ... its floor over the room's (one way: from the theatre)
+LIT_A = 232                                      # portal A's recess (the others 176 as ajarmap's; the dark ones DARK_BAY)
+DARK_BAY = 112
+# the rack of leaves waiting to go out, on a timber plinth behind a brass rail along the south wall: scenery (sprites)
+RACK = (176, -7648, 528, -7584)
+RACK_Z = 8
+LEAVES_ON_RACK = [("leaf_green", "hotel", 232, 86), ("leaf_violet", "station", 312, 95), ("leaf_pink", "museum", 392, 84),
+                  ("leaf_blue", "observatory", 472, 97)]    # (sprite, its tag's site, x, angle); at y -7624 / -7618
+# the town model: a low table (blocked all round: no standing on it), the plan on its top (AJ6QM, 256 x 256, the table
+# its rows 64..256), a block for each site of the row with its emblem on its roof, a lamp at each, the theatre's lit,
+# the bus line painted, a small bus on it at the square
+TABLE = (256, -7424, 512, -7232)
+TABLE_Z = 16
+MODEL = {"cell": ((288, -7296), 10), "hotel": ((320, -7392), 18), "theatre": ((384, -7296), 16),
+         "station": ((480, -7360), 10), "museum": ((416, -7392), 12), "observatory": ((448, -7264), 24)}
+BUS_AT = (392, -7340)
+# ordinary life: a trolley of fittings by the rack, a workbench with a mug in the south-east corner, a clipboard on a
+# hook on the west wall south of the turnstile
+LIFE = [("trolley", (112, -7570), 90), ("bench", (776, -7600), 90)]
+CLIPBOARD = ((-80, -7440), (-80, -7376))
+# the porter's key board THEN, on the lodge's south wall where the loans book was (scenery: no special)
+KEY_BOARD = ((-224, -7248), (-352, -7248))       # (out south; seen from inside its left end is the east one)
 
 NOW_DOOR = "AJ6TN"                  # the lodge's service door NOW, boarded up (64 x 160 on the lodge's wall)
-TEX = dict(rail="AJ6TR", post="AJ6TS")
+TEX = dict(rail="AJ6TR", post="AJ6TS", panel="AJ6QP", sheet="AJ6QS", sheet1="AJ6QS1", table="AJ6QT", plan="AJ6QM",
+           board="AJ6QK", clip="AJ6QC", coats="AJ6QH", fresh0="AJ6QF0", fresh1="AJ6QF1", fresh_up="AJ6QF2")
+
+
+def emblem_tex(k):
+    """The wall over the k-th doorway of the row (its plate) and its jambs: AJ6QE<k>, AJ6QJ<k>L, AJ6QJ<k>R."""
+    return f"AJ6QE{k}", f"AJ6QJ{k}L", f"AJ6QJ{k}R"
+
+
+EMBLEM_B = "AJ6QEB"                  # over portal B's end (the masks, lit), higher: its sill
 
 
 def T(p):
@@ -281,10 +343,9 @@ def build(lv):
     face = ajarmap.PLAIN.get(map_hinges3.m.sectors[d]["wall"], map_hinges3.m.sectors[d]["wall"])
     m.line(T((ax, ay)), T((bx, by)), upper=face, dontpegtop=True)
     m.line(T((ax, ay + 16)), T((bx, by + 16)), upper=map_hinges3.SIDE.get("wall", "AJWALL"), dontpegtop=True)
-    # the ghost light, centre stage, and the machine hall's key on the boards beside it, in its pool
+    # the ghost light, centre stage, in its pool (the theatre's own: nothing lies by it)
     assert LAMP in ajarmap.SCENERY_T
     m.thing(*T(GHOST), LAMP)
-    m.thing(*T(HALL_KEY_AT), HALL_KEY_T)
     # the booth's door to the gods (MAP03's leaf, brought by the excerpt as an ordinary door for the walk): shut for
     # good THEN; USE: from inside the lock's voice ("Locked."), from the gods the bolt's
     a, c, d, b = (T(p) for p in BOOTH_DOOR)        # a-b on the booth's side (x -464), c-d on the gods' (x -448)
@@ -304,37 +365,101 @@ def build(lv):
     t.used(YELLOW_FAR, "YELLOW's far side (the theatre's gods, THEN)")
     ajarmap.recess(m, T((-256, 768)), T((-192, 768)), (0, 1), GODS, YELLOW_FAR, FRAMES["booth"], far_colour=YELLOW)
     ajarmap.door(m, YELLOW, *T(YELLOW_AT), angle=0)
-    # --- the Institute THEN: the porter's door, the turnstile, the goods lobby; NOW the door boarded up -----------
-    then = t.then
+    # the crew's job, half done: the frame's surround just fitted (fresh plaster, new timber), their things, the
+    # machine hall's key on the toolbox's lid
+    for (p, q), tex in zip(FRAME_JAMBS, (TEX["fresh0"], TEX["fresh1"])):
+        m.cut(T(p), T(q))
+        m.line(T(p), T(q), mid=tex)
+    m.line(T((-720, 416)), T((-720, 480)), upper=TEX["fresh_up"], dontpegtop=True)
+    p, q = COATS
+    m.cut(T(p), T(q))
+    m.line(T(p), T(q), mid=TEX["coats"])
+    for what, at in CREW:
+        m.thing(*T(at), PROP_T, angle=90, args=(PROPS[what],))
+    m.thing(*T(HALL_KEY_AT), HALL_KEY_T, height=HALL_KEY_Z)
+    # --- the Institute THEN: the porter's door, the turnstile, the trials room; NOW the door boarded up -----------
+    trials_room(lv)
     d1, d2 = PORTER_DOOR
-    trim = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
-    then.room((d1[0], d1[1], d1[0] + 16, d2[1]), floor=0, ceil=128, light=200, **trim)
-    lobby = dict(wall=_part("LA"), ftex=_part("FA"), ctex=_part("KA"))
-    x0, y0, x3, y3 = LOBBY
-    then.room((x0, y0, STILE, y3), floor=0, ceil=LOBBY_CEIL, light=200, **lobby)
-    ys = sorted({y0, y3, POSTS[0][1], POSTS[0][3], POSTS[1][1], POSTS[1][3]})
-    for ya, yb in zip(ys, ys[1:]):                 # east of the turnstile's line: cut where the pedestals are
-        for xa, xb in ((STILE, STILE + 16), (STILE + 16, x3)):
-            if xa == STILE and any(p[1] == ya and p[3] == yb for p in POSTS):
-                then.room((xa, ya, xb, yb), floor=POST_Z, ceil=LOBBY_CEIL, light=200,
-                          **dict(lobby, side=TEX["post"], ftex="AJTRIMF"))
-            else:
-                then.room((xa, ya, xb, yb), floor=0, ceil=LOBBY_CEIL, light=200, **lobby)
-    for ya, yb in ((y0, POSTS[0][1]), (POSTS[1][3], y3)):     # the brass rails, the walls to the pedestals
-        then.line((STILE, ya), (STILE, yb), mid=TEX["rail"], midboth=True, blocking=True, dontpegbottom=True)
-    then.line((STILE, GAP[0]), (STILE, GAP[1]), id=ajarmap.SQUEEZE, blockmonsters=True)
-    # the test portals (ajarmap.doorway, their theatre's ends the Institute's stone doorway too), each one way by a
-    # sill at its far end (64 up: not climbed, and there is no jumping): A from the lobby's east wall to the booth's
-    # north wall, SILL over the booth's floor; B from the office room's north wall to the lobby's, LOBBY_SILL over the
-    # lobby's floor (else the stage and its key would be walked to from the lobby, YELLOW never hung)
-    for n, (l1, l2), lout, lz, (p1, p2), pout, pz in ((LINE_A, LOBBY_A, (1, 0), 0, PORTAL_A, (0, 1), SILL),
-                                                      (LINE_B, LOBBY_B, (0, 1), LOBBY_SILL, PORTAL_B, (0, 1), 0)):
-        ajarmap.doorway(m, n, then.P(l1), then.P(l2), lout, lz, T(p1), T(p2), pout, pz)
     t.now.cut(d1, d2)
     t.now.line(d1, d2, mid=NOW_DOOR, exact=True)
     lv.notes.setdefault(_lodge(), set()).add((NOW_DOOR, "LA"))      # taken, Doom's wall (notice_looks)
     _clear_of(m, first_sector, check=True)
     lv.theatre_more = len(m.sectors) - lv.theatre_sectors[1]
+
+
+def trials_room(lv):
+    """THEN: the porter's door, the turnstile, the trials room (its row of test doorways, portal A among them, portal
+    B's end, the rack, the town model, a trolley, a workbench, a clipboard); the porter's key board in the lodge."""
+    m, t = lv.m, lv.t
+    then = t.then
+    LA, FA, KA = (then.tex(_part(n)) for n in ("LA", "FA", "KA"))
+    d1, d2 = PORTER_DOOR
+    trim = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    then.room((d1[0], d1[1], d1[0] + 16, d2[1]), floor=0, ceil=128, light=200, **trim)
+    then.room(STRIP, floor=0, ceil=LOW, light=200, wall=LA, ftex=FA, ctex=KA)
+    # the room, its pedestals, the table and its model, the rack's plinth (ajarmap.shaped: later pieces win)
+    feats = [(p, dict(floor=POST_Z, side=TEX["post"], ftex="AJTRIMF")) for p in POSTS]
+    feats.append((TABLE, dict(floor=TABLE_Z, ftex=TEX["plan"], side=TEX["table"])))
+    for k, (site, _, _) in enumerate(SITES):
+        (x, y), h = MODEL[site]
+        lit = site == "theatre"
+        feats.append(((x, y, x + 32, y + 32), dict(floor=TABLE_Z + h, ftex=f"AJ6QB{k}", side=f"AJ6QW{k}",
+                                                   light=248 if lit else TRIALS_LIGHT, color=WARM if lit else None)))
+    feats.append((RACK, dict(floor=RACK_Z, ftex="AJTRIMF", side="AJTRIM")))
+    shift = lambda r: (r[0] + then.dx, r[1] + then.dy, r[2] + then.dx, r[3] + then.dy)
+    ajarmap.shaped(m, shift(TRIALS), [(shift(r), c) for r, c in feats], floor=0, ceil=TRIALS_CEIL,
+                   light=TRIALS_LIGHT, wall=LA, ftex=FA, ctex=KA)
+    x0, y0, x1, y1 = STRIP
+    for ya, yb in ((y0, POSTS[0][1]), (POSTS[1][3], y1)):     # the brass rails, the walls to the pedestals
+        then.line((STILE, ya), (STILE, yb), mid=TEX["rail"], midboth=True, blocking=True, dontpegbottom=True)
+    then.line((STILE, GAP[0]), (STILE, GAP[1]), id=ajarmap.SQUEEZE, blockmonsters=True)
+    # the table: nobody stands on it (16 is a step: blocked all round)
+    tx0, ty0, tx1, ty1 = TABLE
+    for p, q in (((tx0, ty0), (tx1, ty0)), ((tx1, ty0), (tx1, ty1)), ((tx1, ty1), (tx0, ty1)), ((tx0, ty1), (tx0, ty0))):
+        then.line(p, q, blocking=True)
+    # the rack: a brass rail round its plinth's open sides
+    rx0, ry0, rx1, ry1 = RACK
+    for p, q in (((rx0, ry1), (rx1, ry1)), ((rx0, ry0), (rx0, ry1)), ((rx1, ry0), (rx1, ry1))):
+        then.line(p, q, mid=TEX["rail"], midboth=True, blocking=True, dontpegbottom=True)
+    # the row of test doorways: portal A the theatre's (ajarmap.doorway, its booth end over a sill), the rest dark
+    for k, ((site, _, state), (x1, x2)) in enumerate(zip(SITES, ROW)):
+        over, left, right = emblem_tex(k)
+        a, b = (x1, ROW_Y), (x2, ROW_Y)
+        if state == "portal":
+            n0 = len(m.sectors)
+            ajarmap.doorway(m, LINE_A, then.P(a), then.P(b), (0, 1), 0, T(PORTAL_A[0]), T(PORTAL_A[1]), (0, 1), SILL)
+            m.sectors[n0]["light"] = LIT_A                  # its recess at this end, lit
+            m.sectors[n0]["color"] = WARM
+        else:
+            then.room((x1, ROW_Y, x2, ROW_Y + BAY_DEEP), floor=0, ceil=ajarmap.DOOR_H, light=DARK_BAY,
+                      wall="AJARCH", ftex="AJARCHF", ctex="AJARCHF")
+            then.line((x1, ROW_Y + BAY_DEEP), (x2, ROW_Y + BAY_DEEP), mid=TEX["panel"])
+            sheet = dict(mid=TEX["sheet1" if site == "cell" else "sheet"]) if state == "sheet" else {}
+            then.line(a, b, blocking=True, **sheet)
+        then.line(a, b, upper=over, dontpegtop=True)
+        for p, q, tex in (((x1 - JAMB, ROW_Y), a, left), (b, (x2 + JAMB, ROW_Y), right)):
+            then.cut(p, q)
+            then.line(p, q, mid=tex)
+    # portal B's end, in the east wall, over its sill (one way: from the office room)
+    (b1, b2), (p1, p2) = LOBBY_B, PORTAL_B
+    ajarmap.doorway(m, LINE_B, then.P(b1), then.P(b2), (1, 0), TRIALS_SILL, T(p1), T(p2), (0, 1), 0)
+    then.line(b1, b2, upper=EMBLEM_B, dontpegtop=True)
+    # the rack's leaves, the model's lamps and its bus, ordinary life
+    for what, site, x, angle in LEAVES_ON_RACK:
+        then.thing(x, -7624 + (6 if angle > 90 else 0), LEAF_T, angle=angle, args=(PROPS[what],))
+    for site, ((x, y), h) in MODEL.items():
+        lit = site == "theatre"
+        then.thing(x + 16, y - 6, LAMP_T if lit else PROP_T, angle=270, args=(PROPS["lamp_lit" if lit else "lamp"],))
+    then.thing(*BUS_AT, PROP_T, angle=270, args=(PROPS["bus"],))
+    for what, (x, y), angle in LIFE:
+        then.thing(x, y, PROP_T, angle=angle, args=(PROPS[what],))
+    p, q = CLIPBOARD
+    then.cut(p, q)
+    then.line(p, q, mid=TEX["clip"])
+    # the porter's key board on the lodge's south wall (scenery: USE does nothing)
+    p, q = KEY_BOARD
+    then.cut(p, q)
+    then.line(p, q, mid=TEX["board"])
 
 
 def measure(lv):
@@ -343,11 +468,14 @@ def measure(lv):
     return [f"    MAP25 the theatre THEN (MAP03 + {DX}, x {min(xs)}..{max(xs)}): {b - a} sectors of MAP03's (the office "
             f"bare behind its open door; the booth {BOOTH_CEIL} high; the stage's trap shut, {len(TREAD_Z)} steps over the "
             f"pit, the stage dark but the ghost light's pool), {lv.theatre_more} more for its frame, the portals, the "
-            f"porter's door, the turnstile and the goods lobby; one frame, "
-            + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); portal "
-            f"A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high, portal B "
-            f"{150 + LINE_B}/{250 + LINE_B} from the office room to the lobby over one {LOBBY_SILL} high (each one way); a squeeze at the turnstile; the booth's door shut for "
-            f"good; the machine hall's key on the stage; nothing nailed up, no sign"]
+            f"porter's door, the turnstile, the trials room and the key board; one frame, "
+            + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); the "
+            f"trials room's row of {len(SITES)} test doorways (" + ", ".join(f"{s} {m} {st}" for s, m, st in SITES)
+            + f"), portal A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high, portal B "
+            f"{150 + LINE_B}/{250 + LINE_B} from the office room to the trials room over one {TRIALS_SILL} high (each one "
+            f"way); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
+            f"turnstile; the booth's door shut for good; the machine hall's key on the crew's toolbox in the booth; "
+            f"nothing nailed up, no sign"]
 
 
 def _part(name):
