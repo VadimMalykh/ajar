@@ -221,7 +221,8 @@ class PdoxTest : EventHandler
 		// --- room 2, go 1: through on credit; the way on shut to it; out by the time door
 		if (r == 2 && g == 1)
 		{
-			if (o == 3) Check("room2Begun", gate && way && gate.IsShut() && way.IsShut() && !th.PdoxPlateNow(601, mo) && th.PdoxOwedFirst(0) < 0);
+			// nothing owed yet, so the way on stands open (it shuts once this go goes on credit)
+			if (o == 3) Check("room2Begun", gate && way && gate.IsShut() && th.PdoxWayOpen(602) && !th.PdoxPlateNow(601, mo) && th.PdoxOwedFirst(0) < 0);
 			OnCredit(mo, o, 60);
 			if (o == 112) Check("throughWithThePlateEmpty", mo.pos.x > 760 && !passPressed && th.PdoxOwedFirst(0) >= 60,
 				String.Format("x %d owed from %d", mo.pos.x, th.PdoxOwedFirst(0)));
