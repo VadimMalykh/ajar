@@ -27197,12 +27197,12 @@ check is unchanged but for its words ("the theatre's key alone"): 53424 states, 
 the key alone 18512, the clocked door alone 8200), 18512 taken; 26712 states taken down again; the theatre's
 debt is one bit of `State` (paid) there as before, which the trip sets.
 
-**The tests.** MODE=9 (35 checks): the key held at the start and on the HUD's list (thKeyAtStart: `AjarStatusBar.
+**The tests.** MODE=9 (37 checks): the key held at the start and on the HUD's list (thKeyAtStart: `AjarStatusBar.
 KeyIcons`), the panel both red, YELLOW leaning in the lobby, NOW the lodge's wall where the door is THEN shut
 (thLodgeDoorShutNow), the start line; the turnstile refuses the clocked door carried THEN (thNoDoorThroughTheTurnstile);
 then through it empty-handed, YELLOW taken, the turnstile refuses YELLOW back (thTurnstileRefusesYellow), the
 doorway with YELLOW in hand (thByThePortersDoor: a door in hand passes the doorway), the stalls, the treads onto
-the stage, the wing stair's foot and head, the flies, the bridge, the drop, no way back up; the key left first
+the stage, round the north leg and through the pass door, the wing stair's foot and head, the flies, the bridge, the drop, no way back up; the key left first
 (not paid, the panel red), out by the booth's door with YELLOW, "Nobody will ever get in" (not paid), the door
 shut and bolted from the gods; back by the catwalk, YELLOW hung: paid (the panel's key lamp green); taken down:
 owed again (red); hung again: paid; out through YELLOW, the gods' drop, the foyer, the porter's door, home in the
@@ -27214,20 +27214,24 @@ the turnstile, the same wall NOW untaken and taken, the lobby with YELLOW and it
 foyer's way-sign, the stage from the aisle, from the treads' head, the wing opening, down the wing stair, the flies
 and the bridge from its head, the catwalk's drop, the key board empty, frame 145's mark, the panel red; hung: the
 booth with YELLOW and the key, the gods with YELLOW's far side, the booth's window from the gods, the panel
-green); the machine hall's 208..217; 218 views in all. `smoke_MAP25_11.cfg` 40 shots, `_5e.cfg` 60.
+green); the machine hall's 209..218; 219 views in all (since the mends: 197 the north leg and its sign, 198
+behind it the pass door, the rest one on). `smoke_MAP25_11.cfg` 42 shots, `_5e.cfg` 62.
 
-**Results** (2026-11-30, the worktree's full build `AJAR_OUT=build/porter.pk3 ./build.sh` ends `built`, its classic
-package from doom2.wad; MAP25's and LEAK's maps and every zscript file in it byte for byte the quick build's on
-which the tour's shots were made): puzzle25's lines all there, the two above among them, the joined lines as above;
-the budget line x2.83, 2.27, 2.06, 2.06, monsters 140, 212, 275, 275 (as before); MAP25 2024 sectors, 816 things.
-mapcheck of map_opendoor 0 problems (the SLOT note aside; the turnstile's strip, 32 wide at first, made 64),
-thingcheck and itemcheck 0 problems. MAP03's and MAP21's maps and map03.zs, map21.zs in the package byte for byte
-main's. MAP03 against the theatre THEN (excerptcheck's way, MAP03 moved by (10240, 0)): 380 lines in common, 356
-the same; the 24 others: 12 with a side less (the two nailed doors in the foyer, AJNB00, as part A had them, and
-ten lines of the stalls' north wall where the circle is left out), 3 the foyer's way-sign over the way into the
-stalls (AJ6TW1 on MAP03's upper there, its offsets), 9 the stage shut and the treads (the trap's and the grate's
-lines now at the stage's 64 with its boards, the pit's west wall where the lowest tread meets it). Smoke runs, 0
-failed each: MAP25 MODE=1 74 checks, levelExited; the same without ajar-classic.pk3 74, levelExited; MODE=9 35;
-MODE=10 31, levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25. MODE=11 "theatre's
-views over: 188 to 207", 40 shots, each looked at (no missing texture, no hall of mirrors, nothing black). The
+**Results** (2026-11-30, on the branch's last commit after the mends and main (d0fb039) merged in: the worktree's
+full build `AJAR_OUT=build/porter.pk3 ./build.sh` ends `built`, its classic package from doom2.wad): puzzle25's
+lines all there, the two above among them, the joined lines as above; the budget line x2.83, 2.27, 2.06, 2.06,
+monsters 140, 212, 275, 275 (as before); MAP25 2028 sectors, 816 things. mapcheck of map_opendoor 0 problems (the
+SLOT note aside; the turnstile's strip, 32 wide at first, made 64; the way round the north leg 96 wide),
+thingcheck and itemcheck 0 problems. MAP03's, MAP18's and MAP21's maps and map03.zs, map18.zs, clock.zs, map21.zs
+in the package byte for byte main's. MAP03 against the theatre THEN (excerptcheck's way, MAP03 moved by (10240,
+0)): 378 lines in common, 354 the same; the 24 others: 12 with a side less (the two nailed doors in the foyer,
+AJNB00, as part A had them, and ten lines of the stalls' north wall where the circle is left out), 3 the foyer's
+way-sign over the way into the stalls (AJ6TW1 on MAP03's upper there, its offsets), 9 the stage shut and the
+treads (the trap's and the grate's lines now at the stage's 64 with its boards, the pit's west wall where the
+lowest tread meets it). The stage's back wall south of the north leg is MAP03's again; the legs and the pass
+door's casing split the walls they stand on, so those are not lines in common. Smoke runs, 0 failed each: MAP25
+MODE=1 76 checks, levelExited; the same without ajar-classic.pk3 76, levelExited; MODE=9 37; MODE=10 31,
+levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25; MAP18 (main's, after the merge)
+MODE=9 27, MODE=1 and 2 levelExited, MODE=3 27, MODE=4 15, MODE=5 24, MODE=7 oneSidedDone. MODE=11 "theatre's
+views over: 188 to 208", 42 shots, each looked at (no missing texture, no hall of mirrors, nothing black). The
 full tour (MODE=5) was not run. Not done: played by hand.
