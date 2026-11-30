@@ -5,9 +5,10 @@
 // AjarLedger.Refuses first, and AjarAmbush cause 68 waits for AjarLedger.Arrived (ajar.zs), both false without one.
 //
 // The ledger: what the player borrowed and owes back before the way out takes BLUE.
-//   debt 1  a door, to the Theatre's lighting booth (line 6): paid while the YELLOW door hangs there (part A,
-//           theatre25.zs AjarTheatre.YellowHung); taken down again (the booth is got back into through YELLOW's far
-//           side in the gods), it is owed again until it hangs there again;
+//   debt 1  the key, to the Theatre's lighting booth (MAP03's key 3, held from the start): paid while the key hangs
+//           on the booth's key board and the YELLOW door in its frame, the only way in (theatre25.zs AjarTheatre.Paid;
+//           PLAN.md "MAP25: the porter's door and the stage"); YELLOW taken down again (the booth is got back into
+//           through its far side in the gods), it is owed again until YELLOW hangs there again;
 //   debt 2  the clocked door, to the machine: paid once it hangs in the machine's frame (150 NOW, 170 THEN), where
 //           it stays for good ("The machine holds it.").
 // While anything is owed the brass frame (117) does not take BLUE and says what is ("Still owed: ..."). The hall's
@@ -39,8 +40,8 @@ class AjarLedger : Actor
 
 	static AjarLedger Get() { return AjarLedger(ThinkerIterator.Create("AjarLedger").Next()); }
 
-	// debt 1: the theatre's door (part A, theatre25.zs): paid while YELLOW hangs in the lighting booth's frame 145
-	static bool TheatrePaid() { return AjarTheatre.YellowHung(); }
+	// debt 1: the theatre's key (theatre25.zs): paid while it hangs in the lighting booth and YELLOW in its frame 145
+	static bool TheatrePaid() { return AjarTheatre.Paid(); }
 
 	// the hall's doors THEN: open while the theatre's loan is paid, and for good once the experiment is run
 	static bool GateWanted() { let l = Get(); return TheatrePaid() || (l && l.held); }
@@ -56,7 +57,7 @@ class AjarLedger : Actor
 	{
 		let l = Get();
 		string s = "Still owed:";
-		if (!TheatrePaid()) s = s .. "\na door, to the Theatre's lighting booth (line 6)";
+		if (!TheatrePaid()) s = s .. "\nthe key, to the Theatre's lighting booth";
 		if (l && !l.held) s = s .. "\nthe clocked door, to the machine";
 		return s;
 	}
@@ -294,12 +295,14 @@ extend class OpenDoorTest
 		if (At()) Door(88, 0);
 		if (End(150)) { Check("lgNightUntaken", !Taken(NIGHT) && CZ(480, 2144) >= 215.5, Taking()); Pose(mo, 652, 20, 90); blue.Used(mo); }
 		if (At()) { Check("lgCarryingBlue", h.carried == blue, Said()); Pose(mo, 470, 2144, 0); PressUse(mo); }
-		if (End(10)) Check("lgBlueRefusedBoth", !blue.frame && h.carried == blue && Said() == "Still owed:\na door, to the Theatre's lighting booth (line 6)\nthe clocked door, to the machine", Said());
-		// the theatre's loan paid by script (MODE=9 makes the trip): YELLOW hung in the booth's frame; THEN's doors open
-		if (At()) AjarTheatre.TourHang();
+		if (End(10)) Check("lgBlueRefusedBoth", !blue.frame && h.carried == blue && Said() == "Still owed:\nthe key, to the Theatre's lighting booth\nthe clocked door, to the machine", Said());
+		// the theatre's loan paid by script (MODE=9 makes the trip): the key left on the booth's board, YELLOW hung in
+		// the booth's frame; THEN's doors open, the signal panel's key lamp green
+		if (At()) { Check("lgPanelBothRed", AjarTheatre.PanelTex() == "AJ6TL0", AjarTheatre.PanelTex()); AjarTheatre.TourHang(); }
 		if (End(60))
 		{
-			Check("lgLoanPaid", AjarTheatre.YellowHung() && AjarLedger.Owed() == 1 && GateOpen(), String.Format("owed %d; THEN's doors %.0f", AjarLedger.Owed(), CZ(OFF + 424, DOOR_Y)));
+			Check("lgLoanPaid", AjarTheatre.Paid() && AjarTheatre.Hooked() && !mo.FindInventory("AjarTheatreKey") && AjarLedger.Owed() == 1 && GateOpen()
+				&& AjarTheatre.PanelTex() == "AJ6TL1", String.Format("owed %d; THEN's doors %.0f; panel ", AjarLedger.Owed(), CZ(OFF + 424, DOOR_Y)) .. AjarTheatre.PanelTex());
 			Pose(mo, OFF + 380, DOOR_Y, 0);
 			PressUse(mo);
 		}
@@ -324,6 +327,7 @@ extend class OpenDoorTest
 			Check("lgNothingOwed", AjarLedger.Owed() == 0);
 			PressUse(mo);
 		}
+		if (End(10)) Check("lgPanelBothGreen", AjarTheatre.PanelTex() == "AJ6TL3", AjarTheatre.PanelTex());     // (the signal panel THEN)
 		if (End(5)) { Check("lgMachineHoldsItThen", clocked.frame == F(170) && !h.carried && Said() == "The machine holds it.", Said()); clocked.Used(mo); }
 		if (End(5)) Check("lgNotTakenByHandThen", clocked.frame == F(170) && !h.carried, Said());
 		// through it: the hall NOW, the last fight in four waves
