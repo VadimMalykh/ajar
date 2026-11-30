@@ -19,6 +19,7 @@ extend class AjarTimeHandler
 	Array<AjarDoor> dDoor;
 	Array<AjarFrame> d0Frame, dFrame;
 	Array<int> d0Car, dCar, dTouched;
+	Array<int> d0Unseen;        // it leaned there unseen (only the glass showed it: args[3] 2) at the first entry
 	Array<double> d0x, d0y, d0z, d0a, dx, dy, dz, da;
 	// what was done to them, in the order of the fight's tics
 	Array<int> deTic, deDoor, deCar;
@@ -39,7 +40,7 @@ extend class AjarTimeHandler
 	// The fight begins: how every door is now.
 	void DoorBegin()
 	{
-		dDoor.Clear(); d0Frame.Clear(); dFrame.Clear(); d0Car.Clear(); dCar.Clear(); dTouched.Clear();
+		dDoor.Clear(); d0Frame.Clear(); dFrame.Clear(); d0Car.Clear(); dCar.Clear(); dTouched.Clear(); d0Unseen.Clear();
 		d0x.Clear(); d0y.Clear(); d0z.Clear(); d0a.Clear(); dx.Clear(); dy.Clear(); dz.Clear(); da.Clear();
 		deTic.Clear(); deDoor.Clear(); deCar.Clear(); deFrame.Clear(); dex.Clear(); dey.Clear(); dez.Clear(); dea.Clear();
 		deTrip.Clear();
@@ -48,7 +49,7 @@ extend class AjarTimeHandler
 		AjarDoor d;
 		while (d = AjarDoor(it.Next()))
 		{
-			dDoor.Push(d); d0Frame.Push(d.frame); d0Car.Push(d.carried); dTouched.Push(0);
+			dDoor.Push(d); d0Frame.Push(d.frame); d0Car.Push(d.carried); dTouched.Push(0); d0Unseen.Push(d.args[3] == 2 && !d.frame && !d.carried);
 			d0x.Push(d.pos.x); d0y.Push(d.pos.y); d0z.Push(d.pos.z); d0a.Push(d.angle);
 			dFrame.Push(null); dCar.Push(0); dx.Push(0); dy.Push(0); dz.Push(0); da.Push(0);
 			DoorKnow(dDoor.Size() - 1);
@@ -82,6 +83,7 @@ extend class AjarTimeHandler
 		AjarDoor d = dDoor[i];
 		if (!d) return;
 		let h = Doors();
+		if ((f || car) && d.args[3] == 2) d.args[3] = 0;       // an earlier self's hands find a door only the glass showed, as the player's do
 		if (d.frame && d.frame != f) h.Unhang(d.frame);
 		if (f)
 		{
