@@ -27043,3 +27043,76 @@ watcher, each once: the key left and the player out by the booth's door, shut, Y
 bolted from inside. Nobody will ever get in for the key. / Unless a door hangs in there."; YELLOW in 145 without the
 key: "The YELLOW door hangs in the lighting booth. / The key is still in your pocket."; first paid: "The key is in
 the booth, and the YELLOW door is the only way in. / Forty years from now you will come for it."
+
+**Words are not the only clue** (Vadim's sentence above). One key picture everywhere: the HUD's own (MAP03's key
+3, AJKI3), drawn large. The loans book's right page (the key, an arrow, the masks, YELLOW's leaf with its diamond);
+the porter's door's plate (the masks, a door struck through); YELLOW's plate in the lobby (the masks and the
+diamond); six way-signs (the key and an arrow) from the foyer to the drop; the booth's key board (the key's outline
+painted under its hook; the key over it once left); frame 145's mark (the yellow diamond and an arrow; 141 and 144
+none); the signal panel THEN by the machine hall's doors (two lamps over the key and the clocked door: red owed,
+green paid) and the LOANS plate NOW with the same two pictures. Looked at shot by shot for a player who reads
+nothing: every step has a picture; the weakest are the turnstile refusing a door (its plate's struck-through door,
+then the words) and the board seen from the gods: through the booth's window only its edge shows, too small to
+read, so the board is a clue inside the booth only.
+
+**The model** (`tools/puzzle25.py`, the theatre's block). The same graph shape: the theatre a small graph beside
+the Institute's, joined at T_LODGE (the porter's lodge THEN) by the turnstile, empty hands only, both ways (it was
+T_HALL by line 6). Places INST, FRONT (now the goods lobby too: YELLOW starts leaning there), STAGE (new: the
+treads up from the pit, the stage's front down into it), HIGH (the wing stair's head, the flies, the bridge, the
+catwalk; the flies' gap drops onto the stage), BOOTH, GODS. A state is (place, YELLOW, the key left): the key-left
+bit is set only in BOOTH and never unset; no "has the key" bit (it is held from the start). Paid = the key left and
+YELLOW in 145. The checks, restated: from every state the theatre and the Institute are got back to, YELLOW
+fetched, the debt paid with the player home; no state stuck (the booth is left by its door or through YELLOW); the
+key left without YELLOW in 145 is not paid (and still finishable); into the booth with YELLOW in hand only by the
+catwalk's drop. Its lines now:
+
+    5b the key to the theatre THEN, hands empty: the porter's door, YELLOW from the goods lobby, the foyer, the
+       stalls, the steps over the pit, the stage, the wing stair, the flies, the bridge, the catwalk's drop into the
+       booth, the key on its board and YELLOW in 145, out through it into the gods, their drop, the porter's door
+       home (10 moves; the Institute as it was)
+    the key's trip (THEN; the theatre a graph of its own, joined to THEN's porter's lodge by the turnstile, empty
+       hands only; the debt the key, paid with it on the booth's board and YELLOW in 145): 58 states from the
+       start; from each the theatre and the Institute are got back to, YELLOW fetched, the debt paid with the player
+       home, and no state stuck (the booth is left by its door or through YELLOW); YELLOW hangs in 141, 144, 145;
+       the key left without YELLOW in 145 is not paid (23 states, each still finishable), paid in 6; into the booth
+       with YELLOW in hand only by the catwalk's drop; the shortest trip 10 moves
+
+(24 states and 8 moves before: STAGE is a place more and the key bit doubles what follows the booth.) The joined
+check is unchanged but for its words ("the theatre's key alone"): 53424 states, 34912 refused (both debts 8200,
+the key alone 18512, the clocked door alone 8200), 18512 taken; 26712 states taken down again; the theatre's
+debt is one bit of `State` (paid) there as before, which the trip sets.
+
+**The tests.** MODE=9 (35 checks): the key held at the start and on the HUD's list (thKeyAtStart: `AjarStatusBar.
+KeyIcons`), the panel both red, YELLOW leaning in the lobby, NOW the lodge's wall where the door is THEN shut
+(thLodgeDoorShutNow), the start line; the turnstile refuses the clocked door carried THEN (thNoDoorThroughTheTurnstile);
+then through it empty-handed, YELLOW taken, the turnstile refuses YELLOW back (thTurnstileRefusesYellow), the
+doorway with YELLOW in hand (thByThePortersDoor: a door in hand passes the doorway), the stalls, the treads onto
+the stage, the wing stair's foot and head, the flies, the bridge, the drop, no way back up; the key left first
+(not paid, the panel red), out by the booth's door with YELLOW, "Nobody will ever get in" (not paid), the door
+shut and bolted from the gods; back by the catwalk, YELLOW hung: paid (the panel's key lamp green); taken down:
+owed again (red); hung again: paid; out through YELLOW, the gods' drop, the foyer, the porter's door, home in the
+lodge. MODE=1's step 5b (Trip, the other order): YELLOW hung first, "still in your pocket", not paid; the key
+left: off the HUD, paid. MODE=10: the panel red at the start, `TourHang` leaves the key and hangs YELLOW (the
+key gone from the inventory, the panel's key lamp green), after the experiment both lamps green
+(lgPanelBothGreen). The tour (MODE=5) and MODE=11: 20 theatre views, 188..207 (the book, the porter's door and
+the turnstile, the same wall NOW untaken and taken, the lobby with YELLOW and its plate, the foyer's end, the
+foyer's way-sign, the stage from the aisle, from the treads' head, the wing opening, down the wing stair, the flies
+and the bridge from its head, the catwalk's drop, the key board empty, frame 145's mark, the panel red; hung: the
+booth with YELLOW and the key, the gods with YELLOW's far side, the booth's window from the gods, the panel
+green); the machine hall's 208..217; 218 views in all. `smoke_MAP25_11.cfg` 40 shots, `_5e.cfg` 60.
+
+**Results** (2026-11-30, the worktree's full build `AJAR_OUT=build/porter.pk3 ./build.sh` ends `built`, its classic
+package from doom2.wad; MAP25's and LEAK's maps and every zscript file in it byte for byte the quick build's on
+which the tour's shots were made): puzzle25's lines all there, the two above among them, the joined lines as above;
+the budget line x2.83, 2.27, 2.06, 2.06, monsters 140, 212, 275, 275 (as before); MAP25 2024 sectors, 816 things.
+mapcheck of map_opendoor 0 problems (the SLOT note aside; the turnstile's strip, 32 wide at first, made 64),
+thingcheck and itemcheck 0 problems. MAP03's and MAP21's maps and map03.zs, map21.zs in the package byte for byte
+main's. MAP03 against the theatre THEN (excerptcheck's way, MAP03 moved by (10240, 0)): 380 lines in common, 356
+the same; the 24 others: 12 with a side less (the two nailed doors in the foyer, AJNB00, as part A had them, and
+ten lines of the stalls' north wall where the circle is left out), 3 the foyer's way-sign over the way into the
+stalls (AJ6TW1 on MAP03's upper there, its offsets), 9 the stage shut and the treads (the trap's and the grate's
+lines now at the stage's 64 with its boards, the pit's west wall where the lowest tread meets it). Smoke runs, 0
+failed each: MAP25 MODE=1 74 checks, levelExited; the same without ajar-classic.pk3 74, levelExited; MODE=9 35;
+MODE=10 31, levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25. MODE=11 "theatre's
+views over: 188 to 207", 40 shots, each looked at (no missing texture, no hall of mirrors, nothing black). The
+full tour (MODE=5) was not run. Not done: played by hand.
