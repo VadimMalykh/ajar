@@ -13,6 +13,15 @@
 //     monster hits it, 30 degrees off it does not turn; and how many of the
 //     selves' replayed shots hit).
 //  3  mode 2 with views held for smoke_YARD_3.cfg's screenshots.
+//  4  the way's time (PLAN.md, "MAP33: the gantry's time lock"): way 1 given
+//     Y4_TIME seconds by the script at the start (the map has none). Go 1
+//     onto its ledge at once: the timetable's line, the wind plate refusing
+//     while the group lives, the way shut after the group's death and the
+//     line said once, USE on the wind plate (by script) winding to the time
+//     less 70, the player's record pale over it, the way open at the time.
+//     Go 2 stays in box 2: way 1 shut until the tic it opened in go 1, open
+//     after; the first self not there (not shootable, pale) over its pale
+//     stretch and there after it; through the way after it opened.
 // God mode; the player's shots are the script's (LineAttack, SpawnPlayerMissile)
 // with the ammunition they spend taken, so that the record sees them as a
 // real weapon's. EXTRA="+set save_dir /out/saves" keeps the saves.
@@ -246,8 +255,9 @@ extend class AjarTimeHandler
 				GroupLiving(1), GroupLiving(2), GroupLiving(3), Selves3(), tdOpen, exitDoor && exitDoor.IsOpen(),
 				plates.Size() > 0 && plates[0].pressed, plates.Size() > 1 && plates[1].pressed, level.killed_monsters, level.total_monsters);
 		if (tgo) CountKillsY(mo);
-		bool meet = mode >= 2;
+		bool meet = mode == 2 || mode == 3;
 		NewGoY(mo, meet);
+		if (mode == 4) GateY(mo);
 		GoChecks(mo, meet);
 		if (meet && tgo == 1 && ot >= 4 && !ytAimed) AimTest(mo);
 		if (ytHold > 0)
@@ -261,6 +271,7 @@ extend class AjarTimeHandler
 			return;
 		}
 		bool views = mode == 3;
+		if (mode == 4) { if (tgo == 1) Go1Gate(mo); else if (tgo == 2) mo.vel = (0, 0, 0); return; }
 		if (tgo == 1) Go1Y(mo, meet, views);
 		else if (tgo == 2) Go2Y(mo, meet, views);
 		else if (tgo == 3) Go3Y(mo, meet, views);
@@ -270,6 +281,11 @@ extend class AjarTimeHandler
 	{
 		if (ytGo == tgo) return;
 		if (ytGo) PrintKillsY(ytGo);
+		if (ytGo == 1 && ytGate)
+		{
+			Console.Printf("AJARTEST info go 1: \"opens at\" said %d times; way 1 shut while waiting for its time: %d tics looked at, %d bad", ytOpensSaid, ytGateSeen, ytGateBad);
+			Check("gateOpensAtSaidOnce", ytOpensSaid == 1 && ytGateSeen > 100 && !ytGateBad);
+		}
 		ytGo = tgo;
 		ytStep = 0;
 		ytCame = ytDoneSeen = ytAgain1 = ytAgain2 = ytOver1 = ytOver2 = ytTopped = false;
@@ -345,8 +361,8 @@ extend class AjarTimeHandler
 		if (way && o > 2)
 		{
 			ytWaySeen++;
-			if (cmDone[k] < 0 && (way.keyed || !way.IsShut())) ytWayBad++;
-			if (cmDone[k] >= 0 && o >= cmDone[k] + 70 && !way.IsOpen()) ytWayBad++;
+			if (cmOpen[k] < 0 && (way.keyed || !way.IsShut())) ytWayBad++;
+			if (cmOpen[k] >= 0 && o >= cmOpen[k] + 70 && !way.IsOpen()) ytWayBad++;
 		}
 		if (!ytDoneSeen && cmDone[k] >= 0)
 		{
@@ -355,8 +371,10 @@ extend class AjarTimeHandler
 			for (int i = 0; i < cmMon.Size(); i++) if (cmPart[i] == k) { all++; if (cmDied[i]) died++; }
 			Console.Printf("AJARTEST info go %d: group %d all dead at %d (came at %d: %d tics); members followed %d (lost souls %d), died %d; way %d shut until then: %d tics looked at, %d bad",
 				k, k, o, cmCome[k], o - cmCome[k], all, all - ComersOf(k), died, k, ytWaySeen, ytWayBad);
-			Check(String.Format("doneTic%d", k), cmDone[k] == o && !GroupLiving(k) && !CommonLives(k) && !ytWayBad && way && way.keyed == HELD_OPEN
-				&& SaidY().IndexOf("your way on from the yard is open") >= 0);
+			// (a way with a time not reached yet stays shut, and that is said)
+			bool opened = cmOpen[k] == o ? way && way.keyed == HELD_OPEN && SaidY().IndexOf("your way on from the yard is open") >= 0
+				: cmOpen[k] < 0 && way && !way.keyed && SaidY().IndexOf("Your way on from the yard opens at") >= 0;
+			Check(String.Format("doneTic%d", k), cmDone[k] == o && !GroupLiving(k) && !CommonLives(k) && !ytWayBad && opened);
 			// what the player fired there is in the take (from the coming, while in the yard)
 			AjarTake tk = takes[takes.Size() - 1];
 			int bullets = 0, missiles = 0, early = 0, outside = 0;
@@ -371,7 +389,7 @@ extend class AjarTimeHandler
 			Console.Printf("AJARTEST info go %d fired in the yard: %d bullets, %d missiles; %d before the coming, %d out of the yard", k, bullets, missiles, early, outside);
 			Check(String.Format("shotsInTake%d", k), bullets > 20 && missiles > 0 && !early && !outside);
 		}
-		if (way && cmDone[k] >= 0 && o == cmDone[k] + 70)
+		if (way && cmOpen[k] >= 0 && o == cmOpen[k] + 70)
 			Check(String.Format("wayOpen%d", k), way.IsOpen() && ytWayBad == 0);
 		// the earlier groups, again
 		for (int j = 1; j < k; j++) AgainChecks(mo, j, meet);
@@ -429,10 +447,10 @@ extend class AjarTimeHandler
 			Console.Printf("AJARTEST info go %d: group %d's end at %d: %d died then; alive now %d; said: %s", k, j, cmDone[j], cmOverKilled[j], GroupLiving(j), SaidY());
 			Check(String.Format("groupOver%d_%d", k, j), cmOver[j] && !GroupLiving(j));
 		}
-		// its way: shut until its end, then open
+		// its way: shut until the tic it opened then (its group's end, or its time), then open
 		AjarShutter way = WayOf(j);
-		if (way && o > 2 && o < cmDone[j] && (way.keyed || !way.IsShut())) ytWayBad2++;
-		if (way && o == cmDone[j] + 70) Check(String.Format("wayAsItWas%d_%d", k, j), way.IsOpen() && way.keyed == HELD_OPEN && !ytWayBad2);
+		if (way && o > 2 && o < cmOpen[j] && (way.keyed || !way.IsShut())) ytWayBad2++;
+		if (way && cmOpen[j] >= 0 && o == cmOpen[j] + 70) Check(String.Format("wayAsItWas%d_%d", k, j), way.IsOpen() && way.keyed == HELD_OPEN && !ytWayBad2);
 		// the self leaves the yard: no longer there, no longer shootable
 		if (o == cmLeave[j] + 1 && g)
 			Check(String.Format("selfLeaves%d_%d", k, j), !g.bShootable && !CommonThere(i) && CmAt((t.x[o - 1], t.y[o - 1])) < 0);
@@ -530,6 +548,133 @@ extend class AjarTimeHandler
 		}
 		if (ytStep == 3) WalkY(mo, 64);
 	}
+
+	// --- mode 4: the way's time ------------------------------------------------------------
+	const Y4_TIME = 40;         // seconds: way 1's time, given by the script (the map has none)
+	bool ytGate, ytWound, ytPaleSeen;
+	int ytOpensSaid, ytGateSeen, ytGateBad, ytThrough;
+	string ytPrevSaid;
+
+	AjarThirdWind WindY()
+	{
+		let it = ThinkerIterator.Create("AjarThirdWind");
+		AjarThirdWind q, wp;
+		while (q = AjarThirdWind(it.Next())) if (q.pos.y > 1300) wp = q;      // (the ledge's: E2's and E3's are south)
+		return wp;
+	}
+
+	// Every tic of mode 4: the time given, and its rules in go 1 and go 2.
+	void GateY(PlayerPawn mo)
+	{
+		int o = ot, at = 35 * Y4_TIME;
+		AjarShutter way = WayOf(1);
+		let tt = AjarThirdTake(takes[0]);
+		if (!ytGate)
+		{
+			ytGate = true;
+			for (int i = 0; i < cmWays.Size(); i++) if (cmWays[i].args[0] == 1) cmWays[i].args[2] = Y4_TIME;
+			Console.Printf("AJARTEST info mode 4: way 1 opens no sooner than %d seconds into go 1 (by script)", Y4_TIME);
+		}
+		if (tgo == 1)
+		{
+			let wp = WindY();
+			if (o == 2)
+				Check("gateLineAtStart", wp && wp.args[0] == 1 && wp.InStateSequence(wp.CurState, wp.FindState("Shutter")) && WayTime(1) == at
+					&& CommonWayLine() == "your way on opens 0:40" && way.IsShut() && !way.keyed);
+			if (SaidY() != ytPrevSaid)
+			{
+				ytPrevSaid = SaidY();
+				if (ytPrevSaid.IndexOf("Your way on from the yard opens at") >= 0) { ytOpensSaid++; Console.Printf("AJARTEST info said at %d: %s", o, ytPrevSaid); }
+			}
+			if (o > 2 && o < at)
+			{
+				ytGateSeen++;
+				if (cmOpen[1] >= 0 || way.keyed || !way.IsShut() || CommonWayLine() == "") ytGateBad++;
+			}
+			// the plate refuses while the group lives: it says when the way opens
+			if (cmCome[1] >= 0 && o == cmCome[1] + 5)
+			{
+				TestWind(mo, wp);
+				Console.Printf("AJARTEST info go 1 at %d, the group alive, USE on the plate: %s", o, SaidY());
+				Check("windRefusedWhileTheyLive", ot == o && !tt.paleFrom.Size() && SaidY().IndexOf("opens at 0:40, once nothing of them lives") >= 0);
+			}
+			if (cmDone[1] >= 0 && o == cmDone[1])
+				Check("gateShutAfterTheGroup", cmDone[1] < at - 70 && cmOpen[1] < 0 && !way.keyed && way.IsShut()
+					&& SaidY().IndexOf("opens at 0:40:\nthe plate on the wall winds the clock on") >= 0);
+			// the wind: the clock at the time less 70, the record pale over the stretch
+			if (ytWound && tt.paleFrom.Size() && o == tt.paleTo[0])
+			{
+				Console.Printf("AJARTEST info go 1 wound from %d to %d: %s", tt.paleFrom[0], tt.paleTo[0], SaidY());
+				Check("windInGoOne", o == at - 70 && tt.paleFrom.Size() == 1 && tt.paleFrom[0] > cmDone[1] && tt.x.Size() == o + 1 && tt.Pale(o - 1) && !tt.Pale(o)
+					&& SaidY().IndexOf("The clock goes on to 0:38: two seconds before\nyour way on from the yard opens.") >= 0 && way.IsShut() && cmOpen[1] < 0);
+			}
+			if (o == at)
+				Check("gateOpensAtItsTime", cmOpen[1] == at && way.keyed == HELD_OPEN && CommonWayLine() == ""
+					&& SaidY().IndexOf("It is 0:40: your way on from the yard is open.") >= 0);
+			return;
+		}
+		if (tgo != 2 || cmOpen[1] < 0) return;
+		// go 2: way 1 as it was, the first self pale and not there over its stretch, through the way after it opened
+		AjarLastSelf g = null;
+		if (ghosts.Size()) g = AjarLastSelf(ghosts[0]);
+		if (o == 2)
+			Check("goTwoKnowsTheGate", tt.paleFrom.Size() == 1 && cmOpen[1] == at && cmDone[1] < tt.paleFrom[0] && way.IsShut() && CommonWayLine() == "");
+		if (tt.paleFrom.Size() && o == tt.paleFrom[0] + 5)
+			Check("selfNotThereWhilePale", g && !CommonThere(0) && PaleAt(tt, o) && !g.bShootable && g.alpha < 1);
+		if (tt.paleFrom.Size() && o == tt.paleTo[0] + 2)
+			Check("selfThereAfterPale", g && CommonThere(0) && g.bShootable && g.alpha == 1 && cmLeave[1] > o);
+		if (o == at - 1) Check("gateShutBeforeItOpenedThen", way.IsShut() && !way.keyed && !ytWayBad2);
+		if (o == at) Check("gateOpensAsThen", way.keyed == HELD_OPEN);
+		if (!ytThrough && g && g.pos.x > YX2_T)
+		{
+			ytThrough = o;
+			Console.Printf("AJARTEST info go 2: the first self through way 1 at %d (it opened at %d); left the yard at %d", o, cmOpen[1], cmLeave[1]);
+			Check("selfThroughAfterItOpened", o >= at && way.keyed == HELD_OPEN);
+		}
+		if (ytThrough && o == cmLeave[1] + 3 && !ytPaleSeen)
+		{
+			ytPaleSeen = true;
+			Console.Printf("AJARTEST info mode 4 done at t=%d (go 2, ot %d)", thirdT, o);
+		}
+	}
+	const YX2_T = 2304;         // way 1's shutter line (map_yard.py, YX2)
+
+	// go 1 of mode 4: onto the ledge at once, its fight, to the wind plate (USE by script), through the way at its time
+	void Go1Gate(PlayerPawn mo)
+	{
+		int o = ot;
+		if (ytStep == 0 && WalkY(mo, 0)) { ytStep = 2; NewRoute(); }
+		if (ytStep == 2)
+		{
+			if (!WalkY(mo, 16)) { if (cmCome[1] >= 0) FireY(mo, o); return; }
+			ytStep = 3;
+		}
+		if (ytStep == 3)
+		{
+			StayY(mo, (2100, 1280));
+			FireY(mo, o);
+			if (cmDone[1] >= 0 && o >= cmDone[1] + 40) { ytStep = 6; NewRoute(); mo.pitch = 0; }
+			return;
+		}
+		if (ytStep == 6)
+		{
+			Vector2 at = (2120, 1300);          // before the plate, facing it (north)
+			StayY(mo, at);
+			if ((mo.pos.xy - at).Length() > 2) return;
+			mo.angle = 90;
+			mo.pitch = 0;
+			if (!ytWound) { ytWound = true; TestWind(mo, WindY()); }
+			if (WayOf(1).IsOpen()) { ytStep = 4; NewRoute(); }
+			return;
+		}
+		if (ytStep == 4)
+		{
+			if (WalkY(mo, 22) && o >= Y4_LEAVE) { ytStep = 5; NewRoute(); }
+			return;
+		}
+		if (ytStep == 5) WalkY(mo, 30);
+	}
+	const Y4_LEAVE = 2400;      // go 1 leaves plate 1
 
 	// --- go 3: box 3, the south ledge (in between in mode 1; meeting the first self in mode 2), out ----
 	void Go3Y(PlayerPawn mo, bool meet, bool views)

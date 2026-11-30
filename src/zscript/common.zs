@@ -2,7 +2,7 @@
 // and the rules: AjarThirdCommon, AjarThirdComer, AjarThirdWay, the levels'
 // tags 3390 + k; PLAN.md, "MAP33: the yard in the middle, on three levels,
 // as decided" and "The yard lab: a common place on three levels"; the lab is
-// map YARD, tools/map_yard.py, its tests yardtest.zs, MAP=YARD MODE=1..3
+// map YARD, tools/map_yard.py, its tests yardtest.zs, MAP=YARD MODE=1..4
 // tools/smoke.sh).
 //
 // One place (a yard) that every part goes through, each on its own level,
@@ -12,8 +12,12 @@
 // opens when the group is dead. In every later go the group comes again at
 // that tic, really, while the earlier self is there: it can be shot (never
 // harmed), it fires again what it fired there (aimed again at what moves),
-// and at the tic its go had the group dead, what is left of it dies. All of
-// it only on a map with an AjarThirdCommon: on any other nothing here runs.
+// and at the tic its go had the group dead, what is left of it dies. A way
+// may also have a time of the go before which it does not open (AjarThirdWay
+// args[2]: MAP33's gantry, so that go 1 cannot be so quick that go 2 has no
+// time to win the turbine hall); the plate on the wall winds the clock on to
+// it. All of it only on a map with an AjarThirdCommon: on any other nothing
+// here runs.
 
 class AjarThirdCommon : AjarThirdMark {}
 class AjarThirdComer : AjarThirdMark {}
@@ -33,6 +37,9 @@ extend class AjarTimeHandler
 	// kept for the later goes), the tic in this go self k is no longer in the place (its record's last tic
 	// there + 1), whether its group has come in this go, whether its end has come in this go (a later go)
 	Array<int> cmCome, cmDone, cmLeave, cmAgain, cmOver;
+	// by part k: the tic of go k at which its way opened (-1: not): its group's death (cmDone), or later, the
+	// way's time (AjarThirdWay args[2]); kept for the later goes, where the way is shut until then
+	Array<int> cmOpen;
 	// the groups' monsters in this go, wherever they went: the monster, its part, who hurt it last, whether
 	// it counts as a kill and has died (one that leaves no body is gone before the next go's start, its kill
 	// still counted: so the kill counters are put right by these, not by what is left)
@@ -69,7 +76,7 @@ extend class AjarTimeHandler
 		}
 		for (int k = 0; k <= parts; k++)
 		{
-			cmCome.Push(-1); cmDone.Push(-1); cmLeave.Push(-1); cmAgain.Push(0); cmOver.Push(0); cmOverKilled.Push(0);
+			cmCome.Push(-1); cmDone.Push(-1); cmOpen.Push(-1); cmLeave.Push(-1); cmAgain.Push(0); cmOver.Push(0); cmOverKilled.Push(0);
 			cmShots.Push(0); cmShotsHit.Push(0);
 		}
 	}
@@ -97,7 +104,7 @@ extend class AjarTimeHandler
 	{
 		if (!commonMark) return;
 		CommonClear(mo);
-		if (tgo <= parts) { cmCome[tgo] = -1; cmDone[tgo] = -1; }
+		if (tgo <= parts) { cmCome[tgo] = -1; cmDone[tgo] = -1; cmOpen[tgo] = -1; }
 		for (int k = 0; k <= parts; k++) { cmAgain[k] = 0; cmOver[k] = 0; cmOverKilled[k] = 0; cmShots[k] = 0; cmShotsHit[k] = 0; }
 		cmMissile.Clear(); cmMissileOf.Clear();
 		cmFiring = null;
@@ -196,11 +203,22 @@ extend class AjarTimeHandler
 			if (cmCome[k] >= 0 && !cmAgain[k] && ot >= cmCome[k]) CommonCome(mo, k, true);
 			if (cmAgain[k] && cmDone[k] >= 0 && ot >= cmDone[k]) CommonOver(k);
 		}
-		// this go's group is dead: its way on opens (CommonWays)
+		// this go's group is dead: its way on opens (CommonWays), unless its time is not reached yet
+		int at = WayTime(tgo);
 		if (tgo <= parts && cmCome[tgo] >= 0 && cmDone[tgo] < 0 && !CommonLives(tgo))
 		{
 			cmDone[tgo] = ot;
-			if (CommonHas(tgo)) LastSay("Nothing of them lives: your way on from the yard is open.");
+			if (CommonHas(tgo) && ot >= at) LastSay("Nothing of them lives: your way on from the yard is open.");
+			else if (CommonHas(tgo))
+				LastSay(String.Format("Nothing of them lives. Your way on from the yard opens at %s:
+%s", ThirdClock(at),
+					winds.Size() ? "the plate on the wall winds the clock on." : "until then it stays shut."));
+		}
+		// ... its way opens at the first tic its group is dead and its time is reached
+		if (tgo <= parts && cmDone[tgo] >= 0 && cmOpen[tgo] < 0 && ot >= at)
+		{
+			cmOpen[tgo] = ot;
+			if (ot > cmDone[tgo] && CommonHas(tgo)) LastSay(String.Format("It is %s: your way on from the yard is open.", ThirdClock(ot)));
 		}
 		for (int i = cmMissile.Size() - 1; i >= 0; i--) if (!cmMissile[i]) { cmMissile.Delete(i); cmMissileOf.Delete(i); }
 		if (!lastMark) { LastRecordFire(mo); LastSelvesFight(); }       // (with a last hall, LastTick does both)
@@ -313,8 +331,17 @@ extend class AjarTimeHandler
 	}
 
 	// --- the ways on -----------------------------------------------------------------
-	// (ThirdShutters) Part k's way: open in the goes before k; in go k shut until its group is dead; in a
-	// later go as it was then. `now`: at once.
+	// The tic of its go before which part k's way does not open (0: none): the latest of its ways' times
+	// (AjarThirdWay args[2], seconds).
+	clearscope int WayTime(int k)
+	{
+		int t = 0;
+		for (int i = 0; i < cmWays.Size(); i++) if (cmWays[i].args[0] == k) t = max(t, 35 * cmWays[i].args[2]);
+		return t;
+	}
+
+	// (ThirdShutters) Part k's way: open in the goes before k; in go k shut until its group is dead and its
+	// time is reached (cmOpen); in a later go shut until the tic it opened then, open after. `now`: at once.
 	void CommonWays(bool now)
 	{
 		if (!commonMark) return;
@@ -323,9 +350,35 @@ extend class AjarTimeHandler
 			int k = cmWays[i].args[0];
 			AjarShutter s = FindShutter(cmWays[i].args[1]);
 			if (!s || k < 1 || k > parts) continue;
-			bool want = tgo < k || (tgo == k && cmDone[k] >= 0) || (tgo > k && cmDone[k] >= 0 && ot >= cmDone[k]);
+			bool want = tgo < k || (tgo == k && cmOpen[k] >= 0) || (tgo > k && cmOpen[k] >= 0 && ot >= cmOpen[k]);
 			HoldShutter(s, want, now);
 		}
+	}
+
+	// The moment winding on goes to for this go's way that opens by its time (ThirdWind): its time less
+	// WIND_LEAD, once its group is dead and while that is still ahead (-1: none). `waits`: the time, when the
+	// group still lives and the time is ahead (else 0: the refusal says so).
+	int CommonWindNext(out int waits)
+	{
+		waits = 0;
+		if (!commonMark || tgo < 1 || tgo > parts) return -1;
+		int at = WayTime(tgo);
+		if (!at || cmOpen[tgo] >= 0 || at - WIND_LEAD <= ot) return -1;
+		if (cmDone[tgo] < 0) { waits = at; return -1; }
+		return at - WIND_LEAD;
+	}
+
+	// The timetable's line for this go's way while its time is not reached ("" none): the map's own words if
+	// its LANGUAGE has <MAPNAME>_WAY<k> (MAP33: "the gantry opens %s"), else the engine's (ThirdOverlay).
+	clearscope string CommonWayLine()
+	{
+		if (!commonMark || tgo < 1 || tgo > parts) return "";
+		int at = WayTime(tgo);
+		if (!at || ot >= at) return "";
+		string key = String.Format("%s_WAY%d", level.mapname.MakeUpper(), tgo);
+		string s = StringTable.Localize("$" .. key);
+		if (s == key || s == "") s = "your way on opens %s";
+		return String.Format(s, ThirdClock(at));
 	}
 
 	// --- the selves' shots, aimed again ----------------------------------------------
