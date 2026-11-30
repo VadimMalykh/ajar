@@ -27999,9 +27999,10 @@ view; 4 from the office in the theatre through portal B into the trials room; 5 
 into the room. Kept after the choice (one set of views, cheap) for a later look at the gate. Shot for the board for
 the three looks and the build before; the final views of the chosen look from the full build below.
 
-**Tests and results** (the final sources, main merged in (MAP33's gate and the rest of that day's main): the full
-build `AJAR_OUT=build/arrivals.pk3 ./build.sh` ends `built`, the puzzle25 lines as before, the trip's "16 states ...
-the shortest trip 9 moves"; every run of that package with its own `ajar-classic.pk3`):
+**Tests and results** (the final sources, main merged in up to "one time on the automap" (MAP33's gate, automap-times):
+the full build `AJAR_OUT=build/arrivals.pk3 ./build.sh` ends `built`, the puzzle25 lines as before, the trip's "16
+states ... the shortest trip 9 moves"; every run of that package with its own `ajar-classic.pk3`; all of it run twice,
+before and after the automap's merge, with the same results):
 - MODE=9 (`theatre25.zs` AjarTheatreTrip; the sill's check replaced): on arrival by portal B the player stops where he
   came out (the walk would carry him on) and is checked there: in the trials room on its floor (z 0), before the pane
   (x 6991.6, a fraction past the mouth at 6992, y -7328), facing the room (180) (`thPortalBToTheGate`, MODE=1 too, in
