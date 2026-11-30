@@ -23,18 +23,14 @@ anywhere but the key board's numbers; the emblems are pictures, EMBLEMS):
   sprites AJQT A..M (map_opendoor_theatre.PROPS): the toolbox, a flask and a mug, tools, a dust sheet, a trolley, a
                    workbench, the model's bus, its lamps (dark, lit), the rack's leaves (GREEN, VIOLET, PINK, BLUE) each
                    with a tag bearing its site's emblem
-The arrivals gate (PLAN.md, "MAP25: the arrivals gate (2026-11-30)"; map_opendoor_theatre.GATE_TEX, its look
-AJAR_ARRIVALS 1, 2 or 3, ARRIVALS: each look draws the same names): six lamps, the row's sites in its order and their
-colours, the theatre's alone lit (gate_lamp); a pane of dark glass (pane):
+The arrivals gate, the plain service gate (PLAN.md, "MAP25: the arrivals gate (2026-11-30)";
+map_opendoor_theatre.GATE_TEX): a steel frame, six lamps as studs along its lintel, the row's sites in its order and
+their colours, the theatre's alone lit (gate_lamp); a pane of dark glass (pane):
   AJ6QGP   64x96   the pane at the back of the opening; AJ6QGW 64x96 the opening's sides, AJ6QGC its floor and head
-  AJ6QGL/R, AJ6QGO the surround on the room's face: its two jambs (GATE_JAMB x 256, from the ceiling) and the wall over
-                   the opening (64 x 160), cut from one picture (surround*)
-  look 1   the stone surround with a brass band, the lamps on an enamel board over the opening; AJ6QGF 64x64 the floor's
-           chevrons, pointing away from the gate (west)
-  look 2   AJ6QGX 64x96 the iron lattice before the pane (see-through); AJ6QGK 64x64 the counter's side, AJ6QGT 64x64
-           its top; AJ6QGB 16x96 the brass column, the lamps down it; sprites AJQT N (the ledger), O (the bell)
-  look 3   a steel frame, the lamps as studs along its lintel; AJ6QGA 32x256 the plate beside it: an arrow coming out
-           of a doorway, into the room
+  AJ6QGL/R, AJ6QGO the frame on the room's face: its two jambs (GATE_JAMB x 256, from the ceiling) and the wall over
+                   the opening with the lamps (64 x 160), cut from one picture (surround); AJ6QGO has a brightmap
+                   (brightmaps/aj6qgo.png, added to GLDEFS): the lit lamp and its glow
+  AJ6QGA   32x256  the plate beside it: an arrow coming out of a doorway, into the room
 """
 import random
 
@@ -672,46 +668,46 @@ def s_leaf(colour, site):
     return im
 
 
-# --- the arrivals gate (2026-11-30): its three looks (map_opendoor_theatre.ARRIVALS) -----------------------------------
-BRASS, IRON, STEEL_G = (204, 168, 84), (50, 52, 58), (166, 172, 180)
+# --- the arrivals gate (2026-11-30): the plain service gate -------------------------------------------------------
+STEEL_G = (166, 172, 180)
 
 
 def mix(a, b, f):
     return tuple(int(a[i] * (1 - f) + b[i] * f) for i in range(3))
 
 
-def gate_lamp(im, cx, cy, r, site, lit):
-    """One lamp of the gate's indicator: a bezel, the glass in the site's colour, lit (bright, a glow round it) or
-    dark (the colour dull, a glint)."""
+def gate_lamp(im, bm, cx, cy, r, site, lit):
+    """One lamp of the gate's indicator, a stud on the lintel: a dark bezel ring, the glass in the site's own colour.
+    Lit: the colour at full strength (its brightest channel 255: red stays red, no white in it), a pinpoint of
+    reflection, a glow of the same colour on the steel round it, all of it in the brightmap bm (whatever the room's
+    light). Dark: the same colour dimmed, still plainly that colour against the steel, a glint on the glass."""
     col = SITE_COL[site]
     if lit:
-        glow = mix(col, (255, 236, 200), 0.35)
-        for y in range(int(cy - r - 4), int(cy + r + 5)):
-            for x in range(int(cx - r - 4), int(cx + r + 5)):
+        hot = tuple(min(255, int(c * 255 / max(col))) for c in col)
+        for y in range(int(cy - r - 3), int(cy + r + 4)):
+            for x in range(int(cx - r - 3), int(cx + r + 4)):
                 d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-                if r < d <= r + 4 and 0 <= x < im.w and 0 <= y < im.h:
-                    p = im.px[y * im.w + x]
-                    f = 0.55 * (1 - (d - r) / 4)
-                    im.set(x, y, mix(p[:3], glow, f))
-    im.disc(cx, cy, r, (46, 46, 50))
+                if r < d <= r + 3 and 0 <= x < im.w and 0 <= y < im.h:
+                    t = 1 - (d - r) / 3
+                    p = im.px[y * im.w + x]                      # the steel in that light: tinted, not whitened
+                    tint = tuple(min(255, int(p[i] * hot[i] / 255 * 1.3 + hot[i] * 0.2)) for i in range(3))
+                    im.set(x, y, mix(p[:3], tint, 0.9 * t))
+                    bm.set(x, y, (int(140 * t),) * 3)
+    im.disc(cx, cy, r, (58, 60, 66))
     if lit:
-        im.disc(cx, cy, r - 1, mix(col, (255, 244, 220), 0.5))
-        im.disc(cx - r * 0.25, cy - r * 0.25, max(1.0, r * 0.45), (255, 252, 240))
+        im.disc(cx, cy, r - 1, hot)
+        bm.disc(cx, cy, r - 1, (255, 255, 255))
+        im.set(int(cx - r * 0.4), int(cy - r * 0.4), mix(hot, (255, 255, 255), 0.45))
     else:
-        im.disc(cx, cy, r - 1, shade(col, 0.42))
-        im.set(int(cx - r * 0.4), int(cy - r * 0.4), shade(col, 0.95))
+        im.disc(cx, cy, r - 1, mix(col, (20, 20, 24), 0.5))
+        im.set(int(cx - r * 0.4), int(cy - r * 0.4), mix(col, (255, 255, 255), 0.5))
+        im.set(int(cx - r * 0.4) + 1, int(cy - r * 0.4), mix(col, (255, 255, 255), 0.25))
 
 
-def gate_lamps(im, x0, y0, dx, dy, r):
-    """The six lamps, the row's sites west to east (T.SITES) from x0, y0 on, a step dx, dy apart; the theatre's lit."""
-    for k, (site, _, _) in enumerate(T.SITES):
-        gate_lamp(im, x0 + k * dx, y0 + k * dy, r, site, site == "theatre")
-
-
-def pane(look):
+def pane():
     """The dark glass at the back of the gate: deep blue-black, lighter where it takes the room's light at the top, two
-    soft streaks of reflection across it; its frame brass (1), dark iron behind the lattice (2), steel with screws
-    (3). It must read as glass: neither a hole nor a wall."""
+    soft streaks of reflection across it; a steel frame with screws. It must read as glass: neither a hole nor a
+    wall."""
     im = Img(64, 96)
     top, low = (46, 58, 74), (12, 16, 24)
     for y in range(96):
@@ -727,213 +723,42 @@ def pane(look):
         for y in range(70, 78):
             p = im.px[y * 64 + x]
             im.set(x, y, mix(p[:3], (90, 96, 104), 0.18 * (1 - abs(y - 74) / 4)))
-    if look == 1:
-        im.frame(0, 0, 64, 96, BRASS, 3)
-        im.frame(3, 3, 61, 93, shade(BRASS, 0.5), 1)
-        im.rect(0, 0, 64, 1, shade(BRASS, 1.2))
-    elif look == 2:
-        im.frame(0, 0, 64, 96, IRON, 2)
-    else:
-        im.frame(0, 0, 64, 96, STEEL_G, 4)
-        im.frame(4, 4, 60, 92, shade(STEEL_G, 0.45), 1)
-        for x, y in ((2, 2), (61, 2), (2, 93), (61, 93), (2, 48), (61, 48)):
-            im.set(x, y, (90, 92, 98))
+    im.frame(0, 0, 64, 96, STEEL_G, 4)
+    im.frame(4, 4, 60, 92, shade(STEEL_G, 0.45), 1)
+    for x, y in ((2, 2), (61, 2), (2, 93), (61, 93), (2, 48), (61, 48)):
+        im.set(x, y, (90, 92, 98))
     return im
 
 
-def stone(im, x1, y1, x2, y2, arch):
-    """AJARCH laid on a part of a picture (by the picture's own coordinates)."""
-    for y in range(y1, y2):
-        for x in range(x1, x2):
-            im.px[y * im.w + x] = list(arch.px[(y % arch.h) * arch.w + x % arch.w])
-
-
-def surround1(arch, shift):
-    """Look 1, the arrivals bay: the row's stone surround made wider (32 a side, the lintel 24), a brass band across
-    the lintel and down both jambs; over it an enamel board, the six lamps along it, each over its site's emblem (the
-    row's own), the board hung from two brass rods. 128 x 256 from the ceiling: the opening is cols 32..96, rows
-    160..256."""
-    J = 32
-    im = la(128, shift)
-    stone(im, 0, 136, J, 256, arch)
-    stone(im, 128 - J, 136, 128, 256, arch)
-    stone(im, 0, 136, 128, 160, arch)
-    edge = shade(arch.px[0][:3], 0.62)
-    im.rect(0, 136, 128, 137, edge)
-    im.rect(0, 136, 1, 256, edge)
-    im.rect(127, 136, 128, 256, edge)
-    im.rect(J - 2, 158, J, 256, shade(edge, 0.7))                        # the reveal's shadow inside
-    im.rect(128 - J, 158, 130 - J, 256, shade(edge, 0.7))
-    im.rect(J, 158, 128 - J, 160, shade(edge, 0.7))
-    for y1, y2 in ((145, 150),):                                          # the brass band across the lintel
-        im.rect(0, y1, 128, y2, BRASS)
-        im.rect(0, y1, 128, y1 + 1, shade(BRASS, 1.2))
-        im.rect(0, y2 - 1, 128, y2, shade(BRASS, 0.6))
-    for x in (9, 128 - 14):                                               # ... and down the jambs
-        im.rect(x, 150, x + 5, 250, BRASS)
-        im.rect(x, 150, x + 1, 250, shade(BRASS, 1.2))
-        im.rect(x + 4, 150, x + 5, 250, shade(BRASS, 0.6))
-    # the board
-    x1, y1, x2, y2 = 14, 70, 114, 122
-    for rx in (30, 98):                                                   # its rods
-        im.rect(rx, 50, rx + 2, y1, shade(BRASS, 0.9))
-        im.disc(rx + 1, 50, 2, BRASS)
-    im.rect(x1 + 2, y1 + 3, x2 + 2, y2 + 3, (36, 34, 34))
-    im.rect(x1, y1, x2, y2, ENAMEL)
-    im.frame(x1, y1, x2, y2, RIM, 2)
-    im.frame(x1 + 4, y1 + 4, x2 - 4, y2 - 4, shade(ENAMEL, 1.5), 1)
-    gate_lamps(im, 64 - 2.5 * 15, 85, 15, 0, 5)
-    for k, (site, _, _) in enumerate(T.SITES):
-        emblem(im, site, int(64 + (k - 2.5) * 15), 106, False, RIM)
-    for sx, sy in ((x1 + 1, y1 + 1), (x2 - 2, y1 + 1), (x1 + 1, y2 - 2), (x2 - 2, y2 - 2)):
-        im.set(sx, sy, (150, 150, 156))
-    return im
-
-
-def chevrons():
-    """Look 1's floor strip (map_opendoor_theatre.CHEVRONS, its rows 16..48 of the flat): the room's floor, worn
-    chevrons painted on it pointing away from the gate (west, to the left), two to a 64."""
-    im = GI.floors(2)["FA"]
-    rnd = random.Random(2530)
-    paint = (210, 176, 70)
-    for cx in (8, 40):
-        for y in range(19, 46):
-            off = abs(y - 32)
-            for t in range(6):
-                x = cx + off + t
-                if rnd.random() < 0.22:                                   # worn through
-                    continue
-                p = im.px[y * 64 + (x % 64)]
-                im.set(x % 64, y, mix(p[:3], paint, rnd.uniform(0.55, 0.85)))
-    return im
-
-
-def surround2(shift):
-    """Look 2, the signing-in gate: a lift gate's iron front, 16 a side and a header 32 deep, rivets, a band of small
-    diamonds along the header. 96 x 256 from the ceiling: the opening is cols 16..80, rows 160..256."""
-    J = 16
-    im = la(96, shift)
-    for x1, y1, x2, y2 in ((0, 128, J, 256), (96 - J, 128, 96, 256), (0, 128, 96, 160)):
-        im.rect(x1, y1, x2, y2, IRON)
-    im.rect(0, 128, 96, 130, shade(IRON, 1.6))
-    im.rect(0, 128, 1, 256, shade(IRON, 1.4))
-    im.rect(95, 128, 96, 256, shade(IRON, 0.6))
-    im.rect(J - 1, 158, J, 256, shade(IRON, 0.5))
-    im.rect(96 - J, 158, 97 - J, 256, shade(IRON, 0.5))
-    im.rect(J, 158, 96 - J, 160, shade(IRON, 0.5))
-    for y in range(136, 256, 12):                                          # rivets
-        for x in (4, 11, 96 - 12, 96 - 5):
-            im.disc(x, y, 1.2, shade(IRON, 1.9))
-    for x in range(8, 92, 8):                                              # the diamonds along the header
-        im.diamond(x, 144, 3, shade(BRASS, 0.85))
-        im.diamond(x, 144, 1, IRON)
-    for x in range(4, 96, 10):
-        im.disc(x, 133, 1.2, shade(IRON, 1.9))
-        im.disc(x, 155, 1.2, shade(IRON, 1.9))
-    return im
-
-
-def lattice():
-    """Look 2's iron lattice before the pane (a lift gate's folding front, closed): uprights every 16, a cross of
-    flat bars between each two, rails top and bottom; see-through between."""
-    im = Img(64, 96, (0, 0, 0, 0))
-    hi = shade(IRON, 1.8)
-    for x0 in range(0, 64, 16):
-        for y in range(4, 92):
-            t = (y - 4) / 88 * 2 % 1                                       # two crosses down each bay
-            for xa in (x0 + 2 + int(t * 12), x0 + 14 - int(t * 12)):
-                im.rect(xa, y, xa + 2, y + 1, IRON)
-                im.set(xa, y, hi)
-    for x in (0, 16, 32, 48, 61):
-        im.rect(x, 0, x + 3, 96, IRON)
-        im.rect(x, 0, x + 1, 96, hi)
-    for y1 in (0, 46, 91):
-        im.rect(0, y1, 64, y1 + 4, IRON)
-        im.rect(0, y1, 64, y1 + 1, hi)
-    return im
-
-
-def counter_side():
-    """Look 2's counter, its front from the top (40 high): dark polished wood in panels, a brass edge on top, a brass
-    kick strip at the foot."""
-    wood = (92, 52, 34)
-    im = Img(64, 64, wood)
-    rnd = random.Random(2531)
-    for y in range(64):
-        for x in range(64):
-            im.set(x, y, shade(wood, 0.92 + 0.08 * math.sin(x / 2.3 + rnd.uniform(0, 0.4))))
-    im.rect(0, 0, 64, 3, BRASS)
-    im.rect(0, 2, 64, 3, shade(BRASS, 0.6))
-    for x1 in (4, 36):
-        im.frame(x1, 8, x1 + 24, 32, shade(wood, 0.6), 1)
-        im.rect(x1 + 1, 9, x1 + 23, 10, shade(wood, 1.3))
-    im.rect(0, 35, 64, 40, shade(BRASS, 0.8))
-    im.rect(0, 40, 64, 64, shade(wood, 0.7))
-    return im
-
-
-def counter_top():
-    """Look 2's counter top (map_opendoor_theatre.COUNTER, x 800..848: the flat's columns 32..63 and 0..15): polished
-    wood, a green leather inset, a brass edge round it."""
-    wood = (110, 62, 38)
-    im = Img(64, 64, wood)
-    for y in range(64):
-        for x in range(64):
-            im.set(x, y, shade(wood, 0.9 + 0.1 * math.sin(y / 1.7 + x / 23)))
-    cols = [32 + i for i in range(32)] + list(range(16))                 # the counter's width, west to east
-    for i, x in enumerate(cols):
-        for y in range(64):
-            if 5 <= i < 43 and 6 <= y < 58:
-                im.set(x, y, (40, 74, 52) if (i + y) % 7 else (36, 66, 46))
-            if i < 2 or i >= 46:
-                im.set(x, y, BRASS)
-    for x in cols:                                                         # its north and south ends (row 32)
-        im.set(x, 31, BRASS)
-        im.set(x, 32, shade(BRASS, 0.7))
-    return im
-
-
-def column():
-    """Look 2's brass column (16 wide, 96 high from its top): turned brass, a cap and a foot, the six lamps down it,
-    the row's order from the top."""
-    im = Img(16, 96)
-    for x in range(16):
-        f = 0.62 + 0.55 * math.sin(math.pi * (x + 0.5) / 16)
-        for y in range(96):
-            im.set(x, y, shade(BRASS, f))
-    im.rect(0, 0, 16, 4, shade(BRASS, 1.25))
-    im.rect(0, 4, 16, 5, shade(BRASS, 0.5))
-    im.rect(0, 88, 16, 96, shade(BRASS, 0.8))
-    im.rect(0, 88, 16, 89, shade(BRASS, 1.3))
-    gate_lamps(im, 8, 14, 0, 13, 4)
-    return im
-
-
-def surround3(shift):
-    """Look 3, the plain service gate: a steel frame, 8 a side and the lintel 16, the six lamps as studs along the
-    lintel. 80 x 256 from the ceiling: the opening is cols 8..72, rows 160..256."""
-    J = 8
-    im = la(80, shift)
-    for x1, y1, x2, y2 in ((0, 144, J, 256), (80 - J, 144, 80, 256), (0, 144, 80, 160)):
+def surround(shift):
+    """The steel frame on the room's wall, 8 a side (T.GATE_JAMB) and the lintel 16, the six lamps as studs along the
+    lintel, the row's sites west to east (T.SITES), the theatre's lit. 80 x 256 from the ceiling: the opening is cols
+    8..72, rows 160..256. Returns the picture and its brightmap."""
+    J = T.GATE_JAMB
+    im = la(64 + 2 * J, shift)
+    bm = Img(im.w, im.h, (0, 0, 0))
+    for x1, y1, x2, y2 in ((0, 144, J, 256), (im.w - J, 144, im.w, 256), (0, 144, im.w, 160)):
         for y in range(y1, y2):
             for x in range(x1, x2):
                 im.set(x, y, shade(STEEL_G, 0.94 + 0.06 * math.sin(y * 1.7 + x * 0.3)))
-    im.rect(0, 144, 80, 145, shade(STEEL_G, 1.2))
+    im.rect(0, 144, im.w, 145, shade(STEEL_G, 1.2))
     im.rect(0, 144, 1, 256, shade(STEEL_G, 1.15))
-    im.rect(79, 144, 80, 256, shade(STEEL_G, 0.55))
+    im.rect(im.w - 1, 144, im.w, 256, shade(STEEL_G, 0.55))
     im.rect(J - 1, 159, J, 256, shade(STEEL_G, 0.45))
-    im.rect(80 - J, 159, 81 - J, 256, shade(STEEL_G, 0.45))
-    im.rect(J, 159, 80 - J, 160, shade(STEEL_G, 0.45))
+    im.rect(im.w - J, 159, im.w - J + 1, 256, shade(STEEL_G, 0.45))
+    im.rect(J, 159, im.w - J, 160, shade(STEEL_G, 0.45))
     for y in (170, 210, 250):
-        for x in (3, 76):
+        for x in (3, im.w - 4):
             im.set(x, y, (96, 98, 104))
-    gate_lamps(im, 40 - 2.5 * 10, 152, 10, 0, 3)
-    return im
+    step = 10
+    for k, (site, _, _) in enumerate(T.SITES):
+        gate_lamp(im, bm, im.w / 2 + (k - 2.5) * step, 152, 4.4, site, site == "theatre")
+    return im, bm
 
 
-def plate3(shift):
-    """Look 3's plate beside the gate (32 of the wall, from the ceiling 256): enamel, an arrow coming out of a
-    doorway, to the left: out of the gate (to its right, seen from the room) into the room."""
+def gate_plate(shift):
+    """The plate beside the gate (32 of the wall, from the ceiling 256): enamel, an arrow coming out of a doorway, to
+    the left: out of the gate (to its right, seen from the room) into the room."""
     im = la(32, shift)
     x1, y1, x2, y2 = 2, 162, 30, 196
     im.rect(x1 + 2, y1 + 2, x2 + 2, y2 + 2, (40, 40, 44))
@@ -960,79 +785,28 @@ def steel_sheet(seed):
     return im
 
 
-def iron_plate(seed):
-    im = Img(64, 64, IRON)
-    for y in range(4, 64, 8):
-        for x in range(4 + (y // 8 % 2) * 4, 64, 8):
-            im.rect(x - 1, y, x + 2, y + 1, shade(IRON, 1.5))
-            im.rect(x, y - 1, x + 1, y + 2, shade(IRON, 1.5))
-    im.noise(3, seed)
-    return im
-
-
-def arrivals(out, arch):
-    """The arrivals gate's art, in its look (T.ARRIVALS); the surround cut into its jambs and the wall over it."""
-    g, look, J = T.GATE_TEX, T.ARRIVALS, T.GATE_JAMB
+def arrivals(out):
+    """The arrivals gate's art: the frame cut into its jambs and the wall over the opening (that one with a
+    brightmap, for the lit lamp), the pane, the opening's steel, the plate."""
+    g, J = T.GATE_TEX, T.GATE_JAMB
     (_, gn), _ = T.GATE
-    shift = (-(gn + J)) % 64                       # the east wall's LA, from the surround's north end
-    if look == 1:
-        sur = surround1(arch, shift)
-        out[f"textures/{g['side']}.png"] = out["textures/AJARCH.png"]
-        out[f"flats/{g['flat']}.png"] = out.get("flats/AJARCHF.png") or out["textures/AJARCH.png"]
-        out[f"flats/{g['floor']}.png"] = chevrons().png()
-    elif look == 2:
-        sur = surround2(shift)
-        out[f"textures/{g['side']}.png"] = iron_plate(2532).png()
-        out[f"flats/{g['flat']}.png"] = iron_plate(2533).png()
-        out[f"textures/{g['lattice']}.png"] = lattice().png()
-        out[f"textures/{g['counter']}.png"] = counter_side().png()
-        out[f"flats/{g['top']}.png"] = counter_top().png()
-        out[f"textures/{g['column']}.png"] = column().png()
-    else:
-        sur = surround3(shift)
-        out[f"textures/{g['side']}.png"] = steel_sheet(2534).png()
-        out[f"flats/{g['flat']}.png"] = steel_sheet(2535).png()
-        (_, pn), _ = T.PLATE_AT
-        out[f"textures/{g['plate']}.png"] = plate3((-pn) % 64).png()
-    assert sur.w == 64 + 2 * J
-    def cut(x1, x2, h):
+    sur, bm = surround((-(gn + J)) % 64)                  # the east wall's LA, from the frame's north end
+    def cut(src, x1, x2, h):
         im = Img(x2 - x1, h)
         for y in range(h):
-            im.px[y * im.w:(y + 1) * im.w] = [list(p) for p in sur.px[y * sur.w + x1:y * sur.w + x2]]
+            im.px[y * im.w:(y + 1) * im.w] = [list(p) for p in src.px[y * src.w + x1:y * src.w + x2]]
         return im
-    out[f"textures/{g['left']}.png"] = cut(0, J, 256).png()
-    out[f"textures/{g['over']}.png"] = cut(J, J + 64, 160).png()
-    out[f"textures/{g['right']}.png"] = cut(J + 64, 2 * J + 64, 256).png()
-    out[f"textures/{g['pane']}.png"] = pane(look).png()
-
-
-def s_ledger():
-    """The signing-in ledger on look 2's counter, open: two ruled pages (no words), a green cloth binding, a ribbon."""
-    im = sprite(26, 10)
-    im.rect(0, 6, 26, 10, (40, 70, 50))                                     # the binding under it
-    for x in range(1, 25):
-        lift = 1 if x in (12, 13) else 0
-        im.rect(x, 2 + lift, x + 1, 8, (238, 232, 212) if x < 12 else (230, 224, 204))
-    for y in (4, 6):                                                        # ruled lines
-        im.rect(2, y, 11, y + 1, (150, 168, 200))
-        im.rect(15, y + 1, 24, y + 2, (150, 168, 200))
-    im.rect(12, 2, 14, 8, (180, 170, 150))                                  # the spine's fold
-    im.rect(19, 8, 20, 10, (170, 40, 40))                                   # the ribbon
-    im.rect(6, 4, 10, 5, (60, 60, 90))                                      # a signature (a scrawl)
-    im.set(9, 3, (60, 60, 90))
-    return im
-
-
-def s_bell():
-    """The desk bell on look 2's counter: a brass dome on a dark base, its plunger."""
-    im = sprite(12, 10)
-    im.rect(0, 8, 12, 10, (50, 30, 22))
-    for y in range(3, 8):
-        half = int(5 * (1 - ((7.5 - y) / 5.2) ** 2) ** 0.5) + 1
-        im.rect(6 - half, y, 6 + half, y + 1, BRASS)
-    im.rect(4, 4, 6, 5, shade(BRASS, 1.3))
-    im.rect(5, 0, 7, 3, (90, 90, 96))
-    return im
+    out[f"textures/{g['left']}.png"] = cut(sur, 0, J, 256).png()
+    out[f"textures/{g['over']}.png"] = cut(sur, J, J + 64, 160).png()
+    out[f"textures/{g['right']}.png"] = cut(sur, J + 64, 2 * J + 64, 256).png()
+    out[f"brightmaps/{g['over'].lower()}.png"] = cut(bm, J, J + 64, 160).png()
+    out["gldefs.txt"] = (out.get("gldefs.txt", b"") + f'\nbrightmap texture "{g["over"]}"\n{{\n\tmap '
+                         f'"brightmaps/{g["over"].lower()}.png"\n}}\n'.encode())
+    out[f"textures/{g['pane']}.png"] = pane().png()
+    out[f"textures/{g['side']}.png"] = steel_sheet(2534).png()
+    out[f"flats/{g['flat']}.png"] = steel_sheet(2535).png()
+    (_, pn), _ = T.PLATE_AT
+    out[f"textures/{g['plate']}.png"] = gate_plate((-pn) % 64).png()
 
 
 def trials(out):
@@ -1046,7 +820,7 @@ def trials(out):
         out[f"textures/{right}.png"] = jamb(x2 % 64, arch).png()
         out[f"flats/AJ6QB{k}.png"] = block_top(site).png()
         out[f"textures/AJ6QW{k}.png"] = block_side(site).png()
-    arrivals(out, arch)
+    arrivals(out)
     out[f"textures/{T.TEX['panel']}.png"] = dark_panel().png()
     out[f"textures/{T.TEX['sheet']}.png"] = dust_sheet(5, (228, 224, 212)).png()
     out[f"textures/{T.TEX['sheet1']}.png"] = dust_sheet(11, (206, 200, 186)).png()
@@ -1061,8 +835,7 @@ def trials(out):
     sprites = {"toolbox": s_toolbox(), "flask": s_flask(), "tools": s_tools(), "sheet": s_sheet(),
                "trolley": s_trolley(), "bench": s_bench(), "bus": s_bus(), "lamp": s_lamp(False),
                "lamp_lit": s_lamp(True), "leaf_green": s_leaf(3, "hotel"), "leaf_violet": s_leaf(5, "station"),
-               "leaf_pink": s_leaf(6, "museum"), "leaf_blue": s_leaf(2, "observatory"), "ledger": s_ledger(),
-               "bell": s_bell()}
+               "leaf_pink": s_leaf(6, "museum"), "leaf_blue": s_leaf(2, "observatory")}
     assert set(sprites) == set(T.PROPS)
     for name, fr in T.PROPS.items():
         im = sprites[name]

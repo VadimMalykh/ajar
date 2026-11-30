@@ -16,7 +16,7 @@ whose empty hook carries a card with the theatre's masks). Nothing explains it, 
     test doorways (ROW, SITES), the theatre's the third: portal A (ajarmap.doorway 1, line ids 151 here, 251 in the
     booth), lit; the others dark and shut (a dark panel in the surround, or a dust sheet over the opening; the
     mouth blocks). In its east wall the arrivals gate, portal B's end (GATE: its mouth line 152; 252 in the office
-    room), its look by AJAR_ARRIVALS (ARRIVALS; PLAN.md "MAP25: the arrivals gate (2026-11-30)"). The rack of leaves (RACK,
+    room), a plain service gate (PLAN.md "MAP25: the arrivals gate (2026-11-30)"). The rack of leaves (RACK,
     LEAVES_ON_RACK: sprites behind a rail, AjarTrialsLeaf), the town model on its table (TABLE, MODEL), a trolley,
     a workbench with a mug, a clipboard on a hook. NOW the lodge's wall there shows the door boarded up (AJ6TN;
     taken, Doom's wall), nothing behind it. The lodge's wall THEN carries the porter's key board (KEY_BOARD).
@@ -57,8 +57,6 @@ the stalls, the foyer, the office's door, portal B, the trials room, the turnsti
 The trip is required: the machine hall's doors THEN take the key (ledger25.zs AjarLedgerSay), and the experiment
 needs the hall THEN.
 """
-import os
-
 import ajarmap
 import map_hinges3
 from ajarmap import YELLOW, far_id
@@ -77,7 +75,7 @@ HALL_KEY_T = 20237                  # AjarHallKey (theatre25.zs): the machine ha
 PROP_T, LEAF_T, LAMP_T = 20238, 20239, 20240    # AjarTrialsProp, AjarTrialsLeaf (a wall sprite), AjarTrialsLamp (lit):
                                     # scenery only (theatre25.zs), args[0] the frame of sprite AJQT (PROPS)
 PROPS = dict(toolbox=0, flask=1, tools=2, sheet=3, trolley=4, bench=5, bus=6, lamp=7, lamp_lit=8,
-             leaf_green=9, leaf_violet=10, leaf_pink=11, leaf_blue=12, ledger=13, bell=14)
+             leaf_green=9, leaf_violet=10, leaf_pink=11, leaf_blue=12)
 
 # MAP03's rooms that come (map_hinges3.m's sector numbers), in two excerpts (one would leave rooms of the gods behind:
 # excerpt's scenery stops at their rows of seats). FRONT_KEEP, walked from the foyer: the foyer 0-35, the way into
@@ -165,28 +163,13 @@ GATE = ((TRIALS[2], -7296), (TRIALS[2], -7360))  # its mouth, north end first (o
 GATE_ID = 150 + LINE_B                           # 152
 GATE_DEEP = 24
 GATE_LIGHT = 176
-# its looks, for Vadim to choose (AJAR_ARRIVALS, unset 1): only art and small scenery round the same gate and pane.
-# 1 the arrivals bay: a wide stone surround (GATE_JAMB a side) with a brass band, the lamps on an enamel board over
-# the opening, a brass rail each side out into the room (RAILS), a worn chevron strip on the floor (CHEVRONS) pointing
-# away from the gate. 2 the signing-in gate: the pane behind an iron lattice (a lift gate's, on a line LATTICE_AT into
-# the opening), a counter beside it (COUNTER) with a ledger and a bell (sprites), the lamps on a brass column by it
-# (COLUMN). 3 the plain service gate: a steel frame, the pane flush in it, the lamps as studs along the lintel, an
-# enamel plate beside it with an arrow pointing into the room (PLATE_AT). In each the lamps are the row's six sites in
-# its order and their colours, the theatre's alone lit.
-ARRIVALS = int(os.environ.get("AJAR_ARRIVALS") or 1)
-assert ARRIVALS in (1, 2, 3), ARRIVALS
-GATE_JAMB = {1: 32, 2: 16, 3: 8}[ARRIVALS]       # the surround's face either side of the opening
+# Its look, the plain service gate (Vadim's pick of three, 2026-11-30): a steel frame GATE_JAMB a side, the opening
+# lined with steel, the six lamps as studs along the lintel (the row's sites in its order and their colours, the
+# theatre's alone lit), an enamel plate beside it with an arrow coming out of a doorway into the room (PLATE_AT).
+GATE_JAMB = 8
 GATE_TEX = dict(pane="AJ6QGP", over="AJ6QGO", left="AJ6QGL", right="AJ6QGR", side="AJ6QGW", flat="AJ6QGC",
-                floor="AJ6QGF", counter="AJ6QGK", top="AJ6QGT", column="AJ6QGB", lattice="AJ6QGX", plate="AJ6QGA")
-RAILS = [(752, -7396, 848, -7392), (752, -7264, 848, -7260)]     # look 1 (x1, y1, x2, y2): 4 thin, blocked
-CHEVRONS = (656, -7344, 848, -7312)                               # look 1: the strip on the floor
-COUNTER = (800, -7456, 848, -7392)                                # look 2: 40 high (no step), against the wall
-COUNTER_Z = 40
-COLUMN = (816, -7392, 832, -7376)                                 # look 2: the brass column, 96 high
-COLUMN_Z = 96
-COUNTER_THINGS = [("ledger", (826, -7440)), ("bell", (828, -7406))]
-LATTICE_AT = TRIALS[2] + 16                                       # look 2: the lattice's line, 8 before the pane
-PLATE_AT = ((TRIALS[2], -7280), (TRIALS[2], -7248))               # look 3: the plate's piece of wall (north end first)
+                plate="AJ6QGA")
+PLATE_AT = ((TRIALS[2], -7280), (TRIALS[2], -7248))   # the plate's piece of wall beside the gate (north of it)
 LIT_A = 232                                      # portal A's recess (the others 176 as ajarmap's; the dark ones DARK_BAY)
 DARK_BAY = 112
 # the rack of leaves waiting to go out, on a timber plinth behind a brass rail along the south wall: scenery (sprites)
@@ -441,7 +424,6 @@ def trials_room(lv):
         feats.append(((x, y, x + 32, y + 32), dict(floor=TABLE_Z + h, ftex=f"AJ6QB{k}", side=f"AJ6QW{k}",
                                                    light=248 if lit else TRIALS_LIGHT, color=WARM if lit else None)))
     feats.append((RACK, dict(floor=RACK_Z, ftex="AJTRIMF", side="AJTRIM")))
-    feats += gate_features()
     shift = lambda r: (r[0] + then.dx, r[1] + then.dy, r[2] + then.dx, r[3] + then.dy)
     ajarmap.shaped(m, shift(TRIALS), [(shift(r), c) for r, c in feats], floor=0, ceil=TRIALS_CEIL,
                    light=TRIALS_LIGHT, wall=LA, ftex=FA, ctex=KA)
@@ -495,23 +477,9 @@ def trials_room(lv):
     then.line(p, q, mid=TEX["board"])
 
 
-def gate_features():
-    """The pieces of the trials room's floor that the arrivals gate's look stands on (ajarmap.shaped features, NOW's
-    coordinates): look 1 its rails' footings (the trim's flat: a piece alike the room's would be joined to it, and the
-    rails' lines lost) and the chevron strip, look 2 the counter and the column."""
-    g = GATE_TEX
-    if ARRIVALS == 1:
-        return ([(CHEVRONS, dict(floor=0, ftex=g["floor"]))]
-                + [(r, dict(floor=0, ftex="AJTRIMF")) for r in RAILS])
-    if ARRIVALS == 2:
-        return [(COUNTER, dict(floor=COUNTER_Z, ftex=g["top"], side=g["counter"])),
-                (COLUMN, dict(floor=COLUMN_Z, ftex="AJTRIMF", side=g["column"]))]
-    return []
-
-
 def arrivals_gate(lv):
     """Portal B, one way: the office's end a line portal to the gate's mouth (which has none of its own); the gate in
-    the trials room's east wall, its pane at the back; its look's surround, lamps and scenery (ARRIVALS)."""
+    the trials room's east wall, its pane at the back; its steel frame and the plate beside it."""
     m, then = lv.m, lv.t.then
     g = GATE_TEX
     # the office's end, as the doorway's far end was (ajarmap.recess: its opening, the stub behind the portal line),
@@ -522,29 +490,14 @@ def arrivals_gate(lv):
     # the gate: its opening, the pane at its back (a wall), the mouth the arrival (no portal, no special, not blocking)
     (gx, gn), (_, gs) = GATE
     side = dict(wall=g["side"], ftex=g["flat"], ctex=g["flat"], light=GATE_LIGHT)
-    if ARRIVALS == 2:                       # the lattice's line, 8 before the pane
-        then.room((gx, gs, LATTICE_AT, gn), floor=0, ceil=ajarmap.DOOR_H, **side)
-        then.room((LATTICE_AT, gs, gx + GATE_DEEP, gn), floor=0, ceil=ajarmap.DOOR_H, **side)
-        then.line((LATTICE_AT, gn), (LATTICE_AT, gs), mid=g["lattice"])
-    else:
-        then.room((gx, gs, gx + GATE_DEEP, gn), floor=0, ceil=ajarmap.DOOR_H, **side)
+    then.room((gx, gs, gx + GATE_DEEP, gn), floor=0, ceil=ajarmap.DOOR_H, **side)
     then.line((gx + GATE_DEEP, gn), (gx + GATE_DEEP, gs), mid=g["pane"])
     then.line((gx, gn), (gx, gs), id=GATE_ID, upper=g["over"], dontpegtop=True)
-    # the surround's face either side, on the room's east wall
-    for p, q, tex in (((gx, gn + GATE_JAMB), (gx, gn), g["left"]), ((gx, gs), (gx, gs - GATE_JAMB), g["right"])):
+    # the steel frame's face either side, on the room's east wall; the plate beside it
+    for p, q, tex in (((gx, gn + GATE_JAMB), (gx, gn), g["left"]), ((gx, gs), (gx, gs - GATE_JAMB), g["right"]),
+                      (PLATE_AT[0], PLATE_AT[1], g["plate"])):
         then.cut(p, q)
         then.line(p, q, mid=tex)
-    if ARRIVALS == 1:                       # the brass rails out into the room (as the rack's)
-        for x1, y1, x2, y2 in RAILS:
-            for p, q in (((x1, y1), (x2, y1)), ((x1, y1), (x1, y2)), ((x1, y2), (x2, y2))):
-                then.line(p, q, mid=TEX["rail"], midboth=True, blocking=True, dontpegbottom=True)
-    elif ARRIVALS == 2:                     # the counter's ledger and bell (it and the column are blocked: too high)
-        for what, (x, y) in COUNTER_THINGS:
-            then.thing(x, y, PROP_T, angle=180, args=(PROPS[what],))
-    else:                                   # the plate beside it
-        p, q = PLATE_AT
-        then.cut(p, q)
-        then.line(p, q, mid=g["plate"])
 
 
 def measure(lv):
@@ -558,7 +511,7 @@ def measure(lv):
             f"trials room's row of {len(SITES)} test doorways (" + ", ".join(f"{s} {m} {st}" for s, m, st in SITES)
             + f"), portal A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high (one way), "
             f"portal B a line portal {250 + LINE_B} of the office room's alone onto the arrivals gate's mouth {GATE_ID} "
-            f"(one way: a pane {GATE_DEEP} behind it; look {ARRIVALS}); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
+            f"(one way: a pane {GATE_DEEP} behind it); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
             f"turnstile; the booth's door shut for good; the machine hall's key on the crew's toolbox in the booth; "
             f"nothing nailed up, no sign"]
 

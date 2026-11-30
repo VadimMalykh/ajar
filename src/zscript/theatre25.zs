@@ -480,9 +480,8 @@ class AjarTheatreTrip play
 			if (t.End(10)) t.Check("thPaneUseNothing", t.Said() == "" && !t.h.carried && HasKey(mo) && t.InThen(mo) && mo.pos.x < OFF + TX1 + GATE_DEEP,
 				t.Said() .. " " .. t.Where(mo));
 		}
-		// away from the gate (look 1's rails either side of it), across the room north of the model, the turnstile, home
-		if (t.At()) { t.Keys(); t.WalkTo(OFF + 700, -7328); }
-		if (t.End(60)) t.WalkTo(OFF + 700, -7180);
+		// across the room north of the model, the turnstile, home
+		if (t.At()) { t.Keys(); t.WalkTo(OFF + 700, -7180); }
 		if (t.End(80)) t.WalkTo(OFF + 20, -7200);
 		if (t.End(220)) { t.Check("thAcrossTheTrialsRoom", InTrials(t, mo) && mo.pos.x < OFF + 40, t.Where(mo)); t.WalkTo(OFF - 260, -7200); }
 		if (t.End(100))
@@ -494,7 +493,7 @@ class AjarTheatreTrip play
 	}
 
 	// MAP25 MODE=12: the arrivals gate's look board (tools/smoke_MAP25_12.cfg: a shot every 35 tics, two a view, the
-	// later kept; run with -nomonsters, the build's look AJAR_ARRIVALS). THEN; x, y (NOW's for the trials room, THEN =
+	// later kept; run with -nomonsters; tools/arrivals_shots.sh). THEN; x, y (NOW's for the trials room, THEN =
 	// + OFF; the theatre's absolute), angle, pitch: 1 the gate from the turnstile across the room; 2 the gate close,
 	// 200 off and to one side; 3 the room, the row and the gate in one view; 4 from the office in the theatre through
 	// portal B into the trials room; 5 just arrived, the pane at one's back, into the room.
