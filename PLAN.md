@@ -109,8 +109,13 @@ own; no board was promised.
 
 ### MAP25 "Open Door Policy"
 
-- **Open, not owed yet: "a second half in after".** MAP26 starts in the future ("the ten levels, in outline"),
-  so this is MAP26's unless Vadim wants it in 25.
+- **B: "a second half in after"** (the future: the place the player steps into through the machine's door at the
+  end). Owed since 2026-11-30 (Vadim: "add map25 'second half in future' into our owed plan"); it was held open
+  as MAP26's until then. Nothing of it is designed. Plan: settled on Fable first: what "after" is in MAP25 (the
+  same block a third time, on `ajarthen.Times` with a third copy, or a place of its own), what the loan and the
+  leak mean there, and where MAP25 then ends so that MAP26 ("the ten levels, in outline") still starts in the
+  future; a lab for a third time if the level's own map needs one; then the half as a version of its own, with
+  `puzzle25.py` grown by its bits and the walk re-proved.
 - **C: the theatre's cut rooms** (the theatre THEN is MAP03 without the circle, the bar, the cloakroom, the
   backstage corridor's opening, GREEN's far side in the flies and the nook; the stage, its masking legs and the
   flies are in since 2026-11-30, "MAP25: the porter's door and the stage"). Was proposed to leave as it is: kept,
@@ -140,14 +145,14 @@ One item at a time, each a task of its own, struck above when it is merged.
 1. **A, the holes**: MAP32's
    secret, MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", was built 2026-11-30.)
 2. **A**: MAP24's second version.
-3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18.
+3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
+   second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
    MAP33's Pair behind bars. Where a map has a B item still open, its C items are built with it, as one version.
-5. MAP25's "second half in after" stays open until MAP26 is outlined.
-6. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
+5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 
 ## Pitch
@@ -25103,7 +25108,7 @@ some recognizable part", and "Yes, let's go with Entryway then".
   loop. The player runs the experiment whose leak they have spent the level fencing in: a loop more.
 - **Not in the first version**: the town, the bus, the theatre and MAP03's YELLOW (still owed in part III; the
   bus, a part of the theatre and YELLOW are built since 2026-11-30: "MAP25, second version, part A", below); a
-  second half in "after".
+  second half in "after" (owed since 2026-11-30: "Owed", at the top).
 
 **The order** (each stage playable): the two labs below; the first playable version (the block at full size, the
 leak, the part of Entryway, a built way out); the loans and the ledger; the machine hall at a quarter to.
