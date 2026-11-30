@@ -130,18 +130,14 @@ own; no board was promised.
 
 ### MAP33 "Third Person"
 
-- **A: a go 1 too fast for go 2 to win R in time ends in the gantry paradox**, and the answer today is to begin
-  the level again. Plan: a "forget every go" lever at the start of each part (the three goes lab has Begin anew
-  for a fight: the same for the map), or the gantry's gate held shut until R is won in any go; the second is
-  smaller and is tried first in THIRD MODE 10.
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", and MAP32's,
-   "the glass shows later", were built 2026-11-30.)
+1. **A, the holes**: the automap of 21 to 25. (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
+   later", and MAP33's gate, "the gantry's time lock", were built 2026-11-30.)
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
@@ -27643,5 +27639,68 @@ states). The other lines of the leak hold as they were, but for the machine hall
 - `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2013 sectors, 817 things, 229 monsters,
   2 secret sectors; the SLOT note). The budget and monster lines are as before (x2.83 / x2.27 / x2.06 / x2.06;
   140 / 212 / 275 / 275). MAP03, MAP18 and MAP21 in the package byte for byte as in main's.
+
+**Not played by hand.**
+
+## MAP33: the gantry's time lock (built 2026-11-30)
+
+The A item of MAP33 in "Owed": a go 1 played fast leaves go 2 too little time to win the turbine hall R before its
+first self comes onto the gantry (AjarThirdWatch), and then the only answer was to begin the level again. Decided on
+Fable, built on Opus in the task `map33-gate`.
+
+**The rule** (the engine's, `common.zs`; third.zs's head, A COMMON PLACE rule 2). A common place's way on
+(AjarThirdWay, 20175) may have a time: args[2], the seconds of its go before which it does not open (0: none, all as
+before). In the way's own go it opens at the first tic its group is dead and the go's clock is at that time or past
+it. The group's own tic is kept as before (`cmDone`: what kills the group's leftovers in the later goes does not
+move); the tic the way really opened is kept apart (`cmOpen`), and in every later go the shutter is shut until that
+tic and open after, also when winding on. In the goes before the way's it is open, as before.
+- The player is told. While the time is not reached, a line under the clock with the timetable's: "your way on opens
+  m:ss", or the map's own words from LANGUAGE (`<MAPNAME>_WAY<k>`, as `<MAPNAME>_GO<k>`; MAP33: "the gantry opens
+  7:00"). The group dead before the time: "Nothing of them lives. Your way on from the yard opens at 7:00: the plate
+  on the wall winds the clock on." (once). Opened by the time: "It is 7:00: your way on from the yard is open."
+- Winding on (AjarThirdWind): besides two seconds before an earlier self's next step onto its plate (from go 2), the
+  time less two seconds is a target too once the way's group is dead and the time is more than two seconds ahead,
+  in any go (so in go 1 too); the earliest target wins, and the line says which ("... two seconds before your way
+  on from the yard opens."). With the group still alive it refuses and says when the way opens. Winding in go 1 is
+  ThirdWindTo as it was: the player's record is pale over the stretch, the halls recorded in go 1 (1 and 4) get
+  their empty tics, and in go 2 the first self is not in the yard's fight over that stretch (not shootable, no
+  monster's first target) and is again after it. The last hall's refusal (`LastNoWind`) takes the target it is
+  given. The hint near a wind plate (ThirdWindHint) is not changed: the line at the group's death says it already.
+- The plate by such a way may wear a picture of its own: AjarThirdWind args[0] 1 is AJW4 (`gfx_time.py`: the two
+  arrowheads on to a shutter in its frame, half up); every other wind plate stays AJW3.
+
+**MAP33.** Way 1, the shutter at the gantry's west mouth, has `GANTRY_NOT_BEFORE = 420` (7:00; `map_station.py`):
+the least time go 2 is given to win R. **A guess, not tuned by play.** Ways 2 and 3 have none. The wind plate (AJW4)
+is on the terrace's east wall at (5038, 3208), facing west, 56 south of the shutter, reached from the terrace (part
+1's level, after group 1's fight). The generator asserts the way's time, the others' none, and the plate on the
+terrace's sector, on its east wall, 48 or more clear of the shutter and within 160 of its middle. Language:
+`MAP33_WAY1` in `src/language.txt`.
+
+**Tests.**
+- The lab first: `MAP=YARD MODE=4 TIMEOUT=300` (new, `tools/smoke_YARD_4.cfg`; the lab map has a plate with AJW4 on
+  the north ledge's north wall, and way 1 has no time: the mode gives it 40 seconds by script). Go 1 onto the ledge
+  at once (group 1 at 260): the line "your way on opens 0:40" and the plate's picture at the start; USE on the plate
+  at 265 refused ("opens at 0:40, once nothing of them lives"); the group dead at 621, the way shut, the line said
+  once; USE (by script) winds from 667 to 1330, the record pale over it; the way open at 1400, said; 734 tics looked
+  at with the way shut and the line up, none bad. Go 2 in box 2: the way shut until 1400 and open from it, the first
+  self pale and not in the fight at its stretch, there after it, through the way at 1438. **32 of 32.**
+- `MAP=MAP33 MODE=6 TIMEOUT=300` (new, `tools/smoke_MAP33_6.cfg`), the map's own 420 seconds: go 1 as mode 1 to the
+  yard (group 1 at 1207, dead at 1302: "opens at 7:00" said once, way 1 shut and the line up for 1767 tics looked at,
+  none bad; the plate's refusal at 1212); before the plate, the cfg's real USE at t 1700: the clock from 1700 to
+  14630 (6:58), the record pale over it, halls 1 and 4 recorded to 14631; way 1 open at 14700, the gantry at 14724,
+  plate 1 and the time door as mode 2's go 1. Go 2 in box 2: R won by script at 49; wound on to 3000, 6000, 9000,
+  12000, 14000, 14600 (the first self pale, not in the fight, not shootable, way 1 shut) and 14690 (not pale, in
+  the fight, shootable, way 1 shut); shut at 14699, open at 14700; the first self onto the gantry at 14724, no
+  paradox. **65 of 65.**
+- Modes 1 to 5 give way 1 60 seconds by script at the start (M33_TEST_GATE; go 1 waits for M33_GANTRY, 2100,
+  anyway), so the rule is in them: group 1 dead at about 1300, the way open at 2100. The yard's checks (yardtest.zs
+  and map33.zs) look at the tic the way opened, not the group's. `MODE=1 TIMEOUT=500` (with saves) **335 of 335**, levelExited (main's build before the change: 337 of 337; the two fewer are the workshop's snapshots, `workshopAsItWas` and `workshopRealUnseen`, taken every 60 tics of go 2's workshop fight, whose length is not the same twice: 204 tics then, 213 now);
+  `MODE=2` **46 of 46** (main's: 46 of 46; the paradox at 2109, the first self onto the gantry at 1:00); `MODE=3 TIMEOUT=600` **351 of 351**, levelExited; `MODE=4 TIMEOUT=450` **156 of 156** (`loadedStandSave`, `goThreeAfterLoad`); `MODE=5` (the tour) 51 views.
+- Not broken: `MAP=YARD MODE=1` 47 of 47, `MODE=2` 50 of 50, `MODE=3` 50 of 50 (TIMEOUT=420); `MAP=THIRD MODE=3` 53 of 53, `MODE=7` 58 of 58; `MAP=LAST MODE=1 TIMEOUT=320` (with saves) 108 of 108.
+- `map_station.py`'s asserts; `tools/mapcheck.py map_station` and `map_yard`, `tools/thingcheck.py`,
+  `tools/itemcheck.py` (both maps): 0 problems.
+
+**What it does not mend.** A go 2 slower than the later of 7:00 and its first self's own time onto the gantry still
+meets the gantry paradox, and that loads go 2's start; nothing forgets go 1 but beginning the level again.
 
 **Not played by hand.**

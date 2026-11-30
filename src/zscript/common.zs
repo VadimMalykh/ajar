@@ -210,8 +210,7 @@ extend class AjarTimeHandler
 			cmDone[tgo] = ot;
 			if (CommonHas(tgo) && ot >= at) LastSay("Nothing of them lives: your way on from the yard is open.");
 			else if (CommonHas(tgo))
-				LastSay(String.Format("Nothing of them lives. Your way on from the yard opens at %s:
-%s", ThirdClock(at),
+				LastSay(String.Format("Nothing of them lives. Your way on from the yard opens at %s:\n%s", ThirdClock(at),
 					winds.Size() ? "the plate on the wall winds the clock on." : "until then it stays shut."));
 		}
 		// ... its way opens at the first tic its group is dead and its time is reached
