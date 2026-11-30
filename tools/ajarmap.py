@@ -187,13 +187,16 @@ def door(m, colour, x, y, *, angle=0, frame=0, unseen=False, old=0):
     m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour), colour, frame, OLD_DOOR if old else 2 if unseen else 0))
 
 
-def pair(m, colour, *leaves):
+def pair(m, colour, *leaves, unseen=None):
     """A Pair: two leaves of one colour (TEAL or ORANGE) that open onto each
     other and have no far side. Each of `leaves` is (x, y, angle) for one
-    that leans there, or (x, y, angle, frame) for one that starts hung."""
+    that leans there, or (x, y, angle, frame) for one that starts hung.
+    `unseen` (0 or 1): that leaf, which must lean, is drawn only in mirrors
+    until it is first taken, as door(unseen=True) (the lab MIR, room 4)."""
     assert len(leaves) == 2 and colour in (TEAL, ORANGE)
-    for x, y, angle, *frame in leaves:
-        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, 0, colour))
+    assert unseen is None or (unseen in (0, 1) and len(leaves[unseen]) == 3), "only a leaning leaf can be unseen"
+    for i, (x, y, angle, *frame) in enumerate(leaves):
+        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, 2 if i == unseen else 0, colour))
 
 
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):

@@ -366,11 +366,16 @@ extend class AjarTimeHandler
 		}
 	}
 
-	// Every door that has been touched as it was when the room was first entered.
+	// Every door that has been touched as it was when the room was first entered
+	// (one that only the glass showed then is so again: MIR MODE=4).
 	void FirstDoors()
 	{
 		for (int i = 0; i < dDoor.Size(); i++)
-			if (dTouched[i]) DoorSet(i, d0Frame[i], d0Car[i], (d0x[i], d0y[i], d0z[i]), d0a[i]);
+		{
+			if (!dTouched[i]) continue;
+			if (d0Unseen[i] && dDoor[i]) dDoor[i].args[3] = 2;
+			DoorSet(i, d0Frame[i], d0Car[i], (d0x[i], d0y[i], d0z[i]), d0a[i]);
+		}
 		for (int i = 0; i < dHold.Size(); i++) dHold[i] = -1;
 	}
 

@@ -3855,6 +3855,89 @@ hand.** Three rooms with no way between them.
 - A mirror has no frame or look of its own: on a wall it reads as an
   opening onto another room until something is seen to be doubled.
 
+### A mirror in a room of goes (MIR MODE 4, 2026-11-30)
+
+A lab for MAP32 room 1's own secret, "the glass shows later"; nothing of it
+is built into MAP32. `tools/map_mirror.py` room 4, `src/zscript/mirror.zs`
+(`GlassGoesScript`, in AjarTimeHandler); `MAP=MIR MODE=4 tools/smoke.sh`.
+Run headless only; **not played by hand.**
+
+**Built.** Room 4 of MIR, far from rooms 1 to 3: a room of goes as the
+plate lab's hall (fight 1, the map's only one; its time door in the south
+wall, the box and its plate that forgets south of it), a mirror on its west
+wall, an ORANGE leaf leaning in it that only the glass shows, a sprung frame
+141 in its north wall that takes an ORANGE leaf only (`recess(home=ORANGE,
+only=3)`) and its plate 312 from the mouth. North of the hall and 96 above it
+the cache, in the room's zone: its frame 142 with the other leaf hung from the
+start, a megasphere of the kind that lies there again in every go (20058), and
+a hole 64 wide in its south wall, a drop of 96 into the hall (as MAP32 room 5's
+night room). New: `ajarmap.pair(..., unseen=0 or 1)`, that leaf's args[3] 2,
+as `door(unseen=True)`.
+
+**What the engine does** (34 checks, all in one run of about 1230 tics):
+- **A Pair's leaf can be one only the glass shows** with no change to the
+  door's ZScript: `AjarDoor.Show` and `TakeLeaning` go by args[3] alone.
+  Leaning, it has the flags of room 1's unseen GREEN (drawn in mirrors only,
+  not solid, not shootable); a bullet and the player pass where it stands.
+  USE where it stands takes it, as MODE 1 takes GREEN.
+- **Hung with no plate held** (go 1 alone) it is taken and hangs, and the Pair
+  is joined (each leaf's args[0] the other's frame), but both frames are shut:
+  blocking, sight blocked, the hall's leaf not drawn; the player walks into it
+  and stays in the hall. On the plate it opens. So the plate lab's frame does
+  with a plain door; nothing was changed there.
+- **Go 2**, the earlier self of go 1 on the plate: the leaf is taken where it
+  leans, hung in 141, the Pair joined and open; the player walks through and
+  comes out in the cache on its floor, 96 up, and picks up the megasphere on
+  the way in (health 200, armour 200).
+- **The plate let go** (the earlier self's go leaves it) with the player in the
+  cache: both frames shut, the player is where they were, free to move, not
+  hurt. The hole drops them into the hall, in the same go; walking at the hole
+  from below does not climb it. With the player in the cache frame's doorway,
+  10 short of its line, when it shuts: they are put 26 clear of the line on
+  the cache side (`StandClear`), free to move.
+- **Before this lab a new go and begin anew put the leaf back SEEN**: where it
+  leaned, but its take had cleared args[3] for good. Now a door that leaned
+  unseen when the room was first entered (`d0Unseen`, `DoorBegin` in
+  timedoor.zs) leans unseen again at every new go and at begin anew
+  (`FirstDoors`, plate.zs), and an earlier self's take (`DoorSet`) clears it
+  as the player's hands do. Only rooms of goes restore it; a fight's
+  `DoorLeave` and `DoorWind` do not (no map has an unseen door in a fight).
+- **Go 3**: the leaf leans unseen until the earlier self of go 2 takes it at
+  its tic; that take is done again for real (in its hands, not drawn, nothing
+  broken in its log), and it hangs the leaf again while the self of go 1
+  holds the plate.
+- **The megasphere does not lie there again**: not in go 3 after go 2 took
+  it, not after begin anew, though it is of the kind 20058. "Lies there again
+  in every go" (`EachGoBack`, anew.zs; "MAP32 room 3: the megasphere lies there
+  again in every go") is the rule of fights of goes (a new go by `Retake`,
+  `Resume`); a room of goes' `NextGo` and its plate that forgets (`Anew`) put
+  back no pick-up. Not changed. In MAP32 room 1's cache as designed it is to be
+  had once in the level, unless that rule is taken to rooms of goes.
+- **The mirror shows the earlier self and the unseen leaf.** A shot in go 2,
+  the player at the hall's east side facing the mirror: straight ahead the
+  earlier self on its lit plate; in the glass that self again on the plate's
+  image, the player's own image further off, and the ORANGE leaf leaning
+  behind it, which the room seen directly does not show. (Software GL, as
+  every smoke shot.)
+
+**Tests** (2026-11-30, full build, counts are distinct `AJARTEST name=1`
+lines, no script errors): `MAP=MIR MODE=4` 34, three runs side by side,
+34 each, no `=0` line. Nothing else changed, each the same set of lines as
+main's package of the same day: `MIR MODE=1` 7 (and `bulletComesBackOffMirror`
+and `plasmaComesBackOffMirror` =0, as on main: nothing comes back off a
+mirror), `MODE=2` 5, `MODE=3` 6, `PLATE MODE=3` 24, `MODE=4` 7, `MAP15 MODE=1`
+35, `MAP32 MODE=3 TIMEOUT=300` 80, `MODE=4` 8. Before the fix for the leaf
+unseen again (a quick build), `leafUnseenAgainNextGo4`, `forgottenAtOnce4`,
+`leafUnseenUntilTaken4` and `forgottenAtTheEnd4` were 0: the leaf leaned there
+seen.
+
+**Not tested.** The hall side of the doorway when the frame shuts (the plate
+lab's `clearOfTheDoorway`, the same `StandClear`). Touching the earlier self
+(the paradox) in the cache or on the drop. Key presses: the takes and hangings
+are script calls. The mirror's image of an earlier self that carries the leaf,
+and of the leaf hung. (A jump at the hole needs no test: MIR and MAP32 are
+`nojump`.) The leaf's lack of glow as a hint, as for GREEN.
+
 ### MAP15 "On Reflection", built (2026-11-19)
 
 `tools/map_institute5.py`, `src/zscript/map15.zs`; `MAP=MAP15 ./run.sh`,
