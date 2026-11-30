@@ -34,8 +34,9 @@ Nobody can be stuck: a fight that is won opens steel doors, in shops 1 and 3
 a stair from the pit up to the gallery and a passage from the gallery to the
 wing, so that everything can then be carried on foot. A fight that is left
 unwon is over when the next one begins (AjarTimeHandler.Quit).
-No solver. The level's own secret (the glass shows later) waits for MAP15's
-mirrors.
+No solver. The level's own secret (the glass shows later) is not in this lab:
+it was built into the new MAP32's room 1 (tools/map_secret2.py; PLAN.md, "MAP32:
+the level's own secret, the glass shows later").
 """
 import ajarmap
 import ajartime

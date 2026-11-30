@@ -1217,9 +1217,10 @@ def make_all():
     # ... and the brass of a frame that takes one door only (MAP08's;
     # ajarmap.way_home(only=True)): inlaid with that door's colour, so that it
     # can be told from a brass frame that takes any (Vadim, 2026-11-18)
-    # (no Pair's colour: the two brass frames of a way out built with a Pair, ajarmap.way_pair, MAP20, are plain
-    # brass since 2026-11-29 and take any door)
-    for c, col in DOOR_COLOURS.items():
+    # (no TEAL: the two brass frames of a way out built with a Pair, ajarmap.way_pair, MAP20, are plain brass
+    # since 2026-11-29 and take any door. ORANGE since 2026-11-30: MAP32 room 1's secret, two frames that take
+    # the ORANGE Pair's leaves only; it has no trim of "any door but", below)
+    for c, col in list(DOOR_COLOURS.items()) + [(9, PAIR_COLOURS[9])]:
         xo = Img(64, 64, BRASSY)
         xo.noise(5, 68)
         for y in range(0, 64, 32):
@@ -1231,6 +1232,8 @@ def make_all():
             xo.rect(0, y + 26, 64, y + 27, shade(BRASSY, 0.55))
         out[f"textures/AJXA{c}.png"] = xo.png()
         out[f"flats/AJXF{c}.png"] = xo.png()
+        if c not in DOOR_COLOURS:
+            continue
         # ... and the trim of a plain frame that takes any door but that one
         # (MAP11's archive; ajarmap.recess(only=4)): a plate of the door's
         # colour, struck through

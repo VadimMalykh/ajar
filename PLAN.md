@@ -126,10 +126,6 @@ own; no board was promised.
 
 ### MAP32 "Double Shift"
 
-- **A: the level's own secret** ("the glass shows later: it needs MAP15's mirrors"; the mirrors are built since
-  2026-11-19, `map_shift.py` still says it waits). Plan: one mirror in a room of goes that shows a cache the
-  room's own geometry hides, reached by an earlier self holding a plate; mirror lab MODE 4 first (a mirror in a
-  room of goes: an earlier self in it), then the room and a MODE of its own.
 - **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
 
 ### MAP33 "Third Person"
@@ -144,8 +140,8 @@ own; no board was promised.
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: MAP32's
-   secret, MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", was built 2026-11-30.)
+1. **A, the holes**: MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", and MAP32's,
+   "the glass shows later", were built 2026-11-30.)
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
@@ -8753,6 +8749,123 @@ room, and death and rescue or begin anew in a wound go, are not run (the
 plates and the paths are the same). The look of the plates in MAP32 (the
 same AJWD wall sprites as MAP31's, no light of their own) and the game have
 not been played by hand: `MAP=MAP32 ./run.sh` in the worktree.
+
+## MAP32: the level's own secret, the glass shows later (built 2026-11-30)
+
+Room 1's own secret, built on the mirror lab's room 4 ("A mirror in a room of
+goes", MIR MODE 4). `tools/map_secret2.py` (room 1), `tools/works32.py`,
+`src/zscript/map32.zs` (`GlassSecretScript`), `MAP=MAP32 MODE=11
+tools/smoke.sh`. Run headless only; **not played by hand.**
+
+**What differs from the outline.** The outline ("MAP32, the second secret
+level") had a door hanging in a frame that is empty now, shown by a mirror,
+taken out of the reflection by the player and owed back: it must hang in that
+frame by the end. Built instead: one of the ORANGE Pair's leaves leans in the
+hall and only the glass shows it; a second sprung frame with its own plate
+takes it; the other leaf hangs in the frame of a cache. Nothing is owed back.
+The secret takes a third go: the room's puzzle takes two.
+
+**Places** (the hall is 0..640 by 0..512, floor 0, ceiling 192, as before):
+- the mirror on the hall's east wall, x 640, y 64..384 (Line_Mirror, one
+  sided, the hall its front);
+- leaf a of the ORANGE Pair leaning at (112, 368), facing the mirror (east),
+  only the glass showing it until it is taken (`ajarmap.pair(unseen=0)`):
+  behind one who looks at the mirror from the hall, 160 or more from the time
+  door's mouth, P1, F1's mouth, PO and the nook's mouth;
+- FO, frame 102, in the hall's south wall east of the nook, mouth x 480..544
+  at y 0; it takes an ORANGE leaf only (`recess(home=ORANGE, only=3)`), brass
+  inlaid with ORANGE (`inlaid(ORANGE)`: AJXA9 and AJXF9 are new in gfx.py,
+  drawn as the six door colours' inlays);
+- PO, FO's plate, at (256, 288): 385 from FO's mouth, 143 from P1;
+- the cache, (656, 336)..(896, 576), floor 96, ceiling 224: the level's one
+  secret sector. In it an ordinary megasphere (83) at (848, 456), on the way
+  in from its frame, a box of rockets at (800, 384) and a cell pack at
+  (800, 528). Its frame FC, 103, in its east wall, mouth y 424..488 at x 896,
+  ORANGE only and inlaid as FO, with leaf b hung in it from the start (the
+  lab's took any door; here VIOLET carried into the cache would hang there
+  and open onto room 2 past F1, and every frame of a puzzle takes its own
+  door and no other);
+- the hole, 64 wide, in the hall's east wall north of the mirror: y 432..496,
+  16 thick (x 640..656), floor 96, top 192 (the hall's ceiling), brass (AJXA)
+  as the lab's and room 5's night room's. From the hall the cache is seen up
+  through it; from the cache it is a drop of 96 that cannot be climbed back.
+- One zone of goes over the hall, the nook and the cache (0, -192)..(896,
+  512) grown by 72; `on_foot` has a region "cache" with the drop to the hall
+  and no way back; `covers` reaches to x 968.
+Nothing of VIOLET, F1, P1, the case, the box, the time door or the walk through
+the level moved.
+
+**The solution.** Three goes for the secret, in any order with the room's own
+two: go 1 stands on PO and leaves by the time door; in go 2, while that earlier
+self holds PO, the leaf is taken where the glass shows it (the room seen
+directly shows nothing there; USE where it stands takes it, "Your hands find
+the ORANGE door that only the glass showed."), hung in FO, and the Pair is open
+onto FC: through it into the cache, the megasphere, the secret counted, and
+back by the drop. When the earlier self steps off PO both frames shut; one in
+the cache is not shut in. Then VIOLET in F1 and a go on P1, and the next go
+through VIOLET, as before. The megasphere is had once in the level: a room of
+goes puts no pick-up back (the lab's finding).
+
+**The look.** The mirror is left alone: works32 claims its stretch of wall
+before the lamps are hung, so no lamp or piece of picture is cut into it (the
+east wall now has no lamp at all; room 1 still has 7 wall lamps, 5 in the hall
+and 2 in the cache). The cache is dressed as the hall (a named rectangle of
+room 1); the hole stays brass, not dressed. FO and FC get the pale surround
+every frame has. Nothing of the look stands by PO or the leaf.
+
+**Other changes.** `Leaves32` (map32.zs), which found room 2's TEAL leaves as
+"any Pair", now takes TEAL ones only. The new test is MODE 11, not 5: MODE 5
+is MAP32's begin anew test (anew.zs, `FightAnewScript`).
+
+**Tests** (2026-11-30, full build; counts are distinct `AJARTEST name=1`
+lines, no `=0` line, no script error):
+- `MAP=MAP32 MODE=11` (`GlassSecretScript`, `tools/smoke_MAP32_11.cfg`,
+  about 1300 tics): 43, three runs, 43 each. A forgotten go: the leaf leans
+  unseen (the flags of an unseen door: not solid, not shootable, a shot and
+  the player pass where it stands), the twin hangs shut in FC, one secret and
+  none found; the leaf taken by USE where it stands, hung in FO: joined but
+  shut, walked into and stayed in the hall; P1 does not open FO; VIOLET hung
+  in F1 and PO opens FO but not F1; the next go as when first come in; begin
+  anew. Go 1 on PO, out at its tic 300. Go 2: the earlier self on PO, the leaf
+  taken and hung, the Pair joined and open, through into the cache (health
+  and armour 200, the megasphere gone, secrets 1 of 1); at the earlier self's
+  tic 300 both frames shut, the player in the cache not stuck; the drop back,
+  and the hole not climbed from below; out. Go 3: the megasphere not back, the
+  secret counted once, two selves; VIOLET hung, P1 opens F1; the second self
+  takes the unseen leaf at its tic and hangs it again (nothing broken in its
+  record), is in the cache, drops back; FO shuts again when the first steps
+  off PO. Go 4: three selves, through VIOLET held by the third into room 2,
+  no paradox, still one secret.
+- The same as main (main's own package of the day run beside it, the same
+  check lines): `MAP=MAP32 MODE=3 TIMEOUT=300` 78, every check of MAP32 and
+  `levelExited`. MAP16's `baronCalled`, after the level, is cut off by the
+  test's own quit (6830 tics from the start): room 3's fight was won 35 tics
+  later than in main's run (rooms 1 and 2 take the same tics); with a quit at
+  7600 tics it is there too, 79, the same lines as main. `MODE=4` 7.
+  `MAP=MIR MODE=4` 33, `MAP=PLATE MODE=3` 23, `MAP=MAP15 MODE=1` 34 (the lab's
+  report counted 34, 24 and 35 with a `t=1` line of the log among them).
+- The generator's asserts (PO 385 on foot from FO's mouth and 143 from P1, the
+  leaf 160 or more from the room's places, the hole beside the mirror and
+  within the cache's wall, `on_foot`, `covers`) with the look and without it
+  (AJAR_WORKS=0); `tools/mapcheck.py map_secret2`: the same 13 problems as
+  main (none in room 1), one secret sector.
+- A shot in go 2 (the earlier self on PO), standing at (440, 240) square on to
+  the glass, with the look: in the glass the reflected room, its "TEST BAY 1"
+  sign reversed, the ORANGE leaf leaning by the far wall, the earlier self on
+  its plate and the player's own image, and FO's inlaid frame; the real room
+  shows no leaf. The hole is at the view's left edge: its brass face below the
+  sill. From (300, 200), turned 20 degrees north, VIOLET leaning at (560, 420)
+  stands before the hole: from much of the hall's south-west the hole is seen
+  only once VIOLET is taken.
+
+**Not tested.** Not played by hand: the mirror and the leaf as a player finds
+them, whether the inlaid FO with no door of its own in sight says "a door is
+missing" clearly enough. Key presses: the takes and hangings are script calls.
+The secret in another order (the room's two goes first, the secret's after, or
+mixed). Begin anew or death in a go with the leaf hung. Taking leaf b out of
+FC from inside the cache, or carrying a leaf out of the room. An earlier self
+touched (the paradox) in the cache or on the drop. The look with
+AJAR_WORKS=0 is built (the generator runs) but not shot.
 
 ## MAP17 "Made to Order": the first playable version (built 2026-11-22)
 

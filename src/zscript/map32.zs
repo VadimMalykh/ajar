@@ -12,6 +12,7 @@
 //   MAP=MAP32 MODE=8 tools/smoke.sh   room 4's key levers over four goes, and the timetable
 //   MAP=MAP32 MODE=9 tools/smoke.sh   room 3: an earlier self's shots wake nobody
 //   MAP=MAP32 MODE=10 tools/smoke.sh  winding the fights of goes, rooms 3 and 4
+//   MAP=MAP32 MODE=11 tools/smoke.sh  room 1's own secret: the glass shows later
 // The coordinates are the generator's.
 
 extend class AjarTimeHandler
@@ -248,7 +249,7 @@ extend class AjarTimeHandler
 		if (leafA32) return;
 		let it = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		while (d = AjarDoor(it.Next())) if (d.IsPair()) { if (d.pos.x < 2800) leafA32 = d; else leafB32 = d; }
+		while (d = AjarDoor(it.Next())) if (d.IsPair() && d.args[1] == 8) { if (d.pos.x < 2800) leafA32 = d; else leafB32 = d; }     // TEAL (room 1's secret is ORANGE)
 	}
 
 	// MODE=3: the level solved, room by room.
@@ -2172,6 +2173,259 @@ extend class AjarTimeHandler
 			Wind32(4, 1, false).Used(mo);
 			Check("nothingPlaysOnceWon10", won.Find(4) < won.Size() && !open && mo.health == h && takes.Size() == n);
 			wfStep = 10;
+		}
+	}
+}
+
+// MODE=11 (tools/smoke_MAP32_11.cfg): room 1's own secret, "the glass shows
+// later" (PLAN.md, "MAP32: the level's own secret"; map_secret2.py, room 1; the
+// lab: MIR MODE=4, mirror.zs). The mirror on the hall's east wall, the ORANGE
+// leaf only the glass shows, FO (102, ORANGE only) in the south wall and its
+// plate PO, the cache 96 up east of the hall with the twin hung in FC (103), an
+// ordinary megasphere and the drop back by the hole. A go that is forgotten
+// (the frames alone, each plate opens its own frame only), begin anew; then go
+// 1 on PO, go 2 into the cache, go 3 on P1 with VIOLET hung, go 4 through
+// VIOLET into room 2 with the three earlier selves about.
+extend class AjarTimeHandler
+{
+	const SG_FO = 102;
+	const SG_FC = 103;
+	const SG_CF = 96;           // the cache's floor
+	const SG_OFF = 300;         // the self on PO steps off at this tic of its go
+	const SG_OUT3 = 420;        // the self of go 3 leaves P1 at this tic of its go (after the second's way out)
+	AjarDoor sgA, sgB;          // the leaf only the glass shows, its twin in the cache
+	int sgStep;
+	bool sgParadoxTold;
+
+	bool InCache32(Actor a)
+	{
+		return a && a.pos.x > 656 && a.pos.x < 896 && a.pos.y > 336 && a.pos.y < 576 && abs(a.pos.z - SG_CF) < 1;
+	}
+
+	int MegaInCache32()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Megasphere");
+		Inventory s;
+		while (s = Inventory(it.Next())) if (!s.owner && s.pos.x > 656 && s.pos.x < 896 && s.pos.y > 336 && s.pos.y < 576) n++;
+		return n;
+	}
+
+	// leaf a, leaning where it was put (map_secret2.LEAF1), drawn in mirrors only
+	bool LeansUnseen32(AjarDoor a)
+	{
+		return a && !a.frame && !a.carried && Near(a, 112, 368) && a.args[3] == 2 && a.bOnlyVisibleInMirrors && !a.bInvisible;
+	}
+
+	int Mirrors32()
+	{
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 182 && !l.sidedef[1] && l.v1.p.x == 640 && l.v2.p.x == 640) n++;
+		}
+		return n;
+	}
+
+	void GlassSecretScript(PlayerPawn mo)
+	{
+		if (level.totaltime > level.maptime + 10) return;
+		int t = testTic++;
+		mo.player.cheats |= CF_GODMODE;
+		let h = Doors();
+		if (t == 0)
+		{
+			let it = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(it.Next())) if (d.IsPair() && d.args[1] == 9) { if (d.args[2]) sgB = d; else sgA = d; }
+		}
+		AjarDoor a = sgA, b = sgB, violet = Door32(5);
+		AjarFrame fo = h.FindFrame(SG_FO), fc = h.FindFrame(SG_FC), f1 = h.FindFrame(101);
+		Line lo = h.FindLine(SG_FO), lc = h.FindLine(SG_FC), l1 = h.FindLine(101);
+		AjarPlate po = h.PlateFor(fo), p1 = h.PlateFor(f1);
+		if (!a || !b || !fo || !fc || !f1 || !po || !p1 || !violet || !lo || !lc || !l1) { if (t == 3) Check("secretThereS1", false); return; }
+		int g = goes ? takes.Size() : 0, o = ot, k, bx;
+		[k, bx] = Where(mo.pos.xy);
+		if (t % 35 == 0) Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) fight=%d goes=%d go=%d ot=%d at=%d selves=%d carried=%s po=%d p1=%d leaf=%s%s unseen=%d inv=%d mega=%d secrets=%d/%d health=%d step=%d",
+			t, mo.pos.x, mo.pos.y, mo.pos.z, fight, goes, g, o, at, GhostsHere(), h.carried ? h.carried.Label() : "-", po.pressed, p1.pressed,
+			a.frame ? "hung" : a.carried ? "carried" : "leans", a.Shut() ? "(shut)" : "", a.bOnlyVisibleInMirrors, a.bInvisible, MegaInCache32(),
+			level.found_secrets, level.total_secrets, mo.health, sgStep);
+		if (paradox && !sgParadoxTold) { sgParadoxTold = true; Check("noParadoxS1", false); }
+
+		// --- a go that is forgotten: the room as first come in; each frame alone, each plate its own frame only ---
+		if (sgStep == 0 && fight == 1 && g == 1)
+		{
+			if (o == 3)
+			{
+				Check("begunS1", goes && at == 0 && !po.pressed && !fo.door && fc.door == b && !f1.door && Mirrors32() == 1);
+				Check("leafLeansUnseenS1", LeansUnseen32(a) && a.IsPair() && b.IsPair());
+				Check("twinHangsShutInTheCacheS1", b.frame == fc && b.Shut() && b.bInvisible && !b.args[0]);
+				Check("leafAsAnUnseenDoorS1", !a.bSolid && !a.bShootable && a.bOnlyVisibleInMirrors && !a.bInvisible);
+				Check("oneSecretNotFoundS1", level.total_secrets == 1 && level.found_secrets == 0 && MegaInCache32() == 1);
+				Go(mo, 300, 368, 0, 180);
+			}
+			if (o == 4)
+			{
+				FLineTraceData ld;
+				mo.LineTrace(180, 400, 0, 0, 32, data: ld);
+				Check("leafStopsNoShotNoWalkerS1", ld.HitType == TRACE_HitWall && ld.HitLocation.x < 8 && mo.CheckPosition(a.pos.xy));
+			}
+			if (o == 6) { Go(mo, 160, 368, 0, 180); a.Used(mo); }
+			if (o == 7) Check("unseenLeafTakenS1", h.carried == a && a.carried && a.bInvisible && a.args[3] == 0);
+			if (o == 8) { Go(mo, 512, 48, 0, 270); fo.Activate(mo); }
+			if (o == 10)
+				Check("hungInFOShutAloneS1", a.frame == fo && !h.carried && a.args[0] == SG_FC && b.args[0] == SG_FO && a.bInvisible
+					&& (lo.flags & Line.ML_BLOCKING) && (lo.flags & Line.ML_BLOCKSIGHT) && (lc.flags & Line.ML_BLOCKING) && (lc.flags & Line.ML_BLOCKSIGHT));
+			if (o > 10 && o <= 30) Walk(mo, (0, -8));
+			if (o == 32) Check("shutWithoutItsPlateS1", mo.pos.y > -2 && mo.pos.y < 48 && mo.pos.z < 1 && InHall(mo));
+			if (o == 33) Go(mo, 192, 160, 0, 90);
+			if (o == 36) Check("p1OpensNotFOS1", p1.pressed && !po.pressed && (lo.flags & Line.ML_BLOCKING) && a.bInvisible);
+			if (o == 38) { Go(mo, 560, 460, 0, 270); violet.Used(mo); }
+			if (o == 40) { Go(mo, 192, 470, 0, 90); f1.Activate(mo); }
+			if (o == 42) { Check("violetShutAloneS1", violet.frame == f1 && (l1.flags & Line.ML_BLOCKING)); Go(mo, 256, 288, 0, 90); }
+			if (o == 45)
+			{
+				Check("opensWithItsPlateS1", po.pressed && !(lo.flags & Line.ML_BLOCKING) && !(lc.flags & Line.ML_BLOCKING) && !a.bInvisible
+					&& !a.bOnlyVisibleInMirrors && !b.Shut());
+				Check("poOpensNotF1S1", !p1.pressed && violet.frame == f1 && (l1.flags & Line.ML_BLOCKING));
+			}
+			if (o == 47) Go(mo, 40, 128, 0, 180);
+			if (o > 47 && o <= 70) Walk(mo, (-8, 0));
+		}
+		if (sgStep == 0 && fight == 1 && g == 2)
+		{
+			if (o == 1)
+				Check("asFirstComeInNextGoS1", at == 1 && LeansUnseen32(a) && !fo.door && b.frame == fc && b.Shut() && !f1.door && !violet.frame);
+			if (o == 2)
+			{
+				AjarAnew w = Anew32(mo);
+				if (w) w.Used(mo);
+				sgStep = 1;
+			}
+		}
+
+		// --- go 1: on PO, out by the time door at SG_OFF ---
+		if (sgStep == 1 && fight == 1 && g == 1)
+		{
+			if (o == 1)
+				Check("forgottenAtOnceS1", !GhostsHere() && takes.Size() == 1 && at == 1 && LeansUnseen32(a) && b.frame == fc && b.Shut() && !fo.door
+					&& !f1.door && !violet.frame && !h.carried && level.found_secrets == 0);
+			if (o == 3) Go(mo, -240, 128, 0, 0);
+			if (o > 3 && o <= 14) Walk(mo, (8, 0));
+			if (o == 16) { Check("outOfTheBoxS1", at == 0 && InHall(mo)); Go(mo, 256, 288, 0, 0); }
+			if (o == 18) Check("onPOS1", po.pressed && po.On(mo) && !fo.door);
+			if (o == SG_OFF) Go(mo, 40, 128, 0, 180);
+			if (o > SG_OFF && o < SG_OFF + 25) Walk(mo, (-8, 0));
+		}
+		// --- go 2: the earlier self on PO; the leaf where the glass shows it, hung in FO, the cache, the drop ---
+		if (sgStep == 1 && fight == 1 && g == 2)
+		{
+			if (o == 1) { Check("secondGoInTheBoxS1", at == 1 && InBox(mo) && GhostsHere() == 1); Go(mo, -370, 64, 0, 0); }
+			if (o == 18) Go(mo, -240, 128, 0, 0);
+			if (o > 18 && o <= 29) Walk(mo, (8, 0));
+			// facing the mirror: two views (smoke_MAP32_11.cfg shoots them)
+			// (a: square on to the glass; b: further back and turned left, the hole to the cache in view too)
+			if (o == 32) { Go(mo, 440, 240, 0, 0); Console.Printf("AJARTEST shot mirror_go2_a t=%d maptime=%d", t, level.maptime); }
+			if (o == 66) { Go(mo, 300, 200, 0, 20); Console.Printf("AJARTEST shot mirror_go2_b t=%d maptime=%d", t, level.maptime); }
+			if (o == 40)
+			{
+				AjarGhost e = ghosts.Size() ? ghosts[0] : null;
+				Check("earlierSelfOnPOS1", at == 0 && po.pressed && e && (e.pos.xy - po.pos.xy).Length() < 4 && LeansUnseen32(a) && !fo.door);
+			}
+			if (o == 100) { Go(mo, 160, 368, 0, 180); a.Used(mo); }
+			if (o == 101) Check("unseenLeafTakenGo2S1", h.carried == a && a.args[3] == 0);
+			if (o == 102) { Go(mo, 512, 48, 0, 270); fo.Activate(mo); }
+			if (o == 103)
+				Check("pairJoinedAndHeldS1", a.frame == fo && a.args[0] == SG_FC && b.args[0] == SG_FO && po.pressed && !(lo.flags & Line.ML_BLOCKING)
+					&& !(lc.flags & Line.ML_BLOCKING) && !a.bInvisible && !a.bOnlyVisibleInMirrors && !b.Shut());
+			// south through FO, and on west from FC into the cache
+			if (o > 103 && o <= 120)
+			{
+				if (mo.pos.x > 640) Walk(mo, (-8, 0));
+				else Walk(mo, (0, -8));
+			}
+			if (o == 124)
+			{
+				Console.Printf("AJARTEST info through: pos=(%.1f,%.1f,%.1f) health=%d armor=%d mega=%d secrets=%d/%d", mo.pos.x, mo.pos.y, mo.pos.z,
+					mo.health, mo.CountInv("BasicArmor"), MegaInCache32(), level.found_secrets, level.total_secrets);
+				Check("throughIntoTheCacheS1", InCache32(mo) && at == 0 && goes && takes.Size() == 2);
+				Check("megasphereTakenS1", mo.health >= 200 && mo.CountInv("BasicArmor") >= 200 && !MegaInCache32());
+				Check("secretFoundS1", level.found_secrets == 1 && level.total_secrets == 1);
+			}
+			if (o == 126) Go(mo, 720, 380, SG_CF, 180);
+			if (o == SG_OFF + 6)
+				Check("shutWithMeInTheCacheS1", !po.pressed && (lo.flags & Line.ML_BLOCKING) && (lc.flags & Line.ML_BLOCKING) && a.bInvisible && a.frame == fo
+					&& InCache32(mo) && mo.TestMobjLocation() && mo.health > 0);
+			if (o == 330) Go(mo, 700, 464, SG_CF, 180);
+			if (o > 330 && o <= 345) Walk(mo, (-8, 0));
+			if (o == 360)
+				Check("dropBackIntoTheHallS1", mo.pos.x < 640 && mo.pos.z < 1 && InHall(mo) && at == 0 && goes && takes.Size() == 2 && mo.health > 0);
+			if (o > 361 && o <= 380) Walk(mo, (8, 0));
+			if (o == 382) Check("dropCannotBeClimbedS1", mo.pos.x < 640 && mo.pos.x > 560 && mo.pos.z < 1);
+			if (o == 385) Go(mo, 40, 128, 0, 180);
+			if (o > 385 && o < 410) Walk(mo, (-8, 0));
+		}
+		// --- go 3: the room's own puzzle, its first half: VIOLET hung, on P1; the two earlier selves do again ---
+		if (sgStep == 1 && fight == 1 && g == 3)
+		{
+			if (o == 1)
+			{
+				Console.Printf("AJARTEST info go 3: megaspheres in the cache=%d secrets=%d/%d", MegaInCache32(), level.found_secrets, level.total_secrets);
+				Check("megasphereNotBackS1", !MegaInCache32());
+				Check("secretCountedOnceS1", level.found_secrets == 1);
+				Check("twoSelvesS1", GhostsHere() == 2);
+				Go(mo, -370, 190, 0, 0);
+			}
+			if (o == 40) Go(mo, -240, 128, 0, 0);
+			if (o > 40 && o <= 51) Walk(mo, (8, 0));
+			if (o == 60) { Go(mo, 560, 460, 0, 270); violet.Used(mo); }
+			if (o == 62) { Go(mo, 192, 470, 0, 90); f1.Activate(mo); }
+			if (o == 64) { Check("violetShutS1", violet.frame == f1 && (l1.flags & Line.ML_BLOCKING)); Go(mo, 192, 160, 0, 90); }
+			if (o == 68) Check("p1OpensF1S1", p1.pressed && !(l1.flags & Line.ML_BLOCKING) && po.pressed);
+			if (o == 99) Check("leafUnseenUntilTakenS1", LeansUnseen32(a) && !fo.door);
+			if (o == 102)
+			{
+				int ai = dDoor.Find(a);
+				Check("earlierSelfTakesTheUnseenLeafS1", a.carried && !h.carried && a.bInvisible && ai < dHold.Size() && dHold[ai] == 1 && a.args[3] == 0
+					&& logs.Size() > 1 && !logs[1].broken.Size());
+			}
+			if (o == 104)
+				Check("earlierSelfHangsItAgainS1", a.frame == fo && a.args[0] == SG_FC && po.pressed && !(lo.flags & Line.ML_BLOCKING) && !a.bInvisible
+					&& !a.bOnlyVisibleInMirrors && !logs[1].broken.Size());
+			if (o == 200)
+			{
+				AjarGhost e = ghosts.Size() > 1 ? ghosts[1] : null;
+				Check("earlierSelfInTheCacheS1", e && InCache32(e));
+			}
+			if (o == SG_OFF + 6) Check("shutAgainS1", !po.pressed && (lo.flags & Line.ML_BLOCKING) && p1.pressed && !(l1.flags & Line.ML_BLOCKING));
+			if (o == 375)
+			{
+				AjarGhost e = ghosts.Size() > 1 ? ghosts[1] : null;
+				Check("earlierSelfDropsBackS1", e && e.pos.x < 640 && e.pos.z < 1 && !logs[1].broken.Size());
+			}
+			if (o == SG_OUT3) Go(mo, 40, 128, 0, 180);
+			if (o > SG_OUT3 && o < SG_OUT3 + 25) Walk(mo, (-8, 0));
+		}
+		// --- go 4: through VIOLET, held by the self of go 3, into room 2 ---
+		if (sgStep == 1 && fight == 1 && g == 4)
+		{
+			if (o == 1) { Check("threeSelvesS1", GhostsHere() == 3 && at == 1); Go(mo, -300, 200, 0, 0); }
+			if (o == 70) Go(mo, -240, 128, 0, 0);
+			if (o > 70 && o <= 81) Walk(mo, (8, 0));
+			if (o == 90)
+			{
+				Check("heldByMyEarlierSelfS1", violet.frame == f1 && p1.pressed && !(l1.flags & Line.ML_BLOCKING) && !p1.On(mo) && GhostsHere() == 3);
+				Go(mo, 192, 470, 0, 90);
+			}
+			if (o > 90) Ahead(mo);
+		}
+		if (sgStep == 1 && fight == 2)
+		{
+			Check("throughVioletS1", k == 2 && mo.pos.x > 2100 && mo.pos.x < 2300 && mo.pos.y < 120 && won.Find(1) < won.Size() && (l1.flags & Line.ML_BLOCKING));
+			Check("noParadoxS1", !paradoxes && !paradox);
+			Check("secretStillOneS1", level.found_secrets == 1 && level.total_secrets == 1);
+			sgStep = 2;
 		}
 	}
 }
