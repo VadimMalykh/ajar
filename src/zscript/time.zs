@@ -2639,6 +2639,7 @@ class AjarTimeHandler : EventHandler
 		if (mode == 3 && level.mapname ~== "PLATE") PlateScript(PlayerPawn(mo));
 		if (mode == 4 && level.mapname ~== "PLATE") GoesScript(PlayerPawn(mo));
 		if (mode == 5 && level.mapname ~== "PLATE") ParadoxScript(PlayerPawn(mo));     // paradox.zs
+		if (mode == 4 && level.mapname ~== "MIR") GlassGoesScript(PlayerPawn(mo));      // mirror.zs: a mirror in a room of goes
 		if (mode == 3 && level.mapname ~== "PRESS") PressScript(PlayerPawn(mo));
 		if (mode == 4 && level.mapname ~== "PRESS") PressGoScript(PlayerPawn(mo));
 		if (mode == 5 && level.mapname ~== "PRESS") PressParadoxScript(PlayerPawn(mo));     // goes.zs: the paradox in a fight
