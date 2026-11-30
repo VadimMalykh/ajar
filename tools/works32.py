@@ -175,6 +175,8 @@ def dress(g):
         return None
 
     CLAIMED = []                # pieces already given a picture: (a, b)
+    # room 1's mirror (map_secret2.MIRROR1, the secret): nothing of the look is cut in it or hung on it
+    CLAIMED.append(g.MIRROR1)
 
     def free(si, a, b, start, toward, most):
         """How far the one-sided wall of si (its edge a-b) runs from `start`
@@ -336,7 +338,8 @@ def dress(g):
             OFFS[frozenset(got[:2])] = {"offsetx_mid": float(STRIP - got[2])}
 
     # --- the rooms: their rectangles (things that mark the look, for works.zs) -----------------
-    NAMED = {1: [("room", (0, -192, 640, 512)), ("box", (-400, 32, -208, 224)), ("nook", (384, 528, 576, 624))],
+    NAMED = {1: [("room", (0, -192, 640, 512)), ("box", (-400, 32, -208, 224)), ("nook", (384, 528, 576, 624)),
+                 ("cache", g.CACHE)],
              2: [("gallery", (2000, 0, 3280, 320)), ("pit", g.PIT2), ("box", (2384, 480, 2576, 672)),
                  ("case", (2048, 336, 2304, 432))],
              3: [("hall", (g.HX, g.HY, g.HX + g.HW, g.PY)), ("chamber", (g.HX, g.PY, g.HX + g.HW, g.WY)),
