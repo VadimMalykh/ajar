@@ -16,9 +16,11 @@
 //   8 the fire doors shown and heard: hung open at both times, the release buttons THEN and dead NOW, their lamps,
 //     the sounds by count (leak.zs FireSounds; -nosound), Doom's own door NOW
 //   9 the trip to the theatre THEN, by the porter's door (theatre25.zs AjarTheatreTrip; nothing on the HUD at the
-//     start, no notice, nothing nailed, one frame; the turnstile refuses a carried door, portal A one way into the
-//     booth, its door locked, YELLOW hung in 145 the way out, the key on the stage, portal B one way home; the hall's
-//     doors THEN locked without the key, open with it; a second trip, YELLOW taken down and hung again)
+//     start, no notice, nothing nailed, one frame; the porter's key board, USE does nothing; the turnstile refuses a
+//     carried door; the trials room: its dark doorways, the rack and the model's table stop the player, no loose door
+//     in it; portal A one way into the booth, its door locked, the key on the crew's toolbox, YELLOW hung in 145 the
+//     way out, nothing said; portal B one way home, the stage not visited; the hall's doors THEN locked without the
+//     key, open with it; a second trip, YELLOW taken down and hung again)
 //  10 the ledger and the machine (ledger25.zs, LedgerTest): the hall's doors THEN locked, BLUE refused at the brass
 //     frame with the clocked door owed, the trip by script (YELLOW hung in the booth, the key in hand), the doors
 //     open with the key; the hall's door bolted from the passage, the clocked door hung in the machine THEN (it runs,
@@ -807,15 +809,18 @@ class OpenDoorTest : EventHandler
 	//           yard; 179-180 out of B's by D3 north-west: the north yard's low walls with the sky over them; 181-182
 	//           the north yard south-west; 183-185 out of C's north windows into the yard between its offices (THEN,
 	//           NOW untaken, NOW taken); 186-187 the same, slant north-west
-	//   theatre (the trip, 2026-11-30, "the theatre without notices": after the yards'; MODE=11 shows these alone)
-	//           THEN: 188 the porter's door and the turnstile from the lodge; 189-190 the same wall NOW (untaken,
-	//           taken); 191 the lodge's south wall; 192 the goods lobby and its two doorways; 193 the booth on
-	//           arrival, YELLOW leaning; 194 portal A's sill in the booth; 195 out of the booth's window; 196 the stage
-	//           and the key from the gods; 197 from the aisle; 198 from the steps' head; 199 the stage's back wall;
-	//           200 the office's door from the foyer; 201 the office room and portal B; 202 the cloakroom's door; 203
-	//           the foyer's south wall; 204 the stalls' north wall; 205 the machine hall's doors THEN and their lock
-	//           plate; THEN with YELLOW hung (THEATRE_HUNG, shot last): 206 the booth; 207 the gods, YELLOW's far side
-	//           open; 208 the booth's door from the gods
+	//   theatre (the trip, 2026-11-30, "the field trials room and the crew's job": after the yards'; MODE=11 shows
+	//           these alone) THEN: 188 the porter's door and the turnstile from the lodge, the trials room beyond;
+	//           189-190 the same wall NOW (untaken, taken); 191 the porter's key board; 192 its empty hook close; 193
+	//           the trials room from the turnstile; 194 the row of doorways over the model; 195 along the row; 196 the
+	//           theatre's doorway (portal A) close; 197 MAP01's and the hotel's; 198 the rack; 199 the model from the
+	//           north, looking down; 200 the model from the west; 201 the trolley and the clipboard; 202 portal B's end
+	//           and the workbench; 203 the booth on arrival from portal A's sill: the toolbox and the key; 204 frame 145,
+	//           its fresh surround, YELLOW leaning, the tools; 205 the coats; 206 portal A's sill in the booth; 207 out
+	//           of the booth's window; 208 the stage from the gods (no key); 209 the office's door from the foyer; 210
+	//           the office room and portal B; 211 the machine hall's doors THEN and their lock plate; THEN with YELLOW
+	//           hung (THEATRE_HUNG, shot last): 212 the booth; 213 the gods, YELLOW's far side open; 214 the booth's
+	//           door from the gods
 	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 209-218
 	static const double PLACES5[] = {
 		// hall
@@ -909,24 +914,30 @@ class OpenDoorTest : EventHandler
 		-688, -4250, 90, 0, 7,       // C north: the yard between C's two north offices, its paving, the low wall
 		-560, -4300, 115, -10, 3,    // C north, slant north-west: the same, the west office's side, the low wall
 		// the trip to the theatre (2026-11-30, theatre25.zs; after the yards'; THEATRE_V the first; PLAN.md "MAP25: the
-		// theatre without notices"): THEN but the lodge's wall NOW; the theatre is MAP03 + (10240, 0), so x here is
-		// MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with YELLOW hung in the booth's frame (it stays there)
-		-336, -7200, 0, 0, 1,        // the lodge: the porter's door, the turnstile; the goods lobby beyond
+		// field trials room and the crew's job"): THEN but the lodge's wall NOW; the theatre is MAP03 + (10240, 0), so x
+		// here is MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with YELLOW hung in the booth's frame (it stays there)
+		-336, -7200, 0, 0, 1,        // the lodge: the porter's door, the turnstile; the trials room beyond
 		-336, -7200, 0, 0, 6,        // the same wall NOW: the door boarded up (untaken, taken)
-		-256, -7040, 270, -6, 1,     // the lodge's south wall: plain
-		-40, -7270, 40, 0, 1,        // the goods lobby: portal A in its east wall, portal B's sill in its north wall
-		3536, 380, 150, 0, 1,        // the booth on arrival: YELLOW leaning beside frame 145
-		3520, 440, 90, -8, 1,        // the booth: portal A's sill in its north wall (no way back up)
+		-288, -7110, 270, 0, 1,      // the lodge's south wall: the porter's key board
+		-312, -7196, 270, 0, 1,      // the key board close: the empty hook, the masks' card, the key's outline
+		-40, -7200, 0, 0, 1,         // the trials room from the turnstile: the model, the row, the rack
+		384, -7600, 90, 6, 1,        // the row of test doorways over the model, from the rack
+		-40, -7090, 6, 2, 1,         // along the row: the plates, the theatre's lamp lit
+		320, -7150, 90, 8, 1,        // the theatre's doorway (portal A) close: the booth through it
+		96, -7140, 100, 8, 1,        // MAP01's cell (the card, the sheet) and the hotel's (dark)
+		352, -7430, 270, 0, 1,       // the rack of leaves behind its rail, their tags
+		384, -7120, 270, 24, 1,      // the model from the north, looking down
+		216, -7328, 0, 30, 1,        // the model from the west: the theatre's lamp lit, the bus
+		260, -7440, 198, 0, 1,       // the trolley, the clipboard on the west wall
+		560, -7400, 10, 0, 1,        // portal B's end in the east wall, the workbench
+		3520, 548, 270, 12, 1,       // the booth on arrival, from portal A's sill: the toolbox, the key on it
+		3584, 430, 175, 6, 1,        // frame 145: its fresh surround, YELLOW leaning, the tools
+		3560, 520, 260, 0, 1,        // the coats on the booth's south wall, the dust sheet
+		3520, 440, 90, 0, 1,         // the booth: portal A's sill in its north wall (no way back up)
 		3616, 528, 0, 0, 1,          // the booth's window: the house, the dark stage, the ghost light's pool
-		3996, 448, 0, 6, 1,          // the gods: the stage, the key by the ghost light
-		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, the key in its pool
-		5250, 440, 336, 0, 1,        // from the steps' head: the key, the ghost light
-		5396, 500, 0, 0, 1,          // the stage's back wall, MAP03's, and the masking legs
+		3996, 448, 0, 6, 1,          // the gods: the stage, the ghost light (no key)
 		3840, 1400, 90, 0, 1,        // the foyer: the office's door standing open
 		3840, 1760, 90, 0, 1,        // the office room: portal B in its north wall
-		3646, 1228, 180, 0, 1,       // the foyer's west wall: the cloakroom's door, shut (MAP03 nails it up)
-		3872, 1300, 270, 0, 1,       // the foyer's south wall: no pictures, no frame
-		4352, 600, 90, 0, 1,         // the stalls' north wall: no frame
 		300, 1792, 0, 0, 1,          // the passage THEN: the machine hall's doors, their lock plate
 		// last, mask THEATRE_HUNG: YELLOW hung in the booth's frame (it stays), the key taken
 		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung
@@ -935,7 +946,7 @@ class OpenDoorTest : EventHandler
 	};
 	const THEN_SHUT = 1024;
 	const THEATRE_HUNG = 2048;
-	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-208; MODE=11 shows from there)
+	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-214; MODE=11 shows from there)
 	static const int FIRES[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut", "THEN YELLOW hung" };
 	AjarTourCam25 tourCam;

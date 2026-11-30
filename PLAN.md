@@ -24835,6 +24835,9 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
 - MAP11's lobby: the board of honour with two photographs taken down. No answer yet (see 9).
 - MAP11: the machine, DO NOT OPEN ANYTHING. Answer: MAP25's end.
 - MAP01's cell: RED leaning by an empty frame. Answer: MAP30's end.
+  Vadim, 2026-11-30: the trials room's doorway to MAP01's place (MAP25, "the field trials room and the crew's job")
+  can be how the player comes to that cell at MAP30's end (that doorway switched on, RED carried through or
+  delivered); an idea, not designed, not built.
 - MAP22's depot: FOUND IN THE YARD. NOT OURS. Answer: the depot's loop ("The time door in the depot").
 - MAP10's bus: lodgers in its empty frames. Answer: a frame left empty for forty years has a lodger, one with a
   door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). No level teaches it yet.
@@ -24860,6 +24863,10 @@ answer them).
    machine hall, or Entryway), "coming soon".
 9. **One photograph back on the board of honour**: THEN, in a level of part III, the board is whole; the two
    missing NOW are seen, and one is of nobody: a frame with a door in it.
+10. **MAP03's booth: what is left of the fitters' things forty years on** (a rusted toolbox by YELLOW's frame); **and
+   the emblems of the trials room on the first doors of maps 1 to 10** (the masks, the bed, the train, the columns,
+   the dome, the barred window: MAP25's "the field trials room and the crew's job"), as things to add to the early
+   maps later. Not built (added 2026-11-30).
 
 **Held back, and why.**
 - More old doors in part 1: MAP03's YELLOW works because it is the only one, and each needs a level THEN.
@@ -27429,6 +27436,12 @@ against the base's.
 
 ## MAP25: the theatre without notices (2026-11-30)
 
+(Superseded in part the same day, "MAP25: the field trials room and the crew's job", at the end: the hall key lies on
+the crew's toolbox in the booth, not on the stage, and the stage is no longer on the way; the bare goods lobby is the
+Institute's field trials room, portal A the theatre's doorway in its row and portal B's end in its east wall; nothing
+is said when YELLOW is hung ("The YELLOW door hangs in the lighting booth. / Forty years from now..." is gone); the
+lodge's wall THEN carries the porter's key board.)
+
 Task `map25-theatre-plain` (Claude on Opus, a worker of the Fable session), as the session decided it, with two
 additions the same day while Vadim played.
 
@@ -27530,5 +27543,110 @@ states). The other lines of the leak hold as they were, but for the machine hall
 - `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2013 sectors, 817 things, 229 monsters,
   2 secret sectors; the SLOT note). The budget and monster lines are as before (x2.83 / x2.27 / x2.06 / x2.06;
   140 / 212 / 275 / 275). MAP03, MAP18 and MAP21 in the package byte for byte as in main's.
+
+**Not played by hand.**
+
+## MAP25: the field trials room and the crew's job (2026-11-30)
+
+Vadim, 2026-11-30: the travel to the theatre should look organic, and the town of parts 1 and 2 was the Institute's
+field trial. So the bare goods lobby beyond the porter's turnstile becomes the Institute's **field trials room**: a
+row of test doorways, one for each site of the town, each known only by a small picture over it; the theatre's alone
+is switched on, and it is portal A. The machine hall's key is no longer on the stage: the fitting crew who hung YELLOW
+in the booth's frame forty years ago are half done there, and the key lies on their toolbox. Nothing is said when
+YELLOW is hung. (Supersedes, in "MAP25: the theatre without notices": the key on the stage and its lit pool, the bare
+lobby, and the line "The YELLOW door hangs in the lighting booth. / Forty years from now somebody will wonder who hung
+it.") Built by a worker on Opus from the Fable session's brief.
+
+**What is there** (MAP25 THEN, NOW's coordinates + (6144, 0) for the Institute, MAP03's + (10240, 0) for the theatre;
+`tools/map_opendoor_theatre.py`, `trials_room`; art `tools/gfx_theatre25.py`, `trials`):
+- *The trials room*, x -80..848, y -7648..-7008 (NOW's), ceiling 256, light 208, the lodge's Institute walls (LA, look
+  2). In from the lodge by the porter's door and the turnstile as before (empty hands both ways).
+- *The row*: six doorways in the north wall (y -7008), openings 64 wide at x 32 + 128k, stone surrounds (AJARCH),
+  each with an enamel plate over it (`AJ6QE<k>`: the site's emblem, a band of its colour, a small lamp over it) and
+  stone jambs (`AJ6QJ<k>L/R`). West to east: **MAP01's cell** (a barred window; the least finished: a paper card
+  pinned up where the plate goes, pencil drawing, no lamp, a dust sheet `AJ6QS1` over the opening), **the hotel**
+  (MAP02, a bed; dark), **the theatre** (MAP03, the two masks as the removed plates drew them; lamp lit; *portal A*,
+  line 151, its recess lit 232 and warm, the booth seen through it), **the station** (MAP05, a locomotive; dark),
+  **the museum** (MAP06, a pediment and columns; dark), **the observatory** (MAP07, a dome; dust sheet `AJ6QS`). A
+  dark one: a recess 16 deep, light 112, a dark panel at its back (`AJ6QP`), its mouth blocking. Two sheeted, three
+  dark, one lit. The sites and colours are from the town's maps: cell grey, hotel green, theatre red, station blue,
+  museum ochre, observatory teal (`SITE_COL`).
+- *Portal B's end*: its own doorway in the east wall (x 848, y -7360..-7296), apart from the row, over a sill 64 (one
+  way, as before; the masks over it, `AJ6QEB`).
+- *The rack*: four leaves leaning on a timber plinth behind a brass rail (x 176..528, y -7648..-7584): GREEN, VIOLET,
+  PINK, BLUE (doors the player carries in maps 1 to 10; no YELLOW, no RED), each with a manila tag bearing a site's
+  emblem (hotel, station, museum, observatory). Wall sprites (`AjarTrialsLeaf`, AJQT J..M), scenery, not doors.
+- *The town model* (a table, not a wall map: it reads, see below): a low table x 256..512, y -7424..-7232, 16 high,
+  blocked all round; its top the town's plan (`AJ6QM`: streets, the river, the bus line in red with its stops, parks);
+  a block for each site of the row in the site's colour with its emblem on the roof (`AJ6QB<k>`, `AJ6QW<k>`), the
+  theatre's block lit (248, warm); a lamp by each block (`AjarTrialsLamp` lit at the theatre's, the rest dark), a small
+  bus on the line.
+- *Ordinary life*: a trolley of fittings by the rack, a workbench in the south-east corner, a clipboard on a hook on
+  the west wall (`AJ6QC`); sprites `AjarTrialsProp` (AJQT A..I).
+- *The porter's key board* THEN, on the lodge's south wall where the loans book was (x -352..-224, y -7248; `AJ6QK`, 128
+  x 160): twelve numbered hooks, eleven keys, hook 7 empty with a card tag showing the two masks, the empty hook's
+  outline the machine hall's key. No special: USE does nothing. The numbers are the only marks like words.
+- *The booth*: the crew's things (MAP03's coordinates): the toolbox at (-520, 400) with the machine hall's key on its
+  lid (`AjarHallKey`, now NOGRAVITY, 12 over the floor), just east of portal A's line so that it is not taken in
+  passing; a flask and a mug by it, tools on the floor by frame 145, a dust sheet, two coats on the south wall (`AJ6QH`),
+  fresh plaster and new timber round 145 (`AJ6QF0/1/2`). The booth otherwise as before: its door "Locked." from inside,
+  YELLOW in 145 the only way out.
+- *The stage*: the ghost light stays, its pool 200 (was 248 with the key), no key. Not on the way any more: home is 145,
+  the gods, the drop to the stalls, the foyer, the office's door, portal B, the trials room, the turnstile.
+- *No word* said on hanging YELLOW (`AjarTheatre`'s line and its watch removed). The door's own "The YELLOW door opens
+  where it always opens." stays (it is every door's).
+- DoomEdNums 20238 `AjarTrialsProp`, 20239 `AjarTrialsLeaf`, 20240 `AjarTrialsLamp` (`src/mapinfo.txt`; skipped by
+  `tools/itemcheck.py`). New art names start AJ6Q (MODE=9 refuses the removed AJ6T* notice and sign names).
+
+**MAP01's doorway** (Vadim, 2026-11-30, through the Fable session): the trials room is also an idea for MAP30's end
+("how exactly did I get to that place from MAP01"). So the row has MAP01's place in it, the cell where MAP01 starts, at
+the west end, dark and shut and the least finished of the six: its surround fitted, no plate yet (a card pinned up with
+the barred window drawn in pencil), no lamp, a dust sheet over it. Still no RED leaf on the rack. That doorway switched
+on, with RED carried through or delivered, can be how the player comes to that cell at MAP30's end: an idea, not
+designed, not built.
+
+**The model** (`tools/puzzle25.py`, the theatre's graph): the key in BOOTH (`TH_KEY_AT`), taken there; LOBBY renamed
+TRIALS. Proved and printed: no state stuck; from every state the Institute is got back to and the trip finished; the
+booth is left only through YELLOW in 145; YELLOW in hand is hung in 145 from every state with it in hand; whenever the
+player is outside the booth (after the start) YELLOW hangs in 145; **the key is not brought out of the booth before
+YELLOW hangs** (every state with the key outside the booth has YELLOW in 145; without hanging, the key is had in the
+booth alone); the booth and the gods reached only by portal A; the experiment only after the trip (unchanged). Step 5b
+reworded (the shortest trip 9 moves, the stage not on it).
+
+**Tests and results** (the full build `AJAR_OUT=build/trials.pk3 ./build.sh` ends `built`; the puzzle25 lines print,
+the trip's: "16 states from the start ... the booth is left from each of the 6 in it, only through YELLOW in 145 ...
+once hung, YELLOW hangs in 145 in each of the 8 states with the player outside the booth; the key comes out of the
+booth only with YELLOW hung there (in each of the 4 states with the key outside it; without hanging, 6 states, the key
+had in the booth alone) ... the shortest trip 9 moves"; the budget and monster lines as before, x2.83 / x2.27 / x2.06
+/ x2.06 and 140 / 212 / 275 / 275):
+- MODE=9 (`theatre25.zs` AjarTheatreTrip, rewritten): the start checks as before plus the key on the toolbox in the
+  booth (thKeyOnTheToolbox), no key on the stage and the ghost light's pool 200 against the stage's 120, the trials room
+  (portal A's recess 232, the dark ones 112, no loose door in the room, the four leaves, one lit lamp), the key board
+  THEN with no special; USE at the key board says nothing; the trip: the turnstile, each of the five dark doorways
+  stops the player at its mouth, the rack's rail stops him and USE there takes nothing, the table is not stood on,
+  portal A down into the booth without the key taken in passing, no way back up, the booth's door "Locked.", the key
+  taken from the toolbox (HUD "AJKIH "), YELLOW taken and hung with nothing said but the door's own line, into the
+  gods, "Bolted on the far side." from there, the drop, the stalls, the foyer, the office room (the stage not visited),
+  portal B into the trials room, no way back, across the room and home by the porter's door; the hall's doors open
+  with the key and stay open; the second trip (YELLOW taken down, the door "Locked." with it in hand, hung again, out).
+  49 checks, 0 failed.
+- MODE=1: 67 checks, 0 failed, levelExited. MODE=10: 27/0, levelExited. MODE=2: 23/0. MODE=3: 20/0. MODE=4: 16/0.
+  MODE=8: 28/0. MAP=LEAK MODE=1: 25/0.
+- MODE=11 (views 188..214, `smoke_MAP25_11.cfg` 54 shots; the tour's theatre views in `map25.zs` rewritten, `_5e.cfg`
+  and `board25_shots.sh` counted again) looked at, each: no missing texture, no hall of mirrors; the dark doorways
+  black by design (a panel 112 deep in shadow), nothing else black; no words but the key board's numbers. The row
+  reads from the turnstile and over the model: the six plates, the theatre's lamp lit and its doorway warm, the two
+  sheets at the ends. **The table model reads** (views 199, 200: the blocks in their colours, the theatre's lit, the
+  bus, the red line and the blue river on the plan), so no wall map. The rack's leaves and their tags read (198). The
+  booth from portal A's sill: the toolbox with the key on it plain, the flask and mug, the tools by 145, the dust
+  sheet, the coats (203); 145's fresh surround and YELLOW (204). The stage from the gods: the ghost light, no key (208).
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2038 sectors, 834 things, 229 monsters, 2
+  secret sectors; the SLOT note). (thingcheck once found the key and the toolbox on the same spot: the key is 4 to
+  the north of it, on the lid's near edge.)
+- The package against main's (built from main a commit later, the MAP32 secret): every map but MAP25 and MAP32 the
+  same byte for byte, MAP03 among them; MAP32, map32.zs, time.zs and the ORANGE frame's AJXA9/AJXF9 differ by main's own
+  later commit, not this one.
+- Not done: no humming sound at the lit doorway (the game has no ambient sound to give it); the leaves' tags and the
+  plates are pictures only, as asked.
 
 **Not played by hand.**
