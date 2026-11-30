@@ -335,8 +335,8 @@ class AjarTheatreTrip play
 		if (t.End(100)) t.WalkTo(X(1744), 672);
 		if (t.End(45)) t.WalkTo(X(1744), 832);
 		if (t.End(60)) { t.Check("thBehindTheNorthLeg", Inside(mo, 1696, 704, 1792, 896) && mo.pos.z == 64 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1840), 832); }
-		if (t.End(45)) { t.Check("thThroughThePassDoor", Inside(mo, 1808, 448, 1872, 864) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), 460); }
-		if (t.End(60)) { t.Check("thAtTheWingStairsFoot", Inside(mo, 1808, 448, 1872, 640) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), -32); }
+		if (t.End(45)) { t.Check("thThroughThePassDoor", Inside(mo, 1808, 448, 1872, 864) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), 640); }
+		if (t.End(60)) { t.Check("thAtTheWingStairsFoot", Inside(mo, 1808, 480, 1872, 720) && mo.pos.z == 64, t.Where(mo)); t.WalkTo(X(1840), -32); }
 		if (t.End(150)) { t.Check("thUpTheWingStair", Inside(mo, 1792, -64, 1872, 0) && mo.pos.z == 288 && t.h.carried == y, t.Where(mo)); t.WalkTo(X(1700), -40); }
 		if (t.End(35)) { t.Check("thIntoTheFlies", Inside(mo, 1152, -192, 1792, 0) && mo.pos.z == 288, t.Where(mo)); t.WalkTo(X(-400), -48); }
 		if (t.End(420)) { t.Check("thAlongTheBridge", Inside(mo, -560, -96, 0, 128) && mo.pos.z == 288, t.Where(mo)); t.WalkTo(X(-528), -48); }
