@@ -39,7 +39,10 @@ part's group comes when its go first stands on its level, and its way on (the
 gantry's west mouth, the shutter at the head of the east stairs, the one at
 the duct stairs' mouth) opens when the group is dead; in later goes the group
 comes again with its earlier self there firing. Part 2's walkers lie as
-bodies on the floor in go 1.
+bodies on the floor in go 1. The gantry's mouth has a time lock (PLAN.md,
+"MAP33: the gantry's time lock"): in go 1 it opens no sooner than 7:00
+(GANTRY_NOT_BEFORE), and a plate on the terrace's east wall beside it winds
+the clock on to it once group 1 is dead.
 
 The end (the last fight, the engine's last.zs as in the lab LAST,
 tools/map_last.py): the switchgear hall, east of R, sunk to -96, with three
@@ -1226,9 +1229,16 @@ m.line((T_DOOR[0], 3568), (T_DOOR[1], 3568), blockmonsters=True)     # (out of t
 TERR_SECS = [m.sector(rect(*T_ENTRY), light=206, color=Y_ROOM, wall="AJBRICK", id=YPLACE, **YSKY),
              m.sector(rect(TERRACE[0], TERRACE[1], TERRACE[2], T_ENTRY[1]), light=206, color=Y_ROOM, wall="AJBRICK", id=L1, **YSKY)]
 LEDGE1_SEC = m.sector(rect(*YLEDGE1), light=206, color=Y_ROOM, wall="AJBRICK", id=L1, **YSKY)
-# part 1's way on: a shutter at the gantry's west mouth (the line no monster of R crosses stays behind it)
+# part 1's way on: a shutter at the gantry's west mouth (the line no monster of R crosses stays behind it).
+# THE GANTRY'S TIME LOCK (PLAN.md, "MAP33: the gantry's time lock"): in go 1 it opens no sooner than
+# GANTRY_NOT_BEFORE seconds into the go, so that go 2 always has at least that long to win R before its first
+# self comes onto the gantry. A guess, not tuned by play. The plate that winds the clock on to two seconds before
+# it is on the terrace's east wall, south of the shutter (AJW4: arrowheads on to a shutter)
+GANTRY_NOT_BEFORE = 420
 ajartime.shutter(m, (5040, 3392), (5040, 3264), (1, 0), G, WAY1, nomonsters=True, color=Y_WAY)
-ajarthird.way(m, 5010, 3330, 1, WAY1)
+ajarthird.way(m, 5010, 3330, 1, WAY1, not_before=GANTRY_NOT_BEFORE)
+WIND1 = (5038, 3208)
+ajarthird.wind(m, *WIND1, 180, face=1)
 # the cache at the ledge's west end: 2 boxes of rockets, a box of shells, a medikit
 items(2046, (4000, 3500), (4000, 3550))
 items(2049, (4050, 3525))
@@ -1953,6 +1963,12 @@ assert LV[1] == {LEDGE1_SEC, TERR_SECS[1]} and LV[3] == {LEDGE3_SEC, CORNER_SECS
 assert LV[2] == {i for i in FLOOR_SECS if TAGS[i] == L2} and len(LV[2]) >= 4, LV[2]
 assert all(LV[k] <= PARTS[k] for k in (1, 2, 3)), "a level not its part's"
 assert TAGS[TERR_SECS[0]] == TAGS[CORNER_SECS[0]] == YPLACE and all(TAGS[i] == YPLACE for i in SHED_SECS)
+# the gantry's time lock: way 1 has its time, the others none; its wind plate on the terrace (part 1's level), on
+# its east wall, clear of the shutter (48 or more from it) and near it (within 160 of its middle)
+WAYS = {t["args"][0]: tuple(t["args"]) for t in m.things if t["type"] == ajarthird.WAY_T}
+assert WAYS[1] == (1, WAY1, GANTRY_NOT_BEFORE) and len(WAYS[2]) == len(WAYS[3]) == 2, WAYS
+assert sec_at(*WIND1) == TERR_SECS[1] and WIND1[0] == TERRACE[2] - 2
+assert abs(WIND1[1] - 3264) >= 48 and math.hypot(WIND1[0] - 5040, WIND1[1] - 3328) <= 160
 # the place is closed to monsters: every two-sided line out of it blocks them (the rims inside it do not)
 YARD_SEALED = ajarthird.sealed(m, {YPLACE, L1, L2, L3})
 assert YARD_SEALED >= 5, YARD_SEALED
