@@ -27960,11 +27960,19 @@ THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look, n
   the go's record; while an earlier self's record runs, the floor under it more than 24 off what it stood on, or
   less than 32 between floor and ceiling there, ends the universe through paradox.zs (EndUniverse, with a line
   saying why).
-- **Credit** (PdoxCredit, PdoxWayOpen): the credit gate opens to a player who comes up to it from A2 with its
-  plate not pressed and stays open while they pass; each tic it is open so is written as owed in the go's log.
-  In every later go, at each owed tic of an earlier go, the plate must be pressed (by anyone); the first tic it is
-  not, the universe ends. The way on opens only to a go that owes nothing and whose earlier goes' owed tics are
-  all past (and so were paid). Once the room is won the way on stays open.
+- **Credit** (PdoxCredit, PdoxWayOpen): the credit gate opens to a player who comes up to it, from either side,
+  with its plate not pressed, and stays open while they pass; each tic it is open so is written as owed in the
+  go's log. In every later go, at each owed tic of an earlier go, the plate must be pressed (by the player or an
+  earlier self); the first tic it is not, the universe ends. The way on opens only to a go that owes nothing and
+  whose earlier goes' owed tics are all past (and so were paid). Once the room is won the way on stays open.
+- **The plate that forgets, in a room with a credit gate** (PdoxKeepEntry, PdoxAnew; one call and one line in
+  plate.zs's Anew): it forgets the goes, the throws and the debts as everywhere, and puts the player back where
+  they first came into the room, facing as then, standing still, in go 1, on the near side before the gate. Its
+  line there: "Every go is forgotten, and every debt. Nobody else is here, and you are back where you first came
+  in." Rooms without a credit gate (room 1, every other map) keep it as it was: the player stays in the box. The
+  place is kept when the room begins (BeginGoes), or, if the player comes in in the air (room 1's drop into room
+  2), the first tic they stand in the room; if it is not free at the plate (it always is: no earlier self is
+  left), the player stays in the box with the old line.
 
 ### Choices made
 
@@ -27972,13 +27980,18 @@ THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look, n
 - "No room" is 32, not the player's 56: the gate G moves over 64 tics and a record a tic off would otherwise end
   the universe at G's edge.
 - The floor is recorded at the player's centre each tic, and compared there.
-- Credit: "comes up to it" is within 96 in front of the gate and no wider than it; the pass is 48 beyond it.
+- Credit: "comes up to it" is within 96 of the gate's face, on either side, and no wider than it; it shuts once
+  the player is 96 beyond it (the pass of 48 of the first build went with the one-sided rule).
 - Room 2's near side is reached only by the drop from room 1 (64, not climbed back), so its own time door is not
   needed and was not built: the one in B2 is reached from A2 through C, which always opens to the near side.
+- The place of first entry into room 2 is where the player lands after the drop, not where they cross into its
+  zone in the air.
 - The fixed clocked doorway is made by nailing both leaves of a clocked door hung in its frame (sprite AJNT, as a
   nailed clocked door); the frame takes no other door.
 
 ### The tests (MAP=PDOX MODE=n tools/smoke.sh)
+
+All on the full build of commit 7b5c105 (one full ./build.sh).
 
 - MODE 1, views (7 shots): room 1 NOW from N, from F back across P, room 1 THEN with the lever, the fixed doorway
   with THEN through it, NOW with the cause thrown (P down, G open), room 2 from A2 at C, room 2's far side. Looked
@@ -27991,37 +28004,52 @@ THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look, n
   the universe ends at ot 44 with "walked here on a floor that is not there now". 2 checks pass.
 - MODE 5, the mimed throw and the plate that forgets: go 1 throws twice (60 and 100), go 2 throws first at 50, go
   1's self mimes at 60 and does nothing at 100; in go 3 go 2's self throws at 50; the plate that forgets puts the
-  cause back and forgets the throws. 8 checks pass.
+  cause back and forgets the throws (room 1: the player stays in the box). 8 checks pass.
 - MODE 6, touching the earlier self THEN: the paradox. 2 checks pass.
-- MODE 7, a debt not paid: go 2 comes out of the box and stays off the plate; the universe ends at ot 85, the
-  first owed tic. 1 check passes.
-- MODE 8, refusals: the way on is shut to the go in debt; go 2 keeps the debt; the plate that forgets forgets it
-  and nothing ends after; then the hole below. 6 checks pass.
+- MODE 7, the far side and a debt not paid: go 2 comes out of the box and up to C from B2: it opens on credit
+  (owed from ot 16), shuts behind once the player has gone, the tics kept as go 2's debt; then go 2 stays off the
+  plate and the universe ends at ot 85, go 1's first owed tic. 3 checks pass.
+- MODE 8, refusals and the hole shut: the way on is shut to the go in debt; go 2 keeps the debt; the plate that
+  forgets puts the player back at (400, 1392), where room 2 was first come into, owing nothing; the way on stands
+  open (nothing owed) but only behind C, and C opens to this go only on credit, which shuts the way on again. Then
+  go 2 stands on the plate through go 1's owed tics and leaves by the time door; go 3 waits off the plate, away
+  from both selves, while go 2's self pays: no paradox, and the way on opens to go 3, which leaves by it. 10 checks, 10 pass.
+
+### The hole, as found and as shut
+
+The first build followed the design as written, and MODE 8 found that room 2 had a way round its debt: its box
+lies beyond C. After go 1 ran up a debt, the plate that forgets forgot the debt and left the player beside the
+box, past C, owing nothing; the way on was open, and the player left with nothing paid. (Requiring a paid debt
+there instead would have been a dead end: the near side cannot be reached again.) Decided on Fable: in a room
+with a credit gate the plate that forgets puts the player back where they first came in (above). MODE 8 now shows
+it shut.
 
 ### What reads differently in play than on paper
 
-- **The hole, found by MODE 8** (the design does not hold as written here): room 2's box lies beyond C. After go
-  1 ran up a debt, the plate that forgets forgets the debt and leaves the player beside the box, past C, owing
-  nothing; by the rule as written the way on is open, and the player leaves with nothing paid. Requiring a paid
-  debt instead would be a dead end, since the near side cannot be reached again. MODE 8 prints it as
-  `asWrittenTheWayOnIsOpenAfterForgetting=1`. Not redesigned; what would mend it: either the plate that forgets,
-  in a credit room, does not forget debts (they are paid only by standing on the plate at the owed tics), or the
-  plate that forgets puts the player back at the room's first way in (the near side, before C).
 - Room 2's way on stands open at the start of go 1 (it owes nothing yet) and shuts as soon as the go goes on
   credit: a player who walks to W first finds it open. Right by the rule; it may read as a way past the puzzle
-  until one sees that C is the only way to W.
+  until one sees that C is the only way to W. After the plate that forgets the same holds: W stands open, behind
+  a C that opens only on credit.
+- Coming up to C from the far side opens it as well, and those tics are owed: a player who walks back towards A2
+  to look runs up a debt that a later go must pay on the plate.
 
 ### Regression runs (after the last build)
 
-All on build/ajar.pk3 of this branch; named checks passed, none failed, no script errors: PLATE MODE 3 (33),
-PLATE MODE 4 (6), SHUT MODE 3 (21), TWOKEY MODE 3 (8), THIRD MODE 3 (53, level left), MAP21 MODE 1 (59), THEN
-MODE 1 (46), 2 (13), 3 (18), 4 (16), 5 (17), 6 (views, 1), 7 (16), MAP32 MODE 3 TIMEOUT=300 (79).
+On the full build after the fix (plate.zs's Anew touched): PLATE MODE 3 (33 checks pass), PLATE MODE 4 (6),
+SHUT MODE 3 (21), MAP32 MODE 3 TIMEOUT=300 (79); none failed, no script errors. Before the fix, on the first
+build, also TWOKEY MODE 3 (8), THIRD MODE 3 (53, level left), MAP21 MODE 1 (59), THEN MODE 1 (46), 2 (13),
+3 (18), 4 (16), 5 (17), 6 (views, 1), 7 (16).
 
 ### Not tested / not played by hand
 
 - Nothing was played by hand; all is by scripted runs.
 - Two causes in one room, a cause in room 2, a lever pulled NOW (they are dead NOW here).
-- An earlier self pressing C's plate to pay (only the player pays in the tests), and a debt from go 2 paid in go 3.
+- A debt from go 2 paid in go 3 (MODE 8's go 3 pays go 1's debt by go 2's self; MODE 7's far-side debt is not
+  paid, the universe ends before).
+- An earlier self walking through C when the gate is open for it and a later self beside it in the doorway: C is
+  64 wide, two bodies do not pass in it without touching, which is the paradox.
 - The "no room" end (the ceiling) has no test of its own; only the floor end is shown.
-- The credit gate taken from B2 back to A2 (it is worked from A2 only), and a run along C's edge.
-- The hole above is shown, not mended.
+- The plate that forgets in room 2 used by the player standing on it (the test uses it from the box at once); the
+  plate that forgets after a death in room 2.
+- The place kept after the drop: MODE 3 comes into room 2 by the drop but never uses its plate that forgets, and
+  MODE 8 comes in standing (put into A2 by the test), so the "first tic they stand" path has no check.
