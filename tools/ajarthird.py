@@ -126,11 +126,17 @@ def plate(m, x, y, n):
     m.thing(x, y, ajartime.PLATE_T, args=(0, 0, 0, n))
 
 
-def wind(m, x, y, angle, z=30):
+def wind(m, x, y, angle, z=30, *, face=0):
     """A plate on a wall, facing `angle`, `z` over the floor: USE winds the
-    clock on to two seconds before an earlier self next steps on its plate.
-    Stand it 2 off the wall."""
-    m.thing(x, y, WIND_T, angle=angle, height=float(z))
+    clock on to two seconds before an earlier self next steps on its plate,
+    or before this go's way on from a common place opens by its time (way(),
+    `not_before`), whichever is first. Stand it 2 off the wall. `face`: its
+    picture, 0 two arrowheads on to a plate with a self on it (AJW3), 1 on to
+    a shutter (AJW4: the plate by a way that opens by its time)."""
+    if face:
+        m.thing(x, y, WIND_T, angle=angle, height=float(z), args=(face,))
+    else:
+        m.thing(x, y, WIND_T, angle=angle, height=float(z))
 
 
 def stand_tag(k):
@@ -330,12 +336,19 @@ def comer(m, x, y, part, kind, angle=0, z=0, fallen=False, skill=None):
     m.thing(x, y, COMER_T, angle=angle, args=(kind, part, 1 if fallen else 0), **kw)
 
 
-def way(m, x, y, part, shutter_tag):
+def way(m, x, y, part, shutter_tag, *, not_before=0):
     """Part `part`'s way on from its level in the common place: the
     AjarShutter of `shutter_tag` (ajartime.shutter, `nomonsters=True`). Open
     in the goes before `part`'s; in its go shut until its group is dead; in
-    later goes as it was then."""
-    m.thing(x, y, WAY_T, args=(part, shutter_tag))
+    later goes shut until the tic it opened then, open after.
+    `not_before` s > 0: in its go it opens no sooner than s seconds into the
+    go (at the first tic its group is dead and the clock is at s or past);
+    until then the timetable says when, and a wind plate (wind()) winds the
+    clock on to two seconds before it once the group is dead (common.zs)."""
+    if not_before:
+        m.thing(x, y, WAY_T, args=(part, shutter_tag, not_before))
+    else:
+        m.thing(x, y, WAY_T, args=(part, shutter_tag))
 
 
 def rim(m, a, b):

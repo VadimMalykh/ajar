@@ -42,6 +42,9 @@
 //  * AjarThirdWin thing (20164): the AjarShutter with tag args[1] is opened
 //    by hall args[0]'s win.
 //  * AjarThirdWind thing (20165): a plate on a wall; USE winds the clock on.
+//    args[0] its picture: 0 AJW3 (two arrowheads on to a plate with a self on
+//    it), 1 AJW4 (two arrowheads on to a shutter: the plate by a way that
+//    opens by its time, MAP33's at the gantry's west mouth).
 //  * AjarThirdLock thing (20168): a window hall's LOBBY. args[0] the hall's
 //    number, args[1] the tag of the outer AjarShutter (between the lobby and
 //    the way the player comes), args[2] the inner one's (between the lobby
@@ -83,7 +86,8 @@
 //    editor number args[0] (AjarHandler.AmbushClass), at the thing's place
 //    (a flyer at its height) and angle; args[2] 1: SEEN FALLEN.
 //    AjarThirdWay thing (20175): part args[0]'s way on from its level, the
-//    AjarShutter with tag args[1] (made `nomonsters`).
+//    AjarShutter with tag args[1] (made `nomonsters`); args[2] its "not
+//    before": the seconds of its go before which it does not open (0: none).
 //    Railings along the levels stop players only (ajarthird.rim:
 //    `blockplayers`), so that shots, sight and flyers pass between the levels;
 //    every other way out of the place blocks monsters (ajarthird.sealed).
@@ -151,7 +155,10 @@
 //    door has shut and will not open again and the player is not through.
 //  * A SAVE at the start of each go (LevelLocals.MakeAutoSave).
 //  * WINDING ON (AjarThirdWind): to two seconds before the next moment an
-//    earlier self steps on its plate (none: a message). The player's record
+//    earlier self steps on its plate, or before this go's way on from a common
+//    place opens by its time once its group is dead (rule 2 of A COMMON
+//    PLACE; so also in go 1), whichever is first (none: a message, which in
+//    go 1 says when the way opens if its group still lives). The player's record
 //    over the stretch is them standing there, pale (AjarThirdTake.paleFrom,
 //    paleTo: seen through, presses nothing, not touched); what the earlier
 //    selves did to doors meanwhile is done; window halls are put as they are
@@ -225,9 +232,17 @@
 //       player if none); a sound and a line. The tic is kept (comeTic[k]).
 //    2. Part k's way: open in every go before k; in go k shut until group k
 //       is dead (every monster of it; a dying pain elemental still lives, and
-//       its lost souls are of its group): then it opens, with a line, and the
-//       tic is kept (doneTic[k]). In a later go shut until doneTic[k], open
-//       after (as a hall's win: ThirdShutters).
+//       its lost souls are of its group): the tic is kept (doneTic[k],
+//       cmDone), and the way opens then, with a line. A way with a time
+//       (args[2]) opens at the first tic its group is dead AND the clock is
+//       at its time or past it: dead before it, a line says once when it
+//       opens and that the plate on the wall winds the clock on, and its
+//       opening at the time is said too. While the time is not reached the
+//       timetable has a line under the clock, "your way on opens m:ss" (or the
+//       map's own words: <MAPNAME>_WAY<k> of LANGUAGE, with %s for the time).
+//       The tic it opened is kept apart (cmOpen[k]; doneTic[k] stays the
+//       group's, for rule 3). In a later go shut until cmOpen[k], open after
+//       (as a hall's win: ThirdShutters; also when winding on).
 //    3. In a later go, group k comes again, really, at comeTic[k]. From then
 //       until its record leaves the place (its last tic in it), self k is
 //       there: it can be shot (never harmed), monsters may go for it, it fires
@@ -268,7 +283,8 @@ class AjarThirdFallen : AjarThirdMark {}
 // A plate on a wall: USE winds the clock on (AjarTimeHandler.ThirdWind).
 class AjarThirdWind : AjarWind
 {
-	// its own picture (gfx_time.py): two arrowheads on to a plate with a self on it
+	// its own picture (gfx_time.py): two arrowheads on to a plate with a self on it (AJW3); args[0] 1: on to
+	// a shutter (AJW4: the plate by a way that opens by its time)
 	States
 	{
 	Spawn:
@@ -277,12 +293,16 @@ class AjarThirdWind : AjarWind
 	On:
 		AJW3 B -1 Bright;
 		Stop;
+	Shutter:
+		AJW4 B -1 Bright;
+		Stop;
 	}
 
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		SetStateLabel("On");
+		if (args[0] == 1) SetStateLabel("Shutter");
+		else SetStateLabel("On");
 	}
 
 	override bool Used(Actor user)
@@ -1151,15 +1171,28 @@ extend class AjarTimeHandler
 	// --- winding on ------------------------------------------------------------------
 	void ThirdWind(PlayerPawn mo)
 	{
-		if (paradox || tgo < 2) { Say("Nothing is playing: there is nothing to wind on to."); return; }
-		if (LastNoWind()) return;   // last.zs: not in the last fight
-		int who;
-		int next = ThirdWindNext(who);
-		if (next < 0) { Say("No earlier self steps onto its plate after this:\nthere is nothing to wind on to."); return; }
-		ThirdWindTo(mo, next - WIND_LEAD);
+		if (paradox) { Say("Nothing is playing: there is nothing to wind on to."); return; }
+		// the targets: two seconds before an earlier self's next step onto its plate (from go 2), and before this
+		// go's way on opens by its time (common.zs); the earliest wins
+		int who = -1, waits;
+		int next = tgo >= 2 ? ThirdWindNext(who) : -1;
+		int to = next >= 0 ? next - WIND_LEAD : -1;
+		int way = CommonWindNext(waits);
+		bool toWay = way >= 0 && (to < 0 || way < to);
+		if (toWay) to = way;
+		if (to < 0 && waits)
+		{
+			Say(String.Format("Your way on opens at %s, once nothing of them lives:\nuntil then there is nothing to wind on to.", ThirdClock(waits)));
+			return;
+		}
+		if (to < 0 && tgo < 2) { Say("Nothing is playing: there is nothing to wind on to."); return; }
+		if (LastNoWind(to)) return; // last.zs: not in the last fight, nor into it
+		if (to < 0) { Say("No earlier self steps onto its plate after this:\nthere is nothing to wind on to."); return; }
+		ThirdWindTo(mo, to);
 		mo.A_SetBlend("white", 0.5, 14);
 		mo.A_StartSound("switches/normbutn", CHAN_AUTO);
-		Say(String.Format("The clock goes on to %s: two seconds before\nyour earlier self %d steps onto plate %d.", ThirdClock(ot), who + 1, who + 1));
+		if (toWay) Say(String.Format("The clock goes on to %s: two seconds before\nyour way on from the yard opens.", ThirdClock(ot)));
+		else Say(String.Format("The clock goes on to %s: two seconds before\nyour earlier self %d steps onto plate %d.", ThirdClock(ot), who + 1, who + 1));
 	}
 
 	// The next tic an earlier self steps onto its plate that winding on would go to (-1: none),
@@ -1254,6 +1287,10 @@ extend class AjarTimeHandler
 		Screen.DrawText(SmallFont, Font.CR_GRAY, 320 - SmallFont.StringWidth(g) / 2, 14 + BigFont.GetHeight(), g, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		for (int i = 0; i < tLine.Size(); i++)
 			Screen.DrawText(SmallFont, tColor[i], 320 - SmallFont.StringWidth(tLine[i]) / 2, 26 + BigFont.GetHeight() + 10 * i, tLine[i],
+				DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+		string w = CommonWayLine();         // common.zs: this go's way on, while its time is not reached
+		if (w != "")
+			Screen.DrawText(SmallFont, Font.CR_WHITE, 320 - SmallFont.StringWidth(w) / 2, 26 + BigFont.GetHeight() + 10 * tLine.Size(), w,
 				DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		LastOverlay(e);             // last.zs: a plate's sum
 	}
