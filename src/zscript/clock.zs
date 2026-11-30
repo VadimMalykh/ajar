@@ -37,6 +37,17 @@
 //    shuts (MAP18's night room, 2026-11-27): the shutter is also up while a
 //    player stands in a sector with that tag or in the shutter's own, so
 //    that nobody is shut in there. The lamps and the ticks stay the pulse's.
+//  * AjarQuickShutter thing (20135, MAP18's secret; PLAN.md, "MAP18: the
+//    secret, the quick shutter"): args[0] its shutter's sector tag, args[1]
+//    its lamp's, args[2] QUICK, args[3] LINGER, args[4] the room it shuts (as
+//    AjarDelayShutter's args[3]). A quick beat is a pass of a lane's contact
+//    by that lane's pulse no more than QUICK tics after the same pulse's last
+//    pass (or after the pull, for its first). Every quick beat sends the
+//    shutter up and holds it up until LINGER tics after that beat; then it
+//    comes down. It moves as AjarDelayShutter's (MoveShutter), and stays up
+//    while a player stands under it or in its room. The lamp is lit while it
+//    is held. The first quick beat of the level puts a word on the screen
+//    under that pass's "Tick".
 
 class AjarPulse : Actor
 {
@@ -45,6 +56,7 @@ class AjarPulse : Actor
 	bool recalled;              // called back by its emitter's next shot
 	int lane, laps;             // MAP18: its lane (0: none), the passes of that lane's contact
 	bool burnt;                 // ... it lived its laps out
+	int passAt;                 // ... the tic of its last pass of that contact (at first: of the pull)
 
 	Default
 	{
@@ -140,6 +152,7 @@ class AjarPulseEmitter : Actor
 		pulse.speed = speed;
 		pulse.Vel3DFromAngle(speed, angle, 0);
 		pulse.A_StartSound("weapons/plasmaf", CHAN_VOICE);
+		pulse.passAt = level.maptime;
 		if (args[2])
 		{
 			pulse.lane = args[2];
@@ -279,8 +292,12 @@ class AjarLaneContact : Actor
 			return;
 		}
 		p.laps++;
+		int since = level.maptime - p.passAt;
+		p.passAt = level.maptime;
 		let d = AjarDelayShutter.Find();
 		if (d) d.Lap(p);
+		let q = AjarQuickShutter.Find();
+		if (q) q.Pass(p, since);
 	}
 }
 
@@ -368,6 +385,25 @@ class AjarDelayShutter : Actor
 		return 20;
 	}
 
+	// One tic of a shutter's way (this one's and AjarQuickShutter's): up to `top` while `open`, down to `bottom`
+	// when not, SPEED a tic, never crushing (a shutter coming down onto something stops there). 1 on the tic it
+	// gets full up, -1 on the tic it gets back down, 0 otherwise.
+	static int MoveShutter(Sector s, bool open, double top, double bottom)
+	{
+		double c = s.CenterCeiling();
+		if (open && c < top)
+		{
+			s.MoveCeiling(SPEED, top, -1, 1, false);
+			return s.CenterCeiling() >= top - 0.01 ? 1 : 0;
+		}
+		if (!open && c > bottom)
+		{
+			s.MoveCeiling(SPEED, bottom, -1, -1, false);
+			return s.CenterCeiling() <= bottom + 0.01 ? -1 : 0;
+		}
+		return 0;
+	}
+
 	bool Live() { return pulse && pulse.bMissile; }
 	int Left() { return Live() ? args[2] - pulse.laps : 0; }
 	bool Up() { return shutter && shutter.CenterCeiling() >= top - 0.01; }
@@ -416,18 +452,9 @@ class AjarDelayShutter : Actor
 		occupied = SomeoneIn();
 		if (shutter)
 		{
-			double c = shutter.CenterCeiling();
-			bool open = live || occupied;
-			if (open && c < top)
-			{
-				shutter.MoveCeiling(SPEED, top, -1, 1, false);
-				if (Up()) upAt = level.maptime;
-			}
-			else if (!open && c > bottom)
-			{
-				shutter.MoveCeiling(SPEED, bottom, -1, -1, false);
-				if (Down()) downAt = level.maptime;
-			}
+			int got = MoveShutter(shutter, live || occupied, top, bottom);
+			if (got > 0) upAt = level.maptime;
+			else if (got < 0) downAt = level.maptime;
 		}
 		int left = Left();
 		for (int i = 0; i < lamps.Size(); i++)
@@ -435,6 +462,116 @@ class AjarDelayShutter : Actor
 			int want = lampOf[i] < left ? LIT : dark;
 			Sector s = level.sectors[lamps[i]];
 			if (s.lightlevel != want) s.SetLightLevel(want);
+		}
+	}
+}
+
+// MAP18's secret: the quick shutter (the comment at the top of this file).
+class AjarQuickShutter : Actor
+{
+	const LIT = 255;
+	Sector shutter, lamp;
+	double top, bottom;
+	int dark;
+	Array<int> room;            // the room it shuts: every sector tagged args[4] (sector numbers)
+	bool occupied;              // a player stands in that room or under the shutter: it stays up
+	int heldTill;               // the tic it starts down: LINGER after the last quick beat (-1: none yet)
+	// what the tests read
+	int beats, told;            // quick beats so far, and the times the word was put on the screen
+	int firstBeatAt, lastBeatAt, upAt, downAt;
+
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +INVISIBLE
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+
+	static AjarQuickShutter Find()
+	{
+		return AjarQuickShutter(ThinkerIterator.Create("AjarQuickShutter").Next());
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		let it = level.CreateSectorTagIterator(args[0]);
+		int i = it.Next();
+		if (i >= 0)
+		{
+			shutter = level.sectors[i];
+			bottom = shutter.CenterFloor();
+			top = shutter.FindLowestCeilingSurrounding() - 4;
+		}
+		it = level.CreateSectorTagIterator(args[1]);
+		i = args[1] ? it.Next() : -1;
+		if (i >= 0)
+		{
+			lamp = level.sectors[i];
+			dark = lamp.lightlevel;
+		}
+		if (args[4])
+		{
+			it = level.CreateSectorTagIterator(args[4]);
+			while ((i = it.Next()) >= 0) room.Push(i);
+		}
+		heldTill = firstBeatAt = lastBeatAt = upAt = downAt = -1;
+	}
+
+	bool Held() { return heldTill >= 0 && level.maptime < heldTill; }
+	bool Up() { return shutter && shutter.CenterCeiling() >= top - 0.01; }
+	bool Down() { return shutter && shutter.CenterCeiling() <= bottom + 0.01; }
+	double Open() { return shutter ? shutter.CenterCeiling() - shutter.CenterFloor() : 0; }
+
+	// A player in the room the shutter shuts, or under the shutter itself.
+	bool SomeoneIn()
+	{
+		if (!shutter) return false;
+		for (int p = 0; p < MAXPLAYERS; p++)
+		{
+			if (!playeringame[p] || !players[p].mo) continue;
+			Sector s = players[p].mo.CurSector;
+			if (s == shutter || room.Find(s.Index()) != room.Size()) return true;
+		}
+		return false;
+	}
+
+	// A pass of its own lane's contact by the pulse p, `since` tics after its last (or the pull): AjarLaneContact,
+	// after AjarDelayShutter's Lap (whose "Tick" is on the screen then).
+	void Pass(AjarPulse p, int since)
+	{
+		if (since > args[2]) return;
+		beats++;
+		lastBeatAt = level.maptime;
+		if (firstBeatAt < 0) firstBeatAt = level.maptime;
+		heldTill = level.maptime + args[3];
+		if (told) return;
+		told++;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return;
+		string word = "A quick beat. Something small rattles up, over by the court.";
+		h.Say(h.said.Length() ? h.said .. "\n" .. word : word);
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		occupied = SomeoneIn();
+		bool held = Held();
+		if (shutter)
+		{
+			int got = AjarDelayShutter.MoveShutter(shutter, held || occupied, top, bottom);
+			if (got > 0) upAt = level.maptime;
+			else if (got < 0) downAt = level.maptime;
+		}
+		if (lamp)
+		{
+			int want = held ? LIT : dark;
+			if (lamp.lightlevel != want) lamp.SetLightLevel(want);
 		}
 	}
 }

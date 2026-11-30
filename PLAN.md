@@ -51,11 +51,6 @@ own; no board was promised.
 
 ### MAP18 "Time and Motion"
 
-- **A: the secret.** The generator has none (every other map has). Two candidates in "The first version, as
-  decided": all three lanes in one loop (needs a coloured door's far side in the hall), or a second shutter that
-  wants the short lane's time. Plan: the second (no new frame, the solver's measure of ways already gives the
-  time): a shutter off the court that the pulse opens only at a lap under a set time, a cache behind it; MODE of
-  its own (the fast track reaches it, the plain track does not); "One find, one secret" kept.
 - **B: a look of its own** (wears MAP11's with its sign plates). Plan: a look board, with MAP17's, as one task of
   two boards if both are wanted ("as map 17" offered, same building).
 
@@ -140,8 +135,8 @@ own; no board was promised.
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: MAP18's secret (started 2026-11-30, task `map18-secret`: "the quick shutter"), MAP32's
-   secret, MAP33's gate, the automap of 21 to 25.
+1. **A, the holes**: MAP32's
+   secret, MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", was built 2026-11-30.)
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18.
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
@@ -8950,7 +8945,8 @@ it worth the hanging (a fight that goes better, a cache seen from there).
 **Left for later tasks**: the one-sided doorways; the look (the first
 version wears MAP11's); the secret (candidates: all three lanes in one loop,
 which needs a coloured door's far side in the hall; a second shutter that
-wants the short lane's time).
+wants the short lane's time). (The secret is built, 2026-11-30: the quick
+shutter, see "MAP18: the secret, the quick shutter" at the end.)
 
 #### After the first version was built (Claude, 2026-11-22; none of it played)
 
@@ -26978,3 +26974,91 @@ levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25. MOD
 shots (looked at: 199 YELLOW in the booth, 202..211 the machine hall, 204 THEN's doors open from the passage);
 MODE=11 "theatre's views over: 188 to 201", 28 shots. MAP03's and MAP21's maps and map03.zs, map21.zs in the package
 byte for byte main's. Not done: played by hand.
+
+## MAP18: the secret, the quick shutter (built 2026-11-30)
+
+**Vadim** (2026-11-30): "take our plan for unfinished maps, and implement one by one"; MAP18's secret was the first
+item of "Owed" (MAP18 was the only map with no secret). Decided by Claude (Fable), built by a worker on Opus, in
+task `map18-secret`.
+
+**Why "the short lane's time" became "a quick beat and a linger".** The old plan (a second shutter that "wants the
+short lane's time", up only while the short lane's pulse lives) cannot be reached by any track. Measured on main
+with the generator's own graph at 16.7 a tic: the short lane's pulse (lever 3, frames 105/106) lives 106 tics from
+the pull and passes its contact every 27 (first pass 24.6 tics after the pull); from lever 3, frame 119 (the yard's
+west wall) is 1557 on foot (93 tics), frame 120 2915, the court 5123 (307 tics). No track is under 106 tics. So
+the quick shutter is opened by the short lane's beats and lingers after the last one.
+
+**The rule** (`AjarQuickShutter`, clock.zs, thing 20135: args the shutter's tag, its lamp's, QUICK, LINGER, its
+room's). A quick beat is a pass of a lane's contact by that lane's pulse no more than `QUICK = 40` tics after the
+same pulse's last pass, or after the pull for its first (`AjarPulse.passAt`, set at the pull and at each pass of
+its own contact; `AjarLaneContact` hands the pass on after `AjarDelayShutter.Lap`). Every quick beat sends the
+shutter up and holds it until `LINGER = 140` tics after that beat; then it comes down. It moves as the night room's
+shutter (`AjarDelayShutter.MoveShutter`, the movement now shared: 8 a tic, to 4 under the lowest ceiling beside it,
+never crushing) and, like it, stays up while a player stands under it or in the room it shuts (the neck and the
+cache): nobody is shut in, since nothing in the cache leads out. One lamp beside it (the main shutter's lamp
+fixture, tag 1854) is lit while it is held. At the first quick beat of the level the word "A quick beat. Something
+small rattles up, over by the court." goes on the screen under that pass's "Tick. 3 to go."; no other new words.
+Only the short lane alone beats so fast: the middle lane laps in 52.8 (first pass 50.2), the long in 104, the joined
+loops in 80 and more. The night room's shutter does exactly what it did. `QUICK` and `LINGER` are named constants
+at the top of `tools/map_clockdept.py`, beside `LAPS` and `SPEED`.
+
+**The place.** Off the court's west wall (x 3008), between the delay hall (east wall x 2496, its frames' recesses to
+x 2560), the yard (north edge y 1216), the north corridor (y 2112) and the court; the ground was free. The way in is
+64 wide: a mouth in the court's wall (x 2992..3008, y 1472..1536; a blockmonsters line across it, so that no monster
+comes in or stands under the shutter), the shutter 16 behind it (x 2976..2992, tag 1853, its line 1856), a neck (x
+2944..2976, tag 1855), and the cache, one sector x 2752..2944, y 1408..1600 (tag 1855, special 1024: the only secret
+sector; the neck and the shutter are not secret), a plain dark store (MAP11's archive walls, light 112; existing
+textures only). In it: a soul sphere, blue armour, two cell packs and a box of rockets; no monsters, no ambush. The
+lamp is in the court's wall beside the mouth (y 1560..1584). In the walk graph the cache is left out, as the night
+room is: a node in front of the shutter in the court (3040, 1504; 286 on foot from frame 127's node) is what the
+measure walks to, and "one piece on foot" holds as before.
+
+**The answer** (what MODE=9 walks): TEAL in the short lane (105, 106), ORANGE in 119 and 127 (the court's south
+wall); pull lever 3; out of the regulator room's door, through 119, out of 127, across the court into the shutter.
+Both Pairs are spent: one on the clock, one on the track.
+
+**The measure** (in `measure()`, printed with the others; the build fails if broken), with `end` = the short lane's
+life + LINGER = 106 + 140 = 246 tics from the pull to the shutter starting down:
+- the short lane's beats 27.2 apart (first 24.6), 12.8 under QUICK (at least 8 asked); every other loop, lap or first
+  pass, 50.2 or more, 10.2 over (at least 10 asked: the middle lane's first pass is the nearest);
+- the fast track, lever 3 to 119, 32, 127 to the shutter: 1876 (112 tics, + 20 for the turns and the door = 132):
+  114 tics spare (at least 70 asked);
+- on foot, lever 3 to the shutter: 6102 (365 tics): 98 tics after it is down at end + 21 (at least 60 asked);
+- the next best Pair on the track, 119 and 128 (the north corridor, then the court's west mouth): 3002 (180 + 20):
+  46 tics spare. For the record, 119 and 118 (the entrance hall) and 120 and 127 leave about 33: a Pair from the
+  yard to near the court also gets there, if less easily.
+- The old figures are unchanged (lever to shutter 9078, RED only 2367, the nearest frame 1125 / 1211, the clock's
+  lives); the walk graph has one node more (365).
+
+**The test: `MAP=MAP18 MODE=9`** (`TamQuick`, map18.zs; `tools/smoke_MAP18_9.cfg`, 2620 tics; MODE=8 was taken by
+the one-sided doorways' views, so the new one is 9). The fast track's MapSpots are 2201 on, the way on foot's 2261 on
+(the generator puts them in, as ways A and B). One run, 27 checks:
+- the fast track (TEAL in 105/106, ORANGE in 119/127, lever 3, walked at 16.7 a tic): the first quick beat 24 tics
+  after the pull, on the short lane's first pass; the shutter off the floor 2 tics later, full up 12 after the beat;
+  through it 125 tics after the pull, open 92, the lamp lit, 121 tics before it starts down (the measure said 114
+  with its 20 for what the graph does not see: the real cost was 13); the cache credits the secret (1 of 1), the soul
+  sphere taken; out again into the court; passes at 24, 51, 78, 106, four quick beats, held to 246 after the pull
+  (the last beat + 140), down at 257 (11 after it started down), the lamp out, the word once (under "Tick. 3 to go.");
+- the plain track (the same pull, the way on foot): at the shutter 389 tics after the pull, 143 tics after it started
+  down (132 after it was down); walked into, it holds him out;
+- the long lane (passes at 101, 205, 309, 413), the middle (50, 102, 155, 208), lanes 2+3 fired from lever 3 (77,
+  157, 237, 317) and lanes 1+3 from lever 3 (128, 259, 390, 522): each lives its 4 laps and the quick shutter never
+  leaves the floor;
+- three views (the shutter shut from the court, its lamp dark; the cache from the neck; the neck and the court from
+  the cache), looked at.
+
+**Checks** (2026-11-30, the worktree's full `./build.sh`, ends `built`, its classic package built too):
+- The build: every line as the base's build (`225c99c`, built the same way in a scratch folder), but MAP18's: the
+  node count (364 to 365) and the new lines above. thingcheck and mapcheck of `map_clockdept` each report 2
+  problems, the same 2 as the base (thingcheck: SAME SPOT 3001/2046 at (5600, 2400) and 20030/58 at (5800, 1700),
+  from RED's ambush; mapcheck: two SLOTs upstairs at (5664, 3432) and (6200, 3768)); nothing new. itemcheck 0
+  problems. mapcheck counts 1 secret sector.
+- budget: skill 3 ammunition x2.17 (x2.04 before), heal 1015 (915), armour 504 (304); skill 1 x3.82 (x3.56).
+- The package against the base's: of 4607 entries only `mapinfo.txt` (the line for 20135), `maps/MAP18.wad`,
+  `zscript/clock.zs` and `zscript/map18.zs` differ.
+- Smoke runs on the full package, 0 failed each: MAP18 MODE=9 27; MODE=1 12 and `levelExited`, MODE=2 12 and
+  `levelExited`, MODE=3 27, MODE=4 15, MODE=5 24, MODE=7 27, MODE=6 35 shots, MODE=8 18 shots (MODE=1 to 4, 6 and 8
+  run on the base's package too: the same counts; 5 and 7 as recorded); `MAP=CLOCK MODE=1` 12.
+
+**Not played by hand.** Not tested: a monster pressing at the mouth's blockmonsters line while the shutter is up;
+the timing with real input (the runs set the player's speed); the look in the hardware renderer.

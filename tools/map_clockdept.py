@@ -70,6 +70,19 @@ The paradoxes, each an ordinary part of the building:
 Three sites are kept free for one-sided doorways (another task builds
 them); each is marked `# ONESIDE site n` below.
 
+Secrets: the quick shutter's cache, off the court's west wall (a soul
+sphere, blue armour, two cell packs, a box of rockets; one secret sector).
+The quick shutter (AjarQuickShutter, clock.zs) goes up at every quick beat,
+a pass of a lane's contact by its own pulse no more than QUICK tics after
+that pulse's last pass (or after the pull), and lingers LINGER tics after
+the last; only the short lane alone beats so fast, so it is the short
+lane's clock: the shutter starts down LINGER after its pulse burns out. On
+foot from the levers that is too late. The answer: one Pair in the short
+lane (105, 106), the other from 119 (the yard's west wall, by the regulator
+room's door) to 127 (the court's south wall); pull lever 3, run out through
+119 and out of 127 across the court into the shutter. A word on the screen
+at the first quick beat says where to look.
+
 No PUZZLE: five doors and some thirty frames with nothing locked are too many
 arrangements to search and none can be stuck. Instead this module checks,
 when it is built, that everything is one piece on foot and that the run's
@@ -89,6 +102,9 @@ from udmf import MONSTERS, Map, rect
 # --- the run's clock: the two named constants ---------------------------------------------------
 LAPS = 4            # passes of its own lane's contact that a pulse lives for
 SPEED = 20          # the pulse's speed, units a tic
+# --- the secret's clock: the quick shutter (AjarQuickShutter, clock.zs) ------------------------------
+QUICK = 40          # a quick beat: a pass of a lane's contact no more than this many tics after its pulse's last (or the pull)
+LINGER = 140        # every quick beat holds the quick shutter up until this many tics after it
 RUN = 16.7          # the player running, units a tic: what the ways are timed at
 LANES = {1: 2048, 2: 1024, 3: 512}          # lane: the distance between its two frames' mouths
 NAMES = {1: "the long lane", 2: "the middle lane", 3: "the short lane"}
@@ -104,7 +120,7 @@ if LOOK:
 
 G, U, B = 0, 256, -256                       # the ground, the upper floor, the basement
 ARACHNO, PAIN, VILE = 68, 71, 64
-EMITTER_T, LANE_CONTACT_T, DELAY_T = 20110, 20130, 20131
+EMITTER_T, LANE_CONTACT_T, DELAY_T, QUICK_T = 20110, 20130, 20131, 20135
 EMIT_TID, CONTACT_TID = 1810, 1820           # + the lane
 LEVER_ID = 1840                              # + the lane: the levers' lines
 LAMP_TAG = 1830                              # + 0..LAPS-1: the lamps that count the beats left
@@ -112,7 +128,11 @@ SHUTTER_TAG = 1850                           # the night room's shutter
 SHUTTER_ID = 1851                            # its line on the boiler room's side
 NIGHT_TAG = 1852                             # the night room's floor: the shutter stays up while the player is on it
 NIGHT = (7616, 2608, 7936, 2864)             # the night room (ajarmap.way_home): BLUE's far side west, frame 190 east
+QSHUT_TAG, QLAMP_TAG, QROOM_TAG = 1853, 1854, 1855   # the quick shutter, its lamp, the cache and its neck (the secret)
+QSHUT_ID = 1856                              # the quick shutter's line on the court's side
+CACHE = (2752, 1408, 2944, 1600)             # the quick shutter's cache, off the court's west wall: the secret
 ROUTE_A, ROUTE_B = 1860, 1900                # MapSpots: the measured ways (tid of the first; + 0 the doors)
+QUICK_A, QUICK_B = 2200, 2260                # MapSpots: the ways to the quick shutter (MODE=9): the fast track, on foot
 MAPSPOT = 9001
 CAR_TIDS = 1701                              # the lift's buttons: 1701..1706
 
@@ -259,6 +279,7 @@ FRAMES = {}         # line id -> (node, the angle that walks into it)
 FARS = {}           # colour (RED: (RED, floor)) -> (node, angle)
 LEVERS = {}         # lane -> node
 SHUTTER_NODE = None
+QUICK_NODE = None   # in front of the quick shutter, in the court
 
 
 def angle_of(out):
@@ -402,12 +423,13 @@ def fixed(n, a1, a2, a_out, a_z, A, b1, b2, b_out, b_z, B_, trim=None):
     return i, j
 
 
-def lamp(a, b, out, z, k, part):
+def lamp(a, b, out, z, k, part, tag=None):
     """A lamp of the count of beats left: a lit niche in the wall a-b (24
-    wide), with tag LAMP_TAG + k (src/zscript/clock.zs lights it)."""
+    wide), with tag LAMP_TAG + k (src/zscript/clock.zs lights it); or, with
+    `tag`, the same lamp with that tag (the quick shutter's)."""
     c, d = (a[0] + out[0] * 8, a[1] + out[1] * 8), (b[0] + out[0] * 8, b[1] + out[1] * 8)
     m.sector([a, b, d, c], floor=z + 56, ceil=z + 88, light=120, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
-             id=LAMP_TAG + k)
+             id=LAMP_TAG + k if tag is None else tag)
     over(a, b, part)
 
 
@@ -710,6 +732,31 @@ W.area("court", (3008, 1344, 4992, 2944), G, obst=[BOOTH] + [r for r, _ in beds]
 gap((3936, 1280), (4064, 1280), (0, 1), G, "LB", "LB", "entrance", "court")
 gap((2944, 2176), (2944, 2240), (1, 0), G, "CO", "LB", "ncorr", "court")
 frame((3264, 1344), (3328, 1344), (0, -1), 127, G, "court")
+# --- the secret: the quick shutter's cache, off the court's west wall (PLAN.md, "MAP18: the secret, the quick
+# shutter"). A quick beat of a lane's pulse (no more than QUICK tics after its last, or after the pull: only the
+# short lane alone beats so fast) raises the quick shutter (AjarQuickShutter, clock.zs), and it lingers LINGER
+# tics after the last quick beat. On foot from the levers that is too late; a Pair from 119 (the yard's west
+# wall, by the regulator room's door) to 127 (the court's south wall) gets the player there in time. The way in,
+# 64 wide: a mouth in the court's wall, the shutter 16 behind it, a neck, the cache (one sector, the secret: the
+# only one with special 1024). The neck and the cache are the room the shutter shuts (QROOM_TAG): it stays up
+# while the player is in them or under it, so that nobody is shut in, as the night room's. No monster crosses
+# the mouth (a blockmonsters line), so none stands under the shutter or comes in.
+QY1, QY2 = 1472, 1536
+ajarmap.opening(m, (3008, QY1), (3008, QY2), (-1, 0), G)                         # the mouth: x 2992..3008
+over((3008, QY1), (3008, QY2), "LB")
+m.line((3008, QY1), (3008, QY2), blockmonsters=True)
+m.sector(rect(2976, QY1, 2992, QY2), floor=G, ceil=G, light=160, wall="AJSHUT", ftex="AJTRIMF", ctex="AJTRIMF",
+         id=QSHUT_TAG)                                                          # the quick shutter, shut
+for p, q in (((2976, QY1), (2992, QY1)), ((2976, QY2), (2992, QY2))):
+    m.line(p, q, mid="AJTRIM", dontpegbottom=True)
+m.line((2992, QY1), (2992, QY2), id=QSHUT_ID)
+m.sector(rect(2944, QY1, 2976, QY2), floor=G, ceil=G + ajarmap.DOOR_H, light=150, wall="AJTRIM", ftex="AJTRIMF",
+         ctex="AJTRIMF", id=QROOM_TAG)                                          # the neck
+fit(CACHE, special=1024, id=QROOM_TAG, **look("AR", "FR", "KA", 112, 128, DIM))  # the cache: a plain dark store
+over((2944, QY1), (2944, QY2), "AR")
+lamp((3008, 1560), (3008, 1584), (-1, 0), G, 0, "LB", tag=QLAMP_TAG)            # its lamp, lit while it is held up
+m.thing(3072, 1408, QUICK_T, args=(QSHUT_TAG, QLAMP_TAG, QUICK, LINGER, QROOM_TAG))
+QUICK_NODE = W.node(3040, 1504, "the quick shutter", "court")
 # the four faces of the tower, each the far end of a fixed doorway whose
 # near end is a wall of the hall with no size: from the hall the court is
 # seen looking north, east, south and west from the tower
@@ -1091,6 +1138,11 @@ things(17, (7880, 300), (7600, 1000))
 things(2012, (7100, 1000), (7880, 1000), (7100, 2200), (7880, 2200))
 things(2047, (7500, 2016), (7100, 2016))
 m.thing(7600, 600, 2013)                                                    # a soul sphere among the stores
+# the secret, behind the quick shutter: a soul sphere, blue armour, two cell packs and a box of rockets
+m.thing(2848, 1504, 2013)
+m.thing(2800, 1560, 2019)
+things(17, (2800, 1448), (2896, 1448))
+things(2046, (2896, 1560))
 
 # --- monsters, area by area --------------------------------------------------------------------------
 things(ZOMBIE, (400, 800), (1000, 300), (1800, 900), (2200, 600), (2600, 300), (900, 1100), angle=90)       # the yard
@@ -1234,13 +1286,20 @@ def lap(*lanes):
     return sum(LANES[k] + 32 for k in lanes) / SPEED
 
 
+def first_pass(*lanes):
+    """The tics from the pull to a pulse's first pass of its own lane's
+    contact (fired in lanes[0], the loop through `lanes`): from the emitter
+    east to the east frame's portal, through the other lanes, from the first
+    lane's west frame to its contact."""
+    first = (XE + 16 - (EMIT_X + 20)) + sum(LANES[k] + 32 for k in lanes[1:]) + CONTACT_X - (XE - LANES[lanes[0]] - 16)
+    return first / SPEED
+
+
 def life(*lanes):
     """How long a pulse fired in lanes[0] lives, the loop through `lanes`:
-    from the emitter east to the east frame's portal, through the other
-    lanes, from the first lane's west frame to its contact (the first lap),
-    then LAPS - 1 laps more (MAP=MAP18 MODE=4 measures it to the tic)."""
-    first = (XE + 16 - (EMIT_X + 20)) + sum(LANES[k] + 32 for k in lanes[1:]) + CONTACT_X - (XE - LANES[lanes[0]] - 16)
-    return (first + (LAPS - 1) * SPEED * lap(*lanes)) / SPEED
+    the first lap (first_pass), then LAPS - 1 laps more (MAP=MAP18 MODE=4
+    measures it to the tic)."""
+    return first_pass(*lanes) + (LAPS - 1) * lap(*lanes)
 
 
 def measure():
@@ -1403,6 +1462,39 @@ def measure():
                  f"than {FENCE + 64} to one: {len(near_odd)}")
     if near_odd:
         bad.append(f"monsters placed by an odd face or a gate: {near_odd}")
+    # the secret, the quick shutter: only the short lane alone beats quick; it lingers LINGER after its last
+    # beat (`end`, from the pull); the fast track (a Pair from 119 to 127) is there in time, on foot is not
+    end = life(3) + LINGER
+    loops = [(1,), (2,), (1, 2), (2, 1), (1, 3), (3, 1), (2, 3), (3, 2)]          # every way a pulse can lap but the short lane alone
+    slow = min(min(lap(*k), first_pass(*k)) for k in loops)
+    fast = max(lap(3), first_pass(3))
+    d3 = W.dijkstra(LEVERS[3])[0]
+    dQ = W.dijkstra(QUICK_NODE, reverse=True)[0]
+    q_track = d3[FRAMES[119][0]] + 32 + dQ[FRAMES[127][0]]
+    q_spare = end - (tics(q_track) + 20)                                         # + 20: the turns and the door
+    q_foot = d3[QUICK_NODE]
+    q_late = tics(q_foot) - (end + 21)                                           # + 21: on its way down
+    pool = [f for f in FRAMES if f not in (105, 106)]                            # TEAL is in the short lane
+    nb, nf, ng = min((d3[FRAMES[f][0]] + 32 + dQ[FRAMES[g][0]], f, g) for f in pool for g in pool
+                     if f != g and (f, g) != (119, 127))
+    nb_spare = end - (tics(nb) + 20)
+    lines.append(f"    the secret, the quick shutter (QUICK {QUICK}, LINGER {LINGER}): a quick beat is a pass of its own "
+                 f"lane's contact {QUICK} tics or less after the pulse's last (or the pull); the short lane's "
+                 f"{lap(3):.1f} a lap (first pass {first_pass(3):.1f}), {QUICK - fast:.1f} under; every other loop "
+                 f"{slow:.1f} or more (lap or first pass), {slow - QUICK:.1f} over; the short lane's pulse lives "
+                 f"{life(3):.0f} tics, so the shutter starts down {end:.0f} after the pull")
+    lines.append(f"    the fast track (TEAL in 105 and 106, ORANGE in 119 and 127): lever 3 to the quick shutter "
+                 f"{q_track:.0f} ({tics(q_track):.0f} tics, + 20 = {tics(q_track) + 20:.0f}): {q_spare:.0f} tics spare; "
+                 f"on foot {q_foot:.0f} ({tics(q_foot):.0f} tics): {q_late:.0f} tics after it is down; the next best Pair "
+                 f"on the track, {nf} and {ng}: {nb:.0f} ({tics(nb):.0f} + 20): {nb_spare:.0f} tics spare")
+    if fast > QUICK - 8:
+        bad.append(f"the short lane beats {fast:.1f} apart: not 8 under QUICK {QUICK}")
+    if slow < QUICK + 10:
+        bad.append(f"a loop that is not the short lane alone beats {slow:.1f} apart: not 10 over QUICK {QUICK}")
+    if q_spare < 70:
+        bad.append(f"the fast track to the quick shutter leaves {q_spare:.0f} tics, under 70")
+    if q_late < 60:
+        bad.append(f"on foot the quick shutter is reached {q_late:.0f} tics after it is down, under 60")
     return lines, bad, dict(dL=dL, pL=pL, w0=w0, steps=steps, hung=hung, D=D, goal=goal)
 
 
@@ -1478,6 +1570,19 @@ for first, way in TEST_WAYS.items():
     spots(first, way, dy=2 + (first - 2000) // 20)       # each way its own spots: none on another's
 MEASURE.append(f"    the ways as MapSpots: A {len(route_a)} spots (tid {ROUTE_A + 1} on), B {len(route_b)} ({ROUTE_B + 1} on); "
                f"RED's car at {red_floor}; the doorways' tests: " + ", ".join(f"{len(w)} ({k + 1} on)" for k, w in TEST_WAYS.items()))
+# the ways to the quick shutter for MODE=9: the fast track (lever 3, through 119 out of 127) and on foot; the fast
+# one goes on through the shutter into the cache's middle
+n119, n127 = FRAMES[119][0], FRAMES[127][0]
+fast_legs = ([(i, False) for i in Walk.path(W.dijkstra(LEVERS[3])[1], n119)[:-1]] + [(n119, True)]
+             + [(i, False) for i in Walk.path(W.dijkstra(n127)[1], QUICK_NODE)[:-1]])
+quick_a = as_spots(fast_legs, QUICK_NODE) + [(W.nodes[QUICK_NODE]["x"], W.nodes[QUICK_NODE]["y"], 0, 0),
+                                              (2960, 1504, 0, 0), (2848, 1504, 0, 0)]
+quick_b = walk_spots(LEVERS[3], QUICK_NODE)
+assert len(quick_a) < 50 and len(quick_b) < 40, (len(quick_a), len(quick_b))
+spots(QUICK_A, quick_a, dy=7)
+spots(QUICK_B, quick_b, dy=8)
+MEASURE.append(f"    the ways to the quick shutter as MapSpots: the fast track {len(quick_a)} ({QUICK_A + 1} on), on foot "
+               f"{len(quick_b)} ({QUICK_B + 1} on)")
 I1.m = _theirs
 
 if __name__ == "__main__":
