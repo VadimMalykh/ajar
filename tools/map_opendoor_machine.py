@@ -166,7 +166,8 @@ def build(lv):
         for x in (480, 544):
             c.line(L((x, 320)), L((x, 336)), lower=CLOCK_TRIM[0], dontpegbottom=True)
     t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower=PANEL, special=130, args=(DESK_SAY,),
-           playeruse=True, repeatspecial=True, id=PANEL_LINE))          # the desk's panel (THEN: its two key switches)
+           playeruse=True, playeruseback=True, repeatspecial=True, id=PANEL_LINE))     # the desk's panel (THEN: its
+           # two key switches; used from the dais north of the desk, the line's back)
     then.thing(*L((512, 200)), SAY_T, id=DESK_SAY, args=(3,))
     # THEN: the banks' fronts, the pictures, the apparatus (MAP21's places)
     for (a, b) in (((64, 448), (64, 704)), ((960, 704), (960, 448))):

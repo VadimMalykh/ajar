@@ -183,7 +183,7 @@ extend class OpenDoorTest
 	const RED_X = 1664; const CLOSET_X = 1712; const BLUE_X = 1872;
 	// the shutter's middle (THEN: OFF + MX)
 	const SHUT_Y = 1724;
-	static const string OLDWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
+	static const string GONEWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
 
 	bool GateOpen() { return CZ(OFF + 424, DOOR_Y) > MH_FLOOR + 100; }
 	bool ShutterDown() { return AjarLedger.ShutterDown(); }
@@ -201,7 +201,7 @@ extend class OpenDoorTest
 	{
 		if (h.said == lastSaid) return;
 		lastSaid = h.said;
-		for (int k = 0; k < OLDWORDS.Size(); k++) if (h.said.IndexOf(OLDWORDS[k]) >= 0) { oldWords++; Info("old words said: " .. h.said); }
+		for (int k = 0; k < GONEWORDS.Size(); k++) if (h.said.IndexOf(GONEWORDS[k]) >= 0) { oldWords++; Info("old words said: " .. h.said); }
 	}
 
 	// the last fight: each ambusher of cause 68 found at the start and the tic it came (the autotest takes it away
