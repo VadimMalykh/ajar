@@ -15,15 +15,15 @@
 //   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
 //   8 the fire doors shown and heard: hung open at both times, the release buttons THEN and dead NOW, their lamps,
 //     the sounds by count (leak.zs FireSounds; -nosound), Doom's own door NOW
-//   9 YELLOW's trip to the theatre THEN, by the porter's door (theatre25.zs AjarTheatreTrip; the key in the pocket from
-//     the start, the turnstile refuses a carried door both ways, the key left first and out by the booth's door is not
-//     paid; YELLOW taken down again owes the loan again)
-//  10 the ledger and the machine (ledger25.zs, LedgerTest): the hall's doors THEN shut while the theatre's loan is
-//     out, BLUE refused at the brass frame with both debts, the loan paid by script (YELLOW hung in the booth), the
-//     doors open, BLUE refused with the clocked door alone; the hall's door bolted from the passage, the clocked
-//     door hung in the machine THEN (it runs, it cannot be taken), through it NOW the last fight in its waves, the
-//     door drawn from inside, then BLUE: the way out
-//  11 the tour's theatre views alone (188..208, from THEATRE_V on; tools/smoke_MAP25_11.cfg)
+//   9 the trip to the theatre THEN, by the porter's door (theatre25.zs AjarTheatreTrip; nothing on the HUD at the
+//     start, no notice, nothing nailed, one frame; the turnstile refuses a carried door, portal A one way into the
+//     booth, its door locked, YELLOW hung in 145 the way out, the key on the stage, portal B one way home; the hall's
+//     doors THEN locked without the key, open with it; a second trip, YELLOW taken down and hung again)
+//  10 the ledger and the machine (ledger25.zs, LedgerTest): the hall's doors THEN locked, BLUE refused at the brass
+//     frame with the clocked door owed, the trip by script (YELLOW hung in the booth, the key in hand), the doors
+//     open with the key; the hall's door bolted from the passage, the clocked door hung in the machine THEN (it runs,
+//     it cannot be taken), through it NOW the last fight in its waves, the door drawn from inside, then BLUE: the way out
+//  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 150 NOW, 170 THEN; MODE=1 makes the trip
 // (5b, after step 5: AjarTheatreTrip.Trip) and then the experiment (step E, Experiment) between steps 6 and 7; its
 // views at the end of the tour (MachineViews, after the theatre's).
@@ -293,22 +293,22 @@ class OpenDoorTest : EventHandler
 		if (End(30)) { Keys(); Check("s5InE1", RegionAt(mo) == E1 && !InThen(mo), Where(mo)); WalkTo(-704, -5948); }
 		if (End(100)) { Check("s5RedSkull", HasKey(mo, "RedSkull"), Where(mo)); Into(mo, -464, -6016, 0); }
 		if (End(30)) { Keys(); Check("s5BackInH", RegionAt(mo) == RH, Where(mo)); }
-		// 5b. YELLOW's trip to the theatre THEN, hands empty (theatre25.zs AjarTheatreTrip.Trip, MODE=9's). Before it
-		// both debts are owed and the machine hall's doors THEN refuse; after it the clocked door alone, the doors open
+		// 5b. the trip to the theatre THEN, hands empty (theatre25.zs AjarTheatreTrip.Trip, MODE=9's). Before it the
+		// machine hall's doors THEN are locked; after it the machine hall's key opens them
 		if (At()) ToThen(mo);
 		if (End(30)) { Keys(); Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
 		if (End(10))
 		{
-			Check("s5bDoorsThenRefuse", Said() == "No experiment while a loan is out." && !GateOpen() && InThen(mo),
+			Check("s5bDoorsThenLocked", Said() == AjarLedger.LOCKED && !GateOpen() && InThen(mo),
 				Said() .. String.Format("; the doors THEN %.0f", CZ(OFF + 424, DOOR_Y)));
-			Check("s5bOwedBoth", AjarLedger.Owed() == 2 && AjarLedger.OwedText() == "Still owed:\nthe key, to the Theatre's lighting booth\nthe clocked door, to the machine",
+			Check("s5bOwedClocked", AjarLedger.Owed() == 1 && AjarLedger.OwedText() == "Still owed:\nthe clocked door, to the machine",
 				AjarLedger.OwedText());
 		}
 		AjarTheatreTrip.Trip(self, mo, false);
 		if (At()) { Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
-		if (End(10))
+		if (End(60))
 		{
-			Check("s5bDoorsThenOpen", GateOpen() && Said() != "No experiment while a loan is out." && AjarTheatre.Paid(),
+			Check("s5bDoorsThenOpen", GateOpen() && Said() != AjarLedger.LOCKED && AjarTheatre.YellowHung() && mo.FindInventory("AjarHallKey"),
 				Said() .. String.Format("; the doors THEN %.0f", CZ(OFF + 424, DOOR_Y)));
 			Check("s5bOwedClockedAlone", AjarLedger.Owed() == 1 && AjarLedger.OwedText() == "Still owed:\nthe clocked door, to the machine",
 				AjarLedger.OwedText());
@@ -331,7 +331,7 @@ class OpenDoorTest : EventHandler
 			Keys();
 			Check("s7NightUntaken", !Taken(NIGHT), Taking());
 			Check("s7BrassClear", CZ(480, 2144) >= 215.5, String.Format("cover %.1f", CZ(480, 2144)));
-			Check("s7NothingOwed", AjarLedger.Owed() == 0 && AjarLedger.OwedText() == "Still owed:" && AjarTheatre.Paid(), AjarLedger.OwedText());
+			Check("s7NothingOwed", AjarLedger.Owed() == 0 && AjarLedger.OwedText() == "Still owed:" && AjarTheatre.YellowHung(), AjarLedger.OwedText());
 			Pose(mo, 352, 1820, 90);
 			PressUse(mo);
 		}
@@ -807,18 +807,16 @@ class OpenDoorTest : EventHandler
 	//           yard; 179-180 out of B's by D3 north-west: the north yard's low walls with the sky over them; 181-182
 	//           the north yard south-west; 183-185 out of C's north windows into the yard between its offices (THEN,
 	//           NOW untaken, NOW taken); 186-187 the same, slant north-west
-	//   theatre (YELLOW's trip, 2026-11-30, the porter's door and the stage: after the yards'; MODE=11 shows these
-	//           alone) THEN: 188 the lodge's loans book; 189 the porter's door and the turnstile from the lodge; 190-191
-	//           the same wall NOW (untaken, taken); 192 the goods lobby, YELLOW and its plate; 193 the foyer's end of
-	//           the door; 194 the foyer's way-sign to the stalls; 195 the stage from the aisle, the steps over the pit,
-	//           the masking legs; 196 the stage from the steps' head; 197 the north leg and its sign; 198 behind the
-	//           north leg, the pass door; 199 down the wing stair; 200 the flies and the bridge from the stair's head;
-	//           201 the catwalk's drop; 202 the key board, empty; 203 frame 145's mark; 204 the signal panel, both
-	//           lamps red; THEN with the key on its board and YELLOW hung (THEATRE_HUNG, shot last): 205 the booth;
-	//           206 the gods, YELLOW's far side open; 207 the booth's door and window from the gods, the key on its
-	//           board; 208 the signal panel, the key's lamp green
-	//   machine (the machine hall, 2026-11-30: after the theatre's, so the loan is paid and its doors THEN open;
-	//           ledger25.zs MVIEWS, MachineViews) 209-218
+	//   theatre (the trip, 2026-11-30, "the theatre without notices": after the yards'; MODE=11 shows these alone)
+	//           THEN: 188 the porter's door and the turnstile from the lodge; 189-190 the same wall NOW (untaken,
+	//           taken); 191 the lodge's south wall; 192 the goods lobby and its two doorways; 193 the booth on
+	//           arrival, YELLOW leaning; 194 portal A's sill in the booth; 195 out of the booth's window; 196 the stage
+	//           and the key from the gods; 197 from the aisle; 198 from the steps' head; 199 the stage's back wall;
+	//           200 the office's door from the foyer; 201 the office room and portal B; 202 the cloakroom's door; 203
+	//           the foyer's south wall; 204 the stalls' north wall; 205 the machine hall's doors THEN and their lock
+	//           plate; THEN with YELLOW hung (THEATRE_HUNG, shot last): 206 the booth; 207 the gods, YELLOW's far side
+	//           open; 208 the booth's door from the gods
+	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 209-218
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -910,30 +908,30 @@ class OpenDoorTest : EventHandler
 		-1160, -4432, 200, -8, 3,    // B west, slant south-west: the north yard, B's second west office's side
 		-688, -4250, 90, 0, 7,       // C north: the yard between C's two north offices, its paving, the low wall
 		-560, -4300, 115, -10, 3,    // C north, slant north-west: the same, the west office's side, the low wall
-		// YELLOW's trip to the theatre (2026-11-30, theatre25.zs; after the yards'; THEATRE_V the first): THEN but the
-		// hall's door; the theatre is MAP03 + (10240, 0), so x here is MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with
-		// YELLOW hung in the booth's frame (it stays there)
-		-256, -7040, 270, -6, 1,     // the lodge: the loans book (the key, the masks, YELLOW's leaf)
-		-336, -7200, 0, 0, 1,        // the lodge: the porter's door, its plate, the turnstile; the lobby, the foyer beyond
+		// the trip to the theatre (2026-11-30, theatre25.zs; after the yards'; THEATRE_V the first; PLAN.md "MAP25: the
+		// theatre without notices"): THEN but the lodge's wall NOW; the theatre is MAP03 + (10240, 0), so x here is
+		// MAP03's + 4096. Last, mask THEATRE_HUNG: THEN with YELLOW hung in the booth's frame (it stays there)
+		-336, -7200, 0, 0, 1,        // the lodge: the porter's door, the turnstile; the goods lobby beyond
 		-336, -7200, 0, 0, 6,        // the same wall NOW: the door boarded up (untaken, taken)
-		60, -7120, 262, 0, 1,        // the goods lobby: YELLOW under its plate, the turnstile
-		4000, 1360, 90, 0, 1,        // the foyer: the porter's door's end, INSTITUTE. PORTER'S LODGE.
-		3990, 1610, 292, 0, 1,       // the foyer from the porter's door: the way-sign over the way into the stalls
-		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, its sign
-		5250, 440, 26, 0, 1,         // the stage from the steps' head: the ghost light, the north leg and its sign
-		5496, 560, 39, 0, 1,         // the stage: the north masking leg, its sign pointing round its free end
-		5840, 664, 72, -8, 1,        // behind the north leg: the pass door, its sign
-		5936, -32, 90, 12, 1,        // down the wing stair from its head
-		5926, -24, 180, 0, 1,        // the flies and the bridge from the stair's head
-		3568, 150, 90, 15, 1,        // the catwalk: the drop into the booth, its sign
-		3520, 500, 180, 0, 1,        // the booth: the key board, empty; frame 145 and its mark
-		3536, 400, 190, 0, 1,        // the booth: frame 145's mark (YELLOW's diamond)
-		340, 1680, 62, 0, 1,         // the passage THEN: the signal panel by the machine hall's doors, both lamps red
-		// last, mask THEATRE_HUNG: the key on its board and YELLOW hung in the booth's frame (they stay)
-		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung, the key on its board
+		-256, -7040, 270, -6, 1,     // the lodge's south wall: plain
+		-40, -7270, 40, 0, 1,        // the goods lobby: portal A in its east wall, portal B's sill in its north wall
+		3536, 380, 150, 0, 1,        // the booth on arrival: YELLOW leaning beside frame 145
+		3520, 440, 90, -8, 1,        // the booth: portal A's sill in its north wall (no way back up)
+		3616, 528, 0, 0, 1,          // the booth's window: the house, the dark stage, the ghost light's pool
+		3996, 448, 0, 6, 1,          // the gods: the stage, the key by the ghost light
+		4700, 470, 0, 0, 1,          // the stalls' aisle: the steps over the pit, the stage, the key in its pool
+		5250, 440, 336, 0, 1,        // from the steps' head: the key, the ghost light
+		5396, 500, 0, 0, 1,          // the stage's back wall, MAP03's, and the masking legs
+		3840, 1400, 90, 0, 1,        // the foyer: the office's door standing open
+		3840, 1760, 90, 0, 1,        // the office room: portal B in its north wall
+		3646, 1228, 180, 0, 1,       // the foyer's west wall: the cloakroom's door, shut (MAP03 nails it up)
+		3872, 1300, 270, 0, 1,       // the foyer's south wall: no pictures, no frame
+		4352, 600, 90, 0, 1,         // the stalls' north wall: no frame
+		300, 1792, 0, 0, 1,          // the passage THEN: the machine hall's doors, their lock plate
+		// last, mask THEATRE_HUNG: YELLOW hung in the booth's frame (it stays), the key taken
+		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung
 		3872, 560, 90, 0, 2048,      // the gods: YELLOW's far side open
-		3800, 552, 180, 0, 2048,     // the gods: the booth's door, its window, the key seen on its board
-		340, 1680, 62, 0, 2048       // the passage THEN: the signal panel, the key's lamp green
+		3800, 552, 180, 0, 2048      // the gods: the booth's door, shut
 	};
 	const THEN_SHUT = 1024;
 	const THEATRE_HUNG = 2048;

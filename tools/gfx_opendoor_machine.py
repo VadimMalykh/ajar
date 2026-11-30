@@ -1,7 +1,8 @@
 """MAP25's machine hall's art (tools/map_opendoor_machine.py names them; PLAN.md, "MAP25, second version, part B"):
 the notice (EXPERIMENT 1 TODAY at a quarter to) and the calendar (the 15th) by the hall's doorway THEN, on MAP11's
-experiment hall wall (EX, look 2, shift 0); the hall's doors THEN in the passage, shut (MACHINE HALL on them); the
-LOANS plate on the night room's wall beside the brass frame (AJXW2, as gfx_opendoor.night_wall draws it)."""
+experiment hall wall (EX, look 2, shift 0); the hall's doors THEN in the passage, shut (MACHINE HALL on them, and a
+lock plate with the picture of the key that opens them: PLAN.md "MAP25: the theatre without notices"); the LOANS plate
+on the night room's wall beside the brass frame (AJXW2, as gfx_opendoor.night_wall draws it)."""
 import gfx_longrun as LR
 import map_opendoor_machine as MM
 from gfx import Img, shade
@@ -13,7 +14,10 @@ ALU, INK, RED = (196, 200, 204), (36, 52, 96), (186, 40, 32)
 
 def gate_face():
     """64 by 128: the institute's double doors, shut, painted, an aluminium edge, a small window and a push plate
-    each, MACHINE HALL on a plate across them."""
+    each, MACHINE HALL on a plate across them; below the push plates on the meeting stiles a brass lock plate, as the
+    game's locked room doors have theirs (gfx_theatre.locked: a plate and a keyhole), with the picture of its key
+    (the machine hall's, gfx_theatre25.hall_key, the HUD's icon) in place of a number."""
+    import gfx_theatre25 as GT
     im = Img(64, 128, ALU)
     paint = (132, 154, 168)
     for k in range(2):
@@ -31,21 +35,25 @@ def gate_face():
     words(im, "HALL", 32 - 23 // 2, 20, INK)
     im.rect(0, 124, 64, 128, (60, 62, 66))                         # the kick plate's shadow
     im.noise(2, 2611)
+    brass = (206, 180, 96)                                         # gfx.BRASS, as the room doors' lock plates
+    im.rect(19, 96, 45, 120, brass)
+    im.frame(19, 96, 45, 120, (110, 88, 36), 1)
+    GT.blit(im, GT.hall_key(), 21, 98, 22, 15)
+    im.rect(31, 114, 33, 118, (30, 22, 10))                        # the keyhole
     return im
 
 
-LOANS_LINES = [("LOANS", "r"), ("-", "r"), ("@KEY", None), ("THEATRE", "b"), ("BOOTH", "b"), ("-", "r"),
-               ("@CLOCK", None), ("MACHINE", "b"), ("-", "r"), ("RETURN", "r"), ("BOTH", "r")]
-# what was lent drawn as well as named (2026-11-30, PLAN.md "MAP25: the porter's door and the stage"): the key, the
-# HUD's own (MAP03's key 3, graphics/AJKI3), and the clocked door; the signal panel by the hall's doors THEN has the same
-PICTURE_H = {"@KEY": 22, "@CLOCK": 30}
+LOANS_LINES = [("LOANS", "r"), ("-", "r"), ("@CLOCK", None), ("CLOCKED", "b"), ("DOOR", "b"), ("-", "r"),
+               ("TO THE", "b"), ("MACHINE", "b"), ("-", "r"), ("RETURN", "r")]
+# what was lent drawn as well as named: the clocked door, to the machine (the ledger's one debt since 2026-11-30, PLAN.md
+# "MAP25: the theatre without notices")
+PICTURE_H = {"@CLOCK": 30}
 
 
 def loans(out):
     """64 by 160 on the night room's wall: a card in a brass frame, LOANS, what was lent (drawn and named) and to where."""
     import gfx
     import gfx_theatre25 as GT
-    from gfx import unpng
     im = Img(64, 160)
     im.px = [list(p) for p in night_wall().px]
     brass, card = (204, 170, 92), (236, 226, 196)
@@ -56,15 +64,12 @@ def loans(out):
     im.frame(x1 - 2, y1 - 2, x2 + 2, y2 + 2, shade(brass, 0.7), 1)
     im.rect(x1, y1, x2, y2, card)
     y = y1 + 5
-    key = unpng(out["graphics/AJKI3.png"])
     for s, c in LOANS_LINES:
         if s == "-":
             im.rect(16, y, 48, y + 1, RED)
             y += 3
             continue
-        if s == "@KEY":
-            GT.blit(im, key, 32 - 14, y + 1, 28, 20)
-        elif s == "@CLOCK":
+        if s == "@CLOCK":
             GT.blit(im, gfx.clocked_door(), 32 - 9, y + 1, 18, 27)
         else:
             w = len(s) * 6 - 1
