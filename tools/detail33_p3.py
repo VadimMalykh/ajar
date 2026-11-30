@@ -410,7 +410,42 @@ def p3_dress(S, L, X):
         L.faces.append(dict(P0=P0, P1=P1, part="bottom", name=name, w=96, scale=None, offx=0))
 
 
+# =====================================================================================================================
+# the control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end"): relay racks in niches
+# in its east wall, a gauge board beside them, lamp coffers in its ceiling (the console, the master switch and the
+# mimic board are the look's: tools/power33_faces.py)
+# =====================================================================================================================
+CONTROL_RACKS = (3008, 3072, 3136)                   # each 48 along the east wall, from these y
+CONTROL_GAUGES = (3216, 3344)                        # the gauge board on the east wall
+CONTROL_COFFERS = [(9176, 3016, 9240, 3080), (9176, 3272, 9240, 3336), (9280, 3152, 9344, 3216)]
+
+
+def control_after(S, X):
+    x2 = S.CONTROL[2]
+    rack = dict(face=("K3", {}), wall=("NW", {}), ctex="NB", ftex="NB")
+    for y in CONTROL_RACKS:
+        assert X.recess((x2, y), (x2, y + 48), (1, 0), 16, 32, 120, room=(x2 - 4, y + 24), gap=4, **rack) is not None, \
+            ("no room for a rack behind the control room", y)
+    a, b = (x2, CONTROL_GAUGES[0]), (x2, CONTROL_GAUGES[1])
+    S.m.cut(a, b)
+    X.face_on(a, b, (1, 0), ("GB", dict(z=112)), "cable")
+    for i in [i for i, s in enumerate(S.m.sectors) if s["id"] == S.OUT and s["floor"] == S.G and s["ceil"] == S.G + 128
+              and len(S.m.polys[i]) == 4 and _within(_bbox(S.m.polys[i]), S.CONTROL)]:
+        bx = _bbox(S.m.polys[i])
+        cof = [c for c in CONTROL_COFFERS if _within(c, bx)]
+        if not cof:
+            continue
+
+        def fn(x1, y1, x2_, y2, cof=cof):
+            return dict(light=224, d_ceil="LC") if any(_within((x1, y1, x2_, y2), c) for c in cof) else {}
+        X.split(i, [v for c in cof for v in (c[0], c[2])], [v for c in cof for v in (c[1], c[3])], fn)
+
+
+def _within(b, box):
+    return box[0] <= b[0] and b[2] <= box[2] and box[1] <= b[1] and b[3] <= box[3]
+
+
 PLACES = {"tunnel0": tunnel0_feats, "tunnel1": tunnel1_feats, "switchyard": sw_feats, "relay": relay_feats,
           "pond": pond_feats, "tower": tower_feats, "duct": duct_feats}
-AFTER = [tunnel_after, sw_after, relay_after, pond_after, tower_after, duct_after, l_after]
+AFTER = [tunnel_after, sw_after, relay_after, pond_after, tower_after, duct_after, l_after, control_after]
 DRESS = [p3_dress]

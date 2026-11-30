@@ -23,7 +23,7 @@ armoury, the yard's floor and its pump shed, the mezzanine, the turbine hall
 R, the passage to stand 2). Part 3, red, along the south (box 3, the cable
 tunnel, the switchyard, the relay room, the cooling pond, the cooling tower,
 the yard's corner piece and south ledge, the duct along R's south wall, the
-corridor to stand 3, the exit door across the hall).
+corridor to stand 3, the exit door across the hall, the control room behind it).
 
 The yard (common.zs, the engine's COMMON PLACE; PLAN.md "MAP33: the yard in
 the middle, built"), where part 2's pump hall and stores were: open to the
@@ -52,7 +52,10 @@ round the hall, on pedestals, in bays and on the floor among the switchgear
 cabinets. Go 1 holds plate 1 30 seconds in all (its time door opens then), go 2
 plate 2 15 seconds while plate 1 is held, and go 3 crosses the hall from
 stand 3's gate (shut to monsters) to the exit door in the east wall, open while
-both plates are held. Two of the lab's four ways the selves help each other
+both plates are held; behind it a stair up to the station's control room, whose
+two panes look back over the hall (through them the earlier selves on their
+plates) and whose console has the master switch: USE on it ends the level, the
+level's one end (PLAN.md, "MAP33: the control room, the level's end"). Two of the lab's four ways the selves help each other
 are in it (PLAN.md, "MAP33: the last hall with the four rules"; the levers,
 the stagger and the floor marks taken out again, "MAP33: the steam, the
 breaker, the stagger and the floor squares removed"): the guards come in
@@ -1779,12 +1782,36 @@ for b, (p, q) in zip(BAYS, BAY_MOUTH):
     m.line(p, q, blockmonsters=True)
 for c in SWITCHGEAR:
     m.sector(rect(*c), floor=FL + CAB_H, ceil=LCEIL, light=180, color=STEELC, side="AJBOLT", ftex="AJTRIMF", id=LASTT)
-# the exit door in the east wall, at the floor, and the way out
-ajartime.shutter(m, (8960, 2944), (8960, 2816), (1, 0), FL, EXIT, color=R_WAY)
-m.sector(rect(8976, 2816, 9104, 2944), floor=FL, ceil=FL + 128, light=220, color=R_WAY, id=OUT)
-m.sector(rect(9104, 2816, 9168, 2944), floor=FL, ceil=FL + 128, light=230, color=R_WAY, ftex="AJTRIMF")
-m.line((9104, 2816), (9104, 2944), special=243, playercross=True)
-m.line((9168, 2816), (9168, 2944), mid="AJEXIT", exact=True)
+# The exit door in the east wall, at the floor (no monster follows the player out through it), and behind it the
+# station's control room (PLAN.md, "MAP33: the control room, the level's end"): the lobby, a stair up east to a
+# landing at the ground's level, and north of it the room, whose west wall is the back of the two northern bays:
+# a pane in each (glass: nothing walks, flies or shoots through it, no monster sees or hears through it, the
+# player sees the hall and the plates through it), and between them the console with the master switch, the
+# level's one end (USE). Every sector behind the door has the tag OUT: the player anywhere there is through it
+# (third.zs: the exit door shutting for the last time with the player in the hall ends the universe; anywhere
+# behind it, not).
+ajartime.shutter(m, (8960, 2944), (8960, 2816), (1, 0), FL, EXIT, nomonsters=True, color=R_WAY)
+WARM = 0xF8ECD8                                     # the control room's light, warmer than the hall's
+LOBBY = (8976, 2816, 9104, 2944)
+EXIT_STAIR = (9104, 2816, 9296, 2944)               # 8 steps of 12 up, 24 deep, from FL to the ground
+LANDING = (9296, 2816, 9392, 2960)
+CONTROL = (9024, 2960, 9392, 3376)
+CONSOLE = (9024, 3136, 9056, 3232)                  # the console's desk, 32 high, on the room's west wall
+SWITCH = ((9024, 3152), (9024, 3216))               # the master switch on the wall over the desk
+PANES = [((9024, 3008), (9024, 3136)), ((9024, 3232), (9024, 3360))]     # the backs of BAYS[1] and BAYS[2]
+PANE_EYES = [(9056, 3072, G + 41), (9056, 3296, G + 41)]                 # 32 east of each pane's middle
+CONSOLE_AT = (9080, 3184)                            # where the player stands at the console, facing west
+m.sector(rect(*LOBBY), floor=FL, ceil=FL + 128, light=190, color=WARM, id=OUT)
+ajarmap.stairs(m, (EXIT_STAIR[0], EXIT_STAIR[3]), (EXIT_STAIR[0], EXIT_STAIR[1]), (1, 0), FL, G - FL, steps=8, depth=24,
+               ceil=G + 128, light=190, color=WARM, id=OUT)
+m.sector(rect(*LANDING), floor=G, ceil=G + 128, light=200, color=WARM, id=OUT)
+CONTROL_SECS = [m.sector(rect(*r), floor=G, ceil=G + 128, light=200, color=WARM, id=OUT)
+                for r in ajarthird.tiles(*CONTROL, [CONSOLE])]
+CONSOLE_SEC = m.sector(rect(*CONSOLE), floor=G + 32, ceil=G + 128, light=200, color=WARM, id=OUT)
+m.cut(*SWITCH)
+m.line(*SWITCH, special=243, playeruse=True)          # Exit_Normal
+for a, b in PANES:                                   # (as ajartime.glass's line; the bay's sill under it)
+    m.line(a, b, blocking=True, blockeverything=True, blocksight=True, blocksound=True, lower="MARBGRAY")
 
 for kind, x, y, a, z, sk, place, w in GUARDS:
     ajarthird.guard(m, x, y, kind, a, z, skill=sk, wave=w)
@@ -1795,7 +1822,8 @@ for x, y in SHARES.values():
     ajarthird.share(m, x, y)
 ajarthird.last(m, 9040, 2860, LASTT, gate=ALARM)            # (no stagger: an earlier self never holds its fire)
 
-ajarthird.third(m, 9040, 2900, EXIT, OUT, (-1264, 0, 9400, 5400))      # (its middle on the yard's floor)
+ajarthird.third(m, 9040, 2900, EXIT, OUT, (-1264, 0, 9472, 5400))      # (its middle on the yard's floor; to the
+# control room's racks, 16 into its east wall at 9392)
 
 # THE DETAIL (tools/detail33.py; AJAR_DETAIL=0, or AJAR_POWER=0, leaves it out): what goes beyond the walls, over
 # the floors and on them as sprites, once everything that plays is in place and before the checks below
@@ -1807,7 +1835,7 @@ D.after(M)
 S = sec_at(384, 2640)
 # each part from its start, and from beyond its doors' far sides (BLUE: the catwalk; VIOLET: the armoury;
 # PINK: the relay room); a pit behind its railing is reached from nowhere and counted with R below.
-# Part 3 reaches the last hall's floor and the exit by its gate; stands 1 and 2 are not reached from it.
+# Part 3 reaches the last hall's floor and the control room by its gate; stands 1 and 2 are not reached from it.
 PARTS = ajarthird.apart(m, {1: [S, sec_at(2272, 4900)], 2: [BOX2, sec_at(2500, 2400)], 3: [BOX3, sec_at(3200, 1950)]})
 assert set(STAND1) <= PARTS[1] and set(STAND2) <= PARTS[2] and set(STAND3) <= PARTS[3]
 L_SECS = {i for i, s in enumerate(m.sectors) if s["id"] == LASTT}
@@ -1892,6 +1920,39 @@ for key, pr in m.lineprops.items():
     tags_ = [m.sectors[s]["id"] if s is not None else None for s in sides]
     if any(t in (YARD, YLOB, BOIL, BLOB, WORK, WLOB) for t in tags_):
         assert any(t in (GATE, CATSHUT, ASHSHUT, PUMPSHUT) for t in tags_) or None in tags_, ("an invisible line in a hall's doorway", a, b, tags_)
+
+# The control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end"). Its sectors (the
+# lobby, the stair, the landing, the room, the console) are every sector with the tag OUT, part 3's, and reached
+# on foot only through the exit door: without its shutter they are a place of their own.
+EXIT_SECS = {i for i, s in enumerate(m.sectors) if s["id"] == OUT}
+EXIT_SHUT = sec_at(8968, 2880)
+assert m.sectors[EXIT_SHUT]["id"] == EXIT and len(EXIT_SECS) >= 1 + 8 + 1 + len(CONTROL_SECS) + 1, len(EXIT_SECS)
+assert EXIT_SECS <= PARTS[3] and sec_at(*CONSOLE_AT) in EXIT_SECS
+_nxt = {k: v - {EXIT_SHUT} for k, v in ajarthird.ways(m).items() if k != EXIT_SHUT}
+assert ajarthird.reach(m, sec_at(*CONSOLE_AT), _nxt) == EXIT_SECS, "the control room reached but through the exit door"
+# closed to monsters: every two-sided way out of the door and the rooms behind it blocks them (the door's face
+# on the hall's side, nomonsters; the panes, glass)
+for a, b, j in hall_ways((OUT, EXIT)):
+    assert blocked(a, b), ("the control room open to monsters", a, b, m.sectors[j]["id"])
+for a, b in PANES:
+    pr = m.lineprops[frozenset((a, b))]
+    assert all(pr.get(k) for k in ("blocking", "blockeverything", "blocksight", "blocksound")), ("a pane not glass", a, b)
+    assert sec_at(a[0] - 8, (a[1] + b[1]) // 2) in L_SECS and sec_at(a[0] + 8, (a[1] + b[1]) // 2) in EXIT_SECS
+# 64 or more wide where walked: the lobby and the stair 128, the landing 96 and its mouth into the room 96
+assert LOBBY[3] - LOBBY[1] >= 64 and EXIT_STAIR[3] - EXIT_STAIR[1] >= 64 and LANDING[2] - LANDING[0] >= 64
+assert min(LANDING[2], CONTROL[2]) - max(LANDING[0], CONTROL[0]) >= 64 and LANDING[3] == CONTROL[1]
+# the master switch: the level's one end (no other exit line), worked with USE from the room at the console
+EXITS = [(k, pr) for k, pr in m.lineprops.items() if len(k) == 2 and pr.get("special") in (243, 244)]
+assert len(EXITS) == 1 and EXITS[0][0] == frozenset(SWITCH) and EXITS[0][1].get("playeruse"), EXITS
+assert CONSOLE_AT[0] - 16 >= CONSOLE[2] and CONSOLE_AT[0] - SWITCH[0][0] <= 64 - 8, "the switch out of reach"
+assert SWITCH[0][1] <= CONSOLE_AT[1] <= SWITCH[1][1] and m.sectors[CONSOLE_SEC]["floor"] - G > 24
+# the selves on their plates seen through the panes (a self's head, 41 over its stand): plate 2 from 32 east of
+# each pane's middle, plate 1 from one of them at least (over the pedestals and the cabinets, through the bay's
+# mouth). Sight in the sectors only (sees()): the panes, the railings, the bays' mouths are lines
+PLATE_SEEN = {k: [e for e in PANE_EYES if sees(e, (*p, G + 41))] for k, p in ((1, PLATE1), (2, PLATE2))}
+assert len(PLATE_SEEN[2]) == 2 and PLATE_SEEN[1], PLATE_SEEN
+MEASURE_EXIT = (f"    the control room: plate 1 seen from the pane at y {', '.join(str(e[1]) for e in PLATE_SEEN[1])}, "
+                f"plate 2 from both; {len(EXIT_SECS)} sectors behind the exit door")
 
 # Things in each part, and the supplies against the monsters (skill 3 "Resident", 1 "Just visiting")
 SK = m._skills()
@@ -1990,6 +2051,7 @@ MEASURE = [f"MAP33: {len(m.sectors)} sectors, {len(m.things)} things; monsters o
                                                          for lv in (1, 2, 3, 4)) + "; "
            + ", ".join(f"stand {k}'s supplies dmg {r['dmg']} (x{r['dmg'] / LAST_ROW[3]['hp']:.2f} of skill 3), heal {r['heal']}, "
                        f"armour {r['armor']}" for k, r in STAND_SUP.items())]
+MEASURE.append(MEASURE_EXIT)
 
 
 # --- the last hall's guards: room, sight, cover -------------------------------------------------
@@ -2082,7 +2144,7 @@ RUN = 583            # units a second, running (MAP08's measure)
 
 def walk_lengths(step=16):
     """The shortest walk of each part from its start to its end (plate 1, plate 2, through the exit
-    door), with the door it needs fetched and hung on the way: a grid of `step`, the player's box
+    door to the control room's console), with the door it needs fetched and hung on the way: a grid of `step`, the player's box
     kept clear of walls, steps of 24 up at most, any drop down, 56 of headroom, no line that blocks
     crossed (railings, glass, bars); shutters taken as open."""
     x0, y0 = -256, -64
@@ -2157,8 +2219,9 @@ def walk_lengths(step=16):
     legs = {1: [((384, 2640), (3330, 3880)), ((3330, 3880), (FRAME_B[0] + 32, 4200)), ((2272, 4960), (4880, 3300)), ((4880, 3300), PLATE1)],     # (over the yard's terrace)
             2: [((576, 2400), PLATE2)],
             3: [((192, 2400), (1400, 1860)), ((1400, 1860), (2790, 1440)), ((2976, 1888), (4800, 1580)),
-                ((4800, 1580), (4700, 2176)), ((4700, 2176), (8384, 2300)), ((8384, 2300), (9140, 2880))]}
-    # (part 3: onto the yard's corner piece and its ledge, back to the duct stairs; the last: through the gate, across L)
+                ((4800, 1580), (4700, 2176)), ((4700, 2176), (8384, 2300)), ((8384, 2300), CONSOLE_AT)]}
+    # (part 3: onto the yard's corner piece and its ledge, back to the duct stairs; the last: through the gate, across L,
+    # through the exit door, up the stair to the control room's console)
     # the three secrets are walked into (itemcheck's reckoning passed the old nook when its gap was 32)
     legs["the secrets (cache, shed, hut)"] = [((3650, 3904), (4480, 3904)), ((4300, 2512), (4030, 2512)),
                                               ((2700, 1000), (2896, 990))]
