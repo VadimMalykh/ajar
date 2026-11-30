@@ -863,16 +863,16 @@ def red_needed(clocks=None, shutter=False):
 # portal A among them, the others shut; portal B's end), BOOTH (the lighting booth), GODS (YELLOW's far side), FRONT
 # (the foyer, the office room, the stalls, the pit, the stage). Portal A, TRIALS to BOOTH, one way (its end in the
 # booth a sill 64 over the floor); the booth's door to the gods never opens THEN; the gods' drop to the stalls, down
-# only; portal B, FRONT to TRIALS, one way too (its end in the trials room a sill: else the theatre's ground would be
-# walked to from the room without YELLOW ever hung). YELLOW: "lean" (in the booth, beside its frame, as at the start),
-# "carried", or hung in the theatre's one frame (TH_FRAMES); the machine's second key: taken or not (it lies on the
-# fitting crew's toolbox in the booth, TH_KEY_AT; once taken, kept until the desk's switch takes it). A state is (the
-# player's place, YELLOW, the key).
+# only; portal B, FRONT to TRIALS, one way too (its end in the trials room the arrivals gate, a dark pane behind its
+# mouth: else the theatre's ground would be walked to from the room without YELLOW ever hung). YELLOW: "lean" (in the
+# booth, beside its frame, as at the start), "carried", or hung in the theatre's one frame (TH_FRAMES); the machine's
+# second key: taken or not (it lies on the fitting crew's toolbox in the booth, TH_KEY_AT; once taken, kept until the
+# desk's switch takes it). A state is (the player's place, YELLOW, the key).
 TH_FRAMES = {145: "BOOTH"}                                   # the booth's: the only frame of the theatre THEN
 TH_BOOTH = 145
 TH_KEY_AT = "BOOTH"                                          # the machine's second key, on the crew's toolbox
 TH_WALKS = [("TRIALS", "BOOTH", "portal A (one way: its sill)"), ("GODS", "FRONT", "the gods' drop to the stalls"),
-            ("FRONT", "TRIALS", "portal B (one way: its sill)")]
+            ("FRONT", "TRIALS", "portal B (one way: the gate's pane)")]
 TH_START, TH_GOAL = ("INST", "lean", False), ("INST", TH_BOOTH, True)
 
 

@@ -877,14 +877,19 @@ extend class AjarTimeHandler
 
 	// --- winding on: not in the fight ---------------------------------------------------
 	// ThirdWind: true when it is refused (the alarm is on, or the clock would wind into the fight).
-	bool LastNoWind()
+	bool LastNoWind(int to = -1)
 	{
 		if (!lastMark) return false;
 		if (alarmTic >= 0) { Say("The alarm is on: the clock does not wind on in the fight."); return true; }
-		int next = -1;
-		for (int s = 0; s < plFrom.Size(); s++)
-			if (plFrom[s] - WIND_LEAD > ot && (next < 0 || plFrom[s] < next)) next = plFrom[s];
-		if (next < 0 || alarmAt < 0 || next - WIND_LEAD < alarmAt) return false;
+		// (`to`: the moment winding would go to, ThirdWind's; -1: two seconds before the next step onto a plate)
+		if (to < 0)
+		{
+			int next = -1;
+			for (int s = 0; s < plFrom.Size(); s++)
+				if (plFrom[s] - WIND_LEAD > ot && (next < 0 || plFrom[s] < next)) next = plFrom[s];
+			if (next >= 0) to = next - WIND_LEAD;
+		}
+		if (to < 0 || alarmAt < 0 || to < alarmAt) return false;
 		Say(String.Format("The alarm rings at %s: the clock does not wind on into the fight.", ThirdClock(alarmAt)));
 		return true;
 	}

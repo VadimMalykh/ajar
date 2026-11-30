@@ -73,12 +73,14 @@ own; no board was promised.
 
 ### MAP21 "In the Long Run"
 
-- **A: the automap.** Both times lie on it side by side and give the trick away. Plan: hide the copy the player
-  is not in (lines flagged not shown, flipped by `then.zs` at the turn), or draw THEN's copy over NOW's place
-  by an automap overlay; try in the THEN lab first; the same mend then goes to 22, 23, 24 and 25, which have
-  the same two copies. One task for all five.
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (2026-11-30, "One time on the automap"): with the player's option
+  `am_showkeys_always` on (off by default; no skill of Ajar's has EasyKey) the engine draws every key not yet
+  taken wherever it lies, so a key at the other time shows in the void beside the copy drawn. The same in 22 to
+  25. No clean mend found: the engine asks nothing of a key but MF_SPECIAL (taking that off would touch pickup
+  and then.zs's ShowHidden). Plan if wanted: a key at the time not shown made not special while the player cannot
+  be there, tried in the THEN lab first; or leave it, as the option shows every unseen key anyway.
 
 ### MAP22 "Day Return"
 
@@ -89,6 +91,7 @@ own; no board was promised.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -97,6 +100,7 @@ own; no board was promised.
   optional short cut in the last fight.
 - **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
   one way.** Was proposed to drop: kept (see "Decided").
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP24 "Left Hanging"
 
@@ -106,6 +110,7 @@ own; no board was promised.
   on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
   lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
   (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
+- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP25 "Open Door Policy"
 
@@ -122,6 +127,7 @@ own; no board was promised.
   bare room, "MAP25: the theatre without notices"; there too the wing stair went, and the flies and the bridge are
   scenery only, not reached). Was proposed to leave as it is: kept,
   to be built (see "Decided"); the trip as it stands needs the foyer, the stalls, the stage and the gods.
+- **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
 ### MAP32 "Double Shift"
@@ -130,26 +136,24 @@ own; no board was promised.
 
 ### MAP33 "Third Person"
 
-- **A: a go 1 too fast for go 2 to win R in time ends in the gantry paradox**, and the answer today is to begin
-  the level again. Plan: a "forget every go" lever at the start of each part (the three goes lab has Begin anew
-  for a fight: the same for the map), or the gantry's gate held shut until R is won in any go; the second is
-  smaller and is tried first in THIRD MODE 10.
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
 One item at a time, each a task of its own, struck above when it is merged.
 
-1. **A, the holes**: MAP33's gate, the automap of 21 to 25. (MAP18's secret, "the quick shutter", and MAP32's,
-   "the glass shows later", were built 2026-11-30.)
+1. **A, the holes**: all built 2026-11-30 (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
+   later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version.
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
-   second half in after (last of the B items: the automap's mend and the cut theatre rooms touch the same map).
+   second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
+   did too, is built).
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
-   MAP33's Pair behind bars. Where a map has a B item still open, its C items are built with it, as one version.
+   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (one task for all five). Where a map has a B
+   item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 
@@ -15666,6 +15670,8 @@ monster it sees, spending real ammunition so the record sees it):
 
 ## MAP33: the last hall with the four rules (built 2026-11-25)
 
+(Since 2026-11-30 MAP33 has only two of the four, the waves and the share: the levers (the steam with its strip and vents, the breaker), the stagger and the floor squares are taken out again; see "MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)" at the end.)
+
 > Vadim, 2026-11-24, about the last fight: "any other ideas how 3 copies can help each other there, not just fighting 3 times the same fight? ... Shouldn't be as direct as we had in map32, but still something that could improve feeling of cooperation there?" And on the four ideas: "Ok all options for fight cooperation sounds interesting. Let's try all, and if something not quite working we can remove later."
 
 The four rules of "The last fight lab: four ways the selves help each other"
@@ -17260,7 +17266,7 @@ II's map of that name, as 1 to 20 do ("The Doom door lab": the renaming is
 a decision for the classic levels, not taken here).
 
 **Left out of the first version**: the automap (both copies are on it, side
-by side); a plain door left hanging then and found now; water through a
+by side; mended 2026-11-30: one time on the automap); a plain door left hanging then and found now; water through a
 hung door between the times; Ajar's own company; the apparatus; fights
 tuned by play.
 
@@ -17521,7 +17527,7 @@ a player who sets the beam to B or C before taking BLUE and comes back
 (the solver says nothing is lost; MODE=1 walks one order); the belt
 stopped again with the player on the heap (the lab's MODE=3 tries a
 rising heap only); a saved game across the times; the automap (both copies
-side by side, as the design leaves it).
+side by side, as the design leaves it; mended 2026-11-30: one time on the automap).
 
 ## The joined maps lab (built 2026-11-26)
 
@@ -20224,7 +20230,7 @@ music by ear (the runs are `-nosound`); the day sky, the livery and the
 plates on the real machine (GLES) beyond the MODE=3 views; a player who
 goes now with YELLOW (the depot now, the cache) or hangs the clocked door in
 101 or 104 first; a saved game across the times; the automap (both copies
-side by side).
+side by side; mended 2026-11-30: one time on the automap).
 
 ## MAP22: nothing is nailed up then; the route board; the museum's door (mended 2026-11-27)
 
@@ -27676,6 +27682,10 @@ states). The other lines of the leak hold as they were, but for the machine hall
 
 (Superseded in part the same day, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: the machine hall's lock is gone, and the key on the crew's toolbox is
 the machine desk's second key, "The machine's second key."; the key board's empty hook stays.)
+(Superseded in part the same day, "MAP25: the arrivals gate (2026-11-30)", at the end: portal B's end in the east wall
+is the room's arrivals gate, for every site, one way by a dark pane with no sill and no masks over it (AJ6QEB gone);
+portal B is no doorway of the door code any more but a line portal of the office's end alone.)
+
 Vadim, 2026-11-30: the travel to the theatre should look organic, and the town of parts 1 and 2 was the Institute's
 field trial. So the bare goods lobby beyond the porter's turnstile becomes the Institute's **field trials room**: a
 row of test doorways, one for each site of the town, each known only by a small picture over it; the theatre's alone
@@ -27777,7 +27787,551 @@ had in the booth alone) ... the shortest trip 9 moves"; the budget and monster l
 - Not done: no humming sound at the lit doorway (the game has no ambient sound to give it); the leaves' tags and the
   plates are pictures only, as asked.
 
+## MAP33: the gantry's time lock (built 2026-11-30)
+
+The A item of MAP33 in "Owed": a go 1 played fast leaves go 2 too little time to win the turbine hall R before its
+first self comes onto the gantry (AjarThirdWatch), and then the only answer was to begin the level again. Decided on
+Fable, built on Opus in the task `map33-gate`.
+
+**The rule** (the engine's, `common.zs`; third.zs's head, A COMMON PLACE rule 2). A common place's way on
+(AjarThirdWay, 20175) may have a time: args[2], the seconds of its go before which it does not open (0: none, all as
+before). In the way's own go it opens at the first tic its group is dead and the go's clock is at that time or past
+it. The group's own tic is kept as before (`cmDone`: what kills the group's leftovers in the later goes does not
+move); the tic the way really opened is kept apart (`cmOpen`), and in every later go the shutter is shut until that
+tic and open after, also when winding on. In the goes before the way's it is open, as before.
+- The player is told. While the time is not reached, a line under the clock with the timetable's: "your way on opens
+  m:ss", or the map's own words from LANGUAGE (`<MAPNAME>_WAY<k>`, as `<MAPNAME>_GO<k>`; MAP33: "the gantry opens
+  7:00"). The group dead before the time: "Nothing of them lives. Your way on from the yard opens at 7:00: the plate
+  on the wall winds the clock on." (once). Opened by the time: "It is 7:00: your way on from the yard is open."
+- Winding on (AjarThirdWind): besides two seconds before an earlier self's next step onto its plate (from go 2), the
+  time less two seconds is a target too once the way's group is dead and the time is more than two seconds ahead,
+  in any go (so in go 1 too); the earliest target wins, and the line says which ("... two seconds before your way
+  on from the yard opens."). With the group still alive it refuses and says when the way opens. Winding in go 1 is
+  ThirdWindTo as it was: the player's record is pale over the stretch, the halls recorded in go 1 (1 and 4) get
+  their empty tics, and in go 2 the first self is not in the yard's fight over that stretch (not shootable, no
+  monster's first target) and is again after it. The last hall's refusal (`LastNoWind`) takes the target it is
+  given. The hint near a wind plate (ThirdWindHint) is not changed: the line at the group's death says it already.
+- The plate by such a way may wear a picture of its own: AjarThirdWind args[0] 1 is AJW4 (`gfx_time.py`: the two
+  arrowheads on to a shutter in its frame, half up); every other wind plate stays AJW3.
+
+**MAP33.** Way 1, the shutter at the gantry's west mouth, has `GANTRY_NOT_BEFORE = 420` (7:00; `map_station.py`):
+the least time go 2 is given to win R. **A guess, not tuned by play.** Ways 2 and 3 have none. The wind plate (AJW4)
+is on the terrace's east wall at (5038, 3208), facing west, 56 south of the shutter, reached from the terrace (part
+1's level, after group 1's fight). The generator asserts the way's time, the others' none, and the plate on the
+terrace's sector, on its east wall, 48 or more clear of the shutter and within 160 of its middle. Language:
+`MAP33_WAY1` in `src/language.txt`.
+
+**Tests.**
+- The lab first: `MAP=YARD MODE=4 TIMEOUT=300` (new, `tools/smoke_YARD_4.cfg`; the lab map has a plate with AJW4 on
+  the north ledge's north wall, and way 1 has no time: the mode gives it 40 seconds by script). Go 1 onto the ledge
+  at once (group 1 at 260): the line "your way on opens 0:40" and the plate's picture at the start; USE on the plate
+  at 265 refused ("opens at 0:40, once nothing of them lives"); the group dead at 621, the way shut, the line said
+  once; USE (by script) winds from 667 to 1330, the record pale over it; the way open at 1400, said; 734 tics looked
+  at with the way shut and the line up, none bad. Go 2 in box 2: the way shut until 1400 and open from it, the first
+  self pale and not in the fight at its stretch, there after it, through the way at 1438. **32 of 32.**
+- `MAP=MAP33 MODE=6 TIMEOUT=300` (new, `tools/smoke_MAP33_6.cfg`), the map's own 420 seconds: go 1 as mode 1 to the
+  yard (group 1 at 1207, dead at 1302: "opens at 7:00" said once, way 1 shut and the line up for 1767 tics looked at,
+  none bad; the plate's refusal at 1212); before the plate, the cfg's real USE at t 1700: the clock from 1700 to
+  14630 (6:58), the record pale over it, halls 1 and 4 recorded to 14631; way 1 open at 14700, the gantry at 14724,
+  plate 1 and the time door as mode 2's go 1. Go 2 in box 2: R won by script at 49; wound on to 3000, 6000, 9000,
+  12000, 14000, 14600 (the first self pale, not in the fight, not shootable, way 1 shut) and 14690 (not pale, in
+  the fight, shootable, way 1 shut); shut at 14699, open at 14700; the first self onto the gantry at 14724, no
+  paradox. **65 of 65.**
+- Modes 1 to 5 give way 1 60 seconds by script at the start (M33_TEST_GATE; go 1 waits for M33_GANTRY, 2100,
+  anyway), so the rule is in them: group 1 dead at about 1300, the way open at 2100. The yard's checks (yardtest.zs
+  and map33.zs) look at the tic the way opened, not the group's. `MODE=1 TIMEOUT=500` (with saves) **335 of 335**, levelExited (main's build before the change: 337 of 337; the two fewer are the workshop's snapshots, `workshopAsItWas` and `workshopRealUnseen`, taken every 60 tics of go 2's workshop fight, whose length is not the same twice: 204 tics then, 213 now);
+  `MODE=2` **46 of 46** (main's: 46 of 46; the paradox at 2109, the first self onto the gantry at 1:00); `MODE=3 TIMEOUT=600` **351 of 351**, levelExited; `MODE=4 TIMEOUT=450` **156 of 156** (`loadedStandSave`, `goThreeAfterLoad`); `MODE=5` (the tour) 51 views.
+- Not broken: `MAP=YARD MODE=1` 47 of 47, `MODE=2` 50 of 50, `MODE=3` 50 of 50 (TIMEOUT=420); `MAP=THIRD MODE=3` 53 of 53, `MODE=7` 58 of 58; `MAP=LAST MODE=1 TIMEOUT=320` (with saves) 108 of 108.
+- `map_station.py`'s asserts; `tools/mapcheck.py map_station` and `map_yard`, `tools/thingcheck.py`,
+  `tools/itemcheck.py` (both maps): 0 problems.
+
+**What it does not mend.** A go 2 slower than the later of 7:00 and its first self's own time onto the gantry still
+meets the gantry paradox, and that loads go 2's start; nothing forgets go 1 but beginning the level again.
+
 **Not played by hand.**
+
+## One time on the automap (built 2026-11-30)
+
+The A item of MAP21 in "Owed": both times lay side by side on the automap and gave the trick away, in 21 to 25 and
+in the labs. Decided on Fable (hide the copy the player is not in, flipped as the player crosses, no flag in the
+generators), built on Opus in the task `automap-times`.
+
+**The rule** (`then.zs`, AjarThenHandler: MapTimes, ShowTime, FollowMap; its head says it too). The automap draws
+only the time the player stands in. At the handler's first tic every line gets its time (TimeOf its two ends) and
+every sector its time (TimeOf the ends of all its lines). Whenever the time of the player (`players[consoleplayer]`)
+is not the time shown, and at the first tic, and at the first tic after a saved game is loaded, the lines of every
+other time get ML_DONTDRAW and those of the player's time lose it; the sectors likewise get and lose SECMF_HIDDEN,
+which keeps their floors off the textured automap (`am_textured`). Left alone, always: a line or sector already
+hidden at the first tic (a map's own hidden lines stay hidden), and one whose ends lie at two times (none in any
+map: 0 lines and 0 sectors across times in the labs and in 21 to 25). ML_MAPPED is never touched, so what the
+player has seen of a copy is on the map again when they come back to it. A map marker (MapMarker, args[0] 0)
+standing at another time is made dormant meanwhile and woken when its time is shown (none of the maps has one).
+It is on for any level with an AjarThen thing; nothing in the generators (`ajarthen.py`'s docstring says so). The
+state is plain arrays in the handler and the flags themselves are the level's, so a saved game keeps both.
+
+**Engine facts** (GZDoom 4.12.2's `src/am_map.cpp`, the release's own source; its `zscript/` in gzdoom.pk3 for what
+ZScript may set):
+- The automap reads `Line.flags` and `Sector.MoreFlags` at every frame it draws, so a change shows at once with the
+  map open: the shots below were taken with the map open all through, the player moved between the times under it.
+- iddt (`am_cheat` 1 to 3) draws ML_DONTDRAW lines anyway; so does `am_showalllines` when set by hand (a cheat
+  cvar, off by default). The computer map (`level.allmap`, used for the shots) does not.
+- The textured automap draws a subsector seen once (SSECMF_DRAWN, not reachable from ZScript) unless its sector
+  has SECMF_HIDDEN; `Sector.MoreFlags` is writable from ZScript, so the floors go with the lines. Seen in the THEN
+  lab's textured shots: both copies had been seen, only the player's time has floors.
+- Things are drawn without cheats only so: keys, every key not yet taken wherever it lies, with
+  `am_showkeys_always` (off by default) or on a skill with EasyKey (none of Ajar's four); map markers, wherever
+  they stand (args[1] 0) or once their subsector is seen (args[1] 1). `am_showkeys` alone draws keys only with
+  iddt's things or the computer map with the scanner. So with `am_showkeys_always` on, a key at the other time is
+  drawn out in the void (seen: the THEN lab with `EXTRA="+set am_showkeys_always 1"`, a blue key THEN drawn above
+  NOW's copy). No clean mend: the engine asks nothing of a key but MF_SPECIAL, which is pickup's and ShowHidden's
+  (`then.zs`). Left open: "Owed", MAP21 to MAP25, "keys on the automap at the other time".
+- The hung doors are line portals of the teleport kind (Line_SetPortal type 1), which make no portal groups;
+  `am_portaloverlay` draws only other groups of linked portals, so nothing of the other copy is drawn through a
+  hung door. What the player sees of the other copy through a hung door is mapped (ML_MAPPED, 13 THEN lines in the
+  THEN lab's check) and stays undrawn until the player is there.
+
+**MAP25's other places.** TimeOf puts the theatre (MAP03 at x 9520..12032) THEN, east of THEN's Institute: standing in
+it the automap is THEN's copy and the theatre, and NOW's copy is not drawn; standing NOW the theatre is not drawn.
+The machine hall is built at both times, NOW at (1152, 1728) and THEN at (7296, 1728): each is drawn with its own
+copy. Entryway (the joined Doom II MAP01, NOW) is NOW and drawn with NOW's copy; its 7 lines that Doom hides itself
+stay hidden. Nothing in MAP25 lies across the two times.
+
+**Tests** (each with a shot of the automap per time; the cfgs set `am_followplayer 0`, open the map with the player
+at the middle and zoom out, then the script moves the player):
+- `MAP=THEN MODE=8` (new, `thentest.zs`, `tools/smoke_THEN_8.cfg`): a line NOW and one THEN hidden by the test
+  before the handler's first tic (WorldLoaded) stay hidden through both turns; at the start NOW 213 of 214 lines
+  drawable and none of THEN's 182; NOW looking through the clocked door in 101: THEN lines mapped, none drawable;
+  through the door THEN: THEN 181 of 182, NOW none; back NOW: as at the start; the shots NOW, THEN, and textured
+  NOW and THEN, each one copy and its map marker; a save THEN, the player put NOW, the save loaded: THEN only,
+  set again at the first tic after the load. **21 of 21.** (Before the re-setting after a load was written, the
+  same load gave THEN only too: the flags are saved with the level.)
+- `MAP=BEFORE MODE=10` (new, `beforetest.zs`, `tools/smoke_BEFORE_10.cfg`): three times, a line hidden at each kept
+  hidden; NOW, through the clocked door THEN, through the ten-year door BEFORE, and back the same way, each time
+  only its own lines (NOW 340 of 341, THEN 311 of 312, BEFORE 303 of 304) and sectors; shots NOW, THEN, BEFORE and
+  BEFORE textured. **18 of 18.**
+- `MODE=40` on MAP21 to MAP25 (new, `thenmap.zs`: AjarThenMapCheck, in the gameinfo's handlers, does nothing
+  unless `ajar_autotest` is 40 and the level has an AjarThen thing; `tools/smoke_MAPnn_40.cfg`; no map's own file
+  changed): at the start only the player's time, the player put at the same spot at each other time and back,
+  each time only that time; one shot per time (MAP25 one more in the theatre). MAP21 5 of 5 (NOW 1400 lines,
+  THEN 1410); MAP22 5 of 5 (it starts THEN: THEN 2711, NOW 1816); MAP23 5 of 5 (391, 369); MAP24 7 of 7 (382, 204,
+  179); MAP25 6 of 6 (NOW 3845 of 3852, the 7 Entryway's own; THEN 3578). No map hides a sector itself.
+- Not broken (MODE=1; TIMEOUT=900 for the maps), 0 failed each: THEN 45 checks, BEFORE 42, MAP21 89 and
+  levelExited, MAP22 105 and levelExited, MAP23 63 and levelExited, MAP24 57 and levelExited, MAP25 67 and
+  levelExited.
+- The full build, no ZScript warning.
+
+**Not played by hand.**
+
+## MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)
+
+> Vadim, 2026-11-30: "This all something complicated. Let's remove steam and squares." On the breaker: "How that 5
+> seconds can be useful at all?" On the stagger: "If they cannot be harmed, what the point for me to defend it?" ...
+> "Ok let's remove it too".
+
+Of the four rules of "MAP33: the last hall with the four rules (built 2026-11-25)" MAP33's switchgear hall keeps two:
+**the waves** and **the share**, both exactly as they were (every guard in its place, with its skill and its wave:
+wave 1 at the alarm 12, wave 2 at plate 2 6, wave 3 on the floor in go 3 7, on skill 3; the invulnerability sphere's
+three copies, one on each stand). The stands, the plates, the time doors, the exit door and the way out, and
+everything outside the last hall are as before. Decided on Fable, built on Opus in the task `map33-no-steam`.
+
+**Taken out** (`tools/map_station.py`, the last hall's section and its asserts):
+- the floor squares: the 64 x 64 lit patches under wave 2's walking guards (green) and wave 3's (red);
+- the steam: the pale blue strip before the exit door, its six vents and lever 1, the steam valve on stand 1;
+- the breaker: lever 2 on stand 2's north wall. The hall has no levers and no vents;
+- the stagger: `ajarthird.last(..., stagger=60)` is now without it (args[4] 0, the engine's "never").
+The hall's floor is one plain floor round its islands (pedestals, cabinets, stand 3's steps). The asserts about the
+patches, the strip, the vents and the levers went; those of the waves and the share stay. `tools/power33.py` lost
+its rule for the patches' and the strip's lit floors (nothing else had them). The engine (`last.zs`, `third.zs`,
+`lasttest.zs`, `tools/ajarthird.py`) is not changed: **the lab LAST still has all four rules**, and THIRD is as it
+was; a rule leaves a map by its things.
+
+**The tests** (`src/zscript/map33.zs`): `Extras33` runs only lasttest.zs's `WaveChecks`, `ShareChecks` and
+`StaggerCount` (its `LeverChecks`, `SteamTest` and `BreakerTest` want LAST's two levers); `M33_VALVE` and
+`M33_BREAK` went, and with them the valve refused before the alarm on stand 1, the valve at the alarm + 585, the
+breaker at + 595 and `steamHurtsWaveThree` with its info line. `lastHallRules` wants `levers 0, vents 0, stagger 0`;
+`timetableLines` no lever line; `staggerSaidOnce2..3` became `noStagger2..3` (no self staggered, the line never
+said). The views are kept (51 in mode 3), re-captioned where they named the valve, the breaker, the patches or the
+strip; the one at the alarm + 685 from stand 1 is now "its east half, toward the exit door". Go 1 still walks to the
+sphere at + 900. `tools/smoke_MAP33_3.cfg` rebuilt from this run's log (eight of its shots had drifted before their
+views: views 31 to 34 and 46 to 49, by 12 to 26 tics; go 2's and go 3's fights before them, not this change).
+
+**Results** (the worktree, the final state; main's package of 2832634 run the same day for the counts):
+- `./build.sh`: built, exit 0; the last hall's guards as before (skill 1 9, 2 18, 3 25, 4 28; hp 2970 / 6110 /
+  8280 / 10080). `tools/mapcheck.py map_station`: 2526 sectors, 766 things, 288 monsters, 3 secret sectors, 0
+  problems; `map_yard` 0 problems; `thingcheck.py`, `itemcheck.py` (both maps): 0 problems.
+- `power33_compare.py build/plain.pk3 build/look.pk3` (AJAR_POWER=0 / AJAR_DETAIL=0): all the same (695 things,
+  572 sectors, 16 lines with specials, 2395 lines joined; 55 other maps byte for byte). `detail33_compare.py
+  build/look.pk3 build/ajar.pk3`: nothing that plays moved (695 things and 71 sprites; on the grid of 16 83224
+  points: 75974 the same, 6252 under a lower ceiling, 531 under a raised sky, 375 in a heap's tier, 92 on the ring).
+- `MAP=MAP33 MODE=1 TIMEOUT=500` (with saves): **324 of 324**, levelExited (main the same day: 342 of 342; the 18
+  fewer are leverRefusedBeforeAlarm, leverWorks, leverOnce, steamOnStripOnly, steamStops, leversInTimetable2..3,
+  leversAtAlarm1..3, leverBySelf2_1, leverBySelf3_1, leverBySelf3_2, breakerWorks, stunnedCanBeKilled,
+  breakerHolds, actAgainAfterStun, steamHurtsWaveThree; staggerSaidOnce2..3 are noStagger2..3). Wave 3 came at
+  the alarm + 608 at full strength and unheld; the script's third self crossed among it (god mode, not firing) and
+  went through the exit door; no self staggered.
+- `MODE=2` **49 of 49** (main 49); `MODE=3 TIMEOUT=1500` **337 of 337**, levelExited, 51 views (main 351: the same
+  16 less those of steamOnStripOnly and steamStops, which mode 3 does not run, and 2 more of R's snapshots, a
+  longer fight); `MODE=4` **172 of 172** (main 183: 11 lever and steam checks); `MODE=5` the tour, 51 views;
+  `MODE=6` **64 of 64** (main 65: leverRefusedBeforeAlarm).
+- The labs: `MAP=LAST MODE=1` (with saves) **108 of 108**; `MAP=THIRD MODE=3` **53 of 53**; `MODE=7` **57 of 57**
+  twice (main's package the same day 58: `shuttersAsGoTwoWon`, at R's win + 13 in go 3, is not reached when the
+  script winds the clock on before it; R won at 326 here, 324 there. THIRD is not changed by this task).
+
+**Not played by hand.** Not known: whether the last fight is now too hard without the steam and the breaker (wave 3
+comes whole before the exit door; the script's third self is in god mode), or too plain.
+
+## The fourth secret level: the paradox department (2026-11-30, outline; nothing built)
+
+**Vadim** (2026-11-30): "I'd like to check if we can find enough ideas for the forth secret level. If we find and
+decide to build it - secret exit could be in map 26 or 27. So I'd like it to be full of time paradoxes and
+experimets, much like start and end of map32, but maybe mixed with fight (or maybe not, not sure). Also I like idea
+used in map25 where we change now by changing past. Anything based on that maybe? So we get time door, that moving
+us to the past and we can change something there to change the level. Any other ideas? Moving to future I guess
+cannot give any ideas? Or can it?", and: "Again something that several copies need to do together? More puzzles?"
+To the list below: "Yes, let's try it then", and "Also agreed to keep it mostly puzzles".
+
+Everything below is Claude's (Fable). **Nothing is built and the engine has not been asked.** No map number, name
+or place yet (the next free secret number is 34; "On Credit" and "Borrowed Time" are candidates for the name).
+
+**The one idea.** The secret maps have copies of the player (short time: goes, 31 to 33); 21 to 25 have THEN and
+NOW (long time: causes). No level has both in one room. This one does: rooms in a row as MAP32's, each a room of
+goes built twice (THEN and NOW), each a classic paradox made playable. It is the only place where the two kinds
+of time meet, which keeps the rule of 2026-11-23 (copies stay in the secret maps).
+
+**Decided with Vadim**: mostly puzzles; at most one fight, at the end, and of the prepared kind (6 below).
+
+**The rooms** (order and number loose):
+1. **Shoot the past** (the opening, no copies): a shot through the clocked doorway hits a target THEN and the
+   room changes round the player who fired. The THEN lab has the target; no map has used it as a sight.
+2. **The timetable is yours.** An earlier self works the past while the player stands in the present: go 1 walks
+   THEN and throws levers on its clock, go 2 walks NOW while bridges and gates come and go by that timetable.
+3. **Burn the bridge after yourself, not before.** A cause THEN takes away the way an earlier self still has to
+   walk NOW. Thrown before that self has passed: a paradox, the universe ends. After: the solution.
+4. **A go on credit.** A gate whose plate lies beyond it. It opens for the player with nobody on the plate, and
+   the moments it stood open are owed: in a later go somebody must stand on the plate at those moments, or the
+   universe ends. MAP32's room 1 turned round (there: hold first, walk after). The player is inside only because
+   they will have let themselves in.
+5. **The case is a door.** MAP32's glass cases show the room "later". Here the later room is walked into, and a
+   door or key that hangs there is taken, brought back and owed: by the room's end it must hang where it was
+   found. The thing was never made by anybody ("the future as a contract", which MAP32's secret dropped). MAP25's
+   loans and MAP24's old doors are its machinery (a door hung THEN is an old door NOW; here the old door comes
+   first). Its own lab, after the first.
+6. **The fight prepared forty years ahead** (the end, if a fight is wanted): an arena that cannot be won NOW;
+   THEN the player decides which doors stood open, so who is there and what cover stands (MAP25's leak).
+Held back: "wait them out" (shut them in, step forward, bones: close to MAP23); a room where time runs slower (a
+copy inside holds a three-second plate for twelve; the engine never asked).
+
+**The secret way out** of MAP26 or MAP27 (both "after"): room 5 in small, a door found hanging that the player
+has yet to hang. Not designed.
+
+### The paradox lab: what it has to show (2026-11-30, Claude on Fable; to be built)
+
+Map PDOX ("Ajar: the paradox lab"), `MAP=PDOX ./run.sh`; tools/map_pdox.py on `ajarthen.Times` and `ajartime`,
+src/zscript/pdox.zs, tests src/zscript/pdoxtest.zs. An engine and rules lab: plain colours, no look, no monsters.
+Two rooms of goes in a row, each with its own box and plate that forgets, as MAP32's.
+
+**New rules** (each to be shown by a test):
+- **A room of goes may lie in two times.** Its zones cover the hall NOW and the hall THEN; one clock, one box;
+  an earlier self is played wherever it was, THEN or NOW, and seen through the clocked doorway; touching it is the
+  paradox at either time.
+- **Causes are put back and done again, as doors are.** At the start of every go each cause of the room is at the
+  setting it had when the room was first entered, and NOW's sectors with it, at once. Each go writes down what
+  the player did to a cause's lever (the tic, the setting found, the setting made). An earlier self does it again
+  at its tic if the cause is then at the setting it found; if not, it mimes it and does nothing more to that cause
+  in this go. The plate that forgets forgets these too.
+- **An earlier self where it could not have walked ends the universe.** While its record runs: the floor under it
+  is more than 24 off the height it stood at, or the sector has no room for it. (MAP33's watch is the precedent.)
+- **Credit.** A credit gate (a shutter with a plate) opens to the player who comes up to it with its plate not
+  pressed, and shuts behind them; the tics it stood open so are the debt, kept with the room's goes. In every
+  later go the plate must be pressed at each of those tics (by the player or an earlier self); the first tic it is
+  not, the universe ends. The room's way on stays shut in a go until that go has paid every debt (the owed tics
+  are past and were covered); the go that ran up the debt can never leave by it. The plate that forgets forgets
+  debts.
+
+**Room 1, the bridge and the gate** (rooms 2 and 3 of the outline). NOW: a near side, a trench (96 deep, 320
+wide: not run across) with a bridge P, the far side, and a gate G in its far wall, the way on behind G. THEN:
+the same hall, whole, with the cause's lever. One cause: setting 0, P up and G shut; setting 1, P down and G
+open. A fixed clocked doorway on the near side (the clocked door hung from the start in a frame that takes no
+other and gives it up to nobody). Time doors: near side NOW, far side NOW, and THEN; the box on the near side.
+One body cannot: over P the lever is out of reach, and at the lever P is gone. Two goes: go 1 goes THEN, throws
+the lever at a moment of its choosing and leaves by the time door; go 2 crosses P before that moment and waits at
+G. The paradox: go 1 crosses P and leaves by the far time door; go 2 throws the lever before that self has
+crossed.
+
+**Room 2, on credit** (room 4 of the outline; NOW only). A near side, the credit gate, the far side with the
+gate's plate (256 or more from the gate), the box and its time door, and the way on. A time door on the near side
+is not needed (the gate always opens). Go 1 walks through on credit and leaves by the time door; go 2 comes out
+of the box, stands on the plate while its earlier self comes through, then leaves by the way on. The paradoxes
+and refusals: go 2 off the plate at the owed moment; go 1 at the way on (shut).
+
+**Not in this lab**: room 5 (its own lab: old doors and goes together), the clocked door carried by an earlier
+self, shots of an earlier self at a target, the timetable's drawing of what causes will do, any look.
+
+## The paradox lab (built 2026-11-30)
+
+Built by a worker on Opus from "The paradox lab: what it has to show" above, in branch `paradox-lab`. Map PDOX
+("Ajar: the paradox lab"), `MAP=PDOX ./run.sh`. Files: tools/map_pdox.py (the map), src/zscript/pdox.zs (the
+rules), src/zscript/pdoxtest.zs (the tests), tools/smoke_PDOX_1/3/4/5/6/7/8.cfg. Hooks elsewhere: five one-line
+calls in plate.zs (BeginGoes, GoesTick, NextGo, Anew, EndGoes) and one virtual in shut.zs. Nothing in then.zs,
+goes.zs, time.zs or paradox.zs was changed. Every new rule runs only in a room that has an AjarPdoxRoom thing, so
+the other maps and labs do not see it (the regression runs below).
+
+### The map as built
+
+THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look, no monsters.
+
+- **Room 1, the bridge and the gate** (room of goes 1, box 1). Near side N (0,0)-(512,512), where the player
+  starts at (256,64) facing north. Then the trench, 96 deep, from y 512 to 832, 320 wide on each side of the
+  bridge P (192..320 wide, sector tag 11: floor 0 in setting 0, -96 in setting 1). Then the far side F
+  (0,832)-(512,1152), and in its north wall the gate G (224..288 by 1152..1168, tag 11: shut in setting 0, open
+  128 in setting 1). Behind G a passage (192..320, y 1168..1296) that ends in a 64 drop into room 2: the drop is
+  how room 1 is left, one way only. THEN: the same three spaces whole (no trench, no gate), with the cause's
+  lever on F's north wall at x 384..448: live THEN, dead NOW. The cause is AjarPdoxCause tid 31 (thing 20260,
+  args 2, 11).
+- **The fixed clocked doorway**: frame 101 on N's east wall (512, 192..256), its twin 121 THEN. The clocked
+  door is hung there from the start, both leaves, nailed by the room thing (AjarPdoxRoom 20261 at (64,64), args
+  room 1 and frame 101). Walking east into it comes out THEN walking west, as the other clocked doors.
+- **Room 1's time doors** (lines 3000+100k+j): j1 N's west wall, j2 F's west wall, j3 THEN (west wall, y
+  4736..4800), j4 in the west trench at its floor (-96). The box (-400,160)-(-208,352), its door on its east
+  side, the plate that forgets at its west end. Zones: (-80,-16)-(592,1296) NOW and (-80,4080)-(592,5272) THEN.
+- **Room 2, on credit** (room of goes 2, floor -64, NOW only). Near side A2 (128,1296)-(704,1488), under the
+  drop. The credit gate C at x 704 (y 1360..1424), AjarCreditGate 20262, sector tag 601, worked from A2. The far
+  side B2 (720,1232)-(1360,1552) with C's plate at (1232,1296) (528 from C). The way on W at x 1376, AjarCreditWay
+  20263, tag 602. The time door on B2's south wall (1008..1072, 1232) and the box below it
+  (944,880)-(1136,1072). Room thing AjarPdoxRoom at (1300,1500), args room 2, gate 601, way 602. Behind W the
+  exit (special 243 at x 1504).
+- Every region reaches a time door on foot (ajartime.on_foot and covers asserted in the generator): room 1 from
+  N, the trench, F, THEN and the passage (by the drop, out of the room); room 2 from A2 (C always opens to it)
+  and B2.
+
+### The rules as built (src/zscript/pdox.zs)
+
+- **A room in two times**: nothing new was needed. The zones cover both halls; the room's one box and clock run
+  as MAP32's; an earlier self is played where it was, THEN or NOW, and is seen through the fixed doorway (the
+  walk-through checks it with a line trace through the portal). Touching it THEN is the paradox, by paradox.zs.
+- **Causes put back and done again** (AjarTimeHandler.PdoxBegin, PdoxPutBack, PdoxLeverLog, PdoxGhostLevers):
+  the setting of each cause in the room is noted when the room is first entered; at the start of each go it is
+  put back and its sectors snapped at once. A lever pulled by the player is written in the go's log (tic, tid,
+  setting found, setting made). An earlier self pulls it at its tic if the cause is at the setting it found;
+  otherwise it mimes (nothing happens) and does nothing more to that cause in this go. The plate that forgets
+  wipes the logs with the goes.
+- **Where an earlier self could not have walked** (PdoxWatch): each tic the player's floor height is written into
+  the go's record; while an earlier self's record runs, the floor under it more than 24 off what it stood on, or
+  less than 32 between floor and ceiling there, ends the universe through paradox.zs (EndUniverse, with a line
+  saying why).
+- **Credit** (PdoxCredit, PdoxWayOpen): the credit gate opens to a player who comes up to it, from either side,
+  with its plate not pressed, and stays open while they pass; each tic it is open so is written as owed in the
+  go's log. In every later go, at each owed tic of an earlier go, the plate must be pressed (by the player or an
+  earlier self); the first tic it is not, the universe ends. The way on opens only to a go that owes nothing and
+  whose earlier goes' owed tics are all past (and so were paid). Once the room is won the way on stays open.
+- **The plate that forgets, in a room with a credit gate** (PdoxKeepEntry, PdoxAnew; one call and one line in
+  plate.zs's Anew): it forgets the goes, the throws and the debts as everywhere, and puts the player back where
+  they first came into the room, facing as then, standing still, in go 1, on the near side before the gate. Its
+  line there: "Every go is forgotten, and every debt. Nobody else is here, and you are back where you first came
+  in." Rooms without a credit gate (room 1, every other map) keep it as it was: the player stays in the box. The
+  place is kept when the room begins (BeginGoes), or, if the player comes in in the air (room 1's drop into room
+  2), the first tic they stand in the room; if it is not free at the plate (it always is: no earlier self is
+  left), the player stays in the box with the old line.
+
+### Choices made
+
+- The trench has its own time door at its floor (j4), so falling in is no dead end.
+- "No room" is 32, not the player's 56: the gate G moves over 64 tics and a record a tic off would otherwise end
+  the universe at G's edge.
+- The floor is recorded at the player's centre each tic, and compared there.
+- Credit: "comes up to it" is within 96 of the gate's face, on either side, and no wider than it; it shuts once
+  the player is 96 beyond it (the pass of 48 of the first build went with the one-sided rule).
+- Room 2's near side is reached only by the drop from room 1 (64, not climbed back), so its own time door is not
+  needed and was not built: the one in B2 is reached from A2 through C, which always opens to the near side.
+- The place of first entry into room 2 is where the player lands after the drop, not where they cross into its
+  zone in the air.
+- The fixed clocked doorway is made by nailing both leaves of a clocked door hung in its frame (sprite AJNT, as a
+  nailed clocked door); the frame takes no other door.
+
+### The tests (MAP=PDOX MODE=n tools/smoke.sh)
+
+All on the full build of commit 7b5c105 (one full ./build.sh).
+
+- MODE 1, views (7 shots): room 1 NOW from N, from F back across P, room 1 THEN with the lever, the fixed doorway
+  with THEN through it, NOW with the cause thrown (P down, G open), room 2 from A2 at C, room 2's far side. Looked
+  at; they show what they say.
+- MODE 3, the walk-through: room 1 in two goes (go 1 goes THEN and throws at ot 120; go 2 crosses P before it,
+  sees its earlier self THEN through the doorway, waits at G; the earlier self throws at its tic, G opens), room
+  2 in two goes on credit (go 1 through C with the plate empty, the way on shut to it, out by the time door; go 2
+  stands on the plate through the owed tics, the way on opens, out), the level left. 23 checks, 23 pass.
+- MODE 4, the lever before the self crossed: go 1 walks P, go 2 throws at ot 27, P goes down under go 1's self,
+  the universe ends at ot 44 with "walked here on a floor that is not there now". 2 checks pass.
+- MODE 5, the mimed throw and the plate that forgets: go 1 throws twice (60 and 100), go 2 throws first at 50, go
+  1's self mimes at 60 and does nothing at 100; in go 3 go 2's self throws at 50; the plate that forgets puts the
+  cause back and forgets the throws (room 1: the player stays in the box). 8 checks pass.
+- MODE 6, touching the earlier self THEN: the paradox. 2 checks pass.
+- MODE 7, the far side and a debt not paid: go 2 comes out of the box and up to C from B2: it opens on credit
+  (owed from ot 16), shuts behind once the player has gone, the tics kept as go 2's debt; then go 2 stays off the
+  plate and the universe ends at ot 85, go 1's first owed tic. 3 checks pass.
+- MODE 8, refusals and the hole shut: the way on is shut to the go in debt; go 2 keeps the debt; the plate that
+  forgets puts the player back at (400, 1392), where room 2 was first come into, owing nothing; the way on stands
+  open (nothing owed) but only behind C, and C opens to this go only on credit, which shuts the way on again. Then
+  go 2 stands on the plate through go 1's owed tics and leaves by the time door; go 3 waits off the plate, away
+  from both selves, while go 2's self pays: no paradox, and the way on opens to go 3, which leaves by it. 10 checks, 10 pass.
+
+### The hole, as found and as shut
+
+The first build followed the design as written, and MODE 8 found that room 2 had a way round its debt: its box
+lies beyond C. After go 1 ran up a debt, the plate that forgets forgot the debt and left the player beside the
+box, past C, owing nothing; the way on was open, and the player left with nothing paid. (Requiring a paid debt
+there instead would have been a dead end: the near side cannot be reached again.) Decided on Fable: in a room
+with a credit gate the plate that forgets puts the player back where they first came in (above). MODE 8 now shows
+it shut.
+
+### What reads differently in play than on paper
+
+- Room 2's way on stands open at the start of go 1 (it owes nothing yet) and shuts as soon as the go goes on
+  credit: a player who walks to W first finds it open. Right by the rule; it may read as a way past the puzzle
+  until one sees that C is the only way to W. After the plate that forgets the same holds: W stands open, behind
+  a C that opens only on credit.
+- Coming up to C from the far side opens it as well, and those tics are owed: a player who walks back towards A2
+  to look runs up a debt that a later go must pay on the plate.
+
+### Regression runs (after the last build)
+
+On the full build after the fix (plate.zs's Anew touched): PLATE MODE 3 (33 checks pass), PLATE MODE 4 (6),
+SHUT MODE 3 (21), MAP32 MODE 3 TIMEOUT=300 (79); none failed, no script errors. Before the fix, on the first
+build, also TWOKEY MODE 3 (8), THIRD MODE 3 (53, level left), MAP21 MODE 1 (59), THEN MODE 1 (46), 2 (13),
+3 (18), 4 (16), 5 (17), 6 (views, 1), 7 (16).
+
+### Not tested / not played by hand
+
+- Nothing was played by hand; all is by scripted runs.
+- Two causes in one room, a cause in room 2, a lever pulled NOW (they are dead NOW here).
+- A debt from go 2 paid in go 3 (MODE 8's go 3 pays go 1's debt by go 2's self; MODE 7's far-side debt is not
+  paid, the universe ends before).
+- An earlier self walking through C when the gate is open for it and a later self beside it in the doorway: C is
+  64 wide, two bodies do not pass in it without touching, which is the paradox.
+- The "no room" end (the ceiling) has no test of its own; only the floor end is shown.
+- The plate that forgets in room 2 used by the player standing on it (the test uses it from the box at once); the
+  plate that forgets after a death in room 2.
+- The place kept after the drop: MODE 3 comes into room 2 by the drop but never uses its plate that forgets, and
+  MODE 8 comes in standing (put into A2 by the test), so the "first tic they stand" path has no check.
+
+## MAP25: the arrivals gate (2026-11-30)
+
+Vadim, playing the trials room as "the field trials room and the crew's job" built it, of portal B's end in the east
+wall (its own doorway over a sill 64 high, the theatre's masks over it): "why we have this exclusive exit for theatre
+only? Not for other places?" and "decoration is also bad". He chose the fix: **one arrivals gate for all sites**. Task
+`map25-arrivals`, built by a worker on Opus from the Fable session's brief.
+
+**The design.** The row of test doorways is departures. Portal B's end in the east wall (x 848, y -7360..-7296, NOW's
+coordinates; THEN + 6144) becomes the room's **arrivals gate**: where every field site comes home to, not the
+theatre's. No site emblem over it; an indicator of six small lamps instead, one for each site of the row in its order
+and the sites' colours (`gfx_theatre25.SITE_COL`: cell grey, hotel green, theatre red, station blue, museum ochre,
+observatory teal), the theatre's alone lit. No words. One way by a dark pane, no sill: the gate's floor is the room's;
+from the room it shows a pane of dark glass in its opening, which the player cannot walk into and on which USE does
+nothing; from the office in the theatre the doorway is open as before, the trials room seen through it, and walking
+through sets the player down in the trials room in front of the pane, facing into the room. The theatre's end (the
+office's north wall, `PORTAL_B`) stays where it was.
+
+**How the pane is one way** (`tools/map_opendoor_theatre.py`, `arrivals_gate`, `GATE`): portal B is no longer a fixed
+doorway of the door code (`ajarmap.doorway`: no AjarFrame, no AjarDoor thing, nothing the handler links or unlinks).
+It is a line portal of the office's end alone:
+- *The office's end*: as the doorway's far end was (`ajarmap.recess(..., arch="far")`: its 16 deep opening and the stub
+  behind the portal line), the portal line (id 252) with `Line_SetPortal(152, 0, 1, 1)` (a teleporter portal, aligned
+  to the floor) authored in the map and never touched at run time (the handler empties only frames', far sides' and
+  stray places' lines), with no middle texture (the blank face the handler used to clear).
+- *The gate*: its mouth is the room's east wall line at x 848 (id 152, `GATE_ID`), a plain two-sided line: no portal of
+  its own, no special, not blocking; the wall over it is its upper texture. Behind it an opening `GATE_DEEP` (24) deep,
+  96 high, and at its back (x 872) a one-sided wall whose texture is the pane. A line portal acts for its front side
+  only and a portal's target need not lead back, so: walked into from the office, the player comes out of line 152's
+  front (into the room, facing west, 180) at the place his crossing maps to, a fraction past the mouth; the view
+  through 252 is the room's from the mouth (the opening and the pane are behind the portal's plane and not drawn). From
+  the room, 152 is just an edge of the floor: the player walks into the opening and stops against the pane (his centre
+  at x 856, the pane 16 further); USE meets a wall with no special (the engine's own grunt, nothing said); shots and
+  sight stop at the wall; nothing of the office shows. The opening is deeper than the player's radius (16) so that one
+  just come out is clear of the pane: only the mouth's line, which blocks nothing, is under him (were the pane on the
+  arrival line, he would come out half inside a blocking line and stick).
+- *Monsters and door senses*: there are none in the theatre or the trials room THEN; and as portal B is no AjarDoor,
+  nothing of the game's door senses (AjarSight.DoorImage, the lodgers, the thieves, the leak's frames) sees it at all,
+  from either side; the engine-level portal code (oddfaces, reach, RoomBeyond, PortalBetween) treats line 252 as any
+  portal and finds no portal at 152. A monster in the office walking into 252 would come out at the gate (the way the
+  door goes); nothing goes back.
+- *Tried first and kept*: nothing else was needed. (Considered and not done: keeping the doorway and unlinking its
+  room end, which leaves the door code believing in a two-way door; a blocking flag or a 3D middle texture on the
+  arrival line, which would hold the arriving player.)
+
+**The look: the plain service gate, look 3, chosen by Vadim on 2026-11-30** from a board of three (with the build
+before as "0": https://claude.ai/artifact/Htpn4QTcbdW3jydaQqSnft). A steel frame 8 a side (`GATE_JAMB`), the lintel
+16, the opening lined with steel, the six lamps as studs along the lintel; beside it (north, `PLATE_AT`) an enamel
+plate with an arrow coming out of a doorway, into the room. Nothing else. (The pane sits 24 into the wall, not flush:
+the arrival needs the depth.) Art in `tools/gfx_theatre25.py`, `arrivals`: the pane AJ6QGP (in a steel frame with
+screws), the opening's sides AJ6QGW and flats AJ6QGC (steel sheet), the frame's jambs AJ6QGL/R and the wall over the
+opening AJ6QGO, cut from one picture (`surround`), the plate AJ6QGA.
+
+*The lamps* (`gate_lamp`), redone after the choice, as the board had shown the lit one pink and the dark ones as little
+dark stars: round studs, a dark bezel, the glass 7 across. The theatre's lit in its own red at full strength (the site
+colour scaled up to its brightest channel 255; no white mixed in, a single pixel of reflection), a red glow on the steel
+round it (the steel tinted by the light, not whitened), lit whatever the room's light by a brightmap
+(`brightmaps/aj6qgo.png`, white on the glass, grey on the glow; its GLDEFS entry added to the build's `gldefs.txt`,
+which gfx_works writes before). The five dark ones the same glass in their own colours dimmed by half, with a glint:
+grey, green, blue, ochre and teal plain on the steel, none of them lit. Looked at in view 2 and view 3 (across the
+room: the red a lit point, the others coloured studs).
+
+**The two other looks, removed with the choice** (built and shot for the board only; recorded so they are not built
+again by mistake). Each was only art and scenery round the same gate and pane, behind a switch `AJAR_ARRIVALS`, also
+removed, as everything only they used: the art (`surround1`, `surround2`, `stone`, `chevrons`, `lattice`,
+`counter_side`, `counter_top`, `column`, `iron_plate`, the pane's brass and iron frames), the textures AJ6QGF, AJ6QGX,
+AJ6QGK, AJ6QGT, AJ6QGB, the sprites AJQT N and O (`s_ledger`, `s_bell`; `PROPS` ledger and bell), the map's `RAILS`,
+`CHEVRONS`, `COUNTER`, `COLUMN`, `COUNTER_THINGS`, `LATTICE_AT`, `gate_features` (the rails' footings, the strip, the
+counter and the column as floor features); and MODE=9's walk home is back to its first two legs (it had gone straight
+away from the gate first, for look 1's rails).
+1. *Arrivals bay*: the row's stone surround (AJARCH) made wider (32 a side, the lintel 24) with a brass band across the
+   lintel and down both jambs; the lamps on an enamel board over the opening (the Institute's blue, a white rim), each
+   lamp over its site's small emblem, the board hung from two brass rods; a brass rail each side (the turnstile's rail,
+   AJ6TR) from the wall 96 out into the room (`RAILS`, 112 apart); a worn chevron strip on the floor (`CHEVRONS`,
+   AJ6QGF, x 656..848, 32 wide) pointing away from the gate. The pane in a brass frame.
+2. *Signing-in gate*: the pane behind an iron lattice (a lift gate's folding front, closed: AJ6QGX, a see-through middle
+   texture on a line 8 before the pane, `LATTICE_AT`), a riveted iron front 16 a side with a band of small brass
+   diamonds on its header; beside it (south) a counter against the wall (`COUNTER`, 48 x 64, 40 high: blocked, no
+   step), polished wood with a brass edge and a green leather top, a ledger and a desk bell on it (sprites AJQT N and
+   O, `AjarTrialsProp` frames 13 and 14: pictures, no words); between it and the gate a brass column 16 x 16, 96 high
+   (`COLUMN`, AJ6QGB) with the six lamps down it.
+
+Removed from the doorway before: AJ6QEB (the masks over portal B's end), `LOBBY_B`, `TRIALS_SILL`, `EMBLEM_B`;
+portal B's frame and fixed door things (the level's things 834 to 832).
+
+**The model** (`tools/puzzle25.py`): no change in its logic (portal B, FRONT to TRIALS, one way); its words "its sill"
+for portal B are now "the gate's pane".
+
+**Board shots**: MAP=MAP25 MODE=12 (`theatre25.zs` `GateViews`, `tools/smoke_MAP25_12.cfg`; dispatched by one line in
+`map25.zs`), with `tools/arrivals_shots.sh <name> <pk3> <out>`: five views, monsters off: 1 the gate from the
+turnstile across the room; 2 the gate close, 200 off and a little to one side; 3 the room, the row and the gate in one
+view; 4 from the office in the theatre through portal B into the trials room; 5 just arrived, the pane at one's back,
+into the room. Kept after the choice (one set of views, cheap) for a later look at the gate. Shot for the board for
+the three looks and the build before; the final views of the chosen look from the full build below.
+
+**Tests and results** (the final sources, main merged in up to "one time on the automap" (MAP33's gate, automap-times):
+the full build `AJAR_OUT=build/arrivals.pk3 ./build.sh` ends `built`, the puzzle25 lines as before, the trip's "16
+states ... the shortest trip 9 moves"; every run of that package with its own `ajar-classic.pk3`; all of it run twice,
+before and after the automap's merge, with the same results):
+- MODE=9 (`theatre25.zs` AjarTheatreTrip; the sill's check replaced): on arrival by portal B the player stops where he
+  came out (the walk would carry him on) and is checked there: in the trials room on its floor (z 0), before the pane
+  (x 6991.6, a fraction past the mouth at 6992, y -7328), facing the room (180) (`thPortalBToTheGate`, MODE=1 too, in
+  place of `thPortalBToTheTrialsRoom`); line 252 a portal whose destination is line 152, 152 no portal, no special, not
+  blocking (`thPortalBOneWay`); walked into from the room, the pane stops him in the gate's opening at x 7000, 16 short
+  of it (`thPaneStops`); USE on it says nothing and changes nothing (`thPaneUseNothing`); then home across the room
+  north of the model as before. 51 checks, 0 failed.
+- MODE=1 67/0, levelExited. MODE=2 23/0. MODE=3 20/0. MODE=4 16/0. MODE=8 28/0. MODE=10 27/0, levelExited.
+  MAP=LEAK MODE=1 25/0.
+- MODE=5, the whole tour: its 225 views (450 shots), no script error. MODE=11: the theatre's views 188 to 214 as
+  before (54 shots; the tour's places not changed, `board25_shots.sh`'s counts stand); 202 shows the gate (the red lamp
+  lit), 210 the trials room through portal B from the office; no missing texture, no hall of mirrors.
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2037 sectors, 832 things, 229 monsters, 2
+  secret sectors; the SLOT note).
+- MODE=12's five views looked at: the pane dark glass, nothing of the office in it; the lamps as above; from the office
+  the room as before.
+- Note for shots and tests of MAP25: `build/ajar-classic.pk3` holds a MAP25 of its own (the level with Doom's pieces
+  joined, made by `tools/classic.py` from the same sources) and is loaded after the package, so a test of another
+  build's package must take that build's classic package (`CLASSIC=`), or it plays the last build's map.
+
+**Not played by hand.** MAP25: nothing owed by this task.
 
 ## MAP25: BLUE and the way out behind the machine (2026-11-30)
 

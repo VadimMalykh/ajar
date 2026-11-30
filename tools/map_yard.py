@@ -2,7 +2,7 @@
 each on its own level, open to the sky (PLAN.md, "MAP33: the yard in the
 middle, on three levels, as decided" and "The yard lab"; the engine is
 src/zscript/common.zs with third.zs). MAP=YARD ./run.sh; the tests are
-MAP=YARD MODE=1 to 3 tools/smoke.sh (src/zscript/yardtest.zs).
+MAP=YARD MODE=1 to 4 tools/smoke.sh (src/zscript/yardtest.zs).
 
 THIRD's and LAST's skeleton: the start room S with boxes 2 and 3 looking into
 it, three short parts, each with its supplies at its start (a shotgun, a
@@ -18,7 +18,10 @@ The yard: 768 wide (x 1536..2304) and 1216 long (y 0..1216) of floor at
   192..320). Four octagonal pumps on the floor, 96 high: cover.
 - Part 1 (yellow): the north ledge, 128 deep at 0, along the north rim; in
   from the north at its east end, its way on (a shutter) in the east wall
-  beside it. The ledge is a dead end to the west, with ammunition there.
+  beside it. The ledge is a dead end to the west, with ammunition there. A
+  wind plate with a shutter on it (AJW4) on its north wall west of the
+  entry: for a way that opens by its time (PLAN.md, "MAP33: the gantry's
+  time lock"); the map gives way 1 no time, MODE=4 gives it one by script.
 - Part 3 (red): the south ledge, 128 deep at -64, along the south rim;
   likewise in from the south at its east end, its way on in the east wall.
 - Railings (ajarthird.rim) along both ledges: players stop, shots, sight
@@ -70,6 +73,7 @@ for i, kind in enumerate([2048, 2048, 2046, 2046]):                          # a
     m.thing(1568 + 24 * i, 1312, kind, angle=0)
 ajartime.shutter(m, (YX2, 1232), (YX2, 1328), (1, 0), 0, WAY1, nomonsters=True, color=P1)
 ajarthird.way(m, 2280, 1300, 1, WAY1)
+ajarthird.wind(m, 2120, 1342, 270, face=1)                                  # (MODE=4: way 1's time)
 m.sector(rect(2320, 1232, 2560, 1328), ceil=128, light=190, color=P1)        # to E1
 E1 = m.sector(rect(2560, 1152, 2816, 1408), ceil=192, light=210, color=P1)
 ajarthird.plate(m, 2688, 1280, 1)

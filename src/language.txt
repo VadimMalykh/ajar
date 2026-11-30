@@ -1,9 +1,12 @@
 // What is said at the start of each go of a map played whole in goes
 // (third.zs, ThirdWords: <MAPNAME>_GO<k>, in place of the engine's own first lines).
+// The line under the clock while go k's way on from a common place waits for its time
+// (common.zs, CommonWayLine: <MAPNAME>_WAY<k>, %s the time).
 
 [enu default]
 
 MAP33_GO1 = "Go 1 of 3. The gatehouse of the power station. This go is the first part,\nthe yellow way along the north: the coal yard, the boiler house, the gantry,\nstand 1 over the switchgear hall. Plate 1 there rings the alarm: hold it\n30 seconds in all, and the door with a clock on it opens, into the next part.";
 MAP33_GO2 = "Go 2 of 3. The start again: your first go is setting off behind the glass.\nThis way is the second part, the green one through the middle: the workshop,\nthe turbine hall (win it before your first self is on the gantry), stand 2:\nat the alarm hold plate 2, 15 seconds in all while plate 1 is held.";
 MAP33_GO3 = "Go 3 of 3. The start again: your first two goes are setting off behind the\nglass. This way is the third part, the red one along the south: the\nswitchyard, the pond and its tower, the duct, stand 3. At the alarm its gate\nopens: cross the hall to the exit door, open while both plates are held.";
+MAP33_WAY1 = "the gantry opens %s";
 THIRD_WINDHINT = "Your earlier self is %s away.\nThe plate on the wall winds the clock on.";

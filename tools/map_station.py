@@ -39,7 +39,10 @@ part's group comes when its go first stands on its level, and its way on (the
 gantry's west mouth, the shutter at the head of the east stairs, the one at
 the duct stairs' mouth) opens when the group is dead; in later goes the group
 comes again with its earlier self there firing. Part 2's walkers lie as
-bodies on the floor in go 1.
+bodies on the floor in go 1. The gantry's mouth has a time lock (PLAN.md,
+"MAP33: the gantry's time lock"): in go 1 it opens no sooner than 7:00
+(GANTRY_NOT_BEFORE), and a plate on the terrace's east wall beside it winds
+the clock on to it once group 1 is dead.
 
 The end (the last fight, the engine's last.zs as in the lab LAST,
 tools/map_last.py): the switchgear hall, east of R, sunk to -96, with three
@@ -49,16 +52,14 @@ round the hall, on pedestals, in bays and on the floor among the switchgear
 cabinets. Go 1 holds plate 1 30 seconds in all (its time door opens then), go 2
 plate 2 15 seconds while plate 1 is held, and go 3 crosses the hall from
 stand 3's gate (shut to monsters) to the exit door in the east wall, open while
-both plates are held. The lab's four ways the selves help each other are in
-it (PLAN.md, "MAP33: the last hall with the four rules"): the guards come in
+both plates are held. Two of the lab's four ways the selves help each other
+are in it (PLAN.md, "MAP33: the last hall with the four rules"; the levers,
+the stagger and the floor marks taken out again, "MAP33: the steam, the
+breaker, the stagger and the floor squares removed"): the guards come in
 waves (wave 1 at the alarm: every guard that stands; wave 2 at plate 2's first
-press from the alarm on: the flyers and the knights, on green patches; wave 3
-in go 3 when the third self steps onto the hall's floor: the demons and the
-barons, on red patches before the exit door); one invulnerability sphere for
-the three, a copy on each stand; an earlier self hit by 60 holds its fire for
-three seconds; a steam valve on stand 1 (it blows over the blue strip before
-the exit door) and a breaker on stand 2 (it stuns the hall), each worked once a
-go and again by itself in the later goes.
+press from the alarm on: the flyers and the knights; wave 3 in go 3 when the
+third self steps onto the hall's floor: the demons and the barons, before the
+exit door); one invulnerability sphere for the three, a copy on each stand.
 
 Window halls (third.zs): 1 the coal yard (part 1; its gate opens when it is
 clear), 2 the workshop (part 2; seen from the relay room), 3 the turbine hall
@@ -87,9 +88,8 @@ supplies of each part against its monsters (tools/budget.py), the last hall's
 guards apart; every standing guard in sight of a plate and of the crossing,
 the crossing with cover from each; wave 1 the standing guards, wave 3 east of
 the crossing's middle and 256 or more from the foot of stand 3's steps, the
-patches clear of the islands and the red ones by the door on the strip, the
-strip's floor all within the steam's reach, the share's copies and the levers
-clear of the plates, time doors, wind plates and cases; the yard's levels
+share's copies clear of the plates, time doors, wind plates and cases; the
+yard's levels
 tagged and each its part's, the place closed to monsters, every walking comer
 on the floor's level with room and none within 256 of the west stairs' foot,
 every flyer over the floor with room, every body seen from two of the terrace
@@ -1226,9 +1226,16 @@ m.line((T_DOOR[0], 3568), (T_DOOR[1], 3568), blockmonsters=True)     # (out of t
 TERR_SECS = [m.sector(rect(*T_ENTRY), light=206, color=Y_ROOM, wall="AJBRICK", id=YPLACE, **YSKY),
              m.sector(rect(TERRACE[0], TERRACE[1], TERRACE[2], T_ENTRY[1]), light=206, color=Y_ROOM, wall="AJBRICK", id=L1, **YSKY)]
 LEDGE1_SEC = m.sector(rect(*YLEDGE1), light=206, color=Y_ROOM, wall="AJBRICK", id=L1, **YSKY)
-# part 1's way on: a shutter at the gantry's west mouth (the line no monster of R crosses stays behind it)
+# part 1's way on: a shutter at the gantry's west mouth (the line no monster of R crosses stays behind it).
+# THE GANTRY'S TIME LOCK (PLAN.md, "MAP33: the gantry's time lock"): in go 1 it opens no sooner than
+# GANTRY_NOT_BEFORE seconds into the go, so that go 2 always has at least that long to win R before its first
+# self comes onto the gantry. A guess, not tuned by play. The plate that winds the clock on to two seconds before
+# it is on the terrace's east wall, south of the shutter (AJW4: arrowheads on to a shutter)
+GANTRY_NOT_BEFORE = 420
 ajartime.shutter(m, (5040, 3392), (5040, 3264), (1, 0), G, WAY1, nomonsters=True, color=Y_WAY)
-ajarthird.way(m, 5010, 3330, 1, WAY1)
+ajarthird.way(m, 5010, 3330, 1, WAY1, not_before=GANTRY_NOT_BEFORE)
+WIND1 = (5038, 3208)
+ajarthird.wind(m, *WIND1, 180, face=1)
 # the cache at the ledge's west end: 2 boxes of rockets, a box of shells, a medikit
 items(2046, (4000, 3500), (4000, 3550))
 items(2049, (4050, 3525))
@@ -1675,7 +1682,9 @@ SUPPLY3 = [(2013, 7820, 2288), (2019, 7880, 2288), (17, 7940, 2270), (17, 7940, 
 # THE LAST HALL L: the switchgear hall, where the three goes fight one fight together
 # (third.zs, last.zs; the lab is map LAST). Stand 1 (part 1) on its north side, stand 2
 # (part 2) on its west, stand 3 (part 3) on its south; the exit door in its east wall.
-# With the lab's four rules (last.zs): waves, the share, the stagger, the levers (below).
+# With two of the lab's four rules (last.zs): waves and the share (below). The levers (the steam valve with its
+# strip and vents, the breaker), the stagger and the floor's marks are taken out: PLAN.md, "MAP33: the steam, the
+# breaker, the stagger and the floor squares removed".
 # =====================================================================================
 L_BOX = (7808, 2368, 8960, 3392)
 FL, LCEIL = -96, 384            # its floor (the stands are at the ground) and its ceiling
@@ -1745,50 +1754,21 @@ GUARDS = [(68, *MIDR(PEDESTALS[0]), 135, 0, 1, PEDESTALS[0], 1), (68, *MIDR(PEDE
           (66, 8984, MIDR(BAYS[2])[1], 180, 0, 2, BAYS[2], 1), (66, 8984, MIDR(BAYS[3])[1], 180, 0, 3, BAYS[3], 1),
           (65, MIDR(BAYS[4])[0], 3416, 270, 0, 1, BAYS[4], 1), (65, MIDR(BAYS[5])[0], 3416, 270, 0, 2, BAYS[5], 1),
           (65, MIDR(BAYS[6])[0], 2344, 90, 0, 2, BAYS[6], 1), (65, MIDR(BAYS[7])[0], 2344, 90, 0, 3, BAYS[7], 1),
-          # wave 2: over the middle, and the knights on the floor (green patches)
+          # wave 2: over the middle, and the knights on the floor
           (3005, 8400, 2880, 180, 200, 1, None, 2), (3005, 8600, 3200, 180, 220, 2, None, 2),
           (3005, 8150, 2700, 90, 200, 3, None, 2), (3005, 8540, 2780, 90, 240, 4, None, 2),
           (71, 8400, 3220, 270, 230, 4, None, 2),
           (69, 8100, 2960, 0, 0, 1, None, 2), (69, 8460, 2800, 180, 0, 2, None, 2), (69, 8360, 3100, 270, 0, 3, None, 2),
-          # wave 3 (red patches): before the exit door, on the steam's strip and beside it
+          # wave 3: before the exit door and beside it
           (3002, 8880, 2720, 180, 0, 1, None, 3), (3002, 8740, 2880, 180, 0, 1, None, 3),
           (3002, 8740, 3056, 180, 0, 2, None, 3), (3002, 8620, 2720, 180, 0, 2, None, 3),
           (3002, 8620, 3010, 180, 0, 3, None, 3), (3002, 8912, 2560, 180, 0, 3, None, 3),
           (3003, 8880, 2848, 180, 0, 2, None, 3), (3003, 8880, 3040, 180, 0, 4, None, 3)]
-WALKS = {69, 3002, 3003}
-# the marks on the floor where a walking guard of wave 2 (green) or 3 (red) comes: a 64 x 64 sector of its own
-# with the hall's tag, a lit plate (AJLITE, the game's own) at full light, strongly tinted
-GREEN, RED = 0x30FF30, 0xFF2828
-PATCHES = [((x - 32, y - 32, x + 32, y + 32), GREEN if w == 2 else RED) for k, x, y, a, z, sk, place, w in GUARDS
-           if w > 1 and k in WALKS]
-# the steam's strip before the exit door: the last 256 of the crossing, across the door's width and 128 to each
-# side (x 8704..8960, y 2688..3072); its floor the lit plates (AJLITE) tinted pale blue at full light (a grating,
-# AJZPLT, was tried: dark, it was not told from the hall's floor from stand 1); six vents (reach 96) cover it,
-# on the floor round the two cabinets in it
-STRIP = (8704, 2688, 8960, 3072)
-STEAMY = 0x78B4FF
-VENTS = [(8768, 2720), (8768, 2880), (8768, 3040), (8896, 2752), (8896, 2880), (8896, 3008)]
 
-
-def overlap(p, q):
-    return p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
-
-
-def marked(r, ftex, colour, pan=False):
-    """A piece of the hall's floor told apart: its own floor picture, tinted, at full light (the rest as the hall)."""
-    raw = dict(color_floor=colour, lightfloor=255, lightfloorabsolute=True)
-    if pan:                     # (the picture's frame on the patch's edges)
-        raw.update(xpanningfloor=float(-r[0] % 64), ypanningfloor=float(r[3] % 64))
-    m.sector(rect(*r), floor=FL, ceil=LCEIL, light=170, color=HALLC, ftex=ftex, id=LASTT, raw=raw)
-
-
+# the hall's floor: one floor round its islands (nothing on it marked)
 ISLANDS = PEDESTALS + SWITCHGEAR + [STEPS]
-for r in ajarthird.tiles(*L_BOX, ISLANDS + [STRIP] + [p for p, c in PATCHES]):
+for r in ajarthird.tiles(*L_BOX, ISLANDS):
     m.sector(rect(*r), floor=FL, ceil=LCEIL, light=170, color=HALLC, id=LASTT)
-for r in ajarthird.tiles(*STRIP, [c for c in ISLANDS if overlap(c, STRIP)] + [p for p, c in PATCHES if overlap(p, STRIP)]):
-    marked(r, "AJLITE", STEAMY)
-for p, c in PATCHES:
-    marked(p, "AJLITE", c, pan=True)
 for p in PEDESTALS:
     m.sector(rect(*p), floor=FL + 72, ceil=LCEIL, light=180, color=HALLC, side="AJBOLT", ftex="AJTRIMF", id=LASTT)
     for a, b in (((p[0], p[1]), (p[2], p[1])), ((p[2], p[1]), (p[2], p[3])), ((p[2], p[3]), (p[0], p[3])),
@@ -1813,15 +1793,7 @@ for kind, x, y, a, z, sk, place, w in GUARDS:
 SHARES = {1: (8544, 3544), 2: (7648, 2752), 3: (8544, 2208)}
 for x, y in SHARES.values():
     ajarthird.share(m, x, y)
-# The levers (the hall's machines): 1, the steam valve, on stand 1's east wall (its vents, number 1, on the
-# strip); 2, the breaker, on stand 2's north wall, east of the wind plate. None on stand 3.
-LEVER1, LEVER2 = (8574, 3440), (7780, 3070)
-ajarthird.lever(m, *LEVER1, 180, 1, 1, tag=1)
-ajarthird.lever(m, *LEVER2, 270, 2, 2)
-for x, y in VENTS:
-    ajarthird.vent(m, x, y, 1)
-# (an earlier self hit by 60, summed from the alarm and falling by 1 a tic, holds its fire for three seconds)
-ajarthird.last(m, 9040, 2860, LASTT, gate=ALARM, stagger=60)
+ajarthird.last(m, 9040, 2860, LASTT, gate=ALARM)            # (no stagger: an earlier self never holds its fire)
 
 ajarthird.third(m, 9040, 2900, EXIT, OUT, (-1264, 0, 9400, 5400))      # (its middle on the yard's floor)
 
@@ -1953,6 +1925,12 @@ assert LV[1] == {LEDGE1_SEC, TERR_SECS[1]} and LV[3] == {LEDGE3_SEC, CORNER_SECS
 assert LV[2] == {i for i in FLOOR_SECS if TAGS[i] == L2} and len(LV[2]) >= 4, LV[2]
 assert all(LV[k] <= PARTS[k] for k in (1, 2, 3)), "a level not its part's"
 assert TAGS[TERR_SECS[0]] == TAGS[CORNER_SECS[0]] == YPLACE and all(TAGS[i] == YPLACE for i in SHED_SECS)
+# the gantry's time lock: way 1 has its time, the others none; its wind plate on the terrace (part 1's level), on
+# its east wall, clear of the shutter (48 or more from it) and near it (within 160 of its middle)
+WAYS = {t["args"][0]: tuple(t["args"]) for t in m.things if t["type"] == ajarthird.WAY_T}
+assert WAYS[1] == (1, WAY1, GANTRY_NOT_BEFORE) and len(WAYS[2]) == len(WAYS[3]) == 2, WAYS
+assert sec_at(*WIND1) == TERR_SECS[1] and WIND1[0] == TERRACE[2] - 2
+assert abs(WIND1[1] - 3264) >= 48 and math.hypot(WIND1[0] - 5040, WIND1[1] - 3328) <= 160
 # the place is closed to monsters: every two-sided line out of it blocks them (the rims inside it do not)
 YARD_SEALED = ajarthird.sealed(m, {YPLACE, L1, L2, L3})
 assert YARD_SEALED >= 5, YARD_SEALED
@@ -2063,7 +2041,7 @@ for i, c in enumerate(SWITCHGEAR):
         assert c[2] + 96 <= o[0] or o[2] + 96 <= c[0] or c[3] + 96 <= o[1] or o[3] + 96 <= c[1], ("cabinets too near", c, o)
 
 
-# --- the four rules in the hall: waves, patches, the steam's strip, the share, the levers ----------
+# --- the rules in the hall: waves, the share ----------------------------------------------------
 def seg_dist(p, a, b):
     """The distance from point p to the segment a-b."""
     dx, dy = b[0] - a[0], b[1] - a[1]
@@ -2083,26 +2061,6 @@ FOOT = ((GATE3[0] + GATE3[1]) / 2, STEPS[3])
 for kind, x, y, a, z, sk, place, w in GUARDS:
     if w == 3:
         assert x > (L_BOX[0] + L_BOX[2]) / 2 and x >= MIDCROSS[0] - 32 and math.hypot(x - FOOT[0], y - FOOT[1]) >= 256, ("wave 3's place", kind, x, y)
-# a patch in the hall, clear of every island and of the other patches; a walking guard in its middle
-for i, (p, c) in enumerate(PATCHES):
-    assert L_BOX[0] <= p[0] and p[2] <= L_BOX[2] and L_BOX[1] <= p[1] and p[3] <= L_BOX[3], p
-    assert not any(overlap(p, q) for q in ISLANDS) and not any(overlap(p, q) for q, d in PATCHES[i + 1:]), ("a patch on an island", p)
-# the red patches near the exit door (their middles within 256 of the door's) lie on the steam's strip
-DOOR_MID = (8960, 2880)
-for p, c in PATCHES:
-    mx, my = (p[0] + p[2]) / 2, (p[1] + p[3]) / 2
-    if c == RED and math.hypot(mx - DOOR_MID[0], my - DOOR_MID[1]) <= 256:
-        assert STRIP[0] <= mx <= STRIP[2] and STRIP[1] <= my <= STRIP[3], ("a red patch by the door off the strip", p)
-# the vents: on the hall's floor (not on a cabinet), and every point of the strip's floor within the reach
-# (96) of one, so that the steam is where the floor is blue
-for x, y in VENTS:
-    s = sec_at(x, y)
-    assert s is not None and m.sectors[s]["floor"] == FL and m.sectors[s]["id"] == LASTT, ("a vent off the floor", x, y)
-for px in range(STRIP[0] + 4, STRIP[2], 8):
-    for py in range(STRIP[1] + 4, STRIP[3], 8):
-        s = sec_at(px, py)
-        if s is not None and m.sectors[s]["floor"] == FL:
-            assert any(math.hypot(px - vx, py - vy) <= 96 for vx, vy in VENTS), ("the strip beyond the steam", px, py)
 # the share: a copy on each stand's floor with 24 clear all round (a 48-wide square), near its back wall,
 # clear of the plate, the time door, the wind plate and the case of three
 TIME_MOUTH = {1: ((8448, 3584), (8512, 3584)), 2: ((7616, 2976), (7616, 3040))}
@@ -2117,12 +2075,6 @@ for k, (x, y) in SHARES.items():
     assert k not in TIME_MOUTH or seg_dist((x, y), *TIME_MOUTH[k]) >= 48
     assert k not in WINDS or math.hypot(x - WINDS[k][0], y - WINDS[k][1]) >= 96
     assert seg_dist((x, y), *CASE_MOUTH[k]) >= 48, ("the share's copy at the case", k)
-# the levers: 2 off a wall of their stand, clear of its time door, its wind plate and its case
-for k, (x, y) in ((1, LEVER1), (2, LEVER2)):
-    s = sec_at(x, y)
-    assert s is not None and m.sectors[s]["id"] == ST[k - 1]
-    assert seg_dist((x, y), *TIME_MOUTH[k]) >= 96 and seg_dist((x, y), *CASE_MOUTH[k]) >= 96
-    assert k not in WINDS or math.hypot(x - WINDS[k][0], y - WINDS[k][1]) >= 64
 
 # --- each part's length on foot (python3 tools/map_station.py --walk) ---------------------------
 RUN = 583            # units a second, running (MAP08's measure)
