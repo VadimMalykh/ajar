@@ -978,8 +978,8 @@ class OpenDoorTest : EventHandler
 				tourCam.pitch = PLACES5[v * 5 + 3];
 				tourCam.ClearInterpolation();
 				mo.player.camera = tourCam;
-				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=%d %s (%d,%d) %d; %s", i, v,
-					stateNames[st], int(PLACES5[v * 5]), int(y), int(PLACES5[v * 5 + 2]), Taking());
+				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=%d %s (%d,%d) %d; %s; keys %s", i, v,
+					stateNames[st], int(PLACES5[v * 5]), int(y), int(PLACES5[v * 5 + 2]), Taking(), AjarStatusBar.KeyIcons(mo));
 				return;
 			}
 		}

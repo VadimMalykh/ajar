@@ -121,7 +121,8 @@ class AjarTheatre : Actor
 		int i;
 		while ((i = it.Next()) >= 0) level.lines[i].sidedef[Line.front].SetTexture(Side.mid, TexMan.CheckForTexture("AJ6TK1", TexMan.Type_Any));
 		if (say) { let h = Handler(); if (h) h.Say(HOOKED_SAID); }
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the key left on the booth's board at t=%d", level.maptime);
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info the key left on the booth's board at t=%d; keys held: %s", level.maptime, AjarStatusBar.KeyIcons(mo));
 	}
 
 	// The turnstile at the Institute's end (the squeeze stops a carried door there; its own words, ajar.zs Squeeze,
