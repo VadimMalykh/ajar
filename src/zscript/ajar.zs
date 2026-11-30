@@ -4259,6 +4259,17 @@ class AjarStatusBar : BaseStatusBar
 {
 	HUDFont big;
 
+	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the theatre's key (theatre25.zs)
+	static clearscope string KeyIcons(Actor mo)
+	{
+		string icons = "";
+		if (!mo) return icons;
+		for (int k = 4; k >= 1; k--)
+			if (mo.FindInventory(String.Format("AjarKey%d", k))) icons = icons .. String.Format("AJKI%d ", k);
+		if (mo.FindInventory("AjarTheatreKey")) icons = icons .. "AJKI3 ";
+		return icons;
+	}
+
 	override void Init()
 	{
 		Super.Init();
@@ -4279,12 +4290,13 @@ class AjarStatusBar : BaseStatusBar
 		Ammo a1, a2;
 		[a1, a2] = GetCurrentAmmo();
 		if (a1) DrawString(big, FormatNumber(a1.Amount, 3), (76, -24), DI_SCREEN_LEFT_BOTTOM, Font.CR_GOLD);
-		// room keys held, top right
+		// room keys held, top right (and MAP25's key from the theatre's lighting booth, drawn as MAP03's key 3)
+		Array<String> icons;
+		KeyIcons(CPlayer.mo).Split(icons, " ", TOK_SKIPEMPTY);
 		int kx = -8;
-		for (int k = 4; k >= 1; k--)
+		for (int k = 0; k < icons.Size(); k++)
 		{
-			if (!CPlayer.mo.FindInventory(String.Format("AjarKey%d", k))) continue;
-			DrawImage(String.Format("AJKI%d", k), (kx, 8), DI_SCREEN_RIGHT_TOP | DI_ITEM_RIGHT_TOP, 1.0, (-1, -1), (2, 2));
+			DrawImage(icons[k], (kx, 8), DI_SCREEN_RIGHT_TOP | DI_ITEM_RIGHT_TOP, 1.0, (-1, -1), (2, 2));
 			kx -= 62;
 		}
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));

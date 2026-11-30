@@ -30,9 +30,9 @@ and not as a well. No window in MAP25 looks at a painted sky. Beyond Entryway, n
 DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken; the LOANS
 plate beside it: the brass frame takes BLUE only once nothing is owed, src/zscript/ledger25.zs), and east of the passage
 south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second
-version, part B"): THEN its doors open while the theatre's loan is paid (YELLOW hung in the theatre's lighting booth,
-reached THEN by line 6 from the hall's front door: tools/map_opendoor_theatre.py, "part A"; PLAN.md, "MAP25, second
-version: the two parts joined") and for good once the experiment is run, NOW sealed, Doom's, bolted on its own side;
+version, part B"): THEN its doors open while the theatre's loan is paid (MAP03's key left in the theatre's lighting
+booth and YELLOW hung there, reached THEN by the porter's door from the lodge: tools/map_opendoor_theatre.py; PLAN.md,
+"MAP25: the porter's door and the stage") and for good once the experiment is run, NOW sealed, Doom's, bolted on its own side;
 the clocked door hung in its machine THEN runs it and stays there, and through it the last fight comes. The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
@@ -1290,7 +1290,7 @@ def build(classic=False):
     """The level (Level: its map .m); classic: no stand-in for Entryway (tools/classic.py sews Entryway in)."""
     lv = Level(classic)
     lv.build()
-    import map_opendoor_theatre                       # THEN: YELLOW's trip to the theatre (line 6, MAP03's part)
+    import map_opendoor_theatre                       # THEN: YELLOW's trip to the theatre (the porter's door, MAP03's part)
     map_opendoor_theatre.build(lv)
     lv.things()
     lv.notice_looks()
