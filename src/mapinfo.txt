@@ -33,6 +33,7 @@ DoomEdNums
 	20132 = AjarPassDesk              // the pass lab (pass.zs): a pass desk, that puts the double back on the player
 	20133 = AjarPassRegister          // ... and a register, signed by the double
 	20134 = AjarSoundButton           // the sound lab (soundlab.zs): a switch that picks a door sound or a track
+	20135 = AjarQuickShutter          // MAP18's secret (clock.zs): the quick shutter, up at the short lane's quick beats
 	20140 = AjarBasin                 // the water lab (water.zs): a basin, a room that holds water
 	20141 = AjarWeir                  // ... and a fixed overflow from one basin into another, with its wheel
 	20142 = AjarRaft                  // ... and a raft, afloat on a basin's surface

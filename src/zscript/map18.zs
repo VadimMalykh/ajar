@@ -25,6 +25,12 @@
 //      way east against the way west; the way back from the cloakroom to
 //      the start; a monster woken beside each face kept off it by its fence
 //   8  views of the one-sided doorways (tools/smoke_MAP18_8.cfg)
+//   9  the secret, the quick shutter (clock.zs, AjarQuickShutter): the fast
+//      track (TEAL in 105/106, ORANGE in 119/127, lever 3, MapSpots 2201 on
+//      walked at 16.7 a tic into the cache); the same pull and the way on
+//      foot (2261 on): the shutter is shut on arrival; the long lane, the
+//      middle lane, lanes 2+3 and 1+3 (fired from lever 3) never move it;
+//      then three views (tools/smoke_MAP18_9.cfg)
 // The player is god-moded and unseen, and every monster is gone.
 
 extend class AjarHandler
@@ -273,6 +279,7 @@ extend class AjarHandler
 		else if (mode == 6) TamViews(mo, t);
 		else if (mode == 7) TamOneSided(mo, t);
 		else if (mode == 8) TamOneSidedViews(mo, t);
+		else if (mode == 9) TamQuick(mo, t);
 	}
 
 	// MODE=1: TEAL in the long lane, the rest as the generator's best track.
@@ -992,5 +999,207 @@ extend class AjarHandler
 		TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 		mo.pitch = views[i * 4 + 3];
 		if (t % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f)", i, views[i * 4], views[i * 4 + 1]);
+	}
+
+	// --- MODE=9: the secret, the quick shutter (map_clockdept.py: QUICK, LINGER, the cache; clock.zs) ----------
+	const TAM_QUICK_A = 2200;       // MapSpots: the fast track, lever 3 through 119 and out of 127 into the cache
+	const TAM_QUICK_B = 2260;       // ... and the way on foot from lever 3 to the quick shutter
+	const TAM_VIEWS9 = 2500;        // the views at the end (tools/smoke_MAP18_9.cfg takes them)
+	int tqRise, tqBeats0, tqOpenThere, tqLampThere;
+	bool tqEarly, tqMoved, tqLogged;
+	string tqSaid;              // what was on the screen at the first quick beat
+
+	AjarQuickShutter Quick() { return AjarQuickShutter.Find(); }
+
+	// The tics in `a` counted from `from`, as a list.
+	static string TamSince(Array<int> a, int from)
+	{
+		string s = "";
+		for (int i = 0; i < a.Size(); i++) s.AppendFormat("%s%d", i ? "," : "", a[i] - from);
+		return s == "" ? "none" : s;
+	}
+
+	void TamQuick(Actor mo, int t)
+	{
+		let d = Delay();
+		let q = Quick();
+		if (!q || !q.shutter)
+		{
+			if (tamStep == 0) { Check("theQuickShutterIsThere", false); TamNext(t); }
+			return;
+		}
+		if (q.Open() > 0.01)                    // every tic: the shutter off the floor
+		{
+			tqMoved = true;
+			if (tqRise < 0)
+			{
+				tqRise = t;
+				tqEarly = q.firstBeatAt < 0 || t < q.firstBeatAt;
+			}
+		}
+		switch (tamStep)
+		{
+		case 0:
+			Check("theQuickShutterIsThere", q.lamp && q.room.Size() == 2 && q.args[2] == 40 && q.args[3] == 140);
+			Check("theQuickShutterIsDown", q.Down() && !q.Held() && q.lamp.lightlevel == q.dark);
+			Check("oneSecretInTheLevel", level.total_secrets == 1 && level.found_secrets == 0);
+			BeltHang(mo, LabLeaf(8, 0), 105);
+			BeltHang(mo, LabLeaf(8, 1), 106);
+			BeltHang(mo, LabLeaf(9, 0), 119);
+			BeltHang(mo, LabLeaf(9, 1), 127);
+			Check("theFastTrackIsHung", LabLeaf(8, 0).frame == FindFrame(105) && LabLeaf(8, 1).frame == FindFrame(106)
+				&& LabLeaf(9, 0).frame == FindFrame(119) && LabLeaf(9, 1).frame == FindFrame(127));
+			TamNext(t);
+			break;
+		case 1:     // the fast track: lever 3, out of the regulator room's door, through 119, out of 127, in
+			tqRise = -1;
+			tqEarly = false;
+			TamPull(mo, 3);
+			Check("theLeverFiresTheShortLane", d.Live() && d.pulse.lane == 3);
+			TamStartRun(t);
+			TamNext(t);
+			break;
+		case 2:
+			if (q.firstBeatAt >= 0 && !tqLogged)
+			{
+				tqLogged = true;
+				tqSaid = said;
+				Console.Printf("AJARTEST info t=%d the first quick beat, %d tics after the pull (the short lane's first pass at %d)",
+					q.firstBeatAt, q.firstBeatAt - d.firedAt, d.lapAt.Size() ? d.lapAt[0] - d.firedAt : -1);
+			}
+			if (!tamArrive && mo.pos.x < 2976 && mo.pos.x > 2900 && mo.pos.y > 1472 && mo.pos.y < 1536)
+			{
+				tamArrive = t;
+				tqOpenThere = int(q.Open());
+				tqLampThere = q.lamp.lightlevel;
+				Console.Printf("AJARTEST info t=%d through the quick shutter, %d tics after the pull; it starts down at %d (%d after the pull): %d tics spare; open %d, the lamp %d",
+					t, t - tamT0, q.heldTill, q.heldTill - d.firedAt, q.heldTill - t, tqOpenThere, tqLampThere);
+			}
+			if (TamRun(mo, t, TAM_QUICK_A, TAM_RUN) || TamIn(t) > 400)
+			{
+				Console.Printf("AJARTEST info the quick shutter rose at t=%d (the first quick beat at %d), full up at %d; the pulse %s, %d laps",
+					tqRise, q.firstBeatAt, q.upAt, d.Live() ? "alive" : "gone", d.lapAt.Size());
+				Check("quickUpAtTheFirstPass", d.lapAt.Size() >= 1 && q.firstBeatAt == d.lapAt[0] && !tqEarly
+					&& tqRise >= q.firstBeatAt && tqRise - q.firstBeatAt <= 2);
+				Check("throughBeforeItStartsDown", tamArrive > 0 && tamArrive < q.heldTill && tqOpenThere >= 56);
+				Check("theLampLitWhileHeld", tamArrive > 0 && tqLampThere == AjarQuickShutter.LIT);
+				TamNext(t);
+			}
+			break;
+		case 3:
+			if (TamWait(t, "theCacheIsTheSecret", level.found_secrets == 1 && level.total_secrets == 1 && InBox(mo, 2752, 1408, 2944, 1600), 20))
+			{
+				Console.Printf("AJARTEST info in the cache at t=%d (%.0f,%.0f): secrets %d of %d, health %d, armour %d",
+					t, mo.pos.x, mo.pos.y, level.found_secrets, level.total_secrets, mo.health, mo.CountInv("BasicArmor"));
+				Check("theSoulSphereIsThere", mo.health >= 200);
+			}
+			break;
+		case 4:     // out again into the court before it shuts
+			if (TamWalk(mo, t, 2848, 1504, 0, 26))
+			{
+				Check("outBeforeItShuts", mo.pos.x > 3008 && t < q.heldTill && !q.occupied);
+				TamNext(t);
+			}
+			break;
+		case 5:
+			if (TamWait(t, "theQuickShutterComesDown", q.Down() && !q.Held(), 200))
+			{
+				int lastPass = d.lapAt.Size() ? d.lapAt[d.lapAt.Size() - 1] : -1;
+				Console.Printf("AJARTEST info the short lane's passes at %s after the pull; %d quick beats; held till %d after the pull (the last beat + %d), down at %d (%d after it started down); the word said %d times: %s",
+					TamSince(d.lapAt, d.firedAt), q.beats, q.heldTill - d.firedAt, q.args[3], q.downAt - d.firedAt, q.downAt - q.heldTill, q.told, tqSaid);
+				Check("itLingersAfterTheLastBeat", d.gone == 1 && d.lapAt.Size() == 4 && q.beats == 4 && q.lastBeatAt == lastPass && q.heldTill == lastPass + q.args[3]);
+				Check("downByTheEndPlus21", q.downAt >= q.heldTill && q.downAt - q.heldTill <= 21);
+				Check("theLampIsOutAfter", q.lamp.lightlevel == q.dark);
+				Check("theWordCameOnce", q.told == 1 && tqSaid.IndexOf("A quick beat.") >= 0 && tqSaid.IndexOf("Tick. 3 to go.") == 0);
+			}
+			break;
+		case 6:     // the plain track: the same pull, the way on foot
+			TamTakeAll(mo);
+			BeltHang(mo, LabLeaf(8, 0), 105);
+			BeltHang(mo, LabLeaf(8, 1), 106);
+			TamNext(t);
+			break;
+		case 7:
+			TamWait(t, "readyForThePlainTrack", q.Down() && d.Down() && !d.Live(), 200);
+			break;
+		case 8:
+			tqBeats0 = q.beats;
+			TamPull(mo, 3);
+			TamStartRun(t);
+			TamNext(t);
+			break;
+		case 9:
+			if (TamRun(mo, t, TAM_QUICK_B, TAM_RUN) || TamIn(t) > 700)
+			{
+				Console.Printf("AJARTEST info on foot: at the quick shutter %d tics after the pull; it started down %d after the pull and was down at %d: %d tics late (%d after it was down); %d quick beats more",
+					t - tamT0, q.heldTill - d.firedAt, q.downAt - d.firedAt, t - q.heldTill, t - q.downAt, q.beats - tqBeats0);
+				Check("onFootItIsShut", q.Down() && !q.Held() && q.beats == tqBeats0 + 4 && InBox(mo, 3008, 1344, 3200, 1700));
+				TamNext(t);
+			}
+			break;
+		case 10:
+			if (TamWalk(mo, t, 3040, 1504, 180, 12))
+			{
+				Console.Printf("AJARTEST info walked west into the shut shutter: at (%.0f,%.0f)", mo.pos.x, mo.pos.y);
+				Check("theShutShutterHoldsHimOut", mo.pos.x >= 2992 && q.Down() && level.found_secrets == 1);
+				TamNext(t);
+			}
+			break;
+		case 11:    // the other ways a pulse laps: none moves it
+		case 13:
+		case 15:
+		case 17:
+		{
+			int c = (tamStep - 11) / 2;
+			if (TamIn(t) == 1) TamTakeAll(mo);
+			if (TamIn(t) == 1 && c == 0) { BeltHang(mo, LabLeaf(8, 0), 101); BeltHang(mo, LabLeaf(8, 1), 102); }
+			if (TamIn(t) == 1 && c == 1) { BeltHang(mo, LabLeaf(8, 0), 103); BeltHang(mo, LabLeaf(8, 1), 104); }
+			if (TamIn(t) == 1 && c == 2) { BeltHang(mo, LabLeaf(8, 0), 104); BeltHang(mo, LabLeaf(8, 1), 105); BeltHang(mo, LabLeaf(9, 0), 106); BeltHang(mo, LabLeaf(9, 1), 103); }
+			if (TamIn(t) == 1 && c == 3) { BeltHang(mo, LabLeaf(8, 0), 106); BeltHang(mo, LabLeaf(8, 1), 101); BeltHang(mo, LabLeaf(9, 0), 102); BeltHang(mo, LabLeaf(9, 1), 105); }
+			if (!q.Down() || d.Live()) { if (TamIn(t) > 200) { Check("readyForTheOtherLanes", false); TamNext(t); } break; }
+			tqMoved = false;
+			tqBeats0 = q.beats;
+			TamPull(mo, c == 0 ? 1 : c == 1 ? 2 : 3);
+			TamNext(t);
+			break;
+		}
+		case 12:
+		case 14:
+		case 16:
+		case 18:
+		{
+			static const string names[] = { "long", "middle", "lanes23", "lanes13" };
+			int c = (tamStep - 12) / 2;
+			if (d.gone)
+			{
+				Console.Printf("AJARTEST info %s (lane %d's pulse): passes at %s after the pull, it lived %d tics; the quick shutter %s, %d quick beats",
+					names[c], d.pulse ? d.pulse.lane : -1, TamSince(d.lapAt, d.firedAt), d.goneAt - d.firedAt, tqMoved ? "MOVED" : "never left the floor", q.beats - tqBeats0);
+				Check(names[c] .. "NeverMovesIt", d.gone == 1 && d.lapAt.Size() == 4 && !tqMoved && q.beats == tqBeats0 && q.Down() && q.lamp.lightlevel == q.dark);
+				TamNext(t);
+			}
+			else if (TamIn(t) > 800) { Check(names[c] .. "Ends", false); TamNext(t); }
+			break;
+		}
+		case 19:
+			Console.Printf("AJARTEST quickDone=1");
+			Check("quickDoneBeforeTheViews", t < TAM_VIEWS9);
+			TamNext(t);
+			break;
+		case 20:    // views: the shutter shut from the court, the cache from its neck, the way in from the cache
+		{
+			static const double views[] = {
+				3330, 1504, 180, 0,     // 0 from the court: the quick shutter shut, its lamp dark
+				2960, 1504, 180, 0,     // 1 from the neck (the shutter up behind): the cache
+				2770, 1424, 30, 0       // 2 from the cache's far corner: the neck and the court
+			};
+			if (t < TAM_VIEWS9) break;
+			int i = (t - TAM_VIEWS9) / 40;
+			if (i >= views.Size() / 4) break;
+			TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
+			mo.pitch = views[i * 4 + 3];
+			if ((t - TAM_VIEWS9) % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f)", i, views[i * 4], views[i * 4 + 1]);
+			break;
+		}
+		}
 	}
 }
