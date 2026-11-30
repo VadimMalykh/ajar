@@ -15,10 +15,19 @@ reads "nothing owed"). An item dropped for good is deleted too, with a word in t
 session's closing message names what the map still owes (`../CLAUDE.md`, "Every task", 6).
 
 Made from the "left out" lists of this file, checked against the later sections and, for the secrets, the
-generators. Nothing below is decided: the "plan" lines are Claude's (Fable) proposals of how each would be
-finished, and **which items are built and which dropped is Vadim's to say**. Nothing is started. Claude's sorting:
-**A** a promise or a hole the player meets, to build; **B** a real addition, worth a version of its own; **C** an
-extra cut on purpose, proposed to drop.
+generators. The "plan" lines are Claude's (Fable) proposals of how each would be finished. Claude's sorting:
+**A** a promise or a hole the player meets; **B** a real addition, worth a version of its own; **C** an extra cut
+on purpose, which Claude had proposed to drop.
+
+**Decided (Vadim, 2026-11-30): "We'll build items A, B and C in the next sessions."** Every item below is to be
+built, the C ones too: no item is dropped, and the letters now say only the order. A session that takes one up
+settles its design first (the C items have no plan yet beyond a line, and some were cut for a reason written
+beside them: that reason is the first thing to solve, and if it cannot be solved the session says so to Vadim
+instead of dropping the item). The order is in "The order" at the end of this section.
+
+**How complete this list is.** It holds what the maps' own "left out" notes name. No map's outline was read
+again against what was built, so a thing left out with no note is not here. Asked of Vadim on 2026-11-30 and not
+answered yet: whether a worker checks each outline against its generator before the building goes on.
 
 MAP01 to MAP16 and MAP31: nothing owed (01 to 10 and 31 were reworked after play; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
@@ -127,13 +136,22 @@ own; no board was promised.
   smaller and is tried first in THIRD MODE 10.
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
 
-### Order proposed
+### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
-1. The small holes: MAP18's secret, MAP32's secret, MAP33's gate, the automap of 21 to 25 (four tasks, each one
-   worker, independent).
-2. MAP24's second version.
-3. MAP22's long causes; then MAP19's wing, MAP20's raft, MAP23's cells, as wanted.
-4. The looks of 17 and 18.
+One item at a time, each a task of its own, struck above when it is merged.
+
+1. **A, the holes**: MAP18's secret (started 2026-11-30, task `map18-secret`: "the quick shutter"), MAP32's
+   secret, MAP33's gate, the automap of 21 to 25.
+2. **A**: MAP24's second version.
+3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18.
+4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
+   company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
+   in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
+   (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
+   MAP33's Pair behind bars. Where a map has a B item still open, its C items are built with it, as one version.
+5. MAP25's "second half in after" stays open until MAP26 is outlined.
+6. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
+   if wanted.
 
 ## Pitch
 
