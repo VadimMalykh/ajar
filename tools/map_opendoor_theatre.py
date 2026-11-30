@@ -104,7 +104,7 @@ MARK = ((-720, 352), (-720, 416))            # frame 145's mark, just south of i
 SIGNS = [
     (((64, 1024), (192, 1024)), "upper", "AJ6TW1", "foyer", "up"),       # the foyer: over the way into the stalls
     (((1152, 480), (1152, 544)), "lower", "AJ6TW2", "front", "right"),   # the stage's front by the steps over the pit
-    (((1680, 720), (1680, 848)), "lower", "AJ6TW3", "curtain", "right"),  # the north leg's face, round its free end
+    (((1680, 720), (1680, 848)), "mid", "AJ6TW3", "curtain", "right"),    # the north leg's face (a wall: the leg is a hole), round its free end
     (((SHAFT_X[0], WING_HEAD[1]), (SHAFT_X[1], WING_HEAD[1])), "mid", "AJ6TW4", "stair", "right"),   # the stair's head
     (((-560, -64), (-560, 0)), "mid", "AJ6TW5", "stair", "right"),        # the catwalk's end wall, from the landing
     (((-560, 320), (-496, 320)), "upper", "AJ6TW6", "booth", "down"),     # over the drop into the booth

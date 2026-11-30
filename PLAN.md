@@ -27118,15 +27118,26 @@ frame's LOANS plate NOW carries the same two pictures (the key, the clocked door
 
 **Built in the theatre** (MAP03's coordinates; MAP25's are + (10240, 0)). The porter's door's end in the foyer's
 north wall, y 1680, x -128..-64 (the brief's first choice x -416..-352 is MAP03's sofa, x -480..-352, y
-1616..1680), its plate INSTITUTE. PORTER'S LODGE. with an arrow east of it (x -64..0). The stage: MAP03's sectors
+1616..1680), dressed as a door of that foyer: a dark timber surround (AJ6TA, its jambs and head), and over it the
+foyer's own wall with a wooden architrave just over the opening as MAP03's front-of-house doors have (AJ6TU, laid
+from the foyer's ceiling as the wall beside it, so that panelling and frieze run across); its plate INSTITUTE.
+PORTER'S LODGE. with an arrow east of it (x -64..0). (The lobby's end keeps the Institute's stone doorway.) The stage: MAP03's sectors
 (the stage 168-169, its lips 170-171, the flies 254 at 288 with their railings, the gap x 1408..1536 a drop onto
 the stage) excerpted with the front of house; the room under the stage and the grate shut (sectors 172 and 177:
 the stage's floor at 64, its boards); the pit split into halves either side of the aisle's line, each left by the
 rehearsal treads y 416..480, x 1024..1152 at 16, 32, 48, 64 (wood, the house's ceiling), which lead onto the
-stage. Left out: the backstage corridor's opening, GREEN's far side, the nook. The wing stair: an opening 64 wide
-in the stage's east wall x 1792, y 448..512 (16 deep, ceiling 192), the foot x 1808..1872, y 448..512, 14 steps
-of 16 south to the head x 1792..1872, y -64..0 at the flies' 288 (headroom 192 up the shaft, the head's ceiling
-448), the stair look, light 150..155; the ghost light (MAP03's standing lamp) at (1472, 320). In the booth: the
+stage. Left out: the backstage corridor's opening, GREEN's far side, the nook. Two masking legs, as a real stage
+has: curtain flats standing on the stage, solid to its ceiling (448), 16 thick, the curtain on every face, 96 in
+front of the back wall: x 1680..1696, y 704..896 (north: it hides the pass door from the house) and x 1680..1696,
+y 0..192 (south, its twin; nothing behind it). The wing stair: a pass door 64 wide in the stage's back wall x
+1792, y 800..864, behind the north leg (reached round the leg's free end at y 704, 96 wide between leg and wall):
+a dark timber surround (AJ6TA on its jambs, 16 deep, and its head at 192, 128 over the stage), the casing either
+side on the stage's face (AJ6TC, x 1792, y 784..800 and 864..880) and a lintel; behind it a dim level passage at
+64, x 1808..1872, y 448..864 (light 110), then 14 steps of 16 south to the head x 1792..1872, y -64..0 at the
+flies' 288 (headroom 192, the head's ceiling 448), the stair look; the ghost light (MAP03's standing lamp) at
+(1472, 320). (Coordinator's mend, 2026-11-30: the first version put the opening at y 448..512, on the aisle's
+axis, a bright brick hole in the middle of the back curtain seen from the whole house; the old opening is MAP03's
+curtain wall again.) In the booth: the
 key board on its west wall (x -720, y 512..576: a dark panel, one hook, the key's outline painted; USE with the key
 hangs it there, the picture with the key on it), seen from the gods through the window (the tour's view 206);
 frame 145 wears YELLOW's mark (a plate with the yellow diamond and an arrow, x -720, y 352..416); 141 and 144 have
@@ -27135,8 +27146,9 @@ as part A built them.
 
 **The way-signs** (the HUD's key and an arrow, one picture everywhere): over the way from the foyer into the stalls
 (MAP03's line, x 64..192, y 1024, its upper: no plain new line can carry it there), on the stage's front by the
-treads, over the wing opening, on the stair head's south wall, on the catwalk's end wall seen from the landing, over
-the drop into the booth (arrow down). The book's page, the two plates, the board, the mark and the panel make the
+treads, on the north leg's house-facing side (x 1680, y 720..848, eye high, big: the key twice the others' size,
+its arrow pointing south round the leg's free end), a small one over the pass door behind the leg, on the stair
+head's south wall, on the catwalk's end wall seen from the landing, over the drop into the booth (arrow down). The book's page, the two plates, the board, the mark and the panel make the
 rest of the trail.
 
 **The words.** The turnstile from the lodge with a door in hand: "No doors through the turnstile. The <colour>
@@ -27150,7 +27162,7 @@ the booth, and the YELLOW door is the only way in. / Forty years from now you wi
 **Words are not the only clue** (Vadim's sentence above). One key picture everywhere: the HUD's own (MAP03's key
 3, AJKI3), drawn large. The loans book's right page (the key, an arrow, the masks, YELLOW's leaf with its diamond);
 the porter's door's plate (the masks, a door struck through); YELLOW's plate in the lobby (the masks and the
-diamond); six way-signs (the key and an arrow) from the foyer to the drop; the booth's key board (the key's outline
+diamond); seven way-signs (the key and an arrow) from the foyer to the drop; the booth's key board (the key's outline
 painted under its hook; the key over it once left); frame 145's mark (the yellow diamond and an arrow; 141 and 144
 none); the signal panel THEN by the machine hall's doors (two lamps over the key and the clocked door: red owed,
 green paid) and the LOANS plate NOW with the same two pictures. Looked at shot by shot for a player who reads
