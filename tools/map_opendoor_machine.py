@@ -12,9 +12,11 @@ map_opendoor alone).
   THEN  the quiet hall on the morning of the experiment, MAP21's look: the machine with its frame 170 (the clocked
         door's alone) in its south face, the desk on its dais, the banks, the consoles, the ducts, the pictures, the
         notice (TODAY) and the calendar (the 15th) by the doorway, nobody. Its doors in the passage (GATE_TAG) are
-        shut while the theatre's loan is out and the experiment not run (AjarLedger.GateWanted; the loan is paid
-        while YELLOW hangs in the theatre's lighting booth, tools/map_opendoor_theatre.py, AjarLedger.TheatrePaid;
-        USE: "No experiment while a loan is out."), open while it is paid, and for good once the machine has run. The clocked door hung in 170 runs the machine (the hall brightens, its sound) and stays there.
+        locked with a plain key lock (a lock plate with the key's picture on their face, as the game's locked room
+        doors have): USE without the machine hall's key, "Locked. The plate shows the machine hall's key."; with it
+        they open, for good (AjarLedgerSay 2, src/zscript/ledger25.zs). The key lies on the theatre's stage
+        (tools/map_opendoor_theatre.py). The clocked door hung in 170 runs the machine (the hall brightens, its sound)
+        and stays there.
   NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead
         with its frame 150, the desk and the dais. Sealed: its door in the passage is bolted on the hall's side
         (ajarmap.bolted, BOLT_TAG; from the passage: "Bolted on the far side."), and opens for good by USE from
@@ -193,7 +195,8 @@ def build(lv):
     m.line((PASSAGE_X, y0), (PASSAGE_X, y1), special=130, args=(BOLT_SAY,), playeruse=True, repeatspecial=True,
            back=leaf)
     t.now.thing(PASSAGE_X + 64, (y0 + y1) / 2, SAY_T, id=BOLT_SAY, args=(1,))
-    # THEN: the institute's doors (the MACHINE HALL face), shut while a loan is out (AjarLedgerSay 2); the ledger opens them
+    # THEN: the institute's doors (the MACHINE HALL face, its lock plate), locked: the machine hall's key opens them for
+    # good (AjarLedgerSay 2; the ledger moves them)
     gate = then.sector([(PASSAGE_X, y0), (x0, y0), (x0, y1), (PASSAGE_X, y1)], floor=FLOOR, ceil=FLOOR, wall=GATE_FACE,
                        ftex="AJTRIMF", ctex="AJTRIMF", light=160, id=GATE_TAG)
     for x in (PASSAGE_X, x0):
