@@ -27235,3 +27235,92 @@ levelExited; MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28; MAP=LEAK MODE=1 25; MAP
 MODE=9 27, MODE=1 and 2 levelExited, MODE=3 27, MODE=4 15, MODE=5 24, MODE=7 oneSidedDone. MODE=11 "theatre's
 views over: 188 to 208", 42 shots, each looked at (no missing texture, no hall of mirrors, nothing black). The
 full tour (MODE=5) was not run. Not done: played by hand.
+
+## MAP18: the steady shutter's store (built 2026-11-30)
+
+**Vadim** (2026-11-30), after asking whether the second lane opens anything: "Can we maybe make it to open something
+useful too? Not a secret but something with amo/armor maybe?" Decided by Claude (Fable), built by a worker on Opus,
+in task `map18-steady`. Not an owed item: MAP18 owes nothing new.
+
+**The rule** (`AjarSteadyShutter`, clock.zs, thing 20136). A steady beat is a pass of a lane's contact by that lane's
+own pulse more than `QUICK = 40` and no more than `STEADY = 64` tics after the same pulse's last pass, or after the
+pull for its first. Every steady beat sends the steady shutter up and holds it until `STEADY_LINGER = 140` tics after
+that beat; then it comes down. Only the middle lane alone beats so: its lap is 52.8 tics, its first pass 50.2; the
+short lane is 27.2 (24.6), lanes 2+3 80 (77.4), the long lane 104 (101.4), the other joined loops 131 and more.
+Everything else is the quick shutter's: the shared movement (8 a tic, to 4 under the lowest ceiling beside it, never
+crushing), up while a player stands under it or in the room it shuts (the neck and the store), one lamp beside it lit
+while it is held, and a word once a level at the first steady beat, under that pass's "Tick. 3 to go.": "A steady
+beat. Something rattles up at the east end of the delay hall."
+
+One piece of code: `AjarSteadyShutter` is a subclass of `AjarQuickShutter` that only sets its word (the new property
+`AjarQuickShutter.Word`). To make room for the band's lower bound, a shutter's lamp is now always its sector tag + 1
+(it already was for the quick shutter: 1853, 1854), so the args are: the shutter's tag, the band's lower bound
+(exclusive), its upper bound, the linger, the room's tag. The quick shutter's thing is now (1853, 0, 40, 140, 1855),
+the steady one's (1857, 40, 64, 140, 1859). `AjarLaneContact` hands each pass to every shutter of the class (both);
+`AjarQuickShutter.Find()` finds the quick one only (exactly that class), `FindOf("AjarSteadyShutter")` the other.
+`STEADY` and `STEADY_LINGER` are named constants at the top of `tools/map_clockdept.py`, beside `QUICK` and `LINGER`,
+and reach the ZScript as the thing's args. The quick shutter and the night room's shutter do exactly what they did
+(MODE=9 prints the same tics as before, below).
+
+**The place.** Off the delay hall's east wall (x 2496), between the middle lane's east frame (104, recess y
+1632..1696) and the short lane's (106, y 1856..1920); the ground x 2560..3008, y 1632..2112 was empty but for those
+recesses. The secret's way in mirrored to run east, 64 wide: the mouth in the hall's wall (x 2496..2512, y 1744..1808,
+a blockmonsters line across it), the shutter (x 2512..2528, sector tag 1857, its line on the hall's side id 1881), the
+neck (x 2528..2592, tag 1859), and the store, one sector x 2592..2880, y 1648..1904 (tag 1859, no special: mapcheck
+still counts 1 secret sector), the cache's plain dark look (MAP11's archive walls, light 112; existing textures
+only). The lamp (tag 1858) is in the hall's wall between the mouth and 106's recess, y 1820..1844: it fits, 12 of
+wall either side. Tags 1857..1859 were free as sector tags; line id 1881 was free (line ids 1871..1880 are the
+one-sided doorways'). In the store: green armour (in the middle, where the way ends), a box of shells, a box of
+bullets, a cell pack and six armour bonuses; no monsters, no ambush. In the walk graph the store is left out, as the
+cache is: a node in front of the shutter in the hall (2464, 1776) is what the measure walks to.
+
+**The answer** (what MODE=10 walks): TEAL in the middle lane (103, 104), nothing else hung; pull lever 2; out of the
+regulator room's door, across the yard, into the hall by the yard/hall joint (2304, 1248) and to the shutter, on foot.
+A walk, not a run.
+
+**The measure** (in `measure()`, printed with the others; the build fails if broken), with the steady shutter
+starting down at the middle lane's life + STEADY_LINGER = 209 + 140 = 349 tics after the pull:
+- the middle lane's lap 52.8 and first pass 50.2: 10.2 inside the band (at least 8 asked; the first pass is 10.2 over
+  QUICK, the lap 11.2 under STEADY);
+- every other loop (the quick measure's list, plus the short lane alone, less the middle alone), lap or first pass:
+  27.2 or less (the short lane's lap, 12.8 under QUICK) or 77.4 or more (lanes 2+3's first pass, 13.4 over STEADY);
+  at least 10 asked;
+- on foot, lever 2 to the steady shutter's node: 3091 (185 tics, + 20 for the turns = 205): 144 tics spare (at least
+  100 asked);
+- the old lines print the same figures as before but the node count (365 to 366). The way's MapSpots are 2301 on
+  (8 spots). The graph's leg across the yard runs along the yard's north wall from the regulator room's door to the
+  hall's, where a walking player is held by the doorways' sides, so the spots go 64 into the yard and along it: 128
+  more than the graph.
+
+**The test: `MAP=MAP18 MODE=10`** (`TamSteady`, map18.zs; `tools/smoke_MAP18_10.cfg`, 2700 tics). One run, 27 checks,
+0 failed:
+- the answer (TEAL in 103/104, lever 2, the way walked at 16.7 a tic): the first steady beat 50 tics after the pull,
+  on the middle lane's first pass; the shutter off the floor 2 tics later, full up 12 after the beat; through it 199
+  tics after the pull (the graph's 185 and the 128 of the yard), open 92, the lamp lit. At that moment three beats
+  had come and it was held to 295 after the pull: 96 tics spare then; the fourth beat held it to 348 after the pull,
+  149 tics after he was through. In the store: no secret credited (0 of 1), the green armour taken (armour 100). Out
+  again into the hall before it shuts. The passes at 50, 102, 155, 208: four steady beats, held to 348 after the pull
+  (the last beat + 140), down at 359 (11 after it started down), the lamp out, the word once, under "Tick. 3 to go.".
+  On this run the quick shutter never left the floor (0 quick beats);
+- the long lane (passes at 101, 205, 309, 413), the short lane (TEAL in 105/106, lever 3: 24, 51, 78, 106), lanes 2+3
+  from lever 3 (77, 157, 237, 317), lanes 1+3 from lever 3 (128, 259, 390, 522) and lanes 1+2 from lever 1 (154, 311,
+  467, 624): each lives its 4 laps and the steady shutter never leaves the floor (0 steady beats);
+- three views, looked at: from the hall, the shutter shut between 104 (an ORANGE leaf in it from the last run, the
+  long lane seen through it) and 106 (empty), its lamp a dark niche to its left; from the neck, the dark store with
+  the box of bullets, the box of shells, the cell pack and the six armour bonuses (the green armour taken); from the
+  store's far corner, the neck with the shutter up and the hall's tiled wall beyond it.
+
+**Checks** (2026-11-30, the worktree's full `./build.sh`, ends `built`, its classic package built too):
+- thingcheck and mapcheck of `map_clockdept` each report the same 2 problems as before (thingcheck: SAME SPOT
+  3001/2046 at (5600, 2400) and 20030/58 at (5800, 1700); mapcheck: the two SLOTs upstairs at (5664, 3432) and (6200,
+  3768)); nothing new. itemcheck 0 problems. mapcheck counts 1 secret sector.
+- budget: skill 3 ammunition x2.29 (x2.17 before), heal 1015 (1015), armour 610 (504); skill 1 x4.04 (x3.82).
+- Smoke runs on the worktree's package, 0 failed each: MAP18 MODE=10 27; MODE=9 27 (the same tics as recorded: the
+  first quick beat 24 after the pull, through at 125 with 121 spare, on foot 389, 143 late); MODE=1 12 and MODE=2 12
+  (`levelExited` among the 12 lines printed); MODE=3 27, MODE=4 15, MODE=5 24, MODE=7 27; `MAP=CLOCK MODE=1` 12.
+  MODE=6 and MODE=8 (shot tours) not run: none of their views faces the hall's east wall or what is behind it.
+
+**Not played by hand.** Not tested: a monster pressing at the mouth's blockmonsters line while the shutter is up; the
+timing with real input (the runs set the player's speed); the middle lane fired into a joined loop from lever 2 (only
+the loops named above were run); the look in the hardware renderer. The package was not compared entry by entry
+against the base's.

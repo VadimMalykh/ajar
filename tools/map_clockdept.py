@@ -83,6 +83,18 @@ room's door) to 127 (the court's south wall); pull lever 3, run out through
 119 and out of 127 across the court into the shutter. A word on the screen
 at the first quick beat says where to look.
 
+The store (not a secret): the steady shutter's, off the delay hall's east
+wall between the middle and short lanes' east frames (green armour, a box of
+shells, a box of bullets, a cell pack, six armour bonuses). The steady
+shutter (AjarSteadyShutter, clock.zs: the quick shutter's code with another
+band) goes up at every steady beat, a pass of a lane's contact by its own
+pulse more than QUICK and no more than STEADY tics after that pulse's last
+(or after the pull), and lingers STEADY_LINGER tics after the last; only the
+middle lane alone beats so, so it is the middle lane's clock. The answer is
+a walk: TEAL in the middle lane (103, 104), pull lever 2, out of the
+regulator room's door, across the yard and into the hall to the shutter.
+A word on the screen at the first steady beat says where to look.
+
 No PUZZLE: five doors and some thirty frames with nothing locked are too many
 arrangements to search and none can be stuck. Instead this module checks,
 when it is built, that everything is one piece on foot and that the run's
@@ -105,6 +117,9 @@ SPEED = 20          # the pulse's speed, units a tic
 # --- the secret's clock: the quick shutter (AjarQuickShutter, clock.zs) ------------------------------
 QUICK = 40          # a quick beat: a pass of a lane's contact no more than this many tics after its pulse's last (or the pull)
 LINGER = 140        # every quick beat holds the quick shutter up until this many tics after it
+# --- the store's clock: the steady shutter (AjarSteadyShutter, clock.zs) ------------------------------------------
+STEADY = 64         # a steady beat: a pass of a lane's contact more than QUICK and no more than this many tics after its last
+STEADY_LINGER = 140 # every steady beat holds the steady shutter up until this many tics after it
 RUN = 16.7          # the player running, units a tic: what the ways are timed at
 LANES = {1: 2048, 2: 1024, 3: 512}          # lane: the distance between its two frames' mouths
 NAMES = {1: "the long lane", 2: "the middle lane", 3: "the short lane"}
@@ -120,7 +135,7 @@ if LOOK:
 
 G, U, B = 0, 256, -256                       # the ground, the upper floor, the basement
 ARACHNO, PAIN, VILE = 68, 71, 64
-EMITTER_T, LANE_CONTACT_T, DELAY_T, QUICK_T = 20110, 20130, 20131, 20135
+EMITTER_T, LANE_CONTACT_T, DELAY_T, QUICK_T, STEADY_T = 20110, 20130, 20131, 20135, 20136
 EMIT_TID, CONTACT_TID = 1810, 1820           # + the lane
 LEVER_ID = 1840                              # + the lane: the levers' lines
 LAMP_TAG = 1830                              # + 0..LAPS-1: the lamps that count the beats left
@@ -130,9 +145,14 @@ NIGHT_TAG = 1852                             # the night room's floor: the shutt
 NIGHT = (7616, 2608, 7936, 2864)             # the night room (ajarmap.way_home): BLUE's far side west, frame 190 east
 QSHUT_TAG, QLAMP_TAG, QROOM_TAG = 1853, 1854, 1855   # the quick shutter, its lamp, the cache and its neck (the secret)
 QSHUT_ID = 1856                              # the quick shutter's line on the court's side
+SSHUT_TAG, SLAMP_TAG, SROOM_TAG = 1857, 1858, 1859   # the steady shutter, its lamp, the store and its neck (no secret)
+SSHUT_ID = 1881                              # the steady shutter's line on the hall's side
+assert QLAMP_TAG == QSHUT_TAG + 1 and SLAMP_TAG == SSHUT_TAG + 1    # a shutter's lamp: its tag + 1 (clock.zs)
+STORE = (2592, 1648, 2880, 1904)             # the steady shutter's store, off the delay hall's east wall: not secret
 CACHE = (2752, 1408, 2944, 1600)             # the quick shutter's cache, off the court's west wall: the secret
 ROUTE_A, ROUTE_B = 1860, 1900                # MapSpots: the measured ways (tid of the first; + 0 the doors)
 QUICK_A, QUICK_B = 2200, 2260                # MapSpots: the ways to the quick shutter (MODE=9): the fast track, on foot
+STEADY_W = 2300                              # MapSpots: the way on foot from lever 2 to the steady shutter (MODE=10)
 MAPSPOT = 9001
 CAR_TIDS = 1701                              # the lift's buttons: 1701..1706
 
@@ -280,6 +300,7 @@ FARS = {}           # colour (RED: (RED, floor)) -> (node, angle)
 LEVERS = {}         # lane -> node
 SHUTTER_NODE = None
 QUICK_NODE = None   # in front of the quick shutter, in the court
+STEADY_NODE = None  # in front of the steady shutter, in the delay hall
 
 
 def angle_of(out):
@@ -755,8 +776,31 @@ m.sector(rect(2944, QY1, 2976, QY2), floor=G, ceil=G + ajarmap.DOOR_H, light=150
 fit(CACHE, special=1024, id=QROOM_TAG, **look("AR", "FR", "KA", 112, 128, DIM))  # the cache: a plain dark store
 over((2944, QY1), (2944, QY2), "AR")
 lamp((3008, 1560), (3008, 1584), (-1, 0), G, 0, "LB", tag=QLAMP_TAG)            # its lamp, lit while it is held up
-m.thing(3072, 1408, QUICK_T, args=(QSHUT_TAG, QLAMP_TAG, QUICK, LINGER, QROOM_TAG))
+m.thing(3072, 1408, QUICK_T, args=(QSHUT_TAG, 0, QUICK, LINGER, QROOM_TAG))      # its band: 0 to QUICK
 QUICK_NODE = W.node(3040, 1504, "the quick shutter", "court")
+# --- the steady shutter's store, off the delay hall's east wall (PLAN.md, "MAP18: the steady shutter's store"); no
+# secret. A steady beat of a lane's pulse (more than QUICK and no more than STEADY tics after its last, or after the
+# pull: only the middle lane alone beats so) raises the steady shutter (AjarSteadyShutter, clock.zs: the quick
+# shutter's code with that band), and it lingers STEADY_LINGER tics after the last steady beat: on foot from lever
+# 2 there is time. The way in is the secret's mirrored, 64 wide, between the middle lane's east frame (104) and
+# the short lane's (106): a mouth in the hall's wall (a blockmonsters line across it), the shutter 16 behind it, a
+# neck, the store (one sector). The neck and the store are the room the shutter shuts (SROOM_TAG).
+SY1, SY2 = 1744, 1808
+ajarmap.opening(m, (XE, SY1), (XE, SY2), (1, 0), G)                              # the mouth: x 2496..2512
+over((XE, SY1), (XE, SY2), "LA")
+m.line((XE, SY1), (XE, SY2), blockmonsters=True)
+m.sector(rect(2512, SY1, 2528, SY2), floor=G, ceil=G, light=160, wall="AJSHUT", ftex="AJTRIMF", ctex="AJTRIMF",
+         id=SSHUT_TAG)                                                          # the steady shutter, shut
+for p, q in (((2512, SY1), (2528, SY1)), ((2512, SY2), (2528, SY2))):
+    m.line(p, q, mid="AJTRIM", dontpegbottom=True)
+m.line((2512, SY1), (2512, SY2), id=SSHUT_ID)
+m.sector(rect(2528, SY1, 2592, SY2), floor=G, ceil=G + ajarmap.DOOR_H, light=150, wall="AJTRIM", ftex="AJTRIMF",
+         ctex="AJTRIMF", id=SROOM_TAG)                                          # the neck
+fit(STORE, id=SROOM_TAG, **look("AR", "FR", "KA", 112, 128, DIM))               # the store: a plain dark store
+over((2592, SY1), (2592, SY2), "AR")
+lamp((XE, 1820), (XE, 1844), (1, 0), G, 0, "LA", tag=SLAMP_TAG)                # its lamp, between the mouth and 106
+m.thing(2432, 1744, STEADY_T, args=(SSHUT_TAG, QUICK, STEADY, STEADY_LINGER, SROOM_TAG))   # its band: QUICK to STEADY
+STEADY_NODE = W.node(2464, 1776, "the steady shutter", "hall")
 # the four faces of the tower, each the far end of a fixed doorway whose
 # near end is a wall of the hall with no size: from the hall the court is
 # seen looking north, east, south and west from the tower
@@ -1143,6 +1187,12 @@ m.thing(2848, 1504, 2013)
 m.thing(2800, 1560, 2019)
 things(17, (2800, 1448), (2896, 1448))
 things(2046, (2896, 1560))
+# the store, behind the steady shutter: green armour, a box of shells, a box of bullets, a cell pack, six armour bonuses
+m.thing(2720, 1776, 2018)
+things(2049, (2640, 1696))
+things(2048, (2640, 1856))
+things(17, (2800, 1696))
+things(2015, (2784, 1832), (2816, 1832), (2848, 1832), (2784, 1872), (2816, 1872), (2848, 1872))
 
 # --- monsters, area by area --------------------------------------------------------------------------
 things(ZOMBIE, (400, 800), (1000, 300), (1800, 900), (2200, 600), (2600, 300), (900, 1100), angle=90)       # the yard
@@ -1495,6 +1545,37 @@ def measure():
         bad.append(f"the fast track to the quick shutter leaves {q_spare:.0f} tics, under 70")
     if q_late < 60:
         bad.append(f"on foot the quick shutter is reached {q_late:.0f} tics after it is down, under 60")
+    # the store, the steady shutter: only the middle lane alone beats in the band (QUICK, STEADY]; it lingers
+    # STEADY_LINGER after its last beat (`s_end`, from the pull); on foot from lever 2 there is time
+    s_end = life(2) + STEADY_LINGER
+    mid = (lap(2), first_pass(2))
+    s_in = min(min(mid) - QUICK, STEADY - max(mid))                              # the middle lane: inside the band by
+    others = [(v, k) for k in [x for x in loops if x != (2,)] + [(3,)] for v in (lap(*k), first_pass(*k))]
+    s_under = max(o for o in others if o[0] <= (QUICK + STEADY) / 2)             # every other loop: the nearest under
+    s_over = min(o for o in others if o[0] > (QUICK + STEADY) / 2)               # ... and over the band
+    s_out = min(QUICK - s_under[0], s_over[0] - STEADY)                          # outside it by (under 0: in it)
+
+    def loop_name(k):
+        return NAMES[k[0]] if len(k) == 1 else "lanes " + "+".join(map(str, k))
+    d2 = W.dijkstra(LEVERS[2])[0]
+    s_foot = d2[STEADY_NODE]
+    s_spare = s_end - (tics(s_foot) + 20)                                        # + 20: the turns
+    lines.append(f"    the store, the steady shutter (STEADY {STEADY}, STEADY_LINGER {STEADY_LINGER}): a steady beat is a pass "
+                 f"of its own lane's contact more than {QUICK} and no more than {STEADY} tics after the pulse's last (or the "
+                 f"pull); the middle lane's {lap(2):.1f} a lap (first pass {first_pass(2):.1f}), {s_in:.1f} inside; every "
+                 f"other loop, lap or first pass, {s_under[0]:.1f} or less ({loop_name(s_under[1])}, "
+                 f"{QUICK - s_under[0]:.1f} under) or {s_over[0]:.1f} or more ({loop_name(s_over[1])}, "
+                 f"{s_over[0] - STEADY:.1f} over); the middle lane's pulse lives "
+                 f"{life(2):.0f} tics, so the shutter starts down {s_end:.0f} after the pull")
+    lines.append(f"    on foot (TEAL in 103 and 104): lever 2 to the steady shutter {s_foot:.0f} ({tics(s_foot):.0f} tics, + 20 = "
+                 f"{tics(s_foot) + 20:.0f}): {s_spare:.0f} tics spare")
+    if s_in < 8:
+        bad.append(f"the middle lane beats {min(mid):.1f} to {max(mid):.1f} apart: not 8 inside ({QUICK}, {STEADY}]")
+    if s_out < 10:
+        bad.append(f"a loop that is not the middle lane alone beats {s_under[0]:.1f} or {s_over[0]:.1f} apart: not 10 "
+                   f"outside ({QUICK}, {STEADY}]")
+    if s_spare < 100:
+        bad.append(f"on foot the steady shutter is reached with {s_spare:.0f} tics spare, under 100")
     return lines, bad, dict(dL=dL, pL=pL, w0=w0, steps=steps, hung=hung, D=D, goal=goal)
 
 
@@ -1583,6 +1664,16 @@ spots(QUICK_A, quick_a, dy=7)
 spots(QUICK_B, quick_b, dy=8)
 MEASURE.append(f"    the ways to the quick shutter as MapSpots: the fast track {len(quick_a)} ({QUICK_A + 1} on), on foot "
                f"{len(quick_b)} ({QUICK_B + 1} on)")
+# the way on foot to the steady shutter for MODE=10: lever 2, out of the regulator room's door, across the yard,
+# into the hall by its joint with the yard and to the shutter; on through it into the store, to the green armour.
+# The graph's leg across the yard runs along the yard's north wall from door to door, where a player is held by
+# the doorways' sides: the spots go 64 into the yard and along it (128 more than the graph)
+steady_way = walk_spots(LEVERS[2], STEADY_NODE)
+assert [(round(x), round(y)) for x, y, _, _ in steady_way] == [(96, 1664), (192, 1248), (2304, 1248), (2464, 1776)], steady_way
+steady_way[2:2] = [(192, 1184, 0, 0), (2304, 1184, 0, 0)]
+steady_way += [(2560, 1776, 0, 0), (2720, 1776, 0, 0)]
+spots(STEADY_W, steady_way, dy=9)
+MEASURE.append(f"    the way on foot to the steady shutter as MapSpots: {len(steady_way)} ({STEADY_W + 1} on)")
 I1.m = _theirs
 
 if __name__ == "__main__":

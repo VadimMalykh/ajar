@@ -38,16 +38,22 @@
 //    player stands in a sector with that tag or in the shutter's own, so
 //    that nobody is shut in there. The lamps and the ticks stay the pulse's.
 //  * AjarQuickShutter thing (20135, MAP18's secret; PLAN.md, "MAP18: the
-//    secret, the quick shutter"): args[0] its shutter's sector tag, args[1]
-//    its lamp's, args[2] QUICK, args[3] LINGER, args[4] the room it shuts (as
-//    AjarDelayShutter's args[3]). A quick beat is a pass of a lane's contact
-//    by that lane's pulse no more than QUICK tics after the same pulse's last
-//    pass (or after the pull, for its first). Every quick beat sends the
-//    shutter up and holds it up until LINGER tics after that beat; then it
-//    comes down. It moves as AjarDelayShutter's (MoveShutter), and stays up
-//    while a player stands under it or in its room. The lamp is lit while it
-//    is held. The first quick beat of the level puts a word on the screen
-//    under that pass's "Tick".
+//    secret, the quick shutter"): args[0] its shutter's sector tag (its
+//    lamp's is args[0] + 1), args[1] and args[2] the band of a beat (0 and
+//    QUICK), args[3] LINGER, args[4] the room it shuts (as AjarDelayShutter's
+//    args[3]). A beat is a pass of a lane's contact by that lane's pulse more
+//    than args[1] and no more than args[2] tics after the same pulse's last
+//    pass (or after the pull, for its first): for the quick shutter, a quick
+//    beat. Every beat sends the shutter up and holds it up until args[3]
+//    tics after that beat; then it comes down. It moves as
+//    AjarDelayShutter's (MoveShutter), and stays up while a player stands
+//    under it or in its room. The lamp is lit while it is held. The first
+//    beat of the level puts its word (the property Word) on the screen under
+//    that pass's "Tick".
+//  * AjarSteadyShutter thing (20136, MAP18's store; PLAN.md, "MAP18: the
+//    steady shutter's store"): an AjarQuickShutter with its own word; args
+//    as above, the band QUICK to STEADY (a steady beat: the middle lane's)
+//    and args[3] STEADY_LINGER.
 
 class AjarPulse : Actor
 {
@@ -296,8 +302,9 @@ class AjarLaneContact : Actor
 		p.passAt = level.maptime;
 		let d = AjarDelayShutter.Find();
 		if (d) d.Lap(p);
-		let q = AjarQuickShutter.Find();
-		if (q) q.Pass(p, since);
+		let it = ThinkerIterator.Create("AjarQuickShutter");     // the quick shutter and the steady one
+		AjarQuickShutter q;
+		while (q = AjarQuickShutter(it.Next())) q.Pass(p, since);
 	}
 }
 
@@ -466,23 +473,27 @@ class AjarDelayShutter : Actor
 	}
 }
 
-// MAP18's secret: the quick shutter (the comment at the top of this file).
+// MAP18's secret: the quick shutter, and (its subclass) the steady shutter of the store (the comment at the top of
+// this file).
 class AjarQuickShutter : Actor
 {
 	const LIT = 255;
+	string word;                // what the first beat of the level puts on the screen
+	property Word: word;
 	Sector shutter, lamp;
 	double top, bottom;
 	int dark;
 	Array<int> room;            // the room it shuts: every sector tagged args[4] (sector numbers)
 	bool occupied;              // a player stands in that room or under the shutter: it stays up
-	int heldTill;               // the tic it starts down: LINGER after the last quick beat (-1: none yet)
+	int heldTill;               // the tic it starts down: args[3] after the last beat (-1: none yet)
 	// what the tests read
-	int beats, told;            // quick beats so far, and the times the word was put on the screen
+	int beats, told;            // beats so far, and the times the word was put on the screen
 	int firstBeatAt, lastBeatAt, upAt, downAt;
 
 	Default
 	{
 		+NOBLOCKMAP +NOGRAVITY +INVISIBLE
+		AjarQuickShutter.Word "A quick beat. Something small rattles up, over by the court.";
 	}
 	States
 	{
@@ -491,9 +502,16 @@ class AjarQuickShutter : Actor
 		Stop;
 	}
 
-	static AjarQuickShutter Find()
+	// The level's quick shutter (not the steady one).
+	static AjarQuickShutter Find() { return FindOf("AjarQuickShutter"); }
+
+	// The level's shutter of exactly the class `cls` (not a subclass).
+	static AjarQuickShutter FindOf(class<AjarQuickShutter> cls)
 	{
-		return AjarQuickShutter(ThinkerIterator.Create("AjarQuickShutter").Next());
+		let it = ThinkerIterator.Create(cls);
+		AjarQuickShutter q;
+		while (q = AjarQuickShutter(it.Next())) if (q.GetClass() == cls) return q;
+		return null;
 	}
 
 	override void PostBeginPlay()
@@ -507,8 +525,8 @@ class AjarQuickShutter : Actor
 			bottom = shutter.CenterFloor();
 			top = shutter.FindLowestCeilingSurrounding() - 4;
 		}
-		it = level.CreateSectorTagIterator(args[1]);
-		i = args[1] ? it.Next() : -1;
+		it = level.CreateSectorTagIterator(args[0] + 1);
+		i = args[0] ? it.Next() : -1;
 		if (i >= 0)
 		{
 			lamp = level.sectors[i];
@@ -541,10 +559,10 @@ class AjarQuickShutter : Actor
 	}
 
 	// A pass of its own lane's contact by the pulse p, `since` tics after its last (or the pull): AjarLaneContact,
-	// after AjarDelayShutter's Lap (whose "Tick" is on the screen then).
+	// after AjarDelayShutter's Lap (whose "Tick" is on the screen then). A beat when it is in the band.
 	void Pass(AjarPulse p, int since)
 	{
-		if (since > args[2]) return;
+		if (since <= args[1] || since > args[2]) return;
 		beats++;
 		lastBeatAt = level.maptime;
 		if (firstBeatAt < 0) firstBeatAt = level.maptime;
@@ -553,7 +571,6 @@ class AjarQuickShutter : Actor
 		told++;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
-		string word = "A quick beat. Something small rattles up, over by the court.";
 		h.Say(h.said.Length() ? h.said .. "\n" .. word : word);
 	}
 
@@ -573,6 +590,15 @@ class AjarQuickShutter : Actor
 			int want = held ? LIT : dark;
 			if (lamp.lightlevel != want) lamp.SetLightLevel(want);
 		}
+	}
+}
+
+// MAP18's store: the steady shutter, up at the middle lane's steady beats (the comment at the top of this file).
+class AjarSteadyShutter : AjarQuickShutter
+{
+	Default
+	{
+		AjarQuickShutter.Word "A steady beat. Something rattles up at the east end of the delay hall.";
 	}
 }
 

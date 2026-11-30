@@ -31,6 +31,12 @@
 //      foot (2261 on): the shutter is shut on arrival; the long lane, the
 //      middle lane, lanes 2+3 and 1+3 (fired from lever 3) never move it;
 //      then three views (tools/smoke_MAP18_9.cfg)
+//  10  the store, the steady shutter (clock.zs, AjarSteadyShutter): TEAL in
+//      103/104, lever 2, the way on foot (MapSpots 2301 on) walked at 16.7 a
+//      tic into the store, no secret credited, out again; the quick shutter
+//      never moves on that run; the long lane, the short lane, lanes 2+3,
+//      1+3 and 1+2 never move the steady shutter; then three views
+//      (tools/smoke_MAP18_10.cfg)
 // The player is god-moded and unseen, and every monster is gone.
 
 extend class AjarHandler
@@ -280,6 +286,7 @@ extend class AjarHandler
 		else if (mode == 7) TamOneSided(mo, t);
 		else if (mode == 8) TamOneSidedViews(mo, t);
 		else if (mode == 9) TamQuick(mo, t);
+		else if (mode == 10) TamSteady(mo, t);
 	}
 
 	// MODE=1: TEAL in the long lane, the rest as the generator's best track.
@@ -1198,6 +1205,178 @@ extend class AjarHandler
 			TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 			mo.pitch = views[i * 4 + 3];
 			if ((t - TAM_VIEWS9) % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f)", i, views[i * 4], views[i * 4 + 1]);
+			break;
+		}
+		}
+	}
+
+	// --- MODE=10: the store, the steady shutter (map_clockdept.py: STEADY, STEADY_LINGER, the store; clock.zs) ----
+	const TAM_STEADY_W = 2300;      // MapSpots: the way on foot, lever 2 to the steady shutter and into the store
+	const TAM_VIEWS10 = 2560;       // the views at the end (tools/smoke_MAP18_10.cfg takes them)
+	int tsRise, tsBeats0, tsQuickBeats0, tsOpenThere, tsLampThere;
+	bool tsEarly, tsMoved, tsQuickMoved, tsLogged;
+	string tsSaid;              // what was on the screen at the first steady beat
+
+	AjarQuickShutter Steady() { return AjarQuickShutter.FindOf("AjarSteadyShutter"); }
+
+	void TamSteady(Actor mo, int t)
+	{
+		let d = Delay();
+		let q = Quick();
+		let s = Steady();
+		if (!s || !s.shutter || !q)
+		{
+			if (tamStep == 0) { Check("theSteadyShutterIsThere", false); TamNext(t); }
+			return;
+		}
+		if (s.Open() > 0.01)                    // every tic: the shutters off the floor
+		{
+			tsMoved = true;
+			if (tsRise < 0)
+			{
+				tsRise = t;
+				tsEarly = s.firstBeatAt < 0 || t < s.firstBeatAt;
+			}
+		}
+		if (q.Open() > 0.01) tsQuickMoved = true;
+		switch (tamStep)
+		{
+		case 0:
+			Check("theSteadyShutterIsThere", s != q && s.lamp && s.room.Size() == 2 && s.args[0] == 1857
+				&& s.args[1] == 40 && s.args[2] == 64 && s.args[3] == 140);
+			Check("theSteadyShutterIsDown", s.Down() && !s.Held() && s.lamp.lightlevel == s.dark);
+			Check("theQuickShutterIsItsOwn", q.args[0] == 1853 && q.args[1] == 0 && q.args[2] == 40 && q.Down() && q.lamp
+				&& q.lamp != s.lamp);
+			Check("oneSecretInTheLevel", level.total_secrets == 1 && level.found_secrets == 0);
+			BeltHang(mo, LabLeaf(8, 0), 103);
+			BeltHang(mo, LabLeaf(8, 1), 104);
+			Check("tealInTheMiddleLane", LabLeaf(8, 0).frame == FindFrame(103) && LabLeaf(8, 1).frame == FindFrame(104));
+			TamNext(t);
+			break;
+		case 1:     // lever 2, out of the regulator room's door, across the yard, into the hall and the store, on foot
+			tsRise = -1;
+			tsEarly = tsQuickMoved = false;
+			tsQuickBeats0 = q.beats;
+			TamPull(mo, 2);
+			Check("theLeverFiresTheMiddleLane", d.Live() && d.pulse.lane == 2);
+			TamStartRun(t);
+			TamNext(t);
+			break;
+		case 2:
+			if (s.firstBeatAt >= 0 && !tsLogged)
+			{
+				tsLogged = true;
+				tsSaid = said;
+				Console.Printf("AJARTEST info t=%d the first steady beat, %d tics after the pull (the middle lane's first pass at %d)",
+					s.firstBeatAt, s.firstBeatAt - d.firedAt, d.lapAt.Size() ? d.lapAt[0] - d.firedAt : -1);
+			}
+			if (!tamArrive && mo.pos.x > 2496 && mo.pos.x < 2592 && mo.pos.y > 1744 && mo.pos.y < 1808)
+			{
+				tamArrive = t;
+				tsOpenThere = int(s.Open());
+				tsLampThere = s.lamp.lightlevel;
+				Console.Printf("AJARTEST info t=%d through the steady shutter, %d tics after the pull; it starts down at %d (%d after the pull): %d tics spare; open %d, the lamp %d",
+					t, t - tamT0, s.heldTill, s.heldTill - d.firedAt, s.heldTill - t, tsOpenThere, tsLampThere);
+			}
+			if (TamRun(mo, t, TAM_STEADY_W, TAM_RUN) || TamIn(t) > 500)
+			{
+				Console.Printf("AJARTEST info the steady shutter rose at t=%d (the first steady beat at %d), full up at %d; the pulse %s, %d laps",
+					tsRise, s.firstBeatAt, s.upAt, d.Live() ? "alive" : "gone", d.lapAt.Size());
+				Check("steadyUpAtTheFirstPass", d.lapAt.Size() >= 1 && s.firstBeatAt == d.lapAt[0] && !tsEarly
+					&& tsRise >= s.firstBeatAt && tsRise - s.firstBeatAt <= 2);
+				Check("throughBeforeItStartsDown", tamArrive > 0 && tamArrive < s.heldTill && tsOpenThere >= 56);
+				Check("theLampLitWhileHeld", tamArrive > 0 && tsLampThere == AjarQuickShutter.LIT);
+				TamNext(t);
+			}
+			break;
+		case 3:
+			if (TamWait(t, "theStoreIsNoSecret", level.found_secrets == 0 && level.total_secrets == 1 && InBox(mo, 2592, 1648, 2880, 1904), 20))
+			{
+				Console.Printf("AJARTEST info in the store at t=%d (%.0f,%.0f): secrets %d of %d, health %d, armour %d",
+					t, mo.pos.x, mo.pos.y, level.found_secrets, level.total_secrets, mo.health, mo.CountInv("BasicArmor"));
+				Check("theGreenArmourTaken", mo.CountInv("BasicArmor") >= 100);
+			}
+			break;
+		case 4:     // out again into the hall before it shuts
+			if (TamWalk(mo, t, 2720, 1776, 180, 30))
+			{
+				Check("outBeforeItShuts", mo.pos.x < 2496 && t < s.heldTill && !s.occupied);
+				TamNext(t);
+			}
+			break;
+		case 5:
+			if (TamWait(t, "theSteadyShutterComesDown", s.Down() && !s.Held(), 250))
+			{
+				int lastPass = d.lapAt.Size() ? d.lapAt[d.lapAt.Size() - 1] : -1;
+				Console.Printf("AJARTEST info the middle lane's passes at %s after the pull; %d steady beats; held till %d after the pull (the last beat + %d), down at %d (%d after it started down); the word said %d times: %s",
+					TamSince(d.lapAt, d.firedAt), s.beats, s.heldTill - d.firedAt, s.args[3], s.downAt - d.firedAt, s.downAt - s.heldTill, s.told, tsSaid);
+				Check("itLingersAfterTheLastBeat", d.gone == 1 && d.lapAt.Size() == 4 && s.beats == 4 && s.lastBeatAt == lastPass && s.heldTill == lastPass + s.args[3]);
+				Check("downByTheEndPlus21", s.downAt >= s.heldTill && s.downAt - s.heldTill <= 21);
+				Check("theLampIsOutAfter", s.lamp.lightlevel == s.dark);
+				Check("theWordCameOnce", s.told == 1 && tsSaid.IndexOf("A steady beat.") >= 0 && tsSaid.IndexOf("Tick. 3 to go.") == 0);
+				Console.Printf("AJARTEST info the middle lane's run: the quick shutter %s, %d quick beats", tsQuickMoved ? "MOVED" : "never left the floor", q.beats - tsQuickBeats0);
+				Check("theQuickShutterNeverMovedOnTheMiddleLane", !tsQuickMoved && q.beats == tsQuickBeats0 && q.Down());
+			}
+			break;
+		case 6:     // the other ways a pulse laps: none moves the steady shutter
+		case 8:
+		case 10:
+		case 12:
+		case 14:
+		{
+			int c = (tamStep - 6) / 2;
+			if (TamIn(t) == 1)
+			{
+				TamTakeAll(mo);
+				if (c == 0) { BeltHang(mo, LabLeaf(8, 0), 101); BeltHang(mo, LabLeaf(8, 1), 102); }
+				if (c == 1) { BeltHang(mo, LabLeaf(8, 0), 105); BeltHang(mo, LabLeaf(8, 1), 106); }
+				if (c == 2) { BeltHang(mo, LabLeaf(8, 0), 104); BeltHang(mo, LabLeaf(8, 1), 105); BeltHang(mo, LabLeaf(9, 0), 106); BeltHang(mo, LabLeaf(9, 1), 103); }
+				if (c == 3) { BeltHang(mo, LabLeaf(8, 0), 106); BeltHang(mo, LabLeaf(8, 1), 101); BeltHang(mo, LabLeaf(9, 0), 102); BeltHang(mo, LabLeaf(9, 1), 105); }
+				if (c == 4) { BeltHang(mo, LabLeaf(8, 0), 102); BeltHang(mo, LabLeaf(8, 1), 103); BeltHang(mo, LabLeaf(9, 0), 104); BeltHang(mo, LabLeaf(9, 1), 101); }
+			}
+			if (!s.Down() || d.Live()) { if (TamIn(t) > 200) { Check("readyForTheOtherLoops", false); TamNext(t); } break; }
+			tsMoved = false;
+			tsBeats0 = s.beats;
+			TamPull(mo, c == 0 ? 1 : c == 1 ? 3 : c == 4 ? 1 : 3);
+			TamNext(t);
+			break;
+		}
+		case 7:
+		case 9:
+		case 11:
+		case 13:
+		case 15:
+		{
+			static const string names[] = { "long", "short", "lanes23", "lanes13", "lanes12" };
+			int c = (tamStep - 7) / 2;
+			if (d.gone)
+			{
+				Console.Printf("AJARTEST info %s (lane %d's pulse): passes at %s after the pull, it lived %d tics; the steady shutter %s, %d steady beats",
+					names[c], d.pulse ? d.pulse.lane : -1, TamSince(d.lapAt, d.firedAt), d.goneAt - d.firedAt, tsMoved ? "MOVED" : "never left the floor", s.beats - tsBeats0);
+				Check(names[c] .. "NeverMovesTheSteadyShutter", d.gone == 1 && d.lapAt.Size() == 4 && !tsMoved && s.beats == tsBeats0 && s.Down() && s.lamp.lightlevel == s.dark);
+				TamNext(t);
+			}
+			else if (TamIn(t) > 800) { Check(names[c] .. "Ends", false); TamNext(t); }
+			break;
+		}
+		case 16:
+			Console.Printf("AJARTEST steadyDone=1");
+			Check("steadyDoneBeforeTheViews", t < TAM_VIEWS10);
+			TamNext(t);
+			break;
+		case 17:    // views: the shutter shut from the hall, the store from its neck, the way in from the store
+		{
+			static const double views[] = {
+				2240, 1776, 0, 0,       // 0 from the hall: the steady shutter shut, its lamp dark
+				2560, 1776, 0, 0,       // 1 from the neck (the shutter up behind): the store
+				2860, 1670, 160, 0      // 2 from the store's far corner: the neck and the hall
+			};
+			if (t < TAM_VIEWS10) break;
+			int i = (t - TAM_VIEWS10) / 40;
+			if (i >= views.Size() / 4) break;
+			TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
+			mo.pitch = views[i * 4 + 3];
+			if ((t - TAM_VIEWS10) % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f)", i, views[i * 4], views[i * 4 + 1]);
 			break;
 		}
 		}
