@@ -26099,6 +26099,9 @@ gallery has length.
 
 ## MAP25: blocks round a court (built 2026-11-29)
 
+(Superseded in part 2026-11-30, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: BLUE leans in a closet off the machine hall NOW, behind a Doom door with the
+red skull's lock; the stores' closet holds a soul sphere and a blue armour; the passage north of Entryway is NOW
+sealed off from it.)
 Built by task `map25-court` (Claude on Opus, a worker of the Fable session) as "MAP25: the building re-laid as blocks
 round a court" decided it. `tools/puzzle25.py` is untouched; its check prints the seven steps, the states and the
 budget exactly as before (diffed against a build of the base). The duct is task `map25-duct`'s, merged in from main
@@ -26800,6 +26803,8 @@ MODE=1 25: 0 failed each.
 
 ## MAP25: RED is needed: D1 shuts itself (2026-11-29)
 
+(Superseded in part 2026-11-30, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: BLUE's closet is the machine hall's, not the stores'; the red skull still opens
+it, and red_needed still proves no red skull without the blue card.)
 Task `map25-red-needed` (Claude on Opus, a worker of the Fable session), as the session decided it.
 
 **What was wrong** (Vadim, having finished the level): "Red door - completely optional". He never took RED.
@@ -26989,6 +26994,10 @@ _10.cfg, _5e.cfg (new), _5d.cfg (runs 5e), tools/board25_shots.sh (a comment), P
 
 ## MAP25, second version, part B: the experiment, and the ledger at the brass frame (2026-11-30)
 
+(Superseded again the same day, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: there is no ledger and nothing owed: the brass frame takes BLUE as any
+brass frame does; no LOANS plate; the hall's doors THEN stand open, no lock, no bolt NOW; a shutter over the machine's
+frame THEN goes up when the desk's two keys are turned; the clocked door in the machine can be taken down again THEN,
+and the machine stops; its NOW end is a far side; the hall, the passage and the night room NOW are one pocket.)
 (Superseded in part the same day, "MAP25: the theatre without notices", at the end: the ledger keeps debt 2 alone; the machine hall's doors THEN are locked
 with a plain key lock, the machine hall's key lies on the theatre's stage; the LOANS plate names the clocked
 door alone; the signal panel is gone.)
@@ -27123,6 +27132,8 @@ owed" are seen in no check yet.
 
 ## MAP25, second version: the two parts joined (2026-11-30)
 
+(Superseded again the same day, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: the joint is the desk's second key, which turns with the first and raises
+the shutter over the machine's frame; the hall's doors THEN stand open.)
 (Superseded in part the same day, "MAP25: the theatre without notices", at the end: no theatre debt and no "paid" state; the joint is the machine hall's
 key, and the model's states are with the key and without it.)
 (Since 2026-11-30 the theatre's debt is the key, left in the booth with YELLOW hung there: "MAP25: the porter's door
@@ -27549,6 +27560,8 @@ against the base's.
 
 ## MAP25: the theatre without notices (2026-11-30)
 
+(Superseded in part again the same day, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: the machine hall's lock is gone (its doors THEN stand open, the
+plain MACHINE HALL face), and the key is the machine desk's second key: "The machine's second key.")
 (Superseded in part the same day, "MAP25: the field trials room and the crew's job", at the end: the hall key lies on
 the crew's toolbox in the booth, not on the stage, and the stage is no longer on the way; the bare goods lobby is the
 Institute's field trials room, portal A the theatre's doorway in its row and portal B's end in its east wall; nothing
@@ -27661,6 +27674,8 @@ states). The other lines of the leak hold as they were, but for the machine hall
 
 ## MAP25: the field trials room and the crew's job (2026-11-30)
 
+(Superseded in part the same day, "MAP25: BLUE and the way out behind the machine (2026-11-30)", at the end: the machine hall's lock is gone, and the key on the crew's toolbox is
+the machine desk's second key, "The machine's second key."; the key board's empty hook stays.)
 Vadim, 2026-11-30: the travel to the theatre should look organic, and the town of parts 1 and 2 was the Institute's
 field trial. So the bare goods lobby beyond the porter's turnstile becomes the Institute's **field trials room**: a
 row of test doorways, one for each site of the town, each known only by a small picture over it; the theatre's alone

@@ -235,8 +235,8 @@ def fight(lv):
             r = RADIUS.get(kind, 20)
             assert r + 16 <= x <= SIZE[0] - r - 16 and r + 16 <= y <= SIZE[1] - r - 16, (kind, x, y)
             assert all(max(abs(x - a), abs(y - b)) >= r + rb + 8 for a, b, rb in spots), (kind, x, y)
-            # (clear of the way to the red skull's door in the east wall: 96 deep, 48 either side of it)
-            assert not (x + r > SIZE[0] - 96 and EAST_DOOR[0] - 48 < y + r and y - r < EAST_DOOR[1] + 48), (kind, x, y)
+            # (clear of the way to the red skull's door in the east wall: 96 deep, 32 either side of its mouth)
+            assert not (x + r > SIZE[0] - 96 and EAST_DOOR[0] - 32 < y + r and y - r < EAST_DOOR[1] + 32), (kind, x, y)
             spots.append((x, y, r))
             i = m.ambushers = getattr(m, "ambushers", -1) + 1
             angle = round(math.degrees(math.atan2(my - y, mx - x)) / 45) * 45 % 360
