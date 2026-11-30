@@ -7,7 +7,9 @@
 // places, never times). Causes: 11 the belt, 12 the drip, 13 the beam. Bays:
 // hall x 0, belt 896, drip 1536, beam 2176, company 2880.
 //   1 the door and the way round; 2 the drip; 3 the belt; 4 the beam;
-//   5 company; 6 views (tools/smoke_THEN_6.cfg shoots at about 50 + 70 n).
+//   5 company; 6 views (tools/smoke_THEN_6.cfg shoots at about 50 + 70 n); 7 the
+//   clocked door followed (doorcaco.zs); 8 one time on the automap (thenmap.zs;
+//   tools/smoke_THEN_8.cfg shoots the automap at about 165 + 70 n).
 
 class ThenTest : EventHandler
 {
@@ -158,8 +160,9 @@ class ThenTest : EventHandler
 		else if (mode == 5) Company(mo);
 		else if (mode == 6) Views(mo);
 		else if (mode == 7) ClockedFollow(mo);      // doorcaco.zs
+		else if (mode == 8) Automap(mo);
 		Drive(mo);
-		if (mode != 6 && tic == cur + 2) Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
+		if (mode != 6 && mode != 8 && tic == cur + 2) Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the clocked door, the twinless frame, RED across, the way round =====================
@@ -661,5 +664,124 @@ class ThenTest : EventHandler
 		Unhang();
 		let f = F(id);
 		if (f) { h.Hang(clocked, f); h.carried = null; }
+	}
+
+	// === MODE=8: one time on the automap (thenmap.zs; PLAN.md, "One time on the automap") ===========
+	// Before AjarThenHandler's first tic the test hides one line NOW and one THEN (as a map's own hidden lines):
+	// they must stay hidden through both turns. Then: at the start only NOW is drawable; THEN seen through the
+	// clocked door from NOW is mapped but not drawable; through the door THEN, only THEN; back, only NOW. The
+	// shots (tools/smoke_THEN_8.cfg): the automap opened at about tic 112 with the player midway, zoomed out,
+	// then NOW, THEN, and with am_textured NOW and THEN. Last a saved game loaded.
+	int markNow, markThen;
+	Array<int> kept, secKept;
+	transient bool live8;
+	Actor markers[2];
+	bool afterLoad;
+	int turnsAtSave, loadedAt;
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame || !Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 8) return;
+		let w = AjarThen.Find();
+		markNow = markThen = -1;
+		for (int i = 0; i < level.lines.Size() && (markNow < 0 || markThen < 0); i++)
+		{
+			Line l = level.lines[i];
+			int t = w.TimeOf(l.v1.p);
+			if (t != w.TimeOf(l.v2.p) || (l.flags & Line.ML_DONTDRAW) || !l.backsector) continue;    // (a two-sided line: inside a room)
+			if (t == AjarThen.T_NOW && markNow < 0) markNow = i;
+			if (t == AjarThen.T_THEN && markThen < 0) markThen = i;
+		}
+		if (markNow >= 0) level.lines[markNow].flags |= Line.ML_DONTDRAW;
+		if (markThen >= 0) level.lines[markThen].flags |= Line.ML_DONTDRAW;
+		AjarMapCount.Kept(w, kept, secKept);
+	}
+	bool MarkedHidden()
+	{
+		return markNow >= 0 && markThen >= 0 && (level.lines[markNow].flags & Line.ML_DONTDRAW) && (level.lines[markThen].flags & Line.ML_DONTDRAW);
+	}
+	bool Only(int t) { return th.when.TimeOf(players[consoleplayer].mo.pos.xy) == t && th.mapShown == t && AjarMapCount.OnlyTime(th.when, t, kept, secKept); }
+	string Counts() { return AjarMapCount.Counts(th.when) .. String.Format("; shown %d, turns %d", th.mapShown, th.mapTurns); }
+	void Automap(Actor mo)
+	{
+		if (At())
+		{
+			Info(String.Format("marked hidden: line %d NOW, line %d THEN; kept by the handler: %d, %d", markNow, markThen,
+				markNow >= 0 ? th.lineTime[markNow] : -2, markThen >= 0 ? th.lineTime[markThen] : -2));
+			Info(String.Format("%d lines (%d hidden at the start, %d across times), %d sectors (%d hidden, %d across times)",
+				th.lineTime.Size(), th.lineKept, th.lineCross, th.secTime.Size(), th.secKept, th.secCross));
+			Check("startOnlyNow", Only(AjarThen.T_NOW), Counts());
+			Check("startMarkedHidden", MarkedHidden() && th.lineTime[markNow] == -1 && th.lineTime[markThen] == -1);
+			Check("noneAcross", th.lineCross == 0 && th.secCross == 0);
+			clocked.Used(mo);
+			Pose(mo, 128, 470, 90);
+		}
+		if (At()) PressUse(mo);
+		if (At()) { Check("hungIn101", clocked.frame == F(101) && shadow.frame == F(121), h.said); Pose(mo, 128, 250, 90); }
+		// NOW, looking through the door into THEN: THEN's lines there are seen (mapped), and still not drawable
+		if (Seg(20) && tt == 19)
+		{
+			Check("thenSeenThroughDoorNotDrawn", Only(AjarThen.T_NOW) && AjarMapCount.Mapped(th.when, AjarThen.T_THEN) > 0,
+				String.Format("THEN lines mapped %d; ", AjarMapCount.Mapped(th.when, AjarThen.T_THEN)) .. Counts());
+			Pose(mo, 128, 452, 90);
+			Keys(WALKKEY);
+		}
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("walkedIntoThen", InThen(mo), Where(mo));
+			Check("thenOnlyThen", Only(AjarThen.T_THEN), Counts());
+			Check("thenMarkedHidden", MarkedHidden());
+			Pose(mo, 128, OFF + 452, 90);
+			Keys(WALKKEY);
+		}
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("walkedBackNow", !InThen(mo), Where(mo));
+			Check("backOnlyNow", Only(AjarThen.T_NOW), Counts());
+			Check("backMarkedHidden", MarkedHidden());
+			Check("nowSeenKept", AjarMapCount.Mapped(th.when, AjarThen.T_THEN) > 0 && AjarMapCount.Mapped(th.when, AjarThen.T_NOW) > 0,
+				String.Format("mapped NOW %d THEN %d", AjarMapCount.Mapped(th.when, AjarThen.T_NOW), AjarMapCount.Mapped(th.when, AjarThen.T_THEN)));
+		}
+		// the shots (absolute tics: the cfg's waits)
+		if (tic == 100)
+		{
+			level.allmap = true;
+			Pose(mo, 1700, 0.45 * OFF + 250, 90);
+			Info(String.Format("midway at t=%d: %s", level.maptime, Where(mo)));
+			// a key THEN (drawn by the automap anywhere with am_showkeys_always: EXTRA="+set am_showkeys_always 1"),
+			// and a map marker at each time (thenmap.zs: one at the time not shown is dormant)
+			Actor.Spawn("BlueCard", (400, OFF + 250, 0));
+			markers[0] = Actor.Spawn("MapMarker", (400, 350, 0));
+			markers[1] = Actor.Spawn("MapMarker", (400, OFF + 350, 0));
+		}
+		static const string shot[] = { "NOW", "THEN", "NOW textured", "THEN textured" };
+		for (int k = 0; k < 4; k++)
+			if (tic == 140 + 70 * k)
+			{
+				Pose(mo, 128, (k % 2) * OFF + 250, 90);
+				Info(String.Format("shot %d (at about %d): %s, standing %s; %s", k, 165 + 70 * k, shot[k], Where(mo), Counts()));
+			}
+		for (int k = 0; k < 4; k++)
+			if (tic == 160 + 70 * k)
+			{
+				Check(String.Format("shot%dOnly%s", k, k % 2 ? "Then" : "Now"), Only(k % 2), Counts());
+				Check(String.Format("shot%dMarkerOnly%s", k, k % 2 ? "Then" : "Now"), markers[0] && markers[1] && markers[k % 2].bDormant == false && markers[1 - k % 2].bDormant,
+					String.Format("markers NOW dormant %d, THEN dormant %d", markers[0].bDormant, markers[1].bDormant));
+			}
+		// a saved game (the cfg saves at about 450 with the player THEN, the script puts him NOW at 460, the cfg loads
+		// at about 470): as saved, THEN only, and AjarThenHandler has set it again at the first tic after the load
+		bool loaded = !live8 && tic > 1;
+		live8 = true;
+		if (tic == 440) { Pose(mo, 128, OFF + 250, 90); turnsAtSave = th.mapTurns; }
+		if (tic == 445) Info(String.Format("to be saved: %s; %s", Where(mo), Counts()));
+		if (tic == 460 && !afterLoad) { Pose(mo, 128, 250, 90); }
+		if (tic == 462 && !afterLoad) Check("movedNowBeforeLoad", Only(AjarThen.T_NOW), Counts());
+		if (loaded) { afterLoad = true; loadedAt = tic; Info(String.Format("loaded at %d", tic)); }
+		if (afterLoad && tic == loadedAt + 2)
+		{
+			Check("loadOnlyThen", InThen(mo) && Only(AjarThen.T_THEN) && th.mapTurns == turnsAtSave + 1, Counts() .. String.Format("; turns at the save %d", turnsAtSave));
+			Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
+		}
 	}
 }

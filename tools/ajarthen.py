@@ -52,6 +52,14 @@ sector's raw=), a region Doom's while fire doors (fire_door()) and colour doors
 left hanging THEN join it to a source. Its look taken is look() (Post Box
 names to the IWAD's), its tenants and items the things with tid DOOMS, and
 limbo() is where a tenant waits while its region is untaken.
+
+One time on the automap (PLAN.md, "One time on the automap"; then.zs,
+AjarThenHandler.ShowTime): the copies would lie side by side on the map, so at
+run time the automap draws only the time the player stands in (the lines and
+sectors of every other time are flagged not drawn, flipped as the player
+crosses). Nothing here does it and nothing is asked of a generator: a line or
+sector a map hides itself stays hidden, and one whose ends lie at two times is
+left alone (keep a line within one copy).
 """
 import ajarmap
 from udmf import rect
