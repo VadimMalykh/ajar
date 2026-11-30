@@ -9,9 +9,12 @@
 //  5  room 1: an earlier self's throw mimed (the cause not as it found it), and nothing
 //     more of it in that go; the plate that forgets puts the cause back and forgets.
 //  6  room 1: touching an earlier self THEN is the paradox.
-//  7  room 2: go 2 off the plate at the first owed tic: the universe ends.
+//  7  room 2: go 2 comes up to the credit gate from the far side (it opens on credit,
+//     owed the same), then is off the plate at go 1's first owed tic: the universe ends.
 //  8  room 2: the way on shut to the go in debt; the plate that forgets forgets the
-//     debt; the hole: after it the way on is open with nothing paid.
+//     debt and puts the player back on the near side, where the way on is reached only
+//     on credit again; then go 2's self pays go 1's debt on the plate while go 3 waits
+//     off it, and go 3 leaves by the way on.
 // THEN is NOW + (0, 4096). Room 1: N y 0..512, P x 192..320 over the trench y
 // 512..832, F y 832..1152, G x 224..288 at y 1152; the doorway (frame 101, 121
 // THEN) in N's east wall at y 192..256; the box west (x -400..-208); THEN's time
@@ -36,7 +39,7 @@ class PdoxTest : EventHandler
 	int hold;
 	double holdA;
 	// what was seen along the way
-	bool passPressed, paidAll, selfThrough, wasPaid;
+	bool passPressed, paidAll, selfThrough, wasPaid, selfOnPlate, mineOff;
 	int pdxSeen, pdxAt;
 	int doneBefore;
 
@@ -229,7 +232,7 @@ class PdoxTest : EventHandler
 			if (o == 135)
 			{
 				int a = th.PdoxOwedFirst(0), b = th.PdoxOwedLast(0), n = th.logs[0].owed.Size();
-				Check("shutBehindDebtKept", gate.IsShut() && !th.pdxOnCredit && n == b - a + 1 && n >= 12 && n <= 40, String.Format("owed %d..%d (%d)", a, b, n));
+				Check("shutBehindDebtKept", gate.IsShut() && !th.pdxOnCredit && n == b - a + 1 && n >= 12 && n <= 60, String.Format("owed %d..%d (%d)", a, b, n));
 			}
 			if (o == 200) Go(mo, 1300, 1392, 0);
 			if (o > 200 && o <= 230) Walk(mo, (8, 0));
@@ -387,17 +390,28 @@ class PdoxTest : EventHandler
 		if (r == 2 && g == 2)
 		{
 			OutOfBox2(mo, o);
-			if (o == 16) Go(mo, 1100, 1450, 180);
+			// up to the credit gate from the far side: it opens on credit, and those tics are owed the same
+			if (o == 16) Go(mo, 790, 1392, 180);
+			if (o == 40) Check("farSideOpensOnCredit", th.pdxOnCredit && gate.Opened() > 0.5 && th.logs[1].owed.Size() > 0 && th.logs[1].owed[0] <= 18,
+				String.Format("open %.2f owed from %d", gate.Opened(), th.PdoxOwedFirst(1)));
+			if (o == 42) Go(mo, 1100, 1450, 180);
+			if (o == 75)
+			{
+				int a = th.PdoxOwedFirst(1), b = th.PdoxOwedLast(1), n = th.logs[1].owed.Size();
+				Check("farSideShutBehindDebtKept", gate.IsShut() && !th.pdxOnCredit && n == b - a + 1 && b >= 42 && b < 75,
+					String.Format("owed %d..%d (%d)", a, b, n));
+			}
 			if (o == th.PdoxOwedFirst(0) + 5) Check("unpaidDebtEndsItAtTheFirstOwedTic", false, "no end");
 		}
 	}
 
 	// ======================================================================================
-	// MODE 8: the way on shut to the go in debt; the plate that forgets forgets the debt (and the hole)
+	// MODE 8: the way on shut to the go in debt; the plate that forgets forgets the debt and puts the
+	// player back on the near side; an earlier self pays the debt; out by the way on
 	void Refused(PlayerPawn mo, int t)
 	{
 		int r = Room(), g = GoNum(), o = th.ot;
-		if (r == 1 && t == 3) Go(mo, 400, 1392, 0);
+		if (r == 1 && t == 3) Go(mo, 400, 1392, 0);         // room 2 first come into at (400, 1392), facing east
 		if (step == 0 && r == 2 && g == 1)
 		{
 			OnCredit(mo, o, 60);
@@ -411,25 +425,63 @@ class PdoxTest : EventHandler
 		if (step == 0 && r == 2 && g == 2)
 		{
 			if (o == 2) Check("debtKeptAtGo2", th.PdoxOwedFirst(0) > 0 && th.GhostsHere() == 1);
-			if (o == 3) { Anew(mo); step = 1; }
+			if (o == 3) { Anew(mo); step = 1; return; }      // (the blocks below are for the goes after it)
 		}
+		// --- after the plate that forgets: go 1 again, from the near side
 		if (step == 1 && r == 2 && g == 1)
 		{
-			if (o == 1) Check("anewForgetsTheDebt", th.logs.Size() == 1 && !th.logs[0].owed.Size() && !th.GhostsHere() && th.at == 1);
-			OutOfBox2(mo, o);
-			if (o == 16) Go(mo, 1100, 1450, 180);
-			if (o == 140)
-			{
-				Check("noDebtNoEnd", !th.paradox);
-				bool open = th.PdoxWayOpen(602);
-				Info(String.Format("the hole: after the plate that forgets this go stands past the gate with no debt, and the way on is %s",
-					open ? "open: it leaves with nothing paid" : "shut"));
-				Check("asWrittenTheWayOnIsOpenAfterForgetting", open);
-			}
-			if (o == 160) Go(mo, 1300, 1392, 0);
-			if (o > 160) Walk(mo, (8, 0));
+			if (o == 1) Check("anewPutsYouBackOnTheNearSide", th.logs.Size() == 1 && !th.logs[0].owed.Size() && !th.GhostsHere() && th.at == 0
+				&& abs(mo.pos.x - 400) < 1 && abs(mo.pos.y - 1392) < 1 && abs(Actor.deltaangle(mo.angle, 0)) < 1 && gate.IsShut() && th.PdoxWayOpen(602),
+				String.Format("at (%d,%d) angle %d", mo.pos.x, mo.pos.y, mo.angle));
+			// the way on stands open (nothing owed), but behind the gate, which opens to this go only on credit
+			if (o == 50) Check("nearSideShutOffFromTheWayOn", mo.pos.x < 704 - 16 && gate.IsShut() && th.PdoxWayOpen(602) && !th.pdxOnCredit && !th.paradox,
+				String.Format("x %d", mo.pos.x));
+			if (o >= 60 && o <= 110) Walk(mo, (8, 0));          // to the way on: through the gate, on credit again
+			if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;
+			if (o == 112) Check("onlyOnCreditAgain", mo.pos.x > 760 && !passPressed && th.PdoxOwedFirst(0) >= 60, String.Format("x %d owed from %d", mo.pos.x, th.PdoxOwedFirst(0)));
+			if (o == 140) Go(mo, 1300, 1392, 0);
+			if (o > 140 && o <= 200) Walk(mo, (8, 0));
+			if (o == 202) Check("wayOnShutAgain", way.IsShut() && mo.pos.x < 1360 && mo.pos.x > 1320 && !th.PdoxWayOpen(602),
+				String.Format("x %d owed %d..%d", mo.pos.x, th.PdoxOwedFirst(0), th.PdoxOwedLast(0)));
+			if (o == 210) Go(mo, 1040, 1290, 270);
+			if (o > 210 && o < 232) Walk(mo, (0, -8));
 		}
-		if (r == 0 && step == 1 && !said2 && mo.pos.x > 1376) { said2 = true; Info("out by the way on, nothing paid"); }
+		// --- go 2: on the plate through go 1's owed tics, then out by the time door
+		if (step == 1 && r == 2 && g == 2)
+		{
+			int last = th.PdoxOwedLast(0);
+			if (last < 0) return;
+			OutOfBox2(mo, o);
+			if (o == 16) Go(mo, 1232, 1296, 90);
+			if (o == last + 4) Go(mo, 1040, 1290, 270);
+			if (o > last + 4 && o < last + 26) Walk(mo, (0, -8));
+		}
+		// --- go 3: off the plate, away from both selves; go 2's self pays; out by the way on
+		if (step == 1 && r == 2 && g == 3)
+		{
+			int first = th.PdoxOwedFirst(0), last = th.PdoxOwedLast(0);
+			if (last < 0) return;
+			AjarGhost e1 = Self(0), e2 = Self(1);
+			OutOfBox2(mo, o);
+			if (o == 16) { Go(mo, 1100, 1500, 180); selfOnPlate = mineOff = true; }
+			if (o >= first && o <= last)
+			{
+				Vector2 pl = (1232, 1296);
+				if (!th.PdoxPlateNow(601, mo) || !e2 || (e2.pos.xy - pl).Length() > 40) selfOnPlate = false;
+				if ((mo.pos.xy - pl).Length() < 100) mineOff = false;
+			}
+			if (e1 && e1.pos.x > 760 && o <= last + 2) selfThrough = true;
+			if (o == last) Check("wayShutWhileOwedToGo3", !th.PdoxWayOpen(602));
+			if (o == last + 2) Check("anEarlierSelfPaysTheDebt", selfOnPlate && mineOff && selfThrough && th.PdoxWayOpen(602) && !th.paradox
+				&& !th.logs[1].owed.Size() && !th.logs[2].owed.Size(), String.Format("owed %d..%d, me at (%d,%d)", first, last, mo.pos.x, mo.pos.y));
+			if (o == 240) Go(mo, 1300, 1392, 0);
+			if (o > 240) Walk(mo, (8, 0));
+		}
+		if (r == 0 && step == 1 && !said2 && mo.pos.x > 1376)
+		{
+			said2 = true;
+			Check("room2OverByTheWayOn", th.won.Find(2) < th.won.Size() && !th.goes && !th.paradox && GoNum() == 0);
+		}
 		if (said2) Walk(mo, (8, 0));
 	}
 

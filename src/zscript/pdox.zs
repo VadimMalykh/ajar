@@ -51,10 +51,10 @@
 //    the body's height: a gate's travel a tic or two later than in that go
 //    (a plate pressed a tic later) is no paradox.
 //  * CREDIT. The credit gate opens to the player who comes up to it (alive,
-//    on the side it is worked from, within APPROACH of its face and before its
-//    width) while its plate is not pressed (PdoxPlateNow: by the player or an
-//    earlier self, where they stand this tic), and it shuts behind them (once
-//    they are PASS beyond it, or have gone away). It stood open ON CREDIT from
+//    from either side, within APPROACH of its face and before its width) while
+//    its plate is not pressed (PdoxPlateNow: by the player or an earlier self,
+//    where they stand this tic), and it shuts behind them (once they are
+//    APPROACH beyond it, or have gone away). It stood open ON CREDIT from
 //    the tic it began to open so until it is shut again, or until its plate
 //    is pressed; each such tic is OWED, written in the go's log (owed). In
 //    every later go the plate must be pressed at each owed tic of every
@@ -63,7 +63,11 @@
 //    has run up no debt and every owed tic of the earlier goes is past (they
 //    were covered, or the universe would have ended); so the go that ran up a
 //    debt never leaves by it. Once the room is over (left by the way on) it
-//    stays open. The plate that forgets forgets debts (they are in the logs).
+//    stays open. The plate that forgets forgets debts (they are in the logs),
+//    and in a room with a credit gate it puts the player back where they
+//    first came into the room (PdoxBegin keeps the place, the first tic they
+//    stand there; PdoxAnew): its box lies past the gate, and a player left
+//    there owing nothing would find the way on open with nothing paid.
 //    An earlier self never opens the gate on credit: it goes through it when
 //    the gate is open for it (the rule above sees to it).
 
@@ -152,8 +156,7 @@ extend class AjarTimeHandler
 {
 	const PDX_STEP = 24;            // an earlier self's floor more than this off: it could not have walked there
 	const PDX_ROOM = 32;            // ... or less than this between floor and ceiling
-	const CREDIT_APPROACH = 96;     // the player within this of the credit gate's face has come up to it
-	const CREDIT_PASS = 48;         // ... and it shuts once they are this far beyond it
+	const CREDIT_APPROACH = 96;     // the player within this of the credit gate's face (either side) has come up to it
 
 	bool pdxKnown;
 	Array<AjarPdoxRoom> pdxRooms;
@@ -161,6 +164,9 @@ extend class AjarTimeHandler
 	Array<int> pdxFirst;
 	bool pdxOnCredit;               // the credit gate stands open on credit (until it is shut or its plate pressed)
 	int pdxMimes, pdxDone;          // (the tests) earlier selves' lever throws mimed, and done
+	Vector3 pdxEntry;               // a room with a credit gate: where the player first came in (standing), and facing
+	double pdxEntryA;
+	int pdxEntryState;              // 0 none, 1 came in in the air (kept the first tic they stand), 2 kept
 
 	AjarPdoxRoom PdoxRoom(int k)
 	{
@@ -185,7 +191,10 @@ extend class AjarTimeHandler
 	{
 		pdxCause.Clear(); pdxFirst.Clear();
 		PdoxCreditOff();
-		if (!PdoxRoom(fight)) return;
+		pdxEntryState = 0;
+		let r = PdoxRoom(fight);
+		if (!r) return;
+		if (r.args[1]) PdoxKeepEntry(players[consoleplayer].mo, true);
 		let th = AjarThenHandler.Get();
 		if (!th) return;
 		if (!th.ready) th.Setup();          // (the first tic: the room begins before then.zs's first tic)
@@ -223,12 +232,39 @@ extend class AjarTimeHandler
 		PdoxCreditOff();
 	}
 
-	// Anew (plate.zs): every go forgotten (the logs, with the throws and the debts, are gone already).
-	void PdoxAnew()
+	// A room with a credit gate: where the player first came in, kept the first tic they stand in it.
+	void PdoxKeepEntry(Actor mo, bool first)
 	{
-		if (!PdoxRoom(fight)) return;
+		if (!mo || (!first && pdxEntryState != 1)) return;
+		pdxEntryState = 1;
+		if (mo.pos.z > mo.floorz + 1) return;           // (in the air, as from a drop: not yet)
+		pdxEntry = mo.pos; pdxEntryA = mo.angle;
+		pdxEntryState = 2;
+	}
+
+	// Anew (plate.zs): every go forgotten (the logs, with the throws and the debts, are gone already).
+	// In a room with a credit gate the player is put back where they first came in (true), if it is free.
+	bool PdoxAnew(PlayerPawn mo)
+	{
+		let r = PdoxRoom(fight);
+		if (!r) return false;
 		PdoxPutBack();
 		PdoxCreditOff();
+		if (!r.args[1] || pdxEntryState != 2 || !mo) return false;
+		Vector3 was = mo.pos;
+		mo.SetOrigin(pdxEntry, false);
+		if (!mo.TestMobjLocation())
+		{
+			mo.SetOrigin(was, false);
+			if (PdoxTesting()) Console.Printf("AJARTEST info pdox anew: the place of first entry is not free");
+			return false;
+		}
+		mo.angle = pdxEntryA;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		at = 0;
+		if (PdoxTesting()) Console.Printf("AJARTEST info pdox anew: back at (%d,%d) where room %d was first come into", mo.pos.x, mo.pos.y, fight);
+		return true;
 	}
 
 	// EndGoes (plate.zs): the room is over.
@@ -237,6 +273,7 @@ extend class AjarTimeHandler
 		if (!PdoxRoom(fight)) return;
 		PdoxCreditOff();
 		pdxCause.Clear(); pdxFirst.Clear();
+		pdxEntryState = 0;
 	}
 
 	// The player has thrown the lever of cause c (AjarPdoxCause.Activate): written down in this go's log.
@@ -290,6 +327,7 @@ extend class AjarTimeHandler
 		AjarTake t = takes[takes.Size() - 1];
 		while (t.pdxFloor.Size() < t.x.Size() - 1) t.pdxFloor.Push(t.pdxFloor.Size() ? t.pdxFloor[t.pdxFloor.Size() - 1] : PdoxFloorAt(mo.pos.xy));
 		if (t.pdxFloor.Size() < t.x.Size()) t.pdxFloor.Push(PdoxFloorAt(mo.pos.xy));
+		if (r.args[1]) PdoxKeepEntry(mo, false);
 		PdoxGhostLevers();
 		PdoxCredit(mo, r);
 		if (paradox) return;
@@ -369,12 +407,10 @@ extend class AjarTimeHandler
 		double along, across;
 		[along, across] = gate.Rel(mo.pos.xy);
 		double ht = gate.HalfThick();
-		bool near = mo.health > 0 && abs(across) <= gate.HalfWidth() + 8
-			&& along >= -(ht + CREDIT_PASS) && along <= ht + CREDIT_APPROACH;
-		bool cameUp = near && along > 0;
+		bool near = mo.health > 0 && abs(across) <= gate.HalfWidth() + 8 && abs(along) <= ht + CREDIT_APPROACH;
 		bool was = pdxOnCredit;
 		if (pressed) pdxOnCredit = false;
-		else if (near && (cameUp || pdxOnCredit)) pdxOnCredit = true;
+		else if (near) pdxOnCredit = true;
 		else if (gate.IsShut()) pdxOnCredit = false;
 		gate.creditWant = !pressed && near && pdxOnCredit;
 		if (pdxOnCredit && !pressed) logs[logs.Size() - 1].owed.Push(ot);
