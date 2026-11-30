@@ -1,7 +1,7 @@
 gameinfo
 {
 	StatusBarClass = "AjarStatusBar"
-	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe"
+	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe", "AjarThenMapCheck"
 }
 
 DoomEdNums

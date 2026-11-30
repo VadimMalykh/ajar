@@ -18,6 +18,8 @@
 // the heap NOW, cause 16, at the belt's end or before RED's far side 201).
 //   5 the rule; 6 water through an old door; 7 a cause that follows a frame; 8 the
 //   belt's heap; 9 views of the old door (tools/smoke_BEFORE_9.cfg, as 4).
+// 10 one time on the automap, three times (thenmap.zs; tools/smoke_BEFORE_10.cfg shoots the automap at
+//   about 195 + 70 n).
 
 class BeforeTest : EventHandler
 {
@@ -192,8 +194,9 @@ class BeforeTest : EventHandler
 		else if (mode == 7) Closet(mo);
 		else if (mode == 8) Belt(mo);
 		else if (mode == 9) OldViews(mo);
+		else if (mode == 10) Automap(mo);
 		Drive(mo);
-		if (mode != 4 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST beforeDone=1 checks=%d failed=%d", checks, fails);
+		if (mode != 4 && mode != 9 && mode != 10 && tic == cur + 2) Console.Printf("AJARTEST beforeDone=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// walk 24 tics from a frame's mouth into it (the player stands 18 in front of it, facing it)
@@ -1082,5 +1085,102 @@ class BeforeTest : EventHandler
 		if (At()) { th.Snap(Cause(17)); View(mo, "NOW: the closet shut (no door in 150)", OLD_X + 384, 300, 90); }
 		if (Seg(69)) {}
 		if (At()) Console.Printf("AJARTEST beforeViews=%d", viewN);
+	}
+
+	// === MODE=10: one time on the automap, three times (thenmap.zs; PLAN.md, "One time on the automap") =====
+	// As the THEN lab's MODE=8: a line hidden by the test at each time before AjarThenHandler's first tic stays
+	// hidden; only NOW at the start; through the clocked door THEN, through the ten-year door BEFORE, and back the
+	// same way: only the time stood in each time. The shots (tools/smoke_BEFORE_10.cfg): the automap opened at
+	// about tic 142 with the player midway (THEN), zoomed out, then NOW, THEN, BEFORE, and BEFORE textured.
+	Array<int> marks, kept, secKept;
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame || !Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 10) return;
+		let w = AjarThen.Find();
+		for (int t = 0; t < 3; t++) marks.Push(-1);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			int t = w.TimeOf(l.v1.p);
+			if (t != w.TimeOf(l.v2.p) || (l.flags & Line.ML_DONTDRAW) || !l.backsector || marks[t] >= 0) continue;
+			marks[t] = i;
+			l.flags |= Line.ML_DONTDRAW;
+		}
+		AjarMapCount.Kept(w, kept, secKept);
+	}
+	bool MarkedHidden()
+	{
+		for (int t = 0; t < 3; t++) if (marks.Size() < 3 || marks[t] < 0 || !(level.lines[marks[t]].flags & Line.ML_DONTDRAW)) return false;
+		return true;
+	}
+	bool Only(int t) { return TimeOf(players[consoleplayer].mo) == t && th.mapShown == t && AjarMapCount.OnlyTime(th.when, t, kept, secKept); }
+	string Counts() { return AjarMapCount.Counts(th.when) .. String.Format("; shown %d, turns %d", th.mapShown, th.mapTurns); }
+	void Automap(Actor mo)
+	{
+		if (At())
+		{
+			Info(String.Format("marked hidden: lines %d, %d, %d; kept by the handler: %d %d %d", marks[0], marks[1], marks[2],
+				th.lineTime[marks[0]], th.lineTime[marks[1]], th.lineTime[marks[2]]));
+			Info(String.Format("%d lines (%d hidden at the start, %d across times), %d sectors (%d hidden, %d across times)",
+				th.lineTime.Size(), th.lineKept, th.lineCross, th.secTime.Size(), th.secKept, th.secCross));
+			Check("startOnlyNow", Only(AjarThen.T_NOW), Counts());
+			Check("startMarkedHidden", MarkedHidden() && th.lineTime[marks[0]] == -1 && th.lineTime[marks[1]] == -1 && th.lineTime[marks[2]] == -1);
+			Check("noneAcross", th.lineCross == 0 && th.secCross == 0);
+			Pose(mo, 100, 140, 270);
+			clocked.Used(mo);
+		}
+		if (At()) { Pose(mo, 128, 470, 90); PressUse(mo); }
+		if (At()) Through(mo, 128, 452, 90);
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("walkedIntoThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo));
+			Check("thenOnlyThen", Only(AjarThen.T_THEN), Counts());
+			Pose(mo, 400, OFF + 150, 270);
+			ten.Used(mo);
+		}
+		if (At()) { Pose(mo, 384, OFF + 470, 90); PressUse(mo); }
+		if (At()) { Check("tenYearHungThen", ten.frame == F(122) && tenShadow.frame == F(142), DoorsSaid()); Through(mo, 384, OFF + 452, 90); }
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("walkedIntoBefore", TimeOf(mo) == AjarThen.T_BEFORE, Where(mo));
+			Check("beforeOnlyBefore", Only(AjarThen.T_BEFORE), Counts());
+			Check("beforeMarkedHidden", MarkedHidden());
+			Through(mo, 384, 2 * OFF + 452, 90);
+		}
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("backIntoThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo));
+			Check("backThenOnlyThen", Only(AjarThen.T_THEN), Counts());
+			Through(mo, 128, OFF + 452, 90);
+		}
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("backIntoNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo));
+			Check("backOnlyNow", Only(AjarThen.T_NOW), Counts());
+			Check("backMarkedHidden", MarkedHidden());
+		}
+		// the shots (absolute tics: the cfg's waits)
+		if (tic == 130)
+		{
+			level.allmap = true;
+			Pose(mo, 2800, 0.9 * OFF + 250, 90);
+			Info(String.Format("midway at t=%d: %s", level.maptime, Where(mo)));
+		}
+		static const string shot[] = { "NOW", "THEN", "BEFORE", "BEFORE textured" };
+		static const int shotTime[] = { 0, 1, 2, 2 };
+		for (int k = 0; k < 4; k++)
+		{
+			if (tic == 170 + 70 * k)
+			{
+				Pose(mo, 128, shotTime[k] * OFF + 250, 90);
+				Info(String.Format("shot %d (at about %d): %s, standing %s; %s", k, 195 + 70 * k, shot[k], Where(mo), Counts()));
+			}
+			if (tic == 190 + 70 * k) Check(String.Format("shot%dOnly%s", k, timeNames[shotTime[k]]), Only(shotTime[k]), Counts());
+		}
+		if (tic == 460) Console.Printf("AJARTEST beforeDone=1 checks=%d failed=%d", checks, fails);
 	}
 }
