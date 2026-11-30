@@ -27,7 +27,13 @@ true outer walls, A's and B's west and C's north, four yards outside of the same
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
 and not as a well. No window in MAP25 looks at a painted sky. Beyond Entryway, north of its green corridor: the yellow door,
-DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken). The duct
+DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken; the LOANS
+plate beside it: the brass frame takes BLUE only once nothing is owed, src/zscript/ledger25.zs), and east of the passage
+south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second
+version, part B"): THEN its doors open while the theatre's loan is paid (YELLOW hung in the theatre's lighting booth,
+reached THEN by line 6 from the hall's front door: tools/map_opendoor_theatre.py, "part A"; PLAN.md, "MAP25, second
+version: the two parts joined") and for good once the experiment is run, NOW sealed, Doom's, bolted on its own side;
+the clocked door hung in its machine THEN runs it and stays there, and through it the last fight comes. The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
 landing) wear a wall picture of their own height each (stair_wall, Level.stair_faces): the head under the ceiling,
@@ -784,6 +790,10 @@ class Level:
         self.night_room()                                # (before DN: its button is on the night room's wall)
         self.fire("DN", (288, 2000), (416, 2000), (0, 1), floor=LEDGE, high=LEDGE + 124, at=(352, 1968),
                   notes=("b", "b+"))             # (the passage's east wall; the night room's south wall, NIGHT_WALL)
+        # east of the passage, south of the yellow door: MAP21's machine hall at both times, its doors in the passage
+        # (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second version, part B"); the LOANS plate by the brass frame
+        import map_opendoor_machine
+        map_opendoor_machine.build(self)
         # the regions, limbo
         spots = {P.HALL: (-1200, -7048), P.LODGE: (-352, -7056), P.W1: (-1728, -6080), P.E1: (-736, -6016),
                  P.E2: (-592, -4664), P.W3: (344, -3816), P.E3: (1760, -4272), P.W4: (1720, -3442),
@@ -1285,7 +1295,9 @@ def build(classic=False):
     lv.things()
     lv.notice_looks()
     lv.tenants()
-    lv.budgeted = lv.budget()
+    import map_opendoor_machine                 # the last fight in the machine hall NOW, after the key ambushes
+    fought = map_opendoor_machine.fight(lv)
+    lv.budgeted = lv.budget() + fought
     problems = ajarthen.check_ids(lv.m)
     assert not problems, problems
     # the look (tools/look25.py; AJAR_LOOK25: 0 the plain level, and look25 is not even imported)

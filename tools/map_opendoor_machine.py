@@ -1,0 +1,292 @@
+"""MAP25's machine hall and the experiment (PLAN.md, "MAP25, second version, part B: the experiment, and the ledger
+at the brass frame (2026-11-30)"): built into tools/map_opendoor.py's Level by two calls, build(lv) where the passage
+north of Entryway is laid and fight(lv) after the tenants; the ledger and the machine's run are src/zscript/ledger25.zs,
+the model's block tools/puzzle25.py (MACHINE, the experiment's step).
+
+MAP21's machine hall (tools/map_longrun.py, section 1: the same numbers, here as a local frame of 1024 by 768 whose
+south-west corner is at O NOW), at both times, east of the passage: its doorway in its west wall (MAP21's to the
+vestibule is in its east wall at the same y) and a corridor 64 wide west from it to the passage's east wall, south
+of the yellow door. map_longrun is not imported (it builds all of MAP21 when it is): the hall is laid again here, and
+every texture it wears has a name that does not hang on what else a process has built (classic.py imports
+map_opendoor alone).
+  THEN  the quiet hall on the morning of the experiment, MAP21's look: the machine with its frame 170 (the clocked
+        door's alone) in its south face, the desk on its dais, the banks, the consoles, the ducts, the pictures, the
+        notice (TODAY) and the calendar (the 15th) by the doorway, nobody. Its doors in the passage (GATE_TAG) are
+        shut while the theatre's loan is out and the experiment not run (AjarLedger.GateWanted; the loan is paid
+        while YELLOW hangs in the theatre's lighting booth, tools/map_opendoor_theatre.py, AjarLedger.TheatrePaid;
+        USE: "No experiment while a loan is out."), open while it is paid, and for good once the machine has run. The clocked door hung in 170 runs the machine (the hall brightens, its sound) and stays there.
+  NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead
+        with its frame 150, the desk and the dais. Sealed: its door in the passage is bolted on the hall's side
+        (ajarmap.bolted, BOLT_TAG; from the passage: "Bolted on the far side."), and opens for good by USE from
+        the corridor. The first time the player stands in it (through the clocked door in the machine), the last
+        fight comes in four waves (FIGHT; AjarAmbush cause FIGHT_CAUSE, AjarLedger.Arrived).
+By the brass frame in the night room, on its north wall, the LOANS plate (NOW; Doom's wall while the room is taken).
+"""
+import math
+
+import ajarmap
+import budget
+import gfx_longrun as GL
+import puzzle25 as P
+from ajarthen import Part, NOW, THEN, CLOCK_TRIM, leak, DOOMS, ADOPTED
+
+O = (640, 1408)                 # the hall's south-west corner NOW (THEN: + map_opendoor.OFF); MAP21's (0, 0)
+SIZE = (1024, 768)
+FLOOR = 56                      # map_opendoor.LEDGE: the passage's floor
+H = 256                         # MAP21's rooms: this high over the floor
+FRAME = P.MACHINE               # 150 NOW, 170 THEN (the clocked door's alone at both times)
+DOOR = (352, 416)               # the hall's doorway in its west wall (local y; MAP21's to the vestibule, in its east wall)
+PASSAGE_X = 416                 # the passage's east wall (map_opendoor: the stretch (288, 1728, 416, 1856))
+LEAF = 16                       # the doors' leaves, against the passage
+BOLT_TAG, GATE_TAG, LIGHT_TAG = 2500, 2501, 2502    # (ledger25.zs: the same numbers)
+BOLT_SAY, GATE_SAY = 2511, 2512                    # AjarLedgerSay's tids: what the doors say
+LEDGER_T, SAY_T = 20250, 20251                     # AjarLedger, AjarLedgerSay (mapinfo.txt)
+FIGHT_CAUSE = 68                # AjarAmbush cause (ajar.zs AmbushTick): the hall NOW first stood in
+MACHINE_LIT = 140               # NOW the machine's faces' own light (MAP21's)
+NOW_LIGHT = 160
+DOOM_HALL = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5")    # the source's look (map_opendoor.DOOMLOOK)
+# the art (tools/gfx_opendoor_machine.py draws them): the notice and the calendar by the doorway THEN (EX, shift 0),
+# THEN's doors' face, the LOANS plate on the night room's wall
+NOTICE, CALENDAR, GATE_FACE, LOANS = "AJMHNT2", "AJMHCL2", "AJMHDR2", "AJMHLN"
+
+EX, FE, KE = Part("EX"), Part("FE"), Part("KE")
+ZOM, SGT, IMP, PINK, CG, HK, BARON, REV, CACO, MANC, VILE = 3004, 9, 3001, 3002, 65, 69, 3003, 66, 3005, 67, 64
+RADIUS = {PINK: 30, HK: 24, BARON: 24, CACO: 31, MANC: 48, VILE: 20, REV: 20, CG: 20, IMP: 20}
+
+
+def L(p):
+    """A point of the hall's local frame (MAP21's numbers) NOW."""
+    return (O[0] + p[0], O[1] + p[1])
+
+
+def LB(box):
+    return (O[0] + box[0], O[1] + box[1], O[0] + box[2], O[1] + box[3])
+
+
+def shift(a, b, out):
+    """map_institute1._shift: where in its 64 a wall's texture stands at the left end of a-b looking `out`."""
+    lo, hi = sorted((a[0], b[0]) if out[0] == 0 else (a[1], b[1]))
+    return lo % 64 if out in ((0, 1), (-1, 0)) else -hi % 64
+
+
+# --- the hall: MAP21's numbers (map_longrun section 1) ------------------------------------------------------------------
+def pillar(side):
+    return dict(floor=FLOOR + H, side=Part(side))
+
+
+MACHINE = [((384, 320, 480, 448), pillar("MC")), ((544, 320, 640, 448), pillar("MC")),
+           ((480, 384, 544, 448), pillar("MC")), ((480, 320, 544, 384), None),      # the frame's recess in its south face
+           ((384, 256, 464, 320), pillar("MC")), ((560, 256, 640, 320), pillar("MC"))]   # its wings
+DAIS = ((416, 112, 608, 208), dict(floor=FLOOR + 8, side=Part("B4"), ftex=Part("FA")))
+DESK_BOX = ((464, 144, 560, 176), dict(floor=FLOOR + 48, ftex=Part("DT"), side=Part("DS")))
+BANKS = [(0, 448, 64, 704), (960, 448, 1024, 704)]                              # 128 high (THEN)
+CONSOLES = [(64, 128, 128, 256), (896, 128, 960, 256)]                          # 48 high (THEN)
+DUCTS = [(0, 416, 384, 448), (640, 416, 1024, 448), (416, 208, 448, 256), (576, 208, 608, 256)]
+MACHINE_FACES = [((640, 448), (384, 448), "N"), ((384, 448), (384, 256), "W"), ((640, 256), (640, 448), "E"),
+                 ((384, 256), (464, 256), "A"), ((560, 256), (640, 256), "B"),
+                 ((464, 256), (464, 320), "I"), ((560, 320), (560, 256), "J"),
+                 ((464, 320), (480, 320), "K"), ((544, 320), (560, 320), "L")]
+TROLLEY_T, TALL_T, SMALL_T = 20195, 20196, 20197    # MAP21's apparatus THEN (apparatus.zs), look 1
+MOUTH = (512, 320)              # the frame's mouth (local): the player comes out of it NOW facing south
+
+# --- the last fight: (kind, count, after: seconds it holds back once the player first stands in the hall NOW,
+# skill: the lowest it is there on (None: thinned as ambushers are), spots (local)). 20 on skill 3 (Vadim's table)
+FIGHT = [
+    (HK, 2, 0, None, [(320, 224), (704, 224)]),                                  # round the machine's south face,
+    (IMP, 4, 0, None, [(400, 96), (624, 96), (336, 336), (688, 336)]),           # 128..256 from the frame
+    (REV, 2, 3, None, [(96, 288), (928, 288)]),                                  # the west and east walls
+    (CG, 2, 3, None, [(96, 160), (928, 160)]),
+    (CACO, 2, 3, None, [(112, 576), (912, 576)]),
+    (VILE, 1, 7, 2, [(512, 640)]),                                               # north of the machine (it hides the
+    (PINK, 2, 7, None, [(352, 624), (672, 624)]),                                # frame's mouth from the arch-vile)
+    (BARON, 2, 12, None, [(64, 64), (960, 64)]),                                 # the four corners
+    (MANC, 1, 12, None, [(944, 704)]),
+    (IMP, 2, 12, None, [(64, 704), (144, 704)]),
+]
+MEGA = (584, 160)               # a megasphere on the dais beside the desk
+SUPPLY = (2049, 2046, 17)       # map_opendoor.SUPPLY's tier 2; RATIO 2.0; the health as its rule
+
+
+def fit(c, box, features, **base):
+    """map_longrun.fit, the local frame: the room `box` cut along every feature's edges; a feature's changes (later
+    ones win), or None: no sector there. Returns the sectors made."""
+    xs = sorted({box[0], box[2]} | {v for r, _ in features for v in (r[0], r[2])})
+    ys = sorted({box[1], box[3]} | {v for r, _ in features for v in (r[1], r[3])})
+    made = []
+    for x1, x2 in zip(xs, xs[1:]):
+        for y1, y2 in zip(ys, ys[1:]):
+            props, there = dict(base, **({"raw": dict(base["raw"])} if "raw" in base else {})), True
+            for (a, b, cc, d), change in features:
+                if a <= x1 and x2 <= cc and b <= y1 and y2 <= d:
+                    if change is None:
+                        there = False
+                    else:
+                        there = True
+                        props.update(change)
+            if there:
+                made.append(c.room(LB((x1, y1, x2, y2)), **props))
+    return made
+
+
+def build(lv):
+    """The hall at both times, its frame, the corridor and its doors, the ledger's things, the LOANS plate."""
+    m, t = lv.m, lv.t
+    then = t.then
+    m.align |= GL.ALIGNED
+    # NOW: Doom's (the source's region, its textures by name), the machine dead, its desk and dais; THEN MAP21's
+    for c in t.copies:
+        if c.then:
+            furn = [(r, dict(floor=FLOOR + 128, ftex=GL.name("CT", 1), side=GL.name("CS", 1))) for r in BANKS]
+            furn += [(r, dict(floor=FLOOR + 48, ftex=GL.name("CK", 1), side=GL.name("CN", 1))) for r in CONSOLES]
+            base = dict(wall=EX, ftex=FE, ctex=KE, id=LIGHT_TAG, light=176)
+        else:
+            furn = []
+            base = dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
+        furn += [(r, dict(ftex="AJUDU3" if c.now else "AJUDU2")) for r in DUCTS]
+        fit(c, (0, 0) + SIZE, MACHINE + [DAIS, DESK_BOX] + furn, floor=FLOOR, ceil=FLOOR + H, **base)
+    # the frame: the clocked door's alone at both times (its trim says so); not one of the leak's frames
+    lv.tagged(P.SRC, lambda: t.clock_frame(L((480, 320)), L((544, 320)), (0, 1), FRAME, FLOOR, when=(NOW, THEN)))
+    t.line(L((480, 320)), L((544, 320)), upper=Part("MC"), dontpegtop=True)
+    for c in t.copies:                          # the machine's faces (map_longrun: MACHINE_FACES), NOW dead
+        lit = dict(lit=MACHINE_LIT) if c.now else {}
+        for a, b, face in MACHINE_FACES:
+            c.line(L(a), L(b), lower=GL.mach_name(face, c.now), exact="lower", **lit)
+        c.line(L((480, 320)), L((544, 320)), upper=GL.mach_name("O", c.now))
+        for x in (480, 544):
+            c.line(L((x, 320)), L((x, 336)), lower=CLOCK_TRIM[0], dontpegbottom=True)
+    t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower="AJTHK2"))    # the desk's panel
+    # THEN: the banks' fronts, the pictures, the apparatus (MAP21's places)
+    for (a, b) in (((64, 448), (64, 704)), ((960, 704), (960, 448))):
+        n = (abs(b[0] - a[0]) + abs(b[1] - a[1])) // 64
+        for k in range(n):
+            p = (a[0] + (b[0] - a[0]) * k // n, a[1] + (b[1] - a[1]) * k // n)
+            q = (a[0] + (b[0] - a[0]) * (k + 1) // n, a[1] + (b[1] - a[1]) * (k + 1) // n)
+            then.cut(L(p), L(q))
+            then.line(L(p), L(q), lower=f"AJUCB1{'ABCD'[(p[0] + p[1]) // 64 % 4]}")
+    def hang(a, b, tex):
+        then.cut(L(a), L(b))
+        then.line(L(a), L(b), mid=tex, exact=True)
+    hang((640, 0), (768, 0), Part("NB"))                                        # the clock, going
+    hang((64, 768), (192, 768), Part("CP"))                                     # the desk's old controls; a warning
+    hang((832, 768), (896, 768), Part("WS"))
+    assert shift(then.P(L((576, 768))), then.P(L((704, 768))), (0, 1)) == 0
+    hang((576, 768), (704, 768), GL.picture_name("SC", 1, "EX", 0))            # the machine's schematic
+    # by the doorway, where the player passes them: the notice (TODAY) and the calendar (the 15th)
+    for a, b in (((0, 320), (0, 256)), ((0, 352), (0, 320))):
+        assert shift(then.P(L(a)), then.P(L(b)), (-1, 0)) == 0
+    hang((0, 320), (0, 256), NOTICE)
+    hang((0, 352), (0, 320), CALENDAR)
+    for (x, y), kind, solid in (((288, 736), TALL_T, 1), ((736, 736), TALL_T, 1), ((168, 584), TROLLEY_T, 0),
+                                ((548, 158), SMALL_T, 0)):
+        then.thing(*L((x, y)), kind, args=(1, solid))
+    # the doorway: the hall's wall goes on over it
+    t.line(L((0, DOOR[0])), L((0, DOOR[1])), now=dict(upper=DOOM_HALL["wall"]), then=dict(upper=EX), dontpegtop=True)
+    # the corridor, from the doors' leaves to the hall
+    y0, y1 = O[1] + DOOR[0], O[1] + DOOR[1]
+    x0 = PASSAGE_X + LEAF
+    t.room((x0, y0, O[0], y1), floor=FLOOR, ceil=FLOOR + 128,
+           now=dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC)),
+           then=dict(wall=Part("CO"), ftex=Part("FC"), ctex=Part("KC"), light=216))
+    # NOW: bolted on the hall's side; from the passage it says so (AjarLedgerSay 1)
+    leaf = len(m.sectors)
+    ajarmap.bolted(m, (PASSAGE_X, y0), (PASSAGE_X, y1), (1, 0), FLOOR, BOLT_TAG)
+    m.line((PASSAGE_X, y0), (PASSAGE_X, y1), special=130, args=(BOLT_SAY,), playeruse=True, repeatspecial=True,
+           back=leaf)
+    t.now.thing(PASSAGE_X + 64, (y0 + y1) / 2, SAY_T, id=BOLT_SAY, args=(1,))
+    # THEN: the institute's doors (the MACHINE HALL face), shut while a loan is out (AjarLedgerSay 2); the ledger opens them
+    gate = then.sector([(PASSAGE_X, y0), (x0, y0), (x0, y1), (PASSAGE_X, y1)], floor=FLOOR, ceil=FLOOR, wall=GATE_FACE,
+                       ftex="AJTRIMF", ctex="AJTRIMF", light=160, id=GATE_TAG)
+    for x in (PASSAGE_X, x0):
+        then.line((x, y0), (x, y1), special=130, args=(GATE_SAY,), playeruse=True, repeatspecial=True, exact=True,
+                  back=gate)
+    for y in (y0, y1):
+        then.line((PASSAGE_X, y), (x0, y), mid="AJTRIM", dontpegbottom=True)
+    then.thing(PASSAGE_X + 64, (y0 + y1) / 2, SAY_T, id=GATE_SAY, args=(2,))
+    # the ledger: one thing NOW (it watches the machine, the doors THEN, the player's first steps in the hall NOW)
+    t.now.thing(*L((512, 700)), LEDGER_T)
+    # the LOANS plate on the night room's north wall by its east end, round the corner from the brass frame (the east
+    # wall's stretch beside the frame has a candelabra before it, ajarmap.way_home's; NOW; taken, the room's Doom wall)
+    import map_opendoor as M                    # (being imported: what is above its build() is there)
+    nx, ny = M.NIGHT
+    a, b = (nx + 192, ny + 256), (nx + 256, ny + 256)
+    m.cut(a, b)
+    m.line(a, b, mid=LOANS, exact=True)
+    lv.notes.setdefault(P.NIGHT, set()).add((LOANS, "XW"))
+    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(x0, y0, O[0], y1), loans=(a, b))
+
+
+def fight(lv):
+    """The last fight (FIGHT) as ambushers, laid after the level's own (the thinning counts on); the hall's supplies
+    by the level's rule (the hall its own place: ammunition RATIO times the hit points on skill 3, then a medikit
+    every 500 and a stimpack every 400), along the walls; the budget asserted at every skill. Returns the lines."""
+    import map_opendoor as M
+    m, t = lv.m, lv.t
+    mine, spots = [], []
+    mx, my = MOUTH
+    for kind, n, after, skill, where in FIGHT:
+        assert len(where) == n, (kind, where)
+        for x, y in where:
+            assert 128 <= math.hypot(x - mx, y - my) <= 256 or after, (kind, x, y)
+            r = RADIUS.get(kind, 20)
+            assert r + 16 <= x <= SIZE[0] - r - 16 and r + 16 <= y <= SIZE[1] - r - 16, (kind, x, y)
+            assert all(max(abs(x - a), abs(y - b)) >= r + rb + 8 for a, b, rb in spots), (kind, x, y)
+            spots.append((x, y, r))
+            i = m.ambushers = getattr(m, "ambushers", -1) + 1
+            angle = round(math.degrees(math.atan2(my - y, mx - x)) / 45) * 45 % 360
+            mine.append(len(m.things))
+            m.thing(*L((x, y)), ajarmap.AMBUSH_T, angle=angle, id=ADOPTED, args=(FIGHT_CAUSE, kind, after, 0),
+                    skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
+    assert sum(n for k, n, a, s, w in FIGHT) == 20
+    assert sum(budget.HP[k] * n for k, n, a, s, w in FIGHT) == 6500
+    # the arch-vile does not see the frame's mouth: every line from it to the mouth crosses the machine's body
+    body = (384, 320, 640, 448)
+    for kind, n, after, skill, where in FIGHT:
+        if kind == VILE:
+            for x, y in where:
+                for mxx in (480, 496, 512, 528, 544):
+                    ok = False
+                    for k in range(1, 64):
+                        px, py = x + (mxx - x) * k / 64, y + (320 - y) * k / 64
+                        if body[0] < px < body[2] and body[1] < py < body[3]:
+                            ok = True
+                    assert ok, ("the arch-vile sees the frame's mouth", (x, y), mxx)
+    hp = sum(budget.HP[k] * n for k, n, a, s, w in FIGHT)
+    have = sum(budget.DMG[budget.DROP[k][0]] * budget.DROP[k][1] * n for k, n, a, s, w in FIGHT if k in budget.DROP)
+    items, i = [], 0
+    while have < M.RATIO * hp:
+        kind = SUPPLY[i % 3]
+        items.append(kind)
+        a, v = budget.AMMO[kind]
+        have += budget.DMG[a] * v
+        i += 1
+    items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
+    # along the walls, 40 in, clear of the ambushers (their radius and M.AMBUSH_CLEAR), of the doorway, of each other
+    ring = []
+    w, h = SIZE
+    ring += [(x, 40) for x in range(40, w - 39, 16)] + [(w - 40, y) for y in range(56, h - 39, 16)]
+    ring += [(x, h - 40) for x in range(w - 56, 39, -16)] + [(40, y) for y in range(h - 56, 55, -16)]
+    ok = [p for p in ring if all(max(abs(p[0] - a), abs(p[1] - b)) >= r + M.AMBUSH_CLEAR for a, b, r in spots)
+          and not (p[0] < 96 and DOOR[0] - 48 <= p[1] <= DOOR[1] + 48)]
+    step = len(ok) / len(items)
+    picked = []
+    for k in range(len(items)):
+        p = ok[int(k * step)]
+        assert all(max(abs(p[0] - a), abs(p[1] - b)) >= 40 for a, b in picked), (p, len(items), len(ok))
+        picked.append(p)
+    first = len(m.things)
+    for kind, p in zip(items, picked):
+        t.now.thing(*L(p), kind, id=DOOMS)
+    t.now.thing(*L(MEGA), 83, id=DOOMS)
+    supplies = list(range(first, len(m.things)))
+    skills = m._skills()
+    worst = {}
+    for level in (1, 2, 3, 4):
+        r = budget.reckon([m.things[j] for j in mine + supplies], [skills[j] for j in mine + supplies], level)
+        ratio = r["dmg"] / max(r["hp"], 1)
+        assert ratio >= 1.6, ("the machine hall", level, r)
+        worst[level] = (ratio, sum(r["monsters"].values()))
+    lv.fight_things = mine
+    return [f"    MAP25 the machine hall NOW (its own place; the last fight, 4 waves, cause {FIGHT_CAUSE}): "
+            + ", ".join(f"skill {lv_} {n} monsters, ammunition x{ratio:.2f}" for lv_, (ratio, n) in worst.items())
+            + f"; {len(items)} supplies along the walls ({len(items) - len([k for k in items if k in (2011, 2012)])} "
+            f"ammunition, {len([k for k in items if k in (2011, 2012)])} health) and a megasphere by the desk"]

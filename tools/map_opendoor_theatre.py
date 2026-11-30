@@ -27,7 +27,10 @@ it there: the player did, THEN, and left through it.
     opens from inside only (a Doom door that shuts itself after BOOTH_CLOSE tics) and which says "Bolted on the far
     side." from the gods (AjarTheatre, src/zscript/theatre25.zs).
 The puzzle: YELLOW up the stair and along the bridge, the drop into the booth, YELLOW hung in 145, out through it
-into the gods; down the drop to the stalls and home by line 6 (tools/puzzle25.py theatre_check).
+into the gods; down the drop to the stalls and home by line 6 (tools/puzzle25.py theatre_check). The trip is
+required: the ledger (src/zscript/ledger25.zs, AjarLedger.TheatrePaid is AjarTheatre.YellowHung) keeps the machine
+hall's doors THEN shut, and the brass frame refusing BLUE, while YELLOW does not hang in 145 (PLAN.md, "MAP25, second
+version: the two parts joined").
 """
 import ajarmap
 import map_hinges3
