@@ -3,6 +3,138 @@
 A first-person game on the GZDoom engine where your main tool is a door.
 Idea 1 from `../IDEAS.md`. Status: playable test level (see "Prototype status").
 
+## Owed: what each map still lacks, and the plan to finish it (made 2026-11-30)
+
+Vadim, 2026-11-30, after MAP25: "what I thought that final map design appeared to be your 'first playable
+version'": from MAP17 on every map was built as a first version with a list of what was left out, the merges
+were reported as done, and nothing said what stayed open. This section is that list, in one place.
+
+**The rule.** Whoever builds a map's version that leaves planned things out adds them here in the same task;
+whoever builds one of them strikes it here in the same task (delete the line; when a map has none left, its line
+reads "nothing owed"). An item dropped for good is deleted too, with a word in the map's own section. The
+session's closing message names what the map still owes (`../CLAUDE.md`, "Every task", 6).
+
+Made from the "left out" lists of this file, checked against the later sections and, for the secrets, the
+generators. Nothing below is decided: the "plan" lines are Claude's (Fable) proposals of how each would be
+finished, and **which items are built and which dropped is Vadim's to say**. Nothing is started. Claude's sorting:
+**A** a promise or a hole the player meets, to build; **B** a real addition, worth a version of its own; **C** an
+extra cut on purpose, proposed to drop.
+
+MAP01 to MAP16 and MAP31: nothing owed (01 to 10 and 31 were reworked after play; 11 to 16 were built from their
+outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
+own; no board was promised.
+
+### All maps from 17 on
+
+- **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
+  on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
+  that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
+  fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+
+### MAP17 "Made to Order"
+
+- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). Needs a press
+  that crushes, which the engine was never asked. Plan if kept: belt lab MODE 7 (a sleeping monster and a barrel
+  on the belt through a hung door; a ceiling down to 40 over the belt), then one order whose crate is a barrel
+  and one ambush that arrives by belt. Proposed: drop, or keep as the theme of a secret.
+- **B: a look of its own** (wears MAP11's with its boards and crates). Plan: the usual look board, three looks of
+  a goods dispatch, one worker each; `AJAR_INSTITUTE`'s mechanism as MAP20's Municipal used it.
+
+### MAP18 "Time and Motion"
+
+- **A: the secret.** The generator has none (every other map has). Two candidates in "The first version, as
+  decided": all three lanes in one loop (needs a coloured door's far side in the hall), or a second shutter that
+  wants the short lane's time. Plan: the second (no new frame, the solver's measure of ways already gives the
+  time): a shutter off the court that the pulse opens only at a lap under a set time, a cache behind it; MODE of
+  its own (the fast track reaches it, the plain track does not); "One find, one secret" kept.
+- **B: a look of its own** (wears MAP11's with its sign plates). Plan: a look board, with MAP17's, as one task of
+  two boards if both are wanted ("as map 17" offered, same building).
+
+### MAP19 "On Paper"
+
+- **B: "round the corner" (a pump, a quarter turn, the pump again) and Room 13.** Left "for a later task" in "the
+  first version, as decided". Plan: read that section's two paragraphs again, model both in the pass lab first
+  (MODE 6: the quarter turn; whether the double stands the turn), then one wing off the link hall with a register
+  5 of its own, optional (a secret or a megasphere, not on the way out), so the walked level is not re-proved.
+- **C: the double as a decoy for monsters.** Proposed: drop (monsters' sight does not follow the picture: "The
+  one-sided doorway lab").
+
+### MAP20 "High Water"
+
+- **B: the raft and the current.** The water lab has both. Plan: one basin with a current through a hung door
+  (the wheel's race), the raft the way over it to a second secret or to the fountain's top; `ajarwater.py` and
+  the solver's water levels as they are, the raft outside the solver (a place reached, nothing carried).
+- **C: a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of play** (it
+  is the secret way out since 2026-11-24). Proposed: drop all three.
+
+### MAP21 "In the Long Run"
+
+- **A: the automap.** Both times lie on it side by side and give the trick away. Plan: hide the copy the player
+  is not in (lines flagged not shown, flipped by `then.zs` at the turn), or draw THEN's copy over NOW's place
+  by an automap overlay; try in the THEN lab first; the same mend then goes to 22, 23, 24 and 25, which have
+  the same two copies. One task for all five.
+- **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
+  The bones went to MAP23 (kennel lab, left off there too). Proposed: drop here.
+
+### MAP22 "Day Return"
+
+- **B: supplies the player puts down in the peace, found NOW** and **shutters and other long causes in the
+  town.** Both are the part's own idea ("What is new: long causes") and MAP22 is where the peace is longest.
+  Plan: a second version of the peace: two or three causes in the town (a shutter left up, a crate carried to
+  the depot), each with its reading NOW; `puzzle22.py` grows by their bits; the walk re-proved.
+- **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
+  room.** Proposed: drop (the lodger's rule for forty years is written in "Seen early, explained later" and
+  wants its own level).
+
+### MAP23 "Sleeping Dogs"
+
+- **B: two cells set on each other.** Did not happen by itself in five runs of the lab. Plan: kennel lab MODE 8
+  (the shot that starts it, by the player through a hatch), then one pair of cells with a hatch between as an
+  optional short cut in the last fight.
+- **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
+  one way.** Proposed: drop.
+
+### MAP24 "Left Hanging"
+
+- **A: the second version, named so in "the first version, as decided"**: the belt and its heap (a thing left on
+  the belt THEN is in the heap NOW), the string line, the lodger (a frame left empty for fifty years has one).
+  BLUE, the look and the cistern's water were built since. Plan, as MAP25's second version was made: (1) decided
+  on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
+  lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
+  (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
+
+### MAP25 "Open Door Policy"
+
+- **Open, not owed yet: "a second half in after".** MAP26 starts in the future ("the ten levels, in outline"),
+  so this is MAP26's unless Vadim wants it in 25.
+- **C: the theatre's cut rooms** (part A's theatre is MAP03 without the circle, the stage, the bar, the
+  cloakroom). Proposed: leave; the trip needs the foyer, the stalls and the gods.
+- Second version (2026-11-30): not played by hand.
+
+### MAP32 "Double Shift"
+
+- **A: the level's own secret** ("the glass shows later: it needs MAP15's mirrors"; the mirrors are built since
+  2026-11-19, `map_shift.py` still says it waits). Plan: one mirror in a room of goes that shows a cache the
+  room's own geometry hides, reached by an earlier self holding a plate; mirror lab MODE 4 first (a mirror in a
+  room of goes: an earlier self in it), then the room and a MODE of its own.
+- **C: the roof beams over room 3's hall and room 4's range** (marked optional). Proposed: drop.
+
+### MAP33 "Third Person"
+
+- **A: a go 1 too fast for go 2 to win R in time ends in the gantry paradox**, and the answer today is to begin
+  the level again. Plan: a "forget every go" lever at the start of each part (the three goes lab has Begin anew
+  for a fight: the same for the map), or the gantry's gate held shut until R is won in any go; the second is
+  smaller and is tried first in THIRD MODE 10.
+- **C: the Pair behind bars between two parts.** Proposed: drop.
+
+### Order proposed
+
+1. The small holes: MAP18's secret, MAP32's secret, MAP33's gate, the automap of 21 to 25 (four tasks, each one
+   worker, independent).
+2. MAP24's second version.
+3. MAP22's long causes; then MAP19's wing, MAP20's raft, MAP23's cells, as wanted.
+4. The looks of 17 and 18.
+
 ## Pitch
 
 You carry a door. Hang it in any empty frame and it opens onto the place it
