@@ -8,9 +8,9 @@ line split, never a new sector). Nothing else of the map changes: heights, light
 flags (tools/power33_compare.py checks it against the plain level).
 
 Rules (the session's brief, 2026-11-26):
-- the doors' frames, far sides, time doors, shutters, glass, railings, bars, cases, the last hall's lit
-  patches and steam strip (their floors), water: as built. The wall over a doorway, a window or a bay is the
-  room's own (as MAP20's look did it), so that plates can hang over the ways.
+- the doors' frames, far sides, time doors, shutters, glass, railings, bars, cases, water: as built. The
+  wall over a doorway, a window or a bay is the room's own (as MAP20's look did it), so that plates can hang
+  over the ways.
 - ways (corridor and doorway sectors) keep their part's tint; rooms lose theirs (white light).
 - every wall of a part's place carries the phase band: one course in the part's colour 72 to 80 over that
   place's main floor (gfx_power.BAND), drawn into its wall texture. A way's band is over its own floor
@@ -186,15 +186,6 @@ def apply(S, n):
     def riser(i, kind="stone"):
         """A stair's step sides: the riser's height is its step's."""
         return W("RI", kind=kind)
-
-    # the last hall's patches and strip: their floors exactly as built (AJLITE, its tint and light in raw),
-    # the ceiling the hall's, no tint over it
-    L.use("hall")
-    for i, s in enumerate(secs):
-        if s["ftex"] == "AJLITE":
-            s["color"] = None
-            s["ctex"] = F_("KF")
-            KEEP.add(i)
 
     def ksky(i):
         return SKY if secs[i]["ctex"] == SKY else None
