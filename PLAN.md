@@ -15670,6 +15670,8 @@ monster it sees, spending real ammunition so the record sees it):
 
 ## MAP33: the last hall with the four rules (built 2026-11-25)
 
+(Since 2026-11-30 MAP33 has only two of the four, the waves and the share: the levers (the steam with its strip and vents, the breaker), the stagger and the floor squares are taken out again; see "MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)" at the end.)
+
 > Vadim, 2026-11-24, about the last fight: "any other ideas how 3 copies can help each other there, not just fighting 3 times the same fight? ... Shouldn't be as direct as we had in map32, but still something that could improve feeling of cooperation there?" And on the four ideas: "Ok all options for fight cooperation sounds interesting. Let's try all, and if something not quite working we can remove later."
 
 The four rules of "The last fight lab: four ways the selves help each other"
@@ -27900,3 +27902,61 @@ at the middle and zoom out, then the script moves the player):
 - The full build, no ZScript warning.
 
 **Not played by hand.**
+
+## MAP33: the steam, the breaker, the stagger and the floor squares removed (2026-11-30)
+
+> Vadim, 2026-11-30: "This all something complicated. Let's remove steam and squares." On the breaker: "How that 5
+> seconds can be useful at all?" On the stagger: "If they cannot be harmed, what the point for me to defend it?" ...
+> "Ok let's remove it too".
+
+Of the four rules of "MAP33: the last hall with the four rules (built 2026-11-25)" MAP33's switchgear hall keeps two:
+**the waves** and **the share**, both exactly as they were (every guard in its place, with its skill and its wave:
+wave 1 at the alarm 12, wave 2 at plate 2 6, wave 3 on the floor in go 3 7, on skill 3; the invulnerability sphere's
+three copies, one on each stand). The stands, the plates, the time doors, the exit door and the way out, and
+everything outside the last hall are as before. Decided on Fable, built on Opus in the task `map33-no-steam`.
+
+**Taken out** (`tools/map_station.py`, the last hall's section and its asserts):
+- the floor squares: the 64 x 64 lit patches under wave 2's walking guards (green) and wave 3's (red);
+- the steam: the pale blue strip before the exit door, its six vents and lever 1, the steam valve on stand 1;
+- the breaker: lever 2 on stand 2's north wall. The hall has no levers and no vents;
+- the stagger: `ajarthird.last(..., stagger=60)` is now without it (args[4] 0, the engine's "never").
+The hall's floor is one plain floor round its islands (pedestals, cabinets, stand 3's steps). The asserts about the
+patches, the strip, the vents and the levers went; those of the waves and the share stay. `tools/power33.py` lost
+its rule for the patches' and the strip's lit floors (nothing else had them). The engine (`last.zs`, `third.zs`,
+`lasttest.zs`, `tools/ajarthird.py`) is not changed: **the lab LAST still has all four rules**, and THIRD is as it
+was; a rule leaves a map by its things.
+
+**The tests** (`src/zscript/map33.zs`): `Extras33` runs only lasttest.zs's `WaveChecks`, `ShareChecks` and
+`StaggerCount` (its `LeverChecks`, `SteamTest` and `BreakerTest` want LAST's two levers); `M33_VALVE` and
+`M33_BREAK` went, and with them the valve refused before the alarm on stand 1, the valve at the alarm + 585, the
+breaker at + 595 and `steamHurtsWaveThree` with its info line. `lastHallRules` wants `levers 0, vents 0, stagger 0`;
+`timetableLines` no lever line; `staggerSaidOnce2..3` became `noStagger2..3` (no self staggered, the line never
+said). The views are kept (51 in mode 3), re-captioned where they named the valve, the breaker, the patches or the
+strip; the one at the alarm + 685 from stand 1 is now "its east half, toward the exit door". Go 1 still walks to the
+sphere at + 900. `tools/smoke_MAP33_3.cfg` rebuilt from this run's log (eight of its shots had drifted before their
+views: views 31 to 34 and 46 to 49, by 12 to 26 tics; go 2's and go 3's fights before them, not this change).
+
+**Results** (the worktree, the final state; main's package of 2832634 run the same day for the counts):
+- `./build.sh`: built, exit 0; the last hall's guards as before (skill 1 9, 2 18, 3 25, 4 28; hp 2970 / 6110 /
+  8280 / 10080). `tools/mapcheck.py map_station`: 2526 sectors, 766 things, 288 monsters, 3 secret sectors, 0
+  problems; `map_yard` 0 problems; `thingcheck.py`, `itemcheck.py` (both maps): 0 problems.
+- `power33_compare.py build/plain.pk3 build/look.pk3` (AJAR_POWER=0 / AJAR_DETAIL=0): all the same (695 things,
+  572 sectors, 16 lines with specials, 2395 lines joined; 55 other maps byte for byte). `detail33_compare.py
+  build/look.pk3 build/ajar.pk3`: nothing that plays moved (695 things and 71 sprites; on the grid of 16 83224
+  points: 75974 the same, 6252 under a lower ceiling, 531 under a raised sky, 375 in a heap's tier, 92 on the ring).
+- `MAP=MAP33 MODE=1 TIMEOUT=500` (with saves): **324 of 324**, levelExited (main the same day: 342 of 342; the 18
+  fewer are leverRefusedBeforeAlarm, leverWorks, leverOnce, steamOnStripOnly, steamStops, leversInTimetable2..3,
+  leversAtAlarm1..3, leverBySelf2_1, leverBySelf3_1, leverBySelf3_2, breakerWorks, stunnedCanBeKilled,
+  breakerHolds, actAgainAfterStun, steamHurtsWaveThree; staggerSaidOnce2..3 are noStagger2..3). Wave 3 came at
+  the alarm + 608 at full strength and unheld; the script's third self crossed among it (god mode, not firing) and
+  went through the exit door; no self staggered.
+- `MODE=2` **49 of 49** (main 49); `MODE=3 TIMEOUT=1500` **337 of 337**, levelExited, 51 views (main 351: the same
+  16 less those of steamOnStripOnly and steamStops, which mode 3 does not run, and 2 more of R's snapshots, a
+  longer fight); `MODE=4` **172 of 172** (main 183: 11 lever and steam checks); `MODE=5` the tour, 51 views;
+  `MODE=6` **64 of 64** (main 65: leverRefusedBeforeAlarm).
+- The labs: `MAP=LAST MODE=1` (with saves) **108 of 108**; `MAP=THIRD MODE=3` **53 of 53**; `MODE=7` **57 of 57**
+  twice (main's package the same day 58: `shuttersAsGoTwoWon`, at R's win + 13 in go 3, is not reached when the
+  script winds the clock on before it; R won at 326 here, 324 there. THIRD is not changed by this task).
+
+**Not played by hand.** Not known: whether the last fight is now too hard without the steam and the breaker (wave 3
+comes whole before the exit door; the script's third self is in god mode), or too plain.
