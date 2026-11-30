@@ -265,6 +265,7 @@ extend class AjarTimeHandler
 		if (!atWin) ShuttersShut();         // (at the win, as the press, it is as it is)
 		GoTake(mo);
 		GoesDoors(true);
+		PdoxBegin();                // pdox.zs: the paradox lab's rooms (nothing elsewhere)
 		if (atWin) Say("The fight is won, and its clock door stays: through it you are here again,\nas it is now, and every go of yours from now on with you.");
 		else Say("A door with a clock on it: through it you are here again,\nas you first came in, and every earlier go of yours with you.");
 	}
@@ -303,6 +304,8 @@ extend class AjarTimeHandler
 		if (paradox) return;
 		GhostDoors();
 		GhostPresses();
+		PdoxTick(mo);               // pdox.zs: causes done again, the impossible place, credit (the paradox lab only)
+		if (paradox) return;
 		ot++;
 	}
 
@@ -393,6 +396,7 @@ extend class AjarTimeHandler
 		PressesUp();
 		ShuttersShut();
 		GoTake(mo);
+		PdoxNextGo();               // pdox.zs: the room's causes as at its first entry
 		at = 1;
 		mo.A_SetBlend(killed ? "ff2010" : "white", 1.0, 40);
 		mo.A_StartSound("misc/teleport", CHAN_AUTO);
@@ -417,6 +421,7 @@ extend class AjarTimeHandler
 
 	void EndGoes()
 	{
+		PdoxEnd();                  // pdox.zs
 		LeaveHeld();
 		GoesDoors(false);
 		DropGhosts();
@@ -441,6 +446,7 @@ extend class AjarTimeHandler
 		ShuttersShut();
 		takes.Clear(); logs.Clear();
 		GoTake(mo);
+		PdoxAnew();                 // pdox.zs: the room's causes as at its first entry
 		mo.A_SetBlend("a0d0ff", 0.8, 30);
 		mo.A_StartSound("misc/teleport", CHAN_AUTO);
 		Say(goesWon ? "Every go since the win is forgotten. Nobody else is here,\nand the doors are as when the fight was won."

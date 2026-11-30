@@ -88,6 +88,8 @@ import map_leak                                 # the leak lab (then.zs, leak.zs
 MAPS["LEAK"] = map_leak                         # moves
 import map_opendoor                              # MAP25 (the leak, Entryway: tools/classic.py joins them)
 MAPS["MAP25"] = map_opendoor
+import map_pdox                                  # the paradox lab (pdox.zs): last, so that no other map's numbering
+MAPS["PDOX"] = map_pdox                         # moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
