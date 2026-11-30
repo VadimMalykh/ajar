@@ -1701,6 +1701,7 @@ extend class AjarTimeHandler
 	const M33_PANE_X = 9024;                // the panes' line (map_station.py's PANES), the console's wall
 	static const double M33_EYE_Y[] = { 3072, 3296 };   // 32 east of each pane's middle (PANE_EYES)
 	bool m3GoesOn;
+	int m3PaneAt;
 	int m3ThroughAt;            // the tic of go 3 the player was first through the exit door (in the lobby)
 	int m3Rooms;                // where behind the door the player has been: 1 the lobby, 2 the stair, 4 the landing, 8 the room
 	int m3RkAt;
@@ -1764,6 +1765,11 @@ extend class AjarTimeHandler
 			// to the south pane: the hall through it, both selves on their plates; no monster sees through it
 			if (!Walk33(mo, 27)) return;
 			mo.angle = 168; mo.pitch = 0;
+			// (go 1's self steps off plate 1 for the sphere at the alarm + 900, about when the script comes here:
+			// it looks until both stand on their plates, 5 seconds at most)
+			if (!m3PaneAt) m3PaneAt = o;
+			if (!(OnPlate33(0) && OnPlate33(1)) && o < m3PaneAt + 175) return;
+			if (o > m3PaneAt) Console.Printf("AJARTEST info at the south pane from %d: waited %d tics for both selves on their plates", m3PaneAt, o - m3PaneAt);
 			Vector3 eye = (mo.pos.xy, mo.pos.z + 41);
 			Console.Printf("AJARTEST info at the south pane at %d (the alarm + %d): self 1 on plate 1 %d, seen %d; self 2 on plate 2 %d, seen %d",
 				o, o - alarmTic, OnPlate33(0), SeenFrom33(0, eye), OnPlate33(1), SeenFrom33(1, eye));
@@ -1779,26 +1785,9 @@ extend class AjarTimeHandler
 			mo.LineTrace(VectorAngle(-1312, -192), 2048, 0, TRF_THRUACTORS, 41, data: tr);
 			Console.Printf("AJARTEST info a bullet through the south pane: hit %d at (%d,%d)", tr.HitType, tr.HitLocation.x, tr.HitLocation.y);
 			Check("paneStopsABullet", tr.HitType == TRACE_HitWall && tr.HitLine && tr.HitLine.v1.p.x == M33_PANE_X && tr.HitLocation.x >= M33_PANE_X - 1);
-			m3Step = 41;
+			m3Step = 42;
 			View33(mo, "the hall through the south pane (go 3): the first self on plate 1, the second on plate 2, a revenant in the bay before it", mo.pos.x, mo.pos.y, 168, 0);
 			return;
-		}
-		if (m3Step == 41)
-		{
-			// a rocket fired at the pane from the room bursts on it
-			if (!m3Rk && !m3RkAt)
-			{
-				m3Rk = Actor.Spawn("Rocket", (9050, 3040, 30));
-				m3Rk.target = mo;
-				m3Rk.angle = 180;
-				m3Rk.vel = (-m3Rk.speed, 0, 0);
-				m3RkAt = o; m3RkMin = 1e9;
-			}
-			if (m3Rk && m3Rk.bMissile) m3RkMin = min(m3RkMin, m3Rk.pos.x);
-			if (o < m3RkAt + 8) return;
-			Console.Printf("AJARTEST info a rocket at the south pane: as far west as x %d", m3RkMin);
-			Check("paneStopsARocket", m3RkMin > M33_PANE_X && (!m3Rk || !m3Rk.bMissile));
-			m3Step = 42;
 		}
 		if (m3Step == 42)
 		{
@@ -1812,6 +1801,23 @@ extend class AjarTimeHandler
 			return;
 		}
 		if (m3Step == 43)
+		{
+			// a rocket fired at the south pane from the room bursts on it (the player away at the north pane, out of its blast)
+			if (!m3Rk && !m3RkAt)
+			{
+				m3Rk = Actor.Spawn("Rocket", (9060, 3040, 30));
+				m3Rk.target = mo;
+				m3Rk.angle = 180;
+				m3Rk.vel = (-m3Rk.speed, 0, 0);
+				m3RkAt = o; m3RkMin = 1e9;
+			}
+			if (m3Rk && m3Rk.bMissile) m3RkMin = min(m3RkMin, m3Rk.pos.x);
+			if (o < m3RkAt + 8) return;
+			Console.Printf("AJARTEST info a rocket at the south pane: as far west as x %d", m3RkMin);
+			Check("paneStopsARocket", m3RkMin > M33_PANE_X && (!m3Rk || !m3Rk.bMissile));
+			m3Step = 45;
+		}
+		if (m3Step == 45)
 		{
 			if (!Walk33(mo, 29)) return;
 			mo.angle = 180; mo.pitch = 0;
@@ -1828,11 +1834,11 @@ extend class AjarTimeHandler
 			Line sw = Switch33();
 			Check("theSwitchIsTheOnlyEnd", exits == 1 && sw && (sw.activation & SPAC_Use) != 0 && (sw.activation & SPAC_Cross) == 0
 				&& min(sw.v1.p.y, sw.v2.p.y) <= mo.pos.y && mo.pos.y <= max(sw.v1.p.y, sw.v2.p.y));
-			m3Step = 44; m3Mark = o;
+			m3Step = 46; m3Mark = o;
 			View33(mo, "the console and the master switch (go 3), a pane at each hand", 9200, 3184, 180, 6);
 			return;
 		}
-		if (m3Step == 44)
+		if (m3Step == 46)
 		{
 			// USE, as a player presses it (the use line traced from the player at the console)
 			mo.angle = 180; mo.pitch = 0;
@@ -1842,7 +1848,7 @@ extend class AjarTimeHandler
 			mo.player.cmd.buttons = 0;
 			Console.Printf("AJARTEST info USE at the console at %d: the master switch %s", o, sw && sw.special == 0 ? "thrown" : "not thrown");
 			Check("masterSwitchEndsTheLevel", sw && sw.special == 0);
-			m3Step = 45;
+			m3Step = 47;
 		}
 	}
 

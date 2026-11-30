@@ -611,18 +611,17 @@ def w_I3(w, look, P, **_):
         w.rect(cx - 4, top - 36, cx + 4, top - 42, board)       # its breaker: a square, a lamp
         w.frame(cx - 4, top - 36, cx + 4, top - 42, line)
         w.disc(cx + 10, top - 39, 2, LAMP)
-    for k, (cx, name) in enumerate(((144, "TOWN"), (184, "WORKS"), (224, "INSTITUTE"))):
-        w.rect(cx - 1, bus - 2, cx + 1, bot + 22, line)         # a feeder down, its breaker, its transformer
-        w.rect(cx - 4, bus - 8, cx + 4, bus - 14, board)
-        w.frame(cx - 4, bus - 8, cx + 4, bus - 14, line)
-        w.disc(cx + 9, bus - 11, 2, LAMP if k != 1 else shade(board, 1.5))
+    for k, (cx, name) in enumerate(((140, "TOWN"), (176, "WORKS"), (222, "INSTITUTE"))):
+        w.rect(cx - 1, bus - 2, cx + 1, bus - 16, line)         # a feeder down, its breaker, its transformer
+        w.rect(cx - 4, bus - 6, cx + 4, bus - 12, board)
+        w.frame(cx - 4, bus - 6, cx + 4, bus - 12, line)
+        w.disc(cx + 9, bus - 9, 2, LAMP if k != 1 else shade(board, 1.5))
+        w.ring(cx, bus - 20, 4, 5, line)
         w.ring(cx, bus - 26, 4, 5, line)
-        w.ring(cx, bus - 32, 4, 5, line)
-        tw = len(name) * 6 - 1
-        w.text(name, min(cx - tw // 2, 252 - tw), bot + 18, line)
-    w.rect(124, bus - 2, 126, bus - 30, line)                    # the station's own transformer, to the left
-    w.ring(125, bus - 34, 4, 5, line)
-    w.centre("AUX", 125, bus - 42, line)
+        w.centre(name, cx, bus - 36, line)
+    w.rect(107, bus - 2, 109, bus - 16, line)                    # the station's own transformer, to the left
+    w.ring(108, bus - 20, 4, 5, line)
+    w.centre("AUX", 108, bus - 36, line)
 
 
 WALLS = {"X3": w_X3, "Z3": w_Z3, "G3": w_G3, "L3": w_L3, "P3": w_P3, "K3": w_K3, "C3": w_C3, "Q3": w_Q3,
