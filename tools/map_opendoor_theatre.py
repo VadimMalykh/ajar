@@ -1,36 +1,48 @@
-"""MAP25, second version, part A: YELLOW's trip to the theatre (PLAN.md, "MAP25, second version, part A: YELLOW's
-trip to the theatre (2026-11-30)"). tools/map_opendoor.py calls build(lv) once the Institute is laid.
+"""MAP25, second version, part A: the theatre THEN, and the key (PLAN.md, "MAP25, second version, part A: YELLOW's
+trip to the theatre (2026-11-30)" and "MAP25: the porter's door and the stage (2026-11-30)"). tools/map_opendoor.py
+calls build(lv) once the Institute is laid.
 
-MAP03's YELLOW hangs as an old door in the theatre's lighting booth, which is bolted from inside. MAP25 says who hung
-it there: the player did, THEN, and left through it.
+In MAP03 every player goes through YELLOW's far side in the gods into the bolted lighting booth and takes key 3. MAP25's
+law: what is taken NOW is owed to THEN. So the theatre's debt is the key: THEN the player, who has had it in a pocket
+since MAP03 (src/zscript/theatre25.zs AjarTheatreKey, held from the level's first tic), hangs it on the booth's key
+board and makes the booth a room only they will get into forty years on: bolted from inside, with YELLOW hung in it.
+YELLOW is the tool; the player leaves through it.
 
-  * the job: THEN a page of the porter's loans book on the lodge's south wall (AJ6TB, tools/gfx_theatre25.py):
-    LOANS. ONE DOOR, YELLOW: TO THE THEATRE, LIGHTING BOOTH. DELIVERED. TO BE HUNG BY THE BEARER. LINE 6.
-  * line 6: THEN the hall has an open front door in the middle of its south wall, onto a forecourt under the sky
-    (the court's kit: its paving and brick THEN, low boundary walls with the sky over them), the stop's plate on the
-    building's wall (AJ6TS) and the bus at the stop (ajarmap.bus, livery E, its one door plated 6). That door is
-    doorway() number LINE (line ids 151 and 251) to the same door of the same bus at the theatre's stop. Both mouths
-    are squeezes (line id 500): only empty hands get through, so no door rides the bus either way. NOW the hall's
-    front door is nailed shut (AJ6TF0, AJ6TF1), with nothing behind it.
+  * the job: THEN a page of the porter's loans book on the lodge's south wall (AJ6TB, tools/gfx_theatre25.py), its
+    words and, drawn big beside them, the key, an arrow, the theatre's masks and YELLOW's leaf.
+  * the porter's door: THEN a service doorway in the lodge's east wall (PORTER_DOOR), its plate beside it (the masks,
+    THEATRE. DELIVERIES.); behind it the turnstile, a 48 gap between two steel pedestals with brass rails to the walls
+    on either side, the gap a squeeze (line id 500: empty hands only; a carried door stops there); behind that the
+    goods lobby, where YELLOW leans under its plate (AJ6TY: the masks, the diamond, THE THEATRE DOOR. OPENS ON THE
+    GALLERY.), and in its east wall doorway() number LINE (line ids 151 here, 251 there) to the theatre's foyer. YELLOW
+    is carried through the doorway (no squeeze at the theatre's end) and never back past the turnstile. NOW the lodge's
+    wall there shows the door boarded up (AJ6TN; taken, Doom's wall), nothing behind it.
   * the theatre THEN: a part of MAP03 (ajarmap.excerpt, MAP03's own look) at MAP03 + (DX, DY), east of everything
-    else, peaceful (no monster, no pick-up, no key): the foyer, the way into the stalls, the stalls and the pit; the
-    gods, the lighting bridge and its landing, the booth and its window, which excerpt brings as scenery. Excerpted
-    from a copy of MAP03 that holds only those rooms (SOURCE) and the two doors that stay behind, nailed up as excerpt
-    does it (the cloakroom's, the office's); everything else is plain wall (the bar's opening; the stage, the curtain
-    down over the pit's east wall). None of MAP03's frames or far sides comes along: the theatre's frames are its own
-    (FRAMES, line ids 141 the foyer's, 144 the stalls', 145 the booth's: THEN only, no frame at their spot NOW, so a
-    door hung in one leaves no old door and joins no region), and YELLOW's far side in the gods (line id 204, THEN
-    only). YELLOW (new, THEN only) leans in the foyer by the box office under its docket (AJ6TD).
-  * new THEN: the theatre's front door (the foyer's north wall, on the runner) onto its own forecourt and stop; the
-    lighting man's stair from the pit up to the bridge's east end (64 wide, 20 steps of 16); a catwalk from the
+    else, peaceful (no monster, no pick-up, no key: of MAP03's things only its lamps). Two excerpts, each from a copy of
+    MAP03 holding only the rooms that come (SOURCE): the front of house (the foyer, the way into the stalls, the
+    stalls, the pit, the stage and the flies; the cloakroom's and the office's doors nailed up as excerpt does it)
+    from the foyer, and the upper house (the gods, the booth through its door, the window; the bridge and its landing)
+    from the gods. Changed from MAP03 in the copy (REPLACE): the trap is shut (the room under the stage and the grate
+    block are stage floor at 64, the stage's boards), and four rehearsal steps cross the pit on the aisle's line.
+    Everything else is plain wall (the bar's opening, the backstage corridor's, GREEN's far side in the flies, the
+    nook); none of MAP03's frames or far sides comes along: the theatre's frames are its own (FRAMES, line ids 141 the
+    foyer's, 144 the stalls', 145 the booth's: THEN only, no frame at their spot NOW, so a door hung in one leaves no
+    old door and joins no region), and YELLOW's far side in the gods (line id 204, THEN only).
+  * new THEN in the theatre: the porter's door's end in the foyer's north wall (FOYER_DOOR) with its plate; the wing
+    stair from an opening in the stage's east wall up 14 steps of 16 to the flies' east end; a catwalk from the
     landing west and north to a drop of 64 into the booth (no way back up); the booth's door to the gods, which USE
     opens from inside only (a Doom door that shuts itself after BOOTH_CLOSE tics) and which says "Bolted on the far
-    side." from the gods (AjarTheatre, src/zscript/theatre25.zs).
-The puzzle: YELLOW up the stair and along the bridge, the drop into the booth, YELLOW hung in 145, out through it
-into the gods; down the drop to the stalls and home by line 6 (tools/puzzle25.py theatre_check). The trip is
-required: the ledger (src/zscript/ledger25.zs, AjarLedger.TheatrePaid is AjarTheatre.YellowHung) keeps the machine
-hall's doors THEN shut, and the brass frame refusing BLUE, while YELLOW does not hang in 145 (PLAN.md, "MAP25, second
-version: the two parts joined").
+    side." from the gods (AjarTheatre, src/zscript/theatre25.zs); the booth's key board (KEYBOARD: a hook over the
+    key's painted outline; USE with the key leaves it there for good) and frame 145's mark (MARK: YELLOW's diamond);
+    six way-signs (SIGNS: the key and an arrow) at the route's turns; a ghost light on the bare stage.
+  * the Institute THEN, by the machine hall's shut doors in the passage: the signal panel (PANEL: two lamps, the key's
+    and the clocked door's, red while owed, green when paid; AjarTheatre swaps its picture).
+The puzzle: the porter's door with empty hands, YELLOW from the lobby, the foyer, the stalls, the steps over the pit,
+the stage, the wing stair, the flies, the bridge, the catwalk's drop into the booth, the key on the board and YELLOW
+in 145, out through it into the gods; down the drop to the stalls and home by the porter's door (tools/puzzle25.py
+theatre_check). The trip is required: the ledger (src/zscript/ledger25.zs, AjarLedger.TheatrePaid is
+AjarTheatre.Paid: the key on the board and YELLOW in 145) keeps the machine hall's doors THEN shut, and the brass
+frame refusing BLUE, while it is not paid (PLAN.md, "MAP25, second version: the two parts joined").
 """
 import ajarmap
 import map_hinges3
@@ -40,20 +52,24 @@ from udmf import Map, rect
 DX, DY = 10240, 0                   # the theatre THEN: MAP03 moved by this (a multiple of 64; THEN's Institute ends at x 8528)
 FRAMES = {"foyer": 141, "stalls": 144, "booth": 145}     # the theatre's frames (outside 101..118, 121..138, 190..192)
 YELLOW_FAR = far_id(YELLOW)         # 204: its far side in the gods, THEN only (then.zs FarAt: no copy at 224, its own)
-LINE = 1                            # the bus's doorway: 150 + LINE the Institute's end, 250 + LINE the theatre's
-SLOT = 2                            # the bus's door (of 0..5, west to east) that is the doorway, at both stops
+LINE = 1                            # the porter's doorway: 150 + LINE the Institute's end, 250 + LINE the theatre's
 BOOTH_CLOSE = 105                   # the booth's door shuts itself this many tics after it is opened (3 s)
 BOOTH_TAG = 945                     # its leaf
-THEATRE_T = 20236                   # AjarTheatre (src/zscript/theatre25.zs): args[0] 0 the watcher, 1 the bolt's voice
-BOLT_TID = 946                      # the bolt's voice (Thing_Activate from the gods' side of the booth's door)
+THEATRE_T = 20236                   # AjarTheatre (src/zscript/theatre25.zs): args[0] 0 the watcher, 1 the bolt's voice,
+BOLT_TID = 946                      #   2 the key board's hook
 WATCH_TID = 947
+HOOK_TID = 948                      # the key board's hook (Thing_Activate from the board's line)
+KEYBOARD_ID = 948                   # line ids: the key board (its picture swapped once the key hangs there)
+PANEL_ID = 949                      #   the signal panel by the machine hall's doors THEN (four pictures)
 
 # MAP03's rooms that come (map_hinges3.m's sector numbers), in two excerpts (one would leave rooms of the gods behind:
 # excerpt's scenery stops at their rows of seats). FRONT_KEEP, walked from the foyer: the foyer 0-35, the way into
 # the stalls 36, the cloakroom's and the office's door leaves 41, 48 (they stay behind: nailed up), the stalls 87-163,
-# the pit 166-167. UPPER_KEEP, walked from the gods: the gods 231-245, the booth 248-249 and its door 252 (walked
-# through: made an ordinary door), the window 253; the bridge 257 and its landing 258 come as scenery.
-FRONT_KEEP = set(range(0, 37)) | {41, 48} | set(range(87, 164)) | {166, 167}
+# the pit 166-167, the stage 168-169 and its lip 170-171, the room under it 172 and the grate block 177 (both shut:
+# REPLACE), the flies 254. UPPER_KEEP, walked from the gods: the gods 231-245, the booth 248-249 and its door 252
+# (walked through: made an ordinary door), the window 253; the bridge 257 and its landing 258 come as scenery.
+STAGE_KEEP = {168, 169, 170, 171, 172, 177, 254}
+FRONT_KEEP = set(range(0, 37)) | {41, 48} | set(range(87, 164)) | {166, 167} | STAGE_KEEP
 LEAVES = {41, 48}
 UPPER_KEEP = set(range(231, 246)) | {248, 249, 252, 253, 257, 258}
 GODS_AT = (-224, 448)
@@ -61,36 +77,51 @@ ALL_KEPT = FRONT_KEEP | UPPER_KEEP
 
 # MAP03's coordinates
 FOYER_AT = (-200, 1352)             # where the excerpt is walked from
-FRONT = ((64, 1680), (192, 1680))   # the theatre's front door: the foyer's north wall on the runner (x 96..160)
-T_COURT = (-592, 1696, 208, 2016)   # its forecourt; the bus's face at y 2064, its pavement strip 2016..2064
-T_BUS = (-592, 2064)
-YELLOW_AT = (-528, 1640)            # leaning by the box office (its counter x -640..-576, y 1440..1616)
-DOCKET = ((-640, 1680), (-576, 1680))   # the docket on the foyer's north wall beside it
 PIT_EAST = 1152
-STAIR_X = (1168, 1232)              # the lighting man's stair, 16 east of the pit's east wall
-STAIR_STEPS = 20
-STAIR_FOOT = (640, 736)             # its foot at the pit's floor (-48), the opening into the pit at y 672..736
-STAIR_HEAD = (1152, -96, 1232, 0)   # at the bridge's floor (288), on from the bridge's east end
+TREADS = (1024, 1152)               # the rehearsal steps over the pit, on the aisle's line (y AISLE), 32 deep each
+AISLE = (416, 480)
+TREAD_Z = (16, 32, 48, 64)
+FOYER_DOOR = ((-128, 1680), (-64, 1680))     # the porter's door's end: the foyer's north wall (out north)
+FOYER_PLATE = ((-64, 1680), (0, 1680))       # INSTITUTE. PORTER'S LODGE.
+WING = (448, 512)                   # the opening in the stage's east wall (x 1792), 64 wide, 16 deep
+SHAFT_X = (1808, 1872)              # the wing stair: east of the stage, its foot at y 448..512 (64), 14 steps south
+WING_STEPS = 14
+WING_HEAD = (1792, -64, 1872, 0)    # at the flies' floor (288), joined to the flies' east end along x 1792
+GHOST = (1472, 320)                 # the ghost light (MAP03's standing lamp, ajarmap.SCENERY_T)
+LAMP = 2028
 CATWALK = [(-560, -96, -448, 0), (-560, 0, -496, 256)]   # from the landing's west end, then north
 SHAFT = (-560, 256, -496, 320)      # the drop: at the booth's floor, open to the booth along its south wall
 BOOTH_DOOR = ((-464, 416), (-448, 416), (-448, 480), (-464, 480))   # MAP03's bolted leaf
+KEYBOARD = ((-720, 512), (-720, 576))        # the booth's west wall, opposite the window (seen from the gods)
+MARK = ((-720, 352), (-720, 416))            # frame 145's mark, just south of it on the same wall
+# the way-signs (gfx_theatre25.sign): (a, b, part, texture, background, arrow); part "upper", "lower" or "mid"
+SIGNS = [
+    (((64, 1024), (192, 1024)), "upper", "AJ6TW1", "foyer", "up"),       # the foyer: over the way into the stalls
+    (((1152, 480), (1152, 544)), "lower", "AJ6TW2", "front", "right"),   # the stage's front by the steps over the pit
+    (((1792, WING[0]), (1792, WING[1])), "upper", "AJ6TW3", "curtain", "up"),   # over the wing opening
+    (((SHAFT_X[0], WING_HEAD[1]), (SHAFT_X[1], WING_HEAD[1])), "mid", "AJ6TW4", "stair", "right"),   # the stair's head
+    (((-560, -64), (-560, 0)), "mid", "AJ6TW5", "stair", "right"),        # the catwalk's end wall, from the landing
+    (((-560, 320), (-496, 320)), "upper", "AJ6TW6", "booth", "down"),     # over the drop into the booth
+]
 
 # the Institute's (NOW's coordinates; built THEN by the THEN copy)
-HALL_DOOR = ((-1264, -7440), (-1136, -7440))      # the hall's front door, the middle of its south wall
-I_COURT = [(-1472, -7520, -928, -7456),           # the forecourt: 48 off frame 121's recess and GREEN's far side
-           (-1584, -7840, -784, -7520)]
-I_STRIPS = [((-1600, -7840, -1584, -7520), (-1584, -7840), (-1584, -7520)),   # its low boundary walls
-            ((-784, -7840, -768, -7520), (-784, -7840), (-784, -7520))]
-I_BUS = (-1584, -7888)
-STOP_SIGN = ((-1536, -7520), (-1472, -7520))     # the stop's plate on the building's wall, west of the narrow part
-COURT_CEIL = 256                                   # (the bus's face wants the sky; the hall is 256 high)
-LODGE_BOOK = ((-320, -7248), (-192, -7248))        # the loans book's page on the lodge's south wall THEN
+PORTER_DOOR = ((-160, -7232), (-160, -7168))     # the service doorway in the lodge's east wall (out east), 16 deep
+DOOR_PLATE = ((-160, -7168), (-160, -7104))      # its plate, on the lodge's wall north of it (frame 118 at -7088)
+LOBBY = (-144, -7312, 144, -7104)                 # the goods lobby: the turnstile's strip west of x STILE, then the lobby
+STILE = -80                                     # the turnstile's line: rails, the two pedestals, the gap (a squeeze)
+GAP = (-7224, -7176)                             # 48, opposite the doorway
+POSTS = [(STILE, -7240, STILE + 16, GAP[0]), (STILE, GAP[1], STILE + 16, -7160)]   # the pedestals, east of the line
+POST_Z = 56
+LOBBY_DOOR = ((144, -7232), (144, -7168))          # the doorway's Institute end, the lobby's east wall (out east)
+YELLOW_AT = (32, -7268)                         # YELLOW leans in the lobby, against its south wall
+YELLOW_PLATE = ((0, -7312), (64, -7312))        # over it on the south wall
+LODGE_BOOK = ((-352, -7248), (-160, -7248))      # the loans book, open, on the lodge's south wall THEN (192 wide)
+LOBBY_CEIL = 160
+PANEL = ((416, 1824), (416, 1856))               # the signal panel THEN: the passage's east wall north of the doors
 
-T_COURT_STRIPS = [((T_COURT[0] - 16, T_COURT[1], T_COURT[0], T_COURT[3]), (T_COURT[0], T_COURT[1]), (T_COURT[0], T_COURT[3])),
-                  ((T_COURT[2], T_COURT[1], T_COURT[2] + 16, T_COURT[3]), (T_COURT[2], T_COURT[1]), (T_COURT[2], T_COURT[3]))]
-
-NOW_DOOR = ("AJ6TF0", "AJ6TF1")     # the hall's front door NOW, nailed shut (two 64s)
-TEX = dict(book="AJ6TB", docket="AJ6TD", stop="AJ6TS")
+NOW_DOOR = "AJ6TN"                  # the lodge's service door NOW, boarded up (64 x 160 on the lodge's wall)
+TEX = dict(book="AJ6TB", door_plate="AJ6TP", foyer_plate="AJ6TF", yellow_plate="AJ6TY", rail="AJ6TR",
+           post="AJ6TS", board=("AJ6TK0", "AJ6TK1"), mark="AJ6TM", panel=("AJ6TL0", "AJ6TL1", "AJ6TL2", "AJ6TL3"))
 
 
 def T(p):
@@ -103,16 +134,41 @@ def _on_seg(p, a, b):
     return min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
 
 
-def source(keep, leaves=(), leaf=None):
+def replaced():
+    """What the copy of MAP03 has in place of some of its sectors: {sector number: [(polygon, sector), ...]}. The
+    trap shut (the room under the stage, the grate block: stage floor in the stage's boards); the pit cut by the
+    rehearsal steps (north and south of them the pit as it was, each half entered by its own step from the stalls)."""
+    src = map_hinges3.m
+    S = src.sectors
+    boards = dict(S[168], id=0, special=0)
+    out = {172: [(rect(1168, 640, 1424, 896), boards)], 177: [(rect(1152, 736, 1168, 800), boards)]}
+    y1, y2 = AISLE
+    x0, x1 = TREADS
+    wood = dict(ftex="AJWOOD", side="AJWOOD")      # map_hinges3.WOOD
+    for i, (a, b) in ((166, (1024, 1056)), (167, (1056, 1152))):
+        out[i] = [(rect(a, 0, b, y1), dict(S[i])), (rect(a, y2, b, 896), dict(S[i]))]
+    for k, z in enumerate(TREAD_Z):
+        a = x0 + 32 * k
+        pit = 166 if a < 1056 else 167
+        out[pit].append((rect(a, y1, a + 32, y2), dict(S[pit], floor=z, light=165, **wood)))
+    assert x0 + 32 * len(TREAD_Z) == x1 == PIT_EAST and TREAD_Z[-1] == map_hinges3.STAGE
+    return out
+
+
+def source(keep, leaves=(), leaf=None, replace=None):
     """MAP03 holding only the rooms `keep` (map_hinges3.m's sector numbers): their lines' properties and cuts on
     their edges alone. `leaves`: door leaves that stay behind, without any properties (no USE: excerpt nails them up,
     by the leaf's own wall). `leaf`: the booth's, made an ordinary door (special 12 both sides: excerpt walks through
-    it and brings it, so that the booth comes as ground with the gods; build() then gives it its own lines)."""
+    it and brings it, so that the booth comes as ground with the gods; build() then gives it its own lines).
+    `replace`: replaced()'s, sectors that stand changed in the copy."""
     src = map_hinges3.m
+    replace = replace or {}
     s = Map()
     s.align = set(src.align)
-    s.polys = [list(src.polys[i]) for i in sorted(keep)]
-    s.sectors = [dict(src.sectors[i]) for i in sorted(keep)]
+    for i in sorted(keep):
+        for poly, sec in replace.get(i, [(src.polys[i], src.sectors[i])]):
+            s.polys.append(list(poly))
+            s.sectors.append(dict(sec))
     edges = [(p[k], p[(k + 1) % len(p)]) for p in s.polys for k in range(len(p))]
     leaf_edges = [(p[k], p[(k + 1) % len(p)]) for i in leaves for p in [src.polys[i]] for k in range(len(p))]
 
@@ -159,27 +215,29 @@ def build(lv):
     first_sector, first_thing = len(m.sectors), len(m.things)
     _clear_of(m, first_sector)
     # --- the theatre THEN: MAP03's part -----------------------------------------------------------------------------
-    places = ajarmap.excerpt(m, source(FRONT_KEEP, LEAVES), FOYER_AT, DX, DY)
+    places = ajarmap.excerpt(m, source(FRONT_KEEP, LEAVES, replace=replaced()), FOYER_AT, DX, DY)
     places += ajarmap.excerpt(m, source(UPPER_KEEP, leaf=BOOTH_DOOR), GODS_AT, DX, DY)
     assert not places, places                      # (no recess came along: they are not in the sources)
     m.things[first_thing:] = [th for th in m.things[first_thing:] if th["type"] in ajarmap.SCENERY_T]
     lv.theatre_sectors = (first_sector, len(m.sectors))
-    # the curtain down over the pit's east wall, where the stage was (but the stair's opening)
-    for a, b in (((PIT_EAST, 0), (PIT_EAST, STAIR_FOOT[0] + 32)), ((PIT_EAST, STAIR_FOOT[1]), (PIT_EAST, 896))):
-        m.cut(T(a), T(b))
-        m.line(T(a), T(b), mid=map_hinges3.CURTAIN)
     look = dict(wall=map_hinges3.STAIR["wall"], ftex=map_hinges3.STAIR["ftex"], ctex=map_hinges3.DARKC)
-    # the lighting man's stair: from the pit (-48) up 21 of 16 to the bridge's floor (288)
-    x1, x2 = STAIR_X
-    m.sector([T(p) for p in rect(PIT_EAST, STAIR_FOOT[0] + 32, x1, STAIR_FOOT[1])], floor=-48, ceil=-48 + 128,
-             light=150, **dict(look, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF"))
-    m.sector([T(p) for p in rect(x1, STAIR_FOOT[0], x2, STAIR_FOOT[1])], floor=-48, ceil=144, light=150, **look)
-    for k in range(STAIR_STEPS):                   # step k + 1 from the head down: 272 .. -32
-        y0 = 32 * k
-        z = 288 - 16 * (k + 1)
-        m.sector([T(p) for p in rect(x1, y0, x2, y0 + 32)], floor=z, ceil=min(448, z + 192), light=150, **look)
-    assert 32 * STAIR_STEPS == STAIR_FOOT[0] and 288 - 16 * STAIR_STEPS == -32
-    m.sector([T(p) for p in rect(*STAIR_HEAD)], floor=288, ceil=448, light=160, **look)
+    # the ghost light on the bare stage
+    assert LAMP in ajarmap.SCENERY_T
+    m.thing(*T(GHOST), LAMP)
+    # the wing stair: an opening in the stage's east wall, its foot, 14 steps of 16 south to the flies' floor, its head
+    w1, w2 = WING
+    x1, x2 = SHAFT_X
+    m.cut(T((1792, w1)), T((1792, w2)))
+    m.sector([T(p) for p in rect(1792, w1, x1, w2)], floor=64, ceil=64 + 128, light=150,
+             **dict(look, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF"))
+    m.sector([T(p) for p in rect(x1, w1, x2, w2)], floor=64, ceil=64 + 192, light=150, **look)
+    for k in range(1, WING_STEPS + 1):             # step k from the foot: 80 .. 288
+        z = 64 + 16 * k
+        m.sector([T(p) for p in rect(x1, w1 - 32 * k, x2, w1 - 32 * (k - 1))], floor=z, ceil=min(448, z + 192),
+                 light=150, **look)
+    assert w1 - 32 * WING_STEPS == WING_HEAD[3] and 64 + 16 * WING_STEPS == map_hinges3.FLIES
+    m.cut(T((1792, WING_HEAD[1])))
+    m.sector([T(p) for p in rect(*WING_HEAD)], floor=288, ceil=448, light=155, **look)
     # the catwalk from the landing to the drop into the booth
     for box in CATWALK:
         m.sector([T(p) for p in rect(*box)], floor=288, ceil=400, light=150, **look)
@@ -196,7 +254,14 @@ def build(lv):
     m.line(c, d, special=130, args=(BOLT_TID,), playeruse=True, repeatspecial=True, exact=True, back=leaf)
     m.thing(*T((-424, 448)), THEATRE_T, id=BOLT_TID, args=(1, BOOTH_TAG))
     m.thing(*T((-224, 1500)), THEATRE_T, id=WATCH_TID, args=(0, FRAMES["booth"]))
-    # the frames, YELLOW's far side in the gods, YELLOW by the box office
+    # the key board in the booth (USE: the key left on its hook), frame 145's mark
+    m.cut(*(T(p) for p in KEYBOARD))
+    m.line(*(T(p) for p in KEYBOARD), mid=TEX["board"][0], id=KEYBOARD_ID, special=130, args=(HOOK_TID,),
+           playeruse=True, repeatspecial=True, exact=True)
+    m.thing(*T((-700, 544)), THEATRE_T, id=HOOK_TID, args=(2, KEYBOARD_ID))
+    m.cut(*(T(p) for p in MARK))
+    m.line(*(T(p) for p in MARK), mid=TEX["mark"], exact=True)
+    # the frames, YELLOW's far side in the gods
     for name, (m1, m2, out, floor) in {"foyer": ((-256, 1024), (-192, 1024), (0, -1), 0),
                                        "stalls": ((224, 896), (288, 896), (0, 1), 0),
                                        "booth": ((-720, 416), (-720, 480), (-1, 0), 224)}.items():
@@ -204,42 +269,48 @@ def build(lv):
         ajarmap.recess(m, T(m1), T(m2), out, floor, FRAMES[name], YELLOW_FAR)
     t.used(YELLOW_FAR, "YELLOW's far side (the theatre's gods, THEN)")
     ajarmap.recess(m, T((-256, 768)), T((-192, 768)), (0, 1), 224, YELLOW_FAR, FRAMES["booth"], far_colour=YELLOW)
-    ajarmap.door(m, YELLOW, *T(YELLOW_AT), angle=270)
-    m.cut(*(T(p) for p in DOCKET))
-    m.line(*(T(p) for p in DOCKET), mid=TEX["docket"], exact=True)
-    # the theatre's front door, its forecourt and stop
-    (f1, f2) = FRONT
-    m.sector([T(p) for p in rect(f1[0], f1[1], f2[0], f1[1] + 16)], floor=0, ceil=128, light=200,
-             **map_hinges3.SIDE)
-    m.line(T(f1), T(f2), upper=map_hinges3.FOYER["wall"], dontpegtop=True)
-    court = dict(wall="AJ5CW2", ftex="AJ5CF2", ctex="F_SKY1")
-    m.sector([T(p) for p in rect(*T_COURT)], floor=0, ceil=COURT_CEIL, light=232, **court)
-    for box, p, q in T_COURT_STRIPS:
-        m.sector([T(v) for v in rect(*box)], floor=160, ceil=160, light=232, **court)
-        m.line(T(p), T(q), dontpegbottom=True)
-    theirs = ajarmap.bus(m, *T(T_BUS), face=1, first=6, slots=(SLOT,), livery="E", light=232, ftex="AJ5CF2")
-    # --- the Institute THEN: the hall's front door, the forecourt, the stop; NOW the door nailed shut -------------
-    h1, h2 = HALL_DOOR
-    t.then.room((h1[0], h1[1] - 16, h2[0], h1[1]), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
-    for box in I_COURT:
-        t.then.room(box, floor=0, ceil=COURT_CEIL, light=232, **court)
-    for box, p, q in I_STRIPS:
-        t.then.room(box, floor=160, ceil=160, light=232, **court)
-        t.then.line(p, q, dontpegbottom=True)
-    t.then.cut(*STOP_SIGN)
-    t.then.line(*STOP_SIGN, mid=TEX["stop"], exact=True, dontpegbottom=True)
-    ours = ajarmap.bus(m, *t.then.P(I_BUS), face=-1, first=6, slots=(SLOT,), livery="E", light=232, ftex="AJ5CF2")
-    (a1, a2), (b1, b2) = ours[0], theirs[0]
-    ajarmap.doorway(m, LINE, a1, a2, (0, -1), 0, b1, b2, (0, 1), 0)
-    for p, q in ((a1, a2), (b1, b2)):              # no door rides the bus: a squeeze at each end
-        m.line(p, q, id=ajarmap.SQUEEZE, blockmonsters=True)
-    for k, x in enumerate((h1[0], h1[0] + 64)):
-        t.now.cut((x, h1[1]), (x + 64, h1[1]))
-        t.now.line((x, h1[1]), (x + 64, h1[1]), mid=NOW_DOOR[k], exact=True)
-        lv.notes.setdefault(_hall(), set()).add((NOW_DOOR[k], "LB"))      # taken, Doom's wall (notice_looks)
+    # the way-signs (and the foyer's plate by the porter's door)
+    for (p, q), part, tex, bg, arrow in SIGNS:
+        m.cut(T(p), T(q))
+        m.line(T(p), T(q), **{part: tex}, exact=True)
+    m.cut(*(T(p) for p in FOYER_PLATE))
+    m.line(*(T(p) for p in FOYER_PLATE), mid=TEX["foyer_plate"], exact=True)
+    # --- the Institute THEN: the porter's door, the turnstile, the goods lobby; NOW the door boarded up -----------
+    then = t.then
+    d1, d2 = PORTER_DOOR
+    trim = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    then.room((d1[0], d1[1], d1[0] + 16, d2[1]), floor=0, ceil=128, light=200, **trim)
+    lobby = dict(wall=_part("LA"), ftex=_part("FA"), ctex=_part("KA"))
+    x0, y0, x3, y3 = LOBBY
+    then.room((x0, y0, STILE, y3), floor=0, ceil=LOBBY_CEIL, light=200, **lobby)
+    ys = sorted({y0, y3, POSTS[0][1], POSTS[0][3], POSTS[1][1], POSTS[1][3]})
+    for ya, yb in zip(ys, ys[1:]):                 # east of the turnstile's line: cut where the pedestals are
+        for xa, xb in ((STILE, STILE + 16), (STILE + 16, x3)):
+            if xa == STILE and any(p[1] == ya and p[3] == yb for p in POSTS):
+                then.room((xa, ya, xb, yb), floor=POST_Z, ceil=LOBBY_CEIL, light=200,
+                          **dict(lobby, side=TEX["post"], ftex="AJTRIMF"))
+            else:
+                then.room((xa, ya, xb, yb), floor=0, ceil=LOBBY_CEIL, light=200, **lobby)
+    for ya, yb in ((y0, POSTS[0][1]), (POSTS[1][3], y3)):     # the brass rails, the walls to the pedestals
+        then.line((STILE, ya), (STILE, yb), mid=TEX["rail"], midboth=True, blocking=True, dontpegbottom=True)
+    then.line((STILE, GAP[0]), (STILE, GAP[1]), id=ajarmap.SQUEEZE, blockmonsters=True)
+    then.cut(*DOOR_PLATE)
+    then.line(*DOOR_PLATE, mid=TEX["door_plate"], exact=True)
+    then.cut(*YELLOW_PLATE)
+    then.line(*YELLOW_PLATE, mid=TEX["yellow_plate"], exact=True)
+    ajarmap.door(m, YELLOW, *then.P(YELLOW_AT), angle=90)
+    a1, a2 = (then.P(p) for p in LOBBY_DOOR)
+    b1, b2 = (T(p) for p in FOYER_DOOR)
+    ajarmap.doorway(m, LINE, a1, a2, (1, 0), 0, b1, b2, (0, 1), 0)
+    t.now.cut(d1, d2)
+    t.now.line(d1, d2, mid=NOW_DOOR, exact=True)
+    lv.notes.setdefault(_lodge(), set()).add((NOW_DOOR, "LA"))      # taken, Doom's wall (notice_looks)
     # the loans book THEN
-    t.then.cut(*LODGE_BOOK)
-    t.then.line(*LODGE_BOOK, mid=TEX["book"], exact=True)
+    then.cut(*LODGE_BOOK)
+    then.line(*LODGE_BOOK, mid=TEX["book"], exact=True)
+    # the signal panel by the machine hall's doors THEN
+    then.cut(*PANEL)
+    then.line(*PANEL, mid=TEX["panel"][0], id=PANEL_ID, exact=True)
     _clear_of(m, first_sector, check=True)
     lv.theatre_more = len(m.sectors) - lv.theatre_sectors[1]
 
@@ -247,21 +318,27 @@ def build(lv):
 def measure(lv):
     a, b = lv.theatre_sectors
     xs = [p[0] for poly in lv.m.polys[a:b] for p in poly]
-    return [f"    MAP25 the theatre THEN (MAP03 + {DX}, x {min(xs)}..{max(xs)}): {b - a} of MAP03's sectors, "
-            f"{lv.theatre_more} more for its stair, catwalk, door, frames and the two stops; frames "
-            + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); line 6: "
-            f"doorway {150 + LINE}/{250 + LINE}, a squeeze at each end; the booth's door shuts after {BOOTH_CLOSE} tics"]
+    return [f"    MAP25 the theatre THEN (MAP03 + {DX}, x {min(xs)}..{max(xs)}): {b - a} sectors of MAP03's (the stage's "
+            f"trap shut, {len(TREAD_Z)} steps over the pit), {lv.theatre_more} more for its wing stair, catwalk, door, "
+            f"frames, the porter's door, the turnstile and the goods lobby; frames "
+            + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); the "
+            f"porter's door: doorway {150 + LINE}/{250 + LINE}, a squeeze at the turnstile; {len(SIGNS)} way-signs; the "
+            f"booth's door shuts after {BOOTH_CLOSE} tics"]
 
 
-def _hall():
+def _part(name):
+    from ajarthen import Part
+    return Part(name)
+
+
+def _lodge():
     import puzzle25
-    return puzzle25.HALL
+    return puzzle25.LODGE
 
 
 def _clear_of(m, first, check=False):
     """Before: nothing is where the theatre goes (x 9000 and on). After: what was built here (from `first`) overlaps
-    nothing that was there before (by boxes, 16 apart, but where it is meant to touch: the hall's opening, which
-    touches the hall)."""
+    nothing that was there before (by boxes; touching is not overlapping: the porter's doorway touches the lodge)."""
     if not check:
         for poly in m.polys[:first]:
             assert all(p[0] < 9000 for p in poly), poly
