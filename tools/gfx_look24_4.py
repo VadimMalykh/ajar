@@ -196,21 +196,22 @@ def p_hoist(w, spec, time):
 
 
 # === the notice ====================================================================================================
-def notice_card(time):
+def notice_card(time, second=False):
     """gfx_lefthanging's card (the level's own notice, MAP21's manner), RGBA, 64 x 60: its rows 96.. of the wall
-    over the frame; a small A in a ring in its corner. NOW yellowed, the ink faded, foxed, its corner curled."""
+    over the frame; a small A in a ring in its corner. NOW yellowed, the ink faded, foxed, its corner curled.
+    `second`: the rig's second card (THEN in bay C, the second version), 64 x 130, its own lines, a small C."""
     now = time == NOW
-    im = Img(64, 60, (0, 0, 0, 0))
+    im = Img(64, 130 if second else 60, (0, 0, 0, 0))
     red, blue, card = (196, 36, 30), (36, 64, 140), (248, 248, 244)
     if now:
         red, blue, card = (150, 72, 52), (74, 80, 108), (222, 204, 150)
-    x1, y1, x2, y2 = 5, 2, 59, 56                                # (gfx_lefthanging's 98..152, less 96)
+    x1, y1, x2, y2 = (3, 2, 61, 128) if second else (5, 2, 59, 56)      # (gfx_lefthanging's 98..152, less 96)
     im.rect(x1 + 1, y1 + 1, x2 + 1, y2 + 1, (40, 40, 40))
     im.rect(x1, y1, x2, y2, card)
     im.frame(x1, y1, x2, y2, red, 1)
     im.rect(x1 + 2, y1 + 2, x2 - 2, y1 + 4, blue)
     y = y1 + 9
-    for s, c in LH.LINES:
+    for s, c in (LH.LINES2 if second else LH.LINES):
         if s == "-":
             im.rect(14, y + 1, 50, y + 2, red)
             y += 7
@@ -219,9 +220,10 @@ def notice_card(time):
         LH.words(im, s, 32 - wd // 2, y, red if c == "r" else blue)
         y += 10
     im.rect(x1 + 2, y2 - 4, x2 - 2, y2 - 2, blue)
-    im.disc(53, 46, 4.2, blue)                                   # the small A, bottom right
-    im.disc(53, 46, 3.2, card)
-    text(im, "A", 51, 44, blue, 1)
+    ax, ay = (55, y2 - 10) if second else (53, 46)
+    im.disc(ax, ay, 4.2, blue)                                   # the small A (C), bottom right
+    im.disc(ax, ay, 3.2, card)
+    text(im, "C" if second else "A", ax - 2, ay - 2, blue, 1)
     im.disc(32, y1 - 0.5, 1.5, (80, 80, 84))                     # the pin
     if now:
         r = random.Random(741)
@@ -247,6 +249,9 @@ def notice_card(time):
 
 def p_notice(w, spec, time):
     z = spec.get("z", 96)
+    if spec.get("card") == 2:
+        w.paste(notice_card(time, True), 0 + (w.w - 64) // 2, z + 130)
+        return
     w.paste(notice_card(time), 0 + (w.w - 64) // 2, z + 64)
 
 
