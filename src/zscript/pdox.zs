@@ -10,7 +10,9 @@
 //  * AjarPdoxRoom thing (20261): args[0] a room of goes' fight number (its
 //    zones, time doors and box are a room of goes': time.zs, plate.zs);
 //    args[1] the sector tag of its credit gate (0: none), args[2] the sector
-//    tag of its way on, the gate's (0: none); args[3] a frame (its line id)
+//    tag of its way on, the gate's (0: none); args[4] the gate's "not before"
+//    in seconds of the go's clock (the gate thing's own five args are the
+//    shutter's); args[3] a frame (its line id)
 //    whose clocked door is fixed: hung from the start (ajarthen.clocked
 //    (frame=)), it and its other leaf are nailed to their frames from the
 //    first tic (AjarDoor.nailer: the room thing), so that it takes no other
@@ -50,24 +52,30 @@
 //    is (EndUniverse, apart; MAP33's watch is the precedent). PDX_ROOM and not
 //    the body's height: a gate's travel a tic or two later than in that go
 //    (a plate pressed a tic later) is no paradox.
-//  * CREDIT. The credit gate opens to the player who comes up to it (alive,
-//    from either side, within APPROACH of its face and before its width) while
-//    its plate is not pressed (PdoxPlateNow: by the player or an earlier self,
-//    where they stand this tic), and it shuts behind them (once they are
-//    APPROACH beyond it, or have gone away). It stood open ON CREDIT from
-//    the tic it began to open so until it is shut again, or until its plate
-//    is pressed; each such tic is OWED, written in the go's log (owed). In
+//  * CREDIT (changed after Vadim's first play, PLAN.md "The paradox lab after
+//    Vadim's first play"). The credit gate opens ON CREDIT to the player who
+//    comes up to it (alive, from either side, within APPROACH of its face and
+//    before its width) while its plate is not pressed (PdoxPlateNow: by the
+//    player or an earlier self, where they stand this tic), but no sooner than
+//    the room thing's args[4] seconds of the go's clock (before then it stays
+//    shut and says so, once each time the player comes up); it shuts behind
+//    them once they are APPROACH beyond it, or have gone away. A tic is OWED
+//    while it stands open on credit and the player's body is in the gate's
+//    own sector (its rectangle grown by the player's radius): the passage, not
+//    the coming up or the waiting by it; written in the go's log (owed). In
 //    every later go the plate must be pressed at each owed tic of every
 //    earlier go; the first tic it is not, the universe ends where the self
 //    that ran up the debt is. The way on is open in a go only while that go
 //    has run up no debt and every owed tic of the earlier goes is past (they
 //    were covered, or the universe would have ended); so the go that ran up a
-//    debt never leaves by it. Once the room is over (left by the way on) it
-//    stays open. The plate that forgets forgets debts (they are in the logs),
-//    and in a room with a credit gate it puts the player back where they
-//    first came into the room (PdoxBegin keeps the place, the first tic they
-//    stand there; PdoxAnew): its box lies past the gate, and a player left
-//    there owing nothing would find the way on open with nothing paid.
+//    debt never leaves by it, and while it is shut it says why, once each
+//    time the player comes up to it. Once the room is over (left by the way
+//    on) it stays open. The plate that forgets forgets debts (they are in the
+//    logs), and in a room with a credit gate it puts the player back where
+//    they first came into the room (PdoxBegin keeps the place, the first tic
+//    they stand there; PdoxAnew): its box lies past the gate, and a player
+//    left there owing nothing would find the way on open with nothing paid.
+//  * No line the player reads says "credit" or "debt" (Vadim, 2026-12-01).
 //    An earlier self never opens the gate on credit: it goes through it when
 //    the gate is open for it (the rule above sees to it).
 
@@ -117,7 +125,11 @@ class AjarCreditGate : AjarShutter
 	bool creditWant;            // the player has come up to it with its plate not pressed (set each tic: PdoxCredit)
 
 	override bool Wants() { return Held() || creditWant; }
+}
 
+// The lab's measures of a shutter (the credit gate, the way on).
+extend class AjarShutter
+{
 	// where p is from its middle: along its way (from the side it is worked from: + on that side), and across it
 	double, double Rel(Vector2 p)
 	{
@@ -126,6 +138,20 @@ class AjarCreditGate : AjarShutter
 	}
 	double HalfThick() { Know(); Vector2 d = AngleToVector(angle); return (abs(d.x) > abs(d.y) ? x2 - x1 : y2 - y1) / 2; }
 	double HalfWidth() { Know(); Vector2 d = AngleToVector(angle); return (abs(d.x) > abs(d.y) ? y2 - y1 : x2 - x1) / 2; }
+	// a's body is in its own sector (its rectangle grown by a's radius)
+	bool Holds(Actor a)
+	{
+		Know();
+		double r = a.radius;
+		return !(a.pos.x + r <= x1 || a.pos.x - r >= x2 || a.pos.y + r <= y1 || a.pos.y - r >= y2);
+	}
+	// a has come up to it: within `reach` of its face, either side, and before its width
+	bool Before(Actor a, double reach)
+	{
+		double along, across;
+		[along, across] = Rel(a.pos.xy);
+		return a.health > 0 && abs(across) <= HalfWidth() + 8 && abs(along) <= HalfThick() + reach;
+	}
 }
 
 // The way on of a room with a credit gate: open by the debts (the header).
@@ -163,6 +189,9 @@ extend class AjarTimeHandler
 	Array<AjarThenCause> pdxCause;  // the causes of the room that is on, and their settings at its first entry
 	Array<int> pdxFirst;
 	bool pdxOnCredit;               // the credit gate stands open on credit (until it is shut or its plate pressed)
+	bool pdxRefusedSaid, pdxWaySaid;    // said once each time the player comes up: the gate's "not before", the way on's "not yet"
+	int pdxRefusals, pdxWayRefusals;    // (the tests) how often each was said
+	int pdxPassSaid;                // (the tests) how often the first passage on credit of a go was said
 	int pdxMimes, pdxDone;          // (the tests) earlier selves' lever throws mimed, and done
 	Vector3 pdxEntry;               // a room with a credit gate: where the player first came in (standing), and facing
 	double pdxEntryA;
@@ -286,6 +315,7 @@ extend class AjarTimeHandler
 		AjarGoLog lg = logs[logs.Size() - 1];
 		lg.cTic.Push(ot); lg.cTid.Push(c.tid); lg.cFound.Push(found); lg.cMade.Push(made);
 		if (PdoxTesting()) Console.Printf("AJARTEST info pdox lever: go %d ot %d cause %d %d to %d", logs.Size(), ot, c.tid, found, made);
+		Say(String.Format("The lever is thrown at %d:%02d of this go.\nBefore that moment the room is as it was; after it, as you made it.", ot / 35 / 60, ot / 35 % 60));
 	}
 
 	// Every earlier self throws the levers it threw, at its tic, if the cause is as it found it.
@@ -330,6 +360,7 @@ extend class AjarTimeHandler
 		if (r.args[1]) PdoxKeepEntry(mo, false);
 		PdoxGhostLevers();
 		PdoxCredit(mo, r);
+		if (!paradox) PdoxWayTell(mo, r);
 		if (paradox) return;
 		PdoxWatch(mo);
 	}
@@ -346,13 +377,13 @@ extend class AjarTimeHandler
 			if (abs(f - t.pdxFloor[ot]) > PDX_STEP)
 			{
 				if (PdoxTesting()) Console.Printf("AJARTEST info pdox floor: go %d's self at ot %d stood at %d, the floor there is at %d now", i + 1, ot, t.pdxFloor[ot], f);
-				EndUniverse(mo, i, "Your earlier self walked here on a floor\nthat is not there now.", true);
+				EndUniverse(mo, i, "You changed the past, and the way your earlier self took\nwas not there when it came. This timeline cannot be.", true);
 				return;
 			}
 			if (c - f < PDX_ROOM)
 			{
 				if (PdoxTesting()) Console.Printf("AJARTEST info pdox room: go %d's self at ot %d, %d between floor and ceiling there now", i + 1, ot, c - f);
-				EndUniverse(mo, i, "Your earlier self went through here,\nand now there is no way through.", true);
+				EndUniverse(mo, i, "You changed the past, and where your earlier self went through\nthere was no way through. This timeline cannot be.", true);
 				return;
 			}
 		}
@@ -384,6 +415,7 @@ extend class AjarTimeHandler
 	void PdoxCreditOff()
 	{
 		pdxOnCredit = false;
+		pdxRefusedSaid = pdxWaySaid = false;
 		let it = ThinkerIterator.Create("AjarCreditGate");
 		AjarCreditGate s;
 		while (s = AjarCreditGate(it.Next())) s.creditWant = false;
@@ -400,21 +432,57 @@ extend class AjarTimeHandler
 		{
 			if (pressed || logs[i].owed.Find(ot) == logs[i].owed.Size()) continue;
 			if (PdoxTesting()) Console.Printf("AJARTEST info pdox unpaid: go %d's debt at ot %d (owed %d..%d)", i + 1, ot, logs[i].owed[0], logs[i].owed[logs[i].owed.Size() - 1]);
-			EndUniverse(mo, i, "The gate stood open for your earlier self on credit,\nand nobody stood on its plate to pay for it.", true);
+			EndUniverse(mo, i, "Your earlier self came through the gate at this moment,\nand nobody held it open. This timeline cannot be.", true);
 			return;
 		}
-		// this go: the gate opens on credit to the player who comes up to it with its plate not pressed
-		double along, across;
-		[along, across] = gate.Rel(mo.pos.xy);
-		double ht = gate.HalfThick();
-		bool near = mo.health > 0 && abs(across) <= gate.HalfWidth() + 8 && abs(along) <= ht + CREDIT_APPROACH;
+		// this go: the gate opens on credit to the player who comes up to it with its plate not pressed,
+		// no sooner than args[4] seconds into the go
+		bool near = gate.Before(mo, CREDIT_APPROACH);
+		int notBefore = r.args[4] * 35;
 		bool was = pdxOnCredit;
+		if (!near) pdxRefusedSaid = false;
 		if (pressed) pdxOnCredit = false;
-		else if (near) pdxOnCredit = true;
+		else if (near && (pdxOnCredit || ot >= notBefore)) pdxOnCredit = true;
+		else if (near)
+		{
+			if (!pdxRefusedSaid)
+			{
+				pdxRefusedSaid = true;
+				pdxRefusals++;
+				Say(String.Format("This gate opens no sooner than %d:%02d.", notBefore / 35 / 60, notBefore / 35 % 60));
+				if (PdoxTesting()) Console.Printf("AJARTEST info pdox gate refused at ot %d (not before %d)", ot, notBefore);
+			}
+		}
 		else if (gate.IsShut()) pdxOnCredit = false;
 		gate.creditWant = !pressed && near && pdxOnCredit;
-		if (pdxOnCredit && !pressed) logs[logs.Size() - 1].owed.Push(ot);
+		// owed: the passage only, the body in the gate's own sector while it stands open on credit
+		if (pdxOnCredit && !pressed && gate.Holds(mo))
+		{
+			AjarGoLog lg = logs[logs.Size() - 1];
+			if (!lg.owed.Size())
+			{
+				pdxPassSaid++;
+				Say("The gate let you through, and nobody held it open.\nSomebody must: in a later go, at this moment, stand on its plate.");
+			}
+			lg.owed.Push(ot);
+		}
 		if (PdoxTesting() && pdxOnCredit != was) Console.Printf("AJARTEST info pdox credit %s at ot %d (go %d)", pdxOnCredit ? "on" : "off", ot, logs.Size());
+	}
+
+	// The way on, shut to the player who comes up to it: why, once each time.
+	void PdoxWayTell(PlayerPawn mo, AjarPdoxRoom r)
+	{
+		if (!r.args[2]) return;
+		let it = ThinkerIterator.Create("AjarCreditWay");
+		AjarCreditWay w;
+		while (w = AjarCreditWay(it.Next())) if (w.args[0] == r.args[2]) break;
+		if (!w) return;
+		if (!w.Before(mo, CREDIT_APPROACH)) { pdxWaySaid = false; return; }
+		if (pdxWaySaid || PdoxWayOpen(r.args[2])) return;
+		pdxWaySaid = true;
+		pdxWayRefusals++;
+		Say("Not yet: the gate has still to be held open for the self who came through it.");
+		if (PdoxTesting()) Console.Printf("AJARTEST info pdox way on refused at ot %d (go %d)", ot, logs.Size());
 	}
 
 	// AjarCreditWay: is the way on with sector tag `tag` open now?

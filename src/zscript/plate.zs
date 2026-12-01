@@ -449,7 +449,7 @@ extend class AjarTimeHandler
 		bool back = PdoxAnew(mo);   // pdox.zs: the room's causes as at its first entry (a credit room: the player too)
 		mo.A_SetBlend("a0d0ff", 0.8, 30);
 		mo.A_StartSound("misc/teleport", CHAN_AUTO);
-		if (back) Say("Every go is forgotten, and every debt. Nobody else is here,\nand you are back where you first came in.");
+		if (back) Say("Every go is forgotten. Nobody else is here, nobody is owed,\nand you are back where you first came in.");
 		else Say(goesWon ? "Every go since the win is forgotten. Nobody else is here,\nand the doors are as when the fight was won."
 			: "Every go is forgotten. Nobody else is here,\nand the doors are as when you first came in.");
 	}
