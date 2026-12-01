@@ -75,8 +75,13 @@ lobby between two shutters (AjarThirdLock, ajarthird.lock): the outer one
 shuts behind the player, then the inner one opens, and both stay open once
 the hall is won; their other ways on are win shutters. So no monster of
 these halls leaves them and no invisible line stands in an open doorway.
-The gallery's monsters (part 2) are fallen things (ajarthird.fallen): go 1 sees
-them through its windows dead, as go 2, which passes there first, leaves them.
+Every ordinary monster of part 2 (the corridor from box 2, the gallery, the way
+down to the workshop, the workshop's fight, the mezzanine's imps) is a fallen
+thing (ajarthird.fallen, mon2()): go 1 sees them (through the gallery's windows,
+through the workshop's open way on from the yard's terrace, the mezzanine from
+the gantry) dead, as go 2, which passes there first, leaves them; at go 2's start
+they stand alive. R's posts, the yard's comers and the last hall's guards are
+the engine's own kinds.
 
 The yards out of doors (the coal yard, the stack court, the switchyard) and
 the pond are natural(): banks heaped against their walls in terraces
@@ -1097,6 +1102,18 @@ for kind, x, y, ang, place, sk in POSTS:
 # =====================================================================================
 # PART 2, green: the machine side
 # =====================================================================================
+# Every ordinary monster of part 2 is a fallen thing (ajarthird.fallen): the second self is always ahead of the
+# first, so in go 1 each lies dead where it stands, as go 2 will have left it; at go 2's start it stands there
+# alive; go 3 finds what go 2 left (PLAN.md, "MAP33: the gallery seen as the second self leaves it" and "MAP33:
+# the workshop and the mezzanine seen as the second self leaves them"). Not R's posts, the yard's comers, the last
+# hall's guards. Thinned on the easier skills as the monster it stands for, in its place in the order (udmf.py).
+
+
+def mon2(kind, pts, angle=0, skill=None):
+    for x, y in pts:
+        ajarthird.fallen(m, x, y, 2, kind, angle=angle, **({"skill": skill} if skill else {}))
+
+
 BOX2_BOX = (448, 2304, 704, 2544)
 BOX2 = ajarthird.box(m, 2, rect(*BOX2_BOX), ceil=160, light=210, color=G_ROOM)
 ajartime.glass(m, (480, 2560), (672, 2560), (0, -1), G)
@@ -1105,8 +1122,8 @@ opening((704, 2368), (704, 2496), (1, 0), G, G_WAY)
 m.sector(rect(720, 2368, 1024, 2496), ceil=128, light=170, color=G_WAY)
 m.sector(rect(896, 2496, 1024, 3504), ceil=128, light=170, color=G_WAY)
 opening((896, 3504), (1024, 3504), (0, 1), G, G_WAY)
-mon(3004, [(960, 2800), (960, 3200)], angle=270)
-mon(3001, [(960, 3000), (960, 3400)], angle=270)
+mon2(3004, [(960, 2800), (960, 3200)], angle=270)
+mon2(3001, [(960, 3000), (960, 3400)], angle=270)
 items(2008, (940, 2560), (980, 2560))
 items(2011, (960, 2640))
 
@@ -1118,20 +1135,13 @@ for a, b in (((960, 3712), (1344, 3712)), ((1472, 3712), (1856, 3712)), ((2112, 
     ajartime.glass(m, a, b, (0, -1), G, top=128)
 # its monsters are fallen things (ajarthird.fallen): go 1 sees the gallery through its windows as go 2 will
 # have left it, a body at each (after Vadim's play of go 1: "this hallway I always pass as #2 earlier")
-
-
-def gallery_mon(kind, pts, angle=0, skill=None):
-    for x, y in pts:
-        ajarthird.fallen(m, x, y, 2, kind, angle=angle, **({"skill": skill} if skill else {}))
-
-
-gallery_mon(3001, [(3300, 3600), (3500, 3640), (3700, 3580)], angle=180)
-gallery_mon(3004, [(3200, 3640), (3420, 3560), (3620, 3640)], angle=180)
-gallery_mon(9, [(3560, 3600), (3760, 3640)], angle=180)
-gallery_mon(9, [(3360, 3600)], angle=180, skill=4)
-gallery_mon(3001, [(2400, 3600), (2600, 3640)], angle=180)
-gallery_mon(9, [(2800, 3580)], angle=180)
-gallery_mon(3004, [(3000, 3600), (1800, 3600)], angle=180)
+mon2(3001, [(3300, 3600), (3500, 3640), (3700, 3580)], angle=180)
+mon2(3004, [(3200, 3640), (3420, 3560), (3620, 3640)], angle=180)
+mon2(9, [(3560, 3600), (3760, 3640)], angle=180)
+mon2(9, [(3360, 3600)], angle=180, skill=4)
+mon2(3001, [(2400, 3600), (2600, 3640)], angle=180)
+mon2(9, [(2800, 3580)], angle=180)
+mon2(3004, [(3000, 3600), (1800, 3600)], angle=180)
 items(2008, (1100, 3560), (1200, 3560), (2000, 3640), (2100, 3640))
 items(2007, (1600, 3640), (2420, 3650))
 items(2012, (2900, 3640))
@@ -1141,8 +1151,8 @@ items(2048, (2240, 3600))
 opening((3712, 3520), (3840, 3520), (0, -1), G, G_WAY)
 m.sector(rect(3712, 3216, 3840, 3504), ceil=128, light=170, color=G_WAY)
 m.sector(rect(2960, 3104, 3840, 3216), ceil=128, light=170, color=G_WAY)
-mon(3001, [(3776, 3300), (3300, 3160)], angle=270)
-mon(3004, [(3000, 3160)], angle=0)
+mon2(3001, [(3776, 3300), (3300, 3160)], angle=270)
+mon2(3004, [(3000, 3160)], angle=0)
 # the workshop's lobby, the corridor's west end: the outer shutter across the corridor (worked from the lobby's
 # side), the inner one in the workshop's door
 ajartime.shutter(m, (2944, 3216), (2944, 3104), (1, 0), G, WOUT, color=G_WAY)
@@ -1168,17 +1178,18 @@ ajarmap.door(m, VIOLET, 3700, 2280, angle=180)
 m.thing(2560, 2368, 2004, angle=0)                      # the plasma rifle
 items(17, (2460, 2290), (2460, 2440))
 items(2019, (2600, 2300))
-# the fight
-mon(65, [(2800, 2300), (2800, 2960), (3760, 2700), (3300, 2960), (3000, 2240), (3700, 2960)], angle=90)
-mon(3002, [(3010, 2620), (3300, 2620), (3400, 2340), (2900, 2620), (3640, 2400), (3250, 2880)], angle=90)
-mon(66, [(3000, 2950), (3500, 2940), (2780, 2620), (3740, 2560)], angle=270)
-m.thing(3270, 2300, 67, angle=90)                        # a mancubus
-mon(3001, [(2780, 2440), (2880, 2860), (3420, 2860), (3740, 2860), (3140, 2900), (3540, 2300)], angle=90)
-mon(9, [(3000, 2340), (3200, 2340), (3400, 2620), (3640, 2640)], angle=90)
-mon(66, [(2900, 2340)], angle=90, skill=4)
-mon(3001, [(3150, 2380), (3400, 2200)], angle=90)
-mon(3002, [(2940, 3020), (3160, 3020)], angle=270)
-mon(9, [(3460, 3020), (3720, 2440)], angle=270)
+# the fight (fallen things: go 1 sees it through PUMPSHUT, open before the hall's go, as go 2 leaves it; at go
+# 2's start they stand alive before the hall's first record and win check, third.zs's ThirdFallenBegin)
+mon2(65, [(2800, 2300), (2800, 2960), (3760, 2700), (3300, 2960), (3000, 2240), (3700, 2960)], angle=90)
+mon2(3002, [(3010, 2620), (3300, 2620), (3400, 2340), (2900, 2620), (3640, 2400), (3250, 2880)], angle=90)
+mon2(66, [(3000, 2950), (3500, 2940), (2780, 2620), (3740, 2560)], angle=270)
+mon2(67, [(3270, 2300)], angle=90)                       # a mancubus
+mon2(3001, [(2780, 2440), (2880, 2860), (3420, 2860), (3740, 2860), (3140, 2900), (3540, 2300)], angle=90)
+mon2(9, [(3000, 2340), (3200, 2340), (3400, 2620), (3640, 2640)], angle=90)
+mon2(66, [(2900, 2340)], angle=90, skill=4)
+mon2(3001, [(3150, 2380), (3400, 2200)], angle=90)
+mon2(3002, [(2940, 3020), (3160, 3020)], angle=270)
+mon2(9, [(3460, 3020), (3720, 2440)], angle=270)
 items(2049, (2760, 3020), (3620, 3020))
 items(2048, (2760, 2200), (3800, 2200))
 items(2046, (3260, 2560))
@@ -1424,7 +1435,7 @@ items(2012, (4800, 2330))
 MEZZ = (4864, 2304, 5056, 3136)
 m.sector(rect(*MEZZ), ceil=384, light=168, color=G_WAY)
 no_monsters((5056, 2304), (5056, 3136))                  # the drop into R: no monster of R comes up it (lost souls)
-mon(3001, [(4960, 3060), (4960, 2380), (4960, 2600), (4960, 2800), (4960, 2960)], angle=0)
+mon2(3001, [(4960, 3060), (4960, 2380), (4960, 2600), (4960, 2800), (4960, 2960)], angle=0)     # (seen from the gantry)
 items(2046, (4900, 2480))
 
 # --- the steel door (R's win), the stairs up, E2 -----------------------------------------
