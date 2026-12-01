@@ -56,12 +56,11 @@ own; no board was promised.
 
 ### MAP19 "On Paper"
 
-- **B: "round the corner" (a pump, a quarter turn, the pump again) and Room 13.** Left "for a later task" in "the
-  first version, as decided". Plan: read that section's two paragraphs again, model both in the pass lab first
-  (MODE 6: the quarter turn; whether the double stands the turn), then one wing off the link hall with a register
-  5 of its own, optional (a secret or a megasphere, not on the way out), so the walked level is not re-proved.
-- **C: the double as a decoy for monsters.** Was proposed to drop: kept, see "Decided" (monsters' sight does not follow the picture: "The
-  one-sided doorway lab").
+- Nothing owed. "Round the corner", Room 13 and the decoy were built 2026-12-02 ("MAP19: round the corner, Room 13
+  and the decoy (built 2026-12-02)", at the end): no wing, the turn is frame 125 in the link hall on a sill of 8,
+  Room 13 is register 10 off the sealed gallery with its door on the garden, the decoy is on for the whole level.
+  For play (Vadim): whether the sill reads as a step, and whether "8 down" in the register's line before the turn
+  helps or confuses.
 
 ### MAP20 "High Water"
 
@@ -160,10 +159,11 @@ One item at a time, each a task of its own, struck above when it is merged.
    later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
-3. **B**: MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
+3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
+   version); MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
-4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
+4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
@@ -30043,6 +30043,16 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
 - The level's own walk (MODE 1) does not use the gate or the posts.
 
 ## MAP19: round the corner, Room 13 and the decoy, as decided (2026-12-01, Claude on Fable; to be built)
+
+**Built 2026-12-02 with three changes, decided by Claude on Fable while it was built** (the section "MAP19: round
+the corner, Room 13 and the decoy (built 2026-12-02)" has the numbers). With the plate at the link hall's height,
+register 10 had fourteen answers of one crossing, three of them on the grand stair, and no place within the
+answer's reach was free of them: every floor of the building is on one grid of heights, so some single crossing
+always finds a floor at the right height. The rule was kept and the heights moved: **frame 125 stands on a sill 8
+above the hall (72); the branch, Room 13 and its plate lie at 56; register 10 takes the double's height within 4**
+(the others keep 16). A crossing that does not use 125 then leaves the double 8 off the plate from every floor.
+**The plate is at (5856, 2272) and the answer is stood on (3264, 3296)**, not on the hall's middle, and the
+register's line reads "8 down" until the turn is made. What is below is as first decided, kept for the reasoning.
 
 The three things MAP19 owes ("Owed", MAP19: B "round the corner" and Room 13; C the double as a decoy). Vadim,
 2026-12-01: "let's go with map19". All below is Claude's. Two departures from the lines in "Owed", said here so
