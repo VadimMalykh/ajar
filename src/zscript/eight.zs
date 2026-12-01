@@ -753,7 +753,7 @@ class EightTest : EventHandler
 
 	// === MODE=6: infighting and barrels through a door (RED in E: the hub and the crusher box) ======================
 	Actor shooter, hit, lure, barrel, byIt, across;
-	int hitAt;
+	int hitAt, shots;
 	bool reached, led;
 	double nearestMouth;
 	void Infight(Actor mo, string kind, class<Actor> shooterCls, int from, class<Actor> hitCls, int to)
@@ -765,17 +765,19 @@ class EightTest : EventHandler
 			shooter = Put(shooterCls, Off(from, 160), InAngle(from) + 180);
 			hit = Put(hitCls, Off(to, 160), InAngle(to) + 180, false);
 			hit.bAmbush = false;
-			hitAt = 0; reached = false; led = false; nearestMouth = 1e9;
+			hitAt = 0; shots = 0; reached = false; led = false; nearestMouth = 1e9;
 			if (!lure) lure = Actor.Spawn("AjarLure", shooter.pos);
 			Vector2 img = AjarSight.ImageThrough(L(from), L(to), hit.pos.xy);
 			lure.SetOrigin((img.x, img.y, shooter.pos.z), false);
 			Info(String.Format("%s: the %s at %s, the %s at %s; seen through the door at (%.0f,%.0f)", kind, shooter.GetClassName(), Where(shooter), hit.GetClassName(), Where(hit), img.x, img.y));
 		}
-		if (Seg(140))
+		// the shooter fires at the other's image every 20 tics until one hits (Doom's spread: a zombieman's bullet hits
+		// an imp 320 off about one shot in six), for 420 tics at the most
+		if (Seg(420))
 		{
-			if (!hitAt && DamageTo(hit, "", shooter) > 0) { hitAt = tic; Info(String.Format("%s: hit after %d tics:%s", kind, tt, Hits(hit))); }
-			if (!hitAt && tt % 35 == 0 && shooter) { shooter.target = lure; shooter.SetState(shooter.MissileState); }
-			if (tt == 139)
+			if (!hitAt && DamageTo(hit, "", shooter) > 0) { hitAt = tic; Info(String.Format("%s: hit after %d tics (%d shots):%s", kind, tt, shots, Hits(hit))); }
+			if (!hitAt && tt % 20 == 0 && shooter) { shots++; shooter.target = lure; shooter.SetState(shooter.MissileState); }
+			if (tt == 419)
 			{
 				Check(kind .. "HitThroughTheDoor", hitAt > 0, Hits(hit));
 				Check(kind .. "HitOneTakesTheShooter", hit && hit.target == shooter, String.Format("its target: %s", hit && hit.target ? "" .. hit.target.GetClassName() : "none"));

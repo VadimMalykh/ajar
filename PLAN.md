@@ -28749,8 +28749,9 @@ stands down as PIECE does and keeps its monsters), classic.zs (music by place wi
    closet 84 high now, the sergeants' 60), empty; from the hall into the open closet and out through BLUE's far
    side into the hub. 7 checks.
 5. **Infighting through a door** (MODE 6, RED in E). An imp in the hub shot a shotgun guy in the box through RED
-   (its fireball hit after 44 tics, 12 to 21); a zombieman in the box shot an imp in the hub (hit after 10 tics, 9 to
-   15: a hitscan passes the portal). The hit one takes the shooter as target, both times. It is not led to the door:
+   (its fireball hit after 44 tics, 6 to 24); a zombieman in the box shot an imp in the hub (a hitscan passes the
+   portal: hit by the first shot in two runs, by the fifth in two more; once four shots all missed, Doom's spread at
+   320, so the shooter now fires every 20 tics until a hit, 420 tics at the most). The hit one takes the shooter as target, both times. It is not led to the door:
    Ajar's rule leads a monster through a door only after the player (AjarSense.Look leaves a monster busy with
    another alone), and Doom's chase walks at where the other really is, thousands away. Whether it then stumbles
    through anyway is chance: in the last run the shotgun guy came through RED 46 tics after the hit and the imp did
@@ -28800,14 +28801,16 @@ yellow door, GREEN's leaf to the left. 12 GREEN's far side meanwhile: shut, GREE
 side is 128 wide, the back 64). 13 YELLOW in N: Ajar's room through it, GREEN's far side at its end. 14 YELLOW's far
 side in Ajar's room: the hub through it.
 
-### Runs (on the full build of the last commit)
+### Runs (on the full build)
 
 MAP=EIGHT: MODE 1 34 checks, MODE 2 13, MODE 3 17, MODE 4 8, MODE 5 7, MODE 6 12, MODE 8 16, none failed; MODE 7 the
 load numbers above (no checks); MODE 9 14 views. Regressions: CLASSIC MODE 1 29 and MODE 2 12, PIECE MODE 1 12,
 MAP25 MODE 6 15, none failed (as before). One PIECE MODE 1 run (on the quick package, the machine at a load of about
 48) failed impFollowsOutIntoTheCorridor and impFollowsBackIntoEntryway (the imp stood in the corridor's throat); run
 again on the same package it passed 12 of 12. Nothing this branch changes runs on PIECE (its gates, keyed gates and
-music rule work on EIGHT and CLASSIC only).
+music rule work on EIGHT and CLASSIC only). On the full build MODE 6 first failed hitscanHitThroughTheDoor and
+hitscanHitOneTakesTheShooter (four shots, all missed, see point 5); with the shooter firing until it hits it passed
+12 of 12 twice (the full build's package with that eight.zs put in; nothing else differs).
 
 ### Not tested / not played by hand
 
