@@ -34,9 +34,39 @@ class AjarDayReturn : EventHandler
 		if (th) th.thenPiece = PEACE;
 	}
 
+	// The peace's long causes (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
+	// posts"; tools/map_dayreturn.py, DGATE and POSTS): the depot's bus gate (cause GATE) and the three first-aid posts
+	// (POST, POST + 1, POST + 2: the stop, the depot, the other stop; their things are left.zs's AjarKept). Each is
+	// said on the screen at every change of its setting.
+	const GATE = 2210;
+	const POST = 2211;
+	int seen[4];               // each cause's changes when it was last said (AjarThenCause.timesSet)
+	void SayCauses()
+	{
+		let th = AjarThenHandler.Get();
+		if (!th || !th.ready) return;
+		for (int i = 0; i < 4; i++)
+		{
+			let c = th.FindCause(GATE + i);
+			if (!c || c.timesSet == seen[i]) continue;
+			seen[i] = c.timesSet;
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (h) h.Say(LineFor(GATE + i, c.setting));
+		}
+	}
+	static string LineFor(int tid, int s)
+	{
+		if (tid == GATE)
+			return s == 1 ? "The gate was left up.\nForty years on, it still stands open." : "The gate was let down.\nForty years on, it is still shut.";
+		if (!AjarKept.LeftIn(tid)) return "The post is empty.";
+		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
+	}
+
 	override void WorldTick()
 	{
-		if (!Here() || turned) return;
+		if (!Here()) return;
+		SayCauses();
+		if (turned) return;
 		let th = AjarThenHandler.Get();
 		if (!th || !th.ready || th.joinedAt < 0) return;
 		turned = true;
@@ -125,6 +155,13 @@ class AjarKeyBearer : Actor
 //   2 the turn by itself (posed): the clocked door hung in 124 (an ordinary frame), the line, the music, the square's company woken, the
 //     stop's two waves; taken down and hung again in 122: no second turn
 //   3 views (tools/smoke_MAP22_3.cfg shoots every 70 tics; two a view)
+//   8 the depot's bus gate: shut at both times at the start; runs from the lane up its ramp, THEN and NOW, by real
+//     movement, kept out while it is down and let in while it is up; the wicket lets nobody in either way; the lever
+//     THEN raises it at both times, NOW it is dead; the leaf held over the player standing under it; down again
+//   9 the first-aid posts: at the start their things THEN and not NOW; put away (real USE on the handle), NOW and
+//     not THEN; taken NOW by real movement, gone THEN once the post is opened again; taken THEN, gone NOW once it is
+//     put away; nothing taken through the shutter THEN; the post emptied; the lines said
+//   10 views of both (tools/smoke_MAP22_10.cfg shoots every 70 tics from tic 300; two a view)
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -389,6 +426,9 @@ class DayReturnTest : EventHandler
 		else if (mode == 2) TheTurn(mo);
 		else if (mode == 3) Views(mo);
 		else if (mode == 7) { Tour(mo); return; }
+		else if (mode == 8) Gate(mo);
+		else if (mode == 9) Posts(mo);
+		else if (mode == 10) Views10(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1015,6 +1055,291 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN the gallery from the cellar's stair", -1528, OFF + 176, 0);
 		// the two laws (2026-11-28): RED hangs THEN in 121 from the start, so old RED hangs NOW in 101
 		V(mo, "NOW door 2 of the old bus close: old RED in 101, forty years (RED hangs THEN in 121)", -192, -110, 90, 2);
+		if (S()) { Info("views done"); Next(); }
+	}
+
+	// === The peace's long causes (PLAN.md, "MAP22: the second version of the peace"; map_dayreturn.py, DGATE and
+	// POSTS): MODE=8, 9 and 10 ========================================================================================
+	const DGATE = 2210;        // the bus gate's cause (AjarDayReturn.GATE)
+	const LEAF_X = 192;        // the middle of its leaf (x 128..256, y 448..464 NOW)
+	const LEAF_Y = 456;
+	const RUN_X = 208;         // the runs up its ramp: from the lane at y 360 north (clear of the lane's bench)
+	const WICKET_X = 464;      // the wicket's middle (x 432..496)
+	void NoAmbush()            // nothing is to come in these tests
+	{
+		Array<Actor> all;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) all[i].Destroy();
+	}
+	AjarThenCause Cause(int tid) { return th.FindCause(tid); }
+	// a cause set at once (posed: the tests' views, and the leaf held over the player)
+	void SetNow(int tid, int n, bool snap = true)
+	{
+		let c = Cause(tid);
+		if (!c) return;
+		th.SetCause(c, n, null);
+		if (snap) th.Snap(c);
+	}
+	double LeafRoom(int t) { double y = LEAF_Y + t * OFF; return CZ(LEAF_X, y) - FZ(LEAF_X, y); }
+	bool LeafShut(int t) { return LeafRoom(t) <= 1; }
+	bool LeafOpen(int t) { return LeafRoom(t) >= 144; }
+	string Leaves() { return String.Format("leaf THEN %.0f high, NOW %.0f; gate cause %d", LeafRoom(1), LeafRoom(0), Cause(DGATE) ? Cause(DGATE).setting : -1); }
+	bool InDepot(Actor mo, int t) { return mo.pos.y > t * OFF + 560 && abs(mo.pos.z - 48) < 1; }
+
+	// a run from the lane north at x, at time t (1 THEN, 0 NOW), real movement for 105 tics; in the depot or not
+	void RunIn(Actor mo, int t, double x, bool expect, string what)
+	{
+		if (S()) Put(mo, x, t * OFF + 360, 90);
+		if (S()) Push(mo, 90, 105);
+		if (S()) { Check(what, InDepot(mo, t) == expect, Where(mo) .. "; " .. Leaves()); Next(); }
+	}
+
+	// === MODE=8: the depot's bus gate =================================================================================
+	void Gate(Actor mo)
+	{
+		if (S()) { NoAmbush(); Wait(3); }
+		if (S())
+		{
+			Check("gateShutThenAtStart", LeafShut(1), Leaves());
+			Check("gateShutNowAtStart", LeafShut(0), Leaves());
+			Next();
+		}
+		RunIn(mo, 1, RUN_X, false, "gateDownKeepsOutThen");
+		RunIn(mo, 0, RUN_X, false, "gateDownKeepsOutNow");
+		RunIn(mo, 1, WICKET_X, false, "wicketLetsNobodyInThen");
+		RunIn(mo, 0, WICKET_X, false, "wicketLetsNobodyInNow");
+		// the lever THEN, inside the depot (real USE): up at both times
+		if (S()) Put(mo, 288, OFF + 584, 270);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(90);
+		if (S())
+		{
+			Check("leverRaisesGateThen", LeafOpen(1), Leaves());
+			Check("gateStandsOpenNow", LeafOpen(0), Leaves());
+			Check("saidGateUp", Said("The gate was left up.\nForty years on, it still stands open."), h.said);
+			Next();
+		}
+		// NOW the same lever is dead
+		if (S()) Put(mo, 288, 584, 270);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(90);
+		if (S()) { Check("leverDeadNow", LeafOpen(0) && LeafOpen(1) && Cause(DGATE).setting == 1, Leaves()); Next(); }
+		RunIn(mo, 1, RUN_X, true, "gateUpLetsInThen");
+		RunIn(mo, 0, RUN_X, true, "gateUpLetsInNow");
+		RunIn(mo, 1, WICKET_X, false, "wicketStillShutThen");
+		RunIn(mo, 0, WICKET_X, false, "wicketStillShutNow");
+		// the player under the leaf THEN while it is let down (posed: the lever is in the depot): it waits
+		if (S()) Put(mo, LEAF_X, OFF + LEAF_Y, 90);
+		if (S()) { h.said = ""; SetNow(DGATE, 0, false); Next(); }
+		if (S()) Wait(110);
+		if (S())
+		{
+			Check("leafHeldOverPlayer", CZ(LEAF_X, OFF + LEAF_Y) >= mo.pos.z + mo.height && mo.health > 0, Where(mo) .. "; " .. Leaves());
+			Check("leafDownNowMeanwhile", LeafShut(0), Leaves());
+			Check("saidGateDown", Said("The gate was let down.\nForty years on, it is still shut."), h.said);
+			Next();
+		}
+		if (S()) Put(mo, LEAF_X, OFF + 660, 270);
+		if (S()) Wait(110);
+		if (S()) { Check("leafDownOnceClear", LeafShut(1) && LeafShut(0), Leaves()); Next(); }
+		RunIn(mo, 1, RUN_X, false, "gateDownAgainKeepsOutThen");
+		RunIn(mo, 0, RUN_X, false, "gateDownAgainKeepsOutNow");
+		if (S()) Done();
+	}
+
+	// === MODE=9: the first-aid posts ==================================================================================
+	// Post 0 the stop (its niche in the square's wall x 224, y -320..-256, facing west; its handle y -384..-320), 1 the
+	// depot (the north wall y 992, x 128..192; handle x 64..128), 2 the other stop (the south fence y 2880, x 192..256;
+	// handle x 256..320). Its things (NOW's x, y): 16 into the niche, 12, 26, 40, 54 along it from the handle's side:
+	// a medikit, a stimpack, a medikit, a stimpack.
+	static const double HANDLE[] = { 190, -352, 0,    96, 960, 90,    288, 2912, 270 };     // where USE works it
+	static const double SHUTTER[] = { 232, -288,   160, 1000,   224, 2872 };               // the THEN shutter's middle
+	AjarKept KeptAt(double x, double y)
+	{
+		let it = ThinkerIterator.Create("AjarKept");
+		AjarKept k;
+		while (k = AjarKept(it.Next())) if (abs(k.pos.x - x) < 1 && abs(k.pos.y - OFF - y) < 1) return k;
+		return null;
+	}
+	int ThereIn(int post, int t)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarKept");
+		AjarKept k;
+		while (k = AjarKept(it.Next())) if (k.args[0] == AjarDayReturn.POST + post && k.ThereAt(t)) n++;
+		return n;
+	}
+	string PostInfo(int post)
+	{
+		let c = Cause(AjarDayReturn.POST + post);
+		double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF;
+		return String.Format("post %d: setting %d; THEN %d there, NOW %d, %d left; its shutter THEN %.0f high", post, c ? c.setting : -1,
+			ThereIn(post, 1), ThereIn(post, 0), AjarKept.LeftIn(AjarDayReturn.POST + post), CZ(sx, sy) - FZ(sx, sy));
+	}
+	bool ShutterDown(int post) { double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF; return CZ(sx, sy) <= FZ(sx, sy) + 1; }
+	bool ShutterUp(int post) { double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF; return CZ(sx, sy) >= FZ(sx, sy) + 79; }
+	// USE on post p's handle THEN (real: posed before it, the key pressed), and the shutter's time
+	void Work(Actor mo, int post)
+	{
+		if (S()) Put(mo, HANDLE[post * 3], HANDLE[post * 3 + 1] + OFF, HANDLE[post * 3 + 2]);
+		if (S()) Use(mo, HANDLE[post * 3 + 2]);
+		if (S()) Wait(90);
+	}
+	// take what lies before (x, y) at time t: posed 34 out from the stop's wall, pushed into it (real movement)
+	int healthBefore;
+	void TakeAt(Actor mo, double y, int t)
+	{
+		if (S()) { mo.A_SetHealth(30); healthBefore = mo.health; Put(mo, 190, y + t * OFF, 0); }
+		if (S()) Push(mo, 0, 24);
+		if (S()) Wait(4);
+	}
+	// (the square's medikit NOW that lay at (160, -280), before the stop's post, is moved off in the map: the takes
+	// below get the post's things only, and the health checks would fail on a stray one)
+	void Posts(Actor mo)
+	{
+		if (S()) { NoAmbush(); Next(); }
+		if (S()) Wait(3);
+		if (S())
+		{
+			for (int p = 0; p < 3; p++)
+			{
+				Check(String.Format("post%dThingsThenAtStart", p), ThereIn(p, 1) == 4 && ThereIn(p, 0) == 0, PostInfo(p));
+				Check(String.Format("post%dShutterUpAtStart", p), ShutterUp(p), PostInfo(p));
+			}
+			Next();
+		}
+		// the stop's post put away: NOW and not THEN
+		Work(mo, 0);
+		if (S())
+		{
+			Check("post0PutAway", ThereIn(0, 1) == 0 && ThereIn(0, 0) == 4 && ShutterDown(0), PostInfo(0));
+			Check("saidPutAway", Said("The first aid was put away.\nForty years on, it is still there."), h.said);
+			Next();
+		}
+		// behind the shutter THEN nothing is to be had
+		TakeAt(mo, -288, 1);
+		if (S()) { Check("nothingThroughTheShutterThen", mo.health == healthBefore && AjarKept.LeftIn(AjarDayReturn.POST) == 4, String.Format("health %d, was %d; ", mo.health, healthBefore) .. PostInfo(0)); Next(); }
+		// taken NOW (the medikit at the handle's end: the player at the niche's end, touching it alone)
+		TakeAt(mo, -336, 0);
+		if (S())
+		{
+			let k = KeptAt(240, -308);
+			Check("takenNow", k && k.gone && k.takenAt == 0 && mo.health == healthBefore + 25, String.Format("health %d, was %d; ", mo.health, healthBefore) .. PostInfo(0));
+			Check("takenNowGoneThenToo", k && !k.thenOne && !k.nowOne, PostInfo(0));
+			Next();
+		}
+		// opened again: THEN what is left, and not what was taken NOW
+		Work(mo, 0);
+		if (S())
+		{
+			Check("post0LeftOutAgain", ThereIn(0, 1) == 3 && ThereIn(0, 0) == 0 && ShutterUp(0), PostInfo(0));
+			Check("saidLeftOut", Said("The first aid was left out.\nForty years on, nothing is left of it."), h.said);
+			Next();
+		}
+		// taken THEN (the stimpack at the far end)
+		TakeAt(mo, -240, 1);
+		if (S())
+		{
+			let k = KeptAt(240, -266);
+			Check("takenThen", k && k.gone && k.takenAt == 1 && mo.health == healthBefore + 10, String.Format("health %d, was %d; ", mo.health, healthBefore) .. PostInfo(0));
+			Next();
+		}
+		// put away again: NOW the two left, not the one taken THEN
+		Work(mo, 0);
+		if (S())
+		{
+			let k = KeptAt(240, -266);
+			Check("takenThenGoneNow", k && k.gone && !k.nowOne && ThereIn(0, 0) == 2 && ThereIn(0, 1) == 0, PostInfo(0));
+			Next();
+		}
+		// the two left taken NOW, the post opened: it is empty
+		TakeAt(mo, -287, 0);
+		if (S()) { Check("bothTakenNow", AjarKept.LeftIn(AjarDayReturn.POST) == 0 && mo.health == healthBefore + 35, String.Format("health %d, was %d; ", mo.health, healthBefore) .. PostInfo(0)); Next(); }
+		Work(mo, 0);
+		if (S()) { Check("saidPostEmpty", Said("The post is empty."), h.said); Next(); }
+		// the depot's post and the other stop's, by their handles: put away and left out again
+		for (int p = 1; p < 3; p++)
+		{
+			Work(mo, p);
+			if (S())
+			{
+				Check(String.Format("post%dPutAway", p), ThereIn(p, 1) == 0 && ThereIn(p, 0) == 4 && ShutterDown(p), PostInfo(p));
+				Check(String.Format("post%dSaidPutAway", p), Said("put away"), h.said);
+				Next();
+			}
+			Work(mo, p);
+			if (S()) { Check(String.Format("post%dLeftOut", p), ThereIn(p, 1) == 4 && ThereIn(p, 0) == 0 && ShutterUp(p), PostInfo(p)); Next(); }
+		}
+		// NOW a handle is dead
+		if (S()) Put(mo, HANDLE[0], HANDLE[1], HANDLE[2]);
+		if (S()) Use(mo, HANDLE[2]);
+		if (S()) Wait(20);
+		if (S()) { Check("handleDeadNow", Cause(AjarDayReturn.POST).setting == 0, PostInfo(0)); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=10: views of the gate and the posts (tools/smoke_MAP22_10.cfg: a screenshot every 70 tics from tic 300,
+	// at 370 + 70 j). View k is posed at tic 305 + 140 k, its causes set (and snapped) in the same tic, so that its two
+	// shots fall at 65 and 135 tics into it (the later kept). The clocked door is hung in 124 first (the turn; nothing
+	// comes: NoAmbush); what the causes say is kept off the screen
+	int view10;
+	void V10(Actor mo, string what, double x, double y, double ang, double pitch = 0, int tid = 0, int n = 0, int tid2 = 0, int tid3 = 0)
+	{
+		if (S())
+		{
+			Console.MidPrint(smallfont, "");
+			if (tic < 305 + 140 * view10) return;
+			if (tid) SetNow(tid, n);
+			if (tid2) SetNow(tid2, n);
+			if (tid3) SetNow(tid3, n);
+			View(mo, what, x, y, ang, pitch);
+			Info(String.Format("  from %s", Where(mo)));
+			view10++;
+			Next();
+		}
+	}
+	void Views10(Actor mo)
+	{
+		if (S()) { NoAmbush(); Next(); }
+		if (S()) Put(mo, 200, OFF + 960, 0);
+		if (S()) Use(mo, 0);
+		if (S()) Put(mo, 64, OFF - 120, 90);
+		if (S()) Go(mo, 64, OFF - 28);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("clockedIn124", F(124).door == clocked && F(104).door == shadow, h.said); mo.bInvisible = true; Next(); }
+		// the stop's post NOW, seen THEN through the clocked door in 124 (its mouth at (64, 0); the way through turns the
+		// view about the mouth, so a look from (144, -144) at 119 runs on NOW from the mouth towards the post's niche)
+		int P0 = AjarDayReturn.POST, P1 = P0 + 1, P2 = P0 + 2;
+		V10(mo, "THEN before door 4, the clocked door in it: through it the stop's post NOW, full (put away)", 144, OFF - 144, 119, 0, P0, 1);
+		V10(mo, "THEN further back: the post NOW through the clocked door, full", 180, OFF - 209, 119);
+		V10(mo, "THEN before door 4: through the clocked door the post NOW, empty (left out)", 144, OFF - 144, 119, 0, P0, 0);
+		// the gate, down, then up
+		V10(mo, "THEN the bus gate from inside the depot: down, its lever beside it", 224, OFF + 760, 265, -4);
+		V10(mo, "NOW the bus gate from inside the depot: shut, the dead lever", 224, 760, 265, -4);
+		V10(mo, "THEN the bus gate from the lane: down", 192, OFF + 250, 90, -4);
+		V10(mo, "NOW the bus gate from the lane: shut", 192, 250, 90, -4);
+		V10(mo, "THEN the bus gate from inside the depot: up", 224, OFF + 760, 265, -4, DGATE, 1);
+		V10(mo, "NOW the bus gate from inside the depot: open, rusted", 224, 760, 265, -4);
+		V10(mo, "THEN the bus gate from the lane: up, the ramp", 192, OFF + 250, 90, -4);
+		V10(mo, "NOW the bus gate from the lane: open", 192, 250, 90, -4);
+		V10(mo, "THEN the gate's lever close", 288, OFF + 610, 270, -15);
+		V10(mo, "NOW the gate's lever close: dead", 288, 610, 270, -15);
+		// the posts: left out THEN and NOW (empty), then put away THEN and NOW (full)
+		V10(mo, "THEN the stop's post, left out", 74, OFF - 300, 0, -12);
+		V10(mo, "NOW the stop's post, empty", 74, -300, 0, -12);
+		V10(mo, "THEN the depot's post by the fitters' corner, left out", 40, OFF + 930, 25, -10);
+		V10(mo, "NOW the depot's post, empty", 40, 930, 25, -10);
+		V10(mo, "THEN the other stop's post, left out", 240, OFF + 3030, 270, -12);
+		V10(mo, "NOW the other stop's post, empty", 240, 3030, 270, -12);
+		V10(mo, "THEN the stop's post, put away", 74, OFF - 300, 0, -12, P0, 1, P1, P2);
+		V10(mo, "NOW the stop's post, full", 74, -300, 0, -12);
+		V10(mo, "THEN the depot's post, put away", 40, OFF + 930, 25, -10);
+		V10(mo, "NOW the depot's post, full", 40, 930, 25, -10);
+		V10(mo, "THEN the other stop's post, put away", 240, OFF + 3030, 270, -12);
+		V10(mo, "NOW the other stop's post, full", 240, 3030, 270, -12);
+		if (S()) { Console.MidPrint(smallfont, ""); if (tic >= 305 + 140 * view10) Next(); }
 		if (S()) { Info("views done"); Next(); }
 	}
 

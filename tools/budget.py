@@ -21,6 +21,8 @@ WEAP = {2001: "SG", 82: "SSG", 2002: "CG", 2003: "RL", 2004: "PL", 2023: "BERSER
 # what counts as the monster it will be (args[1]): an ambusher (ajarmap.ambush), a post of the
 # future seen (ajarthird.post: MAP33's turbine hall), a fallen thing (ajarthird.fallen: MAP33's gallery)
 STAND_IN = (20030, 20162, 20169)
+# MAP22's first-aid posts (src/zscript/left.zs, AjarKept): one thing at two times, counted once as what it is
+KEPT = {20270: {1: 2012, 2: 2011}}      # args[1] 1 a medikit, 2 a stimpack
 
 
 def reckon(things, skills, level):
@@ -31,6 +33,8 @@ def reckon(things, skills, level):
     for t, s in zip(things, skills):
         if s > level or level > t.get("upto", 9): continue
         ty = t["args"][1] if t["type"] in STAND_IN else t["args"][0] if t["type"] in (20167, 20174) else t["type"]     # (20167: a last hall's guard; 20174: a common place's comer)
+        if ty in KEPT:
+            ty = KEPT[ty].get(t["args"][1], ty)
         if ty in HP:
             hp += HP[ty]; cnt[NAME[ty]] = cnt.get(NAME[ty], 0) + 1
             if ty in DROP: am[DROP[ty][0]] += DROP[ty][1]

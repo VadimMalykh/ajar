@@ -50,6 +50,16 @@ ambush now. Cause 65 with args[4] 34: keys 3 and 4 both in hand, the last
 fight at the stop then. BLUE taken (cause 10 + BLUE): the theatre now's
 ambush, an arch-vile with it. The gate's bolt drawn (AMBUSH_BOLTS): a small
 company west of it.
+
+The peace's long causes (PLAN.md, "MAP22: the second version of the peace:
+the depot's gate and the first-aid posts"; DGATE and POSTS below), each one
+fixture at two times, worked THEN where it stands and found NOW at that very
+spot: the depot's bus gate onto the lane (cause 2210, its leaves tag 2203; its
+lever inside the depot), down at the start, and NOW as it was left THEN; three
+first-aid posts (causes 2211 the stop, 2212 the depot, 2213 the other stop;
+shutters tags 2204..2206), each a niche with a roll shutter and a handle, two
+medikits and two stimpacks in it (AjarKept, src/zscript/left.zs): THEN while
+left out, NOW while put away, gone at both once taken at either.
 """
 import math
 
@@ -463,6 +473,84 @@ for c in t.copies:
 t.frame(*MOUTHS20[NOW, 3], (0, 1), 106)                                         # 3: frames 106 / 126, any door
 
 # =================================================================================================================
+# THE PEACE'S LONG CAUSES (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
+# posts"). Each fixture is one fixture at two times: worked THEN where it stands, found NOW at that very spot, forty
+# years older. Neither is needed for the way through.
+# =================================================================================================================
+# --- the depot's bus gate, in its south wall onto the lane (x 128..256: clear of YELLOW's far side, of the wicket
+# and of the lane's poster piece at 256..320). In the wall's thickness (96) a roller shutter at the lane's mouth
+# (the leaf, 16 deep) and behind it three steps of 16 up to the depot's ground. A long cause of two settings, 0 down
+# (the start), 1 up, worked by a lever on the depot's wall beside it (inside the depot only); NOW the leaf stands as
+# it was left THEN (up: open, rusted, its edge 16 under the top), the lever there dead. The leaf never comes down on
+# anything standing under it (hold)
+DGATE = (128, 256)                      # its x
+DGATE_CAUSE, DGATE_TAG = 2210, 2203     # the cause's tid; its leaves' sector tag (THEN and NOW)
+DGATE_TOP = 176                         # the passage's ceiling (the lane's ground + 176: the depot's + 128)
+DGATE_UP = {THEN: DGATE_TOP, NOW: DGATE_TOP - 16}       # the leaf's top, up
+DGATE_LEAF = {THEN: "AJ22GS", NOW: "AJ22GSN"}           # its face: the new shutter, the rusted one (gfx_dayreturn)
+DGATE_LEVER = ((256, 192 + DY), (320, 192 + DY))        # on the depot's south wall, east of the gate
+for c in t.copies:
+    S, L = AT_[c.when], (DAY if c.then else NIGHT)
+    gx1, gx2 = DGATE
+    S.sector(rect(gx1, 448, gx2, 464), floor=0, ceil=0, light=L, wall=DGATE_LEAF[c.when], ftex="AJTRIMF",
+             ctex="AJTRIMF", id=DGATE_TAG, raw=ajarthen.heights(ceils=(0, DGATE_UP[c.when]), hold=True))
+    for y1, y2, f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
+        S.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=DGATE_TOP, light=L, wall="AJTRIM", ftex="AJTRIMF",
+                 ctex="AJTRIMF")
+    for x in DGATE:                                     # the leaf's channels
+        S.line((x, 448), (x, 464), mid="AJTRIM")
+    over(S, (gx1, 192 + DY), (gx2, 192 + DY), BRICK)    # the depot's wall over it
+t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
+t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
+
+# --- the first-aid posts: at the stop (on the square's wall by the shelter, facing the bus), in the depot (its
+# north wall by the fitters' corner), at the other stop (its south fence, facing the 20's door 3; there is no
+# shelter there). Each a niche in a wall, 64 wide and 32 deep, its sill 40 over the ground, the plate FIRST AID over
+# it on the roll shutter's box, the shutter in the niche's mouth (4 in), and its handle on the 64 of wall beside it.
+# A long cause of two settings: 0 left out (the start: the shutter up THEN), 1 put away (down THEN). NOW the niche is
+# always open, its shutter rusted away (a stub 8 under the box; no moving sector NOW). In each two medikits and two
+# stimpacks, each one thing at two times (AjarKept, src/zscript/left.zs): THEN in the niche while left out, NOW in
+# it while put away, gone at both for good once taken at either
+KEPT_T = 20270                          # AjarKept: args[0] its post's cause, args[1] 1 a medikit, 2 a stimpack
+POST_SILL, POST_TOP = 40, 120           # over the ground
+POSTS = [   # name, the niche's mouth a-b (a at the handle's side), into the wall, the ground, its handle, the wall's
+            # kind (Q the fence, D the depot's brick), cause tid, sector tag
+    ("stop", (224, -320), (224, -256), (1, 0), 0, ((224, -384), (224, -320)), "Q", 2211, 2204),
+    ("depot", (128, 992), (192, 992), (0, 1), D, ((64, 992), (128, 992)), "D", 2212, 2205),
+    ("stop2", (256, BY - 288), (192, BY - 288), (0, -1), 0, ((256, BY - 288), (320, BY - 288)), "Q", 2213, 2206),
+]
+POST_TEX = {   # the wall's kind: the plate on the shutter's box THEN / NOW, the handle THEN / NOW, the wall
+    "Q": dict(plate={THEN: "AJ22FQ", NOW: "AJ22FQN"}, handle={THEN: "AJ22HQ", NOW: "AJ22HQN"}, wall=FENCE),
+    "D": dict(plate={THEN: "AJ22FD", NOW: "AJ22FDN"}, handle={THEN: "AJ22HD", NOW: "AJ22HDN"}, wall=BRICK),
+}
+POST_SHUTTER = {THEN: "AJ22FS", NOW: "AJ22FSN"}         # the roll shutter THEN, its rusted stub NOW
+m.align |= {"AJ22FQ", "AJ22FQN", "AJ22FD", "AJ22FDN"}   # (laid by world position, as the walls they are on)
+KEPT = []                               # (x, y THEN, kind, cause): the posts' things
+for name, a, b, out, g, handle, kind, tid, tag in POSTS:
+    def at(p, d):
+        return (p[0] + out[0] * d, p[1] + out[1] * d)
+    sill, top = g + POST_SILL, g + POST_TOP
+    for c in t.copies:
+        S, L = AT_[c.when], (DAY if c.then else NIGHT) - 16
+        nook = dict(floor=sill, light=L, ftex="AJTRIMF", ctex="AJTRIMF")
+        S.sector([a, b, at(b, 4), at(a, 4)], ceil=top, wall="AJTRIM", **nook)
+        if c.then:
+            S.sector([at(a, 4), at(b, 4), at(b, 12), at(a, 12)], ceil=top, wall=POST_SHUTTER[THEN], id=tag,
+                     raw=ajarthen.heights(ceils=(top, sill)), **nook)
+        else:
+            S.sector([at(a, 4), at(b, 4), at(b, 12), at(a, 12)], ceil=top - 8, wall=POST_SHUTTER[NOW], **nook)
+        S.sector([at(a, 12), at(b, 12), at(b, 32), at(a, 32)], ceil=top, wall="AJTRIM", **nook)
+        for p in (a, b):                                # the shutter's channels
+            S.line(at(p, 4), at(p, 12), mid="AJTRIM")
+        S.line(a, b, upper=POST_TEX[kind]["plate"][c.when], lower=POST_TEX[kind]["wall"], dontpegtop=True,
+               dontpegbottom=True)
+    t.cause(*at(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), -24), tid, 2, tag=tag, start=0)
+    t.lever(*handle, tid, foot=False, tex=POST_TEX[kind]["handle"])
+    u = ((b[0] - a[0]) / 64, (b[1] - a[1]) / 64)
+    for k, (along, what) in enumerate(((12, 1), (26, 2), (40, 1), (54, 2))):     # medikit, stimpack, ...
+        KEPT.append((a[0] + u[0] * along + out[0] * 16, a[1] + u[1] * along + out[1] * 16, what, tid))
+
+# =================================================================================================================
 # THE OBSERVATORY (door 4 of the 20), at both times: MAP10's library and dome, dressed and lit as MAP07's. Not
 # MAP10's: no frame in the dome (MAP10's 116 is plain wall), and the top of the stair out is a plain opening 64
 # wide, not a squeeze, so that a door carried in can be carried out (puzzle22.py: with MAP10's drop, squeeze and a
@@ -763,6 +851,9 @@ AVOID += [(-320, BY - 24), (-64, BY - 24), (192, BY - 24), (64, BY + 168),     #
           (KEY3[0], KEY3[1]),                                                  # ... key 3 on the dome's floor
           (-480, -368), (-560, -368), (-1150, -400), (-868, -150), (-868, -70),   # the museum's ways
           (-1460, 176), (-1528, -136), (-1216, -400)]
+AVOID += [(192, 424), (192, 560), (288, 568)]                               # the depot's bus gate, its lever
+AVOID += [(p[0] - o[0] * 24, p[1] - o[1] * 24) for _, a, b, o, _, (h1, h2), *_ in POSTS
+          for p in (((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ((h1[0] + h2[0]) / 2, (h1[1] + h2[1]) / 2))]   # the posts
 TAKEN = []
 R = {CACO: 31, MANCUBUS: 48, ARACH: 64, BARON: 24, KNIGHT: 24, DEMON: 30, SPECTRE: 30, REVENANT: 20}
 TALL = {CACO: 56, MANCUBUS: 64, ARACH: 64, BARON: 64, KNIGHT: 64}
@@ -857,7 +948,7 @@ BEHIND_SUPPLIES = [(480, -2860, ROCKETBOX), (560, -2860, CELLS), (400, -3060, ME
 mark("theatre now", *MAP03_NOW)
 # --- the square now: a standing company, deaf until the turn wakes it (map22.zs); MAP10's weapons and more
 items("square", (-576, -16, 2001), (576, -16, 2049), (-560, 160, 2048), (560, 160, 2049), (-400, -280, 2012),
-      (160, -280, 2012), (-160, 280, 2046), (160, 280, 2046), (-576, 120, 2002), (576, 120, 2048),
+      (180, -120, 2012), (-160, 280, 2046), (160, 280, 2046), (-576, 120, 2002), (576, 120, 2048),
       (0, -280, 2018), (-300, 280, 2049), (300, 280, 2049), (-576, 60, 82), (576, 60, 2003), (0, 280, 2049),
       (-240, -200, 2048), (80, -200, 2046), (-480, 240, 17), (600, 240, 2004), (-600, 280, 2046), (600, -30, 2049),
       (-600, -30, 2049), (-420, 120, 2049), (420, 120, 17), (-100, 240, 2046), (100, 240, 2046), (-560, 100, 2012),
@@ -967,7 +1058,10 @@ def ambush_at(part, cause, kind, when, *spots, angle=0, after=0, near=0, arg=0):
 # stimpacks
 items("stop2 now", (-600, BY - 120, AMMOBOX), (600, BY - 120, AMMOBOX), (-560, BY + 400, AMMOBOX),
       (560, BY + 400, AMMOBOX), (0, BY + 400, AMMOBOX), (-560, BY + 60, STIM), (560, BY + 60, STIM),
-      (-240, BY - 240, STIM), (240, BY - 240, STIM), (-560, BY + 120, MEDIKIT))
+      (-240, BY - 240, STIM), (432, BY - 240, STIM), (-560, BY + 120, MEDIKIT))
+# (two pick-ups lay NOW at the foot of a first-aid post, the square's medikit at (160, -280) and this stop's stimpack
+# at (240, BY - 240): first aid on the ground before a post said to be empty. Moved off to (180, -120) and
+# (432, BY - 240), 2026-12-01)
 put("stop2 now", "st2S", IMP, 3, 90)
 put("stop2 now", "st2S", SERGEANT, 3, 90)
 put("stop2 now", "st2B", KNIGHT, 1, 270)
@@ -1020,6 +1114,12 @@ put("museum now", "hall", KNIGHT, 1, 0)
 put("museum now", "cellar", SPECTRE, 3, 180)
 put("museum now", "gallery", REVENANT, 2, 270)
 put("museum now", "gallery", CHAINGUNNER, 1, 270)
+# the first-aid posts (above): each thing once, THEN, the post's part of its own (budget.py counts an AjarKept as
+# what it is)
+_first = len(m.things)
+for x, y, what, tid in KEPT:
+    St.thing(x, y, KEPT_T, args=(tid, what))
+mark("posts", _first)
 
 # --- the budget, part by part: each part now pays for itself (ammunition at least 1.6 times its monsters' health
 # on "Resident"); the fights then (the square's waves, the districts', the last one) are paid for by the square
