@@ -45,6 +45,7 @@ ajarthen.Times): one of its walls and an edge of an own sector between the
 same two points become one two-sided line.
 """
 import hashlib
+import importlib
 import math
 import os
 import re
@@ -1313,8 +1314,9 @@ def numbers(wadf, xl, names):
                       f"{s['heightceiling']}), at {ok[0]}..{ok[-1]} ({len(ok)} places, every 16)")
 
 
-def mapcheck(wadf, xl, name, png=None):
-    """tools/mapcheck.py on a joined level (`classic.py mapcheck PIECE [out.png]`): its checks read a udmf.Map's
+def mapcheck(wadf, xl, name, png=None, tool="mapcheck"):
+    """tools/mapcheck.py on a joined level (`classic.py mapcheck PIECE [out.png]`; `classic.py thingcheck PIECE` and
+    `classic.py itemcheck PIECE` the same with tools/thingcheck.py and tools/itemcheck.py, for MAP26): its checks read a udmf.Map's
     polygons, sectors, things and line properties, so these are made from the level's records. A sector is its
     boundary loops (traced from the lines) as one polygon: each further loop is reached from the first one's
     start and left the same way, so every edge but the loops' own is gone over twice, both ways, and counts for
@@ -1358,10 +1360,12 @@ def mapcheck(wadf, xl, name, png=None):
         polys.append(poly)
     secs = [dict(floor=s["heightfloor"], ceil=s["heightceiling"], id=s.get("id", 0), special=s.get("special", 0)) for s in sectors]
     ths = [dict(t, args=tuple(t.get(f"arg{k}", 0) for k in range(5))) for t in things]
-    m = types.SimpleNamespace(polys=polys, sectors=secs, things=ths, lineprops=props)
+    # (_split: a udmf.Map's polygons cut at every other polygon's corners; a joined level's sectors share their lines,
+    # so they are cut already)
+    m = types.SimpleNamespace(polys=polys, sectors=secs, things=ths, lineprops=props, _split=lambda: polys)
     sys.modules["joined_level"] = types.SimpleNamespace(m=m)
-    sys.argv = ["mapcheck.py", "joined_level"] + ([png] if png else [])
-    import mapcheck                             # noqa: F401 (it runs its checks as it is imported)
+    sys.argv = [tool + ".py", "joined_level"] + ([png] if png else [])
+    importlib.import_module(tool)               # (it runs its checks as it is imported)
 
 
 # --- the check: id's maps converted, beside GZDoom's own loading of them ----------------------------------
@@ -1475,8 +1479,8 @@ if __name__ == "__main__":
         numbers(Wad(IWAD), Xlat(), args[1:] or ["MAP08", "MAP06", "MAP02", "MAP07"])
     elif args and args[0] == "walls":
         walls(Wad(IWAD), Xlat(), args[1], float(args[2]), float(args[3]), float(args[4]) if len(args) > 4 else 512)
-    elif args and args[0] == "mapcheck":
-        mapcheck(Wad(IWAD), Xlat(), args[1], args[2] if len(args) > 2 else None)
+    elif args and args[0] in ("mapcheck", "thingcheck", "itemcheck"):
+        mapcheck(Wad(IWAD), Xlat(), args[1], args[2] if len(args) > 2 else None, tool=args[0])
     elif args and args[0] == "check":
         check(Wad(IWAD), Xlat(), "build/classic-check.pk3")
     elif args and args[0] == "compare":

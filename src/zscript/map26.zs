@@ -759,7 +759,9 @@ class Map26Test : EightTest
 	void Musics26(Actor mo)
 	{
 		if (At()) Check("ownMusicOnTheFirstTic", c.playing == "AJM_ENGN" && c.musicChanges == 0, Music());
-		Wait70("underhalls", "AJM_ENGN", "D_STALKS", mo);
+		// (the level's first wait counts from its first tic, two before this test's first)
+		if (Seg(64) && tt == 63) Check("underhallsWaits", c.playing == "AJM_ENGN", Music());
+		if (Seg(8) && tt == 7) Check("underhallsAfter70", c.playing == "D_STALKS", Music());
 		if (At()) Pose(mo, 2016, 1900, 90);
 		Wait70("j1", "D_STALKS", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
