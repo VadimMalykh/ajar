@@ -18,17 +18,21 @@
 //   9 the trip to the theatre THEN, by the porter's door (theatre25.zs AjarTheatreTrip; nothing on the HUD at the
 //     start, no notice, nothing nailed, one frame; the porter's key board, USE does nothing; the turnstile refuses a
 //     carried door; the trials room: its dark doorways, the rack and the model's table stop the player, no loose door
-//     in it; portal A one way into the booth, its door locked, the key on the crew's toolbox, YELLOW hung in 145 the
-//     way out, nothing said; portal B one way home, the stage not visited; the hall's doors THEN locked without the
-//     key, open with it; a second trip, YELLOW taken down and hung again)
-//  10 the ledger and the machine (ledger25.zs, LedgerTest): the hall's doors THEN locked, BLUE refused at the brass
-//     frame with the clocked door owed, the trip by script (YELLOW hung in the booth, the key in hand), the doors
-//     open with the key; the hall's door bolted from the passage, the clocked door hung in the machine THEN (it runs,
-//     it cannot be taken), through it NOW the last fight in its waves, the door drawn from inside, then BLUE: the way out
+//     in it; portal A one way into the booth, its door locked, the machine's second key on the crew's toolbox, its
+//     words, YELLOW hung in 145 the way out, nothing said; portal B one way home, the stage not visited; the hall's
+//     doors THEN standing open, the shutter down over the machine's frame with the key in hand; a second trip, YELLOW
+//     taken down and hung again)
+//  10 the machine (ledger25.zs, LedgerTest): the hall's doors THEN open, the shutter down THEN (none NOW), BLUE in its
+//     closet, the stores' closet's supplies; the passage sealed off from Entryway NOW; the clocked door carried THEN to
+//     the machine: the shutter stops it; the desk without the key does nothing, with it the keys turn, the key is
+//     spent, the shutter goes up; the door hung in 170: it runs, the words; through it NOW the last fight in its
+//     waves; the NOW end does nothing, says nothing (empty hands, the leaf, BLUE in hand); down THEN it stops
+//     silently, hung again it runs again, no words, no second fight; the red skull's door, the closet, BLUE; out by
+//     the corridor, the yellow door, DN, BLUE in the brass frame; the old words never said
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
-// The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 150 NOW, 170 THEN; MODE=1 makes the trip
-// (5b, after step 5: AjarTheatreTrip.Trip) and then the experiment (step E, Experiment) between steps 6 and 7; its
-// views at the end of the tour (MachineViews, after the theatre's).
+// The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
+// makes the trip (5b, after step 5: AjarTheatreTrip.Trip), then the experiment (step E, Experiment), then BLUE from
+// the hall's closet NOW (6) and the way out (7); its views at the end of the tour (MachineViews, after the theatre's).
 
 class OpenDoorTest : EventHandler
 {
@@ -297,52 +301,49 @@ class OpenDoorTest : EventHandler
 		if (End(100)) { Check("s5RedSkull", HasKey(mo, "RedSkull"), Where(mo)); Into(mo, -464, -6016, 0); }
 		if (End(30)) { Keys(); Check("s5BackInH", RegionAt(mo) == RH, Where(mo)); }
 		// 5b. the trip to the theatre THEN, hands empty (theatre25.zs AjarTheatreTrip.Trip, MODE=9's). Before it the
-		// machine hall's doors THEN are locked; after it the machine hall's key opens them
+		// machine hall's doors THEN stand open and the shutter is down over the machine's frame; after it the
+		// machine's second key is in hand
 		if (At()) ToThen(mo);
-		if (End(30)) { Keys(); Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
-		if (End(10))
-		{
-			Check("s5bDoorsThenLocked", Said() == AjarLedger.LOCKED && !GateOpen() && InThen(mo),
-				Said() .. String.Format("; the doors THEN %.0f", CZ(OFF + 424, DOOR_Y)));
-			Check("s5bOwedClocked", AjarLedger.Owed() == 1 && AjarLedger.OwedText() == "Still owed:\nthe clocked door, to the machine",
-				AjarLedger.OwedText());
-		}
+		if (End(30)) { Keys(); Check("s5bDoorsThenOpen", GateOpen() && ShutterDown() && InThen(mo), String.Format("the doors THEN %.0f; ", CZ(OFF + 424, DOOR_Y)) .. MachineState()); }
 		AjarTheatreTrip.Trip(self, mo, false);
-		if (At()) { Pose(mo, OFF + 380, DOOR_Y, 0); PressUse(mo); }
-		if (End(60))
-		{
-			Check("s5bDoorsThenOpen", GateOpen() && Said() != AjarLedger.LOCKED && AjarTheatre.YellowHung() && mo.FindInventory("AjarHallKey"),
-				Said() .. String.Format("; the doors THEN %.0f", CZ(OFF + 424, DOOR_Y)));
-			Check("s5bOwedClockedAlone", AjarLedger.Owed() == 1 && AjarLedger.OwedText() == "Still owed:\nthe clocked door, to the machine",
-				AjarLedger.OwedText());
-			BackNow(mo);
-		}
-		if (End(30)) { Keys(); Check("s5bBackNow", !InThen(mo) && !h.carried, Where(mo)); }
-		// 6. the stores' Doom door (the red skull), the closet, BLUE
-		if (At()) { Pose(mo, 652, -140, 90); PressUse(mo); }
-		if (End(50)) WalkTo(652, 0);
-		if (End(60)) { Check("s6InCloset", mo.pos.y > -84 && RegionAt(mo) == ST, Where(mo)); blue.Used(mo); }
-		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
-		// E. the experiment (ledger25.zs): BLUE waits in 106, the clocked door into the machine THEN, the last fight NOW
+		if (At()) Check("s5bSecondKey", AjarTheatre.YellowHung() && mo.FindInventory("AjarHallKey") && InThen(mo) && !h.carried, Where(mo));
+		// E. the experiment (ledger25.zs): the clocked door from 121 THEN to the machine, the desk's keys, the shutter
+		// up, hung in 170: it runs; NOW through it the last fight; its NOW end does nothing; down THEN it stops, hung
+		// again it runs
 		Experiment(mo);
-		// 7. DN shut THEN (through the machine); NOW the yellow door, DN by USE, nothing owed: BLUE in the brass frame
+		// 6. the pocket NOW: the hall's Doom door in its east wall (the red skull), the closet, BLUE
+		if (At()) { Pose(mo, RED_X - 24, DOOR_Y, 0); PressUse(mo); }
+		if (End(50)) { Check("s6RedDoorOpen", CZ(RED_X + 40, DOOR_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(RED_X + 40, DOOR_Y))); WalkTo(BLUE_X - 40, DOOR_Y); }
+		if (End(90)) { Check("s6InCloset", mo.pos.x > CLOSET_X && RegionAt(mo) == SRC && !InThen(mo), Where(mo)); blue.Used(mo); }
+		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
+		// 7. DN shut THEN (back through the machine, BLUE in hand); NOW the corridor, the passage, the yellow door, DN by
+		// USE, BLUE in the brass frame: the way out, the clocked door in the machine
 		if (At()) MachineThen(mo);
-		if (End(30)) { Keys(); Pose(mo, OFF + 352, 1964, 90); PressUse(mo); }
+		if (End(30)) { Keys(); Check("s7ThenWithBlue", InThen(mo) && h.carried == blue, Where(mo)); Pose(mo, OFF + 352, 1964, 90); PressUse(mo); }
 		if (End(80)) { Check("s7DNShutThen", Setting(88) == 0, String.Format("DN %d", Setting(88))); MachineNow(mo); }
 		if (End(100))
 		{
 			Keys();
 			Check("s7NightUntaken", !Taken(NIGHT), Taking());
 			Check("s7BrassClear", CZ(480, 2144) >= 215.5, String.Format("cover %.1f", CZ(480, 2144)));
-			Check("s7NothingOwed", AjarLedger.Owed() == 0 && AjarLedger.OwedText() == "Still owed:" && AjarTheatre.YellowHung(), AjarLedger.OwedText());
-			Pose(mo, 352, 1820, 90);
-			PressUse(mo);
+			Check("s7BackInTheHallNow", InHallNow(mo) && h.carried == blue, Where(mo));
+			Pose(mo, 1152, 1640, 180);
+			WalkTo(700, 1640);
 		}
+		if (End(200)) WalkTo(700, DOOR_Y);
+		if (End(70)) WalkTo(352, DOOR_Y);
+		if (End(150)) { Check("s7DownTheCorridor", mo.pos.x < 416 && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(50)) WalkTo(352, 1964);
 		if (End(60)) { Check("s7PastYellowDoor", mo.pos.y > 1872, Where(mo)); PressUse(mo); }
 		if (End(50)) WalkTo(352, 2080);
 		if (End(60)) { Check("s7InNightRoom", RegionAt(mo) == NIGHT, Where(mo)); Pose(mo, 470, 2144, 0); PressUse(mo); }
-		if (At()) { Check("s7BlueInBrass", blue.frame == F(117), Said()); Done(); Keys(WALKKEY); }
+		if (At())
+		{
+			Check("s7BlueInBrass", blue.frame == F(117) && clocked.frame == F(170), Said());
+			Check("s7OldWordsNeverSaid", oldWords == 0, String.Format("%d", oldWords));
+			Done();
+			Keys(WALKKEY);
+		}
 	}
 
 	// === MODE=2: the law ========================================================================================
@@ -513,7 +514,9 @@ class OpenDoorTest : EventHandler
 		if (End(120)) WalkTo(-64, 1600);
 		if (End(90)) WalkTo(352, 1600);
 		if (End(140)) WalkTo(352, 1760);
-		if (End(60)) { Check("seamIntoThePassage", AjarClassic.PieceAt(mo.pos.xy) == 0 && RegionAt(mo) == SRC && mo.pos.y > 1700, Where(mo)); PressUse(mo); }
+		// Entryway's green corridor ends in its own north wall (line 302, as id made it): the passage beyond is the
+		// machine hall's pocket NOW (PLAN.md, "MAP25: BLUE and the way out behind the machine"); the yellow door from it
+		if (End(60)) { Check("seamEntrywayWallAtThePassage", AjarClassic.PieceAt(mo.pos.xy) == 1 && mo.pos.y < 1664 && mo.pos.y > 1600, Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(60)) Check("yellowDoorLocked", mo.pos.y < 1856 && CZ(352, 1864) <= 56.5, String.Format("leaf %.1f", CZ(352, 1864)));
 		if (At()) { mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(50)) WalkTo(352, 1964);
@@ -819,10 +822,10 @@ class OpenDoorTest : EventHandler
 	//           and the workbench; 203 the booth on arrival from portal A's sill: the toolbox and the key; 204 frame 145,
 	//           its fresh surround, YELLOW leaning, the tools; 205 the coats; 206 portal A's sill in the booth; 207 out
 	//           of the booth's window; 208 the stage from the gods (no key); 209 the office's door from the foyer; 210
-	//           the office room and portal B; 211 the machine hall's doors THEN and their lock plate; THEN with YELLOW
+	//           the office room and portal B; 211 the machine hall's doors THEN, standing open; THEN with YELLOW
 	//           hung (THEATRE_HUNG, shot last): 212 the booth; 213 the gods, YELLOW's far side open; 214 the booth's
 	//           door from the gods
-	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 209-218
+	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 215-229
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
@@ -867,7 +870,7 @@ class OpenDoorTest : EventHandler
 		200, 1152, 0, 0, 1,          // THEN's anteroom east
 		40, 1216, 180, 0, 1,         // THEN's anteroom west: the schematic (the machine hall's doors: the passage's)
 		64, 820, 215, 0, 1,          // THEN's anteroom south-west: to the throat
-		352, 1690, 90, 0, 5,         // the passage
+		352, 1760, 90, 0, 5,         // the passage (NOW the machine hall's pocket: its neck to Entryway THEN's alone)
 		// the duct (views 85-98; and 77-78 above, kept where it was for the views' numbers). Each is a point of
 		// the duct's own (u, v) of tools/map_opendoor.py DuctPlace, put in the level as DUCT is (the court plan): x = 2256 + u,
 		// y = -4144 + v, the main's wall east (angle 0 looks at it, 180 at the bore's). If the duct moves, x and y
@@ -939,7 +942,7 @@ class OpenDoorTest : EventHandler
 		3996, 448, 0, 6, 1,          // the gods: the stage, the ghost light (no key)
 		3840, 1400, 90, 0, 1,        // the foyer: the office's door standing open
 		3840, 1760, 90, 0, 1,        // the office room: portal B in its north wall
-		300, 1792, 0, 0, 1,          // the passage THEN: the machine hall's doors, their lock plate
+		300, 1792, 0, 0, 1,          // the passage THEN: the machine hall's doors, standing open
 		// last, mask THEATRE_HUNG: YELLOW hung in the booth's frame (it stays), the key taken
 		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung
 		3872, 560, 90, 0, 2048,      // the gods: YELLOW's far side open
