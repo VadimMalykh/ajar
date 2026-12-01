@@ -41,7 +41,7 @@ def far_id(colour):
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0):
+           home=0, chain=None, only=False, tag=0, height=None):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -63,7 +63,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     door, and it is one of the two frames of a way out built with a Pair
     (way_pair). `tag` is a sector tag for the recess and its stub: that of
     the lift car it is in, so that it rides with the car (see lift_button).
+    `height`: the recess and stub that high, not DOOR_H (MAP26's 128 wide doors: a cyberdemon is 110 high).
     """
+    h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
     b2 = (m2[0] + out[0] * DEPTH, m2[1] + out[1] * DEPTH)
     if arch:
@@ -76,13 +78,13 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
         wall, flat = trim
     elif only == 4:
         wall, flat = f"AJNO{home}", f"AJNF{home}"
-    m.sector([m1, m2, b2, b1], floor=floor, ceil=floor + DOOR_H, light=176,
+    m.sector([m1, m2, b2, b1], floor=floor, ceil=floor + h, light=176,
              wall=wall, ftex=flat, ctex=flat, color=color, id=tag)
     # GZDoom only lets things walk through a portal line that has real space
     # behind it, so every portal line gets a small dark stub sector at its back.
     m.sector([b1, b2, (b2[0] + out[0] * STUB, b2[1] + out[1] * STUB),
               (b1[0] + out[0] * STUB, b1[1] + out[1] * STUB)],
-             floor=floor, ceil=floor + DOOR_H, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
+             floor=floor, ceil=floor + h, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid)
     if arch == "frame" or not (arch or far_colour):
