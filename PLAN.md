@@ -28069,6 +28069,9 @@ self, shots of an earlier self at a target, the timetable's drawing of what caus
 
 ## The paradox lab (built 2026-11-30)
 
+(Changed after Vadim's first play: the lever's place, the credit rule, the plate's place and every line the
+player reads; see "The paradox lab after Vadim's first play (2026-12-01)" at the end.)
+
 Built by a worker on Opus from "The paradox lab: what it has to show" above, in branch `paradox-lab`. Map PDOX
 ("Ajar: the paradox lab"), `MAP=PDOX ./run.sh`. Files: tools/map_pdox.py (the map), src/zscript/pdox.zs (the
 rules), src/zscript/pdoxtest.zs (the tests), tools/smoke_PDOX_1/3/4/5/6/7/8.cfg. Hooks elsewhere: five one-line
@@ -28559,6 +28562,122 @@ ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED
   the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
 
 **Not played by hand.** MAP25: nothing owed by this task.
+
+## The paradox lab after Vadim's first play (2026-12-01)
+
+Built by a worker on Opus in branch `paradox-lab-play`, as decided on Fable after Vadim played PDOX.
+
+### What he found
+
+"for the first room - paradox didn't work. I can cross bridge first, then go to the level and then third me can
+cross bridge again and go through gate. Second room - I do as described, first enter, then stay on plate (check my
+previous go) and paradox happens anyway. Also paradox wording (gate opens on credit) could you rephrase it.
+Something related to this timeline is not possible because you changed the past"
+
+### The causes, as verified
+
+- **Room 1: no bug; the lever was too far.** The rule ends the universe only if an earlier self stands on or
+  over P after P has gone down. The walk from the start to P's far end is 768; to the old lever (F's north wall
+  THEN) by the doorway it was about 300 + 900 = 1200. So a go 2 that walks straight to the lever throws it after
+  a go 1 that walked straight across has crossed, at any equal speed: by the rule no paradox, and go 3 may cross
+  before the throw too and then go through G. Nothing on screen said that the moment of the throw is what
+  counts. The rule itself was checked the other way round (MODE 4): go 1 waits and crosses late (from ot 250),
+  go 2 walks to the lever and throws at ot 150, and the universe ends at ot 306, when go 1's self reaches P.
+  There is no log of Vadim's play; this is the reading that fits the rule and the distances.
+- **Room 2: no bug; what was owed was more than the passage, and it began too early.** In the first build every
+  tic from the moment the gate opened on credit (the player within 104 of its face) to the moment it was shut
+  again was owed. In the first build's own walk-through that was ot 85 to 123, while the player's body was in
+  the gate for 6 of those tics: owed from 11 tics before the passage to some 20 after. Go 1 came within reach of
+  the gate a second or so after landing from the drop. A go 2 had to come out of the box, turn, go through the
+  time door and on 200 to the old plate (1232, 1296), and stand there until go 1's gate was quite shut. Whether
+  Vadim came too late or stepped off as his earlier self went through, both end the universe by that rule. The
+  plate's own test was checked: it counts the player and every earlier self within 28 of its middle and 4 of
+  its height (MODE 3 and 8 stand go 2, and go 2's self, on it through every owed tic).
+- **Found on the way:** an earlier self is drawn one tic behind its record (at the last owed tic of go 1 the
+  drawn self is at x 720, its record at 728). Harmless for the rule: a self that looks clear of the gate is.
+
+### What changed
+
+Room 1 (tools/map_pdox.py, src/zscript/pdox.zs):
+- The lever THEN is on N's east wall just north of the clocked doorway (y 264..328, the cause thing at
+  (470, 296)). Asserted: start -> doorway -> lever (374) is at most half of start -> P's far end (768).
+- Throwing it (either way) says: "The lever is thrown at <m:ss> of this go.\nBefore that moment the room is as it
+  was; after it, as you made it." (PdoxLeverLog.)
+- The go's clock: GoesClock (plate.zs) already draws "m:ss / m:ss" at the top in every room of goes, PDOX's two
+  as MAP32's, from go 2 on while the go is shorter than the longest earlier one. Nothing changed. In go 1 there
+  is no clock.
+- The floor paradox says: "You changed the past, and the way your earlier self took\nwas not there when it came.
+  This timeline cannot be."; the no-room one: "You changed the past, and where your earlier self went
+  through\nthere was no way through. This timeline cannot be."
+
+Room 2:
+- The credit gate opens on credit no sooner than 0:10 of the go: args[4] (10) of room 2's AjarPdoxRoom thing,
+  because the gate thing's five args are the shutter's. Came up to earlier with the plate empty, it stays shut
+  and says "This gate opens no sooner than 0:10." once each time the player comes up. Its plate opens it at any
+  time.
+- Owed is only the passage: a tic at which the gate stands open on credit and the player's body is in the gate's
+  own sector (its rectangle grown by the player's radius: AjarShutter.Holds, in pdox.zs). Coming up, waiting by it
+  and lingering are not owed. It still opens from either side and shuts behind.
+- The plate is at (1136, 1296), 115 from the time door's mouth and 435 from the gate; asserted (200 and 256), and
+  64 or more off go 1's straight way from the gate to the way on (y 1392). A go 2 walking from the box is on it
+  at ot 19 to 22 in the tests.
+- The first passage on credit in a go says: "The gate let you through, and nobody held it open.\nSomebody must:
+  in a later go, at this moment, stand on its plate."
+- The unpaid passage says: "Your earlier self came through the gate at this moment,\nand nobody held it open.
+  This timeline cannot be."
+- The way on, shut to the player who comes up to it, says once each time: "Not yet: the gate has still to be held
+  open for the self who came through it." (PdoxWayTell; the rule itself as before.)
+- The plate that forgets in room 2 says: "Every go is forgotten. Nobody else is here, nobody is owed,\nand you are
+  back where you first came in." No line the player reads says credit or debt; names in code stay.
+
+### The tests (MAP=PDOX MODE=n tools/smoke.sh), on the full build
+
+MODE 3, 4, 7 and 8 walk on foot (8 a tic, a walk) wherever the timing is what the rule is about: go 1 of room 1 to
+the lever, go 2 of room 1 out of the box, to the doorway's sight line and across P, go 2 of room 2 from the box
+to the plate, every go of room 2 to the gate and the way on.
+
+- MODE 1, 7 views; view 2 now shows the lever beside the doorway. Looked at.
+- MODE 3, the walk-through: room 1 (go 1 at the lever on foot at ot 62, throws at 0:06 and the line says so; go 2
+  sees its self through the doorway and crosses P by ot 185); room 2 (go 1 refused at the gate at ot 45, passes on
+  credit after 0:10 with 6 tics owed, all in the gate; lingers 40 tics with nothing more owed; refused at the way
+  on with its line; go 2 on the plate on foot at ot 19, off it once its self is clear (one tic after the last
+  owed tic): no paradox, the way on opens; out). 27 checks, 27 pass ("info checks 27, failed 0").
+- MODE 4, the slow self and the early throw: go 2 at the lever on foot at ot 91, throws at 150 while go 1's self still waits at the start; the universe
+  ends at ot 306 at (256, 520), on P, with the new floor line. 3 checks pass.
+- MODE 5, mimed throws and the plate that forgets: 8 checks pass (room 1: the player stays in the box).
+- MODE 6, touching the self THEN: 2 checks pass.
+- MODE 7, the far side: go 2 comes up from B2 at ot 41, refused; waits; the gate opens at 0:10 with nothing owed
+  for the waiting; its passage westward owes 6 tics; then go 1's passage (owed from ot 511) is not held and the
+  universe ends there with the new line. 4 checks pass.
+- MODE 8: the way on shut to the go in debt; the plate that forgets puts the player back at (400, 1392), owing
+  nothing, with its new line; the way on stands open but only behind the gate, which opens only on credit; go 2
+  walks to the plate and holds it for go 1's self; go 3 waits off it; the way on opens to go 3; out. 12 checks, 12 pass ("info checks 12, failed 0").
+
+### Regression runs (on the full build)
+
+All on build/ajar.pk3 of commit fd1e0d8 (one full ./build.sh), named checks passed, none failed, no script
+errors: PLATE MODE 3 (32), SHUT MODE 3 (21), THEN MODE 3 (18), MAP32 MODE 3 TIMEOUT=300 (80). (These modes
+print no "info checks" line; the counts are of their named checks, the level's own levelExited left out.)
+
+### What reads differently in play than on paper
+
+- In go 1 there is no clock on the screen, yet the gate's line in room 2 speaks of 0:10, and in room 1 the lever's
+  line gives the moment of a go 1 throw. From go 2 on the clock is there.
+- The way on of room 2 stands open at the start of a go that owes nothing (as before), but the gate in front of it
+  opens to that go only on credit, which shuts the way on again.
+
+### Not tested / not played by hand
+
+- Nothing was played by hand.
+- Running (16 a tic) instead of walking; turning by hand (the tests turn at once).
+- A go 2 of room 2 that comes to the plate late (after the first owed tic): it ends as MODE 7, but on foot.
+- The no-room end and its new line (no test of its own, as before).
+- A passage on credit that stops halfway, in the gate, and goes back.
+
+**The clock in go 1** (Claude on Fable, 2026-12-01, after the worker's report: "in go 1 there is no clock on screen,
+yet the gate says 0:10 and the lever line gives a time"). In a room that keeps the lab's rules (`pdxClock`, set in
+PdoxBegin, cleared in PdoxEnd) plate.zs's GoesClock draws the go's own time, "m:ss", in go 1 and after the longest
+earlier go has run out; every other room of goes is as before (no clock until go 2). Not played by hand.
 
 ## MAP16: an arch-vile in RED's ambush (built 2026-12-01)
 
