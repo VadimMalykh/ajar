@@ -16,7 +16,7 @@ its own: W1 (A, west: the dispensary, the blue card), E1 (A, east: the specimen 
 doorway THEN; the red skull), E2 (C, south: its strongroom behind a Doom door, RED), W3 (D, north: the stair hall
 in the court's south-west corner; its stair up the court's west side to the gallery, U1..U4, behind DU1), E3 (D's
 south-east corner, east: the reading rooms; the duct's south hatch), W4 (E, east: laboratories), E4 (F, east: the
-canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, BLUE), the north stair (G,
+canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, Doom's supplies), the north stair (G,
 south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
 the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
 nothing passes, shoots or sees through but the eye. East of A and B, where the building turns round its own inner
@@ -26,14 +26,17 @@ between E1 and B's east office, well B from that office north to C, south of E2 
 true outer walls, A's and B's west and C's north, four yards outside of the same kind (Level.yards; PLAN.md, "MAP25:
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
-and not as a well. No window in MAP25 looks at a painted sky. Beyond Entryway, north of its green corridor: the yellow door,
-DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken; the LOANS
-plate beside it: the brass frame takes BLUE only once nothing is owed, src/zscript/ledger25.zs), and east of the passage
-south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second
-version, part B"): THEN its doors locked with a plain key lock, whose key lies on the theatre's stage (reached THEN
-by the porter's door from the lodge, the Institute's test portal into the theatre's lighting booth and YELLOW hung
-there, the booth's only way out: tools/map_opendoor_theatre.py; PLAN.md, "MAP25: the theatre without notices"), NOW sealed, Doom's, bolted on its own side;
-the clocked door hung in its machine THEN runs it and stays there, and through it the last fight comes. The duct
+and not as a well. No window in MAP25 looks at a painted sky. North of
+Entryway, NOW sealed off from it (the neck that joins Entryway's green corridor is THEN's alone): the passage, the
+yellow door, DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken),
+and east of the passage south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py;
+PLAN.md, "MAP25, second version, part B" and "MAP25: BLUE and the way out behind the machine"): THEN its doors stand
+open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the second from the
+theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
+hung there, the booth's only way out: tools/map_opendoor_theatre.py; PLAN.md, "MAP25: the theatre without notices");
+NOW the hall, the passage and the night room are one pocket, Doom's, reached only through the clocked door hung THEN
+in the machine, and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
+door the last fight comes. The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
 landing) wear a wall picture of their own height each (stair_wall, Level.stair_faces): the head under the ceiling,
@@ -526,22 +529,28 @@ class Level:
             made.append((p, q, pics))
         return made
 
-    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine"):
+    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine", always=False):
         """A Doom door in a wall of `region` (a-b its mouth on the room's side, `out` through it, 48 deep: an
         alcove of 32 and the leaf), there only while the region is taken: untaken the alcove is shut to the wall
         (its ceiling on its floor) and shows nothing, no lock. `lock`: Doom's lock (129 red, 130 blue, 131 yellow,
         0 none). The alcove's ceiling moves with the region's tag. THEN (`then`) the wall is plain. `kind`: the
         STYLE the alcove wears (the room's: shut, its wall is what the room shows at the mouth). For the duct
         ("duct") the mouth is upper-unpegged too, so that the shut alcove's face is laid from the room's ceiling
-        as the walls either side of it are (the duct's own reason: the secret is not to show)."""
+        as the walls either side of it are (the duct's own reason: the secret is not to show). `always`: the region
+        is the source (always taken): the alcove stands open from the start and is moved by nothing (the machine
+        hall's door to BLUE's closet, tools/map_opendoor_machine.py)."""
         m, t = self.m, self.t
         def p(q, d):
             return (q[0] + out[0] * d, q[1] + out[1] * d)
         look = self.t.look(dict(DOOMLOOK.get(region, {}), AJTRIM=LOCKTRIM[lock]))
         leaflook = self.t.look({CO: "DOOR3", "AJTRIM": LOCKTRIM[lock], "AJTRIMF": "FLAT20"})
-        al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor, **STYLE[kind],
-                          light=LIGHT["now"], id=REGION_TAG + region,
-                          raw=dict(leak(region, look, 160), **heights(ceils=(floor, floor + 72), hold=True)))
+        if always:
+            al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor + 72, **STYLE[kind],
+                              light=LIGHT["now"], raw=leak(region, look, 160))
+        else:
+            al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor, **STYLE[kind],
+                              light=LIGHT["now"], id=REGION_TAG + region,
+                              raw=dict(leak(region, look, 160), **heights(ceils=(floor, floor + 72), hold=True)))
         if kind == "duct":
             t.now.line(a, b, dontpegtop=True)
         for q in (a, b):
@@ -717,7 +726,7 @@ class Level:
         # E2's strongroom: a Doom door (the blue card) in its south wall
         self.doom_door((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
         self.area(STRONG_BOX, P.E2, "store", step=128, only=NOW, ceil=128)
-        # the stores' closet: a Doom door (the red skull) in their north wall
+        # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it (things())
         self.doom_door((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
         self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
         # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
@@ -782,8 +791,11 @@ class Level:
                      light=176, wall="STONE2", ftex="FLOOR0_1", ctex="CEIL3_3", raw=leak(P.SRC))
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
-        # the passage north from Entryway's green corridor (its line 302): the yellow door, DN, the night room
-        self.area((320, 1664, 384, 1728), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
+        # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
+        # corridor (Entryway's line 302) is THEN's alone: NOW the passage is sealed off from Entryway, one pocket with
+        # the machine hall and the night room (PLAN.md, "MAP25: BLUE and the way out behind the machine")
+        self.area((320, 1664, 384, 1728), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False,
+                  only=THEN)
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
         self.yellow_door((288, 1856), (416, 1856))
         self.area((288, 1872, 416, 2000), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
@@ -791,7 +803,7 @@ class Level:
         self.fire("DN", (288, 2000), (416, 2000), (0, 1), floor=LEDGE, high=LEDGE + 124, at=(352, 1968),
                   notes=("b", "b+"))             # (the passage's east wall; the night room's south wall, NIGHT_WALL)
         # east of the passage, south of the yellow door: MAP21's machine hall at both times, its doors in the passage
-        # (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second version, part B"); the LOANS plate by the brass frame
+        # (tools/map_opendoor_machine.py; PLAN.md, "MAP25, second version, part B"; BLUE's closet NOW)
         import map_opendoor_machine
         map_opendoor_machine.build(self)
         # the regions, limbo
@@ -1171,7 +1183,9 @@ class Level:
         t.clocked(*CLOCKED_AT, 90)
         ajarmap.door(m, GREEN, *GREEN_AT, angle=90)
         ajarmap.door(m, RED, *RED_AT, angle=90)                          # in E2's strongroom
-        ajarmap.door(m, BLUE, *BLUE_AT, angle=270)                       # in the stores' closet
+        ajarmap.door(m, BLUE, *BLUE_AT, angle=180)                       # in the machine hall's closet NOW
+        t.now.thing(ST_CLOSET[0] + 84, 68, 2013, id=DOOMS)                # the stores' closet: a soul sphere, ...
+        t.now.thing(ST_CLOSET[2] - 84, 68, 2019, id=DOOMS)                # ... a blue armour
         t.now.thing(-384, -6752, 2023, id=DOOMS)                        # the lodge's secret: a berserk pack, ...
         t.now.thing(-320, -6752, 2019, id=DOOMS)                        # ... a blue armour
         t.now.thing(*DUCT.p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere, in its closet
@@ -1183,7 +1197,7 @@ class Level:
 
 
 START, CLOCKED_AT, GREEN_AT = (-1200, -7248), (-1552, -7348), (-816, -7348)
-RED_AT, BLUE_AT = (-592, -5152), (652, 68)
+RED_AT, BLUE_AT = (-592, -5152), (1872, 1792)     # BLUE: in the machine hall's closet (map_opendoor_machine.CLOSET)
 KEYSPOT = {"blue card": (-1804, -6080), "yellow card": (-96, -2100), "red skull": (-704, -5948)}
 
 # --- tenants and supplies -----------------------------------------------------------------------------------------------
