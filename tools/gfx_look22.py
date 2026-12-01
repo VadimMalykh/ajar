@@ -101,6 +101,10 @@ SLOTS = {
                on="handle_brick_on", what="the depot's first-aid post's handle, on the brick"),
     "GL": dict(group="depot", kind="on", was=("AJ22GL",), base="DB", params=dict(F=48), size=(64, 512), z0=512,
                on="gate_lever_on", what="the bus gate's lever, on the brick"),
+    # the kiosk's shutter (PLAN.md, "MAP22: the kiosk's shutter, a long cause that opens a secret"): its handle, the
+    # gate's lever with the plate KIOSK, on the fence beside the canopy
+    "KL": dict(group="square", kind="on", was=("AJ22KL",), base="QF", size=(64, 144), z0=144, on="kiosk_lever_fence_on",
+               what="the kiosk's shutter's handle (the gate's lever, the plate KIOSK), on the fence"),
 }
 
 FLATS = {

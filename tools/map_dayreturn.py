@@ -5,7 +5,8 @@ level's script src/zscript/map22.zs.
 
 All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
   NOW   MAP10's own, at night, at MAP10's own coordinates: the old bus, the
-        kiosk (a secret), the shelter, the depot with its company, the theatre
+        kiosk (a secret, its bell seen and shot only through a shutter left
+        up THEN), the shelter, the depot with its company, the theatre
         (MAP03's excerpt with MAP03's monsters and pick-ups), the night room
         over the shelter, whole (frame 105; its hole down into the shelter
         shut by Doom's stone); the other stop with the old 20; the
@@ -13,8 +14,10 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         museum (great hall, gallery, cellar; PINK's store a secret). No hotel,
         no station: doors 1 and 5 of the old bus are Doom's stone.
   THEN  forty years earlier, by day, NOW + OFF (12288 north): the new bus, the
-        shelter, the depot (the clocked door leans in its fitters' corner,
-        under their tag: FOUND IN THE YARD. NOT OURS.), the theatre, the other
+        kiosk shut (its door a plain wall; behind its barred window the same
+        room as NOW's, bare), the shelter, the depot (the clocked door leans
+        in its fitters' corner, under their tag: FOUND IN THE YARD. NOT
+        OURS.), the theatre, the other
         stop with the new 20, the observatory, the museum, and the two places
         the fixed lines go, the hotel (MAP02, line 1) and the station (MAP05,
         line 5; YELLOW on its far platform), the excerpts as MAP10 lifts them
@@ -59,7 +62,11 @@ lever inside the depot), down at the start, and NOW as it was left THEN; three
 first-aid posts (causes 2211 the stop, 2212 the depot, 2213 the other stop;
 shutters tags 2204..2206), each a niche with a roll shutter and a handle, two
 medikits and two stimpacks in it (AjarKept, src/zscript/left.zs): THEN while
-left out, NOW while put away, gone at both once taken at either.
+left out, NOW while put away, gone at both once taken at either. And (PLAN.md,
+"MAP22: the kiosk's shutter, a long cause that opens a secret") the kiosk's
+roll shutter behind its bars (cause 2214, its sectors tag 2207; its handle
+THEN on the fence beside the canopy, x -256..-192), down at the start: NOW the
+bell behind it can be seen and shot only while it was left up THEN.
 """
 import math
 
@@ -286,15 +293,38 @@ t.frame(*MOUTHS[NOW, 4], (0, 1), 104)
 # door 3: GREEN's far side at both times, shut for good (there is no GREEN here)
 t.far(*MOUTHS[NOW, 3], (0, 1), GREEN)
 
-# The kiosk NOW (MAP10's secret), seen through bars: shoot its bell. THEN it is shut, its front a plain wall.
+# The kiosk NOW (MAP10's secret), seen through bars: shoot its bell. THEN it is shut: its door a plain wall, the
+# same room behind its window, bare, and nothing to do in it. At both times a roll shutter behind the bars (8 of bars,
+# 8 of shutter: the window's mouth y -640..-656), a long cause like the depot's gate (PLAN.md, "MAP22: the kiosk's
+# shutter, a long cause that opens a secret"): 0 down (the start: it shuts sight and shots), 1 up; its handle THEN on
+# the fence piece east of the canopy; NOW the handle is dead and the shutter stands as it was left THEN (up: its edge
+# rusted, 8 under the window's top). So the bell NOW can be seen and shot only once the shutter was left up THEN
+KIOSK_CAUSE, KIOSK_TAG = 2214, 2207     # the shutter's cause (tid); its sectors' tag (THEN and NOW)
+KIOSK_SILL, KIOSK_TOP = 32, 96          # the window's sill and top (bars())
+KIOSK_UP = {THEN: KIOSK_TOP, NOW: KIOSK_TOP - 8}        # the shutter's edge, up
+KIOSK_SHUTTER = {THEN: "AJ22FS", NOW: "AJ22FSN"}        # its face: the posts' slats, new and rusted (gfx_dayreturn)
+KIOSK_WINDOW = ((-320, -640), (-256, -640))
+KIOSK_HANDLE = ((-256, -640), (-192, -640))             # the fence piece east of the canopy (the notice is the next)
+KIOSK_ROOM = {NOW: dict(light=170, color=ten.ROSE, wall="AJSAFE"),
+              THEN: dict(light=DAY - 64, wall=Q("AJQS") or "AJSAFE")}     # THEN: by day but dim; the look's steel
+for c in t.copies:
+    S = AT_[c.when]
+    S.sector(rect(-464, -720, -240, -656), ceil=112, **KIOSK_ROOM[c.when])
+    S.sector(rect(-464, -848, -240, -720), ceil=112, **KIOSK_ROOM[c.when], special=1024 if c.now else 0)
+    (wa, wb), side = KIOSK_WINDOW, KIOSK_ROOM[c.when]["wall"]
+    bars(S, wa, wb, (0, -1), 0, thick=8, near=Q("AJQK"))
+    S.sector(rect(wa[0], -656, wb[0], -648), floor=KIOSK_SILL, ceil=KIOSK_SILL, light=170, wall=KIOSK_SHUTTER[c.when],
+             side=side, ftex="AJTRIMF", ctex="AJTRIMF", id=KIOSK_TAG,
+             raw=ajarthen.heights(ceils=(KIOSK_SILL, KIOSK_UP[c.when])))
+    for x in (wa[0], wb[0]):                            # the shutter's channels
+        S.line((x, -648), (x, -656), mid="AJTRIM")
 Sn = AT_[NOW]
-Sn.sector(rect(-464, -720, -240, -656), ceil=112, light=170, color=ten.ROSE, wall="AJSAFE")
-Sn.sector(rect(-464, -848, -240, -720), ceil=112, light=170, color=ten.ROSE, wall="AJSAFE", special=1024)
 ajarmap.bolted(Sn, (-448, -640), (-384, -640), (0, -1), 0, KIOSK, line_id=305)
 ajarmap.unbolt(Sn, (-464, -720), (-240, -720), KIOSK)
-bars(Sn, (-320, -640), (-256, -640), (0, -1), 0, near=Q("AJQK"), far=Q("AJSAFE"))
 Sn.cut((-320, -848), (-256, -848))
 Sn.line((-320, -848), (-256, -848), special=11, args=(KIOSK, 32), impact=True, mid="AJTARG", exact=True)
+t.cause(-352, -688, KIOSK_CAUSE, 2, tag=KIOSK_TAG, start=0)                    # (THEN, in the shut kiosk)
+t.lever(*KIOSK_HANDLE, KIOSK_CAUSE, foot=False, tex={NOW: "AJ22KLN", THEN: "AJ22KL"})
 
 # =================================================================================================================
 # THE NIGHT ROOM, over the shelter: the same plan at both times
@@ -475,7 +505,7 @@ t.frame(*MOUTHS20[NOW, 3], (0, 1), 106)                                         
 # =================================================================================================================
 # THE PEACE'S LONG CAUSES (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
 # posts"). Each fixture is one fixture at two times: worked THEN where it stands, found NOW at that very spot, forty
-# years older. Neither is needed for the way through.
+# years older. Neither is needed for the way through. (A third, the kiosk's shutter, is built with the kiosk above.)
 # =================================================================================================================
 # --- the depot's bus gate, in its south wall onto the lane (x 128..256: clear of YELLOW's far side, of the wicket
 # and of the lane's poster piece at 256..320). In the wall's thickness (96) a roller shutter at the lane's mouth
@@ -852,6 +882,7 @@ AVOID += [(-320, BY - 24), (-64, BY - 24), (192, BY - 24), (64, BY + 168),     #
           (-480, -368), (-560, -368), (-1150, -400), (-868, -150), (-868, -70),   # the museum's ways
           (-1460, 176), (-1528, -136), (-1216, -400)]
 AVOID += [(192, 424), (192, 560), (288, 568)]                               # the depot's bus gate, its lever
+AVOID += [(-288, -616), (-224, -616)]                                       # the kiosk's window, its shutter's handle
 AVOID += [(p[0] - o[0] * 24, p[1] - o[1] * 24) for _, a, b, o, _, (h1, h2), *_ in POSTS
           for p in (((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ((h1[0] + h2[0]) / 2, (h1[1] + h2[1]) / 2))]   # the posts
 TAKEN = []

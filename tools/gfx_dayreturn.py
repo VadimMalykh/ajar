@@ -38,6 +38,7 @@ from gfx_bus import (cyr, mix, window, plate, H, RED, CREAM, INK, PLATE, RUBBER,
 
 gfx.DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
 gfx.DIGITS.setdefault(".", ("00000", "00000", "00000", "00000", "00100"))     # (the fitters' tag)
+gfx.DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))     # (the kiosk's plate; gfx_cinema's if there)
 
 FRESH = (204, 36, 30)           # the red when it was new
 AMBER = (232, 170, 40)          # the 20's amber when it was new
@@ -298,14 +299,17 @@ def fitters_tag_on(im):
 # The first-aid posts and the depot's bus gate, each THEN and NOW (N: forty years on). Those on a town wall are drawn
 # on that wall (the fence AJQF, 144 high; the depot's brick AJQB, from its ceiling at 512), row 0 at the wall's top,
 # and laid as the wall is; with a look (tools/look22.py) the same drawing goes on the look's wall THEN (the slots FQ,
-# HQ, FD, HD, GL of tools/gfx_look22.py: the *_on functions below).
+# HQ, FD, HD, GL, KL of tools/gfx_look22.py: the *_on functions below). The kiosk's shutter (PLAN.md, "MAP22: the
+# kiosk's shutter") wears the posts' slats, AJ22FS and AJ22FSN.
 #   AJ22FQ, AJ22FD    the shutter's box over a post's niche with the plate FIRST AID: on the fence, on the brick
 #   AJ22HQ, AJ22HD    a post's handle beside its niche (a red box, a white cross, the handle down)
 #   AJ22GL            the bus gate's lever, on the depot's brick by the gate (a grey-blue box, the plate GATE)
+#   AJ22KL            the kiosk's shutter's handle, on the fence beside the canopy: the gate's lever, the plate KIOSK
+#                     (34 wide: GATE's is 30), the slot KL
 #   AJ22FS            a post's roll shutter (galvanised slats, its bottom rail), 64 x 128, laid from its edge
 #   AJ22GS            the bus gate's shutter (painted slats, its bottom rail), 64 x 256, laid from its edge
-# NOW: AJ22FQN, AJ22FDN (the box rusted, the plate faded), AJ22HQN, AJ22HDN, AJ22GLN (the box rusted, the handle
-# gone, two bolt holes), AJ22FSN (what is left of the shutter: a rusted stub under its box), AJ22GSN (the gate's
+# NOW: AJ22FQN, AJ22FDN (the box rusted, the plate faded), AJ22HQN, AJ22HDN, AJ22GLN, AJ22KLN (the box rusted, the
+# handle gone, two bolt holes), AJ22FSN (what is left of the shutter: a rusted stub under its box), AJ22GSN (the gate's
 # shutter rusted through)
 RUST, RUST_DARK = (112, 70, 40), (46, 32, 22)
 ENAMEL, CROSS = (240, 238, 228), (196, 34, 30)
@@ -363,9 +367,10 @@ def plate_on(im, z0, top, now=False, seed=2250):
     return im
 
 
-def handle_on(im, z0, ground, now=False, gate=False, seed=2260):
-    """A post's handle (`gate`: the bus gate's lever) on `im`, a wall whose row 0 is at z0: a box at hand height over
-    `ground`, the handle down in its slot. NOW the box rusted, the handle gone, two bolt holes where it was."""
+def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE"):
+    """A post's handle (`gate`: the bus gate's lever, its plate `word`: GATE, or KIOSK for the kiosk's shutter) on
+    `im`, a wall whose row 0 is at z0: a box at hand height over `ground`, the handle down in its slot. NOW the box
+    rusted, the handle gone, two bolt holes where it was."""
     cy = z0 - (ground + 72)
     x1, x2, y1, y2 = 20, 44, cy - 22, cy + 22
     body = GATE_BLUE if gate else POST_RED
@@ -373,10 +378,13 @@ def handle_on(im, z0, ground, now=False, gate=False, seed=2260):
     im.rect(x1, y1, x2, y2, body)
     im.rect(x1, y1, x1 + 2, y2, shade(body, 1.25))
     im.rect(x2 - 2, y1, x2, y2, shade(body, 0.75))
-    if gate:                                                                 # the plate GATE over the box
-        im.rect(17, y1 - 13, 47, y1 - 3, (40, 40, 44))
-        im.rect(18, y1 - 12, 46, y1 - 4, (232, 200, 60))
-        text(im, "GATE", 21, y1 - 10, (30, 30, 30), 1)
+    tw = 6 * len(word) - 1                                                   # the word's width (5 x 5 letters)
+    px1 = 32 - (tw + 5) // 2                                                 # the plate's yellow (GATE: 18..46)
+    px2 = px1 + tw + 5
+    if gate:                                                                 # the plate over the box
+        im.rect(px1 - 1, y1 - 13, px2 + 1, y1 - 3, (40, 40, 44))
+        im.rect(px1, y1 - 12, px2, y1 - 4, (232, 200, 60))
+        text(im, word, px1 + 3, y1 - 10, (30, 30, 30), 1)
     else:                                                                    # a white square with a red cross
         im.rect(25, y1 + 3, 39, y1 + 17, ENAMEL)
         im.rect(30, y1 + 5, 34, y1 + 15, CROSS)
@@ -390,7 +398,7 @@ def handle_on(im, z0, ground, now=False, gate=False, seed=2260):
     else:
         rusted(im, x1 - 1, y1 - 1, x2 + 1, y2 + 1, seed, 0.7)
         if gate:
-            rusted(im, 17, y1 - 13, 47, y1 - 3, seed + 1, 0.55)
+            rusted(im, px1 - 1, y1 - 13, px2 + 1, y1 - 3, seed + 1, 0.55)
         for y in (cy - 8, cy + 10):                                          # the bolt holes, the slot empty
             im.rect(31, y, 34, y + 3, (16, 12, 10))
         streaks(im, 32, y2, 3, seed + 2, 24)
@@ -441,6 +449,10 @@ def gate_lever_on(im):
     return handle_on(im, 512, DEPOT_D, gate=True)
 
 
+def kiosk_lever_fence_on(im):
+    return handle_on(im, 144, 0, gate=True, seed=2300, word="KIOSK")
+
+
 def long_causes(out):
     fence, brick = unpng(out["textures/AJQF.png"]), unpng(out["textures/AJQB.png"])
     F = lambda: tiled(fence, 64, 144)                                       # row 0 at the wall's top
@@ -455,6 +467,8 @@ def long_causes(out):
     out["textures/AJ22HDN.png"] = handle_on(B(), 512, DEPOT_D, now=True).png()
     out["textures/AJ22GL.png"] = gate_lever_on(B()).png()
     out["textures/AJ22GLN.png"] = handle_on(B(), 512, DEPOT_D, now=True, gate=True).png()
+    out["textures/AJ22KL.png"] = kiosk_lever_fence_on(F()).png()
+    out["textures/AJ22KLN.png"] = handle_on(F(), 144, 0, now=True, gate=True, seed=2300, word="KIOSK").png()
     out["textures/AJ22FS.png"] = slats(64, 128, (178, 182, 184)).png()
     out["textures/AJ22FSN.png"] = slats(64, 128, (150, 140, 128), now=True).png()
     out["textures/AJ22GS.png"] = slats(64, 256, (146, 162, 178), seed=2280, rail=8).png()
