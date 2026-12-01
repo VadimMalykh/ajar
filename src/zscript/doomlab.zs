@@ -157,7 +157,7 @@ class AjarDoomLab : EventHandler
 
 	// the joined maps lab (classic.zs) and the eight doors lab (eight.zs): their Doom doors are made gates at build
 	// time, by tools/classic.py
-	static bool Joined() { return level.mapname.Left(7) ~== "CLASSIC" || level.mapname ~== "EIGHT"; }
+	static bool Joined() { return level.mapname.Left(7) ~== "CLASSIC" || level.mapname ~== "EIGHT" || level.mapname ~== "MAP26"; }
 
 	// the lab is on: asked for, and this is id's MAP22 (then, and only then, the post-processor changed it)
 	static bool Lab()

@@ -120,6 +120,24 @@ own; no board was promised.
 - **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
+### MAP26 "Any Door Will Do"
+
+The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the first playable version", at the end).
+- **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
+  "All maps from 17 on".
+- **B: a known secret reached only by a door** (idea 5). Left out of the first version by "the first version, as
+  decided". Plan: settled on Fable first: which of the four maps' known secrets, and the door whose far side is in it.
+- **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
+  Plan: settled on Fable with MAP27's outline.
+- **B: a key door of Doom's as a frame with a choice behind it** (idea 4: in the first version the locks only hold
+  doors). Plan: settled on Fable first.
+- **B: the second version: size 250 to 300 and a look pass** (the first holds about 190 on skill 3; Doom's look as
+  it comes, Ajar's corridors and rooms plain STARTAN). Plan: more of the four maps (or a fifth) as places, then the
+  usual look board for Ajar's own rooms.
+- **C: the horde's 1.3 on skill 4 to 5** (the pen and the river hold 69 bodies whose boxes do not touch: only 4 more
+  than on skill 3). Plan: a second pen, or part of the horde in the hall's far end.
+- **C: supplies by the budget tools** (placed by hand in the first version; `budget.py` not run on MAP26).
+
 ### MAP32 "Double Shift"
 
 - **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
@@ -29480,6 +29498,7 @@ on the landing, or a wider opening, would show more; not done).
 
 **MAP24 still owes**: the keys on the automap (C, "Owed").
 
+
 ## MAP26: the first level in after, the concept (2026-12-01, agreed with Vadim; nothing built)
 
 **Vadim** (2026-12-01): "Let's start working on map26 concept. My understanding that it's happening mostly in future
@@ -30048,6 +30067,288 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
 - Picking up from the depot's and the other stop's post by real movement (shown at the stop's post; the other two by
   their causes and counts only).
 - The level's own walk (MODE 1) does not use the gate or the posts.
+
+## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
+
+The name is Claude's and open ("Eight Doors Down" is the other). What follows is decided by the session on "MAP26:
+the first level in after, the concept" and on what "The eight doors lab" found; Vadim has agreed to the concept, not
+to these particulars.
+
+**What the lab changed in the concept.**
+- A gate is walked through only if the room behind its face is deep enough, and a Doom door's own sector never is.
+  So every one of the hub's eight gates keeps or is given an alcove at least 96 deep behind its face (a mancubus
+  needs 48 straight, 68 slanted; an arachnotron 64 and 91).
+- The hub's doors are 128 wide (the slanted four 124.45). A 64 far side behind a 128 gate leaves the player in a
+  wall. **So in MAP26 every colour door, every far side and every frame is 128 wide**, and the slanted gates' 3.55
+  is accepted.
+- Floors: a far side's floor is level with the hub's sill (8), not the hub's floor, so things came out 8 low. Every
+  far side and frame of MAP26 has its floor at its room's floor, and the hub's alcoves are at the hub's floor, the
+  sills taken out, so nothing steps or drops at a door.
+- Ajar's door sight (AjarSense) wakes a monster at once, all round, the ambush flag or not: "behind the trap" would
+  be no surprise. **In MAP26 a monster that has never woken is not woken by door sight alone**: through a door it
+  sees as Doom's monsters see (in front of it, or once it has heard a shot). A level flag, so no other level
+  changes. Once awake it is Ajar's monster as everywhere.
+- A monster hit by another through a door takes it as its target, but is not led through the door after it. For the
+  cyberdemon's part (below) the fight has to go on across the door by itself, shot for shot: if Doom's own chase
+  does not keep it up, AjarSense leads a monster to a monster target as it leads it to the player, in MAP26 only.
+- No blast goes through a door: a barrel serves only the room it stands in. Barrels are put where a shot through a
+  door reaches them, not where a blast should.
+
+**The places** (four of Doom II's maps as material, each trimmed; Ajar's own corridors between them):
+- **A, Underhalls' opening** (MAP02): from Doom II's start to the red card and its trap (the two tag-1 closets), and
+  the red door. The level starts at Underhalls' own start, with empty hands. Beyond the red door id's map is cut
+  away: an Ajar corridor J1 leads to the hub's S door.
+- **H, the room of eight doors** (MAP08's start room). S is the way in on foot. Behind each of the other seven an
+  alcove 128 wide and 96 or more deep. W keeps its red lock, NW its yellow lock. SE's alcove runs on as an Ajar
+  corridor J2 to the arena, behind a door with a blue lock at the alcove's back.
+- **C, the crusher hall and the rooms beyond it** (MAP06): the crusher's box, its switch, its stop line, and as much
+  of the map beyond as holds a horde and a pen for it. Reached only by RED.
+- **K, the cyberdemon's room** (MAP08's own, where id has the cyberdemon and the barons), sealed from the hub: its
+  own door is one of the alcoves now. Reached only by YELLOW. The cyberdemon is alone in it.
+- **D, Dead Simple's arena** (MAP07), whole: its 666 (the mancubi dead: the walls go down) and 667 (the
+  arachnotrons dead: the stair rises) as id made them. Its exit switch's place, at the stair's top, holds a brass
+  frame: the way out.
+
+**The doors** (all 128 wide; one carried at a time, as ever):
+
+| Door | Found | Far side |
+|---|---|---|
+| GREEN | leaning near the start in A | inside the trap's closet in A, behind the imps' backs |
+| RED | in the hub's N alcove, free | the crusher's box in C: whoever comes through crosses the crusher's floor |
+| YELLOW | in the hub's W alcove (the red lock) | K, the cyberdemon's room, facing the cyberdemon |
+| BLUE | in the hub's NW alcove (the yellow lock) | a small room of Ajar's own with supplies (the way-out door: hung in the brass frame it ends the level, as BLUE does in MAP24 and MAP25) |
+
+**Frames** (128, cut into id's walls with void behind, besides the hub's gates): one in A near where GREEN leans;
+two in C's rooms beyond the crusher, facing the pen; three in D's arena walls, apart from each other, at least one
+seen from where the mancubi stand; the brass frame at D's stair top.
+
+**The keys** (by colour: Doom's card and skull locks of one colour are one lock): red in A (id's red card, on its
+platform, springing the trap as in id's map); yellow in C, beyond the horde; blue in K, behind the cyberdemon.
+
+**The way through.**
+1. *A.* The player starts where Doom II's MAP02 starts, with nothing. GREEN leans by the first frame. Hung, it
+   leads into the closet behind three (skill 3) imps' backs: killed before they turn, and the closet holds a super
+   shotgun. Whoever goes for the red card first gets the trap as id laid it. The red card opens the red door; J1; the
+   hub.
+2. *H.* Seven doors. N: RED. E, NE, SW: supplies behind two, tenants behind one. W wants red: YELLOW. NW wants
+   yellow. SE: the alcove and a door with a blue lock.
+3. *C, the crusher's fight.* RED hung in any gate: the box. Beyond it the hall, and a horde in a pen far too big to
+   shoot (hell knights, demons, spectres, revenants on skill 4). The crusher's switch starts the crusher and opens
+   the pen. The player runs back through the box and through RED and holds the hub's side: what follows comes
+   through the box. Line 303's stop is taken off (the crusher runs until the switch is used again). The yellow card
+   lies at the pen's back.
+4. *K, the cyberdemon.* YELLOW hung: the cyberdemon sees whoever stands before the door, and its rockets come
+   through. The blue card is behind it. Two ways, both good: run round it as in Doom; or hang YELLOW in one of
+   C's frames facing what is left of the horde, and take the card while they fight. (The crusher is no answer to
+   it: 10 a bite against 4000. It fits a 128 door, 80 wide and 110 high, so it can come out: taking YELLOW down
+   shuts it in again.)
+5. *NW*: BLUE. *SE*: the blue lock, J2, the arena.
+6. *D, the last fight.* On the first step into the arena Paradox Engine plays everywhere. Dead Simple as id made
+   it and more: the mancubi on their platforms, then the arachnotrons, with company (imps, cacodemons, pain
+   elementals on skill 4: nothing that 666 or 667 counts). The three frames are the player's weapons: YELLOW there
+   lets the cyberdemon fire into the arena (and walk in, if the player lets it); RED there is a door to the
+   crusher's box for what chases him. Doors are fetched from the hub through J2, one at a time, before or during
+   the fight: the fight is prepared, as the concept says. The arachnotrons dead, the stair rises; BLUE in the brass
+   frame at its top ends the level.
+
+**Counts** (first version; skill 3, and about 0.6 of it on 1 to 2, 1.3 on 4 to 5): A about 35 (id's own, kept);
+H 12 (behind one door, and a wave when the yellow card is taken); C about 70; K the cyberdemon; D about 45 with
+id's 12; J1 and J2 about 15. About 180 in the first version; the concept's 250 to 300 with the second. Supplies by
+the budget tools as for the other levels.
+
+**Music**: the level's own `AJM_ENGN` (the start is in A, so D_STALKS is heard first after the wait; J1, J2, the
+hub's alcoves cut by Ajar and BLUE's room are Ajar's); D_STALKS in A, D_DDTBLU in H and K, D_THE_DA in C, D_SHAWN in
+D until the last fight's flag, which is set by the first step into the arena.
+
+**The model** (`tools/puzzle26.py`, as the other levels'): places A, J1, H and its alcoves, C (box, hall, pen), K,
+J2, D (arena, stair top), BLUE's room; the three keys; the four doors, one carried; the pen and the trap; 666 and
+667 as two flags that the fight sets. To print: the level is finished from every state reached (nothing is lost:
+a door hung anywhere is fetched again); the order is forced where it should be (no YELLOW without the red card, no
+BLUE without the yellow, no arena without the blue, no end without BLUE and 667) and free where it should be (RED
+before or after YELLOW; the trap before or after GREEN).
+
+**Left out of the first version** (owed, to be listed in "Owed" when it is merged): a known secret reached only by
+a door (idea 5) and the level's secret way out ("the secret way out of MAP26 or MAP27": the paradox department's
+section); a key door of Doom's as a frame with a choice behind it (idea 4: here the locks only hold doors); the
+second version's size (250 to 300) and a look pass (Doom's look as it comes, the corridors plain); the play by
+hand.
+
+## MAP26 "Any Door Will Do": the first playable version (built 2026-12-01)
+
+Built by a worker (Claude on Opus) from "MAP26 "Any Door Will Do": the first version, as decided", in the worktree
+`map26-first`. `MAP=MAP26 ./run.sh` plays it. It is in the classic package only (`build/ajar-classic.pk3`, made from
+the player's own doom2.wad at build time: `tools/map_anydoor.py` holds indices, offsets and Ajar's own map, nothing
+of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `AJM_ENGN`, sky SKY1, map07special,
+handlers `AjarClassic`, `Map26`, `Map26Test`. The level's code is `src/zscript/map26.zs`, its model
+`tools/puzzle26.py` (run by the build).
+
+**The places** (level coordinates; each piece is id's map moved by its offset; "own" means MAP0n's own coordinates):
+
+| Place | Doom II map, piece | Offset | Kept (id's sectors) |
+|---|---|---|---|
+| A, Underhalls' opening | MAP02, piece 3 | (624, -400) | all but 17 to 21, 31 to 37, 44 to 52, 55, 59, 60 to 62, 92, 93, 95, 96 (the exit's rooms, the east rooms, the west water): the start, the entry hall, the inner building, the water ring, the trap's hall and its two closets, the yard, the red card's niche |
+| H, the room of eight doors, and K, the cyberdemon's room | MAP08, piece 1 | (0, 0) | 30, 35 (the octagon, its sky square), the alcoves 74, 75, 36, 33, 31, 45, 42, 82, 77, 66, 18, 28, 44, 39, 83 (all at the hub's floor), the door sectors 78, 76, 37, 34, 32, 46, 43, 84 (shut at 0); K: 47 to 51, 60 (its east step 50 let down to the room's floor) |
+| C, the crusher's hall | MAP06, piece 2 | (4600, 1500) | 101 (the river, tag 20090), 102 (the pen), 103 (the hall), 108 to 114 (the stairs), 115 (the box, tag 13), 117, 118, 123 (the switch's niche and by it), 124, 125 (the river's way out) |
+| D, Dead Simple's arena | MAP07, piece 4 | (8000, 2000) | all but 1, 2, 3 (the stair, its top, the exit switch's block); 666 and 667 kept |
+
+Ajar's own map: **J1** (x 1936..2208, y 1488..2344): Ajar's red door (tag 6001, lock 129: any red key) right behind
+the entry hall's north-east wall (MAP02's lines 31, 33, 32, x 1312..1472 at y 1888 own, made seams), a corridor up 24
+in three steps, a room 320 x 384, a corridor to the hub's S door. **The hub's alcoves**: an own sector behind each of
+N, NE, SW, W, NW (128 wide, 96 or more deep, at the hub's floor, 136 high); E keeps MAP08's room 18, S is J1. **SE**:
+the alcove, a door with a blue lock (tag 6002, lock 130) at its back, **J2** (x 2240..2688, y 1792..2440): a short
+corridor and a room, the doorway's near end (151) in the room's east wall (x 2688, y 1984..2112). **BLUE's room**
+(x 2800..3120, y 2600..2856) with BLUE's far side (202) in its west wall. **The bay** of A's closet (x 2232..2360,
+y 504..648): the closet's east wall (MAP02's line 282) a seam into it, GREEN's far side (203) in its north wall; the
+closet's ceiling raised from 72 to 136. **D's block** in the hole of id's middle (x 7264..7520, y 1712..1968): the
+stair's first step (tag 667, raised by id's 667 as id's was), its top (40), the brass frame (190, BLUE's alone) in the
+top's north wall; frame 104 in the hole's north wall; the doorway's far end (251) in its east wall (y 1728..1856).
+**The wave's room** (x 3000..3256, y 1000..1256), shut: the hub's wave waits there.
+
+**Doors, far sides, frames** (every one 128 wide; every recess's stub 80 deep, the brass frame's 24):
+
+| Door | Leans | Far side |
+|---|---|---|
+| GREEN | in A's entry hall, by frame 101 (own (880, 1816)) | 203, the bay's north wall: about 100 north-east of the closet's imps, behind their backs |
+| RED | the hub's N alcove | 201, the crusher's box's north wall (MAP06's line 299, x -224..-96 own) |
+| YELLOW | the hub's W alcove (red lock) | 204, K's east step's wall (MAP08's line 409, x 1792, y 1952..2080), facing the cyberdemon |
+| BLUE | the hub's NW alcove (yellow lock) | 202, BLUE's room (supplies) |
+
+Frames: 101 in A's entry hall north-west wall (MAP02's line 153, x 656..784 own; 96 high, the wall's height); 102 in
+C's hall east wall (MAP06's line 582, y 896..1024 own) and 103 in its north wall (line 233, x 256..384 own), both
+facing the pen; 104 in D's block's north face (MAP07's line 182), toward the mancubi; 105 and 106 in the yard's north
+and south walls (lines 61 and 44), seen once 666 lowers the walls; the brass frame 190 at the stair's top. The gates
+4001 to 4008 are the hub's eight doors (W keeps its red lock, NW its yellow lock; SE's door, MAP08's line 98, opens
+from the alcove too).
+
+**Keys**: the red card where id has it in A (the trap as id laid it); the yellow card at the pen's back in C (own
+(-784, 304), its south-west corner); the blue card in K's niche behind the cyberdemon (where id has the yellow
+skull, which is taken out).
+
+**The fights.**
+- A: id's own monsters of what is kept, by skill; the closet's imps (three on skill 3) face south, the bay is north-east
+  of them; the closet's super shotgun lies in the bay.
+- H: id's monsters of MAP08 all taken out but the cyberdemon; tenants behind E (MAP08's room 18: imps, sergeants, a
+  zombieman), supplies behind NE and SW; the wave (3 on skill 1 to 2, 6 on 3, 8 on 4 to 5: imps and demons) comes into
+  the hub, each with teleport fog, when the yellow card is taken.
+- C: the horde in the pen and the river (hell knights, demons, spectres, and on 4 to 5 two revenants), facing the box;
+  id's demons of the hall and pen (MAP06's things 87 to 90) kept, id's other monsters and keys taken out. The switch
+  (MAP06's line 587) starts the crusher and raises the river 56 to the hall's floor: the pen is open. Used again it
+  stops the crusher, again it starts it (id's stop line 303 is off). The box's floor is let down 128, to the hall's (see
+  "Deviations").
+- K: id's cyberdemon, alone (the barons' teleport lines and the niche's switch off).
+- D: id's twelve (mancubi, arachnotrons) and company that neither 666 nor 667 counts: imps on the ring and in the yard,
+  cacodemons in the court, three pain elementals on skill 4 to 5. J1 and J2 have their own few.
+
+**Counts** (monsters, skill 1-2 / 3 / 4-5, as the build prints them):
+| Place | 1-2 | 3 | 4-5 | skill 3 |
+|---|---|---|---|---|
+| A | 27 | 38 | 43 | shotgun guy 22, zombieman 12, imp 3, demon 1 |
+| J1 | 5 | 7 | 8 | shotgun guy 3, zombieman 2, imp 2 |
+| H (the E tenants and the wave) | 7 | 12 | 16 | imp 7, shotgun guy 2, demon 2, zombieman 1 |
+| C | 40 | 67 | 73 | demon 27, spectre 25, hell knight 15 |
+| K | 1 | 1 | 1 | cyberdemon 1 |
+| J2 | 5 | 8 | 10 | imp 3, demon 2, shotgun guy 2, cacodemon 1 |
+| D | 27 | 44 | 62 | imp 24, arachnotron 8, cacodemon 8, mancubus 4 |
+| in all | 112 | 177 | 213 | 0.63 and 1.20 of skill 3 (the design: about 180, 0.6, 1.3) |
+
+**The doors' rules for MAP26 alone** (`enemies.zs`, AjarSense; gated by the map's name, no other level changes):
+- **Wide** (`Fits`): through MAP26's 128 doors whatever is up to 64 in radius and 112 high (a mancubus, an
+  arachnotron, the cyberdemon).
+- **Doom's eyes for the never woken** (`DoomEyes`, `InView`): a monster that has never had a target (`everWoken`)
+  is not woken by door sight alone; it takes the player seen through a door only within 64 all round, within 90
+  degrees of its facing, or once it has heard him (Doom's sound). Once woken it is Ajar's monster as everywhere.
+- **Led to a monster** (`LeadsToMonsters`): measured first (MODE=4 with the rule off): the cyberdemon in K, YELLOW
+  hung in C's frame 102, four hell knights 180 to 244 in front of it, in the door's line. The test sets off the first
+  rocket (a knight hit after 35 tics); the knights then took the cyberdemon as their target and stayed in C, the
+  cyberdemon lost its own: no further damage either way in 700 tics. So it was made: a monster whose target is another
+  monster seen across a door is led through as it is led to the player (`prey`; `Quarry` is that monster while it
+  lives, else the player). A knight so led was at times sent back to its spawn state by Doom's chase, its target the
+  lure still set, and stood there for good (seen in two runs out of four: the test prints what AjarSense has of each
+  knight); in MAP26 such a monster is put back in its see state. With both (the same round, two runs): all four
+  knights, then three, led through YELLOW into K; knights on the cyberdemon 204 and 508, it on them 1471 and 1403. On the
+  last build: MODE=4 172 and 1203, two knights in K; MODE=1 322 and 1171, two knights in K.
+
+**The model** (`tools/puzzle26.py`, as the build prints it):
+```
+MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the pen, 666, 667, the player's stretch), 171170 moves
+  finished from every state reached: True (32464 of 32464)
+  no YELLOW without the red card: True
+  no BLUE without the yellow card: True
+  no arena without the blue card: True
+  the end only with BLUE in the brass frame and 667: True (727 states the end is a move from)
+  free: RED's C before YELLOW's K: True (33911 states)
+  free: YELLOW's K before RED's C: True (33616 states)
+  free: the trap (red card) before the closet: True (36186 states)
+  free: the closet by GREEN before the trap: True (31463 states)
+  the shortest way through: 13 moves
+```
+
+**How it was made.** `tools/map_anydoor.py` (the level), `tools/classic.py` (`cut` takes a `stub`; `mapcheck` runs
+`thingcheck` and `itemcheck` on a joined level too), `tools/ajarmap.py` (`recess(..., stub=)`), `tools/build.py`
+(runs `puzzle26.check()`), `src/zscript/map26.zs` (the level's code and its tests), `enemies.zs` (the three rules),
+`ajar.zs` and `doomlab.zs` (MAP26 among the joined levels), `mapinfo.txt`, `tools/smoke_MAP26_{1,2,3,4,5,6,9}.cfg`.
+
+**The tests** (the player in god mode; all on the branch's last full build):
+| Run | Checks | What |
+|---|---|---|
+| MODE=1, the way through | 38 of 38, then `levelExited` | A: GREEN in frame 101, through it behind the closet's imps (0 of 3 aware, 98 to 106 degrees off their facing), killed from behind, the super shotgun; the red card springs the trap (2 of 2 closets open); J1; the hub; RED from N into E; through the box; the switch starts the crusher and raises the river (-568 to -512); back through RED: of the 67, 55 went into the box, 35 crushed (52% of the horde, 64% of those in the box; the first 387 tics after the switch), 13 came through RED (killed in the hub; the player held up by the crowd in the box was put at RED's far side by the test, 210 tics after the switch); the switch again stops the crusher; the yellow card; the wave (6 of 6 in the hub); W opens with the red card; YELLOW into frame 102: the fight across the door (knights on the cyberdemon 322, it on them 1171, two knights led into K); the blue card behind the cyberdemon; back through YELLOW; NW, BLUE; SE and the blue door; J2, the doorway into D; the last fight's music on the first step; 666 (mancubi killed by script: the walls down to 32), 667 (arachnotrons: the first step up 16); up the stair; BLUE in the brass frame; through it the level ends |
+| MODE=2, every gate both ways | 66 of 66 | each of the four doors hung in each of the eight gates (W and NW with their keys): through to its far side and back (64); from behind (the alcove side) a gate with a door hung is a plain door: S and SE walked through into the hub (`sFromBehind`, `seFromBehind`). Gate depths behind the face: N 152, NE 147.1, E 184, SE 656, S 1016, SW 147.1, W 144, NW 147.1; gate doors open 132; frames and far sides 128 wide (101 96 high, D's 120, the rest 128) |
+| MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
+| MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
+| MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
+| MODE=6, the music | 18 of 18 | the level's own on the first tic; Underhalls' in A, Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=9, views | 23 screenshots | below |
+
+**Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
+frame 101 empty (an Ajar frame, black leaves); Ajar's red door (DOORRED2); GREEN hung in 101 with the closet's bay
+through it; from the bay: an imp's back down the closet, a medkit; J1's room with its imps and the corridor to S; the
+hub from the south (N, the sky, NE, NW); N opened: RED leaning in its alcove; W shut between its red skull columns; RED
+hung in E: the box, the horde across the hall beyond it, a weapon on the box's floor; the box from RED's far side, the
+horde across the hall; the hall from the north-east; the pen and the horde from over the river (knights, demons,
+spectres); YELLOW hung in E: the cyberdemon in K facing it; K from YELLOW's far side, the niche with the blue card; SE's
+blue door; J2's room (a cacodemon, demons); D's block from the east (the doorway's far end, J2's room through it); from
+the north (frame 104, the mancubi's platforms, cacodemons); from the south (the stair, the brass frame at its top);
+frame 105 in the yard's north wall (an arachnotron in front of it); BLUE's room (BLUE's far side); J1 from S, looking
+south (its sergeants, the red door at the end). No missing texture and no hall of mirrors in any of them. View 2's
+caption said "GREEN leaning by it": GREEN is out of the picture, the caption now says so.
+
+**mapcheck, thingcheck, itemcheck** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP26`; the classic tools
+run on the joined level since this task): mapcheck 187 sectors, 379 things, 214 monsters, 2 secret sectors (id's), 19
+notes: 6 WALL, all id's things in A as id placed them; 13 SLOT, places where a 32 wide body stands and a 48 wide one
+does not: the corners of the hub's slanted alcoves (the tool says its slots are approximate there; MODE=2 walks every
+gate both ways) and id's own corners in A and C (none on a way the level needs). thingcheck 19, all id's: monsters of
+different skills on top of each other (MAP02's, MAP06's), MAP07's nine backpacks on one spot (own (64, -352)). itemcheck
+0. The 48 wide rule: every way of Ajar's is 128 wide (doors, frames, far sides, gates, J1, J2); the gap rule: Ajar added
+no level gap (the river, 56 down, is id's, and the switch raises it to the hall's floor).
+
+**Deviations from "as decided"** (small fits; the design itself is as given):
+- J1 leaves A through the entry hall's north-east wall (MAP02's lines 31, 33, 32) behind Ajar's own red door: id's red
+  door and what lay beyond it are cut away with the rooms.
+- GREEN's far side is in a bay of Ajar's east of the closet (the closet's north wall cannot take a 128 door: the water
+  ring's wall is 32 behind it); whoever comes through stands about 100 north-east of the imps, 98 to 102 degrees off
+  their facing: behind them.
+- The crusher's box is let down 128, to the hall's floor. In id's map it stands 128 over the hall, open on its south
+  and west; Doom's chase walks straight at the player, so the horde stood under that edge (measured): nothing followed
+  into the box. Level with the hall, the horde walks in.
+- The horde stands in the river as well as the pen (what stands in the river cannot climb out until the switch raises
+  it). On 4 to 5 only 4 more than on 3: the pen and the river hold 69 bodies whose boxes do not touch, the design's
+  1.3 would want 87.
+- The crusher's switch toggles (start, stop, start ...): the design's "until the switch is used again".
+- D's middle (id's sectors 1 to 3) is Ajar's block; J2 comes into D by a fixed doorway (151/251) in the block's east
+  face.
+- Every recess's stub is 80 deep, the brass frame's 24: a door lets a thing through only when the far end of its box
+  past the portal is in a sector, and a mancubus (radius 48) and an arachnotron (64) need 80.
+- Frame 101 is 96 high (the entry hall's wall).
+- A gate must be opened before a door is fetched through it (with a door in hand, USE at a shut gate hangs it there).
+- MODE=1 poses the player at RED's far side when the horde in the box has held him 70 tics (a player would fight his
+  way through).
+
+**Not played by hand.** Every fight ran in the tests, in god mode, monsters killed by script where the walk needs
+it; nobody has fought it. The supplies are placed, not counted by the budget tools.
+
+**MAP26 still owes** (also in "Owed", at the top): played by hand and the fights tuned; a known secret reached only
+by a door (idea 5); the level's secret way out; a key door of Doom's as a frame with a choice behind it (idea 4); the
+second version: size 250 to 300 and a look pass; the horde's 1.3 on skill 4 to 5; supplies by the budget tools.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 

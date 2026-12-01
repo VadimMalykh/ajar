@@ -714,10 +714,10 @@ map MAP24 "Left Hanging"
 // MAP25 (tools/map_opendoor.py, src/zscript/map25.zs; the leak: leak.zs, its graph and check tools/puzzle25.py).
 // The corridor runs into Doom II's Entryway at its north end: tools/classic.py joins the two in
 // build/ajar-classic.pk3, from the player's own doom2.wad; ajar.pk3 alone has a room of Doom's stone there instead.
-// Ajar's MAP25 hides Doom II's map of that name; its own next starts it again until there is a MAP26.
+// Ajar's MAP25 hides Doom II's map of that name; its next is MAP26 (Doom II's own MAP26 without the classic package).
 map MAP25 "Open Door Policy"
 {
-	next = "MAP25"
+	next = "MAP26"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -725,6 +725,24 @@ map MAP25 "Open Door Policy"
 	music = "AJM_DEAD"
 	PrecacheTextures = "BROWN1", "BROWN96", "BROWNGRN", "CEIL1_1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "CEIL5_2", "CEMENT2", "DOOR3", "DOORBLU", "DOORRED", "DOORTRAK", "DOORYEL", "FLAT1", "FLAT14", "FLAT20", "FLAT5_4", "FLOOR0_1", "FLOOR0_3", "FLOOR1_1", "FLOOR3_3", "FLOOR4_8", "FLOOR5_1", "FLOOR5_2", "GRAY1", "GRAY4", "GRNLITE1", "NUKAGE1", "NUKAGE2", "NUKAGE3", "STARGR1", "STARTAN2", "STARTAN3", "STONE2", "STONE3", "SUPPORT3", "TEKGREN2", "TEKWALL4", "TLITE6_4"
 	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarLeakHandler", "OpenDoorTest"
+}
+
+// MAP26 "Any Door Will Do" (tools/map_anydoor.py, src/zscript/map26.zs; its model tools/puzzle26.py): Underhalls,
+// Tricks and Traps' room of eight doors and its cyberdemon's room, The Crusher and Dead Simple, joined by Ajar's own
+// corridors, made at build time from the player's own doom2.wad into build/ajar-classic.pk3 only. Without that file
+// this entry names Doom II's own MAP26. Music by place (classic.zs): Ajar's places the level's own (AJM_ENGN), each
+// piece its map's, every change after a wait; from the first step into Dead Simple's arena the level's own everywhere.
+// map07special: Dead Simple's 666 and 667, as id made them, count the whole level's mancubi and arachnotrons.
+map MAP26 "Any Door Will Do"
+{
+	next = "MAP26"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	map07special
+	music = "AJM_ENGN"
+	EventHandlers = "AjarClassic", "Map26", "Map26Test"
 }
 
 // The leak lab (tools/map_leak.py, src/zscript/leak.zs): MAP=LEAK ./run.sh. NOW cut into regions; a region is Doom's
