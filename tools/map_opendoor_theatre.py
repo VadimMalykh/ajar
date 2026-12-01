@@ -1,4 +1,4 @@
-"""MAP25, second version: the theatre THEN, YELLOW and the machine hall's key (PLAN.md, "MAP25, second version, part
+"""MAP25, second version: the theatre THEN, YELLOW and the machine's second key (PLAN.md, "MAP25, second version, part
 A: YELLOW's trip to the theatre (2026-11-30)", "MAP25: the porter's door and the stage (2026-11-30)", "MAP25: the
 theatre without notices (2026-11-30)" and, what stands now, "MAP25: the field trials room and the crew's job
 (2026-11-30)"). tools/map_opendoor.py calls build(lv) once the Institute is laid.
@@ -8,7 +8,7 @@ line 1). THEN the trials room is where the jobs of that programme go out from: a
 one to each site of the town, only the theatre's switched on; door leaves waiting on a rack, a tag on each with its
 site's emblem; a table model of the town, the theatre's lamp lit. The theatre's job is half done: the fitting crew
 is out on it, in the theatre's lighting booth, where they have fitted frame 145 and left YELLOW leaning beside it,
-their coats, their flask, their toolbox and, on it, the machine hall's key (signed out from the porter's key board,
+their coats, their flask, their toolbox and, on it, the machine's second key (signed out from the porter's key board,
 whose empty hook carries a card with the theatre's masks). Nothing explains it, and nobody is there:
   * the Institute THEN: the porter's door, a service doorway in the lodge's east wall (PORTER_DOOR); behind it the
     turnstile, a 48 gap between two steel pedestals with brass rails to the walls on either side, the gap a squeeze
@@ -44,7 +44,7 @@ whose empty hook carries a card with the theatre's masks). Nothing explains it, 
     room's north wall, where MAP03 has frame 106; the booth's frame (line id 145, THEN only: no frame at its spot NOW,
     so a door hung there leaves no old door and joins no region), its surround fresh plaster and new timber, and
     YELLOW's far side in the gods (line id 204, THEN only); the crew's things in the booth (CREW): YELLOW leaning
-    beside its frame, the toolbox with the machine hall's key on it (HALL_KEY_AT, HALL_KEY_T), a flask and a mug,
+    beside its frame, the toolbox with the machine's second key on it (HALL_KEY_AT, HALL_KEY_T), a flask and a mug,
     tools by the frame, a dust sheet, two coats on hooks.
   * the booth's door to the gods does not open THEN, from either side: from inside USE says "Locked.", from the gods
     "Bolted on the far side." (AjarTheatre, src/zscript/theatre25.zs).
@@ -71,7 +71,7 @@ THEATRE_T = 20236                   # AjarTheatre (src/zscript/theatre25.zs): ar
 BOLT_TID = 946                      #   (from the gods), 2 the lock's (from inside)
 WATCH_TID = 947
 LOCK_TID = 948
-HALL_KEY_T = 20237                  # AjarHallKey (theatre25.zs): the machine hall's key
+HALL_KEY_T = 20237                  # AjarHallKey (theatre25.zs): the machine's second key
 PROP_T, LEAF_T, LAMP_T = 20238, 20239, 20240    # AjarTrialsProp, AjarTrialsLeaf (a wall sprite), AjarTrialsLamp (lit):
                                     # scenery only (theatre25.zs), args[0] the frame of sprite AJQT (PROPS)
 PROPS = dict(toolbox=0, flask=1, tools=2, sheet=3, trolley=4, bench=5, bus=6, lamp=7, lamp_lit=8,
@@ -119,7 +119,7 @@ PORTAL_A = ((-608, 576), (-544, 576))        # in the booth's north wall (out no
 YELLOW_AT = (-696, 536)             # YELLOW leans in the booth beside its frame (x -720, y 416..480), facing east
 BOOTH_DOOR = ((-464, 416), (-448, 416), (-448, 480), (-464, 480))   # MAP03's bolted leaf
 # the crew's job in the booth (MAP03's coordinates): what they left. The toolbox just east of portal A's line, the
-# machine hall's key on its lid (HALL_KEY_Z over the booth's floor: AjarHallKey has no gravity)
+# machine's second key on its lid (HALL_KEY_Z over the booth's floor: AjarHallKey has no gravity)
 CREW = [("toolbox", (-520, 400)), ("flask", (-548, 388)), ("tools", (-692, 392)), ("sheet", (-640, 346))]
 HALL_KEY_AT = (-520, 404)                    # on the lid, off portal A's line (x -576): not taken in passing
 HALL_KEY_Z = 12
@@ -384,7 +384,7 @@ def build(lv):
     ajarmap.recess(m, T((-256, 768)), T((-192, 768)), (0, 1), GODS, YELLOW_FAR, FRAMES["booth"], far_colour=YELLOW)
     ajarmap.door(m, YELLOW, *T(YELLOW_AT), angle=0)
     # the crew's job, half done: the frame's surround just fitted (fresh plaster, new timber), their things, the
-    # machine hall's key on the toolbox's lid
+    # machine's second key on the toolbox's lid
     for (p, q), tex in zip(FRAME_JAMBS, (TEX["fresh0"], TEX["fresh1"])):
         m.cut(T(p), T(q))
         m.line(T(p), T(q), mid=tex)
@@ -512,7 +512,7 @@ def measure(lv):
             + f"), portal A doorway {150 + LINE_A}/{250 + LINE_A} into the booth over a sill {SILL - GODS} high (one way), "
             f"portal B a line portal {250 + LINE_B} of the office room's alone onto the arrivals gate's mouth {GATE_ID} "
             f"(one way: a pane {GATE_DEEP} behind it); {len(LEAVES_ON_RACK)} leaves on the rack (scenery), the town model on its table; a squeeze at the "
-            f"turnstile; the booth's door shut for good; the machine hall's key on the crew's toolbox in the booth; "
+            f"turnstile; the booth's door shut for good; the machine's second key on the crew's toolbox in the booth; "
             f"nothing nailed up, no sign"]
 
 
