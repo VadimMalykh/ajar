@@ -629,8 +629,33 @@ class EightTest : EventHandler
 		}
 		return s;
 	}
+	// MAP02's skill 3 imps of the closet (things 25, 26, 27: facing 270, ambush), where they stand in the level
+	static const double IMPX[] = { 1392, 1424, 1472 };
+	void FreshImps(bool sense)
+	{
+		for (int k = 0; k < imps.Size(); k++) if (imps[k]) { imps[k].ClearCounters(); imps[k].Destroy(); }
+		imps.Clear();
+		for (int k = 0; k < 3; k++)
+		{
+			Actor a = Actor.Spawn("DoomImp", (UX + IMPX[k], 944, 8));
+			a.angle = 270;
+			a.bAmbush = true;
+			imps.Push(a);
+		}
+		noSense = !sense;
+		firstSeen = 0;
+	}
+	bool noSense;
+	// AjarSense is given in WorldThingSpawned, after the spawn: taken away every tic
+	void StripSense()
+	{
+		if (!noSense) return;
+		for (int k = 0; k < imps.Size(); k++) if (imps[k]) { let si = imps[k].FindInventory("AjarSense"); if (si) si.Destroy(); }
+	}
+	int nearAt;
 	void Closet(Actor mo)
 	{
+		StripSense();
 		if (At())
 		{
 			let ti = ThinkerIterator.Create("Actor");
@@ -641,36 +666,56 @@ class EightTest : EventHandler
 				if (PieceOf(a) == 3 && a.pos.y > 900) imps.Push(a);
 				else { Info("other monster " .. Where(a)); a.ClearCounters(); a.Destroy(); }
 			}
+			Info(String.Format("%d imps in the closet; its door %.1f open;%s", imps.Size(), Opening(Tagged(30001)), ImpsSeen(mo)));
 			HangIn(blue, E, mo);
-			Info(String.Format("%d imps in the closet; its door %.1f open", imps.Size(), Opening(Tagged(30001))));
 		}
-		if (At()) Into(mo, E);
-		if (Seg(30) && tt == 29)
+		// A: Ajar's rule as it is: the player stands in the hub 160 in front of E, BLUE hung there (the closet's north
+		// wall, behind the imps)
+		if (At()) PoseAt(mo, E, 160);
+		if (Seg(70))
 		{
-			Keys();
-			Check("intoTheClosetBehindThem", CameOut(mo, FBLUE, 3), OutAt(mo, FBLUE));
-			Info("as he comes in:" .. ImpsSeen(mo));
+			if (!firstSeen && Aware())
+			{
+				firstSeen = tic;
+				Vector2 img = AjarSight.ImageThrough(L(FBLUE), L(E), mo.pos.xy);
+				double d = 1e9;
+				for (int k = 0; k < imps.Size(); k++) d = min(d, (imps[k].pos.xy - img).Length());
+				Info(String.Format("an imp is aware %d tics after the player stood in front of E, %.0f from the nearest through the door;%s", tt, d, ImpsSeen(mo)));
+			}
+			if (tt == 69) Check("doorSightWakesThemFromTheHub", firstSeen > 0, String.Format("%d of %d aware; the first after %d tics", Aware(), imps.Size(), firstSeen ? firstSeen - (tic - 69) : -1));
 		}
-		// quiet, behind them, more than 64 off
+		// B: Doom's own look alone (the imps without AjarSense, Ajar's door sight): fresh imps, the player walks in
+		// through BLUE and stops 24 inside the closet's north wall, behind them and more than 64 from each
+		if (At()) { FreshImps(false); Into(mo, E); }
+		if (Seg(40))
+		{
+			if (PieceOf(mo) == 3 && -Past(FBLUE, mo.pos.xy) >= 24 && fwd) { Keys(); mo.vel = (0, 0, 0); }
+			if (!firstSeen && Aware()) { firstSeen = tic; Info(String.Format("an imp is aware as he comes in, after %d tics;%s", tt, ImpsSeen(mo))); }
+			if (tt == 39) { Keys(); Check("inTheClosetBehindThem", PieceOf(mo) == 3, OutAt(mo, FBLUE)); Info("as he stands:" .. ImpsSeen(mo)); }
+		}
 		if (Seg(175))
 		{
-			if (!firstSeen && Aware()) { firstSeen = tic; Info(String.Format("an imp is aware after %d tics", tt)); }
+			if (!firstSeen && Aware()) { firstSeen = tic; Info(String.Format("an imp is aware after %d quiet tics", tt)); }
 			if (tt == 174) Check("unawareWhileQuietBehindThem", Aware() == 0, String.Format("%d aware after 175 quiet tics:%s", Aware(), ImpsSeen(mo)));
 		}
-		// a step nearer: within 64 of the nearest, behind it
+		// a step nearer: 48 behind the nearest (within 64, Doom's MELEERANGE, in which a monster sees behind it)
 		if (At())
 		{
 			Actor a = null;
 			double best = 1e9;
 			for (int k = 0; k < imps.Size(); k++) if (imps[k] && (imps[k].pos.xy - mo.pos.xy).Length() < best) { best = (imps[k].pos.xy - mo.pos.xy).Length(); a = imps[k]; }
-			if (a) Pose(mo, a.pos.x + 48, a.pos.y + 24, 270);
+			if (a) Pose(mo, a.pos.x + 24, a.pos.y + 32, 270);
 			Info("a step nearer:" .. ImpsSeen(mo));
 		}
-		if (Seg(35) && tt == 34) Info(String.Format("within 64, behind: %d aware after 35 tics;%s", Aware(), ImpsSeen(mo)));
-		if (At()) { PoseAt(mo, FBLUE, 40, false); }
-		if (Seg(20)) {}
-		// noise: a shot
-		if (At()) { mo.A_AlertMonsters(); Info("noise (A_AlertMonsters) in the closet"); }
+		if (Seg(35))
+		{
+			if (!nearAt && Aware()) { nearAt = tic; Info(String.Format("within 64, behind: aware after %d tics;%s", tt, ImpsSeen(mo))); }
+			if (tt == 34) Check("seenWithin64Behind", Aware() > 0, String.Format("%d aware after 35 tics;%s", Aware(), ImpsSeen(mo)));
+		}
+		// noise: fresh imps again, the player back 24 inside the wall, a shot's noise (P_NoiseAlert)
+		if (At()) { FreshImps(false); PoseAt(mo, FBLUE, 24, false); }
+		if (Seg(35) && tt == 34) Info(String.Format("before the noise: %d aware", Aware()));
+		if (At()) { mo.SoundAlert(mo); Info("noise (SoundAlert) in the closet"); }
 		if (Seg(35) && tt == 34) Check("noiseWakesThem", Aware() == imps.Size(), String.Format("%d of %d aware after the noise;%s", Aware(), imps.Size(), ImpsSeen(mo)));
 		// killed there; the trap's line then opens an empty closet
 		if (At())
