@@ -5,12 +5,12 @@ decided (2026-12-01)", "MAP34 "Borrowed Time": the first playable version" and
 "MAP34 "Borrowed Time": the second version". Puzzle rooms in a row, no monsters,
 on the paradox lab's rules (src/zscript/pdox.zs; the lab is tools/map_pdox.py,
 whose two rooms are rooms 2 and 4 here, built by its own functions). The level's
-tests: src/zscript/map34.zs (MAP=MAP34 MODE=1, 3..7 tools/smoke.sh). THEN is NOW +
+tests: src/zscript/map34.zs (MAP=MAP34 MODE=1, 3..8 tools/smoke.sh). THEN is NOW +
 (0, 8192) (twice the lab's: the rooms lie in a row from y 0 to 5184).
 
 There is no room 1 any more (the second version cut "Shoot the past": a shot that
 opens a doorway had nothing of time in it). Rooms and fights keep their numbers,
-2 to 5. The player starts in room 2 where the lab's start is; no weapon lies in
+2 to 6. The player starts in room 2 where the lab's start is; no weapon lies in
 the level.
 
 Rooms 2 and 3 are one hall at two ages (map_pdox.dress, aged_bridge_room): THEN
@@ -54,7 +54,15 @@ ledge inside the room and walks back out of it (which would end the room).
    exit behind it. Each plate stands on a band of its gate's colour, and the
    gate is lit in the same. Beside each gate, north of it, a window (seen through,
    never walked): from the far hall one sees into the middle room, and along y
-   3840 through both into the near side.
+   3840 through both into the near side. Behind W5 a passage (128 wide, floor
+   -192) round the far hall's north-east corner, east under room 6's box and back
+   north to the drop into room 6 (NOW lies under y 6144 and room 6 is come into
+   from the south, so it turns back: about 1700 long).
+6. The found door (fight 6; floor -256): the found door lab's room
+   (map_found.found_room) at (3520, 4928); the fixed clocked doorway 104 (124
+   THEN, the clocked door number 3), F 105 (125 THEN; the found door is GREEN),
+   the shutter S tag 631, the way on W tag 632. Old doors are on (Times(old=True))
+   for it; no colour door hangs anywhere else. Behind W the passage on.
 The gates' colours (user_colour on their things) are their marks on the go bar.
 """
 import ajarmap
@@ -70,7 +78,7 @@ m = Map()
 m.align |= gfx_institute.ALIGNED            # MAP11's walls (rooms 2 and 3) are laid by where they are
 OFF = 8192
 AT = (64, 2048)                     # the AjarThen thing: THEN is past y 2048 + OFF / 2 = 6144
-t = Times(m, off=(0, OFF), at=AT)
+t = Times(m, off=(0, OFF), at=AT, old=True)     # old doors on (then.zs): room 6's found door (no colour door elsewhere)
 RUN = 16                            # running, a tic (PLAN.md: "Running (16 a tic)")
 SEC = 35
 START = (256, 64)                   # the lab's own start, on room 2's near side
@@ -325,12 +333,36 @@ for p, g in ((P1, (1928, YM)), (P2, (2456, YM))):
     assert dist(p, g) >= 256, "a plate is too near its gate"
     assert abs(p[1] - YM) >= 64, "a plate stands on the way from C2 to the time door"
     assert F5[0] + 40 <= p[0] - 28 and p[0] + 28 <= F5[2] and F5[1] + 40 <= p[1] - 28 and p[1] + 28 <= F5[3] - 40
-# the exit, behind W5
-m.sector(rect(2560, 4992, 2688, 5120), floor=Z5, ceil=Z5 + 160, light=200, color=OUT)
-m.sector(rect(2560, 5120, 2688, 5184), floor=Z5, ceil=Z5 + 160, light=230, color=OUT, ftex="AJTRIMF")
-m.line((2560, 5120), (2688, 5120), special=243, playercross=True)
-m.line((2560, 5184), (2688, 5184), mid="AJEXIT", exact=True)
+# behind W5: a passage round the far hall's north-east corner and under room 6's box, to the drop into room 6
+# (NOW lies under y 6144: room 6's A is come into from the south, so the passage turns back south first)
+PASS6 = [(2560, 4992, 2688, 5120), (2688, 4992, 2992, 5120), (2864, 4672, 2992, 4992), (2992, 4672, 3840, 4800),
+         (3712, 4800, 3840, 4928)]
+for box in PASS6:
+    m.sector(rect(*box), floor=Z5, ceil=Z5 + 160, light=200, color=OUT)
 assert Z4 - Z5 >= 48 and 1600 - 1376 >= 64
+assert PASS6[2][0] > ZONES5[2][2], "the passage lies in room 5's zone"
+
+# === room 6: the found door (the found door lab's room, map_found.found_room; fight 6; floor -256) ============
+X6, Y6, Z6 = 3520, 4928, Z5 - 64
+CLOCK6, F6, S6, W6 = 104, 105, 631, 632            # the fixed clocked doorway (124 THEN), F (125), S's and W's tags
+
+
+def beyond6(m):
+    """Behind room 6's way on W: a passage north, and (for now) the exit."""
+    m.sector(rect(X6 + 192, Y6 + 1056, X6 + 320, Y6 + 1152), floor=Z6, ceil=Z6 + 128, light=200, color=OUT)
+    m.sector(rect(X6 + 192, Y6 + 1152, X6 + 320, Y6 + 1208), floor=Z6, ceil=Z6 + 128, light=230, color=OUT,
+             ftex="AJTRIMF")
+    m.line((X6 + 192, Y6 + 1152), (X6 + 320, Y6 + 1152), special=243, playercross=True)
+    m.line((X6 + 192, Y6 + 1208), (X6 + 320, Y6 + 1208), mid="AJEXIT", exact=True)
+
+
+import map_found
+R6 = map_found.found_room(m, t, 6, at=(X6, Y6), z=Z6, clock=CLOCK6, frame=F6, n=3, s_tag=S6, w_tag=W6, zone_y=16,
+                          start=None, beyond=beyond6, name="MAP34 room 6")
+assert PASS6[-1][3] == Y6 and (PASS6[-1][0], PASS6[-1][2]) == (X6 + 192, X6 + 320), "the drop into room 6's A"
+assert Z5 - Z6 >= 48 and R6["zones"][0][1] == Y6 + 16, "room 6's zone begins 16 past the drop"
+for box in PASS6:
+    assert box[2] <= X6 - 464 or box[3] <= R6["zones"][0][1] - 16 or box[1] >= Y6 + 416, "the passage runs into room 6"
 
 import ajarthen
 assert not ajarthen.check_ids(m), ajarthen.check_ids(m)

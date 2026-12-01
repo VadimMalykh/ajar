@@ -19,7 +19,11 @@
 //     (go 1 tries C1's window, through C1 after 0:10, tries C2's window while it waits
 //     in the middle room, through C2, out by the time door; go 2 holds C1's plate,
 //     runs to C2's and holds it, the marks go out as each is paid, and it leaves by
-//     the way on), the level left.
+//     the way on), the passage round to room 6, room 6 in two goes by the found door
+//     lab's order one (go 1 through D into X, on P; go 2 waits until its earlier self
+//     has gone through, takes D, carries it THEN through the clocked doorway, hangs it
+//     in F THEN, finds the old door rusted NOW, goes through S while the earlier self
+//     holds it, W opens), the level left.
 //  4  room 3: go 1 crosses bridge 1 late; go 2 throws the lever before it has: the
 //     universe ends when go 1's self reaches bridge 1.
 //  5  room 3: one body alone: over bridge 1, the lever, back over bridge 2 to
@@ -30,6 +34,9 @@
 //  7  room 3 THEN: go 1 waits on bridge 1 THEN; go 2 throws the lever while it is
 //     there: the bridge THEN goes down under the earlier self, and the universe
 //     ends where that self is, THEN.
+//  8  room 6, the wall (the found door lab's MODE 5): go 1 waits, then goes through D
+//     into X; go 2 takes D before that and carries it off: the universe ends at the
+//     tic go 1's self passes the empty frame.
 // THEN is NOW + (0, 8192). Room 2 (floor 0): the lab's room 1 at (0, 0): N y 0..512,
 // P x 192..320 over the trench y 512..832, F to 1152, G x 224..288 at y 1152..1168,
 // the passage to 1296 (THEN to 1280); the doorway 102 (122 THEN) in N's east wall at
@@ -46,8 +53,12 @@
 // -192): the near side x 1600..1920, C1 (611) at x 1920..1936, the middle to 2448,
 // C2 (612) to 2464, the windows beside them at y 3800..3880, the far side x
 // 2464..2784, y 2544..4976, the time door at (2784, 3760), C1's plate (2744, 2640),
-// C2's (2744, 4880), the way on (613) at y 4976..4992, x 2592..2656; the exit at y
-// 5120.
+// C2's (2744, 4880), the way on (613) at y 4976..4992, x 2592..2656; behind it the
+// passage (x 2560..2688 north to 5120, east to 2992, south to 4672, east to 3840,
+// north to the drop at y 4928). Room 6 (floor -256): the found door lab's room at
+// (3520, 4928): A y 4928..5440, B to 5968, W (632) at y 5968..5984, x 3744..3808, X
+// x 4288..4672, y 4928..5376 with P at (4616, 5152), F (105) in A's west wall at y
+// 5312..5376, the clocked doorway (104) in A's east wall at y 5120..5184, S (631).
 
 class Map34Test : EventHandler
 {
@@ -64,6 +75,13 @@ class Map34Test : EventHandler
 	const SEIZED3 = 6032;
 	const COL1 = 0x90B0FF;      // C1's colour (room 4's gate too), C2's
 	const COL2 = 0xFFB070;
+	// room 6, the found door (the found door lab's room, map_found.found_room, at (X6, Y6), floor -256; fight 6)
+	const X6 = 3520;
+	const Y6 = 4928;
+	const CLOCK6 = 104;         // the fixed clocked doorway (124 THEN)
+	const F6 = 105;             // F, the frame the found door hangs in (125 THEN)
+	const S6TAG = 631;             // the shutter S's tag, the way on W's
+	const W6TAG = 632;
 	int tic, checks, fails, step, stage;
 	AjarTimeHandler th;
 	AjarThenHandler tn;
@@ -77,6 +95,13 @@ class Map34Test : EventHandler
 	int legKey, legNow, legAt;
 	bool seen, paid1, paid2, selfThrough, mark1Lit, mark2Lit;
 	int pdxSeen, pdxAt, doneAt, refusalsAt, owedAt, shimmersAt;
+	// room 6
+	AjarFoundDoor fd;
+	AjarShutter shut6;
+	AjarFoundWay way6;
+	AjarPlate plate6;
+	int inX1, onP1;
+	bool shut6Before, carried6Then, left6;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 
@@ -196,7 +221,7 @@ class Map34Test : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "MAP34")) return;
-		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP34" && th && th.won.Find(5) < th.won.Size() && stage == 2);
+		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP34" && th && th.won.Find(5) < th.won.Size() && th.won.Find(6) < th.won.Size() && stage == 3);
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}
@@ -214,6 +239,17 @@ class Map34Test : EventHandler
 		if (!c2) c2 = tn.FindCause(31);
 		if (!c3) c3 = tn.FindCause(32);
 		if (!g4) { g4 = Gate(601); g51 = Gate(611); g52 = Gate(612); w4 = Way(602); w5 = Way(613); }
+		if (!fd)
+		{
+			fd = AjarFoundDoor.Of(W6TAG);
+			if (fd) { fd.Know(); way6 = fd.Way(); }
+			let it = ThinkerIterator.Create("AjarShutter");
+			AjarShutter a;
+			while (a = AjarShutter(it.Next())) if (a.args[0] == S6TAG) shut6 = a;
+			let pi = ThinkerIterator.Create("AjarPlate");
+			AjarPlate pl;
+			while (pl = AjarPlate(pi.Next())) if (pl.args[1] == S6TAG) plate6 = pl;
+		}
 		int t = tic++;
 		if (!th.paradox) mo.player.cheats |= CF_GODMODE;
 		if (t % 35 == 0)
@@ -228,6 +264,7 @@ class Map34Test : EventHandler
 		else if (mode == 5) Alone(mo, t);
 		else if (mode == 6) Rushed(mo, t);
 		else if (mode == 7) ThenUnder(mo, t);
+		else if (mode == 8) Wall6(mo, t);
 	}
 
 	// ======================================================================================
@@ -567,7 +604,208 @@ class Map34Test : EventHandler
 			stage = 2;
 			Check("room5OverByTheWayOn", th.won.Find(5) < th.won.Size() && !th.goes && !th.paradox);
 		}
-		if (stage == 2) To(mo, (2624, 5160));
+		// the passage round to room 6, and the drop into its near side
+		if (r == 0 && stage == 2)
+		{
+			Leg2(mo, 0, 100, (2624, 5056));
+			Leg2(mo, 1, 100, (2928, 5056));
+			Leg2(mo, 2, 100, (2928, 4736));
+			Leg2(mo, 3, 100, (3776, 4736));
+			if (Leg(4, 100)) To(mo, (3776, 5000));
+		}
+		if (r == 6 && stage == 2) stage = 4;
+		if (r == 6) Walk6(mo, t);
+		if (!th.goes && stage == 4 && !left6 && mo.pos.x > X6 && mo.pos.y > Y6 + 1090)
+		{
+			left6 = true;
+			stage = 3;
+			Check("room6LeftByW", th.won.Find(6) < th.won.Size() && fd.WayOpen(way6) && !th.paradox && !fd.walls);
+		}
+		if (stage == 3) To(mo, (X6 + 256, Y6 + 1250));
+	}
+
+	// ======================================================================================
+	// Room 6, the found door (the found door lab's room: foundtest.zs, its order one), at (X6, Y6)
+	Vector2 P6(double x, double y) { return (X6 + x, Y6 + y); }
+	Vector2 T6(double x, double y) { return (X6 + x, Y6 + OFF + y); }
+	AjarDoor D6() { return fd.door; }
+	AjarFrame FNow() { return fd.fNow; }
+	AjarFrame FThen() { return fd.fThen; }
+	bool InX(Actor a) { return a && a.pos.x > X6 + 680; }
+	int OldCount()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next())) if (d.IsOld()) n++;
+		return n;
+	}
+	bool AsFound() { return fd.asFound && D6().frame == FNow() && D6().sprite == Actor.GetSpriteIndex('AJQ3') && !D6().IsOld() && !D6().bInvisible; }
+	bool HungThen()
+	{
+		AjarDoor o = FNow().door;
+		return D6().frame == FThen() && fd.Kept() && fd.OldNow() && o.args[0] == fd.farNow && D6().args[0] == fd.farThen && o.oldYears == 40
+			&& h.FindLine(fd.farNow) && !(h.FindLine(fd.farNow).flags & Line.ML_BLOCKING);
+	}
+	void Stand(Actor mo) { mo.vel.xy = (0, 0); }
+	bool IntoX(Actor mo) { if (InX(mo)) { Stand(mo); return true; } To(mo, P6(-60, 416)); return false; }
+	bool ToThen6(Actor mo) { if (InThen(mo)) { Stand(mo); return true; } To(mo, P6(600, 224)); return false; }
+	bool ToNow6(Actor mo) { if (!InThen(mo)) { Stand(mo); return true; } To(mo, T6(600, 224)); return false; }
+
+	// go 1 of order one: through D into X, on P until `till`, out by X's time door (`wait`: stands until then)
+	void Go1Of6(PlayerPawn mo, int key, int wait, int till)
+	{
+		int o = th.ot;
+		if (Leg(0, key) && o >= wait && To(mo, P6(40, 416))) Next();
+		if (Leg(1, key) && IntoX(mo)) { inX1 = o; Info(String.Format("room 6 go 1 into X at ot %d", o)); Next(); }
+		if (Leg(2, key) && To(mo, P6(1096, 224))) { onP1 = o; Next(); }
+		if (Leg(3, key) && Since() == 15)
+		{
+			Check("r6go1OnPHoldsS", plate6.pressed && shut6.IsOpen() && !th.paradox, String.Format("ot %d S %.2f", o, shut6.Opened()));
+			Next();
+		}
+		if (Leg(4, key) && o >= till) Next();
+		Leg2(mo, 5, key, P6(960, 400));
+		if (Leg(6, key)) To(mo, P6(960, 540));       // into X's time door: the box, a new go
+	}
+
+	// a later go out of the box into A (by time door 1), when `ready`
+	void OutOfBox6(PlayerPawn mo, int key, int n, bool ready)
+	{
+		if (th.ot == 3) Go(mo, X6 - 240, Y6 + 256, 0);
+		if (Leg(n, key) && ready && th.ot > 3 && To(mo, P6(60, 256))) Next();
+	}
+
+	// MODE 3's room 6: the lab's order one. Go 1 through D into X, on P a long while, out by X's time door. Go 2
+	// waits until the earlier self has gone through D; takes D (its line), carries it THEN through the clocked
+	// doorway, hangs it in F THEN (its line; the old door in F NOW), back; through S while the earlier self
+	// stands on P; W opens; out.
+	void Walk6(PlayerPawn mo, int t)
+	{
+		int g = GoNum(), o = th.ot, key = 60 + g;
+		if (g == 1)
+		{
+			if (o == 3)
+				Check("room6Begun", th.goes && th.fight == 6 && Nailed(CLOCK6, CLOCK6 + 20) && AsFound() && !FThen().door && !OldCount() && shut6.IsShut()
+					&& way6.IsShut() && !fd.Kept() && th.pdxClock && mo.pos.z < -192,
+					String.Format("D %d asFound %d at (%d,%d,%d)", D6().frame ? D6().frame.args[0] : 0, fd.asFound, mo.pos.x, mo.pos.y, mo.pos.z));
+			Go1Of6(mo, key, 0, 600);
+		}
+		if (g == 2)
+		{
+			AjarGhost e = Self(0);
+			if (o == 2)
+			{
+				Check("r6doorsAsFoundAtGo2", D6().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && th.at == 1 && th.GhostsHere() == 1
+					&& shut6.IsShut() && way6.IsShut() && !h.carried);
+				shut6Before = true;
+			}
+			if (o == 4) Check("r6foundLookAgain", AsFound());
+			if (o == inX1 + 2) Check("r6selfThroughDNoWall", e && InX(e) && !th.paradox && !fd.walls, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
+			if (shut6Before && !fd.Kept() && !way6.IsShut()) shut6Before = false;
+			OutOfBox6(mo, key, 0, e && InX(e));
+			Leg2(mo, 1, key, P6(40, 416));
+			if (Leg(2, key))
+			{
+				mo.angle = 180;
+				PressUse(mo);
+				Next();
+			}
+			if (Leg(3, key) && Since() == 2)
+			{
+				Check("r6takenAsAnyDoor", h.carried == D6() && !D6().frame && !FNow().door && fd.takenSays == 1
+					&& Said() == "This door was found hanging.\nNobody has hung it yet.", String.Format("said \"%s\"", Said()));
+				Next();
+			}
+			Leg2(mo, 4, key, P6(440, 224));
+			if (Leg(5, key) && ToThen6(mo)) { carried6Then = h.carried == D6(); Next(); }
+			Leg2(mo, 6, key, T6(40, 416));
+			if (Leg(7, key))
+			{
+				Check("r6wShutUntilTheHang", shut6Before && way6.IsShut() && !fd.Kept());
+				mo.angle = 180;
+				PressUse(mo);
+				Next();
+			}
+			if (Leg(8, key) && Since() == 2)
+			{
+				Check("r6carriedThroughTheDoorway", carried6Then && InThen(mo));
+				Check("r6hungThenOldDoorNow", HungThen() && !h.carried && fd.hungSays == 1
+					&& Said() == "Forty years on it still hangs there: the door you found.", String.Format("said \"%s\"", Said()));
+				Next();
+			}
+			Leg2(mo, 9, key, T6(440, 224));
+			if (Leg(10, key) && ToNow6(mo)) Next();
+			Leg2(mo, 11, key, P6(40, 416));
+			if (Leg(12, key))
+			{
+				mo.angle = 180;
+				PressUse(mo);
+				Next();
+			}
+			if (Leg(13, key) && Since() == 2)
+			{
+				Check("r6oldDoorRusted", Said() == "Rusted to its frame." && !h.carried && fd.OldNow() && D6().frame == FThen(), String.Format("said \"%s\"", Said()));
+				Next();
+			}
+			Leg2(mo, 14, key, P6(256, 470));
+			if (Leg(15, key))
+			{
+				Check("r6sHeldByTheEarlierSelf", shut6.IsOpen() && plate6.pressed && e && InX(e) && !plate6.On(mo), String.Format("ot %d", o));
+				Next();
+			}
+			Leg2(mo, 16, key, P6(256, 700));
+			Leg2(mo, 17, key, P6(256, 990));
+			if (Leg(18, key) && Since() == 20)
+			{
+				Check("r6wayOpensWhenKept", way6.IsOpen() && fd.Kept() && !fd.waySays && !th.paradox && !fd.walls, String.Format("W %.2f", way6.Opened()));
+				Next();
+			}
+			if (Leg(19, key)) To(mo, P6(256, 1400));
+		}
+	}
+
+	// ======================================================================================
+	// MODE 8: room 6, the wall (the lab's MODE 5). Go 1 waits, then walks through D into X. Go 2 takes D first and
+	// carries it off: the universe ends at the tic the self passes F, as in the lab.
+	void Wall6(PlayerPawn mo, int t)
+	{
+		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
+		if (t == 3) Go(mo, X6 + 256, Y6 + 64, 90);
+		if (th.paradox)
+		{
+			Stand(mo);
+			if (t == pdxSeen + 5)
+			{
+				Check("r6selfThroughAnEmptyFrameEndsIt", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && fd.walls == 1 && fd.wallGo == 1
+					&& abs(fd.wallAt - inX1) <= 1 && pdxAt == fd.wallAt + 1 && mo.health <= 0 && h.carried == D6() && !FNow().door
+					&& th.paradoxWhy == "You changed the past, and your earlier self walked through a door\nthat was not there. This timeline cannot be."
+					&& th.paradoxAt.x > X6 + 680 && th.fight == 6,
+					String.Format("wall at ot %d (go 1 into X at %d), ended at %d, at (%d,%d)", fd.wallAt, inX1, pdxAt, th.paradoxAt.x, th.paradoxAt.y));
+				Sum();
+			}
+			return;
+		}
+		if (r != 6) return;
+		if (g == 1)
+		{
+			if (o == 3) Check("room6BegunForTheWall", th.fight == 6 && AsFound() && shut6.IsShut() && way6.IsShut());
+			Go1Of6(mo, key, 100, 400);
+		}
+		if (g == 2)
+		{
+			AjarGhost e = Self(0);
+			OutOfBox6(mo, key, 0, true);
+			Leg2(mo, 1, key, P6(40, 416));
+			if (Leg(2, key)) { mo.angle = 180; PressUse(mo); Next(); }
+			if (Leg(3, key) && Since() == 2)
+			{
+				Check("r6takenBeforeTheSelfCame", h.carried == D6() && !FNow().door && e && !InX(e) && o < inX1 - 30, String.Format("ot %d, the self into X at %d", o, inX1));
+				Next();
+			}
+			Leg2(mo, 4, key, P6(440, 470));
+			if (o == inX1 + 20) { Check("r6selfThroughAnEmptyFrameEndsIt", false, "no end"); Sum(); }
+		}
 	}
 
 	// ======================================================================================
