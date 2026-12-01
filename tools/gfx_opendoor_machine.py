@@ -98,6 +98,6 @@ def make(out):
     # MAP21's"): its signs, the notice by the turnstile, the shut doors, drawn as MAP21's are, in MAP25's own names
     for nm, (n, part, words, sh, w, head) in MM.SIGNS.items():
         out[f"textures/{nm}.png"] = GI.sign(n, part, words, sh, w, head).png()
-    out[f"textures/{MM.POST_NOTICE}.png"] = LR.notice("AR", 2, 8).png()
+    out[f"textures/{MM.POST_NOTICE}.png"] = LR.notice("AR", 2, 8, words=LR.TODAY).png()     # (the day: as the hall's)
     for sh, nm in MM.FACES.items():
         out[f"textures/{nm}.png"] = GI.face(2, "CO", sh, "").png()

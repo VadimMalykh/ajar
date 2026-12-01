@@ -1269,6 +1269,30 @@ def machine_lines(n_old):
             f"the strongroom or BLUE's closet without their keys)"]
 
 
+def post_lines():
+    """MAP21's security post THEN with the corridor's first stretch (T_MH_CL; PLAN.md "MAP25: the machine hall's
+    surroundings as MAP21's"): walked to from the machine hall THEN alone, both ways; no frame, far side, key or door
+    there, so over every place the clocked door and BLUE can be, every key, the leak at its least and its most, the
+    only links that touch it are the hall's doorway's. (check_states asserts it reached in every state: THEN_PLACES.)"""
+    assert "T_MH_CL" in THEN_PLACES and "MH_CL" in POCKET
+    assert "MH_CL" not in set(FRAME_PLACE.values()) | set(FAR_PLACE.values()) | {p for _, p in KEYS.values()}
+    n = 0
+    for b in every_door_place(BLUE):
+        for c in every_door_place(CLOCKED):
+            if c[0] == "now" and b[0] in ("now", "then") and b[1] == c[1]:
+                continue
+            s = State(doors={CLOCKED: c, BLUE: b}, keys=KEYS)
+            for tk in (sum(1 << r for r in SOURCES), (1 << 31) - 2):
+                links = walks_now(tk, s.keys) + walks_then() + door_links(s.doors)
+                touch = {(p, q) for p, q in links if "T_MH_CL" in (p, q)}
+                assert touch == {("T_MH", "T_MH_CL"), ("T_MH_CL", "T_MH")}, f"BLUE {b} the clocked door {c}: {touch}"
+                n += 1
+    return [f"MAP21's security post THEN (with the corridor's first stretch to its grille; NOW BLUE's place, the post "
+            f"ruined, in the pocket): reached in every state of the check, on foot from the machine hall THEN only and "
+            f"back; in {n} configurations (the clocked door and BLUE in every place, every key, the leak at its least "
+            f"and its most) no other link touches it: no frame, far side, key or door there"]
+
+
 def check(say=lambda s: None):
     """The build's check (tools/map_opendoor.py runs it): lines to print. Stops the build if anything fails."""
     s, lines = steps(say)
@@ -1286,6 +1310,7 @@ def check(say=lambda s: None):
     out += ["    " + line for line in theatre_check()]
     out += ["    " + line for line in machine_lines(n)]
     out += ["    " + line for line in pocket_lines()]
+    out += ["    " + line for line in post_lines()]
     out += ["    " + line for line in joined_lines()]
     return out
 

@@ -28566,3 +28566,63 @@ ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED
   the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
 
 **Not played by hand.** MAP25: nothing owed by this task.
+
+## MAP25: the machine hall's surroundings as MAP21's (2026-12-01)
+
+Task `map25-like-21` (Claude on Opus, a worker of the Fable session). **Why.** MAP21 "In the Long Run" and MAP25
+"Open Door Policy" both hold the Institute's machine hall (MAP25's is MAP21's plan placed at O = (640, 1408) NOW, 1024
+by 768; THEN = NOW + (6144, 0)). Vadim played both: "why all building is so different in map21? It's the same place".
+Decided ("Let's do what's easier", then "Yes, go this way"): round the hall MAP25 is made like MAP21, with the parts
+not played shut; MAP21 gets only a shut door pointing at MAP25's side.
+
+**Shared, not copied.** `tools/post21.py` holds MAP21's plan of the security post (the vestibule), the corridor's first
+stretch (MAP21's pocket THEN) and the brass shutter in the hall's north wall, and the pieces that lay them THEN (the
+post's floor with the porter's desk and the turnstile's step; the glazed pass office with PASSES over it; the goods
+edge; the turnstile's squeeze; the stretch; the corridor at night beyond the grille; the grille; NO DOORS BEYOND THIS
+POINT; the shutter), in MAP21's numbers at a `Spot` (a map's point for MAP21's (0, 0) and its floor for MAP21's 0).
+`tools/map_longrun.py` calls them in the order it always laid them; `tools/map_opendoor_machine.py` (`surroundings`)
+calls them at O, floor 56. The words over ways are each map's own (`sign`): MAP21 numbers its signs with MAP11's
+(`map_institute1.SIGNS`), MAP25 names its own (`AJMHS0`, `AJMHS1`), since `tools/classic.py` builds MAP25 alone.
+MAP21's map is the same: its TEXTMAP (made as the build makes it, every earlier map first) is byte for byte the
+same as before with the west doors (below) left out; with them, the only lines that differ are those of the west
+wall at y 352..416 (both times) and the doors' recess.
+
+**MAP25 THEN** (the experiment's day):
+- The hall's east doorway (local y 352..416, 16 deep, MAP21's) is open into the security post (1040..1296, 224..544
+  local; x 7824..8080, y 1632..1952): the porter's desk with a small piece of apparatus on it, the pass office (glazed,
+  shut: nothing inside, no far side, no secret), the pass and key board behind the desk (`AJUPB1`, MAP21's), the notice
+  by the turnstile (`AJMHNA2`: MAP21's notice on that wall, its day TODAY as the hall's, where MAP21's says TOMORROW),
+  the turnstile (a squeeze: empty hands, both ways) on its step, the goods edge.
+- Beyond them the corridor's first stretch (1312..1504, 160..640 local, floor 16): the clock, the wall newspaper
+  (`AJUWN1`), NO DOORS BEYOND THIS POINT over the goods edge, a trolley in its corner. Where MAP21 has frames 103 (east
+  wall) and 104 (south wall) MAP25 has shut doors, the Institute's door faces (`AJMHF0`), a face each: USE does
+  nothing and says nothing. No frame, no pick-up, no monster.
+- The night grille across it at local y 640, shut: it stops everything. Through it the corridor at night to local y
+  1024 (one night lamp's pool, MAP21's ceiling), ending at a shut door (`AJMHF1`): scenery, never reached.
+- The brass shutter in the hall's north wall (480..544 local), shut: a face only (MAP25's night room is elsewhere and
+  stays where it is).
+- **Not as MAP21, on purpose:** the goods edge is a step of 20 and 20, not a drop of 40. In MAP21 the drop is a way
+  into the pocket with a door in hand, never back (the turnstile refuses a door); there the pocket has frames. Here
+  the stretch has none, and a door cannot be put down, so a player who dropped in with a door would be stuck in the
+  stretch for good. Two steps make it a way both ways. Also not carried: MAP21's night room's place behind the shutter,
+  its frames 103 and 104, BLUE's far side and the megasphere in the pass
+  office, the corridor beyond the grille (its rooms, the cellar, the goods bay, optics), the bolts, the hall's notice and
+  calendar by the east doorway (MAP25's are by its west doorway).
+
+**MAP25 NOW**: BLUE's closet behind the red skull's Doom door is MAP21's post, ruined, in the source's Doom look
+(STARTAN3, FLOOR4_8, CEIL3_5, 256 high, light 144): the desk's wreck in two pieces, stubs of the pass office's
+counter, no glass, Doom's stone (TANROCK2) in the east wall where the goods edge and the turnstile were; east of it
+nothing: the stretch does not exist NOW. BLUE leans where it did, (1872, 1792), facing the door. The post NOW is x
+1712..1936, y 1632..1952: MAP21's footprint but its west 32, which the Doom door takes (alcove and leaf, 48 deep where
+MAP21's doorway is 16: a Doom door with no alcove would show its leaf texture to the hall's full height). The pocket
+gains no link.
+
+**MAP21**: in the hall's west wall at y 352..416, where MAP25's hall has its doorway to the passage, THEN the hall's
+doors, shut, the plain MACHINE HALL face (`AJMHDR2`, MAP25's) in a recess 16 deep: a face only, USE does nothing. NOW
+Doom's stone there, as everywhere the institute had a way.
+
+**The model** (`tools/puzzle25.py`): THEN the post with its stretch is the place T_MH_CL (NOW MH_CL, BLUE's, in the
+pocket), walked to from T_MH and back (`walks_then`), and it is now one of THEN_PLACES (reached in every state of the
+check). A new line, `post_lines`: in 1412 configurations no link touches it but the hall's doorway. Every other proof
+line is word for word as before (1412 configurations of the pocket, 49200 and 9536 states, 19 states of the pocket's
+game, 18512, 43112, 10096, 95).

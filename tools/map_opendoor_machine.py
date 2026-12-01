@@ -69,7 +69,7 @@ NOTICE, CALENDAR, GATE_FACE = "AJMHNT2", "AJMHCL2", "AJMHDR2"
 PANEL, PANEL_ON, SHUTTER_TEX = "AJMHKP0", "AJMHKP1", "AJMHSH2"
 # ... and MAP21's post and stretch THEN in MAP25's own names (MAP21 numbers its by what else the build has made): the
 # signs (gfx_institute.sign: look, part, words, shift, width, the way's head), the notice by the turnstile
-# (gfx_longrun.notice on AR, shift 8), the shut doors' faces (gfx_institute.face on CO, look 2: shift -> name). MAP21
+# (gfx_longrun.notice on AR, shift 8, TODAY as the hall's: MAP21's says TOMORROW), the shut doors' faces (gfx_institute.face on CO, look 2: shift -> name). MAP21
 # shows GATE_FACE THEN in its hall's west wall, where this hall's doorway is (map_longrun, section 8)
 SIGNS = {"AJMHS0": (2, "AR", "PASSES", 48, 128, 112), "AJMHS1": (2, "CO", "NO DOORS BEYOND THIS POINT", 16, 96, 168)}
 POST_NOTICE = "AJMHNA2"
