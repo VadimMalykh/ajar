@@ -1302,9 +1302,9 @@ class AjarHandler : EventHandler
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's and the eight doors lab's tests clear what they do not use;
-		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs)
+		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
-			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT"))
+			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT") && !(level.mapname ~== "MAP34"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;

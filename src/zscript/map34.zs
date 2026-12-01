@@ -8,7 +8,9 @@
 //
 // MAP=MAP34 MODE=n tools/smoke.sh, n:
 //  1  views (tools/smoke_MAP34_1.cfg shoots in the middle of each, about 55 + 80 n;
-//     the last, the go bar with its marks in room 5's go 2, at about 1340).
+//     view 13, the go bar with its marks in room 5's go 2, at about 1340; then the
+//     fight's, 17 to 22: A's window as found, H THEN, fd4's cables THEN, E taken, N,
+//     A's window after the preparation (fd1, fd3, fd5 set shut THEN by the script)).
 //  3  the walk-through, on foot: room 2 in two goes (the lab's room 1 at two ages:
 //     THEN's bridge and gate move over 64 tics with the lever, NOW's are so at the
 //     same tic, the seized lever NOW follows), room 3 in two goes (go 1 tries the
@@ -23,7 +25,13 @@
 //     lab's order one (go 1 through D into X, on P; go 2 waits until its earlier self
 //     has gone through, takes D, carries it THEN through the clocked doorway, hangs it
 //     in F THEN, finds the old door rusted NOW, goes through S while the earlier self
-//     holds it, W opens), the level left.
+//     holds it, W opens), the passage to the fight; the fight: as found all four
+//     regions taken and H's tenants there; A's door opened and held open four seconds
+//     while no monster comes into A; THEN through the clocked doorway: fd4 says the
+//     cables hold it, fd5, fd1, fd3 shut by USE; NOW at once H untaken (its tenants
+//     away), E and W taken; NOW through H (empty) into E (its tenants killed by the
+//     script, the shotgun and the chaingun picked up), back, into W and N (killed by
+//     the script, and any monster in the way), out by the exit: the level left.
 //  4  room 3: go 1 crosses bridge 1 late; go 2 throws the lever before it has: the
 //     universe ends when go 1's self reaches bridge 1.
 //  5  room 3: one body alone: over bridge 1, the lever, back over bridge 2 to
@@ -37,6 +45,12 @@
 //  8  room 6, the wall (the found door lab's MODE 5): go 1 waits, then goes through D
 //     into X; go 2 takes D before that and carries it off: the universe ends at the
 //     tic go 1's self passes the empty frame.
+//  9  the fight sealed: straight to H THEN; fd2 shut from E THEN by its release
+//     button, then fd3, fd1, fd5 by USE at their faces:
+//     E untaken (its tenants away, no shotgun or chaingun lying), H untaken, W taken.
+// 10  the fight as found: straight to A; USE opens its door, nothing changed THEN: H's
+//     tenants are there and wake (when each does is said), and none comes into A.
+// 11  the fight alone: MODE 3's fight from the passage behind room 6, to the exit.
 // THEN is NOW + (0, 8192). Room 2 (floor 0): the lab's room 1 at (0, 0): N y 0..512,
 // P x 192..320 over the trench y 512..832, F to 1152, G x 224..288 at y 1152..1168,
 // the passage to 1296 (THEN to 1280); the doorway 102 (122 THEN) in N's east wall at
@@ -59,6 +73,8 @@
 // (3520, 4928): A y 4928..5440, B to 5968, W (632) at y 5968..5984, x 3744..3808, X
 // x 4288..4672, y 4928..5376 with P at (4616, 5152), F (105) in A's west wall at y
 // 5312..5376, the clocked doorway (104) in A's east wall at y 5120..5184, S (631).
+// Behind W the passage north to 6112 and east to the fight (floor -320; Fight()'s
+// header has its plan).
 
 class Map34Test : EventHandler
 {
@@ -102,6 +118,12 @@ class Map34Test : EventHandler
 	AjarPlate plate6;
 	int inX1, onP1;
 	bool shut6Before, carried6Then, left6;
+	// the fight (tools/map_borrowed.py "the fight at the end"; leak.zs): A, H 1, E 2, W 3, N 4 (the source)
+	const ZF = -320;
+	const FD1 = 41;             // the fire doors' causes: fd1 41 .. fd5 45; fd4 held open THEN by the cables (46)
+	AjarLeakHandler lk;
+	bool aBreached, doorSeenOpen;
+	int fightAt, hIn, heardAt, awakeAt;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 
@@ -210,7 +232,7 @@ class Map34Test : EventHandler
 	{
 		let it = ThinkerIterator.Create(c);
 		Inventory i;
-		while (i = Inventory(it.Next())) if (!i.owner) return true;
+		while (i = Inventory(it.Next())) if (!i.owner && i.pos.x < 4700) return true;      // rooms 2 to 6 (the fight's are its own)
 		return false;
 	}
 
@@ -221,7 +243,9 @@ class Map34Test : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "MAP34")) return;
-		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP34" && th && th.won.Find(5) < th.won.Size() && th.won.Find(6) < th.won.Size() && stage == 3);
+		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP34" && th && th.won.Find(5) < th.won.Size() && th.won.Find(6) < th.won.Size() && stage == 6,
+			String.Format("stage %d", stage));
+		if (mode == 11) Check("fightLeftByTheExit", e.NextMap ~== "MAP34" && stage == 6);
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}
@@ -236,6 +260,7 @@ class Map34Test : EventHandler
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo || !th || !tn || !h) return;
+		if (!lk) lk = AjarLeakHandler(EventHandler.Find("AjarLeakHandler"));
 		if (!c2) c2 = tn.FindCause(31);
 		if (!c3) c3 = tn.FindCause(32);
 		if (!g4) { g4 = Gate(601); g51 = Gate(611); g52 = Gate(612); w4 = Way(602); w5 = Way(613); }
@@ -265,6 +290,22 @@ class Map34Test : EventHandler
 		else if (mode == 6) Rushed(mo, t);
 		else if (mode == 7) ThenUnder(mo, t);
 		else if (mode == 8) Wall6(mo, t);
+		else if (mode == 9) Sealed(mo, t);
+		else if (mode == 10) AsFoundFight(mo, t);
+		else if (mode == 11) FightAlone(mo, t);
+	}
+	// MODE 11: the fight alone, as MODE 3 plays it from the passage behind room 6 (for tuning: a minute, not eight)
+	void FightAlone(PlayerPawn mo, int t)
+	{
+		if (t == 3) { Go(mo, 3776, 6000, 90); stage = 3; }
+		if (t < 4) return;
+		if (stage == 3)
+		{
+			Leg2(mo, 0, 110, (3776, 6048));
+			if (Leg(1, 110) && To(mo, (5400, 6048))) { stage = 5; fightAt = t; }
+		}
+		if (stage >= 5) Fight(mo, t);
+		if (t % 35 == 0) Info(String.Format("t=%d leg %d at (%d,%d) %s", t, legNow, mo.pos.x, mo.pos.y, InThen(mo) ? "THEN" : "NOW"));
 	}
 
 	// ======================================================================================
@@ -621,7 +662,276 @@ class Map34Test : EventHandler
 			stage = 3;
 			Check("room6LeftByW", th.won.Find(6) < th.won.Size() && fd.WayOpen(way6) && !th.paradox && !fd.walls);
 		}
-		if (stage == 3) To(mo, (X6 + 256, Y6 + 1250));
+		// behind room 6's way on: north and east to the drop into the fight's approach A
+		if (stage == 3)
+		{
+			Leg2(mo, 0, 110, (3776, 6048));
+			if (Leg(1, 110) && To(mo, (5400, 6048))) { stage = 5; fightAt = t; }
+		}
+		if (stage >= 5) Fight(mo, t);
+	}
+
+	// ======================================================================================
+	// The fight at the end (leak.zs's rules): A the approach (5280..5792, 5728..6128), H 1 (5280..6304, 4752..5712),
+	// E 2 (6320..6704, 4752..5136), W 3 (4752..5264, 4752..5712), N 4 the source (4752..6704, 4224..4736), floor -320.
+	// A's door into H at x 5312..5440 (y 5712..5728), the window x 5504..5760; the clocked doorway (106, 126 THEN) in
+	// A's east wall at y 5888..5952. fd1 H|N x 5760..5888 y 4752; fd2 E|N x 6464..6592 y 4752; fd3 H|E x 6304 y
+	// 4864..4992; fd4 W|N x 4928..5056 y 4752 (held); fd5 H|W x 5280 y 5184..5312.
+	AjarThenCause FireCause(int n) { return tn.FindCause(FD1 + n - 1); }
+	bool InBox(Actor a, double x1, double y1, double x2, double y2) { return a.pos.x > x1 && a.pos.x < x2 && a.pos.y > y1 && a.pos.y < y2; }
+	bool InA(Actor a) { return InBox(a, 5280, 5728, 5792, 6128); }
+	// a region's tenants: alive and there (not in limbo), alive and away, all
+	int Tenants(int n, int how)
+	{
+		int k = 0;
+		for (int i = 0; i < lk.tenants.Size(); i++)
+		{
+			Actor a = lk.tenants[i];
+			if (lk.tenantRegion[i] != n || !a || a.health <= 0) continue;
+			if (how == 2 || (how == 0) == !lk.isAway[i]) k++;
+		}
+		return k;
+	}
+	// tenants of other regions alive in H (roamed in while its doors stood open)
+	int Strays()
+	{
+		int k = 0;
+		for (int i = 0; i < lk.tenants.Size(); i++)
+		{
+			Actor a = lk.tenants[i];
+			if (lk.tenantRegion[i] != 1 && a && a.health > 0 && !lk.isAway[i] && InBox(a, 5280, 4752, 6304, 5712)) k++;
+		}
+		return k;
+	}
+	int Placed(int n) { int k = 0; for (int i = 0; i < lk.tenants.Size(); i++) if (lk.tenantRegion[i] == n) k++; return k; }
+	int Awake(int n)
+	{
+		int k = 0;
+		for (int i = 0; i < lk.tenants.Size(); i++)
+		{
+			Actor a = lk.tenants[i];
+			if (lk.tenantRegion[i] == n && a && a.health > 0 && !lk.isAway[i] && a.target) k++;
+		}
+		return k;
+	}
+	// an item of a kind lying (shown, to be picked up) in a box
+	bool ItemThere(class<Inventory> c, double x1, double y1, double x2, double y2)
+	{
+		let it = ThinkerIterator.Create(c);
+		Inventory i;
+		while (i = Inventory(it.Next())) if (!i.owner && !i.bInvisible && i.bSpecial && InBox(i, x1, y1, x2, y2)) return true;
+		return false;
+	}
+	void Kill(PlayerPawn mo, int n)
+	{
+		for (int i = 0; i < lk.tenants.Size(); i++)
+		{
+			Actor a = lk.tenants[i];
+			if ((n == 0 || lk.tenantRegion[i] == n) && a && a.health > 0 && !lk.isAway[i]) a.DamageMobj(mo, mo, a.health + 1000, 'None', DMG_FORCED);
+		}
+	}
+	// any monster in the player's way (within 72) is killed: the walk is the doors' test, not a fight
+	void Clear(PlayerPawn mo)
+	{
+		for (int i = 0; i < lk.tenants.Size(); i++)
+		{
+			Actor a = lk.tenants[i];
+			if (a && a.health > 0 && !lk.isAway[i] && mo.Distance2D(a) < 72 + a.radius) a.DamageMobj(mo, mo, a.health + 1000, 'None', DMG_FORCED);
+		}
+	}
+	// a Doom door (a fire door shut THEN, or A's door): USE at it only while it is shut and still (USE at one open or
+	// opening shuts it again)
+	void OpenIfShut(PlayerPawn mo, double x, double y, double ang)
+	{
+		mo.angle = ang;
+		Sector s = level.PointInSector((x, y));
+		if (CZ(x, y) < ZF + 8 && !s.ceilingdata) PressUse(mo);
+	}
+	bool IsOpen(double x, double y) { return CZ(x, y) > ZF + 72; }
+	bool HeldSaid()
+	{
+		let it = level.CreateActorIterator(46, "AjarLeakHeld");
+		let a = AjarLeakHeld(it.Next());
+		return a && a.said > 0;
+	}
+	string Regions() { return String.Format("taken H %d E %d W %d N %d; H's tenants %d there %d away (%d placed); fd %d %d %d %d %d", lk.IsTaken(1), lk.IsTaken(2), lk.IsTaken(3), lk.IsTaken(4), Tenants(1, 0), Tenants(1, 1), Placed(1), FireCause(1).setting, FireCause(2).setting, FireCause(3).setting, FireCause(4).setting, FireCause(5).setting); }
+	// THEN: through the clocked doorway from A NOW (`back` false) or back from A THEN; true once over
+	bool Through(PlayerPawn mo, bool back)
+	{
+		if (InThen(mo) != back) return true;
+		To(mo, (5850, 5920 + (back ? OFF : 0)));
+		return false;
+	}
+
+	// MODE 3's fight: as found all four regions taken; A's door opened and held open while no monster comes into A;
+	// THEN fd4 says why it stays open, fd5, fd1, fd3 shut by USE; NOW at once H untaken (its tenants gone), E and W
+	// taken; through H (empty) into E (the shotgun and the chaingun), back, into W, N, the exit
+	void Fight(PlayerPawn mo, int t)
+	{
+		int K = 700;
+		if (Leg(0, K))
+		{
+			Check("fightAsFound", lk.IsTaken(1) && lk.IsTaken(2) && lk.IsTaken(3) && lk.IsTaken(4) && Tenants(1, 0) >= 9 && !Tenants(1, 1)
+				&& Tenants(2, 0) >= 4 && ItemThere("Shotgun", 6320, 4752, 6704, 5136) && !th.goes && InA(mo) && abs(mo.pos.z - ZF) < 1,
+				Regions());
+			Next();
+		}
+		Leg2(mo, 1, K, (5376, 5776));
+		if (Leg(2, K)) { OpenIfShut(mo, 5376, 5720, 270); Next(); }
+		if (Leg(3, K))
+		{
+			mo.vel.xy = (0, 0);
+			mo.angle = 270;
+			for (int i = 0; i < lk.tenants.Size(); i++) if (lk.tenants[i] && lk.tenants[i].health > 0 && InA(lk.tenants[i])) aBreached = true;
+			if (IsOpen(5376, 5720)) doorSeenOpen = true;
+			if (Since() == 140)
+			{
+				Check("noMonsterIntoA", !aBreached && doorSeenOpen && Awake(1) > 0 && InA(mo),
+					String.Format("door seen open %d; H awake %d of %d", doorSeenOpen, Awake(1), Tenants(1, 0)));
+				Next();
+			}
+		}
+		Leg2(mo, 4, K, (5730, 5920));
+		if (Leg(5, K) && Through(mo, false)) Next();
+		Leg2(mo, 6, K, (5700, OFF + 5920));
+		Leg2(mo, 7, K, (5376, OFF + 5780));
+		Leg2(mo, 8, K, (5376, OFF + 5640));
+		Leg2(mo, 9, K, (5330, OFF + 5248));
+		Leg2(mo, 10, K, (5180, OFF + 5248));
+		Leg2(mo, 11, K, (4992, OFF + 4796));
+		if (Leg(12, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		if (Leg(13, K) && Since() == 2)
+		{
+			Check("thenFd4HeldByTheCables", Said() == "The cables hold it open." && HeldSaid() && FireCause(4).setting == 1, String.Format("said \"%s\"", Said()));
+			Next();
+		}
+		Leg2(mo, 14, K, (5180, OFF + 5248));
+		Leg2(mo, 15, K, (5322, OFF + 5248));
+		if (Leg(16, K)) { mo.angle = 180; PressUse(mo); Next(); }
+		Leg2(mo, 17, K, (5824, OFF + 4796));
+		if (Leg(18, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		Leg2(mo, 19, K, (6262, OFF + 4928));
+		if (Leg(20, K)) { mo.angle = 0; PressUse(mo); Next(); }
+		if (Leg(21, K) && Since() == 1)
+		{
+			Check("thenUseShutsFd1Fd3Fd5", FireCause(1).setting == 0 && FireCause(3).setting == 0 && FireCause(5).setting == 0 && FireCause(2).setting == 1 && FireCause(4).setting == 1, Regions());
+			Check("nowAtOnceHUntakenEAndWTaken", !lk.IsTaken(1) && lk.IsTaken(2) && lk.IsTaken(3) && lk.IsTaken(4) && !Tenants(1, 0) && Tenants(1, 1) > 0,
+				Regions());
+			Next();
+		}
+		Leg2(mo, 22, K, (5376, OFF + 5640));
+		Leg2(mo, 23, K, (5376, OFF + 5800));
+		Leg2(mo, 24, K, (5730, OFF + 5920));
+		if (Leg(25, K) && Through(mo, true)) Next();
+		Leg2(mo, 26, K, (5376, 5776));
+		if (Leg(27, K)) { OpenIfShut(mo, 5376, 5720, 270); if (IsOpen(5376, 5720)) Next(); }
+		Leg2(mo, 28, K, (5376, 5600));
+		if (Leg(29, K))
+		{
+			Check("hNowUntakenNobodyThere", !lk.IsTaken(1) && !Tenants(1, 0) && !ItemThere("Medikit", 5280, 4752, 6304, 5712),
+				String.Format("%s; other tenants in H %d", Regions(), Strays()));
+			Next();
+		}
+		Leg2(mo, 30, K, (6262, 4928));
+		if (Leg(31, K)) { OpenIfShut(mo, 6312, 4928, 0); if (IsOpen(6312, 4928)) Next(); }
+		if (Leg(32, K) && To(mo, (6400, 4928)))
+		{
+			Check("eTakenItsTenantsAndGuns", lk.IsTaken(2) && Tenants(2, 0) > 0 && ItemThere("Shotgun", 6320, 4752, 6704, 5136) && ItemThere("Chaingun", 6320, 4752, 6704, 5136),
+				String.Format("E's tenants %d of %d alive (the rest dead before the player came)", Tenants(2, 0), Placed(2)));
+			Kill(mo, 2);
+			Next();
+		}
+		if (legNow >= 26 && legKey == K) Clear(mo);     // (a tenant of W or E that roamed into H before its door was shut is still there)
+		Leg2(mo, 33, K, (6400, 5072));
+		Leg2(mo, 34, K, (6464, 4880));
+		if (Leg(35, K))
+		{
+			Check("eShotgunAndChaingunTaken", mo.FindInventory("Shotgun") && mo.FindInventory("Chaingun"));
+			Next();
+		}
+		Leg2(mo, 36, K, (6364, 4928));
+		if (Leg(37, K)) { OpenIfShut(mo, 6312, 4928, 180); if (IsOpen(6312, 4928)) Next(); }
+		Leg2(mo, 38, K, (6200, 4928));
+		Leg2(mo, 39, K, (5322, 5248));
+		if (Leg(40, K)) { OpenIfShut(mo, 5272, 5248, 180); if (IsOpen(5272, 5248)) Next(); }
+		if (Leg(41, K) && To(mo, (5180, 5248)))
+		{
+			Check("wTaken", lk.IsTaken(3) && Tenants(3, 0) > 0, String.Format("W's tenants %d of %d alive", Tenants(3, 0), Placed(3)));
+			Kill(mo, 3);
+			Next();
+		}
+		Leg2(mo, 42, K, (4992, 4900));
+		if (Leg(43, K) && To(mo, (4992, 4680)))
+		{
+			Check("nTaken", lk.IsTaken(4) && Tenants(4, 0) > 0, String.Format("N's tenants %d of %d alive", Tenants(4, 0), Placed(4)));
+			Kill(mo, 4);
+			Next();
+		}
+		Leg2(mo, 44, K, (5760, 4300));
+		if (Leg(45, K)) { stage = 6; To(mo, (5760, 4000)); }
+	}
+
+	// MODE 9: sealed. Straight to H THEN: into E THEN by fd3, fd2 shut there; back, fd3, fd1, fd5 shut: E untaken
+	// (nothing of it there NOW, no shotgun lying), H untaken, W taken (fd4)
+	void Sealed(PlayerPawn mo, int t)
+	{
+		int K = 900;
+		if (t == 3) { Go(mo, 5376, OFF + 5600, 270); Leg(0, K); Next(); }
+		if (t < 4) return;
+		Leg2(mo, 1, K, (6200, OFF + 4928));
+		Leg2(mo, 2, K, (6420, OFF + 4928));
+		Leg2(mo, 3, K, (6624, OFF + 4796));        // fd2 by its release button on E's face (x 6592..6656), not its leaf
+		if (Leg(4, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		Leg2(mo, 5, K, (6420, OFF + 4928));
+		Leg2(mo, 6, K, (6262, OFF + 4928));
+		if (Leg(7, K)) { mo.angle = 0; PressUse(mo); Next(); }
+		Leg2(mo, 8, K, (5824, OFF + 4796));
+		if (Leg(9, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		Leg2(mo, 10, K, (5322, OFF + 5248));
+		if (Leg(11, K)) { mo.angle = 180; PressUse(mo); Next(); }
+		if (Leg(12, K) && Since() == 2)
+		{
+			Check("sealedAllButFd4Shut", FireCause(1).setting == 0 && FireCause(2).setting == 0 && FireCause(3).setting == 0 && FireCause(5).setting == 0 && FireCause(4).setting == 1, Regions());
+			Check("sealedEUntakenNoShotgun", !lk.IsTaken(2) && !Tenants(2, 0) && Tenants(2, 1) > 0 && !ItemThere("Shotgun", 6320, 4752, 6704, 5136)
+				&& !ItemThere("Chaingun", 6320, 4752, 6704, 5136), String.Format("E's tenants %d there, %d away", Tenants(2, 0), Tenants(2, 1)));
+			Check("sealedHUntakenWTaken", !lk.IsTaken(1) && lk.IsTaken(3) && lk.IsTaken(4) && Tenants(3, 0) > 0, Regions());
+			Next();
+		}
+		if (Leg(13, K) && Since() == 70)
+		{
+			Check("sealedStill", !lk.IsTaken(2) && !Tenants(2, 0) && !ItemThere("Shotgun", 6320, 4752, 6704, 5136));
+			Sum();
+			Next();
+		}
+	}
+
+	// MODE 10: as found. Straight to A by its door, nothing changed THEN: USE opens it; H's tenants are there, and they
+	// wake (which and when: how soon they see the player in the doorway)
+	void AsFoundFight(PlayerPawn mo, int t)
+	{
+		if (t == 3) Go(mo, 5376, 5776, 270);
+		if (t < 4) return;
+		mo.vel.xy = (0, 0);
+		mo.angle = 270;
+		if (t == 10)
+		{
+			Check("asFoundAllTaken", lk.IsTaken(1) && lk.IsTaken(2) && lk.IsTaken(3) && lk.IsTaken(4) && Tenants(1, 0) >= 9 && !Awake(1), Regions());
+			PressUse(mo);
+		}
+		if (t > 10 && !doorSeenOpen && IsOpen(5376, 5720)) { doorSeenOpen = true; heardAt = t; Info(String.Format("A's door open at t=%d", t)); }
+		if (t > 10 && Awake(1) > hIn)
+		{
+			hIn = Awake(1);
+			if (!awakeAt) awakeAt = t;
+			Info(String.Format("H awake %d of %d at t=%d", hIn, Tenants(1, 0), t));
+		}
+		for (int i = 0; t > 10 && i < lk.tenants.Size(); i++) if (lk.tenants[i] && lk.tenants[i].health > 0 && InA(lk.tenants[i])) aBreached = true;
+		if (t == 10 + 140)
+		{
+			Check("asFoundHTenantsThereAndAwake", Tenants(1, 0) >= 9 && Awake(1) > 0 && lk.IsTaken(1) && !aBreached,
+				String.Format("%d there, %d awake (the first %d tics after USE)", Tenants(1, 0), Awake(1), awakeAt ? awakeAt - 10 : -1));
+			Sum();
+		}
 	}
 
 	// ======================================================================================
@@ -1028,5 +1338,17 @@ class Map34Test : EventHandler
 				Info(String.Format("view 13: the go bar in go %d at ot %d, marks%s, at (%d,%d)", g, th.ot, m, mo.pos.x, mo.pos.y));
 			}
 		}
+		// the fight (views 17 on: after view 13's go bar, 1340)
+		View(mo, t, 17, 5632, 5940, 270, "the fight: A's barred window onto H, as found (H Doom's, its tenants)");
+		View(mo, t, 18, 5330, OFF + 5680, 300, "the fight: H THEN, new and empty, its fire doors open, their release buttons");
+		View(mo, t, 19, 4992, OFF + 4960, 270, "the fight: fd4 THEN, held open by the cables beside it");
+		View(mo, t, 20, 6680, 5112, 215, "the fight: E taken, its guns");
+		View(mo, t, 21, 4800, 4480, 0, "the fight: N, the source, the exit in its south wall");
+		if (t == 20 + 80 * 21 + 40)
+		{
+			for (int n = 1; n <= 5; n++) if (n != 2 && n != 4) tn.SetCause(FireCause(n), 0, null);      // the preparation: fd1, fd3, fd5 shut THEN
+			Info(String.Format("prepared: %s", Regions()));
+		}
+		View(mo, t, 22, 5632, 5940, 270, "the fight: A's window after the preparation (H Post Box, empty)");
 	}
 }
