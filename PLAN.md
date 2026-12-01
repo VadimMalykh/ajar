@@ -28440,3 +28440,82 @@ on them, and how the selves look from up there in a real fight. The bays' guards
 the scripted run the north pane's revenant (BAYS[2], skill 2 and up, wave 1) is alive when the player comes up and
 fills most of that pane's view (mode 3 view 54); it cannot see, hear or shoot the player through the glass, and the
 player cannot shoot it. The south pane's revenant (BAYS[1]) stands across the line to plate 2 when it lives.
+
+## MAP24 "Left Hanging": the second version, as decided (2026-12-01, Claude on Fable)
+
+The A item of MAP24 in "Owed": the belt and its heap, the string line, the lodger ("the first version, as
+decided", "Left for the second version"). Vadim has not seen this text; it is Claude's, from the outline ("a door
+is a long cause, and a third time"), the two labs and "Seen early, explained later".
+
+**What stays.** The way through (14 door actions), its frames, doors and keys, the water, the fights. No new
+frame and no new door: the solver's count stays within reach (two cause bits more). The three things are all off
+the way out: two secrets more, one room more, one of Ajar's own company. The level's idea is said three times
+more, each by another thing than a door on the way: crates, a wall, a tenant.
+
+**1. The belt and its heap** (a second flow, beside the water; the old door lab's flow 8).
+- THEN, the pump bay (the wet bay E, frame 123 at -120): the endurance rig's goods belt. It runs on the bay's
+  floor north into frame 123, 64 wide, three crates on it; standing at the start. Its lever on the bay's wall
+  (a cause THEN, 2 settings, the lever live THEN and dead NOW). What an endurance test of a door is: things sent
+  through it all day.
+- The heap NOW (a cause that follows frame 123 at its time, gated by the belt's cause, colour GREEN, as the lab's):
+  the belt standing, none; run into the empty frame, a low heap at the belt's end, in the cistern before 103 (24
+  and 12 high, walked over, under the water when the cistern is full); run with GREEN in 123 (or old GREEN: GREEN
+  left BEFORE in 143), the crates have gone through to GREEN's far side for forty years: the heap lies in the sump
+  NOW; any other door in 123, none (as the lab's rule; BLUE's far side gets no heap: a bend from the law, said
+  here).
+- The heap in the sump: in the north-west corner of the bottom, against the west wall north of the stair's foot,
+  five tiers of 24 from -128 to -8. 203's mouth stays clear (64 wide to walk). No tier above -64 nearer than 288
+  to the ledge with key 2 (so the heap is no dry way to key 2: checked by a scripted run from each tier, with
+  the run and the jump key held). It stands dry or in the full sump alike (its top 24 over the water).
+- What it reaches: **the third secret**, an alcove in the sump's west wall at the top tier, its floor at 16 (24
+  up from the top tier; 48 over the full water, not reached by swimming: checked). In it a soul sphere and a box
+  of rockets. Seen from the landing as a dark opening high in the wall, from the first visit.
+- So the secret is had by starting the belt THEN while GREEN hangs at E (on the way that is step 4, "a flow":
+  GREEN left in 123 for the water; the same door, the same frame, the second thing through it).
+
+**2. The string line** (a cause BEFORE, beside the hoist; the three times lab's bay 3).
+- A new room THEN and NOW, *the fitters' room*, south of the lobby and the hall's west end: (512, -368)-(1024,
+  -32), 128 high, a doorway from the hall's south wall at x 736..800. Its middle (x 688..848) is the way in; a
+  west strip (512..672) and an east strip (864..1024). One of two partitions was built, 16 thick: A at x
+  672..688 (the west strip walled off), B at x 848..864 (the east strip walled off).
+- BEFORE, on yard A's ground at the same place: no room; two lines of pegs and string on the ground at the two
+  partitions' places, one strung; a post with the lever between them (live BEFORE; dead plates at its place THEN
+  and NOW). The cause has two settings, A at the start. Pulled, the string is on the other line, and THEN and
+  NOW the other partition stands (a ceiling that comes down and one that goes up, `hold`, as the lab's).
+- What is in the strips. East (open at the start): THEN a medikit and shells, NOW a berserk pack. West (only with
+  the line moved to B): THEN a box of bullets and a stimpack; NOW **the fourth secret**: blue armour and a
+  backpack.
+- Nobody is ever shut in: the line is moved only BEFORE, where the player is not in a strip.
+
+**3. The lodger** ("Seen early, explained later": MAP10's bus has lodgers in its empty frames; the answer is
+here).
+- The law: a lodger moves into a frame left empty for fifty years; a frame with a door left hanging has none.
+  THEN the frames are ten years old and BEFORE new: no lodger at either, ever.
+- One lodger NOW (AjarLodger, as MAP10's: it knocks, steps out, strikes, goes back in). Its home is bay C's frame
+  102; it sleeps until the player first comes within 320 of bay C NOW. It uses NOW's frames 102 and 105 only
+  (never 101, 103, 104, 106; never a frame at another time), and a door in a frame plugs it as ever: the clocked
+  door hung in 105 at the first action, an old door anywhere.
+- By the law, while an old door hangs NOW in 102 (a colour door left THEN in 122 or BEFORE in 142) it never moved
+  in: it is gone at once, wherever it is, and it is back in 102 asleep when the old door goes. On the way this
+  happens at actions 4 to 6 (GREEN swapped into 122).
+- THEN, a notice on the rig in bay C beside the first one: FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME
+  DOES NOT STAY EMPTY.
+- It is a hazard of the hall NOW and the answer to MAP10, not a lock: nothing on the way or in a secret needs it
+  dealt with. The solver does not model it (as in every level with one).
+
+**To prove** (`tools/puzzle24.py`, with the belt and the line as two bits): solvable in 14 door actions as now;
+0 stuck; nothing lost; every line of the first version and of BLUE's as now; the alcove only with the belt run
+and GREEN at E (123 or 143); the west strip only with the line at B; neither is needed for the way out. The
+state count is reported; if it does not stay bearable the two bits go out of the PUZZLE and the two secrets are
+proven by variants of their own.
+
+**Fights.** As built, and: two imps and a chaingunner (skill 3) in the fitters' room NOW; a cacodemon more over
+the sump when the alcove is entered. The budget is run again and reported.
+
+**The walk and the checks** (map24.zs): MODE=1 as now, to the exit, the count of checks not lower. A new mode for
+the three things: the belt's four states and the heap's place in each, the climb to the alcove dry and with the
+sump full, the alcove not reached by swimming, key 2 not reached from any tier; the line at A and at B, THEN and
+NOW, the strips' things; the lodger asleep, woken, plugged by the clocked door in 105, gone with old GREEN in 102
+and back after, never THEN or BEFORE. Views of each for a person to judge.
+
+**Still left after this version**: played by hand; the keys on the automap ("Owed").
