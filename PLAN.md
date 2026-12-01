@@ -28559,3 +28559,96 @@ ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED
   the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
 
 **Not played by hand.** MAP25: nothing owed by this task.
+
+## MAP26: the first level in after, the concept (2026-12-01, agreed with Vadim; nothing built)
+
+**Vadim** (2026-12-01): "Let's start working on map26 concept. My understanding that it's happening mostly in future
+(Doom) world, right? So I guess it's going to be dynamic, battle intensive level? If so could we use original Paradox
+Engine theme at least for part of round. If we going to introduce some classic maps parts, also can we do as it's done
+in map25 (once we visit that part of doom map switch to doom music for a while). Also what other ideas/puzzles we
+introduce here?" And: "keep in mind that map25 has owed plan, where we introduce its part fought in the future".
+Claude (Fable) put what follows; **Vadim**: "Yes, agreed with all, put it into plan and start development."
+
+**Decided.**
+- **Where it begins.** MAP25's owed half ("a second half in after", "Owed") is the arrival: the institute's block in
+  Doom's time and the first fight there. MAP26 is not the arrival again: it is out of the building, in Doom's world
+  proper, and the first full classic level ("The classic levels are joined maps": several of Doom II's maps joined,
+  read from the player's doom2.wad at build time, nothing of id's in git or in `ajar.pk3`).
+- **Space only.** The clocked door stays in MAP25's machine and BLUE in its brass frame: the player comes with empty
+  hands. No THEN and NOW here; time comes back in 27 or 28. (The outline's "27 to 29: one for space, one for time,
+  one for both" so begins at 26.)
+- **A fight level**: dynamic, about 250 to 300 monsters, fights too big to be won by shooting alone.
+- **The material**: Tricks and Traps (Doom II's MAP08: the room of eight doors is the hub), The Crusher (MAP06: the
+  crusher hall), Underhalls (MAP02: the opening, a known view), and Dead Simple's arena (MAP07) for the last fight.
+  All from maps 01 to 11, so one sky serves (a joined level has one).
+- **The carried doors** are Ajar's colour doors, found leaning in Doom's rooms: institute doors that went through
+  the machine. Doom's own doors taken off their hinges is kept for 27 or later, with a lab of its own first.
+- **Music.** The level's own is the original Paradox Engine (`AJM_ENGN`; heard so far on MAP12 and MAP18): at the
+  start and in every place of Ajar's between the pieces. In a piece of Doom, that map's own music (`user_music`, as
+  in MAP25 and the joined maps lab), with MAP25's hold so that a step back and forth through a door does not chop
+  it (a track starts from its beginning at every change; three or four pieces, so as many Doom tracks, no more). In
+  the last fight Paradox Engine plays everywhere, Doom's rooms included.
+
+**The ideas** (each a situation of the five rules, none a new rule):
+1. *The room of eight doors.* Each of the hub's Doom doors is a frame (a gate: "The Doom door lab", "The joined
+   maps lab"). What lay behind them in Tricks and Traps is cut away or kept as a far place; the player decides what
+   is behind each by what is hung there.
+2. *Fights arranged by doors* (the level's main idea). Infighting: a door hung so that one map's cyberdemon sees
+   another map's barons. The Crusher's crusher as a far side: what follows the player through the door goes under
+   it. Barrels shot through a door, beside monsters two maps away.
+3. *Behind the trap.* Everybody knows which key springs which closet. A door leads into the closet first, behind
+   their backs.
+4. *Keys lock, doors join.* A skull or card door of Doom's with a carried door in it: the key opens it, the door
+   says where it leads.
+5. *Known secrets by doors.* A famous item whose own way (a lift, a ledge run) is cut away, so that only a door
+   brings it.
+6. *The exit is built* ("no ready-made way out"): a known Doom exit room, sealed from its own map, reached only by a
+   door the player carries there (MAP20's "our way out behind the Doom exit door" is the manner).
+7. First-day roster, met at last: Squatters ("live on a far side and come out when the door is hung"): in after
+   every far side has tenants.
+
+**To be minded in the design** (from the labs): the level within about 32768 across; tags do not cross pieces;
+`map07special` counts mancubi and arachnotrons over the whole level (so none outside Dead Simple's arena, or they
+are part of the last fight on purpose); walking through a gate needs both doors open; USE straight at a hung gate
+goes through the portal (the leaf is taken down from beside it); GZDoom's per-map fixes do not apply; a frame cut
+into id's wall needs void behind it; the player needs 48 of width, and a gap is run across.
+
+**The order**: the eight doors lab (next section); then the first version as decided, on the lab's findings; then
+the first playable version. The name is open (Claude's candidates: "Any Door Will Do", "Eight Doors Down").
+
+## The eight doors lab: what it has to show (2026-12-01, Claude on Fable; to be built)
+
+Map EIGHT ("Ajar: the eight doors lab"), `MAP=EIGHT ./run.sh`, built into `build/ajar-classic.pk3` by
+`tools/classic.py` as CLASSIC and PIECE are. An engine and rules lab for MAP26: Doom's look as it comes, no look of
+Ajar's, few monsters, each put there for one check. Pieces: Tricks and Traps' room of eight doors (trimmed to the
+room and its doors), The Crusher's crusher hall, a part of Underhalls with one of its monster closets, and one
+small room of Ajar's (the start, where the colour doors lean).
+
+1. **Eight gates in one room.** Every door of the hub is a gate. Shown: what an unhung gate is (the Doom door opens
+   by USE on what id's map has behind it, or on a wall where that is cut away: which, and how it looks); three colour
+   doors hung in three gates at once, each walked both ways; a hung door moved from one gate to another; the "both
+   doors open" condition as the player meets it; the doors' widths and heights as id made them (which of the eight
+   take a gate at all).
+2. **A keyed gate.** One of id's key doors (in any of the three maps) made a gate: without the key USE refuses as
+   Doom does, with a door hung in it or not; with the key it opens and the hung door leads on.
+3. **The crusher as a far side.** A colour door's far side cut into the crusher hall so that whoever comes through
+   crosses the crusher's floor. Shown: the crusher started and stopped as id's map does it; a monster that follows
+   the player through the door is crushed; the player crushed takes Doom's damage; a monster standing in the
+   doorway's portal when the ceiling comes down (nothing stuck, nothing crushed on the wrong side).
+4. **Behind the trap.** A far side cut into a monster closet of id's whose trap is still unsprung. Shown: the
+   player comes in behind them and how long they stay unaware (facing, the ambush flag, noise); killed there, the
+   trap's line then opens an empty closet; the closet's own opening (its tag) still works with a frame cut in it.
+5. **Infighting through a door.** A monster of one piece hits a monster of another through a hung door (a projectile
+   and a hitscan one): the hit one takes the shooter as its target and goes through the door after it.
+6. **Barrels through a door.** A barrel shot through a hung door goes off and hurts what stands by it in the other
+   piece; its blast through the door, if any, is measured both ways.
+7. **Music.** `AJM_ENGN` in Ajar's room; each piece's own track in it; any change waits until the wanted music has
+   been the same for `DOOM_MUSIC_WAIT` tics (70) in a row, except the first tic of the level; a flag of the level's
+   handler ("the last fight") after which `AJM_ENGN` plays everywhere, at once. MAP25's and CLASSIC's rules
+   unchanged.
+8. **Numbers for the design**: each of the four maps' size, monsters by class on each skill (the mancubi and
+   arachnotrons above all), keys, the lines that are walls with void behind them near the places MAP26 wants
+   (frames), the level's load time and line count with all four whole.
+
+Tests as the other labs': `MAP=EIGHT MODE=n tools/smoke.sh`, checks counted, views looked at; the regressions
+CLASSIC MODE=1 and 2, PIECE MODE=1, MAP25 MODE=6. **Not played by hand** until Vadim does.
