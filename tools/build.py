@@ -90,6 +90,8 @@ import map_opendoor                              # MAP25 (the leak, Entryway: to
 MAPS["MAP25"] = map_opendoor
 import map_pdox                                  # the paradox lab (pdox.zs): last, so that no other map's numbering
 MAPS["PDOX"] = map_pdox                         # moves
+import map_borrowed                              # MAP34 "Borrowed Time" (pdox.zs, map34.zs): last, so that no other map's
+MAPS["MAP34"] = map_borrowed                    # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
