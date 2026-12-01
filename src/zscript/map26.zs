@@ -788,7 +788,7 @@ class Map26Test : EightTest
 	void Views26(Actor mo)
 	{
 		View(mo, 0, AX + 1104, AY + 1950, 270, "A: Underhalls' start, looking south over the steps into the entry hall");
-		View(mo, 1, AX + 720, AY + 1700, 90, "A: the entry hall's north side: frame 101, empty, GREEN leaning by it");
+		View(mo, 1, AX + 720, AY + 1700, 90, "A: the entry hall's north side: frame 101, empty (GREEN leans to its right, out of the picture)");
 		View(mo, 2, 2016, 1448, 90, "A: the red door, Ajar's, in the entry hall's north-east wall");
 		if (tic == 20 + 70 * 3 - 5) HangIn(green, FA, mo);
 		View(mo, 3, AX + 720, AY + 1720, 90, "A: GREEN hung in frame 101: the closet's bay through it");
