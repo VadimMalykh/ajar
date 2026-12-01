@@ -30041,3 +30041,86 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
 - Picking up from the depot's and the other stop's post by real movement (shown at the stop's post; the other two by
   their causes and counts only).
 - The level's own walk (MODE 1) does not use the gate or the posts.
+
+## MAP19: round the corner, Room 13 and the decoy, as decided (2026-12-01, Claude on Fable; to be built)
+
+The three things MAP19 owes ("Owed", MAP19: B "round the corner" and Room 13; C the double as a decoy). Vadim,
+2026-12-01: "let's go with map19". All below is Claude's. Two departures from the lines in "Owed", said here so
+that they are not taken for the plan kept: **there is no new wing** (the turn is one frame in the link hall, and
+what is new is behind glass and on the garden), and **"Room 13" had no design anywhere in this file** (two
+mentions of the name and nothing else), so it is designed here from nothing: it is the room round the corner.
+
+### Round the corner: the pump, a quarter turn, the pump again
+
+- **What the rule already gives.** A lap of the link hall's pump (a Pair in 105 and 106, walked east) moves the
+  double one lap *the way the double takes the player's east to be*. While the double is turned as the player is,
+  that is east. Turn the player a quarter against the double, and the same laps send it south. A crossing that
+  turns is a door whose two ends stand at a right angle; the pass lab has T exact through one ("GREEN in 103",
+  the gate pair). Not yet asked of the engine: a Pair hung at a right angle, laps with T turned, a leaf of a Pair
+  hung again elsewhere with T kept: the lab's MODE 6, first.
+- **The turn is built from the pump itself.** One new frame, **125**, in the link hall's south wall, on the
+  hall's middle (x 3296..3360), in a pier 32 deep (the wall there is 64 thick and a recess with its stub needs
+  64 clear of the canteen: the frame's mouth at y 3232, its portal line at 3216). The answer meant, with the TEAL
+  Pair only:
+  1. the Pair in 105 and 106, **four laps east** (register 5's answer is five: the player has done this);
+  2. the leaf in 105 taken down and hung in 125; **east into 106 once more**: the player comes out of 125 facing
+     north, the double walks on east. Back in the middle of the hall the double stands in the sealed gallery at
+     x 5856, turned: the player's east is its south;
+  3. the leaf back from 125 into 105, **two laps east**: the double goes two laps south, to (5856, 2208).
+  By the generator's own arithmetic (`crossing`, the lines of 105, 106 and 125 as above): the plate's middle is
+  (3680 + 544 k, 3296 - 544 m) for k laps, the turn, m laps, with the player on the hall's middle; k 4, m 2. The
+  frame's place was chosen so that after the turn the double stands on the sealed gallery's own axis (the frame on
+  the hall's middle does that) and at a free place for the branch (the line at 3216 does that). The generator
+  works the plate out from the three frames' lines, as it does for 5 and 6, and builds the branch to it.
+- **What is read on the screen.** At four laps: "REGISTER 10: 352 ahead of it, 1088 right" (once 5 is signed;
+  the line names the nearest unsigned one). After the turn, from the hall's middle, facing east: "REGISTER 10:
+  1088 ahead of it, 0 left, level", and the picture of what the double sees is the branch with the plate at its
+  end. That line is the hint: "right" has to become "ahead".
+- **The branch** (sealed, at the link hall's height 64, as the gallery): 192 wide, x 5760..5952, from the sealed
+  gallery's south wall (y 3200) south to Room 13's north wall. Its mouth is beside register 5's plate. One more
+  window in the east lane's wall (x 5792..5920), looking down it.
+- **Room 13** (register 10, "Room 13"): about (5760, 1856)..(6080, 2368), floor 64: between the garden's east
+  wall, the tower yard's north wall and the sealed stair, free ground now. The plate at (5856, 2208); a megasphere
+  and cells beyond it; a secret sector. Glass floor to ceiling where the branch comes in (the player, once in the
+  room, must not walk up the branch into the sealed gallery; the double is paper). Its steel door (tag 1910) in
+  the garden's east wall near the north-east corner, on a dais 64 up along that wall with two steps, as the duty
+  room's in the forecourt; a window beside the door, seen from the dais: the megasphere, the plate and its red
+  lamp, the branch going off north. A plate on the wall there: "ROOM 13". In the link hall beside 125:
+  "REGISTER 10 ROOM 13". Signed: "Signed in: Room 13." / "Its door on the garden is unbolted."
+- **Company** when it is signed (cause 60): six in the garden's north-east on "Resident" (two revenants, four
+  imps), fewer below, as the other registers'.
+- **The measure** (new rules, the build fails on each): register 10 has no answer of one crossing; it is not
+  signed by accident (BEFORE: every steel door but its own); the answer meant (4, the turn, 2) puts the double on
+  the plate's middle with the player on the hall's middle, and (4, 1), (4, 3), (3, 2) and (5, 2) put it on the
+  plate from nowhere in the hall. Every rule it had stays, with frame 125 among the frames: if 125 gives another
+  register an answer it must not have, the place is taken as before (a bed, a desk: "beds where single crossings
+  would put the double on register 5"), not the rule.
+- **Not on the way out.** Nothing of the level's walk changes: no stage, court or answer meant is touched.
+
+### The decoy: they go by the pass too
+
+The outline left it open ("whether monsters should take the double for the player"); "Owed" has it as kept, with
+the reason it was to be dropped: monsters' sight does not follow the picture. **That reason is met by saying
+which sight counts**: the engine's own, from the monster to where the double really stands (open air and glass;
+not a hung door's picture, and MAP19's one-sided doorways are blind to monsters both ways already).
+
+- **The rule, one sentence**: a monster goes for whichever of the two it sees, the player or the white figure;
+  seeing both it keeps the one it has; hurt by the player it turns on the player.
+- **In the engine's terms** (to be shown in the lab, MODE 7, before MAP19 has it): a hidden actor at the double's
+  place (the bait), a target a monster can keep (shootable in name) that nothing hits (shots and missiles pass,
+  no autoaim, no damage, not solid), live only while the double is apart from the player. A scan a few times a
+  second: a sleeping monster that has the double in view (in front of it, as the engine looks) wakes to the bait
+  with its own sound; a monster after the player that has not seen the player for two seconds and sees the
+  double takes the bait; one after the bait that has not seen it for two seconds and sees the player takes the
+  player. The engine's own rule turns a monster on whoever hurts it. The double back on the player: every monster
+  after the bait is after the player.
+- **What it does in play.** Missiles thrown at the paper go through it: at walls, at glass, at other monsters
+  (who answer). The ones that bite stand and bite paper. Whoever walks in behind them is not looked at until he
+  shoots.
+- **Where it is met first, with nothing built for it**: the covered way. Going north the double walks up the
+  real corridor into the lobby ahead of the player, and the lobby's residents wake to it. Words, once, the first
+  time a monster takes the bait: "Something took the white figure for you." / "They go by the pass too."
+- **Level-wide on MAP19; off in the lab but for MODE 7** (the lab's "an imp facing the double stays asleep"
+  stands for the rule switched off). It makes MAP19's fights easier wherever the double is in view of sleepers,
+  which is seldom outside the covered way (it stands in sealed rooms, in walls and in the void most of the time).
+  It is one switch (`AjarPaper`), should play say otherwise.
