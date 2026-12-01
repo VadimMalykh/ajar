@@ -22,10 +22,14 @@
 //     rockets with the ammunition they spend taken, so that the record sees
 //     them); in go 3 the player does not fire. The wind plate told of once in
 //     go 2 and not in go 1; measures the halls' cost and the records' sizes.
-//     The gallery (AjarThirdFallen, part 2's corridor seen from part 1): in go
-//     1 a body at each fallen thing and nothing living in it (at the start and
-//     in the coal yard); at go 2's start each one's monster alive in its place
-//     and no body; at go 3's start nothing spawned again.
+//     Part 2's fallen things (AjarThirdFallen; every ordinary monster of part
+//     2): for the gallery (seen from the coal yard and the boiler house), the
+//     workshop (window hall 2, seen through PUMPSHUT from the yard's terrace)
+//     and the mezzanine (seen from the gantry): in go 1 a body at each fallen
+//     thing and nothing living there (at the start, and again from the coal
+//     yard, the terrace, the gantry); at go 2's start each one's monster alive
+//     in its place and no body (the workshop not won then, its way on shut); at
+//     go 3's start nothing spawned again.
 //  2  go 2 too slow (it stays in box 2): the gantry paradox when the first
 //     self comes onto it; then USE (smoke_MAP33_2.cfg): go 2's start loaded.
 //  3  as 1, with views: places where a player would stand, each held 70 tics
@@ -133,10 +137,11 @@ extend class AjarTimeHandler
 	int m3Mode, m3Phase, m3Leg; // the mode; the script's phase and leg on a stand (go 2 and 3)
 	int m3TurnAt;               // the tic a guard first turned on an earlier self that shot it, in this go (0: not yet)
 	Array<int> m3Counted;
-	// the gallery (AjarThirdFallen): checked from the coal yard; the monsters at go 2's start, and whether each was in it
-	bool m3GalYard;
+	// part 2's fallen things (AjarThirdFallen): the gallery checked from the coal yard, the workshop from the terrace,
+	// the mezzanine from the gantry; the monsters at go 2's start, and the areas each was in (a bit each: InArea33)
+	bool m3GalYard, m3WorkTerrace, m3MezzGantry;
 	Array<Actor> m3GoTwoMon;
-	Array<bool> m3GoTwoIn;
+	Array<int> m3GoTwoIn;
 
 	// --- the route ------------------------------------------------------------------
 	// Routes as pairs of x, y; each ends at the first -1, -1 (routes are numbered in order).
@@ -397,25 +402,46 @@ extend class AjarTimeHandler
 		return postIs.Size() > 0;
 	}
 
-	// --- the gallery: part 2's corridor, seen from part 1 as go 2 leaves it (third.zs, AjarThirdFallen) ---
-	static bool InGallery33(Vector2 p) { return p.x >= 896 && p.x <= 3840 && p.y >= 3520 && p.y <= 3696; }
+	// --- part 2 seen from part 1 as go 2 leaves it (third.zs, AjarThirdFallen): the gallery (part 2's
+	// corridor, through its windows), the workshop (window hall 2, through PUMPSHUT from the yard's terrace) and
+	// the mezzanine (R's west side, from the gantry). Every ordinary monster of part 2 is a fallen thing; each
+	// area's checks look at the fallen things in it (map_station.py's boxes).
+	static const string AREA33[] = { "gallery", "workshop", "mezzanine" };
+	static const int AREA33_WANT[] = { 13, 33, 5 };       // fallen things on skill 3 (a sergeant and a revenant skill 4)
 
-	// The monsters in the gallery's box (`living`: only those alive).
-	int GalleryMonsters33(bool living)
+	// Is p in area k: 0 the gallery's box, 1 the workshop (window hall 2: its sectors, the lobby, the armoury), 2 the mezzanine
+	bool InArea33(int k, Vector2 p)
+	{
+		if (k == 0) return p.x >= 896 && p.x <= 3840 && p.y >= 3520 && p.y <= 3696;
+		if (k == 1) return HallAt(p) == HallIx(2) && HallIx(2) >= 0;
+		return p.x >= 4864 && p.x <= 5056 && p.y >= 2304 && p.y <= 3136;
+	}
+
+	// The monsters in area k (`living`: only those alive).
+	int AreaMonsters33(int k, bool living)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && (!living || a.health > 0) && InGallery33(a.pos.xy)) n++;
+		while (a = Actor(it.Next())) if (a.bIsMonster && (!living || a.health > 0) && InArea33(k, a.pos.xy)) n++;
 		return n;
 	}
 
-	// The fallen things with a body (an AjarFigure) lying within 8 of them.
-	int FallenFigures33()
+	// The fallen things in area k.
+	int FallenIn33(int k)
+	{
+		int n = 0;
+		for (int i = 0; i < fallenAt.Size(); i++) if (InArea33(k, fallenAt[i].pos.xy)) n++;
+		return n;
+	}
+
+	// The fallen things of area k with a body (an AjarFigure) lying within 8 of them.
+	int FallenFigures33(int k)
 	{
 		int n = 0;
 		for (int i = 0; i < fallenAt.Size(); i++)
 		{
+			if (!InArea33(k, fallenAt[i].pos.xy)) continue;
 			let it = ThinkerIterator.Create("AjarFigure");
 			Actor f;
 			bool got = false;
@@ -425,19 +451,21 @@ extend class AjarTimeHandler
 		return n;
 	}
 
-	int FallenWant33()
+	int FallenWant33(int k)
 	{
 		int n = 0;
-		for (int i = 0; i < fallenAt.Size(); i++) if (LeavesBody(AjarHandler.AmbushClass(fallenAt[i].args[1]))) n++;
+		for (int i = 0; i < fallenAt.Size(); i++)
+			if (InArea33(k, fallenAt[i].pos.xy) && LeavesBody(AjarHandler.AmbushClass(fallenAt[i].args[1]))) n++;
 		return n;
 	}
 
-	// The fallen things whose monster stands at them alive, of the right class.
-	int FallenAlive33()
+	// The fallen things of area k whose monster stands at them alive, of the right class, with no target.
+	int FallenAlive33(int k)
 	{
 		int n = 0;
 		for (int i = 0; i < fallenAt.Size(); i++)
 		{
+			if (!InArea33(k, fallenAt[i].pos.xy)) continue;
 			Actor a = fallenIs[i];
 			class<Actor> c = Actor.GetReplacement(AjarHandler.AmbushClass(fallenAt[i].args[1]));
 			if (a && a.bIsMonster && a.health > 0 && a.GetClass() == c && (a.pos.xy - fallenAt[i].pos.xy).Length() < 1 && !a.target) n++;
@@ -445,13 +473,47 @@ extend class AjarTimeHandler
 		return n;
 	}
 
-	// go 1: a body at each fallen thing (every one of the gallery's leaves one), nothing living in the gallery
-	void GalleryGoOne33(string when)
+	// go 1: a body at each fallen thing of area k (every one of them leaves one), nothing living in the area
+	void FallenGoOne33(int k, string when)
 	{
-		int figs = FallenFigures33(), want = FallenWant33(), living = GalleryMonsters33(true);
-		Console.Printf("AJARTEST info the gallery %s (go 1): %d fallen things, %d leave a body, %d bodies there; %d monsters living in it",
-			when, fallenAt.Size(), want, figs, living);
-		Check("galleryDead" .. when, fallenAt.Size() >= 13 && want == fallenAt.Size() && figs == want && !living);
+		int all = FallenIn33(k), figs = FallenFigures33(k), want = FallenWant33(k), living = AreaMonsters33(k, true);
+		Console.Printf("AJARTEST info the %s %s (go 1): %d fallen things, %d leave a body, %d bodies there; %d monsters living in it",
+			AREA33[k], when, all, want, figs, living);
+		Check(AREA33[k] .. "Dead" .. when, all >= AREA33_WANT[k] && want == all && figs == want && !living);
+	}
+
+	void GalleryGoOne33(string when) { FallenGoOne33(0, when); }
+
+	// go 2's start: each fallen thing's monster of area k alive at it, no body left, as many living there as fallen things
+	void FallenGoTwo33(int k)
+	{
+		int all = FallenIn33(k), alive = FallenAlive33(k), figs = FallenFigures33(k), living = AreaMonsters33(k, true);
+		Console.Printf("AJARTEST info the %s at go 2's start: %d fallen things, %d monsters alive at them, %d bodies there; %d monsters living in it",
+			AREA33[k], all, alive, figs, living);
+		Check(AREA33[k] .. "AliveGoTwo", all >= AREA33_WANT[k] && alive == all && !figs && living == all);
+	}
+
+	// go 3's start: nothing of area k spawned again: every monster in it, living or dead, existed at go 2's start
+	// (m3GoTwoMon; m3GoTwoIn has a bit for each area it was then in), and less those that came into it from
+	// elsewhere in go 2 they are no more than its fallen things; no body at them
+	void FallenGoThree33(int k)
+	{
+		int n = 0, living = 0, came = 0, fresh = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || !InArea33(k, a.pos.xy)) continue;
+			n++;
+			if (a.health > 0) living++;
+			int j = m3GoTwoMon.Find(a);
+			if (j == m3GoTwoMon.Size()) fresh++;
+			else if (!(m3GoTwoIn[j] & (1 << k))) came++;
+		}
+		int all = FallenIn33(k), figs = FallenFigures33(k);
+		Console.Printf("AJARTEST info the %s at go 3's start: %d monsters in it (%d living), %d came in from elsewhere in go 2, %d new since go 2's start; %d fallen things, %d bodies there",
+			AREA33[k], n, living, came, fresh, all, figs);
+		Check(AREA33[k] .. "NotSpawnedAgain", m3GoTwoMon.Size() > 0 && all >= AREA33_WANT[k] && !fresh && n - came <= all && !figs);
 	}
 
 	// --- the lobbies (third.zs, AjarThirdLock) -----------------------------------------------
@@ -1026,6 +1088,10 @@ extend class AjarTimeHandler
 			Check("lobbiesAtTheStart", lobbies && locks.Size() == 3);
 			Check("workshopWayOnOpenBeforeItsGo", Open3(3382) && Shut3(3380) && Shut3(3381));
 			GalleryGoOne33("AtTheStart");
+			FallenGoOne33(1, "AtTheStart");
+			FallenGoOne33(2, "AtTheStart");
+			Console.Printf("AJARTEST info part 2's fallen things: %d in all (%d in the gallery, %d in the workshop, %d on the mezzanine)",
+				fallenAt.Size(), FallenIn33(0), FallenIn33(1), FallenIn33(2));
 			// the last hall's rules: the cast by waves (skill 3), the share; no levers, no vents, no stagger
 			Console.Printf("AJARTEST info the last hall: %d guards, by wave %d, %d, %d; share copies %d; levers %d, vents %d; stagger %d",
 				guards.Size(), WaveOf(1), WaveOf(2), WaveOf(3), ShareCopiesAll(), levers.Size(), vents.Size(), lastMark.args[4]);
@@ -1034,6 +1100,15 @@ extend class AjarTimeHandler
 		}
 		// the gallery again, from the coal yard (the script in it: its fight begins)
 		if (!m3GalYard && m3Step >= 1 && HallAt(mo.pos.xy) == yard) { m3GalYard = true; GalleryGoOne33("FromTheYard"); }
+		// the workshop again, from the yard's terrace once its fight is over (through PUMPSHUT, open before the hall's go),
+		// and the mezzanine from the gantry
+		if (!m3WorkTerrace && m3Step == 9)
+		{
+			m3WorkTerrace = true;
+			FallenGoOne33(1, "FromTheTerrace");
+			Check("pumpShutOpenFromTheTerrace", Open3(3382) && wonTic[HallIx(2)] < 0);
+		}
+		if (!m3MezzGantry && SecTagged(mo.pos.xy, M33_GANTRY_TAG)) { m3MezzGantry = true; FallenGoOne33(2, "FromTheGantry"); }
 		if (windSays) m3WindBad = true;         // (the wind plate is not told of in go 1)
 		// the gate: shut while anything lives in the yard
 		if (o > 2 && wonTic[yard] < 0)
@@ -1151,6 +1226,12 @@ extend class AjarTimeHandler
 		}
 		else if (m3Step == 9)
 		{
+			// (mode 3: where Vadim stood, the terrace's west edge, looking west through PUMPSHUT into the workshop)
+			if (m3Shots && m3Hold <= 0 && Once33(20))
+			{
+				View33(mo, "the workshop through PUMPSHUT from the yard's terrace (go 1): its fight dead, as go 2 leaves it", 4760, 3200, 199, 0);
+				return;
+			}
 			Clear33(mo);
 			StayAt(mo, (4960, 3330));
 			int waitTo = M33_GANTRY + (m3Shots ? M33_GANTRY3 : 0);     // (mode 3: go 2 is held up by its views)
@@ -1169,6 +1250,11 @@ extend class AjarTimeHandler
 			}
 			if (o >= m3Mark + 8)
 			{
+				if (m3Shots && m3Hold <= 0 && Once33(21))
+				{
+					View33(mo, "the mezzanine from the gantry (go 1): its five imps dead, as go 2 leaves them", 5300, 3300, 240, 4);
+					return;
+				}
 				if (m3Route == 6 && m3Ix == 5 && Once33(12)) View33(mo, "the corridor to stand 1: its supplies", 7400, 3520, 0, 0);
 				if (Walk33(mo, 6))
 				{
@@ -1258,15 +1344,22 @@ extend class AjarTimeHandler
 			Check("yardHidden", HallThings(yard, true) == 0 && HallThings(yard, false) > 0 && HallPuppets(yard) > 0);
 			Check("blueAsAtTheStart", !Door32(2).frame && !Door32(2).carried);
 			Check("hallEmptyAgain", LastLoose() == 0 && LastLiving() == 0 && lastGate && lastGate.IsShut() && takes.Size() == 2);
-			// the gallery: each fallen thing's monster alive at it, no body left; noted for go 3
-			int alive = FallenAlive33(), figs = FallenFigures33(), living = GalleryMonsters33(true);
-			Console.Printf("AJARTEST info the gallery at go 2's start: %d fallen things, %d monsters alive at them, %d bodies there; %d monsters living in it",
-				fallenAt.Size(), alive, figs, living);
-			Check("galleryAliveGoTwo", fallenAt.Size() >= 13 && alive == fallenAt.Size() && !figs && living == fallenAt.Size());
+			// part 2's fallen things (the gallery, the workshop, the mezzanine): each one's monster alive at it, no
+			// body left; noted for go 3. The workshop (a window hall with a lobby, won when nothing of it lives) not
+			// won before they stand there, its way on shut
+			for (int k = 0; k < 3; k++) FallenGoTwo33(k);
+			int work = HallIx(2);
+			Check("workshopNotWonAtGoTwosStart", work >= 0 && wonTic[work] < 0 && HallLives(work) && Shut3(3382) && hTrack[work]);
 			m3GoTwoMon.Clear(); m3GoTwoIn.Clear();
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if (a.bIsMonster) { m3GoTwoMon.Push(a); m3GoTwoIn.Push(InGallery33(a.pos.xy)); }
+			while (a = Actor(it.Next()))
+				if (a.bIsMonster)
+				{
+					int bits = 0;
+					for (int k = 0; k < 3; k++) if (InArea33(k, a.pos.xy)) bits |= 1 << k;
+					m3GoTwoMon.Push(a); m3GoTwoIn.Push(bits);
+				}
 		}
 		// the gate as the yard was won in go 1
 		if (wonTic[yard] > 0 && o == wonTic[yard] - 1) Check("gateShutBeforeTheYardWasWon", Shut3(M33_GATE));
@@ -1464,23 +1557,9 @@ extend class AjarTimeHandler
 			for (int l = 0; l < tLine.Size(); l++) if (tLine[l].IndexOf(" is in the yard ") >= 0) yardLines++;
 			Check("timetableLines", tLine.Size() == 3 + 2 + (shareSelf >= 0) + yardLines && FireLinesRight() && shareSelf == 0 && !levers.Size()
 				&& yardLines == 2);
-			// the gallery: nothing spawned again (a monster that came into it from elsewhere in go 2 is told apart)
-			int n = 0, living = 0, came = 0, fresh = 0;
-			let it = ThinkerIterator.Create("Actor");
-			Actor a;
-			while (a = Actor(it.Next()))
-			{
-				if (!a.bIsMonster || !InGallery33(a.pos.xy)) continue;
-				n++;
-				if (a.health > 0) living++;
-				int k = m3GoTwoMon.Find(a);
-				if (k == m3GoTwoMon.Size()) fresh++;
-				else if (!m3GoTwoIn[k]) came++;
-			}
-			int figs = FallenFigures33();
-			Console.Printf("AJARTEST info the gallery at go 3's start: %d monsters in it (%d living), %d came in from elsewhere in go 2, %d new since go 2's start; %d fallen things, %d bodies there",
-				n, living, came, fresh, fallenAt.Size(), figs);
-			Check("galleryNotSpawnedAgain", m3GoTwoMon.Size() > 0 && !fresh && n - came <= fallenAt.Size() && !figs);
+			// part 2's fallen things: nothing spawned again (a monster that came into an area from elsewhere in go 2 is
+			// told apart); the workshop's real things are held unseen while its record plays (workshopPlayed)
+			for (int k = 0; k < 3; k++) FallenGoThree33(k);
 		}
 		if (wonTic[r] > 0 && o == wonTic[r] - 1) Check("shuttersShutBeforeRWasWon", Shut3(M33_STEEL) && Shut3(M33_GSHUT));
 		if (wonTic[r] >= 0 && o == wonTic[r] + 13) Check("shuttersOpenAsRWasWon", Open3(M33_STEEL) && Open3(M33_GSHUT));

@@ -438,6 +438,12 @@ ajarmap.ambush(m, 10 + GREEN, IMP, (360, -880), (680, -880), angle=270, after=2)
 # RED, taken: the canteen
 ajarmap.ambush(m, 10 + RED, SPECTRE, (300, -300), (650, -300), angle=270)
 ajarmap.ambush(m, 10 + RED, CACO, (464, -560), (780, -400), angle=0, after=3)
+VILE = 64
+# and an arch-vile (Vadim, 2026-12-01, after play: the canteen's floor is all bodies by then, and it raises
+# them). In the aisle between the tables, by the berserk pack, where the pinkies' bodies lie (Vadim); the
+# kitchen's door, by RED, is the cover. Six seconds in, when the cacodemons looked like the end of it. From
+# "Short stay" up, as MAP11's.
+ajarmap.ambush(m, 10 + RED, VILE, (464, -470), angle=0, after=6, skill=2)
 
 PUZZLE = dict(
     start="read", goal="exit", names={**ajarmap.NAMES, LEAF: "the TEAL leaf"}, complete=True, home_frame=HOME,
