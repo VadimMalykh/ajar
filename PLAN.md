@@ -29491,9 +29491,11 @@ skull, which is taken out).
   rocket (a knight hit after 35 tics); the knights then took the cyberdemon as their target and stayed in C, the
   cyberdemon lost its own: no further damage either way in 700 tics. So it was made: a monster whose target is another
   monster seen across a door is led through as it is led to the player (`prey`; `Quarry` is that monster while it
-  lives, else the player). With it (the same round): three knights led through YELLOW into K, knights on the
-  cyberdemon 644, it on them 869, the three killed; the fourth stayed in C. In MODE=1's round (after the horde):
-  knights on the cyberdemon 64, it on them 426, one knight in K.
+  lives, else the player). A knight so led was at times sent back to its spawn state by Doom's chase, its target the
+  lure still set, and stood there for good (seen in two runs out of four: the test prints what AjarSense has of each
+  knight); in MAP26 such a monster is put back in its see state. With both (the same round, two runs): all four
+  knights, then three, led through YELLOW into K; knights on the cyberdemon 204 and 508, it on them 1471 and 1403. In
+  MODE=1's round (after the horde): knights on the cyberdemon 268, it on them 985, three knights in K.
 
 **The model** (`tools/puzzle26.py`, as the build prints it):
 ```
@@ -29569,9 +29571,6 @@ no level gap (the river, 56 down, is id's, and the switch raises it to the hall'
 - A gate must be opened before a door is fetched through it (with a door in hand, USE at a shut gate hangs it there).
 - MODE=1 poses the player at RED's far side when the horde in the box has held him 70 tics (a player would fight his
   way through).
-- With the rule led to a monster not every monster comes: in MODE=4 one of the four knights stayed in C (its target
-  the lure), in MODE=1's round three did. The fight across YELLOW goes on; how much of what is left of the horde
-  comes is to be seen in play.
 
 **Not played by hand.** Every fight ran in the tests, in god mode, monsters killed by script where the walk needs
 it; nobody has fought it. The supplies are placed, not counted by the budget tools.
