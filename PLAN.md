@@ -140,7 +140,8 @@ own; no board was promised.
 
 ### MAP34 "Borrowed Time"
 
-(The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version".)
+(The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version"; the second the same
+day: "MAP34 "Borrowed Time": the second version", which cut room 1.)
 
 - **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
   `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
@@ -149,8 +150,13 @@ own; no board was promised.
   own lab first, as the outline says (old doors and goes together), then a sixth room.
 - **B: the prepared fight at the end** (an arena that cannot be won NOW, prepared THEN: MAP25's leak). Plan:
   designed on Fable with the case-is-a-door room, the level's end after room 5.
-- **B: a look of its own.** It wears the paradox lab's plain colours (the plate marks are bands of colour across
-  the far side of room 5, the gates lit the same). Plan: the usual look board.
+- **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
+  NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
+  numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
+  the far side of room 5, the gates lit the same), and a full look for the level is still owed. Plan: the usual
+  look board.
+- **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
+  doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
 - **Played by hand.** Nothing of it was; all is by scripted runs.
 
@@ -29015,3 +29021,132 @@ left out, as they come only in their go):
 **Not played by hand.** Whether a woken monster of the corridor from box 2 or of the way down to the workshop
 leaves its place before the second self comes is not looked at (an ordinary monster of part 2 either way). Skills
 other than 3: counted (thing by thing), not played.
+
+## MAP34 "Borrowed Time": the second version (built 2026-12-01)
+
+Built by a worker on Opus in branch `map34-past-reads`, from Vadim's first play of the first playable version
+(above) and the fixes proposed to him. `MAP=MAP34 ./run.sh`.
+
+### What Vadim said
+
+- Room 1: "So you just shoot and it opens doorway - I mean nothing temporal, paradoxic or puzzle in it".
+- Room 3 THEN: "why this room in the past is completely different (no pits)?" and then: "how I should make that
+  connection, that it was past, and there is the future. I click something in the past and it changed the future.
+  No, it just looks like I put switch in one room and it raise something in another room".
+- Room 5, go 2: "here I actually don't see where previous me crossed what doors".
+- To the fixes: "Yes let's go with all proposed fixes".
+
+### What was cut, and why
+
+**Room 1 ("Shoot the past") is gone**: the corridor, H1, the walled passage (cause 30), the target, the barred
+doorway 101/121, the pistol clip and Map34Handler (its line). A shot that opens a way is a switch at a distance:
+nothing in it is about time, a paradox or a puzzle, as Vadim found. The idea it was reaching for is kept in
+"Owed" as its own lab ("shooting the past as a paradox"). The player now starts in room 2 at the bridge room's
+start, (256, 64), with no drop; no weapon or ammunition lies anywhere in the level (asserted by the generator,
+checked by MODE 3). The rooms keep their numbers 2 to 5 (fights 2 to 5); the generator's docstring says there is no
+room 1.
+
+### What was built
+
+**B1. Rooms 2 and 3 are one place at two ages.** THEN has the same geometry as NOW: the trenches, the bridges, the
+doorway (room 3 THEN used to be one floor without trenches: that is what made it read as "another room"). THEN is
+new: MAP11's look 2 (Thaw), full light (200 to 224), every lamp lit, tread-plate bridges (AJIPT2, sides AJISR2).
+NOW is forty years on: look 3 (Post Box), dimmer (112 to 160), some lamps dead (room 2's far side; room 3's island
+1, trench 2 and the far side), a stained cracked floor where the lamp is dead (AJ34ST3), rusted bridges (deck
+AJ34BR3, sides AJ34BS3). Landmarks: a bay number painted on each trench's east wall (room 2: "1"; room 3: "1", "2",
+"3"), fresh THEN (AJ34N<d>2), faded and flaking NOW (AJ34N<d>3). New pictures in tools/gfx_borrowed.py (called at
+the end of gfx.make_all); everything else is the looks' own. tools/map_pdox.py gains `aged=` on bridge_room (and
+`dress()`, `aged_bridge_room()`); without it the lab's room 1 is as before: **the lab's TEXTMAP is byte for byte
+the same** (md5 45267bba1c7b0795c1ff5c90f988f6d3 before and after).
+
+**B2. The lever moves THEN's bridges over 64 tics** (then.zs already moved every sector with a cause's tag at any
+time; nothing new there). Every place and trench THEN has a time door on foot, as NOW. The paradox rule for an
+earlier self on a bridge taken down holds THEN too (MODE 7, below): PdoxWatch looks at the floor under a self,
+whatever its time.
+
+**B3. The lever NOW is seized with rust**, on the same spot as THEN's: a wall line (special 130 on use, its tid
+the AjarThenSeized thing's, Times.seized in tools/ajarthen.py) that shows AJ34RU (up, as the past left it in
+setting 0) or AJ34RUN (down, any other setting): AjarThenSeized (then.zs, thing 20264) follows its cause and sets
+the line's middle texture. USE: "Seized with rust. It has not moved in years." and the player's *usefail sound.
+Room 2's is thing 6031 at (470, 296), room 3's 6032 at (470, 2168).
+
+**B4. NOW's bridges are in their new state at once**, on the tic of the throw, with a short shimmer for a player
+who is NOW in that room: a blend (d8e6ff, 0.5, 12 tics: under half a second) and one sound (misc/spawn). It is the
+cause's option `user_snapnow` (UDMF thing variable, off by default: every other cause in the game moves as before);
+then.zs SetCause snaps the NOW sectors of a cause with it (SnapSector) and leaves THEN's to move. A cause put back
+at a new go (PdoxPutBack) snaps quietly. Room 3: the throws now need only 44 tics between them for go 2 to cross
+bridge 2 (`THROWS_APART`, was 108: NOW's bridge is there at once, only the walk over it counts); MODE 3 throws at
+280 and 385 (0:08 and 0:11). The one-body search was redone with THEN's places (each THEN place has its own state):
+one body reaches isl1/0, isl1/1, isl1T/0, isl1T/1, isl2/1, isl2T/1, near/0, nearT/0, never the far side
+(asserted), and go 2's way is asserted to be on foot; **THEN joins NOW only by the doorway on island 1**
+(asserted: no other link in the search's graph crosses the times).
+
+**C1. The gate's line names its moment**: "The gate let you through at m:ss of this go, and nobody held it
+open.\nSomebody must: in a later go, at that moment, stand on its plate." No line says "credit" or "debt".
+
+**C2. Marks on the go bar** (table.zs, OwedMarks and TableBar): from go 2 on, each owed stretch of an earlier go
+is a mark under the bar at its tics, in its gate's colour, at least 4 (of 640) wide, one row per gate (by tag);
+it dims (alpha 0.22) once this go is past it. Room 5: C1 blue 0x90B0FF, C2 orange 0xFFB070; room 4's gate blue
+(credit_room's `colour=`, which also lights a band 80 deep across B2 under the plate). The colour is the gate
+thing's `user_colour`; a gate without one (the lab) draws its mark plain (0xE07070).
+
+**C3. A window beside each gate** (rooms 4 and 5; credit_room's `window=`, map_pdox.gate_window): a sector 16
+thick in the gate's wall, sill 32 (above a step, under the eye), top 120, both its lines blocking: seen through,
+not walked through. Room 4: x 704..720, y 3800..3848 (beside gate 601). Room 5: beside C1 (x 1920..1936) and
+beside C2 (x 2448..2464), y 3800..3880. From the far hall, by the time door, C2's window shows the middle room and,
+through both windows, the near side (the line y 3840 sees through both). Asserted by the generator (ajartime.seen
+and sealed): each window seen through, nothing reachable through it.
+
+### Departures and choices
+
+- **The east halves of the trenches** have time doors of their own (rooms 2 and 3, NOW and THEN; room 3's 15 to
+  20). A body that falls into a trench's east half while its bridge stands could not reach a west-wall time door
+  (the bridge is in the way): a dead end that is in the lab's room 1 and in the first MAP34 too. Fixed in MAP34
+  only; **the lab is left as it is** (its TEXTMAP was not to change): the lab still has it.
+- **Room 2's passage THEN ends in a wall at y 1280**, 16 short of room 3 THEN, with its own time door (7): open, it
+  would have joined room 2 THEN to room 3 THEN, a second way between rooms that the search does not know.
+- Bay numbers: room 2 has only "1" (one trench).
+- Windows: 48 (room 4) and 80 (room 5) wide, north of their gates; from the time door's mouth itself the gates'
+  approaches (y 3760) are not in sight through the windows (they lie north of the gates), only from a little
+  north of it or from the middle room. Partial against "the far hall near the time door sees through C2's window
+  into the middle room": it does from (2740, 3800), the view in MODE 1.
+- The shimmer is a blend and a sound, nothing on the bridges themselves.
+- `user_snapnow` and `user_colour` are UDMF thing variables, so no new thing types for them; the lab writes neither.
+- ZScript names ignore case: a local `w` in TableBar was the bar's `W` (the marks were drawn at the bar's left end
+  until it was renamed `mw`).
+
+### The tests (MAP=MAP34 MODE=n tools/smoke.sh; src/zscript/map34.zs)
+
+MODE 1 views (13 still views, then a played one: room 5 go 1 through both gates, go 2's bar with its marks), 3
+the walk-through, 4 room 3's early throw, 5 room 3 alone, 6 room 5 rushed, 7 (new) room 3 THEN: go 1 on bridge 1
+THEN when go 2 throws: the bridge THEN goes down under the earlier self and the universe ends there, THEN. MODE 3
+checks, beside the first version's: the start and no weapons lying about; THEN's bridges and gates partway at 33
+tics and there at 66; NOW's at the new state on the tic after the throw; a shimmer for go 2 NOW (none for go 1,
+THEN); the seized levers' pictures follow the setting (and back at a new go), the line said on USE; the gate's
+line with m:ss for room 4 and both of room 5's; the bar's marks (count, tics, colour, row) at go 2 of rooms 4 and
+5, each out when paid, C2's still lit when C1's is out; pushing into each window while waiting goes nowhere
+(room 4 A2, room 5 near side and middle room).
+
+**Results** (worktree build; the machine shared with other sessions' builds, load about 19):
+- `./build.sh` (full, with the solvers): built, exit 0; the generators' asserts pass (MAP34's search: one body
+  alone in room 3 reaches isl1/0, isl1/1, isl1T/0, isl1T/1, isl2/1, isl2T/1, near/0, nearT/0, never the far side;
+  the throws at least 44 tics apart; room 5's plates 2240 apart, 1121 and 1121 from the time door). The lab's
+  TEXTMAP byte for byte as before.
+- `MAP=MAP34`: MODE 3 **57 of 57** and levelExited (room 2 to the exit on foot); MODE 4 **3 of 3** (the universe
+  ends at ot 333, go 1's self on bridge 1); MODE 5 **3 of 3**; MODE 6 **3 of 3** (ends at ot 429, C2's first owed
+  tic); MODE 7 **4 of 4** (the universe ends at ot 317, go 1's self on bridge 1 THEN at
+  (257, 9970), the bridge THEN at -98 on its way down); MODE 1: 14 shots, looked at.
+- `MAP=PDOX` MODE 3 **27 of 27** and levelExited, 4 **3**, 5 **8**, 6 **2**, 7 **4**, 8 **12** and levelExited:
+  every check 1 (only `thePassageSaid` changed, to the new line's start). `MAP=PLATE MODE=3` **33**, `SHUT` **21**,
+  `THEN` **18**, `MAP=MAP32 MODE=3` **78** and levelExited: every check 1. (Those four and the lab on the same
+  ZScript in a package with the same maps; MAP34's on the final build.)
+
+**What the shots show, and what reads less well.** THEN against NOW from the same spot reads at once in both rooms
+(bright new tiles and lit lamps against a dark worn hall), and THEN's trenches are plainly the same trenches. The
+seized lever reads as rust. Less well: room 3 NOW is dark enough that its far half and its faded bay numbers are
+hard to make out from the near side; the bands under room 5's plates show from the middle of the far hall only as
+thin coloured edges at the hall's ends; the bar's marks are small when a go ran through a gate (2 or 3 tics owed:
+the 4-wide least), plain at 6. The windows read as windows (a frame, a sill), but nothing marks which window is
+whose gate but its place beside it.
+
+**Not played by hand.** All is by scripted runs.
