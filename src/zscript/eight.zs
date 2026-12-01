@@ -262,11 +262,12 @@ class EightTest : EventHandler
 	}
 
 	Line lineUsed;
-	int lineUsedAt;
+	int lineUsedAt, monsterUseShown;
 	override void WorldLinePreActivated(WorldEvent e)
 	{
 		if (Testing() && e.ActivatedLine) { lineUsed = e.ActivatedLine; lineUsedAt = tic; }
-		if (Testing() && e.ActivatedLine) Info(String.Format("tic %d: line %d (special %d, id %d) activated by %s, type %d", tic, e.ActivatedLine.Index(),
+		if (Testing() && e.ActivatedLine && e.Thing && !e.Thing.player && tic > monsterUseShown + 35) { monsterUseShown = tic; Info("(a monster's line activations are shown once in 35 tics)"); }
+		if (Testing() && e.ActivatedLine && (!e.Thing || e.Thing.player || tic > monsterUseShown + 35)) Info(String.Format("tic %d: line %d (special %d, id %d) activated by %s, type %d", tic, e.ActivatedLine.Index(),
 			e.ActivatedLine.special, e.ActivatedLine.GetID(0), e.Thing ? e.Thing.GetClassName() : 'none', e.ActivationType));
 	}
 
@@ -746,7 +747,7 @@ class EightTest : EventHandler
 	// === MODE=6: infighting and barrels through a door (RED in E: the hub and the crusher box) ======================
 	Actor shooter, hit, lure, barrel, byIt, across;
 	int hitAt;
-	bool reached;
+	bool reached, led;
 	double nearestMouth;
 	void Infight(Actor mo, string kind, class<Actor> shooterCls, int from, class<Actor> hitCls, int to)
 	{
@@ -757,7 +758,7 @@ class EightTest : EventHandler
 			shooter = Put(shooterCls, Off(from, 160), InAngle(from) + 180);
 			hit = Put(hitCls, Off(to, 160), InAngle(to) + 180, false);
 			hit.bAmbush = false;
-			hitAt = 0; reached = false; nearestMouth = 1e9;
+			hitAt = 0; reached = false; led = false; nearestMouth = 1e9;
 			if (!lure) lure = Actor.Spawn("AjarLure", shooter.pos);
 			Vector2 img = AjarSight.ImageThrough(L(from), L(to), hit.pos.xy);
 			lure.SetOrigin((img.x, img.y, shooter.pos.z), false);
@@ -780,26 +781,57 @@ class EightTest : EventHandler
 			{
 				double d = (hit.pos.xy - Mouth(to)).Length();
 				if (d < nearestMouth) nearestMouth = d;
-				if (PieceOf(hit) == PieceOf(shooter)) reached = true;
+				if (!reached && PieceOf(hit) == PieceOf(shooter)) { reached = true; Info(String.Format("%s: the hit one in the shooter's piece %d tics after the shots: %s", kind, tt + 1, Where(hit))); }
+				let se = AjarSense(hit.FindInventory("AjarSense"));
+				if (se && se.via) led = true;
 			}
-			if (tt == 349) Check(kind .. "HitOneDoesNotFollowThroughTheDoor", !reached, String.Format("in the shooter's piece at some time %d; nearest it came to the door's far side %.0f; now %s, target %s",
-				reached, nearestMouth, Where(hit), hit && hit.target ? "" .. hit.target.GetClassName() : "none"));
+			// Ajar's door rule (AjarSense) leads a monster through a door only after the player: one after another
+			// monster is left to Doom's chase, which walks at where the other really is, not at the door
+			if (tt == 349)
+			{
+				Check(kind .. "HitOneNotLedToTheDoor", !led, String.Format("made for a door %d", led));
+				Info(String.Format("%s: the hit one in the shooter's piece at some time %d; nearest it came to the door's far side %.0f; now %s, target %s",
+					kind, reached, nearestMouth, Where(hit), hit && hit.target ? "" .. hit.target.GetClassName() : "none"));
+			}
 		}
 	}
 	void Barrels(Actor mo, string kind, int far, int near)
 	{
-		// the barrel and a zombie beside it 40 in front of line `far`; a zombie 40 in front of `near` (on the other side
-		// of the door: 80 from the barrel through it); the player 200 in front of `near` shoots the barrel through it
+		// the barrel 40 in front of line `far`, a zombie beside it (64 to its side); a zombie 40 in front of `near` and 64
+		// to its side (on the other side of the door: 102 from the barrel through it, out of the line of fire); the
+		// player 200 in front of `near` shoots the barrel through the door
 		if (At())
 		{
 			barrel = Put("ExplosiveBarrel", Off(far, 40));
 			byIt = Put("ZombieMan", Off(far, 40, 64));
-			across = Put("ZombieMan", Off(near, 40));
+			across = Put("ZombieMan", Off(near, 40, 64));
 			PoseAt(mo, near, 200);
 			Info(String.Format("%s: barrel %s; beside it %s; across the door %s", kind, Where(barrel), Where(byIt), Where(across)));
 		}
-		if (At()) { double a = AimThrough(mo, near, far, barrel.pos.xy); mo.angle = a; mo.LineAttack(a, 4096, 0, 100, 'Hitscan', "BulletPuff"); }
-		if (Seg(60) && tt == 59)
+		// a level shot first (as a player aims through a door: autoaim does not see through it), then, if the barrel
+		// stands, one aimed at its middle as the door's z offset puts it (the floors in front of the two lines)
+		if (At())
+		{
+			double a = AimThrough(mo, near, far, barrel.pos.xy);
+			mo.angle = a;
+			Actor puff = mo.LineAttack(a, 4096, 0, 100, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			double sz = mo.pos.z + mo.height * 0.5 + PlayerPawn(mo).AttackZOffset;
+			double dz = FloorAt(Off(near, 2)) - FloorAt(Off(far, 2));
+			Info(String.Format("%s: a level shot at %.1f from z %.1f; its puff %s; the barrel's top %.1f as seen through the door (its floor %.0f, the floors at the two lines %.0f and %.0f)",
+				kind, a, sz, puff ? Where(puff) : "none", barrel.pos.z + barrel.height + dz, barrel.pos.z, FloorAt(Off(near, 2)), FloorAt(Off(far, 2))));
+		}
+		if (Seg(5)) {}
+		if (At() && barrel && barrel.health > 0)
+		{
+			double a = AimThrough(mo, near, far, barrel.pos.xy);
+			Vector2 img = AjarSight.ImageThrough(L(near), L(far), barrel.pos.xy);
+			double sz = mo.pos.z + mo.height * 0.5 + PlayerPawn(mo).AttackZOffset;
+			double tz = barrel.pos.z + barrel.height * 0.5 + FloorAt(Off(near, 2)) - FloorAt(Off(far, 2));
+			double pitch = atan2(sz - tz, (img - mo.pos.xy).Length());
+			Actor puff = mo.LineAttack(a, 4096, pitch, 100, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			Info(String.Format("%s: the level shot missed; one aimed %.2f down; its puff %s", kind, pitch, puff ? Where(puff) : "none"));
+		}
+		if (Seg(55) && tt == 54)
 		{
 			Check(kind .. "BarrelGoesOff", !barrel || barrel.health <= 0, barrel ? String.Format("health %d", barrel.health) : "gone");
 			Check(kind .. "BlastHurtsWhatStandsByIt", DamageTo(byIt) > 0, String.Format("%d:%s", DamageTo(byIt), Hits(byIt)));
