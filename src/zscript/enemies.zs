@@ -675,6 +675,14 @@ class AjarLodger : AjarWorker
 	int hurtAt;                // health at which it turns back
 	bool inside;
 	bool awake;                // args[0]: sleeps until the player is this close to where it was placed
+	// args[1] to args[4]: the frames (their line ids) it may use, and no other; all 0, any frame (MAP24's lodger
+	// keeps to bay C's 102 and the lobby's 105 NOW: PLAN.md, "MAP24 "Left Hanging": the second version")
+	bool Lets(AjarFrame f)
+	{
+		if (!(args[1] || args[2] || args[3] || args[4])) return true;
+		int id = f.args[0];
+		return id == args[1] || id == args[2] || id == args[3] || id == args[4];
+	}
 
 	Default
 	{
@@ -804,7 +812,7 @@ class AjarLodger : AjarWorker
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next()))
 		{
-			if (f.door) continue;
+			if (f.door || !Lets(f)) continue;
 			Vector2 at = FrontOf(f);
 			double d = (at - p.pos.xy).Length();
 			if (d < 96 || d > 1024) continue;
@@ -852,7 +860,7 @@ class AjarLodger : AjarWorker
 		while (f = AjarFrame(fi.Next()))
 		{
 			double d = Distance2D(f);
-			if (!f.door && d < bestDist && CanReach(FrontOf(f))) { best = f; bestDist = d; }
+			if (!f.door && Lets(f) && d < bestDist && CanReach(FrontOf(f))) { best = f; bestDist = d; }
 		}
 		if (best) CanReach(FrontOf(best));       // leaves the marker there
 		return best;

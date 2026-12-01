@@ -264,6 +264,8 @@ def apply(S, n):
                 dress_sec(i, "stores", "UW", side="QS", ftex="QT" if shelf else "UF", ctex="UC")
             elif within(b, B["HALL"]):
                 dress_sec(i, "hall", "HW", kind="hall", side=("water", "WW", {}), ftex="HF", ctex="HC")
+            elif within(b, (S.FIT[0], S.FIT[1], S.FIT[2], 0)):              # the fitters' room (second version)
+                dress_sec(i, "hall", "BW", side=("hall", "BW", dict(F=0, riser=True)), ftex="HF", ctex="HC", F=0)
             elif within(b, B["BAY_C"]):
                 dress_sec(i, "hall", "BW", side=("hall", "BW", dict(F=0, riser=True)), ftex="HF", ctex="HC", F=0)
             elif within(b, B["WET"]):
@@ -272,6 +274,8 @@ def apply(S, n):
                 dress_sec(i, "stores", "RW", side="RW", ftex="RF", ctex="UC")
             elif within(b, B["SUMP"]):
                 dress_sec(i, "stores", "UW", side="UW", ftex="UF", ctex="UC")
+            elif t == G.NOW and within(b, S.ALCOVE_BOX):                     # the alcove off the sump (the second
+                dress_sec(i, "stores", "UW", side="UW", ftex="UF", ctex="UC")   # version's third secret): as the sump
             elif within(b, B["HOIST"]):
                 F = 128 if b[0] >= S.GALLERY[0] else 80 if b[1] >= S.STAIR_TOP[1] else 0
                 dress_sec(i, "hall", "BW", side=("hall", "BW", dict(F=0, riser=True)), ftex="HF", ctex="HC", F=F)
@@ -431,6 +435,10 @@ def hang(S, L, D):
     for t in (T, N):
         for k, (x1, x2) in enumerate(((896, 1024), (1216, 1344))):
             pic((x1, 0), (x2, 0), (0, -1), t, "chart", hw(x1, x2, t, -1), note=f"chart {k + 1}", n=k + 1)
+    # 8. the second version: the rig's second notice THEN, bay C's north wall east of frame 122 (last, so that the
+    # pictures before it keep their names)
+    pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
+        lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90)
 
 
 # =============================================================================================================
@@ -475,6 +483,8 @@ def plain_under(sd, key, part, ld, F, Bk, t1):
     nm, extra = sd.get(key), 0
     if nm == LH.NOTICE:
         nm, extra = f"AJI{LH.PART}{LH.LOOK}", LH.SHIFT
+    elif nm == LH.NOTICE2:
+        nm, extra = f"AJI{LH.PART}{LH.LOOK}", LH.SHIFT2
     if not (isinstance(nm, str) and len(nm) == 6 and nm.startswith("AJI") and nm[5] in "123" and nm[3:5] in GI.WALLS):
         return dict(bad=nm)
     if any(k.startswith("scale") for k in sd):

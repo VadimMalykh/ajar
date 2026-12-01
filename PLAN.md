@@ -104,12 +104,6 @@ own; no board was promised.
 
 ### MAP24 "Left Hanging"
 
-- **A: the second version, named so in "the first version, as decided"**: the belt and its heap (a thing left on
-  the belt THEN is in the heap NOW), the string line, the lodger (a frame left empty for fifty years has one).
-  BLUE, the look and the cistern's water were built since. Plan, as MAP25's second version was made: (1) decided
-  on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
-  lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
-  (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
 - **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP25 "Open Door Policy"
@@ -160,7 +154,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 
 1. **A, the holes**: all built 2026-11-30 (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
    later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
-2. **A**: MAP24's second version.
+2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
+   belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
@@ -23428,8 +23423,9 @@ MAP21, MAP22 and MAP24 (built 2026-11-28)", at the end.)
 **To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; no way to the brass door without the hoist,
 the valve, GREEN left in 144 and GREEN left in 123; yard B only by C10 in 123; the megasphere only by C10 in 144.
 
-**Left for the second version**: the belt and its heap; the string line; the lodger; the site's own look (plain
-dressing first, a look board after Vadim has played); a second colour door, if the solver can be made to bear it.
+**Left for the second version**: the belt and its heap; the string line; the lodger (built 2026-12-01: the second
+version); the site's own look (plain dressing first, a look board after Vadim has played); a second colour door, if
+the solver can be made to bear it.
 
 ## MAP24 "Left Hanging": the first playable version (built 2026-11-28)
 
@@ -24980,7 +24976,9 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
   delivered); an idea, not designed, not built.
 - MAP22's depot: FOUND IN THE YARD. NOT OURS. Answer: the depot's loop ("The time door in the depot").
 - MAP10's bus: lodgers in its empty frames. Answer: a frame left empty for forty years has a lodger, one with a
-  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). No level teaches it yet.
+  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). Built 2026-12-01 in
+  MAP24's second version: the lodger of bay C's 102, gone while an old door hangs there, and the rig's notice THEN
+  (FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME DOES NOT STAY EMPTY.).
 
 **To add** (Claude's order: 1, 2 and 5 first, pictures only; 3 with the loans; the rest with the levels that
 answer them).
@@ -29104,6 +29102,218 @@ solvable as before, 16 door actions, 0 stuck):
   texture, no hall of mirrors.
 
 **Not played by hand.** MAP25: nothing new owed by this task ("Owed" unchanged).
+
+## MAP24 "Left Hanging": the second version, as decided (2026-12-01, Claude on Fable)
+
+The A item of MAP24 in "Owed": the belt and its heap, the string line, the lodger ("the first version, as
+decided", "Left for the second version"). Vadim has not seen this text; it is Claude's, from the outline ("a door
+is a long cause, and a third time"), the two labs and "Seen early, explained later".
+
+**What stays.** The way through (14 door actions), its frames, doors and keys, the water, the fights. No new
+frame and no new door: the solver's count stays within reach (two cause bits more). The three things are all off
+the way out: two secrets more, one room more, one of Ajar's own company. The level's idea is said three times
+more, each by another thing than a door on the way: crates, a wall, a tenant.
+
+**1. The belt and its heap** (a second flow, beside the water; the old door lab's flow 8).
+- THEN, the pump bay (the wet bay E, frame 123 at -120): the endurance rig's goods belt. It runs on the bay's
+  floor north into frame 123, 64 wide, three crates on it; standing at the start. Its lever on the bay's wall
+  (a cause THEN, 2 settings, the lever live THEN and dead NOW). What an endurance test of a door is: things sent
+  through it all day.
+- The heap NOW (a cause that follows frame 123 at its time, gated by the belt's cause, colour GREEN, as the lab's):
+  the belt standing, none; run into the empty frame, a low heap at the belt's end, in the cistern before 103 (24
+  and 12 high, walked over, under the water when the cistern is full); run with GREEN in 123 (or old GREEN: GREEN
+  left BEFORE in 143), the crates have gone through to GREEN's far side for forty years: the heap lies in the sump
+  NOW; any other door in 123, none (as the lab's rule; BLUE's far side gets no heap: a bend from the law, said
+  here).
+- The heap in the sump: in the north-west corner of the bottom, against the west wall north of the stair's foot,
+  five tiers of 24 from -128 to -8. 203's mouth stays clear (64 wide to walk). No tier above -64 nearer than 288
+  to the ledge with key 2 (so the heap is no dry way to key 2: checked by a scripted run from each tier, with
+  the run and the jump key held). It stands dry or in the full sump alike (its top 24 over the water).
+- What it reaches: **the third secret**, an alcove in the sump's west wall at the top tier, its floor at 16 (24
+  up from the top tier; 48 over the full water, not reached by swimming: checked). In it a soul sphere and a box
+  of rockets. Seen from the landing as a dark opening high in the wall, from the first visit.
+- So the secret is had by starting the belt THEN while GREEN hangs at E (on the way that is step 4, "a flow":
+  GREEN left in 123 for the water; the same door, the same frame, the second thing through it).
+
+**2. The string line** (a cause BEFORE, beside the hoist; the three times lab's bay 3).
+- A new room THEN and NOW, *the fitters' room*, south of the lobby and the hall's west end: (512, -368)-(1024,
+  -32), 128 high, a doorway from the hall's south wall at x 736..800. Its middle (x 688..848) is the way in; a
+  west strip (512..672) and an east strip (864..1024). One of two partitions was built, 16 thick: A at x
+  672..688 (the west strip walled off), B at x 848..864 (the east strip walled off).
+- BEFORE, on yard A's ground at the same place: no room; two lines of pegs and string on the ground at the two
+  partitions' places, one strung; a post with the lever between them (live BEFORE; dead plates at its place THEN
+  and NOW). The cause has two settings, A at the start. Pulled, the string is on the other line, and THEN and
+  NOW the other partition stands (a ceiling that comes down and one that goes up, `hold`, as the lab's).
+- What is in the strips. East (open at the start): THEN a medikit and shells, NOW a berserk pack. West (only with
+  the line moved to B): THEN a box of bullets and a stimpack; NOW **the fourth secret**: blue armour and a
+  backpack.
+- Nobody is ever shut in: the line is moved only BEFORE, where the player is not in a strip.
+
+**3. The lodger** ("Seen early, explained later": MAP10's bus has lodgers in its empty frames; the answer is
+here).
+- The law: a lodger moves into a frame left empty for fifty years; a frame with a door left hanging has none.
+  THEN the frames are ten years old and BEFORE new: no lodger at either, ever.
+- One lodger NOW (AjarLodger, as MAP10's: it knocks, steps out, strikes, goes back in). Its home is bay C's frame
+  102; it sleeps until the player first comes within 320 of bay C NOW. It uses NOW's frames 102 and 105 only
+  (never 101, 103, 104, 106; never a frame at another time), and a door in a frame plugs it as ever: the clocked
+  door hung in 105 at the first action, an old door anywhere.
+- By the law, while an old door hangs NOW in 102 (a colour door left THEN in 122 or BEFORE in 142) it never moved
+  in: it is gone at once, wherever it is, and it is back in 102 asleep when the old door goes. On the way this
+  happens at actions 4 to 6 (GREEN swapped into 122).
+- THEN, a notice on the rig in bay C beside the first one: FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME
+  DOES NOT STAY EMPTY.
+- It is a hazard of the hall NOW and the answer to MAP10, not a lock: nothing on the way or in a secret needs it
+  dealt with. The solver does not model it (as in every level with one).
+
+**To prove** (`tools/puzzle24.py`, with the belt and the line as two bits): solvable in 14 door actions as now;
+0 stuck; nothing lost; every line of the first version and of BLUE's as now; the alcove only with the belt run
+and GREEN at E (123 or 143); the west strip only with the line at B; neither is needed for the way out. The
+state count is reported; if it does not stay bearable the two bits go out of the PUZZLE and the two secrets are
+proven by variants of their own.
+
+**Fights.** As built, and: two imps and a chaingunner (skill 3) in the fitters' room NOW; a cacodemon more over
+the sump when the alcove is entered. The budget is run again and reported.
+
+**The walk and the checks** (map24.zs): MODE=1 as now, to the exit, the count of checks not lower. A new mode for
+the three things: the belt's four states and the heap's place in each, the climb to the alcove dry and with the
+sump full, the alcove not reached by swimming, key 2 not reached from any tier; the line at A and at B, THEN and
+NOW, the strips' things; the lodger asleep, woken, plugged by the clocked door in 105, gone with old GREEN in 102
+and back after, never THEN or BEFORE. Views of each for a person to judge.
+
+**Still left after this version**: played by hand; the keys on the automap ("Owed").
+
+## MAP24 "Left Hanging": the second version (built 2026-12-01)
+
+Built on Opus from the section above, in the worktree `map24-second`. The first build met the brief's stop
+condition (the belt's crates blocked the walk through 123: "The stop", below); the fix was decided on Fable the
+same day and is built ("The crates and the belt", below). Everything passes its checks.
+
+**What was built.** `tools/map_lefthanging.py`, `tools/puzzle24.py`, `tools/look24.py`, `tools/gfx_lefthanging.py`,
+`tools/gfx_look24_4.py`, `src/zscript/map24.zs`, `src/zscript/enemies.zs`, `tools/smoke_MAP24_6.cfg` and `_7.cfg`.
+- **The belt** THEN on the pump bay's floor, x 1760..1824 from the stairs' foot (y 544) over the grate into 123's
+  recess (both tagged: `BELT_T` 924, with the outfall's 2416 by `moreids`); curbs 16 high either side (1744..1760,
+  1824..1840); three crates at y 584, 624, 664; its lever on the bay's west wall at y 608..672 (cause 15, live THEN,
+  dead NOW in the cistern). **The heap** NOW (cause 16, `frame_cause` on 123 gated by 15, GREEN): setting 1 the low
+  heap before 103 (y 672..720 12 up, 720..768 24 up), setting 2 the sump's five tiers, each 128 x 64 at x 1024..1152,
+  y 704..1024, from -104 up to -8 (`heights`, `raised` lid AJDSTOF, sides AJDSTOR: the old door lab's crates).
+- **The alcove** (944..1024, 960..1024), floor 16, ceiling 104, secret, with a small lamp of its own (its ceiling
+  the TLITE6_4 lamp strip, light 168; it was 96 and read from the landing only as a thin dark slot); a soul sphere and a box of
+  rockets; entered, map24.zs sets cause 14 and one cacodemon comes over the sump (`AMBUSH_CAUSE`, arg 14 * 16 + 1).
+- **The fitters' room** THEN and NOW (512..1024 by -320..-32, 128 high; the design's south wall at -368 moved 48 north
+  so that the post BEFORE stands where the wall's dead plate is), the doorway at x 736..800 from the hall; partitions
+  A (672..688) and B (848..864) on the string line's cause 17 (`hold`; B comes down before A goes up, so a change
+  takes 128 tics), the west strip NOW a secret. BEFORE: the post (736..800, -336..-320) with the lever on its north
+  face, pegs (8 square, 12 high) at each line's ends and middle, strings 4 wide between them (tags 2405, 2406; the
+  strung one's floor is AJLHSTR, the other the yard's ground, map24.zs `ShowStrings`). Things as designed; two imps
+  and a chaingunner (skill 3 only) in the middle NOW.
+- **The lodger** NOW at (832, 500), args (320, 102, 105). enemies.zs: args[1..4], when any is set, are the only
+  frames it may use (`Lets`, in `A_LodgerWait` and `WayBack`); all 0 as before, so every other lodger is as it
+  was (MAP10's smoke tests and `MAP=TEST MODE=7` as on main). map24.zs `TendLodger`: while an old door hangs NOW
+  in 102 it is sent home inside, asleep, its wait held; when the door goes it is home asleep again (70 tics); out at
+  another time it is sent home (a guard: it never was in the runs).
+- **The rig's second notice** THEN on bay C's north wall at x 880..944 (look 4 draws it, `p_notice` with
+  `card=2`, a small C; the plain level's AJLHN1 from gfx_lefthanging, in the first card's manner).
+
+**The solver** (`tools/puzzle24.py`): the belt and the line as causes, `alcoveN`, `fitWestN/T`, `fitEastN/T` as
+regions. `MAP24: solvable in 14 door actions, 99811 states, 0 stuck` (the first version: 20504), nothing lost. The
+first version's lines as before (the same verdicts; the state counts grow by the two bits). New: without the belt
+run, the alcove never reached (14, 49751 states); without GREEN at 123 at its time (123 THEN, 143 BEFORE), never
+reached (19 door actions, 91379); without the line at B, the west strip never reached THEN or NOW (14, 49907);
+without the two secrets' walks the way out is still 14 (90755). The solver does not model the crates: its
+shortest way runs the belt on the way (a free cause), which in the game sends the crates through GREEN in 123.
+
+**The stop: the crates in 123** (MODE=6, measured). Three crates sent through a door in 123 do not all come out:
+the first stops about 40 past the far side's portal, the second in the far side's recess, and the third stays in
+123's recess THEN, 0.2 short of the portal (y 783.8), held by the second. With GREEN in 123: the store THEN gets
+crates at y 1000.6 and 1032.6 (223's recess), one stays in 123's (783.4); with the ten-year door: yard B BEFORE at
+712.6 and 769.5 (143's recess), one in 123's. In both the player stops at y 751 in the pump bay and does not get
+through 123, the belt running or stopped; from yard B he cannot reach 143's mouth. Run into the empty frame first,
+the crates queue at 703.7, 735.8 and 768.0 (the first in 123's mouth); the ten-year door can still be hung there by
+USE from beside the queue, and then the same happens. The ten-year door in 123 is the way to yard B: run at the wrong
+time, the belt shuts the level (yard B is reached only through 123 / 143).
+- The smallest change then named: a crate that has gone through a door out of the pump bay is taken away (as
+  MAP17's hopper takes what it is sent). Tried on a scratch package: the crates went through, the player walked
+  into the store and into yard B, but the belt in 123's recess pushed him back into the door when he came back from
+  yard B walking (he stood at 780.9 in 143's recess).
+
+**The crates and the belt** (decided on Fable 2026-12-01, built; map24.zs `AjarLeftHanging.TendBelt`, every tic):
+- **No crate ever stays in the way.** A crate out of the pump bay THEN (x 1664..1920, y 384..800, at THEN) has gone
+  through the door in 123, whatever door: it is taken away at once past the far portal, with MAP17's hopper's fog
+  and sound (measured: the store at (1184, 1035.5), 223's recess; yard B BEFORE and the cistern NOW at 779.5,
+  143's and 103's recesses). With 123 empty a crate past the belt's end (its centre over the grate, y > 724)
+  drops through the grate and is taken away there (at 724.3 to 728.1): no queue. A crate at rest over the grate or
+  in 123's recess goes too, whatever hangs there (it happens when the belt is held with one on the grate).
+- **The belt is fed while it runs**: every 100 tics of carrying a crate comes onto its start (1792, 560), never with
+  three or more in the bay, nor onto anything standing there (it waits a tic). The three of the start ride off in
+  the first 36 tics; a fed crate reaches the grate or the portal in 30 to 38 tics, so after the first three there
+  is one crate on the belt a third of the time and none the rest. Standing, the belt keeps what is on it (at the
+  start the three crates at 584, 624, 664).
+- **The belt is held under the player**: while a player's square (centre and four corners) is on its sectors (tag
+  924: the belt, the grate before 123, 123's recess) the scrolling stops (`AjarThenBelt.Run(false)`, again every tic
+  while held); the cause's setting and the heap are unchanged; off it, it runs again. Coming back from yard B
+  through 143 he is not pushed back (at a walk he stood at (1792, 440) THEN 59 tics after, up the bay's stairs; at a
+  run at (1792, 351)); walking on the belt to 123 he stops at the frame (767.8) and stays there.
+
+**Checks** (on `build/ajar.pk3` of this branch unless said):
+- MAP24 MODE=6 (the new checks): 90, none failed, three runs in a row (the first build: 75, 8 failed, the crates in
+  123). Made steady after the merge of main, when one run in two failed 6: the lodger, awake and hunting the player
+  through the checks, followed him into the sump and drowned when it was filled (three times 20, `water.zs`), and
+  once stood under him at the ledge's foot. Now MODE=6 has none of Doom's monsters at any tic (the ambushes are
+  seen to come, the alcove's cacodemon by its ambush), the lodger is held at home until its own checks, and a dead
+  lodger fails one check (`theLodgerLivesForItsChecks`), not every one after. New: no key 2 from a monster's head at
+  the ledge's foot (the lodger's, 60, and a hell knight's, 64: MAP24 has no jump, the ledge is 48 over the higher);
+  killed is killed (the lodger shot dead stays dead where it fell when an old door hangs in 102 and goes again). The crates and
+  the belt: through the grate at the empty frame (no queue), through GREEN and the ten-year door and taken away; no
+  crate left anywhere but on the belt after 20 seconds of running with 123 empty, GREEN, the clocked door and the
+  ten-year door (counting every crate in the level); into the store and back through GREEN, into yard B and back
+  through 143 at a walk and at a run, the belt running; through the ten-year door with the belt stopped; the
+  ten-year door hung by USE from in front of the frame (on the grate) after the belt ran into it empty, and through
+  it; walking on the running belt to 123, not carried standing there, the belt running again once he is off (the
+  checks renamed from "past the crates": `intoTheStoreThroughGreenBeltRunning`, `backThrough223IntoThePumpBayBeltRunning`,
+  `throughTheTenYearDoorIntoYardBBeltRunning`, `throughTheTenYearDoorBeltStopped`, `throughTheTenYearDoorAfterTheEmptyFrame`).
+  The rest: the belt's lever live THEN and dead NOW; the heap in each of
+  the belt's states (standing none; empty frame the cistern's, -108 and -96; GREEN or old GREEN the sump's, -104 to
+  -8; the ten-year door, the clocked door and BLUE none); up the heap dry and into the alcove (soul sphere, rockets,
+  the secret, the cacodemon); key 2 from no tier, running and running with strafing, the jump held (from each
+  tier's east edge at the speeds a long run reaches, 15.06 and 19.29 a tic: each lands on the bottom at x 1424);
+  the heap rising under the player (he rides it to -56) and going from under him; in the alcove when it goes; the
+  cistern's heap rising under him; full (sump at -32): out of the water onto the heap and into the alcove; the
+  alcove not by swimming (two tries: under its floor at -22.8 and -56). The line: at A at the start, the doorway,
+  the east strip (berserk) and the west shut, THEN and NOW; the dead plates THEN and NOW; the lever BEFORE to B
+  (the strings swapped); the west strip at B (armour 200, a backpack, the secret) THEN and NOW, the east shut; A
+  waits while the player stands on its line and comes down when he steps off. The lodger: asleep with the player
+  away, woken in bay C, out of 102; with the clocked door in 105 it knocks at 102 only (1224 tics at 102, 0 at
+  105); gone at once with old GREEN in 102 (GREEN THEN in 122, and BEFORE in 142), never out while it hangs; home
+  and asleep when it goes, out again when the player comes; only 102 and 105, only NOW, all along.
+- Views (MODE=7, 36, `tools/smoke_MAP24_7.cfg`).
+- The build: `./build.sh` rc 0, no ZScript warning; every entry of `ajar.pk3` byte for byte as this branch's base
+  (41eadab) but `maps/MAP24.wad`, `zscript/map24.zs`, `zscript/enemies.zs` and three new textures (AJLHN1, AJLHSTR,
+  the look's card AJ44P0IT); `proofs.json` changed only in MAP24's entry. Built again with the crates' fix and the
+alcove's lamp: rc 0, and against the first build only `maps/MAP24.wad` and `zscript/map24.zs` differ. mapcheck (284 sectors, 4 secret sectors),
+  thingcheck, itemcheck: 0 problems each. `python3 tools/puzzle24.py all`: "To prove: all hold" (4 min 38 s; again after the fix, the same verdicts).
+- MAP24 MODE=1 57/0 (`levelExited`); MODE=2 82/0 (both again after the crates' fix) (three poses moved off the belt's crates: `pumpBayOpenThen` walks to
+  x 1712, `pumpBayDryThen` and the clocked door's drain stand at x 1712; MODE=3's two views of the clocked door in
+  123 from (1712, 560)); MODE=3 43 views; MODE=5 the tour, 83 views. MAP21 89/0, MAP22 105/0, MAP23 63/0, MAP25 67/0
+  (each `levelExited`), `MAP=BEFORE MODE=1` 42/0. The lodger's code: MAP10 MODE=1 the same 12 ambushers, MODE=3 the
+  same lines as main's package, `MAP=TEST MODE=7` (the lodger's own test) 6/6.
+- The budget (`python3 tools/map_lefthanging.py budget`): monsters by skill 1/2/3 54/81/103 (the first version
+  51/77/98): the fitters' room 3 at skill 3 (1 at skill 1), the alcove's cacodemon, the lodger. Supplies: heal 575,
+  armour 500 (the first version 340, 300); the level's ammunition x2.92 of its monsters' health at skill 3 (2.89).
+
+**Bends from the design.** The fitters' room's south wall at -320, not -368 (above). The notice hangs on bay C's
+north wall east of 122, not "beside the first one" (that one is over 121 in the test room). The chaingunner is
+skill 3 only; the two imps are thinned as every Doom monster (skill 1 keeps one). The lodger's "gone" keeps it
+inside at its home with its wait held (it is not removed): a dead lodger stays dead.
+
+**Not done, not tested.** Nothing played by hand. The lodger in a real fight (the tests
+are god mode, notarget, with the lodger's knocks forced in the plug test). The views (MODE=7) were looked at again after the crates' fix
+and the alcove's lamp: the belt running into the empty 123 bare, nothing queued; GREEN in 123 with a crate's fog in
+its portal; the store at 223 with no crate left; the alcove lit, its lamp strip, the soul sphere and the rockets
+plain from the top tier and from the sump's bottom. From the landing (1450, 420) it is now a lit opening with the
+box of rockets in it, but still narrow: at that slant a nearer wall hides most of it (a view from further east
+on the landing, or a wider opening, would show more; not done).
+
+**MAP24 still owes**: the keys on the automap (C, "Owed").
 
 ## MAP16: the Pair becomes a plain BLUE door (built 2026-12-01)
 
