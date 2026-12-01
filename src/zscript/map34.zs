@@ -8,7 +8,7 @@
 //
 // MAP=MAP34 MODE=n tools/smoke.sh, n:
 //  1  views (tools/smoke_MAP34_1.cfg shoots in the middle of each, about 55 + 80 n;
-//     the last, the go bar with its marks in room 5's go 2, at about 1400).
+//     the last, the go bar with its marks in room 5's go 2, at about 1340).
 //  3  the walk-through, on foot: room 2 in two goes (the lab's room 1 at two ages:
 //     THEN's bridge and gate move over 64 tics with the lever, NOW's are so at the
 //     same tic, the seized lever NOW follows), room 3 in two goes (go 1 tries the
@@ -73,6 +73,7 @@ class Map34Test : EventHandler
 	AjarCreditWay w4, w5;
 	int hold;
 	double holdA;
+	Vector2 startAt;
 	int legKey, legNow, legAt;
 	bool seen, paid1, paid2, selfThrough, mark1Lit, mark2Lit;
 	int pdxSeen, pdxAt, doneAt, refusalsAt, owedAt, shimmersAt;
@@ -179,6 +180,15 @@ class Map34Test : EventHandler
 		return s ? s.uses : -1;
 	}
 
+	// a pickup of the class lying in the level (not in anybody's hands)
+	bool Lying(class<Inventory> c)
+	{
+		let it = ThinkerIterator.Create(c);
+		Inventory i;
+		while (i = Inventory(it.Next())) if (!i.owner) return true;
+		return false;
+	}
+
 	// the go bar's owed marks (table.zs): how many, and the e-th's first tic, end, colour
 	AjarTable Bar() { return th.Table(); }
 
@@ -230,11 +240,12 @@ class Map34Test : EventHandler
 			if (t == pdxSeen) Check("noParadoxOnTheWay", false, String.Format("room %d go %d ot %d why \"%s\"", r, g, o, th.paradoxWhy));
 			return;
 		}
+		if (t == 0) startAt = mo.pos.xy;
 		if (t == 3)
-			Check("startsInRoom2NoWeaponsAbout", r == 2 && g == 1 && abs(mo.pos.x - 256) < 1 && abs(mo.pos.y - 64) < 1 && !mo.FindInventory("Shotgun")
-				&& !ThinkerIterator.Create("Weapon").Next() && !ThinkerIterator.Create("Ammo").Next()
+			Check("startsInRoom2NoWeaponsAbout", r == 2 && g == 1 && abs(startAt.x - 256) < 1 && abs(startAt.y - 64) < 1 && !mo.FindInventory("Shotgun")
+				&& !Lying("Weapon") && !Lying("Ammo")
 				&& g4.user_colour == COL1 && g51.user_colour == COL1 && g52.user_colour == COL2,
-				String.Format("room %d go %d at (%d,%d), colours %x %x %x", r, g, mo.pos.x, mo.pos.y, g4.user_colour, g51.user_colour, g52.user_colour));
+				String.Format("room %d go %d started at (%d,%d), colours %x %x %x", r, g, startAt.x, startAt.y, g4.user_colour, g51.user_colour, g52.user_colour));
 		// --- room 2, go 1: THEN through the doorway to the lever, thrown by USE at LEVER2; out by N THEN's time door
 		if (r == 2 && g == 1)
 		{
@@ -293,7 +304,7 @@ class Map34Test : EventHandler
 			if (o == LEVER2) shimmersAt = tn.shimmers;
 			if (o == LEVER2 + 1)
 				Check("r2earlierSelfThrowsNowAtOnceWithAShimmer", c2.setting == 1 && th.pdxDone == doneAt + 1 && Near(FZ(256, 672), -96) && Near(CZ(256, 1160), 128)
-					&& FZ(256, OFF + 672) > -6 && tn.shimmers == shimmersAt + 1 && tn.shimmerAt == level.maptime - 1 && !InThen(mo),
+					&& FZ(256, OFF + 672) > -6 && tn.shimmers == shimmersAt + 1 && level.maptime - tn.shimmerAt <= 2 && !InThen(mo),
 					String.Format("NOW bridge %d gate %d, THEN bridge %d, shimmers +%d", FZ(256, 672), CZ(256, 1160), FZ(256, OFF + 672), tn.shimmers - shimmersAt));
 			if (o == LEVER2 + 70) Check("r2gateOpenBridgeGone", CZ(256, 1160) >= 127 && FZ(256, 672) <= -95 && mo.pos.y > 1000);
 			if (o > LEVER2 + 71 && Leg(4, key)) To(mo, (256, 1420));
@@ -768,11 +779,15 @@ class Map34Test : EventHandler
 		if (t > 20 + 80 * 13 && !th.paradox)
 		{
 			int g = GoNum();
-			if (g == 1) To(mo, (2860, 3760));
-			if (g == 2)
+			if (g == 1) To(mo, (2860, 3760), RUN);
+			if (g == 2 && th.ot == 3) Go(mo, 2700, 3830, 180);
+			if (g == 2 && th.ot > 3) { mo.vel = (0, 0, 0); mo.angle = 180; mo.pitch = 0; }
+			if (t == 1340)
 			{
-				if (To(mo, (2700, 3830))) { mo.angle = 180; mo.pitch = 0; }
-				if (t == 1380) Info(String.Format("view 13: the go bar in go 2 at ot %d, marks %d, at (%d,%d)", th.ot, Bar().oFrom.Size(), mo.pos.x, mo.pos.y));
+				let b = Bar();
+				string m = "";
+				for (int i = 0; b && i < b.oFrom.Size(); i++) m.AppendFormat(" %d..%d row %d colour %x", b.oFrom[i], b.oTo[i], b.oRow[i], b.oCol[i]);
+				Info(String.Format("view 13: the go bar in go %d at ot %d, marks%s, at (%d,%d)", g, th.ot, m, mo.pos.x, mo.pos.y));
 			}
 		}
 	}

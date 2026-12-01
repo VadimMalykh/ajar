@@ -360,9 +360,9 @@ extend class AjarTimeHandler
 		{
 			int a = timetable.oFrom[e], b = min(timetable.oTo[e], len);
 			if (a >= len) continue;
-			double w = max(W * (b - a) / len, 4);
+			double mw = max(W * (b - a) / len, 4);        // (not w: ZScript's names ignore case, w would be W)
 			bool gone = ot >= timetable.oTo[e];
-			Fill(x0 + W * (a + b) / 2 / len - w / 2, y0 + 1 + 4 * rows + 6 * timetable.oRow[e], w, 5, timetable.oCol[e], gone ? 0.22 : 1);
+			Fill(x0 + W * (a + b) / 2 / len - mw / 2, y0 + 1 + 4 * rows + 6 * timetable.oRow[e], mw, 5, timetable.oCol[e], gone ? 0.22 : 1);
 		}
 		for (int i = 0; i < timetable.pTic.Size(); i++)
 			if (timetable.pTic[i] <= len) Fill(x0 + W * timetable.pTic[i] / len - 1, y0, 2, h, 0xFFC020);
