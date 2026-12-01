@@ -30078,3 +30078,35 @@ after the preparation (fd1, fd3, fd5 set shut by the script).
   the player comes in, and any monster within 72 of the player's way. MODE 9 shuts fd2 by its release button
   (the only test of a button); the rest by USE at the leaves.
 - MODE 11 (the fight alone) is an extra.
+
+### Results (the worktree's full build, `./build.sh`: exit 0, 22 minutes, the machine shared, load about 14)
+
+The generators' asserts pass (the search, on_foot, the window sealed, check_ids, NOW and THEN apart); the TEXTMAPs of
+FOUND (399fc116...), PDOX (45267bba...) and LEAK (4df97445...) are byte for byte as before.
+
+- `MAP=MAP34`: MODE 3 **80 of 80** and levelLeft (room 2 to the fight's exit, about 7100 tics); MODE 4 **3**, 5
+  **3**, 6 **3**, 7 **4**, 8 **4** (the wall in room 6: go 1's self through the empty frame at ot 158, the universe
+  ends at 159), 9 **4**, 10 **2**, 11 **11** and the exit; MODE 1: 20 shots, looked at.
+- `MAP=FOUND` MODE 3 **14**, 4 **12**, 5 **3**, 6 **8**, 7 **5** (r4WayShutUnpaid with the new line), 8 **5**.
+- `MAP=PDOX` MODE 3 **27**, 8 **12**. `MAP=LEAK` MODE 1 **25** (leakDone). `MAP=MAP25` MODE 1 **73** (openDoorDone)
+  and levelExited.
+- No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
+
+**Measured.** H wakes as soon as A's door begins to open: the first tenant 4 tics after USE (the nearest are an
+imp 231 from the door and the hell knight 336, facing it), six of ten within 15 tics, before the door is fully open (25 tics); the far ones
+(two imps and a chaingunner more than 800 from the door, out of line with it) do not see the player at all until
+they are woken otherwise. No monster came into A in 140 tics with the door open (MODES 3, 10, 11). From the drop
+into A to A's door is about 330; the round THEN (A THEN, H THEN, W THEN to fd4 and back, fd5, fd1, fd3, back to the
+clocked doorway) about 4960 of walking, 3900 without the visit to fd4.
+
+**What the shots show.** A's window as found: H Doom's (tan walls) through the bars, its tenants small at the far
+side; after the preparation: H dark Post Box through the bars, empty. A is dark (light 112) and reads as the lab's
+plain wall. H THEN: new, bright, two fire doors hung open with their red release boxes beside them. fd4 THEN: the
+three cables up the wall and into the doorway read at once. E taken: brown walls, its four tenants and the guns on
+the floor. N: a long dark green hall, the exit a lighter square at its far end. Less well: A is too dark to see
+the window's frame until close; H's emptiness after the preparation is hard to read through the bars (it is dark).
+
+### Not built (in "Owed")
+
+Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
+fight's and room 6's). Not played by hand: all is by scripted runs.
