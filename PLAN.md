@@ -30235,7 +30235,19 @@ unexplained jump.
 
 | | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-RUNTABLE
+| b: the imp woke to the bait after (tics) | 6 | 6 | 6 | 6 | 6 |
+| c: fireballs through the bait / hits on the dummy beyond | 3 / 3 | 2 / 2 | 2 / 3 | 5 / 6 | 2 / 3 |
+| d: the demon's bites in 300 tics | 11 | 11 | 11 | 11 | 11 |
+| e: the sergeant's shots in 350 tics / the imp behind turned on it after (tics) | 4 / 65 | 2 / 62 | 3 / 86 | 3 / 44 | 2 / 65 |
+| f: the player in the imp's sight, of 200 tics / tics off the bait | 198 / 0 | 200 / 0 | 200 / 0 | 200 / 0 | 200 / 0 |
+| h: player hidden: took the bait after / bait hidden: took the player after (tics) | 66 / 69 | 66 / 69 | 66 / 69 | 66 / 69 | 66 / 69 |
+| l: woke behind the glass after (tics) / fireballs, all on the pane | 8 / 4 | 8 / 2 | 8 / 3 | 8 / 4 | 8 / 1 |
+| the player hurt (BUDDHA) | 0 | 0 | 0 | 1 | 0 |
+| words said / takes of the bait / turned back by the scan / handed back | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 |
+
+(The fixed numbers in b, d, h and l are the scan's 8-tic step and the same starting places; what varies is the
+monsters' own random choices. In run 4 the one hurt was in f: a fireball thrown at the bait went through it and
+through the opening into P, and hit the player.)
 
 - a. Switch off: an imp facing the double, the player out of its sight: asleep after 70 tics, no bait.
 - b. On: the imp facing the double woke to the bait (target the bait, its sight of the player 0); one 335 off
@@ -30243,17 +30255,19 @@ RUNTABLE
 - c. Its fireballs (one thrown by script with the imp's own `SpawnMissile` at the bait, the rest its own) all
   went through the bait and burst on the dummy 250 beyond it (x 1919..1927); the bait's health 1000, no blood.
   The imp walked up to 52 from the bait (the dummy 250 beyond it is solid, the bait is not) and stayed after it.
-- d. A demon 300 off woke, walked to 50 from the bait and bit it for the rest of the 300 tics (state entries
-  counted); never off the bait, the bait's health 1000, no blood, the player not hurt. It stands in melee reach
+- d. A demon 300 off woke, walked to 50 from the bait and bit it for the rest of the 300 tics (11 bites, each
+  entry into its melee state counted: A_Chase goes straight back into it); never off the bait, the bait's health 1000, no blood, the player not hurt. It stands in melee reach
   and does not walk into the bait.
 - e. A sergeant 100 in front of the bait, an imp (health 1000) 80 behind it facing away: the imp was hit by the
   pellets and turned on the sergeant. **The sergeant is held in place (speed 0)** for this check: left free,
   it walks into the bait (it is not solid) before or between shots and then fires at it from inside it, every
   which way (`A_FaceTarget` at no distance); so free, the imp behind was hit in 4 of 7 runs (after 35, 44, 173,
-  215 tics) and in 3 not at all in 350 tics.
+  215 tics) and in 3 not at all in 350 tics. Held, it fired 2 to 4 times and the imp turned on it after 44 to
+  86 tics in all five runs.
 - f. The player walked from where the imp did not see him to where it does (through the opening, 350 north),
   the double walking with him in front of the imp: the imp stayed on the bait on every tic of the 200 after,
-  its sight of the player 1.
+  with the player in its sight on 198 to 200 of them (it walks about the bait; sight is counted every tic. A
+  first version looked at its sight only twice and caught it without sight in 2 of 5 runs.)
 - g. The player's hitscan (5): 3 tics later the imp was after the player, and on all 70 tics after (the engine's
   own rule; the threshold was 0).
 - h. After the player, the player hidden and the bait in its sight: it took the bait 66 tics after; after the
