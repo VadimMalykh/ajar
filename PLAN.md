@@ -29983,7 +29983,13 @@ HQ, FD, HD, GL), `src/zscript/left.zs` (new), `src/zscript/map22.zs`, `src/zscri
   NOW at the same spot; a copy that is not there is not in the world at all (removed, and made again when it is to
   be there). Hiding a copy (invisible, not special, as then.zs does) was tried first: the shutter coming down THEN
   destroyed two or three of each post's four hidden pick-ups (a lowering ceiling destroys a pick-up it meets; their
-  20 of radius reach into the shutter's sector).
+  20 of radius reach into the shutter's sector). The session's check, after the build: `AjarKept.Tick` removes a
+  copy that is no longer to be there before it looks for a taking. Before that a shutter shut at once (the views'
+  `Snap`; not the handle, whose shutter takes its time) destroyed the pick-ups under it and they read as taken THEN:
+  MODE 10's first pictures showed a post "full" NOW with one or two things.
+- **Two pick-ups moved** (the session's check): the square's medikit NOW at (160, -280) and the other stop's
+  stimpack NOW at (240, 2928) lay at the foot of a post, first aid on the ground before a post said to be empty.
+  Now at (180, -120) and (432, 2928).
 - **Said**: `AjarDayReturn.SayCauses` in map22.zs, at every change of the four causes.
 - **Textures**: AJ22FQ/FD (box and plate on the fence and the brick), AJ22HQ/HD (handles), AJ22GL (the gate's
   lever), AJ22FS (the post's shutter), AJ22GS (the gate's leaf); each with an N NOW. With a look the same drawings
@@ -29999,11 +30005,12 @@ HQ, FD, HD, GL), `src/zscript/left.zs` (new), `src/zscript/map22.zs`, `src/zscri
 same as the session's run and as the build's proof. The shortest way now sets the gate up once (the depot THEN on
 foot, after YELLOW has been swapped out of 122) and lets it down again later.
 
-### Tests (all on the worktree's build, 2026-12-01)
+### Tests (all on the worktree's build, 2026-12-01; run again by the session after main was merged in, with
+map16-plain-door, map22-now-music and map34-past-reads, and after the two changes above: the same results)
 
 - `./build.sh` whole: exit 0, MAP22's proof as above.
-- MAP22 smoke MODE 1: `dayReturnDone=1 checks=105 failed=0` (it ends by smoke.sh's time limit, after its last
-  check); MODE 2: `checks=14 failed=0`; MODE 40: `mapTimesDone=1 checks=5 failed=0`. MODE 4, 5 and 6 print only
+- MAP22 smoke MODE 1: `dayReturnDone=1 checks=105 failed=0` (it needs more than smoke.sh's 170 seconds on a busy
+  machine: cut off at tic 4550 with 45 checks passed and none failed, then whole with `TIMEOUT=420`); MODE 2: `checks=14 failed=0`; MODE 40: `mapTimesDone=1 checks=5 failed=0`. MODE 4, 5 and 6 print only
   `nobodyThenInPeace=1`: their cfgs are the door lab's, and MAP22's test has no such modes (as on main).
 - **MODE 8, the gate** (`checks=21 failed=0`): shut THEN and NOW at the start; runs by real movement from the lane
   at x 208 up the ramp, 105 tics: kept out at both times while down (stopped at y 432, against the leaf), in the
@@ -30016,13 +30023,13 @@ foot, after YELLOW has been swapped out of 122) and lets it down again later.
   nothing is had (health 30 stays 30); a medikit taken NOW by real movement (health 30 to 55): gone at both; opened
   again: three THEN, none NOW, the line; a stimpack taken THEN (30 to 40); put away again: two NOW, not the one taken
   THEN; both taken NOW (30 to 65); opened: "The post is empty."; the depot's post and the other stop's put away and
-  left out by their handles; NOW a handle is dead. (MAP10's own medikit NOW at (160, -280), before the stop's post,
-  is taken away at the test's start: the takes would get it too.)
+  left out by their handles; NOW a handle is dead.
 - **MODE 10, views**: 25 views, two shots each (the later kept): the stop's post NOW through the clocked door in
   124, full and empty; the gate from inside the depot and from the lane, THEN down and up, NOW shut and open; the
   lever THEN and NOW; each post THEN left out and put away, NOW empty and full. Looked at: everything reads; the
-  stop's post through the clocked door shows its plate, niche and handle NOW, small. The four things in a niche
-  lie 14 apart and their sprites overlap: from the front two or three read, not four.
+  stop's post through the clocked door shows its niche and handle NOW from the side, small: the things in it can
+  hardly be told, so cause and effect in one view is weak there (a post facing the bus's door would show it; not
+  built). The four things in a niche lie 14 apart: from the front all four read NOW and THEN, overlapping.
 
 ### Not tested
 
