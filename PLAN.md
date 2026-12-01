@@ -130,6 +130,24 @@ own; no board was promised.
 - **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
+### MAP26 "Any Door Will Do"
+
+The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the first playable version", at the end).
+- **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
+  "All maps from 17 on".
+- **B: a known secret reached only by a door** (idea 5). Left out of the first version by "the first version, as
+  decided". Plan: settled on Fable first: which of the four maps' known secrets, and the door whose far side is in it.
+- **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
+  Plan: settled on Fable with MAP27's outline.
+- **B: a key door of Doom's as a frame with a choice behind it** (idea 4: in the first version the locks only hold
+  doors). Plan: settled on Fable first.
+- **B: the second version: size 250 to 300 and a look pass** (the first holds about 190 on skill 3; Doom's look as
+  it comes, Ajar's corridors and rooms plain STARTAN). Plan: more of the four maps (or a fifth) as places, then the
+  usual look board for Ajar's own rooms.
+- **C: the horde's 1.3 on skill 4 to 5** (the pen and the river hold 69 bodies whose boxes do not touch: only 4 more
+  than on skill 3). Plan: a second pen, or part of the horde in the hall's far end.
+- **C: supplies by the budget tools** (placed by hand in the first version; `budget.py` not run on MAP26).
+
 ### MAP32 "Double Shift"
 
 - **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
