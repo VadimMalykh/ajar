@@ -30205,7 +30205,7 @@ hand.
 Built by a worker (Claude on Opus) from "MAP26 "Any Door Will Do": the first version, as decided", in the worktree
 `map26-first`. `MAP=MAP26 ./run.sh` plays it. It is in the classic package only (`build/ajar-classic.pk3`, made from
 the player's own doom2.wad at build time: `tools/map_anydoor.py` holds indices, offsets and Ajar's own map, nothing
-of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `AJM_ENGN`, sky SKY1, map07special,
+of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `D_STALKS` (the start's; the level's own, `AJM_ENGN`, is named in map26.zs: "The music at the start" below), sky SKY1, map07special,
 handlers `AjarClassic`, `Map26`, `Map26Test`. The level's code is `src/zscript/map26.zs`, its model
 `tools/puzzle26.py` (run by the build).
 
@@ -30323,7 +30323,7 @@ MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the
 | MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
 | MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
 | MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
-| MODE=6, the music | 18 of 18 | the level's own on the first tic; Underhalls' in A, Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
 | MODE=9, views | 23 screenshots | below |
 
 **Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
@@ -30338,6 +30338,14 @@ the north (frame 104, the mancubi's platforms, cacodemons); from the south (the 
 frame 105 in the yard's north wall (an arachnotron in front of it); BLUE's room (BLUE's far side); J1 from S, looking
 south (its sergeants, the red door at the end). No missing texture and no hall of mirrors in any of them. View 2's
 caption said "GREEN leaning by it": GREEN is out of the picture, the caption now says so.
+
+**The music at the start** (2026-12-01, after Vadim's first minutes in the level: "it starts with some music that
+then switches in fraction of a second to Doom level music. Can we avoid this switch?"). As built, the mapinfo's
+`music` was the level's own (AJM_ENGN), which the engine starts before any script runs, and Underhalls' (D_STALKS)
+took over after the first 70-tic wait, the level starting in A. Now the mapinfo's `music` is `D_STALKS`, so Underhalls'
+plays from the load and nothing changes until the player leaves A; the level's own is named in map26.zs (`OWN_MUSIC`,
+given to AjarClassic as `ownMusic` in WorldLoaded, in place of the mapinfo's). As MAP22 does for its peace piece. A
+joined level that starts in a piece of Doom does the same. Checks (MODE 6): underhallsFromTheLoad, noChangeAtTheStart.
 
 **mapcheck, thingcheck, itemcheck** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP26`; the classic tools
 run on the joined level since this task): mapcheck 187 sectors, 379 things, 214 monsters, 2 secret sectors (id's), 19
