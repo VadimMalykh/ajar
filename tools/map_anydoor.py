@@ -173,10 +173,13 @@ def crusher(wadf, xl):
         p.cut(line, at, fid, HUB["E"][1], width=128, height=128, stub=STUB_W)
     p.add_thing(6, *C_YELLOW)
     # the horde, in the pen: (kind, how many from skill 1, from 3, from 4)
-    horde = [(69, 9, 6, 4), (3002, 15, 10, 6), (58, 15, 10, 4), (66, 0, 0, 8)]
+    # (on 4-5 only 4 more than on 3: the pen and the river hold 69 bodies whose boxes do not touch, and a body that
+    # starts in another cannot move; the design's 1.3 of skill 3 would want 87)
+    horde = [(69, 9, 6, 1), (3002, 15, 10, 1), (58, 15, 10, 0), (66, 0, 0, 2)]
     # the pen and the river both: what stands in the river cannot climb out of it either (56 up to the pen or the hall)
-    spots = grid(p, C_PEN, (-802, 287, 496, 1072), 62, avoid=[C_YELLOW], margin=31, hexagonal=True)
-    spots += grid(p, C_RIVER, (-802, 287, 496, 1072), 62, margin=31, hexagonal=True)
+    # (62 apart in a row, the rows 61: two demons' boxes, 60 wide, never touch)
+    spots = grid(p, C_PEN, (-802, 287, 496, 1072), 62, avoid=[C_YELLOW], margin=31, hexagonal=True, rows=61)
+    spots += grid(p, C_RIVER, (-802, 287, 496, 1072), 62, margin=31, hexagonal=True, rows=61)
     place(p, horde, spots, angle=45)
     return p
 
@@ -226,10 +229,11 @@ def monster(p, kind, x, y, angle, least, **more):
     return i
 
 
-def grid(p, sector, box, step, avoid=(), keep_off=0, margin=40, hexagonal=False):
+def grid(p, sector, box, step, avoid=(), keep_off=0, margin=40, hexagonal=False, rows=None):
     """Spots of piece p (in its map's own coordinates) on a grid in `box` (x1, y1, x2, y2) that lie in `sector` with
-    `margin` all round, not within 96 of `avoid`, and (keep_off) not within that much of the box's middle.
-    `hexagonal`: rows step * 0.87 apart, every second one shifted by half a step (every spot `step` from the next)."""
+    `margin` all round, not within 96 of `avoid` nor of a monster of the piece, and (keep_off) not within that much
+    of the box's middle.
+    `hexagonal`: rows step * 0.87 apart (or `rows`), every second one shifted by half a step."""
     x1, y1, x2, y2 = box
     out = []
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
@@ -243,11 +247,14 @@ def grid(p, sector, box, step, avoid=(), keep_off=0, margin=40, hexagonal=False)
                      for dx, dy in ((0, 0), (margin, 0), (-margin, 0), (0, margin), (0, -margin),
                                     (margin, margin), (-margin, -margin), (margin, -margin), (-margin, margin)))
             ok = ok and all(math.hypot(x - a, y - b) > 96 for a, b in avoid)
+            # clear of the piece's monsters there already (id's, and those placed before: Doom's boxes, 96 apart)
+            ok = ok and all(max(abs(x + p.dx - t["x"]), abs(y + p.dy - t["y"])) > 96
+                            for t in p.things if t is not None and t["type"] in classic.MONSTER_TYPES)
             ok = ok and (not keep_off or math.hypot(x - cx, y - cy) > keep_off)
             if ok:
                 out.append((x, y))
             x += step
-        y += math.ceil(step * 0.87) if hexagonal else step
+        y += (rows or math.ceil(step * 0.87)) if hexagonal else step
     return out
 
 
@@ -323,7 +330,7 @@ def own():
     ajarmap.door(m, BLUE, 1752, 2840, angle=315)
     # supplies behind NE and SW
     for t, x, y in ((2003, 2264, 2832), (2046, 2286, 2810), (2046, 2242, 2854), (2012, 2256, 2840),
-                    (2002, 1776, 2344), (2048, 1754, 2366), (2048, 1798, 2322), (2019, 1752, 2320)):
+                    (2002, 1776, 2344), (2048, 1754, 2366), (2048, 1798, 2322), (2019, 1800, 2366)):
         m.thing(x, y, t, d_place="H")
 
     # SE: the alcove, its blue door, J2 (a room on the way) and the doorway's near end (151) in the room's east wall
