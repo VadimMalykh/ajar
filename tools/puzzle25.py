@@ -172,20 +172,25 @@ def _walks_now(taken, keys):
 
 def walks_then():
     """THEN on foot: every fire door (opened, gone through, shut again), the stairs whole, E1's and the lodge's
-    ordinary doorways (NOW walled up), the passage north of Entryway and the machine hall (NOW a pocket)."""
+    ordinary doorways (NOW walled up), the passage north of Entryway and the machine hall (NOW a pocket), and east of
+    the hall MAP21's security post with the corridor's first stretch (T_MH_CL: NOW BLUE's place, the post ruined;
+    PLAN.md "MAP25: the machine hall's surroundings as MAP21's"): open from the hall, the goods edge a step both ways
+    and the turnstile (empty hands) into the stretch, its grille shut, no frame, nothing to take."""
     if "then" in _MEMO:
         return list(_MEMO["then"])
     out = []
     for name, (p, q) in place_doors():
         out += [(p, q), (q, p)]
     for p, q in (("HALL", "LODGE"), ("A", "E1"), ("W3", "W3_HEAD"), ("NS", "NS_HEAD"), ("SRC", "SRC_P2"),
-                 ("SRC", "MH")):     # (THEN: the passage's neck to Entryway, the machine hall's doors standing open)
+                 ("SRC", "MH"), ("MH", "MH_CL")):     # (THEN: the passage's neck to Entryway, the machine hall's
+                                                         # doors standing open, its doorway east into the post)
         out += [(p, q), (q, p)]
     _MEMO["then"] = [("T_" + p, "T_" + q) for p, q in out]
     return list(_MEMO["then"])
 
 
-THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL", "MH_CL")}    # (the closets: NOW only)
+THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL")}    # (the closets: NOW only; MH_CL
+                                                        # THEN is the security post, its stretch and grille)
 
 
 # --- the law ------------------------------------------------------------------------------------------------------------
@@ -1264,6 +1269,30 @@ def machine_lines(n_old):
             f"the strongroom or BLUE's closet without their keys)"]
 
 
+def post_lines():
+    """MAP21's security post THEN with the corridor's first stretch (T_MH_CL; PLAN.md "MAP25: the machine hall's
+    surroundings as MAP21's"): walked to from the machine hall THEN alone, both ways; no frame, far side, key or door
+    there, so over every place the clocked door and BLUE can be, every key, the leak at its least and its most, the
+    only links that touch it are the hall's doorway's. (check_states asserts it reached in every state: THEN_PLACES.)"""
+    assert "T_MH_CL" in THEN_PLACES and "MH_CL" in POCKET
+    assert "MH_CL" not in set(FRAME_PLACE.values()) | set(FAR_PLACE.values()) | {p for _, p in KEYS.values()}
+    n = 0
+    for b in every_door_place(BLUE):
+        for c in every_door_place(CLOCKED):
+            if c[0] == "now" and b[0] in ("now", "then") and b[1] == c[1]:
+                continue
+            s = State(doors={CLOCKED: c, BLUE: b}, keys=KEYS)
+            for tk in (sum(1 << r for r in SOURCES), (1 << 31) - 2):
+                links = walks_now(tk, s.keys) + walks_then() + door_links(s.doors)
+                touch = {(p, q) for p, q in links if "T_MH_CL" in (p, q)}
+                assert touch == {("T_MH", "T_MH_CL"), ("T_MH_CL", "T_MH")}, f"BLUE {b} the clocked door {c}: {touch}"
+                n += 1
+    return [f"MAP21's security post THEN (with the corridor's first stretch to its grille; NOW BLUE's place, the post "
+            f"ruined, in the pocket): reached in every state of the check, on foot from the machine hall THEN only and "
+            f"back; in {n} configurations (the clocked door and BLUE in every place, every key, the leak at its least "
+            f"and its most) no other link touches it: no frame, far side, key or door there"]
+
+
 def check(say=lambda s: None):
     """The build's check (tools/map_opendoor.py runs it): lines to print. Stops the build if anything fails."""
     s, lines = steps(say)
@@ -1281,6 +1310,7 @@ def check(say=lambda s: None):
     out += ["    " + line for line in theatre_check()]
     out += ["    " + line for line in machine_lines(n)]
     out += ["    " + line for line in pocket_lines()]
+    out += ["    " + line for line in post_lines()]
     out += ["    " + line for line in joined_lines()]
     return out
 
