@@ -30,6 +30,19 @@ class AjarLeftHanging : EventHandler
 	int strung;
 	AjarLodger lodger;
 	bool lodgerLooked, lodgerGone;
+	// the belt THEN (cause 15; its sectors tagged 924: the belt, the grate before 123 and 123's recess), 2026-12-01:
+	// no crate ever stays in the way. One that has gone through a door hung in 123 is taken away once it is past the
+	// far portal (out of the pump bay THEN: MAP17's hopper's way); with 123 empty one that reaches the belt's end
+	// drops through the grate and is taken away there; one at rest over the grate or in the recess goes too. While
+	// it runs a crate comes onto its start every FEED tics, never more than CRATES_MAX in the bay. While a player
+	// stands on its sectors it does not carry (a pause of the scrolling: the cause's setting and the heap stay)
+	const BELT_RUN = 15; const BELT_SECS = 924; const OFF = 8192;
+	const BAY_X1 = 1664; const BAY_X2 = 1920; const BAY_Y1 = 384; const BAY_Y2 = 800;   // the pump bay THEN (NOW's y)
+	const GRATE_Y = 724;                   // past the belt's end (720): over the grate
+	const FEED = 100; const CRATES_MAX = 3; const FEED_X = 1792; const FEED_Y = 560;
+	Array<int> beltSecs;
+	bool beltHeld;
+	int fed, feedClock, cratesTaken;
 
 	static bool Here() { return level.mapname ~== "MAP24"; }
 
@@ -55,6 +68,7 @@ class AjarLeftHanging : EventHandler
 		if (p && al && al.setting == 0 && p.pos.x > ALCOVE_X1 && p.pos.x < ALCOVE_X2 && p.pos.y > ALCOVE_Y1 && p.pos.y < ALCOVE_Y2)
 			th.SetCause(al, 1, p);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		TendBelt(th, h, p);
 		ShowStrings(th);
 		TendLodger(th, h);
 		if (h && h.wayOutBuilt != built)
@@ -63,6 +77,85 @@ class AjarLeftHanging : EventHandler
 			Say(built ? "Fifty years on, the BLUE door hangs in the brass frame.\nThe night room has opened onto itself."
 				: "The brass frame is empty again.\nThe BLUE door was never left hanging.");
 		}
+	}
+
+	// --- the belt THEN: its crates taken away, fed, and the belt held under the player ------------------------------
+	bool InBay(Actor a)
+	{
+		let th = AjarThenHandler.Get();
+		double y = a.pos.y - OFF;
+		return th.when.TimeOf(a.pos.xy) == AjarThen.T_THEN && a.pos.x > BAY_X1 && a.pos.x < BAY_X2 && y > BAY_Y1 && y < BAY_Y2;
+	}
+	bool OnBelt(Actor a)
+	{
+		if (!a) return false;
+		if (beltSecs.Size() == 0)
+		{
+			let it = level.CreateSectorTagIterator(BELT_SECS);
+			int i;
+			while ((i = it.Next()) >= 0) beltSecs.Push(i);
+		}
+		double r = a.radius;
+		for (int k = 0; k < 5; k++)
+		{
+			Vector2 q = a.pos.xy + (k == 0 ? (0, 0) : ((k & 1) ? r : -r, (k & 2) ? r : -r));
+			if (beltSecs.Find(level.PointInSector(q).Index()) < beltSecs.Size()) return true;
+		}
+		return false;
+	}
+	bool PlayerOnBelt()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i] && players[i].mo && OnBelt(players[i].mo)) return true;
+		return false;
+	}
+	void TakeCrate(AjarCrate c, string why)
+	{
+		Actor.Spawn("ItemFog", c.pos, ALLOW_REPLACE);
+		c.A_StartSound("misc/spawn", CHAN_AUTO, CHANF_DEFAULT, 0.6);
+		cratesTaken++;
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info crate taken away (%s) at (%.1f,%.1f) t=%d", why, c.pos.x, c.pos.y - OFF * AjarThenHandler.Get().when.TimeOf(c.pos.xy), level.maptime);
+		c.Destroy();
+	}
+	void TendBelt(AjarThenHandler th, AjarHandler h, Actor p)
+	{
+		let run = th.FindCause(BELT_RUN);
+		if (!run) return;
+		bool running = run.setting == 1;
+		// held under the player: the scrolling paused while one stands on the belt's sectors (then.zs runs it again
+		// on a change of the cause: held, it is stopped again every tic)
+		bool hold = running && PlayerOnBelt();
+		if (hold || beltHeld != hold)
+		{
+			if (hold || running) for (int i = 0; i < th.belts.Size(); i++) if (th.belts[i] && th.belts[i].args[0] == BELT_RUN) th.belts[i].Run(!hold);
+			beltHeld = hold;
+		}
+		// the crates: none stays in the way
+		AjarFrame f = h ? h.FindFrame(123) : null;
+		bool empty = !f || !f.door;
+		Array<AjarCrate> gone;
+		Array<string> why;
+		int inBay = 0;
+		let it = ThinkerIterator.Create("AjarCrate");
+		AjarCrate c;
+		while (c = AjarCrate(it.Next()))
+		{
+			if (!InBay(c)) { gone.Push(c); why.Push("past the far portal"); continue; }
+			if (c.pos.y - OFF > GRATE_Y && (empty || c.vel.xy.Length() < 0.05)) { gone.Push(c); why.Push(empty ? "through the grate" : "at rest before the portal"); continue; }
+			inBay++;
+		}
+		for (int i = 0; i < gone.Size(); i++) TakeCrate(gone[i], why[i]);
+		// fed while it carries
+		if (!running || hold) return;
+		if (++feedClock < FEED || inBay >= CRATES_MAX) return;
+		Vector2 at = (FEED_X, OFF + FEED_Y);
+		let n = AjarCrate(Actor.Spawn("AjarCrate", (at, level.PointInSector(at).floorplane.ZatPoint(at)), ALLOW_REPLACE));
+		if (!n) return;
+		if (!n.TestMobjLocation()) { n.Destroy(); return; }         // something stands on the belt's start: next tic
+		n.angle = 90;
+		fed++;
+		feedClock = 0;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info crate fed onto the belt t=%d (%d in the bay)", level.maptime, inBay + 1);
 	}
 
 	// BEFORE: the string line's two strings on the ground, the strung one shown (the line's cause, by its lever)
@@ -921,6 +1014,7 @@ class LeftHangingTest : EventHandler
 	// the alcove dry and full, not by swimming; key 2 from no tier; the heap rising and going under the player.
 	const ALCOVE = 14; const BELT_RUN = 15; const HEAP = 16; const LINE_CAUSE = 17;
 	const ALCOVE_Z = 16;
+	// the crates come and go (AjarLeftHanging.TendBelt): every helper looks for them afresh
 	Array<AjarCrate> crates;
 	void FindCrates()
 	{
@@ -929,9 +1023,12 @@ class LeftHangingTest : EventHandler
 		AjarCrate c;
 		while (c = AjarCrate(it.Next())) crates.Push(c);
 	}
+	AjarLeftHanging LH() { return AjarLeftHanging(EventHandler.Find("AjarLeftHanging")); }
 	string CratesSaid()
 	{
-		string s = "crates:";
+		FindCrates();
+		let lh = LH();
+		string s = String.Format("%d crates (fed %d, taken away %d):", crates.Size(), lh ? lh.fed : -1, lh ? lh.cratesTaken : -1);
 		for (int i = 0; i < crates.Size(); i++)
 		{
 			let c = crates[i];
@@ -939,12 +1036,43 @@ class LeftHangingTest : EventHandler
 		}
 		return s;
 	}
+	// none in the level (the feed's clock from 0)
+	void CratesNone()
+	{
+		FindCrates();
+		for (int i = 0; i < crates.Size(); i++) crates[i].Destroy();
+		crates.Clear();
+		let lh = LH();
+		if (lh) lh.feedClock = 0;
+	}
+	// the three of the start, where they stood (map_lefthanging.CRATES)
 	void CratesBack()
 	{
-		for (int i = 0; i < crates.Size(); i++) { let c = crates[i]; c.SetOrigin(c.SpawnPoint, false); c.vel = (0, 0, 0); c.ClearInterpolation(); }
+		CratesNone();
+		for (int i = 0; i < 3; i++)
+		{
+			Vector2 at = (1792, OFF + 584 + 40 * i);
+			let c = Actor.Spawn("AjarCrate", (at, FloorAt(at)));
+			if (c) c.angle = 90;
+		}
+		FindCrates();
 	}
-	bool CratesAtRest() { for (int i = 0; i < crates.Size(); i++) if (crates[i].vel.xy.Length() > 0.01) return false; return true; }
-	int CratesIn(int t, double x1, double y1, double x2, double y2) { int n = 0; for (int i = 0; i < crates.Size(); i++) if (InBox(crates[i], t, x1, y1, x2, y2)) n++; return n; }
+	bool CratesAtRest() { FindCrates(); for (int i = 0; i < crates.Size(); i++) if (crates[i].vel.xy.Length() > 0.01) return false; return true; }
+	int CratesIn(int t, double x1, double y1, double x2, double y2) { FindCrates(); int n = 0; for (int i = 0; i < crates.Size(); i++) if (InBox(crates[i], t, x1, y1, x2, y2)) n++; return n; }
+	// no crate left anywhere: every one in the level on the belt THEN (its strip from the stairs' foot to 123's portal),
+	// three at most, and none at rest past the belt's end (over the grate or in the recess)
+	bool CratesOnlyOnTheBelt()
+	{
+		FindCrates();
+		if (crates.Size() > 3) return false;
+		for (int i = 0; i < crates.Size(); i++)
+		{
+			let c = crates[i];
+			if (!InBox(c, 1, 1760, 540, 1824, 800)) return false;
+			if (c.pos.y - OFF > 724 && c.vel.xy.Length() < 0.05) return false;
+		}
+		return true;
+	}
 	double TierZ(int k) { return FZ(1088, 736 + 64 * (k - 1)); }
 	bool SumpHeap(bool up) { for (int k = 1; k <= 5; k++) if (abs(TierZ(k) - (up ? BOTTOM + 24 * k : BOTTOM)) > 0.01) return false; return true; }
 	bool CisternHeap(bool up) { return abs(FZ(1792, 744) - (up ? -96 : -120)) < 0.01 && abs(FZ(1792, 696) - (up ? -108 : -120)) < 0.01; }
@@ -971,31 +1099,38 @@ class LeftHangingTest : EventHandler
 		if (At()) Use(mo, 1690, 640, 180);
 		if (Seg(5) && tt == 4) Check("beltLeverDeadNow", Cause(BELT_RUN).setting == 0, HeapSaid());
 		if (At()) Use(mo, 1690, OFF + 640, 180);
-		// 1. run into the empty frame: the crates queue at 123; the heap NOW low in the cistern before 103
+		// 1. run into the empty frame: the crates drop through the grate before 123 (no queue), one is fed onto the
+		// belt's start after 100 tics; the heap NOW low in the cistern before 103
 		if (Seg(120))
 		{
 			if (tt == 0) Check("beltLeverLiveThen", Cause(BELT_RUN).setting == 1, HeapSaid());
 			if (tt == 119)
 			{
 				Check("runIntoTheEmptyFrameHeapInTheCistern", Cause(HEAP).setting == 1 && CisternHeap(true) && SumpHeap(false), HeapSaid());
-				Check("cratesQueueAtTheEmptyFrame", CratesIn(1, 1760, 544, 1824, 784) == 3 && CratesIn(1, 1760, 736, 1824, 784) >= 1 && CratesAtRest(), CratesSaid());
+				Check("cratesThroughTheGrateAtTheEmptyFrame", CratesIn(1, 1760, 724, 1824, 800) == 0 && LH().cratesTaken >= 3 && LH().fed >= 1 && CratesOnlyOnTheBelt(), CratesSaid());
 			}
 		}
+		if (Seg(580) && tt == 579) Check("noCrateLeftAfter20sEmptyFrame", CratesOnlyOnTheBelt() && LH().fed >= 6, CratesSaid());
 		// 2. stopped: no heap
 		if (At()) Use(mo, 1690, OFF + 640, 180);
 		if (Seg(80) && tt == 79) Check("standingNoHeap", Cause(BELT_RUN).setting == 0 && Cause(HEAP).setting == 0 && CisternHeap(false) && SumpHeap(false), HeapSaid());
-		// 3. GREEN in 123 THEN, run: the crates go through GREEN to the store THEN (223); the heap NOW in the sump
+		// 3. GREEN in 123 THEN, run: the crates go through GREEN to the store THEN (223) and are taken away there; the
+		// heap NOW in the sump
 		if (At()) { ScriptHang(green, 123); h.carried = null; Use(mo, 1690, OFF + 640, 180); }
 		if (Seg(200) && tt == 199)
 		{
 			Check("runWithGreenIn123HeapInTheSump", Cause(HEAP).setting == 2 && SumpHeap(true) && CisternHeap(false), HeapSaid());
-			Check("cratesThroughGreenIntoTheStoreThen", CratesIn(1, 1024, 400, 1600, 1024) == 3 && CratesAtRest(), CratesSaid());
+			Check("cratesThroughGreenTakenAway", CratesIn(1, 1024, 400, 1600, 1024) == 0 && CratesOnlyOnTheBelt(), CratesSaid());
 		}
-		// ... and the way through GREEN both ways past them: the pump bay into the store, the store back into the bay
+		// ... and the way through GREEN both ways with the belt running: the pump bay into the store, the store back
+		// into the bay (out of 123's recess, the belt held under him)
 		if (At()) Through(mo, 1792, OFF + 708, 90);
-		if (Seg(40) && tt == 39) { Keys(); Check("intoTheStorePastTheCrates", InBox(mo, 1, 1024, 400, 1600, 1024), Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(40) && tt == 39) { Keys(); Check("intoTheStoreThroughGreenBeltRunning", InBox(mo, 1, 1024, 400, 1600, 1024), Where(mo) .. "; " .. CratesSaid()); }
 		if (At()) Through(mo, 1184, OFF + 960, 90);
-		if (Seg(40) && tt == 39) { Keys(); Check("backThrough223IntoThePumpBay", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(40) && tt == 39) { Keys(); Check("backThrough223IntoThePumpBayBeltRunning", InBox(mo, 1, 1664, 384, 1920, 740), Where(mo) .. "; " .. CratesSaid()); }
+		// ... and 20 seconds of it, the player off the belt
+		if (At()) Pose(mo, 1690, OFF + 640, 180);
+		if (Seg(700) && tt == 699) Check("noCrateLeftAfter20sGreen", CratesOnlyOnTheBelt() && Cause(BELT_RUN).setting == 1, CratesSaid());
 		// 4. old GREEN in 123 (GREEN left BEFORE in 143): the heap stays in the sump
 		if (At()) { ScriptHang(green, 143); h.carried = null; }
 		if (Seg(70) && tt == 69) Check("oldGreenIn123HeapInTheSump", OldOf(123, 10, 223) && Cause(HEAP).setting == 2 && SumpHeap(true), HeapSaid() .. "; " .. Olds());
@@ -1004,26 +1139,39 @@ class LeftHangingTest : EventHandler
 		if (Seg(70) && tt == 69) Check("tenYearIn123NoHeap", Cause(HEAP).setting == 0 && SumpHeap(false) && CisternHeap(false), HeapSaid());
 		if (At()) { ScriptHang(ten, 122); ScriptHang(clocked, 123); h.carried = null; Heaped(); }
 		if (At()) Check("clockedIn123NoHeap", Cause(HEAP).setting == 0, HeapSaid());
+		// (20 seconds of the belt into the clocked door: its crates go to 103 NOW, the cistern, and are taken away there)
+		if (Seg(700) && tt == 699) Check("noCrateLeftAfter20sClocked", CratesOnlyOnTheBelt() && clocked.frame == F(123) && Cause(BELT_RUN).setting == 1, CratesSaid());
 		if (At()) { PutBack(clocked); ScriptHang(blue, 123); h.carried = null; Heaped(); }
 		if (At()) Check("blueIn123NoHeap", Cause(HEAP).setting == 0, HeapSaid());
 		// 6. the ten-year door in 123 (the way to yard B) with the belt running: the crates ride through it to yard B
-		// BEFORE; the player must still get through 143 both ways
+		// BEFORE and are taken away there; the player gets through 143 both ways, back at a walk and at a run
 		if (At()) { PutBack(blue); ScriptHang(ten, 123); h.carried = null; CratesBack(); }
-		if (Seg(200) && tt == 199) { Info("the ten-year door in 123, the belt running: " .. CratesSaid()); Check("cratesThroughTheTenYearDoorIntoYardB", CratesIn(2, 1600, -704, 2624, 790) == 3, CratesSaid()); }
+		if (Seg(200) && tt == 199) { Info("the ten-year door in 123, the belt running: " .. CratesSaid()); Check("cratesThroughTheTenYearDoorTakenAway", CratesIn(2, 1600, -704, 2624, 800) == 0 && CratesOnlyOnTheBelt(), CratesSaid()); }
+		if (Seg(500) && tt == 499) Check("noCrateLeftAfter20sTenYear", CratesOnlyOnTheBelt() && ten.frame == F(123) && Cause(BELT_RUN).setting == 1, CratesSaid());
 		if (At()) Through(mo, 1792, OFF + 708, 90);
-		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorPastTheCrates", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
-		// back from yard B through 143 (walking: the belt runs on in 123's recess THEN, against the player)
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorIntoYardBBeltRunning", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
+		// back from yard B through 143 into 123's recess THEN, the belt running: held under him, not pushed back
 		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
-		if (Seg(60) && tt == 59) { Keys(); Check("backThrough143PastTheCrates", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo) .. "; " .. CratesSaid()); }
-		// ... and with the belt stopped afterwards (what stands there stays)
+		if (Seg(60) && tt == 59) { Keys(); Check("backThrough143BeltRunningAtAWalk", TimeOf(mo) == 1 && mo.pos.y - OFF < 740 && mo.pos.x > 1664 && mo.pos.x < 1920, Where(mo) .. "; " .. CratesSaid()); }
+		if (At()) Through(mo, 1792, OFF + 708, 90);
+		if (Seg(60) && tt == 59) { Keys(); Info("into yard B again: " .. Where(mo)); Pose(mo, 1792, 2 * OFF + 708, 90); Keys(RUNKEY); }
+		if (Seg(40) && tt == 39) { Keys(); Check("backThrough143BeltRunningAtARun", TimeOf(mo) == 1 && mo.pos.y - OFF < 740 && mo.pos.x > 1664 && mo.pos.x < 1920, Where(mo) .. "; " .. CratesSaid()); }
+		// ... and with the belt stopped afterwards
 		if (At()) Use(mo, 1690, OFF + 640, 180);
 		if (Seg(30) && tt == 29) { Info("the belt stopped: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
-		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorPastTheCratesBeltStopped", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
-		// 7. the crates queued at the empty frame, then the ten-year door hung by USE beside them, the belt running
-		if (At()) { ScriptHang(ten, 122); h.carried = null; CratesBack(); Set(BELT_RUN, 1); }
-		if (Seg(150) && tt == 149) { Info("queued at the empty 123: " .. CratesSaid()); InHand(ten); Use(mo, 1730, OFF + 740, VectorAngle(50, 28)); }
-		if (Seg(150) && tt == 149) { Check("tenYearHungBesideTheQueue", ten.frame == F(123), DoorsSaid()); Info("then through it: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
-		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorAfterTheQueue", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorBeltStopped", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
+		// 7. the belt run into the empty frame (the crates through the grate, none queued), then the ten-year door hung
+		// by USE from in front of the frame (on the grate), and through it
+		if (At()) { ScriptHang(ten, 122); h.carried = null; CratesBack(); Set(BELT_RUN, 1); Pose(mo, 1690, OFF + 640, 180); }
+		if (Seg(150) && tt == 149) { Check("noQueueAtTheEmptyFrame", CratesIn(1, 1760, 724, 1824, 800) == 0 && CratesOnlyOnTheBelt(), CratesSaid()); InHand(ten); Use(mo, 1792, OFF + 740, 90); }
+		if (Seg(5) && tt == 4) { Check("tenYearHungFromInFrontAfterTheEmptyFrame", ten.frame == F(123), DoorsSaid()); Through(mo, 1792, OFF + 708, 90); }
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorAfterTheEmptyFrame", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
+		// 7b. walking to 123 along the running belt (on it, from its start): held under him, so not carried
+		if (At()) { ScriptHang(ten, 122); h.carried = null; CratesNone(); Set(BELT_RUN, 1); Pose(mo, 1792, OFF + 560, 90); WalkTo(1792, OFF + 744); }
+		if (Seg(70) && tt == 69) { Check("walkedTo123AlongTheRunningBelt", InBox(mo, 1, 1776, 728, 1808, 768) && LH().beltHeld && Cause(BELT_RUN).setting == 1, Where(mo)); startX = mo.pos.y; }
+		if (Seg(35) && tt == 34) Check("notCarriedStandingBefore123", abs(mo.pos.y - startX) < 0.5 && LH().beltHeld && !F(123).door, Where(mo));
+		if (At()) Pose(mo, 1690, OFF + 640, 180);
+		if (Seg(5) && tt == 4) Check("beltRunsAgainOnceHeIsOff", !LH().beltHeld && Cause(BELT_RUN).setting == 1 && Cause(HEAP).setting == 1, HeapSaid());
 		// 8. the climb to the alcove, dry: GREEN in 123, the belt running, the heap in the sump
 		if (At()) { ScriptHang(ten, 122); ScriptHang(green, 123); h.carried = null; Set(BELT_RUN, 1); Heaped(); CratesBack(); secretsBefore = level.found_secrets; }
 		if (At()) { Pose(mo, 1056, 690, 90); WalkTo(1088, 990); }
@@ -1225,7 +1373,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) Set(BELT_RUN, 1);
 		if (Seg(139)) {}
-		if (At()) View2(mo, "the belt THEN running into the empty 123: the crates queued at the frame", 1712, OFF + 560, 68);
+		if (At()) View2(mo, "the belt THEN running into the empty 123: the crates gone through the grate, none queued at the frame", 1712, OFF + 560, 68);
 		if (Seg(69)) {}
 		if (At()) View2(mo, "the cistern NOW (dry), the belt run into the empty 123: the low heap before 103 (12 and 24)", 1792, 520, 90, 10);
 		if (Seg(69)) {}
@@ -1235,12 +1383,12 @@ class LeftHangingTest : EventHandler
 		if (Seg(209)) {}
 		if (At()) View2(mo, "the pump bay THEN, GREEN in 123, the belt running: the crates gone through", 1712, OFF + 560, 68);
 		if (Seg(69)) {}
-		if (At()) View2(mo, "the store THEN: the three crates come out of GREEN's far side 223", 1184, OFF + 760, 90);
+		if (At()) View2(mo, "the store THEN at GREEN's far side 223: no crate left there (each taken away past the portal)", 1184, OFF + 760, 90);
 		if (Seg(69)) {}
 		// 2. the heap in the sump NOW, the alcove
 		if (At()) View2(mo, "the sump NOW from its bottom: the heap, five tiers in the north-west corner; the alcove over it", 1360, 760, 150);
 		if (Seg(69)) {}
-		if (At()) View2(mo, "the sump NOW from the landing: the heap and the alcove (a dark opening high in the west wall)", 1450, 420, 124);
+		if (At()) View2(mo, "the sump NOW from the landing: the heap and the alcove (an opening high in the west wall, its lamp lit)", 1450, 420, 124);
 		if (Seg(69)) {}
 		if (At()) View2(mo, "the sump NOW from the stair's foot: the heap's tiers rising north, 203's mouth clear right", 1056, 690, 80);
 		if (Seg(69)) {}

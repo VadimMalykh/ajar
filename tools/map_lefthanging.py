@@ -398,8 +398,10 @@ def store(c):
     fit(c, (1024, LANDING_Y, 1600, 1024), [((STAIR_X[0], LANDING_Y, STAIR_X[1], LANDING_Y + 256), None),
                                           (LEDGE, dict(floor=BOTTOM + 112, side="TANROCK2", ctex="TLITE6_4", light=224))]
         + tiers, floor=BOTTOM, ceil=SUMP_CEIL, wall=AR, ftex="RROCK09", ctex=KA, light=152, id=SUMP)    # (a lamp over the ledge)
-    # the third secret: an alcove in the sump's west wall at the top tier, a dark opening high in the wall
-    c.room(ALCOVE_BOX, floor=ALCOVE_Z, ceil=ALCOVE_Z + 88, wall=AR, ftex=FR, ctex=KA, light=96, special=1024)
+    # the third secret: an alcove in the sump's west wall at the top tier, an opening high in the wall with a small
+    # lamp of its own (a lamp strip in its ceiling, light 168), so that from the landing it reads as a way in with
+    # something in it, not as a dark slot (2026-12-01)
+    c.room(ALCOVE_BOX, floor=ALCOVE_Z, ceil=ALCOVE_Z + 88, wall=AR, ftex=FR, ctex="TLITE6_4", light=168, special=1024)
 
 
 t.both(store)
