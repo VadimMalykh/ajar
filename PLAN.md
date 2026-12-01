@@ -28745,3 +28745,25 @@ pocket), walked to from T_MH and back (`walks_then`), and it is now one of THEN_
 check). A new line, `post_lines`: in 1412 configurations no link touches it but the hall's doorway. Every other proof
 line is word for word as before (1412 configurations of the pocket, 49200 and 9536 states, 19 states of the pocket's
 game, 18512, 43112, 10096, 95).
+
+**Checks** (on the branch with main at 5b5799b merged in; the full build `AJAR_OUT=build/full.pk3 ./build.sh` ends
+`built`; MAP25's budget and monster lines unchanged, x2.83 / x2.27 / x2.06 / x2.06 and 140 / 212 / 275 / 275; MAP21
+solvable as before, 16 door actions, 0 stuck):
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2161 sectors, 834 things, 229 monsters).
+  Of `map_longrun`: mapcheck 0 and thingcheck 0; itemcheck 2 (a target at (588, 9568) and rockets at (2120, 1120)
+  "out of reach"), the same 2 as main's, not of this task.
+- MODE=10: 48 checks (40 before), 0 failed, levelExited. New: lgPostThenWalkedInto (THEN from the hall through the
+  east doorway into the post), lgGoodsEdgeDown and lgGoodsEdgeBackUp (the two steps, both ways), lgGrilleStops (the
+  walk north stops at y 2032), lgShutDoor103Nothing and lgShutDoor104Nothing (USE at the shut doors: nothing said,
+  nothing taken), lgPostNowNoWayEastAtTheEdge and lgPostNowNoWayEastAtTheTurnstile (NOW with BLUE in hand the walk
+  east stops at the stone, x 1920).
+- MODE=1 73/0, levelExited; MODE=2 23/0; MODE=3 20/0; MODE=4 16/0; MODE=8 28/0; MODE=9 51/0; MODE=11 the theatre's
+  27 views (54 shots); MAP=LEAK MODE=1 25/0; MAP21 MODE=1 89/0, levelExited; MAP22 MODE=1 105/0, levelExited.
+- MODE=5, the whole tour: 236 views, 472 shots (`_5e.cfg` 12 more, `board25_shots.sh` 236). New views 230..235: 230
+  the post THEN from the hall through its doorway; 231 inside it (the desk, the pass office, PASSES); 232 the stretch
+  north to the grille and the corridor at night beyond; 233 south (the shut door where MAP21 has 104, the trolley, the
+  goods edge, NO DOORS); 234 the post NOW, ruined, BLUE leaning; 235 the hall THEN, the brass shutter in its north
+  wall. MAP21 MODE=5: one more row (18, the west wall: THEN the doors, NOW stone), 78 shots. All looked at: no missing
+  texture, no hall of mirrors.
+
+**Not played by hand.** MAP25: nothing new owed by this task ("Owed" unchanged).
