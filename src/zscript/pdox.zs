@@ -195,6 +195,7 @@ extend class AjarTimeHandler
 	int pdxMimes, pdxDone;          // (the tests) earlier selves' lever throws mimed, and done
 	Vector3 pdxEntry;               // a room with a credit gate: where the player first came in (standing), and facing
 	double pdxEntryA;
+	bool pdxClock;                  // the room keeps the lab's rules: the go's clock is drawn from go 1 on (plate.zs, GoesClock)
 	int pdxEntryState;              // 0 none, 1 came in in the air (kept the first tic they stand), 2 kept
 
 	AjarPdoxRoom PdoxRoom(int k)
@@ -221,8 +222,10 @@ extend class AjarTimeHandler
 		pdxCause.Clear(); pdxFirst.Clear();
 		PdoxCreditOff();
 		pdxEntryState = 0;
+		pdxClock = false;
 		let r = PdoxRoom(fight);
 		if (!r) return;
+		pdxClock = true;
 		if (r.args[1]) PdoxKeepEntry(players[consoleplayer].mo, true);
 		let th = AjarThenHandler.Get();
 		if (!th) return;
@@ -303,6 +306,7 @@ extend class AjarTimeHandler
 		PdoxCreditOff();
 		pdxCause.Clear(); pdxFirst.Clear();
 		pdxEntryState = 0;
+		pdxClock = false;
 	}
 
 	// The player has thrown the lever of cause c (AjarPdoxCause.Activate): written down in this go's log.

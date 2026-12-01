@@ -28554,3 +28554,8 @@ print no "info checks" line; the counts are of their named checks, the level's o
 - A go 2 of room 2 that comes to the plate late (after the first owed tic): it ends as MODE 7, but on foot.
 - The no-room end and its new line (no test of its own, as before).
 - A passage on credit that stops halfway, in the gate, and goes back.
+
+**The clock in go 1** (Claude on Fable, 2026-12-01, after the worker's report: "in go 1 there is no clock on screen,
+yet the gate says 0:10 and the lever line gives a time"). In a room that keeps the lab's rules (`pdxClock`, set in
+PdoxBegin, cleared in PdoxEnd) plate.zs's GoesClock draws the go's own time, "m:ss", in go 1 and after the longest
+earlier go has run out; every other room of goes is as before (no clock until go 2). Not played by hand.

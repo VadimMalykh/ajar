@@ -464,10 +464,25 @@ extend class AjarTimeHandler
 	// The clock at the top: this go's tic over the longest earlier go's length.
 	ui bool GoesClock()
 	{
-		if (takes.Size() < 2) return false;
+		if (takes.Size() < 2)
+		{
+			if (!pdxClock) return false;
+			// pdox.zs: a room whose moments are spoken of (a lever's throw, a gate's hour) shows its clock in go 1 too
+			string o1 = String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60);
+			Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o1) / 2, 12, o1, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			return true;
+		}
 		int len = 0;
 		for (int i = 0; i < takes.Size() - 1; i++) len = max(len, takes[i].x.Size());
-		if (ot >= len) return true;
+		if (ot >= len)
+		{
+			if (pdxClock)
+			{
+				string o2 = String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60);
+				Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o2) / 2, 12, o2, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			}
+			return true;
+		}
 		string o = String.Format("%d:%02d / %d:%02d", ot / 35 / 60, ot / 35 % 60, len / 35 / 60, len / 35 % 60);
 		Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o) / 2, 12, o, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		TableBar(len);              // table.zs: what the earlier selves will do
