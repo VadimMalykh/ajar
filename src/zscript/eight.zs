@@ -373,8 +373,6 @@ class EightTest : EventHandler
 		if (At()) Check("greenHungInNE", green.frame && green.frame.args[0] == NE && !h.carried, h.said);
 		if (Seg(20) && tt == 19) Info(String.Format("NE's door %.0f open", GateOpen(NE)));
 		Walk(mo, "greenNE", NE, FGREEN, 0);
-		if (At()) Info(String.Format("NE (%.2f wide) to GREEN's far side (%.2f): through NE's middle out at %.2f along 203 (its middle %.2f)", L(NE).delta.Length(), L(FGREEN).delta.Length(),
-			AlongOf(FGREEN, mo.pos.xy), L(FGREEN).delta.Length() / 2));
 		Walk(mo, "greenNEOffMiddle", NE, FGREEN, 0, 40);
 		// YELLOW, whose far side is 64 wide as Ajar's doors are, in N (128): the two halves of N
 		if (At()) { yellow.Used(mo); if (h.carried != yellow) { h.carried = yellow; yellow.carried = true; yellow.Hide(); } }

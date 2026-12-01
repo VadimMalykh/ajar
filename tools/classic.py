@@ -34,7 +34,10 @@ python3 tools/classic.py builds build/ajar-classic.pk3 (./build.sh calls it
 when it finds the IWAD); `survey MAPxx` and `walls MAPxx x y` print what is
 needed to choose indices; `check` writes a test package that holds id's maps
 converted under other names, to compare them with GZDoom's own loading;
-`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level.
+`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level;
+`numbers [MAPxx ...]` prints size, monsters by class on each skill, keys and
+the walls that take a frame near a place (the eight doors lab's point 8).
+AJAR_CLASSIC_ONLY=EIGHT,EIGHT4 builds those levels alone (a quick package).
 
 A piece can also be entered on foot from the level's own map (Piece.seam: the
 Doom piece lab, PIECE, whose own map is tools/map_piece.py on
