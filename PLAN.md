@@ -28678,3 +28678,47 @@ print no "info checks" line; the counts are of their named checks, the level's o
 yet the gate says 0:10 and the lever line gives a time"). In a room that keeps the lab's rules (`pdxClock`, set in
 PdoxBegin, cleared in PdoxEnd) plate.zs's GoesClock draws the go's own time, "m:ss", in go 1 and after the longest
 earlier go has run out; every other room of goes is as before (no clock until go 2). Not played by hand.
+
+## MAP34 "Borrowed Time", the fourth secret level: the first version, as decided (2026-12-01)
+
+**Vadim** (2026-12-01), after playing the fixed paradox lab: "yes, I tried, looks good now, please go further with
+level development", and to the list below: "Agreed, go". Everything else here is Claude's (Fable). The number (34,
+the next free secret one) and the working title "Borrowed Time" are Claude's and were in the list Vadim agreed to.
+
+Five rooms in a row, puzzles only, no monsters, every rule one the paradox lab (PDOX) has shown. Each room of goes
+has its own box and plate that forgets, as MAP32's and the lab's. From every place a time door on foot (no dead
+end), as the lab checks. The lab's plain colours; THEN is the warmer one.
+
+1. **Shoot the past** (no goes; THEN and NOW). The player starts here with a pistol and bullets. NOW the way on is
+   walled up (a sector of a cause: setting 0 the wall, setting 1 open). In a side wall a clocked doorway hung and
+   nailed from the start, **barred** (seen and shot through, not walked): through it the same room THEN, whole,
+   and a target (`Times.target`) on its far wall. One shot: the wall was never built. The target is not in sight
+   from the door the player comes in by: they have to step to the doorway and look. Its line when hit: a short
+   one in the lab's voice ("You changed the past. The wall was never built.").
+2. **The bridge and the gate.** The lab's room 1 as played on 2026-12-01 (lever beside the doorway THEN, its
+   moment said, the clock from go 1).
+3. **The timetable** (a room of goes in two times). NOW from the near side: trench 1 with bridge 1, island 1,
+   trench 2 with bridge 2, island 2, trench 3 with bridge 3, the far side with the way on (open: a passage and a
+   drop, as room 2's). Trenches 96 deep and 320 wide as the lab's, each with a time door in a wall. One cause of
+   two settings: 0, bridges 1 and 3 stand and 2 is down; 1, bridge 2 stands and 1 and 3 are down. Its lever THEN
+   (the hall whole there), stepped on by USE, so a second throw puts it back. The fixed clocked doorway stands on
+   **island 1**; time doors on the near side, both islands, the far side and THEN; the box on the near side.
+   The solution: go 1 crosses bridge 1, goes THEN, throws the lever at t1 and again at t2, leaves by THEN's time
+   door; go 2 crosses bridge 1 before t1 (behind its earlier self, not touching it), bridge 2 between t1 and t2,
+   bridge 3 after t2. One body cannot (from island 1 it can reach island 2 and never bridge 3: checked by the
+   generator as a small search over places and the setting). The paradoxes: a later go throws the lever while an
+   earlier self is on a bridge that the throw takes down, or before it has crossed bridge 1.
+   The lever's line says its moment each time, as the lab's.
+4. **On credit.** The lab's room 2 as played on 2026-12-01.
+5. **Deeper in debt** (a room of goes, NOW only). A near side, credit gate C1, a middle room, credit gate C2, the
+   far side with both gates' plates, the box and its time door, and the way on (the level's exit behind it). The
+   plates stand far apart: at least 4 seconds of running from one to the other (the generator asserts the
+   distance), each within 2 seconds of the box's time door. C1 not before 0:10 as the lab's; C2 has no such wait
+   of its own. Go 1 walks through both on credit. If it went straight through, one later self cannot stand on
+   both plates in time, and it takes two more goes (one on each plate); if it waited in the middle room, one
+   later self pays both and leaves. The middle room says nothing about this: the player finds it.
+   Each plate is marked as its gate's (the lab's plate marks, in two colours, the gate's trim in the same).
+
+**Left out of this version** (in "Owed" at the top): "the case is a door" (its own lab first), the prepared fight
+at the end, a look of its own, the secret way in from MAP26 or MAP27 (neither exists yet; until then the map is
+reached by `MAP=MAP34 ./run.sh` only), a name settled with Vadim.
