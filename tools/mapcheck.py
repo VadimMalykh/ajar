@@ -113,6 +113,8 @@ def shared(p, q):
     for a, b in zip(p, p[1:] + p[:1]):
         dx, dy = b[0] - a[0], b[1] - a[1]
         n = dx * dx + dy * dy
+        if not n:                               # (a joined level's sector of several loops: classic.py mapcheck)
+            continue
         for c, d in zip(q, q[1:] + q[:1]):
             if dx * (c[1] - a[1]) - dy * (c[0] - a[0]) or dx * (d[1] - a[1]) - dy * (d[0] - a[0]):
                 continue
