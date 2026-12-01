@@ -1190,8 +1190,8 @@ class PassTest : EventHandler
 		if (At())
 		{
 			Check("decoy_e_sergeantHitsTheOneBehind", tookAt && tookAt2 && m2.health < 1000,
-				String.Format("the sergeant woke to the bait after %d tics; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s",
-				tookAt ? tookAt - sceneAt : -1, tookAt2 ? tookAt2 - sceneAt : -1, m2.health, Tgt(m2), Tgt(m1)));
+				String.Format("the sergeant woke to the bait after %d tics; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s (health %d)",
+				tookAt ? tookAt - sceneAt : -1, tookAt2 ? tookAt2 - sceneAt : -1, m2.health, Tgt(m2), Tgt(m1), m1.health));
 			Clear(mo);
 		}
 
