@@ -718,9 +718,10 @@ def p_planet(p, spec):
 
 
 def p_hotel(p, spec):
-    grand, hotel = spec["words"][0].split(" ", 1)                   # GRAND HOTEL / ROOMS
-    poster(p, 64, [("s", grand, INK, 2), ("s", hotel, BLUE, 3), ("rule", 2, INK, 40),
-                   ("s", spec["words"][1], INK, 2)], 514)
+    stay, name, line, door = spec["words"]                          # STAY AT THE / GRAND HOTEL / LINE 1 / TO THE DOOR
+    grand, hotel = name.split(" ", 1)
+    poster(p, 72, [("s", stay, INK, 1), ("s", grand, INK, 2), ("s", hotel, BLUE, 3), ("rule", 2, INK, 40),
+                   ("s", line, INK, 2), ("s", door, INK, 1)], 514)
 
 
 def p_paper(p, spec):

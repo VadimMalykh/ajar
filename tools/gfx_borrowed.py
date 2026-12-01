@@ -10,6 +10,13 @@ years on), as the then and now maps wear them (tools/ajarthen.py). What those lo
   AJ34BR3 (flat)     a bridge's deck NOW: look 3's tread plate, rusted
   AJ34BS3            a bridge's side NOW: steel gone to rust, 64 by 64
   AJ34ST3 (flat)     the lab floor NOW (look 3's lino) stained and cracked
+
+The fight at the end (PLAN.md, "MAP34 "Borrowed Time": the sixth room and the fight"), on the lab wall:
+  AJ34RB<l><k>       a fire door's release button under its card, as MAP25's (gfx_opendoor.notice), laid from 0
+                     in its 64: l D dead (look 3, NOW), O lit green and S red (look 2, THEN); k 3 on a wall 192
+                     high, 4 on one 256 high
+  AJ34CBL            THEN, beside the west wing's door to the breach room (fd4): the cables that hold it open,
+                     three of them up the lab wall of look 2 (192 high) from the floor and over into the doorway
 """
 import random
 
@@ -71,7 +78,29 @@ def bay(n, look):
     return im
 
 
+def cables(h=192):
+    """AJ34CBL: three cables (black, red, yellow) up look 2's lab wall from the floor, each turning at its own
+    height into the doorway on the picture's left; clipped to the wall every 40."""
+    im = on_wall(2, "LA", 64)
+    for k, c in enumerate(((34, 34, 38), (156, 34, 28), (196, 156, 44))):
+        x, top = 44 + k * 6, 56 + k * 10
+        im.rect(x + 1, top + 1, x + 6, h, (60, 56, 50))                   # its shadow on the wall
+        im.rect(0, top + 5, x + 1, top + 6, (60, 56, 50))
+        im.rect(x, top, x + 5, h, c)
+        im.rect(0, top, x + 5, top + 5, c)
+        im.rect(x + 1, top, x + 2, h, shade(c, 1.5))                       # the light along it
+        im.rect(0, top + 1, x + 1, top + 2, shade(c, 1.5))
+    for y in range(76, h - 8, 40):                                          # the clips
+        im.rect(42, y, 64, y + 3, (150, 150, 156))
+    return im
+
+
 def make(out):
+    import gfx_opendoor
+    for h, k in ((192, 3), (256, 4)):                                       # the fight's release buttons
+        for lamp, look, c in (("dead", 3, "D"), ("open", 2, "O"), ("shut", 2, "S")):
+            out[f"textures/AJ34RB{c}{k}.png"] = gfx_opendoor.notice(look, "LA", 0, None, h, lamp, 48).png()
+    out["textures/AJ34CBL.png"] = cables().png()
     wall3 = unpng(out["textures/AJILA3.png"])
     out["textures/AJ34RU.png"] = seized(wall3, False).png()
     out["textures/AJ34RUN.png"] = seized(wall3, True).png()

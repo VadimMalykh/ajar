@@ -149,22 +149,25 @@ The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the fir
 ### MAP34 "Borrowed Time"
 
 (The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version"; the second the same
-day: "MAP34 "Borrowed Time": the second version", which cut room 1.)
+day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
+fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
-- **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
-  `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
-  yet to hang), as the outline has it; not designed.
-- **B: "the case is a door"** (the later room walked into, a door or key taken from it and owed back). Plan: its
-  own lab first, as the outline says (old doors and goes together), then a sixth room. The lab is built
-  (2026-12-01, "The found door lab (FOUND; built 2026-12-01)", at the end): its rules hold in the engine. **The
-  sixth room in MAP34 is still owed.**
-- **B: the prepared fight at the end** (an arena that cannot be won NOW, prepared THEN: MAP25's leak). Plan:
-  designed on Fable with the case-is-a-door room, the level's end after room 5.
+- **A: the secret way in from MAP26 or MAP27.** MAP26's first version exists since 2026-12-01 (MAP27 does not);
+  no way in is built, so MAP34 is reached by `MAP=MAP34 ./run.sh` only. Plan: "room 5 in small" (a door found
+  hanging that the player has yet to hang: the FOUND lab's room, now MAP34's room 6), as the outline has it; not
+  designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
+  room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
+  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
+- **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
+  leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
+  budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
+  only its look, tenants and items; no geometry of its own moves yet), and **a look** (the lab's MAP11 walls with
+  Doom's textures taken; A plain, its door DOOR3).
 - **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
-  the far side of room 5, the gates lit the same), and a full look for the level is still owed. Plan: the usual
-  look board.
+  the far side of room 5, the gates lit the same), room 6 the found door lab's, and a full look for the level is
+  still owed. Plan: the usual look board.
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
@@ -25292,12 +25295,27 @@ contract a look module fills: `WALLS`, `EDGES`, `FLATS`, `PICTURES`, `SPRITES`, 
 invention). A whole poster hangs where NOW's fence shows what is left of one (the six `AJQFA` pieces): `notice`
 (THE INSTITUTE / NOTICE / LINE 6 CLOSED / TOMORROW / FROM A QUARTER TO) on the square's south fence (-192..-128,
 -640) and the other stop's south fence (384..448, 2880); `bill` (THE OPERA / TONIGHT AT 7) on the lane's north
-fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (GRAND HOTEL / ROOMS) at
-(256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
+fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (STAY AT THE / GRAND HOTEL /
+LINE 1 / TO THE DOOR; until 2026-12-01 GRAND HOTEL / ROOMS, see below) at (256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
 (PLANETARIUM / THE NIGHT SKY / DAILY AT 6) at (-320..-256, 2880); `paper` (the day's paper in a glazed board: THE
 14TH, THE INSTITUTE: TOMORROW) on the shut kiosk's front (-384..-320, -640); `nosmoke` on the depot's east wall
 (512, 608..672); `bays` (BAY 1 / 10, BAY 2 / 20, two empty rows) on its west wall (-512, 608..736). The four
 `AJQFB` pieces are whole fence THEN. NOW's coordinates; THEN is + (0, 12288).
+
+**The hotel's bill reworded (2026-12-01).**
+
+> Vadim, playing MAP22, with a shot of the bill beside the depot's gate: "what Grand Hotel Rooms means here? Is this
+> just advert? It doesn't quite read this way"
+
+It was only an advert. It read as a nameplate for two reasons: its words (a name and ROOMS are what hangs over a
+hotel's own door), and its place since "long causes" cut the depot's gate at x 128..256, right beside its piece of
+the fence (256..320), so that it labelled the opening. The place stays (THEN's whole poster hangs where NOW shows
+what is left of one, and NOW is MAP10's); the words changed, in all three looks: STAY AT THE / GRAND HOTEL / LINE 1 /
+TO THE DOOR. An invitation, and it says the hotel is a ride away; line 1 is the hotel's on the stop's timetable
+(1 ГОСТИНИЦА) and on the bus's plate, so nothing new is told. The words and the reading are Claude's (Fable), not
+asked for word by word; look 1's sheet is 72 high now (was 64). The other bills were left: the opera's and the
+planetarium's give a time, the museum's hangs on the museum's own side, none of them is beside a door that is not
+theirs.
 
 **Things** (THEN only): tubs at (0, -384), (0, 320), (0, 2976), (-476, -456), (-476, -280); bins at (-216, -384),
 (208, -384), (-216, 320), (216, 320), (-216, 2976), (216, 2976); stands at (208, -232), (0, 2900); kits at
@@ -30281,7 +30299,7 @@ hand.
 Built by a worker (Claude on Opus) from "MAP26 "Any Door Will Do": the first version, as decided", in the worktree
 `map26-first`. `MAP=MAP26 ./run.sh` plays it. It is in the classic package only (`build/ajar-classic.pk3`, made from
 the player's own doom2.wad at build time: `tools/map_anydoor.py` holds indices, offsets and Ajar's own map, nothing
-of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `AJM_ENGN`, sky SKY1, map07special,
+of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `D_STALKS` (the start's; the level's own, `AJM_ENGN`, is named in map26.zs: "The music at the start" below), sky SKY1, map07special,
 handlers `AjarClassic`, `Map26`, `Map26Test`. The level's code is `src/zscript/map26.zs`, its model
 `tools/puzzle26.py` (run by the build).
 
@@ -30399,7 +30417,7 @@ MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the
 | MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
 | MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
 | MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
-| MODE=6, the music | 18 of 18 | the level's own on the first tic; Underhalls' in A, Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
 | MODE=9, views | 23 screenshots | below |
 
 **Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
@@ -30414,6 +30432,14 @@ the north (frame 104, the mancubi's platforms, cacodemons); from the south (the 
 frame 105 in the yard's north wall (an arachnotron in front of it); BLUE's room (BLUE's far side); J1 from S, looking
 south (its sergeants, the red door at the end). No missing texture and no hall of mirrors in any of them. View 2's
 caption said "GREEN leaning by it": GREEN is out of the picture, the caption now says so.
+
+**The music at the start** (2026-12-01, after Vadim's first minutes in the level: "it starts with some music that
+then switches in fraction of a second to Doom level music. Can we avoid this switch?"). As built, the mapinfo's
+`music` was the level's own (AJM_ENGN), which the engine starts before any script runs, and Underhalls' (D_STALKS)
+took over after the first 70-tic wait, the level starting in A. Now the mapinfo's `music` is `D_STALKS`, so Underhalls'
+plays from the load and nothing changes until the player leaves A; the level's own is named in map26.zs (`OWN_MUSIC`,
+given to AjarClassic as `ownMusic` in WorldLoaded, in place of the mapinfo's). As MAP22 does for its peace piece. A
+joined level that starts in a piece of Doom does the same. Checks (MODE 6): underhallsFromTheLoad, noChangeAtTheStart.
 
 **mapcheck, thingcheck, itemcheck** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP26`; the classic tools
 run on the joined level since this task): mapcheck 187 sectors, 379 things, 214 monsters, 2 secret sectors (id's), 19
@@ -30452,3 +30478,180 @@ it; nobody has fought it. The supplies are placed, not counted by the budget too
 **MAP26 still owes** (also in "Owed", at the top): played by hand and the fights tuned; a known secret reached only
 by a door (idea 5); the level's secret way out; a key door of Doom's as a frame with a choice behind it (idea 4); the
 second version: size 250 to 300 and a look pass; the horde's 1.3 on skill 4 to 5; supplies by the budget tools.
+
+## MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)
+
+Built by a worker on Opus in branch `map34-room6-fight`, on Claude's (Fable) brief. `MAP=MAP34 ./run.sh`.
+
+### What Vadim said
+
+"Also check further plans for map34, do that too": the found door lab was built for it ("The found door lab (FOUND;
+built 2026-12-01)"), and the further plans for MAP34 were its sixth room ("the case is a door") and "the fight
+prepared forty years ahead" (item 6 of "The fourth secret level: the paradox department"). Both are built here: the
+sixth room whole, the fight as a first version.
+
+### The designs, as given
+
+**Room 6, the found door.** The FOUND lab's room as MAP34's room 6 (fight 6), the lab's map unchanged; MAP34 with
+old doors on (Times(old=True)); room 5's way on leads by a passage and a drop of 64 into room 6's A, its zone 16 past
+the drop; room 6's way on leads on to the fight; the level's exit at the end of the fight. The refusal line reworded
+(the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
+
+**The fight, "prepared forty years ahead".** An ordinary THEN/NOW area on leak.zs's rules (no room of goes, no new
+rules). A, the approach, no region: come into by a drop, safe (blockmonsters at its openings), a wide barred window
+onto H (seen through, not walked or shot through), the fixed clocked doorway to A THEN, an ordinary door into H
+that only the player opens. H, the hub (a region, large): doors to A, fd1 to N, fd3 to E, fd5 to W. E (small): fd2
+to N, fd3 to H. W: fd4 to N, held open THEN by cables ("The cables hold it open."), fd5 to H. N the source, the
+exit behind it. THEN the same wing new and empty, a release button at both faces of every fire door, all fire
+doors open at the start, A THEN joined to H THEN by an open doorway. The search: H untaken iff fd1 and fd5 are shut
+and (fd3 or fd2 shut); E taken iff fd2 open, or fd3 open and H taken; W and N always taken. So the preparation is:
+THEN shut fd1, fd3, fd5; NOW H is empty, E (the guns) and W are Doom's, and the player arms in E before W and N.
+No dead end: NOW every door opens on foot. Tenants and items at "skill 2" (below).
+
+### The map as built (tools/map_borrowed.py; THEN is NOW + (0, 8192))
+
+**Room 5 to room 6.** Behind W5 (y 4992) a passage 128 wide at -192: north to 5120, east to x 2992, south to 4672,
+east to 3840, north to the drop at y 4928 (about 1700 long: NOW must lie under y 6144 and room 6's A is come into
+from the south, so it turns back south first; x 3520 is the least that keeps room 6's box zone clear of it).
+
+**Room 6** (map_found.found_room, at (3520, 4928), floor -256, fight 6): A x 3520..4032, y 4928..5440; B to 5968;
+W (tag 632) at x 3744..3808, y 5968..5984; X x 4288..4672, y 4928..5376, P at (4616, 5152); F (frame 105, 125 THEN;
+the found door GREEN) in A's west wall at y 5312..5376; the fixed clocked doorway (104, 124 THEN, the clocked door
+no. 3) in A's east wall at y 5120..5184; S tag 631; the box x 3120..3312, y 5088..5280; hall lines 3601..3605, box
+line 3651. found_room() is the lab's room as a function (moved, lowered, its own numbers, no start, `beyond` for
+what lies behind W); the lab calls it with its own: **the lab's TEXTMAP is byte for byte the same** (md5
+399fc1163f43b581fe13c4e3431e8f07 before and after). Times(old=True) changes nothing in rooms 2 to 5 (no colour door
+hangs there; their checks pass as before).
+
+**The passage to the fight**: from W north (x 3712..3840 to y 6112), east to x 5280 (about 1550), floor -256,
+ceiling 128 over it; a drop of 64 into A.
+
+**The fight** (floor -320; MAP11's lab walls, look 3 NOW and 2 THEN; NOW lit 112, Doom's 176 taken; THEN 208):
+- **A** x 5280..5792, y 5728..6128, ceiling 192, no region. The drop's line (x 5280, y 5984..6112) is blockmonsters.
+  In its south wall **A's door** into H, x 5312..5440 (128 wide, 16 deep): NOW Door_Raise by USE from either face
+  (the player's only, no monsteruse), blockmonsters on both faces, DOOR3 between DOORTRAK jambs; THEN an open
+  doorway 128 high. Beside it **the window**, x 5504..5760 (256 wide), sill 32, top 104: two halves 8 deep, A's (no
+  region) and H's (H's look, so that H's side of the wall swaps with H); the line between carries MIDBARS3 on both
+  sides; all three lines blocking, blockmonsters, blockhitscan, blockprojectiles and blocksight: the player sees
+  through, no monster sees the player through it, nothing walks or is shot through it. In its east wall the **fixed
+  clocked doorway** (frame 106, 126 THEN; y 5888..5952), the clocked door no. 4 hung there from the start and
+  nailed by an AjarPdoxRoom with args (0, 0, 0, 106) (outside any room of goes it only nails).
+- **H** region 1, x 5280..6304, y 4752..5712 (1024 by 960), ceiling 256; STARTAN3, FLOOR4_8, CEIL3_5 taken.
+- **E** region 2, x 6320..6704, y 4752..5136 (384 square), ceiling 192; BROWN1, FLOOR5_1, CEIL5_1.
+- **W** region 3, x 4752..5264, y 4752..5712 (512 by 960), ceiling 192; GRAY1, FLOOR0_1, CEIL3_3.
+- **N** region 4, the source, x 4752..6704, y 4224..4736 (1952 by 512), ceiling 256; TEKGREN2, FLOOR7_1, CEIL3_5. The
+  exit south of it: a passage x 5696..5824 to y 4112 (the exit line), the AJEXIT wall at 4056 (NOW only).
+- **Fire doors**, 128 wide, 16 thick, open at both times with the leaf hung to 128 over the floor (hangs=True),
+  causes 41..45, leaves THEN tagged 51..55, all open at the start: fd1 H|N x 5760..5888 (y 4736..4752); fd2 E|N x
+  6464..6592 (same y); fd3 H|E y 4864..4992 (x 6304..6320); fd4 W|N x 4928..5056, held open THEN by the cables
+  (AjarLeakHeld tid 46, why 1); fd5 H|W y 5184..5312 (x 5264..5280). **Release buttons** on both faces of every door
+  but fd4 (a held door has none: ajarthen asserts it), the 64 of wall past the mouth's end: AJ34RB<D|O|S><3|4>
+  (tools/gfx_borrowed.py from gfx_opendoor.notice: dead NOW, lit green or red THEN; 3 on a 192 wall, 4 on 256);
+  each region's look takes its dead button to its Doom wall. **The cables** (AJ34CBL) on W THEN's south wall west of
+  fd4 (x 4864..4928): three cables up the wall and into the doorway.
+- **Limbo** x 7200..7712, y 4224..4736.
+- **Tenants and items** (tid DOOMS; listed counts are skill 2, "Short stay"): H 2 chaingunners, 2 shotgun guys, 4
+  imps, 1 hell knight at (5376, 5376) facing the door, all facing north (at A), a medikit; E 3 zombiemen, 1 shotgun
+  guy (facing west, at fd3), a shotgun, 2 boxes of shells and 2 of 4, a chaingun, a box of bullets, a green armour,
+  2 stimpacks; W 2 hell knights, 4 imps, 2 demons (facing east, at fd5), a super shotgun, a rocket launcher, 2 boxes
+  of rockets, a box of shells, 2 medikits; N 1 baron, 2 revenants, 1 mancubus, 2 imps (facing north), a medikit by
+  the exit. Skills by MAP25's thinning, region by region: of each kind the i-th is there from skill 1 if i is even,
+  from 2 if odd, from 3 every fourth; as many added as make the listed count at skill 2 (only the imps of H and W
+  gain one at 3); skill 4 as 3. Items at every skill.
+- **Asserted by the generator**: the search over fd1, fd2, fd3, fd5 (all 16 settings, as given above); on_foot from
+  every region to A (each fire door NOW a door by USE or open, A's door by USE); each fire door's leaf has its USE
+  lines; the window sealed (ajartime.sealed); no tenant within 96 of a fire door's mouth; the spots inside their
+  rooms and clear of each other; no weapon or ammunition in rooms 2 to 6.
+
+**The budget** (MEASURE, budget.reckon: ammunition as the damage it does, items and drops, against hit points):
+
+| | skill 1 | skill 2 | skill 3 and 4 |
+|---|---|---|---|
+| H | 6 monsters, 780 hp; ammo 380 (x0.49) | 9, 940 hp; 760 (x0.81) | 10, 1000 hp; 760 (x0.76) |
+| E | 3, 70 hp; 5000 (x71) | 4, 90 hp; 5050 (x56) | the same |
+| W | 5, 830 hp; 3160 (x3.81) | 8, 1540 hp; 3160 (x2.05) | 9, 1600 hp; 3160 (x1.98) |
+| N | 4, 1960 hp; 0 | 6, 2320 hp; 0 | the same |
+| all | 22 monsters, 3640 hp; 8540 (x2.35) | 33, 4890 hp; 8970 (x1.83) | 35, 5010 hp; 8970 (x1.79) |
+
+Heal 120 at every skill (4 medikits, 2 stimpacks), a green armour; weapons SG, CG, SSG, RL. N has no ammunition
+of its own: it is fought with what E and W give (W's rockets: 12).
+
+### The tests (src/zscript/map34.zs)
+
+MODE 3 goes on through room 6 by the lab's order one (go 1 through D into X, on P; go 2 waits for the earlier self
+to go through, takes D, carries it THEN through the clocked doorway, hangs it in F THEN, finds the old door rusted
+NOW, goes through S while the earlier self holds it, W opens) and on through the fight: as found all four regions
+taken and H's tenants there; A's door opened and held open 140 tics with no monster in A; THEN USE at fd4 says
+"The cables hold it open."; USE shuts fd5, fd1, fd3; NOW at once H untaken (its tenants away), E and W taken; NOW
+through H (empty) into E (its tenants killed by the script; the shotgun and the chaingun picked up), back, into W
+and N (killed by the script, and any monster in the player's way), out by the exit. MODE 8 the wall in room 6 (the
+lab's MODE 5): go 2 takes D before go 1's self has gone through, and the universe ends at the tic that self passes
+the empty frame. MODE 9 sealed: fd2 shut too (from E THEN), then fd3, fd1, fd5: E untaken, its tenants away, no
+shotgun or chaingun lying, H untaken, W taken. MODE 10 as found: A's door opened with nothing changed: H's tenants
+there and awake. MODE 11 the fight alone (MODE 3's fight from the passage, a minute). MODE 1 views 17 to 22: A's
+window as found, H THEN with its fire doors and buttons, fd4's cables THEN, E taken with its guns, N, A's window
+after the preparation (fd1, fd3, fd5 set shut by the script).
+
+### Departures and choices
+
+- **The fight's plan is turned north for south**: A at the north end, N (the source, the exit) at the south. Room
+  6's way on comes out to the north, and the plan as given would have cost about 1400 more of passage. E and W keep
+  their sides.
+- **The passages are long**, not short: room 5 to room 6 about 1700 (it must turn back south: NOW lies under y
+  6144, and room 6's A is come into from the south), room 6 to the fight about 1550. Plain corridors.
+- **fd4 has no release button**: a fire door held open cannot have one (ajarthen.fire_door asserts it; MAP25's D9
+  the same); its faces say why on USE. Every other fire door has one on each face. Its cards carry no name of
+  what lies beyond (MAP25's corridors' do).
+- **The window** is MIDBARS3 (the IWAD's bars) between two halves of 8, and blocks sight as well as walking,
+  hitscan and projectiles: no monster in H sees the player through it, so standing at it wakes nobody. Sound goes
+  through it (it is open between floor and ceiling): a shot fired in A wakes H.
+- **A's door** has blockmonsters on both its faces, so no monster stands in its leaf and keeps it from shutting.
+  It is DOOR3 between DOORTRAK jambs: the look is owed.
+- **"Skill 2"** is read as udmf's 2, "Short stay" (1 Just visiting, 3 Resident as designed, 4 Night shift): the
+  listed counts are skill 2's, skill 1 has about half, skill 3 adds what MAP25's thinning adds (only an imp each in
+  H and W), skill 4 is skill 3. If "skill 2" meant the engine's (Resident, as the smoke tests play), the counts
+  above are a little short of that reading.
+- **src/zscript/ajar.zs**: MAP34 joins the maps whose monsters are not cleared in the tests' MODE 1 (the views had
+  none; LEAK, MAP25 and others are there already). Nothing else outside MAP34's and the found door lab's files.
+- **Monsters fight each other.** Once H wakes (A's door open), shots between tenants start fights that run through
+  the open fire doors: in the runs 1 to 4 of the 29 tenants were dead before the player came to them. The tests
+  count what is there, not the placed number. **And they roam**: a tenant of W or E that walked into H while fd5
+  or fd3 stood open stays there when H is no longer taken (it is W's or E's, and they are taken). In the runs one
+  such stray was in H when the player came back NOW: "H is empty" is not sure in play. The script kills it as one
+  in the way.
+- MODE 3 is a test of the doors, not of the fight: god mode, and every tenant of E, W and N killed by the script as
+  the player comes in, and any monster within 72 of the player's way. MODE 9 shuts fd2 by its release button
+  (the only test of a button); the rest by USE at the leaves.
+- MODE 11 (the fight alone) is an extra.
+
+### Results (the worktree's full build, `./build.sh`: exit 0, 22 minutes, the machine shared, load about 14)
+
+The generators' asserts pass (the search, on_foot, the window sealed, check_ids, NOW and THEN apart); the TEXTMAPs of
+FOUND (399fc116...), PDOX (45267bba...) and LEAK (4df97445...) are byte for byte as before.
+
+- `MAP=MAP34`: MODE 3 **80 of 80** and levelLeft (room 2 to the fight's exit, about 7100 tics); MODE 4 **3**, 5
+  **3**, 6 **3**, 7 **4**, 8 **4** (the wall in room 6: go 1's self through the empty frame at ot 158, the universe
+  ends at 159), 9 **4**, 10 **2**, 11 **11** and the exit; MODE 1: 20 shots, looked at.
+- `MAP=FOUND` MODE 3 **14**, 4 **12**, 5 **3**, 6 **8**, 7 **5** (r4WayShutUnpaid with the new line), 8 **5**.
+- `MAP=PDOX` MODE 3 **27**, 8 **12**. `MAP=LEAK` MODE 1 **25** (leakDone). `MAP=MAP25` MODE 1 **73** (openDoorDone)
+  and levelExited.
+- No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
+
+**Measured.** H wakes as soon as A's door begins to open: the first tenant 4 tics after USE (the nearest are an
+imp 231 from the door and the hell knight 336, facing it), six of ten within 15 tics, before the door is fully open (25 tics); the far ones
+(two imps and a chaingunner more than 800 from the door, out of line with it) do not see the player at all until
+they are woken otherwise. No monster came into A in 140 tics with the door open (MODES 3, 10, 11). From the drop
+into A to A's door is about 330; the round THEN (A THEN, H THEN, W THEN to fd4 and back, fd5, fd1, fd3, back to the
+clocked doorway) about 4960 of walking, 3900 without the visit to fd4.
+
+**What the shots show.** A's window as found: H Doom's (tan walls) through the bars, its tenants small at the far
+side; after the preparation: H dark Post Box through the bars, empty. A is dark (light 112) and reads as the lab's
+plain wall. H THEN: new, bright, two fire doors hung open with their red release boxes beside them. fd4 THEN: the
+three cables up the wall and into the doorway read at once. E taken: brown walls, its four tenants and the guns on
+the floor. N: a long dark green hall, the exit a lighter square at its far end. Less well: A is too dark to see
+the window's frame until close; H's emptiness after the preparation is hard to read through the bars (it is dark).
+
+### Not built (in "Owed")
+
+Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
+fight's and room 6's). Not played by hand: all is by scripted runs.

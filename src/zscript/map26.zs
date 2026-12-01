@@ -24,6 +24,7 @@ class Map26 : EventHandler
 	const RIVER_RISE = 56;
 	const TID_WAVE = 2601;
 	const WAVE_N = 8;
+	const OWN_MUSIC = "AJM_ENGN";    // the level's own music (Paradox Engine): Ajar's places and the last fight
 	static const double WAVEX[] = { 1872, 2160, 1872, 2160, 2016, 2016, 1840, 2192 };
 	static const double WAVEY[] = { 2448, 2448, 2736, 2736, 2416, 2768, 2592, 2592 };
 	Line crushSwitch;
@@ -38,10 +39,15 @@ class Map26 : EventHandler
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
 			if (level.lines[i].GetUDMFInt('user_crushswitch')) crushSwitch = level.lines[i];
-		// the level's own music first (MAPINFO's, playing from the load): Underhalls', where the level starts, only
-		// after the wait (classic.zs makes its first change at once)
+		// The music at the start is MAPINFO's, which the engine starts before any script runs: Underhalls' (the level
+		// starts there), so that no change of music is heard at the start. The level's own is named here (OWN_MUSIC)
+		// and given to classic.zs in place of MAPINFO's.
 		let c = AjarClassic.Get();
-		if (c && c.playing == "") c.playing = c.ownMusic;
+		if (c)
+		{
+			c.ownMusic = OWN_MUSIC;
+			if (c.playing == "") c.playing = level.Music;
+		}
 	}
 
 	// (WorldLinePreActivated: a Doom crusher already running takes no second Ceiling_CrushAndRaise, and a line whose
@@ -120,7 +126,7 @@ class Map26 : EventHandler
 //   4 the cyberdemon and a group through YELLOW: does the fight go on across the door, by Doom's rules alone and with
 //     MAP26's (LeadsToMonsters);
 //   5 the never-woken rule (DoomEyes);
-//   6 the music by place, the last fight's flag;
+//   6 the music by place (Underhalls' from the load), the last fight's flag;
 //   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n).
 class Map26Test : EightTest
 {
@@ -770,10 +776,10 @@ class Map26Test : EightTest
 	// === MODE=6: the music ======================================================================================
 	void Musics26(Actor mo)
 	{
-		if (At()) Check("ownMusicOnTheFirstTic", c.playing == "AJM_ENGN" && c.musicChanges == 0, Music());
-		// (the level's first wait counts from its first tic, two before this test's first)
-		if (Seg(64) && tt == 63) Check("underhallsWaits", c.playing == "AJM_ENGN", Music());
-		if (Seg(8) && tt == 7) Check("underhallsAfter70", c.playing == "D_STALKS", Music());
+		// Underhalls' from the load (MAPINFO's music), the level's own named by map26.zs: no change at the start
+		if (At()) Check("underhallsFromTheLoad", level.Music ~== "D_STALKS" && c.playing == "D_STALKS" && c.ownMusic == "AJM_ENGN" && c.musicChanges == 0
+			&& (musplaying.name == "" || musplaying.name ~== "D_STALKS"), String.Format("mapinfo %s, own %s, playing %s; %s", level.Music, c.ownMusic, musplaying.name, Music()));
+		if (Seg(72) && tt == 71) Check("noChangeAtTheStart", c.playing == "D_STALKS" && c.musicChanges == 0, Music());
 		if (At()) Pose(mo, 2016, 1900, 90);
 		Wait70("j1", "D_STALKS", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
