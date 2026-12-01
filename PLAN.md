@@ -28559,3 +28559,21 @@ ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED
   the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
 
 **Not played by hand.** MAP25: nothing owed by this task.
+
+## MAP16: an arch-vile in RED's ambush (built 2026-12-01)
+
+`tools/map_institute6.py` (the ambushes). **What Vadim asked, playing:** an arch-vile in the canteen when RED is
+taken, near the berserk pack, where the pinkies' bodies lie.
+
+RED's ambush was two spectres at once and two cacodemons after 3 seconds. Now an arch-vile comes after 6 seconds
+at (464, -470): the aisle between the tables, 64 from the berserk pack. From "Short stay" up (`skill=2`, as MAP11's
+arch-viles); it is the last of the level's ambushers, so the thinning of the others is as it was. The cover is the
+kitchen's door beside RED. Not changed: the weighbridge. A baron of its that the arch-vile raises is the same
+baron again (dogged while it lives); once a body has settled the plate the shutter stays up whatever is raised.
+The porter has no Raise state and is not raised.
+
+**Checks** (the full build ends `built`; the solver: MAP16 solvable in 10 door actions, 4788 states, 0 stuck):
+`MAP=MAP16 tools/smoke.sh` 49 checks and levelExited, none failed, `ambusher=Archvile cause=11` in the log;
+`MODE=3` 43 checks, none failed, the plate settled at the end. MODE=2 (the views, no monsters) not run.
+**The fight itself not played by hand**: whether one arch-vile among the canteen's bodies is too much on
+"Resident" is for Vadim's play to say. MAP16: nothing owed.
