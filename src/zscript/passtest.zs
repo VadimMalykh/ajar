@@ -1014,7 +1014,7 @@ class PassTest : EventHandler
 	Actor m1, m2, m3;
 	PassDummy dummy;
 	int bites, offBait, totM, totI, totK, totF;
-	bool seenPlayer;
+	int seenTics;
 	State lastState;
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -1211,17 +1211,19 @@ class PassTest : EventHandler
 		}
 		if (Seg(40) && !tookAt && m1.target == Bait()) tookAt = tic;
 		if (Seg(42)) Stride(mo, WALK);                              // 350 north, to (2600, -1400): in view through the opening
-		if (At()) { mo.vel = (0, 0, 0); offBait = 0; seenPlayer = m1.CheckSight(mo); }
+		if (At()) { mo.vel = (0, 0, 0); offBait = 0; seenTics = 0; }
 		if (Seg(200))
 		{
 			if (m1.target != Bait()) offBait++;
-			if (tt == 100 && !m1.CheckSight(mo)) seenPlayer = false;
+			if (m1.CheckSight(mo)) seenTics++;
+			else if (tt % 20 == 0) Console.Printf("AJARTEST info f t=%d: no sight of the player from %s", tic, Where(m1));
 		}
 		if (At())
 		{
-			Check("decoy_f_playerInViewItStaysOnTheBait", tookAt && seenPlayer && offBait == 0 && m1.target == Bait(),
-				String.Format("woke to the bait after %d tics; in sight of the player %d; off the bait on %d of 200 tics; at %s, the player %s, the double %s",
-				tookAt ? tookAt - sceneAt : -1, seenPlayer, offBait, Where(m1), PStr(mo.pos), PStr(dbl.pos)));
+			// (the imp walks about the bait meanwhile, and so its sight of the player through the opening comes and goes)
+			Check("decoy_f_playerInViewItStaysOnTheBait", tookAt && seenTics >= 100 && offBait == 0 && m1.target == Bait(),
+				String.Format("woke to the bait after %d tics; the player in its sight on %d of the 200 tics after he walked in; off the bait on %d of them; at %s, the player %s, the double %s",
+				tookAt ? tookAt - sceneAt : -1, seenTics, offBait, Where(m1), PStr(mo.pos), PStr(dbl.pos)));
 			// g. the player shoots it
 			double a = mo.AngleTo(m1);
 			mo.angle = a;

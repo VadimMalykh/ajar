@@ -30124,3 +30124,177 @@ not a hung door's picture, and MAP19's one-sided doorways are blind to monsters 
   stands for the rule switched off). It makes MAP19's fights easier wherever the double is in view of sleepers,
   which is seldom outside the covered way (it stands in sealed rooms, in walls and in the void most of the time).
   It is one switch (`AjarPaper`), should play say otherwise.
+
+## The pass lab: the turn (MODE 6) and the decoy (MODE 7) (built 2026-12-01)
+
+`MAP=PASS MODE=6` and `MODE=7 tools/smoke.sh` (`tools/map_pass.py`, `src/zscript/pass.zs`,
+`src/zscript/passtest.zs`): the engine tests for "MAP19: round the corner, Room 13 and the decoy, as decided"
+(above), before MAP19 has either. **Both work as designed.** A Pair hung at a right angle turns T exactly, laps
+with T turned are exact and go sideways, a leaf taken down and hung elsewhere leaves T alone, and the register
+line reads right after the turn (MODE 6: 21 checks, none failed). The decoy (MODE 7: 22 checks, none failed in
+five runs) is in pass.zs and off unless a level turns it on. Headless only (docker, software GL); not played by
+hand.
+
+### MODE 6: round the corner
+
+- **How it is made.** Frame **109** in C5's south wall on its middle (x 4952..5016, mouth y 0, portal line
+  y -16; the wall there is 192 thick, so no pier). The neck into C5 from the lab's corridor was where 109 is now
+  and moved to x 4760..4824. The generator works the plate out as `map_paper.py` does (its `rot`, `Tf`, `ends`,
+  `crossing` copied into `map_pass.py`): a lap (east into 106, out of 105) is (0, -800); the turn (east into
+  106, out of 109 facing north) is a quarter turn, (90, 5112, -5400); the double after k laps, the turn and m
+  laps stands at (LAP^-k o TURN^-1 o LAP^-m)(C5's middle) = (5528 + 800 k, 128 - 800 m). The build asserts that
+  (k 2, m 1) gives (7128, -672) and that (1, 1), (3, 1), (2, 0) and (2, 2) put the double on that plate from
+  nowhere in C5. **Register 7**, "the room round the corner", plate at (7128, -672), steel door tag 17 to a
+  closet off the corridor's south wall at x 6732..6796. The sealed branch, 192 wide (x 7032..7224), goes south
+  from the sealed corridor's south wall to the plate room (y -832..-320).
+- **Two things the lab's ground decided, not the design.** (1) **m is 1, not 2**: the register line names the
+  nearest unsigned register within 1500 of the double (pass.zs, `Nearest`), and a lap here is 800, so two laps
+  ahead (1600) would never be named; one lap (800) is. MAP19's lap is 544, two laps 1088: there it is named.
+  (2) **There is no free ground south of C5**: the lab's corridor (y -320..-192) runs under every bay. So the
+  branch crosses that corridor, with glass (MAP19's: `AJGLAS`, blocking, blockhitscan, blockprojectiles) on both
+  of its sides there; the double walks across the corridor between the two panes (paper, as everywhere). The
+  player sees it cross from the corridor.
+- **The taking and hanging** is the game's own: `AjarHandler.UseFrame` (what USE on a frame's mouth runs,
+  through `AjarFrame.Activate`), called with the player standing still on C5's middle; it says "You unhinge a
+  leaf of the TEAL pair." and "Both leaves of the TEAL pair hang: each frame opens onto the other."
+- **Register 5 is signed first** (its own answer, 3 laps, as the player will have done in MAP19), because the
+  double after the turn stands 240 from register 5's plate and the line names the nearest unsigned register.
+
+**What the runs showed** (exact: T compared with `==`, against the table at the top of passtest.zs made by hand
+from the map's numbers; 21 checks, none failed, the same in every run):
+
+1. Two laps east: T exactly (0, 1600, 0, 0), the double at (6584, 128).
+2. The leaf from 105 taken down and hung in 109 (the player standing still): T and the double's place bit for
+   bit as before; the leaf in 109 opens onto 106 and the one in 106 onto 109.
+3. Into 106 at a run, out of 109 facing north: one crossing, T exactly **(270, 7000, 5112, 0)**; the double walked
+   straight on east (off the straight line by 0.000000), on T(player) on every tic (0 of 33 off), and on the
+   crossing tic it moved exactly the player's step turned by T (off 0.000000).
+4. The leaf back from 109 into 105: T and the double unchanged; the leaf in 105 opens onto 106 again.
+5. On C5's middle facing east, before the lap: `PASS  2144 ahead  0 left  level` and `REGISTER 7: 800 ahead of
+   it, 0 left, level`, the picture on (it shows the branch going off ahead of the double, the double facing
+   south). **One lap east: T exactly (270, 7000, 4312, 0), the double from (7128, 128) to (7128, -672), 800
+   south**; on all 103 tics of the lap it stood in the branch on its floor (0 off, height off 0.000000), 7 of
+   them crossing the lab's corridor between the panes. Stopped on the middle, signed after 35 tics on the plate:
+   "Signed in: the room round the corner. / Its door is unbolted.", lamp green, the steel door open (188).
+6. A sweep of C5 (the player put on 2697 points 8 apart, 16 in from its walls) after (k 1, m 1), (3, 1), (2, 0)
+   and (2, 2): the double on register 7's plate from none of them (nearest 688, 688, 432, 432 from its middle);
+   after (1, 1) and (3, 1), standing on the middle 40 tics, nothing signed.
+7. The other way round (leaves in 109 and 106, from T the identity): south into 109, out of 106 facing west:
+   T exactly (90, 5112, -5400, 0), straight on (off 0.000000); the leaf back in 105, two laps east: T exactly
+   (90, 5112, -3800, 0), the double moved exactly (0, +1600): **north**.
+8. Twenty laps more with T turned (after (2, 2)): 961 tics, T exactly (270, 7000, -12488, 0).
+In all: off T(player) on 0 of 2757 tics, 39 crossing tics in scripted steps each exact (0.000000), no
+unexplained jump.
+9. Views (the first 400 tics of MODE 6; T set directly, the doors are not the point; the cfg shoots one in each
+   stretch of 100 tics): 0 from C5 by the glass beside 106, the double small at the corner far down the sealed
+   corridor (2132 off); 1 on C5's middle, the picture shows the branch ahead of the double with its two panes;
+   2 and 3 from a camera in the lab's corridor (the player's view put on a `PassCam`; no place the player can
+   stand sees the branch while the double is in it): the double on the plate, lamp red; the double at the
+   corner, up the branch through the glass. (In view 2 the plate's count is reset each tic so that the view does
+   not sign it.)
+
+### MODE 7: the decoy
+
+- **The bait** (`AjarPassBait`): the player's size, `+SHOOTABLE +NOBLOCKMAP +NODAMAGE +NOBLOOD +NOGRAVITY
+  +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +DONTTHRUST`, health 1000, no sprite (TNT1; not `INVISIBLE`, which
+  A_Chase drops), not solid, nothing counted. **What the engine needs**: A_Chase drops a target that is not
+  `SHOOTABLE`, so it is shootable in name; **`NOBLOCKMAP` is what makes everything pass it**: missiles'
+  collisions, hitscans, autoaim and blasts all find things through the blockmap, and the bait is not in it (the
+  double's own flag, which MODE 4 showed shots pass; the game's `AjarLure` is made the same way). `NONSHOOTABLE`
+  was not used and not tried. What hits a target directly without the blockmap (a demon's bite, an imp's claw,
+  an arch-vile's fire) meets `NODAMAGE` and `NOBLOOD`. It is spawned where the double is when the double is
+  more than 64 from the player, kept on it every tic (the double's own place and the placer thinker), and
+  destroyed when the double comes back within 64 (or the player dies, or the switch goes off): then every
+  monster after it is put on the player first.
+- **The switch**: `AjarPassHandler.decoy` (`AjarPassHandler.SetDecoy(true)` from a level's script), off by
+  default; the lab turns it on in MODE 7 only, so MODE 4's "an imp facing the double stays asleep" stands for it
+  off. MAP19 does not turn it on yet.
+- **The scan** (`AjarPassHandler.DecoyTick`): every monster is looked at every 8 tics, staggered by its place in
+  a list the handler keeps from `WorldThingSpawned` (no search of the level). Left out: dead, friendly, dormant,
+  no See state, and Ajar's own monsters (`AjarEnemy`: the thief and its kind). Asleep (no target, in its Spawn
+  state), within 2048 of the bait, `CheckSight` to the bait and the bait in front of it as A_Look has it (90
+  either side, unless `LOOKALLAROUND` or within 64): it wakes to the bait with its see sound and See state,
+  threshold 0. After the player, no sight of him for 70 tics (from the last look that saw him), within 2048 and
+  sight of the bait: it takes the bait. After the bait, no sight of it for 70 tics, sight of the player: it takes
+  the player (this one at any distance: a monster far off keeps the bait otherwise for good). After anything
+  else (another monster, a door's lure): left alone (`AjarSense.Look` leaves it alone too). A bait outside the
+  level's sectors (`IsPointInLevel`: in a wall, in the void) is offered to nobody. The words, through the
+  game's `Say`, the first time any monster takes it: "Something took the white figure for you. / They go by the
+  pass too."
+- **Sight** is the engine's own `CheckSight` to the bait's real place. Hung doors' pictures
+  (`AjarSight.DoorImage`) do not count, although it is one call that takes any target: a monster that took a
+  bait seen through a door would walk at the bait's real place, not at the door, and the design says the
+  engine's own sight.
+- **The bay** (8, south of the corridor at x 1000..2816): D the monsters' hall (1000..2200, -1800..-1000), P the
+  player's room east of it with an opening 256 wide between them, G south of D behind a window of MAP19's glass
+  (the pane y -1800, x 1200..1600). The test makes every monster, sets T directly (a translation), and keeps the
+  player hidden or in view by where he stands (each scene checks the monster's sight of him). The player is
+  `BUDDHA` (hurt and counted, never killed, put back to 100 every tic), not `NOTARGET`.
+
+**What the runs showed** (22 checks, five runs, none failed in any; per run, 1 to 5):
+
+| | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+RUNTABLE
+
+- a. Switch off: an imp facing the double, the player out of its sight: asleep after 70 tics, no bait.
+- b. On: the imp facing the double woke to the bait (target the bait, its sight of the player 0); one 335 off
+  with the double behind it slept on. m: the words were said at once.
+- c. Its fireballs (one thrown by script with the imp's own `SpawnMissile` at the bait, the rest its own) all
+  went through the bait and burst on the dummy 250 beyond it (x 1919..1927); the bait's health 1000, no blood.
+  The imp walked up to 52 from the bait (the dummy 250 beyond it is solid, the bait is not) and stayed after it.
+- d. A demon 300 off woke, walked to 50 from the bait and bit it for the rest of the 300 tics (state entries
+  counted); never off the bait, the bait's health 1000, no blood, the player not hurt. It stands in melee reach
+  and does not walk into the bait.
+- e. A sergeant 100 in front of the bait, an imp (health 1000) 80 behind it facing away: the imp was hit by the
+  pellets and turned on the sergeant. **The sergeant is held in place (speed 0)** for this check: left free,
+  it walks into the bait (it is not solid) before or between shots and then fires at it from inside it, every
+  which way (`A_FaceTarget` at no distance); so free, the imp behind was hit in 4 of 7 runs (after 35, 44, 173,
+  215 tics) and in 3 not at all in 350 tics.
+- f. The player walked from where the imp did not see him to where it does (through the opening, 350 north),
+  the double walking with him in front of the imp: the imp stayed on the bait on every tic of the 200 after,
+  its sight of the player 1.
+- g. The player's hitscan (5): 3 tics later the imp was after the player, and on all 70 tics after (the engine's
+  own rule; the threshold was 0).
+- h. After the player, the player hidden and the bait in its sight: it took the bait 66 tics after; after the
+  bait, the bait hidden (the double in P) and the player in its sight: it took the player 69 tics after (the
+  8-tic look: 62 to 78 can come of a rule of 70).
+- i. Two monsters on the bait, one asleep: the double put back on the player (`Reset`): both after the player
+  the next tic, the sleeper still asleep, the bait gone.
+- j. With the bait live, the player's hitscan through the double hit the dummy behind it (autoaim chose the
+  dummy), a rocket (`SpawnPlayerMissile`) hit the dummy; with nothing behind, autoaim found nothing.
+- k. The double inside the 16 of wall between D and P, an imp facing it 308 off; and in the void beyond G's
+  south wall, an imp in G facing it: neither woke in 70 tics. The engine's `CheckSight` to it was false both
+  times, so the `IsPointInLevel` guard was not what kept them asleep. Nothing in the log.
+- l. An imp in G behind the glass, the double in D beyond it: woke after 8 tics; its fireballs (one by script,
+  the rest its own) all burst on the pane (y -1807..-1815).
+- m. The words once in all, in every run (8 takes of the bait in each run, 1 monster turned back to the player
+  by the scan, 2 handed back by i).
+- n. The level's monster, item, kill and found totals the same with the bait live and gone (the same monsters);
+  the bait is not a monster and counts as neither kill nor item.
+
+**Nothing else changed.** Every other map's wad (57 of 58) byte for byte as from the branch's base `32ae5b7`
+(sha1 of each `m.wad()` from the old and the new generators; PASS's differs). On the full build (`./build.sh`
+with the solver): `MAP=PASS MODE=1..5` as before (50, 21, 8, 26 checks, none failed; MODE 5's 15 views),
+`MAP=MAP19 MODE=1` 90 checks none failed and `levelExited`, `MODE=2` 60 and `MODE=3` 52, none failed; no
+warning or error in any of the logs.
+
+**What a level may count on.** A Pair hung at a right angle, laps with T turned (sideways, exactly), a leaf
+moved with T kept, the register line after a turn. The decoy as the rule says: woken by the white figure in
+front of it, the switch of the one it is after by 70 tics of not seeing it, shots and missiles through the
+paper at whatever is beyond, the player's own shot turning it, the double back on the player taking every
+one off the bait.
+
+**What a level may not count on.**
+- A free gunner (sergeant, zombie, chaingunner) does not stand off and shoot through the paper: it walks into
+  it and shoots from inside it, in any direction. Missiles do pass it (imps), and a biter stops at melee reach.
+  "Missiles thrown at the paper go through it at whatever is beyond" holds for those thrown from off it.
+- The scan's 70 tics come in steps of 8 (62 to 78).
+
+**Not tested.** Played by hand; the look on the GLES backend; a savegame (the bait and the handler's lists are
+saved fields, not tried); many monsters at once and the scan's cost on MAP19; revenants' tracers, lost souls,
+arch-viles, cacodemons and barons against the bait; a monster on the bait walking through a hung door (the
+game's `AjarSense` then has it: it is not after the player or its lure, so it is left alone); infighting of
+one species over the bait; the player dying with monsters on the bait; MAP19 with the decoy on;
+`NONSHOOTABLE` instead of `NOBLOCKMAP`; a turn through a hung door other than the Pair (the lab's GREEN by 103
+is the earlier test).
