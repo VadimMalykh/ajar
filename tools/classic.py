@@ -502,21 +502,21 @@ class Piece:
         return keep
 
     # --- Ajar's additions -------------------------------------------------------------------------
-    def cut(self, line, at, line_id, target, *, far_colour=None, width=64, height=None, mouth_id=0, **recess):
+    def cut(self, line, at, line_id, target, *, far_colour=None, width=64, height=None, mouth_id=0, stub=None, **recess):
         """Cut a frame (or with `far_colour` that door's far side) into the one-sided wall `line`:
         its mouth runs from `at` units along the line (from its first vertex) for 64 (`width`),
         and ajarmap.recess's recess and stub lie behind it, in the void. Refuses a wall
         that is two-sided, not straight along x or y, too short, too low, or with
         anything but void behind it. Returns the recess's mouth (m1, m2) and `out`.
         `height`: the recess that high (ajarmap.recess; the room must be as high); `mouth_id`: the mouth line's id
-        (a way out's HOME_MOUTH); `recess`: more of ajarmap.recess's arguments (arch, trim, home, only)."""
-        m1, m2, out, floor = self.cut_place(line, at, width, height)
+        (a way out's HOME_MOUTH); `stub`: its stub that deep (ajarmap.recess); `recess`: more of ajarmap.recess's arguments (arch, trim, home, only)."""
+        m1, m2, out, floor = self.cut_place(line, at, width, height, stub)
         l = self.lines[line]
         a, b = self.verts[l["v1"]], self.verts[l["v2"]]
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         # the recess as ajarmap makes it, in a map of its own, then sewn in
         m = Map()
-        ajarmap.recess(m, m1, m2, out, floor, line_id, target, far_colour=far_colour, height=height, **recess)
+        ajarmap.recess(m, m1, m2, out, floor, line_id, target, far_colour=far_colour, height=height, stub=stub, **recess)
         got = self._sew_recess(m, line, l, at, width, length, m1, m2, out)
         if mouth_id:
             k = next(i for i, o in enumerate(self.lines) if o is not None and {tuple(self.verts[o["v1"]]), tuple(self.verts[o["v2"]])} == {tuple(m1), tuple(m2)})
@@ -548,7 +548,7 @@ class Piece:
         self.notes.append(f"line {line} split at {ats}: {out}")
         return out
 
-    def cut_place(self, line, at, width=64, height=None):
+    def cut_place(self, line, at, width=64, height=None, stub=None):
         """cut()'s checks alone (nothing changed): the mouth (m1, m2), `out` and the floor, or ValueError."""
         l = self.lines[line]
         if "sideback" in l:
@@ -567,7 +567,7 @@ class Piece:
         floor, ceil = sec["heightfloor"], sec["heightceiling"]
         if ceil - floor < (height or ajarmap.DOOR_H):
             raise ValueError(f"{self.name} line {line}: the room is {ceil - floor} high, a door needs {height or ajarmap.DOOR_H}")
-        deep = ajarmap.DEPTH + ajarmap.STUB
+        deep = ajarmap.DEPTH + (stub or ajarmap.STUB)
         far1 = (m1[0] + out[0] * deep, m1[1] + out[1] * deep)
         far2 = (m2[0] + out[0] * deep, m2[1] + out[1] * deep)
         xs, ys = [m1[0], m2[0], far1[0], far2[0]], [m1[1], m2[1], far1[1], far2[1]]

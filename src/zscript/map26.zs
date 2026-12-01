@@ -637,8 +637,8 @@ class Map26Test : EightTest
 			Remove(big);
 			big = Put(cls, Off(from, 120), InAngle(from) + 180);
 			big.bNoTarget = true;
-			let se = AjarSense(big.FindInventory("AjarSense"));
-			Info(String.Format("%s: %s, radius %.0f, height %.0f; AjarSense fits %d; at %s", kind, big.GetClassName(), big.radius, big.height, se && se.Fits(), Where(big)));
+			Info(String.Format("%s: %s, radius %.0f, height %.0f; fits MAP26's doors (AjarSense.Fits: 64, 112) %d; at %s", kind, big.GetClassName(), big.radius, big.height,
+				AjarSense.Wide() && big.radius <= 64 && big.height <= 112, Where(big)));
 		}
 		if (Seg(60))
 		{
@@ -648,7 +648,7 @@ class Map26Test : EightTest
 		if (Seg(60))
 		{
 			if (big && Past(to, big.pos.xy) < 200 && PieceOf(big) == piece) big.TryMove(big.pos.xy - Inward(to) * 4, 0);
-			if (tt == 59) Check(kind .. "PushedBack", big && PieceOf(big) == PieceOf(mo) && Near(big, from, 300), Where(big));
+			if (tt == 59) Check(kind .. "PushedBack", big && PieceOf(big) == AjarClassic.PieceAt(Off(from, 32)) && Near(big, from, 300), Where(big));
 		}
 	}
 	void Led(Actor mo, string kind, class<Actor> cls, int from, int to, int piece)

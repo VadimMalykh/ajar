@@ -93,7 +93,7 @@ def hub(wadf, xl):
     for name, (line, gid, *_rest) in HUB.items():
         p.gate(line, gid, far_id(RED))
     line, at = K_YELLOW
-    p.cut(line, at, far_id(YELLOW), HUB["E"][1], far_colour=YELLOW, width=128, height=128)
+    p.cut(line, at, far_id(YELLOW), HUB["E"][1], far_colour=YELLOW, width=128, height=128, stub=STUB_W)
     for kind, x, y, ang, least in E_TENANTS:      # the tenants behind E
         monster(p, kind, x, y, ang, least)
     return p
@@ -129,7 +129,7 @@ def underhalls(wadf, xl):
         p.set_side(i, texturetop="DOORRED2", texturebottom="DOORRED2", offsetx=0)
         l.pop("dontpegtop", None)
     line, at = A_FRAME
-    p.cut(line, at, F_A, HUB["E"][1], width=128)
+    p.cut(line, at, F_A, HUB["E"][1], width=128, stub=STUB_W)
     line, a, b = A_BAY
     p.seam(line, (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy))
     p.add_thing(82, 1696, 944)                     # the closet's super shotgun, in the bay (MAP02's own coordinates)
@@ -168,9 +168,9 @@ def crusher(wadf, xl):
         if t is not None and ((t["type"] in classic.MONSTER_TYPES and not 87 <= i <= 90) or t["type"] in KEYS):
             p.remove_thing(i)
     line, at = C_RED
-    p.cut(line, at, far_id(RED), HUB["E"][1], far_colour=RED, width=128, height=128)
+    p.cut(line, at, far_id(RED), HUB["E"][1], far_colour=RED, width=128, height=128, stub=STUB_W)
     for fid, line, at in C_FRAMES:
-        p.cut(line, at, fid, HUB["E"][1], width=128, height=128)
+        p.cut(line, at, fid, HUB["E"][1], width=128, height=128, stub=STUB_W)
     p.add_thing(6, *C_YELLOW)
     # the horde, in the pen: (kind, how many from skill 1, from 3, from 4)
     horde = [(69, 9, 6, 4), (3002, 15, 10, 6), (58, 15, 10, 4), (66, 0, 0, 8)]
@@ -188,8 +188,9 @@ def crusher(wadf, xl):
 # the doorway from J2 in its east face. Frames 105 and 106 in the yard's north and south walls (seen once 666 opens it).
 D_TRIM = (1, 2, 3)
 D_STAIR = (180, 16, 144)           # the hole's south wall, split: its middle (x -720..-592) is the stair's mouth
-D_DOORWAY = (181, 48)              # the hole's east wall, y -240..-112: the doorway's far end (251)
+D_DOORWAY = (181, 16)              # the hole's east wall, y -272..-144: the doorway's far end (251), clear of frame 104's stub
 D_FRAMES = ((F_DN, 182, 64), (F_DYN, 61, 1024), (F_DYS, 44, 1024))
+STUB_W = 80                        # every recess's stub (ajarmap.recess, stub): a 128 wide door lets an arachnotron through
 D_H = 120                          # the arena is 120 high (8..128): its frames are
 D_SKY = 200                        # the block's own sectors: sky, higher than the courtyard's (the frame at the top)
 
@@ -202,9 +203,9 @@ def arena(wadf, xl):
     l = p.lines[mid]
     p.seam(mid, p.verts[l["v1"]], p.verts[l["v2"]])
     line, at = D_DOORWAY
-    p.cut(line, at, 250 + WAY, 150 + WAY, width=128, height=D_H, arch="far")
+    p.cut(line, at, 250 + WAY, 150 + WAY, width=128, height=D_H, arch="far", stub=STUB_W)
     for fid, line, at in D_FRAMES:
-        p.cut(line, at, fid, HUB["E"][1], width=128, height=D_H)
+        p.cut(line, at, fid, HUB["E"][1], width=128, height=D_H, stub=STUB_W)
     # company for id's twelve (skill 3): nothing that 666 (mancubi) or 667 (arachnotrons) counts
     ring = [(3001, 10, 4, 3)]
     yard = [(3001, 6, 4, 3), (71, 0, 0, 3)]
@@ -308,7 +309,7 @@ def own():
              raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N))
     (g1, g2) = A_GREEN
     ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (0, 1), 8, far_id(GREEN), HUB["E"][1],
-                   far_colour=GREEN, height=128)
+                   far_colour=GREEN, height=128, stub=STUB_W)
 
     # the hub's alcoves: an own sector behind each, at the hub's floor, 136 high (the alcoves' ceiling)
     hall = dict(wall="STARTAN3", ftex="FLAT14", ctex="CEIL4_3", light=144)
@@ -335,7 +336,7 @@ def own():
     m.sector([(2240, 2272), (2328, 2360), (2400, 2288), (2312, 2200)], ceil=136, **PLAIN)
     m.sector([(2312, 2200), (2400, 2288), (2688, 2288), (2688, 1792), (2312, 1792)], ceil=192, **PLAIN)
     a1, a2 = (2688, 2112), (2688, 1984)
-    ajarmap.recess(m, a1, a2, (1, 0), 0, 150 + WAY, 250 + WAY, arch="frame", height=128)
+    ajarmap.recess(m, a1, a2, (1, 0), 0, 150 + WAY, 250 + WAY, arch="frame", height=128, stub=STUB_W)
     m.thing(2688 - 24, 2048, ajarmap.DOOR_T, args=(250 + WAY, 0, 150 + WAY, 1))
     j2 = [(3001, 2400, 2112, 0, 1), (3001, 2400, 1856, 0, 3), (3002, 2560, 2176, 180, 1), (3002, 2560, 1888, 180, 3),
           (3005, 2496, 2016, 180, 1), (9, 2624, 2224, 180, 1), (9, 2624, 1856, 180, 4), (3001, 2640, 2032, 180, 1),
@@ -349,7 +350,7 @@ def own():
     bx, by = 2800, 2600
     m.sector([(bx, by), (bx + 320, by), (bx + 320, by + 256), (bx, by + 256)], ceil=160, light=200,
              wall="AJWALL", ftex="AJFLOOR", ctex="AJCEIL", color=0xE8F0FF)
-    ajarmap.recess(m, (bx, by + 64), (bx, by + 192), (-1, 0), 0, far_id(BLUE), BRASS, far_colour=BLUE, height=128)
+    ajarmap.recess(m, (bx, by + 64), (bx, by + 192), (-1, 0), 0, far_id(BLUE), BRASS, far_colour=BLUE, height=128, stub=STUB_W)
     m.line((bx, by + 64), (bx, by + 192), id=ajarmap.HOME_MOUTH)
     for t, x, y in ((2013, bx + 256, by + 128), (2047, bx + 160, by + 64), (2047, bx + 160, by + 192),
                     (2046, bx + 224, by + 64), (2046, bx + 224, by + 192), (2012, bx + 96, by + 224)):
@@ -364,7 +365,7 @@ def own():
              floor=40, ceil=D_SKY, wall="BRICK4", side="STEP1", ftex="RROCK20", ctex="F_SKY1", light=192)
     b1, b2 = (-720 + dx, -176 + dy), (-592 + dx, -176 + dy)
     ajarmap.recess(m, b1, b2, (0, 1), 40, BRASS, far_id(BLUE), trim=(f"AJXA{BLUE}", f"AJXF{BLUE}"),
-                   home=far_id(BLUE), only=True, height=128)
+                   home=far_id(BLUE), only=True, height=128, stub=24)
     m.line(b1, b2, id=ajarmap.HOME_MOUTH)
 
     # the wave's waiting room, shut: map26.zs moves them into the hub when the yellow card is taken

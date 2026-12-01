@@ -41,7 +41,7 @@ def far_id(colour):
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0, height=None):
+           home=0, chain=None, only=False, tag=0, height=None, stub=None):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -64,6 +64,8 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     (way_pair). `tag` is a sector tag for the recess and its stub: that of
     the lift car it is in, so that it rides with the car (see lift_button).
     `height`: the recess and stub that high, not DOOR_H (MAP26's 128 wide doors: a cyberdemon is 110 high).
+    `stub`: the stub that deep, not STUB (MAP26: a thing is let through a portal line only while the far end of its
+    box, past the line, is in a sector: a mancubus (radius 48) and an arachnotron (64) need more than 48).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -82,8 +84,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
              wall=wall, ftex=flat, ctex=flat, color=color, id=tag)
     # GZDoom only lets things walk through a portal line that has real space
     # behind it, so every portal line gets a small dark stub sector at its back.
-    m.sector([b1, b2, (b2[0] + out[0] * STUB, b2[1] + out[1] * STUB),
-              (b1[0] + out[0] * STUB, b1[1] + out[1] * STUB)],
+    st = stub or STUB
+    m.sector([b1, b2, (b2[0] + out[0] * st, b2[1] + out[1] * st),
+              (b1[0] + out[0] * st, b1[1] + out[1] * st)],
              floor=floor, ceil=floor + h, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid)
