@@ -29042,7 +29042,14 @@ time, the belt shuts the level (yard B is reached only through 123 / 143).
   run at (1792, 351)); walking on the belt to 123 he stops at the frame (767.8) and stays there.
 
 **Checks** (on `build/ajar.pk3` of this branch unless said):
-- MAP24 MODE=6 (the new checks): 84, none failed (the first build: 75, 8 failed, the crates in 123). The crates and
+- MAP24 MODE=6 (the new checks): 90, none failed, three runs in a row (the first build: 75, 8 failed, the crates in
+  123). Made steady after the merge of main, when one run in two failed 6: the lodger, awake and hunting the player
+  through the checks, followed him into the sump and drowned when it was filled (three times 20, `water.zs`), and
+  once stood under him at the ledge's foot. Now MODE=6 has none of Doom's monsters at any tic (the ambushes are
+  seen to come, the alcove's cacodemon by its ambush), the lodger is held at home until its own checks, and a dead
+  lodger fails one check (`theLodgerLivesForItsChecks`), not every one after. New: no key 2 from a monster's head at
+  the ledge's foot (the lodger's, 60, and a hell knight's, 64: MAP24 has no jump, the ledge is 48 over the higher);
+  killed is killed (the lodger shot dead stays dead where it fell when an old door hangs in 102 and goes again). The crates and
   the belt: through the grate at the empty frame (no queue), through GREEN and the ten-year door and taken away; no
   crate left anywhere but on the belt after 20 seconds of running with 123 empty, GREEN, the clocked door and the
   ten-year door (counting every crate in the level); into the store and back through GREEN, into yard B and back

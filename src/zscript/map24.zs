@@ -499,6 +499,7 @@ class LeftHangingTest : EventHandler
 		h.carried = d;
 	}
 	void Set(int tid, int s) { let c = Cause(tid); th.SetCause(c, s, null); th.Snap(c); }
+	Array<Actor> kept;          // MODE=6: a monster a check puts in on purpose (a stand-in under the player)
 	void ClearOrdinary()
 	{
 		Array<Actor> l;
@@ -506,7 +507,7 @@ class LeftHangingTest : EventHandler
 		Actor a;
 		int md = CVar.GetCVar("ajar_autotest").GetInt();
 		bool keepLodger = md == 6 || md == 7;                               // (MODE=6 watches it, 7 shows it)
-		while (a = Actor(it.Next())) if (a.bIsMonster && !(a is "PlayerPawn") && a.health > 0 && !(keepLodger && a is "AjarLodger")) l.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && !(a is "PlayerPawn") && a.health > 0 && !(keepLodger && a is "AjarLodger") && kept.Find(a) == kept.Size()) l.Push(a);
 		for (int i = 0; i < l.Size(); i++) { l[i].ClearCounters(); l[i].Destroy(); cleared++; }
 	}
 
@@ -538,7 +539,9 @@ class LeftHangingTest : EventHandler
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
 			Info(String.Format("blue %d, the night room's outfall %d", blue != null, Basin(OUT_N) != null));
 		}
-		if (mode == 5 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();     // (the views: the places, not their company)
+		// (the views: the places, not their company; MODE=6: none of Doom's monsters at any tic, its checks are of the
+		// level's rules, not of a fight: the lodger is its own, held at home until its checks)
+		if (mode == 5 || mode == 6 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();
 		cur = 2;
 		if (mode == 1) Way(mo);
 		else if (mode == 2) Rules(mo);
@@ -549,6 +552,20 @@ class LeftHangingTest : EventHandler
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
+	// the lodger hurt or killed, by what (every mode: a lodger dead in a run says how)
+	static string Who(Actor a) { return a ? String.Format("%s at (%.1f,%.1f,%.1f)", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z) : "nothing"; }
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!Testing() || !(e.Thing is "AjarLodger")) return;
+		Console.Printf("AJARTEST info the lodger hurt at t=%d: %d (%s) by %s, through %s; health %d, at (%.1f,%.1f,%.1f); the player at (%.1f,%.1f,%.1f)",
+			level.maptime, e.Damage, e.DamageType, Who(e.DamageSource), Who(e.Inflictor), e.Thing.health, e.Thing.pos.x, e.Thing.pos.y, e.Thing.pos.z,
+			players[consoleplayer].mo.pos.x, players[consoleplayer].mo.pos.y, players[consoleplayer].mo.pos.z);
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Testing() || !(e.Thing is "AjarLodger")) return;
+		Console.Printf("AJARTEST info the lodger killed at t=%d by %s, through %s, at (%.1f,%.1f,%.1f)", level.maptime, Who(e.Thing.target), Who(e.Inflictor), e.Thing.pos.x, e.Thing.pos.y, e.Thing.pos.z);
+	}
 
 	// === MODE=1: the way through =====================================================================================
 	int fullAt, key1At, key2At;
@@ -1085,10 +1102,24 @@ class LeftHangingTest : EventHandler
 	bool InYardBOut(Actor a) { return InBox(a, 2, 1600, -704, 2624, 744); }       // yard B, out of 143's mouth
 	void Heaped() { th.FollowFrames(); th.Snap(Cause(HEAP)); }
 	int heapHealth, secretsBefore;
+	Actor stoodOn;
+	double headTop;
 	double startX;
+	// the lodger held at home, inside and asleep, until its own checks (it hunts the player, and the checks before
+	// take him all over the level: it followed him into the sump and drowned when it was filled, or stood under him)
+	bool lodgerFree;
+	void HoldLodger()
+	{
+		if (lodgerFree) return;
+		if (!lodger) { let it = ThinkerIterator.Create("AjarLodger"); lodger = AjarLodger(it.Next()); }
+		if (!lodger || lodger.health <= 0 || lodger.bDormant) return;
+		if (!lodger.inside || lodger.awake || lodger.hole) { lodger.GoInside(70); lodger.awake = false; lodger.vel = (0, 0, 0); lodger.SetOrigin(lodger.SpawnPoint, false); lodger.SetStateLabel("Spawn"); }
+		lodger.wait = 35 * 60;
+	}
 	void Second(Actor mo)
 	{
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
+		HoldLodger();
 		if (At())
 		{
 			FindCrates();
@@ -1199,6 +1230,37 @@ class LeftHangingTest : EventHandler
 			if (At()) { Pose(mo, 1140, y, d + VectorAngle(RUNKEY, SIDERUNKEY), 0, BOTTOM + 24 * k); mo.vel = (Actor.AngleToVector(d, diagV), 0); Keys(RUNKEY, BT_JUMP, SIDERUNKEY); }
 			if (Seg(70) && tt == 69) { Keys(); Check(String.Format("noKey2RunningAndStrafingFromTier%d", k), !Has(mo, 2) && mo.pos.z < BOTTOM + 1, Where(mo)); }
 		}
+		// ... nor from a monster's head at the ledge's foot (the lodger, 60 high, and a hell knight, 64, Doom's tallest
+		// that walks here; each held still), the player on it at a run with the jump held, straight and strafing
+		for (int k = 0; k < 4; k++)
+		{
+			if (At())
+			{
+				Actor under;
+				if (k < 2) { under = lodger; lodger.inside = false; lodger.alpha = 0.6; under.bInvisible = false; under.bSolid = true; under.bShootable = true; under.SetStateLabel("Prowl"); }
+				else under = Actor.Spawn("HellKnight", (1420, 992, BOTTOM));
+				kept.Push(under);
+				under.SetOrigin((1439 - under.radius, 992, BOTTOM), false);
+				under.vel = (0, 0, 0);
+				under.Deactivate(null);
+				stoodOn = under;
+				Pose(mo, under.pos.x, 992, k & 1 ? VectorAngle(RUNKEY, SIDERUNKEY) : 0, 0, BOTTOM + under.height);
+				headTop = mo.pos.z;
+				Keys(RUNKEY, BT_JUMP, k & 1 ? SIDERUNKEY : 0);
+			}
+			if (Seg(70)) headTop = max(headTop, mo.pos.z);
+			if (tt == 69 && tic == cur - 1)
+			{
+				Keys();
+				Info(String.Format("on its head at %.0f, the jump's top %.1f (the ledge %d)", BOTTOM + stoodOn.height, headTop, BOTTOM + 112));
+				Check(String.Format("noKey2From%sHead%s", k < 2 ? "TheLodgers" : "AHellKnights", k & 1 ? "Strafing" : ""), !Has(mo, 2) && mo.pos.z < BOTTOM + 112 - 1,
+					Where(mo) .. String.Format("; under him %s, %.0f high, at (%.1f,%.1f,%.1f)", stoodOn.GetClassName(), stoodOn.height, stoodOn.pos.x, stoodOn.pos.y, stoodOn.pos.z));
+				kept.Clear();
+				if (k < 2) { stoodOn.Activate(null); lodger.GoInside(70); lodger.awake = false; lodger.SetOrigin(lodger.SpawnPoint, false); lodger.SetStateLabel("Spawn"); }
+				else { stoodOn.ClearCounters(); stoodOn.Destroy(); }
+				Pose(mo, 1300, 800, 0);
+			}
+		}
 		// 10. the heap rising under the player and going from under him (dry): he rides it up, not crushed nor shut in;
 		// he falls with it; in the alcove when it goes, he stays and drops out
 		if (At()) { Set(BELT_RUN, 0); Heaped(); Pose(mo, 1088, 864, 0); heapHealth = mo.health; }
@@ -1298,6 +1360,14 @@ class LeftHangingTest : EventHandler
 	bool OldIn102() { let f = F(102); return f && f.door && f.door.IsOld(); }
 	string Lodged() { return lodger ? String.Format("lodger: inside %d, awake %d, hole %d, wait %d, at %s, health %d", lodger.inside, lodger.awake, lodger.hole ? lodger.hole.args[0] : 0, lodger.wait, Where(lodger), lodger.health) : "no lodger"; }
 	bool Home() { return lodger.inside && !lodger.awake && (lodger.pos.xy - lodger.SpawnPoint.xy).Length() < 1 && lodger.bInvisible; }
+	// a lodger's check: while it lives; dead (before the killing check), one check says so and the rest are not made
+	bool lodgerDeadSaid;
+	bool LDead() { return !lodger || lodger.health <= 0; }
+	void LCheck(string what, bool ok, string info = "")
+	{
+		if (LDead()) { if (!lodgerDeadSaid) { lodgerDeadSaid = true; Check("theLodgerLivesForItsChecks", false, "before " .. what .. ": " .. Lodged()); } return; }
+		Check(what, ok, info);
+	}
 	void LodgerChecks(Actor mo)
 	{
 		if (lodger && lodger.hole && lodger.hole.args[0] != 102 && lodger.hole.args[0] != 105) wrongHole++;
@@ -1306,56 +1376,78 @@ class LeftHangingTest : EventHandler
 		{
 			let it = ThinkerIterator.Create("AjarLodger");
 			lodger = AjarLodger(it.Next());
-			Check("oneLodger102And105", lodger && lodger.args[0] == 320 && lodger.args[1] == 102 && lodger.args[2] == 105 && !lodger.args[3] && TimeOf(lodger) == AjarThen.T_NOW, Lodged());
+			LCheck("oneLodger102And105", lodger && lodger.args[0] == 320 && lodger.args[1] == 102 && lodger.args[2] == 105 && !lodger.args[3] && TimeOf(lodger) == AjarThen.T_NOW, Lodged());
 			// (the tests before took the player near bay C: sent home asleep, as the level does when an old door goes)
-			if (lodger) { lodger.GoInside(70); lodger.awake = false; lodger.SetOrigin(lodger.SpawnPoint, false); lodger.SetStateLabel("Spawn"); }
+			lodgerFree = true;
+			if (!LDead()) { lodger.GoInside(70); lodger.awake = false; lodger.SetOrigin(lodger.SpawnPoint, false); lodger.SetStateLabel("Spawn"); }
 			Pose(mo, 320, 96, 90);
 		}
 		if (!lodger) return;
-		if (Seg(140) && tt == 139) Check("asleepWhileThePlayerIsAway", lodger.inside && !lodger.awake, Lodged());
+		if (Seg(140) && tt == 139) LCheck("asleepWhileThePlayerIsAway", lodger.inside && !lodger.awake, Lodged());
 		// in bay C: it wakes, and comes out of 102 or 105
 		if (At()) { Pose(mo, 832, 400, 90); outAt = -1; }
 		if (Seg(600))
 		{
 			if (outAt < 0 && !lodger.inside) { outAt = tt; Info("out at t+" .. tt .. ": " .. Lodged()); }
-			if (tt == 599) Check("wakesInBayCAndComesOut", lodger.awake && outAt >= 0, Lodged());
+			if (tt == 599) LCheck("wakesInBayCAndComesOut", lodger.awake && outAt >= 0, Lodged());
 		}
 		// the clocked door hung in 105 (the way's first action) plugs it there: it knocks at 102 only (the player in the
 		// hall's west end, both frames in sight; it is put back in and woken each time it is out, to knock again)
 		if (At()) { ScriptHang(clocked, 105); h.carried = null; at105 = 0; at102 = 0; Pose(mo, 700, 200, 90); }
 		if (Seg(1400))
 		{
-			if (!lodger.inside && lodger.InStateSequence(lodger.CurState, lodger.FindState("Prowl"))) { lodger.GoInside(10); lodger.awake = true; lodger.SetStateLabel("Spawn"); }
+			if (!LDead() && !lodger.inside && lodger.InStateSequence(lodger.CurState, lodger.FindState("Prowl"))) { lodger.GoInside(10); lodger.awake = true; lodger.SetStateLabel("Spawn"); }
 			bool knocking = lodger.inside && lodger.hole && lodger.InStateSequence(lodger.CurState, lodger.FindState("Knock"));
 			if (knocking && lodger.hole.args[0] == 105) at105++;
 			if (knocking && lodger.hole.args[0] == 102) at102++;
-			if (tt == 1399) Check("pluggedAt105ByTheClockedDoor", at105 == 0 && at102 > 0 && clocked.frame == F(105), String.Format("tics knocking at 105 %d, at 102 %d; ", at105, at102) .. Lodged());
+			if (tt == 1399) LCheck("pluggedAt105ByTheClockedDoor", at105 == 0 && at102 > 0 && clocked.frame == F(105), String.Format("tics knocking at 105 %d, at 102 %d; ", at105, at102) .. Lodged());
 		}
 		if (At()) PutBack(clocked);
 		// an old door NOW in 102 (GREEN left THEN in 122): gone at once, and stays gone
 		if (At()) { ScriptHang(green, 122); h.carried = null; }
-		if (At()) Check("goneAtOnceWithAnOldDoorIn102", OldIn102() && lodger.inside && lodger.bInvisible && !lodger.bSolid, Lodged() .. "; " .. DoorsSaid());
+		if (At()) LCheck("goneAtOnceWithAnOldDoorIn102", OldIn102() && lodger.inside && lodger.bInvisible && !lodger.bSolid, Lodged() .. "; " .. DoorsSaid());
 		if (At()) seenOut = 0;
-		if (Seg(500)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 499) Check("goneWhileTheOldDoorHangs", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
+		if (Seg(500)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 499) LCheck("goneWhileTheOldDoorHangs", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
 		// ... GREEN left BEFORE in 142 (old GREEN in 122 and 102): the same
 		if (At()) { ScriptHang(green, 142); h.carried = null; }
-		if (Seg(200)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 199) Check("goneWithOldGreenFrom142", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
+		if (Seg(200)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 199) LCheck("goneWithOldGreenFrom142", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
 		// the old door goes: back in 102, asleep; it wakes again as the player is near and comes out
 		if (At()) { ScriptUnhang(green); PutBack(green); }
-		if (At()) Check("backIn102AsleepWhenTheDoorGoes", !OldIn102() && Home(), Lodged());
+		if (At()) LCheck("backIn102AsleepWhenTheDoorGoes", !OldIn102() && Home(), Lodged());
 		if (At()) { Pose(mo, 320, 96, 90); }
-		if (Seg(200) && tt == 199) Check("asleepAgainWhileThePlayerIsAway", Home(), Lodged());
+		if (Seg(200) && tt == 199) LCheck("asleepAgainWhileThePlayerIsAway", Home(), Lodged());
 		if (At()) { Pose(mo, 832, 400, 90); outAt = -1; }
 		if (Seg(600))
 		{
 			if (outAt < 0 && !lodger.inside) { outAt = tt; Info("out again at t+" .. tt .. ": " .. Lodged()); }
-			if (tt == 599) Check("wakesAgainAndComesOut", outAt >= 0, Lodged());
+			if (tt == 599) LCheck("wakesAgainAndComesOut", outAt >= 0, Lodged());
 		}
-		if (At()) Check("onlyFrames102And105NowAllAlong", wrongHole == 0, String.Format("%d tics at another frame or time", wrongHole));
+		if (At()) LCheck("onlyFrames102And105NowAllAlong", wrongHole == 0, String.Format("%d tics at another frame or time", wrongHole));
 		// never at another time: put out THEN by script, it is home at once
-		if (At()) { if (lodger.inside) { lodger.inside = false; lodger.bInvisible = false; lodger.SetStateLabel("Prowl"); } lodger.SetOrigin((832, OFF + 300, 0), false); }
-		if (At()) Check("sentHomeFromAnotherTime", lodger.inside && Home(), Lodged());
+		if (At() && !LDead()) { if (lodger.inside) { lodger.inside = false; lodger.bInvisible = false; lodger.SetStateLabel("Prowl"); } lodger.SetOrigin((832, OFF + 300, 0), false); }
+		if (At()) LCheck("sentHomeFromAnotherTime", lodger.inside && Home(), Lodged());
+		// killed is killed: shot dead out in bay C it stays dead where it fell, when an old door is hung in 102 and
+		// when it goes again (TendLodger leaves a dead lodger be: it never comes back)
+		if (At() && !LDead())
+		{
+			Pose(mo, 832, 300, 90);
+			lodger.inside = false; lodger.awake = true; lodger.bInvisible = false; lodger.bSolid = true; lodger.bShootable = true; lodger.alpha = 0.6;
+			lodger.SetOrigin((832, 420, 0), false);
+			lodger.SetStateLabel("Prowl");
+			lodger.DamageMobj(mo, mo, lodger.health, 'Hitscan', DMG_FORCED);
+		}
+		if (Seg(70) && tt == 69)
+		{
+			killedAt = lodger.pos;
+			Check("theLodgerShotDead", lodger.health <= 0 && lodger.InStateSequence(lodger.CurState, lodger.FindState("Death")), Lodged());
+			ScriptHang(green, 122); h.carried = null;
+		}
+		if (Seg(70) && tt == 69) { Info("old GREEN in 102 over the dead lodger: " .. Lodged()); ScriptUnhang(green); PutBack(green); }
+		if (Seg(140) && tt == 139)
+			Check("killedIsKilledWhenTheOldDoorGoes", lodger.health <= 0 && !lodger.inside && !lodger.bInvisible && (lodger.pos - killedAt).Length() < 1
+				&& lodger.InStateSequence(lodger.CurState, lodger.FindState("Death")) && !OldIn102(), Lodged());
 	}
+	Vector3 killedAt;
 
 	// === MODE=7: views of the second version for a person to judge (smoke_MAP24_7.cfg: a shot at 70 n) ==============
 	void View2(Actor mo, string what, double x, double y, double ang, double pitch = 0) { View(mo, what, x, y, ang, pitch); }
