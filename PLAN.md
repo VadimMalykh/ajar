@@ -20104,6 +20104,22 @@ brass, forty years on. No other map plays it. Night Shift (AJM_ENS4) is free
 again. The other fast piece no map plays is AJM_EGR1 (Garmonic Engine, Upside
 Down), if Machine is not it.
 
+Changed again the same evening, on Vadim's word (theme 30, Upside Down, was
+tried between and not merged): "let's use theme 27". NOW is AJM_ENF2
+(Paradox Engine, Shuffle: D, 12/8 at 132, the riff in triplets, a rock organ
+with the tune, brass and a guitar in the chorus). MAP07 Small Hours plays it
+too, so it is no longer true that none of MAP22's pieces plays on another
+map. Machine (AJM_ENF4) is free again.
+
+And the start, Vadim: "when map just started, theme from NOW starts to play
+for fraction of a second". The engine starts the mapinfo's `music` before
+any script runs, and the level starts THEN, where then.zs changed it on the
+first tic. So the mapinfo's `music` is now the peace piece (AJM_EMY4) and
+NOW's piece is named in map22.zs (`NOW_PIECE`, given to the handler as
+`nowPiece` in WorldLoaded; then.zs takes it in place of the mapinfo's). A
+level that starts THEN and has its own NOW piece does the same. Checks:
+peaceMusicFromTheMapinfo, nowMusicNow (MODE 1).
+
 **mapinfo**: MAP22 "Day Return"; MAP21's `next` leads here; its own starts
 it again until there is a MAP23.
 
@@ -20193,7 +20209,7 @@ AjarThen thing at (0, -200); 1006 sectors, 337 things).
 **The turn** (`map22.zs`): the first time the clocked door hangs in a
 twinned frame (`joinedAt`). Once: "The line runs to the same stop, forty
 years on. / Something is coming the other way."; the THEN music from
-AJM_EMY4 to AJM_EMY5 (NOW the mapinfo's, AJM_ENF4 since 2026-12-01); the square's company
+AJM_EMY4 to AJM_EMY5 (NOW map22.zs's NOW_PIECE, AJM_ENF2 since 2026-12-01); the square's company
 NOW (tid 2201, deaf until then) woken and set on the player. Every place
 THEN gets its company by ambush (cause 64) when the player next comes near
 it and sees it (`near` 640, the theatre's stage and the station 900); the
@@ -24069,7 +24085,7 @@ the epic one.
 |---|---|---|---|
 | I, 01 to 10 | 2 or 3 | MAP01 (when one of the five ambient ones is chosen; until then After Hours), **MAP07 Paradox Engine, Shuffle** | 1 now, 2 with MAP01 |
 | II, 11 to 20 | 4 or 5 | MAP12 Paradox Engine, **MAP15 Paradox Engine, Upside Down**, MAP18 Paradox Engine, **MAP20 Garmonic Engine, Slow** | 4 |
-| III, 21 to 30 | 6 or 7 | MAP22 (Machine now, Night Shift until 2026-12-01; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
+| III, 21 to 30 | 6 or 7 | MAP22 (Shuffle now, as MAP07; Night Shift until 2026-12-01; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
 
 Changed for it on this day, in `src/mapinfo.txt` (bold above). These three are the session's choice, not Vadim's
 ear; only maps whose piece he had not chosen himself were touched:
