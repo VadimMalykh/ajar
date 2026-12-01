@@ -224,7 +224,34 @@ class AjarDoomLab : EventHandler
 	void KeyTick()
 	{
 		for (int i = 0; i < keyed.Size(); i++)
-			if (!unlocked[i] && keyed[i].backsector && Opening(keyed[i].backsector) > 0.5) unlocked[i] = true;
+			if (!unlocked[i] && keyed[i].backsector && Opening(keyed[i].backsector) > 0.5)
+			{
+				unlocked[i] = true;
+				// a door already hung there: its portal now (AjarHandler.Link left it off while locked)
+				int id = keyed[i].GetID(0);
+				let it = ThinkerIterator.Create("AjarDoor");
+				AjarDoor d;
+				while (d = AjarDoor(it.Next()))
+					if (d.frame && d.frame.args[0] == id && Ajar()) Ajar().Link(id, d.args[0], "");
+			}
+		// A gate's own special used once (D1, S1: Doom clears it) is put back: a door can be hung in it by USE only
+		// while the line has a special (GZDoom sends no USE of a line without one), and a door that Ajar's rules shut
+		// when the door hung there went (HoldTick) opens again as Doom's. On a door already open it does nothing.
+		for (int i = 0; i < kept.Size(); i++)
+		{
+			Line l = kept[i];
+			if (l.special || !keptSpecial[i] || !Gate(l.GetID(0))) continue;
+			l.special = keptSpecial[i];
+			l.args[0] = 0; l.args[1] = keptA1[i]; l.args[2] = keptA2[i]; l.args[3] = keptA3[i]; l.args[4] = 0;
+		}
+	}
+	// a keyed gate not yet opened with its key (AjarHandler.Link: no portal on it then)
+	static bool LockedGate(int id)
+	{
+		let me = AjarDoomLab(EventHandler.Find("AjarDoomLab"));
+		if (!me || !Gate(id)) return false;
+		Line l = me.FindLine(id);
+		return l && me.Locked(l);
 	}
 	TextureID frameUpper;        // door 8's south face, its own upper texture (the door)
 

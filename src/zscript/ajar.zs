@@ -303,6 +303,9 @@ class AjarHandler : EventHandler
 	void Link(int fromLine, int toLine, string blankTex)
 	{
 		if (!fromLine) return;        // a Pair leaf whose twin hangs nowhere has no far side
+		// a Doom key door not yet opened with its key (doomlab.zs, keyed): no portal on its face while it is locked,
+		// so that USE at it reaches Doom's lock (GZDoom gives no USE to the special of a line that is a portal)
+		if (toLine && AjarDoomLab.LockedGate(fromLine)) toLine = 0;
 		level.ExecuteSpecial(107 /* Line_SetPortalTarget */, null, null, false, fromLine, toLine);
 		// A Doom door that stays a Doom door with a portal on its face (the Doom door lab, doomlab.zs): only
 		// its portal is switched, and with none it is the plain Doom door.

@@ -261,8 +261,11 @@ class EightTest : EventHandler
 		if (mode != 7 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST eightDone=1 checks=%d failed=%d", checks, fails);
 	}
 
+	Line lineUsed;
+	int lineUsedAt;
 	override void WorldLinePreActivated(WorldEvent e)
 	{
+		if (Testing() && e.ActivatedLine) { lineUsed = e.ActivatedLine; lineUsedAt = tic; }
 		if (Testing() && e.ActivatedLine) Info(String.Format("tic %d: line %d (special %d, id %d) activated by %s, type %d", tic, e.ActivatedLine.Index(),
 			e.ActivatedLine.special, e.ActivatedLine.GetID(0), e.Thing ? e.Thing.GetClassName() : 'none', e.ActivationType));
 	}
@@ -477,11 +480,17 @@ class EightTest : EventHandler
 		if (At()) Into(mo, FGREEN, 60);
 		if (Seg(40) && tt == 39) { Keys(); Check("blockedFromGreensFarSide", PieceOf(mo) == 0 && InRoom(mo), Where(mo)); }
 		if (At()) PoseAt(mo, NW, 48);
-		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("useWithADoorHungRefuses", GateOpen(NW) < 1 && green.frame && green.frame.args[0] == NW && !h.carried, String.Format("door %.1f open; %s", GateOpen(NW), h.said));
+		if (At()) { lineUsed = null; h.said = ""; PressUse(mo); Info(String.Format("USE at the locked gate, GREEN hung: the line had it %d; said '%s'; locked %d; the leaf at %s, the player %s",
+			lineUsed == L(NW), h.said, AjarDoomLab.LockedGate(NW), Where(green), Where(mo))); }
+		if (Seg(40) && tt == 39) Check("useWithADoorHungGoesToTheLock", lineUsed == L(NW) && GateOpen(NW) < 1 && green.frame && green.frame.args[0] == NW && !h.carried, String.Format("the line had the USE %d; door %.1f open", lineUsed == L(NW), GateOpen(NW)));
+		if (At()) Check("lockedGateNoPortal", !L(NW).isLinePortal(), String.Format("portal %d", L(NW).isLinePortal()));
+		// GREEN taken out of the locked gate by its leaf, and hung again
+		if (At()) UseLeaf(mo, green, NW);
+		if (At()) Check("greenTakenFromTheLockedGateByItsLeaf", h.carried == green && !green.frame, h.said);
+		HangByUse(mo, green, NW, "greenHungInTheLockedGateAgain");
 		if (At()) { mo.GiveInventory("YellowCard", 1); Info("given the yellow card"); }
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("yellowKeyOpensIt", GateOpen(NW) > 56 && green.frame && green.frame.args[0] == NW, String.Format("door %.1f open, special now %d", GateOpen(NW), L(NW).special));
+		if (Seg(40) && tt == 39) Check("yellowKeyOpensIt", GateOpen(NW) > 56 && green.frame && green.frame.args[0] == NW && L(NW).isLinePortal(), String.Format("door %.1f open, special now %d, portal %d", GateOpen(NW), L(NW).special, L(NW).isLinePortal()));
 		if (At()) Into(mo, NW);
 		if (Seg(30) && tt == 29) { Keys(); Check("throughTheYellowDoorToGreen", CameOut(mo, FGREEN, 0), OutAt(mo, FGREEN)); }
 		if (At()) Into(mo, FGREEN, 60);
@@ -492,7 +501,8 @@ class EightTest : EventHandler
 		if (Seg(60) && tt == 59) Info(String.Format("GREEN gone: the yellow door %.1f open, special %d", GateOpen(NW), L(NW).special));
 		if (At()) { h.DropDoor(green, mo); h.carried = null; green.SetOrigin((2048, 2064, 8), false); PoseAt(mo, NW, 48); }
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("yellowDoorShutForGoodOnceTheDoorWent", GateOpen(NW) < 1, String.Format("USE with the yellow card: door %.1f open, special %d", GateOpen(NW), L(NW).special));
+		if (Seg(40) && tt == 39) Check("yellowDoorOpensAgainByUse", GateOpen(NW) > 56, String.Format("USE with the yellow card: door %.1f open, special %d", GateOpen(NW), L(NW).special));
+		if (Seg(200) && tt == 199) Check("yellowDoorStaysOpenAsDoomsD1", GateOpen(NW) > 56, String.Format("door %.1f open 240 tics after", GateOpen(NW)));
 		// hung again: held open (the door was opened with its key once)
 		HangByUse(mo, green, NW, "greenHungAgain");
 		if (Seg(40) && tt == 39) Check("unlockedGateHeldOpenAgain", GateOpen(NW) > 56, String.Format("door %.1f open", GateOpen(NW)));
