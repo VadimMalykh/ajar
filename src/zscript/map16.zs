@@ -1,7 +1,7 @@
 // MAP16 "Watch Your Step" (tools/map_institute6.py), rebuilt 2026-11-20:
 // the weighbridge, and the smoke tests.
 
-// The weighbridge: the plate in front of the head, in the lobby. args[0]: the
+// The weighbridge: the plate in front of BLUE's far side, in the lobby. args[0]: the
 // tag of the plate's sector; args[1]: the tag of the test hall's shutter;
 // args[2]: the tag of the lobby's sectors; args[3]: the tid of the MapSpot
 // on the canteen's gallery where its baron stands; args[4]: the seconds
@@ -310,13 +310,22 @@ extend class AjarHandler
 
 	AjarWeighbridge Weighbridge() { return AjarWeighbridge(ThinkerIterator.Create("AjarWeighbridge").Next()); }
 
-	// the player's leaf: the TEAL one that is not the head
-	AjarDoor StairLeaf()
+	// BLUE's far side in the lobby, under the WEIGHBRIDGE sign (line 202; until 2026-12-01 the head of a TEAL
+	// Pair, frame 110). It opens onto frame n: BLUE hangs there, its portal is open and leads to that frame.
+	bool LobbyOpensOnto(int n)
 	{
-		let di = ThinkerIterator.Create("AjarDoor");
-		AjarDoor d;
-		while (d = AjarDoor(di.Next())) if (d.IsPair() && d.nailer != d) return d;
-		return null;
+		AjarDoor b = DoorOf(2);
+		Line far = FindLine(202), to = FindLine(n);
+		return b && b.frame && b.frame.args[0] == n && b.args[0] == 202 && far && to
+			&& !(far.flags & Line.ML_BLOCKING) && far.getPortalDestination() == to;
+	}
+
+	// ... and it is shut: BLUE hangs nowhere, and the far side is a wall (the shut door's face).
+	bool LobbyShut()
+	{
+		AjarDoor b = DoorOf(2);
+		Line far = FindLine(202);
+		return b && !b.frame && far && (far.flags & Line.ML_BLOCKING);
 	}
 
 	// The walkthrough: MAP=MAP16 tools/smoke.sh. Doom's monsters are gone (as
@@ -327,26 +336,26 @@ extend class AjarHandler
 	// the solver's (its detour on the first trip, the baron down through RED
 	// and killed, left out: there is no baron here): a first trip down with
 	// empty hands (GREEN, RED, the lever, the panel), up by the hole and the
-	// cubby to the lobby and its bolt; the leaf down to the canteen, up
+	// cubby to the lobby and its bolt; BLUE down to the canteen, up
 	// through RED to the gallery and down through it again, RED swapped out
-	// of the canteen's frame for the leaf, through the leaf to the lobby: a
+	// of the canteen's frame for BLUE, through BLUE to the lobby: a
 	// baron on the plate raises the shutter, off it the shutter comes down,
-	// dead on it the shutter stays up. Back through the leaf, RED swapped in
-	// again, the leaf down to the foot; the porter has it to the den; up by
-	// the cubby, through the head into the den; VIOLET through it to the
+	// dead on it the shutter stays up. Back through BLUE, RED swapped in
+	// again, BLUE down to the foot; the porter has it to the den; up by the
+	// cubby, through BLUE's far side into the den; VIOLET through it to the
 	// lobby, the test hall, on foot into the night room, the brass frame.
 	Actor handBaron;
 	Vector3 handAt;
 	void WatchYourStepScript(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE;
-		AjarFrame head = FindFrame(110), foot = FindFrame(104), den = FindFrame(105), canteen = FindFrame(101);
-		AjarDoor leaf = StairLeaf(), red = DoorOf(1);
+		AjarFrame foot = FindFrame(104), den = FindFrame(105), canteen = FindFrame(101);
+		AjarDoor blue = DoorOf(2), red = DoorOf(1);
 		let w = Weighbridge();
 		bool violet = carried && carried.args[1] == 5;
 		if (t == 10)
 		{
-			Check("headIsShutAndFixed", head.door && head.door.Shut() && head.door.nailer == head.door);
+			Check("farSideShutBlueLeans", LobbyShut() && !blue.carried && InBox(blue, 0, -2560, 768, -1664));
 			Check("allShut", !TagOpen(614) && !TagOpen(615) && !TagOpen(617));
 			Check("baronOnTheGallery", w.baron && w.baron.health > 0 && w.baron.pos.z == 256 && InBox(w.baron, 144, -208, 912, -80));
 			w.quiet = true;
@@ -396,32 +405,32 @@ extend class AjarHandler
 		if (t == 350) Check("lobbyDoorOpen", TagOpen(615));
 		if (t == 351) Pose(mo, 800, -2176, 384, 180);
 		Forward(mo, t, 351, 12);
-		if (t == 370) { Check("intoTheReadingRoom", InBox(mo, 0, -2560, 768, -1664)); leaf.Used(mo); Check("tookLeaf", carried == leaf); }
-		// the second trip, with the leaf: the drops are open
+		if (t == 370) { Check("intoTheReadingRoom", InBox(mo, 0, -2560, 768, -1664)); blue.Used(mo); Check("tookBlue", carried == blue); }
+		// the second trip, with BLUE: the drops are open
 		if (t == 372) Pose(mo, 256, -1690, 384, 90);
 		Forward(mo, t, 372, 40);
 		if (t == 421) Pose(mo, 528, -1420, 256, 270);
 		Forward(mo, t, 421, 12);
-		if (t == 440) Check("throughGreenWithTheLeaf", mo.pos.z == 256 && InBox(mo, 144, -1104, 912, -800) && carried == leaf);
+		if (t == 440) Check("throughGreenWithBlue", mo.pos.z == 256 && InBox(mo, 144, -1104, 912, -800) && carried == blue);
 		if (t == 441) Pose(mo, 816, -860, 256, 90);
 		Forward(mo, t, 441, 25);
-		// up through RED with the leaf, and down through it again (where the baron would follow)
-		if (t == 480) { Check("leafInTheCanteen", mo.pos.z == 128 && InBox(mo, 144, -704, 912, -208) && carried == leaf); Pose(mo, 170, -608, 128, 180); }
+		// up through RED with BLUE, and down through it again (where the baron would follow)
+		if (t == 480) { Check("blueInTheCanteen", mo.pos.z == 128 && InBox(mo, 144, -704, 912, -208) && carried == blue); Pose(mo, 170, -608, 128, 180); }
 		Forward(mo, t, 480, 12);
-		if (t == 510) Check("upThroughRedWithTheLeaf", mo.pos.z == 256 && InBox(mo, 144, -208, 912, -80) && carried == leaf);
+		if (t == 510) Check("upThroughRedWithBlue", mo.pos.z == 256 && InBox(mo, 144, -208, 912, -80) && carried == blue);
 		if (t == 511) Pose(mo, 528, -110, 256, 90);
 		Forward(mo, t, 511, 12);
 		if (t == 540) Check("downThroughRedAgain", mo.pos.z == 128 && InBox(mo, 144, -704, 912, -208));
-		// RED out of the canteen's frame, the leaf in: the canteen opens onto the lobby
+		// RED out of the canteen's frame, BLUE in: the canteen opens onto the lobby
 		if (t == 541)
 		{
 			Pose(mo, 180, -608, 128, 180);
 			canteen.Activate(mo);
-			Check("redSwappedForTheLeaf", carried == red && canteen.door == leaf && head.door.args[0] == 101);
+			Check("redSwappedForBlue", carried == red && canteen.door == blue && LobbyOpensOnto(101));
 		}
 		if (t == 543) Pose(mo, 170, -608, 128, 180);
 		Forward(mo, t, 543, 12);
-		if (t == 570) { Check("throughTheLeafToTheLobby", mo.pos.z == 384 && InBox(mo, 784, -2240, 1168, -1856) && carried == red); Pose(mo, 900, -2000, 384, 0); }
+		if (t == 570) { Check("throughBlueToTheLobby", mo.pos.z == 384 && InBox(mo, 784, -2240, 1168, -1856) && carried == red); Pose(mo, 900, -2000, 384, 0); }
 		// the weighbridge: a baron on it by hand, held where the script puts it
 		if (t == 580)
 		{
@@ -438,7 +447,7 @@ extend class AjarHandler
 		if (t == 880 && handBaron) handBaron.DamageMobj(null, null, 10000, 'None');
 		if (t == 920) Check("deadBaronSettles", w.settled && w.deadWeight >= w.HEAVY && w.up);
 		if (t == 1060) Check("deadBaronHoldsTheShutterUp", w.IsUp() && TagOpen(617) && w.barons == 1);
-		// back through the leaf, RED in again, the leaf down to the foot
+		// back through BLUE, RED in again, BLUE down to the foot
 		if (t == 1061) Pose(mo, 1130, -2048, 384, 0);
 		Forward(mo, t, 1061, 10);
 		if (t == 1080) Check("backToTheCanteen", mo.pos.z == 128 && InBox(mo, 144, -704, 912, -208) && carried == red);
@@ -446,18 +455,18 @@ extend class AjarHandler
 		{
 			Pose(mo, 180, -608, 128, 180);
 			canteen.Activate(mo);
-			Check("leafSwappedForRed", carried == leaf && canteen.door == red);
+			Check("blueSwappedForRed", carried == blue && canteen.door == red && LobbyShut());
 		}
 		if (t == 1083) Pose(mo, 200, -448, 128, 180);
 		Forward(mo, t, 1083, 30);
-		if (t == 1130) Check("leafAtTheBase", mo.pos.z == 0 && carried == leaf);
-		if (t == 1131) { Pose(mo, -576, -736, 0, 270); foot.Activate(mo); Check("stairJoined", !carried && foot.door == leaf && leaf.args[0] == 110 && head.door.args[0] == 104); }
-		// the porter takes the leaf to the den
+		if (t == 1130) Check("blueAtTheBase", mo.pos.z == 0 && carried == blue);
+		if (t == 1131) { Pose(mo, -576, -736, 0, 270); foot.Activate(mo); Check("stairJoined", !carried && foot.door == blue && LobbyOpensOnto(104)); }
+		// the porter takes BLUE to the den
 		if (t == 1133)
 		{
 			AjarDoor d = ThiefUsesFrame(foot, null, mo);
 			ThiefUsesFrame(den, d, mo);
-			Check("headOpensIntoTheDen", den.door == leaf && head.door.args[0] == 105);
+			Check("farSideOpensIntoTheDen", den.door == blue && LobbyOpensOnto(105));
 		}
 		if (t == 1135) Pose(mo, -990, -496, 0, 180);
 		Forward(mo, t, 1135, 12);
@@ -466,7 +475,7 @@ extend class AjarHandler
 		if (t == 1175) Check("upByTheCubbyAgain", mo.pos.z == 384 && InBox(mo, 784, -2240, 1168, -1856));
 		if (t == 1176) Pose(mo, 1130, -2048, 384, 0);
 		Forward(mo, t, 1176, 10);
-		if (t == 1195) Check("throughTheHeadIntoTheDen", mo.pos.z == 40 && InBox(mo, -768, -192, -384, 96));
+		if (t == 1195) Check("throughTheFarSideIntoTheDen", mo.pos.z == 40 && InBox(mo, -768, -192, -384, 96));
 		if (t == 1196) { Take(mo, 5); Check("violetTaken", carried && carried.args[1] == 5); }
 		if (t == 1200) Pose(mo, -576, 40, 40, 90);
 		Forward(mo, t, 1200, 10);
@@ -498,7 +507,7 @@ extend class AjarHandler
 	{
 		static const double v[] = {
 			384, -2500, 384, 90, 0,     // the start: the reading room, its stacks
-			700, -1950, 384, 0, 0,      // through the glass: the lobby, the head, the weighbridge
+			700, -1950, 384, 0, 0,      // through the glass: the lobby, BLUE's far side, the weighbridge
 			256, -1640, 384, 90, 35,    // the stair head: the drop to the labs
 			300, -1400, 256, 60, 0,     // the labs' south half, GREEN
 			528, -1300, 256, 90, 0,     // across the trench to the north half, GREEN's far side
@@ -512,8 +521,8 @@ extend class AjarHandler
 			-576, -330, 0, 90, 0,       // the den through its bars, the staff stair
 			-576, 0, 40, 270, 0,        // in the den
 			-1100, -496, 0, 180, 0,     // the cubby: the doorway up
-			850, -2048, 384, 0, 0,      // the lobby: the head, the weighbridge
-			1080, -2060, 384, 30, 0,    // on the plate: the dial beside the head
+			850, -2048, 384, 0, 0,      // the lobby: BLUE's far side, the weighbridge
+			1080, -2060, 384, 30, 0,    // on the plate: the dial beside BLUE's far side
 			740, -1920, 384, 0, 0,      // through the glass from the reading room: the dial
 			660, -1760, 384, 90, -8,    // the glass case: a baron lying dead on the plate, the dial at the mark
 			1000, -1800, 384, 90, 0,    // the test hall
@@ -526,26 +535,26 @@ extend class AjarHandler
 	// MAP16's company, where it lives: MAP=MAP16 MODE=3 tools/smoke.sh. Doom's
 	// monsters are taken out (the weighbridge's barons are not). One phase
 	// after another, each when the last is done:
-	//  1 the leaf at the foot, the player in the porter's sight: it carries
-	//    the leaf to the den's frame, and stays in the base.
+	//  1 BLUE at the foot, the player in the porter's sight: it carries
+	//    BLUE to the den's frame, and stays in the base.
 	//  2 GREEN at the foot, the player in sight: the porter leaves it alone.
 	//    (Not RED: RED's far side is on the gallery, and the baron would come.)
-	//  3 the leaf at the foot again, the player in sight: the porter sets off
-	//    for it, and once it is at the hinges GREEN is swapped in for the leaf
+	//  3 BLUE at the foot again, the player in sight: the porter sets off
+	//    for it, and once it is at the hinges GREEN is swapped in for BLUE
 	//    (Vadim, playing: it carried RED off to the den). It leaves GREEN
-	//    hanging, carries nothing, and the den's frame stays empty. The leaf
+	//    hanging, carries nothing, and the den's frame stays empty. BLUE
 	//    is hung at the foot again.
 	//    (4 to 6 were the nailer's, out of the game 2026-11-28: the numbers
 	//    of the phases after them are kept.)
-	//  7 up through the leaf: the player alone on the plate does not open the
+	//  7 up through BLUE: the player alone on the plate does not open the
 	//    shutter, and the dial comes to rest at a tenth.
 	//  8 the player on the canteen floor, in the baron's sight, RED not hung:
 	//    it stays on the gallery. Then RED is hung in the canteen's frame and
-	//    the leaf taken down from the foot.
-	//  9 up through RED to the gallery with the leaf, and down through it
+	//    BLUE taken down from the foot.
+	//  9 up through RED to the gallery with BLUE, and down through it
 	//    again: the baron comes after the player through RED.
-	// 10 RED swapped out of the canteen's frame for the leaf, through the leaf
-	//    to the lobby: the baron follows and comes out of the head onto the
+	// 10 RED swapped out of the canteen's frame for BLUE, through BLUE
+	//    to the lobby: the baron follows and comes out of BLUE's far side onto the
 	//    plate.
 	// 11 it is held there while the needle swings up: the dial at the mark,
 	//    the shutter going up. The first time it is let go, walks off the
@@ -554,7 +563,7 @@ extend class AjarHandler
 	// 12 the first killed off the plate: "It lies where nothing weighs it",
 	//    and the porter killed too; another baron on the gallery after the
 	//    wait, announced.
-	// 13 back through the leaf to the canteen, the leaf swapped for RED: 9
+	// 13 back through BLUE to the canteen, BLUE swapped for RED: 9
 	//    to 11 again.
 	// 14 the second killed on the plate: dead weight, settled, the shutter
 	//    up and still up later, no more barons; and another porter in the den.
@@ -598,8 +607,8 @@ extend class AjarHandler
 	void WatchYourStepCompany(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE;
-		AjarFrame foot = FindFrame(104), den = FindFrame(105), head = FindFrame(110), canteen = FindFrame(101);
-		AjarDoor leaf = StairLeaf(), red = DoorOf(1), green = DoorOf(3);
+		AjarFrame foot = FindFrame(104), den = FindFrame(105), canteen = FindFrame(101);
+		AjarDoor blue = DoorOf(2), red = DoorOf(1), green = DoorOf(3);
 		let w = Weighbridge();
 		let dial = AjarWeighDial(ThinkerIterator.Create("AjarWeighDial").Next());
 		if (t == 3)
@@ -620,7 +629,7 @@ extend class AjarHandler
 			Console.Printf("AJARTEST t=%d phase=%d porter=%s loot=%s foot=%s den=%s nailed=%d baron=%s weight=%d dead=%d shutter=%d", t, m16phase,
 				thief ? String.Format("(%d,%d,%d)", thief.pos.x, thief.pos.y, thief.pos.z) : "-",
 				thief && thief.loot ? thief.loot.Label() : "-", foot.door ? foot.door.Label() : "-",
-				den.door ? den.door.Label() : "-", leaf.nailer != null,
+				den.door ? den.door.Label() : "-", blue.nailer != null,
 				w.baron ? String.Format("(%d,%d,%d)%s", w.baron.pos.x, w.baron.pos.y, w.baron.pos.z, w.baron.health > 0 ? "" : " dead") : "-",
 				w.weight, w.deadWeight, int(level.sectors[w.shutter[0]].CenterCeiling() - level.sectors[w.shutter[0]].CenterFloor()));
 		if (t > 20 && t % 35 == 0 && w.baron)
@@ -634,17 +643,17 @@ extend class AjarHandler
 
 		if (t == 20)
 		{
-			leaf.Used(mo);
+			blue.Used(mo);
 			Pose(mo, -576, -736, 0, 270);
 			foot.Activate(mo);
-			Check("stairJoined", foot.door == leaf && head.door.args[0] == 104);
+			Check("stairJoined", foot.door == blue && LobbyOpensOnto(104));
 			Pose(mo, -576, -500, 0, 90);
 			NextStep(1, t);
 			return;
 		}
-		if (m16phase == 1 && (den.door == leaf || s > 900))
+		if (m16phase == 1 && (den.door == blue || s > 900))
 		{
-			Check("porterCarriesTheLeafToTheDen", den.door == leaf && head.door.args[0] == 105);
+			Check("porterCarriesBlueToTheDen", den.door == blue && LobbyOpensOnto(105));
 			Check("porterStaysInTheBase", !porterAway);
 			// GREEN, from the labs, at the foot
 			green.Used(mo);
@@ -658,25 +667,25 @@ extend class AjarHandler
 		{
 			Check("porterLeavesOtherDoors", foot.door == green && thief && !thief.loot);
 			Unhang(foot);                                   // GREEN put aside (hidden, carried by nobody)
-			if (carried == leaf) { Pose(mo, -576, -736, 0, 270); foot.Activate(mo); }   // phase 1 failed
-			else Hang(Unhang(den), foot);                   // the leaf from the den to the foot again
+			if (carried == blue) { Pose(mo, -576, -736, 0, 270); foot.Activate(mo); }   // phase 1 failed
+			else Hang(Unhang(den), foot);                   // BLUE from the den to the foot again
 			Pose(mo, -576, -500, 0, 90);                    // still in its sight
 			NextStep(3, t);
 			return;
 		}
 		if (m16phase == 3)
 		{
-			// The porter sets off for the leaf; once it is at the hinges, GREEN
-			// is swapped in for the leaf under its hands (the leaf put aside).
+			// The porter sets off for BLUE; once it is at the hinges, GREEN
+			// is swapped in for BLUE under its hands (BLUE put aside).
 			if (!swapAt && thief && thief.jobFrame == foot && thief.InStateSequence(thief.CurState, thief.FindState("Work")))
 			{
 				swapAt = s;
 				Console.Printf("AJARTEST swap s=%d porter=(%d,%d) to the foot=%d", s, thief.pos.x, thief.pos.y, thief.Distance2D(foot));
-				Check("porterGoesForTheLeafAgain", true);
+				Check("porterGoesForBlueAgain", true);
 				Unhang(foot);
 				Hang(green, foot);
 			}
-			if (!swapAt && s == 900) Check("porterGoesForTheLeafAgain", false);
+			if (!swapAt && s == 900) Check("porterGoesForBlueAgain", false);
 			if ((swapAt && s == swapAt + 300) || (!swapAt && s == 900))
 			{
 				if (swapAt)
@@ -689,11 +698,11 @@ extend class AjarHandler
 				green.carried = false;
 				green.SetOrigin((700, -1400, 256), false);
 				green.Show();
-				if (foot.door != leaf)
+				if (foot.door != blue)
 				{
-					if (leaf.frame) Unhang(leaf.frame);
+					if (blue.frame) Unhang(blue.frame);
 					if (foot.door) Unhang(foot);
-					Hang(leaf, foot);                           // the leaf at the foot again
+					Hang(blue, foot);                           // BLUE at the foot again
 				}
 				Pose(mo, -576, -740, 0, 270);
 				swapAt = 0;
@@ -703,7 +712,7 @@ extend class AjarHandler
 		}
 		if (m16phase == 7)
 		{
-			Forward(mo, t, phaseAt, 10);                    // up through the leaf, alone
+			Forward(mo, t, phaseAt, 10);                    // up through BLUE, alone
 			if (s == 12) Pose(mo, 1100, -2048, 384, 180);   // standing still on the plate
 			if (s == 30)
 			{
@@ -721,12 +730,12 @@ extend class AjarHandler
 		if (m16phase == 8 && s == 300)
 		{
 			Check("baronStaysUpWithoutRed", OnGallery(w.baron) && w.baron.target == mo);
-			// RED hung in the canteen's frame, the leaf down from the foot (out of the porter's sight)
+			// RED hung in the canteen's frame, BLUE down from the foot (out of the porter's sight)
 			Pose(mo, 180, -608, 128, 180);
 			red.Used(mo);
 			canteen.Activate(mo);
 			carried = Unhang(foot);
-			Check("redHungLeafCarried", canteen.door == red && carried == leaf);
+			Check("redHungBlueCarried", canteen.door == red && carried == blue);
 			round = 1;
 			NextStep(9, t);
 			return;
@@ -735,7 +744,7 @@ extend class AjarHandler
 		{
 			if (s == 1) Pose(mo, 170, -608, 128, 180);
 			Forward(mo, t, phaseAt + 1, 12);                // up through RED
-			if (s == 30) Check("upThroughRedWithTheLeaf", mo.pos.z == 256 && InBox(mo, 144, -208, 912, -80) && carried == leaf);
+			if (s == 30) Check("upThroughRedWithBlue", mo.pos.z == 256 && InBox(mo, 144, -208, 912, -80) && carried == blue);
 			if (s >= 30 && s < 400 && !offAt && !heldAt && w.baron && w.baron.target == mo) heldAt = s;
 			if (!offAt && ((heldAt && s == heldAt + 35) || s == 400))   // seen by it a second: down through RED again
 			{
@@ -759,24 +768,24 @@ extend class AjarHandler
 		}
 		if (m16phase == 10)
 		{
-			// RED out, the leaf in; through it to the lobby, and off to its west side
+			// RED out, BLUE in; through it to the lobby, and off to its west side
 			// (once it has come away from the frame after the player)
 			if (!swapAt && (!w.baron || w.baron.pos.x > 300 || s > 300))
 			{
 				swapAt = s;
 				Pose(mo, 180, -608, 128, 180);
 				canteen.Activate(mo);
-				Check("redSwappedForTheLeaf", carried == red && canteen.door == leaf && head.door.args[0] == 101);
+				Check("redSwappedForBlue", carried == red && canteen.door == blue && LobbyOpensOnto(101));
 			}
 			if (swapAt) Forward(mo, t, phaseAt + swapAt, 20);
 			if (swapAt && s == swapAt + 35)
 			{
-				Check("throughTheLeafToTheLobby", mo.pos.z == 384 && InBox(mo, 784, -2240, 1168, -1856));
+				Check("throughBlueToTheLobby", mo.pos.z == 384 && InBox(mo, 784, -2240, 1168, -1856));
 				Pose(mo, 880, -2200, 384, 0);
 			}
 			if (swapAt && s > swapAt + 35 && (w.OnPlate(w.baron) || s > swapAt + 935))
 			{
-				Check("baronOutOfTheHeadOntoThePlate", w.baron && w.baron.health > 0 && w.OnPlate(w.baron) && w.baron.pos.z == 384);
+				Check("baronOutOfTheFarSideOntoThePlate", w.baron && w.baron.health > 0 && w.OnPlate(w.baron) && w.baron.pos.z == 384);
 				held = w.baron ? w.baron.pos : (0, 0, 0);
 				swapAt = 0;
 				NextStep(11, t);
@@ -828,7 +837,7 @@ extend class AjarHandler
 		}
 		if (m16phase == 13)
 		{
-			// back through the leaf from the lobby, carrying RED; the leaf swapped for RED in the canteen
+			// back through BLUE from the lobby, carrying RED; BLUE swapped for RED in the canteen
 			if (s == 1) Pose(mo, 1130, -2048, 384, 0);
 			Forward(mo, t, phaseAt + 1, 10);
 			if (s == 30)
@@ -836,7 +845,7 @@ extend class AjarHandler
 				Check("backToTheCanteen", InCanteen(mo) && carried == red);
 				Pose(mo, 180, -608, 128, 180);
 				canteen.Activate(mo);
-				Check("leafSwappedForRed", carried == leaf && canteen.door == red);
+				Check("blueSwappedForRed", carried == blue && canteen.door == red && LobbyShut());
 				round = 2;
 				NextStep(9, t);
 				return;

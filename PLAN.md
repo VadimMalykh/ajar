@@ -29586,3 +29586,68 @@ hitscanHitOneTakesTheShooter (four shots, all missed, see point 5); with the sho
 - The red key gate W as a keyed gate (it cannot be walked through: 16 deep); its key logic is NW's.
 - A player shooting a monster through a door (the hitscan through a portal is shown monster to monster and player to
   barrel only).
+
+## MAP16: the Pair becomes a plain BLUE door (built 2026-12-01)
+
+**What Vadim found, playing:** MAP16's TEAL Pair had one leaf, "the head", fixed for good in frame 110 in the
+sealed lobby (east wall, under the WEIGHBRIDGE sign); the other leaf was the one the player carried and the porter
+stole. A Pair whose one leaf never moves is a plain door whose far side is where that leaf hangs: a plain door
+wearing a Pair's mark. So it is one now. The play is meant to be the same as before.
+
+**What changed** (built on Opus in the task `map16-plain-door`):
+- `tools/map_institute6.py`: one plain **BLUE** door (BLUE was not used in MAP16) leans where the player's leaf
+  leaned, (384, -2080) in the reading room. Its far side is where the head's frame was: the lobby's east wall,
+  (1168, -2080)-(1168, -2016), out (1, 0), floor Z3, built as GREEN's and RED's far sides in the same file
+  (`ajarmap.recess(..., far_id(BLUE), FOOT, far_colour=BLUE, color=tint(STEEL))`). The WEIGHBRIDGE sign over it,
+  the warning beside it, the plate and the dial are as they were. Frame 110 and the head's leaf thing are gone
+  (216 things, 2 fewer). The den's frame 105 takes BLUE only: `home=far_id(BLUE), only=5` (a frame like any other
+  that takes one plain door and is no way out, MAP32's form; `only=1`, the brass frame's, would make it a way
+  out). Its trim is the plain frame's, as it was (the TEAL-only frame had no mark either). RED's ambush cause
+  stays; the reading room's `10 + TEAL` is `10 + BLUE`. The PUZZLE graph: `BLUE: dict(home="lobby",
+  lean="read")`, `only={HOME: VIOLET, DEN: BLUE}`, the porter `takes=(BLUE,)`, plain `ajarmap.NAMES`; no
+  `LEAVES`. The docstring says so.
+- `src/zscript/enemies.zs` (the porter, AjarThief): `Porters()` takes, for a frame with `only=5`, the plain door
+  whose far side the frame names (`FarAt(d, own) == own.args[1]`, not a Pair, not a Stray); for `only=3` a leaf of
+  the frame's Pair, as before. One line of code; the rest is words ("its door" for "the leaf") in the porter's
+  comments. Nothing else about it changed.
+- `src/zscript/map16.zs`: the head frame is gone from the code. Two helpers: `LobbyOpensOnto(n)` (BLUE hangs in
+  frame n, its far side's line 202 is open and its portal leads to frame n's line) and `LobbyShut()` (BLUE hangs
+  nowhere and line 202 is a wall). Every `head.door.args[0] == 101/104/105` is `LobbyOpensOnto(101/104/105)`;
+  `StairLeaf()` is `DoorOf(2)`. Words: "the leaf" is BLUE, "the head" BLUE's far side, in comments, check names
+  and the views' notes.
+
+**Checks renamed** (same facts): walkthrough `headIsShutAndFixed` -> `farSideShutBlueLeans` (it checked the head
+shut and nailed by itself; now: BLUE leans in the reading room and line 202 is a wall), `tookLeaf` -> `tookBlue`,
+`throughGreenWithTheLeaf` -> `throughGreenWithBlue`, `leafInTheCanteen` -> `blueInTheCanteen`,
+`upThroughRedWithTheLeaf` -> `upThroughRedWithBlue`, `redSwappedForTheLeaf` -> `redSwappedForBlue`,
+`throughTheLeafToTheLobby` -> `throughBlueToTheLobby`, `leafSwappedForRed` -> `blueSwappedForRed` (and now also
+`LobbyShut()`), `leafAtTheBase` -> `blueAtTheBase`, `headOpensIntoTheDen` -> `farSideOpensIntoTheDen`,
+`throughTheHeadIntoTheDen` -> `throughTheFarSideIntoTheDen`; MODE=3 `porterCarriesTheLeafToTheDen` ->
+`porterCarriesBlueToTheDen`, `porterGoesForTheLeafAgain` -> `porterGoesForBlueAgain`, `redHungLeafCarried` ->
+`redHungBlueCarried`, `baronOutOfTheHeadOntoThePlate` -> `baronOutOfTheFarSideOntoThePlate`, and the same names
+as the walkthrough's. None removed, none added: 46 names in the walkthrough, 35 in MODE=3, as before.
+
+**Results** (the worktree's full build ends `built`; every level's solver line the same as main's proofs):
+- Solver: MAP16 solvable in 10 door actions, 4788 states, 0 stuck, nothing lost: the same numbers and the same
+  solution step by step as before, with "BLUE" for "the TEAL leaf". (The task's brief said 9529 states; main's
+  build, this file's arch-vile section and a run of the solver on main's generator all say 4788.)
+- `mapcheck map_institute6`: 308 sectors, 216 things, 129 monsters, 1 secret sector, 3 problems: the same three
+  SLOT lines as main's (in the labs, none near the lobby or the den), none of this task's. `thingcheck` 0, `itemcheck` 0.
+- `MAP=MAP16 tools/smoke.sh`: 46 checks, none failed, `wayOutBuilt` and `levelExited` (out by the brass frame);
+  the reading room's ambush comes as cause 12 (BLUE taken).
+- `MAP=MAP16 MODE=3 TIMEOUT=260 tools/smoke.sh`, twice: 41 checks each (both rounds of the baron), none failed;
+  the porter carries BLUE to the den, leaves GREEN swapped under its hands, the baron comes out of BLUE's far side
+  onto the plate, the dead weight settles, another porter comes.
+- `MAP=MAP16 MODE=2 EXTRA=-nomonsters tools/smoke.sh`: the 22 views. Looked at: through the glass from the
+  reading room, in the lobby, on the plate and through the glass to the dial: the far side is BLUE's (the blue
+  surround, the shut BLUE door's face) under the WEIGHBRIDGE sign, the warning and the dial beside it, the plate
+  before it; nothing torn or missing.
+- `MAP=LAB` 13 checks, `MAP=LAB MODE=2` (company with a Pair) 9, `MAP=MAP11` 18 and levelExited, `MAP=MAP04`
+  (a thief that is no porter) 19 and levelExited: none failed.
+
+**For the player, beyond the colour and the mark:** in the lobby there is no leaf standing open at the jamb of the
+far side any more (a far side shows only the portal or the shut door's face); USE on it says nothing (the head
+said "This doorway is part of the building"); a player carrying a door to the den's frame is told "This frame
+takes the BLUE door and no other." instead of the TEAL leaf's words.
+
+**Not played by hand.** MAP16: nothing owed ("Owed" unchanged).
