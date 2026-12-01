@@ -551,7 +551,8 @@ class Map26Test : EightTest
 		{
 			for (int k = 0; k < knights.Size(); k++) Remove(knights[k]);
 			knights.Clear();
-			for (int k = 0; k < 4; k++) knights.Push(Put("HellKnight", Off(FC1, 180 + 40 * (k % 2), -60 + 40 * k), InAngle(FC1), false));
+			// (a block of four 64 apart, in the door's line: a knight's box is 48 wide, and two that start in each other never move)
+			for (int k = 0; k < 4; k++) knights.Push(Put("HellKnight", Off(FC1, 180 + 64 * (k / 2), -32 + 64 * (k % 2)), InAngle(FC1), false));
 			if (!cyber || cyber.health <= 0) { cyber = Put("Cyberdemon", (1344, 2016), 0, false); }
 			cyber.A_SetHealth(4000);
 			cyber.SetOrigin((1344, 2016, FloorAt((1344, 2016))), false);
