@@ -34,8 +34,9 @@
 //  * AjarThirdFallen thing (20169): an ordinary monster of part args[0],
 //    Doom editor number args[1] (AjarHandler.AmbushClass), facing the thing's
 //    angle, that an earlier go can see before its own go comes there: it is
-//    seen as that go will have left it (MAP33's gallery, part 2's corridor,
-//    seen from part 1 through glass).
+//    seen as that go will have left it (MAP33: every ordinary monster of part
+//    2, seen from part 1 through the gallery's glass, the workshop's open way
+//    on and from the gantry). It may stand in a window hall of its part.
 //  * AjarThirdWatch thing (20163): the earlier self of go args[2] must not
 //    come into a sector with tag args[0] while hall args[1]'s fight is not
 //    won (a paradox).
@@ -134,6 +135,13 @@
 //    with no target and not in ambush (it may wake at a sound); in later goes
 //    nothing is done. Nothing is enforced: it is in no hall's win, no watch
 //    and no paradox (if that go leaves it alive, the earlier go saw it dead).
+//    In a WINDOW HALL of its part (MAP33's workshop) it is that hall's
+//    monster like any other: at the go's start it stands there before the
+//    tic's record and win (ThirdNextGo's ThirdFallenBegin comes before
+//    ThirdHalls and ThirdFuture), so the hall is recorded with it from its
+//    first tic and is not won before it stands; in later goes the hall's
+//    record is played and what that go left is held unseen (ThirdFreezeHall).
+//    Before its go the hall is not recorded or held, so its body is seen.
 //  * LOBBIES (AjarThirdLock; MAP33's coal yard, boiler house and workshop, in
 //    place of lines no monster crosses at open doorways): in the hall's go,
 //    at its start, the outer shutter is open and the inner one shut. Once the
