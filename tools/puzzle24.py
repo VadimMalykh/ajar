@@ -61,6 +61,18 @@ cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
   (yardA also has the brass pier 146 BEFORE, BLUE's alone: the last frame,
   the twin of 126 and 106)
 
+The second version (2026-12-01) adds:
+  alcoveN   the alcove off the sump NOW (the third secret): up the heap's
+            top tier, while the heap lies in the sump (the belt run THEN with
+            GREEN, or old GREEN, in 123); down is a drop
+  fitWestN, fitWestT   the fitters' room's west strip (NOW the fourth
+            secret): open while the string line is at B BEFORE (partition B
+            built, A not)
+  fitEastN, fitEastT   its east strip: open while the line is at A (the
+            start); the middle of the room is the hall's (hallN, hallT)
+  The yard's string line BEFORE (yardA, its lever on a post) and the goods
+  belt THEN (hallT, its lever in the pump bay) are causes.
+
 The sump keeps its water when GREEN comes off (water.zs keeps no history) and
 drains only through an old GREEN NOW in an outfall room: the solver asks for
 the stricter condition, the link as it stands (what the player can be sure of).
@@ -81,6 +93,15 @@ A_FRAME = 141                                   # the first frame BEFORE: the te
 SUMP_FULL = {"valve": "open", "hung": (GREEN, 103)}     # GREEN in 103, or old in 103 (hung in 123 or 143)
 OPENS = ({"hung": (GREEN, A_FRAME)}, {"hung": (BLUE, A_FRAME)})     # a colour door BEFORE in 141: GREEN or BLUE
 OUT = {"hung": (BLUE, HOME)}                    # BLUE in 106: its old self (BLUE hung BEFORE in 146)
+# The second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided"). The heap lies in the sump
+# NOW while the belt was left running THEN with GREEN in 123 (or old GREEN there: GREEN left BEFORE in 143): its top
+# tier leads up into the alcove (the third secret); back is a drop. The fitters' room's strips (THEN and NOW): the
+# west one open only with the string line at B, the east one only at A (the middle is the hall's)
+HEAP_IN_SUMP = {"belt": "running", "hung": (GREEN, 123)}
+ALCOVE_WALK = [("hallN", "alcoveN", "", None, HEAP_IN_SUMP), ("alcoveN", "hallN")]
+FITTERS_WALK = [link for time in "NT" for side, at in (("West", "B"), ("East", "A"))
+                for link in ((f"hall{time}", f"fit{side}{time}", "", None, {"line": at}),
+                             (f"fit{side}{time}", f"hall{time}", "", None, {"line": at}))]
 
 PUZZLE24 = dict(
     start="hallN", goal="exit", old=True, complete=True,
@@ -94,8 +115,14 @@ PUZZLE24 = dict(
            BLUE: dict(home="nightW", home_then="nstoreT", home_before="pitB", lean="nightW")},
     only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE},       # the home spot's frames take BLUE only
     causes={"hoist": dict(states=("down", "up"), start="down", at=["yardB"]),
-            "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"])},
+            "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"]),
+            # the second version: the goods belt THEN (its lever in the pump bay)
+            "belt": dict(states=("standing", "running"), start="standing", at=["hallT"]),
+            # ... and the builders' string line BEFORE (its lever on a post in yard A): where the partition was built
+            "line": dict(states=("A", "B"), start="A", at=["yardA"])},
     walk=[
+        *ALCOVE_WALK,
+        *FITTERS_WALK,
         *[link for o in OPENS for link in (("hallN", "testN", "", None, o), ("testN", "hallN", "", None, o),
                                            ("hallT", "testT", "", None, o), ("testT", "hallT", "", None, o))],
         ("testN", "nightW", "12"), ("nightW", "testN"),                            # the brass door
@@ -146,6 +173,33 @@ def no_green_at_e(q):
         not_in(f, GREEN, None)(q)
 
 
+def no_belt(q):
+    """The belt is never run THEN."""
+    q["causes"]["belt"]["states"] = ("standing",)
+
+
+def no_green_at_123(q):
+    """GREEN never at 123 at its time: never hung THEN in 123 nor BEFORE in 143 (it may hang NOW in 103)."""
+    not_in(123, GREEN, also=103)(q)
+    not_in(143, GREEN)(q)
+
+
+def no_secrets(q):
+    """The walks into the second version's secrets taken out."""
+    q["walk"] = [w for w in q["walk"] if not any(r in w[:2] for r in SECRETS)]
+
+
+def no_line_b(q):
+    """The string line is never moved to B."""
+    q["causes"]["line"]["states"] = ("A",)
+
+
+SECRETS = ("alcoveN", "fitWestN", "fitWestT")
+NEVER = {}          # a variant's title: the region it must never reach (it may well be solvable)
+NEVER["without the belt run THEN: the alcove never reached"] = "alcoveN"
+NEVER["without GREEN at 123 at its time (hung THEN in 123 or BEFORE in 143): the alcove never reached"] = "alcoveN"
+NEVER["without the line at B: the west strip never reached (THEN or NOW)"] = ("fitWestN", "fitWestT")
+
 VARIANTS = [
     ("without the hoist (it never goes up)", no_hoist),
     ("without the valve (it never opens)", no_valve),
@@ -155,6 +209,10 @@ VARIANTS = [
     ("without the ten-year door in 123 (143)", not_in(123, TENYEAR, also=103)),
     ("without the ten-year door in 144 (124)", not_in(144, TENYEAR)),
     ("without BLUE hung in 146 (the pier takes no door)", no_blue_in_146),
+    ("without the belt run THEN: the alcove never reached", no_belt),
+    ("without GREEN at 123 at its time (hung THEN in 123 or BEFORE in 143): the alcove never reached", no_green_at_123),
+    ("without the line at B: the west strip never reached (THEN or NOW)", no_line_b),
+    ("without the second version's secrets: the way out as before", no_secrets),
 ]
 
 
@@ -201,7 +259,18 @@ def to_prove():
     for title, change in VARIANTS:
         q = variant(change)
         n = report(q, title, quiet=True)
-        if "ten-year door in 123" in title:
+        if title in NEVER:
+            regions = NEVER[title] if isinstance(NEVER[title], tuple) else (NEVER[title],)
+            gone = not any(reached(q, r) for r in regions)
+            print(f"    {', '.join(regions)} reached: {'never' if gone else 'yes'}")
+            if not gone:
+                bad.append(title)
+        elif "second version's secrets" in title:
+            short = solve.solve(copy.deepcopy(PUZZLE24))[0]
+            print(f"    the way out: {n} door actions against {short} with them")
+            if n != short:
+                bad.append(title)
+        elif "ten-year door in 123" in title:
             gone = not reached(q, "yardB")
             print(f"    yard B reached: {'never' if gone else 'yes'}")
             if not gone:
