@@ -444,7 +444,8 @@ map MAP21 "In the Long Run"
 
 // Act 3, level 2 (tools/map_dayreturn.py, src/zscript/map22.zs; kennel.zs, bones as steps): MAP10's square then, by day, and now. The music
 // follows the time: AjarThenHandler plays the level's own piece then (AJM_EMY4 in peace, AJM_EMY5 after the turn:
-// map22.zs names them), this one now (AJM_ENF4, Machine: fast as the turn's, a synth where that one is a band). The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
+// map22.zs names them), AJM_ENF2 now (map22.zs too). `music` here is the peace piece, since the level starts THEN and this is what plays
+// before the first tic (with NOW's piece here it was heard for a fraction of a second). The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
 // Ajar's MAP22 hides Doom II's map of that name (the Doom door lab, doomlab.zs, ran on it).
 map MAP22 "Day Return"
 {
@@ -453,7 +454,7 @@ map MAP22 "Day Return"
 	nointermission
 	nojump
 	nocrouch
-	music = "AJM_ENF4"
+	music = "AJM_EMY4"
 	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest"
 }
 

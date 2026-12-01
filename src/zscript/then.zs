@@ -65,7 +65,7 @@
 //
 // Music by time: the level's piece for THEN while the player is THEN (THEN_MUSIC,
 // MAP21's, unless the level names its own: SetThenMusic, MAP22's map22.zs), the
-// level's own (mapinfo) NOW; the lever (AjarThenMusic, 20185) turns the switching
+// level's own (mapinfo, or nowPiece where the level starts THEN: MAP22) NOW; the lever (AjarThenMusic, 20185) turns the switching
 // off and on again.
 //
 // The times joined: `joinedAt` is the level's tic at which some door first
@@ -450,6 +450,7 @@ class AjarThenHandler : EventHandler
 	bool musicOff;
 	int musicThen;
 	string nowMusic;
+	string nowPiece;           // the level's piece for NOW, named before the first tic ("": the mapinfo's; MAP22 starts THEN, so its mapinfo names THEN's)
 	string thenPiece;          // the level's piece for THEN ("": THEN_MUSIC)
 	int musicChanges;          // (the tests)
 	int joinedAt;              // the tic the two times were first joined; -1: not yet
@@ -477,7 +478,7 @@ class AjarThenHandler : EventHandler
 		when = AjarThen.Find();
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		wh = AjarWaterHandler.Get();
-		nowMusic = level.Music;
+		nowMusic = nowPiece != "" ? nowPiece : level.Music;
 		musicThen = -1;
 		joinedAt = -1;
 		wasLinked = true;          // as if a link had just come down: whatever lives THEN at the start shows NOW
