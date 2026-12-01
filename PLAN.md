@@ -28883,3 +28883,11 @@ log, and no line of a check with 0 followed by a note).
 - Room 5: the "two more goes" way (see above: it does not work for a straight-through go 1); a go 1 that went back
   through a gate; the plate that forgets in room 5 (the lab's MODE 8 shows it for one gate).
 - The views (MODE 1) were looked at once, before the last changes.
+
+**Room 5, decided after the build** (Claude on Fable, 2026-12-01; not yet put to Vadim). The design's "it takes two
+more goes" was wrong, and not only by the distances: every later go must pay every owed moment, so a go that
+stands on one plate ends at the other gate's moment whatever a third go would do. A go 1 that walks straight
+through both gates cannot be paid at all; the room's one answer is to wait in the middle room, and the rushed go is
+undone by the plate that forgets. The room stays as built: its lesson is that the timetable made in go 1 is the
+one a later self has to serve. Open for Vadim's play: whether the end at C2's moment says enough for the player to
+find the wait, or the room needs a word.
