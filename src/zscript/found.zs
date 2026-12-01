@@ -48,9 +48,13 @@
 //  * R4, THE CONTRACT WAY (AjarFoundWay). The way on opens to the player who
 //    comes up to it (alive, within APPROACH of its face, either side, before
 //    its width) only while D hangs in F THEN (so its old door hangs in F NOW).
-//    Otherwise it stays shut and says, once a go, "The door you came by was
-//    found hanging.\nSomebody has yet to hang it." Once the room is left by it
-//    (the room won) it stays open.
+//    Otherwise it stays shut and says, once a go, "The door back there was
+//    found hanging.\nSomebody has yet to hang it." (2026-12-01, for MAP34's
+//    room 6: said where the player has come by the shutter, not by the door;
+//    it was "The door you came by ..."). Once the room is left by it (the room
+//    won) it stays open.
+//  MAP34 (tools/map_borrowed.py, room 6) is this lab's room again
+//  (map_found.found_room), fight 6, with ids of its own.
 //  * R5, AN EARLIER SELF CANNOT HAVE WALKED THROUGH A WALL. Each tic, for each
 //    earlier self whose record runs: if its place at the tic just played and
 //    at the one before lie one by F (within NEAR of the frame's thing, which
@@ -252,7 +256,7 @@ class AjarFoundDoor : Actor
 		if (!w || !mo || waySaid || Kept() || !Before(w, mo, APPROACH)) return;
 		waySaid = true;
 		waySays++;
-		h.Say("The door you came by was found hanging.\nSomebody has yet to hang it.");
+		h.Say("The door back there was found hanging.\nSomebody has yet to hang it.");
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info found way refused at ot %d (go %d)", th.ot, th.takes.Size());
 	}
 }

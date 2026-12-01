@@ -543,7 +543,7 @@ class FoundTest : EventHandler
 			if (Leg(5, key) && Since() == 5)
 			{
 				Check("r4WayShutUnpaid", w.IsShut() && !fd.Kept() && fd.waySays == 1
-					&& Said() == "The door you came by was found hanging.\nSomebody has yet to hang it.", String.Format("said \"%s\"", Said()));
+					&& Said() == "The door back there was found hanging.\nSomebody has yet to hang it.", String.Format("said \"%s\"", Said()));
 				Next();
 			}
 			if (Leg(6, key)) { mo.vel.xy = (0, FOOT); if (Since() == 30) { Check("wHoldsTheBodyBack", mo.pos.y < 1040 && w.IsShut()); Next(); } }
