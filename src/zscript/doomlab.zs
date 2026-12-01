@@ -155,8 +155,9 @@ class AjarDoomLab : EventHandler
 		return id >= GATE_FIRST && id <= GATE_LAST && (Lab() || Joined());
 	}
 
-	// the joined maps lab (classic.zs): its Doom doors are made gates at build time, by tools/classic.py
-	static bool Joined() { return level.mapname.Left(7) ~== "CLASSIC"; }
+	// the joined maps lab (classic.zs) and the eight doors lab (eight.zs): their Doom doors are made gates at build
+	// time, by tools/classic.py
+	static bool Joined() { return level.mapname.Left(7) ~== "CLASSIC" || level.mapname ~== "EIGHT"; }
 
 	// the lab is on: asked for, and this is id's MAP22 (then, and only then, the post-processor changed it)
 	static bool Lab()
@@ -208,6 +209,50 @@ class AjarDoomLab : EventHandler
 
 	Array<Line> kept;            // the faces, by their notes
 	Array<int> keptSpecial, keptA1, keptA2, keptA3;
+	// A keyed gate (the eight doors lab, 2026-12-01): a gate whose own special is a key door (Door_LockedRaise with a
+	// lock). Until it has once been opened by its own special (that is, with the key), a door hung in it does not
+	// hold it open, and USE on it with empty hands is Doom's (the lock refuses, or the key opens it), a door hung in
+	// it or not. Once opened it is a gate as any other. (Line.special of a D1 key door is 0 once used, so the test is
+	// the door's own sector: a keyed door that has moved has been opened with its key.)
+	Array<Line> keyed;
+	Array<bool> unlocked;
+	bool Locked(Line l)
+	{
+		for (int i = 0; i < keyed.Size(); i++) if (keyed[i] == l) return !unlocked[i];
+		return false;
+	}
+	void KeyTick()
+	{
+		for (int i = 0; i < keyed.Size(); i++)
+			if (!unlocked[i] && keyed[i].backsector && Opening(keyed[i].backsector) > 0.5)
+			{
+				unlocked[i] = true;
+				// a door already hung there: its portal now (AjarHandler.Link left it off while locked)
+				int id = keyed[i].GetID(0);
+				let it = ThinkerIterator.Create("AjarDoor");
+				AjarDoor d;
+				while (d = AjarDoor(it.Next()))
+					if (d.frame && d.frame.args[0] == id && Ajar()) { Ajar().Link(id, d.args[0], ""); Ajar().Link(d.args[0], id, d.BackTex()); }
+			}
+		// A gate's own special used once (D1, S1: Doom clears it) is put back: a door can be hung in it by USE only
+		// while the line has a special (GZDoom sends no USE of a line without one), and a door that Ajar's rules shut
+		// when the door hung there went (HoldTick) opens again as Doom's. On a door already open it does nothing.
+		for (int i = 0; i < kept.Size(); i++)
+		{
+			Line l = kept[i];
+			if (l.special || !keptSpecial[i] || !Gate(l.GetID(0))) continue;
+			l.special = keptSpecial[i];
+			l.args[0] = 0; l.args[1] = keptA1[i]; l.args[2] = keptA2[i]; l.args[3] = keptA3[i]; l.args[4] = 0;
+		}
+	}
+	// a keyed gate not yet opened with its key (AjarHandler.Link: no portal on it then)
+	static bool LockedGate(int id)
+	{
+		let me = AjarDoomLab(EventHandler.Find("AjarDoomLab"));
+		if (!me || !Gate(id)) return false;
+		Line l = me.FindLine(id);
+		return l && me.Locked(l);
+	}
 	TextureID frameUpper;        // door 8's south face, its own upper texture (the door)
 
 	override void WorldLoaded(WorldEvent e)
@@ -225,6 +270,7 @@ class AjarDoomLab : EventHandler
 				l.getPortalType(), l.getPortalFlags(), l.getPortalAlignment());
 			kept.Push(l);
 			keptSpecial.Push(n.args[1]); keptA1.Push(n.args[2]); keptA2.Push(n.args[3]); keptA3.Push(n.args[4]);
+			if (n.args[1] == 13 /* Door_LockedRaise */ && n.args[4] && Gate(n.tid)) { keyed.Push(l); unlocked.Push(false); }
 			// Line_SetPortal has done its work: the Doom door gets its own special back. The door taken over
 			// by Ajar's rules gets a frame's instead (Thing_Activate on its frame), its far face none.
 			if (n.tid == 4051) l.special = 130;
@@ -255,6 +301,7 @@ class AjarDoomLab : EventHandler
 		if (!Face(id)) return;
 		Line l = FindLine(id);
 		if (!l || !l.backsector) return;
+		if (Locked(l)) return;           // a keyed gate not yet opened with its key stays shut (see keyed)
 		for (int i = 0; i < now.Size(); i++) if (now[i] == l.backsector) return;
 		now.Push(l.backsector);
 		by.Push(l);
@@ -262,6 +309,7 @@ class AjarDoomLab : EventHandler
 
 	void HoldTick()
 	{
+		KeyTick();
 		Array<Sector> now;
 		Array<Line> by;
 		let it = ThinkerIterator.Create("AjarDoor");
@@ -310,6 +358,7 @@ class AjarDoomLab : EventHandler
 			if (!Gate(f.args[0]) || FindLine(f.args[0]) != e.ActivatedLine) continue;
 			let h = Ajar();
 			if (!h || (!h.carried && !f.door)) return;
+			if (!h.carried && Locked(e.ActivatedLine)) return;     // a keyed gate still locked: Doom's lock, a door hung or not
 			e.ShouldActivate = false;
 			f.Activate(e.Thing);
 			return;

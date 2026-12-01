@@ -982,3 +982,33 @@ map PIECE "Ajar: a piece of Doom"
 	music = "AJM_DEAD"
 	EventHandlers = "AjarClassic", "AjarThenHandler", "PieceTest"
 }
+
+// The eight doors lab (tools/classic.py, eight(); src/zscript/eight.zs; PLAN.md, "The eight doors lab"), for MAP26:
+// Tricks and Traps' room of eight doors, each door a gate, The Crusher's crusher, Underhalls' red key trap with one
+// closet of imps, and a room of Ajar's (the start). In build/ajar-classic.pk3 only, made from the player's own
+// doom2.wad; without that file this entry names a map that is not there. MAP=EIGHT ./run.sh. Music by place: Ajar's
+// room the level's own (AJM_ENGN), each piece its map's, every change after a wait (classic.zs).
+map EIGHT "Ajar: the eight doors lab"
+{
+	next = "EIGHT"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "AJM_ENGN"
+	EventHandlers = "AjarClassic", "EightTest"
+}
+
+// The same lab's point 8: Tricks and Traps, The Crusher, Underhalls and Dead Simple whole, side by side, for the
+// load time and size of a level that holds them all (MAP=EIGHT MODE=7 tools/smoke.sh). Not a level to play.
+map EIGHT4 "Ajar: the eight doors lab, four maps whole"
+{
+	next = "EIGHT4"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "AJM_ENGN"
+	map07special
+	EventHandlers = "AjarClassic", "EightTest"
+}

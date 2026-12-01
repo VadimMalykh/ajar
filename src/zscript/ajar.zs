@@ -303,6 +303,11 @@ class AjarHandler : EventHandler
 	void Link(int fromLine, int toLine, string blankTex)
 	{
 		if (!fromLine) return;        // a Pair leaf whose twin hangs nowhere has no far side
+		// a Doom key door not yet opened with its key (doomlab.zs, keyed): no portal on its face while it is locked,
+		// so that USE at it reaches Doom's lock (GZDoom gives no USE to the special of a line that is a portal); and
+		// its far side shows the door shut (else the room in front of the face is seen through it, the shut Doom
+		// door being behind the face)
+		if (toLine && (AjarDoomLab.LockedGate(fromLine) || AjarDoomLab.LockedGate(toLine))) toLine = 0;
 		level.ExecuteSpecial(107 /* Line_SetPortalTarget */, null, null, false, fromLine, toLine);
 		// A Doom door that stays a Doom door with a portal on its face (the Doom door lab, doomlab.zs): only
 		// its portal is switched, and with none it is the plain Doom door.
@@ -1296,10 +1301,10 @@ class AjarHandler : EventHandler
 		// Monsters would walk into the scripted smoke tests. (In a real level
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
-		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's and the Doom piece lab's tests clear what they do not use;
+		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's and the eight doors lab's tests clear what they do not use;
 		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
-			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25"))
+			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1566,6 +1571,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "THEN") return;      // and the then and now lab (thentest.zs)
 		if (level.mapname.Left(7) ~== "CLASSIC") return;     // and the joined maps lab (classic.zs)
 		if (level.mapname ~== "PIECE") return;     // and the Doom piece lab (piece.zs)
+		if (level.mapname.Left(5) ~== "EIGHT") return;     // and the eight doors lab (eight.zs)
 		if (level.mapname ~== "MAP21") return;     // and MAP21 (map21.zs, LongRunTest)
 		if (level.mapname ~== "MAP22") return;     // and MAP22 (map22.zs, DayReturnTest)
 		if (level.mapname ~== "KENNEL") return;    // and the kennel lab (kenneltest.zs)
