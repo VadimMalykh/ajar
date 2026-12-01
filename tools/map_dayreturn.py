@@ -948,7 +948,7 @@ BEHIND_SUPPLIES = [(480, -2860, ROCKETBOX), (560, -2860, CELLS), (400, -3060, ME
 mark("theatre now", *MAP03_NOW)
 # --- the square now: a standing company, deaf until the turn wakes it (map22.zs); MAP10's weapons and more
 items("square", (-576, -16, 2001), (576, -16, 2049), (-560, 160, 2048), (560, 160, 2049), (-400, -280, 2012),
-      (160, -280, 2012), (-160, 280, 2046), (160, 280, 2046), (-576, 120, 2002), (576, 120, 2048),
+      (180, -120, 2012), (-160, 280, 2046), (160, 280, 2046), (-576, 120, 2002), (576, 120, 2048),
       (0, -280, 2018), (-300, 280, 2049), (300, 280, 2049), (-576, 60, 82), (576, 60, 2003), (0, 280, 2049),
       (-240, -200, 2048), (80, -200, 2046), (-480, 240, 17), (600, 240, 2004), (-600, 280, 2046), (600, -30, 2049),
       (-600, -30, 2049), (-420, 120, 2049), (420, 120, 17), (-100, 240, 2046), (100, 240, 2046), (-560, 100, 2012),
@@ -1058,7 +1058,10 @@ def ambush_at(part, cause, kind, when, *spots, angle=0, after=0, near=0, arg=0):
 # stimpacks
 items("stop2 now", (-600, BY - 120, AMMOBOX), (600, BY - 120, AMMOBOX), (-560, BY + 400, AMMOBOX),
       (560, BY + 400, AMMOBOX), (0, BY + 400, AMMOBOX), (-560, BY + 60, STIM), (560, BY + 60, STIM),
-      (-240, BY - 240, STIM), (240, BY - 240, STIM), (-560, BY + 120, MEDIKIT))
+      (-240, BY - 240, STIM), (432, BY - 240, STIM), (-560, BY + 120, MEDIKIT))
+# (two pick-ups lay NOW at the foot of a first-aid post, the square's medikit at (160, -280) and this stop's stimpack
+# at (240, BY - 240): first aid on the ground before a post said to be empty. Moved off to (180, -120) and
+# (432, BY - 240), 2026-12-01)
 put("stop2 now", "st2S", IMP, 3, 90)
 put("stop2 now", "st2S", SERGEANT, 3, 90)
 put("stop2 now", "st2B", KNIGHT, 1, 270)

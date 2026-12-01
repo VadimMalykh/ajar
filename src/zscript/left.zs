@@ -65,6 +65,18 @@ class AjarKept : Actor
 	override void Tick()
 	{
 		if (gone) return;
+		if (!cause)
+		{
+			let th = AjarThenHandler.Get();
+			if (th && th.ready) cause = th.FindCause(args[0]);
+		}
+		// (a copy that is no longer to be there goes first, and its going is not a taking: a shutter that comes down
+		// at once, AjarThenHandler.Snap in the tests' views, has destroyed the pick-ups under it by now, and that
+		// read as "taken THEN": MODE=10, 2026-12-01, two to three of a post's four gone from the pictures)
+		bool wantT = cause ? cause.setting == 0 && cause.arrived : true;
+		bool wantN = cause ? cause.setting == 1 && cause.arrived : false;
+		if (!wantT) Set(AjarThen.T_THEN, false);
+		if (!wantN) Set(AjarThen.T_NOW, false);
 		bool takenT = thenShown && !Lying(thenOne), takenN = nowShown && !Lying(nowOne);
 		if (takenT || takenN)
 		{
@@ -77,15 +89,8 @@ class AjarKept : Actor
 				Console.Printf("AJARTEST info kept thing (cause %d, kind %d) taken %s at t=%d", args[0], args[1], takenAt == AjarThen.T_NOW ? "NOW" : "THEN", level.maptime);
 			return;
 		}
-		if (!cause)
-		{
-			let th = AjarThenHandler.Get();
-			if (!th || !th.ready) return;
-			cause = th.FindCause(args[0]);
-			if (!cause) return;
-		}
-		Set(AjarThen.T_THEN, cause.setting == 0 && cause.arrived);
-		Set(AjarThen.T_NOW, cause.setting == 1 && cause.arrived);
+		Set(AjarThen.T_THEN, wantT);
+		Set(AjarThen.T_NOW, wantN);
 	}
 
 	// What is left in post `tid` (the things not taken)

@@ -1195,18 +1195,11 @@ class DayReturnTest : EventHandler
 		if (S()) Push(mo, 0, 24);
 		if (S()) Wait(4);
 	}
-	// MAP10's own medikit NOW at (160, -280), before the stop's post: the takes below would get it too
-	void NoStray()
-	{
-		let it = ThinkerIterator.Create("Health");
-		Actor a;
-		Array<Actor> all;
-		while (a = Actor(it.Next())) if (!Inventory(a).Owner && (a.pos.xy - (160, -280)).Length() < 1) all.Push(a);
-		for (int i = 0; i < all.Size(); i++) { Info(String.Format("MAP10's %s at (160, -280) NOW taken away for the test", all[i].GetClassName())); all[i].Destroy(); }
-	}
+	// (the square's medikit NOW that lay at (160, -280), before the stop's post, is moved off in the map: the takes
+	// below get the post's things only, and the health checks would fail on a stray one)
 	void Posts(Actor mo)
 	{
-		if (S()) { NoAmbush(); NoStray(); Next(); }
+		if (S()) { NoAmbush(); Next(); }
 		if (S()) Wait(3);
 		if (S())
 		{
