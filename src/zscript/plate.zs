@@ -449,7 +449,7 @@ extend class AjarTimeHandler
 		bool back = PdoxAnew(mo);   // pdox.zs: the room's causes as at its first entry (a credit room: the player too)
 		mo.A_SetBlend("a0d0ff", 0.8, 30);
 		mo.A_StartSound("misc/teleport", CHAN_AUTO);
-		if (back) Say("Every go is forgotten, and every debt. Nobody else is here,\nand you are back where you first came in.");
+		if (back) Say("Every go is forgotten. Nobody else is here, nobody is owed,\nand you are back where you first came in.");
 		else Say(goesWon ? "Every go since the win is forgotten. Nobody else is here,\nand the doors are as when the fight was won."
 			: "Every go is forgotten. Nobody else is here,\nand the doors are as when you first came in.");
 	}
@@ -464,10 +464,25 @@ extend class AjarTimeHandler
 	// The clock at the top: this go's tic over the longest earlier go's length.
 	ui bool GoesClock()
 	{
-		if (takes.Size() < 2) return false;
+		if (takes.Size() < 2)
+		{
+			if (!pdxClock) return false;
+			// pdox.zs: a room whose moments are spoken of (a lever's throw, a gate's hour) shows its clock in go 1 too
+			string o1 = String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60);
+			Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o1) / 2, 12, o1, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			return true;
+		}
 		int len = 0;
 		for (int i = 0; i < takes.Size() - 1; i++) len = max(len, takes[i].x.Size());
-		if (ot >= len) return true;
+		if (ot >= len)
+		{
+			if (pdxClock)
+			{
+				string o2 = String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60);
+				Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o2) / 2, 12, o2, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			}
+			return true;
+		}
 		string o = String.Format("%d:%02d / %d:%02d", ot / 35 / 60, ot / 35 % 60, len / 35 / 60, len / 35 % 60);
 		Screen.DrawText(BigFont, Font.CR_WHITE, 320 - BigFont.StringWidth(o) / 2, 12, o, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		TableBar(len);              // table.zs: what the earlier selves will do
