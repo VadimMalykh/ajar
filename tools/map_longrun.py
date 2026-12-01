@@ -60,6 +60,7 @@ import ajarthen
 import ajarwater as W
 import budget
 import map_institute1 as I1
+import post21                       # the security post and the corridor's first stretch: MAP25 lays them too
 import puzzle21
 from ajarmap import RED, BLUE, GREEN, far_id
 from ajarthen import Times, Part, NOW, THEN, THEN_ID, heights
@@ -155,31 +156,7 @@ ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE = 3004, 9, 3001, 3002, 58
 CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, ARACH = 65, 69, 3003, 66, 3006, 3005, 67, 68
 
 
-def fit(c, box, features, **base):
-    """ajarmap.fitted for one copy: the room `box` cut along every feature's
-    edges; a feature's changes (later ones win), or None: no sector there."""
-    xs = sorted({box[0], box[2]} | {v for r, _ in features for v in (r[0], r[2])})
-    ys = sorted({box[1], box[3]} | {v for r, _ in features for v in (r[1], r[3])})
-    for x1, x2 in zip(xs, xs[1:]):
-        for y1, y2 in zip(ys, ys[1:]):
-            props, there = dict(base), True
-            for (a, b, cc, d), change in features:
-                if a <= x1 and x2 <= cc and b <= y1 and y2 <= d:
-                    if change is None:
-                        there = False
-                    else:
-                        there = True
-                        props.update(change)
-            if there:
-                c.room((x1, y1, x2, y2), **props)
-
-
-def look(wall, ftex, ctex, floor=0, **k):
-    return dict(wall=wall, ftex=ftex, ctex=ctex, floor=floor, ceil=floor + H, **k)
-
-
-def box(height, top, side, floor=0):
-    return dict(floor=floor + height, ftex=Part(top), side=Part(side))
+fit, look, box = post21.fit, post21.look, post21.box     # (ajarmap.fitted for one copy; a room's look; a box in it)
 
 
 def pillar(side, floor=0):                  # to the ceiling: the machine, a tank, a pillar
@@ -326,10 +303,7 @@ t.now.thing(512, 192, DESK_T, id=DESK)                                         #
 hang(t.then, (64, 768), (192, 768), "CP")                                       # the desk's old controls; a warning
 hang(t.then, (832, 768), (896, 768), "WS")
 # north wall: THEN the brass shutter and the night room; NOW Doom's stone (all of it)
-t.then.sector([(480, 768), (544, 768), (544, 784), (480, 784)], floor=0, ceil=0, wall="AJSHUT", ftex="AJTRIMF",
-              ctex="AJTRIMF", light=160, id=SHUTTER)
-for x in (480, 544):
-    t.then.line((x, 768), (x, 784), mid="AJTRIM", dontpegbottom=True)
+post21.north_shutter(t.then, id=SHUTTER)
 # The way out is built by the player (Vadim, 2026-11-26: "I also don't like that exit is ready again. Let's
 # make me build it"). THEN the night room behind the shutter: GREEN's far side (its copy THEN, far_id + THEN_ID)
 # in its west end, the brass frame HOME in its east end, GREEN's alone (the brass inlaid with green; a THEN frame
@@ -365,15 +339,13 @@ ajarmap.bolted(m, (1024, 352), (1024, 416), (1, 0), 0, BOLTS)
 # =================================================================================================
 # 2. THE VESTIBULE
 # =================================================================================================
-VEST = look(AR, FR, KA)
-BOOTH = (1104, 224, 1232, 288)              # the pass office THEN, against the south wall; NOW its footprint
+VEST = post21.vest()
+BOOTH = post21.BOOTH                        # the pass office THEN, against the south wall; NOW its footprint
 fit(t.now, (1040, 224, 1296, 544), [((1232, 272, 1264, 336), dict(floor=-20, side=Part("B4"))),
                                     ((1264, 272, 1296, 336), dict(floor=-40, side=Part("B4"))),
                                     ((1104, 432, 1200, 496), dict(ftex="AJIFR2")),    # the porter's desk's footprint
                                     (BOOTH, dict(ftex="AJIFR2"))], **VEST)
-fit(t.then, (1040, 224, 1296, 544), [((1104, 432, 1200, 496), box(40, "DT", "DS")),          # the porter's desk
-                                     ((1256, 440, 1296, 504), dict(floor=-16, side=Part("B4"))),
-                                     (BOOTH, None)], **VEST)
+post21.post(t.then)                         # the porter's desk, the turnstile's step; the booth's footprint left out
 # (the turnstile's step: down 16 before the squeeze, whose ceiling (-20 + 64) leaves 60 over it; 56 over the
 # vestibule's floor would not let the player in)
 t.far((1136, 224), (1200, 224), (0, -1), BLUE)                                 # BLUE's far side, NOW and THEN
@@ -381,32 +353,19 @@ t.line((1136, 224), (1200, 224), upper=AR, **OVER)
 # THEN the pass office, around BLUE's far side: locked for the night, solid below and glazed above (nothing
 # passes), PASSES over it; inside, the megasphere, and its floor is a secret (the lobby NOW no longer). Reached only through
 # BLUE hung in a frame THEN, left only back through it (region boothT).
-GLASS = dict(mid="AJGLAS", midboth=True, blocking=True, blockeverything=True, blockhitscan=True,
-             blockprojectiles=True)
-COUNTER = dict(floor=24, ceil=112, wall=AR, ftex=Part("DT"), ctex=KA, side=Part("DS"))
-BOOTH_IN = dict(ceil=H, wall=AR, ftex=FR, ctex=KA, light=200)
-t.then.room((1112, 224, 1224, 280), floor=0, special=1024, **BOOTH_IN)           # where BLUE lets one in: the secret
-for r in ((1104, 280, 1232, 288), (1104, 224, 1112, 280), (1224, 224, 1232, 280)):
-    t.then.room(r, **COUNTER)
-for a, b in (((1104, 288), (1232, 288)), ((1104, 224), (1104, 288)), ((1232, 224), (1232, 288)),
-             ((1112, 280), (1224, 280)), ((1112, 224), (1112, 280)), ((1224, 224), (1224, 280))):
-    t.then.line(a, b, **GLASS)
-sign(t.then, (1232, 288), (1104, 288), (0, -1), AR, "PASSES", 112)
+post21.booth(t.then, sign, special=1024)                                        # where BLUE lets one in: the secret
 t.then.thing(1168, 256, 83)                                                     # the megasphere, seen over the counter
 ajarmap.unbolt(m, (1136, 224), (1200, 224), BOLTS)                              # arriving draws both bolts
 ajarmap.bolted(m, (1312, 272), (1312, 336), (-1, 0), LOW, BOLTS)               # to the corridor (NOW)
 # THEN: the goods edge (out with a door, never in) and the turnstile (empty hands, both ways)
-t.then.room((1296, 272, 1312, 368), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=200)
-t.then.line((1296, 272), (1296, 368), upper=AR, **OVER)
-ajarmap.squeeze(m, t.then.P((1296, 448)), t.then.P((1296, 496)), (1, 0), -20)
-t.then.line((1296, 448), (1296, 496), upper=AR, **OVER)
+post21.goods_edge(t.then)
+post21.turnstile(m, t.then)
 # THEN the pass and key board behind the porter's desk, the notice by the turnstile, a small thing on the desk;
 # NOW where they hung (the south wall's strip is the pass office's: nothing of the apparatus there)
-picture((1088, 544), (1216, 544), (0, 1), "PB", "AR")
-ghost((1088, 544), (1216, 544), (0, 1), "AR", [GL.RECT["PB"]])
-picture((1296, 376), (1296, 440), (1, 0), "NT", "AR")
-ghost((1296, 376), (1296, 440), (1, 0), "AR", [GL.RECT["NT"]])
-apparatus(1176, 476, SMALL_T)
+for a, b, out, kind, part in post21.POST_PICTURES:
+    picture(a, b, out, kind, part)
+    ghost(a, b, out, part, [GL.RECT[kind]])
+apparatus(*post21.SMALL_AT, SMALL_T)
 
 # =================================================================================================
 # 3. THE CORRIDOR (NOW) / THE POCKET (THEN)
@@ -414,24 +373,19 @@ apparatus(1176, 476, SMALL_T)
 # The pocket THEN is the corridor's first stretch (PLAN.md, "MAP21: the pocket is the corridor"): THEN the
 # corridor goes on beyond the night grille, at night (scenery: the grille stops everything, and its rooms'
 # doors are shut); NOW the grille's wreck stands on the same line, and the turnstile's opening is there, choked.
-CORR = look(CO, FC, KC, LOW)
-GRILLE = ((1312, 640), (1504, 640))
+CORR = post21.corr()
+GRILLE = post21.GRILLE
 POCKET_NOW = 136                # NOW the first stretch is lighter than the rest (104): through 123 THEN the clock
                                 # and the turnstile's wreck opposite 103 are made out
 FLOOR_BARS = [((1344, 576, 1408, 640), "AJ21GB1"), ((1408, 640, 1472, 704), "AJ21GB2")]   # NOW: bars lying there
 fit(t.now, (1312, 160, 1504, 640), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] < 640], **CORR, light=POCKET_NOW)
 fit(t.now, (1312, 640, 1504, 2256), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] >= 640], **CORR, light=104)
 t.now.line(*GRILLE, mid="AJ21GRW", midboth=True)                                # its wreck: stubs, nothing in the way
-t.then.room((1312, 160, 1504, 640), **CORR)
-# beyond the grille THEN: dim, the tubes out, a night lamp's pool every 256 (on the corridor's middle line)
-NIGHT_LAMPS = range(832, 2256, 256)                # (on the 64s: AJ21NL's lamp is at its tile's corner)
-night = []
-for y in NIGHT_LAMPS:
-    night += [((1312, y - 96, 1504, y + 96), dict(light=128)), ((1376, y - 32, 1440, y + 32), dict(light=160, ctex="AJ21NL"))]
-fit(t.then, (1312, 640, 1504, 2256), night, **dict(CORR, ctex="AJ21KN"), light=88)
-t.then.line(*GRILLE, mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True, dontpegbottom=True)
-sign(t.then, (1312, 272), (1312, 368), (-1, 0), "CO", "NO DOORS BEYOND THIS POINT", 168)
-t.then.line((1312, 448), (1312, 496), upper=CO, **OVER)                         # the turnstile, opposite 123
+post21.stretch(t.then)
+post21.night(t.then, 2256)          # beyond the grille THEN: dim, the tubes out, a night lamp's pool every 256
+post21.grille(t.then)
+post21.no_doors(t.then, sign)
+post21.turnstile_back(t.then)                                                   # the turnstile, opposite 123
 # NOW the turnstile's opening: Doom's stone in it, the turnstile's bent bars across it (12 deep, not 16: the
 # vestibule's wall is at 1296, and NOW nothing joins them but the bolted door)
 t.now.room((1300, 448, 1312, 496), floor=-24, ceil=44, wall=STONE, ftex=STONE_FLAT, ctex="AJTRIMF", side=STONE,
@@ -439,10 +393,10 @@ t.now.room((1300, 448, 1312, 496), floor=-24, ceil=44, wall=STONE, ftex=STONE_FL
 t.now.line((1312, 448), (1312, 496), mid="AJ21TRW", blocking=True, blockeverything=True, dontpegbottom=True,
            upper=CO, **OVER)
 for c in t.copies:
-    hang(c, (1312, 512), (1312, 640), "NB")                                     # the clock in the pocket's stretch
-picture((1504, 256), (1504, 384), (1, 0), "WN", "CO")                          # THEN a wall newspaper; NOW its ghost
-ghost((1504, 256), (1504, 384), (1, 0), "CO", [GL.RECT["WN"]])
-apparatus(1468, 194, TROLLEY_T)                                                 # a trolley parked in the corner
+    hang(c, *post21.CLOCK, "NB")                                                # the clock in the pocket's stretch
+picture(*post21.NEWSPAPER)                                                      # THEN a wall newspaper; NOW its ghost
+ghost(*post21.NEWSPAPER[:3], "CO", [GL.RECT["WN"]])
+apparatus(*post21.TROLLEY_AT, TROLLEY_T)                                        # a trolley parked in the corner
 frame((1504, 448), (1504, 512), (1, 0), 103, CO, LOW, clock=(NOW,))
 frame((1344, 160), (1408, 160), (0, -1), 104, CO, LOW, clock=(NOW,))         # the stretch's south end: NOW the clocked
 # door's alone, as 103 (THEN any door's): the two laws, 2026-11-28 (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
@@ -871,6 +825,23 @@ for part in dict.fromkeys(p for _, p in PART_OF):
 MONSTERS = {lv: sum(budget.reckon(m.things, SKILLS, lv)["monsters"].values()) for lv in (1, 2, 3, 4)}
 assert 110 <= MONSTERS[3] <= 140, MONSTERS
 assert not PROBLEMS, PROBLEMS
+
+# =================================================================================================
+# 8. THE HALL'S WEST WALL: MAP25's side (PLAN.md, "MAP25: the machine hall's surroundings as MAP21's (2026-12-01)")
+# =================================================================================================
+# MAP25 has the same hall, with its doorway in this wall to the passage north of Entryway. THEN here the hall's doors
+# onto it, shut, the plain MACHINE HALL face as MAP25 shows them (tools/gfx_opendoor_machine.py): a face only, 16 deep,
+# USE does nothing and says nothing. NOW Doom's stone, as everywhere the institute had a way. Laid last, so that nothing
+# else in the map is renumbered.
+from map_opendoor_machine import GATE_FACE
+WEST_DOORS = ((0, 352), (0, 416))
+(_, y0), (_, y1) = WEST_DOORS
+t.then.sector([(-16, y0), (0, y0), (0, y1), (-16, y1)], floor=0, ceil=128, wall=GATE_FACE, ftex="AJTRIMF",
+              ctex="AJTRIMF", light=176)
+for y in (y0, y1):
+    t.then.line((-16, y), (0, y), mid="AJTRIM", dontpegbottom=True)
+t.then.line(*WEST_DOORS, upper=EX, **OVER)                                     # the hall's wall goes on over them
+stone(t.now, *WEST_DOORS)
 
 # =================================================================================================
 # THE PUZZLE (tools/puzzle21.py, as built): solved in the full build; nothing stuck, nothing lost
