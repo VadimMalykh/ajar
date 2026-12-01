@@ -444,7 +444,8 @@ map MAP21 "In the Long Run"
 
 // Act 3, level 2 (tools/map_dayreturn.py, src/zscript/map22.zs; kennel.zs, bones as steps): MAP10's square then, by day, and now. The music
 // follows the time: AjarThenHandler plays the level's own piece then (AJM_EMY4 in peace, AJM_EMY5 after the turn:
-// map22.zs names them), this one now (AJM_ENF4, Machine: fast as the turn's, a synth where that one is a band). The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
+// map22.zs names them), AJM_ENF2 now (map22.zs too). `music` here is the peace piece, since the level starts THEN and this is what plays
+// before the first tic (with NOW's piece here it was heard for a fraction of a second). The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
 // Ajar's MAP22 hides Doom II's map of that name (the Doom door lab, doomlab.zs, ran on it).
 map MAP22 "Day Return"
 {
@@ -453,7 +454,7 @@ map MAP22 "Day Return"
 	nointermission
 	nojump
 	nocrouch
-	music = "AJM_ENF4"
+	music = "AJM_EMY4"
 	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest"
 }
 
@@ -575,9 +576,10 @@ map MAP33 "Third Person"
 }
 
 // The fourth secret level (tools/map_borrowed.py, src/zscript/map34.zs; the rules are the paradox lab's,
-// pdox.zs): four puzzle rooms in a row (2 to 5; room 1 was cut in the second version), goes in two times and on
-// credit. No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh. Until
-// there is a level after it, its way out starts it again. The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
+// pdox.zs): five puzzle rooms in a row (2 to 6; room 1 was cut in the second version), goes in two times and on
+// credit, then the fight at the end on the leak's rules (leak.zs: AjarLeakHandler; the Doom textures its regions
+// take are precached). No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
+// Until there is a level after it, its way out starts it again. The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
 	next = "MAP34"
@@ -585,7 +587,8 @@ map MAP34 "Borrowed Time"
 	nojump
 	nocrouch
 	music = "AJM_GAR2"
-	EventHandlers = "AjarThenHandler", "Map34Test"
+	PrecacheTextures = "BROWN1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "DOOR3", "DOORTRAK", "FLAT20", "FLOOR0_1", "FLOOR4_8", "FLOOR5_1", "FLOOR7_1", "GRAY1", "MIDBARS3", "STARTAN3", "TEKGREN2"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "Map34Test"
 }
 
 // The Pair door's demo (tools/map_lab.py): MAP=LAB ./run.sh
@@ -714,10 +717,10 @@ map MAP24 "Left Hanging"
 // MAP25 (tools/map_opendoor.py, src/zscript/map25.zs; the leak: leak.zs, its graph and check tools/puzzle25.py).
 // The corridor runs into Doom II's Entryway at its north end: tools/classic.py joins the two in
 // build/ajar-classic.pk3, from the player's own doom2.wad; ajar.pk3 alone has a room of Doom's stone there instead.
-// Ajar's MAP25 hides Doom II's map of that name; its own next starts it again until there is a MAP26.
+// Ajar's MAP25 hides Doom II's map of that name; its next is MAP26 (Doom II's own MAP26 without the classic package).
 map MAP25 "Open Door Policy"
 {
-	next = "MAP25"
+	next = "MAP26"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -725,6 +728,25 @@ map MAP25 "Open Door Policy"
 	music = "AJM_DEAD"
 	PrecacheTextures = "BROWN1", "BROWN96", "BROWNGRN", "CEIL1_1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "CEIL5_2", "CEMENT2", "DOOR3", "DOORBLU", "DOORRED", "DOORTRAK", "DOORYEL", "FLAT1", "FLAT14", "FLAT20", "FLAT5_4", "FLOOR0_1", "FLOOR0_3", "FLOOR1_1", "FLOOR3_3", "FLOOR4_8", "FLOOR5_1", "FLOOR5_2", "GRAY1", "GRAY4", "GRNLITE1", "NUKAGE1", "NUKAGE2", "NUKAGE3", "STARGR1", "STARTAN2", "STARTAN3", "STONE2", "STONE3", "SUPPORT3", "TEKGREN2", "TEKWALL4", "TLITE6_4"
 	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarLeakHandler", "OpenDoorTest"
+}
+
+// MAP26 "Any Door Will Do" (tools/map_anydoor.py, src/zscript/map26.zs; its model tools/puzzle26.py): Underhalls,
+// Tricks and Traps' room of eight doors and its cyberdemon's room, The Crusher and Dead Simple, joined by Ajar's own
+// corridors, made at build time from the player's own doom2.wad into build/ajar-classic.pk3 only. Without that file
+// this entry names Doom II's own MAP26. Music by place (classic.zs): Ajar's places the level's own (AJM_ENGN, named in
+// map26.zs: OWN_MUSIC), each piece its map's, every change after a wait; from the first step into Dead Simple's arena
+// the level's own everywhere. `music` here is what plays from the load, so it is Underhalls', where the level starts.
+// map07special: Dead Simple's 666 and 667, as id made them, count the whole level's mancubi and arachnotrons.
+map MAP26 "Any Door Will Do"
+{
+	next = "MAP26"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	map07special
+	music = "D_STALKS"
+	EventHandlers = "AjarClassic", "Map26", "Map26Test"
 }
 
 // The leak lab (tools/map_leak.py, src/zscript/leak.zs): MAP=LEAK ./run.sh. NOW cut into regions; a region is Doom's

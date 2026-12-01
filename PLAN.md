@@ -119,6 +119,24 @@ own; no board was promised.
 - **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
+### MAP26 "Any Door Will Do"
+
+The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the first playable version", at the end).
+- **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
+  "All maps from 17 on".
+- **B: a known secret reached only by a door** (idea 5). Left out of the first version by "the first version, as
+  decided". Plan: settled on Fable first: which of the four maps' known secrets, and the door whose far side is in it.
+- **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
+  Plan: settled on Fable with MAP27's outline.
+- **B: a key door of Doom's as a frame with a choice behind it** (idea 4: in the first version the locks only hold
+  doors). Plan: settled on Fable first.
+- **B: the second version: size 250 to 300 and a look pass** (the first holds about 190 on skill 3; Doom's look as
+  it comes, Ajar's corridors and rooms plain STARTAN). Plan: more of the four maps (or a fifth) as places, then the
+  usual look board for Ajar's own rooms.
+- **C: the horde's 1.3 on skill 4 to 5** (the pen and the river hold 69 bodies whose boxes do not touch: only 4 more
+  than on skill 3). Plan: a second pen, or part of the horde in the hall's far end.
+- **C: supplies by the budget tools** (placed by hand in the first version; `budget.py` not run on MAP26).
+
 ### MAP32 "Double Shift"
 
 - **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
@@ -130,22 +148,25 @@ own; no board was promised.
 ### MAP34 "Borrowed Time"
 
 (The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version"; the second the same
-day: "MAP34 "Borrowed Time": the second version", which cut room 1.)
+day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
+fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
-- **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
-  `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
-  yet to hang), as the outline has it; not designed.
-- **B: "the case is a door"** (the later room walked into, a door or key taken from it and owed back). Plan: its
-  own lab first, as the outline says (old doors and goes together), then a sixth room. The lab is built
-  (2026-12-01, "The found door lab (FOUND; built 2026-12-01)", at the end): its rules hold in the engine. **The
-  sixth room in MAP34 is still owed.**
-- **B: the prepared fight at the end** (an arena that cannot be won NOW, prepared THEN: MAP25's leak). Plan:
-  designed on Fable with the case-is-a-door room, the level's end after room 5.
+- **A: the secret way in from MAP26 or MAP27.** MAP26's first version exists since 2026-12-01 (MAP27 does not);
+  no way in is built, so MAP34 is reached by `MAP=MAP34 ./run.sh` only. Plan: "room 5 in small" (a door found
+  hanging that the player has yet to hang: the FOUND lab's room, now MAP34's room 6), as the outline has it; not
+  designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
+  room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
+  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
+- **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
+  leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
+  budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
+  only its look, tenants and items; no geometry of its own moves yet), and **a look** (the lab's MAP11 walls with
+  Doom's textures taken; A plain, its door DOOR3).
 - **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
-  the far side of room 5, the gates lit the same), and a full look for the level is still owed. Plan: the usual
-  look board.
+  the far side of room 5, the gates lit the same), room 6 the found door lab's, and a full look for the level is
+  still owed. Plan: the usual look board.
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
@@ -20086,6 +20107,22 @@ brass, forty years on. No other map plays it. Night Shift (AJM_ENS4) is free
 again. The other fast piece no map plays is AJM_EGR1 (Garmonic Engine, Upside
 Down), if Machine is not it.
 
+Changed again the same evening, on Vadim's word (theme 30, Upside Down, was
+tried between and not merged): "let's use theme 27". NOW is AJM_ENF2
+(Paradox Engine, Shuffle: D, 12/8 at 132, the riff in triplets, a rock organ
+with the tune, brass and a guitar in the chorus). MAP07 Small Hours plays it
+too, so it is no longer true that none of MAP22's pieces plays on another
+map. Machine (AJM_ENF4) is free again.
+
+And the start, Vadim: "when map just started, theme from NOW starts to play
+for fraction of a second". The engine starts the mapinfo's `music` before
+any script runs, and the level starts THEN, where then.zs changed it on the
+first tic. So the mapinfo's `music` is now the peace piece (AJM_EMY4) and
+NOW's piece is named in map22.zs (`NOW_PIECE`, given to the handler as
+`nowPiece` in WorldLoaded; then.zs takes it in place of the mapinfo's). A
+level that starts THEN and has its own NOW piece does the same. Checks:
+peaceMusicFromTheMapinfo, nowMusicNow (MODE 1).
+
 **mapinfo**: MAP22 "Day Return"; MAP21's `next` leads here; its own starts
 it again until there is a MAP23.
 
@@ -20175,7 +20212,7 @@ AjarThen thing at (0, -200); 1006 sectors, 337 things).
 **The turn** (`map22.zs`): the first time the clocked door hangs in a
 twinned frame (`joinedAt`). Once: "The line runs to the same stop, forty
 years on. / Something is coming the other way."; the THEN music from
-AJM_EMY4 to AJM_EMY5 (NOW the mapinfo's, AJM_ENF4 since 2026-12-01); the square's company
+AJM_EMY4 to AJM_EMY5 (NOW map22.zs's NOW_PIECE, AJM_ENF2 since 2026-12-01); the square's company
 NOW (tid 2201, deaf until then) woken and set on the player. Every place
 THEN gets its company by ambush (cause 64) when the player next comes near
 it and sees it (`near` 640, the theatre's stage and the station 900); the
@@ -24051,7 +24088,7 @@ the epic one.
 |---|---|---|---|
 | I, 01 to 10 | 2 or 3 | MAP01 (when one of the five ambient ones is chosen; until then After Hours), **MAP07 Paradox Engine, Shuffle** | 1 now, 2 with MAP01 |
 | II, 11 to 20 | 4 or 5 | MAP12 Paradox Engine, **MAP15 Paradox Engine, Upside Down**, MAP18 Paradox Engine, **MAP20 Garmonic Engine, Slow** | 4 |
-| III, 21 to 30 | 6 or 7 | MAP22 (Machine now, Night Shift until 2026-12-01; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
+| III, 21 to 30 | 6 or 7 | MAP22 (Shuffle now, as MAP07; Night Shift until 2026-12-01; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
 
 Changed for it on this day, in `src/mapinfo.txt` (bold above). These three are the session's choice, not Vadim's
 ear; only maps whose piece he had not chosen himself were touched:
@@ -25258,12 +25295,27 @@ contract a look module fills: `WALLS`, `EDGES`, `FLATS`, `PICTURES`, `SPRITES`, 
 invention). A whole poster hangs where NOW's fence shows what is left of one (the six `AJQFA` pieces): `notice`
 (THE INSTITUTE / NOTICE / LINE 6 CLOSED / TOMORROW / FROM A QUARTER TO) on the square's south fence (-192..-128,
 -640) and the other stop's south fence (384..448, 2880); `bill` (THE OPERA / TONIGHT AT 7) on the lane's north
-fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (GRAND HOTEL / ROOMS) at
-(256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
+fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (STAY AT THE / GRAND HOTEL /
+LINE 1 / TO THE DOOR; until 2026-12-01 GRAND HOTEL / ROOMS, see below) at (256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
 (PLANETARIUM / THE NIGHT SKY / DAILY AT 6) at (-320..-256, 2880); `paper` (the day's paper in a glazed board: THE
 14TH, THE INSTITUTE: TOMORROW) on the shut kiosk's front (-384..-320, -640); `nosmoke` on the depot's east wall
 (512, 608..672); `bays` (BAY 1 / 10, BAY 2 / 20, two empty rows) on its west wall (-512, 608..736). The four
 `AJQFB` pieces are whole fence THEN. NOW's coordinates; THEN is + (0, 12288).
+
+**The hotel's bill reworded (2026-12-01).**
+
+> Vadim, playing MAP22, with a shot of the bill beside the depot's gate: "what Grand Hotel Rooms means here? Is this
+> just advert? It doesn't quite read this way"
+
+It was only an advert. It read as a nameplate for two reasons: its words (a name and ROOMS are what hangs over a
+hotel's own door), and its place since "long causes" cut the depot's gate at x 128..256, right beside its piece of
+the fence (256..320), so that it labelled the opening. The place stays (THEN's whole poster hangs where NOW shows
+what is left of one, and NOW is MAP10's); the words changed, in all three looks: STAY AT THE / GRAND HOTEL / LINE 1 /
+TO THE DOOR. An invitation, and it says the hotel is a ride away; line 1 is the hotel's on the stop's timetable
+(1 ГОСТИНИЦА) and on the bus's plate, so nothing new is told. The words and the reading are Claude's (Fable), not
+asked for word by word; look 1's sheet is 72 high now (was 64). The other bills were left: the opera's and the
+planetarium's give a time, the museum's hangs on the museum's own side, none of them is beside a door that is not
+theirs.
 
 **Things** (THEN only): tubs at (0, -384), (0, 320), (0, 2976), (-476, -456), (-476, -280); bins at (-216, -384),
 (208, -384), (-216, 320), (216, 320), (-216, 2976), (216, 2976); stands at (208, -232), (0, 2900); kits at
@@ -25755,7 +25807,8 @@ shorter; they are other ways of the same step, left in.
 **Fights and supplies.** 229 tenants placed (skill 3), 26 ambushers on the three keys (AjarAmbush cause 67, tid
 951: a tenant of the region they come in, in limbo at once if it is not taken; the blue card 6, the yellow card 4,
 the red skull 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger"; it was 13, the red skull
-3): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
+3; since 2026-12-01 the yellow card 12 in three waves, 34 in all, "MAP25: the yellow card's ambush, a pincer in the
+gallery"): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
 revenants, hell knights, a mancubus, an arachnotron, a baron in H). Doom's weapons in the wings (chaingun W1, super
 shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled to twice its tenants' hit points
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
@@ -26205,7 +26258,9 @@ and carried over by its origin alone.
   in U3's office: thingcheck SAME SPOT), and U3's office is 392 deep for it. The budget is the same as before
   (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242). (Since
   2026-11-29 the blue card's and the yellow card's still do; the red skull's waves stand in parts of E1 and the
-  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger".)
+  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger". Since 2026-12-01 only the blue card's
+  do: the yellow card's stand in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow card's ambush,
+  a pincer in the gallery".)
 - W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
 - The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
   facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
@@ -26799,7 +26854,9 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
 
 - `AMBUSHES` says waves: key -> (region, [(kind, count, after, where, skill)]). `where` None is the old fill (the
   region's rooms row by row, 56 off every tenant and supply): the blue card's (6 imps and sergeants) and the yellow
-  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay. `where` is one of `WHERE`:
+  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay (since 2026-12-01 the
+  yellow card's are 12 in three waves, in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow
+  card's ambush, a pincer in the gallery"). `where` is one of `WHERE`:
   "ring" round the key (`RING` 96..160), "west" the room's west half, "corners" its corners by distance from the key,
   "far" the furthest corner. `Level.ambush_spots` lays such waves for the region's first room in the region's turn,
   after its tenants and before its supplies: each spot on the 16s, 48 in from the walls, clear (72) of `avoid` and of
@@ -26822,13 +26879,15 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
 **Monsters by skill** (the build's line, with the key ambushes): before 125, 187, 242, 242; now 131, 197, 255, 255.
 The red skull's: before 2, 2, 3, 3 (skill 1: the hell knight and an imp); now 8, 12, 16, 16 (skill 1: a hell
 knight, 2 imps, a chaingunner, 2 demons, a revenant, a cacodemon; skill 2 as 1 and an imp, a chaingunner, a
-revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before.
+revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before (since 2026-12-01
+the yellow card's 6, 9, 12, 12, "MAP25: the yellow card's ambush, a pincer in the gallery").
 
 **Seen in the walkthrough** (MAP25 MODE=1, TIMEOUT=900, skill 3; ajar_autotest prints each ambusher as it comes and
 takes it away): the player at the skull by t=1820; between t=1820 and 1890 the 2 hell knights and 4 imps, between
 1890 and 1960 the 2 chaingunners and 3 demons, between 1995 and 2030 the 2 revenants and 2 cacodemons, between 2100
 and 2135 the baron: 16, in the waves' order, about 2, 5 and 8 s apart. The blue card's 6 and the yellow card's 4
-came as before. No test counts the ambushers; map25.zs is unchanged.
+came as before. No test counts the ambushers; map25.zs is unchanged. (Since 2026-12-01 the yellow card's are 12 in
+three waves: "MAP25: the yellow card's ambush, a pincer in the gallery".)
 
 **Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ra.pk3`): the build ends `built`; puzzle25's check
 unchanged (its module untouched); the budget line as before ("the least ammunition to hit points, skill 1 x2.83,
@@ -29473,6 +29532,7 @@ on the landing, or a wider opening, would show more; not done).
 
 **MAP24 still owes**: the keys on the automap (C, "Owed").
 
+
 ## MAP26: the first level in after, the concept (2026-12-01, agreed with Vadim; nothing built)
 
 **Vadim** (2026-12-01): "Let's start working on map26 concept. My understanding that it's happening mostly in future
@@ -30041,6 +30101,672 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
 - Picking up from the depot's and the other stop's post by real movement (shown at the stop's post; the other two by
   their causes and counts only).
 - The level's own walk (MODE 1) does not use the gate or the posts.
+
+## MAP22: the kiosk's shutter, a long cause that opens a secret (decided and built 2026-12-01)
+
+Vadim, playing MAP22, sent a shot of the depot's first-aid post NOW and wrote: "all that 'left THEN' things are
+absolutely optional now. Can we maybe have one which opens a secret?" The design was settled by Claude on Fable (the
+brief of the task `map22-kiosk-shutter`) and built on Opus the same day. **Vadim has not seen it.** MAP22's "Owed"
+list does not change (it still owes its two C items).
+
+### Why the kiosk, and why the gate's rule (the session's reasons)
+
+- Of MAP22's three secrets (the kiosk, the depot's cache, PINK's store) the kiosk was taken: it stands at the stop,
+  where the level starts and where both times are seen first, and the player knows it from MAP10 as open.
+- The shutter follows the gate's rule (left up THEN, up NOW), not the posts' (whose shutters are rusted away NOW):
+  what the player leaves THEN is what he finds NOW at that very spot.
+
+### The design, as built
+
+The kiosk's window (x -320..-256 at y -640, NOW's coordinates; THEN + 12288) gets a roll shutter behind its bars, and
+a handle on the fence beside it. Down at the start. Left up THEN, it stands up NOW, and only then can the bell be seen
+and shot NOW. So the kiosk's secret now needs a step THEN.
+
+- **The window's mouth**, at both times: 8 of bars (y -640..-648: `bars(thick=8)`, the sill at 32, the top at 96; the
+  front's pieces as before) and 8 of shutter (y -648..-656): a sector whose ceiling moves between the sill (32: down,
+  it shuts sight and shots) and up: THEN 96 (the window's top), NOW 88 (8 lower: the rusted edge hanging). Cause
+  **2214** (`KIOSK_CAUSE`, its thing THEN in the shut kiosk at (-352, -688)), two settings, start 0 = down; the
+  shutter's sectors tag **2207** at both times (`ajarthen.heights(ceils=(32, up))`), no `hold` (nothing can stand in
+  it: its floor is 32 over the room's). Both numbers were free. Its face the posts' slats: AJ22FS THEN, AJ22FSN NOW
+  (the upper of the line behind the bars, pegged to the shutter's edge, so the slats and the bottom rail move with
+  it and read through the bars); its channels AJTRIM.
+- **THEN gets the kiosk's inside**: the same two rooms as NOW's (x -464..-240, y -720..-656 and -848..-720, ceiling
+  112), lit 160 (by day, dim), no colour, no secret special, no bell, no pick-up, no thing; their walls AJQS, which the
+  look dresses as the shelter's steel (look 1's SS): `tools/look22.py` PLACES has a "kiosk" box for it. The stand
+  (look22's `stand`) is a tall thing on a post, not a paper stand: the room is left bare. The kiosk's door THEN stays
+  a shut wall piece, the paper board on x -384..-320 stays.
+- **The handle** THEN on the fence piece x -256..-192 at y -640 (plain fence before; the notice on the next piece
+  stays): `t.lever(..., 2214, foot=False)`, live THEN, dead NOW. Its picture the gate's lever (the grey-blue box) with
+  the plate KIOSK: AJ22KL THEN, AJ22KLN NOW (rusted, the handle gone, two bolt holes), `gfx_dayreturn.handle_on(...,
+  word="KIOSK")`. KIOSK fits at the gate's size: the plate is 34 wide (GATE's 30; GATE's drawing is unchanged).
+  THEN it goes through a new "on" slot of `tools/gfx_look22.py`, **KL** (on the fence's base, as HQ), so the level's
+  look draws it on look 1's fence (AJJ1KL0: "9 drawn on walls", 8 before).
+- **Said** at every change (`AjarDayReturn.SayCauses`, five causes now from GATE, `LineFor`): up "The kiosk's shutter
+  was left up. / Forty years on, it is still up."; down "The kiosk was shut up. / Forty years on, it is still shut."
+- **Nothing else changes**: NOW's bars, the bell (line special 11, impact), the bolted door (tag 401), the secret
+  sector, what lies in it and the count of secrets (3) are as they were. What lies in the kiosk NOW is a **soulsphere**
+  (map_dayreturn.py, `items("secrets", ...)`; MAP10 has its plasma rifle there; the brief said a plasma rifle: the
+  soulsphere was kept, and the test takes it). MAP10 (`tools/map_hinges10.py`) is not touched; the cause is not in the
+  door puzzle (`tools/puzzle22.py` unchanged), and the budget's "secrets" part is as before.
+- `AVOID` has the window's and the handle's fronts ((-288, -616), (-224, -616)): no thing of the level moved by it
+  (the things' list is the same as before but for the cause's thing).
+
+Files: `tools/map_dayreturn.py` (the kiosk at both times, the docstring), `tools/gfx_dayreturn.py` (AJ22KL, AJ22KLN;
+`handle_on` takes the plate's word), `tools/gfx_look22.py` (slot KL), `tools/look22.py` (PLACES "kiosk"),
+`src/zscript/map22.zs` (SayCauses, LineFor; MODE 3's kiosk view, MODE 10's views, MODE 11), `tools/smoke_MAP22_10.cfg`
+(70 shots), `tools/smoke_MAP22_11.cfg` (new).
+
+### Tests (all on the worktree's build, 2026-12-01)
+
+- `./build.sh` whole: exit 0; MAP22's proof as on main: **10 door actions, 1212387 states, 0 stuck, nothing lost**
+  (the puzzle is unchanged). The look: "9 walls, 4 edges, 9 drawn on walls (8 before: KL), 10 pictures, 7 flats, 4
+  kinds of decor; 158 sectors dressed (156 before: the kiosk's two rooms THEN)".
+- `mapcheck.py`, `thingcheck.py`, `itemcheck.py` on `map_dayreturn`, against the same run at the branch's starting
+  commit: the same 26 notes of mapcheck (WALL things, SLOTs, none at the kiosk) and 0 problems of the other two; the
+  only change "1587 sectors, 527 things" to "1592 sectors, 528 things" (THEN's two rooms, its bars and both shutters;
+  the cause's thing), 94 monsters, 3 secret sectors. The budget's lines (`map_dayreturn.py budget`) word for word as
+  before, monsters by skill {1: 116, 2: 175, 3: 227, 4: 227}.
+- **MODE 11, the kiosk** (`checks=17 failed=0`; new, `tools/smoke_MAP22_11.cfg`): the shutter down THEN and NOW and
+  the door bolted at the start; NOW a shot (a real hitscan from the player before the window, at (-288, -592) facing
+  south, 4 up) meets the shutter: the door stays shut, no bell; the handle THEN (real USE from (-224, -610)): the
+  shutter 64 high THEN and 56 NOW, its line said; the handle NOW is dead (the setting stays 1); NOW the same shot rings
+  the bell ("The bell rings.") and the door opens (108 high); the player walks in by real movement through the door
+  and the front room to the soulsphere: secrets 0 to 1 of 3, health 50 to 150; the handle THEN again: 0 high at both
+  times, "The kiosk was shut up." said.
+- MODE 1: `dayReturnDone=1 checks=106 failed=0` (TIMEOUT 900). 106, not 105: the check `peaceMusicFromTheMapinfo`
+  came with map22-music-27, merged just before this task (another session's run on main's code at 21:22 has 106
+  too; the names of the checks are otherwise those of the run of 20:35). MODE 2: `checks=14 failed=0`; MODE 8:
+  `checks=21 failed=0`; MODE 9: `checks=25 failed=0`; MODE 40: `mapTimesDone=1 checks=5 failed=0`.
+- **MODE 10, views**: 35 views now (`tools/smoke_MAP22_10.cfg` 70 shots), the ten new ones last: the kiosk's front
+  from (-256, -520) THEN and NOW, down; the window close THEN and NOW, down; the handle close THEN and NOW; the front
+  THEN and NOW, up; the window close THEN and NOW, up. Looked at: everything reads. Down, THEN shows grey slats behind
+  the white bars, NOW rusted slats; the handle's plate KIOSK reads THEN (yellow on the blue box, on look 1's fence) and
+  NOW is rusted but still makes out as a plate (the handle gone); up, THEN the bare room behind the bars (look 1's
+  shelter steel, teal, and the office ceiling NOW's room has too), NOW the pink room, the soulsphere and the bell
+  (small, on the back wall) through the bars, and the shutter's rusted edge 8 high under the window's top.
+- MODE 3: its view "NOW the kiosk behind its bars" sets the cause up first (and keeps the line off the screen); it is
+  now "... its shutter up", and shows the open window, the pink room and the soulsphere (the bell is behind the bars'
+  crossbar from there). Nothing else of MODE 3 was looked at. The look board's tour (MODE 7) was not run: its NOW view
+  of the kiosk's front now shows the shutter down.
+
+### Not tested
+
+- Played by hand: nothing of it.
+- A shot with the player's own weapon (FireWeapon): the tests fire a hitscan from the player (`LineAttack`, as the
+  other tests do); a rocket or plasma through the bars was not tried.
+- The plain level (AJAR_TOWN=0) and looks 2 and 3: built in look 1 (the mix) only.
+
+## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
+
+The name is Claude's and open ("Eight Doors Down" is the other). What follows is decided by the session on "MAP26:
+the first level in after, the concept" and on what "The eight doors lab" found; Vadim has agreed to the concept, not
+to these particulars.
+
+**What the lab changed in the concept.**
+- A gate is walked through only if the room behind its face is deep enough, and a Doom door's own sector never is.
+  So every one of the hub's eight gates keeps or is given an alcove at least 96 deep behind its face (a mancubus
+  needs 48 straight, 68 slanted; an arachnotron 64 and 91).
+- The hub's doors are 128 wide (the slanted four 124.45). A 64 far side behind a 128 gate leaves the player in a
+  wall. **So in MAP26 every colour door, every far side and every frame is 128 wide**, and the slanted gates' 3.55
+  is accepted.
+- Floors: a far side's floor is level with the hub's sill (8), not the hub's floor, so things came out 8 low. Every
+  far side and frame of MAP26 has its floor at its room's floor, and the hub's alcoves are at the hub's floor, the
+  sills taken out, so nothing steps or drops at a door.
+- Ajar's door sight (AjarSense) wakes a monster at once, all round, the ambush flag or not: "behind the trap" would
+  be no surprise. **In MAP26 a monster that has never woken is not woken by door sight alone**: through a door it
+  sees as Doom's monsters see (in front of it, or once it has heard a shot). A level flag, so no other level
+  changes. Once awake it is Ajar's monster as everywhere.
+- A monster hit by another through a door takes it as its target, but is not led through the door after it. For the
+  cyberdemon's part (below) the fight has to go on across the door by itself, shot for shot: if Doom's own chase
+  does not keep it up, AjarSense leads a monster to a monster target as it leads it to the player, in MAP26 only.
+- No blast goes through a door: a barrel serves only the room it stands in. Barrels are put where a shot through a
+  door reaches them, not where a blast should.
+
+**The places** (four of Doom II's maps as material, each trimmed; Ajar's own corridors between them):
+- **A, Underhalls' opening** (MAP02): from Doom II's start to the red card and its trap (the two tag-1 closets), and
+  the red door. The level starts at Underhalls' own start, with empty hands. Beyond the red door id's map is cut
+  away: an Ajar corridor J1 leads to the hub's S door.
+- **H, the room of eight doors** (MAP08's start room). S is the way in on foot. Behind each of the other seven an
+  alcove 128 wide and 96 or more deep. W keeps its red lock, NW its yellow lock. SE's alcove runs on as an Ajar
+  corridor J2 to the arena, behind a door with a blue lock at the alcove's back.
+- **C, the crusher hall and the rooms beyond it** (MAP06): the crusher's box, its switch, its stop line, and as much
+  of the map beyond as holds a horde and a pen for it. Reached only by RED.
+- **K, the cyberdemon's room** (MAP08's own, where id has the cyberdemon and the barons), sealed from the hub: its
+  own door is one of the alcoves now. Reached only by YELLOW. The cyberdemon is alone in it.
+- **D, Dead Simple's arena** (MAP07), whole: its 666 (the mancubi dead: the walls go down) and 667 (the
+  arachnotrons dead: the stair rises) as id made them. Its exit switch's place, at the stair's top, holds a brass
+  frame: the way out.
+
+**The doors** (all 128 wide; one carried at a time, as ever):
+
+| Door | Found | Far side |
+|---|---|---|
+| GREEN | leaning near the start in A | inside the trap's closet in A, behind the imps' backs |
+| RED | in the hub's N alcove, free | the crusher's box in C: whoever comes through crosses the crusher's floor |
+| YELLOW | in the hub's W alcove (the red lock) | K, the cyberdemon's room, facing the cyberdemon |
+| BLUE | in the hub's NW alcove (the yellow lock) | a small room of Ajar's own with supplies (the way-out door: hung in the brass frame it ends the level, as BLUE does in MAP24 and MAP25) |
+
+**Frames** (128, cut into id's walls with void behind, besides the hub's gates): one in A near where GREEN leans;
+two in C's rooms beyond the crusher, facing the pen; three in D's arena walls, apart from each other, at least one
+seen from where the mancubi stand; the brass frame at D's stair top.
+
+**The keys** (by colour: Doom's card and skull locks of one colour are one lock): red in A (id's red card, on its
+platform, springing the trap as in id's map); yellow in C, beyond the horde; blue in K, behind the cyberdemon.
+
+**The way through.**
+1. *A.* The player starts where Doom II's MAP02 starts, with nothing. GREEN leans by the first frame. Hung, it
+   leads into the closet behind three (skill 3) imps' backs: killed before they turn, and the closet holds a super
+   shotgun. Whoever goes for the red card first gets the trap as id laid it. The red card opens the red door; J1; the
+   hub.
+2. *H.* Seven doors. N: RED. E, NE, SW: supplies behind two, tenants behind one. W wants red: YELLOW. NW wants
+   yellow. SE: the alcove and a door with a blue lock.
+3. *C, the crusher's fight.* RED hung in any gate: the box. Beyond it the hall, and a horde in a pen far too big to
+   shoot (hell knights, demons, spectres, revenants on skill 4). The crusher's switch starts the crusher and opens
+   the pen. The player runs back through the box and through RED and holds the hub's side: what follows comes
+   through the box. Line 303's stop is taken off (the crusher runs until the switch is used again). The yellow card
+   lies at the pen's back.
+4. *K, the cyberdemon.* YELLOW hung: the cyberdemon sees whoever stands before the door, and its rockets come
+   through. The blue card is behind it. Two ways, both good: run round it as in Doom; or hang YELLOW in one of
+   C's frames facing what is left of the horde, and take the card while they fight. (The crusher is no answer to
+   it: 10 a bite against 4000. It fits a 128 door, 80 wide and 110 high, so it can come out: taking YELLOW down
+   shuts it in again.)
+5. *NW*: BLUE. *SE*: the blue lock, J2, the arena.
+6. *D, the last fight.* On the first step into the arena Paradox Engine plays everywhere. Dead Simple as id made
+   it and more: the mancubi on their platforms, then the arachnotrons, with company (imps, cacodemons, pain
+   elementals on skill 4: nothing that 666 or 667 counts). The three frames are the player's weapons: YELLOW there
+   lets the cyberdemon fire into the arena (and walk in, if the player lets it); RED there is a door to the
+   crusher's box for what chases him. Doors are fetched from the hub through J2, one at a time, before or during
+   the fight: the fight is prepared, as the concept says. The arachnotrons dead, the stair rises; BLUE in the brass
+   frame at its top ends the level.
+
+**Counts** (first version; skill 3, and about 0.6 of it on 1 to 2, 1.3 on 4 to 5): A about 35 (id's own, kept);
+H 12 (behind one door, and a wave when the yellow card is taken); C about 70; K the cyberdemon; D about 45 with
+id's 12; J1 and J2 about 15. About 180 in the first version; the concept's 250 to 300 with the second. Supplies by
+the budget tools as for the other levels.
+
+**Music**: the level's own `AJM_ENGN` (the start is in A, so D_STALKS is heard first after the wait; J1, J2, the
+hub's alcoves cut by Ajar and BLUE's room are Ajar's); D_STALKS in A, D_DDTBLU in H and K, D_THE_DA in C, D_SHAWN in
+D until the last fight's flag, which is set by the first step into the arena.
+
+**The model** (`tools/puzzle26.py`, as the other levels'): places A, J1, H and its alcoves, C (box, hall, pen), K,
+J2, D (arena, stair top), BLUE's room; the three keys; the four doors, one carried; the pen and the trap; 666 and
+667 as two flags that the fight sets. To print: the level is finished from every state reached (nothing is lost:
+a door hung anywhere is fetched again); the order is forced where it should be (no YELLOW without the red card, no
+BLUE without the yellow, no arena without the blue, no end without BLUE and 667) and free where it should be (RED
+before or after YELLOW; the trap before or after GREEN).
+
+**Left out of the first version** (owed, to be listed in "Owed" when it is merged): a known secret reached only by
+a door (idea 5) and the level's secret way out ("the secret way out of MAP26 or MAP27": the paradox department's
+section); a key door of Doom's as a frame with a choice behind it (idea 4: here the locks only hold doors); the
+second version's size (250 to 300) and a look pass (Doom's look as it comes, the corridors plain); the play by
+hand.
+
+## MAP26 "Any Door Will Do": the first playable version (built 2026-12-01)
+
+Built by a worker (Claude on Opus) from "MAP26 "Any Door Will Do": the first version, as decided", in the worktree
+`map26-first`. `MAP=MAP26 ./run.sh` plays it. It is in the classic package only (`build/ajar-classic.pk3`, made from
+the player's own doom2.wad at build time: `tools/map_anydoor.py` holds indices, offsets and Ajar's own map, nothing
+of id's). MAPINFO: MAP25 goes on to MAP26; MAP26's next is itself; music `D_STALKS` (the start's; the level's own, `AJM_ENGN`, is named in map26.zs: "The music at the start" below), sky SKY1, map07special,
+handlers `AjarClassic`, `Map26`, `Map26Test`. The level's code is `src/zscript/map26.zs`, its model
+`tools/puzzle26.py` (run by the build).
+
+**The places** (level coordinates; each piece is id's map moved by its offset; "own" means MAP0n's own coordinates):
+
+| Place | Doom II map, piece | Offset | Kept (id's sectors) |
+|---|---|---|---|
+| A, Underhalls' opening | MAP02, piece 3 | (624, -400) | all but 17 to 21, 31 to 37, 44 to 52, 55, 59, 60 to 62, 92, 93, 95, 96 (the exit's rooms, the east rooms, the west water): the start, the entry hall, the inner building, the water ring, the trap's hall and its two closets, the yard, the red card's niche |
+| H, the room of eight doors, and K, the cyberdemon's room | MAP08, piece 1 | (0, 0) | 30, 35 (the octagon, its sky square), the alcoves 74, 75, 36, 33, 31, 45, 42, 82, 77, 66, 18, 28, 44, 39, 83 (all at the hub's floor), the door sectors 78, 76, 37, 34, 32, 46, 43, 84 (shut at 0); K: 47 to 51, 60 (its east step 50 let down to the room's floor) |
+| C, the crusher's hall | MAP06, piece 2 | (4600, 1500) | 101 (the river, tag 20090), 102 (the pen), 103 (the hall), 108 to 114 (the stairs), 115 (the box, tag 13), 117, 118, 123 (the switch's niche and by it), 124, 125 (the river's way out) |
+| D, Dead Simple's arena | MAP07, piece 4 | (8000, 2000) | all but 1, 2, 3 (the stair, its top, the exit switch's block); 666 and 667 kept |
+
+Ajar's own map: **J1** (x 1936..2208, y 1488..2344): Ajar's red door (tag 6001, lock 129: any red key) right behind
+the entry hall's north-east wall (MAP02's lines 31, 33, 32, x 1312..1472 at y 1888 own, made seams), a corridor up 24
+in three steps, a room 320 x 384, a corridor to the hub's S door. **The hub's alcoves**: an own sector behind each of
+N, NE, SW, W, NW (128 wide, 96 or more deep, at the hub's floor, 136 high); E keeps MAP08's room 18, S is J1. **SE**:
+the alcove, a door with a blue lock (tag 6002, lock 130) at its back, **J2** (x 2240..2688, y 1792..2440): a short
+corridor and a room, the doorway's near end (151) in the room's east wall (x 2688, y 1984..2112). **BLUE's room**
+(x 2800..3120, y 2600..2856) with BLUE's far side (202) in its west wall. **The bay** of A's closet (x 2232..2360,
+y 504..648): the closet's east wall (MAP02's line 282) a seam into it, GREEN's far side (203) in its north wall; the
+closet's ceiling raised from 72 to 136. **D's block** in the hole of id's middle (x 7264..7520, y 1712..1968): the
+stair's first step (tag 667, raised by id's 667 as id's was), its top (40), the brass frame (190, BLUE's alone) in the
+top's north wall; frame 104 in the hole's north wall; the doorway's far end (251) in its east wall (y 1728..1856).
+**The wave's room** (x 3000..3256, y 1000..1256), shut: the hub's wave waits there.
+
+**Doors, far sides, frames** (every one 128 wide; every recess's stub 80 deep, the brass frame's 24):
+
+| Door | Leans | Far side |
+|---|---|---|
+| GREEN | in A's entry hall, by frame 101 (own (880, 1816)) | 203, the bay's north wall: about 100 north-east of the closet's imps, behind their backs |
+| RED | the hub's N alcove | 201, the crusher's box's north wall (MAP06's line 299, x -224..-96 own) |
+| YELLOW | the hub's W alcove (red lock) | 204, K's east step's wall (MAP08's line 409, x 1792, y 1952..2080), facing the cyberdemon |
+| BLUE | the hub's NW alcove (yellow lock) | 202, BLUE's room (supplies) |
+
+Frames: 101 in A's entry hall north-west wall (MAP02's line 153, x 656..784 own; 96 high, the wall's height); 102 in
+C's hall east wall (MAP06's line 582, y 896..1024 own) and 103 in its north wall (line 233, x 256..384 own), both
+facing the pen; 104 in D's block's north face (MAP07's line 182), toward the mancubi; 105 and 106 in the yard's north
+and south walls (lines 61 and 44), seen once 666 lowers the walls; the brass frame 190 at the stair's top. The gates
+4001 to 4008 are the hub's eight doors (W keeps its red lock, NW its yellow lock; SE's door, MAP08's line 98, opens
+from the alcove too).
+
+**Keys**: the red card where id has it in A (the trap as id laid it); the yellow card at the pen's back in C (own
+(-784, 304), its south-west corner); the blue card in K's niche behind the cyberdemon (where id has the yellow
+skull, which is taken out).
+
+**The fights.**
+- A: id's own monsters of what is kept, by skill; the closet's imps (three on skill 3) face south, the bay is north-east
+  of them; the closet's super shotgun lies in the bay.
+- H: id's monsters of MAP08 all taken out but the cyberdemon; tenants behind E (MAP08's room 18: imps, sergeants, a
+  zombieman), supplies behind NE and SW; the wave (3 on skill 1 to 2, 6 on 3, 8 on 4 to 5: imps and demons) comes into
+  the hub, each with teleport fog, when the yellow card is taken.
+- C: the horde in the pen and the river (hell knights, demons, spectres, and on 4 to 5 two revenants), facing the box;
+  id's demons of the hall and pen (MAP06's things 87 to 90) kept, id's other monsters and keys taken out. The switch
+  (MAP06's line 587) starts the crusher and raises the river 56 to the hall's floor: the pen is open. Used again it
+  stops the crusher, again it starts it (id's stop line 303 is off). The box's floor is let down 128, to the hall's (see
+  "Deviations").
+- K: id's cyberdemon, alone (the barons' teleport lines and the niche's switch off).
+- D: id's twelve (mancubi, arachnotrons) and company that neither 666 nor 667 counts: imps on the ring and in the yard,
+  cacodemons in the court, three pain elementals on skill 4 to 5. J1 and J2 have their own few.
+
+**Counts** (monsters, skill 1-2 / 3 / 4-5, as the build prints them):
+| Place | 1-2 | 3 | 4-5 | skill 3 |
+|---|---|---|---|---|
+| A | 27 | 38 | 43 | shotgun guy 22, zombieman 12, imp 3, demon 1 |
+| J1 | 5 | 7 | 8 | shotgun guy 3, zombieman 2, imp 2 |
+| H (the E tenants and the wave) | 7 | 12 | 16 | imp 7, shotgun guy 2, demon 2, zombieman 1 |
+| C | 40 | 67 | 73 | demon 27, spectre 25, hell knight 15 |
+| K | 1 | 1 | 1 | cyberdemon 1 |
+| J2 | 5 | 8 | 10 | imp 3, demon 2, shotgun guy 2, cacodemon 1 |
+| D | 27 | 44 | 62 | imp 24, arachnotron 8, cacodemon 8, mancubus 4 |
+| in all | 112 | 177 | 213 | 0.63 and 1.20 of skill 3 (the design: about 180, 0.6, 1.3) |
+
+**The doors' rules for MAP26 alone** (`enemies.zs`, AjarSense; gated by the map's name, no other level changes):
+- **Wide** (`Fits`): through MAP26's 128 doors whatever is up to 64 in radius and 112 high (a mancubus, an
+  arachnotron, the cyberdemon).
+- **Doom's eyes for the never woken** (`DoomEyes`, `InView`): a monster that has never had a target (`everWoken`)
+  is not woken by door sight alone; it takes the player seen through a door only within 64 all round, within 90
+  degrees of its facing, or once it has heard him (Doom's sound). Once woken it is Ajar's monster as everywhere.
+- **Led to a monster** (`LeadsToMonsters`): measured first (MODE=4 with the rule off): the cyberdemon in K, YELLOW
+  hung in C's frame 102, four hell knights 180 to 244 in front of it, in the door's line. The test sets off the first
+  rocket (a knight hit after 35 tics); the knights then took the cyberdemon as their target and stayed in C, the
+  cyberdemon lost its own: no further damage either way in 700 tics. So it was made: a monster whose target is another
+  monster seen across a door is led through as it is led to the player (`prey`; `Quarry` is that monster while it
+  lives, else the player). A knight so led was at times sent back to its spawn state by Doom's chase, its target the
+  lure still set, and stood there for good (seen in two runs out of four: the test prints what AjarSense has of each
+  knight); in MAP26 such a monster is put back in its see state. With both (the same round, two runs): all four
+  knights, then three, led through YELLOW into K; knights on the cyberdemon 204 and 508, it on them 1471 and 1403. On the
+  last build: MODE=4 172 and 1203, two knights in K; MODE=1 322 and 1171, two knights in K.
+
+**The model** (`tools/puzzle26.py`, as the build prints it):
+```
+MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the pen, 666, 667, the player's stretch), 171170 moves
+  finished from every state reached: True (32464 of 32464)
+  no YELLOW without the red card: True
+  no BLUE without the yellow card: True
+  no arena without the blue card: True
+  the end only with BLUE in the brass frame and 667: True (727 states the end is a move from)
+  free: RED's C before YELLOW's K: True (33911 states)
+  free: YELLOW's K before RED's C: True (33616 states)
+  free: the trap (red card) before the closet: True (36186 states)
+  free: the closet by GREEN before the trap: True (31463 states)
+  the shortest way through: 13 moves
+```
+
+**How it was made.** `tools/map_anydoor.py` (the level), `tools/classic.py` (`cut` takes a `stub`; `mapcheck` runs
+`thingcheck` and `itemcheck` on a joined level too), `tools/ajarmap.py` (`recess(..., stub=)`), `tools/build.py`
+(runs `puzzle26.check()`), `src/zscript/map26.zs` (the level's code and its tests), `enemies.zs` (the three rules),
+`ajar.zs` and `doomlab.zs` (MAP26 among the joined levels), `mapinfo.txt`, `tools/smoke_MAP26_{1,2,3,4,5,6,9}.cfg`.
+
+**The tests** (the player in god mode; all on the branch's last full build):
+| Run | Checks | What |
+|---|---|---|
+| MODE=1, the way through | 38 of 38, then `levelExited` | A: GREEN in frame 101, through it behind the closet's imps (0 of 3 aware, 98 to 106 degrees off their facing), killed from behind, the super shotgun; the red card springs the trap (2 of 2 closets open); J1; the hub; RED from N into E; through the box; the switch starts the crusher and raises the river (-568 to -512); back through RED: of the 67, 55 went into the box, 35 crushed (52% of the horde, 64% of those in the box; the first 387 tics after the switch), 13 came through RED (killed in the hub; the player held up by the crowd in the box was put at RED's far side by the test, 210 tics after the switch); the switch again stops the crusher; the yellow card; the wave (6 of 6 in the hub); W opens with the red card; YELLOW into frame 102: the fight across the door (knights on the cyberdemon 322, it on them 1171, two knights led into K); the blue card behind the cyberdemon; back through YELLOW; NW, BLUE; SE and the blue door; J2, the doorway into D; the last fight's music on the first step; 666 (mancubi killed by script: the walls down to 32), 667 (arachnotrons: the first step up 16); up the stair; BLUE in the brass frame; through it the level ends |
+| MODE=2, every gate both ways | 66 of 66 | each of the four doors hung in each of the eight gates (W and NW with their keys): through to its far side and back (64); from behind (the alcove side) a gate with a door hung is a plain door: S and SE walked through into the hub (`sFromBehind`, `seFromBehind`). Gate depths behind the face: N 152, NE 147.1, E 184, SE 656, S 1016, SW 147.1, W 144, NW 147.1; gate doors open 132; frames and far sides 128 wide (101 96 high, D's 120, the rest 128) |
+| MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
+| MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
+| MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=9, views | 23 screenshots | below |
+
+**Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
+frame 101 empty (an Ajar frame, black leaves); Ajar's red door (DOORRED2); GREEN hung in 101 with the closet's bay
+through it; from the bay: an imp's back down the closet, a medkit; J1's room with its imps and the corridor to S; the
+hub from the south (N, the sky, NE, NW); N opened: RED leaning in its alcove; W shut between its red skull columns; RED
+hung in E: the box, the horde across the hall beyond it, a weapon on the box's floor; the box from RED's far side, the
+horde across the hall; the hall from the north-east; the pen and the horde from over the river (knights, demons,
+spectres); YELLOW hung in E: the cyberdemon in K facing it; K from YELLOW's far side, the niche with the blue card; SE's
+blue door; J2's room (a cacodemon, demons); D's block from the east (the doorway's far end, J2's room through it); from
+the north (frame 104, the mancubi's platforms, cacodemons); from the south (the stair, the brass frame at its top);
+frame 105 in the yard's north wall (an arachnotron in front of it); BLUE's room (BLUE's far side); J1 from S, looking
+south (its sergeants, the red door at the end). No missing texture and no hall of mirrors in any of them. View 2's
+caption said "GREEN leaning by it": GREEN is out of the picture, the caption now says so.
+
+**The music at the start** (2026-12-01, after Vadim's first minutes in the level: "it starts with some music that
+then switches in fraction of a second to Doom level music. Can we avoid this switch?"). As built, the mapinfo's
+`music` was the level's own (AJM_ENGN), which the engine starts before any script runs, and Underhalls' (D_STALKS)
+took over after the first 70-tic wait, the level starting in A. Now the mapinfo's `music` is `D_STALKS`, so Underhalls'
+plays from the load and nothing changes until the player leaves A; the level's own is named in map26.zs (`OWN_MUSIC`,
+given to AjarClassic as `ownMusic` in WorldLoaded, in place of the mapinfo's). As MAP22 does for its peace piece. A
+joined level that starts in a piece of Doom does the same. Checks (MODE 6): underhallsFromTheLoad, noChangeAtTheStart.
+
+**mapcheck, thingcheck, itemcheck** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP26`; the classic tools
+run on the joined level since this task): mapcheck 187 sectors, 379 things, 214 monsters, 2 secret sectors (id's), 19
+notes: 6 WALL, all id's things in A as id placed them; 13 SLOT, places where a 32 wide body stands and a 48 wide one
+does not: the corners of the hub's slanted alcoves (the tool says its slots are approximate there; MODE=2 walks every
+gate both ways) and id's own corners in A and C (none on a way the level needs). thingcheck 19, all id's: monsters of
+different skills on top of each other (MAP02's, MAP06's), MAP07's nine backpacks on one spot (own (64, -352)). itemcheck
+0. The 48 wide rule: every way of Ajar's is 128 wide (doors, frames, far sides, gates, J1, J2); the gap rule: Ajar added
+no level gap (the river, 56 down, is id's, and the switch raises it to the hall's floor).
+
+**Deviations from "as decided"** (small fits; the design itself is as given):
+- J1 leaves A through the entry hall's north-east wall (MAP02's lines 31, 33, 32) behind Ajar's own red door: id's red
+  door and what lay beyond it are cut away with the rooms.
+- GREEN's far side is in a bay of Ajar's east of the closet (the closet's north wall cannot take a 128 door: the water
+  ring's wall is 32 behind it); whoever comes through stands about 100 north-east of the imps, 98 to 102 degrees off
+  their facing: behind them.
+- The crusher's box is let down 128, to the hall's floor. In id's map it stands 128 over the hall, open on its south
+  and west; Doom's chase walks straight at the player, so the horde stood under that edge (measured): nothing followed
+  into the box. Level with the hall, the horde walks in.
+- The horde stands in the river as well as the pen (what stands in the river cannot climb out until the switch raises
+  it). On 4 to 5 only 4 more than on 3: the pen and the river hold 69 bodies whose boxes do not touch, the design's
+  1.3 would want 87.
+- The crusher's switch toggles (start, stop, start ...): the design's "until the switch is used again".
+- D's middle (id's sectors 1 to 3) is Ajar's block; J2 comes into D by a fixed doorway (151/251) in the block's east
+  face.
+- Every recess's stub is 80 deep, the brass frame's 24: a door lets a thing through only when the far end of its box
+  past the portal is in a sector, and a mancubus (radius 48) and an arachnotron (64) need 80.
+- Frame 101 is 96 high (the entry hall's wall).
+- A gate must be opened before a door is fetched through it (with a door in hand, USE at a shut gate hangs it there).
+- MODE=1 poses the player at RED's far side when the horde in the box has held him 70 tics (a player would fight his
+  way through).
+
+**Not played by hand.** Every fight ran in the tests, in god mode, monsters killed by script where the walk needs
+it; nobody has fought it. The supplies are placed, not counted by the budget tools.
+
+**MAP26 still owes** (also in "Owed", at the top): played by hand and the fights tuned; a known secret reached only
+by a door (idea 5); the level's secret way out; a key door of Doom's as a frame with a choice behind it (idea 4); the
+second version: size 250 to 300 and a look pass; the horde's 1.3 on skill 4 to 5; supplies by the budget tools.
+
+## MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)
+
+Built by a worker on Opus in branch `map34-room6-fight`, on Claude's (Fable) brief. `MAP=MAP34 ./run.sh`.
+
+### What Vadim said
+
+"Also check further plans for map34, do that too": the found door lab was built for it ("The found door lab (FOUND;
+built 2026-12-01)"), and the further plans for MAP34 were its sixth room ("the case is a door") and "the fight
+prepared forty years ahead" (item 6 of "The fourth secret level: the paradox department"). Both are built here: the
+sixth room whole, the fight as a first version.
+
+### The designs, as given
+
+**Room 6, the found door.** The FOUND lab's room as MAP34's room 6 (fight 6), the lab's map unchanged; MAP34 with
+old doors on (Times(old=True)); room 5's way on leads by a passage and a drop of 64 into room 6's A, its zone 16 past
+the drop; room 6's way on leads on to the fight; the level's exit at the end of the fight. The refusal line reworded
+(the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
+
+**The fight, "prepared forty years ahead".** An ordinary THEN/NOW area on leak.zs's rules (no room of goes, no new
+rules). A, the approach, no region: come into by a drop, safe (blockmonsters at its openings), a wide barred window
+onto H (seen through, not walked or shot through), the fixed clocked doorway to A THEN, an ordinary door into H
+that only the player opens. H, the hub (a region, large): doors to A, fd1 to N, fd3 to E, fd5 to W. E (small): fd2
+to N, fd3 to H. W: fd4 to N, held open THEN by cables ("The cables hold it open."), fd5 to H. N the source, the
+exit behind it. THEN the same wing new and empty, a release button at both faces of every fire door, all fire
+doors open at the start, A THEN joined to H THEN by an open doorway. The search: H untaken iff fd1 and fd5 are shut
+and (fd3 or fd2 shut); E taken iff fd2 open, or fd3 open and H taken; W and N always taken. So the preparation is:
+THEN shut fd1, fd3, fd5; NOW H is empty, E (the guns) and W are Doom's, and the player arms in E before W and N.
+No dead end: NOW every door opens on foot. Tenants and items at "skill 2" (below).
+
+### The map as built (tools/map_borrowed.py; THEN is NOW + (0, 8192))
+
+**Room 5 to room 6.** Behind W5 (y 4992) a passage 128 wide at -192: north to 5120, east to x 2992, south to 4672,
+east to 3840, north to the drop at y 4928 (about 1700 long: NOW must lie under y 6144 and room 6's A is come into
+from the south, so it turns back south first; x 3520 is the least that keeps room 6's box zone clear of it).
+
+**Room 6** (map_found.found_room, at (3520, 4928), floor -256, fight 6): A x 3520..4032, y 4928..5440; B to 5968;
+W (tag 632) at x 3744..3808, y 5968..5984; X x 4288..4672, y 4928..5376, P at (4616, 5152); F (frame 105, 125 THEN;
+the found door GREEN) in A's west wall at y 5312..5376; the fixed clocked doorway (104, 124 THEN, the clocked door
+no. 3) in A's east wall at y 5120..5184; S tag 631; the box x 3120..3312, y 5088..5280; hall lines 3601..3605, box
+line 3651. found_room() is the lab's room as a function (moved, lowered, its own numbers, no start, `beyond` for
+what lies behind W); the lab calls it with its own: **the lab's TEXTMAP is byte for byte the same** (md5
+399fc1163f43b581fe13c4e3431e8f07 before and after). Times(old=True) changes nothing in rooms 2 to 5 (no colour door
+hangs there; their checks pass as before).
+
+**The passage to the fight**: from W north (x 3712..3840 to y 6112), east to x 5280 (about 1550), floor -256,
+ceiling 128 over it; a drop of 64 into A.
+
+**The fight** (floor -320; MAP11's lab walls, look 3 NOW and 2 THEN; NOW lit 112, Doom's 176 taken; THEN 208):
+- **A** x 5280..5792, y 5728..6128, ceiling 192, no region. The drop's line (x 5280, y 5984..6112) is blockmonsters.
+  In its south wall **A's door** into H, x 5312..5440 (128 wide, 16 deep): NOW Door_Raise by USE from either face
+  (the player's only, no monsteruse), blockmonsters on both faces, DOOR3 between DOORTRAK jambs; THEN an open
+  doorway 128 high. Beside it **the window**, x 5504..5760 (256 wide), sill 32, top 104: two halves 8 deep, A's (no
+  region) and H's (H's look, so that H's side of the wall swaps with H); the line between carries MIDBARS3 on both
+  sides; all three lines blocking, blockmonsters, blockhitscan, blockprojectiles and blocksight: the player sees
+  through, no monster sees the player through it, nothing walks or is shot through it. In its east wall the **fixed
+  clocked doorway** (frame 106, 126 THEN; y 5888..5952), the clocked door no. 4 hung there from the start and
+  nailed by an AjarPdoxRoom with args (0, 0, 0, 106) (outside any room of goes it only nails).
+- **H** region 1, x 5280..6304, y 4752..5712 (1024 by 960), ceiling 256; STARTAN3, FLOOR4_8, CEIL3_5 taken.
+- **E** region 2, x 6320..6704, y 4752..5136 (384 square), ceiling 192; BROWN1, FLOOR5_1, CEIL5_1.
+- **W** region 3, x 4752..5264, y 4752..5712 (512 by 960), ceiling 192; GRAY1, FLOOR0_1, CEIL3_3.
+- **N** region 4, the source, x 4752..6704, y 4224..4736 (1952 by 512), ceiling 256; TEKGREN2, FLOOR7_1, CEIL3_5. The
+  exit south of it: a passage x 5696..5824 to y 4112 (the exit line), the AJEXIT wall at 4056 (NOW only).
+- **Fire doors**, 128 wide, 16 thick, open at both times with the leaf hung to 128 over the floor (hangs=True),
+  causes 41..45, leaves THEN tagged 51..55, all open at the start: fd1 H|N x 5760..5888 (y 4736..4752); fd2 E|N x
+  6464..6592 (same y); fd3 H|E y 4864..4992 (x 6304..6320); fd4 W|N x 4928..5056, held open THEN by the cables
+  (AjarLeakHeld tid 46, why 1); fd5 H|W y 5184..5312 (x 5264..5280). **Release buttons** on both faces of every door
+  but fd4 (a held door has none: ajarthen asserts it), the 64 of wall past the mouth's end: AJ34RB<D|O|S><3|4>
+  (tools/gfx_borrowed.py from gfx_opendoor.notice: dead NOW, lit green or red THEN; 3 on a 192 wall, 4 on 256);
+  each region's look takes its dead button to its Doom wall. **The cables** (AJ34CBL) on W THEN's south wall west of
+  fd4 (x 4864..4928): three cables up the wall and into the doorway.
+- **Limbo** x 7200..7712, y 4224..4736.
+- **Tenants and items** (tid DOOMS; listed counts are skill 2, "Short stay"): H 2 chaingunners, 2 shotgun guys, 4
+  imps, 1 hell knight at (5376, 5376) facing the door, all facing north (at A), a medikit; E 3 zombiemen, 1 shotgun
+  guy (facing west, at fd3), a shotgun, 2 boxes of shells and 2 of 4, a chaingun, a box of bullets, a green armour,
+  2 stimpacks; W 2 hell knights, 4 imps, 2 demons (facing east, at fd5), a super shotgun, a rocket launcher, 2 boxes
+  of rockets, a box of shells, 2 medikits; N 1 baron, 2 revenants, 1 mancubus, 2 imps (facing north), a medikit by
+  the exit. Skills by MAP25's thinning, region by region: of each kind the i-th is there from skill 1 if i is even,
+  from 2 if odd, from 3 every fourth; as many added as make the listed count at skill 2 (only the imps of H and W
+  gain one at 3); skill 4 as 3. Items at every skill.
+- **Asserted by the generator**: the search over fd1, fd2, fd3, fd5 (all 16 settings, as given above); on_foot from
+  every region to A (each fire door NOW a door by USE or open, A's door by USE); each fire door's leaf has its USE
+  lines; the window sealed (ajartime.sealed); no tenant within 96 of a fire door's mouth; the spots inside their
+  rooms and clear of each other; no weapon or ammunition in rooms 2 to 6.
+
+**The budget** (MEASURE, budget.reckon: ammunition as the damage it does, items and drops, against hit points):
+
+| | skill 1 | skill 2 | skill 3 and 4 |
+|---|---|---|---|
+| H | 6 monsters, 780 hp; ammo 380 (x0.49) | 9, 940 hp; 760 (x0.81) | 10, 1000 hp; 760 (x0.76) |
+| E | 3, 70 hp; 5000 (x71) | 4, 90 hp; 5050 (x56) | the same |
+| W | 5, 830 hp; 3160 (x3.81) | 8, 1540 hp; 3160 (x2.05) | 9, 1600 hp; 3160 (x1.98) |
+| N | 4, 1960 hp; 0 | 6, 2320 hp; 0 | the same |
+| all | 22 monsters, 3640 hp; 8540 (x2.35) | 33, 4890 hp; 8970 (x1.83) | 35, 5010 hp; 8970 (x1.79) |
+
+Heal 120 at every skill (4 medikits, 2 stimpacks), a green armour; weapons SG, CG, SSG, RL. N has no ammunition
+of its own: it is fought with what E and W give (W's rockets: 12).
+
+### The tests (src/zscript/map34.zs)
+
+MODE 3 goes on through room 6 by the lab's order one (go 1 through D into X, on P; go 2 waits for the earlier self
+to go through, takes D, carries it THEN through the clocked doorway, hangs it in F THEN, finds the old door rusted
+NOW, goes through S while the earlier self holds it, W opens) and on through the fight: as found all four regions
+taken and H's tenants there; A's door opened and held open 140 tics with no monster in A; THEN USE at fd4 says
+"The cables hold it open."; USE shuts fd5, fd1, fd3; NOW at once H untaken (its tenants away), E and W taken; NOW
+through H (empty) into E (its tenants killed by the script; the shotgun and the chaingun picked up), back, into W
+and N (killed by the script, and any monster in the player's way), out by the exit. MODE 8 the wall in room 6 (the
+lab's MODE 5): go 2 takes D before go 1's self has gone through, and the universe ends at the tic that self passes
+the empty frame. MODE 9 sealed: fd2 shut too (from E THEN), then fd3, fd1, fd5: E untaken, its tenants away, no
+shotgun or chaingun lying, H untaken, W taken. MODE 10 as found: A's door opened with nothing changed: H's tenants
+there and awake. MODE 11 the fight alone (MODE 3's fight from the passage, a minute). MODE 1 views 17 to 22: A's
+window as found, H THEN with its fire doors and buttons, fd4's cables THEN, E taken with its guns, N, A's window
+after the preparation (fd1, fd3, fd5 set shut by the script).
+
+### Departures and choices
+
+- **The fight's plan is turned north for south**: A at the north end, N (the source, the exit) at the south. Room
+  6's way on comes out to the north, and the plan as given would have cost about 1400 more of passage. E and W keep
+  their sides.
+- **The passages are long**, not short: room 5 to room 6 about 1700 (it must turn back south: NOW lies under y
+  6144, and room 6's A is come into from the south), room 6 to the fight about 1550. Plain corridors.
+- **fd4 has no release button**: a fire door held open cannot have one (ajarthen.fire_door asserts it; MAP25's D9
+  the same); its faces say why on USE. Every other fire door has one on each face. Its cards carry no name of
+  what lies beyond (MAP25's corridors' do).
+- **The window** is MIDBARS3 (the IWAD's bars) between two halves of 8, and blocks sight as well as walking,
+  hitscan and projectiles: no monster in H sees the player through it, so standing at it wakes nobody. Sound goes
+  through it (it is open between floor and ceiling): a shot fired in A wakes H.
+- **A's door** has blockmonsters on both its faces, so no monster stands in its leaf and keeps it from shutting.
+  It is DOOR3 between DOORTRAK jambs: the look is owed.
+- **"Skill 2"** is read as udmf's 2, "Short stay" (1 Just visiting, 3 Resident as designed, 4 Night shift): the
+  listed counts are skill 2's, skill 1 has about half, skill 3 adds what MAP25's thinning adds (only an imp each in
+  H and W), skill 4 is skill 3. If "skill 2" meant the engine's (Resident, as the smoke tests play), the counts
+  above are a little short of that reading.
+- **src/zscript/ajar.zs**: MAP34 joins the maps whose monsters are not cleared in the tests' MODE 1 (the views had
+  none; LEAK, MAP25 and others are there already). Nothing else outside MAP34's and the found door lab's files.
+- **Monsters fight each other.** Once H wakes (A's door open), shots between tenants start fights that run through
+  the open fire doors: in the runs 1 to 4 of the 29 tenants were dead before the player came to them. The tests
+  count what is there, not the placed number. **And they roam**: a tenant of W or E that walked into H while fd5
+  or fd3 stood open stays there when H is no longer taken (it is W's or E's, and they are taken). In the runs one
+  such stray was in H when the player came back NOW: "H is empty" is not sure in play. The script kills it as one
+  in the way.
+- MODE 3 is a test of the doors, not of the fight: god mode, and every tenant of E, W and N killed by the script as
+  the player comes in, and any monster within 72 of the player's way. MODE 9 shuts fd2 by its release button
+  (the only test of a button); the rest by USE at the leaves.
+- MODE 11 (the fight alone) is an extra.
+
+### Results (the worktree's full build, `./build.sh`: exit 0, 22 minutes, the machine shared, load about 14)
+
+The generators' asserts pass (the search, on_foot, the window sealed, check_ids, NOW and THEN apart); the TEXTMAPs of
+FOUND (399fc116...), PDOX (45267bba...) and LEAK (4df97445...) are byte for byte as before.
+
+- `MAP=MAP34`: MODE 3 **80 of 80** and levelLeft (room 2 to the fight's exit, about 7100 tics); MODE 4 **3**, 5
+  **3**, 6 **3**, 7 **4**, 8 **4** (the wall in room 6: go 1's self through the empty frame at ot 158, the universe
+  ends at 159), 9 **4**, 10 **2**, 11 **11** and the exit; MODE 1: 20 shots, looked at.
+- `MAP=FOUND` MODE 3 **14**, 4 **12**, 5 **3**, 6 **8**, 7 **5** (r4WayShutUnpaid with the new line), 8 **5**.
+- `MAP=PDOX` MODE 3 **27**, 8 **12**. `MAP=LEAK` MODE 1 **25** (leakDone). `MAP=MAP25` MODE 1 **73** (openDoorDone)
+  and levelExited.
+- No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
+
+**Measured.** H wakes as soon as A's door begins to open: the first tenant 4 tics after USE (the nearest are an
+imp 231 from the door and the hell knight 336, facing it), six of ten within 15 tics, before the door is fully open (25 tics); the far ones
+(two imps and a chaingunner more than 800 from the door, out of line with it) do not see the player at all until
+they are woken otherwise. No monster came into A in 140 tics with the door open (MODES 3, 10, 11). From the drop
+into A to A's door is about 330; the round THEN (A THEN, H THEN, W THEN to fd4 and back, fd5, fd1, fd3, back to the
+clocked doorway) about 4960 of walking, 3900 without the visit to fd4.
+
+**What the shots show.** A's window as found: H Doom's (tan walls) through the bars, its tenants small at the far
+side; after the preparation: H dark Post Box through the bars, empty. A is dark (light 112) and reads as the lab's
+plain wall. H THEN: new, bright, two fire doors hung open with their red release boxes beside them. fd4 THEN: the
+three cables up the wall and into the doorway read at once. E taken: brown walls, its four tenants and the guns on
+the floor. N: a long dark green hall, the exit a lighter square at its far end. Less well: A is too dark to see
+the window's frame until close; H's emptiness after the preparation is hard to read through the bars (it is dark).
+
+### Not built (in "Owed")
+
+Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
+fight's and room 6's). Not played by hand: all is by scripted runs.
+
+## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
+
+Task `map25-yellow-ambush` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-12-01, playing MAP25 on skill 3: "map25, when I take yellow key - almost no ambush ... Should we have
+> something?"
+
+**What was wrong.** The yellow card lies in U3's gallery at (-96, -2100) (the gallery strip x -160..-32, 128 wide,
+centre line x -96; U3's part y -2488..-2012, U4's y -1996..-1520, the fire door DUc between them at y -2012). Its
+ambush was 2 spectres and 2 imps, all at once, laid by the old fill (`where` None) in U3's first room: U3's office
+(-496, -2448, -176, -2056), behind a 64 wide doorway in the gallery's west wall (y -2284..-2220). From the card almost
+nothing of it was seen.
+
+**What was built.** The corridor closes from both ends, the office is the only cover, and the last wave comes into
+the office too. 12 in three waves, in U3 and U4, each a tenant of the region it stands in (tid ADOPTED), each facing
+the card (to the nearest 45: those south of it 90, those north 270), each with its skill set (the lowest difficulty it
+is there on; they still take their turns in the count):
+
+| after | where | what | the spots as laid | from skill | region |
+|---|---|---|---|---|---|
+| 0 s | S: U3's gallery south of the office's doorway, in file | 2 demons | (-96, -2304), (-96, -2384) | 1, 2 | U3 |
+| 0 s | N: U4's gallery just past DUc, in file | 2 imps | (-96, -1936), (-96, -1872) | 1, 2 | U4 |
+| 2 s | N: U4's gallery further north, the hell knight in front | 1 hell knight, 2 chaingunners | HK (-96, -1808); CG (-96, -1696), (-96, -1616) | 1; 1, 3 | U4 |
+| 5 s | S: U3's gallery's south end | 1 revenant | (-96, -2432) | 2 | U3 |
+| 5 s | O: U3's office, its west half | 2 spectres | (-368, -2256) facing 45, (-384, -2176) facing 0 | 1, 3 | U3 |
+| 5 s | N: U4's gallery past DUc again | 2 imps | (-96, -1936), (-96, -1872) (the first two's) | 1, 3 | U4 |
+
+Against the targets as decided: the second demon is at -2384, not -2368 (two demons need 30 + 30 + 8 = 68 between
+them, the targets were 64 apart); the revenant at -2432, not -2440, and the chaingunners at -1696 and -1616, not
+-1700 and -1620 (on the 16s, the nearest). The spectres are spread over the office's west half as the red skull's
+"west" is, the nearest free spots to spread()'s two (-448, -2400) and (-384, -2252): the west half holds 5 tenants.
+AjarHandler.AmbushTick waits 20..45 tics and then 35 a second of `after`: about 0.6..1.3 s, 2.6..3.3 s and
+5.6..6.3 s after the card. An ambusher whose spot is still stood on (the 5 s imps, when the 0 s ones have not walked
+off; the revenant, when the second demon has not) waits until it is free.
+
+U4 is always taken when the card is: the upper spine is one chain W3, DU1, U1, DUa, U2, DUb, U3, DUc, U4, DU2, the
+north stair, with no frame and no far side in it, and the player is up there only while W3 is not taken (W3's stair
+is a pit while it is: puzzle25's step 4). So U3 taken is U3 joined to the source through DUc and U4. Over every
+setting of step 4's 15 doors round W3 and the floor above, 1344 have W3 untaken and U3 taken, and U4 is taken in all
+of them (a scratch check on puzzle25.taken, not added to the build).
+
+- `AMBUSHES`: a wave's `where` may now be a FILE, `(FILE, region, targets)`: in file in that region's room the
+  targets are in, its ambushers in order on the nearest spots to the targets (within 32, asserted). The yellow card's
+  four places are `U3_SOUTH`, `U3_END`, `U4_DUC` and `U4_NORTH`; the office wave is "west" (U3's first room is its
+  office). `stands_in(region, where)` is the region a wave stands in: a file's own, else the key's.
+- `Level.tenants()`: in each region's turn, first the files that stand in it (`ambush_spots`), then its tenants,
+  which keep clear of them as of each other (the files stand on the gallery's centre line, where spread() put
+  tenants), then the waves in parts of its first room (WHERE, as the red skull's), then its supplies, AMBUSH_CLEAR
+  off every ambusher. A region's hit points count every ambusher that stands in it (U4's in U4's turn, so its
+  supplies are filled for them). The ambushers are laid in the waves' order, each `region_of` the region it stands
+  in.
+- `Level.ambush_spots` takes the region's boxes and its waves with their index; a file's candidates come from the
+  room its targets are in, on the 16s (the grid is now aligned to the 16s: U3's and U4's gallery boxes are not;
+  E1's and U3's office are, so the red skull's spots are as before). A file's spot keeps clear of its own wave and of
+  the tenants only, not of other waves (a place filled again later); the waves in parts of a first room keep clear of
+  every spot before them, as before.
+- `tools/thingcheck.py`: an ambusher is no longer checked against an ambusher of another wave (another cause,
+  argument or `after`): the later waits for its place, as it already was not checked against placed monsters. Two
+  of one wave are checked as before. (Without this the 5 s imps on the 0 s imps' spots were SAME SPOT and STUCK,
+  and the revenant STUCK with the second demon: 5 problems.)
+- The count of ambushers goes from 4 to 12 for the yellow card, 8 more, a multiple of four: the red skull's
+  ambushers and the machine hall's fight, laid after, are thinned as before (checked: every thing outside U3 and U4
+  the same, skills too).
+
+**Monsters by skill** (the build's line, with the key ambushes): before 140, 212, 275, 275; now 144, 218, 283, 283.
+The yellow card's: before 2, 3, 4, 4; now 6, 9, 12, 12. The blue card's and the red skull's as before.
+
+**The budget.** The least ratio by region as before: skill 1 x2.83, skill 2 x2.27, skill 3 x2.06, skill 4 x2.06. U3's
+hit points (skill 3) 1400 to 1880, its own ratio x4.18, 3.28, 2.93, 2.93 to x3.83, 2.37, 2.18, 2.18; U4's 380 to
+1260, x7.89, 5.00, 4.21, 4.21 to x4.89, 4.11, 3.57, 3.57.
+
+**What moved in U3 and U4.**
+- U3's tenants: the 2 spectres, the hell knight and an imp in the office kept their spots; the two imps that stood on
+  the gallery's centre line, (-96, -2424) and (-96, -2325), are now in the office at (-304, -2384) and (-432, -2318).
+  Its supplies, 8 to 10: a box of shells (-304, -2318), a box of rockets (-304, -2252), a cell pack (-240, -2252),
+  medikits (-304, -2186), (-240, -2186), (-304, -2120), stimpacks (-96, -2226) (in the gallery, between the demons
+  and the card), (-224, -2112), (-224, -2320), (-368, -2112). They were the same three ammunition at (-304, -2384),
+  (-432, -2318), (-304, -2318), 2 medikits and 3 stimpacks.
+- U4's tenants: all six now in the office (2 imps and a chaingunner stood on the gallery's centre line): imps (-368,
+  -1824), (-240, -1824) as before, (-304, -1824), (-400, -1760); chaingunners (-336, -1760), (-272, -1760). Its
+  supplies, 2 to 8: a box of shells (-272, -1792) as before, a box of rockets (-336, -1792), a cell pack (-432,
+  -1728), medikits (-368, -1728), (-272, -1728), stimpacks (-432, -1696), (-368, -1696), (-304, -1696). It had the box
+  of shells and a medikit.
+- The look: one of Doom's decor things in U3's office moved, (-216, -2096) to (-456, -2096).
+- The yellow card's old four in the office, (-240, -2320), (-368, -2192), (-240, -2192), (-448, -2128), are gone.
+
+**Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ya.pk3`, ends `built`):
+- puzzle25's check lines unchanged (every MEASURE line of MAP25 the same as main's but the monsters line and the
+  things count). MAP25 2161 sectors, 850 things (681 without the look; 834 and 665 before).
+- Every thing of MAP25 outside U3 and U4 (kind, place, angle, args, tid, skill, in order) the same as main's, with the
+  look and without (AJAR_LOOK25=0): 803 and 636 things. The blue card's and the red skull's ambushers among them.
+- mapcheck (look on and AJAR_LOOK25=0) 0 problems (the SLOT note); thingcheck 0 problems both; itemcheck 0 problems.
+- MAP25 MODE=1 (TIMEOUT=900, skill 3): `openDoorDone=1 checks=73 failed=0`, `levelExited=1`. The yellow card taken
+  at about t=1258; by t=1295 the 2 demons and 2 imps, between 1330 and 1365 the hell knight and the 2 chaingunners,
+  between 1435 and 1505 the 2 imps, the 2 spectres and the revenant: 12, about 1, 3 and 6 s after the card. The blue
+  card's 6 and the red skull's 16 came as before, and the machine hall's fight (cause 68). MODE=2 `checks=23
+  failed=0`, MODE=3 `checks=20 failed=0`, MODE=4 `checks=16 failed=0`. No test counts the ambushers; map25.zs and
+  puzzle25 are unchanged.
+- A look: `tools/smoke_MAP25_0.cfg` (`PK3=build/ya.pk3 MAP=MAP25 MODE=0 tools/smoke.sh <out>`): no test, the ambushers left in, god mode; the level as it starts (every fire door open but
+  D1: U3 and U4 taken, as at step 4), the player warped onto the card and given it (a warp picks nothing up), six
+  shots, north and south by turns, at about 1.1, 1.9, 2.7, 3.4, 5.7 and 6.4 s after the card. Seen: at 1.1 s north
+  nothing yet; at 1.9 and 2.7 s south a demon coming up the gallery past the stimpack; at 3.4 s north an imp at the
+  card, the hell knight and a chaingunner behind it in U4; at 5.7 s north imps in the gallery; at 6.4 s south a demon
+  at the card, the second demon and the revenant behind.
 
 ## MAP19: round the corner, Room 13 and the decoy, as decided (2026-12-01, Claude on Fable; to be built)
 

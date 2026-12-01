@@ -1037,10 +1037,19 @@ class Level:
         avoid = [START, CLOCKED_AT, GREEN_AT, RED_AT, BLUE_AT, *KEYSPOT.values(),
                  *self.region_spots, *((NIGHT[0] + cx, NIGHT[1] + cy) for cx in (32, 288) for cy in (48, 208))]
         self.region_of = {}                              # thing index -> region (the budget)
-        reserved = {}                                    # key -> its ambushers in parts of its region (ambush_spots)
+        reserved = {}                                    # key -> its ambushers in parts of regions (ambush_spots)
         def put(region, x, y, type, **k):
             self.region_of[len(m.things)] = region
             t.now.thing(x, y, type, id=DOOMS, **k)
+        def waves_in(region, files):
+            """{key: [(index, wave)]}: the key ambushes' waves that stand in parts of this region, its files (files)
+            or its first room's parts (WHERE)."""
+            out = {}
+            for name, (r_, waves) in AMBUSHES.items():
+                for j, w in enumerate(waves):
+                    if w[3] and stands_in(r_, w[3]) == region and isinstance(w[3], tuple) == files:
+                        out.setdefault(name, []).append((j, w))
+            return out
         for region, (boxes, mix, weapon) in TENANTS.items():
             kinds = [k for k, n in mix for _ in range(n)]
             area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in boxes)
@@ -1051,26 +1060,30 @@ class Level:
                 sp = spread(b, 2 * n + (8 if k == 0 else 1), avoid=avoid)
                 mons += sp[0:2 * n:2]
                 rest += sp[1:2 * n:2] + sp[2 * n:]
-            placed = []
+            # the key ambushes' files in this region's corridor (FILE): their spots first, so that its tenants keep
+            # clear of them (they stand on the corridor's centre line, where spread() puts tenants too)
+            placed, taken = [], []             # (x, y, radius): its tenants; (x, y, radius, wave): its ambushers
+            for name, ws in waves_in(region, True).items():
+                reserved.setdefault(name, []).extend(self.ambush_spots(name, boxes, ws, avoid, placed, taken))
             for kind in sorted(kinds, key=lambda k: -RADIUS.get(k, 20)):
                 r = RADIUS.get(kind, 20)
                 spot = next(p for p in mons + rest if all(max(abs(p[0] - a), abs(p[1] - b)) > r + rb + 8
-                                                        for a, b, rb in placed))
+                                                        for a, b, rb, *_ in placed + taken))
                 (mons if spot in mons else rest).remove(spot)
                 placed.append((*spot, r))
                 put(region, *spot, kind, angle=270 if region in P.STRETCHES else 90)
             rest = mons + rest
             if weapon:
                 put(region, *rest.pop(), weapon)
-            # the key ambushes that stand in parts of this region (WHERE): their spots now, clear of its tenants, so
-            # that its supplies keep clear of them (laid below, in AMBUSHES' order)
-            taken = []                                     # (x, y, radius) of this region's ambushers
-            for name, (r_, waves) in AMBUSHES.items():
-                if r_ == region and any(w[3] for w in waves):
-                    reserved[name] = self.ambush_spots(name, boxes[0], waves, avoid, placed, taken)
-            rest = [p for p in rest if all(max(abs(p[0] - a), abs(p[1] - b)) >= rb + AMBUSH_CLEAR for a, b, rb in taken)]
+            # the key ambushes that stand in parts of this region's first room (WHERE): their spots now, clear of its
+            # tenants, so that its supplies keep clear of them (laid below, in AMBUSHES' order)
+            for name, ws in waves_in(region, False).items():
+                reserved.setdefault(name, []).extend(self.ambush_spots(name, boxes, ws, avoid, placed, taken))
+            rest = [p for p in rest
+                    if all(max(abs(p[0] - a), abs(p[1] - b)) >= rb + AMBUSH_CLEAR for a, b, rb, *_ in taken)]
             hp = sum(budget.HP[k] for k in kinds) + sum(budget.HP[k] * n for name, (r_, waves) in AMBUSHES.items()
-                                                         if r_ == region for k, n, after, where, skill in waves)
+                                                         for k, n, after, where, skill in waves
+                                                         if stands_in(r_, where) == region)
             have = sum(budget.DMG[budget.DROP[k][0]] * budget.DROP[k][1] for k in kinds if k in budget.DROP)
             items, i = [], 0
             while have < RATIO * hp:
@@ -1081,14 +1094,15 @@ class Level:
                 i += 1
             items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
             if len(items) > len(rest) and taken:            # (E1: the red skull's ambush asks for more)
-                rest += more_spots(boxes, len(items) - len(rest), avoid, placed + taken, rest)
+                rest += more_spots(boxes, len(items) - len(rest), avoid, placed + [w[:3] for w in taken], rest)
             assert len(items) <= len(rest), (region, len(items), len(rest))
             for kind, (x, y) in zip(items, rest):
                 put(region, x, y, kind)
         # the key ambushes
         for name, (region, waves) in AMBUSHES.items():
             assert all(k in budget.HP and k in budget.NAME for k, n, after, where, skill in waves), name
-            assert all(where in WHERE + (None,) for k, n, after, where, skill in waves), name
+            assert all(where in WHERE + (None,) or isinstance(where, tuple) and len(where) == 3 and where[0] == FILE
+                       and where[1] in TENANTS for k, n, after, where, skill in waves), name
             row = [(k, after, skill) for k, n, after, where, skill in waves if not where for _ in range(n)]
             mine = [(th["x"], th["y"]) for i, th in enumerate(m.things) if self.region_of.get(i) == region]
             spots = []                                     # its rooms in turn, on the 16s, clear of its tenants
@@ -1099,11 +1113,11 @@ class Level:
                                 and all(max(abs(x - a), abs(y - b)) >= 56 for a, b in mine + spots)):
                             spots.append((x, y))
             assert len(spots) == len(row), (name, region)
-            laid = [(k, x, y, 90, after, skill) for (k, after, skill), (x, y) in zip(row, spots)]
-            laid += reserved.get(name, [])
-            for kind, x, y, angle, after, skill in laid:
+            laid = [(k, x, y, 90, after, skill, region) for (k, after, skill), (x, y) in zip(row, spots)]
+            laid += [e[1:] for e in sorted(reserved.get(name, []), key=lambda e: e[0])]     # (in the waves' order)
+            for kind, x, y, angle, after, skill, stands in laid:
                 i = m.ambushers = getattr(m, "ambushers", -1) + 1
-                self.region_of[len(m.things)] = region
+                self.region_of[len(m.things)] = stands
                 m.thing(x, y, ajarmap.AMBUSH_T, angle=angle, id=ADOPTED,
                         args=(AMBUSH_KEY, kind, after, 0, P.KEYS[name][0]),
                         skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
@@ -1112,15 +1126,23 @@ class Level:
         for x, y, kind in ((-1264, -7148, 2001), (-1136, -7148, 2049), (-1040, -7148, 2015), (-1328, -7148, 2015)):
             m.thing(x, y, kind)
 
-    def ambush_spots(self, name, box, waves, avoid, placed, taken):
-        """The spots of a key's waves that stand in parts of its region's first room (WHERE), in the waves' order:
-        [(kind, x, y, angle, after, skill)]. Each on the 16s, 48 in from the walls, clear (72) of `avoid` and of the
-        frames' mouths, clear of the tenants `placed` and of the spots before it (`taken`, which it adds to) by both
-        radii and 8; the nearest such to its target: a wave's targets spread over its part (one wave: the same
-        `after` and `where`). Facing the key."""
+    def ambush_spots(self, name, boxes, waves, avoid, placed, taken):
+        """The spots of a key's waves that stand in parts of one region (its `boxes`): in its first room (WHERE) or
+        in file in one of its rooms (FILE). `waves` [(index, wave)]; returns [(index, kind, x, y, angle, after, skill,
+        region)] in the waves' order. Each on the 16s, 48 in from the walls, clear (72) of `avoid` and of the frames'
+        mouths, clear of the tenants `placed` and of the spots before it (`taken`, which it adds to: (x, y, radius,
+        wave)) by both radii and 8; a file's only of its own wave's (a spot of a later wave still stood on waits
+        until it is free, AjarHandler.AmbushTick); the nearest such to its target: a wave's targets spread over its
+        part, or a file's own (one wave: the same `after` and `where`). Facing the key."""
         import math
         kx, ky = KEYSPOT[name]
-        x0, y0, x1, y1 = box
+        shut = list(avoid) + getattr(self, "mouths", [])
+        def cands(box):
+            x0, y0, x1, y1 = box
+            up = lambda v: -(-v // 16) * 16                # (on the 16s: the first room's walls may not be)
+            return [(x, y) for y in range(up(y0 + 48), y1 - 47, 16) for x in range(up(x0 + 48), x1 - 47, 16)
+                    if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in shut)]
+        x0, y0, x1, y1 = boxes[0]
         mid = (x0 + x1) // 2
         corners = sorted(((x0 + 64, y0 + 64), (x0 + 64, y1 - 64), (x1 - 64, y0 + 64), (x1 - 64, y1 - 64)),
                          key=lambda c: -math.hypot(c[0] - kx, c[1] - ky))
@@ -1128,6 +1150,9 @@ class Level:
                 "west": lambda x, y: x <= mid,
                 "corners": lambda x, y: True, "far": lambda x, y: True}
         def targets(where, n):
+            if isinstance(where, tuple):
+                assert len(where[2]) == n, (name, where, n)
+                return list(where[2])
             if where == "ring":
                 return [(kx + 128 * math.cos(math.radians(90 + 360 * j / n)),
                          ky + 128 * math.sin(math.radians(90 + 360 * j / n))) for j in range(n)]
@@ -1136,24 +1161,27 @@ class Level:
             if where == "corners":
                 return [corners[j % 4] for j in range(n)]
             return [corners[0]] * n
-        shut = list(avoid) + getattr(self, "mouths", [])
-        cand = [(x, y) for y in range(y0 + 48, y1 - 47, 16) for x in range(x0 + 48, x1 - 47, 16)
-                if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in shut)]
         out, groups = [], {}
-        for kind, n, after, where, skill in waves:
-            if where:
-                groups.setdefault((after, where), []).extend([(kind, skill)] * n)
+        for j, (kind, n, after, where, skill) in waves:
+            groups.setdefault((after, where), []).extend([(j, kind, skill)] * n)
         for (after, where), wave in groups.items():
-            for (kind, skill), (tx, ty) in zip(wave, targets(where, len(wave))):
+            if isinstance(where, tuple):                   # a file: in the region's room its targets are in
+                box = next(b for b in boxes if all(b[0] < x < b[2] and b[1] < y < b[3] for x, y in where[2]))
+                cand, inside, near = cands(box), lambda x, y: True, 32
+            else:
+                cand, inside, near = cands(boxes[0]), part[where], 192 if where in ("corners", "far") else None
+            for (j, kind, skill), (tx, ty) in zip(wave, targets(where, len(wave))):
                 r = RADIUS.get(kind, 20)
-                ok = [p for p in cand if part[where](*p)
-                      and all(max(abs(p[0] - a), abs(p[1] - b)) >= r + rb + 8 for a, b, rb in placed + taken)]
+                clear = placed + [(a, b, rb) for a, b, rb, w in taken
+                                  if w == (after, where) or not isinstance(where, tuple)]
+                ok = [p for p in cand if inside(*p)
+                      and all(max(abs(p[0] - a), abs(p[1] - b)) >= r + rb + 8 for a, b, rb in clear)]
                 assert ok, (name, kind, where)
                 x, y = min(ok, key=lambda p: (math.hypot(p[0] - tx, p[1] - ty), p))
-                assert where in ("ring", "west") or math.hypot(x - tx, y - ty) <= 192, (name, kind, where, (x, y))
-                taken.append((x, y, r))
+                assert near is None or math.hypot(x - tx, y - ty) <= near, (name, kind, where, (x, y))
+                taken.append((x, y, r, (after, where)))
                 angle = round(math.degrees(math.atan2(ky - y, kx - x)) / 45) * 45 % 360
-                out.append((kind, x, y, angle, after, skill))
+                out.append((j, kind, x, y, angle, after, skill, stands_in(AMBUSHES[name][0], where)))
         return out
 
     def budget(self):
@@ -1242,14 +1270,28 @@ TENANTS = {
 }
 # Doom's keys bring more (AjarAmbush cause 67: args[4] the key's editor number; tid ADOPTED: a tenant of where it comes).
 # key -> (the region it lies in, its waves in the order they are laid: (kind, count, after: the seconds it holds back
-# once the key is taken (args[2]), where in the region (WHERE; None: its rooms row by row from the first one's
+# once the key is taken (args[2]), where (WHERE: a part of the key's region's first room; a FILE: (FILE, the region,
+# targets) in that region's room the targets are in; None: the key's region's rooms row by row from the first one's
 # south-west corner, as all three were before 2026-11-29), skill: the lowest difficulty it is there on (None: thinned
 # as ambushers are, ajarmap.ambush))). Laid in this order and counted in it for the thinning: the red skull's last,
 # so that the blue card's and the yellow card's keep their difficulty (PLAN.md, "MAP25: the red skull's ambush,
-# bigger")
+# bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 12 where
+# there were 4 (a multiple of four: the red skull's and the machine hall's thinning as before), all with their skill:
+# a pincer in the gallery, the corridor closing from both ends, U3's office the only cover and the last wave in it
+# too (PLAN.md, "MAP25: the yellow card's ambush, a pincer in the gallery")
 AMBUSH_KEY = 67
+FILE = "file"
+U3_SOUTH = (FILE, P.U3, ((-96, -2304), (-96, -2368)))           # U3's gallery, south of the office's doorway
+U3_END = (FILE, P.U3, ((-96, -2440),))                          # ... at its south end
+U4_DUC = (FILE, P.U4, ((-96, -1936), (-96, -1872)))             # U4's gallery just past DUc (twice: 0 s and 5 s)
+U4_NORTH = (FILE, P.U4, ((-96, -1808), (-96, -1700), (-96, -1620)))   # ... further north, the hell knight in front
 AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None)]),
-            "yellow card": (P.U3, [(SPEC, 2, 0, None, None), (IMP, 2, 0, None, None)]),
+            "yellow card": (P.U3, [(PINK, 1, 0, U3_SOUTH, 1), (PINK, 1, 0, U3_SOUTH, 2),
+                                   (IMP, 1, 0, U4_DUC, 1), (IMP, 1, 0, U4_DUC, 2),
+                                   (HK, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 3),
+                                   (REV, 1, 5, U3_END, 2),
+                                   (SPEC, 1, 5, "west", 1), (SPEC, 1, 5, "west", 3),
+                                   (IMP, 1, 5, U4_DUC, 1), (IMP, 1, 5, U4_DUC, 3)]),
             "red skull": (P.E1, [(HK, 2, 0, "ring", None), (IMP, 4, 0, "ring", None),
                                  (CG, 2, 2, "west", None), (PINK, 3, 2, "west", None),
                                  (REV, 2, 5, "corners", None), (CACO, 2, 5, "corners", None),
@@ -1257,8 +1299,15 @@ AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None
 # where a wave stands in the region's first room: "ring" round the key, RING from it; "west" its west half; "corners"
 # its corners, the furthest from the key first; "far" the corner furthest from the key. Each spot 48 in from the
 # walls, clear of `avoid` and of the frames' mouths (72), of the region's tenants and of each other by their radii
-# (+8); the region's supplies keep AMBUSH_CLEAR more than an ambusher's radius off its spot
+# (+8); the region's supplies keep AMBUSH_CLEAR more than an ambusher's radius off its spot. A FILE's spots are the
+# nearest such to its targets (within 32), clear of its own wave's (not of the other waves': a spot still stood on
+# waits until it is free), laid before the region's tenants, which keep clear of them
 WHERE = ("ring", "west", "corners", "far")
+
+
+def stands_in(region, where):
+    """The region a key's wave stands in: a FILE's own, else the key's (`region`)."""
+    return where[1] if isinstance(where, tuple) else region
 RING = (96, 160)
 AMBUSH_CLEAR = 28                   # an item's radius (20) and 8
 # supplies, by tier (the stretches' order): what fills a region's ammunition to RATIO times its tenants' hit points

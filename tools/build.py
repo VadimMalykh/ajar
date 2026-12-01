@@ -147,6 +147,10 @@ for name, mod in MAPS.items():
 for name, mod in MAPS.items():                  # a level checked another way prints its own figures (MAP18: the stopwatch; MAP19: the measure)
     if hasattr(mod, "MEASURE"):
         print("\n".join(mod.MEASURE))
+# MAP26 is made by tools/classic.py (from the player's own doom2.wad, into ajar-classic.pk3 only); its model has no
+# id's numbers in it and is checked here, with the other levels' (tools/puzzle26.py: stops the build when a line fails)
+import puzzle26
+print("\n".join(puzzle26.check()))
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))
