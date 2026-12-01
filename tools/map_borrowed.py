@@ -397,7 +397,7 @@ W7 = (4752, 4752, 5264, 5712)                        # the west wing (region 3)
 N7 = (4752, 4224, 6704, 4736)                        # the source (region 4), the exit south of it
 RH, RE, RW, RN = 1, 2, 3, 4
 CEIL7 = {"A": 192, RH: 256, RE: 192, RW: 192, RN: 256}
-LIGHT7 = dict(now=112, then=208, doom=176)
+LIGHT7 = dict(now=160, then=208, doom=176)
 DOOR7 = (5312, 5440)                                 # A's door into H (x), in the wall y 5712..5728
 WIN7 = (5504, 5760)                                  # the barred window onto H (x), the same wall; sill 32, top 104
 CLOCK7 = 106                                         # the fixed clocked doorway in A's east wall (126 THEN), door no. 4
