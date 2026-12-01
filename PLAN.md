@@ -28892,7 +28892,6 @@ undone by the plate that forgets. The room stays as built: its lesson is that th
 one a later self has to serve. Open for Vadim's play: whether the end at C2's moment says enough for the player to
 find the wait, or the room needs a word.
 
-<<<<<<< HEAD
 ## MAP16: an arch-vile in RED's ambush (built 2026-12-01)
 
 `tools/map_institute6.py` (the ambushes). **What Vadim asked, playing:** an arch-vile in the canteen when RED is
@@ -29016,7 +29015,7 @@ left out, as they come only in their go):
 **Not played by hand.** Whether a woken monster of the corridor from box 2 or of the way down to the workshop
 leaves its place before the second self comes is not looked at (an ordinary monster of part 2 either way). Skills
 other than 3: counted (thing by thing), not played.
-=======
+
 ## MAP26: the first level in after, the concept (2026-12-01, agreed with Vadim; nothing built)
 
 **Vadim** (2026-12-01): "Let's start working on map26 concept. My understanding that it's happening mostly in future
@@ -29279,7 +29278,6 @@ hitscanHitOneTakesTheShooter (four shots, all missed, see point 5); with the sho
 - The red key gate W as a keyed gate (it cannot be walked through: 16 deep); its key logic is NW's.
 - A player shooting a monster through a door (the hitscan through a portal is shown monster to monster and player to
   barrel only).
->>>>>>> map26-lab
 
 ## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
 
