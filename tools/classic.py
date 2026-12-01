@@ -1010,9 +1010,13 @@ HUB = {"N": (61, 4001, 78, 74, 128), "NE": (76, 4002, 76, 75, 124.45), "E": (65,
        "SE": (97, 4004, 34, 33, 124.45), "S": (63, 4005, 32, 31, 128), "SW": (99, 4006, 46, 45, 124.45),
        "W": (60, 4007, 43, 42, 128), "NW": (111, 4008, 84, 82, 124.45)}
 # Kept: the octagon, its middle, the eight alcoves and door sectors; behind N the little room the door opened on
-# (77: floor 0, ceiling 160; its far walls are walls now), behind S the step (28) whose far edge, line 67, becomes the
-# seam into Ajar's room. Behind the other six the door's far face is a wall now (trim()), 8 behind the door's face.
-HUB_KEEP = (30, 35, 74, 78, 77, 75, 76, 36, 37, 33, 34, 31, 32, 28, 45, 46, 42, 43, 82, 84)
+# (77; its far walls are walls now), behind S the step (28) whose far edge, line 67, becomes the seam into Ajar's
+# room; behind E id's room (18, 304 x 320, its other ways out walls now); behind NE, SW and NW the corridors' own
+# alcoves (66, 44, 83: 16 deep), behind W its 8 deep sill (39). Behind SE the door's far face is a wall (trim()), 8
+# behind the door's face. A hung gate is walked through only when the room behind its face is deeper than the
+# walker's radius (GZDoom stops the walker at the wall behind before its middle crosses the portal line: eight.zs,
+# MODE=1), so the depths behind the eight faces differ on purpose: 8 (SE), 16 (W), 24 (NE, SW, NW), more (N, E, S).
+HUB_KEEP = (30, 35, 74, 78, 77, 75, 76, 36, 37, 33, 34, 31, 32, 28, 45, 46, 42, 43, 82, 84, 18, 66, 44, 83, 39)
 SEAM8 = ((2080, 2344), (1952, 2344))       # line 67 as trim() leaves it (turned to face the step, 28): Ajar's room is south
 # The Crusher (MAP06, piece 2), moved by CRUSH_D. Its crusher is sector 115, the raised box west of the big hall (103;
 # x -320..0, y 896..1216 of MAP06, floor -384, ceiling -128, tag 13): the switch, line 587 in the niche 117 on the

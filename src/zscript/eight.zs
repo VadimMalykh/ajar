@@ -166,36 +166,39 @@ class EightTest : EventHandler
 	{
 		let it = level.CreateSectorTagIterator(tag);
 		int i = it.Next();
-		return i < 0 ? null : level.sectors[i];
+		if (i < 0) return null;
+		return level.sectors[i];
 	}
 
 	// damage seen, by thing (WorldThingDamaged)
 	Array<Actor> hurt, hurtBy;
 	Array<int> hurtAmount, hurtTic;
-	Array<Name> hurtType;
+	Array<String> hurtType;
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing() || !e.Thing) return;
-		hurt.Push(e.Thing); hurtBy.Push(e.DamageSource); hurtAmount.Push(e.Damage); hurtTic.Push(tic); hurtType.Push(e.DamageType);
+		hurt.Push(e.Thing); hurtBy.Push(e.DamageSource); hurtAmount.Push(e.Damage); hurtTic.Push(tic);
+		string ty = e.DamageType;
+		hurtType.Push(ty);
 	}
-	int DamageTo(Actor a, Name type = 'None', Actor by = null)
+	int DamageTo(Actor a, string type = "", Actor by = null)
 	{
 		int n = 0;
 		for (int i = 0; i < hurt.Size(); i++)
-			if (hurt[i] == a && (type == 'None' || hurtType[i] == type) && (!by || hurtBy[i] == by)) n += hurtAmount[i];
+			if (hurt[i] == a && (type == "" || hurtType[i] ~== type) && (!by || hurtBy[i] == by)) n += hurtAmount[i];
 		return n;
 	}
-	string Hits(Actor a, Name type = 'None')
+	string Hits(Actor a, string type = "")
 	{
 		string s = "";
 		for (int i = 0; i < hurt.Size(); i++)
-			if (hurt[i] == a && (type == 'None' || hurtType[i] == type))
-				s = s .. String.Format(" %d@%d(%s by %s)", hurtAmount[i], hurtTic[i], "" .. hurtType[i], hurtBy[i] ? "" .. hurtBy[i].GetClassName() : "-");
+			if (hurt[i] == a && (type == "" || hurtType[i] ~== type))
+				s = s .. String.Format(" %d@%d(%s by %s)", hurtAmount[i], hurtTic[i], hurtType[i], hurtBy[i] ? "" .. hurtBy[i].GetClassName() : "-");
 		return s == "" ? "none" : s;
 	}
 
 	// the piece the player was in last tic, and the tic it changed (crossings)
-	int lastPiece = -1, pieceChangedAt;
+	int lastPiece, pieceChangedAt;      // lastPiece -1 at tic 1
 
 	override void WorldTick()
 	{
@@ -208,6 +211,7 @@ class EightTest : EventHandler
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			c = AjarClassic.Get();
+			lastPiece = -1;
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
 			while (d = AjarDoor(di.Next()))
@@ -227,16 +231,18 @@ class EightTest : EventHandler
 				Line l = L(id);
 				if (!l) { Info(String.Format("gate %d: no line", id)); continue; }
 				Sector ds = l.backsector;
+				Vector2 inw = Inward(id);
 				Info(String.Format("gate %d: line %d, %.2f wide, special %d (%d,%d,%d,%d), portal %d, door sector %d %.0f..%.0f opens to %.0f (%.0f high), frame %d; inward (%.3f,%.3f)",
 					id, l.Index(), l.delta.Length(), l.special, l.args[0], l.args[1], l.args[2], l.args[3], l.isLinePortal(), ds ? ds.Index() : -1,
-					ds ? FZ(ds) : 0, ds ? CZ(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) - FZ(ds) : 0, h.FindFrame(id) != null, Inward(id).x, Inward(id).y));
+					ds ? FZ(ds) : 0, ds ? CZ(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) - FZ(ds) : 0, h.FindFrame(id) != null, inw.x, inw.y));
 			}
 			for (int id = FRED; id <= FYELLOW; id++)
 			{
 				Line l = L(id);
 				if (!l) { Info(String.Format("far side %d: no line", id)); continue; }
 				Vector2 p = Off(id, 32);
-				Info(String.Format("far side %d: line %d, %.2f wide, mouth (%.0f,%.0f), 32 in front: piece %d", id, l.Index(), l.delta.Length(), Mouth(id).x, Mouth(id).y,
+				Vector2 mth = Mouth(id);
+				Info(String.Format("far side %d: line %d, %.2f wide, mouth (%.0f,%.0f), 32 in front: piece %d", id, l.Index(), l.delta.Length(), mth.x, mth.y,
 					level.PointInSector(p).GetUDMFInt('user_piece')));
 			}
 		}
@@ -268,7 +274,7 @@ class EightTest : EventHandler
 	{
 		return PieceOf(mo) == piece && Near(mo, to, 260) && Past(to, mo.pos.xy) < 0 && Facing(mo, InAngle(to));
 	}
-	string Out(Actor mo, int to) { return String.Format("%s; %.1f in front of %d, %.1f along it", Where(mo), -Past(to, mo.pos.xy), to, AlongOf(to, mo.pos.xy)); }
+	string OutAt(Actor mo, int to) { return String.Format("%s; %.1f in front of %d, %.1f along it", Where(mo), -Past(to, mo.pos.xy), to, AlongOf(to, mo.pos.xy)); }
 
 	// === MODE=1: three doors in three gates at once, walked both ways; one moved; widths ===========================
 	double openWhenCrossed;
@@ -278,10 +284,10 @@ class EightTest : EventHandler
 		if (Seg(30))
 		{
 			if (lastPiece == piece && pieceChangedAt == tic) openWhenCrossed = GateOpen(gate);
-			if (tt == 29) { Keys(); Check(name .. "Through", CameOut(mo, far, piece), Out(mo, far) .. String.Format("; the door %.0f open when crossed", openWhenCrossed)); }
+			if (tt == 29) { Keys(); Check(name .. "Through", CameOut(mo, far, piece), OutAt(mo, far) .. String.Format("; the door %.0f open when crossed", openWhenCrossed)); }
 		}
 		if (At()) Into(mo, far, 60, -side);
-		if (Seg(40) && tt == 39) { Keys(); Check(name .. "Back", CameOut(mo, gate, 1), Out(mo, gate)); }
+		if (Seg(40) && tt == 39) { Keys(); Check(name .. "Back", CameOut(mo, gate, 1), OutAt(mo, gate)); }
 	}
 	void HangByUse(Actor mo, AjarDoor d, int gate, string name)
 	{
@@ -290,6 +296,26 @@ class EightTest : EventHandler
 		if (At()) PressUse(mo);
 		if (At()) Check(name, d.frame && d.frame.args[0] == gate && !h.carried, h.said);
 	}
+	// how deep the room behind gate id's face is: the nearest wall (a one-sided or blocking line) behind it, between its two ends
+	double Depth(int id)
+	{
+		Line g = L(id);
+		double w = g.delta.Length(), best = 1e9;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l == g || (l.backsector && !(l.flags & Line.ML_BLOCKING))) continue;
+			int n = int(l.delta.Length() / 2) + 1;
+			for (int k = 0; k <= n; k++)
+			{
+				Vector2 p = l.v1.p + l.delta * (double(k) / n);
+				double a = AlongOf(id, p), d = Past(id, p);
+				if (a > 1 && a < w - 1 && d > 0.5 && d < best) best = d;
+			}
+		}
+		return best;
+	}
+	static const string names[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
 	Vector2 landA, landB;
 	int pieceA, pieceB;
 	void Gates(Actor mo)
@@ -307,10 +333,10 @@ class EightTest : EventHandler
 		{
 			if (lastPiece == 2 && pieceChangedAt == tic) { openWhenCrossed = GateOpen(E); Info(String.Format("crossed E into the crusher %d tics after the hanging, the door %.0f open", tt + 2, openWhenCrossed)); }
 			if (tt == 0 || tt == 4 || tt == 8) Info(String.Format("E's door %.1f open, %d tics after the hanging; %s", GateOpen(E), tt + 2, Where(mo)));
-			if (tt == 29) { Keys(); Check("redEThrough", CameOut(mo, FRED, 2), Out(mo, FRED)); }
+			if (tt == 29) { Keys(); Check("redEThrough", CameOut(mo, FRED, 2), OutAt(mo, FRED)); }
 		}
 		if (At()) Into(mo, FRED, 60);
-		if (Seg(40) && tt == 39) { Keys(); Check("redEBack", CameOut(mo, E, 1), Out(mo, E)); }
+		if (Seg(40) && tt == 39) { Keys(); Check("redEBack", CameOut(mo, E, 1), OutAt(mo, E)); }
 		// GREEN into N, BLUE into S
 		HangByUse(mo, green, N, "greenHungInN");
 		if (Seg(20) && tt == 19) Info(String.Format("N's door %.0f open", GateOpen(N)));
@@ -324,19 +350,19 @@ class EightTest : EventHandler
 		Walk(mo, "redAgain", E, FRED, 2);
 		Walk(mo, "greenAgain", N, FGREEN, 0);
 		Walk(mo, "blueAgain", S, FBLUE, 3);
-		// GREEN taken out of N by its leaf (a real USE) and hung in SE, which is on the slant and 124.45 wide (GREEN's far
+		// GREEN taken out of N by its leaf (a real UNE) and hung in NE, which is on the slant and 124.45 wide (GREEN's far
 		// side is 128): where the walk comes out, both ways
 		if (At()) UseLeaf(mo, green, N);
 		if (At()) Check("greenTakenFromN", h.carried == green && !green.frame, h.said);
 		if (Seg(60) && tt == 59) Check("nShutsWhenGreenGoes", GateOpen(N) < 1, String.Format("N's door %.1f open; its special %d", GateOpen(N), L(N).special));
-		if (At()) PoseAt(mo, SE, 48);
+		if (At()) PoseAt(mo, NE, 48);
 		if (At()) PressUse(mo);
-		if (At()) Check("greenHungInSE", green.frame && green.frame.args[0] == SE && !h.carried, h.said);
-		if (Seg(20) && tt == 19) Info(String.Format("SE's door %.0f open", GateOpen(SE)));
-		Walk(mo, "greenSE", SE, FGREEN, 0);
-		if (At()) Info(String.Format("SE (%.2f wide) to GREEN's far side (%.2f): through SE's middle out at %.2f along 203 (its middle %.2f)", L(SE).delta.Length(), L(FGREEN).delta.Length(),
+		if (At()) Check("greenHungInNE", green.frame && green.frame.args[0] == NE && !h.carried, h.said);
+		if (Seg(20) && tt == 19) Info(String.Format("NE's door %.0f open", GateOpen(NE)));
+		Walk(mo, "greenNE", NE, FGREEN, 0);
+		if (At()) Info(String.Format("NE (%.2f wide) to GREEN's far side (%.2f): through NE's middle out at %.2f along 203 (its middle %.2f)", L(NE).delta.Length(), L(FGREEN).delta.Length(),
 			AlongOf(FGREEN, mo.pos.xy), L(FGREEN).delta.Length() / 2));
-		Walk(mo, "greenSEOffMiddle", SE, FGREEN, 0, 40);
+		Walk(mo, "greenNEOffMiddle", NE, FGREEN, 0, 40);
 		// YELLOW, whose far side is 64 wide as Ajar's doors are, in N (128): the two halves of N
 		if (At()) { yellow.Used(mo); if (h.carried != yellow) { h.carried = yellow; yellow.carried = true; yellow.Hide(); } }
 		if (At()) PoseAt(mo, N, 48);
@@ -351,7 +377,7 @@ class EightTest : EventHandler
 			{
 				Keys();
 				if (k) { landB = mo.pos.xy; pieceB = PieceOf(mo); } else { landA = mo.pos.xy; pieceA = PieceOf(mo); }
-				Info(String.Format("through N %.0f along its middle: %s", side, Out(mo, FYELLOW)));
+				Info(String.Format("through N %.0f along its middle: %s", side, OutAt(mo, FYELLOW)));
 			}
 		}
 		if (At())
@@ -363,12 +389,43 @@ class EightTest : EventHandler
 			Info(String.Format("the other half came out at (%.1f,%.1f): %.1f along 204, %.1f in front of it; in sector %d (piece %d), %s", o.x, o.y, aIn ? b : a, -Past(FYELLOW, o),
 				level.PointInSector(o).Index(), level.PointInSector(o).GetUDMFInt('user_piece'), InRoom(mo) ? "inside the room's walls" : "outside the room"));
 		}
+		// every gate with GREEN hung in it (the keyed two opened with their keys first): walked through, or stopped
+		if (At())
+		{
+			TakeDown(yellow); TakeDown(red); TakeDown(blue); TakeDown(green);
+			mo.GiveInventory("RedCard", 1); mo.GiveInventory("YellowCard", 1);
+		}
+		for (int k = 0; k < 2; k++)
+		{
+			int id = k ? NW : W;
+			if (At()) PoseAt(mo, id, 48);
+			if (At()) PressUse(mo);
+			if (Seg(40) && tt == 39) Info(String.Format("%s opened with its key: %.0f open", names[id - N], GateOpen(id)));
+		}
+		for (int k = 0; k < 8; k++)
+		{
+			int id = N + k;
+			if (At()) HangIn(green, id, mo);
+			if (Seg(25)) {}
+			if (At()) Into(mo, id);
+			if (Seg(30) && tt == 29)
+			{
+				Keys();
+				bool through = CameOut(mo, FGREEN, 0);
+				double dep = Depth(id);
+				// the player's box is square, along x and y: across a slanted face it reaches radius * (|x| + |y|) of the
+				// face's normal, 22.6 for 16
+				Vector2 n = Inward(id);
+				double reach = mo.radius * (abs(n.x) + abs(n.y));
+				Check("walk" .. names[k] .. "ThroughIffDeeperThanTheBoxReaches", through == (dep > reach + 0.1), String.Format("through %d; the room behind the face %.1f deep, the player's box reaches %.1f past its middle; the door %.0f open; %s",
+					through, dep, reach, GateOpen(id), through ? OutAt(mo, FGREEN) : String.Format("stopped %.1f before the face", -Past(id, mo.pos.xy))));
+			}
+		}
 	}
 
 	// === MODE=2: the gates unhung: USE on each from the hub, then a walk in =======================================
 	void Unhung(Actor mo)
 	{
-		static const string names[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
 		for (int k = 0; k < 8; k++)
 		{
 			int id = N + k;
@@ -382,10 +439,14 @@ class EightTest : EventHandler
 				double past = Past(id, mo.pos.xy);
 				double open = GateOpen(id);
 				string where = String.Format("door %.1f open; %.1f past the face; %s", open, past, Where(mo));
+				Info(String.Format("%s: %.2f wide, the room behind its face %.1f deep", names[k], L(id).delta.Length(), Depth(id)));
 				if (id == W || id == NW) Check("unhung" .. names[k] .. "RefusedWithoutItsKey", open < 1 && past < 0, where);
-				else if (id == N) Check("unhungNOpensOntoIdsRoom", open > 56 && past > 30 && PieceOf(mo) == 1, where);
-				else if (id == S) Check("unhungSOpensOntoAjarsRoom", open > 56 && PieceOf(mo) == 0, where);
-				else Check("unhung" .. names[k] .. "OpensOntoAWall", open > 56 && past < 8, where);
+				else
+				{
+					Check("unhung" .. names[k] .. "Opens", open > 56, where);
+					if (id == N || id == E) Check("unhung" .. names[k] .. "OntoIdsRoom", past > 30 && PieceOf(mo) == 1, where);
+					if (id == S) Check("unhungSOntoAjarsRoom", PieceOf(mo) == 0, where);
+				}
 			}
 		}
 		// the S door from Ajar's room (its far face was given the face's DR special)
@@ -403,38 +464,38 @@ class EightTest : EventHandler
 		}
 	}
 
-	// === MODE=3: the keyed gate: W, Tricks and Traps' red door (D1, open stay, red) ================================
+	// === MODE=3: the keyed gate: NW, Tricks and Traps' yellow door (D1, open stay, yellow; NW, the red, is 16 deep behind: MODE=1) ================================
 	void Keyed(Actor mo)
 	{
-		if (At()) PoseAt(mo, W, 48);
+		if (At()) PoseAt(mo, NW, 48);
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("redDoorRefusesWithoutKey", GateOpen(W) < 1, String.Format("door %.1f open; special %d lock %d", GateOpen(W), L(W).special, L(W).args[3]));
-		HangByUse(mo, green, W, "greenHungInTheRedDoor");
-		if (Seg(60) && tt == 59) Check("lockedGateNotHeldOpen", GateOpen(W) < 1, String.Format("door %.1f open", GateOpen(W)));
-		if (At()) Into(mo, W);
-		if (Seg(30) && tt == 29) { Keys(); Check("blockedFromTheHub", PieceOf(mo) == 1 && Past(W, mo.pos.xy) < 0, Out(mo, W)); }
+		if (Seg(40) && tt == 39) Check("yellowDoorRefusesWithoutKey", GateOpen(NW) < 1, String.Format("door %.1f open; special %d lock %d", GateOpen(NW), L(NW).special, L(NW).args[3]));
+		HangByUse(mo, green, NW, "greenHungInTheYellowDoor");
+		if (Seg(60) && tt == 59) Check("lockedGateNotHeldOpen", GateOpen(NW) < 1, String.Format("door %.1f open", GateOpen(NW)));
+		if (At()) Into(mo, NW);
+		if (Seg(30) && tt == 29) { Keys(); Check("blockedFromTheHub", PieceOf(mo) == 1 && Past(NW, mo.pos.xy) < 0, OutAt(mo, NW)); }
 		if (At()) Into(mo, FGREEN, 60);
 		if (Seg(40) && tt == 39) { Keys(); Check("blockedFromGreensFarSide", PieceOf(mo) == 0 && InRoom(mo), Where(mo)); }
-		if (At()) PoseAt(mo, W, 48);
+		if (At()) PoseAt(mo, NW, 48);
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("useWithADoorHungRefuses", GateOpen(W) < 1 && green.frame && green.frame.args[0] == W && !h.carried, String.Format("door %.1f open; %s", GateOpen(W), h.said));
-		if (At()) { mo.GiveInventory("RedCard", 1); Info("given the red card"); }
+		if (Seg(40) && tt == 39) Check("useWithADoorHungRefuses", GateOpen(NW) < 1 && green.frame && green.frame.args[0] == NW && !h.carried, String.Format("door %.1f open; %s", GateOpen(NW), h.said));
+		if (At()) { mo.GiveInventory("YellowCard", 1); Info("given the yellow card"); }
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("redKeyOpensIt", GateOpen(W) > 56 && green.frame && green.frame.args[0] == W, String.Format("door %.1f open, special now %d", GateOpen(W), L(W).special));
-		if (At()) Into(mo, W);
-		if (Seg(30) && tt == 29) { Keys(); Check("throughTheRedDoorToGreen", CameOut(mo, FGREEN, 0), Out(mo, FGREEN)); }
+		if (Seg(40) && tt == 39) Check("yellowKeyOpensIt", GateOpen(NW) > 56 && green.frame && green.frame.args[0] == NW, String.Format("door %.1f open, special now %d", GateOpen(NW), L(NW).special));
+		if (At()) Into(mo, NW);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheYellowDoorToGreen", CameOut(mo, FGREEN, 0), OutAt(mo, FGREEN)); }
 		if (At()) Into(mo, FGREEN, 60);
-		if (Seg(40) && tt == 39) { Keys(); Check("backThroughTheRedDoor", CameOut(mo, W, 1), Out(mo, W)); }
-		// GREEN taken out: what the red door is then
-		if (At()) UseLeaf(mo, green, W);
-		if (At()) Check("greenTakenFromTheRedDoor", h.carried == green && !green.frame, h.said);
-		if (Seg(60) && tt == 59) Info(String.Format("GREEN gone: the red door %.1f open, special %d", GateOpen(W), L(W).special));
-		if (At()) { h.DropDoor(green, mo); h.carried = null; green.SetOrigin((2048, 2064, 8), false); PoseAt(mo, W, 48); }
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughTheYellowDoor", CameOut(mo, NW, 1), OutAt(mo, NW)); }
+		// GREEN taken out: what the yellow door is then
+		if (At()) UseLeaf(mo, green, NW);
+		if (At()) Check("greenTakenFromTheYellowDoor", h.carried == green && !green.frame, h.said);
+		if (Seg(60) && tt == 59) Info(String.Format("GREEN gone: the yellow door %.1f open, special %d", GateOpen(NW), L(NW).special));
+		if (At()) { h.DropDoor(green, mo); h.carried = null; green.SetOrigin((2048, 2064, 8), false); PoseAt(mo, NW, 48); }
 		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("redDoorShutForGoodOnceTheDoorWent", GateOpen(W) < 1, String.Format("USE with the red card: door %.1f open, special %d", GateOpen(W), L(W).special));
+		if (Seg(40) && tt == 39) Check("yellowDoorShutForGoodOnceTheDoorWent", GateOpen(NW) < 1, String.Format("USE with the yellow card: door %.1f open, special %d", GateOpen(NW), L(NW).special));
 		// hung again: held open (the door was opened with its key once)
-		HangByUse(mo, green, W, "greenHungAgain");
-		if (Seg(40) && tt == 39) Check("unlockedGateHeldOpenAgain", GateOpen(W) > 56, String.Format("door %.1f open", GateOpen(W)));
+		HangByUse(mo, green, NW, "greenHungAgain");
+		if (Seg(40) && tt == 39) Check("unlockedGateHeldOpenAgain", GateOpen(NW) > 56, String.Format("door %.1f open", GateOpen(NW)));
 	}
 
 	// === MODE=4: the crusher as a far side ========================================================================
@@ -488,9 +549,9 @@ class EightTest : EventHandler
 			for (int i = 0; i < ceilLog.Size(); i++) s = s .. String.Format(" %.0f", ceilLog[i]);
 			Info("the crusher's ceiling every 20 tics:" .. s);
 			Check("impFollowedThroughRed", impThroughAt > 0, String.Format("through at %d", impThroughAt));
-			Check("impCrushed", imp == null || imp.health <= 0 || DamageTo(imp, 'Crush') > 0, String.Format("%s; crush damage%s", Where(imp), Hits(imp, 'Crush')));
-			Info(String.Format("the zombie in the far side's mouth: health %d, %s; crush damage%s", inMouth ? inMouth.health : -1, Where(inMouth), Hits(inMouth, 'Crush')));
-			Check("zombieInTheGateNotCrushed", atGate && atGate.health > 0 && DamageTo(atGate, 'Crush') == 0, String.Format("health %d; %s; all damage%s", atGate ? atGate.health : -1, Where(atGate), Hits(atGate)));
+			Check("impCrushed", imp == null || imp.health <= 0 || DamageTo(imp, "Crush") > 0, String.Format("%s; crush damage%s", Where(imp), Hits(imp, "Crush")));
+			Info(String.Format("the zombie in the far side's mouth: health %d, %s; crush damage%s", inMouth ? inMouth.health : -1, Where(inMouth), Hits(inMouth, "Crush")));
+			Check("zombieInTheGateNotCrushed", atGate && atGate.health > 0 && DamageTo(atGate, "Crush") == 0, String.Format("health %d; %s; all damage%s", atGate ? atGate.health : -1, Where(atGate), Hits(atGate)));
 		}
 		// the player under it, without godmode, for 12 tics
 		if (At())
@@ -503,8 +564,8 @@ class EightTest : EventHandler
 		if (Seg(12) && tt == 11)
 		{
 			mo.player.cheats |= CF_GODMODE;
-			int d = DamageTo(mo, 'Crush');
-			Check("playerCrushedTakesDoomsDamage", d > 0, String.Format("crush damage %d in 12 tics:%s; health %d", d, Hits(mo, 'Crush'), mo.health));
+			int d = DamageTo(mo, "Crush");
+			Check("playerCrushedTakesDoomsDamage", d > 0, String.Format("crush damage %d in 12 tics:%s; health %d", d, Hits(mo, "Crush"), mo.health));
 			mo.A_SetHealth(100);
 			Pose(mo, CX - 160, 840, 90);
 		}
@@ -527,7 +588,6 @@ class EightTest : EventHandler
 	// === MODE=5: behind the trap: BLUE's far side in the closet of imps ===========================================
 	Array<Actor> imps;
 	int firstSeen;
-	Actor Imp(int k) { return k < imps.Size() ? imps[k] : null; }
 	int Aware()
 	{
 		int n = 0;
@@ -566,7 +626,7 @@ class EightTest : EventHandler
 		if (Seg(30) && tt == 29)
 		{
 			Keys();
-			Check("intoTheClosetBehindThem", CameOut(mo, FBLUE, 3), Out(mo, FBLUE));
+			Check("intoTheClosetBehindThem", CameOut(mo, FBLUE, 3), OutAt(mo, FBLUE));
 			Info("as he comes in:" .. ImpsSeen(mo));
 		}
 		// quiet, behind them, more than 64 off
@@ -613,7 +673,7 @@ class EightTest : EventHandler
 		if (At()) WalkTo(UX + 1504, 940);
 		if (Seg(30)) {}
 		if (At()) Into(mo, FBLUE, 50);
-		if (Seg(40) && tt == 39) { Keys(); Check("fromTheHallThroughTheClosetToTheHub", CameOut(mo, E, 1), Out(mo, E)); }
+		if (Seg(40) && tt == 39) { Keys(); Check("fromTheHallThroughTheClosetToTheHub", CameOut(mo, E, 1), OutAt(mo, E)); }
 	}
 
 	// === MODE=6: infighting and barrels through a door (RED in E: the hub and the crusher box) ======================
@@ -638,7 +698,7 @@ class EightTest : EventHandler
 		}
 		if (Seg(140))
 		{
-			if (!hitAt && DamageTo(hit, 'None', shooter) > 0) { hitAt = tic; Info(String.Format("%s: hit after %d tics:%s", kind, tt, Hits(hit))); }
+			if (!hitAt && DamageTo(hit, "", shooter) > 0) { hitAt = tic; Info(String.Format("%s: hit after %d tics:%s", kind, tt, Hits(hit))); }
 			if (!hitAt && tt % 35 == 0 && shooter) { shooter.target = lure; shooter.SetState(shooter.MissileState); }
 			if (tt == 139)
 			{
@@ -748,9 +808,9 @@ class EightTest : EventHandler
 		if (tic == 20 + 70 * 8 - 5) { TakeDown(red); HangIn(blue, N, mo); }
 		View(mo, 8, 2016, 2700, 90, "BLUE hung in N: the closet, the imps' backs");
 		View(mo, 9, UX + 1544, 970, 270, "in the closet at BLUE's far side, behind the imps");
-		if (tic == 20 + 70 * 10 - 5) HangIn(green, W, mo);
-		View(mo, 10, 1880, 2592, 180, "GREEN hung in W, the red door, no key: shut");
-		View(mo, 11, 1940, 2184, 180, "GREEN's far side in Ajar's room while it hangs in the locked W: the shut red door behind it");
+		if (tic == 20 + 70 * 10 - 5) HangIn(green, NW, mo);
+		View(mo, 10, 1920, 2700, 135, "GREEN hung in NW, the yellow door, no key: shut");
+		View(mo, 11, 1940, 2184, 180, "GREEN's far side in Ajar's room while it hangs in the locked NW: the shut yellow door behind it");
 		if (tic == 20 + 70 * 12 - 5) { TakeDown(blue); HangIn(yellow, N, mo); }
 		View(mo, 12, 2016, 2700, 90, "YELLOW (far side 64 wide) hung in N (128 wide)");
 		View(mo, 13, 2100, 2184, 0, "YELLOW's far side in Ajar's room while it hangs in N");
