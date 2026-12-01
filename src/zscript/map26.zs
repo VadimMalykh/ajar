@@ -416,6 +416,14 @@ class Map26Test : EightTest
 				Info(String.Format("off to the box %d tics after the switch: %s; the nearest of the horde %.0f away; %d of %d awake, %d in the hall's east part", tic - crusherFrom, Where(mo), near, awake, Living(horde), inHall));
 			}
 			if (!goAt) Keys();
+			else if (PieceOf(mo) != 1 && tt == goAt + 70)
+			{
+				// (the crowd in the box between him and the door: a player would fight his way; the test puts him there)
+				Info(String.Format("held up by the horde at %s: put 40 in front of RED's far side", Where(mo)));
+				PoseAt(mo, FRED, 40);
+				Keys(RUNKEY);
+			}
+			else if (PieceOf(mo) != 1 && tt > goAt + 70) { mo.angle = InAngle(FRED) + 180; Keys(RUNKEY); }
 			else if (PieceOf(mo) != 1)
 			{
 				if (abs(mo.pos.x - (CX2 - 160)) > 16 && mo.pos.y < CY2 + 1100) RunTo(mo, CX2 - 160, max(mo.pos.y + 40, CY2 + 900));
