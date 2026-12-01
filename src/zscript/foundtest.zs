@@ -20,6 +20,9 @@
 //     the body can be at it; with D hung THEN and nobody on P, B is never reached.
 //  7  unpaid: order one's go 1; go 2 through S to W without hanging D THEN: W stays
 //     shut and says R4's line once; nothing ends.
+//  8  the wall THEN: go 1 hangs D THEN and walks THEN through it into X THEN; go 2
+//     takes D NOW first (the self's taking is mimed): the universe ends when the
+//     self walks through the empty F THEN.
 // On foot (8 a tic, running 16 where said); every take and hang by a real USE (the
 // engine's CheckUse). THEN is NOW + (0, 4096). A 0..512 by 0..512; F (102, 122
 // THEN) in A's west wall at y 384..448; the clocked doorway (101, 121) in its east
@@ -193,6 +196,7 @@ class FoundTest : EventHandler
 		else if (mode == 5) Wall(mo, t);
 		else if (mode == 6) Alone(mo, t);
 		else if (mode == 7) Unpaid(mo, t);
+		else if (mode == 8) WallThen(mo, t);
 	}
 
 	// --- legs used by several modes ------------------------------------------------------------------
@@ -551,6 +555,60 @@ class FoundTest : EventHandler
 				Sum();
 				Next();
 			}
+		}
+	}
+
+	// ======================================================================================
+	// MODE 8: the wall THEN. Go 1 waits, takes D, hangs it THEN and walks THEN through it into X THEN, out by X
+	// THEN's time door. Go 2 takes D NOW first: the self's taking is mimed, so it never hangs D THEN, and the
+	// universe ends when the self walks through the empty F THEN.
+	void WallThen(PlayerPawn mo, int t)
+	{
+		int g = GoNum(), o = th.ot, key = g;
+		if (th.paradox)
+		{
+			Stand(mo);
+			if (t == pdxSeen + 5)
+			{
+				Check("r5ThenSelfThroughAnEmptyFrameEndsIt", th.paradoxes == 1 && th.paradoxCopy == 1 && fd.walls == 1 && fd.wallGo == 1
+					&& abs(fd.wallAt - inX1) <= 1 && !FThen().door && h.carried == D() && th.logs[0].broken.Size() == 1 && th.paradoxAt.y > OFF
+					&& th.paradoxWhy == "You changed the past, and your earlier self walked through a door\nthat was not there. This timeline cannot be.",
+					String.Format("wall at ot %d (go 1 into X THEN at %d), at (%d,%d)", fd.wallAt, inX1, th.paradoxAt.x, th.paradoxAt.y));
+				Sum();
+			}
+			return;
+		}
+		if (g == 1)
+		{
+			if (Leg(0, key) && o >= 60 && To(mo, (40, 416))) Next();
+			if (Leg(1, key)) { mo.angle = 180; PressUse(mo); Next(); }
+			Leg2(mo, 2, key, (440, 224));
+			if (Leg(3, key) && ToThen(mo)) Next();
+			Leg2(mo, 4, key, (40, OFF + 416));
+			if (Leg(5, key)) { mo.angle = 180; PressUse(mo); Next(); }
+			if (Leg(6, key) && Since() == 2) { Check("go1HungThen", HungThen()); Next(); }
+			if (Leg(7, key))
+			{
+				if (InX(mo)) { inX1 = o; Check("go1IntoXThen", InThen(mo) && D().frame == FThen()); Next(); }
+				else To(mo, (-60, OFF + 416));
+			}
+			Leg2(mo, 8, key, (960, OFF + 400));
+			if (Leg(9, key)) To(mo, (960, OFF + 540));      // X THEN's time door
+		}
+		if (g == 2)
+		{
+			AjarGhost e = Self(0);
+			OutOfBox(mo, key, 0, true);
+			Leg2(mo, 1, key, (40, 416));
+			if (Leg(2, key)) { mo.angle = 180; PressUse(mo); Next(); }
+			if (Leg(3, key) && Since() == 2)
+			{
+				Check("takenFirst", h.carried == D() && o < LoggedTake(0), String.Format("ot %d, go 1 took it at %d", o, LoggedTake(0)));
+				Next();
+			}
+			Leg2(mo, 4, key, (440, 470));
+			if (o == LoggedTake(0) + 2) Check("selfsTakingMimed", h.carried == D() && th.logs[0].broken.Size() == 1 && !th.paradox);
+			if (o == inX1 + 20) { Check("r5ThenSelfThroughAnEmptyFrameEndsIt", false, "no end"); Sum(); }
 		}
 	}
 
