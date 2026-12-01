@@ -152,9 +152,12 @@ The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the fir
 day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
-- **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
-  `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
-  yet to hang), as the outline has it; not designed.
+- **A: the secret way in from MAP26 or MAP27.** MAP26's first version exists since 2026-12-01 (MAP27 does not);
+  no way in is built, so MAP34 is reached by `MAP=MAP34 ./run.sh` only. Plan: "room 5 in small" (a door found
+  hanging that the player has yet to hang: the FOUND lab's room, now MAP34's room 6), as the outline has it; not
+  designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
+  room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
+  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
 - **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
   leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
   budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
