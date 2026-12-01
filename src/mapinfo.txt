@@ -576,9 +576,10 @@ map MAP33 "Third Person"
 }
 
 // The fourth secret level (tools/map_borrowed.py, src/zscript/map34.zs; the rules are the paradox lab's,
-// pdox.zs): four puzzle rooms in a row (2 to 5; room 1 was cut in the second version), goes in two times and on
-// credit. No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh. Until
-// there is a level after it, its way out starts it again. The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
+// pdox.zs): five puzzle rooms in a row (2 to 6; room 1 was cut in the second version), goes in two times and on
+// credit, then the fight at the end on the leak's rules (leak.zs: AjarLeakHandler; the Doom textures its regions
+// take are precached). No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
+// Until there is a level after it, its way out starts it again. The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
 	next = "MAP34"
@@ -586,7 +587,8 @@ map MAP34 "Borrowed Time"
 	nojump
 	nocrouch
 	music = "AJM_GAR2"
-	EventHandlers = "AjarThenHandler", "Map34Test"
+	PrecacheTextures = "BROWN1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "DOOR3", "DOORTRAK", "FLAT20", "FLOOR0_1", "FLOOR4_8", "FLOOR5_1", "FLOOR7_1", "GRAY1", "MIDBARS3", "STARTAN3", "TEKGREN2"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "Map34Test"
 }
 
 // The Pair door's demo (tools/map_lab.py): MAP=LAB ./run.sh
