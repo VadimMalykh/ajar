@@ -28845,7 +28845,11 @@ CheckUse), the shot by a hitscan of the player's. MODE 4 to 6 put the player int
 All of these were run on a quick package (the main package of the morning with this branch's ZScript, MAPINFO and
 the two maps regenerated); the full build's runs are below.
 
-FULL_BUILD_HERE
+**On the full build** (`./build.sh` in the worktree, exit 0, build/ajar.pk3): MAP34 MODE 3 checks 45, failed 0;
+MODES 4, 5, 6 checks 3, failed 0 each (4 and 6 end the universe as designed); MODE 1 eight views; PDOX MODE 3
+checks 27, failed 0, MODE 8 checks 12, failed 0, MODES 4, 6, 7 end in the paradox, 5 and all with no check
+failed; PLATE 3, SHUT 3, THEN 3, MAP32 3 no check failed (`grep -cE '^AJARTEST [A-Za-z0-9_]+=0$'` 0 in every
+log, and no line of a check with 0 followed by a note).
 
 ### Departures and choices
 
