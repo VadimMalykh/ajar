@@ -1178,20 +1178,28 @@ class PassTest : EventHandler
 		{
 			Apart(mo, 2700, -1100, 90, 1400, -1150);
 			m1 = Make("ShotgunGuy", (1300, -1150, 0), 0);
+			// held where it stands (speed 0): left free it walks into the bait, which is not solid, and fires at it from
+			// inside, every which way (in 3 of 5 runs not one pellet hit the imp behind in 350 tics: PLAN.md)
+			m1.speed = 0;
 			m2 = Make("DoomImp", (1480, -1150, 0), 0);          // 80 behind the bait, facing away from it
 			m2.A_SetHealth(1000);                               // (it is to answer, not to die)
-			sceneAt = tic; tookAt = tookAt2 = 0;
+			sceneAt = tic; tookAt = tookAt2 = 0; bites = 0; wasMelee = false;
 		}
 		if (Seg(350))
 		{
 			if (!tookAt && m1.target == Bait()) tookAt = tic;
 			if (!tookAt2 && m2.target == m1) tookAt2 = tic;
+			bool firing = m1.InStateSequence(m1.CurState, m1.MissileState);
+			if (firing && !wasMelee) bites++;           // (here: the sergeant's shots)
+			wasMelee = firing;
+			if (tt % 35 == 0) Console.Printf("AJARTEST info e t=%d: sergeant at %s angle %.0f state %s movecount %d reactiontime %d, target %s; shots so far %d", tic, Where(m1), m1.angle,
+				m1.CurState ? "" .. m1.CurState.DistanceTo(m1.SpawnState) : "-", m1.movecount, m1.reactiontime, Tgt(m1), bites);
 		}
 		if (At())
 		{
 			Check("decoy_e_sergeantHitsTheOneBehind", tookAt && tookAt2 && m2.health < 1000,
-				String.Format("the sergeant woke to the bait after %d tics; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s (health %d)",
-				tookAt ? tookAt - sceneAt : -1, tookAt2 ? tookAt2 - sceneAt : -1, m2.health, Tgt(m2), Tgt(m1), m1.health));
+				String.Format("the sergeant woke to the bait after %d tics and fired %d times; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s (health %d)",
+				tookAt ? tookAt - sceneAt : -1, bites, tookAt2 ? tookAt2 - sceneAt : -1, m2.health, Tgt(m2), Tgt(m1), m1.health));
 			Clear(mo);
 		}
 
