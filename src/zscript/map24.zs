@@ -19,7 +19,17 @@
 class AjarLeftHanging : EventHandler
 {
 	const MOUTH = 11;
+	const ALCOVE = 14;                     // the second version: a cause NOW, set when the alcove is first entered
+	const ALCOVE_X1 = 944; const ALCOVE_X2 = 1024; const ALCOVE_Y1 = 960; const ALCOVE_Y2 = 1024;     // NOW's box
 	bool saidGone, saidFound, built;
+	// the second version: the string line BEFORE (cause 17: 0 at A, 1 at B), its strings on yard A's ground (the
+	// strung one shows the string's flat, the other the ground's); the lodger NOW (bay C's 102 its home)
+	const LINE_CAUSE = 17;
+	const STRING_A = 2405; const STRING_B = 2406;
+	TextureID ground, cord;
+	int strung;
+	AjarLodger lodger;
+	bool lodgerLooked, lodgerGone;
 
 	static bool Here() { return level.mapname ~== "MAP24"; }
 
@@ -39,13 +49,78 @@ class AjarLeftHanging : EventHandler
 		if (!c) return;
 		if (!saidGone && c.setting == 0) { saidGone = true; Say("The test room was never built."); }
 		if (saidGone && !saidFound && AjarThenHandler.CauseDue(MOUTH * 16 + 1)) { saidFound = true; Say("It was found after all."); }
+		// the alcove (the third secret) first entered: its cause set, so the cacodemon's ambush comes (cause 63)
+		let p = players[consoleplayer].mo;
+		let al = th.FindCause(ALCOVE);
+		if (p && al && al.setting == 0 && p.pos.x > ALCOVE_X1 && p.pos.x < ALCOVE_X2 && p.pos.y > ALCOVE_Y1 && p.pos.y < ALCOVE_Y2)
+			th.SetCause(al, 1, p);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		ShowStrings(th);
+		TendLodger(th, h);
 		if (h && h.wayOutBuilt != built)
 		{
 			built = h.wayOutBuilt;
 			Say(built ? "Fifty years on, the BLUE door hangs in the brass frame.\nThe night room has opened onto itself."
 				: "The brass frame is empty again.\nThe BLUE door was never left hanging.");
 		}
+	}
+
+	// BEFORE: the string line's two strings on the ground, the strung one shown (the line's cause, by its lever)
+	void ShowStrings(AjarThenHandler th)
+	{
+		let c = th.FindCause(LINE_CAUSE);
+		if (!c) return;
+		if (!cord.IsValid())
+		{
+			cord = TexMan.CheckForTexture("AJLHSTR", TexMan.Type_Any);
+			let it = level.CreateSectorTagIterator(STRING_A);
+			int i = it.Next();
+			if (i < 0) return;
+			ground = level.sectors[i].GetTexture(Sector.floor);
+			strung = -1;
+		}
+		if (c.setting == strung) return;
+		strung = c.setting;
+		for (int k = 0; k < 2; k++)
+		{
+			let it = level.CreateSectorTagIterator(k ? STRING_B : STRING_A);
+			int i;
+			while ((i = it.Next()) >= 0) level.sectors[i].SetTexture(Sector.floor, k == strung ? cord : ground);
+		}
+	}
+
+	// The lodger NOW (PLAN.md, "MAP24 "Left Hanging": the second version"): frames 102 and 105 only (its args,
+	// enemies.zs); gone at once while an old door hangs NOW in 102 (GREEN left in 122 or 142), and back in 102,
+	// asleep, when that door goes; never at another time (were it ever to follow the player through a hung door)
+	void LodgerHome(int tics)
+	{
+		lodger.GoInside(tics);
+		lodger.awake = false;
+		lodger.vel = (0, 0, 0);
+		lodger.SetOrigin(lodger.SpawnPoint, false);
+		lodger.ClearInterpolation();
+		lodger.SetStateLabel("Spawn");
+	}
+	void TendLodger(AjarThenHandler th, AjarHandler h)
+	{
+		if (!lodgerLooked)
+		{
+			lodgerLooked = true;
+			let it = ThinkerIterator.Create("AjarLodger");
+			lodger = AjarLodger(it.Next());
+		}
+		if (!lodger || lodger.health <= 0 || !h) return;
+		let f = h.FindFrame(102);
+		bool old = f && f.door && f.door.IsOld();
+		if (old)
+		{
+			if (!lodgerGone || !lodger.inside || lodger.hole) LodgerHome(35 * 60);
+			lodger.wait = 35 * 60;
+			lodgerGone = true;
+			return;
+		}
+		if (lodgerGone) { lodgerGone = false; LodgerHome(70); return; }
+		if (!lodger.inside && th.when.TimeOf(lodger.pos.xy) != AjarThen.T_NOW) LodgerHome(70);
 	}
 }
 
@@ -336,7 +411,9 @@ class LeftHangingTest : EventHandler
 		Array<Actor> l;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && !(a is "PlayerPawn") && a.health > 0) l.Push(a);
+		int md = CVar.GetCVar("ajar_autotest").GetInt();
+		bool keepLodger = md == 6 || md == 7;                               // (MODE=6 watches it, 7 shows it)
+		while (a = Actor(it.Next())) if (a.bIsMonster && !(a is "PlayerPawn") && a.health > 0 && !(keepLodger && a is "AjarLodger")) l.Push(a);
 		for (int i = 0; i < l.Size(); i++) { l[i].ClearCounters(); l[i].Destroy(); cleared++; }
 	}
 
@@ -368,12 +445,14 @@ class LeftHangingTest : EventHandler
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
 			Info(String.Format("blue %d, the night room's outfall %d", blue != null, Basin(OUT_N) != null));
 		}
-		if (mode == 5 || (mode != 3 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();     // (the views: the places, not their company)
+		if (mode == 5 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();     // (the views: the places, not their company)
 		cur = 2;
 		if (mode == 1) Way(mo);
 		else if (mode == 2) Rules(mo);
 		else if (mode == 3) Views(mo);
 		else if (mode == 5) { Tour(mo); return; }
+		else if (mode == 6) Second(mo);
+		else if (mode == 7) Views2(mo);
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
@@ -640,7 +719,7 @@ class LeftHangingTest : EventHandler
 		if (At()) { Pose(mo, 1700, 200, 60); Keys(RUNKEY, BT_JUMP); }
 		if (Seg(50) && tt == 49) { Keys(); Check("barsRunAndJump", mo.pos.y < 384, Where(mo)); }
 		if (At()) Pose(mo, 1792, OFF + 300, 90);
-		if (At()) WalkTo(1792, OFF + 640);
+		if (At()) WalkTo(1712, OFF + 640);                    // (west of the belt: the crates stand on it, 1792)
 		if (Seg(70) && tt == 69) { walking = false; Keys(); Check("pumpBayOpenThen", InBox(mo, 1, 1664, 384, 1920, 768) && mo.pos.z < -100, Where(mo)); }
 		// the cistern entered and left through old GREEN in 103 (GREEN THEN in 123): from the sump's bottom, and back
 		if (At()) Through(mo, 1184, 964, 90);
@@ -667,7 +746,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(3) && tt == 2) Check("sumpUnderWaterNow", mo.waterlevel >= 2, String.Format("waterlevel %d", mo.waterlevel));
 		if (At()) Pose(mo, 1300, OFF + 700, 90);
 		if (Seg(3) && tt == 2) Check("storeDryThen", mo.waterlevel == 0 && TimeOf(mo) == AjarThen.T_THEN);
-		if (At()) Pose(mo, 1792, OFF + 640, 90);
+		if (At()) Pose(mo, 1712, OFF + 640, 90);
 		if (Seg(3) && tt == 2) Check("pumpBayDryThen", mo.waterlevel == 0 && TimeOf(mo) == AjarThen.T_THEN);
 		// GREEN taken from 123: the sump keeps its water (water.zs keeps no history)
 		if (At()) ScriptUnhang(green);
@@ -675,7 +754,7 @@ class LeftHangingTest : EventHandler
 		// water goes through the clocked door (PLAN.md, "Water goes through the clocked door", 2026-11-28): hung in
 		// 123 / 103 with the valve open, the cistern NOW runs out through it into the pump bay THEN, an outfall,
 		// within the cause's time (64 tics), the door's water running at both frames; the pump bay stays dry
-		if (At()) { PutBack(green); ScriptHang(clocked, 123); h.carried = null; Pose(mo, 1792, OFF + 600, 90); drainAt = -1; heard = 0; }
+		if (At()) { PutBack(green); ScriptHang(clocked, 123); h.carried = null; Pose(mo, 1712, OFF + 600, 90); drainAt = -1; heard = 0; }
 		if (Seg(70))
 		{
 			if (drainAt < 0 && !cistern.Wet()) drainAt = tt;
@@ -837,6 +916,393 @@ class LeftHangingTest : EventHandler
 		return false;
 	}
 
+	// === MODE=6: the second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided") ==============
+	// The belt THEN and its heap NOW in each of the belt's states; the crates through the doors in 123; the climb to
+	// the alcove dry and full, not by swimming; key 2 from no tier; the heap rising and going under the player.
+	const ALCOVE = 14; const BELT_RUN = 15; const HEAP = 16; const LINE_CAUSE = 17;
+	const ALCOVE_Z = 16;
+	Array<AjarCrate> crates;
+	void FindCrates()
+	{
+		crates.Clear();
+		let it = ThinkerIterator.Create("AjarCrate");
+		AjarCrate c;
+		while (c = AjarCrate(it.Next())) crates.Push(c);
+	}
+	string CratesSaid()
+	{
+		string s = "crates:";
+		for (int i = 0; i < crates.Size(); i++)
+		{
+			let c = crates[i];
+			s = s .. String.Format(" (%.1f,%.1f,%.1f) %s v %.2f;", c.pos.x, c.pos.y - TimeOf(c) * OFF, c.pos.z, timeNames[TimeOf(c)], c.vel.xy.Length());
+		}
+		return s;
+	}
+	void CratesBack()
+	{
+		for (int i = 0; i < crates.Size(); i++) { let c = crates[i]; c.SetOrigin(c.SpawnPoint, false); c.vel = (0, 0, 0); c.ClearInterpolation(); }
+	}
+	bool CratesAtRest() { for (int i = 0; i < crates.Size(); i++) if (crates[i].vel.xy.Length() > 0.01) return false; return true; }
+	int CratesIn(int t, double x1, double y1, double x2, double y2) { int n = 0; for (int i = 0; i < crates.Size(); i++) if (InBox(crates[i], t, x1, y1, x2, y2)) n++; return n; }
+	double TierZ(int k) { return FZ(1088, 736 + 64 * (k - 1)); }
+	bool SumpHeap(bool up) { for (int k = 1; k <= 5; k++) if (abs(TierZ(k) - (up ? BOTTOM + 24 * k : BOTTOM)) > 0.01) return false; return true; }
+	bool CisternHeap(bool up) { return abs(FZ(1792, 744) - (up ? -96 : -120)) < 0.01 && abs(FZ(1792, 696) - (up ? -108 : -120)) < 0.01; }
+	string HeapSaid()
+	{
+		return String.Format("belt %d, heap %d; the sump's tiers %.0f %.0f %.0f %.0f %.0f; the cistern's heap %.0f %.0f", Cause(BELT_RUN).setting, Cause(HEAP).setting,
+			TierZ(1), TierZ(2), TierZ(3), TierZ(4), TierZ(5), FZ(1792, 696), FZ(1792, 744));
+	}
+	bool InAlcove(Actor a) { return InBox(a, 0, 944, 960, 1024, 1024); }
+	bool InYardBOut(Actor a) { return InBox(a, 2, 1600, -704, 2624, 752); }       // yard B, clear of 143's recess and mouth
+	void Heaped() { th.FollowFrames(); th.Snap(Cause(HEAP)); }
+	int heapHealth, secretsBefore;
+	double startX;
+	void Second(Actor mo)
+	{
+		let sump = Basin(SUMP), cistern = Basin(CISTERN);
+		if (At())
+		{
+			FindCrates();
+			Check("beltStandingAtTheStart", Cause(BELT_RUN).setting == 0 && Cause(HEAP).setting == 0 && SumpHeap(false) && CisternHeap(false), HeapSaid());
+			Check("threeCratesOnTheBeltThen", crates.Size() == 3 && CratesIn(1, 1760, 544, 1824, 720) == 3 && CratesAtRest(), CratesSaid());
+		}
+		// the lever: live THEN on the pump bay's west wall, dead NOW (in the cistern)
+		if (At()) Use(mo, 1690, 640, 180);
+		if (Seg(5) && tt == 4) Check("beltLeverDeadNow", Cause(BELT_RUN).setting == 0, HeapSaid());
+		if (At()) Use(mo, 1690, OFF + 640, 180);
+		// 1. run into the empty frame: the crates queue at 123; the heap NOW low in the cistern before 103
+		if (Seg(120))
+		{
+			if (tt == 0) Check("beltLeverLiveThen", Cause(BELT_RUN).setting == 1, HeapSaid());
+			if (tt == 119)
+			{
+				Check("runIntoTheEmptyFrameHeapInTheCistern", Cause(HEAP).setting == 1 && CisternHeap(true) && SumpHeap(false), HeapSaid());
+				Check("cratesQueueAtTheEmptyFrame", CratesIn(1, 1760, 544, 1824, 784) == 3 && CratesIn(1, 1760, 736, 1824, 784) >= 1 && CratesAtRest(), CratesSaid());
+			}
+		}
+		// 2. stopped: no heap
+		if (At()) Use(mo, 1690, OFF + 640, 180);
+		if (Seg(80) && tt == 79) Check("standingNoHeap", Cause(BELT_RUN).setting == 0 && Cause(HEAP).setting == 0 && CisternHeap(false) && SumpHeap(false), HeapSaid());
+		// 3. GREEN in 123 THEN, run: the crates go through GREEN to the store THEN (223); the heap NOW in the sump
+		if (At()) { ScriptHang(green, 123); h.carried = null; Use(mo, 1690, OFF + 640, 180); }
+		if (Seg(200) && tt == 199)
+		{
+			Check("runWithGreenIn123HeapInTheSump", Cause(HEAP).setting == 2 && SumpHeap(true) && CisternHeap(false), HeapSaid());
+			Check("cratesThroughGreenIntoTheStoreThen", CratesIn(1, 1024, 400, 1600, 1024) == 3 && CratesAtRest(), CratesSaid());
+		}
+		// ... and the way through GREEN both ways past them: the pump bay into the store, the store back into the bay
+		if (At()) Through(mo, 1792, OFF + 708, 90);
+		if (Seg(30) && tt == 29) { Keys(); Check("intoTheStorePastTheCrates", InBox(mo, 1, 1024, 400, 1600, 1000), Where(mo)); WalkTo(1300, OFF + 700); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("awayFrom223InTheStore", (mo.pos.xy - (1300, OFF + 700)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); WalkTo(1184, OFF + 1060); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("backThrough223IntoThePumpBay", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo)); }
+		// 4. old GREEN in 123 (GREEN left BEFORE in 143): the heap stays in the sump
+		if (At()) { ScriptHang(green, 143); h.carried = null; }
+		if (Seg(70) && tt == 69) Check("oldGreenIn123HeapInTheSump", OldOf(123, 10, 223) && Cause(HEAP).setting == 2 && SumpHeap(true), HeapSaid() .. "; " .. Olds());
+		// 5. another door in 123: none (the ten-year door, the clocked door, BLUE)
+		if (At()) { ScriptHang(green, 141); ScriptHang(ten, 123); h.carried = null; }
+		if (Seg(70) && tt == 69) Check("tenYearIn123NoHeap", Cause(HEAP).setting == 0 && SumpHeap(false) && CisternHeap(false), HeapSaid());
+		if (At()) { ScriptHang(ten, 122); ScriptHang(clocked, 123); h.carried = null; Heaped(); }
+		if (At()) Check("clockedIn123NoHeap", Cause(HEAP).setting == 0, HeapSaid());
+		if (At()) { PutBack(clocked); ScriptHang(blue, 123); h.carried = null; Heaped(); }
+		if (At()) Check("blueIn123NoHeap", Cause(HEAP).setting == 0, HeapSaid());
+		// 6. the ten-year door in 123 (the way to yard B) with the belt running: the crates ride through it to yard B
+		// BEFORE; the player must still get through 143 both ways
+		if (At()) { PutBack(blue); ScriptHang(ten, 123); h.carried = null; CratesBack(); }
+		if (Seg(200) && tt == 199) { Info("the ten-year door in 123, the belt running: " .. CratesSaid()); Check("cratesThroughTheTenYearDoorIntoYardB", CratesIn(2, 1600, -704, 2624, 790) == 3, CratesSaid()); }
+		if (At()) Through(mo, 1792, OFF + 708, 90);
+		if (Seg(30) && tt == 29) { Keys(); Info("through 123 with the crates in yard B: " .. Where(mo)); WalkTo(1700, 2 * OFF + 560); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorPastTheCrates", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
+		if (At()) { Pose(mo, 1700, 2 * OFF + 600, 0); WalkTo(1792, 2 * OFF + 800); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("backThrough143PastTheCrates", TimeOf(mo) == AjarThen.T_THEN, Where(mo) .. "; " .. CratesSaid()); }
+		// ... and with the belt stopped afterwards (what stands there stays)
+		if (At()) Use(mo, 1690, OFF + 640, 180);
+		if (Seg(30) && tt == 29) { Info("the belt stopped: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
+		if (Seg(30) && tt == 29) { Keys(); WalkTo(1700, 2 * OFF + 560); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorPastTheCratesBeltStopped", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
+		// 7. the crates queued at the empty frame, then the ten-year door hung by USE beside them, the belt running
+		if (At()) { ScriptHang(ten, 122); h.carried = null; CratesBack(); Set(BELT_RUN, 1); }
+		if (Seg(150) && tt == 149) { Info("queued at the empty 123: " .. CratesSaid()); InHand(ten); Use(mo, 1730, OFF + 740, VectorAngle(50, 28)); }
+		if (Seg(150) && tt == 149) { Check("tenYearHungBesideTheQueue", ten.frame == F(123), DoorsSaid()); Info("then through it: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
+		if (Seg(30) && tt == 29) { Keys(); WalkTo(1700, 2 * OFF + 560); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorAfterTheQueue", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
+		// 8. the climb to the alcove, dry: GREEN in 123, the belt running, the heap in the sump
+		if (At()) { ScriptHang(ten, 122); ScriptHang(green, 123); h.carried = null; Set(BELT_RUN, 1); Heaped(); CratesBack(); secretsBefore = level.found_secrets; }
+		if (At()) { Pose(mo, 1056, 690, 90); WalkTo(1088, 990); }
+		if (Seg(120) && tt == 119) { walking = false; Keys(); Check("upTheHeapDry", abs(mo.pos.z - (BOTTOM + 120)) < 1 && InSump(mo), Where(mo) .. "; " .. HeapSaid()); heapHealth = mo.health; WalkTo(970, 992); }
+		if (Seg(60) && tt == 59)
+		{
+			walking = false; Keys();
+			Check("intoTheAlcoveDry", InAlcove(mo) && abs(mo.pos.z - ALCOVE_Z) < 1, Where(mo));
+			Check("theSoulSphereAndTheRockets", mo.health > heapHealth && mo.CountInv("RocketAmmo") >= 5, String.Format("health %d (was %d), rockets %d", mo.health, heapHealth, mo.CountInv("RocketAmmo")));
+			Check("theAlcoveIsASecret", level.found_secrets == secretsBefore + 1, String.Format("secrets %d (was %d)", level.found_secrets, secretsBefore));
+		}
+		if (Seg(200) && tt == 199) Check("aCacodemonAtTheAlcove", Cause(ALCOVE).setting == 1 && ToCome(63, ALCOVE * 16 + 1) == 0, String.Format("%d to come", ToCome(63, ALCOVE * 16 + 1)));
+		// 9. key 2 from no tier, dry: at a run and running and strafing at once, with the jump key held, from each tier's
+		// east edge at the ledge (each at the speed a long run reaches: the tiers are too short to come up to speed on)
+		if (At()) { Pose(mo, 700, 200, 0); Keys(RUNKEY); }
+		if (Seg(60) && tt == 59) { runV = mo.vel.xy.Length(); Keys(); }
+		if (At()) { Pose(mo, 700, 200, VectorAngle(RUNKEY, SIDERUNKEY)); Keys(RUNKEY, 0, SIDERUNKEY); }
+		if (Seg(60) && tt == 59) { diagV = mo.vel.xy.Length(); Keys(); Info(String.Format("flat out: running %.2f a tic, running and strafing %.2f", runV, diagV)); }
+		for (int k = 1; k <= 5; k++)
+		{
+			double y = 736 + 64 * (k - 1), ty = clamp(y, 880, 1000);
+			double d = VectorAngle(1460 - 1140, ty - y);
+			if (At()) { Pose(mo, 1140, y, d, 0, BOTTOM + 24 * k); mo.vel = (Actor.AngleToVector(d, runV), 0); Keys(RUNKEY, BT_JUMP); }
+			if (Seg(70) && tt == 69) { Keys(); Check(String.Format("noKey2RunningFromTier%d", k), !Has(mo, 2) && mo.pos.z < BOTTOM + 1, Where(mo)); }
+			if (At()) { Pose(mo, 1140, y, d + VectorAngle(RUNKEY, SIDERUNKEY), 0, BOTTOM + 24 * k); mo.vel = (Actor.AngleToVector(d, diagV), 0); Keys(RUNKEY, BT_JUMP, SIDERUNKEY); }
+			if (Seg(70) && tt == 69) { Keys(); Check(String.Format("noKey2RunningAndStrafingFromTier%d", k), !Has(mo, 2) && mo.pos.z < BOTTOM + 1, Where(mo)); }
+		}
+		// 10. the heap rising under the player and going from under him (dry): he rides it up, not crushed nor shut in;
+		// he falls with it; in the alcove when it goes, he stays and drops out
+		if (At()) { Set(BELT_RUN, 0); Heaped(); Pose(mo, 1088, 864, 0); heapHealth = mo.health; }
+		if (At()) Set(BELT_RUN, 1);
+		if (Seg(90) && tt == 89) { Check("theHeapRisesUnderThePlayer", abs(mo.pos.z - (BOTTOM + 72)) < 1 && abs(TierZ(3) - (BOTTOM + 72)) < 0.01 && mo.health == heapHealth, Where(mo) .. "; " .. HeapSaid()); WalkTo(1300, 864); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("offTheRisenHeap", abs(mo.pos.z - BOTTOM) < 1 && mo.pos.x > 1250, Where(mo)); }
+		if (At()) { Pose(mo, 1088, 992, 0); Set(BELT_RUN, 0); }
+		if (Seg(90) && tt == 89) Check("theHeapGoesFromUnderThePlayer", abs(mo.pos.z - BOTTOM) < 1 && SumpHeap(false), Where(mo) .. "; " .. HeapSaid());
+		if (At()) { Set(BELT_RUN, 1); Heaped(); Pose(mo, 970, 992, 0); Set(BELT_RUN, 0); }
+		if (Seg(90) && tt == 89) { Check("inTheAlcoveWhenTheHeapGoes", InAlcove(mo) && abs(mo.pos.z - ALCOVE_Z) < 1 && SumpHeap(false), Where(mo)); WalkTo(1100, 992); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("dropsOutOfTheAlcove", abs(mo.pos.z - BOTTOM) < 1 && mo.pos.x > 1050, Where(mo)); }
+		// ... in the cistern NOW before 103: the low heap rising under him (GREEN out of 123, the belt running)
+		if (At()) { Pose(mo, 1792, 744, 90); Set(BELT_RUN, 1); ScriptUnhang(green); PutBack(green); }
+		if (Seg(90) && tt == 89) Check("theCisternsHeapRisesUnderThePlayer", Cause(HEAP).setting == 1 && abs(mo.pos.z + 96) < 1, Where(mo) .. "; " .. HeapSaid());
+		// 11. the sump full (the valve open, GREEN in 123 THEN: old GREEN in 103): the climb out of the water onto the
+		// heap and into the alcove; without the heap the alcove is not reached by swimming
+		if (At()) { Set(VALVE, 1); ScriptHang(green, 123); h.carried = null; Heaped(); sump.w = BOTTOM + 96; }
+		if (Seg(70) && tt == 69) Info("full: " .. Water() .. "; " .. HeapSaid());
+		if (At()) { sump.w = BOTTOM + 96; Pose(mo, 1230, 928, 180, 0, sump.w - 30); Keys(WALKKEY, BT_JUMP); startX = mo.pos.x; }
+		if (Seg(120) && tt == 119) { Keys(); Check("outOfTheWaterOntoTheHeap", mo.pos.x < 1152 && mo.pos.z >= BOTTOM + 96 - 0.5 && mo.pos.z > -40, Where(mo) .. "; " .. Water()); WalkTo(1088, 992); }
+		if (Seg(50) && tt == 49) WalkTo(970, 992);
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("intoTheAlcoveFull", InAlcove(mo) && abs(mo.pos.z - ALCOVE_Z) < 1, Where(mo) .. "; " .. Water()); }
+		if (At()) { Set(BELT_RUN, 0); Heaped(); sump.w = BOTTOM + 96; }
+		for (int j = 0; j < 2; j++)
+		{
+			if (At()) { sump.w = BOTTOM + 96; Pose(mo, 1060, j ? 968 : 1000, 180, 0, sump.w - 30); Keys(WALKKEY, BT_JUMP); }
+			if (Seg(150) && tt == 149) { Keys(); Check(String.Format("theAlcoveNotBySwimming%d", j + 1), !InAlcove(mo) && mo.pos.z < ALCOVE_Z - 1 && SumpHeap(false), Where(mo) .. "; " .. Water()); }
+		}
+		if (At()) { Set(VALVE, 0); sump.w = BOTTOM; ScriptUnhang(green); PutBack(green); Set(BELT_RUN, 0); Heaped(); }
+		Fitters(mo);
+		LodgerChecks(mo);
+		if (At()) Done();
+	}
+
+	// --- the fitters' room and the string line (THEN and NOW; BEFORE the lever on its post in yard A) ---------------
+	double PartA() { return CZ(680, -176); }
+	double PartB() { return CZ(856, -176); }
+	string LineSaid() { return String.Format("line %d; partition A %.0f, B %.0f (NOW), THEN %.0f, %.0f; strings A %s, B %s", Cause(LINE_CAUSE).setting,
+		PartA(), PartB(), CZ(680, OFF - 176), CZ(856, OFF - 176), TexMan.GetName(level.PointInSector((680, 2 * OFF - 100)).GetTexture(Sector.floor)),
+		TexMan.GetName(level.PointInSector((856, 2 * OFF - 100)).GetTexture(Sector.floor))); }
+	bool AtA() { return Cause(LINE_CAUSE).setting == 0 && PartA() == 0 && PartB() == 128 && CZ(680, OFF - 176) == 0 && CZ(856, OFF - 176) == 128; }
+	bool AtB() { return Cause(LINE_CAUSE).setting == 1 && PartA() == 128 && PartB() == 0 && CZ(680, OFF - 176) == 128 && CZ(856, OFF - 176) == 0; }
+	bool Strung(bool a)
+	{
+		string sa = TexMan.GetName(level.PointInSector((680, 2 * OFF - 100)).GetTexture(Sector.floor));
+		string sb = TexMan.GetName(level.PointInSector((856, 2 * OFF - 100)).GetTexture(Sector.floor));
+		return (sa ~== "AJLHSTR") == a && (sb ~== "AJLHSTR") == !a;
+	}
+	int secretsAt;
+	void Fitters(Actor mo)
+	{
+		if (At()) Check("lineAtAAtTheStart", AtA() && Strung(true), LineSaid());
+		// through the doorway from the hall (NOW): the middle, the east strip (a berserk pack); the west strip shut
+		if (At()) { Pose(mo, 768, 120, 270); WalkTo(768, -176); }
+		if (Seg(70) && tt == 69) { walking = false; Keys(); Check("throughTheDoorwayIntoTheFittersRoom", InBox(mo, 0, 688, -320, 848, -32), Where(mo)); WalkTo(944, -176); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("theEastStripAtA", InBox(mo, 0, 864, -320, 1024, -32) && mo.CountInv("PowerStrength") > 0, Where(mo)); WalkTo(592, -176); }
+		if (Seg(120) && tt == 119) { walking = false; Keys(); Check("theWestStripShutAtA", mo.pos.x > 688 + 15, Where(mo)); }
+		// THEN the same
+		if (At()) { Pose(mo, 768, OFF + 120, 270); WalkTo(768, OFF - 176); }
+		if (Seg(70) && tt == 69) { walking = false; Keys(); Check("throughTheDoorwayThen", InBox(mo, 1, 688, -320, 848, -32), Where(mo)); WalkTo(944, OFF - 176); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("theEastStripAtAThen", InBox(mo, 1, 864, -320, 1024, -32), Where(mo)); WalkTo(592, OFF - 176); }
+		if (Seg(120) && tt == 119) { walking = false; Keys(); Check("theWestStripShutAtAThen", mo.pos.x > 688 + 15, Where(mo)); }
+		// the lever's dead plates THEN and NOW (the room's south wall)
+		if (At()) Use(mo, 768, -300, 270);
+		if (Seg(70) && tt == 69) Check("lineLeverDeadNow", AtA(), LineSaid());
+		if (At()) Use(mo, 768, OFF - 300, 270);
+		if (Seg(70) && tt == 69) Check("lineLeverDeadThen", AtA(), LineSaid());
+		// BEFORE: the lever on the post's north face, in yard A; the strings
+		if (At()) Use(mo, 768, 2 * OFF - 300, 270);
+		if (Seg(160) && tt == 159) Check("lineLeverLiveBeforeToB", AtB() && Strung(false), LineSaid());     // (B down over 64 tics, then A up: one hole at a time)
+		// at B: the west strip open (NOW the fourth secret: blue armour, a backpack), the east one shut
+		if (At()) { Pose(mo, 768, -176, 180); WalkTo(592, -240); secretsAt = level.found_secrets; }
+		if (Seg(70) && tt == 69) WalkTo(592, -112);
+		if (Seg(50) && tt == 49)
+		{
+			walking = false; Keys();
+			Check("theWestStripAtB", InBox(mo, 0, 512, -320, 672, -32), Where(mo));
+			Check("theWestStripsArmourAndBackpack", mo.CountInv("BlueArmor") + mo.CountInv("BasicArmor") > 0 && mo.CountInv("Backpack") > 0,
+				String.Format("armour %d, backpack %d", mo.CountInv("BasicArmor"), mo.CountInv("Backpack")));
+			Check("theWestStripIsASecret", level.found_secrets == secretsAt + 1, String.Format("secrets %d (was %d)", level.found_secrets, secretsAt));
+			WalkTo(944, -176);
+		}
+		if (Seg(120) && tt == 119) { walking = false; Keys(); Check("theEastStripShutAtB", mo.pos.x < 848 - 15, Where(mo)); }
+		if (At()) { Pose(mo, 768, OFF - 176, 180); WalkTo(592, OFF - 176); }
+		if (Seg(70) && tt == 69) { walking = false; Keys(); Check("theWestStripAtBThen", InBox(mo, 1, 512, -320, 672, -32), Where(mo)); }
+		// the partition waits for the player standing on its line (hold): the line back to A by its lever BEFORE, the
+		// player NOW on A's place; A goes up once he steps off
+		if (At()) Pose(mo, 680, -176, 0);
+		if (At()) { Info("on A's line NOW: " .. Where(mo)); let c = Cause(LINE_CAUSE); th.SetCause(c, 0, null); heapHealth = mo.health; }
+		if (Seg(100) && tt == 99) { Check("partitionAWaitsForThePlayer", PartA() == 128 && mo.health == heapHealth && Cause(LINE_CAUSE).setting == 0 && PartB() == 0, LineSaid() .. "; " .. Where(mo)); WalkTo(768, -176); }
+		if (Seg(220) && tt == 219) { walking = false; Keys(); Check("partitionABuiltOnceHeIsOff", AtA() && Strung(true) && mo.pos.x > 688 + 15, LineSaid() .. "; " .. Where(mo)); }
+	}
+
+	// --- the lodger (bay C's 102; 105 the only other frame it may use; gone while an old door hangs NOW in 102) -------
+	AjarLodger lodger;
+	int wrongHole, outAt, seenOut, at105, at102;
+	bool OldIn102() { let f = F(102); return f && f.door && f.door.IsOld(); }
+	string Lodged() { return lodger ? String.Format("lodger: inside %d, awake %d, hole %d, wait %d, at %s, health %d", lodger.inside, lodger.awake, lodger.hole ? lodger.hole.args[0] : 0, lodger.wait, Where(lodger), lodger.health) : "no lodger"; }
+	bool Home() { return lodger.inside && !lodger.awake && (lodger.pos.xy - lodger.SpawnPoint.xy).Length() < 1 && lodger.bInvisible; }
+	void LodgerChecks(Actor mo)
+	{
+		if (lodger && lodger.hole && lodger.hole.args[0] != 102 && lodger.hole.args[0] != 105) wrongHole++;
+		if (lodger && !lodger.inside && TimeOf(lodger) != AjarThen.T_NOW) wrongHole++;
+		if (At())
+		{
+			let it = ThinkerIterator.Create("AjarLodger");
+			lodger = AjarLodger(it.Next());
+			Check("oneLodger102And105", lodger && lodger.args[0] == 320 && lodger.args[1] == 102 && lodger.args[2] == 105 && !lodger.args[3] && TimeOf(lodger) == AjarThen.T_NOW, Lodged());
+			// (the tests before took the player near bay C: sent home asleep, as the level does when an old door goes)
+			if (lodger) { lodger.GoInside(70); lodger.awake = false; lodger.SetOrigin(lodger.SpawnPoint, false); lodger.SetStateLabel("Spawn"); }
+			Pose(mo, 320, 96, 90);
+		}
+		if (!lodger) return;
+		if (Seg(140) && tt == 139) Check("asleepWhileThePlayerIsAway", lodger.inside && !lodger.awake, Lodged());
+		// in bay C: it wakes, and comes out of 102 or 105
+		if (At()) { Pose(mo, 832, 400, 90); outAt = -1; }
+		if (Seg(600))
+		{
+			if (outAt < 0 && !lodger.inside) { outAt = tt; Info("out at t+" .. tt .. ": " .. Lodged()); }
+			if (tt == 599) Check("wakesInBayCAndComesOut", lodger.awake && outAt >= 0, Lodged());
+		}
+		// the clocked door hung in 105 (the way's first action) plugs it there: it knocks at 102 only (the player in the
+		// hall's west end, both frames in sight; it is put back in and woken each time it is out, to knock again)
+		if (At()) { ScriptHang(clocked, 105); h.carried = null; at105 = 0; at102 = 0; Pose(mo, 700, 200, 90); }
+		if (Seg(1400))
+		{
+			if (!lodger.inside && lodger.InStateSequence(lodger.CurState, lodger.FindState("Prowl"))) { lodger.GoInside(10); lodger.awake = true; lodger.SetStateLabel("Spawn"); }
+			bool knocking = lodger.inside && lodger.hole && lodger.InStateSequence(lodger.CurState, lodger.FindState("Knock"));
+			if (knocking && lodger.hole.args[0] == 105) at105++;
+			if (knocking && lodger.hole.args[0] == 102) at102++;
+			if (tt == 1399) Check("pluggedAt105ByTheClockedDoor", at105 == 0 && at102 > 0 && clocked.frame == F(105), String.Format("tics knocking at 105 %d, at 102 %d; ", at105, at102) .. Lodged());
+		}
+		if (At()) PutBack(clocked);
+		// an old door NOW in 102 (GREEN left THEN in 122): gone at once, and stays gone
+		if (At()) { ScriptHang(green, 122); h.carried = null; }
+		if (At()) Check("goneAtOnceWithAnOldDoorIn102", OldIn102() && lodger.inside && lodger.bInvisible && !lodger.bSolid, Lodged() .. "; " .. DoorsSaid());
+		if (At()) seenOut = 0;
+		if (Seg(500)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 499) Check("goneWhileTheOldDoorHangs", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
+		// ... GREEN left BEFORE in 142 (old GREEN in 122 and 102): the same
+		if (At()) { ScriptHang(green, 142); h.carried = null; }
+		if (Seg(200)) { if (!lodger.inside || lodger.hole) seenOut++; if (tt == 199) Check("goneWithOldGreenFrom142", seenOut == 0 && OldIn102(), String.Format("seen out or knocking %d tics; ", seenOut) .. Lodged()); }
+		// the old door goes: back in 102, asleep; it wakes again as the player is near and comes out
+		if (At()) { ScriptUnhang(green); PutBack(green); }
+		if (At()) Check("backIn102AsleepWhenTheDoorGoes", !OldIn102() && Home(), Lodged());
+		if (At()) { Pose(mo, 320, 96, 90); }
+		if (Seg(200) && tt == 199) Check("asleepAgainWhileThePlayerIsAway", Home(), Lodged());
+		if (At()) { Pose(mo, 832, 400, 90); outAt = -1; }
+		if (Seg(600))
+		{
+			if (outAt < 0 && !lodger.inside) { outAt = tt; Info("out again at t+" .. tt .. ": " .. Lodged()); }
+			if (tt == 599) Check("wakesAgainAndComesOut", outAt >= 0, Lodged());
+		}
+		if (At()) Check("onlyFrames102And105NowAllAlong", wrongHole == 0, String.Format("%d tics at another frame or time", wrongHole));
+		// never at another time: put out THEN by script, it is home at once
+		if (At()) { if (lodger.inside) { lodger.inside = false; lodger.bInvisible = false; lodger.SetStateLabel("Prowl"); } lodger.SetOrigin((832, OFF + 300, 0), false); }
+		if (At()) Check("sentHomeFromAnotherTime", lodger.inside && Home(), Lodged());
+	}
+
+	// === MODE=7: views of the second version for a person to judge (smoke_MAP24_7.cfg: a shot at 70 n) ==============
+	void View2(Actor mo, string what, double x, double y, double ang, double pitch = 0) { View(mo, what, x, y, ang, pitch); }
+	void Views2(Actor mo)
+	{
+		let sump = Basin(SUMP), cistern = Basin(CISTERN);
+		if (Seg(15)) {}
+		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; FindCrates(); let it = ThinkerIterator.Create("AjarLodger"); lodger = AjarLodger(it.Next()); }
+		// 1. the belt THEN
+		if (At()) View2(mo, "the pump bay THEN from its stairs: the belt standing, three crates on it, 123 at its end", 1712, OFF + 430, 72);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the pump bay THEN: the belt's lever on the west wall", 1740, OFF + 640, 180);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the belt THEN close: the crates, the curbs, the grate before 123", 1700, OFF + 700, 30, 10);
+		if (Seg(69)) {}
+		if (At()) Set(BELT_RUN, 1);
+		if (Seg(139)) {}
+		if (At()) View2(mo, "the belt THEN running into the empty 123: the crates queued at the frame", 1712, OFF + 560, 68);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the cistern NOW (dry), the belt run into the empty 123: the low heap before 103 (12 and 24)", 1792, 520, 90, 10);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the low heap before 103 NOW close", 1740, 640, 60, 15);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(green, 123); h.carried = null; CratesBack(); }
+		if (Seg(209)) {}
+		if (At()) View2(mo, "the pump bay THEN, GREEN in 123, the belt running: the crates gone through", 1712, OFF + 560, 68);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the store THEN: the three crates come out of GREEN's far side 223", 1184, OFF + 760, 90);
+		if (Seg(69)) {}
+		// 2. the heap in the sump NOW, the alcove
+		if (At()) View2(mo, "the sump NOW from its bottom: the heap, five tiers in the north-west corner; the alcove over it", 1360, 760, 150);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the sump NOW from the landing: the heap and the alcove (a dark opening high in the west wall)", 1450, 420, 124);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the sump NOW from the stair's foot: the heap's tiers rising north, 203's mouth clear right", 1056, 690, 80);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the heap's top tier NOW: the alcove's opening, west", 1120, 992, 180);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "in the alcove NOW: the soul sphere and the rockets, the sump beyond", 952, 992, 0);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "from the top tier NOW toward the ledge with key 2 (the gap)", 1120, 992, 0);
+		if (Seg(69)) {}
+		if (At()) { Set(VALVE, 1); if (sump) sump.w = BOTTOM + 96; View2(mo, "the sump NOW full: the heap's top tiers over the water, the alcove", 1250, 900, 165); }
+		if (Seg(69)) {}
+		if (At()) { if (sump) sump.w = BOTTOM + 96; View2(mo, "the sump NOW full, from the landing", 1450, 420, 124); }
+		if (Seg(69)) {}
+		if (At()) { Set(VALVE, 0); if (sump) sump.w = BOTTOM; Set(BELT_RUN, 0); Heaped(); View2(mo, "the sump NOW, the belt stopped: no heap; the alcove out of reach", 1360, 760, 150); }
+		if (Seg(69)) {}
+		// 3. the fitters' room and the string line
+		if (At()) { ScriptUnhang(green); PutBack(green); View2(mo, "the hall NOW: the doorway into the fitters' room in its south wall", 768, 200, 270); }
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room NOW, the line at A: the middle, partition A built (west)", 800, -176, 180);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room NOW, the line at A: the east strip open (a berserk pack)", 736, -176, 0);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room NOW: the dead plate on the south wall", 768, -250, 270);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room THEN, the line at A: partition A (west)", 800, OFF - 176, 180);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room THEN: the east strip (a medikit, shells)", 736, OFF - 176, 0);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "yard A BEFORE: the two string lines on the ground, A strung; the post with the lever", 768, 2 * OFF + 40, 270, 20);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "yard A BEFORE: the post's lever close", 768, 2 * OFF - 250, 270);
+		if (Seg(69)) {}
+		if (At()) Set(LINE_CAUSE, 1);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "yard A BEFORE, the line moved to B: the string on B", 768, 2 * OFF + 40, 270, 20);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room NOW, the line at B: the west strip open (blue armour, a backpack: the fourth secret)", 800, -176, 180);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room NOW, the line at B: partition B built (east)", 736, -176, 0);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the fitters' room THEN, the line at B: the west strip (bullets, a stimpack)", 800, OFF - 176, 180);
+		if (Seg(69)) {}
+		// 4. bay C: the notice THEN, the lodger NOW
+		if (At()) { Set(LINE_CAUSE, 0); View2(mo, "bay C THEN: the rig, the ten-year door in 122, the second notice right of it", 832, OFF + 420, 80); }
+		if (Seg(69)) {}
+		if (At()) View2(mo, "bay C THEN: FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME DOES NOT STAY EMPTY.", 912, OFF + 420, 90, -14);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "bay C NOW: frame 102 empty (the lodger's home)", 832, 420, 90);
+		if (Seg(69)) {}
+		if (At()) { View2(mo, "bay C NOW: the lodger knocking in 102 (or 105)", 832, 420, 90); if (lodger) { lodger.awake = true; lodger.wait = 25; } }
+		if (Seg(69)) {}
+		if (At()) View2(mo, "bay C NOW: the lodger out", 832, 420, 90);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(green, 122); h.carried = null; View2(mo, "bay C NOW: old GREEN in 102 (GREEN left THEN in 122): no lodger", 832, 420, 90); }
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the hall NOW toward bay C, old GREEN in 102: no lodger anywhere", 1100, 200, 160);
+		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(green); PutBack(green); Done(); }
+	}
+
 	// === MODE=3: views for a person to judge (smoke_MAP24_3.cfg: a shot at 70 n) ===================================
 	int viewN;
 	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
@@ -889,11 +1355,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		// water through the clocked door: the cistern NOW running out into the pump bay THEN (held half way for the
 		// two views while it runs), and after
-		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; cistern.w = CISTERN_FLOOR + 48; View(mo, "the pump bay THEN: the clocked door in 123, the cistern NOW running out through it (held half way)", 1792, OFF + 600, 90); }
+		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(clocked, 123); h.carried = null; cistern.w = CISTERN_FLOOR + 48; View(mo, "the pump bay THEN: the clocked door in 123, the cistern NOW running out through it (held half way)", 1712, OFF + 560, 68); }
 		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
 		if (At()) { cistern.w = CISTERN_FLOOR + 48; View(mo, "the cistern NOW from its top step: running out through the clocked door in 103 (held half way)", 1792, 400, 90, 10); }
 		if (Seg(69)) cistern.w = CISTERN_FLOOR + 48;
-		if (At()) { cistern.w = CISTERN_FLOOR; View(mo, "the pump bay THEN after: the clocked door in 123, the cistern NOW beyond it dry", 1792, OFF + 600, 90); }
+		if (At()) { cistern.w = CISTERN_FLOOR; View(mo, "the pump bay THEN after: the clocked door in 123, the cistern NOW beyond it dry", 1712, OFF + 560, 68); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the cistern NOW after, from its top step: dry, the clocked door in 103", 1792, 400, 90, 10);
 		if (Seg(69)) {}

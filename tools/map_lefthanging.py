@@ -116,6 +116,12 @@ OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before
 OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
 OUT_N = 2417                                # NOW's outfall in the night room, before BLUE's far side 202
 MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the mouth follows 141; the hoist BEFORE; the valve THEN
+# the second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided"): the alcove entered (a cause
+# NOW the level's script sets, for the cacodemon's ambush); the belt THEN; the heap NOW (follows 123, gated by the
+# belt, colour GREEN); the string line BEFORE
+ALCOVE, BELT_RUN, HEAP, LINE = 14, 15, 16, 17
+HEAP_TAG, LINE_TAG = 2403, 2404             # the heap's sectors NOW (in the cistern and in the sump); the partitions
+BELT_T = ajarmap.BELT_TAG + 24              # the belt THEN (and 123's recess and the grate before it)
 BRASS_LINE = 2490                           # the brass door's mouth in the test room (the tests)
 A_FRAME = 141
 HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
@@ -280,6 +286,19 @@ WET_LOW = -120                              # five steps down
 STRONG = (1536, -512, 2048, -16)
 GRATE_D = (1760, -512, 1824, -464)
 GRATE_E = (1760, 720, 1824, 768)            # THEN: the pump bay's grate before 123
+# The belt and its heap (the second version, 1; the old door lab's flow 8): THEN the endurance rig's goods belt runs
+# on the pump bay's floor north into 123, a door wide (x 1760..1824), from the stairs' foot (y 544) over the grate to
+# the frame, a curb 16 high either side, three crates on it, standing at the start; its lever on the bay's west wall.
+# NOW a heap: run into the empty frame, a low one at the belt's end in the cistern before 103 (setting 1); run with
+# GREEN (or old GREEN) in 123, the crates went through to GREEN's far side for forty years: five tiers in the sump
+# (setting 2); else none
+BELT_BOX = (1760, 544, 1824, 720)           # (and on over the grate, GRATE_E, to 123's mouth)
+CURB_W, CURB_E = (1744, 544, 1760, 768), (1824, 544, 1840, 768)
+CURB = dict(floor=WET_LOW + 16, ftex="STEP1", side="METAL")
+CRATES = (584, 624, 664)                    # THEN: the crates on the belt at x 1792 (clear of the walks at 708 and 726)
+BELT_LEVER = ((1664, 608), (1664, 672))     # THEN on the pump bay's west wall (dead NOW, in the cistern)
+HEAP_E = [((1760, 672, 1824, 720), 12), ((1760, 720, 1824, 768), 24)]     # NOW in the cistern before 103
+HEAP_SIDE, HEAP_LID = "AJDSTOR", "AJDSTOF"  # the heap's look: crates, their lids (the old door lab's)
 
 
 def hall(c):
@@ -298,6 +317,12 @@ def hall(c):
     # THEN the pump bay is an outfall (a grate before 123): with the clocked door in 103 / 123 the cistern NOW runs
     # out through it into ten years ago and is pumped away there (PLAN.md, "Water goes through the clocked door")
     grate = [(GRATE_E, dict(ftex=GRATE, id=OUT_E))] if c.then else []
+    if c.then:              # the goods belt on the bay's floor, north into 123 (it runs over the grate: both tags)
+        grate = [(CURB_W, CURB), (CURB_E, CURB), (BELT_BOX, dict(ftex="FLAT20", id=BELT_T)),
+                 (GRATE_E, dict(ftex=GRATE, id=OUT_E, raw=dict(moreids=str(BELT_T))))]
+    if c.now:               # the low heap at the belt's end, in the cistern before 103 (setting 1: run into it empty)
+        grate = [(box, dict(side=HEAP_SIDE, raw=dict(heights(floors=(WET_LOW, WET_LOW + up, WET_LOW), raised=HEAP_LID),
+                                                     moreids=str(HEAP_TAG)))) for box, up in HEAP_E]
     fit(c, (WET[0], WET[1] + 160, WET[2], WET[3]), grate, floor=WET_LOW, ceil=160, wall=CO, ftex=FC, ctex=KC, **tag, **lit)
     grate = [(GRATE_D, dict(ftex=GRATE, id=OUT_D))] if c.now else []
     secret = dict(special=1024) if c.then else {}
@@ -308,11 +333,27 @@ t.both(hall)
 frame((800, 576), (864, 576), (0, 1), 102, LA, tags={NOW: OUT_C})
 frame((1760, 768), (1824, 768), (0, 1), 103, CO, floors={NOW: WET_LOW, THEN: WET_LOW}, tags={NOW: CISTERN, THEN: OUT_E})
 frame((1760, -512), (1824, -512), (0, -1), 104, AR, tags={NOW: OUT_D})
+# the belt runs on into 123's recess THEN, up to the portal line (the recess is the pump bay's outfall too: both tags)
+_mouth = (t.then.P((1760, 768)), t.then.P((1824, 768)))
+_rec = [i for i, p in enumerate(m.polys) if _mouth[0] in p and _mouth[1] in p and m.sectors[i]["id"] == OUT_E
+        and all(q[1] >= _mouth[0][1] for q in p)]                   # (the recess, not the grate before it)
+assert len(_rec) == 1, _rec
+m.sectors[_rec[0]]["raw"] = dict(m.sectors[_rec[0]]["raw"], moreids=str(BELT_T))
+t.lever(*BELT_LEVER, BELT_RUN)
+t.cause(1700, 640, BELT_RUN, 2)
+t.belt_run(1700, 660, BELT_RUN, BELT_T, (0, ajarmap.BELT_SPEED))
+for _y in CRATES:
+    t.then.thing(1792, _y, 20094, angle=90)
+t.frame_cause(1880, 440, HEAP, 123, tag=HEAP_TAG, gate=BELT_RUN, colour=GREEN)    # (123: the frame THEN)
 # NOW the wet bay's mouth is barred (a fallen grating): water, sight and shots pass, the player and monsters do not.
 # Frame 103 NOW is entered only through a door in it (the clocked door hung THEN in 123; old GREEN from the sump)
 t.now.line((WET[0], WET[1]), (WET[2], WET[1]), mid="MIDBARS3", midboth=True, blocking=True, wrapmidtex=True)
 # the ten-year door on test in 122 (its other leaf in 142)
 t.ten_year(832, 480, 90, frame=122 + 0, when=THEN)
+# THEN the rig's second notice, on bay C's north wall east of 122 (gfx_lefthanging; the look hangs its own)
+NOTICE2_AT = ((880, 576), (944, 576))
+assert (t.then.look, I1._shift(*NOTICE2_AT, (0, 1))) == (G.LOOK, G.SHIFT2)
+t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True)
 W.basin(m, CISTERN, 256 * 224 + 256 * 128, 0, floor=WET_LOW, at=(1792, 640))
 t.cause(1792, 600, VALVE, 2, basin=CISTERN, depth=96)                  # THEN: the valve (its lever on the gallery)
 for tag, box in ((OUT_A, GRATE_A), (OUT_B, GRATE_B), (OUT_C, GRATE_C), (OUT_D, GRATE_D)):
@@ -330,6 +371,13 @@ STAIR_X = (1024, 1088)                      # NOW: the broken stair down the wes
 LEDGE = (1440, 864, 1600, 1024)             # NOW: 112 over the bottom (key 2)
 BOTTOM = -128
 SUMP_CEIL = 192
+# NOW the heap in the sump (the belt run with GREEN or old GREEN in 123): five tiers of 24 from the bottom up to -8,
+# a pile of crates against the west wall north of the stair's foot (x 1024..1152, y 704..1024, each tier 64 deep),
+# 203's mouth (x 1152..1216) clear beside it; every tier 288 or more from the ledge (x 1440), so it is no dry way to
+# key 2; the top 24 over the full water (-32). The third secret: the alcove in the west wall beside the top tier,
+# its floor at 16, 24 over the top tier and 48 over the full water; void at that place THEN and BEFORE is yard A
+TIERS = [((1024, 704 + 64 * (k - 1), 1152, 704 + 64 * k), BOTTOM + 24 * k) for k in range(1, 6)]
+ALCOVE_BOX, ALCOVE_Z = (944, 960, 1024, 1024), 16
 
 
 def store(c):
@@ -343,9 +391,15 @@ def store(c):
         y1 = LANDING_Y + 32 * k
         c.room((STAIR_X[0], y1, STAIR_X[1], y1 + 32), floor=-16 * (k + 1), ceil=SUMP_CEIL, wall=AR, ftex=FR, ctex=KA,
                side="TANROCK2", light=160, id=SUMP)
+    # the heap's five tiers (setting 2), drawn up (then.zs puts them at their setting at once, Snap: so itemcheck,
+    # which knows nothing of causes, climbs them to the alcove)
+    tiers = [(box, dict(floor=z, side=HEAP_SIDE, raw=dict(heights(floors=(BOTTOM, BOTTOM, z), raised=HEAP_LID),
+                                                          moreids=str(HEAP_TAG)))) for box, z in TIERS]
     fit(c, (1024, LANDING_Y, 1600, 1024), [((STAIR_X[0], LANDING_Y, STAIR_X[1], LANDING_Y + 256), None),
-                                          (LEDGE, dict(floor=BOTTOM + 112, side="TANROCK2", ctex="TLITE6_4", light=224))],
-        floor=BOTTOM, ceil=SUMP_CEIL, wall=AR, ftex="RROCK09", ctex=KA, light=152, id=SUMP)    # (a lamp over the ledge)
+                                          (LEDGE, dict(floor=BOTTOM + 112, side="TANROCK2", ctex="TLITE6_4", light=224))]
+        + tiers, floor=BOTTOM, ceil=SUMP_CEIL, wall=AR, ftex="RROCK09", ctex=KA, light=152, id=SUMP)    # (a lamp over the ledge)
+    # the third secret: an alcove in the sump's west wall at the top tier, a dark opening high in the wall
+    c.room(ALCOVE_BOX, floor=ALCOVE_Z, ceil=ALCOVE_Z + 88, wall=AR, ftex=FR, ctex=KA, light=96, special=1024)
 
 
 t.both(store)
@@ -403,6 +457,58 @@ t.cause(2240, 300, HOIST, 2, tag=HOIST_TAG, when=BEFORE)
 t.lever((2560, 576), (2560, 640), VALVE)                                # THEN: the valve, on the gallery's east wall
 
 # =================================================================================================================
+# 4b. THE FITTERS' ROOM (THEN and NOW) AND THE STRING LINE (BEFORE): the second version, 2
+# =================================================================================================================
+# South of the hall, a doorway from its south wall. BEFORE the builders' string lines lay on yard A's ground there,
+# at A and at B, one strung; the partition was built along the strung one (the string bay of the three times lab):
+# A at the start, which walls off the west strip; at B the west strip is open and the east one shut. The lever on
+# a post BEFORE, where the room's south wall will stand (dead plates THEN and NOW). NOW the west strip is the fourth
+# secret. (The design's room is 512..1024 by -368..-32; its south wall is at -320 here, 48 nearer, so that the
+# post BEFORE stands in line with the wall's lever plates.)
+FIT = (512, -320, 1024, -32)
+FIT_DOOR = (736, -32, 800, 0)               # from the hall's south wall
+FIT_H = 128
+PART_A, PART_B = (672, 688), (848, 864)     # the partitions, 16 thick
+FIT_WEST, FIT_MID, FIT_EAST = (FIT[0], FIT[1], PART_A[0], FIT[3]), (PART_A[1], FIT[1], PART_B[0], FIT[3]), \
+    (PART_B[1], FIT[1], FIT[2], FIT[3])
+FIT_LEVER = ((736, FIT[1]), (800, FIT[1]))  # BEFORE on the post's north face; THEN and NOW the room's south wall
+FIT_POST = (736, FIT[1] - 16, 800, FIT[1])
+STRING_A, STRING_B = 2405, 2406             # BEFORE: the strings on the ground (map24.zs shows the strung one)
+
+
+def fitters(c):
+    if c.before:
+        return
+    room = dict(floor=0, ceil=FIT_H, wall=LA, ftex=FA, ctex=KA, light=c.light)
+    secret = dict(special=1024) if c.now else {}
+    c.room(FIT_WEST, **room, **secret)
+    c.room(FIT_MID, **room)
+    c.room(FIT_EAST, **room)
+    c.room(FIT_DOOR, **room)
+    for (x1, x2), ceils in ((PART_A, (0, FIT_H)), (PART_B, (FIT_H, 0))):       # A built in setting 0, B in 1
+        c.room((x1, FIT[1], x2, FIT[3]), floor=0, ceil=ceils[0], wall=LA, ftex=FA, ctex=KA, light=c.light,
+               id=LINE_TAG, raw=heights(ceils=ceils, hold=True))
+        for x in (x1, x2):                                                  # built, the wall goes on over it
+            c.line((x, FIT[1]), (x, FIT[3]), upper=LA, dontpegtop=True)
+    c.line((FIT_DOOR[0], 0), (FIT_DOOR[2], 0), upper=CO, **OVER)          # the hall's wall over the doorway
+
+
+t.both(fitters)
+PIERS.append(FIT_POST)
+t.lever(*FIT_LEVER, LINE, when=BEFORE)
+t.cause(768, -200, LINE, 2, tag=LINE_TAG, when=BEFORE)
+# BEFORE the pegs (8 square, 12 high: at each line's ends and middle) and the strings between them (4 wide; the
+# ground's flat, the string's while that line is strung: map24.zs)
+PEG = dict(floor=12, ceil=H, wall="WOOD1", side="WOOD1", ftex="FLAT5_2", ctex="F_SKY1", light=240)
+YARD_BITS = []
+for _x, _tag in ((sum(PART_A) // 2, STRING_A), (sum(PART_B) // 2, STRING_B)):
+    _ys = (FIT[1] + 4, (FIT[1] + FIT[3]) // 2, FIT[3] - 4)                  # the pegs' middles
+    for _y in _ys:
+        YARD_BITS.append(((_x - 4, _y - 4, _x + 4, _y + 4), PEG))
+    for _ya, _yb in zip(_ys, _ys[1:]):
+        YARD_BITS.append(((_x - 2, _ya + 4, _x + 2, _yb - 4), dict(id=_tag)))
+
+# =================================================================================================================
 # 5. BEFORE: THE SITE (two yards, the old building and its cellar, the dig)
 # =================================================================================================================
 YARD = dict(wall=LA, ftex="FLAT10", ctex="F_SKY1", ceil=H, light=240)
@@ -439,8 +545,11 @@ b = t.before
 b.room(CELLAR, floor=-64, ceil=64, wall=LA, ftex=FA, ctex=KA, light=144)
 b.room(DIG, floor=-160, ceil=H, wall="TANROCK2", ftex="RROCK09", ctex="F_SKY1", light=220)
 for area in (YARD_A, YARD_B):
-    for r in tiles(area, [p for p in PIERS if p[0] < area[2] and p[2] > area[0] and p[1] < area[3] and p[3] > area[1]]):
+    holes = PIERS + [box for box, _ in YARD_BITS]
+    for r in tiles(area, [p for p in holes if p[0] < area[2] and p[2] > area[0] and p[1] < area[3] and p[3] > area[1]]):
         b.room(r, **YARD)
+for box, props in YARD_BITS:
+    b.room(box, **{**YARD, **props})
 b.room(BEAM, floor=0, ceil=200, wall="SUPPORT3", ftex="FLAT10", ctex="FLAT23", light=240)
 # the trial pit, BLUE's far side BEFORE: 160 deep, open to the sky, railed off from yard A on its south and east sides
 # (its north and west sides rock): nobody gets out, nobody falls in; only BLUE leads there
@@ -455,6 +564,9 @@ for x1, y1, x2, y2 in POSTS + [LEVER_POST]:                            # the pos
     for e in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2))) + ((((x1, y1), (x1, y2)),)
                                                                                  if x1 != LEVER_POST[0] else ()):
         b.line(*e, mid="SUPPORT3")
+_x1, _y1, _x2, _y2 = FIT_POST                                            # the string line's post (its lever north)
+for e in (((_x1, _y1), (_x2, _y1)), ((_x2, _y1), (_x2, _y2)), ((_x1, _y1), (_x1, _y2))):
+    b.line(*e, mid="SUPPORT3")
 for x in (DIG[0], DIG[2]):                                              # the railings along the dig, both yards
     b.cut((x, DIG[1]), (x, DIG[3]))
     b.line((x, DIG[1]), (x, DIG[3]), **RAIL)
@@ -611,6 +723,24 @@ items("blue then", (560, 120, 2049), when=THEN)                        # (a box 
 # --- secrets: the strongroom THEN (the megasphere); BEFORE: the cellar (armour, stimpacks)
 items("secrets", (1792, -300, 83), (1700, -120, 2049), when=THEN)
 items("cellar", (1200, 900, 2018), (1300, 900, 2011), (1400, 900, 2011), (1300, 800, 2011), when=BEFORE)
+# --- the second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided"), after every thing of the
+# first so that their places and their thinning by skill stay as they were. The third secret: the alcove, a soul
+# sphere and a box of rockets; a cacodemon more over the sump when it is first entered (a cause NOW that the level's
+# script sets: map24.zs)
+items("alcove", (968, 992, 2013), (1000, 992, 2046))
+t.cause(984, 976, ALCOVE, 2, when=NOW)
+ambush("alcove", SUMP_IN, ajarthen.AMBUSH_CAUSE, CACO, 1, angle=180, arg=ALCOVE * 16 + 1)
+# The fitters' room: the east strip THEN a medikit and shells, NOW a berserk pack; the west strip (the line at B) THEN
+# bullets and a stimpack, NOW the fourth secret: blue armour and a backpack. Two imps and a chaingunner NOW
+items("fitters then", (944, -240, 2012), (944, -112, 2008), (592, -240, 2048), (592, -112, 2011), when=THEN)
+items("fitters", (944, -176, 2023), (592, -240, 2019), (592, -112, 8))
+put("fitters", (FIT_MID[0], FIT_MID[1], FIT_MID[2], FIT_MID[3] - 48), IMP, 2, 90)
+put("fitters", (FIT_MID[0], FIT_MID[1], FIT_MID[2], FIT_MID[3] - 48), CHAINGUNNER, 1, 90, skill=3)
+# The lodger NOW (enemies.zs): its home bay C's frame 102; asleep till the player is within 320 of it; frames 102
+# and 105 only (args); gone while an old door hangs NOW in 102 (map24.zs)
+_first = len(m.things)
+m.thing(832, 500, 20005, angle=270, args=(320, 102, 105))
+mark("bay C lodger", _first)
 
 SKILLS = m._skills()
 BUDGET = {}
