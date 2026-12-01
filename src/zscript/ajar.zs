@@ -248,6 +248,7 @@ class AjarDoor : Actor
 		// BLUE in the brass frame, stays to be seen: ComeHome)
 		if ((nailer == self && !IsOld()) || Shut()) { Hide(); return; }
 		if (IsShadow() && !frame) { Hide(); return; }          // the clocked door's other leaf is only ever seen hung
+		if (IsShadow() && AjarLedger.FarEnd(frame)) { Hide(); return; }     // MAP25: not in the machine's NOW end (ledger25.zs)
 		int c = Colour();
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
@@ -1182,7 +1183,7 @@ class AjarHandler : EventHandler
 			else Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
 			return;
 		}
-		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine holds the clocked door; BLUE while a loan is out (ledger25.zs)
+		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine's NOW end, a far side: nothing, nothing said (ledger25.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		Actor line = ChainRoom();

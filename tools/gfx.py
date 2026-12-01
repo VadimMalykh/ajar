@@ -1442,7 +1442,7 @@ def make_all():
     gfx_opendoor.make(out)
     import gfx_theatre25                                         # MAP25's theatre THEN: its notices, the hall's door NOW
     gfx_theatre25.make(out)
-    import gfx_opendoor_machine                                  # MAP25's machine hall: its notice, its doors, LOANS
+    import gfx_opendoor_machine                                  # MAP25's machine hall: its notice, its doors, the desk, the shutter
     gfx_opendoor_machine.make(out)
     import map_lefthanging                                       # MAP24's look (AJAR_LOOK24; 0: nothing, and
     if getattr(map_lefthanging, "LOOKSPEC", None):               # its art modules are not imported)

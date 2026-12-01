@@ -266,7 +266,8 @@ THINGS = [
     ("table2", P.E4, 1532, -2044),
     ("cases", P.ST, 892, -772), ("cases", P.ST, 372, -772), ("sacktruck", P.ST, 612, -282),
     ("coatstand", P.U2, -460, -2650), ("coatstand", P.U3, -460, -2160),
-    ("drum", None, 160, 1300),
+    # (the anteroom's cable drum THEN, ("drum", None, 160, 1300), removed 2026-11-30: Vadim, "it doesn't make much
+    # sense"; its sprite frame stays in SPRITES so that no other frame is renumbered)
 ]
 # the offices of the corridor: a table and a chair in each (map_opendoor.OFFICES), a coat stand by every second door
 def _office_things():
