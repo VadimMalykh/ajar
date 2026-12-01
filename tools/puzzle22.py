@@ -15,7 +15,11 @@ home_door: the gate parts the frame from BLUE's far side).
   theatreT  RED's far side then; its stage door drops into pitT, whose
             doorway is the bus's door 8
   depotT    YELLOW's far side then; the clocked door stands here; its wicket
-            lets out into the lane, a step down, and never in
+            lets out into the lane, a step down, and never in. Its bus gate
+            onto the lane (a long cause, "gate", worked by a lever inside the
+            depot then): down at the start; up, the lane and the depot are
+            joined on foot both ways, then and now alike (now it stands as it
+            was left then)
   lineT     the night room then, west of the gate, behind the shelter's brass
             door (keys 1 and 2): BLUE's far side then, the stair's landing
   lineE     the night room then, east of the gate: the brass frame HOME
@@ -71,6 +75,15 @@ actions, 761148 states, 0 stuck, nothing lost (about 3 minutes). The dome and
 the museum's cellar have no frame, and no squeeze on the way out: with
 MAP10's drop, squeeze and frame there RED can be shut in for good (29856
 stuck states).
+
+The second version of the peace (2026-12-01; PLAN.md, "MAP22: the second
+version of the peace"): the depot's bus gate, a long cause (causes "gate",
+set in depotT; walks sqT-depotT and sqN-depotN while it is up). The
+first-aid posts are outside the door puzzle. With the gate: 10 door actions
+(12 without it), 1212387 states, 0 stuck, nothing lost (about 12 minutes on a
+busy machine). The shortest walk uses the gate once (the depot then on foot,
+after YELLOW has been swapped out of 122); the walk of 12 without it is still
+a walk.
 """
 import copy
 import sys
@@ -113,7 +126,10 @@ PUZZLE22 = dict(
         ("hotelT", "hotelK", "t"), ("hotelK", "hotelT", "t"),   # what the turn brings to the hotel has key 1
         ("theatreT", "theatreK", "t"), ("theatreK", "theatreT", "t"),
         ("museumT", "museumK", "t"), ("museumK", "museumT", "t"),   # ... and to the museum key 4
+        ("sqT", "depotT", "", "", {"gate": "up"}),              # the depot's bus gate, up: the lane and the depot
+        ("sqN", "depotN", "", "", {"gate": "up"}),              # joined on foot, then and now (now as left then)
     ],
+    causes=dict(gate=dict(states=("down", "up"), start="down", at=["depotT"])),
     keys={"1": "hotelK", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
