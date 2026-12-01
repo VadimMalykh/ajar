@@ -84,10 +84,6 @@ own; no board was promised.
 
 ### MAP22 "Day Return"
 
-- **B: supplies the player puts down in the peace, found NOW** and **shutters and other long causes in the
-  town.** Both are the part's own idea ("What is new: long causes") and MAP22 is where the peace is longest.
-  Plan: a second version of the peace: two or three causes in the town (a shutter left up, a crate carried to
-  the depot), each with its reading NOW; `puzzle22.py` grows by their bits; the walk re-proved.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
@@ -182,7 +178,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
-3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
+3. **B**: MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
 4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
@@ -29952,6 +29948,118 @@ the 4-wide least), plain at 6. The windows read as windows (a frame, a sill), bu
 whose gate but its place beside it.
 
 **Not played by hand.** All is by scripted runs.
+
+## MAP22: the second version of the peace: the depot's gate and the first-aid posts (decided and built 2026-12-01)
+
+Settled by Claude on Fable (the brief of the task `map22-long-causes`) and built on Opus the same day. **Vadim has not
+seen it.** It is the "Owed" B item of MAP22 (supplies put down in the peace and found NOW; shutters and other long
+causes in the town), struck there. MAP22 still owes its two C items (see "Owed").
+
+### The design
+
+Two long causes the player works THEN where they stand and finds NOW at that very spot, as he left them.
+
+- **The depot's bus gate.** In the depot's south wall onto the lane: 128 wide, a roller shutter (the leaf), and
+  behind it a ramp of three steps of 16 in the 96 thick wall, from the lane (0) up to the depot's ground (48). A long
+  cause: 0 down (the start), 1 up. A lever on the depot's wall beside it works it, from inside the depot only; NOW
+  the lever is dead and the gate stands as it was left THEN. The leaf never comes down on anyone standing under it.
+  Said: up "The gate was left up. / Forty years on, it still stands open."; down "The gate was let down. / Forty
+  years on, it is still shut." Up, the lane and the depot are joined on foot at both times: the depot THEN without
+  YELLOW (it is on the solver's shortest way, below).
+- **Three first-aid posts**: at the stop, in the depot by the fitters' corner, at the other stop. Each a niche 64
+  wide and 32 deep, its sill 40 over the ground, a plate FIRST AID over it, a roll shutter, and a handle beside it.
+  Two medikits and two stimpacks in each. A long cause: 0 left out (the start; the shutter up THEN), 1 put away (the
+  shutter down THEN). NOW the niche is always open, a rusted stub of the shutter under its box; what was left out
+  THEN is not there NOW, what was put away is. One taken at either time is gone at both. Said: put away "The first
+  aid was put away. / Forty years on, it is still there."; left out "The first aid was left out. / Forty years on,
+  nothing is left of it."; and "The post is empty." when nothing is left in it. The stop's post is seen NOW through
+  the clocked door hung on the bus (door 4).
+
+The posts are outside the door puzzle; the gate is in it (`tools/puzzle22.py`, cause "gate", set in depotT).
+
+### What was built, and where
+
+`tools/map_dayreturn.py` (DGATE, POSTS), `tools/gfx_dayreturn.py` (`long_causes`), `tools/gfx_look22.py` (slots FQ,
+HQ, FD, HD, GL), `src/zscript/left.zs` (new), `src/zscript/map22.zs`, `src/zscript.zs`, `src/mapinfo.txt`,
+`tools/budget.py`, `tools/puzzle22.py`, `tools/smoke_MAP22_8.cfg`, `_9.cfg`, `_10.cfg`.
+
+- **The gate** at x 128..256 (the first choice, 176..304, met the lane fence's hotel bill at 256..320; the town's
+  fence and brick are laid by world position, so a piece sits on a multiple of 64). The leaf the lane's mouth y
+  448..464 (cause 2210, its sectors tag 2203, `hold`), steps 464..480 (16), 480..496 (32), the landing 496..544
+  (48); the passage 176 high. Up, the leaf's edge is at 176 THEN, at 160 NOW (rusted, its last slats hanging). The
+  lever on the depot's south wall at x 256..320, inside (AJ22GL, NOW AJ22GLN: rusted, the handle gone).
+- **The posts** (causes 2211, 2212, 2213; shutters tags 2204..2206), each a mouth 4 deep, the shutter's sector 8 deep
+  (THEN it moves: the plate and box are the mouth line's upper, the slats the upper of the line behind it), the
+  niche 20 deep:
+  - the stop's on the square's east wall x 224 by the shelter, facing west: niche y -320..-256, handle y -384..-320
+    (the shelter's south wall was the other place: its pieces share jambs with the brass door and the stair);
+  - the depot's on its north wall y 992: niche x 128..192, handle x 64..128, in the 48 wide gap between the parked
+    bus and the wall, beside the fitters' tag and where the clocked door leans;
+  - the other stop's on its south fence y 2880: niche x 192..256 (opposite door 3 of the 20), handle x 256..320.
+    There is no shelter at the other stop: the post is on the bare fence.
+- **What is in them**: `AjarKept` (thing 20270, placed THEN, args: the post's cause, 1 a medikit or 2 a stimpack) at
+  16 into the niche, 12, 26, 40 and 54 along it from the handle's side. It makes the pick-up THEN at its spot and
+  NOW at the same spot; a copy that is not there is not in the world at all (removed, and made again when it is to
+  be there). Hiding a copy (invisible, not special, as then.zs does) was tried first: the shutter coming down THEN
+  destroyed two or three of each post's four hidden pick-ups (a lowering ceiling destroys a pick-up it meets; their
+  20 of radius reach into the shutter's sector). The session's check, after the build: `AjarKept.Tick` removes a
+  copy that is no longer to be there before it looks for a taking. Before that a shutter shut at once (the views'
+  `Snap`; not the handle, whose shutter takes its time) destroyed the pick-ups under it and they read as taken THEN:
+  MODE 10's first pictures showed a post "full" NOW with one or two things.
+- **Two pick-ups moved** (the session's check): the square's medikit NOW at (160, -280) and the other stop's
+  stimpack NOW at (240, 2928) lay at the foot of a post, first aid on the ground before a post said to be empty.
+  Now at (180, -120) and (432, 2928).
+- **Said**: `AjarDayReturn.SayCauses` in map22.zs, at every change of the four causes.
+- **Textures**: AJ22FQ/FD (box and plate on the fence and the brick), AJ22HQ/HD (handles), AJ22GL (the gate's
+  lever), AJ22FS (the post's shutter), AJ22GS (the gate's leaf); each with an N NOW. With a look the same drawings
+  go on the look's wall (the "on" slots): the level's mix draws all five (AJJ1FQ0, AJJ1HQ0, AJJ1FD0, AJJ1HD0,
+  AJJ1GL0; "8 drawn on walls", 3 before), and the THEN views of MODE 10 show those.
+- **Budget** (`tools/budget.py`): AjarKept counts as its medikit or stimpack, once (THEN), under a part of its own,
+  "posts": heal 210 at every skill. MAP22's checks as before: "square, museum, observatory now and then" skill 3
+  x1.63 (skill 1 x2.67); monsters by skill {1: 116, 2: 175, 3: 227, 4: 227}.
+
+### The solver
+
+`PUZZLE22` with the gate: **10 door actions (12 without the gate), 1212387 states, 0 stuck, nothing lost**, the
+same as the session's run and as the build's proof. The shortest way now sets the gate up once (the depot THEN on
+foot, after YELLOW has been swapped out of 122) and lets it down again later.
+
+### Tests (all on the worktree's build, 2026-12-01; run again by the session after main was merged in, with
+map16-plain-door, map22-now-music and map34-past-reads, and after the two changes above: the same results)
+
+- `./build.sh` whole: exit 0, MAP22's proof as above.
+- MAP22 smoke MODE 1: `dayReturnDone=1 checks=105 failed=0` (it needs more than smoke.sh's 170 seconds on a busy
+  machine: cut off at tic 4550 with 45 checks passed and none failed, then whole with `TIMEOUT=420`); MODE 2: `checks=14 failed=0`; MODE 40: `mapTimesDone=1 checks=5 failed=0`. MODE 4, 5 and 6 print only
+  `nobodyThenInPeace=1`: their cfgs are the door lab's, and MAP22's test has no such modes (as on main).
+- **MODE 8, the gate** (`checks=21 failed=0`): shut THEN and NOW at the start; runs by real movement from the lane
+  at x 208 up the ramp, 105 tics: kept out at both times while down (stopped at y 432, against the leaf), in the
+  depot at both times while up (y 784 and 13072, on its ground); the wicket at x 464 lets nobody in, the gate down
+  and up, at both times (stopped at y 432 / 12720); the lever THEN (real USE) raises it at both times (176 THEN, 160
+  NOW) and says its line; NOW it is dead; with the player under the leaf THEN, the gate let down: the leaf held over
+  him (176) while NOW it shut, its line said; once he is clear both shut; and down again, kept out at both times.
+- **MODE 9, the posts** (`checks=25 failed=0`): at the start each post's four THEN, none NOW, the shutter up; put
+  away (real USE on the handle): four NOW, none THEN, the shutter down, the line said; behind the shutter THEN
+  nothing is had (health 30 stays 30); a medikit taken NOW by real movement (health 30 to 55): gone at both; opened
+  again: three THEN, none NOW, the line; a stimpack taken THEN (30 to 40); put away again: two NOW, not the one taken
+  THEN; both taken NOW (30 to 65); opened: "The post is empty."; the depot's post and the other stop's put away and
+  left out by their handles; NOW a handle is dead.
+- **MODE 10, views**: 25 views, two shots each (the later kept): the stop's post NOW through the clocked door in
+  124, full and empty; the gate from inside the depot and from the lane, THEN down and up, NOW shut and open; the
+  lever THEN and NOW; each post THEN left out and put away, NOW empty and full. Looked at: everything reads; the
+  stop's post through the clocked door shows its niche and handle NOW from the side, small: the things in it can
+  hardly be told, so cause and effect in one view is weak there (a post facing the bus's door would show it; not
+  built). The four things in a niche lie 14 apart: from the front all four read NOW and THEN, overlapping.
+
+### Not tested
+
+- Played by hand: nothing of it. The fights around the posts and the gate (MODE 8 to 10 clear the ambushes).
+- The plain THEN textures (AJ22FQ, HQ, FD, HD, GL): the build wears the look, so they are not seen; no look board
+  was made for the new slots.
+- A monster under the gate's leaf (the hold is shown for the player only); the gate let down from NOW (the lever is
+  dead: not possible).
+- Picking up from the depot's and the other stop's post by real movement (shown at the stop's post; the other two by
+  their causes and counts only).
+- The level's own walk (MODE 1) does not use the gate or the posts.
 
 ## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
 

@@ -294,6 +294,173 @@ def fitters_tag_on(im):
     return im
 
 
+# --- the peace's long causes (PLAN.md, "MAP22: the second version of the peace"; tools/map_dayreturn.py) ----------
+# The first-aid posts and the depot's bus gate, each THEN and NOW (N: forty years on). Those on a town wall are drawn
+# on that wall (the fence AJQF, 144 high; the depot's brick AJQB, from its ceiling at 512), row 0 at the wall's top,
+# and laid as the wall is; with a look (tools/look22.py) the same drawing goes on the look's wall THEN (the slots FQ,
+# HQ, FD, HD, GL of tools/gfx_look22.py: the *_on functions below).
+#   AJ22FQ, AJ22FD    the shutter's box over a post's niche with the plate FIRST AID: on the fence, on the brick
+#   AJ22HQ, AJ22HD    a post's handle beside its niche (a red box, a white cross, the handle down)
+#   AJ22GL            the bus gate's lever, on the depot's brick by the gate (a grey-blue box, the plate GATE)
+#   AJ22FS            a post's roll shutter (galvanised slats, its bottom rail), 64 x 128, laid from its edge
+#   AJ22GS            the bus gate's shutter (painted slats, its bottom rail), 64 x 256, laid from its edge
+# NOW: AJ22FQN, AJ22FDN (the box rusted, the plate faded), AJ22HQN, AJ22HDN, AJ22GLN (the box rusted, the handle
+# gone, two bolt holes), AJ22FSN (what is left of the shutter: a rusted stub under its box), AJ22GSN (the gate's
+# shutter rusted through)
+RUST, RUST_DARK = (112, 70, 40), (46, 32, 22)
+ENAMEL, CROSS = (240, 238, 228), (196, 34, 30)
+STEEL = (118, 128, 122)                 # the shutters' boxes, painted
+POST_RED, GATE_BLUE = (174, 44, 36), (70, 92, 124)
+POST_TOP, DEPOT_D = 120, 48             # (map_dayreturn: a niche's top over the ground; the depot's ground)
+
+
+def rusted(im, x1, y1, x2, y2, seed, f=0.6):
+    """Rust over a part of `im`, blotched."""
+    rnd = random.Random(seed)
+    for y in range(max(0, y1), min(im.h, y2)):
+        for x in range(max(0, x1), min(im.w, x2)):
+            p = im.px[y * im.w + x]
+            k = min(1.0, f * (0.5 + rnd.random()))
+            im.set(x, y, mix(p[:3], RUST if rnd.random() < 0.8 else RUST_DARK, k))
+
+
+def streaks(im, x, y, n, seed, length=30):
+    """Rust run down from (x, y): n thin streaks."""
+    rnd = random.Random(seed)
+    for _ in range(n):
+        sx, ln = x + rnd.randint(-3, 3), rnd.randint(length // 2, length)
+        for k in range(ln):
+            yy = y + k
+            if 0 <= sx < im.w and 0 <= yy < im.h:
+                p = im.px[yy * im.w + sx]
+                im.set(sx, yy, mix(p[:3], RUST, 0.55 * (1 - k / ln)))
+
+
+def plate_on(im, z0, top, now=False, seed=2250):
+    """The roll shutter's box over a niche whose top is at `top`, and on the wall over it the plate FIRST AID: drawn
+    on `im`, a wall whose row 0 is at the height z0. NOW the box rusted, the plate faded and stained."""
+    r = z0 - top                                                             # the row at the niche's top
+    im.rect(0, r - 8, 64, r, shade(STEEL, 0.6))                              # the box
+    im.rect(1, r - 7, 63, r - 1, STEEL)
+    im.rect(1, r - 7, 63, r - 6, shade(STEEL, 1.22))
+    im.rect(1, r - 2, 63, r - 1, shade(STEEL, 0.78))
+    im.rect(2, r - 23, 62, r - 9, shade(ENAMEL, 0.55))                      # the plate
+    im.rect(3, r - 22, 61, r - 10, ENAMEL)
+    im.frame(4, r - 21, 60, r - 11, CROSS, 1)
+    text(im, "FIRST AID", 6, r - 19, CROSS, 1)
+    for x in (3, 60):
+        im.set(x, r - 16, (120, 120, 124))
+    if now:
+        for y in range(r - 23, r - 9):                                       # the enamel gone yellow-grey, the red
+            for x in range(2, 62):                                           # pale
+                p = im.px[y * im.w + x]
+                im.set(x, y, mix(p[:3], (150, 136, 110), 0.45))
+        rusted(im, 0, r - 8, 64, r, seed, 0.75)
+        rusted(im, 2, r - 23, 12, r - 15, seed + 1, 0.5)                    # a chipped corner, rust under it
+        rusted(im, 50, r - 13, 62, r - 9, seed + 2, 0.45)
+        streaks(im, 3, r - 16, 2, seed + 3, 14)
+        streaks(im, 60, r - 16, 2, seed + 4, 14)
+    return im
+
+
+def handle_on(im, z0, ground, now=False, gate=False, seed=2260):
+    """A post's handle (`gate`: the bus gate's lever) on `im`, a wall whose row 0 is at z0: a box at hand height over
+    `ground`, the handle down in its slot. NOW the box rusted, the handle gone, two bolt holes where it was."""
+    cy = z0 - (ground + 72)
+    x1, x2, y1, y2 = 20, 44, cy - 22, cy + 22
+    body = GATE_BLUE if gate else POST_RED
+    im.rect(x1 - 1, y1 - 1, x2 + 1, y2 + 1, shade(body, 0.45))
+    im.rect(x1, y1, x2, y2, body)
+    im.rect(x1, y1, x1 + 2, y2, shade(body, 1.25))
+    im.rect(x2 - 2, y1, x2, y2, shade(body, 0.75))
+    if gate:                                                                 # the plate GATE over the box
+        im.rect(17, y1 - 13, 47, y1 - 3, (40, 40, 44))
+        im.rect(18, y1 - 12, 46, y1 - 4, (232, 200, 60))
+        text(im, "GATE", 21, y1 - 10, (30, 30, 30), 1)
+    else:                                                                    # a white square with a red cross
+        im.rect(25, y1 + 3, 39, y1 + 17, ENAMEL)
+        im.rect(30, y1 + 5, 34, y1 + 15, CROSS)
+        im.rect(27, y1 + 8, 37, y1 + 12, CROSS)
+    im.rect(31, cy - 2, 33, y2 - 3, (24, 22, 22))                            # the slot
+    if not now:
+        for k in range(16):                                                  # the handle, down: its arm, its knob
+            im.set(32 + k // 3, cy + k, (34, 34, 38))
+            im.set(33 + k // 3, cy + k, (70, 70, 76))
+        im.disc(38, cy + 17, 3.2, (20, 20, 20) if gate else (230, 230, 226))
+    else:
+        rusted(im, x1 - 1, y1 - 1, x2 + 1, y2 + 1, seed, 0.7)
+        if gate:
+            rusted(im, 17, y1 - 13, 47, y1 - 3, seed + 1, 0.55)
+        for y in (cy - 8, cy + 10):                                          # the bolt holes, the slot empty
+            im.rect(31, y, 34, y + 3, (16, 12, 10))
+        streaks(im, 32, y2, 3, seed + 2, 24)
+    im.noise(2, seed + 9)
+    return im
+
+
+def slats(w, h, colour, now=False, seed=2270, rail=6):
+    """A roll shutter, laid from its bottom edge (the last row): slats 8 high, the bottom rail and its hasp. NOW
+    rusted through, holes in it."""
+    im = Img(w, h, colour)
+    for y in range(h - rail):
+        k = (h - rail - 1 - y) % 8
+        if k in (0, 1):
+            im.rect(0, y, w, y + 1, shade(colour, 0.62 if k == 0 else 0.8))
+        elif k == 2:
+            im.rect(0, y, w, y + 1, shade(colour, 1.15))
+    im.rect(0, h - rail, w, h, shade(colour, 0.7))                           # the bottom rail
+    im.rect(0, h - rail, w, h - rail + 1, shade(colour, 0.45))
+    im.rect(w // 2 - 4, h - rail + 1, w // 2 + 4, h - 1, (40, 40, 44))      # its hasp
+    if now:
+        rusted(im, 0, 0, w, h, seed, 0.8)
+        rnd = random.Random(seed + 1)
+        for _ in range(h // 24):
+            x, y = rnd.randint(2, w - 10), rnd.randint(0, h - 12)
+            im.rect(x, y, x + rnd.randint(3, 8), y + rnd.randint(2, 5), RUST_DARK)
+    im.noise(3, seed + 2)
+    return im
+
+
+def first_aid_fence_on(im):
+    return plate_on(im, 144, POST_TOP)
+
+
+def first_aid_brick_on(im):
+    return plate_on(im, 512, DEPOT_D + POST_TOP)
+
+
+def handle_fence_on(im):
+    return handle_on(im, 144, 0)
+
+
+def handle_brick_on(im):
+    return handle_on(im, 512, DEPOT_D)
+
+
+def gate_lever_on(im):
+    return handle_on(im, 512, DEPOT_D, gate=True)
+
+
+def long_causes(out):
+    fence, brick = unpng(out["textures/AJQF.png"]), unpng(out["textures/AJQB.png"])
+    F = lambda: tiled(fence, 64, 144)                                       # row 0 at the wall's top
+    B = lambda: tiled(brick, 64, 512)
+    out["textures/AJ22FQ.png"] = first_aid_fence_on(F()).png()
+    out["textures/AJ22FQN.png"] = plate_on(F(), 144, POST_TOP, now=True).png()
+    out["textures/AJ22FD.png"] = first_aid_brick_on(B()).png()
+    out["textures/AJ22FDN.png"] = plate_on(B(), 512, DEPOT_D + POST_TOP, now=True).png()
+    out["textures/AJ22HQ.png"] = handle_fence_on(F()).png()
+    out["textures/AJ22HQN.png"] = handle_on(F(), 144, 0, now=True).png()
+    out["textures/AJ22HD.png"] = handle_brick_on(B()).png()
+    out["textures/AJ22HDN.png"] = handle_on(B(), 512, DEPOT_D, now=True).png()
+    out["textures/AJ22GL.png"] = gate_lever_on(B()).png()
+    out["textures/AJ22GLN.png"] = handle_on(B(), 512, DEPOT_D, now=True, gate=True).png()
+    out["textures/AJ22FS.png"] = slats(64, 128, (178, 182, 184)).png()
+    out["textures/AJ22FSN.png"] = slats(64, 128, (150, 140, 128), now=True).png()
+    out["textures/AJ22GS.png"] = slats(64, 256, (146, 162, 178), seed=2280, rail=8).png()
+    out["textures/AJ22GSN.png"] = slats(64, 256, (120, 120, 116), now=True, seed=2290, rail=8).png()
+
+
 def make(out):
     for livery in LIVERIES:
         bus(out, *livery)
@@ -301,3 +468,4 @@ def make(out):
     brass_door(out)
     timetable(out)
     fitters_plate(out)
+    long_causes(out)
