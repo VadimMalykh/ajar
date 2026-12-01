@@ -28440,3 +28440,109 @@ on them, and how the selves look from up there in a real fight. The bays' guards
 the scripted run the north pane's revenant (BAYS[2], skill 2 and up, wave 1) is alive when the player comes up and
 fills most of that pane's view (mode 3 view 54); it cannot see, hear or shoot the player through the glass, and the
 player cannot shoot it. The south pane's revenant (BAYS[1]) stands across the line to plate 2 when it lives.
+
+## MAP33: the workshop and the mezzanine seen as the second self leaves them (2026-12-01)
+
+**Vadim**, playing go 1, 2026-12-01:
+1. From the middle yard's terrace (part 1's level) at about 7:00 he looked west through the open shutter PUMPSHUT
+   (the workshop's way on, open in go 1 as a hall's win shutters are before its go) into the workshop and saw its
+   monsters alive (a demon and others), while the yard's floor below showed part 2's group dead: "They are
+   supposed to be dead: my second one already passed it."
+2. From the gantry over the turbine hall at about 7:12 he saw the five imps on the mezzanine (R's west side, part
+   2's) alive: "Those imps are supposed to be dead already."
+
+**Decided** (on Fable): the rule of the map is that the second self is always ahead of the first, so whatever go 1
+can see of part 2 must look as the second self will have left it. So in every go before part 2's, ALL of part 2's
+ordinary monsters lie dead where they stand, as the gallery's do ("MAP33: the gallery seen as the second self
+leaves it"); at go 2's start they stand alive as before; go 3 finds what go 2 left. Not changed: R's posts, the
+yard's comers, the last hall's guards, parts 1 and 3. Nothing is enforced, as for the gallery (no watch, no
+paradox, no message). Built on Opus in the task `map33-part2-fallen`.
+
+**Built.**
+- `tools/map_station.py`: every plain monster of part 2 is a fallen thing (`ajarthird.fallen(m, x, y, 2, kind,
+  angle=..., skill=...)`, through a helper `mon2()` that replaces the gallery's `gallery_mon`), at the same place,
+  angle and skill: the corridor from box 2 (4), the gallery (14, as before), the corridor down to the workshop's
+  lobby (3), the workshop's whole fight (34, the mancubus and the skill-4 revenant included) and the mezzanine's
+  five imps. 46 things changed kind; compared thing by thing with main's generator: 766 things, every one's place,
+  kind (a fallen thing's args[1]), angle, lowest skill and `upto` the same, so the thinning on the easier skills,
+  `budget.py` and the 1.6 rule are untouched. No plain monster is left in part 2 (checked: none). The module's
+  docstring says so.
+- `src/zscript/third.zs`: **no change to the engine's code.** The order a go's start already has does it:
+  ThirdNextGo calls ThirdHallsBegin (hall 2's record made, wonTic -1, its lobby's tics -1), ThirdPosts,
+  ThirdFallenBegin (the bodies go, the monsters stand), then ThirdShutters(true); later in the same tic ThirdHalls
+  records the hall (with its monsters from its first tic) and ThirdFuture asks whether it is won (HallLives: they
+  live, so not). Before go 2 the hall is neither recorded nor held, so the bodies (AjarFigure, not counted by
+  ThirdCounts) lie there to be seen, and PUMPSHUT stands open as before. In go 3 ThirdHallsBegin holds what go 2
+  left unseen (ThirdFreezeHall) and plays the record; ThirdFallenBegin does nothing then; go 1's figures were
+  destroyed at go 2's start. The contract in the head says so now (a fallen thing may stand in a window hall of
+  its part, and what follows). `tools/ajarthird.py`: `fallen()`'s docstring the same.
+- The workshop's monsters were standing alive from the level's start before; now they come at go 2's start. A
+  sound of go 1's yard fight could have woken them through the open PUMPSHUT before; now go 2 meets them fresh.
+
+**The tests** (`src/zscript/map33.zs`; no check weakened, the gallery's three kept with their names): the
+gallery's helpers take an area (InArea33: 0 the gallery's box, 1 the workshop, window hall 2's sectors with its
+lobby and armoury, 2 the mezzanine's box), so each check counts the fallen things in its own area, not every one
+of the map (60 now, 58 on skill 3).
+- Go 1 at the start (modes 1 to 4): `galleryDeadAtTheStart`, `workshopDeadAtTheStart`, `mezzanineDeadAtTheStart`:
+  a body at every fallen thing of the area (13, 33 and 5 on skill 3), every one leaves one, no monster living in
+  it. Again later in go 1: `galleryDeadFromTheYard` (as before), `workshopDeadFromTheTerrace` with
+  `pumpShutOpenFromTheTerrace` (after the terrace's fight, PUMPSHUT open, hall 2 not won),
+  `mezzanineDeadFromTheGantry` (the first tic on the gantry).
+- Go 2 at its start (modes 1 and 3): `galleryAliveGoTwo`, `workshopAliveGoTwo`, `mezzanineAliveGoTwo` (each one's
+  monster alive, of the right class, within 1 of its place, no target; no body; as many living in the area as
+  fallen things), and `workshopNotWonAtGoTwosStart` (wonTic -1, HallLives, PUMPSHUT shut, the hall recorded). The
+  lobby's existing checks (`workshopLobby*`, `workshopNoMonsterOutOfIt`: 33 followed) and the win as before.
+- Go 3 at its start: `galleryNotSpawnedAgain`, `workshopNotSpawnedAgain`, `mezzanineNotSpawnedAgain` (no monster in
+  the area that did not exist at go 2's start; less those that came in from elsewhere during go 2, no more than its
+  fallen things; no body). `workshopPlayed`, `workshopAsItWas`, `workshopRealUnseen` as before.
+- MODE=3, two views more in go 1: view 18, from the terrace's west edge (4760, 3200) looking west (199) through
+  PUMPSHUT into the workshop, once the terrace's fight is over (where go 1 waits for the gantry anyway: it costs
+  go 1 nothing); view 20, from the gantry (5300, 3300) looking south-west (240, pitch 4) at the mezzanine, after
+  the view of R (it holds go 1 70 tics longer on its way to plate 1). `tools/smoke_MAP33_3.cfg` rebuilt from a
+  run's log (57 shots).
+
+**Part 3 seen from parts 1 and 2** (not changed; Claude's list, from the generator's sectors: rays from each of part
+3's monsters, the floors and ceilings in the way, to a player's eyes in a part 1 or part 2 sector, one place each
+checked again with `sees()`; shut shutters counted as shut; the yard's part-3 group and the last hall's guards
+left out, as they come only in their go):
+- the relay room's six (2 imps, 2 sergeants, 2 chaingunners) through its glass from the workshop (part 2), within
+  100 to 300 of the glass (the known one, "Known and left" of the gallery's section);
+- through the relay room and its doorway south, from the workshop's south side: the cooling pond's monsters,
+  850 to 1950 away (its 3 mancubi, 4 revenants, 5 cacodemons, the pain elemental, 4 spectres, 3 imps);
+- the duct along R's south wall (3 spectres, an imp, 2 hell knights) through its glass from R's floor (part 2), and
+  4 of them (and 1 knight, borderline) from the gantry (part 1) across R (the other known one);
+- the tower's passage north of the tower (2 chaingunners, 2 imps, at x 4770..4830, y 1700..1940) down the yard's
+  corner piece, from the yard's floor by the east stairs (part 2, 370 to 610 away) and three of them from the
+  north ledge (part 1, 1550 to 1750 away);
+- one spectre of the cable tunnel (192, 2100) from S (part 1) through box 3's glass and its doorway south (a
+  spectre: nearly unseen anyway).
+
+**Results** (the worktree's build; the machine shared with three other sessions' builds, load about 37):
+- `./build.sh`: built, exit 0; the generator's asserts pass; "monsters on skill 3 127 + 112 + 110" and every budget
+  line of the build's MAP33 row as on main (part 2 skill 3: 112 monsters, hp 21050, x2.00; skill 1: 55, x4.44).
+  `tools/mapcheck.py map_station`: 2553 sectors, 766 things, 0 problems ("242 monsters": its count of plain monster
+  things, 288 before less the 46 now fallen things; their boxes are checked as their monsters' as before);
+  `thingcheck.py` 0 problems; `itemcheck.py` 0 problems; `budget.py map_station`: skill 3 374 monsters, hp 77290,
+  x1.75; skill 1 186, hp 35150, x3.64 (the same things, kinds and skills as main's, compared thing by thing).
+- `MAP=MAP33 MODE=1 TIMEOUT=600` (with saves): **344 of 344**, levelExited (313 on main: the 10 new checks, and 21
+  more of the sampled ones, `hallEmptyBefore1..3` and the halls' snapshots, whose number follows the runs' timing).
+  On the run: the workshop's lobby locked at 391 of go 2, its fight 432 to 656, won at 656, 33 monsters followed;
+  at go 3's start 34 dead in the workshop (1 came in from the corridor during go 2), 15 in the gallery (2 from the
+  corridor from box 2), 5 on the mezzanine, 0 new, 0 bodies.
+- `MODE=2 TIMEOUT=500`: **54 of 54** (49 on main: the 5 new go-1 checks; mode 2's go 2 does not reach the go-2
+  checks). `MODE=4 TIMEOUT=600` (with saves): **177 of 177** (166 on main: 5 new go-1 checks and 6 more sampled
+  ones). `MODE=3 TIMEOUT=1800`, twice: **360 of 360** and **364 of 364**, levelExited, 57 views (55 on main).
+  `MAP=THIRD MODE=3`: **53 of 53**.
+- `tools/smoke_MAP33_3.cfg` rebuilt from the two runs' logs (each view's t the mean of the two, + 35). The two runs
+  differed more than before: by 11 tics at view 6, 32 at views 18 to 28, 45 to 130 in go 2 and 3 (load, and go 2
+  now meeting the workshop's monsters fresh); so a shot of a go-2 or go-3 view may fall outside its 70 tics, as
+  noted for this cfg before. The two new views were shot by a run of their own (a shot each 10 tics) and looked at:
+  - view 18, the terrace looking west: the yard below with group 1's cacodemons dead on the pumps and part 2's
+    walkers dead on the floor, the west stairs up, and at their head the open PUMPSHUT: through it the workshop's
+    benches with bodies on its floor, nothing standing;
+  - view 20, the gantry looking south-west: the five imps dead in a row along the mezzanine's floor, a post's body
+    on the near turbine casing, nothing alive.
+
+**Not played by hand.** Whether a woken monster of the corridor from box 2 or of the way down to the workshop
+leaves its place before the second self comes is not looked at (an ordinary monster of part 2 either way). Skills
+other than 3: counted (thing by thing), not played.
