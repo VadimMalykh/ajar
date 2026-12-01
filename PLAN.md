@@ -138,6 +138,22 @@ own; no board was promised.
 
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
 
+### MAP34 "Borrowed Time"
+
+(The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version".)
+
+- **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
+  `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
+  yet to hang), as the outline has it; not designed.
+- **B: "the case is a door"** (the later room walked into, a door or key taken from it and owed back). Plan: its
+  own lab first, as the outline says (old doors and goes together), then a sixth room.
+- **B: the prepared fight at the end** (an arena that cannot be won NOW, prepared THEN: MAP25's leak). Plan:
+  designed on Fable with the case-is-a-door room, the level's end after room 5.
+- **B: a look of its own.** It wears the paradox lab's plain colours (the plate marks are bands of colour across
+  the far side of room 5, the gates lit the same). Plan: the usual look board.
+- **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
+- **Played by hand.** Nothing of it was; all is by scripted runs.
+
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
 One item at a time, each a task of its own, struck above when it is merged.
@@ -28722,3 +28738,144 @@ end), as the lab checks. The lab's plain colours; THEN is the warmer one.
 **Left out of this version** (in "Owed" at the top): "the case is a door" (its own lab first), the prepared fight
 at the end, a look of its own, the secret way in from MAP26 or MAP27 (neither exists yet; until then the map is
 reached by `MAP=MAP34 ./run.sh` only), a name settled with Vadim.
+
+## MAP34 "Borrowed Time": the first playable version (built 2026-12-01)
+
+Built by a worker on Opus in branch `map34-first` from "the first version, as decided" above. `MAP=MAP34 ./run.sh`
+(no level leads here yet). Files: tools/map_borrowed.py (the map), src/zscript/map34.zs (room 1's line and the
+tests), tools/smoke_MAP34_1/3/4/5/6.cfg; registered in tools/build.py, src/mapinfo.txt (nointermission, nojump,
+nocrouch, MAP32's music AJM_GAR2, `next = "MAP34"` for now, EventHandlers AjarThenHandler, Map34Handler,
+Map34Test) and src/zscript.zs. Changed: tools/map_pdox.py and src/zscript/pdox.zs (below). No monsters.
+
+### The map as built
+
+THEN is NOW + (0, 8192), twice the lab's shift: the rooms lie in a row from y -1024 to 5184, and the AjarThen
+thing at (64, 2048) puts the line between the times at y 6144; the generator asserts that every sector lies wholly
+on one side of it and that NOW lies within half the shift (THEN copies overlap nothing). Rooms follow one another
+by a drop of 64 (not climbed back): room 1's floor is 64, room 2's 0, room 3's -64, room 4's -128, room 5's -192.
+**A room of goes' zone begins 16 past the drop it is come into by**, where the body is wholly over the drop: a
+player standing on the ledge with their middle over the lower room would otherwise be in the room and could step
+back out of it, which ends (wins) the room. Where two rooms of goes meet (2 and 3, 3 and 4) the first's zone ends
+there too. (The lab's own room 2 starts its zone at the drop line; left as it is.)
+
+1. **Shoot the past** (no goes). The player starts in a corridor (x 64..192, y -1024..-704) south of the hall H1
+   (x 0..512, y -704..-192); a clip by the way in. The way on is a passage in H1's north wall (x 192..320) to the
+   drop into room 2, walled up NOW: a sector 16 thick of cause 30 (sector tag 10), its ceiling at its floor in
+   setting 0 and 128 up in 1. The fixed clocked doorway (frame 101, 121 THEN) in H1's east wall at y -320..-256,
+   nailed as the lab's (an AjarPdoxRoom with fight 0 and only the frame), and **barred NOW**: the mouth line is
+   impassable with MAP16's grille (AJGRIL, wrapped) as its middle texture; shots and sight pass it. THEN: H1 whole
+   (the room only), the cause's thing and its target (Times.target, setting 1) on the west wall at y -288,
+   straight across from the doorway. The generator asserts, by the doorway's image, that the target is not in
+   sight from anywhere in the corridor and its mouth, and is from before the doorway. Hit, the cause is 1, the
+   wall rises (64 tics) and map34.zs (Map34Handler) says "You changed the past. The wall was never built."
+2. **The bridge and the gate**: the lab's room 1, fight 2, at (0, 0); cause 31 (tag 11), doorway 102 (122 THEN),
+   clocked door pair 100. Come into by the drop from room 1 at N's south wall.
+3. **The timetable** (fight 3; y 1296..3664; x 0..512). From the near side north: the near side (320 deep),
+   trench 1 (320 wide, 96 deep) with bridge 1 (x 192..320), island 1 (320), trench 2 with bridge 2, island 2,
+   trench 3 with bridge 3, the far side (320), and a passage (x 192..320, 128 long) to the drop into room 4. One
+   AjarPdoxCause, 32 (tag 12): setting 0 bridges 1 and 3 up (-64) and 2 down (-160), setting 1 the other way
+   round; the bridges move over then.zs's 64 tics. The fixed doorway 103 (123 THEN) in island 1's east wall (y
+   2064..2128); the lever THEN just north of it on that wall (y 2136..2200), its line as the lab's ("The lever is
+   thrown at m:ss of this go."), each USE stepping it on. THEN the hall is whole (no trenches). Time doors on the
+   west wall: the near side (1, by the box), each trench at its floor (2, 4, 6), island 1 (3, across from the
+   doorway), island 2 (5), the far side (7), and THEN (8, across from the doorway); the box west of the near side.
+   **The search** (generator): states (place, setting), moves by the bridges standing, the doorway, the lever THEN;
+   from (near side, 0) one body reaches the near side, island 1 and THEN in both settings and island 2 in setting
+   1, never the far side (asserted); go 2's way (near side 0, island 1 0 then 1, island 2 1 then 0, far side 0) is
+   asserted to be legs on foot. Timings printed: go 1 at the lever in about 140 tics, go 2 on island 1 in about
+   86, the throws at least 108 tics apart for go 2 to be over bridge 2 (its rise and a walk over it).
+4. **On credit**: the lab's room 2, fight 4, moved 2368 north, floor -128; gate 601, way on 602. Behind the way on
+   a passage east (x 1376..1600) to the drop into room 5.
+5. **Deeper in debt** (fight 5; floor -192). The near side (x 1600..1920, y 3632..3888), credit gate C1 (tag 611)
+   in its east wall at y 3728..3792, the middle room (x 1936..2448), C2 (612), and the far side, a hall 320 wide
+   and 2432 long (x 2464..2784, y 2544..4976). Its time door is in its east wall straight across from C2 (y 3760),
+   the box behind it; C1's plate at its south end (2744, 2640), C2's at its north end (2744, 4880), each 1120 along
+   the wall from the door. The way on W5 (613) in its north wall (x 2592..2656), the exit behind it. Two
+   AjarPdoxRoom things for fight 5: (5, 611, 613, 0, 10) and (5, 612, 0, 0, 0). Asserted: the plates 2240 apart
+   (four seconds running at 16 a tic), each within two seconds of the time door's mouth counted to where one
+   stands on it (1121 to the middle, 28 less to its edge; exactly "within 2 s" and "4 s apart" cannot both hold
+   to the middle, as the door lies between), 256 or more from their gates and off go 1's way from C2 to the door.
+   **The plate marks**: a band 80 deep across the far side under each plate, lit in its gate's colour (C1 blue
+   0x90B0FF, C2 orange 0xFFB070), and each gate's sector lit the same (the lab has no plate marks to copy).
+
+### The rules added (src/zscript/pdox.zs)
+
+- **Two credit gates in one room.** A room may have more than one AjarPdoxRoom of its fight; each that names a
+  gate (args[1]) is one gate with its own "not before" (args[4]); PdoxRoom gives the one with the way on (args[2])
+  as the room's. PdoxCredit works each gate by itself (PdoxCreditGate): its own state on credit and its own
+  "not before" said (now fields of AjarCreditGate, onCredit and refusedSaid), its own plate, and its owed tics
+  marked with its tag (AjarGoLog.owedGate beside owed). An earlier go's owed tic is paid only by that gate's plate
+  (PdoxOwes). The first passage on credit is said once per gate per go. The way on is as before: open only to a
+  go that owes nothing while every owed tic of the earlier goes, of either gate, is past. Helpers for tests:
+  PdoxOwedCount/FirstOf/LastOf(go, tag). pdxOnCredit is now "a gate of the room stands open on credit".
+- **A fixed doorway outside any room of goes**: an AjarPdoxRoom with fight 0 and only args[3] nails it (nothing
+  new in the code).
+- With one gate (the lab) everything is as it was (the regression runs below).
+
+tools/map_pdox.py: the lab's two rooms are now functions, bridge_room() and credit_room() (where, floor, ids,
+zone edges as arguments); the lab calls them with its own, and its TEXTMAP is byte for byte what it was (checked
+by comparing the generator's output before and after). pdox_shutter() takes the map.
+
+### The tests (MAP=MAP34 MODE=n tools/smoke.sh)
+
+On foot throughout (8 a tic; room 5's go 2 runs, 16, between the plates); levers by a real USE (the engine's
+CheckUse), the shot by a hitscan of the player's. MODE 4 to 6 put the player into the room under test at the start
+(the rooms before it are not walked).
+
+- **MODE 3, the walk** (room 1 to the exit, 7600 tics): checks 45, failed 0. Room 1: the bars stop the walk
+  (held at x 495), the target is hit through the bars (a LineTrace from before the doorway meets the THEN target),
+  the shot sets the cause, the line is said, the wall's top is at 192 and the player drops into room 2. Room 2 as
+  the lab's MODE 3 (throw at 0:06, go 2 over before the earlier self's throw). Room 3: go 1 to the lever on foot,
+  throws by USE at 0:08 and 0:13, the bridges follow, back through the box; go 2 on island 1 before the first
+  throw, on island 2 before the second, on the far side at ot 565. Room 4 as the lab's room 2 (refused before
+  0:10, through on credit, the way on shut to the go in debt, paid in go 2, open). Room 5: C1 refuses before
+  0:10, through C1 on credit (owed 363..368), C2 shut while waiting in the middle, through C2 on credit at once,
+  the way on shut to go 1, both debts kept at go 2; go 2 on C1's plate in time (ot 157), runs to C2's (ot 509,
+  owed from 657), the way shut while owed, one later self pays both, the way on opens, the exit is left.
+- **MODE 4, the lever too early** (room 3): go 1 crosses late; go 2 throws before go 1's self is over bridge 1;
+  the universe ends where that self is (ot 333, bridge 1 at -160). Checks 3, failed 0.
+- **MODE 5, alone** (room 3): one body throws, goes back through the doorway, reaches island 2 and no further (at
+  trench 3's floor, -160). Checks 3, failed 0.
+- **MODE 6, rushed** (room 5): go 1 straight through, C1 owed to 368 and C2 from 429; go 2 holds C1's plate in
+  time and runs for C2's; the universe ends at ot 429 ("go 1's debt ... gate 612"). Checks 3, failed 0.
+- **MODE 1, views**: 8 screenshots, no warnings.
+- **The lab, unchanged rules**: PDOX MODE 3 checks 27, failed 0; MODE 8 checks 12, failed 0; MODES 4, 6, 7 end
+  in the paradox as designed, no check failed; MODE 5 no check failed.
+
+All of these were run on a quick package (the main package of the morning with this branch's ZScript, MAPINFO and
+the two maps regenerated); the full build's runs are below.
+
+FULL_BUILD_HERE
+
+### Departures and choices
+
+- THEN is 8192 north, not the lab's 4096 (the brief allowed a larger shift).
+- Fight numbers are the room numbers (2 to 5); room 1 has no goes.
+- Zones begin 16 past each drop (above), a change from the lab's room 2, which begins at the drop line.
+- The plate marks are coloured bands across the far side, not a mark at the plate itself.
+- Room 5's distances: "four seconds apart and each within two of the time door" holds only to the edge of the
+  plates (above).
+- **Room 5, "it takes two more goes"**: with go 1 straight through both gates on foot, its passages of C1 and C2
+  are about 61 tics apart (MODE 6). A go 2 that holds C1's plate cannot reach C2's plate (140 tics running), and
+  cannot get back to the time door either (70 tics running) before go 1's passage of C2, which ends the universe
+  in go 2. So two more goes (one on each plate) do not pay a straight-through go 1 as the design says; only the
+  plate that forgets does (or a go 1 that took between about 2 and 4 seconds from C1 to C2). Not redesigned;
+  for Fable to decide (e.g. the middle room longer, or the time door nearer C1's plate).
+- Room 3's lever is thrown at 0:08 and 0:13 by the test (the bridges take 64 tics, so throws closer than about 3 s
+  leave go 2 no time over bridge 2).
+
+### What reads differently in play than on paper
+
+- Room 1's wall rises as a door does (over 64 tics) rather than not having been there.
+- Room 5's far side is a long empty hall; the coloured bands are faint in the plain colours.
+- The clock is drawn from go 1 in every room of goes here (the lab's pdxClock), and in go 1 of room 5 the gate's
+  line speaks of 0:10.
+
+### Not tested / not played by hand
+
+- Nothing was played by hand.
+- Room 3: an earlier self on bridge 2 when go 1's self's second throw takes it down (the paradox of "a later go
+  throws while an earlier self is on a bridge the throw takes down", other than bridge 1 before the crossing).
+- Room 5: the "two more goes" way (see above: it does not work for a straight-through go 1); a go 1 that went back
+  through a gate; the plate that forgets in room 5 (the lab's MODE 8 shows it for one gate).
+- The views (MODE 1) were looked at once, before the last changes.
