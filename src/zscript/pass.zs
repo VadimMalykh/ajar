@@ -44,6 +44,7 @@ class AjarPassDouble : Actor
 	int twoInOne;               // tics with two crossings in them
 	MapMarker mark;
 	AjarPassPlacer placer;
+	AjarPassBait bait;          // the decoy's target, while it is live (AjarPassHandler.decoy)
 
 	Default
 	{
@@ -254,6 +255,16 @@ class AjarPassDouble : Actor
 			if (mark) { mark.args[2] = 0; mark.scale = (0.5, 0.5); }
 		}
 		if (mark) mark.SetOrigin(pos, false);
+		KeepBait();
+	}
+
+	// the bait stands where the double stands, every tic
+	void KeepBait()
+	{
+		if (!bait) return;
+		bait.SetOrigin(pos, true);
+		bait.angle = angle;
+		bait.vel = (0, 0, 0);
 	}
 
 	override void Tick()
@@ -310,6 +321,7 @@ class AjarPassPlacer : Thinker
 		let mo = players[consoleplayer].mo;
 		if (!dbl) { Destroy(); return; }
 		if (mo) dbl.SetOrigin(dbl.Apply(mo.pos), true);
+		dbl.KeepBait();
 	}
 }
 
@@ -373,8 +385,8 @@ class AjarPassRegister : Actor
 		if (level.mapname ~== "PASS")
 		{
 			static const string names[] = { "a room", "the duty room", "the stack", "the side office", "the mezzanine",
-				"the far end of the corridor", "the foot of the stair" };
-			return names[clamp(n, 0, 6)];
+				"the far end of the corridor", "the foot of the stair", "the room round the corner" };
+			return names[clamp(n, 0, 7)];
 		}
 		if (level.mapname ~== "MAP19") return AjarPaper.RegisterName(n);
 		return String.Format("register %d", n);
@@ -455,6 +467,29 @@ class AjarPassRegister : Actor
 	}
 }
 
+// The decoy's target (AjarPassHandler.DecoyTick): a target a monster keeps that nothing hits. A_Chase
+// drops a target that is not SHOOTABLE, so it is shootable in name; NOBLOCKMAP takes it out of everything
+// that finds things by the blockmap: missiles' collisions, hitscans, autoaim, blasts (as the double, whose
+// shots pass: MODE=4). NODAMAGE and NOBLOOD for what hits a target directly (a demon's bite, an imp's claw,
+// an arch-vile's fire). No sprite (not INVISIBLE: A_Chase drops invisible targets), the player's size.
+class AjarPassBait : Actor
+{
+	Default
+	{
+		Radius 16;
+		Height 56;
+		Health 1000;
+		Mass 1000;
+		+SHOOTABLE +NOBLOCKMAP +NODAMAGE +NOBLOOD +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +DONTTHRUST
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+}
+
 // Keeps the double (one, made at the start), draws the line on the screen and
 // the small picture of what the double sees.
 class AjarPassHandler : EventHandler
@@ -462,6 +497,25 @@ class AjarPassHandler : EventHandler
 	AjarPassDouble dbl;
 	bool looked, hasPass, camSet;
 	Array<AjarPassRegister> registers;
+
+	// The decoy's one switch: monsters take the white figure for the player (MAP19's "they go by the pass
+	// too"; PLAN.md, "The pass lab: the turn (MODE 6) and the decoy (MODE 7)"). Off unless a level's own script turns it on:
+	// AjarPassHandler.SetDecoy(true) (the lab: only MODE=7).
+	bool decoy;
+	int decoyWords;             // times its words were said (once a level)
+	int decoyTakes;             // monsters that took the bait, in all (woken to it or turned to it)
+	int decoyBacks;             // monsters after the bait turned to the player by the scan
+	int decoyHandedBack;        // monsters after the bait put on the player when the double came back to him
+	Array<Actor> mons;          // every monster of the level (WorldThingSpawned); the scan's memory, per monster:
+	Array<Actor> monHad;        //  the target it had when last looked at,
+	Array<int> monSawPlayer;    //  when it last had sight of the player (or took him),
+	Array<int> monSawBait;      //  when it last had sight of the bait (or took it)
+
+	static void SetDecoy(bool on)
+	{
+		let h = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		if (h) h.decoy = on;
+	}
 
 	override void WorldTick()
 	{
@@ -484,6 +538,138 @@ class AjarPassHandler : EventHandler
 		{
 			camSet = true;
 			TexMan.SetCameraToTexture(dbl, "AJPASSC", 90);
+		}
+		if (dbl && (decoy || dbl.bait)) DecoyTick(mo);
+	}
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let a = e.thing;
+		if (!a || !a.bIsMonster) return;
+		mons.Push(a);
+		monHad.Push(null);
+		monSawPlayer.Push(level.maptime);
+		monSawBait.Push(level.maptime);
+	}
+
+	// --- the decoy -----------------------------------------------------------------------------------
+	// The bait (AjarPassBait) stands at the double's place while the double is more than 64 from the
+	// player. A monster goes for whichever of the two it sees; seeing both it keeps the one it has; hurt by
+	// the player it turns on him (the engine's own rule). Sight is the engine's own (CheckSight) to where the
+	// bait really is: open air and glass, not a hung door's picture.
+	const DECOY_APART = 64;     // the bait is live while the double is further than this from the player
+	const DECOY_REACH = 2048;   // monsters further from the double are not offered it
+	const DECOY_LOST = 70;      // tics without sight of the one it is after before it takes the other
+	const DECOY_EVERY = 8;      // each monster is looked at every 8 tics (staggered)
+
+	void DecoyTick(Actor mo)
+	{
+		bool live = decoy && mo && mo.health > 0 && (dbl.pos - mo.pos).Length() > DECOY_APART;
+		if (!live)
+		{
+			if (dbl.bait) DecoyEnd(mo);
+			return;
+		}
+		if (!dbl.bait)
+		{
+			dbl.bait = AjarPassBait(Actor.Spawn("AjarPassBait", dbl.pos));
+			dbl.KeepBait();
+		}
+		let bait = dbl.bait;
+		// a bait in a wall or in the void is offered to nobody (sight to it there is not to be trusted)
+		bool inLevel = level.IsPointInLevel(bait.pos);
+		int now = level.maptime;
+		for (int i = 0; i < mons.Size(); i++)
+		{
+			if ((i + now) % DECOY_EVERY) continue;
+			Actor a = mons[i];
+			if (!a || a.health <= 0 || a.bFriendly || a.bDormant || !a.SeeState || a is "AjarEnemy") continue;
+			Actor t = a.target;
+			if (t != monHad[i])
+			{
+				monHad[i] = t;
+				monSawPlayer[i] = monSawBait[i] = now;
+			}
+			bool near = inLevel && (a.pos - bait.pos).Length() <= DECOY_REACH;
+			if (!t)
+			{
+				// asleep: the double in view as A_Look has it (in front, within 90 degrees either side,
+				// unless it looks all around or the double is within melee range)
+				if (!near || !a.InStateSequence(a.CurState, a.SpawnState) || !a.CheckSight(bait)) continue;
+				if (!a.bLookAllAround && Actor.absangle(a.AngleTo(bait), a.angle) > 90 && a.Distance2D(bait) > DEFMELEERANGE) continue;
+				Take(a, i, bait, true);
+			}
+			else if (t == mo)
+			{
+				if (a.CheckSight(mo)) monSawPlayer[i] = now;
+				else if (now - monSawPlayer[i] >= DECOY_LOST && near && a.CheckSight(bait)) Take(a, i, bait, false);
+			}
+			else if (t == bait)
+			{
+				if (inLevel && a.CheckSight(bait)) monSawBait[i] = now;
+				else if (now - monSawBait[i] >= DECOY_LOST && a.CheckSight(mo))
+				{
+					a.target = mo;
+					monHad[i] = mo;
+					monSawPlayer[i] = now;
+					decoyBacks++;
+				}
+			}
+			// after anything else (another monster, a door's lure): left alone
+		}
+		if (mons.Size() > 64 && now % 350 == 0) Compact();
+	}
+
+	void Take(Actor a, int i, Actor bait, bool wake)
+	{
+		a.target = bait;
+		a.threshold = 0;            // (so that the engine's own rule turns it on whoever hurts it next)
+		monHad[i] = bait;
+		monSawBait[i] = level.maptime;
+		decoyTakes++;
+		if (wake)
+		{
+			a.A_StartSound(a.SeeSound, CHAN_VOICE, CHANF_DEFAULT, 1, a.bBoss || a.bFullVolSee ? ATTN_NONE : ATTN_NORM);
+			a.SetState(a.SeeState);
+		}
+		if (!decoyWords)
+		{
+			decoyWords++;
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			string msg = "Something took the white figure for you.\nThey go by the pass too.";
+			if (h) h.Say(msg);
+			else Console.MidPrint(smallfont, msg);
+		}
+	}
+
+	// The double is back on the player (a desk, back through the door), or the switch is off: every monster
+	// after the bait is after the player, and the bait goes.
+	void DecoyEnd(Actor mo)
+	{
+		let bait = dbl.bait;
+		for (int i = 0; i < mons.Size(); i++)
+		{
+			Actor a = mons[i];
+			if (!a || a.target != bait) continue;
+			a.target = mo && mo.health > 0 ? mo : null;
+			monHad[i] = a.target;
+			monSawPlayer[i] = level.maptime;
+			decoyHandedBack++;
+		}
+		dbl.bait = null;
+		bait.Destroy();
+	}
+
+	// the gone out of the lists (the dead stay: an arch-vile may raise them)
+	void Compact()
+	{
+		for (int i = mons.Size() - 1; i >= 0; i--)
+		{
+			if (mons[i]) continue;
+			mons.Delete(i);
+			monHad.Delete(i);
+			monSawPlayer.Delete(i);
+			monSawBait.Delete(i);
 		}
 	}
 
