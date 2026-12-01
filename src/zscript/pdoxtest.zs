@@ -298,7 +298,7 @@ class PdoxTest : EventHandler
 				owedAt = th.logs[0].owed.Size();
 				Check("throughOnCreditPassageOnly", owedAt >= 4 && owedAt <= 9 && PassageOnly(0) && th.PdoxOwedFirst(0) >= NOT_BEFORE && th.pdxRefusals == 1
 					&& th.pdxPassSaid == 1, String.Format("owed %d..%d (%d)", th.PdoxOwedFirst(0), th.PdoxOwedLast(0), owedAt));
-				Check("thePassageSaid", SaidStarts("The gate let you through, and nobody held it open."), Said());
+				Check("thePassageSaid", SaidStarts("The gate let you through at "), Said());
 				Next();
 			}
 			if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;

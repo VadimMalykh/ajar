@@ -1,18 +1,25 @@
 // MAP34 "Borrowed Time", the fourth secret level (tools/map_borrowed.py; PLAN.md,
 // "MAP34 "Borrowed Time", the fourth secret level: the first version, as
-// decided (2026-12-01)" and "MAP34 "Borrowed Time": the first playable version").
-// Its rules are the paradox lab's (pdox.zs, with two credit gates in one room);
-// here only room 1's line, and the tests.
+// decided (2026-12-01)", "... the first playable version" and "... the second
+// version"). Its rules are the paradox lab's (pdox.zs, with two credit gates in one
+// room) and then.zs's (a cause whose NOW is at once in a new setting, its lever NOW
+// seized with rust); here only the tests. No room 1 any more (the second version
+// cut it): the level starts in room 2.
 //
 // MAP=MAP34 MODE=n tools/smoke.sh, n:
-//  1  views (tools/smoke_MAP34_1.cfg shoots in the middle of each, about 55 + 80 n).
-//  3  the walk-through, on foot: room 1 (the bars stop the walk; the shot through
-//     the doorway THEN opens the wall), room 2 in two goes (the lab's room 1),
-//     room 3 in two goes (go 1 throws the lever twice THEN; go 2 crosses bridge 1
-//     before the first throw, bridge 2 between them, bridge 3 after), room 4 in two
-//     goes (the lab's room 2), room 5 in two goes (go 1 through C1 after 0:10, waits
+//  1  views (tools/smoke_MAP34_1.cfg shoots in the middle of each, about 55 + 80 n;
+//     the last, the go bar with its marks in room 5's go 2, at about 1340).
+//  3  the walk-through, on foot: room 2 in two goes (the lab's room 1 at two ages:
+//     THEN's bridge and gate move over 64 tics with the lever, NOW's are so at the
+//     same tic, the seized lever NOW follows), room 3 in two goes (go 1 tries the
+//     seized lever NOW, throws the lever twice THEN; go 2 crosses bridge 1 before the
+//     first throw, bridge 2 between them, bridge 3 after; NOW at once with a shimmer,
+//     THEN over 64 tics), room 4 in two goes (the lab's room 2; nothing passes its
+//     window; the gate's line names its moment; the bar's mark), room 5 in two goes
+//     (go 1 tries C1's window, through C1 after 0:10, tries C2's window while it waits
 //     in the middle room, through C2, out by the time door; go 2 holds C1's plate,
-//     runs to C2's and holds it, and leaves by the way on), the level left.
+//     runs to C2's and holds it, the marks go out as each is paid, and it leaves by
+//     the way on), the level left.
 //  4  room 3: go 1 crosses bridge 1 late; go 2 throws the lever before it has: the
 //     universe ends when go 1's self reaches bridge 1.
 //  5  room 3: one body alone: over bridge 1, the lever, back over bridge 2 to
@@ -20,39 +27,27 @@
 //  6  room 5 rushed: go 1 straight through both gates; go 2 holds C1's plate and
 //     runs for C2's: it is not there in time, and the universe ends at go 1's
 //     passage of C2.
-// THEN is NOW + (0, 8192). Room 1 (floor 64): H1 x 0..512, y -704..-192, the
-// barred doorway (frame 101, 121 THEN) in its east wall at y -320..-256, the
-// target THEN at (12, -288), the wall (tag 10) at y -192..-176, cause 30. Room 2
-// (floor 0): the lab's room 1 at (0, 0), cause 31, doorway 102. Room 3 (floor
-// -64): the near side y 1296..1616, trench 1 to 1936 (bridge 1 x 192..320),
-// island 1 to 2256, trench 2 to 2576, island 2 to 2896, trench 3 to 3216, the far
-// side to 3536, the passage to 3664; the doorway 103 in island 1's east wall at y
-// 2064..2128, the lever THEN on that wall at y 2136..2200; cause 32; the box west
-// (x -400..-208, y 1360..1552). Room 4 (floor -128): the lab's room 2 moved 2368
-// north (the gate 601 at x 704, its plate (1136, 3664), the way on 602 at x
-// 1360..1376, the box y 3248..3440). Room 5 (floor -192): the near side x
-// 1600..1920, C1 (611) at x 1920..1936, the middle to 2448, C2 (612) to 2464, the
-// far side x 2464..2784, y 2544..4976, the time door at (2784, 3760), C1's plate
-// (2744, 2640), C2's (2744, 4880), the way on (613) at y 4976..4992, x
-// 2592..2656; the exit at y 5120.
-
-class Map34Handler : EventHandler
-{
-	bool said;
-	AjarThenCause wall;
-
-	override void WorldTick()
-	{
-		if (said || !(level.mapname ~== "MAP34")) return;
-		let tn = AjarThenHandler.Get();
-		if (!tn) return;
-		if (!wall) wall = tn.FindCause(30);
-		if (!wall || wall.setting != 1) return;
-		said = true;
-		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		if (h) h.Say("You changed the past. The wall was never built.");
-	}
-}
+//  7  room 3 THEN: go 1 waits on bridge 1 THEN; go 2 throws the lever while it is
+//     there: the bridge THEN goes down under the earlier self, and the universe
+//     ends where that self is, THEN.
+// THEN is NOW + (0, 8192). Room 2 (floor 0): the lab's room 1 at (0, 0): N y 0..512,
+// P x 192..320 over the trench y 512..832, F to 1152, G x 224..288 at y 1152..1168,
+// the passage to 1296 (THEN to 1280); the doorway 102 (122 THEN) in N's east wall at
+// y 192..256, the lever on that wall at y 264..328 (live THEN, seized NOW: thing
+// 6031); cause 31; the player starts at (256, 64). Room 3 (floor -64): the near side
+// y 1296..1616, trench 1 to 1936 (bridge 1 x 192..320), island 1 to 2256, trench 2
+// to 2576, island 2 to 2896, trench 3 to 3216, the far side to 3536, the passage to
+// 3664; all of it THEN too; the doorway 103 in island 1's east wall at y 2064..2128,
+// the lever on that wall at y 2136..2200 (seized NOW: thing 6032); cause 32; the box
+// west (x -400..-208, y 1360..1552); THEN's island 1 time door at (0, 8192 + 2096),
+// its near side's at (0, 8192 + 1456). Room 4 (floor -128): the lab's room 2 moved
+// 2368 north (the gate 601 at x 704, its window at x 704..720, y 3800..3848, its plate
+// (1136, 3664), the way on 602 at x 1360..1376, the box y 3248..3440). Room 5 (floor
+// -192): the near side x 1600..1920, C1 (611) at x 1920..1936, the middle to 2448,
+// C2 (612) to 2464, the windows beside them at y 3800..3880, the far side x
+// 2464..2784, y 2544..4976, the time door at (2784, 3760), C1's plate (2744, 2640),
+// C2's (2744, 4880), the way on (613) at y 4976..4992, x 2592..2656; the exit at y
+// 5120.
 
 class Map34Test : EventHandler
 {
@@ -61,22 +56,27 @@ class Map34Test : EventHandler
 	const RUN = 16;             // running
 	const NOT_BEFORE = 350;     // the credit gates' 0:10 (room 4's, room 5's C1)
 	const LEVER2 = 240;         // room 2: go 1's throw
-	const T1 = 280;             // room 3: go 1's two throws
-	const T2 = 455;
+	const T1 = 280;             // room 3: go 1's two throws (NOW is so at once: a walk over bridge 2 apart is enough)
+	const T2 = 385;
 	const WAIT5 = 640;          // room 5: go 1 sets out from the middle room for C2
 	const RUN_PLATES = 140;     // room 5: from one plate to the other, running (2240 at 16 a tic)
+	const SEIZED2 = 6031;       // the seized levers' things
+	const SEIZED3 = 6032;
+	const COL1 = 0x90B0FF;      // C1's colour (room 4's gate too), C2's
+	const COL2 = 0xFFB070;
 	int tic, checks, fails, step, stage;
 	AjarTimeHandler th;
 	AjarThenHandler tn;
 	AjarHandler h;
-	AjarThenCause c1, c2, c3;
+	AjarThenCause c2, c3;
 	AjarCreditGate g4, g51, g52;
 	AjarCreditWay w4, w5;
 	int hold;
 	double holdA;
+	Vector2 startAt;
 	int legKey, legNow, legAt;
-	bool seen, paid1, paid2, selfThrough;
-	int pdxSeen, pdxAt, doneAt, refusalsAt, owedAt;
+	bool seen, paid1, paid2, selfThrough, mark1Lit, mark2Lit;
+	int pdxSeen, pdxAt, doneAt, refusalsAt, owedAt, shimmersAt;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 
@@ -93,9 +93,10 @@ class Map34Test : EventHandler
 
 	double FZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.floorplane.ZAtPoint(s.centerspot); }
 	double CZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.ceilingplane.ZAtPoint(s.centerspot); }
-	double WallTop() { return CZ(256, -184); }
 	double Bridge(int n) { return FZ(256, 1776 + (n - 1) * 640); }
+	double BridgeT(int n) { return FZ(256, OFF + 1776 + (n - 1) * 640); }
 	bool InThen(Actor a) { return a && tn && tn.when && tn.when.InThen(a.pos.xy); }
+	bool Near(double a, double b) { return abs(a - b) < 0.5; }
 
 	void Go(Actor mo, double x, double y, double ang)
 	{
@@ -141,6 +142,11 @@ class Map34Test : EventHandler
 	string Said() { return h.said; }
 	bool SaidStarts(string s) { return h.said.IndexOf(s) == 0; }
 	bool Plate(int tag, Actor mo) { return th.PdoxPlateNow(tag, mo); }
+	string Moment(int ot) { return String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60); }
+	string PassLine(int ot)
+	{
+		return String.Format("The gate let you through at %s of this go, and nobody held it open.\nSomebody must: in a later go, at that moment, stand on its plate.", Moment(ot));
+	}
 
 	bool Nailed(int a, int b)
 	{
@@ -156,6 +162,35 @@ class Map34Test : EventHandler
 		while (w = AjarCreditWay(it.Next())) if (w.args[0] == tag) return w;
 		return null;
 	}
+
+	// the seized lever NOW (its thing's tid): the picture its line shows, and how often it was tried
+	string SeizedTex(int tid)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 130 && l.args[0] == tid && l.sidedef[0]) return TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+		}
+		return "none";
+	}
+	int SeizedUses(int tid)
+	{
+		let it = level.CreateActorIterator(tid, "AjarThenSeized");
+		let s = AjarThenSeized(it.Next());
+		return s ? s.uses : -1;
+	}
+
+	// a pickup of the class lying in the level (not in anybody's hands)
+	bool Lying(class<Inventory> c)
+	{
+		let it = ThinkerIterator.Create(c);
+		Inventory i;
+		while (i = Inventory(it.Next())) if (!i.owner) return true;
+		return false;
+	}
+
+	// the go bar's owed marks (table.zs): how many, and the e-th's first tic, end, colour
+	AjarTable Bar() { return th.Table(); }
 
 	override void WorldUnloaded(WorldEvent e)
 	{
@@ -176,16 +211,15 @@ class Map34Test : EventHandler
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo || !th || !tn || !h) return;
-		if (!c1) c1 = tn.FindCause(30);
 		if (!c2) c2 = tn.FindCause(31);
 		if (!c3) c3 = tn.FindCause(32);
 		if (!g4) { g4 = Gate(601); g51 = Gate(611); g52 = Gate(612); w4 = Way(602); w5 = Way(613); }
 		int t = tic++;
 		if (!th.paradox) mo.player.cheats |= CF_GODMODE;
 		if (t % 35 == 0)
-			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) %s room=%d go=%d ot=%d at=%d selves=%d causes=%d,%d,%d wall=%d bridges=%d,%d,%d owed=%d..%d paradox=%d health=%d",
+			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) %s room=%d go=%d ot=%d at=%d selves=%d causes=%d,%d bridges=%d,%d,%d THEN %d,%d,%d owed=%d..%d paradox=%d health=%d",
 				t, mo.pos.x, mo.pos.y, mo.pos.z, InThen(mo) ? "THEN" : "NOW", Room(), GoNum(), th.ot, th.at, th.GhostsHere(),
-				c1 ? c1.setting : -1, c2 ? c2.setting : -1, c3 ? c3.setting : -1, WallTop(), Bridge(1), Bridge(2), Bridge(3),
+				c2 ? c2.setting : -1, c3 ? c3.setting : -1, Bridge(1), Bridge(2), Bridge(3), BridgeT(1), BridgeT(2), BridgeT(3),
 				th.PdoxOwedFirst(0), th.PdoxOwedLast(0), th.paradoxes, mo.health);
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d", t, th.ot, th.takes.Size(), th.paradoxCopy)); }
 		if (mode == 1) Views(mo, t);
@@ -193,6 +227,7 @@ class Map34Test : EventHandler
 		else if (mode == 4) EarlyThrow(mo, t);
 		else if (mode == 5) Alone(mo, t);
 		else if (mode == 6) Rushed(mo, t);
+		else if (mode == 7) ThenUnder(mo, t);
 	}
 
 	// ======================================================================================
@@ -205,59 +240,18 @@ class Map34Test : EventHandler
 			if (t == pdxSeen) Check("noParadoxOnTheWay", false, String.Format("room %d go %d ot %d why \"%s\"", r, g, o, th.paradoxWhy));
 			return;
 		}
-		// --- room 1: the bars, the shot, the wall
-		if (stage == 0)
-		{
-			if (t == 5) Check("room1Begun", c1 && c1.setting == 0 && WallTop() < 64.5 && Nailed(101, 121) && !th.goes,
-				String.Format("cause %d wall %d", c1 ? c1.setting : -1, WallTop()));
-			if (t < 6) return;
-			Leg2(mo, 0, 1, (128, -660));
-			Leg2(mo, 1, 1, (400, -288));
-			if (Leg(2, 1))
-			{
-				mo.angle = 0;
-				if (Since() < 40) mo.vel.xy = (FOOT, 0);
-				else
-				{
-					Check("barsStopTheWalk", mo.pos.x <= 512 - 16 + 0.5 && mo.pos.x > 470 && !InThen(mo) && c1.setting == 0,
-						String.Format("at (%d,%d)", mo.pos.x, mo.pos.y));
-					Next();
-				}
-			}
-			if (Leg(3, 1))
-			{
-				mo.vel.xy = (0, 0);
-				mo.angle = 0; mo.pitch = 0;
-				FLineTraceData ld;
-				mo.LineTrace(0, 2000, 0, 0, 32, data: ld);
-				Check("targetSeenThroughTheBars", ld.HitType == TRACE_HitActor && ld.HitActor is "AjarThenTarget" && InThen(ld.HitActor),
-					String.Format("hit type %d %s at (%d,%d)", ld.HitType, ld.HitActor ? ld.HitActor.GetClassName() : 'none', ld.HitActor ? ld.HitActor.pos.x : 0, ld.HitActor ? ld.HitActor.pos.y : 0));
-				mo.LineAttack(0, 4096, 0, 10, 'Hitscan', "BulletPuff");
-				Next();
-			}
-			if (Leg(4, 1) && Since() == 3)
-			{
-				Check("theShotChangesThePast", c1.setting == 1 && Said() == "You changed the past. The wall was never built.", Said());
-				Next();
-			}
-			if (Leg(5, 1) && Since() == 80)
-			{
-				Check("theWallWasNeverBuilt", WallTop() >= 64 + 120 && !th.goes, String.Format("wall top %d", WallTop()));
-				Next();
-			}
-			Leg2(mo, 6, 1, (256, -240));
-			if (Leg(7, 1)) To(mo, (256, 120));
-			if (r == 2)
-			{
-				stage = 1;
-				Check("room2BegunPastTheDrop", g == 1 && mo.pos.y >= 16 && mo.pos.y < 64, String.Format("y %d", mo.pos.y));
-			}
-			return;
-		}
-		// --- room 2, go 1: THEN through the doorway to the lever, thrown by USE at LEVER2; out by THEN's time door
+		if (t == 0) startAt = mo.pos.xy;
+		if (t == 3)
+			Check("startsInRoom2NoWeaponsAbout", r == 2 && g == 1 && abs(startAt.x - 256) < 1 && abs(startAt.y - 64) < 1 && !mo.FindInventory("Shotgun")
+				&& !Lying("Weapon") && !Lying("Ammo")
+				&& g4.user_colour == COL1 && g51.user_colour == COL1 && g52.user_colour == COL2,
+				String.Format("room %d go %d started at (%d,%d), colours %x %x %x", r, g, startAt.x, startAt.y, g4.user_colour, g51.user_colour, g52.user_colour));
+		// --- room 2, go 1: THEN through the doorway to the lever, thrown by USE at LEVER2; out by N THEN's time door
 		if (r == 2 && g == 1)
 		{
-			if (o == 5) Check("room2Begun", c2.setting == 0 && FZ(256, 672) == 0 && CZ(256, 1160) == 0 && Nailed(102, 122));
+			if (o == 5) Check("room2Begun", c2.setting == 0 && FZ(256, 672) == 0 && FZ(256, OFF + 672) == 0 && CZ(256, 1160) == 0 && CZ(256, OFF + 1160) == 0
+				&& Nailed(102, 122) && SeizedTex(SEIZED2) == "AJ34RU" && c2.user_snapnow == 1,
+				String.Format("bridge %d THEN %d, gate %d THEN %d, lever NOW %s", FZ(256, 672), FZ(256, OFF + 672), CZ(256, 1160), CZ(256, OFF + 1160), SeizedTex(SEIZED2)));
 			Leg2(mo, 0, key, (440, 224));
 			if (Leg(1, key) && (!InThen(mo) ? To(mo, (600, 224)) : true)) Next();
 			Leg2(mo, 2, key, (440, OFF + 224));
@@ -267,16 +261,31 @@ class Map34Test : EventHandler
 				mo.angle = 0;
 				Next();
 			}
-			if (o == LEVER2) { mo.angle = 0; PressUse(mo); }
-			if (o == LEVER2 + 1) Check("r2go1ThrewByUse", c2.setting == 1 && th.logs[0].cTic.Size() == 1 && th.logs[0].cTic[0] == LEVER2
-				&& SaidStarts("The lever is thrown at 0:06 of this go."), Said());
-			if (o > LEVER2 + 32 && Leg(4, key) && To(mo, (-40, OFF + 672))) Next();
+			if (o == LEVER2) { mo.angle = 0; shimmersAt = tn.shimmers; PressUse(mo); }
+			if (o == LEVER2 + 1)
+			{
+				Check("r2go1ThrewByUse", c2.setting == 1 && th.logs[0].cTic.Size() == 1 && th.logs[0].cTic[0] == LEVER2
+					&& SaidStarts("The lever is thrown at 0:06 of this go."), Said());
+				Check("r2nowAtOnceThenMoving", Near(FZ(256, 672), -96) && Near(CZ(256, 1160), 128) && FZ(256, OFF + 672) > -6 && CZ(256, OFF + 1160) < 6
+					&& tn.shimmers == shimmersAt,
+					String.Format("NOW bridge %d gate %d, THEN bridge %d gate %d, shimmers %d (none: the player is THEN)", FZ(256, 672), CZ(256, 1160), FZ(256, OFF + 672), CZ(256, OFF + 1160), tn.shimmers - shimmersAt));
+			}
+			if (o == LEVER2 + 2) Check("r2seizedLeverFollows", SeizedTex(SEIZED2) == "AJ34RUN", SeizedTex(SEIZED2));
+			if (o == LEVER2 + 33) Check("r2thenBridgeMovingInFront", FZ(256, OFF + 672) < -30 && FZ(256, OFF + 672) > -66, String.Format("THEN bridge %d", FZ(256, OFF + 672)));
+			if (o == LEVER2 + 66) Check("r2thenArrivedIn64", Near(FZ(256, OFF + 672), -96) && CZ(256, OFF + 1160) >= 127.5,
+				String.Format("THEN bridge %d gate %d", FZ(256, OFF + 672), CZ(256, OFF + 1160)));
+			if (o > LEVER2 + 66 && Leg(4, key) && To(mo, (-40, OFF + 256))) Next();
 		}
 		// --- room 2, go 2: out of the box; the earlier self seen through the doorway; across P before the throw
 		if (r == 2 && g == 2)
 		{
 			AjarGhost e = Self(0);
-			if (o == 2) { doneAt = th.pdxDone; Check("r2backAtGo2", th.at == 1 && c2.setting == 0 && FZ(256, 672) == 0 && CZ(256, 1160) == 0 && th.GhostsHere() == 1); }
+			if (o == 2)
+			{
+				doneAt = th.pdxDone;
+				Check("r2backAtGo2", th.at == 1 && c2.setting == 0 && FZ(256, 672) == 0 && FZ(256, OFF + 672) == 0 && CZ(256, 1160) == 0 && CZ(256, OFF + 1160) == 0
+					&& th.GhostsHere() == 1 && SeizedTex(SEIZED2) == "AJ34RU", SeizedTex(SEIZED2));
+			}
 			if (o >= 3) Leg2(mo, 0, key, (100, 224));
 			if (Leg(1, key))
 			{
@@ -292,32 +301,54 @@ class Map34Test : EventHandler
 				Check("r2go2CrossedBeforeTheThrow", o < LEVER2 && abs(mo.pos.z) < 1 && c2.setting == 0, String.Format("ot %d", o));
 				Next();
 			}
-			if (o == LEVER2 + 1) Check("r2earlierSelfThrows", c2.setting == 1 && th.pdxDone == doneAt + 1);
+			if (o == LEVER2) shimmersAt = tn.shimmers;
+			if (o == LEVER2 + 1)
+				Check("r2earlierSelfThrowsNowAtOnceWithAShimmer", c2.setting == 1 && th.pdxDone == doneAt + 1 && Near(FZ(256, 672), -96) && Near(CZ(256, 1160), 128)
+					&& FZ(256, OFF + 672) > -6 && tn.shimmers == shimmersAt + 1 && level.maptime - tn.shimmerAt <= 2 && !InThen(mo),
+					String.Format("NOW bridge %d gate %d, THEN bridge %d, shimmers +%d", FZ(256, 672), CZ(256, 1160), FZ(256, OFF + 672), tn.shimmers - shimmersAt));
 			if (o == LEVER2 + 70) Check("r2gateOpenBridgeGone", CZ(256, 1160) >= 127 && FZ(256, 672) <= -95 && mo.pos.y > 1000);
 			if (o > LEVER2 + 71 && Leg(4, key)) To(mo, (256, 1420));
 		}
-		// --- room 3, go 1: over bridge 1, THEN through the doorway, the lever by USE at T1 and T2, out THEN
+		// --- room 3, go 1: over bridge 1, the seized lever NOW tried, THEN through the doorway, the lever by USE at T1 and T2, out THEN
 		if (r == 3 && g == 1)
 		{
 			if (o == 5) Check("room3Begun", th.won.Find(2) < th.won.Size() && c3.setting == 0 && Bridge(1) == -64 && Bridge(2) == -160 && Bridge(3) == -64
-				&& Nailed(103, 123), String.Format("bridges %d %d %d", Bridge(1), Bridge(2), Bridge(3)));
+				&& BridgeT(1) == -64 && BridgeT(2) == -160 && BridgeT(3) == -64 && Nailed(103, 123) && SeizedTex(SEIZED3) == "AJ34RU",
+				String.Format("bridges %d %d %d THEN %d %d %d", Bridge(1), Bridge(2), Bridge(3), BridgeT(1), BridgeT(2), BridgeT(3)));
 			Leg2(mo, 0, key, (256, 1580));
 			Leg2(mo, 1, key, (256, 2000));
-			Leg2(mo, 2, key, (440, 2096));
-			if (Leg(3, key) && (!InThen(mo) ? To(mo, (600, 2096)) : true)) Next();
-			Leg2(mo, 4, key, (440, OFF + 2096));
-			if (Leg(5, key) && To(mo, (480, OFF + 2168)))
+			if (Leg(2, key) && To(mo, (470, 2168))) { mo.angle = 0; PressUse(mo); Next(); }
+			if (Leg(3, key) && Since() == 2)
+			{
+				Check("r3seizedLeverNowSaysItsLine", c3.setting == 0 && Said() == "Seized with rust. It has not moved in years." && SeizedUses(SEIZED3) == 1
+					&& Bridge(1) == -64 && !InThen(mo), Said());
+				Next();
+			}
+			Leg2(mo, 4, key, (440, 2096));
+			if (Leg(5, key) && (!InThen(mo) ? To(mo, (600, 2096)) : true)) Next();
+			Leg2(mo, 6, key, (440, OFF + 2096));
+			if (Leg(7, key) && To(mo, (480, OFF + 2168)))
 			{
 				Check("r3go1AtTheLeverOnFoot", o < T1 - 40 && InThen(mo), String.Format("ot %d", o));
 				mo.angle = 0;
 				Next();
 			}
 			if (o == T1 || o == T2) { mo.angle = 0; PressUse(mo); }
-			if (o == T1 + 1) Check("r3firstThrowByUse", c3.setting == 1 && SaidStarts("The lever is thrown at 0:08 of this go."), Said());
-			if (o == T1 + 70) Check("r3bridgesFollowTheThrow", Bridge(1) <= -159 && Bridge(2) >= -65 && Bridge(3) <= -159,
-				String.Format("bridges %d %d %d", Bridge(1), Bridge(2), Bridge(3)));
-			if (o == T2 + 1) Check("r3secondThrowPutsItBack", c3.setting == 0 && th.logs[0].cTic.Size() == 2 && SaidStarts("The lever is thrown at 0:13 of this go."), Said());
-			if (o > T2 + 2 && Leg(6, key) && To(mo, (-40, OFF + 2096))) Next();
+			if (o == T1 + 1)
+			{
+				Check("r3firstThrowByUse", c3.setting == 1 && SaidStarts("The lever is thrown at 0:08 of this go."), Said());
+				Check("r3nowAtOnceThenNotYet", Near(Bridge(1), -160) && Near(Bridge(2), -64) && Near(Bridge(3), -160) && BridgeT(1) > -70 && BridgeT(2) < -154 && BridgeT(3) > -70,
+					String.Format("bridges %d %d %d THEN %d %d %d", Bridge(1), Bridge(2), Bridge(3), BridgeT(1), BridgeT(2), BridgeT(3)));
+			}
+			if (o == T1 + 2) Check("r3seizedLeverFollows", SeizedTex(SEIZED3) == "AJ34RUN", SeizedTex(SEIZED3));
+			if (o == T1 + 33) Check("r3thenBridgesMovingInFront", BridgeT(1) < -100 && BridgeT(1) > -125 && BridgeT(2) > -125 && BridgeT(2) < -100,
+				String.Format("THEN %d %d %d", BridgeT(1), BridgeT(2), BridgeT(3)));
+			if (o == T1 + 66) Check("r3thenArrivedIn64", Near(BridgeT(1), -160) && Near(BridgeT(2), -64) && Near(BridgeT(3), -160),
+				String.Format("THEN %d %d %d", BridgeT(1), BridgeT(2), BridgeT(3)));
+			if (o == T2 + 1) Check("r3secondThrowPutsItBack", c3.setting == 0 && th.logs[0].cTic.Size() == 2 && SaidStarts("The lever is thrown at 0:11 of this go.")
+				&& Near(Bridge(1), -64) && Near(Bridge(2), -160) && Near(Bridge(3), -64), Said());
+			if (o == T2 + 2) Check("r3seizedLeverBack", SeizedTex(SEIZED3) == "AJ34RU", SeizedTex(SEIZED3));
+			if (o > T2 + 2 && Leg(8, key) && To(mo, (-40, OFF + 2096))) Next();
 		}
 		// --- room 3, go 2: bridge 1 before T1, bridge 2 between the throws, bridge 3 after
 		if (r == 3 && g == 2)
@@ -326,25 +357,27 @@ class Map34Test : EventHandler
 			if (o == 2)
 			{
 				doneAt = th.pdxDone;
-				Check("r3backAtGo2", th.at == 1 && c3.setting == 0 && Bridge(1) == -64 && Bridge(2) == -160 && Bridge(3) == -64 && th.GhostsHere() == 1
+				Check("r3backAtGo2", th.at == 1 && c3.setting == 0 && Bridge(1) == -64 && Bridge(2) == -160 && Bridge(3) == -64 && BridgeT(1) == -64 && th.GhostsHere() == 1
 					&& th.logs[0].cTic.Size() == 2);
 			}
 			if (o >= 3) Leg2(mo, 0, key, (100, 1456));
 			Leg2(mo, 1, key, (256, 1560));
-			if (Leg(2, key) && o >= 150) Next();                // behind its earlier self, which is THEN by now
+			if (Leg(2, key) && o >= 170) Next();                // behind its earlier self, which is THEN by now
 			if (Leg(3, key) && To(mo, (256, 2200)))
 			{
 				Check("r3go2OnIsland1BeforeT1", o < T1 && c3.setting == 0 && abs(mo.pos.z + 64) < 1 && e && InThen(e), String.Format("ot %d", o));
 				Next();
 			}
-			if (o == T1 + 1) Check("r3selfThrowsAtT1", c3.setting == 1 && th.pdxDone == doneAt + 1);
+			if (o == T1) shimmersAt = tn.shimmers;
+			if (o == T1 + 1) Check("r3selfThrowsAtT1NowAtOnceShimmer", c3.setting == 1 && th.pdxDone == doneAt + 1 && Near(Bridge(2), -64) && tn.shimmers == shimmersAt + 1,
+				String.Format("bridge 2 %d shimmers +%d", Bridge(2), tn.shimmers - shimmersAt));
 			if (Leg(4, key) && o > T1 && Bridge(2) >= -64.5) Next();
 			if (Leg(5, key) && To(mo, (256, 2650)))
 			{
 				Check("r3go2OnIsland2BeforeT2", o > T1 && o < T2 && c3.setting == 1 && abs(mo.pos.z + 64) < 1, String.Format("ot %d", o));
 				Next();
 			}
-			if (o == T2 + 1) Check("r3selfThrowsAtT2", c3.setting == 0 && th.pdxDone == doneAt + 2 && !th.pdxMimes);
+			if (o == T2 + 1) Check("r3selfThrowsAtT2", c3.setting == 0 && th.pdxDone == doneAt + 2 && !th.pdxMimes && Near(Bridge(3), -64));
 			if (Leg(6, key) && o > T2 && Bridge(3) >= -64.5) Next();
 			if (Leg(7, key) && To(mo, (256, 3300)))
 			{
@@ -353,7 +386,7 @@ class Map34Test : EventHandler
 			}
 			if (Leg(8, key)) To(mo, (256, 3760));
 		}
-		// --- room 4 (the lab's room 2): go 1 refused, through on credit, refused at the way on, out by the time door
+		// --- room 4 (the lab's room 2): go 1 tries the window, refused, through on credit (its moment said), refused at the way on, out
 		if (r == 4 && g == 1)
 		{
 			if (o == 3) Check("room4Begun", th.won.Find(3) < th.won.Size() && g4 && w4 && g4.IsShut() && th.PdoxWayOpen(602) && th.PdoxOwedFirst(0) < 0);
@@ -363,34 +396,53 @@ class Map34Test : EventHandler
 				Check("r4gateRefusesBeforeTen", g4.IsShut() && Said() == "This gate opens no sooner than 0:10." && th.PdoxOwedFirst(0) < 0, Said());
 				Next();
 			}
-			if (Leg(2, key) && o >= NOT_BEFORE + 5) Next();
-			if (Leg(3, key) && To(mo, (790, 3760)))
+			Leg2(mo, 2, key, (660, 3824));
+			if (Leg(3, key))
+			{
+				mo.angle = 0; mo.vel.xy = (FOOT, 0);
+				if (Since() == 25)
+				{
+					Check("r4nothingPassesTheWindow", mo.pos.x <= 704 - 16 + 0.5 && mo.pos.x > 680 && abs(mo.pos.z + 128) < 1, String.Format("at (%d,%d,%d)", mo.pos.x, mo.pos.y, mo.pos.z));
+					Next();
+				}
+			}
+			Leg2(mo, 4, key, (620, 3760));
+			if (Leg(5, key) && o >= NOT_BEFORE + 5) Next();
+			if (Leg(6, key) && To(mo, (790, 3760)))
 			{
 				int n = th.logs[0].owed.Size();
-				Check("r4throughOnCredit", n >= 4 && n <= 9 && th.PdoxOwedFirst(0) >= NOT_BEFORE && SaidStarts("The gate let you through, and nobody held it open."),
-					String.Format("owed %d..%d (%d)", th.PdoxOwedFirst(0), th.PdoxOwedLast(0), n));
+				Check("r4throughOnCreditItsMomentSaid", n >= 4 && n <= 9 && th.PdoxOwedFirst(0) >= NOT_BEFORE && Said() == PassLine(th.PdoxOwedFirst(0)),
+					String.Format("owed %d..%d (%d) said \"%s\"", th.PdoxOwedFirst(0), th.PdoxOwedLast(0), n, Said()));
 				Next();
 			}
-			if (Leg(4, key) && To(mo, (1330, 3760))) Next();
-			if (Leg(5, key) && Since() == 5)
+			if (Leg(7, key) && To(mo, (1330, 3760))) Next();
+			if (Leg(8, key) && Since() == 5)
 			{
 				Check("r4wayOnShutToTheGoInDebt", w4.IsShut() && !th.PdoxWayOpen(602) && Said() == "Not yet: the gate has still to be held open for the self who came through it.", Said());
 				Next();
 			}
-			Leg2(mo, 6, key, (1040, 3760));
-			Leg2(mo, 7, key, (1040, 3668));
-			if (Leg(8, key)) To(mo, (1040, 3518));
+			Leg2(mo, 9, key, (1040, 3760));
+			Leg2(mo, 10, key, (1040, 3668));
+			if (Leg(11, key)) To(mo, (1040, 3518));
 		}
 		// --- room 4, go 2: from the box to the plate, held for the earlier self, out by the way on to room 5
 		if (r == 4 && g == 2)
 		{
 			int first = th.PdoxOwedFirst(0), last = th.PdoxOwedLast(0);
 			AjarGhost e = Self(0);
-			if (o == 2) Check("r4debtKeptAtGo2", th.at == 1 && th.GhostsHere() == 1 && first > 0 && g4.IsShut() && w4.IsShut());
+			if (o == 2)
+			{
+				Check("r4debtKeptAtGo2", th.at == 1 && th.GhostsHere() == 1 && first > 0 && g4.IsShut() && w4.IsShut());
+				let b = Bar();
+				Check("r4barMarkInItsColour", b && b.on && b.oFrom.Size() == 1 && b.oFrom[0] == first && b.oTo[0] == last + 1 && b.oCol[0] == COL1 && b.oRows == 1,
+					b ? String.Format("marks %d, %d..%d colour %x", b.oFrom.Size(), b.oFrom.Size() ? b.oFrom[0] : -1, b.oFrom.Size() ? b.oTo[0] : -1, b.oFrom.Size() ? b.oCol[0] : 0) : "no table");
+			}
 			if (o >= 3) Leg2(mo, 0, key, (1040, 3618));
 			Leg2(mo, 1, key, (1136, 3664));
 			if (Leg(2, key)) { Check("r4go2OnThePlateInTime", Plate(601, mo) && o < first, String.Format("ot %d, owed from %d", o, first)); paid1 = true; Next(); }
 			if (o >= first && o <= last && !Plate(601, mo)) paid1 = false;
+			if (o == last) mark1Lit = Bar().oFrom.Size() == 1 && o < Bar().oTo[0];
+			if (o == last + 1) Check("r4barMarkOutWhenPaid", mark1Lit && o >= Bar().oTo[0] && paid1 && !th.paradox);
 			if (Leg(3, key) && o > last && e && !g4.Holds(e)) Next();
 			Leg2(mo, 4, key, (1136, 3728));
 			if (Leg(5, key) && To(mo, (1300, 3760)))
@@ -400,58 +452,94 @@ class Map34Test : EventHandler
 			}
 			if (Leg(6, key)) To(mo, (1700, 3760));
 		}
-		// --- room 5, go 1: C1 after 0:10, a wait in the middle room, C2, out by the time door
+		// --- room 5, go 1: C1's window tried, C1 after 0:10, a wait in the middle room (C2's window tried), C2, out by the time door
 		if (r == 5 && g == 1)
 		{
 			if (o == 3) refusalsAt = th.pdxRefusals;
 			if (o == 3) Check("room5Begun", th.won.Find(4) < th.won.Size() && g51 && g52 && w5 && g51.IsShut() && g52.IsShut() && th.PdoxWayOpen(613)
 				&& th.PdoxOwedFirst(0) < 0);
-			if (Leg(0, key) && To(mo, (1840, 3760))) Next();
-			if (Leg(1, key) && Since() == 10)
+			Leg2(mo, 0, key, (1880, 3840));
+			if (Leg(1, key))
+			{
+				mo.angle = 0; mo.vel.xy = (FOOT, 0);
+				if (Since() == 20)
+				{
+					Check("r5nothingPassesC1sWindow", mo.pos.x <= 1920 - 16 + 0.5 && mo.pos.x > 1890 && th.pdxRefusals == refusalsAt && g51.IsShut(),
+						String.Format("at (%d,%d)", mo.pos.x, mo.pos.y));
+					Next();
+				}
+			}
+			if (Leg(2, key) && To(mo, (1840, 3760))) Next();
+			if (Leg(3, key) && Since() == 10)
 			{
 				Check("r5c1RefusesBeforeTen", g51.IsShut() && Said() == "This gate opens no sooner than 0:10." && th.pdxRefusals == refusalsAt + 1, Said());
 				Next();
 			}
-			if (Leg(2, key) && o >= NOT_BEFORE + 5) Next();
-			if (Leg(3, key) && To(mo, (2100, 3760)))
+			if (Leg(4, key) && o >= NOT_BEFORE + 5) Next();
+			if (Leg(5, key) && To(mo, (2100, 3760)))
 			{
 				int n = th.PdoxOwedCount(0, 611);
-				Check("r5throughC1OnCredit", n >= 4 && n <= 9 && th.PdoxOwedFirstOf(0, 611) >= NOT_BEFORE && !th.PdoxOwedCount(0, 612)
-					&& SaidStarts("The gate let you through, and nobody held it open."), String.Format("owed %d..%d (%d)", th.PdoxOwedFirstOf(0, 611), th.PdoxOwedLastOf(0, 611), n));
+				Check("r5throughC1OnCreditItsMomentSaid", n >= 4 && n <= 9 && th.PdoxOwedFirstOf(0, 611) >= NOT_BEFORE && !th.PdoxOwedCount(0, 612)
+					&& Said() == PassLine(th.PdoxOwedFirstOf(0, 611)), String.Format("owed %d..%d (%d) said \"%s\"", th.PdoxOwedFirstOf(0, 611), th.PdoxOwedLastOf(0, 611), n, Said()));
 				owedAt = th.pdxPassSaid;
 				Next();
 			}
-			if (Leg(4, key) && To(mo, (2300, 3760))) Next();
-			if (Leg(5, key) && o >= WAIT5)
+			if (Leg(6, key) && To(mo, (2400, 3840))) Next();
+			if (Leg(7, key))
+			{
+				mo.angle = 0; mo.vel.xy = (FOOT, 0);
+				if (Since() == 20)
+				{
+					Check("r5nothingPassesC2sWindow", mo.pos.x <= 2448 - 16 + 0.5 && mo.pos.x > 2410 && g52.IsShut() && !th.PdoxOwedCount(0, 612),
+						String.Format("at (%d,%d)", mo.pos.x, mo.pos.y));
+					Next();
+				}
+			}
+			if (Leg(8, key) && To(mo, (2300, 3760))) Next();
+			if (Leg(9, key) && o >= WAIT5)
 			{
 				Check("r5waitedInTheMiddleC2Shut", g52.IsShut() && g51.IsShut() && !th.PdoxOwedCount(0, 612));
 				Next();
 			}
-			if (Leg(6, key) && To(mo, (2560, 3760)))
+			if (Leg(10, key) && To(mo, (2560, 3760)))
 			{
 				int n = th.PdoxOwedCount(0, 612);
 				Check("r5throughC2OnCreditNoWait", n >= 4 && n <= 9 && th.PdoxOwedFirstOf(0, 612) >= WAIT5 && th.pdxRefusals == refusalsAt + 1 && th.pdxPassSaid == owedAt + 1
-					&& th.PdoxOwedFirstOf(0, 612) - th.PdoxOwedLastOf(0, 611) > RUN_PLATES + 12,
-					String.Format("C2 owed %d..%d (%d), C1's last %d", th.PdoxOwedFirstOf(0, 612), th.PdoxOwedLastOf(0, 612), n, th.PdoxOwedLastOf(0, 611)));
+					&& th.PdoxOwedFirstOf(0, 612) - th.PdoxOwedLastOf(0, 611) > RUN_PLATES + 12 && Said() == PassLine(th.PdoxOwedFirstOf(0, 612)),
+					String.Format("C2 owed %d..%d (%d), C1's last %d, said \"%s\"", th.PdoxOwedFirstOf(0, 612), th.PdoxOwedLastOf(0, 612), n, th.PdoxOwedLastOf(0, 611), Said()));
 				Next();
 			}
-			if (Leg(7, key) && To(mo, (2740, 3760)))
+			if (Leg(11, key) && To(mo, (2740, 3760)))
 			{
 				Check("r5wayOnShutToGo1", w5.IsShut() && !th.PdoxWayOpen(613));
 				Next();
 			}
-			if (Leg(8, key)) To(mo, (2860, 3760));
+			if (Leg(12, key)) To(mo, (2860, 3760));
 		}
-		// --- room 5, go 2: C1's plate, then running to C2's, both held; out by the way on
+		// --- room 5, go 2: C1's plate, then running to C2's, both held; the marks go out as paid; out by the way on
 		if (r == 5 && g == 2)
 		{
 			int f1 = th.PdoxOwedFirstOf(0, 611), l1 = th.PdoxOwedLastOf(0, 611), f2 = th.PdoxOwedFirstOf(0, 612), l2 = th.PdoxOwedLastOf(0, 612);
 			AjarGhost e = Self(0);
-			if (o == 2) Check("r5bothDebtsKeptAtGo2", th.at == 1 && th.GhostsHere() == 1 && f1 > 0 && f2 > l1 && g51.IsShut() && g52.IsShut() && w5.IsShut());
+			if (o == 2)
+			{
+				Check("r5bothDebtsKeptAtGo2", th.at == 1 && th.GhostsHere() == 1 && f1 > 0 && f2 > l1 && g51.IsShut() && g52.IsShut() && w5.IsShut());
+				let b = Bar();
+				bool ok = b && b.on && b.oFrom.Size() == 2 && b.oRows == 2;
+				for (int i = 0; ok && i < 2; i++)
+				{
+					bool c1 = b.oTag[i] == 611;
+					ok = (c1 ? b.oFrom[i] == f1 && b.oTo[i] == l1 + 1 && b.oCol[i] == COL1 && b.oRow[i] == 0
+						: b.oTag[i] == 612 && b.oFrom[i] == f2 && b.oTo[i] == l2 + 1 && b.oCol[i] == COL2 && b.oRow[i] == 1);
+				}
+				Check("r5barMarksEachGateInItsColour", ok, b ? String.Format("marks %d rows %d", b.oFrom.Size(), b.oRows) : "no table");
+			}
 			if (o >= 3) Leg2(mo, 0, key, (2700, 3760));
 			Leg2(mo, 1, key, (2744, 2640));
 			if (Leg(2, key)) { Check("r5onC1sPlateInTime", Plate(611, mo) && o < f1, String.Format("ot %d, owed from %d", o, f1)); paid1 = true; Next(); }
 			if (o >= f1 && o <= l1 && !Plate(611, mo)) paid1 = false;
+			if (o == l1) { let b = Bar(); mark1Lit = o < b.oTo[0] && o < b.oTo[1]; }
+			if (o == l1 + 1) { let b = Bar(); int i = b.oTag[0] == 611 ? 0 : 1; Check("r5c1MarkOutWhenPaidC2sLit", mark1Lit && o >= b.oTo[i] && o < b.oTo[1 - i] && paid1); }
 			if (Leg(3, key) && o > l1 && e && !g51.Holds(e)) Next();
 			if (Leg(4, key) && To(mo, (2744, 4880), RUN))
 			{
@@ -462,6 +550,7 @@ class Map34Test : EventHandler
 			if (o >= f2 && o <= l2 && !Plate(612, mo)) paid2 = false;
 			if (e && e.pos.x - e.radius > 2464 && o <= l2 + 4) selfThrough = true;
 			if (o == l2) Check("r5wayShutWhileOwed", !th.PdoxWayOpen(613));
+			if (o == l2 + 1) { let b = Bar(); Check("r5bothMarksOutWhenPaid", o >= b.oTo[0] && o >= b.oTo[1] && paid2); }
 			if (Leg(5, key) && o > l2 && e && !g52.Holds(e)) Next();
 			if (Leg(6, key) && Since() == 4)
 			{
@@ -472,8 +561,8 @@ class Map34Test : EventHandler
 			Leg2(mo, 7, key, (2624, 4930));
 			if (Leg(8, key)) To(mo, (2624, 5160));
 		}
-		if (r == 0 && stage == 1 && mo.pos.x > 1300 && mo.pos.x < 1700 && mo.pos.y < 4000) To(mo, (1700, 3760));     // room 4 to room 5: out of every room
-		if (r == 0 && stage == 1 && mo.pos.y > 4992)
+		if (r == 0 && stage == 0 && th.won.Find(4) < th.won.Size() && mo.pos.x > 1300 && mo.pos.x < 1700 && mo.pos.y < 4000) To(mo, (1700, 3760));     // room 4 to room 5: out of every room
+		if (r == 0 && stage == 0 && mo.pos.y > 4992)
 		{
 			stage = 2;
 			Check("room5OverByTheWayOn", th.won.Find(5) < th.won.Size() && !th.goes && !th.paradox);
@@ -521,7 +610,7 @@ class Map34Test : EventHandler
 				PressUse(mo);
 				Next();
 			}
-			if (Leg(7, key) && Since() == 1) { Check("thrownEarly", c3.setting == 1); Next(); }
+			if (Leg(7, key) && Since() == 1) { Check("thrownEarlyNowAtOnce", c3.setting == 1 && Near(Bridge(1), -160)); Next(); }
 			if (o == 600) { Check("throwBeforeTheSelfCrossedEndsIt", false, "no end"); Sum(); }
 		}
 	}
@@ -538,9 +627,9 @@ class Map34Test : EventHandler
 		if (Leg(2, key) && (!InThen(mo) ? To(mo, (600, 2096)) : true)) Next();
 		Leg2(mo, 3, key, (440, OFF + 2096));
 		if (Leg(4, key) && To(mo, (480, OFF + 2168))) { mo.angle = 0; PressUse(mo); Next(); }
-		if (Leg(5, key) && Since() == 70)
+		if (Leg(5, key) && Since() == 1)
 		{
-			Check("aloneThrown", c3.setting == 1 && Bridge(1) < -150 && Bridge(2) > -65 && Bridge(3) < -150,
+			Check("aloneThrownNowAtOnce", c3.setting == 1 && Near(Bridge(1), -160) && Near(Bridge(2), -64) && Near(Bridge(3), -160),
 				String.Format("bridges %d %d %d", Bridge(1), Bridge(2), Bridge(3)));
 			Next();
 		}
@@ -601,7 +690,65 @@ class Map34Test : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 1: views. A view every 80 tics from t = 20, held 70; the shot is about 35 into it.
+	// MODE 7: room 3 THEN: an earlier self on bridge 1 THEN when a later go throws the lever
+	void ThenUnder(PlayerPawn mo, int t)
+	{
+		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
+		if (t == 3) Go(mo, 256, 1400, 90);
+		if (th.paradox)
+		{
+			if (t == pdxSeen + 5)
+				Check("thenBridgeGoneUnderTheSelfEndsIt", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && InThen(mo)
+					&& tn.when.InThen(th.paradoxAt.xy) && th.paradoxAt.x > 192 - 16 && th.paradoxAt.x < 320 + 16
+					&& th.paradoxAt.y > OFF + 1616 && th.paradoxAt.y < OFF + 1936 && pdxAt > 300 && pdxAt < 340 && BridgeT(1) < -64 - 24
+					&& th.paradoxWhy.IndexOf("You changed the past") == 0 && mo.health <= 0,
+					String.Format("ot %d at (%d,%d) THEN bridge 1 %d why \"%s\"", pdxAt, th.paradoxAt.x, th.paradoxAt.y, BridgeT(1), th.paradoxWhy));
+			if (t == pdxSeen + 6) Sum();
+			return;
+		}
+		if (r == 3 && g == 1)
+		{
+			Leg2(mo, 0, key, (256, 1580));
+			Leg2(mo, 1, key, (256, 2000));
+			Leg2(mo, 2, key, (440, 2096));
+			if (Leg(3, key) && (!InThen(mo) ? To(mo, (600, 2096)) : true)) Next();
+			Leg2(mo, 4, key, (440, OFF + 2096));
+			if (Leg(5, key) && To(mo, (256, OFF + 1776)))
+			{
+				Check("go1OnBridge1Then", InThen(mo) && abs(mo.pos.z + 64) < 1 && o < 250, String.Format("ot %d z %d", o, mo.pos.z));
+				Next();
+			}
+			if (Leg(6, key) && o >= 420) Next();
+			Leg2(mo, 7, key, (256, OFF + 1456));
+			if (Leg(8, key) && To(mo, (-40, OFF + 1456))) Next();       // out by the near side's time door THEN
+		}
+		if (r == 3 && g == 2)
+		{
+			AjarGhost e = Self(0);
+			if (o >= 3) Leg2(mo, 0, key, (100, 1456));
+			Leg2(mo, 1, key, (256, 1560));
+			if (Leg(2, key) && o >= 170) Next();
+			Leg2(mo, 3, key, (256, 2000));
+			Leg2(mo, 4, key, (440, 2096));
+			if (Leg(5, key) && (!InThen(mo) ? To(mo, (600, 2096)) : true)) Next();
+			Leg2(mo, 6, key, (440, OFF + 2096));
+			Leg2(mo, 7, key, (480, OFF + 2168));
+			if (Leg(8, key) && o >= 300)
+			{
+				mo.angle = 0;
+				Check("go2AtTheLeverWhileTheSelfIsOnBridge1Then", e && InThen(e) && e.pos.y > OFF + 1616 && e.pos.y < OFF + 1936 && e.pos.x > 192 && e.pos.x < 320,
+					e ? String.Format("ot %d, go 1's self at (%d,%d)", o, e.pos.x, e.pos.y) : "no self");
+				PressUse(mo);
+				Next();
+			}
+			if (Leg(9, key) && Since() == 1) { Check("thrownThenBridgeStillUp", c3.setting == 1 && BridgeT(1) > -70 && Near(Bridge(1), -160)); Next(); }
+			if (o == 500) { Check("thenBridgeGoneUnderTheSelfEndsIt", false, "no end"); Sum(); }
+		}
+	}
+
+	// ======================================================================================
+	// MODE 1: views. A view every 80 tics from t = 20, held 70; the shot is about 35 into it. The last (13) is
+	// played: room 5's go 1 through both gates and out, then go 2 at the time door, the bar with its marks.
 	void View(PlayerPawn mo, int t, int n, double x, double y, double ang, string what)
 	{
 		if (t == 20 + 80 * n)
@@ -615,13 +762,33 @@ class Map34Test : EventHandler
 
 	void Views(PlayerPawn mo, int t)
 	{
-		View(mo, t, 0, 128, -740, 60, "room 1 from the way in: the walled way on, the barred doorway at the side");
-		View(mo, t, 1, 380, -288, 0, "room 1 at the doorway: the bars, THEN through them, the target");
-		View(mo, t, 2, 256, 1340, 90, "room 3 from the near side: the three trenches and bridges");
-		View(mo, t, 3, 300, OFF + 1980, 40, "room 3 THEN: the lever by the doorway");
-		View(mo, t, 4, 1700, 3760, 0, "room 5's near side: C1");
-		View(mo, t, 5, 2100, 3760, 0, "room 5's middle room: C2");
-		View(mo, t, 6, 2600, 3700, 270, "room 5's far side to the south: C1's plate on its band");
-		View(mo, t, 7, 2600, 3820, 90, "room 5's far side to the north: C2's plate, the way on");
+		View(mo, t, 0, 256, 64, 90, "room 2 NOW from the start: the bridge, the far side, the gate");
+		View(mo, t, 1, 256, OFF + 64, 90, "room 2 THEN from the same spot");
+		View(mo, t, 2, 430, 296, 0, "room 2's lever NOW, seized with rust");
+		View(mo, t, 3, 256, 1340, 90, "room 3 NOW from the near side: the three trenches and bridges");
+		View(mo, t, 4, 256, OFF + 1340, 90, "room 3 THEN from the same spot");
+		View(mo, t, 5, 300, OFF + 1980, 40, "room 3 THEN: the lever by the doorway");
+		View(mo, t, 6, 430, 2168, 0, "room 3's lever NOW, seized with rust");
+		View(mo, t, 7, 800, 3888, 219, "room 4 from the far side through the window beside the gate");
+		View(mo, t, 8, 1700, 3760, 0, "room 5's near side: C1 and its window");
+		View(mo, t, 9, 2100, 3760, 0, "room 5's middle room: C2 and its window");
+		View(mo, t, 10, 2740, 3800, 180, "room 5's far hall from by the time door towards C2's window");
+		View(mo, t, 11, 2600, 3700, 270, "room 5's far side to the south: C1's plate on its band");
+		View(mo, t, 12, 2600, 3820, 90, "room 5's far side to the north: C2's plate, the way on");
+		if (t == 20 + 80 * 13) { Go(mo, 1840, 3760, 0); Info(String.Format("view 13 begins: room 5 go %d ot %d", GoNum(), th.ot)); }
+		if (t > 20 + 80 * 13 && !th.paradox)
+		{
+			int g = GoNum();
+			if (g == 1) To(mo, (2860, 3760), RUN);
+			if (g == 2 && th.ot == 3) Go(mo, 2700, 3830, 180);
+			if (g == 2 && th.ot > 3) { mo.vel = (0, 0, 0); mo.angle = 180; mo.pitch = 0; }
+			if (t == 1340)
+			{
+				let b = Bar();
+				string m = "";
+				for (int i = 0; b && i < b.oFrom.Size(); i++) m.AppendFormat(" %d..%d row %d colour %x", b.oFrom[i], b.oTo[i], b.oRow[i], b.oCol[i]);
+				Info(String.Format("view 13: the go bar in go %d at ot %d, marks%s, at (%d,%d)", g, th.ot, m, mo.pos.x, mo.pos.y));
+			}
+		}
 	}
 }

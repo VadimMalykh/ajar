@@ -4,14 +4,17 @@ Rebuilt after Vadim played it (2026-11-20): the well is closed. Four floors,
 each a wing walked through, and the way down from each is at its far end:
 the top, the labs, the canteen, the base. A drop once opened stays open.
 
-The endless stair is still the spine: a TEAL Pair whose one leaf (the head)
-is part of the building, in a sealed lobby on the top floor; the other leaf
-is the player's. Hung at the foot, in the base, the stair goes round.
+The endless stair is still the spine: the BLUE door, whose far side is in a
+sealed lobby on the top floor. Hung at the foot, in the base, the stair goes
+round. (Until 2026-12-01 it was a TEAL Pair whose one leaf, the head, was
+fixed for good where BLUE's far side is now: a plain door wearing a Pair's
+mark, Vadim found, playing.)
 
-Places. The top: the reading room (the start; the leaf; stacks), and beside
-it the head lobby, sealed: the head, a weighbridge in front of it, and a
-heavy shutter to the test hall (off its south-east corner, at floor level,
-the corridor to the night room's brass frame, which takes VIOLET only).
+Places. The top: the reading room (the start; BLUE; stacks), and beside
+it the lobby, sealed: BLUE's far side under the WEIGHBRIDGE sign, a
+weighbridge in front of it, and a heavy shutter to the test hall (off its
+south-east corner, at floor level, the corridor to the night room's brass
+frame, which takes VIOLET only).
 Glass lets the reading room see into the lobby; the door between them opens
 from the lobby's side only. From the test hall a hatch
 drops to the labs (whoever comes in by VIOLET's far side gets out again).
@@ -25,10 +28,10 @@ is in its west wall, and RED's far side is on the gallery above the room.
 On the gallery a lever opens the shutter to the drop to the base, for good,
 and a panel in its west wall is the secret (blue armour). The base: the
 foot (frame 104) in the boiler room's south wall; the den behind bars,
-raised, with frame 105 (a TEAL leaf only) and VIOLET; a hole (empty hands)
+raised, with frame 105 (BLUE only) and VIOLET; a hole (empty hands)
 to the cubby, whose doorway of the building's goes up to the lobby.
 
-Company. The porter, a thief that takes the TEAL leaf only and only while
+Company. The porter, a thief that takes the BLUE door only and only while
 it sees the player, from any frame but its own, and always hangs it in the
 den's frame (its args[2]); killed, another comes out of the den 30 seconds
 later. Only it passes the staff stair into the den (its top step 54 high: the player and
@@ -39,7 +42,7 @@ its plate: the player 100, live monsters and dead ones' bodies by their
 Mass. While the total is 1000 or more the test hall's shutter goes up; when
 it falls below, the shutter comes down again (never on anyone). A body of
 1000 or more lying on the plate (a dead baron) holds it up for good. A dial
-on the lobby's east wall beside the head shows the total in tenths up to a
+on the lobby's east wall beside BLUE's far side shows the total in tenths up to a
 red mark, and a glass case in the reading room's north wall, by the window,
 shows it solved: a baron lying dead on the plate, the dial at the mark.
 Its baron stands on the canteen's gallery from the start, on every skill;
@@ -47,30 +50,27 @@ Its baron stands on the canteen's gallery from the start, on every skill;
 weighbridge holds a body. It is dogged: seeing the player on the canteen
 floor below it does not give up a door it is making for.
 
-So: RED hung in the canteen's frame, up through it to the gallery with the
-leaf, and down through RED again with the baron behind; in the canteen RED
-swapped out of the frame for the leaf, and through the leaf to the lobby:
-the baron follows and comes out of the head onto the weighbridge, and the
+So: RED hung in the canteen's frame, up through it to the gallery with
+BLUE, and down through RED again with the baron behind; in the canteen RED
+swapped out of the frame for BLUE, and through BLUE to the lobby: the baron
+follows and comes out of BLUE's far side onto the weighbridge, and the
 shutter goes up while it stands there. Killed on the plate, its body holds
 the shutter up. (The same from any floor's frame: RED hung in the labs' or
-at the foot, swapped there for the leaf.) Then the leaf to the foot; the
-porter carries it to the den, and the head opens into the den. By the hole
-and the cubby up to the lobby, through the head, VIOLET out to the lobby and
-into the brass frame.
+at the foot, swapped there for BLUE.) Then BLUE to the foot; the porter
+carries it to the den, and BLUE's far side opens into the den. By the hole
+and the cubby up to the lobby, through BLUE's far side, VIOLET out to the
+lobby and into the brass frame.
 
 Nothing as heavy as a baron (a hell knight, a mancubus) is anywhere but the
-gallery and the test hall: one coming through the head would hold the
-shutter up as well while it stood on the plate.
-
-In the PUZZLE graph the leaf is a plain door whose far side is the lobby,
-which is what a Pair with one leaf fixed is.
+gallery and the test hall: one coming through BLUE's far side would hold
+the shutter up as well while it stood on the plate.
 
 Secret: the panel on the canteen's gallery.
 """
 import ajarmap
 import ajartime
 import map_institute1 as I1
-from ajarmap import RED, GREEN, VIOLET, TEAL, far_id, HOME
+from ajarmap import RED, BLUE, GREEN, VIOLET, far_id, HOME
 from map_institute1 import T, dress, tint, over, named, hang, things, frame, LOOK, FACES
 from map_institute1 import ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, CHAINGUNNER, KNIGHT, REVENANT, CACO
 from udmf import Map, rect
@@ -86,12 +86,11 @@ Z1, Z2, Z3 = 128, 256, 384                  # the first floor, the second, the t
 DEN_Z = 40                                  # the den's floor: a step nobody climbs
 H = 256                                     # every room's height but those named
 PALE, RUST, COLD, STEEL, DIM, PAPER = 0xDCE8DC, 0xE8C8B0, 0xA8C0D8, 0xC8D0E0, 0xB0B8C8, 0xF0E4C8
-HEAD, FOOT, DEN, LABS, CANTEEN = 110, 104, 105, 102, 101    # frames
+FOOT, DEN, LABS, CANTEEN = 104, 105, 102, 101    # frames
 THIEF, WEIGHBRIDGE_T, WEIGH_DIAL_T = 20003, 20070, 20071
 DIAL_AT = (1166, -1912)                     # the weighbridge's dial: 2 off the lobby's east wall
 BARON = 3003
 ARACHNO = 68
-LEAF = ajarmap.LEAVES[TEAL][1]              # the player's leaf, in the PUZZLE graph
 # sector tags: the lobby, its weighbridge, the test hall's shutter, the bolted
 # door into the reading room, the canteen's shutter to the base
 LOBBY, PLATE, TEST_SHUTTER, LOBBY_DOOR, BASE_SHUTTER = 616, 618, 617, 615, 614
@@ -161,17 +160,17 @@ m.sector(rect(192, -1648, 320, -1600), floor=Z3, ceil=Z3 + 160, light=170, color
 m.sector(rect(192, -1600, 320, -1440), floor=Z2, ceil=Z3 + 160, light=150, color=tint(STEEL),
          **dress(wall="EV", ftex="FE", ctex="KE"))
 
-# --- the head lobby: sealed. The head, the weighbridge, the test hall's shutter ------------
+# --- the lobby: sealed. BLUE's far side, the weighbridge, the test hall's shutter --------
 ajarmap.fitted(m, (784, -2240, 1168, -1856), [
     ((1040, -2112, 1168, -1984), dict(id=PLATE, **(dress(ftex="PT") if LOOK else dict(ftex="AJTRIMF")))),
 ], floor=Z3, ceil=Z3 + H, light=190, color=tint(STEEL), id=LOBBY, **dress(wall="EX", ftex="FE", ctex="KE"))
-frame((1168, -2080), (1168, -2016), (1, 0), HEAD, STEEL, floor=Z3)
+ajarmap.recess(m, (1168, -2080), (1168, -2016), (1, 0), Z3, far_id(BLUE), FOOT, far_colour=BLUE, color=tint(STEEL))
 named((1168, -2080), (1168, -2016), (1, 0), "EX", "WEIGHBRIDGE")
 hang((1168, -2176), (1168, -2112), "WS")                                    # a warning beside it
 # the door to the reading room: bolted on the lobby's side
 ajarmap.bolted(m, (768, -2208), (768, -2144), (1, 0), Z3, LOBBY_DOOR, line_id=315)
 door_faces((768, -2208), (768, -2144), (1, 0), "LB", "EX")
-# the glass: the reading room sees the leaf, the weighbridge, the shutter
+# the glass: the reading room sees BLUE's far side, the weighbridge, the shutter
 m.sector(rect(768, -2016, 784, -1888), floor=Z3 + 32, ceil=Z3 + 160, light=190, wall="AJTRIM",
          ftex="AJTRIMF", ctex="AJTRIMF")
 for x in (768, 784):
@@ -180,7 +179,7 @@ for x in (768, 784):
 shut((944, -1856), (1008, -1856), (0, 1), Z3, TEST_SHUTTER)
 named((944, -1856), (1008, -1856), (0, 1), "EX", "TEST HALL")
 m.thing(1104, -2048, WEIGHBRIDGE_T, args=(PLATE, TEST_SHUTTER, LOBBY, BARON_SPOT, 20))
-# its dial, on the east wall north of the head: seen from the plate, the door and through the glass
+# its dial, on the east wall north of BLUE's far side: seen from the plate, the door and through the glass
 m.thing(DIAL_AT[0], DIAL_AT[1], WEIGH_DIAL_T, angle=180, height=40.0)
 
 # --- the test hall, and the night room beyond --------------------------------------------------
@@ -287,7 +286,7 @@ for i, (y1, y2) in enumerate(((-192, -176), (-176, -160), (-160, -144), (-144, -
              **dress(wall="AR", ftex="FR", ctex="KA"))
 m.line((-608, -192), (-544, -192), blockplayers=True)                       # only the porter: see the docstring
 named((-608, -192), (-544, -192), (0, 1), "PU", "STAFF", oh=62)
-frame((-608, 96), (-544, 96), (0, 1), DEN, DIM, floor=DEN_Z, home=TEAL, only=3)
+frame((-608, 96), (-544, 96), (0, 1), DEN, DIM, floor=DEN_Z, home=far_id(BLUE), only=5)     # BLUE only
 # the hole, and the cubby behind it: a doorway of the building's up to the lobby
 m.sector(rect(-1232, -608, -1040, -384), floor=0, ceil=128, light=120, color=tint(DIM),
          **dress(wall="AR", ftex="FR", ctex="KA"))
@@ -295,8 +294,7 @@ I1.squeeze((-1024, -520), (-1024, -472), (-1, 0), 0, "PU", "AR", "HATCH")
 ajarmap.doorway(m, 1, (-1232, -528), (-1232, -464), (-1, 0), 0, (880, -2240), (944, -2240), (0, -1), Z3)
 
 # --- doors ---------------------------------------------------------------------------------
-m.thing(1140, -2048, ajarmap.DOOR_T, args=(0, TEAL, HEAD, 1, TEAL))          # the head's leaf: part of the building
-m.thing(384, -2080, ajarmap.DOOR_T, angle=270, args=(0, TEAL, 0, 0, TEAL))   # the player's, by the librarian's desk
+ajarmap.door(m, BLUE, 384, -2080, angle=270)                                # by the librarian's desk
 ajarmap.door(m, GREEN, 700, -1400, angle=90)
 ajarmap.door(m, RED, 820, -650, angle=180)
 ajarmap.door(m, VIOLET, -720, 40, angle=0)
@@ -429,9 +427,9 @@ things(2011, (-1200, -580), (-1100, -580))
 m.ambushers = 0
 ajarmap.ambush(m, 10 + VIOLET, REVENANT, (-700, -580), (-450, -600), angle=90)
 ajarmap.ambush(m, 10 + VIOLET, CACO, (-750, -400), (-400, -400), angle=90, after=3)
-# the leaf, taken: the reading room
-ajarmap.ambush(m, 10 + TEAL, IMP, (60, -2480), (710, -2480), angle=90)
-ajarmap.ambush(m, 10 + TEAL, SERGEANT, (192, -2500), (580, -2500), angle=90, after=2)
+# BLUE, taken: the reading room
+ajarmap.ambush(m, 10 + BLUE, IMP, (60, -2480), (710, -2480), angle=90)
+ajarmap.ambush(m, 10 + BLUE, SERGEANT, (192, -2500), (580, -2500), angle=90, after=2)
 # GREEN, taken: the labs' south half, and the north half
 ajarmap.ambush(m, 10 + GREEN, SPECTRE, (336, -1400), (720, -1180), angle=90)
 ajarmap.ambush(m, 10 + GREEN, IMP, (360, -880), (680, -880), angle=270, after=2)
@@ -446,7 +444,7 @@ VILE = 64
 ajarmap.ambush(m, 10 + RED, VILE, (464, -470), angle=0, after=6, skill=2)
 
 PUZZLE = dict(
-    start="read", goal="exit", names={**ajarmap.NAMES, LEAF: "the TEAL leaf"}, complete=True, home_frame=HOME,
+    start="read", goal="exit", names=ajarmap.NAMES, complete=True, home_frame=HOME,
     walk=[("read", "labS"), ("labN", "canteen"), ("gallery", "canteen"),                 # the drops
           ("canteen", "base", "L"),                                                     # the shutter: the gallery's lever
           ("base", "cubby", "", "squeeze"), ("cubby", "base", "", "squeeze"),          # the hole
@@ -458,18 +456,18 @@ PUZZLE = dict(
     keys={"L": "gallery", "b": "lobby"},
     auto=("b",),                            # the bolt is drawn from the lobby
     frames={LABS: "labS", CANTEEN: "canteen", FOOT: "base", DEN: "den", HOME: "night"},
-    only={HOME: VIOLET, DEN: (LEAF,)},
+    only={HOME: VIOLET, DEN: BLUE},
     doors={
         GREEN: dict(home="labN", lean="labS"),
         RED: dict(home="gallery", lean="canteen"),
         VIOLET: dict(home="night", lean="den"),
-        LEAF: dict(home="lobby", lean="read"),                                          # its twin is fixed at the head
+        BLUE: dict(home="lobby", lean="read"),
     },
     # the porter: it sees the base from the den, the cubby through the hole
     # and the canteen's landing from the foot of the flights
-    thief=dict(zone="base", sees=["den", "cubby", "canteen"], takes=(LEAF,), into=DEN, watched=True, respawn=True),
+    thief=dict(zone="base", sees=["den", "cubby", "canteen"], takes=(BLUE,), into=DEN, watched=True, respawn=True),
     # the baron on the gallery: it follows the player through hung doors, and
-    # out of the head it is on the weighbridge
+    # out of BLUE's far side it is on the weighbridge
     lures=[dict(home="gallery", to="lobby", key="W", name="baron")],
 )
 I1.m = _theirs
