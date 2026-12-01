@@ -1,7 +1,7 @@
 """MAP33's look 2, "The Grid" (the 1960s): the same station as rebuilt by a national electricity board about
 1962, a machine, not a temple. Fair-faced and board-marked concrete, pale ribbed cladding, continuous strips of
 glazing in aluminium frames, grey painted steel, painted blockwork, vinyl tile, laminate, stencilled plant
-numbers; a flat white overcast. Neutral to slightly warm greys and off-whites only: the doors are BLUE, VIOLET
+numbers; a heavy grey overcast. Neutral to slightly warm greys and off-whites only: the doors are BLUE, VIOLET
 and PINK and the parts yellow, green and red, which appear only as each place's phase band (a painted stripe,
 the part's numeral stencilled black in a small white square along it), as the bar on a plate, the three ways of
 the plan and the diagram, the synchroscope's lamps (and red on DANGER plates). Hazard marking is black and
@@ -1783,16 +1783,41 @@ FLATS = dict(
 
 
 # === the sky ==================================================================================================
+def _cloud(x, y, px, seed):
+    """Value noise in [0, 1) that repeats every `px` lattice cells along x (the sky wraps round)."""
+    x0, y0 = math.floor(x), math.floor(y)
+    fx, fy = x - x0, y - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = h32(x0 % px, y0, seed), h32((x0 + 1) % px, y0, seed)
+    c, d = h32(x0 % px, y0 + 1, seed), h32((x0 + 1) % px, y0 + 1, seed)
+    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
+
+
 def sky():
-    """A flat white overcast, very faint structure (no blue: the doors are BLUE)."""
+    """A heavy overcast: banks of grey cloud with darker undersides, paler breaks between them, a pale band
+    of haze low down that the pale buildings stand dark-edged against (no blue: the doors are BLUE; every
+    grey has its blue lowest). It was a flat white, which read as a sky not yet painted."""
     W, H = 1024, 256
     im = Img(W, H)
     for y in range(H):
-        t = y / (H - 1)
-        base = mix((222, 222, 218), (238, 237, 232), t ** 1.4)
+        t = y / (H - 1)                                     # 0 overhead, 1 at the horizon
+        flat_ = 1 + 1.6 * t                                 # the banks lie flatter and closer low down
+        haze = max(0.0, (t - 0.72) / 0.28) ** 1.5
         for x in range(W):
-            u = x / W * 2 * math.pi
-            c = math.sin(2 * u + y / 41.0 + 1.3 * math.sin(3 * u)) + 0.6 * math.sin(5 * u - y / 23.0)
-            col = shade(base, 1 + 0.018 * c)
+            n, amp, tot = 0.0, 1.0, 0.0
+            for o, (cells, rows) in enumerate(((6, 56.0), (12, 28.0), (24, 14.0), (48, 7.0), (96, 3.5))):
+                n += amp * _cloud(x * cells / W, y * flat_ / rows, cells, 700 + o)
+                tot += amp
+                amp *= 0.55
+            n /= tot
+            k = min(1.0, max(0.0, (n - 0.36) / 0.30))       # 0 a break in the cloud, 1 the thick of a bank
+            k = k * k * (3 - 2 * k)
+            # the underside: where the cloud thickens downwards it is in its own shadow
+            lower = _cloud(x * 12 / W, (y + 10) * flat_ / 28.0, 12, 701)
+            under = max(0.0, lower - 0.5) * 2 * k
+            col = mix((190, 188, 180), (136, 134, 128), k)
+            col = mix(col, (100, 98, 94), min(1.0, under * 0.9))
+            col = mix(col, (204, 201, 190), haze * 0.85)
+            col = shade(col, 1 + (h32(x, y, 709) - 0.5) * 0.02)
             im.px[y * W + x] = [col[0], col[1], col[2], 255]
     return im

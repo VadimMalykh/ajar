@@ -1,32 +1,44 @@
 // The paradox lab's checks (map PDOX, tools/map_pdox.py; pdox.zs; PLAN.md, "The
-// paradox lab (built 2026-11-30)"). MAP=PDOX MODE=n tools/smoke.sh, n:
-//  1  views for screenshots: room 1 NOW and THEN, the doorway, the cause thrown; room 2
-//     (tools/smoke_PDOX_1.cfg shoots in the middle of each, about 55 + 80 n).
-//  3  the walk-through: room 1 in two goes (go 1 THEN throws the lever at 120; go 2
-//     crosses P before it, sees its earlier self THEN through the doorway, waits at G,
-//     and NOW moves at that tic), on into room 2 in two goes on credit, out.
-//  4  room 1: go 2 throws the lever while go 1's self is on P: the universe ends.
+// paradox lab (built 2026-11-30)" and "The paradox lab after Vadim's first
+// play (2026-12-01)"). MAP=PDOX MODE=n tools/smoke.sh, n:
+//  1  views for screenshots: room 1 NOW and THEN, the doorway and the lever by it,
+//     the cause thrown; room 2 (tools/smoke_PDOX_1.cfg shoots in the middle of each,
+//     about 55 + 80 n).
+//  3  the walk-through, on foot where the timing is what the rule is about: room 1 in
+//     two goes (go 1 THEN to the lever by the doorway, throws at LEVER; go 2 sees its
+//     earlier self through the doorway, crosses P before the throw, waits at G, and
+//     NOW moves at that tic), on into room 2 in two goes: go 1 is refused before 0:10,
+//     passes on credit after, lingers (nothing more owed), is refused at the way on;
+//     go 2 walks from the box to the plate, holds the gate for its earlier self, steps
+//     off once that self is through (no paradox), and leaves by the way on.
+//  4  room 1, Vadim's first play turned round: go 1 waits and crosses P late (from
+//     ot 250); go 2 walks to the lever and throws it at ot 150: the universe ends
+//     when go 1's self reaches P.
 //  5  room 1: an earlier self's throw mimed (the cause not as it found it), and nothing
 //     more of it in that go; the plate that forgets puts the cause back and forgets.
 //  6  room 1: touching an earlier self THEN is the paradox.
-//  7  room 2: go 2 comes up to the credit gate from the far side (it opens on credit,
-//     owed the same), then is off the plate at go 1's first owed tic: the universe ends.
-//  8  room 2: the way on shut to the go in debt; the plate that forgets forgets the
-//     debt and puts the player back on the near side, where the way on is reached only
-//     on credit again; then go 2's self pays go 1's debt on the plate while go 3 waits
-//     off it, and go 3 leaves by the way on.
+//  7  room 2: go 2 comes up to the gate from the far side before 0:10 (refused) and
+//     after (it opens; its passage is owed, the waiting not), then is off the plate at
+//     go 1's first owed tic: the universe ends.
+//  8  room 2: the way on shut to the go in debt; the plate that forgets puts the player
+//     back on the near side owing nothing, where the way on is reached only on credit
+//     again; then go 2 walks to the plate and holds the gate for go 1's self while go 3
+//     waits off it; go 3 leaves by the way on.
 // THEN is NOW + (0, 4096). Room 1: N y 0..512, P x 192..320 over the trench y
 // 512..832, F y 832..1152, G x 224..288 at y 1152; the doorway (frame 101, 121
-// THEN) in N's east wall at y 192..256; the box west (x -400..-208); THEN's time
-// door at (0, 4096 + 672). Cause 31. Room 2 (floor -64): A2 x 128..704, the
-// credit gate at x 704..720 (tag 601), B2 x 720..1360, its plate at (1232, 1296),
-// the way on at x 1360..1376 (tag 602), the time door at (1040, 1232), the box
-// south (x 944..1136, y 880..1072).
+// THEN) in N's east wall at y 192..256, the lever THEN on that wall at y 264..328;
+// the box west (x -400..-208); THEN's time door at (0, 4096 + 672). Cause 31.
+// Room 2 (floor -64): A2 x 128..704, the credit gate at x 704..720 (tag 601; not
+// before 0:10), B2 x 720..1360, its plate at (1136, 1296), the way on at x
+// 1360..1376 (tag 602), the time door at (1040, 1232), the box south (x
+// 944..1136, y 880..1072).
 
 class PdoxTest : EventHandler
 {
 	const OFF = 4096;
-	const LEVER = 120;          // go 1's throw in MODE 3
+	const LEVER = 240;          // go 1's throw in MODE 3
+	const FOOT = 8;             // on foot: a walk
+	const NOT_BEFORE = 350;     // the credit gate's 0:10
 	int tic, checks, fails, step;
 	bool done, said1, said2, said3;
 	AjarTimeHandler th;
@@ -38,10 +50,12 @@ class PdoxTest : EventHandler
 	// a view held still (MODE 1)
 	int hold;
 	double holdA;
+	// legs of a walk on foot, per go
+	int legKey, legNow, legAt;
 	// what was seen along the way
-	bool passPressed, paidAll, selfThrough, wasPaid, selfOnPlate, mineOff;
+	bool passPressed, paidAll, selfThrough, seen, selfOnPlate, mineOff, offPlate;
 	int pdxSeen, pdxAt;
-	int doneBefore;
+	int doneBefore, owedAt, offAt, refusedAt, throwAt;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 
@@ -69,10 +83,33 @@ class PdoxTest : EventHandler
 	}
 	void Walk(Actor mo, Vector2 v) { mo.vel.xy = v; }
 	void Ahead(Actor mo, double speed) { mo.vel.xy = Actor.AngleToVector(mo.angle, speed); }
+	void Stand(Actor mo) { mo.vel.xy = (0, 0); }
+
+	// On foot towards p: true (and standing) once there. Through a portal: a p beyond it.
+	bool To(Actor mo, Vector2 p, double speed = FOOT)
+	{
+		Vector2 d = p - mo.pos.xy;
+		double n = d.Length();
+		if (n <= speed) { mo.vel.xy = (0, 0); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		mo.vel.xy = d / n * speed;
+		return false;
+	}
+	// the legs of this go's walk: Leg(n) while leg n is the one; Next() on to the next
+	bool Leg(int n, int key)
+	{
+		if (key != legKey) { legKey = key; legNow = 0; legAt = th.ot; }
+		return legNow == n;
+	}
+	void Next() { legNow++; legAt = th.ot; }
+	// a leg on foot to p: on to the next leg once there
+	void Leg2(Actor mo, int n, int key, Vector2 p) { if (Leg(n, key) && To(mo, p)) Next(); }
 
 	int Room() { return th.goes ? th.fight : 0; }
 	int GoNum() { return th.goes ? th.takes.Size() : 0; }
 	AjarGhost Self(int i) { return i < th.ghosts.Size() ? th.ghosts[i] : null; }
+	string Said() { return h.said; }
+	bool SaidStarts(string s) { return h.said.IndexOf(s) == 0; }
 
 	bool Nailed()
 	{
@@ -86,6 +123,23 @@ class PdoxTest : EventHandler
 		AjarAnew w, best;
 		while (w = AjarAnew(it.Next())) if (!best || mo.Distance2D(w) < mo.Distance2D(best)) best = w;
 		if (best) best.Used(mo);
+	}
+
+	// the lever's line (THEN) within reach of mo's middle
+	bool AtLever(Actor mo) { return InThen(mo) && abs(mo.pos.x - 512) <= 64 && mo.pos.y >= OFF + 264 - 16 && mo.pos.y <= OFF + 328 + 16; }
+	// owed tics of go i all one run, n of them, and all while that go's player was in the gate (its record)
+	bool PassageOnly(int i)
+	{
+		if (i >= th.logs.Size() || i >= th.takes.Size()) return false;
+		Array<int> ow; ow.Copy(th.logs[i].owed);
+		AjarTake tk = th.takes[i];
+		for (int j = 0; j < ow.Size(); j++)
+		{
+			int o = ow[j];
+			if (j && ow[j - 1] != o - 1) return false;
+			if (o >= tk.x.Size() || abs(tk.x[o] - 712) > 8 + 16 + 0.5) return false;
+		}
+		return ow.Size() > 0;
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -131,7 +185,7 @@ class PdoxTest : EventHandler
 		else if (mode == 8) Refused(mo, t);
 	}
 
-	// --- go 1 of room 1 in the walk-through and in MODE 5 and 6: into THEN by the doorway ---------------
+	// --- go 1 of room 1 in MODE 5 and 6: into THEN by the doorway -------------------------------------
 	void ThroughTheDoorway(Actor mo, int o, int from, double stopX = 380)
 	{
 		if (o == from) Go(mo, 470, 224, 0);
@@ -149,71 +203,77 @@ class PdoxTest : EventHandler
 		if (o > 3 && o <= 14) Walk(mo, (8, 0));
 	}
 
-	// out of the box of room 2 into B2
-	void OutOfBox2(Actor mo, int o)
+	// a go of room 2 on foot from where it begins (in the box, by its door) out into B2 and on to p
+	void BoxTo(Actor mo, int key, Vector2 p)
 	{
-		if (o == 3) Go(mo, 1040, 1040, 90);
-		if (o > 3 && o <= 14) Walk(mo, (0, 8));
-	}
-
-	// room 2's go 1: through on credit (from A2 at `wait`), and nothing else
-	void OnCredit(Actor mo, int o, int wait)
-	{
-		if (o == 5) Go(mo, 400, 1392, 0);
-		if (o >= wait && o <= wait + 50) Walk(mo, (8, 0));
-		if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;
+		if (th.ot < 3) { Leg(0, key); return; }         // (o 2: the checks that it begins in the box)
+		Leg2(mo, 0, key, (1040, 1250));
+		Leg2(mo, 1, key, p);
 	}
 
 	// ======================================================================================
 	// MODE 3: the walk-through
 	void Walkthrough(PlayerPawn mo, int t)
 	{
-		int r = Room(), g = GoNum(), o = th.ot;
-		// --- room 1, go 1: THEN, the lever at LEVER, out by THEN's time door
+		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
+		// --- room 1, go 1: on foot THEN through the doorway to the lever; the throw at LEVER; out by THEN's time door
 		if (r == 1 && g == 1)
 		{
 			if (o == 5) Check("begun", th.fight == 1 && cause && cause.setting == 0 && PFloor() == 0 && GCeil() == 0 && Nailed() && th.at == 0);
-			ThroughTheDoorway(mo, o, 6);
-			if (o == 46) Check("go1WentThen", InThen(mo) && mo.pos.x < 400 && mo.pos.x > 300, String.Format("(%d,%d)", mo.pos.x, mo.pos.y));
-			if (o == 70) Go(mo, 360, OFF + 1110, 90);
+			Leg2(mo, 0, key, (440, 224));
+			if (Leg(1, key) && (!InThen(mo) ? To(mo, (600, 224)) : true)) { Info(String.Format("go 1 THEN at ot %d", o)); Next(); }
+			Leg2(mo, 2, key, (440, OFF + 224));
+			if (Leg(3, key) && To(mo, (480, OFF + 296)))
+			{
+				Check("go1AtTheLeverOnFoot", AtLever(mo) && o < 100, String.Format("ot %d at (%d,%d)", o, mo.pos.x, mo.pos.y - OFF));
+				mo.angle = 0;
+				Next();
+			}
 			if (o == LEVER) cause.Activate(mo);
-			if (o == LEVER + 1) Check("go1Threw", cause.setting == 1 && th.logs[0].cTic.Size() == 1 && th.logs[0].cTic[0] == LEVER
-				&& th.logs[0].cFound[0] == 0 && th.logs[0].cMade[0] == 1);
+			if (o == LEVER + 1)
+			{
+				Check("go1Threw", cause.setting == 1 && th.logs[0].cTic.Size() == 1 && th.logs[0].cTic[0] == LEVER
+					&& th.logs[0].cFound[0] == 0 && th.logs[0].cMade[0] == 1);
+				Check("theMomentSaid", SaidStarts("The lever is thrown at 0:06 of this go.\nBefore that moment"), Said());
+			}
 			if (o == LEVER + 30) Check("nowFollowsGo1", PFloor() < -24 && GCeil() > 40, String.Format("P %d G %d", PFloor(), GCeil()));
-			if (o == LEVER + 32) Go(mo, 60, OFF + 672, 180);
-			if (o > LEVER + 32 && o < LEVER + 60) Walk(mo, (-8, 0));
+			if (o > LEVER + 32 && Leg(4, key) && To(mo, (-40, OFF + 672))) Next();
 		}
-		// --- room 1, go 2: across P before the throw, wait at G, through it when it opens
+		// --- room 1, go 2: on foot out of the box; the earlier self through the doorway; across P before the throw
 		if (r == 1 && g == 2)
 		{
 			AjarGhost e = Self(0);
 			if (o == 2) Check("causeBackAtGo2", th.at == 1 && cause.setting == 0 && PFloor() == 0 && GCeil() == 0 && th.GhostsHere() == 1
 				&& th.logs[0].cTic.Size() == 1, String.Format("setting %d P %d G %d", cause.setting, PFloor(), GCeil()));
-			OutOfBox1(mo, o);
-			if (o == 16) Go(mo, 200, 224, 0);
-			if (o == 38)
+			if (o >= 3) Leg2(mo, 0, key, (100, 224));       // (o 2: the check that it begins in the box)
+			if (Leg(1, key))
 			{
-				AjarTake tk = th.takes[0];
-				int j = o - 1;
-				bool played = e && InThen(e) && j < tk.x.Size() && abs(e.pos.x - tk.x[j]) < 0.01 && abs(e.pos.y - tk.y[j]) < 0.01;
-				Check("earlierSelfPlayedThen", played && !InThen(mo), e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
+				mo.angle = 0;
 				FLineTraceData ld;
 				mo.LineTrace(0, 1200, 0, 0, 32, data: ld);
-				Check("earlierSelfSeenThroughTheDoorway", e && ld.HitType == TRACE_HitActor && ld.HitActor == e,
-					String.Format("hit %d at (%d,%d)", ld.HitType, ld.HitLocation.x, ld.HitLocation.y));
+				if (e && ld.HitType == TRACE_HitActor && ld.HitActor == e && InThen(e)) seen = true;
+				if (o == 55)
+				{
+					AjarTake tk = th.takes[0];
+					int j = o - 1;
+					bool played = e && InThen(e) && j < tk.x.Size() && abs(e.pos.x - tk.x[j]) < 0.01 && abs(e.pos.y - tk.y[j]) < 0.01;
+					Check("earlierSelfPlayedThen", played && !InThen(mo), e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y - OFF) : "no self");
+				}
+				if (o == 70) { Check("earlierSelfSeenThroughTheDoorway", seen); Next(); }
 			}
-			if (o == 44) Go(mo, 256, 470, 90);
-			if (o > 44 && o <= 84) Walk(mo, (0, 12));
-			if (o == 86) Check("go2CrossedFirst", mo.pos.y > 840 && abs(mo.pos.z) < 1 && cause.setting == 0 && e && InThen(e),
-				String.Format("(%d,%d,%d)", mo.pos.x, mo.pos.y, mo.pos.z));
-			if (o == 88) Go(mo, 256, 1100, 90);
+			Leg2(mo, 2, key, (256, 470));
+			if (Leg(3, key) && To(mo, (256, 1100)))
+			{
+				Check("go2CrossedFirstOnFoot", o < LEVER && mo.pos.y > 1000 && abs(mo.pos.z) < 1 && cause.setting == 0 && e && InThen(e),
+					String.Format("ot %d (%d,%d,%d)", o, mo.pos.x, mo.pos.y, mo.pos.z));
+				Next();
+			}
 			if (o == LEVER) Check("asItWasBeforeTheTic", cause.setting == 0 && PFloor() == 0 && GCeil() == 0 && !th.pdxDone);
 			if (o == LEVER + 1) Check("earlierSelfThrowsAtItsTic", cause.setting == 1 && th.pdxDone == 1 && !th.pdxMimes && e && InThen(e));
 			if (o == LEVER + 2) Check("nowMovesAtThatTic", PFloor() < 0 && PFloor() > -8 && GCeil() > 0 && GCeil() < 10,
 				String.Format("P %.1f G %.1f", PFloor(), GCeil()));
 			if (o == LEVER + 70) Check("gateOpenBridgeGone", GCeil() >= 127 && PFloor() <= -95 && !th.paradox && mo.pos.y > 1000);
-			if (o == LEVER + 71) Go(mo, 256, 1120, 90);
-			if (o > LEVER + 71) Walk(mo, (0, 8));
+			if (o > LEVER + 71 && Leg(4, key)) To(mo, (256, 1420));       // through G, the passage, the drop
 		}
 		// --- out of room 1 into room 2
 		if (r == 2 && !said1)
@@ -221,40 +281,71 @@ class PdoxTest : EventHandler
 			said1 = true;
 			Check("room1OverRoom2Begun", th.won.Find(1) < th.won.Size() && g == 1 && mo.pos.y > 1296 && !th.paradox);
 		}
-		// --- room 2, go 1: through on credit; the way on shut to it; out by the time door
+		// --- room 2, go 1: refused before 0:10; through on credit after; lingers; refused at the way on; out by the time door
 		if (r == 2 && g == 1)
 		{
-			// nothing owed yet, so the way on stands open (it shuts once this go goes on credit)
 			if (o == 3) Check("room2Begun", gate && way && gate.IsShut() && th.PdoxWayOpen(602) && !th.PdoxPlateNow(601, mo) && th.PdoxOwedFirst(0) < 0);
-			OnCredit(mo, o, 60);
-			if (o == 112) Check("throughWithThePlateEmpty", mo.pos.x > 760 && !passPressed && th.PdoxOwedFirst(0) >= 60,
-				String.Format("x %d owed from %d", mo.pos.x, th.PdoxOwedFirst(0)));
-			if (o == 135)
+			if (Leg(0, key) && To(mo, (620, 1392))) Next();
+			if (Leg(1, key) && o == legAt + 10)
 			{
-				int a = th.PdoxOwedFirst(0), b = th.PdoxOwedLast(0), n = th.logs[0].owed.Size();
-				Check("shutBehindDebtKept", gate.IsShut() && !th.pdxOnCredit && n == b - a + 1 && n >= 12 && n <= 60, String.Format("owed %d..%d (%d)", a, b, n));
+				Check("gateRefusesBeforeTen", gate.IsShut() && !th.pdxOnCredit && th.pdxRefusals == 1 && o < NOT_BEFORE - 100
+					&& Said() == "This gate opens no sooner than 0:10." && th.PdoxOwedFirst(0) < 0, String.Format("ot %d said \"%s\"", o, Said()));
+				Next();
 			}
-			if (o == 200) Go(mo, 1300, 1392, 0);
-			if (o > 200 && o <= 230) Walk(mo, (8, 0));
-			if (o == 232) Check("wayOnShutToTheGoInDebt", way.IsShut() && mo.pos.x < 1360 && mo.pos.x > 1320 && !th.PdoxWayOpen(602),
-				String.Format("x %d", mo.pos.x));
-			if (o == 240) Go(mo, 1040, 1290, 270);
-			if (o > 240 && o < 262) Walk(mo, (0, -8));
+			if (Leg(2, key) && o >= NOT_BEFORE + 5) Next();
+			if (Leg(3, key) && To(mo, (790, 1392)))
+			{
+				owedAt = th.logs[0].owed.Size();
+				Check("throughOnCreditPassageOnly", owedAt >= 4 && owedAt <= 9 && PassageOnly(0) && th.PdoxOwedFirst(0) >= NOT_BEFORE && th.pdxRefusals == 1
+					&& th.pdxPassSaid == 1, String.Format("owed %d..%d (%d)", th.PdoxOwedFirst(0), th.PdoxOwedLast(0), owedAt));
+				Check("thePassageSaid", SaidStarts("The gate let you through, and nobody held it open."), Said());
+				Next();
+			}
+			if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;
+			if (Leg(4, key) && o == legAt + 40)
+			{
+				Check("lingeringAddsNothingOwed", th.logs[0].owed.Size() == owedAt && th.pdxOnCredit && !gate.IsShut() && !passPressed,
+					String.Format("owed %d, was %d, gate %.2f", th.logs[0].owed.Size(), owedAt, gate.Opened()));
+				Next();
+			}
+			if (Leg(5, key) && To(mo, (1330, 1392))) Next();
+			if (Leg(6, key) && o == legAt + 5)
+			{
+				Check("wayOnShutToTheGoInDebt", way.IsShut() && !th.PdoxWayOpen(602) && th.pdxWayRefusals == 1
+					&& Said() == "Not yet: the gate has still to be held open for the self who came through it.", String.Format("x %d said \"%s\"", mo.pos.x, Said()));
+				Next();
+			}
+			Leg2(mo, 7, key, (1040, 1392));
+			Leg2(mo, 8, key, (1040, 1300));
+			if (Leg(9, key)) To(mo, (1040, 1150));
 		}
-		// --- room 2, go 2: on the plate while the earlier self comes through on credit; out by the way on
+		// --- room 2, go 2: on foot to the plate; holds the gate while the earlier self comes through; off; out by the way on
 		if (r == 2 && g == 2)
 		{
 			int last = th.PdoxOwedLast(0), first = th.PdoxOwedFirst(0);
 			AjarGhost e = Self(0);
 			if (o == 2) Check("debtKeptAtGo2", th.at == 1 && th.GhostsHere() == 1 && first > 0 && gate.IsShut() && way.IsShut());
-			OutOfBox2(mo, o);
-			if (o == 16) { Go(mo, 1232, 1296, 90); paidAll = true; }
+			BoxTo(mo, key, (1136, 1296));
+			if (Leg(2, key))
+			{
+				Check("onThePlateOnFootInTime", th.PdoxPlateNow(601, mo) && o < 3 * 35 && o < first, String.Format("ot %d", o));
+				paidAll = true;
+				Next();
+			}
 			if (o >= first && o <= last && !th.PdoxPlateNow(601, mo)) paidAll = false;
-			if (e && e.pos.x > 760 && o <= last + 2) selfThrough = true;
+			if (e && e.pos.x > 760) selfThrough = true;
 			if (o == last) Check("wayShutWhileOwed", !th.PdoxWayOpen(602) && way.IsShut());
-			if (o == last + 2) Check("wayOpensWhenPaid", th.PdoxWayOpen(602) && paidAll && selfThrough && !th.paradox);
-			if (o == last + 16) { Check("paidAndThrough", paidAll && selfThrough && way.IsOpen() && !th.paradox); Go(mo, 1300, 1392, 0); }
-			if (o > last + 16) Walk(mo, (8, 0));
+			if (Leg(3, key) && o > last && e && !gate.Holds(e)) { offAt = o; Next(); }
+			if (Leg(4, key) && To(mo, (1136, 1360))) Next();
+			if (Leg(5, key) && o == offAt + 15)
+			{
+				Check("steppingOffOnceTheSelfIsThroughIsNoParadox", !th.paradox && !th.PdoxPlateNow(601, mo) && selfThrough && paidAll && offAt <= last + 3,
+					String.Format("off at ot %d, owed to %d", offAt, last));
+				Check("wayOpensWhenPaid", th.PdoxWayOpen(602) && !th.paradox);
+				Next();
+			}
+			Leg2(mo, 6, key, (1300, 1392));
+			if (Leg(7, key)) To(mo, (1420, 1392));
 		}
 		if (r == 0 && said1 && !said2 && mo.pos.x > 1376)
 		{
@@ -265,34 +356,43 @@ class PdoxTest : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 4: go 1 crosses P and leaves by F's time door; go 2 throws the lever before that self has crossed
+	// MODE 4: go 1 waits and crosses P late; go 2 walks to the lever and throws it earlier: the end when the self reaches P
 	void LeverEarly(PlayerPawn mo, int t)
 	{
-		int r = Room(), g = GoNum(), o = th.ot;
+		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
 		if (th.paradox)
 		{
 			if (t == pdxSeen + 5)
-				Check("leverBeforeTheSelfCrossedEndsIt", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && InThen(mo)
-					&& th.paradoxAt.x > 192 && th.paradoxAt.x < 320 && th.paradoxAt.y > 512 && th.paradoxAt.y < 832
-					&& PFloor() < -24 && mo.health <= 0 && th.paradoxWhy.IndexOf("floor") >= 0,
-					String.Format("at (%d,%d) P %d why \"%s\"", th.paradoxAt.x, th.paradoxAt.y, PFloor(), th.paradoxWhy));
+				Check("throwBeforeASlowSelfCrossesEndsItAtP", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && InThen(mo)
+					&& th.paradoxAt.x > 192 - 16 && th.paradoxAt.x < 320 + 16 && th.paradoxAt.y > 512 - 24 && th.paradoxAt.y < 560
+					&& pdxAt > 250 && pdxAt < 330 && PFloor() < -90 && mo.health <= 0
+					&& th.paradoxWhy.IndexOf("You changed the past") == 0 && th.paradoxWhy.IndexOf("This timeline cannot be.") > 0,
+					String.Format("ot %d at (%d,%d) P %d why \"%s\"", pdxAt, th.paradoxAt.x, th.paradoxAt.y, PFloor(), th.paradoxWhy));
 			return;
 		}
 		if (r == 1 && g == 1)
 		{
-			if (o == 3) Go(mo, 256, 470, 90);
-			if (o > 3 && o <= 75) Walk(mo, (0, 6));          // on P from about ot 10 to 63
-			if (o == 77) Go(mo, 60, 992, 180);
-			if (o > 77 && o < 100) Walk(mo, (-8, 0));
+			if (o >= 250 && Leg(0, key) && To(mo, (256, 1000))) Next();         // P from about ot 305
+			Leg2(mo, 1, key, (-40, 1000));
 		}
 		if (r == 1 && g == 2)
 		{
-			OutOfBox1(mo, o);
-			ThroughTheDoorway(mo, o, 15, 600);
-			if (o == 25) Check("go2Then", InThen(mo));
-			if (o == 26) Go(mo, 416, OFF + 1110, 90);
-			if (o == 27) { AjarGhost e = Self(0); Info(String.Format("the throw at ot %d, go 1's self at (%d,%d)", o, e ? e.pos.x : 0, e ? e.pos.y : 0)); cause.Activate(mo); }
-			if (o == 90) Check("leverBeforeTheSelfCrossedEndsIt", false, "no end");
+			AjarGhost e = Self(0);
+			Leg2(mo, 0, key, (40, 256));
+			Leg2(mo, 1, key, (440, 224));
+			if (Leg(2, key) && (!InThen(mo) ? To(mo, (600, 224)) : true)) Next();
+			Leg2(mo, 3, key, (440, OFF + 224));
+			if (Leg(4, key) && To(mo, (480, OFF + 296)))
+			{
+				Check("go2AtTheLeverOnFoot", AtLever(mo) && o < 150, String.Format("ot %d", o));
+				Next();
+			}
+			if (o == 150)
+			{
+				Check("thrownBeforeTheSelfSetOut", AtLever(mo) && e && e.pos.y < 100, e ? String.Format("go 1's self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
+				cause.Activate(mo);
+			}
+			if (o == 400) Check("throwBeforeASlowSelfCrossesEndsItAtP", false, "no end");
 		}
 	}
 
@@ -304,7 +404,7 @@ class PdoxTest : EventHandler
 		if (step == 0 && r == 1 && g == 1)
 		{
 			ThroughTheDoorway(mo, o, 6);
-			if (o == 30) Go(mo, 360, OFF + 1110, 90);
+			if (o == 30) Go(mo, 470, OFF + 330, 0);
 			if (o == 60 || o == 100) cause.Activate(mo);
 			if (o == 101) Check("go1ThrewTwice", th.logs[0].cTic.Size() == 2 && cause.setting == 0);
 			if (o == 110) Go(mo, 60, OFF + 672, 180);
@@ -314,7 +414,7 @@ class PdoxTest : EventHandler
 		{
 			OutOfBox1(mo, o);
 			ThroughTheDoorway(mo, o, 32, 600);
-			if (o == 44) Go(mo, 470, OFF + 1110, 90);
+			if (o == 44) Go(mo, 470, OFF + 262, 0);
 			if (o == 50) cause.Activate(mo);
 			if (o == 51) Check("go2ThrewFirst", cause.setting == 1);
 			if (o == 61) Check("mimedNotDone", cause.setting == 1 && th.logs[0].cBroken.Size() == 1 && th.pdxMimes == 1 && th.pdxDone == 0,
@@ -327,7 +427,7 @@ class PdoxTest : EventHandler
 		{
 			if (o == 2) Check("backAtGo3", cause.setting == 0 && PFloor() == 0 && GCeil() == 0 && th.GhostsHere() == 2);
 			if (o == 55) Check("anEarlierSelfThrowsWhileIWait", cause.setting == 1 && PFloor() < 0, String.Format("done %d mimes %d", th.pdxDone, th.pdxMimes));
-			if (o == 70) { doneBefore = th.pdxDone; Anew(mo); step = 1; }
+			if (o == 70) { doneBefore = th.pdxDone; Anew(mo); step = 1; return; }
 		}
 		if (step == 1 && r == 1 && g == 1)
 		{
@@ -368,114 +468,129 @@ class PdoxTest : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 7: room 2's debt not paid
+	// MODE 7: room 2: the gate from the far side (before 0:10 and after); go 1's passage not paid
 	void Unpaid(PlayerPawn mo, int t)
 	{
-		int r = Room(), g = GoNum(), o = th.ot;
+		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
 		if (th.paradox)
 		{
 			if (t == pdxSeen + 5)
-				Check("unpaidDebtEndsItAtTheFirstOwedTic", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && pdxAt == th.PdoxOwedFirst(0)
-					&& th.paradoxWhy.IndexOf("credit") >= 0 && mo.health <= 0 && !th.PdoxPlateNow(601, mo),
+				Check("unpaidPassageEndsItAtTheFirstOwedTic", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && pdxAt == th.PdoxOwedFirst(0)
+					&& th.paradoxWhy == "Your earlier self came through the gate at this moment,\nand nobody held it open. This timeline cannot be."
+					&& mo.health <= 0 && !th.PdoxPlateNow(601, mo),
 					String.Format("ot %d, owed from %d", pdxAt, th.PdoxOwedFirst(0)));
 			return;
 		}
 		if (r == 1 && t == 3) Go(mo, 400, 1392, 0);
 		if (r == 2 && g == 1)
 		{
-			OnCredit(mo, o, 60);
-			if (o == 150) Go(mo, 1040, 1290, 270);
-			if (o > 150 && o < 172) Walk(mo, (0, -8));
+			if (o == 480) Go(mo, 600, 1392, 0);
+			if (o >= 500 && Leg(0, key) && To(mo, (790, 1392))) Next();
+			Leg2(mo, 1, key, (1040, 1392));
+			Leg2(mo, 2, key, (1040, 1300));
+			if (Leg(3, key)) To(mo, (1040, 1150));
 		}
 		if (r == 2 && g == 2)
 		{
-			OutOfBox2(mo, o);
-			// up to the credit gate from the far side: it opens on credit, and those tics are owed the same
-			if (o == 16) Go(mo, 790, 1392, 180);
-			if (o == 40) Check("farSideOpensOnCredit", th.pdxOnCredit && gate.Opened() > 0.5 && th.logs[1].owed.Size() > 0 && th.logs[1].owed[0] <= 18,
-				String.Format("open %.2f owed from %d", gate.Opened(), th.PdoxOwedFirst(1)));
-			if (o == 42) Go(mo, 1100, 1450, 180);
-			if (o == 75)
+			BoxTo(mo, key, (790, 1392));
+			if (Leg(2, key) && o == legAt + 10)
+			{
+				Check("farSideRefusedBeforeTen", gate.IsShut() && !th.pdxOnCredit && th.pdxRefusals == 1 && Said() == "This gate opens no sooner than 0:10.",
+					String.Format("ot %d", o));
+				Next();
+			}
+			if (Leg(3, key) && o == NOT_BEFORE + 10)
+			{
+				Check("farSideOpensAtTenWaitingNotOwed", th.pdxOnCredit && gate.Opened() > 0.5 && !th.logs[1].owed.Size() && th.pdxRefusals == 1,
+					String.Format("open %.2f owed %d", gate.Opened(), th.logs[1].owed.Size()));
+				Next();
+			}
+			Leg2(mo, 4, key, (650, 1392));
+			if (Leg(5, key) && To(mo, (560, 1460)))
 			{
 				int a = th.PdoxOwedFirst(1), b = th.PdoxOwedLast(1), n = th.logs[1].owed.Size();
-				Check("farSideShutBehindDebtKept", gate.IsShut() && !th.pdxOnCredit && n == b - a + 1 && b >= 42 && b < 75,
-					String.Format("owed %d..%d (%d)", a, b, n));
+				Check("farSidePassageOwed", n >= 4 && n <= 12 && PassageOnly(1) && a > NOT_BEFORE + 10, String.Format("owed %d..%d (%d)", a, b, n));
+				Next();
 			}
-			if (o == th.PdoxOwedFirst(0) + 5) Check("unpaidDebtEndsItAtTheFirstOwedTic", false, "no end");
+			if (o == th.PdoxOwedFirst(0) + 5) Check("unpaidPassageEndsItAtTheFirstOwedTic", false, "no end");
 		}
 	}
 
 	// ======================================================================================
-	// MODE 8: the way on shut to the go in debt; the plate that forgets forgets the debt and puts the
-	// player back on the near side; an earlier self pays the debt; out by the way on
+	// MODE 8: the way on shut to the go in debt; the plate that forgets; an earlier self pays; out by the way on
 	void Refused(PlayerPawn mo, int t)
 	{
-		int r = Room(), g = GoNum(), o = th.ot;
+		int r = Room(), g = GoNum(), o = th.ot, key = step * 100 + r * 10 + g;
 		if (r == 1 && t == 3) Go(mo, 400, 1392, 0);         // room 2 first come into at (400, 1392), facing east
-		if (step == 0 && r == 2 && g == 1)
+		// go 1, on foot from where it came in: through on credit, the way on, out by the time door
+		if (r == 2 && g == 1)
 		{
-			OnCredit(mo, o, 60);
-			if (o == 140) Go(mo, 1300, 1392, 0);
-			if (o > 140 && o <= 200) Walk(mo, (8, 0));
-			if (o == 202) Check("wayOnShutToTheGoInDebt", way.IsShut() && mo.pos.x < 1360 && mo.pos.x > 1320 && !th.PdoxWayOpen(602)
-				&& o > th.PdoxOwedLast(0) + 60, String.Format("x %d owed %d..%d", mo.pos.x, th.PdoxOwedFirst(0), th.PdoxOwedLast(0)));
-			if (o == 210) Go(mo, 1040, 1290, 270);
-			if (o > 210 && o < 232) Walk(mo, (0, -8));
+			if (step == 1 && o == 1) Check("anewPutsYouBackOnTheNearSide", th.logs.Size() == 1 && !th.logs[0].owed.Size() && !th.GhostsHere() && th.at == 0
+				&& abs(mo.pos.x - 400) < 1 && abs(mo.pos.y - 1392) < 1 && abs(Actor.deltaangle(mo.angle, 0)) < 1 && gate.IsShut() && th.PdoxWayOpen(602)
+				&& Said() == "Every go is forgotten. Nobody else is here, nobody is owed,\nand you are back where you first came in.",
+				String.Format("at (%d,%d) angle %d", mo.pos.x, mo.pos.y, mo.angle));
+			// the way on stands open (nothing owed), but behind the gate, which opens to this go only on credit
+			if (step == 1 && o == 50) Check("nearSideShutOffFromTheWayOn", mo.pos.x < 704 - 16 && gate.IsShut() && th.PdoxWayOpen(602) && !th.pdxOnCredit && !th.paradox,
+				String.Format("x %d", mo.pos.x));
+			if (o >= 330 && Leg(0, key) && To(mo, (790, 1392)))
+			{
+				Check(step ? "onlyOnCreditAgain" : "throughOnCredit", PassageOnly(0) && th.PdoxOwedFirst(0) >= NOT_BEFORE,
+					String.Format("owed %d..%d", th.PdoxOwedFirst(0), th.PdoxOwedLast(0)));
+				Next();
+			}
+			if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;
+			if (Leg(1, key) && To(mo, (1330, 1392))) Next();
+			if (Leg(2, key) && o == legAt + 5)
+			{
+				Check(step ? "wayOnShutAgain" : "wayOnShutToTheGoInDebt", way.IsShut() && !th.PdoxWayOpen(602) && !passPressed
+					&& Said() == "Not yet: the gate has still to be held open for the self who came through it.", String.Format("x %d", mo.pos.x));
+				Next();
+			}
+			Leg2(mo, 3, key, (1040, 1392));
+			Leg2(mo, 4, key, (1040, 1300));
+			if (Leg(5, key)) To(mo, (1040, 1150));
 		}
 		if (step == 0 && r == 2 && g == 2)
 		{
 			if (o == 2) Check("debtKeptAtGo2", th.PdoxOwedFirst(0) > 0 && th.GhostsHere() == 1);
 			if (o == 3) { Anew(mo); step = 1; return; }      // (the blocks below are for the goes after it)
 		}
-		// --- after the plate that forgets: go 1 again, from the near side
-		if (step == 1 && r == 2 && g == 1)
-		{
-			if (o == 1) Check("anewPutsYouBackOnTheNearSide", th.logs.Size() == 1 && !th.logs[0].owed.Size() && !th.GhostsHere() && th.at == 0
-				&& abs(mo.pos.x - 400) < 1 && abs(mo.pos.y - 1392) < 1 && abs(Actor.deltaangle(mo.angle, 0)) < 1 && gate.IsShut() && th.PdoxWayOpen(602),
-				String.Format("at (%d,%d) angle %d", mo.pos.x, mo.pos.y, mo.angle));
-			// the way on stands open (nothing owed), but behind the gate, which opens to this go only on credit
-			if (o == 50) Check("nearSideShutOffFromTheWayOn", mo.pos.x < 704 - 16 && gate.IsShut() && th.PdoxWayOpen(602) && !th.pdxOnCredit && !th.paradox,
-				String.Format("x %d", mo.pos.x));
-			if (o >= 60 && o <= 110) Walk(mo, (8, 0));          // to the way on: through the gate, on credit again
-			if (mo.pos.x > 690 && mo.pos.x < 735 && th.PdoxPlateNow(601, mo)) passPressed = true;
-			if (o == 112) Check("onlyOnCreditAgain", mo.pos.x > 760 && !passPressed && th.PdoxOwedFirst(0) >= 60, String.Format("x %d owed from %d", mo.pos.x, th.PdoxOwedFirst(0)));
-			if (o == 140) Go(mo, 1300, 1392, 0);
-			if (o > 140 && o <= 200) Walk(mo, (8, 0));
-			if (o == 202) Check("wayOnShutAgain", way.IsShut() && mo.pos.x < 1360 && mo.pos.x > 1320 && !th.PdoxWayOpen(602),
-				String.Format("x %d owed %d..%d", mo.pos.x, th.PdoxOwedFirst(0), th.PdoxOwedLast(0)));
-			if (o == 210) Go(mo, 1040, 1290, 270);
-			if (o > 210 && o < 232) Walk(mo, (0, -8));
-		}
-		// --- go 2: on the plate through go 1's owed tics, then out by the time door
+		// --- go 2: on foot to the plate through go 1's owed tics, off once its self is through, out by the time door
 		if (step == 1 && r == 2 && g == 2)
 		{
 			int last = th.PdoxOwedLast(0);
 			if (last < 0) return;
-			OutOfBox2(mo, o);
-			if (o == 16) Go(mo, 1232, 1296, 90);
-			if (o == last + 4) Go(mo, 1040, 1290, 270);
-			if (o > last + 4 && o < last + 26) Walk(mo, (0, -8));
+			AjarGhost e = Self(0);
+			BoxTo(mo, key, (1136, 1296));
+			if (Leg(2, key)) { Check("go2OnThePlateOnFoot", th.PdoxPlateNow(601, mo) && o < 3 * 35, String.Format("ot %d", o)); Next(); }
+			if (Leg(3, key) && o > last && e && !gate.Holds(e)) Next();
+			Leg2(mo, 4, key, (1136, 1360));
+			Leg2(mo, 5, key, (1040, 1300));
+			if (Leg(6, key)) To(mo, (1040, 1150));
 		}
-		// --- go 3: off the plate, away from both selves; go 2's self pays; out by the way on
+		// --- go 3: waits in the box, then off the plate, away from both selves; go 2's self pays; out by the way on
 		if (step == 1 && r == 2 && g == 3)
 		{
 			int first = th.PdoxOwedFirst(0), last = th.PdoxOwedLast(0);
 			if (last < 0) return;
 			AjarGhost e1 = Self(0), e2 = Self(1);
-			OutOfBox2(mo, o);
-			if (o == 16) { Go(mo, 1100, 1500, 180); selfOnPlate = mineOff = true; }
+			if (Leg(0, key) && To(mo, (1040, 960))) Next();
+			if (Leg(1, key) && o >= 60) Next();
+			Leg2(mo, 2, key, (1040, 1250));
+			if (Leg(3, key) && To(mo, (1250, 1520))) { selfOnPlate = mineOff = true; Next(); }
 			if (o >= first && o <= last)
 			{
-				Vector2 pl = (1232, 1296);
+				Vector2 pl = (1136, 1296);
 				if (!th.PdoxPlateNow(601, mo) || !e2 || (e2.pos.xy - pl).Length() > 40) selfOnPlate = false;
 				if ((mo.pos.xy - pl).Length() < 100) mineOff = false;
 			}
-			if (e1 && e1.pos.x > 760 && o <= last + 2) selfThrough = true;
+			if (e1 && e1.pos.x - e1.radius > 720 && o <= last + 4) selfThrough = true;       // its body past the gate (a self is played a tic behind its record)
 			if (o == last) Check("wayShutWhileOwedToGo3", !th.PdoxWayOpen(602));
-			if (o == last + 2) Check("anEarlierSelfPaysTheDebt", selfOnPlate && mineOff && selfThrough && th.PdoxWayOpen(602) && !th.paradox
-				&& !th.logs[1].owed.Size() && !th.logs[2].owed.Size(), String.Format("owed %d..%d, me at (%d,%d)", first, last, mo.pos.x, mo.pos.y));
-			if (o == 240) Go(mo, 1300, 1392, 0);
-			if (o > 240) Walk(mo, (8, 0));
+			if (o == last + 4) Check("anEarlierSelfPaysTheDebt", selfOnPlate && mineOff && selfThrough && th.PdoxWayOpen(602) && !th.paradox
+				&& !th.logs[1].owed.Size() && !th.logs[2].owed.Size(), String.Format("owed %d..%d, me at (%d,%d), self on the plate %d, me off %d, through %d",
+				first, last, mo.pos.x, mo.pos.y, selfOnPlate, mineOff, selfThrough));
+			if (o >= 600 && Leg(4, key) && To(mo, (1300, 1392))) Next();
+			if (Leg(5, key)) To(mo, (1420, 1392));
 		}
 		if (r == 0 && step == 1 && !said2 && mo.pos.x > 1376)
 		{
@@ -502,7 +617,7 @@ class PdoxTest : EventHandler
 	{
 		View(mo, t, 0, 256, 40, 90, "room 1 NOW from N: P over the trench, F, G shut");
 		View(mo, t, 1, 256, 1120, 270, "room 1 NOW from F, back across P");
-		View(mo, t, 2, 256, OFF + 40, 90, "room 1 THEN, whole: the lever on the north wall");
+		View(mo, t, 2, 300, OFF + 200, 30, "room 1 THEN: the lever on the east wall by the doorway");
 		View(mo, t, 3, 200, 224, 0, "room 1 NOW: the fixed clocked doorway, THEN through it");
 		if (t == 20 + 80 * 4 - 70) cause.Activate(mo);
 		View(mo, t, 4, 256, 40, 90, "room 1 NOW with the cause thrown: P down, G open");
