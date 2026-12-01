@@ -30095,6 +30095,100 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
   their causes and counts only).
 - The level's own walk (MODE 1) does not use the gate or the posts.
 
+## MAP22: the kiosk's shutter, a long cause that opens a secret (decided and built 2026-12-01)
+
+Vadim, playing MAP22, sent a shot of the depot's first-aid post NOW and wrote: "all that 'left THEN' things are
+absolutely optional now. Can we maybe have one which opens a secret?" The design was settled by Claude on Fable (the
+brief of the task `map22-kiosk-shutter`) and built on Opus the same day. **Vadim has not seen it.** MAP22's "Owed"
+list does not change (it still owes its two C items).
+
+### Why the kiosk, and why the gate's rule (the session's reasons)
+
+- Of MAP22's three secrets (the kiosk, the depot's cache, PINK's store) the kiosk was taken: it stands at the stop,
+  where the level starts and where both times are seen first, and the player knows it from MAP10 as open.
+- The shutter follows the gate's rule (left up THEN, up NOW), not the posts' (whose shutters are rusted away NOW):
+  what the player leaves THEN is what he finds NOW at that very spot.
+
+### The design, as built
+
+The kiosk's window (x -320..-256 at y -640, NOW's coordinates; THEN + 12288) gets a roll shutter behind its bars, and
+a handle on the fence beside it. Down at the start. Left up THEN, it stands up NOW, and only then can the bell be seen
+and shot NOW. So the kiosk's secret now needs a step THEN.
+
+- **The window's mouth**, at both times: 8 of bars (y -640..-648: `bars(thick=8)`, the sill at 32, the top at 96; the
+  front's pieces as before) and 8 of shutter (y -648..-656): a sector whose ceiling moves between the sill (32: down,
+  it shuts sight and shots) and up: THEN 96 (the window's top), NOW 88 (8 lower: the rusted edge hanging). Cause
+  **2214** (`KIOSK_CAUSE`, its thing THEN in the shut kiosk at (-352, -688)), two settings, start 0 = down; the
+  shutter's sectors tag **2207** at both times (`ajarthen.heights(ceils=(32, up))`), no `hold` (nothing can stand in
+  it: its floor is 32 over the room's). Both numbers were free. Its face the posts' slats: AJ22FS THEN, AJ22FSN NOW
+  (the upper of the line behind the bars, pegged to the shutter's edge, so the slats and the bottom rail move with
+  it and read through the bars); its channels AJTRIM.
+- **THEN gets the kiosk's inside**: the same two rooms as NOW's (x -464..-240, y -720..-656 and -848..-720, ceiling
+  112), lit 160 (by day, dim), no colour, no secret special, no bell, no pick-up, no thing; their walls AJQS, which the
+  look dresses as the shelter's steel (look 1's SS): `tools/look22.py` PLACES has a "kiosk" box for it. The stand
+  (look22's `stand`) is a tall thing on a post, not a paper stand: the room is left bare. The kiosk's door THEN stays
+  a shut wall piece, the paper board on x -384..-320 stays.
+- **The handle** THEN on the fence piece x -256..-192 at y -640 (plain fence before; the notice on the next piece
+  stays): `t.lever(..., 2214, foot=False)`, live THEN, dead NOW. Its picture the gate's lever (the grey-blue box) with
+  the plate KIOSK: AJ22KL THEN, AJ22KLN NOW (rusted, the handle gone, two bolt holes), `gfx_dayreturn.handle_on(...,
+  word="KIOSK")`. KIOSK fits at the gate's size: the plate is 34 wide (GATE's 30; GATE's drawing is unchanged).
+  THEN it goes through a new "on" slot of `tools/gfx_look22.py`, **KL** (on the fence's base, as HQ), so the level's
+  look draws it on look 1's fence (AJJ1KL0: "9 drawn on walls", 8 before).
+- **Said** at every change (`AjarDayReturn.SayCauses`, five causes now from GATE, `LineFor`): up "The kiosk's shutter
+  was left up. / Forty years on, it is still up."; down "The kiosk was shut up. / Forty years on, it is still shut."
+- **Nothing else changes**: NOW's bars, the bell (line special 11, impact), the bolted door (tag 401), the secret
+  sector, what lies in it and the count of secrets (3) are as they were. What lies in the kiosk NOW is a **soulsphere**
+  (map_dayreturn.py, `items("secrets", ...)`; MAP10 has its plasma rifle there; the brief said a plasma rifle: the
+  soulsphere was kept, and the test takes it). MAP10 (`tools/map_hinges10.py`) is not touched; the cause is not in the
+  door puzzle (`tools/puzzle22.py` unchanged), and the budget's "secrets" part is as before.
+- `AVOID` has the window's and the handle's fronts ((-288, -616), (-224, -616)): no thing of the level moved by it
+  (the things' list is the same as before but for the cause's thing).
+
+Files: `tools/map_dayreturn.py` (the kiosk at both times, the docstring), `tools/gfx_dayreturn.py` (AJ22KL, AJ22KLN;
+`handle_on` takes the plate's word), `tools/gfx_look22.py` (slot KL), `tools/look22.py` (PLACES "kiosk"),
+`src/zscript/map22.zs` (SayCauses, LineFor; MODE 3's kiosk view, MODE 10's views, MODE 11), `tools/smoke_MAP22_10.cfg`
+(70 shots), `tools/smoke_MAP22_11.cfg` (new).
+
+### Tests (all on the worktree's build, 2026-12-01)
+
+- `./build.sh` whole: exit 0; MAP22's proof as on main: **10 door actions, 1212387 states, 0 stuck, nothing lost**
+  (the puzzle is unchanged). The look: "9 walls, 4 edges, 9 drawn on walls (8 before: KL), 10 pictures, 7 flats, 4
+  kinds of decor; 158 sectors dressed (156 before: the kiosk's two rooms THEN)".
+- `mapcheck.py`, `thingcheck.py`, `itemcheck.py` on `map_dayreturn`, against the same run at the branch's starting
+  commit: the same 26 notes of mapcheck (WALL things, SLOTs, none at the kiosk) and 0 problems of the other two; the
+  only change "1587 sectors, 527 things" to "1592 sectors, 528 things" (THEN's two rooms, its bars and both shutters;
+  the cause's thing), 94 monsters, 3 secret sectors. The budget's lines (`map_dayreturn.py budget`) word for word as
+  before, monsters by skill {1: 116, 2: 175, 3: 227, 4: 227}.
+- **MODE 11, the kiosk** (`checks=17 failed=0`; new, `tools/smoke_MAP22_11.cfg`): the shutter down THEN and NOW and
+  the door bolted at the start; NOW a shot (a real hitscan from the player before the window, at (-288, -592) facing
+  south, 4 up) meets the shutter: the door stays shut, no bell; the handle THEN (real USE from (-224, -610)): the
+  shutter 64 high THEN and 56 NOW, its line said; the handle NOW is dead (the setting stays 1); NOW the same shot rings
+  the bell ("The bell rings.") and the door opens (108 high); the player walks in by real movement through the door
+  and the front room to the soulsphere: secrets 0 to 1 of 3, health 50 to 150; the handle THEN again: 0 high at both
+  times, "The kiosk was shut up." said.
+- MODE 1: `dayReturnDone=1 checks=106 failed=0` (TIMEOUT 900). 106, not 105: the check `peaceMusicFromTheMapinfo`
+  came with map22-music-27, merged just before this task (another session's run on main's code at 21:22 has 106
+  too; the names of the checks are otherwise those of the run of 20:35). MODE 2: `checks=14 failed=0`; MODE 8:
+  `checks=21 failed=0`; MODE 9: `checks=25 failed=0`; MODE 40: `mapTimesDone=1 checks=5 failed=0`.
+- **MODE 10, views**: 35 views now (`tools/smoke_MAP22_10.cfg` 70 shots), the ten new ones last: the kiosk's front
+  from (-256, -520) THEN and NOW, down; the window close THEN and NOW, down; the handle close THEN and NOW; the front
+  THEN and NOW, up; the window close THEN and NOW, up. Looked at: everything reads. Down, THEN shows grey slats behind
+  the white bars, NOW rusted slats; the handle's plate KIOSK reads THEN (yellow on the blue box, on look 1's fence) and
+  NOW is rusted but still makes out as a plate (the handle gone); up, THEN the bare room behind the bars (look 1's
+  shelter steel, teal, and the office ceiling NOW's room has too), NOW the pink room, the soulsphere and the bell
+  (small, on the back wall) through the bars, and the shutter's rusted edge 8 high under the window's top.
+- MODE 3: its view "NOW the kiosk behind its bars" sets the cause up first (and keeps the line off the screen); it is
+  now "... its shutter up", and shows the open window, the pink room and the soulsphere (the bell is behind the bars'
+  crossbar from there). Nothing else of MODE 3 was looked at. The look board's tour (MODE 7) was not run: its NOW view
+  of the kiosk's front now shows the shutter down.
+
+### Not tested
+
+- Played by hand: nothing of it.
+- A shot with the player's own weapon (FireWeapon): the tests fire a hitscan from the player (`LineAttack`, as the
+  other tests do); a rocket or plasma through the bars was not tried.
+- The plain level (AJAR_TOWN=0) and looks 2 and 3: built in look 1 (the mix) only.
+
 ## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
 
 The name is Claude's and open ("Eight Doors Down" is the other). What follows is decided by the session on "MAP26:

@@ -37,16 +37,18 @@ class AjarDayReturn : EventHandler
 
 	// The peace's long causes (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
 	// posts"; tools/map_dayreturn.py, DGATE and POSTS): the depot's bus gate (cause GATE) and the three first-aid posts
-	// (POST, POST + 1, POST + 2: the stop, the depot, the other stop; their things are left.zs's AjarKept). Each is
-	// said on the screen at every change of its setting.
+	// (POST, POST + 1, POST + 2: the stop, the depot, the other stop; their things are left.zs's AjarKept); and the
+	// kiosk's shutter (KIOSK; PLAN.md, "MAP22: the kiosk's shutter, a long cause that opens a secret"). Each is said
+	// on the screen at every change of its setting.
 	const GATE = 2210;
 	const POST = 2211;
-	int seen[4];               // each cause's changes when it was last said (AjarThenCause.timesSet)
+	const KIOSK = 2214;
+	int seen[5];               // each cause's changes when it was last said (AjarThenCause.timesSet)
 	void SayCauses()
 	{
 		let th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < 5; i++)
 		{
 			let c = th.FindCause(GATE + i);
 			if (!c || c.timesSet == seen[i]) continue;
@@ -59,6 +61,8 @@ class AjarDayReturn : EventHandler
 	{
 		if (tid == GATE)
 			return s == 1 ? "The gate was left up.\nForty years on, it still stands open." : "The gate was let down.\nForty years on, it is still shut.";
+		if (tid == KIOSK)
+			return s == 1 ? "The kiosk's shutter was left up.\nForty years on, it is still up." : "The kiosk was shut up.\nForty years on, it is still shut.";
 		if (!AjarKept.LeftIn(tid)) return "The post is empty.";
 		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
 	}
@@ -162,7 +166,11 @@ class AjarKeyBearer : Actor
 //   9 the first-aid posts: at the start their things THEN and not NOW; put away (real USE on the handle), NOW and
 //     not THEN; taken NOW by real movement, gone THEN once the post is opened again; taken THEN, gone NOW once it is
 //     put away; nothing taken through the shutter THEN; the post emptied; the lines said
-//   10 views of both (tools/smoke_MAP22_10.cfg shoots every 70 tics from tic 300; two a view)
+//   10 views of both, and of the kiosk's shutter (tools/smoke_MAP22_10.cfg shoots every 70 tics from tic 300; two a
+//      view)
+//   11 the kiosk's shutter: down at both times at the start; NOW a shot at the bell from before the window meets the
+//      shutter; the handle THEN (real USE) raises it at both times, NOW it is dead; NOW a shot rings the bell, the
+//      door opens, the player walks in (the secret, the soulsphere); the handle THEN lets it down at both times
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -430,6 +438,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 8) Gate(mo);
 		else if (mode == 9) Posts(mo);
 		else if (mode == 10) Views10(mo);
+		else if (mode == 11) Kiosk(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1024,7 +1033,9 @@ class DayReturnTest : EventHandler
 		V(mo, "NOW the house", 40, TY + 780, 315);
 		V(mo, "THEN the stage door: the ledge, the pit, door 8's doorway", 256, OFF + TY + 940, 0, 10);
 		V(mo, "NOW the rooms behind the foyer: BLUE", 300, TY + 1400, 20);
-		V(mo, "NOW the kiosk behind its bars", -288, -560, 270);
+		// (the kiosk's shutter is down at the start: up for this view and after it; its line kept off the screen)
+		if (S()) { SetNow(KCAUSE, 1); View(mo, "NOW the kiosk behind its bars, its shutter up", -288, -560, 270); Next(); }
+		if (S()) { Console.MidPrint(smallfont, ""); Wait(139); }
 		V(mo, "NOW the lane from its corner", 620, 420, 215);
 		// MAP22 bigger: the other stop, the observatory, the museum, door 4, the timetable
 		V(mo, "THEN door 4 of the bus: an ordinary frame, its blank plate", 64, OFF - 200, 90);
@@ -1342,8 +1353,104 @@ class DayReturnTest : EventHandler
 		V10(mo, "NOW the depot's post, full", 40, 930, 25, -10);
 		V10(mo, "THEN the other stop's post, put away", 240, OFF + 3030, 270, -12);
 		V10(mo, "NOW the other stop's post, full", 240, 3030, 270, -12);
+		// the kiosk's shutter (MODE=11): down (the start), then up
+		V10(mo, "THEN the kiosk's front: the shutter down behind the bars, its handle on the fence", -256, OFF - 520, 270, -4);
+		V10(mo, "NOW the kiosk's front: shut, the dead handle", -256, -520, 270, -4);
+		V10(mo, "THEN the kiosk's window close: the shutter down", -288, OFF - 590, 270, -4);
+		V10(mo, "NOW the kiosk's window close: shut, rusted slats", -288, -590, 270, -4);
+		V10(mo, "THEN the kiosk's handle close", -224, OFF - 570, 270, -20);
+		V10(mo, "NOW the kiosk's handle close: dead, rusted", -224, -570, 270, -20);
+		V10(mo, "THEN the kiosk's front: the shutter up, the bare room behind the bars", -256, OFF - 520, 270, -4, KCAUSE, 1);
+		V10(mo, "NOW the kiosk's front: open, the rusted edge, the bell through the bars", -256, -520, 270, -4);
+		V10(mo, "THEN the kiosk's window close: up, the room bare", -288, OFF - 590, 270, -4);
+		V10(mo, "NOW the kiosk's window close: the bell through the bars", -272, -596, 268, -4);
 		if (S()) { Console.MidPrint(smallfont, ""); if (tic >= 305 + 140 * view10) Next(); }
 		if (S()) { Info("views done"); Next(); }
+	}
+
+	// === MODE=11: the kiosk's shutter (PLAN.md, "MAP22: the kiosk's shutter, a long cause that opens a secret") ========
+	// The window x -320..-256 at y -640 (NOW's): bars 8 deep, then the shutter (y -648..-656: cause KCAUSE, sector tag
+	// 2207), its sill at 32, up THEN at 96 and NOW at 88; its handle on the fence x -256..-192. NOW behind it the
+	// kiosk's front room and the back room (the secret sector), the bell on the back wall (y -848), the bolted door
+	// x -448..-384 (tag 401), the soulsphere at (-352, -784)
+	const KCAUSE = 2214;       // AjarDayReturn.KIOSK
+	const KDOOR_X = -416;      // the bolted door's middle (y -648)
+	const KDOOR_Y = -648;
+	double ShutterRoom(int t) { double y = -652 + t * OFF; return CZ(-288, y) - FZ(-288, y); }
+	string Kiosk11() { return String.Format("shutter THEN %.0f high, NOW %.0f; cause %d; the door %.0f high; secrets %d of %d", ShutterRoom(1), ShutterRoom(0), Cause(KCAUSE) ? Cause(KCAUSE).setting : -1, CZ(KDOOR_X, KDOOR_Y) - FZ(KDOOR_X, KDOOR_Y), level.found_secrets, level.total_secrets); }
+	bool KioskDoorShut() { return DoorShut(KDOOR_X, KDOOR_Y); }
+	// a shot at the bell, NOW, from before the window (a real hitscan from the player, as the fire button's)
+	void ShootBell(Actor mo)
+	{
+		if (S()) { Put(mo, -288, -592, 270); h.said = ""; }
+		if (S()) { mo.angle = 270; mo.pitch = -4; mo.LineAttack(270, 4096, -4, 10, 'Hitscan', "BulletPuff"); Next(); }
+		if (S()) Wait(70);
+	}
+	// the handle THEN (real USE), and the shutter's time
+	void KioskHandle(Actor mo, int t)
+	{
+		if (S()) { Put(mo, -224, -610 + t * OFF, 270); h.said = ""; }
+		if (S()) Use(mo, 270);
+		if (S()) Wait(90);
+	}
+	int secretsBefore, healthBefore11;
+	void Kiosk(Actor mo)
+	{
+		if (S()) { NoAmbush(); Wait(3); }
+		if (S())
+		{
+			Check("kioskShutterDownThenAtStart", ShutterRoom(1) <= 1, Kiosk11());
+			Check("kioskShutterDownNowAtStart", ShutterRoom(0) <= 1, Kiosk11());
+			Check("kioskBoltedAtStart", KioskDoorShut(), Kiosk11());
+			secretsBefore = level.found_secrets;
+			Next();
+		}
+		// NOW, down: the shot meets the shutter
+		ShootBell(mo);
+		if (S()) { Check("shotMeetsShutterNow", KioskDoorShut() && !Said("The bell rings"), Kiosk11() .. "; said: " .. h.said); Next(); }
+		// the handle THEN: up at both times
+		KioskHandle(mo, 1);
+		if (S())
+		{
+			Check("handleRaisesShutterThen", abs(ShutterRoom(1) - 64) < 1, Kiosk11());
+			Check("shutterStandsUpNow", abs(ShutterRoom(0) - 56) < 1, Kiosk11());
+			Check("saidKioskUp", Said("The kiosk's shutter was left up.\nForty years on, it is still up."), h.said);
+			Next();
+		}
+		// NOW the same handle is dead
+		KioskHandle(mo, 0);
+		if (S()) { Check("kioskHandleDeadNow", Cause(KCAUSE).setting == 1 && abs(ShutterRoom(0) - 56) < 1 && abs(ShutterRoom(1) - 64) < 1, Kiosk11()); Next(); }
+		// NOW, up: the shot rings the bell, the door opens
+		ShootBell(mo);
+		if (S())
+		{
+			Check("bellRingsNow", Said("The bell rings"), h.said);
+			Check("kioskDoorOpensNow", DoorOpen(KDOOR_X, KDOOR_Y), Kiosk11());
+			Next();
+		}
+		// walked in by real movement: through the door, the front room, into the back room to the soulsphere
+		if (S()) { mo.A_SetHealth(50); healthBefore11 = mo.health; Next(); }
+		if (S()) Go(mo, KDOOR_X, -600);
+		if (S()) Go(mo, KDOOR_X, -690);
+		if (S()) Go(mo, -352, -784);
+		if (S()) Wait(4);
+		if (S())
+		{
+			Check("walkedIntoKiosk", mo.pos.y < -720 && !InThen(mo), Where(mo));
+			Check("kioskSecretFound", level.found_secrets == secretsBefore + 1, Kiosk11());
+			Check("soulsphereHis", mo.health == healthBefore11 + 100, String.Format("health %d, was %d", mo.health, healthBefore11));
+			Next();
+		}
+		// the handle THEN again: down at both times
+		KioskHandle(mo, 1);
+		if (S())
+		{
+			Check("handleLowersShutterThen", ShutterRoom(1) <= 1, Kiosk11());
+			Check("shutterDownNowToo", ShutterRoom(0) <= 1, Kiosk11());
+			Check("saidKioskDown", Said("The kiosk was shut up.\nForty years on, it is still shut."), h.said);
+			Next();
+		}
+		if (S()) Done();
 	}
 
 	// === MODE=7: the tour of the look board (tools/look22.py; tools/board22_shots.sh, whose header numbers the

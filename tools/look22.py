@@ -11,7 +11,8 @@ The rule: nothing moves. A look changes THEN's wall textures and their offsets, 
 cut out of one-sided walls (a line split, never a new sector), swaps the texture of THEN's sky transfer line and
 adds decor things after every other thing of the map. Sectors, heights, lights, tags, specials, line flags, every
 other thing: the same. NOW is not touched at all; nor are THEN's indoor places (the hotel, the station, the theatre,
-the museum's rooms, the observatory, the night room and its stair), the frames and their trim, far sides, door
+the museum's rooms, the observatory, the night room and its stair; the shut kiosk's bare room, seen only through
+its window, is: it wears the shelter's steel), the frames and their trim, far sides, door
 leaves, the clocked door, the colour doors, the route board, the museum's door's face (AJQMD1), the bus's route
 plates' words, Doom's stone. tools/look22_compare.py checks it.
 
@@ -44,7 +45,9 @@ NOTES = []                                   # where each picture and thing is (
 # stop; a sector there is dressed if it is one of the town's own (its wall one of these), not a frame, a door, the
 # night room or the museum's rooms
 BY = 3168                                    # the 20's south face (map_dayreturn.BY)
-PLACES = {"square": (-640, -640, 640, 448), "depot": (-512, 448, 512, 992), "stop2": (-640, BY - 288, 640, BY + 432)}
+PLACES = {"square": (-640, -640, 640, 448), "depot": (-512, 448, 512, 992), "stop2": (-640, BY - 288, 640, BY + 432),
+          "kiosk": (-464, -848, -240, -656)}     # the shut kiosk's room behind its window (PLAN.md, "MAP22: the kiosk's
+                                                 # shutter"): the shelter's steel
 TOWN_WALLS = {"AJQF", "AJQMP", "AJQK", "AJQS", "AJQB", "AJEUS", "AJFUS"}
 DEPOT_FLOOR = 544                            # NOW's y from which a sector is the depot's (its floor D = 48)
 BUS_LIVERIES = ("E", "F")                    # THEN's buses (gfx_dayreturn.LIVERIES)
