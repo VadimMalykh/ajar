@@ -392,10 +392,11 @@ class AjarPassRegister : Actor
 		return String.Format("register %d", n);
 	}
 
-	// how near its plate the double's feet must be: the lab's 32; a level may say less (MAP19: AjarPaper.PLATE_TOL)
-	clearscope static int Tolerance()
+	// how near its plate the double's feet must be for register n: the lab's 32; a level may say less, register by
+	// register (MAP19: AjarPaper.PlateTol)
+	clearscope static int Tolerance(int n = 0)
 	{
-		if (level.mapname ~== "MAP19") return AjarPaper.PLATE_TOL;
+		if (level.mapname ~== "MAP19") return AjarPaper.PlateTol(n);
 		return 32;
 	}
 
@@ -425,7 +426,7 @@ class AjarPassRegister : Actor
 
 	bool OnIt(Actor a)
 	{
-		return a && abs(a.pos.x - pos.x) <= args[0] && abs(a.pos.y - pos.y) <= args[1] && abs(a.pos.z - plateZ) <= Tolerance();
+		return a && abs(a.pos.x - pos.x) <= args[0] && abs(a.pos.y - pos.y) <= args[1] && abs(a.pos.z - plateZ) <= Tolerance(args[3]);
 	}
 
 	override void Tick()
@@ -715,7 +716,7 @@ class AjarPassHandler : EventHandler
 		Vector2 f = Actor.AngleToVector(dbl.angle);
 		double ahead = d.x * f.x + d.y * f.y, left = -d.x * f.y + d.y * f.x;
 		double up = r.plateZ - dbl.pos.z;
-		string h = abs(up) <= AjarPassRegister.Tolerance() ? "level" : Along(up, "up", "down");
+		string h = abs(up) <= AjarPassRegister.Tolerance(r.args[3]) ? "level" : Along(up, "up", "down");
 		return String.Format("REGISTER %d: %s, %s, %s", r.args[3], Along(ahead, "ahead of it", "behind it"), Along(left, "left", "right"), h);
 	}
 

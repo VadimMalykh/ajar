@@ -3,7 +3,7 @@
 // and the desks are the pass lab's (pass.zs); the way out is MAP09's chain
 // (ajar.zs, ChainTick). Both handlers are named in MAP19's MAPINFO only.
 //
-// MAP=MAP19 MODE=1..4 tools/smoke.sh (PaperTest, below):
+// MAP=MAP19 MODE=1..7 tools/smoke.sh (PaperTest, below):
 //   1  the whole level by the answers meant, in the order of the stages, and
 //      out by VIOLET and PINK in the brass frames
 //   2  what must not work: RED in 102, GREEN in 103, 4 and 6 laps for 5, 2
@@ -14,9 +14,22 @@
 //      store and the island, the gazebo, the desks, the courts' ways in and
 //      out, the drop from the balcony, the two secrets
 //   4  views (tools/smoke_MAP19_4.cfg takes a screenshot of each)
-// The player is god-moded and unseen, and every placed monster is gone; the
-// ambushes stay, and each one that comes is counted and taken away at once
-// (the autotest's rule, ajar.zs).
+//   5  round the corner (register 10, Room 13): register 5 by its laps first;
+//      four laps, the leaf from 105 hung in 125, into 106 and out of 125 on
+//      its sill, the leaf back, two laps: T exact, the double's heights on and
+//      off the sill, the screen's lines, the double in the branch every tic,
+//      not signed from the sill, signed from the hall's floor; the door, the
+//      walk in from the garden, the megasphere, the glass; the company; and
+//      a lap more or less either side of the turn signs nothing from anywhere
+//      in the hall
+//   6  the decoy in the level: the player god-moded but seen, every monster
+//      left in; the double in a wall and out of the level wakes nobody, in
+//      the forecourt it does; the covered way, the lobby's residents; a desk
+//      hands them back; the pump, the lane's residents through its windows
+//   7  views of round the corner (tools/smoke_MAP19_7.cfg)
+// In 1 to 5 and 7 the player is god-moded and unseen, and every placed
+// monster is gone; the ambushes stay, and each one that comes is counted and
+// taken away at once (the autotest's rule, ajar.zs).
 // The places come from the MapSpots map_paper.py puts (TEST_SPOTS there).
 
 class AjarPaper : EventHandler
@@ -24,6 +37,12 @@ class AjarPaper : EventHandler
 	// a register here is signed with the double's feet within 16 of its plate (the lab's 32: AjarPassRegister.Tolerance);
 	// the answers meant are all within 16, and GREEN in 102 then needs only a low step to sign nothing by accident
 	const PLATE_TOL = 16;
+	// ... but Room 13's (register 10) within 4: frame 125 stands a step (8) up and the room a step down, so the turn
+	// is the one crossing that changes height by 8, and nothing else comes within 4 (map_paper.py REG_TOL, which the
+	// build checks against this)
+	const ROOM13_TOL = 4;
+
+	clearscope static int PlateTol(int n) { return n == 10 ? ROOM13_TOL : PLATE_TOL; }
 
 	int partedAt;               // the tic the pass first parted from the player (0: not yet)
 	bool introSaid;
@@ -49,7 +68,7 @@ class AjarPaper : EventHandler
 	// The decoy (pass.zs, AjarPassHandler.DecoyTick): monsters take the white figure for the player, on the whole of
 	// this level (PLAN.md, "MAP19: round the corner, Room 13 and the decoy, as decided": "they go by the pass too").
 	// The one switch, should play say otherwise.
-	const DECOY = true;
+	const DECOY = 1;            // (1 on, 0 off)
 	bool decoySet;
 
 	void Say(string msg)
@@ -63,7 +82,7 @@ class AjarPaper : EventHandler
 		if (!decoySet)
 		{
 			decoySet = true;
-			AjarPassHandler.SetDecoy(DECOY);
+			AjarPassHandler.SetDecoy(DECOY != 0);
 		}
 		// after the game's own word on doors (AjarHandler.PlayerSpawned) has been read
 		if (!introSaid && level.maptime >= 105)
@@ -343,6 +362,9 @@ class PaperTest : EventHandler
 		if (finished) return;
 		finished = true;
 		Console.Printf("AJARTEST info unexplained jumps %d, two crossings in a tic %d, crossings %d", dbl.unexplained, dbl.twoInOne, dbl.crossings);
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		if (ph) Console.Printf("AJARTEST info the decoy: %s; bait taken %d times, turned back to the player by the scan %d, handed back %d, its words said %d times",
+			ph.decoy ? "on" : "off", ph.decoyTakes, ph.decoyBacks, ph.decoyHandedBack, ph.decoyWords);
 		Console.Printf("AJARTEST paperDone=1 checks=%d failed=%d", checks, fails);
 	}
 
@@ -354,11 +376,14 @@ class PaperTest : EventHandler
 		tic++;
 		if (tic == 1)
 		{
-			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			int mode0 = CVar.GetCVar("ajar_autotest").GetInt();
+			// (MODE=6, the decoy: seen, and the level's monsters left in)
+			mo.player.cheats |= mode0 == 6 ? CF_GODMODE : CF_GODMODE | CF_NOTARGET;
 			lastPc = -1;                // so that the first op starts at its tic 0
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			paper = AjarPaper(EventHandler.Find("AjarPaper"));
-			ClearOut();
+			if (mode0 != 6) ClearOut();
+			else DecoyStart();
 			for (int c = 0; c < 64; c++) ambushAt[c] = AmbushLeft(c);
 		}
 		if (!dbl) dbl = AjarPassDouble.Get();
@@ -378,7 +403,11 @@ class PaperTest : EventHandler
 		else if (mode == 2) Refused(mo);
 		else if (mode == 3) Building(mo);
 		else if (mode == 4) Views(mo);
-		if (mode != 4 && pc >= k) Summary();
+		else if (mode == 5) Corner(mo);
+		else if (mode == 6) DecoyRun(mo);
+		else if (mode == 7) CornerViews(mo);
+		if (mode == 5 || mode == 6) Watch(mo);
+		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
 
 	// --- MODE=1: the whole level by the answers meant ------------------------------------
@@ -802,7 +831,8 @@ class PaperTest : EventHandler
 		if (Op()) { Check("pondCourt_outByTurnstileWithADoor", Inside(mo.pos, 3776, 3456, 6848, 3648) && mo.pos.z == 0 && h.carried == red, PStr(mo.pos)); Next(); }
 		if (Op())
 		{
-			Check("bothSecrets", level.found_secrets == 2 && level.total_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			// (the third, Room 13's megasphere, is MODE=5's)
+			Check("bothSecrets", level.found_secrets == 2 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 			Next();
 		}
 	}
@@ -925,5 +955,430 @@ class PaperTest : EventHandler
 			break;
 		}
 		if (tic == 3 + 80 * 19) Console.Printf("AJARTEST viewsDone=1");
+	}
+
+	// --- MODE=5: round the corner (register 10, Room 13) ------------------------------------------------
+	// T as each step makes it (map_paper.py turned()): after k laps, the turn (into 106, out of 125) and m laps,
+	// p -> R(270) p + (2560 + 544 (k - 4), 6624 - 544 m), 8 down. The answer meant is (4, 2) with the player on
+	// H (map_paper.py REG10_H), 64 west of the hall's middle
+	const H10X = 3264;
+	const H10Y = 3296;
+	const SILLX = 3312;         // on frame 125's sill (the player over its recess), the double over the plate's box
+	const SILLY = 3240;
+	AjarDoor leafA, leafB;
+	bool branchOn;
+	int branchTics, branchBad, branchInBranch;
+	double branchMaxOff;
+	int sweepN;
+	double sweepNear;
+	Vector3 kPos;
+	double kA, kDz;
+	Vector2 kOff;
+
+	void Keep() { kPos = dbl.pos; kA = dbl.tAng; kOff = dbl.tOff; kDz = dbl.tDz; }
+	bool Same() { return dbl.pos == kPos && dbl.tAng == kA && dbl.tOff == kOff && dbl.tDz == kDz; }
+	void SetT(Actor mo, double a, double x, double y, double z) { dbl.tAng = a; dbl.tOff = (x, y); dbl.tDz = z; dbl.Posed(mo); }
+
+	void Watch(Actor mo)
+	{
+		if (!dbl) return;
+		if (branchOn && lapPhase == 0)
+		{
+			// the laps after the turn: the double goes down the sealed gallery's last 96 (sunk 8 into its floor: the
+			// branch, the room and the plate are a step under it) and the branch, at 56 on every tic
+			branchTics++;
+			double off = abs(dbl.pos.z - 56);
+			if (dbl.pos.y < 3200) off = max(off, abs(dbl.pos.z - FloorAt(dbl.pos.xy)));
+			branchMaxOff = max(branchMaxOff, off);
+			if (dbl.pos.x < 5760 + 16 || dbl.pos.x > 5952 - 16 || dbl.pos.y < 1856 || dbl.pos.y > 3392 || off > 0.001) branchBad++;
+			if (dbl.pos.y < 3200 && dbl.pos.y > 2368) branchInBranch++;
+		}
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		if (ph && ph.decoyTakes != takesSeen)
+		{
+			// who took it, and where the bait stood
+			takesSeen = ph.decoyTakes;
+			string who = "";
+			for (int i = 0; i < ph.mons.Size(); i++)
+				if (ph.mons[i] && dbl.bait && ph.mons[i].target == dbl.bait && ph.monSawBait[i] == level.maptime)
+					who = who .. String.Format(" %s at %s", ph.mons[i].GetClassName(), PStr(ph.mons[i].pos));
+			Info(String.Format("bait taken (%d in all) by%s; the bait at %s, in the level %d", ph.decoyTakes, who, dbl.bait ? PStr(dbl.bait.pos) : "-",
+				dbl.bait ? level.IsPointInLevel(dbl.bait.pos) : -1));
+		}
+		for (int i = 0; i < watchMons.Size(); i++)
+		{
+			if (watchFirst[i] || !watchMons[i] || !watchMons[i].target) continue;
+			Actor t = watchMons[i].target;
+			watchFirst[i] = t == mo ? 1 : dbl.bait && t == dbl.bait ? 2 : 3;
+			watchAt[i] = tic;
+			Info(String.Format("%s %s at %s woke: after %s", watchWhere[i] == 1 ? "lobby" : "lane", watchMons[i].GetClassName(), PStr(watchMons[i].pos),
+				watchFirst[i] == 1 ? "the player" : watchFirst[i] == 2 ? "the bait" : t.GetClassName() .. ""));
+		}
+	}
+
+	// The hall swept 8 apart, the player wherever he can stand (off the pier; on the sill at its height when he is
+	// over it): from how many places is the double on register 10's plate (its box, within its 4)?
+	void SweepHall(Actor mo)
+	{
+		let r = Reg(10);
+		sweepN = 0;
+		sweepNear = 1e9;
+		for (double x = 3088; x <= 3568; x += 8)
+		{
+			for (double y = 3232; y <= 3376; y += 8)
+			{
+				bool overPier = x + 16 > 3264 && x - 16 < 3392 && y - 16 < 3232;
+				bool onSill = x - 16 >= 3296 && x + 16 <= 3360 && y - 16 < 3232;
+				if (overPier && !onSill) continue;
+				mo.SetOrigin((x, y, onSill ? 72 : 64), false);
+				dbl.Posed(mo);
+				if (r.OnIt(dbl)) sweepN++;
+				sweepNear = min(sweepNear, (dbl.pos - (r.pos.xy, r.plateZ)).Length());
+			}
+		}
+	}
+	void Sweep10(Actor mo, string name, int k, int m)
+	{
+		SetT(mo, 270, 2560 + 544 * (k - 4), 6624 - 544 * m, -8);
+		string t = TStr();
+		SweepHall(mo);
+		PoseF(mo, 3328, 3296, 0);
+		bool meant = k == 4 && m == 2;
+		Check(name, meant ? sweepN > 0 : sweepN == 0, String.Format("T set by the script for %d laps, the turn, %d laps: %s; the double on the plate from %d places in the hall (the nearest it comes to the plate's middle at its height: %.1f)",
+			k, m, t, sweepN, sweepNear));
+		dbl.Reset();
+		dbl.Posed(mo);
+		Reg(10).held = 0;
+	}
+
+	string Lines()
+	{
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		return String.Format("\"%s\" \"%s\"", ph.PassLine(), ph.RegisterLine());
+	}
+
+	int crossN;
+	void Corner(Actor mo)
+	{
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		if (Op()) { leafA = h.LabLeaf(8, 0); leafB = h.LabLeaf(8, 1); Next(); }
+		if (Op() && TakeDoor(mo, leafA)) Next();
+		if (Op() && Stand(mo, 6)) Next();
+		if (Op() && HangIn(mo, "tealHungIn105", 105)) Next();
+		if (Op() && TakeDoor(mo, leafB)) Next();
+		if (Op() && HangIn(mo, "tealHungIn106", 106)) Next();
+		// register 5 first, by its own five laps (and so the screen's line names register 10 after it)
+		if (Op() && DeskAt(mo, "desk3_resets", 3)) Next();
+		if (Op()) { PoseF(mo, 3328, 3296, 0); Next(); }
+		if (Op() && Laps(mo, "reg5_fiveLapsEast", 5, 3328, 3296, 0, 2720, 0, 0)) Next();
+		if (Op() && WaitSigned("reg5_stillSignsByItsFiveLaps", 5)) Next();
+		// a lap more or less either side of the turn: from nowhere in the hall (and the answer meant: from somewhere)
+		if (Op()) { Sweep10(mo, "reg10_sweep_k4m1_nowhere", 4, 1); Next(); }
+		if (Op()) { Sweep10(mo, "reg10_sweep_k4m3_nowhere", 4, 3); Next(); }
+		if (Op()) { Sweep10(mo, "reg10_sweep_k3m2_nowhere", 3, 2); Next(); }
+		if (Op()) { Sweep10(mo, "reg10_sweep_k5m2_nowhere", 5, 2); Next(); }
+		if (Op()) { Sweep10(mo, "reg10_sweep_k4m2_theAnswerMeant", 4, 2); Next(); }
+		// four laps east
+		if (Op() && DeskAt(mo, "desk3_resetsBeforeTheCorner", 3)) Next();
+		if (Op()) { PoseF(mo, 3328, 3296, 0); Next(); }
+		if (Op() && Laps(mo, "reg10_fourLaps", 4, 3328, 3296, 0, 2176, 0, 0)) Next();
+		if (Op() && Stand(mo, 2)) Next();
+		if (Op())
+		{
+			// the double in the sealed gallery 2176 east, at the hall's height; the plate 352 on, 1024 to its right, 8 under it
+			Check("reg10_linesBeforeTheTurn", ph.RegisterLine() == "REGISTER 10: 352 ahead of it, 1024 right, 8 down", String.Format("%s; the double %s", Lines(), PStr(dbl.pos)));
+			Next();
+		}
+		// the leaf from 105 hung in 125: T and the double as they were
+		if (Op()) { Keep(); h.UseFrame(h.FindFrame(105), mo); h.UseFrame(h.FindFrame(125), mo); Next(); }
+		if (Op() && Stand(mo, 3)) Next();
+		if (Op())
+		{
+			Check("leafTo125_TKept", Same() && h.FindFrame(125).door == leafA && !h.FindFrame(105).door && h.FindFrame(106).door == leafB && !h.carried,
+				String.Format("%s, the double %s; said \"%s\"", TStr(), PStr(dbl.pos), h.said));
+			Next();
+		}
+		// into 106 at a run, out of 125 facing north onto its sill: one crossing, a quarter turn and 8 up; stopped at once
+		if (Op())
+		{
+			if (opT == 0) { PoseF(mo, 3328, 3296, 0); crossN = dbl.crossings; unexp0 = dbl.unexplained; }
+			if (dbl.crossings == crossN && opT < 60) mo.vel.xy = Actor.AngleToVector(mo.angle, RUN);
+			else
+			{
+				mo.vel = (0, 0, 0);
+				Check("turn_into106_outOf125", dbl.crossings - crossN == 1 && TIs(270, 2560, 6624, -8) && OnT(mo) && dbl.unexplained == unexp0 && abs(Actor.DeltaAngle(mo.angle, 90)) < 0.001,
+					String.Format("%d crossing(s) in %d tics; %s; player %s facing %.1f, double %s", dbl.crossings - crossN, opT, TStr(), PStr(mo.pos), mo.angle, PStr(dbl.pos)));
+				Next();
+			}
+		}
+		if (Op() && Stand(mo, 2)) Next();
+		if (Op())
+		{
+			Check("turn_onTheSill_theDoubleLevelInTheGallery", abs(mo.pos.z - 72) < 0.001 && abs(dbl.pos.z - 64) < 0.001 && Inside(dbl.pos, 3712, 3200, 6400, 3392),
+				String.Format("player %s, double %s; %s", PStr(mo.pos), PStr(dbl.pos), Lines()));
+			Next();
+		}
+		if (Op() && WalkTo(mo, "turn_offTheSillToTheHallsMiddle", 3328, 3296)) Next();
+		if (Op()) { mo.angle = 0; dbl.Posed(mo); Next(); }
+		if (Op() && Stand(mo, 2)) Next();
+		if (Op())
+		{
+			Check("turn_offTheSill_theDouble8UnderTheGallery", abs(mo.pos.z - 64) < 0.001 && abs(dbl.pos.z - 56) < 0.001 && (dbl.pos.xy - (5856, 3296)).Length() < 0.001,
+				String.Format("player %s, double %s", PStr(mo.pos), PStr(dbl.pos)));
+			// the double at the corner facing south down the branch; the plate 1024 ahead of it, at its height
+			Check("reg10_linesAfterTheTurn", ph.RegisterLine() == "REGISTER 10: 1024 ahead of it, 0 left, level", Lines());
+			Next();
+		}
+		// the leaf back from 125 into 105
+		if (Op()) { Keep(); h.UseFrame(h.FindFrame(125), mo); h.UseFrame(h.FindFrame(105), mo); Next(); }
+		if (Op() && Stand(mo, 3)) Next();
+		if (Op())
+		{
+			Check("leafBackTo105_TKept", Same() && h.FindFrame(105).door == leafA && !h.FindFrame(125).door && !h.carried, String.Format("%s, the double %s", TStr(), PStr(dbl.pos)));
+			Next();
+		}
+		// two laps east: the double two laps south, down the branch into Room 13; the player on to the sill's spot
+		if (Op()) { PoseF(mo, 3328, 3296, 0); branchOn = true; Next(); }
+		if (Op() && Laps(mo, "reg10_twoLapsSouth_thenOntoTheSill", 2, SILLX, SILLY, 270, 2560, 5536, -8)) Next();
+		if (Op())
+		{
+			branchOn = false;
+			Check("reg10_theDoubleInTheBranchEveryTic", branchBad == 0 && branchInBranch > 20,
+				String.Format("%d tics watched, %d of them off the way or off 56 (the most off %.6f), %d in the branch itself", branchTics, branchBad, branchMaxOff, branchInBranch));
+			Next();
+		}
+		if (Op() && Stand(mo, 70)) Next();
+		if (Op())
+		{
+			let r = Reg(10);
+			Check("reg10_fromTheSill_theDouble8OverThePlate", abs(mo.pos.z - 72) < 0.001 && abs(dbl.pos.z - 64) < 0.001 && abs(dbl.pos.x - r.pos.x) <= 64 && abs(dbl.pos.y - r.pos.y) <= 64,
+				String.Format("player %s, double %s, the plate (%.0f,%.0f,%.0f); %s", PStr(mo.pos), PStr(dbl.pos), r.pos.x, r.pos.y, r.plateZ, Lines()));
+			Next();
+		}
+		if (Op() && NotSigned("reg10_notSignedFromTheSill", 10)) Next();
+		// off the sill onto H: the double on the plate's middle, at its height
+		if (Op() && WalkTo(mo, "reg10_walkToTheAnswer", H10X, H10Y)) Next();
+		if (Op())
+		{
+			Check("reg10_onH_theDoubleOnThePlate", abs(mo.pos.z - 64) < 0.001 && (dbl.pos - (5856, 2272, 56)).Length() < 0.001 && TIs(270, 2560, 5536, -8),
+				String.Format("player %s, double %s, %s; %s", PStr(mo.pos), PStr(dbl.pos), TStr(), Lines()));
+			Next();
+		}
+		if (Op() && WaitSigned("reg10_signedRoundTheCorner", 10)) Next();
+		if (Op() && DoorUp("reg10_room13sDoorOpen", 1910, 1)) Next();
+		if (Op() && NotSigned("reg1_stillUnsigned", 1)) Next();
+		// the walk in from the garden: up the dais's steps, through the door
+		if (Op() && DeskAt(mo, "desk4_resets", 4)) Next();
+		if (Op()) { PoseF(mo, 5300, 2096, 0); Next(); }
+		if (Op() && WalkTo(mo, "garden_toTheDaisSteps", 5528, 2096)) Next();
+		if (Op() && WalkTo(mo, "garden_upOntoTheDais", 5656, 2096)) Next();
+		if (Op()) { Check("garden_onTheDais", abs(mo.pos.z - 56) < 0.001, PStr(mo.pos)); Next(); }
+		if (Op() && WalkTo(mo, "room13_inByItsDoor", 5800, 2112)) Next();
+		if (Op()) { Check("room13_inside", Inside(mo.pos, 5760, 1856, 6080, 2368) && abs(mo.pos.z - 56) < 0.001, PStr(mo.pos)); Next(); }
+		// the megasphere on its stand: the room's secret
+		if (Op() && WalkTo(mo, "room13_ontoTheStand", 6000, 2128)) Next();
+		if (Op() && Stand(mo, 3)) Next();
+		if (Op())
+		{
+			int megas = 0;
+			let it = ThinkerIterator.Create("Megasphere");
+			Actor a;
+			while (a = Actor(it.Next())) if (Inside(a.pos, 5760, 1856, 6080, 2368)) megas++;     // (the island has one too)
+			Check("room13_megasphereAndSecret", megas == 0 && level.found_secrets == 1 && level.total_secrets == 3 && abs(mo.pos.z - 72) < 0.001,
+				String.Format("megaspheres left in the room %d; secrets %d of %d; health %d; player %s", megas, level.found_secrets, level.total_secrets, mo.health, PStr(mo.pos)));
+			Next();
+		}
+		// the glass where the branch meets the room: the way up the branch is shut
+		if (Op()) { PoseF(mo, 5856, 2300, 90); Next(); }
+		if (Op() && Forward(mo, 0, 30)) Next();
+		if (Op()) { Check("room13_theGlassStopsTheWayUpTheBranch", Inside(mo.pos, 5760, 2208, 5952, 2368.01 - 16), PStr(mo.pos)); Next(); }
+		// the company: register 10's (cause 60), in the garden's north-east, for the walk in
+		if (Op() && Stand(mo, 210)) Next();
+		if (Op())
+		{
+			int came = ambushAt[60] - AmbushLeft(60);
+			Check("company60", ambushAt[60] > 0 && came > 0, String.Format("%d of %d came", came, ambushAt[60]));
+			Next();
+		}
+	}
+
+	// --- MODE=6: the decoy in the level (PLAN.md: the pass lab's MODE=7, here with the level's own monsters) ---------
+	const WORDS = "Something took the white figure for you.\nThey go by the pass too.";
+	Array<Actor> watchMons;
+	Array<int> watchFirst, watchAt, watchWhere;
+	int handed0, baitN0, takesSeen;
+
+	void DecoyStart()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0) continue;
+			int w = Inside(a.pos, 640, 2560, 1408, 3200) ? 1 : Inside(a.pos, 3776, 3456, 6848, 3648) ? 2 : 0;
+			if (!w) continue;
+			watchMons.Push(a); watchFirst.Push(0); watchAt.Push(0); watchWhere.Push(w);
+		}
+	}
+	int FirstCount(int where, int first)
+	{
+		int n = 0;
+		for (int i = 0; i < watchMons.Size(); i++) if (watchWhere[i] == where && watchFirst[i] == first) n++;
+		return n;
+	}
+	int OnBait()
+	{
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		int n = 0;
+		for (int i = 0; i < ph.mons.Size(); i++) if (ph.mons[i] && dbl.bait && ph.mons[i].target == dbl.bait) n++;
+		return n;
+	}
+
+	void DecoyRun(Actor mo)
+	{
+		let ph = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
+		if (Op())
+		{
+			Check("decoy_onAndSeen", ph.decoy && !(mo.player.cheats & CF_NOTARGET) && (mo.player.cheats & CF_GODMODE),
+				String.Format("lobby residents %d, lane residents %d", FirstCount(1, 0), FirstCount(2, 0)));
+			Next();
+		}
+		// the player shut in Room 13; T set by the script so that the double stands in the forecourt's west wall
+		// (in front of its residents), then out of the level west of it, then in the forecourt
+		if (Op()) { PoseF(mo, 5856, 2112, 0); SetT(mo, 0, 672 - 5856, 1784 - 2112, 0); Info("T set by the script: the double in the forecourt's west wall"); Next(); }
+		if (Op() && Stand(mo, 70)) Next();
+		if (Op())
+		{
+			Check("decoy_inAWallTakesNobody", ph.decoyTakes == 0 && dbl.bait && !level.IsPointInLevel(dbl.bait.pos), String.Format("takes %d; the bait %s", ph.decoyTakes, dbl.bait ? PStr(dbl.bait.pos) : "none"));
+			SetT(mo, 0, -128 - 5856, 1784 - 2112, 0);
+			Info("T set by the script: the double out of the level west of the forecourt");
+			Next();
+		}
+		if (Op() && Stand(mo, 70)) Next();
+		if (Op())
+		{
+			Check("decoy_outOfTheLevelTakesNobody", ph.decoyTakes == 0 && dbl.bait && !level.IsPointInLevel(dbl.bait.pos), String.Format("takes %d; the bait %s", ph.decoyTakes, dbl.bait ? PStr(dbl.bait.pos) : "none"));
+			SetT(mo, 0, 960 - 5856, 1400 - 2112, 0);
+			Info("T set by the script: the double in the forecourt, in front of its residents");
+			Next();
+		}
+		if (Op() && (ph.decoyTakes > 0 || opT >= 140))
+		{
+			Check("decoy_inTheForecourtTaken", ph.decoyTakes > 0 && level.IsPointInLevel(dbl.bait.pos), String.Format("first take after %d tics", opT));
+			Check("decoy_wordsAtTheFirst", ph.decoyWords == 1 && h.said == WORDS, String.Format("said \"%s\"", h.said));
+			Next();
+		}
+		if (Op() && Stand(mo, 70)) Next();
+		// a desk puts the double back on the player: every one after the bait is after him
+		if (Op()) { baitN0 = OnBait(); handed0 = ph.decoyHandedBack; Next(); }
+		if (Op() && DeskAt(mo, "desk1_resets", 1)) Next();
+		if (Op())
+		{
+			// (as many as were after the bait when the desk was reached: one may take it, or leave it for another
+			// monster that hurt it, in the tics before)
+			Check("decoy_aDeskHandsThemBack", baitN0 > 0 && ph.decoyHandedBack - handed0 >= 1 && OnBait() == 0 && !dbl.bait,
+				String.Format("%d after the bait 3 tics before the desk, %d handed back; after the bait now %d", baitN0, ph.decoyHandedBack - handed0, OnBait()));
+			Next();
+		}
+		// the covered way going north: the double 784 ahead, in the lobby
+		if (Op() && Through(mo, "coveredWay_north", 3301, 2, 1, 150)) Next();
+		if (Op())
+		{
+			Check("coveredWay_theDoubleInTheLobby", Inside(dbl.pos, 640, 2560, 1408, 3200) && TIs(0, 0, 784, 0), String.Format("player %s, double %s", PStr(mo.pos), PStr(dbl.pos)));
+			Next();
+		}
+		if (Op() && Stand(mo, 140)) Next();
+		if (Op())
+		{
+			Check("decoy_aLobbyResidentTakesTheBaitBeforeThePlayer", FirstCount(1, 2) >= 1,
+				String.Format("lobby residents first after the bait %d, after the player %d, after something else %d, asleep still %d", FirstCount(1, 2), FirstCount(1, 1), FirstCount(1, 3), FirstCount(1, 0)));
+			Next();
+		}
+		if (Op() && DeskAt(mo, "desk2_resets", 2)) Next();
+		// (the link hall's own residents go: they stand in the way of the laps, and the pump is about the lane's)
+		if (Op())
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			int n = 0;
+			while (a = Actor(it.Next())) if (a.bIsMonster && Inside(a.pos, 3072, 3200, 3584, 3392)) { a.ClearCounters(); a.Destroy(); n++; }
+			Info(String.Format("the link hall's %d residents taken away", n));
+			Next();
+		}
+		// the pump: five laps of the link hall, the double down the sealed gallery past the lane's windows
+		if (Op() && TakeDoor(mo, h.LabLeaf(8, 0))) Next();
+		if (Op() && Stand(mo, 6)) Next();
+		if (Op() && HangIn(mo, "tealHungIn105", 105)) Next();
+		if (Op() && TakeDoor(mo, h.LabLeaf(8, 1))) Next();
+		if (Op() && HangIn(mo, "tealHungIn106", 106)) Next();
+		if (Op() && DeskAt(mo, "desk3_resetsBeforeThePump", 3)) Next();
+		if (Op()) { PoseF(mo, 3328, 3296, 0); Info(String.Format("lane residents before the pump: after the bait %d, the player %d", FirstCount(2, 2), FirstCount(2, 1))); Next(); }
+		if (Op() && Laps(mo, "pump_fiveLaps", 5, 3328, 3296, 0, 2720, 0, 0)) Next();
+		if (Op() && Stand(mo, 70)) Next();
+		if (Op())
+		{
+			Check("decoy_aLaneResidentTakesTheBaitThroughItsWindows", FirstCount(2, 2) >= 1,
+				String.Format("lane residents first after the bait %d, after the player %d, after something else %d, asleep still %d", FirstCount(2, 2), FirstCount(2, 1), FirstCount(2, 3), FirstCount(2, 0)));
+			Check("decoy_wordsOnceInAll", ph.decoyWords == 1, String.Format("%d times", ph.decoyWords));
+			Console.Printf("AJARTEST info decoyTakes=%d decoyBacks=%d decoyHandedBack=%d", ph.decoyTakes, ph.decoyBacks, ph.decoyHandedBack);
+			Next();
+		}
+	}
+
+	// --- MODE=7: views of round the corner (tools/smoke_MAP19_7.cfg shoots at 78 + 80 n) ---------------------
+	PassCam cam;
+	void CamAt(Actor mo, double x, double y, double z, double ang, double pitch = 0)
+	{
+		if (!cam) cam = PassCam(Actor.Spawn("PassCam", (x, y, z)));
+		cam.SetOrigin((x, y, z), false);
+		cam.angle = ang;
+		cam.pitch = pitch;
+		mo.player.camera = cam;
+	}
+	// (posed from the view's tic 10 on: the screenshot comes some tics before the view's end)
+	void LookC(Actor mo, int st, double x, double y, double ang, double pitch = 0)
+	{
+		if (st >= 10) { PoseF(mo, x, y, ang); mo.pitch = pitch; }
+	}
+	void CornerViews(Actor mo)
+	{
+		int i = (tic - 3) / 80, st = (tic - 3) % 80;
+		if (st == 0) { mo.player.camera = mo; dbl.Reset(); dbl.Posed(mo); Console.Printf("AJARTEST view=%d t=%d", i, tic); }
+		if (st == 79) Info(String.Format("view %d: player %s, double %s, %s; %s", i, PStr(mo.pos), PStr(dbl.pos), TStr(), Lines()));
+		if (Reg(10)) Reg(10).held = 0;          // (the double on the plate in a view is not to sign it)
+		switch (i)
+		{
+		case 0:     // the link hall: frame 125 in its pier on its sill, the plaque beside it
+			LookC(mo, st, 3328, 3376, 270, 6);
+			break;
+		case 1:     // ... and close: the sill a step up from the hall's floor
+			LookC(mo, st, 3344, 3290, 260, 18);
+			break;
+		case 2:     // after four laps and the turn: the double at the corner, seen from the lane through its new window
+			if (st >= 10) { PoseF(mo, 3328, 3296, 0); SetT(mo, 270, 2560, 6624, -8); CamAt(mo, 5856, 3560, 0, 270); }
+			break;
+		case 3:     // ... one lap on: the double in the branch, seen from the sealed gallery's corner
+			if (st >= 10) { PoseF(mo, 3328, 3296, 0); SetT(mo, 270, 2560, 6080, -8); CamAt(mo, 5856, 3360, 64, 270, 4); }
+			break;
+		case 4:     // the answer: the double on the plate, seen from Room 13 (the glass, the branch beyond)
+			if (st >= 10) { PoseF(mo, H10X, H10Y, 0); SetT(mo, 270, 2560, 5536, -8); CamAt(mo, 5856, 1920, 56, 90, 4); }
+			break;
+		case 5:     // Room 13 from its door: the plate and its lamp, the stand and the megasphere, the cabinet
+			LookC(mo, st, 5784, 2112, 20, 6);
+			break;
+		case 6:     // the garden: the dais, its steps, the door, the window and the plaque, from the lawn
+			LookC(mo, st, 5240, 2000, 0, 0);
+			break;
+		case 7:     // from the dais through the window into Room 13
+			LookC(mo, st, 5660, 1928, 0, 4);
+			break;
+		case 8:     // the hall with no size: the new cabinet by the east face's doorway
+			LookC(mo, st, 2520, 4260, 40, 6);
+			break;
+		case 9:     // the garden: the new bed on the lawn west of the dais, the hedge south of it
+			LookC(mo, st, 5200, 1790, 20, 6);
+			break;
+		}
+		if (tic == 3 + 80 * 10) { mo.player.camera = mo; Console.Printf("AJARTEST viewsDone=1"); }
 	}
 }

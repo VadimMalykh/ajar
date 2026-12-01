@@ -30312,3 +30312,143 @@ game's `AjarSense` then has it: it is not after the player or its lure, so it is
 one species over the bait; the player dying with monsters on the bait; MAP19 with the decoy on;
 `NONSHOOTABLE` instead of `NOBLOCKMAP`; a turn through a hung door other than the Pair (the lab's GREEN by 103
 is the earlier test).
+
+## MAP19: round the corner, Room 13 and the decoy (built 2026-12-02)
+
+What "MAP19: round the corner, Room 13 and the decoy, as decided" asked for, built (`tools/map_paper.py`,
+`src/zscript/map19.zs`, `pass.zs`, `ajar.zs`), with **one departure from it, in the heights**, and the plate 64
+north of where it was drawn. Both were decided on 2026-12-02 by the session on Fable after the searches below.
+
+### The departure: frame 125 a step up, Room 13 a step down, register 10 within 4
+
+- **As decided it could not be built.** Register 10 as drawn (125, the branch, Room 13 and the plate at the
+  link hall's 64, the plate taken within 16) had 14 answers of one crossing (3 of them on the grand stair) and one by
+  accident (BLUE in 104, standing on the dais). Moving the plate did not help. The search tried 115 places (16
+  apart, x 5856 +-32, y 2208 +-176) and sorted every answer left as "in a way" (a stair, a doorway, a passage 256
+  wide or less, an open middle) or "blockable" (by a wall or furniture, where a bed or a desk can take it). **No
+  place had no answer in a way**, in the slope model or the real-steps one. The fewest was 7, at (5856, 2320), and
+  every place had at least one on the grand stair. The other orders do no better, counted as the fewest answers in a
+  way at their best place:
+
+  | order | in a way |
+  |---|---|
+  | (3, 2) | 4 |
+  | (4, 1) | 3 |
+  | (4, 3) | 3 |
+  | (5, 2) | 7 |
+  | tolerance 8 | 7, or 5 by real steps |
+
+  The cause: every floor here is on the 16 grid and every frame at a multiple of 64 (102 at 23 aside), so a plate at
+  a frame's height is within 16 of some floor from almost any crossing.
+- **Built instead:**
+  - **Frame 125** stands on a sill 8 over the hall's floor (`F125_Z` 72).
+  - **The branch, Room 13, its plate, its door's threshold and the garden's dais** are 8 under it (`R13_Z` 56). The
+    sealed gallery stays at 64.
+  - **The turn is the one crossing that changes height by 8**, and **register 10 takes the double within 4**
+    (`REG_TOL`, `AjarPaper.ROOM13_TOL`, `AjarPassRegister.Tolerance(n)`; the build checks the two agree). The others
+    keep 16.
+  - In through 106 and out of 125, the player stands on the sill with the double level in the gallery (64). Stepped
+    down onto the hall's floor, the double is at 56. For its first 96 after the turn it walks sunk 8 into the
+    gallery's floor (it is paper), and then it walks down the branch on its floor.
+- **What the heights are now.**
+  - Frames: 123 at -256, 107 at -128, eleven at 0, 102 at 23, 101 105 106 at 64, **125 at 72**, 103 and 122 at
+    256. Far sides at 0 and 128.
+  - No floor of the level is within 4 of 56 + 64j but Room 13's, the branch's and the dais's. The ROOM 13 plaque's
+    niche is also at 56, but it is 8 deep and nobody stands in it.
+- **The search again** (125 at 72, the plate at 56, tolerance 4, real steps): **25 of the 115 places pass**
+  (dy +64..+128, every dx), and none of them has an answer by accident. Every one of them has one blockable answer:
+  a Pair in 107 and 125, into 107, standing in the hall with no size by its north-east corner. The places that fail:
+
+  | dy | answers in a way | where |
+  |---|---|---|
+  | +32, +48 | 1 | the hall with no size, by the east face's doorway |
+  | -176 to +16 | 3 | the same doorway, and BLUE in 104 on the dais (both as one crossing and by accident) |
+  | +144 to +176 | 1 | the upper corridor (256 wide) |
+
+  **Chosen: (5856, 2272), with H = (3264, 3296)**, 64 west of the hall's middle. It is the nearest passing place to
+  (5856, 2208). The other way round (125 at 56, the branch at 72) was not needed.
+- **The real-steps model is now the measure's** (`standable`: each flight as `stairs` builds it, the player on the
+  highest floor under his 32). At the final heights it finds the same 180 (register, crossing, area) answers as the
+  slope model. It hid nothing for registers 1 to 9.
+
+### What frame 125 cost, taken as the rule says (furniture, 64 or more left round each)
+
+- **Register 5**, a Pair in 107 and 125, into 107, standing in office 1: a cabinet in its north-east corner
+  (`OF1_CAB`, 80 from its desk).
+- **Register 5**, a Pair in 110 and 109, into 110, standing in Room 13: a cabinet in the room's south-east corner
+  (`R13_CAB`). The megasphere's stand moved north to make room: (5968, 2096)..(6032, 2160), 64 from the cabinet and
+  48 from the plate.
+- **Register 5**, a Pair in 125 and 108, into 125: a bed across the garden's south hedge, (3600, 288)..(3696, 416).
+- **Register 5**, a Pair in 125 and 110, into 125, on the lawn west of the dais: a bed, (5424, 1840)..(5520, 1936).
+  The dais's steps are now only in front of the door (y 2016..2176); south of them the dais's face is a wall. With
+  steps all along, that lawn was the way up, and the answer was in a way.
+- **Register 10**, a Pair in 107 and 125, into 107, standing in the hall with no size: a cabinet in its north-east
+  corner (`NS_CAB`), 64 from the east face's doorway.
+- **The link hall's three residents** (the third frame and its pier left the placer room for two) are set by hand at
+  `COMPANY_AT`, 20 apart instead of 40.
+
+### The rest, as decided
+
+- **The measure now reads:**
+  - register 10: 0 answers of one crossing at its 4 (14 at 16);
+  - accidental answers: none for any register;
+  - (4, 2) puts the double on the plate with the player on H, and (4, 1), (4, 3), (3, 2) and (5, 2) from nowhere;
+  - register 5 still has no answer of one crossing.
+- **The screen's lines**, from the generator's numbers and as the game reads them:
+  - at four laps (register 5 signed), facing east: "REGISTER 10: 352 ahead of it, 1024 right, 8 down". The text as
+    decided had 1088 and no height word: the plate is 8 under the double before the turn;
+  - on the sill just out of 125: "... 69 ahead of it, 1024 right, 8 down";
+  - after the turn, on the hall's middle facing east: "REGISTER 10: 1024 ahead of it, 0 left, level";
+  - on H: "REGISTER 10: 0 ahead of it, 0 left, level".
+- **Room 13** is (5760, 1856)..(6080, 2368), floor 56. It holds:
+  - the plate at (5856, 2272), 32 from the glass and the west wall;
+  - the megasphere on the stand (a secret sector);
+  - two cells;
+  - tall glass where the branch comes in;
+  - its steel door (tag 1910) through the garden's east wall at y 2080..2144, from the dais;
+  - a window at y 1872..1984;
+  - the plaque "ROOM 13" between the two;
+  - "REGISTER 10 ROOM 13" on the link hall's south wall at x 3424..3552, 32 clear of the pier so that it is seen
+    whole.
+  The plaque pictures are `AJIZ` (`OWN_SIGNS`): with MAP11's `SIGNS` they would have renumbered MAP21's.
+- **Company, cause 60:** two revenants and four imps in the garden's north-east. Cause 60 was MAP20's (its water)
+  already, and there is no free number in the 50 + n scheme, so `ajar.zs` reads 60 on MAP19 as register 10's.
+- **The decoy** is on for the whole of MAP19: `AjarPaper.DECOY`, 1 for on and 0 for off. ZScript has no bool
+  constants.
+- **BEFORE** has 10 for registers 3 to 7. **STAGE_AREAS** puts the dais in stage 5, and **APART** lists Room 13.
+
+### Tests
+
+| mode | what it covers |
+|---|---|
+| 1 to 4 | as before; MODE 1 also prints the decoy's counts |
+| 3 | the secrets are 2 of 3 now; Room 13's is MODE 5's |
+| 5 | round the corner (`tools/smoke_MAP19_5.cfg`) |
+| 6 | the decoy in the level (`tools/smoke_MAP19_6.cfg`) |
+| 7 | 10 views of round the corner (`tools/smoke_MAP19_7.cfg`) |
+
+- **MODE 5:**
+  - register 5 by its own five laps;
+  - the four sweeps of the hall at (4, 1), (4, 3), (3, 2) and (5, 2): 0 places each. At (4, 2): 269 places;
+  - T exact at four laps, through the turn (270, 2560, 6624, -8) and after two laps (270, 2560, 5536, -8);
+  - the leaf to 125 and back with T kept;
+  - the double at 64 on the sill and 56 off it;
+  - both lines;
+  - the double in the branch on every tic of the laps, at 56;
+  - not signed from the sill (8 over);
+  - signed from H, the message, the door;
+  - the walk in from the garden, up the steps and through the door;
+  - the megasphere and the secret;
+  - the glass;
+  - the company: 3 of 6 came in the run; the rest wait to be seen.
+- **MODE 6** (god mode, not NOTARGET; every monster left in):
+  - the double in the forecourt's west wall and out of the level west of it: no take. In the forecourt: taken;
+  - the words once;
+  - a desk hands every taker back;
+  - the covered way: lobby residents take the bait before they see the player;
+  - the pump: lane residents take it through the windows. The link hall's own three are taken away for it, since
+    they stood in the way of the laps.
+
+### Still open
+
+- Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
