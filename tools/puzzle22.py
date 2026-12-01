@@ -80,8 +80,7 @@ The second version of the peace (2026-12-01; PLAN.md, "MAP22: the second
 version of the peace"): the depot's bus gate, a long cause (causes "gate",
 set in depotT; walks sqT-depotT and sqN-depotN while it is up). The
 first-aid posts are outside the door puzzle. With the gate: 10 door actions
-(12 without it), 1212387 states, 0 stuck, nothing lost (about 12 minutes on a
-busy machine). The shortest walk uses the gate once (the depot then on foot,
+(12 without it), 1212387 states, 0 stuck, nothing lost. The shortest walk uses the gate once (the depot then on foot,
 after YELLOW has been swapped out of 122); the walk of 12 without it is still
 a walk.
 """
