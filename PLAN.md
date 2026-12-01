@@ -25755,7 +25755,8 @@ shorter; they are other ways of the same step, left in.
 **Fights and supplies.** 229 tenants placed (skill 3), 26 ambushers on the three keys (AjarAmbush cause 67, tid
 951: a tenant of the region they come in, in limbo at once if it is not taken; the blue card 6, the yellow card 4,
 the red skull 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger"; it was 13, the red skull
-3): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
+3; since 2026-12-01 the yellow card 12 in three waves, 34 in all, "MAP25: the yellow card's ambush, a pincer in the
+gallery"): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
 revenants, hell knights, a mancubus, an arachnotron, a baron in H). Doom's weapons in the wings (chaingun W1, super
 shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled to twice its tenants' hit points
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
@@ -26205,7 +26206,9 @@ and carried over by its origin alone.
   in U3's office: thingcheck SAME SPOT), and U3's office is 392 deep for it. The budget is the same as before
   (puzzle25's x1.6 by region: the least x2.83, 2.27, 2.06, 2.06 by skill; monsters 125, 187, 242, 242). (Since
   2026-11-29 the blue card's and the yellow card's still do; the red skull's waves stand in parts of E1 and the
-  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger".)
+  monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger". Since 2026-12-01 only the blue card's
+  do: the yellow card's stand in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow card's ambush,
+  a pincer in the gallery".)
 - W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
 - The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
   facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
@@ -26799,7 +26802,9 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
 
 - `AMBUSHES` says waves: key -> (region, [(kind, count, after, where, skill)]). `where` None is the old fill (the
   region's rooms row by row, 56 off every tenant and supply): the blue card's (6 imps and sergeants) and the yellow
-  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay. `where` is one of `WHERE`:
+  card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay (since 2026-12-01 the
+  yellow card's are 12 in three waves, in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow
+  card's ambush, a pincer in the gallery"). `where` is one of `WHERE`:
   "ring" round the key (`RING` 96..160), "west" the room's west half, "corners" its corners by distance from the key,
   "far" the furthest corner. `Level.ambush_spots` lays such waves for the region's first room in the region's turn,
   after its tenants and before its supplies: each spot on the 16s, 48 in from the walls, clear (72) of `avoid` and of
@@ -26822,13 +26827,15 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
 **Monsters by skill** (the build's line, with the key ambushes): before 125, 187, 242, 242; now 131, 197, 255, 255.
 The red skull's: before 2, 2, 3, 3 (skill 1: the hell knight and an imp); now 8, 12, 16, 16 (skill 1: a hell
 knight, 2 imps, a chaingunner, 2 demons, a revenant, a cacodemon; skill 2 as 1 and an imp, a chaingunner, a
-revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before.
+revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before (since 2026-12-01
+the yellow card's 6, 9, 12, 12, "MAP25: the yellow card's ambush, a pincer in the gallery").
 
 **Seen in the walkthrough** (MAP25 MODE=1, TIMEOUT=900, skill 3; ajar_autotest prints each ambusher as it comes and
 takes it away): the player at the skull by t=1820; between t=1820 and 1890 the 2 hell knights and 4 imps, between
 1890 and 1960 the 2 chaingunners and 3 demons, between 1995 and 2030 the 2 revenants and 2 cacodemons, between 2100
 and 2135 the baron: 16, in the waves' order, about 2, 5 and 8 s apart. The blue card's 6 and the yellow card's 4
-came as before. No test counts the ambushers; map25.zs is unchanged.
+came as before. No test counts the ambushers; map25.zs is unchanged. (Since 2026-12-01 the yellow card's are 12 in
+three waves: "MAP25: the yellow card's ambush, a pincer in the gallery".)
 
 **Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ra.pk3`): the build ends `built`; puzzle25's check
 unchanged (its module untouched); the budget line as before ("the least ammunition to hit points, skill 1 x2.83,
@@ -30041,3 +30048,108 @@ map16-plain-door, map22-now-music and map34-past-reads, and after the two change
 - Picking up from the depot's and the other stop's post by real movement (shown at the stop's post; the other two by
   their causes and counts only).
 - The level's own walk (MODE 1) does not use the gate or the posts.
+
+## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
+
+Task `map25-yellow-ambush` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-12-01, playing MAP25 on skill 3: "map25, when I take yellow key - almost no ambush ... Should we have
+> something?"
+
+**What was wrong.** The yellow card lies in U3's gallery at (-96, -2100) (the gallery strip x -160..-32, 128 wide,
+centre line x -96; U3's part y -2488..-2012, U4's y -1996..-1520, the fire door DUc between them at y -2012). Its
+ambush was 2 spectres and 2 imps, all at once, laid by the old fill (`where` None) in U3's first room: U3's office
+(-496, -2448, -176, -2056), behind a 64 wide doorway in the gallery's west wall (y -2284..-2220). From the card almost
+nothing of it was seen.
+
+**What was built.** The corridor closes from both ends, the office is the only cover, and the last wave comes into
+the office too. 12 in three waves, in U3 and U4, each a tenant of the region it stands in (tid ADOPTED), each facing
+the card (to the nearest 45: those south of it 90, those north 270), each with its skill set (the lowest difficulty it
+is there on; they still take their turns in the count):
+
+| after | where | what | the spots as laid | from skill | region |
+|---|---|---|---|---|---|
+| 0 s | S: U3's gallery south of the office's doorway, in file | 2 demons | (-96, -2304), (-96, -2384) | 1, 2 | U3 |
+| 0 s | N: U4's gallery just past DUc, in file | 2 imps | (-96, -1936), (-96, -1872) | 1, 2 | U4 |
+| 2 s | N: U4's gallery further north, the hell knight in front | 1 hell knight, 2 chaingunners | HK (-96, -1808); CG (-96, -1696), (-96, -1616) | 1; 1, 3 | U4 |
+| 5 s | S: U3's gallery's south end | 1 revenant | (-96, -2432) | 2 | U3 |
+| 5 s | O: U3's office, its west half | 2 spectres | (-368, -2256) facing 45, (-384, -2176) facing 0 | 1, 3 | U3 |
+| 5 s | N: U4's gallery past DUc again | 2 imps | (-96, -1936), (-96, -1872) (the first two's) | 1, 3 | U4 |
+
+Against the targets as decided: the second demon is at -2384, not -2368 (two demons need 30 + 30 + 8 = 68 between
+them, the targets were 64 apart); the revenant at -2432, not -2440, and the chaingunners at -1696 and -1616, not
+-1700 and -1620 (on the 16s, the nearest). The spectres are spread over the office's west half as the red skull's
+"west" is, the nearest free spots to spread()'s two (-448, -2400) and (-384, -2252): the west half holds 5 tenants.
+AjarHandler.AmbushTick waits 20..45 tics and then 35 a second of `after`: about 0.6..1.3 s, 2.6..3.3 s and
+5.6..6.3 s after the card. An ambusher whose spot is still stood on (the 5 s imps, when the 0 s ones have not walked
+off; the revenant, when the second demon has not) waits until it is free.
+
+U4 is always taken when the card is: the upper spine is one chain W3, DU1, U1, DUa, U2, DUb, U3, DUc, U4, DU2, the
+north stair, with no frame and no far side in it, and the player is up there only while W3 is not taken (W3's stair
+is a pit while it is: puzzle25's step 4). So U3 taken is U3 joined to the source through DUc and U4. Over every
+setting of step 4's 15 doors round W3 and the floor above, 1344 have W3 untaken and U3 taken, and U4 is taken in all
+of them (a scratch check on puzzle25.taken, not added to the build).
+
+- `AMBUSHES`: a wave's `where` may now be a FILE, `(FILE, region, targets)`: in file in that region's room the
+  targets are in, its ambushers in order on the nearest spots to the targets (within 32, asserted). The yellow card's
+  four places are `U3_SOUTH`, `U3_END`, `U4_DUC` and `U4_NORTH`; the office wave is "west" (U3's first room is its
+  office). `stands_in(region, where)` is the region a wave stands in: a file's own, else the key's.
+- `Level.tenants()`: in each region's turn, first the files that stand in it (`ambush_spots`), then its tenants,
+  which keep clear of them as of each other (the files stand on the gallery's centre line, where spread() put
+  tenants), then the waves in parts of its first room (WHERE, as the red skull's), then its supplies, AMBUSH_CLEAR
+  off every ambusher. A region's hit points count every ambusher that stands in it (U4's in U4's turn, so its
+  supplies are filled for them). The ambushers are laid in the waves' order, each `region_of` the region it stands
+  in.
+- `Level.ambush_spots` takes the region's boxes and its waves with their index; a file's candidates come from the
+  room its targets are in, on the 16s (the grid is now aligned to the 16s: U3's and U4's gallery boxes are not;
+  E1's and U3's office are, so the red skull's spots are as before). A file's spot keeps clear of its own wave and of
+  the tenants only, not of other waves (a place filled again later); the waves in parts of a first room keep clear of
+  every spot before them, as before.
+- `tools/thingcheck.py`: an ambusher is no longer checked against an ambusher of another wave (another cause,
+  argument or `after`): the later waits for its place, as it already was not checked against placed monsters. Two
+  of one wave are checked as before. (Without this the 5 s imps on the 0 s imps' spots were SAME SPOT and STUCK,
+  and the revenant STUCK with the second demon: 5 problems.)
+- The count of ambushers goes from 4 to 12 for the yellow card, 8 more, a multiple of four: the red skull's
+  ambushers and the machine hall's fight, laid after, are thinned as before (checked: every thing outside U3 and U4
+  the same, skills too).
+
+**Monsters by skill** (the build's line, with the key ambushes): before 140, 212, 275, 275; now 144, 218, 283, 283.
+The yellow card's: before 2, 3, 4, 4; now 6, 9, 12, 12. The blue card's and the red skull's as before.
+
+**The budget.** The least ratio by region as before: skill 1 x2.83, skill 2 x2.27, skill 3 x2.06, skill 4 x2.06. U3's
+hit points (skill 3) 1400 to 1880, its own ratio x4.18, 3.28, 2.93, 2.93 to x3.83, 2.37, 2.18, 2.18; U4's 380 to
+1260, x7.89, 5.00, 4.21, 4.21 to x4.89, 4.11, 3.57, 3.57.
+
+**What moved in U3 and U4.**
+- U3's tenants: the 2 spectres, the hell knight and an imp in the office kept their spots; the two imps that stood on
+  the gallery's centre line, (-96, -2424) and (-96, -2325), are now in the office at (-304, -2384) and (-432, -2318).
+  Its supplies, 8 to 10: a box of shells (-304, -2318), a box of rockets (-304, -2252), a cell pack (-240, -2252),
+  medikits (-304, -2186), (-240, -2186), (-304, -2120), stimpacks (-96, -2226) (in the gallery, between the demons
+  and the card), (-224, -2112), (-224, -2320), (-368, -2112). They were the same three ammunition at (-304, -2384),
+  (-432, -2318), (-304, -2318), 2 medikits and 3 stimpacks.
+- U4's tenants: all six now in the office (2 imps and a chaingunner stood on the gallery's centre line): imps (-368,
+  -1824), (-240, -1824) as before, (-304, -1824), (-400, -1760); chaingunners (-336, -1760), (-272, -1760). Its
+  supplies, 2 to 8: a box of shells (-272, -1792) as before, a box of rockets (-336, -1792), a cell pack (-432,
+  -1728), medikits (-368, -1728), (-272, -1728), stimpacks (-432, -1696), (-368, -1696), (-304, -1696). It had the box
+  of shells and a medikit.
+- The look: one of Doom's decor things in U3's office moved, (-216, -2096) to (-456, -2096).
+- The yellow card's old four in the office, (-240, -2320), (-368, -2192), (-240, -2192), (-448, -2128), are gone.
+
+**Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ya.pk3`, ends `built`):
+- puzzle25's check lines unchanged (every MEASURE line of MAP25 the same as main's but the monsters line and the
+  things count). MAP25 2161 sectors, 850 things (681 without the look; 834 and 665 before).
+- Every thing of MAP25 outside U3 and U4 (kind, place, angle, args, tid, skill, in order) the same as main's, with the
+  look and without (AJAR_LOOK25=0): 803 and 636 things. The blue card's and the red skull's ambushers among them.
+- mapcheck (look on and AJAR_LOOK25=0) 0 problems (the SLOT note); thingcheck 0 problems both; itemcheck 0 problems.
+- MAP25 MODE=1 (TIMEOUT=900, skill 3): `openDoorDone=1 checks=73 failed=0`, `levelExited=1`. The yellow card taken
+  at about t=1258; by t=1295 the 2 demons and 2 imps, between 1330 and 1365 the hell knight and the 2 chaingunners,
+  between 1435 and 1505 the 2 imps, the 2 spectres and the revenant: 12, about 1, 3 and 6 s after the card. The blue
+  card's 6 and the red skull's 16 came as before, and the machine hall's fight (cause 68). MODE=2 `checks=23
+  failed=0`, MODE=3 `checks=20 failed=0`, MODE=4 `checks=16 failed=0`. No test counts the ambushers; map25.zs and
+  puzzle25 are unchanged.
+- A look: `tools/smoke_MAP25_0.cfg` (`PK3=build/ya.pk3 MAP=MAP25 MODE=0 tools/smoke.sh <out>`): no test, the ambushers left in, god mode; the level as it starts (every fire door open but
+  D1: U3 and U4 taken, as at step 4), the player warped onto the card and given it (a warp picks nothing up), six
+  shots, north and south by turns, at about 1.1, 1.9, 2.7, 3.4, 5.7 and 6.4 s after the card. Seen: at 1.1 s north
+  nothing yet; at 1.9 and 2.7 s south a demon coming up the gallery past the stimpack; at 3.4 s north an imp at the
+  card, the hell knight and a chaingunner behind it in U4; at 5.7 s north imps in the gallery; at 6.4 s south a demon
+  at the card, the second demon and the revenant behind.
