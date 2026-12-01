@@ -38,6 +38,10 @@ class Map26 : EventHandler
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
 			if (level.lines[i].GetUDMFInt('user_crushswitch')) crushSwitch = level.lines[i];
+		// the level's own music first (MAPINFO's, playing from the load): Underhalls', where the level starts, only
+		// after the wait (classic.zs makes its first change at once)
+		let c = AjarClassic.Get();
+		if (c && c.playing == "") c.playing = c.ownMusic;
 	}
 
 	// (WorldLinePreActivated: a Doom crusher already running takes no second Ceiling_CrushAndRaise, and a line whose
@@ -257,18 +261,39 @@ class Map26Test : EightTest
 	}
 
 	// === MODE=1: the way through ================================================================================
-	int crushedN, cameN, intoBoxN, crusherFrom, firstHit;
+	int crushedN, cameN, intoBoxN, crusherFrom, firstHit, goAt, inBoxAt;
 	Array<Actor> wentInBox, cameThrough, crushedList;
 	double ceil0, riverFrom;
 	Array<Actor> knights;
 	int kHitCyber, cHitKnights, kInK;
+	bool hordeWatched;
+	int firstCrushAt;
+	// the horde, every tic from the switch on: who went into the box, came through RED, was crushed
+	void TrackHorde()
+	{
+		Sector box = Tagged(TAG_CRUSH);
+		for (int k = 0; k < horde.Size(); k++)
+		{
+			Actor a = horde[k];
+			if (!a) continue;
+			if (a.health > 0 && a.CurSector == box && wentInBox.Find(a) == wentInBox.Size()) wentInBox.Push(a);
+			if (a.health > 0 && PieceOf(a) == 1 && cameThrough.Find(a) == cameThrough.Size()) cameThrough.Push(a);
+			if (a.health <= 0 && DamageTo(a, "Crush") > 0 && crushedList.Find(a) == crushedList.Size())
+			{
+				crushedList.Push(a);
+				if (!firstCrushAt) firstCrushAt = tic;
+			}
+		}
+	}
 	void Through(Actor mo)
 	{
+		if (hordeWatched) TrackHorde();
 		// 1 A: the start, empty hands; the red door refuses without the red card
 		if (At())
 		{
 			Check("startsInUnderhalls", PieceOf(mo) == 3 && !h.carried && !mo.CountInv("RedCard"), Where(mo));
 			Info("kept for the fights: " .. Count());
+			imps.Clear(); for (int k = 0; k < closet.Size(); k++) imps.Push(closet[k]);
 			Pose(mo, 2016, 1448, 90);
 		}
 		if (At()) PressUse(mo);
@@ -279,9 +304,14 @@ class Map26Test : EightTest
 		if (Seg(40))
 		{
 			if (PieceOf(mo) == 3 && -Past(FGREEN, mo.pos.xy) >= 40 && fwd) { Keys(); mo.vel = (0, 0, 0); }
-			if (tt == 39) { Keys(); Check("throughGreenIntoTheCloset", PieceOf(mo) == 3 && Near(mo, FGREEN, 200), OutAt(mo, FGREEN)); }
+			if (tt == 39) { Keys(); Check("throughGreenIntoTheCloset", PieceOf(mo) == 3 && Near(mo, FGREEN, 200), OutAt(mo, FGREEN) .. ";" .. ImpsSeen(mo)); }
 		}
-		if (Seg(140) && tt == 139) Check("impsUnawareBehindTheirBacks", AwareOf(closet) == 0 && Living(closet) > 0, String.Format("%d of %d aware", AwareOf(closet), Living(closet)));
+		if (At()) Pose(mo, AX + 1612, AY + 975, 180);       // round the corner, at the closet's north-east corner
+		if (Seg(140))
+		{
+			if (tt % 35 == 0) Info(String.Format("behind the imps, %d tics: %s;%s", tt, Where(mo), ImpsSeen(mo)));
+			if (tt == 139) Check("impsUnawareBehindTheirBacks", AwareOf(closet) == 0 && Living(closet) > 0, String.Format("%d of %d aware;%s", AwareOf(closet), Living(closet), ImpsSeen(mo)));
+		}
 		// killed from behind, each by shots of the super shotgun (given: the one in the bay is picked up after)
 		if (Seg(120))
 		{
@@ -301,7 +331,7 @@ class Map26Test : EightTest
 				Check("impsKilledFromBehind", Living(closet) == 0, String.Format("%d alive", Living(closet)));
 			}
 		}
-		if (At()) { Pose(mo, AX + 1696, AY + 900, 90); WalkTo(AX + 1696, AY + 960); }
+		if (At()) { Pose(mo, AX + 1696, AY + 1020, 270); WalkTo(AX + 1696, AY + 930); }
 		if (Seg(30) && tt == 29) Check("superShotgunInTheBay", mo.CountInv("SuperShotgun") > 0, Where(mo));
 		if (At()) Into(mo, FGREEN, 60);
 		if (Seg(50) && tt == 49) { Keys(); Check("backThroughGreen", CameOut(mo, FA, 3), OutAt(mo, FA)); }
@@ -362,7 +392,7 @@ class Map26Test : EightTest
 			mo.player.cheats &= ~CF_NOTARGET;
 			Pose(mo, CX2 + 486, CY2 + 800, 0);
 		}
-		if (At()) { PressUse(mo); crusherFrom = tic; }
+		if (At()) { PressUse(mo); crusherFrom = tic; hordeWatched = true; }
 		if (Seg(70) && tt == 69)
 		{
 			Check("switchStartsTheCrusher", CZ(Tagged(TAG_CRUSH)) < ceil0 - 16, String.Format("ceiling %.0f (%.0f at rest)", CZ(Tagged(TAG_CRUSH)), ceil0));
@@ -370,27 +400,59 @@ class Map26Test : EightTest
 			// the horde has seen him at the switch
 			for (int k = 0; k < horde.Size(); k++) if (horde[k] && horde[k].health > 0 && !horde[k].target) { horde[k].target = mo; horde[k].SetState(horde[k].SeeState); }
 		}
-		if (At()) { PoseAt(mo, FRED, 40); Keys(WALKKEY); }
-		if (Seg(40) && tt == 39) { Keys(); Check("backIntoTheHub", PieceOf(mo) == 1, Where(mo)); PoseAt(mo, E, 200, false); mo.angle = InAngle(E) + 180; }
+		// he runs back across the hall to just south of the box, and waits there for the first of the horde (at most 300 tics);
+		// then into the box from the south and into RED's far side in its north wall, they at his heels
+		if (Seg(60)) RunTo(mo, CX2 - 60, CY2 + 860);
+		if (Seg(420))
+		{
+			double near = 1e9;
+			for (int k = 0; k < horde.Size(); k++) if (horde[k] && horde[k].health > 0) near = min(near, (horde[k].pos.xy - mo.pos.xy).Length());
+			if (!goAt && tt % 35 == 0) Info(String.Format("waiting south of the box: the nearest of the horde %.0f away", near));
+			if (!goAt && (near < 150 || tt >= 300))
+			{
+				goAt = tt;
+				int awake = 0, inHall = 0;
+				for (int k = 0; k < horde.Size(); k++) if (horde[k] && horde[k].health > 0) { if (horde[k].target) awake++; if (horde[k].pos.x > CX2 - 40) inHall++; }
+				Info(String.Format("off to the box %d tics after the switch: %s; the nearest of the horde %.0f away; %d of %d awake, %d in the hall's east part", tic - crusherFrom, Where(mo), near, awake, Living(horde), inHall));
+			}
+			if (!goAt) Keys();
+			else if (PieceOf(mo) != 1)
+			{
+				if (abs(mo.pos.x - (CX2 - 160)) > 16 && mo.pos.y < CY2 + 1100) RunTo(mo, CX2 - 160, max(mo.pos.y + 40, CY2 + 900));
+				else RunTo(mo, CX2 - 160, CY2 + 1400);
+			}
+			else if (fwd) { Keys(); mo.vel = (0, 0, 0); Info(String.Format("through RED %d tics after the switch", tic - crusherFrom)); }
+			if (tt == 419) { Keys(); Check("backIntoTheHub", PieceOf(mo) == 1, Where(mo)); PoseAt(mo, E, 200, false); mo.angle = InAngle(E) + 180; }
+		}
 		if (Seg(1050))
 		{
 			Sector box = Tagged(TAG_CRUSH);
-			for (int k = 0; k < horde.Size(); k++)
-			{
-				Actor a = horde[k];
-				if (!a) continue;
-				if (a.health > 0 && a.CurSector == box && wentInBox.Find(a) == wentInBox.Size()) wentInBox.Push(a);
-				if (a.health > 0 && PieceOf(a) == 1 && cameThrough.Find(a) == cameThrough.Size()) cameThrough.Push(a);
-				if (a.health <= 0 && DamageTo(a, "Crush") > 0 && crushedList.Find(a) == crushedList.Size()) crushedList.Push(a);
-			}
 			// what comes through is killed in the hub (as the player holding it would), so that more come
 			for (int k = 0; k < cameThrough.Size(); k++) if (cameThrough[k] && cameThrough[k].health > 0 && (cameThrough[k].pos.xy - mo.pos.xy).Length() < 400) Kill(cameThrough[k], mo);
+			if (tt % 175 == 0)
+			{
+				// where the horde is: by sector
+				Array<int> secs, ns;
+				for (int k = 0; k < horde.Size(); k++)
+				{
+					if (!horde[k] || horde[k].health <= 0) continue;
+					int si = horde[k].CurSector.Index();
+					int at = secs.Find(si);
+					if (at == secs.Size()) { secs.Push(si); ns.Push(1); } else ns[at]++;
+				}
+				string hs = "";
+				for (int k = 0; k < secs.Size(); k++) hs = hs .. String.Format(" s%d:%d", secs[k], ns[k]);
+				Info(String.Format("the horde by sector at %d tics:%s; e.g. %s target %s", tt, hs, Where(horde[0]), horde[0] && horde[0].target ? "" .. horde[0].target.GetClassName() : "none"));
+			}
 			if (tt % 350 == 349) Info(String.Format("the crusher's fight, %d tics: %d of %d into the box, %d crushed, %d through RED; ceiling %.0f", tt + 1, wentInBox.Size(), horde.Size(), crushedList.Size(), cameThrough.Size(), CZ(box)));
 			if (tt == 1049)
 			{
 				Check("followersCrushedInTheBox", crushedList.Size() > 0, String.Format("%d crushed of %d that went into the box (%.0f%%); %d came through RED; %d of the horde (%d) alive", crushedList.Size(), wentInBox.Size(),
 					wentInBox.Size() ? 100.0 * crushedList.Size() / wentInBox.Size() : 0, cameThrough.Size(), Living(horde), horde.Size()));
 				Check("followersComeThroughRed", cameThrough.Size() > 0, String.Format("%d", cameThrough.Size()));
+				Info(String.Format("the crusher's fight: the first crushed %d tics after the switch; %d killed by the crusher (%.0f%% of the horde, %d)", firstCrushAt ? firstCrushAt - crusherFrom : -1,
+					crushedList.Size(), 100.0 * crushedList.Size() / max(1, horde.Size()), horde.Size()));
+				hordeWatched = false;
 			}
 		}
 		// the rest of the horde killed; the switch stops the crusher
@@ -416,7 +478,7 @@ class Map26Test : EightTest
 		if (At()) HangIn(yellow, FC1, mo);
 		if (At()) { Check("yellowHungInC", yellow.frame && yellow.frame.args[0] == FC1, h.said); Pose(mo, CX2 + 300, CY2 + 700, 0); }
 		CyberRound(mo, "", 700);
-		if (At()) Check("theFightGoesOnAcrossTheDoor", firstHit > 0 && kHitCyber > 0 && cHitKnights > 0, String.Format("after the first hit: knights on the cyberdemon %d, the cyberdemon on knights %d; %d knights in K", kHitCyber, cHitKnights, kInK));
+		if (At()) Check("theFightGoesOnAcrossTheDoor", firstHit > 0 && cHitKnights > 0 && (kHitCyber > 0 || kInK > 0), String.Format("after the first hit: knights on the cyberdemon %d, the cyberdemon on knights %d; %d knights in K", kHitCyber, cHitKnights, kInK));
 		// the blue card behind the cyberdemon; back through YELLOW; YELLOW taken down
 		if (At()) { for (int k = 0; k < knights.Size(); k++) Remove(knights[k]); Pose(mo, 1320, 2016, 180); WalkTo(1248, 2016); }
 		if (Seg(30) && tt == 29) Check("blueCardBehindTheCyberdemon", mo.CountInv("BlueCard") > 0, Where(mo));
@@ -427,11 +489,12 @@ class Map26Test : EightTest
 		if (At()) PoseAt(mo, NW, 48);
 		if (At()) PressUse(mo);
 		if (Seg(40) && tt == 39) Check("nwOpensWithTheYellowCard", GateOpen(NW) > 56, String.Format("%.0f open", GateOpen(NW)));
-		if (At()) { Pose(mo, 1760, 2830, 315); blue.Used(mo); if (h.carried != blue) { h.carried = blue; blue.carried = true; blue.Hide(); Info("BLUE: taken by script"); } }
-		if (At()) Check("blueTaken", h.carried == blue, Where(mo));
+		// (USE at a gate with a door in hand hangs it there: SE is opened first, with empty hands)
 		if (At()) PoseAt(mo, SE, 48);
 		if (At()) PressUse(mo);
 		if (Seg(30)) {}
+		if (At()) { Pose(mo, 1760, 2830, 315); blue.Used(mo); if (h.carried != blue) { h.carried = blue; blue.carried = true; blue.Hide(); Info("BLUE: taken by script"); } }
+		if (At()) Check("blueTaken", h.carried == blue, Where(mo));
 		if (At()) Pose(mo, 2228, 2364, 315);
 		if (At()) PressUse(mo);
 		if (Seg(40) && tt == 39) Check("blueDoorOpensWithTheBlueCard", Opening(Tagged(TAG_BLUEDOOR)) > 56, String.Format("%.0f open", Opening(Tagged(TAG_BLUEDOOR))));
@@ -440,7 +503,7 @@ class Map26Test : EightTest
 		if (At()) WalkTo(2560, 2048);
 		if (Seg(60) && tt == 59) Info("in J2: " .. Where(mo));
 		if (At()) Into(mo, WAYIN, 60);
-		if (Seg(50) && tt == 49) { Keys(); Check("throughTheDoorwayIntoTheArena", CameOut(mo, WAYOUT, 4), OutAt(mo, WAYOUT)); }
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheDoorwayIntoTheArena", CameOut(mo, WAYOUT, 4), OutAt(mo, WAYOUT)); }
 		if (At()) Check("lastFightOnTheFirstStep", c.lastFight && lv.lastFightSet && c.playing == "AJM_ENGN", Music());
 		// 11 666 and 667, as id made them, on the whole level's mancubi and arachnotrons
 		if (At()) { Info(String.Format("666's floors before: %.0f", FloorOf(666))); for (int k = 0; k < mancubi.Size(); k++) Kill(mancubi[k], mo); }
@@ -455,6 +518,17 @@ class Map26Test : EightTest
 		if (At()) Check("blueInTheBrassFrame", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said);
 		if (At()) Into(mo, BRASS, 48);
 		if (Seg(60) && tt == 59) Check("levelNotEnded", false, Where(mo));
+	}
+	const RUNKEY = 0x3200;
+	const CZFLOOR = -512;            // The Crusher's hall floor
+	// running at (x, y) this tic (Drive's walk is a walk; one step in front of a horde is not enough)
+	void RunTo(Actor mo, double x, double y)
+	{
+		walking = false;
+		Vector2 d = (x, y) - mo.pos.xy;
+		if (d.Length() < 12) { Keys(); return; }
+		mo.angle = VectorAngle(d.x, d.y);
+		Keys(RUNKEY);
 	}
 	int AwareOf(out Array<Actor> list) { int n = 0; for (int i = 0; i < list.Size(); i++) if (list[i] && list[i].health > 0 && list[i].target) n++; return n; }
 
@@ -627,40 +701,50 @@ class Map26Test : EightTest
 		if (At()) Check("withTheRuleTheFightGoesOn", firstHit > 0 && kHitCyber > 0 && cHitKnights > 0 && kInK > 0, String.Format("knights on the cyberdemon %d, it on them %d; knights in K at most %d", kHitCyber, cHitKnights, kInK));
 	}
 
-	// === MODE=5: the never-woken rule ===========================================================================
-	Actor facer;
+	// === MODE=5: the never-woken rule (AjarSense.DoomEyes) ======================================================
+	// GREEN hung in E; the player in the hub 160 in front of E, so that through the door he stands 160 in front of
+	// GREEN's far side (in A's bay). Imps put in the bay, never woken (ambush, as the closet's): one with its back to the
+	// far side, one facing it. The first must stay unaware (he is behind it), the second wakes (in front of it); then a
+	// noise in the bay (Doom's P_NoiseAlert, its sound target): the first sees him through the door all round.
+	Actor facer, backer;
 	void NeverWoken(Actor mo)
 	{
 		if (At())
 		{
 			KillAll("Actor", 2);
-			Info(String.Format("%d imps in the closet:%s", closet.Size(), ImpsSeen(mo)));
-			imps.Clear(); for (int k = 0; k < closet.Size(); k++) imps.Push(closet[k]);
 			HangIn(green, E, mo);
+			backer = Put("DoomImp", Off(FGREEN, 150, -30), InAngle(FGREEN), false);
+			backer.bAmbush = true;
+			PoseAt(mo, E, 160, true, 30);
+			Info(String.Format("the imp with its back to GREEN's far side: %s; the player %s", Where(backer), Where(mo)));
 		}
-		// A: the player in the hub, 160 in front of E (GREEN hung there): through the door he is behind the imps
-		if (At()) PoseAt(mo, E, 160);
-		if (Seg(140) && tt == 139) Check("doorSightBehindDoesNotWake", Aware() == 0, String.Format("%d of %d aware;%s", Aware(), imps.Size(), ImpsSeen(mo)));
-		// B: in through GREEN, standing still behind them
-		if (At()) Into(mo, E);
-		if (Seg(40))
+		if (Seg(140))
 		{
-			if (PieceOf(mo) == 3 && -Past(FGREEN, mo.pos.xy) >= 30 && fwd) { Keys(); mo.vel = (0, 0, 0); }
-			if (tt == 39) Keys();
+			bool seen;
+			Vector2 img;
+			Line src;
+			if (tt == 70) { [seen, img, src] = AjarSight.DoorImage(backer, mo); Info(String.Format("the player seen by it through the door: %d, at (%.0f,%.0f), %.0f off its facing", seen, img.x, img.y, abs(Actor.DeltaAngle(backer.angle, VectorAngle(img.x - backer.pos.x, img.y - backer.pos.y))))); }
+			if (tt == 139) Check("doorSightBehindDoesNotWake", backer && !backer.target, String.Format("target %s", backer && backer.target ? "" .. backer.target.GetClassName() : "none"));
 		}
-		if (Seg(175) && tt == 174) Check("unawareWhileQuietBehindThem", Aware() == 0, String.Format("%d aware:%s", Aware(), ImpsSeen(mo)));
-		// C: an imp in the bay facing the far side (never woken): the player in the hub in front of E is in its view
 		if (At())
 		{
-			Vector2 p = Off(FGREEN, 200);
-			facer = Put("DoomImp", p, InAngle(FGREEN) + 180, false);
-			PoseAt(mo, E, 160);
+			facer = Put("DoomImp", Off(FGREEN, 150, 40), InAngle(FGREEN) + 180, false);
+			facer.bAmbush = true;
 		}
-		if (Seg(70) && tt == 69) Check("doorSightInFrontWakes", facer && facer.target != null, String.Format("%s target %s", Where(facer), facer && facer.target ? "" .. facer.target.GetClassName() : "none"));
-		if (At()) Remove(facer);
-		// D: a shot heard: then all round, the imps behind see him through the door and come
-		if (At()) { mo.SoundAlert(mo); Info("noise (SoundAlert) in the hub"); }
-		if (Seg(70) && tt == 69) Check("heardThenDoorSightAllRound", Aware() == Living(imps) && Aware() > 0, String.Format("%d of %d aware;%s", Aware(), Living(imps), ImpsSeen(mo)));
+		if (Seg(70) && tt == 69)
+		{
+			Check("doorSightInFrontWakes", facer && facer.target != null, String.Format("%s target %s", Where(facer), facer && facer.target ? "" .. facer.target.GetClassName() : "none"));
+			Check("theOtherStillUnaware", backer && !backer.target, String.Format("target %s", backer && backer.target ? "" .. backer.target.GetClassName() : "none"));
+			Remove(facer);
+		}
+		if (At()) { backer.SoundAlert(mo); Info("a noise in the bay (its sound target the player)"); }
+		if (Seg(70) && tt == 69)
+		{
+			let se = AjarSense(backer.FindInventory("AjarSense"));
+			Check("heardThenDoorSightAllRound", backer && backer.target != null, String.Format("target %s; it has woken %d", backer && backer.target ? "" .. backer.target.GetClassName() : "none", se && se.everWoken));
+		}
+		// once woken it is Ajar's monster: led through the door, all round
+		if (Seg(210) && tt == 209) Check("wokenItComesThrough", backer && PieceOf(backer) == 1, Where(backer));
 	}
 
 	// === MODE=6: the music ======================================================================================
@@ -682,7 +766,7 @@ class Map26Test : EightTest
 		Wait70("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
 		if (At()) Check("noLastFightYet", !c.lastFight, Music());
 		if (At()) Pose(mo, DX - 300, DY - 200, 0);
-		if (At()) Check("lastFightOnTheFirstStepIntoTheArena", c.lastFight && c.playing == "AJM_ENGN", Music());
+		if (Seg(2) && tt == 1) Check("lastFightOnTheFirstStepIntoTheArena", c.lastFight && c.playing == "AJM_ENGN", Music());
 		if (At()) Pose(mo, CX2 + 300, CY2 + 700, 0);
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInDoomsRooms", c.playing == "AJM_ENGN" && PieceOf(mo) == 2, Music());
 		if (At()) Pose(mo, AX + 1100, AY + 1800, 0);

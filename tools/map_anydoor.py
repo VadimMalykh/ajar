@@ -141,7 +141,12 @@ def underhalls(wadf, xl):
 # stairs up to the crusher's box (108 to 114) and the box (115, tag 13), the switch's niche (117) and what id had by
 # it (118, 123), the river's way out (124, 125: a teleporter to the stairs' top). The switch (line 587) starts the
 # crusher and raises the river to the hall's floor (map26.zs): the pen is open. Its stop line (303) is off; used again
-# the switch stops the crusher (map26.zs).
+# the switch stops the crusher (map26.zs). The box's floor is let down 128 to the hall's (C_BOX_FLOOR): id's box stands
+# 128 over the hall, open to it on its south and west sides, and Doom's chase walks at the player's way (straight; a
+# horde under that edge stays there: map26.zs MODE=1, measured 2026-12-01), so what follows the player to RED's far
+# side never came into the box. Level with the hall, the box is walked into from the hall on two sides; its stairs
+# (108 to 114) end 112 over it.
+C_BOX, C_BOX_FLOOR = 115, -512
 C_KEEP = (101, 102, 103, 108, 109, 110, 111, 112, 113, 114, 115, 117, 118, 123, 124, 125)
 C_RIVER, C_PEN = 101, 102
 C_RIVER_TAG = 90                   # (MAP06 has no tag 90: 20090 in the level)
@@ -155,6 +160,7 @@ def crusher(wadf, xl):
     p = Piece(wadf, xl, "MAP06", C_N, *C_D)
     p.set_sector(C_RIVER, id=p.tag(C_RIVER_TAG))
     p.set_line(303, None)
+    p.set_sector(C_BOX, heightfloor=C_BOX_FLOOR)
     p.lines[C_SWITCH]["repeatspecial"] = True
     p.lines[C_SWITCH]["user_crushswitch"] = 1
     p.trim(sectors=C_KEEP)
