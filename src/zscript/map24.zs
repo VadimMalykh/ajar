@@ -954,7 +954,7 @@ class LeftHangingTest : EventHandler
 			TierZ(1), TierZ(2), TierZ(3), TierZ(4), TierZ(5), FZ(1792, 696), FZ(1792, 744));
 	}
 	bool InAlcove(Actor a) { return InBox(a, 0, 944, 960, 1024, 1024); }
-	bool InYardBOut(Actor a) { return InBox(a, 2, 1600, -704, 2624, 752); }       // yard B, clear of 143's recess and mouth
+	bool InYardBOut(Actor a) { return InBox(a, 2, 1600, -704, 2624, 744); }       // yard B, out of 143's mouth
 	void Heaped() { th.FollowFrames(); th.Snap(Cause(HEAP)); }
 	int heapHealth, secretsBefore;
 	double startX;
@@ -993,9 +993,9 @@ class LeftHangingTest : EventHandler
 		}
 		// ... and the way through GREEN both ways past them: the pump bay into the store, the store back into the bay
 		if (At()) Through(mo, 1792, OFF + 708, 90);
-		if (Seg(30) && tt == 29) { Keys(); Check("intoTheStorePastTheCrates", InBox(mo, 1, 1024, 400, 1600, 1000), Where(mo)); WalkTo(1300, OFF + 700); }
-		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("awayFrom223InTheStore", (mo.pos.xy - (1300, OFF + 700)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); WalkTo(1184, OFF + 1060); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("backThrough223IntoThePumpBay", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo)); }
+		if (Seg(40) && tt == 39) { Keys(); Check("intoTheStorePastTheCrates", InBox(mo, 1, 1024, 400, 1600, 1024), Where(mo) .. "; " .. CratesSaid()); }
+		if (At()) Through(mo, 1184, OFF + 960, 90);
+		if (Seg(40) && tt == 39) { Keys(); Check("backThrough223IntoThePumpBay", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo) .. "; " .. CratesSaid()); }
 		// 4. old GREEN in 123 (GREEN left BEFORE in 143): the heap stays in the sump
 		if (At()) { ScriptHang(green, 143); h.carried = null; }
 		if (Seg(70) && tt == 69) Check("oldGreenIn123HeapInTheSump", OldOf(123, 10, 223) && Cause(HEAP).setting == 2 && SumpHeap(true), HeapSaid() .. "; " .. Olds());
@@ -1011,21 +1011,19 @@ class LeftHangingTest : EventHandler
 		if (At()) { PutBack(blue); ScriptHang(ten, 123); h.carried = null; CratesBack(); }
 		if (Seg(200) && tt == 199) { Info("the ten-year door in 123, the belt running: " .. CratesSaid()); Check("cratesThroughTheTenYearDoorIntoYardB", CratesIn(2, 1600, -704, 2624, 790) == 3, CratesSaid()); }
 		if (At()) Through(mo, 1792, OFF + 708, 90);
-		if (Seg(30) && tt == 29) { Keys(); Info("through 123 with the crates in yard B: " .. Where(mo)); WalkTo(1700, 2 * OFF + 560); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorPastTheCrates", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
-		if (At()) { Pose(mo, 1700, 2 * OFF + 600, 0); WalkTo(1792, 2 * OFF + 800); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("backThrough143PastTheCrates", TimeOf(mo) == AjarThen.T_THEN, Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorPastTheCrates", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
+		// back from yard B through 143 (walking: the belt runs on in 123's recess THEN, against the player)
+		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
+		if (Seg(60) && tt == 59) { Keys(); Check("backThrough143PastTheCrates", InBox(mo, 1, 1664, 384, 1920, 768), Where(mo) .. "; " .. CratesSaid()); }
 		// ... and with the belt stopped afterwards (what stands there stays)
 		if (At()) Use(mo, 1690, OFF + 640, 180);
 		if (Seg(30) && tt == 29) { Info("the belt stopped: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
-		if (Seg(30) && tt == 29) { Keys(); WalkTo(1700, 2 * OFF + 560); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorPastTheCratesBeltStopped", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorPastTheCratesBeltStopped", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
 		// 7. the crates queued at the empty frame, then the ten-year door hung by USE beside them, the belt running
 		if (At()) { ScriptHang(ten, 122); h.carried = null; CratesBack(); Set(BELT_RUN, 1); }
 		if (Seg(150) && tt == 149) { Info("queued at the empty 123: " .. CratesSaid()); InHand(ten); Use(mo, 1730, OFF + 740, VectorAngle(50, 28)); }
 		if (Seg(150) && tt == 149) { Check("tenYearHungBesideTheQueue", ten.frame == F(123), DoorsSaid()); Info("then through it: " .. CratesSaid()); Through(mo, 1792, OFF + 708, 90); }
-		if (Seg(30) && tt == 29) { Keys(); WalkTo(1700, 2 * OFF + 560); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("throughTheTenYearDoorAfterTheQueue", InYardBOut(mo) && (mo.pos.xy - (1700, 2 * OFF + 560)).Length() < 16, Where(mo) .. "; " .. CratesSaid()); }
+		if (Seg(60) && tt == 59) { Keys(); Check("throughTheTenYearDoorAfterTheQueue", InYardBOut(mo), Where(mo) .. "; " .. CratesSaid()); }
 		// 8. the climb to the alcove, dry: GREEN in 123, the belt running, the heap in the sump
 		if (At()) { ScriptHang(ten, 122); ScriptHang(green, 123); h.carried = null; Set(BELT_RUN, 1); Heaped(); CratesBack(); secretsBefore = level.found_secrets; }
 		if (At()) { Pose(mo, 1056, 690, 90); WalkTo(1088, 990); }
