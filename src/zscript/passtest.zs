@@ -1014,7 +1014,8 @@ class PassTest : EventHandler
 	Actor m1, m2, m3;
 	PassDummy dummy;
 	int bites, offBait, totM, totI, totK, totF;
-	bool seenPlayer, wasMelee;
+	bool seenPlayer;
+	State lastState;
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
@@ -1155,14 +1156,15 @@ class PassTest : EventHandler
 		{
 			Apart(mo, 2700, -1100, 90, 1700, -1300);
 			m1 = Make("Demon", (1400, -1300, 0), 0);
-			sceneAt = tic; tookAt = 0; bites = 0; wasMelee = 0; offBait = 0; bloodMade = 0; baitDamaged = 0; playerHurt = 0;
+			sceneAt = tic; tookAt = 0; bites = 0; lastState = null; offBait = 0; bloodMade = 0; baitDamaged = 0; playerHurt = 0;
 		}
 		if (Seg(300))
 		{
 			if (!tookAt && m1.target == Bait()) tookAt = tic;
-			bool melee = m1.InStateSequence(m1.CurState, m1.MeleeState);
-			if (melee && !wasMelee) bites++;
-			wasMelee = melee;
+			if (m1.CurState == m1.MeleeState && lastState != m1.MeleeState && Bait()) Console.Printf("AJARTEST info d: a bite at t=%d, %.1f from the bait", tic, m1.Distance2D(Bait()));
+			// a bite: its melee state's first frame (A_Chase goes straight back into it, so the frames are counted)
+			if (m1.CurState == m1.MeleeState && lastState != m1.MeleeState) bites++;
+			lastState = m1.CurState;
 			if (tookAt && m1.target != Bait()) offBait++;
 		}
 		if (At())
@@ -1183,22 +1185,19 @@ class PassTest : EventHandler
 			m1.speed = 0;
 			m2 = Make("DoomImp", (1480, -1150, 0), 0);          // 80 behind the bait, facing away from it
 			m2.A_SetHealth(1000);                               // (it is to answer, not to die)
-			sceneAt = tic; tookAt = tookAt2 = 0; bites = 0; wasMelee = false;
+			sceneAt = tic; tookAt = tookAt2 = 0; bites = 0; lastState = null;
 		}
 		if (Seg(350))
 		{
 			if (!tookAt && m1.target == Bait()) tookAt = tic;
 			if (!tookAt2 && m2.target == m1) tookAt2 = tic;
-			bool firing = m1.InStateSequence(m1.CurState, m1.MissileState);
-			if (firing && !wasMelee) bites++;           // (here: the sergeant's shots)
-			wasMelee = firing;
-			if (tt % 35 == 0) Console.Printf("AJARTEST info e t=%d: sergeant at %s angle %.0f state %s movecount %d reactiontime %d, target %s; shots so far %d", tic, Where(m1), m1.angle,
-				m1.CurState ? "" .. m1.CurState.DistanceTo(m1.SpawnState) : "-", m1.movecount, m1.reactiontime, Tgt(m1), bites);
+			if (m1.CurState == m1.MissileState && lastState != m1.MissileState) bites++;     // (here: the sergeant's shots)
+			lastState = m1.CurState;
 		}
 		if (At())
 		{
 			Check("decoy_e_sergeantHitsTheOneBehind", tookAt && tookAt2 && m2.health < 1000,
-				String.Format("the sergeant woke to the bait after %d tics and fired %d times; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s (health %d)",
+				String.Format("the sergeant woke to the bait after %d tics and fired %d times in the 350 tics; the imp behind turned on it after %d tics (health %d), target now %s; the sergeant's target now %s (health %d)",
 				tookAt ? tookAt - sceneAt : -1, bites, tookAt2 ? tookAt2 - sceneAt : -1, m2.health, Tgt(m2), Tgt(m1), m1.health));
 			Clear(mo);
 		}
