@@ -232,7 +232,7 @@ class AjarDoomLab : EventHandler
 				let it = ThinkerIterator.Create("AjarDoor");
 				AjarDoor d;
 				while (d = AjarDoor(it.Next()))
-					if (d.frame && d.frame.args[0] == id && Ajar()) Ajar().Link(id, d.args[0], "");
+					if (d.frame && d.frame.args[0] == id && Ajar()) { Ajar().Link(id, d.args[0], ""); Ajar().Link(d.args[0], id, d.BackTex()); }
 			}
 		// A gate's own special used once (D1, S1: Doom clears it) is put back: a door can be hung in it by USE only
 		// while the line has a special (GZDoom sends no USE of a line without one), and a door that Ajar's rules shut

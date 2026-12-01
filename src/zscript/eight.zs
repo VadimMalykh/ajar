@@ -224,7 +224,16 @@ class EightTest : EventHandler
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 4 && mode != 5) mo.player.cheats |= CF_NOTARGET;
 			if (mode != 5 && mode != 9) ClearMonsters();
-			if (mode == 9) ClearMonsters(true);
+			if (mode == 9)
+			{
+				// the closet's imps kept, idle: Ajar's door sight (AjarSense) taken from them, so that they stand as
+				// MAP02 has them for the pictures (MODE=5 has them both ways)
+				ClearMonsters(true);
+				let ti = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(ti.Next())) if (a.bIsMonster) imps.Push(a);
+				noSense = true;
+			}
 			Info(String.Format("doors red %d blue %d green %d yellow %d; start %s; %s", red != null, blue != null, green != null, yellow != null, Where(mo), Music()));
 			for (int id = N; id <= NW; id++)
 			{
@@ -256,7 +265,7 @@ class EightTest : EventHandler
 		else if (mode == 5) Closet(mo);
 		else if (mode == 6) Infighting(mo);
 		else if (mode == 8) Musics(mo);
-		else if (mode == 9) Views(mo);
+		else if (mode == 9) { StripSense(); Views(mo); }
 		Drive(mo);
 		if (mode != 7 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST eightDone=1 checks=%d failed=%d", checks, fails);
 	}
@@ -895,9 +904,9 @@ class EightTest : EventHandler
 		View(mo, 0, 2016, 2420, 90, "the hub from its south side, looking north: N, the sky square, NE and NW");
 		View(mo, 1, 2060, 2592, 0, "the hub looking east: E shut (a gate, unhung), NE and SE on the slant");
 		if (tic == 20 + 70 * 2 - 40) { PoseAt(mo, E, 48); PressUse(mo); }
-		View(mo, 2, 2180, 2592, 0, "E opened by USE, unhung: what is behind it now (a wall where Tricks and Traps went on)");
+		View(mo, 2, 2180, 2592, 0, "E opened by USE, unhung: id's room behind it (sector 18 of MAP08, its other ways out walls now)");
 		if (tic == 20 + 70 * 3 - 40) { PoseAt(mo, N, 48); PressUse(mo); }
-		View(mo, 3, 2016, 2740, 90, "N opened by USE, unhung: id's little room behind it");
+		View(mo, 3, 2016, 2740, 90, "N opened by USE, unhung: id's little room behind it (48 deep), its far wall");
 		if (tic == 20 + 70 * 4 - 40) { PoseAt(mo, S, 48); PressUse(mo); }
 		View(mo, 4, 2016, 2440, 270, "S opened by USE, unhung: the step and Ajar's room beyond");
 		View(mo, 5, 2016, 2080, 90, "Ajar's room from the start: the step and the S door, the doors leaning, GREEN's far side (left), YELLOW's (right)");
@@ -906,10 +915,10 @@ class EightTest : EventHandler
 		View(mo, 7, CX - 160, 960, 90, "the crusher box, RED's far side in its north wall, the hub through it");
 		if (tic == 20 + 70 * 8 - 5) { TakeDown(red); HangIn(blue, N, mo); }
 		View(mo, 8, 2016, 2700, 90, "BLUE hung in N: the closet, the imps' backs");
-		View(mo, 9, UX + 1544, 970, 270, "in the closet at BLUE's far side, behind the imps");
+		View(mo, 9, UX + 1544, 976, 200, "in the closet at BLUE's far side, behind the imps (BLUE hung in N)");
 		if (tic == 20 + 70 * 10 - 5) HangIn(green, NW, mo);
 		View(mo, 10, 1920, 2700, 135, "GREEN hung in NW, the yellow door, no key: shut");
-		View(mo, 11, 1940, 2184, 180, "GREEN's far side in Ajar's room while it hangs in the locked NW: the shut yellow door behind it");
+		View(mo, 11, 1940, 2184, 180, "GREEN's far side in Ajar's room while it hangs in the locked NW: shut (no portal while the gate is locked)");
 		if (tic == 20 + 70 * 12 - 5) { TakeDown(blue); HangIn(yellow, N, mo); }
 		View(mo, 12, 2016, 2700, 90, "YELLOW (far side 64 wide) hung in N (128 wide)");
 		View(mo, 13, 2100, 2184, 0, "YELLOW's far side in Ajar's room while it hangs in N");
