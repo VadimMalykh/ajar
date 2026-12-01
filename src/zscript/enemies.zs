@@ -181,17 +181,18 @@ class AjarWorker : AjarEnemy
 // Thing arguments: args[0] is the colour of a door it starts with on its
 // back (put that door thing where the thief stands); args[1] = 1 keeps it
 // from walking through doors, so it stays in the part of the level it is in.
-// args[2], a frame's line id, makes it a porter (MAP16): it takes only a
-// leaf of the Pair whose colour that frame takes (ajarmap.recess only=3),
+// args[2], a frame's line id, makes it a porter (MAP16): it takes only the
+// door that frame takes (ajarmap.recess only=5; MAP16's BLUE), or a leaf of
+// the Pair whose colour it takes (only=3),
 // hung in any other frame or leaning, and only while it sees you; it always
 // hangs it in that frame and never takes anything out of it; with nothing
 // to do it goes back to where it stood when the level began. The rule is
-// checked again on the way and at the hinges: a door swapped in for the leaf
+// checked again on the way and at the hinges: a door swapped in for its door
 // under its hands is left where it hangs (Vadim found it carrying RED off to
 // the den, and the level could not be finished). Killed, another
 // comes there 30 seconds later (AjarThiefReturn), and if it dies higher than
 // 32 below that spot (in the den or on its stair, where nobody else goes)
-// with the leaf on its back, the leaf is hung in its frame.
+// with its door on its back, that door is hung in its frame.
 //
 // It only goes for things it can see and walk to. Taking a hung door down
 // (or swapping it out) it does only while it can see you: that is the one
@@ -347,7 +348,7 @@ class AjarThief : AjarWorker
 			// with a door: hang it, or swap; without: take the one that hangs there.
 			// Anything that takes a hung door down needs the player watching.
 			bool job = loot ? (!f.door || seen) : (f.door && seen);
-			if (own)                  // a porter: the leaf into its own frame, out of any other
+			if (own)                  // a porter: its door into its own frame, out of any other
 				job = f == own ? loot && !f.door : !loot && f.door && seen && Porters(f.door);
 			Line l = h.FindLine(f.args[0]);
 			if (job && l && CanReach(Front(l, REACH))) frames.Push(f);
@@ -380,7 +381,7 @@ class AjarThief : AjarWorker
 		if (!through && !work && own && (pos.xy - home.xy).Length() > 48 && CanReach(home.xy))
 		{
 			homing = true;            // a porter with nothing to do: back to its post
-			bFrightened = false;      // (it may have been running from you with the leaf)
+			bFrightened = false;      // (it may have been running from you with its door)
 			GoWalk();
 			return;
 		}
@@ -434,11 +435,12 @@ class AjarThief : AjarWorker
 		GoWalk();
 	}
 
-	// What a porter carries: a leaf of its frame's Pair.
+	// What a porter carries: the door its frame takes (only=5), or a leaf of its frame's Pair (only=3).
 	bool Porters(AjarDoor d)
 	{
 		let h = Handler();
 		AjarFrame own = h ? h.FindFrame(args[2]) : null;
+		if (own && own.args[4] == 5) return !d.IsPair() && !d.IsStray() && h.FarAt(d, own) == own.args[1];
 		return own && d.IsPair() && d.args[1] == own.args[1];
 	}
 
@@ -451,8 +453,8 @@ class AjarThief : AjarWorker
 		return jobFrame && (loot || jobFrame.door);
 	}
 
-	// A porter's job at a frame is still the one it chose: the leaf into its
-	// own frame while that is empty, or a leaf out of any other.
+	// A porter's job at a frame is still the one it chose: its door into its
+	// own frame while that is empty, or its door out of any other.
 	bool PorterJob(AjarFrame f)
 	{
 		if (f.args[0] == args[2]) return loot && !f.door;
@@ -534,7 +536,7 @@ class AjarThief : AjarWorker
 		}
 		else
 		{
-			// a porter only ever moves the leaf: a door swapped in under its hands stays
+			// a porter only ever moves its door: a door swapped in under its hands stays
 			if (args[2] && !PorterJob(jobFrame)) { GoIdle(); return; }
 			loot = h.ThiefUsesFrame(jobFrame, loot, self);
 			lastFrame = jobFrame;
@@ -543,7 +545,7 @@ class AjarThief : AjarWorker
 		jobDoor = null;
 		jobFrame = null;
 		avoid = null;
-		if (args[2]) { GoIdle(); return; }      // a porter goes straight on with the leaf
+		if (args[2]) { GoIdle(); return; }      // a porter goes straight on with its door
 		bFrightened = true;
 		GoRest();
 	}
@@ -588,7 +590,7 @@ class AjarThief : AjarWorker
 	{
 		let h = Handler();
 		AjarFrame own = h && args[2] && health <= 0 && pos.z >= home.z - 32 ? h.FindFrame(args[2]) : null;
-		if (h && loot && own && !own.door) h.Hang(loot, own);     // a porter, killed in the den: the leaf was going there
+		if (h && loot && own && !own.door) h.Hang(loot, own);     // a porter, killed in the den: its door was going there
 		else if (h && loot) h.DropDoor(loot, self);
 		loot = null;
 	}
