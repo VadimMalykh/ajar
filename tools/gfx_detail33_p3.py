@@ -39,6 +39,11 @@ SLOTS = {
     "V3": dict(w=64, what="a tall dirty window high in the switchgear hall's walls"),
     "Y3": dict(w=32, what="the cooling tower's spray main: a pipe with its nozzles (304 to 320)"),
     "D3": dict(w=64, what="the relay room's cable duct: a tray's side, cables in it (z: its top)"),
+    # the control room behind the exit door
+    "T3": dict(w=96, what="the master switch's panel over the console (32 to 128): a knife switch standing open, its "
+                          "T handle; MASTER; a white and black striped surround (the switch line is its middle 64)"),
+    "O3": dict(w=96, what="the console desk's front (0 to 32): meters, toggles, white lamps"),
+    "I3": dict(w=256, what="the control room's mimic board (16 to 112): the station's single line in white"),
 }
 FLATS = {
     "T3": "a steel band across a tunnel's ceiling", "A3": "a drain channel's grating, the channel along y",
@@ -497,9 +502,131 @@ def w_D3(w, look, P, z=None, **_):
     w.fill(w.z0, w.bot, f)
 
 
+# =====================================================================================================================
+# walls: the control room behind the exit door (PLAN.md, "MAP33: the control room, the level's end")
+# =====================================================================================================================
+ENAMEL = (232, 230, 220)
+LAMP = (246, 244, 232)
+
+
+def _slate(P):
+    return shade(P["dark"], 0.62)
+
+
+def _hazard(w, c1, ztop, c2, zbot, t=4):
+    """A frame `t` wide of white and black stripes round c1..c2, ztop..zbot (the parts' colours are taken)."""
+    for z in range(int(zbot), int(ztop) + 1):
+        for c in range(int(c1), int(c2)):
+            if c1 + t <= c < c2 - t and zbot + t <= z <= ztop - t:
+                continue
+            w.at(c, z, (236, 234, 226) if (c + z) // 4 % 2 else (24, 24, 22))
+
+
+def w_T3(w, look, P, **_):
+    """The master switch's panel over the console's desk (96 wide; the switch line its middle 64): black slate in a
+    metal frame; MASTER on an enamel plate; in a white and black striped surround a big knife switch standing open,
+    its blades swung out towards the viewer and its T handle up, an arrow and ON beside it; a white lamp lit."""
+    top, bot = w.z0, w.bot
+    slate = _slate(P)
+    w.fill(top, bot, lambda x, z: jit(slate, x // 3, z // 3, 431, 0.05))
+    w.frame(0, top, w.w, bot, shade(P["metal"], 1.2), 2)
+    w.frame(2, top - 2, w.w - 2, bot + 2, shade(P["metal"], 0.6), 1)
+    # the plate
+    w.rect(26, top - 5, 70, top - 15, ENAMEL)
+    w.frame(26, top - 5, 70, top - 15, shade(P["metal"], 0.7))
+    w.centre("MASTER", 48, top - 8, (24, 24, 22))
+    # the surround, and the switch inside it
+    _hazard(w, 18, top - 19, 78, bot + 6)
+    w.rect(22, top - 23, 74, bot + 10, shade(slate, 0.8))
+    base = mix(P["plaster"], (255, 255, 255), 0.3)              # the porcelain base
+    w.rect(32, top - 27, 64, bot + 14, base)
+    w.frame(32, top - 27, 64, bot + 14, shade(base, 0.7))
+    brass = P["brass"]
+    for cx in (38, 47, 56):                                     # three poles: the top jaws (empty), the hinges
+        w.rect(cx, top - 30, cx + 4, top - 40, shade(brass, 1.1))
+        w.rect(cx + 1, top - 33, cx + 3, top - 40, shade(slate, 0.5))
+        w.rect(cx - 1, bot + 24, cx + 5, bot + 16, shade(brass, 0.9))
+        w.disc(cx + 2, bot + 20, 1.6, shade(brass, 0.5))
+        for z in range(bot + 22, bot + 50):                     # the blade, foreshortened: it stands out of its jaw
+            k = (z - bot - 22) / 28
+            w.rect(cx, z + 1, cx + 4, z, shade(brass, 0.85 + 0.45 * k))
+    # the cross bar and the handle, nearest the eye: big
+    w.rect(34, bot + 54, 62, bot + 48, shade(P["metal"], 0.5))
+    w.rect(34, bot + 54, 62, bot + 53, shade(P["metal"], 0.9))
+    w.rect(45, bot + 70, 51, bot + 54, (30, 30, 28))
+    w.rect(36, bot + 76, 60, bot + 68, (22, 22, 20))
+    w.rect(37, bot + 75, 59, bot + 74, (90, 90, 86))
+    # beside it: an arrow up and ON (white), a lamp lit (white)
+    for k in range(6):
+        w.rect(67 - k, bot + 60 - k, 68 + k + 1, bot + 59 - k, LAMP)
+    w.rect(66, bot + 59, 70, bot + 36, LAMP)
+    w.centre("ON", 68, bot + 32, LAMP)
+    w.disc(27, bot + 62, 4, LAMP)
+    w.ring(27, bot + 62, 4, 5.5, shade(P["metal"], 1.2))
+    w.disc(26, bot + 63, 1.5, (255, 255, 255))
+
+
+def w_O3(w, look, P, **_):
+    """The console desk's front (32 high, 96 wide): painted steel under a black top rail; three round meters with
+    white faces, a row of small toggles, white lamps, a nameplate."""
+    top, bot = w.z0, w.bot
+    paint = shade(P["paint"], 0.9)
+    w.fill(top, bot, lambda x, z: jit(paint, x // 3, z // 3, 432, 0.04))
+    w.rect(0, top, w.w, top - 3, (26, 26, 24))
+    w.rect(0, bot + 2, w.w, bot, shade(P["dark"], 0.7))
+    for cx in (16, 48, 80):
+        cz = top - 12
+        w.disc(cx, cz, 7, ENAMEL)
+        w.ring(cx, cz, 7, 8.5, P["brass"])
+        a = h32(cx, 1, 433) * 2.4 - 1.2
+        w.line(cx, cz - 3, cx + 6 * math.sin(a), cz - 3 + 6 * math.cos(a), (20, 20, 20))
+    for k, cx in enumerate(range(6, 92, 8)):
+        if cx in (14, 46, 78):
+            continue
+        w.rect(cx, top - 24, cx + 3, top - 28, (30, 30, 28))
+        w.rect(cx + 1, top - 22, cx + 2, top - 25, shade(P["metal"], 1.4))
+        w.at(cx + 1, top - 20, LAMP if h32(k, 2, 434) < 0.5 else shade(P["dark"], 1.4))
+    w.rect(30, top - 4, 34, top - 7, LAMP)
+    w.rect(62, top - 4, 66, top - 7, LAMP)
+
+
+def w_I3(w, look, P, **_):
+    """The mimic board (256 wide, 16 to 112 over the room's floor): a dark board, the station drawn on it in white
+    as one line: the generators G1 and G2, their breakers (lamps), the busbar, the transformers, the feeders down
+    to TOWN, WORKS and INSTITUTE; the lamps white (lit) or dark."""
+    top, bot = min(w.z0, 112), max(w.bot, 16)
+    w.fill(w.z0, w.bot, lambda x, z: jit(P["plaster"] if _lk(look) != 3 else P["wall"], x // 3, z // 3, 435, 0.04))
+    board = shade(P["dark"], 1.15)
+    w.rect(0, top, w.w, bot, board)
+    w.frame(0, top, w.w, bot, shade(P["metal"], 1.1), 3)
+    line = (226, 224, 214)
+    w.rect(8, top - 5, 248, top - 13, ENAMEL)
+    w.centre("STATION MIMIC", 128, top - 7, (24, 24, 22))
+    bus = top - 46
+    w.rect(16, bus + 1, 240, bus - 2, line)                     # the busbar
+    for k, cx in enumerate((48, 96)):                           # the generators over it
+        w.ring(cx, top - 24, 6, 7.5, line)
+        w.centre(f"G{k + 1}", cx, top - 22, line)
+        w.rect(cx - 1, top - 31, cx + 1, bus, line)
+        w.rect(cx - 4, top - 36, cx + 4, top - 42, board)       # its breaker: a square, a lamp
+        w.frame(cx - 4, top - 36, cx + 4, top - 42, line)
+        w.disc(cx + 10, top - 39, 2, LAMP)
+    for k, (cx, name) in enumerate(((140, "TOWN"), (176, "WORKS"), (222, "INSTITUTE"))):
+        w.rect(cx - 1, bus - 2, cx + 1, bus - 16, line)         # a feeder down, its breaker, its transformer
+        w.rect(cx - 4, bus - 6, cx + 4, bus - 12, board)
+        w.frame(cx - 4, bus - 6, cx + 4, bus - 12, line)
+        w.disc(cx + 9, bus - 9, 2, LAMP if k != 1 else shade(board, 1.5))
+        w.ring(cx, bus - 20, 4, 5, line)
+        w.ring(cx, bus - 26, 4, 5, line)
+        w.centre(name, cx, bus - 36, line)
+    w.rect(107, bus - 2, 109, bus - 16, line)                    # the station's own transformer, to the left
+    w.ring(108, bus - 20, 4, 5, line)
+    w.centre("AUX", 108, bus - 36, line)
+
+
 WALLS = {"X3": w_X3, "Z3": w_Z3, "G3": w_G3, "L3": w_L3, "P3": w_P3, "K3": w_K3, "C3": w_C3, "Q3": w_Q3,
          "S3": w_S3, "H3": w_H3, "M3": w_M3, "N3": w_N3, "W3": w_W3, "U3": w_U3, "R3": w_R3, "J3": w_J3,
-         "B3": w_B3, "V3": w_V3, "Y3": w_Y3, "D3": w_D3}
+         "B3": w_B3, "V3": w_V3, "Y3": w_Y3, "D3": w_D3, "T3": w_T3, "O3": w_O3, "I3": w_I3}
 assert set(WALLS) == set(SLOTS)
 
 

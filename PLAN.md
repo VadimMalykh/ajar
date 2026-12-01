@@ -28333,6 +28333,129 @@ before and after the automap's merge, with the same results):
 
 **Not played by hand.** MAP25: nothing owed by this task.
 
+## MAP33: the control room, the level's end (built 2026-12-01)
+
+> Vadim, 2026-12-01: "exit itself is just looks like a draft. Can we do something with exit?" ... "Yes, let's go
+> with option 1 for exit".
+
+Option 1: behind the exit door a stair goes up to the station's control room. Its glass looks back over the last
+hall at the two earlier selves on their plates, and a master switch on its console, worked with USE, is the level's
+only end. The draft it replaces: a 128 x 128 box behind the door (EXITSTON), a walk-over exit line across it and an
+AJEXIT sign on its back wall. Decided on Fable, built on Opus in the task `map33-control-room`.
+
+**As built** (`tools/map_station.py`, the last hall's section; every sector behind the door has the tag OUT):
+- **The door**: `ajartime.shutter` at x 8960, y 2816..2944, as before, now with `nomonsters=True` (no monster
+  follows the player out through it). The walk-over exit line, the end strip (9104..9168) and AJEXIT are gone.
+- **The lobby**: x 8976..9104, y 2816..2944, floor FL (-96), ceiling FL + 128, light 190.
+- **The stair**: x 9104..9296, y 2816..2944: 8 steps of 12 up, 24 deep, from FL to the ground (0); ceiling 128.
+- **The landing**: x 9296..9392, y 2816..2960, floor 0, ceiling 128, light 200; open north into the room.
+- **The room**: x 9024..9392, y 2960..3376, floor 0, ceiling 128, light 200 (tiled round the console). Its west
+  wall at x 9024 is the back of the hall's two northern east-wall bays (BAYS[1], y 3008..3136, and BAYS[2],
+  3232..3360): **the panes** are those two lines, (9024,3008)-(9024,3136) and (9024,3232)-(9024,3360): blocking,
+  blockeverything, blocksight, blocksound (as `ajartime.glass`'s line; no texture: the player sees through).
+- **The console**: x 9024..9056, y 3136..3232, a desk 32 high on the west wall between the panes. **The master
+  switch** is the line (9024,3152)-(9024,3216) over it: special 243 (Exit_Normal), playeruse, the level's only
+  exit line. The player stands at (9080, 3184) facing west to work it (40 from the switch, 24 off the desk).
+- Sight from 32 east of each pane's middle at eye height 41 (`PANE_EYES` (9056,3072) and (9056,3296); a self's
+  head 41 over its plate): plate 2 (7744,2880) from both, the whole plate (every point within 24 of its middle);
+  plate 1 (8448,3456) from the south pane only, and not its north-east corner (8 or more east and 16 or more north
+  of its middle: behind the edge of the south pane's bay mouth at y 3136); from the north pane never (the north
+  wall's bays and the wall between them).
+- `ajarthird.third`'s zone widened from x 9400 to 9472 (the racks' niches go 16 into the east wall at 9392).
+- The light: warm white (0xF8ECD8), 190 on the lobby and the stair, 200 in the room, 224 under its coffers.
+
+**The look** (`tools/power33.py`, `tools/power33_faces.py`, `tools/detail33_p3.py`, `tools/gfx_detail33_p3.py`), in
+the station's own vocabulary, the cable look (L.use("cable")); no band of a part's colour behind the door:
+- the lobby and the stair: the corridor's tiled wall, terrazzo treads; the landing and the room: wood panelling, a
+  floor of brown tiles, the station's ceiling panels;
+- three new pictures, white, black, brass and slate only: **T3** the master switch's panel (MASTER on an enamel
+  plate, a big knife switch in a white and black striped surround, an arrow up and ON, a white lamp) on the west
+  wall over the desk, 32 to 128; **O3** the desk's front (three meters, toggles, white lamps); **I3** the mimic
+  board on the north wall, x 9112..9368 (STATION MIMIC: G1, G2, the busbar, AUX, TOWN, WORKS, INSTITUTE);
+- the detail: three relay racks (K3) in niches 16 deep in the east wall at y 3008, 3072 and 3136 (48 each), a
+  gauge board (GB) on the east wall at y 3216..3344, three lamp coffers in the ceiling (light 224).
+- the east-wall bays' Doom edges are left off on the two that are panes (their backs are glass).
+
+**The words**: `MAP33_GO3`'s last sentence now says where the crossing ends: "...cross the hall to the exit door,
+open while both plates are held, and up behind it, in the control room, the master switch ends the level."
+
+**The questions (a) to (c)** (the engine's existing contract; no engine change):
+- **(a) Being in OUT.** Its only effects: third.zs's "too late" rule (in the last go, the exit door shut for the last
+  time with the player not Through ends the universe) and map33.zs's `m3Through`. Nothing is said, no timer runs,
+  the selves do not stop. With only the lobby OUT, the door shutting for the last time while the player was on the
+  stair or in the room would end the universe; so every sector behind the door is OUT (29 sectors with the detail).
+- **(b) The door and the selves.** The door is open while both plates are held, and 10 s (350 tics) after; each self
+  follows its record and is gone when its record ends (through its own time door). Nothing about the player being
+  through changes that. The walk from the door to the panes is about 770 units: about 1.3 s running, 2.6 s walking.
+  In the scripted go 3 (MODE=1, the final build): the alarm at 2349, the crossing from + 600, through the door at
+  + 703, in the room at + 744, at the south pane + 763, at the console + 802 and the switch thrown the tic after;
+  the door was open to + 1152 and plate 1 held to + 1701, so both selves stood on their plates in sight the whole
+  time. In play a player who reaches the door late, in the 10 s after a self has left its plate, finds that self
+  gone from the hall when he looks through the glass (it went through its time door): nothing fails, he sees one
+  self or none. Go 1's script self steps off plate 1 for the sphere at the alarm + 900 for a few tics (the mode 3
+  run came to the south pane then and waited 17 tics).
+- **(c) The shutter and things in its way.** `AjarShutter.Clear()` puts only the player, standing in its box, out on
+  the hall's side; it never moves selves or monsters (it waits on them), the selves never come there, and
+  nomonsters now keeps monsters off its face. A player shut out in the hall gets the too-late end (the engine's
+  paradox: the end and a load), so the level is never left unfinishable. Once behind the door the switch is the
+  only way on, and nothing there can fail.
+
+**The checks** (map_station.py's asserts, at every build): the sectors behind the door are part 3's and, without the
+shutter, reached from the console only among themselves; every way out of them blocks monsters; the panes are glass
+with the hall on the west and the room on the east; the lobby, the stair, the landing and its mouth 64 or more wide
+(128, 128, 96, 96); exactly one exit line (243 or 244), the switch, playeruse; the switch within USE's reach from
+CONSOLE_AT, the desk over 24 high; plate 2 seen from both pane eyes and plate 1 from at least one. The walk
+(`walk_lengths`) of part 3 ends at the console.
+
+**The tests** (`src/zscript/map33.zs`, go 3 of MODE 1 and 3): route 22 goes on from the door up the stair to the
+landing and (9344,3000); routes 27 to 29 to the south pane's eye, the north pane's and the console. Checks:
+`levelGoesOnBehindTheDoor` (35 tics through: in OUT, living, no paradox), `southPaneShowsTheSelves` (both selves on
+their plates, not pale, waited for 5 s at most: go 1's self steps off plate 1 for the sphere at the alarm + 900,
+about when the script comes there; self 2 seen from the south pane's eye; self 1's sight and where it stands said
+in an info line), `noMonsterSeesThroughThePane`
+(an eye in the bay behind it does not see the player, one in the room does), `paneStopsABullet` (a LineTrace from
+the room toward the hall stops on the pane), `northPaneShowsSelfTwo`, `paneStopsARocket` (a rocket fired west at the
+south pane from the room bursts east of it), `selvesOnTheirPlatesAtTheConsole` (both on their plates, each seen from a
+pane's eye; sight as map_station.py's sees(): every point 8 apart inside the level, `IsPointInLevel`, between its
+sector's floor and ceiling), `noEndBeforeTheSwitch` (the lobby, the stair, the landing and the room all walked, still through, no
+paradox, the level not left), `theSwitchIsTheOnlyEnd` (one exit line in the level, USE, not walk-over, at the
+console), `masterSwitchEndsTheLevel` (USE as a player presses it: the switch's special used up), then `levelExited`.
+New views: mode 3 the panes from the hall floor (before the door), the hall through the south pane, through the
+north pane, the console and the switch; mode 5 (the tour, now 55 views) view 29 the lobby and the stair, 51 the room
+from the landing, 52 the console, 53 the hall through the south pane, 54 the panes from the hall's floor.
+`tools/smoke_MAP33_5.cfg` four shots more; `tools/smoke_MAP33_3.cfg` rebuilt from a run's log.
+
+**Results** (the worktree; main's package of the same day, bf76fbb, run the same way for the counts: the
+counts of "the steam ... removed", M1 324, M3 337, M4 172, are not what main's package gives today):
+- `./build.sh`: built, exit 0; the last hall's guards as before (skill 1 9, 2 18, 3 25, 4 28; hp 2970 / 6110 /
+  8280 / 10080); "the control room: plate 1 seen from the pane at y 3072, plate 2 from both; 29 sectors behind the
+  exit door". `tools/mapcheck.py map_station`: 2553 sectors, 766 things, 288 monsters, 3 secret sectors, 0 problems;
+  `thingcheck.py map_station` 0 problems; `itemcheck.py map_station` 0 problems.
+- `power33_compare.py build/plain.pk3 build/look.pk3` (AJAR_POWER=0 / AJAR_DETAIL=0): all the same (695 things,
+  584 sectors, 16 lines with a special, 2435 plain lines and 2519 in the look; 55 other maps byte for byte).
+  `detail33_compare.py build/look.pk3 build/ajar.pk3`: nothing that plays moved (695 things and 71 sprites; on the
+  grid of 16 83940 points: 76690 the same, 6252 under a lower ceiling, 531 under a raised sky, 375 in a heap's tier,
+  92 on the ring). The new rooms add 716 points to the grid; the coffers change only light and ceiling flats.
+- `MAP=MAP33 MODE=1 TIMEOUT=600` (with saves): **313 of 313**, levelExited (main 303 of 303: the 10 more are the new
+  checks). `MODE=3 TIMEOUT=1800`: **328 of 328**, levelExited, 55 views and 55 shots (main 314 of 314: the 10 new,
+  `shareGoesAtSelfTic3` and `shareThereBefore3`, which go 3 now lives long enough to reach behind the door, and
+  the snapshots of R and the yard, 2 fewer and 4 more, their fights' lengths). `MODE=2 TIMEOUT=500` **49 of 49**
+  (main 49); `MODE=4` **166 of 166** (main 166, the same checks); `MODE=6` **64 of 64** (main 64, the same);
+  `MODE=5` the tour, 55 views (51 before). Modes 2, 4, 5 and 6 and the labs ran on the build before the last test
+  change (the sight test's IsPointInLevel, map33.zs only; none of them reaches the control room's checks).
+- The labs: `MAP=LAST MODE=1` (with saves) **105 of 105** (105 to 108 between runs of one build, "Not broken" of
+  the stagger's task); `MAP=THIRD MODE=3` **53 of 53**.
+- `tools/smoke_MAP33_3.cfg` rebuilt from a run's log and run again: of 55 shots, 2 (views 33 and 34, go 2 at
+  stand 2) fall 4 tics after their 70-tic views, the length of go 1's and go 2's fights varying from run to run; the
+  four new views' shots fall 0 to 2 tics from their middles.
+
+**Not played by hand.** Not known: whether the room reads as the level's end from the door (the stair climbs east,
+away from the hall, and the room opens north off its landing), whether the panes read as glass with nothing drawn
+on them, and how the selves look from up there in a real fight. The bays' guards stand right behind the panes: in
+the scripted run the north pane's revenant (BAYS[2], skill 2 and up, wave 1) is alive when the player comes up and
+fills most of that pane's view (mode 3 view 54); it cannot see, hear or shoot the player through the glass, and the
+player cannot shoot it. The south pane's revenant (BAYS[1]) stands across the line to plate 2 when it lives.
+
 ## MAP25: BLUE and the way out behind the machine (2026-11-30)
 
 Task `map25-blue-machine` (Claude on Opus, a worker of the Fable session), a brief and two amendments from Vadim
