@@ -25292,12 +25292,27 @@ contract a look module fills: `WALLS`, `EDGES`, `FLATS`, `PICTURES`, `SPRITES`, 
 invention). A whole poster hangs where NOW's fence shows what is left of one (the six `AJQFA` pieces): `notice`
 (THE INSTITUTE / NOTICE / LINE 6 CLOSED / TOMORROW / FROM A QUARTER TO) on the square's south fence (-192..-128,
 -640) and the other stop's south fence (384..448, 2880); `bill` (THE OPERA / TONIGHT AT 7) on the lane's north
-fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (GRAND HOTEL / ROOMS) at
-(256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
+fence (-448..-384, 448) and the other stop's north fence (-512..-448, 3600); `hotel` (STAY AT THE / GRAND HOTEL /
+LINE 1 / TO THE DOOR; until 2026-12-01 GRAND HOTEL / ROOMS, see below) at (256..320, 448); `museum` (MUSEUM / NATURAL HISTORY / OPEN DAILY / 10 TO 5) at (640, 64..128); `planet`
 (PLANETARIUM / THE NIGHT SKY / DAILY AT 6) at (-320..-256, 2880); `paper` (the day's paper in a glazed board: THE
 14TH, THE INSTITUTE: TOMORROW) on the shut kiosk's front (-384..-320, -640); `nosmoke` on the depot's east wall
 (512, 608..672); `bays` (BAY 1 / 10, BAY 2 / 20, two empty rows) on its west wall (-512, 608..736). The four
 `AJQFB` pieces are whole fence THEN. NOW's coordinates; THEN is + (0, 12288).
+
+**The hotel's bill reworded (2026-12-01).**
+
+> Vadim, playing MAP22, with a shot of the bill beside the depot's gate: "what Grand Hotel Rooms means here? Is this
+> just advert? It doesn't quite read this way"
+
+It was only an advert. It read as a nameplate for two reasons: its words (a name and ROOMS are what hangs over a
+hotel's own door), and its place since "long causes" cut the depot's gate at x 128..256, right beside its piece of
+the fence (256..320), so that it labelled the opening. The place stays (THEN's whole poster hangs where NOW shows
+what is left of one, and NOW is MAP10's); the words changed, in all three looks: STAY AT THE / GRAND HOTEL / LINE 1 /
+TO THE DOOR. An invitation, and it says the hotel is a ride away; line 1 is the hotel's on the stop's timetable
+(1 ГОСТИНИЦА) and on the bus's plate, so nothing new is told. The words and the reading are Claude's (Fable), not
+asked for word by word; look 1's sheet is 72 high now (was 64). The other bills were left: the opera's and the
+planetarium's give a time, the museum's hangs on the museum's own side, none of them is beside a door that is not
+theirs.
 
 **Things** (THEN only): tubs at (0, -384), (0, 320), (0, 2976), (-476, -456), (-476, -280); bins at (-216, -384),
 (208, -384), (-216, 320), (216, 320), (-216, 2976), (216, 2976); stands at (208, -232), (0, 2900); kits at
