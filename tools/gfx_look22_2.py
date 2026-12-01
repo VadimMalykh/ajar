@@ -591,15 +591,18 @@ def key(p, cx, cz, col):
 
 
 def p_hotel(p, spec):
-    grand, hotel = spec["words"][0].split(" ", 1)                   # GRAND HOTEL / ROOMS
+    stay, name, line, door = spec["words"]                          # STAY AT THE / GRAND HOTEL / LINE 1 / TO THE DOOR
+    grand, hotel = name.split(" ", 1)
     c1, zt, c2, zb = litho(p, (24, 104, 84), 606)
     cx = p.w // 2
     room = c2 - c1 - 6
-    say(p, grand, cx, zt - 8, CREAM, 2, room)
-    say(p, hotel, cx, zt - 24, GOLD, 3, room)
-    key(p, cx, (zt - 44 + zb + 36) // 2 + 6, GOLD)
+    say(p, stay, cx, zt - 6, CREAM, 1, room)
+    say(p, grand, cx, zt - 16, CREAM, 2, room)
+    say(p, hotel, cx, zt - 31, GOLD, 3, room)
+    key(p, cx, (zt - 50 + zb + 36) // 2 + 6, GOLD)
     p.rect(c1, zb + 34, c2, zb, RED)
-    say(p, spec["words"][1], cx, zb + 24, WHITE, 2, room)
+    say(p, line, cx, zb + 29, WHITE, 2, room)
+    say(p, door, cx, zb + 13, WHITE, 1, room)
 
 
 def p_paper(p, spec):

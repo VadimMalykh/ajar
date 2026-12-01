@@ -119,7 +119,7 @@ WORDS = {
     "bill": ("THE OPERA", "TONIGHT AT 7"),
     "museum": ("MUSEUM", "NATURAL HISTORY", "OPEN DAILY", "10 TO 5"),
     "planet": ("PLANETARIUM", "THE NIGHT SKY", "DAILY AT 6"),
-    "hotel": ("GRAND HOTEL", "ROOMS"),
+    "hotel": ("STAY AT THE", "GRAND HOTEL", "LINE 1", "TO THE DOOR"),   # an advert: the hotel is a ride away
     "paper": ("THE 14TH", "THE INSTITUTE: TOMORROW"),        # the date, the headline (the masthead: bars)
     "nosmoke": ("NO SMOKING",),
     "bays": ("BAY 1", "10", "BAY 2", "20"),                   # two rows (bay, line), and two empty rows under them
