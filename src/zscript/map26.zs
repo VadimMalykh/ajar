@@ -721,7 +721,7 @@ class Map26Test : EightTest
 		{
 			KillAll("Actor", 2);
 			HangIn(green, E, mo);
-			backer = Put("DoomImp", Off(FGREEN, 150, -30), InAngle(FGREEN), false);
+			backer = Put("DoomImp", Off(FGREEN, 100, -30), InAngle(FGREEN), false);
 			backer.bAmbush = true;
 			PoseAt(mo, E, 160, true, 30);
 			Info(String.Format("the imp with its back to GREEN's far side: %s; the player %s", Where(backer), Where(mo)));
@@ -736,7 +736,7 @@ class Map26Test : EightTest
 		}
 		if (At())
 		{
-			facer = Put("DoomImp", Off(FGREEN, 150, 40), InAngle(FGREEN) + 180, false);
+			facer = Put("DoomImp", Off(FGREEN, 100, 40), InAngle(FGREEN) + 180, false);
 			facer.bAmbush = true;
 		}
 		if (Seg(70) && tt == 69)
