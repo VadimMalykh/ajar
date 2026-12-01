@@ -78,6 +78,8 @@ HIDDEN = 1000       # a thing with tid HIDDEN + a cause's tid is there only in i
 LEVER = {NOW: "AJTHD3", THEN: "AJTHL2"}     # a cause's lever: dead NOW, live THEN (tools/gfx_then.py)
 LIVE = {NOW: "AJTHL3", THEN: "AJTHL2", BEFORE: "AJTHL1"}     # a lever that works at every time (a gate's)
 DEAD = {NOW: "AJTHD3", THEN: "AJTHD2"}      # where a cause's lever was, at a later time (tools/gfx_before.py)
+SEIZED = ("AJ34RU", "AJ34RUN")              # a cause's lever NOW seized with rust, up and down (tools/gfx_borrowed.py)
+SEIZED_T = 20264                            # AjarThenSeized (then.zs)
 
 
 class Part(str):
@@ -307,6 +309,16 @@ class Times:
         self.then.line(a, b, special=130, args=(cause,), playeruse=True, repeatspecial=True, mid=tex[THEN],
                        exact=True, **peg)
         self.now.line(a, b, mid=tex[NOW], exact=True, **peg)
+
+    def seized(self, a, b, cause, tid, at, tex=None):
+        """The cause's lever NOW on the wall piece a-b (where lever() put it), seized with rust (MAP34; then.zs,
+        AjarThenSeized): drawn as the past left it, `tex` (setting 0, any other; default SEIZED) by the cause's
+        setting, and USE at it says why it does not move. `tid` a thing id of its own, `at` a spot NOW for the
+        thing that stands for it."""
+        tex = tex or SEIZED
+        self.now.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=True, mid=tex[0], exact=True,
+                      user_seized0=tex[0], user_seized1=tex[1])
+        self.now.thing(at[0], at[1], SEIZED_T, id=tid, args=(cause,))
 
     def frame_cause(self, x, y, tid, frame, *, tag=0, basin=0, depth=0, gate=0, colour=0, when=NOW):
         """A long cause whose setting is what hangs in `frame` (a line id,
