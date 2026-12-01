@@ -28406,4 +28406,33 @@ to its end from each; RED is still needed (10096 states); without the trip no ex
 empty). Dropped: the sweep "after the experiment without the red skull" (a scripted end from states the brief did not
 ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED in hand, though the player can).
 
-**Checks** (filled in below).
+**Checks** (on the merged branch, main at 10af5a4 merged in; the full build `AJAR_OUT=build/bm3.pk3 ./build.sh` ends
+`built`; the budget and monster lines unchanged, x2.83 / x2.27 / x2.06 / x2.06 and 140 / 212 / 275 / 275):
+- MODE=1 rewritten (5b: the doors THEN open, the shutter down, the trip, the second key; E: the clocked door from 121
+  THEN, the shutter stops it, the desk's keys turn (the key off the HUD), the shutter up, hung in 170: it runs, the
+  words once, no leaf in 150; NOW the hall, the fight in its waves; USE at the NOW end: nothing; THEN down from 170:
+  it stops, light 176, no words; hung again: it runs, no words; NOW again, no second fight; 6: the red skull's door,
+  the closet, BLUE; 7: THEN with BLUE, DN shut, NOW down the corridor to the passage on foot, the yellow door, DN,
+  BLUE in the brass frame; the gone words never said): 73 checks, 0 failed, levelExited.
+- MODE=10 rewritten (the doors THEN open, the shutter down THEN and none NOW, the stores' supplies, BLUE in its closet,
+  the passage sealed from Entryway NOW, the shutter stops the carried door, the desk without the key: nothing; with
+  it: turned, spent, the shutter up, a second USE nothing; the machine runs, the words; the fight; the NOW end:
+  nothing with empty hands, on its leaf, with BLUE in hand; down THEN it stops silently, hung again it runs, no
+  words, no new fight; the red door locked, then open with the skull; out by the corridor, the yellow door, DN, BLUE
+  in the brass frame): 40/0, levelExited.
+- MODE=9 (thDoorsThenOpen, thShutterDownWithTheKey, thSecondKeyWords in place of the lock's checks; the arrivals
+  gate's checks from main): 51/0. MODE=2 23/0, MODE=3 20/0, MODE=4 16/0 (seamEntrywayWallAtThePassage: the walk north
+  up Entryway's green corridor stops at its own wall, y < 1664), MODE=8 28/0, MAP=LEAK MODE=1 25/0.
+- MAP21 MODE=1: 89/0, levelExited, as main's package (89/0). MAP22 MODE=1: 105/0, levelExited, as main's (105/0).
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2054 sectors, 832 things, 229 monsters).
+- MODE=11: the theatre's 27 views (54 shots), as before.
+- MODE=5, the whole tour: 230 views, 460 shots (`_5e.cfg` 10 more, `board25_shots.sh` 230). The machine hall's views
+  are now 215..229: 215 the hall THEN; 216 the shutter down from the desk; 217 the shutter close to (slats, the red and
+  white band); 218 the open doors from the passage THEN; 219 the desk's panel, the first key in, the second switch
+  empty; 220 both keys turned, the lamp lit; 221 the frame THEN, the shutter up, empty; 222 the passage NOW, its
+  south end a plain wall; 223 Entryway's green corridor, its north wall (the classic package); 224 the hall NOW; 225
+  the red skull's door shut; 226 open: BLUE in its closet; 227 the clocked door in 170, the machine running; 228
+  through it; 229 the machine's NOW end, the door hung THEN: no leaf. View 84 ("the passage") moved to (352, 1760),
+  the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
+
+**Not played by hand.** MAP25: nothing owed by this task.
