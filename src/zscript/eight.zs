@@ -515,12 +515,15 @@ class EightTest : EventHandler
 	Actor imp, inMouth, atGate;
 	int impThroughAt, impDeadAt;
 	Array<double> ceilLog;
+	int crossedAt, lowAt, upAt;
+	double lowest;
 	void Crusher(Actor mo)
 	{
 		if (At())
 		{
 			crush = Tagged(20013);
 			crushTop = CZ(crush);
+			lowest = crushTop;
 			HangIn(red, E, mo);
 			Info(String.Format("the crusher: sector %d, floor %.0f, ceiling %.0f; RED in %d", crush.Index(), FZ(crush), crushTop, red.frame ? red.frame.args[0] : 0));
 		}
@@ -528,71 +531,80 @@ class EightTest : EventHandler
 		if (At()) Pose(mo, CX + 486, 800, 0);
 		if (At()) { PressUse(mo); startedAt = tic; }
 		if (Seg(35) && tt == 34) Check("switchStartsTheCrusher", CZ(crush) < crushTop - 16, String.Format("ceiling %.1f after 35 tics (%.0f at rest)", CZ(crush), crushTop));
-		// into the hub, an imp after the player; through RED into the crusher box, which is coming down
+		// into the hub, an imp after the player; through RED into the crusher box, which is coming down; on across the
+		// box and off its south edge (128 down to the hall: an imp does not follow down that)
 		if (At())
 		{
-			PoseAt(mo, E, 200);
-			imp = Put("DoomImp", Off(E, 330), InAngle(E) + 180, false);
+			PoseAt(mo, E, 100);
+			imp = Put("DoomImp", Off(E, 240), InAngle(E) + 180, false);
 			imp.target = mo;
 			imp.SetState(imp.SeeState);
+			Keys(WALKKEY);
 		}
-		if (Seg(10)) {}
-		if (At()) Keys(WALKKEY);
-		if (Seg(30) && tt == 29) { Keys(); Check("playerInTheCrusher", PieceOf(mo) == 2 && crush == mo.CurSector, Where(mo) .. String.Format("; ceiling %.0f", CZ(crush))); WalkTo(CX - 160, 1000); }
-		// the imp comes through; the player leaves the box (down off its south edge, 128) before the ceiling is at a
-		// monster's height; the zombies stand, one in the far side's mouth, across its portal, one in the hub's gate
-		if (Seg(200))
+		if (Seg(45) && tt == 44) { Keys(); Check("playerInTheCrusher", PieceOf(mo) == 2 && crush == mo.CurSector, Where(mo) .. String.Format("; ceiling %.0f", CZ(crush))); WalkTo(CX - 160, 860); }
+		// the imp comes through or not; two zombies stand still from 150 tics after the switch: one in the far side's
+		// mouth (its middle in the recess, 8 in front of the portal line), one in the hub's gate E (8 in front of the face)
+		if (Seg(560))
 		{
+			double cz = CZ(crush);
+			if (cz < lowest) lowest = cz;
 			if (!impThroughAt && imp && imp.health > 0 && PieceOf(imp) == 2) { impThroughAt = tic; Info(String.Format("the imp came through RED %d tics after the switch: %s", tic - startedAt, Where(imp))); }
+			if (!impDeadAt && imp && imp.health <= 0) { impDeadAt = tic; Info(String.Format("the imp dead %d tics after the switch: %s; ceiling %.1f", tic - startedAt, Where(imp), cz)); }
 			if (tic - startedAt == 150)
 			{
 				inMouth = Put("ZombieMan", Off(FRED, 8), InAngle(FRED));
 				atGate = Put("ZombieMan", Off(E, 8), InAngle(E));
+				inMouth.bNoTarget = true; atGate.bNoTarget = true;
 				Info(String.Format("zombies: in RED's far side's mouth %s; in the gate E %s", Where(inMouth), Where(atGate)));
 			}
-			if (tic - startedAt == 185) { Pose(mo, CX - 160, 840, 90); Info(String.Format("the player off the box; ceiling %.1f; the imp %s", CZ(crush), Where(imp))); }
-			if (tt % 20 == 0) ceilLog.Push(CZ(crush));
+			if (tt % 40 == 0) ceilLog.Push(cz);
+			// the player under it, without godmode, for 12 tics, once it is below a player's height
+			if (!lowAt && cz < FZ(crush) + 50)
+			{
+				lowAt = tic;
+				Pose(mo, CX - 100, 1000, 90);
+				mo.player.cheats &= ~CF_GODMODE;
+				mo.A_SetHealth(100);
+				Info(String.Format("the player into the box: ceiling %.1f, floor %.1f", cz, FZ(crush)));
+			}
+			if (lowAt && tic == lowAt + 12)
+			{
+				mo.player.cheats |= CF_GODMODE;
+				int d = DamageTo(mo, "Crush");
+				Check("playerCrushedTakesDoomsDamage", d > 0, String.Format("crush damage %d in 12 tics:%s; health %d", d, Hits(mo, "Crush"), mo.health));
+				mo.A_SetHealth(100);
+				Pose(mo, CX - 160, 860, 90);
+			}
+			if (!upAt && cz > lowest + 0.5) { upAt = tic; Info(String.Format("the ceiling turns at %.1f, %d tics after the switch", lowest, tic - startedAt)); }
 		}
 		if (At())
 		{
 			string s = "";
 			for (int i = 0; i < ceilLog.Size(); i++) s = s .. String.Format(" %.0f", ceilLog[i]);
-			Info("the crusher's ceiling every 20 tics:" .. s);
-			Check("impFollowedThroughRed", impThroughAt > 0, String.Format("through at %d", impThroughAt));
-			Check("impCrushed", imp == null || imp.health <= 0 || DamageTo(imp, "Crush") > 0, String.Format("%s; crush damage%s", Where(imp), Hits(imp, "Crush")));
+			Info("the crusher's ceiling every 40 tics from the switch + 80:" .. s);
+			Check("impFollowedThroughRed", impThroughAt > 0, String.Format("through at %d; %s, its target %s", impThroughAt, Where(imp), imp && imp.target ? "" .. imp.target.GetClassName() : "none"));
+			Check("impCrushed", impThroughAt > 0 && (imp == null || imp.health <= 0) && DamageTo(imp, "Crush") > 0, String.Format("%s; crush damage%s", Where(imp), Hits(imp, "Crush")));
 			Info(String.Format("the zombie in the far side's mouth: health %d, %s; crush damage%s", inMouth ? inMouth.health : -1, Where(inMouth), Hits(inMouth, "Crush")));
 			Check("zombieInTheGateNotCrushed", atGate && atGate.health > 0 && DamageTo(atGate, "Crush") == 0, String.Format("health %d; %s; all damage%s", atGate ? atGate.health : -1, Where(atGate), Hits(atGate)));
 		}
-		// the player under it, without godmode, for 12 tics
-		if (At())
-		{
-			Pose(mo, CX - 100, 1000, 90);
-			mo.player.cheats &= ~CF_GODMODE;
-			mo.A_SetHealth(100);
-			Info(String.Format("the player back in the box: ceiling %.1f, floor %.1f", CZ(crush), FZ(crush)));
-		}
-		if (Seg(12) && tt == 11)
-		{
-			mo.player.cheats |= CF_GODMODE;
-			int d = DamageTo(mo, "Crush");
-			Check("playerCrushedTakesDoomsDamage", d > 0, String.Format("crush damage %d in 12 tics:%s; health %d", d, Hits(mo, "Crush"), mo.health));
-			mo.A_SetHealth(100);
-			Pose(mo, CX - 160, 840, 90);
-		}
-		// the ceiling back up: the zombie in the gate walks through the gate into the box (nothing stuck)
-		if (Seg(250) && tt == 249) Info(String.Format("ceiling %.1f", CZ(crush)));
+		// the ceiling going back up, high enough for a zombie (56): the one in the gate steps through it into the box
+		if (Seg(150) && tt == 149) Info(String.Format("ceiling %.1f", CZ(crush)));
 		if (At())
 		{
 			bool fits = atGate && atGate.TestMobjLocation();
 			int n = 0;
 			if (atGate) for (int k = 0; k < 6; k++) if (atGate.TryMove(atGate.pos.xy - Inward(E) * 8, 0)) n++;
-			Check("gateZombieNotStuck", fits && atGate && PieceOf(atGate) == 2, String.Format("fitted %d; %d of 6 steps of 8 made; %s", fits, n, Where(atGate)));
+			Check("gateZombieNotStuck", fits && atGate && PieceOf(atGate) == 2, String.Format("ceiling %.1f; fitted %d; %d of 6 steps of 8 made; %s", CZ(crush), fits, n, Where(atGate)));
 		}
 		// the stop: the player crosses line 303 (the box's east edge, WR) from the stairs
-		if (At()) Pose(mo, CX + 30, 960, 180);
+		if (At()) Pose(mo, CX + 40, 960, 180);
 		if (At()) Keys(WALKKEY);
-		if (Seg(8) && tt == 7) { Keys(); crushTop = CZ(crush); Info(String.Format("crossed? %s; ceiling %.1f", Where(mo), crushTop)); }
-		if (Seg(35) && tt == 34) Check("crossingTheEdgeStopsIt", abs(CZ(crush) - crushTop) < 0.01, String.Format("ceiling %.2f, %.2f 35 tics before", CZ(crush), crushTop));
+		if (Seg(20))
+		{
+			if (!crossedAt && mo.pos.x < CX) { crossedAt = tic; Keys(); crushTop = CZ(crush); Info(String.Format("crossed line 303: %s; ceiling %.1f", Where(mo), crushTop)); }
+			if (tt == 19) Keys();
+		}
+		if (Seg(35) && tt == 34) Check("crossingTheEdgeStopsIt", crossedAt && abs(CZ(crush) - crushTop) < 0.01, String.Format("ceiling %.2f, %.2f when crossed", CZ(crush), crushTop));
 	}
 
 	// === MODE=5: behind the trap: BLUE's far side in the closet of imps ===========================================
