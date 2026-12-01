@@ -92,6 +92,8 @@ import map_pdox                                  # the paradox lab (pdox.zs): la
 MAPS["PDOX"] = map_pdox                         # moves
 import map_borrowed                              # MAP34 "Borrowed Time" (pdox.zs, map34.zs): last, so that no other map's
 MAPS["MAP34"] = map_borrowed                    # numbering moves
+import map_found                                 # the found door lab (found.zs): last, so that no other map's numbering
+MAPS["FOUND"] = map_found                       # moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
