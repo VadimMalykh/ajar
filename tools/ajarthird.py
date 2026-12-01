@@ -87,8 +87,10 @@ def fallen(m, x, y, part, kind, angle=0, **kw):
     (through glass): in every go before `part`'s a body lies there (if it
     leaves one), as that go will leave it; at the start of `part`'s go it
     stands there alive, with no target and not in ambush; later goes find what
-    that go left. Nothing is enforced (no hall, no win, no watch). `kw` goes
-    to Map.thing (`skill=`)."""
+    that go left. Nothing is enforced (no win, no watch of its own). It may
+    stand in a window hall of `part` (MAP33's workshop): there it is the
+    hall's monster from the go's first tic (recorded, counted for its win).
+    `kw` goes to Map.thing (`skill=`)."""
     m.thing(x, y, FALLEN_T, angle=angle, args=(part, kind), **kw)
 
 
