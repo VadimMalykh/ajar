@@ -83,6 +83,13 @@
 //    they first came into the room (PdoxBegin keeps the place, the first tic
 //    they stand there; PdoxAnew): its box lies past the gate, and a player
 //    left there owing nothing would find the way on open with nothing paid.
+//  * WHEN AND WHERE IT WAS OWED (MAP34's second version, 2026-12-01: "here I actually
+//    don't see where previous me crossed what doors"). The first passage's line
+//    names its moment, m:ss of the go, as the lever's does. On the go bar under
+//    the clock (table.zs, TableBar; from go 2) every owed stretch of an earlier
+//    go is a mark at its place, in its gate's colour (the gate thing's
+//    user_colour; none: a plain one), and once this go is past it (paid, or
+//    the universe would have ended) it is dimmed.
 //  * No line the player reads says "credit" or "debt" (Vadim, 2026-12-01).
 //    An earlier self never opens the gate on credit: it goes through it when
 //    the gate is open for it (the rule above sees to it).
@@ -130,6 +137,7 @@ class AjarPdoxCause : AjarThenCause
 // The credit gate: a shutter that its plate holds open, and that opens on credit (the header).
 class AjarCreditGate : AjarShutter
 {
+	int user_colour;            // its colour (0xRRGGBB; 0: none): its owed stretches' marks on the go bar (table.zs)
 	bool creditWant;            // the player has come up to it with its plate not pressed (set each tic: PdoxCredit)
 	bool onCredit;              // it stands open on credit (until it is shut or its plate pressed)
 	bool refusedSaid;           // its "not before" said, once each time the player comes up
@@ -268,7 +276,7 @@ extend class AjarTimeHandler
 		{
 			let c = pdxCause[i];
 			if (!c) continue;
-			if (c.setting != pdxFirst[i]) th.SetCause(c, pdxFirst[i], null);
+			if (c.setting != pdxFirst[i]) th.SetCause(c, pdxFirst[i], null, true);
 			th.Snap(c);
 		}
 	}
@@ -509,7 +517,9 @@ extend class AjarTimeHandler
 			if (!PdoxOwedCount(logs.Size() - 1, tag))
 			{
 				pdxPassSaid++;
-				Say("The gate let you through, and nobody held it open.\nSomebody must: in a later go, at this moment, stand on its plate.");
+				// its moment said, as the lever's is (MAP34's second version, 2026-12-01)
+				Say(String.Format("The gate let you through at %d:%02d of this go, and nobody held it open.\nSomebody must: in a later go, at that moment, stand on its plate.",
+					ot / 35 / 60, ot / 35 % 60));
 			}
 			lg.owed.Push(ot);
 			lg.owedGate.Push(tag);

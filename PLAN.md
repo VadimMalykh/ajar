@@ -104,12 +104,6 @@ own; no board was promised.
 
 ### MAP24 "Left Hanging"
 
-- **A: the second version, named so in "the first version, as decided"**: the belt and its heap (a thing left on
-  the belt THEN is in the heap NOW), the string line, the lodger (a frame left empty for fifty years has one).
-  BLUE, the look and the cistern's water were built since. Plan, as MAP25's second version was made: (1) decided
-  on Fable from that section and "Seen early, explained later"; (2) the belt and heap as part A on the belt
-  lab's code, the string line and the lodger as part B, each a worker in its own worktree off a joint branch;
-  (3) `puzzle24.py` with the new bits, no stuck state; (4) joined, the walkthrough through both.
 - **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP25 "Open Door Policy"
@@ -158,17 +152,25 @@ The first playable version (built 2026-12-01: "MAP26 "Any Door Will Do": the fir
 
 ### MAP34 "Borrowed Time"
 
-(The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version".)
+(The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version"; the second the same
+day: "MAP34 "Borrowed Time": the second version", which cut room 1.)
 
 - **A: the secret way in from MAP26 or MAP27.** Neither level exists; until one does, MAP34 is reached by
   `MAP=MAP34 ./run.sh` only. Plan: with that level, "room 5 in small" (a door found hanging that the player has
   yet to hang), as the outline has it; not designed.
 - **B: "the case is a door"** (the later room walked into, a door or key taken from it and owed back). Plan: its
-  own lab first, as the outline says (old doors and goes together), then a sixth room.
+  own lab first, as the outline says (old doors and goes together), then a sixth room. The lab is built
+  (2026-12-01, "The found door lab (FOUND; built 2026-12-01)", at the end): its rules hold in the engine. **The
+  sixth room in MAP34 is still owed.**
 - **B: the prepared fight at the end** (an arena that cannot be won NOW, prepared THEN: MAP25's leak). Plan:
   designed on Fable with the case-is-a-door room, the level's end after room 5.
-- **B: a look of its own.** It wears the paradox lab's plain colours (the plate marks are bands of colour across
-  the far side of room 5, the gates lit the same). Plan: the usual look board.
+- **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
+  NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
+  numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
+  the far side of room 5, the gates lit the same), and a full look for the level is still owed. Plan: the usual
+  look board.
+- **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
+  doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
 - **Played by hand.** Nothing of it was; all is by scripted runs.
 
@@ -178,7 +180,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 
 1. **A, the holes**: all built 2026-11-30 (MAP18's secret, "the quick shutter", MAP32's, "the glass shows
    later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
-2. **A**: MAP24's second version.
+2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
+   belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP22's long causes; MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
@@ -17563,6 +17566,11 @@ stopped again with the player on the heap (the lab's MODE=3 tries a
 rising heap only); a saved game across the times; the automap (both copies
 side by side, as the design leaves it; mended 2026-11-30: one time on the automap).
 
+**2026-12-01** ("MAP25: the machine hall's surroundings as MAP21's"): the hall's west wall at y 352..416, where
+MAP25's same hall has its doorway to the passage, carries THEN that hall's doors shut, the plain MACHINE HALL face
+(`AJMHDR2`, a face 16 deep, USE does nothing); NOW Doom's stone there. Nothing else in MAP21 changed (its vestibule and
+pocket are now laid by `tools/post21.py`, which MAP25 shares; the map is the same).
+
 ## The joined maps lab (built 2026-11-26)
 
 Vadim: "I thought there could be several doom maps on one our map, connected
@@ -20091,6 +20099,15 @@ then after the turn AJM_EMY5 (the same harmony as the Doom band, fast); now
 AJM_ENS4 (after dark). None of the three plays on another map. To be judged
 by ear.
 
+Changed 2026-12-01, Vadim after playing: NOW was "too still music, should be
+something much more active, similar to THEN after monsters appear, but
+something different". NOW is AJM_ENF4 (Paradox Engine, Machine: C, 140, a
+synth bass and a square wave share the riff, four on the floor, a saw lead):
+as fast as the turn's piece, and electronic where that one is a band with
+brass, forty years on. No other map plays it. Night Shift (AJM_ENS4) is free
+again. The other fast piece no map plays is AJM_EGR1 (Garmonic Engine, Upside
+Down), if Machine is not it.
+
 **mapinfo**: MAP22 "Day Return"; MAP21's `next` leads here; its own starts
 it again until there is a MAP23.
 
@@ -20180,7 +20197,7 @@ AjarThen thing at (0, -200); 1006 sectors, 337 things).
 **The turn** (`map22.zs`): the first time the clocked door hangs in a
 twinned frame (`joinedAt`). Once: "The line runs to the same stop, forty
 years on. / Something is coming the other way."; the THEN music from
-AJM_EMY4 to AJM_EMY5 (NOW AJM_ENS4, the mapinfo's); the square's company
+AJM_EMY4 to AJM_EMY5 (NOW the mapinfo's, AJM_ENF4 since 2026-12-01); the square's company
 NOW (tid 2201, deaf until then) woken and set on the player. Every place
 THEN gets its company by ambush (cause 64) when the player next comes near
 it and sees it (`near` 640, the theatre's stage and the station 900); the
@@ -23441,8 +23458,9 @@ MAP21, MAP22 and MAP24 (built 2026-11-28)", at the end.)
 **To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; no way to the brass door without the hoist,
 the valve, GREEN left in 144 and GREEN left in 123; yard B only by C10 in 123; the megasphere only by C10 in 144.
 
-**Left for the second version**: the belt and its heap; the string line; the lodger; the site's own look (plain
-dressing first, a look board after Vadim has played); a second colour door, if the solver can be made to bear it.
+**Left for the second version**: the belt and its heap; the string line; the lodger (built 2026-12-01: the second
+version); the site's own look (plain dressing first, a look board after Vadim has played); a second colour door, if
+the solver can be made to bear it.
 
 ## MAP24 "Left Hanging": the first playable version (built 2026-11-28)
 
@@ -24055,7 +24073,7 @@ the epic one.
 |---|---|---|---|
 | I, 01 to 10 | 2 or 3 | MAP01 (when one of the five ambient ones is chosen; until then After Hours), **MAP07 Paradox Engine, Shuffle** | 1 now, 2 with MAP01 |
 | II, 11 to 20 | 4 or 5 | MAP12 Paradox Engine, **MAP15 Paradox Engine, Upside Down**, MAP18 Paradox Engine, **MAP20 Garmonic Engine, Slow** | 4 |
-| III, 21 to 30 | 6 or 7 | MAP22 (Night Shift now; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
+| III, 21 to 30 | 6 or 7 | MAP22 (Machine now, Night Shift until 2026-12-01; Mysterium Engine, Stream and Band then), MAP23 Mysterium Engine, Choir, MAP24 Mysterium Engine, Piano | 3 of the four built |
 
 Changed for it on this day, in `src/mapinfo.txt` (bold above). These three are the session's choice, not Vadim's
 ear; only maps whose piece he had not chosen himself were touched:
@@ -24993,7 +25011,9 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
   delivered); an idea, not designed, not built.
 - MAP22's depot: FOUND IN THE YARD. NOT OURS. Answer: the depot's loop ("The time door in the depot").
 - MAP10's bus: lodgers in its empty frames. Answer: a frame left empty for forty years has a lodger, one with a
-  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). No level teaches it yet.
+  door left hanging has not ("MAP24 'Left Hanging'", a candidate for its second version). Built 2026-12-01 in
+  MAP24's second version: the lodger of bay C's 102, gone while an old door hangs there, and the rig's notice THEN
+  (FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME DOES NOT STAY EMPTY.).
 
 **To add** (Claude's order: 1, 2 and 5 first, pictures only; 3 with the loans; the rest with the levels that
 answer them).
@@ -28512,8 +28532,10 @@ is no other way in.
 - *BLUE* leans NOW in a closet off the machine hall, x 1712..1968, y 1640..1944 (ceiling 128 over the hall's floor 56,
   the source's Doom look), behind a Doom door with the red skull's lock in the hall's east wall at y 1760..1824 (world
   x 1664: alcove 1664..1696, leaf 1696..1712; `Level.doom_door(always=True)`: the source's, open from the start, moved
-  by nothing). BLUE at (1872, 1792), facing west. THEN the east wall is plain. No ambusher's spot is within 32 of the
-  door's mouth or 96 of the wall there (asserted in `fight`), nor any supply.
+  by nothing). BLUE at (1872, 1792), facing west. THEN the east wall is plain. (Superseded in part 2026-12-01, "MAP25:
+  the machine hall's surroundings as MAP21's": the closet is MAP21's security post, ruined, x 1712..1936, y
+  1632..1952, 256 high; THEN the doorway is open into the post.) No ambusher's spot is within 32 of the door's mouth
+  or 96 of the wall there (asserted in `fight`), nor any supply.
 - *The stores' closet* keeps its red-skull Doom door and holds a soul sphere and a blue armour (tid DOOMS: there while
   the stores are Doom's).
 - *The pocket NOW*: the machine hall, its corridor west to the passage, the passage north of Entryway (yellow door,
@@ -29034,6 +29056,446 @@ left out, as they come only in their go):
 leaves its place before the second self comes is not looked at (an ordinary monster of part 2 either way). Skills
 other than 3: counted (thing by thing), not played.
 
+## The found door lab (FOUND; built 2026-12-01)
+
+**The idea** is Claude's, on Fable (2026-12-01), for MAP34's sixth room, "the case is a door" (item 5 of "The fourth
+secret level: the paradox department"); Vadim's word was "Also check further plans for map34, do that too". The player
+finds a door hanging NOW that nobody has hung yet. NOW is the later time, and a door hung THEN is an old door NOW (the
+old-door rule); here the old door comes first. The player takes the door they found NOW, and it is owed: it must be
+hung THEN in the same frame, which is how it came to be hanging there to be found. The thing was never made by
+anybody. Built by a worker on Opus in branch `found-door-lab`, as a rules lab: does it hold in the engine?
+
+Files: tools/map_found.py (the map), src/zscript/found.zs (the rules), src/zscript/foundtest.zs (the tests),
+tools/smoke_FOUND_1/3/4/5/6/7/8.cfg. Registered as PDOX is: tools/build.py (last, two lines), src/mapinfo.txt (the map
+block: next = itself, nointermission, nojump, nocrouch, no music, EventHandlers AjarThenHandler and FoundTest; two
+DoomEdNums, 20290 AjarFoundDoor and 20291 AjarFoundWay), src/zscript.zs (two includes). `MAP=FOUND ./run.sh`.
+
+**Hooks in existing files: none.** No line of ajar.zs, then.zs, plate.zs, pdox.zs, goes.zs, time.zs, timedoor.zs,
+paradox.zs, ajarmap.py, ajarthen.py or ajartime.py changed. found.zs uses, as they are: the AjarPdoxRoom thing (pdox.zs;
+fight 1, frame 101: it nails the clocked doorway and gives the go-1 clock and the lab's floor watch), AjarShutter
+(shut.zs; AjarFoundWay overrides its virtual Wants), AjarHandler.AgeFar (then.zs) and AjarTimeHandler.EndUniverse
+(paradox.zs), and reads the time handler's goes, fight, ot, takes, ghosts, logs and won. Its per-tic work runs in the
+AjarFoundDoor thing's own Tick (after the handlers' WorldTick in each tic), so nothing in GoesTick calls it.
+
+### The map as built
+
+THEN is NOW + (0, 4096) (`Times(off=(0, 4096), at=(64, 400), old=True)`: old doors on). One room of goes (fight 1) in
+two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) for X, the same + 4096 THEN (B THEN to
+1056); one box, one clock. Plain colours, THEN the warmer one; no monsters.
+
+- **A**, the near side (0..512 by 0..512, floor 0, ceiling 192): the player starts at (256, 64) facing north. In its
+  east wall the fixed clocked doorway (frame 101, 121 THEN; y 192..256), hung and nailed from the start by an
+  AjarPdoxRoom (64, 64), args (1, 0, 0, 101), as the paradox lab's. In its west wall **F** (frame 102, 122 THEN; y
+  384..448) and time door 1 (y 224..288). The box west of A ((-400,160)-(-208,352)), its door on its east side, the
+  plate that forgets at its west end.
+- **S**, the shutter in the wall between A and B (x 224..288, y 512..528, sector tag 621), worked from A
+  (ajartime.shutter): open only while somebody stands on **P** (ajartime.shutter_plate) in X. **THEN the same opening
+  stands open** (a sector of the shutter's size and look, 96 high, no shutter thing): it is not needed THEN, and B
+  THEN leads nowhere.
+- **B**, the far side (0..512 by 528..1040). NOW: time door 3 in its west wall (y 752..816) and in its north wall the
+  way on **W** (x 224..288, y 1040..1056, sector tag 622; an AjarFoundWay, a shutter worked from the exit side);
+  behind W a passage (192..320, 1056..1184) and the exit line at y 1184 (special 243), out of the room's zones. THEN:
+  B whole, no W, reached from A THEN through the open S.
+- **X**, the booth (768..1152 by 0..448, ceiling 160): the far side of the found door at both times (Times.far,
+  mouth in its west wall at y 192..256). NOW: P at (1096, 224) and time door 4 in its north wall (x 928..992). THEN:
+  time door 5, the same place.
+- **D**, the found door: GREEN (no other door here), ajarmap.door(frame=102), hung in F NOW from the start; the
+  AjarFoundDoor thing at (40, 470), args (102, 622, 1), marks it found (map_found.found_door()). Nothing hangs in F
+  THEN.
+- Asserted by the generator: ajartime.on_foot and covers for every zone (A NOW to its time door 1, A THEN to 2, B NOW
+  to 3, X NOW to 4, X THEN to 5; B THEN to A THEN through the open S); X sealed at both times (everything reached on
+  foot from X lies in X's zone: X, its mouth's recess and stub, its time door's); the way on outside the hall zone;
+  check_ids; NOW within half the shift. And for MODE 6: from P through X's mouth and F to S's face is 601, more than
+  twice the shutter's shutting running (12 tics, 16 a tic: 384).
+
+### The rules as built (src/zscript/found.zs)
+
+- **R1, a found door** (AjarFoundDoor.Tick, Look). D is an ordinary colour door (AjarDoor.IsOld false: USE takes it as
+  any door). While it hangs in F NOW as found (not yet taken in this go: `asFound`, set again at every new go, that
+  is every new AjarGoLog), it wears the forty-year look of the old doors (sprite AJQn, glow 40 instead of 80) and the
+  surround of X's mouth NOW is aged with it (AgeFar "Q", as an old door's far side). The first taking of it as found
+  in a go, by the player, says "This door was found hanging.\nNobody has hung it yet." (after the ordinary "You
+  unhinge"). Marked on the generator's side by a thing of its own (found_door()), not by an argument of the door: a
+  door's args[3] is taken (fixed, unseen, shadow, old from the start), and the thing needed no change to ajar.zs.
+- **R2, old doors hold inside a room of goes.** Nothing new was needed. D hung in F THEN makes its old door in F NOW
+  at once (then.zs OldHang: F NOW is free, D was taken from it); it opens onto X NOW and is "Rusted to its frame.". The
+  old door is not one of the room's doors (DoorBegin knows only those there at the first entry), and it does not need
+  to be: it is made and unmade only by D's hanging and unhanging THEN, which are. At the start of every go (and by the
+  plate that forgets) FirstDoors puts D back in F NOW: DoorSet unhangs it from F THEN, whose OldUnhang destroys the old
+  door, then hangs it in F NOW. An earlier self's taking and hanging, done again at their tics (GhostDoors), make the
+  old door again at the tic of the record. The player's hanging of D in F THEN says, once a go, "Forty years on it
+  still hangs there: the door you found."
+- **R3, a door carried through the nailed clocked doorway in a room of goes**: nothing new. The player's door is in
+  their hands wherever they walk; an earlier self's is in dHold, and its record is where it walked, THEN or NOW.
+- **R4, the contract way** (AjarFoundWay.Wants, AjarFoundDoor.WayOpen, WayTell). W opens to the player who comes up to
+  it (alive, within 96 of its face, either side, before its width) only while D hangs in F THEN (so its old door hangs
+  in F NOW). Otherwise it stays shut and says, once a go, "The door you came by was found hanging.\nSomebody has yet to
+  hang it." Once the room is left by it (the room in `won`) it stays open.
+- **R5, an earlier self cannot have walked through a wall** (AjarFoundDoor.WallWatch, Through). Each tic, for each
+  earlier self whose record runs: if its recorded places at the tic just played and the one before lie one within 64
+  of F's frame thing (in F's recess) and the other within 64 of the middle of X's mouth line, at the same time (NOW:
+  frame 102 and line 203; THEN: 122 and 223), it went through F between them. X is sealed, so nothing else carries a
+  body between the two places. If the frame at that time then holds no door whose far side is X's line at that time
+  (D, or its old door), the universe ends where the self is (EndUniverse, apart), saying "You changed the past, and
+  your earlier self walked through a door\nthat was not there. This timeline cannot be." D or its old door both count.
+- No line the player reads says "credit", "debt" or "paradox".
+
+### The tests (MAP=FOUND MODE=n tools/smoke.sh)
+
+On foot (8 a tic; MODE 6 runs, 16); every take, hang and the rusted refusal by a real USE (the engine's CheckUse).
+Run on the full build (./build.sh, exit 0), every check passed, no `AJARTEST x=0`, no VM abort:
+
+- MODE 3, order one (14 checks, 0 failed): go 1 takes D, goes through F into X (ot 59) and stands on P, which holds
+  S. Go 2 takes D NOW as found (R1's line), walks through the clocked doorway THEN carrying it, hangs it in F THEN
+  (ot 163; R2's line; its old door appears in F NOW, 40 years, opening onto X), back NOW, through S, held by go 1, and
+  out by W, which opens (R4). The self's walk through F at its tic finds D there: no end. Level left by W.
+- MODE 4, order two (12 checks, 0 failed): go 1 takes D, hangs it THEN (seen at ot 183, logged 184, see below),
+  walks back NOW and through the old door into X (ot 325). Go 2 begins with the doors put back (take logged 51, hang
+  184). It takes D NOW first at ot 52, for real. Go 1's self takes nothing, its taking mimed; it hangs D THEN at
+  ot 184 (the old door is made then). That the self goes through the old door with no wall is checked at (772,224).
+  S is held by the self from ot 428, W opens and the level is left.
+- MODE 5, the wall (3 checks, 0 failed): go 1 takes D at ot 41 and walks into X by it (ot 159) to P. Go 2 has D
+  in hand first. The self's walk through the empty F NOW (wall at ot 158) ends the universe at ot 159, at (757,225).
+- MODE 6, alone (8 checks, 0 failed): on P, S opens; off P at ot 116, S is shut at 130. Run to S, the player is there
+  at 154 and S holds the body back (y 495, the most north ever 495). D is hung THEN alone; W is never reached. Then
+  go 2 begins with the doors put back, and the plate that forgets puts them as found ("Every go is forgotten...").
+- MODE 7, unpaid (5 checks, 0 failed): go 1 on P from ot 116 holds S; go 2 goes through S without paying, W refuses
+  at ot 221 with R4's line, said once a go; W holds the body back.
+- MODE 8, the wall THEN (5 checks, 0 failed): go 1 hangs D THEN and walks THEN through it into X THEN (ot 252). Go 2
+  takes D NOW first (ot 41, before go 1's take at 111), so the self's taking is mimed and it never hangs D THEN. Its
+  walk through the empty F THEN ends the universe (wall at ot 251, end at (756,4320)).
+- MODE 1, views (no checks): A NOW with D found in F; the same after D is hung THEN (its old door); A THEN with D
+  hung; B NOW with W; X NOW with P.
+- Regressions, no check failed: PDOX MODE 3 (27 checks) and 8 (12), MAP32 MODE 3 (79 lines =1, level exited), THEN
+  MODE 3 (17, failed 0), PLATE MODE 3 (33), SHUT MODE 3 (21), MAP24 MODE 1, the way through (57 checks, failed 0,
+  level exited).
+
+### What did not work, and departures
+
+- Nothing in the design failed in the engine; no rule needed a mend in an existing file.
+- One artefact of the tests, not of the game: the tests press USE from their own WorldTick, after that tic's
+  GoWatch, so the player's take or hang is written in the go's log one tic after it happened (go 1 of MODE 4 sees the
+  old door at ot 183, its log says 184). An earlier self follows the log, so in go 2 the old door comes at 184. A
+  real USE comes in the player's think, before the handlers, and is logged at its own tic.
+- S THEN: an open opening of the shutter's size, no shutter (the brief left it to the builder).
+- D's look: forty years old only while it hangs in F NOW as found. Carried and hung THEN it is a plain GREEN door; its
+  old door NOW is forty years old again. So the door is seen to be young THEN: right by the times, but the same door
+  goes from old to new when it is carried back.
+- The found door is marked by a thing of its own (above), not by ajarmap.door(found=True).
+
+### What reads differently in play than on paper
+
+- R4's line, "The door you came by was found hanging", is said at W, where the player has come by S, not by D: in
+  order one the player of that go never went through D. It reads as "the door you used to get here (in some go)". A
+  plainer line for MAP34 may be "The door in the west wall was found hanging. Somebody has yet to hang it."
+- Nothing on the screen ties W to F. The only hints are the found door's look, R1's line when taken and W's line.
+- The found door hangs posed open at a jamb, nearly edge-on from the room: its flaking look is not much seen (MODE 1
+  views 0 and 1). The aged surround of X's mouth is seen only through the doorway.
+- Timings are not tight: in order one, go 2 is through S at about ot 390 on foot, go 1 stands on P from about ot 110;
+  go 1 may stand there as long as it likes. In order two go 1 is on P from about ot 370.
+
+### Not tested / not played by hand
+
+- Nothing was played by hand.
+- A self that walks back out of X through F (all the selves leave X by its time door).
+- Three goes or more; the paradox of touching an earlier self here (paradox.zs as everywhere).
+- MAP34's own room: not built (the sixth room is owed).
+
+## MAP25: the machine hall's surroundings as MAP21's (2026-12-01)
+
+Task `map25-like-21` (Claude on Opus, a worker of the Fable session). **Why.** MAP21 "In the Long Run" and MAP25
+"Open Door Policy" both hold the Institute's machine hall (MAP25's is MAP21's plan placed at O = (640, 1408) NOW, 1024
+by 768; THEN = NOW + (6144, 0)). Vadim played both: "why all building is so different in map21? It's the same place".
+Decided ("Let's do what's easier", then "Yes, go this way"): round the hall MAP25 is made like MAP21, with the parts
+not played shut; MAP21 gets only a shut door pointing at MAP25's side.
+
+**Shared, not copied.** `tools/post21.py` holds MAP21's plan of the security post (the vestibule), the corridor's first
+stretch (MAP21's pocket THEN) and the brass shutter in the hall's north wall, and the pieces that lay them THEN (the
+post's floor with the porter's desk and the turnstile's step; the glazed pass office with PASSES over it; the goods
+edge; the turnstile's squeeze; the stretch; the corridor at night beyond the grille; the grille; NO DOORS BEYOND THIS
+POINT; the shutter), in MAP21's numbers at a `Spot` (a map's point for MAP21's (0, 0) and its floor for MAP21's 0).
+`tools/map_longrun.py` calls them in the order it always laid them; `tools/map_opendoor_machine.py` (`surroundings`)
+calls them at O, floor 56. The words over ways are each map's own (`sign`): MAP21 numbers its signs with MAP11's
+(`map_institute1.SIGNS`), MAP25 names its own (`AJMHS0`, `AJMHS1`), since `tools/classic.py` builds MAP25 alone.
+MAP21's map is the same: its TEXTMAP (made as the build makes it, every earlier map first) is byte for byte the
+same as before with the west doors (below) left out; with them, the only lines that differ are those of the west
+wall at y 352..416 (both times) and the doors' recess.
+
+**MAP25 THEN** (the experiment's day):
+- The hall's east doorway (local y 352..416, 16 deep, MAP21's) is open into the security post (1040..1296, 224..544
+  local; x 7824..8080, y 1632..1952): the porter's desk with a small piece of apparatus on it, the pass office (glazed,
+  shut: nothing inside, no far side, no secret), the pass and key board behind the desk (`AJUPB1`, MAP21's), the notice
+  by the turnstile (`AJMHNA2`: MAP21's notice on that wall, its day TODAY as the hall's, where MAP21's says TOMORROW),
+  the turnstile (a squeeze: empty hands, both ways) on its step, the goods edge.
+- Beyond them the corridor's first stretch (1312..1504, 160..640 local, floor 16): the clock, the wall newspaper
+  (`AJUWN1`), NO DOORS BEYOND THIS POINT over the goods edge, a trolley in its corner. Where MAP21 has frames 103 (east
+  wall) and 104 (south wall) MAP25 has shut doors, the Institute's door faces (`AJMHF0`), a face each: USE does
+  nothing and says nothing. No frame, no pick-up, no monster.
+- The night grille across it at local y 640, shut: it stops everything. Through it the corridor at night to local y
+  1024 (one night lamp's pool, MAP21's ceiling), ending at a shut door (`AJMHF1`): scenery, never reached.
+- The brass shutter in the hall's north wall (480..544 local), shut: a face only (MAP25's night room is elsewhere and
+  stays where it is).
+- **Not as MAP21, on purpose:** the goods edge is a step of 20 and 20, not a drop of 40. In MAP21 the drop is a way
+  into the pocket with a door in hand, never back (the turnstile refuses a door); there the pocket has frames. Here
+  the stretch has none, and a door cannot be put down, so a player who dropped in with a door would be stuck in the
+  stretch for good. Two steps make it a way both ways. Also not carried: MAP21's night room's place behind the shutter,
+  its frames 103 and 104, BLUE's far side and the megasphere in the pass
+  office, the corridor beyond the grille (its rooms, the cellar, the goods bay, optics), the bolts, the hall's notice and
+  calendar by the east doorway (MAP25's are by its west doorway).
+
+**MAP25 NOW**: BLUE's closet behind the red skull's Doom door is MAP21's post, ruined, in the source's Doom look
+(STARTAN3, FLOOR4_8, CEIL3_5, 256 high, light 144): the desk's wreck in two pieces, stubs of the pass office's
+counter, no glass, Doom's stone (TANROCK2) in the east wall where the goods edge and the turnstile were; east of it
+nothing: the stretch does not exist NOW. BLUE leans where it did, (1872, 1792), facing the door. The post NOW is x
+1712..1936, y 1632..1952: MAP21's footprint but its west 32, which the Doom door takes (alcove and leaf, 48 deep where
+MAP21's doorway is 16: a Doom door with no alcove would show its leaf texture to the hall's full height). The pocket
+gains no link.
+
+**MAP21**: in the hall's west wall at y 352..416, where MAP25's hall has its doorway to the passage, THEN the hall's
+doors, shut, the plain MACHINE HALL face (`AJMHDR2`, MAP25's) in a recess 16 deep: a face only, USE does nothing. NOW
+Doom's stone there, as everywhere the institute had a way.
+
+**The model** (`tools/puzzle25.py`): THEN the post with its stretch is the place T_MH_CL (NOW MH_CL, BLUE's, in the
+pocket), walked to from T_MH and back (`walks_then`), and it is now one of THEN_PLACES (reached in every state of the
+check). A new line, `post_lines`: in 1412 configurations no link touches it but the hall's doorway. Every other proof
+line is word for word as before (1412 configurations of the pocket, 49200 and 9536 states, 19 states of the pocket's
+game, 18512, 43112, 10096, 95).
+
+**Checks** (on the branch with main at 5b5799b merged in; the full build `AJAR_OUT=build/full.pk3 ./build.sh` ends
+`built`; MAP25's budget and monster lines unchanged, x2.83 / x2.27 / x2.06 / x2.06 and 140 / 212 / 275 / 275; MAP21
+solvable as before, 16 door actions, 0 stuck):
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2161 sectors, 834 things, 229 monsters).
+  Of `map_longrun`: mapcheck 0 and thingcheck 0; itemcheck 2 (a target at (588, 9568) and rockets at (2120, 1120)
+  "out of reach"), the same 2 as main's, not of this task.
+- MODE=10: 48 checks (40 before), 0 failed, levelExited. New: lgPostThenWalkedInto (THEN from the hall through the
+  east doorway into the post), lgGoodsEdgeDown and lgGoodsEdgeBackUp (the two steps, both ways), lgGrilleStops (the
+  walk north stops at y 2032), lgShutDoor103Nothing and lgShutDoor104Nothing (USE at the shut doors: nothing said,
+  nothing taken), lgPostNowNoWayEastAtTheEdge and lgPostNowNoWayEastAtTheTurnstile (NOW with BLUE in hand the walk
+  east stops at the stone, x 1920).
+- MODE=1 73/0, levelExited; MODE=2 23/0; MODE=3 20/0; MODE=4 16/0; MODE=8 28/0; MODE=9 51/0; MODE=11 the theatre's
+  27 views (54 shots); MAP=LEAK MODE=1 25/0; MAP21 MODE=1 89/0, levelExited; MAP22 MODE=1 105/0, levelExited.
+- MODE=5, the whole tour: 236 views, 472 shots (`_5e.cfg` 12 more, `board25_shots.sh` 236). New views 230..235: 230
+  the post THEN from the hall through its doorway; 231 inside it (the desk, the pass office, PASSES); 232 the stretch
+  north to the grille and the corridor at night beyond; 233 south (the shut door where MAP21 has 104, the trolley, the
+  goods edge, NO DOORS); 234 the post NOW, ruined, BLUE leaning; 235 the hall THEN, the brass shutter in its north
+  wall. MAP21 MODE=5: one more row (18, the west wall: THEN the doors, NOW stone), 78 shots. All looked at: no missing
+  texture, no hall of mirrors.
+
+**Not played by hand.** MAP25: nothing new owed by this task ("Owed" unchanged).
+
+## MAP24 "Left Hanging": the second version, as decided (2026-12-01, Claude on Fable)
+
+The A item of MAP24 in "Owed": the belt and its heap, the string line, the lodger ("the first version, as
+decided", "Left for the second version"). Vadim has not seen this text; it is Claude's, from the outline ("a door
+is a long cause, and a third time"), the two labs and "Seen early, explained later".
+
+**What stays.** The way through (14 door actions), its frames, doors and keys, the water, the fights. No new
+frame and no new door: the solver's count stays within reach (two cause bits more). The three things are all off
+the way out: two secrets more, one room more, one of Ajar's own company. The level's idea is said three times
+more, each by another thing than a door on the way: crates, a wall, a tenant.
+
+**1. The belt and its heap** (a second flow, beside the water; the old door lab's flow 8).
+- THEN, the pump bay (the wet bay E, frame 123 at -120): the endurance rig's goods belt. It runs on the bay's
+  floor north into frame 123, 64 wide, three crates on it; standing at the start. Its lever on the bay's wall
+  (a cause THEN, 2 settings, the lever live THEN and dead NOW). What an endurance test of a door is: things sent
+  through it all day.
+- The heap NOW (a cause that follows frame 123 at its time, gated by the belt's cause, colour GREEN, as the lab's):
+  the belt standing, none; run into the empty frame, a low heap at the belt's end, in the cistern before 103 (24
+  and 12 high, walked over, under the water when the cistern is full); run with GREEN in 123 (or old GREEN: GREEN
+  left BEFORE in 143), the crates have gone through to GREEN's far side for forty years: the heap lies in the sump
+  NOW; any other door in 123, none (as the lab's rule; BLUE's far side gets no heap: a bend from the law, said
+  here).
+- The heap in the sump: in the north-west corner of the bottom, against the west wall north of the stair's foot,
+  five tiers of 24 from -128 to -8. 203's mouth stays clear (64 wide to walk). No tier above -64 nearer than 288
+  to the ledge with key 2 (so the heap is no dry way to key 2: checked by a scripted run from each tier, with
+  the run and the jump key held). It stands dry or in the full sump alike (its top 24 over the water).
+- What it reaches: **the third secret**, an alcove in the sump's west wall at the top tier, its floor at 16 (24
+  up from the top tier; 48 over the full water, not reached by swimming: checked). In it a soul sphere and a box
+  of rockets. Seen from the landing as a dark opening high in the wall, from the first visit.
+- So the secret is had by starting the belt THEN while GREEN hangs at E (on the way that is step 4, "a flow":
+  GREEN left in 123 for the water; the same door, the same frame, the second thing through it).
+
+**2. The string line** (a cause BEFORE, beside the hoist; the three times lab's bay 3).
+- A new room THEN and NOW, *the fitters' room*, south of the lobby and the hall's west end: (512, -368)-(1024,
+  -32), 128 high, a doorway from the hall's south wall at x 736..800. Its middle (x 688..848) is the way in; a
+  west strip (512..672) and an east strip (864..1024). One of two partitions was built, 16 thick: A at x
+  672..688 (the west strip walled off), B at x 848..864 (the east strip walled off).
+- BEFORE, on yard A's ground at the same place: no room; two lines of pegs and string on the ground at the two
+  partitions' places, one strung; a post with the lever between them (live BEFORE; dead plates at its place THEN
+  and NOW). The cause has two settings, A at the start. Pulled, the string is on the other line, and THEN and
+  NOW the other partition stands (a ceiling that comes down and one that goes up, `hold`, as the lab's).
+- What is in the strips. East (open at the start): THEN a medikit and shells, NOW a berserk pack. West (only with
+  the line moved to B): THEN a box of bullets and a stimpack; NOW **the fourth secret**: blue armour and a
+  backpack.
+- Nobody is ever shut in: the line is moved only BEFORE, where the player is not in a strip.
+
+**3. The lodger** ("Seen early, explained later": MAP10's bus has lodgers in its empty frames; the answer is
+here).
+- The law: a lodger moves into a frame left empty for fifty years; a frame with a door left hanging has none.
+  THEN the frames are ten years old and BEFORE new: no lodger at either, ever.
+- One lodger NOW (AjarLodger, as MAP10's: it knocks, steps out, strikes, goes back in). Its home is bay C's frame
+  102; it sleeps until the player first comes within 320 of bay C NOW. It uses NOW's frames 102 and 105 only
+  (never 101, 103, 104, 106; never a frame at another time), and a door in a frame plugs it as ever: the clocked
+  door hung in 105 at the first action, an old door anywhere.
+- By the law, while an old door hangs NOW in 102 (a colour door left THEN in 122 or BEFORE in 142) it never moved
+  in: it is gone at once, wherever it is, and it is back in 102 asleep when the old door goes. On the way this
+  happens at actions 4 to 6 (GREEN swapped into 122).
+- THEN, a notice on the rig in bay C beside the first one: FRAMES OFF TEST ARE TO BE KEPT HUNG. AN EMPTY FRAME
+  DOES NOT STAY EMPTY.
+- It is a hazard of the hall NOW and the answer to MAP10, not a lock: nothing on the way or in a secret needs it
+  dealt with. The solver does not model it (as in every level with one).
+
+**To prove** (`tools/puzzle24.py`, with the belt and the line as two bits): solvable in 14 door actions as now;
+0 stuck; nothing lost; every line of the first version and of BLUE's as now; the alcove only with the belt run
+and GREEN at E (123 or 143); the west strip only with the line at B; neither is needed for the way out. The
+state count is reported; if it does not stay bearable the two bits go out of the PUZZLE and the two secrets are
+proven by variants of their own.
+
+**Fights.** As built, and: two imps and a chaingunner (skill 3) in the fitters' room NOW; a cacodemon more over
+the sump when the alcove is entered. The budget is run again and reported.
+
+**The walk and the checks** (map24.zs): MODE=1 as now, to the exit, the count of checks not lower. A new mode for
+the three things: the belt's four states and the heap's place in each, the climb to the alcove dry and with the
+sump full, the alcove not reached by swimming, key 2 not reached from any tier; the line at A and at B, THEN and
+NOW, the strips' things; the lodger asleep, woken, plugged by the clocked door in 105, gone with old GREEN in 102
+and back after, never THEN or BEFORE. Views of each for a person to judge.
+
+**Still left after this version**: played by hand; the keys on the automap ("Owed").
+
+## MAP24 "Left Hanging": the second version (built 2026-12-01)
+
+Built on Opus from the section above, in the worktree `map24-second`. The first build met the brief's stop
+condition (the belt's crates blocked the walk through 123: "The stop", below); the fix was decided on Fable the
+same day and is built ("The crates and the belt", below). Everything passes its checks.
+
+**What was built.** `tools/map_lefthanging.py`, `tools/puzzle24.py`, `tools/look24.py`, `tools/gfx_lefthanging.py`,
+`tools/gfx_look24_4.py`, `src/zscript/map24.zs`, `src/zscript/enemies.zs`, `tools/smoke_MAP24_6.cfg` and `_7.cfg`.
+- **The belt** THEN on the pump bay's floor, x 1760..1824 from the stairs' foot (y 544) over the grate into 123's
+  recess (both tagged: `BELT_T` 924, with the outfall's 2416 by `moreids`); curbs 16 high either side (1744..1760,
+  1824..1840); three crates at y 584, 624, 664; its lever on the bay's west wall at y 608..672 (cause 15, live THEN,
+  dead NOW in the cistern). **The heap** NOW (cause 16, `frame_cause` on 123 gated by 15, GREEN): setting 1 the low
+  heap before 103 (y 672..720 12 up, 720..768 24 up), setting 2 the sump's five tiers, each 128 x 64 at x 1024..1152,
+  y 704..1024, from -104 up to -8 (`heights`, `raised` lid AJDSTOF, sides AJDSTOR: the old door lab's crates).
+- **The alcove** (944..1024, 960..1024), floor 16, ceiling 104, secret, with a small lamp of its own (its ceiling
+  the TLITE6_4 lamp strip, light 168; it was 96 and read from the landing only as a thin dark slot); a soul sphere and a box of
+  rockets; entered, map24.zs sets cause 14 and one cacodemon comes over the sump (`AMBUSH_CAUSE`, arg 14 * 16 + 1).
+- **The fitters' room** THEN and NOW (512..1024 by -320..-32, 128 high; the design's south wall at -368 moved 48 north
+  so that the post BEFORE stands where the wall's dead plate is), the doorway at x 736..800 from the hall; partitions
+  A (672..688) and B (848..864) on the string line's cause 17 (`hold`; B comes down before A goes up, so a change
+  takes 128 tics), the west strip NOW a secret. BEFORE: the post (736..800, -336..-320) with the lever on its north
+  face, pegs (8 square, 12 high) at each line's ends and middle, strings 4 wide between them (tags 2405, 2406; the
+  strung one's floor is AJLHSTR, the other the yard's ground, map24.zs `ShowStrings`). Things as designed; two imps
+  and a chaingunner (skill 3 only) in the middle NOW.
+- **The lodger** NOW at (832, 500), args (320, 102, 105). enemies.zs: args[1..4], when any is set, are the only
+  frames it may use (`Lets`, in `A_LodgerWait` and `WayBack`); all 0 as before, so every other lodger is as it
+  was (MAP10's smoke tests and `MAP=TEST MODE=7` as on main). map24.zs `TendLodger`: while an old door hangs NOW
+  in 102 it is sent home inside, asleep, its wait held; when the door goes it is home asleep again (70 tics); out at
+  another time it is sent home (a guard: it never was in the runs).
+- **The rig's second notice** THEN on bay C's north wall at x 880..944 (look 4 draws it, `p_notice` with
+  `card=2`, a small C; the plain level's AJLHN1 from gfx_lefthanging, in the first card's manner).
+
+**The solver** (`tools/puzzle24.py`): the belt and the line as causes, `alcoveN`, `fitWestN/T`, `fitEastN/T` as
+regions. `MAP24: solvable in 14 door actions, 99811 states, 0 stuck` (the first version: 20504), nothing lost. The
+first version's lines as before (the same verdicts; the state counts grow by the two bits). New: without the belt
+run, the alcove never reached (14, 49751 states); without GREEN at 123 at its time (123 THEN, 143 BEFORE), never
+reached (19 door actions, 91379); without the line at B, the west strip never reached THEN or NOW (14, 49907);
+without the two secrets' walks the way out is still 14 (90755). The solver does not model the crates: its
+shortest way runs the belt on the way (a free cause), which in the game sends the crates through GREEN in 123.
+
+**The stop: the crates in 123** (MODE=6, measured). Three crates sent through a door in 123 do not all come out:
+the first stops about 40 past the far side's portal, the second in the far side's recess, and the third stays in
+123's recess THEN, 0.2 short of the portal (y 783.8), held by the second. With GREEN in 123: the store THEN gets
+crates at y 1000.6 and 1032.6 (223's recess), one stays in 123's (783.4); with the ten-year door: yard B BEFORE at
+712.6 and 769.5 (143's recess), one in 123's. In both the player stops at y 751 in the pump bay and does not get
+through 123, the belt running or stopped; from yard B he cannot reach 143's mouth. Run into the empty frame first,
+the crates queue at 703.7, 735.8 and 768.0 (the first in 123's mouth); the ten-year door can still be hung there by
+USE from beside the queue, and then the same happens. The ten-year door in 123 is the way to yard B: run at the wrong
+time, the belt shuts the level (yard B is reached only through 123 / 143).
+- The smallest change then named: a crate that has gone through a door out of the pump bay is taken away (as
+  MAP17's hopper takes what it is sent). Tried on a scratch package: the crates went through, the player walked
+  into the store and into yard B, but the belt in 123's recess pushed him back into the door when he came back from
+  yard B walking (he stood at 780.9 in 143's recess).
+
+**The crates and the belt** (decided on Fable 2026-12-01, built; map24.zs `AjarLeftHanging.TendBelt`, every tic):
+- **No crate ever stays in the way.** A crate out of the pump bay THEN (x 1664..1920, y 384..800, at THEN) has gone
+  through the door in 123, whatever door: it is taken away at once past the far portal, with MAP17's hopper's fog
+  and sound (measured: the store at (1184, 1035.5), 223's recess; yard B BEFORE and the cistern NOW at 779.5,
+  143's and 103's recesses). With 123 empty a crate past the belt's end (its centre over the grate, y > 724)
+  drops through the grate and is taken away there (at 724.3 to 728.1): no queue. A crate at rest over the grate or
+  in 123's recess goes too, whatever hangs there (it happens when the belt is held with one on the grate).
+- **The belt is fed while it runs**: every 100 tics of carrying a crate comes onto its start (1792, 560), never with
+  three or more in the bay, nor onto anything standing there (it waits a tic). The three of the start ride off in
+  the first 36 tics; a fed crate reaches the grate or the portal in 30 to 38 tics, so after the first three there
+  is one crate on the belt a third of the time and none the rest. Standing, the belt keeps what is on it (at the
+  start the three crates at 584, 624, 664).
+- **The belt is held under the player**: while a player's square (centre and four corners) is on its sectors (tag
+  924: the belt, the grate before 123, 123's recess) the scrolling stops (`AjarThenBelt.Run(false)`, again every tic
+  while held); the cause's setting and the heap are unchanged; off it, it runs again. Coming back from yard B
+  through 143 he is not pushed back (at a walk he stood at (1792, 440) THEN 59 tics after, up the bay's stairs; at a
+  run at (1792, 351)); walking on the belt to 123 he stops at the frame (767.8) and stays there.
+
+**Checks** (on `build/ajar.pk3` of this branch unless said):
+- MAP24 MODE=6 (the new checks): 90, none failed, three runs in a row (the first build: 75, 8 failed, the crates in
+  123). Made steady after the merge of main, when one run in two failed 6: the lodger, awake and hunting the player
+  through the checks, followed him into the sump and drowned when it was filled (three times 20, `water.zs`), and
+  once stood under him at the ledge's foot. Now MODE=6 has none of Doom's monsters at any tic (the ambushes are
+  seen to come, the alcove's cacodemon by its ambush), the lodger is held at home until its own checks, and a dead
+  lodger fails one check (`theLodgerLivesForItsChecks`), not every one after. New: no key 2 from a monster's head at
+  the ledge's foot (the lodger's, 60, and a hell knight's, 64: MAP24 has no jump, the ledge is 48 over the higher);
+  killed is killed (the lodger shot dead stays dead where it fell when an old door hangs in 102 and goes again). The crates and
+  the belt: through the grate at the empty frame (no queue), through GREEN and the ten-year door and taken away; no
+  crate left anywhere but on the belt after 20 seconds of running with 123 empty, GREEN, the clocked door and the
+  ten-year door (counting every crate in the level); into the store and back through GREEN, into yard B and back
+  through 143 at a walk and at a run, the belt running; through the ten-year door with the belt stopped; the
+  ten-year door hung by USE from in front of the frame (on the grate) after the belt ran into it empty, and through
+  it; walking on the running belt to 123, not carried standing there, the belt running again once he is off (the
+  checks renamed from "past the crates": `intoTheStoreThroughGreenBeltRunning`, `backThrough223IntoThePumpBayBeltRunning`,
+  `throughTheTenYearDoorIntoYardBBeltRunning`, `throughTheTenYearDoorBeltStopped`, `throughTheTenYearDoorAfterTheEmptyFrame`).
+  The rest: the belt's lever live THEN and dead NOW; the heap in each of
+  the belt's states (standing none; empty frame the cistern's, -108 and -96; GREEN or old GREEN the sump's, -104 to
+  -8; the ten-year door, the clocked door and BLUE none); up the heap dry and into the alcove (soul sphere, rockets,
+  the secret, the cacodemon); key 2 from no tier, running and running with strafing, the jump held (from each
+  tier's east edge at the speeds a long run reaches, 15.06 and 19.29 a tic: each lands on the bottom at x 1424);
+  the heap rising under the player (he rides it to -56) and going from under him; in the alcove when it goes; the
+  cistern's heap rising under him; full (sump at -32): out of the water onto the heap and into the alcove; the
+  alcove not by swimming (two tries: under its floor at -22.8 and -56). The line: at A at the start, the doorway,
+  the east strip (berserk) and the west shut, THEN and NOW; the dead plates THEN and NOW; the lever BEFORE to B
+  (the strings swapped); the west strip at B (armour 200, a backpack, the secret) THEN and NOW, the east shut; A
+  waits while the player stands on its line and comes down when he steps off. The lodger: asleep with the player
+  away, woken in bay C, out of 102; with the clocked door in 105 it knocks at 102 only (1224 tics at 102, 0 at
+  105); gone at once with old GREEN in 102 (GREEN THEN in 122, and BEFORE in 142), never out while it hangs; home
+  and asleep when it goes, out again when the player comes; only 102 and 105, only NOW, all along.
+- Views (MODE=7, 36, `tools/smoke_MAP24_7.cfg`).
+- The build: `./build.sh` rc 0, no ZScript warning; every entry of `ajar.pk3` byte for byte as this branch's base
+  (41eadab) but `maps/MAP24.wad`, `zscript/map24.zs`, `zscript/enemies.zs` and three new textures (AJLHN1, AJLHSTR,
+  the look's card AJ44P0IT); `proofs.json` changed only in MAP24's entry. Built again with the crates' fix and the
+alcove's lamp: rc 0, and against the first build only `maps/MAP24.wad` and `zscript/map24.zs` differ. mapcheck (284 sectors, 4 secret sectors),
+  thingcheck, itemcheck: 0 problems each. `python3 tools/puzzle24.py all`: "To prove: all hold" (4 min 38 s; again after the fix, the same verdicts).
+- MAP24 MODE=1 57/0 (`levelExited`); MODE=2 82/0 (both again after the crates' fix) (three poses moved off the belt's crates: `pumpBayOpenThen` walks to
+  x 1712, `pumpBayDryThen` and the clocked door's drain stand at x 1712; MODE=3's two views of the clocked door in
+  123 from (1712, 560)); MODE=3 43 views; MODE=5 the tour, 83 views. MAP21 89/0, MAP22 105/0, MAP23 63/0, MAP25 67/0
+  (each `levelExited`), `MAP=BEFORE MODE=1` 42/0. The lodger's code: MAP10 MODE=1 the same 12 ambushers, MODE=3 the
+  same lines as main's package, `MAP=TEST MODE=7` (the lodger's own test) 6/6.
+- The budget (`python3 tools/map_lefthanging.py budget`): monsters by skill 1/2/3 54/81/103 (the first version
+  51/77/98): the fitters' room 3 at skill 3 (1 at skill 1), the alcove's cacodemon, the lodger. Supplies: heal 575,
+  armour 500 (the first version 340, 300); the level's ammunition x2.92 of its monsters' health at skill 3 (2.89).
+
+**Bends from the design.** The fitters' room's south wall at -320, not -368 (above). The notice hangs on bay C's
+north wall east of 122, not "beside the first one" (that one is over 121 in the test room). The chaingunner is
+skill 3 only; the two imps are thinned as every Doom monster (skill 1 keeps one). The lodger's "gone" keeps it
+inside at its home with its wait held (it is not removed): a dead lodger stays dead.
+
+**Not done, not tested.** Nothing played by hand. The lodger in a real fight (the tests
+are god mode, notarget, with the lodger's knocks forced in the plug test). The views (MODE=7) were looked at again after the crates' fix
+and the alcove's lamp: the belt running into the empty 123 bare, nothing queued; GREEN in 123 with a crate's fog in
+its portal; the store at 223 with no crate left; the alcove lit, its lamp strip, the soul sphere and the rockets
+plain from the top tier and from the sump's bottom. From the landing (1450, 420) it is now a lit opening with the
+box of rockets in it, but still narrow: at that slant a nearer wall hides most of it (a view from further east
+on the landing, or a wider opening, would show more; not done).
+
+**MAP24 still owes**: the keys on the automap (C, "Owed").
+
+
 ## MAP26: the first level in after, the concept (2026-12-01, agreed with Vadim; nothing built)
 
 **Vadim** (2026-12-01): "Let's start working on map26 concept. My understanding that it's happening mostly in future
@@ -29296,6 +29758,200 @@ hitscanHitOneTakesTheShooter (four shots, all missed, see point 5); with the sho
 - The red key gate W as a keyed gate (it cannot be walked through: 16 deep); its key logic is NW's.
 - A player shooting a monster through a door (the hitscan through a portal is shown monster to monster and player to
   barrel only).
+
+## MAP16: the Pair becomes a plain BLUE door (built 2026-12-01)
+
+**What Vadim found, playing:** MAP16's TEAL Pair had one leaf, "the head", fixed for good in frame 110 in the
+sealed lobby (east wall, under the WEIGHBRIDGE sign); the other leaf was the one the player carried and the porter
+stole. A Pair whose one leaf never moves is a plain door whose far side is where that leaf hangs: a plain door
+wearing a Pair's mark. So it is one now. The play is meant to be the same as before.
+
+**What changed** (built on Opus in the task `map16-plain-door`):
+- `tools/map_institute6.py`: one plain **BLUE** door (BLUE was not used in MAP16) leans where the player's leaf
+  leaned, (384, -2080) in the reading room. Its far side is where the head's frame was: the lobby's east wall,
+  (1168, -2080)-(1168, -2016), out (1, 0), floor Z3, built as GREEN's and RED's far sides in the same file
+  (`ajarmap.recess(..., far_id(BLUE), FOOT, far_colour=BLUE, color=tint(STEEL))`). The WEIGHBRIDGE sign over it,
+  the warning beside it, the plate and the dial are as they were. Frame 110 and the head's leaf thing are gone
+  (216 things, 2 fewer). The den's frame 105 takes BLUE only: `home=far_id(BLUE), only=5` (a frame like any other
+  that takes one plain door and is no way out, MAP32's form; `only=1`, the brass frame's, would make it a way
+  out). Its trim is the plain frame's, as it was (the TEAL-only frame had no mark either). RED's ambush cause
+  stays; the reading room's `10 + TEAL` is `10 + BLUE`. The PUZZLE graph: `BLUE: dict(home="lobby",
+  lean="read")`, `only={HOME: VIOLET, DEN: BLUE}`, the porter `takes=(BLUE,)`, plain `ajarmap.NAMES`; no
+  `LEAVES`. The docstring says so.
+- `src/zscript/enemies.zs` (the porter, AjarThief): `Porters()` takes, for a frame with `only=5`, the plain door
+  whose far side the frame names (`FarAt(d, own) == own.args[1]`, not a Pair, not a Stray); for `only=3` a leaf of
+  the frame's Pair, as before. One line of code; the rest is words ("its door" for "the leaf") in the porter's
+  comments. Nothing else about it changed.
+- `src/zscript/map16.zs`: the head frame is gone from the code. Two helpers: `LobbyOpensOnto(n)` (BLUE hangs in
+  frame n, its far side's line 202 is open and its portal leads to frame n's line) and `LobbyShut()` (BLUE hangs
+  nowhere and line 202 is a wall). Every `head.door.args[0] == 101/104/105` is `LobbyOpensOnto(101/104/105)`;
+  `StairLeaf()` is `DoorOf(2)`. Words: "the leaf" is BLUE, "the head" BLUE's far side, in comments, check names
+  and the views' notes.
+
+**Checks renamed** (same facts): walkthrough `headIsShutAndFixed` -> `farSideShutBlueLeans` (it checked the head
+shut and nailed by itself; now: BLUE leans in the reading room and line 202 is a wall), `tookLeaf` -> `tookBlue`,
+`throughGreenWithTheLeaf` -> `throughGreenWithBlue`, `leafInTheCanteen` -> `blueInTheCanteen`,
+`upThroughRedWithTheLeaf` -> `upThroughRedWithBlue`, `redSwappedForTheLeaf` -> `redSwappedForBlue`,
+`throughTheLeafToTheLobby` -> `throughBlueToTheLobby`, `leafSwappedForRed` -> `blueSwappedForRed` (and now also
+`LobbyShut()`), `leafAtTheBase` -> `blueAtTheBase`, `headOpensIntoTheDen` -> `farSideOpensIntoTheDen`,
+`throughTheHeadIntoTheDen` -> `throughTheFarSideIntoTheDen`; MODE=3 `porterCarriesTheLeafToTheDen` ->
+`porterCarriesBlueToTheDen`, `porterGoesForTheLeafAgain` -> `porterGoesForBlueAgain`, `redHungLeafCarried` ->
+`redHungBlueCarried`, `baronOutOfTheHeadOntoThePlate` -> `baronOutOfTheFarSideOntoThePlate`, and the same names
+as the walkthrough's. None removed, none added: 46 names in the walkthrough, 35 in MODE=3, as before.
+
+**Results** (the worktree's full build ends `built`; every level's solver line the same as main's proofs):
+- Solver: MAP16 solvable in 10 door actions, 4788 states, 0 stuck, nothing lost: the same numbers and the same
+  solution step by step as before, with "BLUE" for "the TEAL leaf". (The task's brief said 9529 states; main's
+  build, this file's arch-vile section and a run of the solver on main's generator all say 4788.)
+- `mapcheck map_institute6`: 308 sectors, 216 things, 129 monsters, 1 secret sector, 3 problems: the same three
+  SLOT lines as main's (in the labs, none near the lobby or the den), none of this task's. `thingcheck` 0, `itemcheck` 0.
+- `MAP=MAP16 tools/smoke.sh`: 46 checks, none failed, `wayOutBuilt` and `levelExited` (out by the brass frame);
+  the reading room's ambush comes as cause 12 (BLUE taken).
+- `MAP=MAP16 MODE=3 TIMEOUT=260 tools/smoke.sh`, twice: 41 checks each (both rounds of the baron), none failed;
+  the porter carries BLUE to the den, leaves GREEN swapped under its hands, the baron comes out of BLUE's far side
+  onto the plate, the dead weight settles, another porter comes.
+- `MAP=MAP16 MODE=2 EXTRA=-nomonsters tools/smoke.sh`: the 22 views. Looked at: through the glass from the
+  reading room, in the lobby, on the plate and through the glass to the dial: the far side is BLUE's (the blue
+  surround, the shut BLUE door's face) under the WEIGHBRIDGE sign, the warning and the dial beside it, the plate
+  before it; nothing torn or missing.
+- `MAP=LAB` 13 checks, `MAP=LAB MODE=2` (company with a Pair) 9, `MAP=MAP11` 18 and levelExited, `MAP=MAP04`
+  (a thief that is no porter) 19 and levelExited: none failed.
+
+**For the player, beyond the colour and the mark:** in the lobby there is no leaf standing open at the jamb of the
+far side any more (a far side shows only the portal or the shut door's face); USE on it says nothing (the head
+said "This doorway is part of the building"); a player carrying a door to the den's frame is told "This frame
+takes the BLUE door and no other." instead of the TEAL leaf's words.
+
+**Not played by hand.** MAP16: nothing owed ("Owed" unchanged).
+
+## MAP34 "Borrowed Time": the second version (built 2026-12-01)
+
+Built by a worker on Opus in branch `map34-past-reads`, from Vadim's first play of the first playable version
+(above) and the fixes proposed to him. `MAP=MAP34 ./run.sh`.
+
+### What Vadim said
+
+- Room 1: "So you just shoot and it opens doorway - I mean nothing temporal, paradoxic or puzzle in it".
+- Room 3 THEN: "why this room in the past is completely different (no pits)?" and then: "how I should make that
+  connection, that it was past, and there is the future. I click something in the past and it changed the future.
+  No, it just looks like I put switch in one room and it raise something in another room".
+- Room 5, go 2: "here I actually don't see where previous me crossed what doors".
+- To the fixes: "Yes let's go with all proposed fixes".
+
+### What was cut, and why
+
+**Room 1 ("Shoot the past") is gone**: the corridor, H1, the walled passage (cause 30), the target, the barred
+doorway 101/121, the pistol clip and Map34Handler (its line). A shot that opens a way is a switch at a distance:
+nothing in it is about time, a paradox or a puzzle, as Vadim found. The idea it was reaching for is kept in
+"Owed" as its own lab ("shooting the past as a paradox"). The player now starts in room 2 at the bridge room's
+start, (256, 64), with no drop; no weapon or ammunition lies anywhere in the level (asserted by the generator,
+checked by MODE 3). The rooms keep their numbers 2 to 5 (fights 2 to 5); the generator's docstring says there is no
+room 1.
+
+### What was built
+
+**B1. Rooms 2 and 3 are one place at two ages.** THEN has the same geometry as NOW: the trenches, the bridges, the
+doorway (room 3 THEN used to be one floor without trenches: that is what made it read as "another room"). THEN is
+new: MAP11's look 2 (Thaw), full light (200 to 224), every lamp lit, tread-plate bridges (AJIPT2, sides AJISR2).
+NOW is forty years on: look 3 (Post Box), dimmer (112 to 160), some lamps dead (room 2's far side; room 3's island
+1, trench 2 and the far side), a stained cracked floor where the lamp is dead (AJ34ST3), rusted bridges (deck
+AJ34BR3, sides AJ34BS3). Landmarks: a bay number painted on each trench's east wall (room 2: "1"; room 3: "1", "2",
+"3"), fresh THEN (AJ34N<d>2), faded and flaking NOW (AJ34N<d>3). New pictures in tools/gfx_borrowed.py (called at
+the end of gfx.make_all); everything else is the looks' own. tools/map_pdox.py gains `aged=` on bridge_room (and
+`dress()`, `aged_bridge_room()`); without it the lab's room 1 is as before: **the lab's TEXTMAP is byte for byte
+the same** (md5 45267bba1c7b0795c1ff5c90f988f6d3 before and after).
+
+**B2. The lever moves THEN's bridges over 64 tics** (then.zs already moved every sector with a cause's tag at any
+time; nothing new there). Every place and trench THEN has a time door on foot, as NOW. The paradox rule for an
+earlier self on a bridge taken down holds THEN too (MODE 7, below): PdoxWatch looks at the floor under a self,
+whatever its time.
+
+**B3. The lever NOW is seized with rust**, on the same spot as THEN's: a wall line (special 130 on use, its tid
+the AjarThenSeized thing's, Times.seized in tools/ajarthen.py) that shows AJ34RU (up, as the past left it in
+setting 0) or AJ34RUN (down, any other setting): AjarThenSeized (then.zs, thing 20264) follows its cause and sets
+the line's middle texture. USE: "Seized with rust. It has not moved in years." and the player's *usefail sound.
+Room 2's is thing 6031 at (470, 296), room 3's 6032 at (470, 2168).
+
+**B4. NOW's bridges are in their new state at once**, on the tic of the throw, with a short shimmer for a player
+who is NOW in that room: a blend (d8e6ff, 0.5, 12 tics: under half a second) and one sound (misc/spawn). It is the
+cause's option `user_snapnow` (UDMF thing variable, off by default: every other cause in the game moves as before);
+then.zs SetCause snaps the NOW sectors of a cause with it (SnapSector) and leaves THEN's to move. A cause put back
+at a new go (PdoxPutBack) snaps quietly. Room 3: the throws now need only 44 tics between them for go 2 to cross
+bridge 2 (`THROWS_APART`, was 108: NOW's bridge is there at once, only the walk over it counts); MODE 3 throws at
+280 and 385 (0:08 and 0:11). The one-body search was redone with THEN's places (each THEN place has its own state):
+one body reaches isl1/0, isl1/1, isl1T/0, isl1T/1, isl2/1, isl2T/1, near/0, nearT/0, never the far side
+(asserted), and go 2's way is asserted to be on foot; **THEN joins NOW only by the doorway on island 1**
+(asserted: no other link in the search's graph crosses the times).
+
+**C1. The gate's line names its moment**: "The gate let you through at m:ss of this go, and nobody held it
+open.\nSomebody must: in a later go, at that moment, stand on its plate." No line says "credit" or "debt".
+
+**C2. Marks on the go bar** (table.zs, OwedMarks and TableBar): from go 2 on, each owed stretch of an earlier go
+is a mark under the bar at its tics, in its gate's colour, at least 4 (of 640) wide, one row per gate (by tag);
+it dims (alpha 0.22) once this go is past it. Room 5: C1 blue 0x90B0FF, C2 orange 0xFFB070; room 4's gate blue
+(credit_room's `colour=`, which also lights a band 80 deep across B2 under the plate). The colour is the gate
+thing's `user_colour`; a gate without one (the lab) draws its mark plain (0xE07070).
+
+**C3. A window beside each gate** (rooms 4 and 5; credit_room's `window=`, map_pdox.gate_window): a sector 16
+thick in the gate's wall, sill 32 (above a step, under the eye), top 120, both its lines blocking: seen through,
+not walked through. Room 4: x 704..720, y 3800..3848 (beside gate 601). Room 5: beside C1 (x 1920..1936) and
+beside C2 (x 2448..2464), y 3800..3880. From the far hall, by the time door, C2's window shows the middle room and,
+through both windows, the near side (the line y 3840 sees through both). Asserted by the generator (ajartime.seen
+and sealed): each window seen through, nothing reachable through it.
+
+### Departures and choices
+
+- **The east halves of the trenches** have time doors of their own (rooms 2 and 3, NOW and THEN; room 3's 15 to
+  20). A body that falls into a trench's east half while its bridge stands could not reach a west-wall time door
+  (the bridge is in the way): a dead end that is in the lab's room 1 and in the first MAP34 too. Fixed in MAP34
+  only; **the lab is left as it is** (its TEXTMAP was not to change): the lab still has it.
+- **Room 2's passage THEN ends in a wall at y 1280**, 16 short of room 3 THEN, with its own time door (7): open, it
+  would have joined room 2 THEN to room 3 THEN, a second way between rooms that the search does not know.
+- Bay numbers: room 2 has only "1" (one trench).
+- Windows: 48 (room 4) and 80 (room 5) wide, north of their gates; from the time door's mouth itself the gates'
+  approaches (y 3760) are not in sight through the windows (they lie north of the gates), only from a little
+  north of it or from the middle room. Partial against "the far hall near the time door sees through C2's window
+  into the middle room": it does from (2740, 3800), the view in MODE 1.
+- The shimmer is a blend and a sound, nothing on the bridges themselves.
+- `user_snapnow` and `user_colour` are UDMF thing variables, so no new thing types for them; the lab writes neither.
+- ZScript names ignore case: a local `w` in TableBar was the bar's `W` (the marks were drawn at the bar's left end
+  until it was renamed `mw`).
+
+### The tests (MAP=MAP34 MODE=n tools/smoke.sh; src/zscript/map34.zs)
+
+MODE 1 views (13 still views, then a played one: room 5 go 1 through both gates, go 2's bar with its marks), 3
+the walk-through, 4 room 3's early throw, 5 room 3 alone, 6 room 5 rushed, 7 (new) room 3 THEN: go 1 on bridge 1
+THEN when go 2 throws: the bridge THEN goes down under the earlier self and the universe ends there, THEN. MODE 3
+checks, beside the first version's: the start and no weapons lying about; THEN's bridges and gates partway at 33
+tics and there at 66; NOW's at the new state on the tic after the throw; a shimmer for go 2 NOW (none for go 1,
+THEN); the seized levers' pictures follow the setting (and back at a new go), the line said on USE; the gate's
+line with m:ss for room 4 and both of room 5's; the bar's marks (count, tics, colour, row) at go 2 of rooms 4 and
+5, each out when paid, C2's still lit when C1's is out; pushing into each window while waiting goes nowhere
+(room 4 A2, room 5 near side and middle room).
+
+**Results** (worktree build; the machine shared with other sessions' builds, load about 19):
+- `./build.sh` (full, with the solvers): built, exit 0; the generators' asserts pass (MAP34's search: one body
+  alone in room 3 reaches isl1/0, isl1/1, isl1T/0, isl1T/1, isl2/1, isl2T/1, near/0, nearT/0, never the far side;
+  the throws at least 44 tics apart; room 5's plates 2240 apart, 1121 and 1121 from the time door). The lab's
+  TEXTMAP byte for byte as before.
+- `MAP=MAP34`: MODE 3 **57 of 57** and levelExited (room 2 to the exit on foot); MODE 4 **3 of 3** (the universe
+  ends at ot 333, go 1's self on bridge 1); MODE 5 **3 of 3**; MODE 6 **3 of 3** (ends at ot 429, C2's first owed
+  tic); MODE 7 **4 of 4** (the universe ends at ot 317, go 1's self on bridge 1 THEN at
+  (257, 9970), the bridge THEN at -98 on its way down); MODE 1: 14 shots, looked at.
+- `MAP=PDOX` MODE 3 **27 of 27** and levelExited, 4 **3**, 5 **8**, 6 **2**, 7 **4**, 8 **12** and levelExited:
+  every check 1 (only `thePassageSaid` changed, to the new line's start). `MAP=PLATE MODE=3` **33**, `SHUT` **21**,
+  `THEN` **18**, `MAP=MAP32 MODE=3` **78** and levelExited: every check 1. (Those four and the lab on the same
+  ZScript in a package with the same maps; MAP34's on the final build.)
+
+**What the shots show, and what reads less well.** THEN against NOW from the same spot reads at once in both rooms
+(bright new tiles and lit lamps against a dark worn hall), and THEN's trenches are plainly the same trenches. The
+seized lever reads as rust. Less well: room 3 NOW is dark enough that its far half and its faded bay numbers are
+hard to make out from the near side; the bands under room 5's plates show from the middle of the far hall only as
+thin coloured edges at the hall's ends; the bar's marks are small when a go ran through a gate (2 or 3 tics owed:
+the 4-wide least), plain at 6. The windows read as windows (a frame, a sill), but nothing marks which window is
+whose gate but its place beside it.
+
+**Not played by hand.** All is by scripted runs.
 
 ## MAP26 "Any Door Will Do": the first version, as decided (2026-12-01, Claude on Fable; after the eight doors lab)
 

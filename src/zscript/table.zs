@@ -41,6 +41,8 @@
 // sprung frame's plate an earlier self holds in this go (green where held,
 // in a fixed order: shutters by tag, then plates by frame), a gold tick at
 // each pull and each key pull, a white cursor at this go's tic. The ui only reads the timetable.
+// In a room of the paradox lab's (pdox.zs), under those rows one row per credit gate: each owed stretch of an
+// earlier go (oFrom, oTo: OwedMarks) is a mark in its gate's colour, dimmed once this go is past it.
 
 class AjarTable play
 {
@@ -51,8 +53,12 @@ class AjarTable play
 	Array<int> sRow, sSelf, sFrom, sTo; // the holds: row, earlier self (its take), first tic, the tic after the last
 	Array<int> pSelf, pTic, pTag;       // the pulls: earlier self, tic, the press's tag
 	Array<int> kSelf, kTic, kTag, kNum; // the key pulls (keys.zs): earlier self, tic, the shutter's tag, the lever's number
+	// the owed stretches of the earlier goes (pdox.zs, a credit gate): earlier self, first tic, the tic after the
+	// last, the gate's tag, its colour, its row under the holds (one row per gate, by tag)
+	Array<int> oSelf, oFrom, oTo, oTag, oCol, oRow;
+	int oRows;
 
-	bool Empty() { return !rTag.Size() && !sRow.Size() && !pTic.Size() && !kTic.Size(); }
+	bool Empty() { return !rTag.Size() && !sRow.Size() && !pTic.Size() && !kTic.Size() && !oFrom.Size(); }
 }
 
 extend class AjarTimeHandler
@@ -193,6 +199,41 @@ extend class AjarTimeHandler
 			{
 				timetable.kSelf.Push(i); timetable.kTic.Push(logs[i].kTic[e]); timetable.kTag.Push(logs[i].kTag[e]); timetable.kNum.Push(logs[i].kNum[e]);
 			}
+		OwedMarks(n);
+	}
+
+	// pdox.zs: the earlier goes' owed stretches, each a run of tics owed at one gate (a gate's tag beside each
+	// owed tic: AjarGoLog.owedGate), one row per gate in the order of their tags, in the gate's colour.
+	const OWED_PLAIN = 0xE07070;        // a gate with no colour of its own (the paradox lab)
+	void OwedMarks(int n)
+	{
+		Array<int> tags;
+		for (int i = 0; i < n && i < logs.Size(); i++)
+		{
+			AjarGoLog lg = logs[i];
+			for (int j = 0; j < lg.owed.Size(); j++)
+			{
+				int tag = j < lg.owedGate.Size() ? lg.owedGate[j] : 0;
+				bool goesOn = j > 0 && lg.owed[j - 1] == lg.owed[j] - 1 && (j - 1 >= lg.owedGate.Size() ? 0 : lg.owedGate[j - 1]) == tag;
+				if (goesOn) { timetable.oTo[timetable.oTo.Size() - 1] = lg.owed[j] + 1; continue; }
+				if (tags.Find(tag) == tags.Size()) tags.Push(tag);
+				int col = OWED_PLAIN;
+				AjarCreditGate g = tag ? PdoxGate(tag) : null;
+				if (g && g.user_colour) col = g.user_colour;
+				timetable.oSelf.Push(i); timetable.oFrom.Push(lg.owed[j]); timetable.oTo.Push(lg.owed[j] + 1);
+				timetable.oTag.Push(tag); timetable.oCol.Push(col); timetable.oRow.Push(0);
+			}
+		}
+		// the rows: by tag
+		Array<int> sorted;
+		for (int i = 0; i < tags.Size(); i++)
+		{
+			int k = 0;
+			while (k < sorted.Size() && sorted[k] < tags[i]) k++;
+			sorted.Insert(k, tags[i]);
+		}
+		for (int e = 0; e < timetable.oTag.Size(); e++) timetable.oRow[e] = sorted.Find(timetable.oTag[e]);
+		timetable.oRows = sorted.Size();
 	}
 
 	// Tics until some earlier self begins to hold the shutter of `tag` (0: one holds it now; -1: none will).
@@ -306,13 +347,22 @@ extend class AjarTimeHandler
 		double W = 240;
 		double x0 = 320 - W / 2, y0 = 16 + BigFont.GetHeight();
 		int rows = timetable.rTag.Size();
-		double h = 4 + 4 * rows;
+		double h = 4 + 4 * rows + 6 * timetable.oRows;
 		Fill(x0 - 2, y0, W + 4, h, 0x101010, 0.75);
 		for (int i = 0; i < timetable.sRow.Size(); i++)
 		{
 			int a = timetable.sFrom[i], b = min(timetable.sTo[i], len);
 			if (a >= len) continue;
 			Fill(x0 + W * a / len, y0 + 2 + 4 * timetable.sRow[i], max(W * (b - a) / len, 1), 3, 0x40E060);
+		}
+		// pdox.zs: the owed stretches, in their gates' colours, at least 4 wide; dimmed once this go is past one
+		for (int e = 0; e < timetable.oFrom.Size(); e++)
+		{
+			int a = timetable.oFrom[e], b = min(timetable.oTo[e], len);
+			if (a >= len) continue;
+			double mw = max(W * (b - a) / len, 4);        // (not w: ZScript's names ignore case, w would be W)
+			bool gone = ot >= timetable.oTo[e];
+			Fill(x0 + W * (a + b) / 2 / len - mw / 2, y0 + 1 + 4 * rows + 6 * timetable.oRow[e], mw, 5, timetable.oCol[e], gone ? 0.22 : 1);
 		}
 		for (int i = 0; i < timetable.pTic.Size(); i++)
 			if (timetable.pTic[i] <= len) Fill(x0 + W * timetable.pTic[i] / len - 1, y0, 2, h, 0xFFC020);

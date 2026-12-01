@@ -181,6 +181,8 @@ extend class OpenDoorTest
 	const DESK_X = 1152; const DESK_Y = 1604;
 	// the red skull's Doom door in the hall's east wall NOW (its mouth x 1664), the closet behind it, BLUE in it
 	const RED_X = 1664; const CLOSET_X = 1712; const BLUE_X = 1872;
+	// MAP21's security post east of the hall (x; NOW from CLOSET_X, the Doom door's 48 before it), its stretch's grille (y)
+	const POST_X0 = 1680; const POST_X1 = 1936; const GRILLE_Y = 2048;
 	// the shutter's middle (THEN: OFF + MX)
 	const SHUT_Y = 1724;
 	static const string GONEWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
@@ -309,6 +311,16 @@ extend class OpenDoorTest
 			WalkTo(352, 1760);
 		}
 		if (End(90)) { Check("lgPassageSealedNow", mo.pos.y < 1664 && !InThen(mo) && !AjarLedger.InHall(mo.pos.xy), Where(mo)); }
+		// THEN east of the hall, MAP21's (tools/post21.py): the security post walked into from the hall; the goods edge
+		// down into the corridor's first stretch and back up; the night grille stops the walk north; the shut doors
+		// where MAP21 has frames 103 and 104: USE does nothing, says nothing
+		if (At()) { Pose(mo, OFF + 1500, DOOR_Y, 0); WalkTo(OFF + 1800, DOOR_Y); }
+		if (End(90)) { Check("lgPostThenWalkedInto", InThen(mo) && mo.pos.x > OFF + POST_X0 + 40 && mo.pos.x < OFF + POST_X1, Where(mo)); Pose(mo, OFF + 1880, 1728, 0); WalkTo(OFF + 2048, 1728); }
+		if (End(90)) { Check("lgGoodsEdgeDown", InThen(mo) && mo.pos.x > OFF + POST_X1 + 24 && mo.pos.z < MH_FLOOR - 30, Where(mo)); WalkTo(OFF + 2048, 2300); }
+		if (End(150)) { Check("lgGrilleStops", InThen(mo) && mo.pos.y < GRILLE_Y && mo.pos.y > GRILLE_Y - 100, Where(mo)); Pose(mo, OFF + 2110, 1888, 0); h.said = ""; PressUse(mo); }
+		if (End(10)) { Check("lgShutDoor103Nothing", Said() == "" && !h.carried, Said()); Pose(mo, OFF + 2016, 1600, 270); PressUse(mo); }
+		if (End(10)) { Check("lgShutDoor104Nothing", Said() == "" && !h.carried, Said()); Pose(mo, OFF + 2048, 1728, 180); WalkTo(OFF + 1850, 1728); }
+		if (End(90)) Check("lgGoodsEdgeBackUp", InThen(mo) && mo.pos.x < OFF + POST_X1 && mo.pos.z >= MH_FLOOR - 1, Where(mo));
 		// the clocked door into 101, THEN, down again, carried THEN to the machine: the shutter stops it
 		if (At()) { clocked.Used(mo); Pose(mo, -1552, -7408, 270); PressUse(mo); }
 		if (At()) { Check("lgClockedIn101", clocked.frame == F(101), Said()); ToThen(mo); }
@@ -351,6 +363,10 @@ extend class OpenDoorTest
 		if (End(50)) { Check("lgRedDoorOpens", CZ(RED_X + 40, DOOR_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(RED_X + 40, DOOR_Y))); WalkTo(BLUE_X - 40, DOOR_Y); }
 		if (End(90)) { Check("lgInTheCloset", mo.pos.x > CLOSET_X && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); blue.Used(mo); }
 		if (At()) Check("lgCarryingBlue", h.carried == blue, Said());
+		// NOW the post behind the red door is a ruin, with no way east: stone where the goods edge and the turnstile were
+		if (At()) { Pose(mo, 1880, 1728, 0); WalkTo(2100, 1728); }
+		if (End(60)) { Check("lgPostNowNoWayEastAtTheEdge", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 1880, 1880, 0); WalkTo(2100, 1880); }
+		if (End(60)) Check("lgPostNowNoWayEastAtTheTurnstile", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && h.carried == blue, Where(mo));
 		// BLUE in hand at the NOW end: nothing, nothing said
 		if (At()) { Pose(mo, MX, MY, 90); h.said = ""; PressUse(mo); }
 		if (End(10)) Check("lgNowEndTakesNothing", h.carried == blue && F(150).door == shadow && clocked.frame == F(170) && Said() == "", Said());
@@ -409,7 +425,15 @@ extend class OpenDoorTest
 		1560, 1792, 0, 0, 1,              // ... open (MRED): the closet, BLUE leaning in it
 		7296, 1460, 90, -4, 0,            // the frame THEN with the clocked door hung: the machine running (MHANG)
 		7296, 1650, 90, 0, 0,             // through the door from THEN: the hall NOW
-		1152, 1460, 90, -4, 1             // the machine's NOW end, the door hung THEN: its far side, no leaf
+		1152, 1460, 90, -4, 1,            // the machine's NOW end, the door hung THEN: its far side, no leaf
+		// MAP21's surroundings (2026-12-01, tools/post21.py): THEN the security post, the corridor's first stretch,
+		// the brass shutter in the north wall; NOW the post ruined behind the red skull's door (open since MRED)
+		7644, 1792, 0, 0, 0,              // the security post THEN from the hall, through its east doorway
+		8054, 1928, 215, 6, 0,            // the post inside THEN: the porter's desk, the pass office, the turnstile
+		8192, 1640, 90, 0, 0,             // the corridor's first stretch THEN, north: the night grille, the stub beyond
+		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the goods edge, NO DOORS
+		1730, 1940, 315, 4, 1,            // the post NOW, ruined: BLUE leaning, the desk's wreck, stone in the east wall
+		7296, 1950, 90, -8, 0             // the hall THEN, its north wall: the brass shutter, shut
 	};
 	const MKEYS = 5; const MRED = 11; const MHANG = 12;
 	void MachineViews(Actor mo, int j, int before)

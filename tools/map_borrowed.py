@@ -1,40 +1,49 @@
-"""MAP34 "Borrowed Time", the fourth secret level (first version): MAP=MAP34 ./run.sh
+"""MAP34 "Borrowed Time", the fourth secret level (second version): MAP=MAP34 ./run.sh
 
 PLAN.md, "MAP34 "Borrowed Time", the fourth secret level: the first version, as
-decided (2026-12-01)" and "MAP34 "Borrowed Time": the first playable version".
-Five puzzle rooms in a row, no monsters, on the paradox lab's rules
-(src/zscript/pdox.zs; the lab is tools/map_pdox.py, whose two rooms are rooms 2
-and 4 here, built by its own functions). The level's own ZScript and its tests:
-src/zscript/map34.zs (MAP=MAP34 MODE=1, 3..6 tools/smoke.sh). The lab's plain
-colours; THEN is the warmer one. THEN is NOW + (0, 8192) (twice the lab's: the
-rooms lie in a row from y -1024 to 5184).
+decided (2026-12-01)", "MAP34 "Borrowed Time": the first playable version" and
+"MAP34 "Borrowed Time": the second version". Puzzle rooms in a row, no monsters,
+on the paradox lab's rules (src/zscript/pdox.zs; the lab is tools/map_pdox.py,
+whose two rooms are rooms 2 and 4 here, built by its own functions). The level's
+tests: src/zscript/map34.zs (MAP=MAP34 MODE=1, 3..7 tools/smoke.sh). THEN is NOW +
+(0, 8192) (twice the lab's: the rooms lie in a row from y 0 to 5184).
+
+There is no room 1 any more (the second version cut "Shoot the past": a shot that
+opens a doorway had nothing of time in it). Rooms and fights keep their numbers,
+2 to 5. The player starts in room 2 where the lab's start is; no weapon lies in
+the level.
+
+Rooms 2 and 3 are one hall at two ages (map_pdox.dress, aged_bridge_room): THEN
+the same trenches, bridges and doorway as NOW, new (MAP11's look 2, full light);
+NOW the same hall forty years on (look 3: dimmer, some lamps dead, the floor
+stained, the bridges rusted); a bay number painted by each bridge, fresh THEN and
+faded NOW. The lever moves THEN's bridges over then.zs's 64 tics, as a machine in
+front of whoever throws it; NOW's are at once in the new state, with a shimmer
+(the cause's user_snapnow). The lever NOW is there, seized with rust, drawn as the
+past left it (ajarthen.Times.seized). Every place and trench, at either time, has
+a time door on foot (a trench's east half too).
 
 Each room is left by a drop of 64 (not climbed back); a room of goes' zone begins
 16 past its drop, where the body is wholly over it, so that nobody stands on the
 ledge inside the room and walks back out of it (which would end the room).
 
-1. Shoot the past (no goes; floor 64). The player starts in a short corridor
-   south of the hall H1 (x 0..512, y -704..-192). NOW the way on, a passage in
-   the north wall (x 192..320), is walled up: a sector of cause 30 (sector tag
-   10), shut in setting 0, open 128 in setting 1. In the east wall a fixed
-   clocked doorway (frame 101, 121 THEN, y -320..-256), barred NOW (an
-   impassable grille that shots pass); through it H1 THEN, whole, and the target
-   of cause 30 on its west wall (y -288), not in sight from the corridor. Hit,
-   the cause is 1 and the wall was never built (map34.zs says so).
 2. The bridge and the gate (fight 2; floor 0): the lab's room 1 (map_pdox.
-   bridge_room) at (0, 0); cause 31 (tag 11), the fixed doorway 102 (122 THEN).
+   bridge_room, aged) at (0, 0); cause 31 (tag 11), the fixed doorway 102 (122
+   THEN); the player starts on its near side.
 3. The timetable (fight 3; floor -64; y 1296..3664): from the near side north,
    trench 1 with bridge 1, island 1, trench 2 with bridge 2, island 2, trench 3
-   with bridge 3, the far side and a passage to the drop. Trenches 320 wide and
-   96 deep. One cause (AjarPdoxCause 32, sector tag 12) of two settings: 0,
-   bridges 1 and 3 up and 2 down; 1, bridge 2 up and 1 and 3 down. Its lever
-   THEN on the east wall by the fixed doorway (frame 103 on island 1's east wall,
-   123 THEN), thrown by USE (a second throw puts it back). Time doors on the
-   west wall of every place NOW (the near side, each trench at its floor, both
-   islands, the far side) and THEN; the box west of the near side.
+   with bridge 3, the far side and a passage to the drop (THEN: to a wall).
+   Trenches 320 wide and 96 deep. One cause (AjarPdoxCause 32, sector tag 12) of
+   two settings: 0, bridges 1 and 3 up and 2 down; 1, bridge 2 up and 1 and 3
+   down, at both times. Its lever on the east wall by the fixed doorway (frame 103
+   on island 1's east wall, 123 THEN), live THEN (a second throw puts it back),
+   seized NOW. Time doors on the west wall of every place and every trench's west
+   half, at both times, and on the east wall of every trench's east half; the box
+   west of the near side.
 4. On credit (fight 4; floor -128): the lab's room 2 (map_pdox.credit_room)
-   moved north by 2368; gate 601, way on 602. Behind the way on a passage east
-   to the drop into room 5.
+   moved north by 2368; gate 601, way on 602; the gate and a band under its plate
+   blue (as room 5's C1), and a window beside the gate. Behind the way on a
+   passage east to the drop into room 5.
 5. Deeper in debt (fight 5; floor -192): the near side, credit gate C1 (tag
    611, not before 0:10), the middle room, credit gate C2 (tag 612, no wait of
    its own), and the far side, a long hall north and south (x 2464..2784, y
@@ -42,88 +51,34 @@ ledge inside the room and walks back out of it (which would end the room).
    box east of it), C1's plate at its south end and C2's at its north end (each
    1120 along the wall from the door: two seconds of running at 16 a tic, the
    plates four seconds apart), and the way on (tag 613) in its north wall; the
-   exit behind it. Each plate stands on a square of its gate's colour, and the
-   gate is lit in the same.
+   exit behind it. Each plate stands on a band of its gate's colour, and the
+   gate is lit in the same. Beside each gate, north of it, a window (seen through,
+   never walked): from the far hall one sees into the middle room, and along y
+   3840 through both into the near side.
+The gates' colours (user_colour on their things) are their marks on the go bar.
 """
 import ajarmap
 import ajartime
+import gfx_institute
 import map_pdox as lab
 from ajarthen import Times, CLOCK_ONLY, CLOCK_TRIM
-from map_pdox import (HALL_NOW, HALL_THEN, BRIDGE, TRENCH, BOX, NEAR2, FAR2, OUT, PDOX_CAUSE_T, PDOX_ROOM_T,
-                      CREDIT_GATE_T, CREDIT_WAY_T, dist, pdox_shutter)
+from map_pdox import (BOX, NEAR2, FAR2, OUT, PDOX_CAUSE_T, PDOX_ROOM_T, CREDIT_GATE_T, CREDIT_WAY_T, HALL_NOW,
+                      dist, pdox_shutter, gate_window)
 from udmf import Map, rect
 
 m = Map()
+m.align |= gfx_institute.ALIGNED            # MAP11's walls (rooms 2 and 3) are laid by where they are
 OFF = 8192
 AT = (64, 2048)                     # the AjarThen thing: THEN is past y 2048 + OFF / 2 = 6144
 t = Times(m, off=(0, OFF), at=AT)
 RUN = 16                            # running, a tic (PLAN.md: "Running (16 a tic)")
 SEC = 35
+START = (256, 64)                   # the lab's own start, on room 2's near side
+SEIZED2, SEIZED3 = 6031, 6032       # the seized levers' things (their causes' tids + 6000)
 
-
-def B(x1, y1, x2, y2):
-    return (x1, y1, x2, y2)
-
-
-# === room 1: shoot the past ==================================================================================
-Z1 = 64
-H1 = (0, -704, 512, -192)
-DOOR1 = (-320, -256)                # the barred doorway's y, in H1's east wall
-TARGET1 = (12, -288)                # THEN, on H1's west wall, straight across from the doorway
-CAUSE1, TAG1, FRAME1 = 30, 10, 101
-START = (128, -960)
-FIRST_R1 = len(m.polys)
-m.sector(rect(64, -1024, 192, -704), floor=Z1, ceil=Z1 + 128, light=190, color=HALL_NOW)            # the corridor in
-t.now.room(H1, floor=Z1, ceil=Z1 + 192, light=190, color=HALL_NOW)
-t.then.room(H1, floor=Z1, ceil=Z1 + 192, light=225, color=HALL_THEN)
-# the way on, walled up NOW (setting 0): the wall was built unless the cause is 1
-m.sector(rect(192, -192, 320, -176), floor=Z1, ceil=Z1, light=190, color=HALL_NOW, id=TAG1,
-         raw={"user_ceils": 1, "user_c0": Z1, "user_c1": Z1 + 128, "user_hold": 1})
-m.sector(rect(192, -176, 320, 0), floor=Z1, ceil=Z1 + 128, light=190, color=HALL_NOW)             # the passage, to the drop
-t.cause(256, -600, CAUSE1, 2, tag=TAG1)
-t.target(*TARGET1, CAUSE1, setting=1)
-for c, colour in ((t.now, HALL_NOW), (t.then, HALL_THEN)):
-    c.frame((512, DOOR1[0]), (512, DOOR1[1]), (1, 0), FRAME1, Z1, only=CLOCK_ONLY, trim=CLOCK_TRIM, color=colour)
-t.clocked(480, -288, 0, frame=FRAME1, n=1)
-m.thing(64, -640, PDOX_ROOM_T, args=(0, 0, 0, FRAME1))           # (no room of goes: it only nails the doorway)
-# the bars, NOW: nobody walks into the doorway, a shot goes through
-t.now.line((512, DOOR1[0]), (512, DOOR1[1]), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
-m.thing(*START, 1, angle=90)
-m.thing(128, -800, 2007)                                       # a clip, by the way in
-
-
-def image(p):
-    """Where a THEN point p is seen through the doorway, in NOW's plane (the portal line at x 528, its twin
-    THEN the same + OFF, turned half round)."""
-    c = (528, (DOOR1[0] + DOOR1[1]) / 2)
-    return (2 * c[0] - p[0], 2 * c[1] + OFF - p[1])
-
-
-def through(e, q):
-    """Does the line from e to q pass the doorway's mouth (x 512) and its portal line (x 528) between its
-    jambs?"""
-    for x in (512, 528):
-        if (q[0] - e[0]) == 0:
-            return False
-        s = (x - e[0]) / (q[0] - e[0])
-        if not 0 < s < 1:
-            return False
-        y = e[1] + (q[1] - e[1]) * s
-        if not DOOR1[0] < y < DOOR1[1]:
-            return False
-    return True
-
-
-TARGET1_SEEN = image((TARGET1[0], TARGET1[1] + OFF))
-# the target is not in sight from the way in (the corridor and its mouth), only from before the doorway
-for x in range(64 + 16, 192 - 16 + 1, 8):
-    for y in range(-1024 + 16, -704 + 48, 8):
-        assert not through((x, y), TARGET1_SEEN), f"the target is seen from the way in at {x, y}"
-assert through((400, -288), TARGET1_SEEN), "the target is not seen from before the doorway"
-
-# === room 2: the bridge and the gate (the lab's room 1) ======================================================
+# === room 2: the bridge and the gate (the lab's room 1, at two ages) ==========================================
 R2 = lab.bridge_room(m, t, 2, at=(0, 0), z=0, cause=31, tag=11, frame=102, n=0, name="MAP34 room 2",
-                     zone_y=(16, 1296 + 16), entry=(256, 32))
+                     zone_y=(-16, 1296 + 16), start=START, entry=START, aged=dict(seized=SEIZED2, bay=1))
 
 # === room 3: the timetable ===================================================================================
 Y3, Z3 = 1296, -64
@@ -133,86 +88,135 @@ UP, DOWN = Z3, Z3 - 96
 BANDS = [("near", 0, 320, None), ("t1", 320, 640, (UP, DOWN)), ("isl1", 640, 960, None),
          ("t2", 960, 1280, (DOWN, UP)), ("isl2", 1280, 1600, None), ("t3", 1600, 1920, (UP, DOWN)),
          ("far", 1920, 2240, None)]
+LAMP3 = {"near": True, "isl1": False, "isl2": True, "far": False, "t1": True, "t2": False, "t3": True}
 END3 = 2240                          # the far side's north wall; the passage to 2368, the drop into room 4
 DOOR3 = (768, 832)                   # the fixed doorway, island 1's east wall
-LEVER3 = ((512, 904), (512, 840))    # THEN, on that wall just north of it
+LEVER3 = ((512, 904), (512, 840))    # on that wall just north of it: live THEN, seized NOW
 FIRST3 = len(m.polys)
 for name, y1, y2, br in BANDS:
     if br is None:
-        m.sector(rect(0, Y3 + y1, 512, Y3 + y2), floor=Z3, ceil=Z3 + 192, light=190, color=HALL_NOW)
+        t.room((0, Y3 + y1, 512, Y3 + y2), floor=Z3, ceil=Z3 + 192,
+               **lab.dress("place", lamp=LAMP3[name], stain=not LAMP3[name]))
         continue
-    m.sector(rect(0, Y3 + y1, 192, Y3 + y2), floor=Z3 - 96, ceil=Z3 + 192, light=170, color=TRENCH)
-    m.sector(rect(192, Y3 + y1, 320, Y3 + y2), floor=br[0], ceil=Z3 + 192, light=190, color=BRIDGE, id=TAG3,
-             raw={"user_floors": 1, "user_f0": br[0], "user_f1": br[1]})
-    m.sector(rect(320, Y3 + y1, 512, Y3 + y2), floor=Z3 - 96, ceil=Z3 + 192, light=170, color=TRENCH)
-m.sector(rect(192, Y3 + END3, 320, Y3 + END3 + 128), floor=Z3, ceil=Z3 + 160, light=190, color=HALL_NOW)    # the passage
-t.then.room((0, Y3, 512, Y3 + END3), floor=Z3, ceil=Z3 + 192, light=225, color=HALL_THEN)          # THEN: whole
+    t.room((0, Y3 + y1, 192, Y3 + y2), floor=Z3 - 96, ceil=Z3 + 192, **lab.dress("trench"))
+    t.room((192, Y3 + y1, 320, Y3 + y2), floor=br[0], ceil=Z3 + 192, id=TAG3,                # the bridge, at both times
+           raw={"user_floors": 1, "user_f0": br[0], "user_f1": br[1]}, **lab.dress("bridge", lamp=LAMP3[name]))
+    t.room((320, Y3 + y1, 512, Y3 + y2), floor=Z3 - 96, ceil=Z3 + 192, **lab.dress("trench"))
+_d = lab.dress("place")
+t.now.room((192, Y3 + END3, 320, Y3 + END3 + 128), floor=Z3, ceil=Z3 + 160, wall=_d["wall"], **_d["now"])   # the passage
+t.then.room((192, Y3 + END3, 320, Y3 + END3 + 128), floor=Z3, ceil=Z3 + 160, wall=_d["wall"], **_d["then"])  # (THEN: to a wall)
 t.lever((512, Y3 + LEVER3[0][1]), (512, Y3 + LEVER3[1][1]), CAUSE3)
-t.then.thing(470, Y3 + 872, PDOX_CAUSE_T, id=CAUSE3, args=(2, TAG3, 0, 0, 0))
-for c, colour in ((t.now, HALL_NOW), (t.then, HALL_THEN)):
-    c.frame((512, Y3 + DOOR3[0]), (512, Y3 + DOOR3[1]), (1, 0), FRAME3, Z3, only=CLOCK_ONLY, trim=CLOCK_TRIM,
-            color=colour)
+t.seized((512, Y3 + LEVER3[0][1]), (512, Y3 + LEVER3[1][1]), CAUSE3, SEIZED3, (470, Y3 + 872))
+t.then.thing(470, Y3 + 872, PDOX_CAUSE_T, id=CAUSE3, args=(2, TAG3, 0, 0, 0), user_snapnow=1)
+for c in t.copies:
+    c.frame((512, Y3 + DOOR3[0]), (512, Y3 + DOOR3[1]), (1, 0), FRAME3, Z3, only=CLOCK_ONLY, trim=CLOCK_TRIM)
 t.clocked(480, Y3 + 800, 0, frame=FRAME3, n=2)
 m.thing(64, Y3 + 64, PDOX_ROOM_T, args=(3, 0, 0, FRAME3))
-# time doors on the west wall: 1 the near side (the box's opens onto it), each trench at its floor, the
-# islands, the far side, and THEN across from the doorway
+# the bay numbers, on the east wall of each trench (its east half), fresh THEN and faded NOW
+for name, y1, y2, br in BANDS:
+    if br:
+        a, b = (512, Y3 + y1 + 112), (512, Y3 + y1 + 176)
+        t.cut(a, b)
+        for c in t.copies:
+            c.line(a, b, mid=f"AJ34N{name[1]}{c.look}", exact=True)
+# time doors (hall lines 3301..): 1 the near side (the box's opens onto it), 2 trench 1 (west half, at its
+# floor), 3 island 1, 4 trench 2, 5 island 2, 6 trench 3, 7 the far side; 8 THEN island 1 (across from the
+# doorway); 9 to 14 THEN's near side, trenches 1 and 2, island 2, trench 3, far side; 15 to 17 the trenches' east
+# halves (east wall, south of the bay number), 18 to 20 the same THEN
 DOORS3 = {}
 j = 1
-for name, y1, y2, br in BANDS:
-    mid = {"near": 128, "isl1": DOOR3[0]}.get(name, (y1 + y2) // 2 - 32)     # (the near side's: by the box)
-    a, b = (0, Y3 + mid), (0, Y3 + mid + 64)
-    ajartime.hall_door(m, 3, j, a, b, (-1, 0), Z3 - 96 if br else Z3, color=TRENCH if br else HALL_NOW)
-    DOORS3[name] = (0, Y3 + mid + 32)
+
+
+def door3(key, a, b, out, floor):
+    global j
+    ajartime.hall_door(m, 3, j, a, b, out, floor)
+    DOORS3[key] = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     j += 1
-ajartime.hall_door(m, 3, j, (0, Y3 + OFF + DOOR3[0]), (0, Y3 + OFF + DOOR3[1]), (-1, 0), Z3, color=HALL_THEN)
-DOORS3["then"] = (0, Y3 + OFF + 800)
+
+
+def mid3(name, y1, y2):
+    return {"near": 128, "isl1": DOOR3[0]}.get(name, (y1 + y2) // 2 - 32)     # (the near side's: by the box)
+
+
+for name, y1, y2, br in BANDS:
+    mid = mid3(name, y1, y2)
+    door3(name, (0, Y3 + mid), (0, Y3 + mid + 64), (-1, 0), Z3 - 96 if br else Z3)
+door3("isl1T", (0, Y3 + OFF + DOOR3[0]), (0, Y3 + OFF + DOOR3[1]), (-1, 0), Z3)
+for name, y1, y2, br in BANDS:
+    if name != "isl1":
+        mid = mid3(name, y1, y2)
+        door3(name + "T", (0, Y3 + OFF + mid), (0, Y3 + OFF + mid + 64), (-1, 0), Z3 - 96 if br else Z3)
+for dy, sfx in ((0, ""), (OFF, "T")):
+    for name, y1, y2, br in BANDS:
+        if br:
+            door3(name + "E" + sfx, (512, Y3 + dy + y1 + 32), (512, Y3 + dy + y1 + 96), (1, 0), Z3 - 96)
+assert j - 1 == 20 and j < 50, "room 3's hall doors"
 m.sector(rect(-400, Y3 + 64, -208, Y3 + 256), floor=Z3, ceil=Z3 + 160, light=210, color=BOX)
 ajartime.box_door(m, 3, 1, (-208, Y3 + 128), (-208, Y3 + 192), (1, 0), Z3, color=BOX)
 ajartime.zone(m, 3, 1, -400, Y3 + 64, -208, Y3 + 256, grow=64)
 ajartime.anew(m, -398, Y3 + 160, 0)
 ZONE3_NOW = (-80, Y3 + 16, 592, Y3 + END3 + 128 + 16)
-ZONE3_THEN = (-80, Y3 + OFF - 16, 592, Y3 + OFF + END3 + 16)
+ZONE3_THEN = (-80, Y3 + OFF - 16, 592, Y3 + OFF + END3 + 128 + 16)
 for z in (ZONE3_NOW, ZONE3_THEN):
     ajartime.zone(m, 3, 0, *z, goes=True)
 assert ZONE3_NOW[1] == R2["zone"][3], "rooms 2 and 3 meet 16 past the drop"
+assert ZONE3_THEN[1] >= R2["then"][3], "room 2's zone THEN and room 3's overlap"
 
-REG3 = {name: (0, Y3 + y1, 512, Y3 + y2) for name, y1, y2, br in BANDS if br is None}
-for name, y1, y2, br in BANDS:
-    if br:
-        REG3["bridge" + name[1]] = (192, Y3 + y1, 320, Y3 + y2)
-        REG3["trench" + name[1]] = (0, Y3 + y1, 512, Y3 + y2)
-REG3["then"] = (0, Y3 + OFF, 512, Y3 + OFF + END3)
-REG3["passage"] = (192, Y3 + END3, 320, Y3 + END3 + 128)
-LINKS3 = [("near", "bridge1", True), ("bridge1", "isl1", True), ("isl1", "bridge2", True), ("bridge2", "isl2", True),
-          ("isl2", "bridge3", True), ("bridge3", "far", True), ("far", "passage", True), ("isl1", "then", True),
-          ("near", "trench1"), ("bridge1", "trench1"), ("isl1", "trench1"), ("isl1", "trench2"), ("bridge2", "trench2"),
-          ("isl2", "trench2"), ("isl2", "trench3"), ("bridge3", "trench3"), ("far", "trench3")]
-DOORS_ON_FOOT = {"near": [DOORS3["near"]], "trench1": [DOORS3["t1"]], "isl1": [DOORS3["isl1"]],
-                 "trench2": [DOORS3["t2"]], "isl2": [DOORS3["isl2"]], "trench3": [DOORS3["t3"]],
-                 "far": [DOORS3["far"]], "then": [DOORS3["then"]], "passage": [(256, Y3 + END3 + 128)]}
+# the places, at both times (THEN's with a T)
+REG3 = {}
+for dy, sfx in ((0, ""), (OFF, "T")):
+    for name, y1, y2, br in BANDS:
+        if br is None:
+            REG3[name + sfx] = (0, Y3 + dy + y1, 512, Y3 + dy + y2)
+        else:
+            REG3["bridge" + name[1] + sfx] = (192, Y3 + dy + y1, 320, Y3 + dy + y2)
+            REG3["trench" + name[1] + sfx] = (0, Y3 + dy + y1, 192, Y3 + dy + y2)
+            REG3["trench" + name[1] + "E" + sfx] = (320, Y3 + dy + y1, 512, Y3 + dy + y2)
+    REG3["passage" + sfx] = (192, Y3 + dy + END3, 320, Y3 + dy + END3 + 128)
+LINKS3 = [("isl1", "isl1T", True)]                  # the doorway: THEN joins NOW there only
+for s in ("", "T"):
+    LINKS3 += [("near" + s, "bridge1" + s, True), ("bridge1" + s, "isl1" + s, True), ("isl1" + s, "bridge2" + s, True),
+               ("bridge2" + s, "isl2" + s, True), ("isl2" + s, "bridge3" + s, True), ("bridge3" + s, "far" + s, True),
+               ("far" + s, "passage" + s, True)]
+    for a, ns in (("near", "1"), ("bridge1", "1"), ("isl1", "12"), ("bridge2", "2"), ("isl2", "23"), ("bridge3", "3"),
+                  ("far", "3")):
+        for k in ns:
+            LINKS3 += [(a + s, "trench" + k + s), (a + s, "trench" + k + "E" + s)]
+DOORS_ON_FOOT = {"near": [DOORS3["near"]], "isl1": [DOORS3["isl1"]], "isl2": [DOORS3["isl2"]],
+                 "far": [DOORS3["far"]], "passage": [(256, Y3 + END3 + 128)], "isl1T": [DOORS3["isl1T"]],
+                 "nearT": [DOORS3["nearT"]], "isl2T": [DOORS3["isl2T"]], "farT": [DOORS3["farT"]]}
+for s in ("", "T"):
+    for k in "123":
+        DOORS_ON_FOOT["trench" + k + s] = [DOORS3["t" + k + s]]
+        DOORS_ON_FOOT["trench" + k + "E" + s] = [DOORS3["t" + k + "E" + s]]
 ajartime.on_foot("MAP34 room 3", REG3, LINKS3, DOORS_ON_FOOT)
 ajartime.covers(m, "MAP34 room 3", FIRST3, REG3, zone=ZONE3_NOW)
 ajartime.covers(m, "MAP34 room 3 THEN", FIRST3, REG3, zone=ZONE3_THEN)
 assert 640 - 320 >= 256 and 96 >= 48 and Z3 - 0 <= -48            # trenches not run across; the drop in not climbed
 
 
-# The timetable, as a search: one body alone (no earlier self throws the lever) never stands on the far side.
-# A state is (place, setting); the bridges stand by the setting (BANDS), the doorway joins island 1 and THEN,
-# the lever THEN steps the setting on. Falling into a trench ends the go (its time door: the box, a new go,
-# everything as at the start), so it leads nowhere new.
+# The timetable, as a search: one body alone (no earlier self throws the lever) never stands on the far side
+# NOW. A state is (place, setting), the places at both times (THEN's with a T); the bridges stand by the setting
+# (BANDS) at both times; the doorway joins island 1 and island 1 THEN, and nothing else joins the times; the
+# lever on island 1 THEN steps the setting on. NOW is at once in a new setting (user_snapnow), so a state is all
+# there is to it NOW; THEN's bridges move over 64 tics, and whatever a body might win THEN by running over one
+# while it moves is THEN's, which joins NOW only by the doorway (asserted below).
+# Falling into a trench ends the go (its time door: the box, a new go, everything as at the start).
 def up(bridge, s):
     return dict((n, br) for n, _, _, br in BANDS if br)[bridge][s] == UP
 
 
 def moves(place, s):
     out = []
+    sfx = "T" if place.endswith("T") else ""
+    base = place[:-1] if sfx else place
     for a, b, bridge in (("near", "isl1", "t1"), ("isl1", "isl2", "t2"), ("isl2", "far", "t3")):
-        if up(bridge, s) and place in (a, b):
-            out.append((b if place == a else a, s))
+        if up(bridge, s) and base in (a, b):
+            out.append(((b if base == a else a) + sfx, s))
     if place == "isl1":
-        out.append(("then", s))
-    if place == "then":
-        out += [("isl1", s), ("then", 1 - s)]
+        out.append(("isl1T", s))
+    if place == "isl1T":
+        out += [("isl1", s), ("isl1T", 1 - s)]
     return out
 
 
@@ -225,6 +229,11 @@ while todo:
 ALONE = sorted(seen)
 assert not any(p == "far" for p, _ in seen), f"one body alone reaches the far side: {ALONE}"
 assert ("isl2", 1) in seen, "one body alone should reach island 2"
+assert ("nearT", 0) in seen and ("isl2T", 1) in seen, "THEN's bridges are walkable"
+# THEN joins NOW only by the doorway: every move between a THEN place and a NOW place is it
+for p, s in seen:
+    for q, _ in moves(p, s):
+        assert p.endswith("T") == q.endswith("T") or {p, q} == {"isl1", "isl1T"}, f"{p} to {q} joins the times"
 # two goes: go 2 walks while the setting is 0, 1, 0 (go 1's self throws twice), and every leg is a walk
 TWO = [("near", 0), ("isl1", 0), ("isl1", 1), ("isl2", 1), ("isl2", 0), ("far", 0)]
 for (p, s), (q, s2) in zip(TWO, TWO[1:]):
@@ -234,21 +243,26 @@ for (p, s), (q, s2) in zip(TWO, TWO[1:]):
     if p != q:
         a, b = WALK[(p, q)]
         assert (a, b, True) in LINKS3, f"{a} to {b} is not on foot"
-# and the timings, on foot (8 a tic): a bridge takes MOVE_TICS (then.zs, 64) to rise, so go 2 is over bridge 2
-# only if go 1's two throws are at least that and a walk over it (320 and a body) apart; go 1 reaches the lever
-# from where it lands in GO1_TO_LEVER, and go 2 is on island 1 from the box's door in GO2_TO_ISL1 (the test,
-# MODE 3, throws at 0:08 and 0:13)
-MOVE_TICS = 64
+# and the timings, on foot (8 a tic): NOW's bridges are in the new setting at once, so go 2 is over bridge 2 if
+# go 1's two throws are at least a walk over it (320 and a body) apart; go 1 reaches the lever from where it
+# lands in GO1_TO_LEVER, and go 2 is on island 1 from the box's door in GO2_TO_ISL1 (the test, MODE 3, throws at
+# 0:08 and 0:11)
 GO1_TO_LEVER = ajartime.walk((256, Y3 + 32), (256, Y3 + 700), (440, Y3 + 800), (600, Y3 + 800)) + \
     ajartime.walk((440, Y3 + 800), (480, Y3 + 872))
 GO2_TO_ISL1 = ajartime.walk((0, Y3 + 160), (256, Y3 + 300), (256, Y3 + 700))
-THROWS_APART = MOVE_TICS + (320 + 32) / 8
+THROWS_APART = (320 + 32) / 8
 assert ajartime.walk(DOORS3["isl1"], (480, Y3 + 800)) / 8 < 2 * SEC, "the doorway is far from island 1's time door"
 
-# === room 4: on credit (the lab's room 2) ====================================================================
+# === room 4: on credit (the lab's room 2), its gate blue and a window beside it ==============================
 DY4, Z4 = 3664 - 1296, -128
-R4 = lab.credit_room(m, 4, at=(0, DY4), z=Z4, gate=601, way=602, name="MAP34 room 4", ledge=16)
+COL1, COL2 = 0x90B0FF, 0xFFB070      # C1's colour (its plate's band and its gate's light; room 4's gate too), C2's
+R4 = lab.credit_room(m, 4, at=(0, DY4), z=Z4, gate=601, way=602, name="MAP34 room 4", ledge=16, colour=COL1,
+                     window=True)
 assert R4["zones"][0][1] == ZONE3_NOW[3], "rooms 3 and 4 meet 16 past the drop"
+# from B2 one watches through the window an earlier self come up to the gate (A2 x 128..704, y 1296..1488)
+S4 = [(128, DY4 + 1296, 704, DY4 + 1488, Z4, Z4 + 192), (704, DY4 + 1432, 720, DY4 + 1480, Z4 + 32, Z4 + 120),
+      (720, DY4 + 1232, 1360, DY4 + 1552, Z4, Z4 + 192)]
+assert ajartime.seen(S4, (800, DY4 + 1520, Z4 + 41), (650, DY4 + 1400, Z4 + 40)), "room 4's window shows nothing"
 # behind the way on: a passage east to the drop into room 5 (out of the room's zones)
 m.sector(rect(1376, DY4 + 1328, 1600, DY4 + 1456), floor=Z4, ceil=Z4 + 160, light=200, color=OUT)
 
@@ -257,14 +271,17 @@ Z5 = -192
 YM = 3760                            # the middle of the gates, the time door and the way across
 NS5, M5, F5 = (1600, 3632, 1920, 3888), (1936, 3632, 2448, 3888), (2464, 2544, 2784, 4976)
 C1, C2, WAY5 = 611, 612, 613
-COL1, COL2 = 0x90B0FF, 0xFFB070      # C1's colour (its plate's square and its gate's light), C2's
+WIN5 = (YM + 40, YM + 120)           # the windows beside C1 and C2, north of them (y 3800..3880)
 TDOOR5 = (2784, YM)                  # the time door's mouth, in F5's east wall
 P1, P2 = (2744, YM - 1120), (2744, YM + 1120)
 FIRST5 = len(m.polys)
 m.sector(rect(*NS5), floor=Z5, ceil=Z5 + 192, light=200, color=NEAR2)
 pdox_shutter(m, (1920, YM - 32), (1920, YM + 32), (1, 0), Z5, C1, CREDIT_GATE_T, color=COL1)
+m.things[-1]["user_colour"] = COL1
 m.sector(rect(*M5), floor=Z5, ceil=Z5 + 192, light=200, color=HALL_NOW)
 pdox_shutter(m, (2448, YM - 32), (2448, YM + 32), (1, 0), Z5, C2, CREDIT_GATE_T, color=COL2)
+m.things[-1]["user_colour"] = COL2
+WINDOWS5 = [gate_window(m, (x, WIN5[0]), (x, WIN5[1]), (1, 0), Z5) for x in (1920, 2448)]
 # F5, with a band across it under each plate in its gate's colour
 cuts = [F5[1], P1[1] - 40, P1[1] + 40, P2[1] - 40, P2[1] + 40, F5[3]]
 for y1, y2 in zip(cuts, cuts[1:]):
@@ -289,6 +306,17 @@ assert ZONES5[2][2] < 2944 - 64, "room 5's box zone and hall zone overlap"
 R5 = {"near5": NS5, "mid5": M5, "far5": F5}
 ajartime.on_foot("MAP34 room 5", R5, [("near5", "mid5"), ("mid5", "far5")], {"far5": [TDOOR5]})   # the gates always open towards it
 ajartime.covers(m, "MAP34 room 5", FIRST5, R5, zone=(NS5[0], F5[1], 2848, F5[3]))
+# the windows: nothing walks into them; from the far hall one sees through C2's into the middle room (by the
+# time door, and where an earlier self comes up to C2), and along y 3840 through both into the near side
+for w in WINDOWS5:
+    assert ajartime.sealed(m, w), "something walks into a window of room 5"
+S5 = [NS5 + (Z5, Z5 + 192), (1920, WIN5[0], 1936, WIN5[1], Z5 + 32, Z5 + 120), M5 + (Z5, Z5 + 192),
+      (2448, WIN5[0], 2464, WIN5[1], Z5 + 32, Z5 + 120), F5 + (Z5, Z5 + 192)]
+EYE = Z5 + 41
+assert ajartime.seen(S5, (2740, YM + 40, EYE), (2200, 3880, Z5 + 40)), "the middle room is not seen from by the time door"
+assert ajartime.seen(S5, (2560, 3920, EYE), (2380, YM + 10, Z5 + 40)), "C2's approach is not seen from the far hall"
+assert ajartime.seen(S5, (2740, 3840, EYE), (1700, 3840, Z5 + 40)), "the near side is not seen through both windows"
+assert ajartime.seen(S5, (2000, 3880, EYE), (1860, YM + 10, Z5 + 40)), "C1's approach is not seen from the middle room"
 # the plates: four seconds of running apart, each within two of the time door (to where one stands on it, 28
 # from its middle); 256 or more from their gates; off go 1's way from C2 to the time door
 assert dist(P1, P2) >= 4 * SEC * RUN, f"the plates are {dist(P1, P2):.0f} apart"
@@ -313,6 +341,8 @@ now_polys = [p for p in m.polys if max(q[1] for q in p) < HALF]
 assert len(then_polys) + len(now_polys) == len(m.polys), "a sector lies across the line between NOW and THEN"
 assert all(min(q[1] for q in p) > AT[1] - OFF / 2 for p in now_polys), "a NOW room lies past half the shift"
 assert all(max(q[1] for q in p) < AT[1] + 3 * OFF / 2 for p in then_polys)
+# no weapon (nor anything to pick up) in the level
+assert not [th for th in m.things if th["type"] in ajartime.AMMO or th["type"] in (2001, 2002, 2003, 2004, 2005, 2006, 82)]
 
 MEASURE = [f"MAP34: one body alone in room 3 reaches {', '.join(f'{p}/{s}' for p, s in ALONE)}; never the far side",
            f"    room 3: go 1 at the lever in {GO1_TO_LEVER / 8:.0f} tics on foot, go 2 on island 1 in "
