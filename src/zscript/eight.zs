@@ -1,0 +1,758 @@
+// The eight doors lab (PLAN.md, "The eight doors lab"; tools/classic.py, eight(), builds the level): an engine and
+// rules lab for MAP26. Tricks and Traps' room of eight doors (MAP08's start room, piece 1, as it is), each of its
+// doors a gate; The Crusher's crusher (MAP06, piece 2, moved by (4096, 0)); Underhalls' red key trap with one closet of
+// imps (MAP02, piece 3, moved by (-2048, 0)); and Ajar's room (the start, south of the hub's S door, entered on foot
+// through the step behind it). The level is in build/ajar-classic.pk3 only. Nothing of id's is here: coordinates of
+// the joined level and ids given by classic.py.
+//   MAP=EIGHT ./run.sh                       (by hand)
+//   MAP=EIGHT MODE=n tools/smoke.sh          (the tests below)
+//
+// Gates (the hub's door faces, ids given by classic.py): 4001 N, 4002 NE, 4003 E, 4004 SE, 4005 S, 4006 SW, 4007 W
+// (the red key door), 4008 NW (the yellow). Far sides: 201 RED (the crusher box's north wall, 128 wide), 202 BLUE
+// (the imps' closet's north wall, 128), 203 GREEN (Ajar's room, west wall, 128), 204 YELLOW (Ajar's room, east wall,
+// 64 as Ajar's own doors are). The four doors lean in Ajar's room.
+//
+// Tests (EightTest): 1 three doors in three gates at once, each walked both ways, one moved to a slanted gate, the
+// 64 wide far side in a 128 wide gate, the Doom door as the player meets it; 2 the gates unhung (USE on each, what
+// lies behind); 3 the keyed gate (W); 4 the crusher as a far side; 5 behind the trap (the closet); 6 infighting and
+// barrels through a door; 7 load times (EIGHT, EIGHT4: the four maps whole, CLASSIC4); 8 the music; 9 views.
+
+class EightTest : EventHandler
+{
+	const WALKKEY = 0x1900;
+	const CX = 4096;                 // The Crusher's offset
+	const UX = -2048;                // Underhalls' offset
+	const N = 4001; const NE = 4002; const E = 4003; const SE = 4004; const S = 4005; const SW = 4006; const W = 4007; const NW = 4008;
+	const FRED = 201; const FBLUE = 202; const FGREEN = 203; const FYELLOW = 204;
+	int tic, cur, tt;
+	int checks, fails;
+	AjarHandler h;
+	AjarClassic c;
+	AjarDoor red, blue, green, yellow;
+
+	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "EIGHT"; }
+
+	bool Seg(int n)
+	{
+		bool now = tic >= cur && tic < cur + n;
+		if (now) tt = tic - cur;
+		cur += n;
+		return now;
+	}
+	bool At() { return Seg(1); }
+
+	void Check(string what, bool ok, string info = "")
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+
+	int PieceOf(Actor a) { return a.CurSector.GetUDMFInt('user_piece'); }
+	bool InRoom(Actor a) { return a.pos.x > 1856 && a.pos.x < 2176 && a.pos.y > 2024 && a.pos.y < 2344; }
+	string Where(Actor a) { return a ? String.Format("(%.1f,%.1f,%.1f) angle %.1f piece %d sector %d", a.pos.x, a.pos.y, a.pos.z, a.angle, PieceOf(a), a.CurSector.Index()) : "gone"; }
+	bool Facing(Actor a, double ang) { return abs(Actor.DeltaAngle(a.angle, ang)) < 1; }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	string Music() { return String.Format("music %s, changes %d", c.playing, c.musicChanges); }
+	double CZ(Sector s) { return s.ceilingplane.ZatPoint(s.centerspot); }
+	double FZ(Sector s) { return s.floorplane.ZatPoint(s.centerspot); }
+	double Opening(Sector s) { return s ? CZ(s) - FZ(s) : -1; }
+
+	// --- lines by id: mouth, inward (the side the line faces: the room), along, places ----------------------------
+	Line L(int id) { return h.FindLine(id); }
+	Sector DoorSec(int gate) { Line l = L(gate); return l ? l.backsector : null; }
+	double GateOpen(int gate) { return Opening(DoorSec(gate)); }
+	Vector2 Mouth(int id) { Line l = L(id); return (l.v1.p + l.v2.p) / 2; }
+	Vector2 Inward(int id) { Line l = L(id); Vector2 d = l.v2.p - l.v1.p; return (d.y, -d.x).Unit(); }
+	Vector2 Along(int id) { return L(id).delta.Unit(); }
+	Vector2 Off(int id, double k, double side = 0) { return Mouth(id) + Inward(id) * k + Along(id) * side; }
+	double InAngle(int id) { Vector2 n = Inward(id); return VectorAngle(n.x, n.y); }
+	// how far a point is past the line (behind it: positive), and where along it (0 at v1)
+	double Past(int id, Vector2 p) { return -((p - Mouth(id)) dot Inward(id)); }
+	double AlongOf(int id, Vector2 p) { return (p - L(id).v1.p) dot Along(id); }
+	bool Near(Actor a, int id, double r = 96) { return (a.pos.xy - Mouth(id)).Length() < r; }
+	// stand k in front of line id, facing it (in) or away from it into the room
+	void PoseAt(Actor mo, int id, double k, bool facingIt = true, double side = 0)
+	{
+		Vector2 p = Off(id, k, side);
+		Pose(mo, p.x, p.y, facingIt ? InAngle(id) + 180 : InAngle(id));
+	}
+
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		walking = false;
+		Keys();
+	}
+
+	// --- the player's controls (as classic.zs) ------------------------------------------------------------------
+	int fwd;
+	uint btn;
+	Vector2 walkGoal;
+	bool walking;
+	void Keys(int f = 0, uint b = 0) { fwd = f; btn = b; }
+	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp) return;
+		if (walking)
+		{
+			Vector2 d = walkGoal - mo.pos.xy;
+			if (d.Length() < 6) { walking = false; Keys(); }
+			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
+		}
+		if (!(fwd || btn)) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.buttons = btn;
+		pp.HandleMovement();
+	}
+	void PressUse(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
+	// a door hung by script (where the hanging itself is not what is tested)
+	void HangIn(AjarDoor d, int id, Actor mo)
+	{
+		if (d.frame) h.carried = h.Unhang(d.frame);
+		h.carried = d;
+		d.carried = true;
+		d.Hide();
+		h.UseFrame(h.FindFrame(id), mo);
+	}
+	void TakeDown(AjarDoor d)
+	{
+		if (d.frame) h.Unhang(d.frame);
+		h.carried = null;
+		d.carried = false;
+		d.Hide();
+	}
+	// a real USE at the leaf of the door hung in gate id, from k in front of the gate
+	void UseLeaf(Actor mo, AjarDoor d, int id, double k = 48)
+	{
+		PoseAt(mo, id, k);
+		mo.angle = VectorAngle(d.pos.x - mo.pos.x, d.pos.y - mo.pos.y);
+		PressUse(mo);
+	}
+	double AimThrough(Actor mo, int src, int dst, Vector2 p)
+	{
+		Vector2 img = AjarSight.ImageThrough(L(src), L(dst), p);
+		return VectorAngle(img.x - mo.pos.x, img.y - mo.pos.y);
+	}
+	Actor Put(class<Actor> cls, Vector2 p, double ang = 0, bool still = true)
+	{
+		Actor a = Actor.Spawn(cls, (p.x, p.y, FloorAt(p)));
+		if (!a) return null;
+		a.angle = ang;
+		if (still) a.speed = 0;
+		return a;
+	}
+	void ClearMonsters(bool keepCloset = false)
+	{
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+			if (a.bIsMonster && !(keepCloset && PieceOf(a) == 3)) { a.ClearCounters(); a.Destroy(); }
+	}
+	Sector Tagged(int tag)
+	{
+		let it = level.CreateSectorTagIterator(tag);
+		int i = it.Next();
+		return i < 0 ? null : level.sectors[i];
+	}
+
+	// damage seen, by thing (WorldThingDamaged)
+	Array<Actor> hurt, hurtBy;
+	Array<int> hurtAmount, hurtTic;
+	Array<Name> hurtType;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!Testing() || !e.Thing) return;
+		hurt.Push(e.Thing); hurtBy.Push(e.DamageSource); hurtAmount.Push(e.Damage); hurtTic.Push(tic); hurtType.Push(e.DamageType);
+	}
+	int DamageTo(Actor a, Name type = 'None', Actor by = null)
+	{
+		int n = 0;
+		for (int i = 0; i < hurt.Size(); i++)
+			if (hurt[i] == a && (type == 'None' || hurtType[i] == type) && (!by || hurtBy[i] == by)) n += hurtAmount[i];
+		return n;
+	}
+	string Hits(Actor a, Name type = 'None')
+	{
+		string s = "";
+		for (int i = 0; i < hurt.Size(); i++)
+			if (hurt[i] == a && (type == 'None' || hurtType[i] == type))
+				s = s .. String.Format(" %d@%d(%s by %s)", hurtAmount[i], hurtTic[i], "" .. hurtType[i], hurtBy[i] ? "" .. hurtBy[i].GetClassName() : "-");
+		return s == "" ? "none" : s;
+	}
+
+	// the piece the player was in last tic, and the tic it changed (crossings)
+	int lastPiece = -1, pieceChangedAt;
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		tic++;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic == 1)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			c = AjarClassic.Get();
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next()))
+			{
+				if (d.args[1] == 1) red = d;
+				else if (d.args[1] == 2) blue = d;
+				else if (d.args[1] == 3) green = d;
+				else if (d.args[1] == 4) yellow = d;
+			}
+			mo.player.cheats |= CF_GODMODE;
+			if (mode != 4 && mode != 5) mo.player.cheats |= CF_NOTARGET;
+			if (mode != 5 && mode != 9) ClearMonsters();
+			if (mode == 9) ClearMonsters(true);
+			Info(String.Format("doors red %d blue %d green %d yellow %d; start %s; %s", red != null, blue != null, green != null, yellow != null, Where(mo), Music()));
+			for (int id = N; id <= NW; id++)
+			{
+				Line l = L(id);
+				if (!l) { Info(String.Format("gate %d: no line", id)); continue; }
+				Sector ds = l.backsector;
+				Info(String.Format("gate %d: line %d, %.2f wide, special %d (%d,%d,%d,%d), portal %d, door sector %d %.0f..%.0f opens to %.0f (%.0f high), frame %d; inward (%.3f,%.3f)",
+					id, l.Index(), l.delta.Length(), l.special, l.args[0], l.args[1], l.args[2], l.args[3], l.isLinePortal(), ds ? ds.Index() : -1,
+					ds ? FZ(ds) : 0, ds ? CZ(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) : 0, ds ? AjarDoomLab.OpenTop(ds) - FZ(ds) : 0, h.FindFrame(id) != null, Inward(id).x, Inward(id).y));
+			}
+			for (int id = FRED; id <= FYELLOW; id++)
+			{
+				Line l = L(id);
+				if (!l) { Info(String.Format("far side %d: no line", id)); continue; }
+				Vector2 p = Off(id, 32);
+				Info(String.Format("far side %d: line %d, %.2f wide, mouth (%.0f,%.0f), 32 in front: piece %d", id, l.Index(), l.delta.Length(), Mouth(id).x, Mouth(id).y,
+					level.PointInSector(p).GetUDMFInt('user_piece')));
+			}
+		}
+		int pc = PieceOf(mo);
+		if (pc != lastPiece) { lastPiece = pc; pieceChangedAt = tic; }
+		cur = 2;
+		if (mode == 1) Gates(mo);
+		else if (mode == 2) Unhung(mo);
+		else if (mode == 3) Keyed(mo);
+		else if (mode == 4) Crusher(mo);
+		else if (mode == 5) Closet(mo);
+		else if (mode == 6) Infighting(mo);
+		else if (mode == 8) Musics(mo);
+		else if (mode == 9) Views(mo);
+		Drive(mo);
+		if (mode != 7 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST eightDone=1 checks=%d failed=%d", checks, fails);
+	}
+
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		if (Testing() && e.ActivatedLine) Info(String.Format("tic %d: line %d (special %d, id %d) activated by %s, type %d", tic, e.ActivatedLine.Index(),
+			e.ActivatedLine.special, e.ActivatedLine.GetID(0), e.Thing ? e.Thing.GetClassName() : 'none', e.ActivationType));
+	}
+
+	// --- walking through: k in front of `from`, into it, for n tics; then where it came out -------------------------
+	void Into(Actor mo, int from, double k = 48, double side = 0) { PoseAt(mo, from, k, true, side); Keys(WALKKEY); }
+	// came out of line `to` into its room, facing away from it
+	bool CameOut(Actor mo, int to, int piece)
+	{
+		return PieceOf(mo) == piece && Near(mo, to, 260) && Past(to, mo.pos.xy) < 0 && Facing(mo, InAngle(to));
+	}
+	string Out(Actor mo, int to) { return String.Format("%s; %.1f in front of %d, %.1f along it", Where(mo), -Past(to, mo.pos.xy), to, AlongOf(to, mo.pos.xy)); }
+
+	// === MODE=1: three doors in three gates at once, walked both ways; one moved; widths ===========================
+	double openWhenCrossed;
+	void Walk(Actor mo, string name, int gate, int far, int piece, double side = 0)
+	{
+		if (At()) Into(mo, gate, 48, side);
+		if (Seg(30))
+		{
+			if (lastPiece == piece && pieceChangedAt == tic) openWhenCrossed = GateOpen(gate);
+			if (tt == 29) { Keys(); Check(name .. "Through", CameOut(mo, far, piece), Out(mo, far) .. String.Format("; the door %.0f open when crossed", openWhenCrossed)); }
+		}
+		if (At()) Into(mo, far, 60, -side);
+		if (Seg(40) && tt == 39) { Keys(); Check(name .. "Back", CameOut(mo, gate, 1), Out(mo, gate)); }
+	}
+	void HangByUse(Actor mo, AjarDoor d, int gate, string name)
+	{
+		if (At()) { d.Used(mo); if (h.carried != d) { h.carried = d; d.carried = true; d.Hide(); Info(name .. ": taken by script"); } }
+		if (At()) PoseAt(mo, gate, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check(name, d.frame && d.frame.args[0] == gate && !h.carried, h.said);
+	}
+	Vector2 landA, landB;
+	int pieceA, pieceB;
+	void Gates(Actor mo)
+	{
+		if (At())
+		{
+			int n = 0;
+			for (int id = N; id <= NW; id++) if (L(id) && h.FindFrame(id) && L(id).special != 156 && !L(id).isLinePortal() && GateOpen(id) < 1) n++;
+			Check("eightGatesUnhungAndShut", n == 8, String.Format("%d of 8 gates: a line with its id, a frame, its own special, no portal, the door shut", n));
+		}
+		// RED into E, by a real USE; then walked at once: the door opens as the player comes
+		HangByUse(mo, red, E, "redHungInE");
+		if (At()) Into(mo, E);
+		if (Seg(30))
+		{
+			if (lastPiece == 2 && pieceChangedAt == tic) { openWhenCrossed = GateOpen(E); Info(String.Format("crossed E into the crusher %d tics after the hanging, the door %.0f open", tt + 2, openWhenCrossed)); }
+			if (tt == 0 || tt == 4 || tt == 8) Info(String.Format("E's door %.1f open, %d tics after the hanging; %s", GateOpen(E), tt + 2, Where(mo)));
+			if (tt == 29) { Keys(); Check("redEThrough", CameOut(mo, FRED, 2), Out(mo, FRED)); }
+		}
+		if (At()) Into(mo, FRED, 60);
+		if (Seg(40) && tt == 39) { Keys(); Check("redEBack", CameOut(mo, E, 1), Out(mo, E)); }
+		// GREEN into N, BLUE into S
+		HangByUse(mo, green, N, "greenHungInN");
+		if (Seg(20) && tt == 19) Info(String.Format("N's door %.0f open", GateOpen(N)));
+		Walk(mo, "greenN", N, FGREEN, 0);
+		HangByUse(mo, blue, S, "blueHungInS");
+		if (Seg(20) && tt == 19) Info(String.Format("S's door %.0f open", GateOpen(S)));
+		Walk(mo, "blueS", S, FBLUE, 3);
+		if (At()) Check("threeHungAtOnce", red.frame && red.frame.args[0] == E && green.frame && green.frame.args[0] == N && blue.frame && blue.frame.args[0] == S
+			&& GateOpen(E) > 96 && GateOpen(N) > 96 && GateOpen(S) > 96, String.Format("doors open: E %.0f, N %.0f, S %.0f", GateOpen(E), GateOpen(N), GateOpen(S)));
+		// all three again, one after the other, with all three hanging
+		Walk(mo, "redAgain", E, FRED, 2);
+		Walk(mo, "greenAgain", N, FGREEN, 0);
+		Walk(mo, "blueAgain", S, FBLUE, 3);
+		// GREEN taken out of N by its leaf (a real USE) and hung in SE, which is on the slant and 124.45 wide (GREEN's far
+		// side is 128): where the walk comes out, both ways
+		if (At()) UseLeaf(mo, green, N);
+		if (At()) Check("greenTakenFromN", h.carried == green && !green.frame, h.said);
+		if (Seg(60) && tt == 59) Check("nShutsWhenGreenGoes", GateOpen(N) < 1, String.Format("N's door %.1f open; its special %d", GateOpen(N), L(N).special));
+		if (At()) PoseAt(mo, SE, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check("greenHungInSE", green.frame && green.frame.args[0] == SE && !h.carried, h.said);
+		if (Seg(20) && tt == 19) Info(String.Format("SE's door %.0f open", GateOpen(SE)));
+		Walk(mo, "greenSE", SE, FGREEN, 0);
+		if (At()) Info(String.Format("SE (%.2f wide) to GREEN's far side (%.2f): through SE's middle out at %.2f along 203 (its middle %.2f)", L(SE).delta.Length(), L(FGREEN).delta.Length(),
+			AlongOf(FGREEN, mo.pos.xy), L(FGREEN).delta.Length() / 2));
+		Walk(mo, "greenSEOffMiddle", SE, FGREEN, 0, 40);
+		// YELLOW, whose far side is 64 wide as Ajar's doors are, in N (128): the two halves of N
+		if (At()) { yellow.Used(mo); if (h.carried != yellow) { h.carried = yellow; yellow.carried = true; yellow.Hide(); } }
+		if (At()) PoseAt(mo, N, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check("yellowHungInN", yellow.frame && yellow.frame.args[0] == N, h.said);
+		if (Seg(20) && tt == 19) Info(String.Format("N's door %.0f open", GateOpen(N)));
+		for (int k = 0; k < 2; k++)
+		{
+			double side = k ? 32 : -32;
+			if (At()) Into(mo, N, 48, side);
+			if (Seg(30) && tt == 29)
+			{
+				Keys();
+				if (k) { landB = mo.pos.xy; pieceB = PieceOf(mo); } else { landA = mo.pos.xy; pieceA = PieceOf(mo); }
+				Info(String.Format("through N %.0f along its middle: %s", side, Out(mo, FYELLOW)));
+			}
+		}
+		if (At())
+		{
+			double a = AlongOf(FYELLOW, landA), b = AlongOf(FYELLOW, landB);
+			bool aIn = pieceA == 0 && a > 0 && a < 64, bIn = pieceB == 0 && b > 0 && b < 64;
+			Check("narrowFarSideTakesOneHalf", aIn != bIn, String.Format("N's half at -32: %.1f along YELLOW's far side (0..64), piece %d; at +32: %.1f along, piece %d", a, pieceA, b, pieceB));
+			Vector2 o = aIn ? landB : landA;
+			Info(String.Format("the other half came out at (%.1f,%.1f): %.1f along 204, %.1f in front of it; in sector %d (piece %d), %s", o.x, o.y, aIn ? b : a, -Past(FYELLOW, o),
+				level.PointInSector(o).Index(), level.PointInSector(o).GetUDMFInt('user_piece'), InRoom(mo) ? "inside the room's walls" : "outside the room"));
+		}
+	}
+
+	// === MODE=2: the gates unhung: USE on each from the hub, then a walk in =======================================
+	void Unhung(Actor mo)
+	{
+		static const string names[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+		for (int k = 0; k < 8; k++)
+		{
+			int id = N + k;
+			if (At()) PoseAt(mo, id, 48);
+			if (At()) PressUse(mo);
+			if (Seg(40) && tt == 39) Info(String.Format("%s: USE; the door %.1f open after 40 tics, special now %d", names[k], GateOpen(id), L(id).special));
+			if (At()) Keys(WALKKEY);
+			if (Seg(30) && tt == 29)
+			{
+				Keys();
+				double past = Past(id, mo.pos.xy);
+				double open = GateOpen(id);
+				string where = String.Format("door %.1f open; %.1f past the face; %s", open, past, Where(mo));
+				if (id == W || id == NW) Check("unhung" .. names[k] .. "RefusedWithoutItsKey", open < 1 && past < 0, where);
+				else if (id == N) Check("unhungNOpensOntoIdsRoom", open > 56 && past > 30 && PieceOf(mo) == 1, where);
+				else if (id == S) Check("unhungSOpensOntoAjarsRoom", open > 56 && PieceOf(mo) == 0, where);
+				else Check("unhung" .. names[k] .. "OpensOntoAWall", open > 56 && past < 8, where);
+			}
+		}
+		// the S door from Ajar's room (its far face was given the face's DR special)
+		if (Seg(150)) {}
+		if (At()) { Pose(mo, 2016, 2310, 90); Info(String.Format("S's door %.1f open (closed by its own wait?)", GateOpen(S))); }
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("sOpensFromAjarsRoom", GateOpen(S) > 56, String.Format("door %.1f open", GateOpen(S)));
+		if (At()) Keys(WALKKEY);
+		if (Seg(40) && tt == 39) { Keys(); Check("ajarsRoomIntoTheHubOnFoot", PieceOf(mo) == 1 && mo.pos.y > 2368, Where(mo)); }
+		if (At())
+		{
+			string s = "";
+			for (int k = 0; k < 8; k++) s = s .. String.Format(" %s %.0f", names[k], GateOpen(N + k));
+			Info("the doors now (open height):" .. s);
+		}
+	}
+
+	// === MODE=3: the keyed gate: W, Tricks and Traps' red door (D1, open stay, red) ================================
+	void Keyed(Actor mo)
+	{
+		if (At()) PoseAt(mo, W, 48);
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("redDoorRefusesWithoutKey", GateOpen(W) < 1, String.Format("door %.1f open; special %d lock %d", GateOpen(W), L(W).special, L(W).args[3]));
+		HangByUse(mo, green, W, "greenHungInTheRedDoor");
+		if (Seg(60) && tt == 59) Check("lockedGateNotHeldOpen", GateOpen(W) < 1, String.Format("door %.1f open", GateOpen(W)));
+		if (At()) Into(mo, W);
+		if (Seg(30) && tt == 29) { Keys(); Check("blockedFromTheHub", PieceOf(mo) == 1 && Past(W, mo.pos.xy) < 0, Out(mo, W)); }
+		if (At()) Into(mo, FGREEN, 60);
+		if (Seg(40) && tt == 39) { Keys(); Check("blockedFromGreensFarSide", PieceOf(mo) == 0 && InRoom(mo), Where(mo)); }
+		if (At()) PoseAt(mo, W, 48);
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("useWithADoorHungRefuses", GateOpen(W) < 1 && green.frame && green.frame.args[0] == W && !h.carried, String.Format("door %.1f open; %s", GateOpen(W), h.said));
+		if (At()) { mo.GiveInventory("RedCard", 1); Info("given the red card"); }
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("redKeyOpensIt", GateOpen(W) > 56 && green.frame && green.frame.args[0] == W, String.Format("door %.1f open, special now %d", GateOpen(W), L(W).special));
+		if (At()) Into(mo, W);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheRedDoorToGreen", CameOut(mo, FGREEN, 0), Out(mo, FGREEN)); }
+		if (At()) Into(mo, FGREEN, 60);
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughTheRedDoor", CameOut(mo, W, 1), Out(mo, W)); }
+		// GREEN taken out: what the red door is then
+		if (At()) UseLeaf(mo, green, W);
+		if (At()) Check("greenTakenFromTheRedDoor", h.carried == green && !green.frame, h.said);
+		if (Seg(60) && tt == 59) Info(String.Format("GREEN gone: the red door %.1f open, special %d", GateOpen(W), L(W).special));
+		if (At()) { h.DropDoor(green, mo); h.carried = null; green.SetOrigin((2048, 2064, 8), false); PoseAt(mo, W, 48); }
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("redDoorShutForGoodOnceTheDoorWent", GateOpen(W) < 1, String.Format("USE with the red card: door %.1f open, special %d", GateOpen(W), L(W).special));
+		// hung again: held open (the door was opened with its key once)
+		HangByUse(mo, green, W, "greenHungAgain");
+		if (Seg(40) && tt == 39) Check("unlockedGateHeldOpenAgain", GateOpen(W) > 56, String.Format("door %.1f open", GateOpen(W)));
+	}
+
+	// === MODE=4: the crusher as a far side ========================================================================
+	Sector crush;
+	double crushTop;
+	int startedAt;
+	Actor imp, inMouth, atGate;
+	int impThroughAt, impDeadAt;
+	Array<double> ceilLog;
+	void Crusher(Actor mo)
+	{
+		if (At())
+		{
+			crush = Tagged(20013);
+			crushTop = CZ(crush);
+			HangIn(red, E, mo);
+			Info(String.Format("the crusher: sector %d, floor %.0f, ceiling %.0f; RED in %d", crush.Index(), FZ(crush), crushTop, red.frame ? red.frame.args[0] : 0));
+		}
+		// the switch (MAP06's line 587, S1), pressed from the hall: the crusher starts
+		if (At()) Pose(mo, CX + 486, 800, 0);
+		if (At()) { PressUse(mo); startedAt = tic; }
+		if (Seg(35) && tt == 34) Check("switchStartsTheCrusher", CZ(crush) < crushTop - 16, String.Format("ceiling %.1f after 35 tics (%.0f at rest)", CZ(crush), crushTop));
+		// into the hub, an imp after the player; through RED into the crusher box, which is coming down
+		if (At())
+		{
+			PoseAt(mo, E, 200);
+			imp = Put("DoomImp", Off(E, 330), InAngle(E) + 180, false);
+			imp.target = mo;
+			imp.SetState(imp.SeeState);
+		}
+		if (Seg(10)) {}
+		if (At()) Keys(WALKKEY);
+		if (Seg(30) && tt == 29) { Keys(); Check("playerInTheCrusher", PieceOf(mo) == 2 && crush == mo.CurSector, Where(mo) .. String.Format("; ceiling %.0f", CZ(crush))); WalkTo(CX - 160, 1000); }
+		// the imp comes through; the player leaves the box (down off its south edge, 128) before the ceiling is at a
+		// monster's height; the zombies stand, one in the far side's mouth, across its portal, one in the hub's gate
+		if (Seg(200))
+		{
+			if (!impThroughAt && imp && imp.health > 0 && PieceOf(imp) == 2) { impThroughAt = tic; Info(String.Format("the imp came through RED %d tics after the switch: %s", tic - startedAt, Where(imp))); }
+			if (tic - startedAt == 150)
+			{
+				inMouth = Put("ZombieMan", Off(FRED, 8), InAngle(FRED));
+				atGate = Put("ZombieMan", Off(E, 8), InAngle(E));
+				Info(String.Format("zombies: in RED's far side's mouth %s; in the gate E %s", Where(inMouth), Where(atGate)));
+			}
+			if (tic - startedAt == 185) { Pose(mo, CX - 160, 840, 90); Info(String.Format("the player off the box; ceiling %.1f; the imp %s", CZ(crush), Where(imp))); }
+			if (tt % 20 == 0) ceilLog.Push(CZ(crush));
+		}
+		if (At())
+		{
+			string s = "";
+			for (int i = 0; i < ceilLog.Size(); i++) s = s .. String.Format(" %.0f", ceilLog[i]);
+			Info("the crusher's ceiling every 20 tics:" .. s);
+			Check("impFollowedThroughRed", impThroughAt > 0, String.Format("through at %d", impThroughAt));
+			Check("impCrushed", imp == null || imp.health <= 0 || DamageTo(imp, 'Crush') > 0, String.Format("%s; crush damage%s", Where(imp), Hits(imp, 'Crush')));
+			Info(String.Format("the zombie in the far side's mouth: health %d, %s; crush damage%s", inMouth ? inMouth.health : -1, Where(inMouth), Hits(inMouth, 'Crush')));
+			Check("zombieInTheGateNotCrushed", atGate && atGate.health > 0 && DamageTo(atGate, 'Crush') == 0, String.Format("health %d; %s; all damage%s", atGate ? atGate.health : -1, Where(atGate), Hits(atGate)));
+		}
+		// the player under it, without godmode, for 12 tics
+		if (At())
+		{
+			Pose(mo, CX - 100, 1000, 90);
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.A_SetHealth(100);
+			Info(String.Format("the player back in the box: ceiling %.1f, floor %.1f", CZ(crush), FZ(crush)));
+		}
+		if (Seg(12) && tt == 11)
+		{
+			mo.player.cheats |= CF_GODMODE;
+			int d = DamageTo(mo, 'Crush');
+			Check("playerCrushedTakesDoomsDamage", d > 0, String.Format("crush damage %d in 12 tics:%s; health %d", d, Hits(mo, 'Crush'), mo.health));
+			mo.A_SetHealth(100);
+			Pose(mo, CX - 160, 840, 90);
+		}
+		// the ceiling back up: the zombie in the gate walks through the gate into the box (nothing stuck)
+		if (Seg(250) && tt == 249) Info(String.Format("ceiling %.1f", CZ(crush)));
+		if (At())
+		{
+			bool fits = atGate && atGate.TestMobjLocation();
+			int n = 0;
+			if (atGate) for (int k = 0; k < 6; k++) if (atGate.TryMove(atGate.pos.xy - Inward(E) * 8, 0)) n++;
+			Check("gateZombieNotStuck", fits && atGate && PieceOf(atGate) == 2, String.Format("fitted %d; %d of 6 steps of 8 made; %s", fits, n, Where(atGate)));
+		}
+		// the stop: the player crosses line 303 (the box's east edge, WR) from the stairs
+		if (At()) Pose(mo, CX + 30, 960, 180);
+		if (At()) Keys(WALKKEY);
+		if (Seg(8) && tt == 7) { Keys(); crushTop = CZ(crush); Info(String.Format("crossed? %s; ceiling %.1f", Where(mo), crushTop)); }
+		if (Seg(35) && tt == 34) Check("crossingTheEdgeStopsIt", abs(CZ(crush) - crushTop) < 0.01, String.Format("ceiling %.2f, %.2f 35 tics before", CZ(crush), crushTop));
+	}
+
+	// === MODE=5: behind the trap: BLUE's far side in the closet of imps ===========================================
+	Array<Actor> imps;
+	int firstSeen;
+	Actor Imp(int k) { return k < imps.Size() ? imps[k] : null; }
+	int Aware()
+	{
+		int n = 0;
+		for (int k = 0; k < imps.Size(); k++) if (imps[k] && imps[k].health > 0 && imps[k].target) n++;
+		return n;
+	}
+	string ImpsSeen(Actor mo)
+	{
+		string s = "";
+		for (int k = 0; k < imps.Size(); k++)
+		{
+			Actor a = imps[k];
+			if (!a) continue;
+			double to = VectorAngle(mo.pos.x - a.pos.x, mo.pos.y - a.pos.y);
+			s = s .. String.Format(" [imp at (%.0f,%.0f) facing %.0f, ambush %d, the player %.0f away at %.0f off its facing, target %s]", a.pos.x, a.pos.y, a.angle, a.bAmbush,
+				(a.pos.xy - mo.pos.xy).Length(), abs(Actor.DeltaAngle(a.angle, to)), a.target ? "" .. a.target.GetClassName() : "none");
+		}
+		return s;
+	}
+	void Closet(Actor mo)
+	{
+		if (At())
+		{
+			let ti = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(ti.Next()))
+			{
+				if (!a.bIsMonster) continue;
+				if (PieceOf(a) == 3 && a.pos.y > 900) imps.Push(a);
+				else { Info("other monster " .. Where(a)); a.ClearCounters(); a.Destroy(); }
+			}
+			HangIn(blue, E, mo);
+			Info(String.Format("%d imps in the closet; its door %.1f open", imps.Size(), Opening(Tagged(30001))));
+		}
+		if (At()) Into(mo, E);
+		if (Seg(30) && tt == 29)
+		{
+			Keys();
+			Check("intoTheClosetBehindThem", CameOut(mo, FBLUE, 3), Out(mo, FBLUE));
+			Info("as he comes in:" .. ImpsSeen(mo));
+		}
+		// quiet, behind them, more than 64 off
+		if (Seg(175))
+		{
+			if (!firstSeen && Aware()) { firstSeen = tic; Info(String.Format("an imp is aware after %d tics", tt)); }
+			if (tt == 174) Check("unawareWhileQuietBehindThem", Aware() == 0, String.Format("%d aware after 175 quiet tics:%s", Aware(), ImpsSeen(mo)));
+		}
+		// a step nearer: within 64 of the nearest, behind it
+		if (At())
+		{
+			Actor a = null;
+			double best = 1e9;
+			for (int k = 0; k < imps.Size(); k++) if (imps[k] && (imps[k].pos.xy - mo.pos.xy).Length() < best) { best = (imps[k].pos.xy - mo.pos.xy).Length(); a = imps[k]; }
+			if (a) Pose(mo, a.pos.x + 48, a.pos.y + 24, 270);
+			Info("a step nearer:" .. ImpsSeen(mo));
+		}
+		if (Seg(35) && tt == 34) Info(String.Format("within 64, behind: %d aware after 35 tics;%s", Aware(), ImpsSeen(mo)));
+		if (At()) { PoseAt(mo, FBLUE, 40, false); }
+		if (Seg(20)) {}
+		// noise: a shot
+		if (At()) { mo.A_AlertMonsters(); Info("noise (A_AlertMonsters) in the closet"); }
+		if (Seg(35) && tt == 34) Check("noiseWakesThem", Aware() == imps.Size(), String.Format("%d of %d aware after the noise;%s", Aware(), imps.Size(), ImpsSeen(mo)));
+		// killed there; the trap's line then opens an empty closet
+		if (At())
+		{
+			for (int k = 0; k < imps.Size(); k++) if (imps[k] && imps[k].health > 0) imps[k].DamageMobj(mo, mo, 1000, 'None', DMG_FORCED);
+			Info(String.Format("the imps killed; the closet's door %.1f open", Opening(Tagged(30001))));
+		}
+		if (At()) Pose(mo, UX + 1176, 476, 90);
+		if (At()) Keys(WALKKEY);
+		if (Seg(40) && tt == 39)
+		{
+			Keys();
+			int n = 0, open = 0;
+			let it = level.CreateSectorTagIterator(30001);
+			int i;
+			string s = "";
+			while ((i = it.Next()) >= 0) { n++; if (Opening(level.sectors[i]) > 56) open++; s = s .. String.Format(" sector %d %.0f", i, Opening(level.sectors[i])); }
+			Check("trapOpensTheEmptyCloset", n == 2 && open == 2, String.Format("%d of %d tag-1 doors open:%s; %s; red card %d", open, n, s, Where(mo), mo.CountInv("RedCard")));
+		}
+		// into the hall and the open closet, and out through BLUE's far side into the hub
+		if (At()) Pose(mo, UX + 1480, 860, 90);
+		if (At()) WalkTo(UX + 1504, 940);
+		if (Seg(30)) {}
+		if (At()) Into(mo, FBLUE, 50);
+		if (Seg(40) && tt == 39) { Keys(); Check("fromTheHallThroughTheClosetToTheHub", CameOut(mo, E, 1), Out(mo, E)); }
+	}
+
+	// === MODE=6: infighting and barrels through a door (RED in E: the hub and the crusher box) ======================
+	Actor shooter, hit, lure, barrel, byIt, across;
+	int hitAt;
+	bool reached;
+	double nearestMouth;
+	void Infight(Actor mo, string kind, class<Actor> shooterCls, int from, class<Actor> hitCls, int to)
+	{
+		if (At())
+		{
+			if (shooter) shooter.Destroy();
+			if (hit) hit.Destroy();
+			shooter = Put(shooterCls, Off(from, 160), InAngle(from) + 180);
+			hit = Put(hitCls, Off(to, 160), InAngle(to) + 180, false);
+			hit.bAmbush = false;
+			hitAt = 0; reached = false; nearestMouth = 1e9;
+			if (!lure) lure = Actor.Spawn("AjarLure", shooter.pos);
+			Vector2 img = AjarSight.ImageThrough(L(from), L(to), hit.pos.xy);
+			lure.SetOrigin((img.x, img.y, shooter.pos.z), false);
+			Info(String.Format("%s: the %s at %s, the %s at %s; seen through the door at (%.0f,%.0f)", kind, shooter.GetClassName(), Where(shooter), hit.GetClassName(), Where(hit), img.x, img.y));
+		}
+		if (Seg(140))
+		{
+			if (!hitAt && DamageTo(hit, 'None', shooter) > 0) { hitAt = tic; Info(String.Format("%s: hit after %d tics:%s", kind, tt, Hits(hit))); }
+			if (!hitAt && tt % 35 == 0 && shooter) { shooter.target = lure; shooter.SetState(shooter.MissileState); }
+			if (tt == 139)
+			{
+				Check(kind .. "HitThroughTheDoor", hitAt > 0, Hits(hit));
+				Check(kind .. "HitOneTakesTheShooter", hit && hit.target == shooter, String.Format("its target: %s", hit && hit.target ? "" .. hit.target.GetClassName() : "none"));
+				if (shooter) { shooter.target = null; shooter.SetState(shooter.SpawnState); }
+			}
+		}
+		if (Seg(350))
+		{
+			if (hit && hit.health > 0)
+			{
+				double d = (hit.pos.xy - Mouth(to)).Length();
+				if (d < nearestMouth) nearestMouth = d;
+				if (PieceOf(hit) == PieceOf(shooter)) reached = true;
+			}
+			if (tt == 349) Check(kind .. "HitOneDoesNotFollowThroughTheDoor", !reached, String.Format("in the shooter's piece at some time %d; nearest it came to the door's far side %.0f; now %s, target %s",
+				reached, nearestMouth, Where(hit), hit && hit.target ? "" .. hit.target.GetClassName() : "none"));
+		}
+	}
+	void Barrels(Actor mo, string kind, int far, int near)
+	{
+		// the barrel and a zombie beside it 40 in front of line `far`; a zombie 40 in front of `near` (on the other side
+		// of the door: 80 from the barrel through it); the player 200 in front of `near` shoots the barrel through it
+		if (At())
+		{
+			barrel = Put("ExplosiveBarrel", Off(far, 40));
+			byIt = Put("ZombieMan", Off(far, 40, 64));
+			across = Put("ZombieMan", Off(near, 40));
+			PoseAt(mo, near, 200);
+			Info(String.Format("%s: barrel %s; beside it %s; across the door %s", kind, Where(barrel), Where(byIt), Where(across)));
+		}
+		if (At()) { double a = AimThrough(mo, near, far, barrel.pos.xy); mo.angle = a; mo.LineAttack(a, 4096, 0, 100, 'Hitscan', "BulletPuff"); }
+		if (Seg(60) && tt == 59)
+		{
+			Check(kind .. "BarrelGoesOff", !barrel || barrel.health <= 0, barrel ? String.Format("health %d", barrel.health) : "gone");
+			Check(kind .. "BlastHurtsWhatStandsByIt", DamageTo(byIt) > 0, String.Format("%d:%s", DamageTo(byIt), Hits(byIt)));
+			Check(kind .. "NoBlastThroughTheDoor", DamageTo(across) == 0, String.Format("%d:%s", DamageTo(across), Hits(across)));
+			if (byIt) byIt.Destroy();
+			if (across) across.Destroy();
+			if (barrel) barrel.Destroy();
+		}
+	}
+	void Infighting(Actor mo)
+	{
+		if (At()) HangIn(red, E, mo);
+		Infight(mo, "projectile", "DoomImp", E, "ShotgunGuy", FRED);
+		Infight(mo, "hitscan", "ZombieMan", FRED, "DoomImp", E);
+		if (At()) { if (shooter) shooter.Destroy(); if (hit) hit.Destroy(); }
+		Barrels(mo, "intoTheCrusher", FRED, E);
+		Barrels(mo, "intoTheHub", E, FRED);
+	}
+
+	// === MODE=8: the music ========================================================================================
+	int changes;
+	void Wait70(string name, string before, string after, Actor mo)
+	{
+		if (Seg(69) && tt == 68) Check(name .. "Waits", c.playing == before, Music());
+		if (At()) Check(name .. "After70", c.playing == after, Music());
+	}
+	void Musics(Actor mo)
+	{
+		if (At()) { Check("ownMusicAtOnceOnTheFirstTic", c.playing == "AJM_ENGN" && c.musicChanges == 0, Music()); HangIn(red, E, mo); }
+		if (At()) Pose(mo, 2016, 2592, 0);
+		Wait70("hub", "AJM_ENGN", "D_DDTBLU", mo);
+		// through RED into The Crusher and back within the wait: nothing changes
+		if (At()) { changes = c.musicChanges; Into(mo, E, 48); }
+		if (Seg(30) && tt == 29) { Keys(); Info("in the crusher: " .. Music()); }
+		if (At()) Into(mo, FRED, 60);
+		if (Seg(35) && tt == 34) { Keys(); Check("throughAndBackWithinTheWait", PieceOf(mo) == 1 && c.playing == "D_DDTBLU" && c.musicChanges == changes, Where(mo) .. "; " .. Music()); }
+		if (At()) Pose(mo, CX - 160, 1000, 90);
+		Wait70("crusher", "D_DDTBLU", "D_THE_DA", mo);
+		if (At()) Pose(mo, UX + 1300, 900, 90);
+		Wait70("underhalls", "D_THE_DA", "D_STALKS", mo);
+		if (At()) Pose(mo, 2016, 2120, 90);
+		Wait70("ajarsRoom", "D_STALKS", "AJM_ENGN", mo);
+		if (At()) Pose(mo, CX - 160, 1000, 90);
+		Wait70("crusherAgain", "AJM_ENGN", "D_THE_DA", mo);
+		// the last fight: the level's own everywhere, at once
+		if (At()) c.lastFight = true;
+		if (At()) Check("lastFightOwnMusicAtOnce", c.playing == "AJM_ENGN", Music());
+		if (At()) Pose(mo, 2016, 2592, 0);
+		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInDoomsRooms", c.playing == "AJM_ENGN" && PieceOf(mo) == 1, Music());
+		if (At()) c.lastFight = false;
+		Wait70("afterTheLastFight", "AJM_ENGN", "D_DDTBLU", mo);
+	}
+
+	// === MODE=9: views (tools/smoke_EIGHT_9.cfg: a screenshot at 50 + 70 n) ========================================
+	void View(Actor mo, int n, double x, double y, double ang, string what)
+	{
+		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang); Info(String.Format("view %d: %s; %s", n + 1, what, Where(mo))); }
+	}
+	void Views(Actor mo)
+	{
+		View(mo, 0, 2016, 2420, 90, "the hub from its south side, looking north: N, the sky square, NE and NW");
+		View(mo, 1, 2060, 2592, 0, "the hub looking east: E shut (a gate, unhung), NE and SE on the slant");
+		if (tic == 20 + 70 * 2 - 40) { PoseAt(mo, E, 48); PressUse(mo); }
+		View(mo, 2, 2180, 2592, 0, "E opened by USE, unhung: what is behind it now (a wall where Tricks and Traps went on)");
+		if (tic == 20 + 70 * 3 - 40) { PoseAt(mo, N, 48); PressUse(mo); }
+		View(mo, 3, 2016, 2740, 90, "N opened by USE, unhung: id's little room behind it");
+		if (tic == 20 + 70 * 4 - 40) { PoseAt(mo, S, 48); PressUse(mo); }
+		View(mo, 4, 2016, 2440, 270, "S opened by USE, unhung: the step and Ajar's room beyond");
+		View(mo, 5, 2016, 2080, 90, "Ajar's room from the start: the step and the S door, the doors leaning, GREEN's far side (left), YELLOW's (right)");
+		if (tic == 20 + 70 * 6 - 5) HangIn(red, E, mo);
+		View(mo, 6, 2110, 2592, 0, "RED hung in E: the crusher box through it");
+		View(mo, 7, CX - 160, 960, 90, "the crusher box, RED's far side in its north wall, the hub through it");
+		if (tic == 20 + 70 * 8 - 5) { TakeDown(red); HangIn(blue, N, mo); }
+		View(mo, 8, 2016, 2700, 90, "BLUE hung in N: the closet, the imps' backs");
+		View(mo, 9, UX + 1544, 970, 270, "in the closet at BLUE's far side, behind the imps");
+		if (tic == 20 + 70 * 10 - 5) HangIn(green, W, mo);
+		View(mo, 10, 1880, 2592, 180, "GREEN hung in W, the red door, no key: shut");
+		View(mo, 11, 1940, 2184, 180, "GREEN's far side in Ajar's room while it hangs in the locked W: the shut red door behind it");
+		if (tic == 20 + 70 * 12 - 5) { TakeDown(blue); HangIn(yellow, N, mo); }
+		View(mo, 12, 2016, 2700, 90, "YELLOW (far side 64 wide) hung in N (128 wide)");
+		View(mo, 13, 2100, 2184, 0, "YELLOW's far side in Ajar's room while it hangs in N");
+	}
+}
