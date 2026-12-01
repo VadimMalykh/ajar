@@ -34,7 +34,10 @@ python3 tools/classic.py builds build/ajar-classic.pk3 (./build.sh calls it
 when it finds the IWAD); `survey MAPxx` and `walls MAPxx x y` print what is
 needed to choose indices; `check` writes a test package that holds id's maps
 converted under other names, to compare them with GZDoom's own loading;
-`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level.
+`mapcheck LEVEL [out.png]` runs tools/mapcheck.py on a joined level;
+`numbers [MAPxx ...]` prints size, monsters by class on each skill, keys and
+the walls that take a frame near a place (the eight doors lab's point 8).
+AJAR_CLASSIC_ONLY=EIGHT,EIGHT4 builds those levels alone (a quick package).
 
 A piece can also be entered on foot from the level's own map (Piece.seam: the
 Doom piece lab, PIECE, whose own map is tools/map_piece.py on
@@ -62,7 +65,9 @@ NOTE_T = 20190          # AjarDoomNote (doomlab.zs): a Doom door line's own spec
 # GZDoom's checksum of a map (MD5 of THINGS, LINEDEFS, SIDEDEFS and SECTORS, as
 # in its compatibility list): the indices used here are those of these maps
 CHECKSUMS = {"MAP01": "3C9902E376CCA1E9C3BE8763BDC21DF5", "MAP07": "291F24417FB3DD411339AE82EF9B3597",
-             "MAP21": "EBDAC00E9D25D884B2C8F4B1F0390539", "MAP22": "4AA9B3CE449FB614497756E96509F096"}
+             "MAP21": "EBDAC00E9D25D884B2C8F4B1F0390539", "MAP22": "4AA9B3CE449FB614497756E96509F096",
+             "MAP02": "AB24AE6E2CB13CBDD04600A4D37F9189", "MAP06": "17F425C45746A3550673439A199851CE",
+             "MAP08": "66C46385EB1A23D60839D1532522076B"}
 
 # ZDoom's line specials by name, the ones GZDoom's Doom table names (its numbers are
 # compiled into the engine, not in gzdoom.pk3). `check` compares the result with
@@ -503,6 +508,17 @@ class Piece:
         and ajarmap.recess's recess and stub lie behind it, in the void. Refuses a wall
         that is two-sided, not straight along x or y, too short, too low, or with
         anything but void behind it. Returns the recess's mouth (m1, m2) and `out`."""
+        m1, m2, out, floor = self.cut_place(line, at, width)
+        l = self.lines[line]
+        a, b = self.verts[l["v1"]], self.verts[l["v2"]]
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        # the recess as ajarmap makes it, in a map of its own, then sewn in
+        m = Map()
+        ajarmap.recess(m, m1, m2, out, floor, line_id, target, far_colour=far_colour)
+        return self._sew_recess(m, line, l, at, width, length, m1, m2, out)
+
+    def cut_place(self, line, at, width=64):
+        """cut()'s checks alone (nothing changed): the mouth (m1, m2), `out` and the floor, or ValueError."""
         l = self.lines[line]
         if "sideback" in l:
             raise ValueError(f"{self.name} line {line} is two-sided")
@@ -537,9 +553,9 @@ class Piece:
         mid = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
         if hit or self.sector_at(mid) is not None:
             raise ValueError(f"{self.name} line {line}: behind it is not void (lines {hit[:5]}, sector {self.sector_at(mid)})")
-        # the recess as ajarmap makes it, in a map of its own, then sewn in
-        m = Map()
-        ajarmap.recess(m, m1, m2, out, floor, line_id, target, far_colour=far_colour)
+        return m1, m2, out, floor
+
+    def _sew_recess(self, m, line, l, at, width, length, m1, m2, out):
         verts, lines, sides, sectors, things = m.parts()
         secbase = len(self.sectors)
         vmap = {i: self.vertex(v) for i, v in enumerate(verts)}
@@ -626,7 +642,8 @@ class Piece:
         gets the id `line_id` (4001..4049: a "gate", which stays a Doom door) and
         Line_SetPortal to `target`; its own special is kept in an AjarDoomNote thing
         (args: the line's index in the level, set by textmap(); its special and arguments 1
-        to 3), which AjarDoomLab.WorldLoaded puts back; an AjarFrame stands 8 in front."""
+        to 3), which AjarDoomLab.WorldLoaded puts back; an AjarFrame stands 8 in front.
+        (A key door's lock is its argument 3, kept with the rest: doomlab.zs's keyed gate.)"""
         l = self.lines[line]
         a, b = self.verts[l["v1"]], self.verts[l["v2"]]
         n = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -981,16 +998,167 @@ def entryway_open(wadf, xl, n=1):
     return p
 
 
-def levels(wadf, xl):
-    """name -> (pieces, Ajar's own map)"""
-    out = {"CLASSIC": ([entryway(wadf, xl), dead_simple(wadf, xl)], ajar_room())}
-    room = ajar_room()
-    ajarmap.door(room, ajarmap.GREEN, -96, 1150, angle=270)
-    out["CLASSIC4"] = ([entryway(wadf, xl), dead_simple(wadf, xl)] + far_pieces(wadf, xl), room)
-    import map_piece
-    out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
-    import map_opendoor
-    out["MAP25"] = ([entryway_open(wadf, xl)], map_opendoor.build(classic=True).m)
+# EIGHT, the eight doors lab (PLAN.md, "The eight doors lab"), for MAP26: Tricks and Traps' room of eight doors (MAP08,
+# its start room) with its doors, each of them a gate; The Crusher's crusher (MAP06); Underhalls' red key trap (MAP02),
+# one closet of imps behind it; and a room of Ajar's (the start, four colour doors leaning). Src: src/zscript/eight.zs.
+#
+# The hub (MAP08 as it is, piece 1): the octagon (sector 30, floor 0, ceiling 192) with the sky square in its middle
+# (35). Each of its eight sides is a door: an alcove 16 deep on the hub's side (floor 8, ceiling 136), the door sector
+# (8 deep, floor 8, shut), and beyond it what Tricks and Traps had there. The face toward the hub is the gate:
+#   name: (the face's line, the gate's id, the door sector, the alcove, its width)
+# N, E, S and W are 128 wide, NE, SE, SW and NW 124.45 (88 by 88, on the slant). W is the red key door (Doom's type
+# 33: D1, open stay, red), NW the yellow (34). N is D1 open stay (31), NE an S1 door worked by its own tag (103), E, SE,
+# S and SW DR doors (1).
+HUB = {"N": (61, 4001, 78, 74, 128), "NE": (76, 4002, 76, 75, 124.45), "E": (65, 4003, 37, 36, 128),
+       "SE": (97, 4004, 34, 33, 124.45), "S": (63, 4005, 32, 31, 128), "SW": (99, 4006, 46, 45, 124.45),
+       "W": (60, 4007, 43, 42, 128), "NW": (111, 4008, 84, 82, 124.45)}
+# Kept: the octagon, its middle, the eight alcoves and door sectors; behind N the little room the door opened on
+# (77; its far walls are walls now), behind S the step (28) whose far edge, line 67, becomes the seam into Ajar's
+# room; behind E id's room (18, 304 x 320, its other ways out walls now); behind NE, SW and NW the corridors' own
+# alcoves (66, 44, 83: 16 deep), behind W its 8 deep sill (39). Behind SE the door's far face is a wall (trim()), 8
+# behind the door's face. A hung gate is walked through only when the room behind its face is deeper than the
+# walker's radius (GZDoom stops the walker at the wall behind before its middle crosses the portal line: eight.zs,
+# MODE=1), so the depths behind the eight faces differ on purpose: 8 (SE), 16 (W), 24 (NE, SW, NW), more (N, E, S).
+HUB_KEEP = (30, 35, 74, 78, 77, 75, 76, 36, 37, 33, 34, 31, 32, 28, 45, 46, 42, 43, 82, 84, 18, 66, 44, 83, 39)
+SEAM8 = ((2080, 2344), (1952, 2344))       # line 67 as trim() leaves it (turned to face the step, 28): Ajar's room is south
+# The Crusher (MAP06, piece 2), moved by CRUSH_D. Its crusher is sector 115, the raised box west of the big hall (103;
+# x -320..0, y 896..1216 of MAP06, floor -384, ceiling -128, tag 13): the switch, line 587 in the niche 117 on the
+# hall's east wall (type 49, S1 Ceiling_CrushAndRaise, slow), starts it; line 303, the box's east edge over the stairs
+# (108 to 114, the way up), stops it (type 74, WR Ceiling_CrushStop). RED's far side is cut 128 wide into the box's
+# north wall (line 299) so that whoever comes through crosses the crusher's floor. id's monsters in the box (four
+# hell knights, skills 1 to 3; a spider mastermind, 4 and 5) are taken out: the lab's are put there by its tests.
+CRUSH_D = (4096, 0)
+CRUSH_KEEP = (103, 108, 109, 110, 111, 112, 113, 114, 115, 117, 118, 123)
+CRUSH_RED = (299, 96)                     # line, at: the mouth runs x -224..-96 at y 1216 (MAP06's own)
+# Underhalls (MAP02, piece 3), moved by CLOSET_D: the red key trap. The key (thing 31) lies in the niche 84; crossing
+# line 241 into it (type 109, W1 Door_Open fast, tag 1) opens the two closets on the hall 53: 68 (six imps, facing
+# south, all deaf; skill 3 has three of them: things 25, 26, 27) behind the L-shaped door 69, and 90 (two sergeants)
+# behind 91. BLUE's far side is cut 128 wide into closet 68's north wall (line 284, x 1480..1608), behind the imps.
+# The closet is 64 high (floor 8, ceiling 72): a frame needs 96, so its ceiling is raised to 136 (its door then opens
+# to 92, under the hall's ceiling of 96, as before to 68). Kept: the hall, both closets and their doors, the key's niche
+# and the step before it (71), the yard (73, under the sky) and the stairs from it up into the hall (83, 86 to 89).
+# id's other monsters there (sergeants and zombies in the hall and the yard, the closet 90's two) are taken out.
+CLOSET_D = (-2048, 0)
+CLOSET_KEEP = (53, 68, 69, 90, 91, 84, 71, 73, 83, 86, 87, 88, 89)
+CLOSET_BLUE = (284, 120)                  # line, at: x 1480..1608 at y 984
+CLOSET_IMPS = (25, 26, 27, 28, 29, 30)
+EIGHT_ROOM = (1856, 2024, 2176, 2344)     # Ajar's room, south of the step behind S (floor 8, ceiling 136)
+
+
+def remove_monsters(p, keep=()):
+    for i, t in enumerate(p.things):
+        if t is not None and t["type"] in MONSTER_TYPES and i not in keep:
+            p.remove_thing(i)
+
+
+def eight_hub(wadf, xl, n=1):
+    p = Piece(wadf, xl, "MAP08", n)
+    # the step behind S: its own far face (line 64, no special in Doom: the door opened from the hub only) gets the
+    # face's DR special, so that the door opens from Ajar's room too (the one way in from the start)
+    l63, l64 = p.lines[63], p.lines[64]
+    for k in [k for k in l63 if k == "special" or k.startswith("arg") or k in Piece.ACTIVATION]:
+        l64[k] = l63[k]
+    p.notes.append("line 64 (the S door's far face): line 63's DR special")
+    p.trim(sectors=HUB_KEEP)
+    p.seam(67, *SEAM8)
+    for name, (line, gid, *_rest) in HUB.items():
+        p.gate(line, gid, far_id(ajarmap.RED))
+    return p
+
+
+def far_id(colour):
+    return ajarmap.far_id(colour)
+
+
+def eight_crusher(wadf, xl, n=2):
+    p = Piece(wadf, xl, "MAP06", n, *CRUSH_D)
+    p.trim(sectors=CRUSH_KEEP)
+    remove_monsters(p)
+    line, at = CRUSH_RED
+    p.cut(line, at, far_id(ajarmap.RED), HUB["E"][1], far_colour=ajarmap.RED, width=128)
+    return p
+
+
+def eight_closet(wadf, xl, n=3):
+    p = Piece(wadf, xl, "MAP02", n, *CLOSET_D)
+    p.set_sector(68, heightceiling=136)
+    p.trim(sectors=CLOSET_KEEP)
+    remove_monsters(p, keep=CLOSET_IMPS)
+    line, at = CLOSET_BLUE
+    p.cut(line, at, far_id(ajarmap.BLUE), HUB["E"][1], far_colour=ajarmap.BLUE, width=128)
+    return p
+
+
+def eight_room():
+    """Ajar's room: the start, four colour doors leaning, GREEN's far side (128 wide, as the hub's doors) in its
+    west wall and YELLOW's (64, as Ajar's own doors) in its east wall; its north edge's middle is the seam into the
+    step behind the hub's S door. Its sectors play the level's own music (AJM_ENGN): classic.zs, music by place."""
+    m = Map()
+    x1, y1, x2, y2 = EIGHT_ROOM
+    a, b = SEAM8[1], SEAM8[0]
+    m.cut(a, b)
+    m.sector([(x1, y1), (x1, y2), (x2, y2), (x2, y1)], floor=8, ceil=136, light=200, color=0xE8F0FF)
+    ajarmap.recess(m, (x1, 2120), (x1, 2248), (-1, 0), 8, far_id(ajarmap.GREEN), HUB["E"][1], far_colour=ajarmap.GREEN)
+    ajarmap.recess(m, (x2, 2216), (x2, 2152), (1, 0), 8, far_id(ajarmap.YELLOW), HUB["E"][1], far_colour=ajarmap.YELLOW)
+    m.thing(2016, 2120, 1, angle=90)                    # the start, facing the seam
+    for k, c in enumerate((ajarmap.RED, ajarmap.BLUE, ajarmap.GREEN, ajarmap.YELLOW)):
+        ajarmap.door(m, c, 1920 + 64 * k, 2064, angle=90)
+    return m
+
+
+def music_by_place(pieces, own):
+    """A level whose music goes by place with a wait (classic.zs, AjarClassic: user_musicwait): every sector says
+    so; the own map's sectors have no user_music, and so play the level's own (MAPINFO's)."""
+    for p in pieces:
+        for s in p.sectors:
+            if s is not None:
+                s["user_musicwait"] = 1
+    if own is not None:
+        for s in own.sectors:
+            s["raw"]["user_musicwait"] = 1
+
+
+def eight(wadf, xl):
+    pieces = [eight_hub(wadf, xl), eight_crusher(wadf, xl), eight_closet(wadf, xl)]
+    own = eight_room()
+    music_by_place(pieces, own)
+    return pieces, own
+
+
+# EIGHT4 (point 8 of the lab: the load time and size of a level with all four maps whole): MAP08, MAP06, MAP02 and
+# MAP07 as they are, side by side, nothing cut, the player at Tricks and Traps' start. Not a level to play.
+WHOLE = (("MAP08", 0, 0), ("MAP06", 6000, 0), ("MAP02", 9000, 0), ("MAP07", 13500, 0))
+
+
+def eight_whole(wadf, xl):
+    out = []
+    for k, (name, dx, dy) in enumerate(WHOLE):
+        out.append(Piece(wadf, xl, name, k + 1, dx, dy, keep=(666, 667) if name == "MAP07" else (), start=k == 0))
+    return out, None
+
+
+def levels(wadf, xl, only=None):
+    """name -> (pieces, Ajar's own map); `only`: those levels alone (AJAR_CLASSIC_ONLY=EIGHT,EIGHT4 ./build.sh, a quick
+    package while working on one: MAP25's own map takes minutes to make)"""
+    def want(name):
+        return not only or name in only
+    out = {}
+    if want("CLASSIC"):
+        out["CLASSIC"] = ([entryway(wadf, xl), dead_simple(wadf, xl)], ajar_room())
+    if want("CLASSIC4"):
+        room = ajar_room()
+        ajarmap.door(room, ajarmap.GREEN, -96, 1150, angle=270)
+        out["CLASSIC4"] = ([entryway(wadf, xl), dead_simple(wadf, xl)] + far_pieces(wadf, xl), room)
+    if want("PIECE"):
+        import map_piece
+        out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
+    if want("MAP25"):
+        import map_opendoor
+        out["MAP25"] = ([entryway_open(wadf, xl)], map_opendoor.build(classic=True).m)
+    if want("EIGHT"):
+        out["EIGHT"] = eight(wadf, xl)
+    if want("EIGHT4"):
+        out["EIGHT4"] = eight_whole(wadf, xl)
     return out
 
 
@@ -999,7 +1167,8 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
     t0 = time.time()
     wadf, xl = Wad(IWAD), Xlat()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, (pieces, own) in levels(wadf, xl).items():
+        only = [n for n in os.environ.get("AJAR_CLASSIC_ONLY", "").split(",") if n]
+        for name, (pieces, own) in levels(wadf, xl, only).items():
             text = textmap(pieces, own)
             z.writestr(f"maps/{name}.wad", wad(name, text))
             print(f"{name}: {len(text) // 1024} KB of TEXTMAP; " + "; ".join(
@@ -1027,29 +1196,84 @@ def survey(wadf, xl, name):
             print("start", t)
 
 
-def walls(wadf, xl, name, x, y, r=512):
-    """One-sided walls near (x, y) along x or y, long enough, with void behind and a tall enough room."""
-    p = Piece(wadf, xl, name, 0, start=True, exits="keep")
+def frame_walls(p, x, y, r=512, width=64):
+    """The one-sided walls of piece p near (x, y) (their middle within r) that take a cut of `width`: each with
+    the places along it where cut() would take it (every 16), as [(line, a, b, length, sector, [at...])]."""
+    out = []
     for i, l in enumerate(p.lines):
-        if "sideback" in l:
+        if l is None or "sideback" in l:
             continue
         a, b = p.verts[l["v1"]], p.verts[l["v2"]]
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        if math.hypot(mx - x, my - y) > r:
+        if math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) > r:
             continue
         length = math.hypot(b[0] - a[0], b[1] - a[1])
-        sec = p.sides[l["sidefront"]]["sector"]
-        s = p.sectors[sec]
         ok = []
-        for at in range(0, int(length) - 63, 16):
+        for at in range(0, int(length) - width + 1, 16):
             try:
-                q = Piece(wadf, xl, name, 0, start=True, exits="keep")
-                q.cut(i, at, 101, 201)
+                p.cut_place(i, at, width)
                 ok.append(at)
             except ValueError:
                 pass
+        if ok:
+            out.append((i, a, b, length, p.sides[l["sidefront"]]["sector"], ok))
+    return out
+
+
+def walls(wadf, xl, name, x, y, r=512):
+    """One-sided walls near (x, y) along x or y, long enough, with void behind and a tall enough room."""
+    p = Piece(wadf, xl, name, 0, start=True, exits="keep")
+    for i, a, b, length, sec, ok in frame_walls(p, x, y, r):
+        s = p.sectors[sec]
         print(f"line {i} {a}->{b} len {length:.0f} sector {sec} floor {s['heightfloor']} ceil {s['heightceiling']} "
-              f"tex {p.sides[l['sidefront']].get('texturemiddle')} cut at {ok[:3]}{'...' if len(ok) > 3 else ''}{ok[-1:] if len(ok) > 3 else ''}")
+              f"tex {p.sides[p.lines[i]['sidefront']].get('texturemiddle')} cut at {ok[:3]}{'...' if len(ok) > 3 else ''}{ok[-1:] if len(ok) > 3 else ''}")
+
+
+# The eight doors lab's point 8: numbers for MAP26's design, for each of its four maps (`classic.py numbers`).
+# The places MAP26 wants frames near (its concept, PLAN.md): Tricks and Traps' room of eight doors, The Crusher's
+# crusher hall, Underhalls' opening (its start), Dead Simple's arena (its middle).
+PLACES = {"MAP08": ("the room of eight doors", 2016, 2592, 768), "MAP06": ("the crusher hall", -32, 768, 768),
+          "MAP02": ("the opening", 1104, 1856, 640), "MAP07": ("the arena", -736, -224, 1024)}
+NAMES = {3004: "zombieman", 9: "shotgun guy", 65: "chaingunner", 84: "SS", 3001: "imp", 3002: "demon", 58: "spectre",
+         3006: "lost soul", 3005: "cacodemon", 69: "hell knight", 3003: "baron", 66: "revenant", 67: "mancubus",
+         68: "arachnotron", 71: "pain elemental", 64: "arch-vile", 16: "cyberdemon", 7: "spider mastermind",
+         72: "commander keen"}
+KEYS = {5: "blue card", 6: "yellow card", 13: "red card", 38: "red skull", 39: "yellow skull", 40: "blue skull"}
+MONSTER_TYPES = set(NAMES)
+
+
+def numbers(wadf, xl, names):
+    for name in names:
+        p = Piece(wadf, xl, name, 0, start=True, exits="keep")
+        x1, y1, x2, y2 = p.bounds()
+        d = p.doom
+        print(f"{name} (checksum {p.sum}): {x2 - x1} by {y2 - y1} ({x1}..{x2}, {y1}..{y2}); {len(d['lines'])} lines, "
+              f"{len(d['sectors'])} sectors, {len(d['things'])} things; music {MUSIC.get(name)}")
+        for skill, bit in ((1, 1), (2, 1), (3, 2), (4, 4), (5, 4)):
+            got = {}
+            for t in d["things"]:
+                if t["type"] in NAMES and t["flags"] & bit and not t["flags"] & 16:
+                    got[NAMES[t["type"]]] = got.get(NAMES[t["type"]], 0) + 1
+            total = sum(got.values())
+            mc = got.get("mancubus", 0)
+            ar = got.get("arachnotron", 0)
+            print(f"  skill {skill}: {total} monsters (mancubi {mc}, arachnotrons {ar}): "
+                  + ", ".join(f"{k} {v}" for k, v in sorted(got.items(), key=lambda kv: -kv[1])))
+        keys = [f"{KEYS[t['type']]} at ({t['x']}, {t['y']})" + ("" if t["flags"] & 7 == 7 and not t["flags"] & 16 else
+                f" (flags {t['flags']:#x}: {'multiplayer only' if t['flags'] & 16 else 'not every skill'})")
+                for t in d["things"] if t["type"] in KEYS]
+        locks = {}
+        for l in d["lines"]:
+            if l["special"] in (26, 27, 28, 32, 33, 34, 99, 133, 134, 135, 136, 137):
+                locks[l["special"]] = locks.get(l["special"], 0) + 1
+        print(f"  keys: {', '.join(keys) or 'none'}; key-locked lines by Doom type: {locks or 'none'}")
+        what, x, y, r = PLACES[name]
+        for width in (64, 128):
+            fw = frame_walls(p, x, y, r, width)
+            print(f"  walls near {what} ({x}, {y}; within {r}) that take a frame {width} wide (void behind, room 96 high): {len(fw)}")
+            for i, a, b, length, sec, ok in fw:
+                s = p.sectors[sec]
+                print(f"    line {i} {a}->{b}, {length:.0f} long, sector {sec} (floor {s['heightfloor']}, ceiling "
+                      f"{s['heightceiling']}), at {ok[0]}..{ok[-1]} ({len(ok)} places, every 16)")
 
 
 def mapcheck(wadf, xl, name, png=None):
@@ -1060,7 +1284,7 @@ def mapcheck(wadf, xl, name, png=None):
     nothing (a hall with two columns). Line properties: the special, the id, blocking, and a middle texture on a
     two-sided line (bars). Writes nothing but the picture, if asked for."""
     import types
-    pieces, own = levels(wadf, xl)[name]
+    pieces, own = levels(wadf, xl, [name])[name]
     verts, lines, sides, sectors, things = records(pieces, own)
     verts = [tuple(int(c) if c == int(c) else c for c in v) for v in verts]     # whole numbers, for the picture
     edges = {}                                  # sector -> [(a, b)], the sector on the right
@@ -1210,6 +1434,8 @@ if __name__ == "__main__":
         w, x = Wad(IWAD), Xlat()
         for n in args[1:]:
             survey(w, x, n)
+    elif args[0] == "numbers":
+        numbers(Wad(IWAD), Xlat(), args[1:] or ["MAP08", "MAP06", "MAP02", "MAP07"])
     elif args and args[0] == "walls":
         walls(Wad(IWAD), Xlat(), args[1], float(args[2]), float(args[3]), float(args[4]) if len(args) > 4 else 512)
     elif args and args[0] == "mapcheck":
