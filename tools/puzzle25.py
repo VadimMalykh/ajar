@@ -172,20 +172,25 @@ def _walks_now(taken, keys):
 
 def walks_then():
     """THEN on foot: every fire door (opened, gone through, shut again), the stairs whole, E1's and the lodge's
-    ordinary doorways (NOW walled up), the passage north of Entryway and the machine hall (NOW a pocket)."""
+    ordinary doorways (NOW walled up), the passage north of Entryway and the machine hall (NOW a pocket), and east of
+    the hall MAP21's security post with the corridor's first stretch (T_MH_CL: NOW BLUE's place, the post ruined;
+    PLAN.md "MAP25: the machine hall's surroundings as MAP21's"): open from the hall, the goods edge a step both ways
+    and the turnstile (empty hands) into the stretch, its grille shut, no frame, nothing to take."""
     if "then" in _MEMO:
         return list(_MEMO["then"])
     out = []
     for name, (p, q) in place_doors():
         out += [(p, q), (q, p)]
     for p, q in (("HALL", "LODGE"), ("A", "E1"), ("W3", "W3_HEAD"), ("NS", "NS_HEAD"), ("SRC", "SRC_P2"),
-                 ("SRC", "MH")):     # (THEN: the passage's neck to Entryway, the machine hall's doors standing open)
+                 ("SRC", "MH"), ("MH", "MH_CL")):     # (THEN: the passage's neck to Entryway, the machine hall's
+                                                         # doors standing open, its doorway east into the post)
         out += [(p, q), (q, p)]
     _MEMO["then"] = [("T_" + p, "T_" + q) for p, q in out]
     return list(_MEMO["then"])
 
 
-THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL", "MH_CL")}    # (the closets: NOW only)
+THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL")}    # (the closets: NOW only; MH_CL
+                                                        # THEN is the security post, its stretch and grille)
 
 
 # --- the law ------------------------------------------------------------------------------------------------------------

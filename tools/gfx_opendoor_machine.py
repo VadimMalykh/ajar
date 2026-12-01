@@ -4,6 +4,7 @@
 the passage (MACHINE HALL on them; they stand open); the desk's panel THEN, its two key switches (the first key in,
 the second switch empty; both turned, the lamp lit: MAP21's AJTHK2 is not touched); the steel safety shutter over the
 machine's frame THEN."""
+import gfx_institute as GI
 import gfx_longrun as LR
 import map_opendoor_machine as MM
 from gfx import Img, shade
@@ -93,3 +94,10 @@ def make(out):
     out[f"textures/{MM.PANEL}.png"] = desk_panel(False).png()
     out[f"textures/{MM.PANEL_ON}.png"] = desk_panel(True).png()
     out[f"textures/{MM.SHUTTER_TEX}.png"] = shutter().png()
+    # MAP21's security post and the corridor's first stretch THEN (PLAN.md, "MAP25: the machine hall's surroundings as
+    # MAP21's"): its signs, the notice by the turnstile, the shut doors, drawn as MAP21's are, in MAP25's own names
+    for nm, (n, part, words, sh, w, head) in MM.SIGNS.items():
+        out[f"textures/{nm}.png"] = GI.sign(n, part, words, sh, w, head).png()
+    out[f"textures/{MM.POST_NOTICE}.png"] = LR.notice("AR", 2, 8).png()
+    for sh, nm in MM.FACES.items():
+        out[f"textures/{nm}.png"] = GI.face(2, "CO", sh, "").png()

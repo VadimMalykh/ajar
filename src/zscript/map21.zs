@@ -1380,7 +1380,8 @@ class LongRunTest : EventHandler
 		1380, 1472, 180, -14,           // 14 CELLAR's door from the corridor
 		1408, 2120, 90, -14,            // 15 OPTICS' door at the corridor's north end
 		860, 384, 0, -14,               // 16 the hall's doorway to the vestibule
-		LX + 150, 160, 180, -14         // 17 the lobby's way to the cloakroom
+		LX + 150, 160, 180, -14,        // 17 the lobby's way to the cloakroom
+		160, 384, 180, -14              // 18 the hall's west wall: MAP25's doors THEN (a face only), Doom's stone NOW
 	};
 	void FrameViews(Actor mo)
 	{

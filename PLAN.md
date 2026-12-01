@@ -17529,6 +17529,11 @@ stopped again with the player on the heap (the lab's MODE=3 tries a
 rising heap only); a saved game across the times; the automap (both copies
 side by side, as the design leaves it; mended 2026-11-30: one time on the automap).
 
+**2026-12-01** ("MAP25: the machine hall's surroundings as MAP21's"): the hall's west wall at y 352..416, where
+MAP25's same hall has its doorway to the passage, carries THEN that hall's doors shut, the plain MACHINE HALL face
+(`AJMHDR2`, a face 16 deep, USE does nothing); NOW Doom's stone there. Nothing else in MAP21 changed (its vestibule and
+pocket are now laid by `tools/post21.py`, which MAP25 shares; the map is the same).
+
 ## The joined maps lab (built 2026-11-26)
 
 Vadim: "I thought there could be several doom maps on one our map, connected
@@ -28475,8 +28480,10 @@ is no other way in.
 - *BLUE* leans NOW in a closet off the machine hall, x 1712..1968, y 1640..1944 (ceiling 128 over the hall's floor 56,
   the source's Doom look), behind a Doom door with the red skull's lock in the hall's east wall at y 1760..1824 (world
   x 1664: alcove 1664..1696, leaf 1696..1712; `Level.doom_door(always=True)`: the source's, open from the start, moved
-  by nothing). BLUE at (1872, 1792), facing west. THEN the east wall is plain. No ambusher's spot is within 32 of the
-  door's mouth or 96 of the wall there (asserted in `fight`), nor any supply.
+  by nothing). BLUE at (1872, 1792), facing west. THEN the east wall is plain. (Superseded in part 2026-12-01, "MAP25:
+  the machine hall's surroundings as MAP21's": the closet is MAP21's security post, ruined, x 1712..1936, y
+  1632..1952, 256 high; THEN the doorway is open into the post.) No ambusher's spot is within 32 of the door's mouth
+  or 96 of the wall there (asserted in `fight`), nor any supply.
 - *The stores' closet* keeps its red-skull Doom door and holds a soul sphere and a blue armour (tid DOOMS: there while
   the stores are Doom's).
 - *The pocket NOW*: the machine hall, its corridor west to the passage, the passage north of Entryway (yellow door,
