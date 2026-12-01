@@ -35,6 +35,14 @@ class AjarClassic : EventHandler
 	int doomWaited;
 	// all kept in a savegame, and GZDoom (4.12) puts on again at a load the music that played when it was saved
 	// (map25.zs MODE=7)
+	// Music by place with a wait (the eight doors lab, EIGHT; for MAP26): a level whose sectors carry user_musicwait
+	// (classic.py, music_by_place). Ajar's places (no user_music) play the level's own music (MAPINFO's, ownMusic), a
+	// piece of Doom its map's own; every change waits until the wanted music has been the same for DOOM_MUSIC_WAIT tics
+	// in a row, but the first (the level's first tic). With lastFight set (by the level's own code: "the last fight")
+	// the level's own plays everywhere, Doom's rooms included, and at once.
+	bool waitAll;
+	string ownMusic;
+	bool lastFight;
 
 	static AjarClassic Get() { return AjarClassic(EventHandler.Find("AjarClassic")); }
 	static int PieceAt(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
@@ -48,7 +56,9 @@ class AjarClassic : EventHandler
 		{
 			Sector s = level.sectors[i];
 			if (s.GetUDMFInt('user_doom')) { s.Flags |= Sector.SECF_FLOORDROP; doom++; }
+			if (s.GetUDMFInt('user_musicwait')) waitAll = true;
 		}
+		ownMusic = level.Music;
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info loaded %s at %d ms: lines %d sectors %d (of id's maps %d) vertices %d things %d; secrets %d monsters %d items %d",
 				level.mapname, MSTime(), level.lines.Size(), level.sectors.Size(), doom, level.vertexes.Size(), ThingCount(),
@@ -101,6 +111,11 @@ class AjarClassic : EventHandler
 					slow = playing == doomMusic || playing == th.nowMusic;
 				}
 			}
+		}
+		else if (waitAll)
+		{
+			if (lastFight || m == "") m = ownMusic;
+			slow = !lastFight && playing != "";
 		}
 		if (m == "" || m == playing) { doomWant = ""; doomWaited = 0; return; }
 		if (slow)
