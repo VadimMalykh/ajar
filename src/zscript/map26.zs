@@ -787,11 +787,11 @@ class Map26Test : EightTest
 	void Views26(Actor mo)
 	{
 		View(mo, 0, AX + 1104, AY + 1950, 270, "A: Underhalls' start, looking south over the steps into the entry hall");
-		View(mo, 1, AX + 1000, AY + 1800, 90, "A: the entry hall's north side: frame 101 (left), GREEN leaning, the red door (right)");
+		View(mo, 1, AX + 720, AY + 1700, 90, "A: the entry hall's north side: frame 101, empty, GREEN leaning by it");
 		View(mo, 2, 2016, 1448, 90, "A: the red door, Ajar's, in the entry hall's north-east wall");
 		if (tic == 20 + 70 * 3 - 5) HangIn(green, FA, mo);
-		View(mo, 3, AX + 720, AY + 1780, 90, "A: GREEN hung in frame 101: the closet's bay through it");
-		View(mo, 4, AX + 1672, AY + 1000, 250, "A: the closet's bay at GREEN's far side: the imps' backs");
+		View(mo, 3, AX + 720, AY + 1720, 90, "A: GREEN hung in frame 101: the closet's bay through it");
+		View(mo, 4, AX + 1676, AY + 980, 192, "A: from the closet's bay at GREEN's far side: the imps' backs");
 		if (tic == 20 + 70 * 5 - 5) TakeDown(green);
 		View(mo, 5, 2016, 1900, 90, "J1: the room, looking north to the corridor and the S door");
 		View(mo, 6, 2016, 2420, 90, "H: the hub from its south side, looking north: N, the sky square, NE and NW");
@@ -812,7 +812,7 @@ class Map26Test : EightTest
 		View(mo, 17, DX - 380, DY - 176, 180, "D: the block from the east: the doorway J2 comes out of");
 		View(mo, 18, DX - 608, DY + 160, 270, "D: the block from the north: frame 104, toward the mancubi's platforms");
 		View(mo, 19, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the brass frame at its top");
-		View(mo, 20, DX - 640, DY + 600, 270, "D: the yard's north wall, frame 105 (behind the 666 walls)");
+		View(mo, 20, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
 		View(mo, 21, 2960, 2728, 180, "BLUE's room: its far side");
 		View(mo, 22, 2016, 2200, 270, "J1 from the hub's S door, looking south");
 		if (tic == 20 + 70 * 23 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
