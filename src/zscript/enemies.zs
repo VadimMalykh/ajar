@@ -1117,6 +1117,10 @@ class AjarSense : Inventory
 		if (!lure) lure = Spawn("AjarLure", owner.pos);
 		owner.target = lure;
 		Steer(p);
+		// MAP26: led to a monster, Doom's chase may send it back to its spawn state, its target (the lure) still set:
+		// there it stood for good (map26.zs MODE=4, 2026-12-01: three hell knights). It is sent on again.
+		if (!idle && prey && LeadsToMonsters() && owner.SeeState && owner.InStateSequence(owner.CurState, owner.SpawnState))
+			owner.SetState(owner.SeeState);
 		if (idle && owner.SeeState)
 		{
 			// wake it as if it had seen the player (it needs its target first)

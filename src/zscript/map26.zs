@@ -545,6 +545,17 @@ class Map26Test : EightTest
 	// Ajar's door rule leads a monster that sees the player through a door to the door, muted, and does not let it shoot
 	// through (AjarSense: the eight doors lab, MODE=6, set the first shot off the same way). Then `n` tics of their own.
 	Actor lure26;
+	// what AjarSense has of a monster (the cyberdemon's round: why a knight stands)
+	string SenseOf(Actor a)
+	{
+		if (!a) return "";
+		let s = AjarSense(a.FindInventory("AjarSense"));
+		if (!s) return " no sense";
+		return String.Format(" speed %.0f held %d muted %d via %d straight %d out %d prey %s lure (%.0f,%.0f) state %s tics %d react %d",
+			a.speed, s.held, s.muted, s.via ? s.via.Index() : -1, s.viaStraight, s.outOf ? s.outOf.Index() : -1,
+			s.prey ? "" .. s.prey.GetClassName() : "none", s.lure ? s.lure.pos.x : 0, s.lure ? s.lure.pos.y : 0,
+			a.InStateSequence(a.CurState, a.SeeState) ? "see" : a.InStateSequence(a.CurState, a.SpawnState) ? "spawn" : "other", a.tics, a.reactiontime);
+	}
 	void CyberRound(Actor mo, string kind, int n)
 	{
 		if (At())
@@ -584,7 +595,7 @@ class Map26Test : EightTest
 				kHitCyber = 0; cHitKnights = 0;
 				for (int k = 0; k < knights.Size(); k++) { kHitCyber += DamageTo(cyber, "", knights[k]); cHitKnights += DamageTo(knights[k], "", cyber); }
 				string tg = "";
-				for (int k = 0; k < knights.Size(); k++) tg = tg .. String.Format(" [%s health %d target %s]", Where(knights[k]), knights[k] ? knights[k].health : 0, knights[k] && knights[k].target ? "" .. knights[k].target.GetClassName() : "none");
+				for (int k = 0; k < knights.Size(); k++) tg = tg .. String.Format(" [%s health %d target %s%s]", Where(knights[k]), knights[k] ? knights[k].health : 0, knights[k] && knights[k].target ? "" .. knights[k].target.GetClassName() : "none", SenseOf(knights[k]));
 				Info(String.Format("%s %d tics after: knights on the cyberdemon %d, it on them %d; knights in K now %d; cyberdemon %s health %d target %s; knights:%s", kind, tt + 1, kHitCyber, cHitKnights, inK,
 					Where(cyber), cyber ? cyber.health : 0, cyber && cyber.target ? "" .. cyber.target.GetClassName() : "none", tg));
 			}
