@@ -18,9 +18,13 @@ map_opendoor alone).
         panel with the machine's second key (theatre25.zs AjarHallKey, from the fitting crew's toolbox in the theatre's
         booth): both keys turn, the shutter goes up for good, the key is spent (AjarLedgerSay 3); without it nothing.
         The clocked door hung in 170 runs the machine (the hall brightens, its sound); taken down again THEN it stops.
+        Round the hall MAP21's building (surroundings(); tools/post21.py, MAP21's own pieces; PLAN.md "MAP25: the
+        machine hall's surroundings as MAP21's"): east the security post and the corridor's first stretch to its
+        night grille, shut; the brass shutter in the north wall, shut.
   NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead,
         its frame 150 the clocked door's far end (no leaf is seen or taken there: ledger25.zs), the desk and the dais;
-        in the east wall a Doom door with the red skull's lock to a closet where BLUE leans (CLOSET). With the
+        in the east wall a Doom door with the red skull's lock to MAP21's security post, ruined, where BLUE leans
+        (CLOSET; east of it stone: the corridor does not exist NOW). With the
         corridor, the passage north of Entryway (sealed off from it: map_opendoor) and the night room it is a pocket
         reached only through the clocked door hung in the machine. The first time the player stands in it, the last
         fight comes in four waves (FIGHT; AjarAmbush cause FIGHT_CAUSE, AjarLedger.Arrived).
@@ -30,8 +34,9 @@ import math
 import ajarmap
 import budget
 import gfx_longrun as GL
+import post21
 import puzzle25 as P
-from ajarthen import Part, NOW, THEN, CLOCK_TRIM, leak, DOOMS, ADOPTED
+from ajarthen import Part, NOW, THEN, CLOCK_TRIM, leak, DOOMS, ADOPTED, AR
 
 O = (640, 1408)                 # the hall's south-west corner NOW (THEN: + map_opendoor.OFF); MAP21's (0, 0)
 SIZE = (1024, 768)
@@ -45,9 +50,14 @@ SHUTTER_TAG, LIGHT_TAG, PANEL_LINE = 2501, 2502, 2503    # (ledger25.zs: the sam
 DESK_SAY = 2513                 # AjarLedgerSay's tid: the desk's panel THEN (args[0] 3)
 SHUTTER = (480, 312, 544, 320)  # THEN: the shutter over frame 170's mouth (local), down at the start (its ceiling on
                                 # its floor), up for good once the keys are turned
-EAST_DOOR = (352, 416)          # NOW: the red skull's Doom door in the hall's east wall (local y)
-CLOSET = (1712, 1640, 1968, 1944)   # NOW: behind it (level coordinates), the source's look, BLUE leaning in it
-CLOSET_CEIL = 128
+EAST_DOOR = (352, 416)          # NOW: the red skull's Doom door in the hall's east wall (local y); THEN the doorway
+                                # into MAP21's security post (tools/post21.py)
+AT = post21.Spot(O, FLOOR)      # where MAP21's plan is laid: the post, the corridor's first stretch, the north shutter
+# NOW the security post, ruined, behind the red skull's door (level coordinates): MAP21's post (post21.VEST_BOX) but
+# its west 32, which the Doom door's alcove and leaf take (48 deep where MAP21's doorway is 16); BLUE leaning in it
+CLOSET = (O[0] + post21.VEST_BOX[0] + 32, O[1] + post21.VEST_BOX[1], O[0] + post21.VEST_BOX[2],
+          O[1] + post21.VEST_BOX[3])
+STUB_END = 1024                 # THEN: the corridor seen through the grille ends here (local y), at a shut door
 LEDGER_T, SAY_T = 20250, 20251                     # AjarLedger, AjarLedgerSay (mapinfo.txt)
 FIGHT_CAUSE = 68                # AjarAmbush cause (ajar.zs AmbushTick): the hall NOW first stood in
 MACHINE_LIT = 140               # NOW the machine's faces' own light (MAP21's)
@@ -57,6 +67,15 @@ DOOM_HALL = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5")    # the sour
 # THEN's doors' face, the desk's panel THEN (the first key in, the second switch empty; both turned), the shutter
 NOTICE, CALENDAR, GATE_FACE = "AJMHNT2", "AJMHCL2", "AJMHDR2"
 PANEL, PANEL_ON, SHUTTER_TEX = "AJMHKP0", "AJMHKP1", "AJMHSH2"
+# ... and MAP21's post and stretch THEN in MAP25's own names (MAP21 numbers its by what else the build has made): the
+# signs (gfx_institute.sign: look, part, words, shift, width, the way's head), the notice by the turnstile
+# (gfx_longrun.notice on AR, shift 8, TODAY as the hall's: MAP21's says TOMORROW), the shut doors' faces (gfx_institute.face on CO, look 2: shift -> name). MAP21
+# shows GATE_FACE THEN in its hall's west wall, where this hall's doorway is (map_longrun, section 8)
+SIGNS = {"AJMHS0": (2, "AR", "PASSES", 48, 128, 112), "AJMHS1": (2, "CO", "NO DOORS BEYOND THIS POINT", 16, 96, 168)}
+POST_NOTICE = "AJMHNA2"
+FACES = {0: "AJMHF0", 32: "AJMHF1"}         # shift -> name
+WRECK = dict(desk=("BROWN1", "FLOOR5_1"), counter=("SUPPORT3", "FLAT20"))     # NOW: what is left (the IWAD's)
+STONE = "TANROCK2"              # NOW: Doom's stone where the institute had a way (MAP21's)
 
 EX, FE, KE = Part("EX"), Part("FE"), Part("KE")
 ZOM, SGT, IMP, PINK, CG, HK, BARON, REV, CACO, MANC, VILE = 3004, 9, 3001, 3002, 65, 69, 3003, 66, 3005, 67, 64
@@ -207,18 +226,99 @@ def build(lv):
                        wall=GATE_FACE, ftex="AJTRIMF", ctex="AJTRIMF", light=176)
     for y in (y0, y1):
         then.line((PASSAGE_X, y), (x0, y), mid="AJTRIM", dontpegbottom=True)
-    # NOW: the red skull's Doom door in the hall's east wall (the source's: always there), the closet behind it, BLUE
-    # leaning in it (map_opendoor.BLUE_AT)
+    # NOW: the red skull's Doom door in the hall's east wall (the source's: always there), the ruined post behind it,
+    # BLUE leaning in it (map_opendoor.BLUE_AT)
     ex = O[0] + SIZE[0]
     lv.doom_door((ex, O[1] + EAST_DOOR[0]), (ex, O[1] + EAST_DOOR[1]), (1, 0), P.SRC, 129, floor=FLOOR, always=True)
     assert CLOSET[0] == ex + 48 and CLOSET[1] < O[1] + EAST_DOOR[0] and O[1] + EAST_DOOR[1] < CLOSET[3]
-    t.now.room(CLOSET, floor=FLOOR, ceil=FLOOR + CLOSET_CEIL, **DOOM_HALL, light=144, raw=leak(P.SRC))
+    surroundings(lv)
     import map_opendoor as M                    # (being imported: what is above its build() is there)
     bx, by = M.BLUE_AT
     assert CLOSET[0] + 48 <= bx <= CLOSET[2] - 48 and CLOSET[1] + 48 <= by <= CLOSET[3] - 48, M.BLUE_AT
     # the ledger: one thing NOW (it watches the machine, the desk's keys, the player's first steps in the hall NOW)
     t.now.thing(*L((512, 700)), LEDGER_T)
     lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET)
+
+
+def sign(c, a, b, out, part, words, head):
+    """post21's sign: one of SIGNS, by its words (the key asserted: the same picture as MAP21's)."""
+    name = {v[2]: k for k, v in SIGNS.items()}[words]
+    w = abs(a[0] - b[0]) + abs(a[1] - b[1])
+    assert SIGNS[name] == (c.look, part, words, shift(c.P(a), c.P(b), out), w, head), (name, c.look, shift(c.P(a), c.P(b), out), w)
+    c.line(a, b, upper=name, exact=True, dontpegtop=True)
+
+
+def surroundings(lv):
+    """The hall's surroundings as MAP21's (PLAN.md, "MAP25: the machine hall's surroundings as MAP21's (2026-12-01)";
+    tools/post21.py, MAP21's own pieces). THEN: the east doorway open into the security post (the porter's desk, the
+    glazed pass office, the key board, the notice, the turnstile, the goods edge), the corridor's first stretch beyond
+    it (the clock, the wall newspaper, NO DOORS BEYOND THIS POINT; frames 103 and 104 shut doors here, faces only),
+    the night grille shut across it and the corridor beyond seen to STUB_END (scenery: the grille stops everything),
+    the brass shutter in the hall's north wall (a face: MAP25's night room is elsewhere). Nothing to pick up, no
+    monster, no frame; USE at the faces does nothing and says nothing. The goods edge is a step of 20 and 20 (in MAP21
+    a drop of 40, one way): with no frame in the stretch a door carried down could not be carried out, so it is a way
+    both ways here. NOW: behind the red skull's door the same post, ruined, in the source's Doom look (BLUE leans in
+    it); east of it stone: the stretch does not exist NOW."""
+    m, t = lv.m, lv.t
+    then, now = t.then, t.now
+    z = FLOOR
+    # THEN: the doorway (16 deep, MAP21's), the walls going on over it
+    a, b = (AT.p(q) for q in post21.DOORWAY)
+    then.opening(a, b, (1, 0), z)
+    then.line(a, b, upper=EX, dontpegtop=True)
+    then.line((a[0] + 16, a[1]), (b[0] + 16, b[1]), upper=AR, dontpegtop=True)
+    post21.post(then, AT)
+    post21.booth(then, sign, AT)
+    post21.goods_edge(then, AT, floor=-20)
+    post21.turnstile(m, then, AT)
+
+    def hang(a, b, out, tex, sh):
+        a, b = AT.p(a), AT.p(b)
+        assert shift(then.P(a), then.P(b), out) == sh, (tex, shift(then.P(a), then.P(b), out))
+        then.cut(a, b)
+        then.line(a, b, mid=tex, exact=True)
+    for a, b, out, kind, part in post21.POST_PICTURES:
+        if kind == "PB":
+            hang(a, b, out, GL.picture_name("PB", 1, "AR", 0), 0)       # (AJUPB1: MAP21's, by its own name)
+        else:
+            hang(a, b, out, POST_NOTICE, 8)
+    then.thing(*AT.p(post21.SMALL_AT), SMALL_T, args=(1, 0))
+    post21.stretch(then, AT)
+    post21.night(then, STUB_END, AT)
+    post21.grille(then, AT)
+    post21.no_doors(then, sign, AT)
+    post21.turnstile_back(then, AT)
+    then.cut(*(AT.p(q) for q in post21.CLOCK))
+    then.line(*(AT.p(q) for q in post21.CLOCK), mid=Part("NB"), exact=True)
+    a, b, out, kind, part = post21.NEWSPAPER
+    hang(a, b, out, GL.picture_name("WN", 1, "CO", 0), 0)              # (AJUWN1)
+    then.thing(*AT.p(post21.TROLLEY_AT), TROLLEY_T, args=(1, 0))
+    # the shut doors: where MAP21 has frames 103 and 104, and the corridor's end beyond the grille
+    for a, b, out in (post21.FRAME103, post21.FRAME104, ((1376, STUB_END), (1440, STUB_END), (0, 1))):
+        a, b = AT.p(a), AT.p(b)
+        sh = shift(then.P(a), then.P(b), out)
+        then.cut(a, b)
+        then.line(a, b, mid=FACES[sh], exact=True)
+    post21.north_shutter(then, AT)
+    # NOW: the ruined post (MAP21's plan in Doom's look): the desk's wreck, stubs of the pass office's counter, no glass;
+    # in the east wall, where the goods edge and the turnstile were, Doom's stone
+    side, top = WRECK["desk"]
+    cside, ctop = WRECK["counter"]
+    x0 = CLOSET[0] - O[0]
+    wrecks = [((1104, 432, 1168, 496), dict(floor=z + 24, side=side, ftex=top)),       # the desk, broken in two
+              ((1168, 456, 1200, 496), dict(floor=z + 10, side=side, ftex=top)),
+              ((1104, 280, 1152, 288), dict(floor=z + 24, side=cside, ftex=ctop)),     # the counter's stubs
+              ((1104, 224, 1112, 280), dict(floor=z + 24, side=cside, ftex=ctop)),
+              ((1200, 280, 1232, 288), dict(floor=z + 8, side=cside, ftex=ctop)),
+              ((1224, 224, 1232, 256), dict(floor=z + 16, side=cside, ftex=ctop)),
+              ((1104, 224, 1232, 288), dict(ftex="FLAT5_4"))]                           # (its floor: the booth's)
+    wrecks = [wrecks[-1]] + wrecks[:-1]
+    post21.fit(now, (x0,) + post21.VEST_BOX[1:], wrecks, AT, floor=z, ceil=z + post21.H, **DOOM_HALL, light=144,
+               raw=leak(P.SRC))
+    for (y1, y2) in ((272, 368), (448, 496)):
+        a, b = AT.p((1296, y1)), AT.p((1296, y2))
+        now.cut(a, b)
+        now.line(a, b, mid=STONE, exact=True)
 
 
 def fight(lv):

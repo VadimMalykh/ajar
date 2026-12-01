@@ -825,7 +825,7 @@ class OpenDoorTest : EventHandler
 	//           the office room and portal B; 211 the machine hall's doors THEN, standing open; THEN with YELLOW
 	//           hung (THEATRE_HUNG, shot last): 212 the booth; 213 the gods, YELLOW's far side open; 214 the booth's
 	//           door from the gods
-	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 215-229
+	//   machine (the machine hall, 2026-11-30: after the theatre's; ledger25.zs MVIEWS, MachineViews) 215-229; MAP21's surroundings (2026-12-01) 230-235
 	static const double PLACES5[] = {
 		// hall
 		-1200, -7248, 90, 0, 7,      // the hall north
