@@ -733,8 +733,9 @@ map MAP25 "Open Door Policy"
 // MAP26 "Any Door Will Do" (tools/map_anydoor.py, src/zscript/map26.zs; its model tools/puzzle26.py): Underhalls,
 // Tricks and Traps' room of eight doors and its cyberdemon's room, The Crusher and Dead Simple, joined by Ajar's own
 // corridors, made at build time from the player's own doom2.wad into build/ajar-classic.pk3 only. Without that file
-// this entry names Doom II's own MAP26. Music by place (classic.zs): Ajar's places the level's own (AJM_ENGN), each
-// piece its map's, every change after a wait; from the first step into Dead Simple's arena the level's own everywhere.
+// this entry names Doom II's own MAP26. Music by place (classic.zs): Ajar's places the level's own (AJM_ENGN, named in
+// map26.zs: OWN_MUSIC), each piece its map's, every change after a wait; from the first step into Dead Simple's arena
+// the level's own everywhere. `music` here is what plays from the load, so it is Underhalls', where the level starts.
 // map07special: Dead Simple's 666 and 667, as id made them, count the whole level's mancubi and arachnotrons.
 map MAP26 "Any Door Will Do"
 {
@@ -744,7 +745,7 @@ map MAP26 "Any Door Will Do"
 	nojump
 	nocrouch
 	map07special
-	music = "AJM_ENGN"
+	music = "D_STALKS"
 	EventHandlers = "AjarClassic", "Map26", "Map26Test"
 }
 
