@@ -19,8 +19,11 @@ for name in sys.argv[1:]:
         for i, p in enumerate(m.polys):
             if inside(p, x + .5, y + .5): return m.sectors[i]
     # an ambusher (ajarmap.ambush) is checked as what it will be, but not against
-    # monsters: it waits for its place to be free
-    T = [dict(t, type=t["args"][1], late=True) if t["type"] == 20030 else t for t in m.things]
+    # monsters: it waits for its place to be free. So too against an ambusher of another
+    # wave (its cause, its argument or its `after` another: MAP25's yellow card, a place
+    # filled again later); against one of its own wave it is checked. (late: the wave)
+    wave = lambda t: (t["args"][0], tuple(t["args"][2:3]), tuple(t["args"][4:5]))
+    T = [dict(t, type=t["args"][1], late=wave(t)) if t["type"] == 20030 else t for t in m.things]
     # a guard of a last hall (ajarthird.guard) is checked as what it will be, among the others
     T = [dict(t, type=t["args"][0]) if t["type"] == 20167 else t for t in T]
     # a fallen thing (ajarthird.fallen) stands where its monster will: checked as it, among the others
@@ -66,7 +69,10 @@ for name in sys.argv[1:]:
         k = (t["x"], t["y"])
         # (a door, a porter, a figure in a glass case: a self stands on a plate figure; a MapSpot is only a mark;
         # MAP21's apparatus emitter (20198) stands on then.zs's emitter and shows it in the apparatus's look)
-        if k in seen and t["type"] not in (20002, 20003, 20051, 9001, 20198) and seen[k] not in (20002, 20003, 20051, 9001, 20198):
-            print(name, "SAME SPOT", t["type"], seen[k], k); bad += 1
-        seen[k] = t["type"]
+        # (nor two ambushers of different waves: the later waits for its place, as above)
+        if k in seen and t["type"] not in (20002, 20003, 20051, 9001, 20198) \
+                and seen[k]["type"] not in (20002, 20003, 20051, 9001, 20198) \
+                and not (t["type"] == seen[k]["type"] == 20030 and wave(t) != wave(seen[k])):
+            print(name, "SAME SPOT", t["type"], seen[k]["type"], k); bad += 1
+        seen[k] = t
     print(name, "things check:", bad, "problems")
