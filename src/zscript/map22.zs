@@ -18,8 +18,9 @@
 class AjarDayReturn : EventHandler
 {
 	const SQUARE_TID = 2201;
-	const PEACE = "AJM_EMY4";
+	const PEACE = "AJM_EMY4";             // the mapinfo's `music` too: the level starts THEN, and that one plays before the first tic
 	const FIGHT = "AJM_EMY5";
+	const NOW_PIECE = "AJM_ENF2";         // NOW: Paradox Engine, Shuffle (theme 27)
 	bool turned;
 	int turnedAt;
 	int woken;                 // the square's company woken at the turn (the tests)
@@ -31,7 +32,7 @@ class AjarDayReturn : EventHandler
 	{
 		if (!Here() || e.IsSaveGame) return;
 		let th = AjarThenHandler.Get();
-		if (th) th.thenPiece = PEACE;
+		if (th) { th.thenPiece = PEACE; th.nowPiece = NOW_PIECE; }
 	}
 
 	// The peace's long causes (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
@@ -480,6 +481,8 @@ class DayReturnTest : EventHandler
 			Check("blueLeansInTheatreNow", blue && !blue.frame && !InThen(blue) && blue.pos.y < 0);
 			Check("noKeys", !h.Has(mo, 1) && !h.Has(mo, 2) && !h.Has(mo, 3) && !h.Has(mo, 4));
 			Check("peaceMusicThen", th.musicThen == 1 && th.ThenMusic() == "AJM_EMY4", th.ThenMusic());
+			// the piece the engine starts by itself, before any tic, is the peace's: nothing of NOW's is heard at the start
+			Check("peaceMusicFromTheMapinfo", level.Music ~== "AJM_EMY4" && th.nowMusic == "AJM_ENF2" && (musplaying.name == "" || musplaying.name ~== "AJM_EMY4"), String.Format("mapinfo %s, now %s, playing %s", level.Music, th.nowMusic, musplaying.name));
 			Check("notTurned", !DR().turned && th.joinedAt < 0);
 			Check("gatesCompanyWaits", Left(62) > 0, String.Format("%d", Left(62)));
 			Check("frame104Ordinary", F(104) && F(124) && F(104).args[4] == 0 && F(124).args[4] == 0, F(104) ? String.Format("only %d / %d", F(104).args[4], F(124).args[4]) : "no 104");
@@ -589,7 +592,7 @@ class DayReturnTest : EventHandler
 		if (S()) Through(mo, 90);
 		if (S()) { Check("throughClockedToNow", !InThen(mo) && abs(mo.pos.x - 64) < 40 && mo.pos.y < 0 && mo.pos.y > -300, Where(mo)); Next(); }
 		if (S()) Wait(3);
-		if (S()) { Check("nowMusicNow", th.musicThen == 0); Next(); }
+		if (S()) { Check("nowMusicNow", th.musicThen == 0 && th.nowMusic == "AJM_ENF2" && (musplaying.name == "" || musplaying.name ~== "AJM_ENF2"), String.Format("now %s, playing %s", th.nowMusic, musplaying.name)); Next(); }
 		// the old door rule: old RED in 101 is rusted to its frame, and leads to the theatre NOW (the short cut the
 		// law gives: RED need not be carried across; PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
 		if (S()) Put(mo, -192, -60, 90);
