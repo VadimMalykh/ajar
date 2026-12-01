@@ -1459,4 +1459,6 @@ def make_all():
     import map_lefthand                                          # copies its reflected rooms ask for (tools/lefthand.py)
     gfx_lefthand.make(out)
     gfx_lefthand.flip(out)
+    import gfx_borrowed                                          # MAP34's hall at two ages: the seized lever, bay numbers, rust
+    gfx_borrowed.make(out)
     return out

@@ -29,6 +29,14 @@
 //     setting 1 and over, dry in 0, reached over MOVE_TICS
 //   * things with tid HIDDEN_TID + its tid (what lies in a pit a heap covers) are
 //     there only in setting 0, once its sectors are back
+// A cause moves every sector with its tag, at whatever time it lies (THEN's too: MAP34's bridges THEN are
+// the lever's machine, moved over MOVE_TICS in front of whoever throws it). With user_snapnow 1 on its thing
+// (MAP34, 2026-12-01; off by default) NOW's sectors do not travel: they are at once where the new setting
+// puts them, with a shimmer on the screen (a blend that fades in under half a second) and one sound for a
+// player who is NOW in the cause's room of goes (or anywhere NOW, if it stands in none); THEN's move as before.
+// A put-back (a new go, pdox.zs) is quiet. AjarThenSeized (20264): the same lever NOW, seized with rust:
+// its lines (Thing_Activate on the thing's tid) show user_seized0 or user_seized1 by the cause's setting
+// (the position the past left it in), and USE says "Seized with rust. It has not moved in years."
 // THEN shows it: AjarThenEmitter (20183) a beam along args[1] (setting 1) or
 // args[2] (setting 2); AjarThenBelt (20184) runs its belt (sector tag args[1],
 // args[2] - 128 and args[3] - 128 units a tic along x and y) in setting 1.
@@ -151,6 +159,7 @@ class AjarThenCause : Actor
 	bool arrived;              // its sectors and basin stand where the setting puts them
 	int timesSet;              // changes made to it (MAP21: its first change is said on the screen)
 	int reached;               // the settings a change has set it to, a bit each (AjarAmbush cause 63)
+	int user_snapnow;          // 1: NOW's sectors are at once in a new setting, with a shimmer (the header)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -303,6 +312,54 @@ class AjarThenLocked : Actor
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h) h.Say("Locked for the night.");
 		A_StartSound("*usefail", CHAN_AUTO);
+	}
+}
+
+// A cause's lever NOW, seized with rust (thing 20264, MAP34; ajarthen.Times.seized): args[0] the cause's tid.
+// Its lines are those with Thing_Activate on its tid: each shows its user_seized0 or user_seized1 as the
+// cause stands in setting 0 or another (the lever where the past left it), and USE at one says why it does
+// not move.
+class AjarThenSeized : Actor
+{
+	int shown;                 // the setting drawn (-1: not yet)
+	int uses;                  // (the tests) how often it was tried
+	AjarThenCause cause;
+	Array<int> lineIdx;
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	override void BeginPlay() { Super.BeginPlay(); shown = -1; }
+
+	override void Activate(Actor activator)
+	{
+		uses++;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h) h.Say("Seized with rust. It has not moved in years.");
+		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (!tid) return;
+		if (shown < 0 && !lineIdx.Size())
+			for (int i = 0; i < level.lines.Size(); i++)
+				if (level.lines[i].special == 130 && level.lines[i].args[0] == tid) lineIdx.Push(i);
+		if (!cause)
+		{
+			let th = AjarThenHandler.Get();
+			if (th) cause = th.FindCause(args[0]);
+			if (!cause) return;
+		}
+		int s = cause.setting ? 1 : 0;
+		if (s == shown) return;
+		shown = s;
+		for (int i = 0; i < lineIdx.Size(); i++)
+		{
+			Line l = level.lines[lineIdx[i]];
+			string tex = l.GetUDMFString(s ? 'user_seized1' : 'user_seized0');
+			if (tex != "" && l.sidedef[0]) l.sidedef[0].SetTexture(Side.mid, TexMan.CheckForTexture(tex, TexMan.Type_Any));
+		}
 	}
 }
 
@@ -579,7 +636,10 @@ class AjarThenHandler : EventHandler
 
 	// --- a cause set: NOW follows at once (over MOVE_TICS) ------------------------------------------
 	int changes;               // (the tests)
-	void SetCause(AjarThenCause c, int n, Actor who)
+	int shimmers;              // (the tests) how often NOW's change was shown (user_snapnow)
+	int shimmerAt;             // ... the last time, the level's tic
+	// `quiet`: a put-back (pdox.zs, a new go), not a change anyone made: no shimmer
+	void SetCause(AjarThenCause c, int n, Actor who, bool quiet = false)
 	{
 		n = clamp(n, 0, c.Settings() - 1);
 		if (n == c.setting) return;
@@ -595,9 +655,33 @@ class AjarThenHandler : EventHandler
 			Sector s = level.sectors[secIdx[i]];
 			if (s.GetUDMFInt('user_floors')) secFSpeed[i] = max(abs(UserF(s, n) - FloorZ(s)) / MOVE_TICS, 0.25);
 			if (s.GetUDMFInt('user_ceils')) secCSpeed[i] = max(abs(UserC(s, n) - CeilZ(s)) / MOVE_TICS, 0.25);
+			// user_snapnow: NOW does not travel, it is so at once (THEN's are the machine, and move)
+			if (c.user_snapnow && (!when || when.TimeOf(s.centerspot) == AjarThen.T_NOW)) SnapSector(i, c);
 		}
 		ShowThen(c);
+		if (c.user_snapnow && !quiet) Shimmer(c);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info cause %d set to %d at t=%d", c.tid, n, level.maptime);
+	}
+
+	// NOW changed with no machinery: a shimmer and a sound, for a player NOW in the cause's room of goes.
+	void Shimmer(AjarThenCause c)
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0) return;
+		if (when && when.TimeOf(mo.pos.xy) != AjarThen.T_NOW) return;
+		let tm = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		if (tm)
+		{
+			int k, b, pk, pb;
+			[k, b] = tm.Where(c.pos.xy);
+			[pk, pb] = tm.Where(mo.pos.xy);
+			if (k && (pk != k || pb != 0)) return;
+		}
+		mo.A_SetBlend("d8e6ff", 0.5, 12);
+		mo.A_StartSound("misc/spawn", CHAN_AUTO);
+		shimmers++;
+		shimmerAt = level.maptime;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info shimmer: cause %d at t=%d", c.tid, level.maptime);
 	}
 
 	// A cause that follows a frame is set to what hangs there now (AjarThenFrameCause).
@@ -616,18 +700,7 @@ class AjarThenHandler : EventHandler
 		for (int i = 0; i < secIdx.Size(); i++)
 		{
 			if (secCause[i] != c) continue;
-			Sector s = level.sectors[secIdx[i]];
-			if (s.GetUDMFInt('user_floors'))
-			{
-				double want = UserF(s, c.setting), now = FloorZ(s);
-				if (abs(want - now) > 0.01) s.MoveFloor(abs(want - now) + 1, s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
-			}
-			if (s.GetUDMFInt('user_ceils'))
-			{
-				double want = UserC(s, c.setting), now = CeilZ(s);
-				if (abs(want - now) > 0.01) s.MoveCeiling(abs(want - now) + 1, s.ceilingplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
-			}
-			Flat(i, c);
+			SnapSector(i, c);
 		}
 		if (c.args[2] && wh)
 		{
@@ -635,6 +708,23 @@ class AjarThenHandler : EventHandler
 			if (b) b.w = WaterWant(c, b);
 		}
 		c.arrived = true;
+	}
+
+	// Sector i (of cause c) at its setting's heights at once.
+	void SnapSector(int i, AjarThenCause c)
+	{
+		Sector s = level.sectors[secIdx[i]];
+		if (s.GetUDMFInt('user_floors'))
+		{
+			double want = UserF(s, c.setting), now = FloorZ(s);
+			if (abs(want - now) > 0.01) s.MoveFloor(abs(want - now) + 1, s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
+		}
+		if (s.GetUDMFInt('user_ceils'))
+		{
+			double want = UserC(s, c.setting), now = CeilZ(s);
+			if (abs(want - now) > 0.01) s.MoveCeiling(abs(want - now) + 1, s.ceilingplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
+		}
+		Flat(i, c);
 	}
 
 	// The sector's floor shows its raised flat while it stands over its setting 0.
