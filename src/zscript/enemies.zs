@@ -988,8 +988,38 @@ class AjarSense : Inventory
 	bool held;          // waiting in front of a door (its speed is 0 meanwhile)
 	double ownSpeed;
 
-	// An opening is 64 wide and as high as a door.
-	bool Fits() { return owner.radius <= 31 && owner.height <= 96; }
+	// An opening is 64 wide and as high as a door. In MAP26 (Wide) every door, far side and frame is 128 wide and
+	// at least 112 high (the hub's gates 124, the arena's frames 120, the rest 128; A's frame, 96, is the one lower):
+	// a cyberdemon (80 by 110), a mancubus (96 by 64) and an arachnotron (128 by 64) fit.
+	bool Fits() { return Wide() ? owner.radius <= 64 && owner.height <= 112 : owner.radius <= 31 && owner.height <= 96; }
+
+	// MAP26's rules (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided"), for that level alone:
+	// - Wide: its doors are 128 wide (Fits);
+	// - DoomEyes: a monster that has never woken is not woken by door sight alone. Through a door it sees as Doom's
+	//   monsters see: in front of it (within 90 degrees of its facing), within 64 (Doom's MELEERANGE) all round, or
+	//   all round once it has heard a shot (LastHeard, its sector's sound target). Once awake (everWoken: it has had
+	//   a target) it is Ajar's monster as everywhere.
+	// - LeadsToMonsters: a monster whose target is another monster, seen through a door and not straight, is led to
+	//   it through the door as to the player (its prey); through, it fights it there. (Doom's chase walks at where
+	//   the other really is, and its sight does not look through a door: the eight doors lab, MODE=6.) `leadOff`: the
+	//   MAP26 test switches it off to measure what Doom's own rules do (Map26.leadOff; map26.zs, MODE=4).
+	static bool Wide() { return level.mapname ~== "MAP26"; }
+	static bool DoomEyes() { return level.mapname ~== "MAP26"; }
+	static bool LeadsToMonsters()
+	{
+		if (!(level.mapname ~== "MAP26")) return false;
+		let m = Map26.Get();
+		return !(m && m.leadOff);
+	}
+	bool everWoken;
+	Actor prey;                     // the monster it is after through a door (LeadsToMonsters)
+	Actor Quarry(Actor p) { return prey && prey.health > 0 ? prey : (p && p.health > 0 ? p : null); }
+	bool InView(Vector2 img)
+	{
+		if ((img - owner.pos.xy).Length() <= 64) return true;
+		if (owner.LastHeard || (owner.CurSector && owner.CurSector.SoundTarget)) return true;
+		return abs(Actor.DeltaAngle(owner.angle, VectorAngle(img.x - owner.pos.x, img.y - owner.pos.y))) <= 90;
+	}
 
 	// The player has just left through the door at `l`. A monster that was
 	// after them and can see that door goes the same way.
@@ -1011,6 +1041,7 @@ class AjarSense : Inventory
 	{
 		Super.DoEffect();
 		if (!owner || owner.health <= 0) return;
+		if (owner.target && !(lure && owner.target == lure)) everWoken = true;
 		let p = players[consoleplayer].mo;
 		Crossed(p);
 		if (outOf)
@@ -1028,21 +1059,33 @@ class AjarSense : Inventory
 	void Look(Actor p)
 	{
 		bool luring = lure && owner.target == lure;
-		// Leave it alone while it is busy with anything else (another monster).
-		if (!luring && owner.target && owner.target != p) return;
+		// Leave it alone while it is busy with anything else (another monster), but in MAP26 (LeadsToMonsters),
+		// where that other one, a monster, is its prey: it is led to it as to the player.
+		if (!luring)
+		{
+			if (owner.target && owner.target != p)
+			{
+				if (!(LeadsToMonsters() && owner.target.bIsMonster && owner.target.health > 0 && !(owner.target is "AjarLure"))) return;
+				prey = owner.target;
+			}
+			else prey = null;
+		}
+		else if (!LeadsToMonsters()) prey = null;
+		Actor q = Quarry(p);
+		if (!q) return;
 
 		// A jump since the last look means it has gone through a door.
 		bool jumped = via && (owner.pos.xy - lastPos.xy).Length() > 96;
 		lastPos = owner.pos;
 
-		bool below = dogged && abs(p.floorz - owner.floorz) > 24;     // seen, but not to be walked at
-		if (jumped || !Fits() || level.time < noDoorUntil || (owner.CheckSight(p) && !below)) via = null;
+		bool below = dogged && abs(q.floorz - owner.floorz) > 24;     // seen, but not to be walked at
+		if (jumped || !Fits() || level.time < noDoorUntil || (owner.CheckSight(q) && !below)) via = null;
 		else
 		{
 			bool seen;
 			Vector2 img;
 			Line src;
-			[seen, img, src] = AjarSight.DoorImage(owner, p);
+			[seen, img, src] = AjarSight.DoorImage(owner, q);
 			// Having seen you through a door it keeps making for that door for
 			// a while: the view through an opening is lost after a step or two.
 			if (seen)
@@ -1061,11 +1104,17 @@ class AjarSense : Inventory
 		}
 		if (!via)
 		{
-			if (luring) owner.target = p;
+			if (luring) owner.target = q;
+			return;
+		}
+		bool idle = !owner.target;
+		// MAP26: never woken, it sees through a door only what Doom's look would see (DoomEyes)
+		if (idle && DoomEyes() && !everWoken && !InView(viaImg))
+		{
+			via = null;
 			return;
 		}
 		if (!lure) lure = Spawn("AjarLure", owner.pos);
-		bool idle = !owner.target;
 		owner.target = lure;
 		Steer(p);
 		if (idle && owner.SeeState)
@@ -1200,7 +1249,7 @@ class AjarSense : Inventory
 		if (!forget) return;
 		via = null;
 		noDoorUntil = level.time + 105;
-		owner.target = p && p.health > 0 ? p : null;
+		owner.target = Quarry(p);
 	}
 
 	void Hold(bool on)
@@ -1230,7 +1279,7 @@ class AjarSense : Inventory
 		if (!known || (owner.pos.xy - was).Length() <= 96) return;
 		Line dst = PortalBetween(was, owner.pos.xy);
 		if (!dst) return;
-		if (lure && owner.target == lure) owner.target = p && p.health > 0 ? p : null;
+		if (lure && owner.target == lure) owner.target = Quarry(p);
 		via = null;
 		lastPos = owner.pos;
 		outOf = dst;
