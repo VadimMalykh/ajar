@@ -523,7 +523,7 @@ class AjarHandler : EventHandler
 	// brings it: 1..4, taking that room key; 11..16, taking the door of that
 	// colour (less 10) for the first time; 21.., the target or sensor with that
 	// tag (less 20) set off; 41.., MAP17's checkers; 50, MAP18's first lap;
-	// 51..59, MAP19's register with that number (less 50) signed (pass.zs);
+	// 51..59, MAP19's register with that number (less 50) signed (pass.zs), and on MAP19 60 its register 10;
 	// 60 and 61, MAP20's basin first at or over, at or under a height (args[4]: water.zs).
 	// 62, MAP21's bolted sector tag args[4] first open; 63, a long cause (tid args[4] / 16) first set to the
 	// setting args[4] % 16 (then.zs). 64, MAP22's turn: the two times first joined (then.zs, JoinedDue); one
@@ -585,7 +585,11 @@ class AjarHandler : EventHandler
 			int g = a.args[0];
 			if (!a.armed)
 			{
-				if (g == 60 || g == 61)                         // MAP20: a basin first at or over / under a height (water.zs)
+				if (g == 60 && level.mapname ~== "MAP19")       // MAP19: register 10 (Room 13) is signed (pass.zs; 60 is MAP20's too)
+				{
+					if (!AjarPassRegister.IsSigned(10)) continue;
+				}
+				else if (g == 60 || g == 61)                    // MAP20: a basin first at or over / under a height (water.zs)
 				{
 					if (!AjarWaterHandler.WaterDue(g, a.args[4])) continue;
 				}

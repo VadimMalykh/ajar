@@ -32,8 +32,8 @@ class AjarPaper : EventHandler
 	static string RegisterName(int n)
 	{
 		static const string names[] = { "a register", "the duty room", "the stack", "the side room", "the hall with no stair",
-			"down the bricked-up gallery", "down the bricked-up stair", "the boathouse", "the porter's lodge", "the island" };
-		return names[clamp(n, 0, 9)];
+			"down the bricked-up gallery", "down the bricked-up stair", "the boathouse", "the porter's lodge", "the island", "Room 13" };
+		return names[clamp(n, 0, 10)];
 	}
 
 	// ... and what signing each one opens
@@ -41,9 +41,16 @@ class AjarPaper : EventHandler
 	{
 		static const string what[] = { "Its door is unbolted.", "The barrier to the covered way is up.", "The stair hall is unbolted.",
 			"The basement is unbolted.", "The garden and the balcony are unbolted.", "The east strongroom is unbolted.",
-			"The tower's strongroom is unbolted.", "The kiosk is unbolted.", "The lodge is unbolted.", "The footbridge is up." };
-		return what[clamp(n, 0, 9)];
+			"The tower's strongroom is unbolted.", "The kiosk is unbolted.", "The lodge is unbolted.", "The footbridge is up.",
+			"Its door on the garden is unbolted." };
+		return what[clamp(n, 0, 10)];
 	}
+
+	// The decoy (pass.zs, AjarPassHandler.DecoyTick): monsters take the white figure for the player, on the whole of
+	// this level (PLAN.md, "MAP19: round the corner, Room 13 and the decoy, as decided": "they go by the pass too").
+	// The one switch, should play say otherwise.
+	const DECOY = true;
+	bool decoySet;
 
 	void Say(string msg)
 	{
@@ -53,6 +60,11 @@ class AjarPaper : EventHandler
 
 	override void WorldTick()
 	{
+		if (!decoySet)
+		{
+			decoySet = true;
+			AjarPassHandler.SetDecoy(DECOY);
+		}
 		// after the game's own word on doors (AjarHandler.PlayerSpawned) has been read
 		if (!introSaid && level.maptime >= 105)
 		{

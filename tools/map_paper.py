@@ -91,6 +91,7 @@ G, U, B = 0, 256, -256                       # the ground, the upper floor, the 
 TOWER_FOOT = -128                            # the water tower's stair: its head is on the ground
 MAPSPOT = 9001
 REG_TAG = {n: 1900 + n for n in range(1, 8)}  # each register's steel door (sector tag)
+REG_TAG[10] = 1910                           # ... and register 10's, Room 13 (round the corner; 8 and 9 open no steel door)
 LODGE_TAG, BRIDGE_TAG = 1908, 1909           # the porter's lodge's door; the island's footbridge (register 9)
 BRIDGE_RAIL = BRIDGE_TAG                     # line id: the pond's railing where the footbridge lands (pass.zs
                                              # takes it away when it raises the footbridge)
@@ -557,14 +558,19 @@ def os_sign(a, b, look_out, part, ceil):
 
 
 PLAQUES = []        # (a, b, words): for the views and the write-up
+# Room 13's two plaques (2026-12-02) are named apart from MAP11's SIGNS: a name there is its place in that dict, and
+# MAP21 (map_longrun), built after this map, numbers its own signs on after it; two more here would rename all of
+# MAP21's. gfx.py draws these as it draws SIGNS (gfx_institute.sign).
+OWN_SIGNS = {}
 
 
-def plaque(a, b, look_out, part, words, z=0, niche=8, high=128, top=84):
+def plaque(a, b, look_out, part, words, z=0, niche=8, high=128, top=84, own=False):
     """A sign with `words` on the wall piece a-b (64, 128 or 192 long) of a
     room whose wall is `part`, seen looking `look_out`: a niche `niche` deep
     and `high` high in the wall, its back wall the room's wall with a plate
     on it (gfx_institute.sign, MAP11's names over ways), the plate's top
-    `top` over the floor. The wall goes on over the niche."""
+    `top` over the floor. The wall goes on over the niche. `own`: its
+    picture is one of OWN_SIGNS (AJIZ...), not of MAP11's SIGNS."""
     PLAQUES.append((a, b, words))
     if not LOOK:
         return
@@ -578,7 +584,10 @@ def plaque(a, b, look_out, part, words, z=0, niche=8, high=128, top=84):
     oh = h - 15 - y
     assert 0 <= y <= h - 11 and top + h > high, (words, y)
     key = (LOOK, part, words, I1._shift(c, d, look_out), w, oh)
-    m.line(c, d, mid=SIGNS.setdefault(key, f"AJIS{LOOK}{len(SIGNS):02d}"), exact=True)
+    if own:
+        m.line(c, d, mid=OWN_SIGNS.setdefault(key, f"AJIZ{LOOK}{len(OWN_SIGNS):02d}"), exact=True)
+    else:
+        m.line(c, d, mid=SIGNS.setdefault(key, f"AJIS{LOOK}{len(SIGNS):02d}"), exact=True)
 
 
 def register(n, name, box, z, opens, bridge=0):
@@ -825,9 +834,16 @@ LH = (3072, 3200, 3584, 3392)
 # stands on is a multiple of 128, so no crossing but one by 105 or 106 can put the double on register
 # 5's plate at its height (within the register's 32)
 LINK_Z = 64
-room(LH, LINK_Z, look("LB", "FL", "KL", 210, LINK_Z + 192, PALE), name="link")
+# round the corner (2026-12-02; PLAN.md, "MAP19: round the corner, Room 13 and the decoy, as decided"): frame 125 in the
+# hall's south wall on its middle, in a pier 32 deep into the hall. The wall to the canteen is 64 thick, and the
+# frame's recess (16) and the stub behind its portal line (48) need 64 clear of the canteen: the mouth at y 3232, the
+# portal line at 3216. A leaf of the TEAL Pair hung here instead of in 105 turns the player a quarter against the double
+PIER125 = (3264, 3200, 3392, 3232)
+room(LH, LINK_Z, look("LB", "FL", "KL", 210, LINK_Z + 192, PALE), holes=[PIER125], name="link", obst=[PIER125])
 frame((3072, 3264), (3072, 3328), (-1, 0), 105, LINK_Z, "link")
 frame((3584, 3264), (3584, 3328), (1, 0), 106, LINK_Z, "link")
+frame((3296, 3232), (3360, 3232), (0, -1), 125, LINK_Z, "link")
+assert FRAMES[125]["c"] == (3328, 3216) and FRAMES[125]["inn"] == (0, -1), FRAMES[125]
 pane_y(3208, 3256, 3584, 3712, z=LINK_Z)
 pane_y(3336, 3384, 3584, 3712, z=LINK_Z)
 LINK_MID = ((LH[0] + LH[2]) / 2, (LH[1] + LH[3]) / 2)
@@ -863,7 +879,8 @@ room(EL, G, sky("PU", "FP", 200, 320), name="lane")
 gap((3712, 3520), (3712, 3584), (1, 0), G, "LB", "PU", "linkvest", "lane")
 for x in (4224, 4864, 5504, 5984):                                          # windows into the sealed gallery
     pane_x(x, x + 128, 3392, 3456, sill=48, top=208)
-EY = (6912, 2752, 7872, 3712)
+pane_x(5792, 5920, 3392, 3456, sill=48, top=208)                            # ... and one looking down the branch to Room 13
+EY =(6912, 2752, 7872, 3712)
 # four stone piers, 64 square and 96 high, at the corners of the yard's inner square: cover from VIOLET's
 # ambush (its cyberdemon's head shows over them; 2026-11-24). Off the axis between the strongroom's door
 # and 112, 192 from every wall; obstacles of the walk, so spot() keeps things off them
@@ -1114,8 +1131,16 @@ hedges = [(1664, 320, 2368, 384), (3008, 320, 3904, 384), (1664, 1856, 2368, 192
           (1792, 832, 1984, 1024), (2048, 1376, 2240, 1568), (4640, 1152, 4864, 1344)]
 paths = [(2688, 64, 2816, 2176), (1536, 1024, 5696, 1088), (3392, 1088, 3520, 2176)]
 DESK4 = (3584, 2080, 3712, 2144)
-room(GD, G, GRASS, [(p, dict(ftex=T("FC") if LOOK else "AJFLOOR")) for p in paths] + [(h, HEDGE) for h in hedges] + [(DESK4, DESK_F)],
-     holes=[ARCH_S, ARCH_N, GAZEBO], name="garden", obst=[ARCH_S, ARCH_N, GAZEBO])
+# Room 13's dais (2026-12-02), along the garden's east wall at its north end: at the room's floor (LINK_Z), two steps
+# (16 and 40) as the forecourt's dais has; on it Room 13's steel door, its window and its plaque
+G13_DAIS = (5616, 1856, 5696, 2176)
+G13_STEPS = [((5584, 1856, 5616, 2176), 40), ((5552, 1856, 5584, 2176), 16)]
+room(GD, G, GRASS, [(p, dict(ftex=T("FC") if LOOK else "AJFLOOR")) for p in paths] + [(h, HEDGE) for h in hedges] + [(DESK4, DESK_F)]
+     + [(G13_DAIS, dict(floor=LINK_Z, **dress(side="SR", ftex="GT")))]
+     + [(r, dict(floor=z, **dress(side="SR", ftex="GT"))) for r, z in G13_STEPS],
+     holes=[ARCH_S, ARCH_N, GAZEBO], name="garden", obst=[ARCH_S, ARCH_N, GAZEBO, (5552, 1856, 5696, 2176)])
+W.area("gdais", G13_DAIS, LINK_Z)
+W.link(W.node(G13_DAIS[0] + 16, 2016, "Room 13's dais's steps", "gdais"), W.node(5552 - 24, 2016, "Room 13's dais's steps", "garden"), 104)
 joint((3392, 2176), (3520, 2176), "gardensteps", "garden")
 frame((2720, 512), (2784, 512), (0, -1), 109, G, "garden")                  # the avenue: its south arch, facing north
 frame((2784, 1792), (2720, 1792), (0, 1), 110, G, "garden")                 # ... its north arch, facing south: 1280 apart
@@ -1208,6 +1233,66 @@ steel_door((6656, 1280), (6656, 1344), (1, 0), G, REG_TAG[6], "toweryard", "stro
 pane_y(1392, 1456, 6656, 6672, sill=32, top=128)
 
 # =================================================================================================
+# ROUND THE CORNER: the sealed branch and Room 13 (register 10; 2026-12-02)
+# =================================================================================================
+# PLAN.md, "MAP19: round the corner, Room 13 and the decoy, as decided". A lap of the link hall's pump (the TEAL Pair
+# in 105 and 106, walked east) moves the double one lap the way it takes the player's east to be. Four laps; the leaf
+# in 105 hung in 125 and east into 106 once more (out of 125 facing north: a quarter turn, the double walks on east and
+# stands on the sealed gallery's axis, its south the player's east); the leaf back in 105 and two laps east: the double
+# goes two laps south, down the sealed branch into Room 13, onto register 10's plate. Worked out from the three
+# frames' lines, as registers 5 and 6 are; the branch and the room are built to it.
+LAP = crossing(FRAMES[106], FRAMES[105])                                    # east into 106, out of 105
+TURN = crossing(FRAMES[106], FRAMES[125])                                   # east into 106, out of 125 facing north
+TURN_K, TURN_M = 4, 2                                                       # laps before and after the turn
+
+
+def laps(n):
+    r = Tf()
+    for _ in range(abs(n)):
+        r = r @ (LAP if n > 0 else LAP.inv())
+    return r
+
+
+def turned(k, mm):
+    """T after k laps east, the turn, mm laps east (T becomes T o M^-1 at each crossing: pass.zs)."""
+    return laps(-k) @ TURN.inv() @ laps(-mm)
+
+
+REG10_C = turned(TURN_K, TURN_M)(LINK_MID)
+CORNER = turned(TURN_K, 0)(LINK_MID)                                        # where the double stands after the turn
+assert (LAP.k, LAP.t, TURN.k) == (0, (-LINK_LAP, 0), 1), (LAP.t, TURN.k, TURN.t)
+assert REG10_C == (5856, 2208) and CORNER == (5856, (SG[1] + SG[3]) / 2), (REG10_C, CORNER)
+BRANCH = (REG10_C[0] - 96, 2368, REG10_C[0] + 96, SG[1])                    # 192 wide, from the sealed gallery south
+ROOM13 = (BRANCH[0], 1856, 6080, BRANCH[1])
+G13_WALL = (GD[2], 1856, BRANCH[0], 2176)                                   # the garden's east wall there: the door, the window
+# the ground is free: no sector made so far (all of the level's rooms are) comes into the branch, the room or that
+# wall, and no walk area does
+for new in (BRANCH, ROOM13, G13_WALL):
+    for i, poly in enumerate(m.polys):
+        bx1, by1 = min(p[0] for p in poly), min(p[1] for p in poly)
+        bx2, by2 = max(p[0] for p in poly), max(p[1] for p in poly)
+        assert min(bx2, new[2]) <= max(bx1, new[0]) or min(by2, new[3]) <= max(by1, new[1]), ("not free", new, i, poly)
+    for name_, a in W.areas.items():
+        b = a["box"]
+        assert min(b[2], new[2]) <= max(b[0], new[0]) or min(b[3], new[3]) <= max(b[1], new[1]), ("not free", new, name_, b)
+# the branch: sealed, at the link hall's height, as the sealed gallery looks; open to the gallery; glass floor to
+# ceiling where it meets Room 13 (the player in the room looks up it and cannot walk into it: the double is paper)
+room(BRANCH, LINK_Z, look("CO", "FC", "KC", 220, LINK_Z + 192, MINT), [((BRANCH[0], y, BRANCH[2], y + 64), dict(light=250)) for y in (2560, 2880)],
+     name="branch", sealed=True)
+R13_LOOK = look("EX", "FE", "KE", 208, LINK_Z + 192, PAPER)
+# the megasphere's stand, the room's secret (as the lodge's plate and the island's), east of the plate, 48 from the wall
+# and from the plate
+R13_STAND = (5968, 2016, 6032, 2080)
+room(ROOM13, LINK_Z, R13_LOOK, grid(ROOM13, 1, 2, 224) + [plate(REG10_C), (R13_STAND, dict(up=16, special=1024, light=240, **dress(side="SR", ftex="GT")))],
+     name="room13")
+m.line((BRANCH[0], BRANCH[1]), (BRANCH[2], BRANCH[1]), **TALL_GLASS)
+register(10, "Room 13", plate_box(REG10_C), LINK_Z, REG_TAG[10])
+# its steel door through the garden's east wall, from the dais; a window beside it, seen from the dais (the
+# megasphere, the plate and its lamp, the branch going off north); the plaque between them
+R13_DOOR = steel_door((GD[2], 2080), (GD[2], 2144), (1, 0), LINK_Z, REG_TAG[10], "gdais", "room13", thick=BRANCH[0] - GD[2])
+pane_y(1872, 1984, GD[2], BRANCH[0], z=LINK_Z, sill=16, top=144)
+
+# =================================================================================================
 # DOORS, THINGS, COMPANY
 # =================================================================================================
 m.thing(896, 352, 1, angle=90)                                              # the start: the pass hall, facing north
@@ -1231,6 +1316,10 @@ plaque((5760, 768), (5760, 896), (-1, 0), "PU", "WAY OUT ONLY")
 plaque((6208, 576), (6208, 704), (1, 0), "PU", "REGISTER 6 THE STAIR")
 plaque((6848, 4672 + BH_DY), (6848, 4800 + BH_DY), (1, 0), "LB", "REGISTER 7 BOATHOUSE")
 plaque((4736, 4832), (4864, 4832), (0, 1), "CO", "REGISTER 4 BALCONY", z=U)   # beside the balcony's door (the last: it adds a picture)
+# Room 13's (2026-12-02; their pictures are OWN_SIGNS, see plaque()): beside frame 125 in the link hall, and on the
+# garden's wall between the room's window and its door, over the dais
+plaque((3392, 3200), (3520, 3200), (0, -1), "LB", "REGISTER 10 ROOM 13", z=LINK_Z, own=True)
+plaque((GD[2], 2000), (GD[2], 2064), (1, 0), "LB", "ROOM 13", z=LINK_Z, own=True)
 
 # --- weapons in MAP18's order (shotgun, chaingun, super shotgun, rocket launcher, plasma), the rest ----
 NOROOM = []
@@ -1347,6 +1436,10 @@ for kind, x, y in ((2046, 5168, 5184), (17, 5168, 5248), (2049, 5168, 5312), (20
     item(kind, x, y)
 # YELLOW's ambush's two arch-viles (below), kept from everything else: one on each way round the pond, both over
 # 1200 from the kiosk, whose glass lets their sight through but no shots (an arch-vile's reach is 896)
+# Room 13 (register 10, 2026-12-02): a megasphere on its stand (the secret) and two cell packs, beyond the plate as seen
+# from the garden's window and door
+for kind, x, y in ((83, (R13_STAND[0] + R13_STAND[2]) / 2, (R13_STAND[1] + R13_STAND[3]) / 2), (17, 6024, 2192), (17, 6024, 2288)):
+    item(kind, x, y)
 VILE_N_AT = hold("pond", 5696, 3904, 20)                                    # the north bank, west of the boat store
 VILE_E_AT = hold("pond", 6624, 5216, 20)                                    # the south-east corner, the east bank's foot
 AMMO = [("passhall", 2011, 2), ("forecourt", 2008, 3), ("forecourt", 2007, 2), ("lobby", 2007, 2),
@@ -1480,6 +1573,12 @@ ambush(50 + 6, REVENANT, "toweryard", 1, angle=180)                         # th
 ambush(50 + 6, IMP, "toweryard", 2, angle=180, after=2)
 ambush(50 + 7, CACO, "pond", 1, angle=180)                                  # the boathouse signed: the pond court
 ambush(50 + 7, SERGEANT, "pond", 2, angle=180, after=2)
+# Room 13 signed (cause 60, 2026-12-02): six in the garden's north-east, two revenants and four imps a moment later,
+# waiting to see the player there (he comes to the room's door over the dais); last of the ambushers, so that the
+# thinning of every one before them is as it was (on "Resident" all six; fewer below, as every register's company)
+G_NE = (4672, 1344, 5552, 2176)
+ambush(50 + 10, REVENANT, "garden", 2, within=G_NE, angle=225, near=1200)
+ambush(50 + 10, IMP, "garden", 4, within=G_NE, angle=225, after=2, near=1200)
 
 
 
@@ -1568,18 +1667,21 @@ STAGE_AREAS = [
     {"stairhall", "flight", "toplanding", "upper", "drawing", "office0", "office1", "office2", "upperstore"},
     {"basementstair", "basestairs", "blanding", "stores", "boiler", "bpassage", "cellar"},
     {"gardensteps", "garden", "nosize", "toweryard", "towerhead", "towerflight", "towerfoot", "balcony", "pond", "littlestore",
-     "bigstore"},
+     "bigstore", "gdais"},
 ]
 # the chain: the steel doors that can be open before register n is signed (the lodge's and the footbridge's
 # are taken as open, as everywhere in the measure). 1 -> 2 -> 3 -> 4 -> the pond court -> 7 -> the tower yard
 # -> 6; 5 is free once the upper floor is open (TEAL is there)
-BEFORE = {1: (), 2: (1,), 3: (1, 2, 5), 4: (1, 2, 3, 5), 7: (1, 2, 3, 4, 5), 5: (1, 2, 3, 4, 6, 7), 6: (1, 2, 3, 4, 5, 7)}
+# 10 (Room 13, 2026-12-02) can be signed once TEAL is at hand (after 2): its door is open before 3, 4, 7, 5 and 6 can
+# be; and before 10 every other
+BEFORE = {1: (), 2: (1,), 3: (1, 2, 5, 10), 4: (1, 2, 3, 5, 10), 7: (1, 2, 3, 4, 5, 10), 5: (1, 2, 3, 4, 6, 7, 10),
+          6: (1, 2, 3, 4, 5, 7, 10), 10: (1, 2, 3, 4, 5, 6, 7)}
 # the answers meant that a player carries on with anyway: (register, the door, the frame)
 MEANT_HUNG = ((1, RED, 101), (2, GREEN, 102), (3, RED, 103), (4, BLUE, 104), (7, GREEN, 113))
 COURTS = {"eastyard": "the east yard", "pond": "the pond court", "toweryard": "the tower yard"}
 APART = {"nightroom": "the night room (the way out: by the chain only)", "island": "the island (by its footbridge: register 9)",
          "strongroom5": "the east strongroom (register 5)", "strongroom6": "the tower's strongroom (register 6)",
-         "kiosk": "the kiosk (register 7)"}
+         "kiosk": "the kiosk (register 7)", "room13": "Room 13 (register 10)"}
 
 
 def seg_dist(p, a, b):
@@ -1736,7 +1838,7 @@ def measure():
         no = [nm for nm, key, w, M in REGISTERS[n]["one"] if key[:3] == ("door", colour, 100 + n)]
         if no:
             bad.append(f"register {n} is answered by {NAME[colour]} in {100 + n}: {no}")
-    for n in (5, 6):
+    for n in (5, 6, 10):
         if REGISTERS[n]["one"]:
             bad.append(f"register {n} has answers of one crossing: {[nm for nm, *_ in REGISTERS[n]['one']]}")
     # the porter's lodge: just out of the covered way (its odd face, then the stretch's way out)
@@ -1765,6 +1867,29 @@ def measure():
                         bad.append(f"register {n}: {k} laps put the double on its plate with the player at {at}, not {mid}")
         lines.append(f"    register {n}, the laps (the player standing anywhere he can walk to from the frame he comes "
                      f"out of): {'; '.join(out)}")
+    # --- round the corner (register 10, 2026-12-02): k laps, the turn (into 106, out of 125), mm laps. The answer
+    # meant (4, the turn, 2) puts the double on the plate's middle with the player on the hall's middle; a lap more or
+    # less before or after the turn puts it on the plate from nowhere the player can stand (anywhere he walks to from
+    # 105, which he comes out of, every steel door but 1910 open; the plate's whole box, at its height)
+    r = REGISTERS[10]
+    areas, _ = reach(FRAMES[105]["node"], all_open - {r["opens"]})
+    out = []
+    for k, mm in ((TURN_K, TURN_M), (TURN_K, TURN_M - 1), (TURN_K, TURN_M + 1), (TURN_K - 1, TURN_M), (TURN_K + 1, TURN_M)):
+        Mk = turned(k, mm)
+        Q, zq = Mk.inv().box(r["box"]), r["z"] - Mk.dz
+        where = [a for a in sorted(areas) if standable(a, Q, zq)]
+        out.append(f"({k}, {mm}): {', '.join(where) or 'nowhere'}")
+        if (k, mm) == (TURN_K, TURN_M):
+            at = Mk.inv()(r["centre"])
+            ANSWERS[10] = (f"{k} laps, the turn (106 to 125), {mm} laps", at)
+            if (abs(at[0] - LINK_MID[0]) > 1e-9 or abs(at[1] - LINK_MID[1]) > 1e-9 or abs(zq - LINK_Z) > MEANT_Z
+                    or not standable("link", (*at, *at), zq, MEANT_Z)):
+                bad.append(f"register 10: {k} laps, the turn and {mm} laps put the double on its plate with the player at {at}, "
+                           f"not on the link hall's middle {LINK_MID}")
+        elif where:
+            bad.append(f"register 10: {k} laps, the turn and {mm} laps put the double on its plate (standing in {where})")
+    lines.append(f"    register 10, round the corner (k laps, the turn, mm laps; the player standing anywhere he can walk "
+                 f"to from 105): {'; '.join(out)}")
     # --- two crossings in a row (the plate's middle only) --------------------------------------------------
     grid_ = {}
     for a, d in W.areas.items():
