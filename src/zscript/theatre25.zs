@@ -441,12 +441,12 @@ class AjarTheatreTrip play
 		return s;
 	}
 
-	// a scripted run: from (x, y) facing `ang`, forward at a run and strafing `side` (OpenDoorTest.SIDEKEY: right; -:
+	// a scripted run: from (x, y) facing `ang`, forward at a run and strafing `strafe` (OpenDoorTest.SIDEKEY: right; -:
 	// left; 0 none), for `tics`; then `ok` is checked where the player is (Runs below)
-	static void RunFrom(OpenDoorTest t, Actor mo, double x, double y, double ang, int side)
+	static void RunFrom(OpenDoorTest t, Actor mo, double x, double y, double ang, int strafe)
 	{
 		t.Pose(mo, X(x), y, ang);
-		t.Keys(OpenDoorTest.RUNKEY, 0, side);
+		t.Keys(OpenDoorTest.RUNKEY, 0, strafe);
 	}
 
 	// MODE=9's last part: the cut rooms walked, their doors, the circle's drop, the scripted runs, the dead recess
@@ -489,15 +489,15 @@ class AjarTheatreTrip play
 		if (t.End(50)) { t.Keys(); t.Check("thRunAtTheCircleEnd", OnCircle(mo) && mo.pos.x < X(1024), t.Where(mo)); }
 		if (t.At()) RunFrom(t, mo, 900, 940, 180, 0);
 		if (t.End(50)) { t.Keys(); t.Check("thRunAtTheCircleWestEnd", OnCircle(mo) && mo.pos.x > X(320), t.Where(mo)); }
-		if (t.At()) RunFrom(t, mo, 700, 1080, 270, 0);
+		if (t.At()) RunFrom(t, mo, 670, 1040, 270, 0);
 		if (t.End(70)) { t.Keys(); t.Check("thRunOffTheGap", InStalls(mo), t.Where(mo)); }
-		if (t.At()) RunFrom(t, mo, 600, 1080, 270, -OpenDoorTest.SIDEKEY);
+		if (t.At()) RunFrom(t, mo, 600, 980, 270, -OpenDoorTest.SIDEKEY);
 		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheStage", InStallsOrPit(mo) && mo.pos.x < X(PIT_X1), t.Where(mo)); }
-		if (t.At()) RunFrom(t, mo, 620, 1080, 300, 0);
+		if (t.At()) RunFrom(t, mo, 660, 1040, 300, 0);
 		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheStage2", InStallsOrPit(mo) && mo.pos.x < X(PIT_X1), t.Where(mo)); }
-		if (t.At()) RunFrom(t, mo, 820, 1080, 270, OpenDoorTest.SIDEKEY);
+		if (t.At()) RunFrom(t, mo, 820, 1060, 270, OpenDoorTest.SIDEKEY);
 		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheGods", InStalls(mo) && mo.pos.x > X(0), t.Where(mo)); }
-		if (t.At()) RunFrom(t, mo, 780, 1080, 240, 0);
+		if (t.At()) RunFrom(t, mo, 780, 1060, 240, 0);
 		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheGods2", InStalls(mo) && mo.pos.x > X(0), t.Where(mo)); }
 		// the stage: to the backstage corridor's opening, west of the north leg (144 wide)
 		if (t.At()) { t.Pose(mo, X(1400), 320, 0); t.WalkTo(X(1600), 760); }

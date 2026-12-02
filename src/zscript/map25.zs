@@ -109,11 +109,11 @@ class OpenDoorTest : EventHandler
 	}
 	bool InThen(Actor mo) { return th.when.InThen(mo.pos.xy); }
 	string Where(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s region %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, InThen(mo) ? "THEN" : "NOW", RegionAt(mo)); }
-	int fwd, side;
+	int fwd, strafe;
 	uint btn;
 	Vector2 walkGoal;
 	bool walking;
-	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; side = s; }
+	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; strafe = s; }
 	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
@@ -125,9 +125,9 @@ class OpenDoorTest : EventHandler
 			if (d.Length() < 6) { walking = false; Keys(); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 		}
-		if (!(fwd || btn || side)) return;
+		if (!(fwd || btn || strafe)) return;
 		pp.player.cmd.forwardmove = fwd;
-		pp.player.cmd.sidemove = side;
+		pp.player.cmd.sidemove = strafe;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
 	}

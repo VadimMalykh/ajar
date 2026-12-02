@@ -345,7 +345,21 @@ def source(keep, leaves=(), doors=(), replace=None):
 
     def kept(key):
         a, b = tuple(key)
-        return any(_on_seg(a, u, v) and _on_seg(b, u, v) for u, v in edges)
+        if any(_on_seg(a, u, v) and _on_seg(b, u, v) for u, v in edges):
+            return True
+        # a straight line along several kept edges end to end (MAP03's railings along the stalls' north wall, cut
+        # by the circle's and the stalls' sectors)
+        if a[0] != b[0] and a[1] != b[1]:
+            return False
+        ax = 0 if a[1] == b[1] else 1
+        lo, hi = sorted((a[ax], b[ax]))
+        at = lo
+        for s0, s1 in sorted((min(u[ax], v[ax]), max(u[ax], v[ax])) for u, v in edges
+                             if u[1 - ax] == v[1 - ax] == a[1 - ax] and u[ax] != v[ax]):
+            if s0 > at:
+                break
+            at = max(at, s1)
+        return at >= hi
 
     def sides(key):
         """MAP03's sectors along the line `key` (sharing more than a point of it)."""
