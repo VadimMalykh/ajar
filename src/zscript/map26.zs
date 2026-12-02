@@ -1,10 +1,11 @@
 // MAP26 "Any Door Will Do" (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided", "... the first
-// playable version" and "... the second version"; tools/map_anydoor.py builds it into build/ajar-classic.pk3 from the
-// player's own doom2.wad, tools/puzzle26.py is its model). Underhalls (A, piece 3, moved by (624, -400)), Tricks and
-// Traps' room of eight doors, what is behind three of them (NE, NW, SE) and its cyberdemon's room (H and K, piece 1, as
-// it is), The Crusher (C, piece 2, moved by (4600, 1500)) and Dead Simple (D, piece 4, moved by (8000, 2000)), joined by
-// Ajar's own corridor (J1) and rooms. Nothing of id's is here: coordinates of the joined level and ids given by
-// map_anydoor.py.
+// playable version", "... the second version" and "... the third version"; tools/map_anydoor.py builds it into
+// build/ajar-classic.pk3 from the player's own doom2.wad, tools/puzzle26.py is its model). Underhalls (A, piece 3, moved
+// by (624, -400)), Tricks and Traps' room of eight doors, what is behind three of them (NE, NW, SE) and its cyberdemon's
+// room (H and K, piece 1, as it is), The Crusher (C, piece 2, moved by (4600, 1500)), Dead Simple (D, piece 4, moved by
+// (8000, 2000)) and the circle of Circle of Death (O, piece 5, moved by (4400, -2200): the third version), joined by
+// Ajar's own corridor (J1) and rooms, the night room at the end. Nothing of id's is here: coordinates of the joined level
+// and ids given by map_anydoor.py.
 //   MAP=MAP26 ./run.sh                       (by hand)
 //   MAP=MAP26 MODE=n tools/smoke.sh          (the tests, Map26Test below)
 //
@@ -21,6 +22,12 @@
 //   the niche's mouth lowers them (tag 10027), if that line has not already.
 // - The first step into Dead Simple's piece (the arena): the last fight's flag (classic.zs: the level's own music,
 //   Paradox Engine, everywhere from then on).
+// - The third version: the stair risen (667: its first step at 24), the door between the night room's vestibule and
+//   the night room (tag 6003, no special on it) opens for good: the way up the stair goes on through the third doorway,
+//   the vestibule and this door to the brass frame. Until then nothing leads from the night room to the arena.
+// - The third version: everything on the Circle's island dead (what stood there at the load, wherever it is now), the
+//   strip north of it (id's tag 4: 50004) rises 128 to the ring's floor, in the ring's flat and no longer nukage: the
+//   island's bridge, and its prize can be fetched.
 // The doors' rules for MAP26 alone (AjarSense, enemies.zs: Wide, DoomEyes, LeadsToMonsters, Leashed) are there, and
 // the leash of the hub's key gates (doomlab.zs, AjarDoomLab.Leash).
 
@@ -37,12 +44,18 @@ class Map26 : EventHandler
 	const TID_WAVE2 = 2641;
 	const WAVE2_N = 8;
 	const OWN_MUSIC = "AJM_ENGN";    // the level's own music (Paradox Engine): Ajar's places and the last fight
+	const STAIR_TAG = 667;           // the stair's first step (8, risen 16 by Dead Simple's 667)
+	const NIGHT_DOOR = 6003;         // the door between the vestibule and the night room
+	const ISLAND_TAG = 50046;        // the Circle's island (MAP11's 46, given tag 46)
+	const BRIDGE_TAG = 50004;        // the strip north of it (MAP11's 48, id's tag 4)
+	const BRIDGE_RISE = 128;
 	Line crushSwitch;
 	int presses;
 	bool leadOff;                    // AjarSense.LeadsToMonsters off (set by the test only, MODE=4)
 	bool leashLead;                  // AjarSense.Leashed off: monsters led through a key gate (set by the test only, MODE=7)
-	bool riverUp, waveIn, wave2In, lastFightSet, ledgesDown;
-	int waveAt, wave2At, lastFightAt, ledgesAt;
+	bool riverUp, waveIn, wave2In, lastFightSet, ledgesDown, nightOpen, bridgeUp;
+	int waveAt, wave2At, lastFightAt, ledgesAt, nightAt, bridgeAt;
+	Array<Actor> islanders;          // what stood on the island at the load
 	AjarDoor blueDoor;
 
 	static Map26 Get() { return Map26(EventHandler.Find("Map26")); }
@@ -63,6 +76,38 @@ class Map26 : EventHandler
 		let it = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
 		while (d = AjarDoor(it.Next())) if (d.args[1] == 2) blueDoor = d;
+		let ai = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ai.Next())) if (a.bIsMonster && a.health > 0 && OnIsland(a)) islanders.Push(a);
+	}
+	static bool OnIsland(Actor a)
+	{
+		for (int k = 0; k < a.CurSector.CountTags(); k++) if (a.CurSector.GetTag(k) == ISLAND_TAG) return true;
+		return false;
+	}
+	int IslandersAlive() { int n = 0; for (int i = 0; i < islanders.Size(); i++) if (islanders[i] && islanders[i].health > 0) n++; return n; }
+	static double StairFloor()
+	{
+		let it = level.CreateSectorTagIterator(STAIR_TAG);
+		int i = it.Next();
+		return i < 0 ? -99999 : level.sectors[i].floorplane.ZatPoint(level.sectors[i].centerspot);
+	}
+	void RaiseBridge()
+	{
+		bridgeUp = true;
+		bridgeAt = level.maptime;
+		let it = level.CreateSectorTagIterator(BRIDGE_TAG);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			Sector s = level.sectors[i];
+			SecSpecial sp;
+			s.GetSpecial(sp);
+			sp.special = 0; sp.damageamount = 0; sp.damagetype = 'None'; sp.damageinterval = 0; sp.leakydamage = 0;
+			s.SetSpecial(sp);
+			s.SetTexture(Sector.floor, TexMan.CheckForTexture("FLAT5_4", TexMan.Type_Flat));
+		}
+		level.ExecuteSpecial(23 /* Floor_RaiseByValue */, null, null, false, BRIDGE_TAG, 16, BRIDGE_RISE);
 	}
 
 	// (WorldLinePreActivated: a Doom crusher already running takes no second Ceiling_CrushAndRaise, and a line whose
@@ -114,6 +159,13 @@ class Map26 : EventHandler
 			ledgesAt = level.maptime;
 			level.ExecuteSpecial(21 /* Floor_LowerToLowest */, null, null, false, LEDGE_TAG, 8);
 		}
+		if (!nightOpen && StairFloor() > 23.9)
+		{
+			nightOpen = true;
+			nightAt = level.maptime;
+			level.ExecuteSpecial(11 /* Door_Open */, null, null, false, NIGHT_DOOR, 16);
+		}
+		if (!bridgeUp && islanders.Size() && !IslandersAlive()) RaiseBridge();
 	}
 
 	// a wave into the hub: each to the first place with room on a grid over the octagon (64 apart), from a place of its
@@ -158,21 +210,26 @@ class Map26 : EventHandler
 // Map26Test (on the eight doors lab's test, EightTest: its helpers, lines by id, walking, hanging):
 //   1 the way through, start to the way out, with its fights played: behind the trap with GREEN, the crusher's fight,
 //     the secret (the nook, VIOLET, the blue armour room), the waves, the cyberdemon's fight through YELLOW, the locks,
-//     BLUE out of NW's niche (the ledges down), the SE gate with the blue card, the pit, the doorway, 666 and 667, BLUE
-//     in the brass frame (levelExited);
+//     BLUE out of NW's niche (the ledges down), BLUE hung early in E (the night room through it, its door shut), the
+//     SE gate with the blue card, the pit, the first doorway into the Circle, half-way round the ring to id's blue
+//     door, room 36, the second doorway into the arena, 666 and 667 (the night room's door opens), up the stair, the
+//     third doorway, the vestibule, the door, BLUE in the brass frame (levelExited);
 //   2 every gate of the hub walked both ways with each of the five doors, and each unhung gate onto what is behind it;
 //   3 a mancubus and an arachnotron (and the cyberdemon) through a gate and an arena frame, pushed and led;
 //   4 the cyberdemon and a group through YELLOW: does the fight go on across the door, by Doom's rules alone and with
 //     MAP26's (LeadsToMonsters);
 //   5 the never-woken rule (DoomEyes);
-//   6 the music by place (Underhalls' from the load), the last fight's flag;
+//   6 the music by place (Underhalls' from the load; the Circle's own), the last fight's flag;
 //   7 the leash: YELLOW in W (a key gate) with the cyberdemon behind it; the gate shuts by itself, nothing is seen,
 //     fired or walked through it shut, the cyberdemon does not open it; from K the key opens it; YELLOW in E (a plain
 //     gate): the cyberdemon comes out;
-//   8 id's traps and the waves: the launcher's hall (the stair, NE shut behind, the demons, id's switch), the ledges and
-//     the platform in NW, the pit's teleporter, the slit of the blue armour room (seen through, not passed), both waves
-//     (as many as the skill has: EXTRA="+skill n");
-//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n).
+//   8 id's traps and the waves: the launcher's hall (the stair, NE shut behind, the demons, id's switch; id's second
+//     switch opens the reward closet), the ledges and the platform in NW, the pit's teleporter, the slit of the blue
+//     armour room (seen through, not passed), the Circle (its lift out of both nukages, its stair out of the south one,
+//     the island: its tenants stay, not reached, the bridge when they are dead, the prize), both waves (as many as the
+//     skill has: EXTRA="+skill n");
+//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n);
+//  10 the look board's tour (tools/smoke_MAP26_10.cfg).
 class Map26Test : EightTest
 {
 	const AX = 624; const AY = -400;          // Underhalls' offset
@@ -180,10 +237,14 @@ class Map26Test : EightTest
 	const DX = 8000; const DY = 2000;         // Dead Simple's
 	const FA = 101; const FC1 = 102; const FC2 = 103; const FDN = 104; const FDYN = 105; const FDYS = 106;
 	const BRASS = 190; const WAYIN = 151; const WAYOUT = 251; const FPIT = 107; const FVIOLET = 205;
+	const OX = 4400; const OY = -2200;        // Circle of Death's (the third version)
+	const FO = 108; const WAY2IN = 152; const WAY2OUT = 252; const WAY3IN = 153; const WAY3OUT = 253;
+	const NX = 96; const NY = 2600;           // the night room's south-west corner (its vestibule south of it)
+	const TAG_NIGHT = 6003; const TAG_BRIDGE = 50004; const TAG_CLOSET = 10013;
 	const TAG_J1DOOR = 6001; const TAG_LEDGES = 10027; const TAG_PLATFORM = 10022; const TAG_STAIRS = 10011; const TAG_NOOK = 20091;
 	const TAG_TRAP = 30001; const TAG_CRUSH = 20013; const TAG_RIVER = 20090;
 
-	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 190, 201, 202, 203, 204, 205, 151, 251 };
+	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 108, 190, 201, 202, 203, 204, 205, 151, 251, 152, 252, 153, 253 };
 	AjarDoor violet;
 	bool Testing26() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP26"; }
 
@@ -611,6 +672,22 @@ class Map26Test : EightTest
 		if (Seg(40) && tt == 39) Check("nwFromBehindWithTheKey", GateOpen(NW) > 56 && h.carried == blue, String.Format("NW %.0f open; %s", GateOpen(NW), Where(mo)));
 		if (At()) WalkTo(1900, 2680);
 		if (Seg(40) && tt == 39) Check("backIntoTheHubWithBlue", PieceOf(mo) == 1 && InHub(mo) && h.carried == blue, Where(mo));
+		// 10b (the third version) BLUE hung early in E: through it the night room (BLUE's far side), its supplies, its door
+		// to the vestibule shut (no special: USE does nothing), no way on; back through BLUE, BLUE taken down again
+		if (At()) PoseAt(mo, E, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check("blueHungEarlyInE", blue.frame && blue.frame.args[0] == E && !h.carried, h.said);
+		if (Seg(20)) {}
+		if (At()) Into(mo, E);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughBlueIntoTheNightRoom", CameOut(mo, FBLUE, 0), OutAt(mo, FBLUE)); }
+		if (At()) { Pose(mo, NX + 160, NY + 64, 270); PressUse(mo); }
+		if (Seg(40) && tt == 39) Check("theNightRoomsDoorShut", Opening(Tagged(TAG_NIGHT)) < 1 && !lv.nightOpen, String.Format("the door %.0f open; the stair's first step %.0f", Opening(Tagged(TAG_NIGHT)), FloorOf(667)));
+		if (At()) { health0 = mo.health; WalkTo(NX + 224, NY + 208); }
+		if (Seg(50) && tt == 49) Check("theNightRoomsSupplies", !ThingNear("Soulsphere", (NX + 224, NY + 208)), String.Format("health %d (was %d)", mo.health, health0));
+		if (At()) Into(mo, FBLUE, 60);
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughBlueIntoTheHub", CameOut(mo, E, 1), OutAt(mo, E)); }
+		if (At()) UseLeaf(mo, blue, E);
+		if (At()) Check("blueTakenDownFromE", h.carried == blue && !blue.frame, h.said);
 		if (At()) PoseAt(mo, SE, 48);
 		if (At()) PressUse(mo);
 		if (Seg(40) && tt == 39) Check("seOpensWithTheBlueCardBlueInHand", GateOpen(SE) > 56 && h.carried == blue && !blue.frame, String.Format("SE %.0f open; %s", GateOpen(SE), h.said));
@@ -621,16 +698,39 @@ class Map26Test : EightTest
 		if (At()) WalkTo(3040, 1760);
 		if (Seg(70) && tt == 69) Check("downIntoThePit", mo.pos.z < -40 && mo.pos.x > 2900, Where(mo));
 		if (At()) Into(mo, WAYIN, 60);
-		if (Seg(30) && tt == 29) { Keys(); Check("throughTheDoorwayIntoTheArena", CameOut(mo, WAYOUT, 4), OutAt(mo, WAYOUT)); }
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheDoorwayIntoTheCircle", CameOut(mo, WAYOUT, 5) && h.carried == blue, OutAt(mo, WAYOUT)); }
+		if (At()) Check("noLastFightInTheCircle", !c.lastFight && !lv.lastFightSet, Music());
+		// 10c (the third version) the Circle: from the porch north about, half-way round the ring to id's blue door on its
+		// west side (the blue card opens it), the room behind it, the second doorway into Dead Simple's block
+		for (int k = 0; k < RING.Size(); k += 2)
+		{
+			if (At()) WalkTo(OX + RING[k], OY + RING[k + 1]);
+			if (Seg(80) && tt == 79) Check("roundTheRing" .. k / 2, PieceOf(mo) == 5 && (mo.pos.xy - (OX + RING[k], OY + RING[k + 1])).Length() < 96 && abs(mo.pos.z - 128) < 0.5, Where(mo));   // (the walk runs on past its point)
+		}
+		if (At()) { Pose(mo, OX - 150, OY + 1344, 180); PressUse(mo); }
+		if (Seg(50) && tt == 49) Check("theBlueDoorOpensWithTheCard", CeilingBeyond(mo) > OPEN_BLUE, String.Format("the door's ceiling at %.0f", CeilingBeyond(mo)));
+		if (At()) WalkTo(OX - 440, OY + 1344);
+		if (Seg(80) && tt == 79) Check("intoRoom36", PieceOf(mo) == 5 && mo.pos.x < OX - 400 && abs(mo.pos.z - 136) < 0.5, Where(mo));
+		if (At()) Into(mo, WAY2IN, 60);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheSecondDoorwayIntoTheArena", CameOut(mo, WAY2OUT, 4) && h.carried == blue, OutAt(mo, WAY2OUT)); }
 		if (At()) Check("lastFightOnTheFirstStep", c.lastFight && lv.lastFightSet && c.playing == "AJM_ENGN", Music());
 		// 11 666 and 667, as id made them, on the whole level's mancubi and arachnotrons
 		if (At()) { Info(String.Format("666's floors before: %.0f", FloorOf(666))); for (int k = 0; k < mancubi.Size(); k++) Kill(mancubi[k], mo); }
 		if (Seg(140) && tt == 139) Check("mancubiDead666", FloorOf(666) < 100, String.Format("a 666 sector's floor %.0f", FloorOf(666)));
 		if (At()) { Info(String.Format("the stair's first step before: %.0f", FloorOf(667))); for (int k = 0; k < arachs.Size(); k++) Kill(arachs[k], mo); }
-		if (Seg(140) && tt == 139) Check("arachnotronsDead667", FloorOf(667) > 23.9, String.Format("the first step %.1f", FloorOf(667)));
-		// 12 up the stair; BLUE in the brass frame; through it: the level ends
+		if (Seg(140) && tt == 139)
+		{
+			Check("arachnotronsDead667", FloorOf(667) > 23.9, String.Format("the first step %.1f", FloorOf(667)));
+			Check("theNightRoomsDoorOpensWithTheStair", lv.nightOpen && Opening(Tagged(TAG_NIGHT)) > 128, String.Format("opened at %d; %.0f open", lv.nightAt, Opening(Tagged(TAG_NIGHT))));
+		}
+		// 12 up the stair; the third doorway (BLUE in hand), the vestibule, through the opened door into the night room;
+		// BLUE in the brass frame; through it: the level ends
 		if (At()) { Pose(mo, DX - 656, DY - 330, 90); WalkTo(DX - 656, DY - 236); }
 		if (Seg(40) && tt == 39) Check("upTheStair", abs(mo.pos.z - 40) < 0.1, Where(mo));
+		if (At()) Into(mo, WAY3IN, 48);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughTheThirdDoorwayIntoTheVestibule", CameOut(mo, WAY3OUT, 0) && h.carried == blue, OutAt(mo, WAY3OUT)); }
+		if (At()) WalkTo(NX + 160, NY + 96);
+		if (Seg(60) && tt == 59) Check("throughTheOpenedDoorWithBlue", mo.pos.y > NY + 64 && h.carried == blue && PieceOf(mo) == 0, Where(mo));
 		if (At()) PoseAt(mo, BRASS, 48);
 		if (At()) PressUse(mo);
 		if (At()) Check("blueInTheBrassFrame", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said);
@@ -639,6 +739,24 @@ class Map26Test : EightTest
 	}
 	const RUNKEY = 0x3200;
 	const CZFLOOR = -512;            // The Crusher's hall floor
+	int health0;
+	bool ThingNear(class<Actor> cls, Vector2 p, double r = 32)
+	{
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next())) if ((a.pos.xy - p).Length() < r) return true;
+		return false;
+	}
+	// the way round the Circle's ring from the porch, north about (Circle of Death's own coordinates)
+	static const double RING[] = { 1300, 1312, 1056, 1312, 1000, 1700, 800, 1850, 300, 1856, 20, 1700, -100, 1500, -110, 1344 };
+	const OPEN_BLUE = 200;           // id's blue door (37): its ceiling over the ring's floor (128) when open
+	// the ceiling of the sector just in front of the player (a door he faces)
+	double CeilingBeyond(Actor mo)
+	{
+		Vector2 p = mo.pos.xy + (cos(mo.angle), sin(mo.angle)) * 48;
+		Sector s = level.PointInSector(p);
+		return s.ceilingplane.ZatPoint(p);
+	}
 	// running at (x, y) this tic (Drive's walk is a walk; one step in front of a horde is not enough)
 	void RunTo(Actor mo, double x, double y)
 	{
@@ -904,9 +1022,13 @@ class Map26Test : EightTest
 		if (At()) Pose(mo, CX2 + 300, CY2 + 700, 0);
 		WaitMusic("crusher", "D_DDTBLU", "D_THE_DA", mo);
 		if (At()) Pose(mo, 196, 2700, 0);
-		WaitMusic("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
+		WaitMusic("nightRoom", "D_THE_DA", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
 		WaitMusic("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
+		// the third version: the Circle has its own (Circle of Death's), and is not the last fight
+		if (At()) Pose(mo, OX + 480, OY + 1856, 270);
+		WaitMusic("circle", "D_DDTBLU", "D_ROMERO", mo);
+		if (At()) Check("theCirclesOwnMusicIsCircleOfDeaths", c.playing == "D_ROMERO" && PieceOf(mo) == 5, Music());
 		if (At()) Check("noLastFightYet", !c.lastFight, Music());
 		if (At()) Pose(mo, DX - 300, DY - 200, 0);
 		if (Seg(2) && tt == 1) Check("lastFightOnTheFirstStepIntoTheArena", c.lastFight && c.playing == "AJM_ENGN", Music());
@@ -914,6 +1036,8 @@ class Map26Test : EightTest
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInDoomsRooms", c.playing == "AJM_ENGN" && PieceOf(mo) == 2, Music());
 		if (At()) Pose(mo, AX + 1100, AY + 1800, 0);
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInUnderhalls", c.playing == "AJM_ENGN" && PieceOf(mo) == 3, Music());
+		if (At()) Pose(mo, OX + 480, OY + 1856, 270);
+		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInTheCircle", c.playing == "AJM_ENGN" && PieceOf(mo) == 5, Music());
 	}
 
 	// === MODE=7: the leash ======================================================================================
@@ -1068,7 +1192,9 @@ class Map26Test : EightTest
 			if (a.bIsMonster && a.health > 0 && PieceOf(a) == 1 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
 		return n;
 	}
-	double stairs0, platform0, ledgesAt0;
+	double stairs0, platform0, ledgesAt0, liftZ0;
+	int cells0;
+	static const int ISLANDBY[] = { 1, 1, 2, 6, 6 };     // on the island by skill: revenants 1 / 2 / 2, on 4-5 an arch-vile and id's three
 	int demonsIn21;
 	Actor peeker;
 	void Traps26(Actor mo)
@@ -1119,6 +1245,13 @@ class Map26Test : EightTest
 		if (At()) Pose(mo, 3232, 2470, 270);
 		if (At()) PressUse(mo);
 		if (Seg(70) && tt == 69) Check("idsSwitchOpensNEAgain", GateOpen(NE) > 56, String.Format("NE %.0f open", GateOpen(NE)));
+		// the third version, point 1: id's second switch (208, S1 Door_Open, tag 13) opens the hall's north door (118) onto
+		// the reward closet (119, 120): a soulsphere and a cell pack
+		if (At()) { Pose(mo, 2784, 2476, 270); PressUse(mo); }
+		if (Seg(60) && tt == 59) Check("idsSecondSwitchOpensTheClosetDoor", Opening(Tagged(TAG_CLOSET)) > 56, String.Format("118 %.0f open", Opening(Tagged(TAG_CLOSET))));
+		if (At()) { cells0 = mo.CountInv("Cell"); health0 = mo.health; Pose(mo, 3008, 3560, 90); WalkTo(3008, 3750); }
+		if (Seg(80) && tt == 79) Check("theClosetsSoulsphereAndCells", !ThingNear("Soulsphere", (3008, 3744)) && !ThingNear("CellPack", (3008, 3680)) && mo.CountInv("Cell") >= cells0 + 100,
+			String.Format("%s; health %d (was %d), cells %d (were %d)", Where(mo), mo.health, health0, mo.CountInv("Cell"), cells0));
 		// NW: id's line in the room drops the platform into the nukage; id's switch raises it; the niche's line lowers the
 		// ledges (BLUE leaning in the niche)
 		if (At()) { mo.GiveInventory("YellowCard", 1); platform0 = FloorOf(TAG_PLATFORM); Pose(mo, 1180, 3440, 90); Keys(WALKKEY); }
@@ -1154,6 +1287,66 @@ class Map26Test : EightTest
 		if (At()) Check("theSlitSeenThrough", peeker && mo.CheckSight(peeker), String.Format("%s; the imp %s", Where(mo), Where(peeker)));
 		if (At()) Keys(WALKKEY);
 		if (Seg(60) && tt == 59) { Keys(); Check("theSlitNotPassed", mo.pos.x > AX + 1096, Where(mo)); Remove(peeker); }
+		// the third version, point 2: the Circle. Its tenants by skill; out of the nukage as id made it (the lift 50 by id's
+		// switches 49 in the inner nukage and 51 in the north one, the stair 59 to 66 from the south one); the island: not
+		// reached from the nukage, its tenants stay on it awake, the bridge (the strip, tag 50004) rises when they are dead,
+		// and the prize is fetched across it
+		if (At())
+		{
+			int isl = lv.islanders.Size();
+			Check("theIslandersBySkill", isl == ISLANDBY[sk] && lv.IslandersAlive() == isl, String.Format("%d on the island, %d alive (skill %d: %d)", isl, lv.IslandersAlive(), sk + 1, ISLANDBY[sk]));
+			Info(String.Format("the Circle on skill %d: %d monsters (cacodemons %d, hell knights %d, revenants %d, arch-viles %d)", sk + 1, Alive("Actor", 5), Alive("Cacodemon", 5), Alive("HellKnight", 5), Alive("Revenant", 5), Alive("Archvile", 5)));
+			Pose(mo, OX + 48, OY + 1510, 270);
+		}
+		if (At()) { PressUse(mo); liftZ0 = FloorAt((OX - 20, OY + 1620)); }
+		if (Seg(50) && tt == 49) { Info(String.Format("the lift from %.0f to %.0f", liftZ0, FloorAt((OX - 20, OY + 1620)))); WalkTo(OX - 20, OY + 1620); }
+		if (Seg(220) && tt == 219) Check("theLiftOutOfTheInnerNukage", PieceOf(mo) == 5 && abs(mo.pos.z - 128) < 0.5, Where(mo));
+		if (At()) Pose(mo, OX - 240, OY + 1640, 270);
+		if (At()) PressUse(mo);
+		if (Seg(50) && tt == 49) WalkTo(OX - 120, OY + 1680);
+		if (Seg(220) && tt == 219) Check("theLiftOutOfTheNorthNukage", PieceOf(mo) == 5 && abs(mo.pos.z - 128) < 0.5, Where(mo));
+		if (At()) { Pose(mo, OX + 330, OY + 600, 90); WalkTo(OX + 330, OY + 672); }
+		if (Seg(30) && tt == 29) WalkTo(OX + 700, OY + 672);
+		if (Seg(80) && tt == 79) Check("theStairOutOfTheSouthNukage", PieceOf(mo) == 5 && abs(mo.pos.z - 128) < 0.5 && mo.pos.x > OX + 640, Where(mo));
+		if (At()) { Pose(mo, OX + 480, OY + 1150, 90); Keys(WALKKEY); }
+		if (Seg(60) && tt == 59) { Keys(); Check("theIslandNotReachedFromTheNukage", mo.pos.z < 8 && !Map26.OnIsland(mo), Where(mo)); }
+		if (At())
+		{
+			Pose(mo, OX + 480, OY + 1856, 270);
+			mo.player.cheats &= ~CF_NOTARGET;
+			for (int k = 0; k < lv.islanders.Size(); k++) { Actor a = lv.islanders[k]; if (a && a.health > 0) { a.target = mo; a.SetState(a.SeeState); } }
+		}
+		if (Seg(350) && tt == 349)
+		{
+			int on = 0, alive = 0;
+			for (int k = 0; k < lv.islanders.Size(); k++) { Actor a = lv.islanders[k]; if (a && a.health > 0) { alive++; if (Map26.OnIsland(a)) on++; } }
+			Check("theIslandersStayOnTheIsland", alive > 0 && on == alive, String.Format("%d of %d alive on the island after 350 tics awake; damage to the player %d", on, alive, DamageTo(mo)));
+			Check("noBridgeWhileTheyLive", !lv.bridgeUp && FloorOf(TAG_BRIDGE) < 1, String.Format("the strip at %.0f", FloorOf(TAG_BRIDGE)));
+			mo.player.cheats |= CF_NOTARGET;
+			for (int k = 0; k < lv.islanders.Size(); k++) Kill(lv.islanders[k], mo);
+		}
+		if (Seg(100) && tt == 99) Check("theBridgeRisesWhenTheyAreDead", lv.bridgeUp && FloorOf(TAG_BRIDGE) > 127.9, String.Format("the strip at %.0f, raised at %d", FloorOf(TAG_BRIDGE), lv.bridgeAt));
+		if (At())
+		{
+			// id's cacodemon over the strip (480, 1472; skills 3 to 5) and the rest of the Circle: shot in play, killed here
+			int n = 0;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && PieceOf(a) == 5) { Kill(a, mo); n++; }
+			Info(String.Format("the Circle's other tenants killed before the crossing: %d", n));
+			cells0 = mo.CountInv("Cell");
+			WalkTo(OX + 480, OY + 1250);
+		}
+		if (Seg(120))
+		{
+			if (walking && mo.pos.y < OY + 1262) { walking = false; Keys(); mo.vel.xy = (0, 0); }     // (stopped on the island's cells)
+			if (tt == 119)
+			{
+				int arm = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0;
+				Check("acrossTheBridgeToThePrize", Map26.OnIsland(mo) && arm >= 200 && !ThingNear("BlueArmor", (OX + 480, OY + 1376)) && mo.CountInv("Cell") >= min(300, cells0 + 200),
+					String.Format("%s; armour %d, cells %d (were %d)", Where(mo), arm, mo.CountInv("Cell"), cells0));
+			}
+		}
 		// the waves: the yellow card brings the first into the hub, the blue card (had already: taken again) the second
 		if (At()) { Pose(mo, 2016, 2592, 0); mo.GiveInventory("YellowCard", 1); }
 		if (Seg(5) && tt == 4)
@@ -1210,12 +1403,12 @@ class Map26Test : EightTest
 		View(mo, 16, 2260, 2300, 260, "SE: the corridor from the door, looking south: frame 107 in its west wall (right)");
 		View(mo, 17, 2480, 1920, 180, "SE: frame 107 face-on, empty (its recess in the void west of the corridor)");
 		View(mo, 18, 2740, 1920, 0, "SE: the pit from its rim (the corridor's east end): the imps, the doorway in the south wall (right)");
-		View(mo, 19, 3040, 1960, 270, "SE: the pit's south wall: the doorway to Dead Simple (151)");
-		View(mo, 20, DX - 380, DY - 176, 180, "D: the block from the east: the doorway the pit comes out of");
+		View(mo, 19, 3040, 1960, 270, "SE: the pit's south wall: the first doorway, to the Circle (151)");
+		View(mo, 20, DX - 380, DY - 176, 180, "D: the block from the east: the second doorway, from the Circle's room 36 (252)");
 		View(mo, 21, DX - 608, DY + 160, 270, "D: the block from the north: frame 104, toward the mancubi's platforms");
-		View(mo, 22, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the brass frame at its top");
+		View(mo, 22, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the third doorway at its top (153)");
 		View(mo, 23, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
-		View(mo, 24, 256, 2728, 180, "BLUE's room (moved into the void west of Tricks and Traps): its far side");
+		View(mo, 24, NX + 290, NY + 128, 180, "the night room: BLUE's far side in its west end");
 		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1888..2064)");
 		// behind NE: id's launcher's hall
 		if (tic == 20 + 70 * 26 - 40) OpenFrom(mo, NE);
@@ -1240,11 +1433,30 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 38 - 5) TakeDown(violet);
 		View(mo, 38, CX2 + 260, CY2 + 1000, 290, "C: the hall's far end, south-east of the box: the six more of the horde (skill 3), their backs to the box");
 		View(mo, 39, CX2 + 300, CY2 + 400, 135, "C: the far end from the south-east, toward the box");
-		if (tic == 20 + 70 * 40 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		// the third version: the reward closet, the Circle, the third doorway, the vestibule, the night room
+		if (tic == 20 + 70 * 40 - 40) level.ExecuteSpecial(11, null, null, false, TAG_CLOSET, 64);
+		View(mo, 40, 3008, 3540, 90, "NE: the reward closet behind the hall's north door (118, opened by id's second switch): soulsphere, cell pack");
+		View(mo, 41, OX + 1500, OY + 1312, 180, "O: from the first doorway's far end (251) in the porch: the ring's east side");
+		View(mo, 42, OX + 1060, OY + 1400, 115, "O: the ring's east side looking north (fire from all round)");
+		View(mo, 43, OX + 480, OY + 1880, 270, "O: from the ring's north side: the strip (down), the island and its tenants, the inner nukage");
+		View(mo, 44, OX + 900, OY + 1860, 180, "O: the ring's north side looking west toward the lift");
+		View(mo, 45, OX - 60, OY + 1344, 180, "O: id's blue door on the ring's west side (shut), hell knights before it");
+		View(mo, 46, OX - 240, OY + 1344, 180, "O: room 36 from inside the blue door: the second doorway (152) at the corridor's end");
+		View(mo, 47, OX - 430, OY + 1150, 210, "O: room 36's south part: frame 108 in the west wall");
+		View(mo, 48, OX + 600, OY + 1150, 80, "O: the inner nukage from the island's south: the island (144 up), the ring all round");
+		View(mo, 49, OX + 330, OY + 600, 60, "O: the south nukage: id's stair up to the ring (59 to 66)");
+		View(mo, 50, OX + 300, OY + 2050, 300, "O: the north nukage: the ring's north side, the lift's switch (left), cacodemons");
+		View(mo, 51, DX - 656, DY - 300, 90, "D: on the stair's first step: the third doorway (153) at its top");
+		View(mo, 52, NX + 160, NY - 120, 90, "the vestibule from the third doorway's far end (253): the night room's door, shut");
+		View(mo, 53, NX + 40, NY + 128, 0, "the night room: the brass frame (BLUE's alone) in its east end");
+		if (tic == 20 + 70 * 54 - 40) level.ExecuteSpecial(11, null, null, false, TAG_NIGHT, 64);
+		View(mo, 54, NX + 160, NY + 210, 270, "the night room: its door to the vestibule open (as after 667), the vestibule beyond");
+		View(mo, 55, NX + 160, NY - 120, 90, "the vestibule: the open door, the night room beyond");
+		if (tic == 20 + 70 * 56 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=10: the look board's tour (tools/look26.py, tools/board26_shots.sh, tools/smoke_MAP26_10.cfg) =========
-	// 15 views of Ajar's own rooms, the same for every look (run with -nomonsters): a view every 70 tics from tic 20, two
+	// 17 views of Ajar's own rooms (15 until the third version), the same for every look (run with -nomonsters): a view every 70 tics from tic 20, two
 	// screenshots of each, about 25 and 55 tics in (the later kept). A door is opened by script or by the player's USE
 	// (OpenFrom) 14 tics before its view: after the view before it is taken, and a Doom door (16) is open by the shot;
 	// the red door (64) as its view is posed.
@@ -1275,14 +1487,18 @@ class Map26Test : EightTest
 		Look26(mo, 7, 1990, 2570, 225, 0, "H: the SW alcove opened (the armour)");
 		if (tic == 20 + 70 * 8 - 14) { mo.GiveInventory("RedCard", 1); OpenFrom(mo, W); }
 		Look26(mo, 8, 1900, 2592, 180, 0, "H: the W alcove opened (the red lock), YELLOW leaning");
-		// BLUE's room (x 96..416, y 2600..2856)
-		Look26(mo, 9, 300, 2728, 180, 0, "BLUE's room: its far side in the west wall");
-		Look26(mo, 10, 120, 2624, 45, 0, "BLUE's room: its supplies");
+		// the night room (x 96..416, y 2600..2856: the third version; BLUE's room until then), the usual one in every look
+		Look26(mo, 9, NX + 290, NY + 128, 180, 0, "the night room: BLUE's far side in its west end");
+		Look26(mo, 10, NX + 40, NY + 40, 30, 0, "the night room: its supplies, the brass frame, the door to the vestibule");
 		// the far sides' places: A's two bays, D's block
 		Look26(mo, 11, AX + 1620, AY + 912, 60, 0, "A: the closet's bay, GREEN's far side in its north wall");
 		Look26(mo, 12, AX + 1036, AY + 288, 270, 0, "A: the blue armour room's bay, VIOLET's far side in its south wall");
 		Look26(mo, 13, DX - 656, DY - 420, 90, 0, "D: the block from the south: the stair (667)");
-		Look26(mo, 14, DX - 656, DY - 280, 90, 0, "D: on the stair's first step: the brass frame at its top");
-		if (tic == 20 + 70 * 15 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		Look26(mo, 14, DX - 656, DY - 280, 90, 0, "D: on the stair's first step: the third doorway at its top");
+		// the vestibule (Dead Simple's walls): from the third doorway's far end; the door open (Door_Open on its tag)
+		Look26(mo, 15, NX + 160, NY - 120, 90, 0, "the vestibule: the night room's door, shut");
+		if (tic == 20 + 70 * 16 - 14) level.ExecuteSpecial(11, null, null, false, TAG_NIGHT, 64);
+		Look26(mo, 16, NX + 100, NY - 40, 300, 0, "the vestibule from its north-west corner: the third doorway's far end");
+		if (tic == 20 + 70 * 17 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 }
