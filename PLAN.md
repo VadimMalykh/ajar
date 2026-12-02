@@ -28967,7 +28967,9 @@ log, and no line of a check with 0 followed by a note).
   cannot get back to the time door either (70 tics running) before go 1's passage of C2, which ends the universe
   in go 2. So two more goes (one on each plate) do not pay a straight-through go 1 as the design says; only the
   plate that forgets does (or a go 1 that took between about 2 and 4 seconds from C1 to C2). Not redesigned;
-  for Fable to decide (e.g. the middle room longer, or the time door nearer C1's plate).
+  for Fable to decide (e.g. the middle room longer, or the time door nearer C1's plate). Superseded on
+  2026-12-02 by "The gates: a moment nobody held stays owed (2026-12-02)": go 2's missed moment at C2 no longer
+  ends the universe, so a straight-through go 1 is paid by two more goes, one on each plate, as the design first said.
 - Room 3's lever is thrown at 0:08 and 0:13 by the test (the bridges take 64 tics, so throws closer than about 3 s
   leave go 2 no time over bridge 2).
 
@@ -28993,7 +28995,9 @@ stands on one plate ends at the other gate's moment whatever a third go would do
 through both gates cannot be paid at all; the room's one answer is to wait in the middle room, and the rushed go is
 undone by the plate that forgets. The room stays as built: its lesson is that the timetable made in go 1 is the
 one a later self has to serve. Open for Vadim's play: whether the end at C2's moment says enough for the player to
-find the wait, or the room needs a word.
+find the wait, or the room needs a word. Superseded on 2026-12-02 by "The gates: a moment nobody held stays owed
+(2026-12-02)": Vadim found that a moment a later self missed can still be held by a still later one, so that moment
+now stays owed instead of ending the universe, and a straight-through go 1 is paid by two more goes, one on each plate.
 
 ## MAP16: an arch-vile in RED's ambush (built 2026-12-01)
 
@@ -31083,6 +31087,109 @@ the passage.
 - R6's hook in ajar.zs (one line, above).
 
 Not played by hand.
+
+## The gates: a moment nobody held stays owed (2026-12-02)
+
+**Why.** Vadim, 2026-12-02, playing MAP34's room 5: go 1 walked through both gates; in go 2 he stood on the first
+gate's plate at its moment, did not reach the second plate by the second gate's moment, and got PARADOX. "But it's
+not true, because I still can go to time room again, go out and stay on the second plate, right?" He is right: what
+a later self has not done yet, a still later self can do. The rule as built ("in every later go the plate must be
+pressed at each owed tic of every earlier go; the first tic it is not, the universe ends") is replaced. The rule
+below and the new line's wording are Claude's (Fable), on Vadim's word about the paradox; built by a worker on Opus
+in branch `gate-moment-stays-owed`.
+
+**The rule as built** (src/zscript/pdox.zs; the lab's rooms and MAP34's, nothing else):
+
+- A gate no longer ends the universe. The end with "Your earlier self came through the gate at this moment, and
+  nobody held it open" is gone. Touching an earlier self, and the floor and room rules for an earlier self
+  (PdoxWatch), are as they were.
+- The gate opens for the earlier self again as it did in that self's own go. Each go writes down, per gate, the
+  stretches in which the gate was wanted open on credit for the player (AjarGoLog.wFrom, wTo, wGate: first tic,
+  the tic after the last, the gate's tag). In every later go the gate is wanted open at those tics too, OR-ed with
+  the player's own credit, which is unchanged. Every go starts with every shutter shut (ShuttersShut, at BeginGoes,
+  NextGo and Anew), as the recorded go did, so the gate moves as it moved then; a plate pressed earlier only has it
+  more open. The earlier self walks through an open gate, and PdoxWatch's "less than PDX_ROOM between floor and
+  ceiling" does not fire (the lab's MODE 7: the gate at least 0.92 open while go 1's self is in it; MAP34's MODE 6:
+  C2 at least 0.83).
+- An owed tic of an earlier go that comes with that gate's plate not pressed (by the player or an earlier self,
+  PdoxPlateNow) is a moment this go has left unheld. The go that is on keeps them (pdxUnGo, pdxUnTic, pdxUnGate),
+  cleared wherever PdoxCreditOff is (the room begun, every new go, the plate that forgets, the room over).
+- The way on (PdoxWayOpen) is open in a go only if that go ran up nothing itself, has left no moment unheld, and
+  every owed tic of the earlier goes is past. So all is paid only in a go in which every owed moment of every
+  earlier go is held, by the player or by earlier selves standing on plates. Its line while shut is unchanged ("Not
+  yet: the gate has still to be held open for the self who came through it.").
+- A line, once per gate per go, at the first unheld owed tic of that gate in this go (m:ss is that tic): "At 0:12
+  the gate let your earlier self through, and again nobody held it open. / Somebody still must: in a later go, at
+  that moment, stand on its plate." Under ajar_autotest, "AJARTEST info pdox unheld: go N's moment at ot T (owed
+  a..b) gate TAG", once per earlier go and gate (it replaces "pdox unpaid"); the tests count the lines
+  (pdxUnheldSaid).
+- The go bar (src/zscript/table.zs, TableBar): a mark this go is past is dimmed (alpha 0.22) only if it was held at
+  every tic; a mark with any tic left unheld stays lit at full alpha, with a red (0xFF3030) line 1 high directly
+  under it (from its first unheld tic). OwedUnheld(e) and OwedDim(e) say it for mark e of the timetable (the bar
+  and the tests).
+- A later self that walks through a gate while it stands open for an earlier self's recorded passage, its plate not
+  pressed, owes its own passage: a body in the gate's sector while it is open on credit or by an earlier go's
+  record, plate not pressed, is written as owed (its first passage's line said as before). Nobody passes free.
+- Unchanged: "not before", owed tics for the passage only, the first passage's line, the plate that forgets
+  (PdoxAnew), the lab's lever rules.
+
+Under the rule a straight-through go 1 in MAP34's room 5 is paid by two more goes, one on each plate, as the
+design first said: go 2 holds C1's plate and leaves C2's moment unheld (the line, C2's mark lit and underlined,
+the way on shut), goes back by the time door, and in go 3 go 2's self holds C1's plate while the player holds C2's.
+
+**What changed, by file.** `src/zscript/pdox.zs`: the header (CREDIT split, the new paragraph, the go bar);
+AjarGoLog wFrom, wTo, wGate; AjarCreditGate.creditWant's comment; pdxUnheldSaid and pdxUnGo, pdxUnTic,
+pdxUnGate; PdoxCreditOff clears them; new PdoxWanted, PdoxWantLog, PdoxUnheld; PdoxCreditGate (no end; the record
+replayed and written; owed also while open by the record); PdoxWayOpen (no unheld moment). `src/zscript/table.zs`:
+its header, OwedUnheld, OwedDim, TableBar's marks. `src/zscript/pdoxtest.zs`: MODE 7 (Unheld, its header lines;
+the level is now left by the way on, so MODE 7 checks levelLeft as 3 and 8 do). `src/zscript/map34.zs`: MODE 6
+(Rushed, its header lines), UnheldLine, MarkOf, MarkUnheld, MarkDim. `tools/smoke_PDOX_7.cfg` wait 2700 (was
+1400), `tools/smoke_MAP34_6.cfg` wait 2400 (was 1600). No generator touched (tools/map_*.py): the TEXTMAPs are
+as they were.
+
+**The tests changed.**
+
+- PDOX MODE 7 (Unheld): go 1 through on credit from the near side (owed about 0:14); go 2 from the box to the far
+  side of the gate, refused before 0:10, opened at 0:10 (the waiting not owed), through to the near side (owed),
+  back through at once (owed again, `backThroughOnCreditOwedAgain`), then away from the plate and from the selves
+  at (1250, 1520) through go 1's owed tics: no paradox, the gate more than half open while go 1's self is in it,
+  every one of go 1's owed tics unheld, the line said once with go 1's first owed tic as m:ss
+  (`theUnheldMomentSaid`, `unheldMomentStaysOwed`), the way on shut (`wayOnShutToGo2`); back to the time door once
+  go 1's self is gone. Go 3 waits in the box to 0:01, stands on the plate from about 0:02 through go 2's two
+  passages and go 1's, and once the last is past and both selves are clear of the gate the way on is open, nothing
+  unheld, nothing owed (`thirdGoHoldsBoth`); it leaves by the way on (`room2OverByTheWayOn`, `levelLeft`).
+- MAP34 MODE 6 (Rushed): go 1 straight through both gates; go 2 on C1's plate in time and through C1's stretch,
+  then running for C2's: C2's moment passes unheld (`rushedC2sMomentSaid`: the line for gate 612 with its m:ss;
+  `rushedC2StaysOwed`: no paradox, C2 open for go 1's self, every C2 tic unheld; `rushedC2MarkLitUnheldC1sDimmed`;
+  `rushedWayOnShutToGo2`), then back through the time door on foot; go 3 (`rushedAllKeptAtGo3`,
+  `go3OnC2sPlateInTime`, `go3WayShutWhileOwed`): go 2's self on C1's plate through C1's stretch, the player on C2's
+  through C2's, the way on open after C2's last owed tic, nothing unheld (`rushedTakesTwoMoreGoes`), and out by the
+  way on: room 5 won (`rushedRoom5LeftByTheWayOn`). The old `oneSelfCannotPayBothWhenRushed` is gone.
+
+**Results** (the worktree's full build, `./build.sh`: exit 0, 44 minutes; every run on its package, one at a time;
+counted are the AJARTEST lines that are checks, levelLeft and levelExited among them; none was 0):
+
+- PDOX MODE 3 28 of 28 (levelLeft, levelExited); MODE 4 3 of 3 (ends in the lever paradox, as before); MODE 5 8
+  of 8; MODE 6 2 of 2 (the touch THEN, as before); MODE 7 14 of 14 (levelLeft, levelExited; the gate at least
+  0.92 open for go 1's self); MODE 8 13 of 13 (levelLeft, levelExited).
+- MAP34 MODE 3 101 of 101 (levelLeft at stage 6, levelExited); MODE 4 3 of 3 (ends in the paradox, as before);
+  MODE 5 3 of 3; MODE 6 11 of 11 (room 5 won in go 3; C2 at least 0.83 open for go 1's self); MODE 7 4 of 4 (ends
+  in the paradox THEN, as before).
+- PLATE MODE 3 33 of 33; SHUT MODE 3 21 of 21; THEN MODE 3 17 of 17; MAP32 MODE 3 79 of 79 (levelExited).
+- The maps: `maps/PDOX.wad` and `maps/MAP34.wad` in the new package byte for byte main's (md5 d1d0d861... and
+  168bb3ef...).
+
+**Departures from the brief.** None in the rule. In the tests: PDOX MODE 7's go 2 comes back through the gate on
+credit at once (a second owed passage) so as to be on the far side, away from the plate, at go 1's moment and
+able to reach the time door; its go 3 waits in the box to 0:01 (as MODE 8's go 3) rather than walking out beside
+go 2's self, and then leaves by the way on, so MODE 7 now checks levelLeft. The "pdox unheld" info line is printed
+once per earlier go and gate in a go (the said line once per gate). The red line under a mark shows from its first
+unheld tic, not only once the mark is past.
+
+**Not tested.** Nothing was played by hand; the bar's red line was not looked at in a shot (MAP34's MODE 1 view 13
+was not run). Not covered by a test: an unheld moment of a gate whose plate a later go presses for part of the
+stretch only (the code treats any unheld tic alike); the plate that forgets after a go with unheld moments (they
+are cleared with every other go's state); two earlier goes owing the same gate at the same tic.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 

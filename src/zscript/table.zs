@@ -42,7 +42,9 @@
 // in a fixed order: shutters by tag, then plates by frame), a gold tick at
 // each pull and each key pull, a white cursor at this go's tic. The ui only reads the timetable.
 // In a room of the paradox lab's (pdox.zs), under those rows one row per credit gate: each owed stretch of an
-// earlier go (oFrom, oTo: OwedMarks) is a mark in its gate's colour, dimmed once this go is past it.
+// earlier go (oFrom, oTo: OwedMarks) is a mark in its gate's colour, dimmed once this go is past it if it was held
+// at every tic; a stretch this go left unheld at any tic (it stays owed: pdox.zs) stays lit, with a red line under
+// it (OwedUnheld, OwedDim; 2026-12-02).
 
 class AjarTable play
 {
@@ -236,6 +238,21 @@ extend class AjarTimeHandler
 		timetable.oRows = sorted.Size();
 	}
 
+	// Mark e of the timetable: has this go left any of its tics unheld (pdox.zs, pdxUnTic)? And is it dimmed:
+	// this go past it, every tic of it held? (The bar, and the tests.)
+	clearscope bool OwedUnheld(int e)
+	{
+		if (!timetable || e < 0 || e >= timetable.oFrom.Size()) return false;
+		for (int k = 0; k < pdxUnTic.Size(); k++)
+			if (pdxUnGo[k] == timetable.oSelf[e] && pdxUnGate[k] == timetable.oTag[e] && pdxUnTic[k] >= timetable.oFrom[e] && pdxUnTic[k] < timetable.oTo[e])
+				return true;
+		return false;
+	}
+	clearscope bool OwedDim(int e)
+	{
+		return timetable && e >= 0 && e < timetable.oTo.Size() && ot >= timetable.oTo[e] && !OwedUnheld(e);
+	}
+
 	// Tics until some earlier self begins to hold the shutter of `tag` (0: one holds it now; -1: none will).
 	int HoldIn(int tag)
 	{
@@ -356,13 +373,15 @@ extend class AjarTimeHandler
 			Fill(x0 + W * a / len, y0 + 2 + 4 * timetable.sRow[i], max(W * (b - a) / len, 1), 3, 0x40E060);
 		}
 		// pdox.zs: the owed stretches, in their gates' colours, at least 4 wide; dimmed once this go is past one
+		// held throughout; one left unheld stays lit, a red line under it
 		for (int e = 0; e < timetable.oFrom.Size(); e++)
 		{
 			int a = timetable.oFrom[e], b = min(timetable.oTo[e], len);
 			if (a >= len) continue;
 			double mw = max(W * (b - a) / len, 4);        // (not w: ZScript's names ignore case, w would be W)
-			bool gone = ot >= timetable.oTo[e];
-			Fill(x0 + W * (a + b) / 2 / len - mw / 2, y0 + 1 + 4 * rows + 6 * timetable.oRow[e], mw, 5, timetable.oCol[e], gone ? 0.22 : 1);
+			double mx = x0 + W * (a + b) / 2 / len - mw / 2, my = y0 + 1 + 4 * rows + 6 * timetable.oRow[e];
+			Fill(mx, my, mw, 5, timetable.oCol[e], OwedDim(e) ? 0.22 : 1);
+			if (OwedUnheld(e)) Fill(mx, my + 5, mw, 1, 0xFF3030);
 		}
 		for (int i = 0; i < timetable.pTic.Size(); i++)
 			if (timetable.pTic[i] <= len) Fill(x0 + W * timetable.pTic[i] / len - 1, y0, 2, h, 0xFFC020);
