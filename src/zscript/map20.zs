@@ -19,7 +19,8 @@
 //          46 the inner gate shut; 47, 48 the sluice's bolt in the tunnel, and drawn; 49 the inner gate up;
 //          50..55 the night room's plain brass frames empty with their grates (north, south), BLUE in the
 //          south one (the reservoir into the grate), one leaf in the north one, the way out built (north,
-//          south)
+//          south); 56..60 the coal dock: dry with the float aground, BLUE in 151, the stream with the float under
+//          way, the float at rest under the alcove from the quay, the alcove from the deck
 //   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
@@ -39,6 +40,14 @@
 //          out down the grate; walked through into U), with BLUE in the other no way out, shut it is a wall
 //          and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the way out,
 //          and they stay
+//   MODE=9 (EXTRA=-nomonsters) the coal dock, the float and the stream (PLAN.md, "MAP20: the coal dock, the float
+//          and the stream"), each number against the measure's (MapSpot 3151): the float aground at load; BLUE alone
+//          (Q at its brim, the float still); the three ways not into the alcove (wading at the brim, a run and a run
+//          with strafe from the quay, onto the float from the quay at the brim); the stream west (its crossing time,
+//          the stop 64 short of the end wall, Q held, the deck); from the quay onto the deck and into the alcove
+//          (the secret); the float aground under the alcove, and in by it; down the west notch to 152 with the float
+//          before it, GREEN taken down and carried up; the stream turned round; the ride from the east end; a
+//          player in the float's way (it waits, he is not hurt); GREEN alone grounds it
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -68,6 +77,11 @@ class HighWaterTest : EventHandler
 	const GATE_TAG = 68; const GATE_TID = 9865; const GATE_X = 5568;     // the tunnel's inner gate (map_highwater.GATE)
 	const TR = 28; const TN = 31;   // the reservoir; the night room's grates (an outfall)
 	const PAIR_ANY = 7;             // a brass frame of the night room: any door, a pair home (ajarmap.PAIR_ANY)
+	// the coal dock (map_highwater: TQ, Q_AMBUSH, ALCOVE_TAG, LIGHTER_LO / _HI / _Y, ALCOVE_Z; MapSpot 3151 the
+	// measure's numbers: args[0] Q held by the stream x 100, [1] Q with BLUE alone x 100, [2] and [3] the crossings
+	// west and east in tics, [4] the float's move while GREEN alone drains Q x 100)
+	const TQ = 33; const Q_AMBUSH = -20; const ALCOVE_TAG = 69; const DOCK = 3151;
+	const DOCK_LO = 2536; const DOCK_HI = 3352; const DOCK_Y = 1584; const ALCOVE_Z = 36;
 
 	int tic, checks, fails;
 	int pc, k, opT, lastPc;
@@ -365,6 +379,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 6) Secret(mo);
 		else if (mode == 7) PaneViews(mo);
 		else if (mode == 8) PairWay(mo);
+		else if (mode == 9) Dock(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -391,7 +406,7 @@ class HighWaterTest : EventHandler
 		Check("exitBySecretWayOut", bySecret && e.NextMap ~== level.NextSecretMap,
 			String.Format("last seen at %s; next map %s (secretnext %s, next %s)", PStr(lastPos), e.NextMap, level.NextSecretMap, level.NextMap));
 		Check("copyKeptAtTheBathsLevelEveryTic", maxDev < 1e-9, String.Format("the most it was off: %.9f", maxDev));
-		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 		finished = false;
 		Summary();
 	}
@@ -1407,6 +1422,28 @@ class HighWaterTest : EventHandler
 		case 55:    // ... and through the south end
 			Look(mo, st, 6208, 1388, 270, 0);
 			break;
+		// the coal dock (PLAN.md, "MAP20: the coal dock, the float and the stream")
+		case 56:    // dry, the float aground at the east end, 151 beyond it, from the quay by the gateway
+			Look(mo, st, 3536, 1440, 150, 12);
+			break;
+		case 57:    // ... BLUE in 151: Q at its brim, the float afloat and still, its deck 28 over the quay
+			if (st == 1) HangQuiet(mo, Blue(), 151);
+			if (st == 70) Info("view 57: " .. FloatStr());
+			Look(mo, st, 3536, 1440, 150, 12);
+			break;
+		case 58:    // ... GREEN in 152 too: the stream, Q held, the float under way west, from the quay further west
+			if (st == 1) HangQuiet(mo, Green(), 152);
+			if (st == 70) Info("view 58: " .. FloatStr());
+			Look(mo, st, 3000, 1450, 30, 8);
+			break;
+		case 59:    // the float at rest under the alcove, from the quay (put at its west stop: the crossing takes 12 s)
+			if (st == 1 && Lighter()) { Lighter().SetOrigin((DOCK_LO, DOCK_Y, Lighter().pos.z), false); Lighter().Place(); }
+			if (st == 70) Info("view 59: " .. FloatStr());
+			Look(mo, st, 2690, 1450, 128, -4);
+			break;
+		case 60:    // the alcove from the deck: its soulsphere, rockets and backpack
+			Look(mo, st, DOCK_LO, 1560, 90, -4, Lighter() ? Lighter().Deck() : 18);
+			break;
 		}
 	}
 
@@ -1502,6 +1539,10 @@ class HighWaterTest : EventHandler
 		if (Op() && Due("K_notAt96", 60, TK, 150, false)) Next();
 		if (Op() && Hang(mo, "blueIn133", blue, 133)) Next();
 		if (Op() && Coming("K_soulsOver150", 60, TK, 150, 700)) Next();
+		// Q (the coal dock, 2026-12-02): cacodemons and lost souls over the cut when it first stands at or over -20
+		if (Op() && Due("Q_notYet", 60, TQ, Q_AMBUSH, false)) Next();
+		if (Op() && Hang(mo, "blueIn151", blue, 151)) Next();
+		if (Op() && Coming("Q_firstWater", 60, TQ, Q_AMBUSH, 700)) Next();
 		// each once: every water ambusher has come, and no more are left to come again
 		if (Op())
 		{
@@ -1647,7 +1688,7 @@ class HighWaterTest : EventHandler
 			Check("copyOffTheMap", mk && mk.args[2] && !mk.revealed && hidden > 50, String.Format("%d lines of the copy not drawn", hidden));
 			Check("copyFollowsTheBath", cb && cb.follow == sb && cb.w == sb.w && cb.floorZ == sb.floorZ,
 				cb ? String.Format("copy %.2f (floor %.1f), bath %.2f (floor %.1f)", cb.w, cb.floorZ, sb.w, sb.floorZ) : "no copy basin");
-			Check("oneSecret", level.total_secrets == 1, String.Format("%d", level.total_secrets));
+			Check("twoSecrets", level.total_secrets == 2, String.Format("%d (the copy's passage, the dock's alcove)", level.total_secrets));
 			// the secret way out is built by the player: no line ends the level at load; the secret night room's mouths
 			// are the frames' USE lines, and its lines are not on the automap (not seen)
 			int exits = 0, smouths = 0, mapped = 0;
@@ -1843,7 +1884,7 @@ class HighWaterTest : EventHandler
 		{
 			if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return;
 			Keys();
-			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 			let rm = Marker(true);
 			Check("secretNightRoomOnTheMapOnceEntered", rm && rm.revealed && SecretRoomOnTheMap() > 0, String.Format("%d of its lines drawn", SecretRoomOnTheMap()));
 			Check("inTheSecretNightRoomWithTheLeaf", InSecretNight(mo.pos.xy) && h.carried == tealA,
@@ -2236,6 +2277,264 @@ class HighWaterTest : EventHandler
 			h.UseFrame(F(BRASS_S), mo);
 			Check("noSwapEither", F(BRASS_S).door == tealB && h.carried == green, String.Format("said \"%s\"", h.said));
 			if (h.carried) h.BeltPutBack(h.carried);
+			Next();
+		}
+	}
+
+	// --- MODE=9: the coal dock, the float and the stream (2026-12-02) ------------------------------------------
+	AjarLighter dockFloat;
+	AjarLighter Lighter()
+	{
+		if (!dockFloat) { let it = ThinkerIterator.Create("AjarLighter"); dockFloat = AjarLighter(it.Next()); }
+		return dockFloat;
+	}
+	double DockNum(int i) { let s = Spot(DOCK); return s ? s.args[i] : -9999; }
+	string FloatStr()
+	{
+		let f = Lighter();
+		if (!f) return "no float";
+		return String.Format("the float at %.1f (z %.2f, deck %.2f, %s, stream %.2f, held back %d tics, ridden %d); Q %.2f",
+			f.pos.x, f.pos.z, f.Deck(), f.afloat ? "afloat" : "aground", f.stream, f.blocked, f.riders, W(TQ));
+	}
+	string Who(Actor mo) { return String.Format("player %s", PStr(mo.pos)); }
+	int t0, hp0;
+	double x0;
+	// walks (keys held, the engine's movement) to (x, y), and stops there; checked false if not there by `limit`
+	bool Go(Actor mo, string name, double x, double y, int limit = 210, int key = WALKKEY)
+	{
+		if (Toward(mo, (x, y), key, 0, 8)) { Keys(); mo.vel.xy = (0, 0); return true; }
+		if (opT < limit) return false;
+		Keys();
+		Check(name, false, String.Format("not at (%.0f, %.0f) after %d tics: %s; %s", x, y, opT, Who(mo), FloatStr()));
+		return true;
+	}
+	// waits for the float to come to x (or `limit`), then checks the time since t0 against the measure's
+	bool Crossing(string name, double x, int want, int limit = 35 * 40)
+	{
+		let f = Lighter();
+		if (abs(f.pos.x - x) > 0.01 && opT < limit) return false;
+		int took = tic - t0;
+		Check(name, abs(f.pos.x - x) < 0.01 && abs(took - want) <= max(18, want / 20),
+			String.Format("%d tics (%.1f s), the measure %d (%.1f s); the stop %.0f short of the end wall; %s", took, took / 35.,
+			want, want / 35., x < 2944 ? f.pos.x - f.radius - 2432 : 3456 - f.pos.x - f.radius, FloatStr()));
+		return true;
+	}
+	bool Settled(Actor mo, string name, double z, int wait = 12)
+	{
+		if (opT < wait) return false;
+		Check(name, abs(mo.pos.z - z) < 0.5, String.Format("%s, wanted z %.2f; %s", Who(mo), z, FloatStr()));
+		return true;
+	}
+
+	void Dock(Actor mo)
+	{
+		AjarDoor blue = Blue(), green = Green();
+		let f = Lighter();
+		if (!f) { if (Op()) { Check("dockFloat", false, "no float"); Next(); } return; }
+		if (Op())
+		{
+			let q = B(TQ);
+			Check("floatAgroundAtLoad", abs(f.pos.x - DOCK_HI) < 0.01 && abs(f.pos.y - DOCK_Y) < 0.01 && abs(f.pos.z + 32) < 0.01
+				&& abs(f.Deck() - 12) < 0.01 && !f.afloat && q && !q.Wet() && f.basin == q, FloatStr());
+			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 6, String.Format("%d buoys", wh.buoys.Size()));
+			let al = SectorOf(ALCOVE_TAG);
+			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
+			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == 2,
+				String.Format("floor %.1f, secret %d, %d secrets in the level", alz, al ? (al.flags & Sector.SECF_SECRET) : -1, level.total_secrets));
+			let s1 = Spot(FRONT + 151), s2 = Spot(FRONT + 152);
+			Check("dockFrames", F(151) && F(152) && s1 && s2 && abs(FloorAt(s1.pos.xy) + 32) < 0.01 && abs(FloorAt(s2.pos.xy) + 32) < 0.01
+				&& B(TQ) == wh.BasinAt(s1.pos.xy) && B(TQ) == wh.BasinAt(s2.pos.xy), "");
+			Check("dockNumbers", Spot(DOCK) != null, String.Format("stream %.2f, BLUE alone %.2f, west %d tics, east %d tics, GREEN's drain moves %.2f",
+				DockNum(0) / 100., DockNum(1) / 100., DockNum(2), DockNum(3), DockNum(4) / 100.));
+			Next();
+		}
+		// BLUE alone: Q at its brim, the float still (its deck 28)
+		if (Op() && PoseAt(mo, FRONT + 151)) Next();
+		if (Op() && Hang(mo, "blueIn151", blue, 151)) Next();
+		if (Op() && Rest("Q_blueAlone", TQ, DockNum(1) / 100., 1400, 0.1)) Next();
+		if (Op())
+		{
+			Check("floatStillWithBlueAlone", abs(f.pos.x - DOCK_HI) < 0.01 && f.afloat && abs(f.Deck() - 28) < 0.1, FloatStr());
+			Next();
+		}
+		if (Op() && Go(mo, "outByTheEastNotch", 3424, 1500)) Next();
+		if (Op() && Go(mo, "outByTheEastNotch", 3424, 1440)) Next();
+		if (Op() && Settled(mo, "onTheQuayFromTheEastNotch", 0)) Next();
+		// the three ways not into the alcove, and not onto the float at the brim
+		if (Op()) { PoseF(mo, DOCK_HI, 1490, 90); Next(); }
+		if (Op())
+		{
+			Keys(WALKKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("noOntoTheFloatAtTheBrim", mo.pos.z < 1 && mo.pos.y < 1536, Who(mo) .. "; " .. FloatStr());
+			Next();
+		}
+		if (Op()) { PoseF(mo, DOCK_LO, DOCK_Y, 90); Next(); }
+		if (Op())
+		{
+			Keys(WALKKEY, BT_JUMP);
+			if (opT < 105) return;
+			Keys();
+			Check("noWadingIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, String.Format("%s, waterlevel %d", Who(mo), mo.waterlevel));
+			Next();
+		}
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1500)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1440)) Next();
+		if (Op() && Settled(mo, "onTheQuayFromTheWestNotch", 0)) Next();
+		if (Op()) { PoseF(mo, DOCK_LO, 1424, 90); Next(); }
+		if (Op())
+		{
+			Keys(RUNKEY);
+			if (opT < 70) return;
+			Keys();
+			Check("noRunIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, Who(mo));
+			Next();
+		}
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1500)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1440)) Next();
+		// a run with strafe (forward 0x32, side 0x28: 38.66 degrees right of facing), from further east, across the
+		// quay at the alcove's mouth
+		if (Op()) { PoseF(mo, 2856, 1424, 140.9 + 38.66); Next(); }
+		if (Op())
+		{
+			Keys(RUNKEY);
+			side = 0x2800;
+			if (opT < 70) return;
+			Keys();
+			Check("noRunStrafeIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, Who(mo));
+			Next();
+		}
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1500)) Next();
+		if (Op() && Go(mo, "outByTheWestNotch", 2464, 1440)) Next();
+		// the stream west: GREEN in 152
+		if (Op() && Hang(mo, "greenIn152", green, 152)) { t0 = tic; Next(); }
+		if (Op() && Crossing("streamWest_crossing", DOCK_LO, DockNum(2))) Next();
+		if (Op() && Rest("Q_streamHeld", TQ, DockNum(0) / 100., 1400, 0.1)) Next();
+		if (Op())
+		{
+			Check("streamWest_deck", abs(f.pos.x - DOCK_LO) < 0.01 && f.afloat && abs(f.Deck() - (DockNum(0) / 100. + 36)) < 0.1, FloatStr());
+			Next();
+		}
+		// from the quay onto the deck and into the alcove
+		if (Op() && Go(mo, "toTheQuayByTheAlcove", DOCK_LO, 1480)) Next();
+		if (Op() && Go(mo, "ontoTheDeck", DOCK_LO, DOCK_Y, 140)) Next();
+		if (Op() && Settled(mo, "onTheDeck", f.Deck())) Next();
+		if (Op() && Go(mo, "intoTheAlcove", DOCK_LO, 1700, 140)) Next();
+		if (Op())
+		{
+			if (opT < 12) return;
+			Check("inTheAlcove", abs(mo.pos.z - ALCOVE_Z) < 0.5 && mo.pos.y > 1632 && level.found_secrets == 1 && level.total_secrets == 2,
+				String.Format("%s; secrets %d of %d", Who(mo), level.found_secrets, level.total_secrets));
+			Next();
+		}
+		if (Op() && Go(mo, "backOntoTheDeck", DOCK_LO, DOCK_Y, 140)) Next();
+		if (Op() && Go(mo, "backOntoTheQuay", DOCK_LO, 1460, 140)) Next();
+		if (Op() && Settled(mo, "backOnTheQuay", 0)) Next();
+		// the float aground under the alcove (BLUE out: GREEN alone drains Q), and in by it
+		if (Op() && TakeDown(mo, "blueOutOf151", blue)) Next();
+		if (Op())
+		{
+			if ((f.afloat || B(TQ).Wet()) && opT < 700) return;
+			Check("groundedUnderTheAlcove", !f.afloat && abs(f.pos.x - DOCK_LO) < 0.01 && abs(f.Deck() - 12) < 0.01, FloatStr());
+			Next();
+		}
+		if (Op() && Go(mo, "ontoTheGroundedFloat", DOCK_LO, DOCK_Y, 140)) Next();
+		if (Op() && Settled(mo, "onTheGroundedFloat", 12)) Next();
+		if (Op() && Go(mo, "intoTheAlcoveFromTheGroundedFloat", DOCK_LO, 1700, 140)) Next();
+		if (Op() && Settled(mo, "inTheAlcoveFromTheGroundedFloat", ALCOVE_Z)) Next();
+		if (Op() && Go(mo, "backOntoTheDeck", DOCK_LO, DOCK_Y, 140)) Next();
+		if (Op() && Go(mo, "backOntoTheQuay", DOCK_LO, 1460, 140)) Next();
+		// down the west notch to 152, the float before it: GREEN taken down and carried up
+		if (Op() && Go(mo, "toTheWestNotch", 2464, 1460)) Next();
+		if (Op() && Go(mo, "downTheWestNotch", 2464, 1520)) Next();
+		if (Op() && Go(mo, "to152", 2466, DOCK_Y)) Next();
+		if (Op())
+		{
+			if (opT < 12) return;
+			let s = Spot(FRONT + 152);
+			Check("at152OnFoot", s && (mo.pos.xy - s.pos.xy).Length() < 16 && abs(mo.pos.z + 32) < 0.5 && abs(f.pos.x - DOCK_LO) < 0.01,
+				Who(mo) .. "; " .. FloatStr());
+			Next();
+		}
+		if (Op() && TakeDown(mo, "greenOutOf152", green, true)) Next();
+		if (Op() && Go(mo, "upTheWestNotch", 2464, 1500)) Next();
+		if (Op() && Go(mo, "upTheWestNotch", 2464, 1440)) Next();
+		if (Op())
+		{
+			if (opT < 12) return;
+			Check("upWithGreen", abs(mo.pos.z) < 0.5 && h.carried == green, Who(mo) .. "; carrying " .. Carrying());
+			if (h.carried) h.BeltPutBack(h.carried);
+			Next();
+		}
+		// the stream turned round: BLUE in 152, GREEN in 151
+		if (Op() && Hang(mo, "blueIn152", blue, 152)) Next();
+		if (Op() && Rest("Q_blueAlone152", TQ, DockNum(1) / 100., 1400, 0.1)) Next();
+		if (Op())
+		{
+			Check("floatStillWithBlueAlone152", abs(f.pos.x - DOCK_LO) < 0.01 && f.afloat && abs(f.Deck() - 28) < 0.1, FloatStr());
+			Next();
+		}
+		if (Op() && Hang(mo, "greenIn151", green, 151)) { t0 = tic; Next(); }
+		if (Op() && Crossing("streamEast_crossing", DOCK_HI, DockNum(3))) Next();
+		// the ride from the east end: onto the deck there, the stream turned west again, ridden to the alcove
+		if (Op() && Go(mo, "alongTheQuay", DOCK_HI, 1460, 420)) Next();
+		if (Op() && Go(mo, "ontoTheDeckEast", DOCK_HI, DOCK_Y, 140)) Next();
+		if (Op() && Settled(mo, "onTheDeckEast", f.Deck())) Next();
+		if (Op() && Hang(mo, "rideBlueIn151", blue, 151)) Next();
+		if (Op() && Hang(mo, "rideGreenIn152", green, 152)) { x0 = mo.pos.x; t0 = tic; Next(); }
+		if (Op())
+		{
+			if (abs(f.pos.x - DOCK_LO) > 0.01 && opT < 35 * 40) return;
+			Check("rideWest", abs(f.pos.x - DOCK_LO) < 0.01 && abs(mo.pos.x - f.pos.x) < 24 && abs(mo.pos.y - f.pos.y) < 24 && abs(mo.pos.z - f.Deck()) < 0.5
+				&& x0 - mo.pos.x > 780, String.Format("rode %.1f in %.1f s; %s; %s", x0 - mo.pos.x, (tic - t0) / 35., Who(mo), FloatStr()));
+			Next();
+		}
+		if (Op() && Go(mo, "intoTheAlcoveAfterTheRide", DOCK_LO, 1700, 140)) Next();
+		if (Op() && Settled(mo, "inTheAlcoveAfterTheRide", ALCOVE_Z)) Next();
+		if (Op() && Go(mo, "backOntoTheDeck", DOCK_LO, DOCK_Y, 140)) Next();
+		if (Op() && Go(mo, "backOntoTheQuay", DOCK_LO, 1460, 140)) Next();
+		// a player in the float's way, standing in the cut (not god now): it waits short of him, he is not hurt
+		if (Op())
+		{
+			PoseF(mo, 3000, DOCK_Y, 180);
+			mo.player.cheats &= ~CF_GODMODE;
+			hp0 = mo.health;
+			Next();
+		}
+		if (Op() && Hang(mo, "wayBlueIn152", blue, 152)) Next();
+		if (Op() && Hang(mo, "wayGreenIn151", green, 151)) { x0 = f.pos.x; Next(); }
+		if (Op())
+		{
+			if (!(f.blocked > 70) && opT < 35 * 25) return;
+			Check("aPlayerInTheWayStopsIt", f.pos.x > x0 + 100 && f.pos.x + f.radius <= mo.pos.x - mo.radius + 0.5 && mo.health == hp0
+				&& abs(mo.pos.x - 3000) < 2 && abs(mo.pos.y - DOCK_Y) < 2, String.Format("health %d (was %d); %s; %s", mo.health, hp0, Who(mo), FloatStr()));
+			mo.player.cheats |= CF_GODMODE;
+			Next();
+		}
+		if (Op() && Go(mo, "outOfTheWay", 3424, DOCK_Y, 280)) Next();
+		if (Op() && Go(mo, "upTheEastNotch", 3424, 1500)) Next();
+		if (Op() && Go(mo, "upTheEastNotch", 3424, 1440)) Next();
+		if (Op())
+		{
+			if (abs(f.pos.x - DOCK_HI) > 0.01 && opT < 35 * 20) return;
+			Check("onOnceTheWayIsClear", abs(f.pos.x - DOCK_HI) < 0.01 && abs(mo.pos.z) < 0.5, Who(mo) .. "; " .. FloatStr());
+			Next();
+		}
+		// GREEN alone, from Q at its brim with the float at the east end: it moves a little west and grounds
+		if (Op() && TakeDown(mo, "greenOutOf151", green)) Next();
+		if (Op() && Rest("Q_blueAlone152again", TQ, DockNum(1) / 100., 1400, 0.1)) Next();
+		if (Op() && TakeDown(mo, "blueOutOf152", blue)) Next();
+		if (Op() && Hang(mo, "greenAloneIn152", green, 152)) { x0 = f.pos.x; Next(); }
+		if (Op())
+		{
+			if ((f.afloat || B(TQ).Wet() || opT < 35) && opT < 700) return;
+			double moved = x0 - f.pos.x;
+			Check("greenAloneGrounds", abs(moved - DockNum(4) / 100.) < 2 && !f.afloat && abs(f.pos.z + 32) < 0.01 && abs(f.Deck() - 12) < 0.01,
+				String.Format("moved %.2f west, the measure %.2f; %s", moved, DockNum(4) / 100., FloatStr()));
 			Next();
 		}
 	}
