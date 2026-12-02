@@ -32406,7 +32406,7 @@ over J1's room's two openings (to the landing, to the corridor on to S) the face
 from the wall above (upper-unpegged). The recesses of frames and far sides, the red door's track (DOORTRAK) and its
 face (DOORRED2), and the waves' waiting room (never seen) are untouched in every look.
 
-Board: (published by the session)
+Board: https://claude.ai/artifact/J4aR86asb293ZCQfmH4NxP (a copy of its folder and the four contact sheets: `~/data-rescue-2026-12-02/board26/`)
 
 **The switch** `AJAR_LOOK26`: `0` the level as it is (byte for byte); `1`, `2`, `3` that look in every group; unset
 or `mix` the table `MIX` in `tools/look26.py` (group -> look 0 to 3), **0 for every group** until Vadim picks, so the
