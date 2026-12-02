@@ -4,10 +4,11 @@
 // tools/smoke.sh, n:
 //  1  views for screenshots (tools/smoke_FOUND_1.cfg shoots in the middle of each,
 //     about 55 + 80 n): A NOW with D found in F; F NOW with its old door after D
-//     is hung THEN; A THEN with D hung; X NOW (P and the seized lever); X NOW from
-//     the lever turned round (the shut gate through the window); from B THEN through
-//     the window at the lever; at the lever THEN turned round, the gate before the
-//     throw, moving, and open; B NOW, the gate open.
+//     is hung THEN; A THEN with D hung; X NOW (P, the seized lever, the window); at
+//     the seized lever NOW as one uses it (the lever and, through the window, the
+//     shut gate); B THEN towards the window; at the lever THEN as one uses it, the
+//     gate before the throw, moving, and open; at the seized lever NOW after the
+//     throw (the gate as the past left it: open); B NOW, the gate open.
 //  3  the walk, order one. Go 1: through D at F NOW into X, tries the seized lever,
 //     on P a long while (S open), out by X's time door. Go 2: waits until the earlier
 //     self has gone through D; takes D (R1's line), carries it through the clocked
@@ -40,12 +41,14 @@
 // (the engine's CheckUse). THEN is NOW + (0, 4096). A 0..512 by 0..512; F (102, 122
 // THEN) in A's west wall at y 384..448; the clocked doorway (101, 121) in its east
 // wall at y 192..256; S x 224..288 at y 512..528; B y 528..1040, W (the gate, cause 33,
-// sector tag 622) at x 224..288, y 1040..1056; X 528..784 by 528..1040, its mouth (D's
-// far side) in its south wall at x 624..688, P at (600, 900), the window in the wall x
-// 512..528 at y 768..1024, the lever at the south end of X's east wall, y 608..672
-// (stand at (736, 640) facing east; NOW the seized lever, thing 6033), X's time door
-// at the north end of its east wall, y 960..1024; the box west of A (its door at x
-// -208, y 224..288).
+// sector tag 622) in its west wall at x -16..0, y 768..896, straight across from the
+// window, the way on behind it west, north and east (x -144..-16, then y 1056..1184)
+// to the exit; X 528..784 by 528..1040, its mouth (D's far side) in its south wall at
+// x 624..688, P at (600, 900), the window in the wall x 512..528 at y 768..896, the
+// lever right beside it on X's face, y 704..768 (stand at (568, 784), facing 211, the
+// lever's north end; NOW the seized lever, thing 6033), X's time door at the north
+// end of its east wall, y 960..1024; time door 3 in B's west wall at y 592..656; the
+// box west of A (its door at x -208, y 224..288).
 
 class FoundTest : EventHandler
 {
@@ -66,7 +69,8 @@ class FoundTest : EventHandler
 	double holdA;
 	int legKey, legNow, legAt;
 	int pdxSeen, pdxAt;
-	bool summed, said2, wasOut;
+	bool summed, said2, wasOut, leaving;
+	int outLeg;
 	// what was seen along the way
 	int inX1, onP1, onP2, takeOt, hangOt, throwOt, oldAt1, offAt, shutAt, maxY, startOt;
 	bool shutBefore, carriedNow, carriedThen, noWall, anewDone, wShutSeen;
@@ -93,7 +97,8 @@ class FoundTest : EventHandler
 	bool InX(Actor a) { return a && a.pos.x > 520 && a.pos.y - (InThen(a) ? OFF : 0) > 456; }
 
 	// the gate W: how open (its ceiling over its floor), NOW or THEN
-	double GateH(bool atThen) { double y = 1048 + (atThen ? OFF : 0); return CZ(256, y) - FZ(256, y); }
+	const USEANG = 211;         // the way one faces to use the lever from its stand (568, 784): the gate in the same look
+	double GateH(bool atThen) { double y = 832 + (atThen ? OFF : 0); return CZ(-8, y) - FZ(-8, y); }
 	bool GateOpen(bool atThen) { return GateH(atThen) >= 127; }
 	bool GateShut(bool atThen) { return GateH(atThen) <= 1; }
 	string GateState() { return String.Format("cause %d, W NOW %d THEN %d", wc ? wc.setting : -1, GateH(false), GateH(true)); }
@@ -320,6 +325,15 @@ class FoundTest : EventHandler
 	}
 
 	// --- legs used by several modes ------------------------------------------------------------------
+	// out through W (open) by the way behind it: west, north, east, and north into the lab's exit
+	void OutByW(Actor mo)
+	{
+		Vector2 q = (256, 1300);
+		if (outLeg == 0) q = (-80, 832);
+		else if (outLeg == 1) q = (-80, 1120);
+		else if (outLeg == 2) q = (256, 1120);
+		if (To(mo, q) && outLeg < 3) outLeg++;
+	}
 	// through F (D or its old door) into X, at the player's time; true once there
 	bool IntoX(Actor mo) { if (InX(mo)) { Stand(mo); return true; } To(mo, (-60, 416 + (InThen(mo) ? OFF : 0))); return false; }
 	// out of X by D's mouth into A (by F), at the player's time; true once there
@@ -342,11 +356,11 @@ class FoundTest : EventHandler
 		int o = th.ot;
 		if (Leg(0, key) && o >= wait && To(mo, (40, 416))) Next();
 		if (Leg(1, key) && IntoX(mo)) { inX1 = o; Info(String.Format("go 1 into X at ot %d", o)); Next(); }
-		if (Leg(2, key) && (!seized || To(mo, (736, 640))))
+		if (Leg(2, key) && (!seized || To(mo, (568, 784))))
 		{
 			if (seized)
 			{
-				mo.angle = 0;
+				mo.angle = USEANG;
 				PressUse(mo);
 			}
 			Next();
@@ -440,11 +454,11 @@ class FoundTest : EventHandler
 			}
 			// through D THEN into X THEN, to the lever
 			if (Leg(9, key) && IntoX(mo)) { Check("intoXThenByD", InThen(mo) && InX(mo) && D().frame == FThen() && !th.paradox); Next(); }
-			Leg2(mo, 10, key, (736, OFF + 640));
+			Leg2(mo, 10, key, (568, OFF + 784));
 			if (Leg(11, key))
 			{
 				Check("wShutUntilTheThrow", shutBefore && GateShut(false) && GateShut(true) && !wc.setting, GateState());
-				mo.angle = 0;
+				mo.angle = USEANG;
 				PressUse(mo);
 				throwOt = o;
 				Next();
@@ -495,21 +509,21 @@ class FoundTest : EventHandler
 				Next();
 			}
 			Leg2(mo, 25, key, (256, 700));
-			Leg2(mo, 26, key, (256, 990));
+			Leg2(mo, 26, key, (40, 832));
 			if (Leg(27, key) && Since() == 5)
 			{
 				Check("wayOpenByTheLever", GateOpen(false) && wc.setting == 1 && fd.Kept() && !th.paradox && !fd.walls, GateState());
 				Check("hungThenSteady", steadyTics >= AjarFoundDoor.CYCLE && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
 				Next();
 			}
-			if (Leg(28, key)) To(mo, (256, 1400));
+			if (Leg(28, key)) leaving = true;
 		}
-		if (!th.goes && t > 50 && !said2 && mo.pos.y > 1090)
+		if (leaving) OutByW(mo);
+		if (!th.goes && t > 50 && !said2 && mo.pos.x < -20)
 		{
 			said2 = true;
 			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && wc.setting == 1 && GateOpen(false) && !th.paradox && GoNum() == 0 && !fd.walls);
 		}
-		if (said2) mo.vel.xy = (0, 8);
 	}
 
 	// ======================================================================================
@@ -537,8 +551,8 @@ class FoundTest : EventHandler
 				Next();
 			}
 			if (Leg(8, key) && IntoX(mo)) { inX1 = o; Next(); }
-			Leg2(mo, 9, key, (736, OFF + 640));
-			if (Leg(10, key)) { mo.angle = 0; PressUse(mo); throwOt = o; Next(); }
+			Leg2(mo, 9, key, (568, OFF + 784));
+			if (Leg(10, key)) { mo.angle = USEANG; PressUse(mo); throwOt = o; Next(); }
 			if (Leg(11, key) && Since() == 2)
 			{
 				Check("go1ThrowsTheLever", wc.setting == 1 && GateOpen(false) && InThen(mo), GateState());
@@ -603,20 +617,20 @@ class FoundTest : EventHandler
 				Next();
 			}
 			Leg2(mo, 3, key, (256, 700));
-			Leg2(mo, 4, key, (256, 990));
+			Leg2(mo, 4, key, (40, 832));
 			if (Leg(5, key) && Since() == 5)
 			{
 				Check("wayOpenByGo1sSelf", GateOpen(false) && wc.setting == 1 && fd.Kept() && !th.paradox && !fd.walls && th.pdxDone >= 1, GateState());
 				Next();
 			}
-			if (Leg(6, key)) To(mo, (256, 1400));
+			if (Leg(6, key)) leaving = true;
 		}
-		if (!th.goes && t > 50 && !said2 && mo.pos.y > 1090)
+		if (leaving) OutByW(mo);
+		if (!th.goes && t > 50 && !said2 && mo.pos.x < -20)
 		{
 			said2 = true;
 			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && wc.setting == 1 && !th.paradox && !fd.walls);
 		}
-		if (said2) mo.vel.xy = (0, 8);
 	}
 
 	// ======================================================================================
@@ -691,20 +705,20 @@ class FoundTest : EventHandler
 		if (Leg(12, key)) { mo.angle = 180; PressUse(mo); Next(); }
 		if (Leg(13, key) && Since() == 2) { Check("hungThenAlone", HungThen()); Next(); }
 		if (Leg(14, key) && IntoX(mo)) Next();
-		Leg2(mo, 15, key, (736, OFF + 640));
-		if (Leg(16, key)) { mo.angle = 0; PressUse(mo); Next(); }
+		Leg2(mo, 15, key, (568, OFF + 784));
+		if (Leg(16, key)) { mo.angle = USEANG; PressUse(mo); Next(); }
 		if (Leg(17, key) && Since() == 2)
 		{
 			Check("leverOpensW", wc.setting == 1 && GateOpen(false) && GateH(true) > 0 && GateH(true) < 64, GateState());
 			Next();
 		}
-		if (Leg(18, key) && Since() == 70) { Check("wThenOpen", GateOpen(true)); mo.angle = 0; PressUse(mo); Next(); }
+		if (Leg(18, key) && Since() == 70) { Check("wThenOpen", GateOpen(true)); mo.angle = USEANG; PressUse(mo); Next(); }
 		if (Leg(19, key) && Since() == 2)
 		{
 			Check("leverThrownTwiceWShutAgain", !wc.setting && GateShut(false) && GateH(true) > 64 && GateH(true) < 128 && SeizedTex() == "AJ34RU", GateState());
 			Next();
 		}
-		if (Leg(20, key) && Since() == 70) { Check("wThenShutAgain", GateShut(true) && GateShut(false)); mo.angle = 0; PressUse(mo); Next(); }
+		if (Leg(20, key) && Since() == 70) { Check("wThenShutAgain", GateShut(true) && GateShut(false)); mo.angle = USEANG; PressUse(mo); Next(); }
 		if (Leg(21, key) && Since() == 70) { Check("thrownAThirdTimeOpen", wc.setting == 1 && GateOpen(false) && GateOpen(true), GateState()); Next(); }
 		if (Leg(22, key) && OutOfX(mo)) Next();
 		Leg2(mo, 23, key, (40, OFF + 416));
@@ -770,7 +784,7 @@ class FoundTest : EventHandler
 			Leg2(mo, 1, key, (256, 470));
 			if (Leg(2, key)) { Check("sHeldBySelf", s.IsOpen() && p.pressed); Next(); }
 			Leg2(mo, 3, key, (256, 700));
-			Leg2(mo, 4, key, (256, 990));
+			Leg2(mo, 4, key, (40, 832));
 			if (Leg(5, key) && Since() == 5)
 			{
 				Check("wShutLeverNotThrownSHeld", GateShut(false) && !wc.setting && s.IsOpen() && p.pressed && !fd.Kept() && Said().IndexOf("found hanging") < 0,
@@ -779,10 +793,10 @@ class FoundTest : EventHandler
 			}
 			if (Leg(6, key))
 			{
-				mo.vel.xy = (0, FOOT);
+				mo.vel.xy = (-FOOT, 0);
 				if (Since() == 30)
 				{
-					Check("wHoldsTheBodyBack", mo.pos.y < 1040 && GateShut(false) && !th.paradox && !fd.walls && D().frame == FNow(), String.Format("y %d", mo.pos.y));
+					Check("wHoldsTheBodyBack", mo.pos.x > 0 && GateShut(false) && !th.paradox && !fd.walls && D().frame == FNow(), String.Format("x %d", mo.pos.x));
 					Sum();
 					Next();
 				}
@@ -864,20 +878,21 @@ class FoundTest : EventHandler
 		}
 		View(mo, t, 1, 220, 300, 152, "F NOW after D is hung THEN: its old door");
 		View(mo, t, 2, 220, OFF + 300, 152, "A THEN: D hung in F");
-		View(mo, t, 3, 600, 1010, 285, "X NOW: P near, the seized lever at the far end of the east wall (left), the window right");
-		View(mo, t, 4, 736, 640, 140, "X NOW from the seized lever turned round: the shut gate through the window");
-		View(mo, t, 5, 380, OFF + 960, -38, "B THEN: through the window, X THEN and the lever at the far end of its east wall");
-		View(mo, t, 6, 736, OFF + 640, 140, "at the lever THEN turned round: the gate through the window, before the throw");
+		View(mo, t, 3, 640, 1010, 250, "X NOW: P near, the window right, the seized lever beside it");
+		View(mo, t, 4, 568, 784, USEANG, "at the seized lever NOW as one uses it: the lever, and the shut gate through the window");
+		View(mo, t, 5, 300, OFF + 700, 30, "B THEN towards the window: X THEN beyond the bars");
+		View(mo, t, 6, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the lever and the gate, before the throw");
 		if (t == 20 + 80 * 7)
 		{
-			// the throw, by a real USE at the lever (then the camera turns back to the gate)
-			Go(mo, 736, OFF + 640, 0);
+			// the throw, by a real USE at the lever, facing as at it
+			Go(mo, 568, OFF + 784, USEANG);
 			PressUse(mo);
 			Info(String.Format("thrown: %s", GateState()));
 		}
-		View(mo, t, 7, 736, OFF + 640, 140, "at the lever THEN turned round: the gate moving (about 35 tics after the throw)");
-		View(mo, t, 8, 736, OFF + 640, 140, "at the lever THEN turned round: the gate open");
-		View(mo, t, 9, 256, 600, 90, "B NOW after the throw: W open at the far end");
-		if (t == 20 + 80 * 9 + 50) Sum();
+		View(mo, t, 7, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the gate moving (about 35 tics after the throw)");
+		View(mo, t, 8, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the gate open");
+		View(mo, t, 9, 568, 784, USEANG, "at the seized lever NOW after the throw: the gate as the past left it, open");
+		View(mo, t, 10, 300, 832, 180, "B NOW after the throw: W open in the west wall, bright");
+		if (t == 20 + 80 * 10 + 50) Sum();
 	}
 }

@@ -75,12 +75,14 @@
 // C2's (2744, 4880), the way on (613) at y 4976..4992, x 2592..2656; behind it the
 // passage (x 2560..2688 north to 5120, east to 2992, south to 4672, east to 3840,
 // north to the drop at y 4928). Room 6 (floor -256): the found door lab's room at
-// (3520, 4928): A y 4928..5440, B to 5968, W at y 5968..5984, x 3744..3808 (a gate of
-// cause 33, tag 632), X x 4048..4304, y 5456..5968 east of B (its mouth in its south
-// wall at x 4144..4208, P at (4120, 5828), the window x 4032..4048, y 5696..5952, the
-// lever at the south end of its east wall, y 5536..5600: stand at (4256, 5568) facing
-// east; NOW the seized lever, thing 6033; its time door at the north end of its east
-// wall, y 5888..5952), F (105) in
+// (3520, 4928): A y 4928..5440, B to 5968, W in B's west wall at x 3504..3520, y
+// 5696..5824 (a gate of cause 33, tag 632), straight across from the window; behind
+// it the passage west, north and east (PASS7) to the fight; X x 4048..4304, y
+// 5456..5968 east of B (its mouth in its south wall at x 4144..4208, P at (4120, 5828),
+// the window x 4032..4048, y 5696..5824, the lever right beside it on X's face, y
+// 5632..5696: stand at (4088, 5712) facing 211; NOW the seized lever, thing 6033; its
+// time door at the north end of its east wall, y 5888..5952), time door 3 in B's west
+// wall at y 5520..5584, F (105) in
 // A's west wall at y 5312..5376, the clocked doorway (104) in A's east wall at y
 // 5120..5184, S (631).
 // Behind W the passage north to 6112 and east to the fight (floor -320; Fight()'s
@@ -672,17 +674,19 @@ class Map34Test : EventHandler
 		}
 		if (r == 6 && stage == 2) stage = 4;
 		if (r == 6) Walk6(mo, t);
-		if (!th.goes && stage == 4 && !left6 && mo.pos.x > X6 && mo.pos.y > Y6 + 1090)
+		if (!th.goes && stage == 4 && !left6 && mo.pos.x < X6 && mo.pos.y > Y6 + 700 && mo.pos.y < Y6 + 1000)
 		{
 			left6 = true;
 			stage = 3;
 			Check("room6LeftByW", th.won.Find(6) < th.won.Size() && cz6.setting == 1 && Gate6Open(false) && !th.paradox && !fd.walls);
 		}
-		// behind room 6's way on: north and east to the drop into the fight's approach A
+		// behind room 6's way on: west, north and east to the drop into the fight's approach A
 		if (stage == 3)
 		{
-			Leg2(mo, 0, 110, (3776, 6048));
-			if (Leg(1, 110) && To(mo, (5400, 6048))) { stage = 5; fightAt = t; }
+			Leg2(mo, 0, 111, P6(-80, 832));
+			Leg2(mo, 1, 111, (X6 - 80, 6048));
+			Leg2(mo, 2, 111, (3776, 6048));
+			if (Leg(3, 111) && To(mo, (5400, 6048))) { stage = 5; fightAt = t; }
 		}
 		if (stage >= 5) Fight(mo, t);
 	}
@@ -962,7 +966,8 @@ class Map34Test : EventHandler
 	// in X (or its mouth's recess, or its time door's), at either time
 	bool InX(Actor a) { return a && a.pos.x > X6 + 520 && a.pos.y - (InThen(a) ? OFF : 0) > Y6 + 456; }
 	// the gate W: how open (its ceiling over its floor), NOW or THEN
-	double Gate6H(bool atThen) { Vector2 g = atThen ? T6(256, 1048) : P6(256, 1048); return CZ(g.x, g.y) - FZ(g.x, g.y); }
+	const USEANG6 = 211;        // the way one faces to use the lever from its stand P6(568, 784): the gate in the same look
+	double Gate6H(bool atThen) { Vector2 g = atThen ? T6(-8, 832) : P6(-8, 832); return CZ(g.x, g.y) - FZ(g.x, g.y); }
 	bool Gate6Open(bool atThen) { return Gate6H(atThen) >= 127; }
 	bool Gate6Shut(bool atThen) { return Gate6H(atThen) <= 1; }
 	string Gate6() { return String.Format("cause %d, W NOW %d THEN %d", cz6 ? cz6.setting : -1, Gate6H(false), Gate6H(true)); }
@@ -1060,9 +1065,9 @@ class Map34Test : EventHandler
 		int o = th.ot;
 		if (Leg(0, key) && o >= wait && To(mo, P6(40, 416))) Next();
 		if (Leg(1, key) && IntoX(mo)) { inX1 = o; Info(String.Format("room 6 go 1 into X at ot %d", o)); Next(); }
-		if (Leg(2, key) && (!seized || To(mo, P6(736, 640))))
+		if (Leg(2, key) && (!seized || To(mo, P6(568, 784))))
 		{
-			if (seized) { mo.angle = 0; PressUse(mo); }
+			if (seized) { mo.angle = USEANG6; PressUse(mo); }
 			Next();
 		}
 		if (Leg(3, key) && (!seized || Since() == 2))
@@ -1156,11 +1161,11 @@ class Map34Test : EventHandler
 			}
 			// through D THEN into X THEN, to the lever: thrown, again (W shut again), and a third time
 			if (Leg(9, key) && IntoX(mo)) { Check("r6intoXThenByD", InThen(mo) && InX(mo) && D6().frame == FThen() && !th.paradox); Next(); }
-			Leg2(mo, 10, key, T6(736, 640));
+			Leg2(mo, 10, key, T6(568, 784));
 			if (Leg(11, key))
 			{
 				Check("r6wShutUntilTheThrow", shut6Before && Gate6Shut(false) && Gate6Shut(true) && !cz6.setting, Gate6());
-				mo.angle = 0;
+				mo.angle = USEANG6;
 				PressUse(mo);
 				Next();
 			}
@@ -1171,13 +1176,13 @@ class Map34Test : EventHandler
 					&& SaidStarts("The lever is thrown at "), String.Format("%s; said \"%s\"; the seized lever %s", Gate6(), Said(), SeizedTex(SEIZED6)));
 				Next();
 			}
-			if (Leg(13, key) && Since() == 70) { Check("r6gateThenOpenAfterItsTravel", Gate6Open(true) && Gate6Open(false), Gate6()); mo.angle = 0; PressUse(mo); Next(); }
+			if (Leg(13, key) && Since() == 70) { Check("r6gateThenOpenAfterItsTravel", Gate6Open(true) && Gate6Open(false), Gate6()); mo.angle = USEANG6; PressUse(mo); Next(); }
 			if (Leg(14, key) && Since() == 2)
 			{
 				Check("r6leverThrownTwiceWShutAgain", !cz6.setting && Gate6Shut(false) && Gate6H(true) > 64 && SeizedTex(SEIZED6) == "AJ34RU", Gate6());
 				Next();
 			}
-			if (Leg(15, key) && Since() == 70) { mo.angle = 0; PressUse(mo); Next(); }
+			if (Leg(15, key) && Since() == 70) { mo.angle = USEANG6; PressUse(mo); Next(); }
 			if (Leg(16, key) && Since() == 70) { Check("r6thrownAThirdTimeOpen", cz6.setting == 1 && Gate6Open(false) && Gate6Open(true), Gate6()); Next(); }
 			if (Leg(17, key) && OutOfX(mo)) Next();
 			Leg2(mo, 18, key, T6(40, 416));
@@ -1211,14 +1216,14 @@ class Map34Test : EventHandler
 				Next();
 			}
 			Leg2(mo, 28, key, P6(256, 700));
-			Leg2(mo, 29, key, P6(256, 990));
+			Leg2(mo, 29, key, P6(40, 832));
 			if (Leg(30, key) && Since() == 5)
 			{
 				Check("r6wayOpenByTheLever", Gate6Open(false) && cz6.setting == 1 && fd.Kept() && !th.paradox && !fd.walls, Gate6());
 				Check("r6hungThenSteady", steadyTics >= AjarFoundDoor.CYCLE && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
 				Next();
 			}
-			if (Leg(31, key)) To(mo, P6(256, 1400));
+			if (Leg(31, key)) To(mo, P6(-80, 832));      // through W: out of the room (Walkthrough goes on)
 		}
 	}
 

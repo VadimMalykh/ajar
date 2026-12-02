@@ -368,16 +368,20 @@ X6, Y6, Z6 = 3520, 4928, Z5 - 64
 CLOCK6, F6, S6, W6 = 104, 105, 631, 632            # the fixed clocked doorway (124 THEN), F (125), S's and W's tags
 CAUSE6, SEIZED6 = 33, 6033                          # W's cause (its lever in X THEN) and its seized lever's thing NOW
 ZF = Z6 - 64                                        # the fight's floor (-320): A is come into by a drop of 64
-PASS7 = [(X6 + 192, Y6 + 1056, X6 + 320, Y6 + 1184), (X6 + 320, Y6 + 1056, 5280, Y6 + 1184)]   # north, then east
+import map_found
+# behind W (in B's west wall since 2026-12-02): west, north (map_found.WAY), then east along y Y6 + 1056..1184 to the
+# drop into the fight's approach A; the last box's east end is the fight's (A7, the drop line at x 5280)
+PASS7 = [(X6 + a, Y6 + b, X6 + c, Y6 + d) for a, b, c, d in map_found.WAY] + \
+        [(X6 + map_found.WAY_EAST[0], Y6 + map_found.WAY_EAST[1], 5280, Y6 + map_found.WAY_EAST[2])]
 
 
 def beyond6(m):
-    """Behind room 6's way on W: the passage north and east to the drop into the fight's approach A."""
-    for box in PASS7:
-        m.sector(rect(*box), floor=Z6, ceil=Z6 + 128, light=200, color=OUT)
+    """Behind room 6's way on W: the passage west, north and east to the drop into the fight's approach A (its first
+    leg lit bright: the open gate a bright opening, seen from the lever through the window)."""
+    for i, box in enumerate(PASS7):
+        m.sector(rect(*box), floor=Z6, ceil=Z6 + 128, light=240 if i == 0 else 200, color=OUT)
 
 
-import map_found
 R6 = map_found.found_room(m, t, 6, at=(X6, Y6), z=Z6, clock=CLOCK6, frame=F6, n=3, s_tag=S6, w_tag=W6, cause=CAUSE6,
                           seized=SEIZED6, zone_y=16, start=None, beyond=beyond6, name="MAP34 room 6")
 assert PASS6[-1][3] == Y6 and (PASS6[-1][0], PASS6[-1][2]) == (X6 + 192, X6 + 320), "the drop into room 6's A"
@@ -385,7 +389,7 @@ assert Z5 - Z6 >= 48 and R6["zones"][0][1] == Y6 + 16, "room 6's zone begins 16 
 for box in PASS6:
     assert box[2] <= X6 - 464 or box[3] <= R6["zones"][0][1] - 16 or box[1] >= Y6 + 416, "the passage runs into room 6"
 # the booth X (east of B, 2026-12-02) and its recesses keep clear of the passages before and after room 6 (the one
-# behind W runs east at y Y6 + 1056..1184), and none of its zones takes in a passage
+# behind W runs west, north, and east at y Y6 + 1056..1184), and none of its zones takes in a passage
 for box in PASS6 + PASS7:
     assert map_found.apart(R6["x_foot"], box), f"room 6's booth runs into the passage {box}"
     assert all(map_found.apart(z, box) for z in R6["zones"]), f"room 6's zones take in the passage {box}"

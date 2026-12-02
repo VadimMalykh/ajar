@@ -25,23 +25,26 @@ times:
 - S, a shutter in the wall between A and B (x 224..288, y 512..528), worked from
   A: NOW it is open only while somebody stands on its plate P in X; THEN the
   same opening stands open (no shutter thing: it is not needed THEN).
-- B, the far side (0..512 by 528..1040); time door 3 in its west wall NOW. In
-  its north wall the way on W (x 224..288, y 1040..1056), a gate at both times:
-  a sector of the cause CAUSE (an AjarPdoxCause, two settings: 0 shut, 1 open
-  128; THEN it moves over then.zs's 64 tics, NOW it is so at once with a
-  shimmer: user_snapnow). Behind it NOW the caller's way on; THEN a stub 64
-  deep, a wall, and time door 6 in the stub's west wall.
+- B, the far side (0..512 by 528..1040); time door 3 in its west wall NOW (y
+  592..656). In its west wall, straight across from the window, the way on W
+  (x -16..0, y 768..896, 128 wide), a gate at both times: a sector of the cause
+  CAUSE (an AjarPdoxCause, two settings: 0 shut, 1 open 128; THEN it moves over
+  then.zs's 64 tics, NOW it is so at once with a shimmer: user_snapnow). Behind
+  it NOW the caller's way on (WAY: west, north, then east along y 1056..1184
+  from x -144; its first leg lit bright), out of the room's zones; THEN a stub
+  64 deep, lit bright, and time door 6 in the stub's north wall.
 - X, the booth (528..784 by 528..1040, ceiling 160), east of B: the far side of
   the found door D (GREEN; Times.far at both times, its mouth in X's south wall
-  at x 624..688). Between B and X, at both times, a barred window (y 768..1024
-  in the wall x 512..528, sill 32, top 112; every line blocking: seen through,
-  never walked). At the south end of X's east wall (y 608..672) the gate's
-  lever: live THEN (USE steps it on), NOW seized with rust as the past left it
-  (Times.seized); one in B sees it through the window, one at it turns round
-  and sees the gate through the window (about 50 degrees off its face: from
-  further north in X it is edge-on). P at (600, 900) NOW; time door 4 NOW and
-  5 THEN at the north end of X's east wall (y 960..1024). X is entered only
-  through F, at both times.
+  at x 624..688). Between B and X, at both times, a barred window (y 768..896
+  in the wall x 512..528, sill 24, top 112, the bars pegged to the sill; every
+  line blocking: seen through, never walked). On X's face of that wall, right
+  beside the window (y 704..768), the gate's lever: live THEN (USE steps it on),
+  NOW seized with rust as the past left it (Times.seized). One at it (standing
+  at (568, 784), facing 211 to use it) has the lever and, through the window
+  beside it, the gate in one look: the gate 4.8 degrees off its face, 35.8 from
+  the way one faces. P at (600, 900) NOW; time door 4 NOW and 5 THEN at the
+  north end of X's east wall (y 960..1024). X is entered only through F, at
+  both times.
 - D hangs in F NOW from the start, marked found (found_door(): the AjarFoundDoor
   thing); nothing hangs in F THEN.
 
@@ -80,15 +83,21 @@ F_MOUTH = ((0, 384), (0, 448))      # F in A's west wall
 X_BOX = (528, 528, 784, 1040)       # the booth X, east of B
 X_MOUTH = ((624, 528), (688, 528))  # D's far side in X's south wall (out of X: south)
 PLATE = (600, 900)                  # P, in X by the window (S's far face is in sight from it, through the window)
-WINDOW = (768, 1024)                # the barred window in the wall x 512..528 between B and X (y)
-SILL, TOP = 32, 112                 # its sill and head over the floor
-LEVER = ((784, 672), (784, 608))    # the gate's lever at the south end of X's east wall (seen from B through the window)
-LEVER_STAND = (736, 640)            # where one stands to throw it: 48 out from the wall; turned round, the gate through
-                                    # the window is seen at about 50 degrees off its face (from further north, edge-on)
-CAUSE_AT = (742, 640)               # the cause's thing (THEN) and the seized lever's (NOW)
-GATE = (224, 1040, 288, 1056)       # W in B's north wall
+WINDOW = (768, 896)                 # the barred window in the wall x 512..528 between B and X (y)
+SILL, TOP = 24, 112                 # its sill and head over the floor (the bars pegged to the sill: their rails at 24..32
+                                    # and 88..96, clear of the band, about 38..48, through which the gate is seen)
+LEVER = ((528, 704), (528, 768))    # the gate's lever on X's face of the window's wall, right beside (south of) the window
+LEVER_STAND = (568, 784)            # where one stands to throw it: before the window's south end, 40 out from the wall
+LEVER_AIM = (528, 760)              # ... facing the lever's north end, 8 from the window: the gate through the window
+                                    # beside it is in the same look
+CAUSE_AT = (576, 736)               # the cause's thing (THEN) and the seized lever's (NOW)
+GATE = (-16, 768, 0, 896)           # W in B's west wall, straight across from the window (its middle level with the window's)
 GATE_OPEN = 128                     # how high it opens
-STUB = (192, 1056, 320, 1120)       # behind W THEN: a stub 64 deep and a wall (time door 6 in its west wall)
+STUB = (-80, 768, -16, 896)         # behind W THEN: a stub 64 deep, lit bright (time door 6 in its north wall)
+STUB_DOOR = ((-80, 896), (-16, 896))
+WAY = [(-144, 768, -16, 896), (-144, 896, -16, 1056)]   # behind W NOW: west, then north (the caller goes on east at
+WAY_EAST = (-144, 1056, 1184)                           # y 1056..1184 from x -144: WAY_EAST)
+B_DOOR = ((0, 592), (0, 656))       # time door 3 in B's west wall (south of W)
 X_DOOR = ((784, 960), (784, 1024))  # X's time door (4 NOW, 5 THEN) at the north end of its east wall
 S_FACE = ((224, 512), (288, 512))   # S's face on A's side
 SHUT_TICS = 12                      # AjarShutter.TICS: a shutter shuts in so many tics
@@ -236,18 +245,19 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     for p, q in (((224, 512), (224, 528)), ((288, 512), (288, 528))):
         t.then.line(P(*p), P(*q), mid="AJTRIM", dontpegbottom=True)
     ajartime.shutter_plate(m, *P(*PLATE), s_tag)
-    # W, in B's north wall at both times: a gate of the cause, shut (its ceiling at its floor) in setting 0, open
-    # GATE_OPEN in setting 1; it does not come down on anyone (as MAP34's room 2's gate G)
+    # W, in B's west wall at both times, straight across from the window: a gate of the cause, shut (its ceiling at
+    # its floor) in setting 0, open GATE_OPEN in setting 1; it does not come down on anyone (as MAP34's room 2's G)
     t.room(B(*GATE), floor=z, ceil=z, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=w_tag,
            raw={"user_ceils": 1, "user_c0": z, "user_c1": z + GATE_OPEN, "user_hold": 1})
-    for p, q in ((P(GATE[0], GATE[1]), P(GATE[2], GATE[1])), (P(GATE[0], GATE[3]), P(GATE[2], GATE[3]))):
-        t.line(p, q, exact=True)
     for p, q in ((P(GATE[0], GATE[1]), P(GATE[0], GATE[3])), (P(GATE[2], GATE[1]), P(GATE[2], GATE[3]))):
+        t.line(p, q, exact=True)
+    for p, q in ((P(GATE[0], GATE[1]), P(GATE[2], GATE[1])), (P(GATE[0], GATE[3]), P(GATE[2], GATE[3]))):
         t.line(p, q, mid="AJTRIM", dontpegbottom=True)
-    # behind W: NOW the caller's (out of the room's zones); THEN a stub and a wall
+    # behind W: NOW the caller's (WAY and on east from WAY_EAST: out of the room's zones; its first leg lit bright,
+    # so that the open gate is a bright opening); THEN a stub, bright too, and time door 6
     if beyond:
         beyond(m)
-    t.then.room(B(*STUB), floor=z, ceil=z + 160, light=255, color=0xFFF4D8)    # bright: the open gate a bright slot
+    t.then.room(B(*STUB), floor=z, ceil=z + 160, light=255, color=0xFFF4D8)
 
     # the fixed clocked doorway in A's east wall (as the paradox lab's: hung from the start, nailed by the room thing)
     for c, colour in ((t.now, HALL_NOW), (t.then, HALL_THEN)):
@@ -275,9 +285,9 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
                                   color=colour))
         for x in (512, 520, 528):
             c.line(P(x, WINDOW[0]), P(x, WINDOW[1]), blocking=True, blockmonsters=True, blockhitscan=True,
-                   blockprojectiles=True, blocksight=True, **(dict(mid="MIDBARS3", midboth=True) if x == 520 else {}))
-    # the gate's lever on X's east wall, across from the window: live THEN, seized with rust NOW (as MAP34's rooms 2
-    # and 3). One at it faces the window and the gate beyond it; one in B sees it through the window.
+                   blockprojectiles=True, blocksight=True, **(dict(mid="MIDBARS3", midboth=True, dontpegbottom=True) if x == 520 else {}))
+    # the gate's lever on X's face of the window's wall, right beside the window: live THEN, seized with rust NOW (as
+    # MAP34's rooms 2 and 3). One at it has the lever and, through the window beside it, the gate in one look.
     t.lever(P(*LEVER[0]), P(*LEVER[1]), cause)
     t.seized(P(*LEVER[0]), P(*LEVER[1]), cause, seized, P(*CAUSE_AT))
     t.then.thing(*P(*CAUSE_AT), PDOX_CAUSE_T, id=cause, args=(2, w_tag, 0, 0, 0), user_snapnow=1)
@@ -285,20 +295,23 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     # === the time doors, the box and the zones ========================================================================
     ajartime.hall_door(m, k, 1, P(0, 224), P(0, 288), (-1, 0), z, color=HALL_NOW)                    # A NOW, by the box
     ajartime.hall_door(m, k, 2, P(0, OFF + 224), P(0, OFF + 288), (-1, 0), z, color=HALL_THEN)        # A THEN
-    ajartime.hall_door(m, k, 3, P(0, 752), P(0, 816), (-1, 0), z, color=FAR_NOW)                      # B NOW
+    ajartime.hall_door(m, k, 3, P(*B_DOOR[0]), P(*B_DOOR[1]), (-1, 0), z, color=FAR_NOW)              # B NOW
     ajartime.hall_door(m, k, 4, P(*X_DOOR[0]), P(*X_DOOR[1]), (1, 0), z, color=BOOTH_NOW)             # X NOW
     ajartime.hall_door(m, k, 5, P(X_DOOR[0][0], OFF + X_DOOR[0][1]), P(X_DOOR[1][0], OFF + X_DOOR[1][1]), (1, 0), z,
                        color=BOOTH_THEN)                                                               # X THEN
     x_last = len(m.polys)
-    ajartime.hall_door(m, k, 6, P(STUB[0], OFF + STUB[1]), P(STUB[0], OFF + STUB[3]), (-1, 0), z, color=FAR_THEN)  # the stub
+    ajartime.hall_door(m, k, 6, P(STUB_DOOR[0][0], OFF + STUB_DOOR[0][1]), P(STUB_DOOR[1][0], OFF + STUB_DOOR[1][1]),
+                       (0, 1), z, color=FAR_THEN)                                                        # the stub THEN
     m.sector(rect(*B(-400, 160, -208, 352)), floor=z, ceil=z + 160, light=210, color=BOX)
     ajartime.box_door(m, k, 1, P(-208, 224), P(-208, 288), (1, 0), z, color=BOX)
     ajartime.zone(m, k, 1, *B(-400, 160, -208, 352), grow=64)
     ajartime.anew(m, X - 398, Y + 256, 0)
     x_zone = (X_BOX[0] - 8, X_MOUTH[0][1] - 72, X_DOOR[0][0] + 80, X_BOX[3])    # X, its mouth's recess and stub, its time door's
-    zones = [B(-80, zone_y, 592, 1040),             # A and B NOW, with the stubs of F, the doorway, time doors 1 and 3
+    # A and B NOW are two boxes: west of x 0 the zone stops short of W, so that W and the way behind it lie out of it
+    zones = [B(-80, zone_y, 592, WINDOW[0] - 16),   # A and B's south part NOW, with the stubs of F, the doorway, time doors 1, 3
+             B(0, WINDOW[0] - 16, 592, 1040),       # B's north part NOW, up to its west wall (W in it)
              B(*x_zone),                            # X NOW
-             B(-80, OFF - 16, 592, OFF + STUB[3] + 16),    # A and B THEN, with the gate and the stub behind it
+             B(-80, OFF - 16, 592, OFF + 1040),     # A and B THEN, with the gate, the stub behind it and its time door
              B(x_zone[0], OFF + x_zone[1], x_zone[2], OFF + x_zone[3])]     # X THEN
     for zz in zones:
         ajartime.zone(m, k, 0, *zz, goes=True)
@@ -314,8 +327,8 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
                       ("a_now", "x_now", True),             # D, hung in F NOW from the start
                       ("a_then", "b_then", True),           # S stands open THEN
                       ("b_then", "stub_then")],             # W THEN, open by the lever
-                     {"a_now": [P(0, 256)], "a_then": [P(0, OFF + 256)], "b_now": [P(0, 784)], "x_now": [P(*mid(X_DOOR))],
-                      "x_then": [P(X_DOOR[0][0], OFF + mid(X_DOOR)[1])], "stub_then": [P(STUB[0], OFF + STUB[1] + 32)]})
+                     {"a_now": [P(0, 256)], "a_then": [P(0, OFF + 256)], "b_now": [P(*mid(B_DOOR))], "x_now": [P(*mid(X_DOOR))],
+                      "x_then": [P(X_DOOR[0][0], OFF + mid(X_DOOR)[1])], "stub_then": [P(mid(STUB_DOOR)[0], OFF + STUB_DOOR[0][1])]})
     for zz in zones:
         ajartime.covers(m, name, first, R, zone=zz)
     # X is entered only through F: what is reached on foot from it, at either time, is X and its recesses
@@ -326,12 +339,23 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     # X and its recesses keep clear of A, B, the clocked doorway's recess, the box, every time door's recess, F's,
     # the gate and the stub (in the room's own numbers)
     x_foot = (X_BOX[0], X_MOUTH[0][1] - 64, X_DOOR[0][0] + 64, X_BOX[3])
+    b_door = (B_DOOR[0][0] - 64, B_DOOR[0][1], 0, B_DOOR[1][1])
+    stub_door = (STUB_DOOR[0][0], STUB_DOOR[0][1], STUB_DOOR[1][0], STUB_DOOR[0][1] + 64)
+    way = WAY + [(WAY_EAST[0], WAY_EAST[1], 1024, WAY_EAST[2])]       # (the east leg as far as past X, at least)
     for other in ((0, 0, 512, 512), (0, 528, 512, 1040), (512, 192, 576, 256), (-400, 160, -208, 352),
-                  (-64, 224, 0, 288), (-64, 752, 0, 816), (-64, 384, 0, 448), GATE, STUB, (STUB[0] - 64, STUB[1], STUB[0], STUB[3])):
+                  (-64, 224, 0, 288), b_door, (-64, 384, 0, 448), GATE, STUB, stub_door, *way):
         assert apart(x_foot, other), f"{name}: X runs into {other}"
-    # B NOW is reached only through S (NOW and THEN are joined only by the clocked doorway, in A)
-    assert zones[0][3] <= Y + GATE[1] < Y + GATE[3], "the way on lies out of the room"
-    assert zones[1][3] <= Y + GATE[3] and zones[3][3] <= Y + OFF + GATE[3], "X's zone runs past the gate's wall"
+    # W and the way behind it NOW lie out of every zone NOW (the room is left by W), clear of the box, time door 3
+    # and F; the gate, the stub THEN and its time door lie in the zone THEN; W is 128 wide, level with the window
+    for box in [GATE] + way:
+        for zz in zones[:3]:
+            assert apart(B(*box), zz), f"{name}: the way on {box} lies in the zone {zz}"
+        for other in ((-400, 160, -208, 352), (-64, 224, 0, 288), b_door, (-64, 384, 0, 448)):
+            assert apart(box, other), f"{name}: the way on {box} runs into {other}"
+    zt = zones[3]
+    for box in (GATE, STUB, stub_door):
+        assert zt[0] <= X + box[0] and X + box[2] <= zt[2] and zt[1] <= Y + OFF + box[1] and Y + OFF + box[3] <= zt[3], box
+    assert (GATE[1] + GATE[3]) / 2 == (WINDOW[0] + WINDOW[1]) / 2 and GATE[3] - GATE[1] == 128 and GATE[2] == 0
 
     # MODE 6: one body cannot be at S while P holds it. From P through X's mouth, F and on to S's face, running,
     # takes more than twice the shutter's shutting (and a shutter that is shutting puts whoever is in it back on A's side).
@@ -341,22 +365,25 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     # face from P (said, not asserted)
     spaces = [B(*X_BOX) + (z, z + 160), B(512, WINDOW[0], 528, WINDOW[1]) + (z + SILL, z + TOP), B(0, 528, 512, 1040) + (z, z + 192)]
     eye = z + 41
-    assert ajartime.seen(spaces, P(*LEVER_STAND) + (eye,), P(256, GATE[1] - 4) + (z + 48,)), \
+    g_mid = (GATE[2], (GATE[1] + GATE[3]) / 2)
+    assert ajartime.seen(spaces, P(*LEVER_STAND) + (eye,), P(g_mid[0] + 4, g_mid[1]) + (z + 48,)), \
         f"{name}: the gate is not seen from the lever through the window"
     s_seen = ajartime.seen(spaces, P(*PLATE) + (eye,), P(256, 536) + (z + 40,))
-    # how the gate is seen from the lever: its face (normal south) at `gate_off` degrees, `gate_px` of a 819 wide
-    # screen at 90 degrees (the face's width across the line of sight, over the distance)
-    gx, gy = 256 - LEVER_STAND[0], GATE[1] - LEVER_STAND[1]
-    gate_off = math.degrees(math.atan2(abs(gx), abs(gy)))
-    gate_px = 64 * math.cos(math.radians(gate_off)) / math.hypot(gx, gy) * 410
-    assert gate_off <= 55, f"{name}: the gate is seen {gate_off:.0f} degrees off its face from the lever"
-    # one standing at the lever can use it (64)
-    assert 0 < LEVER[0][0] - LEVER_STAND[0] < 64 and min(LEVER[0][1], LEVER[1][1]) <= LEVER_STAND[1] <= max(LEVER[0][1], LEVER[1][1])
-    # ... and the lever's face is in sight from B through the window (from by the gate, where one is THEN)
-    assert ajartime.seen(spaces, P(380, 960) + (eye,), P(LEVER[0][0] - 4, LEVER_STAND[1]) + (z + 40,)), \
-        f"{name}: the lever is not seen from B through the window"
-    # the time door and the lever do not share the wall's stretch
-    assert max(LEVER[0][1], LEVER[1][1]) + 64 <= min(X_DOOR[0][1], X_DOOR[1][1])
+    # how the gate is seen from the lever: its face (normal east, into B) at `gate_off` degrees, `gate_turn` degrees
+    # from the way one faces to use the lever, `gate_px` of an 819 wide screen at 90 degrees (the face's width across
+    # the line of sight, over the distance)
+    gx, gy = g_mid[0] - LEVER_STAND[0], g_mid[1] - LEVER_STAND[1]
+    gate_off = math.degrees(math.atan2(abs(gy), abs(gx)))
+    use = math.atan2(LEVER_AIM[1] - LEVER_STAND[1], LEVER_AIM[0] - LEVER_STAND[0])
+    gate_turn = abs((math.degrees(math.atan2(gy, gx) - use) + 180) % 360 - 180)
+    gate_px = (GATE[3] - GATE[1]) * math.cos(math.radians(gate_off)) / math.hypot(gx, gy) * 410
+    assert gate_off <= 25, f"{name}: the gate is seen {gate_off:.0f} degrees off its face from the lever"
+    assert gate_turn <= 45, f"{name}: the gate is {gate_turn:.0f} degrees from the way one faces at the lever"
+    # one standing at the lever uses it facing LEVER_AIM: its aim on the lever, within 64, the lever beside the window
+    assert LEVER[0][0] == LEVER_AIM[0] == 528 and min(LEVER[0][1], LEVER[1][1]) < LEVER_AIM[1] < max(LEVER[0][1], LEVER[1][1])
+    assert dist(LEVER_STAND, LEVER_AIM) < 64 and max(LEVER[0][1], LEVER[1][1]) == WINDOW[0]
+    # the time door and the lever do not share a wall
+    assert X_DOOR[0][0] != LEVER[0][0]
     # go 2 of order one, on foot: out of the box's door, to F (take D), the clocked doorway, F THEN (hang it), into
     # X THEN to the lever, back out by F THEN (USE at D: it stays), the doorway, F NOW (the old door), S
     door1, doorway, f_at = (60, 256), (600, 224), (40, 416)
@@ -364,12 +391,15 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
         ajartime.walk(mid(X_MOUTH), LEVER_STAND) * 2 + ajartime.walk(f_at, (440, 224), doorway) + \
         ajartime.walk(f_at, (440, 224), doorway) + ajartime.walk(f_at, (256, 470), mid(S_FACE))
     return {"zones": zones, "regions": R, "walk_p_to_s": walk_alone, "x_foot": B(*x_foot), "s_seen": s_seen, "go2": go2,
-            "gate_off": gate_off, "gate_px": gate_px}
+            "gate_off": gate_off, "gate_px": gate_px,
+            "gate_turn": gate_turn, "use_angle": math.degrees(use) % 360}
 
 
 def lab_exit(m):
-    """The lab's passage behind W, and the end of the lab."""
-    m.sector(rect(192, 1056, 320, 1184), floor=0, ceil=128, light=200, color=OUT)
+    """The lab's way behind W: west, north (WAY), east along y 1056..1184 (WAY_EAST) to the end of the lab."""
+    for i, box in enumerate(WAY):
+        m.sector(rect(*box), floor=0, ceil=128, light=240 if i == 0 else 200, color=OUT)
+    m.sector(rect(WAY_EAST[0], WAY_EAST[1], 320, WAY_EAST[2]), floor=0, ceil=128, light=200, color=OUT)
     m.sector(rect(192, 1184, 320, 1248), floor=0, ceil=128, light=230, color=OUT, ftex="AJTRIMF")
     m.line((192, 1184), (320, 1184), special=243, playercross=True)
     m.line((192, 1248), (320, 1248), mid="AJEXIT", exact=True)
@@ -387,7 +417,8 @@ MEASURE = [f"FOUND: one body alone reaches {len(ALONE)} states (place, D, the le
            f"order one's legs are moves on foot",
            f"    from P to S alone {WALK_P_TO_S:.0f} ({WALK_P_TO_S / RUN:.0f} tics running, S shuts in {SHUT_TICS}); "
            f"S's far face {'is' if ROOM['s_seen'] else 'is NOT'} in sight from P through the window; the gate from the lever "
-           f"{ROOM['gate_off']:.0f} degrees off its face, about {ROOM['gate_px']:.0f} px wide",
+           f"{ROOM['gate_off']:.1f} degrees off its face, {ROOM['gate_turn']:.1f} from the way one faces to use it "
+           f"({ROOM['use_angle']:.1f}), about {ROOM['gate_px']:.0f} px wide",
            f"    order one's go 2, on foot from the box's door to S: {ROOM['go2']:.0f} ({ROOM['go2'] / FOOT:.0f} tics walking, "
            f"and the stops)"]
 
