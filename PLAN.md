@@ -31265,7 +31265,9 @@ UDMF lines; the lab's `lineRefusesMonster`). What broke it was in src/zscript/le
   **5**, 8 **28**, 9 **51**, 10 **48**, 13 **13**; MAP34 (fire doors and the leak in its fight) MODE 3 **80** and
   levelLeft, 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **4**, 10 **2**, 11 **11** and levelExited. No `=0` check
   line and no "VM execution aborted" in any. In MODE 1 of MAP25 (its monsters held still) nobody was sent home.
-FULLBUILD
+  (These ran on the worktree's build of the branch's start with src/zscript and LEAK's wad laid over it, which is
+  all that changed.) On the full `./build.sh` of the fix (ends `built`, ajar-classic.pk3 too) again: LEAK 1 **25**, 4
+  **12**, 9 **16**; MAP25 1 **73** and levelExited, 2 **23**, 13 **13**; MAP34 9 **4**.
 
 **Not tested / not played by hand**: not played. A monster sent home from a leaf is gone from under the player's
 eyes when the door was open NOW only because it stood in it (as a tenant at a flip always was). A stranger's spot
