@@ -32,7 +32,11 @@
 //     waves; the NOW end does nothing, says nothing (empty hands, the leaf, BLUE in hand); down THEN it stops
 //     silently, hung again it runs again, no words, no second fight; the red skull's door, the closet, BLUE; out by
 //     the corridor, the yellow door, DN, BLUE in the brass frame; the old words never said
+//     ... and the neck to Entryway NOW: shut before the experiment from both sides, open while the machine runs
+//     (walked through both ways), waiting for the player standing in it when the machine stops, shut again, open
+//     again when the clocked door is hung again
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
+//  14 the neck shut and open: four views (from Entryway's green corridor, from the passage; tools/smoke_MAP25_14.cfg)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
 // (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then BLUE from
@@ -180,6 +184,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 9) AjarTheatreTrip.Run(self, mo);
 		else if (mode == 12) AjarTheatreTrip.GateViews(self, mo);      // the arrivals gate's look board (theatre25.zs)
 		else if (mode == 10) LedgerTest(mo);
+		else if (mode == 14) NeckViews(mo);                              // the neck shut and open, four views (ledger25.zs)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -526,8 +531,9 @@ class OpenDoorTest : EventHandler
 		if (End(120)) WalkTo(-64, 1600);
 		if (End(90)) WalkTo(352, 1600);
 		if (End(140)) WalkTo(352, 1760);
-		// Entryway's green corridor ends in its own north wall (line 302, as id made it): the passage beyond is the
-		// machine hall's pocket NOW (PLAN.md, "MAP25: BLUE and the way out behind the machine"); the yellow door from it
+		// Entryway's green corridor ends in its north wall (line 302, sewn to the neck: a leaf, shut while the machine does
+		// not run): the passage beyond is the machine hall's pocket NOW (PLAN.md, "MAP25: BLUE and the way out behind the
+		// machine"; "MAP25: the neck to Entryway is open while the machine runs (2026-12-02)"); the yellow door from it
 		if (End(60)) { Check("seamEntrywayWallAtThePassage", AjarClassic.PieceAt(mo.pos.xy) == 1 && mo.pos.y < 1664 && mo.pos.y > 1600, Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(60)) Check("yellowDoorLocked", mo.pos.y < 1856 && CZ(352, 1864) <= 56.5, String.Format("leaf %.1f", CZ(352, 1864)));
 		if (At()) { mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }
