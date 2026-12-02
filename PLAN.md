@@ -32000,7 +32000,8 @@ switch (147600 states, 49200 before); "the two parts joined" over the desk's 9 w
 - MODE=9 51/0, MODE=2 23/0, MODE=3 20/0, MODE=4 16/0, MODE=8 28/0 (as before); MAP=CLASSIC MODE=1 29/0.
 - `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`, the look on and `AJAR_LOOK25=0`: 0 problems each (2161
   sectors, 851 things with the look, 682 without, 229 monsters). The budget and monster lines unchanged (x2.83 /
-  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283).
+  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283). (Merged with the yellow card's ambush of the same day, "three sides at
+  once": 146 / 221 / 287 / 287 monsters, 850 things with the look; the budget's least ratios the same.)
 - The key's sprite and icon and the four panels looked at, drawn large: told apart at a glance (red 1, blue clock).
 
 **Not played by hand.** MAP25: nothing owed by this part.
@@ -32075,7 +32076,8 @@ the yellow card is still needed for the night room. The rest of the lines are un
   the neck shut), MODE=9 51/0, MODE=2 23/0, MODE=3 20/0, MODE=8 28/0; MAP=CLASSIC MODE=1 29/0.
 - `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`, the look on and `AJAR_LOOK25=0`: 0 problems each (2162
   sectors: the neck NOW one more; 851 / 682 things, 229 monsters). The budget and monster lines unchanged (x2.83 /
-  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283).
+  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283). (Merged with the yellow card's ambush of the same day: 146 / 221 / 287 / 287
+  monsters, 850 things with the look.)
 - The full build of both parts (`./build.sh`, ends `built`; MAP25's model lines as above) and on it again: MODE=1
   79/0 levelExited, MODE=10 72/0 levelExited, MODE=14 2/0, MODE=4 16/0, MODE=9 51/0, MODE=2 23/0, MODE=3 20/0,
   MODE=8 28/0, MAP=CLASSIC MODE=1 29/0.
