@@ -318,6 +318,14 @@ class Map26Test : EightTest
 
 	// === MODE=1: the way through ================================================================================
 	int crushedN, cameN, intoBoxN, crusherFrom, firstHit, goAt, inBoxAt, secrets0, secrets1, armour0;
+	// id's blue armour in Underhalls' secret room (MAP02's thing 116, own (1040, 320)) still lying there
+	bool BlueArmourLeft()
+	{
+		let it = ThinkerIterator.Create("BlueArmor");
+		Actor a;
+		while (a = Actor(it.Next())) if ((a.pos.xy - (AX + 1040, AY + 320)).Length() < 32) return true;
+		return false;
+	}
 	double ledges0;
 	Array<Actor> wentInBox, cameThrough, crushedList;
 	double ceil0, riverFrom;
@@ -551,7 +559,7 @@ class Map26Test : EightTest
 		if (Seg(60) && tt == 59)
 		{
 			int arm = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0;
-			Check("theBlueArmourRoomBySecret", PieceOf(mo) == 3 && level.found_secrets > secrets1 && arm >= 200, String.Format("%s; secrets %d (%d before the nook, %d in the bay) of %d; armour %d (was %d)", Where(mo), level.found_secrets, secrets0, secrets1, level.total_secrets, arm, armour0));
+			Check("theBlueArmourRoomBySecret", PieceOf(mo) == 3 && level.found_secrets > secrets1 && arm >= 200 && !BlueArmourLeft(), String.Format("%s; secrets %d (%d before the nook, %d in the bay) of %d; armour %d (was %d); id's blue armour there taken %d", Where(mo), level.found_secrets, secrets0, secrets1, level.total_secrets, arm, armour0, !BlueArmourLeft()));
 		}
 		if (At()) { Pose(mo, AX + 1010, AY + 416, 180); Keys(WALKKEY); }
 		if (Seg(30) && tt == 29) { Keys(); Check("outOfTheArmourRoomByIdsTeleporter", PieceOf(mo) == 3 && (mo.pos.xy - (AX + 1000, AY + 416)).Length() > 300, Where(mo)); }
@@ -705,7 +713,7 @@ class Map26Test : EightTest
 
 	// === MODE=2: every gate, both ways, with each door ==========================================================
 	// Each of the five doors hung in each gate by script; a key gate (W, NW, SE: the leash) is opened by USE (its key)
-	// before it is walked through, and the way back is taken before it shuts. Then each gate unhung, onto what is behind
+	// before it is walked through, and the way back is taken before it shuts (it has shut again by the next door's turn). Then each gate unhung, onto what is behind
 	// it (id's places behind NE, NW and SE; Ajar's alcoves behind N, SW, W; E's room; J1 behind S).
 	static const string dnames[] = { "red", "blue", "green", "yellow", "violet" };
 	bool KeyGate(int id) { return id == W || id == NW || id == SE; }
@@ -727,8 +735,6 @@ class Map26Test : EightTest
 				if (Seg(30) && tt == 29) { Keys(); Check(dnames[ci] .. names[k] .. "Through", CameOut(mo, far, piece), OutAt(mo, far)); }
 				if (At()) Into(mo, far, 60);
 				if (Seg(40) && tt == 39) { Keys(); Check(dnames[ci] .. names[k] .. "Back", CameOut(mo, id, 1), OutAt(mo, id)); }
-				// (a key gate: shut again before the door is taken down, so that the next case opens it as the first did)
-				if (KeyGate(id) && Seg(260) && tt == 259) Info(String.Format("%s shut again: %.0f open", names[k], GateOpen(id)));
 			}
 			if (At()) TakeDown(d);
 		}
@@ -1019,11 +1025,11 @@ class Map26Test : EightTest
 				Check("itShutsBehindHimAndTheCyberdemonStaysIn", lShutAt > 0 && lOutAt == 0 && !InHub(cyber) && lRocketsShut == 0, LeashSays());
 			}
 		}
-		// with empty hands at W shut: USE opens it (Doom's), USE again takes YELLOW down
+		// with empty hands at W shut: USE opens it (Doom's); USE at YELLOW's leaf takes it down (Ajar's, as at any gate)
 		if (At()) { lOn = false; PoseAt(mo, W, 48); PressUse(mo); }
 		if (Seg(30) && tt == 29) Check("emptyHandsTheKeyOpensIt", GateOpen(W) > 56 && yellow.frame && !h.carried, String.Format("%.0f open", GateOpen(W)));
-		if (At()) PressUse(mo);
-		if (At()) Check("thenUseTakesTheDoorDown", h.carried == yellow && !yellow.frame, h.said);
+		if (At()) UseLeaf(mo, yellow, W);
+		if (At()) Check("thenUseAtTheLeafTakesTheDoorDown", h.carried == yellow && !yellow.frame, h.said);
 		// the rule off (leashLead): measured, not checked (YELLOW hung again by USE, W open)
 		if (At()) { lv.leashLead = true; PoseAt(mo, W, 48); PressUse(mo); }
 		if (At()) Info(String.Format("YELLOW hung in W again: %d; W %.0f open", yellow.frame && yellow.frame.args[0] == W, GateOpen(W)));
@@ -1081,10 +1087,12 @@ class Map26Test : EightTest
 		if (At()) { PoseAt(mo, NE, 48); PressUse(mo); }
 		if (Seg(40) && tt == 39) Check("neOpens", GateOpen(NE) > 56, String.Format("%.0f open", GateOpen(NE)));
 		if (At()) { Pose(mo, 2600, 3290, 90); Keys(WALKKEY); }
-		if (Seg(100))
+		// (NE is id's door that shuts again: its own wait shuts it, and id's line 648 shuts it if it has been opened
+		// again; while it waits Doom's Door_Close does nothing to it)
+		if (Seg(330))
 		{
 			if (mo.pos.y > 3360) Keys();
-			if (tt == 99) Check("neShutsBehindHim", GateOpen(NE) < 1, String.Format("NE %.0f open; %s", GateOpen(NE), Where(mo)));
+			if (tt == 329) Check("neShutsBehindHim", GateOpen(NE) < 1 && mo.pos.y > 3328, String.Format("NE %.0f open; %s", GateOpen(NE), Where(mo)));
 		}
 		if (At()) { stairs0 = FloorOf(TAG_STAIRS); demonsIn21 = CountIn("Demon", 2688, 2432, 3328, 2688); Pose(mo, 3008, 3470, 90); Keys(WALKKEY); }
 		if (Seg(30) && mo.pos.y > 3560) Keys();

@@ -381,7 +381,8 @@ def own():
     m = Map()
     # J1: Ajar's red door behind the entry hall's north-east wall, its corridor (up 24 in three steps), a room, the
     # corridor on to the hub's S door (the step behind it, MAP08's line 67). (The second version: the room is narrower,
-    # x 1864..2064, so that frame 107's recess in the SE corridor's west wall, x 2080..2176, has void behind it.)
+    # x 1888..2064, so that frame 107's recess in the SE corridor's west wall, x 2080..2176, has void behind it; YELLOW's
+    # far side's stub, east of K, ends at x 1888.)
     ax = A_D[0]
     y0 = 1888 + A_D[1]                                  # 1488
     xs = [1312 + ax, 1344 + ax, 1408 + ax, 1472 + ax]   # 1936, 1968, 2032, 2096
@@ -394,11 +395,11 @@ def own():
     m.sector([(xs[0], 1648), (xs[3], 1648), (xs[3], 1664), (xs[0], 1664)], floor=-8, ceil=104, **PLAIN, side="STEP4")
     m.sector([(xs[0], 1664), (2064, 1664), (xs[3], 1664), (xs[3], 1728), (2064, 1728), (xs[0], 1728)], floor=0, ceil=104,
              **PLAIN)
-    m.sector([(1864, 1728), (xs[0], 1728), (2064, 1728), (2064, 2112), (1952, 2112), (1864, 2112)], floor=0, ceil=192,
+    m.sector([(1888, 1728), (xs[0], 1728), (2064, 1728), (2064, 2112), (1952, 2112), (1888, 2112)], floor=0, ceil=192,
              **PLAIN)
     m.sector([(1952, 2112), (2064, 2112), (2080, 2112), (2080, 2344), (1952, 2344)], floor=0, ceil=136, **PLAIN)
-    j1 = [(3004, 1904, 1792, 90, 1), (9, 2032, 1792, 90, 1), (3001, 1904, 2048, 270, 1), (3001, 2032, 2048, 270, 3),
-          (9, 1968, 1920, 270, 3), (3001, 1968, 2064, 270, 4), (9, 2032, 1968, 270, 1), (3004, 1904, 1920, 0, 1)]
+    j1 = [(3004, 1920, 1792, 90, 1), (9, 2032, 1792, 90, 1), (3001, 1920, 2048, 270, 1), (3001, 2032, 2048, 270, 3),
+          (9, 1976, 1920, 270, 3), (3001, 1976, 2064, 270, 4), (9, 2032, 1968, 270, 1), (3004, 1920, 1920, 0, 1)]
     for kind, x, y, ang, least in j1:
         m.thing(x, y, kind, angle=ang, skill=least, d_place="J1")
 
