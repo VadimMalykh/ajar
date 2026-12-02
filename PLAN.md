@@ -145,6 +145,15 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
   now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
   behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
+- **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
+  with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
+  needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
+  (201) is cut into the box's wall: the crusher's block coming down shows no side face (an upper texture missing on
+  the lines round the crusher's sector, or on the lines the cut for the far side made; or the face is there and
+  dark). If not that: the red key door in A (J1's, DOORRED2) and what stands by it; ask Vadim which when it is
+  taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
+  half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
+  is one.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
