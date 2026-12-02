@@ -33025,3 +33025,45 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP20: the float's deck drawn in one colour (mended 2026-12-02)
+
+Vadim (2026-12-02, playing MAP20, a screenshot from the quay west of the float): "Also this graphics may have
+issue". In it the float's deck is one flat colour (every pixel of it (48, 43, 40): the gunwale's tar as his screen
+shows it), where its picture (`AJLD A0`, `tools/gfx_water.py`) is a plank deck with a hatch and two bollards. The
+sides were right. Task `map20-float-deck`, Claude on Fable.
+
+**The cause** (read in GZDoom 4.12.2's source, `hw_sprites.cpp` and `hw_drawlist.cpp`; not seen on the headless
+renderer, see below). The game runs on GZDoom's GLES backend, which has no clip planes (`RFL_NO_CLIP_PLANES`, set
+for every GLES mode). There a sprite in a sector with a 3D floor (the float stands in the cut: the water) is cut
+into pieces by the sector's light planes (`HWSprite::SplitSprite`), each piece a copy with its part of the
+picture, and what is left of the sprite after the last cut is drawn as well: a piece of no height whose picture is
+its last row only. For a standing sprite that is nothing. A flat sprite (`+FLATSPRITE`) is drawn whole whatever
+its piece's height (its corners come from x, y and one z), so the left-over lay on the deck as a second deck, all
+of it the picture's last row: the gunwale's tar. The two are drawn in the sorted list without depth writes, the
+later one over the earlier, and their order turns with every see-through wall or surface they are sorted against
+(`SortNode::AddToLeft`/`AddToRight` put a node in front): so the same deck showed its planks in every headless
+shot (also from Vadim's place, dry and with 6 of water in the cut: views 63 and 64, new) and the tar in his game.
+A second fault of the same kind, smaller: a flat sprite whose picture's height, counted up and down from its
+grab, has a see-through surface inside it is cut there by its v (`SortSpriteIntoPlane`'s fallback, "only really
+works for non-y-billboarded sprites"); with the grab in the picture's middle the water stood 4 inside it whenever
+the float was afloat, and the deck was drawn stretched by 4 in 80, one gunwale lost.
+
+**The mend.**
+- `src/zscript/water.zs`: `AjarLighterDeck` is `+BRIGHT`: a bright sprite is not cut by the light planes, so there
+  is no left-over. `AjarLighter.Place` puts the deck actor 40 west of the float's middle (`DECK_OFF`).
+- `tools/gfx_water.py`: the deck's grab is its bottom edge, `(40, 80)`, not its middle: the picture's 80 of
+  "height" are then all over the deck, where no water comes. With the actor 40 off, the deck lies where it lay
+  (views 56 to 60, 63, 64: on the float, planks, hatch and bollards, dry, with 6 of water and afloat).
+- The price: the deck does not take the sector's light. The dock is open to the sky at 220 and the sides beside
+  it are nearly as bright; in the shots the deck is a little lighter than before.
+- `src/zscript/map20.zs`, MODE=4: views 63 (the deck from the quay west of it, close and from above, Q dry: as
+  Vadim stood) and 64 (the same with Q at -26); the automap's shot is 65. `tools/smoke_MAP20_4.cfg` shoots two more.
+
+**Not proved.** The tar deck could not be made to show headless (llvmpipe, the same GLES backend), so the proof is
+the engine's source and that the deck still lies right; whether it is gone in Vadim's game is for him to see.
+
+**The same trap elsewhere, not mended.** Every `+FLATSPRITE` that is not bright and stands in a sector with a 3D
+floor has the left-over: the lab's raft (`water.zs`, itself a flat sprite; in the WATER lab), and any plate
+(`plate.zs`), MAP21's and the Paradox lab's flat sprites if one is ever put in a water sector. `works.zs`'s is
+bright already. To be looked at when one of them is seen in one colour.
