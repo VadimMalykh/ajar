@@ -1129,18 +1129,20 @@ class Level:
     def ambush_spots(self, name, boxes, waves, avoid, placed, taken):
         """The spots of a key's waves that stand in parts of one region (its `boxes`): in its first room (WHERE) or
         in file in one of its rooms (FILE). `waves` [(index, wave)]; returns [(index, kind, x, y, angle, after, skill,
-        region)] in the waves' order. Each on the 16s, 48 in from the walls, clear (72) of `avoid` and of the frames'
-        mouths, clear of the tenants `placed` and of the spots before it (`taken`, which it adds to: (x, y, radius,
-        wave)) by both radii and 8; a file's only of its own wave's (a spot of a later wave still stood on waits
-        until it is free, AjarHandler.AmbushTick); the nearest such to its target: a wave's targets spread over its
-        part, or a file's own (one wave: the same `after` and `where`). Facing the key."""
+        region)] in the waves' order. Each on the 16s, 48 in from the walls (a file's 32 and its radius and 8: two
+        abreast across a 128 gallery), clear (72) of `avoid` and of the frames' mouths, clear of the tenants `placed`
+        and of the spots before it (`taken`, which it adds to: (x, y, radius, wave)) by both radii and 8; a file's
+        only of its own wave's (a spot of a later wave still stood on waits until it is free,
+        AjarHandler.AmbushTick); the nearest such to its target: a wave's targets spread over its part, or a file's
+        own (one wave: the same `after` and `where`). Facing the key."""
         import math
         kx, ky = KEYSPOT[name]
         shut = list(avoid) + getattr(self, "mouths", [])
-        def cands(box):
+        def cands(box, margin=48):
             x0, y0, x1, y1 = box
             up = lambda v: -(-v // 16) * 16                # (on the 16s: the first room's walls may not be)
-            return [(x, y) for y in range(up(y0 + 48), y1 - 47, 16) for x in range(up(x0 + 48), x1 - 47, 16)
+            return [(x, y) for y in range(up(y0 + margin), y1 - margin + 1, 16)
+                    for x in range(up(x0 + margin), x1 - margin + 1, 16)
                     if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in shut)]
         x0, y0, x1, y1 = boxes[0]
         mid = (x0 + x1) // 2
@@ -1167,14 +1169,16 @@ class Level:
         for (after, where), wave in groups.items():
             if isinstance(where, tuple):                   # a file: in the region's room its targets are in
                 box = next(b for b in boxes if all(b[0] < x < b[2] and b[1] < y < b[3] for x, y in where[2]))
-                cand, inside, near = cands(box), lambda x, y: True, 32
+                cand, inside, near, edge = cands(box, 32), lambda x, y: True, 32, box
             else:
                 cand, inside, near = cands(boxes[0]), part[where], 192 if where in ("corners", "far") else None
+                edge = None
             for (j, kind, skill), (tx, ty) in zip(wave, targets(where, len(wave))):
                 r = RADIUS.get(kind, 20)
                 clear = placed + [(a, b, rb) for a, b, rb, w in taken
                                   if w == (after, where) or not isinstance(where, tuple)]
                 ok = [p for p in cand if inside(*p)
+                      and (edge is None or min(p[0] - edge[0], edge[2] - p[0], p[1] - edge[1], edge[3] - p[1]) >= r + 8)
                       and all(max(abs(p[0] - a), abs(p[1] - b)) >= r + rb + 8 for a, b, rb in clear)]
                 assert ok, (name, kind, where)
                 x, y = min(ok, key=lambda p: (math.hypot(p[0] - tx, p[1] - ty), p))
@@ -1275,23 +1279,29 @@ TENANTS = {
 # south-west corner, as all three were before 2026-11-29), skill: the lowest difficulty it is there on (None: thinned
 # as ambushers are, ajarmap.ambush))). Laid in this order and counted in it for the thinning: the red skull's last,
 # so that the blue card's and the yellow card's keep their difficulty (PLAN.md, "MAP25: the red skull's ambush,
-# bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 12 where
+# bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 16 where
 # there were 4 (a multiple of four: the red skull's and the machine hall's thinning as before), all with their skill:
-# a pincer in the gallery, the corridor closing from both ends, U3's office the only cover and the last wave in it
-# too (PLAN.md, "MAP25: the yellow card's ambush, a pincer in the gallery")
+# since 2026-12-02 from three sides at once, in ranks of two abreast across U3's and U4's gallery (x -128 and -64)
+# and in U3's office, at 0, 3 and 6 s: the south rank between the player and the way home, hitscan from the north,
+# the office not cover; the demons in its "corners", since its west half does not hold them besides the spectres
+# (PLAN.md, "MAP25: the yellow card's ambush, three sides at once"; it was a pincer in files, 12, from 2026-12-01)
 AMBUSH_KEY = 67
 FILE = "file"
-U3_SOUTH = (FILE, P.U3, ((-96, -2304), (-96, -2368)))           # U3's gallery, south of the office's doorway
-U3_END = (FILE, P.U3, ((-96, -2440),))                          # ... at its south end
-U4_DUC = (FILE, P.U4, ((-96, -1936), (-96, -1872)))             # U4's gallery just past DUc (twice: 0 s and 5 s)
-U4_NORTH = (FILE, P.U4, ((-96, -1808), (-96, -1700), (-96, -1620)))   # ... further north, the hell knight in front
+U3_SOUTH = (FILE, P.U3, ((-128, -2336), (-64, -2336)))         # U3's gallery, the way home, just south of the office
+U3_END = (FILE, P.U3, ((-96, -2416),))                          # ... behind them, at its south end
+U4_DUC = (FILE, P.U4, ((-128, -1936), (-64, -1936)))            # U4's gallery just past DUc: the first rank
+U4_SECOND = (FILE, P.U4, ((-128, -1856), (-64, -1856)))         # ... the second
+U4_THIRD = (FILE, P.U4, ((-128, -1776), (-64, -1776)))          # ... the third
+U4_FAR = (FILE, P.U4, ((-128, -1680), (-64, -1680)))            # ... far north
 AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None)]),
-            "yellow card": (P.U3, [(PINK, 1, 0, U3_SOUTH, 1), (PINK, 1, 0, U3_SOUTH, 2),
-                                   (IMP, 1, 0, U4_DUC, 1), (IMP, 1, 0, U4_DUC, 2),
-                                   (HK, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 3),
-                                   (REV, 1, 5, U3_END, 2),
-                                   (SPEC, 1, 5, "west", 1), (SPEC, 1, 5, "west", 3),
-                                   (IMP, 1, 5, U4_DUC, 1), (IMP, 1, 5, U4_DUC, 3)]),
+            "yellow card": (P.U3, [(HK, 1, 0, U3_SOUTH, 1), (HK, 1, 0, U3_SOUTH, 2),
+                                   (CG, 1, 0, U4_DUC, 1), (CG, 1, 0, U4_DUC, 2),
+                                   (SPEC, 1, 0, "west", 1), (SPEC, 1, 0, "west", 2),
+                                   (CG, 1, 3, U4_SECOND, 1), (CG, 1, 3, U4_SECOND, 3),
+                                   (SGT, 1, 3, U4_THIRD, 1), (SGT, 1, 3, U4_THIRD, 1),
+                                   (PINK, 1, 3, "corners", 1), (PINK, 1, 3, "corners", 2), (PINK, 1, 3, "corners", 3),
+                                   (BARON, 1, 6, U3_END, 3),
+                                   (REV, 1, 6, U4_FAR, 1), (REV, 1, 6, U4_FAR, 3)]),
             "red skull": (P.E1, [(HK, 2, 0, "ring", None), (IMP, 4, 0, "ring", None),
                                  (CG, 2, 2, "west", None), (PINK, 3, 2, "west", None),
                                  (REV, 2, 5, "corners", None), (CACO, 2, 5, "corners", None),
@@ -1300,8 +1310,9 @@ AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None
 # its corners, the furthest from the key first; "far" the corner furthest from the key. Each spot 48 in from the
 # walls, clear of `avoid` and of the frames' mouths (72), of the region's tenants and of each other by their radii
 # (+8); the region's supplies keep AMBUSH_CLEAR more than an ambusher's radius off its spot. A FILE's spots are the
-# nearest such to its targets (within 32), clear of its own wave's (not of the other waves': a spot still stood on
-# waits until it is free), laid before the region's tenants, which keep clear of them
+# nearest such to its targets (within 32; 32 in from the walls and the ambusher's radius and 8, not 48: since
+# 2026-12-02 its ranks stand two abreast across the 128 gallery), clear of its own wave's (not of the other waves':
+# a spot still stood on waits until it is free), laid before the region's tenants, which keep clear of them
 WHERE = ("ring", "west", "corners", "far")
 
 
@@ -1335,14 +1346,24 @@ def spread(box, n, margin=64, step=64, avoid=()):
 def more_spots(boxes, n, avoid, things, have):
     """n more spots for supplies in the boxes (a region short of them: E1 with the red skull's ambush), on the 16s and
     48 in from the walls, clear (72) of `avoid`, AMBUSH_CLEAR more than each of `things` (x, y, radius: its tenants
-    and ambushers) and 40 off each of `have` and of each other; each the one furthest from all of these."""
-    cand = [(x, y) for b in boxes for y in range(b[1] + 48, b[3] - 47, 16) for x in range(b[0] + 48, b[2] - 47, 16)
-            if all(abs(x - a) > 72 or abs(y - c) > 72 for a, c in avoid)
-            and all(max(abs(x - a), abs(y - c)) >= r + AMBUSH_CLEAR for a, c, r in things)]
+    and ambushers) and 40 off each of `have` and of each other; each the one furthest from all of these. When no
+    such spot is left, the rest 32 in from the walls, 40 off, then 32 off, then 24 (U3 with the yellow card's
+    ambush, since 2026-12-02; E1's are all as first said)."""
+    def cands(margin):
+        return [(x, y) for b in boxes for y in range(b[1] + margin, b[3] - margin + 1, 16)
+                for x in range(b[0] + margin, b[2] - margin + 1, 16)
+                if all(abs(x - a) > 72 or abs(y - c) > 72 for a, c in avoid)
+                and all(max(abs(x - a), abs(y - c)) >= r + AMBUSH_CLEAR for a, c, r in things)]
     near = [(a, c) for a, c, r in things] + list(have)
-    out = []
+    out, cand = [], {48: cands(48)}
     for _ in range(n):
-        ok = [p for p in cand if all(max(abs(p[0] - a), abs(p[1] - c)) >= 40 for a, c in list(have) + out)]
+        for margin, apart in ((48, 40), (32, 40), (32, 32), (32, 24)):
+            if margin not in cand:
+                cand[margin] = cands(margin)
+            ok = [p for p in cand[margin]
+                  if all(max(abs(p[0] - a), abs(p[1] - c)) >= apart for a, c in list(have) + out)]
+            if ok:
+                break
         assert ok, (boxes, n, len(out))
         p = max(ok, key=lambda p: (min(max(abs(p[0] - a), abs(p[1] - c)) for a, c in near + out), p))
         out.append(p)
