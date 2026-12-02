@@ -732,7 +732,8 @@ for _y in EXIT_MOUTH:
 # which take any door (PLAN.md, "MAP20: the way out built with the Pair"; plain since 2026-11-29, "MAP20: the night
 # room's frames are plain, the grates, the inner gate": Vadim, "This is something player should come up with,
 # without us pointing with specific frames"). Both leaves of the Pair hung, one in each, the room opens onto itself,
-# both mouths end the level (Exit_Normal) and the leaves stay (ajarmap.way_pair; AjarHandler.Hang, PairHome); any
+# both mouths end the level (Exit_Normal) until a leaf is taken down again (ajarmap.way_pair; AjarHandler.Hang,
+# PairHome; they stayed until 2026-12-02, PLAN.md, "A built way out comes down again"); any
 # other door there opens where it always opens. Before each frame a grate 32 deep across the runner, it and both
 # frames' recesses one OUTFALL basin (MAP24's idiom): what comes through a door hung there (the reservoir through
 # BLUE, L or U through a leaf whose twin hangs in 107 or 108) falls out and runs away, and the two frames, in one
@@ -893,8 +894,8 @@ W.basin(m, TSBL, BASINS[TSB]["area"], BASINS[TSB]["brim"], floor=BASINS[TSB]["fl
 # middle of its south wall (x -1248..-1184 at y -1192: the passage's end, joined to it), two empty frames of plain
 # brass in its west and east ends facing each other down the room, each taking any door and naming the other, a grate
 # before each, the grates and both recesses one OUTFALL basin of their own (TNS, as TN for the plain night room).
-# Both leaves of the Pair hung there, one in each: the room opens onto itself, both stay, and the mouths end the level
-# by Exit_Secret (AjarHandler.SecretFrame, ComeHome); the plain way out is not touched. Its carpet is no secret: the
+# Both leaves of the Pair hung there, one in each: the room opens onto itself, and the mouths end the level by
+# Exit_Secret (AjarHandler.SecretFrame, ComeHome) until a leaf comes down again; the plain way out is not touched. Its carpet is no secret: the
 # passage is the level's one (PLAN.md, "One find, one secret"). It is the level's own (things stand in it, which the
 # copy may not have), outside the copy's box, and kept off the automap until the player stands in it (its own marker).
 SNIGHT = (_copy_x(SB_DOOR[1]) - 128, SB_PASSAGE_END + SB_SHIFT[1])     # its south-west corner, (-1376, -1192)
@@ -1785,8 +1786,9 @@ def pair_facts(top):
                  f" {U_BRIM} to {ru[TU]:.0f} (108's sill) in {tu:.1f} s (L is filled again by BLUE in 109, as before);"
                  f" with its twin in any frame the same as GREEN in that frame, and no basin rises ({len(runs)} frames:"
                  f" {'yes' if len(runs) == len(FRAMES) else 'no'}); both leaves, one in each, the two frames one basin"
-                 " and no water: the way out (AjarHandler.PairHome), both stay; a leaf in one and BLUE in the other:"
-                 " nothing between them. A leaf there comes down again until both hang; MODE=8 tries them")
+                 " and no water: the way out (AjarHandler.PairHome); a leaf in one and BLUE in the other:"
+                 " nothing between them. A leaf there comes down again, also when both hang: the way out is shut"
+                 " again (AjarHandler.UnHome, 2026-12-02); MODE=8 tries them")
     return lines, problems
 
 
@@ -1885,8 +1887,8 @@ def secret_facts(top):
                  f"rising ({same} of {len(FRAMES)} frames); with its twin in 141 the bath runs down from {full:.0f} to "
                  f"{bath[141][0]:.0f} (141's sill) in {bath[141][1]:.1f} s, in 142 to {bath[142][0]:.0f} (142's sill) in "
                  f"{bath[142][1]:.1f} s, the copy with it, and a player in the copy leaves it by its steps (13.); both "
-                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), both stay, the plain "
-                 f"way out untouched. MODE=6 tries them")
+                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), the plain "
+                 f"way out untouched; a leaf comes down again from it, and it is shut again. MODE=6 tries them")
     # 13. no one is shut in the copy: its steps at the fourth pane
     floors, step_problems = copy_steps()
     problems += step_problems
