@@ -126,6 +126,8 @@ class AjarDoor : Actor
 	AjarFrame frame;   // where it hangs, or null
 	bool carried;
 	Actor nailer;      // who nailed it to its frame, or null (itself: a fixed doorway)
+	bool home;         // it has come home: hung, it made the way out (AjarHandler.ComeHome; nailer itself while it does). Not
+	                   // fixed for that: the player takes it down again as any door, and the way out is shut again (UnHome)
 	int strayTics;     // a Stray door that is open: how long it has left
 	int hungAt;        // a Pair's leaf: the level's tic it was last hung (goes.zs, two keys at once)
 	int joinEnds;      // joined for a time only (goes.zs): the level's tic it shuts again (0: for good)
@@ -712,9 +714,12 @@ class AjarHandler : EventHandler
 
 	// --- a way out the player builds ---------------------------------------
 	// The door whose far side is in the night room, hung in the frame that
-	// faces it: the room opens onto itself. The door stays there for good,
-	// as the doorway of every earlier level's way out, and walking into
-	// either end ends the level.
+	// faces it: the room opens onto itself, and walking into either end ends
+	// the level. Until 2026-12-02 the door then stayed there for good; now
+	// (Vadim: "Other than building way-out, they're still normal doors and
+	// can be used and reused") it is still a door: taken down again, or
+	// swapped out, the way out is shut again (UnHome), and hung there again
+	// it is built again. Monsters still leave it alone (AjarDoor.Stuck).
 	//
 	// The same in the brass frame SECRET_HOME (MAP15, 2026-11-19) is a secret
 	// way out: its mouths end the level by Exit_Secret, and the plain way out
@@ -734,6 +739,9 @@ class AjarHandler : EventHandler
 	}
 	void ComeHome(AjarDoor d, AjarFrame f)
 	{
+		// (home: a door the player can take down again. Not a fixed doorway, nailed before it is hung at load, nor an
+		// old self, which goes only with its door: OldUnhang)
+		if (!d.nailer) d.home = !d.IsOld();
 		d.nailer = d;
 		bool secret = SecretFrame(f);
 		if (secret) secretOutBuilt = true;
@@ -755,7 +763,8 @@ class AjarHandler : EventHandler
 	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames
 	// (args[4] PAIR_ANY: plain since 2026-11-29, they take any door) name each other (args[2]). Any door hangs
 	// there as anywhere; one leaf there is a leaf like any other and comes down again; with both leaves of one
-	// Pair hung, one in each, the room opens onto itself and both come home (Hang: ComeHome for both). The
+	// Pair hung, one in each, the room opens onto itself and both come home (Hang: ComeHome for both). Either
+	// leaf taken down again (2026-12-02) shuts it again, and both are leaves like any other (UnHome). The
 	// secret night room's two (SECRET_PAIR, SECRET_PAIR2; MAP20, 2026-11-29) are the same, and ComeHome makes
 	// their mouths Exit_Secret (SecretFrame).
 	const PAIR_ANY = 7;
@@ -771,7 +780,9 @@ class AjarHandler : EventHandler
 		return (hf && hf.door && hf.door.IsPair()) || (of && of.door && of.door.IsPair());
 	}
 
-	// The old self that made the way out goes: the room no longer opens onto itself.
+	// The old self that made the way out goes, or the door come home is taken down (UnHome): the room no longer
+	// opens onto itself. (homeLine keeps the mouths as first seen, before any ComeHome: a way out built, shut and
+	// built again records nothing new, and a Pair's two ComeHome calls record them once.)
 	void LeaveHome(AjarDoor d, AjarFrame f)
 	{
 		bool secret = SecretFrame(f);
@@ -788,6 +799,36 @@ class AjarHandler : EventHandler
 			l.args[0] = homeArg[k];
 			l.activation = homeAct[k];
 		}
+	}
+
+	// A door come home leaves its frame by the player's hand (Unhang; Vadim, 2026-12-02): the way out it made is shut
+	// again, and the door is a door like any other. A Pair's two leaves came home together: either taken shuts the
+	// room, and both are leaves again (the one left hanging shut until its twin hangs somewhere, as the Pair's rule
+	// has it). True if it was home.
+	bool UnHome(AjarDoor d, AjarFrame f)
+	{
+		if (!d || !d.home || !f) return false;
+		LeaveHome(d, f);
+		d.home = false;
+		if (d.nailer == d) d.nailer = null;
+		AjarDoor tw = d.Twin();
+		if (tw && tw.home)
+		{
+			tw.home = false;
+			if (tw.nailer == tw) tw.nailer = null;
+		}
+		return true;
+	}
+	static string ShutAgain(bool secret) { return secret ? "The secret way out is shut again." : "The way out is shut again."; }
+	// the mouths of a way out the player builds, as "special/activation/args[0]" each (the tests: as at load)
+	string HomeMouths(bool secret = false)
+	{
+		string s = "";
+		let it = level.CreateLineIdIterator(secret ? SECRET_MOUTH : HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0)
+			s = s .. String.Format("%s%d/%d/%d", s == "" ? "" : " ", level.lines[i].special, level.lines[i].activation, level.lines[i].args[0]);
+		return s;
 	}
 
 	// The way out as a chain (Vadim, 2026-11-16): two brass frames in one
@@ -997,7 +1038,8 @@ class AjarHandler : EventHandler
 			{
 				tw.args[0] = f.args[0];
 				JoinFor(d, tw, 35 * JoinSeconds(f.args[0], tw.frame.args[0]));      // (goes.zs: a Pair joined for a time)
-				// the two brass frames of a night room (ajarmap.way_pair), one leaf in each: the way out, both for good
+				// the two brass frames of a night room (ajarmap.way_pair), one leaf in each: the way out, until either
+				// leaf is taken down again (Unhang: UnHome)
 				if (PairHome(f, tw.frame)) { ComeHome(d, f); ComeHome(tw, tw.frame); }
 			}
 		}
@@ -1019,6 +1061,7 @@ class AjarHandler : EventHandler
 	AjarDoor Unhang(AjarFrame f)
 	{
 		AjarDoor d = f.door;
+		UnHome(d, f);       // a door come home: the way out it made is shut again (2026-12-02)
 		Unspring(f, d);
 		Link(f.args[0], 0, FRAME_TEX);
 		Link(d.args[0], 0, d.BackTex());       // a Pair: the twin's frame, which shows a shut door now
@@ -1201,12 +1244,13 @@ class AjarHandler : EventHandler
 			Say("The STRAY door has nowhere to open onto here.");
 			return;
 		}
-		if (f.door && f.door.nailer)
+		// (a door come home is no longer refused here (2026-12-02): it comes down, or is swapped out, by the rules
+		// below, and the way out is shut again: Unhang, UnHome)
+		if (f.door && f.door.nailer && !(f.door.home && f.door.nailer == f.door))
 		{
-			bool secret = SecretFrame(f);
-			// (a door is only ever nailed by itself: a fixed doorway, the closed way out)
-			if (f.door.nailer == f.door && secret && secretOutBuilt) Say("This is a secret way out now.");
-			else Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !secret ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
+			// a fixed doorway of the building; a chain's door while the player is on its line (ChainTick: "This is
+			// the way out now."); a door nailed by a room of goes (pdox.zs)
+			Say(wayOutBuilt && (f.args[1] || f.args[4] == PAIR_ANY) && !SecretFrame(f) ? "This is the way out now." : "This doorway is part of the building.\nIt is not yours to take.");
 			return;
 		}
 		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine's NOW end, a far side: nothing, nothing said (ledger25.zs)
@@ -1251,6 +1295,7 @@ class AjarHandler : EventHandler
 			else Say("The brass frame takes one door only:\nthe one that opens onto this room.");
 			return;
 		}
+		bool wasHome = f.door && f.door.home, secret = SecretFrame(f);
 		if (f.door && !carried)
 		{
 			carried = Unhang(f);
@@ -1258,6 +1303,8 @@ class AjarHandler : EventHandler
 			if (carried.IsClocked()) Say("You take down the " .. carried.ClockName() .. " door.\n" .. (carried.SpanFrom() ? "Then and before" : "Now and then") .. ", the frame is empty.");
 			else if (carried.IsPair()) Say("You unhinge a leaf of the " .. carried.Label() .. " pair.");
 			else Say("You unhinge the " .. carried.Label() .. " door.");
+			// a door come home taken down: one more line, if what was said leaves room for it (two lines at most)
+			if (wasHome && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
 		}
 		else if (!f.door && carried)
 		{
@@ -1272,6 +1319,7 @@ class AjarHandler : EventHandler
 			Hang(carried, f);
 			PlaySwap(user);
 			SayHung(carried, old);
+			if (wasHome && !(secret ? secretOutBuilt : wayOutBuilt) && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
 			carried = old;
 		}
 		else
@@ -3924,16 +3972,24 @@ class AjarHandler : EventHandler
 
 	// MODE=12: building the way out. With YELLOW in hand in the night room,
 	// walking into the empty frame does nothing; hung there, YELLOW opens
-	// onto the room it hangs in, cannot be taken again, and walking into it
-	// ends the level.
+	// onto the room it hangs in; taken down again (2026-12-02: it used to
+	// stay) the way out is shut again, the mouths as at load; hung there
+	// again it is built again, and walking into it ends the level.
+	string homeAtLoad;
 	void HomeScript(Actor mo, int t)
 	{
 		AjarFrame f = FindFrame(190);
-		if (t == 35) { Take(mo, 4); Pose(mo, 3200, 2128, 0, 0); }
+		if (t == 35) { homeAtLoad = HomeMouths(); Take(mo, 4); Pose(mo, 3200, 2128, 0, 0); }
 		Forward(mo, t, 40, 25);
 		if (t == 70) Check("noWayOutYet", mo.pos.x > 3300 && !wayOutBuilt && carried);
-		if (t == 75) { f.Activate(mo); Check("wayOutBuilt", wayOutBuilt && f.door && f.door.nailer == f.door && !carried); }
-		if (t == 76) { f.Activate(mo); Check("itStays", f.door && !carried); }
+		if (t == 75) { f.Activate(mo); Check("wayOutBuilt", wayOutBuilt && f.door && f.door.nailer == f.door && f.door.home && !carried && HomeMouths() != homeAtLoad); }
+		if (t == 76)
+		{
+			f.Activate(mo);
+			Check("takenDownTheWayOutShut", !f.door && carried && carried.Label() == "YELLOW" && !carried.nailer && !carried.home && !wayOutBuilt
+				&& HomeMouths() == homeAtLoad && said == "You unhinge the YELLOW door.\nThe way out is shut again.");
+		}
+		if (t == 77) { f.Activate(mo); Check("hungAgainBuiltAgain", wayOutBuilt && f.door && f.door.nailer == f.door && f.door.home && !carried && HomeMouths() != homeAtLoad); }
 		if (t == 80) Pose(mo, 3100, 2128, 0, 0);
 		Forward(mo, t, 130, 40);
 	}
