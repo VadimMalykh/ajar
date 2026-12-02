@@ -216,24 +216,52 @@ class AjarDoomLab : EventHandler
 	// the door's own sector: a keyed door that has moved has been opened with its key.)
 	Array<Line> keyed;
 	Array<bool> unlocked;
+	Array<int> keyedLock;
 	bool Locked(Line l)
 	{
 		for (int i = 0; i < keyed.Size(); i++) if (keyed[i] == l) return !unlocked[i];
 		return false;
 	}
+	bool IsKeyed(Line l) { return keyed.Find(l) != keyed.Size(); }
+	int KeyOf(Line l) { int i = keyed.Find(l); return i < keyed.Size() ? keyedLock[i] : 0; }
+	// The leash (MAP26, PLAN.md "MAP26 "Any Door Will Do": the second version, as decided", point 2): a keyed gate is
+	// Doom's key door that shuts again (Door_LockedRaise with a wait), opened by the player alone, whatever hangs in
+	// it. Its portal is on only while its own door is open (Locked: shut), so that nothing walks, is seen or is fired
+	// through it shut; the hold rule does not hold it open; a monster does not open it (Doom's lock: no monster uses a
+	// key door), nor does AjarSense lead one through it (AjarSense.Leashed). From the far side of a door hung there the
+	// player opens it with the key by USE (LeashUse). At the gate itself, shut, USE with the key is Doom's (it opens), a
+	// door in hand or not; open, USE hangs the door in hand or takes the hung one down (WorldLinePreActivated).
+	static bool Leash() { return level.mapname ~== "MAP26"; }
+	// line id of a keyed gate (or 0): the gate a door hangs in whose far side is `far`, or `id` itself
+	static bool LeashedLine(int id)
+	{
+		if (!Leash()) return false;
+		let me = AjarDoomLab(EventHandler.Find("AjarDoomLab"));
+		if (!me || !Gate(id)) return false;
+		Line l = me.FindLine(id);
+		return l && me.IsKeyed(l);
+	}
+	void Relink(Line g)
+	{
+		int id = g.GetID(0);
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next()))
+			if (d.frame && d.frame.args[0] == id && Ajar()) { Ajar().Link(id, d.args[0], ""); Ajar().Link(d.args[0], id, d.BackTex()); }
+	}
 	void KeyTick()
 	{
 		for (int i = 0; i < keyed.Size(); i++)
-			if (!unlocked[i] && keyed[i].backsector && Opening(keyed[i].backsector) > 0.5)
+		{
+			bool open = keyed[i].backsector && Opening(keyed[i].backsector) > 0.5;
+			if (Leash() ? open != unlocked[i] : !unlocked[i] && open)
 			{
-				unlocked[i] = true;
-				// a door already hung there: its portal now (AjarHandler.Link left it off while locked)
-				int id = keyed[i].GetID(0);
-				let it = ThinkerIterator.Create("AjarDoor");
-				AjarDoor d;
-				while (d = AjarDoor(it.Next()))
-					if (d.frame && d.frame.args[0] == id && Ajar()) { Ajar().Link(id, d.args[0], ""); Ajar().Link(d.args[0], id, d.BackTex()); }
+				unlocked[i] = open;
+				// a door already hung there: its portal now (AjarHandler.Link left it off while locked), or (the leash)
+				// off again now that it is shut
+				Relink(keyed[i]);
 			}
+		}
 		// A gate's own special used once (D1, S1: Doom clears it) is put back: a door can be hung in it by USE only
 		// while the line has a special (GZDoom sends no USE of a line without one), and a door that Ajar's rules shut
 		// when the door hung there went (HoldTick) opens again as Doom's. On a door already open it does nothing.
@@ -270,7 +298,7 @@ class AjarDoomLab : EventHandler
 				l.getPortalType(), l.getPortalFlags(), l.getPortalAlignment());
 			kept.Push(l);
 			keptSpecial.Push(n.args[1]); keptA1.Push(n.args[2]); keptA2.Push(n.args[3]); keptA3.Push(n.args[4]);
-			if (n.args[1] == 13 /* Door_LockedRaise */ && n.args[4] && Gate(n.tid)) { keyed.Push(l); unlocked.Push(false); }
+			if (n.args[1] == 13 /* Door_LockedRaise */ && n.args[4] && Gate(n.tid)) { keyed.Push(l); unlocked.Push(false); keyedLock.Push(n.args[4]); }
 			// Line_SetPortal has done its work: the Doom door gets its own special back. The door taken over
 			// by Ajar's rules gets a frame's instead (Thing_Activate on its frame), its far face none.
 			if (n.tid == 4051) l.special = 130;
@@ -302,6 +330,7 @@ class AjarDoomLab : EventHandler
 		Line l = FindLine(id);
 		if (!l || !l.backsector) return;
 		if (Locked(l)) return;           // a keyed gate not yet opened with its key stays shut (see keyed)
+		if (Leash() && IsKeyed(l)) return;   // the leash: a key door shuts again, a door hung there or not
 		for (int i = 0; i < now.Size(); i++) if (now[i] == l.backsector) return;
 		now.Push(l.backsector);
 		by.Push(l);
@@ -359,9 +388,48 @@ class AjarDoomLab : EventHandler
 			let h = Ajar();
 			if (!h || (!h.carried && !f.door)) return;
 			if (!h.carried && Locked(e.ActivatedLine)) return;     // a keyed gate still locked: Doom's lock, a door hung or not
+			// the leash: a key gate shut, a door in hand and its key had: the first USE is Doom's key door (it opens); the
+			// next, with the gate open, hangs the door (or, with empty hands, takes the one hung there down)
+			if (h.carried && Leash() && Locked(e.ActivatedLine) && e.Thing.CheckKeys(KeyOf(e.ActivatedLine), false, true)) return;
 			e.ShouldActivate = false;
 			f.Activate(e.Thing);
 			return;
+		}
+	}
+
+	// The leash: USE at the far side of a door hung in a shut keyed gate opens the gate as its own special does (the key
+	// asked for, the player the one who uses it). (A far side's line has no special: the USE is seen as the player's
+	// use button going down, usedown, within 112 of the line's middle and facing it.)
+	bool useWas;
+	int leashUses, leashUsedAt;      // (the tests)
+	void LeashUse()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo || !mo.player) return;
+		// (USE held: Doom's usedown, set by the player's think, or this tic's command, read before it)
+		bool down = mo.player.usedown || (mo.player.cmd.buttons & BT_USE);
+		bool press = down && !useWas;
+		useWas = down;
+		if (!press) return;
+		for (int i = 0; i < keyed.Size(); i++)
+		{
+			if (unlocked[i]) continue;
+			int id = keyed[i].GetID(0);
+			let it = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(it.Next()))
+			{
+				if (!d.frame || d.frame.args[0] != id) continue;
+				Line far = FindLine(d.args[0]);
+				if (!far) continue;
+				Vector2 mid = (far.v1.p + far.v2.p) / 2;
+				Vector2 to = mid - mo.pos.xy;
+				if (to.Length() > 112 || abs(Actor.DeltaAngle(mo.angle, VectorAngle(to.x, to.y))) > 60) continue;
+				leashUses++;
+				leashUsedAt = level.maptime;
+				level.ExecuteSpecial(13 /* Door_LockedRaise */, mo, keyed[i], false, 0, keyed[i].args[1], keyed[i].args[2], keyed[i].args[3]);
+				return;
+			}
 		}
 	}
 
@@ -370,6 +438,7 @@ class AjarDoomLab : EventHandler
 		if (!on) return;
 		tic++;
 		HoldTick();
+		if (Leash()) LeashUse();
 		if (!Lab()) return;           // (the joined maps lab has the hold rule only; its tests are classic.zs's)
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
 		let mo = players[consoleplayer].mo;

@@ -12,11 +12,13 @@ every texture it wears has a name that does not hang on what else a process has 
 map_opendoor alone).
   THEN  the quiet hall on the morning of the experiment, MAP21's look: the machine with its frame 170 (the clocked
         door's alone) in its south face, a steel safety shutter down over the frame's mouth (SHUTTER_TAG: nothing is
-        hung there, the frame is not reached), the desk on its dais with its panel (the first key in its switch, the
-        second switch empty: PANEL), the banks, the consoles, the ducts, the pictures, the notice (TODAY) and the
+        hung there, the frame is not reached), the desk on its dais with its panel (both key switches empty, the lamp
+        dark: PANEL_NONE; since 2026-12-02), the banks, the consoles, the ducts, the pictures, the notice (TODAY) and the
         calendar (the 15th) by the doorway, nobody. Its doors in the passage stand open (THEN is at peace). USE at the
-        panel with the machine's second key (theatre25.zs AjarHallKey, from the fitting crew's toolbox in the theatre's
-        booth): both keys turn, the shutter goes up for good, the key is spent (AjarLedgerSay 3); without it nothing.
+        panel with a key in hand puts it into its switch (the machine's first key, ledger25.zs AjarFirstKey, from the
+        stores' closet NOW behind the red skull's door; the second, theatre25.zs AjarHallKey, from the fitting crew's
+        toolbox in the theatre's booth; the panel shows which are in: PANEL, PANEL_SECOND); with both in they turn, the
+        shutter goes up for good (AjarLedgerSay 3); with no key the desk lacks, nothing.
         The clocked door hung in 170 runs the machine (the hall brightens, its sound); taken down again THEN it stops.
         Round the hall MAP21's building (surroundings(); tools/post21.py, MAP21's own pieces; PLAN.md "MAP25: the
         machine hall's surroundings as MAP21's"): east the security post and the corridor's first stretch to its
@@ -64,9 +66,11 @@ MACHINE_LIT = 140               # NOW the machine's faces' own light (MAP21's)
 NOW_LIGHT = 160
 DOOM_HALL = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5")    # the source's look (map_opendoor.DOOMLOOK)
 # the art (tools/gfx_opendoor_machine.py draws them): the notice and the calendar by the doorway THEN (EX, shift 0),
-# THEN's doors' face, the desk's panel THEN (the first key in, the second switch empty; both turned), the shutter
+# THEN's doors' face, the desk's panel THEN (the first key in, the second switch empty; both turned; none in; the second
+# key in, the first switch empty), the shutter
 NOTICE, CALENDAR, GATE_FACE = "AJMHNT2", "AJMHCL2", "AJMHDR2"
 PANEL, PANEL_ON, SHUTTER_TEX = "AJMHKP0", "AJMHKP1", "AJMHSH2"
+PANEL_NONE, PANEL_SECOND = "AJMHKP2", "AJMHKP3"         # (2026-12-02: the desk starts with both switches empty)
 # ... and MAP21's post and stretch THEN in MAP25's own names (MAP21 numbers its by what else the build has made): the
 # signs (gfx_institute.sign: look, part, words, shift, width, the way's head), the notice by the turnstile
 # (gfx_longrun.notice on AR, shift 8, TODAY as the hall's: MAP21's says TOMORROW), the shut doors' faces (gfx_institute.face on CO, look 2: shift -> name). MAP21
@@ -184,7 +188,7 @@ def build(lv):
         c.line(L((480, 320)), L((544, 320)), upper=GL.mach_name("O", c.now))
         for x in (480, 544):
             c.line(L((x, 320)), L((x, 336)), lower=CLOCK_TRIM[0], dontpegbottom=True)
-    t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower=PANEL, special=130, args=(DESK_SAY,),
+    t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), then=dict(lower=PANEL_NONE, special=130, args=(DESK_SAY,),
            playeruse=True, playeruseback=True, repeatspecial=True, id=PANEL_LINE))     # the desk's panel (THEN: its
            # two key switches; used from the dais north of the desk, the line's back)
     then.thing(*L((512, 200)), SAY_T, id=DESK_SAY, args=(3,))

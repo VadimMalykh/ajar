@@ -6,6 +6,9 @@ that"; PLAN.md "MAP25: the theatre without notices").
   AJ6TS    64x64   its pedestals' steel
   AJKHA0, AJKIH    the machine hall's key (src/zscript/theatre25.zs AjarHallKey): its sprite and its HUD icon, a steel
                    key on an Institute-blue tag with a clock face (MAP03's room keys are brass on a white tag)
+  AJKFA0, AJKIF    the machine's first key (src/zscript/ledger25.zs AjarFirstKey, in the stores' closet NOW; 2026-12-02,
+                   PLAN.md "MAP25: the machine's first key behind the stores' red door"): drawn beside the second, told
+                   apart at a glance: the same steel key on a red tag with a white figure 1
 The field trials room and the crew's job (PLAN.md, "MAP25: the field trials room and the crew's job"; no words
 anywhere but the key board's numbers; the emblems are pictures, EMBLEMS):
   AJ6QE<k> 64x160  the wall over the row's k-th doorway (LA, look 2, from the ceiling 256): its enamel plate (the
@@ -50,6 +53,7 @@ gfx.DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
 gfx.DIGITS.setdefault("'", ("00100", "00100", "00000", "00000", "00000"))
 
 STEEL, TAG, FACE = (178, 186, 194), (38, 66, 132), (240, 240, 230)
+FIRST_TAG = (176, 34, 30)           # the first key's tag (the desk's panel shows each key's bow in its tag's colour)
 YELLOW = gfx.DOOR_COLOURS[4]
 
 
@@ -135,6 +139,23 @@ def hall_key():
     k.disc(20, 11, 5, FACE)                                      # the clock face
     for x, y in ((20, 10), (20, 9), (20, 8), (21, 10), (22, 10), (23, 9)):
         k.set(x, y, (30, 30, 36))                                # its hands
+    return k
+
+
+def first_key():
+    """The machine's first key, 28 x 20 as the second (hall_key): the same steel key, its tag red with a white 1 on it,
+    so that the two are told apart at a glance on the floor and on the HUD."""
+    k = Img(28, 20, (0, 0, 0, 0))
+    k.disc(6, 8, 5, STEEL)                                       # bow
+    k.disc(6, 8, 2, (0, 0, 0, 0))
+    k.rect(10, 7, 22, 10, STEEL)                                 # stem
+    k.rect(18, 10, 20, 14, STEEL)                                # bits
+    k.rect(21, 10, 23, 13, STEEL)
+    k.rect(13, 3, 27, 19, FIRST_TAG)                             # tag
+    k.frame(13, 3, 27, 19, shade(FIRST_TAG, 0.55), 1)
+    k.rect(20, 6, 23, 17, FACE)                                  # the figure 1: its stem, its flag, its foot
+    k.rect(18, 7, 20, 9, FACE)
+    k.rect(18, 15, 25, 17, FACE)
     return k
 
 
@@ -849,4 +870,7 @@ def make(out):
     key = hall_key()
     out["sprites/AJKHA0.png"] = key.png(grab=(14, 20))
     out["graphics/AJKIH.png"] = key.png()
+    first = first_key()
+    out["sprites/AJKFA0.png"] = first.png(grab=(14, 20))
+    out["graphics/AJKIF.png"] = first.png()
     trials(out)

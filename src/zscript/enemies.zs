@@ -78,6 +78,8 @@ struct AjarSight play
 			Line a = h.FindLine(door.frame.args[0]);
 			Line b = h.FindLine(door.args[0]);
 			if (!a || !b) continue;
+			// MAP26's leash: a door hung in a shut key gate shows nothing (its portal is off: doomlab.zs)
+			if (AjarDoomLab.Leash() && !a.getPortalDestination()) continue;
 			for (int i = 0; i < 2; i++)
 			{
 				Line src = i ? b : a;
@@ -1048,6 +1050,18 @@ class AjarSense : Inventory
 		let m = Map26.Get();
 		return !(m && m.leadOff);
 	}
+	// - Leashed (MAP26's second version, the leash: doomlab.zs, AjarDoomLab.Leash): a monster is not led through a
+	//   keyed gate of the hub, nor through the far side of a door hung in one: what is behind a key door stays behind
+	//   it while the player holds it open. `leashLead` (Map26, set by the test only, MODE=7) lets it be led, to
+	//   measure what Ajar's rules alone do.
+	static bool Leashed(Line l)
+	{
+		if (!l || !AjarDoomLab.Leash()) return false;
+		let m = Map26.Get();
+		if (m && m.leashLead) return false;
+		Line d = l.getPortalDestination();
+		return AjarDoomLab.LeashedLine(l.GetID(0)) || (d && AjarDoomLab.LeashedLine(d.GetID(0)));
+	}
 	bool everWoken;
 	Actor prey;                     // the monster it is after through a door (LeadsToMonsters)
 	Actor Quarry(Actor p) { return prey && prey.health > 0 ? prey : (p && p.health > 0 ? p : null); }
@@ -1062,7 +1076,7 @@ class AjarSense : Inventory
 	// after them and can see that door goes the same way.
 	void Follow(Line l, Actor p)
 	{
-		if (!owner || owner.health <= 0 || !Fits()) return;
+		if (!owner || owner.health <= 0 || !Fits() || Leashed(l)) return;
 		if (owner.target != p && !(lure && owner.target == lure)) return;
 		if (!lure) lure = Spawn("AjarLure", owner.pos);
 		Vector2 n = (l.delta.y, -l.delta.x).Unit();
@@ -1123,6 +1137,7 @@ class AjarSense : Inventory
 			Vector2 img;
 			Line src;
 			[seen, img, src] = AjarSight.DoorImage(owner, q);
+			if (seen && Leashed(src)) seen = false;
 			// Having seen you through a door it keeps making for that door for
 			// a while: the view through an opening is lost after a step or two.
 			if (seen)

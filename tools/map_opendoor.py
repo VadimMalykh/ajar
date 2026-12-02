@@ -16,7 +16,8 @@ its own: W1 (A, west: the dispensary, the blue card), E1 (A, east: the specimen 
 doorway THEN; the red skull), E2 (C, south: its strongroom behind a Doom door, RED), W3 (D, north: the stair hall
 in the court's south-west corner; its stair up the court's west side to the gallery, U1..U4, behind DU1), E3 (D's
 south-east corner, east: the reading rooms; the duct's south hatch), W4 (E, east: laboratories), E4 (F, east: the
-canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, Doom's supplies), the north stair (G,
+canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door with the red skull's lock, Doom's supplies and the machine's
+first key), the north stair (G,
 south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
 the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
 nothing passes, shoots or sees through but the eye. East of A and B, where the building turns round its own inner
@@ -27,15 +28,17 @@ true outer walls, A's and B's west and C's north, four yards outside of the same
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
 and not as a well. No window in MAP25 looks at a painted sky. North of
-Entryway, NOW sealed off from it (the neck that joins Entryway's green corridor is THEN's alone): the passage, the
+Entryway, NOW sealed off from it but while the machine runs (the neck that joins Entryway's green corridor is a leaf NOW,
+open exactly while the clocked door hangs in the machine: NECK; PLAN.md "MAP25: the neck to Entryway is open while the
+machine runs (2026-12-02)"): the passage, the
 yellow door, DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken),
 and east of the passage south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py;
 PLAN.md, "MAP25, second version, part B" and "MAP25: BLUE and the way out behind the machine"): THEN its doors stand
-open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the second from the
-theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
+open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the first from the
+stores' closet NOW, behind the red skull's door, since 2026-12-02; the second from the theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
 hung there, the booth's only way out: tools/map_opendoor_theatre.py; PLAN.md, "MAP25: the theatre without notices");
 NOW the hall, the passage and the night room are one pocket, Doom's, reached only through the clocked door hung THEN
-in the machine, and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
+in the machine (and, while it hangs there, by the neck from Entryway), and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
 door the last fight comes. The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
@@ -61,6 +64,8 @@ OFF = (6144, 0)                     # THEN is NOW shifted by this (Times: a poin
 CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a fire door open (4 under it)
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
+NECK = (320, 1664, 384, 1728)       # the neck between Entryway's green corridor (its line 302) and the passage
+NECK_TAG = 2504                     # NOW a leaf, open while the machine runs (ledger25.zs AjarLedger.NECK_TAG)
 DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
 # the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
 # hall), the fire door between two is 16 deep, the corridor's width
@@ -726,7 +731,8 @@ class Level:
         # E2's strongroom: a Doom door (the blue card) in its south wall
         self.doom_door((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
         self.area(STRONG_BOX, P.E2, "store", step=128, only=NOW, ceil=128)
-        # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it (things())
+        # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it and the machine's
+        # first key (things())
         self.doom_door((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
         self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
         # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
@@ -787,15 +793,22 @@ class Level:
         self.area((-128, 576, -64, 704), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 104, step=128, lamps=False)
         if not self.classic:
             # Entryway's stand-in: a room of Doom's stone, the throat at its south end, the passage at its north
+            # (through the neck: its wall goes on over it while it is shut, as Entryway's line 302 does)
             m.sector([(-192, 704), (-192, 1664), (448, 1664), (448, 704)], floor=LEDGE, ceil=LEDGE + 200,
                      light=176, wall="STONE2", ftex="FLOOR0_1", ctex="CEIL3_3", raw=leak(P.SRC))
+            m.line((NECK[0], NECK[1]), (NECK[2], NECK[1]), upper="STONE2", dontpegtop=True)
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
-        # corridor (Entryway's line 302) is THEN's alone: NOW the passage is sealed off from Entryway, one pocket with
-        # the machine hall and the night room (PLAN.md, "MAP25: BLUE and the way out behind the machine")
-        self.area((320, 1664, 384, 1728), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False,
-                  only=THEN)
+        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN; NOW it is a leaf,
+        # its ceiling on its floor, so that the passage is one pocket with the machine hall and the night room (PLAN.md,
+        # "MAP25: BLUE and the way out behind the machine"), and src/zscript/ledger25.zs raises it while the machine
+        # runs (PLAN.md, "MAP25: the neck to Entryway is open while the machine runs (2026-12-02)"; puzzle25.NECK)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE, step=128, lamps=False, only=NOW,
+                  now=dict(id=NECK_TAG))
+        t.now.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), dontpegtop=True)      # (shut: the passage's wall goes on)
+        assert NECK[2] - NECK[0] >= 64
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
         self.yellow_door((288, 1856), (416, 1856))
         self.area((288, 1872, 416, 2000), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
@@ -1092,9 +1105,18 @@ class Level:
                 a, v = budget.AMMO[kind]
                 have += budget.DMG[a] * v
                 i += 1
-            items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
+            own = region in OWN_HEALTH                      # (U3, U4: health by its tenants, the fill in its offices)
+            heal = sum(budget.HP[k] for k in kinds) if own else hp
+            items += [2012] * max(1, heal // 500) + [2011] * (heal // 400)
+            where = boxes
+            if own:
+                where = _O(region)
+                rest = [p for p in rest if any(b[0] < p[0] < b[2] and b[1] < p[1] < b[3] for b in where)]
+                if OWN_HEALTH[region] and 2011 in items:    # (U3's first stimpack where it was, in the gallery)
+                    items.remove(2011)
+                    put(region, *OWN_HEALTH[region], 2011)
             if len(items) > len(rest) and taken:            # (E1: the red skull's ambush asks for more)
-                rest += more_spots(boxes, len(items) - len(rest), avoid, placed + [w[:3] for w in taken], rest)
+                rest += more_spots(where, len(items) - len(rest), avoid, placed + [w[:3] for w in taken], rest)
             assert len(items) <= len(rest), (region, len(items), len(rest))
             for kind, (x, y) in zip(items, rest):
                 put(region, x, y, kind)
@@ -1129,18 +1151,20 @@ class Level:
     def ambush_spots(self, name, boxes, waves, avoid, placed, taken):
         """The spots of a key's waves that stand in parts of one region (its `boxes`): in its first room (WHERE) or
         in file in one of its rooms (FILE). `waves` [(index, wave)]; returns [(index, kind, x, y, angle, after, skill,
-        region)] in the waves' order. Each on the 16s, 48 in from the walls, clear (72) of `avoid` and of the frames'
-        mouths, clear of the tenants `placed` and of the spots before it (`taken`, which it adds to: (x, y, radius,
-        wave)) by both radii and 8; a file's only of its own wave's (a spot of a later wave still stood on waits
-        until it is free, AjarHandler.AmbushTick); the nearest such to its target: a wave's targets spread over its
-        part, or a file's own (one wave: the same `after` and `where`). Facing the key."""
+        region)] in the waves' order. Each on the 16s, 48 in from the walls (a file's 32 and its radius and 8: two
+        abreast across a 128 gallery), clear (72) of `avoid` and of the frames' mouths, clear of the tenants `placed`
+        and of the spots before it (`taken`, which it adds to: (x, y, radius, wave)) by both radii and 8; a file's
+        only of its own wave's (a spot of a later wave still stood on waits until it is free,
+        AjarHandler.AmbushTick); the nearest such to its target: a wave's targets spread over its part, or a file's
+        own (one wave: the same `after` and `where`). Facing the key."""
         import math
         kx, ky = KEYSPOT[name]
         shut = list(avoid) + getattr(self, "mouths", [])
-        def cands(box):
+        def cands(box, margin=48):
             x0, y0, x1, y1 = box
             up = lambda v: -(-v // 16) * 16                # (on the 16s: the first room's walls may not be)
-            return [(x, y) for y in range(up(y0 + 48), y1 - 47, 16) for x in range(up(x0 + 48), x1 - 47, 16)
+            return [(x, y) for y in range(up(y0 + margin), y1 - margin + 1, 16)
+                    for x in range(up(x0 + margin), x1 - margin + 1, 16)
                     if all(abs(x - a) > 72 or abs(y - b) > 72 for a, b in shut)]
         x0, y0, x1, y1 = boxes[0]
         mid = (x0 + x1) // 2
@@ -1167,14 +1191,16 @@ class Level:
         for (after, where), wave in groups.items():
             if isinstance(where, tuple):                   # a file: in the region's room its targets are in
                 box = next(b for b in boxes if all(b[0] < x < b[2] and b[1] < y < b[3] for x, y in where[2]))
-                cand, inside, near = cands(box), lambda x, y: True, 32
+                cand, inside, near, edge = cands(box, 32), lambda x, y: True, 32, box
             else:
                 cand, inside, near = cands(boxes[0]), part[where], 192 if where in ("corners", "far") else None
+                edge = None
             for (j, kind, skill), (tx, ty) in zip(wave, targets(where, len(wave))):
                 r = RADIUS.get(kind, 20)
                 clear = placed + [(a, b, rb) for a, b, rb, w in taken
                                   if w == (after, where) or not isinstance(where, tuple)]
                 ok = [p for p in cand if inside(*p)
+                      and (edge is None or min(p[0] - edge[0], edge[2] - p[0], p[1] - edge[1], edge[3] - p[1]) >= r + 8)
                       and all(max(abs(p[0] - a), abs(p[1] - b)) >= r + rb + 8 for a, b, rb in clear)]
                 assert ok, (name, kind, where)
                 x, y = min(ok, key=lambda p: (math.hypot(p[0] - tx, p[1] - ty), p))
@@ -1214,6 +1240,13 @@ class Level:
         ajarmap.door(m, BLUE, *BLUE_AT, angle=180)                       # in the machine hall's closet NOW
         t.now.thing(ST_CLOSET[0] + 84, 68, 2013, id=DOOMS)                # the stores' closet: a soul sphere, ...
         t.now.thing(ST_CLOSET[2] - 84, 68, 2019, id=DOOMS)                # ... a blue armour
+        # ... and at its back, in the middle, the machine's first key (2026-12-02; ledger25.zs AjarFirstKey; PLAN.md
+        # "MAP25: the machine's first key behind the stores' red door"): Doom's thing of the stores, as their supplies
+        num, place = P.FIRST_KEY
+        assert place == "ST_CL" and P.PLACES[place] == P.ST
+        assert ST_CLOSET[0] < FIRST_KEY_AT[0] < ST_CLOSET[2] and ST_CLOSET[3] - 48 <= FIRST_KEY_AT[1] < ST_CLOSET[3] - 20
+        assert FIRST_KEY_AT[0] == (ST_CLOSET[0] + ST_CLOSET[2]) // 2
+        t.now.thing(*FIRST_KEY_AT, num, id=DOOMS)
         t.now.thing(-384, -6752, 2023, id=DOOMS)                        # the lodge's secret: a berserk pack, ...
         t.now.thing(-320, -6752, 2019, id=DOOMS)                        # ... a blue armour
         t.now.thing(*DUCT.p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere, in its closet
@@ -1227,6 +1260,7 @@ class Level:
 START, CLOCKED_AT, GREEN_AT = (-1200, -7248), (-1552, -7348), (-816, -7348)
 RED_AT, BLUE_AT = (-592, -5152), (1872, 1792)     # BLUE: in the machine hall's closet (map_opendoor_machine.CLOSET)
 KEYSPOT = {"blue card": (-1804, -6080), "yellow card": (-96, -2100), "red skull": (-704, -5948)}
+FIRST_KEY_AT = (652, 180)           # the machine's first key: the stores' closet's back, in the middle (puzzle25.FIRST_KEY)
 
 # --- tenants and supplies -----------------------------------------------------------------------------------------------
 ZOM, SGT, IMP, PINK, SPEC, CG, HK, BARON, REV, CACO, MANC, ARACH = 3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3005, 67, 68
@@ -1275,23 +1309,30 @@ TENANTS = {
 # south-west corner, as all three were before 2026-11-29), skill: the lowest difficulty it is there on (None: thinned
 # as ambushers are, ajarmap.ambush))). Laid in this order and counted in it for the thinning: the red skull's last,
 # so that the blue card's and the yellow card's keep their difficulty (PLAN.md, "MAP25: the red skull's ambush,
-# bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 12 where
+# bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 16 where
 # there were 4 (a multiple of four: the red skull's and the machine hall's thinning as before), all with their skill:
-# a pincer in the gallery, the corridor closing from both ends, U3's office the only cover and the last wave in it
-# too (PLAN.md, "MAP25: the yellow card's ambush, a pincer in the gallery")
+# since 2026-12-02 from three sides at once, at 0, 3 and 6 s: hell knights abreast on the way home and the baron
+# behind them, demons and spectres in file from the north and hell knights abreast after them, spectres and then
+# chaingunners in U3's office (its "corners": its west half does not hold them besides the spectres). Nobody in the
+# gallery's line shoots another's back or the other end: only hell knights and the baron throw along it (they do not
+# hurt each other), the north presses with teeth, hitscan is in the office only (PLAN.md, "MAP25: the yellow card's
+# ambush, three sides at once"; it was a pincer in files, 12, from 2026-12-01)
 AMBUSH_KEY = 67
 FILE = "file"
-U3_SOUTH = (FILE, P.U3, ((-96, -2304), (-96, -2368)))           # U3's gallery, south of the office's doorway
-U3_END = (FILE, P.U3, ((-96, -2440),))                          # ... at its south end
-U4_DUC = (FILE, P.U4, ((-96, -1936), (-96, -1872)))             # U4's gallery just past DUc (twice: 0 s and 5 s)
-U4_NORTH = (FILE, P.U4, ((-96, -1808), (-96, -1700), (-96, -1620)))   # ... further north, the hell knight in front
+U3_SOUTH = (FILE, P.U3, ((-128, -2336), (-64, -2336)))         # U3's gallery, the way home, just south of the office
+U3_END = (FILE, P.U3, ((-96, -2416),))                          # ... behind them, at its south end
+U4_DUC = (FILE, P.U4, ((-96, -1936), (-96, -1856)))             # U4's gallery past DUc, in file (twice: 0 s and 3 s)
+U4_BEHIND = (FILE, P.U4, ((-96, -1776), (-96, -1696)))          # ... behind them
+U4_ABREAST = (FILE, P.U4, ((-128, -1856), (-64, -1856)))        # ... two abreast, the last
 AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None)]),
-            "yellow card": (P.U3, [(PINK, 1, 0, U3_SOUTH, 1), (PINK, 1, 0, U3_SOUTH, 2),
-                                   (IMP, 1, 0, U4_DUC, 1), (IMP, 1, 0, U4_DUC, 2),
-                                   (HK, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 1), (CG, 1, 2, U4_NORTH, 3),
-                                   (REV, 1, 5, U3_END, 2),
-                                   (SPEC, 1, 5, "west", 1), (SPEC, 1, 5, "west", 3),
-                                   (IMP, 1, 5, U4_DUC, 1), (IMP, 1, 5, U4_DUC, 3)]),
+            "yellow card": (P.U3, [(HK, 1, 0, U3_SOUTH, 1), (HK, 1, 0, U3_SOUTH, 2),
+                                   (PINK, 1, 0, U4_DUC, 1), (PINK, 1, 0, U4_DUC, 2),
+                                   (SPEC, 1, 0, "west", 1), (SPEC, 1, 0, "west", 2),
+                                   (PINK, 1, 3, U4_DUC, 1), (PINK, 1, 3, U4_DUC, 3),
+                                   (SPEC, 1, 3, U4_BEHIND, 1), (SPEC, 1, 3, U4_BEHIND, 1),
+                                   (CG, 1, 3, "corners", 1), (CG, 1, 3, "corners", 2), (CG, 1, 3, "corners", 3),
+                                   (BARON, 1, 6, U3_END, 3),
+                                   (HK, 1, 6, U4_ABREAST, 1), (HK, 1, 6, U4_ABREAST, 3)]),
             "red skull": (P.E1, [(HK, 2, 0, "ring", None), (IMP, 4, 0, "ring", None),
                                  (CG, 2, 2, "west", None), (PINK, 3, 2, "west", None),
                                  (REV, 2, 5, "corners", None), (CACO, 2, 5, "corners", None),
@@ -1300,8 +1341,9 @@ AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None
 # its corners, the furthest from the key first; "far" the corner furthest from the key. Each spot 48 in from the
 # walls, clear of `avoid` and of the frames' mouths (72), of the region's tenants and of each other by their radii
 # (+8); the region's supplies keep AMBUSH_CLEAR more than an ambusher's radius off its spot. A FILE's spots are the
-# nearest such to its targets (within 32), clear of its own wave's (not of the other waves': a spot still stood on
-# waits until it is free), laid before the region's tenants, which keep clear of them
+# nearest such to its targets (within 32; 32 in from the walls and the ambusher's radius and 8, not 48: since
+# 2026-12-02 its ranks stand two abreast across the 128 gallery), clear of its own wave's (not of the other waves':
+# a spot still stood on waits until it is free), laid before the region's tenants, which keep clear of them
 WHERE = ("ring", "west", "corners", "far")
 
 
@@ -1310,6 +1352,12 @@ def stands_in(region, where):
     return where[1] if isinstance(where, tuple) else region
 RING = (96, 160)
 AMBUSH_CLEAR = 28                   # an item's radius (20) and 8
+# regions whose medikits and stimpacks follow their own tenants' hit points only (the ambushers count for ammunition
+# alone) and whose fill stands in their offices only, the gallery kept for the fight; a place: where its first
+# stimpack stands instead (U3's, in the gallery, as before). Since 2026-12-02 (PLAN.md, "MAP25: the yellow card's
+# ambush, three sides at once"): the first build of it had 22 supplies in U3, ten of them in the gallery at the hell
+# knights' feet
+OWN_HEALTH = {P.U3: (-96, -2226), P.U4: None}
 # supplies, by tier (the stretches' order): what fills a region's ammunition to RATIO times its tenants' hit points
 SUPPLY = {0: (2049, 2048, 2008), 1: (2049, 2048, 2046), 2: (2049, 2046, 17)}
 RATIO = 2.0

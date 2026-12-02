@@ -22,7 +22,8 @@
 //   * its geometry: the region's thing (AjarLeakRegion, an AjarThenCause of two settings: 0 untaken, 1 taken)
 //     moves the sectors tagged args[1] to their heights (ajarthen.heights) as then.zs moves any cause's, over
 //     MOVE_TICS, a ceiling waiting for whoever stands under it (user_hold). A Doom door's leaf (user_doom) has its
-//     USE specials only while taken, and is shut (waiting for whoever stands in it) when it is untaken. A sector
+//     USE specials only while taken, and is shut (waiting for the player or a thing in it; since 2026-12-02 a
+//     monster in it is sent home, below) when it is untaken. A sector
 //     with user_ddamage hurts the player standing on it while taken (nukage).
 // The fire door NOW: shut THEN, it is a Doom door (its lines' Door_Raise: USE, it shuts by itself; no monsteruse);
 // open THEN, it stands open (moved up over MOVE_TICS) and its lines do nothing, so it cannot be shut. Neither is
@@ -34,6 +35,15 @@
 // both times sounds as it moves (Doom II's door opening and closing, a thud as it lands shut; a Doom door by USE
 // NOW has Doom's own sequence), and a release button THEN (a line with user_lampopen: Thing_Activate on the
 // cause, as the door's faces) shows its lamp green while the door is open, red while it is shut, and clicks.
+// What a door shut THEN keeps out NOW, it has always kept out (2026-12-02; PLAN.md "MAP25: a door shut THEN keeps
+// Doom out NOW"; SendHome, KeepOut): a leaf the leak brings down (a fire door shut THEN, a Doom door of a region gone
+// untaken) waits for the player and for a solid thing that is not a monster, as before, but not for a live monster:
+// that is sent home, and the leaf comes down. At a flip every live monster standing in a region that has just gone
+// untaken, or in a fire door's leaf both of whose regions are now untaken, is sent home too. Home: a tenant goes as
+// when its region is untaken and taken again (to limbo; back on its own spot once it is free, while its region is
+// taken); a stranger (a monster at the start that is no tenant: MAP25's Entryway's) to limbo and back on its start
+// spot once it is free. A monster with no home known (come later, not adopted) is left alone, and a leaf waits for it.
+// A monster walking NOW through a fire door the player opened by USE is Doom's business: the law is about THEN.
 // THEN is never taken and has no tenants. Measured (the tests' MODE=8): Flip's sectors, sides and milliseconds.
 //
 // A look's decor (MAP25: tools/look25.py; decor25.zs): an AjarDecor25 with args[1] 1 (the Institute's, NOW: a wreck)
@@ -127,6 +137,14 @@ class AjarLeakHandler : EventHandler
 	Array<int> lsRegion, lsF0, lsF1, lsC0, lsC1, lsL0, lsL1, lsDmg;
 	Array<Line> lpLine;
 	Array<int> lpSide, lpPart, lpRegion, lpT0, lpT1;
+
+	// strangers (2026-12-02): the live monsters NOW at the start that are no region's tenants (no tid DOOMS, or in no
+	// region: MAP25's Entryway's in the classic join), and their start spots: sent home as a tenant is (SendHome)
+	Array<Actor> strangers;
+	Array<double> sX, sY, sZ, sAngle;
+	Array<bool> sAway;
+	Array<Actor> homeless;         // monsters with no home known, told of once (the tests)
+	int keptOut;                   // monsters sent home by a door shut THEN (the tests)
 
 	// tenants and items
 	Array<Actor> tenants;
@@ -275,6 +293,13 @@ class AjarLeakHandler : EventHandler
 			}
 			else { items.Push(a); itemRegion.Push(n); }
 		}
+		let mi = ThinkerIterator.Create("Actor");
+		while (a = Actor(mi.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || tenants.Find(a) != tenants.Size()) continue;
+			strangers.Push(a); sAway.Push(false);
+			sX.Push(a.pos.x); sY.Push(a.pos.y); sZ.Push(a.pos.z); sAngle.Push(a.angle);
+		}
 		let dci = ThinkerIterator.Create("AjarDecor25");
 		AjarDecor25 dc;
 		while (dc = AjarDecor25(dci.Next()))
@@ -288,8 +313,8 @@ class AjarLeakHandler : EventHandler
 		FireDoors(true);
 		FireSetup();
 		if (Testing())
-			Console.Printf("AJARTEST info leak: %d regions (sources %x), %d fire doors, %d frames, %d look sectors, %d look parts, %d tenants, %d items, %d leaves, %d decor; taken %x",
-				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), decor.Size(), taken);
+			Console.Printf("AJARTEST info leak: %d regions (sources %x), %d fire doors, %d frames, %d look sectors, %d look parts, %d tenants, %d items, %d leaves, %d decor; taken %x; %d strangers",
+				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), decor.Size(), taken, strangers.Size());
 	}
 	int CountRegions() { int k = 0; for (int i = 0; i < region.Size(); i++) if (region[i]) k++; return k; }
 	static bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
@@ -414,6 +439,7 @@ class AjarLeakHandler : EventHandler
 			ShowItem(i, IsTaken(itemRegion[i]));
 			ni++;
 		}
+		if (!start) KeepOut(changed);
 		for (int n = 1; n < region.Size(); n++)
 		{
 			if (!region[n] || !(changed & (1 << n))) continue;
@@ -446,10 +472,14 @@ class AjarLeakHandler : EventHandler
 		if (!a || a.bDestroyed) return;
 		if (a.health <= 0) { a.bInvisible = true; return; }          // killed is for good: the corpse is not there
 		isAway[i] = true;
+		ToLimbo(a, i);
+	}
+	void ToLimbo(Actor a, int slot)
+	{
 		a.Deactivate(null);
 		a.target = null;
 		a.lastenemy = null;
-		a.SetOrigin(limbo + ((i % 8) * 48 - 168, (i / 8) * 48 - 168, 0), false);
+		a.SetOrigin(limbo + ((slot % 8) * 48 - 168, (slot / 8) * 48 - 168, 0), false);
 		a.vel = (0, 0, 0);
 		a.bInvisible = true;
 		a.ClearInterpolation();
@@ -464,8 +494,12 @@ class AjarLeakHandler : EventHandler
 		if (!isAway[i]) return;
 		if (!SpotFree(i)) return;
 		isAway[i] = false;
-		a.SetOrigin((homeX[i], homeY[i], homeZ[i]), false);
-		a.angle = homeAngle[i];
+		FromLimbo(a, (homeX[i], homeY[i], homeZ[i]), homeAngle[i]);
+	}
+	void FromLimbo(Actor a, Vector3 home, double angle)
+	{
+		a.SetOrigin(home, false);
+		a.angle = angle;
 		a.vel = (0, 0, 0);
 		a.bInvisible = false;
 		a.ClearInterpolation();
@@ -473,22 +507,97 @@ class AjarLeakHandler : EventHandler
 		a.SetState(a.SpawnState);
 	}
 
-	bool SpotFree(int i)
+	bool SpotFree(int i) { return FreeAt(tenants[i], (homeX[i], homeY[i], homeZ[i])); }
+	static bool FreeAt(Actor a, Vector3 p)
 	{
-		Actor a = tenants[i];
-		let bi = BlockThingsIterator.CreateFromPos(homeX[i], homeY[i], homeZ[i], a.height, a.radius, false);
+		let bi = BlockThingsIterator.CreateFromPos(p.x, p.y, p.z, a.height, a.radius, false);
 		while (bi.Next())
 		{
 			Actor o = bi.thing;
 			if (!o || o == a || !(o.player || o.bSolid) || o.bNoBlockmap) continue;
-			if (abs(o.pos.x - homeX[i]) >= o.radius + a.radius || abs(o.pos.y - homeY[i]) >= o.radius + a.radius) continue;
-			if (o.pos.z >= homeZ[i] + a.height || o.pos.z + o.height <= homeZ[i]) continue;
+			if (abs(o.pos.x - p.x) >= o.radius + a.radius || abs(o.pos.y - p.y) >= o.radius + a.radius) continue;
+			if (o.pos.z >= p.z + a.height || o.pos.z + o.height <= p.z) continue;
 			return false;
 		}
 		return true;
 	}
 
 	bool Waiting(int i) { return isAway[i] && IsTaken(tenantRegion[i]); }
+
+	// --- what a door shut THEN keeps out NOW, it has always kept out (2026-12-02; PLAN.md "MAP25: a door shut THEN
+	// keeps Doom out NOW") ----------------------------------------------------------------------------------------
+	// A live monster in a leaf the leak brings down (MoveLeaves, Occupied), in a region that has just become untaken,
+	// or in a fire door's leaf both of whose regions are now untaken, one of them just (KeepOut, at a flip), is sent
+	// home: a tenant as when its region is untaken and taken again (Away; Back on its own spot, idle, once the spot is
+	// free, while its region is taken); a stranger (a monster at the start that is no tenant) to limbo and back on its
+	// start spot once it is free. A monster with no home known (come later, not adopted) is left alone: false.
+	bool SendHome(Actor a, string why)
+	{
+		int i = tenants.Find(a);
+		if (i < tenants.Size())
+		{
+			if (isAway[i]) return true;
+			Away(i);
+		}
+		else
+		{
+			i = strangers.Find(a);
+			if (i >= strangers.Size())
+			{
+				if (Testing() && homeless.Find(a) == homeless.Size())
+				{
+					homeless.Push(a);
+					Console.Printf("AJARTEST info leak: a %s %s has no home known: left alone", a.GetClassName(), why);
+				}
+				return false;
+			}
+			if (sAway[i]) return true;
+			sAway[i] = true;
+			ToLimbo(a, tenants.Size() + i);
+		}
+		keptOut++;
+		if (Testing()) Console.Printf("AJARTEST info leak: kept out: a %s %s, sent home (t=%d)", a.GetClassName(), why, level.maptime);
+		return true;
+	}
+	void StrangerBack(int j)
+	{
+		Actor a = strangers[j];
+		if (!a || a.bDestroyed || a.health <= 0) { sAway[j] = false; return; }
+		Vector3 home = (sX[j], sY[j], sZ[j]);
+		if (!FreeAt(a, home)) return;
+		sAway[j] = false;
+		FromLimbo(a, home, sAngle[j]);
+	}
+	bool InLeaf(Actor a, int k)
+	{
+		return a.pos.x + a.radius > lx1[k] && a.pos.x - a.radius < lx2[k] && a.pos.y + a.radius > ly1[k] && a.pos.y - a.radius < ly2[k];
+	}
+	// at a flip: who stands where the doors shut THEN have just closed off
+	void KeepOut(int changed)
+	{
+		int gone = changed & ~taken;
+		if (!gone) return;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || a.bNoBlockmap) continue;
+			int n = RegionOf(level.PointInSector(a.pos.xy));
+			if (n > 0)
+			{
+				if (gone & (1 << n)) SendHome(a, String.Format("at (%.0f,%.0f) in region %d, untaken", a.pos.x, a.pos.y, n));
+				continue;
+			}
+			for (int k = 0; k < leaf.Size(); k++)
+			{
+				if (leafKind[k] != 0) continue;
+				int ra = fdA[leafOf[k]], rb = fdB[leafOf[k]];
+				if (IsTaken(ra) || IsTaken(rb) || !(gone & ((ra > 0 ? 1 << ra : 0) | (rb > 0 ? 1 << rb : 0))) || !InLeaf(a, k)) continue;
+				SendHome(a, String.Format("at (%.0f,%.0f) in the leaf of regions %d and %d, both untaken", a.pos.x, a.pos.y, ra, rb));
+				break;
+			}
+		}
+	}
 
 	// A monster that came later (an ambusher whose spot has tid ADOPTED: ajar.zs, AmbushTick; MAP25) is a tenant of
 	// the region it came in, its spot its own; in limbo at once if that region is not taken.
@@ -598,8 +707,8 @@ class AjarLeakHandler : EventHandler
 		if (leafLive[k]) Uses(k, true);
 	}
 
-	// Each tic: a leaf this moves goes on towards where it is wanted; one coming down waits for whoever stands
-	// in it; once there, a live leaf (a fire door shut THEN, a Doom door of a taken region) works by USE again.
+	// Each tic: a leaf this moves goes on towards where it is wanted; one coming down waits for the player or a
+	// thing standing in it (a monster with a home is sent home: Occupied); once there, a live leaf (a fire door shut THEN, a Doom door of a taken region) works by USE again.
 	void MoveLeaves()
 	{
 		for (int k = 0; k < leaf.Size(); k++)
@@ -623,18 +732,23 @@ class AjarLeakHandler : EventHandler
 		}
 	}
 
+	// Whether anyone holds leaf k up: the player, a solid thing that is not a monster, a monster with no home known.
+	// A live monster with a home is sent home and does not (2026-12-02, SendHome: the door was shut THEN, so it could
+	// never have stood there); nothing is crushed.
 	bool Occupied(int k)
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
+		bool held = false;
 		while (a = Actor(it.Next()))
 		{
 			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap || a is "AjarThenTarget") continue;
-			if (a.pos.x + a.radius <= lx1[k] || a.pos.x - a.radius >= lx2[k]) continue;
-			if (a.pos.y + a.radius <= ly1[k] || a.pos.y - a.radius >= ly2[k]) continue;
-			return true;
+			if (!InLeaf(a, k)) continue;
+			if (!a.player && a.bIsMonster && a.health > 0
+				&& SendHome(a, String.Format("at (%.0f,%.0f) in a leaf coming down (%.0f,%.0f)", a.pos.x, a.pos.y, leaf[k].centerspot.x, leaf[k].centerspot.y))) continue;
+			held = true;
 		}
-		return false;
+		return held;
 	}
 
 	// --- fire doors heard, and their release buttons (2026-11-29; PLAN.md "MAP25: fire doors that show they can be
@@ -773,6 +887,7 @@ class AjarLeakHandler : EventHandler
 		FireSounds();
 		Lamps();
 		for (int i = 0; i < tenants.Size(); i++) { if (Waiting(i)) Back(i); Drops(i); }
+		for (int j = 0; j < strangers.Size(); j++) if (sAway[j]) StrangerBack(j);
 		if (flip) return;
 		double t = MSTimeF() - t0;
 		tickMs += t; tickMax = max(tickMax, t); ticks++;
