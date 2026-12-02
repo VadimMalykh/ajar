@@ -2262,6 +2262,10 @@ CELL_TENANTS = [(KNIGHT, 2), (REVENANT, 1), (IMP, 3)]  # skill 3 (thinned on 1 a
 CELL_NIGHT = [(KNIGHT, 1), (IMP, 1)]                    # ... and these more on 4 ("Night shift")
 CELL_FINDS = [(83, -808, -2144), (17, -872, -2336), (17, -760, -2336)]     # a megasphere, two cell packs
 CELL_NUM = {}           # the numbers map20.zs's MODE=11 reads (MapSpot 3152)
+# the race (PLAN.md, "The race: a second answer, accepted"): (the twin's frame, the third door, its frame), as accepted
+CELL_RACES = [(102, "BLUE", 101), (107, "GREEN", 109), (109, "GREEN", 107), (112, "BLUE", 113), (112, "GREEN", 113),
+              (131, "GREEN", 135), (133, "BLUE", 131), (133, "BLUE", 135), (135, "GREEN", 131), (151, "GREEN", 152),
+              (152, "GREEN", 151)]
 
 
 def _cell_run(levels, links, seconds=60):
@@ -2367,9 +2371,11 @@ def cell_facts():
     # 19 (cont.): a later draining, from outside: the twin in any other frame, BLUE, GREEN or nothing in another frame
     # of that frame's basin (or in 142), every basin at its highest and the bath full, the leaf hung in 141 last: does
     # the bath stay at -24 or over for the swim and then fall to -144 or under by itself?
-    # (not foreseen by the design, PLAN.md's "the cell opens only by draining the bath from inside the copy": found by
-    # this search on 2026-12-02 and reported, not a problem of the build's; Fable decides)
-    tried, ways_round, shut_out = 0, [], 0.0
+    # "The race", a second answer (PLAN.md, "MAP20: the cell under the deep end", "The race: a second answer, accepted";
+    # decided 2026-12-02 by the session on Fable): the twin hung where a third door drains its basin, the leaf hung in 141
+    # last and the swim made before the bath falls under -24; the copy is left by its steps at any level, so nothing is
+    # lost by it. The build fails only if the list changes (a change to the level that opens or shuts one is noticed).
+    tried, races = 0, []
     start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
     start[TSB] = full
     outside = {**{n: f for n, f in FRAMES.items() if n not in (141, 142)}, **BRASS}
@@ -2385,20 +2391,21 @@ def cell_facts():
             window = _first(tr, lambda v: v < PANE_SILL - REACH)
             window = 90.0 if window is None else window
             freed = _first(tr, free)
-            if freed is None:
-                continue
-            if window >= swim:
-                ways_round.append(f"the twin in {x}" + (f" and {'BLUE' if other[0] == BLUE else 'GREEN'} in "
-                                  f"{other[1]}" if other else "") + f" (swum in for {window:.1f} s, free {freed:.1f} s)")
-            else:
-                shut_out = max(shut_out, window)
-    lines.append(f"      a later draining from outside (the leaf hung in 141 last, its twin in each other frame "
-                 f"({len(outside)}), with BLUE, GREEN or nothing in another frame of the twin's basin or in 142, every "
-                 f"basin at its highest and the bath at {full:.0f}: {tried} hangings, 90 s each): where the bath goes "
-                 f"under {sill + HOLD} at all, it is under {PANE_SILL - REACH} within the swim ({swim:.2f} s) but in "
-                 f"{len(ways_round)}: " + ("none" if not ways_round else ", ".join(ways_round) + ": the player swims "
-                 f"into the copy and its door is freed later by itself, without the secret night room (more answers "
-                 f"than the design's, not foreseen by it)"))
+            if freed is not None and window >= swim:
+                races.append((x, None if not other else ("BLUE" if other[0] == BLUE else "GREEN"),
+                              other[1] if other else None, window, freed))
+    found = sorted((x, d, y) for x, d, y, _, _ in races)
+    if found != sorted(CELL_RACES):
+        problems.append(f"the race (a second answer to the cell, accepted as 11): now {found}, not {sorted(CELL_RACES)}")
+    CELL_NUM["races"] = races
+    lines.append(f"      also answers, by a race (accepted 2026-12-02: PLAN.md, \"The race\"): the twin hung where a third "
+                 f"door drains its basin, the leaf hung in 141 last (every basin at its highest and the bath at {full:.0f}; "
+                 f"{tried} hangings looked at, the twin in each of {len(outside)} other frames with BLUE, GREEN or nothing "
+                 f"in another frame of its basin or in 142, 90 s each), the bath stays at {PANE_SILL - REACH} or over for "
+                 f"longer than the swim ({swim:.2f} s) and frees the door later by itself: {len(races)}, "
+                 + ", ".join(f"the twin in {x}" + (f" and {d} in {y}" if d else "") + f" (at -24 or over {w:.1f} s, "
+                             f"free after {fr:.1f} s)" for x, d, y, w, fr in races)
+                 + f"; the list as accepted: " + ("yes" if found == sorted(CELL_RACES) else "no"))
     CELL_NUM.update(free=round(t_free * TIC), rest=round(t_rest * TIC), both=round(both[-1] * 100),
                     again=round((_first(again, held) or 0) * TIC))
     # 20. nothing is lost, and the tenants

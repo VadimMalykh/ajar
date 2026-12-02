@@ -63,6 +63,9 @@
 //          back down the copy's steps, USE: open, the tenants awake; into the cell (secret 2), the megasphere; BLUE in 142
 //          again with the leaves hung (-96): the door waits on the player in its doorway and on an imp, shuts once clear,
 //          refuses; out by the steps, the leaf from 141 and the secret way out as MODE=6 builds it
+//   MODE=12 (EXTRA=-nomonsters) the race, a second answer to the cell (PLAN.md, "The race: a second answer, accepted"): the
+//          bath filled and BLUE taken down, BLUE in 113, the twin in 112, the leaf in 141 last; the swim through the fourth
+//          pane before the bath is under -24; the door frees by itself; down to it, USE, the secret (1 of 3)
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -411,6 +414,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 9) Dock(mo);
 		else if (mode == 10) { LodgerWatch(); LodgerTest(mo); }
 		else if (mode == 11) CellTest(mo);
+		else if (mode == 12) RaceTest(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -2536,6 +2540,77 @@ class HighWaterTest : EventHandler
 		}
 	}
 
+	// --- MODE=12: the race, a second answer to the cell (PLAN.md, "The race: a second answer, accepted") --------------
+	// one of the measure's eleven, by script: the bath filled (BLUE in 142) and BLUE taken down; BLUE in 113, the twin in
+	// 112 (C drains slowly into the reservoir while the bath runs into C), the leaf in 141 last; the swim through the
+	// fourth pane before the bath is under -24; in the copy the door frees by itself; down to it, USE: open, the secret
+	int raceHang, racedIn, raceFree;
+	static const double RPX[] = { -640, -700, -800 };
+	static const double RPY[] = { 352, 200, 40 };
+	void RaceTest(Actor mo)
+	{
+		AjarDoor blue = Blue(), tealA = Leaf(0), tealB = Leaf(1);
+		if (Op() && PoseAt(mo, FRONT + 142)) Next();
+		if (Op() && Hang(mo, "blueIn142", blue, 142)) Next();
+		if (Op() && Rest("SB_blue142", TSB, Measured(E_SB142))) Next();
+		if (Op() && TakeDown(mo, "blueTakenDown", blue, true)) Next();
+		if (Op() && PoseAt(mo, FRONT + 113) && Hang(mo, "blueIn113", blue, 113)) Next();
+		if (Op() && PoseAt(mo, FRONT + 112) && Hang(mo, "twinIn112", tealB, 112))
+		{
+			Info("the race set: " .. Levels());
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + 141) && Hang(mo, "leafIn141Last", tealA, 141))
+		{
+			raceHang = level.maptime;
+			racedIn = raceFree = -1;
+			Check("leafOnto112", !tealA.Shut() && tealA.args[0] == 112, String.Format("%s; %s", Levels(), CellDoor()));
+			Next();
+		}
+		if (Op())
+		{
+			if (!Toward(mo, (-780, 352), WALKKEY, BT_JUMP, 16) && opT < 700) return;
+			PoseF(mo, -780, 352, 180, mo.pos.z);
+			Next();
+		}
+		if (Op() && Through(mo, "raceThroughThePane", 180, 1))
+		{
+			racedIn = level.maptime - raceHang;
+			Check("raceInTheCopyBeforeTheDoorIsFree", InCopy(mo.pos.xy) && PD(PD_CELL).held, String.Format("through %.2f s after the leaf's hanging, the bath %.2f a tic after",
+				racedIn / 35., W(TSB)));
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (PD(PD_CELL).held && opT < 2100) return;
+			raceFree = level.maptime - raceHang;
+			Check("raceDoorFreesByItself", !PD(PD_CELL).held, String.Format("free %.1f s after the leaf's hanging (the measure, from every basin at its highest: 37.4 s); %s; %s",
+				raceFree / 35., Levels(), CellDoor()));
+			wq = 0;
+			Next();
+		}
+		if (Op())
+		{
+			if (wq < 3 && Toward(mo, Copy(RPX[wq], RPY[wq]), WALKKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 12)) wq++;
+			if (wq < 3 && opT < 1400) return;
+			Keys();
+			Check("raceDownToTheCellsDoor", wq == 3 && InCopy(mo.pos.xy), String.Format("player %s; %s", PStr(mo.pos), Levels()));
+			mo.angle = 270;
+			Next();
+		}
+		if (Op() && UsePD(mo, "raceCellOpens", PD_CELL, true)) Next();
+		if (Op() && DoorState("raceCellOpen", PD_CELL, true)) Next();
+		if (Op())
+		{
+			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 280) return;
+			Keys();
+			Check("raceSecretWithoutTheNightRoom", InCell(mo.pos.xy) && level.found_secrets == 1 && level.total_secrets == 3,
+				String.Format("%s; %d of %d (the copy's passage not walked)", PStr(mo.pos), level.found_secrets, level.total_secrets));
+			Next();
+		}
+	}
+
 	// --- MODE=8: the way out built with the Pair, by script --------------------------------------------------
 	int stopT, raceT;
 	bool raceIn;
@@ -3252,12 +3327,17 @@ class HighWaterTest : EventHandler
 		{
 			Check("C_noLineYet", h.lodgerWaterSays == 0 && h.lodgerWaterShuts == 0,
 				String.Format("said %d, shut by water %d", h.lodgerWaterSays, h.lodgerWaterShuts));
-			// 2. the dock: BLUE in 152, Q held dry; on the quay over the cut, 151's front 326 away
+			// 2. the dock: BLUE in 152, Q held dry; on the quay over the cut, 151's front 326 away. BLUE is hung before the
+			// player is posed there (the lodger wakes as he comes within its reach, and may choose a frame in that tic)
 			Set(TQ, -32);
+			Next();
+		}
+		if (Op() && Hang(mo, "Q_blueIn152", blue, 152))
+		{
+			Check("Q_asleepUntilBlueHangs", !lq.awake, LStr(lq));
 			PoseF(mo, 3100, 1520, 0);
 			Next();
 		}
-		if (Op() && Hang(mo, "Q_blueIn152", blue, 152)) Next();
 		if (Op() && WaitKnock("Q_knocks", lq, 500)) Next();
 		if (Op())
 		{

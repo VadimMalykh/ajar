@@ -65,9 +65,7 @@ own; no board was promised.
 ### MAP20 "High Water"
 
 - Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
-  2026-12-02)", at the end). For Fable: the measure (line 19) found more answers than the design's, the bath drained
-  later from outside (the twin hung elsewhere, a third door draining that basin, the leaf in 141 hung last and the
-  swim made before the bath falls); left as built, to decide.
+  2026-12-02)"), with a second answer to it accepted ("The race", there).
 
 ### MAP21 "In the Long Run"
 
