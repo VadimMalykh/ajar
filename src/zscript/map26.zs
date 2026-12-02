@@ -901,15 +901,9 @@ class Map26Test : EightTest
 		if (At()) Pose(mo, 1600, 2016, 0);
 		if (Seg(80) && tt == 79) Check("kIsTheHubsMap", c.playing == "D_DDTBLU" && PieceOf(mo) == 1, Music());
 		if (At()) Pose(mo, CX2 + 300, CY2 + 700, 0);
-<<<<<<< HEAD
-		Wait70("crusher", "D_DDTBLU", "D_THE_DA", mo);
-		if (At()) Pose(mo, 196, 2700, 0);
-		Wait70("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
-=======
 		WaitMusic("crusher", "D_DDTBLU", "D_THE_DA", mo);
-		if (At()) Pose(mo, 2900, 2700, 0);
+		if (At()) Pose(mo, 196, 2700, 0);
 		WaitMusic("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
->>>>>>> main
 		if (At()) Pose(mo, 2016, 2592, 0);
 		WaitMusic("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
 		if (At()) Check("noLastFightYet", !c.lastFight, Music());
