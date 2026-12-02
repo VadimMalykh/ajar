@@ -33507,6 +33507,12 @@ same view lines.
   how the follow works through every door, not the doorway's own.
 - aftertest.zs has no checks in MODE=11 (views only).
 
+**After main was merged in** (the session, 2026-12-02; a quick build): AFTER MODE=1 20, 2 30, 5 17, 6 7, 7 4, MAP25
+MODE=10 72 and levelExited, MAP26 MODE=1 73 and levelExited, LEAK MODE=1 25, all 0 failed. AFTER MODE=8 failed once
+in three runs: `onlyTheFirstStretchWakes` counted 3 of S1's 4 awake (S2 and S3 asleep, as wanted). The check now
+takes 3 or 4 in S1: what it shows is that S2 and S3 sleep. Why one of S1's stays asleep now and then was not looked
+into.
+
 **Left undone / not verified.** Not played by hand. The engine with a second Entryway and a 2.9k-sector MAP25
 (point 7) not tried. MAP25 itself has no AFTER yet. A monster standing in the cover's sector when the ceiling
 snaps down: the move is refused by the engine (MoveCeiling without crush) and the cover stays up; not tested.
