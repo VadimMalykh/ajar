@@ -51,7 +51,7 @@ class PieceTest : EventHandler
 	}
 	bool Facing(Actor a, double ang) { return abs(Actor.DeltaAngle(a.angle, ang)) < 1; }
 	AjarFrame F(int id) { return h.FindFrame(id); }
-	string Music() { return String.Format("playing %s (the engine: %s), changes %d; the THEN handler's changes %d", c.playing, musplaying.name, c.musicChanges, th.musicChanges); }
+	string Music() { return String.Format("playing %s (the engine: %s), changes %d, the last at %d (now %d), wanted %s for %d; the THEN handler's changes %d", c.playing, musplaying.name, c.musicChanges, c.musicAt, level.maptime, c.doomWant, c.doomWaited, th.musicChanges); }
 	bool Said(string part) { return h.said.IndexOf(part) >= 0; }
 
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
@@ -432,30 +432,111 @@ class PieceTest : EventHandler
 	}
 
 	// === MODE=4: music by place and time; the three do not fight ==============================================
+	// (PLAN.md, "Music: a change by place waits until the one playing has had 30 seconds", 2026-12-02: the real
+	// 30 s, AjarClassic.MUSIC_MIN_TICS, and the 70-tic wait; a change of time at once)
+	Array<int> changedAt;      // every change of music seen, its level.maptime
+	int thenAt, nowAt;         // the first tic of the player THEN, and NOW again, through the door in frame 102
+	int danceFrom, danceTo;    // the walk to and fro across the seam: its first and last tic
+	int waitLen[3], waitFrom;
+	bool sawBefore;
+	int MinT() { return AjarClassic.MUSIC_MIN_TICS; }
+	void Watch(Actor mo)
+	{
+		while (changedAt.Size() < c.musicChanges) changedAt.Push(c.musicAt);
+		bool now = !InThen(mo);
+		if (!now && !thenAt && danceTo) thenAt = level.maptime;
+		if (now && thenAt && !nowAt) nowAt = level.maptime;
+	}
+	// the wait for a change by place: set at the tic before (k: 0..2) to end 2 tics after the last change + 30 s
+	void StartWait(int k) { waitFrom = c.musicAt; sawBefore = false; waitLen[k] = waitFrom + MinT() + 2 - level.maptime; }
+	void Thirty(int k, string name, string before, string after)
+	{
+		if (!Seg(waitLen[k])) return;
+		if (level.maptime == waitFrom + MinT() - 1)
+		{
+			sawBefore = true;
+			Check(name .. "NotBeforeThirtySeconds", c.playing == before && c.doomWant == after && c.doomWaited >= AjarClassic.DOOM_MUSIC_WAIT,
+				String.Format("%d tics since the last change; ", level.maptime - waitFrom) .. Music());
+		}
+		if (tt == waitLen[k] - 1)
+			Check(name .. "AtThirtySeconds", sawBefore && c.playing == after && c.musicAt - waitFrom == MinT(), String.Format("changed %d tics after the last change; ", c.musicAt - waitFrom) .. Music());
+	}
+	string Changes()
+	{
+		string s = "";
+		for (int i = 0; i < changedAt.Size(); i++) s = s .. String.Format(" %d", changedAt[i]);
+		return "changes at" .. s;
+	}
 	void Tunes(Actor mo)
 	{
-		if (Seg(3) && tt == 2) Check("corridorNowPlaysTheLevels", c.playing == "AJM_DEAD", Music());
+		Watch(mo);
+		if (Seg(3) && tt == 2) Check("corridorNowPlaysTheLevels", c.playing == "AJM_DEAD" && c.musicChanges == 0, Music());
+		// into id's room 90 tics after the level's first music: Entryway's only once that has played 30 s
 		if (At()) WalkTo(-96, 780);
-		if (Seg(90) && tt == 89) Check("idsRoomNowPlaysEntryways", PieceOf(mo) == 1 && c.playing == "D_RUNNIN", Music());
-		if (At()) WalkTo(-96, 400);
-		if (Seg(90) && tt == 89) Check("corridorNowAgain", PieceOf(mo) == 0 && c.playing == "AJM_DEAD", Music());
+		if (Seg(90) && tt == 89) { Check("idsRoomNowWaits", PieceOf(mo) == 1 && c.playing == "AJM_DEAD" && c.doomWant == "D_RUNNIN", Music()); StartWait(0); }
+		Thirty(0, "idsRoom", "AJM_DEAD", "D_RUNNIN");
+		// the clocked door hung in the corridor's frame 102 (for later)
 		if (At()) { clocked.Used(mo); Pose(mo, -200, 384, 180); }
-		if (At()) PressUse(mo);
-		if (At()) Keys(WALKKEY);
-		if (Seg(30) && tt == 29) { Keys(); Check("corridorThenPlaysThens", InThen(mo) && c.playing == th.ThenMusic() && c.playing == "AJM_AFTR", Music()); }
+		if (At()) { PressUse(mo); Check("clockedHungInTheCorridor", clocked.frame == F(102), h.said); }
+		// to and fro across the seam every 3 s (105 tics) for 60 s: at most two changes, none within 30 s of another
+		if (At()) danceFrom = level.maptime;
+		if (Seg(2100))
+		{
+			if (tt % 105 == 0) Pose(mo, -96, (tt / 105) % 2 ? 780 : 600, 90);
+			if (tt == 2099)
+			{
+				danceTo = level.maptime;
+				int n = 0, last = 0, gap = 1 << 30;
+				for (int i = 0; i < changedAt.Size(); i++)
+				{
+					if (changedAt[i] < danceFrom) { last = changedAt[i]; continue; }
+					n++;
+					gap = min(gap, changedAt[i] - last);
+					last = changedAt[i];
+				}
+				Check("toAndFroAtMostTwoChanges", n >= 1 && n <= 2 && gap >= MinT(), String.Format("%d changes in 60 s, the closest %d tics after the one before; ", n, gap) .. Changes());
+			}
+		}
+		// the walk ends in id's room (its last 105 tics): there until Entryway's plays again, 30 s after the walk's change
+		if (At()) StartWait(1);
+		Thirty(1, "idsRoomAgain", "AJM_DEAD", "D_RUNNIN");
+		// a change of time 1 s after a change by place: at once
+		if (At()) Pose(mo, -200, 384, 180);
+		if (Seg(34) && tt == 33) Keys(WALKKEY);
+		if (Seg(30) && tt == 29)
+		{
+			Keys();
+			int was = changedAt.Size() > 1 ? changedAt[changedAt.Size() - 2] : -1;
+			Check("corridorThenPlaysThensAtOnce", InThen(mo) && c.playing == th.ThenMusic() && c.playing == "AJM_AFTR" && thenAt && c.musicAt - thenAt <= 1
+				&& c.musicAt - was < AjarClassic.DOOM_MUSIC_WAIT, String.Format("THEN from %d, the change before at %d; ", thenAt, was) .. Music());
+		}
+		// back NOW: at once; and the 30 s count from then (into id's hall: Entryway's after them)
 		if (At()) { mo.angle = 180; Keys(WALKKEY); }
-		if (Seg(40) && tt == 39) { Keys(); Check("corridorNowFromThen", !InThen(mo) && c.playing == "AJM_DEAD", Music()); }
+		if (Seg(40) && tt == 39) { Keys(); Check("corridorNowFromThenAtOnce", !InThen(mo) && c.playing == "AJM_DEAD" && nowAt && c.musicAt - nowAt <= 1, String.Format("NOW from %d; ", nowAt) .. Music()); }
 		if (At()) { Pose(mo, -200, 384, 180); PressUse(mo); }
 		if (At()) Pose(mo, -288, 1230, 90);
-		if (Seg(3) && tt == 2) Check("idsHallNow", PieceOf(mo) == 1 && c.playing == "D_RUNNIN", Music());
+		if (Seg(3) && tt == 2) { Check("idsHallNowWaits", PieceOf(mo) == 1 && c.playing == "AJM_DEAD", Music()); StartWait(2); }
+		Thirty(2, "idsHall", "AJM_DEAD", "D_RUNNIN");
+		if (At())
+		{
+			int n = changedAt.Size();
+			Check("idsHallThirtySecondsFromNow", n >= 2 && changedAt[n - 1] - changedAt[n - 2] == MinT() && changedAt[n - 2] - nowAt <= 1, String.Format("NOW from %d; ", nowAt) .. Changes());
+		}
+		// the clocked door hung in id's wall (frame 101): THEN (Ajar's anteroom) and back, each at once
 		if (At()) PressUse(mo);
 		if (At()) Keys(WALKKEY);
 		if (Seg(30) && tt == 29) { Keys(); Check("anteroomThenPlaysThens", InThen(mo) && c.playing == "AJM_AFTR", Music()); }
 		if (At()) { mo.angle = 90; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39) { Keys(); Check("idsHallFromThenPlaysEntryways", !InThen(mo) && PieceOf(mo) == 1 && c.playing == "D_RUNNIN", Music()); }
-		// seven changes for seven crossings (the first tune, the level's, was no change); the THEN handler made none
+		// the changes: the first room, the walk to and fro (one or two), id's room again, THEN, NOW, id's hall, THEN,
+		// NOW (the first tune, the level's, was no change); the THEN handler made none
 		if (Seg(35) && tt == 34)
-			Check("theThreeDoNotFight", c.musicChanges == 7 && th.musicChanges == 0 && (musplaying.name == "" || musplaying.name ~== c.playing), Music());
+		{
+			int dance = 0;
+			for (int i = 0; i < changedAt.Size(); i++) if (changedAt[i] >= danceFrom && changedAt[i] <= danceTo) dance++;
+			Check("theThreeDoNotFight", c.musicChanges == 7 + dance && changedAt.Size() == c.musicChanges && th.musicChanges == 0 && (musplaying.name == "" || musplaying.name ~== c.playing),
+				Music() .. "; " .. Changes());
+		}
 	}
 
 	// === MODE=5: views (tools/smoke_PIECE_5.cfg: a screenshot at 50 + 70 n) ==================================

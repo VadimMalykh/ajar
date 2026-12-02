@@ -171,6 +171,147 @@ class AjarRaft : Actor
 	}
 }
 
+// MAP20's float (thing 20148, ajarwater.lighter; PLAN.md, "MAP20 'High Water': the second version, as decided", 1,
+// built 2026-12-02): a coal lighter 80 square and 44 high, solid, stood on, drawing DRAFT. Afloat (DRAFT or more of
+// water under it) its bottom is DRAFT under the surface, its deck 36 over it; aground it stands on the floor, its deck
+// 44 over it. Afloat it is carried along its axis (args[2]: 0 x, 1 y) towards the door the most water leaves its basin
+// by, as the lab's raft is (AjarRaft: the same speed, at most MAXSPEED a tic), its middle kept between args[0] and
+// args[1] along the axis (the stop: it never comes to a door). Anyone solid in its way stops it (it waits; nobody is
+// hurt); whoever stands on it goes with it, up, down and along. While water passes, its basin's surface (the control
+// sector's ceiling and floor) is moved along the axis with the stream. It is drawn by five pieces of its own: a flat
+// sprite for its deck and a wall sprite for each side (AjarLighterDeck, AjarLighterSide). The lab's raft is untouched.
+class AjarLighter : Actor
+{
+	const DRAFT = 8;
+	const MAXSPEED = 2.;
+	const DRIFT = 0.25;        // its speed, per unit of (outflow / (64 x depth)): the raft's
+	AjarBasin basin;
+	double floorAt;            // the floor under it
+	bool afloat;
+	double stream;             // the stream along its axis this tic, units a tic (signed; the stops do not change it)
+	double scroll;             // how far its basin's surface has been moved along
+	int blocked;               // tics it was held back by someone in its way (the tests)
+	int riders;                // tics someone stood on it (the tests)
+	Actor parts[5];
+
+	Default
+	{
+		Radius 40;
+		Height 44;
+		Mass 10000;
+		+SOLID +ACTLIKEBRIDGE +NOGRAVITY +NOBLOOD +DONTTHRUST +NOTAUTOAIMED +CANPASS +DROPOFF +NOTELEPORT
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+
+	double Lo() { return args[0]; }
+	double Hi() { return args[1]; }
+	Vector2 Axis() { return args[2] ? (0, 1) : (1, 0); }
+	double Along() { return pos.xy dot Axis(); }
+	double Deck() { return pos.z + height; }
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		parts[0] = Spawn("AjarLighterDeck", pos);
+		for (int i = 1; i < 5; i++) parts[i] = Spawn("AjarLighterSide", pos);
+		Place();
+	}
+
+	override void OnDestroy()
+	{
+		for (int i = 0; i < 5; i++) if (parts[i]) parts[i].Destroy();
+		Super.OnDestroy();
+	}
+
+	// the deck on top; the four sides, each a wall sprite facing out (the ends along the axis show the draught marks)
+	void Place(bool moving = false)
+	{
+		if (!parts[0]) return;
+		parts[0].SetOrigin(pos + (0, 0, height), moving);
+		for (int i = 1; i < 5; i++)
+		{
+			double a = 90 * (i - 1);
+			Actor p = parts[i];
+			p.SetOrigin(pos + (radius * cos(a), radius * sin(a), 0), moving);
+			p.angle = a;
+			bool across = args[2] ? (i == 2 || i == 4) : (i == 1 || i == 3);
+			p.frame = across ? 1 : 0;
+		}
+	}
+
+	// to z, and along by d, unless someone solid is in the way; whoever stands on it goes with it
+	void MoveTo(double z, Vector2 d)
+	{
+		double oldTop = Deck(), newTop = z + height;
+		Array<Actor> on;
+		bool stopped = false;
+		Vector2 to = pos.xy + d;
+		let it = BlockThingsIterator.Create(self, radius + 64);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || a == self || !(a.bSolid || a.player) || a.bNoBlockmap) continue;
+			double r = radius + a.radius;
+			bool here = abs(a.pos.x - pos.x) < r && abs(a.pos.y - pos.y) < r;
+			if (here && a.pos.z >= oldTop - 1 && a.pos.z <= max(oldTop, newTop) + 1) { on.Push(a); continue; }
+			// in the way: where it goes, and not over or under it
+			if (d != (0, 0) && abs(a.pos.x - to.x) < r && abs(a.pos.y - to.y) < r && a.pos.z < max(oldTop, newTop) - 0.5
+				&& a.pos.z + a.height > min(pos.z, z) + 0.5 && a.health > 0)
+				stopped = true;
+		}
+		if (stopped) { d = (0, 0); blocked++; }
+		SetOrigin((pos.xy + d, z), true);
+		if (on.Size()) riders++;
+		for (int i = 0; i < on.Size(); i++)
+		{
+			let a = on[i];
+			a.SetZ(newTop);
+			if (a.vel.z < 0) a.vel.z = 0;
+			if (d != (0, 0)) a.TryMove(a.pos.xy + d, 1);
+		}
+		Place(true);
+	}
+}
+
+class AjarLighterDeck : Actor
+{
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTELEPORT +FLATSPRITE
+		Radius 1;
+		Height 1;
+		RenderStyle "Normal";
+	}
+	States
+	{
+	Spawn:
+		AJLD A -1;
+		Stop;
+	}
+}
+
+class AjarLighterSide : Actor
+{
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTELEPORT +WALLSPRITE
+		Radius 1;
+		Height 1;
+		RenderStyle "Normal";
+	}
+	States
+	{
+	Spawn:
+		AJLS A -1;
+		Stop;
+	}
+}
+
 // A buoy (a level's: put by the handler, never by the map): a red-and-white ball at its basin thing's
 // spot, standing on the surface with DRAFT of it under while there is that much water there, on the
 // floor otherwise. Scenery: not solid, not shootable, not in the blockmap, counts as nothing.
@@ -404,6 +545,7 @@ class AjarWaterHandler : EventHandler
 	Array<AjarPressureDoor> pdoors;
 	Array<AjarFloatGate> floats;
 	Array<AjarSluiceBolt> bolts;
+	Array<AjarLighter> lighters;   // MAP20's float (the coal dock)
 	Array<int> lastWater;      // by player: his waterlevel last tic (the splash)
 	bool saidSwim;
 	int floatTics;             // tics the player has been floated up (the tests)
@@ -526,6 +668,14 @@ class AjarWaterHandler : EventHandler
 			if (bLevel) WheelSize(wr);
 			SetupFountain(wr);
 			weirs.Push(wr);
+		}
+		let lti = ThinkerIterator.Create("AjarLighter");
+		AjarLighter lt;
+		while (lt = AjarLighter(lti.Next()))
+		{
+			lt.basin = BasinAt(lt.pos.xy);
+			lt.floorAt = level.PointInSector(lt.pos.xy).floorplane.ZatPoint(lt.pos.xy);
+			lighters.Push(lt);
 		}
 		if (bLevel) PutBuoys();
 		let pi = ThinkerIterator.Create("AjarPressureDoor");
@@ -664,6 +814,7 @@ class AjarWaterHandler : EventHandler
 			if (b.args[3] != 0) continue;
 			bool followed = false;
 			for (int j = 0; j < basins.Size(); j++) if (basins[j].Follows() && basins[j].follow == b) followed = true;
+			for (int j = 0; j < lighters.Size(); j++) if (lighters[j] && lighters[j].basin == b) followed = true;   // (the float is its)
 			if (followed) continue;
 			let by = AjarBuoy(Actor.Spawn("AjarBuoy", (b.pos.xy, 0)));
 			by.basin = b;
@@ -914,6 +1065,40 @@ class AjarWaterHandler : EventHandler
 		}
 	}
 
+	// --- MAP20's float (AjarLighter): on the water or on the floor, carried along its axis by the stream -------------
+	// (tools/map_highwater.py's measure, float_run, does the same: keep the two alike)
+	void Lighter(AjarLighter lt)
+	{
+		let b = lt.basin;
+		if (!b) return;
+		lt.afloat = b.Wet() && b.w - lt.floorAt >= AjarLighter.DRAFT;
+		double z = lt.afloat ? b.w - AjarLighter.DRAFT : lt.floorAt;
+		// the stream: the strongest outflow of its basin pulls towards its door (the raft's rule), along the axis
+		Vector2 ax = lt.Axis();
+		double best = 0, stream = 0;
+		for (int i = 0; i < linkQ.Size(); i++)
+		{
+			double leaving = linkA[i] == b ? linkQ[i] : linkB[i] == b ? -linkQ[i] : 0;
+			if (leaving <= best) continue;
+			best = leaving;
+			Line l = level.lines[linkA[i] == b ? linkLA[i] : linkLB[i]];
+			double to = ((l.v1.p + l.v2.p) / 2 - lt.pos.xy) dot ax;
+			double speed = min(AjarLighter.MAXSPEED, leaving / (64 * max(b.Depth(), 8)) * AjarLighter.DRIFT);
+			stream = to > 0 ? speed : to < 0 ? -speed : 0;
+		}
+		lt.stream = stream;
+		// the surface goes along with the water (a flat's texture runs the other way to its offset)
+		if (stream != 0)
+		{
+			lt.scroll = (lt.scroll - stream) % 64;
+			if (ax.x) { b.ctl.SetXOffset(Sector.ceiling, lt.scroll); b.ctl.SetXOffset(Sector.floor, lt.scroll); }
+			else { b.ctl.SetYOffset(Sector.ceiling, lt.scroll); b.ctl.SetYOffset(Sector.floor, lt.scroll); }
+		}
+		double along = lt.Along();
+		double want = lt.afloat ? clamp(along + stream, lt.Lo(), lt.Hi()) : along;
+		lt.MoveTo(z, ax * (want - along));
+	}
+
 	int UnderFor(Actor a)
 	{
 		int i = under.Find(a);
@@ -935,6 +1120,7 @@ class AjarWaterHandler : EventHandler
 		for (int i = 0; i < buoys.Size(); i++) if (buoys[i]) buoys[i].Ride();
 		Drowning();
 		Rafts();
+		for (int i = 0; i < lighters.Size(); i++) if (lighters[i]) Lighter(lighters[i]);
 		Running();
 		for (int i = 0; i < pdoors.Size(); i++) PressureDoor(pdoors[i]);
 		for (int i = 0; i < floats.Size(); i++) FloatGate(floats[i]);

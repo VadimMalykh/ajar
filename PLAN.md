@@ -64,11 +64,10 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **B: the raft and the current.** The water lab has both. Plan: one basin with a current through a hung door
-  (the wheel's race), the raft the way over it to a second secret or to the fountain's top; `ajarwater.py` and
-  the solver's water levels as they are, the raft outside the solver (a place reached, nothing carried).
-- **C: a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of play** (it
-  is the secret way out since 2026-11-24). Was proposed to drop: all three kept (see "Decided").
+- **C: Ajar's own company.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as decided", 2: three
+  lodgers, and water in a frame shuts it to a lodger); to be built, task `map20-lodgers`.
+- **C: the left-handed bath as a room of play.** Designed 2026-12-02 (the same section, 3: the cell under the deep
+  end, opened only by draining the bath from inside the copy with the Pair); to be built, task `map20-bath-cell`.
 
 ### MAP21 "In the Long Run"
 
@@ -17649,7 +17648,10 @@ their checksums show (3C9902E3..., 291F2441...), whatever Ajar calls its own.
   frame 105 in its start room (line 30), and The Catacombs (MAP22) at
   (24576, 16384) with GREEN's far side 203 (line 582).
 - Music: `AjarClassic.WorldTick` plays the `user_music` of the player's
-  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines.
+  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines. (Since
+  2026-12-02 a change waits 70 tics and until the one playing has had
+  30 s: "Music: a change by place waits until the one playing has had 30
+  seconds".)
 
 **What the runs showed** (`classicDone=1`, all passed):
 
@@ -25145,7 +25147,8 @@ walls).
 - Music: on a joined level `AjarClassic` plays it all (then.zs's `Music()` stands down when there is one): NOW
   the sector's `user_music` (D_RUNNIN in id's sectors), or, where it is empty, then.zs's NOW music (the map's,
   AJM_DEAD); THEN then.zs's THEN music (AJM_AFTR); the time from then.zs's `TimeOf`. CLASSIC is played as
-  before.
+  before. (Since 2026-12-02 a change by place, here and on CLASSIC, waits 70 tics and until the music playing has
+  had 30 s; a change of time is at once: "Music: a change by place waits until the one playing has had 30 seconds".)
 - `classic.py mapcheck LEVEL [out.png]`: tools/mapcheck.py on a joined level, its sectors traced from the
   level's lines.
 - Map PIECE in MAPINFO (handlers AjarClassic, AjarThenHandler, PieceTest; sky SKY1, music AJM_DEAD); ajar.zs
@@ -25508,10 +25511,12 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
   tics after it dies becomes an item of its region.
 - *The fire door NOW*: shut THEN, its leaf is a Doom door (Door_Raise 24 by USE on both faces, `playeruse` only,
   open at 156, shuts by itself). Open THEN, the leak stops any door move, takes the USE specials off and raises the
-  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it,
-  and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
+  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it
+  (since 2026-12-02 only for the player, a thing that is not a monster, or a monster with no home: a monster with a
+  home is sent home, "MAP25: a door shut THEN keeps Doom out NOW"), and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
 - The S1 Doom door's leaf (`user_doom`) is the same kind of leaf: USE-able (Door_LockedRaise, lock 129) only while
-  S1 is taken; untaken, it is brought down (waiting for whoever stands in it) and the alcove closes over it.
+  S1 is taken; untaken, it is brought down (waiting for whoever stands in it; since 2026-12-02 not for a monster
+  with a home, as the fire door's) and the alcove closes over it.
 - The flip runs in the first WorldTick after the edge changed: a shot or USE in tic N shows in tic N + 1.
 
 **Tests** (`MAP=LEAK MODE=n tools/smoke.sh`, all pass; tools/smoke.sh run on the full build):
@@ -25593,8 +25598,9 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
 **Not tested / not played by hand**: nothing here has been played by a person, and nothing has been heard.
 Monsters fighting at a frontier (a tenant that walks out of its region keeps fighting there until its region is
 untaken); a tenant in mid-air or on a moving sector when it goes to limbo; a corpse that a crusher or Ajar's moved
-things would shift; a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
-not only the player, but that was tested with the player only); items that roll or are pushed out of their region;
+things would shift; ~~a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
+not only the player, but that was tested with the player only)~~ (since 2026-12-02 tested, MODE=9, and the leaf no
+longer waits for it: the monster is sent home, "MAP25: a door shut THEN keeps Doom out NOW"); items that roll or are pushed out of their region;
 save and load; more than 30 regions (a bit each); the per-tic cost with hundreds of tenants waiting for their
 spots; and whether 104 untaken is too dark to read (the views say it is dark).
 
@@ -26668,7 +26674,10 @@ The rules (as decided with Vadim):
    playing, for `AjarClassic.DOOM_MUSIC_WAIT` (70) tics in a row. Every other change (into a sector with its own
    music, to THEN or BEFORE and back, the first tic) is at once, as before. So stepping out of Entryway into an
    untaken corridor now keeps D_RUNNIN for two seconds before AJM_DEAD, and from THEN into a taken corridor
-   D_RUNNIN starts at once.
+   D_RUNNIN starts at once. (Since 2026-12-02 rule 3 is the rule of every level and more: every change by place,
+   the step into a sector with its own music included, waits the 70 tics and also until the music playing has had
+   30 s since the last change; to THEN or BEFORE and back and the first tic stay at once. See "Music: a change by
+   place waits until the one playing has had 30 seconds".)
 
 The state (`doomMusic`, `doomWant`, `doomWaited`) is in the handler's fields and so in a savegame as `playing` is;
 GZDoom 4.12 itself puts on again at a load the music that played when the game was saved (seen in a run with
@@ -29623,7 +29632,8 @@ small room of Ajar's (the start, where the colour doors lean).
 7. **Music.** `AJM_ENGN` in Ajar's room; each piece's own track in it; any change waits until the wanted music has
    been the same for `DOOM_MUSIC_WAIT` tics (70) in a row, except the first tic of the level; a flag of the level's
    handler ("the last fight") after which `AJM_ENGN` plays everywhere, at once. MAP25's and CLASSIC's rules
-   unchanged.
+   unchanged. (Since 2026-12-02 a change also waits until the music playing has had 30 s, here and on every level:
+   "Music: a change by place waits until the one playing has had 30 seconds".)
 8. **Numbers for the design**: each of the four maps' size, monsters by class on each skill (the mancubi and
    arachnotrons above all), keys, the lines that are walls with void behind them near the places MAP26 wants
    (frames), the level's load time and line count with all four whole.
@@ -29744,7 +29754,9 @@ stands down as PIECE does and keeps its monsters), classic.zs (music by place wi
    counted); the hub D_DDTBLU after 70 tics in it (still AJM_ENGN at 69); through RED into the box and back within
    the wait: nothing changes; the box D_THE_DA, Underhalls D_STALKS, Ajar's room AJM_ENGN, the box again D_THE_DA,
    each after 70 and not at 69; the "last fight" flag (AjarClassic.lastFight): AJM_ENGN at once, and 100 tics in the
-   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below).
+   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below). (Since 2026-12-02
+   each of those changes but the box's also waits for 30 s since the one before, and MODE 8 checks that: "Music: a
+   change by place waits until the one playing has had 30 seconds".)
 8. **Numbers** (`tools/classic.py numbers`, run in the container; MAP08, MAP06, MAP02, MAP07 by their checksums).
    - MAP08: 3904 by 3776, 649 lines, 127 sectors, 242 things. Monsters, skills 1-2 / 3 / 4-5: 66 / 111 / 144 (imps
      26 / 49 / 55, barons 17 / 18 / 20, demons 14 / 29 / 43, cacodemons 5 / 6 / 11, a cyberdemon on all). No mancubi
@@ -30291,7 +30303,9 @@ the budget tools as for the other levels.
 
 **Music**: the level's own `AJM_ENGN` (the start is in A, so D_STALKS is heard first after the wait; J1, J2, the
 hub's alcoves cut by Ajar and BLUE's room are Ajar's); D_STALKS in A, D_DDTBLU in H and K, D_THE_DA in C, D_SHAWN in
-D until the last fight's flag, which is set by the first step into the arena.
+D until the last fight's flag, which is set by the first step into the arena. (Since 2026-12-02 a change by place
+waits the 70 tics and until the music playing has had 30 s: "Music: a change by place waits until the one playing
+has had 30 seconds".)
 
 **The model** (`tools/puzzle26.py`, as the other levels'): places A, J1, H and its alcoves, C (box, hall, pen), K,
 J2, D (arena, stair top), BLUE's room; the three keys; the four doors, one carried; the pen and the trap; 666 and
@@ -30429,7 +30443,7 @@ MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the
 | MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
 | MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
 | MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
-| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before (since 2026-12-02: each 30 s after the change before and not at the tic before, "Music: a change by place waits until the one playing has had 30 seconds"); the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
 | MODE=9, views | 23 screenshots | below |
 
 **Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
@@ -31305,3 +31319,447 @@ north of where it was drawn. Both were decided on 2026-12-02 by the session on F
 ### Still open
 
 - Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
+
+## MAP20 "High Water": the second version, as decided (2026-12-02, Claude on Fable; to be built)
+
+Vadim (2026-12-02): "Let's go with map20": the next of "Owed". It is MAP20's B item (the raft and the current) with
+its three C items (a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of
+play), built as one version in three tasks, each merged when it is checked. Everything below is Claude's and none of
+it is played. Nothing of the level as it stands moves: no room, height, frame, door, basin, rate, monster or item of
+the first version changes, the two ways out stay as they are, and every line of the measure stays true.
+
+### 1. The coal dock: the float, the stream (task `map20-dock`)
+
+**What a raft is for.** The lab's raft (8 high) gives a swimmer nothing: he climbs out 24 over the water, and from a
+deck 4 over the water he steps up to 28. So the level's raft is a **float** with a deck well over the water: it
+adds height that no water level gives, and it stands where the stream has taken it. The Owed line proposed "the
+wheel's race"; the dock is a basin of its own instead, so that L, U and the circle's measure stay as they are.
+
+**The place.** The waterworks' coal came by water. West of the lower yard, through an opening in its west wall
+(128 wide, floor 0), a dock open to the sky in the lower yard's look, in the free ground west of the yards and north
+of the cooling hall (about x 2400..3584, y 960..1800; the generator places it):
+- *the quay*, floor 0, 128 wide, along the south side of the cut for its whole length, from the opening;
+- *the cut* (basin Q, a new tag): 96 wide, 896 or more long, floor -32, brim -8, a gauge on its wall; a wall along
+  its north side;
+- *frame 151* in the middle of its east end wall and *frame 152* in the middle of its west end wall, both sills at
+  the cut's floor (-32);
+- *a stair notch* at each end of the quay, beside the end walls: two steps of 16 from the quay down to the cut's
+  floor, 64 wide, the cut's water in them. So the cut is left on foot at any level from either end, and each
+  frame is come to on foot;
+- *the alcove* (the level's second secret, one sector with special 1024): in the north wall at the west end, where
+  the float comes to rest: mouth 96 wide, floor 36, a roofed cabin about 128 deep. In it a soulsphere, a box of
+  rockets and a backpack.
+
+**The float** (a new thing in water.zs beside the lab's raft, which stays as it is): a coal lighter 80 square
+(radius 40) and 44 high, solid, stood on, drawing 8: afloat (8 or more of water under it) its deck is 36 over the
+water; aground its deck is 44 over the floor (+12 in the dry cut). It is carried, as the lab's raft is, towards the
+door the most water leaves its basin by, at most 2 a tic. It is too wide for a door: it never goes through one, and
+it stops with its side 64 short of the end wall (the stop is the script's; two iron fender posts or a chain there
+are the look's), so that between it and the end wall there is always the frame's pocket and the stair notch. It
+starts aground at the east end.
+
+**The rule the dock teaches** (no new rule: the outline's "BLUE and GREEN in one room: a level held near GREEN's
+sill, and a current from the one to the other"):
+- BLUE alone in 151 or 152: Q stands at its brim, -8. Still water: the float rises where it is (deck +28) and does
+  not move.
+- GREEN alone: Q runs dry. The float moves a little while it drains (about 30) and grounds.
+- **BLUE in one end and GREEN in the other: a stream.** Both sills at the floor, so Q is held 96 / 7 = 13.7 deep
+  (-18.3) for as long as both hang, the water running from BLUE to GREEN, and the float goes with it, end to end in
+  about 12 s (816 at 2 a tic), its deck at +17.7.
+- So: BLUE in 151 and GREEN in 152 brings the float under the alcove with its deck 17.7 over the quay. From the
+  quay onto the deck is 17.7 up, from the deck into the alcove 18.3 up. The other way round (BLUE in 152, GREEN in
+  151) the stream runs east and the float stays, or comes back, east.
+- A leaf does either job where its twin makes it one (its twin in a dry frame elsewhere: GREEN's; in a frame of a
+  full basin: BLUE's); the measure lists what each gives.
+- The float may be ridden (boarded from the quay at the east end, or as it passes) or met at the west end: both
+  are meant.
+
+**What is not a way into the alcove** (each tried by a scripted walk, not a pose): from the water (24 deep at the
+brim: the player wades, 68 under the alcove); from the quay (36 up across 96 of cut, by a run and by a run with
+strafe); from the quay onto the float with Q at its brim (28 up). One way round is accepted and stated by the
+measure: GREEN's draining moves the float about 30 each time, so some 26 fillings and drainings walk it west, and
+BLUE alone then lifts it to +28.
+
+**Nothing can be lost** (the measure's facts grow by these; the build fails on a broken one): the dock is one place
+with the lower yard for every door, both ways, any hands; 151 and 152 are come to on foot at every level of Q (the
+notches), also with the float at rest before them (the pocket); Q is left on foot at every level; the float never
+leaves Q, never covers a frame's mouth and shuts nobody in (the stop, the notch at each end; a player in its way
+stops it and is not hurt). BLUE or GREEN left in 151 or 152 does to every other basin what the measure already
+says of a door hung elsewhere: nothing.
+
+**Seen.** The stream is seen to run if it is cheap: the surface's texture moved along the cut while water passes
+(the control sector's ceiling offset), faster with the flow. The level's water sound at both doors as everywhere.
+
+**Fights** (Doom's own; the level's mix): on the quay a few to clear (about 3 imps and 2 sergeants on skill 3,
+thinned as placed monsters are); when Q first stands at or over -20 (the first water), 2 cacodemons and 3 lost
+souls over the north wall (a water ambush, `wambush`). Ammunition on the quay so that `tools/budget.py` stays
+between x1.9 and x2.2.
+
+**The measure's new lines**: Q at rest and the float's place and deck for BLUE alone (each end), GREEN alone, the
+stream each way, and a leaf in 152 with its twin in every other frame; the float's crossing time (inside the
+level's 5 to 25 s); the alcove's three "no" ways and its "yes"; the facts above.
+
+**Tests** (a new MODE of `HighWaterTest`, by script, the moves walked): the float aground at load; BLUE alone (the
+level, the deck, the float not moved); the stream (level within 0.1 of the measure, the crossing time, the stop 64
+short, the deck); onto the deck from the quay and into the alcove (the secret credited, 2 in the level); the three
+"no" ways; a door taken out of 152 with the float before it; the stream turned round brings the float back; the
+ride from the east end; a player standing in the float's way; GREEN alone grounds it. The lab's raft (`WATER`
+MODE=8) passes as before.
+
+### 2. Company: lodgers, and water in a frame (task `map20-lodgers`)
+
+The outline proposed nobody of Ajar's own and named the thief as the one to add. A thief is left out again, for a
+reason: it carries doors, and a carried door in a level whose proof is the measure (where every door can be come
+to at every level of every basin) would need the thief in that proof. The lodger moves no door, and the level
+gives it something of its own:
+
+**A frame with water standing in it is shut to a lodger**, as a frame with a door in it is. "Standing": the
+frame's basin 16 or more over the frame's sill (the 16 that holds a pressure door). It does not knock there or
+come out there (flooded while it knocks: it stays in), and it is no way back in. Shut out of every frame in reach
+it fights on, as before; and what walks drowns, so a lodger shut out in a flooded hall is killed by the level's
+own weapon. One line, once, the first time water shuts one out: "Water stands in that frame: nothing comes out
+of it, and nothing goes back in."
+
+**Three lodgers, each kept to one place's frames** (the lodger's args, as MAP24's; asleep until the player is near
+where it was placed):
+- *the cooling hall's* (frames 111, 112, 113; every skill): as found, 112 and 113 are under 96 and 224 of water
+  and it knocks only at 111 on the walkway; drained, it has all three; the meant answer for the feed tank (a leaf
+  in 113, BLUE in 111, C at its brim over 112) shuts all three;
+- *the dock's* (151, 152; skill 2 and over): the dry dock is its; BLUE alone shuts both (a door in one, water in
+  the other), and so does the stream (a door in each);
+- *the lock's* (131, 133, 135; skill 3 and over): the lock's own sequence shuts it out step by step (the leaf in
+  135, BLUE in 131, the water over 133's sill once BLUE is in 133); its one moment is the shelf, 8 deep, as the
+  player swims up to it.
+None may use a frame of the swimming bath ("nothing in the bath moves by itself"), the plunge hall (the level's
+first lesson is left alone), the wheel house or a night room: the args keep them out, and the build checks it.
+
+**Tests** (a new MODE, with monsters): a lodger does not choose a flooded frame and chooses a dry empty one; water
+that comes while it knocks keeps it in; a hung door plugs as before; out, with every frame of its place flooded or
+plugged, it is shut out, the line is said once, and it drowns; each lodger keeps to its frames.
+
+### 3. The left-handed bath as a room of play: the cell under the deep end (task `map20-bath-cell`)
+
+The copy's water is the room's water, and until now nothing in the copy asked for a level but the one that lets
+the player in. Now one thing does, and it asks for the opposite one.
+
+**The cell.** In the left-handed bath only: in the pit's south wall at the pit's floor (-160), east of the copy's
+empty recess of 141, a **pressure door** (the level's own: by USE, only while the water is under 16 at its sill;
+its lamp red while water holds it), and behind it a cell about 160 by 288, floor -160, shut at load. The room has
+plain tile there: the door and its lamp are one more thing the fourth pane shows and the other four do not. In
+the cell: a megasphere and two cell packs (the level's third secret: one sector of the cell), and its tenants,
+asleep and deaf until the door opens (about 2 hell knights, a revenant and 3 imps on skill 3, thinned as placed
+monsters are). They are left-handed: the copy's marker mirrors every actor that stands in the copy at load.
+
+**The puzzle.** The copy is come into only by swimming, the bath at -24 or over; the cell opens only with the bath
+at -144 or under. From the room the bath is drained by GREEN in 141, and then nobody gets into the copy. From
+inside the copy there is no frame but the two of the secret night room, and the measure's line 12 already says
+what one leaf there does with its twin in 141: the bath runs out down the grate, the copy with it. So: fill the
+bath (BLUE in 142), take BLUE down again (the water stays), hang a leaf in 141 under the water, swim through the
+fourth pane with its twin, hang it in a frame of the secret night room: the bath and the copy run dry in about
+6 s, and the cell's door opens to USE. Not answers, each named by the measure: the twin in 142 (64 of water left
+in the pit); BLUE left in 142 (the leaves hold the bath near BLUE's sill, -96); GREEN in 141 (no way in); a leaf
+in the plain night room (the player is not in the copy).
+
+**Nothing can be lost.** The copy is left by its steps at any level, as before. The cell's door shuts itself when
+water comes; water comes to the copy only by a hanging in the room or the taking of a leaf, which the player does
+from outside the cell, and no thief is in the level: nobody is in the cell when it shuts. Its tenants may follow
+the player up the copy's steps and through the opening into the room. After it, the leaves are fetched as before
+(141 at the foot of the room's dry pit) and the bath filled again for the swim to the secret way out.
+
+**The build's checks.** `bath_checks`: nothing stands in the bath or its copy but in the cell, which is shut at
+load (its door's ceiling at its floor) and has no line a monster or a sound passes; 3 secret sectors in the level
+(the copy's passage, the dock's alcove, the cell), no two touching. The measure: the cell's door held at every
+level over -144 and free at -160; the four "not answers" above run to rest; the tenants' places inside the cell.
+The pane comparison (MODE=7) is run again and its new numbers written down (the cell's door and lamp in the
+fourth pane are meant).
+
+**Tests** (MODE=6 grown, or a new MODE): the door refuses with the bath at 0 and at -96 and opens at -160; the
+whole answer walked and swum (BLUE in and out, the leaf in 141, the swim with its twin, the secret night room, the
+bath dry in the measure's time, back down the copy's steps, the door, the secret credited); the tenants asleep
+until it opens and mirrored; the door shuts when BLUE fills the bath again; the secret way out built after it, as
+MODE=6 does now.
+
+### What this leaves
+
+MAP20 then owes nothing but what every map from 17 on owes: played by hand, the fights tuned. Each task strikes
+its own line of "Owed" when it merges.
+
+## MAP20: the coal dock, the float and the stream (built 2026-12-02)
+
+Built as decided ("MAP20 "High Water": the second version, as decided", 1), task `map20-dock`. Not played by hand.
+
+**What is built.** `tools/map_highwater.py` (the dock after the weir, its things after every other placement so
+that nothing placed before moves: checked, the 386 things of before are where they were), `tools/ajarwater.py`
+(`lighter`, `LIGHTER_T` 20148), `src/zscript/water.zs` (`AjarLighter` and its five drawn pieces; the handler's
+`Lighter`), `src/mapinfo.txt` (20148), `tools/gfx_water.py` (the float's art: AJLD A0 the deck, AJLS A0 a side,
+AJLS B0 an end with draught marks at 4 and 8), `src/zscript/map20.zs` (MODE=9, MODE=4's views 56..60, MODE=5's
+dock ambush, MODE=6's two secrets), `tools/smoke_MAP20_9.cfg`, `tools/smoke_MAP20_4.cfg` (five shots more).
+
+- The gateway: 128 wide, a head at 128, in the lower yard's west wall at x 3584, y 1408..1536, the plate COAL DOCK
+  over it on the yard's side. The quay (floor 0, the lower yard's look: brick, setts, sky) x 2432..3552, y
+  1408..1536.
+- The cut, basin Q (tag 33): x 2432..3456 (1024 long), y 1536..1632 (96 wide), floor -32, brim -8 (the highest Q
+  can stand). Its gauge on the north wall at x 3264..3328. Frame 151 in the east end wall (x 3456, y 1552..1616),
+  152 in the west (x 2432), sills -32, place "dock" (one place with the lower yard: `CARRY`, `LOWER`).
+- The stair notches: x 2432..2496 and 3392..3456, y 1472..1536, 64 wide, steps -16 and -32 (32 deep each), Q's
+  water in them; the quay is 64 wide beside them. Q's exit: "the stair notches up to the quay".
+- The float (`AjarLighter`, tid 9900): 80 square, 44 high, solid, stood on (`ACTLIKEBRIDGE`), drawing 8; on the
+  cut's middle line y 1584 (8 between its sides and the cut's walls); its middle kept between x 2536 and 3352, so
+  that its side stops 64 short of each end wall (the pocket before each frame is 64 x 96, and the notch beside it
+  is free); at load aground at x 3352. Each tic after the water moves: afloat while 8 or more of water stands
+  under it (bottom 8 under the surface, deck 36 over it), else on the floor (deck +12); the strongest outflow of Q
+  carries it along x towards that door's mouth at min(2, outflow / (64 x depth) x 0.25) a tic, as the lab's raft;
+  anyone solid (and alive) where it would go, not over or under it, holds it where it is (it waits; nobody is
+  pushed or hurt); whoever stands on it is set on its deck and moved with it (`TryMove`). Q has no buoy (the
+  handler skips a basin with a float). While a stream runs, Q's surface (the control sector's ceiling and floor
+  offsets) is moved along with it: the water is seen to run.
+- The alcove: x 2488..2584, y 1632..1760 (mouth 96, 128 deep), floor 36, ceiling 140, plank floor under a boarded
+  roof, special 1024, tag 69 (only so that itemcheck starts a walk there); a soulsphere, a box of rockets and a
+  backpack in it. The level's second secret.
+- The fights: on the quay 3 imps and 2 sergeants facing the gateway (thinned on the easier skills as placed); the
+  water ambush when Q first stands at or over -20: 2 cacodemons and 3 lost souls over the cut (cause 60). Ammo on
+  the quay: 2 boxes of shells, 2 boxes of rockets, a cell pack, a box of bullets, a medikit. `tools/budget.py`:
+  skill 3 184 monsters, hp 32940, ammo dmg 64770 (x1.97; it was x1.78 before), skill 1 x3.45.
+- MapSpot 3151 at (32, 320) carries the measure's numbers to MODE=9 (Q held by the stream and with BLUE alone x
+  100, the crossings west and east in tics, GREEN's draining move x 100).
+
+**The measure's new lines** (every build; the build fails on a broken fact), as printed:
+
+      14. the coal dock (west of the lower yard, through its gateway): Q, the cut x 2432..3456, 96 wide, floor -32, brim -8; 151 in its east end wall and 152 in its west, sills -32; the float 80 square and 44 high, drawing 8 (afloat its deck 36 over the water, aground 44 over the floor), carried towards the door the most water leaves Q by at most 2 a tic, its middle kept between x 2536 and 3352 (its side 64 short of each end wall), aground at the east end at load
+          hanging (from)                                                 Q rests at    after  the float (its middle)        its deck
+          BLUE in 151 alone (Q dry)                                           -8.00    0.7 s  stays at 3352 (still water)  +28.0
+          BLUE in 152 alone (Q dry)                                           -8.00    0.7 s  stays at 3352 (still water)  +28.0
+          GREEN in 152 alone (Q at its brim)                                 -32.00    1.5 s  36 west to 3316, aground     +12.0
+          GREEN in 151 alone (Q at its brim)                                 -32.00    1.5 s  36 east to 2572, aground     +12.0
+          BLUE in 151, GREEN in 152 (Q at its brim): the stream west         -18.29    0.9 s  3352 to 2536 in 11.6 s       +17.7
+          BLUE in 152, GREEN in 151 (Q at its brim): the stream east         -18.29    0.9 s  2536 to 3352 in 11.6 s       +17.7
+          BLUE in 151 and a leaf in 152, its twin in each other frame (18), from the levels as found, the float at 3352: 101 Q -8.0, to the alcove in 14.9 s; 102 Q -8.0, to the alcove in 11.8 s; 107 Q -8.0, to 2933; 108 Q -8.0, to 3176; 109 Q -8.0, to 2933; 111 Q -18.3, to the alcove in 11.8 s; 112 Q -8.0, stays; 113 Q -8.0, stays; 121 Q -8.0, to 3118; 131 Q -8.0, to 2958; 133 Q -8.0, to 2718; 135 Q -8.0, to 2958; 141 Q -8.0, to the alcove in 19.8 s; 142 Q -8.0, to the alcove in 11.8 s; 194 Q -18.3, to the alcove in 11.8 s; 195 Q -18.3, to the alcove in 11.8 s; 196 Q -18.3, to the alcove in 11.8 s; 197 Q -18.3, to the alcove in 11.8 s
+      15. the alcove (the level's second secret: in the cut's north wall over the float's west stop, mouth x 2488..2584, floor 36, roofed, 128 deep): the stream west brings the float under it, Q held at -18.29 (-32 + 96/7), its deck +17.7: from the quay onto the deck 17.7 up and from the deck into the alcove 18.3 up (a player steps 24): yes; the float aground under it (the stream, then GREEN alone in 152): from the quay 12 up and into the alcove 24 up: yes (the most a player steps). Not: from the water at the brim (24 deep: he wades, the alcove 68 over the cut's floor; walking into its mouth the engine's water climb lifts his feet only a little over the surface, -8: MODE=9 records how far); from the quay (36 up across 96 of cut, by a run and a run with strafe: no step, no jump); from the quay onto the float with Q at its brim (28 up). A way round, accepted: GREEN's draining moves the float 36 towards GREEN each time, so 23 fillings and drainings walk it to the alcove, where BLUE alone lifts it to +28 and GREEN grounds it at +12. MODE=9 walks them
+      16. nothing is lost at the dock: it is one place with the lower yard (the gateway) for every door, both ways, any hands (3. and 8. count it); 151 and 152 are come to on foot at every level of Q by the stair notches at the quay's ends (64 wide, 2 steps of 16, Q's water in them; the quay 64 wide beside them), also with the float at rest before them (the pocket between its side and the end wall 64 long and 96 wide); Q is left on foot at every level by the notches (2.); the float never leaves Q (its stops), never covers a frame's mouth, and shuts nobody in (a notch at each end; 8 between its sides and the cut's walls, where nobody stands); a player in its way stops it and is not hurt; BLUE or GREEN left in 151 or 152 changes no other basin: yes
+
+Every line before them still says yes; the lines that count frames and places count the two new frames and the
+place "dock" (3. and 8.: 11 places; 11.: 12, the night room's with them; 5. and 12.: 16 frames; 1.: 151 and 152 by
+a dive of 24). `bath_checks`: 2 secret sectors, the copy's passage and the dock's alcove, not touching.
+
+**Bends** (positions, widths and counts were the worker's to settle; heights as decided):
+- The float aground under the alcove is a second way in: the stream brings it west, then GREEN alone (BLUE taken
+  out of 151) drains Q and grounds it at its west stop: from the quay onto it 12 up, from it into the alcove 24
+  up, exactly the most a player steps. Stated in line 15 as a "yes", and walked by MODE=9.
+- A leaf in 152 makes a stream west too, with its twin in a frame whose basin takes Q's water: with BLUE in 151
+  and the twin in 101, 102, 111, 141, 142 or a brass frame (194..197) the float comes to the alcove (line 14's last
+  row): the stream is built by any door that takes Q's water out at the west end. Not designed against and not
+  changed: for the session to judge. In 107, 108, 109, 121, 131, 133, 135 it goes part way, in 112, 113 not at all.
+- GREEN's draining moves the float 36 towards GREEN each time; 23 fillings and drainings walk it to the alcove
+  (line 15, "a way round, accepted").
+- The engine's water climb (GZDoom lifts a player who walks into a two-sided wall in shallow water) lifts him a
+  little over Q's surface at the brim: MODE=9 saw his feet at 1.8 at the most, walking into the alcove's mouth
+  (36: no way). It does not work against the float (an actor): from the water beside it at the brim he stays on
+  the floor.
+- The float's sides are 8 from the cut's walls (the brief said nothing): the float cannot be passed in the cut;
+  each frame is still come to by its notch.
+
+**Tests.** MODE=9 (`MAP=MAP20 MODE=9 EXTRA=-nomonsters`, `tools/smoke_MAP20_9.cfg`), 48 checks, all pass: the float
+aground at load, no buoy in Q, the alcove a secret at 36 (2 secrets in the level), 151 and 152 in Q; BLUE in 151
+alone (Q -8.000 as measured, the float still, deck 28.00); out by the east notch; not onto the float from the quay
+at the brim (stopped at y 1527 by its side), nor from the water beside it; not into the alcove by wading at the
+brim (his feet at most 1.8), by a run (1.9) or a run with strafe from the quay; the stream west (408 tics, the
+measure 407; stop 64 short of the end wall; Q held -18.286; deck 17.71); quay to deck (z 17.7) to the alcove
+(36, secret 1 of 2) and back; BLUE out: the float grounded under the alcove (deck 12), onto it (12) and into the
+alcove (36); down the west notch to 152 on foot, the float before it, GREEN taken down and carried up; BLUE in
+152 alone (Q -8, the float still at the west stop); the stream turned round east (408 tics); the ride: on the
+deck at the east end, BLUE to 151 and GREEN to 152, ridden 816.0 in 11.7 s to the alcove's foot and stepped in; a
+player standing in the cut at x 3000 with god mode off: the float waits at 2944 (its side at his), 71 tics held
+back, his health 200 as before, he is not moved; it goes on to 3352 once he has walked out; GREEN alone in 152
+from Q at the brim with the float at the east stop: it moves 36.00 west (the measure 36.00) and grounds (deck 12).
+
+Run again, all pass: MAP20 MODE=1 (-nomonsters) 113 checks, the level left by the way out, still 6 buoys; MODE=3
+31; MODE=5 (with monsters) 28, was 25: `Q_notYet`, `blueIn151`, `Q_firstWater` (5 of 5 came within 2.6 s) are
+new, and `eachWaterAmbushOnce` counts 27 ambushers; MODE=6 (-nomonsters) 61, its secret checks now 1 of 2
+(`oneSecret` became `twoSecrets`); MODE=8 (-nomonsters) 39; WATER MODE=8 4; WATER MODE=1 10. The generator's
+checks: mapcheck 361 sectors, 413 things, 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of
+before, nothing new.
+
+**Views** (MODE=4, 56..60: dry with the float aground, from the quay by the gateway; BLUE in 151; the stream with
+the float under way, from the quay further west; the float at rest under the alcove, from the quay; the alcove
+from the deck). What reads badly: the alcove shows from the quay as a hole high in the wall with the soulsphere
+in it, an open invitation rather than a find (as decided: a secret you see and must work out); BLUE hung in 151
+stands open into the cut and hides the float from the east end of the quay; the water's running cannot be seen
+in a still, only in play; the float's deck and sides are plain sprites, so from close by its edges are thin and
+it has no shadow on the water. The float looks like a tarred lighter, the alcove's planks and boards read as
+timber.
+
+Not played by hand.
+
+## Music: a change by place waits until the one playing has had 30 seconds (2026-12-02)
+
+Vadim, 2026-12-02, playing MAP25: "Also I noticed that sometimes music can switch randomly (not when I go through
+temp door - it's ok), but when I'm NOW it can switch between level music and Doom music, and one of them sometimes can
+just play couple seconds. It always sounds weird, can we make a rule (for all maps, not only this), if we switch music
+in the same time, not by event (for example you step into some doom part), it shouldn't switch before previous one
+played at least 30 sec".
+
+Before this, a change between the level's own music and Doom's on MAP25 (and every change on the joined levels with a
+wait, EIGHT and MAP26) waited until the wanted music had been the same for `DOOM_MUSIC_WAIT` (70) tics in a row. That
+says nothing about how long the one playing has had: two changes could come two seconds apart. A step into a sector
+with music of its own (a piece of Doom) changed at once, and so did every change on CLASSIC, CLASSIC4 and PIECE.
+
+**The rule** (decided by the session on Fable; task `music-30s`, built by a worker on Opus): **a change of music by
+place is made only when the music playing has played for at least 30 seconds.** On every level whose music is
+`AjarClassic`'s (classic.zs: CLASSIC, CLASSIC4, PIECE, EIGHT, EIGHT4, MAP25 with the classic package, MAP26).
+
+- **By place**: the player's time (NOW, THEN, BEFORE) is the same as on the tic before, and the music wanted differs
+  from the one playing because of where he stands or what the place has become: into or out of a sector with music of
+  its own (a piece of Doom, `user_music`), across the frontier of a taken region, a region taken or untaken under him.
+  Such a change needs both: the wanted music the same for `DOOM_MUSIC_WAIT` (70) tics in a row, now for every change
+  by place (the step into a `user_music` sector on MAP25 and PIECE, and every change on CLASSIC, included), and the
+  music playing started at least `MUSIC_MIN_TICS` = 35 * 30 = 1050 tics before. Until both hold nothing changes; if the
+  wanted music becomes the playing one again meanwhile, nothing is owed.
+- **By event**, at once as before: the level's first music; the player's time changed since the last tic (through a
+  door to another time; the music lever `th.musicOff`, which changes the time the music goes by); the last fight
+  (`lastFight`, MAP26 and EIGHT). After a change by event the 30 s count from that change. The reel (time.zs) and
+  then.zs's music by time (levels without AjarClassic) are not touched: they change music by event only. soundlab.zs
+  (the lab) is its own. No other code changes music by where the player stands (searched: `S_ChangeMusic`,
+  `SetMusic`, `changemus` in src/ and tools/).
+- MAP25's rule that Doom's music is known only once a piece's music has been heard stays: `doomMusic` is set by
+  standing NOW in a sector with `user_music`, not by the change being made, so a step into Entryway shorter than the
+  wait still makes Doom's music the one taken regions want.
+
+**What was built** (`src/zscript/classic.zs`, `AjarClassic`):
+- `MUSIC_MIN_TICS` (1050); fields `musicAt` (the `level.maptime` of the last change, the level's first music
+  included), `timeWas` (the player's time on the last tic + 1; 0 on a level of one time), `musicMinTest` (the tests
+  only: a shorter minimum than the rule's; 0, the default and every save from before, is the rule's own). All are
+  fields of the handler, so in a savegame as `playing` is.
+- `WorldTick`: the music wanted as before; a change is by event when nothing plays yet, when the time differs from the
+  last tic's, or with `lastFight` on a level of music by place with a wait; every other is by place and waits for both
+  conditions. The old `slow` flag (which changes waited) is gone. The comment block says so ("since 2026-12-02").
+
+**The checks** (each before and now):
+- **PIECE MODE 4** (Ajar's corridor and Entryway's room NOW and THEN; the real 30 s; `smoke_PIECE_4.cfg` 500 -> 5000
+  tics; 9 checks before, 17 now). Before: id's room NOW D_RUNNIN 90 tics after the start, the corridor again AJM_DEAD
+  90 tics later, THEN and back, id's hall D_RUNNIN 3 tics in, THEN and back; 7 changes. Now: `idsRoomNowWaits` (90
+  tics in, still AJM_DEAD, D_RUNNIN wanted); `idsRoomNotBeforeThirtySeconds` (at 1049 tics after the level's first
+  music still AJM_DEAD, D_RUNNIN wanted 982 tics) and `idsRoomAtThirtySeconds` (D_RUNNIN exactly 1050 after);
+  `clockedHungInTheCorridor`; `toAndFroAtMostTwoChanges` (posed across the seam, corridor and ledge, every 105 tics
+  for 2100: one change, 1126 tics after the one before); `idsRoomAgain...` (the walk ends in id's room: D_RUNNIN
+  again exactly 1050 after the walk's change, not at 1049 though wanted 174); `corridorThenPlaysThensAtOnce` (through
+  the clocked door 49 tics after that change: AJM_AFTR on the tic the time changed); `corridorNowFromThenAtOnce`
+  (likewise); `idsHallNowWaits`, `idsHall...` (posed into id's hall: D_RUNNIN exactly 1050 after the change back NOW,
+  not at 1049); `idsHallThirtySecondsFromNow` (that 1050 counts from the NOW change); the anteroom THEN and back at
+  once as before; `theThreeDoNotFight` now 7 + the walk's changes (8), the THEN handler none.
+- **MAP25 MODE 6** (`smoke_MAP25_6.cfg` 800 -> 3000; 15 checks before, 22 now). The checks of the leak's rule run
+  with `musicMinTest` 1 (only the 70 tics hold a change), as before but for `musicEntrywayAtOnce` (D_RUNNIN the next
+  tic), now `musicEntrywayNotBeforeTheWait` (69 tics in: still AJM_DEAD, and `doomMusic` already D_RUNNIN: heard by
+  standing there) and `musicEntrywayAfterTheWait` (70). Then the rule's own 30 s, new: from A (D_RUNNIN, just put on
+  by the change back NOW) into the hall: `musicHallNotBeforeThirtySeconds` (1049 after, AJM_DEAD wanted 1048 tics)
+  and `musicHallAtThirtySeconds` (1050); THEN 36 tics later: `musicThenOneSecondAfterAtOnce`; NOW in A:
+  `musicNowAgainAtOnce`; the hall again: `musicHallAgain...` 1050 after the NOW change and not at 1049.
+- **MAP25 MODE 7** (save and load, 5 checks as before): with `musicMinTest` 1 (kept in the save), Entryway stood in
+  for 75 tics instead of 5 so that its music starts; `smoke_MAP25_7.cfg` saves at 200 tics instead of 120.
+- **CLASSIC MODE 1** (`smoke_CLASSIC_1.cfg` 900 -> 3000; 29 checks before, 33 now). Before: `musicDeadSimple`
+  (D_SHAWN 3 tics after walking into Dead Simple) and `musicEntrywayAgain` (D_RUNNIN 3 tics after walking back). Now:
+  `musicDeadSimpleWaits` (3 tics in: D_RUNNIN, D_SHAWN wanted), `musicDeadSimpleNotBeforeThirtySeconds` and
+  `...AtThirtySeconds` (D_SHAWN exactly 1050 after the level's first music, not at 1049); the same for
+  `musicEntrywayAgain` (D_RUNNIN 1050 after D_SHAWN's start).
+- **CLASSIC4 MODE 6** (`smoke_CLASSIC4_6.cfg` 1100 -> 3100). `musicCatacombs` and `musicNirvana` (each at once, 3
+  tics after the step) became `...Waits`, `...NotBeforeThirtySeconds`, `...AtThirtySeconds` as above (The
+  Catacombs' D_THE_DA 1050 after the start; Nirvana's D_SHAWN 1050 after that).
+- **EIGHT MODE 8** (the waitAll lab; `smoke_EIGHT_8.cfg` 1000 -> 7300; 16 checks as before). Before: each change
+  70 tics after the pose and not at 69 (`<name>Waits`, `<name>After70`). Now the hub, Underhalls, Ajar's room, the box
+  again and the hub after the last fight each `<name>NotBeforeThirtySeconds` (at the tic before the change is due:
+  still the old music, the new one wanted 900 tics and more) and `<name>AtThirtySeconds` (exactly 30 s after the
+  change before); `throughAndBackWithinTheWait` and `crusherWaits`/`crusherAfter70` now come 30 s after the hub's
+  change, so that only the 70 tics hold them (the change at 70 exactly); the last fight's flag set 35 tics after a
+  change: AJM_ENGN at once.
+- **MAP26 MODE 6** (`smoke_MAP26_6.cfg` 1300 -> 6400; 17 checks as before): the five `Wait70` became `WaitMusic`
+  (eight.zs): J1, the hub, the box, BLUE's room and the hub again each exactly 30 s after the change before (J1 30 s
+  after the load), not at the tic before; the first step into the arena still AJM_ENGN at once.
+
+**Runs** (`TIMEOUT=900`, on the worktree's full `./build.sh`; every mode with a cfg that is a test, of every level whose music
+is AjarClassic's or whose test file changed, and LEAK MODE=1), all `failed=0`:
+CLASSIC4 MODE=5 `classicDone=1 checks=3 failed=0`; CLASSIC4 MODE=6 `classicDone=1 checks=28 failed=0`; CLASSIC MODE=1 `classicDone=1 checks=33 failed=0`; CLASSIC MODE=2 `classicDone=1 checks=12 failed=0`; CLASSIC MODE=4 `classicDone=1 checks=5 failed=0`; CLASSIC MODE=5 `classicDone=1 checks=2 failed=0`; EIGHT MODE=1 `eightDone=1 checks=34 failed=0`; EIGHT MODE=2 `eightDone=1 checks=13 failed=0`; EIGHT MODE=3 `eightDone=1 checks=17 failed=0`; EIGHT MODE=4 `eightDone=1 checks=8 failed=0`; EIGHT MODE=5 `eightDone=1 checks=7 failed=0`; EIGHT MODE=6 `eightDone=1 checks=12 failed=0`; EIGHT MODE=8 `eightDone=1 checks=16 failed=0`; LEAK MODE=1 `leakDone=1 checks=25 failed=0`; MAP25 MODE=10 `openDoorDone=1 checks=48 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=73 failed=0`; MAP25 MODE=2 `openDoorDone=1 checks=23 failed=0`; MAP25 MODE=3 `openDoorDone=1 checks=20 failed=0`; MAP25 MODE=4 `openDoorDone=1 checks=16 failed=0`; MAP25 MODE=6 `openDoorDone=1 checks=22 failed=0`; MAP25 MODE=7 `openDoorDone=1 checks=5 failed=0`; MAP25 MODE=8 `openDoorDone=1 checks=28 failed=0`; MAP25 MODE=9 `openDoorDone=1 checks=51 failed=0`; MAP26 MODE=1 `map26Done=1 checks=38 failed=0`; MAP26 MODE=2 `map26Done=1 checks=66 failed=0`; MAP26 MODE=3 `map26Done=1 checks=15 failed=0`; MAP26 MODE=4 `map26Done=1 checks=1 failed=0`; MAP26 MODE=5 `map26Done=1 checks=5 failed=0`; MAP26 MODE=6 `map26Done=1 checks=17 failed=0`; PIECE MODE=1 `pieceDone=1 checks=12 failed=0`; PIECE MODE=2 `pieceDone=1 checks=22 failed=0`; PIECE MODE=3 `pieceDone=1 checks=11 failed=0`; PIECE MODE=4 `pieceDone=1 checks=17 failed=0`. MAP25 MODE=1 also `levelExited=1`. Not run: the views and load-time modes (CLASSIC 3, CLASSIC4 7 and 8, EIGHT 7 and 9, PIECE 5, MAP25 5, 11, 12, MAP26 9), which have no checks.
+
+Not played by hand with sound; the music is checked by name (the handler's `playing`, the engine's `musplaying.name`
+under -nosound is "").
+
+## MAP25: a door shut THEN keeps Doom out NOW (2026-12-02)
+
+Task `map25-shut-door-holds` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-12-02, playing MAP25, with a shot of W3's stair from its foot NOW, DU1 at its head standing open and
+> imps coming through: "In map25, once I closed this section of a room, to keep stairs working, I found that
+> monsters on top already opened firedoor. So why they couldn't do it earlier and occupy that room then?"
+
+**What was wrong.** The law ("The leak lab: what it has to show", "MAP25 "Open Door Policy": the first version, as
+decided"): NOW, Doom has the building as far as doors were left open THEN; a fire door shut THEN was shut all that
+time, a Doom door NOW by the player's USE only, and no monster opens it. That part held (no monster activation on
+UDMF lines; the lab's `lineRefusesMonster`). What broke it was in src/zscript/leak.zs:
+1. `MoveLeaves`: a leaf to come down NOW waited while `Occupied`, and that counted any solid or shootable thing.
+   While W3 is taken its stair is a pit, so the upper floor's monsters after the player crowd at its head, in DU1's
+   doorway. The player shuts DU1 THEN; NOW the leaf waited for the monster standing in it, for ever, and the rest
+   walked through. (The lab had this under "Not tested": the leaf waits for anyone, tested with the player only.)
+2. `Flip`: when a region went untaken only its own tenants went to limbo. A live tenant of a region still taken,
+   standing in the region just gone untaken (it walked there while that was Doom's), stayed there, where with the
+   door shut all that time it could never have come.
+
+**The rule.** What a door shut THEN keeps out NOW, it has always kept out.
+- When the leak brings a leaf down NOW (a fire door shut THEN; a Doom door's leaf of a region gone untaken), every
+  live monster overlapping the leaf's box is sent home, and the leaf comes down. It still waits for the player and
+  for a solid thing that is not a monster.
+- At a flip, every live monster standing in a region that has just gone untaken, and every live monster standing in
+  a fire door's leaf both of whose regions are now untaken (one of them just), is sent home. The region's own
+  tenants go to limbo as before.
+- Sent home: a tenant exactly as when its region is untaken and taken again (`Away`, then each tic `Back` puts it on
+  its own spot as it stood at the start, idle, no target, once the spot is free, while its region is taken). A live
+  monster at the start that is no tenant (no tid DOOMS, or in no region: on MAP25 Entryway's own in the classic join)
+  is a *stranger*: its start spot is recorded at setup, and it goes to limbo and back on that spot once it is free. A
+  monster with no home known (come later and not adopted: MAP25's ledger fight, a test's spawn) is left alone and a
+  leaf waits for it as before (`AJARTEST info leak: ... has no home known` when testing).
+- Unchanged: a monster walking NOW through a door the player opened by USE (the law is about THEN); a tenant
+  standing in a region still taken; killed is for good; the player in a doorway makes the leaf wait; nothing is
+  crushed.
+
+**What was built** (src/zscript/leak.zs; the comment at its top says the rule).
+- `SendHome(actor, why)`: a tenant `Away`; a stranger `ToLimbo` (its slot after the tenants'); none: false, told of
+  once. `StrangerBack` each tic for a stranger away, as `Back` for a tenant; `Away`/`Back` share `ToLimbo`,
+  `FromLimbo` and `FreeAt` with it (as before for tenants). `keptOut` counts, and each one sent home is an
+  `AJARTEST info leak: kept out: ...` line when testing.
+- `Occupied(k)`: the player, a solid or shootable thing that is not a live monster, or a live monster with no home
+  holds leaf k; a live monster with a home is sent home and does not. It goes through every thing in the leaf (it
+  used to stop at the first).
+- `KeepOut(changed)`, in `Flip` (not at the start), after the tenants and items: the monsters in a region just gone
+  untaken, or in a fire door's leaf between two untaken regions (one just), sent home.
+- The setup line says how many strangers (LEAK 1, MAP25 with ajar-classic.pk3 Entryway's).
+- tools/map_leak.py: a stranger in the source room (a zombieman at (3100, -200) with no tid).
+
+**Checks.** Written first, and failing on the leak as it was (the tests' commit before the fix):
+- LEAK MODE=9 (src/zscript/leaktest.zs `KeptOut`, tools/smoke_LEAK_9.cfg), every tenant held still: S4's demon and the
+  stranger in F3's leaf, S4's sergeant in S3, S5's imp in F2's leaf, S5's other imp in S4; F3 shut THEN (S1, S2, S3,
+  R3 untaken): the sergeant and S5's imp on their own spots at the flip, S5's other imp not moved; F3's leaf at the
+  floor (down after 62 tics, a Doom door again), the demon and the stranger home, alive, idle. The demon in the leaf
+  again with S4's imp on its spot: in limbo, waiting, 20 tics later still, back once the imp is off it. The player
+  and the demon in the leaf: the demon home, the leaf waits 100 tics for him and shuts once he steps out. An imp
+  spawned in the leaf (no home): the leaf waits for it, shuts once it is gone. Before: `leakDone=1 checks=16
+  failed=11`; after: **16 of 16**.
+- MAP25 MODE=13 (src/zscript/map25.zs `ShutDoorHolds`, tools/smoke_MAP25_13.cfg; with build/ajar-classic.pk3),
+  Vadim's case from the start state: three of U1's tenants posed in DU1's leaf, on W3's landing and in the stair hall,
+  one of D's in FW3's leaf, one of Entryway's imps in the stair hall. FW3 shut THEN: its leaf down, D's imp home, W3
+  still taken by DU1 and U1's where they were; DU1 shut THEN: W3 untaken, the landing's, the hall's and Entryway's
+  monsters home at the flip; 80 tics on DU1 at the floor (256) with its USE special, the stair whole, no live monster
+  in W3 or in either leaf, all five alive on their own spots (U1's in U1), a monster's `Activate` with SPAC_Use on
+  DU1's line refuses and the leaf stays down; the player opens DU1 by USE NOW. Before: `openDoorDone=1 checks=13
+  failed=8`; after: **13 of 13**.
+- Every test that runs the leak, on the fix (`smoke.sh`, TIMEOUT=900): LEAK MODE 1 **25**, 2 **14**, 3 **15**, 4
+  **12**, 5 **13**, 6 **7**, 8 **2** (flips 0.16 to 0.21 ms as before, one 4.8 with three games running at once), 9
+  **16**, 7 its 18 views (leakViews=1); MAP25 MODE 1 **73** and levelExited, 2 **23**, 3 **20**, 4 **16**, 6 **15**, 7
+  **5**, 8 **28**, 9 **51**, 10 **48**, 13 **13**; MAP34 (fire doors and the leak in its fight) MODE 3 **80** and
+  levelLeft, 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **4**, 10 **2**, 11 **11** and levelExited. No `=0` check
+  line and no "VM execution aborted" in any. In MODE 1 of MAP25 (its monsters held still) nobody was sent home.
+  (These ran on the worktree's build of the branch's start with src/zscript and LEAK's wad laid over it, which is
+  all that changed.) On the full `./build.sh` of the fix (ends `built`, ajar-classic.pk3 too) again: LEAK 1 **25**, 4
+  **12**, 9 **16**; MAP25 1 **73** and levelExited, 2 **23**, 13 **13**; MAP34 9 **4**.
+
+**Not tested / not played by hand**: not played. A monster sent home from a leaf is gone from under the player's
+eyes when the door was open NOW only because it stood in it (as a tenant at a flip always was). A stranger's spot
+is waited for each tic like a tenant's. A monster in a leaf the leak raises (a door opened THEN) is not touched. The
+limbo's slots: MAP25 has 229 tenants, 8 to a row of 48, so slots past the 72nd lie outside the limbo room (in no
+sector of the map, as before this; the strangers' slots come after the tenants').
