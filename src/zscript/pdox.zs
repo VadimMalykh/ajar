@@ -67,15 +67,27 @@
 //    them once they are APPROACH beyond it, or have gone away. A tic is OWED
 //    while it stands open on credit and the player's body is in the gate's
 //    own sector (its rectangle grown by the player's radius): the passage, not
-//    the coming up or the waiting by it; written in the go's log (owed). In
-//    every later go the plate must be pressed at each owed tic of every
-//    earlier go; the first tic it is not, the universe ends where the self
-//    that ran up the debt is. A room may have more than one credit gate
-//    (MAP34's room 5, two): each opens, shuts and is owed by itself (its own
-//    "not before", its own plate, its owed tics marked with its tag), and
-//    every one of them must be paid. The way on is open in a go only while that go
-//    has run up no debt and every owed tic of the earlier goes is past (they
-//    were covered, or the universe would have ended); so the go that ran up a
+//    the coming up or the waiting by it; written in the go's log (owed). A
+//    room may have more than one credit gate (MAP34's room 5, two): each
+//    opens, shuts and is owed by itself (its own "not before", its own plate,
+//    its owed tics marked with its tag), and every one of them must be paid.
+//  * A MOMENT NOBODY HELD STAYS OWED (2026-12-02, PLAN.md "The gates: a moment
+//    nobody held stays owed"; it replaces "the first owed tic whose plate is
+//    not pressed ends the universe": what a later self has not done yet, a
+//    still later self can do). Each go also writes down the stretches in which
+//    a gate was wanted open on credit for the player (AjarGoLog.wFrom, wTo,
+//    wGate); in every later go the gate is wanted open at those tics too (OR
+//    the player's own credit), so it moves for the earlier self as it moved in
+//    that self's go, and the self walks through an open gate. An owed tic of
+//    an earlier go that comes with the gate's plate not pressed (by the player
+//    or an earlier self: PdoxPlateNow) is a moment this go has left unheld
+//    (pdxUnGo, pdxUnTic, pdxUnGate; forgotten at each go's start); the first
+//    of each gate in a go is said, with its m:ss. A body in the gate's sector
+//    while it stands open for an earlier self, its plate not pressed, owes its
+//    passage as any other. The way on is open in a go only while that go
+//    has run up no debt, has left no moment unheld, and every owed tic of the
+//    earlier goes is past; so all is paid only in a go in which every owed
+//    moment of every earlier go is held, and the go that ran up a
 //    debt never leaves by it, and while it is shut it says why, once each
 //    time the player comes up to it. Once the room is over (left by the way
 //    on) it stays open. The plate that forgets forgets debts (they are in the
@@ -88,11 +100,12 @@
 //    names its moment, m:ss of the go, as the lever's does. On the go bar under
 //    the clock (table.zs, TableBar; from go 2) every owed stretch of an earlier
 //    go is a mark at its place, in its gate's colour (the gate thing's
-//    user_colour; none: a plain one), and once this go is past it (paid, or
-//    the universe would have ended) it is dimmed.
+//    user_colour; none: a plain one). Once this go is past it, held at every
+//    tic, it is dimmed; one that this go left unheld at any tic stays lit and
+//    has a red line under it (2026-12-02).
 //  * No line the player reads says "credit" or "debt" (Vadim, 2026-12-01).
 //    An earlier self never opens the gate on credit: it goes through it when
-//    the gate is open for it (the rule above sees to it).
+//    the gate is open for it (its go's record of the gate wanted open, above).
 
 class AjarPdoxRoom : Actor
 {
@@ -138,7 +151,8 @@ class AjarPdoxCause : AjarThenCause
 class AjarCreditGate : AjarShutter
 {
 	int user_colour;            // its colour (0xRRGGBB; 0: none): its owed stretches' marks on the go bar (table.zs)
-	bool creditWant;            // the player has come up to it with its plate not pressed (set each tic: PdoxCredit)
+	bool creditWant;            // the player has come up to it with its plate not pressed, or an earlier go's record
+	                            // has it wanted open now (set each tic: PdoxCredit)
 	bool onCredit;              // it stands open on credit (until it is shut or its plate pressed)
 	bool refusedSaid;           // its "not before" said, once each time the player comes up
 
@@ -190,6 +204,9 @@ extend class AjarGoLog
 	Array<int> cBroken;         // the causes this go's earlier self no longer does anything to, in this go
 	Array<int> owed;            // the tics this go stood the credit gate open on credit (in order)
 	Array<int> owedGate;        // ... and for each, the tag of the gate it was (a room may have two: MAP34)
+	// the stretches in which a credit gate was wanted open on credit for the player: first tic, the tic after the
+	// last, the gate's tag (in every later go it is wanted open then too: the earlier self finds it open)
+	Array<int> wFrom, wTo, wGate;
 }
 
 extend class AjarTake
@@ -211,6 +228,8 @@ extend class AjarTimeHandler
 	bool pdxWaySaid;                // said once each time the player comes up: the way on's "not yet" (each gate keeps its own "not before")
 	int pdxRefusals, pdxWayRefusals;    // (the tests) how often each was said
 	int pdxPassSaid;                // (the tests) how often the first passage on credit of a go was said
+	int pdxUnheldSaid;              // (the tests) how often a gate's first moment left unheld in a go was said
+	Array<int> pdxUnGo, pdxUnTic, pdxUnGate;    // this go: the owed tics of earlier goes left unheld (go from 0, tic, gate)
 	int pdxMimes, pdxDone;          // (the tests) earlier selves' lever throws mimed, and done
 	Vector3 pdxEntry;               // a room with a credit gate: where the player first came in (standing), and facing
 	double pdxEntryA;
@@ -446,6 +465,7 @@ extend class AjarTimeHandler
 	{
 		pdxOnCredit = false;
 		pdxWaySaid = false;
+		pdxUnGo.Clear(); pdxUnTic.Clear(); pdxUnGate.Clear();
 		let it = ThinkerIterator.Create("AjarCreditGate");
 		AjarCreditGate s;
 		while (s = AjarCreditGate(it.Next())) s.creditWant = s.onCredit = s.refusedSaid = false;
@@ -457,6 +477,46 @@ extend class AjarTimeHandler
 		for (int j = 0; j < lg.owed.Size(); j++)
 			if (lg.owed[j] == tic && (j >= lg.owedGate.Size() || lg.owedGate[j] == tag)) return true;
 		return false;
+	}
+
+	// Was the gate `tag` wanted open on credit for the player of go log lg at tic `tic`?
+	bool PdoxWanted(AjarGoLog lg, int tic, int tag)
+	{
+		for (int j = 0; j < lg.wFrom.Size(); j++)
+			if (lg.wGate[j] == tag && lg.wFrom[j] <= tic && tic < lg.wTo[j]) return true;
+		return false;
+	}
+
+	// This go: the gate `tag` wanted open on credit for the player at this tic (stretches, by gate).
+	void PdoxWantLog(AjarGoLog lg, int tag)
+	{
+		for (int j = lg.wFrom.Size() - 1; j >= 0; j--)
+		{
+			if (lg.wGate[j] != tag) continue;
+			if (lg.wTo[j] == ot) { lg.wTo[j] = ot + 1; return; }
+			break;
+		}
+		lg.wFrom.Push(ot); lg.wTo.Push(ot + 1); lg.wGate.Push(tag);
+	}
+
+	// Go i's owed tic at the gate `tag` comes now and nobody holds it: this go has left that moment unheld.
+	// Said once per gate per go, at its first such tic.
+	void PdoxUnheld(int i, int tag)
+	{
+		bool gateSeen = false, goSeen = false;
+		for (int k = 0; k < pdxUnGate.Size(); k++)
+		{
+			if (pdxUnGate[k] != tag) continue;
+			gateSeen = true;
+			if (pdxUnGo[k] == i) goSeen = true;
+		}
+		pdxUnGo.Push(i); pdxUnTic.Push(ot); pdxUnGate.Push(tag);
+		if (!goSeen && PdoxTesting())
+			Console.Printf("AJARTEST info pdox unheld: go %d's moment at ot %d (owed %d..%d) gate %d", i + 1, ot, PdoxOwedFirstOf(i, tag), PdoxOwedLastOf(i, tag), tag);
+		if (gateSeen) return;
+		pdxUnheldSaid++;
+		Say(String.Format("At %d:%02d the gate let your earlier self through, and again nobody held it open.\nSomebody still must: in a later go, at that moment, stand on its plate.",
+			ot / 35 / 60, ot / 35 % 60));
 	}
 
 	// Every credit gate of the room (one per AjarPdoxRoom of its fight that names one: the lab's rooms one,
@@ -482,13 +542,13 @@ extend class AjarTimeHandler
 	void PdoxCreditGate(PlayerPawn mo, AjarCreditGate gate, int tag, int notBeforeS)
 	{
 		bool pressed = PdoxPlateNow(tag, mo);
-		// the debts of the earlier goes at this gate: its plate pressed at every owed tic
+		// the earlier goes at this gate: wanted open as it was for them (their record), and their owed tics,
+		// each one with its plate not pressed a moment this go leaves unheld (it stays owed)
+		bool rec = false;
 		for (int i = 0; i < takes.Size() - 1 && i < logs.Size(); i++)
 		{
-			if (pressed || !PdoxOwes(logs[i], ot, tag)) continue;
-			if (PdoxTesting()) Console.Printf("AJARTEST info pdox unpaid: go %d's debt at ot %d (owed %d..%d) gate %d", i + 1, ot, logs[i].owed[0], logs[i].owed[logs[i].owed.Size() - 1], tag);
-			EndUniverse(mo, i, "Your earlier self came through the gate at this moment,\nand nobody held it open. This timeline cannot be.", true);
-			return;
+			if (PdoxWanted(logs[i], ot, tag)) rec = true;
+			if (!pressed && PdoxOwes(logs[i], ot, tag)) PdoxUnheld(i, tag);
 		}
 		// this go: the gate opens on credit to the player who comes up to it with its plate not pressed,
 		// no sooner than notBeforeS seconds into the go
@@ -509,11 +569,14 @@ extend class AjarTimeHandler
 			}
 		}
 		else if (gate.IsShut()) gate.onCredit = false;
-		gate.creditWant = !pressed && near && gate.onCredit;
-		// owed: the passage only, the body in the gate's own sector while it stands open on credit
-		if (gate.onCredit && !pressed && gate.Holds(mo))
+		bool own = !pressed && near && gate.onCredit;
+		AjarGoLog lg = logs[logs.Size() - 1];
+		if (own) PdoxWantLog(lg, tag);
+		gate.creditWant = own || rec;
+		// owed: the passage only, the body in the gate's own sector while it stands open on credit, or open for
+		// an earlier self (its record), its plate not pressed: nobody passes free
+		if ((gate.onCredit || rec) && !pressed && gate.Holds(mo))
 		{
-			AjarGoLog lg = logs[logs.Size() - 1];
 			if (!PdoxOwedCount(logs.Size() - 1, tag))
 			{
 				pdxPassSaid++;
@@ -557,6 +620,7 @@ extend class AjarTimeHandler
 			if (!goes || fight != k || phase != LIVE || !logs.Size()) return false;
 			int cur = logs.Size() - 1;
 			if (logs[cur].owed.Size()) return false;            // this go ran up a debt
+			if (pdxUnTic.Size()) return false;                  // ... or left an owed moment of an earlier go unheld
 			for (int i = 0; i < cur; i++)
 			{
 				int n = logs[i].owed.Size();
