@@ -27,6 +27,6 @@ for f in $(ls "$raw"/Screenshot_*.png | sort); do
 done
 docker run --rm -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
   python3 tools/board23_sheets.py views "/b/raw_$n" "/b/$n" "/b/sheets/sheet_look$n.jpg"
-cp "$raw/log.txt" "$B/sheets/log_look$n.txt" 2>/dev/null || true
+mkdir -p "$B.logs"; cp "$raw/log.txt" "$B.logs/log_look$n.txt" 2>/dev/null || true          # (the tour's log: beside the board, not in it)
 rm -rf "$raw"
 echo "look $n: $(ls "$B/$n" | wc -l) views"
