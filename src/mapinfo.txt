@@ -418,6 +418,10 @@ map MAP19 "On Paper"
 // waterworks, where water goes through doors (water.zs). Its way out starts
 // it again until there is a MAP21. Its secret way out (through the fourth
 // pane of the swimming bath, the left-handed bath's door) leads to MAP33.
+// The music follows the place (music20.zs, HighWaterMusic; 2026-12-02): the
+// level's own on the works' side of the sluice (the secret parts too), the
+// fast AJM_EGR1 beyond it (the tunnel, the machine hall, the night room): on
+// after 1 s beyond, back after 6 s on the works' side, each 10 s at least.
 map MAP20 "High Water"
 {
 	next = "MAP21"
@@ -427,7 +431,7 @@ map MAP20 "High Water"
 	nojump
 	nocrouch
 	music = "AJM_EGR5"
-	EventHandlers = "AjarWaterHandler", "HighWaterTest"
+	EventHandlers = "AjarWaterHandler", "HighWaterTest", "HighWaterMusic", "HighWaterMusicTest"
 }
 
 // Act 3, level 1 (tools/map_longrun.py, src/zscript/map21.zs; kennel.zs, bones as steps): then and now. The music follows the time:

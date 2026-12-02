@@ -2616,6 +2616,54 @@ if SB_COPY_BOX[3] > SNIGHT_BOX[1] or SB_COPY_BOX[3] != SNIGHT[1]:
 if PROBLEMS:
     raise SystemExit("MAP20: " + "; ".join(PROBLEMS) + "\n" + "\n".join(MEASURE))
 
+# =================================================================================================
+# THE MUSIC BY PLACE (src/zscript/music20.zs; PLAN.md, "MAP20: music by place", 2026-12-02): the level's own slow
+# piece on the works' side of the sluice, the fast one beyond it (the way out). The script knows the place by three
+# rectangles, MapSpots placed after every other thing (nothing placed before moves), args (x0, y0, x1, y1): 3153 the
+# sluice's own sector (neither side), 3154 the tunnel with its inner gate, 3155 the machine hall, the exit door's
+# strip and the night room with its frames' recesses. One x is not enough: the outfall (GREEN's far side) and the
+# reservoir (BLUE's) lie east of the sluice too. Checked here (the build stops if not): the sectors made from the
+# sluice's to the night room's last are the sluice, whole in 3153, and the way out, each whole in 3154 or 3155; no
+# other sector reaches into any of the three.
+_MUSIC_SPOT = 3153
+_MUSIC_BOX = [(5184, 1280, 5216, 1344), (TUNNEL[0], TUNNEL[1], GATE[2], TUNNEL[3]),
+              (MH[0], min(MH[1], NIGHT_BOX[1]), NIGHT_BOX[2], max(MH[3], NIGHT_BOX[3]))]
+
+
+def _music_checks():
+    def bbox(p):
+        return min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)
+    problems = []
+    sluice = [i for i, s in enumerate(m.sectors) if s.get("id") == SLUICE]
+    if len(sluice) != 1 or bbox(m.polys[sluice[0]]) != _MUSIC_BOX[0]:
+        return [f"the sluice's sector is not one, or not {_MUSIC_BOX[0]}"]
+    way = range(sluice[0] + 1, NIGHT_SECTORS.stop)
+    if len(way) < 30:
+        problems.append(f"the way out is only sectors {way.start}..{way.stop - 1}")
+    for i, p in enumerate(m.polys):
+        b = bbox(p)
+        inside = [k for k, r in enumerate(_MUSIC_BOX) if r[0] <= b[0] and r[1] <= b[1] and b[2] <= r[2] and b[3] <= r[3]]
+        meets = [k for k, r in enumerate(_MUSIC_BOX) if b[0] < r[2] and r[0] < b[2] and b[1] < r[3] and r[1] < b[3]]
+        if i == sluice[0]:
+            ok = inside == [0] and meets == [0]
+        elif i in way:
+            ok = len(inside) == 1 and inside[0] in (1, 2) and meets == inside
+        else:
+            ok = not meets
+        if not ok:
+            problems.append(f"sector {i} {b}: whole in {inside}, reaches into {meets}")
+    return problems
+
+
+_problems = _music_checks()
+for _k, _r in enumerate(_MUSIC_BOX):
+    m.thing(96 + 32 * _k, 320, MAPSPOT, id=_MUSIC_SPOT + _k, args=_r)
+MEASURE.append(f"  music by place (music20.zs): the sluice {_MUSIC_BOX[0]}, beyond it {_MUSIC_BOX[1]} and {_MUSIC_BOX[2]} "
+               f"(MapSpots {_MUSIC_SPOT}..{_MUSIC_SPOT + 2}); the way out's sectors in them and no other: "
+               f"{'no: ' + '; '.join(_problems) if _problems else 'yes'}")
+if _problems:
+    raise SystemExit("MAP20: the music by place: " + "; ".join(_problems) + "\n" + "\n".join(MEASURE))
+
 if __name__ == "__main__":
     import sys
     if "-m" in sys.argv:
