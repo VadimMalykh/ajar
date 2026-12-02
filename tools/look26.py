@@ -4,8 +4,8 @@ lights of Ajar's own sectors change (and, on the two openings of J1's room, the 
 upper-unpegged, so that it runs on over the opening).
 
 AJAR_LOOK26: 0 the level as it is (this file does nothing); 1, 2, 3 that look in every group; unset or "mix" the
-table MIX below, group by group (0 for every group until Vadim picks: the game's build is the plain level's, byte
-for byte).
+table MIX below, group by group (Vadim, 2026-12-02: look 1, "Seamless", for every group; the game's build is the
+AJAR_LOOK26=1 build, file for file).
 The looks are data, one module a look (tools/gfx_look26_<n>.py: PLACES, place -> what it wears; NAME; ALIGN):
   1 "Seamless"            Doom all through: each room in the textures of the id room it touches (the IWAD's names)
   2 "As MAP25"            MAP01's palette as MAP25's chosen Doom look has it (tools/gfx_look25_1.py)
@@ -31,12 +31,12 @@ import importlib
 import os
 
 GROUPS = ("j1", "alcoves", "blue", "far")
-# The choice (Vadim's, to come): the look (0 to 3) of each group. 0 everywhere: the level as it is.
+# The choice (Vadim, 2026-12-02: "Let's go with seamless option"): the look (0 to 3) of each group. 1 everywhere.
 MIX = {
-    "j1": 0,
-    "alcoves": 0,
-    "blue": 0,
-    "far": 0,
+    "j1": 1,
+    "alcoves": 1,
+    "blue": 1,
+    "far": 1,
 }
 PLACE_GROUP = {
     "j1_door": "j1", "j1_corridor": "j1", "j1_step": "j1", "j1_landing": "j1", "j1_room": "j1", "j1_s": "j1",
