@@ -31810,18 +31810,9 @@ of it is the mouth; the tenants on skill 3 as decided, deaf, facing the door, cl
   141 (-160, free, but the bath is under -24 0.23 s after the hanging and the swim from 141's front to the opening,
   350 at 8.35 a tic, takes 1.20 s); a leaf in 194 or 195 with its twin in 141 (-160, free, the player not in the
   copy; from the night room the copy is not reached with the bath dry).
-- 19, a second line: **a later draining from outside** (the twin in each of 16 other frames, BLUE, GREEN or nothing
-  in another frame of the twin's basin or in 142, every basin at its highest, the bath at 0, the leaf hung in 141
-  last: 88 hangings, 90 s each). In 11 of them the bath stays at -24 or over longer than the swim and falls under
-  -144 later by itself: the twin in 102 and BLUE in 101 (swum in for 3.2 s, free after 28.8 s), 107 + GREEN in 109
-  (1.7 s, 20.6 s), 109 + GREEN in 107 (1.7, 20.6), 112 + BLUE in 113 (3.3, 37.4), 112 + GREEN in 113 (1.8, 4.5),
-  131 + GREEN in 135 (2.0, 20.9), 133 + BLUE in 131 (3.3, 49.8), 133 + BLUE in 135 (3.3, 49.8), 135 + GREEN in 131
-  (2.0, 20.9), 151 + GREEN in 152 (1.4, 20.3), 152 + GREEN in 151 (1.4, 20.3). The player then swims into the copy
-  and waits: the door frees without the secret night room. **More answers than the design's, not foreseen by it**
-  ("the cell opens only by draining the bath from inside the copy"). Not a problem of the build's: left as built,
-  for Fable to decide. A scratch run with the player's run between the hangings (the third door hung 0 to 40 s
-  before the leaf) keeps the BLUE ones (102/101, 112/113: still 1.3 to 3.3 s of swim) and narrows the GREEN ones
-  (GREEN drains the twin's basin while he runs: 1.4 s left at best against the 1.20 s of a straight swim).
+- 19, a second line: **also answers, by a race (accepted)**: the 11 below ("The race"), each with the time the bath
+  stays at -24 or over and the time until the door is free; "the list as accepted: yes". The build fails if the list
+  changes (`CELL_RACES`; tried once by hand with one of the 11 left out of it: the build stops and names the list).
 - 20: nothing is lost at the cell (from the answer's rest, from inside the copy, BLUE or GREEN in the other secret
   frame or the twin taken down leave the bath at -160.0 for 60 s; BLUE in 142 again with the leaves hung brings it
   to -144 in 0.2 s and the door shuts); then the cell's line from `cell_checks` (the box, the tenants by skill and
@@ -31877,11 +31868,62 @@ the new ones; all from one package): MAP20 MODE=1 (-nomonsters) 113 checks, 0 fa
 checks now ask for 3 secrets (`twoSecrets` renamed `threeSecrets`). MODE=10 32 checks: 0 failed in the first full
 run, in three runs more on the final package, and 2 failed in one (`Q_knocksAt151`, `Q_theLineSaid`): the dock's
 lodger, woken by the player's pose on the quay, had already chosen 152 and was knocking there when BLUE was hung in
-it the next tic. A race in MODE=10 itself (it hangs BLUE after waking the lodger), not of the cell; not changed. In
+it the next tic. A race in MODE=10's set-up, not of the cell: fixed after (below). In
 one earlier run of MODE=11 the three imps had killed each other and the tenant kept for the doorway was a hell
 knight that went back to the player (its `lastenemy`) and struck him: the test now clears that too (`Calm`), and
 three runs since passed. mapcheck 365 sectors (was 361), 430 things (was 416), 146 monsters, 2 secret sectors
 (the chunk's passage it does not see), 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of before.
+
+### The race: a second answer, accepted
+
+Found by the measure's search on 2026-12-02 (the design said "the cell opens only by draining the bath from inside
+the copy"); **accepted as a second answer** the same day by the session on Fable (Vadim may overrule after playing).
+The twin is hung where a third door drains its basin, the leaf is hung in 141 last, and the swim through the fourth
+pane is made before the bath falls under -24; the bath then runs out slowly and the door frees by itself, the
+player waiting in the copy. It asks for three doors and the same understanding as the answer, plus a rate; nothing
+is lost by it (the copy is left by its steps at any level); and closing it would mean changing rates or the pane's
+distance, which this version promised not to touch.
+
+The eleven, from every basin at its highest and the bath at 0 (the measure's 19., second line; the swim from 141's
+front to the opening 1.20 s): the time the bath stays at -24 or over, and until the door is free.
+
+| twin in | third door | at -24 or over | door free after |
+|---|---|---|---|
+| 102 | BLUE in 101 | 3.2 s | 28.8 s |
+| 107 | GREEN in 109 | 1.7 s | 20.6 s |
+| 109 | GREEN in 107 | 1.7 s | 20.6 s |
+| 112 | BLUE in 113 | 3.3 s | 37.4 s |
+| 112 | GREEN in 113 | 1.8 s | 4.5 s |
+| 131 | GREEN in 135 | 2.0 s | 20.9 s |
+| 133 | BLUE in 131 | 3.3 s | 49.8 s |
+| 133 | BLUE in 135 | 3.3 s | 49.8 s |
+| 135 | GREEN in 131 | 2.0 s | 20.9 s |
+| 151 | GREEN in 152 | 1.4 s | 20.3 s |
+| 152 | GREEN in 151 | 1.4 s | 20.3 s |
+
+The build checks the list (`CELL_RACES` in `tools/map_highwater.py`): a change to the level that opens or shuts one
+stops the build. A scratch run with the player's run between the hangings (the third door hung 0 to 40 s before
+the leaf) keeps the BLUE ones (102/101, 112/113: still 1.3 to 3.3 s at -24 or over) and narrows the GREEN ones (GREEN
+drains the twin's basin while he runs: 1.4 s at best against the 1.20 s of a straight swim).
+
+One of the eleven is run by script, MAP20 MODE=12 (`tools/smoke_MAP20_12.cfg`, -nomonsters): 14 checks, 0 failed.
+BLUE in 142 brings the bath to 0 and is taken down, BLUE hung in 113, the twin in 112 (C at 95.8 as found, not at
+its highest), the leaf in 141 last (onto 112); the swim from 141's front to the fourth pane (squared up before it as
+in MODE=11) and through it 3.51 s after the leaf's hanging, the bath at -26.6 as he crosses (the opening still
+passed him: the measure takes -24); the door held until 36.9 s after the hanging (the measure, from every basin at
+its highest, 37.4 s), then free by itself (C at 2.9); down the copy's steps to the door, USE: open, into the cell:
+1 secret of 3, the copy's passage never walked. Only this BLUE case is run; the GREEN ones (the narrow ones) are not.
+
+**MODE=10's order made certain.** MODE=10 now hangs BLUE in 152 before it poses the player on the quay (the player
+was posed first, and the lodger, woken by him, could choose 152 in that tic), and checks that the dock's lodger is
+still asleep when BLUE hangs (`Q_asleepUntilBlueHangs`: one check more, 33). The lodger is not changed.
+
+**Run again after main was merged a second time** (30 commits more, PLAN.md's end the only conflict: both kept), on
+the full `./build.sh` of the merged tree: the measure as before but for 19.'s second line (now "also answers, by a
+race": the 11 with their times, "the list as accepted: yes"); mapcheck 365 sectors, 430 things, 146 monsters, 0
+problems; itemcheck 0; thingcheck the 3 SAME SPOTs; budget skill 3 x2.00, skill 1 x3.51. MAP20 MODE=1 113/0;
+MODE=6 61/0; MODE=9 48/0; MODE=10 five runs, 33/0 each (the lodger asleep when BLUE hung, then knocking at 151, every
+time); MODE=11 56/0; MODE=12 14/0; WATER MODE=1 10/0.
 
 **Bends from the design.**
 - The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
@@ -31891,8 +31933,6 @@ three runs since passed. mapcheck 365 sectors (was 361), 430 things (was 416), 1
 - The door's thing stands 2 off the door's middle (mapcheck).
 
 **What reads badly, or is unproven.**
-- More answers than the design's (19., the second line): eleven later drainings from outside open the cell without
-  the secret night room. Fable decides.
 - The back-to-back walls at x -896 (the cell's west wall and the door's west side against the copy's recess of 141)
   are two one-sided lines on one edge: in MODE=4's views 61 and 62 they draw right and nothing walks through them in
   MODE=11, but no run walks along them or into the recess.
