@@ -410,7 +410,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 8) PairWay(mo);
 		else if (mode == 9) Dock(mo);
 		else if (mode == 10) { LodgerWatch(); LodgerTest(mo); }
-		else if (mode == 11) Cell(mo);
+		else if (mode == 11) CellTest(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -2122,25 +2122,27 @@ class HighWaterTest : EventHandler
 	// down into its pit to the cell's door's front
 	static const double PITX[] = { -448, -300, -300, -480, -560, -640, -700, -800 };
 	static const double PITY[] = { 600, 600, 450, 450, 450, 400, 200, 40 };
-	Array<Actor> tenants;
-	int hangT, freeT, wq;
+	Array<Actor> cellMob;
+	int hangT, freeT, wq, swingN;
+	double swingLo, swingHi, swingSum;
 	double healthBefore;
 	Actor keptImp;
 	bool testing11, exiting11;
 	bool InCell(Vector2 p) { return p.x > CELL_X1 && p.x < CELL_X2 && p.y > CELL_Y1 && p.y < CELL_Y2; }
+	bool InCellDoor(Vector2 p) { let d = SectorOf(PD_CELL); return d && level.PointInSector(p) == d; }
 	int CellNum(int i) { let s = Spot(CELL_SPOT); return s ? s.args[i] : -99999; }
 	void FindTenants()
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && InCell(a.pos.xy)) tenants.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && InCell(a.pos.xy)) cellMob.Push(a);
 	}
 	string Tenants()
 	{
 		string s = "";
-		for (int i = 0; i < tenants.Size(); i++)
+		for (int i = 0; i < cellMob.Size(); i++)
 		{
-			let a = tenants[i];
+			let a = cellMob[i];
 			if (!a) { s = s .. " gone"; continue; }
 			s = s .. String.Format(" %s(%.0f,%.0f)%s%s%s", a.GetClassName(), a.pos.x, a.pos.y, a.health > 0 ? "" : " dead",
 				a.target ? " awake" : (a.InStateSequence(a.CurState, a.SpawnState) ? " asleep" : " ?"), a.bSpriteFlip ? " flipped" : " NOT-flipped");
@@ -2150,20 +2152,20 @@ class HighWaterTest : EventHandler
 	int Asleep()
 	{
 		int n = 0;
-		for (int i = 0; i < tenants.Size(); i++)
-			if (tenants[i] && tenants[i].health > 0 && !tenants[i].target && tenants[i].InStateSequence(tenants[i].CurState, tenants[i].SpawnState)) n++;
+		for (int i = 0; i < cellMob.Size(); i++)
+			if (cellMob[i] && cellMob[i].health > 0 && !cellMob[i].target && cellMob[i].InStateSequence(cellMob[i].CurState, cellMob[i].SpawnState)) n++;
 		return n;
 	}
 	int Awake(Actor mo)
 	{
 		int n = 0;
-		for (int i = 0; i < tenants.Size(); i++) if (tenants[i] && tenants[i].health > 0 && tenants[i].target == mo) n++;
+		for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && (cellMob[i].health <= 0 || cellMob[i].target)) n++;
 		return n;
 	}
 	int Flipped()
 	{
 		int n = 0;
-		for (int i = 0; i < tenants.Size(); i++) if (tenants[i] && tenants[i].bSpriteFlip) n++;
+		for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].bSpriteFlip) n++;
 		return n;
 	}
 	string CellDoor()
@@ -2211,7 +2213,7 @@ class HighWaterTest : EventHandler
 		return true;
 	}
 
-	void Cell(Actor mo)
+	void CellTest(Actor mo)
 	{
 		testing11 = true;
 		lastPos = mo.pos;
@@ -2222,19 +2224,19 @@ class HighWaterTest : EventHandler
 			Check("threeSecrets", level.total_secrets == 3, String.Format("%d", level.total_secrets));
 			Sector cs = level.PointInSector(((CELL_X1 + CELL_X2) / 2, (CELL_Y1 + CELL_Y2) / 2));
 			Check("cellIsTheThirdSecret", cs && (cs.flags & Sector.SECF_SECRET) && abs(cs.floorplane.ZatPoint(cs.centerspot) - SB_PIT) < 0.01
-				&& level.PointInSector((CELL_DOOR_X, CELL_DOOR_Y)).GetTag() == PD_CELL,
+				&& InCellDoor((CELL_DOOR_X, CELL_DOOR_Y)),
 				cs ? String.Format("floor %.1f, secret %d", cs.floorplane.ZatPoint(cs.centerspot), (cs.flags & Sector.SECF_SECRET) != 0) : "no sector");
 			Check("cellShutAtLoad", pd && pd.IsShut() && !pd.held && pd.side[0] == B(TSBL) && !pd.side[1] && abs(pd.sill - SB_PIT) < 0.01 && !LampRed(), CellDoor());
 			int kn = 0, rv = 0, im = 0;
 			bool deaf = true;
-			for (int i = 0; i < tenants.Size(); i++)
+			for (int i = 0; i < cellMob.Size(); i++)
 			{
-				if (tenants[i] is "HellKnight") kn++;
-				else if (tenants[i] is "Revenant") rv++;
-				else if (tenants[i] is "DoomImp") im++;
-				if (!tenants[i].bAmbush || abs(Actor.DeltaAngle(tenants[i].angle, 90)) > 0.5) deaf = false;
+				if (cellMob[i] is "HellKnight") kn++;
+				else if (cellMob[i] is "Revenant") rv++;
+				else if (cellMob[i] is "DoomImp") im++;
+				if (!cellMob[i].bAmbush || abs(Actor.DeltaAngle(cellMob[i].angle, 90)) > 0.5) deaf = false;
 			}
-			Check("tenantsOnSkill3", tenants.Size() == 6 && kn == 2 && rv == 1 && im == 3, Tenants());
+			Check("tenantsOnSkill3", cellMob.Size() == 6 && kn == 2 && rv == 1 && im == 3, Tenants());
 			Check("tenantsAsleepDeafFacingTheDoor", Asleep() == 6 && deaf, Tenants());
 			Check("tenantsLeftHanded", Flipped() == 6, Tenants());
 			int megas = 0, cells = 0, flippedFinds = 0;
@@ -2260,7 +2262,7 @@ class HighWaterTest : EventHandler
 			mo.SetOrigin((CELL_DOOR_X, -2016, SB_PIT), false);
 			mo.SoundAlert(mo);
 			Check("noSoundIntoTheShutCell", cs && !cs.SoundTarget && mo.CurSector.SoundTarget == mo && Asleep() == 6, String.Format("the cell's sound target %s; the pit's %s",
-				cs && cs.SoundTarget ? cs.SoundTarget.GetClassName() : "none", mo.CurSector.SoundTarget ? mo.CurSector.SoundTarget.GetClassName() : "none"));
+				cs && cs.SoundTarget ? "" .. cs.SoundTarget.GetClassName() : "none", mo.CurSector.SoundTarget ? "" .. mo.CurSector.SoundTarget.GetClassName() : "none"));
 			Next();
 		}
 		// 1. BLUE in 142: the bath at 0, the copy with it; the cell held (a probe: refused, its lamp red)
@@ -2299,6 +2301,9 @@ class HighWaterTest : EventHandler
 			if (!Toward(mo, (-780, 352), WALKKEY, BT_JUMP, 16) && opT < 700) return;
 			Check("swumFrom141ToTheFourthPane", (mo.pos.xy - (-780, 352)).Length() < 24 && h.carried == tealB,
 				String.Format("player %s after %.2f s (the measure's straight swim 1.20 s), carrying %s", PStr(mo.pos), opT / 35., Carrying()));
+			// (squared up before the pane: coming in from the south-east the swim's way carries him on north, past the
+			// opening's edge; a nudge of at most 24, his height kept)
+			PoseF(mo, -780, 352, 180, mo.pos.z);
 			Next();
 		}
 		if (Op() && Through(mo, "throughWithTheTwin", 180)) Next();
@@ -2337,8 +2342,9 @@ class HighWaterTest : EventHandler
 			if (freeT < 0 && !PD(PD_CELL).held) freeT = level.maptime - hangT;
 			if (Rest("SB_theAnswer", TSB, SB_PIT))
 			{
-				Check("doorFreeInTheMeasuresTime", freeT >= 0 && abs(freeT - CellNum(0)) <= 4, String.Format("free %d tics after the hanging (the measure %d); at rest after %d (the measure %d); %s",
-					freeT, CellNum(0), level.maptime - hangT - steadyT, CellNum(1), CellDoor()));
+				Check("doorFreeInTheMeasuresTime", freeT >= 0 && abs(freeT - CellNum(0)) <= 4 && nearAt >= 0 && abs(nearAt + 1 - CellNum(1)) <= 4,
+					String.Format("free %d tics after the hanging (the measure %d); within 1 of the floor after %d (the measure %d); %s",
+					freeT, CellNum(0), nearAt + 1, CellNum(1), CellDoor()));
 				Check("copyDryWithTheBath", !B(TSBL).Wet() && !B(TSB).Wet() && !LampRed(), CellDoor());
 				Next();
 			}
@@ -2361,26 +2367,15 @@ class HighWaterTest : EventHandler
 				String.Format("player %s; %s;%s", PStr(mo.pos), CellDoor(), Tenants()));
 			Next();
 		}
-		// USE: it opens; the tenants wake, left-handed
+		// USE: it opens; the cellMob wake, left-handed
 		if (Op() && UsePD(mo, "cellOpensDry", PD_CELL, true)) Next();
-		if (Op() && DoorState("cellOpen", PD_CELL, true)) Next();
-		if (Op())
+		if (Op() && DoorState("cellOpen", PD_CELL, true))
 		{
-			if (Awake(mo) < tenants.Size() && opT < 350) return;
-			Check("tenantsAwake", Awake(mo) == tenants.Size() && Flipped() == tenants.Size(), String.Format("%d of %d awake after %.1f s;%s", Awake(mo), tenants.Size(), opT / 35., Tenants()));
-			// all but an imp put down (the rest of the test is not a fight); the imp kept for the doorway
-			for (int i = 0; i < tenants.Size(); i++)
-			{
-				let a = tenants[i];
-				if (!a || a.health <= 0) continue;
-				if (!keptImp && a is "DoomImp") { keptImp = a; continue; }
-				a.DamageMobj(null, mo, a.health + 1000, 'None', DMG_FORCED);
-			}
-			mo.player.cheats |= CF_NOTARGET;
-			if (keptImp) { keptImp.target = null; keptImp.LastHeard = null; keptImp.SetState(keptImp.SpawnState); }
+			Info("the door open:" .. Tenants());
 			Next();
 		}
-		// into the cell: the secret (2 of 3), the cell on the map, the megasphere
+		// into the cell (the tenants deaf: they wake by sight, as each sees him in the doorway or in the cell): the secret
+		// (2 of 3), the cell on the map, the megasphere
 		if (Op())
 		{
 			if (!Toward(mo, (-830, -2110), WALKKEY, 0, 12) && opT < 280) return;
@@ -2390,6 +2385,28 @@ class HighWaterTest : EventHandler
 		{
 			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 140) return;
 			Keys();
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (Awake(mo) < cellMob.Size() && opT < 350) return;
+			Check("tenantsAwake", Awake(mo) == cellMob.Size() && Flipped() == cellMob.Size(), String.Format("%d of %d awake (or dead: they fight each other) %.1f s after he came in;%s",
+				Awake(mo), cellMob.Size(), opT / 35., Tenants()));
+			// all but one put down (the rest of the test is not a fight); an imp kept for the doorway, or another
+			for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].health > 0 && cellMob[i] is "DoomImp") keptImp = cellMob[i];
+			for (int i = 0; !keptImp && i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].health > 0) keptImp = cellMob[i];
+			for (int i = 0; i < cellMob.Size(); i++)
+			{
+				let a = cellMob[i];
+				if (a && a.health > 0 && a != keptImp) a.DamageMobj(null, mo, a.health + 1000, 'None', DMG_FORCED);
+			}
+			mo.player.cheats |= CF_NOTARGET;
+			if (keptImp) { keptImp.target = null; keptImp.LastHeard = null; keptImp.SetState(keptImp.SpawnState); }
+			// (and their shots still flying: a revenant's tracer comes round for seconds)
+			let mi = ThinkerIterator.Create("Actor");
+			Actor m;
+			while (m = Actor(mi.Next())) if (m.bMissile) m.Destroy();
 			Next();
 		}
 		if (Op() && Stand(mo, 10))
@@ -2417,7 +2434,7 @@ class HighWaterTest : EventHandler
 			AjarFrame f = F(142);
 			h.UseFrame(f, mo);
 			hangT = level.maptime;
-			Check("blueIn142WithTheLeaves", f.door == blue && level.PointInSector(mo.pos.xy).GetTag() == PD_CELL, String.Format("player %s; said \"%s\"", PStr(mo.pos), h.said));
+			Check("blueIn142WithTheLeaves", f.door == blue && InCellDoor(mo.pos.xy), String.Format("player %s; said \"%s\"", PStr(mo.pos), h.said));
 			Next();
 		}
 		if (Op())
@@ -2425,8 +2442,8 @@ class HighWaterTest : EventHandler
 			mo.vel.xy = (0, 0);
 			if (opT < 140) return;
 			let pd = PD(PD_CELL);
-			Check("doorWaitsOnThePlayer", pd.held && pd.IsOpen() && pd.shutWaits > 0 && mo.health == healthBefore && level.PointInSector(mo.pos.xy).GetTag() == PD_CELL,
-				String.Format("health %d (was %.0f) after 4 s; %s", mo.health, healthBefore, CellDoor()));
+			Check("doorWaitsOnThePlayer", pd.held && pd.IsOpen() && pd.shutWaits > 0 && mo.health == healthBefore && InCellDoor(mo.pos.xy),
+				String.Format("health %d (was %.0f) after 4 s, waterlevel %d, air %d; %s", mo.health, healthBefore, mo.waterlevel, mo.player.air_finished - level.maptime, CellDoor()));
 			mo.SetOrigin((CELL_DOOR_X, -2000, max(SB_PIT, W(TSB) - 40)), false);
 			if (keptImp) { keptImp.SetOrigin((CELL_DOOR_X, CELL_DOOR_Y, SB_PIT), false); keptImp.vel = (0, 0, 0); healthBefore = keptImp.health; }
 			Next();
@@ -2436,7 +2453,7 @@ class HighWaterTest : EventHandler
 			if (keptImp) { keptImp.SetOrigin((CELL_DOOR_X, CELL_DOOR_Y, SB_PIT), false); keptImp.vel = (0, 0, 0); }
 			if (opT < 70) return;
 			let pd = PD(PD_CELL);
-			Check("doorWaitsOnTheImp", keptImp && pd.IsOpen() && keptImp.health == healthBefore, String.Format("imp %s health %d; %s",
+			Check("doorWaitsOnATenant", keptImp && pd.IsOpen() && keptImp.health == healthBefore, String.Format("imp %s health %d; %s",
 				keptImp ? PStr(keptImp.pos) : "none", keptImp ? keptImp.health : -1, CellDoor()));
 			if (keptImp) { keptImp.SetOrigin((-800, -2250, SB_PIT), false); keptImp.vel = (0, 0, 0); }
 			Next();
@@ -2448,7 +2465,19 @@ class HighWaterTest : EventHandler
 			mo.player.cheats |= CF_GODMODE;
 			Next();
 		}
-		if (Op() && Rest("SB_blueWithTheLeaves", TSB, CellNum(2) / 100.)) Next();
+		// (the bath does not come to rest here: BLUE fills it over 142's sill and the leaves run it out, and it swings round
+		// the measure's level; read over 5 s after 20)
+		if (Op())
+		{
+			double w = W(TSB);
+			if (opT == 0) { swingLo = 1e9; swingHi = -1e9; swingSum = 0; swingN = 0; }
+			if (opT >= 700) { swingLo = min(swingLo, w); swingHi = max(swingHi, w); swingSum += w; swingN++; }
+			if (opT < 875) return;
+			double mean = swingSum / swingN, want = CellNum(2) / 100.;
+			Check("SB_blueWithTheLeaves", abs(mean - want) < 1 && swingHi - swingLo < 2 && PD(PD_CELL).held,
+				String.Format("the measure %.2f; here %.2f..%.2f over 5 s (mean %.2f), 20 s after BLUE's hanging; %s", want, swingLo, swingHi, mean, CellDoor()));
+			Next();
+		}
 		if (Op() && UsePD(mo, "cellRefusesAtMinus96", PD_CELL, false))
 		{
 			Check("cellHeldAtMinus96", PD(PD_CELL).held && PD(PD_CELL).IsShut() && LampRed(), CellDoor());
