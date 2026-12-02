@@ -37,6 +37,15 @@ both TEAL leaves in bay 5, both ORANGE leaves in bay 6.
   7 the building's own: a fixed gate pair (GA's north wall to GB's east
     wall), and a one-sided doorway (A to B plain, B back through it lands
     in C, as map ONESIDE's bay 1).
+  5 round the corner (MODE=6; MAP19's "round the corner"): frame 109 in
+    C5's south wall, on its middle. The TEAL pair in 105 and 106, two laps
+    east, the leaf from 105 hung in 109, east into 106 once more (out of
+    109, a quarter turn), the leaf back in 105, one lap east: the double
+    goes the lap south, down a sealed branch off the sealed corridor (it
+    crosses the lab's corridor between two panes of glass) to register 7.
+  8 the decoy (MODE=7): a hall D for monsters, the player's room P beside
+    it (an opening 256 wide between them), and a room G behind glass south
+    of D. The tests make every monster and set where the double stands.
 
 The pumps: a lap of bay 5 is the distance between the portal lines of 105
 and 106, 768 + 16 + 16 = 800; a lap of bay 6 is 544 along (head landing
@@ -45,6 +54,8 @@ the double to walk the real sealed corridor and stair, the sealed part has
 to repeat with that period: the stair's landings are 128 + 16 + 16 + 128.
 The checks are in src/zscript/passtest.zs (MODE=1..5 tools/smoke.sh).
 """
+import math
+
 import ajarmap
 from ajarmap import RED, GREEN, BLUE, TEAL, ORANGE, far_id, LIFT, DEPTH, STUB, DOOR_H
 from udmf import Map, rect
@@ -73,7 +84,12 @@ LOOKS = {   # wall, floor, light, tint
     "A": ("STARTAN3", "FLOOR0_1", 200, 0xD0FFD0),
     "B": ("BRICK7", "FLAT14", 240, 0xC8D8FF),
     "C": ("MARBLE1", "FLOOR4_8", 190, 0xFFC0A8),
+    "S7": ("BROWNGRN", "FLOOR5_1", 210, 0xE0FFD0),
+    "D8": ("STARTAN3", "FLOOR0_1", 200, 0xFFF0E0),
+    "P8": ("WOOD1", "FLOOR7_1", 200, 0xFFF0C8),
+    "G8": ("MARBLE1", "FLOOR4_8", 190, 0xE0E0FF),
 }
+GLASS = dict(mid="AJGLAS", midboth=True, blocking=True, blockhitscan=True, blockprojectiles=True)   # as MAP19's
 PLATE = "GATE3"         # a register's plate
 DESK = "FLAT23"         # a pass desk
 
@@ -208,7 +224,7 @@ ajarmap.door(m, BLUE, 3400, 200, angle=270)
 # --- 5: the corridor that goes on -----------------------------------------------------------------
 C5 = (4600, 0, 5368, 256)
 room("C5", C5)
-neck(4900, 4964)
+neck(4760, 4824)        # (it was at 4900..4964, where frame 109 is now)
 frame((4600, 160), (4600, 96), (-1, 0), 105)
 frame((5368, 96), (5368, 160), (1, 0), 106)
 glass((5368, 176, 5448, 240), ((5368, 176), (5368, 240)))
@@ -217,6 +233,111 @@ register(5, 7368, 128, 15)
 ajarmap.steel(m, (4700, 256), (4764, 256), (0, 1), 0, 15)
 room("S5", (4668, 272, 4796, 400))
 ajarmap.pair(m, TEAL, (4700, 200, 0), (5250, 200, 180))
+
+
+# --- 5, round the corner: frame 109, the sealed branch and register 7 (MODE=6) --------------------
+# Where the double stands is worked out from the frames' lines as tools/map_paper.py does it (its rot, Tf,
+# ends, crossing, copied here): T after the crossings is the composition of each crossing's inverse, and the
+# double stands at T(player).
+def rot(k, v):
+    x, y = v
+    return ((x, y), (-y, x), (-x, -y), (y, -x))[k % 4]
+
+
+class Tf:
+    """p -> rot(k, p) + t, z -> z + dz (quarter turns only)."""
+    def __init__(self, k=0, t=(0, 0), dz=0):
+        self.k, self.t, self.dz = k % 4, t, dz
+
+    def __call__(self, p):
+        q = rot(self.k, p)
+        return (q[0] + self.t[0], q[1] + self.t[1])
+
+    def __matmul__(self, o):                                  # self after o
+        q = rot(self.k, o.t)
+        return Tf(self.k + o.k, (q[0] + self.t[0], q[1] + self.t[1]), self.dz + o.dz)
+
+    def inv(self):
+        q = rot(-self.k, self.t)
+        return Tf(-self.k, (-q[0], -q[1]), -self.dz)
+
+    def __pow__(self, n):
+        r = Tf()
+        for _ in range(abs(n)):
+            r = r @ (self if n > 0 else self.inv())
+        return r
+
+    def box(self, r):
+        a, b = self((r[0], r[1])), self((r[2], r[3]))
+        return (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+
+
+def ends(e):
+    """A portal line's ends as the engine has them (v1, v2): `inn` points from its front (the recess) to its back."""
+    d = (e["inn"][1] * 32, -e["inn"][0] * 32)
+    c = e["c"]
+    return (c[0] - d[0], c[1] - d[1]), (c[0] + d[0], c[1] + d[1])
+
+
+def quarter(v):
+    return round(math.degrees(math.atan2(v[1], v[0])) / 90) % 4
+
+
+def crossing(S, D):
+    """In through S, out of D: D.v2 + R(p - S.v1), R the turn that lays S's line on D's reversed."""
+    s1, s2 = ends(S)
+    d1, d2 = ends(D)
+    k = quarter((d1[0] - d2[0], d1[1] - d2[1])) - quarter((s2[0] - s1[0], s2[1] - s1[1]))
+    q = rot(k, s1)
+    return Tf(k, (d2[0] - q[0], d2[1] - q[1]), D["z"] - S["z"])
+
+
+P105 = dict(c=(4584, 128), inn=(-1, 0), z=0)
+P106 = dict(c=(5384, 128), inn=(1, 0), z=0)
+P109 = dict(c=(4984, -16), inn=(0, -1), z=0)
+LAP = crossing(P106, P105)              # east into 106, out of 105: 800 back west
+TURN = crossing(P106, P109)             # east into 106, out of 109 facing north: a quarter turn
+assert (LAP.k, LAP.t) == (0, (-800, 0)) and (TURN.k, TURN.t) == (1, (5112, -5400))
+MIDDLE = (4984, 128)                    # C5's middle
+K_LAPS, M_LAPS = 2, 1                   # (M 1: the register line names registers within 1500 of the double, a lap is 800)
+
+
+def turned(k, m):
+    """T after k laps east, the turn, m laps east."""
+    return LAP ** -k @ TURN.inv() @ LAP ** -m
+
+
+R7 = turned(K_LAPS, M_LAPS)(MIDDLE)     # register 7's plate, under the double with the player on C5's middle
+assert R7 == (7128, -672), R7
+CORNER = turned(K_LAPS, 0)(MIDDLE)      # where the double stands after the turn: on the sealed corridor's axis
+assert CORNER == (R7[0], 128)
+# The plate is reached from nowhere in C5 (its walkable box, 16 in from the walls) with a lap more or less
+# before or after the turn: the double's box for each is the image of that box.
+for k, mm in ((K_LAPS - 1, M_LAPS), (K_LAPS + 1, M_LAPS), (K_LAPS, M_LAPS - 1), (K_LAPS, M_LAPS + 1)):
+    b = turned(k, mm).box((4616, 16, 5352, 240))
+    assert b[2] < R7[0] - 32 or b[0] > R7[0] + 32 or b[3] < R7[1] - 32 or b[1] > R7[1] + 32, (k, mm, b)
+frame((5016, 0), (4952, 0), (0, -1), 109)                      # in C5's south wall, on its middle
+# the sealed branch, 192 wide, south off the sealed corridor to the plate; it crosses the lab's corridor,
+# with glass on both sides of it there (the double is paper: it walks across the corridor)
+BX1, BX2 = R7[0] - 96, R7[0] + 96
+room("S7", (BX1, -192, BX2, 0))
+m.line((BX1, -192), (BX2, -192), **GLASS)
+m.line((BX1, -320), (BX2, -320), **GLASS)
+plated("S7", (BX1, R7[1] - 160, BX2, -320), (R7[0] - 32, R7[1] - 32, R7[0] + 32, R7[1] + 32))
+register(7, R7[0], R7[1], 17)
+ajarmap.steel(m, (6732, -320), (6796, -320), (0, -1), 0, 17)   # its steel door, off the corridor's south wall
+room("S5", (6700, -464, 6828, -336))
+
+# --- 8: the decoy (MODE=7) ----------------------------------------------------------------------
+# D the monsters' hall; P the player's room east of it (an opening 256 wide between); G south of D, behind
+# glass (a window 400 wide, floor to ceiling). The tests make every monster and pose the double.
+room("D8", (1000, -1800, 2200, -1000))
+room("P8", (2216, -1800, 2816, -1000))
+room("P8", (2200, -1528, 2216, -1272), ceil=128)               # the opening
+room("corr", (2500, -1000, 2564, -320), ceil=128)              # from the lab's corridor into P
+room("G8", (1000, -2216, 1800, -1816))
+room("G8", (1200, -1816, 1600, -1800))                         # the window's depth ...
+m.line((1200, -1800), (1600, -1800), **GLASS)                  # ... and its pane, on D's side
 
 # --- 6: the stair that goes on --------------------------------------------------------------------
 X1, X2 = 7936, 8256

@@ -56,12 +56,11 @@ own; no board was promised.
 
 ### MAP19 "On Paper"
 
-- **B: "round the corner" (a pump, a quarter turn, the pump again) and Room 13.** Left "for a later task" in "the
-  first version, as decided". Plan: read that section's two paragraphs again, model both in the pass lab first
-  (MODE 6: the quarter turn; whether the double stands the turn), then one wing off the link hall with a register
-  5 of its own, optional (a secret or a megasphere, not on the way out), so the walked level is not re-proved.
-- **C: the double as a decoy for monsters.** Was proposed to drop: kept, see "Decided" (monsters' sight does not follow the picture: "The
-  one-sided doorway lab").
+- Nothing owed. "Round the corner", Room 13 and the decoy were built 2026-12-02 ("MAP19: round the corner, Room 13
+  and the decoy (built 2026-12-02)", at the end): no wing, the turn is frame 125 in the link hall on a sill of 8,
+  Room 13 is register 10 off the sealed gallery with its door on the garden, the decoy is on for the whole level.
+  For play (Vadim): whether the sill reads as a step, and whether "8 down" in the register's line before the turn
+  helps or confuses.
 
 ### MAP20 "High Water"
 
@@ -181,10 +180,11 @@ One item at a time, each a task of its own, struck above when it is merged.
    later", MAP33's gate, "the gantry's time lock", and the automap of 21 to 25, "one time on the automap").
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
-3. **B**: MAP19's wing; MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
+3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
+   version); MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
-4. **C**, map by map: MAP17's line that delivers; MAP19's decoy; MAP20's three (BLUE and GREEN together, the
+4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
@@ -30767,3 +30767,424 @@ hit points (skill 3) 1400 to 1880, its own ratio x4.18, 3.28, 2.93, 2.93 to x3.8
   nothing yet; at 1.9 and 2.7 s south a demon coming up the gallery past the stimpack; at 3.4 s north an imp at the
   card, the hell knight and a chaingunner behind it in U4; at 5.7 s north imps in the gallery; at 6.4 s south a demon
   at the card, the second demon and the revenant behind.
+
+## MAP19: round the corner, Room 13 and the decoy, as decided (2026-12-01, Claude on Fable; to be built)
+
+**Built 2026-12-02 with three changes, decided by Claude on Fable while it was built** (the section "MAP19: round
+the corner, Room 13 and the decoy (built 2026-12-02)" has the numbers). With the plate at the link hall's height,
+register 10 had fourteen answers of one crossing, three of them on the grand stair, and no place within the
+answer's reach was free of them: every floor of the building is on one grid of heights, so some single crossing
+always finds a floor at the right height. The rule was kept and the heights moved: **frame 125 stands on a sill 8
+above the hall (72); the branch, Room 13 and its plate lie at 56; register 10 takes the double's height within 4**
+(the others keep 16). A crossing that does not use 125 then leaves the double 8 off the plate from every floor.
+**The plate is at (5856, 2272) and the answer is stood on (3264, 3296)**, not on the hall's middle, and the
+register's line reads "8 down" until the turn is made. What is below is as first decided, kept for the reasoning.
+
+The three things MAP19 owes ("Owed", MAP19: B "round the corner" and Room 13; C the double as a decoy). Vadim,
+2026-12-01: "let's go with map19". All below is Claude's. Two departures from the lines in "Owed", said here so
+that they are not taken for the plan kept: **there is no new wing** (the turn is one frame in the link hall, and
+what is new is behind glass and on the garden), and **"Room 13" had no design anywhere in this file** (two
+mentions of the name and nothing else), so it is designed here from nothing: it is the room round the corner.
+
+### Round the corner: the pump, a quarter turn, the pump again
+
+- **What the rule already gives.** A lap of the link hall's pump (a Pair in 105 and 106, walked east) moves the
+  double one lap *the way the double takes the player's east to be*. While the double is turned as the player is,
+  that is east. Turn the player a quarter against the double, and the same laps send it south. A crossing that
+  turns is a door whose two ends stand at a right angle; the pass lab has T exact through one ("GREEN in 103",
+  the gate pair). Not yet asked of the engine: a Pair hung at a right angle, laps with T turned, a leaf of a Pair
+  hung again elsewhere with T kept: the lab's MODE 6, first.
+- **The turn is built from the pump itself.** One new frame, **125**, in the link hall's south wall, on the
+  hall's middle (x 3296..3360), in a pier 32 deep (the wall there is 64 thick and a recess with its stub needs
+  64 clear of the canteen: the frame's mouth at y 3232, its portal line at 3216). The answer meant, with the TEAL
+  Pair only:
+  1. the Pair in 105 and 106, **four laps east** (register 5's answer is five: the player has done this);
+  2. the leaf in 105 taken down and hung in 125; **east into 106 once more**: the player comes out of 125 facing
+     north, the double walks on east. Back in the middle of the hall the double stands in the sealed gallery at
+     x 5856, turned: the player's east is its south;
+  3. the leaf back from 125 into 105, **two laps east**: the double goes two laps south, to (5856, 2208).
+  By the generator's own arithmetic (`crossing`, the lines of 105, 106 and 125 as above): the plate's middle is
+  (3680 + 544 k, 3296 - 544 m) for k laps, the turn, m laps, with the player on the hall's middle; k 4, m 2. The
+  frame's place was chosen so that after the turn the double stands on the sealed gallery's own axis (the frame on
+  the hall's middle does that) and at a free place for the branch (the line at 3216 does that). The generator
+  works the plate out from the three frames' lines, as it does for 5 and 6, and builds the branch to it.
+- **What is read on the screen.** At four laps: "REGISTER 10: 352 ahead of it, 1088 right" (once 5 is signed;
+  the line names the nearest unsigned one). After the turn, from the hall's middle, facing east: "REGISTER 10:
+  1088 ahead of it, 0 left, level", and the picture of what the double sees is the branch with the plate at its
+  end. That line is the hint: "right" has to become "ahead".
+- **The branch** (sealed, at the link hall's height 64, as the gallery): 192 wide, x 5760..5952, from the sealed
+  gallery's south wall (y 3200) south to Room 13's north wall. Its mouth is beside register 5's plate. One more
+  window in the east lane's wall (x 5792..5920), looking down it.
+- **Room 13** (register 10, "Room 13"): about (5760, 1856)..(6080, 2368), floor 64: between the garden's east
+  wall, the tower yard's north wall and the sealed stair, free ground now. The plate at (5856, 2208); a megasphere
+  and cells beyond it; a secret sector. Glass floor to ceiling where the branch comes in (the player, once in the
+  room, must not walk up the branch into the sealed gallery; the double is paper). Its steel door (tag 1910) in
+  the garden's east wall near the north-east corner, on a dais 64 up along that wall with two steps, as the duty
+  room's in the forecourt; a window beside the door, seen from the dais: the megasphere, the plate and its red
+  lamp, the branch going off north. A plate on the wall there: "ROOM 13". In the link hall beside 125:
+  "REGISTER 10 ROOM 13". Signed: "Signed in: Room 13." / "Its door on the garden is unbolted."
+- **Company** when it is signed (cause 60): six in the garden's north-east on "Resident" (two revenants, four
+  imps), fewer below, as the other registers'.
+- **The measure** (new rules, the build fails on each): register 10 has no answer of one crossing; it is not
+  signed by accident (BEFORE: every steel door but its own); the answer meant (4, the turn, 2) puts the double on
+  the plate's middle with the player on the hall's middle, and (4, 1), (4, 3), (3, 2) and (5, 2) put it on the
+  plate from nowhere in the hall. Every rule it had stays, with frame 125 among the frames: if 125 gives another
+  register an answer it must not have, the place is taken as before (a bed, a desk: "beds where single crossings
+  would put the double on register 5"), not the rule.
+- **Not on the way out.** Nothing of the level's walk changes: no stage, court or answer meant is touched.
+
+### The decoy: they go by the pass too
+
+The outline left it open ("whether monsters should take the double for the player"); "Owed" has it as kept, with
+the reason it was to be dropped: monsters' sight does not follow the picture. **That reason is met by saying
+which sight counts**: the engine's own, from the monster to where the double really stands (open air and glass;
+not a hung door's picture, and MAP19's one-sided doorways are blind to monsters both ways already).
+
+- **The rule, one sentence**: a monster goes for whichever of the two it sees, the player or the white figure;
+  seeing both it keeps the one it has; hurt by the player it turns on the player.
+- **In the engine's terms** (to be shown in the lab, MODE 7, before MAP19 has it): a hidden actor at the double's
+  place (the bait), a target a monster can keep (shootable in name) that nothing hits (shots and missiles pass,
+  no autoaim, no damage, not solid), live only while the double is apart from the player. A scan a few times a
+  second: a sleeping monster that has the double in view (in front of it, as the engine looks) wakes to the bait
+  with its own sound; a monster after the player that has not seen the player for two seconds and sees the
+  double takes the bait; one after the bait that has not seen it for two seconds and sees the player takes the
+  player. The engine's own rule turns a monster on whoever hurts it. The double back on the player: every monster
+  after the bait is after the player.
+- **What it does in play.** Missiles thrown at the paper go through it: at walls, at glass, at other monsters
+  (who answer). The ones that bite stand and bite paper. Whoever walks in behind them is not looked at until he
+  shoots.
+- **Where it is met first, with nothing built for it**: the covered way. Going north the double walks up the
+  real corridor into the lobby ahead of the player, and the lobby's residents wake to it. Words, once, the first
+  time a monster takes the bait: "Something took the white figure for you." / "They go by the pass too."
+- **Level-wide on MAP19; off in the lab but for MODE 7** (the lab's "an imp facing the double stays asleep"
+  stands for the rule switched off). It makes MAP19's fights easier wherever the double is in view of sleepers,
+  which is seldom outside the covered way (it stands in sealed rooms, in walls and in the void most of the time).
+  It is one switch (`AjarPaper`), should play say otherwise.
+
+## The pass lab: the turn (MODE 6) and the decoy (MODE 7) (built 2026-12-01)
+
+`MAP=PASS MODE=6` and `MODE=7 tools/smoke.sh` (`tools/map_pass.py`, `src/zscript/pass.zs`,
+`src/zscript/passtest.zs`): the engine tests for "MAP19: round the corner, Room 13 and the decoy, as decided"
+(above), before MAP19 has either. **Both work as designed.** A Pair hung at a right angle turns T exactly, laps
+with T turned are exact and go sideways, a leaf taken down and hung elsewhere leaves T alone, and the register
+line reads right after the turn (MODE 6: 21 checks, none failed). The decoy (MODE 7: 22 checks, none failed in
+five runs) is in pass.zs and off unless a level turns it on. Headless only (docker, software GL); not played by
+hand.
+
+### MODE 6: round the corner
+
+- **How it is made.** Frame **109** in C5's south wall on its middle (x 4952..5016, mouth y 0, portal line
+  y -16; the wall there is 192 thick, so no pier). The neck into C5 from the lab's corridor was where 109 is now
+  and moved to x 4760..4824. The generator works the plate out as `map_paper.py` does (its `rot`, `Tf`, `ends`,
+  `crossing` copied into `map_pass.py`): a lap (east into 106, out of 105) is (0, -800); the turn (east into
+  106, out of 109 facing north) is a quarter turn, (90, 5112, -5400); the double after k laps, the turn and m
+  laps stands at (LAP^-k o TURN^-1 o LAP^-m)(C5's middle) = (5528 + 800 k, 128 - 800 m). The build asserts that
+  (k 2, m 1) gives (7128, -672) and that (1, 1), (3, 1), (2, 0) and (2, 2) put the double on that plate from
+  nowhere in C5. **Register 7**, "the room round the corner", plate at (7128, -672), steel door tag 17 to a
+  closet off the corridor's south wall at x 6732..6796. The sealed branch, 192 wide (x 7032..7224), goes south
+  from the sealed corridor's south wall to the plate room (y -832..-320).
+- **Two things the lab's ground decided, not the design.** (1) **m is 1, not 2**: the register line names the
+  nearest unsigned register within 1500 of the double (pass.zs, `Nearest`), and a lap here is 800, so two laps
+  ahead (1600) would never be named; one lap (800) is. MAP19's lap is 544, two laps 1088: there it is named.
+  (2) **There is no free ground south of C5**: the lab's corridor (y -320..-192) runs under every bay. So the
+  branch crosses that corridor, with glass (MAP19's: `AJGLAS`, blocking, blockhitscan, blockprojectiles) on both
+  of its sides there; the double walks across the corridor between the two panes (paper, as everywhere). The
+  player sees it cross from the corridor.
+- **The taking and hanging** is the game's own: `AjarHandler.UseFrame` (what USE on a frame's mouth runs,
+  through `AjarFrame.Activate`), called with the player standing still on C5's middle; it says "You unhinge a
+  leaf of the TEAL pair." and "Both leaves of the TEAL pair hang: each frame opens onto the other."
+- **Register 5 is signed first** (its own answer, 3 laps, as the player will have done in MAP19), because the
+  double after the turn stands 240 from register 5's plate and the line names the nearest unsigned register.
+
+**What the runs showed** (exact: T compared with `==`, against the table at the top of passtest.zs made by hand
+from the map's numbers; 21 checks, none failed, the same in every run):
+
+1. Two laps east: T exactly (0, 1600, 0, 0), the double at (6584, 128).
+2. The leaf from 105 taken down and hung in 109 (the player standing still): T and the double's place bit for
+   bit as before; the leaf in 109 opens onto 106 and the one in 106 onto 109.
+3. Into 106 at a run, out of 109 facing north: one crossing, T exactly **(270, 7000, 5112, 0)**; the double walked
+   straight on east (off the straight line by 0.000000), on T(player) on every tic (0 of 33 off), and on the
+   crossing tic it moved exactly the player's step turned by T (off 0.000000).
+4. The leaf back from 109 into 105: T and the double unchanged; the leaf in 105 opens onto 106 again.
+5. On C5's middle facing east, before the lap: `PASS  2144 ahead  0 left  level` and `REGISTER 7: 800 ahead of
+   it, 0 left, level`, the picture on (it shows the branch going off ahead of the double, the double facing
+   south). **One lap east: T exactly (270, 7000, 4312, 0), the double from (7128, 128) to (7128, -672), 800
+   south**; on all 103 tics of the lap it stood in the branch on its floor (0 off, height off 0.000000), 7 of
+   them crossing the lab's corridor between the panes. Stopped on the middle, signed after 35 tics on the plate:
+   "Signed in: the room round the corner. / Its door is unbolted.", lamp green, the steel door open (188).
+6. A sweep of C5 (the player put on 2697 points 8 apart, 16 in from its walls) after (k 1, m 1), (3, 1), (2, 0)
+   and (2, 2): the double on register 7's plate from none of them (nearest 688, 688, 432, 432 from its middle);
+   after (1, 1) and (3, 1), standing on the middle 40 tics, nothing signed.
+7. The other way round (leaves in 109 and 106, from T the identity): south into 109, out of 106 facing west:
+   T exactly (90, 5112, -5400, 0), straight on (off 0.000000); the leaf back in 105, two laps east: T exactly
+   (90, 5112, -3800, 0), the double moved exactly (0, +1600): **north**.
+8. Twenty laps more with T turned (after (2, 2)): 961 tics, T exactly (270, 7000, -12488, 0).
+In all: off T(player) on 0 of 2757 tics, 39 crossing tics in scripted steps each exact (0.000000), no
+unexplained jump.
+9. Views (the first 400 tics of MODE 6; T set directly, the doors are not the point; the cfg shoots one in each
+   stretch of 100 tics): 0 from C5 by the glass beside 106, the double small at the corner far down the sealed
+   corridor (2132 off); 1 on C5's middle, the picture shows the branch ahead of the double with its two panes;
+   2 and 3 from a camera in the lab's corridor (the player's view put on a `PassCam`; no place the player can
+   stand sees the branch while the double is in it): the double on the plate, lamp red; the double at the
+   corner, up the branch through the glass. (In view 2 the plate's count is reset each tic so that the view does
+   not sign it.)
+
+### MODE 7: the decoy
+
+- **The bait** (`AjarPassBait`): the player's size, `+SHOOTABLE +NOBLOCKMAP +NODAMAGE +NOBLOOD +NOGRAVITY
+  +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +DONTTHRUST`, health 1000, no sprite (TNT1; not `INVISIBLE`, which
+  A_Chase drops), not solid, nothing counted. **What the engine needs**: A_Chase drops a target that is not
+  `SHOOTABLE`, so it is shootable in name; **`NOBLOCKMAP` is what makes everything pass it**: missiles'
+  collisions, hitscans, autoaim and blasts all find things through the blockmap, and the bait is not in it (the
+  double's own flag, which MODE 4 showed shots pass; the game's `AjarLure` is made the same way). `NONSHOOTABLE`
+  was not used and not tried. What hits a target directly without the blockmap (a demon's bite, an imp's claw,
+  an arch-vile's fire) meets `NODAMAGE` and `NOBLOOD`. It is spawned where the double is when the double is
+  more than 64 from the player, kept on it every tic (the double's own place and the placer thinker), and
+  destroyed when the double comes back within 64 (or the player dies, or the switch goes off): then every
+  monster after it is put on the player first.
+- **The switch**: `AjarPassHandler.decoy` (`AjarPassHandler.SetDecoy(true)` from a level's script), off by
+  default; the lab turns it on in MODE 7 only, so MODE 4's "an imp facing the double stays asleep" stands for it
+  off. MAP19 does not turn it on yet.
+- **The scan** (`AjarPassHandler.DecoyTick`): every monster is looked at every 8 tics, staggered by its place in
+  a list the handler keeps from `WorldThingSpawned` (no search of the level). Left out: dead, friendly, dormant,
+  no See state, and Ajar's own monsters (`AjarEnemy`: the thief and its kind). Asleep (no target, in its Spawn
+  state), within 2048 of the bait, `CheckSight` to the bait and the bait in front of it as A_Look has it (90
+  either side, unless `LOOKALLAROUND` or within 64): it wakes to the bait with its see sound and See state,
+  threshold 0. After the player, no sight of him for 70 tics (from the last look that saw him), within 2048 and
+  sight of the bait: it takes the bait. After the bait, no sight of it for 70 tics, sight of the player: it takes
+  the player (this one at any distance: a monster far off keeps the bait otherwise for good). After anything
+  else (another monster, a door's lure): left alone (`AjarSense.Look` leaves it alone too). A bait outside the
+  level's sectors (`IsPointInLevel`: in a wall, in the void) is offered to nobody. The words, through the
+  game's `Say`, the first time any monster takes it: "Something took the white figure for you. / They go by the
+  pass too."
+- **Sight** is the engine's own `CheckSight` to the bait's real place. Hung doors' pictures
+  (`AjarSight.DoorImage`) do not count, although it is one call that takes any target: a monster that took a
+  bait seen through a door would walk at the bait's real place, not at the door, and the design says the
+  engine's own sight.
+- **The bay** (8, south of the corridor at x 1000..2816): D the monsters' hall (1000..2200, -1800..-1000), P the
+  player's room east of it with an opening 256 wide between them, G south of D behind a window of MAP19's glass
+  (the pane y -1800, x 1200..1600). The test makes every monster, sets T directly (a translation), and keeps the
+  player hidden or in view by where he stands (each scene checks the monster's sight of him). The player is
+  `BUDDHA` (hurt and counted, never killed, put back to 100 every tic), not `NOTARGET`.
+
+**What the runs showed** (22 checks, five runs, none failed in any; per run, 1 to 5):
+
+| | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| b: the imp woke to the bait after (tics) | 6 | 6 | 6 | 6 | 6 |
+| c: fireballs through the bait / hits on the dummy beyond | 3 / 3 | 2 / 2 | 2 / 3 | 5 / 6 | 2 / 3 |
+| d: the demon's bites in 300 tics | 11 | 11 | 11 | 11 | 11 |
+| e: the sergeant's shots in 350 tics / the imp behind turned on it after (tics) | 4 / 65 | 2 / 62 | 3 / 86 | 3 / 44 | 2 / 65 |
+| f: the player in the imp's sight, of 200 tics / tics off the bait | 198 / 0 | 200 / 0 | 200 / 0 | 200 / 0 | 200 / 0 |
+| h: player hidden: took the bait after / bait hidden: took the player after (tics) | 66 / 69 | 66 / 69 | 66 / 69 | 66 / 69 | 66 / 69 |
+| l: woke behind the glass after (tics) / fireballs, all on the pane | 8 / 4 | 8 / 2 | 8 / 3 | 8 / 4 | 8 / 1 |
+| the player hurt (BUDDHA) | 0 | 0 | 0 | 1 | 0 |
+| words said / takes of the bait / turned back by the scan / handed back | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 | 1 / 8 / 1 / 2 |
+
+(The fixed numbers in b, d, h and l are the scan's 8-tic step and the same starting places; what varies is the
+monsters' own random choices. In run 4 the one hurt was in f: a fireball thrown at the bait went through it and
+through the opening into P, and hit the player.)
+
+- a. Switch off: an imp facing the double, the player out of its sight: asleep after 70 tics, no bait.
+- b. On: the imp facing the double woke to the bait (target the bait, its sight of the player 0); one 335 off
+  with the double behind it slept on. m: the words were said at once.
+- c. Its fireballs (one thrown by script with the imp's own `SpawnMissile` at the bait, the rest its own) all
+  went through the bait and burst on the dummy 250 beyond it (x 1919..1927); the bait's health 1000, no blood.
+  The imp walked up to 52 from the bait (the dummy 250 beyond it is solid, the bait is not) and stayed after it.
+- d. A demon 300 off woke, walked to 50 from the bait and bit it for the rest of the 300 tics (11 bites, each
+  entry into its melee state counted: A_Chase goes straight back into it); never off the bait, the bait's health 1000, no blood, the player not hurt. It stands in melee reach
+  and does not walk into the bait.
+- e. A sergeant 100 in front of the bait, an imp (health 1000) 80 behind it facing away: the imp was hit by the
+  pellets and turned on the sergeant. **The sergeant is held in place (speed 0)** for this check: left free,
+  it walks into the bait (it is not solid) before or between shots and then fires at it from inside it, every
+  which way (`A_FaceTarget` at no distance); so free, the imp behind was hit in 4 of 7 runs (after 35, 44, 173,
+  215 tics) and in 3 not at all in 350 tics. Held, it fired 2 to 4 times and the imp turned on it after 44 to
+  86 tics in all five runs.
+- f. The player walked from where the imp did not see him to where it does (through the opening, 350 north),
+  the double walking with him in front of the imp: the imp stayed on the bait on every tic of the 200 after,
+  with the player in its sight on 198 to 200 of them (it walks about the bait; sight is counted every tic. A
+  first version looked at its sight only twice and caught it without sight in 2 of 5 runs.)
+- g. The player's hitscan (5): 3 tics later the imp was after the player, and on all 70 tics after (the engine's
+  own rule; the threshold was 0).
+- h. After the player, the player hidden and the bait in its sight: it took the bait 66 tics after; after the
+  bait, the bait hidden (the double in P) and the player in its sight: it took the player 69 tics after (the
+  8-tic look: 62 to 78 can come of a rule of 70).
+- i. Two monsters on the bait, one asleep: the double put back on the player (`Reset`): both after the player
+  the next tic, the sleeper still asleep, the bait gone.
+- j. With the bait live, the player's hitscan through the double hit the dummy behind it (autoaim chose the
+  dummy), a rocket (`SpawnPlayerMissile`) hit the dummy; with nothing behind, autoaim found nothing.
+- k. The double inside the 16 of wall between D and P, an imp facing it 308 off; and in the void beyond G's
+  south wall, an imp in G facing it: neither woke in 70 tics. The engine's `CheckSight` to it was false both
+  times, so the `IsPointInLevel` guard was not what kept them asleep. Nothing in the log.
+- l. An imp in G behind the glass, the double in D beyond it: woke after 8 tics; its fireballs (one by script,
+  the rest its own) all burst on the pane (y -1807..-1815).
+- m. The words once in all, in every run (8 takes of the bait in each run, 1 monster turned back to the player
+  by the scan, 2 handed back by i).
+- n. The level's monster, item, kill and found totals the same with the bait live and gone (the same monsters);
+  the bait is not a monster and counts as neither kill nor item.
+
+**Nothing else changed.** Every other map's wad (57 of 58) byte for byte as from the branch's base `32ae5b7`
+(sha1 of each `m.wad()` from the old and the new generators; PASS's differs). On the full build (`./build.sh`
+with the solver): `MAP=PASS MODE=1..5` as before (50, 21, 8, 26 checks, none failed; MODE 5's 15 views),
+`MAP=MAP19 MODE=1` 90 checks none failed and `levelExited`, `MODE=2` 60 and `MODE=3` 52, none failed; no
+warning or error in any of the logs.
+
+**What a level may count on.** A Pair hung at a right angle, laps with T turned (sideways, exactly), a leaf
+moved with T kept, the register line after a turn. The decoy as the rule says: woken by the white figure in
+front of it, the switch of the one it is after by 70 tics of not seeing it, shots and missiles through the
+paper at whatever is beyond, the player's own shot turning it, the double back on the player taking every
+one off the bait.
+
+**What a level may not count on.**
+- A free gunner (sergeant, zombie, chaingunner) does not stand off and shoot through the paper: it walks into
+  it and shoots from inside it, in any direction. Missiles do pass it (imps), and a biter stops at melee reach.
+  "Missiles thrown at the paper go through it at whatever is beyond" holds for those thrown from off it.
+- The scan's 70 tics come in steps of 8 (62 to 78).
+
+**Not tested.** Played by hand; the look on the GLES backend; a savegame (the bait and the handler's lists are
+saved fields, not tried); many monsters at once and the scan's cost on MAP19; revenants' tracers, lost souls,
+arch-viles, cacodemons and barons against the bait; a monster on the bait walking through a hung door (the
+game's `AjarSense` then has it: it is not after the player or its lure, so it is left alone); infighting of
+one species over the bait; the player dying with monsters on the bait; MAP19 with the decoy on;
+`NONSHOOTABLE` instead of `NOBLOCKMAP`; a turn through a hung door other than the Pair (the lab's GREEN by 103
+is the earlier test).
+
+## MAP19: round the corner, Room 13 and the decoy (built 2026-12-02)
+
+What "MAP19: round the corner, Room 13 and the decoy, as decided" asked for, built (`tools/map_paper.py`,
+`src/zscript/map19.zs`, `pass.zs`, `ajar.zs`), with **one departure from it, in the heights**, and the plate 64
+north of where it was drawn. Both were decided on 2026-12-02 by the session on Fable after the searches below.
+
+### The departure: frame 125 a step up, Room 13 a step down, register 10 within 4
+
+- **As decided it could not be built.** Register 10 as drawn (125, the branch, Room 13 and the plate at the
+  link hall's 64, the plate taken within 16) had 14 answers of one crossing (3 of them on the grand stair) and one by
+  accident (BLUE in 104, standing on the dais). Moving the plate did not help. The search tried 115 places (16
+  apart, x 5856 +-32, y 2208 +-176) and sorted every answer left as "in a way" (a stair, a doorway, a passage 256
+  wide or less, an open middle) or "blockable" (by a wall or furniture, where a bed or a desk can take it). **No
+  place had no answer in a way**, in the slope model or the real-steps one. The fewest was 7, at (5856, 2320), and
+  every place had at least one on the grand stair. The other orders do no better, counted as the fewest answers in a
+  way at their best place:
+
+  | order | in a way |
+  |---|---|
+  | (3, 2) | 4 |
+  | (4, 1) | 3 |
+  | (4, 3) | 3 |
+  | (5, 2) | 7 |
+  | tolerance 8 | 7, or 5 by real steps |
+
+  The cause: every floor here is on the 16 grid and every frame at a multiple of 64 (102 at 23 aside), so a plate at
+  a frame's height is within 16 of some floor from almost any crossing.
+- **Built instead:**
+  - **Frame 125** stands on a sill 8 over the hall's floor (`F125_Z` 72).
+  - **The branch, Room 13, its plate, its door's threshold and the garden's dais** are 8 under it (`R13_Z` 56). The
+    sealed gallery stays at 64.
+  - **The turn is the one crossing that changes height by 8**, and **register 10 takes the double within 4**
+    (`REG_TOL`, `AjarPaper.ROOM13_TOL`, `AjarPassRegister.Tolerance(n)`; the build checks the two agree). The others
+    keep 16.
+  - In through 106 and out of 125, the player stands on the sill with the double level in the gallery (64). Stepped
+    down onto the hall's floor, the double is at 56. For its first 96 after the turn it walks sunk 8 into the
+    gallery's floor (it is paper), and then it walks down the branch on its floor.
+- **What the heights are now.**
+  - Frames: 123 at -256, 107 at -128, eleven at 0, 102 at 23, 101 105 106 at 64, **125 at 72**, 103 and 122 at
+    256. Far sides at 0 and 128.
+  - No floor of the level is within 4 of 56 + 64j but Room 13's, the branch's and the dais's. The ROOM 13 plaque's
+    niche is also at 56, but it is 8 deep and nobody stands in it.
+- **The search again** (125 at 72, the plate at 56, tolerance 4, real steps): **25 of the 115 places pass**
+  (dy +64..+128, every dx), and none of them has an answer by accident. Every one of them has one blockable answer:
+  a Pair in 107 and 125, into 107, standing in the hall with no size by its north-east corner. The places that fail:
+
+  | dy | answers in a way | where |
+  |---|---|---|
+  | +32, +48 | 1 | the hall with no size, by the east face's doorway |
+  | -176 to +16 | 3 | the same doorway, and BLUE in 104 on the dais (both as one crossing and by accident) |
+  | +144 to +176 | 1 | the upper corridor (256 wide) |
+
+  **Chosen: (5856, 2272), with H = (3264, 3296)**, 64 west of the hall's middle. It is the nearest passing place to
+  (5856, 2208). The other way round (125 at 56, the branch at 72) was not needed.
+- **The real-steps model is now the measure's** (`standable`: each flight as `stairs` builds it, the player on the
+  highest floor under his 32). At the final heights it finds the same 180 (register, crossing, area) answers as the
+  slope model. It hid nothing for registers 1 to 9.
+
+### What frame 125 cost, taken as the rule says (furniture, 64 or more left round each)
+
+- **Register 5**, a Pair in 107 and 125, into 107, standing in office 1: a cabinet in its north-east corner
+  (`OF1_CAB`, 80 from its desk).
+- **Register 5**, a Pair in 110 and 109, into 110, standing in Room 13: a cabinet in the room's south-east corner
+  (`R13_CAB`). The megasphere's stand moved north to make room: (5968, 2096)..(6032, 2160), 64 from the cabinet and
+  48 from the plate.
+- **Register 5**, a Pair in 125 and 108, into 125: a bed across the garden's south hedge, (3600, 288)..(3696, 416).
+- **Register 5**, a Pair in 125 and 110, into 125, on the lawn west of the dais: a bed, (5424, 1840)..(5520, 1936).
+  The dais's steps are now only in front of the door (y 2016..2176); south of them the dais's face is a wall. With
+  steps all along, that lawn was the way up, and the answer was in a way.
+- **Register 10**, a Pair in 107 and 125, into 107, standing in the hall with no size: a cabinet in its north-east
+  corner (`NS_CAB`), 64 from the east face's doorway.
+- **The link hall's three residents** (the third frame and its pier left the placer room for two) are set by hand at
+  `COMPANY_AT`, 20 apart instead of 40.
+
+### The rest, as decided
+
+- **The measure now reads:**
+  - register 10: 0 answers of one crossing at its 4 (14 at 16);
+  - accidental answers: none for any register;
+  - (4, 2) puts the double on the plate with the player on H, and (4, 1), (4, 3), (3, 2) and (5, 2) from nowhere;
+  - register 5 still has no answer of one crossing.
+- **The screen's lines**, from the generator's numbers and as the game reads them:
+  - at four laps (register 5 signed), facing east: "REGISTER 10: 352 ahead of it, 1024 right, 8 down". The text as
+    decided had 1088 and no height word: the plate is 8 under the double before the turn;
+  - on the sill just out of 125: "... 69 ahead of it, 1024 right, 8 down";
+  - after the turn, on the hall's middle facing east: "REGISTER 10: 1024 ahead of it, 0 left, level";
+  - on H: "REGISTER 10: 0 ahead of it, 0 left, level".
+- **Room 13** is (5760, 1856)..(6080, 2368), floor 56. It holds:
+  - the plate at (5856, 2272), 32 from the glass and the west wall;
+  - the megasphere on the stand (a secret sector);
+  - two cells;
+  - tall glass where the branch comes in;
+  - its steel door (tag 1910) through the garden's east wall at y 2080..2144, from the dais;
+  - a window at y 1872..1984;
+  - the plaque "ROOM 13" between the two;
+  - "REGISTER 10 ROOM 13" on the link hall's south wall at x 3424..3552, 32 clear of the pier so that it is seen
+    whole.
+  The plaque pictures are `AJIZ` (`OWN_SIGNS`): with MAP11's `SIGNS` they would have renumbered MAP21's.
+- **Company, cause 60:** two revenants and four imps in the garden's north-east. Cause 60 was MAP20's (its water)
+  already, and there is no free number in the 50 + n scheme, so `ajar.zs` reads 60 on MAP19 as register 10's.
+- **The decoy** is on for the whole of MAP19: `AjarPaper.DECOY`, 1 for on and 0 for off. ZScript has no bool
+  constants.
+- **BEFORE** has 10 for registers 3 to 7. **STAGE_AREAS** puts the dais in stage 5, and **APART** lists Room 13.
+
+### Tests
+
+| mode | what it covers |
+|---|---|
+| 1 to 4 | as before; MODE 1 also prints the decoy's counts |
+| 3 | the secrets are 2 of 3 now; Room 13's is MODE 5's |
+| 5 | round the corner (`tools/smoke_MAP19_5.cfg`) |
+| 6 | the decoy in the level (`tools/smoke_MAP19_6.cfg`) |
+| 7 | 10 views of round the corner (`tools/smoke_MAP19_7.cfg`) |
+
+- **MODE 5:**
+  - register 5 by its own five laps;
+  - the four sweeps of the hall at (4, 1), (4, 3), (3, 2) and (5, 2): 0 places each. At (4, 2): 269 places;
+  - T exact at four laps, through the turn (270, 2560, 6624, -8) and after two laps (270, 2560, 5536, -8);
+  - the leaf to 125 and back with T kept;
+  - the double at 64 on the sill and 56 off it;
+  - both lines;
+  - the double in the branch on every tic of the laps, at 56;
+  - not signed from the sill (8 over);
+  - signed from H, the message, the door;
+  - the walk in from the garden, up the steps and through the door;
+  - the megasphere and the secret;
+  - the glass;
+  - the company: 3 of 6 came in the run; the rest wait to be seen.
+- **MODE 6** (god mode, not NOTARGET; every monster left in):
+  - the double in the forecourt's west wall and out of the level west of it: no take. In the forecourt: taken;
+  - the words once;
+  - a desk hands every taker back;
+  - the covered way: lobby residents take the bait before they see the player;
+  - the pump: lane residents take it through the windows. The link hall's own three are taken away for it, since
+    they stood in the way of the laps.
+
+### Still open
+
+- Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
