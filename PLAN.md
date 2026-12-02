@@ -30833,8 +30833,8 @@ tests pass as before (below).
 ### Results (the worktree's full build with the leak fix, `./build.sh`: exit 0, 19 minutes; all on its package)
 
 - `MAP=MAP34`: MODE 3 **92 of 92** and levelLeft (room 2 to the fight's exit); MODE 11 **19 of 19** and
-  fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **5**, 10 **2**; MODE 1: 22 shots, looked
-  at (on the package before the fix: the views do not touch the leaves).
+  fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **5**, 10 **2**; MODE 1: 22 shots (looked
+  at on the run before the fix; the views do not touch the leaves).
 - `MAP=LEAK` MODE 1 **25**, 2 **14**, 3 **15**, 4 **12**, 5 **13**, 6 **7**, 7 the views (leakViews), 8 **2**, 9
   **16**, each leakDone. `MAP=MAP25` MODE 1 openDoorDone **79 of 79** and levelExited.
 - No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
