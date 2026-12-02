@@ -154,6 +154,25 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
   half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
   is one.
+- **A: a hung door's leaf is lower than its frame.** Vadim, 2026-12-02, from play, with a shot of GREEN hung in a
+  frame of C's hall, its leaf open: "Also some issue with green door". Not looked at in the game by the session;
+  read from the shot and the code: the hole in the wall is about a third taller than the leaf beside it. MAP26's
+  recesses and stubs are 128 high (`height=128` in every `cut` and `recess` of `tools/map_anydoor.py`: a cyberdemon
+  is 110), the leaf is the usual 96 (`ajarmap.DOOR_H`), so every door of MAP26 hangs 32 short of its lintel, in
+  frames, gates and far sides alike. Plan: ask Vadim that this is what he meant; then the leaf as high as its
+  frame in MAP26 (the leaf's actor scaled or a 128 leaf picture, by the recess's height), looked at in MODE 9's
+  views of a hung door open and shut; the other levels' leaves (96 in 96) unchanged.
+- **A: a teleporter's pad is drawn split in four.** Vadim, 2026-12-02, from play, with a shot of a teleporter closet
+  (floor and ceiling pads both cut by a cross off their middle): "Issue with teleport drawing". Read from the code,
+  not yet measured: Doom's flats lie on the world's 64 grid, and four of the five pieces are moved by offsets that
+  are no multiple of 64 (`tools/map_anydoor.py`: A (624, -400), C (4600, 1500), D (8000, 2000), the Circle (4400,
+  -2200); H (0, 0) alone is on the grid), and `tools/classic.py` moves vertices and things only: no flat is panned.
+  So every flat of those pieces sits off id's place: seen on the pads (GATE1 to GATE4), and to be looked for on
+  ceiling lights and tiled floors too. The same holds for the labs made by `classic.py` (CLASSIC, PIECE, EIGHT) and
+  for MAP25's Doom piece if it is moved. Plan: `classic.Piece` pans the floor and ceiling of every sector it keeps
+  by its offset modulo 64 (UDMF `xpanningfloor`, `ypanningfloor`, `xpanningceiling`, `ypanningceiling`; the sign by
+  a look at one pad), Ajar's own sectors between pieces left as they are; a view of each kept teleporter (A's 94,
+  C's 125, the pit's, the Circle's) in MODE 9.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
