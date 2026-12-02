@@ -125,10 +125,6 @@ The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second vers
 - **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
   Plan: settled on Fable with MAP27's outline. Claude's proposal (2026-12-02, "the second version, as decided", its
   last paragraph): build it with MAP27, where time returns, and take it off MAP26's list; asked of Vadim.
-- **B: a look pass: the usual look board for Ajar's own rooms** (J1, the alcoves behind N, SW and W, the two bays of
-  Underhalls, BLUE's room, D's block; Doom's look as it comes, Ajar's rooms plain STARTAN). Plan: the next task, Vadim
-  picks from the board. The board is made (2026-12-02: "Look: MAP26, Ajar's own rooms", at the end; `AJAR_LOOK26`,
-  three looks, four groups) and waits for Vadim's pick; the game's build is the plain level until then.
 
 ### MAP32 "Double Shift"
 
@@ -32575,7 +32571,7 @@ designed).
 board for Ajar's own rooms: J1, the three alcoves behind N, SW and W, the two bays, BLUE's room, D's block); the level's
 secret way out (Claude's proposal: with MAP27, asked of Vadim on 2026-12-02).
 
-## Look: MAP26, Ajar's own rooms (board made 2026-12-02, not chosen yet)
+## Look: MAP26, Ajar's own rooms (2026-12-02; chosen from a board of three looks: look 1, Seamless; built)
 
 > The session (Claude on Fable), 2026-12-02: the look pass owed by MAP26 ("Owed", at the top), "the usual look board
 > for Ajar's own rooms"; built by a worker on Opus in the worktree `map26-look`.
@@ -32588,9 +32584,15 @@ face (DOORRED2), and the waves' waiting room (never seen) are untouched in every
 
 Board: https://claude.ai/artifact/J4aR86asb293ZCQfmH4NxP (a copy of its folder and the four contact sheets: `~/data-rescue-2026-12-02/board26/`)
 
+**The choice.** Vadim, 2026-12-02, with the board published: "Let's go with seamless option". So every group wears
+look 1: `MIX` is 1 for `j1`, `alcoves`, `blue` and `far` (`far` in look 1 is the level as it was: the bays and D's
+block already wore their neighbours' walls). The game's build (the switch unset) is file for file the
+`AJAR_LOOK26=1` build that was tested (the classic package built both ways and its unzipped files compared: below,
+"Checks after the choice"). Looks 2 and 3 stay in the tree for a change of mind (`MIX`).
+
 **The switch** `AJAR_LOOK26`: `0` the level as it is (byte for byte); `1`, `2`, `3` that look in every group; unset
-or `mix` the table `MIX` in `tools/look26.py` (group -> look 0 to 3), **0 for every group** until Vadim picks, so the
-game's build is today's, byte for byte. Each sector of Ajar's own carries a note `d_look` (its place; never written
+or `mix` the table `MIX` in `tools/look26.py` (group -> look 0 to 3), 0 for every group while the board was made (the
+game's build then the plain level's, byte for byte), **1 for every group** since the choice. Each sector of Ajar's own carries a note `d_look` (its place; never written
 to the map); `look26.dress()` runs at the end of `own()` and applies the look module's spec per place. The looks are
 data, one module each (`tools/gfx_look26_<n>.py`: `PLACES`, place -> wall, floor, ceil, side (step face), light,
 color, bottom (the row of a wall taller than its room that stands at the floor)). The build prints "MAP26's look: ..."
@@ -32658,3 +32660,10 @@ depend on `AJAR_LOOK26`):
 hub's BROWNGRN there as id does in the hub. Seamless's far row is the same as "as now" (those places already wear
 their neighbours'). Look 3's lab room is the brightest-looking for its white tiles even at 136. BLUE's room loses
 its rug and its pale blue tint in every look. Not played by hand; the full build with the solver not run.
+
+**Checks after the choice** (2026-12-02, the session; `tools/look26.py` `MIX` 1 everywhere): the classic package
+built quick with the switch unset and with `AJAR_LOOK26=1` (`AJAR_CLASSIC_OUT`, `tools/classic.py` alone): both
+print "MAP26's look: j1 1, alcoves 1, blue 1, far 1; 10 places dressed", and `diff -r` of the two unzipped packages
+shows no difference (7 files). So the game's build is the look 1 build the board's worker tested (MODE=1: 52 checks,
+0 failed, levelExited; mapcheck, thingcheck, itemcheck as the plain level's). Not run again on the game's build: any
+smoke test. Not played by hand.
