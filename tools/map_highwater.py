@@ -33,16 +33,25 @@ Places (x east, y north; floor 0 is the baths' floor):
   the secret way out: behind the swimming bath's fourth pane the left-handed
     bath (its copy, reflected: tools/lefthand.py), swum to with the bath at
     the panes' sill and left at any level by its steps at that pane; its
-    door, a passage (the level's one secret), and the secret night room, a
+    door, a passage (the level's first secret), and the secret night room, a
     second pair home in PINK's rose: both leaves of the Pair hung in its two
     plain brass frames and its mouths end the level by Exit_Secret (PLAN.md,
     "MAP20: the secret way out built by the player"). No line ends the level
     at load: both ways out are built
+  the coal dock (the second version, 2026-12-02; PLAN.md, "MAP20: the coal
+    dock, the float and the stream"): west of the lower yard through a
+    gateway, a quay along the cut Q (floor -32, brim -8; 151 in its east end
+    wall, 152 in its west, a stair notch at each end of the quay) and the
+    float (a coal lighter, water.zs AjarLighter) on it; BLUE at one end and
+    GREEN at the other hold Q at -32 + 96/7 and the stream carries the float
+    from end to end; at the west end over its stop the alcove, floor 36, the
+    level's second secret, which only the float's deck reaches
 
 No solver PUZZLE: water levels are numbers, not places. Instead the measure
 (MEASURE, every build) runs the lab's rule of flow, written again here, to
 rest for every hanging the plan names, and checks the four facts of "nothing
-can be lost" on a graph of the places; the build fails on a broken rule.
+can be lost" on a graph of the places; and the float on the stream, written
+again here too (float_run; its lines 14..16); the build fails on a broken rule.
 """
 import math
 import os as _os
@@ -2042,7 +2051,8 @@ def dock_facts(top):
                  f"the deck {up:.1f} up and from the deck into the alcove {into:.1f} up (a player steps {STEP_UP}): yes; "
                  f"the float aground under it (the stream, then GREEN alone in 152): from the quay {aground} up and into "
                  f"the alcove {ALCOVE_Z - aground} up: yes (the most a player steps). Not: from the water at the brim "
-                 f"({wade} deep: he wades, the alcove {ALCOVE_Z - Q_FLOOR} over the cut's floor); from the quay ("
+                 f"({wade} deep: he wades, the alcove {ALCOVE_Z - Q_FLOOR} over the cut's floor; walking into its mouth the engine's "
+                 f"water climb lifts his feet only a little over the surface, {Q_BRIM}: MODE=9 records how far); from the quay ("
                  f"{ALCOVE_Z} up across {CUT[3] - CUT[1]} of cut, by a run and a run with strafe: no step, no jump); from "
                  f"the quay onto the float with Q at its brim ({brim_deck} up). A way round, accepted: GREEN's draining "
                  f"moves the float {drain:.0f} towards GREEN each time, so {walk} fillings and drainings walk it to the "

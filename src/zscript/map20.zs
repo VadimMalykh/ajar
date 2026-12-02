@@ -80,7 +80,7 @@ class HighWaterTest : EventHandler
 	// the coal dock (map_highwater: TQ, Q_AMBUSH, ALCOVE_TAG, LIGHTER_LO / _HI / _Y, ALCOVE_Z; MapSpot 3151 the
 	// measure's numbers: args[0] Q held by the stream x 100, [1] Q with BLUE alone x 100, [2] and [3] the crossings
 	// west and east in tics, [4] the float's move while GREEN alone drains Q x 100)
-	const TQ = 33; const Q_AMBUSH = -20; const ALCOVE_TAG = 69; const DOCK = 3151;
+	const TQ = 33; const Q_AMBUSH = -20; const ALCOVE_TAG = 69; const DOCK_SPOT = 3151;
 	const DOCK_LO = 2536; const DOCK_HI = 3352; const DOCK_Y = 1584; const ALCOVE_Z = 36;
 
 	int tic, checks, fails;
@@ -2288,7 +2288,7 @@ class HighWaterTest : EventHandler
 		if (!dockFloat) { let it = ThinkerIterator.Create("AjarLighter"); dockFloat = AjarLighter(it.Next()); }
 		return dockFloat;
 	}
-	double DockNum(int i) { let s = Spot(DOCK); return s ? s.args[i] : -9999; }
+	double DockNum(int i) { let s = Spot(DOCK_SPOT); return s ? s.args[i] : -9999; }
 	string FloatStr()
 	{
 		let f = Lighter();
@@ -2298,7 +2298,7 @@ class HighWaterTest : EventHandler
 	}
 	string Who(Actor mo) { return String.Format("player %s", PStr(mo.pos)); }
 	int t0, hp0;
-	double x0;
+	double x0, peakZ;
 	// walks (keys held, the engine's movement) to (x, y), and stops there; checked false if not there by `limit`
 	bool Go(Actor mo, string name, double x, double y, int limit = 210, int key = WALKKEY)
 	{
@@ -2340,11 +2340,11 @@ class HighWaterTest : EventHandler
 			let al = SectorOf(ALCOVE_TAG);
 			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
 			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == 2,
-				String.Format("floor %.1f, secret %d, %d secrets in the level", alz, al ? (al.flags & Sector.SECF_SECRET) : -1, level.total_secrets));
+				String.Format("floor %.1f, secret %d, %d secrets in the level", alz, al ? (al.flags & Sector.SECF_SECRET) != 0 : -1, level.total_secrets));
 			let s1 = Spot(FRONT + 151), s2 = Spot(FRONT + 152);
 			Check("dockFrames", F(151) && F(152) && s1 && s2 && abs(FloorAt(s1.pos.xy) + 32) < 0.01 && abs(FloorAt(s2.pos.xy) + 32) < 0.01
 				&& B(TQ) == wh.BasinAt(s1.pos.xy) && B(TQ) == wh.BasinAt(s2.pos.xy), "");
-			Check("dockNumbers", Spot(DOCK) != null, String.Format("stream %.2f, BLUE alone %.2f, west %d tics, east %d tics, GREEN's drain moves %.2f",
+			Check("dockNumbers", Spot(DOCK_SPOT) != null, String.Format("stream %.2f, BLUE alone %.2f, west %d tics, east %d tics, GREEN's drain moves %.2f",
 				DockNum(0) / 100., DockNum(1) / 100., DockNum(2), DockNum(3), DockNum(4) / 100.));
 			Next();
 		}
@@ -2370,13 +2370,30 @@ class HighWaterTest : EventHandler
 			Check("noOntoTheFloatAtTheBrim", mo.pos.z < 1 && mo.pos.y < 1536, Who(mo) .. "; " .. FloatStr());
 			Next();
 		}
-		if (Op()) { PoseF(mo, DOCK_LO, DOCK_Y, 90); Next(); }
+		// from the water beside the float at the brim (the pocket at 151), walking into its end with jump held: the
+		// engine lifts a player who walks into a two-sided wall in shallow water ("water climb"), but not at an actor
+		if (Op() && PoseAt(mo, FRONT + 151)) { mo.angle = 180; peakZ = mo.pos.z; Next(); }
 		if (Op())
 		{
 			Keys(WALKKEY, BT_JUMP);
+			peakZ = max(peakZ, mo.pos.z);
 			if (opT < 105) return;
 			Keys();
-			Check("noWadingIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, String.Format("%s, waterlevel %d", Who(mo), mo.waterlevel));
+			Check("noOntoTheFloatFromTheWater", mo.pos.z < 0 && mo.pos.x > f.pos.x + f.radius, String.Format("%s, the highest %.1f; %s", Who(mo), peakZ, FloatStr()));
+			Next();
+		}
+		if (Op() && Go(mo, "outByTheEastNotch", 3424, 1500)) Next();
+		if (Op() && Go(mo, "outByTheEastNotch", 3424, 1440)) Next();
+		// wading under the alcove at the brim, into its mouth (a two-sided wall: the water climb lifts him a little)
+		if (Op()) { PoseF(mo, DOCK_LO, DOCK_Y, 90); peakZ = mo.pos.z; Next(); }
+		if (Op())
+		{
+			Keys(WALKKEY, BT_JUMP);
+			peakZ = max(peakZ, mo.pos.z);
+			if (opT < 105) return;
+			Keys();
+			Check("noWadingIntoTheAlcove", mo.pos.y < 1632 && peakZ + 24 < ALCOVE_Z,
+				String.Format("%s, the highest his feet came %.1f (the water %.1f; he steps 24), waterlevel %d", Who(mo), peakZ, W(TQ), mo.waterlevel));
 			Next();
 		}
 		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();
@@ -2387,9 +2404,11 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			Keys(RUNKEY);
+			if (opT == 0) peakZ = mo.pos.z;
+			peakZ = max(peakZ, mo.pos.z);
 			if (opT < 70) return;
 			Keys();
-			Check("noRunIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, Who(mo));
+			Check("noRunIntoTheAlcove", mo.pos.y < 1632 && peakZ + 24 < ALCOVE_Z, String.Format("%s, the highest his feet came %.1f", Who(mo), peakZ));
 			Next();
 		}
 		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();
@@ -2402,9 +2421,11 @@ class HighWaterTest : EventHandler
 		{
 			Keys(RUNKEY);
 			side = 0x2800;
+			if (opT == 0) peakZ = mo.pos.z;
+			peakZ = max(peakZ, mo.pos.z);
 			if (opT < 70) return;
 			Keys();
-			Check("noRunStrafeIntoTheAlcove", mo.pos.y < 1632 && mo.pos.z < ALCOVE_Z - 1, Who(mo));
+			Check("noRunStrafeIntoTheAlcove", mo.pos.y < 1632 && peakZ + 24 < ALCOVE_Z, String.Format("%s, the highest his feet came %.1f", Who(mo), peakZ));
 			Next();
 		}
 		if (Op() && Go(mo, "outByTheWestNotch", 2464, DOCK_Y)) Next();

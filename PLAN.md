@@ -64,11 +64,8 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **B: the raft and the current, with C: a level held by BLUE and GREEN together.** Designed 2026-12-02 ("MAP20
-  "High Water": the second version, as decided", 1: the coal dock, the float and the stream); to be built, task
-  `map20-dock`.
-- **C: Ajar's own company.** Designed 2026-12-02 (the same section, 2: three lodgers, and water in a frame shuts
-  it to a lodger); to be built, task `map20-lodgers`.
+- **C: Ajar's own company.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as decided", 2: three
+  lodgers, and water in a frame shuts it to a lodger); to be built, task `map20-lodgers`.
 - **C: the left-handed bath as a room of play.** Designed 2026-12-02 (the same section, 3: the cell under the deep
   end, opened only by draining the bath from inside the copy with the Pair); to be built, task `map20-bath-cell`.
 
