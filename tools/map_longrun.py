@@ -852,10 +852,20 @@ ambush("optics", "optics", 10 + BLUE, DEMON, 3, angle=270, after=2)
 # --- the lobby THEN: key 1 taken, the ruin's monsters come in (THEN's only fight)
 items("lobby", (LX + 128, 96, 2049, THEN), (LX + 896, 96, 2048, THEN), (LX + 128, 544, 2046, THEN),
       (LX + 896, 544, 2049, THEN), (LX + 448, 96, 2012, THEN))
+# ... and on Resident and up (PLAN.md, "MAP21: a cyberdemon in key 1's ambush", Vadim 2026-12-02), as its last wave
+# a cyberdemon at the street doors, facing the desk and the key: for it two cell packs and two medikits, one of
+# each in the cloakroom (by the backpack) and in the lobby's west and north
+CYBER, CYBER_AT = 16, (LX + 512, 96)
+items("lobby", (LX - 100, 208, 17, THEN), (LX - 100, 112, 2012, THEN), (LX + 128, 416, 17, THEN),
+      (LX + 640, 560, 2012, THEN))
+TAKEN.append(CYBER_AT + (40, THEN))                                             # (its radius: the others keep off)
 ambush("lobby", "lobbyT", 1, IMP, 4, angle=90, after=0)
 ambush("lobby", "lobbyT", 1, SERGEANT, 3, angle=90, after=1)
 ambush("lobby", "lobbyE", 1, KNIGHT, 1, angle=180, after=1)
 ambush("lobby", "lobbyE", 1, CACO, 2, angle=180, after=3)
+first = len(m.things)
+ajarmap.ambush(m, 1, CYBER, t.then.P(CYBER_AT), angle=90, after=6, skill=3)
+mark("lobby", first)
 items("night", (416, 912, 2015), (480, 912, 2015), (544, 912, 2015), (608, 912, 2015))   # the dead night room NOW
 items("secrets", (LX + 960, 320, 2019), (2176, 944, 2023), (2200, 920, 2018), (2160, 980, 2046))
 

@@ -17286,7 +17286,9 @@ a first guess of 110 to 140 on "Resident", `tools/budget.py` by part):
   BLUE is taken;
 - then is quiet. One ambush then: key 1 taken in the lobby, and the ruin's
   monsters come in at the frame and the street doors (imps, sergeants, a
-  knight; cacodemons after 3 s). Whatever follows the player through a hung
+  knight; cacodemons after 3 s; on Resident and up a cyberdemon at the street
+  doors after 6 s, since 2026-12-02: "MAP21: a cyberdemon in key 1's
+  ambush"). Whatever follows the player through a hung
   door fights then too, and what dies then lies now as an old corpse.
 
 **Doom's elements** (the rule since MAP20, more than there): whatever shuts
@@ -17453,7 +17455,10 @@ revenants 5, spectres 3, mancubi 2, a baron, an arachnotron. By part (skill
 - Optics: 3 knights, an arachnotron, 4 imps; BLUE taken: 2 cacodemons, 3
   lost souls, a revenant, 3 demons.
 - The lobby THEN, key 1 taken (THEN's only fight): 4 imps and 3 sergeants
-  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110.
+  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110;
+  on Resident and up (after 6 s) a cyberdemon at the street doors, with two
+  cell packs and two medikits for it (2026-12-02: "MAP21: a cyberdemon in
+  key 1's ambush").
 Secrets (3): optics' closet B; the lobby NOW by frame 110; the bay
 cellar's annex (a 64-wide opening east of the hatch stair's foot: berserk,
 green armour, rockets).
@@ -18485,6 +18490,68 @@ pit's floor under it, from the landing by 125. mapcheck 0 problems (a
 note that the slots are approximate: the octagon's slanting lines),
 thingcheck 0, itemcheck the 2 notes as before. MODE=1, 2 and 9: with the
 next section's change, below it.
+
+## MAP21: a cyberdemon in key 1's ambush (2026-12-02)
+
+**Vadim**, with a screenshot of the lobby THEN after the fight (on Hurt Me
+Plenty, out of it with 56 health): "ambush could be bigger, maybe
+cyberdemon or couple arch-viles?" Decided: the cyberdemon.
+
+Added (`tools/map_longrun.py`, the lobby's block in "THE FIGHTS AND WHAT
+IS PICKED UP"):
+- Key 1's ambush has a last wave: one cyberdemon, 6 s after the key is
+  taken (when the first waves look like all of it), at the street doors,
+  in the middle before them, (LX + 512, 96) THEN, facing north toward the
+  desk and the key. On Resident and up only (`skill=3`); the easier skills
+  keep the fight as it was. A fixed spot: it is in `TAKEN` (radius 40)
+  before the lobby's other ambushers are placed, so theirs keep off it
+  (some of the imps' and sergeants' spots may have moved a little). The 4
+  imps, 3 sergeants, the knight and the 2 cacodemons are as they were in
+  number, kind and timing.
+- For it, THEN: two energy cell packs, one in the cloakroom (LX - 100,
+  208) by the backpack and one in the lobby's west (LX + 128, 416); two
+  medikits, in the cloakroom (LX - 100, 112) and in the lobby's north
+  (LX + 640, 560). The lobby's part on Resident: before "10 monsters, hp
+  1630; ammo dmg 4640 (x2.85)", now "11 monsters, hp 5630; ammo dmg 9040
+  (x1.61) ... ce200; heal 75" (the rule is x1.6: two cell packs are the
+  fewest that pass; no box of rockets was needed). Monsters by skill: 62,
+  94, 121, 121 (Resident was 120).
+
+What a cyberdemon killed THEN leaves NOW (`then.zs`, `kennel.zs`): its old
+corpse where it died, and, its Mass being 1000 (as the knight's), its
+bones are a step (`AjarKennelStep`): solid, 24 high, its radius 40 (80
+square), stepped onto and off as a stair. While it lives THEN and the
+times are apart its stand-in lies NOW where it stands, a step as well.
+Nothing new in kind: the knight of the same ambush has left such a step
+(radius 24) since "The two laws in MAP21, MAP22 and MAP24". It changes
+nothing in the puzzle: the lobby NOW is sealed; a step of 24 is climbed
+and walked over, so it blocks no way; at radius 40 it never comes nearer
+than 40 to a wall, so it cannot lie in frame 110's or RED's far side's
+64-wide mouth, nor go into the cloakroom (its opening is 64 wide); the
+one thing it raises the player onto is the porter's desk (40 high, 16
+over the step), as the knight's does already, and nothing lies on it NOW.
+
+**Checked.** MODE=1 has three new checks:
+`bonesOfACyberdemonKilledThenAStepNow` (one killed THEN by script at the
+street doors: its step NOW, radius 40, height 24, solid; the run goes on),
+`key1AmbushOneCyberdemonAtTheStreetDoors` (before key 1: exactly one
+cyberdemon in its ambush, 6 s on, within 4 of (LX + 512, OFF + 96)) and
+`key1CyberdemonCameInAtTheStreetDoors` (after the wait its ambush thing is
+gone, which it is only once its monster stands at its spot, and it went
+more than 150 tics after the key: a walkthrough's ambushers are removed
+the tic they come, ajar.zs, before any event sees them, so this is how it
+is seen coming). The wait of 250 tics after the key stays: the cyberdemon comes
+at 210 (it came 224 tics after the check that follows the walk to the key).
+Results, with this section's and the pipe's change built together:
+MODE=1 (`TIMEOUT=900`) 92 checks (89 before), all pass, `outByTheWayOut`,
+`levelExited`; MODE=2 14, MODE=4 22, MODE=9 50, all pass; MODE=41 the
+pipe's seven views. `tools/map_longrun.py budget` as above; mapcheck 0
+problems, thingcheck 0, itemcheck the 2 notes as before.
+
+Not played by hand: the fight itself (the walkthrough's ambushers go as
+they come), whether the two cell packs are enough with what the player
+carries at that point (the plasma rifle is on the cellar's ledge, the
+rocket launcher in optics' closet C).
 
 ## Music: ten variations on Paradox Engine, five fast and five slow (2026-11-26, no map plays them yet)
 

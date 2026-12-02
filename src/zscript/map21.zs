@@ -456,10 +456,10 @@ class LongRunTest : EventHandler
 	}
 	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
 	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
-	void KillThen(double x, double y)
+	void KillThen(double x, double y, class<Actor> kind = "HellKnight")
 	{
 		Vector2 p = (x, y + OFF);
-		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		bigOne = Actor.Spawn(kind, (p, level.PointInSector(p).floorplane.ZatPoint(p)));
 		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
 	}
 	// its body THEN and its bones NOW gone again (the step goes with its bones)
@@ -522,6 +522,42 @@ class LongRunTest : EventHandler
 		Actor a;
 		while (a = Actor(it.Next())) if (a.args[0] == cause) n++;
 		return n;
+	}
+	// key 1's cyberdemon (PLAN.md, "MAP21: a cyberdemon in key 1's ambush"): on Resident and up, its last wave
+	const CYBER_X = LX + 512; const CYBER_Y = 96;
+	// its ambush, before key 1 is taken: one, a cyberdemon, 6 s on, at the street doors THEN
+	bool CyberAmbush()
+	{
+		int n = 0, at = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.args[0] == 1 && a.args[1] == 16)
+		{
+			n++;
+			if ((a.pos.xy - (CYBER_X, OFF + CYBER_Y)).Length() < 4 && a.args[2] == 6) { at++; cyberWave = a; }
+		}
+		return n == 1 && at == 1;
+	}
+	string CyberAmbushInfo()
+	{
+		string s = String.Format("skill %d (1 Just visiting .. 4 Night shift):", G_SkillPropertyInt(SKILLP_ACSReturn) + 1);
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.args[0] == 1)
+			s = s .. String.Format(" %d at (%.0f,%.0f) after %d;", a.args[1], a.pos.x, a.pos.y, a.args[2]);
+		return s;
+	}
+	// ... after: it came in there, as the last wave. A walkthrough's ambushers are gone the tic they come (ajar.zs,
+	// AmbushTick), before any event sees them; an ambush thing goes once its monster stands at its spot (one whose
+	// place is taken stays and tries again), so the cyberdemon's ambush thing gone is the cyberdemon come in there
+	Actor cyberWave;
+	bool watchCyber;
+	int keyTic, cyberCame;      // the tic it came (tic counts from 1), 0 not yet
+	void SeeCyberCome() { if (watchCyber && !cyberCame && !cyberWave) cyberCame = tic; }
+	bool CyberIn() { return cyberCame > 0 && cyberCame - keyTic > 150 && Ambushers(1) == 0; }
+	string CyberInInfo()
+	{
+		return !cyberCame ? "its ambush thing still there" : String.Format("came in %d tics after key 1's check (6 s: 210 after the key)", cyberCame - keyTic);
 	}
 	AjarPressureDoor PDoor() { return AjarPressureDoor(ThinkerIterator.Create("AjarPressureDoor").Next()); }
 
@@ -648,6 +684,7 @@ class LongRunTest : EventHandler
 				clocked != null, shadow != null, red != null, blue != null, desk != null));
 		}
 		cur = 0;
+		SeeCyberCome();
 		if (mode == 1) Walk(mo);
 		else if (mode == 2) Shots(mo);
 		else if (mode == 3) Views(mo);
@@ -684,6 +721,11 @@ class LongRunTest : EventHandler
 		if (S()) { KillThen(3456, 448); Next(); }
 		if (S()) Wait(10);
 		if (S()) { let s = StepAt((3456, 448)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); Next(); }
+		// ... and a cyberdemon killed THEN where key 1's ambush brings it in (PLAN.md, "MAP21: a cyberdemon in key 1's ambush"):
+		// its bones NOW a step 24 high of its radius, 40, where it died
+		if (S()) { KillThen(CYBER_X, CYBER_Y, "Cyberdemon"); Next(); }
+		if (S()) Wait(10);
+		if (S()) { let s = StepAt((CYBER_X, CYBER_Y)); Check("bonesOfACyberdemonKilledThenAStepNow", s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 40) < 0.01 && s.bones && s.bones.who == bigOne, StepInfo(s)); ClearBones(); Next(); }
 		// the hall is sealed NOW: its one door is bolted on the vestibule's side
 		if (S()) Go(mo, 300, 80);
 		if (S()) Go(mo, 700, 80);
@@ -835,10 +877,13 @@ class LongRunTest : EventHandler
 		if (S()) { Check("intoLobbyThen", InThen(mo) && mo.pos.x > LX && mo.pos.x < LX + 1024, Where(mo)); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 320);
 		if (S()) Go(mo, LX + 330, OFF + 470);
+		// key 1's ambush on Resident holds one cyberdemon, its last wave, 6 s on, at the street doors THEN
+		if (S()) { Check("key1AmbushOneCyberdemonAtTheStreetDoors", CyberAmbush(), CyberAmbushInfo()); Next(); }
 		if (S()) Go(mo, LX + 512, OFF + 470);
-		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); Next(); }
+		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = tic; Next(); }
 		if (S()) Wait(250);
 		if (S()) { Check("key1Ambush", Ambushers(1) == 0, String.Format("%d still to come", Ambushers(1))); Next(); }
+		if (S()) { Check("key1CyberdemonCameInAtTheStreetDoors", CyberIn(), CyberInInfo()); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 470);
 		if (S()) Go(mo, LX + 330, OFF + 320);
 		if (S()) Go(mo, LX + 40, OFF + 320);
