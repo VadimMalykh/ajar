@@ -1,10 +1,12 @@
 // The found door (PLAN.md, "The fourth secret level: the paradox department",
-// item 5 "The case is a door", and "The found door lab (FOUND; built
-// 2026-12-01)"; the map FOUND, tools/map_found.py; the tests foundtest.zs,
-// MAP=FOUND MODE=1, 3..7 tools/smoke.sh). A room of goes in two times
+// item 5 "The case is a door", "The found door lab (FOUND; built 2026-12-01)"
+// and "The found door: the way on is a gate, its lever in the booth THEN
+// (2026-12-02)"; the map FOUND, tools/map_found.py; the tests foundtest.zs,
+// MAP=FOUND MODE=1, 3..8 tools/smoke.sh). A room of goes in two times
 // (plate.zs, then.zs, pdox.zs) with old doors on (ajarthen.Times(old=True)):
-// NOW the player finds a colour door hanging that nobody has hung yet. Taken,
-// it is owed: it must be hung THEN in the same frame, which is how it came to
+// NOW the player finds a colour door hanging that nobody has hung yet. The way
+// on is a gate whose lever is in the booth THEN, and the only way into the
+// booth THEN is that door hung THEN in the same frame: which is how it came to
 // be hanging there to be found. The old door rule (then.zs) runs the other way
 // round here: the old door comes first. Every rule here is switched on by this
 // file's own things only; a map without them is as it was.
@@ -13,13 +15,12 @@
 //  * AjarFoundDoor thing (20290): args[0] the line id NOW of a frame F whose
 //    colour door (RED .. PINK) hangs there from the start (ajarmap.door(frame=));
 //    that door is the found door D. F's twin THEN is args[0] + THEN_ID. D's far
-//    side is built at both times (ajarthen.Times.far): the booth X. args[1] the
-//    sector tag of the way on that keeps D's contract (AjarFoundWay); args[2]
-//    the room of goes' fight number it is in. Where it stands makes no
-//    difference.
-//  * AjarFoundWay thing (20291): a shutter (shut.zs, AjarShutter: the same
-//    args, ajartime.shutter) that is the room's way on, open by the contract
-//    (below); it points (its angle) to the side that leads out of the room.
+//    side is built at both times (ajarthen.Times.far): the booth X. args[1] 0
+//    (it was the way on's tag while R4 stood); args[2] the room of goes' fight
+//    number it is in. Where it stands makes no difference.
+//  * The way on is no thing of this file's since 2026-12-02: a gate of a long
+//    cause (pdox.zs, AjarPdoxCause, its lever in the booth THEN and seized NOW:
+//    then.zs), open to anybody while the cause is 1.
 //
 // The rules (R1 .. R5 of the lab's brief):
 //  * R1, A FOUND DOOR. D hangs NOW at the start in F although nobody hung it
@@ -49,14 +50,15 @@
 //    nothing new (a carried door is in the player's hands wherever they walk;
 //    an earlier self's is in dHold, and its record is where it walked, THEN or
 //    NOW).
-//  * R4, THE CONTRACT WAY (AjarFoundWay). The way on opens to the player who
-//    comes up to it (alive, within APPROACH of its face, either side, before
-//    its width) only while D hangs in F THEN (so its old door hangs in F NOW).
-//    Otherwise it stays shut and says, once a go, "The green door back there
-//    was found hanging.\nSomebody has yet to hang it there, forty years ago."
-//    (D's colour, in lower case; 2026-12-02: it was "The door back there ...
-//    Somebody has yet to hang it.", and before 2026-12-01 "The door you came
-//    by ..."). Once the room is left by it (the room won) it stays open.
+//  * R4, THE CONTRACT WAY: removed 2026-12-02 (Vadim could not see what the
+//    green door had to do with the way on). The way on is now a gate worked by
+//    a lever in the booth THEN, which only the found door hung THEN leads to.
+//  * R6, THE FOUND DOOR STAYS (2026-12-02; Refuses, asked by AjarHandler.
+//    UseFrame). Once D hangs in F THEN (hung by the player, or by an earlier
+//    self's record), USE at it THEN does not take it down for the rest of
+//    that go: "It will hang here for forty years.\nYou have already found it."
+//    At a new go, and after the plate that forgets, D is back in F NOW as
+//    found (FirstDoors). D hung back in F NOW is an ordinary door.
 //  MAP34 (tools/map_borrowed.py, room 6) is this lab's room again
 //  (map_found.found_room), fight 6, with ids of its own.
 //  * R5, AN EARLIER SELF CANNOT HAVE WALKED THROUGH A WALL. Each tic, for each
@@ -77,7 +79,6 @@ class AjarFoundDoor : Actor
 {
 	const THEN_ID = 20;             // a frame's line id THEN: its NOW twin's + THEN_ID (ajarthen.THEN_ID)
 	const NEAR = 64;                // a self's place this near F's thing and X's mouth: one side of the passage each
-	const APPROACH = 96;            // the player within this of the way on's face has come up to it
 
 	AjarDoor door;                  // the found door
 	AjarFrame fNow, fThen;
@@ -86,22 +87,39 @@ class AjarFoundDoor : Actor
 	bool known;
 	bool asFound;                   // D hangs in F NOW as it was found, not taken in this go
 	AjarGoLog goLog;                // the go that is on (a new log: a new go)
-	bool takenSaid, hungSaid, waySaid, hadIt;
+	bool takenSaid, hungSaid, hadIt;
 	string aged;                    // the surround of X's mouth NOW as last aged ("Q" or "")
 	bool wasOld;                    // D's old door hung in F NOW at the last Look
 	// (the tests) what was said and seen
-	int takenSays, hungSays, waySays, walls, wallGo, wallAt;
+	int takenSays, hungSays, staysSays, walls, wallGo, wallAt;
 	int oldAt;                      // the go's tic at which D's old door last came into F NOW (-1: not in this go)
 
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
-	static AjarFoundDoor Of(int way)
+	// the found door of the frame `frame` (its line id NOW; 0: any)
+	static AjarFoundDoor Of(int frame)
 	{
 		let it = ThinkerIterator.Create("AjarFoundDoor");
 		AjarFoundDoor f;
-		while (f = AjarFoundDoor(it.Next())) if (!way || f.args[1] == way) return f;
+		while (f = AjarFoundDoor(it.Next())) if (!frame || f.args[0] == frame) return f;
 		return null;
+	}
+
+	// R6: AjarHandler.UseFrame asks this before a door is taken: D hung in F THEN stays there
+	static bool Refuses(AjarHandler h, AjarFrame f, Actor user)
+	{
+		if (!f || !f.door) return false;
+		let it = ThinkerIterator.Create("AjarFoundDoor");
+		AjarFoundDoor fd;
+		while (fd = AjarFoundDoor(it.Next()))
+		{
+			if (!fd.Know() || f != fd.fThen || f.door != fd.door) continue;
+			fd.staysSays++;
+			h.Say("It will hang here for forty years.\nYou have already found it.");
+			return true;
+		}
+		return false;
 	}
 
 	AjarHandler Doors() { return AjarHandler(EventHandler.Find("AjarHandler")); }
@@ -148,7 +166,7 @@ class AjarFoundDoor : Actor
 		if (lg != goLog)
 		{
 			goLog = lg;
-			takenSaid = hungSaid = waySaid = hadIt = false;
+			takenSaid = hungSaid = hadIt = false;
 			asFound = door.frame == fNow;
 			oldAt = -1;
 		}
@@ -174,7 +192,6 @@ class AjarFoundDoor : Actor
 		else oldAt = -1;
 		Look(h);
 		if (inRoom && !th.paradox) WallWatch(th);
-		if (inRoom && !th.paradox) WayTell(h, th);
 	}
 
 	// R1: as found it flickers between the plain door's look and the forty-year look (its past is not settled), and
@@ -262,53 +279,5 @@ class AjarFoundDoor : Actor
 			if (mo) th.EndUniverse(mo, i, "You changed the past, and your earlier self walked through a door\nthat was not there. This timeline cannot be.", true);
 			return;
 		}
-	}
-
-	// R4: the way on
-	AjarFoundWay Way()
-	{
-		let it = ThinkerIterator.Create("AjarFoundWay");
-		AjarFoundWay w;
-		while (w = AjarFoundWay(it.Next())) if (w.args[0] == args[1]) return w;
-		return null;
-	}
-
-	static bool Before(AjarShutter w, Actor a, double reach)
-	{
-		w.Know();
-		Vector2 d = AngleToVector(w.angle), n = (-d.y, d.x), r = a.pos.xy - w.pos.xy;
-		bool alongX = abs(d.x) > abs(d.y);
-		double half = (alongX ? w.y2 - w.y1 : w.x2 - w.x1) / 2, thick = (alongX ? w.x2 - w.x1 : w.y2 - w.y1) / 2;
-		return a.health > 0 && abs(r dot n) <= half + 8 && abs(r dot d) <= thick + reach;
-	}
-
-	bool WayOpen(AjarShutter w)
-	{
-		let th = Th();
-		if (!th || !Know()) return false;
-		if (th.won.Find(args[2]) < th.won.Size()) return true;      // the room is over: left by it
-		let mo = players[consoleplayer].mo;
-		return InRoom(th) && !th.paradox && mo && Before(w, mo, APPROACH) && Kept();
-	}
-
-	void WayTell(AjarHandler h, AjarTimeHandler th)
-	{
-		let w = Way();
-		let mo = players[consoleplayer].mo;
-		if (!w || !mo || waySaid || Kept() || !Before(w, mo, APPROACH)) return;
-		waySaid = true;
-		waySays++;
-		h.Say(String.Format("The %s door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.", door.Label().MakeLower()));
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info found way refused at ot %d (go %d)", th.ot, th.takes.Size());
-	}
-}
-
-// The way on of a room with a found door: open by its contract (AjarFoundDoor, R4).
-class AjarFoundWay : AjarShutter
-{
-	override bool Wants()
-	{
-		let fd = AjarFoundDoor.Of(args[0]);
-		return fd && fd.WayOpen(self);
 	}
 }

@@ -29190,6 +29190,8 @@ two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) f
   hang it." Once the room is left by it (the room in `won`) it stays open. (2026-12-02: the line is now "The green
   door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.": "The found door flickers
   (2026-12-02)".)
+  **Removed 2026-12-02**: the way on is now a gate whose lever is in the booth THEN, and R4 and its line are gone:
+  "The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)".
 - **R5, an earlier self cannot have walked through a wall** (AjarFoundDoor.WallWatch, Through). Each tic, for each
   earlier self whose record runs: if its recorded places at the tic just played and the one before lie one within 64
   of F's frame thing (in F's recess) and the other within 64 of the middle of X's mouth line, at the same time (NOW:
@@ -30536,6 +30538,8 @@ the drop; room 6's way on leads on to the fight; the level's exit at the end of 
 (the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
 (2026-12-02: the found door flickers as found, and the line names its colour: "The found door flickers
 (2026-12-02)".)
+(2026-12-02, later: room 6's way on is a gate in B's west wall, thrown by a lever beside the barred window of the
+booth THEN, across B from it: "The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)".)
 
 **The fight, "prepared forty years ahead".** An ordinary THEN/NOW area on leak.zs's rules (no room of goes, no new
 rules). A, the approach, no region: come into by a drop, safe (blockmonsters at its openings), a wide barred window
@@ -30935,6 +30939,142 @@ edge-on. MAP34 has no view of room 6 (its MODE 1 has none); not shot there.
 
 **Departures from the brief**: the field glowR in ajar.zs (above); the surround fix above (a stale record in found.zs,
 not a rule). Not played by hand.
+
+## The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)
+
+**Why.** Vadim, 2026-12-02, after playing MAP34: "Tried map34. Still don't undrestand that green door concept, what
+it's for, why the far door only opens if I get green door into the past, how it's all connected, still not sure."
+Claude (Fable) proposed to make the link something the player sees and works by hand: the way on a gate, its lever
+in the booth THEN, and the found door the only way into the booth THEN. Vadim: "Yes, do as proposed." His earlier
+word on rooms 2 and 3 holds here too: a lever and what it moves must be seen together. Design by Claude (Fable);
+the making by a worker on Opus in branch `map34-room6-lever`. FOUND and MAP34's room 6 alike (map_found.found_room).
+
+**The first build, and why it changed.** First W stayed in B's north wall and the lever sat on X's east wall, so that
+from the lever one turned round and saw the gate through the window 50 to 75 degrees off its face, a sliver of 14 to
+27 px behind the bars: "a switch in one room moves something in another", the very complaint. Claude (Fable) then
+moved W into B's west wall, straight across from the window, and the lever onto the window's wall right beside it.
+
+**What it says to the player now.** The way on W is a gate, shut, in B's west wall. Straight across B from it a barred
+window looks into the booth X, and beside the window, on X's side, hangs the gate's lever. NOW it is seized with rust
+("Seized with rust. It has not moved in years."): the player finds it at once, for the found door leads into X NOW,
+and through the window beside it sees the gate it would move. THEN the lever works, but X THEN can only be entered
+through F THEN, and the only door for F is the green one found hanging NOW. Hung THEN, it is the way to the lever;
+at the lever the player has the lever and, through the window beside it, the gate in one look, and sees it rise.
+Forty years on the green door still hangs in F: the door that was found. Nothing is owed and no rule watches a
+contract: the gate is a long cause of pdox.zs like room 2's G, whose throws earlier selves repeat.
+
+**As built** (the lab's numbers: THEN is NOW + (0, 4096); MAP34 room 6 is the same plan at (3520, 4928), 64 below
+room 5).
+
+- Unchanged: A (0..512 by 0..512) with F (frame 102, 122 THEN) in its west wall at y 384..448 and D (GREEN) in it;
+  the fixed clocked doorway (101, 121) in its east wall at y 192..256; S (tag 621) x 224..288 at y 512..528, held open
+  only while somebody stands on P NOW, its opening standing open THEN; the box west of A with the plate that forgets;
+  B (0..512 by 528..1040); the flicker; R1, R2, R3, R5 and their lines.
+- **X, the booth, east of B**: 528..784 by 528..1040, ceiling 160, at both times; sealed but for F's far side, its
+  mouth in X's south wall at x 624..688 (Times.far at both times). P at (600, 900) NOW.
+- **The window** between B and X at both times: the wall x 512..528, y 768..896, sill 24, head 112; two halves of 8,
+  the middle line (x 520) MIDBARS3 both sides, pegged to the sill (its rails at 24..32 and 88..96, clear of the band,
+  about 38..48 high at the window, through which the gate is seen from the lever); all three lines block players,
+  monsters, hitscan, projectiles and sight (as the fight's window): seen through, never walked or shot through.
+- **The gate W**: in B's west wall, straight across from the window, x -16..0, y 768..896 (128 wide, its middle level
+  with the window's), a sector of cause 33 (an AjarPdoxCause, 2 settings; tag 622, MAP34 632), user_ceils 0 / 128,
+  AJBOLT, user_hold. THEN it moves over then.zs's 64 tics, NOW it is so at once with a shimmer (user_snapnow).
+- **Behind W NOW** (map_found.WAY and WAY_EAST): a passage west (x -144..-16, y 768..896, lit 240: the open gate is a
+  bright opening), north (to y 1056), then east along y 1056..1184; the lab's goes on to its exit (lab_exit: east to
+  x 320, the exit room at 192..320 by 1184..1248); MAP34's (PASS7) to x 5280, where it drops into the fight's
+  approach A, its last box's east end as it was. The old way north of B is gone; B's north wall is whole.
+  **Behind W THEN** a stub (-80..-16 by 768..896, lit 255) and time door 6 in its north wall.
+- **The zones.** A and B NOW were one box (-80, zone_y)..(592, 1040); now two: (-80, zone_y)..(592, 752) (A, the south
+  of B, the stubs of F, the doorway, time doors 1 and 3) and (0, 752)..(592, 1040) (B's north, up to its west wall):
+  W and the way behind it lie out of every zone NOW, so the room is left by W as before. THEN one box (-80, -16)..(592,
+  1040) takes in the gate, the stub and time door 6. Time door 3 moved along B's west wall to y 592..656.
+- **The lever** on X's face of the window's wall, right beside the window, y 704..768 (MAP34 5632..5696); one stands at
+  (568, 784), before the window's south end, and faces 211 degrees (towards (528, 760), the lever's north end) to use
+  it. Live THEN (t.lever, Thing_Activate of cause 33: "The lever is thrown at m:ss of this go.\nBefore that moment
+  the room is as it was; after it, as you made it."), NOW seized with rust (t.seized: thing 6033, AJ34RU, turned to
+  AJ34RUN once thrown THEN). From the stand the gate is seen through the window 4.8 degrees off its face, 35.8
+  degrees from the way one faces to use the lever, about 92 px wide on an 819 px screen (the generator asserts at
+  most 25 and 45 degrees and the sight line, and prints these).
+- **X's time door** (4 NOW, 5 THEN) at the north end of X's east wall, y 960..1024. Time doors 1 (A, by the box) and 2
+  (A THEN) as before.
+- **Removed**: AjarFoundWay (thing 20291), R4 and its line ("The green door back there was found hanging...").
+  AjarFoundDoor's args[1] is 0; AjarFoundDoor.Of() now finds by frame.
+- **R6, the found door stays** (found.zs, AjarFoundDoor.Refuses): once D hangs in F THEN (by the player or an earlier
+  self's record), USE at it THEN does not take it down for the rest of the go and says "It will hang here for forty
+  years.\nYou have already found it." At a new go D is back in F NOW as found. D hung back in F NOW is an ordinary
+  door. **The hook in ajar.zs is one line** in AjarHandler.UseFrame, after AjarLedger.Refuses and before
+  ClockedRefuses, the way MAP25's ledger refuses: `if (AjarFoundDoor.Refuses(self, f, user)) return;`.
+- MAP34: cause 33 and its seized thing 6033 (only room 6 uses them); X's foot (4048, 5392)..(4368, 5968) and every
+  zone of room 6 are asserted clear of PASS6 and PASS7; no sector of MAP34 overlaps the new passage (checked by hand).
+
+**The generator's checks** (tools/map_found.py; MEASURE in the build's output): a one-body search over (place, D,
+the lever) reaches 18 states and never B NOW or past W (asserted), while it can throw the lever and pass W THEN into
+the stub; order one's legs are each a move of the search and on foot; X is sealed at both times (the windows
+included); X's foot is apart from A, B, the clocked recess, the box, every time door's and F's recesses, the gate,
+the stub and the way; W and the way out of every zone NOW and clear of the box, time doors 1 and 3 and F; the gate,
+the stub and time door 6 in the zone THEN; W 128 wide, level with the window; the quick shutter (P to S alone 650, 41
+tics running, S shuts in 12); the gate in sight from the lever's stand, at most 25 degrees off its face and 45 from
+the way one faces; S's far face from P: in sight (printed). Order one's go 2 on foot from the box's door to S: 2826
+(353 tics walking, and its stops).
+
+**The tests** (MAP=FOUND MODE=n tools/smoke.sh; every take, hang and throw by a real USE, at the lever facing 211):
+
+- MODE 3, order one (2 goes): go 1 through D into X NOW, tries the seized lever (its line, the lever unmoved), on P
+  until ot 1000, out by X's time door; go 2 waits until the self has gone through D (ot 59), takes D, THEN by the
+  clocked doorway, hangs D in F THEN, into X THEN, throws the lever (NOW open at once, THEN moving, the line, the
+  seized lever NOW turned), watches the gate open, comes out, USE at D THEN (it stays, R6's line), NOW: the old door
+  rusted, through S while the self holds it, through W, by the way west, north and east, out. W stays shut while S
+  is held and the lever not thrown. **Go 2 from its start (out of the box at ot 4) to S: 544 tics (15.5 s), at ot 548**;
+  489 tics after the self went through D. So the self must stay on P till at least about ot 550; it stays to 1000.
+- MODE 4, order two (3 goes): go 1 takes D, hangs it THEN, through it to the lever and throws it, out by X THEN's time
+  door; go 2: doors and lever put back, the self does all of it again for real at its tics, go 2 waits for the old
+  door NOW and goes through it onto P, out; go 3 through S held by go 2's self and through W opened by go 1's self.
+- MODE 5, the wall (R5) as before; MODE 8, the wall THEN as before (by X THEN's time door).
+- MODE 6, alone: S shuts before one body can run from P to it; D hung THEN alone, the lever thrown (W open), thrown
+  twice (W shut again, NOW at once, THEN coming down), a third time (open); USE at D THEN: it stays; back NOW to S
+  with W open: B never reached. Go 2 begins with the doors and the lever put back; so does the plate that forgets.
+- MODE 7, the lever not thrown: order one's go 1 holds S; go 2 through S to W: shut, holds the body back (pushing
+  west), no line.
+- MAP34 MODE 3 walks room 6 as the lab's order one, with the lever thrown twice more (W shut, then open again), then
+  out through W by the new passage to the fight; its `r6...` checks are the lab's. MAP34 MODE 8 is the lab's MODE 5.
+
+**Results**: `./build.sh` exit 0, and every run below on that final package, with no `AJARTEST name=0` line and
+no VM abort in any log. `MAP=FOUND` MODE 3 **25** checks, 0 failed; MODE 4 **17**; MODE 5 **3**; MODE 6 **14**;
+MODE 7 **4**; MODE 8 **5**; MODE 1 eleven views. `MAP=MAP34` MODE 3 **92** (was 84; 25 of them room 6's `r6...` and
+`room6...`; out through W by the new passage, the fight, the level left), MODE 8 **4**. Regressions: `MAP=PDOX` MODE
+3 **27**, MODE 8 **12**; `MAP=MAP03` MODE 3 12 checks, 0 failed. The PDOX and LEAK TEXTMAPs are byte for byte the
+branch's start (md5 45267bba1c7b0795c1ff5c90f988f6d3 and d60add4c5e4e3f5b3de9c41b4b995509). Order two: go 1 hangs D
+THEN at ot 184 and throws the lever at its tic; go 2 through the old door at ot 228; go 3 at S at ot 337. In MAP34
+room 6's go 2 reaches S at ot 695 (go 1 on P from ot 116 to 1000).
+
+**What the shots show** (MAP=FOUND MODE=1, eleven views): 0, A NOW: D found in F, in its plain half, its glow on the
+wall. 1, after D is hung THEN: the old door in F, dull, a faint green haze. 2, A THEN: D hung in F, green and plain.
+3, X NOW from its north end: P near, the window on the right, the seized lever beside it at the window's far end.
+4, at the seized lever NOW as one uses it: the rusted lever large on the left, through the window beside it B and,
+across it, the shut gate. 5, B THEN towards the window: X THEN beyond the bars. 6..8, at the lever THEN as one uses
+it: the red lever large on the left, the window on the right and through it, between two bars, the gate across B:
+shut, a grey bolted leaf from the floor to its head; 35 tics after the throw the leaf half way up over a light
+opening (and the lever's line in red across the screen); open, the leaf at the top over a bright opening. **A player
+at the lever sees the gate move without turning**: it is in the right half of the same look as the lever, about 92 px
+wide; one bar crosses its right edge. 9, the seized lever NOW after the throw: the lever drawn down, the gate open
+beyond the window (as the past left it). 10, B NOW after the throw: W open in the west wall, a bright opening onto
+the passage.
+
+**Departures from the brief, and choices of mine**:
+
+- The window shrank to 128 (y 768..896) so that W, 128 wide and level with its middle, is seen from the lever with
+  the lever beside the window's south end; its sill went down to 24, the bars pegged to it: at sill 32 the bars' rail
+  lay at eye height near the window and hid the gate from the lever.
+- One stands at the lever before the window's end and faces the lever's north end (211 degrees), not square to the
+  wall: square to it, from a stand in front of the lever, the line to the gate meets the wall south of the window.
+- The lever is not seen from B (dropped by Claude (Fable) in the second round).
+- Time door 6 in the THEN stub (an earlier self's second throw could shut the gate THEN on a player in it: room 2 has
+  time door 7 for the same reason); time door 3 moved to y 592..656; X's time door at the north end of its east wall.
+- The stub THEN lit 255, the way's first leg NOW 240; the cause 33 and the seized lever 6033 in both maps; the gate
+  opening 128 (as room 2's G): numbers of mine.
+- R6's hook in ajar.zs (one line, above).
+
+Not played by hand.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 
