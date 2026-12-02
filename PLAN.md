@@ -31623,3 +31623,138 @@ same steps and the same random numbers as before.
 - The rule is proved only by the scripted run; the cooling hall's lodger in the meant answer for the feed tank (a
   leaf in 113, BLUE in 111, C at its brim) is not run, nor the dock's stream (a door in each end).
 - Nothing played by hand; the fights with lodgers in them are not tuned.
+
+## MAP20: the cell under the deep end (built 2026-12-02)
+
+Built as decided ("MAP20 "High Water": the second version, as decided", 3), task `map20-bath-cell`. Not played by
+hand: everything below is from the generator's measure and scripted runs.
+
+**What was built** (`tools/map_highwater.py`, the block after the dock's, and the things after the lodgers'):
+- **The door.** A pressure door of the level's own (`ajarwater.pressure_door` through the map's `pressure`), tag 47,
+  its lamps 57, sill -160, in the left-handed copy's pit's south wall at x -896..-832 (y -2048): the room's
+  x -832..-768, the plain 64 east of the copy's empty recess of 141 (the room has plain tile there; the copy's pit
+  wall's plain pieces are exactly 64, so the door fills one and is flush with the recess). Side 0 is the copy (tag
+  30, a FOLLOW basin: the bath's level), side 1 the cell (dry). 32 deep: the copy's lamp strip, the door (16), the
+  cell's lamp strip. Its mouth is a `join` of the level's line with the copy's chunk line (its mid textures become
+  upper and lower, `dontpegtop`). Its thing (20144) is placed after every other thing, 2 south of the door's middle
+  (y -2066: mapcheck sees no chunk and found the copy's pit as a wall in its radius; the door is found by its tag).
+- **The cell.** x -896..-704, y -2368..-2080: **192 by 288** (the design's 160 by 288 held no room for six tenants
+  clear of each other and of the walls: `spot` gave up), floor -160, one sector, special 1024 (the level's third
+  secret), its look "CL" (RUST, light 120). It lies on free ground south of the copy (nothing of the level there).
+  Its west wall and the door's west side stand back to back with the copy's recess of 141 (x -896, y -2048..-2112):
+  two one-sided lines on one edge, one the level's and one the chunk's.
+- **The tenants** (facing the door, 90; `ambush`, deaf: they wake by sight; placed after every other thing, so that
+  the thinning of the monsters placed before does not move): skill 3 two hell knights, a revenant and three imps;
+  skill 1 three, skill 2 four (thinned as every placed monster); skill 4 ("Night shift") a hell knight and an imp
+  more (`skill=4`). MAP20 had no skill-4 thickening before; there is no skill 5.
+- **Its finds**: a megasphere at (-808, -2144) by the door, two cell packs at (-872, -2336) and (-760, -2336).
+- **Left-handed**: the copy's marker's box grown (`lefthand.grow`) from (-1664, -2112, -768, -1192) to
+  (-1664, -2368, -704, -1192), so that the tenants and finds are flipped with the copy; the marker (a chunk thing)
+  moves from (-1216, -1652) args 449, 461 to (-1184, -1780) args 481, 589: the one thing of before that changes. A
+  marker of its own over the cell (`lefthand.hidden`, args[3] 1) keeps the cell's lines off the automap until the
+  player stands in it (inside the copy's box too: the copy's reveal leaves them hidden, `HiddenByAnother`).
+- MapSpot 3152 at (64, 320) carries the measure's numbers for MODE=11 (100, 219, -9641, 8).
+- Things: the 416 of before are unchanged and in their order (dumped from main's generator and from this one,
+  `repr` of each, the first 416 identical); 14 follow: the door's thing, the three finds, eight tenants, the cell's
+  marker, MapSpot 3152.
+
+**The build's checks.** `bath_checks`: 3 secret sectors (the copy's passage, the dock's alcove, the cell), no two
+touching. `cell_checks` (new, beside `lodger_checks`; it fails the build): nothing stands in the bath or its copy
+(the grown box) but in the cell and the door's own thing (markers, frames, basins, MapSpots aside); the cell's
+door sector shut at load (ceiling at floor); every two-sided line from the cell and its lamp strip leads only into
+the door sector, and those are the door's special-11 USE lines; the only join of the level's with the copy's south
+of it is the mouth; the tenants on skill 3 as decided, deaf, facing the door, clear of the walls by 16.
+
+**The measure's new lines** (printed after the lodgers'):
+- 17: the door held at every level the measure rests the bath at of -144 or over and free under it: BLUE in 142
+  (or taken down again) 0.0 held, BLUE in 141 -64.0 held, a leaf in 142 -96.0 held, BLUE in 142 with the leaves
+  -96.4 held, the answer -160.0 free, a leaf in the night room -160.0 free, GREEN in 141 -160.0 free, as found -160.0
+  free: yes.
+- 18: the answer: the twin hung in a secret frame, the door free 2.9 s after (100 tics) and the bath within 1 of
+  -160 after 6.3 s (219 tics).
+- 19: the four not-answers: a leaf in 142 (rests -96.0, held); BLUE left in 142 with the leaves (-96.4, held); GREEN in
+  141 (-160, free, but the bath is under -24 0.23 s after the hanging and the swim from 141's front to the opening,
+  350 at 8.35 a tic, takes 1.20 s); a leaf in 194 or 195 with its twin in 141 (-160, free, the player not in the
+  copy; from the night room the copy is not reached with the bath dry).
+- 19, a second line: **a later draining from outside** (the twin in each of 16 other frames, BLUE, GREEN or nothing
+  in another frame of the twin's basin or in 142, every basin at its highest, the bath at 0, the leaf hung in 141
+  last: 88 hangings, 90 s each). In 11 of them the bath stays at -24 or over longer than the swim and falls under
+  -144 later by itself: the twin in 102 and BLUE in 101 (swum in for 3.2 s, free after 28.8 s), 107 + GREEN in 109
+  (1.7 s, 20.6 s), 109 + GREEN in 107 (1.7, 20.6), 112 + BLUE in 113 (3.3, 37.4), 112 + GREEN in 113 (1.8, 4.5),
+  131 + GREEN in 135 (2.0, 20.9), 133 + BLUE in 131 (3.3, 49.8), 133 + BLUE in 135 (3.3, 49.8), 135 + GREEN in 131
+  (2.0, 20.9), 151 + GREEN in 152 (1.4, 20.3), 152 + GREEN in 151 (1.4, 20.3). The player then swims into the copy
+  and waits: the door frees without the secret night room. **More answers than the design's, not foreseen by it**
+  ("the cell opens only by draining the bath from inside the copy"). Not a problem of the build's: left as built,
+  for Fable to decide. A scratch run with the player's run between the hangings (the third door hung 0 to 40 s
+  before the leaf) keeps the BLUE ones (102/101, 112/113: still 1.3 to 3.3 s of swim) and narrows the GREEN ones
+  (GREEN drains the twin's basin while he runs: 1.4 s left at best against the 1.20 s of a straight swim).
+- 20: nothing is lost at the cell (from the answer's rest, from inside the copy, BLUE or GREEN in the other secret
+  frame or the twin taken down leave the bath at -160.0 for 60 s; BLUE in 142 again with the leaves hung brings it
+  to -144 in 0.2 s and the door shuts); then the cell's line from `cell_checks` (the box, the tenants by skill and
+  place: hell knights (-800, -2256), (-832, -2192); revenant (-760, -2176); imps (-744, -2272), (-824, -2320),
+  (-856, -2248); skill 4 a hell knight (-752, -2120) and an imp (-744, -2224)).
+
+**Budget** (`tools/budget.py`): skill 3 193 monsters, hp 34600, ammo dmg 69170, **x2.00** (was x1.96: the tenants
++1480 hp, the two cell packs +4400); skill 1 x3.51 (was x3.43). Nothing else added.
+
+**Tests.** MODE=11 (new; `MAP=MAP20 MODE=11`, with monsters: every monster but the cell's cleared, the player god
+but not NOTARGET; `tools/smoke_MAP20_11.cfg`): 56 checks, 0 failed. At load: 3 secrets, the cell the third (floor
+-160), shut and not held (lamp 224), six tenants asleep, deaf, facing the door and flipped, the megasphere and the
+two cell packs flipped, 5 of its lines off the map, and a noise at the shut door's front (`SoundAlert`, the copy's
+pit) does not reach the cell's sector. BLUE in 142: the bath at -0.11 (the measure 0.00); USE refused ("The water
+holds this door shut."), held, lamp 176. BLUE taken down: the water stays. Posed at 141's front, a leaf hung there
+under water (waterlevel 3): shut, the bath stays. Its twin taken (by script); swum from 141's front to the fourth pane
+in 2.40 s (a steered swim, against the measure's straight 1.20 s), then squared up before the pane (a nudge of at
+most 24: coming from the south-east his swim carries him north past the opening's edge) and through into the copy;
+the copy revealed on the map, the cell not. Swum across the copy's water to its door, the passage (secret 1 of 3),
+the twin hung in the west secret frame (onto 141): the door free 100 tics after (the measure 100), the bath within 1
+of -160 after 220 tics (the measure 219), the copy dry with it. Back by the passage (the copy's door USEd from the
+passage side), the poolside and the copy's steps into its dry pit, walked to the door's front: the tenants still
+asleep; USE: open (56 in 13 tics). The tenants wake by sight: as the door opened, those in line of it (both knights,
+two imps); all six once he stood in the cell; they fight each other (two imps dead in one run, two in another).
+Secret 2 of 3, the cell on the map, the megasphere taken (health 200, armour 200). The rest is not a fight: all
+but one imp put down by script, their shots in flight removed, the player NOTARGET. In the doorway, not god, BLUE
+hung in 142 by script with the leaves still hung: the door held and waits 4 s on him (health 200 kept); then the imp
+posed in the doorway: it waits on the imp (health kept); the imp put back in the cell: the door shuts in 21 tics,
+nobody hurt, the player outside. The bath swings round -96 (-96.78..-95.29 over 5 s, mean -96.03, against the
+measure's rest -96.41): BLUE fills over 142's sill while the leaves run it out, and it never comes to rest. USE
+refused at -96 (63 at the sill). Out by the copy's steps at -96; the leaf taken from 141 (the bath to 0 again);
+swum through with it, the copy's door, the passage, the leaf hung in the east secret frame: the secret way out;
+out by the west frame's mouth to MAP33 (secretnext), 2 secrets of 3.
+
+MODE=4: views 61 (the bath dry: the door and its lamps from the copy's pit, beside the empty recess of 141) and 62
+(the door open: the cell, its tenants asleep, the megasphere) after the existing views, and view 63 poses as 60 so
+that the automap's shot is taken where it was; the tenants are kept in MODE=4 (NOTARGET: they stay asleep);
+`tools/smoke_MAP20_4.cfg` two screenshots more. The secret counts of MODE=6 (`threeSecrets`, was `twoSecrets`;
+`secretFoundOnTheWay` and `secretFound` 1 of 3) and MODE=9 (`alcoveSecret`, `inTheAlcove`: total 3) changed with the
+third secret; `Marker(true)` picks the secret night room's marker by place (y over -1192), `CellMarker` the cell's.
+
+**The pane comparison** (MODE=7, as built against `AJAR_SBMIRROR=1`, tools/highwater_compare.py): the still-water
+views 23..31 differ by 2, 2, 11, 21, 21, 36, 11, 11, 24 pixels of 419328 (before: 2, 2, 10, 22, 23, 37, 12, 13, 23);
+the player before each pane 25, 48, 46, 166, 27 (before 24, 46, 45, 166, 27); along the wall 1469 (1469), BLUE in
+142 1492 (1493), from the copy 3247 (3245, 3247). The cell's door does not show through the opening from any of the
+views (it is low in the copy's pit's south wall, out of the frame from the poolside): the numbers are those of
+before within the noise of a run, and no expected number changed.
+
+REGRESSION
+
+**Bends from the design.**
+- The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
+- The tenants are deaf (`ambush`) as decided, so they wake by sight only: not all at the door's opening, but each
+  as it sees the player (those out of line of the 64 doorway when he comes into it or into the cell).
+- The skill-4 thickening is a hell knight and an imp; MAP20 had none before and there is no skill 5.
+- The door's thing stands 2 off the door's middle (mapcheck).
+
+**What reads badly, or is unproven.**
+- More answers than the design's (19., the second line): eleven later drainings from outside open the cell without
+  the secret night room. Fable decides.
+- The back-to-back walls at x -896 (the cell's west wall and the door's west side against the copy's recess of 141)
+  are two one-sided lines on one edge: in MODE=4's views 61 and 62 they draw right and nothing walks through them in
+  MODE=11, but no run walks along them or into the recess.
+- The door's face from the copy's pit (view 61) is the level's pressure door with its lamp strip over it, beside the
+  dark empty recess of 141; whether it reads as a door to try, not as part of the bath's machinery, is for play.
+- Line 20's "the room's pit and the secret night room are one place through the Pair" once the answer is set: from
+  the measure's model, not walked in a run.
+- The fight in the cell (two hell knights, a revenant, three imps from a 64-wide door, the player with a megasphere
+  inside) is not tuned; they fight each other once awake.
+- Nothing played by hand.
