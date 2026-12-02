@@ -64,10 +64,9 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **C: Ajar's own company.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as decided", 2: three
-  lodgers, and water in a frame shuts it to a lodger); to be built, task `map20-lodgers`.
-- **C: the left-handed bath as a room of play.** Designed 2026-12-02 (the same section, 3: the cell under the deep
-  end, opened only by draining the bath from inside the copy with the Pair); to be built, task `map20-bath-cell`.
+- **C: the left-handed bath as a room of play.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as
+  decided", 3: the cell under the deep end, opened only by draining the bath from inside the copy with the Pair); to
+  be built, task `map20-bath-cell`.
 
 ### MAP21 "In the Long Run"
 

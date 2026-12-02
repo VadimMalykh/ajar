@@ -2168,7 +2168,90 @@ def bath_checks():
     return line, problems
 
 
-I1.m, CD.m = _theirs, _cd                    # MAP11's and MAP18's helpers draw on their own maps again
+# --- the lodgers (PLAN.md, "MAP20 "High Water": the second version, as decided", 2: Ajar's own company) -------------
+# Three, each kept to one place's frames by its args (enemies.zs, AjarLodger.Lets: args[1..4] the only frames it may
+# use; args[0] it sleeps until the player is that near where it was placed). A frame with water standing in it (its
+# basin HOLD or more over its sill) is shut to a lodger as one with a door in it is (AjarLodger.Flooded). Each stands
+# on dry floor (no basin) near its place's frames, inside it (invisible, not solid) until it first knocks.
+LODGER = 20005
+LODGERS = [  # (place, where it is placed, wake radius, its frames, the lowest skill it is there on)
+    ("the cooling hall", (3248, 704), 512, (111, 112, 113), 1),    # the walkway, east of 111
+    ("the dock", (3488, 1424), 448, (151, 152), 2),                # the quay's east end, by the gateway
+    ("the lock", (4000, 2344), 480, (131, 133, 135), 3),           # the upper yard at the lock's open sill
+]
+# where each place's lodger may stand (its frames' room, or beside it), and the frames no lodger may use
+LODGER_BOX = {"the cooling hall": (2304, 0, 3328, 768), "the dock": (2432, 1408, 3584, 1760),
+              "the lock": (3840, 1856, 4224, 2432)}
+NO_LODGER = {141: "the swimming bath", 142: "the swimming bath", 101: "the plunge hall", 102: "the plunge hall",
+             107: "the wheel house", 108: "the wheel house", 109: "the wheel house", 121: "the feed tank",
+             BRASS_S: "the night room", BRASS_N: "the night room", SECRET_W: "the secret night room",
+             SECRET_E: "the secret night room"}
+
+
+def _sector_at(x, y):
+    """The level's sector at (x, y) (its last polygon that holds the point: as thingcheck finds it)."""
+    found = None
+    for poly, sec in zip(m.polys, m.sectors):
+        n = False
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if (a[1] > y + .5) != (b[1] > y + .5) and x + .5 < a[0] + (y + .5 - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+                n = not n
+        if n:
+            found = sec
+    return found
+
+
+def lodger_checks():
+    """Every lodger names only its own place's frames (never one of NO_LODGER), at least one (all 0 would be any
+    frame), stands in its place's box on dry floor (no basin) clear of every other thing and of the fronts of frames
+    and doors (AVOID), and is there from the skill decided; three in the level. A lodger moves no door: the measure's
+    "nobody but the player moves a door" holds."""
+    problems = []
+    want = {place: (frames, skill) for place, _, _, frames, skill in LODGERS}
+    basins = set(BASINS) | {TSBL}
+    skills = m._skills()
+    seen = []
+    for i, t in enumerate(m.things):
+        if t["type"] != LODGER:
+            continue
+        x, y = t["x"], t["y"]
+        names = tuple(a for a in t.get("args", ())[1:5] if a)
+        places = [p for p, (x1, y1, x2, y2) in LODGER_BOX.items() if x1 < x < x2 and y1 < y < y2]
+        if len(places) != 1:
+            problems.append(f"a lodger at ({x}, {y}) is in no one place's box ({places})")
+            continue
+        place = places[0]
+        frames, skill = want[place]
+        seen.append(place)
+        if not names or any(n not in frames for n in names) or any(n in NO_LODGER for n in names):
+            problems.append(f"{place}'s lodger at ({x}, {y}) names frames {names}: only {frames} are its own"
+                            + "".join(f"; {n} is {NO_LODGER[n]}'s" for n in names if n in NO_LODGER))
+        if skills[i] != skill:
+            problems.append(f"{place}'s lodger is there from skill {skills[i]}, not {skill}")
+        sec = _sector_at(x, y)
+        if not sec or sec["id"] in basins:
+            problems.append(f"{place}'s lodger at ({x}, {y}) stands in a basin (sector tag {sec and sec['id']})")
+        for o in m.things:
+            if o is t or o["type"] == MAPSPOT:
+                continue
+            if max(abs(o["x"] - x), abs(o["y"] - y)) < 20 + 20 + 8:
+                problems.append(f"{place}'s lodger at ({x}, {y}) stands by thing {o['type']} at ({o['x']}, {o['y']})")
+        for ax, ay in AVOID:
+            if math.hypot(x - ax, y - ay) < 80:
+                problems.append(f"{place}'s lodger at ({x}, {y}) stands before a frame or door at ({ax}, {ay})")
+    if sorted(seen) != sorted(want):
+        problems.append(f"the lodgers' places {sorted(seen)}, not {sorted(want)}")
+    line = ("  the lodgers (Ajar's own company; a frame with water 16 or more over its sill is shut to them as one "
+            "with a door in it): " + "; ".join(
+                f"{place}'s at ({x}, {y}), awake within {wake}, frames {', '.join(map(str, frames))}, "
+                f"{'every skill' if skill == 1 else f'skill {skill} and over'}"
+                for place, (x, y), wake, frames, skill in LODGERS)
+            + "; none uses a frame of the swimming bath, the plunge hall, the wheel house, the feed tank or a night "
+            f"room, each stands on dry floor, and none moves a door: {'yes' if not problems else 'no'}")
+    return line, problems
+
+
+I1.m, CD.m = _theirs, _cd                   # MAP11's and MAP18's helpers draw on their own maps again
 MEASURE, PROBLEMS = measure()
 
 
@@ -2214,6 +2297,13 @@ for _n, _name in enumerate(EXPECT):
 m.thing(32, 320, MAPSPOT, id=3151, args=(round(DOCK_NUM["stream"] * 100), round(DOCK_NUM["blue"] * 100),
                                          round(DOCK_NUM["west"] * TIC), round(DOCK_NUM["east"] * TIC),
                                          round(DOCK_NUM["drain"] * 100)))
+# the lodgers (PLAN.md, "MAP20 "High Water": the second version, as decided", 2): placed after every other thing, so
+# that nothing placed before moves; then their check
+for _place, (_x, _y), _wake, _frames, _skill in LODGERS:
+    m.thing(_x, _y, LODGER, angle=270, args=(_wake,) + _frames, skill=_skill)
+_line, _problems = lodger_checks()
+MEASURE.append(_line)
+PROBLEMS += _problems
 if NOROOM:
     PROBLEMS.append("no room for things in " + ", ".join(sorted(set(NOROOM))))
 # the night room's ground (NIGHT_BOX) is its own: nothing else of the level reaches into it
