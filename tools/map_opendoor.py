@@ -16,7 +16,8 @@ its own: W1 (A, west: the dispensary, the blue card), E1 (A, east: the specimen 
 doorway THEN; the red skull), E2 (C, south: its strongroom behind a Doom door, RED), W3 (D, north: the stair hall
 in the court's south-west corner; its stair up the court's west side to the gallery, U1..U4, behind DU1), E3 (D's
 south-east corner, east: the reading rooms; the duct's south hatch), W4 (E, east: laboratories), E4 (F, east: the
-canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door, Doom's supplies), the north stair (G,
+canteen; the duct's north hatch), the stores (G, north: their closet behind a Doom door with the red skull's lock, Doom's supplies and the machine's
+first key), the north stair (G,
 south: the court's north-west corner; its lower flight gone NOW; DU2 at its head from U4), the porter's lodge off
 the hall. The court is never entered and is no region: windows onto it from D, E, F, G and the gallery, glass that
 nothing passes, shoots or sees through but the eye. East of A and B, where the building turns round its own inner
@@ -27,15 +28,17 @@ true outer walls, A's and B's west and C's north, four yards outside of the same
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
 and not as a well. No window in MAP25 looks at a painted sky. North of
-Entryway, NOW sealed off from it (the neck that joins Entryway's green corridor is THEN's alone): the passage, the
+Entryway, NOW sealed off from it but while the machine runs (the neck that joins Entryway's green corridor is a leaf NOW,
+open exactly while the clocked door hangs in the machine: NECK; PLAN.md "MAP25: the neck to Entryway is open while the
+machine runs (2026-12-02)"): the passage, the
 yellow door, DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken),
 and east of the passage south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py;
 PLAN.md, "MAP25, second version, part B" and "MAP25: BLUE and the way out behind the machine"): THEN its doors stand
-open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the second from the
-theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
+open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the first from the
+stores' closet NOW, behind the red skull's door, since 2026-12-02; the second from the theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
 hung there, the booth's only way out: tools/map_opendoor_theatre.py; PLAN.md, "MAP25: the theatre without notices");
 NOW the hall, the passage and the night room are one pocket, Doom's, reached only through the clocked door hung THEN
-in the machine, and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
+in the machine (and, while it hangs there, by the neck from Entryway), and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
 door the last fight comes. The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
@@ -61,6 +64,8 @@ OFF = (6144, 0)                     # THEN is NOW shifted by this (Times: a poin
 CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a fire door open (4 under it)
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
+NECK = (320, 1664, 384, 1728)       # the neck between Entryway's green corridor (its line 302) and the passage
+NECK_TAG = 2504                     # NOW a leaf, open while the machine runs (ledger25.zs AjarLedger.NECK_TAG)
 DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
 # the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
 # hall), the fire door between two is 16 deep, the corridor's width
@@ -726,7 +731,8 @@ class Level:
         # E2's strongroom: a Doom door (the blue card) in its south wall
         self.doom_door((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
         self.area(STRONG_BOX, P.E2, "store", step=128, only=NOW, ceil=128)
-        # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it (things())
+        # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it and the machine's
+        # first key (things())
         self.doom_door((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
         self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
         # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
@@ -787,15 +793,22 @@ class Level:
         self.area((-128, 576, -64, 704), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 104, step=128, lamps=False)
         if not self.classic:
             # Entryway's stand-in: a room of Doom's stone, the throat at its south end, the passage at its north
+            # (through the neck: its wall goes on over it while it is shut, as Entryway's line 302 does)
             m.sector([(-192, 704), (-192, 1664), (448, 1664), (448, 704)], floor=LEDGE, ceil=LEDGE + 200,
                      light=176, wall="STONE2", ftex="FLOOR0_1", ctex="CEIL3_3", raw=leak(P.SRC))
+            m.line((NECK[0], NECK[1]), (NECK[2], NECK[1]), upper="STONE2", dontpegtop=True)
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
-        # corridor (Entryway's line 302) is THEN's alone: NOW the passage is sealed off from Entryway, one pocket with
-        # the machine hall and the night room (PLAN.md, "MAP25: BLUE and the way out behind the machine")
-        self.area((320, 1664, 384, 1728), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False,
-                  only=THEN)
+        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN; NOW it is a leaf,
+        # its ceiling on its floor, so that the passage is one pocket with the machine hall and the night room (PLAN.md,
+        # "MAP25: BLUE and the way out behind the machine"), and src/zscript/ledger25.zs raises it while the machine
+        # runs (PLAN.md, "MAP25: the neck to Entryway is open while the machine runs (2026-12-02)"; puzzle25.NECK)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE, step=128, lamps=False, only=NOW,
+                  now=dict(id=NECK_TAG))
+        t.now.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), dontpegtop=True)      # (shut: the passage's wall goes on)
+        assert NECK[2] - NECK[0] >= 64
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
         self.yellow_door((288, 1856), (416, 1856))
         self.area((288, 1872, 416, 2000), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
@@ -1227,6 +1240,13 @@ class Level:
         ajarmap.door(m, BLUE, *BLUE_AT, angle=180)                       # in the machine hall's closet NOW
         t.now.thing(ST_CLOSET[0] + 84, 68, 2013, id=DOOMS)                # the stores' closet: a soul sphere, ...
         t.now.thing(ST_CLOSET[2] - 84, 68, 2019, id=DOOMS)                # ... a blue armour
+        # ... and at its back, in the middle, the machine's first key (2026-12-02; ledger25.zs AjarFirstKey; PLAN.md
+        # "MAP25: the machine's first key behind the stores' red door"): Doom's thing of the stores, as their supplies
+        num, place = P.FIRST_KEY
+        assert place == "ST_CL" and P.PLACES[place] == P.ST
+        assert ST_CLOSET[0] < FIRST_KEY_AT[0] < ST_CLOSET[2] and ST_CLOSET[3] - 48 <= FIRST_KEY_AT[1] < ST_CLOSET[3] - 20
+        assert FIRST_KEY_AT[0] == (ST_CLOSET[0] + ST_CLOSET[2]) // 2
+        t.now.thing(*FIRST_KEY_AT, num, id=DOOMS)
         t.now.thing(-384, -6752, 2023, id=DOOMS)                        # the lodge's secret: a berserk pack, ...
         t.now.thing(-320, -6752, 2019, id=DOOMS)                        # ... a blue armour
         t.now.thing(*DUCT.p(240, 1132), 2013, id=DOOMS)                 # the duct's: a soul sphere, in its closet
@@ -1240,6 +1260,7 @@ class Level:
 START, CLOCKED_AT, GREEN_AT = (-1200, -7248), (-1552, -7348), (-816, -7348)
 RED_AT, BLUE_AT = (-592, -5152), (1872, 1792)     # BLUE: in the machine hall's closet (map_opendoor_machine.CLOSET)
 KEYSPOT = {"blue card": (-1804, -6080), "yellow card": (-96, -2100), "red skull": (-704, -5948)}
+FIRST_KEY_AT = (652, 180)           # the machine's first key: the stores' closet's back, in the middle (puzzle25.FIRST_KEY)
 
 # --- tenants and supplies -----------------------------------------------------------------------------------------------
 ZOM, SGT, IMP, PINK, SPEC, CG, HK, BARON, REV, CACO, MANC, ARACH = 3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3005, 67, 68

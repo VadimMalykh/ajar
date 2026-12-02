@@ -1009,10 +1009,13 @@ def entryway_room(wadf, xl, n=1):
 # MAP25 "Open Door Policy" (tools/map_opendoor.py): the same piece of Entryway, the source of the leak, at the north
 # end of the institute's corridor: the corridor's throat comes in through line 1 behind the start, as in PIECE. No
 # frame in it; Doom's own start is left out (the level starts in the institute's hall). Entryway's green corridor (52)
-# ends in its own north wall, line 302 (x 320..384, TEKGREN2), as id made it: the passage beyond it (map_opendoor) is
-# NOW a pocket of its own with the machine hall and the night room, reached only through the clocked door in the
-# machine (PLAN.md, "MAP25: BLUE and the way out behind the machine"; until 2026-11-30 line 302 was sewn to it).
-SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs (not sewn: Entryway's wall there)
+# ends in its north wall, line 302 (x 320..384, TEKGREN2), sewn to the neck of map_opendoor's passage: NOW a leaf, its
+# ceiling on its floor, so that line 302 shows its wall (TEKGREN2 above the opening) and the passage beyond is a pocket
+# of its own with the machine hall and the night room (PLAN.md, "MAP25: BLUE and the way out behind the machine"),
+# raised while the machine runs (ledger25.zs; PLAN.md, "MAP25: the neck to Entryway is open while the machine runs
+# (2026-12-02)"). From 2026-11-30 to 2026-12-02 line 302 was not sewn (Entryway's own wall); before, sewn to the open
+# passage.
+SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs; map_opendoor.NECK begins there
 # The ledge behind the start (sector 7, floor 56) is a lift in MAP25 (2026-11-29): its face, line 8, 256 long, is 48
 # over the hall (sector 0, floor 8), and the ways up to it are trimmed off, so a player who dropped into the hall
 # without the yellow card was shut in. USE at the face from the hall: down to 8, three seconds, up again. Tag 7 is
@@ -1026,6 +1029,7 @@ def entryway_open(wadf, xl, n=1):
     p.move_thing(5, *map_piece.IMP, angle=0)            # the closet's imp into the low passage, as in PIECE
     p.trim(sectors=PIECE_KEEP)
     p.seam(1, *map_piece.SEAM[::-1])
+    p.seam(302, *SEAM25)
     p.lift(**LEDGE25)                                   # (after the seams: line 1 is one of the ledge's lines)
     return p
 

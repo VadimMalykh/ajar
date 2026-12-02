@@ -28581,12 +28581,14 @@ is no other way in.
   1632..1952, 256 high; THEN the doorway is open into the post.) No ambusher's spot is within 32 of the door's mouth
   or 96 of the wall there (asserted in `fight`), nor any supply.
 - *The stores' closet* keeps its red-skull Doom door and holds a soul sphere and a blue armour (tid DOOMS: there while
-  the stores are Doom's).
+  the stores are Doom's). (Since 2026-12-02 also the machine's first key, at the back in the middle.)
 - *The pocket NOW*: the machine hall, its corridor west to the passage, the passage north of Entryway (yellow door,
   DN), the night room and BLUE's closet. Its neck to Entryway's green corridor, (320, 1664)-(384, 1728), is THEN's
   alone; NOW Entryway's line 302 is its own wall again (`tools/classic.py` no longer sews it; in ajar.pk3 alone the
   stand-in room's wall). The bolt is gone (`ajarmap.bolted`, its tag, "Bolted on the far side."): the corridor NOW is
   simply open from the hall to the passage. THEN nothing changed: the neck is there, the passage, the hall's doors.
+  (Since 2026-12-02 the neck NOW is a leaf, shut but while the machine runs, and line 302 is sewn to it again: "MAP25:
+  the neck to Entryway is open while the machine runs (2026-12-02)".)
 - *The hall's doors THEN* stand open from the start (124 high), the plain MACHINE HALL face (no lock plate). "Locked.
   The plate shows the machine hall's key." is gone. The lodge's key board stays.
 - *The desk THEN*: a panel of MAP25's own (`AJMHKP0`; MAP21's `AJTHK2` untouched): two key switches, the first key in
@@ -28594,6 +28596,8 @@ is no other way in.
   its back) with the machine's second key: both keys turn (`switches/normbutn`, then the shutter's motor
   `doors/dr2_open`), the panel becomes `AJMHKP1` (both keys across, the lamp lit), the shutter goes up for good, the key
   is spent (off the HUD). Without the key, or once turned: nothing, nothing said (`AjarLedgerSay` args[0] 3).
+  (Since 2026-12-02 both switches start empty, `AJMHKP2`, and the first key lies NOW in the stores' closet behind the
+  red skull's door: "MAP25: the machine's first key behind the stores' red door (2026-12-02)".)
 - *The shutter* THEN: a steel safety shutter (`AJMHSH2`: slats, a red and white band, bolts) over frame 170's mouth, a
   sector (local (480, 312)-(544, 320), tag 2501) with its ceiling on its floor at the start: the frame is not reached,
   the press of USE stops at it, nothing is said. Turned keys raise it at speed 8 to the bay's ceiling (256 up), for
@@ -28625,6 +28629,10 @@ pocket, over every place of the clocked door and BLUE, every key, the leak at it
     BLUE's far side is harmless: (...) the clocked door can be carried into the pocket that way (1 state of the game with it in hand there), where nothing takes it: 150 is its far end, no frame (USE there does nothing), and it goes out again by BLUE
     the yellow card is still needed: with BLUE in hand and DN shut THEN (...) (95 states), neither the passage beyond the yellow door nor the night room is reached without it
 
+(Since 2026-12-02 the pocket has a third link, the neck from Entryway's green corridor, open while the clocked door
+hangs in the machine; the lines as printed now are in "MAP25: the neck to Entryway is open while the machine runs
+(2026-12-02)".)
+
 So the clocked door *can* be carried NOW into the pocket (BLUE hung outside it, the clocked door taken down THEN and
 hung outside, taken NOW, walked through BLUE's far side): 150's silence is needed, not only unreachable. Over the
 check's 18512 states after the experiment (the pocket NOW and the hall THEN) and 43112 joined ones the level is played
@@ -28655,8 +28663,10 @@ ask for; with RED hung NOW in an E1 frame the script could not leave E1 with RED
 - MODE=5, the whole tour: 230 views, 460 shots (`_5e.cfg` 10 more, `board25_shots.sh` 230). The machine hall's views
   are now 215..229: 215 the hall THEN; 216 the shutter down from the desk; 217 the shutter close to (slats, the red and
   white band); 218 the open doors from the passage THEN; 219 the desk's panel, the first key in, the second switch
-  empty; 220 both keys turned, the lamp lit; 221 the frame THEN, the shutter up, empty; 222 the passage NOW, its
-  south end a plain wall; 223 Entryway's green corridor, its north wall (the classic package); 224 the hall NOW; 225
+  empty (since 2026-12-02 both switches empty, the lamp dark); 220 both keys turned, the lamp lit; 221 the frame
+  THEN, the shutter up, empty; 222 the passage NOW, its south end a plain wall; 223 Entryway's green corridor, its
+  north wall (the classic package) (since 2026-12-02 both the neck's leaf, shut: the machine does not run there);
+  224 the hall NOW; 225
   the red skull's door shut; 226 open: BLUE in its closet; 227 the clocked door in 170, the machine running; 228
   through it; 229 the machine's NOW end, the door hung THEN: no leaf. View 84 ("the passage") moved to (352, 1760),
   the passage NOW beyond the sealed neck. All looked at: no missing texture, nothing black but the frame's own dark.
@@ -31922,6 +31932,151 @@ eyes when the door was open NOW only because it stood in it (as a tenant at a fl
 is waited for each tic like a tenant's. A monster in a leaf the leak raises (a door opened THEN) is not touched. The
 limbo's slots: MAP25 has 229 tenants, 8 to a row of 48, so slots past the 72nd lie outside the limbo room (in no
 sector of the map, as before this; the strangers' slots come after the tenants').
+
+## MAP25: the machine's first key behind the stores' red door (2026-12-02)
+
+Task `map25-key-and-breach`, part 1 (Claude on Opus, a worker of the Fable session). This changes "MAP25: BLUE and
+the way out behind the machine (2026-11-30)": the desk THEN no longer starts with the first key in its switch.
+
+**Vadim's words.** "Red door only gives me armor and amo? Ok, but looks strange ... Maybe second key for the
+machine?" And then: "Second key is in theatre, ok, maybe we put the first one here?"
+
+**Decided, and why.** The stores' closet behind the red skull's Doom door held only a soul sphere and a blue armour:
+a locked door for supplies alone. Now it holds the machine's first key as well, so the red skull opens a thing the
+level needs, and the desk asks for two keys fetched from two places (the stores NOW, the theatre THEN) instead of
+one.
+
+**What is there now** (`src/zscript/ledger25.zs`, `tools/map_opendoor.py`, `tools/map_opendoor_machine.py`,
+`tools/gfx_theatre25.py`, `tools/gfx_opendoor_machine.py`):
+- *The first key*: `AjarFirstKey` (editor number 20241, beside the theatre's 20236..20240), an `AjarKey` like the
+  second (`AjarHallKey`, 20237). Pick-up words "The machine's first key." Its sprite `AJKFA0` and HUD icon `AJKIF`
+  are drawn beside the second's (`gfx_theatre25.py`, `first_key()`): the same steel key, its tag red with a white 1
+  (the second's: blue with a clock). The HUD shows it right of the second (`AjarStatusBar.KeyIcons`).
+- *Where*: NOW in the stores' closet, at its back in the middle, (652, 180), tid DOOMS: one of Doom's things of the
+  stores, there only while the stores are taken (as the soul sphere and the blue armour, which stay). The closet's
+  door is the red skull's (lock 129).
+- *The desk THEN* starts with both switches empty, the lamp dark (`AJMHKP2`). USE at it with a key in hand puts that
+  key in its switch (the first in the first, the second in the second; `switches/normbutn`; the key off the HUD);
+  with both in hand both go in at one USE. The panel shows none in (`AJMHKP2`), the first alone (`AJMHKP0`, as
+  before), the second alone (`AJMHKP3`), and both turned (`AJMHKP1`). Each key's bow is in its tag's colour. Once
+  both are in, the keys turn as before (`switches/normbutn`, the shutter's motor `doors/dr2_open`, the lamp lit), the
+  shutter goes up for good. USE with no key the desk lacks: nothing, nothing said. A key in its switch is not taken
+  out again.
+- The tour's view 219 (the desk's panel) now shows both switches empty, the lamp dark.
+
+**The model** (`tools/puzzle25.py`): `FIRST_KEY = (20241, "ST_CL")`, the first key in the stores' closet (ST_CL, in
+the stores ST) while ST is taken, behind the red skull's door; `State.firstkey` ("closet", "hand", "desk") and
+`State.second_in`; `turn_keys` puts in the keys in hand and raises the shutter only with both in. The build prints
+(the lines that changed or are new):
+
+    5c NOW the stores' closet (G, FST, the stores, their Doom door: the red skull): the machine's first key, Doom's (there while the stores are taken), beside the soul sphere and the blue armour
+    E  the experiment: hands empty; THEN the clocked door down from 101, along the spine THEN to the machine hall (its doors open), the shutter down over the machine's frame until both keys are in the desk's switches and turned (USE at the desk: the first from the stores' closet, the second the theatre's, both in at once), hung in the machine (170): it runs; NOW through it (150, its far end), the machine hall, the last fight
+    the experiment after step 5 (the red skull: the machine's first key from the stores' closet), the first key fetched before or after the trip: the rest of the way ends with BLUE from the machine hall's closet in the brass frame; before it the pocket NOW is reached in none of the 8200 states of the check
+    BLUE is never had before the experiment: in 147600 states (the check's with the clocked door in 101, each of the machine's two keys where it lies, in hand or in its switch, the shutter up and down, each from the hall NOW and THEN) and 9536 more (red_needed's: the clocked door at home or in any of the leak's frames, the shutter up and down) the pocket is not reached, on foot or through any hung door; no colour door hangs in the machine, nothing hangs in its NOW end (150), the clocked door is taken from the machine only THEN (170), and hung there only with the shutter up
+    the two parts joined: the machine hall's doors THEN stand open, the shutter over the machine's frame goes up only with the desk's two keys in their switches and turned (the first from the stores' closet behind the red skull's door, the second from the crew's toolbox in the theatre's booth); in 92312 states (the check's before the experiment, each key where it lies, in hand or in its switch, 9 ways, the shutter up with both in, and after it) the level is played to its end from each (the trip while the second key is not had, the first key while it lies in the closet, the experiment while it is not run, BLUE from the machine hall's closet, DN shut THEN, BLUE on foot to the brass frame)
+    without the red skull no experiment: the machine's first key lies in the stores' closet alone (Doom's, there while the stores are taken); in 2824 configurations (the clocked door and BLUE in every place, every key and every key but the red skull, the leak at its least and its most) the only way into the closet is from the stores by their Doom door, with the red skull, while the stores are taken; in 49200 states (the check's with every key but the red skull, the second key not had, in hand or in its switch, each from the hall NOW and THEN) the closet is not reached and the desk's first switch stays empty, the shutter down; with the trip made the experiment comes after none of steps 1..4 (the clocked door carried THEN to the machine stops at the shutter: the desk's first switch is empty)
+
+The rest of the model's lines are as before, with the same counts (nothing can be lost 8200, the experiment 18512,
+the pocket 1412, the pocket's game 19 states, RED still needed 10096 and 280, the yellow card 95, RED is needed
+4768). "BLUE is never had before the experiment" now runs over each of the two keys where it lies, in hand or in its
+switch (147600 states, 49200 before); "the two parts joined" over the desk's 9 ways (92312, 43112 before). New:
+"without the red skull no experiment".
+
+**Checks** (the worktree, on an `AJAR_QUICK=1` build; the full build in part 2's checks):
+- MODE=1 (5c: after the trip, BackNow, the stores taken, the closet's door with the red skull, the first key picked
+  up, both keys on the HUD, back THEN; E: the desk empty at the start, both keys go in at one USE and turn): 77
+  checks, 0 failed, levelExited.
+- MODE=10 (the desk empty at the start; the desk without a key: nothing; the first key in the closet, the closet
+  locked without the skull and not entered, the key gone with the stores untaken and back with them taken; the
+  closet opens with the skull; the key picked up; at the desk the first alone goes in, the shutter stays down; a
+  fresh desk (by script), the second alone goes in (`AJMHKP3`), the shutter down; both in: turned, the shutter up):
+  61 checks, 0 failed, levelExited. The run is longer: `tools/smoke_MAP25_10.cfg` waits 4200 tics (3200 before).
+- MODE=9 51/0, MODE=2 23/0, MODE=3 20/0, MODE=4 16/0, MODE=8 28/0 (as before); MAP=CLASSIC MODE=1 29/0.
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`, the look on and `AJAR_LOOK25=0`: 0 problems each (2161
+  sectors, 851 things with the look, 682 without, 229 monsters). The budget and monster lines unchanged (x2.83 /
+  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283). (Merged with the yellow card's ambush of the same day, "three sides at
+  once": 146 / 221 / 287 / 287 monsters, 850 things with the look; the budget's least ratios the same.)
+- The key's sprite and icon and the four panels looked at, drawn large: told apart at a glance (red 1, blue clock).
+
+**Not played by hand.** MAP25: nothing owed by this part.
+
+## MAP25: the neck to Entryway is open while the machine runs (2026-12-02)
+
+Task `map25-key-and-breach`, part 2 (Claude on Opus, a worker of the Fable session). This changes "MAP25: BLUE and
+the way out behind the machine (2026-11-30)", where the neck between Entryway's green corridor and the passage became
+THEN's alone and Entryway's line 302 its own wall again.
+
+**Vadim's words.** "Also now it's not leading into doom map as it was before, it was interesting, can we return
+that?"
+
+**Decided, and why.** Until 2026-11-30 the passage north of Entryway's green corridor ran on into Entryway NOW (line
+302 sewn to it): Doom's map led on into the Institute's. It was shut so that the pocket (the machine hall, its
+corridor, the passage, the night room, BLUE's closet) is reached only through the clocked door in the machine: the
+player leaves the door there because there is no other way in. Opening the neck only while the machine runs keeps
+that reason: while it runs, the clocked door hangs in the machine anyway, so the neck adds a way in and out that
+needs the same thing; the moment the door is taken down THEN, the neck comes down too. So Entryway leads on into the
+pocket again, but only in the part of the level where the pocket is already open.
+
+**What is there now** (`tools/map_opendoor.py` NECK, NECK_TAG; `src/zscript/ledger25.zs` AjarLedger.NeckTick;
+`tools/classic.py` SEAM25):
+- *The neck NOW*, (320, 1664)-(384, 1728), is a leaf: a sector of its own (tag 2504), its ceiling on its floor (56)
+  while shut, so that from Entryway's green corridor and from the passage it looks as it did (a wall: TEKGREN2 on
+  Entryway's side, the passage's wall on the other; in ajar.pk3 alone the stand-in room's STONE2). THEN the neck is
+  as before, open.
+- *Moved by the machine*: each tic `AjarLedger.NeckTick` (beside the machine's own code) sends it up to the lowest
+  ceiling beside it while `AjarLedger.running`, down to its floor otherwise, over 64 tics either way (as the leak's
+  leaves move). Coming down it waits while anybody stands in it (the player, or anything solid or shootable): nothing
+  is crushed. Heard from its middle: `doors/dr2_open` going up, `doors/dr2_clos` coming down, `plats/pt1_stop` as it
+  lands. No words.
+- *Its height open*: the lowest ceiling beside it: 128 in the classic package (Entryway's green corridor's ceiling),
+  184 in ajar.pk3 alone (the passage's; the stand-in room is 256).
+- *Classic*: `p.seam(302, *SEAM25)` is back in `entryway_open` (taken out in bc9052e): Entryway's line 302 is sewn to
+  the neck again. In ajar.pk3 alone the stand-in room's north wall over the neck is a two-sided line (STONE2 above).
+- Monsters may walk through it while it is open. No ambusher stands near it (the hall's fight is in the hall, the
+  keys' ambushes elsewhere): no new assert was needed, and the existing ones hold.
+
+**The model** (`tools/puzzle25.py`): `NECK = ("SRC", "MH")`, a link on foot both ways between Entryway (SRC) and the
+passage's south end, there only while the clocked door is in the machine (`door_links`); `pocket_links` now names
+three links and counts the configurations where the neck is open. The pocket's game (`pocket_search`) is unchanged:
+the neck is open exactly when the clocked door is in the machine, which its moves already require. The build prints
+(the lines that changed, and those the brief asked to hold, as printed):
+
+    6  the pocket NOW (through the clocked door in the machine, or by the neck from Entryway while it runs: nothing else leads into it): the machine hall's Doom door in its east wall (red skull), the closet, BLUE
+    the experiment: the machine's frame 170 THEN takes the clocked door only, and only with the shutter up; hung there it joins the hall THEN to the pocket NOW (its NOW end, 150, a far side, no frame) and the pocket's neck to Entryway stands open NOW, and it is taken down again THEN alone. In 18512 states (the settings of FW3, DU1, DN x RED x GREEN, 101 free for them now, each from the pocket NOW and from the hall THEN): every place THEN reached, the pocket NOW, every place NOW outside it but those a door alone leads to once the clocked door is taken down THEN and hung outside again, every door fetched, and the level played to its end (the keys not had got with the clocked door out of the machine, back into it, BLUE from the machine hall's closet, DN shut THEN, the brass frame clear, BLUE carried to it on foot)
+    the pocket NOW: the machine hall, its corridor, the passage north of Entryway (its neck to Entryway open NOW only while the machine runs), BLUE's closet and the night room are one pocket, the source's; in 1412 configurations (the clocked door and BLUE in every place they can be, every key, the leak at its least and its most) the only links into it or out of it are the clocked door hung in the machine (THEN's hall to the hall NOW), the neck from Entryway's green corridor to the passage while the clocked door hangs there (open in 74 of them, those with it in the machine, on foot both ways) and BLUE hung outside it (its far side the night room); no frame of the leak is in it
+    BLUE is never had before the experiment: in 147600 states (the check's with the clocked door in 101, each of the machine's two keys where it lies, in hand or in its switch, the shutter up and down, each from the hall NOW and THEN) and 9536 more (red_needed's: the clocked door at home or in any of the leak's frames, the shutter up and down) the pocket is not reached, on foot or through any hung door; no colour door hangs in the machine, nothing hangs in its NOW end (150), the clocked door is taken from the machine only THEN (170), and hung there only with the shutter up
+    the way out behind the machine (19 states of the pocket's game, every move looked at): the pocket is reached before BLUE is had only with the clocked door in the machine; the level ends (BLUE in the brass frame, the player in the pocket) only with the clocked door in the machine; from every state it is still finished, none stuck
+    BLUE's far side is harmless: hung outside the pocket, BLUE is a way into the night room, but BLUE is then not in hand, and taken down outside it closes again: BLUE reaches the brass frame only carried into the pocket while the machine runs (through it, or by the neck from Entryway); the clocked door can be carried into the pocket by BLUE's far side (1 state of the game with it in hand there), where nothing takes it: 150 is its far end, no frame (USE there does nothing), and it goes out again by BLUE
+    the yellow card is still needed: with BLUE in hand and DN shut THEN, from the hall NOW and THEN, the machine hall at both times and H, and the clocked door in every frame (95 states), neither the passage beyond the yellow door nor the night room is reached without it
+
+Proved as before: BLUE is never had before the experiment; the pocket is reached before BLUE only with the clocked
+door in the machine; the level ends only with it in the machine; from every state it is still finished, none stuck;
+the yellow card is still needed for the night room. The rest of the lines are unchanged.
+
+**Checks** (the worktree, on an `AJAR_QUICK=1` build; the full build's at the end of the task):
+- MODE=10 (new: lgPassageSealedNow and lgNeckShutFromThePassage now also look at the neck's height before the
+  experiment; with the machine running, lgNeckOpenWhileRunning, the walk from the hall NOW down the corridor and the
+  passage into Entryway's green corridor, lgNeckWalkedIntoEntryway, and back, lgNeckWalkedBack, lgNeckBackInTheHall;
+  the clocked door taken down THEN by script with the player standing in the neck: lgNeckWaitsForThePlayer (it
+  waited over 80 tics, still open over his head); out of it, lgNeckShutWhenTheMachineStops; shut from both sides,
+  lgNeckShutAgainFromThePassage, lgNeckShutAgainFromEntryway; hung again, lgNeckOpenAgain): 72 checks, 0 failed,
+  levelExited. `tools/smoke_MAP25_10.cfg` waits 6000 tics.
+- MODE=1: sENeckOpenWhenTheHallIsFirstStoodIn (high enough to walk through when the hall NOW is first stood in) and
+  sENeckOpen (at its top at the end of the fight): 79 checks, 0 failed, levelExited.
+- MODE=14 (new, `tools/smoke_MAP25_14.cfg`): four views through the player's eyes, the neck shut and open from
+  Entryway's green corridor (352, 1560) north and from the passage (352, 1840) south; nvNeckShut, nvNeckOpen: 2/0.
+  Looked at, with the classic package and without it: shut, a plain wall from both sides; open, a doorway through.
+- MODE=4 16/0 (seamEntrywayWallAtThePassage holds: the walk north up Entryway's green corridor stops at line 302,
+  the neck shut), MODE=9 51/0, MODE=2 23/0, MODE=3 20/0, MODE=8 28/0; MAP=CLASSIC MODE=1 29/0.
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`, the look on and `AJAR_LOOK25=0`: 0 problems each (2162
+  sectors: the neck NOW one more; 851 / 682 things, 229 monsters). The budget and monster lines unchanged (x2.83 /
+  x2.27 / x2.06 / x2.06; 144 / 218 / 283 / 283). (Merged with the yellow card's ambush of the same day: 146 / 221 / 287 / 287
+  monsters, 850 things with the look.)
+- The full build of both parts (`./build.sh`, ends `built`; MAP25's model lines as above) and on it again: MODE=1
+  79/0 levelExited, MODE=10 72/0 levelExited, MODE=14 2/0, MODE=4 16/0, MODE=9 51/0, MODE=2 23/0, MODE=3 20/0,
+  MODE=8 28/0, MAP=CLASSIC MODE=1 29/0.
+
+**Not played by hand.** MAP25: nothing owed by this part.
 
 ## MAP26 "Any Door Will Do": the second version, as decided (2026-12-02, Claude on Fable; built 2026-12-02: the next section)
 

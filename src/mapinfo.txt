@@ -528,6 +528,7 @@ DoomEdNums
 {
 	20250 = AjarLedger                // what is owed; the machine run by the clocked door; the hall's doors THEN
 	20251 = AjarLedgerSay             // what the hall's doors do by USE (args[0] 1 bolted NOW, 2 the key's lock THEN)
+	20241 = AjarFirstKey              // the machine's first key: NOW in the stores' closet, behind the red skull's door
 }
 
 // MAP33's detail (tools/detail33.py places them, src/zscript/decor33.zs): sprites only, args[0] the frame of AJ3D
