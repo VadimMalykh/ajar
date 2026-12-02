@@ -18,7 +18,7 @@ class AjarStanding : Actor
 	bool looked;
 	int opens, shuts, waited;      // (the tests) times opened and shut, tics it waited for somebody in a mouth
 	int changedAt;                 // the tic it last opened or shut
-	Actor sound[2];                // where its mouths are heard from
+	Actor mouthSound[2];                // where its mouths are heard from
 	double bx1[2], by1[2], bx2[2], by2[2];     // each mouth's box: its recess and stub
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -67,7 +67,7 @@ class AjarStanding : Actor
 					}
 			}
 			Vector2 mid = (l.v1.p + l.v2.p) / 2;
-			sound[k] = Actor.Spawn("AjarFireSound", (mid, l.frontsector.floorplane.ZAtPoint(mid) + 56));
+			mouthSound[k] = Actor.Spawn("AjarFireSound", (mid, l.frontsector.floorplane.ZAtPoint(mid) + 56));
 		}
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info standing doorway %d: frame %d, door %d, flag frame %d; mouths (%.0f,%.0f)-(%.0f,%.0f) and (%.0f,%.0f)-(%.0f,%.0f)",
@@ -93,7 +93,7 @@ class AjarStanding : Actor
 		h.Hang(d, f);
 		opens++;
 		changedAt = level.maptime;
-		for (int k = 0; k < 2; k++) if (sound[k]) sound[k].A_StartSound("doors/dr2_open", CHAN_BODY);
+		for (int k = 0; k < 2; k++) if (mouthSound[k]) mouthSound[k].A_StartSound("doors/dr2_open", CHAN_BODY);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info standing doorway %d open at t=%d", args[0], level.maptime);
 	}
 
@@ -105,7 +105,7 @@ class AjarStanding : Actor
 		if (quiet) return;
 		shuts++;
 		changedAt = level.maptime;
-		for (int k = 0; k < 2; k++) if (sound[k]) sound[k].A_StartSound("doors/dr2_clos", CHAN_BODY);
+		for (int k = 0; k < 2; k++) if (mouthSound[k]) mouthSound[k].A_StartSound("doors/dr2_clos", CHAN_BODY);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info standing doorway %d shut at t=%d", args[0], level.maptime);
 	}
 

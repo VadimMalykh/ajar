@@ -165,7 +165,7 @@ class AfterTest : EventHandler
 		tracedTime = th.when.TimeOf(d.HitLocation.xy);
 		tracedLine = d.HitLine ? d.HitLine.GetID(0) : -1;
 	}
-	string Traced() { return String.Format("trace: %d portals, ends %s, line %d", traced, TN(tracedTime), tracedLine); }
+	string TraceInfo() { return String.Format("trace: %d portals, ends %s, line %d", traced, TN(tracedTime), tracedLine); }
 	Actor Put(class<Actor> kind, double x, double y, double ang, bool still = false)
 	{
 		let a = Actor.Spawn(kind, (x, y, FloorAt((x, y))));
@@ -173,6 +173,21 @@ class AfterTest : EventHandler
 		a.angle = ang;
 		if (still) a.bAmbush = true;
 		return a;
+	}
+	string Sense(Actor a)
+	{
+		let s = a ? AjarSense(a.FindInventory("AjarSense")) : null;
+		if (!s) return "no sense";
+		string l = "-";
+		if (s.lure)
+		{
+			Vector2 v = a.Vec2To(s.lure);
+			l = String.Format("(%.0f,%.0f) sector %d group %d (own %d), Vec2To (%.0f,%.0f)", s.lure.pos.x, s.lure.pos.y, s.lure.CurSector.Index(), s.lure.CurSector.PortalGroup,
+				a.CurSector.PortalGroup, v.x, v.y);
+		}
+		let p = players[consoleplayer].mo;
+		return String.Format("via %d img (%.0f,%.0f) straight %d lure %s; sees the player %d, noDoorUntil %d (now %d)", s.via ? s.via.GetID(0) : 0, s.viaImg.x, s.viaImg.y, s.viaStraight, l,
+			a.CheckSight(p), s.noDoorUntil, level.time);
 	}
 	void Wake(Actor a, Actor mo) { if (a && a.health > 0) { a.target = mo; a.SetState(a.SeeState); } }
 	void Clear() { let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) a.Destroy(); }
@@ -255,8 +270,8 @@ class AfterTest : EventHandler
 			Vector2 a = w.At((10, 1000), AjarThen.T_AFTER), b = w.At((10, 1000 + AY), AjarThen.T_THEN), c = w.At((10, 1000 + AY), AjarThen.T_NOW);
 			Check("sameSpotAtEachTime", a == (10, 1000 + AY) && b == (10, 1000 + OFF) && c == (10, 1000), String.Format("(%.0f,%.0f) (%.0f,%.0f) (%.0f,%.0f)", a.x, a.y, b.x, b.y, c.x, c.y));
 			Check("idsOfTheirOwnAfter", L(161) && L(261) && L(253) && w.TimeOf(L(161).v1.p) == AjarThen.T_AFTER && w.TimeOf(L(261).v1.p) == AjarThen.T_AFTER
-				&& w.TimeOf(L(121).v1.p) == AjarThen.T_THEN && w.TimeOf(L(101).v1.p) == AjarThen.T_NOW && F(161) && th.FrameAt(F(101), AjarThen.T_AFTER) == F(161)
-				&& th.FrameAt(F(161), AjarThen.T_THEN) == F(121) && !F(165) && !L(165));
+				&& w.TimeOf(L(121).v1.p) == AjarThen.T_THEN && w.TimeOf(L(101).v1.p) == AjarThen.T_NOW && F(161) && h.FrameAt(F(101), AjarThen.T_AFTER) == F(161)
+				&& h.FrameAt(F(161), AjarThen.T_THEN) == F(121) && !F(165) && !L(165));
 			Check("farSidesShutAtStart", !L(201).getPortalDestination() && !L(221).getPortalDestination() && !L(261).getPortalDestination()
 				&& TexMan.GetName(L(261).sidedef[0].GetTexture(Side.mid)) ~== "AJDR1");
 			corpsesAtStart = th.corpses.Size();
@@ -288,7 +303,7 @@ class AfterTest : EventHandler
 		if (End(40))
 		{
 			Keys();
-			Check("walkedThroughRedAfter", TimeOf(mo) == AjarThen.T_AFTER && mo.pos.x > -128 && mo.pos.x < 0 && mo.pos.y > 1240 + AY && mo.pos.y < 1320 + AY, Where(mo));
+			Check("walkedThroughRedAfter", TimeOf(mo) == AjarThen.T_AFTER && mo.pos.x > -128 && mo.pos.x < 128 && mo.pos.y > 1056 + AY && mo.pos.y < 1568 + AY, Where(mo));    // out of 261 into S1
 			Pose(mo, 224, 2040 + AY, 90);
 			PressUse(mo);                                                   // RED down again, in hand
 		}
@@ -343,6 +358,9 @@ class AfterTest : EventHandler
 		{
 			Check("redHungNowOpensOnNow", red.frame == F(101) && red.args[0] == 201 && L(101).getPortalDestination() == L(201) && !L(261).getPortalDestination(), h.said);
 			PressUse(mo);
+		}
+		if (At())
+		{
 			// RED THEN in 121: old RED NOW in 101 (forty years), none AFTER
 			Pose(mo, 224, 2040 + OFF, 90);
 			PressUse(mo);
@@ -372,7 +390,7 @@ class AfterTest : EventHandler
 		if (At())
 		{
 			Trace(mo, 90);
-			Check("shutNotSeenFromNow", traced == 0 && tracedLine == 153, Traced());
+			Check("shutNotSeenFromNow", traced == 0 && tracedLine == 153, TraceInfo());
 			target = Put("ZombieMan", 0, 2100 + AY, 90, true);
 			healthWas = target.health;
 			mo.LineAttack(90, 1024, 0, 10, 'Hitscan', "BulletPuff");
@@ -383,7 +401,7 @@ class AfterTest : EventHandler
 			target.Destroy();
 			Pose(mo, 0, 2120 + AY, 90);
 			Trace(mo, 90);
-			Check("shutNotSeenFromAfter", traced == 0 && tracedLine == 253, Traced());
+			Check("shutNotSeenFromAfter", traced == 0 && tracedLine == 253, TraceInfo());
 			target = Put("ZombieMan", 0, 2100, 90, true);
 			healthWas = target.health;
 			mo.LineAttack(90, 1024, 0, 10, 'Hitscan', "BulletPuff");
@@ -415,7 +433,7 @@ class AfterTest : EventHandler
 		{
 			Pose(mo, 0, 2120, 90);
 			Trace(mo, 90);
-			Check("openSeenFromNow", traced >= 1 && tracedTime == AjarThen.T_AFTER, Traced());
+			Check("openSeenFromNow", traced >= 1 && tracedTime == AjarThen.T_AFTER, TraceInfo());
 			target = Put("ZombieMan", 0, 2100 + AY, 90, true);
 			healthWas = target.health;
 			mo.LineAttack(90, 1024, 0, 10, 'Hitscan', "BulletPuff");
@@ -426,7 +444,7 @@ class AfterTest : EventHandler
 			target.Destroy();
 			Pose(mo, 0, 2120 + AY, 90);
 			Trace(mo, 90);
-			Check("openSeenFromAfter", traced >= 1 && tracedTime == AjarThen.T_NOW, Traced());
+			Check("openSeenFromAfter", traced >= 1 && tracedTime == AjarThen.T_NOW, TraceInfo());
 			target = Put("ZombieMan", 0, 2110, 90, true);
 			healthWas = target.health;
 			mo.LineAttack(90, 1024, 0, 10, 'Hitscan', "BulletPuff");
@@ -442,21 +460,35 @@ class AfterTest : EventHandler
 		// a monster follows the player through it, NOW to AFTER and back
 		if (At())
 		{
+			mo.GiveInventory("RedSkull", 1);         // the Doom door in front of the mouth NOW opened (MODE=3 its own test)
+			Pose(mo, 0, 2050, 90);
+			PressUse(mo);
+		}
+		if (End(100))
+		{
 			mo.player.cheats &= ~CF_NOTARGET;
 			Pose(mo, 0, 1960, 90);
 			mover = Put("Demon", 0, 1700, 90);
 			Wake(mover, mo);
 		}
 		if (End(10)) Through(mo, 0, 1960, 90);
-		if (End(60)) { Keys(); Check("playerNowToAfter", TimeOf(mo) == AjarThen.T_AFTER, Where(mo)); Pose(mo, 0, 1700 + AY, 270); }
+		if (End(60)) { Keys(); Check("playerNowToAfter", TimeOf(mo) == AjarThen.T_AFTER, Where(mo)); Pose(mo, -300, 1650 + AY, 0); }
+		// (the player waits off the mouth's line and out of sight through it: Doom's chase never turns straight round,
+		// P_NewChaseDir, so a monster left walking south on x 0 would not turn back north to a lure on x 0; and one that
+		// sees the player through the open doorway walks straight at them, into the wall, as through any door)
 		if (End(350))
 		{
 			Check("monsterFollowedNowToAfter", mover && mover.health > 0 && TimeOf(mover) == AjarThen.T_AFTER, mover ? Where(mover) : "none");
-			// back: the player into the mouth AFTER and through; the demon after them
-			Through(mo, 0, 1960 + AY, 90);
+			// back: the demon put where it started NOW, at AFTER (in line with the mouth, so that it sees the doorway as
+			// the player goes: Follow wants the door in sight), the player into the mouth AFTER and through
+			if (mover) { mover.SetOrigin((0, 1700 + AY, 0), false); mover.angle = 90; Wake(mover, mo); }
+			Pose(mo, 0, 1960 + AY, 90);
 		}
-		if (End(70)) { Keys(); Check("playerAfterToNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Pose(mo, 0, 1700, 270); }
-		if (End(350))
+		if (End(10)) Through(mo, 0, 1960 + AY, 90);
+		if (Seg(70) && tt % 10 == 0 && mover) Info(String.Format("demon %s target %s; %s", Where(mover), mover.target ? String.Format("%s", mover.target.GetClassName()) : "-", Sense(mover)));
+		if (At()) { Keys(); Check("playerAfterToNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Pose(mo, -300, 1650, 0); }
+		if (Seg(350) && tt % 35 == 0 && mover) Info(String.Format("demon %s target %s; %s", Where(mover), mover.target ? String.Format("%s", mover.target.GetClassName()) : "-", Sense(mover)));
+		if (At())
 		{
 			Check("monsterFollowedAfterToNow", mover && mover.health > 0 && TimeOf(mover) == AjarThen.T_NOW, mover ? Where(mover) : "none");
 			if (mover) mover.Destroy();
@@ -479,13 +511,13 @@ class AfterTest : EventHandler
 			{
 				Check(String.Format("flagDownWaitsFor%s", k ? "OneNow" : "OneAfter"), DoorwayOpen() && st.waited >= 19 && !st.Flag() && mover.health == healthWas, Doorway() .. "; " .. Where(mover));
 				mover.Activate(null);
-				bool moved = mover.TryMove((0, 2100 + y0), 0);
-				Check(String.Format("notStuck%s", k ? "Now" : "After"), moved && mover.pos.y < 2110 + y0, Where(mover));
+				bool moved = mover.TryMove((0, (k ? 2125 : 2100) + y0), 0);     // (NOW the Doom door's leaf is shut at 2080..2096)
+				Check(String.Format("notStuck%s", k ? "Now" : "After"), moved && mover.pos.y < 2135 + y0, Where(mover));
 			}
 			if (At())
 			{
 				Check(String.Format("shutOnceClear%s", k ? "Now" : "After"), DoorwayShut() && mover.health == healthWas, Doorway() .. "; " .. Where(mover));
-				bool moved = mover.TryMove((0, 2000 + y0), 0);
+				bool moved = mover.TryMove((0, (k ? 2115 : 2000) + y0), 0);
 				Check(String.Format("notCutInTwo%s", k ? "Now" : "After"), moved && mover.health == healthWas && TimeOf(mover) == (k ? AjarThen.T_NOW : AjarThen.T_AFTER), Where(mover));
 				mover.Destroy();
 			}
@@ -604,20 +636,20 @@ class AfterTest : EventHandler
 	}
 
 	// === MODE=6: a cause's sector AFTER (the cover over a frame) ==================================================
-	double CoverZ() { return FZ(624, 1824 + AY); }
+	double CoverZ() { return CZ(624, 1824 + AY); }       // the cover's ceiling: 0 down (covered), 160 up (clear)
 	void Cover(Actor mo)
 	{
 		if (At())
 		{
-			Check("coverUpAtStart", abs(CoverZ() - 104) < 0.5 && Cause(11).setting == 1, String.Format("cover %.0f", CoverZ()));
+			Check("coveredAtStart", CoverZ() <= 0.5 && Cause(11).setting == 1, String.Format("cover %.0f", CoverZ()));
 			Door(1, 0);
-			Check("coverDownAtOnce", CoverZ() <= 0.5 && LeafZ(1, 1) > 100, String.Format("cover %.0f, THEN's leaf %.0f (on its way)", CoverZ(), LeafZ(1, 1)));
+			Check("clearAtOnce", abs(CoverZ() - 160) < 0.5 && LeafZ(1, 1) > 100, String.Format("cover %.0f, THEN's leaf %.0f (on its way)", CoverZ(), LeafZ(1, 1)));
 		}
 		if (End(70))
 		{
-			Check("coverStaysDown", CoverZ() <= 0.5 && LeafZ(1, 1) <= 0.5, String.Format("cover %.0f, THEN's leaf %.0f", CoverZ(), LeafZ(1, 1)));
+			Check("staysClear", abs(CoverZ() - 160) < 0.5 && LeafZ(1, 1) <= 0.5, String.Format("cover %.0f, THEN's leaf %.0f", CoverZ(), LeafZ(1, 1)));
 			h.carried = red; red.carried = true; red.Hide();
-			Pose(mo, 560, 1824 + AY, 0);
+			Pose(mo, 590, 1824 + AY, 0);
 			PressUse(mo);
 		}
 		if (At())
@@ -629,7 +661,7 @@ class AfterTest : EventHandler
 		{
 			Check("redBack", h.carried == red && !red.frame, h.said);
 			Door(1, 1);
-			Check("coverUpAtOnce", abs(CoverZ() - 104) < 0.5, String.Format("cover %.0f", CoverZ()));
+			Check("coveredAtOnce", CoverZ() <= 0.5, String.Format("cover %.0f", CoverZ()));
 		}
 		if (At()) { h.said = ""; PressUse(mo); }
 		if (At()) Check("coveredFrameOutOfReach", h.carried == red && !red.frame && !F(107).door, "said: " .. h.said);
@@ -661,7 +693,7 @@ class AfterTest : EventHandler
 	string Woke()
 	{
 		string s = "";
-		for (int i = 0; i < horde.Size(); i++) s = s .. String.Format("%s%s S%d %s", i ? ", " : "", horde[i] ? horde[i].GetClassName() : "-", hordeAt[i], wokeAt[i] >= 0 ? String.Format("+%d", wokeAt[i] - shotAt) : "asleep");
+		for (int i = 0; i < horde.Size(); i++) s = s .. String.Format("%s%s S%d %s", i ? ", " : "", horde[i] ? String.Format("%s", horde[i].GetClassName()) : "-", hordeAt[i], wokeAt[i] >= 0 ? String.Format("+%d", wokeAt[i] - shotAt) : "asleep");
 		return s;
 	}
 	void HordeOpen(Actor mo)
@@ -734,7 +766,7 @@ class AfterTest : EventHandler
 		if (At())
 		{
 			string s = "";
-			for (int i = 0; i < horde.Size(); i++) if (hordeAt[i] == 2) s = s .. String.Format(" %s %s", horde[i] ? horde[i].GetClassName() : "-", crossedAt[i] >= 0 ? String.Format("crossed +%d", crossedAt[i] - shotAt) : "stayed");
+			for (int i = 0; i < horde.Size(); i++) if (hordeAt[i] == 2) s = s .. String.Format(" %s %s", horde[i] ? String.Format("%s", horde[i].GetClassName()) : "-", crossedAt[i] >= 0 ? String.Format("crossed +%d", crossedAt[i] - shotAt) : "stayed");
 			Check("throughTheOpenDoorCounted", crossedShut == 0, String.Format("%d crossed while open, %d while shut; the door opened %d times, last shut at +%d;%s; %s", crossedOpen, crossedShut, doorOpens, doorShutAt - shotAt, s, HordeState()));
 			Check("thirdStretchStillAsleep", AwakeIn(3) == 0, HordeState());
 		}
@@ -746,6 +778,12 @@ class AfterTest : EventHandler
 	{
 		if (At())
 		{
+			mo.GiveInventory("RedSkull", 1);         // the Doom door in front of the mouth NOW opened first (as MODE=2)
+			Pose(mo, 0, 2050, 90);
+			PressUse(mo);
+		}
+		if (End(100))
+		{
 			mo.player.cheats &= ~CF_NOTARGET;
 			FlagUp(mo);
 			Pose(mo, 0, 2000 + AY, 270);
@@ -753,7 +791,7 @@ class AfterTest : EventHandler
 			for (int k = 0; k < 4; k++) { let a = Put(kinds[k] ? "DoomImp" : "Demon", -96 + 64 * k, 1700 + AY, 90); Wake(a, mo); chasers.Push(a); }
 		}
 		if (End(20)) Through(mo, 0, 2000 + AY, 90);
-		if (End(60)) { Keys(); Check("playerAfterToNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Pose(mo, -120, 1824, 180); }
+		if (End(60)) { Keys(); Check("playerAfterToNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Pose(mo, -300, 1650, 90); }   // out of sight through the mouth
 		if (End(250)) { Info("NOW: " .. Count()); Through(mo, -320, 1824, 180); }
 		if (End(40)) { Keys(); Check("playerNowToThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Pose(mo, -200, 1824 + OFF, 0); }
 		if (End(350))
@@ -814,12 +852,12 @@ class AfterTest : EventHandler
 			Pose(mo, 0, 1000, 90);
 			Info(String.Format("the middle at t=%d: %s", level.maptime, Where(mo)));
 		}
-		static const string shot[] = { "NOW", "THEN", "AFTER", "AFTER textured" };
+		static const string shotName[] = { "NOW", "THEN", "AFTER", "AFTER textured" };
 		static const int shotTime[] = { 0, 1, 3, 3 };
 		for (int k = 0; k < 4; k++)
 		{
 			double y = shotTime[k] == 1 ? OFF : shotTime[k] == 3 ? AY : 0;
-			if (tic == 140 + 70 * k) { Pose(mo, 0, 1000 + y, 90); Info(String.Format("shot %d (at about %d): %s, standing %s; %s", k, 165 + 70 * k, shot[k], Where(mo), Counts())); }
+			if (tic == 140 + 70 * k) { Pose(mo, 0, 1000 + y, 90); Info(String.Format("shot %d (at about %d): %s, standing %s; %s", k, 165 + 70 * k, shotName[k], Where(mo), Counts())); }
 			if (tic == 160 + 70 * k) Check(String.Format("shot%dOnly%s", k, TN(shotTime[k])), Only(shotTime[k]), Counts());
 		}
 		// a saved game (the cfg saves at about 450 with the player AFTER, the script puts him NOW at 460, the cfg loads

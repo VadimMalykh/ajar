@@ -30,12 +30,14 @@ NOW's coordinates (THEN y + 4096, AFTER y - 4096); a corridor 256 wide
         (x 384..400, y 1760..1888), held open THEN ("The cables hold it
         open.", MAP25's D9); AFTER a frame (107, AFTER alone) in its east wall
         (y 1792..1856) with a cover in front of it (x 608..640), Doom's stone,
-        F1's tag: up 104 while F1 is open THEN, down while F1 is shut.
+        F1's tag: its ceiling down on its floor while F1 is open THEN (the
+        frame covered, as MAP25's brass frame), up while F1 is shut.
 F1 and F2 are worked THEN by USE and by a target each; F3 has a closer (MAP25's
 D1: a Doom door THEN, never open for the leak); F4 is held. At the start F1,
-F2 open, F3 shut, F4 open. Regions NOW: S1 1, S2 2, S3 3, R 4, M 5 (the
-source), B 6. Every fire door has a leaf AFTER (Times.fire_door), moved by
-the leak as NOW's.
+F2 open, F3 shut, F4 open. Regions NOW: S1 1, S2 2, S3 3, R 4, M 5, B 6;
+M and S1 (open onto it, no door between) are the sources. Every fire door
+has a leaf AFTER (Times.fire_door), moved as NOW's by THEN's cause but
+joining no regions: AFTER has no leak.
 AFTER: twelve monsters in the three stretches, four each, facing south (the
 horde of point 5). The player, the clocked door, RED, a shotgun and the red
 key start NOW in M. The checks are src/zscript/aftertest.zs (MODE=1..10
@@ -142,8 +144,8 @@ t.room((400, 1696, 608, 1952), **ROOM, **per(B, ROOM_DOOM, ROOM_D, "room"))
 t.room((608, 1696, 640, 1792), **ROOM, **per(B, ROOM_DOOM, ROOM_D, "room"))
 t.room((608, 1856, 640, 1952), **ROOM, **per(B, ROOM_DOOM, ROOM_D, "room"))
 t.room(COVER, **ROOM, **per(B, ROOM_DOOM, ROOM_D, "room"), only=(NOW, THEN))
-t.after.room(COVER, **dict(ROOM, **ROOM_D, side="ROCK3"), light=AFTER_LIGHT["room"], id=TAG[1],
-             raw=heights(floors=(0, 104)))                                          # (built at setting 0: shut)
+t.after.room(COVER, **dict(ROOM, **dict(ROOM_D, wall="ROCK3")), light=AFTER_LIGHT["room"], id=TAG[1],
+             raw=heights(ceils=(CEIL, 0)))      # (built at setting 0, F1 shut: clear; open, its ceiling down on its floor, as MAP25's)
 t.fire_door((384, 1888), (384, 1760), (1, 0), F[4], TAG[4], high=OPEN, held=(HELD_T, ajarthen.HELD_CABLES),
             at=(352, 1824))
 t.frame((640, 1856), (640, 1792), (1, 0), 107, only=AFTER)
@@ -165,7 +167,7 @@ for spots in HORDE.values():
 
 # --- the regions, and limbo -----------------------------------------------------------------------
 for n, (x, y) in {S1: (0, 1312), S2: (0, 784), S3: (0, 256), R: (336, 784), M: (0, 1824), B: (504, 1824)}.items():
-    t.region(n, x, y, source=n == M)
+    t.region(n, x, y, source=n in (M, S1))       # S1 opens onto M without a door: a source as M
 t.limbo((1024, 0, 1536, 512), **dict(CORRIDOR, ceil=128))
 
 # --- the times' ids: frames 101 / 121 / 161, 105 / 125, 107 (AFTER alone); RED's far side 201 / 221 / 261; the
