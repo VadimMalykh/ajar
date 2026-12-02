@@ -32487,3 +32487,14 @@ print "MAP26's look: j1 1, alcoves 1, blue 1, far 1; 10 places dressed", and `di
 shows no difference (7 files). So the game's build is the look 1 build the board's worker tested (MODE=1: 52 checks,
 0 failed, levelExited; mapcheck, thingcheck, itemcheck as the plain level's). Not run again on the game's build: any
 smoke test. Not played by hand.
+
+## The secret way out is MAP27's (2026-12-02, Vadim)
+
+Claude (Fable) asked, with MAP26's second version: the outline has the secret way out to MAP34 from "MAP26 or
+MAP27" as a door found hanging that the player has yet to hang, which needs goes (copies of the player), and MAP26
+is space only; the proposal was to build it with MAP27, where time comes back, and not as a sealed room of goes
+inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
+
+So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
+way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
+reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
