@@ -1092,9 +1092,18 @@ class Level:
                 a, v = budget.AMMO[kind]
                 have += budget.DMG[a] * v
                 i += 1
-            items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
+            own = region in OWN_HEALTH                      # (U3, U4: health by its tenants, the fill in its offices)
+            heal = sum(budget.HP[k] for k in kinds) if own else hp
+            items += [2012] * max(1, heal // 500) + [2011] * (heal // 400)
+            where = boxes
+            if own:
+                where = _O(region)
+                rest = [p for p in rest if any(b[0] < p[0] < b[2] and b[1] < p[1] < b[3] for b in where)]
+                if OWN_HEALTH[region] and 2011 in items:    # (U3's first stimpack where it was, in the gallery)
+                    items.remove(2011)
+                    put(region, *OWN_HEALTH[region], 2011)
             if len(items) > len(rest) and taken:            # (E1: the red skull's ambush asks for more)
-                rest += more_spots(boxes, len(items) - len(rest), avoid, placed + [w[:3] for w in taken], rest)
+                rest += more_spots(where, len(items) - len(rest), avoid, placed + [w[:3] for w in taken], rest)
             assert len(items) <= len(rest), (region, len(items), len(rest))
             for kind, (x, y) in zip(items, rest):
                 put(region, x, y, kind)
@@ -1281,27 +1290,28 @@ TENANTS = {
 # so that the blue card's and the yellow card's keep their difficulty (PLAN.md, "MAP25: the red skull's ambush,
 # bigger"). Each a tenant of the region it stands in (its budget, its turn in tenants()). The yellow card's, 16 where
 # there were 4 (a multiple of four: the red skull's and the machine hall's thinning as before), all with their skill:
-# since 2026-12-02 from three sides at once, in ranks of two abreast across U3's and U4's gallery (x -128 and -64)
-# and in U3's office, at 0, 3 and 6 s: the south rank between the player and the way home, hitscan from the north,
-# the office not cover; the demons in its "corners", since its west half does not hold them besides the spectres
-# (PLAN.md, "MAP25: the yellow card's ambush, three sides at once"; it was a pincer in files, 12, from 2026-12-01)
+# since 2026-12-02 from three sides at once, at 0, 3 and 6 s: hell knights abreast on the way home and the baron
+# behind them, demons and spectres in file from the north and hell knights abreast after them, spectres and then
+# chaingunners in U3's office (its "corners": its west half does not hold them besides the spectres). Nobody in the
+# gallery's line shoots another's back or the other end: only hell knights and the baron throw along it (they do not
+# hurt each other), the north presses with teeth, hitscan is in the office only (PLAN.md, "MAP25: the yellow card's
+# ambush, three sides at once"; it was a pincer in files, 12, from 2026-12-01)
 AMBUSH_KEY = 67
 FILE = "file"
 U3_SOUTH = (FILE, P.U3, ((-128, -2336), (-64, -2336)))         # U3's gallery, the way home, just south of the office
 U3_END = (FILE, P.U3, ((-96, -2416),))                          # ... behind them, at its south end
-U4_DUC = (FILE, P.U4, ((-128, -1936), (-64, -1936)))            # U4's gallery just past DUc: the first rank
-U4_SECOND = (FILE, P.U4, ((-128, -1856), (-64, -1856)))         # ... the second
-U4_THIRD = (FILE, P.U4, ((-128, -1776), (-64, -1776)))          # ... the third
-U4_FAR = (FILE, P.U4, ((-128, -1680), (-64, -1680)))            # ... far north
+U4_DUC = (FILE, P.U4, ((-96, -1936), (-96, -1856)))             # U4's gallery past DUc, in file (twice: 0 s and 3 s)
+U4_BEHIND = (FILE, P.U4, ((-96, -1776), (-96, -1696)))          # ... behind them
+U4_ABREAST = (FILE, P.U4, ((-128, -1856), (-64, -1856)))        # ... two abreast, the last
 AMBUSHES = {"blue card": (P.W1, [(IMP, 4, 0, None, None), (SGT, 2, 0, None, None)]),
             "yellow card": (P.U3, [(HK, 1, 0, U3_SOUTH, 1), (HK, 1, 0, U3_SOUTH, 2),
-                                   (CG, 1, 0, U4_DUC, 1), (CG, 1, 0, U4_DUC, 2),
+                                   (PINK, 1, 0, U4_DUC, 1), (PINK, 1, 0, U4_DUC, 2),
                                    (SPEC, 1, 0, "west", 1), (SPEC, 1, 0, "west", 2),
-                                   (CG, 1, 3, U4_SECOND, 1), (CG, 1, 3, U4_SECOND, 3),
-                                   (SGT, 1, 3, U4_THIRD, 1), (SGT, 1, 3, U4_THIRD, 1),
-                                   (PINK, 1, 3, "corners", 1), (PINK, 1, 3, "corners", 2), (PINK, 1, 3, "corners", 3),
+                                   (PINK, 1, 3, U4_DUC, 1), (PINK, 1, 3, U4_DUC, 3),
+                                   (SPEC, 1, 3, U4_BEHIND, 1), (SPEC, 1, 3, U4_BEHIND, 1),
+                                   (CG, 1, 3, "corners", 1), (CG, 1, 3, "corners", 2), (CG, 1, 3, "corners", 3),
                                    (BARON, 1, 6, U3_END, 3),
-                                   (REV, 1, 6, U4_FAR, 1), (REV, 1, 6, U4_FAR, 3)]),
+                                   (HK, 1, 6, U4_ABREAST, 1), (HK, 1, 6, U4_ABREAST, 3)]),
             "red skull": (P.E1, [(HK, 2, 0, "ring", None), (IMP, 4, 0, "ring", None),
                                  (CG, 2, 2, "west", None), (PINK, 3, 2, "west", None),
                                  (REV, 2, 5, "corners", None), (CACO, 2, 5, "corners", None),
@@ -1321,6 +1331,12 @@ def stands_in(region, where):
     return where[1] if isinstance(where, tuple) else region
 RING = (96, 160)
 AMBUSH_CLEAR = 28                   # an item's radius (20) and 8
+# regions whose medikits and stimpacks follow their own tenants' hit points only (the ambushers count for ammunition
+# alone) and whose fill stands in their offices only, the gallery kept for the fight; a place: where its first
+# stimpack stands instead (U3's, in the gallery, as before). Since 2026-12-02 (PLAN.md, "MAP25: the yellow card's
+# ambush, three sides at once"): the first build of it had 22 supplies in U3, ten of them in the gallery at the hell
+# knights' feet
+OWN_HEALTH = {P.U3: (-96, -2226), P.U4: None}
 # supplies, by tier (the stretches' order): what fills a region's ammunition to RATIO times its tenants' hit points
 SUPPLY = {0: (2049, 2048, 2008), 1: (2049, 2048, 2046), 2: (2049, 2046, 17)}
 RATIO = 2.0
@@ -1346,24 +1362,14 @@ def spread(box, n, margin=64, step=64, avoid=()):
 def more_spots(boxes, n, avoid, things, have):
     """n more spots for supplies in the boxes (a region short of them: E1 with the red skull's ambush), on the 16s and
     48 in from the walls, clear (72) of `avoid`, AMBUSH_CLEAR more than each of `things` (x, y, radius: its tenants
-    and ambushers) and 40 off each of `have` and of each other; each the one furthest from all of these. When no
-    such spot is left, the rest 32 in from the walls, 40 off, then 32 off, then 24 (U3 with the yellow card's
-    ambush, since 2026-12-02; E1's are all as first said)."""
-    def cands(margin):
-        return [(x, y) for b in boxes for y in range(b[1] + margin, b[3] - margin + 1, 16)
-                for x in range(b[0] + margin, b[2] - margin + 1, 16)
-                if all(abs(x - a) > 72 or abs(y - c) > 72 for a, c in avoid)
-                and all(max(abs(x - a), abs(y - c)) >= r + AMBUSH_CLEAR for a, c, r in things)]
+    and ambushers) and 40 off each of `have` and of each other; each the one furthest from all of these."""
+    cand = [(x, y) for b in boxes for y in range(b[1] + 48, b[3] - 47, 16) for x in range(b[0] + 48, b[2] - 47, 16)
+            if all(abs(x - a) > 72 or abs(y - c) > 72 for a, c in avoid)
+            and all(max(abs(x - a), abs(y - c)) >= r + AMBUSH_CLEAR for a, c, r in things)]
     near = [(a, c) for a, c, r in things] + list(have)
-    out, cand = [], {48: cands(48)}
+    out = []
     for _ in range(n):
-        for margin, apart in ((48, 40), (32, 40), (32, 32), (32, 24)):
-            if margin not in cand:
-                cand[margin] = cands(margin)
-            ok = [p for p in cand[margin]
-                  if all(max(abs(p[0] - a), abs(p[1] - c)) >= apart for a, c in list(have) + out)]
-            if ok:
-                break
+        ok = [p for p in cand if all(max(abs(p[0] - a), abs(p[1] - c)) >= 40 for a, c in list(have) + out)]
         assert ok, (boxes, n, len(out))
         p = max(ok, key=lambda p: (min(max(abs(p[0] - a), abs(p[1] - c)) for a, c in near + out), p))
         out.append(p)
