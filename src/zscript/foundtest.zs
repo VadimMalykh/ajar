@@ -1,65 +1,85 @@
 // The found door lab's checks (map FOUND, tools/map_found.py; found.zs; PLAN.md,
-// "The found door lab (FOUND; built 2026-12-01)"). MAP=FOUND MODE=n
+// "The found door lab (FOUND; built 2026-12-01)" and "The found door: the way on
+// is a gate, its lever in the booth THEN (2026-12-02)"). MAP=FOUND MODE=n
 // tools/smoke.sh, n:
 //  1  views for screenshots (tools/smoke_FOUND_1.cfg shoots in the middle of each,
-//     about 55 + 80 n): A NOW with D found in F; the same after D is hung THEN
-//     (its old door in F NOW); F THEN with D; B with W; X with P.
-//  3  the walk, order one. Go 1: through D at F NOW into X, on P a long while (S
-//     open), out by X's time door. Go 2: waits until the earlier self has gone
-//     through D; takes D (R1's line), carries it through the clocked doorway (R3),
-//     hangs it in F THEN (R2's line; the old door in F NOW, rusted); back; through
-//     S while the earlier self stands on P; W opens (R4); out. W shut until the
-//     hang; no universe ended. The flicker (2026-12-02): as found, both looks are
-//     seen in go 1 and again at go 2's start, each with its glow and surround;
-//     carried, D is plain and never flickers; hung THEN, D stays plain and its
-//     old door NOW stays forty years old for over a cycle.
-//  4  order two. Go 1: takes D, carries it THEN, hangs it, comes back, walks through
-//     the old door in F NOW into X, stands on P, out. Go 2: the doors are put back;
-//     the earlier self does all of it again for real (the old door at the tic it
-//     came before); go 2 walks through S, W opens, out.
+//     about 55 + 80 n): A NOW with D found in F; F NOW with its old door after D
+//     is hung THEN; A THEN with D hung; X NOW (P, the seized lever, the window); at
+//     the seized lever NOW as one uses it (the lever and, through the window, the
+//     shut gate); B THEN towards the window; at the lever THEN as one uses it, the
+//     gate before the throw, moving, and open; at the seized lever NOW after the
+//     throw (the gate as the past left it: open); B NOW, the gate open.
+//  3  the walk, order one. Go 1: through D at F NOW into X, tries the seized lever,
+//     on P a long while (S open), out by X's time door. Go 2: waits until the earlier
+//     self has gone through D; takes D (R1's line), carries it through the clocked
+//     doorway (R3), hangs it in F THEN (R2's line; the old door in F NOW), goes
+//     through it into X THEN, throws the lever (THEN's gate moves, NOW's is open at
+//     once), comes back, tries USE at D THEN (it stays: R6's line), back NOW, finds
+//     the old door rusted, through S while the earlier self stands on P, through W,
+//     out. W shut while S is held and the lever not thrown; no universe ended. The
+//     flicker (2026-12-02): as found, both looks are seen in go 1 and again at go 2's
+//     start, each with its glow and surround; carried, D is plain and never flickers;
+//     hung THEN, D stays plain and its old door NOW stays forty years old.
+//  4  order two, three goes. Go 1: takes D, hangs it THEN, through it to the lever,
+//     throws it, out by X THEN's time door. Go 2: the doors are put back; the earlier
+//     self does it all again for real (the old door at the tic it came before, the
+//     throw at its tic); go 2 waits for the old door, goes through it onto P, stays,
+//     out. Go 3: through S held by go 2's self, through W opened by go 1's, out.
 //  5  the wall. Go 1 waits, then walks through D into X. Go 2 takes D first and
 //     carries it off: the universe ends (R5) at the tic the self passes F.
 //  6  alone: one body through D, on P (S opens), off it, runs back: S is shut before
-//     the body can be at it; with D hung THEN and nobody on P, B is never reached.
-//  7  unpaid: order one's go 1; go 2 through S to W without hanging D THEN: W stays
-//     shut and says R4's line once; nothing ends.
+//     the body can be at it. Then it hangs D THEN, goes through it to the lever and
+//     throws it (W open at once NOW, moving THEN), throws it again (W shut again),
+//     and again (open); USE at D THEN: it stays; back NOW to S: B is never reached.
+//     Go 2 begins with the doors and the lever put back; so does the plate that forgets.
+//  7  the lever not thrown: order one's go 1; go 2 through S, held, to W: W is shut and
+//     holds the body back; nothing ends.
 //  8  the wall THEN: go 1 hangs D THEN and walks THEN through it into X THEN; go 2
 //     takes D NOW first (the self's taking is mimed): the universe ends when the
 //     self walks through the empty F THEN.
-// On foot (8 a tic, running 16 where said); every take and hang by a real USE (the
-// engine's CheckUse). THEN is NOW + (0, 4096). A 0..512 by 0..512; F (102, 122
+// On foot (8 a tic, running 16 where said); every take, hang and throw by a real USE
+// (the engine's CheckUse). THEN is NOW + (0, 4096). A 0..512 by 0..512; F (102, 122
 // THEN) in A's west wall at y 384..448; the clocked doorway (101, 121) in its east
-// wall at y 192..256; S x 224..288 at y 512..528; B y 528..1040, W at y 1040..1056;
-// X 768..1152 by 0..448, its mouth (D's far side) in its west wall at y 192..256,
-// P at (1096, 224), its time door in its north wall at x 928..992; the box west of A
-// (its door at x -208, y 224..288).
+// wall at y 192..256; S x 224..288 at y 512..528; B y 528..1040, W (the gate, cause 33,
+// sector tag 622) in its west wall at x -16..0, y 768..896, straight across from the
+// window, the way on behind it west, north and east (x -144..-16, then y 1056..1184)
+// to the exit; X 528..784 by 528..1040, its mouth (D's far side) in its south wall at
+// x 624..688, P at (600, 900), the window in the wall x 512..528 at y 768..896, the
+// lever right beside it on X's face, y 704..768 (stand at (568, 784), facing 211, the
+// lever's north end; NOW the seized lever, thing 6033), X's time door at the north
+// end of its east wall, y 960..1024; time door 3 in B's west wall at y 592..656; the
+// box west of A (its door at x -208, y 224..288).
 
 class FoundTest : EventHandler
 {
 	const OFF = 4096;
 	const FOOT = 8;
 	const RUN = 16;
+	const CAUSE = 33;           // the gate's cause, and its seized lever's thing NOW
+	const SEIZED = 6033;
 	int tic, checks, fails;
 	AjarTimeHandler th;
 	AjarThenHandler tn;
 	AjarHandler h;
 	AjarFoundDoor fd;
 	AjarShutter s;
-	AjarFoundWay w;
 	AjarPlate p;
+	AjarThenCause wc;
 	int hold;
 	double holdA;
 	int legKey, legNow, legAt;
 	int pdxSeen, pdxAt;
-	bool summed, said2, wasOut;
+	bool summed, said2, wasOut, leaving;
+	int outLeg;
 	// what was seen along the way
-	int inX1, onP1, takeOt, hangOt, oldAt1, offAt, shutAt, maxY, waysAt;
-	bool shutBefore, carriedNow, carriedThen, noWall, anewDone;
+	int inX1, onP1, onP2, takeOt, hangOt, throwOt, oldAt1, offAt, shutAt, maxY, startOt;
+	bool shutBefore, carriedNow, carriedThen, noWall, anewDone, wShutSeen;
 	// the flicker (found.zs, R1): per go, the looks seen while D hangs as found; while carried, the tics and those not
 	// plain; while it hangs THEN with its old door NOW, the tics and those not steady
 	int lkGo, lkOld, lkPlain, lkBad, lkFlips, lkLast, carriedTics, carriedBad, steadyTics, steadyBad;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
+	string Stay() { return "It will hang here for forty years.\nYou have already found it."; }      // R6's line
 
 	void Check(string what, bool ok, string info = "")
 	{
@@ -71,8 +91,33 @@ class FoundTest : EventHandler
 	void Sum() { if (summed) return; summed = true; Info(String.Format("checks %d, failed %d", checks, fails)); }
 
 	double FZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.floorplane.ZAtPoint(s.centerspot); }
+	double CZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.ceilingplane.ZAtPoint(s.centerspot); }
 	bool InThen(Actor a) { return a && tn && tn.when && tn.when.InThen(a.pos.xy); }
-	bool InX(Actor a) { return a && a.pos.x > 680; }
+	// in X (or its mouth's recess, or its time door's), at either time
+	bool InX(Actor a) { return a && a.pos.x > 520 && a.pos.y - (InThen(a) ? OFF : 0) > 456; }
+
+	// the gate W: how open (its ceiling over its floor), NOW or THEN
+	const USEANG = 211;         // the way one faces to use the lever from its stand (568, 784): the gate in the same look
+	double GateH(bool atThen) { double y = 832 + (atThen ? OFF : 0); return CZ(-8, y) - FZ(-8, y); }
+	bool GateOpen(bool atThen) { return GateH(atThen) >= 127; }
+	bool GateShut(bool atThen) { return GateH(atThen) <= 1; }
+	string GateState() { return String.Format("cause %d, W NOW %d THEN %d", wc ? wc.setting : -1, GateH(false), GateH(true)); }
+	// the seized lever NOW: the picture its line shows
+	string SeizedTex()
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 130 && l.args[0] == SEIZED && l.sidedef[0]) return TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+		}
+		return "none";
+	}
+	int SeizedUses()
+	{
+		let it = level.CreateActorIterator(SEIZED, "AjarThenSeized");
+		let a = AjarThenSeized(it.Next());
+		return a ? a.uses : -1;
+	}
 
 	void Go(Actor mo, double x, double y, double ang)
 	{
@@ -220,6 +265,14 @@ class FoundTest : EventHandler
 		for (int e = 0; e < lg.tic.Size(); e++) if (th.dDoor[lg.door[e]] == D() && lg.car[e] && lg.fFrm[e] == FNow()) return lg.tic[e];
 		return -1;
 	}
+	// go i's (from 0) first throw of the gate's lever (-1: none)
+	int LoggedThrow(int i)
+	{
+		if (i >= th.logs.Size()) return -1;
+		AjarGoLog lg = th.logs[i];
+		for (int e = 0; e < lg.cTic.Size(); e++) if (lg.cTid[e] == CAUSE) return lg.cTic[e];
+		return -1;
+	}
 
 	override void WorldUnloaded(WorldEvent e)
 	{
@@ -242,7 +295,7 @@ class FoundTest : EventHandler
 		if (!mo || !th || !tn || !h) return;
 		if (!fd) fd = AjarFoundDoor.Of(0);
 		if (!fd || !fd.Know()) return;
-		if (!w) w = fd.Way();
+		if (!wc) wc = tn.FindCause(CAUSE);
 		if (!s)
 		{
 			let it = ThinkerIterator.Create("AjarShutter");
@@ -251,50 +304,82 @@ class FoundTest : EventHandler
 			let pi = ThinkerIterator.Create("AjarPlate");
 			p = AjarPlate(pi.Next());
 		}
+		if (!wc || !s || !p) return;
 		int t = tic++;
 		if (!th.paradox) mo.player.cheats |= CF_GODMODE;
 		if (t % 35 == 0)
-			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) %s go=%d ot=%d at=%d selves=%d D=%s old=%d kept=%d S=%.2f W=%.2f P=%d carried=%s paradox=%d health=%d",
+			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) %s go=%d ot=%d at=%d selves=%d D=%s old=%d kept=%d S=%.2f %s P=%d carried=%s paradox=%d health=%d",
 				t, mo.pos.x, mo.pos.y, mo.pos.z, InThen(mo) ? "THEN" : "NOW", GoNum(), th.ot, th.at, th.GhostsHere(),
 				D().frame ? String.Format("in %d", D().frame.args[0]) : D().carried ? "carried" : "leaning", OldCount(), fd.Kept(),
-				s ? s.Opened() : -1, w ? w.Opened() : -1, p && p.pressed, h.carried ? h.carried.Label() : "-", th.paradoxes, mo.health);
+				s.Opened(), GateState(), p.pressed, h.carried ? h.carried.Label() : "-", th.paradoxes, mo.health);
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d", t, th.ot, th.takes.Size(), th.paradoxCopy)); }
-		if (!InThen(mo)) maxY = max(maxY, int(mo.pos.y));        // (NOW: how far north the player has come)
+		if (!InThen(mo) && mo.pos.x < 512) maxY = max(maxY, int(mo.pos.y));        // (NOW, west of X: how far north into B or past W)
 		LookWatch();
 		if (mode == 1) Views(mo, t);
 		else if (mode == 3) Walk3(mo, t);
 		else if (mode == 4) OrderTwo(mo, t);
 		else if (mode == 5) Wall(mo, t);
 		else if (mode == 6) Alone(mo, t);
-		else if (mode == 7) Unpaid(mo, t);
+		else if (mode == 7) NotThrown(mo, t);
 		else if (mode == 8) WallThen(mo, t);
 	}
 
 	// --- legs used by several modes ------------------------------------------------------------------
-	// through F (D or its old door) into X; true once there
-	bool IntoX(Actor mo) { if (InX(mo)) { Stand(mo); return true; } To(mo, (-60, 416)); return false; }
-	// out of X by D's mouth into A (by F); true once there
-	bool OutOfX(Actor mo, double speed = FOOT) { if (!InX(mo)) return true; To(mo, (690, 224), speed); return false; }
+	// out through W (open) by the way behind it: west, north, east, and north into the lab's exit
+	void OutByW(Actor mo)
+	{
+		Vector2 q = (256, 1300);
+		if (outLeg == 0) q = (-80, 832);
+		else if (outLeg == 1) q = (-80, 1120);
+		else if (outLeg == 2) q = (256, 1120);
+		if (To(mo, q) && outLeg < 3) outLeg++;
+	}
+	// through F (D or its old door) into X, at the player's time; true once there
+	bool IntoX(Actor mo) { if (InX(mo)) { Stand(mo); return true; } To(mo, (-60, 416 + (InThen(mo) ? OFF : 0))); return false; }
+	// out of X by D's mouth into A (by F), at the player's time; true once there
+	bool OutOfX(Actor mo, double speed = FOOT) { if (!InX(mo)) { Stand(mo); return true; } To(mo, (656, 500 + (InThen(mo) ? OFF : 0)), speed); return false; }
 	// through the clocked doorway, NOW to THEN or THEN to NOW
 	bool ToThen(Actor mo) { if (InThen(mo)) { Stand(mo); return true; } To(mo, (600, 224)); return false; }
 	bool ToNow(Actor mo) { if (!InThen(mo)) { Stand(mo); return true; } To(mo, (600, OFF + 224)); return false; }
+	// X's time door (4 NOW, 5 THEN): to before it, then into it
+	void OutByXDoor(Actor mo, int n, int key, bool atThen)
+	{
+		double dy = atThen ? OFF : 0;
+		Leg2(mo, n, key, (740, dy + 992));
+		if (Leg(n + 1, key)) To(mo, (840, dy + 992));
+	}
 
 	// go 1 of order one (MODE 3, 5, 7): through D into X, on P until `till`, out by X's time door. `wait`: it
-	// stands at the start until then.
-	void OrderOneGo1(PlayerPawn mo, int key, int wait, int till)
+	// stands at the start until then. `seized`: on the way to P it tries the seized lever NOW.
+	void OrderOneGo1(PlayerPawn mo, int key, int wait, int till, bool seized = false)
 	{
 		int o = th.ot;
 		if (Leg(0, key) && o >= wait && To(mo, (40, 416))) Next();
 		if (Leg(1, key) && IntoX(mo)) { inX1 = o; Info(String.Format("go 1 into X at ot %d", o)); Next(); }
-		if (Leg(2, key) && To(mo, (1096, 224))) { onP1 = o; Next(); }
-		if (Leg(3, key) && Since() == 15)
+		if (Leg(2, key) && (!seized || To(mo, (568, 784))))
+		{
+			if (seized)
+			{
+				mo.angle = USEANG;
+				PressUse(mo);
+			}
+			Next();
+		}
+		if (Leg(3, key) && (!seized || Since() == 2))
+		{
+			if (seized)
+				Check("seizedLeverNow", Said() == "Seized with rust. It has not moved in years." && SeizedUses() == 1 && SeizedTex() == "AJ34RU"
+					&& !wc.setting && GateShut(false), String.Format("said \"%s\", %s, the lever %s", Said(), GateState(), SeizedTex()));
+			Next();
+		}
+		if (Leg(4, key) && To(mo, (600, 900))) { onP1 = o; Next(); }
+		if (Leg(5, key) && Since() == 15)
 		{
 			Check("go1OnPHoldsS", p.pressed && s.IsOpen() && !th.paradox, String.Format("ot %d S %.2f", o, s.Opened()));
 			Next();
 		}
-		if (Leg(4, key) && o >= till) Next();
-		Leg2(mo, 5, key, (960, 400));
-		if (Leg(6, key)) To(mo, (960, 540));       // into X's time door: the box, a new go
+		if (Leg(6, key) && o >= till) Next();
+		OutByXDoor(mo, 7, key, false);      // into X's time door: the box, a new go
 	}
 
 	// a later go out of the box into A (by time door 1), when `ready`
@@ -312,10 +397,11 @@ class FoundTest : EventHandler
 		if (g == 1)
 		{
 			if (o == 3)
-				Check("begun", th.goes && th.fight == 1 && Nailed() && AsFound() && !FThen().door && !OldCount() && s.IsShut() && w.IsShut()
-					&& !fd.Kept() && th.pdxClock, String.Format("D %d asFound %d look %d", D().frame ? D().frame.args[0] : 0, fd.asFound, LookOf(D(), false)));
+				Check("begun", th.goes && th.fight == 1 && Nailed() && AsFound() && !FThen().door && !OldCount() && s.IsShut() && GateShut(false)
+					&& GateShut(true) && !wc.setting && SeizedTex() == "AJ34RU" && !fd.Kept() && th.pdxClock,
+					String.Format("D %d asFound %d look %d; %s", D().frame ? D().frame.args[0] : 0, fd.asFound, LookOf(D(), false), GateState()));
 			if (o == 140) Check("foundFlickers", AsFound() && Flickered(), LookState());
-			OrderOneGo1(mo, key, 0, 600);
+			OrderOneGo1(mo, key, 0, 1000, true);
 		}
 		if (g == 2)
 		{
@@ -323,15 +409,18 @@ class FoundTest : EventHandler
 			if (o == 2)
 			{
 				Check("doorsAsFoundAtGo2", D().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && th.at == 1 && th.GhostsHere() == 1
-					&& s.IsShut() && w.IsShut() && !h.carried);
+					&& s.IsShut() && GateShut(false) && !wc.setting && !h.carried);
 				shutBefore = true;
 			}
 			if (o == 4) Check("foundLookAgain", AsFound());
 			if (o == 50) Check("foundFlickersAgainAtGo2", AsFound() && lkOld > 0 && lkPlain > 0 && !lkBad, LookState());
 			if (o == inX1 + 2) Check("selfThroughDNoWall", e && InX(e) && !th.paradox && !fd.walls, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
-			if (shutBefore && !fd.Kept() && !w.IsShut()) shutBefore = false;
+			// the way on stays shut while S is held and the lever not thrown
+			if (o == onP1 + 20)
+				Check("wShutWhileSHeldLeverNot", s.IsOpen() && p.pressed && e && InX(e) && !wc.setting && GateShut(false) && GateShut(true), GateState());
+			if (shutBefore && !wc.setting && !GateShut(false)) shutBefore = false;
 			OutOfBox(mo, key, 0, e && InX(e));
-			Leg2(mo, 1, key, (40, 416));
+			if (Leg(1, key) && To(mo, (40, 416))) { startOt = o; Next(); }
 			if (Leg(2, key))
 			{
 				mo.angle = 180;
@@ -350,7 +439,6 @@ class FoundTest : EventHandler
 			Leg2(mo, 6, key, (40, OFF + 416));
 			if (Leg(7, key))
 			{
-				Check("wShutUntilTheHang", shutBefore && w.IsShut() && !fd.Kept());
 				Check("carriedPlainNoFlicker", carriedTics > 30 && !carriedBad && h.carried == D(), String.Format("carried %d tics, %d not plain", carriedTics, carriedBad));
 				mo.angle = 180;
 				PressUse(mo);
@@ -364,46 +452,82 @@ class FoundTest : EventHandler
 					&& Said() == "Forty years on it still hangs there: the door you found.", String.Format("said \"%s\"", Said()));
 				Next();
 			}
-			Leg2(mo, 9, key, (440, OFF + 224));
-			if (Leg(10, key) && ToNow(mo)) Next();
-			Leg2(mo, 11, key, (40, 416));
-			if (Leg(12, key))
+			// through D THEN into X THEN, to the lever
+			if (Leg(9, key) && IntoX(mo)) { Check("intoXThenByD", InThen(mo) && InX(mo) && D().frame == FThen() && !th.paradox); Next(); }
+			Leg2(mo, 10, key, (568, OFF + 784));
+			if (Leg(11, key))
+			{
+				Check("wShutUntilTheThrow", shutBefore && GateShut(false) && GateShut(true) && !wc.setting, GateState());
+				mo.angle = USEANG;
+				PressUse(mo);
+				throwOt = o;
+				Next();
+			}
+			if (Leg(12, key) && Since() == 2)
+			{
+				double hT = GateH(true);
+				Check("leverThrownNowOpenAtOnceThenMoving", wc.setting == 1 && GateOpen(false) && hT > 0 && hT < 64 && SeizedTex() == "AJ34RUN"
+					&& Said().IndexOf(String.Format("The lever is thrown at %d:%02d of this go.", throwOt / 35 / 60, throwOt / 35 % 60)) == 0,
+					String.Format("%s; said \"%s\"; the seized lever %s", GateState(), Said(), SeizedTex()));
+				Next();
+			}
+			if (Leg(13, key) && Since() == 70)      // watching it through the window
+			{
+				Check("gateThenOpenAfterItsTravel", GateOpen(true) && GateOpen(false), GateState());
+				Next();
+			}
+			// back out by D THEN; USE at it: it stays
+			if (Leg(14, key) && OutOfX(mo)) { Check("outOfXThenByD", InThen(mo) && !InX(mo) && mo.pos.x < 100); Next(); }
+			Leg2(mo, 15, key, (40, OFF + 416));
+			if (Leg(16, key)) { mo.angle = 180; PressUse(mo); Next(); }
+			if (Leg(17, key) && Since() == 2)
+			{
+				Check("r6FoundDoorStaysThen", HungThen() && !h.carried && fd.staysSays == 1 && Said() == Stay(), String.Format("said \"%s\"", Said()));
+				Next();
+			}
+			Leg2(mo, 18, key, (440, OFF + 224));
+			if (Leg(19, key) && ToNow(mo)) Next();
+			Leg2(mo, 20, key, (40, 416));
+			if (Leg(21, key))
 			{
 				mo.angle = 180;
 				PressUse(mo);
 				Next();
 			}
-			if (Leg(13, key) && Since() == 2)
+			if (Leg(22, key) && Since() == 2)
 			{
-				Check("r2OldDoorRusted", Said() == "Rusted to its frame." && !h.carried && fd.OldNow() && D().frame == FThen(), String.Format("said \"%s\"", Said()));
+				Check("r2OldDoorRusted", Said() == "Rusted to its frame." && !h.carried && fd.OldNow() && D().frame == FThen() && LookOf(FNow().door, true) == 1,
+					String.Format("said \"%s\"", Said()));
 				Next();
 			}
-			Leg2(mo, 14, key, (256, 470));
-			if (Leg(15, key))
+			Leg2(mo, 23, key, (256, 470));
+			if (Leg(24, key))
 			{
 				Check("sHeldByTheEarlierSelf", s.IsOpen() && p.pressed && e && InX(e) && !p.On(mo), String.Format("ot %d", o));
+				Info(String.Format("go 2 at S at ot %d: %d tics from its start (out of the box at ot 4), %d from the self's going through D; the self on P from ot %d to 1000",
+					o, o - 4, o - inX1, onP1));
 				Next();
 			}
-			Leg2(mo, 16, key, (256, 700));
-			Leg2(mo, 17, key, (256, 990));
-			if (Leg(18, key) && Since() == 20)
+			Leg2(mo, 25, key, (256, 700));
+			Leg2(mo, 26, key, (40, 832));
+			if (Leg(27, key) && Since() == 5)
 			{
-				Check("r4WayOpensWhenKept", w.IsOpen() && fd.Kept() && !fd.waySays && !th.paradox && !fd.walls, String.Format("W %.2f", w.Opened()));
+				Check("wayOpenByTheLever", GateOpen(false) && wc.setting == 1 && fd.Kept() && !th.paradox && !fd.walls, GateState());
 				Check("hungThenSteady", steadyTics >= AjarFoundDoor.CYCLE && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
 				Next();
 			}
-			if (Leg(19, key)) To(mo, (256, 1400));
+			if (Leg(28, key)) leaving = true;
 		}
-		if (!th.goes && t > 50 && !said2 && mo.pos.y > 1090)
+		if (leaving) OutByW(mo);
+		if (!th.goes && t > 50 && !said2 && mo.pos.x < -20)
 		{
 			said2 = true;
-			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && fd.WayOpen(w) && !th.paradox && GoNum() == 0 && !fd.walls);
+			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && wc.setting == 1 && GateOpen(false) && !th.paradox && GoNum() == 0 && !fd.walls);
 		}
-		if (said2) mo.vel.xy = (0, 8);
 	}
 
 	// ======================================================================================
-	// MODE 4: order two
+	// MODE 4: order two, three goes
 	void OrderTwo(PlayerPawn mo, int t)
 	{
 		int g = GoNum(), o = th.ot, key = g;
@@ -426,28 +550,26 @@ class FoundTest : EventHandler
 				Check("go1HungThen", HungThen() && fd.hungSays == 1 && oldAt1 >= 0 && abs(oldAt1 - LoggedHang(0)) <= 1, String.Format("old door at ot %d, logged %d", oldAt1, LoggedHang(0)));
 				Next();
 			}
-			Leg2(mo, 8, key, (440, OFF + 224));
-			if (Leg(9, key) && ToNow(mo)) Next();
-			Leg2(mo, 10, key, (40, 416));
-			if (Leg(11, key) && IntoX(mo))
+			if (Leg(8, key) && IntoX(mo)) { inX1 = o; Next(); }
+			Leg2(mo, 9, key, (568, OFF + 784));
+			if (Leg(10, key)) { mo.angle = USEANG; PressUse(mo); throwOt = o; Next(); }
+			if (Leg(11, key) && Since() == 2)
 			{
-				inX1 = o;
-				Check("go1ThroughTheOldDoor", fd.OldNow() && InX(mo) && !InThen(mo), String.Format("ot %d", o));
+				Check("go1ThrowsTheLever", wc.setting == 1 && GateOpen(false) && InThen(mo), GateState());
 				Next();
 			}
-			if (Leg(12, key) && To(mo, (1096, 224))) { onP1 = o; Next(); }
-			if (Leg(13, key) && o >= 900) Next();
-			Leg2(mo, 14, key, (960, 400));
-			if (Leg(15, key)) To(mo, (960, 540));
+			if (Leg(12, key) && Since() == 70) Next();
+			OutByXDoor(mo, 13, key, true);       // X THEN's time door: go 2
 		}
 		if (g == 2)
 		{
 			AjarGhost e = Self(0);
-			int di = DoorIndex(), take = LoggedTake(0), hang = LoggedHang(0);
+			int di = DoorIndex(), take = LoggedTake(0), hang = LoggedHang(0), thr = LoggedThrow(0);
 			if (o == 2)
 			{
-				Check("doorsPutBack", D().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && fd.oldAt < 0 && th.GhostsHere() == 1
-					&& take > 0 && hang > take, String.Format("logged take %d hang %d", take, hang));
+				Check("doorsAndLeverPutBack", D().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && fd.oldAt < 0 && th.GhostsHere() == 1
+					&& !wc.setting && GateShut(false) && GateShut(true) && take > 0 && hang > take && thr > hang,
+					String.Format("logged take %d hang %d throw %d; %s", take, hang, thr, GateState()));
 				noWall = true;
 			}
 			if (e && di >= 0 && th.dHold[di] == 0 && D().carried)
@@ -465,29 +587,50 @@ class FoundTest : EventHandler
 				Check("selfHangsDThenAtItsTic", HungThen() && fd.oldAt == hang && carriedNow && carriedThen && e && InThen(e) && fd.hungSays == 1,
 					String.Format("old door at ot %d, logged %d, in go 1 seen at %d", fd.oldAt, hang, oldAt1));
 			if (th.paradox || fd.walls) noWall = false;
-			if (o == inX1 + 2) Check("selfThroughTheOldDoorNoWall", e && InX(e) && fd.OldNow() && noWall, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
-			OutOfBox(mo, key, 0, o >= onP1 + 10);
+			if (o == inX1 + 2) Check("selfThroughDThenNoWall", e && InX(e) && InThen(e) && noWall, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
+			if (o == thr - 1) Check("notYetThrown", !wc.setting && GateShut(false), GateState());
+			if (o == thr + 2) Check("selfThrowsAtItsTic", wc.setting == 1 && GateOpen(false) && th.pdxDone == 1 && !th.pdxMimes, GateState());
+			// go 2: waits for the old door NOW, goes through it onto P
+			OutOfBox(mo, key, 0, fd.OldNow());
+			Leg2(mo, 1, key, (40, 416));
+			if (Leg(2, key) && IntoX(mo))
+			{
+				Check("go2ThroughTheOldDoor", fd.OldNow() && InX(mo) && !InThen(mo) && noWall, String.Format("ot %d", o));
+				Next();
+			}
+			if (Leg(3, key) && To(mo, (600, 900))) { onP2 = o; Next(); }
+			if (Leg(4, key) && Since() == 15) { Check("go2OnPHoldsS", p.pressed && s.IsOpen()); Next(); }
+			if (Leg(5, key) && o >= 700) Next();
+			OutByXDoor(mo, 6, key, false);       // go 3
+		}
+		if (g == 3)
+		{
+			AjarGhost e1 = Self(0), e2 = Self(1);
+			if (o == 2)
+				Check("go3TwoSelves", th.GhostsHere() == 2 && D().frame == FNow() && !wc.setting && GateShut(false) && LoggedThrow(0) > 0 && LoggedThrow(1) < 0);
+			if (th.paradox || fd.walls) noWall = false;
+			OutOfBox(mo, key, 0, o >= onP2 + 10 && wc.setting == 1);
 			Leg2(mo, 1, key, (256, 470));
 			if (Leg(2, key))
 			{
-				Check("sHeldBySelf", s.IsOpen() && p.pressed && e && InX(e), String.Format("ot %d", o));
+				Check("sHeldByGo2sSelf", s.IsOpen() && p.pressed && e2 && InX(e2) && !InThen(e2) && fd.OldNow() && noWall, String.Format("ot %d", o));
 				Next();
 			}
 			Leg2(mo, 3, key, (256, 700));
-			Leg2(mo, 4, key, (256, 990));
-			if (Leg(5, key) && Since() == 20)
+			Leg2(mo, 4, key, (40, 832));
+			if (Leg(5, key) && Since() == 5)
 			{
-				Check("r4WayOpens", w.IsOpen() && fd.Kept() && !th.paradox && !fd.walls && !fd.waySays, String.Format("W %.2f", w.Opened()));
+				Check("wayOpenByGo1sSelf", GateOpen(false) && wc.setting == 1 && fd.Kept() && !th.paradox && !fd.walls && th.pdxDone >= 1, GateState());
 				Next();
 			}
-			if (Leg(6, key)) To(mo, (256, 1400));
+			if (Leg(6, key)) leaving = true;
 		}
-		if (!th.goes && t > 50 && !said2 && mo.pos.y > 1090)
+		if (leaving) OutByW(mo);
+		if (!th.goes && t > 50 && !said2 && mo.pos.x < -20)
 		{
 			said2 = true;
-			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && fd.WayOpen(w) && !th.paradox);
+			Check("roomLeftByW", th.won.Find(1) < th.won.Size() && wc.setting == 1 && !th.paradox && !fd.walls);
 		}
-		if (said2) mo.vel.xy = (0, 8);
 	}
 
 	// ======================================================================================
@@ -503,7 +646,7 @@ class FoundTest : EventHandler
 				Check("r5SelfThroughAnEmptyFrameEndsIt", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && fd.walls == 1 && fd.wallGo == 1
 					&& abs(fd.wallAt - inX1) <= 1 && pdxAt == fd.wallAt + 1 && mo.health <= 0 && h.carried == D() && !FNow().door
 					&& th.paradoxWhy == "You changed the past, and your earlier self walked through a door\nthat was not there. This timeline cannot be."
-					&& th.paradoxAt.x > 680,
+					&& th.paradoxAt.x > 520,
 					String.Format("wall at ot %d (go 1 into X at %d), ended at %d, at (%d,%d)", fd.wallAt, inX1, pdxAt, th.paradoxAt.x, th.paradoxAt.y));
 				Sum();
 			}
@@ -533,10 +676,10 @@ class FoundTest : EventHandler
 		int g = GoNum(), o = th.ot, key = g;
 		if (g == 2 || anewDone) { AnewAfterAlone(mo); return; }
 		if (g != 1) return;
-		if (o == 3) Check("begun", AsFound() && s.IsShut());
+		if (o == 3) Check("begun", AsFound() && s.IsShut() && !wc.setting && GateShut(false));
 		Leg2(mo, 0, key, (40, 416));
 		if (Leg(1, key) && IntoX(mo)) Next();
-		Leg2(mo, 2, key, (1096, 224));
+		Leg2(mo, 2, key, (600, 900));
 		if (Leg(3, key) && Since() == 15)
 		{
 			Check("onPSOpens", p.pressed && s.IsOpen());
@@ -553,6 +696,7 @@ class FoundTest : EventHandler
 			Next();
 		}
 		if (Leg(6, key)) { mo.vel.xy = (0, FOOT); if (Since() == 40) { Check("sHoldsTheBodyBack", mo.pos.y < 512 && s.IsShut(), String.Format("y %d", mo.pos.y)); Next(); } }
+		// D hung THEN alone, and through it to the lever
 		Leg2(mo, 7, key, (40, 416));
 		if (Leg(8, key)) { mo.angle = 180; PressUse(mo); Next(); }
 		Leg2(mo, 9, key, (440, 224));
@@ -560,30 +704,55 @@ class FoundTest : EventHandler
 		Leg2(mo, 11, key, (40, OFF + 416));
 		if (Leg(12, key)) { mo.angle = 180; PressUse(mo); Next(); }
 		if (Leg(13, key) && Since() == 2) { Check("hungThenAlone", HungThen()); Next(); }
-		Leg2(mo, 14, key, (440, OFF + 224));
-		if (Leg(15, key) && ToNow(mo)) Next();
-		Leg2(mo, 16, key, (256, 490));
-		if (Leg(17, key))
+		if (Leg(14, key) && IntoX(mo)) Next();
+		Leg2(mo, 15, key, (568, OFF + 784));
+		if (Leg(16, key)) { mo.angle = USEANG; PressUse(mo); Next(); }
+		if (Leg(17, key) && Since() == 2)
+		{
+			Check("leverOpensW", wc.setting == 1 && GateOpen(false) && GateH(true) > 0 && GateH(true) < 64, GateState());
+			Next();
+		}
+		if (Leg(18, key) && Since() == 70) { Check("wThenOpen", GateOpen(true)); mo.angle = USEANG; PressUse(mo); Next(); }
+		if (Leg(19, key) && Since() == 2)
+		{
+			Check("leverThrownTwiceWShutAgain", !wc.setting && GateShut(false) && GateH(true) > 64 && GateH(true) < 128 && SeizedTex() == "AJ34RU", GateState());
+			Next();
+		}
+		if (Leg(20, key) && Since() == 70) { Check("wThenShutAgain", GateShut(true) && GateShut(false)); mo.angle = USEANG; PressUse(mo); Next(); }
+		if (Leg(21, key) && Since() == 70) { Check("thrownAThirdTimeOpen", wc.setting == 1 && GateOpen(false) && GateOpen(true), GateState()); Next(); }
+		if (Leg(22, key) && OutOfX(mo)) Next();
+		Leg2(mo, 23, key, (40, OFF + 416));
+		if (Leg(24, key)) { mo.angle = 180; PressUse(mo); Next(); }
+		if (Leg(25, key) && Since() == 2)
+		{
+			Check("r6FoundDoorStaysAlone", HungThen() && !h.carried && fd.staysSays == 1 && Said() == Stay(), String.Format("said \"%s\"", Said()));
+			Next();
+		}
+		Leg2(mo, 26, key, (440, OFF + 224));
+		if (Leg(27, key) && ToNow(mo)) Next();
+		Leg2(mo, 28, key, (256, 490));
+		if (Leg(29, key))
 		{
 			mo.vel.xy = (0, FOOT);
 			if (Since() == 40)
 			{
-				Check("farSideNotReached", mo.pos.y < 512 && maxY < 528 && s.IsShut() && w.IsShut() && fd.Kept() && !th.paradox && !p.pressed,
-					String.Format("y %d, the most %d", mo.pos.y, maxY));
+				Check("farSideNotReachedWithWOpen", mo.pos.y < 512 && maxY < 528 && s.IsShut() && GateOpen(false) && wc.setting == 1 && fd.Kept() && !th.paradox && !p.pressed,
+					String.Format("y %d, the most %d; %s", mo.pos.y, maxY, GateState()));
 				Next();
 			}
 		}
-		Leg2(mo, 18, key, (60, 256));
-		if (Leg(19, key)) To(mo, (-120, 256));        // into time door 1: the box, go 2
+		Leg2(mo, 30, key, (60, 256));
+		if (Leg(31, key)) To(mo, (-120, 256));        // into time door 1: the box, go 2
 	}
 
-	// MODE 6, after: go 2 begins with the doors put back (D found in F NOW, no old door); the plate that forgets
-	// does the same and leaves nobody else
+	// MODE 6, after: go 2 begins with the doors and the lever put back (D found in F NOW, no old door, W shut); the
+	// plate that forgets does the same and leaves nobody else
 	void AnewAfterAlone(PlayerPawn mo)
 	{
 		int o = th.ot;
 		if (o == 2 && !anewDone)
-			Check("go2DoorsPutBack", D().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && !fd.Kept() && th.GhostsHere() == 1 && !h.carried);
+			Check("go2DoorsAndLeverPutBack", D().frame == FNow() && !FThen().door && !OldCount() && fd.asFound && !fd.Kept() && th.GhostsHere() == 1 && !h.carried
+				&& !wc.setting && GateShut(false) && GateShut(true) && SeizedTex() == "AJ34RU", GateState());
 		if (o == 4 && !anewDone)
 		{
 			Go(mo, -370, 256, 180);
@@ -596,14 +765,15 @@ class FoundTest : EventHandler
 		if (anewDone && o == 3 && GoNum() == 1)
 		{
 			Check("anewDoorsAsFound", D().frame == FNow() && !FThen().door && !OldCount() && AsFound() && !th.GhostsHere() && th.takes.Size() == 1
+				&& !wc.setting && GateShut(false)
 				&& Said() == "Every go is forgotten. Nobody else is here,\nand the doors are as when you first came in.", String.Format("said \"%s\"", Said()));
 			Sum();
 		}
 	}
 
 	// ======================================================================================
-	// MODE 7: unpaid
-	void Unpaid(PlayerPawn mo, int t)
+	// MODE 7: the lever not thrown. Order one's go 1 holds S; go 2 goes through S to W, which stays shut.
+	void NotThrown(PlayerPawn mo, int t)
 	{
 		int g = GoNum(), o = th.ot, key = g;
 		if (g == 1) OrderOneGo1(mo, key, 0, 600);
@@ -614,21 +784,22 @@ class FoundTest : EventHandler
 			Leg2(mo, 1, key, (256, 470));
 			if (Leg(2, key)) { Check("sHeldBySelf", s.IsOpen() && p.pressed); Next(); }
 			Leg2(mo, 3, key, (256, 700));
-			Leg2(mo, 4, key, (256, 990));
+			Leg2(mo, 4, key, (40, 832));
 			if (Leg(5, key) && Since() == 5)
 			{
-				Check("r4WayShutUnpaid", w.IsShut() && !fd.Kept() && fd.waySays == 1
-					&& Said() == "The green door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.", String.Format("said \"%s\"", Said()));
+				Check("wShutLeverNotThrownSHeld", GateShut(false) && !wc.setting && s.IsOpen() && p.pressed && !fd.Kept() && Said().IndexOf("found hanging") < 0,
+					String.Format("%s; said \"%s\"", GateState(), Said()));
 				Next();
 			}
-			if (Leg(6, key)) { mo.vel.xy = (0, FOOT); if (Since() == 30) { Check("wHoldsTheBodyBack", mo.pos.y < 1040 && w.IsShut()); Next(); } }
-			Leg2(mo, 7, key, (256, 800));
-			Leg2(mo, 8, key, (256, 990));
-			if (Leg(9, key) && Since() == 10)
+			if (Leg(6, key))
 			{
-				Check("saidOnceAGo", fd.waySays == 1 && w.IsShut() && !th.paradox && !fd.walls && D().frame == FNow());
-				Sum();
-				Next();
+				mo.vel.xy = (-FOOT, 0);
+				if (Since() == 30)
+				{
+					Check("wHoldsTheBodyBack", mo.pos.x > 0 && GateShut(false) && !th.paradox && !fd.walls && D().frame == FNow(), String.Format("x %d", mo.pos.x));
+					Sum();
+					Next();
+				}
 			}
 		}
 	}
@@ -662,13 +833,8 @@ class FoundTest : EventHandler
 			Leg2(mo, 4, key, (40, OFF + 416));
 			if (Leg(5, key)) { mo.angle = 180; PressUse(mo); Next(); }
 			if (Leg(6, key) && Since() == 2) { Check("go1HungThen", HungThen()); Next(); }
-			if (Leg(7, key))
-			{
-				if (InX(mo)) { inX1 = o; Check("go1IntoXThen", InThen(mo) && D().frame == FThen()); Next(); }
-				else To(mo, (-60, OFF + 416));
-			}
-			Leg2(mo, 8, key, (960, OFF + 400));
-			if (Leg(9, key)) To(mo, (960, OFF + 540));      // X THEN's time door
+			if (Leg(7, key) && IntoX(mo)) { inX1 = o; Check("go1IntoXThen", InThen(mo) && D().frame == FThen()); Next(); }
+			OutByXDoor(mo, 8, key, true);      // X THEN's time door
 		}
 		if (g == 2)
 		{
@@ -710,10 +876,23 @@ class FoundTest : EventHandler
 			h.Hang(d, FThen());
 			Info(String.Format("D hung THEN: old door NOW %d", fd.OldNow()));
 		}
-		View(mo, t, 1, 220, 300, 152, "A NOW after D is hung THEN: its old door in F");
+		View(mo, t, 1, 220, 300, 152, "F NOW after D is hung THEN: its old door");
 		View(mo, t, 2, 220, OFF + 300, 152, "A THEN: D hung in F");
-		View(mo, t, 3, 256, 620, 90, "B NOW: the way on W");
-		View(mo, t, 4, 820, 380, -28, "X NOW: the plate P");
-		if (t == 20 + 80 * 4 + 50) Sum();
+		View(mo, t, 3, 640, 1010, 250, "X NOW: P near, the window right, the seized lever beside it");
+		View(mo, t, 4, 568, 784, USEANG, "at the seized lever NOW as one uses it: the lever, and the shut gate through the window");
+		View(mo, t, 5, 300, OFF + 700, 30, "B THEN towards the window: X THEN beyond the bars");
+		View(mo, t, 6, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the lever and the gate, before the throw");
+		if (t == 20 + 80 * 7)
+		{
+			// the throw, by a real USE at the lever, facing as at it
+			Go(mo, 568, OFF + 784, USEANG);
+			PressUse(mo);
+			Info(String.Format("thrown: %s", GateState()));
+		}
+		View(mo, t, 7, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the gate moving (about 35 tics after the throw)");
+		View(mo, t, 8, 568, OFF + 784, USEANG, "at the lever THEN as one uses it: the gate open");
+		View(mo, t, 9, 568, 784, USEANG, "at the seized lever NOW after the throw: the gate as the past left it, open");
+		View(mo, t, 10, 300, 832, 180, "B NOW after the throw: W open in the west wall, bright");
+		if (t == 20 + 80 * 10 + 50) Sum();
 	}
 }

@@ -64,9 +64,17 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **C: the left-handed bath as a room of play.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as
-  decided", 3: the cell under the deep end, opened only by draining the bath from inside the copy with the Pair); to
-  be built, task `map20-bath-cell`.
+- **The music of the second half: something more active** (Vadim, 2026-12-02, while playing the level: "could we
+  change music for the second half to something more active? Just add this to owed plans, don't do now."). Owed,
+  not built, nothing of it designed. Now one piece plays from the load to the end: `AJM_EGR5` (`src/mapinfo.txt`;
+  `tools/music.py` calls it "slow, ambient"). Plan (Claude's, a line only): a second piece of the level's own from
+  `tools/music.py`, faster and with a beat, and one change to it at a point of the level, after a wait, as MAP26
+  changes by place (`classic.zs`) and MAP21 to 25 by time. To settle with Vadim first, since he did not say:
+  where the second half begins (a place, or a thing done: a basin filled, a key taken), whether the slow piece
+  comes back anywhere after it, and what "more active" is to sound like (a piece to listen to before it goes in).
+  A small task of its own, outside "The order" below: any session may take it.
+- Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+  2026-12-02)"), with a second answer to it accepted ("The race", there).
 
 ### MAP21 "In the Long Run"
 
@@ -29192,6 +29200,8 @@ two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) f
   hang it." Once the room is left by it (the room in `won`) it stays open. (2026-12-02: the line is now "The green
   door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.": "The found door flickers
   (2026-12-02)".)
+  **Removed 2026-12-02**: the way on is now a gate whose lever is in the booth THEN, and R4 and its line are gone:
+  "The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)".
 - **R5, an earlier self cannot have walked through a wall** (AjarFoundDoor.WallWatch, Through). Each tic, for each
   earlier self whose record runs: if its recorded places at the tic just played and the one before lie one within 64
   of F's frame thing (in F's recess) and the other within 64 of the middle of X's mouth line, at the same time (NOW:
@@ -30538,6 +30548,8 @@ the drop; room 6's way on leads on to the fight; the level's exit at the end of 
 (the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
 (2026-12-02: the found door flickers as found, and the line names its colour: "The found door flickers
 (2026-12-02)".)
+(2026-12-02, later: room 6's way on is a gate in B's west wall, thrown by a lever beside the barred window of the
+booth THEN, across B from it: "The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)".)
 
 **The fight, "prepared forty years ahead".** An ordinary THEN/NOW area on leak.zs's rules (no room of goes, no new
 rules). A, the approach, no region: come into by a drop, safe (blockmonsters at its openings), a wide barred window
@@ -30937,6 +30949,142 @@ edge-on. MAP34 has no view of room 6 (its MODE 1 has none); not shot there.
 
 **Departures from the brief**: the field glowR in ajar.zs (above); the surround fix above (a stale record in found.zs,
 not a rule). Not played by hand.
+
+## The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)
+
+**Why.** Vadim, 2026-12-02, after playing MAP34: "Tried map34. Still don't undrestand that green door concept, what
+it's for, why the far door only opens if I get green door into the past, how it's all connected, still not sure."
+Claude (Fable) proposed to make the link something the player sees and works by hand: the way on a gate, its lever
+in the booth THEN, and the found door the only way into the booth THEN. Vadim: "Yes, do as proposed." His earlier
+word on rooms 2 and 3 holds here too: a lever and what it moves must be seen together. Design by Claude (Fable);
+the making by a worker on Opus in branch `map34-room6-lever`. FOUND and MAP34's room 6 alike (map_found.found_room).
+
+**The first build, and why it changed.** First W stayed in B's north wall and the lever sat on X's east wall, so that
+from the lever one turned round and saw the gate through the window 50 to 75 degrees off its face, a sliver of 14 to
+27 px behind the bars: "a switch in one room moves something in another", the very complaint. Claude (Fable) then
+moved W into B's west wall, straight across from the window, and the lever onto the window's wall right beside it.
+
+**What it says to the player now.** The way on W is a gate, shut, in B's west wall. Straight across B from it a barred
+window looks into the booth X, and beside the window, on X's side, hangs the gate's lever. NOW it is seized with rust
+("Seized with rust. It has not moved in years."): the player finds it at once, for the found door leads into X NOW,
+and through the window beside it sees the gate it would move. THEN the lever works, but X THEN can only be entered
+through F THEN, and the only door for F is the green one found hanging NOW. Hung THEN, it is the way to the lever;
+at the lever the player has the lever and, through the window beside it, the gate in one look, and sees it rise.
+Forty years on the green door still hangs in F: the door that was found. Nothing is owed and no rule watches a
+contract: the gate is a long cause of pdox.zs like room 2's G, whose throws earlier selves repeat.
+
+**As built** (the lab's numbers: THEN is NOW + (0, 4096); MAP34 room 6 is the same plan at (3520, 4928), 64 below
+room 5).
+
+- Unchanged: A (0..512 by 0..512) with F (frame 102, 122 THEN) in its west wall at y 384..448 and D (GREEN) in it;
+  the fixed clocked doorway (101, 121) in its east wall at y 192..256; S (tag 621) x 224..288 at y 512..528, held open
+  only while somebody stands on P NOW, its opening standing open THEN; the box west of A with the plate that forgets;
+  B (0..512 by 528..1040); the flicker; R1, R2, R3, R5 and their lines.
+- **X, the booth, east of B**: 528..784 by 528..1040, ceiling 160, at both times; sealed but for F's far side, its
+  mouth in X's south wall at x 624..688 (Times.far at both times). P at (600, 900) NOW.
+- **The window** between B and X at both times: the wall x 512..528, y 768..896, sill 24, head 112; two halves of 8,
+  the middle line (x 520) MIDBARS3 both sides, pegged to the sill (its rails at 24..32 and 88..96, clear of the band,
+  about 38..48 high at the window, through which the gate is seen from the lever); all three lines block players,
+  monsters, hitscan, projectiles and sight (as the fight's window): seen through, never walked or shot through.
+- **The gate W**: in B's west wall, straight across from the window, x -16..0, y 768..896 (128 wide, its middle level
+  with the window's), a sector of cause 33 (an AjarPdoxCause, 2 settings; tag 622, MAP34 632), user_ceils 0 / 128,
+  AJBOLT, user_hold. THEN it moves over then.zs's 64 tics, NOW it is so at once with a shimmer (user_snapnow).
+- **Behind W NOW** (map_found.WAY and WAY_EAST): a passage west (x -144..-16, y 768..896, lit 240: the open gate is a
+  bright opening), north (to y 1056), then east along y 1056..1184; the lab's goes on to its exit (lab_exit: east to
+  x 320, the exit room at 192..320 by 1184..1248); MAP34's (PASS7) to x 5280, where it drops into the fight's
+  approach A, its last box's east end as it was. The old way north of B is gone; B's north wall is whole.
+  **Behind W THEN** a stub (-80..-16 by 768..896, lit 255) and time door 6 in its north wall.
+- **The zones.** A and B NOW were one box (-80, zone_y)..(592, 1040); now two: (-80, zone_y)..(592, 752) (A, the south
+  of B, the stubs of F, the doorway, time doors 1 and 3) and (0, 752)..(592, 1040) (B's north, up to its west wall):
+  W and the way behind it lie out of every zone NOW, so the room is left by W as before. THEN one box (-80, -16)..(592,
+  1040) takes in the gate, the stub and time door 6. Time door 3 moved along B's west wall to y 592..656.
+- **The lever** on X's face of the window's wall, right beside the window, y 704..768 (MAP34 5632..5696); one stands at
+  (568, 784), before the window's south end, and faces 211 degrees (towards (528, 760), the lever's north end) to use
+  it. Live THEN (t.lever, Thing_Activate of cause 33: "The lever is thrown at m:ss of this go.\nBefore that moment
+  the room is as it was; after it, as you made it."), NOW seized with rust (t.seized: thing 6033, AJ34RU, turned to
+  AJ34RUN once thrown THEN). From the stand the gate is seen through the window 4.8 degrees off its face, 35.8
+  degrees from the way one faces to use the lever, about 92 px wide on an 819 px screen (the generator asserts at
+  most 25 and 45 degrees and the sight line, and prints these).
+- **X's time door** (4 NOW, 5 THEN) at the north end of X's east wall, y 960..1024. Time doors 1 (A, by the box) and 2
+  (A THEN) as before.
+- **Removed**: AjarFoundWay (thing 20291), R4 and its line ("The green door back there was found hanging...").
+  AjarFoundDoor's args[1] is 0; AjarFoundDoor.Of() now finds by frame.
+- **R6, the found door stays** (found.zs, AjarFoundDoor.Refuses): once D hangs in F THEN (by the player or an earlier
+  self's record), USE at it THEN does not take it down for the rest of the go and says "It will hang here for forty
+  years.\nYou have already found it." At a new go D is back in F NOW as found. D hung back in F NOW is an ordinary
+  door. **The hook in ajar.zs is one line** in AjarHandler.UseFrame, after AjarLedger.Refuses and before
+  ClockedRefuses, the way MAP25's ledger refuses: `if (AjarFoundDoor.Refuses(self, f, user)) return;`.
+- MAP34: cause 33 and its seized thing 6033 (only room 6 uses them); X's foot (4048, 5392)..(4368, 5968) and every
+  zone of room 6 are asserted clear of PASS6 and PASS7; no sector of MAP34 overlaps the new passage (checked by hand).
+
+**The generator's checks** (tools/map_found.py; MEASURE in the build's output): a one-body search over (place, D,
+the lever) reaches 18 states and never B NOW or past W (asserted), while it can throw the lever and pass W THEN into
+the stub; order one's legs are each a move of the search and on foot; X is sealed at both times (the windows
+included); X's foot is apart from A, B, the clocked recess, the box, every time door's and F's recesses, the gate,
+the stub and the way; W and the way out of every zone NOW and clear of the box, time doors 1 and 3 and F; the gate,
+the stub and time door 6 in the zone THEN; W 128 wide, level with the window; the quick shutter (P to S alone 650, 41
+tics running, S shuts in 12); the gate in sight from the lever's stand, at most 25 degrees off its face and 45 from
+the way one faces; S's far face from P: in sight (printed). Order one's go 2 on foot from the box's door to S: 2826
+(353 tics walking, and its stops).
+
+**The tests** (MAP=FOUND MODE=n tools/smoke.sh; every take, hang and throw by a real USE, at the lever facing 211):
+
+- MODE 3, order one (2 goes): go 1 through D into X NOW, tries the seized lever (its line, the lever unmoved), on P
+  until ot 1000, out by X's time door; go 2 waits until the self has gone through D (ot 59), takes D, THEN by the
+  clocked doorway, hangs D in F THEN, into X THEN, throws the lever (NOW open at once, THEN moving, the line, the
+  seized lever NOW turned), watches the gate open, comes out, USE at D THEN (it stays, R6's line), NOW: the old door
+  rusted, through S while the self holds it, through W, by the way west, north and east, out. W stays shut while S
+  is held and the lever not thrown. **Go 2 from its start (out of the box at ot 4) to S: 544 tics (15.5 s), at ot 548**;
+  489 tics after the self went through D. So the self must stay on P till at least about ot 550; it stays to 1000.
+- MODE 4, order two (3 goes): go 1 takes D, hangs it THEN, through it to the lever and throws it, out by X THEN's time
+  door; go 2: doors and lever put back, the self does all of it again for real at its tics, go 2 waits for the old
+  door NOW and goes through it onto P, out; go 3 through S held by go 2's self and through W opened by go 1's self.
+- MODE 5, the wall (R5) as before; MODE 8, the wall THEN as before (by X THEN's time door).
+- MODE 6, alone: S shuts before one body can run from P to it; D hung THEN alone, the lever thrown (W open), thrown
+  twice (W shut again, NOW at once, THEN coming down), a third time (open); USE at D THEN: it stays; back NOW to S
+  with W open: B never reached. Go 2 begins with the doors and the lever put back; so does the plate that forgets.
+- MODE 7, the lever not thrown: order one's go 1 holds S; go 2 through S to W: shut, holds the body back (pushing
+  west), no line.
+- MAP34 MODE 3 walks room 6 as the lab's order one, with the lever thrown twice more (W shut, then open again), then
+  out through W by the new passage to the fight; its `r6...` checks are the lab's. MAP34 MODE 8 is the lab's MODE 5.
+
+**Results**: `./build.sh` exit 0, and every run below on that final package, with no `AJARTEST name=0` line and
+no VM abort in any log. `MAP=FOUND` MODE 3 **25** checks, 0 failed; MODE 4 **17**; MODE 5 **3**; MODE 6 **14**;
+MODE 7 **4**; MODE 8 **5**; MODE 1 eleven views. `MAP=MAP34` MODE 3 **92** (was 84; 25 of them room 6's `r6...` and
+`room6...`; out through W by the new passage, the fight, the level left), MODE 8 **4**. Regressions: `MAP=PDOX` MODE
+3 **27**, MODE 8 **12**; `MAP=MAP03` MODE 3 12 checks, 0 failed. The PDOX and LEAK TEXTMAPs are byte for byte the
+branch's start (md5 45267bba1c7b0795c1ff5c90f988f6d3 and d60add4c5e4e3f5b3de9c41b4b995509). Order two: go 1 hangs D
+THEN at ot 184 and throws the lever at its tic; go 2 through the old door at ot 228; go 3 at S at ot 337. In MAP34
+room 6's go 2 reaches S at ot 695 (go 1 on P from ot 116 to 1000).
+
+**What the shots show** (MAP=FOUND MODE=1, eleven views): 0, A NOW: D found in F, in its plain half, its glow on the
+wall. 1, after D is hung THEN: the old door in F, dull, a faint green haze. 2, A THEN: D hung in F, green and plain.
+3, X NOW from its north end: P near, the window on the right, the seized lever beside it at the window's far end.
+4, at the seized lever NOW as one uses it: the rusted lever large on the left, through the window beside it B and,
+across it, the shut gate. 5, B THEN towards the window: X THEN beyond the bars. 6..8, at the lever THEN as one uses
+it: the red lever large on the left, the window on the right and through it, between two bars, the gate across B:
+shut, a grey bolted leaf from the floor to its head; 35 tics after the throw the leaf half way up over a light
+opening (and the lever's line in red across the screen); open, the leaf at the top over a bright opening. **A player
+at the lever sees the gate move without turning**: it is in the right half of the same look as the lever, about 92 px
+wide; one bar crosses its right edge. 9, the seized lever NOW after the throw: the lever drawn down, the gate open
+beyond the window (as the past left it). 10, B NOW after the throw: W open in the west wall, a bright opening onto
+the passage.
+
+**Departures from the brief, and choices of mine**:
+
+- The window shrank to 128 (y 768..896) so that W, 128 wide and level with its middle, is seen from the lever with
+  the lever beside the window's south end; its sill went down to 24, the bars pegged to it: at sill 32 the bars' rail
+  lay at eye height near the window and hid the gate from the lever.
+- One stands at the lever before the window's end and faces the lever's north end (211 degrees), not square to the
+  wall: square to it, from a stand in front of the lever, the line to the gate meets the wall south of the window.
+- The lever is not seen from B (dropped by Claude (Fable) in the second round).
+- Time door 6 in the THEN stub (an earlier self's second throw could shut the gate THEN on a player in it: room 2 has
+  time door 7 for the same reason); time door 3 moved to y 592..656; X's time door at the north end of its east wall.
+- The stub THEN lit 255, the way's first leg NOW 240; the cause 33 and the seized lever 6033 in both maps; the gate
+  opening 128 (as room 2's G): numbers of mine.
+- R6's hook in ajar.zs (one line, above).
+
+Not played by hand.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 
@@ -31939,6 +32087,203 @@ same steps and the same random numbers as before.
 - The rule is proved only by the scripted run; the cooling hall's lodger in the meant answer for the feed tank (a
   leaf in 113, BLUE in 111, C at its brim) is not run, nor the dock's stream (a door in each end).
 - Nothing played by hand; the fights with lodgers in them are not tuned.
+
+## MAP20: the cell under the deep end (built 2026-12-02)
+
+Built as decided ("MAP20 "High Water": the second version, as decided", 3), task `map20-bath-cell`. Not played by
+hand: everything below is from the generator's measure and scripted runs.
+
+**What was built** (`tools/map_highwater.py`, the block after the dock's, and the things after the lodgers'):
+- **The door.** A pressure door of the level's own (`ajarwater.pressure_door` through the map's `pressure`), tag 47,
+  its lamps 57, sill -160, in the left-handed copy's pit's south wall at x -896..-832 (y -2048): the room's
+  x -832..-768, the plain 64 east of the copy's empty recess of 141 (the room has plain tile there; the copy's pit
+  wall's plain pieces are exactly 64, so the door fills one and is flush with the recess). Side 0 is the copy (tag
+  30, a FOLLOW basin: the bath's level), side 1 the cell (dry). 32 deep: the copy's lamp strip, the door (16), the
+  cell's lamp strip. Its mouth is a `join` of the level's line with the copy's chunk line (its mid textures become
+  upper and lower, `dontpegtop`). Its thing (20144) is placed after every other thing, 2 south of the door's middle
+  (y -2066: mapcheck sees no chunk and found the copy's pit as a wall in its radius; the door is found by its tag).
+- **The cell.** x -896..-704, y -2368..-2080: **192 by 288** (the design's 160 by 288 held no room for six tenants
+  clear of each other and of the walls: `spot` gave up), floor -160, one sector, special 1024 (the level's third
+  secret), its look "CL" (RUST, light 120). It lies on free ground south of the copy (nothing of the level there).
+  Its west wall and the door's west side stand back to back with the copy's recess of 141 (x -896, y -2048..-2112):
+  two one-sided lines on one edge, one the level's and one the chunk's.
+- **The tenants** (facing the door, 90; `ambush`, deaf: they wake by sight; placed after every other thing, so that
+  the thinning of the monsters placed before does not move): skill 3 two hell knights, a revenant and three imps;
+  skill 1 three, skill 2 four (thinned as every placed monster); skill 4 ("Night shift") a hell knight and an imp
+  more (`skill=4`). MAP20 had no skill-4 thickening before; there is no skill 5.
+- **Its finds**: a megasphere at (-808, -2144) by the door, two cell packs at (-872, -2336) and (-760, -2336).
+- **Left-handed**: the copy's marker's box grown (`lefthand.grow`) from (-1664, -2112, -768, -1192) to
+  (-1664, -2368, -704, -1192), so that the tenants and finds are flipped with the copy; the marker (a chunk thing)
+  moves from (-1216, -1652) args 449, 461 to (-1184, -1780) args 481, 589: the one thing of before that changes. A
+  marker of its own over the cell (`lefthand.hidden`, args[3] 1) keeps the cell's lines off the automap until the
+  player stands in it (inside the copy's box too: the copy's reveal leaves them hidden, `HiddenByAnother`).
+- MapSpot 3152 at (64, 320) carries the measure's numbers for MODE=11 (100, 219, -9641, 8).
+- Things: the 416 of before are unchanged and in their order (dumped from main's generator and from this one,
+  `repr` of each, the first 416 identical); 14 follow: the door's thing, the three finds, eight tenants, the cell's
+  marker, MapSpot 3152.
+
+**The build's checks.** `bath_checks`: 3 secret sectors (the copy's passage, the dock's alcove, the cell), no two
+touching. `cell_checks` (new, beside `lodger_checks`; it fails the build): nothing stands in the bath or its copy
+(the grown box) but in the cell and the door's own thing (markers, frames, basins, MapSpots aside); the cell's
+door sector shut at load (ceiling at floor); every two-sided line from the cell and its lamp strip leads only into
+the door sector, and those are the door's special-11 USE lines; the only join of the level's with the copy's south
+of it is the mouth; the tenants on skill 3 as decided, deaf, facing the door, clear of the walls by 16.
+
+**The measure's new lines** (printed after the lodgers'):
+- 17: the door held at every level the measure rests the bath at of -144 or over and free under it: BLUE in 142
+  (or taken down again) 0.0 held, BLUE in 141 -64.0 held, a leaf in 142 -96.0 held, BLUE in 142 with the leaves
+  -96.4 held, the answer -160.0 free, a leaf in the night room -160.0 free, GREEN in 141 -160.0 free, as found -160.0
+  free: yes.
+- 18: the answer: the twin hung in a secret frame, the door free 2.9 s after (100 tics) and the bath within 1 of
+  -160 after 6.3 s (219 tics).
+- 19: the four not-answers: a leaf in 142 (rests -96.0, held); BLUE left in 142 with the leaves (-96.4, held); GREEN in
+  141 (-160, free, but the bath is under -24 0.23 s after the hanging and the swim from 141's front to the opening,
+  350 at 8.35 a tic, takes 1.20 s); a leaf in 194 or 195 with its twin in 141 (-160, free, the player not in the
+  copy; from the night room the copy is not reached with the bath dry).
+- 19, a second line: **also answers, by a race (accepted)**: the 11 below ("The race"), each with the time the bath
+  stays at -24 or over and the time until the door is free; "the list as accepted: yes". The build fails if the list
+  changes (`CELL_RACES`; tried once by hand with one of the 11 left out of it: the build stops and names the list).
+- 20: nothing is lost at the cell (from the answer's rest, from inside the copy, BLUE or GREEN in the other secret
+  frame or the twin taken down leave the bath at -160.0 for 60 s; BLUE in 142 again with the leaves hung brings it
+  to -144 in 0.2 s and the door shuts); then the cell's line from `cell_checks` (the box, the tenants by skill and
+  place: hell knights (-800, -2256), (-832, -2192); revenant (-760, -2176); imps (-744, -2272), (-824, -2320),
+  (-856, -2248); skill 4 a hell knight (-752, -2120) and an imp (-744, -2224)).
+
+**Budget** (`tools/budget.py`): skill 3 193 monsters, hp 34600, ammo dmg 69170, **x2.00** (was x1.96: the tenants
++1480 hp, the two cell packs +4400); skill 1 x3.51 (was x3.43). Nothing else added.
+
+**Tests.** MODE=11 (new; `MAP=MAP20 MODE=11`, with monsters: every monster but the cell's cleared, the player god
+but not NOTARGET; `tools/smoke_MAP20_11.cfg`): 56 checks, 0 failed. At load: 3 secrets, the cell the third (floor
+-160), shut and not held (lamp 224), six tenants asleep, deaf, facing the door and flipped, the megasphere and the
+two cell packs flipped, 5 of its lines off the map, and a noise at the shut door's front (`SoundAlert`, the copy's
+pit) does not reach the cell's sector. BLUE in 142: the bath at -0.11 (the measure 0.00); USE refused ("The water
+holds this door shut."), held, lamp 176. BLUE taken down: the water stays. Posed at 141's front, a leaf hung there
+under water (waterlevel 3): shut, the bath stays. Its twin taken (by script); swum from 141's front to the fourth pane
+in 2.40 s (a steered swim, against the measure's straight 1.20 s), then squared up before the pane (a nudge of at
+most 24: coming from the south-east his swim carries him north past the opening's edge) and through into the copy;
+the copy revealed on the map, the cell not. Swum across the copy's water to its door, the passage (secret 1 of 3),
+the twin hung in the west secret frame (onto 141): the door free 100 tics after (the measure 100), the bath within 1
+of -160 after 220 tics (the measure 219), the copy dry with it. Back by the passage (the copy's door USEd from the
+passage side), the poolside and the copy's steps into its dry pit, walked to the door's front: the tenants still
+asleep; USE: open (56 in 13 tics). The tenants wake by sight: as the door opened, those in line of it (both knights,
+two imps); all six once he stood in the cell; they fight each other (two imps dead in one run, two in another).
+Secret 2 of 3, the cell on the map, the megasphere taken (health 200, armour 200). The rest is not a fight: all
+but one imp put down by script, their shots in flight removed, the player NOTARGET. In the doorway, not god, BLUE
+hung in 142 by script with the leaves still hung: the door held and waits 4 s on him (health 200 kept); then the imp
+posed in the doorway: it waits on the imp (health kept); the imp put back in the cell: the door shuts in 21 tics,
+nobody hurt, the player outside. The bath swings round -96 (-96.78..-95.29 over 5 s, mean -96.03, against the
+measure's rest -96.41): BLUE fills over 142's sill while the leaves run it out, and it never comes to rest. USE
+refused at -96 (63 at the sill). Out by the copy's steps at -96; the leaf taken from 141 (the bath to 0 again);
+swum through with it, the copy's door, the passage, the leaf hung in the east secret frame: the secret way out;
+out by the west frame's mouth to MAP33 (secretnext), 2 secrets of 3.
+
+MODE=4: views 61 (the bath dry: the door and its lamps from the copy's pit, beside the empty recess of 141) and 62
+(the door open: the cell, its tenants asleep, the megasphere) after the existing views, and view 63 poses as 60 so
+that the automap's shot is taken where it was; the tenants are kept in MODE=4 (NOTARGET: they stay asleep);
+`tools/smoke_MAP20_4.cfg` two screenshots more. The secret counts of MODE=6 (`threeSecrets`, was `twoSecrets`;
+`secretFoundOnTheWay` and `secretFound` 1 of 3) and MODE=9 (`alcoveSecret`, `inTheAlcove`: total 3) changed with the
+third secret; `Marker(true)` picks the secret night room's marker by place (y over -1192), `CellMarker` the cell's.
+
+**The pane comparison** (MODE=7, as built against `AJAR_SBMIRROR=1`, tools/highwater_compare.py): the still-water
+views 23..31 differ by 2, 2, 11, 21, 21, 36, 11, 11, 24 pixels of 419328 (before: 2, 2, 10, 22, 23, 37, 12, 13, 23);
+the player before each pane 25, 48, 46, 166, 27 (before 24, 46, 45, 166, 27); along the wall 1469 (1469), BLUE in
+142 1492 (1493), from the copy 3247 (3245, 3247). The cell's door does not show through the opening from any of the
+views (it is low in the copy's pit's south wall, out of the frame from the poolside): the numbers are those of
+before within the noise of a run, and no expected number changed.
+
+**Run again on the final build** (main merged in at 21902bd, the full `./build.sh`, every measure line as before and
+the new ones; all from one package): MAP20 MODE=1 (-nomonsters) 113 checks, 0 failed; MODE=3 31/0; MODE=4 the views
+(64 shots, its two checks passed); MODE=5 28/0; MODE=6 (-nomonsters) 61/0; MODE=8 (-nomonsters) 39/0; MODE=9
+(-nomonsters) 48/0; MODE=11 56/0; WATER MODE=1 10/0, MODE=8 4/0. No count changed: MODE=6's and MODE=9's secret
+checks now ask for 3 secrets (`twoSecrets` renamed `threeSecrets`). MODE=10 32 checks: 0 failed in the first full
+run, in three runs more on the final package, and 2 failed in one (`Q_knocksAt151`, `Q_theLineSaid`): the dock's
+lodger, woken by the player's pose on the quay, had already chosen 152 and was knocking there when BLUE was hung in
+it the next tic. A race in MODE=10's set-up, not of the cell: fixed after (below). In
+one earlier run of MODE=11 the three imps had killed each other and the tenant kept for the doorway was a hell
+knight that went back to the player (its `lastenemy`) and struck him: the test now clears that too (`Calm`), and
+three runs since passed. mapcheck 365 sectors (was 361), 430 things (was 416), 146 monsters, 2 secret sectors
+(the chunk's passage it does not see), 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of before.
+
+### The race: a second answer, accepted
+
+Found by the measure's search on 2026-12-02 (the design said "the cell opens only by draining the bath from inside
+the copy"); **accepted as a second answer** the same day by the session on Fable (Vadim may overrule after playing).
+The twin is hung where a third door drains its basin, the leaf is hung in 141 last, and the swim through the fourth
+pane is made before the bath falls under -24; the bath then runs out slowly and the door frees by itself, the
+player waiting in the copy. It asks for three doors and the same understanding as the answer, plus a rate; nothing
+is lost by it (the copy is left by its steps at any level); and closing it would mean changing rates or the pane's
+distance, which this version promised not to touch.
+
+The eleven, from every basin at its highest and the bath at 0 (the measure's 19., second line; the swim from 141's
+front to the opening 1.20 s): the time the bath stays at -24 or over, and until the door is free.
+
+| twin in | third door | at -24 or over | door free after |
+|---|---|---|---|
+| 102 | BLUE in 101 | 3.2 s | 28.8 s |
+| 107 | GREEN in 109 | 1.7 s | 20.6 s |
+| 109 | GREEN in 107 | 1.7 s | 20.6 s |
+| 112 | BLUE in 113 | 3.3 s | 37.4 s |
+| 112 | GREEN in 113 | 1.8 s | 4.5 s |
+| 131 | GREEN in 135 | 2.0 s | 20.9 s |
+| 133 | BLUE in 131 | 3.3 s | 49.8 s |
+| 133 | BLUE in 135 | 3.3 s | 49.8 s |
+| 135 | GREEN in 131 | 2.0 s | 20.9 s |
+| 151 | GREEN in 152 | 1.4 s | 20.3 s |
+| 152 | GREEN in 151 | 1.4 s | 20.3 s |
+
+The build checks the list (`CELL_RACES` in `tools/map_highwater.py`): a change to the level that opens or shuts one
+stops the build. A scratch run with the player's run between the hangings (the third door hung 0 to 40 s before
+the leaf) keeps the BLUE ones (102/101, 112/113: still 1.3 to 3.3 s at -24 or over) and narrows the GREEN ones (GREEN
+drains the twin's basin while he runs: 1.4 s at best against the 1.20 s of a straight swim).
+
+One of the eleven is run by script, MAP20 MODE=12 (`tools/smoke_MAP20_12.cfg`, -nomonsters): 14 checks, 0 failed.
+BLUE in 142 brings the bath to 0 and is taken down, BLUE hung in 113, the twin in 112 (C at 95.8 as found, not at
+its highest), the leaf in 141 last (onto 112); the swim from 141's front to the fourth pane (squared up before it as
+in MODE=11) and through it 3.51 s after the leaf's hanging, the bath at -26.6 as he crosses (the opening still
+passed him: the measure takes -24); the door held until 36.9 s after the hanging (the measure, from every basin at
+its highest, 37.4 s), then free by itself (C at 2.9); down the copy's steps to the door, USE: open, into the cell:
+1 secret of 3, the copy's passage never walked. Only this BLUE case is run; the GREEN ones (the narrow ones) are not.
+
+**MODE=10's order made certain.** MODE=10 now hangs BLUE in 152 before it poses the player on the quay (the player
+was posed first, and the lodger, woken by him, could choose 152 in that tic), and checks that the dock's lodger is
+still asleep when BLUE hangs (`Q_asleepUntilBlueHangs`: one check more, 33). The lodger is not changed.
+
+**Run again after main was merged a second time** (30 commits more, PLAN.md's end the only conflict: both kept), on
+the full `./build.sh` of the merged tree: the measure as before but for 19.'s second line (now "also answers, by a
+race": the 11 with their times, "the list as accepted: yes"); mapcheck 365 sectors, 430 things, 146 monsters, 0
+problems; itemcheck 0; thingcheck the 3 SAME SPOTs; budget skill 3 x2.00, skill 1 x3.51. MAP20 MODE=1 113/0;
+MODE=6 61/0; MODE=9 48/0; MODE=10 five runs, 33/0 each (the lodger asleep when BLUE hung, then knocking at 151, every
+time); MODE=11 56/0; MODE=12 14/0; WATER MODE=1 10/0.
+
+**MODE=11's megasphere, a flake fixed** (2026-12-02, a later session: the one that built the cell was terminated
+before its merge). On the tree merged with main a third time (MAP26's Seamless pick) the full build passed and
+MODE=11 failed `megasphereTaken`: a hell knight that woke on the megasphere's spot stood at (-797, -2148) and kept
+the walker 37 off it, a unit out of reach (the earlier runs took it: nobody stood there). The test now walks to the
+megasphere once more after the tenants are put down, with the kept imp put at (-800, -2250) first; test code only
+(`src/zscript/map20.zs`). After it, on the full build: MODE=11 twice 56/0, MODE=12 14/0. That run was also cut off
+by `TIMEOUT=400` at tic 5740 of about 7000: the machine's load was 26 to 32 and the game ran at 14 tics a second,
+so MODE=11 wants `TIMEOUT=900` on a busy machine. Main was merged twice more after that (MAP34's fight, then its
+room 6: nothing of MAP20's; with the fight the build and MODE=11 passed, 56/0); the merge to main was made only
+after the full build and MODE=11 passed on the last tree too.
+
+**Bends from the design.**
+- The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
+- The tenants are deaf (`ambush`) as decided, so they wake by sight only: not all at the door's opening, but each
+  as it sees the player (those out of line of the 64 doorway when he comes into it or into the cell).
+- The skill-4 thickening is a hell knight and an imp; MAP20 had none before and there is no skill 5.
+- The door's thing stands 2 off the door's middle (mapcheck).
+
+**What reads badly, or is unproven.**
+- The back-to-back walls at x -896 (the cell's west wall and the door's west side against the copy's recess of 141)
+  are two one-sided lines on one edge: in MODE=4's views 61 and 62 they draw right and nothing walks through them in
+  MODE=11, but no run walks along them or into the recess.
+- The door's face from the copy's pit (view 61) is the level's pressure door with its lamp strip over it, beside the
+  dark empty recess of 141; whether it reads as a door to try, not as part of the bath's machinery, is for play.
+- Line 20's "the room's pit and the secret night room are one place through the Pair" once the answer is set: from
+  the measure's model, not walked in a run.
+- The fight in the cell (two hell knights, a revenant, three imps from a 64-wide door, the player with a megasphere
+  inside) is not tuned; they fight each other once awake.
+- Nothing played by hand.
 
 ## Music: a change by place waits until the one playing has had 30 seconds (2026-12-02)
 
