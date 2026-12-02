@@ -75,6 +75,8 @@ own; no board was promised.
   A small task of its own, outside "The order" below: any session may take it.
 - Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
+- Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
+  Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
 
 ### MAP21 "In the Long Run"
 
@@ -33025,3 +33027,114 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## A built way out comes down again (2026-12-02)
+
+Vadim, 2026-12-02, on MAP20: he hung both leaves of the TEAL Pair in the plain night room, and then could not take
+them down to build the secret way out or to open the cell (the third secret), both of which need the Pair: "how
+did we get the rule that it's once built we cannot redo it? I don't remember when it's set and actually don't see
+real reasons for that. Other than building way-out, they're still normal doors and can be used and reused." (He had
+said the same of MAP10's chain on 2026-11-17: "a brass frame is a frame like any other, and either door can be taken
+down again".)
+
+**Where the old rule came from.** With the first way out the player builds (MAP05 "Lost Property", commit 3391618,
+2026-11-15): "the door loses its leaf and becomes the doorway of `way_out()`, for good". That was Claude's wording of
+the first version, never asked for by Vadim, and nothing in a puzzle needed it. The secret way out with PINK (MAP15,
+dc3f7f3, 2026-11-19: "This is a secret way out now."), the Pair's way out (MAP20, 2026-11-28: "a leaf hung in a
+brass frame can be taken down again until both hang (then they stay, as a door come home does)") and the secret
+one with the Pair (2026-11-29) copied it.
+
+**The rule now, for every map.** A door that has come home is still a door. The player takes it down again, or
+swaps it out, by USE at its frame exactly as any hung door, and with that the way out is shut again: its mouths are
+what they were before it was built (the frames' USE lines), `wayOutBuilt` / `secretOutBuilt` false. Hung there
+again, it is built again. Nothing else about building a way out changed: where, with which door, what is said on
+hanging, walking into a mouth ends the level. Monsters (the thief, the porter, the lodger) still leave a come-home
+door alone (`AjarDoor.Stuck()` is true for it), so no monster un-builds a way out. Still refused, as before: a fixed
+doorway of the building (nailed at load, `args[3]`; MAP22's excerpts), a chain's doors while the player is on the
+line (MAP10's kind, the chain's own rule: `nowTheyStay` / `itsDoorsAreDoorsAgain` unchanged), an old door ("Rusted
+to its frame."), a Stray door on its way, a door nailed by a room of goes (pdox.zs).
+
+**What was built.**
+- `src/zscript/ajar.zs`: `AjarDoor.home`, set by `ComeHome` (only for a door not nailed before, so never for a fixed
+  doorway, and never for an old self, which goes with its door: `then.zs` `OldUnhang` as before). `UnHome(d, f)`,
+  called first thing in `Unhang` (so every way a door leaves its frame, the player's take-down and swap and the
+  scripts' `Unhang`): `LeaveHome`, the door's `nailer` and `home` cleared; for a Pair (both leaves come home by one
+  hanging) both leaves' `nailer` and `home` cleared with one `LeaveHome`, and the leaf left hanging is a leaf like
+  any other (shut, drawn on its line, until its twin hangs somewhere). `UseFrame`: the nailed-door refusal no longer
+  applies to a door that is home and nailed by itself; it falls through to the ordinary rules, every frame's own
+  refusal for a carried door as written (a brass frame that takes one door still refuses a swap for another; a
+  PAIR_ANY frame takes any, so a swap there works). "This is the way out now." is now said only by a chain's door
+  while the player is on its line; "This is a secret way out now." is said by nothing (the branch was only for
+  doors come home, and is gone). `HomeMouths()` (the tests: the mouths as special/activation/args[0]).
+- `LeaveHome` restores from `homeLine`, which keeps the mouths as first seen before any `ComeHome`: a Pair's two
+  `ComeHome` calls record them once, and a way out built, shut and built again records nothing new (MAP20 MODE=8
+  builds and shuts the plain one three times, MODE=6 the secret one twice: the mouths are as at load each time).
+- What is said on taking a come-home door down: the usual line plus "The way out is shut again." ("The secret way
+  out is shut again." in a secret frame), e.g. "You unhinge a leaf of the TEAL pair.\nThe way out is shut again.";
+  on a swap, the swap line as it was plus the same second line. Only where what is said has one line (two lines
+  at most): the clocked door's take-down is two lines already and keeps its own. On hanging: unchanged.
+- The look: a door home is still hidden (the open doorway); taken down it is carried as any door.
+- `tools/solve.py`: the move "the way out, built: it stays" (`home_frame` with `home_door`, MAP22) is gone, and
+  `stays` is now only for a door that never comes down (MAP03's old YELLOW); `tools/map_institute5.py` (MAP15) no
+  longer marks PINK in the secret frame `stays`. The docstrings say the new rule. The other puzzles with
+  `home_frame` and no `home_door` end the search at the way out built (a won state is not expanded), so nothing
+  there changed.
+- The generators' words: `tools/ajarmap.py` `way_home` and `way_pair` docstrings, `tools/map_highwater.py` comments
+  and its measure's lines 9 and 12 ("A leaf there comes down again, also when both hang: the way out is shut again";
+  "a leaf comes down again from it, and it is shut again"). No map changed: the 59 map wads of the package are byte
+  for byte those of main's package (same tree, built 20:44); only `zscript/ajar.zs` and `zscript/map20.zs` differ.
+
+**Tests** (every check of the old rule turned round, none deleted):
+- `MAP=TEST MODE=12` (the way home): `itStays` became `takenDownTheWayOutShut` (YELLOW in hand, not nailed, way out
+  false, mouths as at load, "You unhinge the YELLOW door.\nThe way out is shut again.") and `hungAgainBuiltAgain`;
+  then out by it as before.
+- MAP20 MODE=1: `leavesStay` became `plainWayOut_takenDownShut` and `plainWayOut_hungAgainBuilt` (`PairComesDown`:
+  the south leaf down, the way out shut, the mouths as at load, the secret way out untouched, the north leaf shut in
+  its frame and nailed by nothing; hung again, built again, both leaves home); out by the north mouth as before.
+- MAP20 MODE=6: `secretLeavesStay` and `noSwapInASecretFrame` became `secretWayOut_takenDownShut`,
+  `secretWayOut_hungAgainBuilt`, `secretWayOut_swapShut` (GREEN swapped for the east leaf: "You swap the TEAL door
+  for the GREEN one.\nThe secret way out is shut again.") and `secretWayOut_swapBackBuilt`; out by Exit_Secret as
+  before.
+- MAP20 MODE=8: `leavesStayForGood` and `noSwapEither` became `pairWayOut_*` (the same four), and the mode goes on
+  with Vadim's case: with the plain way out built, a leaf taken down (`vadim_firstLeafDownTheWayOutShut`: the other
+  a plain shut leaf, nailed by nothing), carried (posed) to the secret night room and hung in its east frame (it
+  opens onto its twin in the plain room's north frame, as any Pair), the second leaf taken down (no second line:
+  it was no longer home), hung in the west frame: the secret way out built (`vadim_secretWayOutBuilt`), and out by
+  its mouth (`vadim_exitBySecretWayOut`, in `WorldUnloaded`: next map the secret one).
+
+**Runs** (on a quick build of this tree, `AJAR_QUICK=1`; ZScript the same as the full build's):
+- `MAP=TEST MODE=12`: 4 checks and `levelExited`, all 1.
+- MAP20 MODE=1 (-nomonsters): `checks=114 failed=0` (was 113: one check became two), `levelExited`.
+- MAP20 MODE=3: `checks=31 failed=0` (as before). MODE=6 (-nomonsters): `checks=63 failed=0` (was 61: two became
+  four), `levelExited`. MODE=8 (-nomonsters): `checks=46 failed=0` (was 39: two became four, five new),
+  `levelExited`. MODE=11: `checks=56 failed=0` (as before), `levelExited`.
+- MAP05 MODE=1 (the first built way out): 28 checks, all 1, `levelExited`. MAP24 MODE=2 (the old self's way out,
+  `OldUnhang` → `LeaveHome`): `checks=82 failed=0` (as before).
+- MAP09 MODE=3 (the chain; `nowTheyStay`, `itsDoorsAreDoorsAgain` the chain's own rule): 19 checks, all 1,
+  `wayOut=plain`, `levelExited`. MAP10 MODE=3 (the longer loop): 16 checks, all 1, `wayOut=secret`, `levelExited`.
+  MAP15 MODE=3 (the secret way out with PINK): 13 checks, all 1 (`secretWayOutBuilt`, `plainWayOutUntouched`),
+  `levelExited`.
+- The full build (solver on; `./build.sh`, 72 minutes with other sessions building): exit 0, every proof re-run
+  (the solver changed) and every one's lines word for word as before: 23 puzzles, 0 stuck each, nothing lost (MAP01
+  "cell, ledge" as before). MAP15's and MAP22's state counts (1295518, 1212387) are unchanged too: in both the frame
+  takes the one door only (`only`), so the one move added, taking that door down, is the exact inverse of the
+  hanging the player made standing there with it in hand, and brings back a state already counted. Its package's
+  maps and ZScript are byte for byte those of the quick build the runs above used.
+
+**Not done / to be judged.**
+- Every play use of `wayOutBuilt`, `secretOutBuilt`, `nailer` and `ComeHome` was looked at. One-shots or not about
+  a door come home, left as they are: `SayHung` (what hanging says), `AjarDoor.Show` (a door home is the open
+  doorway; with `nailer` cleared it is drawn as any), `Stuck()` and the thief's two uses of it (enemies.zs), the
+  Stray door's `nailer` tests (a Stray never comes home), the chain's own nailing and `chainBuilt = wayOutBuilt`
+  (`ChainUpdate`, `ChainTick`; a chain's frames never `ComeHome`), the load-time nailing of fixed doorways, pdox.zs's
+  rooms of goes (nailer the room: still refused), `OldUnhang` (the old self is never `home`, and goes as before),
+  doorprobe.zs (a probe tool, skips nailed doors), the company for the walk back (cause 66, `PairLeafIn`: a
+  one-shot), and the tests' own reads. One follows the way out's state and was left as it is: MAP24's
+  `AjarLeftHanging` says "The brass
+  frame is empty again.\nThe BLUE door was never left hanging." whenever `wayOutBuilt` goes false. In MAP24 only
+  BLUE's old self builds the way out (the grille keeps BLUE itself from frame 106 NOW), so the words stay right;
+  should BLUE ever be hung in 106 NOW itself and taken down, they would be wrong. No other play state hangs on a
+  built way out.
+- Not played by hand. The way-out tests of MAP11..14, 16, 18, 21..23, 26 and 32 were not run (their tests do not
+  touch a built way out after building it; the rule changes nothing there unless a later step USEs the home frame
+  again).
