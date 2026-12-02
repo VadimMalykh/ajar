@@ -33025,3 +33025,64 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP20: music by place (built 2026-12-02)
+
+**Vadim** (2026-12-02, playing MAP20): "map20 - could we change music for the second half to something more
+active?"; then: "if user played this scenario (first went to the main exit through the battle, and we changed music to
+more active, but then user returns to find that secrets, can we switch music back to what we have now?"; and: "let's
+do music too, not with owed plans".
+
+**The rule as built** (`src/zscript/music20.zs`, `HighWaterMusic`): the music follows the place, not the story. The
+works (everything on the works' side of the sluice, the secret parts too: the left-handed bath, its passage, the
+secret night room, the cell) play the level's own slow piece, `AJM_EGR5` (mapinfo's, from the load; not changed).
+Beyond the sluice (the tunnel, the inner gate, the machine hall, the exit door's strip, the night room with its
+grates and recesses: the second half, Doom leaking in) the fast `AJM_EGR1`. Each change waits:
+- to the fast piece once the player has been beyond the sluice 35 tics (1 s) without a break;
+- back to the slow one once he has been on the works' side 210 tics (6 s) without a break (really gone back, not
+  dodging out of a fight through the sluice);
+- no change before the piece playing has played 350 tics (10 s), but the level's first change;
+- in the sluice's own sector (the 32 between the sides) both counts hold; a dead player changes nothing.
+Both ways as often as the player goes (the two leaves fetched from the works, the secrets after the way out): no
+latch. The change is a plain `S_ChangeMusic`, as MAP26's music by place (`classic.zs`).
+
+**Why AJM_EGR1**: the fast piece on the slow one's harmony ("on Garmonic's harmony: fast, turned over: the held note
+on top on a muted guitar, the hidden notes a heavy riff slipping below it"), made by `tools/music.py` long ago, in
+every build, played by no level until now. No music was written or changed.
+
+**How the place is known**: by three rectangles, MapSpots 3153 (the sluice's sector, 5184..5216 x 1280..1344: neither
+side), 3154 (the tunnel with its inner gate, 5216..5600 x 1248..1376) and 3155 (the machine hall, the exit strip and
+the night room, 5600..6336 x 1056..1568), args (x0, y0, x1, y1), placed after every other thing of the level
+(`tools/map_highwater.py`, its last block). One x threshold was not enough: the outfall (GREEN's far side, 5248..5632 x
+1504..1824) and the reservoir (BLUE's, 5248..5632 x 2624..2944) lie east of the sluice too, and the player can be in
+them. The build checks (and stops if not) that the sluice's sector lies whole in 3153, each sector made from it to
+the night room's last (the way out: 33) whole in 3154 or 3155, and no other sector reaches into any of the three;
+the measure prints it as its last line ("music by place ... yes"). MAP20's map differs from before only by the three
+MapSpots at its end; no other map changed.
+
+**The test**: `MAP=MAP20 MODE=20 EXTRA=-nomonsters tools/smoke.sh` (`HighWaterMusicTest`; `tools/smoke_MAP20_20.cfg`
+saves at 3200 tics and loads 20 after), by posing the player: at load the level's own and no change; twenty places
+read as meant (the start, the lower yard, the wheel's lamp, the sluice, the tunnel's west end, the tunnel, the inner
+gate, the hall, the exit strip, the night room and its two recesses, the outfall, the reservoir, the secret night
+room, the left-handed bath); the tunnel: not at 34 tics, the fast piece at 35; the hall, the night room: no further
+change; the sluice 400 tics: nothing, the count beyond held; the lower yard: not at 200 nor 209, the slow piece at
+210; a hop of 20 beyond and back: nothing, the count anew; beyond again: wanted after 35 but not before the slow one
+has played 349, the fast one at 350; the lower yard at once: wanted at 210, not before 349, the slow one at 350; the
+secret night room and the left-handed bath 400 each: slow, nothing; health 0 in the tunnel 100 tics: nothing
+counted; alive there: the fast one at 35; saved and loaded: the fast one still, its counts as saved; the lower yard:
+the slow one 210 after the load. Six changes, as many as the test saw. **43 checks, 0 failed.** (HighWaterTest's
+line `highWaterDone=1 checks=0 failed=0` comes first in this mode: it has nothing for 20; left as it is.)
+
+**MODE=1** (the level's solution walked to the way out): `MAP=MAP20 MODE=1 EXTRA=-nomonsters TIMEOUT=900`, 113 checks, 0
+failed, out by the way out (as on main). Its music lines: `music=AJM_EGR1 t=9242 at=5551,1312` (the tunnel, at the
+shut inner gate: the first time beyond); `music=AJM_EGR5 t=9695 at=5080,2016` (back in the works, in L, for the leaf
+from 107); `music=AJM_EGR1 t=10367 at=5784,1312` (the hall, with the leaf from 108, to the end). The scripted walk
+carried the first leaf through the sluice into the night room at about t=9800..10040, under 10 s after the slow
+piece came back: the 10 s rule kept the slow one for that whole trip (the script is quicker than a player; a player
+who is that quick hears the slow piece in the hall for a while).
+
+**Not verified**: a human has not heard it. Whether the fast piece suits the hall and the night room; whether the
+cut between the pieces (a plain `S_ChangeMusic`, no fade) is too abrupt; whether 1 s, 6 s and 10 s are right. Under
+the smoke test's `-nosound` the engine plays nothing, so what is checked is the handler's own state and its lines,
+not the sound. Savegames: the handler's state comes back with a load (MODE=20); that GZDoom puts the saved music on
+again at a load is the engine's (as MAP25's MODE=7 found for `AjarClassic`), not heard here.
