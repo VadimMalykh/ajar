@@ -64,26 +64,13 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **The music of the second half: something more active** (Vadim, 2026-12-02, while playing the level: "could we
-  change music for the second half to something more active? Just add this to owed plans, don't do now."). Owed,
-  not built, nothing of it designed. Now one piece plays from the load to the end: `AJM_EGR5` (`src/mapinfo.txt`;
-  `tools/music.py` calls it "slow, ambient"). Plan (Claude's, a line only): a second piece of the level's own from
-  `tools/music.py`, faster and with a beat, and one change to it at a point of the level, after a wait, as MAP26
-  changes by place (`classic.zs`) and MAP21 to 25 by time. To settle with Vadim first, since he did not say:
-  where the second half begins (a place, or a thing done: a basin filled, a key taken), whether the slow piece
-  comes back anywhere after it, and what "more active" is to sound like (a piece to listen to before it goes in).
-  A small task of its own, outside "The order" below: any session may take it.
-  Vadim, later the same day, answers two of the three: "if user played this scenario (first went to the main exit
-  through the battle, and we changed music to more active, but then user returns to find that secrets, can we
-  switch music back to what we have now?" So the active piece belongs to the way to the main exit through the
-  battle, and **the slow piece (`AJM_EGR5`) comes back when the player turns back from there** to look for the
-  secrets. Claude's reading, to be checked with him when it is built: the change is by place and by what goes on
-  (on while the fight on the way to the night room runs or the player is on that way; back to the slow piece,
-  after a wait, once he is back in the works with the fight over), not a one-way switch. Which fight "the battle"
-  is (the company in the machine hall and the tunnel when the first leaf hangs in the night room is the likely
-  one) and the sound of the piece are still open.
-- Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+- Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
+- The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
+  with owed plans") was built the same day ("MAP20: music by place (built 2026-12-02)", at the end): the fast
+  piece `AJM_EGR1` beyond the sluice, the slow `AJM_EGR5` back in the works, each change after a wait. For play
+  (Vadim): whether the fast piece suits, whether the cut between the two is too abrupt, the waits (1 s in, 6 s
+  back, 10 s at least of each piece).
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
 
