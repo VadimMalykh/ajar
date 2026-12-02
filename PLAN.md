@@ -145,6 +145,22 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
   now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
   behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
+- **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
+  is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
+  it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
+  As built (the third version, point 3): the arachnotrons dead, the stair rises, a fixed doorway at its top leads
+  to the vestibule, the door to the night room stands open, and BLUE is carried in on foot and hung in the brass
+  frame: the trick of MAP24 and MAP25 with the hard part (getting BLUE into the room it opens onto) given away.
+  Plan: settled on Fable with Vadim first (one puzzle at the end, the level stays a level of fights; the secret
+  way out stays MAP27's). A first thought of the session's (Claude on Fable), not decided and not read by Vadim:
+  no way on foot from the arena into the night room (the vestibule and its door go; the stair's top gets a
+  reward or a frame), and a plain frame in the night room. Then BLUE gets in only through another door: carry a
+  door in through BLUE hung in a gate, hang it in the night room's frame, go out, take BLUE down, walk BLUE to
+  that door's far side and step through. Of the five only GREEN's far side (A's closet) is walked to without its
+  own door, so the player has to find which door will do; the last fight still gates it if the brass frame is
+  shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
+  million states is the build's limit), and that nothing is lost from any state (a door left in the night room
+  with BLUE taken down outside is fetched again through its own far side).
 - **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
   with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
   needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
