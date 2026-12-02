@@ -44,6 +44,9 @@
 // taken); a stranger (a monster at the start that is no tenant: MAP25's Entryway's) to limbo and back on its start
 // spot once it is free. A monster with no home known (come later, not adopted) is left alone, and a leaf waits for it.
 // A monster walking NOW through a fire door the player opened by USE is Doom's business: the law is about THEN.
+// AFTER (the after lab, 2026-12-02; then.zs T_AFTER): a fire door's leaf AFTER carries user_fire as NOW's and is moved
+// here as NOW's (a Doom door while shut THEN, standing open while open THEN); it joins no regions (AFTER has none), and
+// coming down it waits for whoever stands in it, a monster too: AFTER nothing is sent home (leafAfter, Occupied).
 // THEN is never taken and has no tenants. Measured (the tests' MODE=8): Flip's sectors, sides and milliseconds.
 //
 // A look's decor (MAP25: tools/look25.py; decor25.zs): an AjarDecor25 with args[1] 1 (the Institute's, NOW: a wreck)
@@ -165,6 +168,7 @@ class AjarLeakHandler : EventHandler
 	// region); their USE lines and specials
 	Array<Sector> leaf;
 	Array<int> leafKind, leafOf, leafLive;
+	Array<bool> leafAfter;         // a fire door's leaf AFTER (the after lab): it sends nobody home
 	Array<double> leafWant, leafOpen, leafSpeed, lx1, ly1, lx2, ly2;
 	// leafWant of a leaf that is where it is wanted. Not -1: a height below 0 is a real one (MAP34's fight stands at
 	// -320, and with -1 for "no goal" none of its leaves ever came down NOW: found 2026-12-02).
@@ -345,6 +349,7 @@ class AjarLeakHandler : EventHandler
 	{
 		int k = leaf.Size();
 		leaf.Push(s); leafKind.Push(kind); leafOf.Push(of); leafLive.Push(1);
+		leafAfter.Push(when && when.TimeOf(s.centerspot) == AjarThen.T_AFTER);
 		double low = 1e9, x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
 		for (int i = 0; i < s.lines.Size(); i++)
 		{
@@ -747,7 +752,7 @@ class AjarLeakHandler : EventHandler
 		{
 			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap || a is "AjarThenTarget") continue;
 			if (!InLeaf(a, k)) continue;
-			if (!a.player && a.bIsMonster && a.health > 0
+			if (!a.player && a.bIsMonster && a.health > 0 && !leafAfter[k]
 				&& SendHome(a, String.Format("at (%.0f,%.0f) in a leaf coming down (%.0f,%.0f)", a.pos.x, a.pos.y, leaf[k].centerspot.x, leaf[k].centerspot.y))) continue;
 			held = true;
 		}
