@@ -29167,6 +29167,8 @@ two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) f
   in a go, by the player, says "This door was found hanging.\nNobody has hung it yet." (after the ordinary "You
   unhinge"). Marked on the generator's side by a thing of its own (found_door()), not by an argument of the door: a
   door's args[3] is taken (fixed, unseen, shadow, old from the start), and the thing needed no change to ajar.zs.
+  (2026-12-02: as found it now flickers between the plain look and the forty-year one: "The found door flickers
+  (2026-12-02)".)
 - **R2, old doors hold inside a room of goes.** Nothing new was needed. D hung in F THEN makes its old door in F NOW
   at once (then.zs OldHang: F NOW is free, D was taken from it); it opens onto X NOW and is "Rusted to its frame.". The
   old door is not one of the room's doors (DoorBegin knows only those there at the first entry), and it does not need
@@ -29180,7 +29182,9 @@ two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) f
 - **R4, the contract way** (AjarFoundWay.Wants, AjarFoundDoor.WayOpen, WayTell). W opens to the player who comes up to
   it (alive, within 96 of its face, either side, before its width) only while D hangs in F THEN (so its old door hangs
   in F NOW). Otherwise it stays shut and says, once a go, "The door you came by was found hanging.\nSomebody has yet to
-  hang it." Once the room is left by it (the room in `won`) it stays open.
+  hang it." Once the room is left by it (the room in `won`) it stays open. (2026-12-02: the line is now "The green
+  door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.": "The found door flickers
+  (2026-12-02)".)
 - **R5, an earlier self cannot have walked through a wall** (AjarFoundDoor.WallWatch, Through). Each tic, for each
   earlier self whose record runs: if its recorded places at the tic just played and the one before lie one within 64
   of F's frame thing (in F's recess) and the other within 64 of the middle of X's mouth line, at the same time (NOW:
@@ -29230,7 +29234,8 @@ Run on the full build (./build.sh, exit 0), every check passed, no `AJARTEST x=0
 - S THEN: an open opening of the shutter's size, no shutter (the brief left it to the builder).
 - D's look: forty years old only while it hangs in F NOW as found. Carried and hung THEN it is a plain GREEN door; its
   old door NOW is forty years old again. So the door is seen to be young THEN: right by the times, but the same door
-  goes from old to new when it is carried back.
+  goes from old to new when it is carried back. (2026-12-02: as found it flickers between the two looks instead:
+  "The found door flickers (2026-12-02)".)
 - The found door is marked by a thing of its own (above), not by ajarmap.door(found=True).
 
 ### What reads differently in play than on paper
@@ -30521,6 +30526,8 @@ sixth room whole, the fight as a first version.
 old doors on (Times(old=True)); room 5's way on leads by a passage and a drop of 64 into room 6's A, its zone 16 past
 the drop; room 6's way on leads on to the fight; the level's exit at the end of the fight. The refusal line reworded
 (the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
+(2026-12-02: the found door flickers as found, and the line names its colour: "The found door flickers
+(2026-12-02)".)
 
 **The fight, "prepared forty years ahead".** An ordinary THEN/NOW area on leak.zs's rules (no room of goes, no new
 rules). A, the approach, no region: come into by a drop, safe (blockmonsters at its openings), a wide barred window
@@ -30680,6 +30687,71 @@ the window's frame until close; H's emptiness after the preparation is hard to r
 
 Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
 fight's and room 6's). Not played by hand: all is by scripted runs.
+
+## The found door flickers (2026-12-02)
+
+**Why.** Vadim, 2026-12-02, after playing MAP34's room 6: "Ah I see now, I actually CAN take old door. But it's not
+intuitive, and brakes lows of the earlier levels, where we cannot move old doors". He had stood at the room's way on
+not knowing what to do: the found door wore the forty-year look of the old doors (AJQn, glow 40), and since the early
+levels an old door is rusted to its frame and never moves, so he never tried USE on it. Claude (Fable) offered three
+fixes; "Flicker new/old" was his choice. Built by a worker on Opus in branch `found-door-flicker`.
+
+**The law stays**: a door hung THEN is old NOW, and an old door never moves. The found door, until somebody has hung it
+THEN, is no old door, and no longer looks like a settled one: its past is not settled.
+
+**As built** (src/zscript/found.zs, AjarFoundDoor.Look and OldLook; FOUND and MAP34 room 6 alike):
+
+- While D hangs in F NOW as found (`asFound`, F NOW, shown), it alternates by the level's tic (level.maptime, so the
+  same every run and every replay) through a fixed table of holds, in tics: **old 30, plain 10, old 12, plain 6, old
+  40, plain 14, old 8, plain 8** (a cycle of 128, 90 of it old, about 70%). The brief's table, unchanged: by the shots
+  it reads as a flicker, not a strobe.
+- Old: AJQn and glow 40, as before. Plain: the door's own look as any hung colour door shows it (AjarDoor.Show(): AJDn,
+  glow 80). The glow changes with the sprite, so the flicker is seen on the walls when the door is edge-on.
+- **The surround** of X's mouth NOW (AgeFar(farNow, c, "Q") or "") **flickers with it**: AgeFar only swaps the
+  textures of the lines of the two sectors beside the mouth line, and it is called only at a change of look (8 times
+  a cycle), so it is cheap enough. Its old door NOW keeps the surround aged, steadily. found.zs now follows what
+  then.zs's OldHang ("Q") and OldUnhang ("") last did to the surround, so its own record of it does not go stale at a
+  new go (before, a go that began with the old door taken away could leave the surround young under a door that
+  looked old: found by reading the code, not seen in a run).
+- No sound. Everything else as before: taken and carried it is the plain door (hidden, its sprite set back to AJDn
+  at once, so no AJQ sprite is left on it); hung in F THEN it is a plain door, steady; its old door in F NOW is
+  steadily forty years old and "Rusted to its frame."; at a new go (and after the plate that forgets) FirstDoors puts
+  D back in F NOW, plain by Hang's Show(), and the next tic's look takes it into the right half of the flicker.
+- **The way on's line** (R4, WayTell) names the door's colour, in lower case from its label (AjarDoor.Label(), which
+  is in capitals, made lower): "The green door back there was found hanging.\nSomebody has yet to hang it there,
+  forty years ago." The take line and the hang line are as they were.
+- **One field added to ajar.zs**: AjarDoor.glowR, the radius of the glow as last attached (Show() and Hide() set it;
+  found.zs too). It only records, for the tests (a dynamic light's radius cannot be read from ZScript); no door
+  behaves differently. Nothing else in ajar.zs or then.zs changed; tools/map_found.py and tools/map_borrowed.py
+  unchanged.
+
+**The tests.** Both AsFound() helpers (foundtest.zs, map34.zs) now hold in either half (AJQ3 with glow 40, or AJD3
+with glow 80); MODE 7's check compares the new line. New, in FOUND MODE 3 and MAP34 MODE 3 (room 6, names with r6):
+a per-tic watch of D's look while as found (sprite, glowR and the surround's suffix must agree: old AJQ3/40/"Q" or
+plain AJD3/80/""), while carried (hidden, AJD3, no glow) and while hung THEN with its old door NOW (D AJD3/80, the old
+door AJQ3/40 with the surround "Q").
+
+- `foundFlickers` / `r6foundFlickers` (go 1, ot 5..140): old 98 tics, plain 38, neither 0, 8 changes.
+- `foundFlickersAgainAtGo2` / `r6foundFlickersAgainAtGo2` (go 2, ot 5..50): both looks seen (old 35, plain 11;
+  MAP34 36 and 10), neither 0.
+- `carriedPlainNoFlicker` / `r6carriedPlainNoFlicker`: 133 tics carried, none not plain.
+- `hungThenSteady` / `r6hungThenSteady`: 247 tics hung THEN (more than a cycle), none not steady; the existing
+  r2OldDoorRusted / r6oldDoorRusted still find the old door "Rusted to its frame.".
+
+**Results** (./build.sh exit 0; the runs were made on the earlier full build with the final ZScript put in, whose
+contents are byte for byte the final full build's, and FOUND MODE 3 once more on the final build itself, 18 of 18;
+no `AJARTEST name=0`, no VM abort): `MAP=FOUND` MODE 3 **18** checks, 0 failed (was
+14), 4 **12**, 5 **3**, 6 **8**, 7 **5** (r4WayShutUnpaid with the new line), 8 **5**; `MAP=MAP34` MODE 3 **84**
+(was 80; the level left), 8 **4**. Regressions: `MAP=PDOX` MODE 3 **27**; `MAP=MAP03` MODE 3 16 lines =1, among them
+yellowLooksForty (an ordinary old door still AJQ4).
+
+**What the shots show** (MAP=FOUND MODE 1, view 0, A NOW, shots 6 tics apart): at the old half the door is dull and
+flaking, a faint green haze on the wall beside it; at the plain half (maptime 30..39) the leaf is bright green and its
+glow floods the wall left of the doorway and the doorway's jamb. The change is plain to see even with the leaf nearly
+edge-on. MAP34 has no view of room 6 (its MODE 1 has none); not shot there.
+
+**Departures from the brief**: the field glowR in ajar.zs (above); the surround fix above (a stale record in found.zs,
+not a rule). Not played by hand.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 

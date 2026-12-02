@@ -23,12 +23,16 @@
 //
 // The rules (R1 .. R5 of the lab's brief):
 //  * R1, A FOUND DOOR. D hangs NOW at the start in F although nobody hung it
-//    THEN. While it hangs there as it was found (not taken in this go) it
-//    looks forty years old (the old doors' flaking AJQn, their weaker glow,
-//    the far side's surround aged with it: AgeFar), but it is no old door
-//    (AjarDoor.IsOld is false): USE takes it as any door. The first taking of
-//    it as found in a go, by the player, says "This door was found hanging.
-//    Nobody has hung it yet."
+//    THEN. While it hangs there as it was found (not taken in this go) its
+//    past is not settled, and it flickers (2026-12-02, PLAN.md "The found door
+//    flickers"): by the level's tic, through a table of holds (OldLook), it wears in turn
+//    the forty-year look of the old doors (their flaking AJQn, glow 40, the far
+//    side's surround aged with it: AgeFar "Q") and its own plain look (AJDn,
+//    glow 80, the surround young), old the larger share. It is no old door
+//    (AjarDoor.IsOld is false): USE takes it as any door. Taken, carried or
+//    hung anywhere it is the plain door, steady; its old door in F NOW is
+//    steadily forty years old. The first taking of it as found in a go, by the
+//    player, says "This door was found hanging.\nNobody has hung it yet."
 //  * R2, OLD DOORS HOLD INSIDE A ROOM OF GOES (nothing new in code: then.zs and
 //    plate.zs as they are). D hung in F THEN makes, at once, its old door in F
 //    NOW (OldHang; F NOW is free, D was taken from it), which opens onto X NOW
@@ -48,11 +52,11 @@
 //  * R4, THE CONTRACT WAY (AjarFoundWay). The way on opens to the player who
 //    comes up to it (alive, within APPROACH of its face, either side, before
 //    its width) only while D hangs in F THEN (so its old door hangs in F NOW).
-//    Otherwise it stays shut and says, once a go, "The door back there was
-//    found hanging.\nSomebody has yet to hang it." (2026-12-01, for MAP34's
-//    room 6: said where the player has come by the shutter, not by the door;
-//    it was "The door you came by ..."). Once the room is left by it (the room
-//    won) it stays open.
+//    Otherwise it stays shut and says, once a go, "The green door back there
+//    was found hanging.\nSomebody has yet to hang it there, forty years ago."
+//    (D's colour, in lower case; 2026-12-02: it was "The door back there ...
+//    Somebody has yet to hang it.", and before 2026-12-01 "The door you came
+//    by ..."). Once the room is left by it (the room won) it stays open.
 //  MAP34 (tools/map_borrowed.py, room 6) is this lab's room again
 //  (map_found.found_room), fight 6, with ids of its own.
 //  * R5, AN EARLIER SELF CANNOT HAVE WALKED THROUGH A WALL. Each tic, for each
@@ -83,7 +87,8 @@ class AjarFoundDoor : Actor
 	bool asFound;                   // D hangs in F NOW as it was found, not taken in this go
 	AjarGoLog goLog;                // the go that is on (a new log: a new go)
 	bool takenSaid, hungSaid, waySaid, hadIt;
-	string aged;
+	string aged;                    // the surround of X's mouth NOW as last aged ("Q" or "")
+	bool wasOld;                    // D's old door hung in F NOW at the last Look
 	// (the tests) what was said and seen
 	int takenSays, hungSays, waySays, walls, wallGo, wallAt;
 	int oldAt;                      // the go's tic at which D's old door last came into F NOW (-1: not in this go)
@@ -172,18 +177,55 @@ class AjarFoundDoor : Actor
 		if (inRoom && !th.paradox) WayTell(h, th);
 	}
 
-	// R1: as found it looks forty years old, and so does the surround of X's mouth NOW while it or its old door
-	// opens onto it
+	// R1: as found it flickers between the plain door's look and the forty-year look (its past is not settled), and
+	// the surround of X's mouth NOW with it; its old door, once there, is old and so is the surround, steadily
+	const CYCLE = 128;              // the sum of the holds (OldLook)
+
+	// the look the found door wears at the level's tic t while it hangs as found: forty years old (true) or plain
+	static bool OldLook(int t)
+	{
+		// the holds, in tics: old first, then plain, and so on; 90 of the 128 old
+		static const int holds[] = { 30, 10, 12, 6, 40, 14, 8, 8 };
+		int k = t % CYCLE;
+		for (int i = 0; i < 8; i++)
+		{
+			if (k < holds[i]) return !(i & 1);
+			k -= holds[i];
+		}
+		return true;
+	}
+
+	bool Flickers() { return asFound && door.frame == fNow && !door.bInvisible; }
+
 	void Look(AjarHandler h)
 	{
 		static const name fifty[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
+		static const name plain[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6' };
 		int c = clamp(door.Colour(), 1, 6);
-		if (asFound && door.frame == fNow && !door.bInvisible && door.sprite != GetSpriteIndex(fifty[c]))
+		bool flick = Flickers();
+		bool old = flick && OldLook(level.maptime);
+		int oldSpr = GetSpriteIndex(fifty[c]), plainSpr = GetSpriteIndex(plain[c]);
+		if (old)
 		{
-			door.sprite = GetSpriteIndex(fifty[c]);
-			door.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[c], 40, 40, 0, (0, 0, 56));
+			if (door.sprite != oldSpr || door.glowR != 40)
+			{
+				door.sprite = oldSpr;
+				door.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[c], 40, 40, 0, (0, 0, 56));
+				door.glowR = 40;
+			}
 		}
-		string age = (asFound && door.frame == fNow) || OldNow() ? "Q" : "";
+		else if (door.sprite == oldSpr)
+		{
+			// the plain look again (the flicker's other half, or no longer as found): as any hung door shows, or, carried
+			// (hidden), only its sprite
+			if (door.frame && !door.bInvisible) door.Show();
+			else door.sprite = plainSpr;
+		}
+		// the surround: then.zs ages it with the old door (OldHang "Q") and makes it young again when the old door goes
+		// (OldUnhang ""); what it last did is what the surround is
+		bool on = OldNow();
+		if (on != wasOld) { wasOld = on; aged = on ? "Q" : ""; }
+		string age = old || on ? "Q" : "";
 		if (age != aged) { aged = age; h.AgeFar(farNow, c, age); }
 	}
 
@@ -256,7 +298,7 @@ class AjarFoundDoor : Actor
 		if (!w || !mo || waySaid || Kept() || !Before(w, mo, APPROACH)) return;
 		waySaid = true;
 		waySays++;
-		h.Say("The door back there was found hanging.\nSomebody has yet to hang it.");
+		h.Say(String.Format("The %s door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.", door.Label().MakeLower()));
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info found way refused at ot %d (go %d)", th.ot, th.takes.Size());
 	}
 }

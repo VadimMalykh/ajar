@@ -9,7 +9,10 @@
 //     through D; takes D (R1's line), carries it through the clocked doorway (R3),
 //     hangs it in F THEN (R2's line; the old door in F NOW, rusted); back; through
 //     S while the earlier self stands on P; W opens (R4); out. W shut until the
-//     hang; no universe ended.
+//     hang; no universe ended. The flicker (2026-12-02): as found, both looks are
+//     seen in go 1 and again at go 2's start, each with its glow and surround;
+//     carried, D is plain and never flickers; hung THEN, D stays plain and its
+//     old door NOW stays forty years old for over a cycle.
 //  4  order two. Go 1: takes D, carries it THEN, hangs it, comes back, walks through
 //     the old door in F NOW into X, stands on P, out. Go 2: the doors are put back;
 //     the earlier self does all of it again for real (the old door at the tic it
@@ -52,6 +55,9 @@ class FoundTest : EventHandler
 	// what was seen along the way
 	int inX1, onP1, takeOt, hangOt, oldAt1, offAt, shutAt, maxY, waysAt;
 	bool shutBefore, carriedNow, carriedThen, noWall, anewDone;
+	// the flicker (found.zs, R1): per go, the looks seen while D hangs as found; while carried, the tics and those not
+	// plain; while it hangs THEN with its old door NOW, the tics and those not steady
+	int lkGo, lkOld, lkPlain, lkBad, lkFlips, lkLast, carriedTics, carriedBad, steadyTics, steadyBad;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 
@@ -120,8 +126,72 @@ class FoundTest : EventHandler
 		while (d = AjarDoor(it.Next())) if (d.IsOld()) n++;
 		return n;
 	}
-	// D hangs in F NOW as found, and looks it
-	bool AsFound() { return fd.asFound && D().frame == FNow() && D().sprite == Actor.GetSpriteIndex('AJQ3') && !D().IsOld() && !D().bInvisible; }
+	// D hangs in F NOW as found, and looks it: in either half of the flicker
+	bool AsFound() { return fd.asFound && D().frame == FNow() && LookOf(D(), false) >= 0 && !D().IsOld() && !D().bInvisible; }
+	// the surround of X's mouth NOW: "Q" (forty years), "" (young), or what else its colour's wall is
+	string SurroundAge()
+	{
+		Line l = h.FindLine(fd.farNow);
+		string base = String.Format("AJTR%d", D().Colour());
+		for (int k = 0; l && k < 2; k++)
+		{
+			Sector sc = k ? l.backsector : l.frontsector;
+			for (int i = 0; sc && i < sc.lines.Size(); i++)
+				for (int sd = 0; sd < 2; sd++)
+				{
+					Side side = sc.lines[i].sidedef[sd];
+					for (int part = Side.top; side && part <= Side.bottom; part++)
+					{
+						string n = TexMan.GetName(side.GetTexture(part));
+						if (n.Left(base.Length()) ~== base) return n.Mid(base.Length());
+					}
+				}
+		}
+		return "?";
+	}
+	// a shown door's look: 1 forty years old (AJQ3, glow 40), 0 plain (AJD3, glow 80), -1 neither; `around`: the
+	// surround of X's mouth NOW goes with it
+	int LookOf(AjarDoor d, bool around)
+	{
+		if (!d || d.bInvisible) return -1;
+		string a = around ? SurroundAge() : "";
+		if (d.sprite == Actor.GetSpriteIndex('AJQ3') && d.glowR == 40 && (!around || a ~== "Q")) return 1;
+		if (d.sprite == Actor.GetSpriteIndex('AJD3') && d.glowR == 80 && (!around || a == "")) return 0;
+		return -1;
+	}
+	string LookState()
+	{
+		return String.Format("old %d plain %d neither %d flips %d; now %d (sprite %s glow %d surround '%s')", lkOld, lkPlain, lkBad, lkFlips,
+			LookOf(D(), true), D().sprite == Actor.GetSpriteIndex('AJQ3') ? "AJQ3" : D().sprite == Actor.GetSpriteIndex('AJD3') ? "AJD3" : "other",
+			D().glowR, SurroundAge());
+	}
+	// each tic, before the mode's walk
+	void LookWatch()
+	{
+		int g = GoNum();
+		if (g != lkGo) { lkGo = g; lkOld = lkPlain = lkBad = lkFlips = 0; lkLast = -1; }
+		if (th.ot >= 5 && fd.asFound && D().frame == FNow())
+		{
+			int l = LookOf(D(), true);
+			if (l == 1) lkOld++;
+			else if (l == 0) lkPlain++;
+			else lkBad++;
+			if (l >= 0 && lkLast >= 0 && l != lkLast) lkFlips++;
+			if (l >= 0) lkLast = l;
+		}
+		if (h.carried == D())
+		{
+			carriedTics++;
+			if (D().sprite != Actor.GetSpriteIndex('AJD3') || !D().bInvisible || D().glowR) carriedBad++;
+		}
+		if (D().frame == FThen() && fd.OldNow())
+		{
+			steadyTics++;
+			AjarDoor o = FNow().door;
+			if (D().sprite != Actor.GetSpriteIndex('AJD3') || D().glowR != 80 || D().bInvisible || LookOf(o, true) != 1) steadyBad++;
+		}
+	}
+	bool Flickered() { return lkOld > lkPlain && lkPlain > 0 && !lkBad && lkFlips >= 2; }
 	// D hung in F THEN, its old door in F NOW opening onto X NOW, D onto X THEN
 	bool HungThen()
 	{
@@ -190,6 +260,7 @@ class FoundTest : EventHandler
 				s ? s.Opened() : -1, w ? w.Opened() : -1, p && p.pressed, h.carried ? h.carried.Label() : "-", th.paradoxes, mo.health);
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d", t, th.ot, th.takes.Size(), th.paradoxCopy)); }
 		if (!InThen(mo)) maxY = max(maxY, int(mo.pos.y));        // (NOW: how far north the player has come)
+		LookWatch();
 		if (mode == 1) Views(mo, t);
 		else if (mode == 3) Walk3(mo, t);
 		else if (mode == 4) OrderTwo(mo, t);
@@ -242,7 +313,8 @@ class FoundTest : EventHandler
 		{
 			if (o == 3)
 				Check("begun", th.goes && th.fight == 1 && Nailed() && AsFound() && !FThen().door && !OldCount() && s.IsShut() && w.IsShut()
-					&& !fd.Kept() && th.pdxClock, String.Format("D %d asFound %d flaking %d", D().frame ? D().frame.args[0] : 0, fd.asFound, D().sprite == Actor.GetSpriteIndex('AJQ3')));
+					&& !fd.Kept() && th.pdxClock, String.Format("D %d asFound %d look %d", D().frame ? D().frame.args[0] : 0, fd.asFound, LookOf(D(), false)));
+			if (o == 140) Check("foundFlickers", AsFound() && Flickered(), LookState());
 			OrderOneGo1(mo, key, 0, 600);
 		}
 		if (g == 2)
@@ -255,6 +327,7 @@ class FoundTest : EventHandler
 				shutBefore = true;
 			}
 			if (o == 4) Check("foundLookAgain", AsFound());
+			if (o == 50) Check("foundFlickersAgainAtGo2", AsFound() && lkOld > 0 && lkPlain > 0 && !lkBad, LookState());
 			if (o == inX1 + 2) Check("selfThroughDNoWall", e && InX(e) && !th.paradox && !fd.walls, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
 			if (shutBefore && !fd.Kept() && !w.IsShut()) shutBefore = false;
 			OutOfBox(mo, key, 0, e && InX(e));
@@ -278,6 +351,7 @@ class FoundTest : EventHandler
 			if (Leg(7, key))
 			{
 				Check("wShutUntilTheHang", shutBefore && w.IsShut() && !fd.Kept());
+				Check("carriedPlainNoFlicker", carriedTics > 30 && !carriedBad && h.carried == D(), String.Format("carried %d tics, %d not plain", carriedTics, carriedBad));
 				mo.angle = 180;
 				PressUse(mo);
 				hangOt = o;
@@ -315,6 +389,7 @@ class FoundTest : EventHandler
 			if (Leg(18, key) && Since() == 20)
 			{
 				Check("r4WayOpensWhenKept", w.IsOpen() && fd.Kept() && !fd.waySays && !th.paradox && !fd.walls, String.Format("W %.2f", w.Opened()));
+				Check("hungThenSteady", steadyTics >= AjarFoundDoor.CYCLE && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
 				Next();
 			}
 			if (Leg(19, key)) To(mo, (256, 1400));
@@ -543,7 +618,7 @@ class FoundTest : EventHandler
 			if (Leg(5, key) && Since() == 5)
 			{
 				Check("r4WayShutUnpaid", w.IsShut() && !fd.Kept() && fd.waySays == 1
-					&& Said() == "The door back there was found hanging.\nSomebody has yet to hang it.", String.Format("said \"%s\"", Said()));
+					&& Said() == "The green door back there was found hanging.\nSomebody has yet to hang it there, forty years ago.", String.Format("said \"%s\"", Said()));
 				Next();
 			}
 			if (Leg(6, key)) { mo.vel.xy = (0, FOOT); if (Since() == 30) { Check("wHoldsTheBodyBack", mo.pos.y < 1040 && w.IsShut()); Next(); } }
@@ -628,6 +703,7 @@ class FoundTest : EventHandler
 	void Views(PlayerPawn mo, int t)
 	{
 		View(mo, t, 0, 220, 300, 152, "A NOW: D found in F (west wall), S to the right");
+		if (t >= 20 && t < 90) Info(String.Format("view 0 t=%d maptime %d: D's look %d (glow %d, surround '%s')", t, level.maptime, LookOf(D(), true), D().glowR, SurroundAge()));
 		if (t == 20 + 80 * 1 - 5)
 		{
 			AjarDoor d = h.Unhang(FNow());

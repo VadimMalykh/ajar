@@ -134,6 +134,7 @@ class AjarDoor : Actor
 	AjarDoor oldOf;    // an old door (args[1] OLD, then.zs, a door left hanging): the colour door hung at an earlier time
 	int oldColour;     // ... its colour
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
+	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (found.zs sets it too)
 
 	Default
 	{
@@ -256,11 +257,12 @@ class AjarDoor : Actor
 		if (IsOld()) sprite = GetSpriteIndex(oldYears > 10 ? fiftySpr[clamp(c, 1, 6)] : tenSpr[clamp(c, 1, 6)]);     // dulled, or flaking
 		bInvisible = false;
 		bOnlyVisibleInMirrors = args[3] == 2;      // ajarmap.door(unseen=True), until it is first taken
-		if (bOnlyVisibleInMirrors) A_RemoveLight('glow');
+		if (bOnlyVisibleInMirrors) { A_RemoveLight('glow'); glowR = 0; }
 		else
 		{
 			int r = IsOld() ? (oldYears > 10 ? 40 : 60) : 80;      // an old door's glow is weaker, the older the weaker
 			A_AttachLight('glow', DynamicLight.PointLight, glow[c], r, r, 0, (0, 0, 56));
+			glowR = r;
 		}
 	}
 
@@ -268,6 +270,7 @@ class AjarDoor : Actor
 	{
 		bInvisible = true;
 		A_RemoveLight('glow');
+		glowR = 0;
 	}
 
 	override bool Used(Actor user)
