@@ -30829,7 +30829,10 @@ in leak.zs, a sentinel no floor can be (`const IDLE = -65536`; `leafWant.Push(ID
 `leafWant[k] = IDLE;`, `leafWant[k] <= IDLE` in `Arrived` and `DoomDoor`). Tried on a scratch copy of the package
 only (not committed): MODE 11 16 of 16, MODE 3 89 of 89, the kept-out monsters sent home as the leaves come down.
 
-### Results (the worktree's packages; the full build below)
+### Results (the worktree's full build, `./build.sh`: exit 0, 25 minutes, the machine shared, load about 16)
+
+MODE 9, 10 and 11 were run again on the full build's package: 5, 2 and 15 of 16 (the same one failing); the rest on
+packages patched from a quick build with this branch's MAP34, zscript and textures.
 
 - `MAP=MAP34` with this branch's leak.zs: MODE 3 **88 of 89** (hNowUntakenNobodyThere fails: the bug above) and
   levelLeft; MODE 11 **15 of 16** (the same) and fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8
