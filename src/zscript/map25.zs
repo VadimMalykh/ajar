@@ -529,10 +529,11 @@ class OpenDoorTest : EventHandler
 	}
 
 	// === MODE=6: Doom's music wherever Doom is (AjarClassic.WorldTick) ==========================================
-	// A (taken at the start) before Entryway: the level's own; Entryway: its own at once; A again: still Entryway's;
+	// A (taken at the start) before Entryway: the level's own; Entryway: its own after the wait; A again: still Entryway's;
 	// a walk through D1 into the hall (untaken) and back, shorter than the wait: nothing; the hall: the level's own
 	// only after AjarClassic.DOOM_MUSIC_WAIT tics; A: Entryway's again after as long; A untaken under the player (D2
-	// shut THEN) and taken again: the same; THEN its own at once, and NOW in A Entryway's at once.
+	// shut THEN) and taken again: the same; THEN its own at once, and NOW in A Entryway's at once. All this with
+	// AjarClassic.musicMinTest 1 (MusicShort: a change by place waits the 70 tics only); then the 30 s (DoomMusicThirty).
 	AjarClassic mc;
 	int away;
 	bool walkCount;
@@ -541,11 +542,13 @@ class OpenDoorTest : EventHandler
 	{
 		int WAIT = AjarClassic.DOOM_MUSIC_WAIT;
 		mc = AjarClassic.Get();
+		MusicShort();
 		string own = th.nowMusic, doom = "D_RUNNIN";
 		if (walkCount && !Taken(RegionAt(mo))) away++;
 		if (At()) { Check("classicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=6 needs build/ajar-classic.pk3)"); Pose(mo, -1200, -6200, 90); }
 		if (End(80)) { Check("musicTakenBeforeEntryway", RegionAt(mo) == RA && Taken(RA) && mc.playing == own && mc.musicChanges == 0 && mc.doomMusic == "", Music()); Pose(mo, -96, 900, 270); }
-		if (At()) { Check("musicEntrywayAtOnce", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == doom && mc.musicChanges == 1, Music()); Pose(mo, -1200, -6200, 270); }
+		if (End(WAIT - 1)) Check("musicEntrywayNotBeforeTheWait", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == own && mc.musicChanges == 0 && mc.doomMusic == doom, Music());
+		if (At()) { Check("musicEntrywayAfterTheWait", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == doom && mc.musicChanges == 1, Music()); Pose(mo, -1200, -6200, 270); }
 		if (End(100)) Check("musicTakenKeepsEntryways", RegionAt(mo) == RA && mc.playing == doom && mc.musicChanges == 1, Music());
 		// a short crossing: D1 opened from A, a few steps into the hall and back
 		if (At()) { Pose(mo, -1200, -6620, 270); PressUse(mo); }
@@ -571,10 +574,42 @@ class OpenDoorTest : EventHandler
 		// THEN: its own at once; NOW again, in A: Entryway's at once (a change of time, as before)
 		if (At()) Pose(mo, OFF - 1200, -6200, 90);
 		if (At()) { Check("musicThenItsOwn", InThen(mo) && mc.playing == th.ThenMusic() && mc.musicChanges == 6, Music()); Pose(mo, -1200, -6200, 90); }
-		if (At()) { Check("musicNowFromThenAtOnce", !InThen(mo) && Taken(RA) && mc.playing == doom && mc.musicChanges == 7, Music()); Done(); }
+		if (At()) Check("musicNowFromThenAtOnce", !InThen(mo) && Taken(RA) && mc.playing == doom && mc.musicChanges == 7, Music());
+		DoomMusicThirty(mo);
 	}
 
-	// === MODE=7: the same kept over a save and a load (smoke_MAP25_7.cfg: save at 120 tics, load 20 after) ======
+	// MODE=6, then the 30 s (since 2026-12-02; PLAN.md "Music: a change by place waits until the one playing has had
+	// 30 seconds"), the rule's own minimum (AjarClassic.MUSIC_MIN_TICS): from A (Entryway's, just put on again by the
+	// change of time) into the hall: the level's own not before 30 s after that change, however long it is wanted, and
+	// at 30 s; THEN 1 s after it: its own at once; NOW in A: Entryway's at once; the hall again: the level's own 30 s
+	// after that.
+	bool musicShortSet;
+	int thirtyFrom;
+	void MusicShort() { if (!musicShortSet) { mc.musicMinTest = 1; musicShortSet = true; } }
+	string MusicSince() { return String.Format("the last change at %d, now %d, %d after %d; ", mc.musicAt, level.maptime, level.maptime - thirtyFrom, thirtyFrom) .. Music(); }
+	void Thirty25(string name, string before, string after)
+	{
+		int MIN = AjarClassic.MUSIC_MIN_TICS;
+		if (End(MIN - 2)) Check(name .. "NotBeforeThirtySeconds", mc.playing == before && mc.doomWant == after && level.maptime - thirtyFrom == MIN - 1
+			&& mc.doomWaited >= MIN - 3, MusicSince());
+		if (At()) Check(name .. "AtThirtySeconds", mc.playing == after && mc.musicAt == level.maptime && mc.musicAt - thirtyFrom == MIN, MusicSince());
+	}
+	void DoomMusicThirty(Actor mo)
+	{
+		string own = th.nowMusic, doom = "D_RUNNIN";
+		if (At()) { mc.musicMinTest = 0; thirtyFrom = mc.musicAt; Pose(mo, -1200, -7000, 90); }
+		Thirty25("musicHall", doom, own);
+		if (End(35)) Pose(mo, OFF - 1200, -7000, 90);
+		if (At()) Check("musicThenOneSecondAfterAtOnce", InThen(mo) && mc.playing == th.ThenMusic() && mc.musicAt == level.maptime
+			&& mc.musicAt - thirtyFrom == AjarClassic.MUSIC_MIN_TICS + 36, MusicSince());
+		if (At()) Pose(mo, -1200, -6200, 90);
+		if (At()) Check("musicNowAgainAtOnce", !InThen(mo) && Taken(RA) && mc.playing == doom && mc.musicAt == level.maptime, MusicSince());
+		if (At()) { thirtyFrom = mc.musicAt; Pose(mo, -1200, -7000, 90); }
+		Thirty25("musicHallAgain", doom, own);
+		if (At()) Done();
+	}
+
+	// === MODE=7: the same kept over a save and a load (smoke_MAP25_7.cfg: save at 200 tics, load 20 after) ======
 	// Entryway's music heard, A taken: Entryway's plays; saved and loaded: Entryway's again (GZDoom puts on the music
 	// saved; "the engine" is "" under smoke.sh's -nosound), and the leak's rule after it: the hall the level's own
 	// after the wait. A load is told by a transient field (false again after it): WorldLoaded is not called then.
@@ -583,10 +618,11 @@ class OpenDoorTest : EventHandler
 	void SaveLoad(Actor mo)
 	{
 		mc = AjarClassic.Get();
+		MusicShort();
 		bool loaded = !live7 && tic > 1;
 		live7 = true;
 		if (At()) { Check("classicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=7 needs build/ajar-classic.pk3)"); Pose(mo, -96, 900, 270); }
-		if (End(5)) Pose(mo, -1200, -6200, 90);
+		if (End(AjarClassic.DOOM_MUSIC_WAIT + 5)) Pose(mo, -1200, -6200, 90);
 		if (End(40)) Check("saveEntrywaysInA", Taken(RA) && mc.playing == "D_RUNNIN" && mc.musicChanges == 1, Music());
 		if (loaded)
 		{

@@ -17649,7 +17649,10 @@ their checksums show (3C9902E3..., 291F2441...), whatever Ajar calls its own.
   frame 105 in its start room (line 30), and The Catacombs (MAP22) at
   (24576, 16384) with GREEN's far side 203 (line 582).
 - Music: `AjarClassic.WorldTick` plays the `user_music` of the player's
-  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines.
+  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines. (Since
+  2026-12-02 a change waits 70 tics and until the one playing has had
+  30 s: "Music: a change by place waits until the one playing has had 30
+  seconds".)
 
 **What the runs showed** (`classicDone=1`, all passed):
 
@@ -25145,7 +25148,8 @@ walls).
 - Music: on a joined level `AjarClassic` plays it all (then.zs's `Music()` stands down when there is one): NOW
   the sector's `user_music` (D_RUNNIN in id's sectors), or, where it is empty, then.zs's NOW music (the map's,
   AJM_DEAD); THEN then.zs's THEN music (AJM_AFTR); the time from then.zs's `TimeOf`. CLASSIC is played as
-  before.
+  before. (Since 2026-12-02 a change by place, here and on CLASSIC, waits 70 tics and until the music playing has
+  had 30 s; a change of time is at once: "Music: a change by place waits until the one playing has had 30 seconds".)
 - `classic.py mapcheck LEVEL [out.png]`: tools/mapcheck.py on a joined level, its sectors traced from the
   level's lines.
 - Map PIECE in MAPINFO (handlers AjarClassic, AjarThenHandler, PieceTest; sky SKY1, music AJM_DEAD); ajar.zs
@@ -26666,7 +26670,10 @@ The rules (as decided with Vadim):
    playing, for `AjarClassic.DOOM_MUSIC_WAIT` (70) tics in a row. Every other change (into a sector with its own
    music, to THEN or BEFORE and back, the first tic) is at once, as before. So stepping out of Entryway into an
    untaken corridor now keeps D_RUNNIN for two seconds before AJM_DEAD, and from THEN into a taken corridor
-   D_RUNNIN starts at once.
+   D_RUNNIN starts at once. (Since 2026-12-02 rule 3 is the rule of every level and more: every change by place,
+   the step into a sector with its own music included, waits the 70 tics and also until the music playing has had
+   30 s since the last change; to THEN or BEFORE and back and the first tic stay at once. See "Music: a change by
+   place waits until the one playing has had 30 seconds".)
 
 The state (`doomMusic`, `doomWant`, `doomWaited`) is in the handler's fields and so in a savegame as `playing` is;
 GZDoom 4.12 itself puts on again at a load the music that played when the game was saved (seen in a run with
@@ -29618,7 +29625,8 @@ small room of Ajar's (the start, where the colour doors lean).
 7. **Music.** `AJM_ENGN` in Ajar's room; each piece's own track in it; any change waits until the wanted music has
    been the same for `DOOM_MUSIC_WAIT` tics (70) in a row, except the first tic of the level; a flag of the level's
    handler ("the last fight") after which `AJM_ENGN` plays everywhere, at once. MAP25's and CLASSIC's rules
-   unchanged.
+   unchanged. (Since 2026-12-02 a change also waits until the music playing has had 30 s, here and on every level:
+   "Music: a change by place waits until the one playing has had 30 seconds".)
 8. **Numbers for the design**: each of the four maps' size, monsters by class on each skill (the mancubi and
    arachnotrons above all), keys, the lines that are walls with void behind them near the places MAP26 wants
    (frames), the level's load time and line count with all four whole.
@@ -29739,7 +29747,9 @@ stands down as PIECE does and keeps its monsters), classic.zs (music by place wi
    counted); the hub D_DDTBLU after 70 tics in it (still AJM_ENGN at 69); through RED into the box and back within
    the wait: nothing changes; the box D_THE_DA, Underhalls D_STALKS, Ajar's room AJM_ENGN, the box again D_THE_DA,
    each after 70 and not at 69; the "last fight" flag (AjarClassic.lastFight): AJM_ENGN at once, and 100 tics in the
-   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below).
+   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below). (Since 2026-12-02
+   each of those changes but the box's also waits for 30 s since the one before, and MODE 8 checks that: "Music: a
+   change by place waits until the one playing has had 30 seconds".)
 8. **Numbers** (`tools/classic.py numbers`, run in the container; MAP08, MAP06, MAP02, MAP07 by their checksums).
    - MAP08: 3904 by 3776, 649 lines, 127 sectors, 242 things. Monsters, skills 1-2 / 3 / 4-5: 66 / 111 / 144 (imps
      26 / 49 / 55, barons 17 / 18 / 20, demons 14 / 29 / 43, cacodemons 5 / 6 / 11, a cyberdemon on all). No mancubi
@@ -30286,7 +30296,9 @@ the budget tools as for the other levels.
 
 **Music**: the level's own `AJM_ENGN` (the start is in A, so D_STALKS is heard first after the wait; J1, J2, the
 hub's alcoves cut by Ajar and BLUE's room are Ajar's); D_STALKS in A, D_DDTBLU in H and K, D_THE_DA in C, D_SHAWN in
-D until the last fight's flag, which is set by the first step into the arena.
+D until the last fight's flag, which is set by the first step into the arena. (Since 2026-12-02 a change by place
+waits the 70 tics and until the music playing has had 30 s: "Music: a change by place waits until the one playing
+has had 30 seconds".)
 
 **The model** (`tools/puzzle26.py`, as the other levels'): places A, J1, H and its alcoves, C (box, hall, pen), K,
 J2, D (arena, stair top), BLUE's room; the three keys; the four doors, one carried; the pen and the trap; 666 and
@@ -30424,7 +30436,7 @@ MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the
 | MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
 | MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
 | MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
-| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before (since 2026-12-02: each 30 s after the change before and not at the tic before, "Music: a change by place waits until the one playing has had 30 seconds"); the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
 | MODE=9, views | 23 screenshots | below |
 
 **Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
