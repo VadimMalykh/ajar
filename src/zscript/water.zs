@@ -596,6 +596,18 @@ class AjarWaterHandler : EventHandler
 
 	AjarBasin BasinAt(Vector2 p) { return BasinOfSector(level.PointInSector(p)); }
 
+	// Water stands in frame f: its basin (the one a door hung there links) wet and HOLD or more over its sill, the
+	// water that holds a pressure door. Such a frame is shut to a lodger, as one with a door in it is (enemies.zs,
+	// AjarLodger; PLAN.md, "MAP20 "High Water": the second version, as decided", 2). No basin at the frame (an
+	// outfall is never wet), no basin in the level, or before the first tic: no.
+	bool Standing(AjarFrame f)
+	{
+		if (!ready || !any || !f || !h) return false;
+		Line l = h.FindLine(f.args[0]);
+		let b = BasinAtLine(l);
+		return b && b.Wet() && b.w - Sill(l) >= AjarPressureDoor.HOLD;
+	}
+
 	static double Sill(Line l)
 	{
 		Vector2 mid = (l.v1.p + l.v2.p) / 2;
