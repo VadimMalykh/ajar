@@ -130,6 +130,79 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the Circle's fight, new in the third version, included).
+- **B: the lion's cage in the room behind the hub's E door.** The room does nothing but hold its tenants; id's
+  lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
+  now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
+  behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
+- **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
+  is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
+  it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
+  As built (the third version, point 3): the arachnotrons dead, the stair rises, a fixed doorway at its top leads
+  to the vestibule, the door to the night room stands open, and BLUE is carried in on foot and hung in the brass
+  frame: the trick of MAP24 and MAP25 with the hard part (getting BLUE into the room it opens onto) given away.
+  Plan: settled on Fable with Vadim first (one puzzle at the end, the level stays a level of fights; the secret
+  way out stays MAP27's). A first thought of the session's (Claude on Fable), not decided and not read by Vadim:
+  no way on foot from the arena into the night room (the vestibule and its door go; the stair's top gets a
+  reward or a frame), and a plain frame in the night room. Then BLUE gets in only through another door: carry a
+  door in through BLUE hung in a gate, hang it in the night room's frame, go out, take BLUE down, walk BLUE to
+  that door's far side and step through. Of the five only GREEN's far side (A's closet) is walked to without its
+  own door, so the player has to find which door will do; the last fight still gates it if the brass frame is
+  shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
+  million states is the build's limit), and that nothing is lost from any state (a door left in the night room
+  with BLUE taken down outside is fetched again through its own far side).
+- **B: the way out's brass frame takes any door** (owed, not built, nothing designed). Vadim, 2026-12-02, from play:
+  "I noticed that many maps has specific exit frame, for example map26, on exit room has frame that only accepts
+  blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be blue door, this
+  user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26 and all other
+  maps if needed." Now: MAP26's night room is `ajarmap.way_home(..., BLUE, only=True)`: its brass is inlaid blue
+  and any other door is refused ("The brass frame takes one door only: the one that opens onto this room.").
+  Wanted: the frame takes any door as any frame does; only the door that opens onto the room makes the way out;
+  which one that is, the player works out. Every map with such a frame (the generators' `way_home(only=True)`):
+  MAP08, 11, 12, 13, 15 (the plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24, 25 and 26.
+  MAP05 and 06 take any door already, MAP20's two since 2026-11-29. Claude's notes for whoever takes it up:
+  - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
+    hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
+    not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
+    lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
+    not to pass over.
+  - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
+    (plain brass, as MAP20's) is Vadim's to say.
+  - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
+    dictating, to be judged with this. Not meant unless Vadim says so: the brass frames of a chain (MAP09, 10),
+    the sprung frames and the frames inside a level that take one door (MAP12's booth, MAP24's 126 and 146).
+  - A built way out comes down again since 2026-12-02 ("A built way out comes down again"): with an open frame
+    the swap there (another door for the one that made the way out) shuts it, as it does in MAP20's.
+- **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
+  too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
+  Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
+- **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
+  with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
+  needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
+  (201) is cut into the box's wall: the crusher's block coming down shows no side face (an upper texture missing on
+  the lines round the crusher's sector, or on the lines the cut for the far side made; or the face is there and
+  dark). If not that: the red key door in A (J1's, DOORRED2) and what stands by it; ask Vadim which when it is
+  taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
+  half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
+  is one.
+- **A: a hung door's leaf is lower than its frame.** Vadim, 2026-12-02, from play, with a shot of GREEN hung in a
+  frame of C's hall, its leaf open: "Also some issue with green door". Not looked at in the game by the session;
+  read from the shot and the code: the hole in the wall is about a third taller than the leaf beside it. MAP26's
+  recesses and stubs are 128 high (`height=128` in every `cut` and `recess` of `tools/map_anydoor.py`: a cyberdemon
+  is 110), the leaf is the usual 96 (`ajarmap.DOOR_H`), so every door of MAP26 hangs 32 short of its lintel, in
+  frames, gates and far sides alike. Plan: ask Vadim that this is what he meant; then the leaf as high as its
+  frame in MAP26 (the leaf's actor scaled or a 128 leaf picture, by the recess's height), looked at in MODE 9's
+  views of a hung door open and shut; the other levels' leaves (96 in 96) unchanged.
+- **A: a teleporter's pad is drawn split in four.** Vadim, 2026-12-02, from play, with a shot of a teleporter closet
+  (floor and ceiling pads both cut by a cross off their middle): "Issue with teleport drawing". Read from the code,
+  not yet measured: Doom's flats lie on the world's 64 grid, and four of the five pieces are moved by offsets that
+  are no multiple of 64 (`tools/map_anydoor.py`: A (624, -400), C (4600, 1500), D (8000, 2000), the Circle (4400,
+  -2200); H (0, 0) alone is on the grid), and `tools/classic.py` moves vertices and things only: no flat is panned.
+  So every flat of those pieces sits off id's place: seen on the pads (GATE1 to GATE4), and to be looked for on
+  ceiling lights and tiled floors too. The same holds for the labs made by `classic.py` (CLASSIC, PIECE, EIGHT) and
+  for MAP25's Doom piece if it is moved. Plan: `classic.Piece` pans the floor and ceiling of every sector it keeps
+  by its offset modulo 64 (UDMF `xpanningfloor`, `ypanningfloor`, `xpanningceiling`, `ypanningceiling`; the sign by
+  a look at one pad), Ajar's own sectors between pieces left as they are; a view of each kept teleporter (A's 94,
+  C's 125, the pit's, the Circle's) in MODE 9.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -193,6 +266,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
+6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
+   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair.
 
 ## Pitch
 
@@ -28967,7 +29042,9 @@ log, and no line of a check with 0 followed by a note).
   cannot get back to the time door either (70 tics running) before go 1's passage of C2, which ends the universe
   in go 2. So two more goes (one on each plate) do not pay a straight-through go 1 as the design says; only the
   plate that forgets does (or a go 1 that took between about 2 and 4 seconds from C1 to C2). Not redesigned;
-  for Fable to decide (e.g. the middle room longer, or the time door nearer C1's plate).
+  for Fable to decide (e.g. the middle room longer, or the time door nearer C1's plate). Superseded on
+  2026-12-02 by "The gates: a moment nobody held stays owed (2026-12-02)": go 2's missed moment at C2 no longer
+  ends the universe, so a straight-through go 1 is paid by two more goes, one on each plate, as the design first said.
 - Room 3's lever is thrown at 0:08 and 0:13 by the test (the bridges take 64 tics, so throws closer than about 3 s
   leave go 2 no time over bridge 2).
 
@@ -28993,7 +29070,9 @@ stands on one plate ends at the other gate's moment whatever a third go would do
 through both gates cannot be paid at all; the room's one answer is to wait in the middle room, and the rushed go is
 undone by the plate that forgets. The room stays as built: its lesson is that the timetable made in go 1 is the
 one a later self has to serve. Open for Vadim's play: whether the end at C2's moment says enough for the player to
-find the wait, or the room needs a word.
+find the wait, or the room needs a word. Superseded on 2026-12-02 by "The gates: a moment nobody held stays owed
+(2026-12-02)": Vadim found that a moment a later self missed can still be held by a still later one, so that moment
+now stays owed instead of ending the universe, and a straight-through go 1 is paid by two more goes, one on each plate.
 
 ## MAP16: an arch-vile in RED's ambush (built 2026-12-01)
 
@@ -31083,6 +31162,109 @@ the passage.
 - R6's hook in ajar.zs (one line, above).
 
 Not played by hand.
+
+## The gates: a moment nobody held stays owed (2026-12-02)
+
+**Why.** Vadim, 2026-12-02, playing MAP34's room 5: go 1 walked through both gates; in go 2 he stood on the first
+gate's plate at its moment, did not reach the second plate by the second gate's moment, and got PARADOX. "But it's
+not true, because I still can go to time room again, go out and stay on the second plate, right?" He is right: what
+a later self has not done yet, a still later self can do. The rule as built ("in every later go the plate must be
+pressed at each owed tic of every earlier go; the first tic it is not, the universe ends") is replaced. The rule
+below and the new line's wording are Claude's (Fable), on Vadim's word about the paradox; built by a worker on Opus
+in branch `gate-moment-stays-owed`.
+
+**The rule as built** (src/zscript/pdox.zs; the lab's rooms and MAP34's, nothing else):
+
+- A gate no longer ends the universe. The end with "Your earlier self came through the gate at this moment, and
+  nobody held it open" is gone. Touching an earlier self, and the floor and room rules for an earlier self
+  (PdoxWatch), are as they were.
+- The gate opens for the earlier self again as it did in that self's own go. Each go writes down, per gate, the
+  stretches in which the gate was wanted open on credit for the player (AjarGoLog.wFrom, wTo, wGate: first tic,
+  the tic after the last, the gate's tag). In every later go the gate is wanted open at those tics too, OR-ed with
+  the player's own credit, which is unchanged. Every go starts with every shutter shut (ShuttersShut, at BeginGoes,
+  NextGo and Anew), as the recorded go did, so the gate moves as it moved then; a plate pressed earlier only has it
+  more open. The earlier self walks through an open gate, and PdoxWatch's "less than PDX_ROOM between floor and
+  ceiling" does not fire (the lab's MODE 7: the gate at least 0.92 open while go 1's self is in it; MAP34's MODE 6:
+  C2 at least 0.83).
+- An owed tic of an earlier go that comes with that gate's plate not pressed (by the player or an earlier self,
+  PdoxPlateNow) is a moment this go has left unheld. The go that is on keeps them (pdxUnGo, pdxUnTic, pdxUnGate),
+  cleared wherever PdoxCreditOff is (the room begun, every new go, the plate that forgets, the room over).
+- The way on (PdoxWayOpen) is open in a go only if that go ran up nothing itself, has left no moment unheld, and
+  every owed tic of the earlier goes is past. So all is paid only in a go in which every owed moment of every
+  earlier go is held, by the player or by earlier selves standing on plates. Its line while shut is unchanged ("Not
+  yet: the gate has still to be held open for the self who came through it.").
+- A line, once per gate per go, at the first unheld owed tic of that gate in this go (m:ss is that tic): "At 0:12
+  the gate let your earlier self through, and again nobody held it open. / Somebody still must: in a later go, at
+  that moment, stand on its plate." Under ajar_autotest, "AJARTEST info pdox unheld: go N's moment at ot T (owed
+  a..b) gate TAG", once per earlier go and gate (it replaces "pdox unpaid"); the tests count the lines
+  (pdxUnheldSaid).
+- The go bar (src/zscript/table.zs, TableBar): a mark this go is past is dimmed (alpha 0.22) only if it was held at
+  every tic; a mark with any tic left unheld stays lit at full alpha, with a red (0xFF3030) line 1 high directly
+  under it (from its first unheld tic). OwedUnheld(e) and OwedDim(e) say it for mark e of the timetable (the bar
+  and the tests).
+- A later self that walks through a gate while it stands open for an earlier self's recorded passage, its plate not
+  pressed, owes its own passage: a body in the gate's sector while it is open on credit or by an earlier go's
+  record, plate not pressed, is written as owed (its first passage's line said as before). Nobody passes free.
+- Unchanged: "not before", owed tics for the passage only, the first passage's line, the plate that forgets
+  (PdoxAnew), the lab's lever rules.
+
+Under the rule a straight-through go 1 in MAP34's room 5 is paid by two more goes, one on each plate, as the
+design first said: go 2 holds C1's plate and leaves C2's moment unheld (the line, C2's mark lit and underlined,
+the way on shut), goes back by the time door, and in go 3 go 2's self holds C1's plate while the player holds C2's.
+
+**What changed, by file.** `src/zscript/pdox.zs`: the header (CREDIT split, the new paragraph, the go bar);
+AjarGoLog wFrom, wTo, wGate; AjarCreditGate.creditWant's comment; pdxUnheldSaid and pdxUnGo, pdxUnTic,
+pdxUnGate; PdoxCreditOff clears them; new PdoxWanted, PdoxWantLog, PdoxUnheld; PdoxCreditGate (no end; the record
+replayed and written; owed also while open by the record); PdoxWayOpen (no unheld moment). `src/zscript/table.zs`:
+its header, OwedUnheld, OwedDim, TableBar's marks. `src/zscript/pdoxtest.zs`: MODE 7 (Unheld, its header lines;
+the level is now left by the way on, so MODE 7 checks levelLeft as 3 and 8 do). `src/zscript/map34.zs`: MODE 6
+(Rushed, its header lines), UnheldLine, MarkOf, MarkUnheld, MarkDim. `tools/smoke_PDOX_7.cfg` wait 2700 (was
+1400), `tools/smoke_MAP34_6.cfg` wait 2400 (was 1600). No generator touched (tools/map_*.py): the TEXTMAPs are
+as they were.
+
+**The tests changed.**
+
+- PDOX MODE 7 (Unheld): go 1 through on credit from the near side (owed about 0:14); go 2 from the box to the far
+  side of the gate, refused before 0:10, opened at 0:10 (the waiting not owed), through to the near side (owed),
+  back through at once (owed again, `backThroughOnCreditOwedAgain`), then away from the plate and from the selves
+  at (1250, 1520) through go 1's owed tics: no paradox, the gate more than half open while go 1's self is in it,
+  every one of go 1's owed tics unheld, the line said once with go 1's first owed tic as m:ss
+  (`theUnheldMomentSaid`, `unheldMomentStaysOwed`), the way on shut (`wayOnShutToGo2`); back to the time door once
+  go 1's self is gone. Go 3 waits in the box to 0:01, stands on the plate from about 0:02 through go 2's two
+  passages and go 1's, and once the last is past and both selves are clear of the gate the way on is open, nothing
+  unheld, nothing owed (`thirdGoHoldsBoth`); it leaves by the way on (`room2OverByTheWayOn`, `levelLeft`).
+- MAP34 MODE 6 (Rushed): go 1 straight through both gates; go 2 on C1's plate in time and through C1's stretch,
+  then running for C2's: C2's moment passes unheld (`rushedC2sMomentSaid`: the line for gate 612 with its m:ss;
+  `rushedC2StaysOwed`: no paradox, C2 open for go 1's self, every C2 tic unheld; `rushedC2MarkLitUnheldC1sDimmed`;
+  `rushedWayOnShutToGo2`), then back through the time door on foot; go 3 (`rushedAllKeptAtGo3`,
+  `go3OnC2sPlateInTime`, `go3WayShutWhileOwed`): go 2's self on C1's plate through C1's stretch, the player on C2's
+  through C2's, the way on open after C2's last owed tic, nothing unheld (`rushedTakesTwoMoreGoes`), and out by the
+  way on: room 5 won (`rushedRoom5LeftByTheWayOn`). The old `oneSelfCannotPayBothWhenRushed` is gone.
+
+**Results** (the worktree's full build, `./build.sh`: exit 0, 44 minutes; every run on its package, one at a time;
+counted are the AJARTEST lines that are checks, levelLeft and levelExited among them; none was 0):
+
+- PDOX MODE 3 28 of 28 (levelLeft, levelExited); MODE 4 3 of 3 (ends in the lever paradox, as before); MODE 5 8
+  of 8; MODE 6 2 of 2 (the touch THEN, as before); MODE 7 14 of 14 (levelLeft, levelExited; the gate at least
+  0.92 open for go 1's self); MODE 8 13 of 13 (levelLeft, levelExited).
+- MAP34 MODE 3 101 of 101 (levelLeft at stage 6, levelExited); MODE 4 3 of 3 (ends in the paradox, as before);
+  MODE 5 3 of 3; MODE 6 11 of 11 (room 5 won in go 3; C2 at least 0.83 open for go 1's self); MODE 7 4 of 4 (ends
+  in the paradox THEN, as before).
+- PLATE MODE 3 33 of 33; SHUT MODE 3 21 of 21; THEN MODE 3 17 of 17; MAP32 MODE 3 79 of 79 (levelExited).
+- The maps: `maps/PDOX.wad` and `maps/MAP34.wad` in the new package byte for byte main's (md5 d1d0d861... and
+  168bb3ef...).
+
+**Departures from the brief.** None in the rule. In the tests: PDOX MODE 7's go 2 comes back through the gate on
+credit at once (a second owed passage) so as to be on the far side, away from the plate, at go 1's moment and
+able to reach the time door; its go 3 waits in the box to 0:01 (as MODE 8's go 3) rather than walking out beside
+go 2's self, and then leaves by the way on, so MODE 7 now checks levelLeft. The "pdox unheld" info line is printed
+once per earlier go and gate in a go (the said line once per gate). The red line under a mark shows from its first
+unheld tic, not only once the mark is past.
+
+**Not tested.** Nothing was played by hand; the bar's red line was not looked at in a shot (MAP34's MODE 1 view 13
+was not run). Not covered by a test: an unheld moment of a gate whose plate a later go presses for part of the
+stretch only (the code treats any unheld tic alike); the plate that forgets after a go with unheld moments (they
+are cleared with every other go's state); two earlier goes owing the same gate at the same tic.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 
@@ -33243,6 +33425,46 @@ Frame 108 is in it (the model stayed well under the two million states).
 44, 48); the porch is 8 over the ring (a step down out of the doorway); the island's revenants and, on 4-5, the arch-vile
 see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
 blue door; the hell knights before the blue door are not seen from the porch.
+
+## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice, nothing built)
+
+**Vadim** (2026-12-02, playing the third version, with a shot of the room behind the hub's E door): "what about this
+room? Anything it can do?" Offered by the session (Claude on Fable): 1 the lion's cage, 2 only a reward, 3 the face
+taken away, 4 as it is. **Vadim: "Yes, let's go with option 1, but not now. Add it to "owed" plan."** So it is in
+"Owed" (MAP26, B) and waits for his word; what follows is the outline to build from, not yet read by Vadim beyond the
+option's two sentences.
+
+**What the room is.** Tricks and Traps' sector 18 (x 2256..2560, y 2368..2688 own = level; FLAT18 under FLOOR4_8,
+BRONZE2, 128 high, light 144), behind the E door (37; line 66). In id's map it is the teleporter room: the METAL4
+block in its east side (x 2432..2560, y 2432..2624) is a cabin. Its west face's middle (line 243, x 2432, y
+2496..2560, upper SW2LION) is the door 20 (64 by 64, tag 1), opened by a shot (special 46, GR Door_Open); behind it
+16 (64 by 64, id's arrival point, thing 46, at (2528, 2528); line 249 between 20 and 16 a teleporter, tag 14); at the
+block's two ends the pads 17 and 19 (GATE2, light 224, behind MIDBARS1 from 16; entered from the room over lines 248
+and 242, WR teleporters to tags 15 and 16: id's sectors 5 and 124, cut in MAP26). id's candle (thing 121, at (2400,
+2528)) stands before the lion. MAP26 keeps 18 alone: `tools/map_anydoor.py` `hub()` makes lines 242, 243 and 248
+walls, so the lion is a picture; the room holds `E_TENANTS` (4 / 6 / 8 on skills 1-2 / 3 / 4-5) and nothing else.
+
+**The outline (option 1).**
+- 20 and 16 are kept (`H_KEEP`); line 243 is id's again (the lion opens to a shot, and stays open). 17 and 19 stay
+  cut (their lines walls, as now): the pads led out of what MAP26 keeps. Line 249's teleporter off.
+- In 16, behind the lion: **an arch-vile** (asleep, facing west; skills 4-5 as skill 3 unless the play says
+  otherwise; skills 1-2: to be settled when it is built, a revenant or the arch-vile all the same), and behind it,
+  against the east wall, **a BFG9000** (the level has none; cells: 660 on skill 3 by the budget).
+  16 is 64 by 64: an arch-vile (radius 20) and the BFG fit; whether it walks out through 20 (64 wide) is to be
+  measured.
+- **What it is for:** a temptation at the hub, where the dead lie (E's tenants, the launcher hall's demons, both
+  waves, what came through doors). Shot early it raises a few imps; shot late, barons. The doors answer it: RED in
+  a gate leads it to the crusher's box, YELLOW opens the cyberdemon on it. Nobody has to shoot the lion: harder only
+  for whoever does, and the BFG pays for harder fights (the tuning, "Owed" A).
+- **To be looked at when it is built:** the arch-vile raising what the tests and the level count (the waves by tid,
+  the horde; a mancubus or an arachnotron raised after 666 / 667: it gets to D only through a door's far side, which
+  no door has in the hub, but `map26.zs` should hold if one is raised); the leash (it does not pass a key gate, as
+  any monster); the budget printed again (the arch-vile unpaid or paid: say which); `puzzle26.py` unchanged (no key,
+  no door, no frame); tests: MODE 8 a shot opens the cabin, the arch-vile out, the BFG taken; a view in MODE 9;
+  mapcheck, thingcheck, itemcheck.
+- Put aside, with the reasons given to Vadim: the pads as a way back from the arena (the doors' own job: a door hung
+  in one of D's frames is that short cut); the hub's waves arriving out of the cabin (both come while the player is
+  away, in C and in K: he would not see it).
 
 ## MAP20: the float's deck drawn in one colour (mended 2026-12-02)
 
