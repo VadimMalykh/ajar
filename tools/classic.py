@@ -68,7 +68,7 @@ NOTE_T = 20190          # AjarDoomNote (doomlab.zs): a Doom door line's own spec
 CHECKSUMS = {"MAP01": "3C9902E376CCA1E9C3BE8763BDC21DF5", "MAP07": "291F24417FB3DD411339AE82EF9B3597",
              "MAP21": "EBDAC00E9D25D884B2C8F4B1F0390539", "MAP22": "4AA9B3CE449FB614497756E96509F096",
              "MAP02": "AB24AE6E2CB13CBDD04600A4D37F9189", "MAP06": "17F425C45746A3550673439A199851CE",
-             "MAP08": "66C46385EB1A23D60839D1532522076B"}
+             "MAP08": "66C46385EB1A23D60839D1532522076B", "MAP11": "73D9E03CEE7BF1A97EFD2EAD86688EF8"}
 
 # ZDoom's line specials by name, the ones GZDoom's Doom table names (its numbers are
 # compiled into the engine, not in gzdoom.pk3). `check` compares the result with
@@ -100,7 +100,7 @@ EXITS = {243, 244, 74, 75}      # Exit_Normal, Exit_Secret, Teleport_NewMap, Tel
 
 MUSIC = {"MAP01": "D_RUNNIN", "MAP02": "D_STALKS", "MAP03": "D_COUNTD", "MAP04": "D_BETWEE", "MAP05": "D_DOOM",
          "MAP06": "D_THE_DA", "MAP07": "D_SHAWN", "MAP08": "D_DDTBLU", "MAP09": "D_IN_CIT", "MAP10": "D_DEAD",
-         "MAP21": "D_SHAWN", "MAP22": "D_THE_DA"}
+         "MAP11": "D_ROMERO", "MAP21": "D_SHAWN", "MAP22": "D_THE_DA"}
 
 
 # --- the IWAD ---------------------------------------------------------------------------------------
