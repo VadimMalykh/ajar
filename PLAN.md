@@ -119,9 +119,11 @@ own; no board was promised.
 
 ### MAP26 "Any Door Will Do"
 
-The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second version (built 2026-12-02)", at the end).
+The third version (built 2026-12-02: "MAP26 "Any Door Will Do": the third version (built 2026-12-02)", at the end:
+the reward closet, Circle of Death between the pit and the arena, the usual night room).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
-  "All maps from 17 on".
+  "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
+  waits for their play (the Circle's fight, new in the third version, included).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -32681,7 +32683,7 @@ So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, 
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
 
-## MAP26 "Any Door Will Do": the third version, as decided (2026-12-02, Claude on Fable; to be built)
+## MAP26 "Any Door Will Do": the third version, as decided (2026-12-02, Claude on Fable; built 2026-12-02: the next section)
 
 **Vadim** (2026-12-02, after playing the second version in the Seamless look): "Played map26, looks good. Yes fight
 might be harder. Also is this final solution for exit, or we change it to our usual way-out later? Also in a room
