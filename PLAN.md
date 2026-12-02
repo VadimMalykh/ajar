@@ -145,6 +145,50 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
   now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
   behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
+- **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
+  is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
+  it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
+  As built (the third version, point 3): the arachnotrons dead, the stair rises, a fixed doorway at its top leads
+  to the vestibule, the door to the night room stands open, and BLUE is carried in on foot and hung in the brass
+  frame: the trick of MAP24 and MAP25 with the hard part (getting BLUE into the room it opens onto) given away.
+  Plan: settled on Fable with Vadim first (one puzzle at the end, the level stays a level of fights; the secret
+  way out stays MAP27's). A first thought of the session's (Claude on Fable), not decided and not read by Vadim:
+  no way on foot from the arena into the night room (the vestibule and its door go; the stair's top gets a
+  reward or a frame), and a plain frame in the night room. Then BLUE gets in only through another door: carry a
+  door in through BLUE hung in a gate, hang it in the night room's frame, go out, take BLUE down, walk BLUE to
+  that door's far side and step through. Of the five only GREEN's far side (A's closet) is walked to without its
+  own door, so the player has to find which door will do; the last fight still gates it if the brass frame is
+  shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
+  million states is the build's limit), and that nothing is lost from any state (a door left in the night room
+  with BLUE taken down outside is fetched again through its own far side).
+- **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
+  with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
+  needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
+  (201) is cut into the box's wall: the crusher's block coming down shows no side face (an upper texture missing on
+  the lines round the crusher's sector, or on the lines the cut for the far side made; or the face is there and
+  dark). If not that: the red key door in A (J1's, DOORRED2) and what stands by it; ask Vadim which when it is
+  taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
+  half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
+  is one.
+- **A: a hung door's leaf is lower than its frame.** Vadim, 2026-12-02, from play, with a shot of GREEN hung in a
+  frame of C's hall, its leaf open: "Also some issue with green door". Not looked at in the game by the session;
+  read from the shot and the code: the hole in the wall is about a third taller than the leaf beside it. MAP26's
+  recesses and stubs are 128 high (`height=128` in every `cut` and `recess` of `tools/map_anydoor.py`: a cyberdemon
+  is 110), the leaf is the usual 96 (`ajarmap.DOOR_H`), so every door of MAP26 hangs 32 short of its lintel, in
+  frames, gates and far sides alike. Plan: ask Vadim that this is what he meant; then the leaf as high as its
+  frame in MAP26 (the leaf's actor scaled or a 128 leaf picture, by the recess's height), looked at in MODE 9's
+  views of a hung door open and shut; the other levels' leaves (96 in 96) unchanged.
+- **A: a teleporter's pad is drawn split in four.** Vadim, 2026-12-02, from play, with a shot of a teleporter closet
+  (floor and ceiling pads both cut by a cross off their middle): "Issue with teleport drawing". Read from the code,
+  not yet measured: Doom's flats lie on the world's 64 grid, and four of the five pieces are moved by offsets that
+  are no multiple of 64 (`tools/map_anydoor.py`: A (624, -400), C (4600, 1500), D (8000, 2000), the Circle (4400,
+  -2200); H (0, 0) alone is on the grid), and `tools/classic.py` moves vertices and things only: no flat is panned.
+  So every flat of those pieces sits off id's place: seen on the pads (GATE1 to GATE4), and to be looked for on
+  ceiling lights and tiled floors too. The same holds for the labs made by `classic.py` (CLASSIC, PIECE, EIGHT) and
+  for MAP25's Doom piece if it is moved. Plan: `classic.Piece` pans the floor and ceiling of every sector it keeps
+  by its offset modulo 64 (UDMF `xpanningfloor`, `ypanningfloor`, `xpanningceiling`, `ypanningceiling`; the sign by
+  a look at one pad), Ajar's own sectors between pieces left as they are; a view of each kept teleporter (A's 94,
+  C's 125, the pit's, the Circle's) in MODE 9.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
