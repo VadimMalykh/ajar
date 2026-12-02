@@ -18,8 +18,11 @@
 //     more of it in that go; the plate that forgets puts the cause back and forgets.
 //  6  room 1: touching an earlier self THEN is the paradox.
 //  7  room 2: go 2 comes up to the gate from the far side before 0:10 (refused) and
-//     after (it opens; its passage is owed, the waiting not), then is off the plate at
-//     go 1's first owed tic: the universe ends.
+//     after (it opens; its passage is owed, the waiting not), comes back through it on
+//     credit, and is off the plate at go 1's owed tics: no end (2026-12-02, "a moment
+//     nobody held stays owed"); the gate opens for go 1's self as it did in its go, the
+//     line names that moment, and the way on stays shut to go 2. Go 3 waits in the box,
+//     stands on the plate through go 1's and go 2's owed tics, and leaves by the way on.
 //  8  room 2: the way on shut to the go in debt; the plate that forgets puts the player
 //     back on the near side owing nothing, where the way on is reached only on credit
 //     again; then go 2 walks to the plate and holds the gate for go 1's self while go 3
@@ -146,7 +149,7 @@ class PdoxTest : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "PDOX")) return;
-		if (mode == 3 || mode == 8) Check("levelLeft", e.NextMap ~== "PDOX" && th && th.won.Find(2) < th.won.Size());
+		if (mode == 3 || mode == 7 || mode == 8) Check("levelLeft", e.NextMap ~== "PDOX" && th && th.won.Find(2) < th.won.Size());
 		Info(String.Format("checks %d, failed %d", checks, fails));
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}
@@ -181,7 +184,7 @@ class PdoxTest : EventHandler
 		else if (mode == 4) LeverEarly(mo, t);
 		else if (mode == 5) Mime(mo, t);
 		else if (mode == 6) TouchThen(mo, t);
-		else if (mode == 7) Unpaid(mo, t);
+		else if (mode == 7) Unheld(mo, t);
 		else if (mode == 8) Refused(mo, t);
 	}
 
@@ -468,17 +471,21 @@ class PdoxTest : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 7: room 2: the gate from the far side (before 0:10 and after); go 1's passage not paid
-	void Unpaid(PlayerPawn mo, int t)
+	// MODE 7: room 2: the gate from the far side (before 0:10 and after); go 1's passage left unheld stays owed;
+	// go 3 holds go 1's and go 2's passages and leaves
+	string Moment(int ot) { return String.Format("%d:%02d", ot / 35 / 60, ot / 35 % 60); }
+	string UnheldLine(int ot)
+	{
+		return String.Format("At %s the gate let your earlier self through, and again nobody held it open.\nSomebody still must: in a later go, at that moment, stand on its plate.", Moment(ot));
+	}
+	int heldSeen;
+	double openLeast;
+	void Unheld(PlayerPawn mo, int t)
 	{
 		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
 		if (th.paradox)
 		{
-			if (t == pdxSeen + 5)
-				Check("unpaidPassageEndsItAtTheFirstOwedTic", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && pdxAt == th.PdoxOwedFirst(0)
-					&& th.paradoxWhy == "Your earlier self came through the gate at this moment,\nand nobody held it open. This timeline cannot be."
-					&& mo.health <= 0 && !th.PdoxPlateNow(601, mo),
-					String.Format("ot %d, owed from %d", pdxAt, th.PdoxOwedFirst(0)));
+			if (t == pdxSeen + 5) Check("noParadoxWhenAMomentIsUnheld", false, String.Format("ot %d go %d why \"%s\"", pdxAt, th.takes.Size(), th.paradoxWhy));
 			return;
 		}
 		if (r == 1 && t == 3) Go(mo, 400, 1392, 0);
@@ -490,8 +497,11 @@ class PdoxTest : EventHandler
 			Leg2(mo, 2, key, (1040, 1300));
 			if (Leg(3, key)) To(mo, (1040, 1150));
 		}
+		// --- go 2: through from the far side and back on credit, off the plate (and away from the selves) at go 1's owed tics
 		if (r == 2 && g == 2)
 		{
+			int first = th.PdoxOwedFirst(0), last = th.PdoxOwedLast(0);
+			AjarGhost e = Self(0);
 			BoxTo(mo, key, (790, 1392));
 			if (Leg(2, key) && o == legAt + 10)
 			{
@@ -510,10 +520,72 @@ class PdoxTest : EventHandler
 			{
 				int a = th.PdoxOwedFirst(1), b = th.PdoxOwedLast(1), n = th.logs[1].owed.Size();
 				Check("farSidePassageOwed", n >= 4 && n <= 12 && PassageOnly(1) && a > NOT_BEFORE + 10, String.Format("owed %d..%d (%d)", a, b, n));
+				owedAt = n;
 				Next();
 			}
-			if (o == th.PdoxOwedFirst(0) + 5) Check("unpaidPassageEndsItAtTheFirstOwedTic", false, "no end");
+			// back through on credit (owed again), well before go 1's self comes
+			if (Leg(6, key) && To(mo, (790, 1392)))
+			{
+				Check("backThroughOnCreditOwedAgain", th.logs[1].owed.Size() > owedAt && th.PdoxOwedLast(1) < first - 40 && !th.pdxUnTic.Size(),
+					String.Format("owed %d..%d (%d), go 1's from %d", th.PdoxOwedFirst(1), th.PdoxOwedLast(1), th.logs[1].owed.Size(), first));
+				Next();
+			}
+			Leg2(mo, 7, key, (1250, 1520));
+			// go 1's owed tics: nobody on the plate; the gate open for go 1's self all the same
+			if (o >= first && o <= last + 3 && e && gate.Holds(e))
+			{
+				if (!heldSeen || gate.Opened() < openLeast) openLeast = gate.Opened();
+				heldSeen++;
+			}
+			if (o >= first && o <= last && th.PdoxPlateNow(601, mo)) offPlate = false;
+			if (o == first - 1) offPlate = !th.PdoxPlateNow(601, mo);
+			if (o == first + 1) Check("theUnheldMomentSaid", Said() == UnheldLine(first) && th.pdxUnheldSaid == 1, String.Format("said \"%s\"", Said()));
+			if (o == last + 5)
+			{
+				Check("unheldMomentStaysOwed", !th.paradox && offPlate && heldSeen > 0 && openLeast > 0.5 && th.pdxUnTic.Size() == th.logs[0].owed.Size()
+					&& th.pdxUnheldSaid == 1 && mo.health > 0, String.Format("off the plate %d, self in the gate %d tics, the gate at least %.2f open, unheld %d of %d",
+					offPlate, heldSeen, openLeast, th.pdxUnTic.Size(), th.logs[0].owed.Size()));
+				Check("wayOnShutToGo2", !th.PdoxWayOpen(602) && way.IsShut());
+			}
+			// back to the time door once go 1's self has gone through it
+			if (Leg(8, key) && o > th.takes[0].x.Size() + 5) Next();
+			Leg2(mo, 9, key, (1040, 1300));
+			if (Leg(10, key)) To(mo, (1040, 1150));
 		}
+		// --- go 3: waits in the box, then on the plate through every owed tic of go 1 and go 2; out by the way on
+		if (r == 2 && g == 3)
+		{
+			int first = min(th.PdoxOwedFirst(0), th.PdoxOwedFirst(1)), last = max(th.PdoxOwedLast(0), th.PdoxOwedLast(1));
+			AjarGhost e1 = Self(0), e2 = Self(1);
+			if (o == 2) Check("bothKeptAtGo3", th.GhostsHere() == 2 && th.PdoxOwedFirst(0) > 0 && th.PdoxOwedFirst(1) > 0 && !th.pdxUnTic.Size() && way.IsShut());
+			if (Leg(0, key) && To(mo, (1040, 960))) Next();
+			if (Leg(1, key) && o >= 40) Next();
+			Leg2(mo, 2, key, (1040, 1250));
+			if (Leg(3, key) && To(mo, (1136, 1296)))
+			{
+				Check("go3OnThePlateInTime", th.PdoxPlateNow(601, mo) && o < first, String.Format("ot %d, owed from %d", o, first));
+				paidAll = true;
+				Next();
+			}
+			if (o >= first && o <= last && !th.PdoxPlateNow(601, mo)) paidAll = false;
+			if (o == last) Check("wayShutWhileOwedToGo3", !th.PdoxWayOpen(602));
+			if (Leg(4, key) && o > last && (!e1 || !gate.Holds(e1)) && (!e2 || !gate.Holds(e2))) Next();
+			if (Leg(5, key) && o >= last + 4)
+			{
+				Check("thirdGoHoldsBoth", paidAll && th.PdoxWayOpen(602) && !th.paradox && !th.pdxUnTic.Size() && !th.logs[2].owed.Size() && th.pdxUnheldSaid == 1,
+					String.Format("held %d, unheld %d, owed %d", paidAll, th.pdxUnTic.Size(), th.logs[2].owed.Size()));
+				Next();
+			}
+			Leg2(mo, 6, key, (1136, 1360));
+			Leg2(mo, 7, key, (1300, 1392));
+			if (Leg(8, key)) To(mo, (1420, 1392));
+		}
+		if (r == 0 && th.won.Find(2) < th.won.Size() && !said2 && mo.pos.x > 1376)
+		{
+			said2 = true;
+			Check("room2OverByTheWayOn", !th.goes && !th.paradox && GoNum() == 0);
+		}
+		if (said2) Walk(mo, (8, 0));
 	}
 
 	// ======================================================================================

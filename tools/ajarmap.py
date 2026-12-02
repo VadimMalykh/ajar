@@ -350,7 +350,7 @@ SQUEEZE = 500       # line id of every squeeze (AjarHandler.Squeeze): see squeez
 
 
 def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, mouth=HOME_MOUTH, rose=False,
-              barred=False, far=None, grate=None, cover=None):
+              barred=False, far=None, grate=None, cover=None, width=64, height=None, stub=None):
     """A way out the player has to build (MAP05 on). The same night room as
     way_out(), 320 by 256 with its south-west corner at x, y on floor 0, but
     its two ends are not joined yet: the far side of the door `colour` is in
@@ -403,7 +403,11 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     through the door runs out there.
 
     `cover` (MAP25): a dict of sector properties for the 64 of runner before the brass frame (its own sector:
-    id, raw, wall ...), so that something can stand over the frame there (the leak's Doom stone, taken)."""
+    id, raw, wall ...), so that something can stand over the frame there (the leak's Doom stone, taken).
+
+    `width`, `height`, `stub` (MAP26, whose doors are 128 wide and 128 high): the far side's and the brass frame's
+    mouths that wide (about the room's middle, y + 128), their recesses that high and their stubs that deep
+    (recess()); the room is the same."""
     tinted = dict(color=ROSE) if rose else {}
     far = far or far_id(colour)
     first = len(m.sectors)
@@ -427,15 +431,17 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     brass = ("AJXA", "AJXAF")
     # the far side keeps the surround of its colour, so that whoever gets here
     # by another way (a Stray door) can tell which door belongs in the frame
-    recess(m, (x, y + 96), (x, y + 160), (-1, 0), floor, far, frame, far_colour=colour, **tinted,
-           **(dict(tag=grate[0]) if grate else {}))
+    lo, hi = y + 128 - width // 2, y + 128 + width // 2
+    size = dict(height=height, stub=stub)
+    recess(m, (x, lo), (x, hi), (-1, 0), floor, far, frame, far_colour=colour, **tinted,
+           **(dict(tag=grate[0]) if grate else {}), **size)
     # ... and a frame that takes that door only says so: its brass is inlaid
     # with the door's colour
-    recess(m, (x + 320, y + 96), (x + 320, y + 160), (1, 0), floor, frame, far,
+    recess(m, (x + 320, lo), (x + 320, hi), (1, 0), floor, frame, far,
            trim=(f"AJXA{colour}", f"AJXF{colour}") if only else brass, home=colour if barred else far,
-           only=4 if barred else only, **tinted)
+           only=4 if barred else only, **tinted, **size)
     for xx in (x, x + 320):
-        m.line((xx, y + 96), (xx, y + 160), id=mouth)
+        m.line((xx, lo), (xx, hi), id=mouth)
     for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
         m.thing(x + cx, y + cy, 35)                               # candelabra
 
