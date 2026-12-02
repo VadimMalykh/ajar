@@ -1,37 +1,49 @@
-// MAP26 "Any Door Will Do" (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided" and "... the first
-// playable version"; tools/map_anydoor.py builds it into build/ajar-classic.pk3 from the player's own doom2.wad,
-// tools/puzzle26.py is its model). Underhalls (A, piece 3, moved by (624, -400)), Tricks and Traps' room of eight doors
-// and its cyberdemon's room (H and K, piece 1, as it is), The Crusher (C, piece 2, moved by (4600, 1500)) and Dead
-// Simple (D, piece 4, moved by (8000, 2000)), joined by Ajar's own corridors (J1, J2) and rooms. Nothing of id's is
-// here: coordinates of the joined level and ids given by map_anydoor.py.
+// MAP26 "Any Door Will Do" (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided", "... the first
+// playable version" and "... the second version"; tools/map_anydoor.py builds it into build/ajar-classic.pk3 from the
+// player's own doom2.wad, tools/puzzle26.py is its model). Underhalls (A, piece 3, moved by (624, -400)), Tricks and
+// Traps' room of eight doors, what is behind three of them (NE, NW, SE) and its cyberdemon's room (H and K, piece 1, as
+// it is), The Crusher (C, piece 2, moved by (4600, 1500)) and Dead Simple (D, piece 4, moved by (8000, 2000)), joined by
+// Ajar's own corridor (J1) and rooms. Nothing of id's is here: coordinates of the joined level and ids given by
+// map_anydoor.py.
 //   MAP=MAP26 ./run.sh                       (by hand)
 //   MAP=MAP26 MODE=n tools/smoke.sh          (the tests, Map26Test below)
 //
 // The level's own code (Map26):
 // - The crusher's switch (The Crusher's line 587, marked user_crushswitch): used the first time it starts the crusher
-//   (its own special) and raises the river (tag 20090) 56, to the hall's and the pen's floor: the pen is open. Used
-//   again it stops the crusher (Ceiling_CrushStop); again, it starts it; and so on. (id's stop line, 303, is off.)
-// - The yellow card taken (in C, at the pen's back): the hub's wave (things 2601 on, waiting in a shut room of
-//   Ajar's) comes into the hub, each with Doom's teleport fog.
+//   (its own special) and raises the river (tag 20090) 56, to the hall's and the pen's floor: the pen is open; and it
+//   opens The Crusher's secret nook at the river's end (124, tag 20091: its ceiling, down on its floor until then, goes
+//   up 160), where VIOLET leans. Used again it stops the crusher (Ceiling_CrushStop); again, it starts it; and so on.
+//   (id's stop line, 303, is off.)
+// - The yellow card taken (in C, at the pen's back): the first wave (things 2601 on, waiting in a shut room of Ajar's)
+//   comes into the hub, each with Doom's teleport fog. The blue card taken (in K, behind the cyberdemon): the second,
+//   barons and knights (things 2641 on).
+// - BLUE taken from the niche where id has the red skull (Tricks and Traps' 93): the ledges go down as id's line in
+//   the niche's mouth lowers them (tag 10027), if that line has not already.
 // - The first step into Dead Simple's piece (the arena): the last fight's flag (classic.zs: the level's own music,
 //   Paradox Engine, everywhere from then on).
-// The doors' rules for MAP26 alone (AjarSense, enemies.zs: Wide, DoomEyes, LeadsToMonsters) are there.
+// The doors' rules for MAP26 alone (AjarSense, enemies.zs: Wide, DoomEyes, LeadsToMonsters, Leashed) are there, and
+// the leash of the hub's key gates (doomlab.zs, AjarDoomLab.Leash).
 
 class Map26 : EventHandler
 {
 	const CRUSH_TAG = 20013;         // the crusher's box (The Crusher's tag 13, piece 2)
 	const RIVER_TAG = 20090;         // the river (given tag 90 by map_anydoor.py)
 	const RIVER_RISE = 56;
-	const TID_WAVE = 2601;
-	const WAVE_N = 8;
+	const NOOK_TAG = 20091;          // The Crusher's secret nook (124, given tag 91), shut until the switch
+	const NOOK_RISE = 160;
+	const LEDGE_TAG = 10027;         // Tricks and Traps' ledges of imps (tag 27)
+	const TID_WAVE = 2601;           // the first wave: 2601 ..; the second: 2641 ..
+	const WAVE_N = 21;
+	const TID_WAVE2 = 2641;
+	const WAVE2_N = 8;
 	const OWN_MUSIC = "AJM_ENGN";    // the level's own music (Paradox Engine): Ajar's places and the last fight
-	static const double WAVEX[] = { 1872, 2160, 1872, 2160, 2016, 2016, 1840, 2192 };
-	static const double WAVEY[] = { 2448, 2448, 2736, 2736, 2416, 2768, 2592, 2592 };
 	Line crushSwitch;
 	int presses;
 	bool leadOff;                    // AjarSense.LeadsToMonsters off (set by the test only, MODE=4)
-	bool riverUp, waveIn, lastFightSet;
-	int waveAt, lastFightAt;
+	bool leashLead;                  // AjarSense.Leashed off: monsters led through a key gate (set by the test only, MODE=7)
+	bool riverUp, waveIn, wave2In, lastFightSet, ledgesDown;
+	int waveAt, wave2At, lastFightAt, ledgesAt;
+	AjarDoor blueDoor;
 
 	static Map26 Get() { return Map26(EventHandler.Find("Map26")); }
 
@@ -48,6 +60,9 @@ class Map26 : EventHandler
 			c.ownMusic = OWN_MUSIC;
 			if (c.playing == "") c.playing = level.Music;
 		}
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next())) if (d.args[1] == 2) blueDoor = d;
 	}
 
 	// (WorldLinePreActivated: a Doom crusher already running takes no second Ceiling_CrushAndRaise, and a line whose
@@ -60,6 +75,7 @@ class Map26 : EventHandler
 		{
 			riverUp = true;
 			level.ExecuteSpecial(23 /* Floor_RaiseByValue */, null, null, false, RIVER_TAG, 8, RIVER_RISE);
+			level.ExecuteSpecial(41 /* Ceiling_RaiseByValue */, null, null, false, NOOK_TAG, 16, NOOK_RISE);
 		}
 		if (presses % 2 == 0)
 		{
@@ -84,26 +100,47 @@ class Map26 : EventHandler
 		{
 			waveIn = true;
 			waveAt = level.maptime;
-			Wave();
+			Wave(TID_WAVE, WAVE_N);
+		}
+		if (!wave2In && mo.CountInv("BlueCard"))
+		{
+			wave2In = true;
+			wave2At = level.maptime;
+			Wave(TID_WAVE2, WAVE2_N);
+		}
+		if (!ledgesDown && blueDoor && (blueDoor.carried || blueDoor.frame))
+		{
+			ledgesDown = true;
+			ledgesAt = level.maptime;
+			level.ExecuteSpecial(21 /* Floor_LowerToLowest */, null, null, false, LEDGE_TAG, 8);
 		}
 	}
 
-	// the wave into the hub: each to the first of its places with room
-	void Wave()
+	// a wave into the hub: each to the first place with room on a grid over the octagon (64 apart), from a place of its
+	// own on, so that they spread
+	static const double SPOTX[] = { 1856, 1920, 1984, 2048, 2112, 2176 };
+	void Wave(int tid, int n)
 	{
-		for (int n = 0; n < WAVE_N; n++)
+		Array<double> xs, ys;
+		for (int y = 2432; y <= 2752; y += 64)
+			for (int k = 0; k < SPOTX.Size(); k++)
+			{
+				// (the sky square's middle, 1920..2112 by 2496..2688, is the hub's floor too)
+				xs.Push(SPOTX[k]); ys.Push(y);
+			}
+		for (int i = 0; i < n; i++)
 		{
-			let it = level.CreateActorIterator(TID_WAVE + n);
+			let it = level.CreateActorIterator(tid + i);
 			Actor a = it.Next();
 			if (!a || a.health <= 0) continue;
 			Vector3 was = a.pos;
-			for (int k = 0; k < WAVE_N; k++)
+			for (int k = 0; k < xs.Size(); k++)
 			{
-				int s = (n + k) % WAVE_N;
-				Vector2 p = (WAVEX[s], WAVEY[s]);
+				int s = (i * 7 + k) % xs.Size();
+				Vector2 p = (xs[s], ys[s]);
 				double z = level.PointInSector(p).floorplane.ZatPoint(p);
 				a.SetOrigin((p, z), false);
-				if (a.TestMobjLocation())
+				if (a.TestMobjLocation() && a.CurSector.GetUDMFInt('user_piece') == 1)
 				{
 					a.angle = a.AngleTo(players[consoleplayer].mo);
 					a.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
@@ -120,13 +157,21 @@ class Map26 : EventHandler
 // --- the tests ---------------------------------------------------------------------------------------------------------
 // Map26Test (on the eight doors lab's test, EightTest: its helpers, lines by id, walking, hanging):
 //   1 the way through, start to the way out, with its fights played: behind the trap with GREEN, the crusher's fight,
-//     the cyberdemon's fight through YELLOW, the locks, 666 and 667, BLUE in the brass frame (levelExited);
-//   2 every gate of the hub walked both ways with each of the four doors;
+//     the secret (the nook, VIOLET, the blue armour room), the waves, the cyberdemon's fight through YELLOW, the locks,
+//     BLUE out of NW's niche (the ledges down), the SE gate with the blue card, the pit, the doorway, 666 and 667, BLUE
+//     in the brass frame (levelExited);
+//   2 every gate of the hub walked both ways with each of the five doors, and each unhung gate onto what is behind it;
 //   3 a mancubus and an arachnotron (and the cyberdemon) through a gate and an arena frame, pushed and led;
 //   4 the cyberdemon and a group through YELLOW: does the fight go on across the door, by Doom's rules alone and with
 //     MAP26's (LeadsToMonsters);
 //   5 the never-woken rule (DoomEyes);
 //   6 the music by place (Underhalls' from the load), the last fight's flag;
+//   7 the leash: YELLOW in W (a key gate) with the cyberdemon behind it; the gate shuts by itself, nothing is seen,
+//     fired or walked through it shut, the cyberdemon does not open it; from K the key opens it; YELLOW in E (a plain
+//     gate): the cyberdemon comes out;
+//   8 id's traps and the waves: the launcher's hall (the stair, NE shut behind, the demons, id's switch), the ledges and
+//     the platform in NW, the pit's teleporter, the slit of the blue armour room (seen through, not passed), both waves
+//     (as many as the skill has: EXTRA="+skill n");
 //   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n).
 class Map26Test : EightTest
 {
@@ -134,11 +179,12 @@ class Map26Test : EightTest
 	const CX2 = 4600; const CY2 = 1500;       // The Crusher's
 	const DX = 8000; const DY = 2000;         // Dead Simple's
 	const FA = 101; const FC1 = 102; const FC2 = 103; const FDN = 104; const FDYN = 105; const FDYS = 106;
-	const BRASS = 190; const WAYIN = 151; const WAYOUT = 251;
-	const TAG_J1DOOR = 6001; const TAG_BLUEDOOR = 6002;
+	const BRASS = 190; const WAYIN = 151; const WAYOUT = 251; const FPIT = 107; const FVIOLET = 205;
+	const TAG_J1DOOR = 6001; const TAG_LEDGES = 10027; const TAG_PLATFORM = 10022; const TAG_STAIRS = 10011; const TAG_NOOK = 20091;
 	const TAG_TRAP = 30001; const TAG_CRUSH = 20013; const TAG_RIVER = 20090;
 
-	static const int ids[] = { 101, 102, 103, 104, 105, 106, 190, 201, 202, 203, 204, 151, 251 };
+	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 190, 201, 202, 203, 204, 205, 151, 251 };
+	AjarDoor violet;
 	bool Testing26() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP26"; }
 
 	override void WorldThingDamaged(WorldEvent e)
@@ -185,10 +231,10 @@ class Map26Test : EightTest
 	// the closet's imps (MAP02's things 25.., in the closet 68: x 1360..1608, y 904..984 of its own)
 	bool InCloset(Actor a) { return a.pos.x > AX + 1360 && a.pos.x < AX + 1608 && a.pos.y > AY + 904 && a.pos.y < AY + 984; }
 	Actor cyber;
-	Array<Actor> horde, closet, mancubi, arachs, wave;
+	Array<Actor> horde, closet, mancubi, arachs, wave, wave2;
 	void Census(bool keepFights)
 	{
-		horde.Clear(); closet.Clear(); mancubi.Clear(); arachs.Clear(); wave.Clear(); cyber = null;
+		horde.Clear(); closet.Clear(); mancubi.Clear(); arachs.Clear(); wave.Clear(); wave2.Clear(); cyber = null;
 		let ti = ThinkerIterator.Create("Actor");
 		Actor a;
 		Array<Actor> gone;
@@ -199,13 +245,14 @@ class Map26Test : EightTest
 			else if (a is "Fatso") mancubi.Push(a);
 			else if (a is "Arachnotron") arachs.Push(a);
 			else if (a.tid >= Map26.TID_WAVE && a.tid < Map26.TID_WAVE + Map26.WAVE_N) wave.Push(a);
+			else if (a.tid >= Map26.TID_WAVE2 && a.tid < Map26.TID_WAVE2 + Map26.WAVE2_N) wave2.Push(a);
 			else if (PieceOf(a) == 2) horde.Push(a);
 			else if (PieceOf(a) == 3 && InCloset(a)) closet.Push(a);
 			else gone.Push(a);
 		}
 		if (keepFights) for (int i = 0; i < gone.Size(); i++) Remove(gone[i]);
 	}
-	string Count() { return String.Format("horde %d, closet %d, cyber %d, mancubi %d, arachnotrons %d, wave %d", horde.Size(), closet.Size(), cyber != null, mancubi.Size(), arachs.Size(), wave.Size()); }
+	string Count() { return String.Format("horde %d, closet %d, cyber %d, mancubi %d, arachnotrons %d, waves %d and %d", horde.Size(), closet.Size(), cyber != null, mancubi.Size(), arachs.Size(), wave.Size(), wave2.Size()); }
 	int Living(out Array<Actor> list) { int n = 0; for (int i = 0; i < list.Size(); i++) if (list[i] && list[i].health > 0) n++; return n; }
 
 	override void WorldTick()
@@ -229,12 +276,13 @@ class Map26Test : EightTest
 				else if (d.args[1] == 2) blue = d;
 				else if (d.args[1] == 3) green = d;
 				else if (d.args[1] == 4) yellow = d;
+				else if (d.args[1] == 5) violet = d;
 			}
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 1 && mode != 5) mo.player.cheats |= CF_NOTARGET;
 			Census(false);
-			Info(String.Format("MAP26: %d monsters in the level (%s); doors red %d blue %d green %d yellow %d; start %s; %s", level.total_monsters, Count(),
-				red != null, blue != null, green != null, yellow != null, Where(mo), Music()));
+			Info(String.Format("MAP26: %d monsters in the level (%s); doors red %d blue %d green %d yellow %d violet %d; start %s; %s; skill %d; secrets %d",
+				level.total_monsters, Count(), red != null, blue != null, green != null, yellow != null, violet != null, Where(mo), Music(), G_SkillPropertyInt(SKILLP_ACSReturn), level.total_secrets));
 			for (int id = N; id <= NW; id++)
 			{
 				Line l = L(id);
@@ -250,7 +298,7 @@ class Map26Test : EightTest
 				Info(String.Format("line %d: %.0f wide, %.0f high, 32 in front: piece %d (%.0f,%.0f)", ids[k], l.delta.Length(), Opening(l.backsector), level.PointInSector(p).GetUDMFInt('user_piece'), p.x, p.y));
 			}
 			if (mode == 1 || mode == 4 || mode == 5) Census(true);
-			else if (mode != 9) ClearMonsters();
+			else if (mode != 9 && mode != 8) ClearMonsters();
 		}
 		int pc = PieceOf(mo);
 		if (pc != lastPiece) { lastPiece = pc; pieceChangedAt = tic; }
@@ -261,13 +309,16 @@ class Map26Test : EightTest
 		else if (mode == 4) CyberFight(mo);
 		else if (mode == 5) NeverWoken(mo);
 		else if (mode == 6) Musics26(mo);
+		else if (mode == 7) Leash26(mo);
+		else if (mode == 8) Traps26(mo);
 		else if (mode == 9) Views26(mo);
 		Drive(mo);
 		if (mode != 1 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the way through ================================================================================
-	int crushedN, cameN, intoBoxN, crusherFrom, firstHit, goAt, inBoxAt;
+	int crushedN, cameN, intoBoxN, crusherFrom, firstHit, goAt, inBoxAt, secrets0, secrets1, armour0;
+	double ledges0;
 	Array<Actor> wentInBox, cameThrough, crushedList;
 	double ceil0, riverFrom;
 	Array<Actor> knights;
@@ -373,10 +424,7 @@ class Map26Test : EightTest
 		if (Seg(40) && tt == 39) Check("nwRefusesWithoutTheYellow", GateOpen(NW) < 1, String.Format("%.0f open", GateOpen(NW)));
 		if (At()) PoseAt(mo, SE, 48);
 		if (At()) PressUse(mo);
-		if (Seg(30)) {}
-		if (At()) { Pose(mo, 2228, 2364, 315); }
-		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("blueDoorRefusesWithoutTheBlue", Opening(Tagged(TAG_BLUEDOOR)) < 1 && GateOpen(SE) > 56, String.Format("the blue door %.0f open; SE %.0f; %s", Opening(Tagged(TAG_BLUEDOOR)), GateOpen(SE), Where(mo)));
+		if (Seg(40) && tt == 39) Check("seRefusesWithoutTheBlue", GateOpen(SE) < 1, String.Format("SE %.0f open", GateOpen(SE)));
 		// 6 RED from N's alcove into E; through it into the crusher's box
 		if (At()) PoseAt(mo, N, 48);
 		if (At()) PressUse(mo);
@@ -474,6 +522,39 @@ class Map26Test : EightTest
 		if (At()) PressUse(mo);
 		if (At()) ceil0 = CZ(Tagged(TAG_CRUSH));
 		if (Seg(35) && tt == 34) Check("switchAgainStopsTheCrusher", abs(CZ(Tagged(TAG_CRUSH)) - ceil0) < 0.01 && lv.presses == 2, String.Format("ceiling %.1f, %.1f when used; presses %d", CZ(Tagged(TAG_CRUSH)), ceil0, lv.presses));
+		// 7b the secret: the nook at the river's end, open since the switch; VIOLET; out by id's teleporter; VIOLET in
+		// frame 103; through it into Underhalls' blue armour room; out by id's teleporter there
+		if (At())
+		{
+			secrets0 = level.found_secrets;
+			Sector nook = Tagged(TAG_NOOK);
+			Check("nookOpenAfterTheSwitch", nook && Opening(nook) > 100, String.Format("the nook %.0f high, its floor %.0f; the river's %.0f", nook ? Opening(nook) : -1, nook ? FZ(nook) : 0, FloorOf(TAG_RIVER)));
+			Pose(mo, CX2 + 470, CY2 + 352, 0);
+			WalkTo(CX2 + 584, CY2 + 352);
+		}
+		if (Seg(50) && tt == 49) Check("intoTheNookFromTheRiver", mo.CurSector == Tagged(TAG_NOOK), Where(mo) .. String.Format("; secrets %d of %d", level.found_secrets, level.total_secrets));
+		if (At()) { mo.angle = 270; violet.Used(mo); if (h.carried != violet) { h.carried = violet; violet.carried = true; violet.Hide(); Info("VIOLET: taken by script"); } }
+		if (At()) { Check("violetTaken", h.carried == violet, Where(mo)); WalkTo(CX2 + 608, CY2 + 224); }
+		if (Seg(40))
+		{
+			// (teleported: the walk ends there)
+			if (walking && (mo.pos.xy - (CX2 + 608, CY2 + 224)).Length() > 160) { walking = false; Keys(); Info("teleported out of the nook to " .. Where(mo)); }
+			if (tt == 39) { Keys(); Check("outOfTheNookByIdsTeleporter", PieceOf(mo) == 2 && mo.CurSector != Tagged(TAG_NOOK) && mo.pos.z > CZFLOOR + 60, Where(mo)); }
+		}
+		if (At()) PoseAt(mo, FC2, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check("violetHungInC", violet.frame && violet.frame.args[0] == FC2 && !h.carried, h.said);
+		if (Seg(20)) {}
+		if (At()) Into(mo, FC2);
+		if (Seg(30) && tt == 29) { Keys(); Check("throughVioletIntoTheBay", CameOut(mo, FVIOLET, 3), OutAt(mo, FVIOLET)); }
+		if (At()) { secrets1 = level.found_secrets; armour0 = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0; WalkTo(AX + 1040, AY + 320); }
+		if (Seg(60) && tt == 59)
+		{
+			int arm = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0;
+			Check("theBlueArmourRoomBySecret", PieceOf(mo) == 3 && level.found_secrets > secrets1 && arm >= 200, String.Format("%s; secrets %d (%d before the nook, %d in the bay) of %d; armour %d (was %d)", Where(mo), level.found_secrets, secrets0, secrets1, level.total_secrets, arm, armour0));
+		}
+		if (At()) { Pose(mo, AX + 1010, AY + 416, 180); Keys(WALKKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("outOfTheArmourRoomByIdsTeleporter", PieceOf(mo) == 3 && (mo.pos.xy - (AX + 1000, AY + 416)).Length() > 300, Where(mo)); }
 		// 8 the yellow card at the pen's back; the hub's wave
 		if (At()) { Pose(mo, CX2 - 784, CY2 + 360, 270); WalkTo(CX2 - 784, CY2 + 304); }
 		if (Seg(30) && tt == 29) Check("yellowCardAtThePensBack", mo.CountInv("YellowCard") > 0, Where(mo));
@@ -495,27 +576,41 @@ class Map26Test : EightTest
 		if (At()) Check("theFightGoesOnAcrossTheDoor", firstHit > 0 && cHitKnights > 0 && (kHitCyber > 0 || kInK > 0), String.Format("after the first hit: knights on the cyberdemon %d, the cyberdemon on knights %d; %d knights in K", kHitCyber, cHitKnights, kInK));
 		// the blue card behind the cyberdemon; back through YELLOW; YELLOW taken down
 		if (At()) { for (int k = 0; k < knights.Size(); k++) Remove(knights[k]); Pose(mo, 1320, 2016, 180); WalkTo(1248, 2016); }
-		if (Seg(30) && tt == 29) Check("blueCardBehindTheCyberdemon", mo.CountInv("BlueCard") > 0, Where(mo));
+		if (Seg(30) && tt == 29)
+		{
+			Check("blueCardBehindTheCyberdemon", mo.CountInv("BlueCard") > 0, Where(mo));
+			int n = 0;
+			for (int k = 0; k < wave2.Size(); k++) if (wave2[k] && wave2[k].health > 0 && PieceOf(wave2[k]) == 1 && (wave2[k].pos.xy - (2016, 2592)).Length() < 260) n++;
+			Check("secondWaveIntoTheHub", lv.wave2In && n == Living(wave2) && n > 0, String.Format("%d of %d in the hub", n, Living(wave2)));
+			for (int k = 0; k < wave2.Size(); k++) Kill(wave2[k], mo);
+		}
 		if (At()) { PoseAt(mo, FYELLOW, 80); Keys(WALKKEY); }
 		if (Seg(50) && tt == 49) { Keys(); Check("backThroughYellow", CameOut(mo, FC1, 2), OutAt(mo, FC1)); }
 		if (At()) { TakeDown(yellow); Info("YELLOW taken down: " .. Where(cyber)); }
-		// 10 NW (the yellow card), BLUE; SE, the blue door, J2, the doorway into the arena
+		// 10 NW (the yellow card): BLUE out of the red skull's niche, the ledges down; back by NW's far face (the key); SE
+		// with the blue card (BLUE in hand: the first USE opens it), the corridor, the pit, the doorway into the arena
 		if (At()) PoseAt(mo, NW, 48);
 		if (At()) PressUse(mo);
 		if (Seg(40) && tt == 39) Check("nwOpensWithTheYellowCard", GateOpen(NW) > 56, String.Format("%.0f open", GateOpen(NW)));
-		// (USE at a gate with a door in hand hangs it there: SE is opened first, with empty hands)
+		if (At()) WalkTo(1700, 2900);
+		if (Seg(50) && tt == 49) Info("behind NW: " .. Where(mo));
+		if (At()) { ledges0 = FloorOf(TAG_LEDGES); Pose(mo, 1120, 3300, 270); blue.Used(mo); if (h.carried != blue) { h.carried = blue; blue.carried = true; blue.Hide(); Info("BLUE: taken by script"); } }
+		if (At()) Check("blueTakenFromTheNiche", h.carried == blue, Where(mo));
+		if (Seg(60) && tt == 59) Check("theLedgesGoDownWithBlue", lv.ledgesDown && FloorOf(TAG_LEDGES) < ledges0 - 32, String.Format("the ledges' floor %.0f (from %.0f)", FloorOf(TAG_LEDGES), ledges0));
+		if (At()) Pose(mo, 1808, 2784, 315);
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("nwFromBehindWithTheKey", GateOpen(NW) > 56 && h.carried == blue, String.Format("NW %.0f open; %s", GateOpen(NW), Where(mo)));
+		if (At()) WalkTo(1900, 2680);
+		if (Seg(40) && tt == 39) Check("backIntoTheHubWithBlue", PieceOf(mo) == 1 && InHub(mo) && h.carried == blue, Where(mo));
 		if (At()) PoseAt(mo, SE, 48);
 		if (At()) PressUse(mo);
-		if (Seg(30)) {}
-		if (At()) { Pose(mo, 1760, 2830, 315); blue.Used(mo); if (h.carried != blue) { h.carried = blue; blue.carried = true; blue.Hide(); Info("BLUE: taken by script"); } }
-		if (At()) Check("blueTaken", h.carried == blue, Where(mo));
-		if (At()) Pose(mo, 2228, 2364, 315);
-		if (At()) PressUse(mo);
-		if (Seg(40) && tt == 39) Check("blueDoorOpensWithTheBlueCard", Opening(Tagged(TAG_BLUEDOOR)) > 56, String.Format("%.0f open", Opening(Tagged(TAG_BLUEDOOR))));
-		if (At()) WalkTo(2360, 2240);
-		if (Seg(50)) {}
-		if (At()) WalkTo(2560, 2048);
-		if (Seg(60) && tt == 59) Info("in J2: " .. Where(mo));
+		if (Seg(40) && tt == 39) Check("seOpensWithTheBlueCardBlueInHand", GateOpen(SE) > 56 && h.carried == blue && !blue.frame, String.Format("SE %.0f open; %s", GateOpen(SE), h.said));
+		if (At()) WalkTo(2300, 2200);
+		if (Seg(60)) {}
+		if (At()) WalkTo(2720, 1920);
+		if (Seg(120) && tt == 119) Check("theCorridorBehindSE", PieceOf(mo) == 1 && mo.pos.x > 2600 && mo.pos.y < 2200 && abs(mo.pos.z - 8) < 1, Where(mo));
+		if (At()) WalkTo(3040, 1760);
+		if (Seg(70) && tt == 69) Check("downIntoThePit", mo.pos.z < -40 && mo.pos.x > 2900, Where(mo));
 		if (At()) Into(mo, WAYIN, 60);
 		if (Seg(30) && tt == 29) { Keys(); Check("throughTheDoorwayIntoTheArena", CameOut(mo, WAYOUT, 4), OutAt(mo, WAYOUT)); }
 		if (At()) Check("lastFightOnTheFirstStep", c.lastFight && lv.lastFightSet && c.playing == "AJM_ENGN", Music());
@@ -609,40 +704,53 @@ class Map26Test : EightTest
 	}
 
 	// === MODE=2: every gate, both ways, with each door ==========================================================
-	static const string dnames[] = { "red", "blue", "green", "yellow" };
+	// Each of the five doors hung in each gate by script; a key gate (W, NW, SE: the leash) is opened by USE (its key)
+	// before it is walked through, and the way back is taken before it shuts. Then each gate unhung, onto what is behind
+	// it (id's places behind NE, NW and SE; Ajar's alcoves behind N, SW, W; E's room; J1 behind S).
+	static const string dnames[] = { "red", "blue", "green", "yellow", "violet" };
+	bool KeyGate(int id) { return id == W || id == NW || id == SE; }
 	void EveryGate(Actor mo)
 	{
-		if (At()) { mo.GiveInventory("RedCard", 1); mo.GiveInventory("YellowCard", 1); }
-		for (int k = 0; k < 2; k++)
+		if (At()) { mo.GiveInventory("RedCard", 1); mo.GiveInventory("YellowCard", 1); mo.GiveInventory("BlueCard", 1); }
+		for (int ci = 0; ci < 5; ci++)
 		{
-			int id = k ? NW : W;
-			if (At()) PoseAt(mo, id, 48);
-			if (At()) PressUse(mo);
-			if (Seg(40) && tt == 39) Info(String.Format("%s opened with its key: %.0f open", names[id - N], GateOpen(id)));
-		}
-		for (int ci = 0; ci < 4; ci++)
-		{
-			AjarDoor d = ci == 0 ? red : ci == 1 ? blue : ci == 2 ? green : yellow;
+			AjarDoor d = ci == 0 ? red : ci == 1 ? blue : ci == 2 ? green : ci == 3 ? yellow : violet;
 			int far = 201 + ci;
-			int piece = ci == 0 ? 2 : ci == 1 ? 0 : ci == 2 ? 3 : 1;
+			int piece = ci == 0 ? 2 : ci == 1 ? 0 : ci == 2 ? 3 : ci == 3 ? 1 : 3;
 			for (int k = 0; k < 8; k++)
 			{
 				int id = N + k;
 				if (At()) HangIn(d, id, mo);
+				if (At() && KeyGate(id)) { PoseAt(mo, id, 48); PressUse(mo); }
 				if (Seg(25)) {}
 				if (At()) Into(mo, id);
 				if (Seg(30) && tt == 29) { Keys(); Check(dnames[ci] .. names[k] .. "Through", CameOut(mo, far, piece), OutAt(mo, far)); }
 				if (At()) Into(mo, far, 60);
 				if (Seg(40) && tt == 39) { Keys(); Check(dnames[ci] .. names[k] .. "Back", CameOut(mo, id, 1), OutAt(mo, id)); }
+				// (a key gate: shut again before the door is taken down, so that the next case opens it as the first did)
+				if (KeyGate(id) && Seg(260) && tt == 259) Info(String.Format("%s shut again: %.0f open", names[k], GateOpen(id)));
 			}
 			if (At()) TakeDown(d);
 		}
-		// a hung gate from behind (its alcove's side): a plain Doom door, held open while the door hangs (puzzle26.py)
+		// a hung gate from behind: a plain Doom door, held open while the door hangs (puzzle26.py); S's behind is J1
 		if (At()) { HangIn(red, S, mo); Pose(mo, 2016, 2230, 90); WalkTo(2016, 2480); }
 		if (Seg(90) && tt == 89) Check("sFromBehindIntoTheHub", PieceOf(mo) == 1 && mo.pos.y > 2400 && h.carried == null, Where(mo));
-		if (At()) { TakeDown(red); HangIn(red, SE, mo); Pose(mo, 2250, 2350, 135); WalkTo(2120, 2480); }
-		if (Seg(90) && tt == 89) Check("seFromBehindIntoTheHub", PieceOf(mo) == 1 && mo.pos.y > 2420 && mo.pos.x < 2200, Where(mo));
+		if (At()) { TakeDown(red); HangIn(red, E, mo); Pose(mo, 2300, 2592, 180); WalkTo(2100, 2592); }
+		if (Seg(90) && tt == 89) Check("eFromBehindIntoTheHub", PieceOf(mo) == 1 && mo.pos.x < 2160 && h.carried == null, Where(mo));
 		if (At()) TakeDown(red);
+		// each gate unhung: opened (its key), walked through onto what is behind it
+		for (int k = 0; k < 8; k++)
+		{
+			int id = N + k;
+			if (At()) { PoseAt(mo, id, 48); PressUse(mo); }
+			if (Seg(40)) {}
+			if (At()) Into(mo, id, 72);
+			if (Seg(40) && tt == 39)
+			{
+				Keys();
+				Check(names[k] .. "UnhungOntoWhatIsBehind", Past(id, mo.pos.xy) > 24 && GateOpen(id) > 56 && L(id).getPortalDestination() == null, String.Format("%.0f past the face; %s; %.0f open", Past(id, mo.pos.xy), Where(mo), GateOpen(id)));
+			}
+		}
 	}
 
 	// === MODE=3: the big ones through a gate and an arena frame ==================================================
@@ -788,7 +896,7 @@ class Map26Test : EightTest
 		if (Seg(80) && tt == 79) Check("kIsTheHubsMap", c.playing == "D_DDTBLU" && PieceOf(mo) == 1, Music());
 		if (At()) Pose(mo, CX2 + 300, CY2 + 700, 0);
 		Wait70("crusher", "D_DDTBLU", "D_THE_DA", mo);
-		if (At()) Pose(mo, 2900, 2700, 0);
+		if (At()) Pose(mo, 196, 2700, 0);
 		Wait70("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
 		Wait70("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
@@ -799,6 +907,260 @@ class Map26Test : EightTest
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInDoomsRooms", c.playing == "AJM_ENGN" && PieceOf(mo) == 2, Music());
 		if (At()) Pose(mo, AX + 1100, AY + 1800, 0);
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInUnderhalls", c.playing == "AJM_ENGN" && PieceOf(mo) == 3, Music());
+	}
+
+	// === MODE=7: the leash ======================================================================================
+	// YELLOW hung in W (the red key gate, a Doom key door that shuts again: doomlab.zs, Leash), the cyberdemon in K
+	// awake, its target the player, who stands in the hub 160 in front of W. Every tic: the gate's door, its portal,
+	// whether the cyberdemon sees him through a door (AjarSight.DoorImage, as AjarSense looks), its rockets in the hub,
+	// where it is. Rounds: the rule as built (Leashed), the rule off (leashLead: led as through any door, while the
+	// player holds it open), YELLOW in E (a plain gate).
+	int lOpen, lShut, lSeenOpen, lSeenShut, lRocketsOpen, lRocketsShut, lOutOpen, lOutShut, lOutAt, lShutAt, lOpenedAt, lMaxShutRun, lShutRun;
+	Array<Actor> lRockets;
+	bool lOn, lDone;
+	int lGate;
+	void LeashReset(int gate)
+	{
+		lOpen = lShut = lSeenOpen = lSeenShut = lRocketsOpen = lRocketsShut = lOutOpen = lOutShut = lOutAt = lShutAt = lOpenedAt = lMaxShutRun = lShutRun = 0;
+		lRockets.Clear();
+		lGate = gate;
+		lOn = true;
+	}
+	bool InHub(Actor a) { return a && a.pos.y > 2300 && a.pos.x > 1700; }
+	void LeashWatch(Actor mo)
+	{
+		if (!lOn) return;
+		bool open = GateOpen(lGate) > 0.5;
+		bool seen;
+		Vector2 img;
+		Line src;
+		if (cyber && cyber.health > 0) [seen, img, src] = AjarSight.DoorImage(cyber, mo);
+		if (open) { lOpen++; if (seen) lSeenOpen++; lShutRun = 0; if (!lOpenedAt) lOpenedAt = tic; }
+		else { lShut++; if (seen) lSeenShut++; lShutRun++; lMaxShutRun = max(lMaxShutRun, lShutRun); if (lOpenedAt && !lShutAt) lShutAt = tic; }
+		let it = ThinkerIterator.Create("Rocket");
+		Actor r;
+		while (r = Actor(it.Next()))
+			if (r.target == cyber && InHub(r) && lRockets.Find(r) == lRockets.Size()) { lRockets.Push(r); if (open) lRocketsOpen++; else lRocketsShut++; }
+		if (InHub(cyber)) { if (!lOutAt) lOutAt = tic; if (open) lOutOpen++; else lOutShut++; }
+	}
+	string LeashSays()
+	{
+		return String.Format("door open %d tics (from tic %d), shut %d (from tic %d; longest shut run %d); seen through a door open %d, shut %d; rockets in the hub open %d, shut %d; the cyberdemon in the hub open %d, shut %d (first at tic %d); now %s, opening %.0f, portal %d",
+			lOpen, lOpenedAt, lShut, lShutAt, lMaxShutRun, lSeenOpen, lSeenShut, lRocketsOpen, lRocketsShut, lOutOpen, lOutShut, lOutAt, Where(cyber), GateOpen(lGate), L(lGate).getPortalDestination() != null);
+	}
+	void CyberAwake(Actor mo)
+	{
+		if (!cyber || cyber.health <= 0) cyber = Put("Cyberdemon", (1344, 2016), 0, false);
+		cyber.A_SetHealth(4000);
+		cyber.SetOrigin((1344, 2016, FloorAt((1344, 2016))), false);
+		cyber.ClearInterpolation();
+		cyber.angle = 0;
+		cyber.target = mo;
+		cyber.SetState(cyber.SeeState);
+	}
+	void Leash26(Actor mo)
+	{
+		LeashWatch(mo);
+		if (At())
+		{
+			mo.GiveInventory("RedCard", 1);
+			mo.player.cheats &= ~CF_NOTARGET;
+			Census(false);
+			// YELLOW in hand (taken by script), at W shut: the first USE is Doom's key door, the second hangs YELLOW
+			h.carried = yellow; yellow.carried = true; yellow.Hide();
+			PoseAt(mo, W, 48);
+			PressUse(mo);
+		}
+		if (Seg(30) && tt == 29) Check("doorInHandTheKeyOpensFirst", GateOpen(W) > 56 && h.carried == yellow && !yellow.frame, String.Format("%.0f open; %s", GateOpen(W), h.said));
+		if (At()) PressUse(mo);
+		if (At())
+		{
+			Check("yellowHungInWByUse", yellow.frame && yellow.frame.args[0] == W && !h.carried && L(W).getPortalDestination() != null, String.Format("%s; portal %d", h.said, L(W).getPortalDestination() != null));
+			PoseAt(mo, W, 160);
+			CyberAwake(mo);
+			LeashReset(W);
+			lOpenedAt = tic;
+			Info("round 1, the rule as built (Leashed): " .. Where(cyber));
+		}
+		// the door's own wait (150) and its closing; then 420 tics shut, the cyberdemon awake behind it
+		if (Seg(700))
+		{
+			if (tt == 300)
+			{
+				// a monster at the line: Doom's lock refuses it (a key door is the player's alone)
+				bool used = L(W).Activate(cyber, 0, SPAC_Use);
+				Info(String.Format("the cyberdemon given W's USE (Line.Activate): %d; W %.0f open", used, GateOpen(W)));
+			}
+			if (tt % 70 == 0) Info(String.Format("round 1, %d tics: %s", tt, LeashSays()));
+			if (tt == 699)
+			{
+				Info("round 1: " .. LeashSays());
+				Check("keyGateShutsByItselfWithADoorHung", lShutAt > 0 && lShutAt - lOpenedAt < 260 && yellow.frame && yellow.frame.args[0] == W, String.Format("shut %d tics after it was opened", lShutAt - lOpenedAt));
+				Check("portalOffWhileShut", L(W).getPortalDestination() == null && L(FYELLOW).getPortalDestination() == null, "");
+				Check("notSeenThroughItShut", lSeenShut == 0 && lShut > 400, String.Format("seen on %d of %d shut tics", lSeenShut, lShut));
+				Check("notFiredThroughItShut", lRocketsShut == 0, String.Format("%d rockets in the hub", lRocketsShut));
+				Check("theMonsterDoesNotOpenIt", lMaxShutRun >= 400 && GateOpen(W) < 0.5, String.Format("longest shut run %d tics", lMaxShutRun));
+				Check("theCyberdemonStaysInK", lOutAt == 0 && !InHub(cyber), Where(cyber));
+			}
+		}
+		// from K: the player at YELLOW's far side, USE: the key opens W; through YELLOW into the hub; W shuts behind him
+		// (a USE as the engine makes it: CheckUse sets usedown; the lab's watcher, which runs at the start of each tic before
+		// the player's think, is called once at once, since the test's own USE comes after it and the next think clears it)
+		if (At()) { lOn = false; PoseAt(mo, FYELLOW, 48); }
+		if (At()) { PressUse(mo); AjarDoomLab(EventHandler.Find("AjarDoomLab")).LeashUse(); }
+		if (Seg(40)) { Keys(); if (tt == 39) Check("fromKTheKeyOpensIt", GateOpen(W) > 56 && L(FYELLOW).getPortalDestination() != null, String.Format("W %.0f open; uses at the far side %d", GateOpen(W), AjarDoomLab(EventHandler.Find("AjarDoomLab")).leashUses)); }
+		if (At()) Into(mo, FYELLOW, 48);
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughYellowIntoTheHub", CameOut(mo, W, 1), OutAt(mo, W)); PoseAt(mo, W, 160); CyberAwake(mo); LeashReset(W); lOpenedAt = tic; }
+		if (Seg(500))
+		{
+			if (tt == 499)
+			{
+				Info("round 2 (stepped back through YELLOW): " .. LeashSays());
+				Check("itShutsBehindHimAndTheCyberdemonStaysIn", lShutAt > 0 && lOutAt == 0 && !InHub(cyber) && lRocketsShut == 0, LeashSays());
+			}
+		}
+		// with empty hands at W shut: USE opens it (Doom's), USE again takes YELLOW down
+		if (At()) { lOn = false; PoseAt(mo, W, 48); PressUse(mo); }
+		if (Seg(30) && tt == 29) Check("emptyHandsTheKeyOpensIt", GateOpen(W) > 56 && yellow.frame && !h.carried, String.Format("%.0f open", GateOpen(W)));
+		if (At()) PressUse(mo);
+		if (At()) Check("thenUseTakesTheDoorDown", h.carried == yellow && !yellow.frame, h.said);
+		// the rule off (leashLead): measured, not checked (YELLOW hung again by USE, W open)
+		if (At()) { lv.leashLead = true; PoseAt(mo, W, 48); PressUse(mo); }
+		if (At()) Info(String.Format("YELLOW hung in W again: %d; W %.0f open", yellow.frame && yellow.frame.args[0] == W, GateOpen(W)));
+		if (At()) { PoseAt(mo, W, 160); CyberAwake(mo); LeashReset(W); lOpenedAt = tic; }
+		if (Seg(500))
+		{
+			if (tt % 70 == 0) Info(String.Format("round 3, the rule off, %d tics: %s", tt, LeashSays()));
+			if (tt == 499) Info("round 3, the rule off (AjarSense leads through a key gate while it is open): " .. LeashSays());
+		}
+		// YELLOW in E, a plain gate: the cyberdemon comes out
+		if (At()) { lOn = false; lv.leashLead = false; TakeDown(yellow); HangIn(yellow, E, mo); PoseAt(mo, E, 200); CyberAwake(mo); LeashReset(E); lOpenedAt = tic; }
+		if (Seg(700))
+		{
+			if (tt % 70 == 0) Info(String.Format("plain gate E, %d tics: %s", tt, LeashSays()));
+			if (!lDone && (InHub(cyber) || tt == 699))
+			{
+				lDone = true;
+				Info("plain gate E: " .. LeashSays());
+				Check("behindAPlainGateItComesOut", InHub(cyber), String.Format("out after %d tics; %s", lOutAt ? lOutAt - lOpenedAt : -1, Where(cyber)));
+				lOn = false;
+			}
+		}
+	}
+
+	// === MODE=8: id's traps behind the hub's doors, the slit, the waves ================================================
+	// (by skill: EXTRA="+skill n"; the counts the build prints for MAP26's places)
+	static const int WAVE1BY[] = { 10, 10, 16, 21, 21 };
+	static const int WAVE2BY[] = { 4, 4, 6, 8, 8 };
+	int CountIn(class<Actor> cls, double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.health > 0 && PieceOf(a) == 1 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+		return n;
+	}
+	double stairs0, platform0, ledgesAt0;
+	int demonsIn21;
+	Actor peeker;
+	void Traps26(Actor mo)
+	{
+		int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
+		if (At())
+		{
+			Census(false);
+			Info(String.Format("skill %d: the first wave %d, the second %d; NE's demons (the closet 21) %d; NW's imps %d, barons %d; the pit's imps %d (the corridor's %d); the cyberdemon %d",
+				sk, wave.Size(), wave2.Size(), CountIn("Demon", 2688, 2432, 3328, 2688), CountIn("DoomImp", 800, 3200, 1650, 3950), CountIn("BaronOfHell", 800, 3200, 1650, 3950),
+				CountIn("DoomImp", 2784, 1664, 3296, 2176), CountIn("DoomImp", 2176, 1728, 2783, 2400), cyber != null));
+			Check("wavesBySkill", wave.Size() == WAVE1BY[sk] && wave2.Size() == WAVE2BY[sk], String.Format("%d and %d (skill %d: %d and %d)", wave.Size(), wave2.Size(), sk, WAVE1BY[sk], WAVE2BY[sk]));
+			Check("wavesWaitOutOfTheHub", CountIn("Actor", 1760, 2336, 2272, 2848) == 0, String.Format("%d in the hub", CountIn("Actor", 1760, 2336, 2272, 2848)));
+		}
+		// NE: the launcher's hall. id's line 648 shuts NE behind the player; id's 211 builds the stair; the demons of the
+		// closet (21) come down it; id's switch in the closet (218) opens NE again
+		if (At()) { PoseAt(mo, NE, 48); PressUse(mo); }
+		if (Seg(40) && tt == 39) Check("neOpens", GateOpen(NE) > 56, String.Format("%.0f open", GateOpen(NE)));
+		if (At()) { Pose(mo, 2600, 3290, 90); Keys(WALKKEY); }
+		if (Seg(100))
+		{
+			if (mo.pos.y > 3360) Keys();
+			if (tt == 99) Check("neShutsBehindHim", GateOpen(NE) < 1, String.Format("NE %.0f open; %s", GateOpen(NE), Where(mo)));
+		}
+		if (At()) { stairs0 = FloorOf(TAG_STAIRS); demonsIn21 = CountIn("Demon", 2688, 2432, 3328, 2688); Pose(mo, 3008, 3470, 90); Keys(WALKKEY); }
+		if (Seg(30) && mo.pos.y > 3560) Keys();
+		if (At())
+		{
+			mo.player.cheats &= ~CF_NOTARGET;
+			let it = ThinkerIterator.Create("Demon");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.health > 0 && PieceOf(a) == 1 && a.pos.y < 2700 && a.pos.x > 2680) { a.target = mo; a.SetState(a.SeeState); }
+		}
+		if (Seg(600))
+		{
+			if (tt % 150 == 0) Info(String.Format("the stair, %d tics: its first step's floor %.0f (from %.0f); demons in the closet %d (of %d), in the hall and on the stair %d", tt, FloorOf(TAG_STAIRS), stairs0,
+				CountIn("Demon", 2688, 2432, 3328, 2688), demonsIn21, CountIn("Demon", 2432, 2700, 3460, 3700)));
+			if (tt == 599)
+			{
+				Check("idsStairRises", FloorOf(TAG_STAIRS) > stairs0 + 7, String.Format("%.0f (from %.0f)", FloorOf(TAG_STAIRS), stairs0));
+				Check("theDemonsComeDown", CountIn("Demon", 2432, 2700, 3460, 3700) > 0, String.Format("%d in the hall or on the stair, %d still in the closet", CountIn("Demon", 2432, 2700, 3460, 3700), CountIn("Demon", 2688, 2432, 3328, 2688)));
+				mo.player.cheats |= CF_NOTARGET;
+				KillAll("Demon", 1, mo);
+			}
+		}
+		if (At()) Pose(mo, 3232, 2470, 270);
+		if (At()) PressUse(mo);
+		if (Seg(70) && tt == 69) Check("idsSwitchOpensNEAgain", GateOpen(NE) > 56, String.Format("NE %.0f open", GateOpen(NE)));
+		// NW: id's line in the room drops the platform into the nukage; id's switch raises it; the niche's line lowers the
+		// ledges (BLUE leaning in the niche)
+		if (At()) { mo.GiveInventory("YellowCard", 1); platform0 = FloorOf(TAG_PLATFORM); Pose(mo, 1180, 3440, 90); Keys(WALKKEY); }
+		if (Seg(100))
+		{
+			if (mo.pos.y > 3540) Keys();
+			if (tt == 99) Check("platformDropsIntoTheNukage", FloorOf(TAG_PLATFORM) < platform0 - 32, String.Format("%.0f (from %.0f)", FloorOf(TAG_PLATFORM), platform0));
+		}
+		if (At()) Pose(mo, 864, 3808, 180);
+		if (At()) PressUse(mo);
+		if (Seg(250) && tt == 249) Check("idsSwitchRaisesThePlatform", FloorOf(TAG_PLATFORM) > platform0 - 1, String.Format("%.0f", FloorOf(TAG_PLATFORM)));
+		if (At()) { ledgesAt0 = FloorOf(TAG_LEDGES); Pose(mo, 1120, 3300, 270); Keys(WALKKEY); }
+		if (Seg(60))
+		{
+			if (mo.pos.y < 3250) Keys();
+			if (tt == 59) Check("theNichesLineLowersTheLedges", FloorOf(TAG_LEDGES) < ledgesAt0 - 32, String.Format("%.0f (from %.0f); %s", FloorOf(TAG_LEDGES), ledgesAt0, Where(mo)));
+		}
+		// SE: id's switch in the pit's passage wants the blue card now; id's teleporter takes the player from the pit up
+		// to the corridor
+		if (At()) Pose(mo, 3336, 1984, 0);
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("theSwitchWantsTheBlueCard", GateOpen(SE) < 1, String.Format("SE %.0f open", GateOpen(SE)));
+		if (At()) { mo.GiveInventory("BlueCard", 1); Pose(mo, 3336, 1984, 0); PressUse(mo); }
+		if (Seg(60) && tt == 59) Check("theSwitchOpensSEWithIt", GateOpen(SE) > 56, String.Format("SE %.0f open", GateOpen(SE)));
+		if (At()) { Pose(mo, 2900, 1920, 180); Keys(WALKKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("thePitsTeleporterUpToTheCorridor", PieceOf(mo) == 1 && (mo.pos.xy - (2256, 2256)).Length() < 96 && abs(mo.pos.z - 8) < 1, Where(mo)); }
+		// A: the blue armour room's own door, a slit at eye height: seen through, not passed
+		if (At())
+		{
+			peeker = Put("DoomImp", (AX + 1040, AY + 456), 0);
+			Pose(mo, AX + 1128, AY + 456, 180);
+		}
+		if (At()) Check("theSlitSeenThrough", peeker && mo.CheckSight(peeker), String.Format("%s; the imp %s", Where(mo), Where(peeker)));
+		if (At()) Keys(WALKKEY);
+		if (Seg(60) && tt == 59) { Keys(); Check("theSlitNotPassed", mo.pos.x > AX + 1096, Where(mo)); Remove(peeker); }
+		// the waves: the yellow card brings the first into the hub, the blue card (had already: taken again) the second
+		if (At()) { Pose(mo, 2016, 2592, 0); mo.GiveInventory("YellowCard", 1); }
+		if (Seg(5) && tt == 4)
+		{
+			int n = 0;
+			for (int k = 0; k < wave.Size(); k++) if (wave[k] && wave[k].health > 0 && PieceOf(wave[k]) == 1 && (wave[k].pos.xy - (2016, 2592)).Length() < 260) n++;
+			Check("theFirstWaveIntoTheHub", lv.waveIn && n == wave.Size(), String.Format("%d of %d", n, wave.Size()));
+		}
+		if (At())
+		{
+			KillAll("Actor", 1, mo);
+			Info(String.Format("the second wave came with the blue card at tic %d (in %d)", lv.wave2At, lv.wave2In));
+			int n = 0;
+			for (int k = 0; k < wave2.Size(); k++) if (wave2[k] && PieceOf(wave2[k]) == 1 && (wave2[k].pos.xy - (2016, 2592)).Length() < 260) n++;
+			Check("theSecondWaveCameWithTheBlueCard", lv.wave2In && n == wave2.Size(), String.Format("%d of %d (killed since)", n, wave2.Size()));
+		}
 	}
 
 	// === MODE=9: views ==========================================================================================
@@ -825,14 +1187,42 @@ class Map26Test : EightTest
 		View(mo, 13, 2110, 2592, 0, "H: YELLOW hung in E: K and the cyberdemon through it");
 		View(mo, 14, 1700, 2016, 180, "K: the cyberdemon's room from YELLOW's far side; the niche with the blue card behind it");
 		if (tic == 20 + 70 * 15 - 5) TakeDown(yellow);
-		View(mo, 15, 2240, 2380, 315, "H: SE's alcove and the blue door");
-		View(mo, 16, 2400, 2000, 0, "J2: the room and the doorway into the arena (east wall)");
-		View(mo, 17, DX - 380, DY - 176, 180, "D: the block from the east: the doorway J2 comes out of");
-		View(mo, 18, DX - 608, DY + 160, 270, "D: the block from the north: frame 104, toward the mancubi's platforms");
-		View(mo, 19, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the brass frame at its top");
-		View(mo, 20, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
-		View(mo, 21, 2960, 2728, 180, "BLUE's room: its far side");
-		View(mo, 22, 2016, 2200, 270, "J1 from the hub's S door, looking south");
-		if (tic == 20 + 70 * 23 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		// the second version: behind SE (the blue lock), id's corridor and pit, frame 107, the doorway
+		if (tic == 20 + 70 * 15 - 40) { mo.GiveInventory("BlueCard", 1); PoseAt(mo, SE, 48); PressUse(mo); }
+		View(mo, 15, 2120, 2480, 315, "H: SE opened with the blue card: id's corridor behind it (23)");
+		View(mo, 16, 2260, 2300, 260, "SE: the corridor from the door, looking south: frame 107 in its west wall (right)");
+		View(mo, 17, 2480, 1920, 180, "SE: frame 107 face-on, empty (its recess in the void west of the corridor)");
+		View(mo, 18, 2740, 1920, 0, "SE: the pit from its rim (the corridor's east end): the imps, the doorway in the south wall (right)");
+		View(mo, 19, 3040, 1960, 270, "SE: the pit's south wall: the doorway to Dead Simple (151)");
+		View(mo, 20, DX - 380, DY - 176, 180, "D: the block from the east: the doorway the pit comes out of");
+		View(mo, 21, DX - 608, DY + 160, 270, "D: the block from the north: frame 104, toward the mancubi's platforms");
+		View(mo, 22, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the brass frame at its top");
+		View(mo, 23, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
+		View(mo, 24, 256, 2728, 180, "BLUE's room (moved into the void west of Tricks and Traps): its far side");
+		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1864..2064)");
+		// behind NE: id's launcher's hall
+		if (tic == 20 + 70 * 26 - 40) { PoseAt(mo, NE, 48); PressUse(mo); }
+		View(mo, 26, 2140, 2720, 45, "H: NE opened: id's alcove and the rocket launcher's hall behind it");
+		View(mo, 27, 2480, 3200, 315, "NE: the hall over the stair's sectors (down) toward the demons' closet");
+		View(mo, 28, 3008, 3420, 90, "NE: the launcher and its boxes where id has them (line 211 in front of them)");
+		// behind NW: id's moat, platform and the room of the ledges; BLUE in the niche
+		if (tic == 20 + 70 * 29 - 40) { mo.GiveInventory("YellowCard", 1); PoseAt(mo, NW, 48); PressUse(mo); }
+		View(mo, 29, 1900, 2720, 135, "H: NW opened with the yellow card: id's corridor and the platform in the nukage");
+		View(mo, 30, 1720, 3000, 120, "NW: on the platform (80), toward the way on into the room (91)");
+		View(mo, 31, 1240, 3620, 90, "NW: the room of the ledges (90), looking north: imps on the ledges");
+		View(mo, 32, 1120, 3420, 270, "NW: the red skull's niche (93), BLUE leaning in it");
+		// A: the blue armour room by VIOLET
+		View(mo, 33, AX + 1140, AY + 456, 180, "A: the blue armour room's door, a slit at eye height (from the crates' top)");
+		View(mo, 34, AX + 1040, AY + 250, 90, "A: the blue armour room (79, the secret) from its bay, looking north: the shotgun guys");
+		View(mo, 35, AX + 1036, AY + 400, 270, "A: the bay and VIOLET's far side (205) in its south wall");
+		// C: the nook open (by script here, as the switch opens it), VIOLET in it
+		if (tic == 20 + 70 * 36 - 60) level.ExecuteSpecial(41, null, null, false, TAG_NOOK, 64, 160);
+		View(mo, 36, CX2 + 470, CY2 + 352, 0, "C: the nook at the river's end, open (as after the switch): VIOLET leaning in it");
+		if (tic == 20 + 70 * 37 - 5) HangIn(violet, E, mo);
+		View(mo, 37, 2110, 2592, 0, "H: VIOLET hung in E: the blue armour room's bay through it");
+		if (tic == 20 + 70 * 38 - 5) TakeDown(violet);
+		View(mo, 38, CX2 + 260, CY2 + 1000, 290, "C: the hall's far end, south-east of the box: the six more of the horde (skill 3), their backs to the box");
+		View(mo, 39, CX2 + 300, CY2 + 400, 135, "C: the far end from the south-east, toward the box");
+		if (tic == 20 + 70 * 40 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 }

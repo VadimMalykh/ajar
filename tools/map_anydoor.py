@@ -1,21 +1,24 @@
-"""MAP26 "Any Door Will Do": the first playable version (PLAN.md, "MAP26 "Any Door Will Do": the first version, as
-decided" and "... the first playable version"). Four of Doom II's maps, read from the player's own doom2.wad at build
+"""MAP26 "Any Door Will Do": the second version (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided",
+"... the first playable version", "... the second version, as decided" and "... the second version (built ...)"). Four of Doom II's maps, read from the player's own doom2.wad at build
 time (tools/classic.py: nothing of id's in the repository, only indices, offsets and checksums), and Ajar's own map
 between them. In build/ajar-classic.pk3 only; src/zscript/map26.zs is the level's code, tools/puzzle26.py its model.
 
 The places (piece numbers, offsets; coordinates below are the level's unless said "MAP0n's own"):
-  H, K  Tricks and Traps (MAP08), piece 1, as it is (0, 0): the room of eight doors (the hub) and the cyberdemon's room.
+  H, K  Tricks and Traps (MAP08), piece 1, as it is (0, 0): the room of eight doors (the hub), the cyberdemon's room, and
+        behind three of the hub's doors what id had there: NE the rocket launcher's hall and its demons, NW the room
+        of the imps on the ledges (BLUE leans in the red skull's niche), SE the corridor and the pit of imps.
   C     The Crusher (MAP06), piece 2, at C_D: the crusher's box, the stairs, the hall, the river and the pen.
   A     Underhalls (MAP02), piece 3, at A_D: from the start to the red card's trap; the level starts at id's start.
   D     Dead Simple (MAP07), piece 4, at D_D, tags 666 and 667 kept: the whole arena, its middle (the stair and the exit
         switch's block) replaced by Ajar's block: the stair that 667 raises, the brass frame at its top, frame 104 in its
         north face and J2's doorway in its east face.
-  Ajar's own map: J1 (A's red door to the hub's S door), the hub's alcoves (each gate 96 or more deep), J2 (the SE
-  alcove's blue door to the doorway into D), BLUE's room, the wave's waiting room.
+  Ajar's own map: J1 (A's red door to the hub's S door), the hub's alcoves behind N, SW and W (each gate 96 or more
+  deep), the bay of A's closet (GREEN's far side), the bay of A's blue armour room (VIOLET's far side), BLUE's room,
+  the waves' waiting room.
 
-Ids: frames 101 (A), 102 and 103 (C), 104 to 106 (D), 190 the brass frame (BLUE's alone: the way out, mouths 590); far
-sides 201 to 204 (RED C's box, BLUE its room, GREEN A's closet, YELLOW K); gates 4001 to 4008 (the hub's doors); the
-doorway 151 (J2's end) / 251 (D's block). Sector tags of the own map: TAG_* below (6000 on); pieces' tags are classic's
+Ids: frames 101 (A), 102 and 103 (C), 104 to 106 (D), 107 (the pit's rim), 190 the brass frame (BLUE's alone: the way
+out, mouths 590); far sides 201 to 205 (RED C's box, BLUE its room, GREEN A's closet, YELLOW K, VIOLET A's blue armour
+room); gates 4001 to 4008 (the hub's doors); the doorway 151 (the pit's south wall) / 251 (D's block). Sector tags of the own map: TAG_* below (6000 on); pieces' tags are classic's
 (10000 n + id's)."""
 import math
 import os
@@ -27,37 +30,55 @@ import classic
 from classic import Piece, HUB, far_id, NAMES, KEYS
 from udmf import Map
 
-RED, BLUE, GREEN, YELLOW = ajarmap.RED, ajarmap.BLUE, ajarmap.GREEN, ajarmap.YELLOW
+RED, BLUE, GREEN, YELLOW, VIOLET = ajarmap.RED, ajarmap.BLUE, ajarmap.GREEN, ajarmap.YELLOW, ajarmap.VIOLET
 H_N, C_N, A_N, D_N = 1, 2, 3, 4
 A_D = (624, -400)                  # Underhalls: its entry hall's north-east wall (x 1312..1472 of MAP02) under the hub's S
 C_D = (4600, 1500)                 # The Crusher, east of everything
 D_D = (8000, 2000)                 # Dead Simple, further east
 
 # --- ids --------------------------------------------------------------------------------------------------------
-F_A, F_C1, F_C2, F_DN, F_DYN, F_DYS = 101, 102, 103, 104, 105, 106
+F_A, F_C1, F_C2, F_DN, F_DYN, F_DYS, F_PIT = 101, 102, 103, 104, 105, 106, 107
 BRASS = ajarmap.HOME               # 190
 WAY = 1                            # the doorway's number: 151 at J2's end, 251 in D's block
 TAG_J1DOOR = 6001                  # J1's red door (Door_LockedRaise, lock 129: any red key)
-TAG_BLUEDOOR = 6002                # the SE alcove's blue door (lock 130)
-TID_WAVE = 2601                    # the hub's wave, waiting (map26.zs moves them into the hub when the yellow card is taken)
-WAVE_SPOTS = [(1872, 2448), (2160, 2448), (1872, 2736), (2160, 2736), (2016, 2416), (2016, 2768), (1840, 2592), (2192, 2592)]
-LOCK_RED, LOCK_BLUE = 129, 130
+TID_WAVE, TID_WAVE2 = 2601, 2641  # the hub's waves, waiting (map26.zs moves them into the hub when the yellow card, the
+                                   # blue card is taken)
+LOCK_RED, LOCK_BLUE, LOCK_YELLOW = 129, 130, 131
 
 # --- H and K: Tricks and Traps ------------------------------------------------------------------------------------
 # Kept: the octagon (30) and its sky square (35); the eight alcoves on the hub's side, the door sectors and what id had
-# right behind them (N 77, NE 66, E the room 18, S the step 28, SW 44, W the sill 39, NW 83; SE nothing: its door's far
-# face, line 98, is the seam into Ajar's alcove); K, the cyberdemon's room (47, its step 50, its pillars 48, 51, 60, the
-# niche 49 where id's yellow skull lies). Everything the alcoves stood on is at the hub's floor (0); the door sectors
-# shut at 0.
-H_KEEP = (30, 35, 74, 75, 36, 33, 31, 45, 42, 82, 78, 76, 37, 34, 32, 46, 43, 84, 77, 66, 18, 28, 44, 39, 83,
-          47, 48, 49, 50, 51, 60)
+# right behind them (N 77, E the room 18, S the step 28, SW 44, W the sill 39); K, the cyberdemon's room (47, its step
+# 50, its pillars 48, 51, 60, the niche 49 where id's yellow skull lies). Everything the alcoves stood on is at the
+# hub's floor (0); the door sectors shut at 0.
+# The second version (point 1): behind three doors what id had there, its things and its lines as id's:
+# - NE: the alcove 66, the rocket launcher's hall 65 and its floor 112 to 116 (the stair that id's line 211, W1, builds
+#   when the launcher is fetched, tag 11), the demons' closet 21 (twelve on skill 3; 24 up from the hall: they come
+#   down the stair), with id's switch there that opens NE again (218, SR, tag 12) after id's line 648 (W1) has shut it.
+#   (Its other way out, 118, is cut: the switch 208 opens nothing.)
+# - NW: the alcove 83, the moat 79 (nukage, 72 down, 16 wide) round the platform 80 (tag 22: id's line 599 in the room
+#   lowers it into the nukage, the switch 572 raises it), 91, the room 90 with the ledges 92, 94, 95, 96 (tag 27: 24
+#   imps on skill 3, lowered by id's line 596 in the niche's mouth) and the niche 93 (BLUE leans where id has the red
+#   skull: its ceiling raised from 64 to 112 for the door; map26.zs lowers the ledges too when BLUE is taken).
+# - SE: the corridor 23 (id's shotgun) and the pit 22 with its passages 25, 26 (25 imps on skill 3; id's teleporter,
+#   line 352, from the pit's west edge up to the corridor). The fixed doorway to Dead Simple has its near end (151) in
+#   the pit's south wall (line 351); frame 107 in the corridor's west wall (line 84), looking east along it and across
+#   the pit.
+H_NE = (65, 112, 113, 114, 115, 116, 21)
+H_NW = (79, 80, 90, 91, 92, 93, 94, 95, 96)
+H_SE = (23, 22, 25, 26)
+H_K = (47, 48, 49, 50, 51, 60)
+H_KEEP = (30, 35, 74, 75, 36, 33, 31, 45, 42, 82, 78, 76, 37, 34, 32, 46, 43, 84, 77, 66, 18, 28, 44, 39, 83) + H_K \
+    + H_NE + H_NW + H_SE
 H_ALCOVES = (74, 75, 36, 33, 31, 45, 42, 82, 77, 66, 18, 28, 44, 39, 83)
 H_DOORS = (78, 76, 37, 34, 32, 46, 43, 84)
+H_NICHE = 93                       # the red skull's niche: BLUE leans there
+NICHE_BLUE = (1120, 3232)          # (id's red skull at (1120, 3216), 16 further in)
 # the walls trim() leaves behind the alcoves, as (line, its first vertex, its second): each a seam into an own sector
-SEAMS_H = {"N": (123, (1920, 2880), (2112, 2880)), "NE": (78, (2184, 2840), (2272, 2752)),
-           "SE": (98, (2248, 2440), (2160, 2352)), "S": (67, (2080, 2344), (1952, 2344)),
-           "SW": (101, (1856, 2336), (1768, 2424)), "W": (58, (1760, 2528), (1760, 2656)),
-           "NW": (600, (1768, 2760), (1856, 2848))}
+SEAMS_H = {"N": (123, (1920, 2880), (2112, 2880)), "S": (67, (2080, 2344), (1952, 2344)),
+           "SW": (101, (1856, 2336), (1768, 2424)), "W": (58, (1760, 2528), (1760, 2656))}
+PIT_WAY = (351, 192)               # the doorway's near end: the pit's south wall, x 3104..2976 (y 1664)
+PIT_FRAME = (84, 128)              # frame 107: the corridor's west wall (x 2176), y 1856..1984
+PIT_SWITCH = 355                   # id's switch in the passage 26 (SR Door_Open tag 4: the SE door, for good)
 K_YELLOW = (409, 32)               # YELLOW's far side: K's east step's wall (x 1792), y 2080..1952, facing the cyberdemon
 K_CYBER = 100                      # id's cyberdemon (1344, 2016), facing east
 K_NICHE = (1248, 2016)             # the niche behind it: the blue card, where id has the yellow skull (thing 123)
@@ -72,6 +93,7 @@ def hub(wadf, xl):
         l64[k] = l63[k]
     p.notes.append("line 64 (the S door's far face): line 63's DR special")
     p.set_sector(50, heightfloor=-32)             # K's east step level with the room: YELLOW's far side is on its floor
+    p.set_sector(H_NICHE, heightceiling=112)      # BLUE stands in the niche (96 high)
     for i in (378, 379, 380, 402):                # its teleport lines (barons'), and the niche's switch
         p.set_line(i, None)
     for s in H_ALCOVES:
@@ -81,17 +103,39 @@ def hub(wadf, xl):
     p.trim(sectors=H_KEEP)
     for i in (242, 243, 248):                     # id's teleports and a door on the E room's walls, now walls
         p.set_line(i, None)
-    for i, t in enumerate(p.things):              # K: the cyberdemon alone; the yellow skull out (the blue card in)
-        if t is not None and (t["type"] in classic.MONSTER_TYPES and i != K_CYBER or t["type"] in KEYS):
+    for i, t in enumerate(p.things):              # K: the cyberdemon alone; the skulls out (the blue card in)
+        if t is not None and (t["type"] in classic.MONSTER_TYPES and i != K_CYBER and p.sector_at((t["x"], t["y"])) in H_K
+                              or t["type"] in KEYS):
             p.remove_thing(i)
     p.add_thing(5, *K_NICHE)
     for name, (line, a, b) in SEAMS_H.items():
         p.seam(line, a, b)
-    # SE's door opens from the alcove (its far face had none: Tricks and Traps' other side was a room of its own)
-    p.set_line(98, "Door_Raise", p.tag(4), 16, 150, repeat=True)
-    p.lines[98].update(monsteractivate=True, playeruseback=True)
+    # The leash (the second version, point 2): the hub's three key gates are Doom's key doors that shut again (id's W
+    # and NW are D1 doors, open for good): Door_LockedRaise with a wait of 150, repeatable; SE gets a blue lock. A key
+    # door is opened by the player alone (doomlab.zs, AjarDoomLab.Leash).
+    for line in (60, 111):
+        p.set_line(line, "Door_LockedRaise", 0, 16, 150, p.lines[line]["arg3"], repeat=True)
+    p.set_line(97, "Door_LockedRaise", 0, 16, 150, LOCK_BLUE, repeat=True)
+    # each opens from behind too, with its key (W's and NW's other faces had nothing: id's are D1 doors worked from the
+    # hub); id's switch in the pit's passage that opened SE for good does it as the key door does
+    back = {43: (39, LOCK_RED), 84: (83, LOCK_YELLOW), 34: (23, LOCK_BLUE)}
+    for door, (behind, lock) in back.items():
+        i = next(i for i, l in enumerate(p.lines) if l is not None and "sideback" in l
+                 and {p.side_sector(i, 0), p.side_sector(i, 1)} == {door, behind})
+        tag = p.sectors[door].get("id") or p.tag(7000 + door)
+        p.sectors[door]["id"] = tag
+        p.set_line(i, "Door_LockedRaise", tag, 16, 150, lock, repeat=True)
+        p.lines[i]["playeruseback"] = True
+    p.set_line(PIT_SWITCH, "Door_LockedRaise", p.sectors[34]["id"], 16, 150, LOCK_BLUE, repeat=True)
     for name, (line, gid, *_rest) in HUB.items():
         p.gate(line, gid, far_id(RED))
+    # SE: the doorway's near end in the pit's south wall, frame 107 in the corridor's west wall
+    line, at = PIT_WAY
+    m1, m2, out = p.cut(line, at, 150 + WAY, 250 + WAY, width=128, height=128, arch="frame", stub=STUB_W)
+    mid = ((m1[0] + m2[0]) / 2 - out[0] * 24, (m1[1] + m2[1]) / 2 - out[1] * 24)
+    p.add_thing(ajarmap.DOOR_T, mid[0], mid[1], arg0=250 + WAY, arg2=150 + WAY, arg3=1)
+    line, at = PIT_FRAME
+    p.cut(line, at, F_PIT, HUB["E"][1], width=128, height=128, stub=STUB_W)
     line, at = K_YELLOW
     p.cut(line, at, far_id(YELLOW), HUB["E"][1], far_colour=YELLOW, width=128, height=128, stub=STUB_W)
     for kind, x, y, ang, least in E_TENANTS:      # the tenants behind E
@@ -115,11 +159,29 @@ A_FRAME = (153, 16)                # frame 101: the entry hall's north-west wall
 A_BAY = (282, (1608, 984), (1608, 904))
 A_GREEN = ((1608, 1048), (1736, 1048))
 A_CLOSET = 68                      # the closet (its ceiling raised from 72 to 136, as in the eight doors lab)
+# The known secret by a door (the second version, point 4): Underhalls' blue armour room (79, the secret, six shotgun
+# guys on skill 3). Its own door (81, from the crates' top 80 in the red card's building) is a slit now, 64..96 (the
+# floors are 40: at a player's eye, 32 high, passed by nobody), its specials (id's 114, tag 2, both faces) off. id's
+# other ways: 85, a ledge 88 over the yard (out only), and the teleporter 94 (out only, to the start): both kept. In
+# 79 no wall is 128 long (the room is 80 wide): its south wall (line 429, x 1000..1080 at y 296) is a seam into a bay
+# of Ajar's (x 972..1100, y 168..296), VIOLET's far side (205) in the bay's south wall. 79's ceiling raised from 120
+# to 168 (the far side is 128 high).
+A_ARMOUR, A_SLIT = 79, 81
+A_SLIT_Z = (64, 96)
+A_SLIT_LINES = ((268, "BIGBRIK1"), (293, "METAL2"))      # the slit's faces (80's side, 79's): their lower walls
+A_ARMOUR_SEAM = (429, (1080, 296), (1000, 296))
+A_VIOLET = ((1100, 168), (972, 168))                     # the bay's south wall, east to west (the bay north of it)
+A_BAY_V = ((972, 168), (972, 296), (1000, 296), (1080, 296), (1100, 296), (1100, 168))
 
 
 def underhalls(wadf, xl):
     p = Piece(wadf, xl, "MAP02", A_N, *A_D, start=True)
     p.set_sector(A_CLOSET, heightceiling=136)
+    p.set_sector(A_ARMOUR, heightceiling=168)
+    p.set_sector(A_SLIT, heightfloor=A_SLIT_Z[0], heightceiling=A_SLIT_Z[1])
+    for i, tex in A_SLIT_LINES:
+        p.set_line(i, None)
+        p.set_side(i, texturebottom=tex)
     p.trim(sectors=[i for i in range(len(p.sectors)) if i not in A_GONE])
     for i in A_J1:
         l = p.lines[i]
@@ -133,6 +195,8 @@ def underhalls(wadf, xl):
     line, a, b = A_BAY
     p.seam(line, (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy))
     p.add_thing(82, 1696, 944)                     # the closet's super shotgun, in the bay (MAP02's own coordinates)
+    line, a, b = A_ARMOUR_SEAM
+    p.seam(line, (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy))
     return p
 
 
@@ -154,6 +218,17 @@ C_RED = (299, 96)                  # RED's far side: the box's north wall, x -22
 C_FRAMES = ((F_C1, 582, 64), (F_C2, 233, 256))     # the hall's east wall (y 1024..896) and north wall (x 256..384)
 C_SWITCH = 587
 C_YELLOW = (-784, 304)             # the yellow card: the pen's back (its south-west corner), MAP06's own
+# The Crusher's own secret, the nook at the river's end (124, with id's teleporter 125 up to the stairs' top): VIOLET
+# leans there (the second version, point 4). As id made it, the nook is 80 high and 8 over the river: walked into from
+# the river while the river is down, and not at all once it is up (32 under the nook's ceiling). So it is shut until
+# the switch (its ceiling on its floor, tag 91: 20091) and the switch's first use raises its ceiling 160, to 112 over the
+# raised river (map26.zs): reached once the switch has raised the river, across where the horde stood.
+C_NOOK, C_NOOK_TAG = 124, 91
+C_VIOLET = (592, 312)              # VIOLET, in the nook (MAP06's own), clear of the teleporter (125: y 192..256)
+# The Crusher's numbers (point 5): the hall's far end, south-east of the box, round the switch's niche: six more of the
+# horde from skill 3, and on 4 to 5 as many again as bring C to 1.3 of skill 3's, asleep, their backs to the box
+C_FAR_END = (60, 460, 470, 1060)   # the box to search for places (MAP06's own); the hall alone (103)
+C_BOX_MID = (-160, 1056)
 
 
 def crusher(wadf, xl):
@@ -161,6 +236,8 @@ def crusher(wadf, xl):
     p.set_sector(C_RIVER, id=p.tag(C_RIVER_TAG))
     p.set_line(303, None)
     p.set_sector(C_BOX, heightfloor=C_BOX_FLOOR)
+    nook = p.sectors[C_NOOK]
+    p.set_sector(C_NOOK, id=p.tag(C_NOOK_TAG), heightceiling=nook["heightfloor"])
     p.lines[C_SWITCH]["repeatspecial"] = True
     p.lines[C_SWITCH]["user_crushswitch"] = 1
     p.trim(sectors=C_KEEP)
@@ -181,6 +258,11 @@ def crusher(wadf, xl):
     spots = grid(p, C_PEN, (-802, 287, 496, 1072), 62, avoid=[C_YELLOW], margin=31, hexagonal=True, rows=61)
     spots += grid(p, C_RIVER, (-802, 287, 496, 1072), 62, margin=31, hexagonal=True, rows=61)
     place(p, horde, spots, angle=45)
+    # the hall's far end: (kind, from skill 1, from 3, from 4)
+    far = [(69, 0, 2, 4), (3002, 0, 2, 5), (58, 0, 2, 5), (66, 0, 0, 2)]
+    spots = grid(p, 103, C_FAR_END, 64, avoid=[(512 - 64, 800), (448, 960), (320, 1024)], margin=32)
+    spots = [q for q in spots if not (-40 <= q[0] <= 240 and 860 <= q[1] <= 1060)]      # (the stairs' foot)
+    place(p, far, spots, angle=None, away=C_BOX_MID)
     return p
 
 
@@ -258,8 +340,9 @@ def grid(p, sector, box, step, avoid=(), keep_off=0, margin=40, hexagonal=False,
     return out
 
 
-def place(p, kinds, spots, angle=0):
-    """kinds: (type, from skill 1, from 3, from 4): spread over the spots in turn (the spots of the map's own)."""
+def place(p, kinds, spots, angle=0, away=None):
+    """kinds: (type, from skill 1, from 3, from 4): spread over the spots in turn (the spots of the map's own). `away`
+    (with angle None): each faces away from that point (the map's own)."""
     todo = []
     for kind, a, b, c in kinds:
         todo += [(kind, 1)] * a + [(kind, 3)] * b + [(kind, 4)] * c
@@ -277,18 +360,28 @@ def place(p, kinds, spots, angle=0):
     step = len(spots) / len(mixed)
     for n, (kind, least) in enumerate(mixed):
         x, y = spots[int(n * step)]
-        monster(p, kind, x + p.dx, y + p.dy, angle, least)
+        a = angle if angle is not None else round(math.degrees(math.atan2(y - away[1], x - away[0]))) % 360
+        monster(p, kind, x + p.dx, y + p.dy, a, least)
 
 
 # --- Ajar's own map ----------------------------------------------------------------------------------------------
 PLAIN = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5", light=176)
 DOOR_TEX = dict(wall="DOORTRAK", ftex="FLAT20", ctex="FLAT20")
+BLUE_ROOM = (96, 2600)             # BLUE's room's south-west corner (the void west of Tricks and Traps)
+WAVE_ROOM = (2880, 860)            # the waves' waiting room's south-west corner (the void south of the pit)
+# the waves (the second version, point 3): (kind, from skill). The first, when the yellow card is taken: 10 / 16 / 21,
+# imps and demons, on skill 3 two hell knights, on 4 to 5 two more and two cacodemons; the second, when the blue card
+# is taken: 4 / 6 / 8, two barons and the rest knights
+WAVE1 = [(3001, 1)] * 6 + [(3002, 1)] * 4 + [(69, 3)] * 2 + [(3001, 3)] * 2 + [(3002, 3)] * 2 \
+    + [(69, 4)] * 2 + [(3005, 4)] * 2 + [(3001, 4)]
+WAVE2 = [(3003, 1)] * 2 + [(69, 1)] * 2 + [(69, 3)] * 2 + [(69, 4)] * 2
 
 
 def own():
     m = Map()
     # J1: Ajar's red door behind the entry hall's north-east wall, its corridor (up 24 in three steps), a room, the
-    # corridor on to the hub's S door (the step behind it, MAP08's line 67)
+    # corridor on to the hub's S door (the step behind it, MAP08's line 67). (The second version: the room is narrower,
+    # x 1864..2064, so that frame 107's recess in the SE corridor's west wall, x 2080..2176, has void behind it.)
     ax = A_D[0]
     y0 = 1888 + A_D[1]                                  # 1488
     xs = [1312 + ax, 1344 + ax, 1408 + ax, 1472 + ax]   # 1936, 1968, 2032, 2096
@@ -299,15 +392,15 @@ def own():
     m.sector([(xs[0], y0 + 16), (xs[3], y0 + 16), (xs[3], 1632), (xs[0], 1632)], floor=-24, ceil=104, **PLAIN)
     m.sector([(xs[0], 1632), (xs[3], 1632), (xs[3], 1648), (xs[0], 1648)], floor=-16, ceil=104, **PLAIN, side="STEP4")
     m.sector([(xs[0], 1648), (xs[3], 1648), (xs[3], 1664), (xs[0], 1664)], floor=-8, ceil=104, **PLAIN, side="STEP4")
-    m.sector([(xs[0], 1664), (xs[3], 1664), (xs[3], 1728), (xs[0], 1728)], floor=0, ceil=104, **PLAIN)
-    m.sector([(1888, 1728), (xs[0], 1728), (xs[3], 1728), (2208, 1728), (2208, 2112), (2080, 2112), (1952, 2112),
-              (1888, 2112)], floor=0, ceil=192, **PLAIN)
-    m.sector([(1952, 2112), (2080, 2112), (2080, 2344), (1952, 2344)], floor=0, ceil=136, **PLAIN)
-    j1 = [(3004, 1920, 1792, 90, 1), (9, 2176, 1792, 90, 1), (3001, 1952, 2048, 270, 1), (3001, 2144, 2048, 270, 3),
-          (9, 2048, 1920, 270, 3), (3001, 2016, 2064, 270, 4), (9, 2112, 1984, 270, 1), (3004, 1936, 1920, 0, 1)]
+    m.sector([(xs[0], 1664), (2064, 1664), (xs[3], 1664), (xs[3], 1728), (2064, 1728), (xs[0], 1728)], floor=0, ceil=104,
+             **PLAIN)
+    m.sector([(1864, 1728), (xs[0], 1728), (2064, 1728), (2064, 2112), (1952, 2112), (1864, 2112)], floor=0, ceil=192,
+             **PLAIN)
+    m.sector([(1952, 2112), (2064, 2112), (2080, 2112), (2080, 2344), (1952, 2344)], floor=0, ceil=136, **PLAIN)
+    j1 = [(3004, 1904, 1792, 90, 1), (9, 2032, 1792, 90, 1), (3001, 1904, 2048, 270, 1), (3001, 2032, 2048, 270, 3),
+          (9, 1968, 1920, 270, 3), (3001, 1968, 2064, 270, 4), (9, 2032, 1968, 270, 1), (3004, 1904, 1920, 0, 1)]
     for kind, x, y, ang, least in j1:
         m.thing(x, y, kind, angle=ang, skill=least, d_place="J1")
-    m.thing(2016, 1776, 2048, d_place="J1")             # a clip box... (bullets: 2048 is a box of bullets)
 
     # A's closet's bay (A_BAY) with GREEN's far side, as high as the closet (raised to 136), with A's music
     ax, ay = A_D
@@ -317,50 +410,34 @@ def own():
     (g1, g2) = A_GREEN
     ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (0, 1), 8, far_id(GREEN), HUB["E"][1],
                    far_colour=GREEN, height=128, stub=STUB_W)
+    # A's blue armour room's bay (A_BAY_V) with VIOLET's far side, as high as the room (raised to 168), with A's music;
+    # not the secret itself (79 is): the secret is counted a step further, in the room
+    m.sector([(x + ax, y + ay) for x, y in A_BAY_V], floor=40, ceil=168, wall="BIGBRIK1", ftex="CRATOP2", ctex="FLAT5_5",
+             light=128, raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N))
+    (v1, v2) = A_VIOLET
+    ajarmap.recess(m, (v1[0] + ax, v1[1] + ay), (v2[0] + ax, v2[1] + ay), (0, -1), 40, far_id(VIOLET), HUB["E"][1],
+                   far_colour=VIOLET, height=128, stub=STUB_W)
 
-    # the hub's alcoves: an own sector behind each, at the hub's floor, 136 high (the alcoves' ceiling)
+    # the hub's alcoves behind N, SW and W: an own sector behind each, at the hub's floor, 136 high (the alcoves' ceiling)
     hall = dict(wall="STARTAN3", ftex="FLAT14", ctex="CEIL4_3", light=144)
     m.sector([(1920, 2880), (2112, 2880), (2112, 2976), (1920, 2976)], ceil=136, **hall)                    # N
-    m.sector([(2184, 2840), (2272, 2752), (2344, 2824), (2256, 2912)], ceil=136, **hall)                    # NE
     m.sector([(1856, 2336), (1768, 2424), (1696, 2352), (1784, 2264)], ceil=136, **hall)                    # SW
     m.sector([(1760, 2528), (1760, 2656), (1632, 2656), (1632, 2528)], ceil=136, **hall)                    # W
-    m.sector([(1768, 2760), (1856, 2848), (1784, 2920), (1696, 2832)], ceil=136, **hall)                    # NW
     ajarmap.door(m, RED, 2016, 2928, angle=270)
     ajarmap.door(m, YELLOW, 1680, 2592, angle=0)
-    ajarmap.door(m, BLUE, 1752, 2840, angle=315)
-    # supplies behind NE and SW
-    for t, x, y in ((2003, 2264, 2832), (2046, 2286, 2810), (2046, 2242, 2854), (2012, 2256, 2840),
-                    (2002, 1776, 2344), (2048, 1754, 2366), (2048, 1798, 2322), (2019, 1800, 2366)):
-        m.thing(x, y, t, d_place="H")
+    ajarmap.door(m, BLUE, NICHE_BLUE[0], NICHE_BLUE[1], angle=270)
+    # behind SW: armour (NE's supplies are id's now: the launcher's hall). Ajar's own ammunition is gone (the second
+    # version, point 6): id's alone stand over x2 on skill 3 (the budget, below)
+    m.thing(1800, 2366, 2019, d_place="H")
 
-    # SE: the alcove, its blue door, J2 (a room on the way) and the doorway's near end (151) in the room's east wall
-    m.sector([(2160, 2352), (2248, 2440), (2320, 2368), (2232, 2280)], ceil=136, **hall)
-    m.sector([(2232, 2280), (2320, 2368), (2328, 2360), (2240, 2272)], floor=0, ceil=0, id=TAG_BLUEDOOR,
-             light=144, **DOOR_TEX)
-    for a, b in (((2232, 2280), (2320, 2368)), ((2240, 2272), (2328, 2360))):
-        m.line(a, b, special=13, args=(TAG_BLUEDOOR, 16, 150, LOCK_BLUE), playeruse=True, playeruseback=True,
-               repeatspecial=True, upper="DOORBLU2")
-    m.sector([(2240, 2272), (2328, 2360), (2400, 2288), (2312, 2200)], ceil=136, **PLAIN)
-    m.sector([(2312, 2200), (2400, 2288), (2688, 2288), (2688, 1792), (2312, 1792)], ceil=192, **PLAIN)
-    a1, a2 = (2688, 2112), (2688, 1984)
-    ajarmap.recess(m, a1, a2, (1, 0), 0, 150 + WAY, 250 + WAY, arch="frame", height=128, stub=STUB_W)
-    m.thing(2688 - 24, 2048, ajarmap.DOOR_T, args=(250 + WAY, 0, 150 + WAY, 1))
-    j2 = [(3001, 2400, 2112, 0, 1), (3001, 2400, 1856, 0, 3), (3002, 2560, 2176, 180, 1), (3002, 2560, 1888, 180, 3),
-          (3005, 2496, 2016, 180, 1), (9, 2624, 2224, 180, 1), (9, 2624, 1856, 180, 4), (3001, 2640, 2032, 180, 1),
-          (58, 2496, 1856, 180, 4), (9, 2560, 2032, 180, 3)]
-    for kind, x, y, ang, least in j2:
-        m.thing(x, y, kind, angle=ang, skill=least, d_place="J2")
-    for t, x, y in ((2012, 2360, 1840), (2049, 2360, 2160), (2010, 2420, 1990)):
-        m.thing(x, y, t, d_place="J2")
-
-    # BLUE's room: its far side (202) in the west wall, supplies
-    bx, by = 2800, 2600
+    # BLUE's room (out of the way of Tricks and Traps' sectors: in the void west of them): its far side (202) in the
+    # west wall, supplies
+    bx, by = BLUE_ROOM
     m.sector([(bx, by), (bx + 320, by), (bx + 320, by + 256), (bx, by + 256)], ceil=160, light=200,
              wall="AJWALL", ftex="AJFLOOR", ctex="AJCEIL", color=0xE8F0FF)
     ajarmap.recess(m, (bx, by + 64), (bx, by + 192), (-1, 0), 0, far_id(BLUE), BRASS, far_colour=BLUE, height=128, stub=STUB_W)
     m.line((bx, by + 64), (bx, by + 192), id=ajarmap.HOME_MOUTH)
-    for t, x, y in ((2013, bx + 256, by + 128), (2047, bx + 160, by + 64), (2047, bx + 160, by + 192),
-                    (2046, bx + 224, by + 64), (2046, bx + 224, by + 192), (2012, bx + 96, by + 224)):
+    for t, x, y in ((2013, bx + 256, by + 128), (2012, bx + 96, by + 224)):
         m.thing(x, y, t, d_place="BLUE")
 
     # D: the block in the hole. The stair's first step (tag 667: id's 667 raises it by its lower texture, 16, as it
@@ -375,11 +452,15 @@ def own():
                    home=far_id(BLUE), only=True, height=128, stub=24)
     m.line(b1, b2, id=ajarmap.HOME_MOUTH)
 
-    # the wave's waiting room, shut: map26.zs moves them into the hub when the yellow card is taken
-    m.sector([(3000, 1000), (3256, 1000), (3256, 1256), (3000, 1256)], ceil=128, light=96, **{k: v for k, v in PLAIN.items() if k != "light"})
-    wave = [(3001, 1), (3001, 1), (3002, 1), (3001, 3), (3002, 3), (3001, 3), (3002, 4), (3001, 4)]
-    for n, (kind, least) in enumerate(wave):
-        m.thing(3032 + 64 * (n % 4), 1032 + 64 * (n // 4), kind, skill=least, id=TID_WAVE + n, d_place="H")
+    # the waves' waiting room, shut: map26.zs moves the first wave into the hub when the yellow card is taken, the
+    # second when the blue card is
+    wx, wy = WAVE_ROOM
+    m.sector([(wx, wy), (wx + 576, wy), (wx + 576, wy + 448), (wx, wy + 448)], ceil=128, light=96,
+             **{k: v for k, v in PLAIN.items() if k != "light"})
+    for n, (kind, least) in enumerate(WAVE1):
+        m.thing(wx + 48 + 64 * (n % 8), wy + 48 + 64 * (n // 8), kind, skill=least, id=TID_WAVE + n, d_place="H1")
+    for n, (kind, least) in enumerate(WAVE2):
+        m.thing(wx + 48 + 64 * (n % 8), wy + 304 + 64 * (n // 8), kind, skill=least, id=TID_WAVE2 + n, d_place="H2")
     return m
 
 
@@ -388,6 +469,8 @@ def level(wadf, xl):
     m = own()
     # GREEN leans in A's entry hall, by frame 101 (MAP02's own (880, 1816))
     ajarmap.door(m, GREEN, 880 + A_D[0], 1816 + A_D[1], angle=90)
+    # VIOLET leans in The Crusher's nook (shut until the switch)
+    ajarmap.door(m, VIOLET, C_VIOLET[0] + C_D[0], C_VIOLET[1] + C_D[1], angle=180)
     m.places = [t.pop("d_place", None) for t in m.things]     # (counts(): where each of the own map's things is)
     classic.music_by_place(pieces, m)
     check_void(pieces, m)
@@ -416,7 +499,15 @@ def place_of(pieces, m, x, y, piece=None, d_place=None):
     if d_place:
         return d_place
     if piece == H_N:
-        return "K" if x < 1900 and y < 2300 else "H"
+        if x < 1900 and y < 2300:
+            return "K"
+        if x < 1860 and y > 2740:
+            return "NW"
+        if (x > 2150 and y > 2740) or (x > 2600 and y > 2400):
+            return "NE"
+        if x > 2150 and y < 2300:
+            return "SE"
+        return "H"
     return PLACE_OF_PIECE.get(piece, "?")
 
 
@@ -438,13 +529,58 @@ def counts(pieces, m):
             add(where or "?", t["type"], sk)
     out = []
     tot = {"1-2": 0, "3": 0, "4-5": 0}
-    for where in ("A", "J1", "H", "C", "K", "J2", "D"):
+    for where in ("A", "J1", "H", "H1", "H2", "NE", "NW", "SE", "C", "K", "D"):
         row = table.get(where, {})
         n = {b: sum(row.get(b, {}).values()) for b in tot}
         for b in tot:
             tot[b] += n[b]
         kinds = ", ".join(f"{k} {v}" for k, v in sorted(row.get("3", {}).items(), key=lambda kv: -kv[1]))
-        out.append(f"    MAP26 {where}: {n['1-2']} / {n['3']} / {n['4-5']} monsters (skill 1-2 / 3 / 4-5); skill 3: {kinds}")
+        label = {"H": "H (E's tenants)", "H1": "H, the first wave", "H2": "H, the second wave", "SE": "SE (the corridor, the pit)"}.get(where, where)
+        out.append(f"    MAP26 {label}: {n['1-2']} / {n['3']} / {n['4-5']} monsters (skill 1-2 / 3 / 4-5); skill 3: {kinds}")
     out.append(f"    MAP26 in all: {tot['1-2']} / {tot['3']} / {tot['4-5']} "
                f"({tot['1-2'] / tot['3']:.2f} and {tot['4-5'] / tot['3']:.2f} of skill 3)")
+    return out + budget(pieces, m)
+
+
+# --- the budget (the second version, point 6) ----------------------------------------------------------------------
+# budget.py's reckon over the pieces' things and the own map's, by place. The horde (C's monsters: the crusher is for
+# them) and the cyberdemon (the doors are for it) are not paid for in ammunition. id's own items stand at x2.46 on
+# skill 3 by themselves (x4.1 on skill 1): Ajar's own ammunition of the first version (J1's box of bullets, the
+# chaingun and bullets behind SW, the cells and rockets in BLUE's room) is taken out; its health and armour stay.
+UNPAID = ("C", "K")
+BUDGET_PLACES = ("A", "J1", "H", "H1", "H2", "NE", "NW", "SE", "BLUE", "C", "K", "D")
+
+
+def budget(pieces, m):
+    import budget as bud
+    things, skills, places = [], [], []
+    for p in pieces:
+        for t in p.things:
+            if t is None:
+                continue
+            least = next((n for n in range(1, 6) if t.get(f"skill{n}")), 9)
+            things.append(dict(t, args=[t.get(f"arg{k}", 0) for k in range(5)]))
+            skills.append(least)
+            places.append(place_of(pieces, m, t["x"], t["y"], p.number))
+    for t, least, where in zip(m.things, m._skills(), m.places):
+        things.append(t)
+        skills.append(least)
+        places.append(where or "?")
+    out = []
+    for level in (3, 1, 4):
+        paid = [t for t, w in zip(things, places) if not (w in UNPAID and t["type"] in bud.HP)]
+        psk = [s for t, s, w in zip(things, skills, places) if not (w in UNPAID and t["type"] in bud.HP)]
+        r = bud.reckon(paid, psk, level)
+        am = r["ammo"]
+        row = []
+        for where in BUDGET_PLACES:
+            sel = [(t, s) for t, s, w in zip(things, skills, places) if w == where]
+            q = bud.reckon([t for t, _ in sel], [s for _, s in sel], level)
+            row.append(f"{where} hp {q['hp']} dmg {q['dmg']}")
+        out.append(f"    MAP26 budget skill {level} (C's horde and the cyberdemon unpaid): hp {r['hp']}, ammunition {r['dmg']} "
+                   f"(x{r['dmg'] / max(1, r['hp']):.2f}: shells {am['sh']}, bullets {am['bu']}, rockets {am['ro']}, cells {am['ce']}); "
+                   f"health {r['heal']}, armour {r['armor']}; weapons and packs "
+                   + ", ".join(f"{w} {r['weapons'].count(w)}" for w in sorted(set(r["weapons"]))))
+        if level == 3:
+            out.append("    MAP26 budget skill 3 by place: " + "; ".join(row))
     return out
