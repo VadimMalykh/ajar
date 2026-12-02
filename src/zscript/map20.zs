@@ -2422,6 +2422,15 @@ class HighWaterTest : EventHandler
 			while (m = Actor(mi.Next())) if (m.bMissile) m.Destroy();
 			Next();
 		}
+		// to the megasphere once more, now that nobody stands on it: a tenant that woke on the spot kept him 37 off it
+		// and the find untaken (seen 2026-12-02, a hell knight at (-797, -2148)); the kept one is put out of the way
+		if (Op())
+		{
+			if (keptImp) { keptImp.SetOrigin((-800, -2250, SB_PIT), false); keptImp.vel = (0, 0, 0); Calm(keptImp); }
+			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 140) return;
+			Keys();
+			Next();
+		}
 		if (Op() && Stand(mo, 10))
 		{
 			let cm = CellMarker();
