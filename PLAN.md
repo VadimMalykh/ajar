@@ -155,8 +155,6 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   by Vadim's play of the second version** (the counts and supplies are a reckoning, printed by the generator),
   **cover that changes with the leak** (a region taken or not changes only its look, tenants and items; no
   geometry of its own moves yet), and **a look** (the lab's MAP11 walls with Doom's textures taken; A's door DOOR3).
-  And the leak's leaves do not come down NOW on MAP34 (floors below 0: leak.zs's `leafWant` sentinel; the fix is
-  given in that section), so H is not sealed NOW once it is untaken.
 - **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
@@ -30660,7 +30658,9 @@ after the preparation (fd1, fd3, fd5 set shut by the script).
   the open fire doors: in the runs 1 to 4 of the 29 tenants were dead before the player came to them. The tests
   count what is there, not the placed number. **And they roam**: a tenant of W or E that walked into H while fd5
   or fd3 stood open stays there when H is no longer taken (it is W's or E's, and they are taken). In the runs one
-  such stray was in H when the player came back NOW: "H is empty" is not sure in play. The script kills it as one
+  such stray was in H when the player came back NOW: "H is empty" is not sure in play. (2026-12-02: it was not
+  roaming but a bug: no leaf NOW came down on MAP34, so the fire doors shut THEN stood open NOW; fixed in leak.zs, see
+  "MAP34: the fight, the second version: a horde in the hub".) The script kills it as one
   in the way.
 - MODE 3 is a test of the doors, not of the fight: god mode, and every tenant of E, W and N killed by the script as
   the player comes in, and any monster within 72 of the player's way. MODE 9 shuts fd2 by its release button
@@ -30792,13 +30792,13 @@ Asserted at skill 3: the prepared ratio in [1.6, 1.8], at least 20 rockets, E's 
 
 - The hub's nearest tenant 258 from A's door; from that door to the clocked doorway 507 on foot (63 tics walking,
   32 running).
-- The first monster in A after USE on A's door: 64, 72, 75 and 95 tics (MODE 11 and 3 runs: the player backs off to
+- The first monster in A after USE on A's door: 64 to 95 tics (MODE 11 and 3 runs: the player backs off to
   the doorway's line and a shot's noise is made once the door is open), 78 (MODE 10: no shot, the player steps back
   to the doorway's line). A player who stays at the door is bitten from the doorway and nobody comes in for 199 tics
   (the first MODE 10 run).
 - With the door open and a shot, every region's tenants wake (sound runs through the open fire doors) and come
-  towards A: at the flip 10 to 19 monsters of E, W and N stand in H or A and are sent home (leak.zs KeepOut). E's
-  six are often down to 2 to 5 by infighting before the player comes.
+  towards A: at the flip 10 to 19 monsters of E, W and N stand in H or A and are sent home (leak.zs KeepOut; 12 or 13
+  in the runs with the leak fix). E's six are often down to 2 to 5 by infighting before the player comes.
 
 ### Tests (src/zscript/map34.zs)
 
@@ -30808,40 +30808,44 @@ Asserted at skill 3: the prepared ratio in [1.6, 1.8], at least 20 rockets, E's 
   (thenStandUntouched: health unchanged; no monster THEN, no missile THEN, no AjarSense through the doorway, nothing
   seeing the player); at tic 300 a hitscan from A THEN at the doorway (thenShotAtTheDoorwayHurtsNoneNow: the puff NOW
   in the pocket, no damage, the monsters' hp unchanged); fd4 "The cables hold it open."; USE shuts fd5, fd1, fd3;
-  NOW at once H untaken and no live monster in A or H (nowAtOnceHUntakenNobodyInAOrH); back NOW, H empty
-  (hNowUntakenNobodyThere); E taken, killed, its shotgun and chaingun picked up; W killed; all of N's but one killed:
-  the exit still shut, USE says why; the last killed: the exit opens within 70 tics with its line (30); out by it.
+  NOW at once H untaken and no live monster in A or H (nowAtOnceHUntakenNobodyInAOrH); each leaf NOW of fd5, fd1,
+  fd3 down (its ceiling at its floor) within 100 tics of its USE THEN (the leak's 64 and a margin), fd2's and fd4's
+  still open (nowLeavesOfFd1Fd3Fd5DownFd2Fd4Open); back NOW, H empty (hNowUntakenNobodyThere); fd3's leaf opened NOW
+  by the player's USE, and the player in E: it shuts again by itself, a Doom door (nowFd3OpensByUseAndShutsItself);
+  E taken, killed, its shotgun and chaingun picked up; W killed; all of N's but one killed: the exit still shut, USE
+  says why; the last killed: the exit opens within 70 tics with its line (30); nothing killed by the script in A or H
+  after the flip (noScriptKillInAOrHAfterTheFlip; the script still kills a monster of E, W or N in the player's way
+  there, as before); out by the exit.
 - **MODE 9** (sealed) adds nTenantInHSentHomeStillCounts: an imp of N put in H before fd5 shuts is sent home at the
   flip, lives at its spot, and still counts for the exit.
 - **MODE 10** (as found): the player opens A's door and steps back (no shot): H's 32 there, awake, one in A in 140.
 - **MODE 1** views 17 to 24: A's window as found (the horde), H THEN, fd4's cables, E taken with its guns, N's exit
   door shut, A's window after the preparation, the fire plan THEN and NOW from 160.
 
-### A bug found: the leak's leaves never come down on MAP34 (not fixed here)
+### A bug found and fixed: the leak's leaves never came down on MAP34
 
-leak.zs keeps a leaf's goal height in `leafWant`, with -1 for "none": `MoveLeaves` skips a goal below 0, `Arrived`
-and `DoomDoor` read one below 0 as none. MAP34's floor is at -320, so every goal is below 0: **NOW no fire door's
-leaf ever comes down** (a fire door shut THEN stays open NOW; the leaves snap right only at the start). So once H is
-untaken, the tenants of E, W and N walk into it through the open leaves (in the runs 6 to 12 were in H when the
-player came back NOW). It was so in the first version too (its "they roam" note). The brief kept leak.zs out of this
-task, so it is not changed: hNowUntakenNobodyThere fails (MODE 3 88 of 89, MODE 11 15 of 16). The fix is five lines
-in leak.zs, a sentinel no floor can be (`const IDLE = -65536`; `leafWant.Push(IDLE)`, `if (goal <= IDLE) continue;`,
-`leafWant[k] = IDLE;`, `leafWant[k] <= IDLE` in `Arrived` and `DoomDoor`). Tried on a scratch copy of the package
-only (not committed): MODE 11 16 of 16, MODE 3 89 of 89, the kept-out monsters sent home as the leaves come down.
+Found by the worker (Opus) in this branch's tests, fixed in leak.zs by Claude (Fable), commit 2a3c8a3: a leaf's goal
+`leafWant` was -1 for "none" and any goal below 0 was read as none, so with MAP34's floor at -320 no fire door's
+leaf NOW ever came down after its door was shut THEN (only the start's snap was right), and the tenants of E, W and
+N walked into H once it was untaken. "None" is now `IDLE` (-65536), a height no floor has. LEAK's and MAP25's
+tests pass as before (below).
 
-### Results (the worktree's full build, `./build.sh`: exit 0, 25 minutes, the machine shared, load about 16)
+### Results (the worktree's full build with the leak fix, `./build.sh`: exit 0, 19 minutes; all on its package)
 
-MODE 9, 10 and 11 were run again on the full build's package: 5, 2 and 15 of 16 (the same one failing); the rest on
-packages patched from a quick build with this branch's MAP34, zscript and textures.
-
-- `MAP=MAP34` with this branch's leak.zs: MODE 3 **88 of 89** (hNowUntakenNobodyThere fails: the bug above) and
-  levelLeft; MODE 11 **15 of 16** (the same) and fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8
-  **4**, 9 **5**, 10 **2**; MODE 1: 22 shots, looked at.
-- With the leak fix (scratch copy): MODE 3 **89 of 89**, MODE 11 **16 of 16**.
-- `MAP=LEAK` MODE 1 leakDone 25 of 25; `MAP=MAP25` MODE 1 openDoorDone 79 of 79 and levelExited.
-- No `AJARTEST name=0` line of MAP34's, LEAK's or MAP25's own and no "VM execution aborted".
+- `MAP=MAP34`: MODE 3 **92 of 92** and levelLeft (room 2 to the fight's exit); MODE 11 **19 of 19** and
+  fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **5**, 10 **2**; MODE 1: 22 shots, looked
+  at (on the package before the fix: the views do not touch the leaves).
+- `MAP=LEAK` MODE 1 **25**, 2 **14**, 3 **15**, 4 **12**, 5 **13**, 6 **7**, 7 the views (leakViews), 8 **2**, 9
+  **16**, each leakDone. `MAP=MAP25` MODE 1 openDoorDone **79 of 79** and levelExited.
+- No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
 - The TEXTMAPs of FOUND (399fc116...), PDOX (45267bba...) and LEAK (d60add4c...; it changed on main with the
   leak's tests of 2026-12-02, before this branch) are byte for byte as on main.
+- Measured with the fix (MODE 3 and 11): each of fd5's, fd1's and fd3's leaves NOW down 64 tics after its USE THEN;
+  fd3's leaf opened NOW by USE open in 25 tics and shut again by itself 276 tics after the USE; at the flip 12 or 13
+  monsters of E, W and N standing in H or A sent home, and one more caught in fd3's leaf as it came down; none in H
+  when the player came back NOW, and none killed by the script in A or H after the flip (it killed 10 to 12 of E, W
+  and N in the player's way elsewhere). E still loses tenants to infighting before the player comes: 3 or 4 of its 6
+  alive.
 
 ### What the shots show
 
