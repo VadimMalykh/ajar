@@ -1219,6 +1219,9 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
             if name == "MAP26":
                 import map_anydoor
                 print("\n".join(map_anydoor.counts(pieces, own)))
+                import look26                    # MAP26's look (AJAR_LOOK26): what was dressed, if anything
+                if look26.NOTES:
+                    print("\n".join("    " + n for n in look26.NOTES))
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 
