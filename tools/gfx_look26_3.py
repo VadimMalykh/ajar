@@ -14,7 +14,7 @@ loaded with ajar-classic.pk3. tools/look26.py applies it.
   D's block                                              the court NOW (AJ5CW3, AJ5CF3), under the sky
 MAP11's walls are 256 high (the pump room's 192), drawn from the ceiling: `bottom` 192 lowers them in a room under
 192 so that their row 192 stands at the floor, as MAP25's 192 high rooms show them (the dado at the same height in
-every room, down the steps too). Light: 112 to 128 in most, the room 152, BLUE's room 150 (the night room's), D's
+every room, down the steps too). Light: 112 to 128 in most, the room 136, BLUE's room 150 (the night room's), D's
 block 160 (the court NOW 168). The red door's track and face are untouched.
 """
 NAME = "What Came Through"
@@ -31,10 +31,10 @@ PLACES = {
     "j1_corridor": dict(CO, light=120),
     "j1_step": dict(CO, side=STEP, light=120),
     "j1_landing": dict(CO, side=STEP, light=128),
-    "j1_room": dict(LA, light=152),
+    "j1_room": dict(LA, light=136),
     "j1_s": dict(CO, light=112),
-    "n": dict(LB, light=120),
-    "sw": dict(AR, light=112),
+    "n": dict(LB, light=112),
+    "sw": dict(AR, light=128),
     "w": dict(LA, light=128),
     "blue": dict(wall="AJXW2", floor="AJXG2", ceil="AJXC2", light=150, color=None),
     "bay_green": dict(PU, light=112),

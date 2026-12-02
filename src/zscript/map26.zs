@@ -1276,7 +1276,7 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 8 - 14) { mo.GiveInventory("RedCard", 1); OpenFrom(mo, W); }
 		Look26(mo, 8, 1900, 2592, 180, 0, "H: the W alcove opened (the red lock), YELLOW leaning");
 		// BLUE's room (x 96..416, y 2600..2856)
-		Look26(mo, 9, 380, 2728, 180, 0, "BLUE's room: its far side in the west wall");
+		Look26(mo, 9, 300, 2728, 180, 0, "BLUE's room: its far side in the west wall");
 		Look26(mo, 10, 120, 2624, 45, 0, "BLUE's room: its supplies");
 		// the far sides' places: A's two bays, D's block
 		Look26(mo, 11, AX + 1620, AY + 912, 60, 0, "A: the closet's bay, GREEN's far side in its north wall");
