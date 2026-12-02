@@ -17647,7 +17647,10 @@ their checksums show (3C9902E3..., 291F2441...), whatever Ajar calls its own.
   frame 105 in its start room (line 30), and The Catacombs (MAP22) at
   (24576, 16384) with GREEN's far side 203 (line 582).
 - Music: `AjarClassic.WorldTick` plays the `user_music` of the player's
-  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines.
+  sector (D_RUNNIN, D_SHAWN, D_SHAWN, D_THE_DA), 9 lines. (Since
+  2026-12-02 a change waits 70 tics and until the one playing has had
+  30 s: "Music: a change by place waits until the one playing has had 30
+  seconds".)
 
 **What the runs showed** (`classicDone=1`, all passed):
 
@@ -25143,7 +25146,8 @@ walls).
 - Music: on a joined level `AjarClassic` plays it all (then.zs's `Music()` stands down when there is one): NOW
   the sector's `user_music` (D_RUNNIN in id's sectors), or, where it is empty, then.zs's NOW music (the map's,
   AJM_DEAD); THEN then.zs's THEN music (AJM_AFTR); the time from then.zs's `TimeOf`. CLASSIC is played as
-  before.
+  before. (Since 2026-12-02 a change by place, here and on CLASSIC, waits 70 tics and until the music playing has
+  had 30 s; a change of time is at once: "Music: a change by place waits until the one playing has had 30 seconds".)
 - `classic.py mapcheck LEVEL [out.png]`: tools/mapcheck.py on a joined level, its sectors traced from the
   level's lines.
 - Map PIECE in MAPINFO (handlers AjarClassic, AjarThenHandler, PieceTest; sky SKY1, music AJM_DEAD); ajar.zs
@@ -25506,10 +25510,12 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
   tics after it dies becomes an item of its region.
 - *The fire door NOW*: shut THEN, its leaf is a Doom door (Door_Raise 24 by USE on both faces, `playeruse` only,
   open at 156, shuts by itself). Open THEN, the leak stops any door move, takes the USE specials off and raises the
-  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it,
-  and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
+  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it
+  (since 2026-12-02 only for the player, a thing that is not a monster, or a monster with no home: a monster with a
+  home is sent home, "MAP25: a door shut THEN keeps Doom out NOW"), and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
 - The S1 Doom door's leaf (`user_doom`) is the same kind of leaf: USE-able (Door_LockedRaise, lock 129) only while
-  S1 is taken; untaken, it is brought down (waiting for whoever stands in it) and the alcove closes over it.
+  S1 is taken; untaken, it is brought down (waiting for whoever stands in it; since 2026-12-02 not for a monster
+  with a home, as the fire door's) and the alcove closes over it.
 - The flip runs in the first WorldTick after the edge changed: a shot or USE in tic N shows in tic N + 1.
 
 **Tests** (`MAP=LEAK MODE=n tools/smoke.sh`, all pass; tools/smoke.sh run on the full build):
@@ -25591,8 +25597,9 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
 **Not tested / not played by hand**: nothing here has been played by a person, and nothing has been heard.
 Monsters fighting at a frontier (a tenant that walks out of its region keeps fighting there until its region is
 untaken); a tenant in mid-air or on a moving sector when it goes to limbo; a corpse that a crusher or Ajar's moved
-things would shift; a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
-not only the player, but that was tested with the player only); items that roll or are pushed out of their region;
+things would shift; ~~a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
+not only the player, but that was tested with the player only)~~ (since 2026-12-02 tested, MODE=9, and the leaf no
+longer waits for it: the monster is sent home, "MAP25: a door shut THEN keeps Doom out NOW"); items that roll or are pushed out of their region;
 save and load; more than 30 regions (a bit each); the per-tic cost with hundreds of tenants waiting for their
 spots; and whether 104 untaken is too dark to read (the views say it is dark).
 
@@ -25806,7 +25813,8 @@ shorter; they are other ways of the same step, left in.
 951: a tenant of the region they come in, in limbo at once if it is not taken; the blue card 6, the yellow card 4,
 the red skull 16 in four waves since 2026-11-29, "MAP25: the red skull's ambush, bigger"; it was 13, the red skull
 3; since 2026-12-01 the yellow card 12 in three waves, 34 in all, "MAP25: the yellow card's ambush, a pincer in the
-gallery"): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
+gallery"; since 2026-12-02 16 from three sides at once, 38 in all, "MAP25: the yellow card's ambush, three sides at
+once"): 255 monsters on skills 3 and 4, 197 on 2, 131 on 1 (they were 242, 187, 125), plus Entryway's own (classic only). Heavier northwards (zombies and sergeants by the hall; chaingunners,
 revenants, hell knights, a mancubus, an arachnotron, a baron in H). Doom's weapons in the wings (chaingun W1, super
 shotgun E2, rocket launcher E3, plasma gun E4), each region's ammunition filled to twice its tenants' hit points
 (the ambushers counted where they come): the least by region x2.06 on skill 3 and 4, x2.27 on 2, x2.83 on 1 (the
@@ -26258,7 +26266,8 @@ and carried over by its origin alone.
   2026-11-29 the blue card's and the yellow card's still do; the red skull's waves stand in parts of E1 and the
   monsters are 131, 197, 255, 255: "MAP25: the red skull's ambush, bigger". Since 2026-12-01 only the blue card's
   do: the yellow card's stand in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow card's ambush,
-  a pincer in the gallery".)
+  a pincer in the gallery"; since 2026-12-02 from three sides at once there, "MAP25: the yellow card's ambush, three
+  sides at once".)
 - W4's fire door FW4 (y -3504..-3376) and frame 111 (y -3472..-3408) are on the 8s; the windows are spread on the 8s.
 - The look: the offices dressed in their stretch's group (a card index, a notice board or a cabinet on the wall
   facing the door, a table and chair, a coat stand by every other door); the letter plate of each stretch on its wall
@@ -26664,7 +26673,10 @@ The rules (as decided with Vadim):
    playing, for `AjarClassic.DOOM_MUSIC_WAIT` (70) tics in a row. Every other change (into a sector with its own
    music, to THEN or BEFORE and back, the first tic) is at once, as before. So stepping out of Entryway into an
    untaken corridor now keeps D_RUNNIN for two seconds before AJM_DEAD, and from THEN into a taken corridor
-   D_RUNNIN starts at once.
+   D_RUNNIN starts at once. (Since 2026-12-02 rule 3 is the rule of every level and more: every change by place,
+   the step into a sector with its own music included, waits the 70 tics and also until the music playing has had
+   30 s since the last change; to THEN or BEFORE and back and the first tic stay at once. See "Music: a change by
+   place waits until the one playing has had 30 seconds".)
 
 The state (`doomMusic`, `doomWant`, `doomWaited`) is in the handler's fields and so in a savegame as `playing` is;
 GZDoom 4.12 itself puts on again at a load the music that played when the game was saved (seen in a run with
@@ -26854,7 +26866,8 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
   region's rooms row by row, 56 off every tenant and supply): the blue card's (6 imps and sergeants) and the yellow
   card's (4 spectres and imps), both at once, are that, unchanged, and lie where they lay (since 2026-12-01 the
   yellow card's are 12 in three waves, in files in U3's and U4's gallery and in U3's office, "MAP25: the yellow
-  card's ambush, a pincer in the gallery"). `where` is one of `WHERE`:
+  card's ambush, a pincer in the gallery"; since 2026-12-02 16 from three sides at once, "MAP25: the yellow card's
+  ambush, three sides at once"). `where` is one of `WHERE`:
   "ring" round the key (`RING` 96..160), "west" the room's west half, "corners" its corners by distance from the key,
   "far" the furthest corner. `Level.ambush_spots` lays such waves for the region's first room in the region's turn,
   after its tenants and before its supplies: each spot on the 16s, 48 in from the walls, clear (72) of `avoid` and of
@@ -26878,14 +26891,16 @@ ambusher waits 20..45 tics and then 35 a second of `after`, so the waves come at
 The red skull's: before 2, 2, 3, 3 (skill 1: the hell knight and an imp); now 8, 12, 16, 16 (skill 1: a hell
 knight, 2 imps, a chaingunner, 2 demons, a revenant, a cacodemon; skill 2 as 1 and an imp, a chaingunner, a
 revenant and the baron). The blue card's 3, 5, 6, 6 and the yellow card's 2, 3, 4, 4, as before (since 2026-12-01
-the yellow card's 6, 9, 12, 12, "MAP25: the yellow card's ambush, a pincer in the gallery").
+the yellow card's 6, 9, 12, 12, "MAP25: the yellow card's ambush, a pincer in the gallery"; since 2026-12-02 8, 12,
+16, 16, "MAP25: the yellow card's ambush, three sides at once").
 
 **Seen in the walkthrough** (MAP25 MODE=1, TIMEOUT=900, skill 3; ajar_autotest prints each ambusher as it comes and
 takes it away): the player at the skull by t=1820; between t=1820 and 1890 the 2 hell knights and 4 imps, between
 1890 and 1960 the 2 chaingunners and 3 demons, between 1995 and 2030 the 2 revenants and 2 cacodemons, between 2100
 and 2135 the baron: 16, in the waves' order, about 2, 5 and 8 s apart. The blue card's 6 and the yellow card's 4
 came as before. No test counts the ambushers; map25.zs is unchanged. (Since 2026-12-01 the yellow card's are 12 in
-three waves: "MAP25: the yellow card's ambush, a pincer in the gallery".)
+three waves: "MAP25: the yellow card's ambush, a pincer in the gallery"; since 2026-12-02 16 from three sides at once:
+"MAP25: the yellow card's ambush, three sides at once".)
 
 **Checks** (the worktree: one full `./build.sh`, `AJAR_OUT=build/ra.pk3`): the build ends `built`; puzzle25's check
 unchanged (its module untouched); the budget line as before ("the least ammunition to hit points, skill 1 x2.83,
@@ -29621,7 +29636,8 @@ small room of Ajar's (the start, where the colour doors lean).
 7. **Music.** `AJM_ENGN` in Ajar's room; each piece's own track in it; any change waits until the wanted music has
    been the same for `DOOM_MUSIC_WAIT` tics (70) in a row, except the first tic of the level; a flag of the level's
    handler ("the last fight") after which `AJM_ENGN` plays everywhere, at once. MAP25's and CLASSIC's rules
-   unchanged.
+   unchanged. (Since 2026-12-02 a change also waits until the music playing has had 30 s, here and on every level:
+   "Music: a change by place waits until the one playing has had 30 seconds".)
 8. **Numbers for the design**: each of the four maps' size, monsters by class on each skill (the mancubi and
    arachnotrons above all), keys, the lines that are walls with void behind them near the places MAP26 wants
    (frames), the level's load time and line count with all four whole.
@@ -29742,7 +29758,9 @@ stands down as PIECE does and keeps its monsters), classic.zs (music by place wi
    counted); the hub D_DDTBLU after 70 tics in it (still AJM_ENGN at 69); through RED into the box and back within
    the wait: nothing changes; the box D_THE_DA, Underhalls D_STALKS, Ajar's room AJM_ENGN, the box again D_THE_DA,
    each after 70 and not at 69; the "last fight" flag (AjarClassic.lastFight): AJM_ENGN at once, and 100 tics in the
-   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below).
+   hub still; the flag off: D_DDTBLU after 70. 16 checks. MAP25 and CLASSIC unchanged (below). (Since 2026-12-02
+   each of those changes but the box's also waits for 30 s since the one before, and MODE 8 checks that: "Music: a
+   change by place waits until the one playing has had 30 seconds".)
 8. **Numbers** (`tools/classic.py numbers`, run in the container; MAP08, MAP06, MAP02, MAP07 by their checksums).
    - MAP08: 3904 by 3776, 649 lines, 127 sectors, 242 things. Monsters, skills 1-2 / 3 / 4-5: 66 / 111 / 144 (imps
      26 / 49 / 55, barons 17 / 18 / 20, demons 14 / 29 / 43, cacodemons 5 / 6 / 11, a cyberdemon on all). No mancubi
@@ -30289,7 +30307,9 @@ the budget tools as for the other levels.
 
 **Music**: the level's own `AJM_ENGN` (the start is in A, so D_STALKS is heard first after the wait; J1, J2, the
 hub's alcoves cut by Ajar and BLUE's room are Ajar's); D_STALKS in A, D_DDTBLU in H and K, D_THE_DA in C, D_SHAWN in
-D until the last fight's flag, which is set by the first step into the arena.
+D until the last fight's flag, which is set by the first step into the arena. (Since 2026-12-02 a change by place
+waits the 70 tics and until the music playing has had 30 s: "Music: a change by place waits until the one playing
+has had 30 seconds".)
 
 **The model** (`tools/puzzle26.py`, as the other levels'): places A, J1, H and its alcoves, C (box, hall, pen), K,
 J2, D (arena, stair top), BLUE's room; the three keys; the four doors, one carried; the pen and the trap; 666 and
@@ -30427,7 +30447,7 @@ MAP26 model: 32464 states reached from the start (the doors, keys, the trap, the
 | MODE=3, the big ones | 15 of 15 | a mancubus, an arachnotron and the cyberdemon pushed through E and through frame 104 and back; a mancubus and an arachnotron led through E, a mancubus through 104 |
 | MODE=4, the cyberdemon's fight | 1 of 1 | the measurement above, the rule off then on (it passed once and failed twice before the idle knights were sent on; it has passed since in three runs, and MODE=1's round in two) |
 | MODE=5, the never woken | 5 of 5 | two imps in the bay, one with its back to the door, one facing it: the one behind not woken by door sight, the one in front woken, the other still unaware; after a shot (heard) woken through the door, and it comes through |
-| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before; the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
+| MODE=6, the music | 17 of 17 since "The music at the start" (18 of 18 before) | Underhalls' from the load and no change in the first 72 tics (before: the level's own on the first tic, Underhalls' after the wait); Ajar's in J1, Tricks and Traps' in the hub and in K, The Crusher's in C, Ajar's in BLUE's room, each after the 70-tic wait and not before (since 2026-12-02: each 30 s after the change before and not at the tic before, "Music: a change by place waits until the one playing has had 30 seconds"); the hub again; no last fight before D; the first step into D sets it; then AJM_ENGN in Doom's rooms and in Underhalls |
 | MODE=9, views | 23 screenshots | below |
 
 **Looked at** (MODE=9, 23 views, each screenshot looked at): A's start over the steps; the entry hall's north side with
@@ -30735,6 +30755,9 @@ not a rule). Not played by hand.
 
 ## MAP25: the yellow card's ambush, a pincer in the gallery (2026-12-01)
 
+**Replaced 2026-12-02** (Vadim: "still too easy"): 16 from three sides at once, "MAP25: the
+yellow card's ambush, three sides at once" (below). What is below is as it was built, kept for the reasoning.
+
 Task `map25-yellow-ambush` (Claude on Opus, a worker of the Fable session), as the session decided it.
 
 > Vadim, 2026-12-01, playing MAP25 on skill 3: "map25, when I take yellow key - almost no ambush ... Should we have
@@ -30837,6 +30860,115 @@ hit points (skill 3) 1400 to 1880, its own ratio x4.18, 3.28, 2.93, 2.93 to x3.8
   nothing yet; at 1.9 and 2.7 s south a demon coming up the gallery past the stimpack; at 3.4 s north an imp at the
   card, the hell knight and a chaingunner behind it in U4; at 5.7 s north imps in the gallery; at 6.4 s south a demon
   at the card, the second demon and the revenant behind.
+
+## MAP25: the yellow card's ambush, three sides at once (2026-12-02)
+
+Task `map25-yellow-harder` (Claude on Opus, a worker of the Fable session), as the session decided it, in two
+builds the same day (the first is told after the second, below). It replaces "MAP25: the yellow card's ambush, a
+pincer in the gallery" (above) and was checked the same way.
+
+> Vadim, 2026-12-02, playing MAP25 on skill 3 after the ambush went from 4 to 12: "Also yellow key ambush is still
+> too easy."
+
+**What was wrong** (Claude's reading, on Fable; Vadim has not said more): the gallery is 128 wide, so the files
+delivered the monsters one at a time and those behind shot those in front; the southern jaw (2 demons, later a
+revenant) was no jaw, so the player had his back free and the way home open; the office was cover for five seconds.
+
+**What was built.** 16 from three sides at once, at 0, 3 and 6 s after the card, so that nobody in the line of the
+gallery shoots anybody else's back or the other end: the only missiles fired along the gallery come from hell
+knights and the baron (they do not hurt each other), the north presses with teeth, hitscan is in the office only.
+The south stands between the player and the way he came. Each a tenant of the region it stands in (tid ADOPTED),
+each facing the card (those south of it 90, those north 270, the office's to the nearest 45), each with its skill
+(the lowest of the game's skills 1..4 it is there on).
+
+| after | where | what | the spots as laid | from skill | region |
+|---|---|---|---|---|---|
+| 0 s | S: the way home, just south of the office's doorway | 2 hell knights abreast | (-128, -2336), (-64, -2336) | 1, 2 | U3 |
+| 0 s | N: U4's gallery past DUc, in file | 2 demons | (-96, -1936), (-96, -1856) | 1, 2 | U4 |
+| 0 s | O: U3's office, "west" | 2 spectres | (-368, -2256) facing 45, (-384, -2176) facing 0 | 1, 2 | U3 |
+| 3 s | N: in file, the first two's spots | 2 demons | (-96, -1936), (-96, -1856) | 1, 3 | U4 |
+| 3 s | N: in file behind them | 2 spectres | (-96, -1776), (-96, -1696) | 1, 1 | U4 |
+| 3 s | O: U3's office, "corners" | 3 chaingunners | (-304, -2336) facing 45, (-432, -2112) facing 0, (-240, -2320) facing 45 | 1, 2, 3 | U3 |
+| 6 s | S: behind the hell knights, U3's south end | 1 baron | (-96, -2416) | 3 | U3 |
+| 6 s | N: U4's gallery, abreast | 2 hell knights | (-128, -1856), (-64, -1856) | 1, 3 | U4 |
+
+Every gallery spot is its target exactly. A later wave on a spot still stood on (the 3 s demons on the 0 s demons'
+spots, the 6 s hell knights beside them) waits until it is free (AjarHandler.AmbushTick); AmbushTick waits 20..45
+tics and then 35 a second of `after`: about 0.6..1.3 s, 3.6..4.3 s and 6.6..7.3 s after the card. The office's
+west half holds the two spectres but no more ("west" asserts: no spot clear of the tenants and the spectres), so
+the chaingunners are its "corners": the nearest free spot within 192 of each of its corners in turn, furthest from
+the card first; a chaingunner is narrower than a demon, so they are not quite where the first build's demons were
+((-288, -2304), (-304, -2128), (-240, -2224)).
+
+- `AMBUSHES`: the yellow card's waves as in the table, one entry per ambusher (each its skill). The files are
+  `U3_SOUTH`, `U3_END`, `U4_DUC` (twice: 0 s and 3 s), `U4_BEHIND`, `U4_ABREAST` (`U4_NORTH` is gone).
+- `Level.ambush_spots`: a FILE's candidates are now 32 in from its room's walls, not 48, and each ambusher's spot at
+  least its radius and 8 in (a hell knight or the baron 24: 32; a demon or spectre 30: 38; the rest 20: 28). With 48
+  the gallery's candidates were x -112, -96 and -80 only, and two hell knights abreast need 56 between them. The
+  waves in parts of a first room (WHERE) are as before.
+- `OWN_HEALTH` (U3, U4): the region's fill counts its ambushers for ammunition as before (RATIO), but its medikits
+  and stimpacks follow its own tenants' hit points only, and its supplies stand in its offices only: the gallery is
+  kept for the fight. U3's first stimpack stands where main had one, in the gallery at (-96, -2226), between the
+  card and the hell knights; nothing else of either fill is in a gallery.
+- The count of ambushers goes from 12 to 16 for the yellow card, a multiple of four: the red skull's ambushers and
+  the machine hall's fight, laid after, are thinned as before.
+
+**Monsters by skill** (the build's line, with the key ambushes): before 144, 218, 283, 283; now 146, 221, 287, 287.
+The yellow card's: before 6, 9, 12, 12; now 8, 12, 16, 16. The blue card's and the red skull's as before.
+
+**The budget.** The least ratio by region as before: skill 1 x2.83, skill 2 x2.27, skill 3 x2.06, skill 4 x2.06.
+U3's hit points (skill 3) 1880 to 3490, its own ratio x3.83, 2.37, 2.18, 2.18 to x5.57, 3.47, 2.44, 2.44 (its hit
+points by skill 1490, 2420, 3490, 3490); U4's 1260 to 2280, x4.89, 4.11, 3.57, 3.57 to x4.34, 3.63, 2.50, 2.50 (1290,
+1570, 2280, 2280). Health: U3 3 medikits and 4 stimpacks to 1 and 2 (its tenants' 980 hit points); U4 2 and 3 to
+1 and 0 (380).
+
+**What moved in U3 and U4.**
+- U3's tenants (2 spectres, a hell knight, 3 imps, all in the office) kept their spots. Its supplies, 10 to 9: the
+  stimpack (-96, -2226) in the gallery as before; in the office boxes of shells (-304, -2252), (-240, -2186), boxes
+  of rockets (-240, -2252), (-304, -2120), cell packs (-304, -2186), (-224, -2112), a medikit (-368, -2112), a
+  stimpack (-448, -2176). They were a box of shells, a box of rockets, a cell pack, 3 medikits and 4 stimpacks.
+- U4's tenants kept their spots (all in its office). Its supplies, 8 to 5, all in the office: boxes of shells (-272,
+  -1792) as before and (-368, -1728), a box of rockets (-336, -1792) and a cell pack (-432, -1728) as before, a
+  medikit (-272, -1728) as before. The other medikit and the 3 stimpacks are gone.
+- The look: Doom's decor thing in U3's office at (-456, -2096) is gone (67 of Doom's things to 66): the 3 s
+  chaingunner at (-432, -2112), the office's north-west "corner", is within 40 of its corner (look25 keeps Doom's
+  decor 40 off every thing of the plain level, ambushers too). It moved there in the pincer's build.
+- The yellow card's old twelve are gone.
+
+**The first build of the day, and why it changed.** The session's first decision was ranks of two abreast of one
+kind each: hell knights on the way home and the baron behind (as now); from the north chaingunners at DUc at 0 s,
+chaingunners and sergeants behind them at 3 s, revenants far north at 6 s; spectres and then 3 demons in the office.
+Its fill counted the ambushers for health too: U3 asked for 22 supplies, the office had no room, and `more_spots`
+was let 32 in from the walls and closer together, which laid ten of them (medikits, stimpacks, a cell pack, a box of
+rockets) in the gallery at the hell knights' feet. Its look showed that at 2.1 s, and at 7.4 s a chaingunner dead
+and a chaingunner and a sergeant with their backs to the card, fighting the hell knights' missed balls and the
+revenant behind them: the jaws fought each other across the player, and the health cushioned the fight, both the
+opposite of what Vadim asked. The session decided the table above and `OWN_HEALTH`; `more_spots` is as before (the
+offices hold the smaller fill by the old rule).
+
+**Checks** (the worktree: one full `./build.sh`, ends `built`):
+- puzzle25's check lines unchanged (every MEASURE line of MAP25 the same as the start commit's but the monsters line,
+  the things count and the look's count of Doom's things). MAP25 2161 sectors, 849 things (681 without the look; 850
+  and 681 before).
+- Every thing of MAP25 outside U3 and U4 (kind, place, angle, args, tid, skill, in order) the same as the start
+  commit's (435746a, its tools run in a scratch folder), with the look and without (AJAR_LOOK25=0): 803 and 636
+  things. The blue card's and the red skull's ambushers among them.
+- mapcheck (look on and AJAR_LOOK25=0) 0 problems (the SLOT note); thingcheck 0 problems both; itemcheck 0 problems
+  both.
+- MAP25 MODE=1 (TIMEOUT=900, skill 3): `openDoorDone=1 checks=73 failed=0`, `levelExited=1`. The yellow card taken
+  just before t=1260; by t=1330 the 2 hell knights, the 2 demons and the 2 spectres of the office; between 1365 and
+  1400 the 2 demons again, the 2 spectres in U4 and the 3 chaingunners; between 1470 and 1505 the baron and the 2
+  hell knights in U4: 16, about 1, 4 and 7 s after the card. The blue card's 6 and the red skull's 16 came as before,
+  and the machine hall's fight (cause 68, 20). MODE=2 `checks=23 failed=0`, MODE=3 `checks=20 failed=0`, MODE=4
+  `checks=16 failed=0`. No test counts the ambushers; map25.zs and puzzle25 are unchanged.
+- A look: `tools/smoke_MAP25_0.cfg` (`MAP=MAP25 MODE=0 tools/smoke.sh <out>`), its shots moved to the waves: six,
+  north and south by turns, at about 1.4, 2.1, 4.3, 5.0, 7.4 and 8.1 s after the card. Seen: at 1.4 s north a demon
+  just come past DUc, the second behind it; at 2.1 s south the two hell knights abreast on the way home and only the
+  one stimpack between them and the player; at 4.3 s south a hell knight at the player throwing, the second behind
+  it turned half away; at 5.0 and 7.4 s north a demon in the player's face (the north faces the card); at 8.1 s
+  south a hell knight at the player and behind it, in the gallery, a chaingunner turned away from the card with a
+  hell knight's ball bursting by it. So the office's chaingunners do not keep to the office: they come out into the
+  gallery south of the card, where the hell knights' balls that miss the player reach them, and they answer.
 
 ## MAP19: round the corner, Room 13 and the decoy, as decided (2026-12-01, Claude on Fable; to be built)
 
@@ -31622,3 +31754,177 @@ same steps and the same random numbers as before.
 - The rule is proved only by the scripted run; the cooling hall's lodger in the meant answer for the feed tank (a
   leaf in 113, BLUE in 111, C at its brim) is not run, nor the dock's stream (a door in each end).
 - Nothing played by hand; the fights with lodgers in them are not tuned.
+
+## Music: a change by place waits until the one playing has had 30 seconds (2026-12-02)
+
+Vadim, 2026-12-02, playing MAP25: "Also I noticed that sometimes music can switch randomly (not when I go through
+temp door - it's ok), but when I'm NOW it can switch between level music and Doom music, and one of them sometimes can
+just play couple seconds. It always sounds weird, can we make a rule (for all maps, not only this), if we switch music
+in the same time, not by event (for example you step into some doom part), it shouldn't switch before previous one
+played at least 30 sec".
+
+Before this, a change between the level's own music and Doom's on MAP25 (and every change on the joined levels with a
+wait, EIGHT and MAP26) waited until the wanted music had been the same for `DOOM_MUSIC_WAIT` (70) tics in a row. That
+says nothing about how long the one playing has had: two changes could come two seconds apart. A step into a sector
+with music of its own (a piece of Doom) changed at once, and so did every change on CLASSIC, CLASSIC4 and PIECE.
+
+**The rule** (decided by the session on Fable; task `music-30s`, built by a worker on Opus): **a change of music by
+place is made only when the music playing has played for at least 30 seconds.** On every level whose music is
+`AjarClassic`'s (classic.zs: CLASSIC, CLASSIC4, PIECE, EIGHT, EIGHT4, MAP25 with the classic package, MAP26).
+
+- **By place**: the player's time (NOW, THEN, BEFORE) is the same as on the tic before, and the music wanted differs
+  from the one playing because of where he stands or what the place has become: into or out of a sector with music of
+  its own (a piece of Doom, `user_music`), across the frontier of a taken region, a region taken or untaken under him.
+  Such a change needs both: the wanted music the same for `DOOM_MUSIC_WAIT` (70) tics in a row, now for every change
+  by place (the step into a `user_music` sector on MAP25 and PIECE, and every change on CLASSIC, included), and the
+  music playing started at least `MUSIC_MIN_TICS` = 35 * 30 = 1050 tics before. Until both hold nothing changes; if the
+  wanted music becomes the playing one again meanwhile, nothing is owed.
+- **By event**, at once as before: the level's first music; the player's time changed since the last tic (through a
+  door to another time; the music lever `th.musicOff`, which changes the time the music goes by); the last fight
+  (`lastFight`, MAP26 and EIGHT). After a change by event the 30 s count from that change. The reel (time.zs) and
+  then.zs's music by time (levels without AjarClassic) are not touched: they change music by event only. soundlab.zs
+  (the lab) is its own. No other code changes music by where the player stands (searched: `S_ChangeMusic`,
+  `SetMusic`, `changemus` in src/ and tools/).
+- MAP25's rule that Doom's music is known only once a piece's music has been heard stays: `doomMusic` is set by
+  standing NOW in a sector with `user_music`, not by the change being made, so a step into Entryway shorter than the
+  wait still makes Doom's music the one taken regions want.
+
+**What was built** (`src/zscript/classic.zs`, `AjarClassic`):
+- `MUSIC_MIN_TICS` (1050); fields `musicAt` (the `level.maptime` of the last change, the level's first music
+  included), `timeWas` (the player's time on the last tic + 1; 0 on a level of one time), `musicMinTest` (the tests
+  only: a shorter minimum than the rule's; 0, the default and every save from before, is the rule's own). All are
+  fields of the handler, so in a savegame as `playing` is.
+- `WorldTick`: the music wanted as before; a change is by event when nothing plays yet, when the time differs from the
+  last tic's, or with `lastFight` on a level of music by place with a wait; every other is by place and waits for both
+  conditions. The old `slow` flag (which changes waited) is gone. The comment block says so ("since 2026-12-02").
+
+**The checks** (each before and now):
+- **PIECE MODE 4** (Ajar's corridor and Entryway's room NOW and THEN; the real 30 s; `smoke_PIECE_4.cfg` 500 -> 5000
+  tics; 9 checks before, 17 now). Before: id's room NOW D_RUNNIN 90 tics after the start, the corridor again AJM_DEAD
+  90 tics later, THEN and back, id's hall D_RUNNIN 3 tics in, THEN and back; 7 changes. Now: `idsRoomNowWaits` (90
+  tics in, still AJM_DEAD, D_RUNNIN wanted); `idsRoomNotBeforeThirtySeconds` (at 1049 tics after the level's first
+  music still AJM_DEAD, D_RUNNIN wanted 982 tics) and `idsRoomAtThirtySeconds` (D_RUNNIN exactly 1050 after);
+  `clockedHungInTheCorridor`; `toAndFroAtMostTwoChanges` (posed across the seam, corridor and ledge, every 105 tics
+  for 2100: one change, 1126 tics after the one before); `idsRoomAgain...` (the walk ends in id's room: D_RUNNIN
+  again exactly 1050 after the walk's change, not at 1049 though wanted 174); `corridorThenPlaysThensAtOnce` (through
+  the clocked door 49 tics after that change: AJM_AFTR on the tic the time changed); `corridorNowFromThenAtOnce`
+  (likewise); `idsHallNowWaits`, `idsHall...` (posed into id's hall: D_RUNNIN exactly 1050 after the change back NOW,
+  not at 1049); `idsHallThirtySecondsFromNow` (that 1050 counts from the NOW change); the anteroom THEN and back at
+  once as before; `theThreeDoNotFight` now 7 + the walk's changes (8), the THEN handler none.
+- **MAP25 MODE 6** (`smoke_MAP25_6.cfg` 800 -> 3000; 15 checks before, 22 now). The checks of the leak's rule run
+  with `musicMinTest` 1 (only the 70 tics hold a change), as before but for `musicEntrywayAtOnce` (D_RUNNIN the next
+  tic), now `musicEntrywayNotBeforeTheWait` (69 tics in: still AJM_DEAD, and `doomMusic` already D_RUNNIN: heard by
+  standing there) and `musicEntrywayAfterTheWait` (70). Then the rule's own 30 s, new: from A (D_RUNNIN, just put on
+  by the change back NOW) into the hall: `musicHallNotBeforeThirtySeconds` (1049 after, AJM_DEAD wanted 1048 tics)
+  and `musicHallAtThirtySeconds` (1050); THEN 36 tics later: `musicThenOneSecondAfterAtOnce`; NOW in A:
+  `musicNowAgainAtOnce`; the hall again: `musicHallAgain...` 1050 after the NOW change and not at 1049.
+- **MAP25 MODE 7** (save and load, 5 checks as before): with `musicMinTest` 1 (kept in the save), Entryway stood in
+  for 75 tics instead of 5 so that its music starts; `smoke_MAP25_7.cfg` saves at 200 tics instead of 120.
+- **CLASSIC MODE 1** (`smoke_CLASSIC_1.cfg` 900 -> 3000; 29 checks before, 33 now). Before: `musicDeadSimple`
+  (D_SHAWN 3 tics after walking into Dead Simple) and `musicEntrywayAgain` (D_RUNNIN 3 tics after walking back). Now:
+  `musicDeadSimpleWaits` (3 tics in: D_RUNNIN, D_SHAWN wanted), `musicDeadSimpleNotBeforeThirtySeconds` and
+  `...AtThirtySeconds` (D_SHAWN exactly 1050 after the level's first music, not at 1049); the same for
+  `musicEntrywayAgain` (D_RUNNIN 1050 after D_SHAWN's start).
+- **CLASSIC4 MODE 6** (`smoke_CLASSIC4_6.cfg` 1100 -> 3100). `musicCatacombs` and `musicNirvana` (each at once, 3
+  tics after the step) became `...Waits`, `...NotBeforeThirtySeconds`, `...AtThirtySeconds` as above (The
+  Catacombs' D_THE_DA 1050 after the start; Nirvana's D_SHAWN 1050 after that).
+- **EIGHT MODE 8** (the waitAll lab; `smoke_EIGHT_8.cfg` 1000 -> 7300; 16 checks as before). Before: each change
+  70 tics after the pose and not at 69 (`<name>Waits`, `<name>After70`). Now the hub, Underhalls, Ajar's room, the box
+  again and the hub after the last fight each `<name>NotBeforeThirtySeconds` (at the tic before the change is due:
+  still the old music, the new one wanted 900 tics and more) and `<name>AtThirtySeconds` (exactly 30 s after the
+  change before); `throughAndBackWithinTheWait` and `crusherWaits`/`crusherAfter70` now come 30 s after the hub's
+  change, so that only the 70 tics hold them (the change at 70 exactly); the last fight's flag set 35 tics after a
+  change: AJM_ENGN at once.
+- **MAP26 MODE 6** (`smoke_MAP26_6.cfg` 1300 -> 6400; 17 checks as before): the five `Wait70` became `WaitMusic`
+  (eight.zs): J1, the hub, the box, BLUE's room and the hub again each exactly 30 s after the change before (J1 30 s
+  after the load), not at the tic before; the first step into the arena still AJM_ENGN at once.
+
+**Runs** (`TIMEOUT=900`, on the worktree's full `./build.sh`; every mode with a cfg that is a test, of every level whose music
+is AjarClassic's or whose test file changed, and LEAK MODE=1), all `failed=0`:
+CLASSIC4 MODE=5 `classicDone=1 checks=3 failed=0`; CLASSIC4 MODE=6 `classicDone=1 checks=28 failed=0`; CLASSIC MODE=1 `classicDone=1 checks=33 failed=0`; CLASSIC MODE=2 `classicDone=1 checks=12 failed=0`; CLASSIC MODE=4 `classicDone=1 checks=5 failed=0`; CLASSIC MODE=5 `classicDone=1 checks=2 failed=0`; EIGHT MODE=1 `eightDone=1 checks=34 failed=0`; EIGHT MODE=2 `eightDone=1 checks=13 failed=0`; EIGHT MODE=3 `eightDone=1 checks=17 failed=0`; EIGHT MODE=4 `eightDone=1 checks=8 failed=0`; EIGHT MODE=5 `eightDone=1 checks=7 failed=0`; EIGHT MODE=6 `eightDone=1 checks=12 failed=0`; EIGHT MODE=8 `eightDone=1 checks=16 failed=0`; LEAK MODE=1 `leakDone=1 checks=25 failed=0`; MAP25 MODE=10 `openDoorDone=1 checks=48 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=73 failed=0`; MAP25 MODE=2 `openDoorDone=1 checks=23 failed=0`; MAP25 MODE=3 `openDoorDone=1 checks=20 failed=0`; MAP25 MODE=4 `openDoorDone=1 checks=16 failed=0`; MAP25 MODE=6 `openDoorDone=1 checks=22 failed=0`; MAP25 MODE=7 `openDoorDone=1 checks=5 failed=0`; MAP25 MODE=8 `openDoorDone=1 checks=28 failed=0`; MAP25 MODE=9 `openDoorDone=1 checks=51 failed=0`; MAP26 MODE=1 `map26Done=1 checks=38 failed=0`; MAP26 MODE=2 `map26Done=1 checks=66 failed=0`; MAP26 MODE=3 `map26Done=1 checks=15 failed=0`; MAP26 MODE=4 `map26Done=1 checks=1 failed=0`; MAP26 MODE=5 `map26Done=1 checks=5 failed=0`; MAP26 MODE=6 `map26Done=1 checks=17 failed=0`; PIECE MODE=1 `pieceDone=1 checks=12 failed=0`; PIECE MODE=2 `pieceDone=1 checks=22 failed=0`; PIECE MODE=3 `pieceDone=1 checks=11 failed=0`; PIECE MODE=4 `pieceDone=1 checks=17 failed=0`. MAP25 MODE=1 also `levelExited=1`. Not run: the views and load-time modes (CLASSIC 3, CLASSIC4 7 and 8, EIGHT 7 and 9, PIECE 5, MAP25 5, 11, 12, MAP26 9), which have no checks.
+
+Not played by hand with sound; the music is checked by name (the handler's `playing`, the engine's `musplaying.name`
+under -nosound is "").
+
+## MAP25: a door shut THEN keeps Doom out NOW (2026-12-02)
+
+Task `map25-shut-door-holds` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-12-02, playing MAP25, with a shot of W3's stair from its foot NOW, DU1 at its head standing open and
+> imps coming through: "In map25, once I closed this section of a room, to keep stairs working, I found that
+> monsters on top already opened firedoor. So why they couldn't do it earlier and occupy that room then?"
+
+**What was wrong.** The law ("The leak lab: what it has to show", "MAP25 "Open Door Policy": the first version, as
+decided"): NOW, Doom has the building as far as doors were left open THEN; a fire door shut THEN was shut all that
+time, a Doom door NOW by the player's USE only, and no monster opens it. That part held (no monster activation on
+UDMF lines; the lab's `lineRefusesMonster`). What broke it was in src/zscript/leak.zs:
+1. `MoveLeaves`: a leaf to come down NOW waited while `Occupied`, and that counted any solid or shootable thing.
+   While W3 is taken its stair is a pit, so the upper floor's monsters after the player crowd at its head, in DU1's
+   doorway. The player shuts DU1 THEN; NOW the leaf waited for the monster standing in it, for ever, and the rest
+   walked through. (The lab had this under "Not tested": the leaf waits for anyone, tested with the player only.)
+2. `Flip`: when a region went untaken only its own tenants went to limbo. A live tenant of a region still taken,
+   standing in the region just gone untaken (it walked there while that was Doom's), stayed there, where with the
+   door shut all that time it could never have come.
+
+**The rule.** What a door shut THEN keeps out NOW, it has always kept out.
+- When the leak brings a leaf down NOW (a fire door shut THEN; a Doom door's leaf of a region gone untaken), every
+  live monster overlapping the leaf's box is sent home, and the leaf comes down. It still waits for the player and
+  for a solid thing that is not a monster.
+- At a flip, every live monster standing in a region that has just gone untaken, and every live monster standing in
+  a fire door's leaf both of whose regions are now untaken (one of them just), is sent home. The region's own
+  tenants go to limbo as before.
+- Sent home: a tenant exactly as when its region is untaken and taken again (`Away`, then each tic `Back` puts it on
+  its own spot as it stood at the start, idle, no target, once the spot is free, while its region is taken). A live
+  monster at the start that is no tenant (no tid DOOMS, or in no region: on MAP25 Entryway's own in the classic join)
+  is a *stranger*: its start spot is recorded at setup, and it goes to limbo and back on that spot once it is free. A
+  monster with no home known (come later and not adopted: MAP25's ledger fight, a test's spawn) is left alone and a
+  leaf waits for it as before (`AJARTEST info leak: ... has no home known` when testing).
+- Unchanged: a monster walking NOW through a door the player opened by USE (the law is about THEN); a tenant
+  standing in a region still taken; killed is for good; the player in a doorway makes the leaf wait; nothing is
+  crushed.
+
+**What was built** (src/zscript/leak.zs; the comment at its top says the rule).
+- `SendHome(actor, why)`: a tenant `Away`; a stranger `ToLimbo` (its slot after the tenants'); none: false, told of
+  once. `StrangerBack` each tic for a stranger away, as `Back` for a tenant; `Away`/`Back` share `ToLimbo`,
+  `FromLimbo` and `FreeAt` with it (as before for tenants). `keptOut` counts, and each one sent home is an
+  `AJARTEST info leak: kept out: ...` line when testing.
+- `Occupied(k)`: the player, a solid or shootable thing that is not a live monster, or a live monster with no home
+  holds leaf k; a live monster with a home is sent home and does not. It goes through every thing in the leaf (it
+  used to stop at the first).
+- `KeepOut(changed)`, in `Flip` (not at the start), after the tenants and items: the monsters in a region just gone
+  untaken, or in a fire door's leaf between two untaken regions (one just), sent home.
+- The setup line says how many strangers (LEAK 1, MAP25 with ajar-classic.pk3 Entryway's).
+- tools/map_leak.py: a stranger in the source room (a zombieman at (3100, -200) with no tid).
+
+**Checks.** Written first, and failing on the leak as it was (the tests' commit before the fix):
+- LEAK MODE=9 (src/zscript/leaktest.zs `KeptOut`, tools/smoke_LEAK_9.cfg), every tenant held still: S4's demon and the
+  stranger in F3's leaf, S4's sergeant in S3, S5's imp in F2's leaf, S5's other imp in S4; F3 shut THEN (S1, S2, S3,
+  R3 untaken): the sergeant and S5's imp on their own spots at the flip, S5's other imp not moved; F3's leaf at the
+  floor (down after 62 tics, a Doom door again), the demon and the stranger home, alive, idle. The demon in the leaf
+  again with S4's imp on its spot: in limbo, waiting, 20 tics later still, back once the imp is off it. The player
+  and the demon in the leaf: the demon home, the leaf waits 100 tics for him and shuts once he steps out. An imp
+  spawned in the leaf (no home): the leaf waits for it, shuts once it is gone. Before: `leakDone=1 checks=16
+  failed=11`; after: **16 of 16**.
+- MAP25 MODE=13 (src/zscript/map25.zs `ShutDoorHolds`, tools/smoke_MAP25_13.cfg; with build/ajar-classic.pk3),
+  Vadim's case from the start state: three of U1's tenants posed in DU1's leaf, on W3's landing and in the stair hall,
+  one of D's in FW3's leaf, one of Entryway's imps in the stair hall. FW3 shut THEN: its leaf down, D's imp home, W3
+  still taken by DU1 and U1's where they were; DU1 shut THEN: W3 untaken, the landing's, the hall's and Entryway's
+  monsters home at the flip; 80 tics on DU1 at the floor (256) with its USE special, the stair whole, no live monster
+  in W3 or in either leaf, all five alive on their own spots (U1's in U1), a monster's `Activate` with SPAC_Use on
+  DU1's line refuses and the leaf stays down; the player opens DU1 by USE NOW. Before: `openDoorDone=1 checks=13
+  failed=8`; after: **13 of 13**.
+- Every test that runs the leak, on the fix (`smoke.sh`, TIMEOUT=900): LEAK MODE 1 **25**, 2 **14**, 3 **15**, 4
+  **12**, 5 **13**, 6 **7**, 8 **2** (flips 0.16 to 0.21 ms as before, one 4.8 with three games running at once), 9
+  **16**, 7 its 18 views (leakViews=1); MAP25 MODE 1 **73** and levelExited, 2 **23**, 3 **20**, 4 **16**, 6 **15**, 7
+  **5**, 8 **28**, 9 **51**, 10 **48**, 13 **13**; MAP34 (fire doors and the leak in its fight) MODE 3 **80** and
+  levelLeft, 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **4**, 10 **2**, 11 **11** and levelExited. No `=0` check
+  line and no "VM execution aborted" in any. In MODE 1 of MAP25 (its monsters held still) nobody was sent home.
+  (These ran on the worktree's build of the branch's start with src/zscript and LEAK's wad laid over it, which is
+  all that changed.) On the full `./build.sh` of the fix (ends `built`, ajar-classic.pk3 too) again: LEAK 1 **25**, 4
+  **12**, 9 **16**; MAP25 1 **73** and levelExited, 2 **23**, 13 **13**; MAP34 9 **4**.
+
+**Not tested / not played by hand**: not played. A monster sent home from a leaf is gone from under the player's
+eyes when the door was open NOW only because it stood in it (as a tenant at a flip always was). A stranger's spot
+is waited for each tic like a tenant's. A monster in a leaf the leak raises (a door opened THEN) is not touched. The
+limbo's slots: MAP25 has 229 tenants, 8 to a row of 48, so slots past the 72nd lie outside the limbo room (in no
+sector of the map, as before this; the strangers' slots come after the tenants').
