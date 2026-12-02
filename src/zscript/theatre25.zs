@@ -194,7 +194,11 @@ class AjarTrialsLamp : AjarTrialsProp      // the model's lamp at the theatre: l
 // stops the player walking into it, USE on it says and does nothing; across the room, the turnstile, home (the stage
 // not visited). Then, the key in hand, the shutter is still down (the desk's keys are not turned). A second trip:
 // portal A again, YELLOW
-// taken down (no way out with it: the door locked, the sill too high), hung again, out through it.
+// taken down (no way out with it: the door locked, the sill too high), hung again, out through it. Then the cut rooms
+// (Rooms, 2026-12-02): the cloakroom by its door, the bar, the door at the foot of the circle's stairs from both sides,
+// the circle, its gap's drop, scripted runs from the circle and from the stage and the backstage corridor, round the
+// north leg into the corridor, the green room, the dressing rooms' doors shut, GREEN's far side in the flies dead, the
+// nook no secret, the office's desk; no monster, no pick-up, no secret sector in the theatre.
 class AjarTheatreTrip play
 {
 	const DX = 10240;           // AjarTheatre.DX
@@ -372,7 +376,184 @@ class AjarTheatreTrip play
 		if (t.End(50)) { t.Keys(); t.Check("thNoWayOutWithYellow", AjarTheatre.InBooth(mo) && t.h.carried == y, t.Where(mo)); t.Pose(mo, X(-680), 448, 180); t.PressUse(mo); }
 		if (t.At()) t.Check("thHungAgain", y.frame == booth && !t.h.carried, t.Said());
 		if (t.End(5)) t.Into(mo, X(-700), 448, 180);
-		if (t.End(40)) { t.Keys(); t.Check("thOutAgain", AjarTheatre.InGods(mo) && !t.h.carried && AjarTheatre.YellowHung(), t.Where(mo)); t.Done(); }
+		if (t.End(40)) { t.Keys(); t.Check("thOutAgain", AjarTheatre.InGods(mo) && !t.h.carried && AjarTheatre.YellowHung(), t.Where(mo)); }
+		Rooms(t, mo);
+		if (t.At()) t.Done();
+	}
+
+	// --- the cut rooms (2026-12-02; PLAN.md "MAP25: the theatre's cut rooms (built 2026-12-02)") ------------------
+	// MAP03's coordinates (the theatre's x = X(x)): the cloakroom and its door, the bar and its opening, the circle, its
+	// stairs and the door at their foot (MAP03's 303), the stage's opening to the backstage corridor, the green room, the
+	// dressing rooms' doors, GREEN's far side in the flies (dead) and the nook
+	const CLOAK_X0 = -880; const CLOAK_Y0 = 1100; const CLOAK_X1 = -656; const CLOAK_Y1 = 1356;
+	const BAR_X0 = 256; const BAR_Y0 = 1360; const BAR_X1 = 1024; const BAR_Y1 = 1680;
+	const CIRC_X0 = 320; const CIRC_Y0 = 896; const CIRC_X1 = 1024; const CIRC_Y1 = 1088;
+	const BACK_X0 = 1152; const BACK_Y0 = 960; const BACK_X1 = 2112; const BACK_Y1 = 1088;
+	const GREEN_X0 = 2128; const GREEN_Y0 = 896; const GREEN_X1 = 2448; const GREEN_Y1 = 1152;
+	const STALLS_X1 = 1024; const PIT_X1 = 1152; const ROW = 896;
+
+	static bool InStalls(Actor mo) { return Inside(mo, 0, 0, STALLS_X1, ROW) && mo.pos.z <= 16; }
+	static bool InStallsOrPit(Actor mo) { return Inside(mo, 0, 0, PIT_X1, ROW) && mo.pos.z <= 16; }
+	static bool OnCircle(Actor mo) { return Inside(mo, CIRC_X0, CIRC_Y0, CIRC_X1, CIRC_Y1) && mo.pos.z >= 128; }
+	static bool InBack(Actor mo) { return Inside(mo, BACK_X0, BACK_Y0, BACK_X1, BACK_Y1) && mo.pos.z == 64; }
+
+	// the line whose two ends are (x1, y1) and (x2, y2), the theatre's coordinates
+	static Line LineAt(double x1, double y1, double x2, double y2)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if ((l.v1.p == (x1, y1) && l.v2.p == (x2, y2)) || (l.v1.p == (x2, y2) && l.v2.p == (x1, y1))) return l;
+		}
+		return null;
+	}
+	// a line id (1..999) that names the line `l`, or 0
+	static int IdOf(Line l)
+	{
+		for (int id = 1; id < 1000; id++)
+		{
+			let it = level.CreateLineIdIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) if (level.lines[i] == l) return id;
+		}
+		return 0;
+	}
+	// what of MAP03 is not scenery and stands in the theatre: a monster, a pick-up lying there (not the machine's
+	// second key), a secret sector
+	static string NotScenery()
+	{
+		string s = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (a.pos.x < DX - 1500) continue;
+			let inv = Inventory(a);
+			if (a.bIsMonster || (inv && !inv.owner && !(inv is "AjarHallKey")))
+				s = s .. String.Format("%s (%.0f,%.0f) ", a.GetClassName(), a.pos.x - DX, a.pos.y);
+		}
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector sec = level.sectors[i];
+			if (sec.centerspot.x > DX - 1500 && (sec.isSecret() || sec.wasSecret()))
+				s = s .. String.Format("secret sector %d (%.0f,%.0f) ", i, sec.centerspot.x - DX, sec.centerspot.y);
+		}
+		return s;
+	}
+
+	// a scripted run: from (x, y) facing `ang`, forward at a run and strafing `side` (OpenDoorTest.SIDEKEY: right; -:
+	// left; 0 none), for `tics`; then `ok` is checked where the player is (Runs below)
+	static void RunFrom(OpenDoorTest t, Actor mo, double x, double y, double ang, int side)
+	{
+		t.Pose(mo, X(x), y, ang);
+		t.Keys(OpenDoorTest.RUNKEY, 0, side);
+	}
+
+	// MODE=9's last part: the cut rooms walked, their doors, the circle's drop, the scripted runs, the dead recess
+	static void Rooms(OpenDoorTest t, Actor mo)
+	{
+		// nothing of MAP03 that is not scenery: no monster, no pick-up, no secret sector anywhere in the theatre
+		if (t.At()) { string s = NotScenery(); t.Check("thNoPickupNoMonsterNoSecret", s == "", s); }
+		// the cloakroom, by its door from the foyer (an ordinary door: shut, opened by USE, walked through)
+		if (t.At()) { t.Keys(); t.Pose(mo, X(-600), 1228, 180); t.Check("thCloakDoorShut", t.CZ(X(-648), 1228) <= 0, String.Format("leaf %.0f", t.CZ(X(-648), 1228))); t.PressUse(mo); }
+		if (t.End(45)) { t.Check("thCloakDoorOpens", t.CZ(X(-648), 1228) >= 96, String.Format("leaf %.0f", t.CZ(X(-648), 1228))); t.WalkTo(X(-780), 1228); }
+		if (t.End(60)) { t.Keys(); t.Check("thIntoTheCloakroom", Inside(mo, CLOAK_X0, CLOAK_Y0, CLOAK_X1, CLOAK_Y1) && mo.pos.z == 0, t.Where(mo)); }
+		// the bar, by its opening from the foyer
+		if (t.At()) { t.Pose(mo, X(200), 1520, 0); t.WalkTo(X(600), 1520); }
+		if (t.End(80)) { t.Keys(); t.Check("thIntoTheBar", Inside(mo, BAR_X0, BAR_Y0, BAR_X1, BAR_Y1) && mo.pos.z == 0, t.Where(mo)); }
+		// the door at the foot of the circle's stairs (MAP03's 303) from the bar: shut, USE opens it; up the stairs
+		if (t.At()) { t.Pose(mo, X(384), 1400, 270); t.Check("thStairsDoorShut", t.CZ(X(384), 1352) <= 0, String.Format("leaf %.0f", t.CZ(X(384), 1352))); t.PressUse(mo); }
+		if (t.End(45)) { t.Check("thStairsDoorFromTheBar", t.CZ(X(384), 1352) >= 96, String.Format("leaf %.0f", t.CZ(X(384), 1352))); t.WalkTo(X(384), 1320); }
+		if (t.End(30)) t.WalkTo(X(384), 1060);
+		if (t.End(80)) { t.Keys(); t.Check("thUpTheStairsToTheCircle", OnCircle(mo) && mo.pos.z == 128, t.Where(mo)); t.WalkTo(X(400), 940); }
+		// the circle walked, between its railing and its seats
+		if (t.End(40)) t.WalkTo(X(980), 940);
+		if (t.End(110)) { t.Keys(); t.Check("thCircleWalked", OnCircle(mo) && mo.pos.x > X(940) && mo.pos.z == 128, t.Where(mo)); }
+		// the same door from the stairs, once it has shut by itself
+		if (t.End(60)) { t.Pose(mo, X(384), 1300, 90); t.Check("thStairsDoorShutAgain", t.CZ(X(384), 1352) <= 0, String.Format("leaf %.0f", t.CZ(X(384), 1352))); t.PressUse(mo); }
+		if (t.End(45)) { t.Check("thStairsDoorFromTheStairs", t.CZ(X(384), 1352) >= 96, String.Format("leaf %.0f", t.CZ(X(384), 1352))); t.WalkTo(X(384), 1420); }
+		if (t.End(60)) { t.Keys(); t.Check("thDownIntoTheBar", Inside(mo, BAR_X0, BAR_Y0, BAR_X1, BAR_Y1) && mo.pos.z == 0, t.Where(mo)); }
+		// the circle's gap: walked off, a drop to the stalls
+		if (t.At()) { t.Pose(mo, X(660), 960, 270); t.Keys(OpenDoorTest.WALKKEY); }
+		if (t.End(60)) { t.Keys(); t.Check("thDropFromTheGap", InStalls(mo) && mo.pos.z == 0, t.Where(mo)); }
+		// the scripted runs from the circle: at the railing (west, east, slant), at its east end and its west end, it
+		// stays on the circle; off the gap straight, towards the stage and towards the gods, the player comes down in
+		// the stalls or the pit, never on the stage, the gods or anything else
+		if (t.At()) RunFrom(t, mo, 480, 1060, 270, 0);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheRailWest", OnCircle(mo) && mo.pos.z == 128, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 900, 1060, 270, 0);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheRailEast", OnCircle(mo) && mo.pos.z >= 128, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 400, 1060, 300, OpenDoorTest.SIDEKEY);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheRailSlant", OnCircle(mo) && mo.pos.z == 128, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 600, 940, 0, 0);
+		if (t.End(50)) { t.Keys(); t.Check("thRunAtTheCircleEnd", OnCircle(mo) && mo.pos.x < X(1024), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 900, 940, 180, 0);
+		if (t.End(50)) { t.Keys(); t.Check("thRunAtTheCircleWestEnd", OnCircle(mo) && mo.pos.x > X(320), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 700, 1080, 270, 0);
+		if (t.End(70)) { t.Keys(); t.Check("thRunOffTheGap", InStalls(mo), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 600, 1080, 270, -OpenDoorTest.SIDEKEY);
+		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheStage", InStallsOrPit(mo) && mo.pos.x < X(PIT_X1), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 620, 1080, 300, 0);
+		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheStage2", InStallsOrPit(mo) && mo.pos.x < X(PIT_X1), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 820, 1080, 270, OpenDoorTest.SIDEKEY);
+		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheGods", InStalls(mo) && mo.pos.x > X(0), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 780, 1080, 240, 0);
+		if (t.End(90)) { t.Keys(); t.Check("thRunOffTheGapToTheGods2", InStalls(mo) && mo.pos.x > X(0), t.Where(mo)); }
+		// the stage: to the backstage corridor's opening, west of the north leg (144 wide)
+		if (t.At()) { t.Pose(mo, X(1400), 320, 0); t.WalkTo(X(1600), 760); }
+		if (t.End(70)) t.WalkTo(X(1600), 1024);
+		if (t.End(50)) { t.Keys(); t.Check("thStageToTheCorridor", InBack(mo), t.Where(mo)); }
+		// from behind the north leg, round its free end, into the corridor
+		if (t.At()) { t.Pose(mo, X(1744), 860, 270); t.WalkTo(X(1744), 670); }
+		if (t.End(40)) t.WalkTo(X(1600), 680);
+		if (t.End(40)) t.WalkTo(X(1600), 1000);
+		if (t.End(60)) { t.Keys(); t.Check("thRoundTheLegToTheCorridor", InBack(mo), t.Where(mo)); }
+		// along the corridor to the green room
+		if (t.At()) t.WalkTo(X(2060), 1024);
+		if (t.End(80)) t.WalkTo(X(2250), 1024);
+		if (t.End(50)) { t.Keys(); t.Check("thIntoTheGreenRoom", Inside(mo, GREEN_X0, GREEN_Y0, GREEN_X1, GREEN_Y1) && mo.pos.z == 64, t.Where(mo)); }
+		// the dressing rooms' doors and the star's: shut faces; USE does nothing, walked into they stop the player
+		static const int DRESS[] = { 1280, 1600, 1920 };
+		for (int k = 0; k < 3; k++)
+		{
+			if (t.At()) { t.Pose(mo, X(DRESS[k]), 1050, 90); t.h.said = ""; t.PressUse(mo); }
+			if (t.End(30)) t.Keys(OpenDoorTest.WALKKEY);
+			if (t.End(30)) { t.Keys(); t.Check(String.Format("thDressingDoorShut%d", k), t.Said() == "" && InBack(mo) && mo.pos.y < 1088 - mo.radius + 1,
+				t.Said() .. " " .. t.Where(mo)); }
+		}
+		// the scripted runs from the backstage corridor and the stage: nothing new is reached
+		if (t.At()) RunFrom(t, mo, 1300, 1024, 180, 0);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheCorridorWest", InBack(mo), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 1300, 1024, 270, OpenDoorTest.SIDEKEY);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheCorridorSouth", InBack(mo), t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 2000, 1024, 0, 0);
+		if (t.End(60)) { t.Keys(); t.Check("thRunAtTheGreenRoomEast", Inside(mo, GREEN_X0, GREEN_Y0, GREEN_X1, GREEN_Y1) && mo.pos.z >= 64 && mo.pos.z <= 104, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 1400, 860, 150, 0);
+		if (t.End(80)) { t.Keys(); t.Check("thRunFromTheStageToTheCircle", !OnCircle(mo) && mo.pos.z < 128 && mo.pos.y < ROW, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 1472, 120, 270, 0);
+		if (t.End(40)) { t.Keys(); t.Check("thRunAtTheFlies", Inside(mo, 1152, 0, 1792, 640) && mo.pos.z == 64, t.Where(mo)); }
+		if (t.At()) RunFrom(t, mo, 1600, 940, 90, -OpenDoorTest.SIDEKEY);
+		if (t.End(40)) { t.Keys(); t.Check("thRunInTheCorridorNorthWest", InBack(mo), t.Where(mo)); }
+		// GREEN's far side in the flies: a dead recess (no line id, no special, no portal, no frame by it); the nook:
+		// the flies' floor, no secret (NotScenery above looks at every sector)
+		if (t.At())
+		{
+			Line l = LineAt(X(1440), -208, X(1504), -208);
+			int id = l ? IdOf(l) : -1;
+			int frames = 0;
+			let it = ThinkerIterator.Create("AjarFrame");
+			Actor f;
+			while (f = Actor(it.Next())) if ((f.pos.xy - (X(1472), -200)).Length() < 128) frames++;
+			t.Check("thFliesRecessDead", l && id == 0 && !l.special && !l.isLinePortal() && frames == 0 && t.FZ(X(1472), -200) == 288,
+				l ? String.Format("line id %d special %d portal %d frames %d floor %.0f %s", id, l.special, l.isLinePortal(), frames, t.FZ(X(1472), -200),
+				TexMan.GetName(l.sidedef[0].GetTexture(Side.mid))) : "no line");
+			Sector nook = t.SectorAt(X(576), -160);
+			t.Check("thNookNoSecret", nook && !nook.isSecret() && t.FZ(X(576), -160) == 288 && t.CZ(X(576), -160) == 384,
+				String.Format("floor %.0f ceiling %.0f secret %d", t.FZ(X(576), -160), t.CZ(X(576), -160), nook && nook.isSecret()));
+		}
+		// the office's desk back, clear of the probe on the way to portal B
+		if (t.At()) t.Check("thOfficeDesk", t.FZ(X(-352), 1824) == 32 && t.FZ(X(-256), 1880) == 0 && t.FZ(X(-256), 1704) == 0,
+			String.Format("desk %.0f probe %.0f", t.FZ(X(-352), 1824), t.FZ(X(-256), 1880)));
 	}
 
 	// THEN's lodge to home again (begins with a wait of 30). `again` (MODE=9): in the trials room the dark doorways,

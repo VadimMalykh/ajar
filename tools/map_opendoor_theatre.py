@@ -30,16 +30,21 @@ whose empty hook carries a card with the theatre's masks). Nothing explains it, 
     else, peaceful (no monster, no pick-up: of MAP03's things only its lamps), a new theatre: no door in it is nailed
     up (excerpt's nailed=False: a door whose room is left out is its own face, shut and whole), and none of MAP03's
     framed pictures of colour doors is on its walls (the Institute's later doing). Two excerpts, each from a copy of
-    MAP03 holding only the rooms that come (SOURCE): the front of house (the foyer, the manager's office behind its
-    open door, the way into the stalls, the stalls, the pit, the stage and the flies over it) from the foyer, and the
-    upper house (the gods, the booth through its door, the window; the bridge and its landing) from the gods. Changed
-    from MAP03 in the copy (REPLACE): the office a bare room, its door standing open (OFFICE_DOOR); the booth's ceiling
+    MAP03 holding only the rooms that come (SOURCE): the front of house (the foyer, the cloakroom by its door, the
+    manager's office behind its open door, the bar by its opening, the circle up its stairs from the bar, the way into
+    the stalls, the stalls, the pit, the stage and the flies over it, the backstage corridor off the stage and the
+    green room) from the foyer, and the upper house (the gods, the booth through its door, the window; the bridge, its
+    landing and the nook) from the gods. Changed from MAP03 in the copy (REPLACE): the office's door standing open
+    (OFFICE_DOOR); the booth's ceiling
     raised; the trap is shut (the room under the stage and the grate block are stage floor at 64, the stage's boards),
     four rehearsal steps cross the pit on the aisle's line, the stage is dark (STAGE_LIGHT) but for a pool of light
     round the ghost light (POOL), and two masking legs (LEGS: curtain flats, solid to the stage's ceiling, 96 in front
-    of its back wall) stand on it. Everything else is plain wall (the bar's opening, the backstage corridor's, GREEN's
-    far side in the flies, the nook, MAP03's frames 101, 104 and 106). The flies and the bridge are scenery, seen from
-    below: nothing leads up to them.
+    of its back wall) stand on it. The cloakroom's door and MAP03's bolted door 303 at the foot of the circle's stairs
+    are ordinary doors (DOORS); the dressing rooms' doors and the star's are shut faces, their rooms not built; GREEN's
+    far side in the flies is a dead recess (its door's face, no line id, no portal) and the nook no secret. MAP03's
+    frames 101, 104 and 106 are plain wall. The flies, the bridge, the landing and the nook are scenery, seen from
+    below: nothing leads up to them (in MAP03 only doors lead there, and THEN those doors are not hung yet). PLAN.md
+    "MAP25: the theatre's cut rooms (built 2026-12-02)".
   * the Institute's in the theatre THEN, and nothing else of it: portal A's end in the booth; portal B's in the office
     room's north wall, where MAP03 has frame 106; the booth's frame (line id 145, THEN only: no frame at its spot NOW,
     so a door hung there leaves no old door and joins no region), its surround fresh plaster and new timber, and
@@ -79,19 +84,45 @@ PROPS = dict(toolbox=0, flask=1, tools=2, sheet=3, trolley=4, bench=5, bus=6, la
 
 # MAP03's rooms that come (map_hinges3.m's sector numbers), in two excerpts (one would leave rooms of the gods behind:
 # excerpt's scenery stops at their rows of seats). FRONT_KEEP, walked from the foyer: the foyer 0-35, the way into
-# the stalls 36, the cloakroom's door leaf 41 (it stays behind: a shut door of the foyer), the office 42-47 and its
-# door 48 (REPLACE: a bare room behind an open door), the stalls 87-163, the pit 166-167, the stage 168-169 and its lip
-# 170-171, the room under it 172 and the grate block 177 (both shut: REPLACE), the flies 254 (scenery). UPPER_KEEP,
-# walked from the gods: the gods 231-245, the booth 248-249 and its door 252 (walked through: made an ordinary door
-# for the walk, then shut for good), the window 253; the bridge 257 and its landing 258 come as scenery.
+# the stalls 36, the cloakroom 39-40 behind its door 41 (an ordinary door THEN), the office 42-47 with its desk and
+# its door 48 (REPLACE: open), the bar 51-85 by its opening 86, the stalls 87-163, the pit 166-167, the stage 168-169
+# and its lip 170-171, the room under it 172 and the grate block 177 (both shut: REPLACE), the backstage corridor's
+# opening off the stage 178, the corridor 179-181, the dressing rooms' doors 184, 187 and the star's 200 (they stay
+# behind: shut faces, their rooms not built), the green room 201-209 by its opening 210, the circle 211-219, its
+# stairs 222-229 and the door at their foot into the bar 230 (MAP03's bolted door 303: an ordinary door THEN), the
+# flies 254 (scenery) and GREEN's far side in them 255-256 (a dead recess: no line id, no portal). UPPER_KEEP, walked
+# from the gods: the gods 231-245, the booth 248-249 and its door 252 (walked through: made an ordinary door for the
+# walk, then shut for good), the window 253; the bridge 257, its landing 258 and the nook 259 come as scenery (the
+# nook no secret). PLAN.md "MAP25: the theatre's cut rooms (built 2026-12-02)".
 STAGE_KEEP = {168, 169, 170, 171, 172, 177, 254}
+GREEN_FAR = {255, 256}               # GREEN's far side in the flies, x 1440..1504 on y -192: its recess and stub, dead
 OFFICE_KEEP = set(range(42, 49))
-FRONT_KEEP = set(range(0, 37)) | {41} | OFFICE_KEEP | set(range(87, 164)) | {166, 167} | STAGE_KEEP
-LEAVES = {41}
+CLOAK_KEEP = {39, 40, 41}
+BAR_KEEP = set(range(51, 87))
+CIRCLE_KEEP = set(range(211, 220)) | set(range(222, 231))
+BACK_KEEP = {178, 179, 180, 181, 184, 187, 200} | set(range(201, 211))
+FRONT_KEEP = (set(range(0, 37)) | CLOAK_KEEP | OFFICE_KEEP | BAR_KEEP | set(range(87, 164)) | {166, 167} | STAGE_KEEP
+              | GREEN_FAR | CIRCLE_KEEP | BACK_KEEP)
+LEAVES = {184, 187, 200}             # the dressing rooms' doors and the star's: shut faces (plain: no lock plate)
 BOOTH_KEEP = {248, 249}
-UPPER_KEEP = set(range(231, 246)) | BOOTH_KEEP | {252, 253, 257, 258}
+NOOK = 259
+UPPER_KEEP = set(range(231, 246)) | BOOTH_KEEP | {252, 253, 257, 258, NOOK}
 GODS_AT = (-224, 448)
 ALL_KEPT = FRONT_KEEP | UPPER_KEEP
+# the theatre's ordinary doors THEN (a, c, d, b: a-b the mouth on one side, c-d on the other; USE from both sides,
+# they shut by themselves): the cloakroom's (MAP03's room door) and the one at the foot of the circle's stairs (MAP03's
+# bolted door 303)
+CLOAK_DOOR = ((-640, 1196), (-656, 1196), (-656, 1260), (-640, 1260))
+STAIRS_DOOR = ((352, 1360), (352, 1344), (416, 1344), (416, 1360))
+DOORS = (CLOAK_DOOR, STAIRS_DOOR)
+DESK = (-384, 1760, -320, 1888)      # the office's desk (MAP03's, at 32): back THEN
+# MAP03's own mapcheck problems in the cut rooms, mended THEN by the least (2026-12-02): the strip behind the bar's
+# counter (32 wide, y 1648..1680) is the counter's, at its height (BAR_BACK); the sofa's ends in the green room (32 deep
+# pockets beside the wall) its arms, at its back's height (SOFA_ARMS); three lamps 4 off the wall they touched (NUDGE)
+BAR_BACK = (60, 65, 70, 75)          # behind the counter 59, 64, 69, 74
+SOFA_ARMS = (204, 206, 207, 209)     # either end of the sofa 205 (seat) and 208 (back)
+NUDGE = {(1168, 1072): (1168, 1068), (616, 1072): (616, 1068), (728, 1072): (728, 1068)}   # MAP03's: the corridor's
+                                     # candle, the circle's two torches
 PICTURES = ("AJ3P", "AJPA", "AJPB")  # MAP03's framed pictures of colour doors (ajarmap.picture): not THEN
 
 # MAP03's coordinates
@@ -104,10 +135,12 @@ STAGE_LIGHT = 120                   # the stage THEN: no show, the working light
 POOL = (1344, 224, 1792, 416)       # the ghost light's pool on the stage, to its back wall (seen from the booth's window)
 POOL_LIGHT = 200                    # (248 while the key lay in it; now the ghost light's own)
 WARM = 0xFFDCA8
-LEGS = [(1680, 704, 1696, 896), (1680, 0, 1696, 192)]   # the masking legs, 96 in front of the back wall, full height
+LEGS = [(1680, 704, 1696, 832), (1680, 0, 1696, 192)]   # the masking legs, 96 in front of the back wall, full height
+# (the north leg 704..832 since 2026-12-02: to 896 it stood in the backstage corridor's opening, x 1536..1728, and left a
+# slot 32 wide behind it into the opening; 64 shorter, the way round its free end into the opening is 64 wide)
 GHOST = (1472, 320)                 # the ghost light (MAP03's standing lamp, ajarmap.SCENERY_T), centre stage
 LAMP = 2028
-OFFICE = (-384, 1696, -128, 1952)   # MAP03's manager's office: THEN a bare room
+OFFICE = (-384, 1696, -128, 1952)   # MAP03's manager's office: THEN as MAP03's, its desk (DESK) in it
 OFFICE_DOOR = 48                    # its door (MAP03's leaf, x -288..-224, y 1680..1696): open, the foyer's door
 OPEN_CEIL = 96                      # (the opening; over it the foyer's wall and the door's architrave, AJ3D<look>F)
 PORTAL_B = ((-288, 1952), (-224, 1952))      # portal B's theatre end, where MAP03 has frame 106 (out north)
@@ -226,21 +259,27 @@ def _split(box, hole):
 
 def replaced():
     """What the copy of MAP03 has in place of some of its sectors: {sector number: [(polygon, sector), ...]}. The
-    office a bare room (the theatre's side look, no desk), its door open; the booth's ceiling raised; the trap shut
+    office's door open (the office as MAP03's, its desk too); the booth's ceiling raised; the trap shut
     (the room under the stage, the grate block: stage floor in the stage's boards); the pit cut by the rehearsal steps
     (north and south of them the pit as it was, each half entered by its own step from the stalls); the stage dark but
     for the ghost light's pool, its masking legs standing on it."""
     src = map_hinges3.m
     S = src.sectors
     out = {}
-    # the office: one bare room; nothing where its desk was
-    out[42] = [(rect(*OFFICE), dict(S[42], id=0, special=0))]
-    out.update({i: [] for i in range(43, 48)})
-    assert [S[i]["wall"] for i in OFFICE_KEEP - {OFFICE_DOOR}] == [map_hinges3.SIDE.get("wall", "AJWALL")] * 6
+    # the office as MAP03's (2026-12-02: its desk back, clear of the open door, portal B and MODE=9's way to it)
+    desk = next(i for i in OFFICE_KEEP if src.polys[i] == rect(*DESK) or sorted(src.polys[i]) == sorted(rect(*DESK)))
+    assert S[desk]["floor"] == 32 and DESK[2] < PORTAL_B[0][0] and DESK[2] < -288
     # its door, standing open: the opening OPEN_CEIL high, the leaf's face (its plain one, no lock plate) over it
     leaf = S[OFFICE_DOOR]
     assert leaf["floor"] == leaf["ceil"] == 0
     out[OFFICE_DOOR] = [(src.polys[OFFICE_DOOR], dict(leaf, ceil=OPEN_CEIL, wall=ajarmap.PLAIN.get(leaf["wall"], leaf["wall"])))]
+    # the bar's counter to the wall, the sofa's arms (mapcheck: no slot 32 wide)
+    for i in BAR_BACK:
+        assert S[i]["floor"] == 0 and S[i - 1]["floor"] == 40 and src.polys[i][0][0] == src.polys[i - 1][0][0], i
+        out[i] = [(src.polys[i], dict(S[i - 1]))]
+    for i in SOFA_ARMS:
+        assert S[i]["floor"] == map_hinges3.STAGE and S[208]["floor"] == map_hinges3.STAGE + 40
+        out[i] = [(src.polys[i], dict(S[208]))]
     # the booth: taller THEN (portal A's sill and doorway in its north wall)
     for i in BOOTH_KEEP:
         assert S[i]["floor"] == GODS and S[i]["ceil"] < BOOTH_CEIL
@@ -285,13 +324,14 @@ def replaced():
     return out
 
 
-def source(keep, leaves=(), leaf=None, replace=None):
+def source(keep, leaves=(), doors=(), replace=None):
     """MAP03 holding only the rooms `keep` (map_hinges3.m's sector numbers): their lines' properties and cuts on
     their edges alone, without MAP03's pictures of colour doors (PICTURES: the Institute's later doing). `leaves`: door
-    leaves that stay behind, without any properties (no USE: excerpt shows them shut, by the leaf's own wall). `leaf`:
-    the booth's, made an ordinary door (special 12 both sides: excerpt walks through it and brings it, so that the
-    booth comes as ground with the gods; build() then gives it its own lines). `replace`: replaced()'s, sectors that
-    stand changed in the copy."""
+    leaves that stay behind, without any properties (no USE: excerpt shows them shut, by the leaf's own wall). `doors`:
+    leaves (a, c, d, b) made ordinary doors (special 12 both sides: excerpt walks through them and brings them; the
+    booth's, so that the booth comes as ground with the gods, the cloakroom's and the circle's stairs' door; build()
+    then gives each its own lines). A far side's portal line (GREEN's in the flies) comes dead: its door's face only,
+    no line id, no portal. `replace`: replaced()'s, sectors that stand changed in the copy."""
     src = map_hinges3.m
     replace = replace or {}
     s = Map()
@@ -333,9 +373,10 @@ def source(keep, leaves=(), leaf=None, replace=None):
             continue
         if str(p.get("mid", "")).startswith(PICTURES):
             continue                               # a picture of a door: the foyer's own wall THEN
+        if p.get("special") == 156:                # a far side: dead, its door's face and nothing else
+            p = {k: p[k] for k in ("mid",) if k in p}
         s.lineprops[key] = dict(p)
-    if leaf:
-        a, c, d, b = leaf
+    for a, c, d, b in doors:
         for p, q in ((a, b), (c, d)):
             s.lineprops[frozenset((p, q))] = dict(special=12, args=(0, 24, 105), playeruse=True, exact=True)
     s.cuts = {c for c in src.cuts if any(_on_seg(c, u, v) for u, v in edges)}
@@ -349,11 +390,17 @@ def build(lv):
     _clear_of(m, first_sector)
     # --- the theatre THEN: MAP03's part, new (nothing nailed up) -----------------------------------------------------
     rep = replaced()
-    places = ajarmap.excerpt(m, source(FRONT_KEEP, LEAVES, replace=rep), FOYER_AT, DX, DY, nailed=False)
-    places += ajarmap.excerpt(m, source(UPPER_KEEP, leaf=BOOTH_DOOR, replace=rep), GODS_AT, DX, DY, nailed=False)
-    assert not places, places                      # (no recess came along: they are not in the sources)
+    places = ajarmap.excerpt(m, source(FRONT_KEEP, LEAVES, DOORS, replace=rep), FOYER_AT, DX, DY, nailed=False)
+    places += ajarmap.excerpt(m, source(UPPER_KEEP, doors=[BOOTH_DOOR], replace=rep), GODS_AT, DX, DY, nailed=False)
+    assert not places, places                      # (no working recess came along: GREEN's far side is dead)
     m.things[first_thing:] = [th for th in m.things[first_thing:] if th["type"] in ajarmap.SCENERY_T]
+    for th in m.things[first_thing:]:
+        at = NUDGE.get((th["x"] - DX, th["y"] - DY))
+        if at:
+            th["x"], th["y"] = T(at)
+    assert sum(1 for th in m.things[first_thing:] if (th["x"] - DX, th["y"] - DY) in NUDGE.values()) == len(NUDGE)
     lv.theatre_sectors = (first_sector, len(m.sectors))
+    _cut_rooms(m, first_sector)
     # the office's door, open: over the opening the foyer's wall and the door's architrave (its face laid from the
     # foyer's ceiling), the office's own wall on its side
     d = OFFICE_DOOR
@@ -367,10 +414,7 @@ def build(lv):
     # the booth's door to the gods (MAP03's leaf, brought by the excerpt as an ordinary door for the walk): shut for
     # good THEN; USE: from inside the lock's voice ("Locked."), from the gods the bolt's
     a, c, d, b = (T(p) for p in BOOTH_DOOR)        # a-b on the booth's side (x -464), c-d on the gods' (x -448)
-    box = (a[0], a[1], d[0], d[1])
-    leaf = next(i for i in range(first_sector, len(m.sectors)) if m.sectors[i]["floor"] == m.sectors[i]["ceil"]
-                and (min(p[0] for p in m.polys[i]), min(p[1] for p in m.polys[i]),
-                     max(p[0] for p in m.polys[i]), max(p[1] for p in m.polys[i])) == box)
+    leaf = _leaf(m, first_sector, BOOTH_DOOR)
     m.sectors[leaf]["id"] = BOOTH_TAG
     m.line(a, b, special=130, args=(LOCK_TID,), playeruse=True, repeatspecial=True, exact=True, back=leaf)
     m.line(c, d, special=130, args=(BOLT_TID,), playeruse=True, repeatspecial=True, exact=True, back=leaf)
@@ -403,6 +447,35 @@ def build(lv):
     lv.notes.setdefault(_lodge(), set()).add((NOW_DOOR, "LA"))      # taken, Doom's wall (notice_looks)
     _clear_of(m, first_sector, check=True)
     lv.theatre_more = len(m.sectors) - lv.theatre_sectors[1]
+
+
+def _leaf(m, first, door):
+    """The sector (from `first` on) of the leaf whose corners are `door` (MAP03's coordinates)."""
+    xs, ys = [T(p)[0] for p in door], [T(p)[1] for p in door]
+    box = (min(xs), min(ys), max(xs), max(ys))
+    return next(i for i in range(first, len(m.sectors)) if m.sectors[i]["floor"] == m.sectors[i]["ceil"]
+                and (min(p[0] for p in m.polys[i]), min(p[1] for p in m.polys[i]),
+                     max(p[0] for p in m.polys[i]), max(p[1] for p in m.polys[i])) == box)
+
+
+def _cut_rooms(m, first):
+    """The rooms MAP25's theatre THEN first left out (2026-12-02): its two ordinary doors given their own lines (the
+    copy's back= named MAP03's sector numbers), as ajarmap.roomdoor lays them: USE from both sides, shut by
+    themselves; and what must hold of them: GREEN's far side and the nook geometry only, nothing of MAP03's that is
+    not scenery."""
+    for door in DOORS:
+        leaf = _leaf(m, first, door)
+        a, c, d, b = (T(p) for p in door)
+        for p, q in ((a, b), (c, d)):
+            m.line(p, q, special=12, args=(0, 24, 150), playeruse=True, monsteruse=True, repeatspecial=True, exact=True,
+                   back=leaf)
+    secs = range(first, len(m.sectors))
+    assert not any(m.sectors[i].get("special") or m.sectors[i].get("id") for i in secs)   # no secret, no tag
+    far = [i for i in secs if sorted(m.polys[i]) == sorted(T(p) for p in map_hinges3.m.polys[255])]
+    nook = [i for i in secs if sorted(m.polys[i]) == sorted(T(p) for p in map_hinges3.m.polys[NOOK])]
+    assert len(far) == 1 and len(nook) == 1, (far, nook)
+    dead = frozenset(T(p) for p in ((1440, -208), (1504, -208)))
+    assert not {"special", "id", "args"} & set(m.lineprops.get(dead, {})), m.lineprops.get(dead)
 
 
 def trials_room(lv):
@@ -504,7 +577,10 @@ def measure(lv):
     a, b = lv.theatre_sectors
     xs = [p[0] for poly in lv.m.polys[a:b] for p in poly]
     return [f"    MAP25 the theatre THEN (MAP03 + {DX}, x {min(xs)}..{max(xs)}): {b - a} sectors of MAP03's (the office "
-            f"bare behind its open door; the booth {BOOTH_CEIL} high; the stage's trap shut, {len(TREAD_Z)} steps over the "
+            f"behind its open door, its desk; the cloakroom by its door, the bar by its opening, the circle by its "
+            f"stairs and the door at their foot (ordinary doors), the backstage corridor and the green room, the "
+            f"dressing rooms' doors shut faces; GREEN's far side in the flies a dead recess, the nook no secret; the "
+            f"booth {BOOTH_CEIL} high; the stage's trap shut, {len(TREAD_Z)} steps over the "
             f"pit, the stage dark but the ghost light's pool), {lv.theatre_more} more for its frame, the portals, the "
             f"porter's door, the turnstile, the trials room and the key board; one frame, "
             + ", ".join(f"{n} ({k})" for k, n in FRAMES.items()) + f", YELLOW's far side {YELLOW_FAR} (the gods); the "
