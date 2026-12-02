@@ -298,7 +298,7 @@ class Map26Test : EightTest
 				Info(String.Format("line %d: %.0f wide, %.0f high, 32 in front: piece %d (%.0f,%.0f)", ids[k], l.delta.Length(), Opening(l.backsector), level.PointInSector(p).GetUDMFInt('user_piece'), p.x, p.y));
 			}
 			if (mode == 1 || mode == 4 || mode == 5) Census(true);
-			else if (mode != 9 && mode != 8) ClearMonsters();
+			else if (mode != 9 && mode != 8 && mode != 10) ClearMonsters();
 		}
 		int pc = PieceOf(mo);
 		if (pc != lastPiece) { lastPiece = pc; pieceChangedAt = tic; }
@@ -312,8 +312,9 @@ class Map26Test : EightTest
 		else if (mode == 7) Leash26(mo);
 		else if (mode == 8) Traps26(mo);
 		else if (mode == 9) Views26(mo);
+		else if (mode == 10) Tour26(mo);
 		Drive(mo);
-		if (mode != 1 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (mode != 1 && mode != 9 && mode != 10 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the way through ================================================================================
@@ -1240,5 +1241,48 @@ class Map26Test : EightTest
 		View(mo, 38, CX2 + 260, CY2 + 1000, 290, "C: the hall's far end, south-east of the box: the six more of the horde (skill 3), their backs to the box");
 		View(mo, 39, CX2 + 300, CY2 + 400, 135, "C: the far end from the south-east, toward the box");
 		if (tic == 20 + 70 * 40 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
+
+	// === MODE=10: the look board's tour (tools/look26.py, tools/board26_shots.sh, tools/smoke_MAP26_10.cfg) =========
+	// 15 views of Ajar's own rooms, the same for every look (run with -nomonsters): a view every 70 tics from tic 20, two
+	// screenshots of each, about 25 and 55 tics in (the later kept). A door is opened by script or by the player's USE
+	// (OpenFrom) 14 tics before its view: after the view before it is taken, and a Doom door (16) is open by the shot;
+	// the red door (64) as its view is posed.
+	void Look26(Actor mo, int n, double x, double y, double ang, double pitch, string what)
+	{
+		if (tic == 20 + 70 * n)
+		{
+			Pose(mo, x, y, ang, pitch);
+			Console.MidPrint(smallfont, " ");      // (the level's hint at the start: off the picture)
+			Info(String.Format("view %d: %s; %s", n, what, Where(mo)));
+		}
+	}
+	void Tour26(Actor mo)
+	{
+		// J1: the red door from Underhalls' entry hall (shut, then open: Door_Open on its tag), the corridor, the room
+		Look26(mo, 0, 2000, 1385, 80, 0, "J1: the red door, shut, from Underhalls' entry hall");
+		if (tic == 20 + 70 * 1) level.ExecuteSpecial(11, null, null, false, TAG_J1DOOR, 64);
+		Look26(mo, 1, 2016, 1385, 90, 0, "J1: the red door open, from the hall: the corridor up the steps");
+		if (tic == 20 + 70 * 2) level.ExecuteSpecial(10, null, null, false, TAG_J1DOOR, 64);
+		Look26(mo, 2, 2032, 1716, 265, 6, "J1: from the top of the steps, looking back at the red door");
+		Look26(mo, 3, 1904, 1744, 68, 0, "J1: the room from the south");
+		Look26(mo, 4, 2048, 2096, 245, 0, "J1: the room from the north, looking back to the steps");
+		Look26(mo, 5, 2016, 2070, 90, 0, "J1: the corridor on to the hub's S door");
+		// the hub's alcoves, each opened from the hub
+		if (tic == 20 + 70 * 6 - 14) OpenFrom(mo, N);
+		Look26(mo, 6, 2016, 2700, 90, 0, "H: the N alcove opened, RED leaning");
+		if (tic == 20 + 70 * 7 - 14) OpenFrom(mo, SW);
+		Look26(mo, 7, 1990, 2570, 225, 0, "H: the SW alcove opened (the armour)");
+		if (tic == 20 + 70 * 8 - 14) { mo.GiveInventory("RedCard", 1); OpenFrom(mo, W); }
+		Look26(mo, 8, 1900, 2592, 180, 0, "H: the W alcove opened (the red lock), YELLOW leaning");
+		// BLUE's room (x 96..416, y 2600..2856)
+		Look26(mo, 9, 300, 2728, 180, 0, "BLUE's room: its far side in the west wall");
+		Look26(mo, 10, 120, 2624, 45, 0, "BLUE's room: its supplies");
+		// the far sides' places: A's two bays, D's block
+		Look26(mo, 11, AX + 1620, AY + 912, 60, 0, "A: the closet's bay, GREEN's far side in its north wall");
+		Look26(mo, 12, AX + 1036, AY + 288, 270, 0, "A: the blue armour room's bay, VIOLET's far side in its south wall");
+		Look26(mo, 13, DX - 656, DY - 420, 90, 0, "D: the block from the south: the stair (667)");
+		Look26(mo, 14, DX - 656, DY - 280, 90, 0, "D: on the stair's first step: the brass frame at its top");
+		if (tic == 20 + 70 * 15 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 }

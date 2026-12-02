@@ -387,17 +387,21 @@ def own():
     y0 = 1888 + A_D[1]                                  # 1488
     xs = [1312 + ax, 1344 + ax, 1408 + ax, 1472 + ax]   # 1936, 1968, 2032, 2096
     m.sector([(xs[0], y0), (xs[1], y0), (xs[2], y0), (xs[3], y0), (xs[3], y0 + 16), (xs[0], y0 + 16)],
-             floor=-24, ceil=-24, id=TAG_J1DOOR, light=160, **DOOR_TEX)
+             floor=-24, ceil=-24, id=TAG_J1DOOR, light=160, **DOOR_TEX, d_look="j1_door")
     m.line((xs[0], y0 + 16), (xs[3], y0 + 16), special=13, args=(TAG_J1DOOR, 16, 150, LOCK_RED), playeruse=True,
            playeruseback=True, repeatspecial=True, upper="DOORRED2")
-    m.sector([(xs[0], y0 + 16), (xs[3], y0 + 16), (xs[3], 1632), (xs[0], 1632)], floor=-24, ceil=104, **PLAIN)
-    m.sector([(xs[0], 1632), (xs[3], 1632), (xs[3], 1648), (xs[0], 1648)], floor=-16, ceil=104, **PLAIN, side="STEP4")
-    m.sector([(xs[0], 1648), (xs[3], 1648), (xs[3], 1664), (xs[0], 1664)], floor=-8, ceil=104, **PLAIN, side="STEP4")
+    m.sector([(xs[0], y0 + 16), (xs[3], y0 + 16), (xs[3], 1632), (xs[0], 1632)], floor=-24, ceil=104, **PLAIN,
+             d_look="j1_corridor")
+    m.sector([(xs[0], 1632), (xs[3], 1632), (xs[3], 1648), (xs[0], 1648)], floor=-16, ceil=104, **PLAIN, side="STEP4",
+             d_look="j1_step")
+    m.sector([(xs[0], 1648), (xs[3], 1648), (xs[3], 1664), (xs[0], 1664)], floor=-8, ceil=104, **PLAIN, side="STEP4",
+             d_look="j1_step")
     m.sector([(xs[0], 1664), (2064, 1664), (xs[3], 1664), (xs[3], 1728), (2064, 1728), (xs[0], 1728)], floor=0, ceil=104,
-             **PLAIN)
+             **PLAIN, d_look="j1_landing")
     m.sector([(1888, 1728), (xs[0], 1728), (2064, 1728), (2064, 2112), (1952, 2112), (1888, 2112)], floor=0, ceil=192,
-             **PLAIN)
-    m.sector([(1952, 2112), (2064, 2112), (2080, 2112), (2080, 2344), (1952, 2344)], floor=0, ceil=136, **PLAIN)
+             **PLAIN, d_look="j1_room")
+    m.sector([(1952, 2112), (2064, 2112), (2080, 2112), (2080, 2344), (1952, 2344)], floor=0, ceil=136, **PLAIN,
+             d_look="j1_s")
     j1 = [(3004, 1920, 1792, 90, 1), (9, 2032, 1792, 90, 1), (3001, 1920, 2048, 270, 1), (3001, 2032, 2048, 270, 3),
           (9, 1976, 1920, 270, 3), (3001, 1976, 2064, 270, 4), (9, 2032, 1968, 270, 1), (3004, 1920, 1920, 0, 1)]
     for kind, x, y, ang, least in j1:
@@ -407,23 +411,23 @@ def own():
     ax, ay = A_D
     m.sector([(1608 + ax, 904 + ay), (1608 + ax, 984 + ay), (1608 + ax, 1048 + ay), (1736 + ax, 1048 + ay),
               (1736 + ax, 904 + ay)], floor=8, ceil=136, wall="STONE4", ftex="FLAT5_4", ctex="FLAT5_4", light=144,
-             raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N))
+             raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N), d_look="bay_green")
     (g1, g2) = A_GREEN
     ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (0, 1), 8, far_id(GREEN), HUB["E"][1],
                    far_colour=GREEN, height=128, stub=STUB_W)
     # A's blue armour room's bay (A_BAY_V) with VIOLET's far side, as high as the room (raised to 168), with A's music;
     # not the secret itself (79 is): the secret is counted a step further, in the room
     m.sector([(x + ax, y + ay) for x, y in A_BAY_V], floor=40, ceil=168, wall="BIGBRIK1", ftex="CRATOP2", ctex="FLAT5_5",
-             light=128, raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N))
+             light=128, raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N), d_look="bay_violet")
     (v1, v2) = A_VIOLET
     ajarmap.recess(m, (v1[0] + ax, v1[1] + ay), (v2[0] + ax, v2[1] + ay), (0, -1), 40, far_id(VIOLET), HUB["E"][1],
                    far_colour=VIOLET, height=128, stub=STUB_W)
 
     # the hub's alcoves behind N, SW and W: an own sector behind each, at the hub's floor, 136 high (the alcoves' ceiling)
     hall = dict(wall="STARTAN3", ftex="FLAT14", ctex="CEIL4_3", light=144)
-    m.sector([(1920, 2880), (2112, 2880), (2112, 2976), (1920, 2976)], ceil=136, **hall)                    # N
-    m.sector([(1856, 2336), (1768, 2424), (1696, 2352), (1784, 2264)], ceil=136, **hall)                    # SW
-    m.sector([(1760, 2528), (1760, 2656), (1632, 2656), (1632, 2528)], ceil=136, **hall)                    # W
+    m.sector([(1920, 2880), (2112, 2880), (2112, 2976), (1920, 2976)], ceil=136, **hall, d_look="n")       # N
+    m.sector([(1856, 2336), (1768, 2424), (1696, 2352), (1784, 2264)], ceil=136, **hall, d_look="sw")     # SW
+    m.sector([(1760, 2528), (1760, 2656), (1632, 2656), (1632, 2528)], ceil=136, **hall, d_look="w")      # W
     ajarmap.door(m, RED, 2016, 2928, angle=270)
     ajarmap.door(m, YELLOW, 1680, 2592, angle=0)
     ajarmap.door(m, BLUE, NICHE_BLUE[0], NICHE_BLUE[1], angle=270)
@@ -435,7 +439,7 @@ def own():
     # west wall, supplies
     bx, by = BLUE_ROOM
     m.sector([(bx, by), (bx + 320, by), (bx + 320, by + 256), (bx, by + 256)], ceil=160, light=200,
-             wall="AJWALL", ftex="AJFLOOR", ctex="AJCEIL", color=0xE8F0FF)
+             wall="AJWALL", ftex="AJFLOOR", ctex="AJCEIL", color=0xE8F0FF, d_look="blue")
     ajarmap.recess(m, (bx, by + 64), (bx, by + 192), (-1, 0), 0, far_id(BLUE), BRASS, far_colour=BLUE, height=128, stub=STUB_W)
     m.line((bx, by + 64), (bx, by + 192), id=ajarmap.HOME_MOUTH)
     for t, x, y in ((2013, bx + 256, by + 128), (2012, bx + 96, by + 224)):
@@ -445,9 +449,11 @@ def own():
     # raised id's), its top (40, the height of id's), the brass frame in the top's north wall
     dx, dy = D_D
     s1 = [(-720 + dx, -288 + dy), (-592 + dx, -288 + dy), (-592 + dx, -256 + dy), (-720 + dx, -256 + dy)]
-    m.sector(s1, floor=8, ceil=D_SKY, id=667, wall="BRICK4", side="STEP1", ftex="RROCK19", ctex="F_SKY1", light=192)
+    m.sector(s1, floor=8, ceil=D_SKY, id=667, wall="BRICK4", side="STEP1", ftex="RROCK19", ctex="F_SKY1", light=192,
+             d_look="d_step")
     m.sector([(-720 + dx, -256 + dy), (-592 + dx, -256 + dy), (-592 + dx, -176 + dy), (-720 + dx, -176 + dy)],
-             floor=40, ceil=D_SKY, wall="BRICK4", side="STEP1", ftex="RROCK20", ctex="F_SKY1", light=192)
+             floor=40, ceil=D_SKY, wall="BRICK4", side="STEP1", ftex="RROCK20", ctex="F_SKY1", light=192,
+             d_look="d_top")
     b1, b2 = (-720 + dx, -176 + dy), (-592 + dx, -176 + dy)
     ajarmap.recess(m, b1, b2, (0, 1), 40, BRASS, far_id(BLUE), trim=(f"AJXA{BLUE}", f"AJXF{BLUE}"),
                    home=far_id(BLUE), only=True, height=128, stub=24)
@@ -462,6 +468,12 @@ def own():
         m.thing(wx + 48 + 64 * (n % 8), wy + 48 + 64 * (n // 8), kind, skill=least, id=TID_WAVE + n, d_place="H1")
     for n, (kind, least) in enumerate(WAVE2):
         m.thing(wx + 48 + 64 * (n % 8), wy + 304 + 64 * (n // 8), kind, skill=least, id=TID_WAVE2 + n, d_place="H2")
+
+    # the look (tools/look26.py, AJAR_LOOK26; PLAN.md "Look: MAP26, Ajar's own rooms"): the places' textures, flats and
+    # lights by the sectors' d_look notes; over J1's room's two openings (to the landing, to the corridor on to S) the
+    # room's wall, laid on from the wall above. Unset or 0: nothing (the plain level, byte for byte)
+    import look26
+    look26.dress(m, room="j1_room", openings=[((xs[0], 1728), (2064, 1728)), ((1952, 2112), (2064, 2112))])
     return m
 
 

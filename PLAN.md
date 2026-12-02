@@ -125,9 +125,6 @@ The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second vers
 - **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
   Plan: settled on Fable with MAP27's outline. Claude's proposal (2026-12-02, "the second version, as decided", its
   last paragraph): build it with MAP27, where time returns, and take it off MAP26's list; asked of Vadim.
-- **B: a look pass: the usual look board for Ajar's own rooms** (J1, the alcoves behind N, SW and W, the two bays of
-  Underhalls, BLUE's room, D's block; Doom's look as it comes, Ajar's rooms plain STARTAN). Plan: the next task, Vadim
-  picks from the board.
 
 ### MAP32 "Double Shift"
 
@@ -149,11 +146,12 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
   room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
   in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
-- **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
-  leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
-  budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
-  only its look, tenants and items; no geometry of its own moves yet), and **a look** (the lab's MAP11 walls with
-  Doom's textures taken; A plain, its door DOOR3).
+- **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
+  version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
+  through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
+  by Vadim's play of the second version** (the counts and supplies are a reckoning, printed by the generator),
+  **cover that changes with the leak** (a region taken or not changes only its look, tenants and items; no
+  geometry of its own moves yet), and **a look** (the lab's MAP11 walls with Doom's textures taken; A's door DOOR3).
 - **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
@@ -162,7 +160,8 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
-- **Played by hand.** Nothing of it was; all is by scripted runs.
+- **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
+  that play and are not yet played.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -30519,6 +30518,9 @@ second version: size 250 to 300 and a look pass; the horde's 1.3 on skill 4 to 5
 
 Built by a worker on Opus in branch `map34-room6-fight`, on Claude's (Fable) brief. `MAP=MAP34 ./run.sh`.
 
+(2026-12-02: the fight was rebuilt after Vadim's play: "MAP34: the fight, the second version: a horde in the hub
+(2026-12-02)", below. What this section says of the fight is its first version.)
+
 ### What Vadim said
 
 "Also check further plans for map34, do that too": the found door lab was built for it ("The found door lab (FOUND;
@@ -30657,7 +30659,9 @@ after the preparation (fd1, fd3, fd5 set shut by the script).
   the open fire doors: in the runs 1 to 4 of the 29 tenants were dead before the player came to them. The tests
   count what is there, not the placed number. **And they roam**: a tenant of W or E that walked into H while fd5
   or fd3 stood open stays there when H is no longer taken (it is W's or E's, and they are taken). In the runs one
-  such stray was in H when the player came back NOW: "H is empty" is not sure in play. The script kills it as one
+  such stray was in H when the player came back NOW: "H is empty" is not sure in play. (2026-12-02: it was not
+  roaming but a bug: no leaf NOW came down on MAP34, so the fire doors shut THEN stood open NOW; fixed in leak.zs, see
+  "MAP34: the fight, the second version: a horde in the hub".) The script kills it as one
   in the way.
 - MODE 3 is a test of the doors, not of the fight: god mode, and every tenant of E, W and N killed by the script as
   the player comes in, and any monster within 72 of the player's way. MODE 9 shuts fd2 by its release button
@@ -30695,6 +30699,179 @@ the window's frame until close; H's emptiness after the preparation is hard to r
 
 Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
 fight's and room 6's). Not played by hand: all is by scripted runs.
+
+## MAP34: the fight, the second version: a horde in the hub (2026-12-02)
+
+Design by Claude (Fable); the making by a worker on Opus in branch `map34-fight-horde`. `MAP=MAP34 ./run.sh`, or the
+fight alone by its passage: the tests' MODE 11. It replaces the fight of "MAP34 "Borrowed Time": the sixth room and
+the fight (built 2026-12-01)" (A, H, E, W, N and the fire doors stay where they were; room 6 is not touched).
+
+### What Vadim said (2026-12-02)
+
+"Also fight, it's easy, I just killed everyone and can exit. Not sure why do we need temp door there, what it's
+for? What's concept?"
+
+"Why fight played is owed? I just played it."
+
+"Yes, do as proposed."
+
+### What was wrong with the first version
+
+Nothing in it asked for the preparation. H held ten monsters (1000 hp at skill 3) behind a door nobody had to open,
+so the hub could be fought as found and the fire doors never used: Vadim killed everyone and left. A's door, with
+blockmonsters on its faces, read as a "temp door": a safe room for no reason. And it was not clear what the doors
+shut THEN were for.
+
+### The concept, as decided
+
+The hub is a horde nobody fights as found: 32 monsters (8520 hp at skill 3) facing A's door, and the guns are past
+it. Opened as found, the hub comes into A at once. The way past is THEN: through the clocked doorway (nothing of the
+fight follows), shut fd1, fd3 and fd5 in the new, empty wing, and NOW the hub was never Doom's: empty, the lab's.
+E (the guns) and W (the heavy guns) are still Doom's and fought in turn; N, the source, is fought last with what E
+and W gave, and Doom's exit door opens only once N's tenants are dead. A fire plan beside the clocked doorway shows
+the wing and numbers the doors; the release cards carry the same numbers.
+
+### The fight as built (tools/map_borrowed.py, src/zscript/map34.zs, tools/gfx_borrowed.py)
+
+- **A** (x 5280..5792, y 5728..6128, ceiling 192) is the hub's: region 1, its look and light NOW (Doom's while H is
+  taken, the lab's when it is not), and so are both halves of the window. No tenant in A. NOW lit 160 (the first
+  version's 112 read too dark in the shots: +48); THEN 208.
+- **A's door** (x 5312..5440): Door_Raise by USE from either face, the player's only, shuts by itself; no
+  blockmonsters now: once it is open the hub walks in.
+- **The clocked doorway's pocket**: NOW A is cut round the doorway's mouth, a pocket 48 deep (x 5744..5792, y
+  5888..5952) whose three lines block monsters, hitscan, projectiles and sight. Nothing more was needed: AjarSense's
+  door sight (LineTrace) stops at blockhitscan and its follow (CheckSight) at blocksight, so no code hook was
+  added. Proved by MODE 3 and 11 (below): 350 tics THEN by the doorway with no god mode, the hub in A NOW.
+- **The fire plan** (AJ34FP2 THEN, fresh; AJ34FP3 NOW, faded and rusted; 128 wide, on A's east wall at y
+  5976..6104, the card 10 to 160 over the floor): the wing from above, turned to the reader who faces it (east up,
+  north to the left), "FIRE PLAN", A filled pink with "YOU ARE HERE" and a red dot at the clocked doorway, HUB, EAST,
+  WEST ROOM, LONG HALL, the exit a green mark, fire doors 1 to 5 as red bars with numbered discs. NOW it is there
+  whatever is taken (the Institute's paper on the Institute's wall).
+- **Release cards**: "FIRE DOOR n" (n large), "KEEP SHUT", the button under it (AJ34F<n><D|O|S><3|4>, gfx_opendoor's
+  button); THEN new, NOW faded. They replace AJ34RB*.
+- **H, the horde** (skill 3): 8 demons, 12 imps, 4 cacodemons, 6 hell knights, 2 barons on a grid of 80 (x
+  5344..6264, y 4816..5616), none nearer than 256 to A's door (the nearest 258) nor within 96 of a fire door's mouth,
+  the nearest places first: the twenty demons and imps in front, then the cacodemons, the knights, the barons; all
+  facing A's door. Asserted: no hitscanner and nothing that drops in H, no item in H, H's hp at skill 1 at least 3500
+  (4260).
+- **E** (skill 3): 4 zombiemen, 2 shotgun guys; a shotgun, a chaingun, 2 of 4 shells, a box of bullets, a green
+  armour, 2 stimpacks.
+- **W**: 3 hell knights, 6 imps, 4 demons, 2 cacodemons; a super shotgun, a rocket launcher, 5 boxes of rockets, 5
+  boxes of shells, 3 medikits.
+- **N**: 2 barons, 3 revenants, 2 mancubi, 4 imps; an arch-vile on skill 4 only; 2 medikits at its ends and 1 by the
+  exit; no ammunition.
+- **Skills**: of each kind in a region the i-th is there from skill 1 if i is even, from 3 if i % 4 == 3, else from 2
+  (about three quarters on 2, half on 1); skill 4 as 3 (and the arch-vile).
+- **The exit door**: across the exit passage's mouth in N's south wall (x 5696..5824), NOW only: a strip y
+  4216..4224 at 72, the leaf y 4200..4216 (tag 341, EXITDOOR, DOORTRAK sides), the passage at 72 to the exit line
+  at 4112. Shut from the start. `Map34Exit` (map34.zs; registered in MAP34's mapinfo block; EXITDOOR precached, the
+  generator asserts the block's PrecacheTextures) counts N's tenants alive by the leak's own lists (a tenant in
+  limbo or sent home counts as alive); at none it opens the door (Door_Open, Doom's door sound), says "The way out is
+  open." and it stays open. While shut, USE at either face says "The way out stays shut while this hall's tenants
+  live." The faces' line id is 5341, not 3000..3999 (time.zs takes 3000 + 100 k + j for its hall and box lines and
+  made the face a solid wall: found by the tests).
+- **Asserted by the generator**: the 16-setting search as before, and that one setting only leaves H untaken and E
+  taken (fd1, fd3, fd5 shut, fd2 open); on_foot; no tenant within 96 of a fire door's mouth; spots inside their rooms
+  and clear of each other; nothing in A; no weapon or ammunition in rooms 2 to 6; the budget below.
+
+### The budget (MEASURE; budget.reckon: ammunition as the damage it does)
+
+| | skill 1 | skill 2 | skill 3 | skill 4 |
+|---|---|---|---|---|
+| H | 16 monsters, 4260 hp | 25, 7140 hp | 32, 8520 hp | as 3 |
+| E | 3, 70 hp; ammo 2200 | 5, 120 hp; 2530 | 6, 140 hp; 2580 | as 3 |
+| W | 8, 1880 hp; ammo 10260 | 13, 3050 hp; 10260 | 15, 3260 hp; 10260 | as 3 |
+| N | 6, 2320 hp | 10, 4280 hp | 11, 4340 hp | 12, 5040 hp |
+| prepared: E+W ammo / E+W+N hp | 12460 / 4270 = x2.92 | 12790 / 7450 = x1.72 | 12840 / 7740 = **x1.66** | 12840 / 8440 = x1.52 |
+| E's ammo / H's hp | x0.52 | x0.35 | **x0.30** | x0.30 |
+| the whole fight, as found | 8530 hp vs 12460 | 14590 vs 12790 | 16260 vs 12840 (x0.79) | 16960 vs 12840 |
+
+At skill 3: shells 132, bullets 90, rockets 27; heal 170 (6 medikits, 2 stimpacks), a green armour; SG, CG, SSG, RL.
+Asserted at skill 3: the prepared ratio in [1.6, 1.8], at least 20 rockets, E's ammunition at most 0.35 of H's hp.
+
+### Measured
+
+- The hub's nearest tenant 258 from A's door; from that door to the clocked doorway 507 on foot (63 tics walking,
+  32 running).
+- The first monster in A after USE on A's door: 64 to 95 tics (MODE 11 and 3 runs: the player backs off to
+  the doorway's line and a shot's noise is made once the door is open), 78 (MODE 10: no shot, the player steps back
+  to the doorway's line). A player who stays at the door is bitten from the doorway and nobody comes in for 199 tics
+  (the first MODE 10 run).
+- With the door open and a shot, every region's tenants wake (sound runs through the open fire doors) and come
+  towards A: at the flip 10 to 19 monsters of E, W and N stand in H or A and are sent home (leak.zs KeepOut; 12 or 13
+  in the runs with the leak fix). E's six are often down to 2 to 5 by infighting before the player comes.
+
+### Tests (src/zscript/map34.zs)
+
+- **MODE 3** (the level from room 2) and **MODE 11** (the fight alone) run the fight: as found all four regions
+  taken, H's 32 there, the exit shut; A's door opened, the player backs to the doorway's line, a shot's noise, a
+  monster in A within 140 tics (monstersIntoA); THEN through the doorway, 350 tics by it without god mode
+  (thenStandUntouched: health unchanged; no monster THEN, no missile THEN, no AjarSense through the doorway, nothing
+  seeing the player); at tic 300 a hitscan from A THEN at the doorway (thenShotAtTheDoorwayHurtsNoneNow: the puff NOW
+  in the pocket, no damage, the monsters' hp unchanged); fd4 "The cables hold it open."; USE shuts fd5, fd1, fd3;
+  NOW at once H untaken and no live monster in A or H (nowAtOnceHUntakenNobodyInAOrH); each leaf NOW of fd5, fd1,
+  fd3 down (its ceiling at its floor) within 100 tics of its USE THEN (the leak's 64 and a margin), fd2's and fd4's
+  still open (nowLeavesOfFd1Fd3Fd5DownFd2Fd4Open); back NOW, H empty (hNowUntakenNobodyThere); fd3's leaf opened NOW
+  by the player's USE, and the player in E: it shuts again by itself, a Doom door (nowFd3OpensByUseAndShutsItself);
+  E taken, killed, its shotgun and chaingun picked up; W killed; all of N's but one killed: the exit still shut, USE
+  says why; the last killed: the exit opens within 70 tics with its line (30); nothing killed by the script in A or H
+  after the flip (noScriptKillInAOrHAfterTheFlip; the script still kills a monster of E, W or N in the player's way
+  there, as before); out by the exit.
+- **MODE 9** (sealed) adds nTenantInHSentHomeStillCounts: an imp of N put in H before fd5 shuts is sent home at the
+  flip, lives at its spot, and still counts for the exit.
+- **MODE 10** (as found): the player opens A's door and steps back (no shot): H's 32 there, awake, one in A in 140.
+- **MODE 1** views 17 to 24: A's window as found (the horde), H THEN, fd4's cables, E taken with its guns, N's exit
+  door shut, A's window after the preparation, the fire plan THEN and NOW from 160.
+
+### A bug found and fixed: the leak's leaves never came down on MAP34
+
+Found by the worker (Opus) in this branch's tests, fixed in leak.zs by Claude (Fable), commit 2a3c8a3: a leaf's goal
+`leafWant` was -1 for "none" and any goal below 0 was read as none, so with MAP34's floor at -320 no fire door's
+leaf NOW ever came down after its door was shut THEN (only the start's snap was right), and the tenants of E, W and
+N walked into H once it was untaken. "None" is now `IDLE` (-65536), a height no floor has. LEAK's and MAP25's
+tests pass as before (below).
+
+### Results (the worktree's full build with the leak fix, `./build.sh`: exit 0, 19 minutes; all on its package)
+
+- `MAP=MAP34`: MODE 3 **92 of 92** and levelLeft (room 2 to the fight's exit); MODE 11 **19 of 19** and
+  fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **5**, 10 **2**; MODE 1: 22 shots (looked
+  at on the run before the fix; the views do not touch the leaves).
+- `MAP=LEAK` MODE 1 **25**, 2 **14**, 3 **15**, 4 **12**, 5 **13**, 6 **7**, 7 the views (leakViews), 8 **2**, 9
+  **16**, each leakDone. `MAP=MAP25` MODE 1 openDoorDone **79 of 79** and levelExited.
+- No `AJARTEST name=0` line and no "VM execution aborted" in any of them.
+- The TEXTMAPs of FOUND (399fc116...), PDOX (45267bba...) and LEAK (d60add4c...; it changed on main with the
+  leak's tests of 2026-12-02, before this branch) are byte for byte as on main.
+- Measured with the fix (MODE 3 and 11): each of fd5's, fd1's and fd3's leaves NOW down 64 tics after its USE THEN;
+  fd3's leaf opened NOW by USE open in 25 tics and shut again by itself 276 tics after the USE; at the flip 12 or 13
+  monsters of E, W and N standing in H or A sent home, and one more caught in fd3's leaf as it came down; none in H
+  when the player came back NOW, and none killed by the script in A or H after the flip (it killed 10 to 12 of E, W
+  and N in the player's way elsewhere). E still loses tenants to infighting before the player comes: 3 or 4 of its 6
+  alive.
+
+### What the shots show
+
+A's window as found: Doom's brown walls, the horde a row of pink demons and imps through the bars. H THEN: the new
+wing, bright, two fire doors hung open with their numbered cards and buttons. fd4 THEN: the cables. E taken: brown,
+its zombiemen and shotgun guys on their feet, the guns on the floor. N: the green hall and Doom's exit door in its
+south wall, shut. A's window after the preparation: H the lab's, dim and empty. The fire plan from 160: the rooms,
+the numbers and "YOU ARE HERE" read; THEN clean, NOW yellowed with flakes. Less well: from 160 the plan's top (its
+title, the east room) is at the top of the screen; it reads whole a step further back.
+
+### Departures and choices
+
+- The fire plan is turned heads-up (east up), as one reads a plan on a wall facing east; NOW it is not part of any
+  region's look.
+- The exit's faces carry special 130 (Thing_Activate, never run: Map34Exit refuses it) so that USE reaches
+  WorldLinePreActivated; once the door is open their special is cleared.
+- MODE 3 and 11 make a shot's noise (A_AlertMonsters) once A's door is open, as a player firing into the hub would;
+  MODE 10 has none (the player only steps back from the door).
+- MODE 3 is still a test of doors, not of the fight: god mode but for the stand THEN, every tenant of E, W and N
+  killed by the script, and any monster in the player's way.
+
+### Not played by hand
+
+The counts and supplies are a reckoning (MEASURE), not a play. Owed (in "Owed", MAP34): tuned by Vadim's play of
+this version, cover that changes with the leak, a look.
 
 ## The found door flickers (2026-12-02)
 
@@ -32533,3 +32710,100 @@ designed).
 **MAP26 still owes** (also in "Owed", at the top): played by hand and the fights tuned; a look pass (the usual look
 board for Ajar's own rooms: J1, the three alcoves behind N, SW and W, the two bays, BLUE's room, D's block); the level's
 secret way out (Claude's proposal: with MAP27, asked of Vadim on 2026-12-02).
+
+## Look: MAP26, Ajar's own rooms (2026-12-02; chosen from a board of three looks: look 1, Seamless; built)
+
+> The session (Claude on Fable), 2026-12-02: the look pass owed by MAP26 ("Owed", at the top), "the usual look board
+> for Ajar's own rooms"; built by a worker on Opus in the worktree `map26-look`.
+
+Doom's pieces keep id's look; the look dresses only Ajar's own rooms (`own()` in `tools/map_anydoor.py`). Nothing
+moves and no thing is added: only the walls, floors, ceilings, step faces and light of Ajar's own sectors change, and
+over J1's room's two openings (to the landing, to the corridor on to S) the face above is the room's wall laid on
+from the wall above (upper-unpegged). The recesses of frames and far sides, the red door's track (DOORTRAK) and its
+face (DOORRED2), and the waves' waiting room (never seen) are untouched in every look.
+
+Board: https://claude.ai/artifact/J4aR86asb293ZCQfmH4NxP (a copy of its folder and the four contact sheets: `~/data-rescue-2026-12-02/board26/`)
+
+**The choice.** Vadim, 2026-12-02, with the board published: "Let's go with seamless option". So every group wears
+look 1: `MIX` is 1 for `j1`, `alcoves`, `blue` and `far` (`far` in look 1 is the level as it was: the bays and D's
+block already wore their neighbours' walls). The game's build (the switch unset) is file for file the
+`AJAR_LOOK26=1` build that was tested (the classic package built both ways and its unzipped files compared: below,
+"Checks after the choice"). Looks 2 and 3 stay in the tree for a change of mind (`MIX`).
+
+**The switch** `AJAR_LOOK26`: `0` the level as it is (byte for byte); `1`, `2`, `3` that look in every group; unset
+or `mix` the table `MIX` in `tools/look26.py` (group -> look 0 to 3), 0 for every group while the board was made (the
+game's build then the plain level's, byte for byte), **1 for every group** since the choice. Each sector of Ajar's own carries a note `d_look` (its place; never written
+to the map); `look26.dress()` runs at the end of `own()` and applies the look module's spec per place. The looks are
+data, one module each (`tools/gfx_look26_<n>.py`: `PLACES`, place -> wall, floor, ceil, side (step face), light,
+color, bottom (the row of a wall taller than its room that stands at the floor)). The build prints "MAP26's look: ..."
+after the counts; the Doom names of a look are checked against doom2.wad (`look25.iwad_names`).
+
+**The groups** (the board's rows) and their places:
+- `j1`: `j1_door` (the red door's sector), `j1_corridor` (from the red door, at -24), `j1_step` (two steps),
+  `j1_landing` (the top of the steps), `j1_room` (192 high), `j1_s` (the corridor on to the hub's S).
+- `alcoves`: `n`, `sw`, `w` (the sectors behind the hub's N, SW and W doors).
+- `blue`: BLUE's room.
+- `far`: `bay_green` (A's closet bay, GREEN's far side), `bay_violet` (the blue armour bay, VIOLET's far side),
+  `d_step`, `d_top` (D's block: the stair's first step and its top, the brass frame in its north wall; its ceiling
+  stays the sky).
+
+**The three looks, as built** (the names, written down from the pieces with `classic.Piece`):
+1. **Seamless** (Doom all through, the IWAD's names): each room in the textures of the id room it touches. J1's
+   corridor and steps are Underhalls' entry hall (sector 11): STONE4 walls, FLAT5_4 ceiling, the corridor's floor
+   FWATER1 (the hall's water runs on under the red door), the steps FLAT5_4 (the hall's dry sectors 10, 12), their
+   faces STEP4, light 128. The change falls at the top of the steps: the landing's face STEP6 (Tricks and Traps' step
+   at line 67), the landing and the room the hub's BROWNGRN over FLOOR5_2 / FLOOR4_1 (sector 27, what id had behind
+   S), light 144; the corridor on to S PIPE2 / FLOOR5_2 / FLOOR4_1 (27's), light 128. Alcoves as id's alcove in front
+   of each: N BROWN1 / FLAT14 / CEIL4_3 (77), SW SUPPORT3 / FLOOR0_3 / CEIL4_3 (44), W STONE2 / FLAT14 / CEIL4_3 (39),
+   light 144. BLUE's room the hub's own: BROWNGRN / FLAT14 / CEIL4_3, light 144, no tint. Far: as now (STONE4 /
+   FLAT5_4, BIGBRIK1 / CRATOP2 / FLAT5_5, BRICK4 / STEP1 / RROCK19, RROCK20).
+2. **As MAP25** (MAP25's chosen Doom look, `gfx_look25_1.py`, Entryway's palette): J1's corridor, steps, landing and
+   the corridor on to S as its spine (TEKGREN2 / FLOOR3_3 / CEIL3_3, steps STEP2), J1's room as its hall (BRONZE1 /
+   FLOOR0_1 / FLOOR4_1), light 176; the alcoves as its small rooms: N the lodge (BRONZE2 / FLOOR0_1 / FLOOR4_1), SW
+   W1 (PIPE4 / FLOOR0_1 / FLOOR4_1), W E1 (TEKGREN1 / FLOOR3_3 / CEIL3_3); BLUE's room as its end (the spine's
+   TEKGREN2 / FLOOR3_3 under the spine's lamp GRNLITE1, light 192); far as its ways: the closet bay W3 (ASHWALL3 /
+   RROCK09 / CEIL3_1, 144), the armour bay the duct (BROWN96 / RROCK09 / CEIL5_1, 128), D's block the north stair
+   (BROWNHUG / RROCK09, steps STEP2, under the sky).
+3. **What Came Through** (the Institute forty years on, MAP25's NOW, ajar.pk3's names): J1's corridor, steps, landing
+   and the corridor on to S MAP25's corridor (AJICO3 / AJIFC3 / AJIKC3, step faces AJISR3), light 120, 120, 128,
+   112; J1's room a laboratory (AJILA3 / AJIFA3 / AJIKA3), 136; alcoves N the lobby (AJILB3 / AJIFL3 / AJIKL3) 112,
+   SW the archive (AJIAR3 / AJIFR3 / AJIKA3) 128, W a laboratory 128; BLUE's room MAP25's brass frame room NOW, the
+   night room (AJXW2 / AJXG2 / AJXC2: 320 by 256 and 160 high as BLUE's room is; no rug: that would be a sector),
+   150; the closet bay the pump room (AJIPU3 / AJIFP3 / AJIKP3) 112, the armour bay the archive 120, D's block the
+   court NOW (AJ5CW3 / AJ5CF3, steps AJISR3, the sky) 160. MAP11's walls (256 high, the pump room's 192) are laid by
+   world position and hung so that their row 192 stands at the floor in every room (`bottom`: as MAP25's 192 high
+   rooms show them, the dado at one height down the steps too). No picture (none needed a line of its own cheaply).
+
+**The tour** `MAP=MAP26 MODE=10 EXTRA=-nomonsters` (`src/zscript/map26.zs` `Tour26`, `tools/smoke_MAP26_10.cfg`): 15
+views, the same for every look, two shots each: 0 the red door shut from Underhalls' hall, 1 open (the corridor up
+the steps), 2 from the top of the steps back to the door, 3 J1's room from the south, 4 from the north back to the
+steps, 5 the corridor on to S, 6 N opened (RED), 7 SW opened (the armour), 8 W opened with the red card (YELLOW), 9
+BLUE's room's far side, 10 its supplies, 11 A's closet bay (GREEN's far side), 12 the blue armour bay (VIOLET's), 13
+D's block's stair, 14 the brass frame at its top. `tools/board26_shots.sh <n> <pk3> <classic pk3> <abs folder>`
+shoots a look into `<folder>/<n>/view_NN.jpg` and `<folder>/sheets/`; `tools/board26_page.sh <folder>` puts
+`design/map26-board.html` there as `index.html`.
+
+**Checks** (quick builds; the looks' classic packages made by `tools/classic.py` alone, the ajar package's maps do not
+depend on `AJAR_LOOK26`):
+- `AJAR_LOOK26=0` and unset: `ajar-classic.pk3` every entry byte for byte the branch's starting commit's (649effd);
+  `ajar.pk3` (one quick build of the branch, the switch unset) every entry byte for byte the starting commit's but
+  `zscript/map26.zs` (the tour): 4759 entries; `AJAR_LOOK26` reaches `tools/classic.py` alone.
+- Looks 1, 2, 3: only MAP26 differs, and in it no vertex, thing or sector height: only flats, light, tint, the
+  sides' textures and offsets and `dontpegtop` on J1's room's two openings.
+- `MAP=MAP26 MODE=1 TIMEOUT=600` on looks 1, 2, 3: `map26Done=1 checks=52 failed=0`, `levelExited=1`, each.
+- `classic.py mapcheck|thingcheck|itemcheck MAP26` with `AJAR_LOOK26=1, 2, 3`: output identical to look 0's (22,
+  19 and 0 problems, all id's and known).
+- Every view of every look looked at on contact sheets: no missing texture, no hall of mirrors; the red door reads as
+  a red key door in every look (its face and track untouched).
+
+**Known and left**: Doom's 128 high walls repeat up J1's room (192) and D's block (to the sky); Seamless keeps the
+hub's BROWNGRN there as id does in the hub. Seamless's far row is the same as "as now" (those places already wear
+their neighbours'). Look 3's lab room is the brightest-looking for its white tiles even at 136. BLUE's room loses
+its rug and its pale blue tint in every look. Not played by hand; the full build with the solver not run.
+
+**Checks after the choice** (2026-12-02, the session; `tools/look26.py` `MIX` 1 everywhere): the classic package
+built quick with the switch unset and with `AJAR_LOOK26=1` (`AJAR_CLASSIC_OUT`, `tools/classic.py` alone): both
+print "MAP26's look: j1 1, alcoves 1, blue 1, far 1; 10 places dressed", and `diff -r` of the two unzipped packages
+shows no difference (7 files). So the game's build is the look 1 build the board's worker tested (MODE=1: 52 checks,
+0 failed, levelExited; mapcheck, thingcheck, itemcheck as the plain level's). Not run again on the game's build: any
+smoke test. Not played by hand.
