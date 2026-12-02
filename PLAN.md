@@ -31200,3 +31200,94 @@ north of where it was drawn. Both were decided on 2026-12-02 by the session on F
 ### Still open
 
 - Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
+
+## Music: a change by place waits until the one playing has had 30 seconds (2026-12-02)
+
+Vadim, 2026-12-02, playing MAP25: "Also I noticed that sometimes music can switch randomly (not when I go through
+temp door - it's ok), but when I'm NOW it can switch between level music and Doom music, and one of them sometimes can
+just play couple seconds. It always sounds weird, can we make a rule (for all maps, not only this), if we switch music
+in the same time, not by event (for example you step into some doom part), it shouldn't switch before previous one
+played at least 30 sec".
+
+Before this, a change between the level's own music and Doom's on MAP25 (and every change on the joined levels with a
+wait, EIGHT and MAP26) waited until the wanted music had been the same for `DOOM_MUSIC_WAIT` (70) tics in a row. That
+says nothing about how long the one playing has had: two changes could come two seconds apart. A step into a sector
+with music of its own (a piece of Doom) changed at once, and so did every change on CLASSIC, CLASSIC4 and PIECE.
+
+**The rule** (decided by the session on Fable; task `music-30s`, built by a worker on Opus): **a change of music by
+place is made only when the music playing has played for at least 30 seconds.** On every level whose music is
+`AjarClassic`'s (classic.zs: CLASSIC, CLASSIC4, PIECE, EIGHT, EIGHT4, MAP25 with the classic package, MAP26).
+
+- **By place**: the player's time (NOW, THEN, BEFORE) is the same as on the tic before, and the music wanted differs
+  from the one playing because of where he stands or what the place has become: into or out of a sector with music of
+  its own (a piece of Doom, `user_music`), across the frontier of a taken region, a region taken or untaken under him.
+  Such a change needs both: the wanted music the same for `DOOM_MUSIC_WAIT` (70) tics in a row, now for every change
+  by place (the step into a `user_music` sector on MAP25 and PIECE, and every change on CLASSIC, included), and the
+  music playing started at least `MUSIC_MIN_TICS` = 35 * 30 = 1050 tics before. Until both hold nothing changes; if the
+  wanted music becomes the playing one again meanwhile, nothing is owed.
+- **By event**, at once as before: the level's first music; the player's time changed since the last tic (through a
+  door to another time; the music lever `th.musicOff`, which changes the time the music goes by); the last fight
+  (`lastFight`, MAP26 and EIGHT). After a change by event the 30 s count from that change. The reel (time.zs) and
+  then.zs's music by time (levels without AjarClassic) are not touched: they change music by event only. soundlab.zs
+  (the lab) is its own. No other code changes music by where the player stands (searched: `S_ChangeMusic`,
+  `SetMusic`, `changemus` in src/ and tools/).
+- MAP25's rule that Doom's music is known only once a piece's music has been heard stays: `doomMusic` is set by
+  standing NOW in a sector with `user_music`, not by the change being made, so a step into Entryway shorter than the
+  wait still makes Doom's music the one taken regions want.
+
+**What was built** (`src/zscript/classic.zs`, `AjarClassic`):
+- `MUSIC_MIN_TICS` (1050); fields `musicAt` (the `level.maptime` of the last change, the level's first music
+  included), `timeWas` (the player's time on the last tic + 1; 0 on a level of one time), `musicMinTest` (the tests
+  only: a shorter minimum than the rule's; 0, the default and every save from before, is the rule's own). All are
+  fields of the handler, so in a savegame as `playing` is.
+- `WorldTick`: the music wanted as before; a change is by event when nothing plays yet, when the time differs from the
+  last tic's, or with `lastFight` on a level of music by place with a wait; every other is by place and waits for both
+  conditions. The old `slow` flag (which changes waited) is gone. The comment block says so ("since 2026-12-02").
+
+**The checks** (each before and now):
+- **PIECE MODE 4** (Ajar's corridor and Entryway's room NOW and THEN; the real 30 s; `smoke_PIECE_4.cfg` 500 -> 5000
+  tics; 9 checks before, 17 now). Before: id's room NOW D_RUNNIN 90 tics after the start, the corridor again AJM_DEAD
+  90 tics later, THEN and back, id's hall D_RUNNIN 3 tics in, THEN and back; 7 changes. Now: `idsRoomNowWaits` (90
+  tics in, still AJM_DEAD, D_RUNNIN wanted); `idsRoomNotBeforeThirtySeconds` (at 1049 tics after the level's first
+  music still AJM_DEAD, D_RUNNIN wanted 982 tics) and `idsRoomAtThirtySeconds` (D_RUNNIN exactly 1050 after);
+  `clockedHungInTheCorridor`; `toAndFroAtMostTwoChanges` (posed across the seam, corridor and ledge, every 105 tics
+  for 2100: one change, 1126 tics after the one before); `idsRoomAgain...` (the walk ends in id's room: D_RUNNIN
+  again exactly 1050 after the walk's change, not at 1049 though wanted 174); `corridorThenPlaysThensAtOnce` (through
+  the clocked door 49 tics after that change: AJM_AFTR on the tic the time changed); `corridorNowFromThenAtOnce`
+  (likewise); `idsHallNowWaits`, `idsHall...` (posed into id's hall: D_RUNNIN exactly 1050 after the change back NOW,
+  not at 1049); `idsHallThirtySecondsFromNow` (that 1050 counts from the NOW change); the anteroom THEN and back at
+  once as before; `theThreeDoNotFight` now 7 + the walk's changes (8), the THEN handler none.
+- **MAP25 MODE 6** (`smoke_MAP25_6.cfg` 800 -> 3000; 15 checks before, 22 now). The checks of the leak's rule run
+  with `musicMinTest` 1 (only the 70 tics hold a change), as before but for `musicEntrywayAtOnce` (D_RUNNIN the next
+  tic), now `musicEntrywayNotBeforeTheWait` (69 tics in: still AJM_DEAD, and `doomMusic` already D_RUNNIN: heard by
+  standing there) and `musicEntrywayAfterTheWait` (70). Then the rule's own 30 s, new: from A (D_RUNNIN, just put on
+  by the change back NOW) into the hall: `musicHallNotBeforeThirtySeconds` (1049 after, AJM_DEAD wanted 1048 tics)
+  and `musicHallAtThirtySeconds` (1050); THEN 36 tics later: `musicThenOneSecondAfterAtOnce`; NOW in A:
+  `musicNowAgainAtOnce`; the hall again: `musicHallAgain...` 1050 after the NOW change and not at 1049.
+- **MAP25 MODE 7** (save and load, 5 checks as before): with `musicMinTest` 1 (kept in the save), Entryway stood in
+  for 75 tics instead of 5 so that its music starts; `smoke_MAP25_7.cfg` saves at 200 tics instead of 120.
+- **CLASSIC MODE 1** (`smoke_CLASSIC_1.cfg` 900 -> 3000; 29 checks before, 33 now). Before: `musicDeadSimple`
+  (D_SHAWN 3 tics after walking into Dead Simple) and `musicEntrywayAgain` (D_RUNNIN 3 tics after walking back). Now:
+  `musicDeadSimpleWaits` (3 tics in: D_RUNNIN, D_SHAWN wanted), `musicDeadSimpleNotBeforeThirtySeconds` and
+  `...AtThirtySeconds` (D_SHAWN exactly 1050 after the level's first music, not at 1049); the same for
+  `musicEntrywayAgain` (D_RUNNIN 1050 after D_SHAWN's start).
+- **CLASSIC4 MODE 6** (`smoke_CLASSIC4_6.cfg` 1100 -> 3100). `musicCatacombs` and `musicNirvana` (each at once, 3
+  tics after the step) became `...Waits`, `...NotBeforeThirtySeconds`, `...AtThirtySeconds` as above (The
+  Catacombs' D_THE_DA 1050 after the start; Nirvana's D_SHAWN 1050 after that).
+- **EIGHT MODE 8** (the waitAll lab; `smoke_EIGHT_8.cfg` 1000 -> 7300; 16 checks as before). Before: each change
+  70 tics after the pose and not at 69 (`<name>Waits`, `<name>After70`). Now the hub, Underhalls, Ajar's room, the box
+  again and the hub after the last fight each `<name>NotBeforeThirtySeconds` (at the tic before the change is due:
+  still the old music, the new one wanted 900 tics and more) and `<name>AtThirtySeconds` (exactly 30 s after the
+  change before); `throughAndBackWithinTheWait` and `crusherWaits`/`crusherAfter70` now come 30 s after the hub's
+  change, so that only the 70 tics hold them (the change at 70 exactly); the last fight's flag set 35 tics after a
+  change: AJM_ENGN at once.
+- **MAP26 MODE 6** (`smoke_MAP26_6.cfg` 1300 -> 6400; 17 checks as before): the five `Wait70` became `WaitMusic`
+  (eight.zs): J1, the hub, the box, BLUE's room and the hub again each exactly 30 s after the change before (J1 30 s
+  after the load), not at the tic before; the first step into the arena still AJM_ENGN at once.
+
+**Runs** (`TIMEOUT=900`, on the worktree's full `./build.sh`; every mode with a cfg that is a test, of every level whose music
+is AjarClassic's or whose test file changed, and LEAK MODE=1), all `failed=0`:
+CLASSIC4 MODE=5 `classicDone=1 checks=3 failed=0`; CLASSIC4 MODE=6 `classicDone=1 checks=28 failed=0`; CLASSIC MODE=1 `classicDone=1 checks=33 failed=0`; CLASSIC MODE=2 `classicDone=1 checks=12 failed=0`; CLASSIC MODE=4 `classicDone=1 checks=5 failed=0`; CLASSIC MODE=5 `classicDone=1 checks=2 failed=0`; EIGHT MODE=1 `eightDone=1 checks=34 failed=0`; EIGHT MODE=2 `eightDone=1 checks=13 failed=0`; EIGHT MODE=3 `eightDone=1 checks=17 failed=0`; EIGHT MODE=4 `eightDone=1 checks=8 failed=0`; EIGHT MODE=5 `eightDone=1 checks=7 failed=0`; EIGHT MODE=6 `eightDone=1 checks=12 failed=0`; EIGHT MODE=8 `eightDone=1 checks=16 failed=0`; LEAK MODE=1 `leakDone=1 checks=25 failed=0`; MAP25 MODE=10 `openDoorDone=1 checks=48 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=73 failed=0`; MAP25 MODE=2 `openDoorDone=1 checks=23 failed=0`; MAP25 MODE=3 `openDoorDone=1 checks=20 failed=0`; MAP25 MODE=4 `openDoorDone=1 checks=16 failed=0`; MAP25 MODE=6 `openDoorDone=1 checks=22 failed=0`; MAP25 MODE=7 `openDoorDone=1 checks=5 failed=0`; MAP25 MODE=8 `openDoorDone=1 checks=28 failed=0`; MAP25 MODE=9 `openDoorDone=1 checks=51 failed=0`; MAP26 MODE=1 `map26Done=1 checks=38 failed=0`; MAP26 MODE=2 `map26Done=1 checks=66 failed=0`; MAP26 MODE=3 `map26Done=1 checks=15 failed=0`; MAP26 MODE=4 `map26Done=1 checks=1 failed=0`; MAP26 MODE=5 `map26Done=1 checks=5 failed=0`; MAP26 MODE=6 `map26Done=1 checks=17 failed=0`; PIECE MODE=1 `pieceDone=1 checks=12 failed=0`; PIECE MODE=2 `pieceDone=1 checks=22 failed=0`; PIECE MODE=3 `pieceDone=1 checks=11 failed=0`; PIECE MODE=4 `pieceDone=1 checks=17 failed=0`. MAP25 MODE=1 also `levelExited=1`. Not run: the views and load-time modes (CLASSIC 3, CLASSIC4 7 and 8, EIGHT 7 and 9, PIECE 5, MAP25 5, 11, 12, MAP26 9), which have no checks.
+
+Not played by hand with sound; the music is checked by name (the handler's `playing`, the engine's `musplaying.name`
+under -nosound is "").
