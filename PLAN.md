@@ -127,7 +127,8 @@ The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second vers
   last paragraph): build it with MAP27, where time returns, and take it off MAP26's list; asked of Vadim.
 - **B: a look pass: the usual look board for Ajar's own rooms** (J1, the alcoves behind N, SW and W, the two bays of
   Underhalls, BLUE's room, D's block; Doom's look as it comes, Ajar's rooms plain STARTAN). Plan: the next task, Vadim
-  picks from the board.
+  picks from the board. The board is made (2026-12-02: "Look: MAP26, Ajar's own rooms", at the end; `AJAR_LOOK26`,
+  three looks, four groups) and waits for Vadim's pick; the game's build is the plain level until then.
 
 ### MAP32 "Double Shift"
 
@@ -32393,3 +32394,87 @@ designed).
 **MAP26 still owes** (also in "Owed", at the top): played by hand and the fights tuned; a look pass (the usual look
 board for Ajar's own rooms: J1, the three alcoves behind N, SW and W, the two bays, BLUE's room, D's block); the level's
 secret way out (Claude's proposal: with MAP27, asked of Vadim on 2026-12-02).
+
+## Look: MAP26, Ajar's own rooms (board made 2026-12-02, not chosen yet)
+
+> The session (Claude on Fable), 2026-12-02: the look pass owed by MAP26 ("Owed", at the top), "the usual look board
+> for Ajar's own rooms"; built by a worker on Opus in the worktree `map26-look`.
+
+Doom's pieces keep id's look; the look dresses only Ajar's own rooms (`own()` in `tools/map_anydoor.py`). Nothing
+moves and no thing is added: only the walls, floors, ceilings, step faces and light of Ajar's own sectors change, and
+over J1's room's two openings (to the landing, to the corridor on to S) the face above is the room's wall laid on
+from the wall above (upper-unpegged). The recesses of frames and far sides, the red door's track (DOORTRAK) and its
+face (DOORRED2), and the waves' waiting room (never seen) are untouched in every look.
+
+Board: https://claude.ai/artifact/J4aR86asb293ZCQfmH4NxP (a copy of its folder and the four contact sheets: `~/data-rescue-2026-12-02/board26/`)
+
+**The switch** `AJAR_LOOK26`: `0` the level as it is (byte for byte); `1`, `2`, `3` that look in every group; unset
+or `mix` the table `MIX` in `tools/look26.py` (group -> look 0 to 3), **0 for every group** until Vadim picks, so the
+game's build is today's, byte for byte. Each sector of Ajar's own carries a note `d_look` (its place; never written
+to the map); `look26.dress()` runs at the end of `own()` and applies the look module's spec per place. The looks are
+data, one module each (`tools/gfx_look26_<n>.py`: `PLACES`, place -> wall, floor, ceil, side (step face), light,
+color, bottom (the row of a wall taller than its room that stands at the floor)). The build prints "MAP26's look: ..."
+after the counts; the Doom names of a look are checked against doom2.wad (`look25.iwad_names`).
+
+**The groups** (the board's rows) and their places:
+- `j1`: `j1_door` (the red door's sector), `j1_corridor` (from the red door, at -24), `j1_step` (two steps),
+  `j1_landing` (the top of the steps), `j1_room` (192 high), `j1_s` (the corridor on to the hub's S).
+- `alcoves`: `n`, `sw`, `w` (the sectors behind the hub's N, SW and W doors).
+- `blue`: BLUE's room.
+- `far`: `bay_green` (A's closet bay, GREEN's far side), `bay_violet` (the blue armour bay, VIOLET's far side),
+  `d_step`, `d_top` (D's block: the stair's first step and its top, the brass frame in its north wall; its ceiling
+  stays the sky).
+
+**The three looks, as built** (the names, written down from the pieces with `classic.Piece`):
+1. **Seamless** (Doom all through, the IWAD's names): each room in the textures of the id room it touches. J1's
+   corridor and steps are Underhalls' entry hall (sector 11): STONE4 walls, FLAT5_4 ceiling, the corridor's floor
+   FWATER1 (the hall's water runs on under the red door), the steps FLAT5_4 (the hall's dry sectors 10, 12), their
+   faces STEP4, light 128. The change falls at the top of the steps: the landing's face STEP6 (Tricks and Traps' step
+   at line 67), the landing and the room the hub's BROWNGRN over FLOOR5_2 / FLOOR4_1 (sector 27, what id had behind
+   S), light 144; the corridor on to S PIPE2 / FLOOR5_2 / FLOOR4_1 (27's), light 128. Alcoves as id's alcove in front
+   of each: N BROWN1 / FLAT14 / CEIL4_3 (77), SW SUPPORT3 / FLOOR0_3 / CEIL4_3 (44), W STONE2 / FLAT14 / CEIL4_3 (39),
+   light 144. BLUE's room the hub's own: BROWNGRN / FLAT14 / CEIL4_3, light 144, no tint. Far: as now (STONE4 /
+   FLAT5_4, BIGBRIK1 / CRATOP2 / FLAT5_5, BRICK4 / STEP1 / RROCK19, RROCK20).
+2. **As MAP25** (MAP25's chosen Doom look, `gfx_look25_1.py`, Entryway's palette): J1's corridor, steps, landing and
+   the corridor on to S as its spine (TEKGREN2 / FLOOR3_3 / CEIL3_3, steps STEP2), J1's room as its hall (BRONZE1 /
+   FLOOR0_1 / FLOOR4_1), light 176; the alcoves as its small rooms: N the lodge (BRONZE2 / FLOOR0_1 / FLOOR4_1), SW
+   W1 (PIPE4 / FLOOR0_1 / FLOOR4_1), W E1 (TEKGREN1 / FLOOR3_3 / CEIL3_3); BLUE's room as its end (the spine's
+   TEKGREN2 / FLOOR3_3 under the spine's lamp GRNLITE1, light 192); far as its ways: the closet bay W3 (ASHWALL3 /
+   RROCK09 / CEIL3_1, 144), the armour bay the duct (BROWN96 / RROCK09 / CEIL5_1, 128), D's block the north stair
+   (BROWNHUG / RROCK09, steps STEP2, under the sky).
+3. **What Came Through** (the Institute forty years on, MAP25's NOW, ajar.pk3's names): J1's corridor, steps, landing
+   and the corridor on to S MAP25's corridor (AJICO3 / AJIFC3 / AJIKC3, step faces AJISR3), light 120, 120, 128,
+   112; J1's room a laboratory (AJILA3 / AJIFA3 / AJIKA3), 136; alcoves N the lobby (AJILB3 / AJIFL3 / AJIKL3) 112,
+   SW the archive (AJIAR3 / AJIFR3 / AJIKA3) 128, W a laboratory 128; BLUE's room MAP25's brass frame room NOW, the
+   night room (AJXW2 / AJXG2 / AJXC2: 320 by 256 and 160 high as BLUE's room is; no rug: that would be a sector),
+   150; the closet bay the pump room (AJIPU3 / AJIFP3 / AJIKP3) 112, the armour bay the archive 120, D's block the
+   court NOW (AJ5CW3 / AJ5CF3, steps AJISR3, the sky) 160. MAP11's walls (256 high, the pump room's 192) are laid by
+   world position and hung so that their row 192 stands at the floor in every room (`bottom`: as MAP25's 192 high
+   rooms show them, the dado at one height down the steps too). No picture (none needed a line of its own cheaply).
+
+**The tour** `MAP=MAP26 MODE=10 EXTRA=-nomonsters` (`src/zscript/map26.zs` `Tour26`, `tools/smoke_MAP26_10.cfg`): 15
+views, the same for every look, two shots each: 0 the red door shut from Underhalls' hall, 1 open (the corridor up
+the steps), 2 from the top of the steps back to the door, 3 J1's room from the south, 4 from the north back to the
+steps, 5 the corridor on to S, 6 N opened (RED), 7 SW opened (the armour), 8 W opened with the red card (YELLOW), 9
+BLUE's room's far side, 10 its supplies, 11 A's closet bay (GREEN's far side), 12 the blue armour bay (VIOLET's), 13
+D's block's stair, 14 the brass frame at its top. `tools/board26_shots.sh <n> <pk3> <classic pk3> <abs folder>`
+shoots a look into `<folder>/<n>/view_NN.jpg` and `<folder>/sheets/`; `tools/board26_page.sh <folder>` puts
+`design/map26-board.html` there as `index.html`.
+
+**Checks** (quick builds; the looks' classic packages made by `tools/classic.py` alone, the ajar package's maps do not
+depend on `AJAR_LOOK26`):
+- `AJAR_LOOK26=0` and unset: `ajar-classic.pk3` every entry byte for byte the branch's starting commit's (649effd);
+  `ajar.pk3` (one quick build of the branch, the switch unset) every entry byte for byte the starting commit's but
+  `zscript/map26.zs` (the tour): 4759 entries; `AJAR_LOOK26` reaches `tools/classic.py` alone.
+- Looks 1, 2, 3: only MAP26 differs, and in it no vertex, thing or sector height: only flats, light, tint, the
+  sides' textures and offsets and `dontpegtop` on J1's room's two openings.
+- `MAP=MAP26 MODE=1 TIMEOUT=600` on looks 1, 2, 3: `map26Done=1 checks=52 failed=0`, `levelExited=1`, each.
+- `classic.py mapcheck|thingcheck|itemcheck MAP26` with `AJAR_LOOK26=1, 2, 3`: output identical to look 0's (22,
+  19 and 0 problems, all id's and known).
+- Every view of every look looked at on contact sheets: no missing texture, no hall of mirrors; the red door reads as
+  a red key door in every look (its face and track untouched).
+
+**Known and left**: Doom's 128 high walls repeat up J1's room (192) and D's block (to the sky); Seamless keeps the
+hub's BROWNGRN there as id does in the hub. Seamless's far row is the same as "as now" (those places already wear
+their neighbours'). Look 3's lab room is the brightest-looking for its white tiles even at 136. BLUE's room loses
+its rug and its pale blue tint in every look. Not played by hand; the full build with the solver not run.
