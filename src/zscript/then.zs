@@ -102,6 +102,16 @@
 // A long cause may follow a frame instead of a lever (AjarThenFrameCause, 20208): its setting is what hangs in that
 // frame at its time.
 //
+// After (the after lab AFTER: tools/map_after.py, aftertest.zs; PLAN.md, "The after lab"). With args[4] 1 the
+// AjarThen thing names a time LATER than NOW, AFTER (T_AFTER, 3), at NOW minus the shift: a point more than half
+// the shift before NOW is AFTER (TimeOf; At and FrameAt put it at -1 x the shift, Shift). A frame or far side
+// AFTER has the line id of NOW's + 3 x THEN_ID, and a colour door hung AFTER opens on its far side AFTER (FarAt,
+// FarCopy, as BEFORE's). The clocked doors do not reach AFTER (ClockReaches). AFTER has no company: a monster
+// AFTER leaves no corpse at another time and has no stand-in (Company, WorldThingDied, WorldThingRevived), and no
+// colour door hung AFTER leaves an old door (OldHang). A cause's sectors AFTER (a fire door's tag: the cover of
+// MAP25's brass frame AFTER) are put at their setting at once (SetCause). The music AFTER is NOW's. The automap
+// draws AFTER alone as any other time. Without args[4] 1 nothing here is AFTER and every map is as before.
+//
 // One time on the automap (PLAN.md, "One time on the automap", 2026-11-30): the copies lie side by side on the
 // map and would give the trick away, so the automap draws only the time the player stands in. At its first tic the
 // handler gives each line its time (TimeOf its two ends) and each sector its time (TimeOf the ends of all its
@@ -126,24 +136,33 @@ class AjarThen : Actor
 	const T_NOW = 0;          // the times (T_: a ZScript name is not told from Now by its case)
 	const T_THEN = 1;
 	const T_BEFORE = 2;       // the third time (the three times lab): ten years before THEN, at twice the shift
+	const T_AFTER = 3;        // a time later than NOW (the after lab): at NOW minus the shift (args[4] 1)
 
 	Vector2 Off() { return (args[0], args[1]); }
 	// a door left hanging is an old door at every later time (args[3] 1: ajarthen.Times(old=True))
 	bool OldDoors() { return args[3] == 1; }
 	// 2, or 3 with args[2] 3 (ajarthen.Times(before=True))
 	int Times() { return args[2] >= 3 ? 3 : 2; }
-	// which time p is at: NOW 0, THEN 1 (past half the shift), BEFORE 2 (past one and a half, three times only)
+	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True))
+	bool HasAfter() { return args[4] == 1; }
+	// does the map have time t? (NOW, THEN, BEFORE with three, AFTER with args[4] 1)
+	bool Has(int t) { return (t >= T_NOW && t < Times()) || (t == T_AFTER && HasAfter()); }
+	// where time t lies, in shifts from NOW (AFTER -1)
+	static int Shift(int t) { return t == T_AFTER ? -1 : t; }
+	// which time p is at: NOW 0, THEN 1 (past half the shift), BEFORE 2 (past one and a half, three times only),
+	// AFTER 3 (more than half the shift before NOW, with args[4] 1)
 	int TimeOf(Vector2 p)
 	{
 		Vector2 o = Off();
 		double l2 = o dot o;
 		if (l2 <= 0) return T_NOW;
 		double t = ((p - pos.xy) dot o) / l2;
+		if (t < -0.5 && HasAfter()) return T_AFTER;
 		return Times() == 3 && t > 1.5 ? T_BEFORE : t > 0.5 ? T_THEN : T_NOW;
 	}
 	bool InThen(Vector2 p) { return TimeOf(p) == T_THEN; }
 	// the same spot at time t
-	Vector2 At(Vector2 p, int t) { return p + Off() * (t - TimeOf(p)); }
+	Vector2 At(Vector2 p, int t) { return p + Off() * (Shift(t) - Shift(TimeOf(p))); }
 	// the same spot at the other time (NOW and THEN)
 	Vector2 Other(Vector2 p) { return InThen(p) ? p - Off() : p + Off(); }
 	// the same spot NOW
@@ -658,6 +677,9 @@ class AjarThenHandler : EventHandler
 			if (s.GetUDMFInt('user_ceils')) secCSpeed[i] = max(abs(UserC(s, n) - CeilZ(s)) / MOVE_TICS, 0.25);
 			// user_snapnow: NOW does not travel, it is so at once (THEN's are the machine, and move)
 			if (c.user_snapnow && (!when || when.TimeOf(s.centerspot) == AjarThen.T_NOW)) SnapSector(i, c);
+			// AFTER (the after lab): a cause's sectors there are at once where the setting puts them (nobody is AFTER
+			// while a cause is set: it is set THEN)
+			else if (when && when.TimeOf(s.centerspot) == AjarThen.T_AFTER) SnapSector(i, c);
 		}
 		ShowThen(c);
 		if (c.user_snapnow && !quiet) Shimmer(c);
@@ -920,6 +942,7 @@ class AjarThenHandler : EventHandler
 		{
 			if (!a.bIsMonster || a.health <= 0) continue;
 			int t = when.TimeOf(a.pos.xy);
+			if (t == AjarThen.T_AFTER) continue;           // AFTER has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)
 				if (!Joined(u, t) && !StandsIn(a, u) && !Returns(a, u)) OldCorpse(a, a, u);
 		}
@@ -962,6 +985,7 @@ class AjarThenHandler : EventHandler
 		let a = e.thing;
 		if (!ready || !when || !a || !a.bIsMonster) return;
 		int t = when.TimeOf(a.pos.xy);
+		if (t == AjarThen.T_AFTER) return;              // (AFTER: no corpse at another time)
 		for (int u = AjarThen.T_NOW; u < t; u++) DiedAt(a, u);
 	}
 
@@ -994,7 +1018,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingRevived(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW) return;
+		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER) return;
 		int t = when.TimeOf(a.pos.xy);
 		revived++;
 		for (int i = 0; i < corpses.Size(); i++)
@@ -1014,6 +1038,7 @@ class AjarThenHandler : EventHandler
 	{
 		if (AjarClassic.Get()) return;         // a joined level (the Doom piece lab): AjarClassic plays by place and time (classic.zs)
 		int th = musicOff ? AjarThen.T_NOW : when.TimeOf(mo.pos.xy);
+		if (th == AjarThen.T_AFTER) th = AjarThen.T_NOW;       // AFTER plays NOW's
 		if (th == musicThen) return;
 		musicThen = th;
 		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th ? ThenMusic() : nowMusic);
@@ -1057,7 +1082,7 @@ extend class AjarHandler
 	static bool Placed(AjarDoor d) { return d && d.args[1] >= 1 && d.args[1] <= 6 && !d.IsPair(); }
 
 	// Where the colour door d opens hung in frame f: its far side at f's time. Its own line id (ownFar) is
-	// the copy NOW, + THEN_ID the copy THEN, + 2 x THEN_ID the copy BEFORE. A map with one time, any other
+	// the copy NOW, + THEN_ID the copy THEN, + 2 x THEN_ID the copy BEFORE, + 3 x THEN_ID AFTER. A map with one time, any other
 	// door, or a far side built in one copy only (Copy.far, against the rule): args[0] as it is.
 	int FarAt(AjarDoor d, AjarFrame f)
 	{
@@ -1072,7 +1097,7 @@ extend class AjarHandler
 	// The copy THEN of a colour door's far side, or 0 (a map with one time; none built).
 	int ThenFar(AjarDoor d) { return FarCopy(d, AjarThen.T_THEN); }
 
-	// The copy at time t (THEN, BEFORE) of a colour door's far side, or 0 (none built at that time).
+	// The copy at time t (THEN, BEFORE, AFTER) of a colour door's far side, or 0 (none built at that time).
 	int FarCopy(AjarDoor d, int t)
 	{
 		let w = AjarThen.Find();
@@ -1086,7 +1111,7 @@ extend class AjarHandler
 	AjarFrame TwinFrame(AjarFrame f)
 	{
 		let w = AjarThen.Find();
-		if (!w || !f || w.TimeOf(f.pos.xy) == AjarThen.T_BEFORE) return null;
+		if (!w || !f || w.TimeOf(f.pos.xy) == AjarThen.T_BEFORE || w.TimeOf(f.pos.xy) == AjarThen.T_AFTER) return null;
 		return FrameAt(f, AjarThen.T_THEN - w.TimeOf(f.pos.xy));
 	}
 
@@ -1186,6 +1211,7 @@ extend class AjarHandler
 		let w = AjarThen.Find();
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return;
 		int t = w.TimeOf(f.pos.xy);
+		if (t == AjarThen.T_AFTER) return;             // (no time is later than AFTER)
 		for (int u = AjarThen.T_NOW; u < t; u++)
 		{
 			AjarFrame g = FrameAt(f, u);
@@ -1261,6 +1287,7 @@ extend class AjarHandler
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return null;
 		AjarDoor gone = f.door;
 		int t = w.TimeOf(f.pos.xy);
+		if (t == AjarThen.T_AFTER) return null;
 		for (int u = AjarThen.T_NOW; u < t; u++)
 		{
 			AjarFrame g = FrameAt(f, u);
