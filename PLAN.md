@@ -127,7 +127,8 @@ The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second vers
   last paragraph): build it with MAP27, where time returns, and take it off MAP26's list; asked of Vadim.
 - **B: a look pass: the usual look board for Ajar's own rooms** (J1, the alcoves behind N, SW and W, the two bays of
   Underhalls, BLUE's room, D's block; Doom's look as it comes, Ajar's rooms plain STARTAN). Plan: the next task, Vadim
-  picks from the board.
+  picks from the board. The board is made (2026-12-02: "Look: MAP26, Ajar's own rooms", at the end; `AJAR_LOOK26`,
+  three looks, four groups) and waits for Vadim's pick; the game's build is the plain level until then.
 
 ### MAP32 "Double Shift"
 
