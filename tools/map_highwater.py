@@ -2126,7 +2126,8 @@ def bath_checks():
     if frames != want or mouths != [ajarmap.SECRET_MOUTH] * 2:
         problems.append(f"the secret night room's frames are not two plain pair homes naming each other ({frames}) or "
                         f"its mouths not {ajarmap.SECRET_MOUTH} ({mouths})")
-    # two secret sectors (since 2026-12-02): the copy's passage and the dock's alcove, not touching
+    # three secret sectors (since 2026-12-02): the copy's passage, the dock's alcove and the cell under the deep end,
+    # no two touching
     secrets = sum(1 for mm in (m, SB_SRC) for sec in mm.sectors if sec["special"] == 1024)
     boxes = []
     for mm, place in ((SB_SRC, lambda p: (_copy_x(p[0]), p[1] + SB_SHIFT[1])), (m, lambda p: p)):
@@ -2138,9 +2139,10 @@ def bath_checks():
     touching = [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]
                 if a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]]
     alcove = [b for b in boxes if b == ALCOVE]
-    if secrets != 2 or touching or not alcove:
-        problems.append(f"{secrets} secret sectors in the level (the copy's passage and the dock's alcove are the two), "
-                        f"touching {touching}, the alcove's {alcove}")
+    cell = [b for b in boxes if b == LCELL]
+    if secrets != 3 or touching or not alcove or not cell:
+        problems.append(f"{secrets} secret sectors in the level (the copy's passage, the dock's alcove and the cell are "
+                        f"the three), touching {touching}, the alcove's {alcove}, the cell's {cell}")
     still = {MAPSPOT, W.BASIN_T, ajarmap.FRAME_T}
     for t in m.things:
         if inside((t["x"], t["y"])) and t["type"] not in still:
@@ -2164,7 +2166,7 @@ def bath_checks():
             f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped); no line "
             f"with Exit_Secret; the secret night room's frames {SECRET_W} and {SECRET_E} plain pair homes naming each "
             f"other, its mouths {ajarmap.SECRET_MOUTH}; {secrets} secret sectors (the copy's passage, the dock's "
-            f"alcove), not touching")
+            f"alcove, the cell under the deep end), no two touching")
     return line, problems
 
 
@@ -2251,6 +2253,245 @@ def lodger_checks():
     return line, problems
 
 
+# --- the cell under the deep end (PLAN.md, "MAP20 "High Water": the second version, as decided", 3) ----------------
+# The copy's water is the room's (a FOLLOW basin), so the cell's door is held while the swimming bath stands HOLD or
+# more over the pit's floor. Its tenants (Doom's, deaf and asleep, facing the door) and its finds; a door of the Pair
+# hung in a frame is a way through it to its twin's frame, as everywhere (the measure's ways are those of carrying).
+CELL_SWIM_FROM, CELL_SWIM_TO = (-736, 40, SB_PIT), (-816, 352, PANE_SILL - REACH)    # 141's front, the opening
+CELL_TENANTS = [(KNIGHT, 2), (REVENANT, 1), (IMP, 3)]  # skill 3 (thinned on 1 and 2 as placed monsters are)
+CELL_NIGHT = [(KNIGHT, 1), (IMP, 1)]                    # ... and these more on 4 ("Night shift")
+CELL_FINDS = [(83, -808, -2144), (17, -872, -2336), (17, -760, -2336)]     # a megasphere, two cell packs
+CELL_NUM = {}           # the numbers map20.zs's MODE=11 reads (MapSpot 3152)
+# the race (PLAN.md, "The race: a second answer, accepted"): (the twin's frame, the third door, its frame), as accepted
+CELL_RACES = [(102, "BLUE", 101), (107, "GREEN", 109), (109, "GREEN", 107), (112, "BLUE", 113), (112, "GREEN", 113),
+              (131, "GREEN", 135), (133, "BLUE", 131), (133, "BLUE", 135), (135, "GREEN", 131), (151, "GREEN", 152),
+              (152, "GREEN", 151)]
+
+
+def _cell_run(levels, links, seconds=60):
+    """The bath with these links from these levels: (its trace a tic, the levels at the end)."""
+    f = Flow(levels)
+    f.links = list(links)
+    trace = []
+    for _ in range(seconds * TIC):
+        f.tic()
+        trace.append(f.w[TSB])
+    return trace, f.w
+
+
+def _first(trace, ok):
+    """Seconds until ok(level) first holds (None: never)."""
+    for i, v in enumerate(trace):
+        if ok(v):
+            return (i + 1) / TIC
+    return None
+
+
+def _settled(trace):
+    rest = trace[-1]
+    for i in range(len(trace) - 1, -1, -1):
+        if abs(trace[i] - rest) > 1:
+            return (i + 1) / TIC
+    return 0.0
+
+
+def cell_facts():
+    lines, problems = [], []
+    sill, f141, f142 = SB_PIT, FRAMES[141], FRAMES[142]
+    held = lambda w: w - sill >= HOLD
+    free = lambda w: not held(w)
+    word = lambda w: "held" if held(w) else "free"
+    top = _maxlevels()
+    full = REST["BLUE in 142"]
+    full = 0.0 if abs(full) < 0.05 else full
+    leaf141 = (TSB, f141["sill"], TNS, SBRASS[SECRET_W]["sill"])       # a leaf in 141, its twin in a secret frame
+    leaf142 = (TSB, f142["sill"], TNS, SBRASS[SECRET_W]["sill"])
+    blue142 = (TSB, f142["sill"], FARS[BLUE]["basin"], FARS[BLUE]["sill"])
+    green141 = (TSB, f141["sill"], FARS[GREEN]["basin"], FARS[GREEN]["sill"])
+    # 17. the door against every level the bath rests at in the measure
+    rests = {"as found": Flow().w[TSB], "BLUE in 142 (or taken down again)": full, "BLUE in 141": REST["BLUE in 141"]}
+    ans, _ = _cell_run({TSB: full}, [leaf141])
+    a142, _ = _cell_run({TSB: full}, [leaf142])
+    both, _ = _cell_run({TSB: full}, [leaf141, blue142])
+    again, _ = _cell_run({TSB: ans[-1]}, [leaf141, blue142])
+    green, _ = _cell_run({TSB: full}, [green141])
+    night = (TSB, f141["sill"], TN, BRASS[BRASS_S]["sill"])
+    plain, _ = _cell_run({TSB: full}, [night])
+    rests.update({"the answer": ans[-1], "a leaf in 142": a142[-1], "BLUE in 142 with the leaves": both[-1],
+                  "GREEN in 141": green[-1], "a leaf in the night room": plain[-1]})
+    # (water.zs: held while the water at the sill, max(w - sill, 0), is HOLD or more on either side; the cell's dry)
+    bad = [k for k, v in rests.items() if held(v) != (max(v - sill, 0) >= HOLD)]
+    if bad or not free(sill) or not held(sill + HOLD) or not free(ans[-1]):
+        problems.append(f"the cell's door: held otherwise than at {HOLD} over its sill: {bad}")
+    lines.append(f"  17. the cell under the deep end (the left-handed bath only: its pit's south wall at the floor, x "
+                 f"{CELL_MOUTH[0][0]}..{CELL_MOUTH[1][0]}, east of its recess of 141; the room has plain tile there): a "
+                 f"pressure door (tag {PD_CELL}, lamps {LAMP0 + PD_CELL - 40}), its sill {sill}, the copy's water on one "
+                 f"side (a FOLLOW basin: the bath's level) and the cell's dry floor on the other; held while the water "
+                 f"stands {HOLD} or more over its sill, the bath at {sill + HOLD} or over. At every level the measure "
+                 f"rests the bath at: " + ", ".join(f"{k} {v:.1f} {word(v)}" for v, k in sorted(
+                     ((v, k) for k, v in rests.items()), reverse=True)) + f"; held at every level of {sill + HOLD} "
+                 f"or over and free under it, as at {sill} (dry): " + ("yes" if not bad and free(sill) and held(sill + HOLD) else "no"))
+    # 18. the answer
+    t_free, t_rest = _first(ans, free), _settled(ans)
+    if t_free is None or abs(ans[-1] - sill) > 0.5:
+        problems.append(f"the answer does not free the cell's door: the bath rests at {ans[-1]:.1f}")
+    if REACHED["BLUE in 142"] is None or full < PANE_SILL - REACH:
+        problems.append("the answer: BLUE in 142 does not bring the bath to the opening")
+    lines.append(f"  18. the answer: BLUE in 142 brings the bath to {full:.1f} (10.); taken down again the water stays; "
+                 f"a leaf hung in 141 under the water ({full - f141['sill']:.0f} deep at its sill) is shut, alone; its "
+                 f"twin swum through the fourth pane into the copy (the bath at {full:.0f}, the sill {PANE_SILL}), "
+                 f"through its door and passage, hung in a secret brass frame ({SECRET_W} or {SECRET_E}): the bath runs "
+                 f"out down the grate, the copy with it, under {sill + HOLD} (the door free) {t_free or 0:.1f} s after "
+                 f"the hanging and at {ans[-1]:.1f} (within 1) after {t_rest:.1f} s; back through the passage and down "
+                 f"the copy's steps into its dry pit: USE, the door opens. MODE=11 walks and swims it")
+    # 19. what is not the answer
+    t24 = {k: _first(tr, lambda v: v < PANE_SILL - REACH) for k, tr in (("green", green), ("plain", plain))}
+    p0, p1 = CELL_SWIM_FROM, CELL_SWIM_TO
+    swim = math.dist(p0, p1) / SWIM / TIC
+    if held(a142[-1]) is False or held(both[-1]) is False or t24["green"] is None or t24["green"] >= swim \
+            or t24["plain"] is None or t24["plain"] >= swim:
+        problems.append("a 'not answer' of the cell's opens its door or lets the player into the copy: "
+                        f"{a142[-1]:.1f} {both[-1]:.1f} {t24} (the swim {swim:.2f} s)")
+    ways = CARRY + BEHIND_SLUICE + BEHIND_GATE + SECRET_WAYS
+    worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
+    from_night = "copy" in _reach_in("night", ways, {**worst, TSB: plain[-1]})
+    if from_night:
+        problems.append("from the night room the copy is reached with the bath dry")
+    lines.append(f"  19. not the answer: a leaf in 142 (not 141), its twin in a secret frame: the bath rests at "
+                 f"{a142[-1]:.1f} (142's sill), {a142[-1] - sill:.0f} over the door's sill: {word(a142[-1])}; BLUE "
+                 f"left in 142 while the leaves hang (141, a secret frame): the bath held at {both[-1]:.1f}: "
+                 f"{word(both[-1])}; GREEN in 141 (hung from the room's pit, under the water): the bath at "
+                 f"{green[-1]:.1f}, the door {word(green[-1])}, but under {PANE_SILL - REACH} {t24['green']:.2f} s after "
+                 f"the hanging, and the swim from 141's front to the opening ({math.dist(p0, p1):.0f} at {SWIM} a tic) "
+                 f"takes {swim:.2f} s: nobody gets into the copy; a leaf in the plain night room ({BRASS_S} or "
+                 f"{BRASS_N}), its twin in 141: the bath at {plain[-1]:.1f}, the door {word(plain[-1])}, but the "
+                 f"player is not in the copy (hung there last, from the night room the copy is "
+                 f"{'reached' if from_night else 'not reached'} with the bath dry; its twin hung in 141 last, under "
+                 f"{PANE_SILL - REACH} {t24['plain']:.2f} s after, as GREEN in 141)")
+    # 19 (cont.): a later draining, from outside: the twin in any other frame, BLUE, GREEN or nothing in another frame
+    # of that frame's basin (or in 142), every basin at its highest and the bath full, the leaf hung in 141 last: does
+    # the bath stay at -24 or over for the swim and then fall to -144 or under by itself?
+    # "The race", a second answer (PLAN.md, "MAP20: the cell under the deep end", "The race: a second answer, accepted";
+    # decided 2026-12-02 by the session on Fable): the twin hung where a third door drains its basin, the leaf hung in 141
+    # last and the swim made before the bath falls under -24; the copy is left by its steps at any level, so nothing is
+    # lost by it. The build fails only if the list changes (a change to the level that opens or shuts one is noticed).
+    tried, races = 0, []
+    start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
+    start[TSB] = full
+    outside = {**{n: f for n, f in FRAMES.items() if n not in (141, 142)}, **BRASS}
+    for x, fx in sorted(outside.items()):
+        ys = [n for n, f in list(FRAMES.items()) + list(BRASS.items()) if n != x and (f["basin"] == fx["basin"] or n == 142)]
+        for other in [None] + [(d, y) for d in (BLUE, GREEN) for y in ys]:
+            links = [(TSB, f141["sill"], fx["basin"], fx["sill"])]
+            if other:
+                g, fy = FARS[other[0]], _frame(other[1])
+                links.append((fy["basin"], fy["sill"], g["basin"], g["sill"]))
+            tr, _ = _cell_run(start, links, seconds=90)
+            tried += 1
+            window = _first(tr, lambda v: v < PANE_SILL - REACH)
+            window = 90.0 if window is None else window
+            freed = _first(tr, free)
+            if freed is not None and window >= swim:
+                races.append((x, None if not other else ("BLUE" if other[0] == BLUE else "GREEN"),
+                              other[1] if other else None, window, freed))
+    found = sorted((x, d, y) for x, d, y, _, _ in races)
+    if found != sorted(CELL_RACES):
+        problems.append(f"the race (a second answer to the cell, accepted as 11): now {found}, not {sorted(CELL_RACES)}")
+    CELL_NUM["races"] = races
+    lines.append(f"      also answers, by a race (accepted 2026-12-02: PLAN.md, \"The race\"): the twin hung where a third "
+                 f"door drains its basin, the leaf hung in 141 last (every basin at its highest and the bath at {full:.0f}; "
+                 f"{tried} hangings looked at, the twin in each of {len(outside)} other frames with BLUE, GREEN or nothing "
+                 f"in another frame of its basin or in 142, 90 s each), the bath stays at {PANE_SILL - REACH} or over for "
+                 f"longer than the swim ({swim:.2f} s) and frees the door later by itself: {len(races)}, "
+                 + ", ".join(f"the twin in {x}" + (f" and {d} in {y}" if d else "") + f" (at -24 or over {w:.1f} s, "
+                             f"free after {fr:.1f} s)" for x, d, y, w, fr in races)
+                 + f"; the list as accepted: " + ("yes" if found == sorted(CELL_RACES) else "no"))
+    CELL_NUM.update(free=round(t_free * TIC), rest=round(t_rest * TIC), both=round(both[-1] * 100),
+                    again=round((_first(again, held) or 0) * TIC))
+    # 20. nothing is lost, and the tenants
+    inside = []
+    for links in ([leaf141, (FARS[BLUE]["basin"], FARS[BLUE]["sill"], TNS, 0)],      # BLUE in the other secret frame
+                  [leaf141, (TNS, 0, FARS[GREEN]["basin"], FARS[GREEN]["sill"])],    # GREEN there
+                  []):                                                                 # the twin taken down again
+        tr, _ = _cell_run({TSB: ans[-1]}, links, seconds=60)
+        inside.append(max(tr))
+    if max(inside) >= sill + HOLD:
+        problems.append(f"from inside the copy the bath is raised: {inside}")
+    lines.append(f"  20. nothing is lost at the cell: the copy is left by its steps at any level (13.), so is the cell, "
+                 f"by its door, while the water at its sill is under {HOLD}; the door shuts itself only when the water "
+                 f"comes (never on anyone: it waits), and water comes to the bath only by a door hung in 141 or 142 or "
+                 f"a leaf there linked to a fuller basin, from outside the cell (no thief in the level, and no lodger uses "
+                 f"141 or 142): from the answer's rest, from inside the copy, its passage and the secret night room, BLUE "
+                 f"in the other secret frame, GREEN there, or the twin taken down again leave the bath at "
+                 f"{max(inside):.1f} at the most for 60 s: nobody is in the cell when it shuts; again, BLUE hung in 142 "
+                 f"with the leaves still in 141 and the secret frame brings it to {sill + HOLD} {CELL_NUM['again'] / TIC:.1f}"
+                 f" s after and the door shuts. Once the leaf hangs in 141 and its twin in a secret frame, the room's "
+                 f"pit and the secret night room are one place through the Pair at any level: the copy is then come into "
+                 f"on foot, dry, but only after the swim that put the twin there")
+    return lines, problems
+
+
+def cell_checks():
+    """The cell under the deep end: nothing stands in the bath or its copy but in the cell (its tenants and finds) and the
+    door's own thing; the cell is shut at load (its door's ceiling at its floor) and no line a monster or a sound passes
+    leads out of it but the shut door's; the tenants in it, deaf, facing the door, clear of its walls and its front."""
+    problems = []
+    x1, y1, x2, y2 = SB_MARKER_BOX
+    cx1, cy1, cx2, cy2 = LCELL
+    in_cell = lambda t: cx1 < t["x"] < cx2 and cy1 < t["y"] < cy2
+    still = {MAPSPOT, W.BASIN_T, ajarmap.FRAME_T, lefthand.LEFTHANDED_T}
+    for t in m.things:
+        if x1 <= t["x"] <= x2 and y1 <= t["y"] <= y2 and not in_cell(t) and t["type"] not in still \
+                and not (t["type"] == W.PDOOR_T and t["args"][0] == PD_CELL):
+            problems.append(f"the left-handed bath: thing {t['type']} at ({t['x']}, {t['y']}): only the cell's may stand in it")
+    verts, lds, sds, secs, _ = m.parts()
+    door = [i for i, s in enumerate(m.sectors) if s["id"] == PD_CELL]
+    lamps = [i for i, s in enumerate(m.sectors) if s["id"] == LAMP0 + PD_CELL - 40]
+    inner = {LCELL_SECTOR} | {i for i in lamps if m.sectors[i].get("raw", {}).get("moreids") is None}
+    if len(door) != 1 or len(lamps) != 2 or len(inner) != 2:
+        problems.append(f"the cell's door: sectors {door}, lamps {lamps}")
+    door = door[0] if door else -1
+    shut = door >= 0 and secs[door]["heightceiling"] == secs[door]["heightfloor"]
+    leaks = []
+    for ld in lds:
+        a = sds[ld["sidefront"]]["sector"]
+        b = sds[ld["sideback"]]["sector"] if "sideback" in ld else None
+        if b is None or (a in inner) == (b in inner):
+            continue
+        other = b if a in inner else a
+        if other != door:
+            leaks.append((verts[ld["v1"]], verts[ld["v2"]]))
+        elif ld.get("special") not in (None, 11) or not ld.get("playeruse"):
+            leaks.append((verts[ld["v1"]], verts[ld["v2"]], ld.get("special")))
+    joins = [j for j in m.joins if any(x1 <= p[0] <= x2 and p[1] <= SB_SHIFT[1] for p in j)]
+    if not shut or leaks or joins != [CELL_MOUTH]:
+        problems.append(f"the cell is not shut at load ({shut}) or a way leads out of it but its door: {leaks}, joins {joins}")
+    skills = m._skills()
+    tenants = [(t, s) for t, s in zip(m.things, skills) if t["type"] in MONSTERS and in_cell(t)]
+    for t, s in tenants:
+        if not t.get("ambush") or t["angle"] != 90:
+            problems.append(f"a tenant of the cell at ({t['x']}, {t['y']}) is not deaf or does not face the door")
+        r = R.get(t["type"], 20)
+        if not (cx1 + r + 16 <= t["x"] <= cx2 - r - 16 and cy1 + r + 16 <= t["y"] <= cy2 - r - 16):
+            problems.append(f"a tenant of the cell at ({t['x']}, {t['y']}) is not clear of its walls")
+    on3 = sorted(t["type"] for t, s in tenants if s <= 3)
+    want = sorted(k for k, n in CELL_TENANTS for _ in range(n))
+    if on3 != want:
+        problems.append(f"the cell's tenants on skill 3: {on3}, not {want}")
+    count = lambda lv: len([1 for t, s in tenants if s <= lv])
+    names = {KNIGHT: "hell knight", REVENANT: "revenant", IMP: "imp"}
+    line = (f"      the cell (x {cx1}..{cx2}, y {cy1}..{cy2}, {cx2 - cx1} by {cy2 - cy1}, floor {SB_PIT}, one sector, special 1024: the "
+            f"level's third secret) is shut at load (its door's ceiling at its floor) and no line leads out of it "
+            f"but the shut door's: {'yes' if shut and not leaks else 'no'}; nothing stands in the bath or its copy but "
+            f"in the cell: {'yes' if not any('only the cell' in p for p in problems) else 'no'}; the copy's marker's "
+            f"box {SB_COPY_BOX} grown to {SB_MARKER_BOX} to hold it (its tenants and finds are left-handed), the cell's "
+            f"lines off the automap until the player stands in it (a marker of its own); its tenants, deaf, asleep and "
+            f"facing the door, {count(1)} on skill 1, {count(2)} on 2, {count(3)} on 3, {count(4)} on 4: "
+            + "; ".join(f"{names[t['type']]} ({t['x']}, {t['y']}){'' if s <= 3 else ' (4)'}" for t, s in tenants)
+            + "; its finds: a megasphere and two cell packs: " + ("yes" if not problems else "no"))
+    return line, problems
+
+
 I1.m, CD.m = _theirs, _cd                   # MAP11's and MAP18's helpers draw on their own maps again
 MEASURE, PROBLEMS = measure()
 
@@ -2285,6 +2526,34 @@ def finish_look():
     PROBLEMS.extend("the look: " + s for s in LOOK_PROBLEMS)
 
 
+# =================================================================================================
+# THE CELL UNDER THE DEEP END (PLAN.md, "MAP20 "High Water": the second version, as decided", 3; "MAP20: the cell
+# under the deep end"): in the left-handed bath only, in its pit's south wall at the pit's floor, beside its empty
+# recess of 141 on the side where the wall is plain and the ground behind it free: the room's piece of wall between
+# 141 and the panes' corner (x -832..-768), reflected (x -896..-832 in the copy, east of the copy's recess). There a
+# pressure door of the level's own kind (water.zs, AjarPressureDoor: by USE only while the water at its sill is under
+# 16; it shuts itself when the water comes, never on anyone; its lamps red while water holds it), and behind it the
+# cell, dry ground, 192 by 288 (the design's 160 by 288 did not hold its tenants clear of each other), shut at load, one sector and the level's third secret. The room keeps plain tile
+# there. Built in the level's map (things stand in it), south of the copy, the door's mouth joined to the copy's wall
+# (udmf.Map.join) as the secret night room is to the passage; its door's west side and the cell's first 32 stand back
+# to back with the copy's recess of 141 (two walls, one of each). Its geometry here, so that the look's walls are laid
+# with the rest; its things after every other thing (below), so that nothing placed before moves.
+# =================================================================================================
+PD_CELL = PD_K + 1                                      # 47 (its lamps 57)
+CELL_MOUTH = ((_copy_x(-768), SB_SHIFT[1]), (_copy_x(-832), SB_SHIFT[1]))      # (-896, -2048)-(-832, -2048)
+CELL_THICK = 32                                         # the door, a lamp strip on each side (as every pressure door)
+LCELL = (CELL_MOUTH[0][0], SB_SHIFT[1] - CELL_THICK - 288, CELL_MOUTH[0][0] + 192, SB_SHIFT[1] - CELL_THICK)
+LCELL_LOOK = look("CL", 120, SB_PIT + 128, RUST)        # the cells off C's: Doom's stone, a ceiling 128 over the floor
+LCELL_SECTOR = S(LCELL, SB_PIT, LCELL_LOOK, special=1024)
+pressure(*CELL_MOUTH, (0, -1), SB_PIT, PD_CELL, (TSBL, 0))
+_CELL_PDOOR = m.things.pop()                            # (the door's thing: placed again after every other thing)
+_CELL_PDOOR["y"] -= 2      # (off the mouth's line by 2: mapcheck, which sees no chunk, finds no wall in its radius; the door
+                            # is found by its tag)
+m.join(*CELL_MOUTH)
+m.line(*CELL_MOUTH, dontpegtop=True)    # the copy's wall over the mouth, from the pit: hung from its ceiling, as the wall
+assert len([1 for p in m.polys if min(q[0] for q in p) < LCELL[2] and max(q[0] for q in p) > LCELL[0]
+            and min(q[1] for q in p) < SB_SHIFT[1] and max(q[1] for q in p) > LCELL[1]]) == 4, "the cell's ground is taken"
+
 if LOOK:
     finish_look()
 _line, _problems = bath_checks()
@@ -2304,6 +2573,32 @@ for _place, (_x, _y), _wake, _frames, _skill in LODGERS:
 _line, _problems = lodger_checks()
 MEASURE.append(_line)
 PROBLEMS += _problems
+# the cell under the deep end (PLAN.md, "MAP20 "High Water": the second version, as decided", 3): its door's thing, its
+# finds and its tenants, placed after every other thing, so that nothing placed before moves (nor the thinning of the
+# monsters placed before: Map._skills counts each kind in the order placed); the copy's marker grown to hold it, so
+# that they are left-handed; the cell's own marker keeps its lines off the automap until the player stands in it (as
+# the secret night room's); then the measure's lines and the check
+m.things.append(_CELL_PDOOR)
+area("lcell", LCELL, SB_PIT)
+for _kind, _x, _y in CELL_FINDS:
+    item(_kind, _x, _y)
+for _kinds, _skill in ((CELL_TENANTS, None), (CELL_NIGHT, 4)):
+    for _kind, _n in _kinds:
+        for _ in range(_n):
+            _x, _y = spot("lcell", R.get(_kind, 20))
+            m.thing(_x, _y, _kind, angle=90, ambush=True, **({"skill": _skill} if _skill else {}))
+        COMPANY.setdefault("lcell" if not _skill else "lcell (skill 4)", {})[_kind] = _n
+SB_MARKER_BOX = lefthand.grow(m, SB_COPY_BOX, LCELL)
+lefthand.hidden(m, LCELL)
+_lines, _problems = cell_facts()
+MEASURE.extend(_lines)
+PROBLEMS += _problems
+_line, _problems = cell_checks()
+MEASURE.append(_line)
+PROBLEMS += _problems
+# the cell's numbers for map20.zs (MODE=11): tics from the twin's hanging until the door is free and until the bath is
+# at rest, BLUE in 142 with the leaves hanging (x 100), tics from that hanging until the door is held again
+m.thing(64, 320, MAPSPOT, id=3152, args=(CELL_NUM["free"], CELL_NUM["rest"], CELL_NUM["both"], CELL_NUM["again"]))
 if NOROOM:
     PROBLEMS.append("no room for things in " + ", ".join(sorted(set(NOROOM))))
 # the night room's ground (NIGHT_BOX) is its own: nothing else of the level reaches into it

@@ -21,6 +21,7 @@
 //          south one (the reservoir into the grate), one leaf in the north one, the way out built (north,
 //          south); 56..60 the coal dock: dry with the float aground, BLUE in 151, the stream with the float under
 //          way, the float at rest under the alcove from the quay, the alcove from the deck
+//          61, 62 the cell under the deep end: its door and lamps from the copy's dry pit, and open (its tenants kept)
 //   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
@@ -54,6 +55,17 @@
 //          once), and BLUE alone keeps it in; out of 152, BLUE in 151 brings Q: shut out, it fights on (not drowned);
 //          the lock's kept in by a leaf hung where it knocks; out on the shelf with K at 96, BLUE to 133 (K 184): shut
 //          out, it drowns; each lodger keeps to its own frames and never uses one with a door or water in it
+//   MODE=11 (with monsters: the cell's tenants kept, every other monster cleared; the player not NOTARGET) the cell under
+//          the deep end (PLAN.md, "MAP20: the cell under the deep end"), against the measure's numbers (MapSpot 3152):
+//          shut at load, its tenants asleep, deaf, left-handed, a noise at its door not heard; BLUE in 142 (the door
+//          refuses at 0, its lamp red), BLUE down, a leaf in 141 under water, the swim with the twin through the fourth
+//          pane, the copy's door and passage (secret 1), the twin in a secret frame: the bath dry in the measure's time;
+//          back down the copy's steps, USE: open, the tenants awake; into the cell (secret 2), the megasphere; BLUE in 142
+//          again with the leaves hung (-96): the door waits on the player in its doorway and on an imp, shuts once clear,
+//          refuses; out by the steps, the leaf from 141 and the secret way out as MODE=6 builds it
+//   MODE=12 (EXTRA=-nomonsters) the race, a second answer to the cell (PLAN.md, "The race: a second answer, accepted"): the
+//          bath filled and BLUE taken down, BLUE in 113, the twin in 112, the leaf in 141 last; the swim through the fourth
+//          pane before the bath is under -24; the door frees by itself; down to it, USE, the secret (1 of 3)
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -330,11 +342,12 @@ class HighWaterTest : EventHandler
 	static int Key(int tag, int height) { return tag * 1024 + height + 512; }
 	int At(int cause, int arg) { int i = ambKey.Find(cause * 65536 + arg); return i < ambKey.Size() ? ambAt[i] : 0; }
 
-	void ClearOut(bool keepLodgers = false)
+	void ClearOut(bool keepLodgers = false, bool keepTenants = false)
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && !(keepLodgers && a is "AjarLodger")) { a.ClearCounters(); a.Destroy(); }
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && !(keepLodgers && a is "AjarLodger") && !(keepTenants && InCell(a.pos.xy))) { a.ClearCounters(); a.Destroy(); }
 	}
 	void FindLodgers()
 	{
@@ -366,11 +379,12 @@ class HighWaterTest : EventHandler
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
-			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			mo.player.cheats |= CF_GODMODE | (mode == 11 ? 0 : CF_NOTARGET);     // (MODE=11: the tenants see him)
 			lastPc = -1;
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
-			if (mode != 5) ClearOut(mode == 10);
+			if (mode != 5) ClearOut(mode == 10, mode == 11 || mode == 4);
 			if (mode == 10) FindLodgers();
+			if (mode == 11) FindTenants();
 			companyAtStart = CompanyLeft();
 			let it = ThinkerIterator.Create("AjarAmbush");
 			Actor a;
@@ -399,6 +413,8 @@ class HighWaterTest : EventHandler
 		else if (mode == 8) PairWay(mo);
 		else if (mode == 9) Dock(mo);
 		else if (mode == 10) { LodgerWatch(); LodgerTest(mo); }
+		else if (mode == 11) CellTest(mo);
+		else if (mode == 12) RaceTest(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -418,6 +434,16 @@ class HighWaterTest : EventHandler
 			Summary();
 			return;
 		}
+		if (testing11)
+		{
+			bool bySecret11 = exiting11 && InSecretNightOrFrame(lastPos.xy) && h && h.secretOutBuilt && !h.wayOutBuilt;
+			Check("exitBySecretWayOutAfterTheCell", bySecret11 && e.NextMap ~== level.NextSecretMap,
+				String.Format("last seen at %s; next map %s (secretnext %s)", PStr(lastPos), e.NextMap, level.NextSecretMap));
+			Check("secretsTwoOfThree", level.found_secrets == 2 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			finished = false;
+			Summary();
+			return;
+		}
 		if (!testing6) return;
 		// by a mouth of the secret night room, built with the Pair (x -1440..-992, y -1192..-936, north of the copy);
 		// the plain way out is far east (the night room behind the Doom exit door, x 6080..6336)
@@ -425,7 +451,7 @@ class HighWaterTest : EventHandler
 		Check("exitBySecretWayOut", bySecret && e.NextMap ~== level.NextSecretMap,
 			String.Format("last seen at %s; next map %s (secretnext %s, next %s)", PStr(lastPos), e.NextMap, level.NextSecretMap, level.NextMap));
 		Check("copyKeptAtTheBathsLevelEveryTic", maxDev < 1e-9, String.Format("the most it was off: %.9f", maxDev));
-		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 		finished = false;
 		Summary();
 	}
@@ -1463,6 +1489,21 @@ class HighWaterTest : EventHandler
 		case 60:    // the alcove from the deck: its soulsphere, rockets and backpack
 			Look(mo, st, DOCK_LO, 1560, 90, -4, Lighter() ? Lighter().Deck() : 18);
 			break;
+		// the cell under the deep end (PLAN.md, "MAP20: the cell under the deep end"): its tenants kept in this mode
+		case 61:    // the bath dry: the cell's pressure door and its lamps in the copy's pit's south wall, beside the empty
+			        // recess of 141, from the pit
+			if (st == 1) { Set(TSB, SB_PIT); Free(TSB); }
+			if (st == 70) Info("view 61: " .. CellDoor());
+			Look(mo, st, CX + 800, 260 + CY, 270, 8);
+			break;
+		case 62:    // ... USEd: open, the cell beyond it, its tenants (asleep: the player is no target here), its finds
+			if (st == 1) UseLineOf(mo, PD_CELL);
+			if (st == 70) Info("view 62: " .. CellDoor());
+			Look(mo, st, CELL_DOOR_X, -1990, 270, 4);
+			break;
+		case 63:    // (the automap's shot, as before from the deck by the alcove)
+			Look(mo, st, DOCK_LO, 1560, 90, -4, Lighter() ? Lighter().Deck() : 18);
+			break;
 		}
 	}
 
@@ -1575,12 +1616,20 @@ class HighWaterTest : EventHandler
 	// --- MODE=6: the secret way out -------------------------------------------------------------
 	Vector2 Copy(double x, double y) { return (CX - x, y + CY); }
 	bool InCopy(Vector2 p) { return p.y < -1192; }      // (the copy ends at -1192: the secret night room is north of it)
-	// the copy's marker (args[3] 0), or the secret night room's (args[3] 1: it flips nothing, it only hides)
+	// the copy's marker (args[3] 0), or the secret night room's (args[3] 1: it flips nothing, it only hides; north of the
+	// copy, which ends at -1192), or the cell's under the deep end (args[3] 1 too, south of the copy's pit: CellMarker)
 	AjarLeftHanded Marker(bool room = false)
 	{
 		let it = ThinkerIterator.Create("AjarLeftHanded");
 		AjarLeftHanded mk;
-		while (mk = AjarLeftHanded(it.Next())) if ((mk.args[3] != 0) == room) return mk;
+		while (mk = AjarLeftHanded(it.Next())) if ((mk.args[3] != 0) == room && (!room || mk.pos.y > -1192)) return mk;
+		return null;
+	}
+	AjarLeftHanded CellMarker()
+	{
+		let it = ThinkerIterator.Create("AjarLeftHanded");
+		AjarLeftHanded mk;
+		while (mk = AjarLeftHanded(it.Next())) if (mk.args[3] != 0 && mk.pos.y < CELL_Y2) return mk;
 		return null;
 	}
 	// lines of the secret night room the automap draws (seen, and not kept off it)
@@ -1707,7 +1756,7 @@ class HighWaterTest : EventHandler
 			Check("copyOffTheMap", mk && mk.args[2] && !mk.revealed && hidden > 50, String.Format("%d lines of the copy not drawn", hidden));
 			Check("copyFollowsTheBath", cb && cb.follow == sb && cb.w == sb.w && cb.floorZ == sb.floorZ,
 				cb ? String.Format("copy %.2f (floor %.1f), bath %.2f (floor %.1f)", cb.w, cb.floorZ, sb.w, sb.floorZ) : "no copy basin");
-			Check("twoSecrets", level.total_secrets == 2, String.Format("%d (the copy's passage, the dock's alcove)", level.total_secrets));
+			Check("threeSecrets", level.total_secrets == 3, String.Format("%d (the copy's passage, the dock's alcove, the cell under the deep end)", level.total_secrets));
 			// the secret way out is built by the player: no line ends the level at load; the secret night room's mouths
 			// are the frames' USE lines, and its lines are not on the automap (not seen)
 			int exits = 0, smouths = 0, mapped = 0;
@@ -1903,7 +1952,7 @@ class HighWaterTest : EventHandler
 		{
 			if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return;
 			Keys();
-			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
 			let rm = Marker(true);
 			Check("secretNightRoomOnTheMapOnceEntered", rm && rm.revealed && SecretRoomOnTheMap() > 0, String.Format("%d of its lines drawn", SecretRoomOnTheMap()));
 			Check("inTheSecretNightRoomWithTheLeaf", InSecretNight(mo.pos.xy) && h.carried == tealA,
@@ -2064,6 +2113,511 @@ class HighWaterTest : EventHandler
 		Keys();
 		Check(name, !InCopy(mo.pos.xy), String.Format("player %s (the water %.1f, the sill 0)", PStr(mo.pos), W(TSB)));
 		return true;
+	}
+
+	// --- MODE=11: the cell under the deep end (2026-12-02) ----------------------------------------------------------
+	// (map_highwater: PD_CELL, LCELL, CELL_MOUTH; MapSpot 3152 the measure's numbers: args[0] tics from the twin's
+	// hanging until the door is free, [1] until the bath is at rest, [2] BLUE in 142 with the leaves hanging x 100, [3]
+	// tics from that hanging until the door is held)
+	const PD_CELL = 47; const CELL_LAMPS = 57; const CELL_SPOT = 3152;
+	const CELL_X1 = -896; const CELL_Y1 = -2368; const CELL_X2 = -704; const CELL_Y2 = -2080;
+	const CELL_DOOR_X = -864; const CELL_DOOR_Y = -2064;          // the door sector's middle (the mouth at y -2048)
+	// the walk in the copy (the bath's points) from its pit at the fourth pane to its door (PATHX, PATHY), and from its door
+	// down into its pit to the cell's door's front
+	static const double PITX[] = { -448, -300, -300, -480, -560, -640, -700, -800 };
+	static const double PITY[] = { 600, 600, 450, 450, 450, 400, 200, 40 };
+	Array<Actor> cellMob;
+	int hangT, freeT, wq, swingN;
+	double swingLo, swingHi, swingSum;
+	double healthBefore;
+	Actor keptImp;
+	bool testing11, exiting11;
+	bool InCell(Vector2 p) { return p.x > CELL_X1 && p.x < CELL_X2 && p.y > CELL_Y1 && p.y < CELL_Y2; }
+	bool InCellDoor(Vector2 p) { let d = SectorOf(PD_CELL); return d && level.PointInSector(p) == d; }
+	int CellNum(int i) { let s = Spot(CELL_SPOT); return s ? s.args[i] : -99999; }
+	void FindTenants()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && InCell(a.pos.xy)) cellMob.Push(a);
+	}
+	string Tenants()
+	{
+		string s = "";
+		for (int i = 0; i < cellMob.Size(); i++)
+		{
+			let a = cellMob[i];
+			if (!a) { s = s .. " gone"; continue; }
+			s = s .. String.Format(" %s(%.0f,%.0f)%s%s%s", a.GetClassName(), a.pos.x, a.pos.y, a.health > 0 ? "" : " dead",
+				a.target ? " awake" : (a.InStateSequence(a.CurState, a.SpawnState) ? " asleep" : " ?"), a.bSpriteFlip ? " flipped" : " NOT-flipped");
+		}
+		return s;
+	}
+	int Asleep()
+	{
+		int n = 0;
+		for (int i = 0; i < cellMob.Size(); i++)
+			if (cellMob[i] && cellMob[i].health > 0 && !cellMob[i].target && cellMob[i].InStateSequence(cellMob[i].CurState, cellMob[i].SpawnState)) n++;
+		return n;
+	}
+	int Awake(Actor mo)
+	{
+		int n = 0;
+		for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && (cellMob[i].health <= 0 || cellMob[i].target)) n++;
+		return n;
+	}
+	int Flipped()
+	{
+		int n = 0;
+		for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].bSpriteFlip) n++;
+		return n;
+	}
+	string CellDoor()
+	{
+		let pd = PD(PD_CELL);
+		let l = SectorOf(CELL_LAMPS);
+		return pd ? String.Format("open %d, held %d, opening %.1f, waited %d, refused %d; water at its sill %.1f / %.1f; lamp %d; bath %.2f, copy %.2f",
+			pd.open, pd.held, Opening(PD_CELL), pd.shutWaits, pd.refused, pd.WaterAt(0), pd.WaterAt(1), l ? l.lightlevel : -1, W(TSB), W(TSBL)) : "no door";
+	}
+	bool LampRed() { let l = SectorOf(CELL_LAMPS); return l && l.lightlevel == 176; }
+	// a walk (or a swim: up while under water) along points of the bath, in the copy: `down` 0 from its pit at the fourth
+	// pane to its door (PATHX, PATHY), 1 from its door down into its pit to the cell's door's front (PITX, PITY)
+	bool CopyWalk(Actor mo, string name, int down, int limit = 1400)
+	{
+		if (opT == 0) wq = 0;
+		int n = down ? 8 : 6;
+		if (wq < n)
+		{
+			Vector2 to = down ? Copy(PITX[wq], PITY[wq]) : Copy(PATHX[wq], PATHY[wq]);
+			if (Toward(mo, to, WALKKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 12)) wq++;
+		}
+		if (wq < n && opT < limit) return false;
+		Keys();
+		Check(name, wq == n, String.Format("player %s after %.1f s, at point %d of %d; water %.1f; carrying %s", PStr(mo.pos), opT / 35., wq, n, W(TSB), Carrying()));
+		return true;
+	}
+	// the copy's door (special 12) by its line at (the bath's) y 648 (the pit's side) or 664 (the passage's)
+	bool CopysDoor(Actor mo, string name, double y, double facing)
+	{
+		mo.angle = facing;
+		Line door = null;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 12 && InCopy(l.v1.p) && l.v1.p.y == y + CY && l.v2.p.y == y + CY) door = l;
+		}
+		bool used = door && door.Activate(mo, 0, SPAC_Use);
+		Check(name, used, door ? String.Format("(%.0f,%.0f)-(%.0f,%.0f)", door.v1.p.x, door.v1.p.y, door.v2.p.x, door.v2.p.y) : "no door");
+		return true;
+	}
+	// a tenant kept for the doorway made to forget the player (NOTARGET keeps him from being seen again; lastenemy is the
+	// one it goes back to once the tenant it fought is dead)
+	void Calm(Actor a)
+	{
+		if (a.target || a.lastenemy) calmed++;
+		a.target = null; a.lastenemy = null; a.LastHeard = null;
+		if (!a.InStateSequence(a.CurState, a.SpawnState)) a.SetState(a.SpawnState);
+	}
+	int calmed;
+	bool ToSecretNight(Actor mo)
+	{
+		if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return false;
+		Keys();
+		return true;
+	}
+
+	void CellTest(Actor mo)
+	{
+		testing11 = true;
+		lastPos = mo.pos;
+		AjarDoor blue = Blue(), tealA = Leaf(0), tealB = Leaf(1);
+		if (Op())
+		{
+			let pd = PD(PD_CELL);
+			Check("threeSecrets", level.total_secrets == 3, String.Format("%d", level.total_secrets));
+			Sector cs = level.PointInSector(((CELL_X1 + CELL_X2) / 2, (CELL_Y1 + CELL_Y2) / 2));
+			Check("cellIsTheThirdSecret", cs && (cs.flags & Sector.SECF_SECRET) && abs(cs.floorplane.ZatPoint(cs.centerspot) - SB_PIT) < 0.01
+				&& InCellDoor((CELL_DOOR_X, CELL_DOOR_Y)),
+				cs ? String.Format("floor %.1f, secret %d", cs.floorplane.ZatPoint(cs.centerspot), (cs.flags & Sector.SECF_SECRET) != 0) : "no sector");
+			Check("cellShutAtLoad", pd && pd.IsShut() && !pd.held && pd.side[0] == B(TSBL) && !pd.side[1] && abs(pd.sill - SB_PIT) < 0.01 && !LampRed(), CellDoor());
+			int kn = 0, rv = 0, im = 0;
+			bool deaf = true;
+			for (int i = 0; i < cellMob.Size(); i++)
+			{
+				if (cellMob[i] is "HellKnight") kn++;
+				else if (cellMob[i] is "Revenant") rv++;
+				else if (cellMob[i] is "DoomImp") im++;
+				if (!cellMob[i].bAmbush || abs(Actor.DeltaAngle(cellMob[i].angle, 90)) > 0.5) deaf = false;
+			}
+			Check("tenantsOnSkill3", cellMob.Size() == 6 && kn == 2 && rv == 1 && im == 3, Tenants());
+			Check("tenantsAsleepDeafFacingTheDoor", Asleep() == 6 && deaf, Tenants());
+			Check("tenantsLeftHanded", Flipped() == 6, Tenants());
+			int megas = 0, cells = 0, flippedFinds = 0;
+			let it = ThinkerIterator.Create("Inventory");
+			Inventory iv;
+			while (iv = Inventory(it.Next()))
+			{
+				if (!InCell(iv.pos.xy) || iv.Owner) continue;
+				if (iv is "Megasphere") megas++;
+				else if (iv is "Cell") cells++;
+				else continue;
+				if (iv.bSpriteFlip) flippedFinds++;
+			}
+			Check("cellsFinds", megas == 1 && cells == 2 && flippedFinds == 3, String.Format("%d megaspheres, %d cell packs, %d flipped", megas, cells, flippedFinds));
+			let cm = CellMarker();
+			int hidden = 0;
+			if (cm) for (int i = 0; i < level.lines.Size(); i++)
+				if (cm.Inside(level.lines[i].v1.p) && cm.Inside(level.lines[i].v2.p) && level.lines[i].flags & Line.ML_DONTDRAW) hidden++;
+			Check("cellOffTheMap", cm && cm.args[2] && !cm.revealed && !cm.flippedCount && hidden >= 4, String.Format("%d of its lines not drawn", hidden));
+			Check("cellNumbers", Spot(CELL_SPOT) != null, String.Format("free %d tics, at rest %d tics after the twin's hanging; BLUE in 142 with the leaves %.2f; held again %d tics after",
+				CellNum(0), CellNum(1), CellNum(2) / 100., CellNum(3)));
+			// a noise at the shut door's front (the copy's dry pit) does not come into the cell: no line a sound passes
+			mo.SetOrigin((CELL_DOOR_X, -2016, SB_PIT), false);
+			mo.SoundAlert(mo);
+			Check("noSoundIntoTheShutCell", cs && !cs.SoundTarget && mo.CurSector.SoundTarget == mo && Asleep() == 6, String.Format("the cell's sound target %s; the pit's %s",
+				cs && cs.SoundTarget ? "" .. cs.SoundTarget.GetClassName() : "none", mo.CurSector.SoundTarget ? "" .. mo.CurSector.SoundTarget.GetClassName() : "none"));
+			Next();
+		}
+		// 1. BLUE in 142: the bath at 0, the copy with it; the cell held (a probe: refused, its lamp red)
+		if (Op() && PoseAt(mo, FRONT + 142)) Next();
+		if (Op() && Hang(mo, "blueIn142", blue, 142)) Next();
+		if (Op() && Rest("SB_blue142", TSB, Measured(E_SB142))) Next();
+		if (Op() && UsePD(mo, "cellRefusesAt0", PD_CELL, false))
+		{
+			Check("cellHeldAt0", PD(PD_CELL).held && PD(PD_CELL).IsShut() && LampRed() && Asleep() == 6, CellDoor() .. ";" .. Tenants());
+			Next();
+		}
+		// ... BLUE taken down: the water stays
+		if (Op() && TakeDown(mo, "blueTakenDown", blue)) Next();
+		if (Op() && Stand(mo, 105))
+		{
+			Check("waterStaysWithBlueDown", abs(W(TSB)) < 0.5 && abs(W(TSBL) - W(TSB)) < 1e-6, Levels());
+			Next();
+		}
+		// 2. a leaf hung in 141 under the water: shut, alone
+		if (Op() && PoseAt(mo, FRONT + 141)) Next();
+		if (Op() && Hang(mo, "leafIn141UnderWater", tealA, 141))
+		{
+			Check("leafIn141Shut", tealA.Shut() && mo.waterlevel >= 2, String.Format("player %s waterlevel %d; %s", PStr(mo.pos), mo.waterlevel, Levels()));
+			Next();
+		}
+		if (Op() && Stand(mo, 70))
+		{
+			Check("bathStaysWithTheLeafAlone", abs(W(TSB)) < 0.5, Levels());
+			TakeDoor(mo, tealB);         // (its twin, from C's floor, by script)
+			Check("twinInHand", h.carried == tealB, Carrying());
+			Next();
+		}
+		// 3. with the twin, from 141's front up to the fourth pane and through it, into the copy
+		if (Op())
+		{
+			if (!Toward(mo, (-780, 352), WALKKEY, BT_JUMP, 16) && opT < 700) return;
+			Check("swumFrom141ToTheFourthPane", (mo.pos.xy - (-780, 352)).Length() < 24 && h.carried == tealB,
+				String.Format("player %s after %.2f s (the measure's straight swim 1.20 s), carrying %s", PStr(mo.pos), opT / 35., Carrying()));
+			// (squared up before the pane: coming in from the south-east the swim's way carries him on north, past the
+			// opening's edge; a nudge of at most 24, his height kept)
+			PoseF(mo, -780, 352, 180, mo.pos.z);
+			Next();
+		}
+		if (Op() && Through(mo, "throughWithTheTwin", 180)) Next();
+		if (Op())
+		{
+			let cm = CellMarker();
+			let mk = Marker();
+			Check("inTheCopyTheCellStillOffTheMap", InCopy(mo.pos.xy) && mk && mk.revealed && cm && !cm.revealed && Asleep() == 6,
+				String.Format("player %s; copy's marker revealed %d, the cell's %d;%s", PStr(mo.pos), mk && mk.revealed, cm && cm.revealed, Tenants()));
+			Next();
+		}
+		// ... across the copy's water and up onto its poolside, to its door, the passage, the secret night room
+		if (Op() && CopyWalk(mo, "toTheCopysDoorSwum", 0)) Next();
+		if (Op() && CopysDoor(mo, "copysDoorOpens", 648, 90)) Next();
+		if (Op() && Stand(mo, 40)) Next();
+		if (Op() && ToSecretNight(mo))
+		{
+			Check("secretOneOfThree", level.found_secrets == 1 && level.total_secrets == 3 && InSecretNight(mo.pos.xy) && h.carried == tealB,
+				String.Format("%d of %d; %s carrying %s", level.found_secrets, level.total_secrets, PStr(mo.pos), Carrying()));
+			Next();
+		}
+		// 4. the twin hung in the west secret frame: the bath and the copy run out down its grate
+		if (Op() && PoseAt(mo, FRONT + SECRET_W)) Next();
+		if (Op())
+		{
+			h.UseFrame(F(SECRET_W), mo);
+			hangT = level.maptime;
+			freeT = -1;
+			Check("twinInASecretFrame", F(SECRET_W).door == tealB && !tealB.Shut() && tealB.args[0] == 141 && !h.carried,
+				String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (freeT < 0 && !PD(PD_CELL).held) freeT = level.maptime - hangT;
+			if (Rest("SB_theAnswer", TSB, SB_PIT))
+			{
+				Check("doorFreeInTheMeasuresTime", freeT >= 0 && abs(freeT - CellNum(0)) <= 4 && nearAt >= 0 && abs(nearAt + 1 - CellNum(1)) <= 4,
+					String.Format("free %d tics after the hanging (the measure %d); within 1 of the floor after %d (the measure %d); %s",
+					freeT, CellNum(0), nearAt + 1, CellNum(1), CellDoor()));
+				Check("copyDryWithTheBath", !B(TSBL).Wet() && !B(TSB).Wet() && !LampRed(), CellDoor());
+				Next();
+			}
+		}
+		// 5. back: the passage, the copy's door (shut again by itself: USEd from the passage), its poolside and steps down
+		// into its dry pit, to the cell's door
+		if (Op())
+		{
+			if (!Toward(mo, (SN_RUNNER, 664 + CY + 24)) && opT < 280) return;
+			Keys();
+			Next();
+		}
+		if (Op() && CopysDoor(mo, "copysDoorFromThePassage", 664, 270)) Next();
+		if (Op() && Stand(mo, 40)) Next();
+		if (Op() && CopyWalk(mo, "downIntoTheCopysDryPit", 1)) Next();
+		if (Op())
+		{
+			mo.angle = 270;
+			Check("atTheCellsDoor", InCopy(mo.pos.xy) && abs(mo.pos.z - SB_PIT) < 1 && (mo.pos.xy - Copy(-800, 40)).Length() < 24 && Asleep() == 6 && !LampRed(),
+				String.Format("player %s; %s;%s", PStr(mo.pos), CellDoor(), Tenants()));
+			Next();
+		}
+		// USE: it opens; the cellMob wake, left-handed
+		if (Op() && UsePD(mo, "cellOpensDry", PD_CELL, true)) Next();
+		if (Op() && DoorState("cellOpen", PD_CELL, true))
+		{
+			Info("the door open:" .. Tenants());
+			Next();
+		}
+		// into the cell (the tenants deaf: they wake by sight, as each sees him in the doorway or in the cell): the secret
+		// (2 of 3), the cell on the map, the megasphere
+		if (Op())
+		{
+			if (!Toward(mo, (-830, -2110), WALKKEY, 0, 12) && opT < 280) return;
+			Next();
+		}
+		if (Op())
+		{
+			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 140) return;
+			Keys();
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (Awake(mo) < cellMob.Size() && opT < 350) return;
+			Check("tenantsAwake", Awake(mo) == cellMob.Size() && Flipped() == cellMob.Size(), String.Format("%d of %d awake (or dead: they fight each other) %.1f s after he came in;%s",
+				Awake(mo), cellMob.Size(), opT / 35., Tenants()));
+			// all but one put down (the rest of the test is not a fight); an imp kept for the doorway, or another
+			for (int i = 0; i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].health > 0 && cellMob[i] is "DoomImp") keptImp = cellMob[i];
+			for (int i = 0; !keptImp && i < cellMob.Size(); i++) if (cellMob[i] && cellMob[i].health > 0) keptImp = cellMob[i];
+			for (int i = 0; i < cellMob.Size(); i++)
+			{
+				let a = cellMob[i];
+				if (a && a.health > 0 && a != keptImp) a.DamageMobj(null, mo, a.health + 1000, 'None', DMG_FORCED);
+			}
+			mo.player.cheats |= CF_NOTARGET;
+			if (keptImp) Calm(keptImp);
+			// (and their shots still flying: a revenant's tracer comes round for seconds)
+			let mi = ThinkerIterator.Create("Actor");
+			Actor m;
+			while (m = Actor(mi.Next())) if (m.bMissile) m.Destroy();
+			Next();
+		}
+		// to the megasphere once more, now that nobody stands on it: a tenant that woke on the spot kept him 37 off it
+		// and the find untaken (seen 2026-12-02, a hell knight at (-797, -2148)); the kept one is put out of the way
+		if (Op())
+		{
+			if (keptImp) { keptImp.SetOrigin((-800, -2250, SB_PIT), false); keptImp.vel = (0, 0, 0); Calm(keptImp); }
+			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 140) return;
+			Keys();
+			Next();
+		}
+		if (Op() && Stand(mo, 10))
+		{
+			let cm = CellMarker();
+			int megas = 0;
+			let it = ThinkerIterator.Create("Megasphere");
+			Inventory a;
+			while (a = Inventory(it.Next())) if (InCell(a.pos.xy) && !a.Owner) megas++;
+			Check("inTheCellSecretTwoOfThree", InCell(mo.pos.xy) && level.found_secrets == 2 && level.total_secrets == 3, String.Format("%s; %d of %d", PStr(mo.pos), level.found_secrets, level.total_secrets));
+			Check("cellOnTheMapOnceEntered", cm && cm.revealed);
+			Check("megasphereTaken", megas == 0 && mo.health >= 200 && mo.CountInv("BasicArmor") >= 200, String.Format("health %d, armour %d, megaspheres left %d", mo.health, mo.CountInv("BasicArmor"), megas));
+			Next();
+		}
+		// to the doorway; BLUE in 142 again (by script), the leaves still hung: the water comes, the door is held and shuts
+		// itself, but never on anyone: first the player stands in its doorway (not god), then the imp
+		if (Op())
+		{
+			if (!Toward(mo, (CELL_DOOR_X, CELL_DOOR_Y), WALKKEY, 0, 6) && opT < 280) return;
+			Keys();
+			mo.vel.xy = (0, 0);
+			mo.player.cheats &= ~CF_GODMODE;
+			healthBefore = mo.health;
+			TakeDoor(mo, blue);
+			AjarFrame f = F(142);
+			h.UseFrame(f, mo);
+			hangT = level.maptime;
+			Check("blueIn142WithTheLeaves", f.door == blue && InCellDoor(mo.pos.xy), String.Format("player %s; said \"%s\"", PStr(mo.pos), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (keptImp) Calm(keptImp);
+			if (opT < 140) return;
+			let pd = PD(PD_CELL);
+			Check("doorWaitsOnThePlayer", pd.held && pd.IsOpen() && pd.shutWaits > 0 && mo.health == healthBefore && InCellDoor(mo.pos.xy),
+				String.Format("health %d (was %.0f) after 4 s, waterlevel %d; the kept %s calmed %d times; %s", mo.health, healthBefore, mo.waterlevel,
+				keptImp ? "" .. keptImp.GetClassName() : "none", calmed, CellDoor()));
+			mo.SetOrigin((CELL_DOOR_X, -2000, max(SB_PIT, W(TSB) - 40)), false);
+			if (keptImp) { keptImp.SetOrigin((CELL_DOOR_X, CELL_DOOR_Y, SB_PIT), false); keptImp.vel = (0, 0, 0); healthBefore = keptImp.health; }
+			Next();
+		}
+		if (Op())
+		{
+			if (keptImp) { keptImp.SetOrigin((CELL_DOOR_X, CELL_DOOR_Y, SB_PIT), false); keptImp.vel = (0, 0, 0); }
+			if (opT < 70) return;
+			let pd = PD(PD_CELL);
+			Check("doorWaitsOnATenant", keptImp && pd.IsOpen() && keptImp.health == healthBefore, String.Format("imp %s health %d; %s",
+				keptImp ? PStr(keptImp.pos) : "none", keptImp ? keptImp.health : -1, CellDoor()));
+			if (keptImp) { keptImp.SetOrigin((-800, -2250, SB_PIT), false); keptImp.vel = (0, 0, 0); }
+			Next();
+		}
+		if (Op() && DoorState("doorShutsOnceClear", PD_CELL, false, 140))
+		{
+			Check("nobodyHarmedNobodyShutIn", keptImp && keptImp.health == healthBefore && InCell(keptImp.pos.xy) && !InCell(mo.pos.xy) && mo.health > 0,
+				String.Format("imp %s health %d; player %s health %d", keptImp ? PStr(keptImp.pos) : "none", keptImp ? keptImp.health : -1, PStr(mo.pos), mo.health));
+			mo.player.cheats |= CF_GODMODE;
+			Next();
+		}
+		// (the bath does not come to rest here: BLUE fills it over 142's sill and the leaves run it out, and it swings round
+		// the measure's level; read over 5 s after 20)
+		if (Op())
+		{
+			double w = W(TSB);
+			if (opT == 0) { swingLo = 1e9; swingHi = -1e9; swingSum = 0; swingN = 0; }
+			if (opT >= 700) { swingLo = min(swingLo, w); swingHi = max(swingHi, w); swingSum += w; swingN++; }
+			if (opT < 875) return;
+			double mean = swingSum / swingN, want = CellNum(2) / 100.;
+			Check("SB_blueWithTheLeaves", abs(mean - want) < 1 && swingHi - swingLo < 2 && PD(PD_CELL).held,
+				String.Format("the measure %.2f; here %.2f..%.2f over 5 s (mean %.2f), 20 s after BLUE's hanging; %s", want, swingLo, swingHi, mean, CellDoor()));
+			Next();
+		}
+		if (Op() && UsePD(mo, "cellRefusesAtMinus96", PD_CELL, false))
+		{
+			Check("cellHeldAtMinus96", PD(PD_CELL).held && PD(PD_CELL).IsShut() && LampRed(), CellDoor());
+			PoseF(mo, CX - (STEPS_FOOT + 24), 352 + CY, 0, W(TSB) - 20);
+			Next();
+		}
+		// out by the copy's steps; the leaf taken from 141 (the bath to 0, BLUE in 142), swum through with it again, hung
+		// in the east secret frame: the secret way out, as MODE=6 builds it
+		if (Op() && OutByTheSteps(mo, "outByTheStepsAtMinus96", null)) Next();
+		if (Op() && PoseAt(mo, FRONT + 141)) Next();
+		if (Op())
+		{
+			TakeDoor(mo, tealA);
+			Check("leafTakenFrom141", h.carried == tealA && !F(141).door, String.Format("carrying %s; %s", Carrying(), Levels()));
+			Next();
+		}
+		if (Op() && Rest("SB_blue142Again", TSB, Measured(E_SB142))) Next();
+		if (Op())
+		{
+			PoseF(mo, -760, 352, 180, -40);
+			Next();
+		}
+		if (Op() && Through(mo, "throughAgainWithTheLeaf", 180)) Next();
+		if (Op() && CopyWalk(mo, "toTheCopysDoorAgain", 0)) Next();
+		if (Op() && CopysDoor(mo, "copysDoorOpensAgain", 648, 90)) Next();
+		if (Op() && Stand(mo, 40)) Next();
+		if (Op() && ToSecretNight(mo)) Next();
+		if (Op() && PoseAt(mo, FRONT + SECRET_E)) Next();
+		if (Op())
+		{
+			h.UseFrame(F(SECRET_E), mo);
+			Check("secretWayOutBuiltAfterTheCell", h.secretOutBuilt && F(SECRET_E).door == tealA && F(SECRET_W).door == tealB && SecretMouthsExit() == 2,
+				String.Format("%s; said \"%s\"", SecretBrass(), h.said));
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + SECRET_W)) Next();
+		if (Op())
+		{
+			exiting11 = true;
+			Keys(WALKKEY);
+			if (opT < 140) return;
+			exiting11 = false;
+			Check("levelExitedInTime", false, String.Format("still here: %s; %s", PStr(mo.pos), SecretBrass()));
+			Next();
+		}
+	}
+
+	// --- MODE=12: the race, a second answer to the cell (PLAN.md, "The race: a second answer, accepted") --------------
+	// one of the measure's eleven, by script: the bath filled (BLUE in 142) and BLUE taken down; BLUE in 113, the twin in
+	// 112 (C drains slowly into the reservoir while the bath runs into C), the leaf in 141 last; the swim through the
+	// fourth pane before the bath is under -24; in the copy the door frees by itself; down to it, USE: open, the secret
+	int raceHang, racedIn, raceFree;
+	static const double RPX[] = { -640, -700, -800 };
+	static const double RPY[] = { 352, 200, 40 };
+	void RaceTest(Actor mo)
+	{
+		AjarDoor blue = Blue(), tealA = Leaf(0), tealB = Leaf(1);
+		if (Op() && PoseAt(mo, FRONT + 142)) Next();
+		if (Op() && Hang(mo, "blueIn142", blue, 142)) Next();
+		if (Op() && Rest("SB_blue142", TSB, Measured(E_SB142))) Next();
+		if (Op() && TakeDown(mo, "blueTakenDown", blue, true)) Next();
+		if (Op() && PoseAt(mo, FRONT + 113) && Hang(mo, "blueIn113", blue, 113)) Next();
+		if (Op() && PoseAt(mo, FRONT + 112) && Hang(mo, "twinIn112", tealB, 112))
+		{
+			Info("the race set: " .. Levels());
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + 141) && Hang(mo, "leafIn141Last", tealA, 141))
+		{
+			raceHang = level.maptime;
+			racedIn = raceFree = -1;
+			Check("leafOnto112", !tealA.Shut() && tealA.args[0] == 112, String.Format("%s; %s", Levels(), CellDoor()));
+			Next();
+		}
+		if (Op())
+		{
+			if (!Toward(mo, (-780, 352), WALKKEY, BT_JUMP, 16) && opT < 700) return;
+			PoseF(mo, -780, 352, 180, mo.pos.z);
+			Next();
+		}
+		if (Op() && Through(mo, "raceThroughThePane", 180, 1))
+		{
+			racedIn = level.maptime - raceHang;
+			Check("raceInTheCopyBeforeTheDoorIsFree", InCopy(mo.pos.xy) && PD(PD_CELL).held, String.Format("through %.2f s after the leaf's hanging, the bath %.2f a tic after",
+				racedIn / 35., W(TSB)));
+			Next();
+		}
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if (PD(PD_CELL).held && opT < 2100) return;
+			raceFree = level.maptime - raceHang;
+			Check("raceDoorFreesByItself", !PD(PD_CELL).held, String.Format("free %.1f s after the leaf's hanging (the measure, from every basin at its highest: 37.4 s); %s; %s",
+				raceFree / 35., Levels(), CellDoor()));
+			wq = 0;
+			Next();
+		}
+		if (Op())
+		{
+			if (wq < 3 && Toward(mo, Copy(RPX[wq], RPY[wq]), WALKKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 12)) wq++;
+			if (wq < 3 && opT < 1400) return;
+			Keys();
+			Check("raceDownToTheCellsDoor", wq == 3 && InCopy(mo.pos.xy), String.Format("player %s; %s", PStr(mo.pos), Levels()));
+			mo.angle = 270;
+			Next();
+		}
+		if (Op() && UsePD(mo, "raceCellOpens", PD_CELL, true)) Next();
+		if (Op() && DoorState("raceCellOpen", PD_CELL, true)) Next();
+		if (Op())
+		{
+			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 280) return;
+			Keys();
+			Check("raceSecretWithoutTheNightRoom", InCell(mo.pos.xy) && level.found_secrets == 1 && level.total_secrets == 3,
+				String.Format("%s; %d of %d (the copy's passage not walked)", PStr(mo.pos), level.found_secrets, level.total_secrets));
+			Next();
+		}
 	}
 
 	// --- MODE=8: the way out built with the Pair, by script --------------------------------------------------
@@ -2358,7 +2912,7 @@ class HighWaterTest : EventHandler
 			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 6, String.Format("%d buoys", wh.buoys.Size()));
 			let al = SectorOf(ALCOVE_TAG);
 			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
-			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == 2,
+			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == 3,
 				String.Format("floor %.1f, secret %d, %d secrets in the level", alz, al ? (al.flags & Sector.SECF_SECRET) != 0 : -1, level.total_secrets));
 			let s1 = Spot(FRONT + 151), s2 = Spot(FRONT + 152);
 			Check("dockFrames", F(151) && F(152) && s1 && s2 && abs(FloorAt(s1.pos.xy) + 32) < 0.01 && abs(FloorAt(s2.pos.xy) + 32) < 0.01
@@ -2467,7 +3021,7 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			if (opT < 12) return;
-			Check("inTheAlcove", abs(mo.pos.z - ALCOVE_Z) < 0.5 && mo.pos.y > 1632 && level.found_secrets == 1 && level.total_secrets == 2,
+			Check("inTheAlcove", abs(mo.pos.z - ALCOVE_Z) < 0.5 && mo.pos.y > 1632 && level.found_secrets == 1 && level.total_secrets == 3,
 				String.Format("%s; secrets %d of %d", Who(mo), level.found_secrets, level.total_secrets));
 			Next();
 		}
@@ -2782,12 +3336,17 @@ class HighWaterTest : EventHandler
 		{
 			Check("C_noLineYet", h.lodgerWaterSays == 0 && h.lodgerWaterShuts == 0,
 				String.Format("said %d, shut by water %d", h.lodgerWaterSays, h.lodgerWaterShuts));
-			// 2. the dock: BLUE in 152, Q held dry; on the quay over the cut, 151's front 326 away
+			// 2. the dock: BLUE in 152, Q held dry; on the quay over the cut, 151's front 326 away. BLUE is hung before the
+			// player is posed there (the lodger wakes as he comes within its reach, and may choose a frame in that tic)
 			Set(TQ, -32);
+			Next();
+		}
+		if (Op() && Hang(mo, "Q_blueIn152", blue, 152))
+		{
+			Check("Q_asleepUntilBlueHangs", !lq.awake, LStr(lq));
 			PoseF(mo, 3100, 1520, 0);
 			Next();
 		}
-		if (Op() && Hang(mo, "Q_blueIn152", blue, 152)) Next();
 		if (Op() && WaitKnock("Q_knocks", lq, 500)) Next();
 		if (Op())
 		{
