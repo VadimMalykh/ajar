@@ -2206,6 +2206,15 @@ class HighWaterTest : EventHandler
 		Check(name, used, door ? String.Format("(%.0f,%.0f)-(%.0f,%.0f)", door.v1.p.x, door.v1.p.y, door.v2.p.x, door.v2.p.y) : "no door");
 		return true;
 	}
+	// a tenant kept for the doorway made to forget the player (NOTARGET keeps him from being seen again; lastenemy is the
+	// one it goes back to once the tenant it fought is dead)
+	void Calm(Actor a)
+	{
+		if (a.target || a.lastenemy) calmed++;
+		a.target = null; a.lastenemy = null; a.LastHeard = null;
+		if (!a.InStateSequence(a.CurState, a.SpawnState)) a.SetState(a.SpawnState);
+	}
+	int calmed;
 	bool ToSecretNight(Actor mo)
 	{
 		if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return false;
@@ -2402,7 +2411,7 @@ class HighWaterTest : EventHandler
 				if (a && a.health > 0 && a != keptImp) a.DamageMobj(null, mo, a.health + 1000, 'None', DMG_FORCED);
 			}
 			mo.player.cheats |= CF_NOTARGET;
-			if (keptImp) { keptImp.target = null; keptImp.LastHeard = null; keptImp.SetState(keptImp.SpawnState); }
+			if (keptImp) Calm(keptImp);
 			// (and their shots still flying: a revenant's tracer comes round for seconds)
 			let mi = ThinkerIterator.Create("Actor");
 			Actor m;
@@ -2440,10 +2449,12 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			mo.vel.xy = (0, 0);
+			if (keptImp) Calm(keptImp);
 			if (opT < 140) return;
 			let pd = PD(PD_CELL);
 			Check("doorWaitsOnThePlayer", pd.held && pd.IsOpen() && pd.shutWaits > 0 && mo.health == healthBefore && InCellDoor(mo.pos.xy),
-				String.Format("health %d (was %.0f) after 4 s, waterlevel %d, air %d; %s", mo.health, healthBefore, mo.waterlevel, mo.player.air_finished - level.maptime, CellDoor()));
+				String.Format("health %d (was %.0f) after 4 s, waterlevel %d; the kept %s calmed %d times; %s", mo.health, healthBefore, mo.waterlevel,
+				keptImp ? "" .. keptImp.GetClassName() : "none", calmed, CellDoor()));
 			mo.SetOrigin((CELL_DOOR_X, -2000, max(SB_PIT, W(TSB) - 40)), false);
 			if (keptImp) { keptImp.SetOrigin((CELL_DOOR_X, CELL_DOOR_Y, SB_PIT), false); keptImp.vel = (0, 0, 0); healthBefore = keptImp.health; }
 			Next();
