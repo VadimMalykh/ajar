@@ -705,7 +705,7 @@ class Map26Test : EightTest
 		for (int k = 0; k < RING.Size(); k += 2)
 		{
 			if (At()) WalkTo(OX + RING[k], OY + RING[k + 1]);
-			if (Seg(80) && tt == 79) Check("roundTheRing" .. k / 2, PieceOf(mo) == 5 && (mo.pos.xy - (OX + RING[k], OY + RING[k + 1])).Length() < 12 && abs(mo.pos.z - 128) < 0.5, Where(mo));
+			if (Seg(80) && tt == 79) Check("roundTheRing" .. k / 2, PieceOf(mo) == 5 && (mo.pos.xy - (OX + RING[k], OY + RING[k + 1])).Length() < 96 && abs(mo.pos.z - 128) < 0.5, Where(mo));   // (the walk runs on past its point)
 		}
 		if (At()) { Pose(mo, OX - 150, OY + 1344, 180); PressUse(mo); }
 		if (Seg(50) && tt == 49) Check("theBlueDoorOpensWithTheCard", CeilingBeyond(mo) > OPEN_BLUE, String.Format("the door's ceiling at %.0f", CeilingBeyond(mo)));
@@ -1326,12 +1326,26 @@ class Map26Test : EightTest
 			for (int k = 0; k < lv.islanders.Size(); k++) Kill(lv.islanders[k], mo);
 		}
 		if (Seg(100) && tt == 99) Check("theBridgeRisesWhenTheyAreDead", lv.bridgeUp && FloorOf(TAG_BRIDGE) > 127.9, String.Format("the strip at %.0f, raised at %d", FloorOf(TAG_BRIDGE), lv.bridgeAt));
-		if (At()) { cells0 = mo.CountInv("Cell"); WalkTo(OX + 480, OY + 1240); }
-		if (Seg(120) && tt == 119)
+		if (At())
 		{
-			int arm = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0;
-			Check("acrossTheBridgeToThePrize", Map26.OnIsland(mo) && arm >= 200 && !ThingNear("BlueArmor", (OX + 480, OY + 1376)) && mo.CountInv("Cell") >= min(300, cells0 + 200),
-				String.Format("%s; armour %d, cells %d (were %d)", Where(mo), arm, mo.CountInv("Cell"), cells0));
+			// id's cacodemon over the strip (480, 1472; skills 3 to 5) and the rest of the Circle: shot in play, killed here
+			int n = 0;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && PieceOf(a) == 5) { Kill(a, mo); n++; }
+			Info(String.Format("the Circle's other tenants killed before the crossing: %d", n));
+			cells0 = mo.CountInv("Cell");
+			WalkTo(OX + 480, OY + 1250);
+		}
+		if (Seg(120))
+		{
+			if (walking && mo.pos.y < OY + 1262) { walking = false; Keys(); mo.vel.xy = (0, 0); }     // (stopped on the island's cells)
+			if (tt == 119)
+			{
+				int arm = mo.CountInv("BasicArmor") ? BasicArmor(mo.FindInventory("BasicArmor")).Amount : 0;
+				Check("acrossTheBridgeToThePrize", Map26.OnIsland(mo) && arm >= 200 && !ThingNear("BlueArmor", (OX + 480, OY + 1376)) && mo.CountInv("Cell") >= min(300, cells0 + 200),
+					String.Format("%s; armour %d, cells %d (were %d)", Where(mo), arm, mo.CountInv("Cell"), cells0));
+			}
 		}
 		// the waves: the yellow card brings the first into the hub, the blue card (had already: taken again) the second
 		if (At()) { Pose(mo, 2016, 2592, 0); mo.GiveInventory("YellowCard", 1); }
