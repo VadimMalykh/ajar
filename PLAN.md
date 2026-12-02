@@ -25860,6 +25860,8 @@ block). Every other map's wad in both packages is byte for byte as before (compa
   frame 108; a Doom door (blue card) in its east wall to the strongroom, RED), W3 (D, west; frame 109; its stair),
   E3 (D, east; frame 110; the duct's south hatch HS), W4 (E, west; frame 111), E4 (F, east; frame 112; the hatch HN),
   the stores (G, east; frame 113; a Doom door (red skull) to the closet, BLUE), the north stair (G, west; frame 114).
+  [Since 2026-12-03 BLUE leans AFTER in the hall, and the red skull's door it is behind is the machine's second mouth:
+  "MAP25: the second half in after (built 2026-12-03)".]
 - *W3's stair*: 16 steps of 16 up the west side of the wing (x -1248..-1120, from y -5312), a foot of its own at
   floor 0, the landing at 256, DU1 (81) west of it into U1. Its steps are W3's tag: whole while W3 is not taken; taken,
   at -16, a pit of nukage (5 every 32 tics) that is climbed out of into the room.
@@ -28673,6 +28675,8 @@ is no other way in.
   the machine hall's surroundings as MAP21's": the closet is MAP21's security post, ruined, x 1712..1936, y
   1632..1952, 256 high; THEN the doorway is open into the post.) No ambusher's spot is within 32 of the door's mouth
   or 96 of the wall there (asserted in `fight`), nor any supply.
+  [Since 2026-12-03 the post has no door (its doorway open, the supplies for AFTER in it), the red skull's Doom door is
+  in the machine's second mouth and BLUE leans AFTER in the hall: "MAP25: the second half in after (built 2026-12-03)".]
 - *The stores' closet* keeps its red-skull Doom door and holds a soul sphere and a blue armour (tid DOOMS: there while
   the stores are Doom's). (Since 2026-12-02 also the machine's first key, at the back in the middle.)
 - *The pocket NOW*: the machine hall, its corridor west to the passage, the passage north of Entryway (yellow door,

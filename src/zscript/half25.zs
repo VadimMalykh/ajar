@@ -136,7 +136,7 @@ extend class OpenDoorTest
 	static const int SOUTH_TID[] = { 69, 68, 67, 66, 65, 64, 63, 62, 61 };
 	static const double NORTHWAY[] = {
 		-1200, -6730, 90, -1200, -6600,   // D1, the hall to A
-		-1200, -5570, 90, -1200, -5440,   // D2
+		-1200, -5540, 90, -1200, -5440,   // D2
 		-1200, -4272, 0, -1060, -4272,    // D3
 		-250, -4272, 0, -120, -4272,      // D4
 		1200, -4272, 90, 1200, -4150,     // D5
@@ -160,7 +160,9 @@ extend class OpenDoorTest
 		else { px = NORTHWAY[i * 5] + AX; py = NORTHWAY[i * 5 + 1]; ang = NORTHWAY[i * 5 + 2]; gx = NORTHWAY[i * 5 + 3] + AX; gy = NORTHWAY[i * 5 + 4]; tid = NORTH_TID[i]; }
 		if (At()) { Pose(mo, px, py, ang); if (tid != 69) PressUse(mo); }
 		if (End(50)) { Check(String.Format("%s%dOpened", way, tid), AfterLeafHigh(tid) > 60, AfterLeafState(tid)); WalkTo(gx, gy); }
-		if (End(70)) Check(String.Format("%s%dThrough", way, tid), InAfter(mo) && (mo.pos.xy - (gx, gy)).Length() < 24, WhereA(mo));
+		// through: at the goal or past it (the walk slides on after it stops), on the door's line of travel
+		Vector2 dir = (cos(ang), sin(ang)), off = mo.pos.xy - (gx, gy);
+		if (End(70)) Check(String.Format("%s%dThrough", way, tid), InAfter(mo) && off dot dir > -24 && abs(off.x * dir.y - off.y * dir.x) < 24, WhereA(mo));
 	}
 
 	// === MODE=1, steps 6 and 7 AFTER (puzzle25.steps), after the experiment: the player in the hall NOW, the machine

@@ -179,13 +179,18 @@ def dress(lv):
                     sd[part] = pairs.get(owner if owner is not None else f, {}).get(v, FALLBACK.get(v, v))
     m.line_hook = hook
     # Doom's decor of a region taken NOW (tools/look25.py), AFTER as well, always (args[1] 0), where AFTER has a room
+    # (not where a thing AFTER already stands: the fight's supplies are placed before the dressing)
     import look25
-    deco = 0
+    deco = crowded = 0
+    there = [(t["x"], t["y"]) for t in m.things if t["x"] < AFTER_X]
     for th in list(m.things):
         if th["type"] == look25.DOOM_T and th["args"][1] == look25.TAKEN and AFTER_X < th["x"] < 2976:
             x, y = th["x"] + DX, th["y"]
             if any(look25.point_in(polys[i], x + 0.25, y + 0.25) for i in after
                    if box_of(polys[i])[0] <= x <= box_of(polys[i])[2] and box_of(polys[i])[1] <= y <= box_of(polys[i])[3]):
+                if any(max(abs(x - a), abs(y - b)) < 40 for a, b in there):
+                    crowded += 1
+                    continue
                 m.thing(x, y, look25.DOOM_T, angle=th.get("angle", 0), args=(th["args"][0], look25.ALWAYS))
                 deco += 1
     left = sorted({secs[i][k] for i in after for k in ("wall", "side", "ftex", "ctex")
@@ -193,7 +198,7 @@ def dress(lv):
     lv.after_dressed = dict(sectors=len(after), twins=twins, lit=lit, sky=sky, decor=deco, left=left)
     return (f"    MAP25 AFTER: {len(after)} sectors ({twins} with a twin NOW, dressed in its Doom look taken; {lit} lit as it "
             f"taken less {LIGHT_LESS}), {sky} under the sky (C to F), {len(lv.after_heaps)} of rubble, the breach "
-            f"{BREACH[1] - BREACH[0]} wide; {deco} of Doom's decor; Ajar's own names left AFTER: {', '.join(left) or 'none'}")
+            f"{BREACH[1] - BREACH[0]} wide; {deco} of Doom's decor ({crowded} left out where a thing of the fight stands); Ajar's own names left AFTER: {', '.join(left) or 'none'}")
 
 
 # --- the fight AFTER (PLAN.md, "The fight": skill 3; thinned on 1 and 2 as the level's tenants and ambushers are) ------
