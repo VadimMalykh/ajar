@@ -107,12 +107,6 @@ own; no board was promised.
   leak mean there, and where MAP25 then ends so that MAP26 ("the ten levels, in outline") still starts in the
   future; a lab for a third time if the level's own map needs one; then the half as a version of its own, with
   `puzzle25.py` grown by its bits and the walk re-proved.
-- **C: the theatre's cut rooms** (the theatre THEN is MAP03 without the circle, the bar, the cloakroom, the
-  backstage corridor's opening, GREEN's far side in the flies and the nook; the stage, its masking legs and the
-  flies are in since 2026-11-30, "MAP25: the porter's door and the stage"; the manager's office is now in as a
-  bare room, "MAP25: the theatre without notices"; there too the wing stair went, and the flies and the bridge are
-  scenery only, not reached). Was proposed to leave as it is: kept,
-  to be built (see "Decided"); the trip as it stands needs the foyer, the stalls, the stage and the gods.
 - **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
@@ -33016,3 +33010,137 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP25: the theatre's cut rooms (built 2026-12-02)
+
+Task `map25-theatre-rooms` (Claude on Opus, a worker of the Fable session). It builds the Owed item "C: the theatre's
+cut rooms" of MAP25. **Vadim** (2026-11-30, "Owed"): "We'll build items A, B and C in the next sessions." Every owed
+item is built; none is dropped.
+
+**Decided (Claude on Fable, 2026-12-02).** The theatre THEN becomes MAP03 with its front of house and backstage
+whole, as places only. Coordinates are MAP03's (`tools/map_hinges3.py`; MAP25's are + (10240, 0)).
+1. The cloakroom (x -912..-656, y 1100..1356; its door at x -640, y 1196..1260): walked into from the foyer, its door
+   an ordinary door. Its counter as MAP03 has it.
+2. The bar (x 256..1024, y 1360..1680; its opening at x 240, y 1488..1552): walked into. The door at the foot of the
+   circle's stairs (MAP03's bolted door 303, x 352..416, y 1360) is an ordinary door THEN: it opens by USE from both
+   sides.
+3. The circle (x 320..1024, y 896..1088, floor 128; its stairs x 352..416 down to the bar): walked, with its railings
+   and its gap (x 640..768), by which the player drops to the stalls. The stalls' north wall carries the circle again
+   as MAP03 has it.
+4. The backstage corridor through its opening off the stage (x 1536..1728, y 896..960, floor 64) and the green room:
+   walked. The dressing rooms' doors and the star's door stay shut faces (plain, not nailed), their rooms not built.
+   The north masking leg stays if the way round it into the opening is at least 64 wide; if it is not, shorten or
+   move the leg by the least that gives 64.
+5. GREEN's far side in the flies (MAP03's recess at x 1440..1504 on y -192) and the nook (x 512..640, y -224..-96,
+   floor 288): built as MAP03 has them, as geometry only: the recess a dead recess with no line id and no portal, the
+   nook no pick-up and no secret. The flies, the bridge and the landing stay scenery, reached by nobody. No way up is
+   added.
+6. The manager's office gets MAP03's desk back (x -384..-320, y 1760..1888, at 32), if portal B, the open door and
+   the test's probe at (-256, 1880) allow it.
+Rules for all six: nothing of MAP03's that is not scenery comes (no leaning door, no working frame or far side, no
+monster, key, weapon or other pick-up, no secret sector, no ambush); 145 stays the theatre's only frame and YELLOW its
+only door; no new art, notices, signs or pictures; the trip's steps and every statement of `theatre_check` stay true
+word for word; the new rooms are places of the model, each entered only from FRONT (the stage is FRONT's) or from
+another new place, and leading only back to those; 48 of width to pass (design 64); scripted runs prove what the
+circle, the stage and the backstage corridor reach.
+
+**What is built** (`tools/map_opendoor_theatre.py`).
+- The front excerpt's copy of MAP03 holds more of MAP03's sectors: the cloakroom 39-40 and its door 41, the office
+  42-47 as MAP03's (its desk 43 at 32 back; the door 48 still open), the bar 51-85 and its opening 86, the backstage
+  corridor's opening 178 and the corridor 179-181, the dressing rooms' doors 184, 187 and the star's 200 (shut
+  faces), the green room 201-209 and its opening 210, the circle 211-219, its stairs 222-229 and the door at their foot
+  230, GREEN's far side 255-256. The upper excerpt's copy holds the nook 259 (scenery off the bridge).
+- The two ordinary doors (`DOORS`): the cloakroom's (MAP03's room door, its face AJ3D1F) and the stairs' (MAP03's
+  bolted door 303, its face AJBOLT as MAP03 has it). The excerpt walks through them; `_cut_rooms` then gives each its
+  own lines as `ajarmap.roomdoor` lays them: Door_Raise (0, 24, 150), USE from both sides, monsters too, shuts by
+  itself. (The copy's `back=` named MAP03's sector numbers, so the lines are laid again with the new map's leaf.)
+- The dressing rooms' doors and the star's: excerpt's shut faces (AJ3DXB; the star's without its lock plate, by
+  `ajarmap.PLAIN`), nothing behind them.
+- GREEN's far side: its portal line comes dead (`source()`: a special 156 line keeps its mid, AJDR3, GREEN's shut face,
+  and nothing else: no special, no id, no args). The excerpt then sees no portal there, so no recess place comes back.
+- The nook: MAP03's sector at 288..384, special 0 (excerpt clears it); its soul sphere is not brought (only scenery
+  things come).
+- Things that came along (all of MAP03's scenery there): the bar's two blue torches, the circle's two blue torches,
+  the corridor's two candles. No other thing.
+- The circle's two railings along the stalls' north wall (x 320..640 and 768..1024 on y 896) come as MAP03's. `source()`
+  kept a line only when one edge of a kept sector held the whole of it, and each railing runs along several sectors'
+  edges; it now also keeps a straight line covered end to end by kept edges. That brings the circle's railings; the
+  bridge's and the gods' railings, which the same rule now also finds in the other excerpt's copy, were there already
+  and come with the same properties. (The first MODE=9 run showed the player running through the railings into the
+  stalls.)
+- Sectors: the theatre's part of MAP03 159 before, 239 after. MAP25 2162 sectors and 850 things before, 2242 and 856
+  after (the leg's split adds one sector outside the 239).
+
+**Choices (the worker's)**, each the least I saw; the session may undo any:
+- The north masking leg is shortened by 64: y 704..832 (was 704..896). From the house side the way into the opening is
+  144 wide (x 1536..1680) and needs no going round; but the leg stood in the opening's east part and left a slot 32
+  wide (x 1696..1728) from behind it into the corridor, which mapcheck reports (SLOT). Shortened, the way round its
+  free end at the north wall is 64.
+- MAP03's own mapcheck problems in the new rooms (MAP03 itself reports them): the strip 32 wide behind the bar's
+  counter (y 1648..1680) is the counter's now, at its height 40 (the counter runs to the wall); the green room sofa's
+  two ends (x 2384..2448, y 896..928 and 1120..1152, 32 deep pockets at 64) are its arms, at its back's height 104;
+  three lamps that touched a wall stand 4 off it (the corridor's candle at (1168, 1068), the circle's torches at
+  (616, 1068) and (728, 1068)). MAP03's own map is not touched.
+- The door at the foot of the stairs keeps MAP03's bolted look (AJBOLT): no new art.
+
+**GREEN's far side and the nook are seen and not reached.** In MAP03 the flies are reached only through GREEN hung in a
+frame, and the bridge, its landing and the nook only from the flies. THEN no door hangs anywhere in the theatre but
+YELLOW in 145, whose far side is in the gods, so nothing leads up: the flies are 224 over the stage, the bridge and its
+landing 64 over the gods (no jumping in the game). The recess shows GREEN's shut face and is no portal; the nook is
+the floor of an empty room. Both are seen from the circle, the stalls and the stage.
+
+**The model** (`tools/puzzle25.py`). New places of the trip's graph (`TH_ROOMS`): CLOAK (the cloakroom), BAR (the bar),
+CIRCLE (the circle and its stairs), BACK (the backstage corridor and the green room). Walks: FRONT and CLOAK both ways
+(the door), FRONT and BAR both ways (the opening), BAR and CIRCLE both ways (the stairs' door and the stairs), CIRCLE to
+FRONT (the gap's drop), FRONT and BACK both ways (the opening off the stage). `theatre_check`'s statement "the theatre's
+ground only by the gods' drop" is proved with the ground FRONT and the cut rooms (`TH_GROUND`): it compared with FRONT
+alone, and a walk from CLOAK to FRONT would have broken the assertion while the statement stayed true. Its wording is
+unchanged; its counts are: 24 states from the start (16 before), 16 with the player outside the booth (8), 8 with
+the key outside it (4); the booth's 6, the 2 with YELLOW in hand, the 6 without hanging and the shortest trip, 9 moves,
+as before. Step 5b's line is unchanged. The new line (`theatre_rooms_check`):
+
+    the theatre's cut rooms, places of the trip's graph: CLOAK (the cloakroom), BAR (the bar), CIRCLE (the circle and
+    its stairs), BACK (the backstage corridor and the green room): each is entered only from FRONT (the stage is
+    FRONT's) or from another of them, and leads only back to those (8 states with the player in one of them)
+
+**Tests** (`src/zscript/theatre25.zs` `Rooms`, the end of MAP25 MODE=9; `tools/smoke_MAP25_9.cfg` now 7400 tics: run with
+TIMEOUT=300). The harness has run keys (`map25.zs`: RUNKEY, SIDEKEY, and `Keys`' third argument, a strafe).
+- MODE=9 grown, `Rooms`: no monster, no pick-up, no secret sector in the theatre (thNoPickupNoMonsterNoSecret); the
+  cloakroom's door shut, opened by USE from the foyer, the cloakroom entered; the bar entered by its opening; the
+  stairs' door shut, opened from the bar, up the stairs to the circle, the circle walked to its east end; the same
+  door shut again by itself, opened from the stairs, down into the bar; walked off the circle's gap, the drop to the
+  stalls (z 0); runs (forward at a run, with and without a strafe at a run) at the railing west, east and slanting,
+  at the circle's east and west ends: the player stays on the circle (z 128); off the gap straight, towards the stage
+  (two runs) and towards the gods (two runs): he comes down in the stalls or the pit (z 0 or -48, never on the stage,
+  the gods or the circle again); the stage to the backstage corridor west of the north leg; from behind the leg round
+  its free end into the corridor; along the corridor to the green room; each of the dressing rooms' doors and the
+  star's: USE says nothing, walked into it stops the player in the corridor; runs at the corridor's west end and its
+  south wall, at the green room's east end (onto the sofa, z 104, no further), from the stage towards the circle
+  (down into the pit, never onto the circle), at the flies from the stage (stays on the stage, z 64), into the corridor
+  slanting: each stays where it is or reaches only the places named; GREEN's far side: its line no id (none of 1..999
+  names it), no special, no portal, no frame within 128, its face AJDR3, the recess floor 288 (thFliesRecessDead); the
+  nook 288..384, not secret (thNookNoSecret); the office's desk at 32, the probe (-256, 1880) and the door's inside
+  at 0 (thOfficeDesk). **89 checks, 0 failed** (51 before; the 51 the same checks, unchanged, no probe changed).
+- MODE=11: 44 views, 188..231 ("theatre's views over: 188 to 231"; `smoke_MAP25_11.cfg` 88 shots; `_5e.cfg` 34 shots
+  more, 130; `board25_shots.sh`'s count 253 views). The 17 new ones (212..228, before the three with YELLOW hung):
+  the cloakroom's door from the foyer, the cloakroom and its counter, the office with its desk (the trials room seen
+  through portal B), the bar from its opening, the bar inside, the stairs' door from the bar, up the stairs, the
+  circle along its railing, down from the gap into the stalls, from the circle over the house (the stage, the flies,
+  GREEN's face), the stalls' north wall with the circle over it, the stage's opening by the north leg, the backstage
+  corridor, the green room, GREEN's far side close (from the flies), the nook close (from the bridge), the flies from
+  the stage. Each looked at: no missing texture, no hall of mirrors, no sky where a wall should be. The nook's back
+  wall is near black (MAP03's light 110 there).
+- MODE=1: 79 checks, 0 failed, levelExited (base: 79, 0, levelExited). MODE=10: 72, 0, levelExited (base: the same).
+  Run on a quick build of the branch, both without ajar-classic.pk3, against a quick build of the start (35c6f87).
+- `mapcheck`, `thingcheck`, `itemcheck` of `map_opendoor`: 0 problems each (2242 sectors, 856 things, 229
+  monsters, 2 secret sectors; the SLOT note). Before the mends of "Choices" mapcheck reported 7
+  (MAP03's own: 3 lamps on a wall, 3 slots; the leg's slot).
+- The package against the start's (quick builds of both): every entry the same but `maps/MAP25.wad`,
+  `zscript/map25.zs`, `zscript/theatre25.zs`; 58 of 59 maps byte for byte, MAP03 among them. The build's printed
+  lines: the same but the theatre's (`theatre_check`'s counts, the new line, the measure line) and MAP25's sector
+  and thing count; the budget and monster lines unchanged.
+- FULLBUILD
+
+**Not done, not verified.** Not played by hand. The tour (MODE=5) not run (its `_5e.cfg` grown by the 17 views'
+shots, not run). The runs are scripted at the speeds the harness gives (forward 0x3200, strafe 0x2800), not with
+real input. MODE=2, 3, 4, 8 and MAP=LEAK not run (nothing they visit changed but MAP25's wad).
