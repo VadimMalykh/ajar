@@ -141,6 +141,10 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the Circle's fight, new in the third version, included).
+- **B: the lion's cage in the room behind the hub's E door.** The room does nothing but hold its tenants; id's
+  lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
+  now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
+  behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -33254,6 +33258,46 @@ Frame 108 is in it (the model stayed well under the two million states).
 44, 48); the porch is 8 over the ring (a step down out of the doorway); the island's revenants and, on 4-5, the arch-vile
 see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
 blue door; the hell knights before the blue door are not seen from the porch.
+
+## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice, nothing built)
+
+**Vadim** (2026-12-02, playing the third version, with a shot of the room behind the hub's E door): "what about this
+room? Anything it can do?" Offered by the session (Claude on Fable): 1 the lion's cage, 2 only a reward, 3 the face
+taken away, 4 as it is. **Vadim: "Yes, let's go with option 1, but not now. Add it to "owed" plan."** So it is in
+"Owed" (MAP26, B) and waits for his word; what follows is the outline to build from, not yet read by Vadim beyond the
+option's two sentences.
+
+**What the room is.** Tricks and Traps' sector 18 (x 2256..2560, y 2368..2688 own = level; FLAT18 under FLOOR4_8,
+BRONZE2, 128 high, light 144), behind the E door (37; line 66). In id's map it is the teleporter room: the METAL4
+block in its east side (x 2432..2560, y 2432..2624) is a cabin. Its west face's middle (line 243, x 2432, y
+2496..2560, upper SW2LION) is the door 20 (64 by 64, tag 1), opened by a shot (special 46, GR Door_Open); behind it
+16 (64 by 64, id's arrival point, thing 46, at (2528, 2528); line 249 between 20 and 16 a teleporter, tag 14); at the
+block's two ends the pads 17 and 19 (GATE2, light 224, behind MIDBARS1 from 16; entered from the room over lines 248
+and 242, WR teleporters to tags 15 and 16: id's sectors 5 and 124, cut in MAP26). id's candle (thing 121, at (2400,
+2528)) stands before the lion. MAP26 keeps 18 alone: `tools/map_anydoor.py` `hub()` makes lines 242, 243 and 248
+walls, so the lion is a picture; the room holds `E_TENANTS` (4 / 6 / 8 on skills 1-2 / 3 / 4-5) and nothing else.
+
+**The outline (option 1).**
+- 20 and 16 are kept (`H_KEEP`); line 243 is id's again (the lion opens to a shot, and stays open). 17 and 19 stay
+  cut (their lines walls, as now): the pads led out of what MAP26 keeps. Line 249's teleporter off.
+- In 16, behind the lion: **an arch-vile** (asleep, facing west; skills 4-5 as skill 3 unless the play says
+  otherwise; skills 1-2: to be settled when it is built, a revenant or the arch-vile all the same), and behind it,
+  against the east wall, **a BFG9000** (the level has none; cells: 660 on skill 3 by the budget).
+  16 is 64 by 64: an arch-vile (radius 20) and the BFG fit; whether it walks out through 20 (64 wide) is to be
+  measured.
+- **What it is for:** a temptation at the hub, where the dead lie (E's tenants, the launcher hall's demons, both
+  waves, what came through doors). Shot early it raises a few imps; shot late, barons. The doors answer it: RED in
+  a gate leads it to the crusher's box, YELLOW opens the cyberdemon on it. Nobody has to shoot the lion: harder only
+  for whoever does, and the BFG pays for harder fights (the tuning, "Owed" A).
+- **To be looked at when it is built:** the arch-vile raising what the tests and the level count (the waves by tid,
+  the horde; a mancubus or an arachnotron raised after 666 / 667: it gets to D only through a door's far side, which
+  no door has in the hub, but `map26.zs` should hold if one is raised); the leash (it does not pass a key gate, as
+  any monster); the budget printed again (the arch-vile unpaid or paid: say which); `puzzle26.py` unchanged (no key,
+  no door, no frame); tests: MODE 8 a shot opens the cabin, the arch-vile out, the BFG taken; a view in MODE 9;
+  mapcheck, thingcheck, itemcheck.
+- Put aside, with the reasons given to Vadim: the pads as a way back from the arena (the doors' own job: a door hung
+  in one of D's frames is that short cut); the hub's waves arriving out of the cabin (both come while the player is
+  away, in C and in K: he would not see it).
 
 ## MAP20: the float's deck drawn in one colour (mended 2026-12-02)
 
