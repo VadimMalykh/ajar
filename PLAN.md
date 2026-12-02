@@ -64,26 +64,15 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **The music of the second half: something more active** (Vadim, 2026-12-02, while playing the level: "could we
-  change music for the second half to something more active? Just add this to owed plans, don't do now."). Owed,
-  not built, nothing of it designed. Now one piece plays from the load to the end: `AJM_EGR5` (`src/mapinfo.txt`;
-  `tools/music.py` calls it "slow, ambient"). Plan (Claude's, a line only): a second piece of the level's own from
-  `tools/music.py`, faster and with a beat, and one change to it at a point of the level, after a wait, as MAP26
-  changes by place (`classic.zs`) and MAP21 to 25 by time. To settle with Vadim first, since he did not say:
-  where the second half begins (a place, or a thing done: a basin filled, a key taken), whether the slow piece
-  comes back anywhere after it, and what "more active" is to sound like (a piece to listen to before it goes in).
-  A small task of its own, outside "The order" below: any session may take it.
-  Vadim, later the same day, answers two of the three: "if user played this scenario (first went to the main exit
-  through the battle, and we changed music to more active, but then user returns to find that secrets, can we
-  switch music back to what we have now?" So the active piece belongs to the way to the main exit through the
-  battle, and **the slow piece (`AJM_EGR5`) comes back when the player turns back from there** to look for the
-  secrets. Claude's reading, to be checked with him when it is built: the change is by place and by what goes on
-  (on while the fight on the way to the night room runs or the player is on that way; back to the slow piece,
-  after a wait, once he is back in the works with the fight over), not a one-way switch. Which fight "the battle"
-  is (the company in the machine hall and the tunnel when the first leaf hangs in the night room is the likely
-  one) and the sound of the piece are still open.
-- Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+- Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
+- The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
+  with owed plans") was built the same day ("MAP20: music by place (built 2026-12-02)", at the end): the fast
+  piece `AJM_EGR1` beyond the sluice, the slow `AJM_EGR5` back in the works, each change after a wait. For play
+  (Vadim): whether the fast piece suits, whether the cut between the two is too abrupt, the waits (1 s in, 6 s
+  back, 10 s at least of each piece).
+- Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
+  Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
 
 ### MAP21 "In the Long Run"
 
@@ -33782,6 +33771,178 @@ build: AFTER MODE=1 20, MODE=8 4, MAP25 MODE=10 72 and levelExited, 0 failed eac
 **Left undone / not verified.** Not played by hand. The engine with a second Entryway and a 2.9k-sector MAP25
 (point 7) not tried. MAP25 itself has no AFTER yet. A monster standing in the cover's sector when the ceiling
 snaps down: the move is refused by the engine (MoveCeiling without crush) and the cover stays up; not tested.
+
+## A built way out comes down again (2026-12-02)
+
+Vadim, 2026-12-02, on MAP20: he hung both leaves of the TEAL Pair in the plain night room, and then could not take
+them down to build the secret way out or to open the cell (the third secret), both of which need the Pair: "how
+did we get the rule that it's once built we cannot redo it? I don't remember when it's set and actually don't see
+real reasons for that. Other than building way-out, they're still normal doors and can be used and reused." (He had
+said the same of MAP10's chain on 2026-11-17: "a brass frame is a frame like any other, and either door can be taken
+down again".)
+
+**Where the old rule came from.** With the first way out the player builds (MAP05 "Lost Property", commit 3391618,
+2026-11-15): "the door loses its leaf and becomes the doorway of `way_out()`, for good". That was Claude's wording of
+the first version, never asked for by Vadim, and nothing in a puzzle needed it. The secret way out with PINK (MAP15,
+dc3f7f3, 2026-11-19: "This is a secret way out now."), the Pair's way out (MAP20, 2026-11-28: "a leaf hung in a
+brass frame can be taken down again until both hang (then they stay, as a door come home does)") and the secret
+one with the Pair (2026-11-29) copied it.
+
+**The rule now, for every map.** A door that has come home is still a door. The player takes it down again, or
+swaps it out, by USE at its frame exactly as any hung door, and with that the way out is shut again: its mouths are
+what they were before it was built (the frames' USE lines), `wayOutBuilt` / `secretOutBuilt` false. Hung there
+again, it is built again. Nothing else about building a way out changed: where, with which door, what is said on
+hanging, walking into a mouth ends the level. Monsters (the thief, the porter, the lodger) still leave a come-home
+door alone (`AjarDoor.Stuck()` is true for it), so no monster un-builds a way out. Still refused, as before: a fixed
+doorway of the building (nailed at load, `args[3]`; MAP22's excerpts), a chain's doors while the player is on the
+line (MAP10's kind, the chain's own rule: `nowTheyStay` / `itsDoorsAreDoorsAgain` unchanged), an old door ("Rusted
+to its frame."), a Stray door on its way, a door nailed by a room of goes (pdox.zs).
+
+**What was built.**
+- `src/zscript/ajar.zs`: `AjarDoor.home`, set by `ComeHome` (only for a door not nailed before, so never for a fixed
+  doorway, and never for an old self, which goes with its door: `then.zs` `OldUnhang` as before). `UnHome(d, f)`,
+  called first thing in `Unhang` (so every way a door leaves its frame, the player's take-down and swap and the
+  scripts' `Unhang`): `LeaveHome`, the door's `nailer` and `home` cleared; for a Pair (both leaves come home by one
+  hanging) both leaves' `nailer` and `home` cleared with one `LeaveHome`, and the leaf left hanging is a leaf like
+  any other (shut, drawn on its line, until its twin hangs somewhere). `UseFrame`: the nailed-door refusal no longer
+  applies to a door that is home and nailed by itself; it falls through to the ordinary rules, every frame's own
+  refusal for a carried door as written (a brass frame that takes one door still refuses a swap for another; a
+  PAIR_ANY frame takes any, so a swap there works). "This is the way out now." is now said only by a chain's door
+  while the player is on its line; "This is a secret way out now." is said by nothing (the branch was only for
+  doors come home, and is gone). `HomeMouths()` (the tests: the mouths as special/activation/args[0]).
+- `LeaveHome` restores from `homeLine`, which keeps the mouths as first seen before any `ComeHome`: a Pair's two
+  `ComeHome` calls record them once, and a way out built, shut and built again records nothing new (MAP20 MODE=8
+  builds and shuts the plain one three times, MODE=6 the secret one twice: the mouths are as at load each time).
+- What is said on taking a come-home door down: the usual line plus "The way out is shut again." ("The secret way
+  out is shut again." in a secret frame), e.g. "You unhinge a leaf of the TEAL pair.\nThe way out is shut again.";
+  on a swap, the swap line as it was plus the same second line. Only where what is said has one line (two lines
+  at most): the clocked door's take-down is two lines already and keeps its own. On hanging: unchanged.
+- The look: a door home is still hidden (the open doorway); taken down it is carried as any door.
+- `tools/solve.py`: the move "the way out, built: it stays" (`home_frame` with `home_door`, MAP22) is gone, and
+  `stays` is now only for a door that never comes down (MAP03's old YELLOW); `tools/map_institute5.py` (MAP15) no
+  longer marks PINK in the secret frame `stays`. The docstrings say the new rule. The other puzzles with
+  `home_frame` and no `home_door` end the search at the way out built (a won state is not expanded), so nothing
+  there changed.
+- The generators' words: `tools/ajarmap.py` `way_home` and `way_pair` docstrings, `tools/map_highwater.py` comments
+  and its measure's lines 9 and 12 ("A leaf there comes down again, also when both hang: the way out is shut again";
+  "a leaf comes down again from it, and it is shut again"). No map changed: the 59 map wads of the package are byte
+  for byte those of main's package (same tree, built 20:44); only `zscript/ajar.zs` and `zscript/map20.zs` differ.
+
+**Tests** (every check of the old rule turned round, none deleted):
+- `MAP=TEST MODE=12` (the way home): `itStays` became `takenDownTheWayOutShut` (YELLOW in hand, not nailed, way out
+  false, mouths as at load, "You unhinge the YELLOW door.\nThe way out is shut again.") and `hungAgainBuiltAgain`;
+  then out by it as before.
+- MAP20 MODE=1: `leavesStay` became `plainWayOut_takenDownShut` and `plainWayOut_hungAgainBuilt` (`PairComesDown`:
+  the south leaf down, the way out shut, the mouths as at load, the secret way out untouched, the north leaf shut in
+  its frame and nailed by nothing; hung again, built again, both leaves home); out by the north mouth as before.
+- MAP20 MODE=6: `secretLeavesStay` and `noSwapInASecretFrame` became `secretWayOut_takenDownShut`,
+  `secretWayOut_hungAgainBuilt`, `secretWayOut_swapShut` (GREEN swapped for the east leaf: "You swap the TEAL door
+  for the GREEN one.\nThe secret way out is shut again.") and `secretWayOut_swapBackBuilt`; out by Exit_Secret as
+  before.
+- MAP20 MODE=8: `leavesStayForGood` and `noSwapEither` became `pairWayOut_*` (the same four), and the mode goes on
+  with Vadim's case: with the plain way out built, a leaf taken down (`vadim_firstLeafDownTheWayOutShut`: the other
+  a plain shut leaf, nailed by nothing), carried (posed) to the secret night room and hung in its east frame (it
+  opens onto its twin in the plain room's north frame, as any Pair), the second leaf taken down (no second line:
+  it was no longer home), hung in the west frame: the secret way out built (`vadim_secretWayOutBuilt`), and out by
+  its mouth (`vadim_exitBySecretWayOut`, in `WorldUnloaded`: next map the secret one).
+
+**Runs** (on a quick build of this tree, `AJAR_QUICK=1`; ZScript the same as the full build's):
+- `MAP=TEST MODE=12`: 4 checks and `levelExited`, all 1.
+- MAP20 MODE=1 (-nomonsters): `checks=114 failed=0` (was 113: one check became two), `levelExited`.
+- MAP20 MODE=3: `checks=31 failed=0` (as before). MODE=6 (-nomonsters): `checks=63 failed=0` (was 61: two became
+  four), `levelExited`. MODE=8 (-nomonsters): `checks=46 failed=0` (was 39: two became four, five new),
+  `levelExited`. MODE=11: `checks=56 failed=0` (as before), `levelExited`.
+- MAP05 MODE=1 (the first built way out): 28 checks, all 1, `levelExited`. MAP24 MODE=2 (the old self's way out,
+  `OldUnhang` → `LeaveHome`): `checks=82 failed=0` (as before).
+- MAP09 MODE=3 (the chain; `nowTheyStay`, `itsDoorsAreDoorsAgain` the chain's own rule): 19 checks, all 1,
+  `wayOut=plain`, `levelExited`. MAP10 MODE=3 (the longer loop): 16 checks, all 1, `wayOut=secret`, `levelExited`.
+  MAP15 MODE=3 (the secret way out with PINK): 13 checks, all 1 (`secretWayOutBuilt`, `plainWayOutUntouched`),
+  `levelExited`.
+- The full build (solver on; `./build.sh`, 72 minutes with other sessions building): exit 0, every proof re-run
+  (the solver changed) and every one's lines word for word as before: 23 puzzles, 0 stuck each, nothing lost (MAP01
+  "cell, ledge" as before). MAP15's and MAP22's state counts (1295518, 1212387) are unchanged too: in both the frame
+  takes the one door only (`only`), so the one move added, taking that door down, is the exact inverse of the
+  hanging the player made standing there with it in hand, and brings back a state already counted. Its package's
+  maps and ZScript are byte for byte those of the quick build the runs above used.
+
+**Not done / to be judged.**
+- Every play use of `wayOutBuilt`, `secretOutBuilt`, `nailer` and `ComeHome` was looked at. One-shots or not about
+  a door come home, left as they are: `SayHung` (what hanging says), `AjarDoor.Show` (a door home is the open
+  doorway; with `nailer` cleared it is drawn as any), `Stuck()` and the thief's two uses of it (enemies.zs), the
+  Stray door's `nailer` tests (a Stray never comes home), the chain's own nailing and `chainBuilt = wayOutBuilt`
+  (`ChainUpdate`, `ChainTick`; a chain's frames never `ComeHome`), the load-time nailing of fixed doorways, pdox.zs's
+  rooms of goes (nailer the room: still refused), `OldUnhang` (the old self is never `home`, and goes as before),
+  doorprobe.zs (a probe tool, skips nailed doors), the company for the walk back (cause 66, `PairLeafIn`: a
+  one-shot), and the tests' own reads. One follows the way out's state and was left as it is: MAP24's
+  `AjarLeftHanging` says "The brass
+  frame is empty again.\nThe BLUE door was never left hanging." whenever `wayOutBuilt` goes false. In MAP24 only
+  BLUE's old self builds the way out (the grille keeps BLUE itself from frame 106 NOW), so the words stay right;
+  should BLUE ever be hung in 106 NOW itself and taken down, they would be wrong. No other play state hangs on a
+  built way out.
+- Not played by hand. The way-out tests of MAP11..14, 16, 18, 21..23, 26 and 32 were not run (their tests do not
+  touch a built way out after building it; the rule changes nothing there unless a later step USEs the home frame
+  again).
+
+## MAP20: music by place (built 2026-12-02)
+
+**Vadim** (2026-12-02, playing MAP20): "map20 - could we change music for the second half to something more
+active?"; then: "if user played this scenario (first went to the main exit through the battle, and we changed music to
+more active, but then user returns to find that secrets, can we switch music back to what we have now?"; and: "let's
+do music too, not with owed plans".
+
+**The rule as built** (`src/zscript/music20.zs`, `HighWaterMusic`): the music follows the place, not the story. The
+works (everything on the works' side of the sluice, the secret parts too: the left-handed bath, its passage, the
+secret night room, the cell) play the level's own slow piece, `AJM_EGR5` (mapinfo's, from the load; not changed).
+Beyond the sluice (the tunnel, the inner gate, the machine hall, the exit door's strip, the night room with its
+grates and recesses: the second half, Doom leaking in) the fast `AJM_EGR1`. Each change waits:
+- to the fast piece once the player has been beyond the sluice 35 tics (1 s) without a break;
+- back to the slow one once he has been on the works' side 210 tics (6 s) without a break (really gone back, not
+  dodging out of a fight through the sluice);
+- no change before the piece playing has played 350 tics (10 s), but the level's first change;
+- in the sluice's own sector (the 32 between the sides) both counts hold; a dead player changes nothing.
+Both ways as often as the player goes (the two leaves fetched from the works, the secrets after the way out): no
+latch. The change is a plain `S_ChangeMusic`, as MAP26's music by place (`classic.zs`).
+
+**Why AJM_EGR1**: the fast piece on the slow one's harmony ("on Garmonic's harmony: fast, turned over: the held note
+on top on a muted guitar, the hidden notes a heavy riff slipping below it"), made by `tools/music.py` long ago, in
+every build, played by no level until now. No music was written or changed.
+
+**How the place is known**: by three rectangles, MapSpots 3153 (the sluice's sector, 5184..5216 x 1280..1344: neither
+side), 3154 (the tunnel with its inner gate, 5216..5600 x 1248..1376) and 3155 (the machine hall, the exit strip and
+the night room, 5600..6336 x 1056..1568), args (x0, y0, x1, y1), placed after every other thing of the level
+(`tools/map_highwater.py`, its last block). One x threshold was not enough: the outfall (GREEN's far side, 5248..5632 x
+1504..1824) and the reservoir (BLUE's, 5248..5632 x 2624..2944) lie east of the sluice too, and the player can be in
+them. The build checks (and stops if not) that the sluice's sector lies whole in 3153, each sector made from it to
+the night room's last (the way out: 33) whole in 3154 or 3155, and no other sector reaches into any of the three;
+the measure prints it as its last line ("music by place ... yes"). MAP20's map differs from before only by the three
+MapSpots at its end; no other map changed.
+
+**The test**: `MAP=MAP20 MODE=20 EXTRA=-nomonsters tools/smoke.sh` (`HighWaterMusicTest`; `tools/smoke_MAP20_20.cfg`
+saves at 3200 tics and loads 20 after), by posing the player: at load the level's own and no change; twenty places
+read as meant (the start, the lower yard, the wheel's lamp, the sluice, the tunnel's west end, the tunnel, the inner
+gate, the hall, the exit strip, the night room and its two recesses, the outfall, the reservoir, the secret night
+room, the left-handed bath); the tunnel: not at 34 tics, the fast piece at 35; the hall, the night room: no further
+change; the sluice 400 tics: nothing, the count beyond held; the lower yard: not at 200 nor 209, the slow piece at
+210; a hop of 20 beyond and back: nothing, the count anew; beyond again: wanted after 35 but not before the slow one
+has played 349, the fast one at 350; the lower yard at once: wanted at 210, not before 349, the slow one at 350; the
+secret night room and the left-handed bath 400 each: slow, nothing; health 0 in the tunnel 100 tics: nothing
+counted; alive there: the fast one at 35; saved and loaded: the fast one still, its counts as saved; the lower yard:
+the slow one 210 after the load. Six changes, as many as the test saw. **43 checks, 0 failed.** (HighWaterTest's
+line `highWaterDone=1 checks=0 failed=0` comes first in this mode: it has nothing for 20; left as it is.)
+
+**MODE=1** (the level's solution walked to the way out): `MAP=MAP20 MODE=1 EXTRA=-nomonsters TIMEOUT=900`, 113 checks, 0
+failed, out by the way out (as on main). Its music lines: `music=AJM_EGR1 t=9242 at=5551,1312` (the tunnel, at the
+shut inner gate: the first time beyond); `music=AJM_EGR5 t=9695 at=5080,2016` (back in the works, in L, for the leaf
+from 107); `music=AJM_EGR1 t=10367 at=5784,1312` (the hall, with the leaf from 108, to the end). The scripted walk
+carried the first leaf through the sluice into the night room at about t=9800..10040, under 10 s after the slow
+piece came back: the 10 s rule kept the slow one for that whole trip (the script is quicker than a player; a player
+who is that quick hears the slow piece in the hall for a while).
+
+**Not verified**: a human has not heard it. Whether the fast piece suits the hall and the night room; whether the
+cut between the pieces (a plain `S_ChangeMusic`, no fade) is too abrupt; whether 1 s, 6 s and 10 s are right. Under
+the smoke test's `-nosound` the engine plays nothing, so what is checked is the handler's own state and its lines,
+not the sound. Savegames: the handler's state comes back with a load (MODE=20); that GZDoom puts the saved music on
+again at a load is the engine's (as MAP25's MODE=7 found for `AjarClassic`), not heard here.
 
 ## MAP25: the theatre's cut rooms (built 2026-12-02)
 
