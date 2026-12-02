@@ -32251,8 +32251,9 @@ the walker 37 off it, a unit out of reach (the earlier runs took it: nobody stoo
 megasphere once more after the tenants are put down, with the kept imp put at (-800, -2250) first; test code only
 (`src/zscript/map20.zs`). After it, on the full build: MODE=11 twice 56/0, MODE=12 14/0. That run was also cut off
 by `TIMEOUT=400` at tic 5740 of about 7000: the machine's load was 26 to 32 and the game ran at 14 tics a second,
-so MODE=11 wants `TIMEOUT=900` on a busy machine. Main was merged a fourth time after that (MAP34's fight: nothing
-of MAP20's); the merge to main was made only after the full build and MODE=11 passed on that tree too.
+so MODE=11 wants `TIMEOUT=900` on a busy machine. Main was merged twice more after that (MAP34's fight, then its
+room 6: nothing of MAP20's; with the fight the build and MODE=11 passed, 56/0); the merge to main was made only
+after the full build and MODE=11 passed on the last tree too.
 
 **Bends from the design.**
 - The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
