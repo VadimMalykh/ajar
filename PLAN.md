@@ -64,10 +64,9 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **C: Ajar's own company.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as decided", 2: three
-  lodgers, and water in a frame shuts it to a lodger); to be built, task `map20-lodgers`.
-- **C: the left-handed bath as a room of play.** Designed 2026-12-02 (the same section, 3: the cell under the deep
-  end, opened only by draining the bath from inside the copy with the Pair); to be built, task `map20-bath-cell`.
+- **C: the left-handed bath as a room of play.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as
+  decided", 3: the cell under the deep end, opened only by draining the bath from inside the copy with the Pair); to
+  be built, task `map20-bath-cell`.
 
 ### MAP21 "In the Long Run"
 
@@ -31529,3 +31528,97 @@ it has no shadow on the water. The float looks like a tarred lighter, the alcove
 timber.
 
 Not played by hand.
+
+## MAP20: the lodgers, and water in a frame (built 2026-12-02)
+
+Built as decided ("MAP20 "High Water": the second version, as decided", 2), task `map20-lodgers`. Not played by
+hand: everything below is from scripted runs.
+
+**The rule, as coded.** `src/zscript/water.zs`, `AjarWaterHandler.Standing(f)`: the basin a door hung in frame f
+links (`BasinAtLine` of the frame's line, as `Links` takes it) is wet and stands `AjarPressureDoor.HOLD` (16) or
+more over the frame's sill (`Sill`); no basin there (an outfall is never wet), no basin in the level, or before
+the handler's first tic: false. `src/zscript/enemies.zs`, `AjarLodger.Flooded(f)` asks it (false on a map with no
+water handler). The lodger treats a flooded frame as one with a door in it, at every point where it asked for a
+door before: `A_LodgerWait` skips it when choosing where to knock (after the sight test, so that every other map
+draws the same random numbers); `A_LodgerEmerge` does not come out of it (flooded while it knocked: it goes back to
+waiting, 70 tics, and may choose again); `WayBack` does not take it as a way back in; `A_LodgerBack` and
+`A_LodgerSink` give up a frame that floods while it walks back or sinks. Shut out of every frame it may use it is
+shut out as before (stays out, fights on); and since the drowning rule takes every walking monster that is
+shootable, a lodger shut out under water drowns (inside a frame it is not shootable and is not hurt).
+
+**The line** (`src/zscript/ajar.zs`, `AjarHandler.LodgerShutByWater`, said as `LodgerKnocks` says its own, once a
+level): "Water stands in that frame:\nnothing comes out of it, and nothing goes back in." (the brief's words, broken
+after the colon as the level's other lines are). It is said when water, not a door, shuts a lodger out of a frame
+it would otherwise have used *where the player can see it happen*: a knock that does not come out, the nearest way
+back (that it could walk to) under water, a frame that floods while it walks back or sinks. Not when water only
+keeps it from choosing a frame to knock at (`A_LodgerWait`): then nothing shows, and a line from nowhere would read
+as a mistake. So a lodger that water keeps in from the start (the dock with BLUE alone) says nothing.
+
+**The three lodgers** (`tools/map_highwater.py`, `LODGERS`; thing 20005, placed after every other thing: the 413
+things of before are where they were, the three are the only additions):
+- the cooling hall's at (3248, 704) on the north walkway, east of 111; args (512, 111, 112, 113); every skill.
+- the dock's at (3488, 1440) on the quay's east end by the gateway (the first spot, y 1424, touched the quay's
+  south wall: mapcheck); args (448, 151, 152); skill 2 and over.
+- the lock's at (4000, 2344) in the upper yard at the lock's open sill (the whole lock is basin K, so it stands
+  just outside, on dry ground); args (480, 131, 133, 135); skill 3 and over.
+Each sleeps until the player is within its wake radius of where it stands. A spot is only where it sleeps and what
+wakes it: once awake it knocks in front of whichever frame of its own it chooses.
+
+**The build's check** (`lodger_checks`, beside `bath_checks`; it fails the build, and prints one line after the
+swimming bath's): every lodger names only its own place's frames and at least one (all 0 would be any frame),
+none of the swimming bath (141, 142), the plunge hall (101, 102), the wheel house (107, 108, 109), the feed tank
+(121) or a night room (194..197); three of them, one in each place's box, from the skill decided; each on dry
+floor (no basin), clear of every other thing and of the fronts of frames and doors; and none moves a door. Tried
+once by hand on the generator's things (a lodger given 141, given no frame, stood in Q): each is named a
+problem, and a problem stops the build.
+
+**Budget** (`tools/budget.py`): skill 3 187 monsters, hp 33120, ammo dmg 64770, x1.96 (was x1.97); skill 1 x3.43.
+Nothing added.
+
+**Tests.** MODE=10 (`MAP=MAP20 MODE=10`, with monsters: every monster but the lodgers cleared; `tools/smoke_MAP20_10.cfg`):
+32 checks, 0 failed. The lodgers' own state machine runs; the script only poses the player, hangs doors and holds
+or frees a basin's level. The cooling hall as found (C 96: 112 and 113 under water): it knocks at 111, the two
+flooded ones skipped for their water (in sight and in reach) twice, comes out, and later goes back into 111. The
+dock: BLUE in 152 with Q held dry, it knocks at 151; Q freed, it is at -8 in 34 tics and the lodger stays in (the
+line said, the first time); BLUE alone keeps it in for 280 tics more. BLUE moved to 151, Q held dry again, the
+player on the float's deck at the east stop (out of its reach, so that it hunts rather than strikes): it comes out
+of 152, Q is freed, and when it wants back 152 is under 24 of water and 151 has BLUE: shut out (water shut it out
+7 times in the run, each time it wanted back in), the line not said again, it fights on in 24 of water, not
+drowned. The lock, dry, a leaf in 135: it knocks at 131, the other leaf hung there while it knocks keeps it in, and
+nothing is said (a door, not water). The lock's sequence: the leaf down, BLUE in 131, K at rest at 96 (the
+measure's 96.00; the player outside, the lock's door shut); the player swims up to the shelf: it knocks at 133 and
+comes out on the shelf, 8 deep (its one moment); BLUE moved to 133 (K to 184): 131 empty but flooded, 133 BLUE,
+135 the leaf: shut out, drowned (three hits of 20). Each lodger kept to its own frames, never knocked at, came out
+of or went into a frame with a door or water in it; the line said once in the run.
+
+Run again on the full build, all pass: MAP20 MODE=1 (-nomonsters) 113 checks; MODE=3 31; MODE=5 (with monsters:
+the lodgers are in it now, asleep all through, since the player stays in the changing room) 28; MODE=6
+(-nomonsters) 61; MODE=8 (-nomonsters) 39; MODE=9 (-nomonsters) 48; WATER MODE=1 10, MODE=8 4. The build's measure:
+every line as the dock's build printed it, and the lodgers' line after the swimming bath's. mapcheck 361 sectors,
+416 things, 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of before, nothing new. The lodger
+elsewhere: `MAP=TEST MODE=7` (its own test) 6 of 6; MAP24 MODE=1 57/0, MODE=2 82/0, MODE=6 (it watches the lodger)
+90/0 (MAP24's frames 102 and 105 are in outfalls, never wet: the rule never applies there); MAP02 to MAP10 MODE=1
+and MODE=2 (the tour, with their lodgers) and MAP10 MODE=3 run to their end with no script error and no failed
+line (MAP10 MODE=1: the same 12 ambushers). Those maps have no water handler, and there the lodger's code takes the
+same steps and the same random numbers as before.
+
+**Bends from the design.**
+- The lock's lodger does not stand in the lock: the lock is basin K from wall to wall, so it stands in the upper
+  yard at the open sill and wakes within 480 (the whole lock and its door from the lower yard).
+- The line is not said when water only keeps a lodger from choosing a frame (above). Water shutting a lodger out
+  is counted every time (`lodgerWaterShuts`, and each lodger's `waterShuts`, for the tests); a lodger shut out
+  asks again every 10 steps, so the count runs up while it fights on.
+- MODE=10 holds Q dry with the test's `Set` while BLUE hangs (so that the knock comes before the water) and frees
+  it at the knock; K and C's levels are the water's own.
+
+**What reads badly, or is unproven.**
+- In MODE=10 the lock's lodger did not drown on the shelf: standing at 133's mouth when BLUE was hung there, it
+  walked through BLUE into the reservoir (96 deep, behind the water tower's glass) and drowned there, in both runs.
+  The level's rule took it, but not where the design pictured; a shut-out lodger may walk through any hung door
+  (GREEN in 151 or 152 would put it in the outfall, dry: seen through glass from the lower yard, and out of the
+  game for good). Not changed: monsters walk through doors everywhere.
+- A lodger's hunt lasts as long as it strikes a player who stands still (its steps count only while it walks):
+  the cooling hall's went back into 111 some 300 tics after it came out.
+- The rule is proved only by the scripted run; the cooling hall's lodger in the meant answer for the feed tank (a
+  leaf in 113, BLUE in 111, C at its brim) is not run, nor the dock's stream (a door in each end).
+- Nothing played by hand; the fights with lodgers in them are not tuned.

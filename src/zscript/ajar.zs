@@ -1134,6 +1134,20 @@ class AjarHandler : EventHandler
 		Say("Something knocks from inside an empty frame.\nA door hung there would shut it in.");
 	}
 
+	// the first time water standing in a frame (not a door) shuts a lodger out of a frame it would otherwise have
+	// used (MAP20: enemies.zs, AjarLodger.ShutByWater; water.zs, AjarWaterHandler.Standing)
+	const LODGER_WATER = "Water stands in that frame:\nnothing comes out of it, and nothing goes back in.";
+	bool lodgerWaterSaid;
+	int lodgerWaterShuts, lodgerWaterSays;      // (the tests: each time water shut one out, and each time it was said)
+	void LodgerShutByWater()
+	{
+		lodgerWaterShuts++;
+		if (lodgerWaterSaid) return;
+		lodgerWaterSaid = true;
+		lodgerWaterSays++;
+		Say(LODGER_WATER);
+	}
+
 	// What hanging the carried door in f has to say.
 	void SayHung(AjarDoor d, AjarDoor old)
 	{
