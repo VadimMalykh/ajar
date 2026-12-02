@@ -32881,8 +32881,10 @@ Frame 108 is in it (the model stayed well under the two million states).
 - Other maps: the packages built from this branch with `AJAR_QUICK=1` against those of `da9a897`, unzipped:
   only `zscript/map26.zs` (ajar.pk3) and `maps/MAP26.wad` (ajar-classic.pk3) differ; MAP24's and MAP25's night rooms
   (`way_home`) and every other file are byte for byte as before.
-- Labs (classic.py and ajarmap.py changed): LABS.
-- The full `./build.sh`: FULLBUILD.
+- Labs (classic.py and ajarmap.py changed): `MAP=EIGHT MODE=1` 34 checks, `MAP=CLASSIC MODE=1` 33,
+  `MAP=MAP25 MODE=1` 79 (`levelExited=1`), none failed.
+- The full `./build.sh`: exit 0 in 19 minutes 17 seconds (on a shared machine), the model's 14 lines True;
+  its packages are those tested (unzipped: the same files).
 
 **Differences from the design, and why:**
 - The vestibule is 128 deep (x 160..352, y 2456..2584): at 192 deep, its recess's stub met the void check's ray at a
