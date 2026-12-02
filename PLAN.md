@@ -161,6 +161,31 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
   million states is the build's limit), and that nothing is lost from any state (a door left in the night room
   with BLUE taken down outside is fetched again through its own far side).
+- **B: the way out's brass frame takes any door** (owed, not built, nothing designed). Vadim, 2026-12-02, from play:
+  "I noticed that many maps has specific exit frame, for example map26, on exit room has frame that only accepts
+  blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be blue door, this
+  user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26 and all other
+  maps if needed." Now: MAP26's night room is `ajarmap.way_home(..., BLUE, only=True)`: its brass is inlaid blue
+  and any other door is refused ("The brass frame takes one door only: the one that opens onto this room.").
+  Wanted: the frame takes any door as any frame does; only the door that opens onto the room makes the way out;
+  which one that is, the player works out. Every map with such a frame (the generators' `way_home(only=True)`):
+  MAP08, 11, 12, 13, 15 (the plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24, 25 and 26.
+  MAP05 and 06 take any door already, MAP20's two since 2026-11-29. Claude's notes for whoever takes it up:
+  - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
+    hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
+    not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
+    lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
+    not to pass over.
+  - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
+    (plain brass, as MAP20's) is Vadim's to say.
+  - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
+    dictating, to be judged with this. Not meant unless Vadim says so: the brass frames of a chain (MAP09, 10),
+    the sprung frames and the frames inside a level that take one door (MAP12's booth, MAP24's 126 and 146).
+  - A built way out comes down again since 2026-12-02 ("A built way out comes down again"): with an open frame
+    the swap there (another door for the one that made the way out) shuts it, as it does in MAP20's.
+- **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
+  too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
+  Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
 - **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
   with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
   needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
@@ -252,6 +277,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
+6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
+   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair.
 
 ## Pitch
 
