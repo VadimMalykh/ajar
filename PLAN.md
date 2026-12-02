@@ -64,7 +64,16 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+- **The music of the second half: something more active** (Vadim, 2026-12-02, while playing the level: "could we
+  change music for the second half to something more active? Just add this to owed plans, don't do now."). Owed,
+  not built, nothing of it designed. Now one piece plays from the load to the end: `AJM_EGR5` (`src/mapinfo.txt`;
+  `tools/music.py` calls it "slow, ambient"). Plan (Claude's, a line only): a second piece of the level's own from
+  `tools/music.py`, faster and with a beat, and one change to it at a point of the level, after a wait, as MAP26
+  changes by place (`classic.zs`) and MAP21 to 25 by time. To settle with Vadim first, since he did not say:
+  where the second half begins (a place, or a thing done: a basin filled, a key taken), whether the slow piece
+  comes back anywhere after it, and what "more active" is to sound like (a piece to listen to before it goes in).
+  A small task of its own, outside "The order" below: any session may take it.
+- Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 
 ### MAP21 "In the Long Run"
