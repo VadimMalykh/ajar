@@ -101,12 +101,10 @@ own; no board was promised.
 ### MAP25 "Open Door Policy"
 
 - **B: "a second half in after"** (the future: the place the player steps into through the machine's door at the
-  end). Owed since 2026-11-30 (Vadim: "add map25 'second half in future' into our owed plan"); it was held open
-  as MAP26's until then. Nothing of it is designed. Plan: settled on Fable first: what "after" is in MAP25 (the
-  same block a third time, on `ajarthen.Times` with a third copy, or a place of its own), what the loan and the
-  leak mean there, and where MAP25 then ends so that MAP26 ("the ten levels, in outline") still starts in the
-  future; a lab for a third time if the level's own map needs one; then the half as a version of its own, with
-  `puzzle25.py` grown by its bits and the walk re-proved.
+  end). Owed since 2026-11-30 (Vadim: "add map25 'second half in future' into our owed plan"). Designed 2026-12-02
+  ("MAP25: the second half in after, as agreed", at the end: AFTER is the block a third time, Doom's; the fire doors
+  read a third time; the way in the machine's second mouth; the usual way out, AFTER). To be built: the after lab
+  first (task `map25-after-lab`), then the half as one version, with `puzzle25.py` grown and the walk re-proved.
 - **C: the theatre's cut rooms** (the theatre THEN is MAP03 without the circle, the bar, the cloakroom, the
   backstage corridor's opening, GREEN's far side in the flies and the nook; the stage, its masking legs and the
   flies are in since 2026-11-30, "MAP25: the porter's door and the stage"; the manager's office is now in as a
@@ -33016,3 +33014,99 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP25: the second half in after, as agreed (2026-12-02, Claude on Fable; the lab first, nothing built)
+
+The B item of MAP25 in "Owed". **Vadim** (2026-12-02): "Can we build "owed" part of map25, if nothing else from
+"owed" plans is preventing it?" Claude (Fable) put the idea and the end below, each with other ways beside it;
+Vadim chose "Kept shut" and "Usual way out, AFTER". The particulars under those two choices are Claude's.
+
+**AFTER.** A third time, forty years after NOW: Doom's time. The main block a third time, Doom's from end to end,
+no leak of its own: nothing AFTER is taken or not taken, it is as it is built. Built AFTER: the machine hall, the
+security post, the corridor, the passage with its yellow door and DN, the night room, the source's spot (Entryway
+or its stand-in, as NOW), the throat, the vestibule, the spine H to A with its fire doors, the hall, and each wing
+behind its fire door. Not built AFTER: the floor above, both stairs and the duct (their mouths are rubble); the
+theatre; limbo. The spine's roof is off over C to F: Doom's sky, the first over this building. It wears the look
+NOW has where it is taken (MAP25's Doom look 1), ruined further; no board of its own.
+
+**The way in: the machine's second mouth.** NOW the machine has a second mouth in its north face, and in front of
+it a Doom door with the red skull's lock (opened once with the skull, it stays open). Behind it a standing doorway
+onto the same mouth AFTER, in the machine hall AFTER. It is the machine's own, no carried door: open while the
+machine runs (the clocked door hangs in 170 THEN: `AjarLedger.running`, as the neck), a dark blank face while it
+does not. Open, it is a door as any: walked both ways, seen and shot through, and what lives AFTER comes NOW
+through it after the player. Nothing of Doom's goes THEN: THEN stays at peace. The clocked door is taken down only
+THEN, so nobody is ever AFTER when the doorway shuts.
+
+**The idea: the fire doors read a third time.** A fire door shut THEN is a shut door AFTER: the player opens it by
+USE, it shuts itself, no monster opens it (as NOW). A door open THEN stands open AFTER and cannot be shut. D9 is
+held open THEN, so open AFTER; D1 shuts itself THEN, so it is always a door AFTER. As the first half leaves the
+doors (most of them open), the player comes AFTER to the view down the whole spine with a horde in it that wakes
+at once: too much to fight as found. The answer is THEN: shut the doors along the spine and at the wings, come
+back, and fight it one stretch at a time. FIRE DOORS MUST BE KEPT SHUT, read at last as it is written. Kin to
+MAP34's fight, with one difference: AFTER a shut door un-makes nothing, it only divides.
+
+**The end: the usual way out, AFTER.**
+- BLUE leans AFTER in the hall, the far south end, where the level began (it is no longer in the security post
+  NOW, which holds supplies for the fight). An ambush at BLUE, and another on the way back (no two alike).
+- The brass frame is the night room's AFTER, beside the machine: Doom's stone over it while DN is open THEN, clear
+  while DN is shut THEN (DN's cause moves the cover AFTER directly; no region). BLUE hung in it ends the level.
+  The night room NOW and its brass frame stay as they are: with BLUE in hand either frame ends it.
+- So: the whole length south, BLUE, and back north: on foot through what was cleared, or at once by RED hung in
+  the hall's frame AFTER (its far side is in H at every time), if the player carried RED south.
+- Frames AFTER: the hall's two (101, 102) and D's (104), no more. So GREEN (far side: the hall) is a short cut
+  south only from D, half way, and nothing skips the spine from the north end. Far sides AFTER: GREEN's in the
+  hall, RED's in H, BLUE's in the night room. The clocked door refuses every frame AFTER.
+- MAP26 starts as it does: Underhalls, empty hands.
+
+**What changes in the first half.** Two things: the red skull's door moves from the security post's doorway to the
+machine's second mouth, and BLUE moves AFTER. The steps before the experiment, the experiment, the pocket's fight
+and the pocket's proofs stay; "BLUE is never had before the experiment" becomes "never before the hall AFTER".
+
+**The fight** (skill 3; thinned as the level's ambushers are): about 150 in the spine and the hall, heavier
+southwards (the player comes with the level's whole arsenal), about 50 in the wings, 16 at BLUE and 24 on the way
+back: about 240. Supplies by the level's rule (a chamber's ammunition at least twice its tenants' hit points,
+asserted over 1.6), richer in the wings, so that a wing is worth opening.
+
+**The model** (`tools/puzzle25.py`, grown): the places AFTER, the doorway (the machine running and the red skull),
+AFTER's doors (always passed on foot by the player). To be proved: nothing can be lost; AFTER is reached only with
+the red skull and the machine running; the hall AFTER only on foot down the spine or by GREEN from D's frame; BLUE
+is had only in the hall AFTER; the level is finished from every state.
+
+**The loan** stays unbuilt (the ledger went on 2026-11-30, "a rule said in words"); nothing here owes it.
+
+**The order**: the after lab (next section); then the half, as one version with nothing of it left out.
+
+## The after lab: what it has to show (2026-12-02, Claude on Fable; to be built)
+
+Map AFTER ("Ajar: the after lab"), `MAP=AFTER ./run.sh`, registered as LEAK and BEFORE are. An engine and rules
+lab for MAP25's second half: MAP11's looks as they come, few monsters, each put there for one check. The place: a
+corridor of three stretches with two fire doors between them and a room off the middle one behind a fire door of
+its own, a machine room at its north end, a small room with a brass-frame cover; all at three times.
+
+1. **A third copy later than NOW.** `Times(after=True)`: AFTER at NOW minus the offset. Shown: the engine tells
+   AFTER from NOW and THEN by the spot; a frame and a colour door's far side AFTER have ids of their own, clear of
+   every id MAP25 uses (`check_ids`); a colour door hung AFTER opens on its far side AFTER; the clocked door refuses
+   a frame AFTER; a door carried between NOW and AFTER; `Times(before=True)` and every map of two times unchanged.
+2. **The standing doorway.** A mouth NOW joined to the same mouth AFTER, open while a flag of the lab's stands (a
+   clocked door hung in a clock frame THEN, as MAP25's machine). Shown: shut, a blank face (nothing seen, walked,
+   shot or used through it, from either side); open, walked both ways, seen and shot through, a monster follows
+   the player through it both ways; the flag dropped while a monster stands in the mouth (nothing stuck, nothing
+   cut in two); a Doom door with a key's lock in front of the mouth NOW, opened once and staying open, and USE from
+   AFTER's side with it still shut.
+3. **A fire door's third leaf.** `fire_door` builds a leaf AFTER. Shut THEN: AFTER a door the player opens by USE,
+   which shuts itself and which no monster opens; open THEN: open AFTER, not to be shut; a door with a closer and a
+   held door as MAP25's D1 and D9. The leak NOW unchanged by the third leaf (regions, edges, the flip).
+4. **A cause's sector AFTER.** A sector AFTER with a fire door's tag and heights of its own (the cover over a brass
+   frame) stands as the door's setting THEN says, at once, as NOW's sectors do.
+5. **The horde and the doors.** Twelve monsters in the three stretches. Doors open: a shot at the mouth wakes them
+   all, counted, and how soon the first reaches the mouth. Doors shut: only the first stretch wakes; a door opened
+   by USE lets through what stands by it while it is open, counted. Nothing of AFTER's goes THEN through the
+   clocked door in the machine's frame (said how: MAP25's own way if it has one, MAP34's pocket if not).
+6. **One time on the automap**, of three: NOW, THEN and AFTER each drawn alone; a save AFTER, loaded.
+7. **Numbers for the design**: whether `tools/classic.py` can sew the same piece of Entryway in twice (NOW and
+   AFTER), tried on PIECE or said why not; what a third copy of MAP25's block would cost (sectors and things of
+   NOW's copy today, less the floor above and the duct).
+
+Tests as the other labs': `MAP=AFTER MODE=n tools/smoke.sh`, checks counted, views looked at; the regressions LEAK
+MODE=1, THEN MODE=8, BEFORE MODE=10, MAP24 MODE=1, MAP25 MODE=1 and 10, MAP34 MODE=1. **Not played by hand** until
+Vadim does.
