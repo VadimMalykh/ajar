@@ -1564,7 +1564,20 @@ class HighWaterTest : EventHandler
 			if (st == 70) Info("view 62: " .. CellDoor());
 			Look(mo, st, CELL_DOOR_X, -1990, 270, 4);
 			break;
-		case 63:    // (the automap's shot, as before from the deck by the alcove)
+		case 63:    // the float's deck from close by and above, as from the quay west of it (Vadim's shot of 2026-12-02: the
+			        // deck was one flat tar colour): Q dry, the float aground at its east stop; its planks, hatch and bollards
+			if (st == 1 && Lighter()) { Set(TQ, -32); Lighter().SetOrigin((DOCK_HI, DOCK_Y, Lighter().pos.z), false); Lighter().Place(); }
+			if (st == 70) Info("view 63: " .. FloatStr());
+			Look(mo, st, 3230, 1512, 14, 20);
+			break;
+		case 64:    // ... and with a little water in Q (6 deep: the float still aground, the surface inside the deck picture's
+			        // own 80 of height, where a flat sprite is cut by it)
+			if (st == 1) Set(TQ, -26);
+			if (st == 70) Info("view 64: " .. FloatStr());
+			Look(mo, st, 3230, 1512, 14, 20);
+			break;
+		case 65:    // (the automap's shot, as before from the deck by the alcove)
+			if (st == 1 && Lighter()) { Lighter().SetOrigin((DOCK_LO, DOCK_Y, Lighter().pos.z), false); Lighter().Place(); }
 			Look(mo, st, DOCK_LO, 1560, 90, -4, Lighter() ? Lighter().Deck() : 18);
 			break;
 		}
