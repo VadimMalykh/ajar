@@ -32104,6 +32104,16 @@ problems; itemcheck 0; thingcheck the 3 SAME SPOTs; budget skill 3 x2.00, skill 
 MODE=6 61/0; MODE=9 48/0; MODE=10 five runs, 33/0 each (the lodger asleep when BLUE hung, then knocking at 151, every
 time); MODE=11 56/0; MODE=12 14/0; WATER MODE=1 10/0.
 
+**MODE=11's megasphere, a flake fixed** (2026-12-02, a later session: the one that built the cell was terminated
+before its merge). On the tree merged with main a third time (MAP26's Seamless pick) the full build passed and
+MODE=11 failed `megasphereTaken`: a hell knight that woke on the megasphere's spot stood at (-797, -2148) and kept
+the walker 37 off it, a unit out of reach (the earlier runs took it: nobody stood there). The test now walks to the
+megasphere once more after the tenants are put down, with the kept imp put at (-800, -2250) first; test code only
+(`src/zscript/map20.zs`). After it, on the full build: MODE=11 twice 56/0, MODE=12 14/0. That run was also cut off
+by `TIMEOUT=400` at tic 5740 of about 7000: the machine's load was 26 to 32 and the game ran at 14 tics a second,
+so MODE=11 wants `TIMEOUT=900` on a busy machine. Main was merged a fourth time after that (MAP34's fight: nothing
+of MAP20's); the merge to main was made only after the full build and MODE=11 passed on that tree too.
+
 **Bends from the design.**
 - The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
 - The tenants are deaf (`ambush`) as decided, so they wake by sight only: not all at the door's opening, but each
