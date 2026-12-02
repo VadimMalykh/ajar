@@ -854,10 +854,11 @@ items("lobby", (LX + 128, 96, 2049, THEN), (LX + 896, 96, 2048, THEN), (LX + 128
       (LX + 896, 544, 2049, THEN), (LX + 448, 96, 2012, THEN))
 # ... and on Resident and up (PLAN.md, "MAP21: a cyberdemon in key 1's ambush", Vadim 2026-12-02), as its last wave
 # a cyberdemon at the street doors, facing the desk and the key: for it two cell packs and two medikits, one of
-# each in the cloakroom (by the backpack) and in the lobby's west and north
+# each in the cloakroom (by the backpack) and in the lobby's west and north; and a plasma rifle in the cloakroom, so
+# that the cells are of use to a player who passed the cellar ledge's by
 CYBER, CYBER_AT = 16, (LX + 512, 96)
 items("lobby", (LX - 100, 208, 17, THEN), (LX - 100, 112, 2012, THEN), (LX + 128, 416, 17, THEN),
-      (LX + 640, 560, 2012, THEN))
+      (LX + 640, 560, 2012, THEN), (LX - 160, 160, 2004, THEN))
 TAKEN.append(CYBER_AT + (40, THEN))                                             # (its radius: the others keep off)
 ambush("lobby", "lobbyT", 1, IMP, 4, angle=90, after=0)
 ambush("lobby", "lobbyT", 1, SERGEANT, 3, angle=90, after=1)

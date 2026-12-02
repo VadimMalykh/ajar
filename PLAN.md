@@ -18593,6 +18593,10 @@ IS PICKED UP"):
   (x1.61) ... ce200; heal 75" (the rule is x1.6: two cell packs are the
   fewest that pass; no box of rockets was needed). Monsters by skill: 62,
   94, 121, 121 (Resident was 120).
+- A plasma rifle in the cloakroom THEN, (LX - 160, 160), beside the cell
+  pack (Fable's addition at the review): the only other one is on the
+  cellar's ledge, and cells are no use to a player who passed it by. It
+  brings 40 cells more, so the part stands a little over x1.61.
 
 What a cyberdemon killed THEN leaves NOW (`then.zs`, `kennel.zs`): its old
 corpse where it died, and, its Mass being 1000 (as the knight's), its
