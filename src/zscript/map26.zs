@@ -895,17 +895,23 @@ class Map26Test : EightTest
 			&& (musplaying.name == "" || musplaying.name ~== "D_STALKS"), String.Format("mapinfo %s, own %s, playing %s; %s", level.Music, c.ownMusic, musplaying.name, Music()));
 		if (Seg(72) && tt == 71) Check("noChangeAtTheStart", c.playing == "D_STALKS" && c.musicChanges == 0, Music());
 		if (At()) Pose(mo, 2016, 1900, 90);
-		Wait70("j1", "D_STALKS", "AJM_ENGN", mo);
+		WaitMusic("j1", "D_STALKS", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
-		Wait70("hub", "AJM_ENGN", "D_DDTBLU", mo);
+		WaitMusic("hub", "AJM_ENGN", "D_DDTBLU", mo);
 		if (At()) Pose(mo, 1600, 2016, 0);
 		if (Seg(80) && tt == 79) Check("kIsTheHubsMap", c.playing == "D_DDTBLU" && PieceOf(mo) == 1, Music());
 		if (At()) Pose(mo, CX2 + 300, CY2 + 700, 0);
+<<<<<<< HEAD
 		Wait70("crusher", "D_DDTBLU", "D_THE_DA", mo);
 		if (At()) Pose(mo, 196, 2700, 0);
 		Wait70("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
+=======
+		WaitMusic("crusher", "D_DDTBLU", "D_THE_DA", mo);
+		if (At()) Pose(mo, 2900, 2700, 0);
+		WaitMusic("bluesRoom", "D_THE_DA", "AJM_ENGN", mo);
+>>>>>>> main
 		if (At()) Pose(mo, 2016, 2592, 0);
-		Wait70("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
+		WaitMusic("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
 		if (At()) Check("noLastFightYet", !c.lastFight, Music());
 		if (At()) Pose(mo, DX - 300, DY - 200, 0);
 		if (Seg(2) && tt == 1) Check("lastFightOnTheFirstStepIntoTheArena", c.lastFight && c.playing == "AJM_ENGN", Music());
