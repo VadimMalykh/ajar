@@ -1172,6 +1172,14 @@ class Map26Test : EightTest
 	}
 
 	// === MODE=9: views ==========================================================================================
+	// a gate opened by the player's USE in front of it, and the player put back where he stood: the screenshot of the
+	// view before it may come a few tics late (the console's waits and the level's tics drift apart under load)
+	void OpenFrom(Actor mo, int id)
+	{
+		Vector3 p = mo.pos; double a = mo.angle;
+		PoseAt(mo, id, 48); PressUse(mo);
+		Pose(mo, p.x, p.y, a);
+	}
 	void Views26(Actor mo)
 	{
 		View(mo, 0, AX + 1104, AY + 1950, 270, "A: Underhalls' start, looking south over the steps into the entry hall");
@@ -1183,7 +1191,7 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 5 - 5) TakeDown(green);
 		View(mo, 5, 2016, 1900, 90, "J1: the room, looking north to the corridor and the S door");
 		View(mo, 6, 2016, 2420, 90, "H: the hub from its south side, looking north: N, the sky square, NE and NW");
-		if (tic == 20 + 70 * 7 - 40) { PoseAt(mo, N, 48); PressUse(mo); }
+		if (tic == 20 + 70 * 7 - 40) OpenFrom(mo, N);
 		View(mo, 7, 2016, 2760, 90, "H: N opened: its alcove, RED leaning, 144 deep behind the face");
 		View(mo, 8, 1880, 2592, 180, "H: W (the red lock) shut, NW and SW");
 		if (tic == 20 + 70 * 9 - 5) HangIn(red, E, mo);
@@ -1196,7 +1204,7 @@ class Map26Test : EightTest
 		View(mo, 14, 1700, 2016, 180, "K: the cyberdemon's room from YELLOW's far side; the niche with the blue card behind it");
 		if (tic == 20 + 70 * 15 - 5) TakeDown(yellow);
 		// the second version: behind SE (the blue lock), id's corridor and pit, frame 107, the doorway
-		if (tic == 20 + 70 * 15 - 40) { mo.GiveInventory("BlueCard", 1); PoseAt(mo, SE, 48); PressUse(mo); }
+		if (tic == 20 + 70 * 15 - 40) { mo.GiveInventory("BlueCard", 1); OpenFrom(mo, SE); }
 		View(mo, 15, 2120, 2480, 315, "H: SE opened with the blue card: id's corridor behind it (23)");
 		View(mo, 16, 2260, 2300, 260, "SE: the corridor from the door, looking south: frame 107 in its west wall (right)");
 		View(mo, 17, 2480, 1920, 180, "SE: frame 107 face-on, empty (its recess in the void west of the corridor)");
@@ -1209,12 +1217,12 @@ class Map26Test : EightTest
 		View(mo, 24, 256, 2728, 180, "BLUE's room (moved into the void west of Tricks and Traps): its far side");
 		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1888..2064)");
 		// behind NE: id's launcher's hall
-		if (tic == 20 + 70 * 26 - 40) { PoseAt(mo, NE, 48); PressUse(mo); }
+		if (tic == 20 + 70 * 26 - 40) OpenFrom(mo, NE);
 		View(mo, 26, 2140, 2720, 45, "H: NE opened: id's alcove and the rocket launcher's hall behind it");
 		View(mo, 27, 2480, 3200, 315, "NE: the hall over the stair's sectors (down) toward the demons' closet");
 		View(mo, 28, 3008, 3420, 90, "NE: the launcher and its boxes where id has them (line 211 in front of them)");
 		// behind NW: id's moat, platform and the room of the ledges; BLUE in the niche
-		if (tic == 20 + 70 * 29 - 40) { mo.GiveInventory("YellowCard", 1); PoseAt(mo, NW, 48); PressUse(mo); }
+		if (tic == 20 + 70 * 29 - 40) { mo.GiveInventory("YellowCard", 1); OpenFrom(mo, NW); }
 		View(mo, 29, 1900, 2720, 135, "H: NW opened with the yellow card: id's corridor and the platform in the nukage");
 		View(mo, 30, 1720, 3000, 120, "NW: on the platform (80), toward the way on into the room (91)");
 		View(mo, 31, 1240, 3620, 90, "NW: the room of the ledges (90), looking north: imps on the ledges");
