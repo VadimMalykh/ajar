@@ -83,6 +83,9 @@ FLOAT_MARK, FLOAT_SECONDS = 216, 2
 TP, TC, TT, TK, TL, TU, TSB, TR, TO = 21, 22, 23, 24, 25, 26, 27, 28, 29     # basins
 TN = 31                 # ... the night room's grates (an outfall; 30 is the left-handed bath's, TSBL)
 TNS = 32                # ... the secret night room's grates (an outfall)
+TQ = 33                 # ... the coal dock's cut (PLAN.md, "MAP20 'High Water': the second version", 1)
+ALCOVE_TAG = 69         # the dock's alcove (the level's second secret; a tag only so that itemcheck starts a walk there:
+                        # the float brings the player, which no sector shows)
 PD_P, PD_E2, PD_CA, PD_CB, PD_T, PD_K = 41, 42, 43, 44, 45, 46                # pressure doors (sector tags)
 LAMP0 = 50              # + (pressure door tag - 40): its two lamps
 GD_TAG, GW_TAG, LEDGE_TAG, YARD_TAG, SLUICE, WLAMP, CHUTE = 61, 62, 63, 64, 65, 66, 67
@@ -91,8 +94,10 @@ FOUNTAIN_TAG = W.FOUNTAIN + CHUTE        # the lower yard's fountain: dry at res
 MAPSPOT = 9001
 NAMES = {TP: "P (the plunge hall)", TC: "C (the cooling hall)", TT: "T (the feed tank)", TK: "K (the lock)",
          TL: "L (the lower pool)", TU: "U (the upper pool)", TSB: "the swimming bath", TR: "the reservoir",
-         TO: "the outfall", TN: "the night room's grates", TNS: "the secret night room's grates"}
-SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O", TN: "N", TNS: "NS"}
+         TO: "the outfall", TN: "the night room's grates", TNS: "the secret night room's grates",
+         TQ: "Q (the coal dock's cut)"}
+SHORT = {TP: "P", TC: "C", TT: "T", TK: "K", TL: "L", TU: "U", TSB: "SB", TR: "R", TO: "O", TN: "N", TNS: "NS",
+         TQ: "Q"}
 
 # === the look ======================================================================================
 # "Municipal" (PLAN.md, "Look: MAP20, Municipal"): a town waterworks and public baths of 1900-1930, drawn
@@ -807,6 +812,56 @@ gauge((4672, 1920), (4736, 1920))
 gauge((4672, 2240), (4736, 2240))
 W.weir(m, 4896, 2176, TU, TL, CREST, CHUTE, WLAMP, SLUICE)
 
+# --- the coal dock (PLAN.md, "MAP20 'High Water': the second version, as decided", 1; built 2026-12-02): the
+# waterworks' coal came by water. West of the lower yard, through a gateway in its west wall (128 wide, floor 0, a
+# head at 128), the quay (floor 0, 128 wide) runs west along the south side of the cut, basin Q (96 wide, 1024 long,
+# floor -32, brim -8, a gauge on its north wall); frame 151 in the middle of the cut's east end wall, 152 in the middle
+# of its west end wall, both sills at the cut's floor; at each end of the quay, beside the end wall, a stair notch (two
+# steps of 16 down to the cut's floor, 64 wide, Q's water in them), so that the cut is left on foot at any level and
+# each frame is come to on foot; in the north wall at the west end, where the float comes to rest, the alcove (mouth 96
+# wide, floor 36, roofed, 128 deep): the level's second secret, a soulsphere, a box of rockets and a backpack in it.
+# The float (water.zs, AjarLighter; ajarwater.lighter): a coal lighter 80 square and 44 high, drawing 8 (afloat its
+# deck is 36 over the water, aground 44 over the floor), carried along the cut towards the door the most water leaves
+# Q by, its middle kept between LIGHTER_LO and LIGHTER_HI so that its side stops DOCK_STOP short of each end wall (the
+# frame's pocket and the notch are always clear). At load aground at the east end. The dock wears the lower yard's look
+DOCK = sky("LY", 220, 512)
+Q_FLOOR, Q_BRIM = -32, -8
+CUT = (2432, 1536, 3456, 1632)                  # the cut: its west and east end walls at x 2432 and 3456
+QUAY = (CUT[0], 1408, 3552, CUT[1])             # the quay, from the cut's west end wall to the gateway
+DOCK_GATE = (3552, QUAY[1], LY[0], QUAY[3])     # the gateway in the lower yard's west wall (x 3584)
+NOTCH, NOTCH_STEP, NOTCH_DEPTH = 64, 16, 32     # a stair notch: 64 wide, steps of 16 and 32 deep, from the quay down
+NOTCH_W = (CUT[0], QUAY[3] - 2 * NOTCH_DEPTH, CUT[0] + NOTCH, QUAY[3])         # the west notch, by the west end wall
+NOTCH_E = (CUT[2] - NOTCH, QUAY[3] - 2 * NOTCH_DEPTH, CUT[2], QUAY[3])         # the east notch, by the east end wall
+LIGHTER_R, LIGHTER_H, DRAFT = 40, 44, 8         # the float: 80 square, 44 high, drawing 8 (water.zs, AjarLighter)
+LIGHTER_SPEED, LIGHTER_DRIFT = 2.0, 0.25        # ... carried as the lab's raft is: at most 2 a tic (AjarRaft's)
+DOCK_STOP = 64                                  # ... its side stops this short of an end wall
+LIGHTER_LO, LIGHTER_HI = CUT[0] + DOCK_STOP + LIGHTER_R, CUT[2] - DOCK_STOP - LIGHTER_R    # its middle: 2536 .. 3352
+LIGHTER_Y = (CUT[1] + CUT[3]) // 2              # ... on the cut's middle line, 8 clear of each side wall
+ALCOVE_Z, ALCOVE_DEEP, ALCOVE_MOUTH = 36, 128, 96
+ALCOVE = (LIGHTER_LO - ALCOVE_MOUTH // 2, CUT[3], LIGHTER_LO + ALCOVE_MOUTH // 2, CUT[3] + ALCOVE_DEEP)   # over the float at rest
+ALCOVE_CEIL = ALCOVE_Z + 104
+basin(TQ, Q_BRIM, at=(2992, 1600))
+S((QUAY[0], QUAY[1], DOCK_GATE[0], NOTCH_W[1]), 0, DOCK)                       # the quay: its south half, whole ...
+S((NOTCH_W[2], NOTCH_W[1], NOTCH_E[0], QUAY[3]), 0, DOCK)                      # ... its north half between the notches
+S((NOTCH_E[2], NOTCH_E[1], DOCK_GATE[0], QUAY[3]), 0, DOCK)                    # ... and east of them, to the gateway
+for _n in (NOTCH_W, NOTCH_E):                                                  # the stair notches, Q's water in them
+    stairs((_n[0], _n[1]), (_n[2], _n[1]), (0, 1), 0, Q_FLOOR, 2, NOTCH_DEPTH, DOCK, tag=TQ)
+S(CUT, Q_FLOOR, DOCK, tag=TQ)                                                  # the cut
+opening(DOCK_GATE, 0, sky("LY", 210, 128), height=128)                         # the gateway, a head at 128
+_alc = dict(look("LY", 168, ALCOVE_CEIL, PAPER))
+if LOOK:
+    _alc.update(ftex="AJVFD", ctex="AJVKB")                                    # a plank floor under a boarded roof
+S(ALCOVE, ALCOVE_Z, _alc, tag=ALCOVE_TAG, special=1024)                        # the alcove: the level's second secret
+frame((CUT[2], 1552), (CUT[2], 1616), (1, 0), 151, Q_FLOOR, TQ, "dock")
+frame((CUT[0], 1552), (CUT[0], 1616), (-1, 0), 152, Q_FLOOR, TQ, "dock")
+gauge((3264, CUT[3]), (3328, CUT[3]))
+LIGHTER_TID = 9900
+W.lighter(m, LIGHTER_HI, LIGHTER_Y, LIGHTER_LO, LIGHTER_HI, tid=LIGHTER_TID)  # aground at the east end
+area("quay", QUAY, 0)
+area("cut", CUT, Q_FLOOR)
+area("alcove", ALCOVE, ALCOVE_Z)
+NOTCHES = [NOTCH_W, NOTCH_E]
+
 # --- the basins' things, the rate -------------------------------------------------------------------------
 for tag, b in BASINS.items():
     W.basin(m, tag, b["area"], b["brim"], floor=b["floor"], kind=b["kind"], depth=b["depth"], at=b["at"])
@@ -941,6 +996,7 @@ hang(m, (4096, 1920), (4160, 1920), (0, -1), "flood", "AJVKS", levels=K_HIGH, ye
 named((4480, 1856), (4608, 1856), (0, 1), "AJVYD", ("WHEEL HOUSE",), 448)
 named((4480, 2304), (4608, 2304), (0, -1), "AJVYU", ("WHEEL HOUSE",), 448)
 hang(m, (5184, 1216), (5184, 1280), (1, 0), "plate", "AJVYD", words=("MACHINE", "HALL"), at=100, arrow=-1)
+named((LY[0], DOCK_GATE[1]), (LY[0], DOCK_GATE[3]), (-1, 0), "AJVYD", ("COAL DOCK",), 128)     # over the dock's gateway
 # the outfall's glass as a culvert's mouth in the lower yard, the reservoir's in the water tower's foot
 hang(m, (5184, 1600), (5184, 1728), (1, 0), "culvert", "AJVYD", part="upper", words=("OUTFALL",), head=168)
 if LOOK:
@@ -1177,6 +1233,23 @@ for _t in [t for t in m.things if t["type"] in (DEMON, IMP) and TUNNEL[0] < t["x
     COMPANY.setdefault("tunnel (ambush)", {})
     COMPANY["tunnel (ambush)"][_kind] = COMPANY["tunnel (ambush)"].get(_kind, 0) + 1
 
+# the coal dock (2026-12-02): a few on the quay to clear, facing the gateway; when Q first stands at or over -20 (the
+# first water) cacodemons and lost souls over the cut (a water ambush); ammunition on the quay; the alcove's secret.
+# Placed after everything else, so that nothing placed before moves
+OBST["quay"] = NOTCHES
+TAKEN.append((LIGHTER_HI, LIGHTER_Y, LIGHTER_R))      # (the float at load)
+put("quay", IMP, 3, angle=0)
+put("quay", SERGEANT, 2, angle=0)
+Q_AMBUSH = -20
+wambush("cut", True, TQ, Q_AMBUSH, CACO, 2, angle=270)
+wambush("cut", True, TQ, Q_AMBUSH, SOUL, 3, angle=270, after=1)
+DOCK_AMMO = [("quay", 2049, 2), ("quay", 2046, 2), ("quay", 17, 1), ("quay", 2048, 1), ("quay", 2012, 1)]
+for name, kind, n in DOCK_AMMO:
+    items(name, kind, n)
+item(2013, ALCOVE[0] + 24, ALCOVE[3] - 40)              # the alcove: a soulsphere, a box of rockets, a backpack
+item(2046, ALCOVE[2] - 24, ALCOVE[3] - 40)
+item(8, (ALCOVE[0] + ALCOVE[2]) // 2, ALCOVE[1] + 48)
+
 # where the tests stand the player (map20.zs: MapSpot tids)
 TEST_SPOTS = {}
 
@@ -1404,6 +1477,7 @@ EXITS = {
     TL: [("the stair up to the lower yard", L_FLOOR, 999)],
     TU: [("the stair up to the upper yard", U_FLOOR, 999)],
     TSB: [("the steps up to the poolside", -160, 999)],
+    TQ: [("the stair notches up to the quay", Q_FLOOR, 999)],
 }
 
 # Where a door can be carried (places, by name; FRAMES[n]["place"]); squeezes are not ways for it.
@@ -1424,8 +1498,9 @@ CARRY = [
     ("k", "shelf", (TK, K_SHELF - REACH)), ("shelf", "k", None),
     ("uy", "ly", None),                                                 # the terrace: a drop
     ("ly", "l", None), ("l", "ly", None), ("uy", "u", None), ("u", "uy", None),
+    ("ly", "dock", None), ("dock", "ly", None),                         # the gateway; 151, 152 by the notches, any level
 ]
-LOWER = {"cr0", "p", "p_gal", "ledge", "cr1", "pc", "ph", "cwalk", "c", "pass", "bh", "t", "sb", "ly", "k", "l"}
+LOWER = {"cr0", "p", "p_gal", "ledge", "cr1", "pc", "ph", "cwalk", "c", "pass", "bh", "t", "sb", "ly", "k", "l", "dock"}
 UPPER = {"uy", "u", "shelf"}
 
 
@@ -1525,7 +1600,8 @@ def measure():
                  " Door_Open; the yard gate: the float raises it for good): by construction; MODE=3 tries them")
     pair_lines, pair_problems = pair_facts(top)
     secret_lines, secret_problems = secret_facts(top)
-    return lines + pair_lines + secret_lines, problems + pair_problems + secret_problems
+    dock_lines, dock_problems = dock_facts(top)
+    return lines + pair_lines + secret_lines + dock_lines, problems + pair_problems + secret_problems + dock_problems
 
 
 # --- the way out built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"; "MAP20: the night room's
@@ -1822,6 +1898,187 @@ def secret_facts(top):
     return lines, problems
 
 
+# --- the coal dock: the float and the stream (PLAN.md, "MAP20 'High Water': the second version, as decided", 1) -------
+# The float (water.zs, AjarLighter) as the script moves it, written again here: each tic, after the water has moved,
+# afloat while DRAFT or more of water stands under it, it is carried along the cut towards the door the most water
+# leaves Q by (that door's mouth, along x), at min(LIGHTER_SPEED, outflow / (64 x depth) x LIGHTER_DRIFT) a tic (the
+# lab's raft's rule, AjarRaft), its middle kept between LIGHTER_LO and LIGHTER_HI
+PLAYER_HALF = 28        # the player swims only with the water over his middle (GZDoom's waterlevel 2); under it he wades
+DOCK_NUM = {}           # the numbers map20.zs's MODE=9 reads (MapSpot 3151)
+
+
+def float_run(levels, hangs, x, seconds=60):
+    """The flow and the float together, tic by tic, from these levels with these doors hung ((door, frame, twin)),
+    the float's middle at x: returns [(Q's level, the float's middle, afloat)] a tic."""
+    f = Flow(levels)
+    mouths = []
+    for door, n, twin in hangs:
+        f.hang(door, n, twin)
+        q_side = [k for k in (n, twin) if k and _frame(k)["basin"] == TQ]
+        mouths.append(FRAMES[q_side[0]]["mouth"][0] if q_side else None)
+    trace = []
+    for _ in range(seconds * TIC):
+        qs = [f.q(*l) for l in f.links]
+        f.tic()
+        w = f.w[TQ]
+        depth = max(w - Q_FLOOR, 0)
+        afloat = w > Q_FLOOR + 0.5 and w - Q_FLOOR >= DRAFT
+        best, stream = 0, 0
+        for l, q, mx in zip(f.links, qs, mouths):
+            leaving = q if l[0] == TQ else -q if l[2] == TQ else 0
+            if leaving <= best:
+                continue
+            best = leaving
+            sp = min(LIGHTER_SPEED, leaving / (64 * max(depth, 8)) * LIGHTER_DRIFT)
+            stream = sp if mx > x else -sp if mx < x else 0
+        if afloat:
+            x = min(max(x + stream, LIGHTER_LO), LIGHTER_HI)
+        trace.append((w, x, afloat))
+    return trace, f
+
+
+def _deck(w, afloat):
+    return (w - DRAFT if afloat else Q_FLOOR) + LIGHTER_H
+
+
+def _settle(trace):
+    rest = trace[-1][0]
+    for i in range(len(trace) - 1, -1, -1):
+        if abs(trace[i][0] - rest) > 1:
+            return (i + 1) / TIC
+    return 0
+
+
+def _arrives(trace, x):
+    """Seconds until the float's middle is at x for good (None: never)."""
+    if abs(trace[-1][1] - x) > 1e-9:
+        return None
+    i = len(trace)
+    while i > 0 and abs(trace[i - 1][1] - x) <= 1e-9:
+        i -= 1
+    return i / TIC
+
+
+def dock_facts(top):
+    lines, problems = [], []
+    brim = {TQ: Q_BRIM}
+    held = Q_FLOOR + (BASINS[TR]["floor"] + BASINS[TR]["depth"] - FARS[BLUE]["sill"]) / (1 + FREE)   # 96 / 7 over the sills
+    rows = [  # (what, levels, hangs, the float from, watch: where it should end, or None: stays)
+        ("BLUE in 151 alone (Q dry)", {}, [(BLUE, 151, None)], LIGHTER_HI, None),
+        ("BLUE in 152 alone (Q dry)", {}, [(BLUE, 152, None)], LIGHTER_HI, None),
+        ("GREEN in 152 alone (Q at its brim)", brim, [(GREEN, 152, None)], LIGHTER_HI, "west"),
+        ("GREEN in 151 alone (Q at its brim)", brim, [(GREEN, 151, None)], LIGHTER_LO, "east"),
+        ("BLUE in 151, GREEN in 152 (Q at its brim): the stream west", brim, [(BLUE, 151, None), (GREEN, 152, None)],
+         LIGHTER_HI, LIGHTER_LO),
+        ("BLUE in 152, GREEN in 151 (Q at its brim): the stream east", brim, [(BLUE, 152, None), (GREEN, 151, None)],
+         LIGHTER_LO, LIGHTER_HI),
+    ]
+    lines.append(f"  14. the coal dock (west of the lower yard, through its gateway): Q, the cut x {CUT[0]}..{CUT[2]}, "
+                 f"{CUT[3] - CUT[1]} wide, floor {Q_FLOOR}, brim {Q_BRIM}; 151 in its east end wall and 152 in its west, "
+                 f"sills {Q_FLOOR}; the float {2 * LIGHTER_R} square and {LIGHTER_H} high, drawing {DRAFT} (afloat its deck "
+                 f"{LIGHTER_H - DRAFT} over the water, aground {LIGHTER_H} over the floor), carried towards the door the "
+                 f"most water leaves Q by at most {LIGHTER_SPEED:.0f} a tic, its middle kept between x {LIGHTER_LO} and "
+                 f"{LIGHTER_HI} (its side {DOCK_STOP} short of each end wall), aground at the east end at load")
+    lines.append(f"      {'hanging (from)':62} {'Q rests at':>10} {'after':>8}  the float (its middle)        its deck")
+    got = {}
+    for what, levels, hangs, x0, watch in rows:
+        trace, _ = float_run(levels, hangs, x0)
+        w, x, afloat = trace[-1]
+        d = _deck(w, afloat)
+        moved = x - x0
+        if watch is None:
+            say = f"stays at {x:.0f}" + (" (still water)" if afloat else "")
+            if abs(moved) > 1e-9:
+                problems.append(f"{what}: the float moves {moved:.1f}")
+        elif isinstance(watch, str):
+            say = f"{abs(moved):.0f} {watch} to {x:.0f}, " + ("afloat" if afloat else "aground")
+            if afloat:
+                problems.append(f"{what}: the float is still afloat")
+        else:
+            t = _arrives(trace, watch)
+            say = f"{x0} to {x:.0f} in {t:.1f} s" if t is not None else f"{x0} to {x:.0f}, not to {watch}"
+            if t is None or not (WAIT[0] <= t <= WAIT[1]):
+                problems.append(f"{what}: the float does not cross in {WAIT[0]}..{WAIT[1]} s ({t})")
+            if abs(w - held) > 0.05:
+                problems.append(f"{what}: Q is held at {w:.2f}, not at {held:.2f}")
+            got[watch] = t
+        lines.append(f"      {what:62} {w:10.2f} {_settle(trace):6.1f} s  {say:28} {d:+.1f}")
+        got[what] = (w, x, d, moved)
+    blue_alone = got["BLUE in 151 alone (Q dry)"]
+    drain = abs(got["GREEN in 152 alone (Q at its brim)"][3])
+    stream_w = got["BLUE in 151, GREEN in 152 (Q at its brim): the stream west"][0]
+    stream_deck = got["BLUE in 151, GREEN in 152 (Q at its brim): the stream west"][2]
+    if abs(blue_alone[0] - Q_BRIM) > 0.05 or abs(blue_alone[2] - (Q_BRIM + LIGHTER_H - DRAFT)) > 0.05:
+        problems.append(f"BLUE alone: Q at {blue_alone[0]:.2f}, the deck at {blue_alone[2]:.2f}")
+    # a leaf in 152, its twin in each other frame, BLUE in 151, from the levels as found
+    leaf = []
+    others = sorted(n for n in list(FRAMES) + list(BRASS) + list(SBRASS) if n not in (151, 152))
+    for n in others:
+        trace, _ = float_run({}, [(BLUE, 151, None), (TEAL, 152, n)], LIGHTER_HI)
+        w, x, afloat = trace[-1]
+        t = _arrives(trace, LIGHTER_LO)
+        leaf.append(f"{n} Q {w:.1f}, " + (f"to the alcove in {t:.1f} s" if t is not None else
+                                         "stays" if abs(x - LIGHTER_HI) < 1e-9 else f"to {x:.0f}"))
+        got[n] = t
+    lines.append(f"      BLUE in 151 and a leaf in 152, its twin in each other frame ({len(others)}), from the levels "
+                 f"as found, the float at {LIGHTER_HI}: " + "; ".join(leaf))
+    # 15. the alcove
+    up = stream_deck                                    # from the quay (0) onto the deck
+    into = ALCOVE_Z - stream_deck
+    aground = Q_FLOOR + LIGHTER_H
+    brim_deck = Q_BRIM + LIGHTER_H - DRAFT
+    wade = Q_BRIM - Q_FLOOR
+    if up > STEP_UP or into > STEP_UP:
+        problems.append(f"the alcove: from the quay onto the deck {up:.1f} up, into the alcove {into:.1f} up")
+    if brim_deck <= STEP_UP or ALCOVE_Z <= STEP_UP or wade >= PLAYER_HALF or ALCOVE_Z - Q_FLOOR <= STEP_UP:
+        problems.append(f"the alcove: a way in that must not be (the deck at the brim {brim_deck}, the alcove "
+                        f"{ALCOVE_Z} over the quay, {wade} of water at the brim)")
+    if ALCOVE_Z - aground > STEP_UP:
+        problems.append("the alcove: not from the float aground under it (said by the measure)")
+    walk = math.ceil((LIGHTER_HI - LIGHTER_LO) / drain) if drain > 0 else None
+    lines.append(f"  15. the alcove (the level's second secret: in the cut's north wall over the float's west stop, mouth "
+                 f"x {ALCOVE[0]}..{ALCOVE[2]}, floor {ALCOVE_Z}, roofed, {ALCOVE_DEEP} deep): the stream west brings the "
+                 f"float under it, Q held at {stream_w:.2f} (-32 + 96/7), its deck {stream_deck:+.1f}: from the quay onto "
+                 f"the deck {up:.1f} up and from the deck into the alcove {into:.1f} up (a player steps {STEP_UP}): yes; "
+                 f"the float aground under it (the stream, then GREEN alone in 152): from the quay {aground} up and into "
+                 f"the alcove {ALCOVE_Z - aground} up: yes (the most a player steps). Not: from the water at the brim "
+                 f"({wade} deep: he wades, the alcove {ALCOVE_Z - Q_FLOOR} over the cut's floor); from the quay ("
+                 f"{ALCOVE_Z} up across {CUT[3] - CUT[1]} of cut, by a run and a run with strafe: no step, no jump); from "
+                 f"the quay onto the float with Q at its brim ({brim_deck} up). A way round, accepted: GREEN's draining "
+                 f"moves the float {drain:.0f} towards GREEN each time, so {walk} fillings and drainings walk it to the "
+                 f"alcove, where BLUE alone lifts it to {brim_deck:+d} and GREEN grounds it at {aground:+d}. MODE=9 walks "
+                 f"them")
+    # 16. nothing is lost at the dock
+    found = Flow().w
+    bad = []
+    for door, n in ((BLUE, 151), (BLUE, 152)):
+        rest, _, _ = _rest_with({}, [(TQ, Q_FLOOR, FARS[door]["basin"], FARS[door]["sill"])])
+        bad += [f"{SHORT[t]} ({door} in {n})" for t in rest if t != TQ and abs(rest[t] - found[t]) > 1e-9]
+    start = {t: top[t] for t in BASINS if BASINS[t]["kind"] == W.NORMAL}
+    alone, _, _ = _rest_with(start, [])                 # (what the others do anyway: U spills over the crest)
+    for n in (151, 152):
+        rest, _, _ = _rest_with(start, [(TQ, Q_FLOOR, FARS[GREEN]["basin"], FARS[GREEN]["sill"])])
+        bad += [f"{SHORT[t]} (GREEN in {n})" for t in start if t != TQ and abs(rest[t] - alone[t]) > 1e-9]
+    pocket = LIGHTER_LO - LIGHTER_R - CUT[0], CUT[2] - LIGHTER_HI - LIGHTER_R
+    beside = NOTCH_W[1] - QUAY[1]                        # the quay beside a notch
+    side_gap = (CUT[3] - CUT[1] - 2 * LIGHTER_R) / 2
+    if bad or min(pocket) < 48 or NOTCH < 48 or beside < 48 or NOTCH_STEP > STEP_UP or side_gap >= 16:
+        problems.append(f"the dock: BLUE or GREEN in 151 or 152 moves {bad}, or the pockets {pocket}, the notches "
+                        f"{NOTCH}, the quay beside them {beside}, their steps {NOTCH_STEP}, the float's side {side_gap} "
+                        f"from the cut's walls")
+    lines.append(f"  16. nothing is lost at the dock: it is one place with the lower yard (the gateway) for every door, "
+                 f"both ways, any hands (3. and 8. count it); 151 and 152 are come to on foot at every level of Q by the "
+                 f"stair notches at the quay's ends ({NOTCH} wide, 2 steps of {NOTCH_STEP}, Q's water in them; the quay "
+                 f"{beside} wide beside them), also with the float at rest before them (the pocket between its side and "
+                 f"the end wall {pocket[0]} long and {CUT[3] - CUT[1]} wide); Q is left on foot at every level by the "
+                 f"notches (2.); the float never leaves Q (its stops), never covers a frame's mouth, and shuts nobody in "
+                 f"(a notch at each end; {side_gap:.0f} between its sides and the cut's walls, where nobody stands); a "
+                 f"player in its way stops it and is not hurt; BLUE or GREEN left in 151 or 152 changes no other basin: "
+                 f"{'yes' if not bad else 'no'}")
+    DOCK_NUM.update(stream=stream_w, blue=blue_alone[0], west=got[LIGHTER_LO], east=got[LIGHTER_HI], drain=drain)
+    return lines, problems
+
+
 def bath_checks():
     """What "The left-handed room lab" asks of a room with an opening, checked on the swimming bath (the
     level's own records in SB_BOX) and on the left-handed bath's source: (1) no mirror the opening can see:
@@ -1859,9 +2116,21 @@ def bath_checks():
     if frames != want or mouths != [ajarmap.SECRET_MOUTH] * 2:
         problems.append(f"the secret night room's frames are not two plain pair homes naming each other ({frames}) or "
                         f"its mouths not {ajarmap.SECRET_MOUTH} ({mouths})")
+    # two secret sectors (since 2026-12-02): the copy's passage and the dock's alcove, not touching
     secrets = sum(1 for mm in (m, SB_SRC) for sec in mm.sectors if sec["special"] == 1024)
-    if secrets != 1:
-        problems.append(f"{secrets} secret sectors in the level (the copy's passage is the one)")
+    boxes = []
+    for mm, place in ((SB_SRC, lambda p: (_copy_x(p[0]), p[1] + SB_SHIFT[1])), (m, lambda p: p)):
+        for poly, sec in zip(mm.polys, mm.sectors):
+            if sec["special"] == 1024:
+                pts = [place(p) for p in poly]
+                boxes.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts),
+                              max(p[1] for p in pts)))
+    touching = [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]
+                if a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]]
+    alcove = [b for b in boxes if b == ALCOVE]
+    if secrets != 2 or touching or not alcove:
+        problems.append(f"{secrets} secret sectors in the level (the copy's passage and the dock's alcove are the two), "
+                        f"touching {touching}, the alcove's {alcove}")
     still = {MAPSPOT, W.BASIN_T, ajarmap.FRAME_T}
     for t in m.things:
         if inside((t["x"], t["y"])) and t["type"] not in still:
@@ -1884,7 +2153,8 @@ def bath_checks():
             f"its copy at {SB_COPY_BOX}, {len(sectors)} sectors, {len(walls)} wall textures and {len(flats)} flats, "
             f"all the game's own (the water's surface, FWATER1, is the control sector's and not flipped); no line "
             f"with Exit_Secret; the secret night room's frames {SECRET_W} and {SECRET_E} plain pair homes naming each "
-            f"other, its mouths {ajarmap.SECRET_MOUTH}; {secrets} secret sector (the copy's passage)")
+            f"other, its mouths {ajarmap.SECRET_MOUTH}; {secrets} secret sectors (the copy's passage, the dock's "
+            f"alcove), not touching")
     return line, problems
 
 
@@ -1929,6 +2199,11 @@ MEASURE.append(_line)
 PROBLEMS += _problems
 for _n, _name in enumerate(EXPECT):
     m.thing(32 + 32 * _n, 352, MAPSPOT, id=3101 + _n, args=(round(REST[_name] * 100),))
+# the dock's numbers for map20.zs (MODE=9): Q held by the stream and with BLUE alone (x 100), the crossings west and
+# east (tics, from Q at its brim), the float's move while GREEN alone drains Q (x 100)
+m.thing(32, 320, MAPSPOT, id=3151, args=(round(DOCK_NUM["stream"] * 100), round(DOCK_NUM["blue"] * 100),
+                                         round(DOCK_NUM["west"] * TIC), round(DOCK_NUM["east"] * TIC),
+                                         round(DOCK_NUM["drain"] * 100)))
 if NOROOM:
     PROBLEMS.append("no room for things in " + ", ".join(sorted(set(NOROOM))))
 # the night room's ground (NIGHT_BOX) is its own: nothing else of the level reaches into it
