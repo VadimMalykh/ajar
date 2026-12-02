@@ -4272,13 +4272,15 @@ class AjarStatusBar : BaseStatusBar
 {
 	HUDFont big;
 
-	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the machine hall's key (theatre25.zs)
+	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the machine's first key (ledger25.zs)
+	// and its second (theatre25.zs)
 	static clearscope string KeyIcons(Actor mo)
 	{
 		string icons = "";
 		if (!mo) return icons;
 		for (int k = 4; k >= 1; k--)
 			if (mo.FindInventory(String.Format("AjarKey%d", k))) icons = icons .. String.Format("AJKI%d ", k);
+		if (mo.FindInventory("AjarFirstKey")) icons = icons .. "AJKIF ";      // (ledger25.zs: the machine's first key)
 		if (mo.FindInventory("AjarHallKey")) icons = icons .. "AJKIH ";
 		return icons;
 	}

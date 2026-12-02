@@ -23,15 +23,19 @@
 //     doors THEN standing open, the shutter down over the machine's frame with the key in hand; a second trip, YELLOW
 //     taken down and hung again)
 //  10 the machine (ledger25.zs, LedgerTest): the hall's doors THEN open, the shutter down THEN (none NOW), BLUE in its
-//     closet, the stores' closet's supplies; the passage sealed off from Entryway NOW; the clocked door carried THEN to
-//     the machine: the shutter stops it; the desk without the key does nothing, with it the keys turn, the key is
-//     spent, the shutter goes up; the door hung in 170: it runs, the words; through it NOW the last fight in its
+//     closet, the stores' closet's supplies, the desk's switches empty; the passage sealed off from Entryway NOW; the
+//     clocked door carried THEN to the machine: the shutter stops it; the desk without a key does nothing; the
+//     machine's first key in the stores' closet NOW, there only while the stores are Doom's, behind the red skull's
+//     door; at the desk the first key alone goes in, the shutter stays down; a fresh desk, the second key alone goes
+//     in, the shutter stays down; with both in they turn, the shutter goes up; the door hung in 170: it runs, the
+//     words; through it NOW the last fight in its
 //     waves; the NOW end does nothing, says nothing (empty hands, the leaf, BLUE in hand); down THEN it stops
 //     silently, hung again it runs again, no words, no second fight; the red skull's door, the closet, BLUE; out by
 //     the corridor, the yellow door, DN, BLUE in the brass frame; the old words never said
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
-// makes the trip (5b, after step 5: AjarTheatreTrip.Trip), then the experiment (step E, Experiment), then BLUE from
+// makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
+// (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then BLUE from
 // the hall's closet NOW (6) and the way out (7); its views at the end of the tour (MachineViews, after the theatre's).
 
 class OpenDoorTest : EventHandler
@@ -307,6 +311,14 @@ class OpenDoorTest : EventHandler
 		if (End(30)) { Keys(); Check("s5bDoorsThenOpen", GateOpen() && ShutterDown() && InThen(mo), String.Format("the doors THEN %.0f; ", CZ(OFF + 424, DOOR_Y)) .. MachineState()); }
 		AjarTheatreTrip.Trip(self, mo, false);
 		if (At()) Check("s5bSecondKey", AjarTheatre.YellowHung() && mo.FindInventory("AjarHallKey") && InThen(mo) && !h.carried, Where(mo));
+		// 5c. NOW the stores' closet behind its Doom door (the red skull): the machine's first key, Doom's (there while
+		// the stores are taken; PLAN.md "MAP25: the machine's first key behind the stores' red door (2026-12-02)"); back
+		// THEN with both keys
+		if (At()) BackNow(mo);
+		if (End(30)) { Keys(); Check("s5cStoresTaken", !InThen(mo) && Taken(ST) && FirstKeyThere(), FirstKeyState() .. " " .. Taking()); Pose(mo, 652, -150, 90); PressUse(mo); }
+		if (End(40)) { Check("s5cClosetOpens", CZ(652, -92) >= 60, String.Format("leaf %.0f", CZ(652, -92))); WalkTo(652, 190); }
+		if (End(90)) { Check("s5cFirstKey", mo.FindInventory("AjarFirstKey") && mo.FindInventory("AjarHallKey") && !FirstKeyThing() && AjarStatusBar.KeyIcons(mo) == "AJKIF AJKIH ", Where(mo) .. " keys " .. AjarStatusBar.KeyIcons(mo)); ToThen(mo); }
+		if (End(30)) { Keys(); Check("s5cBackThen", InThen(mo), Where(mo)); }
 		// E. the experiment (ledger25.zs): the clocked door from 121 THEN to the machine, the desk's keys, the shutter
 		// up, hung in 170: it runs; NOW through it the last fight; its NOW end does nothing; down THEN it stops, hung
 		// again it runs

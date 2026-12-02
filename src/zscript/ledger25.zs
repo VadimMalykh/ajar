@@ -1,22 +1,38 @@
 // MAP25's machine hall: the machine, its desk's two keys and its shutter, the last fight (tools/map_opendoor_machine.py;
 // PLAN.md, "MAP25, second version, part B" and what stands now, "MAP25: BLUE and the way out behind the machine
-// (2026-11-30)"; the model: tools/puzzle25.py, MACHINE, step_e, pocket_lines). Two things of the map: AjarLedger
-// (20250, one, in the machine hall NOW; the class keeps the name of the ledger it was until 2026-11-30, when the
-// brass frame stopped asking for anything owed: it is now the machine's watcher) and AjarLedgerSay (20251, the desk's
-// panel THEN). Nothing here acts in a level without an AjarLedger: AjarHandler.UseFrame asks AjarLedger.Refuses first,
-// AjarDoor.Show asks AjarLedger.FarEnd, and AjarAmbush cause 68 waits for AjarLedger.Arrived (ajar.zs), all false
-// without one.
+// (2026-11-30)" and "MAP25: the machine's first key behind the stores' red door (2026-12-02)"; the model:
+// tools/puzzle25.py, MACHINE, step_e, pocket_lines). Three things of the map: AjarLedger (20250, one, in the machine hall
+// NOW; the class keeps the name of the ledger it was until 2026-11-30, when the brass frame stopped asking for anything
+// owed: it is now the machine's watcher), AjarLedgerSay (20251, the desk's panel THEN) and AjarFirstKey (20241, the
+// machine's first key, in the stores' closet NOW). Nothing here acts in a level without an AjarLedger:
+// AjarHandler.UseFrame asks AjarLedger.Refuses first, AjarDoor.Show asks AjarLedger.FarEnd, and AjarAmbush cause 68
+// waits for AjarLedger.Arrived (ajar.zs), all false without one.
 //
 // The machine's frame is 170 THEN, the clocked door's alone. A steel safety shutter is down over its mouth at the start
 // (SHUTTER_TAG, THEN only: nothing reaches the frame, and nothing says why). The desk's panel THEN has two key
-// switches: the first key in its switch, the second switch empty. USE at the panel with the machine's second key
-// (theatre25.zs AjarHallKey, from the fitting crew's toolbox in the theatre's booth): both keys turn (a sound, the
-// panel's second picture, its lamp lit), the shutter goes up for good, the key is spent (off the HUD); without it
-// nothing happens and nothing is said. The clocked door hung in 170 runs the machine (MAP21's way: the hall THEN
-// brightens, its sound) and the first time the words EXPERIMENT; taken down again THEN it stops, silently (the light
-// back to 176); hung again it runs again, with no words. Its NOW end, 150, is a far side: its leaf is not seen there
-// (FarEnd), and USE there does nothing and says nothing, whatever is in hand (Refuses). The first time the player
+// switches, both empty at the start, the lamp between them dark (since 2026-12-02; until then the first key was in its
+// switch). USE at the panel with a key in hand puts it into its switch (the first into the first, the second into the
+// second: a click, the key off the HUD, in for good); with both in hand both go in at one USE. The panel shows what is
+// in (PanelFor: none, the first only, the second only). When both are in they turn (a sound, the panel's last picture,
+// its lamp lit), the shutter goes up for good. USE with no key the desk still lacks: nothing happens and nothing is
+// said. The first key (AjarFirstKey) lies NOW in the stores' closet, behind the red skull's Doom door, one of Doom's
+// things of the stores (tid DOOMS: there while the stores are Doom's); the second (theatre25.zs AjarHallKey) on the
+// fitting crew's toolbox in the theatre's booth. The clocked door hung in 170 runs the machine (MAP21's way: the hall
+// THEN brightens, its sound) and the first time the words EXPERIMENT; taken down again THEN it stops, silently (the
+// light back to 176); hung again it runs again, with no words. Its NOW end, 150, is a far side: its leaf is not seen
+// there (FarEnd), and USE there does nothing and says nothing, whatever is in hand (Refuses). The first time the player
 // stands in the hall NOW the last fight comes (its AjarAmbush things, cause 68), once.
+class AjarFirstKey : AjarKey     // the machine's first key: the desk's first switch THEN (AjarLedgerSay 3)
+{
+	Default
+	{
+		Inventory.PickupMessage "The machine's first key.";
+		Inventory.Icon "AJKIF";
+		Scale 1.5;
+	}
+	States { Spawn: AJKF A -1 Bright; Stop; }
+}
+
 class AjarLedger : Actor
 {
 	const MACHINE = 150;               // the machine's NOW end (+ 20 THEN, the frame): puzzle25.MACHINE
@@ -25,7 +41,8 @@ class AjarLedger : Actor
 	const PANEL_LINE = 2503;           // THEN: the desk's panel
 	const DIM = 176; const BRIGHT = 240;
 	const SHUTTER_UP = 256;            // the shutter up: its ceiling the bay's (the hall's height)
-	const PANEL = "AJMHKP0"; const PANEL_ON = "AJMHKP1";
+	// the desk's panel: the first key in (the second switch empty), both turned, none in, the second key in
+	const PANEL = "AJMHKP0"; const PANEL_ON = "AJMHKP1"; const PANEL_NONE = "AJMHKP2"; const PANEL_SECOND = "AJMHKP3";
 	// the hall NOW (map_opendoor_machine: O and SIZE)
 	const HX0 = 640; const HY0 = 1408; const HX1 = 1664; const HY1 = 2176;
 	const EXPERIMENT = "EXPERIMENT 1.\nThe clocked door opens onto this very frame,\nforty years after.";
@@ -33,6 +50,7 @@ class AjarLedger : Actor
 	bool running;                      // the clocked door hangs in 170: the machine runs
 	bool stoodIn;                      // the player has stood in the hall NOW (the fight comes)
 	bool keysTurned;                   // the desk's two keys turned: the shutter up, for good
+	bool firstIn, secondIn;            // the first key in its switch, the second in its (in for good)
 	int runs, words, arrivedAt, keysAt;
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -58,15 +76,56 @@ class AjarLedger : Actor
 		return sec.ceilingplane.ZAtPoint(sec.centerspot) <= sec.floorplane.ZAtPoint(sec.centerspot) + 1;
 	}
 
-	static bool PanelLit()
+	static bool PanelLit() { return PanelShows() == PANEL_ON; }
+
+	// the picture the desk's panel THEN wears (one of the four), "" if none of them
+	static string PanelShows()
 	{
+		static const string PICS[] = { "AJMHKP2", "AJMHKP0", "AJMHKP3", "AJMHKP1" };     // (PANEL_NONE, PANEL, PANEL_SECOND, PANEL_ON)
 		let li = level.CreateLineIdIterator(PANEL_LINE);
 		int i;
-		TextureID on = TexMan.CheckForTexture(PANEL_ON, TexMan.Type_Any);
 		while ((i = li.Next()) >= 0)
 			for (int k = 0; k < 2; k++)
-				if (level.lines[i].sidedef[k] && level.lines[i].sidedef[k].GetTexture(Side.bottom) == on) return true;
-		return false;
+			{
+				if (!level.lines[i].sidedef[k]) continue;
+				TextureID t = level.lines[i].sidedef[k].GetTexture(Side.bottom);
+				for (int p = 0; p < PICS.Size(); p++) if (t == TexMan.CheckForTexture(PICS[p], TexMan.Type_Any)) return PICS[p];
+			}
+		return "";
+	}
+
+	string PanelFor() { return keysTurned ? PANEL_ON : firstIn && secondIn ? PANEL_ON : firstIn ? PANEL : secondIn ? PANEL_SECOND : PANEL_NONE; }
+
+	// the panel's picture as the switches stand (its lower face; the line's other face is the desk's own)
+	void ShowPanel()
+	{
+		static const string PICS[] = { "AJMHKP2", "AJMHKP0", "AJMHKP3", "AJMHKP1" };     // (PANEL_NONE, PANEL, PANEL_SECOND, PANEL_ON)
+		TextureID want = TexMan.CheckForTexture(PanelFor(), TexMan.Type_Any);
+		let li = level.CreateLineIdIterator(PANEL_LINE);
+		int i;
+		while ((i = li.Next()) >= 0)
+			for (int k = 0; k < 2; k++)
+			{
+				if (!level.lines[i].sidedef[k]) continue;
+				TextureID t = level.lines[i].sidedef[k].GetTexture(Side.bottom);
+				for (int p = 0; p < PICS.Size(); p++)
+					if (t == TexMan.CheckForTexture(PICS[p], TexMan.Type_Any)) level.lines[i].sidedef[k].SetTexture(Side.bottom, want);
+			}
+	}
+
+	// USE at the desk THEN: each key in hand that the desk lacks goes into its switch (off the HUD, in for good); with
+	// both in, they turn. Returns whether anything went in (nothing: nothing happens, nothing is said)
+	bool PutKeys(Actor mo)
+	{
+		if (keysTurned || !mo) return false;
+		bool put = false;
+		if (!firstIn && mo.FindInventory("AjarFirstKey")) { mo.TakeInventory("AjarFirstKey", 1); firstIn = true; put = true; }
+		if (!secondIn && mo.FindInventory("AjarHallKey")) { mo.TakeInventory("AjarHallKey", 1); secondIn = true; put = true; }
+		if (!put) return false;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the desk: first %d, second %d at t=%d", firstIn, secondIn, level.maptime);
+		if (firstIn && secondIn) TurnKeys(mo);
+		else { mo.A_StartSound("switches/normbutn", CHAN_AUTO); ShowPanel(); }
+		return true;
 	}
 
 	bool InMachine()
@@ -77,20 +136,14 @@ class AjarLedger : Actor
 		return f && f.door && f.door.IsClocked();
 	}
 
-	// the desk THEN, with the machine's second key: both keys turn, the shutter goes up, the key is spent
+	// the desk THEN, both keys in their switches: they turn, the shutter goes up (the tour's view calls it with no one)
 	void TurnKeys(Actor mo)
 	{
 		if (keysTurned) return;
 		keysTurned = true;
+		firstIn = secondIn = true;
 		keysAt = level.maptime;
-		if (mo) mo.TakeInventory("AjarHallKey", 1);
-		let li = level.CreateLineIdIterator(PANEL_LINE);
-		int i;
-		TextureID off = TexMan.CheckForTexture(PANEL, TexMan.Type_Any), on = TexMan.CheckForTexture(PANEL_ON, TexMan.Type_Any);
-		while ((i = li.Next()) >= 0)
-			for (int k = 0; k < 2; k++)
-				if (level.lines[i].sidedef[k] && level.lines[i].sidedef[k].GetTexture(Side.bottom) == off)
-					level.lines[i].sidedef[k].SetTexture(Side.bottom, on);
+		ShowPanel();
 		if (mo) mo.A_StartSound("switches/normbutn", CHAN_AUTO);
 		S_StartSound("doors/dr2_open", CHAN_AUTO, CHANF_UI, 0.7, ATTN_NONE);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the desk's keys turned at t=%d", level.maptime);
@@ -152,8 +205,9 @@ class AjarLedger : Actor
 	}
 }
 
-// The desk's panel THEN by USE (its line: Thing_Activate of this thing; args[0] 3): with the machine's second key the
-// keys turn (AjarLedger.TurnKeys); without it, or once turned, nothing, and nothing is said.
+// The desk's panel THEN by USE (its line: Thing_Activate of this thing; args[0] 3): the keys in hand that the desk lacks
+// go into their switches, and with both in they turn (AjarLedger.PutKeys); with none, or once turned, nothing, and
+// nothing is said.
 class AjarLedgerSay : Actor
 {
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
@@ -163,7 +217,7 @@ class AjarLedgerSay : Actor
 	{
 		let l = AjarLedger.Get();
 		if (!l || args[0] != 3 || l.keysTurned) return;
-		if (activator && activator.FindInventory("AjarHallKey")) l.TurnKeys(activator);
+		l.PutKeys(activator);
 	}
 }
 
@@ -251,8 +305,8 @@ extend class OpenDoorTest
 	string MachineState()
 	{
 		let lg = AjarLedger.Get();
-		return String.Format("light %d, running %d, runs %d, words %d, shutter %.0f, panel lit %d; %s", HallLight(), lg ? lg.running : 0,
-			lg ? lg.runs : 0, lg ? lg.words : 0, CZ(OFF + MX, SHUT_Y), AjarLedger.PanelLit(), Said());
+		return String.Format("light %d, running %d, runs %d, words %d, shutter %.0f, desk %d %d, panel %s; %s", HallLight(), lg ? lg.running : 0,
+			lg ? lg.runs : 0, lg ? lg.words : 0, CZ(OFF + MX, SHUT_Y), lg ? lg.firstIn : 0, lg ? lg.secondIn : 0, AjarLedger.PanelShows(), Said());
 	}
 
 	// === MODE=1, step E: the experiment (puzzle25.step_e), after the trip (5b), hands empty =====================
@@ -261,13 +315,15 @@ extend class OpenDoorTest
 		FightWatch();
 		let lg = AjarLedger.Get();
 		// THEN the clocked door down from 121, along the spine THEN, through the hall's open doors to the machine
-		if (At()) { Check("sEBefore", lg && !lg.running && !lg.stoodIn && ShutterDown() && !AjarLedger.PanelLit() && GateOpen() && InThen(mo), MachineState()); Pose(mo, OFF - 1552, -7408, 270); PressUse(mo); }
+		if (At()) { Check("sEBefore", lg && !lg.running && !lg.stoodIn && ShutterDown() && !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE && GateOpen() && InThen(mo)
+			&& mo.FindInventory("AjarFirstKey") && mo.FindInventory("AjarHallKey"), MachineState()); Pose(mo, OFF - 1552, -7408, 270); PressUse(mo); }
 		if (End(5)) { Check("sEClockedDownThen", h.carried == clocked && !F(121).door && !F(101).door, Said()); Pose(mo, OFF + 330, DOOR_Y, 0); WalkTo(OFF + 760, DOOR_Y); }
 		if (End(170)) { Check("sEThroughTheDoorsThen", InThen(mo) && mo.pos.x > OFF + 700, Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		// the shutter is down over the frame: nothing reaches it
 		if (End(10)) { Check("sEShutterDown", ShutterDown() && h.carried == clocked && !F(170).door, MachineState()); Pose(mo, OFF + DESK_X, DESK_Y, 270); PressUse(mo); }
-		// the desk: the machine's second key turns with the first; the shutter goes up, the key is spent
-		if (End(10)) Check("sEKeysTurned", lg.keysTurned && AjarLedger.PanelLit() && !mo.FindInventory("AjarHallKey") && AjarStatusBar.KeyIcons(mo) == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
+		// the desk: both keys in hand go into their switches at one USE and turn; the shutter goes up, the keys are spent
+		if (End(10)) Check("sEKeysTurned", lg.keysTurned && lg.firstIn && lg.secondIn && AjarLedger.PanelLit() && !mo.FindInventory("AjarHallKey") && !mo.FindInventory("AjarFirstKey")
+			&& AjarStatusBar.KeyIcons(mo) == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
 		if (End(60)) { Check("sEShutterUp", ShutterUp(), MachineState()); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(35))
 		{
@@ -298,6 +354,7 @@ extend class OpenDoorTest
 		if (At())
 		{
 			Check("lgStart", lg && !lg.running && !lg.stoodIn && !lg.keysTurned && lg.words == 0, MachineState());
+			Check("lgDeskEmpty", !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE, MachineState());
 			Check("lgDoorsStandOpenThen", GateOpen(), String.Format("THEN's doors %.0f", CZ(OFF + 424, DOOR_Y)));
 			Check("lgShutterDownThen", ShutterDown() && !AjarLedger.PanelLit(), MachineState());
 			Check("lgNoShutterNow", CZ(MX, SHUT_Y) > MH_FLOOR + 200, String.Format("NOW %.0f", CZ(MX, SHUT_Y)));
@@ -328,11 +385,38 @@ extend class OpenDoorTest
 		if (End(5)) { Check("lgClockedCarriedThen", h.carried == clocked && InThen(mo), Said()); Pose(mo, OFF + 330, DOOR_Y, 0); WalkTo(OFF + 760, DOOR_Y); }
 		if (End(170)) { Check("lgThroughTheOpenDoorsThen", InThen(mo) && mo.pos.x > OFF + 700, Where(mo)); Pose(mo, OFF + MX, MY, 90); h.said = ""; PressUse(mo); }
 		if (End(10)) { Check("lgShutterStopsIt", h.carried == clocked && !F(170).door && ShutterDown() && Said() == "", MachineState()); Pose(mo, OFF + DESK_X, DESK_Y, 270); PressUse(mo); }
-		// the desk without the second key: nothing, nothing said
-		if (End(10)) Check("lgDeskWithoutTheKey", !lg.keysTurned && !AjarLedger.PanelLit() && ShutterDown() && Said() == "", MachineState());
-		// the trip by script (MODE=9 makes it): YELLOW hung in the booth's frame, the second key in hand
+		// the desk without a key: nothing, nothing said
+		if (End(10)) Check("lgDeskWithoutTheKey", !lg.keysTurned && !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE && ShutterDown() && Said() == "", MachineState());
+		// the machine's first key, NOW in the stores' closet (PLAN.md, "MAP25: the machine's first key behind the stores'
+		// red door (2026-12-02)"): there while the stores are Doom's, behind the red skull's Doom door (the clocked door
+		// stays in hand meanwhile)
+		if (At()) { Check("lgFirstKeyInTheCloset", Taken(ST) && FirstKeyThere(), FirstKeyState()); Pose(mo, 652, -150, 90); PressUse(mo); }
+		if (End(40)) { Check("lgClosetLockedWithoutTheSkull", CZ(652, -92) <= 1 && !mo.FindInventory("RedSkull"), String.Format("leaf %.0f", CZ(652, -92))); WalkTo(652, 190); }
+		if (End(60)) { Check("lgClosetNotEnteredWithoutTheSkull", mo.pos.y < -100 && !mo.FindInventory("AjarFirstKey") && FirstKeyThere(), Where(mo)); Door(77, 0); }
+		if (End(100)) { Check("lgFirstKeyGoneWithTheStoresUntaken", !Taken(ST) && !FirstKeyThere() && FirstKeyThing(), FirstKeyState() .. " " .. Taking()); Door(77, 1); }
+		if (End(100)) { Check("lgFirstKeyBackWithTheStoresTaken", Taken(ST) && FirstKeyThere(), FirstKeyState() .. " " .. Taking()); mo.GiveInventory("RedSkull", 1); Pose(mo, 652, -150, 90); PressUse(mo); }
+		if (End(40)) { Check("lgClosetOpensWithTheSkull", CZ(652, -92) >= 60, String.Format("leaf %.0f", CZ(652, -92))); WalkTo(652, 190); }
+		if (End(90))
+		{
+			Check("lgFirstKeyPickedUp", mo.FindInventory("AjarFirstKey") && !FirstKeyThing() && AjarStatusBar.KeyIcons(mo) == "AJKIF " && h.carried == clocked, FirstKeyState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
+			mo.TakeInventory("RedSkull", 1);
+			Pose(mo, OFF + DESK_X, DESK_Y, 270);
+			PressUse(mo);
+		}
+		// the first key alone: it goes into its switch, off the HUD; the shutter stays down; USE again: nothing
+		if (End(10)) { Check("lgFirstKeyIn", lg.firstIn && !lg.secondIn && !lg.keysTurned && AjarLedger.PanelShows() == AjarLedger.PANEL && ShutterDown() && !mo.FindInventory("AjarFirstKey")
+			&& AjarStatusBar.KeyIcons(mo) == "" && Said() == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo)); PressUse(mo); }
+		if (End(40)) Check("lgFirstAloneShutterDown", lg.firstIn && !lg.secondIn && !lg.keysTurned && AjarLedger.PanelShows() == AjarLedger.PANEL && ShutterDown() && Said() == "", MachineState());
+		// a fresh desk (by script): the second key alone (the trip by script, MODE=9 makes it: YELLOW hung in the booth's
+		// frame, the second key in hand): it goes into its switch; the shutter stays down
+		if (At()) { lg.firstIn = false; lg.ShowPanel(); Check("lgFreshDesk", !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE && ShutterDown(), MachineState()); }
 		if (At()) { AjarTheatre.TourHang(); Check("lgKeyInHand", mo.FindInventory("AjarHallKey") && AjarStatusBar.KeyIcons(mo) == "AJKIH ", AjarStatusBar.KeyIcons(mo)); PressUse(mo); }
-		if (End(10)) Check("lgKeysTurned", lg.keysTurned && AjarLedger.PanelLit() && !mo.FindInventory("AjarHallKey") && AjarStatusBar.KeyIcons(mo) == "" && Said() == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
+		if (End(10)) Check("lgSecondKeyIn", lg.secondIn && !lg.firstIn && !lg.keysTurned && AjarLedger.PanelShows() == AjarLedger.PANEL_SECOND && !mo.FindInventory("AjarHallKey")
+			&& AjarStatusBar.KeyIcons(mo) == "" && Said() == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
+		if (End(40)) { Check("lgSecondAloneShutterDown", ShutterDown() && !lg.keysTurned, MachineState()); mo.GiveInventory("AjarFirstKey", 1); PressUse(mo); }
+		// the first key with it: both in, they turn, the shutter goes up
+		if (End(10)) Check("lgKeysTurned", lg.keysTurned && lg.firstIn && lg.secondIn && AjarLedger.PanelLit() && !mo.FindInventory("AjarHallKey") && !mo.FindInventory("AjarFirstKey")
+			&& AjarStatusBar.KeyIcons(mo) == "" && Said() == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
 		if (End(60)) { Check("lgShutterUp", ShutterUp(), MachineState()); PressUse(mo); }
 		if (End(10)) Check("lgTurnedOnce", lg.keysTurned && AjarLedger.PanelLit() && Said() == "" && ShutterUp(), MachineState());
 		if (At()) { Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
@@ -389,6 +473,24 @@ extend class OpenDoorTest
 			Keys(WALKKEY);
 		}
 	}
+	// the machine's first key lying in the stores' closet (its thing, nobody's yet): there (seen, to be picked up)
+	AjarFirstKey FirstKeyThing()
+	{
+		let it = ThinkerIterator.Create("AjarFirstKey");
+		AjarFirstKey k;
+		while (k = AjarFirstKey(it.Next())) if (!k.owner) return k;
+		return null;
+	}
+	bool FirstKeyThere()
+	{
+		let k = FirstKeyThing();
+		return k && !k.bInvisible && k.bSpecial && k.pos.x > 524 && k.pos.x < 780 && k.pos.y > -84 && k.pos.y < 220;
+	}
+	string FirstKeyState()
+	{
+		let k = FirstKeyThing();
+		return k ? String.Format("the first key at (%.0f, %.0f) invisible %d special %d", k.pos.x, k.pos.y, k.bInvisible, k.bSpecial) : "no first key lying";
+	}
 	int CountIn(class<Actor> c, double x0, double y0, double x1, double y1)
 	{
 		int n = 0;
@@ -415,7 +517,7 @@ extend class OpenDoorTest
 		7296, 1460, 90, -4, 0,            // the frame THEN from the desk: the shutter down over its mouth
 		7296, 1660, 90, 0, 0,             // ... the shutter close to
 		6474, 1792, 0, 0, 0,              // the hall's doors THEN from the passage: standing open, MACHINE HALL
-		7296, 1640, 270, 30, 0,           // the desk's panel THEN: the first key in, the second switch empty
+		7296, 1640, 270, 30, 0,           // the desk's panel THEN: both switches empty, the lamp dark (since 2026-12-02)
 		7296, 1640, 270, 30, 0,           // ... both keys turned, the lamp lit (MKEYS)
 		7296, 1460, 90, -4, 0,            // the frame THEN, the shutter up: empty
 		352, 1840, 270, 0, 1,             // the passage NOW, its south end: sealed (no way to Entryway)
