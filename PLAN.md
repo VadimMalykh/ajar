@@ -64,11 +64,10 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **B: the raft and the current.** The water lab has both. Plan: one basin with a current through a hung door
-  (the wheel's race), the raft the way over it to a second secret or to the fountain's top; `ajarwater.py` and
-  the solver's water levels as they are, the raft outside the solver (a place reached, nothing carried).
-- **C: a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of play** (it
-  is the secret way out since 2026-11-24). Was proposed to drop: all three kept (see "Decided").
+- **C: Ajar's own company.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as decided", 2: three
+  lodgers, and water in a frame shuts it to a lodger); to be built, task `map20-lodgers`.
+- **C: the left-handed bath as a room of play.** Designed 2026-12-02 (the same section, 3: the cell under the deep
+  end, opened only by draining the bath from inside the copy with the Pair); to be built, task `map20-bath-cell`.
 
 ### MAP21 "In the Long Run"
 
@@ -31200,6 +31199,276 @@ north of where it was drawn. Both were decided on 2026-12-02 by the session on F
 ### Still open
 
 - Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
+
+## MAP20 "High Water": the second version, as decided (2026-12-02, Claude on Fable; to be built)
+
+Vadim (2026-12-02): "Let's go with map20": the next of "Owed". It is MAP20's B item (the raft and the current) with
+its three C items (a level held by BLUE and GREEN together; Ajar's own company; the left-handed bath as a room of
+play), built as one version in three tasks, each merged when it is checked. Everything below is Claude's and none of
+it is played. Nothing of the level as it stands moves: no room, height, frame, door, basin, rate, monster or item of
+the first version changes, the two ways out stay as they are, and every line of the measure stays true.
+
+### 1. The coal dock: the float, the stream (task `map20-dock`)
+
+**What a raft is for.** The lab's raft (8 high) gives a swimmer nothing: he climbs out 24 over the water, and from a
+deck 4 over the water he steps up to 28. So the level's raft is a **float** with a deck well over the water: it
+adds height that no water level gives, and it stands where the stream has taken it. The Owed line proposed "the
+wheel's race"; the dock is a basin of its own instead, so that L, U and the circle's measure stay as they are.
+
+**The place.** The waterworks' coal came by water. West of the lower yard, through an opening in its west wall
+(128 wide, floor 0), a dock open to the sky in the lower yard's look, in the free ground west of the yards and north
+of the cooling hall (about x 2400..3584, y 960..1800; the generator places it):
+- *the quay*, floor 0, 128 wide, along the south side of the cut for its whole length, from the opening;
+- *the cut* (basin Q, a new tag): 96 wide, 896 or more long, floor -32, brim -8, a gauge on its wall; a wall along
+  its north side;
+- *frame 151* in the middle of its east end wall and *frame 152* in the middle of its west end wall, both sills at
+  the cut's floor (-32);
+- *a stair notch* at each end of the quay, beside the end walls: two steps of 16 from the quay down to the cut's
+  floor, 64 wide, the cut's water in them. So the cut is left on foot at any level from either end, and each
+  frame is come to on foot;
+- *the alcove* (the level's second secret, one sector with special 1024): in the north wall at the west end, where
+  the float comes to rest: mouth 96 wide, floor 36, a roofed cabin about 128 deep. In it a soulsphere, a box of
+  rockets and a backpack.
+
+**The float** (a new thing in water.zs beside the lab's raft, which stays as it is): a coal lighter 80 square
+(radius 40) and 44 high, solid, stood on, drawing 8: afloat (8 or more of water under it) its deck is 36 over the
+water; aground its deck is 44 over the floor (+12 in the dry cut). It is carried, as the lab's raft is, towards the
+door the most water leaves its basin by, at most 2 a tic. It is too wide for a door: it never goes through one, and
+it stops with its side 64 short of the end wall (the stop is the script's; two iron fender posts or a chain there
+are the look's), so that between it and the end wall there is always the frame's pocket and the stair notch. It
+starts aground at the east end.
+
+**The rule the dock teaches** (no new rule: the outline's "BLUE and GREEN in one room: a level held near GREEN's
+sill, and a current from the one to the other"):
+- BLUE alone in 151 or 152: Q stands at its brim, -8. Still water: the float rises where it is (deck +28) and does
+  not move.
+- GREEN alone: Q runs dry. The float moves a little while it drains (about 30) and grounds.
+- **BLUE in one end and GREEN in the other: a stream.** Both sills at the floor, so Q is held 96 / 7 = 13.7 deep
+  (-18.3) for as long as both hang, the water running from BLUE to GREEN, and the float goes with it, end to end in
+  about 12 s (816 at 2 a tic), its deck at +17.7.
+- So: BLUE in 151 and GREEN in 152 brings the float under the alcove with its deck 17.7 over the quay. From the
+  quay onto the deck is 17.7 up, from the deck into the alcove 18.3 up. The other way round (BLUE in 152, GREEN in
+  151) the stream runs east and the float stays, or comes back, east.
+- A leaf does either job where its twin makes it one (its twin in a dry frame elsewhere: GREEN's; in a frame of a
+  full basin: BLUE's); the measure lists what each gives.
+- The float may be ridden (boarded from the quay at the east end, or as it passes) or met at the west end: both
+  are meant.
+
+**What is not a way into the alcove** (each tried by a scripted walk, not a pose): from the water (24 deep at the
+brim: the player wades, 68 under the alcove); from the quay (36 up across 96 of cut, by a run and by a run with
+strafe); from the quay onto the float with Q at its brim (28 up). One way round is accepted and stated by the
+measure: GREEN's draining moves the float about 30 each time, so some 26 fillings and drainings walk it west, and
+BLUE alone then lifts it to +28.
+
+**Nothing can be lost** (the measure's facts grow by these; the build fails on a broken one): the dock is one place
+with the lower yard for every door, both ways, any hands; 151 and 152 are come to on foot at every level of Q (the
+notches), also with the float at rest before them (the pocket); Q is left on foot at every level; the float never
+leaves Q, never covers a frame's mouth and shuts nobody in (the stop, the notch at each end; a player in its way
+stops it and is not hurt). BLUE or GREEN left in 151 or 152 does to every other basin what the measure already
+says of a door hung elsewhere: nothing.
+
+**Seen.** The stream is seen to run if it is cheap: the surface's texture moved along the cut while water passes
+(the control sector's ceiling offset), faster with the flow. The level's water sound at both doors as everywhere.
+
+**Fights** (Doom's own; the level's mix): on the quay a few to clear (about 3 imps and 2 sergeants on skill 3,
+thinned as placed monsters are); when Q first stands at or over -20 (the first water), 2 cacodemons and 3 lost
+souls over the north wall (a water ambush, `wambush`). Ammunition on the quay so that `tools/budget.py` stays
+between x1.9 and x2.2.
+
+**The measure's new lines**: Q at rest and the float's place and deck for BLUE alone (each end), GREEN alone, the
+stream each way, and a leaf in 152 with its twin in every other frame; the float's crossing time (inside the
+level's 5 to 25 s); the alcove's three "no" ways and its "yes"; the facts above.
+
+**Tests** (a new MODE of `HighWaterTest`, by script, the moves walked): the float aground at load; BLUE alone (the
+level, the deck, the float not moved); the stream (level within 0.1 of the measure, the crossing time, the stop 64
+short, the deck); onto the deck from the quay and into the alcove (the secret credited, 2 in the level); the three
+"no" ways; a door taken out of 152 with the float before it; the stream turned round brings the float back; the
+ride from the east end; a player standing in the float's way; GREEN alone grounds it. The lab's raft (`WATER`
+MODE=8) passes as before.
+
+### 2. Company: lodgers, and water in a frame (task `map20-lodgers`)
+
+The outline proposed nobody of Ajar's own and named the thief as the one to add. A thief is left out again, for a
+reason: it carries doors, and a carried door in a level whose proof is the measure (where every door can be come
+to at every level of every basin) would need the thief in that proof. The lodger moves no door, and the level
+gives it something of its own:
+
+**A frame with water standing in it is shut to a lodger**, as a frame with a door in it is. "Standing": the
+frame's basin 16 or more over the frame's sill (the 16 that holds a pressure door). It does not knock there or
+come out there (flooded while it knocks: it stays in), and it is no way back in. Shut out of every frame in reach
+it fights on, as before; and what walks drowns, so a lodger shut out in a flooded hall is killed by the level's
+own weapon. One line, once, the first time water shuts one out: "Water stands in that frame: nothing comes out
+of it, and nothing goes back in."
+
+**Three lodgers, each kept to one place's frames** (the lodger's args, as MAP24's; asleep until the player is near
+where it was placed):
+- *the cooling hall's* (frames 111, 112, 113; every skill): as found, 112 and 113 are under 96 and 224 of water
+  and it knocks only at 111 on the walkway; drained, it has all three; the meant answer for the feed tank (a leaf
+  in 113, BLUE in 111, C at its brim over 112) shuts all three;
+- *the dock's* (151, 152; skill 2 and over): the dry dock is its; BLUE alone shuts both (a door in one, water in
+  the other), and so does the stream (a door in each);
+- *the lock's* (131, 133, 135; skill 3 and over): the lock's own sequence shuts it out step by step (the leaf in
+  135, BLUE in 131, the water over 133's sill once BLUE is in 133); its one moment is the shelf, 8 deep, as the
+  player swims up to it.
+None may use a frame of the swimming bath ("nothing in the bath moves by itself"), the plunge hall (the level's
+first lesson is left alone), the wheel house or a night room: the args keep them out, and the build checks it.
+
+**Tests** (a new MODE, with monsters): a lodger does not choose a flooded frame and chooses a dry empty one; water
+that comes while it knocks keeps it in; a hung door plugs as before; out, with every frame of its place flooded or
+plugged, it is shut out, the line is said once, and it drowns; each lodger keeps to its frames.
+
+### 3. The left-handed bath as a room of play: the cell under the deep end (task `map20-bath-cell`)
+
+The copy's water is the room's water, and until now nothing in the copy asked for a level but the one that lets
+the player in. Now one thing does, and it asks for the opposite one.
+
+**The cell.** In the left-handed bath only: in the pit's south wall at the pit's floor (-160), east of the copy's
+empty recess of 141, a **pressure door** (the level's own: by USE, only while the water is under 16 at its sill;
+its lamp red while water holds it), and behind it a cell about 160 by 288, floor -160, shut at load. The room has
+plain tile there: the door and its lamp are one more thing the fourth pane shows and the other four do not. In
+the cell: a megasphere and two cell packs (the level's third secret: one sector of the cell), and its tenants,
+asleep and deaf until the door opens (about 2 hell knights, a revenant and 3 imps on skill 3, thinned as placed
+monsters are). They are left-handed: the copy's marker mirrors every actor that stands in the copy at load.
+
+**The puzzle.** The copy is come into only by swimming, the bath at -24 or over; the cell opens only with the bath
+at -144 or under. From the room the bath is drained by GREEN in 141, and then nobody gets into the copy. From
+inside the copy there is no frame but the two of the secret night room, and the measure's line 12 already says
+what one leaf there does with its twin in 141: the bath runs out down the grate, the copy with it. So: fill the
+bath (BLUE in 142), take BLUE down again (the water stays), hang a leaf in 141 under the water, swim through the
+fourth pane with its twin, hang it in a frame of the secret night room: the bath and the copy run dry in about
+6 s, and the cell's door opens to USE. Not answers, each named by the measure: the twin in 142 (64 of water left
+in the pit); BLUE left in 142 (the leaves hold the bath near BLUE's sill, -96); GREEN in 141 (no way in); a leaf
+in the plain night room (the player is not in the copy).
+
+**Nothing can be lost.** The copy is left by its steps at any level, as before. The cell's door shuts itself when
+water comes; water comes to the copy only by a hanging in the room or the taking of a leaf, which the player does
+from outside the cell, and no thief is in the level: nobody is in the cell when it shuts. Its tenants may follow
+the player up the copy's steps and through the opening into the room. After it, the leaves are fetched as before
+(141 at the foot of the room's dry pit) and the bath filled again for the swim to the secret way out.
+
+**The build's checks.** `bath_checks`: nothing stands in the bath or its copy but in the cell, which is shut at
+load (its door's ceiling at its floor) and has no line a monster or a sound passes; 3 secret sectors in the level
+(the copy's passage, the dock's alcove, the cell), no two touching. The measure: the cell's door held at every
+level over -144 and free at -160; the four "not answers" above run to rest; the tenants' places inside the cell.
+The pane comparison (MODE=7) is run again and its new numbers written down (the cell's door and lamp in the
+fourth pane are meant).
+
+**Tests** (MODE=6 grown, or a new MODE): the door refuses with the bath at 0 and at -96 and opens at -160; the
+whole answer walked and swum (BLUE in and out, the leaf in 141, the swim with its twin, the secret night room, the
+bath dry in the measure's time, back down the copy's steps, the door, the secret credited); the tenants asleep
+until it opens and mirrored; the door shuts when BLUE fills the bath again; the secret way out built after it, as
+MODE=6 does now.
+
+### What this leaves
+
+MAP20 then owes nothing but what every map from 17 on owes: played by hand, the fights tuned. Each task strikes
+its own line of "Owed" when it merges.
+
+## MAP20: the coal dock, the float and the stream (built 2026-12-02)
+
+Built as decided ("MAP20 "High Water": the second version, as decided", 1), task `map20-dock`. Not played by hand.
+
+**What is built.** `tools/map_highwater.py` (the dock after the weir, its things after every other placement so
+that nothing placed before moves: checked, the 386 things of before are where they were), `tools/ajarwater.py`
+(`lighter`, `LIGHTER_T` 20148), `src/zscript/water.zs` (`AjarLighter` and its five drawn pieces; the handler's
+`Lighter`), `src/mapinfo.txt` (20148), `tools/gfx_water.py` (the float's art: AJLD A0 the deck, AJLS A0 a side,
+AJLS B0 an end with draught marks at 4 and 8), `src/zscript/map20.zs` (MODE=9, MODE=4's views 56..60, MODE=5's
+dock ambush, MODE=6's two secrets), `tools/smoke_MAP20_9.cfg`, `tools/smoke_MAP20_4.cfg` (five shots more).
+
+- The gateway: 128 wide, a head at 128, in the lower yard's west wall at x 3584, y 1408..1536, the plate COAL DOCK
+  over it on the yard's side. The quay (floor 0, the lower yard's look: brick, setts, sky) x 2432..3552, y
+  1408..1536.
+- The cut, basin Q (tag 33): x 2432..3456 (1024 long), y 1536..1632 (96 wide), floor -32, brim -8 (the highest Q
+  can stand). Its gauge on the north wall at x 3264..3328. Frame 151 in the east end wall (x 3456, y 1552..1616),
+  152 in the west (x 2432), sills -32, place "dock" (one place with the lower yard: `CARRY`, `LOWER`).
+- The stair notches: x 2432..2496 and 3392..3456, y 1472..1536, 64 wide, steps -16 and -32 (32 deep each), Q's
+  water in them; the quay is 64 wide beside them. Q's exit: "the stair notches up to the quay".
+- The float (`AjarLighter`, tid 9900): 80 square, 44 high, solid, stood on (`ACTLIKEBRIDGE`), drawing 8; on the
+  cut's middle line y 1584 (8 between its sides and the cut's walls); its middle kept between x 2536 and 3352, so
+  that its side stops 64 short of each end wall (the pocket before each frame is 64 x 96, and the notch beside it
+  is free); at load aground at x 3352. Each tic after the water moves: afloat while 8 or more of water stands
+  under it (bottom 8 under the surface, deck 36 over it), else on the floor (deck +12); the strongest outflow of Q
+  carries it along x towards that door's mouth at min(2, outflow / (64 x depth) x 0.25) a tic, as the lab's raft;
+  anyone solid (and alive) where it would go, not over or under it, holds it where it is (it waits; nobody is
+  pushed or hurt); whoever stands on it is set on its deck and moved with it (`TryMove`). Q has no buoy (the
+  handler skips a basin with a float). While a stream runs, Q's surface (the control sector's ceiling and floor
+  offsets) is moved along with it: the water is seen to run.
+- The alcove: x 2488..2584, y 1632..1760 (mouth 96, 128 deep), floor 36, ceiling 140, plank floor under a boarded
+  roof, special 1024, tag 69 (only so that itemcheck starts a walk there); a soulsphere, a box of rockets and a
+  backpack in it. The level's second secret.
+- The fights: on the quay 3 imps and 2 sergeants facing the gateway (thinned on the easier skills as placed); the
+  water ambush when Q first stands at or over -20: 2 cacodemons and 3 lost souls over the cut (cause 60). Ammo on
+  the quay: 2 boxes of shells, 2 boxes of rockets, a cell pack, a box of bullets, a medikit. `tools/budget.py`:
+  skill 3 184 monsters, hp 32940, ammo dmg 64770 (x1.97; it was x1.78 before), skill 1 x3.45.
+- MapSpot 3151 at (32, 320) carries the measure's numbers to MODE=9 (Q held by the stream and with BLUE alone x
+  100, the crossings west and east in tics, GREEN's draining move x 100).
+
+**The measure's new lines** (every build; the build fails on a broken fact), as printed:
+
+      14. the coal dock (west of the lower yard, through its gateway): Q, the cut x 2432..3456, 96 wide, floor -32, brim -8; 151 in its east end wall and 152 in its west, sills -32; the float 80 square and 44 high, drawing 8 (afloat its deck 36 over the water, aground 44 over the floor), carried towards the door the most water leaves Q by at most 2 a tic, its middle kept between x 2536 and 3352 (its side 64 short of each end wall), aground at the east end at load
+          hanging (from)                                                 Q rests at    after  the float (its middle)        its deck
+          BLUE in 151 alone (Q dry)                                           -8.00    0.7 s  stays at 3352 (still water)  +28.0
+          BLUE in 152 alone (Q dry)                                           -8.00    0.7 s  stays at 3352 (still water)  +28.0
+          GREEN in 152 alone (Q at its brim)                                 -32.00    1.5 s  36 west to 3316, aground     +12.0
+          GREEN in 151 alone (Q at its brim)                                 -32.00    1.5 s  36 east to 2572, aground     +12.0
+          BLUE in 151, GREEN in 152 (Q at its brim): the stream west         -18.29    0.9 s  3352 to 2536 in 11.6 s       +17.7
+          BLUE in 152, GREEN in 151 (Q at its brim): the stream east         -18.29    0.9 s  2536 to 3352 in 11.6 s       +17.7
+          BLUE in 151 and a leaf in 152, its twin in each other frame (18), from the levels as found, the float at 3352: 101 Q -8.0, to the alcove in 14.9 s; 102 Q -8.0, to the alcove in 11.8 s; 107 Q -8.0, to 2933; 108 Q -8.0, to 3176; 109 Q -8.0, to 2933; 111 Q -18.3, to the alcove in 11.8 s; 112 Q -8.0, stays; 113 Q -8.0, stays; 121 Q -8.0, to 3118; 131 Q -8.0, to 2958; 133 Q -8.0, to 2718; 135 Q -8.0, to 2958; 141 Q -8.0, to the alcove in 19.8 s; 142 Q -8.0, to the alcove in 11.8 s; 194 Q -18.3, to the alcove in 11.8 s; 195 Q -18.3, to the alcove in 11.8 s; 196 Q -18.3, to the alcove in 11.8 s; 197 Q -18.3, to the alcove in 11.8 s
+      15. the alcove (the level's second secret: in the cut's north wall over the float's west stop, mouth x 2488..2584, floor 36, roofed, 128 deep): the stream west brings the float under it, Q held at -18.29 (-32 + 96/7), its deck +17.7: from the quay onto the deck 17.7 up and from the deck into the alcove 18.3 up (a player steps 24): yes; the float aground under it (the stream, then GREEN alone in 152): from the quay 12 up and into the alcove 24 up: yes (the most a player steps). Not: from the water at the brim (24 deep: he wades, the alcove 68 over the cut's floor; walking into its mouth the engine's water climb lifts his feet only a little over the surface, -8: MODE=9 records how far); from the quay (36 up across 96 of cut, by a run and a run with strafe: no step, no jump); from the quay onto the float with Q at its brim (28 up). A way round, accepted: GREEN's draining moves the float 36 towards GREEN each time, so 23 fillings and drainings walk it to the alcove, where BLUE alone lifts it to +28 and GREEN grounds it at +12. MODE=9 walks them
+      16. nothing is lost at the dock: it is one place with the lower yard (the gateway) for every door, both ways, any hands (3. and 8. count it); 151 and 152 are come to on foot at every level of Q by the stair notches at the quay's ends (64 wide, 2 steps of 16, Q's water in them; the quay 64 wide beside them), also with the float at rest before them (the pocket between its side and the end wall 64 long and 96 wide); Q is left on foot at every level by the notches (2.); the float never leaves Q (its stops), never covers a frame's mouth, and shuts nobody in (a notch at each end; 8 between its sides and the cut's walls, where nobody stands); a player in its way stops it and is not hurt; BLUE or GREEN left in 151 or 152 changes no other basin: yes
+
+Every line before them still says yes; the lines that count frames and places count the two new frames and the
+place "dock" (3. and 8.: 11 places; 11.: 12, the night room's with them; 5. and 12.: 16 frames; 1.: 151 and 152 by
+a dive of 24). `bath_checks`: 2 secret sectors, the copy's passage and the dock's alcove, not touching.
+
+**Bends** (positions, widths and counts were the worker's to settle; heights as decided):
+- The float aground under the alcove is a second way in: the stream brings it west, then GREEN alone (BLUE taken
+  out of 151) drains Q and grounds it at its west stop: from the quay onto it 12 up, from it into the alcove 24
+  up, exactly the most a player steps. Stated in line 15 as a "yes", and walked by MODE=9.
+- A leaf in 152 makes a stream west too, with its twin in a frame whose basin takes Q's water: with BLUE in 151
+  and the twin in 101, 102, 111, 141, 142 or a brass frame (194..197) the float comes to the alcove (line 14's last
+  row): the stream is built by any door that takes Q's water out at the west end. Not designed against and not
+  changed: for the session to judge. In 107, 108, 109, 121, 131, 133, 135 it goes part way, in 112, 113 not at all.
+- GREEN's draining moves the float 36 towards GREEN each time; 23 fillings and drainings walk it to the alcove
+  (line 15, "a way round, accepted").
+- The engine's water climb (GZDoom lifts a player who walks into a two-sided wall in shallow water) lifts him a
+  little over Q's surface at the brim: MODE=9 saw his feet at 1.8 at the most, walking into the alcove's mouth
+  (36: no way). It does not work against the float (an actor): from the water beside it at the brim he stays on
+  the floor.
+- The float's sides are 8 from the cut's walls (the brief said nothing): the float cannot be passed in the cut;
+  each frame is still come to by its notch.
+
+**Tests.** MODE=9 (`MAP=MAP20 MODE=9 EXTRA=-nomonsters`, `tools/smoke_MAP20_9.cfg`), 48 checks, all pass: the float
+aground at load, no buoy in Q, the alcove a secret at 36 (2 secrets in the level), 151 and 152 in Q; BLUE in 151
+alone (Q -8.000 as measured, the float still, deck 28.00); out by the east notch; not onto the float from the quay
+at the brim (stopped at y 1527 by its side), nor from the water beside it; not into the alcove by wading at the
+brim (his feet at most 1.8), by a run (1.9) or a run with strafe from the quay; the stream west (408 tics, the
+measure 407; stop 64 short of the end wall; Q held -18.286; deck 17.71); quay to deck (z 17.7) to the alcove
+(36, secret 1 of 2) and back; BLUE out: the float grounded under the alcove (deck 12), onto it (12) and into the
+alcove (36); down the west notch to 152 on foot, the float before it, GREEN taken down and carried up; BLUE in
+152 alone (Q -8, the float still at the west stop); the stream turned round east (408 tics); the ride: on the
+deck at the east end, BLUE to 151 and GREEN to 152, ridden 816.0 in 11.7 s to the alcove's foot and stepped in; a
+player standing in the cut at x 3000 with god mode off: the float waits at 2944 (its side at his), 71 tics held
+back, his health 200 as before, he is not moved; it goes on to 3352 once he has walked out; GREEN alone in 152
+from Q at the brim with the float at the east stop: it moves 36.00 west (the measure 36.00) and grounds (deck 12).
+
+Run again, all pass: MAP20 MODE=1 (-nomonsters) 113 checks, the level left by the way out, still 6 buoys; MODE=3
+31; MODE=5 (with monsters) 28, was 25: `Q_notYet`, `blueIn151`, `Q_firstWater` (5 of 5 came within 2.6 s) are
+new, and `eachWaterAmbushOnce` counts 27 ambushers; MODE=6 (-nomonsters) 61, its secret checks now 1 of 2
+(`oneSecret` became `twoSecrets`); MODE=8 (-nomonsters) 39; WATER MODE=8 4; WATER MODE=1 10. The generator's
+checks: mapcheck 361 sectors, 413 things, 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of
+before, nothing new.
+
+**Views** (MODE=4, 56..60: dry with the float aground, from the quay by the gateway; BLUE in 151; the stream with
+the float under way, from the quay further west; the float at rest under the alcove, from the quay; the alcove
+from the deck). What reads badly: the alcove shows from the quay as a hole high in the wall with the soulsphere
+in it, an open invitation rather than a find (as decided: a secret you see and must work out); BLUE hung in 151
+stands open into the cut and hides the float from the east end of the quay; the water's running cannot be seen
+in a still, only in play; the float's deck and sides are plain sprites, so from close by its edges are thin and
+it has no shadow on the water. The float looks like a tarred lighter, the alcove's planks and boards read as
+timber.
+
+Not played by hand.
 
 ## Music: a change by place waits until the one playing has had 30 seconds (2026-12-02)
 
