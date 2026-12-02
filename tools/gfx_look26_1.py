@@ -11,9 +11,9 @@ The names are written down here, read from the pieces with tools/classic.py's Pi
     FLAT14, CEIL4_3; SW 44 SUPPORT3, FLOOR0_3, CEIL4_3; W 39 STONE2, FLAT14, CEIL4_3; all light 144.
 J1: the corridor and its two steps are the entry hall's (the water runs on under the red door, the steps are the
 hall's dry stone); the change falls at the top of the steps: the last step's face is Tricks and Traps' STEP6, the
-landing and the room the hub's own wall over 27's floor and ceiling, the corridor on to S 27's PIPE2. BLUE's room
-(beside Tricks and Traps, in the void west of it) the hub's own. The far group as it is (the bays and D's block wear
-their neighbours' textures already). The red door's track and face are untouched.
+landing and the room the hub's own wall over 27's floor and ceiling, the corridor on to S 27's PIPE2. (BLUE's room,
+the hub's own, went with MAP26's third version.) The far group as it is (the bays, D's block and the night room's
+vestibule wear their neighbours' textures already). The red door's track and face are untouched.
 """
 NAME = "Seamless"
 HALL_A = dict(wall="STONE4", ceil="FLAT5_4")
@@ -30,7 +30,6 @@ PLACES = {
     "n": dict(wall="BROWN1", floor="FLAT14", ceil="CEIL4_3", light=144),
     "sw": dict(wall="SUPPORT3", floor="FLOOR0_3", ceil="CEIL4_3", light=144),
     "w": dict(wall="STONE2", floor="FLAT14", ceil="CEIL4_3", light=144),
-    "blue": dict(HUB, color=None),
     # far: as it is (A's closet bay STONE4 / FLAT5_4, the blue armour bay BIGBRIK1 / CRATOP2 / FLAT5_5, D's block
-    # BRICK4 / STEP1 / RROCK19, RROCK20 under the sky)
+    # BRICK4 / STEP1 / RROCK19, RROCK20 under the sky, the vestibule BRICK4 / RROCK20 under the sky)
 }

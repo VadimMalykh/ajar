@@ -20,29 +20,30 @@ The places (map_anydoor.own(), each sector's d_look note) and their groups (the 
   j1       j1_door (the red door's sector: its track), j1_corridor (from the red door, at -24), j1_step (the two
            steps), j1_landing (the top of the steps, at 0), j1_room (192 high), j1_s (the corridor on to the hub's S)
   alcoves  n, sw, w (the sectors behind the hub's N, SW and W doors)
-  blue     blue (BLUE's room)
   far      bay_green (A's closet's bay, GREEN's far side), bay_violet (A's blue armour room's bay, VIOLET's far side),
-           d_step, d_top (D's block: the stair's first step and its top, the brass frame in its north wall)
-Never dressed: the waves' waiting room (never seen), the recesses of frames and far sides (ajarmap.recess).
+           d_step, d_top (D's block: the stair's first step and its top, the third doorway in its north wall), d_vest
+           (the night room's vestibule, the third doorway's far end: built in Dead Simple's walls)
+(The group blue, BLUE's room, went with the room in MAP26's third version: BLUE's far side is in the night room, the
+usual one in every look.)
+Never dressed: the waves' waiting room (never seen), the night room (ajarmap.way_home: the same in every level), the
+recesses of frames and far sides (ajarmap.recess).
 The tour: src/zscript/map26.zs MODE=10 (tools/smoke_MAP26_10.cfg); the board: tools/board26_shots.sh,
 tools/board26_page.sh, design/map26-board.html.
 """
 import importlib
 import os
 
-GROUPS = ("j1", "alcoves", "blue", "far")
+GROUPS = ("j1", "alcoves", "far")
 # The choice (Vadim, 2026-12-02: "Let's go with seamless option"): the look (0 to 3) of each group. 1 everywhere.
 MIX = {
     "j1": 1,
     "alcoves": 1,
-    "blue": 1,
     "far": 1,
 }
 PLACE_GROUP = {
     "j1_door": "j1", "j1_corridor": "j1", "j1_step": "j1", "j1_landing": "j1", "j1_room": "j1", "j1_s": "j1",
     "n": "alcoves", "sw": "alcoves", "w": "alcoves",
-    "blue": "blue",
-    "bay_green": "far", "bay_violet": "far", "d_step": "far", "d_top": "far",
+    "bay_green": "far", "bay_violet": "far", "d_step": "far", "d_top": "far", "d_vest": "far",
 }
 KEYS = {"wall": "wall", "floor": "ftex", "ceil": "ctex", "side": "side", "light": "light", "color": "color"}
 NOTES = []

@@ -73,6 +73,15 @@ own; no board was promised.
   where the second half begins (a place, or a thing done: a basin filled, a key taken), whether the slow piece
   comes back anywhere after it, and what "more active" is to sound like (a piece to listen to before it goes in).
   A small task of its own, outside "The order" below: any session may take it.
+  Vadim, later the same day, answers two of the three: "if user played this scenario (first went to the main exit
+  through the battle, and we changed music to more active, but then user returns to find that secrets, can we
+  switch music back to what we have now?" So the active piece belongs to the way to the main exit through the
+  battle, and **the slow piece (`AJM_EGR5`) comes back when the player turns back from there** to look for the
+  secrets. Claude's reading, to be checked with him when it is built: the change is by place and by what goes on
+  (on while the fight on the way to the night room runs or the player is on that way; back to the slow piece,
+  after a wait, once he is back in the works with the fight over), not a one-way switch. Which fight "the battle"
+  is (the company in the machine hall and the tunnel when the first leaf hangs in the night room is the likely
+  one) and the sound of the piece are still open.
 - Nothing else owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 
@@ -127,9 +136,11 @@ own; no board was promised.
 
 ### MAP26 "Any Door Will Do"
 
-The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second version (built 2026-12-02)", at the end).
+The third version (built 2026-12-02: "MAP26 "Any Door Will Do": the third version (built 2026-12-02)", at the end:
+the reward closet, Circle of Death between the pit and the arena, the usual night room).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
-  "All maps from 17 on".
+  "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
+  waits for their play (the Circle's fight, new in the third version, included).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -33025,6 +33036,266 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP26 "Any Door Will Do": the third version, as decided (2026-12-02, Claude on Fable; built 2026-12-02: the next section)
+
+**Vadim** (2026-12-02, after playing the second version in the Seamless look): "Played map26, looks good. Yes fight
+might be harder. Also is this final solution for exit, or we change it to our usual way-out later? Also in a room
+with pinkies, second switch is not working [...] What is it?" Asked back (three questions), Vadim chose: the exit
+"Full usual night room"; the fights "Not sure yet, let me try couple more times"; the dead switch "Give it a
+reward". And: "Also could we add some other "outside" area from some map which has it? Maybe Circle of Death?"
+What follows is the session's (Claude on Fable) design from those answers; Vadim has not read it yet.
+
+1. **The switch that did nothing.** It is id's second switch in the demons' closet of the rocket launcher's hall
+   (Tricks and Traps' sector 21: one switch opens NE again, tag 12; the other, tag 13, opened the hall's north door,
+   sector 118, to the rest of id's map, which MAP26 cuts away). Now: 118 (id's door) and the stub behind it (119,
+   and 120 if it gives a closet about 128 square) are kept as a closet, shut beyond; the switch opens it as id's
+   does. In it: a soulsphere and a cell pack. No message is shown by the game for a switch that fails (the words
+   Vadim remembers are not in the game's text; the switch was simply dead).
+
+2. **Circle of Death** (Doom II's MAP11, a fifth piece, under the one sky; its own music in it): the circle only.
+   Kept: the ring (1) with its lift (50: id's two lift switches 49 and 51 in the nukage), the inner nukage (45) with
+   the island (46, where id has the red key), the strip that rises as its bridge (48, tag 4), the high ledge (47),
+   the outer nukage north and south (0, 38) with what stands in it (2 to 5, 91, 138), the stair up from the south
+   nukage (59 to 66), the east porch (93), id's blue door (37) and the room behind it (36). Everything else of
+   MAP11 is cut (walls where it was). Keys, and items that cannot be reached in what is kept, are taken out.
+   - **Where it is in the level:** between the pit and Dead Simple. The fixed doorway out of the pit (near end as
+     now, in the pit's south wall) has its far end in the porch's east wall; the player comes out on the ring's east
+     side and has to get half-way round it, north about or south about, to id's blue door on the west side (the
+     blue card is in hand by then: the SE gate asked for it), through it into room 36, and from there by a second
+     fixed doorway (in 36's west wall) into Dead Simple's block, where the first one ends now. So the order is
+     the pit, the Circle, the arena; the last fight is still the arena's.
+   - **The fight** (the name kept: fire from all round and from the middle). id's own tenants of the kept part as
+     id's skill flags have them (on skill 3 about 12: sergeants, zombiemen and two chaingunners on the ring, a
+     cacodemon, an imp on the high ledge). Ajar's: cacodemons over the nukage (2 / 4 / 6 on skills 1-2 / 3 / 4-5),
+     hell knights on the ring's west half before the blue door (0 / 3 / 4), and on the island, which the player
+     cannot reach, 1 / 2 / 2 revenants and on skills 4-5 an arch-vile with them. About 21 more on skill 3. No
+     mancubus and no arachnotron (Dead Simple's 666 and 667 count them over the whole level).
+   - **The island's bridge:** when everything on the island is dead, the strip (tag 4) rises to the ring's floor
+     (map26.zs), and the island's prize can be fetched: a blue armour, and id's two cell packs from the high ledge
+     put there (Dead Simple already has a megasphere, the closet of 1. a soulsphere).
+   - **Out of the nukage:** as id made it (the lift 50 from the inner and the outer nukage, the stair 59 to 66 from
+     the south). mapcheck's PIT notes must show no pit without a way out.
+   - **A frame of Ajar's, 108,** in room 36 (a wall of it with void behind), so that a door can be brought to the
+     Circle's end: a way back to the hub's side for whoever has to fetch BLUE, and a far place for the fight. If the
+     model grows past what the build can run (about two million states, or 45 minutes), the frame is left out and
+     that is reported.
+
+3. **The usual night room** (`ajarmap.way_home`, as MAP24 and MAP25 have it: the stars, the candelabra, BLUE's far
+   side at one end and the brass frame, BLUE's alone, at the other; "The BLUE door opens onto the room it hangs in.
+   That is the way out."). BLUE's room goes: its far side is the night room's, its supplies stand there. The brass
+   frame leaves the arena's stair: at the stair's top, in its place, a third fixed doorway, whose far end is in a
+   small vestibule of Ajar's (Dead Simple's walls) south of the night room; between the vestibule and the night
+   room a door with no handle on either side (no special), which map26.zs opens for good when the stair has risen
+   (667: the arachnotrons dead). So: BLUE hung in a gate early is a look at the way out and a visit to its supplies,
+   and no way into the arena; the end is BLUE carried up the risen stair, through the doorway and the opened door,
+   and hung in the brass frame.
+
+4. **The fights' tuning waits** for Vadim ("let me try couple more times"). Only the Circle adds to them. The
+   budget is printed again; nothing of id's supplies is taken out.
+
+**Size:** about 273 on skill 3 (252 and the Circle's 21). **The model** (tools/puzzle26.py): the Circle (the ring,
+room 36 with frame 108) between the pit and the arena, the night room as BLUE's far side, its door after 667; lines
+to print, each True: finished from every state; no arena and no Circle without the blue card; the night room's
+door only after 667; no way from the night room into the arena before 667; the end only with BLUE in the brass
+frame and 667; the second version's other lines as they are. **Tests:** MODE 1 the way through by the new route,
+with BLUE hung early and the night room's door found shut; MODE 2 the gates with BLUE's new far side; MODE 6 the
+Circle's music; MODE 8 the closet's switch, the Circle's lift and stair out of the nukage, the island's bridge;
+MODE 9 and 10 views of what is new; mapcheck, thingcheck, itemcheck. **The look:** Seamless holds: the vestibule
+wears Dead Simple's walls; the night room is the usual one in every look; `tools/look26.py` loses the group `blue`
+(BLUE's room is gone) or keeps it for the vestibule, whichever is less code.
+
+**Not in this version:** the fights' tuning (Vadim's play). MAP26 will still owe: played by hand and the fights
+tuned.
+
+## MAP26 "Any Door Will Do": the third version (built 2026-12-02)
+
+Built by a worker (Claude on Opus) from "MAP26 "Any Door Will Do": the third version, as decided", in the worktree
+`map26-third`. `MAP=MAP26 ./run.sh` plays it (the classic package, `build/ajar-classic.pk3`). Level coordinates below;
+"own" means MAP11's (or MAP08's) own coordinates; sector, line and thing numbers are id's. **Not played by hand**: every
+fight ran in the tests only, the player in god mode.
+
+**1. The reward closet.** Tricks and Traps' 118 (id's door, x 2944..3072, y 3640..3648, tag 13: 10013 in the level),
+119 (floor 0) and 120 (floor 16, each 64 deep) are kept: a closet 128 wide and 136 deep behind the launcher hall's north
+door, its far wall (line 226, to the cut 121) a wall of STARG1. id's second switch in the demons' closet (line 208, S1
+`Door_Open` tag 13) opens it as id's does. In it: a soulsphere (3008, 3744) and a cell pack (3008, 3680). MODE=8
+(`idsSecondSwitchOpensTheClosetDoor`, `theClosetsSoulsphereAndCells`) on skills 1, 3, 4 and 5.
+
+**2. The usual night room** (`ajarmap.way_home(..., BLUE, only=True)`, as MAP24's and MAP25's) where BLUE's room was
+(x 96..416, y 2600..2856): BLUE's far side (202) in its west end, the brass frame (190, BLUE's alone) in its east end,
+the stars, the candelabra; BLUE's room's supplies (a soulsphere and a medikit) stand in it. `way_home` got `width`,
+`height` and `stub` (MAP26's doors are 128 wide, its stubs 80): their defaults leave MAP24 and MAP25 as they were
+(their packages unchanged, see below). South of it **the vestibule** (x 160..352, y 2456..2584, floor 0, ceiling 160,
+under the sky, Dead Simple's walls in every look: `d_vest` in the group `far`); **the third doorway**: its near end 153
+at the top of the arena's stair (where the brass frame was: D's top, the recess's stub 24 as the brass frame's was), its
+far end 253 in the vestibule's south wall; between vestibule and night room **a door** (`ajarmap.steel`, 128 wide,
+tag 6003, no special on either side) which `map26.zs` opens for good (`Door_Open`, speed 16) the tic the stair's
+first step (667) has risen to 24.
+
+**3. Circle of Death** (MAP11, piece 5, at (4400, -2200): south of The Crusher, between the pit and Dead Simple; its own
+music, D_ROMERO, `classic.MUSIC["MAP11"]`; MAP11's checksum added to `classic.CHECKSUMS`). Kept, as decided: the ring 1
+and its lift 50 with id's lift switches' sectors 49 (the inner nukage) and 51 (the north one), the inner nukage 45, the
+island 46 (given tag 50046 for map26.zs), the strip 48 (tag 50004), the high ledge 47, the outer nukage north 0 and
+south 38 and what stands in it (2 to 5, 91, 138), the stair 59 to 66, the east porch 93, id's blue door 37 and room 36.
+Everything else is cut (walls where it was). Taken out: the red key, the things not on single player, and the items not
+reached in what is kept (the backpack in 5, the soulsphere in 138, the blur sphere in 91). id's two cell packs of the
+high ledge are on the island (own (448, 1248), (512, 1248)) with the prize, a blue armour (480, 1376).
+- **The way:** the first doorway 151 in the pit's south wall (as before) has its far end 251 in the porch's east wall
+  (line 191, own x 1536, y 1248..1376); half-way round the ring (north or south about) to id's blue door (lines 429/430,
+  own x -192, y 1280..1408, a blue key door as id's: type 26), room 36, the second doorway 152 in 36's west wall (line
+  437, own y 1280..1408) to 252 in Dead Simple's block, where 251 was. Frame 108 in the same wall (own y 960..1088), the
+  void behind both.
+- **Tenants** (skill 1-2 / 3 / 4-5): 9 / 22 / 29. Ajar's: cacodemons 2 / 4 / 6 over the three nukages (`grid` and
+  `place`, facing away from the island), hell knights 0 / 3 / 4 on the ring's west half before the blue door (own
+  x -190..100, y 1000..1700), on the island revenants 1 / 2 / 2 and on 4-5 an arch-vile (the island holds 1 / 2 / 6 on
+  4-5 with id's three of skill 4-5). id's: as their skill flags have them (on skill 3 zombiemen 4, shotgun guys 4,
+  chaingunners 2, imps 2, a cacodemon over the strip). No mancubus, no arachnotron.
+- **The island's bridge:** map26.zs counts the island's tenants at the load; when all are dead the strip's nukage
+  special is taken off, its floor becomes FLAT5_4 and it rises 128 (speed 16) to the ring's floor, and the prize is
+  walked to.
+- **Out of the nukage** as id made it: the lift 50 by id's switches 49 (inner) and 51 (north), the stair 59 to 66 from
+  the south nukage. mapcheck: no PIT in the Circle.
+
+**4. No tuning.** Nothing of the other fights changed. As the build prints it (`AJAR_QUICK=1` and the full build alike):
+```
+MAP26 budget skill 3 (C's horde and the cyberdemon unpaid): hp 28490, ammunition 72790 (x2.55: shells 496, bullets 645, rockets 83, cells 1060); health 905, armour 704; weapons and packs BACKPACK 10, BERSERK 1, CG 3, PL 4, RL 3, SG 3, SSG 3
+MAP26 budget skill 3 by place: A hp 1260 dmg 11820; J1 hp 250 dmg 940; H hp 260 dmg 610; H1 hp 2380 dmg 0; H2 hp 4000 dmg 0; NE hp 1800 dmg 3800; NW hp 1440 dmg 3280; SE hp 1500 dmg 3920; NR hp 0 dmg 0; O hp 4560 dmg 11640; C hp 16900 dmg 1880; K hp 4000 dmg 500; D hp 11040 dmg 34400
+MAP26 budget skill 1 (C's horde and the cyberdemon unpaid): hp 14900, ammunition 68670 (x4.61: shells 440, bullets 625, rockets 83, cells 1060); health 905, armour 704; weapons and packs BACKPACK 10, BERSERK 1, CG 3, PL 4, RL 3, SG 3, SSG 3
+MAP26 budget skill 4 (C's horde and the cyberdemon unpaid): hp 43290, ammunition 74290 (x1.72: shells 516, bullets 655, rockets 83, cells 1060); health 905, armour 704; weapons and packs BACKPACK 10, BERSERK 1, CG 3, PL 4, RL 3, SG 3, SSG 3
+```
+Against the second version: NE's dmg 1600 to 3800 (the closet's cell pack); O new (the Circle: id's items and the
+island's cells; x2.55 over the Circle's own hp alone); health +195 (the closet's soulsphere, the Circle's id items),
+armour +200 (the island's blue armour).
+
+**Counts** (monsters, skill 1-2 / 3 / 4-5, as the build prints them):
+| Place | 1-2 | 3 | 4-5 | skill 3 |
+|---|---|---|---|---|
+| A | 27 | 38 | 43 | shotgun guy 22, zombieman 12, imp 3, demon 1 |
+| J1 | 5 | 7 | 8 | shotgun guy 3, zombieman 2, imp 2 |
+| H, E's tenants | 4 | 6 | 8 | imp 3, shotgun guy 2, zombieman 1 |
+| H, the first wave | 10 | 16 | 21 | imp 8, demon 6, hell knight 2 |
+| H, the second wave | 4 | 6 | 8 | hell knight 4, baron 2 |
+| NE | 6 | 12 | 18 | demon 12 |
+| NW | 12 | 24 | 26 | imp 24 |
+| SE, the corridor and the pit | 14 | 25 | 31 | imp 25 |
+| O, the Circle of Death (new) | 9 | 22 | 29 | cacodemon 5, zombieman 4, shotgun guy 4, hell knight 3, chaingunner 2, imp 2, revenant 2 |
+| C | 40 | 73 | 95 | demon 29, spectre 27, hell knight 17 |
+| K | 1 | 1 | 1 | cyberdemon 1 |
+| D | 27 | 44 | 62 | imp 24, arachnotron 8, cacodemon 8, mancubus 4 |
+| in all | 159 | 274 | 350 | 0.58 and 1.28 of skill 3 (the design: about 273) |
+
+**The model** (`tools/puzzle26.py`): places CR (the Circle: ring, porch, nukage), R36 (room 36, frame 108), VS (the
+vestibule), NR (the night room: BLUE's far side, the brass frame); SP-CR always, CR-R36 with the blue card, R36-DA
+always, DT-VS always, VS-NR with 667; SP-DA gone; the end with BLUE in the brass frame and the player in NR. As the
+build prints it (about 6 minutes of the build, on a shared machine):
+```
+MAP26 model: 524969 states reached from the start (the five doors, keys, the trap, the pen, 666, 667, the player's stretch), 3285903 moves
+  finished from every state reached: True (524969 of 524969)
+  no YELLOW without the red card: True
+  no BLUE without the yellow card: True
+  no arena and no Circle without the blue card: True
+  the night room's door only after 667: True
+  no way from the night room into the arena before 667: True
+  the blue armour room only with VIOLET: True
+  VIOLET only after the switch: True
+  the pit only with the blue card: True
+  the end only with BLUE in the brass frame and 667: True (13628 states the end is a move from)
+  free: RED's C before YELLOW's K: True (532980 states)
+  free: YELLOW's K before RED's C: True (523124 states)
+  free: the trap (red card) before the closet: True (536812 states)
+  free: the closet by GREEN before the trap: True (476118 states)
+  the shortest way through: 13 moves
+```
+Frame 108 is in it (the model stayed well under the two million states).
+
+**Tests** (`src/zscript/map26.zs`, `MAP=MAP26 MODE=n tools/smoke.sh`), every one with no failed check:
+- MODE=1 (73 checks): the way through by the new route: BLUE out of NW, hung early in E (`blueHungEarlyInE`), through it
+  into the night room (`throughBlueIntoTheNightRoom`), its door shut and USE at it doing nothing
+  (`theNightRoomsDoorShut`: 0 open), its soulsphere taken, back through BLUE and BLUE taken down; SE with the blue
+  card, the pit, the first doorway into the Circle (`throughTheDoorwayIntoTheCircle`, BLUE in hand; not the last
+  fight there), north about round the ring (8 points), the blue door opened with the card, room 36, the second doorway
+  into the arena (`lastFightOnTheFirstStep`), 666 and 667, the door opened with the stair
+  (`theNightRoomsDoorOpensWithTheStair`: 146 open), up the stair, the third doorway with BLUE
+  (`throughTheThirdDoorwayIntoTheVestibule`), through the opened door (`throughTheOpenedDoorWithBlue`), BLUE in the
+  brass frame, `levelExited=1` (tic 6032).
+- MODE=2 (90), 3 (15), 4 (1), 5 (5), 7 (14): unchanged in intent; pass (BLUE's far side is still 202).
+- MODE=6 (21): the night room's music (AJM_ENGN) where BLUE's room's was; the Circle's own, D_ROMERO, after the hub's
+  (`circleAtThirtySeconds`, `theCirclesOwnMusicIsCircleOfDeaths`), not the last fight; once the last fight is set,
+  AJM_ENGN in the Circle too (`lastFightOwnMusicInTheCircle`).
+- MODE=8 (28), on skills 1, 3, 4 and 5 (`EXTRA="+skill 0"`, none, `"+skill 3"`, `"+skill 4"`): the closet; the island's
+  tenants by skill (1 / 2 / 6); the lift out of the inner nukage and out of the north one; the stair out of the south
+  one; the island not reached from the nukage; the islanders awake 350 tics with the player in sight stay on the island
+  (all of them, the arch-vile on 4-5 too); no bridge while they live; the bridge at 128 when they are dead; across it to
+  the prize (blue armour, the cells).
+- MODE=9: 56 views (16 new: 40 to 55; 19 to 24 re-aimed); MODE=10: the look board's tour, 17 views (the night room
+  and the vestibule its 9, 10, 15, 16). Looked at, all; looks 2 and 3 build and their tours run.
+- mapcheck: 34 notes (22 before); the new: three of id's torches against the walls of the porch and room 36 (WALL),
+  ten corners of the Circle's nukage and room 36's south-west corner a 48 body does not reach (SLOT, as id made them);
+  the one PIT is NW's platform (as before). thingcheck as before; itemcheck 0 problems.
+- Other maps: the packages built from this branch with `AJAR_QUICK=1` against those of `da9a897`, unzipped:
+  only `zscript/map26.zs` (ajar.pk3) and `maps/MAP26.wad` (ajar-classic.pk3) differ; MAP24's and MAP25's night rooms
+  (`way_home`) and every other file are byte for byte as before.
+- Labs (classic.py and ajarmap.py changed): `MAP=EIGHT MODE=1` 34 checks, `MAP=CLASSIC MODE=1` 33,
+  `MAP=MAP25 MODE=1` 79 (`levelExited=1`), none failed.
+- The full `./build.sh`: exit 0 in 19 minutes 17 seconds (on a shared machine), the model's 14 lines True;
+  its packages are those tested (unzipped: the same files).
+
+**Differences from the design, and why:**
+- The vestibule is 128 deep (x 160..352, y 2456..2584): at 192 deep, its recess's stub met the void check's ray at a
+  corner of Tricks and Traps' (`check_void`: "lies in MAP08's sector 44").
+- The third doorway's near end keeps the brass frame's stub of 24 (the stair's top leaves no more); a carried door
+  passes it (MODE=1).
+- The bridge rises at speed 16 and loses the nukage's damage (the design said only that it rises).
+- MODE=8 kills the Circle's other tenants before it crosses: id's cacodemon of skills 3 to 5 floats over the strip
+  (own (480, 1472)) and stops the player there until it is shot.
+- `tools/look26.py`: the group `blue` is gone (BLUE's room is), the vestibule is a place of the group `far`.
+
+**What may read or play badly** (not played by hand): the Circle keeps id's lights and reads dim in the views (41, 42,
+44, 48); the porch is 8 over the ring (a step down out of the doorway); the island's revenants and, on 4-5, the arch-vile
+see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
+blue door; the hell knights before the blue door are not seen from the porch.
+
+## MAP20: the float's deck drawn in one colour (mended 2026-12-02)
+
+Vadim (2026-12-02, playing MAP20, a screenshot from the quay west of the float): "Also this graphics may have
+issue". In it the float's deck is one flat colour (every pixel of it (48, 43, 40): the gunwale's tar as his screen
+shows it), where its picture (`AJLD A0`, `tools/gfx_water.py`) is a plank deck with a hatch and two bollards. The
+sides were right. Task `map20-float-deck`, Claude on Fable.
+
+**The cause** (read in GZDoom 4.12.2's source, `hw_sprites.cpp` and `hw_drawlist.cpp`; not seen on the headless
+renderer, see below). The game runs on GZDoom's GLES backend, which has no clip planes (`RFL_NO_CLIP_PLANES`, set
+for every GLES mode). There a sprite in a sector with a 3D floor (the float stands in the cut: the water) is cut
+into pieces by the sector's light planes (`HWSprite::SplitSprite`), each piece a copy with its part of the
+picture, and what is left of the sprite after the last cut is drawn as well: a piece of no height whose picture is
+its last row only. For a standing sprite that is nothing. A flat sprite (`+FLATSPRITE`) is drawn whole whatever
+its piece's height (its corners come from x, y and one z), so the left-over lay on the deck as a second deck, all
+of it the picture's last row: the gunwale's tar. The two are drawn in the sorted list without depth writes, the
+later one over the earlier, and their order turns with every see-through wall or surface they are sorted against
+(`SortNode::AddToLeft`/`AddToRight` put a node in front): so the same deck showed its planks in every headless
+shot (also from Vadim's place, dry and with 6 of water in the cut: views 63 and 64, new) and the tar in his game.
+A second fault of the same kind, smaller: a flat sprite whose picture's height, counted up and down from its
+grab, has a see-through surface inside it is cut there by its v (`SortSpriteIntoPlane`'s fallback, "only really
+works for non-y-billboarded sprites"); with the grab in the picture's middle the water stood 4 inside it whenever
+the float was afloat, and the deck was drawn stretched by 4 in 80, one gunwale lost.
+
+**The mend.**
+- `src/zscript/water.zs`: `AjarLighterDeck` is `+BRIGHT`: a bright sprite is not cut by the light planes, so there
+  is no left-over. `AjarLighter.Place` puts the deck actor 40 west of the float's middle (`DECK_OFF`).
+- `tools/gfx_water.py`: the deck's grab is its bottom edge, `(40, 80)`, not its middle: the picture's 80 of
+  "height" are then all over the deck, where no water comes. With the actor 40 off, the deck lies where it lay
+  (views 56 to 60, 63, 64: on the float, planks, hatch and bollards, dry, with 6 of water and afloat).
+- The price: the deck does not take the sector's light. The dock is open to the sky at 220 and the sides beside
+  it are nearly as bright; in the shots the deck is a little lighter than before.
+- `src/zscript/map20.zs`, MODE=4: views 63 (the deck from the quay west of it, close and from above, Q dry: as
+  Vadim stood) and 64 (the same with Q at -26); the automap's shot is 65. `tools/smoke_MAP20_4.cfg` shoots two more.
+
+**Not proved.** The tar deck could not be made to show headless (llvmpipe, the same GLES backend), so the proof is
+the engine's source and that the deck still lies right; whether it is gone in Vadim's game is for him to see.
+
+**The same trap elsewhere, not mended.** Every `+FLATSPRITE` that is not bright and stands in a sector with a 3D
+floor has the left-over: the lab's raft (`water.zs`, itself a flat sprite; in the WATER lab), and any plate
+(`plate.zs`), MAP21's and the Paradox lab's flat sprites if one is ever put in a water sector. `works.zs`'s is
+bright already. To be looked at when one of them is seen in one colour.
 
 ## MAP20: music by place (built 2026-12-02)
 
