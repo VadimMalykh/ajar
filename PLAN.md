@@ -122,9 +122,9 @@ own; no board was promised.
 The second version (built 2026-12-02: "MAP26 "Any Door Will Do": the second version (built 2026-12-02)", at the end).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on".
-- **B: the level's secret way out** ("the secret way out of MAP26 or MAP27": the paradox department's section).
-  Plan: settled on Fable with MAP27's outline. Claude's proposal (2026-12-02, "the second version, as decided", its
-  last paragraph): build it with MAP27, where time returns, and take it off MAP26's list; asked of Vadim.
+- (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
+  MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
+  MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
 
 ### MAP32 "Double Shift"
 
@@ -145,7 +145,9 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   hanging that the player has yet to hang: the FOUND lab's room, now MAP34's room 6), as the outline has it; not
   designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
   room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
-  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
+  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. **Settled** (Vadim, 2026-12-02:
+  "Yes, let's do secret exit in map27"): the way in is from MAP27, designed with MAP27's outline; MAP26 has no
+  secret way out ("The secret way out is MAP27's", at the end).
 - **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
   leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
   budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
@@ -28117,7 +28119,7 @@ Held back: "wait them out" (shut them in, step forward, bones: close to MAP23); 
 copy inside holds a three-second plate for twelve; the engine never asked).
 
 **The secret way out** of MAP26 or MAP27 (both "after"): room 5 in small, a door found hanging that the player
-has yet to hang. Not designed.
+has yet to hang. Not designed. (2026-12-02, Vadim: it is MAP27's: "The secret way out is MAP27's", at the end.)
 
 ### The paradox lab: what it has to show (2026-11-30, Claude on Fable; to be built)
 
