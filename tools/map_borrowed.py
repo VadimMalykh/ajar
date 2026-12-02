@@ -65,23 +65,31 @@ ledge inside the room and walks back out of it (which would end the room).
    for it; no colour door hangs anywhere else. Behind W the passage on, north
    and east (about 1550) to the drop into the fight's A.
 The fight at the end, "prepared forty years ahead" (floor -320; no room of goes:
-the leak's rules, src/zscript/leak.zs, as MAP25's): A the approach (x 5280..5792,
-y 5728..6128; no region) is come into by a drop of 64 from the passage, with
-blockmonsters at every opening; in its south wall a Doom door into H (x
-5312..5440, USE from either face, the player's only, blockmonsters on both faces)
-and a barred window onto H (x 5504..5760, sill 32, top 104: blocking, hitscan,
-projectiles and sight blocked, MIDBARS3; seen through only); in its east wall the
-fixed clocked doorway 106 (126 THEN, the clocked door number 4, nailed: pdox.zs
-AjarPdoxRoom args (0, 0, 0, 106)) to A THEN, which joins H THEN by an open doorway
-where the door is. H, the hub (region 1; 1024 by 960); W west of it (3), E east of
-it (2; 384 square), N south of all three (4, the source; 1952 by 512) with the
-exit in its south wall. Fire doors 128 wide (causes 41..45, leaves tagged 51..55,
-all open from the start): fd1 H|N, fd2 E|N, fd3 H|E, fd4 W|N (held open THEN by
-the cables: "The cables hold it open."), fd5 H|W; every one but fd4 has a release
-button on each face (gfx_borrowed AJ34RB*). THEN the same wing, new and empty.
-Doom's tenants and items as the brief's "skill 2" (Short stay; thinned and added
-to as MAP25's); the budget is printed (MEASURE). The brief's plan is turned north
-for south (room 6's way on comes from the north): A at the north end, N south.
+the leak's rules, src/zscript/leak.zs, as MAP25's; the second version since
+2026-12-02, PLAN.md "MAP34: the fight, the second version: a horde in the hub"):
+A the approach (x 5280..5792, y 5728..6128) is the hub's (region 1): Doom's while
+H is taken, the lab's when it is not. It is come into by a drop of 64 from the
+passage; in its south wall a Doom door into H (x 5312..5440, USE from either
+face, the player's only; monsters walk through it once it is open) and a barred
+window onto H (x 5504..5760, sill 32, top 104: blocking, hitscan, projectiles
+and sight blocked, MIDBARS3; seen through only); in its east wall the fixed
+clocked doorway 106 (126 THEN, the clocked door number 4, nailed: pdox.zs
+AjarPdoxRoom args (0, 0, 0, 106)) to A THEN, which joins H THEN by an open
+doorway where the door is. NOW a pocket 48 deep before the doorway's mouth, its
+three lines blocking monsters, hitscan, projectiles and sight: nothing of the
+fight passes the doorway but the player. Beside it the fire plan (gfx_borrowed
+AJ34FP2 THEN, AJ34FP3 NOW). H, the hub (region 1; 1024 by 960), as found a horde
+facing A's door; W west of it (3), E east of it (2; 384 square), N south of all
+three (4, the source; 1952 by 512) with the exit in its south wall behind Doom's
+exit door, shut until no tenant of N lives (map34.zs, Map34Exit). Fire doors 128
+wide (causes 41..45, leaves tagged 51..55, all open from the start): fd1 H|N, fd2
+E|N, fd3 H|E, fd4 W|N (held open THEN by the cables: "The cables hold it
+open."), fd5 H|W; every one but fd4 has a release button on each face, its card
+numbered as on the plan (gfx_borrowed AJ34F<n>*). THEN the same wing, new and
+empty. Doom's tenants and items at skill 3 ("Resident"; thinned to about three
+quarters on 2 and half on 1); the budget is asserted and printed (MEASURE). The
+plan is turned north for south (room 6's way on comes from the north): A at the
+north end, N south.
 The gates' colours (user_colour on their things) are their marks on the go bar.
 """
 import ajarmap
@@ -383,14 +391,19 @@ for box in PASS6:
     assert box[2] <= X6 - 464 or box[3] <= R6["zones"][0][1] - 16 or box[1] >= Y6 + 416, "the passage runs into room 6"
 
 # === the fight at the end: "prepared forty years ahead" (leak.zs's rules; PLAN.md, "MAP34 "Borrowed Time": the
-# sixth room and the fight") ==================================================================================
-# A, the approach (no region), is come into by the drop from the passage; south of it the hub H, W west of H, E
-# east of H, N (the source) south of all three with the exit. (The brief's plan turned north for south: room 6's
-# way on comes from the north, so A lies at the north end.) Floor ZF everywhere; THEN the same wing at + OFF.
+# sixth room and the fight" and "MAP34: the fight, the second version: a horde in the hub (2026-12-02)") =========
+# A, the approach, is come into by the drop from the passage; south of it the hub H, W west of H, E east of H, N (the
+# source) south of all three with the exit. (The plan is turned north for south: room 6's way on comes from the
+# north, so A lies at the north end.) Floor ZF everywhere; THEN the same wing at + OFF.
+# The second version (2026-12-02): A is the hub's (region 1), Doom's while H is taken and the lab's when it is not, and
+# a monster standing in it when H goes untaken is sent home (leak.zs); A's door lets monsters through; H as found is
+# a horde the pistol cannot beat; nothing of the fight passes the clocked doorway but the player (a pocket before its
+# mouth NOW whose lines block monsters, shots and sight); the supplies of E and W are short of the hub; the exit is
+# shut until N's tenants are dead (map34.zs, Map34Exit).
 from ajarthen import (LA, FA, KA, NOW as T_NOW, THEN as T_THEN, leak, DOOMS, HELD_CABLES, REGION_TID)
 import budget
 FX = dict(wall=LA, ftex=FA, ctex=KA)                 # MAP11's lab look: 3 NOW (Post Box), 2 THEN (Thaw)
-A7 = (5280, 5728, 5792, 6128)                        # the approach
+A7 = (5280, 5728, 5792, 6128)                        # the approach (region 1, the hub's)
 H7 = (5280, 4752, 6304, 5712)                        # the hub (region 1)
 E7 = (6320, 4752, 6704, 5136)                        # the east room (region 2)
 W7 = (4752, 4752, 5264, 5712)                        # the west wing (region 3)
@@ -399,10 +412,16 @@ RH, RE, RW, RN = 1, 2, 3, 4
 CEIL7 = {"A": 192, RH: 256, RE: 192, RW: 192, RN: 256}
 LIGHT7 = dict(now=160, then=208, doom=176)
 DOOR7 = (5312, 5440)                                 # A's door into H (x), in the wall y 5712..5728
+DOORA7 = ((DOOR7[0] + DOOR7[1]) / 2, 5712)           # ... its middle on H's face
 WIN7 = (5504, 5760)                                  # the barred window onto H (x), the same wall; sill 32, top 104
 CLOCK7 = 106                                         # the fixed clocked doorway in A's east wall (126 THEN), door no. 4
 CLOCK7_Y = (5888, 5952)
+POCKET7 = 48                                         # NOW, the clocked doorway's mouth kept clear this deep
+PLAN7 = (5976, 6104)                                 # the fire plan on A's east wall, north of the doorway (y)
 EXIT7 = (5696, 5824)                                 # the exit passage south of N (x)
+EXIT_H7, EXITDOOR7 = 72, (4200, 4216)                # the exit door: as high as Doom's EXITDOOR; its leaf (y)
+EXIT_TAG7, EXIT_ID7 = 341, 5341                      # its leaf's sector tag, its faces' line id (map34.zs, Map34Exit;
+                                                    # not 3000..3999: time.zs HallLine and BoxLine, 3000 + 100 k + j)
 LIMBO7 = (7200, 4224, 7712, 4736)
 FD_TID = {1: 41, 2: 42, 3: 43, 4: 44, 5: 45}         # the fire doors' causes; their leaves THEN are tagged 50 + n
 HELD7 = 46                                           # fd4's AjarLeakHeld
@@ -415,41 +434,58 @@ FD7 = {1: ((5760, 4752), (5888, 4752), (0, -1), RH, RN),
        5: ((5280, 5312), (5280, 5184), (-1, 0), RH, RW)}
 DOOMLOOK7 = {RH: ("STARTAN3", "FLOOR4_8", "CEIL3_5"), RE: ("BROWN1", "FLOOR5_1", "CEIL5_1"),
              RW: ("GRAY1", "FLOOR0_1", "CEIL3_3"), RN: ("TEKGREN2", "FLOOR7_1", "CEIL3_5")}
-LOOK7 = {r: t.look({LA: w, FA: f, KA: c, "AJ34RBD3": w, "AJ34RBD4": w}) for r, (w, f, c) in DOOMLOOK7.items()}
-PRECACHE7 = sorted({x for v in DOOMLOOK7.values() for x in v} | {"DOOR3", "DOORTRAK", "FLAT20", "MIDBARS3"})   # (mapinfo.txt)
+DEAD7 = [f"AJ34F{n}D{k}" for n in (1, 2, 3, 5) for k in (3, 4)]          # the release buttons NOW (gfx_borrowed)
+LOOK7 = {r: t.look({LA: w, FA: f, KA: c, **{d: w for d in DEAD7}}) for r, (w, f, c) in DOOMLOOK7.items()}
+PRECACHE7 = sorted({x for v in DOOMLOOK7.values() for x in v} | {"DOOR3", "DOORTRAK", "EXITDOOR", "FLAT20", "MIDBARS3"})   # (mapinfo.txt)
+import os
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "mapinfo.txt")) as _f:
+    _mi = _f.read()
+assert "PrecacheTextures = " + ", ".join(f'"{x}"' for x in PRECACHE7) in _mi[_mi.index('map MAP34 "'):], "MAP34's precache"
 
 
-def room7(box, region, **k):
-    """A room of the wing at both times: NOW of `region` (0: none) with its look and light taken, THEN plain."""
-    ceil = CEIL7[region or "A"]
-    now = dict(light=LIGHT7["now"])
-    if region:
-        now["raw"] = leak(region, LOOK7[region], LIGHT7["doom"])
-    return t.room(box, floor=ZF, ceil=ZF + ceil, **FX, now=now, then=dict(light=LIGHT7["then"]), **k)
+def room7(box, region, only=None, ceil=None):
+    """A room of the wing: NOW of `region` with its look and light taken, THEN plain (`only` one of the two)."""
+    ceil = ceil or CEIL7[region]
+    return t.room(box, floor=ZF, ceil=ZF + ceil, **FX, only=only, now=dict(light=LIGHT7["now"],
+                  raw=leak(region, LOOK7[region], LIGHT7["doom"])), then=dict(light=LIGHT7["then"]))
 
 
-for box, region in ((A7, 0), (H7, RH), (E7, RE), (W7, RW), (N7, RN)):
+for box, region in ((H7, RH), (E7, RE), (W7, RW), (N7, RN)):
     room7(box, region)
+# A: THEN one room; NOW the hub's, cut round the clocked doorway's mouth: a pocket POCKET7 deep before it, whose three
+# lines no monster crosses and no shot or sight passes (the player walks through): nothing of the fight NOW reaches
+# the doorway, nor anything of THEN's through it (the place the player arrives at stays free)
+PX7 = A7[2] - POCKET7
+A_NOW7 = [(A7[0], A7[1], PX7, A7[3]), (PX7, A7[1], A7[2], CLOCK7_Y[0]), (PX7, CLOCK7_Y[0], A7[2], CLOCK7_Y[1]),
+          (PX7, CLOCK7_Y[1], A7[2], A7[3])]
+for box in A_NOW7:
+    room7(box, RH, only=T_NOW, ceil=CEIL7["A"])
+t.room(A7, floor=ZF, ceil=ZF + CEIL7["A"], **FX, only=T_THEN, light=LIGHT7["then"])
+POCKET_LINES7 = [((PX7, CLOCK7_Y[0]), (PX7, CLOCK7_Y[1])), ((PX7, CLOCK7_Y[0]), (A7[2], CLOCK7_Y[0])),
+                 ((PX7, CLOCK7_Y[1]), (A7[2], CLOCK7_Y[1]))]
+for a, b in POCKET_LINES7:
+    t.now.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
 # the drop from the passage into A: nothing of the fight walks up it (nor could)
 m.line((5280, Y6 + 1056), (5280, Y6 + 1184), blockmonsters=True)
 assert PASS7[-1][2] == A7[0] and A7[1] <= PASS7[-1][1] and PASS7[-1][3] <= A7[3] and Z6 - ZF >= 48
 
-# A's door into H: NOW a Doom door (USE from either face, the player's only: no monsteruse) that no monster
-# crosses (blockmonsters on both its faces); THEN an open doorway, the same place
+# A's door into H: NOW a Doom door (USE from either face, the player's only: no monsteruse; it shuts by itself) that
+# monsters walk through once it is open; its leaf the hub's (a monster in it when H goes untaken is sent home); THEN
+# an open doorway, the same place
 leaf7 = t.now.room((DOOR7[0], 5712, DOOR7[1], 5728), floor=ZF, ceil=ZF, wall="DOOR3", ftex="FLAT20", ctex="FLAT20",
-                   light=160)
+                   light=160, raw=leak(RH))
 for y in (5712, 5728):
     t.now.line((DOOR7[0], y), (DOOR7[1], y), special=12, args=(0, 24, 150), playeruse=True, repeatspecial=True,
-               blockmonsters=True, back=leaf7)
+               back=leaf7)
 for x in DOOR7:
     t.now.line((x, 5712), (x, 5728), mid="DOORTRAK", dontpegbottom=True)
 t.then.room((DOOR7[0], 5712, DOOR7[1], 5728), floor=ZF, ceil=ZF + 128, **FX, light=LIGHT7["then"])
 
 # the barred window onto H, at both times: seen through, never walked, shot or seen through by a monster. Two
-# halves of 8: A's (no region) and H's (H's look, so that H's side of the wall swaps with H); the bars between them
+# halves of 8, both the hub's NOW (A is); the bars between them
 for c in t.copies:
-    for y1, y2, region in ((5712, 5720, RH), (5720, 5728, 0)):
-        extra = dict(raw=leak(region, LOOK7[region], LIGHT7["doom"])) if c.now and region else {}
+    for y1, y2 in ((5712, 5720), (5720, 5728)):
+        extra = dict(raw=leak(RH, LOOK7[RH], LIGHT7["doom"])) if c.now else {}
         c.room((WIN7[0], y1, WIN7[1], y2), floor=ZF + 32, ceil=ZF + 104, **FX, light=LIGHT7["now" if c.now else "then"],
                **extra)
     for y in (5712, 5720, 5728):
@@ -465,10 +501,17 @@ for c in t.copies:
     c.frame((A7[2], CLOCK7_Y[0]), (A7[2], CLOCK7_Y[1]), (1, 0), CLOCK7, ZF, only=CLOCK_ONLY, trim=CLOCK_TRIM)
 t.clocked(A7[2] - 32, sum(CLOCK7_Y) / 2, 0, frame=CLOCK7, n=4)
 m.thing(A7[0] + 64, A7[3] - 64, PDOX_ROOM_T, args=(0, 0, 0, CLOCK7))
+# the fire plan beside it (on one's left, facing it), at both times: THEN fresh, NOW faded (gfx_borrowed.plan); it
+# stays when A is Doom's (the doorway's own notice, as its frame stays)
+t.cut((A7[2], PLAN7[0]), (A7[2], PLAN7[1]))
+for c in t.copies:
+    c.line((A7[2], PLAN7[0]), (A7[2], PLAN7[1]), mid=f"AJ34FP{c.look}", exact=True)
+assert CLOCK7_Y[1] + 16 <= PLAN7[0] and PLAN7[1] - PLAN7[0] == 128 and PLAN7[1] + 16 <= A7[3]
+
 
 # the fire doors, all open from the start; fd4 held open THEN by the cables. Release buttons beside each other
 # door on both faces (as MAP25's): the 64 of wall past the mouth's end b, on the first region's face and on the
-# second's (16 further along `out`)
+# second's (16 further along `out`); its card carries the door's number (the fire plan's)
 def buttons7(n):
     a, b, out, r1, r2 = FD7[n]
     d = ((b[0] - a[0]) // 128, (b[1] - a[1]) // 128)
@@ -477,7 +520,7 @@ def buttons7(n):
         p = (b[0] + out[0] * 16 * face, b[1] + out[1] * 16 * face)
         q = (p[0] + d[0] * 64, p[1] + d[1] * 64)
         k = 4 if CEIL7[region] == 256 else 3
-        made.append((p, q, {T_NOW: f"AJ34RBD{k}", "open": f"AJ34RBO{k}", "shut": f"AJ34RBS{k}"}))
+        made.append((p, q, {T_NOW: f"AJ34F{n}D{k}", "open": f"AJ34F{n}O{k}", "shut": f"AJ34F{n}S{k}"}))
     return made
 
 
@@ -489,66 +532,106 @@ for n, (a, b, out, r1, r2) in FD7.items():
 t.cut((4864, 4752), (4928, 4752))
 t.then.line((4864, 4752), (4928, 4752), mid="AJ34CBL")
 
-# the exit, south of N (NOW only: THEN N's south wall is whole)
-t.now.room((EXIT7[0], 4112, EXIT7[1], 4224), floor=ZF, ceil=ZF + 128, **FX, light=LIGHT7["now"],
+# the exit, south of N (NOW only: THEN N's south wall is whole): N | a strip 8 deep as high as the door (the lintel
+# over it N's wall) | the exit door, 16 thick, Doom II's EXITDOOR, shut from the start, the passage's side the same
+# (map34.zs, Map34Exit: USE at it says why it stays shut; it opens once no tenant of N is alive) | the passage to the
+# exit line | the AJEXIT wall
+t.now.room((EXIT7[0], EXITDOOR7[1], EXIT7[1], 4224), floor=ZF, ceil=ZF + EXIT_H7, **FX, light=LIGHT7["now"],
+           raw=leak(RN, LOOK7[RN], LIGHT7["doom"]))
+m.line((EXIT7[0], 4224), (EXIT7[1], 4224), dontpegtop=True)
+exitleaf7 = m.sector(rect(EXIT7[0], EXITDOOR7[0], EXIT7[1], EXITDOOR7[1]), floor=ZF, ceil=ZF, light=176,
+                     wall="EXITDOOR", ftex="FLAT20", ctex="FLAT20", id=EXIT_TAG7)
+for y in EXITDOOR7:      # (the special is never carried out: Map34Exit stops it and speaks; nothing has tid EXIT_TAG7)
+    m.line((EXIT7[0], y), (EXIT7[1], y), id=EXIT_ID7, special=130, args=(EXIT_TAG7,), playeruse=True,
+           repeatspecial=True, back=exitleaf7)
+for x in EXIT7:
+    m.line((x, EXITDOOR7[0]), (x, EXITDOOR7[1]), mid="DOORTRAK", dontpegbottom=True)
+t.now.room((EXIT7[0], 4112, EXIT7[1], EXITDOOR7[0]), floor=ZF, ceil=ZF + EXIT_H7, **FX, light=LIGHT7["now"],
            raw=leak(RN, LOOK7[RN], LIGHT7["doom"]))
 t.now.room((EXIT7[0], 4056, EXIT7[1], 4112), floor=ZF, ceil=ZF + 128, wall=LA, ftex="AJTRIMF", ctex=KA, light=230)
 m.line((EXIT7[0], 4112), (EXIT7[1], 4112), special=243, playercross=True)
 m.line((EXIT7[0], 4056), (EXIT7[1], 4056), mid="AJEXIT", exact=True)
+assert not any(s.get("id") == EXIT_TAG7 for i, s in enumerate(m.sectors) if i != exitleaf7)
+assert not any(th.get("id") == EXIT_TAG7 for th in m.things)
 
 # the regions (N the source: always Doom's), and limbo
 for n, (x, y) in {RH: (5312, 4784), RE: (6352, 5104), RW: (4784, 5680), RN: (4784, 4256)}.items():
     t.region(n, x, y, source=n == RN)
 t.limbo(LIMBO7, floor=ZF, ceil=ZF + 128, **FX)
 
-# --- the tenants and items ("skill 2", Short stay: the brief's counts). Of each kind in a region the i-th is there
-# from skill 1 if i is even, else from 2, and every fourth from 3 (MAP25's thinning, udmf._skills, by region): as
-# many are added as make the brief's count at skill 2; skill 4 has skill 3's.
-def kinds7(spec):
-    out = []
-    for kind, n in spec:
-        i = 0
-        while sum(1 for j in range(i) if j % 4 != 3) < n or i % 4 == 3:
-            if sum(1 for j in range(i) if j % 4 != 3) >= n:
-                break
-            out.append((kind, 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2))
-            i += 1
-    return out
+
+# --- the tenants and items. The counts are skill 3's ("Resident", the game as designed): of each kind in a region the
+# i-th is there from skill 1 if i is even, from 3 if i % 4 == 3, else from 2 (skill 2 about three quarters, skill 1
+# about half); skill 4 as 3, and N's arch-vile on skill 4 only.
+def thin7(i):
+    return 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2
 
 
-# kind: (x, y) spots, in order; angle per region (H: north, at A's door; E: west, at fd3; W: east, at fd5; N: north)
+IMP, DEMON, CACO, HK, BARON, REV, MANC, VILE, ZOM, SGT = 3001, 3002, 3005, 69, 3003, 66, 67, 64, 3004, 9
+HITSCAN = {ZOM, SGT, 65, 84, 7}                      # the monsters that shoot hitscan (zombies, sergeants, chaingunners, SS, the spider)
+RADIUS = {MANC: 48, DEMON: 30, CACO: 31, VILE: 20, IMP: 20, ZOM: 20, SGT: 20}
+
+
+def radius(kind):
+    return RADIUS.get(kind, 24)
+
+
+# H, the hub as found: a horde facing A's door, none nearer than 256 to it, demons and imps in front, then the
+# cacodemons, the hell knights, the barons; on a grid of 80, the nearest places first
+HORDE7 = [DEMON if i % 5 in (0, 2) else IMP for i in range(20)] + [CACO] * 4 + [HK] * 6 + [BARON] * 2
+
+
+def clear_of_doors(x, y, r=0):
+    for a, b, out, r1, r2 in FD7.values():
+        if max(abs(x - (a[0] + b[0]) / 2), abs(y - (a[1] + b[1]) / 2)) < 96:
+            return False
+    return True
+
+
+HUBSPOTS7 = sorted(((x, y) for x in range(5344, 6272, 80) for y in range(4816, 5680, 80)
+                    if dist((x, y), DOORA7) >= 256 and clear_of_doors(x, y)), key=lambda p: dist(p, DOORA7))
+assert len(HUBSPOTS7) >= len(HORDE7), len(HUBSPOTS7)
+
+
+def facing(x, y, at):
+    import math
+    return int(round(math.degrees(math.atan2(at[1] - y, at[0] - x)))) % 360
+
+
+# kind, (x, y), angle (None: the region's)
 TENANTS7 = {
-    RH: (90, [(65, 2), (9, 2), (3001, 4), (69, 1)],
-         {65: [(5760, 5456), (6112, 5200)], 9: [(5632, 5040), (6000, 5520)],
-          3001: [(5568, 5584), (5888, 5264), (6176, 5584), (5504, 4880), (6112, 4880)], 69: [(DOOR7[0] + 64, 5376)]},
-         [(2012, (5968, 4848))]),
-    RE: (180, [(3004, 3), (9, 1)],
-         {3004: [(6528, 4960), (6640, 4864), (6640, 5056)], 9: [(6448, 5040)]},
-         [(2001, (6400, 5072)), (2002, (6464, 4880)), (2049, (6544, 5088)), (2049, (6576, 4880)), (2008, (6400, 4816)),
-          (2008, (6672, 4960)), (2048, (6512, 4816)), (2018, (6608, 4992)), (2011, (6672, 5104)), (2011, (6448, 4944))]),
-    RW: (0, [(69, 2), (3001, 4), (3002, 2)],
-         {69: [(5040, 5456), (5040, 4976)], 3001: [(4848, 5616), (4848, 4848), (5168, 5616), (5168, 4848), (4848, 5232)],
-          3002: [(5136, 5248), (5136, 5120)]},
-         [(82, (4816, 5040)), (2003, (4816, 5456)), (2046, (4944, 5328)), (2046, (4944, 5136)), (2049, (5008, 5232)),
-          (2012, (4944, 5584)), (2012, (4944, 4880))]),
-    RN: (90, [(3003, 1), (66, 2), (67, 1), (3001, 2)],
-         {3003: [(5760, 4416)], 66: [(5248, 4480), (6272, 4480)], 67: [(5760, 4608)], 3001: [(4880, 4608), (6576, 4608)]},
-         [(2012, (EXIT7[0] - 48, 4272))]),
+    RH: (None, [(k, HUBSPOTS7[i]) for i, k in enumerate(HORDE7)], []),
+    RE: (180, [(ZOM, (6528, 4960)), (ZOM, (6640, 4864)), (ZOM, (6640, 5056)), (ZOM, (6528, 5072)),
+               (SGT, (6448, 5040)), (SGT, (6416, 4976))],
+         [(2001, (6400, 5072)), (2002, (6464, 4880)), (2008, (6400, 4816)), (2008, (6672, 4960)),
+          (2048, (6512, 4816)), (2018, (6608, 4992)), (2011, (6672, 5104)), (2011, (6448, 4944))]),
+    RW: (0, [(DEMON, (5168, 5008)), (DEMON, (5168, 5520)), (DEMON, (5040, 5136)), (DEMON, (5040, 5392)),
+             (IMP, (5168, 4880)), (IMP, (5168, 5264)), (IMP, (5168, 5640)), (IMP, (5040, 4880)), (IMP, (5040, 5640)),
+             (IMP, (5040, 5264)), (HK, (4912, 5008)), (HK, (4912, 5264)), (HK, (4912, 5520)),
+             (CACO, (4800, 5136)), (CACO, (4800, 5392))],
+         [(82, (4816, 5040)), (2003, (4816, 5456)),
+          (2046, (4976, 4944)), (2046, (4976, 5200)), (2046, (4976, 5456)), (2046, (4976, 5584)), (2046, (4848, 5264)),
+          (2049, (5104, 4944)), (2049, (5104, 5200)), (2049, (5104, 5456)), (2049, (5104, 5584)), (2049, (4848, 5584)),
+          (2012, (4816, 4816)), (2012, (5232, 5680)), (2012, (4816, 5680))]),
+    RN: (90, [(MANC, (5568, 4400)), (MANC, (6016, 4560)), (BARON, (5152, 4400)), (BARON, (6400, 4400)),
+              (REV, (4880, 4560)), (REV, (5760, 4560)), (REV, (6560, 4560)),
+              (IMP, (5344, 4640)), (IMP, (6176, 4640)), (IMP, (4880, 4320)), (IMP, (6560, 4320)), (VILE, (5952, 4352))],
+         [(2012, (4816, 4480)), (2012, (6640, 4400)), (2012, (EXIT7[0] - 48, 4272))]),
 }
 BOXES7 = {RH: H7, RE: E7, RW: W7, RN: N7}
 REGION7 = {}                                           # thing index -> region (the budget)
-for region, (angle, spec, spots, items) in TENANTS7.items():
+for region, (angle, tenants, items) in TENANTS7.items():
     x1, y1, x2, y2 = BOXES7[region]
-    placed = []
-    for kind, skill in kinds7(spec):
-        x, y = spots[kind].pop(0)
-        r = 48 if kind == 67 else 24
+    placed, seen = [], {}
+    for kind, (x, y) in tenants:
+        r = radius(kind)
         assert x1 + r + 8 <= x <= x2 - r - 8 and y1 + r + 8 <= y <= y2 - r - 8, (region, kind, x, y)
         assert all(max(abs(x - a), abs(y - b)) >= r + rb + 8 for a, b, rb in placed), (region, kind, x, y)
         placed.append((x, y, r))
+        i = seen[kind] = seen.get(kind, -1) + 1
         REGION7[len(m.things)] = region
-        t.now.thing(x, y, kind, angle=angle, id=DOOMS, skill=skill)
-    assert not any(spots.values()), (region, spots)            # every spot given is used: the counts are as listed
+        t.now.thing(x, y, kind, angle=facing(x, y, DOORA7) if angle is None else angle, id=DOOMS,
+                    skill=4 if kind == VILE else thin7(i))
     for kind, (x, y) in items:
         assert x1 + 16 <= x <= x2 - 16 and y1 + 16 <= y <= y2 - 16, (region, kind, x, y)
         REGION7[len(m.things)] = region
@@ -559,28 +642,58 @@ for n, (a, b, out, r1, r2) in FD7.items():
     for i, th in enumerate(m.things):
         if i in REGION7 and th["type"] in budget.HP:
             assert max(abs(th["x"] - mx), abs(th["y"] - my)) >= 96, (n, th)
+# H as found: a horde, none of it a hitscanner nor dropping anything, nothing lying there; none within 256 of A's door
+HUB7 = [m.things[i] for i, r in REGION7.items() if r == RH]
+assert all(th["type"] in budget.HP and th["type"] not in HITSCAN and th["type"] not in budget.DROP for th in HUB7)
+NEAREST7 = min(dist((th["x"], th["y"]), DOORA7) for th in HUB7)
+assert NEAREST7 >= 256, NEAREST7
+assert all(dist((th["x"], th["y"]), DOORA7) >= dist(HUBSPOTS7[19], DOORA7) for th in HUB7
+           if th["type"] not in (DEMON, IMP)), "demons and imps in front"
+# no tenant in A, and nothing in it
+assert not any(A7[0] <= th["x"] <= A7[2] and A7[1] <= th["y"] <= A7[3] for i, th in enumerate(m.things) if i in REGION7)
+
+
+def reckon7(regions, lv):
+    skills = m._skills()
+    idx = [i for i, r in REGION7.items() if r in regions]
+    return budget.reckon([m.things[i] for i in idx], [skills[i] for i in idx], lv)
 
 
 def budget7():
     """The ammunition (as the damage it does, budget.reckon: what the region's items hold and its tenants drop)
-    against the hit points of its tenants, by region and skill."""
-    skills = m._skills()
+    against the hit points of its tenants, by region and skill; and what E and W give against E, W and N."""
     lines = []
     for region, name in ((RH, "H"), (RE, "E"), (RW, "W"), (RN, "N")):
-        idx = [i for i, r in REGION7.items() if r == region]
         row = []
         for lv in (1, 2, 3, 4):
-            r = budget.reckon([m.things[i] for i in idx], [skills[i] for i in idx], lv)
+            r = reckon7((region,), lv)
             row.append(f"skill {lv}: {sum(r['monsters'].values())} monsters {r['hp']} hp, ammunition {r['dmg']} "
                        f"(x{r['dmg'] / max(r['hp'], 1):.2f}), heal {r['heal']}, armour {r['armor']}")
         lines.append(f"    the fight's {name}: " + "; ".join(row))
-    idx = list(REGION7)
     for lv in (1, 2, 3, 4):
-        r = budget.reckon([m.things[i] for i in idx], [skills[i] for i in idx], lv)
+        r = reckon7((RH, RE, RW, RN), lv)
         lines.append(f"    the fight, skill {lv}: {' '.join(f'{k}{v}' for k, v in sorted(r['monsters'].items()))}; "
                      f"{r['hp']} hp against ammunition {r['dmg']} (x{r['dmg'] / max(r['hp'], 1):.2f}; sh{r['ammo']['sh']} "
                      f"bu{r['ammo']['bu']} ro{r['ammo']['ro']}), heal {r['heal']}, armour {r['armor']}, {' '.join(r['weapons'])}")
+    for lv in (1, 2, 3, 4):
+        give, fight, h = reckon7((RE, RW), lv), reckon7((RE, RW, RN), lv), reckon7((RH,), lv)
+        e = reckon7((RE,), lv)
+        lines.append(f"    the fight prepared, skill {lv}: E and W give {give['dmg']} (sh{give['ammo']['sh']} "
+                     f"bu{give['ammo']['bu']} ro{give['ammo']['ro']}) against E, W and N's {fight['hp']} hp: "
+                     f"x{give['dmg'] / fight['hp']:.2f}; E alone {e['dmg']} against H's {h['hp']} hp: "
+                     f"x{e['dmg'] / h['hp']:.2f}")
     return lines
+
+
+# the budget, asserted at skill 3: E and W's ammunition x1.6 to x1.8 the hit points of E, W and N; 20 rockets or
+# more; E's alone at most 0.35 of the hub's hit points (the guns cannot take the hub); the hub at skill 1 3500 hp or
+# more
+_give, _fight, _hub, _e = reckon7((RE, RW), 3), reckon7((RE, RW, RN), 3), reckon7((RH,), 3), reckon7((RE,), 3)
+assert 1.6 <= _give["dmg"] / _fight["hp"] <= 1.8, (_give["dmg"], _fight["hp"])
+assert _give["ammo"]["ro"] >= 20, _give["ammo"]
+assert _e["dmg"] <= 0.35 * _hub["hp"], (_e["dmg"], _hub["hp"])
+assert reckon7((RH,), 1)["hp"] >= 3500, reckon7((RH,), 1)["hp"]
+assert not reckon7((RH,), 3)["dmg"] and not reckon7((RH,), 3)["heal"], "the hub holds nothing"
 
 
 # --- the search: which regions are taken by what is left open THEN (fd4 always open, N the source) ------------
@@ -598,12 +711,16 @@ def taken7(open_):
 
 
 import itertools
+PREPARED7 = []                                          # the settings that leave H untaken and E taken
 for bits in itertools.product((0, 1), repeat=4):
     o = {n for n, v in zip((1, 2, 3, 5), bits) if v} | {4}
     got = taken7(o)
     assert (RH not in got) == (1 not in o and 5 not in o and (3 not in o or 2 not in o)), o
     assert (RE in got) == (2 in o or (3 in o and RH in got)), o
     assert RW in got and RN in got, o
+    if RH not in got and RE in got:
+        PREPARED7.append(o)
+assert PREPARED7 == [{2, 4}], PREPARED7                 # one: fd1, fd3 and fd5 shut, fd2 open
 
 # no dead end: NOW every door of the wing opens on foot (a fire door shut THEN is a Doom door, by USE; one open
 # THEN stands open; A's door by USE from either face), so from every region A is reached
@@ -628,13 +745,18 @@ assert all(max(q[1] for q in p) < AT[1] + 3 * OFF / 2 for p in then_polys)
 assert not [th for th in m.things if (th["type"] in ajartime.AMMO or th["type"] in (2001, 2002, 2003, 2004, 2005, 2006, 82))
             and th["x"] < W7[0]]
 
+WALK7 = ajartime.walk(DOORA7, (DOOR7[0] + 64, 5776), (PX7 + 8, sum(CLOCK7_Y) / 2), (A7[2], sum(CLOCK7_Y) / 2))
 MEASURE = [f"MAP34: one body alone in room 3 reaches {', '.join(f'{p}/{s}' for p, s in ALONE)}; never the far side",
            f"    room 3: go 1 at the lever in {GO1_TO_LEVER / 8:.0f} tics on foot, go 2 on island 1 in "
            f"{GO2_TO_ISL1 / 8:.0f}; the throws at least {THROWS_APART:.0f} tics apart for go 2 to cross bridge 2",
            f"    room 5's plates {dist(P1, P2):.0f} apart ({dist(P1, P2) / RUN / SEC:.2f} s running), "
            f"{dist(P1, TDOOR5):.0f} and {dist(P2, TDOOR5):.0f} from the time door",
            "    the fight: H untaken iff fd1 and fd5 shut and (fd3 or fd2 shut); E taken iff fd2 open or (fd3 open and H "
-           "taken); W and N always (asserted over the 16 settings)"] + budget7()
+           "taken); W and N always (asserted over the 16 settings); H untaken and E taken in one setting only: fd1, "
+           "fd3, fd5 shut, fd2 open",
+           f"    the fight: the hub's nearest tenant {NEAREST7:.0f} from A's door (its middle on H's face); from that "
+           f"door to the clocked doorway {WALK7:.0f} on foot ({WALK7 / 8:.0f} tics walking, {WALK7 / 16:.0f} running); "
+           f"the doorway's mouth kept {POCKET7} clear NOW"] + budget7()
 
 if __name__ == "__main__":
     import sys

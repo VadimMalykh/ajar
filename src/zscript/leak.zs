@@ -166,6 +166,9 @@ class AjarLeakHandler : EventHandler
 	Array<Sector> leaf;
 	Array<int> leafKind, leafOf, leafLive;
 	Array<double> leafWant, leafOpen, leafSpeed, lx1, ly1, lx2, ly2;
+	// leafWant of a leaf that is where it is wanted. Not -1: a height below 0 is a real one (MAP34's fight stands at
+	// -320, and with -1 for "no goal" none of its leaves ever came down NOW: found 2026-12-02).
+	const IDLE = -65536.0;
 	Array<Line> useLine;
 	Array<int> useLeaf, useSpecial;
 
@@ -352,7 +355,7 @@ class AjarLeakHandler : EventHandler
 			if (o) low = min(low, o.ceilingplane.ZAtPoint(o.centerspot));
 			if (l.special && (l.backsector == s || l.frontsector == s)) { useLine.Push(l); useLeaf.Push(k); useSpecial.Push(l.special); }
 		}
-		leafWant.Push(-1);
+		leafWant.Push(IDLE);
 		int fopen = kind == 0 ? s.GetUDMFInt('user_fopen') : 0;
 		if (fopen) low = fopen + 4;    // a fire door hung into its opening (MAP25): open, it stands where it does THEN
 		leafOpen.Push(low - 4);        // as Doom's doors open: 4 under the lowest ceiling beside
@@ -670,7 +673,7 @@ class AjarLeakHandler : EventHandler
 	void DoomDoor(int k, bool on, bool start)
 	{
 		leafLive[k] = on ? 1 : 0;
-		if (on) { if (leafWant[k] < 0 || Arrived(k)) Uses(k, true); return; }
+		if (on) { if (leafWant[k] <= IDLE || Arrived(k)) Uses(k, true); return; }
 		Halt(k);
 		Uses(k, false);
 		Want(k, FloorOf(k));
@@ -686,7 +689,7 @@ class AjarLeakHandler : EventHandler
 
 	double FloorOf(int k) { return leaf[k].floorplane.ZAtPoint(leaf[k].centerspot); }
 	double CeilZ(int k) { return leaf[k].ceilingplane.ZAtPoint(leaf[k].centerspot); }
-	bool Arrived(int k) { return leafWant[k] < 0 || abs(CeilZ(k) - leafWant[k]) < 0.01; }
+	bool Arrived(int k) { return leafWant[k] <= IDLE || abs(CeilZ(k) - leafWant[k]) < 0.01; }
 
 	// a Doom door moving (opened by USE) stops where it is: this moves it now (and is heard doing it: FireSounds)
 	void Halt(int k)
@@ -714,12 +717,12 @@ class AjarLeakHandler : EventHandler
 		for (int k = 0; k < leaf.Size(); k++)
 		{
 			double goal = leafWant[k];
-			if (goal < 0) continue;
+			if (goal <= IDLE) continue;
 			Sector s = leaf[k];
 			double now = CeilZ(k);
 			if (abs(goal - now) < 0.01)
 			{
-				leafWant[k] = -1;
+				leafWant[k] = IDLE;
 				if (leafLive[k]) Uses(k, true);
 				continue;
 			}
