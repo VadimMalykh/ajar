@@ -30,6 +30,7 @@
 //     silently, hung again it runs again, no words, no second fight; the red skull's door, the closet, BLUE; out by
 //     the corridor, the yellow door, DN, BLUE in the brass frame; the old words never said
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
+//  13 a door shut THEN keeps Doom out NOW (2026-12-02, ShutDoorHolds: U1's monsters at W3's stair, FW3 and DU1 shut THEN)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), then the experiment (step E, Experiment), then BLUE from
 // the hall's closet NOW (6) and the way out (7); its views at the end of the tour (MachineViews, after the theatre's).
@@ -176,6 +177,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 9) AjarTheatreTrip.Run(self, mo);
 		else if (mode == 12) AjarTheatreTrip.GateViews(self, mo);      // the arrivals gate's look board (theatre25.zs)
 		else if (mode == 10) LedgerTest(mo);
+		else if (mode == 13) ShutDoorHolds(mo);                         // a door shut THEN keeps Doom out NOW (below)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -1000,6 +1002,158 @@ class OpenDoorTest : EventHandler
 		}
 		if (i >= k && !alone) MachineViews(mo, i - k, k);         // the machine hall's (ledger25.zs), then "tour over"
 		else if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST theatre's views over: %d to %d", skip, k - 1);
+	}
+
+	// === MODE=13: a door shut THEN keeps Doom out NOW (2026-12-02; PLAN.md "MAP25: a door shut THEN keeps Doom out NOW")
+	// Vadim's case: while W3 is taken its stair is a pit, and the upper floor's monsters after the player crowd at its
+	// head, in DU1's doorway. The start state (every fire door open but D1). U1's tenants posed in DU1's leaf, on W3's
+	// landing and in the stair hall, one of D's in FW3's leaf, and (with build/ajar-classic.pk3) one of Entryway's
+	// monsters (no region's tenant) in the stair hall. FW3 shut THEN: its leaf comes down, D's monster home, W3 still
+	// taken (by DU1) and U1's where they were. DU1 shut THEN: W3 not taken, its stair whole; DU1's leaf at the floor and
+	// a Doom door by USE; no live monster in W3 or either leaf; the monsters moved alive on their own spots; a monster's
+	// USE on DU1's line refuses. Then the player opens DU1 by USE NOW.
+	Array<Actor> sdMon;
+	Array<int> sdTen;                // its index in lk.tenants, -1: a stranger (Entryway's)
+	Array<double> sdX, sdY;          // where it was posed
+	int LeafK(int tid)
+	{
+		for (int k = 0; k < lk.fdCause.Size(); k++)
+			if (lk.fdCause[k] && lk.fdCause[k].tid == tid)
+				for (int j = 0; j < lk.leaf.Size(); j++) if (lk.leafKind[j] == 0 && lk.leafOf[j] == k) return j;
+		return -1;
+	}
+	bool InLeafBox(Actor a, int tid)
+	{
+		int j = LeafK(tid);
+		if (j < 0 || !a) return false;
+		return a.pos.x + a.radius > lk.lx1[j] && a.pos.x - a.radius < lk.lx2[j] && a.pos.y + a.radius > lk.ly1[j] && a.pos.y - a.radius < lk.ly2[j];
+	}
+	double LeafCZ(int tid) { Sector s = FireLeaf(tid); return s ? s.ceilingplane.ZatPoint(s.centerspot) : -1; }
+	void SdPose(Actor a, int ten, double x, double y)
+	{
+		if (!a) return;
+		a.SetOrigin((x, y, FloorAt((x, y))), false);
+		a.vel = (0, 0, 0);
+		a.ClearInterpolation();
+		sdMon.Push(a); sdTen.Push(ten); sdX.Push(x); sdY.Push(y);
+	}
+	// home: a tenant's own spot (lk.homeX, Y), a stranger's its start (SpawnPoint)
+	bool SdHome(int m)
+	{
+		Actor a = sdMon[m];
+		if (!a || a.health <= 0 || a.bInvisible) return false;
+		int i = sdTen[m];
+		if (i >= 0) return !lk.isAway[i] && abs(a.pos.x - lk.homeX[i]) < 1 && abs(a.pos.y - lk.homeY[i]) < 1;
+		return abs(a.pos.x - a.SpawnPoint.x) < 1 && abs(a.pos.y - a.SpawnPoint.y) < 1;
+	}
+	bool SdWherePosed(int m) { Actor a = sdMon[m]; return a && a.health > 0 && !a.bInvisible && abs(a.pos.x - sdX[m]) < 1 && abs(a.pos.y - sdY[m]) < 1; }
+	string SdWho(int m)
+	{
+		Actor a = sdMon[m];
+		if (!a) return "none";
+		int i = sdTen[m];
+		int away = i < 0 ? -1 : lk.isAway[i] ? 1 : 0;
+		return String.Format("%s at (%.0f,%.0f,%.0f) region %d health %d invisible %d away %d (home %.0f,%.0f)", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z,
+			RegionAt(a), a.health, a.bInvisible, away, i >= 0 ? lk.homeX[i] : a.SpawnPoint.x, i >= 0 ? lk.homeY[i] : a.SpawnPoint.y);
+	}
+	// the live monsters standing in W3 or in DU1's or FW3's leaf
+	string SdInside(out int n)
+	{
+		string s = "";
+		n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0) continue;
+			if (RegionAt(a) != W3 && !InLeafBox(a, 81) && !InLeafBox(a, 73)) continue;
+			n++;
+			s = s .. String.Format(" %s (%.0f,%.0f,%.0f)", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z);
+		}
+		return s;
+	}
+	Line DU1Face()
+	{
+		Sector s = FireLeaf(81);
+		if (!s) return null;
+		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].special) return s.lines[i];
+		return null;
+	}
+	void ShutDoorHolds(Actor mo)
+	{
+		if (At())
+		{
+			bool classic = AjarClassic.PieceAt((-96, 800)) == 1;
+			Check("sdStart", Setting(73) == 1 && Setting(81) == 1 && Taken(W3) && Taken(U1) && FZ(-96, -3730) == -16 && LeafOpen(81) && LeafOpen(73),
+				Taking() .. String.Format(" step %.1f; DU1 %.0f FW3 %.0f", FZ(-96, -3730), LeafCZ(81), LeafCZ(73)));
+			Array<int> u;
+			int d = -1;
+			for (int i = 0; i < lk.tenants.Size(); i++)
+			{
+				Actor ta = lk.tenants[i];
+				if (!ta || ta.health <= 0 || lk.isAway[i]) continue;
+				if (lk.tenantRegion[i] == U1 && u.Size() < 3) u.Push(i);
+				if (lk.tenantRegion[i] == RD && d < 0) d = i;
+			}
+			Actor e = null;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (!e && a.bIsMonster && a.health > 0 && a.tid != AjarLeakHandler.DOOMS && AjarClassic.PieceAt(a.pos.xy) == 1) e = a;
+			Check("sdMonstersFound", u.Size() == 3 && d >= 0 && (e || !classic), String.Format("U1's %d, D's %d, Entryway's %s (classic %d)", u.Size(), d, e ? String.Format("%s", e.GetClassName()) : "none", classic));
+			if (u.Size() > 0) SdPose(lk.tenants[u[0]], u[0], -96, -3480);       // in DU1's leaf (the doorway at the stair's head)
+			if (u.Size() > 1) SdPose(lk.tenants[u[1]], u[1], -96, -3560);       // on W3's landing
+			if (u.Size() > 2) SdPose(lk.tenants[u[2]], u[2], 400, -3900);       // in the stair hall
+			if (d >= 0) SdPose(lk.tenants[d], d, 352, -4200);                   // in FW3's leaf
+			if (e) SdPose(e, -1, 520, -3780);                                     // Entryway's, in the stair hall
+			Door(73, 0);
+		}
+		if (End(80))
+		{
+			bool posed = true;
+			for (int m = 0; m < 3 && m < sdMon.Size(); m++) if (!SdWherePosed(m)) posed = false;
+			Check("sdFW3ShutW3StillTaken", Setting(73) == 0 && Taken(W3) && Near(LeafCZ(73), 0) && LeafUse(73), Taking() .. String.Format(" FW3 %.0f", LeafCZ(73)));
+			Check("sdFW3LeafSentDsHome", sdMon.Size() > 3 && sdTen[3] >= 0 && SdHome(3), sdMon.Size() > 3 ? SdWho(3) : "none");
+			Check("sdW3TakenU1sStay", posed, sdMon.Size() > 2 ? SdWho(0) .. "; " .. SdWho(1) .. "; " .. SdWho(2) : "none");
+			Door(81, 0);
+		}
+		if (At())
+		{
+			bool home = sdMon.Size() > 2 && SdHome(1) && SdHome(2);
+			if (sdMon.Size() > 4) home = home && SdHome(4);
+			Check("sdW3UntakenItsStrangersHome", !Taken(W3) && Taken(U1) && home,
+				Taking() .. "; " .. (sdMon.Size() > 2 ? SdWho(1) .. "; " .. SdWho(2) : "") .. (sdMon.Size() > 4 ? "; " .. SdWho(4) : ""));
+		}
+		if (End(80))
+		{
+			int n;
+			string inside = SdInside(n);
+			Check("sdDU1Down", Near(LeafCZ(81), 256) && LeafUse(81), String.Format("DU1 %.1f", LeafCZ(81)));
+			Check("sdStairWhole", !Taken(W3) && FZ(-96, -3730) == 208 && FZ(-96, -4112) == 16, Taking() .. String.Format(" steps %.1f %.1f", FZ(-96, -4112), FZ(-96, -3730)));
+			Check("sdNoMonsterInW3OrLeaves", n == 0, String.Format("%d:", n) .. inside);
+			bool all = sdMon.Size() >= 4;
+			string who = "";
+			for (int m = 0; m < sdMon.Size(); m++)
+			{
+				if (!SdHome(m)) all = false;
+				who = who .. (m > 0 ? "; " : "") .. SdWho(m);
+			}
+			bool u1 = sdMon.Size() > 2 && RegionAt(sdMon[0]) == U1 && RegionAt(sdMon[1]) == U1 && RegionAt(sdMon[2]) == U1;
+			Check("sdMovedAliveOnTheirSpots", all && u1, who);
+			Line l = DU1Face();
+			Actor u0 = sdMon.Size() > 0 ? sdMon[0] : null;
+			Check("sdLineRefusesMonster", l && u0 && !l.Activate(u0, 0, SPAC_Use), l ? String.Format("special %d", l.special) : "no line");
+		}
+		if (At())
+		{
+			Check("sdStillShut", Near(LeafCZ(81), 256), String.Format("DU1 %.1f", LeafCZ(81)));
+			Pose(mo, -96, -3516, 90);
+			PressUse(mo);
+		}
+		if (End(50))
+		{
+			Check("sdPlayerOpensDU1Now", LeafOpen(81) && !InThen(mo), String.Format("DU1 %.1f; ", LeafCZ(81)) .. Where(mo));
+			Done();
+		}
 	}
 }
 

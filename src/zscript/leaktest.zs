@@ -6,7 +6,8 @@
 // beside F6, 317 / 327 S4's and R4's beside F7. Frames 101 / 121 (S1's north wall), 103 / 123 (the sealed room's
 // south wall); RED's far side 201 / 221 (S5's south wall).
 //   1 the law; 2 tenants; 3 items; 4 the fire door NOW; 5 the door left hanging; 6 cause and effect in one view;
-//   7 views (tools/smoke_LEAK_7.cfg shoots at 70 n); 8 the measure (the longest chain flipped, timed).
+//   7 views (tools/smoke_LEAK_7.cfg shoots at 70 n); 8 the measure (the longest chain flipped, timed); 9 a door shut
+//   THEN keeps Doom out NOW (2026-12-02: monsters in a leaf the leak lowers, and in a region that goes untaken).
 
 class LeakTest : EventHandler
 {
@@ -228,6 +229,7 @@ class LeakTest : EventHandler
 		else if (mode == 6) OneView(mo);
 		else if (mode == 7) Views(mo);
 		else if (mode == 8) Measure(mo);
+		else if (mode == 9) KeptOut(mo);
 		Drive(mo);
 		if (mode != 7 && tic == cur + 2) Console.Printf("AJARTEST leakDone=1 checks=%d failed=%d", checks, fails);
 	}
@@ -627,6 +629,100 @@ class LeakTest : EventHandler
 		if (At()) View(mo, "the source room: always Doom's", 2700, -200, 30);
 		if (Seg(69)) {}
 		if (At()) Console.Printf("AJARTEST leakViews=1");
+	}
+
+	// === MODE=9: a door shut THEN keeps Doom out NOW (2026-12-02; PLAN.md "MAP25: a door shut THEN keeps Doom out NOW")
+	// Every tenant held still. F3 (S3 | S4) is open THEN at the start. S4's demon is posed in F3's leaf, and the
+	// stranger (the source room's zombieman with no tid: no region's tenant) beside it; S4's sergeant in S3; S5's imp
+	// in F2's leaf (S2 | S3, open THEN); S5's other imp in S4. F3 shut THEN: S1, S2, S3 and R3 untaken. Then the
+	// demon in the leaf again with its own spot stood on by S4's imp; the player in the leaf with the demon; a monster
+	// with no home (spawned here) in the leaf.
+	int iDem, iImp, iSgt, iS5, iS5b, downAt;
+	Actor stranger, homeless;
+	void Put(Actor a, double x, double y)
+	{
+		if (!a) return;
+		a.SetOrigin((x, y, FloorAt((x, y))), false);
+		a.vel = (0, 0, 0);
+		a.ClearInterpolation();
+	}
+	bool Idle(int i) { Actor a = lk.tenants[i]; return a && a.health > 0 && !a.target && a.InStateSequence(a.CurState, a.SpawnState); }
+	bool InLeaf(Actor a, int k) { return a && abs(a.pos.x - (XS[k] + 520)) < a.radius + 8 && abs(a.pos.y) < a.radius + 64; }
+	bool StrangerHome()
+	{
+		Actor a = stranger;
+		return a && a.health > 0 && !a.bInvisible && !a.bDormant && abs(a.pos.x - a.SpawnPoint.x) < 1 && abs(a.pos.y - a.SpawnPoint.y) < 1;
+	}
+	string WhoA(Actor a)
+	{
+		if (!a) return "none";
+		return String.Format("%s at (%.0f,%.0f) region %d dormant %d invisible %d health %d (start %.0f,%.0f)", a.GetClassName(), a.pos.x, a.pos.y,
+			RegionAt(a), a.bDormant, a.bInvisible, a.health, a.SpawnPoint.x, a.SpawnPoint.y);
+	}
+	string LeafSay(int k) { return String.Format("leaf F%d %.1f special %d; ", k, LeafZ(k), LeafSpecial(k)); }
+	void KeptOut(Actor mo)
+	{
+		if (At())
+		{
+			StillBut(-1, true);
+			iDem = T(1640, -96); iImp = T(2040, -96); iSgt = T(1640, 96); iS5 = T(2200, 64); iS5b = T(2200, -64);
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.tid != AjarLeakHandler.DOOMS) stranger = a;
+			Check("koStart", Cause(13).setting == 1 && LeafZ(3) >= 155.9 && Taken(3) && Taken(4) && iDem >= 0 && iImp >= 0 && iSgt >= 0 && iS5 >= 0
+				&& iS5b >= 0 && stranger && RegionAt(stranger) == 9, LeafSay(3) .. Taking() .. "; stranger " .. WhoA(stranger));
+			Put(lk.tenants[iDem], XS[3] + 520, -24);   // S4's demon in F3's leaf
+			Put(stranger, XS[3] + 520, 40);           // ... and the stranger
+			Put(lk.tenants[iSgt], 1300, 64);          // S4's sergeant in S3
+			Put(lk.tenants[iS5], XS[2] + 520, 0);     // S5's imp in F2's leaf
+			Put(lk.tenants[iS5b], 1800, -100);        // S5's other imp in S4
+			Door(3, 0);
+			downAt = -1;
+		}
+		if (At())
+		{
+			Check("koFlip", !Taken(1) && !Taken(2) && !Taken(3) && !Taken(6) && Taken(4) && Taken(5), Taking());
+			Check("koInUntakenRegionSentHome", Home(iSgt) && Idle(iSgt), Who(iSgt));
+			Check("koInBothUntakenLeafSentHome", Home(iS5) && Idle(iS5), Who(iS5));
+			Actor b = lk.tenants[iS5b];
+			Check("koTakenRegionNotMoved", b && !lk.isAway[iS5b] && b.health > 0 && abs(b.pos.x - 1800) < 1 && abs(b.pos.y + 100) < 1 && RegionAt(b) == 4, Who(iS5b));
+		}
+		if (Seg(80))
+		{
+			if (downAt < 0 && LeafZ(3) == 0) downAt = tt;
+			if (tt == 79)
+			{
+				Check("koLeafDown", LeafZ(3) == 0 && LeafSpecial(3) == 12 && downAt >= 0 && downAt <= 66, LeafSay(3) .. String.Format("down after %d tics", downAt));
+				Check("koTenantInLeafSentHome", Home(iDem) && Idle(iDem), Who(iDem));
+				Check("koStrangerSentHome", StrangerHome(), WhoA(stranger));
+				Door(3, 1);
+			}
+		}
+		// its own spot stood on: it waits in limbo, and comes back once the spot is free
+		if (End(80))
+		{
+			Check("koOpenAgain", LeafZ(3) >= 155.9 && Taken(3), LeafSay(3) .. Taking());
+			Put(lk.tenants[iImp], 1640, -96);         // S4's imp on the demon's own spot
+			Put(lk.tenants[iDem], XS[3] + 520, 0);
+			Door(3, 0);
+		}
+		if (End(80)) Check("koSpotTakenWaits", LeafZ(3) == 0 && InLimbo(iDem) && lk.Waiting(iDem) && lk.tenants[iDem].health > 0, LeafSay(3) .. Who(iDem));
+		if (End(20)) { Check("koStillWaits", InLimbo(iDem), Who(iDem)); SendHome(iImp); }
+		if (End(2)) Check("koBackOnceSpotFree", Home(iDem) && Idle(iDem), Who(iDem));
+		// the player in the leaf (and the demon): it waits for him, the demon goes home
+		if (At()) Door(3, 1);
+		if (End(80)) { Pose(mo, XS[3] + 520, 0, 0); Put(lk.tenants[iDem], XS[3] + 520, -50); Door(3, 0); }
+		if (End(100)) { Check("koWaitsForPlayer", LeafZ(3) >= 155.9 && Home(iDem), LeafSay(3) .. Who(iDem) .. "; player " .. Where(mo)); Pose(mo, 1400, 0, 0); }
+		if (End(70)) Check("koShutOncePlayerClear", LeafZ(3) == 0 && LeafSpecial(3) == 12, LeafSay(3));
+		// a monster with no home (come later, not a tenant): the leaf waits for it, as before
+		if (At()) Door(3, 1);
+		if (End(80)) { homeless = Actor.Spawn("DoomImp", (XS[3] + 520, 0, 0)); homeless.Deactivate(null); Door(3, 0); }
+		if (End(100))
+		{
+			Check("koNoHomeLeafWaits", LeafZ(3) >= 155.9 && homeless && homeless.health > 0 && InLeaf(homeless, 3), LeafSay(3) .. WhoA(homeless));
+			if (homeless) homeless.Destroy();
+		}
+		if (End(70)) Check("koShutOnceItIsGone", LeafZ(3) == 0 && LeafSpecial(3) == 12, LeafSay(3));
 	}
 
 	// === MODE=8: the measure: the longest chain flipped at once =================================================
