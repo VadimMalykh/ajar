@@ -6,7 +6,7 @@
 
 class AjarMapCount play
 {
-	static string Name(int t) { return t == 0 ? "NOW" : t == 1 ? "THEN" : t == 2 ? "BEFORE" : "?"; }
+	static string Name(int t) { return t == 0 ? "NOW" : t == 1 ? "THEN" : t == 2 ? "BEFORE" : t == 3 ? "AFTER" : "?"; }
 
 	// the lines whose two ends lie at time t: all of them, or (drawable) those without ML_DONTDRAW
 	static int Lines(AjarThen w, int t, bool drawable = false)
@@ -50,8 +50,8 @@ class AjarMapCount play
 	static string Counts(AjarThen w)
 	{
 		string s = "";
-		for (int t = 0; t < w.Times(); t++)
-			s = s .. String.Format("%s%s lines %d/%d sectors %d/%d", t ? ", " : "", Name(t), Lines(w, t, true), Lines(w, t), Sectors(w, t, true), Sectors(w, t));
+		for (int t = 0; t < 4; t++)
+			if (w.Has(t)) s = s .. String.Format("%s%s lines %d/%d sectors %d/%d", t ? ", " : "", Name(t), Lines(w, t, true), Lines(w, t), Sectors(w, t, true), Sectors(w, t));
 		return s;
 	}
 
@@ -59,8 +59,9 @@ class AjarMapCount play
 	// time is; and so for sectors on the textured automap (secKept: SECMF_HIDDEN by the map).
 	static bool OnlyTime(AjarThen w, int t, out Array<int> kept, out Array<int> secKept)
 	{
-		for (int u = 0; u < w.Times(); u++)
+		for (int u = 0; u < 4; u++)
 		{
+			if (!w.Has(u)) continue;
 			int lines = Lines(w, u, true), sectors = Sectors(w, u, true);
 			if (u == t && (lines != Lines(w, u) - kept[u] || sectors != Sectors(w, u) - secKept[u])) return false;
 			if (u != t && (lines != 0 || sectors != 0)) return false;
@@ -72,7 +73,7 @@ class AjarMapCount play
 	static void Kept(AjarThen w, out Array<int> kept, out Array<int> secKept)
 	{
 		kept.Clear(); secKept.Clear();
-		for (int t = 0; t < 3; t++) { kept.Push(0); secKept.Push(0); }
+		for (int t = 0; t < 4; t++) { kept.Push(0); secKept.Push(0); }
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];

@@ -185,6 +185,7 @@ class AjarLighter : Actor
 	const DRAFT = 8;
 	const MAXSPEED = 2.;
 	const DRIFT = 0.25;        // its speed, per unit of (outflow / (64 x depth)): the raft's
+	const DECK_OFF = -40;      // the deck actor's place along x from the float's middle (AjarLighterDeck)
 	AjarBasin basin;
 	double floorAt;            // the floor under it
 	bool afloat;
@@ -232,7 +233,7 @@ class AjarLighter : Actor
 	void Place(bool moving = false)
 	{
 		if (!parts[0]) return;
-		parts[0].SetOrigin(pos + (0, 0, height), moving);
+		parts[0].SetOrigin(pos + (DECK_OFF, 0, height), moving);    // (its picture's grab is its bottom edge: AjarLighterDeck)
 		for (int i = 1; i < 5; i++)
 		{
 			double a = 90 * (i - 1);
@@ -278,11 +279,22 @@ class AjarLighter : Actor
 	}
 }
 
+// The deck is +BRIGHT and its picture's grab is its bottom edge (tools/gfx_water.py), both for one reason (Vadim's
+// shot of 2026-12-02: the deck one flat tar colour). The float stands in a sector with a 3D floor (the water), and
+// GZDoom on the GLES backend (the one this game runs on; no clip planes there) cuts every sprite in such a sector
+// into pieces by the sector's light planes (hw_sprites.cpp, SplitSprite) and draws what is left over as well: a
+// piece of no height, its picture's last row only. For a standing sprite that is nothing; a flat sprite is drawn
+// whole whatever its piece's height, so the left-over lay on the deck as a second deck in the gunwale's tar, and
+// which of the two showed turned with what else was in view (the sorted list draws without depth writes). A bright
+// sprite is not cut (no left-over). And a flat sprite whose picture's height, counted up and down from its grab,
+// has a water surface inside it is cut there by its v (hw_drawlist.cpp, SortSpriteIntoPlane): the picture
+// stretched. With the grab at the bottom edge that height is all over the deck. The price: the deck does not take
+// the sector's light (the dock is open to the sky at 220, the sides beside it nearly as bright).
 class AjarLighterDeck : Actor
 {
 	Default
 	{
-		+NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTELEPORT +FLATSPRITE
+		+NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTELEPORT +FLATSPRITE +BRIGHT
 		Radius 1;
 		Height 1;
 		RenderStyle "Normal";
