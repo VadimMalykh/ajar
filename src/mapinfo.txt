@@ -74,6 +74,7 @@ DoomEdNums
 	20263 = AjarCreditWay             // ... a way on, open to a go with no debt once the debts are paid
 	20264 = AjarThenSeized            // then.zs: a cause's lever NOW, seized with rust, drawn as the past left it (MAP34)
 	20290 = AjarFoundDoor             // the found door lab (found.zs): a door found hanging NOW, the way THEN to the way on's lever
+	20291 = AjarStanding              // the after lab (after.zs): a standing doorway, open while the clocked door hangs in a frame
 	20230 = AjarLeakRegion            // the leak lab (leak.zs): a region of the leak NOW (a long cause: taken or not)
 	20231 = AjarLeakLimbo             // ... where a tenant waits while its region is untaken
 	20232 = AjarLeakHeld              // ... a fire door held open THEN says why (MAP25's D9)
@@ -766,6 +767,19 @@ map LEAK "Ajar: the leak"
 	music = "AJM_DEAD"
 	PrecacheTextures = "STARTAN3", "FLOOR4_8", "CEIL3_5", "BROWN1", "FLOOR5_1", "CEIL5_1", "GRAY1", "FLOOR0_1", "CEIL3_3", "DOOR3", "DOORRED", "FLAT20", "NUKAGE1", "NUKAGE2", "NUKAGE3"
 	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "LeakTest"
+}
+
+// The after lab (tools/map_after.py, src/zscript/after.zs, aftertest.zs): MAP=AFTER ./run.sh. NOW, THEN and AFTER (a
+// time later than NOW, Doom's), the standing doorway NOW to AFTER, fire doors with a leaf at each time, for MAP25's
+// second half. AFTER wears Doom's textures (the IWAD's, by name).
+map AFTER "Ajar: the after lab"
+{
+	next = "AFTER"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "AfterTest"
 }
 
 // The left-handed room lab (tools/map_lefthand.py, src/zscript/lefthand.zs): MAP=LEFT ./run.sh

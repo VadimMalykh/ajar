@@ -1255,6 +1255,7 @@ class AjarHandler : EventHandler
 		}
 		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine's NOW end, a far side: nothing, nothing said (ledger25.zs)
 		if (AjarFoundDoor.Refuses(self, f, user)) return;  // the found door hung THEN stays for the go (found.zs, R6)
+		if (AjarStanding.Refuses(f)) return;               // a standing doorway, shut: nothing, nothing said (after.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		Actor line = ChainRoom();
@@ -1375,7 +1376,7 @@ class AjarHandler : EventHandler
 		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
-			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34"))
+			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1412,6 +1413,7 @@ class AjarHandler : EventHandler
 			Link(d.args[0], 0, d.BackTex());
 			Link(ThenFar(d), 0, d.BackTex());      // its far side's copy THEN, on a map with two times (then.zs)
 			Link(FarCopy(d, AjarThen.T_BEFORE), 0, d.BackTex());     // ... and BEFORE, on a map with three
+			Link(FarCopy(d, AjarThen.T_AFTER), 0, d.BackTex());      // ... and AFTER, on a map with AFTER (the after lab)
 			f = null;
 			if (d.args[2]) f = FindFrame(d.args[2]);
 			if (f && d.args[3]) d.nailer = d;
@@ -1651,6 +1653,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP24") return;     // and MAP24 (map24.zs, LeftHangingTest)
 		if (level.mapname ~== "LEAK") return;      // and the leak lab (leaktest.zs)
 		if (level.mapname ~== "MAP25") return;     // and MAP25 (map25.zs, OpenDoorTest)
+		if (level.mapname ~== "AFTER") return;     // and the after lab (aftertest.zs)
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)

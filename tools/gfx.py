@@ -922,6 +922,14 @@ def empty_frame():
     return fr
 
 
+def standing_shut():
+    """A standing doorway shut (AJSTAND; the after lab, src/zscript/after.zs): a dark blank face, no hinges."""
+    fr = Img(64, 96, (30, 28, 32))
+    fr.noise(4, 23)
+    fr.frame(0, 0, 64, 96, (18, 16, 20), 2)
+    return fr
+
+
 def make_all():
     """Returns {path inside pk3: png bytes}."""
     out = {}
@@ -1162,6 +1170,7 @@ def make_all():
     out["flats/AJTRIMF.png"] = trim.png()
 
     out["textures/AJFRAME.png"] = empty_frame().png()
+    out["textures/AJSTAND.png"] = standing_shut().png()
 
     ex = Img(64, 160, (40, 44, 40))          # as tall as the exit room wall
     ex.frame(0, 0, 64, 160, (20, 22, 20), 3)
