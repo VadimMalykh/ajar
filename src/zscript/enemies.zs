@@ -653,7 +653,8 @@ class AjarThiefReturn : Actor
 // it is inside it cannot be seen or hurt. It comes out of an empty frame that
 // has a view of you (the frame glows and knocks first), goes for you, and
 // after a while or when hurt walks back into the nearest empty frame.
-// A frame with a door in it is shut to the lodger: hang a door to plug it.
+// A frame with a door in it is shut to the lodger: hang a door to plug it. So is
+// a frame with water standing in it (MAP20: Flooded).
 //
 // Look (user, 2026-11-15, design/lodger-board.html): the shadow of a revenant.
 // It is drawn with the revenant's own sprites as one flat near-black shape
@@ -682,6 +683,21 @@ class AjarLodger : AjarWorker
 		if (!(args[1] || args[2] || args[3] || args[4])) return true;
 		int id = f.args[0];
 		return id == args[1] || id == args[2] || id == args[3] || id == args[4];
+	}
+	// Water standing in a frame shuts it as a door in it does (MAP20, PLAN.md, "MAP20 "High Water": the second
+	// version, as decided", 2): its basin 16 or more over its sill (water.zs, AjarWaterHandler.Standing). It does not
+	// knock there or come out there, and it is no way back in. On a map with no water, or no basin at the frame, never.
+	static bool Flooded(AjarFrame f)
+	{
+		let wh = AjarWaterHandler.Get();
+		return wh && wh.Standing(f);
+	}
+	int waterSkips;            // (the tests) frames it would have chosen to knock at but for the water
+	int waterShuts;            // (the tests) times water shut it out of a frame it would otherwise have used
+	void ShutByWater()
+	{
+		waterShuts++;
+		if (Handler()) Handler().LodgerShutByWater();
 	}
 
 	Default
@@ -817,7 +833,9 @@ class AjarLodger : AjarWorker
 			double d = (at - p.pos.xy).Length();
 			if (d < 96 || d > 1024) continue;
 			spot.SetOrigin((at, f.pos.z), false);
-			if (p.CheckSight(spot)) holes.Push(f);
+			if (!p.CheckSight(spot)) continue;
+			if (Flooded(f)) { waterSkips++; continue; }   // (nothing to see: no line said)
+			holes.Push(f);
 		}
 		if (!holes.Size()) { wait = 35; return; }
 		hole = holes[random[AjarLodger](0, holes.Size() - 1)];
@@ -836,7 +854,8 @@ class AjarLodger : AjarWorker
 	void A_LodgerEmerge()
 	{
 		A_RemoveLight('knock');
-		// plugged while it was knocking, or somebody is standing in the way
+		// plugged while it was knocking, or flooded, or somebody is standing in the way
+		if (hole && !hole.door && Flooded(hole)) { ShutByWater(); GoInside(70); return; }
 		if (!hole || hole.door || !TestMobjLocation()) { GoInside(70); return; }
 		inside = false;
 		alpha = 0.05;                            // Tick thickens it as it steps out
@@ -850,18 +869,22 @@ class AjarLodger : AjarWorker
 		SetStateLabel("Prowl");
 	}
 
-	// the nearest empty frame it can walk to
+	// the nearest empty frame it can walk to (with no water standing in it: the nearest one but for the water, if
+	// there is one, is said once)
 	AjarFrame WayBack()
 	{
-		AjarFrame best;
-		double bestDist = 1e9;
+		AjarFrame best, wet;
+		double bestDist = 1e9, wetDist = 1e9;
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next()))
 		{
 			double d = Distance2D(f);
-			if (!f.door && Lets(f) && d < bestDist && CanReach(FrontOf(f))) { best = f; bestDist = d; }
+			if (f.door || !Lets(f) || (d >= bestDist && d >= wetDist) || !CanReach(FrontOf(f))) continue;
+			if (Flooded(f)) { if (d < wetDist) { wet = f; wetDist = d; } }
+			else if (d < bestDist) { best = f; bestDist = d; }
 		}
+		if (wet && wetDist < bestDist) ShutByWater();
 		if (best) CanReach(FrontOf(best));       // leaves the marker there
 		return best;
 	}
@@ -874,7 +897,7 @@ class AjarLodger : AjarWorker
 		{
 			hole = WayBack();
 			if (hole) { steps = 0; SetStateLabel("Back"); return; }
-			// every frame in reach is plugged: it is shut out, and stays out
+			// every frame in reach is plugged (or flooded): it is shut out, and stays out
 			steps = OUT_STEPS - 10;
 			hurtAt = -1000;
 		}
@@ -884,7 +907,9 @@ class AjarLodger : AjarWorker
 
 	void A_LodgerBack()
 	{
-		if (!hole || hole.door || ++steps > PATIENCE)
+		bool wet = hole && !hole.door && Flooded(hole);
+		if (wet) ShutByWater();
+		if (!hole || hole.door || wet || ++steps > PATIENCE)
 		{
 			steps = 0;
 			hurtAt = health - 20;
@@ -904,7 +929,9 @@ class AjarLodger : AjarWorker
 	// at the frame: fade into it
 	void A_LodgerSink()
 	{
-		if (!hole || hole.door) { sinking = false; SetStateLabel("Prowl"); return; }   // plugged at the last moment
+		bool wet = hole && !hole.door && Flooded(hole);
+		if (wet) ShutByWater();
+		if (!hole || hole.door || wet) { sinking = false; SetStateLabel("Prowl"); return; }   // plugged (or flooded) at the last moment
 		alpha -= 0.15;
 		if (alpha > 0.05) return;
 		GoInside(random[AjarLodger](60, 130));

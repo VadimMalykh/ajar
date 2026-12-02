@@ -77,6 +77,16 @@ For a level (MAP20, tools/map_highwater.py):
     water_ambush(m, over, tag, height, kind, *spots, ...)
         ajarmap.ambush's monsters, brought by water: they come when basin
         `tag` first stands at or over (`over`) or at or under `height`
+    lighter(m, x, y, lo, hi, axis=0, tid=0)
+        a float (MAP20's coal dock, 2026-12-02; AjarLighter): a coal lighter
+        80 square and 44 high, solid, stood on, drawing 8 (afloat its deck is
+        36 over the water, aground 44 over the floor). Afloat it is carried
+        along its axis (0 x, 1 y) towards the door the most water leaves its
+        basin by, at most 2 a tic (the lab's raft's rule), its middle kept
+        between lo and hi: it never comes to a door. Anyone solid in its way
+        stops it; whoever stands on it goes with it. It moves its basin's
+        surface along with the stream, and its basin has no buoy. Drawn by a
+        flat sprite (its deck) and four wall sprites (its sides)
 """
 BASIN_T, WEIR_T, RAFT_T = 20140, 20141, 20142      # AjarBasin, AjarWeir, AjarRaft (src/zscript/water.zs)
 NORMAL, RESERVOIR, OUTFALL, FOLLOW = 0, 1, 2, 3
@@ -166,7 +176,14 @@ def float_gate(m, x, y, basin_tag, mark, gate, seconds=2):
     m.thing(x, y, FLOAT_T, args=(basin_tag, mark, gate, seconds))
 
 
-BOLT_T, GATE_T = 20146, 20147           # AjarSluiceBolt, AjarSluiceGate (water.zs)
+BOLT_T, GATE_T, LIGHTER_T = 20146, 20147, 20148     # AjarSluiceBolt, AjarSluiceGate, AjarLighter (water.zs)
+
+
+def lighter(m, x, y, lo, hi, *, axis=0, tid=0):
+    """MAP20's float (2026-12-02): a coal lighter 80 square, 44 high, drawing 8, standing on the floor at x, y (its
+    middle). Afloat it is carried along its axis (0: x, 1: y) towards the door the most water leaves its basin by,
+    its middle kept between lo and hi along that axis (put them where its side stops short of the end walls)."""
+    m.thing(x, y, LIGHTER_T, id=tid, args=(lo, hi, axis))
 
 
 def bolt(m, a, b, shutter, tid, at, tex, line_id, lamp=0, gate=0):

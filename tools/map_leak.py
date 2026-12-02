@@ -29,8 +29,9 @@ always Doom's). From the west end the whole length is in one view.
 Each fire door THEN is a long cause (shut, open), worked by USE at the door and
 by a target on the wall (F1's across from frame 101). At the start F1 is shut,
 F2 to F7 open: S1 is Post Box, the rest Doom's. Tenants: Doom's commonest, a
-few in each stretch, more towards the source. The checks are
-src/zscript/leaktest.zs (MODE=1..8 tools/smoke.sh).
+few in each stretch, more towards the source; and one stranger in the source room,
+no region's tenant. The checks are src/zscript/leaktest.zs (MODE=1..9
+tools/smoke.sh).
 """
 import ajarmap
 import ajarthen
@@ -162,6 +163,10 @@ t.now.thing(2300, 0, 2012, id=DOOMS)                                       # a m
 for x, y, kind in ((2800, 160, 3001), (2800, -160, 3001), (3000, 160, 3002), (3000, -160, 3002), (3080, 0, 9),
                    (2900, 0, 3001)):
     t.now.thing(x, y, kind, angle=180, id=DOOMS, skill=1)
+# a stranger: a monster NOW that is no region's tenant (no tid DOOMS; as MAP25's Entryway's in the classic join). The
+# leak knows its start spot all the same, and sends it home there as a tenant (leaktest.zs MODE=9; PLAN.md, "MAP25: a
+# door shut THEN keeps Doom out NOW")
+t.now.thing(3100, -200, 3004, angle=180, skill=1)
 
 # --- the regions, and limbo -----------------------------------------------------------------------
 for n, (x, y) in {S1: (160, 0), S2: (784, 0), S3: (1312, -96), S4: (1840, -96), S5: (2368, 0),
