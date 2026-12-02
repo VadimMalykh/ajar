@@ -141,6 +141,10 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the Circle's fight, new in the third version, included).
+- **B: the lion's cage in the room behind the hub's E door.** The room does nothing but hold its tenants; id's
+  lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
+  now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
+  behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -33361,3 +33365,85 @@ Frame 108 is in it (the model stayed well under the two million states).
 44, 48); the porch is 8 over the ring (a step down out of the doorway); the island's revenants and, on 4-5, the arch-vile
 see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
 blue door; the hell knights before the blue door are not seen from the porch.
+
+## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice, nothing built)
+
+**Vadim** (2026-12-02, playing the third version, with a shot of the room behind the hub's E door): "what about this
+room? Anything it can do?" Offered by the session (Claude on Fable): 1 the lion's cage, 2 only a reward, 3 the face
+taken away, 4 as it is. **Vadim: "Yes, let's go with option 1, but not now. Add it to "owed" plan."** So it is in
+"Owed" (MAP26, B) and waits for his word; what follows is the outline to build from, not yet read by Vadim beyond the
+option's two sentences.
+
+**What the room is.** Tricks and Traps' sector 18 (x 2256..2560, y 2368..2688 own = level; FLAT18 under FLOOR4_8,
+BRONZE2, 128 high, light 144), behind the E door (37; line 66). In id's map it is the teleporter room: the METAL4
+block in its east side (x 2432..2560, y 2432..2624) is a cabin. Its west face's middle (line 243, x 2432, y
+2496..2560, upper SW2LION) is the door 20 (64 by 64, tag 1), opened by a shot (special 46, GR Door_Open); behind it
+16 (64 by 64, id's arrival point, thing 46, at (2528, 2528); line 249 between 20 and 16 a teleporter, tag 14); at the
+block's two ends the pads 17 and 19 (GATE2, light 224, behind MIDBARS1 from 16; entered from the room over lines 248
+and 242, WR teleporters to tags 15 and 16: id's sectors 5 and 124, cut in MAP26). id's candle (thing 121, at (2400,
+2528)) stands before the lion. MAP26 keeps 18 alone: `tools/map_anydoor.py` `hub()` makes lines 242, 243 and 248
+walls, so the lion is a picture; the room holds `E_TENANTS` (4 / 6 / 8 on skills 1-2 / 3 / 4-5) and nothing else.
+
+**The outline (option 1).**
+- 20 and 16 are kept (`H_KEEP`); line 243 is id's again (the lion opens to a shot, and stays open). 17 and 19 stay
+  cut (their lines walls, as now): the pads led out of what MAP26 keeps. Line 249's teleporter off.
+- In 16, behind the lion: **an arch-vile** (asleep, facing west; skills 4-5 as skill 3 unless the play says
+  otherwise; skills 1-2: to be settled when it is built, a revenant or the arch-vile all the same), and behind it,
+  against the east wall, **a BFG9000** (the level has none; cells: 660 on skill 3 by the budget).
+  16 is 64 by 64: an arch-vile (radius 20) and the BFG fit; whether it walks out through 20 (64 wide) is to be
+  measured.
+- **What it is for:** a temptation at the hub, where the dead lie (E's tenants, the launcher hall's demons, both
+  waves, what came through doors). Shot early it raises a few imps; shot late, barons. The doors answer it: RED in
+  a gate leads it to the crusher's box, YELLOW opens the cyberdemon on it. Nobody has to shoot the lion: harder only
+  for whoever does, and the BFG pays for harder fights (the tuning, "Owed" A).
+- **To be looked at when it is built:** the arch-vile raising what the tests and the level count (the waves by tid,
+  the horde; a mancubus or an arachnotron raised after 666 / 667: it gets to D only through a door's far side, which
+  no door has in the hub, but `map26.zs` should hold if one is raised); the leash (it does not pass a key gate, as
+  any monster); the budget printed again (the arch-vile unpaid or paid: say which); `puzzle26.py` unchanged (no key,
+  no door, no frame); tests: MODE 8 a shot opens the cabin, the arch-vile out, the BFG taken; a view in MODE 9;
+  mapcheck, thingcheck, itemcheck.
+- Put aside, with the reasons given to Vadim: the pads as a way back from the arena (the doors' own job: a door hung
+  in one of D's frames is that short cut); the hub's waves arriving out of the cabin (both come while the player is
+  away, in C and in K: he would not see it).
+
+## MAP20: the float's deck drawn in one colour (mended 2026-12-02)
+
+Vadim (2026-12-02, playing MAP20, a screenshot from the quay west of the float): "Also this graphics may have
+issue". In it the float's deck is one flat colour (every pixel of it (48, 43, 40): the gunwale's tar as his screen
+shows it), where its picture (`AJLD A0`, `tools/gfx_water.py`) is a plank deck with a hatch and two bollards. The
+sides were right. Task `map20-float-deck`, Claude on Fable.
+
+**The cause** (read in GZDoom 4.12.2's source, `hw_sprites.cpp` and `hw_drawlist.cpp`; not seen on the headless
+renderer, see below). The game runs on GZDoom's GLES backend, which has no clip planes (`RFL_NO_CLIP_PLANES`, set
+for every GLES mode). There a sprite in a sector with a 3D floor (the float stands in the cut: the water) is cut
+into pieces by the sector's light planes (`HWSprite::SplitSprite`), each piece a copy with its part of the
+picture, and what is left of the sprite after the last cut is drawn as well: a piece of no height whose picture is
+its last row only. For a standing sprite that is nothing. A flat sprite (`+FLATSPRITE`) is drawn whole whatever
+its piece's height (its corners come from x, y and one z), so the left-over lay on the deck as a second deck, all
+of it the picture's last row: the gunwale's tar. The two are drawn in the sorted list without depth writes, the
+later one over the earlier, and their order turns with every see-through wall or surface they are sorted against
+(`SortNode::AddToLeft`/`AddToRight` put a node in front): so the same deck showed its planks in every headless
+shot (also from Vadim's place, dry and with 6 of water in the cut: views 63 and 64, new) and the tar in his game.
+A second fault of the same kind, smaller: a flat sprite whose picture's height, counted up and down from its
+grab, has a see-through surface inside it is cut there by its v (`SortSpriteIntoPlane`'s fallback, "only really
+works for non-y-billboarded sprites"); with the grab in the picture's middle the water stood 4 inside it whenever
+the float was afloat, and the deck was drawn stretched by 4 in 80, one gunwale lost.
+
+**The mend.**
+- `src/zscript/water.zs`: `AjarLighterDeck` is `+BRIGHT`: a bright sprite is not cut by the light planes, so there
+  is no left-over. `AjarLighter.Place` puts the deck actor 40 west of the float's middle (`DECK_OFF`).
+- `tools/gfx_water.py`: the deck's grab is its bottom edge, `(40, 80)`, not its middle: the picture's 80 of
+  "height" are then all over the deck, where no water comes. With the actor 40 off, the deck lies where it lay
+  (views 56 to 60, 63, 64: on the float, planks, hatch and bollards, dry, with 6 of water and afloat).
+- The price: the deck does not take the sector's light. The dock is open to the sky at 220 and the sides beside
+  it are nearly as bright; in the shots the deck is a little lighter than before.
+- `src/zscript/map20.zs`, MODE=4: views 63 (the deck from the quay west of it, close and from above, Q dry: as
+  Vadim stood) and 64 (the same with Q at -26); the automap's shot is 65. `tools/smoke_MAP20_4.cfg` shoots two more.
+
+**Not proved.** The tar deck could not be made to show headless (llvmpipe, the same GLES backend), so the proof is
+the engine's source and that the deck still lies right; whether it is gone in Vadim's game is for him to see.
+
+**The same trap elsewhere, not mended.** Every `+FLATSPRITE` that is not bright and stands in a sector with a 3D
+floor has the left-over: the lab's raft (`water.zs`, itself a flat sprite; in the WATER lab), and any plate
+(`plate.zs`), MAP21's and the Paradox lab's flat sprites if one is ever put in a water sector. `works.zs`'s is
+bright already. To be looked at when one of them is seen in one colour.

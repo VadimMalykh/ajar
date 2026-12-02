@@ -294,7 +294,11 @@ def lighter_side(end=False):
 
 
 def make(out):
-    out["sprites/AJLDA0.png"] = lighter_deck().png(grab=(40, 40))
+    # The deck's grab is its bottom edge, not its middle (2026-12-02): a flat sprite's picture height counts as
+    # height over its grab for the renderer (GZDoom 4.12 on GLES cuts a sprite at a water surface inside that
+    # height by its v, which for a flat picture is a stretch). With the grab at the bottom the 80 are over the
+    # deck, where no water comes; AjarLighter.Place puts the deck actor 40 off the float's middle to make up for it.
+    out["sprites/AJLDA0.png"] = lighter_deck().png(grab=(40, 80))
     out["sprites/AJLSA0.png"] = lighter_side().png(grab=(40, 44))
     out["sprites/AJLSB0.png"] = lighter_side(end=True).png(grab=(40, 44))
     out["textures/AJGAUGE.png"] = gauge().png()
