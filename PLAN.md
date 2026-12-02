@@ -33139,7 +33139,8 @@ TIMEOUT=300). The harness has run keys (`map25.zs`: RUNKEY, SIDEKEY, and `Keys`'
   `zscript/map25.zs`, `zscript/theatre25.zs`; 58 of 59 maps byte for byte, MAP03 among them. The build's printed
   lines: the same but the theatre's (`theatre_check`'s counts, the new line, the measure line) and MAP25's sector
   and thing count; the budget and monster lines unchanged.
-- FULLBUILD
+- The full `./build.sh` in the worktree: `built /work/build/ajar.pk3`, then `built build/ajar-classic.pk3 from
+  /iwad/doom2.wad`; its MAP25 line 2242 sectors, 856 things.
 
 **Not done, not verified.** Not played by hand. The tour (MODE=5) not run (its `_5e.cfg` grown by the 17 views'
 shots, not run). The runs are scripted at the speeds the harness gives (forward 0x3200, strafe 0x2800), not with
