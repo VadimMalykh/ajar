@@ -49,8 +49,11 @@
 //  5  room 3: one body alone: over bridge 1, the lever, back over bridge 2 to
 //     island 2, and no further (bridge 3 is down; north of island 2 is trench 3).
 //  6  room 5 rushed: go 1 straight through both gates; go 2 holds C1's plate and
-//     runs for C2's: it is not there in time, and the universe ends at go 1's
-//     passage of C2.
+//     runs for C2's: it is not there in time, and go 1's passage of C2 stays owed
+//     (2026-12-02, "a moment nobody held stays owed": no end; the line names the
+//     moment, C2's mark stays lit and unheld while C1's is dimmed, the way on stays
+//     shut); go 2 goes back by the time door; in go 3 go 2's self holds C1's plate,
+//     the player is on C2's in time, and leaves by the way on.
 //  7  room 3 THEN: go 1 waits on bridge 1 THEN; go 2 throws the lever while it is
 //     there: the bridge THEN goes down under the earlier self, and the universe
 //     ends where that self is, THEN.
@@ -229,6 +232,10 @@ class Map34Test : EventHandler
 	{
 		return String.Format("The gate let you through at %s of this go, and nobody held it open.\nSomebody must: in a later go, at that moment, stand on its plate.", Moment(ot));
 	}
+	string UnheldLine(int ot)
+	{
+		return String.Format("At %s the gate let your earlier self through, and again nobody held it open.\nSomebody still must: in a later go, at that moment, stand on its plate.", Moment(ot));
+	}
 
 	bool Nailed(int a, int b)
 	{
@@ -273,6 +280,10 @@ class Map34Test : EventHandler
 
 	// the go bar's owed marks (table.zs): how many, and the e-th's first tic, end, colour
 	AjarTable Bar() { return th.Table(); }
+	// ... the mark of gate `tag` (the first; -1: none), and whether this go left it unheld (it stays lit), or it is dimmed
+	int MarkOf(int tag) { let b = Bar(); for (int e = 0; b && e < b.oTag.Size(); e++) if (b.oTag[e] == tag) return e; return -1; }
+	bool MarkUnheld(int e) { Bar(); return th.OwedUnheld(e); }
+	bool MarkDim(int e) { Bar(); return th.OwedDim(e); }
 
 	override void WorldUnloaded(WorldEvent e)
 	{
@@ -1553,7 +1564,10 @@ class Map34Test : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 6: room 5 rushed: one later self cannot pay both
+	// MODE 6: room 5 rushed: one later self cannot hold both; C2's moment stays owed, and two more goes pay it
+	int heldSeen;
+	double openLeast;
+	bool held1;
 	void Rushed(PlayerPawn mo, int t)
 	{
 		int r = Room(), g = GoNum(), o = th.ot, key = r * 10 + g;
@@ -1561,10 +1575,7 @@ class Map34Test : EventHandler
 		if (th.paradox)
 		{
 			if (t == pdxSeen + 5)
-				Check("oneSelfCannotPayBothWhenRushed", th.paradoxes == 1 && th.paradoxCopy == 1 && th.takes.Size() == 2 && pdxAt == th.PdoxOwedFirstOf(0, 612)
-					&& th.paradoxWhy == "Your earlier self came through the gate at this moment,\nand nobody held it open. This timeline cannot be."
-					&& paid1 && !Plate(612, mo) && mo.health <= 0,
-					String.Format("ot %d, C2 owed from %d, me at (%d,%d)", pdxAt, th.PdoxOwedFirstOf(0, 612), mo.pos.x, mo.pos.y));
+				Check("rushedNoParadox", false, String.Format("ot %d go %d why \"%s\"", pdxAt, th.takes.Size(), th.paradoxWhy));
 			if (t == pdxSeen + 6) Sum();
 			return;
 		}
@@ -1577,7 +1588,7 @@ class Map34Test : EventHandler
 		}
 		if (r == 5 && g == 2)
 		{
-			int f1 = th.PdoxOwedFirstOf(0, 611), l1 = th.PdoxOwedLastOf(0, 611), f2 = th.PdoxOwedFirstOf(0, 612);
+			int f1 = th.PdoxOwedFirstOf(0, 611), l1 = th.PdoxOwedLastOf(0, 611), f2 = th.PdoxOwedFirstOf(0, 612), l2 = th.PdoxOwedLastOf(0, 612);
 			AjarGhost e = Self(0);
 			if (o == 2) Check("rushedTooLittleTimeBetween", f1 > 0 && f2 > l1 && f2 - l1 < RUN_PLATES, String.Format("C1 owed to %d, C2 from %d", l1, f2));
 			if (o >= 3) Leg2(mo, 0, key, (2700, 3760));
@@ -1585,9 +1596,70 @@ class Map34Test : EventHandler
 			if (Leg(2, key)) { Check("rushedOnC1sPlateInTime", Plate(611, mo) && o < f1); paid1 = true; Next(); }
 			if (o >= f1 && o <= l1 && !Plate(611, mo)) paid1 = false;
 			if (Leg(3, key) && o > l1 && e && !g51.Holds(e)) Next();
-			if (Leg(4, key)) To(mo, (2744, 4880), RUN);
-			if (f2 > 0 && o == f2 + 5) { Check("oneSelfCannotPayBothWhenRushed", false, "no end"); Sum(); }
+			Leg2(mo, 4, key, (2744, 4880), RUN);
+			// C2's moment: nobody on its plate, the gate open for go 1's self all the same
+			if (o >= f2 && o <= l2 + 3 && e && g52.Holds(e))
+			{
+				if (!heldSeen || g52.Opened() < openLeast) openLeast = g52.Opened();
+				heldSeen++;
+			}
+			if (o >= f2 && o <= l2 && Plate(612, mo)) paid2 = true;
+			if (o == f2 + 1) Check("rushedC2sMomentSaid", Said() == UnheldLine(f2) && th.pdxUnheldSaid == 1 && !Plate(612, mo),
+				String.Format("said \"%s\"", Said()));
+			if (o == l2 + 3)
+			{
+				int i1 = MarkOf(611), i2 = MarkOf(612);
+				Check("rushedC2StaysOwed", !th.paradox && paid1 && !paid2 && heldSeen > 0 && openLeast > 0.5 && th.pdxUnTic.Size() == th.PdoxOwedCount(0, 612)
+					&& th.pdxUnheldSaid == 1, String.Format("C1 held %d, C2 held %d, self in C2 %d tics, C2 at least %.2f open, unheld %d of %d",
+					paid1, paid2, heldSeen, openLeast, th.pdxUnTic.Size(), th.PdoxOwedCount(0, 612)));
+				Check("rushedC2MarkLitUnheldC1sDimmed", i1 >= 0 && i2 >= 0 && MarkDim(i1) && !MarkUnheld(i1) && !MarkDim(i2) && MarkUnheld(i2),
+					String.Format("C1 mark %d dim %d unheld %d, C2 mark %d dim %d unheld %d", i1, MarkDim(i1), MarkUnheld(i1), i2, MarkDim(i2), MarkUnheld(i2)));
+				Check("rushedWayOnShutToGo2", !th.PdoxWayOpen(613) && w5.IsShut());
+			}
+			// back by the time door once C2's moment is past
+			if (Leg(5, key) && o > l2 + 5) Next();
+			Leg2(mo, 6, key, (2700, 3760));
+			if (Leg(7, key)) To(mo, (2860, 3760));
 		}
+		// --- go 3: go 2's self holds C1's plate, the player is on C2's in time; out by the way on
+		if (r == 5 && g == 3)
+		{
+			int f1 = th.PdoxOwedFirstOf(0, 611), l1 = th.PdoxOwedLastOf(0, 611), f2 = th.PdoxOwedFirstOf(0, 612), l2 = th.PdoxOwedLastOf(0, 612);
+			AjarGhost e1 = Self(0), e2 = Self(1);
+			if (o == 2)
+			{
+				Check("rushedAllKeptAtGo3", th.GhostsHere() == 2 && f1 > 0 && f2 > l1 && !th.logs[1].owed.Size() && !th.pdxUnTic.Size() && w5.IsShut());
+				held1 = true;
+				paid2 = false;
+			}
+			if (o >= 20) Leg2(mo, 0, key, (2700, 3760));
+			if (Leg(1, key) && To(mo, (2744, 4880)))
+			{
+				Check("go3OnC2sPlateInTime", Plate(612, mo) && o < f2, String.Format("ot %d, C2 owed from %d", o, f2));
+				paid2 = true;
+				Next();
+			}
+			if (o >= f1 && o <= l1 && !Plate(611, mo)) held1 = false;
+			if (o >= f1 && o <= l1 && e2 && (e2.pos.xy - (2744, 2640)).Length() > 40) held1 = false;      // (go 2's self on C1's plate, not the player)
+			if (o >= f2 && o <= l2 && !Plate(612, mo)) paid2 = false;
+			if (o == l2) Check("go3WayShutWhileOwed", !th.PdoxWayOpen(613));
+			if (Leg(2, key) && o > l2 && e1 && !g52.Holds(e1)) Next();
+			if (Leg(3, key) && Since() == 4)
+			{
+				Check("rushedTakesTwoMoreGoes", held1 && paid2 && th.PdoxWayOpen(613) && !th.paradox && !th.pdxUnTic.Size() && !th.logs[2].owed.Size()
+					&& th.pdxUnheldSaid == 1, String.Format("C1 held by go 2's self %d, C2 by me %d, unheld %d", held1, paid2, th.pdxUnTic.Size()));
+				Next();
+			}
+			Leg2(mo, 4, key, (2624, 4930));
+			if (Leg(5, key)) To(mo, (2624, 5160));
+		}
+		if (r == 0 && stage == 0 && mo.pos.y > 4992)
+		{
+			stage = 2;
+			Check("rushedRoom5LeftByTheWayOn", th.won.Find(5) < th.won.Size() && !th.goes && !th.paradox);
+			Sum();
+		}
+		if (stage == 2) mo.vel.xy = (0, 0);
 	}
 
 	// ======================================================================================
