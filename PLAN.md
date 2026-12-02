@@ -32680,3 +32680,74 @@ inside MAP26. **Vadim** (2026-12-02): "Yes, let's do secret exit in map27".
 So: MAP26 has no secret way out and owes none ("Owed", MAP26). MAP27's outline, when it is made, holds the secret
 way out to MAP34 (the found door, as the FOUND lab and MAP34's room 6 have it); until MAP27 is built MAP34 is
 reached by `MAP=MAP34 ./run.sh` only ("Owed", MAP34, A). Nothing is built or designed by this section.
+
+## MAP26 "Any Door Will Do": the third version, as decided (2026-12-02, Claude on Fable; to be built)
+
+**Vadim** (2026-12-02, after playing the second version in the Seamless look): "Played map26, looks good. Yes fight
+might be harder. Also is this final solution for exit, or we change it to our usual way-out later? Also in a room
+with pinkies, second switch is not working [...] What is it?" Asked back (three questions), Vadim chose: the exit
+"Full usual night room"; the fights "Not sure yet, let me try couple more times"; the dead switch "Give it a
+reward". And: "Also could we add some other "outside" area from some map which has it? Maybe Circle of Death?"
+What follows is the session's (Claude on Fable) design from those answers; Vadim has not read it yet.
+
+1. **The switch that did nothing.** It is id's second switch in the demons' closet of the rocket launcher's hall
+   (Tricks and Traps' sector 21: one switch opens NE again, tag 12; the other, tag 13, opened the hall's north door,
+   sector 118, to the rest of id's map, which MAP26 cuts away). Now: 118 (id's door) and the stub behind it (119,
+   and 120 if it gives a closet about 128 square) are kept as a closet, shut beyond; the switch opens it as id's
+   does. In it: a soulsphere and a cell pack. No message is shown by the game for a switch that fails (the words
+   Vadim remembers are not in the game's text; the switch was simply dead).
+
+2. **Circle of Death** (Doom II's MAP11, a fifth piece, under the one sky; its own music in it): the circle only.
+   Kept: the ring (1) with its lift (50: id's two lift switches 49 and 51 in the nukage), the inner nukage (45) with
+   the island (46, where id has the red key), the strip that rises as its bridge (48, tag 4), the high ledge (47),
+   the outer nukage north and south (0, 38) with what stands in it (2 to 5, 91, 138), the stair up from the south
+   nukage (59 to 66), the east porch (93), id's blue door (37) and the room behind it (36). Everything else of
+   MAP11 is cut (walls where it was). Keys, and items that cannot be reached in what is kept, are taken out.
+   - **Where it is in the level:** between the pit and Dead Simple. The fixed doorway out of the pit (near end as
+     now, in the pit's south wall) has its far end in the porch's east wall; the player comes out on the ring's east
+     side and has to get half-way round it, north about or south about, to id's blue door on the west side (the
+     blue card is in hand by then: the SE gate asked for it), through it into room 36, and from there by a second
+     fixed doorway (in 36's west wall) into Dead Simple's block, where the first one ends now. So the order is
+     the pit, the Circle, the arena; the last fight is still the arena's.
+   - **The fight** (the name kept: fire from all round and from the middle). id's own tenants of the kept part as
+     id's skill flags have them (on skill 3 about 12: sergeants, zombiemen and two chaingunners on the ring, a
+     cacodemon, an imp on the high ledge). Ajar's: cacodemons over the nukage (2 / 4 / 6 on skills 1-2 / 3 / 4-5),
+     hell knights on the ring's west half before the blue door (0 / 3 / 4), and on the island, which the player
+     cannot reach, 1 / 2 / 2 revenants and on skills 4-5 an arch-vile with them. About 21 more on skill 3. No
+     mancubus and no arachnotron (Dead Simple's 666 and 667 count them over the whole level).
+   - **The island's bridge:** when everything on the island is dead, the strip (tag 4) rises to the ring's floor
+     (map26.zs), and the island's prize can be fetched: a blue armour, and id's two cell packs from the high ledge
+     put there (Dead Simple already has a megasphere, the closet of 1. a soulsphere).
+   - **Out of the nukage:** as id made it (the lift 50 from the inner and the outer nukage, the stair 59 to 66 from
+     the south). mapcheck's PIT notes must show no pit without a way out.
+   - **A frame of Ajar's, 108,** in room 36 (a wall of it with void behind), so that a door can be brought to the
+     Circle's end: a way back to the hub's side for whoever has to fetch BLUE, and a far place for the fight. If the
+     model grows past what the build can run (about two million states, or 45 minutes), the frame is left out and
+     that is reported.
+
+3. **The usual night room** (`ajarmap.way_home`, as MAP24 and MAP25 have it: the stars, the candelabra, BLUE's far
+   side at one end and the brass frame, BLUE's alone, at the other; "The BLUE door opens onto the room it hangs in.
+   That is the way out."). BLUE's room goes: its far side is the night room's, its supplies stand there. The brass
+   frame leaves the arena's stair: at the stair's top, in its place, a third fixed doorway, whose far end is in a
+   small vestibule of Ajar's (Dead Simple's walls) south of the night room; between the vestibule and the night
+   room a door with no handle on either side (no special), which map26.zs opens for good when the stair has risen
+   (667: the arachnotrons dead). So: BLUE hung in a gate early is a look at the way out and a visit to its supplies,
+   and no way into the arena; the end is BLUE carried up the risen stair, through the doorway and the opened door,
+   and hung in the brass frame.
+
+4. **The fights' tuning waits** for Vadim ("let me try couple more times"). Only the Circle adds to them. The
+   budget is printed again; nothing of id's supplies is taken out.
+
+**Size:** about 273 on skill 3 (252 and the Circle's 21). **The model** (tools/puzzle26.py): the Circle (the ring,
+room 36 with frame 108) between the pit and the arena, the night room as BLUE's far side, its door after 667; lines
+to print, each True: finished from every state; no arena and no Circle without the blue card; the night room's
+door only after 667; no way from the night room into the arena before 667; the end only with BLUE in the brass
+frame and 667; the second version's other lines as they are. **Tests:** MODE 1 the way through by the new route,
+with BLUE hung early and the night room's door found shut; MODE 2 the gates with BLUE's new far side; MODE 6 the
+Circle's music; MODE 8 the closet's switch, the Circle's lift and stair out of the nukage, the island's bridge;
+MODE 9 and 10 views of what is new; mapcheck, thingcheck, itemcheck. **The look:** Seamless holds: the vestibule
+wears Dead Simple's walls; the night room is the usual one in every look; `tools/look26.py` loses the group `blue`
+(BLUE's room is gone) or keeps it for the vestibule, whichever is less code.
+
+**Not in this version:** the fights' tuning (Vadim's play). MAP26 will still owe: played by hand and the fights
+tuned.
