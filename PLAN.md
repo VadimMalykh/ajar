@@ -31736,7 +31736,18 @@ the player before each pane 25, 48, 46, 166, 27 (before 24, 46, 45, 166, 27); al
 views (it is low in the copy's pit's south wall, out of the frame from the poolside): the numbers are those of
 before within the noise of a run, and no expected number changed.
 
-REGRESSION
+**Run again on the final build** (main merged in at 21902bd, the full `./build.sh`, every measure line as before and
+the new ones; all from one package): MAP20 MODE=1 (-nomonsters) 113 checks, 0 failed; MODE=3 31/0; MODE=4 the views
+(64 shots, its two checks passed); MODE=5 28/0; MODE=6 (-nomonsters) 61/0; MODE=8 (-nomonsters) 39/0; MODE=9
+(-nomonsters) 48/0; MODE=11 56/0; WATER MODE=1 10/0, MODE=8 4/0. No count changed: MODE=6's and MODE=9's secret
+checks now ask for 3 secrets (`twoSecrets` renamed `threeSecrets`). MODE=10 32 checks: 0 failed in the first full
+run, in three runs more on the final package, and 2 failed in one (`Q_knocksAt151`, `Q_theLineSaid`): the dock's
+lodger, woken by the player's pose on the quay, had already chosen 152 and was knocking there when BLUE was hung in
+it the next tic. A race in MODE=10 itself (it hangs BLUE after waking the lodger), not of the cell; not changed. In
+one earlier run of MODE=11 the three imps had killed each other and the tenant kept for the doorway was a hell
+knight that went back to the player (its `lastenemy`) and struck him: the test now clears that too (`Calm`), and
+three runs since passed. mapcheck 365 sectors (was 361), 430 things (was 416), 146 monsters, 2 secret sectors
+(the chunk's passage it does not see), 0 problems; itemcheck 0 problems; thingcheck the 3 SAME SPOTs of before.
 
 **Bends from the design.**
 - The cell is 192 wide, not 160 (its tenants did not fit clear of each other).
