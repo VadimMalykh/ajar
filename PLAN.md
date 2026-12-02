@@ -30845,8 +30845,8 @@ the way one faces; S's far face from P: in sight (printed). Order one's go 2 on 
   clocked doorway, hangs D in F THEN, into X THEN, throws the lever (NOW open at once, THEN moving, the line, the
   seized lever NOW turned), watches the gate open, comes out, USE at D THEN (it stays, R6's line), NOW: the old door
   rusted, through S while the self holds it, through W, by the way west, north and east, out. W stays shut while S
-  is held and the lever not thrown. **Go 2 from its start (out of the box at ot 4) to S: GO2T tics, at ot GO2O**;
-  GO2D tics after the self went through D. So the self must stay on P till at least about ot GO2O; it stays to 1000.
+  is held and the lever not thrown. **Go 2 from its start (out of the box at ot 4) to S: 544 tics (15.5 s), at ot 548**;
+  489 tics after the self went through D. So the self must stay on P till at least about ot 550; it stays to 1000.
 - MODE 4, order two (3 goes): go 1 takes D, hangs it THEN, through it to the lever and throws it, out by X THEN's time
   door; go 2: doors and lever put back, the self does all of it again for real at its tics, go 2 waits for the old
   door NOW and goes through it onto P, out; go 3 through S held by go 2's self and through W opened by go 1's self.
@@ -30859,7 +30859,14 @@ the way one faces; S's far face from P: in sight (printed). Order one's go 2 on 
 - MAP34 MODE 3 walks room 6 as the lab's order one, with the lever thrown twice more (W shut, then open again), then
   out through W by the new passage to the fight; its `r6...` checks are the lab's. MAP34 MODE 8 is the lab's MODE 5.
 
-**Results**: RESULTS
+**Results**: `./build.sh` exit 0, and every run below on that final package, with no `AJARTEST name=0` line and
+no VM abort in any log. `MAP=FOUND` MODE 3 **25** checks, 0 failed; MODE 4 **17**; MODE 5 **3**; MODE 6 **14**;
+MODE 7 **4**; MODE 8 **5**; MODE 1 eleven views. `MAP=MAP34` MODE 3 **92** (was 84; 25 of them room 6's `r6...` and
+`room6...`; out through W by the new passage, the fight, the level left), MODE 8 **4**. Regressions: `MAP=PDOX` MODE
+3 **27**, MODE 8 **12**; `MAP=MAP03` MODE 3 12 checks, 0 failed. The PDOX and LEAK TEXTMAPs are byte for byte the
+branch's start (md5 45267bba1c7b0795c1ff5c90f988f6d3 and d60add4c5e4e3f5b3de9c41b4b995509). Order two: go 1 hangs D
+THEN at ot 184 and throws the lever at its tic; go 2 through the old door at ot 228; go 3 at S at ot 337. In MAP34
+room 6's go 2 reaches S at ot 695 (go 1 on P from ot 116 to 1000).
 
 **What the shots show** (MAP=FOUND MODE=1, eleven views): 0, A NOW: D found in F, in its plain half, its glow on the
 wall. 1, after D is hung THEN: the old door in F, dull, a faint green haze. 2, A THEN: D hung in F, green and plain.
