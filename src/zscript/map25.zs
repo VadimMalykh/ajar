@@ -47,6 +47,8 @@ class OpenDoorTest : EventHandler
 {
 	const OFF = 6144;
 	const WALKKEY = 0x1900;
+	const RUNKEY = 0x3200;          // forward at a run, and a strafe at a run (MODE=9's scripted runs, theatre25.zs)
+	const SIDEKEY = 0x2800;
 	// regions (tools/puzzle25.py)
 	const HALL = 1; const RA = 2; const RB = 3; const RC = 4; const RD = 5; const RE = 6; const RF = 7; const RG = 8; const RH = 9;
 	const W1 = 10; const E1 = 11; const E2 = 12; const W3 = 13; const E3 = 14; const W4 = 15; const E4 = 16; const ST = 17; const NS = 18;
@@ -107,11 +109,11 @@ class OpenDoorTest : EventHandler
 	}
 	bool InThen(Actor mo) { return th.when.InThen(mo.pos.xy); }
 	string Where(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s region %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, InThen(mo) ? "THEN" : "NOW", RegionAt(mo)); }
-	int fwd;
+	int fwd, strafe;
 	uint btn;
 	Vector2 walkGoal;
 	bool walking;
-	void Keys(int f = 0, uint b = 0) { fwd = f; btn = b; }
+	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; strafe = s; }
 	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
@@ -123,8 +125,9 @@ class OpenDoorTest : EventHandler
 			if (d.Length() < 6) { walking = false; Keys(); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 		}
-		if (!(fwd || btn)) return;
+		if (!(fwd || btn || strafe)) return;
 		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.sidemove = strafe;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
 	}
@@ -999,6 +1002,24 @@ class OpenDoorTest : EventHandler
 		3840, 1400, 90, 0, 1,        // the foyer: the office's door standing open
 		3840, 1760, 90, 0, 1,        // the office room: portal B in its north wall
 		300, 1792, 0, 0, 1,          // the passage THEN: the machine hall's doors, standing open
+		// the cut rooms (2026-12-02, PLAN.md "MAP25: the theatre's cut rooms"): MAP03's front of house and backstage
+		3536, 1228, 180, 0, 1, // the foyer: the cloakroom's door, shut
+		3396, 1300, 210, 0, 1, // the cloakroom: its counter
+		3916, 1740, 135, 6, 1, // the office: its desk, the open door
+		4296, 1520, 0, 0, 1, // the foyer's east end: the bar's opening, the bar beyond
+		4516, 1600, 330, 0, 1, // the bar: its counter, its tables, its lamps
+		4480, 1440, 270, 0, 1, // the bar: the door at the foot of the circle's stairs
+		4480, 1330, 270, -12, 1, // up the circle's stairs from their foot
+		4456, 1050, 345, 8, 1, // the circle along its railing, the gap
+		4800, 930, 270, 30, 1, // from the circle's gap down into the stalls
+		4696, 1000, 300, 0, 1, // from the circle over the house: the stage, the bridge, the nook
+		4696, 300, 90, -14, 1, // the stalls' north wall: the circle over it
+		5596, 560, 60, 0, 1, // the stage: the backstage corridor's opening by the north leg
+		5296, 1024, 0, 0, 1, // the backstage corridor: the dressing rooms' doors
+		6236, 1024, 0, 0, 1, // the green room
+		5568, -40, 270, 0, 1, // the flies: GREEN's far side, a dead recess
+		4672, -40, 270, 0, 1, // the bridge: the nook
+		5568, 400, 270, -30, 1, // from the stage up at the flies
 		// last, mask THEATRE_HUNG: YELLOW hung in the booth's frame (it stays), the key taken
 		3576, 470, 180, 0, 2048,     // the booth from inside: YELLOW hung
 		3872, 560, 90, 0, 2048,      // the gods: YELLOW's far side open
@@ -1006,7 +1027,7 @@ class OpenDoorTest : EventHandler
 	};
 	const THEN_SHUT = 1024;
 	const THEATRE_HUNG = 2048;
-	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-214; MODE=11 shows from there)
+	const THEATRE_V = 70;            // the first of the theatre's places (its views 188-231; MODE=11 shows from there)
 	static const int FIRES[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 83, 84, 85, 86, 87, 88 };
 	static const string stateNames[] = { "THEN", "NOW untaken", "NOW taken", "NOW the far side taken", "THEN shut", "THEN YELLOW hung" };
 	AjarTourCam25 tourCam;
