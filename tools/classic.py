@@ -1034,6 +1034,25 @@ def entryway_open(wadf, xl, n=1):
     return p
 
 
+# MAP25's second half (PLAN.md, "MAP25: the second half in after (built 2026-12-03)"): Entryway a second time, AFTER,
+# where the time AFTER has it (NOW + (AFTER_DX, 0): ajarthen, the after lab), the same piece sewn the same way to the
+# AFTER copies of the throat and the neck (open AFTER: no leaf), its ledge the same lift. Piece number 2: its tags and
+# line ids 20000 + id's (1's would be NOW's), its sectors user_piece 2 (classic.zs: the music of its map, MAP01's).
+AFTER_DX = -6144
+
+
+def entryway_after(wadf, xl, n=2):
+    import map_piece
+    sh = lambda p: (p[0] + AFTER_DX, p[1])
+    p = Piece(wadf, xl, "MAP01", n, E_DX + AFTER_DX, E_DY)
+    p.move_thing(5, *map_piece.IMP, angle=0)
+    p.trim(sectors=PIECE_KEEP)
+    p.seam(1, *(sh(q) for q in map_piece.SEAM[::-1]))
+    p.seam(302, *(sh(q) for q in SEAM25))
+    p.lift(**dict(LEDGE25, a=sh(LEDGE25["a"]), b=sh(LEDGE25["b"])))
+    return p
+
+
 # EIGHT, the eight doors lab (PLAN.md, "The eight doors lab"), for MAP26: Tricks and Traps' room of eight doors (MAP08,
 # its start room) with its doors, each of them a gate; The Crusher's crusher (MAP06); Underhalls' red key trap (MAP02),
 # one closet of imps behind it; and a room of Ajar's (the start, four colour doors leaning). Src: src/zscript/eight.zs.
@@ -1190,7 +1209,8 @@ def levels(wadf, xl, only=None):
         out["PIECE"] = ([entryway_room(wadf, xl)], map_piece.m)
     if want("MAP25"):
         import map_opendoor
-        out["MAP25"] = ([entryway_open(wadf, xl)], map_opendoor.build(classic=True).m)
+        assert map_opendoor.OFF == (-AFTER_DX, 0), "Entryway AFTER: NOW less the shift THEN (map_opendoor.OFF)"
+        out["MAP25"] = ([entryway_open(wadf, xl), entryway_after(wadf, xl)], map_opendoor.build(classic=True).m)
     if want("EIGHT"):
         out["EIGHT"] = eight(wadf, xl)
     if want("EIGHT4"):

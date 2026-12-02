@@ -315,8 +315,9 @@ extend class OpenDoorTest
 	const DOOR_Y = 1792;
 	// the desk's panel THEN: on the dais north of the desk, facing it (OFF + DESK_X, DESK_Y)
 	const DESK_X = 1152; const DESK_Y = 1604;
-	// the red skull's Doom door in the hall's east wall NOW (its mouth x 1664), the closet behind it, BLUE in it
-	const RED_X = 1664; const CLOSET_X = 1712; const BLUE_X = 1872;
+	// the hall's east doorway NOW into the post (its mouth x 1664; the red skull's Doom door until 2026-12-03, now in
+	// the machine's second mouth: half25.zs), the post behind it
+	const RED_X = 1664; const CLOSET_X = 1712;
 	// MAP21's security post east of the hall (x; NOW from CLOSET_X, the Doom door's 48 before it), its stretch's grille (y)
 	const POST_X0 = 1680; const POST_X1 = 1936; const GRILLE_Y = 2048;
 	// the shutter's middle (THEN: OFF + MX)
@@ -451,7 +452,11 @@ extend class OpenDoorTest
 			Check("lgStoresSupplies", CountIn("Soulsphere", 524, -84, 780, 220) == 1 && CountIn("BlueArmor", 524, -84, 780, 220) == 1
 				&& CountIn("AjarDoor", 524, -84, 780, 220) == 0, String.Format("soul spheres %d, blue armours %d, doors %d", CountIn("Soulsphere", 524, -84, 780, 220),
 				CountIn("BlueArmor", 524, -84, 780, 220), CountIn("AjarDoor", 524, -84, 780, 220)));
-			Check("lgBlueInTheCloset", !blue.frame && !blue.carried && blue.pos.x > CLOSET_X && blue.pos.x < 1968 && blue.pos.y > 1640 && blue.pos.y < 1944, String.Format("BLUE at (%.0f, %.0f)", blue.pos.x, blue.pos.y));
+			// BLUE AFTER in the hall (since 2026-12-03, the second half; it leaned in the post NOW before); the post NOW
+			// holds the supplies for AFTER (map_opendoor_after.POST_SUPPLIES)
+			Check("lgBlueInTheHallAfter", !blue.frame && !blue.carried && (blue.pos.xy - (-1552 + AX, -7348)).Length() < 8, String.Format("BLUE at (%.0f, %.0f)", blue.pos.x, blue.pos.y));
+			Check("lgPostSupplies", PostCount("Backpack") == 1 && PostCount("RocketBox") == 2 && PostCount("CellPack") == 2 && PostCount("BlueArmor") == 1 && PostCount("Soulsphere") == 1,
+				String.Format("backpacks %d, rocket boxes %d, cell packs %d, blue armours %d, soul spheres %d", PostCount("Backpack"), PostCount("RocketBox"), PostCount("CellPack"), PostCount("BlueArmor"), PostCount("Soulsphere")));
 			// NOW the passage is sealed off from Entryway (or its stand-in): north up the green corridor, a wall
 			Pose(mo, 352, 1600, 90);
 			WalkTo(352, 1760);
@@ -551,14 +556,19 @@ extend class OpenDoorTest
 		if (End(90)) { Check("lgNeckShutAgainFromEntryway", mo.pos.y < 1664 && NeckShut(), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(100)) { Check("lgNeckOpenAgain", lg.running && clocked.frame == F(170) && NeckOpen() && lg.neckMoves >= 3, NeckState()); MachineNow(mo); }
 		if (End(30)) { Keys(); Check("lgBackInTheHallNow", InHallNow(mo), Where(mo)); }
-		// the red skull's Doom door in the east wall: shut without the key, open with it; BLUE in the closet
-		if (At()) { Pose(mo, RED_X - 24, DOOR_Y, 0); PressUse(mo); }
-		if (End(40)) { Check("lgRedDoorLocked", CZ(RED_X + 40, DOOR_Y) <= MH_FLOOR + 1, String.Format("leaf %.0f", CZ(RED_X + 40, DOOR_Y))); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
-		if (End(50)) { Check("lgRedDoorOpens", CZ(RED_X + 40, DOOR_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(RED_X + 40, DOOR_Y))); WalkTo(BLUE_X - 40, DOOR_Y); }
-		if (End(90)) { Check("lgInTheCloset", mo.pos.x > CLOSET_X && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); blue.Used(mo); }
-		if (At()) Check("lgCarryingBlue", h.carried == blue, Said());
-		// NOW the post behind the red door is a ruin, with no way east: stone where the goods edge and the turnstile were
-		if (At()) { Pose(mo, 1880, 1728, 0); WalkTo(2100, 1728); }
+		// the red skull's Doom door in the machine's second mouth (since 2026-12-03; half25.zs): shut without the key,
+		// open with it; the passage, the standing doorway (the machine runs) into AFTER; BLUE in the hall AFTER (by
+		// script); back NOW through the doorway
+		if (At()) { Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); PressUse(mo); }
+		if (End(40)) { Check("lgRedDoorLocked", CZ(MOUTH_X, MOUTH_LEAF_Y) <= MH_FLOOR + 1, String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
+		if (End(50)) { Check("lgRedDoorOpens", CZ(MOUTH_X, MOUTH_LEAF_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); Keys(WALKKEY); }
+		if (End(60)) { Keys(); Check("lgThroughTheDoorwayAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo)); Pose(mo, -1552 + AX, -7300, 270); blue.Used(mo); }
+		if (At()) { Check("lgCarryingBlue", h.carried == blue, Said()); Pose(mo, MOUTH_X + AX, MOUTH_IN_Y, 270); Keys(WALKKEY); }
+		if (End(45)) { Keys(); Check("lgBackNowThroughTheDoorway", InHallNow(mo) && h.carried == blue, Where(mo)); }
+		// the post NOW, open from the hall (no door since 2026-12-03), walked into; a ruin with no way east: stone where
+		// the goods edge and the turnstile were
+		if (At()) { Pose(mo, 1600, DOOR_Y, 0); WalkTo(1800, DOOR_Y); }
+		if (End(60)) { Check("lgPostNowWalkedInto", mo.pos.x > CLOSET_X && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 1880, 1728, 0); WalkTo(2100, 1728); }
 		if (End(60)) { Check("lgPostNowNoWayEastAtTheEdge", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 1880, 1880, 0); WalkTo(2100, 1880); }
 		if (End(60)) Check("lgPostNowNoWayEastAtTheTurnstile", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && h.carried == blue, Where(mo));
 		// BLUE in hand at the NOW end: nothing, nothing said
@@ -583,6 +593,7 @@ extend class OpenDoorTest
 			Keys(WALKKEY);
 		}
 	}
+	int PostCount(class<Actor> cls) { return CountIn(cls, CLOSET_X, 1640, 1968, 1944); }
 	// the neck NOW (AjarLedger: NeckTick): shut, its ceiling on its floor; open, at its top; passable, the player's height
 	int neckWas;
 	double NeckCeil() { let lg = AjarLedger.Get(); return lg ? lg.NeckCeil() : 0; }
@@ -659,7 +670,7 @@ extend class OpenDoorTest
 
 	// === MODE=5: the tour's views of the machine hall, after the others (view numbers go on from theirs) ========
 	// (x, y, angle, pitch, state: 0 THEN, 1 NOW untaken); at MKEYS the desk's keys are turned (the shutter goes up),
-	// at MRED the red skull's door NOW stands open, from MHANG on the clocked door hangs in 170 (its far end in 150) and
+	// at MRED the red skull's door NOW (in the machine's second mouth since 2026-12-03) stands open, from MHANG on the clocked door hangs in 170 (its far end in 150) and
 	// the machine runs
 	static const double MVIEWS[] = {
 		6820, 1792, 5, 0, 0,              // the hall THEN from its doorway: quiet, nobody
@@ -672,18 +683,18 @@ extend class OpenDoorTest
 		352, 1840, 270, 0, 1,             // the passage NOW, its south end: sealed (no way to Entryway while the machine does not run)
 		352, 1560, 90, 0, 1,              // Entryway's green corridor, its north wall as id made it (the classic package)
 		700, 1460, 35, 0, 1,              // the hall NOW from inside: Doom's, the machine dead, nobody
-		1500, 1792, 0, 0, 1,              // the red skull's Doom door in the hall's east wall, shut
-		1560, 1792, 0, 0, 1,              // ... open (MRED): the closet, BLUE leaning in it
+		1152, 2140, 270, 0, 1,            // the red skull's Doom door in the machine's second mouth, shut
+		1152, 2140, 270, 0, 1,            // ... open (MRED): the passage, the standing doorway shut (the machine dead)
 		7296, 1460, 90, -4, 0,            // the frame THEN with the clocked door hung: the machine running (MHANG)
 		7296, 1650, 90, 0, 0,             // through the door from THEN: the hall NOW
 		1152, 1460, 90, -4, 1,            // the machine's NOW end, the door hung THEN: its far side, no leaf
 		// MAP21's surroundings (2026-12-01, tools/post21.py): THEN the security post, the corridor's first stretch,
-		// the brass shutter in the north wall; NOW the post ruined behind the red skull's door (open since MRED)
+		// the brass shutter in the north wall; NOW the post ruined, open from the hall
 		7644, 1792, 0, 0, 0,              // the security post THEN from the hall, through its east doorway
 		8054, 1928, 215, 6, 0,            // the post inside THEN: the porter's desk, the pass office, the turnstile
 		8192, 1640, 90, 0, 0,             // the corridor's first stretch THEN, north: the night grille, the stub beyond
 		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the goods edge, NO DOORS
-		1730, 1940, 315, 4, 1,            // the post NOW, ruined: BLUE leaning, the desk's wreck, stone in the east wall
+		1730, 1940, 315, 4, 1,            // the post NOW, ruined: the supplies for AFTER, the desk's wreck, stone in the east wall
 		7296, 1950, 90, -8, 0             // the hall THEN, its north wall: the brass shutter, shut
 	};
 	const MKEYS = 5; const MRED = 11; const MHANG = 12;
@@ -692,7 +703,7 @@ extend class OpenDoorTest
 		int n = MVIEWS.Size() / 5;
 		if (j >= n)
 		{
-			if (j == n) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", before + n);
+			AfterViews(mo, j - n, before + n);         // AFTER's (half25.zs), then "tour over"
 			return;
 		}
 		if (j == MKEYS)
@@ -702,7 +713,7 @@ extend class OpenDoorTest
 		}
 		if (j == MRED)
 		{
-			Sector sec = level.PointInSector((RED_X + 40, DOOR_Y));
+			Sector sec = level.PointInSector((MOUTH_X, MOUTH_LEAF_Y));
 			sec.MoveCeiling(256, sec.ceilingplane.PointToDist(sec.centerspot, MH_FLOOR + 68), -1, 1, false);
 		}
 		if (j == MHANG && !clocked.frame)

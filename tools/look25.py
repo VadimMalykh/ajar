@@ -384,13 +384,15 @@ def apply(lv, n):
         return (min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p))
     twin = {}
     for i in range(len(secs)):
-        if box(i)[0] < 2976:
+        if M.AFTER_X < box(i)[0] < 2976:
             twin[frozenset(polys[i])] = i
-    info = {}                                           # i -> (time "N"/"T", region or None, group or None)
+    info = {}                                           # i -> (time "N"/"T"/"A", region or None, group or None)
     for i, s in enumerate(secs):
         b = box(i)
         c = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-        if b[0] < 2976:
+        if b[2] < M.AFTER_X:                            # AFTER (the second half): not this look's (map_opendoor_after)
+            info[i] = ("A", None, None)
+        elif b[0] < 2976:
             r = (s.get("raw") or {}).get("user_leak")
             info[i] = ("N", r, group_of(r, c[1]) if r else None)
         else:

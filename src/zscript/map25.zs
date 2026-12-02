@@ -170,9 +170,9 @@ class OpenDoorTest : EventHandler
 		}
 		if (tic == 2)
 			for (int k = 0; k < lk.fdCause.Size(); k++)
-				if (!lk.fdCause[k] || lk.fdA[k] <= 0 || lk.fdB[k] <= 0)
+				if ((!lk.fdCause[k] || lk.fdA[k] <= 0 || lk.fdB[k] <= 0) && !FdAfter(k))
 					Info(String.Format("fire door %d: cause %d regions %d %d", k, lk.fdCause[k] ? lk.fdCause[k].tid : -1, lk.fdA[k], lk.fdB[k]));
-		if (tic % 35 == 2) StillAll(true);
+		if (tic % 35 == 2 && mode != 17) StillAll(true);
 		cur = 3;
 		if (mode == 1) WayThrough(mo);
 		else if (mode == 2) Law(mo);
@@ -187,6 +187,11 @@ class OpenDoorTest : EventHandler
 		else if (mode == 10) LedgerTest(mo);
 		else if (mode == 13) ShutDoorHolds(mo);                         // a door shut THEN keeps Doom out NOW (below)
 		else if (mode == 14) NeckViews(mo);                              // the neck shut and open, four views (ledger25.zs)
+		else if (mode == 15) LawAfter(mo);                               // the second half AFTER (half25.zs)
+		else if (mode == 16) CannotAfter(mo);
+		else if (mode == 17) Horde(mo);
+		else if (mode == 18) ReturnAfter(mo);
+		else if (mode == 19) AfterViewsAlone(mo);
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -206,7 +211,7 @@ class OpenDoorTest : EventHandler
 	{
 		for (int k = 0; k < lk.fdCause.Size(); k++)
 			if (lk.fdCause[k] && lk.fdCause[k].tid == tid)
-				for (int j = 0; j < lk.leaf.Size(); j++) if (lk.leafKind[j] == 0 && lk.leafOf[j] == k) return lk.leaf[j];
+				for (int j = 0; j < lk.leaf.Size(); j++) if (lk.leafKind[j] == 0 && lk.leafOf[j] == k && !lk.leafAfter[j]) return lk.leaf[j];
 		return null;
 	}
 	bool LeafOpen(int tid) { Sector s = FireLeaf(tid); return s && s.ceilingplane.ZatPoint(s.centerspot) > s.floorplane.ZatPoint(s.centerspot) + 60; }
@@ -330,39 +335,8 @@ class OpenDoorTest : EventHandler
 		// up, hung in 170: it runs; NOW through it the last fight; its NOW end does nothing; down THEN it stops, hung
 		// again it runs
 		Experiment(mo);
-		// 6. the pocket NOW: the hall's Doom door in its east wall (the red skull), the closet, BLUE
-		if (At()) { Pose(mo, RED_X - 24, DOOR_Y, 0); PressUse(mo); }
-		if (End(50)) { Check("s6RedDoorOpen", CZ(RED_X + 40, DOOR_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(RED_X + 40, DOOR_Y))); WalkTo(BLUE_X - 40, DOOR_Y); }
-		if (End(90)) { Check("s6InCloset", mo.pos.x > CLOSET_X && RegionAt(mo) == SRC && !InThen(mo), Where(mo)); blue.Used(mo); }
-		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
-		// 7. DN shut THEN (back through the machine, BLUE in hand); NOW the corridor, the passage, the yellow door, DN by
-		// USE, BLUE in the brass frame: the way out, the clocked door in the machine
-		if (At()) MachineThen(mo);
-		if (End(30)) { Keys(); Check("s7ThenWithBlue", InThen(mo) && h.carried == blue, Where(mo)); Pose(mo, OFF + 352, 1964, 90); PressUse(mo); }
-		if (End(80)) { Check("s7DNShutThen", Setting(88) == 0, String.Format("DN %d", Setting(88))); MachineNow(mo); }
-		if (End(100))
-		{
-			Keys();
-			Check("s7NightUntaken", !Taken(NIGHT), Taking());
-			Check("s7BrassClear", CZ(480, 2144) >= 215.5, String.Format("cover %.1f", CZ(480, 2144)));
-			Check("s7BackInTheHallNow", InHallNow(mo) && h.carried == blue, Where(mo));
-			Pose(mo, 1152, 1640, 180);
-			WalkTo(700, 1640);
-		}
-		if (End(200)) WalkTo(700, DOOR_Y);
-		if (End(70)) WalkTo(352, DOOR_Y);
-		if (End(150)) { Check("s7DownTheCorridor", mo.pos.x < 416 && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 352, 1820, 90); PressUse(mo); }
-		if (End(50)) WalkTo(352, 1964);
-		if (End(60)) { Check("s7PastYellowDoor", mo.pos.y > 1872, Where(mo)); PressUse(mo); }
-		if (End(50)) WalkTo(352, 2080);
-		if (End(60)) { Check("s7InNightRoom", RegionAt(mo) == NIGHT, Where(mo)); Pose(mo, 470, 2144, 0); PressUse(mo); }
-		if (At())
-		{
-			Check("s7BlueInBrass", blue.frame == F(117) && clocked.frame == F(170), Said());
-			Check("s7OldWordsNeverSaid", oldWords == 0, String.Format("%d", oldWords));
-			Done();
-			Keys(WALKKEY);
-		}
+		// 6 and 7 AFTER (since 2026-12-03; until then BLUE in the post NOW and the brass frame NOW): half25.zs
+		AfterHalf(mo);
 	}
 
 	// === MODE=2: the law ========================================================================================
