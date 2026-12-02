@@ -18282,7 +18282,8 @@ an Opus worker on branch `map21-causes`):
   it was on the landing's north wall at 1120..1184).
 - A pipe on the pit's west wall just south of the ledge (576, 1216..1280),
   at both times (THEN painted, NOW rusted), its mouth at -16 (56 over the
-  water's -72).
+  water's -72). Since 2026-12-02 a real pipe standing clear of that wall,
+  the stream from its bore: "MAP21: the pipe is real", after this section.
 - Valve open: a thin stream (`AjarStream`, thing 20191) falls from the
   mouth, THEN to the pit's floor (-200) with a wet patch and a trickle
   (`ajar/water`), NOW onto the water. Shut: no stream, the pipe dry. The
@@ -18433,6 +18434,57 @@ crates' fall reads at speed; the look on the real machine (GLES); the
 stream and the plates beyond the MODE=3 views; a player standing on the
 belt THEN while it runs (not tried: the rail should hold him); the
 bay's monsters at their new spots in a real fight.
+
+## MAP21: the pipe is real (2026-12-02)
+
+**Vadim**, playing MAP21 NOW, with a screenshot from the ledge: "water is
+real, but pipe is just drawn on the wall :)". The stream hung in the air
+6 in front of a flat picture of a pipe.
+
+Now the pipe in the pit is geometry at both times, THEN and NOW
+(`tools/map_longrun.py`, `PIPE_RING`, `pipe_cell`, `pipe_hook`):
+- A round downpipe, an octagon 24 across (`ajarmap.octagon(580, 1236,
+  604, 1260, 7)`, centre (592, 1248)), 4 clear of the pit's west wall,
+  solid from the room's ceiling (216) down to its open mouth at -16: 232
+  of pipe. Its floor is the pit's (NOW tagged BASIN like the pit: the
+  water stands in it too); the player on the ledge (its edge at 1280) does
+  not touch it; THEN the player walks under it on the pit's floor (184).
+- Its faces: one texture round them, `AJ21PF2` THEN (painted grey-green),
+  `AJ21PF3` NOW (rusted, mottled), 80 by 232, 10 a face, laid round by x
+  offset, shaded round (the face toward the room brightest, those toward
+  the wall darkest; no fake contrast on them), flange bands at 24, 88 and
+  152 under the ceiling, a collar with a bright top edge over the mouth.
+- Its mouth: its ceiling flat, `AJ21PM2` / `AJ21PM3`: the rim in the
+  pipe's colour, the bore dark, 14 across.
+- The wall behind keeps a picture on the same piece (576, 1216..1280),
+  `_pipe` in `tools/gfx_then.py`, but only what holds the pipe: a dark
+  strap plate at each flange's height, 28 by 4, a bolt at each end; NOW
+  rusted, and the rust run down the wall under the mouth as before.
+- The stream (`AjarStream`, 20191) stands at the pipe's centre, its top
+  the mouth (-16), 12 wide now (`XScale 1.5`), thinner than the bore; the
+  wet patch THEN 12 out toward the room as before. It no longer stands
+  against a wall: 20191 is out of mapcheck's `ON_WALL`.
+- The pipe's cell of `fit`'s grid (576..672 x 1184..1280, plain pit) is
+  left out of `fit` and laid by hand: two pieces of pit round the pipe
+  that meet the cell's edges only where the grid already had vertices and,
+  under the pipe, on its south edge (pit beside pit). No new line crosses
+  the room: the west wall's picture, the ledge's face, frame 105 and the
+  pressure door are cut as they were.
+
+What stays a picture: the apparatus's pipe runs (`PP`) on the landing and
+in optics; they were not asked about.
+
+**Checked.** `MODE=4`: two new checks, `pipeIsRealNow` and
+`pipeIsRealThen` (over the stream the ceiling is -16, 20 east of it 216,
+the stream at the pipe's centre, its top that ceiling): 22 checks, all
+pass. `MODE=41` (new, `tools/smoke_MAP21_41.cfg`, `TIMEOUT=300`): seven
+views from an eye held still, the valve as found: NOW from the ledge
+close, its mouth from below at the ledge's edge, from the landing by 105,
+from the north along the wall; THEN from the ledge, its mouth from the
+pit's floor under it, from the landing by 125. mapcheck 0 problems (a
+note that the slots are approximate: the octagon's slanting lines),
+thingcheck 0, itemcheck the 2 notes as before. MODE=1, 2 and 9: with the
+next section's change, below it.
 
 ## Music: ten variations on Paradox Engine, five fast and five slow (2026-11-26, no map plays them yet)
 
