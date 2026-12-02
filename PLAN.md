@@ -31188,3 +31188,88 @@ north of where it was drawn. Both were decided on 2026-12-02 by the session on F
 ### Still open
 
 - Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
+
+## MAP26 "Any Door Will Do": the second version, as decided (2026-12-02, Claude on Fable; to be built)
+
+**Vadim** (2026-12-02, after playing the first version as far as the blue door behind SE): "it all looks very good so
+far, let's continue with map26 further". What follows is the session's (Claude on Fable), made from "Owed" (MAP26)
+and a survey of the four maps (sectors, secrets, key doors and monsters of what the first version cut away). Vadim
+has not seen these particulars. Sector, line and thing numbers are id's own (MAP0n's), as in the first version.
+
+**1. Behind the hub's doors, Tricks and Traps again** (idea 1 in full, and the size). In the first version five of
+the hub's gates open onto a plain alcove of Ajar's. Now three of them open onto what id had there, so that an unhung
+gate is the door everybody knows, and a door hung in it is the player's choice against that:
+- **NE: the rocket launcher's hall** (MAP08's 66, 65, 112 to 116 and the demons' closet 21, their lines as id's): the
+  launcher and its boxes where id has them, and id's trap (the twelve demons of skill 3). The first version's
+  supplies in NE's alcove go (id's are there now).
+- **NW (the yellow lock): the corridor and the room of the imps on the ledges** (83, 80, 79 and 90 to 96; 24 imps on
+  skill 3, id's invulnerability and boxes). BLUE leans in the niche where id has the red skull (93); the skull is
+  taken out, its line lowers the ledges as id's does. So the door home is fetched out of id's trap.
+- **SE (a blue lock, new on id's door): the corridor (23) and the pit of imps** (22 with 25 and 26; 25 imps on skill
+  3; id's shotgun on the rim, id's teleporter from the pit back up to the corridor). The fixed doorway to Dead Simple
+  has its near end down in the pit's side (the passage 25's end, or the pit's wall: where a 128 recess has void
+  behind it), its far end in D's block as now. J2, its monsters and Ajar's own blue door go: the way to the last
+  fight is through the pit, and back by the teleporter.
+- **Frame 107 on the pit's rim** (in the corridor's wall, placed so that a line out of it crosses the pit): the
+  cyberdemon's door or the crusher's hung there is the pit's answer, as frames 102 and 103 are the horde's.
+- N (RED leaning), SW (supplies), E (the tenants), W (the red lock, YELLOW) and S (J1) stay as built. BLUE's room and
+  the wave's room move out of the way of id's sectors (anywhere in the void).
+
+**2. The leash** (idea 4: "keys lock, doors join"; in the first version the locks only held doors). The hub's three
+key gates (W red, NW yellow, SE blue) become Doom's key doors that shut again (Door_LockedRaise, 150 tics; id's W and
+NW are of the kind that stays open). A key door is opened by the player alone, whatever hangs in it. So a door hung in
+a key gate is on a leash: the cyberdemon behind YELLOW in W sees and fires only while the player holds the gate open
+and never comes out; behind YELLOW in a plain gate (N, NE, E, SW) it opens the gate itself and walks into the hub.
+RED in a key gate is a way to the crusher that nothing follows the player through. That is the choice behind a key
+door. **To be measured before it is relied on** (a new MODE): a woken monster behind a hung key gate does not open it
+(AjarSense must not open it for the monster either), nothing is seen or fired through it while it is shut, it shuts
+by itself with a door hung; behind a plain gate the same monster comes out. If the engine does otherwise, the worker
+reports and does not redesign.
+
+**3. Two waves in the hub** (what the leash is for). When the yellow card is taken: the first version's wave, grown
+(10 / 16 / 21: imps, demons, on skill 3 two hell knights, on 4 to 5 two more and two cacodemons). When the blue card
+is taken (the player is in K, YELLOW hangs where he left it): **barons and knights come into the hub** (4 / 6 / 8:
+two barons and the rest knights; 4000 hp on skill 3, more than the player's ammunition wants to pay). Whoever
+steps back through YELLOW has the cyberdemon firing past him at them: in a key gate the door shuts behind him and the
+cyberdemon stays in; in a plain gate it follows him out. Both waves wait in the wave's room and come with teleport
+fog, as the first version's.
+
+**4. The known secret, by a door** (idea 5): **Underhalls' blue armour room** (MAP02's secret, sector 79, with its
+six shotgun guys of skill 3; kept and walked into in the first version). Now its own door (sector 81) is a slit: seen
+through from the red card's building, passed by nobody (32 high, at eye height); every other way of id's into 79 is
+shut (the worker says which there were). **VIOLET** is the only way in: its far side (205) in a wall of 79, its
+surround seen through the slit; id's teleporter out of the room (to the start) stays. VIOLET leans in **The
+Crusher's own secret, the nook at the river's end** (MAP06's 124, with id's teleporter 125 up to the stairs): reached
+once the switch has raised the river, across where the horde stood. A fifth door for the last fight, too: an empty
+room to step into.
+
+**5. The Crusher's numbers.** Skill 3: six more of the horde stand in the hall's far end (asleep, their backs to the
+box: woken by the first shot). Skill 4 to 5: there too, as many as bring C to 1.3 of skill 3's (the pen and the river
+are full).
+
+**6. Supplies by the budget** (`budget.py`'s `reckon` over the pieces' things and the own map's; printed by the
+build for the level and by place). The horde and the cyberdemon are not paid for in ammunition (the crusher and the
+doors are for them). Ajar's own supplies (not id's) are set so that the rest stands at about x2 on skill 3 and not
+under it on skill 1, as the last maps do; if id's own items already give more, say so and leave id's.
+
+**Size** (skill 3, from the survey): A 38, J1 7, the hub 28 (tenants, 16, 6), NE 12, NW 24, the pit 25, C 73, K 1,
+D 44: about 250. The concept's 250 to 300.
+
+**The model** (`tools/puzzle26.py`): five doors; the places NE, NW, the corridor and the pit, the nook, the blue
+armour room; BLUE behind the yellow lock in NW's niche; the SE gate wants the blue card; the doorway from the pit;
+the pit left by the teleporter. To print, with the first version's lines: no arena without the blue card; the blue
+armour room only with VIOLET; VIOLET only after the switch; the level finished from every state reached.
+
+**Tests** (src/zscript/map26.zs): MODE 1 walks the new way through (BLUE out of NW's niche with the ledges down, the
+SE gate with the blue card, the pit, the doorway, the last fight, the end) and takes the secret on the way (the
+nook after the switch, VIOLET, the blue armour); MODE 2 every gate both ways with each of the five doors, and each
+unhung gate onto what is behind it; a new MODE for the leash (above); a new MODE for the traps and waves (the
+launcher's demons, the ledges, both waves by skill, the slit: seen through, not passed); MODE 9's views of every
+new place, each looked at; mapcheck, thingcheck, itemcheck; the music by place as now (the new rooms are Tricks and
+Traps': its music).
+
+**Not in this version** (stay owed): the look pass (a look board for what is left of Ajar's own rooms: J1, the four
+alcoves, the bay, BLUE's room, D's block; the next task, since Vadim picks from it) and **the level's secret way
+out**. The outline has it as "room 5 in small: a door found hanging that the player has yet to hang", which needs
+goes; MAP26 is space only ("time comes back in 27 or 28"), so Claude's proposal is to build it with MAP27, where
+time returns, and to take it off MAP26's list. Asked of Vadim on 2026-12-02.
