@@ -142,6 +142,10 @@ class Map34Test : EventHandler
 	// the second version (2026-12-02): monsters come into A; the stand THEN by the clocked doorway without god mode
 	bool mortal;
 	int useAt, inAAt, standHealth, standThen, standMissiles, standSensed, standSeen;
+	int fdUse[6], fdDown[6];         // the fight: tics of USE THEN on fd n, and of its leaf NOW down
+	bool leavesChecked;
+	int fd3UseAt, fd3OpenedAt, fd3ShutAgainAt, clearedAH, clearedElse;
+	string clearedWhere;
 	Actor survivor;             // N's last tenant (kept still while the rest are killed)
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
@@ -769,14 +773,41 @@ class Map34Test : EventHandler
 			if ((n == 0 || lk.tenantRegion[i] == n) && a && a != spare && a.health > 0 && (all || !lk.isAway[i])) a.DamageMobj(mo, mo, a.health + 1000, 'None', DMG_FORCED);
 		}
 	}
-	// any monster in the player's way (within 72) is killed: the walk is the doors' test, not a fight (not N's last)
+	// any monster in the player's way (within 72) is killed: the walk is the doors' test, not a fight (not N's last);
+	// counted, and where (none may be in A or H: once H is untaken nothing is there to kill)
 	void Clear(PlayerPawn mo)
 	{
 		for (int i = 0; i < lk.tenants.Size(); i++)
 		{
 			Actor a = lk.tenants[i];
-			if (a && a != survivor && a.health > 0 && !lk.isAway[i] && mo.Distance2D(a) < 72 + a.radius) a.DamageMobj(mo, mo, a.health + 1000, 'None', DMG_FORCED);
+			if (!a || a == survivor || a.health <= 0 || lk.isAway[i] || mo.Distance2D(a) >= 72 + a.radius) continue;
+			if (InA(a) || InH(a)) { clearedAH++; clearedWhere = clearedWhere .. String.Format(" %s (%d,%d) of %d", a.GetClassName(), a.pos.x, a.pos.y, lk.tenantRegion[i]); }
+			else clearedElse++;
+			a.DamageMobj(mo, mo, a.health + 1000, 'None', DMG_FORCED);
 		}
+	}
+	// the leaves NOW of the fire doors shut THEN by USE (fd5, fd1, fd3): each down (its ceiling at its floor) within the
+	// leak's move time (leak.zs MOVE_TICS 64) and a margin of 36 of its USE; fd2's and fd4's still stand open
+	const LEAF_TICS = 100;
+	void LeavesTick()
+	{
+		static const int LX[] = { 0, 5824, 0, 6312, 0, 5272 };
+		static const int LY[] = { 0, 4744, 0, 4928, 0, 5248 };
+		for (int n = 1; n <= 5; n += 2)
+			if (fdUse[n] && !fdDown[n] && CZ(LX[n], LY[n]) <= ZF + 0.5) { fdDown[n] = tic; Info(String.Format("fd%d's leaf NOW down %d tics after USE THEN", n, tic - fdUse[n])); }
+		if (leavesChecked || !fdUse[3] || ((!fdDown[1] || !fdDown[3] || !fdDown[5]) && tic - fdUse[3] < LEAF_TICS + 1)) return;
+		leavesChecked = true;
+		bool ok = true;
+		for (int n = 1; n <= 5; n += 2) ok = ok && fdDown[n] && fdDown[n] - fdUse[n] <= LEAF_TICS;
+		Check("nowLeavesOfFd1Fd3Fd5DownFd2Fd4Open", ok && CZ(6528, 4744) >= ZF + 127.5 && CZ(4992, 4744) >= ZF + 127.5,
+			String.Format("down after USE: fd1 %d, fd3 %d, fd5 %d tics (at most %d); open over the floor: fd2 %d, fd4 %d", fdDown[1] ? fdDown[1] - fdUse[1] : -1,
+				fdDown[3] ? fdDown[3] - fdUse[3] : -1, fdDown[5] ? fdDown[5] - fdUse[5] : -1, LEAF_TICS, CZ(6528, 4744) - ZF, CZ(4992, 4744) - ZF));
+	}
+	// fd3's leaf NOW, opened by the player's USE: when it is seen open, when down again
+	void Fd3Tick()
+	{
+		if (fd3UseAt && !fd3OpenedAt && IsOpen(6312, 4928)) fd3OpenedAt = tic;
+		if (fd3OpenedAt && !fd3ShutAgainAt && CZ(6312, 4928) <= ZF + 0.5) fd3ShutAgainAt = tic;
 	}
 	// a Doom door (a fire door shut THEN, or A's door): USE at it only while it is shut and still (USE at one open or
 	// opening shuts it again)
@@ -919,11 +950,12 @@ class Map34Test : EventHandler
 		}
 		Leg2(mo, 16, K, (5180, OFF + 5248));
 		Leg2(mo, 17, K, (5322, OFF + 5248));
-		if (Leg(18, K)) { mo.angle = 180; PressUse(mo); Next(); }
+		if (Leg(18, K)) { mo.angle = 180; PressUse(mo); fdUse[5] = tic; Next(); }
 		Leg2(mo, 19, K, (5824, OFF + 4796));
-		if (Leg(20, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		if (Leg(20, K)) { mo.angle = 270; PressUse(mo); fdUse[1] = tic; Next(); }
 		Leg2(mo, 21, K, (6262, OFF + 4928));
-		if (Leg(22, K)) { mo.angle = 0; PressUse(mo); Next(); }
+		if (Leg(22, K)) { mo.angle = 0; PressUse(mo); fdUse[3] = tic; Next(); }
+		if (legKey == K && legNow >= 19 && legNow <= 33) LeavesTick();
 		if (Leg(23, K) && Since() == 1)
 		{
 			string w;
@@ -948,7 +980,7 @@ class Map34Test : EventHandler
 			Next();
 		}
 		Leg2(mo, 32, K, (6262, 4928));
-		if (Leg(33, K)) { OpenIfShut(mo, 6312, 4928, 0); if (IsOpen(6312, 4928)) Next(); }
+		if (Leg(33, K)) { if (!fd3UseAt && CZ(6312, 4928) < ZF + 8) fd3UseAt = tic; OpenIfShut(mo, 6312, 4928, 0); if (IsOpen(6312, 4928)) Next(); }
 		if (Leg(34, K) && To(mo, (6400, 4928)))
 		{
 			Check("eTakenItsTenantsAndGuns", lk.IsTaken(2) && Tenants(2, 0) > 0 && ItemThere("Shotgun", 6320, 4752, 6704, 5136) && ItemThere("Chaingun", 6320, 4752, 6704, 5136),
@@ -964,19 +996,28 @@ class Map34Test : EventHandler
 			Check("eShotgunAndChaingunTaken", mo.FindInventory("Shotgun") && mo.FindInventory("Chaingun"));
 			Next();
 		}
+		if (legKey == K && legNow >= 33 && legNow <= 39) Fd3Tick();
 		Leg2(mo, 38, K, (6364, 4928));
-		if (Leg(39, K)) { OpenIfShut(mo, 6312, 4928, 180); if (IsOpen(6312, 4928)) Next(); }
-		Leg2(mo, 40, K, (6200, 4928));
-		Leg2(mo, 41, K, (5322, 5248));
-		if (Leg(42, K)) { OpenIfShut(mo, 5272, 5248, 180); if (IsOpen(5272, 5248)) Next(); }
-		if (Leg(43, K) && To(mo, (5180, 5248)))
+		// in E by fd3, out of its leaf's way: the leaf opened NOW by USE (leg 33) shuts again by itself, a Doom door's
+		if (Leg(39, K) && (fd3ShutAgainAt || Since() >= 400))
+		{
+			Check("nowFd3OpensByUseAndShutsItself", fd3UseAt && fd3OpenedAt && fd3ShutAgainAt && FireCause(3).setting == 0,
+				String.Format("USE at t=%d, open at %d, shut again at %d (%d tics after USE); THEN fd3's setting %d", fd3UseAt, fd3OpenedAt, fd3ShutAgainAt,
+					fd3ShutAgainAt ? fd3ShutAgainAt - fd3UseAt : -1, FireCause(3).setting));
+			Next();
+		}
+		if (Leg(40, K)) { OpenIfShut(mo, 6312, 4928, 180); if (IsOpen(6312, 4928)) Next(); }
+		Leg2(mo, 41, K, (6200, 4928));
+		Leg2(mo, 42, K, (5322, 5248));
+		if (Leg(43, K)) { OpenIfShut(mo, 5272, 5248, 180); if (IsOpen(5272, 5248)) Next(); }
+		if (Leg(44, K) && To(mo, (5180, 5248)))
 		{
 			Check("wTaken", lk.IsTaken(3) && Tenants(3, 0) > 0, String.Format("W's tenants %d of %d alive", Tenants(3, 0), Placed(3)));
 			Kill(mo, 3);
 			Next();
 		}
-		Leg2(mo, 44, K, (4992, 4900));
-		if (Leg(45, K) && To(mo, (4992, 4680)))
+		Leg2(mo, 45, K, (4992, 4900));
+		if (Leg(46, K) && To(mo, (4992, 4680)))
 		{
 			// all of N's but its tenant furthest east (kept still: it is the test's, not the fight's)
 			for (int i = 0; i < lk.tenants.Size(); i++)
@@ -989,14 +1030,14 @@ class Map34Test : EventHandler
 			Kill(mo, 4, true, survivor);
 			Next();
 		}
-		if (Leg(46, K) && Since() == 35)
+		if (Leg(47, K) && Since() == 35)
 		{
 			Check("exitShutWhileOneOfNLives", ExitShut() && survivor && survivor.health > 0 && Tenants(4, 2) == 1, ExitState());
 			Next();
 		}
-		Leg2(mo, 47, K, (5760, 4256));
-		if (Leg(48, K)) { mo.angle = 270; PressUse(mo); Next(); }
-		if (Leg(49, K) && Since() == 2)
+		Leg2(mo, 48, K, (5760, 4256));
+		if (Leg(49, K)) { mo.angle = 270; PressUse(mo); Next(); }
+		if (Leg(50, K) && Since() == 2)
 		{
 			let ex = Map34Exit.Get();
 			Check("exitDoorSaysWhyShut", Said() == "The way out stays shut while this hall's tenants live." && ExitShut() && ex && ex.refusals > 0,
@@ -1004,14 +1045,15 @@ class Map34Test : EventHandler
 			if (survivor) survivor.DamageMobj(mo, mo, survivor.health + 1000, 'None', DMG_FORCED);
 			Next();
 		}
-		if (Leg(50, K) && (ExitOpen() || Since() >= 70))
+		if (Leg(51, K) && (ExitOpen() || Since() >= 70))
 		{
+			Check("noScriptKillInAOrHAfterTheFlip", !clearedAH, String.Format("killed by the script in A or H after the flip: %d%s; elsewhere in the player's way: %d", clearedAH, clearedWhere, clearedElse));
 			let ex = Map34Exit.Get();
 			Check("exitOpensWhenNIsDead", ExitOpen() && ex && ex.open && ex.openedAt > 0 && Said() == "The way out is open." && !Tenants(4, 2),
 				String.Format("%d tics after the last; said \"%s\"; %s", Since(), Said(), ExitState()));
 			Next();
 		}
-		if (Leg(51, K)) { stage = 6; To(mo, (5760, 4000)); }
+		if (Leg(52, K)) { stage = 6; To(mo, (5760, 4000)); }
 	}
 
 	// MODE 9: sealed. Straight to H THEN: into E THEN by fd3, fd2 shut there; back, fd3, fd1, fd5 shut: E untaken
