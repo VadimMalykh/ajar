@@ -149,11 +149,14 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
   room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
   in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. To be settled with Vadim.
-- **B: the prepared fight, finished.** Its first version is built (the fight at the end: A, H, E, W, N on MAP25's
-  leak). It still owes: **played by hand and tuned** (the tenants' counts and the ammunition are a guess: the
-  budget is printed, nobody has fought it), **cover that changes with the leak** (a region taken or not changes
-  only its look, tenants and items; no geometry of its own moves yet), and **a look** (the lab's MAP11 walls with
-  Doom's textures taken; A plain, its door DOOR3).
+- **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
+  version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
+  through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
+  by Vadim's play of the second version** (the counts and supplies are a reckoning, printed by the generator),
+  **cover that changes with the leak** (a region taken or not changes only its look, tenants and items; no
+  geometry of its own moves yet), and **a look** (the lab's MAP11 walls with Doom's textures taken; A's door DOOR3).
+  And the leak's leaves do not come down NOW on MAP34 (floors below 0: leak.zs's `leafWant` sentinel; the fix is
+  given in that section), so H is not sealed NOW once it is untaken.
 - **B: a look of its own.** Partly done (second version): rooms 2 and 3 have two ages (THEN new, MAP11's look 2;
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
@@ -162,7 +165,8 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
-- **Played by hand.** Nothing of it was; all is by scripted runs.
+- **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
+  that play and are not yet played.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -30517,6 +30521,9 @@ second version: size 250 to 300 and a look pass; the horde's 1.3 on skill 4 to 5
 
 Built by a worker on Opus in branch `map34-room6-fight`, on Claude's (Fable) brief. `MAP=MAP34 ./run.sh`.
 
+(2026-12-02: the fight was rebuilt after Vadim's play: "MAP34: the fight, the second version: a horde in the hub
+(2026-12-02)", below. What this section says of the fight is its first version.)
+
 ### What Vadim said
 
 "Also check further plans for map34, do that too": the found door lab was built for it ("The found door lab (FOUND;
@@ -30691,6 +30698,172 @@ the window's frame until close; H's emptiness after the preparation is hard to r
 
 Played by hand and tuned (counts and ammunition are a guess); cover that changes with the leak; a look (the
 fight's and room 6's). Not played by hand: all is by scripted runs.
+
+## MAP34: the fight, the second version: a horde in the hub (2026-12-02)
+
+Design by Claude (Fable); the making by a worker on Opus in branch `map34-fight-horde`. `MAP=MAP34 ./run.sh`, or the
+fight alone by its passage: the tests' MODE 11. It replaces the fight of "MAP34 "Borrowed Time": the sixth room and
+the fight (built 2026-12-01)" (A, H, E, W, N and the fire doors stay where they were; room 6 is not touched).
+
+### What Vadim said (2026-12-02)
+
+"Also fight, it's easy, I just killed everyone and can exit. Not sure why do we need temp door there, what it's
+for? What's concept?"
+
+"Why fight played is owed? I just played it."
+
+"Yes, do as proposed."
+
+### What was wrong with the first version
+
+Nothing in it asked for the preparation. H held ten monsters (1000 hp at skill 3) behind a door nobody had to open,
+so the hub could be fought as found and the fire doors never used: Vadim killed everyone and left. A's door, with
+blockmonsters on its faces, read as a "temp door": a safe room for no reason. And it was not clear what the doors
+shut THEN were for.
+
+### The concept, as decided
+
+The hub is a horde nobody fights as found: 32 monsters (8520 hp at skill 3) facing A's door, and the guns are past
+it. Opened as found, the hub comes into A at once. The way past is THEN: through the clocked doorway (nothing of the
+fight follows), shut fd1, fd3 and fd5 in the new, empty wing, and NOW the hub was never Doom's: empty, the lab's.
+E (the guns) and W (the heavy guns) are still Doom's and fought in turn; N, the source, is fought last with what E
+and W gave, and Doom's exit door opens only once N's tenants are dead. A fire plan beside the clocked doorway shows
+the wing and numbers the doors; the release cards carry the same numbers.
+
+### The fight as built (tools/map_borrowed.py, src/zscript/map34.zs, tools/gfx_borrowed.py)
+
+- **A** (x 5280..5792, y 5728..6128, ceiling 192) is the hub's: region 1, its look and light NOW (Doom's while H is
+  taken, the lab's when it is not), and so are both halves of the window. No tenant in A. NOW lit 160 (the first
+  version's 112 read too dark in the shots: +48); THEN 208.
+- **A's door** (x 5312..5440): Door_Raise by USE from either face, the player's only, shuts by itself; no
+  blockmonsters now: once it is open the hub walks in.
+- **The clocked doorway's pocket**: NOW A is cut round the doorway's mouth, a pocket 48 deep (x 5744..5792, y
+  5888..5952) whose three lines block monsters, hitscan, projectiles and sight. Nothing more was needed: AjarSense's
+  door sight (LineTrace) stops at blockhitscan and its follow (CheckSight) at blocksight, so no code hook was
+  added. Proved by MODE 3 and 11 (below): 350 tics THEN by the doorway with no god mode, the hub in A NOW.
+- **The fire plan** (AJ34FP2 THEN, fresh; AJ34FP3 NOW, faded and rusted; 128 wide, on A's east wall at y
+  5976..6104, the card 10 to 160 over the floor): the wing from above, turned to the reader who faces it (east up,
+  north to the left), "FIRE PLAN", A filled pink with "YOU ARE HERE" and a red dot at the clocked doorway, HUB, EAST,
+  WEST ROOM, LONG HALL, the exit a green mark, fire doors 1 to 5 as red bars with numbered discs. NOW it is there
+  whatever is taken (the Institute's paper on the Institute's wall).
+- **Release cards**: "FIRE DOOR n" (n large), "KEEP SHUT", the button under it (AJ34F<n><D|O|S><3|4>, gfx_opendoor's
+  button); THEN new, NOW faded. They replace AJ34RB*.
+- **H, the horde** (skill 3): 8 demons, 12 imps, 4 cacodemons, 6 hell knights, 2 barons on a grid of 80 (x
+  5344..6264, y 4816..5616), none nearer than 256 to A's door (the nearest 258) nor within 96 of a fire door's mouth,
+  the nearest places first: the twenty demons and imps in front, then the cacodemons, the knights, the barons; all
+  facing A's door. Asserted: no hitscanner and nothing that drops in H, no item in H, H's hp at skill 1 at least 3500
+  (4260).
+- **E** (skill 3): 4 zombiemen, 2 shotgun guys; a shotgun, a chaingun, 2 of 4 shells, a box of bullets, a green
+  armour, 2 stimpacks.
+- **W**: 3 hell knights, 6 imps, 4 demons, 2 cacodemons; a super shotgun, a rocket launcher, 5 boxes of rockets, 5
+  boxes of shells, 3 medikits.
+- **N**: 2 barons, 3 revenants, 2 mancubi, 4 imps; an arch-vile on skill 4 only; 2 medikits at its ends and 1 by the
+  exit; no ammunition.
+- **Skills**: of each kind in a region the i-th is there from skill 1 if i is even, from 3 if i % 4 == 3, else from 2
+  (about three quarters on 2, half on 1); skill 4 as 3 (and the arch-vile).
+- **The exit door**: across the exit passage's mouth in N's south wall (x 5696..5824), NOW only: a strip y
+  4216..4224 at 72, the leaf y 4200..4216 (tag 341, EXITDOOR, DOORTRAK sides), the passage at 72 to the exit line
+  at 4112. Shut from the start. `Map34Exit` (map34.zs; registered in MAP34's mapinfo block; EXITDOOR precached, the
+  generator asserts the block's PrecacheTextures) counts N's tenants alive by the leak's own lists (a tenant in
+  limbo or sent home counts as alive); at none it opens the door (Door_Open, Doom's door sound), says "The way out is
+  open." and it stays open. While shut, USE at either face says "The way out stays shut while this hall's tenants
+  live." The faces' line id is 5341, not 3000..3999 (time.zs takes 3000 + 100 k + j for its hall and box lines and
+  made the face a solid wall: found by the tests).
+- **Asserted by the generator**: the 16-setting search as before, and that one setting only leaves H untaken and E
+  taken (fd1, fd3, fd5 shut, fd2 open); on_foot; no tenant within 96 of a fire door's mouth; spots inside their rooms
+  and clear of each other; nothing in A; no weapon or ammunition in rooms 2 to 6; the budget below.
+
+### The budget (MEASURE; budget.reckon: ammunition as the damage it does)
+
+| | skill 1 | skill 2 | skill 3 | skill 4 |
+|---|---|---|---|---|
+| H | 16 monsters, 4260 hp | 25, 7140 hp | 32, 8520 hp | as 3 |
+| E | 3, 70 hp; ammo 2200 | 5, 120 hp; 2530 | 6, 140 hp; 2580 | as 3 |
+| W | 8, 1880 hp; ammo 10260 | 13, 3050 hp; 10260 | 15, 3260 hp; 10260 | as 3 |
+| N | 6, 2320 hp | 10, 4280 hp | 11, 4340 hp | 12, 5040 hp |
+| prepared: E+W ammo / E+W+N hp | 12460 / 4270 = x2.92 | 12790 / 7450 = x1.72 | 12840 / 7740 = **x1.66** | 12840 / 8440 = x1.52 |
+| E's ammo / H's hp | x0.52 | x0.35 | **x0.30** | x0.30 |
+| the whole fight, as found | 8530 hp vs 12460 | 14590 vs 12790 | 16260 vs 12840 (x0.79) | 16960 vs 12840 |
+
+At skill 3: shells 132, bullets 90, rockets 27; heal 170 (6 medikits, 2 stimpacks), a green armour; SG, CG, SSG, RL.
+Asserted at skill 3: the prepared ratio in [1.6, 1.8], at least 20 rockets, E's ammunition at most 0.35 of H's hp.
+
+### Measured
+
+- The hub's nearest tenant 258 from A's door; from that door to the clocked doorway 507 on foot (63 tics walking,
+  32 running).
+- The first monster in A after USE on A's door: 64, 72, 75 and 95 tics (MODE 11 and 3 runs: the player backs off to
+  the doorway's line and a shot's noise is made once the door is open), 78 (MODE 10: no shot, the player steps back
+  to the doorway's line). A player who stays at the door is bitten from the doorway and nobody comes in for 199 tics
+  (the first MODE 10 run).
+- With the door open and a shot, every region's tenants wake (sound runs through the open fire doors) and come
+  towards A: at the flip 10 to 19 monsters of E, W and N stand in H or A and are sent home (leak.zs KeepOut). E's
+  six are often down to 2 to 5 by infighting before the player comes.
+
+### Tests (src/zscript/map34.zs)
+
+- **MODE 3** (the level from room 2) and **MODE 11** (the fight alone) run the fight: as found all four regions
+  taken, H's 32 there, the exit shut; A's door opened, the player backs to the doorway's line, a shot's noise, a
+  monster in A within 140 tics (monstersIntoA); THEN through the doorway, 350 tics by it without god mode
+  (thenStandUntouched: health unchanged; no monster THEN, no missile THEN, no AjarSense through the doorway, nothing
+  seeing the player); at tic 300 a hitscan from A THEN at the doorway (thenShotAtTheDoorwayHurtsNoneNow: the puff NOW
+  in the pocket, no damage, the monsters' hp unchanged); fd4 "The cables hold it open."; USE shuts fd5, fd1, fd3;
+  NOW at once H untaken and no live monster in A or H (nowAtOnceHUntakenNobodyInAOrH); back NOW, H empty
+  (hNowUntakenNobodyThere); E taken, killed, its shotgun and chaingun picked up; W killed; all of N's but one killed:
+  the exit still shut, USE says why; the last killed: the exit opens within 70 tics with its line (30); out by it.
+- **MODE 9** (sealed) adds nTenantInHSentHomeStillCounts: an imp of N put in H before fd5 shuts is sent home at the
+  flip, lives at its spot, and still counts for the exit.
+- **MODE 10** (as found): the player opens A's door and steps back (no shot): H's 32 there, awake, one in A in 140.
+- **MODE 1** views 17 to 24: A's window as found (the horde), H THEN, fd4's cables, E taken with its guns, N's exit
+  door shut, A's window after the preparation, the fire plan THEN and NOW from 160.
+
+### A bug found: the leak's leaves never come down on MAP34 (not fixed here)
+
+leak.zs keeps a leaf's goal height in `leafWant`, with -1 for "none": `MoveLeaves` skips a goal below 0, `Arrived`
+and `DoomDoor` read one below 0 as none. MAP34's floor is at -320, so every goal is below 0: **NOW no fire door's
+leaf ever comes down** (a fire door shut THEN stays open NOW; the leaves snap right only at the start). So once H is
+untaken, the tenants of E, W and N walk into it through the open leaves (in the runs 6 to 12 were in H when the
+player came back NOW). It was so in the first version too (its "they roam" note). The brief kept leak.zs out of this
+task, so it is not changed: hNowUntakenNobodyThere fails (MODE 3 88 of 89, MODE 11 15 of 16). The fix is five lines
+in leak.zs, a sentinel no floor can be (`const IDLE = -65536`; `leafWant.Push(IDLE)`, `if (goal <= IDLE) continue;`,
+`leafWant[k] = IDLE;`, `leafWant[k] <= IDLE` in `Arrived` and `DoomDoor`). Tried on a scratch copy of the package
+only (not committed): MODE 11 16 of 16, MODE 3 89 of 89, the kept-out monsters sent home as the leaves come down.
+
+### Results (the worktree's packages; the full build below)
+
+- `MAP=MAP34` with this branch's leak.zs: MODE 3 **88 of 89** (hNowUntakenNobodyThere fails: the bug above) and
+  levelLeft; MODE 11 **15 of 16** (the same) and fightLeftByTheExit; MODE 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8
+  **4**, 9 **5**, 10 **2**; MODE 1: 22 shots, looked at.
+- With the leak fix (scratch copy): MODE 3 **89 of 89**, MODE 11 **16 of 16**.
+- `MAP=LEAK` MODE 1 leakDone 25 of 25; `MAP=MAP25` MODE 1 openDoorDone 79 of 79 and levelExited.
+- No `AJARTEST name=0` line of MAP34's, LEAK's or MAP25's own and no "VM execution aborted".
+- The TEXTMAPs of FOUND (399fc116...), PDOX (45267bba...) and LEAK (d60add4c...; it changed on main with the
+  leak's tests of 2026-12-02, before this branch) are byte for byte as on main.
+
+### What the shots show
+
+A's window as found: Doom's brown walls, the horde a row of pink demons and imps through the bars. H THEN: the new
+wing, bright, two fire doors hung open with their numbered cards and buttons. fd4 THEN: the cables. E taken: brown,
+its zombiemen and shotgun guys on their feet, the guns on the floor. N: the green hall and Doom's exit door in its
+south wall, shut. A's window after the preparation: H the lab's, dim and empty. The fire plan from 160: the rooms,
+the numbers and "YOU ARE HERE" read; THEN clean, NOW yellowed with flakes. Less well: from 160 the plan's top (its
+title, the east room) is at the top of the screen; it reads whole a step further back.
+
+### Departures and choices
+
+- The fire plan is turned heads-up (east up), as one reads a plan on a wall facing east; NOW it is not part of any
+  region's look.
+- The exit's faces carry special 130 (Thing_Activate, never run: Map34Exit refuses it) so that USE reaches
+  WorldLinePreActivated; once the door is open their special is cleared.
+- MODE 3 and 11 make a shot's noise (A_AlertMonsters) once A's door is open, as a player firing into the hub would;
+  MODE 10 has none (the player only steps back from the door).
+- MODE 3 is still a test of doors, not of the fight: god mode but for the stand THEN, every tenant of E, W and N
+  killed by the script, and any monster in the player's way.
+
+### Not played by hand
+
+The counts and supplies are a reckoning (MEASURE), not a play. Owed (in "Owed", MAP34): tuned by Vadim's play of
+this version, cover that changes with the leak, a look.
 
 ## The found door flickers (2026-12-02)
 
