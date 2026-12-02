@@ -25508,10 +25508,12 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
   tics after it dies becomes an item of its region.
 - *The fire door NOW*: shut THEN, its leaf is a Doom door (Door_Raise 24 by USE on both faces, `playeruse` only,
   open at 156, shuts by itself). Open THEN, the leak stops any door move, takes the USE specials off and raises the
-  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it,
-  and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
+  leaf to 156 (or keeps it there); shut THEN again, it lowers it to the floor, waiting while anyone stands in it
+  (since 2026-12-02 only for the player, a thing that is not a monster, or a monster with no home: a monster with a
+  home is sent home, "MAP25: a door shut THEN keeps Doom out NOW"), and gives the specials back once it is down. THEN, the door is then.zs's cause (USE at the door, its target).
 - The S1 Doom door's leaf (`user_doom`) is the same kind of leaf: USE-able (Door_LockedRaise, lock 129) only while
-  S1 is taken; untaken, it is brought down (waiting for whoever stands in it) and the alcove closes over it.
+  S1 is taken; untaken, it is brought down (waiting for whoever stands in it; since 2026-12-02 not for a monster
+  with a home, as the fire door's) and the alcove closes over it.
 - The flip runs in the first WorldTick after the edge changed: a shot or USE in tic N shows in tic N + 1.
 
 **Tests** (`MAP=LEAK MODE=n tools/smoke.sh`, all pass; tools/smoke.sh run on the full build):
@@ -25593,8 +25595,9 @@ The clocked door, RED and a shotgun lean at the west end NOW (they are Ajar's, n
 **Not tested / not played by hand**: nothing here has been played by a person, and nothing has been heard.
 Monsters fighting at a frontier (a tenant that walks out of its region keeps fighting there until its region is
 untaken); a tenant in mid-air or on a moving sector when it goes to limbo; a corpse that a crusher or Ajar's moved
-things would shift; a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
-not only the player, but that was tested with the player only); items that roll or are pushed out of their region;
+things would shift; ~~a monster standing in a fire door leaf NOW when the leak lowers it (the leaf waits for anyone,
+not only the player, but that was tested with the player only)~~ (since 2026-12-02 tested, MODE=9, and the leaf no
+longer waits for it: the monster is sent home, "MAP25: a door shut THEN keeps Doom out NOW"); items that roll or are pushed out of their region;
 save and load; more than 30 regions (a bit each); the per-tic cost with hundreds of tenants waiting for their
 spots; and whether 104 untaken is too dark to read (the views say it is dark).
 
@@ -31188,3 +31191,84 @@ north of where it was drawn. Both were decided on 2026-12-02 by the session on F
 ### Still open
 
 - Play: whether the sill and the 8 read as a step, and whether "8 down" on the line before the turn helps or puzzles.
+
+## MAP25: a door shut THEN keeps Doom out NOW (2026-12-02)
+
+Task `map25-shut-door-holds` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+> Vadim, 2026-12-02, playing MAP25, with a shot of W3's stair from its foot NOW, DU1 at its head standing open and
+> imps coming through: "In map25, once I closed this section of a room, to keep stairs working, I found that
+> monsters on top already opened firedoor. So why they couldn't do it earlier and occupy that room then?"
+
+**What was wrong.** The law ("The leak lab: what it has to show", "MAP25 "Open Door Policy": the first version, as
+decided"): NOW, Doom has the building as far as doors were left open THEN; a fire door shut THEN was shut all that
+time, a Doom door NOW by the player's USE only, and no monster opens it. That part held (no monster activation on
+UDMF lines; the lab's `lineRefusesMonster`). What broke it was in src/zscript/leak.zs:
+1. `MoveLeaves`: a leaf to come down NOW waited while `Occupied`, and that counted any solid or shootable thing.
+   While W3 is taken its stair is a pit, so the upper floor's monsters after the player crowd at its head, in DU1's
+   doorway. The player shuts DU1 THEN; NOW the leaf waited for the monster standing in it, for ever, and the rest
+   walked through. (The lab had this under "Not tested": the leaf waits for anyone, tested with the player only.)
+2. `Flip`: when a region went untaken only its own tenants went to limbo. A live tenant of a region still taken,
+   standing in the region just gone untaken (it walked there while that was Doom's), stayed there, where with the
+   door shut all that time it could never have come.
+
+**The rule.** What a door shut THEN keeps out NOW, it has always kept out.
+- When the leak brings a leaf down NOW (a fire door shut THEN; a Doom door's leaf of a region gone untaken), every
+  live monster overlapping the leaf's box is sent home, and the leaf comes down. It still waits for the player and
+  for a solid thing that is not a monster.
+- At a flip, every live monster standing in a region that has just gone untaken, and every live monster standing in
+  a fire door's leaf both of whose regions are now untaken (one of them just), is sent home. The region's own
+  tenants go to limbo as before.
+- Sent home: a tenant exactly as when its region is untaken and taken again (`Away`, then each tic `Back` puts it on
+  its own spot as it stood at the start, idle, no target, once the spot is free, while its region is taken). A live
+  monster at the start that is no tenant (no tid DOOMS, or in no region: on MAP25 Entryway's own in the classic join)
+  is a *stranger*: its start spot is recorded at setup, and it goes to limbo and back on that spot once it is free. A
+  monster with no home known (come later and not adopted: MAP25's ledger fight, a test's spawn) is left alone and a
+  leaf waits for it as before (`AJARTEST info leak: ... has no home known` when testing).
+- Unchanged: a monster walking NOW through a door the player opened by USE (the law is about THEN); a tenant
+  standing in a region still taken; killed is for good; the player in a doorway makes the leaf wait; nothing is
+  crushed.
+
+**What was built** (src/zscript/leak.zs; the comment at its top says the rule).
+- `SendHome(actor, why)`: a tenant `Away`; a stranger `ToLimbo` (its slot after the tenants'); none: false, told of
+  once. `StrangerBack` each tic for a stranger away, as `Back` for a tenant; `Away`/`Back` share `ToLimbo`,
+  `FromLimbo` and `FreeAt` with it (as before for tenants). `keptOut` counts, and each one sent home is an
+  `AJARTEST info leak: kept out: ...` line when testing.
+- `Occupied(k)`: the player, a solid or shootable thing that is not a live monster, or a live monster with no home
+  holds leaf k; a live monster with a home is sent home and does not. It goes through every thing in the leaf (it
+  used to stop at the first).
+- `KeepOut(changed)`, in `Flip` (not at the start), after the tenants and items: the monsters in a region just gone
+  untaken, or in a fire door's leaf between two untaken regions (one just), sent home.
+- The setup line says how many strangers (LEAK 1, MAP25 with ajar-classic.pk3 Entryway's).
+- tools/map_leak.py: a stranger in the source room (a zombieman at (3100, -200) with no tid).
+
+**Checks.** Written first, and failing on the leak as it was (the tests' commit before the fix):
+- LEAK MODE=9 (src/zscript/leaktest.zs `KeptOut`, tools/smoke_LEAK_9.cfg), every tenant held still: S4's demon and the
+  stranger in F3's leaf, S4's sergeant in S3, S5's imp in F2's leaf, S5's other imp in S4; F3 shut THEN (S1, S2, S3,
+  R3 untaken): the sergeant and S5's imp on their own spots at the flip, S5's other imp not moved; F3's leaf at the
+  floor (down after 62 tics, a Doom door again), the demon and the stranger home, alive, idle. The demon in the leaf
+  again with S4's imp on its spot: in limbo, waiting, 20 tics later still, back once the imp is off it. The player
+  and the demon in the leaf: the demon home, the leaf waits 100 tics for him and shuts once he steps out. An imp
+  spawned in the leaf (no home): the leaf waits for it, shuts once it is gone. Before: `leakDone=1 checks=16
+  failed=11`; after: **16 of 16**.
+- MAP25 MODE=13 (src/zscript/map25.zs `ShutDoorHolds`, tools/smoke_MAP25_13.cfg; with build/ajar-classic.pk3),
+  Vadim's case from the start state: three of U1's tenants posed in DU1's leaf, on W3's landing and in the stair hall,
+  one of D's in FW3's leaf, one of Entryway's imps in the stair hall. FW3 shut THEN: its leaf down, D's imp home, W3
+  still taken by DU1 and U1's where they were; DU1 shut THEN: W3 untaken, the landing's, the hall's and Entryway's
+  monsters home at the flip; 80 tics on DU1 at the floor (256) with its USE special, the stair whole, no live monster
+  in W3 or in either leaf, all five alive on their own spots (U1's in U1), a monster's `Activate` with SPAC_Use on
+  DU1's line refuses and the leaf stays down; the player opens DU1 by USE NOW. Before: `openDoorDone=1 checks=13
+  failed=8`; after: **13 of 13**.
+- Every test that runs the leak, on the fix (`smoke.sh`, TIMEOUT=900): LEAK MODE 1 **25**, 2 **14**, 3 **15**, 4
+  **12**, 5 **13**, 6 **7**, 8 **2** (flips 0.16 to 0.21 ms as before, one 4.8 with three games running at once), 9
+  **16**, 7 its 18 views (leakViews=1); MAP25 MODE 1 **73** and levelExited, 2 **23**, 3 **20**, 4 **16**, 6 **15**, 7
+  **5**, 8 **28**, 9 **51**, 10 **48**, 13 **13**; MAP34 (fire doors and the leak in its fight) MODE 3 **80** and
+  levelLeft, 4 **3**, 5 **3**, 6 **3**, 7 **4**, 8 **4**, 9 **4**, 10 **2**, 11 **11** and levelExited. No `=0` check
+  line and no "VM execution aborted" in any. In MODE 1 of MAP25 (its monsters held still) nobody was sent home.
+FULLBUILD
+
+**Not tested / not played by hand**: not played. A monster sent home from a leaf is gone from under the player's
+eyes when the door was open NOW only because it stood in it (as a tenant at a flip always was). A stranger's spot
+is waited for each tic like a tenant's. A monster in a leaf the leak raises (a door opened THEN) is not touched. The
+limbo's slots: MAP25 has 229 tenants, 8 to a row of 48, so slots past the 72nd lie outside the limbo room (in no
+sector of the map, as before this; the strangers' slots come after the tenants').
