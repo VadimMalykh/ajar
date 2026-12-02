@@ -1,24 +1,33 @@
 """MAP26 "Any Door Will Do": the level as a model, and the check the build runs (PLAN.md, "MAP26 "Any Door Will Do":
-the first version, as decided", "The model"; tools/map_anydoor.py builds the level, src/zscript/map26.zs is its code).
+the first version, as decided", "The model", and "... the second version, as decided", "The model";
+tools/map_anydoor.py builds the level, src/zscript/map26.zs is its code).
 
     python3 tools/puzzle26.py            the check, its lines (as the build prints them)
     python3 tools/puzzle26.py way        ... and one shortest way through, step by step
 
 Places (PLACES): A (Underhalls' opening, the start, the red card), CL (the trap's closet with its bay, GREEN's far
-side), J1, H (the hub's floor) and the hub's seven alcoves (aN ... aNW; S's is J1), J2, D's arena (DA), its yard
-behind the 666 walls (DY) and the stair's top (DT), C's box (CB, RED's far side), hall (CH) and pen (CP), K (YELLOW's
-far side) and BLUE's room (BR). On foot (walks()): A-J1 by the red door (red card), A-CL once the trap has sprung
-(the red card taken: the tag-1 closets open), J1-H through S, H-alcove through its gate (W wants the red card, NW the
-yellow), aSE-J2 by the blue door (blue card), J2-DA by Ajar's doorway (always), DA-DY once the mancubi are dead
-(666), DA-DT once the arachnotrons are (667), CB-CH always, CH-CP once the switch is used (the pen open).
+side), AR (Underhalls' blue armour room, the secret, with its bay: VIOLET's far side), J1, H (the hub's floor) and what
+is behind the hub's doors: aN (RED leans there), NE (the rocket launcher's hall, id's), aE (the tenants' room), SC (SE:
+the corridor, id's, with frame 107) and SP (the pit), aSW, aW (YELLOW), NW (the room of the imps on the ledges, id's:
+BLUE in the red skull's niche); S's is J1. D's arena (DA), its yard behind the 666 walls (DY) and the stair's top
+(DT), C's box (CB, RED's far side), hall (CH), pen (CP) and the nook at the river's end (CN, The Crusher's secret:
+VIOLET leans there), K (YELLOW's far side) and BLUE's room (BR). On foot (walks()): A-J1 by the red door (red card),
+A-CL once the trap has sprung (the red card taken: the tag-1 closets open), AR to A only (id's ledge down to the yard,
+id's teleporter to the start; the door from the red card's building is a slit), J1-H through S, H and what is behind a
+gate through it (W wants the red card, NW the yellow, SE the blue), SC-SP (down into the pit; up by id's teleporter),
+SP-DA by Ajar's doorway (always), DA-DY once the mancubi are dead (666), DA-DT once the arachnotrons are (667), CB-CH
+always, CH-CP and CH-CN once the switch is used (the pen open, the nook open; out of the nook by id's teleporter to
+the stairs). id's traps behind NE (the door shuts behind; id's switch in the demons' closet opens it) and NW (the
+platform goes down into the nukage; id's switch in the room raises it) are no way lost: each place is both ways.
 
-A gate with a door hung in it is not walked through from the hub to its alcove (the door leads to the far side), but
-from the alcove side it is a plain Doom door, held open while the door hangs (the Doom door lab: "plainFromBehind";
-MAP26: map26.zs MODE=2, "...FromBehind"): the way alcove to hub is one way then (one way ways: walks() gives pairs
-(from, to, both)). A keyed gate takes a door before its key, but
-leads nowhere until the key is had (doomlab.zs, Gate). The four doors (one carried at a time) are at home, carried,
-or hung in a frame (FRAMES: the eight gates, A's frame, C's two, D's three, the brass frame at DT, which takes BLUE
-only). Hung, a door joins its frame's place to its far side's place, both ways. What the player reaches from his place on
+A gate with a door hung in it is not walked through from the hub to what is behind it (the door leads to the far side),
+but from behind it is a plain Doom door, held open while the door hangs (the Doom door lab: "plainFromBehind"; MAP26:
+map26.zs MODE=2, "...FromBehind"): the way to the hub is one way then (one way ways: walks() gives pairs (from, to,
+both)). A key gate (W, NW, SE) is Doom's key door that shuts again (the leash, the second version: doomlab.zs): it is
+opened by the player with its key, from either side, a door hung in it or not, and its far side leads nowhere without
+the key. The five doors (one carried at a time) are at home, carried, or hung in a frame (FRAMES: the eight gates,
+A's frame, C's two, D's three, frame 107 in SE's corridor, the brass frame at DT, which takes BLUE only). Hung, a
+door joins its frame's place to its far side's place, both ways. What the player reaches from his place on
 foot and through hung doors is his stretch (comp()); the moves are: take a door (from home or from a frame
 there), hang the carried one, pick up a key there, use the switch (pen), kill the mancubi (666), then the arachnotrons
 (667; they are behind the 666 walls). The end: BLUE hung in the brass frame, the player at DT.
@@ -33,18 +42,21 @@ import functools
 import sys
 from collections import deque
 
-PLACES = ["A", "CL", "J1", "H", "aN", "aNE", "aE", "aSE", "aSW", "aW", "aNW", "J2", "DA", "DY", "DT", "CB", "CH", "CP", "K", "BR"]
+PLACES = ["A", "CL", "AR", "J1", "H", "aN", "NE", "aE", "SC", "SP", "aSW", "aW", "NW", "DA", "DY", "DT", "CB", "CH",
+          "CP", "CN", "K", "BR"]
 GATES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+BEHIND = dict(N="aN", NE="NE", E="aE", SE="SC", S="J1", SW="aSW", W="aW", NW="NW")
 FRAMES = {g: "H" for g in GATES}
-FRAMES.update(FA="A", C1="CH", C2="CH", DN="DA", DYN="DY", DYS="DY", BRASS="DT")
+FRAMES.update(FA="A", C1="CH", C2="CH", DN="DA", DYN="DY", DYS="DY", PIT="SC", BRASS="DT")
 FRAME_LIST = list(FRAMES)
-DOORS = ["GREEN", "RED", "YELLOW", "BLUE"]
-FAR = dict(GREEN="CL", RED="CB", YELLOW="K", BLUE="BR")
-HOME = dict(GREEN="A", RED="aN", YELLOW="aW", BLUE="aNW")
+DOORS = ["GREEN", "RED", "YELLOW", "BLUE", "VIOLET"]
+FAR = dict(GREEN="CL", RED="CB", YELLOW="K", BLUE="BR", VIOLET="AR")
+HOME = dict(GREEN="A", RED="aN", YELLOW="aW", BLUE="NW", VIOLET="CN")
 KEYS = dict(red="A", yellow="CP", blue="K")
-GATE_KEY = dict(W="red", NW="yellow")
+GATE_KEY = dict(W="red", NW="yellow", SE="blue")
 # frames that are one another's equal in the model (the same place, nothing behind them that counts): a state with
-# doors in them is kept in one order only (the alcoves of NE, E and SW hold supplies and tenants, nothing the model has)
+# doors in them is kept in one order only (behind NE, E and SW: id's launcher's hall, the tenants, supplies, nothing
+# the model has)
 SAME = [("NE", "E", "SW"), ("C1", "C2"), ("DYN", "DYS")]
 
 HOMEPOS, CARRIED = "home", "carried"
@@ -56,15 +68,17 @@ def walks(doors, keys, flags):
     w = []
     if "red" in keys: w.append(("A", "J1"))
     if "trap" in flags: w.append(("A", "CL"))
+    w.append(("AR", "A", False))
     for g in GATES:
         if g in GATE_KEY and GATE_KEY[g] not in keys: continue
-        w.append(("J1" if g == "S" else "a" + g, "H", g not in hung))
-    if "blue" in keys: w.append(("aSE", "J2"))
-    w.append(("J2", "DA"))
+        w.append((BEHIND[g], "H", g not in hung))
+    w.append(("SC", "SP"))
+    w.append(("SP", "DA"))
     if "666" in flags: w.append(("DA", "DY"))
     if "667" in flags: w.append(("DA", "DT"))
     w.append(("CB", "CH"))
     if "pen" in flags: w.append(("CH", "CP"))
+    if "pen" in flags: w.append(("CH", "CN"))
     for f, c in hung.items():
         if f == "BRASS": continue           # the way out: through it the level ends
         if f in GATE_KEY and GATE_KEY[f] not in keys: continue
@@ -212,8 +226,8 @@ def check():
     seen, graph, ended = search()
     good = finishable(graph)
     lost = [s for s in graph if s not in good]
-    lines.append(f"MAP26 model: {len(graph)} states reached from the start (the doors, keys, the trap, the pen, 666, 667, "
-                 f"the player's stretch), {sum(len(t) for t in graph.values())} moves")
+    lines.append(f"MAP26 model: {len(graph)} states reached from the start (the five doors, keys, the trap, the pen, 666, "
+                 f"667, the player's stretch), {sum(len(t) for t in graph.values())} moves")
     lines.append(f"  finished from every state reached: {not lost} ({len(good)} of {len(graph)})")
     if lost: bad.append(f"not finished from {len(lost)} states, e.g. {lost[0]}")
 
@@ -227,6 +241,9 @@ def check():
     every("no YELLOW without the red card", lambda r, d, k, f, m: d["YELLOW"] == HOMEPOS or "red" in k)
     every("no BLUE without the yellow card", lambda r, d, k, f, m: d["BLUE"] == HOMEPOS or "yellow" in k)
     every("no arena without the blue card", lambda r, d, k, f, m: "DA" not in here(r, d, k, f) or "blue" in k)
+    every("the blue armour room only with VIOLET", lambda r, d, k, f, m: "AR" not in r or d["VIOLET"] in FRAMES)
+    every("VIOLET only after the switch", lambda r, d, k, f, m: d["VIOLET"] == HOMEPOS or "pen" in f)
+    every("the pit only with the blue card", lambda r, d, k, f, m: "SP" not in r or "blue" in k)
     ends = [s for s, ts in graph.items() if "END" in ts]
     wrong = [s for s in ends if not (unpack(s)[1]["BLUE"] == "BRASS" and "667" in s[3])]
     lines.append(f"  the end only with BLUE in the brass frame and 667: {not wrong} ({len(ends)} states the end is a move from)")
