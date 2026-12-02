@@ -693,8 +693,10 @@ class AjarLodger : AjarWorker
 		return wh && wh.Standing(f);
 	}
 	int waterSkips;            // (the tests) frames it would have chosen to knock at but for the water
+	int waterShuts;            // (the tests) times water shut it out of a frame it would otherwise have used
 	void ShutByWater()
 	{
+		waterShuts++;
 		if (Handler()) Handler().LodgerShutByWater();
 	}
 

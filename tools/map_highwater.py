@@ -2176,7 +2176,7 @@ def bath_checks():
 LODGER = 20005
 LODGERS = [  # (place, where it is placed, wake radius, its frames, the lowest skill it is there on)
     ("the cooling hall", (3248, 704), 512, (111, 112, 113), 1),    # the walkway, east of 111
-    ("the dock", (3488, 1424), 448, (151, 152), 2),                # the quay's east end, by the gateway
+    ("the dock", (3488, 1440), 448, (151, 152), 2),                # the quay's east end, by the gateway
     ("the lock", (4000, 2344), 480, (131, 133, 135), 3),           # the upper yard at the lock's open sill
 ]
 # where each place's lodger may stand (its frames' room, or beside it), and the frames no lodger may use

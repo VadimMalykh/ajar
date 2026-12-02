@@ -343,7 +343,7 @@ class HighWaterTest : EventHandler
 		while (l = AjarLodger(it.Next()))
 		{
 			lodgers.Push(l);
-			lgKnocks.Push(0); lgOut.Push(0); lgIn.Push(0); lgBad.Push(0); lgDrowned.Push(0); lgWas.Push(l.inside ? 1 : 0);
+			lgKnocks.Push(0); lgOut.Push(0); lgIn.Push(0); lgBad.Push(0); lgDrowned.Push(0); lgWas.Push(1);       // (inside from its first tic: PostBeginPlay)
 			lgLast.Push(null); lgUsed.Push("");
 		}
 	}
@@ -398,7 +398,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 7) PaneViews(mo);
 		else if (mode == 8) PairWay(mo);
 		else if (mode == 9) Dock(mo);
-		else if (mode == 10) { LodgerWatch(); Lodgers(mo); }
+		else if (mode == 10) { LodgerWatch(); LodgerTest(mo); }
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -2664,9 +2664,25 @@ class HighWaterTest : EventHandler
 	string LStr(AjarLodger l)
 	{
 		if (!l) return "no lodger";
-		return String.Format("the lodger (frames %d %d %d) at %s, %s%s, hole %d, health %d, waterlevel %d, under %d tics, awake %d, wait %d, steps %d, hurtAt %d, water skips %d",
+		return String.Format("the lodger (frames %d %d %d) at %s, %s%s, hole %d, health %d, waterlevel %d, under %d tics, awake %d, wait %d, steps %d, hurtAt %d, water skips %d, shut by water %d",
 			l.args[1], l.args[2], l.args[3], PStr(l.pos), l.health <= 0 ? "dead" : l.inside ? "inside" : "out", LKnocking(l) ? " knocking" : "",
-			l.hole ? l.hole.args[0] : 0, l.health, l.waterlevel, wh.UnderFor(l), l.awake, l.wait, l.steps, l.hurtAt, l.waterSkips);
+			l.hole ? l.hole.args[0] : 0, l.health, l.waterlevel, wh.UnderFor(l), l.awake, l.wait, l.steps, l.hurtAt, l.waterSkips, l.waterShuts);
+	}
+	// each of its frames from where the player is: how far its front, and whether he sees it (as A_LodgerWait asks)
+	AjarLure seer;
+	string Seen(AjarLodger l, Actor mo)
+	{
+		if (!seer) seer = AjarLure(Actor.Spawn("AjarLure", mo.pos));
+		string s = "seen from " .. PStr(mo.pos) .. ":";
+		for (int i = 1; i <= 4; i++)
+		{
+			let f = l.args[i] ? F(l.args[i]) : null;
+			if (!f) continue;
+			Vector2 at = l.FrontOf(f);
+			seer.SetOrigin((at, f.pos.z), false);
+			s.AppendFormat(" %d %.0f away%s", l.args[i], (at - mo.pos.xy).Length(), mo.CheckSight(seer) ? " seen" : " not seen");
+		}
+		return s;
 	}
 	string FrameState()
 	{
@@ -2727,7 +2743,7 @@ class HighWaterTest : EventHandler
 		return true;
 	}
 
-	void Lodgers(Actor mo)
+	void LodgerTest(Actor mo)
 	{
 		AjarDoor blue = Blue();
 		let lc = Lodger(111), lq = Lodger(151), lk = Lodger(131);
@@ -2751,7 +2767,7 @@ class HighWaterTest : EventHandler
 			Check("C_asFound", abs(W(TC) - 96) < 0.5 && AjarLodger.Flooded(F(112)) && AjarLodger.Flooded(F(113)) && !AjarLodger.Flooded(F(111)),
 				String.Format("C %.2f; %s", W(TC), FrameState()));
 			Check("C_knocksAt111NotAtTheFloodedOnes", lc.hole == F(111) && lc.awake,
-				String.Format("%s; 112 and 113 skipped for their water %d times (in sight and in reach)", LStr(lc), lc.waterSkips));
+				String.Format("%s; 112 and 113 skipped for their water %d times (in sight and in reach); %s", LStr(lc), lc.waterSkips, Seen(lc, mo)));
 			Next();
 		}
 		if (Op())
@@ -2760,12 +2776,10 @@ class HighWaterTest : EventHandler
 			Check("C_comesOutOf111", !lc.inside && lc.hole == F(111), LStr(lc));
 			Next();
 		}
-		// its hunt over, back into 111 (the nearest it can walk to: 112 and 113 are down in the water)
+		// (its hunt over, back into 111, the nearest it can walk to: checked at the end, since its hunt lasts while it
+		// strikes the player)
 		if (Op())
 		{
-			if (!lc.inside && opT < 700) return;
-			Check("C_backInto111", lc.inside && lgUsed[ic].IndexOf("i111") >= 0 && lgKnocks[ic] >= 1 && lgBad[ic] == 0,
-				String.Format("%s; used: %s", LStr(lc), lgUsed[ic]));
 			Check("C_noLineYet", h.lodgerWaterSays == 0 && h.lodgerWaterShuts == 0,
 				String.Format("said %d, shut by water %d", h.lodgerWaterSays, h.lodgerWaterShuts));
 			// 2. the dock: BLUE in 152, Q held dry; on the quay over the cut, 151's front 326 away
@@ -2788,7 +2802,7 @@ class HighWaterTest : EventHandler
 			if (LKnocking(lq) && opT < 60) return;
 			Check("Q_floodedWhileItKnocks_itStaysIn", lq.inside && lgOut[iq] == lgOut0 && AjarLodger.Flooded(F(151)) && W(TQ) >= -16.0,
 				String.Format("Q %.2f after %d tics (16 over 151's sill at -16); %s; %s", W(TQ), opT, LStr(lq), FrameState()));
-			Check("Q_theLineSaid", h.said == AjarHandler.LODGER_WATER && h.lodgerWaterSays == 1 && h.lodgerWaterShuts == 1,
+			Check("Q_theLineSaid", h.said == AjarHandler.LODGER_WATER && h.lodgerWaterSays == 1 && lq.waterShuts == 1 && h.lodgerWaterShuts == 1,
 				String.Format("said \"%s\" (%d times), shut by water %d", h.said, h.lodgerWaterSays, h.lodgerWaterShuts));
 			lgSaysAt = tic;
 			Next();
@@ -2804,21 +2818,23 @@ class HighWaterTest : EventHandler
 		// 3. out of 152 into the dry cut, then BLUE in 151 brings Q: 152 under 24 of water, a door in 151: shut out,
 		// and 24 of water is not over its head: it fights on
 		if (Op() && TakeDown(mo, "Q_blueOutOf152", blue)) { Set(TQ, -32); Next(); }
-		if (Op() && Hang(mo, "Q_blueIn151", blue, 151)) { PoseF(mo, 2700, DOCK_Y, 180); lgOut0 = lgOut[iq]; Next(); }
+		// the player on the float's deck at the east stop (aground in the dry cut, afloat at -8): out of the lodger's
+		// reach, so that it hunts (steps) instead of striking, and comes to want back in
+		if (Op() && Hang(mo, "Q_blueIn151", blue, 151)) { PoseF(mo, DOCK_HI + 20, DOCK_Y, 180, Lighter().Deck()); lgOut0 = lgOut[iq]; Next(); }
 		if (Op())
 		{
 			if (lgOut[iq] == lgOut0 && opT < 500) return;
 			Check("Q_comesOutOf152", !lq.inside && lq.hole == F(152) && lgOut[iq] == lgOut0 + 1, String.Format("%s; %s", LStr(lq), FrameState()));
 			Free(TQ);
 			lgIn0 = lgIn[iq];
-			lgShuts0 = h.lodgerWaterShuts;
+			lgShuts0 = lq.waterShuts;
 			Next();
 		}
 		if (Op())
 		{
 			if (lq.hurtAt != -1000 && lq.health > 0 && opT < 600) return;
-			Check("Q_shutOutByWaterAndADoor", lq.health > 0 && !lq.inside && lq.hurtAt == -1000 && AjarLodger.Flooded(F(152)) && F(151).door == blue,
-				String.Format("after %d tics: %s; Q %.2f; shut by water %d (were %d); %s", opT, LStr(lq), W(TQ), h.lodgerWaterShuts, lgShuts0, FrameState()));
+			Check("Q_shutOutByWaterAndADoor", lq.health > 0 && !lq.inside && lq.hurtAt == -1000 && lq.waterShuts > lgShuts0 && AjarLodger.Flooded(F(152)) && F(151).door == blue,
+				String.Format("after %d tics: %s; Q %.2f; shut by water %d (were %d); %s; %s", opT, LStr(lq), W(TQ), h.lodgerWaterShuts, lgShuts0, FrameState(), FloatStr()));
 			Next();
 		}
 		if (Op())
@@ -2826,8 +2842,8 @@ class HighWaterTest : EventHandler
 			if (opT < 140) return;
 			Check("Q_fightsOnNotDrowned", lq.health > 0 && !lq.inside && lq.waterlevel < 3 && lgDrowned[iq] == 0 && lgIn[iq] == lgIn0,
 				String.Format("%s; Q %.2f", LStr(lq), W(TQ)));
-			Check("Q_theLineNotSaidAgain", h.lodgerWaterSays == 1 && h.lodgerWaterShuts > lgShuts0,
-				String.Format("said %d times; shut by water %d times in all, %d since it came out", h.lodgerWaterSays, h.lodgerWaterShuts, h.lodgerWaterShuts - lgShuts0));
+			Check("Q_theLineNotSaidAgain", h.lodgerWaterSays == 1 && lq.waterShuts > lgShuts0,
+				String.Format("said %d times; water shut it out %d times since it came out (each time it wanted back in)", h.lodgerWaterSays, lq.waterShuts - lgShuts0));
 			Next();
 		}
 		// 4. the lock, dry: a leaf in 135; it knocks at 131 or 133, and the other leaf hung there while it knocks
@@ -2837,8 +2853,8 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			lgX = lk.hole ? lk.hole.args[0] : 0;
-			Check("K_knocksAtAnEmptyOne", (lgX == 131 || lgX == 133) && !B(TK).Wet(), String.Format("%s; %s", LStr(lk), FrameState()));
-			lgShuts0 = h.lodgerWaterShuts;
+			Check("K_knocksAtAnEmptyOne", (lgX == 131 || lgX == 133) && !B(TK).Wet(), String.Format("%s; %s; %s", LStr(lk), FrameState(), Seen(lk, mo)));
+			lgShuts0 = lk.waterShuts;
 			lgOut0 = lgOut[ik];
 			Next();
 		}
@@ -2846,29 +2862,31 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			if (opT < 105) return;
-			Check("K_aDoorKeepsItIn", lk.inside && lgOut[ik] == lgOut0 && h.lodgerWaterShuts == lgShuts0,
-				String.Format("%s; shut by water %d; %s", LStr(lk), h.lodgerWaterShuts, FrameState()));
+			Check("K_aDoorKeepsItIn", lk.inside && lgOut[ik] == lgOut0 && lk.waterShuts == lgShuts0, String.Format("%s; %s", LStr(lk), FrameState()));
 			Next();
 		}
 		// 5. the lock's sequence: the second leaf down, BLUE in 131, K at 96 (the player outside, the lock's door shut)
 		if (Op() && TakeDown(mo, "K_leafDown", Leaf(1))) { PoseF(mo, 4000, 1700, 90); Next(); }
 		if (Op() && Hang(mo, "K_blueIn131", blue, 131)) Next();
 		if (Op() && Rest("K_blue131", TK, Measured(E_K131))) Next();
-		// on the open sill over the lock: 133 on the shelf is 8 deep, its one moment
-		if (Op()) { PoseF(mo, 4032, 2272, 270); lgOut0 = lgOut[ik]; Next(); }
+		// the player swims up to the shelf (in K's water, 108 from 133's front): 133 is 8 deep, its one moment
+		if (Op()) { PoseF(mo, 4080, 2176, 0, 60); lgOut0 = lgOut[ik]; Next(); }
 		if (Op())
 		{
 			if (lgOut[ik] == lgOut0 && opT < 700) return;
 			lgIn0 = lgIn[ik];
 			Check("K_outOnTheShelfAt96", !lk.inside && lk.hole == F(133) && !AjarLodger.Flooded(F(133)) && AjarLodger.Flooded(F(135)),
-				String.Format("%s; K %.2f; %s", LStr(lk), W(TK), FrameState()));
+				String.Format("%s; K %.2f; %s; %s", LStr(lk), W(TK), FrameState(), Seen(lk, mo)));
 			Next();
 		}
 		// BLUE to 133: K to 184 over the shelf: 131 empty but flooded, 133 BLUE, 135 the leaf: shut out, it drowns
-		if (Op() && Hang(mo, "K_blueIn133", blue, 133)) { lgShuts0 = h.lodgerWaterShuts; Next(); }
+		if (Op() && Hang(mo, "K_blueIn133", blue, 133)) Next();
 		if (Op())
 		{
 			if (lk.health > 0 && opT < 1050) return;
+			let at = wh.BasinAt(lk.pos.xy);
+			Info(String.Format("the lock's lodger drowned in basin %d (%s)", at ? at.Tag() : 0, at == B(TK) ? (lk.pos.z > 80 ? "the lock, on the shelf" : "the lock")
+				: at == B(TR) ? "the reservoir: it walked through BLUE hung in 133" : "elsewhere"));
 			Check("K_shutOutAndDrowned", lk.health <= 0 && lgDrowned[ik] > 0 && lgOut[ik] == lgOut0 + 1 && lgIn[ik] == lgIn0 && AjarLodger.Flooded(F(131)),
 				String.Format("after %d tics: %s; drowning hits %d; K %.2f; %s", opT, LStr(lk), lgDrowned[ik], W(TK), FrameState()));
 			Next();
@@ -2883,6 +2901,7 @@ class HighWaterTest : EventHandler
 				Check(String.Format("keepsToItsFrames_%d", l.args[1]), lgBad[i] == 0,
 					String.Format("knocked %d, came out %d, went in %d: %s", lgKnocks[i], lgOut[i], lgIn[i], lgUsed[i]));
 			}
+			Check("C_backInto111", lgUsed[ic].IndexOf("i111") >= 0 && lgKnocks[ic] >= 1, String.Format("used: %s; %s", lgUsed[ic], LStr(lc)));
 			Check("theLineSaidOnce", h.lodgerWaterSays == 1 && h.lodgerWaterSaid,
 				String.Format("said %d times (first at t=%d); water shut a lodger out %d times", h.lodgerWaterSays, lgSaysAt, h.lodgerWaterShuts));
 			Next();
