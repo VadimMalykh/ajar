@@ -94,6 +94,8 @@ import map_borrowed                              # MAP34 "Borrowed Time" (pdox.z
 MAPS["MAP34"] = map_borrowed                    # numbering moves
 import map_found                                 # the found door lab (found.zs): last, so that no other map's numbering
 MAPS["FOUND"] = map_found                       # moves
+import map_after                                 # the after lab (then.zs, leak.zs, after.zs): last, so that no other map's
+MAPS["AFTER"] = map_after                       # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
