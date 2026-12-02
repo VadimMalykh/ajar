@@ -64,9 +64,10 @@ own; no board was promised.
 
 ### MAP20 "High Water"
 
-- **C: the left-handed bath as a room of play.** Designed 2026-12-02 ("MAP20 "High Water": the second version, as
-  decided", 3: the cell under the deep end, opened only by draining the bath from inside the copy with the Pair); to
-  be built, task `map20-bath-cell`.
+- Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+  2026-12-02)", at the end). For Fable: the measure (line 19) found more answers than the design's, the bath drained
+  later from outside (the twin hung elsewhere, a third door draining that basin, the leaf in 141 hung last and the
+  swim made before the bath falls); left as built, to decide.
 
 ### MAP21 "In the Long Run"
 

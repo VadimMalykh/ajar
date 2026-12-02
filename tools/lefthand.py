@@ -115,6 +115,21 @@ def left_handed(dest, src, axis, at, shift, *, marker=True, hide=False):
     return box
 
 
+def grow(dest, box, more):
+    """The marker of the copy put in `dest` whose box is `box` (left_handed's) made to stand over `more` (x1, y1, x2,
+    y2) too, so that what stands there at the start is flipped and kept off the automap with the copy (MAP20's cell
+    under the deep end, built in the level's map beside the copy). Returns the new box."""
+    new = (min(box[0], more[0]), min(box[1], more[1]), max(box[2], more[2]), max(box[3], more[3]))
+    for chunk in dest.chunks:
+        for t in chunk[4]:
+            if t["type"] == LEFTHANDED_T and (t["x"], t["y"]) == ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2) \
+                    and (t["arg0"], t["arg1"]) == (int((box[2] - box[0]) / 2) + 1, int((box[3] - box[1]) / 2) + 1):
+                t.update(x=float((new[0] + new[2]) / 2), y=float((new[1] + new[3]) / 2),
+                         arg0=int((new[2] - new[0]) / 2) + 1, arg1=int((new[3] - new[1]) / 2) + 1)
+                return new
+    raise SystemExit(f"lefthand.grow: no copy's marker over {box}")
+
+
 def hidden(dest, box):
     """A marker (AjarLeftHanded, args[3] 1) that flips nothing and keeps the lines in `box` (x1, y1, x2, y2) off the
     automap until a player stands in it, as left_handed(hide=True) keeps a copy's (MAP20's secret night room)."""
