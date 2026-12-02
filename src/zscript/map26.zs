@@ -1085,14 +1085,14 @@ class Map26Test : EightTest
 		// NE: the launcher's hall. id's line 648 shuts NE behind the player; id's 211 builds the stair; the demons of the
 		// closet (21) come down it; id's switch in the closet (218) opens NE again
 		if (At()) { PoseAt(mo, NE, 48); PressUse(mo); }
-		if (Seg(40) && tt == 39) Check("neOpens", GateOpen(NE) > 56, String.Format("%.0f open", GateOpen(NE)));
+		// (id's NE door opens for good, S1; while it is still opening Doom's Door_Close does nothing to it: the walk starts
+		// once it is up, as a player's would, 500 into the hall)
+		if (Seg(80) && tt == 79) Check("neOpens", GateOpen(NE) > 128, String.Format("%.0f open", GateOpen(NE)));
 		if (At()) { Pose(mo, 2600, 3290, 90); Keys(WALKKEY); }
-		// (NE is id's door that shuts again: its own wait shuts it, and id's line 648 shuts it if it has been opened
-		// again; while it waits Doom's Door_Close does nothing to it)
-		if (Seg(330))
+		if (Seg(100))
 		{
 			if (mo.pos.y > 3360) Keys();
-			if (tt == 329) Check("neShutsBehindHim", GateOpen(NE) < 1 && mo.pos.y > 3328, String.Format("NE %.0f open; %s", GateOpen(NE), Where(mo)));
+			if (tt == 99) Check("neShutsBehindHim", GateOpen(NE) < 1 && mo.pos.y > 3328, String.Format("NE %.0f open; %s", GateOpen(NE), Where(mo)));
 		}
 		if (At()) { stairs0 = FloorOf(TAG_STAIRS); demonsIn21 = CountIn("Demon", 2688, 2432, 3328, 2688); Pose(mo, 3008, 3470, 90); Keys(WALKKEY); }
 		if (Seg(30) && mo.pos.y > 3560) Keys();
@@ -1207,7 +1207,7 @@ class Map26Test : EightTest
 		View(mo, 22, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667) and the brass frame at its top");
 		View(mo, 23, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
 		View(mo, 24, 256, 2728, 180, "BLUE's room (moved into the void west of Tricks and Traps): its far side");
-		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1864..2064)");
+		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1888..2064)");
 		// behind NE: id's launcher's hall
 		if (tic == 20 + 70 * 26 - 40) { PoseAt(mo, NE, 48); PressUse(mo); }
 		View(mo, 26, 2140, 2720, 45, "H: NE opened: id's alcove and the rocket launcher's hall behind it");
