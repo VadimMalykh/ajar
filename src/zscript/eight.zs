@@ -54,7 +54,7 @@ class EightTest : EventHandler
 	string Where(Actor a) { return a ? String.Format("(%.1f,%.1f,%.1f) angle %.1f piece %d sector %d", a.pos.x, a.pos.y, a.pos.z, a.angle, PieceOf(a), a.CurSector.Index()) : "gone"; }
 	bool Facing(Actor a, double ang) { return abs(Actor.DeltaAngle(a.angle, ang)) < 1; }
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
-	string Music() { return String.Format("music %s, changes %d", c.playing, c.musicChanges); }
+	string Music() { return String.Format("music %s, changes %d, the last at %d (now %d), wanted %s for %d", c.playing, c.musicChanges, c.musicAt, level.maptime, c.doomWant, c.doomWaited); }
 	double CZ(Sector s) { return s.ceilingplane.ZatPoint(s.centerspot); }
 	double FZ(Sector s) { return s.floorplane.ZatPoint(s.centerspot); }
 	double Opening(Sector s) { return s ? CZ(s) - FZ(s) : -1; }
@@ -861,37 +861,63 @@ class EightTest : EventHandler
 	}
 
 	// === MODE=8: the music ========================================================================================
-	int changes;
+	// (since 2026-12-02, PLAN.md "Music: a change by place waits until the one playing has had 30 seconds": a change
+	// by place waits until the wanted music has been the same 70 tics and the one playing has had 30 s)
+	int changes, waitFrom, waitStart;
+	bool sawBefore;
+	// the 70 tics alone (the one playing has had its 30 s): not at 69 tics after the pose at the tic before, at 70
 	void Wait70(string name, string before, string after, Actor mo)
 	{
-		if (Seg(69) && tt == 68) Check(name .. "Waits", c.playing == before, Music());
-		if (At()) Check(name .. "After70", c.playing == after, Music());
+		if (Seg(69) && tt == 68) Check(name .. "Waits", c.playing == before && level.maptime - c.musicAt > AjarClassic.MUSIC_MIN_TICS, Music());
+		if (At()) Check(name .. "After70", c.playing == after && c.musicAt == level.maptime, Music());
+	}
+	// the 30 s: a segment of MUSIC_MIN_TICS + 72 tics from the pose (or the flag) at the tic before; the change is due
+	// 30 s after the last one (and not before the 70 tics): not at the tic before, however long the new one has been
+	// wanted; at it exactly
+	void WaitMusic(string name, string before, string after, Actor mo)
+	{
+		int MIN = AjarClassic.MUSIC_MIN_TICS, n = MIN + 72;
+		if (!Seg(n)) return;
+		if (tt == 0) { waitFrom = c.musicAt; waitStart = level.maptime; sawBefore = false; }
+		int due = max(waitFrom + MIN, waitStart + AjarClassic.DOOM_MUSIC_WAIT - 1);
+		if (level.maptime == due - 1)
+		{
+			sawBefore = true;
+			Check(name .. "NotBeforeThirtySeconds", c.playing == before && c.doomWant == after && c.doomWaited >= AjarClassic.DOOM_MUSIC_WAIT,
+				String.Format("%d tics since the last change; ", level.maptime - waitFrom) .. Music());
+		}
+		if (tt == n - 1) Check(name .. "AtThirtySeconds", sawBefore && c.playing == after && c.musicAt == due && due == waitFrom + MIN,
+			String.Format("%d tics after the change before; ", c.musicAt - waitFrom) .. Music());
 	}
 	void Musics(Actor mo)
 	{
 		if (At()) { Check("ownMusicAtOnceOnTheFirstTic", c.playing == "AJM_ENGN" && c.musicChanges == 0, Music()); HangIn(red, E, mo); }
 		if (At()) Pose(mo, 2016, 2592, 0);
-		Wait70("hub", "AJM_ENGN", "D_DDTBLU", mo);
+		WaitMusic("hub", "AJM_ENGN", "D_DDTBLU", mo);
+		// 30 s in the hub: from then on only the 70-tic wait holds a change
+		if (Seg(AjarClassic.MUSIC_MIN_TICS) && tt == 0) Info("30 s in the hub from " .. Music());
 		// through RED into The Crusher and back within the wait: nothing changes
 		if (At()) { changes = c.musicChanges; Into(mo, E, 48); }
 		if (Seg(30) && tt == 29) { Keys(); Info("in the crusher: " .. Music()); }
 		if (At()) Into(mo, FRED, 60);
-		if (Seg(35) && tt == 34) { Keys(); Check("throughAndBackWithinTheWait", PieceOf(mo) == 1 && c.playing == "D_DDTBLU" && c.musicChanges == changes, Where(mo) .. "; " .. Music()); }
+		if (Seg(35) && tt == 34) { Keys(); Check("throughAndBackWithinTheWait", PieceOf(mo) == 1 && c.playing == "D_DDTBLU" && c.musicChanges == changes
+			&& level.maptime - c.musicAt > AjarClassic.MUSIC_MIN_TICS, Where(mo) .. "; " .. Music()); }
 		if (At()) Pose(mo, CX - 160, 1000, 90);
 		Wait70("crusher", "D_DDTBLU", "D_THE_DA", mo);
 		if (At()) Pose(mo, UX + 1300, 900, 90);
-		Wait70("underhalls", "D_THE_DA", "D_STALKS", mo);
+		WaitMusic("underhalls", "D_THE_DA", "D_STALKS", mo);
 		if (At()) Pose(mo, 2016, 2120, 90);
-		Wait70("ajarsRoom", "D_STALKS", "AJM_ENGN", mo);
+		WaitMusic("ajarsRoom", "D_STALKS", "AJM_ENGN", mo);
 		if (At()) Pose(mo, CX - 160, 1000, 90);
-		Wait70("crusherAgain", "AJM_ENGN", "D_THE_DA", mo);
-		// the last fight: the level's own everywhere, at once
-		if (At()) c.lastFight = true;
-		if (At()) Check("lastFightOwnMusicAtOnce", c.playing == "AJM_ENGN", Music());
+		WaitMusic("crusherAgain", "AJM_ENGN", "D_THE_DA", mo);
+		// the last fight: the level's own everywhere, at once (an event: 3 s after the last change)
+		if (Seg(35) && tt == 34) c.lastFight = true;
+		if (At()) Check("lastFightOwnMusicAtOnce", c.playing == "AJM_ENGN" && c.musicAt == level.maptime, Music());
 		if (At()) Pose(mo, 2016, 2592, 0);
 		if (Seg(100) && tt == 99) Check("lastFightOwnMusicInDoomsRooms", c.playing == "AJM_ENGN" && PieceOf(mo) == 1, Music());
+		// the flag off: the 30 s count from the last fight's change
 		if (At()) c.lastFight = false;
-		Wait70("afterTheLastFight", "AJM_ENGN", "D_DDTBLU", mo);
+		WaitMusic("afterTheLastFight", "AJM_ENGN", "D_DDTBLU", mo);
 	}
 
 	// === MODE=9: views (tools/smoke_EIGHT_9.cfg: a screenshot at 50 + 70 n) ========================================

@@ -13,7 +13,10 @@ the chute lets it be in a level (water.zs).
 AJBY A0: MAP20's buoy, a red-and-white ball 24 across with a top mark, its
 origin at its bottom (water.zs, AjarBuoy).
 AJFJ A0..D0: the lower yard's fountain jet, 96 high, four frames
-(AjarFountainJet)."""
+(AjarFountainJet).
+AJLD A0, AJLS A0 and B0: MAP20's float, the coal lighter (AjarLighter,
+2026-12-02): its plank deck seen from above (a flat sprite, 80 x 80), a
+tarred side and an end with its draught marks (wall sprites, 80 x 44)."""
 import math
 import random
 
@@ -221,7 +224,79 @@ def jet(frame):
     return im
 
 
+def lighter_deck():
+    """MAP20's float, the coal lighter, from above (AjarLighterDeck, a flat sprite 80 x 80, its middle the grab):
+    a plank deck, grey with weather, its seams dark; a tarred gunwale round it; an iron bollard at each end; a
+    hatch in the middle with coal dust about it."""
+    n = 80
+    wood, seam, tar, iron = (132, 118, 98), (58, 50, 42), (34, 30, 28), (52, 52, 56)
+    rnd = random.Random(2148)
+    im = Img(n, n, wood)
+    for y in range(n):                                   # planks 8 wide running along the hull
+        for x in range(n):
+            k = x // 8
+            f = 0.9 + 0.1 * ((k * 37) % 7) / 6 + rnd.uniform(-0.04, 0.04)
+            im.set(x, y, shade(wood, f))
+        for k in range(0, n, 8):
+            im.set(k, y, seam)
+    for _ in range(10):                                  # butts
+        x, y = 8 * rnd.randrange(10), rnd.randrange(8, 72)
+        im.rect(x, y, x + 8, y + 1, seam)
+    im.rect(0, 0, n, 5, tar)                             # the gunwale, tarred
+    im.rect(0, n - 5, n, n, tar)
+    im.rect(0, 0, 5, n, tar)
+    im.rect(n - 5, 0, n, n, tar)
+    im.frame(1, 1, n - 1, n - 1, shade(tar, 2.2), 1)
+    for cx in (10, n - 11):                              # the bollards
+        im.disc(cx, 40, 4, iron)
+        im.disc(cx - 1, 39, 2, shade(iron, 1.6))
+    im.rect(26, 24, 54, 56, shade(tar, 1.4))             # the hatch, its coaming and its boards
+    im.rect(28, 26, 52, 54, (46, 42, 38))
+    for y in range(28, 54, 6):
+        im.rect(28, y, 52, y + 1, (30, 28, 26))
+    for _ in range(120):                                 # coal dust
+        im.set(rnd.randrange(6, 74), rnd.randrange(6, 74), (24, 24, 26))
+    return im
+
+
+def lighter_side(end=False):
+    """MAP20's float, a side (AjarLighterSide, a wall sprite 80 x 44, its foot the bottom row): tarred strakes, a
+    lighter wale under the gunwale's cap, weed along the bottom where the water stands; on an end (`end`) the
+    draught marks in white at 4 and 8 over its foot (it draws 8) and a towing eye."""
+    w, h = 80, 44
+    tar, wale, cap, weed = (36, 32, 30), (84, 70, 54), (112, 100, 84), (54, 70, 44)
+    rnd = random.Random(2149 + end)
+    im = Img(w, h, tar)
+    for y in range(h):
+        f = 0.85 + 0.08 * (((y // 6) * 5) % 4)
+        for x in range(w):
+            im.set(x, y, shade(tar, f + rnd.uniform(-0.05, 0.05)))
+        if y % 6 == 0:
+            im.rect(0, y, w, y + 1, (18, 16, 16))
+    im.rect(0, 0, w, 3, cap)                             # the cap
+    im.rect(0, 5, w, 9, wale)                            # the wale and its bolts
+    im.rect(0, 9, w, 10, shade(wale, 0.5))
+    for x in range(0, w, 10):
+        im.set(x + 4, 7, shade(wale, 1.5))
+    for y in range(h - 9, h):                            # the weed line
+        for x in range(w):
+            if rnd.random() < 0.55 + 0.05 * (y - (h - 9)):
+                im.set(x, y, shade(weed, rnd.uniform(0.7, 1.2)))
+    if end:
+        white = (226, 224, 216)
+        for d in (4, 8):                                 # the draught marks, d over its foot
+            y = h - 1 - d
+            im.rect(6, y, 14, y + 1, white)
+            digit_text(im, str(d), 16, y - 2, white, scale=1)
+        im.disc(40, 16, 3, (60, 60, 64))                 # the towing eye
+        im.disc(40, 16, 1, tar)
+    return im
+
+
 def make(out):
+    out["sprites/AJLDA0.png"] = lighter_deck().png(grab=(40, 40))
+    out["sprites/AJLSA0.png"] = lighter_side().png(grab=(40, 44))
+    out["sprites/AJLSB0.png"] = lighter_side(end=True).png(grab=(40, 44))
     out["textures/AJGAUGE.png"] = gauge().png()
     out["textures/AJFLOATM.png"] = float_mark().png()
     out["sprites/AJWHA0.png"] = wheel().png(grab=(64, 64))

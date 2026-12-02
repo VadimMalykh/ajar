@@ -26,20 +26,24 @@
 
 class AjarClassic : EventHandler
 {
-	const DOOM_MUSIC_WAIT = 70;   // tics the leak's change of music must be wanted, the same, before it is made (WorldTick)
+	const DOOM_MUSIC_WAIT = 70;       // tics a change of music by place must be wanted, the same, before it is made (WorldTick)
+	const MUSIC_MIN_TICS = 35 * 30;   // ... and tics the music playing must have played since the last change (30 s)
 
 	string playing;          // the music of the piece the player is in (user_music), "" before the first tic
 	int musicChanges;
+	int musicAt;             // level.maptime of the last change (the level's first music's: 0 or its first tic)
+	int musicMinTest;        // the tests: a shorter minimum than MUSIC_MIN_TICS (0: the rule's own)
+	int timeWas;             // the player's time on the last tic + 1 (0: a level of one time, or no tic yet)
 	string doomMusic;        // a level with a leak (MAP25): the last piece's music heard NOW (user_music), "" before it
-	string doomWant;         // ... the music the leak's rule wants and is not playing yet, wanted doomWaited tics
+	string doomWant;         // a change by place wanted and not made yet: the music, wanted doomWaited tics in a row
 	int doomWaited;
 	// all kept in a savegame, and GZDoom (4.12) puts on again at a load the music that played when it was saved
 	// (map25.zs MODE=7)
 	// Music by place with a wait (the eight doors lab, EIGHT; for MAP26): a level whose sectors carry user_musicwait
 	// (classic.py, music_by_place). Ajar's places (no user_music) play the level's own music (MAPINFO's, ownMusic), a
-	// piece of Doom its map's own; every change waits until the wanted music has been the same for DOOM_MUSIC_WAIT tics
-	// in a row, but the first (the level's first tic). With lastFight set (by the level's own code: "the last fight")
-	// the level's own plays everywhere, Doom's rooms included, and at once.
+	// piece of Doom its map's own; every change but the first (the level's first tic) is by place and waits as
+	// WorldTick says. With lastFight set (by the level's own code: "the last fight") the level's own plays everywhere,
+	// Doom's rooms included, and at once.
 	bool waitAll;
 	string ownMusic;
 	bool lastFight;
@@ -82,22 +86,30 @@ class AjarClassic : EventHandler
 	// BEFORE's), NOW the piece's own where the player stands in a piece, else the level's own (mapinfo).
 	// Doom's music wherever Doom is (a level with a leak, AjarLeakHandler: MAP25; PLAN.md, "MAP25: Doom's music
 	// wherever Doom is", 2026-11-29): once the player has heard a piece's music NOW (doomMusic: Entryway's, the
-	// first time he stands in it), a sector NOW of no music of its own in a region that is taken (leak.zs) plays
-	// that music instead of the level's own; a sector of no region or of one untaken the level's own, as before.
-	// A change between those two (walked across, or a region taken or untaken under the player) is made only once
-	// it has been wanted, the same, for DOOM_MUSIC_WAIT tics in a row: a piece starts from its beginning, and a fire
-	// door's leaf or a short step across would chop it. Every other change is made at once, as before.
+	// first time he stands in it, whether or not its music is then played), a sector NOW of no music of its own in a
+	// region that is taken (leak.zs) plays that music instead of the level's own; a sector of no region or of one
+	// untaken the level's own, as before.
+	// When a change is made (since 2026-12-02, PLAN.md "Music: a change by place waits until the one playing has had
+	// 30 seconds"; on every level this handler plays): a change by place (the player's time the same as on the tic
+	// before, and the music wanted other than the one playing because of where he stands or what the place has
+	// become: into or out of a piece of Doom, across a taken region's frontier, a region taken or untaken under him)
+	// is made only once the wanted music has been the same for DOOM_MUSIC_WAIT tics in a row and the one playing has
+	// played for MUSIC_MIN_TICS (30 s) since the last change; until both hold nothing changes, and if the wanted one
+	// becomes the playing one again meanwhile nothing is owed. A change by event is made at once: the level's first
+	// music, the player's time changed since the last tic (a door to another time, the music lever th.musicOff), the
+	// last fight (lastFight); the 30 s then count from it. (The reel, time.zs, and then.zs's music by time are not
+	// this handler's.)
 	override void WorldTick()
 	{
 		if (CVar.GetCVar("ajar_autotest").GetInt() == 7) Console.Printf("AJARTEST info %s tic %d at %d ms", level.mapname, level.maptime, MSTime());
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		string m = mo.CurSector.GetUDMFString('user_music');
-		bool slow = false;
+		int t = -1;              // the player's time, -1 on a level of one time
 		let th = AjarThenHandler.Get();
 		if (th && th.ready && th.when)
 		{
-			int t = th.musicOff ? AjarThen.T_NOW : th.when.TimeOf(mo.pos.xy);
+			t = th.musicOff ? AjarThen.T_NOW : th.when.TimeOf(mo.pos.xy);
 			let lk = AjarLeakHandler.Get();
 			if (t == AjarThen.T_BEFORE) m = AjarThenHandler.BEFORE_MUSIC;
 			else if (t == AjarThen.T_THEN) m = th.ThenMusic();
@@ -105,30 +117,28 @@ class AjarClassic : EventHandler
 			else
 			{
 				m = th.nowMusic;
-				if (lk && lk.ready && doomMusic != "" && doomMusic != m)
-				{
-					if (lk.IsTaken(AjarLeakHandler.RegionOf(mo.CurSector))) m = doomMusic;
-					slow = playing == doomMusic || playing == th.nowMusic;
-				}
+				if (lk && lk.ready && doomMusic != "" && doomMusic != m && lk.IsTaken(AjarLeakHandler.RegionOf(mo.CurSector))) m = doomMusic;
 			}
 		}
-		else if (waitAll)
-		{
-			if (lastFight || m == "") m = ownMusic;
-			slow = !lastFight && playing != "";
-		}
+		else if (waitAll && (lastFight || m == "")) m = ownMusic;
+		bool event = playing == "" || t + 1 != timeWas || waitAll && lastFight;
+		timeWas = t + 1;
 		if (m == "" || m == playing) { doomWant = ""; doomWaited = 0; return; }
-		if (slow)
+		if (!event)
 		{
 			if (m != doomWant) { doomWant = m; doomWaited = 0; }
-			if (++doomWaited < DOOM_MUSIC_WAIT) return;
+			doomWaited++;
+			if (doomWaited < DOOM_MUSIC_WAIT || level.maptime - musicAt < MinTics()) return;
 		}
 		doomWant = "";
 		doomWaited = 0;
 		if (playing != "") musicChanges++;
 		playing = m;
+		musicAt = level.maptime;
 		S_ChangeMusic(m);
 	}
+
+	int MinTics() { return musicMinTest > 0 ? musicMinTest : MUSIC_MIN_TICS; }
 }
 
 class ClassicTest : EventHandler
@@ -165,7 +175,24 @@ class ClassicTest : EventHandler
 	string Where(Actor a) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f piece %d sector %d", a.pos.x, a.pos.y, a.pos.z, a.angle, PieceOf(a), a.CurSector.Index()); }
 	bool Facing(Actor a, double ang) { return abs(Actor.DeltaAngle(a.angle, ang)) < 1; }
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
-	string Music() { return String.Format("music %s, changes %d", c.playing, c.musicChanges); }
+	string Music() { return String.Format("music %s, changes %d, the last at %d (now %d), wanted %s for %d", c.playing, c.musicChanges, c.musicAt, level.maptime, c.doomWant, c.doomWaited); }
+	// a change of music by place (AjarClassic.WorldTick; PLAN.md, "Music: a change by place waits until the one playing
+	// has had 30 seconds", 2026-12-02): StartWait(k) at the tic before sets wait k to end 2 tics after the last change
+	// + 30 s; Thirty(k): not at the tic before (however long the new one has been wanted), at 30 s exactly
+	int waitLen[4], waitFrom;
+	bool sawBefore;
+	void StartWait(int k) { waitFrom = c.musicAt; sawBefore = false; waitLen[k] = waitFrom + AjarClassic.MUSIC_MIN_TICS + 2 - level.maptime; }
+	void Thirty(int k, string name, string before, string after)
+	{
+		int MIN = AjarClassic.MUSIC_MIN_TICS;
+		if (!Seg(waitLen[k])) return;
+		if (level.maptime == waitFrom + MIN - 1)
+		{
+			sawBefore = true;
+			Check(name .. "NotBeforeThirtySeconds", c.playing == before && c.doomWant == after && c.doomWaited >= AjarClassic.DOOM_MUSIC_WAIT, Music());
+		}
+		if (tt == waitLen[k] - 1) Check(name .. "AtThirtySeconds", sawBefore && c.playing == after && c.musicAt - waitFrom == MIN, String.Format("%d tics after the change before; ", c.musicAt - waitFrom) .. Music());
+	}
 
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
 	{
@@ -322,7 +349,8 @@ class ClassicTest : EventHandler
 			Check("walkedIntoDeadSimple", PieceOf(mo) == 2 && mo.pos.x < 6592 && abs(mo.pos.y + 208) < 4, Where(mo));
 			Check("arrivedFacingWest", Facing(mo, 180), Where(mo));
 		}
-		if (Seg(3) && tt == 2) Check("musicDeadSimple", c.playing == "D_SHAWN", Music());
+		if (Seg(3) && tt == 2) { Check("musicDeadSimpleWaits", c.playing == "D_RUNNIN" && c.doomWant == "D_SHAWN", Music()); StartWait(0); }
+		Thirty(0, "musicDeadSimple", "D_RUNNIN", "D_SHAWN");
 		// and back: east into the far side, out of frame 101 going south
 		if (At()) { mo.angle = 0; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39)
@@ -331,7 +359,8 @@ class ClassicTest : EventHandler
 			Check("walkedBackToEntryway", PieceOf(mo) == 1 && mo.pos.y < 1280 && abs(mo.pos.x + 288) < 4, Where(mo));
 			Check("arrivedFacingSouth", Facing(mo, 270), Where(mo));
 		}
-		if (Seg(3) && tt == 2) Check("musicEntrywayAgain", c.playing == "D_RUNNIN", Music());
+		if (Seg(3) && tt == 2) { Check("musicEntrywayAgainWaits", c.playing == "D_SHAWN" && c.doomWant == "D_RUNNIN", Music()); StartWait(1); }
+		Thirty(1, "musicEntrywayAgain", "D_SHAWN", "D_RUNNIN");
 		// BLUE into frame 103 in Dead Simple: the Ajar room; and back
 		if (At()) { blue.Used(mo); Check("tookBlue", h.carried == blue, h.said); }
 		if (At()) Pose(mo, 6304, 730, 90);
@@ -737,7 +766,8 @@ class ClassicTest : EventHandler
 		if (At()) Check("greenHungInEntryway", green.frame && green.frame.args[0] == 101 && !h.carried, h.said);
 		if (At()) Keys(WALKKEY);
 		if (Seg(30) && tt == 29) { Keys(); Check("walkedIntoTheCatacombs", PieceOf(mo) == 4 && Facing(mo, InAngle(203)), Where(mo)); }
-		if (Seg(3) && tt == 2) Check("musicCatacombs", c.playing == "D_THE_DA", Music());
+		if (Seg(3) && tt == 2) { Check("musicCatacombsWaits", c.playing == "D_RUNNIN" && c.doomWant == "D_THE_DA", Music()); StartWait(2); }
+		Thirty(2, "musicCatacombs", "D_RUNNIN", "D_THE_DA");
 		// walking at these coordinates: 20 tics from standing, as far as in Dead Simple's yard near (6400, -208)
 		if (At()) { PoseAt(mo, 203, 40, true); from = mo.pos; Keys(WALKKEY); }
 		if (Seg(20) && tt == 19) { Keys(); walked22 = (mo.pos.xy - from.xy).Length(); }
@@ -790,7 +820,8 @@ class ClassicTest : EventHandler
 		if (Seg(30) && tt == 29) { Keys(); Check("nirvanaToDeadSimple", PieceOf(mo) == 2 && mo.pos.x < 6592 && Facing(mo, 180), Where(mo)); }
 		if (At()) { mo.angle = 0; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39) { Keys(); Check("deadSimpleBackToNirvana", PieceOf(mo) == 3 && Facing(mo, InAngle(105)), Where(mo)); }
-		if (Seg(3) && tt == 2) Check("musicNirvana", c.playing == "D_SHAWN", Music());
+		if (Seg(3) && tt == 2) { Check("musicNirvanaWaits", c.playing == "D_THE_DA" && c.doomWant == "D_SHAWN", Music()); StartWait(3); }
+		Thirty(3, "musicNirvana", "D_THE_DA", "D_SHAWN");
 
 		// Nirvana changed in code at build time (classic.py, nirvana()): edits by index, then cut down to TRIM21
 		if (At())
