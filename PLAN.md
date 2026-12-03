@@ -67,10 +67,13 @@ own; no board was promised.
 - Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
-  with owed plans") was built the same day ("MAP20: music by place (built 2026-12-02)", at the end): the fast
-  piece `AJM_EGR1` beyond the sluice, the slow `AJM_EGR5` back in the works, each change after a wait. For play
-  (Vadim): whether the fast piece suits, whether the cut between the two is too abrupt, the waits (1 s in, 6 s
-  back, 10 s at least of each piece).
+  with owed plans") was built the same day by place ("MAP20: music by place (built 2026-12-02)"), and on
+  2026-12-03 by the fight ("MAP20: music by the fight (built 2026-12-03)", at the end): the fast piece `AJM_EGR1`
+  1 s after the player first stands in the boiler house, held through the yards, the dock, the tunnel, the hall
+  and the night room; the slow `AJM_EGR5` back after 2 min without a break away from the fights (the first half;
+  once the machine hall is reached, the yards too); beyond the sluice brings the fast one again. For play
+  (Vadim): whether 2 min is right, whether the yards should stop counting once the hall is reached, the cut
+  between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
 
@@ -33884,6 +33887,9 @@ to its frame."), a Stray door on its way, a door nailed by a room of goes (pdox.
   again).
 
 ## MAP20: music by place (built 2026-12-02)
+
+(Superseded in part by "MAP20: music by the fight (built 2026-12-03)", at the end: the fast piece begins at the boiler
+house and is held through the fights.)
 
 **Vadim** (2026-12-02, playing MAP20): "map20 - could we change music for the second half to something more
 active?"; then: "if user played this scenario (first went to the main exit through the battle, and we changed music to
