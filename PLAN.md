@@ -107,6 +107,11 @@ own; no board was promised.
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
   the way AFTER, in one step", at the end of this file).
+- Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
+  "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
+  the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
+- **B: AFTER's look.** AFTER still wears NOW's taken look. The board (the base, three skies, three looks; branch
+  `after25-look`, not merged; PLAN.md's section comes with it) is with Vadim; nothing is chosen (2026-12-04).
 - **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
   related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
   talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
