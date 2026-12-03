@@ -682,8 +682,10 @@ class ThenTest : EventHandler
 	int turnsAtSave, loadedAt;
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (e.IsSaveGame || !Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 8) return;
+		if (e.IsSaveGame || !Testing()) return;
 		let w = AjarThen.Find();
+		if (CVar.GetCVar("ajar_autotest").GetInt() == 9) AjarMapCount.Kept(w, kept, secKept);      // (MODE=9's shots: Only)
+		if (CVar.GetCVar("ajar_autotest").GetInt() != 8) return;
 		markNow = markThen = -1;
 		for (int i = 0; i < level.lines.Size() && (markNow < 0 || markThen < 0); i++)
 		{
