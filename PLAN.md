@@ -125,10 +125,6 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the Circle's fight, new in the third version, included).
-- **B: the lion's cage in the room behind the hub's E door.** The room does nothing but hold its tenants; id's
-  lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
-  now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
-  behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
 - **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
   is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
   it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
@@ -220,34 +216,6 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   - **The model.** `tools/puzzle26.py` gets new places; its size is near the build's limit (see the exit puzzle).
   - **With the other three.** The exit puzzle, the brass frame that takes any door and the Pair (above) change
     the same night room: designed together as one version, settled on Fable with Vadim first.
-- **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
-  with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
-  needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
-  (201) is cut into the box's wall: the crusher's block coming down shows no side face (an upper texture missing on
-  the lines round the crusher's sector, or on the lines the cut for the far side made; or the face is there and
-  dark). If not that: the red key door in A (J1's, DOORRED2) and what stands by it; ask Vadim which when it is
-  taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
-  half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
-  is one.
-- **A: a hung door's leaf is lower than its frame.** Vadim, 2026-12-02, from play, with a shot of GREEN hung in a
-  frame of C's hall, its leaf open: "Also some issue with green door". Not looked at in the game by the session;
-  read from the shot and the code: the hole in the wall is about a third taller than the leaf beside it. MAP26's
-  recesses and stubs are 128 high (`height=128` in every `cut` and `recess` of `tools/map_anydoor.py`: a cyberdemon
-  is 110), the leaf is the usual 96 (`ajarmap.DOOR_H`), so every door of MAP26 hangs 32 short of its lintel, in
-  frames, gates and far sides alike. Plan: ask Vadim that this is what he meant; then the leaf as high as its
-  frame in MAP26 (the leaf's actor scaled or a 128 leaf picture, by the recess's height), looked at in MODE 9's
-  views of a hung door open and shut; the other levels' leaves (96 in 96) unchanged.
-- **A: a teleporter's pad is drawn split in four.** Vadim, 2026-12-02, from play, with a shot of a teleporter closet
-  (floor and ceiling pads both cut by a cross off their middle): "Issue with teleport drawing". Read from the code,
-  not yet measured: Doom's flats lie on the world's 64 grid, and four of the five pieces are moved by offsets that
-  are no multiple of 64 (`tools/map_anydoor.py`: A (624, -400), C (4600, 1500), D (8000, 2000), the Circle (4400,
-  -2200); H (0, 0) alone is on the grid), and `tools/classic.py` moves vertices and things only: no flat is panned.
-  So every flat of those pieces sits off id's place: seen on the pads (GATE1 to GATE4), and to be looked for on
-  ceiling lights and tiled floors too. The same holds for the labs made by `classic.py` (CLASSIC, PIECE, EIGHT) and
-  for MAP25's Doom piece if it is moved. Plan: `classic.Piece` pans the floor and ceiling of every sector it keeps
-  by its offset modulo 64 (UDMF `xpanningfloor`, `ypanningfloor`, `xpanningceiling`, `ypanningceiling`; the sign by
-  a look at one pad), Ajar's own sectors between pieces left as they are; a view of each kept teleporter (A's 94,
-  C's 125, the pit's, the Circle's) in MODE 9.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -33602,7 +33570,7 @@ Frame 108 is in it (the model stayed well under the two million states).
 see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
 blue door; the hell knights before the blue door are not seen from the porch.
 
-## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice, nothing built)
+## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice; built 2026-12-03: "MAP26: three mends and the lion's cage", at the end)
 
 **Vadim** (2026-12-02, playing the third version, with a shot of the room behind the hub's E door): "what about this
 room? Anything it can do?" Offered by the session (Claude on Fable): 1 the lion's cage, 2 only a reward, 3 the face
@@ -34826,3 +34794,110 @@ through; the fault is that nothing says which time the machine leads to, nor tha
   doors' notices eighty years old, doors a third age older) and three looks to choose from ("Left to the weather",
   "Doom for good", "The Institute, forty years dead"). Vadim: "Yes, let's go as proposed."
 
+
+## MAP26: three mends and the lion's cage (built 2026-12-03)
+
+The four MAP26 items of "Owed" (the teleporter's pad, the leaf, the press, the lion's cage), as settled on Fable
+and handed to a worker (Claude on Opus) in task `map26-mends`. Not played by hand: every result below is from the
+tests and the headless views.
+
+**1. The pads drawn split: flats panned by the piece's offset.**
+- Wrong: `tools/classic.py` moved a piece's vertices and things only; Doom's flats lie on the world's 64 grid, so
+  in a piece moved by an offset that is no multiple of 64 every flat sat off id's place (the pads cut by a cross).
+- Done: `classic.Piece` pans the floor and ceiling of every sector it keeps by the offset, `xpanning = -dx mod 64`,
+  `ypanning = dy mod 64` (the sign by a look at the pads: UDMF reads the flat at x + xpan, -y + ypan). A piece on
+  the grid gets no panning key: its map is byte for byte as before. Ajar's own sectors between pieces are as they
+  were.
+- MAP26: A (624, -400) is panned x 16, y 48; C (4600, 1500) x 8, y 28; D (8000, 2000) y 16; the Circle (4400,
+  -2200) x 16, y 40; H (0, 0) nothing (246 sectors with a panning key). The kept teleporters: A's 94 (MAP02's own)
+  and C's 125 (MAP06's own); the pit's and the Circle's are cut. MODE 9 views 57 and 58 (A's pad, C's pad): whole.
+- The labs: CLASSIC, CLASSIC4, EIGHT and PIECE unchanged (their pieces lie on the grid); EIGHT4 changed by panning
+  alone (its TEXTMAP otherwise identical); MAP25's Doom piece unchanged (MAP25.wad identical in both packages).
+
+**2. The hung leaf as high (and as wide) as its frame.**
+- Wrong: MAP26's frames, gates and far sides open 120 to 132 high and 128 wide; the leaf was always 96 by 64.
+- Done (`src/zscript/leaf.zs`): `AjarLeafRoom.HeightIn` takes the opening's height (a gate: the Doom door's top
+  when open, `AjarDoomLab.OpenTop`; a frame: the lower of the line's two ceilings at its middle) less the frame's
+  floor; the leaf is that high where it is more than 96, else 96 as always. Its width is the frame line's length
+  where that is more than 64, else 64. `SetLeaf` scales the leaf's actor by both (`Scale.Y`, `Scale.X`), hinges it
+  at the jamb, and the clearance (`Solid`, `Clear`, `BeforeSwitch`) and the USE reach count with the leaf's own
+  height and width. A leaf taken down leans at (1, 1) again (`ajar.zs`, `AjarDoor.Show`). A frame of 96 by 64
+  takes exactly the old path.
+- Which frames: MAP26 19 of its 20 (the gates 132, the frames 128, 104 to 106 120; 101 alone is 96); EIGHT's 6 gates
+  of 8 (124 high): those leaves are taller there too. No other map has a frame higher than 96 or wider than 64.
+- The far side's shut face: a door picture (64 wide) on a 128-wide far side showed twice, side by side. Now
+  `ajarmap.recess` / `ajarmap.way_home` take `fit=True` (MAP26's `tools/map_anydoor.py` passes it on every cut):
+  the face's middle texture is scaled to one picture across the opening (`scalex_mid` 0.5, `scaley_mid` 1.0, 0.8 or
+  0.75 by its height 96, 120 or 128; `tools/udmf.py` writes it on both sides). 20 lines. Other maps unchanged
+  (EIGHT's far sides 201 to 203 are 128 wide too and still show the picture twice: not asked for, left).
+- `tools/leafcheck.py` counts with the same height and width. What it now says differently: MAP26 frames 103 and
+  108 hinge on the other jamb (the 128-long leaf cuts a wall from the first); 153 (D's third doorway) opens 59
+  degrees, not 88; gate 4008 (MAP26 and EIGHT) opens 99 degrees (the wider leaf would stand before the switch
+  beside it).
+- Views (MODE 9): 59 GREEN hung in 102 (C's hall), open: the leaf fills the frame; 60 and 61 GREEN's far side 203
+  open and shut: one door picture across it; 62 RED in E (a gate), open: as high as the gate's opening.
+- The tests' `UseLeaf` (`eight.zs`) steps up to a leaf wider than 64 (its middle is further from the frame line):
+  a test-only change.
+
+**3. The press by the red door: the crusher's side.**
+- Wrong: RED's far side (201) is cut into the crusher's box in C (MAP06's sector 115, tag 13, here 20013). The
+  cut's mouth is a two-sided line between the box and the recess (128 high); once the block comes lower than the
+  recess's ceiling, its face over the mouth is that line's upper part on the recess's side: it had no texture, so
+  through RED the block was not seen coming down. id's own faces of the block (lines 301 to 303, to the hall) were
+  right and are unchanged.
+- Done (`tools/map_anydoor.py` `crusher()`): that line (1017 in the built map) gets the back upper `BRONZE3`
+  (`C_BLOCK_SIDE`, the face the hall sees), not pegged to the top, so that it comes down with the block.
+- Views (MODE 9): 63 to 65 through RED in E, the crusher up, half-way and down: the block's face is there (before:
+  nothing at the mouth); 66 to 68 from C's hall, the same three (as before). In 68 the block stops short of the
+  floor on the monsters under it (the view lowers it by `Ceiling_MoveToValue`, which does not crush; the game's
+  crusher does).
+- mapcheck had no note there before and has none now.
+
+**4. The lion's cage.**
+- MAP08's sectors 20 (the cabin's door) and 16 (the cabin) are kept (`H_CAGE`); line 243 is id's again (SW2LION,
+  `Door_Open` on impact, a shot opens it and it stays open); 17 and 19 stay cut, lines 242 and 248 walls; line 249
+  (the teleporter between 20 and 16) has no special.
+- Not in the outline: the cage's floors are set to the hub's 0 (id's 8: there would be a step up into it and the
+  door's lower face bare), and the door is shut on its floor (id's door stood 8 open: a slit through which the
+  arch-vile would see the player and burn him). id's arrival point (thing 14, at (2528, 2528)) stays with 16: no
+  line teleports there.
+- An arch-vile on every skill at (2520, 2528), facing west (not deaf: woken by noise, but shut in until the lion is
+  shot); a BFG9000 behind it at (2544, 2528), against the east wall.
+- Measured (MODE 8, skills 1, 3, 4 and 5, the player shooting the lion from (2300, 2528)): the door opens to 132,
+  the arch-vile is out of the cage (west of x 2432) 97, 115, 80 and 164 tics after the shot; the BFG is taken
+  behind it on each.
+- **Correction to the outline: the level already had a BFG9000.** D (Dead Simple) keeps id's own, at (6144, 2512)
+  (MAP07's (-1856, 512)). The cage's is the second. `tools/budget.py` did not know the BFG (2006) at all; it does now
+  (40 cells, weapon "BFG"), so both are counted.
+- The raises (`src/zscript/map26.zs`): the waves and the horde are counted by tid and kept; a mancubus raised after
+  666 and killed again lowers a floor already down (nothing). An arachnotron raised after 667 and killed again
+  raised D's stair's first step again, 16 more (id's `A_BossDeath`: the special runs whenever the last of the class
+  dies; the Circle's arch-vile on skills 4-5 could already do it): now, once the night opens (667 done),
+  `Map26.Keep667` spawns a keeper: an arachnotron unlinked (in no blockmap and no sector), invisible, invulnerable,
+  not shootable, not counted, frozen, so that a living arachnotron always remains and 667 never runs twice. MODE 1, new check `aRaisedArachnotronKilledAgainRaisesNoMore` (an arachnotron
+  raised by script, killed again: the first step stays at 24). The leash (`AjarDoomLab.Leash`) holds the arch-vile
+  as any monster (not tested by itself).
+- Counts: monsters 160 / 275 / 351 on skills 1-2 / 3 / 4-5 (each one more); H (E's tenants and the arch-vile) 5 /
+  7 / 9. The arch-vile is paid in the budget (in H). As the build prints it now:
+  - skill 3: hp 29190, ammunition 74550 (x2.55: shells 496, bullets 645, rockets 83, cells 1140); health 905,
+    armour 704; BFG 2 (before: hp 28490, ammunition 72790, x2.55, cells 1060, no BFG counted);
+  - by place: H hp 960, dmg 1490 (before 260, 610); D dmg 35280 (before 34400: its BFG now counted);
+  - skill 1: hp 15600, x4.51 (before 14900, x4.61); skill 4: hp 43990, x1.73 (before 43290, x1.72).
+- `tools/puzzle26.py` unchanged (no key, no door, no frame).
+- MODE 9 view 69: behind E, the cage opened (E's tenants taken out of the picture): the arch-vile, the BFG behind it.
+
+**Tests.** `./build.sh` in the worktree: exit 0, the 15 model lines True, as before. MAP26 MODE 1 74 checks (73 + 1),
+2 90, 3 15, 4 1, 5 5, 6 21, 7 14, 8 32 (28 + 4: `theArchvileAsleepInTheCage`, `aShotOpensTheLion`,
+`theArchvileComesOut`, `theBFGBehindIt`), MODE 8 also on skills 1, 4 and 5: no failure anywhere. MODE 9 (69 views)
+and MODE 10 (34) ran and were read. EIGHT 34, CLASSIC 33, MAP25 124, MAP24 57 checks (MODE 1): no failure.
+`classic.py mapcheck MAP26`: 35 problems (34 before); new: `WALL thing 2006 at 2544.0,2528.0 (radius 16) reaches a
+wall` (the BFG against the cage's east wall, as meant). thingcheck and itemcheck: as before. The packages against
+main's (d088806): `ajar.pk3` differs in `zscript/ajar.zs`, `eight.zs`, `leaf.zs`, `map26.zs` only;
+`ajar-classic.pk3` in `maps/MAP26.wad` (the panning, the fitted faces, the crusher's line, the cage) and
+`maps/EIGHT4.wad` (panning only).
+
+**What may play badly.** The 128-wide leaf sweeps twice as far when it opens: AjarLeafRoom keeps it off walls and
+switches, but in the hub's gates and C's hall it stands further into the room. The arch-vile let out late raises
+what lies in the hub (barons, the launcher hall's demons, an arachnotron after 667, which cannot reach D but lives).
+Two BFGs and 1140 cells make the late fights easier. The crusher's new face (BRONZE3) meets the box's SUPPORT3 above
+it at the recess's lintel.

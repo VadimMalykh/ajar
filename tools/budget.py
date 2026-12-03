@@ -12,12 +12,12 @@ NAME = {3004: "zom", 9: "sgt", 3001: "imp", 3002: "pink", 58: "spec", 65: "cg", 
 # damage a pickup is worth: shells 70 each, bullets 10, rockets 100, cells 22
 AMMO = {2001: ("sh", 8), 82: ("sh", 8), 2008: ("sh", 4), 2049: ("sh", 20), 2002: ("bu", 20), 2007: ("bu", 10),
         2048: ("bu", 50), 2003: ("ro", 2), 2010: ("ro", 1), 2046: ("ro", 5), 2004: ("ce", 40), 17: ("ce", 100),
-        2047: ("ce", 20), 8: ("pack", 1)}
+        2047: ("ce", 20), 8: ("pack", 1), 2006: ("ce", 40)}
 DROP = {3004: ("bu", 5), 9: ("sh", 4), 65: ("bu", 10)}
 DMG = dict(sh=70, bu=10, ro=100, ce=22)
 HEAL = {2011: 10, 2012: 25, 2014: 1, 2013: 100, 2023: 100}
 ARM = {2015: 1, 2018: 100, 2019: 200}
-WEAP = {2001: "SG", 82: "SSG", 2002: "CG", 2003: "RL", 2004: "PL", 2023: "BERSERK", 8: "BACKPACK"}
+WEAP = {2001: "SG", 82: "SSG", 2002: "CG", 2003: "RL", 2004: "PL", 2006: "BFG", 2023: "BERSERK", 8: "BACKPACK"}
 # what counts as the monster it will be (args[1]): an ambusher (ajarmap.ambush), a post of the
 # future seen (ajarthird.post: MAP33's turbine hall), a fallen thing (ajarthird.fallen: MAP33's gallery)
 STAND_IN = (20030, 20162, 20169)

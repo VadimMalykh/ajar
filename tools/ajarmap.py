@@ -41,7 +41,7 @@ def far_id(colour):
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0, height=None, stub=None):
+           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -66,6 +66,8 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     `height`: the recess and stub that high, not DOOR_H (MAP26's 128 wide doors: a cyberdemon is 110 high).
     `stub`: the stub that deep, not STUB (MAP26: a thing is let through a portal line only while the far end of its
     box, past the line, is in a sector: a mancubus (radius 48) and an arachnotron (64) need more than 48).
+    `fit`: the picture on the portal line (the shut door's face, the empty frame) scaled to the mouth, where that is
+    not 64 by 96 (MAP26: 128 by 128; unscaled, its 64 by 96 picture stood twice side by side over a gap 32 high).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -89,7 +91,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
               (b1[0] + out[0] * st, b1[1] + out[1] * st)],
              floor=floor, ceil=floor + h, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
-    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid)
+    width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
+    scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
+    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid, **scale)
     if arch == "frame" or not (arch or far_colour):
         m.line(m1, m2, special=130, args=(line_id,), playeruse=True, repeatspecial=True)
         m.thing((b1[0] + b2[0]) / 2 - out[0] * 8, (b1[1] + b2[1]) / 2 - out[1] * 8,
@@ -352,7 +356,7 @@ SQUEEZE = 500       # line id of every squeeze (AjarHandler.Squeeze): see squeez
 
 
 def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, mouth=HOME_MOUTH, rose=False,
-              barred=False, far=None, grate=None, cover=None, width=64, height=None, stub=None):
+              barred=False, far=None, grate=None, cover=None, width=64, height=None, stub=None, fit=False):
     """A way out the player has to build (MAP05 on). The same night room as
     way_out(), 320 by 256 with its south-west corner at x, y on floor 0, but
     its two ends are not joined yet: the far side of the door `colour` is in
@@ -436,7 +440,7 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     # the far side keeps the surround of its colour, so that whoever gets here
     # by another way (a Stray door) can tell which door belongs in the frame
     lo, hi = y + 128 - width // 2, y + 128 + width // 2
-    size = dict(height=height, stub=stub)
+    size = dict(height=height, stub=stub, fit=fit)
     recess(m, (x, lo), (x, hi), (-1, 0), floor, far, frame, far_colour=colour, **tinted,
            **(dict(tag=grate[0]) if grate else {}), **size)
     # ... and a frame that takes that door only says so: its brass is inlaid
