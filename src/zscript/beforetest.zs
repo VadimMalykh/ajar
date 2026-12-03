@@ -1115,6 +1115,7 @@ class BeforeTest : EventHandler
 	}
 	bool Only(int t) { return TimeOf(players[consoleplayer].mo) == t && th.mapShown == t && AjarMapCount.OnlyTime(th.when, t, kept, secKept); }
 	string Counts() { return AjarMapCount.Counts(th.when) .. String.Format("; shown %d, turns %d", th.mapShown, th.mapTurns); }
+	Inventory nowKey;
 	void Automap(Actor mo)
 	{
 		if (At())
@@ -1126,6 +1127,7 @@ class BeforeTest : EventHandler
 			Check("startOnlyNow", Only(AjarThen.T_NOW), Counts());
 			Check("startMarkedHidden", MarkedHidden() && th.lineTime[marks[0]] == -1 && th.lineTime[marks[1]] == -1 && th.lineTime[marks[2]] == -1);
 			Check("noneAcross", th.lineCross == 0 && th.secCross == 0);
+			nowKey = Inventory(Actor.Spawn("RedCard", (400, 250, 0)));      // a key NOW (then.zs KeysByTime: no flag while another time is shown)
 			Pose(mo, 100, 140, 270);
 			clocked.Used(mo);
 		}
@@ -1147,6 +1149,7 @@ class BeforeTest : EventHandler
 			Check("walkedIntoBefore", TimeOf(mo) == AjarThen.T_BEFORE, Where(mo));
 			Check("beforeOnlyBefore", Only(AjarThen.T_BEFORE), Counts());
 			Check("beforeMarkedHidden", MarkedHidden());
+			Check("beforeNowKeyOff", nowKey && !nowKey.Owner && !nowKey.bSpecial, nowKey ? String.Format("the key NOW special %d", nowKey.bSpecial) : "no key");
 			Through(mo, 384, 2 * OFF + 452, 90);
 		}
 		if (Seg(24) && tt == 23)
