@@ -104,6 +104,19 @@ own; no board was promised.
 
 - Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02) and the half in after
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count).
+- **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
+  related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
+  talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
+  ends the level, and MAP26 starts in Underhalls with empty hands, with no place in common. A first thought of the
+  session's (Claude on Fable), not decided and not read by Vadim: the brass frame AFTER opens onto a piece of
+  Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
+  the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
+  with Vadim first.
+- **B: a door left hanging, AFTER.** By the after lab's rule no door hung THEN or NOW shows AFTER (then.zs OldHang).
+  Vadim, 2026-12-03, asked for doors "even older" AFTER; the look task (below, "MAP25, played by Vadim") ages what
+  belongs to the place AFTER. Asked of Vadim and not answered yet: whether a door left hanging also hangs AFTER,
+  eighty years old and rusted shut (opening on nothing, so that the spine's fight is not skipped: an old RED in
+  the hall's 161 that opened would lead from H AFTER straight into the hall). Nothing designed.
 
 ### MAP26 "Any Door Will Do"
 
@@ -34788,3 +34801,28 @@ alone is changed by this:
   levelExited.
 
 MAP25: nothing owed by this half.
+
+## MAP25, played by Vadim (2026-12-03): the machine was taken for the way to the future
+
+Vadim, playing main at 89eec18 (skill 2): "map25 is all good, but at some point we go to the future, which looks
+exactly same way as NOW. There's no way to tell." Then: "I see all doors hanging THEN when I go to AFTER", and that
+BLUE could not be found, the session's clues followed.
+
+**What it was** (Claude on Fable, checked on his build). He had not been AFTER. He came from THEN through the clocked
+door in the machine into the machine hall NOW, read the machine's words there ("EXPERIMENT 1. The clocked door opens
+onto this very frame, forty years after.") as the future, and looked for BLUE in the hall NOW. The red skull's door
+in the machine's second mouth (its north side, behind the machine as one arrives) was not found. A probe on the
+built package (a handler added by a second file; RED hung in 121 THEN, GREEN in 124): the old RED hangs in 101 NOW
+and the old GREEN in 104, nothing in 161, 162 or 164 AFTER; BLUE leans visible at (-7696, -7348), AFTER.
+`MAP=MAP25 MODE=1` on the same package with `+skill 2`: 124 checks, 0 failed, levelExited. So no fault in the way
+through; the fault is that nothing says which time the machine leads to, nor that it has a second mouth.
+
+**What is being done about it** (tasks of 2026-12-03, each with a section of its own when built):
+- `after25-sound`: the machine's words mended ("forty years on: your own time"), words at the arrival NOW, at the
+  second mouth's door, at the blank face and on first coming AFTER; AFTER's own music, wind under its open sky, the
+  machine's hum NOW.
+- `after25-look`: a look board for AFTER (it was built in the very textures NOW shows taken, 64 darker): a base
+  (a sky of its own with its air, the machine hall roofless, the machine dead, the Institute's plates and the fire
+  doors' notices eighty years old, doors a third age older) and three looks to choose from ("Left to the weather",
+  "Doom for good", "The Institute, forty years dead"). Vadim: "Yes, let's go as proposed."
+
