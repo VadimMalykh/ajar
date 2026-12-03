@@ -1069,7 +1069,7 @@ def red_needed(clocks=None, shutter=False):
 # other way out). So the theatre is a small graph beside the Institute's, joined to it at T_LODGE (the porter's lodge
 # THEN) by the turnstile. Places: INST (the Institute THEN), TRIALS (the field trials room: its row of test doorways,
 # portal A among them, the others shut; portal B's end), BOOTH (the lighting booth), GODS (YELLOW's far side), FRONT
-# (the foyer, the office room, the stalls, the pit, the stage). Portal A, TRIALS to BOOTH, one way (its end in the
+# (the foyer, the office room, the stalls, the pit, the stage; beside it the cut rooms, TH_ROOMS). Portal A, TRIALS to BOOTH, one way (its end in the
 # booth a sill 64 over the floor); the booth's door to the gods never opens THEN; the gods' drop to the stalls, down
 # only; portal B, FRONT to TRIALS, one way too (its end in the trials room the arrivals gate, a dark pane behind its
 # mouth: else the theatre's ground would be walked to from the room without YELLOW ever hung). YELLOW: "lean" (in the
@@ -1081,6 +1081,21 @@ TH_BOOTH = 145
 TH_KEY_AT = "BOOTH"                                          # the machine's second key, on the crew's toolbox
 TH_WALKS = [("TRIALS", "BOOTH", "portal A (one way: its sill)"), ("GODS", "FRONT", "the gods' drop to the stalls"),
             ("FRONT", "TRIALS", "portal B (one way: the gate's pane)")]
+# the theatre's cut rooms (2026-12-02, PLAN.md "MAP25: the theatre's cut rooms"): MAP03's front of house and backstage
+# whole, as places only (no door but YELLOW, no frame but 145, nothing to take): the cloakroom by its door from the
+# foyer, the bar by its opening, the circle up its stairs from the bar (the door at their foot an ordinary door, both
+# ways) and down its gap to the stalls (a drop), the backstage corridor by its opening off the stage, and the green
+# room. Each is entered only from FRONT (the stage is FRONT's) or from another of them, and leads only back to those.
+TH_ROOMS = {"CLOAK": "the cloakroom", "BAR": "the bar", "CIRCLE": "the circle and its stairs",
+            "BACK": "the backstage corridor and the green room"}
+TH_WALKS += [("FRONT", "CLOAK", "the cloakroom's door"), ("CLOAK", "FRONT", "the cloakroom's door"),
+             ("FRONT", "BAR", "the bar's opening"), ("BAR", "FRONT", "the bar's opening"),
+             ("BAR", "CIRCLE", "the door at the foot of the circle's stairs, up them"),
+             ("CIRCLE", "BAR", "down the circle's stairs, the door at their foot"),
+             ("CIRCLE", "FRONT", "the circle's gap, a drop to the stalls"),
+             ("FRONT", "BACK", "the backstage corridor's opening off the stage"),
+             ("BACK", "FRONT", "the backstage corridor's opening onto the stage")]
+TH_GROUND = {"FRONT"} | set(TH_ROOMS)                       # the theatre's ground: FRONT and the cut rooms
 TH_START, TH_GOAL = ("INST", "lean", False), ("INST", TH_BOOTH, True)
 
 
@@ -1178,7 +1193,7 @@ def theatre_check():
         for (q, y2, k2), why in th_moves((p, y, k)):
             if q in ("BOOTH", "GODS") and p not in ("BOOTH", "GODS"):
                 assert why.startswith("portal A"), (p, q, why)
-            if q == "FRONT" and p != "FRONT":
+            if q in TH_GROUND and p not in TH_GROUND:
                 assert p == "GODS", (p, q, why)
     nohang = th_reach(TH_START, hang=False)
     assert all(st[0] == "BOOTH" for st in nohang if st[2]), "the key out of the booth without YELLOW hung"
@@ -1202,6 +1217,25 @@ def theatre_check():
             f"drop; YELLOW hangs in "
             + ", ".join(map(str, hung)) + f" only; the shortest trip {len(th_shortest())} moves"]
 
+
+
+def theatre_rooms_check():
+    """The theatre's cut rooms in the trip's graph: each is reached, each entered only from FRONT or another of them,
+    and each leads only back to those; the line for check()."""
+    states = th_reach(TH_START)
+    home = {"FRONT"} | set(TH_ROOMS)
+    for st in states:
+        for (q, y, k), why in th_moves(st):
+            p = st[0]
+            if q in TH_ROOMS and q != p:
+                assert p in home, f"{st}: into {q} from {p} ({why})"
+            if p in TH_ROOMS and q != p:
+                assert q in home, f"{st}: out of {p} to {q} ({why})"
+    inside = [st for st in states if st[0] in TH_ROOMS]
+    assert {st[0] for st in inside} == set(TH_ROOMS), "a cut room never reached"
+    return [f"the theatre's cut rooms, places of the trip's graph: " + ", ".join(f"{n} ({w})" for n, w in TH_ROOMS.items())
+            + f": each is entered only from FRONT (the stage is FRONT's) or from another of them, and leads only back "
+            f"to those ({len(inside)} states with the player in one of them)"]
 
 
 def experiment_anywhere():
@@ -1670,6 +1704,7 @@ def check(say=lambda s: None):
     out += ["    " + line for line in no_shorter()]
     out += ["    " + line for line in red_needed()[1]]
     out += ["    " + line for line in theatre_check()]
+    out += ["    " + line for line in theatre_rooms_check()]
     out += ["    " + line for line in machine_lines(n)]
     out += ["    " + line for line in pocket_lines()]
     out += ["    " + line for line in post_lines()]

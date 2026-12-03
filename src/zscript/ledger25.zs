@@ -644,7 +644,7 @@ extend class OpenDoorTest
 	bool FirstKeyThere()
 	{
 		let k = FirstKeyThing();
-		return k && !k.bInvisible && k.bSpecial && k.pos.x > 524 && k.pos.x < 780 && k.pos.y > -84 && k.pos.y < 220;
+		return k && !k.bInvisible && AjarThenHandler.Get().KeyLies(k) && k.pos.x > 524 && k.pos.x < 780 && k.pos.y > -84 && k.pos.y < 220;
 	}
 	string FirstKeyState()
 	{

@@ -732,7 +732,8 @@ for _y in EXIT_MOUTH:
 # which take any door (PLAN.md, "MAP20: the way out built with the Pair"; plain since 2026-11-29, "MAP20: the night
 # room's frames are plain, the grates, the inner gate": Vadim, "This is something player should come up with,
 # without us pointing with specific frames"). Both leaves of the Pair hung, one in each, the room opens onto itself,
-# both mouths end the level (Exit_Normal) and the leaves stay (ajarmap.way_pair; AjarHandler.Hang, PairHome); any
+# both mouths end the level (Exit_Normal) until a leaf is taken down again (ajarmap.way_pair; AjarHandler.Hang,
+# PairHome; they stayed until 2026-12-02, PLAN.md, "A built way out comes down again"); any
 # other door there opens where it always opens. Before each frame a grate 32 deep across the runner, it and both
 # frames' recesses one OUTFALL basin (MAP24's idiom): what comes through a door hung there (the reservoir through
 # BLUE, L or U through a leaf whose twin hangs in 107 or 108) falls out and runs away, and the two frames, in one
@@ -893,8 +894,8 @@ W.basin(m, TSBL, BASINS[TSB]["area"], BASINS[TSB]["brim"], floor=BASINS[TSB]["fl
 # middle of its south wall (x -1248..-1184 at y -1192: the passage's end, joined to it), two empty frames of plain
 # brass in its west and east ends facing each other down the room, each taking any door and naming the other, a grate
 # before each, the grates and both recesses one OUTFALL basin of their own (TNS, as TN for the plain night room).
-# Both leaves of the Pair hung there, one in each: the room opens onto itself, both stay, and the mouths end the level
-# by Exit_Secret (AjarHandler.SecretFrame, ComeHome); the plain way out is not touched. Its carpet is no secret: the
+# Both leaves of the Pair hung there, one in each: the room opens onto itself, and the mouths end the level by
+# Exit_Secret (AjarHandler.SecretFrame, ComeHome) until a leaf comes down again; the plain way out is not touched. Its carpet is no secret: the
 # passage is the level's one (PLAN.md, "One find, one secret"). It is the level's own (things stand in it, which the
 # copy may not have), outside the copy's box, and kept off the automap until the player stands in it (its own marker).
 SNIGHT = (_copy_x(SB_DOOR[1]) - 128, SB_PASSAGE_END + SB_SHIFT[1])     # its south-west corner, (-1376, -1192)
@@ -1785,8 +1786,9 @@ def pair_facts(top):
                  f" {U_BRIM} to {ru[TU]:.0f} (108's sill) in {tu:.1f} s (L is filled again by BLUE in 109, as before);"
                  f" with its twin in any frame the same as GREEN in that frame, and no basin rises ({len(runs)} frames:"
                  f" {'yes' if len(runs) == len(FRAMES) else 'no'}); both leaves, one in each, the two frames one basin"
-                 " and no water: the way out (AjarHandler.PairHome), both stay; a leaf in one and BLUE in the other:"
-                 " nothing between them. A leaf there comes down again until both hang; MODE=8 tries them")
+                 " and no water: the way out (AjarHandler.PairHome); a leaf in one and BLUE in the other:"
+                 " nothing between them. A leaf there comes down again, also when both hang: the way out is shut"
+                 " again (AjarHandler.UnHome, 2026-12-02); MODE=8 tries them")
     return lines, problems
 
 
@@ -1885,8 +1887,8 @@ def secret_facts(top):
                  f"rising ({same} of {len(FRAMES)} frames); with its twin in 141 the bath runs down from {full:.0f} to "
                  f"{bath[141][0]:.0f} (141's sill) in {bath[141][1]:.1f} s, in 142 to {bath[142][0]:.0f} (142's sill) in "
                  f"{bath[142][1]:.1f} s, the copy with it, and a player in the copy leaves it by its steps (13.); both "
-                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), both stay, the plain "
-                 f"way out untouched. MODE=6 tries them")
+                 f"leaves, one in each, one basin and no water: the secret way out (Exit_Secret), the plain "
+                 f"way out untouched; a leaf comes down again from it, and it is shut again. MODE=6 tries them")
     # 13. no one is shut in the copy: its steps at the fourth pane
     floors, step_problems = copy_steps()
     problems += step_problems
@@ -2615,6 +2617,99 @@ if SB_COPY_BOX[3] > SNIGHT_BOX[1] or SB_COPY_BOX[3] != SNIGHT[1]:
     PROBLEMS.append(f"the copy {SB_COPY_BOX} does not end where the secret night room begins ({SNIGHT})")
 if PROBLEMS:
     raise SystemExit("MAP20: " + "; ".join(PROBLEMS) + "\n" + "\n".join(MEASURE))
+
+# =================================================================================================
+# THE MUSIC BY PLACE (src/zscript/music20.zs; PLAN.md, "MAP20: music by place", 2026-12-02): the level's own slow
+# piece on the works' side of the sluice, the fast one beyond it (the way out). The script knows the place by three
+# rectangles, MapSpots placed after every other thing (nothing placed before moves), args (x0, y0, x1, y1): 3153 the
+# sluice's own sector (neither side), 3154 the tunnel with its inner gate, 3155 the machine hall, the exit door's
+# strip and the night room with its frames' recesses. One x is not enough: the outfall (GREEN's far side) and the
+# reservoir (BLUE's) lie east of the sluice too. Checked here (the build stops if not): the sectors made from the
+# sluice's to the night room's last are the sluice, whole in 3153, and the way out, each whole in 3154 or 3155; no
+# other sector reaches into any of the three.
+# THE MUSIC BY THE FIGHT (PLAN.md, "MAP20: music by the fight", 2026-12-03): the fast piece begins at the boiler house
+# and is held through the fights. The second half, the boiler house and everything reached only through it, is known
+# by more rectangles, MapSpots from 3156 on (after the three, the same row): 3156 the boiler house, the yards, the
+# lock K, the squeeze stair and terrace, the wheel house with L, U and the spillway; 3157 the coal dock (the gateway,
+# the quay, the cut with its notches and its frames' recesses, the alcove). The first half is what is in no box: the
+# baths, the pump house, the cooling hall, their passages, the secret parts, the outfall and the reservoir. The
+# stairs into the boiler house (from the cooling hall's walkway, from the passage by the cell) are the first half's,
+# the boiler house's own floor the second's. Checked here: each sector whole in one second-half box or in none; no
+# second-half box meets 3153..3155; the second half's areas in a box, the first half's in none.
+_MUSIC_SPOT = 3153
+_MUSIC_BOX = [(5184, 1280, 5216, 1344), (TUNNEL[0], TUNNEL[1], GATE[2], TUNNEL[3]),
+              (MH[0], min(MH[1], NIGHT_BOX[1]), NIGHT_BOX[2], max(MH[3], NIGHT_BOX[3]))]
+_SECOND_SPOT = _MUSIC_SPOT + len(_MUSIC_BOX)
+_SECOND_BOX = [(BH[0], BH[1], LY[2], UY[3]),
+               (CUT[0] - ajarmap.DEPTH - ajarmap.STUB, QUAY[1], DOCK_GATE[2], ALCOVE[3])]
+_SECOND_IN = ("bh", "bhw", "catwalk", "ly", "k", "uy", "l", "u", "quay", "cut", "alcove")
+_SECOND_OUT = ("cr0", "sb", "p", "ledge", "cr1", "pc", "pcn", "ph", "cwalk", "cwalkw", "cwalke", "cfloor", "pass",
+               "cella", "cellb", "lcell")
+
+
+def _music_checks():
+    """The problems of the music by place's three boxes, and those of the second half's."""
+    def bbox(p):
+        return min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)
+
+    def within(b, r):
+        return r[0] <= b[0] and r[1] <= b[1] and b[2] <= r[2] and b[3] <= r[3]
+
+    def meet(b, r):
+        return b[0] < r[2] and r[0] < b[2] and b[1] < r[3] and r[1] < b[3]
+    problems, second = [], []
+    sluice = [i for i, s in enumerate(m.sectors) if s.get("id") == SLUICE]
+    if len(sluice) != 1 or bbox(m.polys[sluice[0]]) != _MUSIC_BOX[0]:
+        return [f"the sluice's sector is not one, or not {_MUSIC_BOX[0]}"], []
+    way = range(sluice[0] + 1, NIGHT_SECTORS.stop)
+    if len(way) < 30:
+        problems.append(f"the way out is only sectors {way.start}..{way.stop - 1}")
+    for i, p in enumerate(m.polys):
+        b = bbox(p)
+        inside = [k for k, r in enumerate(_MUSIC_BOX) if within(b, r)]
+        meets = [k for k, r in enumerate(_MUSIC_BOX) if meet(b, r)]
+        if i == sluice[0]:
+            ok = inside == [0] and meets == [0]
+        elif i in way:
+            ok = len(inside) == 1 and inside[0] in (1, 2) and meets == inside
+        else:
+            ok = not meets
+        if not ok:
+            problems.append(f"sector {i} {b}: whole in {inside}, reaches into {meets}")
+        inside = [k for k, r in enumerate(_SECOND_BOX) if within(b, r)]
+        meets = [k for k, r in enumerate(_SECOND_BOX) if meet(b, r)]
+        if meets and not (len(inside) == 1 and meets == inside):
+            second.append(f"sector {i} {b}: whole in second-half box {inside}, reaches into {meets}")
+    if len(_SECOND_BOX) > 8:
+        second.append(f"{len(_SECOND_BOX)} second-half boxes, the script reads 8")
+    for k, r in enumerate(_SECOND_BOX):
+        for j, q in enumerate(_MUSIC_BOX):
+            if meet(r, q):
+                second.append(f"second-half box {r} meets {_MUSIC_SPOT + j} {q}")
+    for name in _SECOND_IN + _SECOND_OUT:
+        if name not in AREAS:
+            second.append(f"no area {name!r}")
+            continue
+        b = AREAS[name][0]
+        if name in _SECOND_IN and not any(within(b, r) for r in _SECOND_BOX):
+            second.append(f"the second half's {name} {b} is in no second-half box")
+        if name in _SECOND_OUT and any(meet(b, r) for r in _SECOND_BOX):
+            second.append(f"the first half's {name} {b} reaches into a second-half box")
+    return problems, second
+
+
+_problems, _second = _music_checks()
+for _k, _r in enumerate(_MUSIC_BOX + _SECOND_BOX):
+    m.thing(96 + 32 * _k, 320, MAPSPOT, id=_MUSIC_SPOT + _k, args=_r)
+MEASURE.append(f"  music by place (music20.zs): the sluice {_MUSIC_BOX[0]}, beyond it {_MUSIC_BOX[1]} and {_MUSIC_BOX[2]} "
+               f"(MapSpots {_MUSIC_SPOT}..{_MUSIC_SPOT + 2}); the way out's sectors in them and no other: "
+               f"{'no: ' + '; '.join(_problems) if _problems else 'yes'}")
+MEASURE.append(f"  music by the fight (music20.zs): the second half {', '.join(map(str, _SECOND_BOX))} (MapSpots "
+               f"{_SECOND_SPOT}..{_SECOND_SPOT + len(_SECOND_BOX) - 1}); each sector whole in one or in none, none in "
+               f"{_MUSIC_SPOT}..{_MUSIC_SPOT + 2}, its {len(_SECOND_IN)} areas in, the first half's {len(_SECOND_OUT)} "
+               f"out: {'no: ' + '; '.join(_second) if _second else 'yes'}")
+if _problems or _second:
+    raise SystemExit("MAP20: the music by place: " + "; ".join(_problems + _second) + "\n" + "\n".join(MEASURE))
 
 if __name__ == "__main__":
     import sys

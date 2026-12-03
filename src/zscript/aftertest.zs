@@ -835,6 +835,7 @@ class AfterTest : EventHandler
 	}
 	bool Only(int t) { return th.when.TimeOf(players[consoleplayer].mo.pos.xy) == t && th.mapShown == t && AjarMapCount.OnlyTime(th.when, t, kept, secKept); }
 	string Counts() { return AjarMapCount.Counts(th.when) .. String.Format("; shown %d, turns %d", th.mapShown, th.mapTurns); }
+	Inventory nowKey;
 	void Automap(Actor mo)
 	{
 		if (At())
@@ -843,10 +844,11 @@ class AfterTest : EventHandler
 				th.lineTime.Size(), th.lineKept, th.lineCross, th.secTime.Size(), th.secKept, th.secCross));
 			Check("startOnlyNow", Only(AjarThen.T_NOW), Counts());
 			Check("noneAcross", th.lineCross == 0 && th.secCross == 0);
+			nowKey = Inventory(Actor.Spawn("RedCard", mo.pos));      // a key NOW where the player starts (then.zs KeysByTime: no flag while another time is shown)
 			FlagUp(mo);
 			Through(mo, 0, 2110, 90);
 		}
-		if (End(30)) { Keys(); Check("walkedIntoAfter", TimeOf(mo) == AjarThen.T_AFTER, Where(mo)); Check("afterOnlyAfter", Only(AjarThen.T_AFTER), Counts()); Through(mo, 0, 2110 + AY, 90); }
+		if (End(30)) { Keys(); Check("walkedIntoAfter", TimeOf(mo) == AjarThen.T_AFTER, Where(mo)); Check("afterOnlyAfter", Only(AjarThen.T_AFTER), Counts()); Check("afterNowKeyOff", nowKey && !nowKey.Owner && !nowKey.bSpecial, nowKey ? String.Format("the key NOW special %d", nowKey.bSpecial) : "no key"); Through(mo, 0, 2110 + AY, 90); }
 		if (End(30)) { Keys(); Check("backIntoNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Check("backOnlyNow", Only(AjarThen.T_NOW), Counts()); Through(mo, -320, 1824, 180); }
 		if (End(30)) { Keys(); Check("intoThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Check("thenOnlyThen", Only(AjarThen.T_THEN), Counts()); }
 		// the shots (absolute tics: the cfg's waits)

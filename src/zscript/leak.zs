@@ -629,6 +629,16 @@ class AjarLeakHandler : EventHandler
 		if (Inventory(a) && Inventory(a).Owner) return;
 		a.bInvisible = !there;
 		a.bSpecial = there;
+		if (th) th.KeyByTime(a);       // a key at a time the automap does not show keeps its flag off (then.zs)
+	}
+
+	// What the leak wants of item a's pick-up flag (then.zs KeyWanted): one of its items only while its region is
+	// taken; anything else is not the leak's business
+	bool ItemWanted(Actor a)
+	{
+		if (!ready) return true;
+		int i = items.Find(a);
+		return i >= items.Size() || IsTaken(itemRegion[i]);
 	}
 
 	// What a tenant drops when it dies (in the first DROP_TICS of its death) is one of its region's items.

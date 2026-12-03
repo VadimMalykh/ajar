@@ -298,11 +298,13 @@ def way_pair(m, x, y, *, floor=0, turned=False, grate=None, frames=None, mouth=N
     hangs and swaps there as in any frame (recess only=PAIR_ANY) and opens
     where it always opens. Both leaves of one Pair (any Pair) hung there,
     one in each, and the room opens onto itself (each leaf leads to the
-    other's frame, the Pair's own rule), both leaves stay for good and
-    walking into either end ends the level (AjarHandler.ComeHome, for both
-    leaves: Hang, PairHome). Until then either can be taken down again. Any
-    other door there makes nothing: a leaf alone is shut or opens onto its
-    twin's frame, as anywhere.
+    other's frame, the Pair's own rule), and walking into either end ends
+    the level (AjarHandler.ComeHome, for both leaves: Hang, PairHome).
+    Either leaf can be taken down again, before and after (since
+    2026-12-02: until then both stayed for good once both hung): taken
+    down, or swapped out, the way out is shut again (AjarHandler.UnHome).
+    Any other door there makes nothing: a leaf alone is shut or opens onto
+    its twin's frame, as anywhere.
 
     No far side: the room needs a way in by which the doors are carried,
     the caller's (`turned`: the middle of its west wall, as way_out's; not
@@ -357,8 +359,10 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     the west end (in its own colour's surround) and an empty brass frame
     (line id HOME) in the east end,
     facing each other down the room. Hang that door in that frame and the
-    room opens onto itself: the door becomes the doorway of way_out(), for
-    good, and walking into either end ends the level (AjarHandler.ComeHome).
+    room opens onto itself: the door becomes the doorway of way_out(), and
+    walking into either end ends the level (AjarHandler.ComeHome). It is
+    still a door (since 2026-12-02; until then it stayed for good): taken
+    down again, or swapped out, the way out is shut again (UnHome).
 
     Going through the door from wherever it hangs brings you here without
     it, so the room needs another way in, by which the door can be carried:

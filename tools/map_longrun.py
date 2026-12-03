@@ -433,6 +433,51 @@ CELLAR = look(LA, FA, KA, LOW)
 TANKS = [(672, 1104, 736, 1168), (864, 1520, 928, 1584), (736, 1520, 800, 1584)]     # 64 square, 256 high (TK)
 PUMP = (576, 1104, 672, 1168)                       # the valve's pump, under its pipe run, west of its tank
 CELLAR_CONSOLE = (1136, 1552, 1232, 1600)           # on the landing, against its north wall
+# The pipe (PLAN.md, "MAP21: the pipe is real"): a round downpipe, an octagon 24 across standing 4 clear of the
+# pit's west wall, solid from the room's ceiling down to its open mouth at MOUTH; its floor is the pit's (NOW the
+# water stands in it too). Its cell of fit's grid (PIPE_CELL: plain pit, its edges already lines of the grid) is
+# left out of fit and laid by hand, so that no new line runs across the room: the pit round the pipe is two pieces
+# that meet the cell's edges only at its corners and, under the pipe, at its south edge (pit beside pit); the west
+# wall's picture, the ledge's face and frame 105 stay cut as they were.
+MOUTH, PIPE_AT, PIPE_CELL = -16, (592, 1248), (576, 1184, 672, 1280)
+PIPE_RING = ajarmap.octagon(580, 1236, 604, 1260, 7)
+PIPE_FACES = {}     # a pipe's line (its world ends, a frozenset) -> its copy's centre: pipe_hook lays the faces round
+
+
+def pipe_cell(c, pit):
+    """The pipe's cell in the copy c, `pit` what fit gives the plain pit there."""
+    x1, y1, x2, y2 = PIPE_CELL
+    ring = PIPE_RING
+    (a, b) = (587, 597)                                         # the pipe's south face is (a, 1236)-(b, 1236)
+    rest = ring[ring.index((b, 1236)):] + ring[:ring.index((a, 1236)) + 1]      # round it from b to a by the north
+    c.sector([(x1, y1), (x1, y2), (x2, y2), (x2, y1), (b, y1)] + rest + [(a, y1)], **pit)
+    c.sector([(a, y1), (a, 1236), (b, 1236), (b, y1)], **pit)  # under the pipe, down to the cell's south edge
+    c.sector(ring, **dict(pit, ceil=MOUTH, ctex=f"AJ21PM{c.look}"))
+    for p, q in zip(ring, ring[1:] + ring[:1]):
+        c.line(p, q, upper=f"AJ21PF{c.look}")
+        PIPE_FACES[frozenset((c.P(p), c.P(q)))] = c.P(PIPE_AT)
+
+
+def pipe_hook(ld, sides, a, b, si, other, given, before=m.line_hook):
+    """The pipe's faces: one texture round the pipe (AJ21PFn, 80 wide, 10 a face, counter-clockwise from the face
+    toward the room, east), each face's side toward the pit at its place in it; no fake contrast (the texture is
+    shaded round)."""
+    if before:
+        before(ld, sides, a, b, si, other, given)
+    centre = PIPE_FACES.get(frozenset((a, b)))
+    if centre is None:
+        return
+    for key, start in (("sidefront", a), ("sideback", b)):
+        sd = sides[ld[key]]
+        if m.sectors[sd["sector"]]["ceil"] == MOUTH:            # the pipe's own side: never seen
+            continue
+        k = round((math.degrees(math.atan2(start[1] - centre[1], start[0] - centre[0])) + 22.5) / 45) % 8
+        if k:
+            sd["offsetx_top"] = float(10 * k)
+        sd["nofakecontrast"] = True
+
+
+m.line_hook = pipe_hook
 for c in t.copies:
     tag = dict(id=BASIN) if c.now else {}
     feats = [((576, 1088, 1056, 1600), dict(floor=PIT, ftex=Part("FP"), **tag)),
@@ -445,7 +490,8 @@ for c in t.copies:
     else:                                                                           # NOW: where they stood
         feats += [(r, dict(ftex="AJIFP2")) for r in TANKS + [PUMP]]
         feats += [(CELLAR_CONSOLE, dict(ftex="AJIFA2"))]
-    fit(c, (576, 1088, 1232, 1600), feats, **CELLAR)
+    fit(c, (576, 1088, 1232, 1600), feats + [(PIPE_CELL, None)], **CELLAR)
+    pipe_cell(c, dict(CELLAR, **feats[0][1]))                   # the cell is plain pit (what fit gave it)
 room_door((1312, 1440), (1312, 1504), (-1, 0), LOW, CO, LA, "CELLAR", thick=80)
 frame((1232, 1248), (1232, 1312), (1, 0), 105, LA, LOW)
 # the store (NOW): behind a pressure door in the pit's north wall; it cannot see 105
@@ -463,14 +509,15 @@ ghost((576, 1312), (576, 1440), (-1, 0), "LA", [GL.RECT["GB"]])                 
 apic((1072, 1600), (1136, 1600), (0, 1), "PP", "LA")                            # on the landing: a pipe run THEN,
 ghost((1072, 1600), (1136, 1600), (0, 1), "LA", [GL.RECT["PP"]])                # its ghost NOW; the console's ghost
 ghost((1136, 1600), (1232, 1600), (0, 1), "LA", [(0, 208, 96, 256)], (2,))
-# the pipe on the pit's west wall, just south of the ledge, at both times: its mouth at MOUTH, over NOW's
-# water. Open, a thin stream falls from it: THEN to the pit's floor (a wet patch there), NOW onto the water;
-# shut, the pipe is dry (AjarStream, map21.zs, shown by the valve's setting at once)
-MOUTH, PIPE = -16, ((576, 1216), (576, 1280))
+# the pipe (PIPE_RING, above), just south of the ledge, at both times: its mouth at MOUTH, over NOW's water;
+# on the west wall behind it, the plates that hold it (a picture, "P"). Open, a thin stream falls from its
+# bore: THEN to the pit's floor (a wet patch there), NOW onto the water; shut, the pipe is dry (AjarStream,
+# map21.zs, shown by the valve's setting at once)
+PIPE = ((576, 1216), (576, 1280))
 for c in t.copies:
     c.cut(*PIPE)
     c.line(*PIPE, mid=picture(c, "P", LA, *PIPE, (-1, 0)), exact=True)
-    c.thing(582, 1248, STREAM_T, args=(VALVE, 1, MOUTH - PIT, BASIN if c.now else 0))
+    c.thing(*PIPE_AT, STREAM_T, args=(VALVE, 1, MOUTH - PIT, BASIN if c.now else 0))
 for c in t.copies:
     hang(c, (1088, 1088), (1216, 1088), "NB")                                   # the clock on the landing
 
@@ -805,10 +852,21 @@ ambush("optics", "optics", 10 + BLUE, DEMON, 3, angle=270, after=2)
 # --- the lobby THEN: key 1 taken, the ruin's monsters come in (THEN's only fight)
 items("lobby", (LX + 128, 96, 2049, THEN), (LX + 896, 96, 2048, THEN), (LX + 128, 544, 2046, THEN),
       (LX + 896, 544, 2049, THEN), (LX + 448, 96, 2012, THEN))
+# ... and on Resident and up (PLAN.md, "MAP21: a cyberdemon in key 1's ambush", Vadim 2026-12-02), as its last wave
+# a cyberdemon at the street doors, facing the desk and the key: for it two cell packs and two medikits, one of
+# each in the cloakroom (by the backpack) and in the lobby's west and north; and a plasma rifle in the cloakroom, so
+# that the cells are of use to a player who passed the cellar ledge's by
+CYBER, CYBER_AT = 16, (LX + 512, 96)
+items("lobby", (LX - 100, 208, 17, THEN), (LX - 100, 112, 2012, THEN), (LX + 128, 416, 17, THEN),
+      (LX + 640, 560, 2012, THEN), (LX - 160, 160, 2004, THEN))
+TAKEN.append(CYBER_AT + (40, THEN))                                             # (its radius: the others keep off)
 ambush("lobby", "lobbyT", 1, IMP, 4, angle=90, after=0)
 ambush("lobby", "lobbyT", 1, SERGEANT, 3, angle=90, after=1)
 ambush("lobby", "lobbyE", 1, KNIGHT, 1, angle=180, after=1)
 ambush("lobby", "lobbyE", 1, CACO, 2, angle=180, after=3)
+first = len(m.things)
+ajarmap.ambush(m, 1, CYBER, t.then.P(CYBER_AT), angle=90, after=6, skill=3)
+mark("lobby", first)
 items("night", (416, 912, 2015), (480, 912, 2015), (544, 912, 2015), (608, 912, 2015))   # the dead night room NOW
 items("secrets", (LX + 960, 320, 2019), (2176, 944, 2023), (2200, 920, 2018), (2160, 980, 2046))
 

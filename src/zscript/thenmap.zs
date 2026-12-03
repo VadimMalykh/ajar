@@ -87,6 +87,31 @@ class AjarMapCount play
 		}
 	}
 
+	// the lying keys (no owner) per time (then.zs KeysByTime): "keys NOW 2 (2 special), THEN 1 (0 special)"
+	static string KeyCounts(AjarThen w)
+	{
+		string s = "keys";
+		for (int t = 0; t < 4; t++)
+		{
+			if (!w.Has(t)) continue;
+			int n = 0, sp = 0;
+			let it = ThinkerIterator.Create("Key");
+			Inventory k;
+			while (k = Inventory(it.Next())) if (!k.Owner && w.TimeOf(k.pos.xy) == t) { n++; if (k.bSpecial) sp++; }
+			s = s .. String.Format("%s %s %d (%d special)", t ? "," : "", Name(t), n, sp);
+		}
+		return s;
+	}
+
+	// no lying key at a time other than t has the pick-up flag (the automap would draw it with am_showkeys_always)
+	static bool KeysOnly(AjarThen w, int t)
+	{
+		let it = ThinkerIterator.Create("Key");
+		Inventory k;
+		while (k = Inventory(it.Next())) if (!k.Owner && k.bSpecial && w.TimeOf(k.pos.xy) != t) return false;
+		return true;
+	}
+
 	// the middle of the box of all the level's lines
 	static Vector2 Middle()
 	{
@@ -120,7 +145,8 @@ class AjarMapCount play
 // map not following the player, and shoots at about 165 + 70 n):
 // the start, then the same spot at each other time; on MAP25 also the theatre and the machine hall. A level with a time
 // AFTER (args[4] 1: MAP25 since its second half, 2026-12-03) has it among its times here, after the others (one more
-// shot: tools/smoke_MAP25_40.cfg); every other level is as before.
+// shot: tools/smoke_MAP25_40.cfg); every other level is as before. At each of these (2026-12-03, then.zs KeysByTime)
+// also: no lying key at a time not shown has the pick-up flag (the keys counted by time).
 class AjarThenMapCheck : EventHandler
 {
 	const MODE = 40;
@@ -195,6 +221,7 @@ class AjarThenMapCheck : EventHandler
 		if (tic == 3)
 		{
 			Check("startOnlyPlayersTime", AjarMapCount.OnlyTime(w, t0, kept, secKept), Name(t0) .. ": " .. AjarMapCount.Counts(w));
+			Check("startKeysOnlyPlayersTime", AjarMapCount.KeysOnly(w, t0), Name(t0) .. ": " .. AjarMapCount.KeyCounts(w));
 			if (th.lineCross || th.secCross) Info(String.Format("across times: %d lines, %d sectors", th.lineCross, th.secCross));
 		}
 		// the same spot at each other time, by script, and back
@@ -203,15 +230,17 @@ class AjarThenMapCheck : EventHandler
 			int u = ts[(i0 + k) % n];
 			if (tic == 3 + 6 * k) Pose(mo, w.At(start.xy, u), startAngle);
 			if (tic == 6 + 6 * k) Check(String.Format("at%sOnly%s", Name(u), Name(u)), w.TimeOf(mo.pos.xy) == u && AjarMapCount.OnlyTime(w, u, kept, secKept), AjarMapCount.Counts(w));
+			if (tic == 6 + 6 * k) Check(String.Format("at%sKeysOnly%s", Name(u), Name(u)), w.TimeOf(mo.pos.xy) == u && AjarMapCount.KeysOnly(w, u), AjarMapCount.KeyCounts(w));
 		}
 		if (tic == 3 + 6 * n) Pose(mo, start.xy, startAngle);
 		if (tic == 6 + 6 * n) Check("backOnlyStartsTime", AjarMapCount.OnlyTime(w, t0, kept, secKept), AjarMapCount.Counts(w));
+		if (tic == 6 + 6 * n) Check("backKeysOnlyStartsTime", AjarMapCount.KeysOnly(w, t0), AjarMapCount.KeyCounts(w));
 		// MAP25's places: which time each is, and what is drawable standing there
 		if (m25)
 			for (int i = 0; i < places; i++)
 			{
 				if (tic == 50 + 6 * i) Pose(mo, (placeX[i], placeY[i]), 90);
-				if (tic == 53 + 6 * i) Info(String.Format("standing in %s: %s; %s", placeName[i], Name(w.TimeOf(mo.pos.xy)), AjarMapCount.Counts(w)));
+				if (tic == 53 + 6 * i) Info(String.Format("standing in %s: %s; %s; %s", placeName[i], Name(w.TimeOf(mo.pos.xy)), AjarMapCount.Counts(w), AjarMapCount.KeyCounts(w)));
 			}
 		// the shots: the map opened (by the cfg) on the middle of the level, then the player at each time
 		if (tic == 90)
@@ -233,6 +262,7 @@ class AjarThenMapCheck : EventHandler
 			{
 				int t = w.TimeOf(mo.pos.xy);
 				Check(String.Format("shot%dOnly%s", k, Name(t)), AjarMapCount.OnlyTime(w, t, kept, secKept), AjarMapCount.Counts(w));
+				Check(String.Format("shot%dKeysOnly%s", k, Name(t)), AjarMapCount.KeysOnly(w, t), AjarMapCount.KeyCounts(w));
 			}
 		if (tic == 140 + 70 * shots) Pose(mo, start.xy, startAngle);
 		if (tic == 145 + 70 * shots) Console.Printf("AJARTEST mapTimesDone=1 checks=%d failed=%d", checks, fails);

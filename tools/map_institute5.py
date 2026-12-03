@@ -395,7 +395,7 @@ PUZZLE = dict(
     frames={101: "hall", 102: "hall", 103: "hall", 106: "hall", 105: "lab", 107: "lab", 104: "peri",
             ajarmap.HOME: "night", ajarmap.SECRET_HOME: "secret"},
     only={ajarmap.HOME: VIOLET, 106: (LEAF_A, LEAF_B), ajarmap.SECRET_HOME: PINK},
-    stays={ajarmap.SECRET_HOME: PINK},                                      # the secret way out, built
+    # (the secret way out, built, was `stays` until 2026-12-02: PINK comes down again from it as any hung door)
     doors={
         RED: dict(home="lab", lean="lab"),
         BLUE: dict(home="peri", lean="cell1"),

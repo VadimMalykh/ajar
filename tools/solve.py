@@ -38,7 +38,9 @@ A puzzle is a dict:
   home_frame    optional frame id (ajarmap.way_home): the level is also won by
                 hanging in it the door whose home is that frame's region
                 (or the door `home_door`, where a grille parts the two;
-                the search then goes on past that, with the door fixed)
+                the search then goes on past that. The door is not fixed
+                there (2026-12-02): it comes down again, or is swapped out,
+                as any hung door, and the way out is shut again)
   home_chain    optional dict(frames=[two frame ids], doors=[two colours])
                 (ajarmap.way_through): the level is won when those two doors
                 hang in those two frames, either way round. With
@@ -57,8 +59,9 @@ A puzzle is a dict:
   only          optional {frame id: colour, or a tuple of colours}: no other
                 door hangs in that frame
   stays         optional {frame id: colour}: that door, once hung in that
-                frame, stays there for good (a secret way out the player
-                builds, ajarmap.way_home(frame=SECRET_HOME): not the goal)
+                frame, stays there for good (MAP03's old door, rusted to
+                its frame). Not a way out the player builds: since
+                2026-12-02 that comes down again as any hung door
   dash          optional dict(at=region, to=region, limit=units, legs={(a, b):
                 units}): a way that a lever in `at` opens for a few seconds
                 (ajarmap.shutter). Whatever is carried gets from `at` to `to`
@@ -418,10 +421,10 @@ def _moves(p, state, nailed=False):
         if (carried is not None and p.get("old") and _plain(p, carried)
                 and any(hung.get(g) not in (None, c) for g in _later(p, f))):
             continue                                 # a later time has a door in this frame
-        if c is not None and f == p.get("home_frame") and c == p.get("home_door"):
-            continue                                 # the way out, built: it stays
         if c is not None and p.get("stays", {}).get(f) == c:
-            continue                                 # so does a secret one
+            continue                                 # a door that never comes down (MAP03's old one). (A way out
+                                                     # built, plain or secret, is not that since 2026-12-02: its
+                                                     # door comes down again, or is swapped out, as any)
         only = p.get("only", {})
         takes = only.get(f, only.get(twins.get(f), carried))
         sec = p.get("home_chain", {}).get("secret", {})
@@ -675,8 +678,9 @@ def lost(p):
     stays fully reachable whatever the player (and the thief) does, for
     those who want every kill, item and secret. With `home_door` a way out
     that has been built is not the end: the player may still go anywhere
-    they can with that door fixed in its frame, so having had to build it
-    to get out of somewhere loses nothing."""
+    they can from there (taking that door down again, since 2026-12-02,
+    as any hung door), so having had to build it to get out of somewhere
+    loses nothing."""
     back, dist = solve.back, solve.dist
     live = [s for s in dist if not _won(p, s)]
     regions = {p["start"]} | {r for link in p["walk"] for r in link[:2]} | set(p["frames"].values())

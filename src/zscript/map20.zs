@@ -7,7 +7,8 @@
 //          the Doom exit door USEd, the night room's two empty plain brass frames; then the way out
 //          built with the Pair (PLAN.md, "MAP20: the way out built with the Pair"): the leaf from 107
 //          carried through the sluice (held open by the bolt) into the south brass frame, the company
-//          for the walk back, the leaf from 108 into the north one, and out by its mouth
+//          for the walk back, the leaf from 108 into the north one (the south leaf taken down: shut again, hung
+//          again: built again; 2026-12-02), and out by its mouth
 //   MODE=2 the player in the water: floating up when idle, out onto the ledge, a dive to 113
 //          with GREEN, a swim through the TEAL pipe, the lock as written, a pressure door
 //          refusing, opening dry and shutting itself (on no one), the float gate
@@ -29,7 +30,8 @@
 //          (at -64 and dry he comes back up the copy's steps at the fourth pane, empty handed and with a leaf,
 //          but not in again), the copy's door, the secret, the passage with the leaf into the secret night
 //          room: its two empty plain brass frames, one leaf alone and BLUE there end nothing, both leaves
-//          hung the secret way out (Exit_Secret), the plain way out untouched; out by a mouth to secretnext
+//          hung the secret way out (Exit_Secret), the plain way out untouched; a leaf taken down shuts it again and
+//          GREEN swapped for a leaf too, each hung again builds it again (2026-12-02); out by a mouth to secretnext
 //          (PLAN.md, "MAP20: the secret way out, built" and "... built by the player")
 //   MODE=7 views of the pane wall for tools/highwater_compare.py (tools/smoke_MAP20_7.cfg shoots at
 //          78 + 80 n), as built and with AJAR_SBMIRROR=1 (the fourth pane a mirror); the notch views
@@ -39,8 +41,10 @@
 //          with the bolt drawn both stay open; the plain brass frames take BLUE (the reservoir into the grate,
 //          nothing else) and GREEN (nothing) as any frame; one leaf there opens onto its twin's frame (U runs
 //          out down the grate; walked through into U), with BLUE in the other no way out, shut it is a wall
-//          and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the way out,
-//          and they stay
+//          and ends nothing; a leaf comes down again while its twin hangs elsewhere; both hung: the way out;
+//          a leaf taken down again shuts it, GREEN swapped for one too, each hung again builds it again (until
+//          2026-12-02 they stayed). Then Vadim's case: both leaves taken down from the built way out, one at a
+//          time, carried (posed) to the secret night room, the secret way out built with them, out by it
 //   MODE=9 (EXTRA=-nomonsters) the coal dock, the float and the stream (PLAN.md, "MAP20: the coal dock, the float
 //          and the stream"), each number against the measure's (MapSpot 3151): the float aground at load; BLUE alone
 //          (Q at its brim, the float still); the three ways not into the alcove (wading at the brim, a run and a run
@@ -386,6 +390,8 @@ class HighWaterTest : EventHandler
 			if (mode == 10) FindLodgers();
 			if (mode == 11) FindTenants();
 			companyAtStart = CompanyLeft();
+			plainAtLoad = h.HomeMouths();
+			secretAtLoad = h.HomeMouths(true);
 			let it = ThinkerIterator.Create("AjarAmbush");
 			Actor a;
 			while (a = Actor(it.Next()))
@@ -440,6 +446,16 @@ class HighWaterTest : EventHandler
 			Check("exitBySecretWayOutAfterTheCell", bySecret11 && e.NextMap ~== level.NextSecretMap,
 				String.Format("last seen at %s; next map %s (secretnext %s)", PStr(lastPos), e.NextMap, level.NextSecretMap));
 			Check("secretsTwoOfThree", level.found_secrets == 2 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			finished = false;
+			Summary();
+			return;
+		}
+		if (exiting8)
+		{
+			// MODE=8, Vadim's case: the plain way out built and taken down again, the secret one built with its leaves
+			bool bySecret8 = InSecretNightOrFrame(lastPos.xy) && h && h.secretOutBuilt && !h.wayOutBuilt;
+			Check("vadim_exitBySecretWayOut", bySecret8 && e.NextMap ~== level.NextSecretMap,
+				String.Format("last seen at %s; next map %s (secretnext %s, next %s)", PStr(lastPos), e.NextMap, level.NextSecretMap, level.NextMap));
 			finished = false;
 			Summary();
 			return;
@@ -526,6 +542,53 @@ class HighWaterTest : EventHandler
 			s && s.door ? s.door.Label() .. (s.door.Shut() ? " (shut)" : String.Format(" (onto %d)", s.door.args[0])) : "-",
 			n && n.door ? n.door.Label() .. (n.door.Shut() ? " (shut)" : String.Format(" (onto %d)", n.door.args[0])) : "-",
 			h.wayOutBuilt, Mouths(), Carrying());
+	}
+	// A way out built with the Pair comes down again (Vadim, 2026-12-02; until then both leaves stayed for good): the
+	// leaf in frame n taken down, the way out (plain, or secret) is shut again, its mouths as at load, and its twin is a
+	// leaf like any other, shut in its frame and nailed by nothing; hung there again, the way out is built again. Two
+	// checks. The other way out is not touched.
+	string plainAtLoad, secretAtLoad;      // the mouths at load (AjarHandler.HomeMouths: special/activation/args[0])
+	bool Built(bool secret) { return secret ? h.secretOutBuilt : h.wayOutBuilt; }
+	int Exits(bool secret) { return secret ? SecretMouthsExit() : MouthsExit(); }
+	string BrassOf(bool secret) { return (secret ? SecretBrass() : Brass()) .. String.Format("; mouths %s (at load %s)", h.HomeMouths(secret), secret ? secretAtLoad : plainAtLoad); }
+	bool OtherUntouched(bool secret) { return secret ? !h.wayOutBuilt && h.HomeMouths() == plainAtLoad : !h.secretOutBuilt && h.HomeMouths(true) == secretAtLoad; }
+	bool UnBuilt(bool secret, AjarDoor tw, AjarFrame tf)
+	{
+		return !Built(secret) && Exits(secret) == 0 && h.HomeMouths(secret) == (secret ? secretAtLoad : plainAtLoad) && OtherUntouched(secret)
+			&& tw && tw.frame == tf && tw.Shut() && !tw.nailer && !tw.home && !tw.args[0] && (h.FindLine(tf.args[0]).flags & Line.ML_BLOCKING);
+	}
+	bool ReBuilt(bool secret, int n, AjarDoor leaf, AjarDoor tw, AjarFrame tf)
+	{
+		return Built(secret) && Exits(secret) == 2 && OtherUntouched(secret) && F(n).door == leaf && leaf.nailer == leaf && leaf.home
+			&& tw.frame == tf && tw.nailer == tw && tw.home && leaf.args[0] == tf.args[0] && tw.args[0] == n;
+	}
+	void PairComesDown(Actor mo, string name, int n, bool secret)
+	{
+		AjarFrame f = F(n);
+		AjarDoor leaf = f.door, tw = leaf ? leaf.Twin() : null;
+		AjarFrame tf = tw ? tw.frame : null;
+		if (!leaf || !tf) { Check(name .. "_takenDownShut", false, BrassOf(secret)); return; }
+		h.UseFrame(f, mo);
+		Check(name .. "_takenDownShut", h.carried == leaf && !f.door && !leaf.nailer && !leaf.home && UnBuilt(secret, tw, tf)
+			&& h.said == "You unhinge a leaf of the TEAL pair.\n" .. AjarHandler.ShutAgain(secret), String.Format("%s; said \"%s\"", BrassOf(secret), h.said));
+		h.UseFrame(f, mo);
+		Check(name .. "_hungAgainBuilt", !h.carried && ReBuilt(secret, n, leaf, tw, tf), String.Format("%s; said \"%s\"", BrassOf(secret), h.said));
+	}
+	// ... and a swap there (it was refused): `other` for the leaf in frame n, the way out shut again; swapped back, built
+	// again, `other` in hand (put back where it leant). Two checks.
+	void PairSwapped(Actor mo, string name, int n, AjarDoor other, bool secret)
+	{
+		AjarFrame f = F(n);
+		AjarDoor leaf = f.door, tw = leaf ? leaf.Twin() : null;
+		AjarFrame tf = tw ? tw.frame : null;
+		if (!leaf || !tf) { Check(name .. "_swapShut", false, BrassOf(secret)); return; }
+		TakeDoor(mo, other);
+		h.UseFrame(f, mo);
+		Check(name .. "_swapShut", f.door == other && h.carried == leaf && !leaf.nailer && !leaf.home && UnBuilt(secret, tw, tf)
+			&& h.said == "You swap the TEAL door for the " .. other.Label() .. " one.\n" .. AjarHandler.ShutAgain(secret), String.Format("%s; said \"%s\"", BrassOf(secret), h.said));
+		h.UseFrame(f, mo);
+		Check(name .. "_swapBackBuilt", h.carried == other && ReBuilt(secret, n, leaf, tw, tf), String.Format("%s; said \"%s\"", BrassOf(secret), h.said));
+		if (h.carried) h.BeltPutBack(h.carried);
 	}
 	// run east from the lower yard through the sluice, the tunnel and the machine hall to the exit door
 	bool RunEast(Actor mo, double to = 5990)
@@ -879,8 +942,8 @@ class HighWaterTest : EventHandler
 			Check("wayOutBuiltWithThePair", h.wayOutBuilt && F(BRASS_N).door == tealB && F(BRASS_S).door == tealA && tealA.nailer == tealA
 				&& tealB.nailer == tealB && tealA.args[0] == BRASS_N && tealB.args[0] == BRASS_S && MouthsExit() == 2 && h.said.IndexOf("the way out") >= 0,
 				String.Format("%s; said \"%s\"", Brass(), h.said));
-			h.UseFrame(F(BRASS_S), mo);
-			Check("leavesStay", F(BRASS_S).door == tealA && !h.carried && h.said == "This is the way out now.", String.Format("said \"%s\"", h.said));
+			// (2026-12-02: the leaves no longer stay) the south leaf comes down: shut again; hung again: built again
+			PairComesDown(mo, "plainWayOut", BRASS_S, false);
 			Next();
 		}
 		if (Op())     // on into the north frame's mouth: the level ends
@@ -2047,12 +2110,10 @@ class HighWaterTest : EventHandler
 				String.Format("%s; said \"%s\"", SecretBrass(), h.said));
 			Check("plainWayOutUntouched", !h.wayOutBuilt && MouthsExit() == 0 && Mouths() == mouthsAtLoad && !F(BRASS_S).door && !F(BRASS_N).door,
 				String.Format("%s (as built %s)", Brass(), mouthsAtLoad));
-			h.UseFrame(F(SECRET_W), mo);
-			Check("secretLeavesStay", F(SECRET_W).door == tealA && !h.carried && h.said == "This is a secret way out now.", String.Format("said \"%s\"", h.said));
-			TakeDoor(mo, green);
-			h.UseFrame(F(SECRET_E), mo);
-			Check("noSwapInASecretFrame", F(SECRET_E).door == tealB && h.carried == green, String.Format("said \"%s\"", h.said));
-			if (h.carried) h.BeltPutBack(h.carried);
+			// (2026-12-02: the leaves no longer stay, and a swap is no longer refused) the west leaf comes down: shut
+			// again, hung again: built again; GREEN swapped for the east one: shut again, swapped back: built again
+			PairComesDown(mo, "secretWayOut", SECRET_W, true);
+			PairSwapped(mo, "secretWayOut", SECRET_E, green, true);
 			Next();
 		}
 		// on into the west frame's mouth: the level ends by Exit_Secret (WorldUnloaded)
@@ -2855,17 +2916,63 @@ class HighWaterTest : EventHandler
 				&& tealA.args[0] == BRASS_S && tealB.args[0] == BRASS_N, String.Format("%s; said \"%s\"", Brass(), h.said));
 			Next();
 		}
+		// (2026-12-02: they no longer stay, and GREEN is a swap now) the south leaf comes down and goes up again; GREEN
+		// swapped for it and back
+		if (Op())
+		{
+			PairComesDown(mo, "pairWayOut", BRASS_S, false);
+			PairSwapped(mo, "pairWayOut", BRASS_S, green, false);
+			Next();
+		}
+		// Vadim's case (2026-12-02): with the plain way out built, both leaves come down again, one at a time, and are
+		// carried to the secret night room (posed there: the way through the bath is MODE=6's), where they build the
+		// secret way out; out by it
 		if (Op())
 		{
 			h.UseFrame(F(BRASS_S), mo);
-			Check("leavesStayForGood", F(BRASS_S).door == tealB && !h.carried && h.said == "This is the way out now.", String.Format("said \"%s\"", h.said));
-			TakeDoor(mo, green);
-			h.UseFrame(F(BRASS_S), mo);
-			Check("noSwapEither", F(BRASS_S).door == tealB && h.carried == green, String.Format("said \"%s\"", h.said));
-			if (h.carried) h.BeltPutBack(h.carried);
+			Check("vadim_firstLeafDownTheWayOutShut", h.carried == tealB && !F(BRASS_S).door && !tealB.nailer && !tealB.home
+				&& UnBuilt(false, tealA, F(BRASS_N))
+				&& h.said == "You unhinge a leaf of the TEAL pair.\nThe way out is shut again.", String.Format("%s; said \"%s\"", BrassOf(false), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			PoseAt(mo, FRONT + SECRET_E);
+			h.UseFrame(F(SECRET_E), mo);
+			Check("vadim_firstLeafInTheSecretRoom", F(SECRET_E).door == tealB && !h.carried && tealB.args[0] == BRASS_N && tealA.args[0] == SECRET_E
+				&& !h.secretOutBuilt && SecretMouthsExit() == 0 && !h.wayOutBuilt && MouthsExit() == 0, String.Format("%s; %s; said \"%s\"", SecretBrass(), Brass(), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			PoseAt(mo, FRONT + BRASS_N);
+			h.UseFrame(F(BRASS_N), mo);
+			Check("vadim_secondLeafDown", h.carried == tealA && !F(BRASS_N).door && !tealA.nailer && !tealA.home && tealB.Shut() && !tealB.nailer
+				&& !h.wayOutBuilt && h.HomeMouths() == plainAtLoad && h.said == "You unhinge a leaf of the TEAL pair.", String.Format("%s; said \"%s\"", BrassOf(false), h.said));
+			Next();
+		}
+		if (Op())
+		{
+			PoseAt(mo, FRONT + SECRET_W);
+			h.UseFrame(F(SECRET_W), mo);
+			Check("vadim_secretWayOutBuilt", h.secretOutBuilt && SecretMouthsExit() == 2 && F(SECRET_W).door == tealA && F(SECRET_E).door == tealB
+				&& tealA.home && tealB.home && tealA.args[0] == SECRET_E && tealB.args[0] == SECRET_W && !h.wayOutBuilt && h.HomeMouths() == plainAtLoad
+				&& h.said.IndexOf("secret way out") >= 0, String.Format("%s; said \"%s\"", BrassOf(true), h.said));
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + SECRET_W)) Next();
+		if (Op())     // on into the west frame's mouth: the level ends by Exit_Secret (WorldUnloaded)
+		{
+			exiting8 = true;
+			lastPos = mo.pos;
+			Keys(WALKKEY);
+			if (opT < 140) return;
+			exiting8 = false;
+			Check("vadim_levelExitedInTime", false, String.Format("still here: %s; %s", PStr(mo.pos), SecretBrass()));
 			Next();
 		}
 	}
+	bool exiting8;
 
 	// --- MODE=9: the coal dock, the float and the stream (2026-12-02) ------------------------------------------
 	AjarLighter dockFloat;

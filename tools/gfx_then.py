@@ -208,8 +208,11 @@ def pocket(out):
 #   AJ21Lnn(N)       a cause's lever THEN with its name plate over it (VALVE, BELT, BEAM), both states;
 #   AJ21Dnn          the same NOW: the plate faded, the lever gone (AJTHD3's rust);
 #   AJ21Fnn          NOW: the goods-in flap in the bay's west wall, shut, rusted (laid from the floor)
-#   AJ21Pnn          the pipe on the pit's west wall, 512 high (its mouth 232 under the ceiling): THEN
-#                    painted, NOW rusted
+#   AJ21Pnn          the pit's west wall behind the pipe, 512 high: the strap plates that hold it at its
+#                    flanges' heights (24, 88, 152 under the ceiling); NOW rusted, a rust run under its mouth
+#                    (232 under the ceiling). The pipe itself is real (PLAN.md, "MAP21: the pipe is real"):
+#   AJ21PF2, AJ21PF3 THEN, NOW: its eight faces, one texture 80 by 232 laid round them, shaded round
+#   AJ21PM2, AJ21PM3 THEN, NOW: its open end seen from below (a flat): the rim, the bore dark
 #   AJ21Bnn          the plan board on optics' north wall, 192 wide: the room as one faces it, the
 #                    emitter (OFF) in the middle, A left, B top, C right (THEN's targets sit on it)
 #   AJ21Snn          optics: a wall's letter (A, B, C) on a plate over where the beam strikes it
@@ -267,35 +270,100 @@ def _flap(look, part, shift):
     return im
 
 
+PIPE_PAINT = (96, 122, 112)                 # the pipe THEN (NOW: RUST)
+PIPE_BANDS = (24, 88, 152)                  # the flanges' rows under the ceiling (on the pipe and its plates)
+
+
 def _pipe(look, part, shift):
-    """The pipe on the pit's west wall: down from the ceiling, its mouth 232 under it (z -16)."""
+    """The wall behind the pipe on the pit's west wall (the pipe itself is the map's: AJ21PFn, AJ21PMn): what holds
+    it, a dark strap plate 28 wide and 4 high at each flange's height, a bolt at each end, centred behind the pipe
+    (x 32); NOW rusted, with a rust run down the wall under the mouth (232 under the ceiling, z -16)."""
     from gfx_institute import on_wall
     w = on_wall(look, part, 64, shift)
     im = Img(64, 512)
     im.px = [list(w.px[(y % w.h) * 64 + x]) for y in range(512) for x in range(64)]
     now = look == 3
-    c = RUST if now else (96, 122, 112)
     rnd = random.Random(2160 + look)
-    for y in range(0, 226):
-        for x in range(26, 38):
-            f = 0.7 + 0.6 * math.sin((x - 25) / 13 * math.pi)        # round
-            im.set(x, y, shade(c, f * (rnd.uniform(0.8, 1.15) if now else 1)))
-        im.set(25, y, shade(c, 0.4))
-        im.set(38, y, shade(c, 0.4))
-    for y in range(24, 226, 64):                                 # flanges and their brackets
-        im.rect(23, y, 41, y + 4, shade(c, 0.85))
-        im.rect(18, y + 1, 23, y + 3, (60, 60, 60))
-        im.rect(41, y + 1, 46, y + 3, (60, 60, 60))
-    im.rect(22, 222, 42, 230, shade(c, 0.9))                     # the collar
-    im.rect(22, 222, 42, 223, shade(c, 1.3))
-    for y in range(229, 236):                                    # the mouth, open downwards
-        half = 8 - abs(y - 232)
-        im.rect(32 - half, y, 32 + half, y + 1, (16, 14, 12))
-    if now:                                                      # rust run down the wall under it
+    plate = (58, 58, 60)
+    for y in PIPE_BANDS:
+        for yy in range(y, y + 4):
+            for x in range(18, 46):
+                im.set(x, yy, shade(RUST if now and rnd.random() < 0.6 else plate,
+                                    rnd.uniform(0.75, 1.1) if now else (1.2 if yy == y else 0.8 if yy == y + 3 else 1)))
+        im.rect(18, y + 4, 46, y + 5, shade(tuple(im.px[(y + 4) * 64 + 32][:3]), 0.65))      # its shadow on the wall
+        for x in (19, 43):                                       # the bolts
+            im.rect(x, y + 1, x + 2, y + 3, shade(RUST, 1.25) if now else (120, 116, 108))
+            im.set(x + 1, y + 2, (30, 28, 26))
+    if now:                                                      # rust run down the wall under the mouth
         for k in range(5):
             x = 28 + k * 2 + rnd.randint(-1, 1)
             for y in range(236, 236 + rnd.randint(20, 70)):
                 im.set(x, y, shade(RUST, rnd.uniform(0.6, 1.0)))
+    return im
+
+
+def _pipe_lit(x):
+    """How lit the pipe's texture column x is (round it: 0 the face toward the room, east)."""
+    ang = math.radians(4.5 * (x + 0.5) - 22.5)
+    return 0.42 + 0.68 * (0.5 + 0.5 * math.cos(ang)) ** 1.3
+
+
+def _pipe_faces(look):
+    """The pipe's eight faces (AJ21PF2 THEN, AJ21PF3 NOW), the upper textures of its octagon: 80 wide, a face 10,
+    laid round the pipe counter-clockwise from the face toward the room (east, x 0 to 10) by x offset
+    (map_longrun.pipe_hook), 232 high from the room's ceiling (row 0) to the mouth (row 231). Shaded round: the light
+    from the room's side, the face toward the room brightest, those toward the wall darkest. Flange bands at
+    PIPE_BANDS, the collar the last rows over the mouth, its top edge bright."""
+    now = look == 3
+    c = RUST if now else PIPE_PAINT
+    rnd = random.Random(2165 + look)
+    im = Img(80, 232)
+    blots = [(rnd.uniform(0, 80), rnd.uniform(0, 232), rnd.uniform(1.5, 4), rnd.uniform(0.8, 0.92)) for _ in range(70)] if now else []
+    for x in range(80):
+        lit = _pipe_lit(x)
+        for y in range(232):
+            f = lit
+            if now:                                              # mottled with rust
+                f *= rnd.uniform(0.82, 1.12)
+                for bx, by, br, bf in blots:
+                    if min(abs(x - bx), 80 - abs(x - bx)) ** 2 + (y - by) ** 2 < br * br:
+                        f *= bf
+                        break
+            for b in PIPE_BANDS:                                 # a flange: its top edge lit, its foot in shadow
+                if b <= y < b + 4:
+                    f *= 1.3 if y == b else 0.6 if y == b + 3 else 1.08
+            if y >= 221:                                         # the collar, the last 11 rows
+                f *= 1.4 if y == 221 else 0.65 if y == 231 else 1.05
+            elif y == 220:
+                f *= 0.7                                         # the pipe's shadow line over it
+            im.set(x, y, shade(c, f))
+    for b in PIPE_BANDS:                                         # the flanges' bolts, one a face
+        for k in range(8):
+            x = 10 * k + 5
+            im.set(x, b + 1, shade(c, _pipe_lit(x) * 1.45))
+            im.set(x, b + 2, shade(c, 0.35))
+    return im
+
+
+def _pipe_mouth(look):
+    """The pipe's ceiling, its open end seen from below (AJ21PM2 THEN, AJ21PM3 NOW): the rim in the pipe's colour and
+    the bore, 14 across, dark. The pipe's centre (592, 1248) is at the flat's (16, 32) at both times (THEN is 8192
+    north, a multiple of 64): the flat is laid by world position."""
+    now = look == 3
+    c = RUST if now else PIPE_PAINT
+    rnd = random.Random(2167 + look)
+    im = Img(64, 64, shade(c, 0.6))
+    for y in range(64):
+        for x in range(64):
+            dx, dy = x + 0.5 - 16, y + 0.5 - 32
+            d = math.hypot(dx, dy)
+            if d < 5:
+                im.set(x, y, (10, 10, 10))                       # the bore, deep
+            elif d < 7:
+                im.set(x, y, shade(c, 0.18 + 0.05 * (d - 5)))    # its inside wall, in the dark
+            else:
+                f = (0.75 + 0.3 * dx / max(d, 1)) * (1.15 if d < 8 else 1)       # the rim, lit from the room
+                im.set(x, y, shade(c, f * (rnd.uniform(0.8, 1.12) if now else 1)))
     return im
 
 
@@ -376,6 +444,9 @@ def causes(out):
         strips.rect(x, 0, x + 1, 40, (70, 72, 78, 220))
     strips.rect(0, 0, 64, 3, (90, 90, 96))
     out["textures/AJ21FLP.png"] = strips.png()
+    for look in (2, 3):                                          # the pipe in the pit, THEN and NOW
+        out[f"textures/AJ21PF{look}.png"] = _pipe_faces(look).png()
+        out[f"flats/AJ21PM{look}.png"] = _pipe_mouth(look).png()
     out["textures/AJ21RAL.png"] = _rail(True).png()
     out["textures/AJ21RAW.png"] = _rail(False).png()
     rnd = random.Random(2180)
