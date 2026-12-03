@@ -78,19 +78,12 @@ own; no board was promised.
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
-- **C: keys on the automap at the other time** (2026-11-30, "One time on the automap"): with the player's option
-  `am_showkeys_always` on (off by default; no skill of Ajar's has EasyKey) the engine draws every key not yet
-  taken wherever it lies, so a key at the other time shows in the void beside the copy drawn. The same in 22 to
-  25. No clean mend found: the engine asks nothing of a key but MF_SPECIAL (taking that off would touch pickup
-  and then.zs's ShowHidden). Plan if wanted: a key at the time not shown made not special while the player cannot
-  be there, tried in the THEN lab first; or leave it, as the option shows every unseen key anyway.
 
 ### MAP22 "Day Return"
 
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
-- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -99,11 +92,10 @@ own; no board was promised.
   optional short cut in the last fight.
 - **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
   one way.** Was proposed to drop: kept (see "Decided").
-- **C: keys on the automap at the other time** (see MAP21's).
 
 ### MAP24 "Left Hanging"
 
-- **C: keys on the automap at the other time** (see MAP21's).
+- Nothing owed.
 
 ### MAP25 "Open Door Policy"
 
@@ -113,7 +105,6 @@ own; no board was promised.
   read a third time; the way in the machine's second mouth; the usual way out, AFTER). The after lab is built
   ("The after lab (built 2026-12-02)"). To be built: the half as one version, with `puzzle25.py` grown and the
   walk re-proved.
-- **C: keys on the automap at the other time** (see MAP21's).
 - Second version (2026-11-30): not played by hand.
 
 ### MAP26 "Any Door Will Do"
@@ -28059,7 +28050,9 @@ ZScript may set):
   iddt's things or the computer map with the scanner. So with `am_showkeys_always` on, a key at the other time is
   drawn out in the void (seen: the THEN lab with `EXTRA="+set am_showkeys_always 1"`, a blue key THEN drawn above
   NOW's copy). No clean mend: the engine asks nothing of a key but MF_SPECIAL, which is pickup's and ShowHidden's
-  (`then.zs`). Left open: "Owed", MAP21 to MAP25, "keys on the automap at the other time".
+  (`then.zs`). Left open: "Owed", MAP21 to MAP25, "keys on the automap at the other time". (Mended 2026-12-03:
+  a key at a time not shown has MF_SPECIAL off meanwhile, its other owners asked when its time is shown again; see
+  "Keys on the automap by time (built 2026-12-03)", at the end.)
 - The hung doors are line portals of the teleport kind (Line_SetPortal type 1), which make no portal groups;
   `am_portaloverlay` draws only other groups of linked portals, so nothing of the other copy is drawn through a
   hung door. What the player sees of the other copy through a hung door is mapped (ML_MAPPED, 13 THEN lines in the
@@ -34078,3 +34071,78 @@ TIMEOUT=300). The harness has run keys (`map25.zs`: RUNKEY, SIDEKEY, and `Keys`'
 **Not done, not verified.** Not played by hand. The tour (MODE=5) not run (its `_5e.cfg` grown by the 17 views'
 shots, not run). The runs are scripted at the speeds the harness gives (forward 0x3200, strafe 0x2800), not with
 real input. MODE=2, 3, 4, 8 and MAP=LEAK not run (nothing they visit changed but MAP25's wad).
+
+## Keys on the automap by time (built 2026-12-03)
+
+The C item "keys on the automap at the other time" of MAP21 to MAP25 in "Owed" (from "One time on the automap
+(built 2026-11-30)"): with the player's option `am_showkeys_always` on, GZDoom draws every key not yet taken wherever
+it lies, so a key at a time not shown was drawn out in the void beside the copy drawn. Decided on Fable
+(2026-12-03), built on Opus in the task `automap-keys-by-time`. Nothing in the generators: no map rebuilt, ZScript only.
+
+**The rule** (`then.zs`, AjarThenHandler: KeysByTime, KeyByTime, KeyWanted, the field keysOff; called from FollowMap).
+The engine draws a Key only while it has MF_SPECIAL (`bSpecial`, its pick-up flag). So while the automap shows time t,
+every lying key (a `Key`, no owner) at another time has `bSpecial` off, and is remembered in `keysOff`; when its time
+is shown it gets back what its other owners want, and leaves `keysOff`. A key at the time shown that is not in
+`keysOff` is left to its owners. Nothing else about the key changes: it is seen in the world, through a hung door
+too, as before. Safe, because the time shown is the time the player stands in: a key at another time cannot be
+touched. Any level with an AjarThen thing (two times, BEFORE, AFTER); no words, no option.
+- **When.** Every tic, after ShowHidden (AjarThenHandler.WorldTick: FollowMap runs last), over every Key in
+  STAT_DEFAULT (so a key spawned by a script, dropped, or moved later is covered by the next tic). And from the
+  leak's ShowItem (`leak.zs`), whose flips come later in the same tic: a key the leak shows at a time not shown has
+  its flag off again before the automap is drawn, not for one frame.
+- **The three owners agree** (KeyWanted, one place): the flag a key gets back when its time is shown is on only if
+  ShowHidden would have it (a thing of HIDDEN + a cause's tid: the cause in setting 0 and arrived) and the leak would
+  have it (`AjarLeakHandler.ItemWanted`: one of its items only while its region is taken; anything else is not its
+  business). ShowHidden and the leak go on setting the flag as before; the automap's rule only takes it off at a
+  time not shown, and asks them when it gives it back. So a key the leak or a cause has hidden does not become
+  pick-up-able because its time is shown, and one nothing hides is never left dead at its time.
+- **The classes.** Every `Key`: Doom's six; Ajar's AjarKey1..4 (`ajar.zs`); MAP25's machine keys AjarFirstKey
+  (`ledger25.zs`) and AjarHallKey (`theatre25.zs`), which are AjarKeys and so Keys, and drawn by the automap like any.
+- **Crossing.** A key right behind a hung clocked door is not special in the tic the player crosses (the time shown
+  is still the old one); in the next tic FollowMap shows the new time and the key has its flag before the player
+  moves on, so walking through and onto it takes it with no extra step (THEN MODE=9: crossed at tic 16 of the
+  walk, taken at 18).
+- **Saved games.** `keysOff` is a plain array in the handler and the flags are the actors': both saved. After a load
+  the handler sets the time shown again at its first tic, and the keys with it.
+- **Tests that read the flag.** `ledger25.zs` FirstKeyThere read "the first key lies there" as `bSpecial`, and MAP25
+  MODE=10's `lgFirstKeyInTheCloset` asks it with the player THEN at the desk: the key NOW then has its flag off. It now
+  asks `AjarThenHandler.KeyLies` (the flag, or held off by this rule only and wanted by the others). No other check
+  reads a key's flag at a time not shown (MAP21 to 25 MODE=1, LEAK 1 and 3 as before).
+
+**Engine fact.** Not re-read in the source (it is not on this machine): the 2026-11-30 section's reading of
+`am_map.cpp` (drawKeys: every Key with MF_SPECIAL). Confirmed by the shots: with `am_showkeys_always` on, a key
+with the flag off is not drawn, and before this mend the THEN lab drew a key THEN in the void.
+
+**Tests** (each beside the same run on main's package of the same morning: the start commit 74ddf3f plus MAP20's music by the fight, which touches no map tested here):
+- `MAP=THEN MODE=9 EXTRA="+set am_showkeys_always 1"` (new; `thentest.zs` KeysOnMap, `tools/smoke_THEN_9.cfg`): the
+  test lays BLUE NOW and RED THEN in M, YELLOW THEN right behind frame 121, the blue skull NOW in the belt's pit as a
+  thing hidden by cause 11. NOW: BLUE and the skull special, RED and YELLOW not; the skull hidden by its cause at its
+  own time not special, shown again special; through the clocked door THEN, YELLOW never special while NOW and
+  taken walking on, RED special, BLUE not, the skull not; THEN, the cause shows the skull again: seen, not special;
+  back NOW: BLUE and the skull, not RED; the shots; a save THEN, the player put NOW, the save loaded: THEN's keys only.
+  **14 of 14.** The shots (the computer map, zoomed out over both copies, the skull hidden): NOW, one key drawn, BLUE
+  in NOW's M, THEN's copy undrawn; THEN, one key, RED in THEN's M; none in the void.
+- `MAP=LEAK MODE=10` (new; `leaktest.zs` KeysByTime, `tools/smoke_LEAK_10.cfg`): the red skull, one of the leak's
+  items in R3. NOW special; the player THEN: not special, seen; the leak hides it (F6 shut THEN): not special and not
+  seen; the leak shows it again: seen, not special, and not special at any tic THEN; NOW with R3 untaken: still not
+  special (the leak's); R3 taken: special. **7 of 7.**
+- `MAP=THEN MODE=8` 21 of 21 (main 21). `MAP=BEFORE MODE=10` **19 of 19** (main 18; the one more: a key NOW not special
+  with the player BEFORE). `MAP=AFTER MODE=10` **15 of 15** (main 14; the one more: a key NOW not special with the
+  player AFTER). `MAP=LEAK MODE=1` 25 of 25 (main 25), `MODE=3` 15 of 15 (main 15).
+- `MODE=40` (`thenmap.zs`: at each time it visits and at each shot, the lying keys counted by time, and none at a time
+  not shown special): MAP21 **10 of 10** (main 5; keys NOW 1, THEN 1), MAP22 **10 of 10** (main 5; NOW 1), MAP23
+  **10 of 10** (main 5; NOW 2), MAP24 **14 of 14** (main 7; NOW 2), MAP25 **12 of 12** (main 6; NOW 4, of which 3
+  special at the start, THEN 1). The line counts as before.
+- The ways through, `TIMEOUT=900`, 0 failed and levelExited each, the same counts as main: MAP21 MODE=1 89, MAP22 106,
+  MAP23 63, MAP24 57, MAP25 79, MAP25 MODE=10 72 (1 failed, `lgFirstKeyInTheCloset`, before FirstKeyThere asked
+  KeyLies). MAP34 MODE=1 (views, no checks): 23 views, its AJARTEST lines the same as main's.
+- The full `./build.sh`: `built /work/build/ajar.pk3`, then `built build/ajar-classic.pk3`, exit 0, no ZScript warning.
+  The wads, compared entry by entry in the two packages: 59 of the 60 `maps/*.wad` the same bytes as main's package;
+  MAP20.wad differs only because main's `tools/map_highwater.py` changed after the start commit (MAP20's music by the
+  fight); this branch changes no `tools/*.py`, so its MAP20.wad is the start commit's. The other entries that differ:
+  `mapinfo.txt` and `music20.zs` (main's MAP20, the same), and the ZScript of this task. The quick package the tests
+  ran on has the same bytes in every entry as the full one.
+
+**Not done, not verified.** Not played by hand. The cost of the walk over the thinkers each tic not measured (one
+ThinkerIterator of Key in STAT_DEFAULT a tic). A key dropped by a monster at a time not shown not tested (no map has
+one; covered by the same walk). Multiplayer not thought about (the time shown is `consoleplayer`'s, as the lines').
