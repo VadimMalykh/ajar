@@ -245,7 +245,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
    first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair. And on 2026-12-03:
    more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
-   be designed with MAP26's exit puzzle, its frame and its Pair as one version. And MAP31's music for its three fights
+   be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
+   version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
    (under MAP31 above).
 
 ## Pitch
@@ -34866,7 +34867,7 @@ what lies in the hub (barons, the launcher hall's demons, an arachnotron after 6
 Two BFGs and 1140 cells make the late fights easier. The crusher's new face (BRONZE3) meets the box's SUPPORT3 above
 it at the recess's lintel.
 
-## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; nothing built)
+## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; built 2026-12-03: "... as built", below)
 
 **Vadim** (2026-12-03): "Let's go with our owed plans for map26 if it's not prevented by any other owed stuff, that
 should be done before it." Nothing prevents it: what stands before MAP26 in "The order" (MAP23's cells, the looks of
@@ -35031,3 +35032,92 @@ included); a Pair is in, the exit puzzle is in, the frame of MAP26 takes any doo
 stay owed); **puzzle places of other Doom II maps** (Vadim, above: asked for, nothing designed, to be settled with
 him after this version is played: the session's candidates were The Pit, Nirvana's key trap, The Chasm's ledges,
 Monster Condo's library).
+
+## MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)
+
+Built by a worker (Claude Opus) from the section above, in the task `map26-fourth`. Everything is as decided there
+but what is listed under "Different from the design".
+
+**What is built.**
+- **Circle of Death whole** (piece 5, `circle()` in `tools/map_anydoor.py`): nothing of MAP11 trimmed. id's things
+  for multiplayer only taken out (thing 4 a super shotgun, 5 cells, 235 a berserk, 236 cells, 237 a cyberdemon); id's
+  red key and blue card out; id's three arachnotrons changed (141 and 142 in the east yard to hell knights, 215 in the
+  exit room's corridor to a baron). The prize on the island is the blue armour; id's two cell packs are on the high
+  ledge again. The first doorway's far end (251) is in the east court's north wall (line 151), 128 wide; room 36
+  keeps frame 108 (line 437); id's exit switch (line 827, an exit special no more) is the third doorway's near end
+  (153), 64 wide, 128 high, arch "frame". id's three secrets (29, 107, 116) count; the backpack, the blur sphere and
+  the soulsphere are back.
+- **The island's bridge** rises once: by id's switch in 58 (line 462) or when the island's tenants are dead,
+  whichever is first; the other is refused afterwards (`Map26.BridgeSwitch` cancels the switch's line in
+  `WorldLinePreActivated`).
+- **The Citadel** (Doom II MAP19, piece 6, at x + 11776: own x 8832..14400, y -2752..3264; `citadel()`; checksum and
+  music D_SHAWN2 in `classic.CHECKSUMS`/`MUSIC`). id's monsters by skill (103 / 174 / 208). Taken out: the exit
+  building (sectors 10 to 18), id's three skulls (370, 404, 405), the things for multiplayer only (21 a shotgun, 233
+  a plasma gun, 234 a chainsaw, 432 a BFG, 434 and 435 cells, 436 a cyberdemon); the arachnotrons 226 and 433 are
+  hell knights. The alcove behind id's start (sector 180) has its ceiling at 136 and the third doorway's far end
+  (253, line 2, 64 wide, 128 high). The courtyard's west wall (line 404) has the second doorway's near end (152) at
+  128..256, 128 wide, 128 high, and its far end (252) stays in Ajar's block in Dead Simple. The thick wall where the
+  exit building was is sealed at y 2176 (a seam on line 1196, its lower face STEP6).
+- **The way out** (`way_out()`): the forecourt (own x -64..512, y 2176..2376, floor 0, ceiling 128, The Citadel's
+  look and music), id's three bars in an 8-deep strip at y 2376..2384 (blue x 200..208, red 216..232, yellow
+  240..248, gaps of 8; tags 6004 to 6006; DOORBLU/DOORRED/DOORYEL), each face a Door_LockedRaise with its skull
+  (locks 5, 4, 6: the skull alone, so no card opens them), usable from both sides, opening for good; the night room
+  (`ajarmap.way_home(..., grille="shut")`, 320 by 256 at own (0, 2384)): BLUE's far side in the west half, a grille
+  with no gap at x 160, the brass frame (190) in the east half taking any door; frame 109 (128 wide) in the east
+  half's north wall with the second TEAL leaf hung in it and rusted; the three skulls on the runner before the brass
+  frame; the soulsphere and the medikit in the east half.
+- **The Pair** (`ajarmap.pair(m, TEAL, ..., rusted=1)`): the loose leaf at the top of the arena's stair (where the
+  third doorway was), the other in frame 109. New in `ajar.zs`: `AjarDoor.rusted` (flag 5, `RUSTED_LEAF`, read at
+  load): "Rusted to its frame." for taking it down or swapping it, as an old door; the leaf is not nailed (the Pair's
+  far side works as any).
+- **Dead Simple**: the vestibule, its door, the third doorway at the stair's top and its recess are gone; the stair
+  still rises with 667.
+- **Underhalls' blue armour room** (point 6): the ledge's edge (line 304) blocking, the teleporter pad (94) plain
+  floor (CRATOP2) and its line (423) without a special.
+- **The model** (`tools/puzzle26.py`): as designed; its lines are kept in `build/puzzle26.json` beside the SHA-1 of
+  the file, and `tools/build.py` prints the kept lines while the file is unchanged (the build then takes no time for
+  it). Run by hand (`python3 tools/puzzle26.py way`, 12 min 51 s): 935973 states, 7527272 moves, finished from every
+  state, every forced line True, the end only with BLUE in the brass frame and 667 (42657 states the end is a move
+  from), the four free orders True (82535 / 84433 / 102431 / 88235 states to the first end), the shortest way 15
+  moves.
+- `ajarmap.way_home(grille="shut")`: the grille without its gap (three AJGRIL lines across the room's middle). MAP08's
+  grille is unchanged.
+
+**The level's counts.** 621 sectors, 3267 lines, 1176 things; the TEXTMAP 800 KB. Monsters (skill 1-2 / 3 / 4-5):
+A 27/38/43, J1 5/7/8, H 5/7/9, H's waves 10/16/21 and 4/6/8, NE 6/12/18, NW 12/24/26, SE 14/25/31, O (the Circle)
+24/62/93, T (The Citadel) 103/174/208, C 40/73/95, K 1/1/1, D 27/44/62: 278 / 489 / 623 in all. Budget, skill 3:
+hp 52260, ammunition 112430 (x2.15); skill 1 x4.02, skill 4 x1.48. By place on skill 3: O hp 13080 (damage 26340),
+T hp 14550 (23180), NR nothing.
+
+**Different from the design.**
+- The bars: with id's sizes two bars open (blue and red, or red and yellow) leave a gap of 48, not 40, which a player
+  passes. It changes nothing: the three skulls lie together and are had at once.
+- The candelabrum in the night room's north-east corner is taken out: it stood in frame 109's doorway. The room's
+  supplies are in the east half (the west half is not reached).
+- "A TEAL door hanging open on nothing" is not what is seen: a Pair leaf whose twin is not hung is drawn shut, so
+  until the first leaf is hung the rusted one shows shut.
+- The Circle's way into The Citadel is 64 wide and 128 high at both ends (the exit room is 128 high).
+- The night room's west end lies at own x 0, so the west recess (BLUE's far side) reaches x -96, inside the thick
+  wall's void.
+- The night room's sectors are piece 0 (Ajar's own music); the forecourt and the bars are piece 6 (The Citadel's).
+- The bars' lines are usable from either side (`playeruseback`): the night room's face was built with the bar on
+  its front side, and USE from the room did nothing (found by MODE 1).
+- The tests put the player across id's way between the red door and the exit room, and between The Citadel's start
+  and its courtyard (id's lifts, crushers and teleporters are not walked by script). The second walk (BLUE left in a
+  hub gate and fetched through the leaf) is in MODE 8, not MODE 1.
+
+**Tests** (2026-12-03, the worktree's build; smoke tests in the tools image): MAP26 MODE 1 84 checks, 0 failed,
+`levelExited=1` (the first run failed 3: the bars could not be used from the room, mended above; a walk's tolerance);
+MODE 2 90, MODE 3 15, MODE 4 1, MODE 5 5, MODE 6 26 (The Citadel's music D_SHAWN2 by place), MODE 7 14, MODE 8 52 on
+skills 1, 3 and 5 (`+skill 0`, `2`, `4`; the first run failed 3: the island's cells, which are on the high ledge
+again; id's slow raise of the strip, 128 in 256 tics; id's shotgun guy standing before the pad), all 0 failed; MODE 9
+79 views, MODE 10 17 looks. The labs EIGHT (MODE 1, 34) and CLASSIC (MODE 1, 33), MAP24 (MODE 1, 57, `levelExited`)
+and MAP25 (MODE 1, 124, `levelExited`): 0 failed. `classic.py mapcheck MAP26`: 96 problems (main: 35); the new ones
+are id's own placements in the two whole maps (things touching walls, 32-wide slots, MAP19's two imps in its closet
+250, reported in the void), none in Ajar's rooms. `thingcheck`: 20 (main 19): the new one is id's, two spectres of
+MAP11's sector 57 (things 165 and 170) overlapping. `itemcheck`: 0. `leafcheck`: frames 109, 152, 153 and 190 clear
+as posed, 108 clear now (was hinged on its other jamb); the arena's gates as on main.
+
+**Left out, and in "Owed"** (MAP26): played by hand and the fights tuned (The Citadel's and the whole Circle's
+included); puzzle places of other Doom II maps (Vadim, 2026-12-03; nothing designed). Nothing of the design is left
+out.

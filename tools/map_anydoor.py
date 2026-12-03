@@ -692,10 +692,12 @@ def way_out(m):
             tex = {ajarmap.BLUE: "DOORBLU", ajarmap.RED: "DOORRED", ajarmap.YELLOW: "DOORYEL"}[colour]
             m.sector(poly, floor=0, ceil=0, wall=tex, ftex="RROCK02", ctex="FLAT20", light=144, id=TAG_BARS[colour],
                      raw=dict(user_music=classic.MUSIC["MAP19"], user_piece=T_N))
-            # each face opens it, from either side, with its skull alone; it stays open (Door_LockedRaise, wait 0)
+            # each face opens it, from either side, with its skull alone; it stays open (Door_LockedRaise, wait 0).
+            # Both sides usable: which side of a shared line is its front is the map's to say (the night room's face
+            # was built with the bar in front, and USE from the room did nothing)
             for p, q in ((poly[0], poly[1]), (poly[2], poly[3])):
                 m.line(p, q, special=13, args=(TAG_BARS[colour], 16, 0, T_LOCKS[colour]), playeruse=True,
-                       repeatspecial=True)
+                       playeruseback=True, repeatspecial=True)
         else:
             m.sector(poly, floor=0, ceil=128, **T_LOOK, raw=dict(user_music=classic.MUSIC["MAP19"], user_piece=T_N))
     # the night room
