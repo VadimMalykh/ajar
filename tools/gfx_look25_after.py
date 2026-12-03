@@ -6,8 +6,10 @@ pictures (already in `out`) or drawn here; nothing of the IWAD's.
   the machine dead   AJ0MC, AJ0B4, AJ0DS, AJ0DT (flat), AJ0DU (flat), AJ0HK, AJ0X<face>: its own textures, eighty
                      years on (dead): dark, rust over the paint, every lamp and dial out, the glass broken
   the doors' third age (eighty years, beside gfx_olddoor's ten and fifty):
-    AJ01..AJ06 (sprites, A0)   the leaf: most of the paint gone, the wood grey and split, the colour left in traces
-                               in the panels and round the glyph, the hinges rusted through, the knob gone
+    (the leaf: eighty_years() below draws one, most of the paint gone, the wood grey and split, the colour left in
+     traces in the panels and round the glyph, the hinges rusted through, the knob gone; NOT put in the package:
+     the eighty-year leaves are tools/gfx_olddoor.py's AJE1..AJE6, the task map25-machine-after's; until they are
+     in, BLUE's marker shows the forty-year AJQ2: after25look.zs AGED)
     AJ0TR<c>, AJ0TF<c>         a far side's surround (c 1..6): paint nearly gone, rust from the top
     AJ0TRIM, AJ0TRIF           a frame's recess and a fire door's jambs (from AJTRIM): rust, the paint gone
     AJ0BOLT                    a fire door's leaf AFTER (from AJBOLT)
@@ -38,7 +40,6 @@ def make(out, S):
     for old, new in S["dead"].items():
         derive(out, old, new, lambda im, s=old: dead(im, sum(map(ord, s))))
     for c in range(1, 7):
-        out[f"sprites/AJ0{c}A0.png"] = eighty_years(c).png(grab=(32, 96))
         im = surround_eighty(c)
         out[f"textures/AJ0TR{c}.png"] = im.png()
         out[f"flats/AJ0TF{c}.png"] = im.png()

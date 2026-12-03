@@ -4,13 +4,15 @@
 //   args[1] 0  a picture that survives AFTER on its wall: a wall sprite (its angle away from the wall), its top at
 //              its height over the floor; args[0] the picture's number: sprite SPRS[args[0] / 26], frame args[0] % 26.
 //              Not solid, not shot, no tid, counted for nothing
-//   args[1] 1  a marker: the colour door args[0] (BLUE) wears its eighty-year look (AJ0<colour>) wherever it is
+//   args[1] 1  a marker: the colour door args[0] (BLUE) wears its eighty-year look (AGED) wherever it is
 //              (AjarDoor.Show). Look only: it is the colour door it was (IsOld false: taken and hung as any)
 //   args[1] 2  a marker: the frame whose line id is args[0] shows AJ0FRAME, not AJFRAME, while empty (AjarHandler.Link)
 class AjarDecorAfter25 : Actor
 {
 	static const name SPRS[] = { 'AJ0P', 'AJ0Q', 'AJ0R', 'AJ0S' };
-	static const name AGED[] = { 'AJ01', 'AJ01', 'AJ02', 'AJ03', 'AJ04', 'AJ05', 'AJ06' };
+	// the eighty-year leaves, RED to PINK: until tools/gfx_olddoor.py draws AJE1..AJE6 (the task map25-machine-after,
+	// for a door left hanging THEN found AFTER), the forty-year ones; at that merge this line becomes AJE1..AJE6
+	static const name AGED[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 	Default
 	{
 		Radius 8;
@@ -31,12 +33,6 @@ class AjarDecorAfter25 : Actor
 		AJ0Q A -1;
 		AJ0R A -1;
 		AJ0S A -1;
-		AJ01 A -1;
-		AJ02 A -1;
-		AJ03 A -1;
-		AJ04 A -1;
-		AJ05 A -1;
-		AJ06 A -1;
 		Stop;
 	}
 	override void PostBeginPlay()
