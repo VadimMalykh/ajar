@@ -2,17 +2,13 @@
 // places these, tools/gfx_look25_after.py draws their sprites). Only a build with AFTER's look (AJAR_AFTER25 not 0, or a
 // group of the table MIX_AFTER not 0) places any; a map without them is as it was.
 //   args[1] 0  a picture that survives AFTER on its wall: a wall sprite (its angle away from the wall), its top at
-//              its height over the floor; args[0] the picture's number: sprite SPRS[args[0] / 26], frame args[0] % 26.
+//              its height over the floor; args[0] the picture's number: sprite AJ0P, AJ0Q ... by args[0] / 26, frame args[0] % 26.
 //              Not solid, not shot, no tid, counted for nothing
-//   args[1] 1  a marker: the colour door args[0] (BLUE) wears its eighty-year look (AGED) wherever it is
+//   args[1] 1  a marker: the colour door args[0] (BLUE) wears its eighty-year look (DoorSprite's table) wherever it is
 //              (AjarDoor.Show). Look only: it is the colour door it was (IsOld false: taken and hung as any)
 //   args[1] 2  a marker: the frame whose line id is args[0] shows AJ0FRAME, not AJFRAME, while empty (AjarHandler.Link)
 class AjarDecorAfter25 : Actor
 {
-	static const name SPRS[] = { 'AJ0P', 'AJ0Q', 'AJ0R', 'AJ0S' };
-	// the eighty-year leaves, RED to PINK: until tools/gfx_olddoor.py draws AJE1..AJE6 (the task map25-machine-after,
-	// for a door left hanging THEN found AFTER), the forty-year ones; at that merge this line becomes AJE1..AJE6
-	static const name AGED[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 	Default
 	{
 		Radius 8;
@@ -38,18 +34,22 @@ class AjarDecorAfter25 : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		static const name sprs[] = { 'AJ0P', 'AJ0Q', 'AJ0R', 'AJ0S' };     // (look25_after.PIC_SPRITES)
 		if (args[1] != 0) { bInvisible = true; return; }
-		sprite = GetSpriteIndex(SPRS[clamp(args[0] / 26, 0, SPRS.Size() - 1)]);
+		sprite = GetSpriteIndex(sprs[clamp(args[0] / 26, 0, sprs.Size() - 1)]);
 		frame = args[0] % 26;
 	}
 
 	// AjarDoor.Show: the sprite colour door c wears, `spr` if no marker says otherwise
 	static SpriteID DoorSprite(int c, SpriteID spr)
 	{
+		// the eighty-year leaves, RED to PINK: until tools/gfx_olddoor.py draws AJE1..AJE6 (the task map25-machine-after,
+		// for a door left hanging THEN found AFTER), the forty-year ones; at that merge this line becomes AJE1..AJE6
+		static const name aged[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 		let it = ThinkerIterator.Create("AjarDecorAfter25");
 		AjarDecorAfter25 d;
 		while (d = AjarDecorAfter25(it.Next()))
-			if (d.args[1] == 1 && d.args[0] == c && c >= 1 && c <= 6) return GetSpriteIndex(AGED[c]);
+			if (d.args[1] == 1 && d.args[0] == c && c >= 1 && c <= 6) return GetSpriteIndex(aged[c]);
 		return spr;
 	}
 

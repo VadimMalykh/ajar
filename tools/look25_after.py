@@ -37,7 +37,7 @@ THE BASE (every group not 0):
     surrounds AFTER (261, 262, 263: AJ0TR<n>, AJ0TF<n>), the frames AFTER 161, 162, 164 (their recess AJ0TRIM, AJ0TRIF;
     their empty face AJ0FRAME, by a marker: after25look.zs, AjarHandler.Link), the brass frame AFTER 177 (AJ0XA2,
     AJ0XF2, its face AJ0FRAME), the fire doors' third leaves AFTER (AJ0BOLT, their jambs AJ0TRIM, AJ0TRIF), and BLUE
-    (a marker: AjarDoor.Show wears after25look.zs AGED[colour] for it wherever it is, the eighty-year leaf, until
+    (a marker: AjarDoor.Show wears after25look.zs DoorSprite's table for it wherever it is, the eighty-year leaf, until
     gfx_olddoor draws AJE1..6 the forty-year AJQ; by rule an ordinary colour door).
 
 A LOOK (tools/look25_after_<n>.py; HOW TO WRITE ANOTHER AFTER LOOK: in tools/look25_after_1.py) is data and hooks,

@@ -9,7 +9,7 @@ pictures (already in `out`) or drawn here; nothing of the IWAD's.
     (the leaf: eighty_years() below draws one, most of the paint gone, the wood grey and split, the colour left in
      traces in the panels and round the glyph, the hinges rusted through, the knob gone; NOT put in the package:
      the eighty-year leaves are tools/gfx_olddoor.py's AJE1..AJE6, the task map25-machine-after's; until they are
-     in, BLUE's marker shows the forty-year AJQ2: after25look.zs AGED)
+     in, BLUE's marker shows the forty-year AJQ2: after25look.zs DoorSprite)
     AJ0TR<c>, AJ0TF<c>         a far side's surround (c 1..6): paint nearly gone, rust from the top
     AJ0TRIM, AJ0TRIF           a frame's recess and a fire door's jambs (from AJTRIM): rust, the paint gone
     AJ0BOLT                    a fire door's leaf AFTER (from AJBOLT)
