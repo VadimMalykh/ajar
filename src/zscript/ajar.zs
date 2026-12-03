@@ -257,7 +257,11 @@ class AjarDoor : Actor
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 		if (IsOld()) sprite = GetSpriteIndex(oldYears > 10 ? fiftySpr[clamp(c, 1, 6)] : tenSpr[clamp(c, 1, 6)]);     // dulled, or flaking
-		else if (!nailer) sprite = AjarDecorAfter25.DoorSprite(c, sprite);     // MAP25's AFTER: BLUE eighty years on (after25look.zs)
+		else if (!nailer)                   // MAP25's AFTER: BLUE eighty years on (after25look.zs)
+		{
+			int aged = AjarDecorAfter25.DoorSprite(c);
+			if (aged >= 0) sprite = aged;
+		}
 		bInvisible = false;
 		bOnlyVisibleInMirrors = args[3] == 2;      // ajarmap.door(unseen=True), until it is first taken
 		if (bOnlyVisibleInMirrors) { A_RemoveLight('glow'); glowR = 0; }

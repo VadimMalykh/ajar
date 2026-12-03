@@ -40,8 +40,8 @@ class AjarDecorAfter25 : Actor
 		frame = args[0] % 26;
 	}
 
-	// AjarDoor.Show: the sprite colour door c wears, `spr` if no marker says otherwise
-	static SpriteID DoorSprite(int c, SpriteID spr)
+	// AjarDoor.Show: the sprite colour door c wears by a marker, or -1
+	static int DoorSprite(int c)
 	{
 		// the eighty-year leaves, RED to PINK: until tools/gfx_olddoor.py draws AJE1..AJE6 (the task map25-machine-after,
 		// for a door left hanging THEN found AFTER), the forty-year ones; at that merge this line becomes AJE1..AJE6
@@ -50,7 +50,7 @@ class AjarDecorAfter25 : Actor
 		AjarDecorAfter25 d;
 		while (d = AjarDecorAfter25(it.Next()))
 			if (d.args[1] == 1 && d.args[0] == c && c >= 1 && c <= 6) return GetSpriteIndex(aged[c]);
-		return spr;
+		return -1;
 	}
 
 	// AjarHandler.Link: the blank texture of an empty line `id` (a frame's AJFRAME AFTER aged)
