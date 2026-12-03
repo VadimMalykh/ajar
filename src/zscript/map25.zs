@@ -38,6 +38,7 @@
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 //  13 a door shut THEN keeps Doom out NOW (2026-12-02, ShutDoorHolds: U1's monsters at W3's stair, FW3 and DU1 shut THEN)
 //  14 the neck shut and open: four views (from Entryway's green corridor, from the passage; tools/smoke_MAP25_14.cfg)
+//  15..19 the second half AFTER (half25.zs); 20 AFTER's music, the wind and the machine's hum (half25.zs SoundAfter)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
 // (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then BLUE from
@@ -195,6 +196,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 17) Horde(mo);
 		else if (mode == 18) ReturnAfter(mo);
 		else if (mode == 19) AfterViewsAlone(mo);
+		else if (mode == 20) SoundAfter(mo);                             // AFTER's music, the wind, the hum (half25.zs)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}

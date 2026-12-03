@@ -15,6 +15,9 @@
 //  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER
 //  19 the views AFTER alone (tools/smoke_MAP25_19.cfg, EXTRA=-nomonsters as the tour; in the tour, MODE=5, after the machine hall's: AfterViews,
 //     shot by tools/smoke_MAP25_5f.cfg, which _5e.cfg runs at its end)
+//  20 AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum, kept over a save and a load; the
+//     words the first time AFTER; what was killed NOW as old remains AFTER (SoundAfter, at the end;
+//     tools/smoke_MAP25_20.cfg; build/ajar-classic.pk3)
 
 extend class OpenDoorTest
 {
@@ -493,5 +496,217 @@ extend class OpenDoorTest
 		if (tic < 20 || (tic - 20) % 70) return;
 		AfterViews(mo, (tic - 20) / 70, 0);
 		if ((tic - 20) / 70 == AVIEWS.Size() / 5) Done();
+	}
+
+	// === MODE=20: AFTER's music, the wind and the machine's hum (PLAN.md, "MAP25: AFTER's music, the wind and the
+	// machine's hum (built 2026-12-03)"; classic.zs AjarClassic.WorldTick, then.zs AfterMusic, after.zs AjarSkyWind,
+	// ledger25.zs HumTick; build/ajar-classic.pk3; tools/smoke_MAP25_20.cfg saves at 700 tics and loads 20 after) =====
+	// The music at the start; Entryway NOW (its own, Doom's heard); the machine run (the hum NOW and THEN, none AFTER); the
+	// hall NOW's music; through the second mouth and the standing doorway into AFTER: D_ADRIAN at the crossing's tic,
+	// Doom's (doomMusic) untouched, the wind silent in the machine hall AFTER (roofed); D AFTER under the sky: the wind at
+	// full; a spot near the sky: less; Entryway AFTER: its own; back NOW through the doorway: the hall's music as before,
+	// the wind off at once; NOW in D: no wind; a taken region NOW (A): Doom's, not D_ADRIAN; THEN in D: no wind; the
+	// clocked door down THEN: the hum off, hung again: on; D AFTER again, saved and loaded: the wind and the music as they
+	// were. Everything as this handler's and AjarClassic's own state (the engine plays nothing under smoke.sh's -nosound).
+	// With it: the words the first time the player is AFTER (AjarLedger.AFTER_WORDS), said once, not again after the load;
+	// what was killed NOW lies AFTER as old remains (two imps killed NOW in D by script at the start: their remains at the
+	// crossing, old, walked through, counted by nothing; the first revived NOW: its remains gone at the next crossing;
+	// after the save and load still one).
+	transient bool live20;
+	int timeWas20, crossedAt, crossTo, crossMusicAt, loaded20;
+	string crossMusic, nowBefore;
+	bool crossWind;
+	int crossRegion;
+	// what was killed NOW lies AFTER as old remains (after.zs AjarAfterRemains): two imps killed NOW in D by script, the
+	// first revived later
+	Actor impA, impB;
+	int totalMonsters, updatesAtLoad;
+	int RemainsCount(out AjarAfterRemains of, Actor who)
+	{
+		int n = 0;
+		of = null;
+		let it = ThinkerIterator.Create("AjarAfterRemains");
+		AjarAfterRemains r;
+		while (r = AjarAfterRemains(it.Next())) { n++; if (r.who == who) of = r; }
+		return n;
+	}
+	string RemainsSay(AjarAfterRemains r) { return r ? String.Format("remains at (%.0f,%.0f,%.0f) solid %d shootable %d monster %d countkill %d tid %d dust %d", r.pos.x, r.pos.y, r.pos.z,
+		r.bSolid, r.bShootable, r.bIsMonster, r.bCountKill, r.tid, r.Translation == Translation.GetID('AjarDustAfter')) : "no remains"; }
+	// the fade: a spot AFTER near the sky but not under it (NOW's coordinates + AX)
+	const FADE_X = -1200; const FADE_Y = -5000;
+	string WindSay(AjarSkyWind wd) { return wd ? String.Format("wind on %d volume %.3f dist %.1f starts %d", wd.on, wd.volume, wd.dist, wd.starts) : "no wind"; }
+	string HumSay(AjarLedger lg) { return lg ? String.Format("running %d hum %d starts %d, emitters %s %s", lg.running, lg.humOn, lg.humStarts,
+		lg.hum[0] ? String.Format("(%.0f,%.0f)", lg.hum[0].pos.x, lg.hum[0].pos.y) : "none", lg.hum[1] ? String.Format("(%.0f,%.0f)", lg.hum[1].pos.x, lg.hum[1].pos.y) : "none") : "no machine"; }
+	// the hum is heard nowhere AFTER: no emitter AFTER, each farther than the normal fall-off's end (1200) from the hall AFTER
+	bool HumNeverAfter(AjarLedger lg)
+	{
+		for (int k = 0; k < 2; k++)
+		{
+			if (!lg.hum[k]) continue;
+			if (th.when.TimeOf(lg.hum[k].pos.xy) == AjarThen.T_AFTER) return false;
+			double dx = max(max(AjarLedger.HX0 + AX - lg.hum[k].pos.x, lg.hum[k].pos.x - (AjarLedger.HX1 + AX)), 0.);
+			if (dx <= 1200) return false;
+		}
+		return true;
+	}
+	void SoundAfter(Actor mo)
+	{
+		mc = AjarClassic.Get();
+		let lg = AjarLedger.Get();
+		let wd = AjarSkyWind.Get();
+		int WAIT = AjarClassic.DOOM_MUSIC_WAIT;
+		string after = AjarThenHandler.AFTER_MUSIC, doom = "D_RUNNIN";
+		MusicShort();
+		bool loaded = !live20 && tic > 1;
+		live20 = true;
+		int t = th.when.TimeOf(mo.pos.xy);
+		if (timeWas20 && t + 1 != timeWas20)
+		{
+			crossedAt = level.maptime; crossTo = t; crossMusic = mc.playing; crossMusicAt = mc.musicAt; crossWind = wd && wd.on; crossRegion = RegionAt(mo);
+			Info(String.Format("crossed into %s at %d: %s; %s", AjarMapCount.Name(t), level.maptime, Music(), WindSay(wd)));
+		}
+		timeWas20 = t + 1;              // (0: no tic yet)
+		if (At())
+		{
+			Check("sdClassicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=20 needs build/ajar-classic.pk3)");
+			Check("sdStart", mc.playing == th.nowMusic && mc.playing != after && AjarThenHandler.AfterMusic() == after && lg && !lg.running && !lg.humOn
+				&& wd && wd.skySectors > 0 && !wd.on && wd.volume == 0, Music() .. "; " .. HumSay(lg) .. "; " .. WindSay(wd));
+			if (wd)
+			{
+				int spine = 0, entry = 0, court = 0;
+				for (int i = 0; i < wd.sky.Size(); i++)
+				{
+					if (!wd.sky[i]) continue;
+					Vector2 c = level.sectors[i].centerspot;
+					if (abs(c.y + 4272) < 80 && c.x > -400 + AX && c.x < 1300 + AX) spine++;
+					if (level.sectors[i].GetUDMFInt('user_piece') == 2) entry++;
+					if (c.x > -16 + AX && c.x < 1120 + AX && c.y > -4192 && c.y < -992) court++;
+				}
+				Info(String.Format("the wind: %d sky sectors AFTER (%d by D's and C's line, %d of Entryway's, %d in the court's box), %d edges", wd.skySectors, spine, entry, court, wd.edge.Size()));
+				static const double PROBE[] = { -1200, -5000,  -1200, -5200,  -1200, -5400,  -1200, -6000,  -1200, -7000,  -96, -300,  -96, 300,  500, -912,  1152, 1700,  352, 2080,  -96, 900 };
+				for (int k = 0; k < PROBE.Size(); k += 2)
+				{
+					Vector2 p = (PROBE[k] + AX, PROBE[k + 1]);
+					Sector s = level.PointInSector(p);
+					Info(String.Format("the wind at (%.0f, %.0f) AFTER: dist %.1f volume %.3f", PROBE[k], PROBE[k + 1], wd.SkyDist(p, s), wd.VolumeAt(p, s, AjarThen.T_AFTER)));
+				}
+			}
+			Pose(mo, -96, 900, 270);
+			impA = Actor.Spawn("DoomImp", (600, -4272, FloorAt((600, -4272))));
+			impB = Actor.Spawn("DoomImp", (800, -4272, FloorAt((800, -4272))));
+			impA.DamageMobj(null, null, 10000, 'None');
+			impB.DamageMobj(null, null, 10000, 'None');
+		}
+		if (End(WAIT + 5))
+		{
+			Check("sdEntrywayNowItsOwn", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == doom && mc.doomMusic == doom, Music());
+			RunMachine(mo);
+		}
+		if (End(10))
+		{
+			Check("sdHumOnWhileRunning", lg.running && lg.humOn && lg.humStarts == 1 && lg.hum[0] && lg.hum[1] && AjarLedger.InHall(lg.hum[0].pos.xy)
+				&& !InThen(lg.hum[0]) && InThen(lg.hum[1]) && AjarLedger.InHall(lg.hum[1].pos.xy - (OFF, 0)), HumSay(lg));
+			Check("sdHumNeverAfter", HumNeverAfter(lg), HumSay(lg));
+			Sector sec = level.PointInSector((MOUTH_X, MOUTH_LEAF_Y));      // the red skull's door opened (by script)
+			sec.MoveCeiling(256, sec.ceilingplane.PointToDist(sec.centerspot, MH_FLOOR + 128), -1, 1, false);
+			Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270);
+		}
+		if (End(WAIT + 5))
+		{
+			AjarAfterRemains r;
+			Check("rmNoneBeforeAfter", AjarAfterRemains.Dead(impA) && AjarAfterRemains.Dead(impB) && RemainsCount(r, null) == 0 && lg.remainsUpdates == 0,
+				String.Format("imps' health %d %d", impA ? impA.health : 999, impB ? impB.health : 999));
+			totalMonsters = level.total_monsters;
+			nowBefore = mc.playing; Info("the hall NOW before the crossing: " .. Music()); Keys(WALKKEY);
+		}
+		if (End(60))
+		{
+			Keys();
+			Check("sdIntoAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo));
+			Check("sdAfterMusicAtTheCrossing", crossTo == AjarThen.T_AFTER && crossMusic == after && crossMusicAt == crossedAt && mc.playing == after,
+				String.Format("crossed into %s at %d, the music then %s from %d; ", AjarMapCount.Name(crossTo), crossedAt, crossMusic, crossMusicAt) .. Music());
+			Check("sdDoomMusicNotAfters", mc.doomMusic == doom, Music());
+			Check("sdWindSilentInTheMachineHallAfter", wd && !wd.on && wd.volume == 0 && wd.dist >= AjarSkyWind.FADE && !crossWind, WindSay(wd));
+			Check("sdHumNotHeardAfter", lg.humOn && HumNeverAfter(lg), HumSay(lg) .. "; " .. WhereA(mo));
+			Check("wdAfterWordsSaid", lg.afterSaid && Said() == AjarLedger.AFTER_WORDS, Said());
+			AjarAfterRemains ra, rb;
+			int n = RemainsCount(ra, impA);
+			RemainsCount(rb, impB);
+			Check("rmRemainsAfterTheCrossing", n == 2 && lg.remainsUpdates == 1 && lg.remainsAfter == 2 && ra && rb
+				&& (ra.pos.xy - (600 + AX, -4272)).Length() < 1 && (rb.pos.xy - (800 + AX, -4272)).Length() < 1 && abs(ra.pos.z - FloorAt(ra.pos.xy)) < 0.5, RemainsSay(ra) .. "; " .. RemainsSay(rb));
+			Check("rmRemainsOld", ra && ra.Translation == Translation.GetID('AjarDustAfter') && ra.sprite == impA.sprite && ra.frame == impA.frame, RemainsSay(ra));
+			Check("rmRemainsNothingElse", ra && !ra.bSolid && !ra.bShootable && !ra.bIsMonster && !ra.bCountKill && !ra.tid && level.total_monsters == totalMonsters,
+				RemainsSay(ra) .. String.Format("; monsters %d, before %d", level.total_monsters, totalMonsters));
+			Pose(mo, 540 + AX, -4272, 0);
+			Keys(WALKKEY);
+		}
+		if (End(30)) { Keys(); Check("rmWalkedThroughTheRemains", InAfter(mo) && mo.pos.x > 620 + AX && abs(mo.pos.y + 4272) < 4, WhereA(mo)); Pose(mo, 600 + AX, -4272, 180); }
+		if (End(5))
+		{
+			Check("sdWindFullUnderTheSkyInD", wd.on && wd.volume == AjarSkyWind.FULL && wd.dist == 0 && wd.sky[mo.CurSector.Index()] && wd.starts == 1, WindSay(wd) .. "; " .. WhereA(mo));
+			Check("sdAfterMusicInD", mc.playing == after, Music());
+			Pose(mo, FADE_X + AX, FADE_Y, 90);
+		}
+		if (End(5)) { Check("sdWindLessNearTheSky", wd.on && wd.volume > 0 && wd.volume < AjarSkyWind.FULL && wd.dist > 0 && wd.dist < AjarSkyWind.FADE, WindSay(wd) .. "; " .. WhereA(mo)); Pose(mo, -96 + AX, 900, 270); }
+		if (End(WAIT + 5))
+		{
+			Check("sdEntrywayAfterItsOwn", AjarClassic.PieceAt(mo.pos.xy) == 2 && mc.playing == doom && mc.doomMusic == doom, Music());
+			Info("the wind in Entryway AFTER: " .. WindSay(wd));
+			Pose(mo, MOUTH_X + AX, MOUTH_IN_Y, 270);
+			Keys(WALKKEY);
+		}
+		if (End(45))
+		{
+			Keys();
+			Check("sdBackNow", !InAfter(mo) && !InThen(mo) && AjarLedger.InHall(mo.pos.xy), WhereA(mo));
+			// as before this task: at the crossing NOW's rule at the spot the doorway lets him out at (its recess: no region, so
+			// the level's own, at once), and the hall's (Doom's, the source's region taken) wanted from the next step on
+			string today = crossRegion && Taken(crossRegion) && mc.doomMusic != "" ? mc.doomMusic : th.nowMusic;
+			Check("sdBackNowMusicAsToday", crossTo == AjarThen.T_NOW && crossMusic == today && crossMusicAt == crossedAt && crossMusic != after
+				&& (mc.playing == nowBefore || mc.doomWant == nowBefore) && nowBefore != after,
+				String.Format("before %s; crossed into %s at %d (region %d), the music then %s, today's there %s; ", nowBefore, AjarMapCount.Name(crossTo), crossedAt, crossRegion, crossMusic, today) .. Music());
+			Check("sdWindOffNowAtOnce", !crossWind && wd && !wd.on && wd.volume == 0 && wd.dist == -1, WindSay(wd));
+			impA.Revive();                 // alive again NOW (as by an arch-vile)
+			Pose(mo, 600, -4272, 180);
+		}
+		if (End(5)) { Check("sdWindSilentNowInD", !wd.on && wd.volume == 0 && wd.dist == -1 && !InAfter(mo) && !InThen(mo), WindSay(wd) .. "; " .. WhereA(mo)); Pose(mo, -1200, -6200, 90); }
+		if (End(WAIT + 5))
+		{
+			Check("sdTakenNowDooms", RegionAt(mo) == RA && Taken(RA) && mc.playing == doom && mc.doomMusic == doom && mc.playing != after, Music());
+			Pose(mo, 600 + OFF, -4272, 180);
+		}
+		if (End(5)) { Check("sdWindSilentThen", InThen(mo) && !wd.on && wd.volume == 0, WindSay(wd)); h.UseFrame(F(170), mo); }
+		if (End(10)) { Check("sdHumOffWhenStopped", !lg.running && !lg.humOn && h.carried == clocked, HumSay(lg)); }
+		if (At()) h.UseFrame(F(170), mo);
+		if (End(10)) { Check("sdHumOnAgain", lg.running && lg.humOn && lg.humStarts == 2 && clocked.frame == F(170), HumSay(lg)); h.said = ""; Pose(mo, 600 + AX, -4272, 180); }
+		if (End(10))
+		{
+			Check("sdBeforeTheSave", InAfter(mo) && wd.on && wd.volume == AjarSkyWind.FULL && mc.playing == after && lg.humOn, WindSay(wd) .. "; " .. Music());
+			AjarAfterRemains ra, rb;
+			int n = RemainsCount(ra, impA);
+			RemainsCount(rb, impB);
+			Check("rmGoneWhenAliveAgain", n == 1 && !ra && rb && impA.health > 0 && lg.remainsAfter == 1, RemainsSay(rb) .. String.Format("; imp A health %d", impA.health));
+			Check("wdAfterWordsOnce", Said() == "" && lg.afterSaid, Said());
+		}
+		// (smoke_MAP25_20.cfg saves at 700 tics and loads 20 after: the player stands still AFTER under the sky till then)
+		if (loaded)
+		{
+			loaded20 = tic;
+			Check("sdLoadWindAsItWas", InAfter(mo) && wd && wd.on && wd.volume == AjarSkyWind.FULL && wd.starts == 2, WindSay(wd));
+			Check("sdLoadMusicAsItWas", mc.playing == after && (musplaying.name == "" || musplaying.name ~== after), Music());
+			Check("sdLoadHumAsItWas", lg.humOn && lg.running, HumSay(lg));
+			AjarAfterRemains rb;
+			Check("rmLoadStillOne", RemainsCount(rb, impB) == 1 && rb && lg.remainsAfter == 1, RemainsSay(rb) .. String.Format("; updates %d", lg.remainsUpdates));
+			updatesAtLoad = lg.remainsUpdates;
+			Check("wdLoadAfterWordsKept", lg.afterSaid && Said() != AjarLedger.AFTER_WORDS, Said());
+		}
+		if (loaded20 && tic == loaded20 + 10)
+		{
+			AjarAfterRemains rb;
+			Check("rmLoadUpdatedStillOne", RemainsCount(rb, impB) == 1 && rb && lg.remainsAfter == 1 && lg.remainsUpdates == updatesAtLoad + 1, RemainsSay(rb) .. String.Format("; updates %d, at the load %d", lg.remainsUpdates, updatesAtLoad));
+			Check("wdNotSaidAgainAfterTheLoad", lg.afterSaid && Said() != AjarLedger.AFTER_WORDS, Said());
+			Check("sdLoadStillSo", InAfter(mo) && wd.on && wd.volume == AjarSkyWind.FULL && mc.playing == after && lg.humOn, WindSay(wd) .. "; " .. Music());
+			Done();
+		}
 	}
 }

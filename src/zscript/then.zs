@@ -109,7 +109,10 @@
 // FarCopy, as BEFORE's). The clocked doors do not reach AFTER (ClockReaches). AFTER has no company: a monster
 // AFTER leaves no corpse at another time and has no stand-in (Company, WorldThingDied, WorldThingRevived), and no
 // colour door hung AFTER leaves an old door (OldHang). A cause's sectors AFTER (a fire door's tag: the cover of
-// MAP25's brass frame AFTER) are put at their setting at once (SetCause). The music AFTER is NOW's. The automap
+// MAP25's brass frame AFTER) are put at their setting at once (SetCause). The music AFTER is the level's piece for
+// AFTER where it names one (AfterMusic: MAP25's is Doom II's own MAP25 track, AFTER_MUSIC; PLAN.md, "MAP25: AFTER's
+// music, the wind and the machine's hum"), else NOW's (the after lab). Under the open sky AFTER the wind blows
+// (after.zs, AjarSkyWind: made in Setup where some sector AFTER has a sky ceiling). The automap
 // draws AFTER alone as any other time. Without args[4] 1 nothing here is AFTER and every map is as before.
 //
 // One time on the automap (PLAN.md, "One time on the automap", 2026-11-30): the copies lie side by side on the
@@ -447,6 +450,7 @@ class AjarThenHandler : EventHandler
 	const HIDDEN_TID = 1000;       // tid HIDDEN + a cause's tid: there only in its setting 0 (ajarthen.HIDDEN)
 	const THEN_MUSIC = "AJM_AFTR";
 	const BEFORE_MUSIC = "AJM_EMY3";       // BEFORE's piece (the three times lab): the waltz on a music box, which no level plays
+	const AFTER_MUSIC = "D_ADRIAN";        // AFTER's piece on MAP25 (AfterMusic): Doom II's own MAP25 track, "Adrian's Asleep", from the IWAD
 
 	AjarThen when;
 	AjarHandler h;
@@ -554,6 +558,7 @@ class AjarThenHandler : EventHandler
 		for (int i = 0; i < causes.Size(); i++) { Snap(causes[i]); ShowThen(causes[i]); }
 		mapShown = -1;
 		if (when) MapTimes();
+		if (when && when.HasAfter()) AjarSkyWind.Make(when);       // (after.zs: none where no sector AFTER has a sky ceiling)
 	}
 
 	// --- one time on the automap -------------------------------------------------------------------
@@ -1116,14 +1121,17 @@ class AjarThenHandler : EventHandler
 	{
 		if (AjarClassic.Get()) return;         // a joined level (the Doom piece lab): AjarClassic plays by place and time (classic.zs)
 		int th = musicOff ? AjarThen.T_NOW : when.TimeOf(mo.pos.xy);
-		if (th == AjarThen.T_AFTER) th = AjarThen.T_NOW;       // AFTER plays NOW's
+		if (th == AjarThen.T_AFTER && AfterMusic() == "") th = AjarThen.T_NOW;       // AFTER plays NOW's, unless the level names its own
 		if (th == musicThen) return;
 		musicThen = th;
-		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th ? ThenMusic() : nowMusic);
+		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th == AjarThen.T_AFTER ? AfterMusic() : th ? ThenMusic() : nowMusic);
 		musicChanges++;
 	}
 
 	string ThenMusic() { return thenPiece != "" ? thenPiece : THEN_MUSIC; }
+	// the level's piece AFTER, "" where AFTER plays NOW's (every level with AFTER but MAP25: the after lab). By the map's
+	// name, as BEFORE_MUSIC is the three times lab's: nothing in the map says it (on MAP25 AjarClassic.WorldTick plays it)
+	static string AfterMusic() { return level.mapname ~== "MAP25" ? AFTER_MUSIC : ""; }
 
 	// A level names its own piece for THEN (MAP22: map22.zs, in peace and after the turn); played at once if
 	// the player is THEN.
