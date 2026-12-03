@@ -1,10 +1,9 @@
 """MAP25's AFTER look board: its views (src/zscript/after25look.zs BVIEWS, in the same order: keep the two in step),
 each with its name, its group (tools/look25_after.py GROUPS: the board's rows) and whether it shows the open sky
-(the page's first block). tools/board25a_shots.sh and tools/board25a_page.sh read it."""
+(the page's first block). The arrival's views are shot THEN too (BVIEWS' state + 8: the player comes into AFTER from
+THEN, through the clocked door in the machine's south frame). tools/board25a_shots.sh and tools/board25a_page.sh read it."""
 
 VIEWS = [
-    ("out of the doorway: the machine hall", "arrival", True),
-    ("the second mouth", "arrival", False),
     ("the machine hall from inside", "arrival", True),
     ("the post", "arrival", False),
     ("the vestibule's steps: D9, H", "arrival", False),
@@ -23,7 +22,8 @@ VIEWS = [
     ("E4's heap", "wings", False),
     ("the night room (the brass frame covered)", "arrival", False),
     ("the source's spot", "arrival", False),
-    ("the dead machine from the front", "arrival", False),
+    ("out of the machine's south frame: the hall (the arrival)", "arrival", True),
+    ("the machine's south face from 300 away", "arrival", True),
     ("the hall's frame 161, close", "hall", False),
     ("the hall's frame 162, close", "hall", False),
     ("RED's far side 261 in H", "spine", False),

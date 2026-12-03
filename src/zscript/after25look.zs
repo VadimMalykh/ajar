@@ -70,71 +70,86 @@ class AjarDecorAfter25 : Actor
 }
 
 // === MAP25's AFTER look board (MODE=20; tools/board25a_shots.sh, tools/smoke_MAP25_20.cfg, _20b.cfg) ==================
-// Each view twice: first every view AFTER (THEN open, the machine running: as the tour's AfterViews), then every view's
-// NOW twin (the same camera at NOW's x, every region taken). A view every 70 tics from tic 20. BVIEWS: (x NOW, y,
-// angle, pitch, state): state 0 as the tour's, 1 D5 shut THEN (a Doom door AFTER), 2 DN shut THEN (the brass frame
-// AFTER uncovered). tools/board25a_views.py names them and gives each its group (keep the two in step).
+// Every view AFTER (THEN open, the machine running: as the tour's AfterViews), then every view's NOW twin (the same
+// camera at NOW's x, every region taken), then the THEN twin (THEN's x, THEN open) of each view marked 8 (the
+// arrival's: the player comes into AFTER from THEN, through the clocked door in the machine's frame). A view every 70
+// tics from tic 20; each prints its pass and number (the shot script files the screenshots by those lines). BVIEWS:
+// (x NOW, y, angle, pitch, state): state & 3: 0 as the tour's, 1 D5 shut THEN (a Doom door AFTER), 2 DN shut THEN
+// (the brass frame AFTER uncovered); + 8: shot THEN too. tools/board25a_views.py names them and gives each its group
+// (keep the two in step).
 extend class OpenDoorTest
 {
 	static const double BVIEWS[] = {
-		// AVIEWS' AFTER views (half25.zs), in its order
-		1152, 1960, 90, 0, 0,          // 0 out of the doorway: the machine hall
-		1152, 2140, 270, 0, 0,         // 1 the second mouth
-		700, 1460, 35, 0, 0,           // 2 the machine hall from inside
-		1730, 1940, 315, 4, 0,         // 3 the post
-		-96, 560, 270, -10, 0,         // 4 the vestibule's steps: D9, H
-		-96, -300, 270, 0, 0,          // 5 H
-		500, -912, 0, 0, 0,            // 6 G
-		1200, -1700, 270, -25, 0,      // 7 F under the sky
-		1200, -3400, 270, -25, 0,      // 8 E under the sky
-		600, -4272, 180, -25, 0,       // 9 D under the sky
-		-700, -4272, 180, -25, 0,      // 10 C under the sky
-		-1200, -5000, 270, 0, 0,       // 11 B
-		-1200, -6760, 270, 0, 0,       // 12 the hall from D1: BLUE leaning, the breach
-		-1200, -7250, 270, 10, 0,      // 13 the breach
-		200, -4000, 180, 10, 0,        // 14 W3's heap
-		500, -1056, 180, 10, 0,        // 15 the north stair's heap
-		1700, -4120, 0, 10, 0,         // 16 E3's heap
-		1700, -1944, 0, 10, 0,         // 17 E4's heap
-		300, 2144, 0, 0, 0,            // 18 the night room (the brass frame covered)
-		128, 900, 90, 0, 0,            // 19 the source's spot
-		// the board's own
-		1152, 1468, 90, -8, 0,         // 20 the dead machine from the front
-		-1552, -7300, 270, 0, 0,       // 21 the hall's frame 161, close
-		-1700, -7056, 180, 0, 0,       // 22 the hall's frame 162, close
-		-130, -368, 0, 0, 0,           // 23 RED's far side 261 in H
-		-1200, -6872, 90, 0, 0,        // 24 D1 from the hall: its leaf, its notice, A's letter plate beyond
-		-1160, -5900, 200, 0, 0,       // 25 FW1's direction plate in A
-		-1000, -4940, 45, 0, 0,        // 26 E2, the room
-		1320, -3660, 30, 0, 0,         // 27 W4, the room
-		-2070, -6370, 45, 0, 0,        // 28 W1, the room
-		-1200, -6600, 90, 0, 0,        // 29 A, its length
-		352, 1740, 90, 0, 0,           // 30 the passage: the yellow door, DN beyond
-		-1160, -5648, 180, 0, 0,       // 31 A's window onto the yard
-		552, -4100, 90, -10, 0,        // 32 the court
-		1200, -4060, 270, 0, 1,        // 33 D5 shut THEN: a Doom door AFTER
-		420, 2144, 0, 0, 2             // 34 the brass frame AFTER, close (DN shut THEN)
+		700, 1460, 35, 0, 8,           // 0 the machine hall from inside
+		1730, 1940, 315, 4, 8,         // 1 the post
+		-96, 560, 270, -10, 8,         // 2 the vestibule's steps: D9, H
+		-96, -300, 270, 0, 0,          // 3 H
+		500, -912, 0, 0, 0,            // 4 G
+		1200, -1700, 270, -25, 0,      // 5 F under the sky
+		1200, -3400, 270, -25, 0,      // 6 E under the sky
+		600, -4272, 180, -25, 0,       // 7 D under the sky
+		-700, -4272, 180, -25, 0,      // 8 C under the sky
+		-1200, -5000, 270, 0, 0,       // 9 B
+		-1200, -6760, 270, 0, 0,       // 10 the hall from D1: BLUE leaning, the breach
+		-1200, -7250, 270, 10, 0,      // 11 the breach
+		200, -4000, 180, 10, 0,        // 12 W3's heap
+		500, -1056, 180, 10, 0,        // 13 the north stair's heap
+		1700, -4120, 0, 10, 0,         // 14 E3's heap
+		1700, -1944, 0, 10, 0,         // 15 E4's heap
+		300, 2144, 0, 0, 8,            // 16 the night room (the brass frame covered)
+		128, 900, 90, 0, 8,            // 17 the source's spot
+		1152, 1700, 270, 0, 8,         // 18 out of the machine's south frame: the hall (the arrival AFTER)
+		1152, 1428, 90, -8, 8,         // 19 the machine's south face from 300 away
+		-1552, -7300, 270, 0, 0,       // 20 the hall's frame 161, close
+		-1700, -7056, 180, 0, 0,       // 21 the hall's frame 162, close
+		-130, -368, 0, 0, 0,           // 22 RED's far side 261 in H
+		-1200, -6872, 90, 0, 0,        // 23 D1 from the hall: its leaf, its notice, A's letter plate beyond
+		-1160, -5900, 200, 0, 0,       // 24 FW1's direction plate in A
+		-1000, -4940, 45, 0, 0,        // 25 E2, the room
+		1320, -3660, 30, 0, 0,         // 26 W4, the room
+		-2070, -6370, 45, 0, 0,        // 27 W1, the room
+		-1200, -6600, 90, 0, 0,        // 28 A, its length
+		352, 1740, 90, 0, 8,           // 29 the passage: the yellow door, DN beyond
+		-1160, -5648, 180, 0, 0,       // 30 A's window onto the yard
+		552, -4100, 90, -10, 0,        // 31 the court
+		1200, -4060, 270, 0, 1,        // 32 D5 shut THEN: a Doom door AFTER
+		420, 2144, 0, 0, 10            // 33 the brass frame AFTER, close (DN shut THEN)
 	};
 	int boardState;
-	void BoardView(Actor mo, int j)
+	static const string BPASS[] = { "after", "now", "then" };
+	// slot j: (pass 0 AFTER, 1 NOW, 2 THEN; view), or pass -1 past the end
+	int, int BoardSlot(int j)
 	{
 		int n = BVIEWS.Size() / 5;
-		if (j >= 2 * n)
+		if (j < n) return 0, j;
+		if (j < 2 * n) return 1, j - n;
+		int k = j - 2 * n;
+		for (int v = 0; v < n; v++)
+			if (int(BVIEWS[v * 5 + 4]) & 8) { if (k == 0) return 2, v; k--; }
+		return -1, 0;
+	}
+	void BoardView(Actor mo, int j)
+	{
+		int pass, v;
+		[pass, v] = BoardSlot(j);
+		if (pass < 0)
 		{
-			if (j == 2 * n) { Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST board over: %d views", n); Done(); }
+			int prev; int pv;
+			[prev, pv] = BoardSlot(j - 1);
+			if (prev >= 0) { Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST board over: %d slots", j); Done(); }
 			return;
 		}
-		bool after = j < n;
-		int v = after ? j : j - n;
-		int st = after ? int(BVIEWS[v * 5 + 4]) : 0;
+		int st = pass == 0 ? int(BVIEWS[v * 5 + 4]) & 3 : 0;
 		if (j == 0)
 		{
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
 			TourState(0, 0);
 			boardState = 0;
 		}
-		if (j == n) { TourState(2, 0); boardState = 0; }
-		if (after && st != boardState)
+		int fp; int fv;
+		[fp, fv] = BoardSlot(j - 1);
+		if (j > 0 && fp != pass) { TourState(pass == 1 ? 2 : 0, 0); boardState = 0; }
+		if (pass == 0 && st != boardState)
 		{
 			if (boardState) TourState(0, 0);
 			if (st == 1) { Door(65, 0); th.Snap(Cause(65)); Settle(); }
@@ -142,14 +157,14 @@ extend class OpenDoorTest
 			boardState = st;
 		}
 		Console.MidPrint(smallfont, "");
-		double x = BVIEWS[v * 5] + (after ? AX : 0), y = BVIEWS[v * 5 + 1];
+		double x = BVIEWS[v * 5] + (pass == 0 ? AX : pass == 2 ? OFF : 0), y = BVIEWS[v * 5 + 1];
 		if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
 		tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
 		tourCam.angle = BVIEWS[v * 5 + 2];
 		tourCam.pitch = BVIEWS[v * 5 + 3];
 		tourCam.ClearInterpolation();
 		mo.player.camera = tourCam;
-		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST board view=%d %s %d (%d,%d) %d", j, after ? "after" : "now", v,
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST board view=%d %s %d (%d,%d) %d", j, BPASS[pass], v,
 			int(x), int(y), int(BVIEWS[v * 5 + 2]));
 	}
 	void BoardViews(Actor mo)

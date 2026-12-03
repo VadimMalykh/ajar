@@ -1,6 +1,7 @@
 """MAP25's AFTER look board page (tools/board25a_page.sh runs it): writes the page and copies its pictures.
     python3 tools/board25a_page.py <board folder> <outdir> [<copy of the page>]
-From the board folder (build/board25a: tools/board25a_shots.sh): 0/ (AFTER as today, and its NOW twins in 0/now/),
+From the board folder (build/board25a: tools/board25a_shots.sh): 0/ (AFTER as today, its NOW twins in 0/now/, the
+arrival's THEN twins in 0/then/: the arrival's first column, since the player comes into AFTER from THEN),
 b1/ b2/ b3/ (the base with each sky), 1/ 2/ 3/ (each look, sky 1). A look not shot is left out (no empty tile). The page
 has no outside resource: its pictures by relative path, its style and its few lines of script in the page."""
 import html
@@ -17,7 +18,7 @@ GROUPS = [("arrival", "The arrival", "the machine hall, its post, the passage an
           ("hall", "The hall", "the hall, its frames, the breach"),
           ("wings", "The wings", "the rooms behind the corridor's fire doors, and their heaps"),
           ("outside", "Outside", "the court, the light wells, the yards")]
-COLUMNS = [("now", "0/now", "NOW, taken"), ("today", "0", "AFTER today"), ("base", "b1", "the base"),
+COLUMNS = [("then", "0/then", "THEN, where you come from"), ("now", "0/now", "NOW, taken"), ("today", "0", "AFTER today"), ("base", "b1", "the base"),
            ("1", "1", "look 1: left to the weather"), ("2", "2", "look 2: Doom for good"),
            ("3", "3", "look 3: the Institute, forty years dead")]
 SKIES = [("b1", "1", "Doom II's town (SKY2)"), ("b2", "2", "Doom II's hell (SKY3)"), ("b3", "3", "an overcast evening (Ajar's own)")]
@@ -66,6 +67,8 @@ def main(board, out, copy=None):
                 continue
             tiles = []
             for key, folder, label in cols:
+                if key == "then" and g != "arrival":         # (the arrival is come to from THEN; the rest from NOW)
+                    continue
                 t = img(have[key], k, f"{name}: {label}")
                 if t:
                     tiles.append(f"<figure>{t}<figcaption>{html.escape(label)}</figcaption></figure>")
@@ -147,7 +150,8 @@ figcaption { font-size: 12px; color: var(--muted); }
 <header>
 <h1>MAP25: AFTER, a look to pick</h1>
 <p>AFTER looked exactly like NOW. Each row is one camera; the columns are the same place NOW (every region taken),
-AFTER as it is today, the base (in every look: AFTER's own sky and its air, the machine hall roofless and dead, the
+AFTER as it is today (the arrival's rows also THEN first: the player comes into AFTER from THEN, out of the machine's
+south frame), the base (in every look: AFTER's own sky and its air, the machine hall roofless and dead, the
 Institute's plates, notices and clocks eighty years old, the doors a third age older), and each look over the base.
 Pick a sky and, for each group of rows, a look; the line below is the choice to hand back (tools/look25_after.py,
 MIX_AFTER). Click a picture to see it large.</p>
