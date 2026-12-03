@@ -121,102 +121,42 @@ own; no board was promised.
 
 ### MAP26 "Any Door Will Do"
 
-The third version (built 2026-12-02: "MAP26 "Any Door Will Do": the third version (built 2026-12-02)", at the end:
-the reward closet, Circle of Death between the pit and the arena, the usual night room).
+The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
+end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
+with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
+frame takes any door" (below: the other maps' frames stay owed there).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
-  waits for their play (the Circle's fight, new in the third version, included).
-- **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
-  is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
-  it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
-  As built (the third version, point 3): the arachnotrons dead, the stair rises, a fixed doorway at its top leads
-  to the vestibule, the door to the night room stands open, and BLUE is carried in on foot and hung in the brass
-  frame: the trick of MAP24 and MAP25 with the hard part (getting BLUE into the room it opens onto) given away.
-  Plan: settled on Fable with Vadim first (one puzzle at the end, the level stays a level of fights; the secret
-  way out stays MAP27's). A first thought of the session's (Claude on Fable), not decided and not read by Vadim:
-  no way on foot from the arena into the night room (the vestibule and its door go; the stair's top gets a
-  reward or a frame), and a plain frame in the night room. Then BLUE gets in only through another door: carry a
-  door in through BLUE hung in a gate, hang it in the night room's frame, go out, take BLUE down, walk BLUE to
-  that door's far side and step through. Of the five only GREEN's far side (A's closet) is walked to without its
-  own door, so the player has to find which door will do; the last fight still gates it if the brass frame is
-  shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
-  million states is the build's limit), and that nothing is lost from any state (a door left in the night room
-  with BLUE taken down outside is fetched again through its own far side).
-- **B: the way out's brass frame takes any door** (owed, not built, nothing designed). Vadim, 2026-12-02, from play:
-  "I noticed that many maps has specific exit frame, for example map26, on exit room has frame that only accepts
-  blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be blue door, this
-  user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26 and all other
-  maps if needed." Now: MAP26's night room is `ajarmap.way_home(..., BLUE, only=True)`: its brass is inlaid blue
-  and any other door is refused ("The brass frame takes one door only: the one that opens onto this room.").
-  Wanted: the frame takes any door as any frame does; only the door that opens onto the room makes the way out;
-  which one that is, the player works out. Every map with such a frame (the generators' `way_home(only=True)`):
-  MAP08, 11, 12, 13, 15 (the plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24, 25 and 26.
-  MAP05 and 06 take any door already, MAP20's two since 2026-11-29. Claude's notes for whoever takes it up:
+  waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
+  Citadel's, 174 of id's on skill 3, included; both new in the fourth version and never played).
+- **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
+  2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
+  that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
+  blue door, this user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26
+  and all other maps if needed." MAP26's is done (the fourth version: plain brass, any door; only BLUE makes the way
+  out). Left: every other map with such a frame (the generators' `way_home(only=True)`): MAP08, 11, 12, 13, 15 (the
+  plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24 and 25. MAP05 and 06 take any door
+  already, MAP20's two since 2026-11-29. Wanted: the frame takes any door as any frame does; only the door that
+  opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
+  it up:
   - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
     hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
     not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
     lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
-    not to pass over.
+    not to pass over. (MAP26's fourth version settled it with a grille that has no gap: BLUE's far side is a look
+    and no way, so an open frame lets nobody round anything.)
   - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
-    (plain brass, as MAP20's) is Vadim's to say.
+    (plain brass, as MAP20's and MAP26's) is Vadim's to say.
   - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
     dictating, to be judged with this. Not meant unless Vadim says so: the brass frames of a chain (MAP09, 10),
     the sprung frames and the frames inside a level that take one door (MAP12's booth, MAP24's 126 and 146).
   - A built way out comes down again since 2026-12-02 ("A built way out comes down again"): with an open frame
     the swap there (another door for the one that made the way out) shuts it, as it does in MAP20's.
-- **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
-  too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
-  Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
-- **B: more of Circle of Death: its own places, all its secrets, the way out at id's exit** (owed, nothing
-  designed, nothing built). Vadim, 2026-12-03: "Please add to "owed" plans - to map26 - add more "Circle of Death"
-  original places, it's secrets, move exit to the original "Circle of Death" exit, all it's secrets." Three things,
-  one version. What id's MAP11 has is read from the WAD by sector on 2026-12-03 (numbers and coordinates are id's),
-  not walked in the game:
-  1. **More of id's places.** Kept now (the third version, 3): the ring, the island and its strip, the high ledge,
-     the outer nukage north and south, the stair, the east porch, the blue door and room 36; all else is wall. Cut:
-     - the north-west building behind the red door (sectors 6 to 35: the lobby 32, the red door 33 at x -512..-384,
-       y 2264, the hall 7, the lost souls' room 6 and its stairs, the rocket launcher's niche 11, the nukage 30
-       with the invulnerability on 31);
-     - the north tunnel (9, 19 to 22) and the big hall in the north-east (114, floor -104: the BFG and a berserk,
-       the two high rooms 126 and 133 over it, the water 112);
-     - the east court (95: the green armour, the soulsphere's closet 94), its steps up to the east yard (67) and
-       the plasma room (72: id's blue card on 79, the arch-vile's closet 73, the back room 80);
-     - the ledges in the south-east (90 with the chaingun, 105, 106), the south nukage (56) with the blue armour's
-       cave (57), the south-west corner (39 to 44: a teleporter and a switch).
-     Which of these: Vadim said "more"; the secrets and the exit below lie in the north-west, the south-east and
-     the north-east, so little can stay cut. Claude's proposal when it is designed: the whole map.
-  2. **All its secrets.** id counts three (sector type 9): **29**, a hidden door in the red door's hall (x
-     -216..-152, y 2544..2568) to the room 28 behind it; **107**, the passage from the south-east ledge (106,
-     behind the door 108) down to the blur sphere's ledge (92, 91); **116**, north-east of the ring (x 1496..1792,
-     y 1664..2112), in from the north nukage by 142, which opens with the arch-vile's closet (tag 1, a line crossed
-     in the plasma room): beyond it the room 140 with rocket boxes and a teleporter (141) to the high ledge.
-     Hidden and not counted: the invulnerability (31); and the three the third version took out as not reached:
-     the backpack (5), the blur sphere (91), the soulsphere (138: its ledge is come to by the teleporter 123
-     beside id's exit). To check when it is taken up: that a piece made by `classic.py` keeps id's secret sectors
-     as secrets (the tally's count), and whether Ajar's own secrets of MAP26 are counted with them.
-  3. **The way out at id's exit.** id's exit is a switch (line 827, x 2392, y 2560..2624) on the east wall of the
-     room 118 (floor -232, under the big hall's level in the north-east), in by the water shaft 109 and the
-     corridor 120 (a switch in the high room 126, tag 13, lowers the blocks in the shaft and the one before the
-     teleporter 123). MAP26's way out now is the night room behind the vestibule at the top of the arena's stair
-     (667). Read by the session (Claude on Fable), not confirmed by
-     Vadim: the usual night room with its brass frame goes where id's exit room is, and the player still builds
-     the way out there (id's switch does not end the level by itself: after the first four maps no way out is
-     ready-made); the vestibule at the stair's top goes, or the stair gets a reward. If Vadim means id's switch
-     itself to end the level, that is his to say before it is designed.
-
-  What this moves, for whoever takes it up:
-  - **The order.** Now the pit, the Circle, the arena, the night room. With the way out in the Circle's north-east
-    either the arena comes before the Circle's far half or the player comes back from the arena; the last fight
-    is the arena's only if the way to 118 is shut until 667.
-  - **The keys.** The red door needs a red key: id's lies on the island, where the prize stands now behind the
-    bridge that rises when the island's tenants are dead. id's blue card (79) beside MAP26's own, which opens the
-    SE gate and id's blue door.
-  - **The tenants.** id's cut parts have arachnotrons (the east yard, the exit room), and Dead Simple's 666 and
-    667 count mancubi and arachnotrons over the whole level: id's are taken out or changed. The budget and the
-    counts again.
-  - **The model.** `tools/puzzle26.py` gets new places; its size is near the build's limit (see the exit puzzle).
-  - **With the other three.** The exit puzzle, the brass frame that takes any door and the Pair (above) change
-    the same night room: designed together as one version, settled on Fable with Vadim first.
+- **B: puzzle places of other Doom II maps, combined with Ajar's puzzles** (owed, nothing designed). Vadim,
+  2026-12-03: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and combine them
+  some interesting way with our own puzzles?" Doom II only. To be settled with him once the fourth version is
+  played. The session's candidates (Claude on Fable): The Pit, Nirvana's key trap, The Chasm's ledges, Monster
+  Condo's library.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)

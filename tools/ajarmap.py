@@ -196,16 +196,26 @@ def door(m, colour, x, y, *, angle=0, frame=0, unseen=False, old=0):
     m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour), colour, frame, OLD_DOOR if old else 2 if unseen else 0))
 
 
-def pair(m, colour, *leaves, unseen=None):
+RUSTED_LEAF = 5      # door thing args[3]: a Pair's leaf hung from the start and rusted to its frame (pair(rusted=))
+
+
+def pair(m, colour, *leaves, unseen=None, rusted=None):
     """A Pair: two leaves of one colour (TEAL or ORANGE) that open onto each
     other and have no far side. Each of `leaves` is (x, y, angle) for one
     that leans there, or (x, y, angle, frame) for one that starts hung.
     `unseen` (0 or 1): that leaf, which must lean, is drawn only in mirrors
-    until it is first taken, as door(unseen=True) (the lab MIR, room 4)."""
+    until it is first taken, as door(unseen=True) (the lab MIR, room 4).
+    `rusted` (0 or 1): that leaf, which must start hung, is rusted to its
+    frame (MAP26's night room, 2026-12-03): nobody takes it down or swaps it
+    out ("Rusted to its frame.", as an old door), and it opens onto its twin
+    wherever that hangs, as any leaf (AjarDoor.rusted, ajar.zs). In a PUZZLE
+    graph that frame is the loose leaf's far side."""
     assert len(leaves) == 2 and colour in (TEAL, ORANGE)
     assert unseen is None or (unseen in (0, 1) and len(leaves[unseen]) == 3), "only a leaning leaf can be unseen"
+    assert rusted is None or (rusted in (0, 1) and len(leaves[rusted]) == 4), "only a hung leaf can be rusted"
     for i, (x, y, angle, *frame) in enumerate(leaves):
-        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, 2 if i == unseen else 0, colour))
+        flag = 2 if i == unseen else RUSTED_LEAF if i == rusted else 0
+        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, flag, colour))
 
 
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):
@@ -379,7 +389,9 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     squeeze). Coming through the door from wherever it hangs then brings
     you to the west half and no further with anything in hand: the frame's
     half needs a way in of its own. In a PUZZLE graph the halves are two
-    regions and `home_door` names the door.
+    regions and `home_door` names the door. `grille="shut"` (MAP26, the
+    fourth version): the same grille with no gap at all: the west half is a
+    look through it and no more, for anybody.
 
     With `only` (MAP08 since 2026-11-16, instead of the grille) the brass
     frame takes no door but `colour` (and its brass is inlaid with that
@@ -431,7 +443,10 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
         cell = {(x + 256, y + 96), (x + 256, y + 160), (x + 320, y + 160), (x + 320, y + 96)}
         k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
         m.sectors[k].update(cover)
-    if grille:
+    if grille == "shut":
+        for a, b in ((y, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
+            m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
+    elif grille:
         m.cut((x + 160, y + 16), (x + 160, y + 64))
         for a, b in ((y, y + 16), (y + 64, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
             m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)

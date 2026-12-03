@@ -13,7 +13,7 @@ MAP25's rooms' jobs mapped to these (its region -> here):
 Light: MAP25's taken light, 176 (BLUE's room under its lamp 192; the bays 144 and 128 as now). The red door's track
 and face are untouched.
 (MAP26's third version: BLUE's room is gone, its line above stays as the board had it; the night room's vestibule,
-d_vest, wears what D's block wears.)
+d_vest, wore what D's block wears; it went with the fourth version.)
 """
 NAME = "As MAP25"
 SPINE = dict(wall="TEKGREN2", floor="FLOOR3_3", ceil="CEIL3_3", light=176)
@@ -32,5 +32,4 @@ PLACES = {
     "bay_violet": dict(wall="BROWN96", floor="RROCK09", ceil="CEIL5_1", light=128),
     "d_step": dict(wall="BROWNHUG", floor="RROCK09", side="STEP2"),
     "d_top": dict(wall="BROWNHUG", floor="RROCK09", side="STEP2"),
-    "d_vest": dict(wall="BROWNHUG", floor="RROCK09"),
 }
