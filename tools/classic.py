@@ -263,9 +263,15 @@ class Piece:
                     d[u] = s[k]
             self.sides.append(d)
         self.sectors = []
+        # Doom draws flats on the world's 64 grid: moved by an offset off that grid, every flat of the piece would be
+        # drawn shifted (a teleporter's pad split in four, a ceiling light cut). So each sector of id's is panned back by
+        # the offset (a flat is read at x + x panning, -y + y panning), and lies as at id's coordinates. On the grid:
+        # no field (the map as it was). (Sectors the piece makes itself, cut()'s recesses, are not id's: not panned.)
+        pan = {k: float(v) for k, v in (("xpanningfloor", -dx % 64), ("ypanningfloor", dy % 64),
+                                         ("xpanningceiling", -dx % 64), ("ypanningceiling", dy % 64)) if v}
         for s in sectors:
             d = dict(heightfloor=s["floor"], heightceiling=s["ceil"], texturefloor=s["ftex"], textureceiling=s["ctex"],
-                     lightlevel=s["light"])
+                     lightlevel=s["light"], **pan)
             sp = xl.sector(s["special"])
             if sp:
                 d["special"] = sp

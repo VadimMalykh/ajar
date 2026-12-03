@@ -253,6 +253,7 @@ class AjarDoor : Actor
 		if (IsShadow() && !frame) { Hide(); return; }          // the clocked door's other leaf is only ever seen hung
 		if (IsShadow() && AjarLedger.FarEnd(frame)) { Hide(); return; }     // MAP25: not in the machine's NOW end (ledger25.zs)
 		int c = Colour();
+		if (!frame) Scale = (1, 1);    // leaning: as it always was (hung, leaf.zs SetLeaf makes it as high and as wide as the opening)
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
