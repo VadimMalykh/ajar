@@ -29,7 +29,8 @@ instead of dropping the item). The order is in "The order" at the end of this se
 again against what was built, so a thing left out with no note is not here. Asked of Vadim on 2026-11-30 and not
 answered yet: whether a worker checks each outline against its generator before the building goes on.
 
-MAP01 to MAP16 and MAP31: nothing owed (01 to 10 and 31 were reworked after play; 11 to 16 were built from their
+MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
+below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
 own; no board was promised.
 
@@ -252,6 +253,19 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
 
+### MAP31 "This Is Where We Came In"
+
+- **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
+  for all 3 fights (so 3 different music parts - all active)". Now the whole level plays One Door Short
+  (`AJM_SEVN`) from the foyer on, and Paradox Engine, Cathedral (`AJM_ENE5`) under the reel at the end. Wanted:
+  each of the three halls' fights has a piece of its own, three different ones, all of them active (fast) pieces.
+  Nothing designed. Claude's notes for whoever takes it up (not read by Vadim): which three is his to choose, from
+  the pieces no map plays yet or as three parts of one work ("Music", the table of pieces by map); when each
+  starts and stops (at the count's end, when the hall's fight is on, and back to the level's piece between the
+  halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
+  fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
+  reads better by ear; the reel keeps its own piece.
+
 ### MAP32 "Double Shift"
 
 - **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
@@ -314,7 +328,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
    first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair. And on 2026-12-03:
    more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
-   be designed with MAP26's exit puzzle, its frame and its Pair as one version.
+   be designed with MAP26's exit puzzle, its frame and its Pair as one version. And MAP31's music for its three fights
+   (under MAP31 above).
 
 ## Pitch
 
