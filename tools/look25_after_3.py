@@ -37,8 +37,10 @@ PIC_KIND = {**{k: "B" for k in ("newspaper", "schematic", "directory", "passboar
             **{k: "D" for k in ("console", "hatch", "fume", "serving", "strongroom", "pipes", "valve")},
             **{k: "G" for k in ("jars", "drawers", "cardindex", "bookcase", "labcab", "rack", "medicine")}}
 AIR3 = {"arrival": 0xCCD2E4, "spine": 0xC4D2E6, "hall": 0xD2D8E0, "wings": 0xC6D4DA, "outside": 0xD0DCEC}
-GAP_SHARE = 0.2                     # of the roofed cells: a ceiling board fallen
-LIGHT_MIN = 96                      # no roofed cell darker than this
+GAP_SHARE = 0.3                     # of the small roofed cells (GAP_AREA at most): a ceiling board fallen (on a big
+GAP_AREA = 128 * 128                # cell the board's gap would repeat every 64 across the whole room: a grid of holes)
+LIGHT_ADD = 16                      # the roofed cells a little lighter than their region's mean today: the Institute's
+LIGHT_MIN = 112                     # pale walls under a low light; none darker than this (today's darkest were black)
 
 
 def dress(A, mine):
@@ -47,12 +49,20 @@ def dress(A, mine):
     walls = set(G.WALLS.values()) | {w + v for w in G.WALLS.values() for v in G.PICS}
     A.m.align |= walls
     pics = pictures(A, mine)
+    # the heaps of rubble (map_opendoor_after: where the flights fell, before the buried hatches): their faces and
+    # tops rubble again (AJAR gave them the twin's names); the walls round them the room's, aged
+    import map_opendoor_after as MA
+    heaps = [i for i in getattr(A.lv, "after_heaps", ()) if i in mine]
+    for i in heaps:
+        A.side(i, MA.RUBBLE["side"])
+        A.flat(i, floor=MA.RUBBLE["ftex"])
     # ceiling boards fallen
     gaps = 0
     ceils = set(G.CEILS.values())
     for i in sorted(mine):
         s = A.secs[i]
-        if s["ctex"] in ceils and not A.is_leaf(i) and A.wide(i, 32) and A.rnd("gap3", i) < GAP_SHARE:
+        if s["ctex"] in ceils and not A.is_leaf(i) and A.wide(i, 32) and A.area(i) <= GAP_AREA \
+                and A.rnd("gap3", i) < GAP_SHARE:
             A.flat(i, ceil=s["ctex"] + "G")
             gaps += 1
     # the light even through each region (its roofed cells' mean, by area), the air by group
@@ -64,7 +74,7 @@ def dress(A, mine):
         area = sum(max(1, A.area(i)) for i in cells)
         mean = sum(A.secs[i]["light"] * max(1, A.area(i)) for i in cells) / area
         for i in cells:
-            A.light(i, max(LIGHT_MIN, round(mean / 8) * 8))
+            A.light(i, max(LIGHT_MIN, round(mean / 8) * 8 + LIGHT_ADD))
     for i in mine:
         A.color(i, AIR3[A.group[i]])
     # Doom's decorations: all gone
@@ -72,7 +82,8 @@ def dress(A, mine):
     gone = A.remove_decor(gfx_look25.doom_kinds())
     named = sum(1 for i in mine if any(isinstance(A.secs[i][k], str) and A.secs[i][k].startswith("AJ1")
                                        for k in ("wall", "side", "ftex", "ctex")))
-    return (f"{named} sectors in the Institute's own, aged; {pics} pictures' places cut; {gaps} ceiling boards fallen; "
+    return (f"{named} sectors in the Institute's own, aged ({len(heaps)} heaps kept rubble); {pics} pictures' places "
+            f"cut; {gaps} ceiling boards fallen; "
             f"{len(by_region)} regions lit evenly; {gone} of Doom's decorations gone")
 
 
@@ -95,15 +106,41 @@ def pictures(A, mine):
         if not all(LA.AFTER_X < p[0] < 2976 for p in (P0, P1)):
             continue
         p, q = (P0[0] + LA.DX, P0[1]), (P1[0] + LA.DX, P1[1])
+        if p[0] != q[0] and p[1] != q[1]:
+            continue
         d = (q[0] - p[0], q[1] - p[1])
         ln = math.hypot(*d)
-        rx, ry = d[1] / ln, -d[0] / ln                      # the room: on the right of p -> q
-        i = A.sector_at((p[0] + q[0]) / 2 + rx * 2, (p[1] + q[1]) / 2 + ry * 2)
-        if i is None or i not in mine or not LA.one_sided(A, i, p, q):
+        ux, uy = d[0] / ln, d[1] / ln
+        rx, ry = uy, -ux                                    # the room: on the right of p -> q
+        # the wall there may be the walls of several cells of the room: a piece for each (cut where their corners
+        # are), each on a one-sided wall of a sector of this look, in an aged wall
+        ts = {0.0, ln}
+        for c in corners(A):
+            t = (c[0] - p[0]) * ux + (c[1] - p[1]) * uy
+            if 0 < t < ln and abs((c[0] - p[0]) * rx + (c[1] - p[1]) * ry) < 1e-6:
+                ts.add(t)
+        ts = sorted(ts)
+        parts = []
+        for t0, t1 in zip(ts, ts[1:]):
+            a = (round(p[0] + ux * t0), round(p[1] + uy * t0))
+            b = (round(p[0] + ux * t1), round(p[1] + uy * t1))
+            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            i = A.sector_at(m[0] + rx * 2, m[1] + ry * 2)
+            if i is None or i not in mine or A.sector_at(m[0] - rx * 2, m[1] - ry * 2) is not None \
+                    or A.secs[i]["wall"] not in G.WALLS.values():
+                parts = None
+                break
+            parts.append((a, b, A.secs[i]["wall"]))
+        if not parts:
             continue
-        wall = A.secs[i]["wall"]
-        if wall not in G.WALLS.values():
-            continue
-        A.piece(p, q, wall + v)
+        for a, b, wall in parts:
+            A.piece(a, b, wall + v)
         n += 1
     return n
+
+
+def corners(A):
+    """Every vertex of a sector AFTER (where a wall's line is cut)."""
+    if not hasattr(A, "_corners3"):
+        A._corners3 = {c for i in A.after for c in A.polys[i]}
+    return A._corners3

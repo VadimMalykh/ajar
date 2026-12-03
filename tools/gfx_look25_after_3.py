@@ -335,9 +335,9 @@ def age_floor(im, seed, boards=False, paving=False, runner=False):
             for y in range(y0, y0 + rnd.randint(10, 34)):
                 blend(im, x, y, CRACK, 0.8)
     else:
-        for _ in range(rnd.randint(3, 5)):
-            crack(im, rnd, rnd.randrange(w), rnd.randrange(h), rnd.randint(14, 34), down=False)
-    for _ in range(34):                                              # debris: plaster bits, grit
+        for _ in range(rnd.randint(1, 2)):
+            crack(im, rnd, rnd.randrange(w), rnd.randrange(h), rnd.randint(12, 24), down=False, col=(70, 66, 60))
+    for _ in range(22):                                              # debris: plaster bits, grit
         x, y = rnd.randrange(w), rnd.randrange(h)
         if rnd.random() < 0.55:
             sz = rnd.choice((1, 1, 2, 2, 3))
@@ -345,9 +345,9 @@ def age_floor(im, seed, boards=False, paving=False, runner=False):
                 for dx in range(sz):
                     put(im, x + dx, y + dy, shade(PLASTER, rnd.uniform(0.92, 1.08)))
             for dx in range(sz):
-                blend(im, x + dx, y + sz, DIRT, 0.6)                 # its shadow
-        elif rnd.random() < 0.5:
-            blend(im, x, y, DIRT, 0.5)
+                blend(im, x + dx, y + sz, DIRT, 0.35)                # its shadow
+        elif rnd.random() < 0.4:
+            blend(im, x, y, DIRT, 0.3)
     im.noise(4, seed + 3)
     return im
 
