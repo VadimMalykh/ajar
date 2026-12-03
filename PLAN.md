@@ -102,13 +102,8 @@ own; no board was promised.
 
 ### MAP25 "Open Door Policy"
 
-- **B: "a second half in after"** (the future: the place the player steps into through the machine's door at the
-  end). Owed since 2026-11-30 (Vadim: "add map25 'second half in future' into our owed plan"). Designed 2026-12-02
-  ("MAP25: the second half in after, as agreed", at the end: AFTER is the block a third time, Doom's; the fire doors
-  read a third time; the way in the machine's second mouth; the usual way out, AFTER). The after lab is built
-  ("The after lab (built 2026-12-02)"). To be built: the half as one version, with `puzzle25.py` grown and the
-  walk re-proved.
-- Second version (2026-11-30): not played by hand.
+- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02) and the half in after
+  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count).
 
 ### MAP26 "Any Door Will Do"
 
@@ -26013,6 +26008,8 @@ block). Every other map's wad in both packages is byte for byte as before (compa
   frame 108; a Doom door (blue card) in its east wall to the strongroom, RED), W3 (D, west; frame 109; its stair),
   E3 (D, east; frame 110; the duct's south hatch HS), W4 (E, west; frame 111), E4 (F, east; frame 112; the hatch HN),
   the stores (G, east; frame 113; a Doom door (red skull) to the closet, BLUE), the north stair (G, west; frame 114).
+  [Since 2026-12-03 BLUE leans AFTER in the hall, and the red skull's door it is behind is the machine's second mouth:
+  "MAP25: the second half in after (built 2026-12-03)".]
 - *W3's stair*: 16 steps of 16 up the west side of the wing (x -1248..-1120, from y -5312), a foot of its own at
   floor 0, the landing at 256, DU1 (81) west of it into U1. Its steps are W3's tag: whole while W3 is not taken; taken,
   at -16, a pit of nukage (5 every 32 tics) that is climbed out of into the room.
@@ -28828,6 +28825,8 @@ is no other way in.
   the machine hall's surroundings as MAP21's": the closet is MAP21's security post, ruined, x 1712..1936, y
   1632..1952, 256 high; THEN the doorway is open into the post.) No ambusher's spot is within 32 of the door's mouth
   or 96 of the wall there (asserted in `fight`), nor any supply.
+  [Since 2026-12-03 the post has no door (its doorway open, the supplies for AFTER in it), the red skull's Doom door is
+  in the machine's second mouth and BLUE leans AFTER in the hall: "MAP25: the second half in after (built 2026-12-03)".]
 - *The stores' closet* keeps its red-skull Doom door and holds a soul sphere and a blue armour (tid DOOMS: there while
   the stores are Doom's). (Since 2026-12-02 also the machine's first key, at the back in the middle.)
 - *The pocket NOW*: the machine hall, its corridor west to the passage, the passage north of Entryway (yellow door,
@@ -34420,3 +34419,372 @@ with the flag off is not drawn, and before this mend the THEN lab drew a key THE
 **Not done, not verified.** Not played by hand. The cost of the walk over the thinkers each tic not measured (one
 ThinkerIterator of Key in STAT_DEFAULT a tic). A key dropped by a monster at a time not shown not tested (no map has
 one; covered by the same walk). Multiplayer not thought about (the time shown is `consoleplayer`'s, as the lines').
+
+## MAP25: the second half in after, the version as decided (2026-12-02, Claude on Fable; after the after lab)
+
+What follows settles "MAP25: the second half in after, as agreed" on what "The after lab (built 2026-12-02)" found,
+so that the half is built as one version. Vadim has agreed the idea and the end, not these particulars. Nothing of
+it is left for a later version: what cannot be built as written is said to the session, not dropped.
+
+### What the lab fixed
+
+- AFTER is `Times(after=True)`: NOW minus the offset, so MAP25's AFTER is NOW - (6144, 0), x -8320..-3584. A frame
+  or far side AFTER is NOW's id + 60: the hall's frames 161, 162, D's 164, the far sides GREEN's 263, RED's 261,
+  BLUE's 262. The clocked door refuses a frame AFTER by itself.
+- The standing doorway is `Times.standing` (after.zs): number 3, 153 NOW and 253 AFTER, its flag the machine's
+  frame 170 THEN. Shut it is a dark blank face; it waits for whoever stands in a mouth.
+- `fire_door` builds the third leaf by itself on a map with AFTER; a door with a closer (D1) and a held door (D9)
+  are as the lab's F3 and F4. A fire door of a part not built AFTER takes `after=False`.
+- A cause's sector AFTER stands at its setting at once: the cover over the brass frame AFTER is a ceiling down on
+  its floor with DN's tag, as the lab's.
+- Nothing of AFTER's goes THEN only by a pocket in front of the clocked door's NOW end (MAP34's: three lines that
+  block monsters, hitscan, projectiles and sight). MAP25's machine has none today.
+- `tools/classic.py` can sew Entryway in twice.
+- A horde in a corridor 256 wide queues behind itself: of twelve, three were near the mouth after 18 seconds.
+- What follows the player through the doorway is not certain: from NOW to AFTER a demon followed in every run,
+  back from AFTER to NOW in three of five. The half relies on neither: Doom's may come NOW after the player, and
+  nothing here needs them to.
+
+### The place AFTER
+
+Everything of NOW's pocket and block but the parts named, at NOW - (6144, 0), built in Doom's textures by name: the
+names NOW shows where it is taken (MAP25's Doom look 1), with no region and no look to swap. Light lower than NOW
+taken, pools under what still burns.
+
+- **Built**: the machine hall (the machine dead, its second mouth in the north face, no shutter, no desk's keys),
+  the ruined security post (open, no door), the hall's corridor, the passage with the yellow door (the yellow
+  card's lock, as NOW) and DN, the night room, the neck (open, no leaf), the source's spot, the throat, the
+  vestibule, D9, the spine H to A with D8 to D2, D1, the hall, the porter's lodge shut behind its wall as NOW, and
+  the wings W1, E2 with its strongroom (its Doom door open, no lock), E3, W4, E4, the stores with their closet (its
+  Doom door open, no lock), E1 (its doorway open AFTER, as THEN's), each behind its fire door where it has one.
+- **Not built**: the floor above, W3's stair and the north stair (W3 and the north stair's wing are rooms with a
+  heap of rubble where the flight began, the fallen floor), the duct (the hatches in E3 and E4 are buried: rubble),
+  the theatre, the trials room, limbo. Their fire doors (DU1, DUa..DUc, DU2, HS, HN) take no leaf AFTER.
+- **The sky.** The spine's ceiling is off over C to F: `F_SKY1`, the walls standing to their height, the fire
+  doors D4, D5, D6 keeping their lintels so that a shut door still shuts. A level has one sky: the one MAPINFO
+  gives MAP25; if MAP25 has none fit for it, Doom II's first (`SKY1`), and say which.
+- **The source's spot.** In the classic package Entryway is sewn in a second time AFTER, the same part as NOW,
+  with its own tenants; in ajar.pk3 alone the stand-in room, as NOW. If the engine does not take the second piece
+  (seams walked and seen through, the automap, the music), the stand-in stands AFTER in both packages and the
+  report says why.
+- **Frames AFTER**: 161 and 162 (the hall's two) and 164 (D's), no other. **Far sides AFTER**: GREEN's 263 in the
+  hall's south wall, RED's 261 in H's east wall, BLUE's 262 in the night room, each at its NOW spot. No frame in
+  the machine hall, in H, in the wings or in the night room but the brass frame.
+- **The street doors.** The hall's front door AFTER is a breach: the leaves gone, a short apron under the sky
+  beyond it (64 deep, walled by rubble 128 high: nobody leaves by it). It is where the ambush at BLUE comes in.
+
+### The way in
+
+- NOW, the machine's north face has a second mouth, 64 wide, in the middle of the face. In front of it a Doom door
+  with the red skull's lock (lock 129, as the post's had): opened once it stays open; its back opens without a key.
+  Behind the door a passage 80 deep to the standing doorway (153). If the machine's block or MAP21's north shutter
+  leaves no room for the passage, it goes where the block allows on the north face and the report says where.
+- AFTER the same mouth with no door (253), into the machine hall AFTER.
+- The security post NOW loses its Doom door: its doorway is open. BLUE is not there. It holds supplies for the
+  fight AFTER instead (below).
+- A pocket NOW in front of frame 150, as MAP34's and the lab's: nothing of Doom's goes THEN. It must leave the
+  hall's fight NOW as it is in MODE=1 and 10 (the ambushers' spots clear of it, asserted).
+
+### The doors AFTER
+
+Every fire door built AFTER follows its cause THEN, as the lab's: shut THEN, a door the player opens by USE and no
+monster opens, which shuts itself; open THEN, open. D9 held: open. D1 and DN: D1 always a door; DN as its cause.
+The brass frame AFTER (`way_home` at AFTER, BLUE only, its id clear of 190 and of NOW's 117 by check_ids) has the
+cover with DN's tag: down while DN is open THEN, up while it is shut.
+
+### BLUE and the end
+
+- BLUE leans AFTER in the hall, where the clocked door leaned at the start of the level (NOW's spot shifted).
+- BLUE hung in the brass frame AFTER, or NOW as today, ends the level; the level's next is MAP26, as now.
+- RED carried south and hung in 161 or 162 is the way back north at once (its far side in H). GREEN hung in 164 is
+  a way from D to the hall. Neither is needed: the way back on foot is always there.
+
+### The fight (skill 3; `budget.py`; thinned on skills 1 and 2 as the level's tenants and ambushers are)
+
+Ordinary monsters, placed AFTER, no tid of the leak's, asleep, facing north (the way the player comes) in the
+spine, so that with the doors open the first shot and the first sight wake the corridor.
+
+| Where | Monsters (skill 3) |
+|---|---|
+| the machine hall, the corridor, the passage, the night room | none: the arrival is quiet, the horde is seen from the vestibule's steps |
+| the source's spot | Entryway's own (classic); the stand-in 6 imps |
+| H | 4 chaingunners, 4 imps, 2 hell knights, 1 mancubus |
+| G | 6 imps, 4 sergeants, 2 revenants, 2 cacodemons |
+| F (sky) | 6 lost souls, 3 cacodemons, 2 pain elementals, 4 imps |
+| E (sky) | 4 revenants, 4 chaingunners, 4 demons, 2 hell knights |
+| D (sky) | 2 arachnotrons, 6 imps, 4 sergeants, 2 barons |
+| C (sky) | 3 cacodemons, 4 revenants, 6 demons, 2 mancubi |
+| B | 8 imps, 4 chaingunners, 2 hell knights, 1 arch-vile (skill 2 and up) |
+| A | 6 sergeants, 4 demons, 2 barons, 2 revenants |
+| the hall | 4 hell knights, 4 chaingunners, 6 imps |
+| each of the eight wings | 5 to 7 of its stretch's kinds, about 48 in all |
+| at BLUE, through the breach | 16 in two waves: 8 imps and 4 demons at once, 2 barons and 2 revenants after 5 s |
+| the way back | 24: when BLUE is first in hand, 8 each at the rubble of W3, E3 and E4 (the fallen floor and the duct give them up), which come into D and F unless that wing's fire door is shut THEN |
+
+About 150 in the spine and the hall, 48 in the wings, 40 in the two ambushes: about 240, and Entryway's. The
+numbers may move by a few where a stretch will not hold them (48 of room each, nobody in a wall): say what moved.
+
+**Supplies.** By chamber (a stretch, a wing, the hall): ammunition at least 2.0 times its tenants' hit points on
+skill 3, the build stops under 1.6 on any skill; a medikit every 500 hit points, a stimpack every 400. A stretch's
+own share lies in it; a wing holds half as much again as its own tenants need, so that a wing is worth opening.
+The security post NOW: a backpack, two boxes of rockets, two bulk cells, a blue armour, a soul sphere: what the
+player takes into AFTER. The megasphere on the dais stays. No weapon is new AFTER: the arsenal is the first half's.
+
+**As found.** With the doors as the first half's solution leaves them, the tests count what wakes: at least 100
+of the spine's monsters awake within 10 seconds of the first shot at the vestibule's steps. With D2 to D8 shut
+THEN, only H's and the source's.
+
+### The model (`tools/puzzle25.py`)
+
+Places AFTER: A_MH (the hall, the post, the corridor, the passage south of the yellow door), A_P2 (beyond it),
+A_NIGHT, A_SRC, A_H..A_A, A_HALL, the wings. Links: the doorway (MH and A_MH, with the machine running and the red
+skull's door opened), AFTER's fire doors (on foot, both ways, in every setting), the yellow door (the yellow card),
+the colour doors' far sides AFTER by the frames 161, 162, 164, the brass frame AFTER (clear while DN is shut THEN).
+BLUE starts in A_HALL. To be proved and printed, each a line as the model's others:
+- nothing can be lost: from every state reached, with every setting of the doors the way uses, every door is
+  fetched and the level is finished;
+- AFTER is reached only with the machine running and the red skull;
+- A_HALL is reached only on foot down the spine or by GREEN hung in 164; BLUE is in hand nowhere before A_HALL;
+- the clocked door hangs nowhere AFTER and is taken from the machine only THEN, with nobody AFTER then (the player
+  is THEN);
+- the level ends only with BLUE hung in a brass frame, AFTER or NOW, clear by DN shut THEN;
+- the first half's lines hold, with "BLUE is never had before the experiment" now said of the hall AFTER, and
+  "RED is still needed" said of the red skull's door at the machine.
+
+### Tests
+
+- MODE=1, the way through, to the level's end AFTER: the first half as it is, then the red skull's door, the
+  doorway, the horde seen, back THEN, D2 to D8, the wings' doors and DN shut, AFTER again, the spine southwards a
+  door at a time (the test's own way with monsters, as it has it NOW), D1, the hall, BLUE, the breach's ambush, the
+  way back's ambush, north on foot, the yellow door, DN, the brass frame clear, BLUE hung: levelExited.
+- A mode for the law AFTER: each door of the spine and each wing's, shut and open THEN, as AFTER shows it; D9
+  open, D1 a door; the cover with DN; the doorway shut when the clocked door is taken down THEN and open again.
+- A mode for what cannot be done: the clocked door refused AFTER; BLUE refused at the covered frame AFTER; no frame
+  takes a door in the machine hall AFTER or in H; a run at the breach's rubble; a run at each rubble heap; nothing
+  of AFTER's THEN after a chase to the machine NOW (the pocket).
+- A mode for the horde: the two counts of "As found".
+- The return by RED hung in 161, and GREEN in 164 to the hall.
+- Views AFTER added to the tour and looked at; `MODE=40` (one time on the automap) with AFTER.
+- With ajar.pk3 alone (`CLASSIC=build/none.pk3`): MODE=1 to the end.
+- Measured and written down: sectors, lines, things, monsters by skill, the level's load time before and after,
+  the leak's biggest flip in milliseconds before and after.
+- Regressions: MODE=2, 3, 4, 8, 9, 10 as before the task (counts that change because the post lost its door and
+  BLUE moved are named one by one), MAP=LEAK MODE=1, MAP=AFTER MODE=1, 2, 5, MAP21 MODE=1, MAP34 MODE=1.
+
+## MAP25: the second half in after (built 2026-12-03)
+
+Built by a worker on Opus from "MAP25: the second half in after, the version as decided" (Claude on Fable's design;
+nothing of it redesigned). AFTER is NOW - (6144, 0) (`Times(after=True)`, the after lab's third copy; a point west
+of x -3168 is AFTER). Files: `tools/map_opendoor_after.py` (new: the rubble, the breach, the supplies, the fight,
+the dressing AFTER), `tools/map_opendoor.py` (the copies AFTER, `Level.no_after`, the yellow door and the night
+room AFTER, BLUE's new place), `tools/map_opendoor_machine.py` (the second mouth, the post without its door, the
+pocket), `tools/look25.py` (NOW's twins only), `tools/puzzle25.py` (the model), `tools/classic.py` (Entryway a
+second time), `src/zscript/half25.zs` (new: the tests), `ledger25.zs`, `map25.zs` (MODE=1's steps 6 and 7, the new
+modes), `thenmap.zs` (MODE=40 with AFTER), `leak.zs` (a leaf AFTER's sounds counted apart).
+
+**What is there now**
+- *The place AFTER*, x -8320..-3584: every room of NOW's block and pocket at NOW - 6144 but what AFTER has not
+  (`Level.no_after()`: the floor above with DU1, DUa..DUc, DU2, W3's stair and the north stair, the duct with HS
+  and HN, the porter's lodge (shut behind its wall, as NOW), the theatre and the trials room, limbo). 747 sectors,
+  726 of them with a twin NOW, each in the Doom textures by name its twin shows taken (MAP25's Doom look 1:
+  `look25` pairs, `FALLBACK` where NOW has no region: the court, the wells, the yards), light that taken less 64
+  (457 sectors), 96 where NOW shows none. No region, no look, no tenant AFTER. Ajar's own names left AFTER are only
+  the machine's, the doorways' arches, the fire doors' leaves, the frames' and far sides' (as NOW's: AJARCH,
+  AJARCHF, AJBOLT, AJIB43, AJIDS3, AJIDT3, AJIMC3, AJLITE, AJTF1..3, AJTR1..3, AJTRIM, AJTRIMF, AJUDU3, AJXA2,
+  AJXF2). Doom's decor of a region taken NOW stands AFTER too, always (51; 11 left out where a thing of the fight
+  stands). No new art: nothing drawn.
+- *The sky* over C to F: 44 sectors `F_SKY1` (MAPINFO's SKY1), the walls to their height, D4, D5, D6 keep their
+  lintels.
+- *The rubble* (floor raised, `ROCK3` faces, `FLAT5_7` top): W3's stair's foot (W3_FOOT, 64 deep, the door's width)
+  96 high; the north stair's lower flight (the wing's own room AFTER, from its landing 256 east) 96; before the
+  duct's buried hatches in E3 (2080, -4272)-(2240, -3976) and E4 (2080, -2024)-(2240, -1864) 64 (NOW's x).
+- *The breach*: the hall's south wall (y -7440) open over x -1264..-1136 (128 wide; AFTER -7408..-7280), an apron
+  64 deep under the sky (floor 0, ceiling 256, light 144), walled by rubble 16 thick and 128 high (floor and ceiling
+  both 128, the sky down on it: nobody stands on it, nothing is seen beyond).
+- *The doors AFTER*: every fire door built AFTER has a third leaf (`fire_door(after=True)`: `user_fire`, untagged,
+  USE special 12 (0, 24, 150) on both faces): a Doom door the player opens by USE and no monster opens, which shuts
+  itself, while its cause is shut THEN; standing open while it is open THEN (leak.zs, `leafAfter`). D9 open (held),
+  D1 a door. The doom doors of the strongroom and the stores' closet are open doorways 48 deep AFTER
+  (`open_door_after`, DOORTRAK, their lock trim); E1's doorway open AFTER (THEN's). The yellow door AFTER the same
+  Doom door as NOW's (special 13, lock 131; behind it 12), DN as its cause.
+- *Frames AFTER*: 161, 162 (the hall's), 164 (D's) (`FRAMES_AFTER`), the far sides AFTER 261 RED, 262 BLUE (in the
+  night room AFTER), 263 GREEN; the brass frame AFTER 177 (`BRASS_AFTER`, `way_home(frame=177, far=262)`, BLUE only;
+  clear of 190 and of NOW's 117), its 64 of cover with DN's leaf tag 324 (LEAF_TAG 300 + DN's index 24): then.zs
+  stands a cause's tagged sectors AFTER at its setting at once, so the cover is down (56) while DN is open THEN and
+  up (216) while DN is shut. No frame in the machine hall AFTER (frame 150's recess is the machine's body: a pillar),
+  none in H, the wings or the night room but the brass frame.
+- *The machine's second mouth* (where the block allows: the machine's body is 128 deep and frame 170's recess and
+  stub take the south half of its middle, so it stands out of the north face as a housing 96 wide, x 1104..1200,
+  y 1856..2016, walls 16): NOW at its north end the red skull's Doom door, leaf x 1120..1184, y 2000..2016 (DOOR3,
+  DOORRED tracks; front special 13 (0, 24, 0, 129): the red skull's lock, it stays open; back special 11 (0, 24): no
+  key from behind), the passage 80 deep to the standing doorway's mouth at y 1920 (line 153, `Times.standing(3)`,
+  its recess 1856..1920), AjarStanding (20291) at (1152, 1960), args (3, 170): open exactly while the clocked door
+  hangs in the machine's 170 THEN. AFTER the same passage x -5024..-4960, y 1920..2016, no door, the far end 253
+  at the same spot. THEN the north face is whole.
+- *The pocket in front of frame 150 NOW*: three lines round x 1120..1184, y 1680..1728 that block monsters, hitscan,
+  projectiles and sight, so that nothing of Doom's follows the player THEN through the clocked door in the machine.
+  The machine hall's last fight is laid clear of it and of the housing (asserted, by the radius and 8).
+- *The security post NOW* has no door: its doorway (x 1664..1712, y 1760..1824) is open, NOW and AFTER. In it NOW
+  (tid DOOMS, the source's, always there): a backpack, two boxes of rockets, two bulk cells, a blue armour, a soul
+  sphere (`POST_SUPPLIES`). The megasphere on the dais stays. BLUE is not there.
+- *BLUE* leans AFTER in the hall where the clocked door leans NOW: (-7696, -7348), angle 90 (`BLUE_AT =
+  CLOCKED_AT`).
+- *Entryway again AFTER* (`classic.py`, `entryway_after`): the same trimmed piece of MAP01 at (-6144, 0), piece number
+  2 (its tags and line ids 20000 + id's, its sectors `user_piece` 2, MAP01's music), sewn by line 1 to the throat
+  AFTER and by line 302 to the neck AFTER (open, no leaf), its ledge the same lift (tag 20007). In ajar.pk3 alone a
+  stand-in room AFTER as NOW's (-192, 704)-(448, 1664), STONE2, with 6 imps of its own.
+- No new DoomEdNum, no new tid; the cause of BLUE's ambushes is 12 (ajar.zs: 10 + BLUE's colour).
+
+**The fight AFTER** (`map_opendoor_after.fight`; laid after NOW's tenants, ambushes and the machine hall's fight, so
+their thinning is as it was). The tenants asleep, by the design's table: H CG 4, IMP 4, HK 2, MANC 1; G IMP 6, SGT 4,
+REV 2, CACO 2; F SOUL 6, CACO 3, PE 2, IMP 4; E REV 4, CG 4, PINK 4, HK 2; D ARACH 2, IMP 6, SGT 4, BARON 2; C CACO 3,
+REV 4, PINK 6, MANC 2; B IMP 8, CG 4, HK 2, VILE 1 (from skill 2); A SGT 6, PINK 4, BARON 2, REV 2; the hall HK 4,
+CG 4, IMP 6; the wings 6 each (W1 SGT 3 PINK 2 REV 1; E2 PINK 3 REV 2 CACO 1; W3 IMP 3 SGT 2 BARON 1; E3 IMP 3 SGT 2
+ARACH 1; W4 CG 2 REV 2 PINK 2; E4 IMP 3 CACO 2 PE 1; the stores IMP 3 SGT 2 REV 1; the north stair IMP 2 SGT 2 CACO
+2), facing the way the player comes. The ambushes, cause 12 (BLUE first in hand): through the breach 16 (IMP 8 and
+PINK 4 at once, BARON 2 and REV 2 after 5 s) on the apron and the hall's south strip; the way back 24 at once at the
+heaps (W3: IMP 4 PINK 2 HK 2, into D; E3: IMP 4 CG 2 REV 2, into D; E4: IMP 3 PINK 2 CACO 2 BARON 1, into F).
+Supplies by chamber: ammunition RATIO (2.0) times the hit points on skill 3 (a wing x1.5), a medikit every 500, a
+stimpack every 400; the build stops under 1.6 on any skill. As printed:
+
+    MAP25 the fight AFTER (skill 3): 174 tenants (spine and hall 126, wings 48), the stand-in 6; at BLUE through the breach 16 (cause 12, at 0 and 5 s), the way back 24 at the heaps of W3, E3, E4
+    MAP25 monsters AFTER (the ambushes with them): skill 1 109, skill 2 165, skill 3 220, skill 4 220
+    MAP25 budget AFTER by chamber (a wing x1.5; the ambushes in the hall's, D's and F's): the least ammunition to hit points, skill 1 x3.16, skill 2 x2.21, skill 3 x2.01, skill 4 x2.01; hit points and supplies: H 2120 12, G 1880 10, F 5120 31, E 3080 18, D 6000 36, C 4500 27, B 2460 14, A 3380 18, hall 6320 36, W1 690 5, E2 1450 13, W3 1240 10, E3 740 6, W4 1040 9, E4 1380 13, stores 540 4, north stair 980 8, the stand-in 360 2
+
+NOW and THEN as before: "MAP25 monsters NOW and THEN (with the key ambushes): skill 1 146, skill 2 221, skill 3 287,
+skill 4 287" (the line renamed from "MAP25 monsters (with the key ambushes)"; its totals now NOW's and THEN's alone),
+the budget by region x2.83 / x2.27 / x2.06 / x2.06 and the machine hall's line unchanged. With the classic package
+Entryway AFTER brings 6 of id's monsters more (and drops the stand-in's 6).
+
+**As found** (MODE=17): the doors as the first half leaves them (D2..D8 open, FW3 and DU1 shut THEN), a shot at the
+vestibule's steps AFTER: 116 of the spine's 132 awake within 10 s (96 of them beyond H and the source); everything
+put back asleep, D2..D8 shut THEN, a shot: 13 awake, none beyond H and the source.
+
+**The model** (`tools/puzzle25.py`): places AFTER `AFTER_PLACES` (A_MH, A_MH_CL, A_SRC_P2, A_NIGHT, A_SRC, A_HALL,
+the spine A_A..A_H, the wings and the strongroom and stores' closet), `NO_AFTER` (DU1, DUa..DUc, DU2, HS, HN),
+`STANDING` 153, `SHUT_FOR_AFTER` (D2..D8, FW1, FE2, FW3, FE3, FW4, FE4, FST, FNS, DN), `walks_after`,
+`doorway_links` (MH and A_MH while the clocked door is in 170, from MH with the red skull), BLUE starting in A_HALL,
+steps 6 and 7 rewritten (the end AFTER), `after_lines()`. The model's end is BLUE hung in a brass frame (the player then walks into
+its mouth); it proves nothing about BLUE staying there ("A built way out comes down again", main's rule since
+2026-12-02, not in this branch: the tests rely neither on its words nor on a refusal to take a hung door down). Its lines, as printed (the new
+ones and the changed):
+
+    6  NOW through the clocked door in the machine, the red skull's Doom door in its second mouth, the standing doorway (153, open while the machine runs) into the machine hall AFTER (253): not reached without the red skull, nor with the machine stopped; the horde seen from the vestibule; back THEN through the machine: D2, D3, D4, D5, D6, D7, D8, FW1, FE2, FW3, FE3, FW4, FE4, FST, FNS, DN shut; AFTER again, south on foot, each door by USE, D1, the hall AFTER: BLUE
+    7  north on foot AFTER (the spine, D9, the neck, the machine hall's passage, the yellow door: the yellow card, DN by USE): the brass frame AFTER clear (its cover has DN's tag: up while DN is shut THEN), BLUE in it: the way out (the clocked door in the machine)
+    step 7: with DN open the night room is taken in every setting looked at (4096, and each door left hanging in each frame): the brass frame is covered; AFTER the brass frame's cover has DN's tag: it takes BLUE with DN shut THEN and refuses it with DN open
+    AFTER is reached only with the machine running and the red skull: in the same configurations the only links between AFTER and anywhere else (246 of them) are the standing doorway's (153 to 253: the clocked door in the machine), from the machine hall NOW only with the red skull (its Doom door in the second mouth; from AFTER without a key)
+    BLUE is never had before the experiment: it leans AFTER in the hall; in 150864 states (the check's with the clocked door in 101, each of the machine's two keys where it lies, in hand or in its switch, the shutter up and down, each from the hall NOW and THEN) and 9536 more (red_needed's: the clocked door at home or in any of the leak's frames, the shutter up and down) neither the pocket nor AFTER is reached, on foot or through any hung door; no colour door hangs in the machine, nothing hangs in its NOW end (150), the clocked door is taken from the machine only THEN (170), and hung there only with the shutter up
+    the way out behind the machine (33 states of the game of the pocket and AFTER, every move looked at): the pocket or AFTER is reached before BLUE is had only with the clocked door in the machine; AFTER never with the clocked door out of it or in hand; the level ends (BLUE in the brass frame NOW with the player in the pocket, or AFTER with the player AFTER) only with the clocked door in the machine; from every state it is still finished, none stuck
+    the yellow card is still needed: with BLUE in hand and DN shut THEN, from the hall NOW and THEN, the machine hall at both times and H, AFTER from the machine hall, the hall and H, and the clocked door in every frame (152 states), neither the passage beyond the yellow door nor the night room is reached without it, NOW or AFTER
+    AFTER: the hall AFTER is first reached only on foot down the spine (D1 from A) or through GREEN hung AFTER in D's 164 (in 54720 configurations: the clocked door, RED and GREEN in every place, every key and every key but the red skull); BLUE leans there and nowhere else, so it is in hand nowhere before it; RED hung AFTER in the hall's 161 or 162 opens onto H AFTER, GREEN in 164 onto the hall AFTER: neither needed, the way back on foot always there
+    AFTER takes doors in 161, 162 and 164 alone (no frame in the machine hall, in H, in the wings or in the night room but the brass frame AFTER, BLUE's alone, clear only with DN shut THEN); the clocked door takes no frame AFTER and is taken from the machine only THEN, where the player then is (133 hangs refused, every door at every frame's spot AFTER, DN open and shut); the level ends only with BLUE hung in a brass frame, NOW (the night room not taken: DN shut THEN) or AFTER (its cover up: DN shut THEN)
+
+Changed from the first half's (the post lost its door, BLUE moved, the doorway added): "nothing can be lost" (BLUE
+AFTER, AFTER not reached; the counts as before), "step 7" (the cover AFTER added), "RED is needed" (no BLUE without
+the red skull: its door at the machine; 4768 states as before), the experiment 18512 -> 32952 states (not reached
+on foot NOW: E1 14416 -> 26232, LODGE 16400 -> 29496, LODGE_CL 17952 -> 32040, the upper floor 14024 -> 24942),
+"the experiment after step 5" (the end AFTER), "RED is still needed" (280 as before), the pocket 1412 -> 3144
+configurations (the neck open in 74 -> 82; the standing doorway a link), "AFTER is reached only..." (new, 246
+links), BLUE never had before the experiment 147600 -> 150864 states (9536 as before), the way out 19 -> 33 states
+(the pocket's game with AFTER), the yellow card 95 -> 152 states (AFTER too), the post 1412 -> 1572
+configurations, the two parts joined 92312 -> 108384 states, without the red skull 2824 -> 3144 configurations
+(49200 states as before), "AFTER: the hall AFTER..." (new, 54720 configurations) and "AFTER takes doors..." (new,
+133 hangs refused).
+
+**Tests** (`MAP=MAP25 MODE=n tools/smoke.sh`; `src/zscript/half25.zs`; the full build `AJAR_OUT=build/full.pk3
+./build.sh`, ending `built`; with build/ajar-classic.pk3 unless said):
+
+- MODE=1, the way through to the level's end AFTER: the first half as before (66 checks), then 6: the doorway open
+  while the machine runs, the red skull's door in the second mouth opens, through the doorway into the machine hall
+  AFTER, the horde seen from the vestibule's steps (6 of 180 monsters AFTER in sight), back NOW through the doorway,
+  THEN through the machine, D2..D8, the wings' doors and DN shut THEN (by script): each leaf AFTER a shut Doom door,
+  AFTER again, the spine south a door at a time (D9 held, D8..D2, D1 each opened by USE and walked through), the hall
+  AFTER, BLUE leaning there, taken; the breach's ambush (16 of 16 came, none out of its time) and the way back's (24
+  of 24); 7: north a door at a time, D9, the vestibule's steps, the throat (Entryway AFTER: piece 2), the neck, the
+  yellow door, DN by USE, the night room AFTER, the brass frame AFTER clear (cover 216, DN 0), BLUE hung in 177, the
+  gone words never said; into the mouth: levelExited. 124 checks, 0 failed (79 before: the old 6 and 7 were 13,
+  now 58). The same with `CLASSIC=build/none.pk3` (the stand-in AFTER): 124, 0 failed, levelExited.
+- MODE=15, the law AFTER: 42 checks, 0 failed (D2..D8 and the eight wings' doors shut THEN: each a Doom door AFTER,
+  no monster use; open THEN: open AFTER; D9 open, D1 a door, opens by USE and shuts itself; the cover down with DN
+  open, up with DN shut, down again; the doorway shut, open while the machine runs, shut when the clocked door comes
+  down THEN, open again when it is hung again).
+- MODE=16, what cannot be done: 12 checks, 0 failed (the clocked door refused at 161 AFTER; BLUE refused at the
+  covered brass frame AFTER; USE where 150 and 106 are NOW does nothing AFTER; runs at the breach straight and slant
+  both ways stop at y -7488, z 0; runs at the four heaps stop at their feet; a demon chasing the player NOW from the
+  second mouth to the machine, the player gone THEN through it: nothing THEN, the demon kept 162 off the mouth).
+- MODE=17, the horde: 4 checks, 0 failed (as above: 116 of 132; 13, none beyond H and the source).
+- MODE=18, the return: 4 checks, 0 failed (RED hung in 161 AFTER: through it into H AFTER; GREEN in 164: into the
+  hall AFTER).
+- MODE=19, the views AFTER alone (`EXTRA=-nomonsters`): 23 views, looked at: no missing texture, no hall of mirrors,
+  no sky where a wall should be; dark where meant (the machine hall AFTER at 112, the doorway's far side).
+- MODE=40, one time on the automap with AFTER: 8 checks, 0 failed (AFTER among the times: at the start only NOW's
+  4034 of 4041 lines, at the start's spot AFTER only AFTER's 2312 of 2319, the machine hall AFTER, a fourth shot).
+- Regressions, as before the task: MODE=2 23, MODE=3 20, MODE=4 16, MODE=8 28, MODE=9 51, all 0 failed (the same
+  counts as at 84028ab); MODE=10 75, 0 failed (72 before: lgBlueInTheCloset became lgBlueInTheHallAfter,
+  lgInTheCloset went; lgPostSupplies, lgThroughTheDoorwayAfter, lgBackNowThroughTheDoorway, lgPostNowWalkedInto
+  new; the red door's two checks at the second mouth). MAP=LEAK MODE=1 25, 0 failed; MAP=AFTER MODE=1 20, MODE=2
+  29, MODE=5 17, 0 failed; MAP21 MODE=1 89, 0 failed; MAP34 MODE=1 its 22 views, no warning.
+- mapcheck 0 problems, thingcheck 0, itemcheck 0 (map_opendoor). Every other map's wad (the MAPS of build.py)
+  byte for byte as at 84028ab; MAP25's alone differs.
+
+**Measured** (the start of the task, 84028ab, against the full build; `AJARTEST info loaded`; load times vary with
+the machine's load, other sessions building):
+
+| | before (84028ab) | after |
+|---|---|---|
+| sectors (loaded, with Entryway) | 2172 | 2951 (2931 without the classic package) |
+| lines | 7747 | 10118 |
+| things | 866 | 1428 (1418 alone) |
+| monsters (skill 3, loaded) | 235 | 415 (409 alone) |
+| monsters by skill, NOW and THEN | 146 / 221 / 287 / 287 | the same |
+| monsters by skill, AFTER | none | 109 / 165 / 220 / 220 |
+| load time, MODE=1..10 | 4588..9396 ms | 4950..5686 ms |
+| the leak's biggest flip (MODE=3, 570 sectors, 5173 sides) | 3.155 ms | 1.494 ms |
+
+The flip is the same work (AFTER is not in the leak); the times are noise of a loaded machine.
+
+**Choices made where the design left room**
+- The second mouth's housing stands out of the machine's north face (the frame's recess takes its middle's south
+  half), 96 wide, its passage 64 wide.
+- The porter's lodge is not built AFTER (behind the hall's wall, never reached: as NOW's shut).
+- The post's supplies are NOW (the design: "what the player takes into AFTER"), always there (the source's).
+- The breach's rubble is a shut strip with the sky down on it, 128 over the apron; the heaps are their rooms' floor
+  raised (W3's foot and E3's, E4's cells), the north stair's lower flight a room of its own.
+- MODE=1 shuts D2..D8, the wings' doors and DN THEN by script (the walk THEN to each button is the first half's,
+  played there); the horde seen is "at least 3 monsters AFTER in sight from the vestibule's steps".
+- The views AFTER are in the tour after the machine hall's (`AfterViews`), shot by `tools/smoke_MAP25_5f.cfg`; the
+  last line of `_5e.cfg` (the theatre task's file) still quits: until it runs `exec /work/tools/smoke_MAP25_5f.cfg`
+  the look board does not shoot them. MODE=19 shoots them alone.
+
+**Not done, not verified**
+- Not played by hand: the fight AFTER is laid and paid by the budget, never fought (the tests still every monster
+  every second, as MODE=1 does NOW; only MODE=17 wakes them). Skills 1, 2 and 4 not run in a smoke (the counts are
+  the build's).
+- MODE=1 shuts the doors THEN for AFTER by script (`Door(tid, 0)`), not by the walk to their buttons; a monster
+  following the player through the standing doorway or a door AFTER is not tested (unreliable, as the brief says).
+- The tour (MODE=5, -nomonsters) was run on the full build: its 236 views as before (the second mouth's door shut,
+  225, open, 226: the doorway shut, a dark blank face; the post NOW with the supplies, 234) were looked at where
+  changed; it stops at the first AFTER view, because `_5e.cfg` quits there (see above). The 23 views AFTER were looked
+  at from MODE=19.
+- The look board's `tools/board25_shots.sh` comment still counts 236 views.
+
+**After main was merged in** (2026-12-03, Claude on Fable; main at 990e4d9: the theatre's cut rooms, "A built way
+out comes down again", the keys on the automap by time, MAP21's pipe). What the section says above of the branch
+alone is changed by this:
+- `half25.zs` no longer defines `RUNKEY`: it is `OpenDoorTest`'s own since the theatre's rooms (the two met only
+  here: the scripts did not load, 2 errors, until it went).
+- `tools/smoke_MAP25_5e.cfg` now ends by running `smoke_MAP25_5f.cfg`: the tour (MODE=5, `-nomonsters`,
+  `TIMEOUT=800`) goes on through AFTER, "tour over: 276 views" (253 and AFTER's 23), 552 shots; the comment in
+  `tools/board25_shots.sh` says 276. The 23 views AFTER were looked at again from the tour (Claude on Fable): Doom's
+  textures, the sky over C to F, the heaps, the breach, BLUE leaning in the hall, the post NOW with its supplies;
+  nothing missing. AFTER is dark (the wings most): to be judged in play.
+- "A built way out comes down again" is in: MODE=1 ends by walking into the mouth after BLUE is hung in 177, as the
+  rule has it; nothing here relies on the hung door staying.
+- The full build on the merged branch ends `built` (the model's lines as above); on it, 0 failed in each: MODE=1
+  124 and levelExited, the same with `CLASSIC=build/none.pk3`; MODE=10 75 and levelExited; MODE=2 23, 3 20, 4 16,
+  8 28; MODE=9 89 (the theatre's rooms: 51 was the branch's alone); MODE=15 42, 16 12, 17 4, 18 4; MODE=40 16 (the
+  keys by time and AFTER together: 12 on main, 8 on the branch alone); MAP=LEAK MODE=1 25; MAP=AFTER MODE=1 20,
+  MODE=2 29; MAP=THEN MODE=9 14; MAP21 MODE=1 92 and levelExited (main's, with the pipe); MAP24 MODE=1 57 and
+  levelExited.
+
+MAP25: nothing owed by this half.

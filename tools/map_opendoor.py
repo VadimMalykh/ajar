@@ -52,15 +52,18 @@ THEN it shuts itself a few seconds after it is opened, so it is never left open;
 build(classic) makes the map; `m` is the one ajar.pk3 has (classic False: the stand-in for Entryway).
 """
 import os
+from contextlib import contextmanager, nullcontext
 import ajarmap
 import ajarthen
 import puzzle25 as P
 from ajarmap import RED, BLUE, GREEN, far_id
-from ajarthen import (Times, NOW, THEN, Part, LB, CO, LA, AR, FL, FC, FA, FR, KL, KC, KA, heights, leak, DOOMS,
+from ajarthen import (Times, NOW, THEN, AFTER, Part, LB, CO, LA, AR, FL, FC, FA, FR, KL, KC, KA, heights, leak, DOOMS,
                       THEN_ID, HELD_CABLES, ADOPTED)
 from udmf import Map
 
 OFF = (6144, 0)                     # THEN is NOW shifted by this (Times: a point east of x 2976 is THEN)
+AFTER_X = -3168                     # AFTER is NOW less OFF (Times(after=True)): a point west of x -3168 is AFTER
+                                    # (PLAN.md, "MAP25: the second half in after"; tools/map_opendoor_after.py)
 CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a fire door open (4 under it)
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
@@ -216,7 +219,9 @@ def stair_wall(look, h):
 
 NIGHT = (192, 2016)                 # the night room's south-west corner (ajarmap.way_home: 320 by 256)
 BRASS_TAG = 499                     # (the night room's region tag: the stone over the brass frame)
+BRASS_AFTER = P.BRASS + 60          # the brass frame AFTER (177: NOW's 117 + 3 x THEN_ID, clear of 190 and of 117)
 HELD_TID = 89                       # D9's AjarLeakHeld
+FRAMES_AFTER = (101, 102, 104)      # the frames built AFTER as well (161, 162, 164): the hall's two and D's
 LEAF_TAG = 300                      # + the fire door's number in P.FIRE's order: its leaf THEN
 REGION_TAG = 400                    # + a region's number: its sectors that stand differently taken
 
@@ -395,7 +400,7 @@ class Level:
         self.m = m = Map()
         import gfx_institute
         m.align |= gfx_institute.ALIGNED
-        self.t = Times(m, off=OFF, at=(-96, -4272), old=True)
+        self.t = Times(m, off=OFF, at=(-96, -4272), old=True, after=True)
         self.looks = {r: self.t.look(d) for r, d in DOOMLOOK.items()}
         self.notes = {}                                  # region -> the notices on its walls NOW (and their parts)
         self.stair_steps, self.stair_rooms = set(), set()   # Level.stair_faces: the walls it lays; the stairs' pieces
@@ -404,6 +409,21 @@ class Level:
         self.buttons = []                                # release buttons: (door, face, p, q)
 
     # --- helpers ----------------------------------------------------------------------------------------------------
+    @contextmanager
+    def no_after(self):
+        """What is built inside is built NOW and THEN alone (the parts AFTER has not: the floor above, the stairs, the
+        duct, the lodge, the theatre; PLAN.md "MAP25: the second half in after, the version as decided"): Times
+        without its copy AFTER meanwhile, so that t.room and the rest, t.frame, t.far and fire_door (its third leaf)
+        leave AFTER out."""
+        t = self.t
+        keep = (t.after, t.copies, t.by)
+        t.after, t.copies = None, (t.now, t.then)
+        t.by = {c.when: c for c in t.copies}
+        try:
+            yield
+        finally:
+            t.after, t.copies, t.by = keep
+
     def leakraw(self, region, light=None, **k):
         return leak(region, self.looks.get(region, ""), LIGHT["doom"] if light is None else light, **k)
 
@@ -430,12 +450,14 @@ class Level:
         first = len(self.m.sectors)
         build()
         for s, poly in zip(self.m.sectors[first:], self.m.polys[first:]):
-            if all(p[0] < 2976 for p in poly):
+            if all(AFTER_X < p[0] < 2976 for p in poly):
                 s["raw"]["user_leak"] = region
 
     def frame(self, n, a, b, out, floor=0):
+        """Frame n at both times; AFTER too for the hall's two and D's (FRAMES_AFTER: 161, 162, 164)."""
         self.mouths = getattr(self, "mouths", []) + [((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)]     # (ambush_spots)
-        self.tagged(P.FRAMES[n], lambda: self.t.frame(a, b, out, n, floor=floor))
+        only = None if n in FRAMES_AFTER else (NOW, THEN)
+        self.tagged(P.FRAMES[n], lambda: self.t.frame(a, b, out, n, floor=floor, only=only))
 
     def far(self, colour, a, b, out, floor=0):
         self.tagged(P.FAR[colour], lambda: self.t.far(a, b, out, colour, floor=floor))
@@ -574,6 +596,16 @@ class Level:
             t.now.line(p(q, 32), p(q, 48), mid="AJTRIM", dontpegbottom=True)
         return al
 
+    def open_door_after(self, a, b, out, region, lock):
+        """AFTER, where doom_door() is NOW: its alcove and leaf one open doorway 48 deep (the door gone, no lock: PLAN.md,
+        "MAP25: the second half in after, the version as decided"), Doom's track either side."""
+        def p(q, d):
+            return (q[0] + out[0] * d, q[1] + out[1] * d)
+        A = self.t.after
+        A.sector([a, b, p(b, 48), p(a, 48)], floor=0, ceil=72, wall="DOORTRAK", ftex="FLAT20", ctex="FLAT20")
+        for q in (a, b):
+            A.line(q, p(q, 48), mid=LOCKTRIM[lock], dontpegbottom=True)
+
     def duct(self):
         """The service duct (P.DUCT), from E3 (HS) north to E4 (HN), 128 down in the middle, at both times in MAP11's
         pump room (STYLE["duct"]: AJIPU, 192 high; THEN concrete with a painted pipe band, NOW whitewashed brick over
@@ -684,7 +716,8 @@ class Level:
         # a Doom door (no lock): the secret, for a lodge given away with GREEN (hung THEN in 118, the hall taken)
         t.room((-560, -7120, -544, -6992), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
                only=THEN)
-        self.area(LODGE_BOX, P.LODGE, "wing", ceil=160, step=192)
+        with self.no_after():                                                     # (AFTER: shut behind its wall)
+            self.area(LODGE_BOX, P.LODGE, "wing", ceil=160, step=192)
         self.frame(118, (LODGE_BOX[2], -7088), (LODGE_BOX[2], -7024), (1, 0))
         self.doom_door((-384, LODGE_BOX[3]), (-320, LODGE_BOX[3]), (0, 1), P.LODGE, 0)
         self.area((-416, -6816, -288, -6688), P.LODGE, "wing", ceil=96, step=128, only=NOW, lamps=False,
@@ -698,8 +731,9 @@ class Level:
         for r, rooms in OFFICES.items():
             floor = UP if r in (P.U1, P.U2, P.U3, P.U4) else 0
             for box, (a, b), out in rooms:
-                self.area(box, r, "wing", floor=floor, ceil=floor + (128 if floor else CEIL), step=128)
-                self.room_door(r, a, b, out, floor=floor, ceil=96 if floor else 128)
+                with self.no_after() if floor else nullcontext():     # (the floor above: not AFTER)
+                    self.area(box, r, "wing", floor=floor, ceil=floor + (128 if floor else CEIL), step=128)
+                    self.room_door(r, a, b, out, floor=floor, ceil=96 if floor else 128)
         self.frame(103, *FRAME103)
         self.frame(104, (720, -4336), (784, -4336), (0, -1))
         self.frame(105, (1264, -2448), (1264, -2384), (1, 0))
@@ -725,18 +759,24 @@ class Level:
         # E1, the specimen room: no fire door; THEN an ordinary doorway from A, NOW the wall
         self.area(E1_BOX, P.E1, "wing", step=160)
         t.room((-1136, -6080, -1120, -5952), floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
-               only=THEN)
+               only=(THEN, AFTER))                                              # (AFTER: open, as THEN's)
         self.frame(115, (E1_BOX[2], -6048), (E1_BOX[2], -5984), (1, 0))
         self.frame(116, (-768, E1_BOX[1]), (-704, E1_BOX[1]), (0, -1))
         # E2's strongroom: a Doom door (the blue card) in its south wall
         self.doom_door((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
-        self.area(STRONG_BOX, P.E2, "store", step=128, only=NOW, ceil=128)
+        self.area(STRONG_BOX, P.E2, "store", step=128, only=(NOW, AFTER), ceil=128)
+        self.open_door_after((-624, E2_BOX[1]), (-560, E2_BOX[1]), (0, -1), P.E2, 130)
         # the stores' closet: a Doom door (the red skull) in their north wall; Doom's supplies in it and the machine's
         # first key (things())
         self.doom_door((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
-        self.area(ST_CLOSET, P.ST, "store", step=128, only=NOW, ceil=128)
+        self.area(ST_CLOSET, P.ST, "store", step=128, only=(NOW, AFTER), ceil=128)
+        self.open_door_after((620, ST_BOX[3]), (684, ST_BOX[3]), (0, 1), P.ST, 129)
         # W3's stair, up the strip west of the stair hall: whole while W3 is not taken; taken, a pit of nukage 16
         # deep (its steps are the region's tag); its landing, DU1 into the gallery
+        # (AFTER none of it: W3's stair and the north stair are gone, the gallery with them; the foot of W3's and the
+        # north stair's lower flight a heap of rubble AFTER: tools/map_opendoor_after.py)
+        after_off = self.no_after()
+        after_off.__enter__()
         self.stair_rooms |= set(self.area((x0, W3_FOOT, x1, W3_FOOT + 64), P.W3, "wing", step=128, lamps=False))
         for i in range(16):                                                                     # (the stair's foot)
             y = W3_FOOT + 64 + 32 * i
@@ -780,6 +820,7 @@ class Level:
         assert x1 + 256 == NS_BOXES[1][0]
         # the duct: from E3 (HS) north to E4 (HN), 128 down in the middle (Level.duct, from DUCT)
         self.duct()
+        after_off.__exit__(None, None, None)
         # the court and its windows; the light wells east of A and B and theirs; the yards outside and theirs
         self.court()
         self.wells()
@@ -797,6 +838,8 @@ class Level:
             m.sector([(-192, 704), (-192, 1664), (448, 1664), (448, 704)], floor=LEDGE, ceil=LEDGE + 200,
                      light=176, wall="STONE2", ftex="FLOOR0_1", ctex="CEIL3_3", raw=leak(P.SRC))
             m.line((NECK[0], NECK[1]), (NECK[2], NECK[1]), upper="STONE2", dontpegtop=True)
+            t.after.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, wall="STONE2", ftex="FLOOR0_1",
+                         ctex="CEIL3_3")                                       # (AFTER as NOW: the stand-in)
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
@@ -804,7 +847,7 @@ class Level:
         # its ceiling on its floor, so that the passage is one pocket with the machine hall and the night room (PLAN.md,
         # "MAP25: BLUE and the way out behind the machine"), and src/zscript/ledger25.zs raises it while the machine
         # runs (PLAN.md, "MAP25: the neck to Entryway is open while the machine runs (2026-12-02)"; puzzle25.NECK)
-        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=(THEN, AFTER))
         self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE, step=128, lamps=False, only=NOW,
                   now=dict(id=NECK_TAG))
         t.now.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), dontpegtop=True)      # (shut: the passage's wall goes on)
@@ -1007,6 +1050,15 @@ class Level:
             t.now.line(p, q, mid="DOORTRAK", dontpegbottom=True)
         t.then.room((a[0], a[1], b[0], b[1] + 16), floor=LEDGE, ceil=LEDGE + 128, wall="AJTRIM", ftex="AJTRIMF",
                     ctex="AJTRIMF", light=LIGHT["then"])
+        # AFTER the same Doom door as NOW, the yellow card's lock (no region: it works whatever is taken)
+        A = t.after
+        leaf = A.sector([a, c, d, b], floor=LEDGE, ceil=LEDGE, wall="DOORYEL", ftex="FLAT20", ctex="FLAT20", light=144)
+        A.line(a, b, special=13, args=(0, 24, 150, 131), playeruse=True, repeatspecial=True, exact=True, back=leaf,
+               upper="DOORYEL")
+        A.line(c, d, special=12, args=(0, 24, 150), playeruse=True, repeatspecial=True, exact=True, back=leaf,
+               upper="DOORYEL")
+        for p, q in ((a, c), (b, d)):
+            A.line(p, q, mid="DOORTRAK", dontpegbottom=True)
 
     def night_room(self):
         """NOW ajarmap.way_home's room (BLUE's far side, the brass frame 117, BLUE's alone), in region NIGHT; the 64
@@ -1027,6 +1079,17 @@ class Level:
         t.used(far_id(BLUE) + THEN_ID, "BLUE's far side THEN")
         ajarmap.recess(m, (X, Y + 96), (X, Y + 160), (-1, 0), LEDGE, far_id(BLUE) + THEN_ID, far_id(BLUE),
                        far_colour=BLUE)
+        # AFTER the room again, way_home's: BLUE's far side AFTER (262) and a brass frame of its own (BRASS_AFTER, BLUE's
+        # alone), the 64 before it covered while DN is open THEN (DN's tag: a cause's sector AFTER stands at its
+        # setting at once, then.zs), as NOW's is while the room is taken; hung there BLUE ends the level as in NOW's
+        X, Y = t.after.P((x, y))
+        far = t.after.far_line(BLUE)
+        t.used(far, "BLUE's far side AFTER")
+        t.used(BRASS_AFTER, "the brass frame AFTER")
+        dn = LEAF_TAG + list(P.FIRE).index("DN")
+        ajarmap.way_home(m, X, Y, BLUE, only=True, floor=LEDGE, frame=BRASS_AFTER, far=far,
+                         cover=dict(id=dn, raw=heights(ceils=(LEDGE + 160, LEDGE), hold=True)))
+        self.night_after = (X, Y)
 
     def notice_looks(self):
         """A region taken: its notices are Doom's wall too (they are walls of its sectors: the look names them)."""
@@ -1224,11 +1287,12 @@ class Level:
                 ratio = r["dmg"] / max(r["hp"], 1)
                 assert ratio >= 1.6, (P.REGIONS[region], level, r)
                 worst[level] = min(worst.get(level, 99), ratio)
-        totals = {lv: budget.reckon(m.things, skills, lv) for lv in (1, 2, 3, 4)}
+        now = [i for i, th in enumerate(m.things) if th["x"] > AFTER_X]      # (AFTER's: map_opendoor_after.fight)
+        totals = {lv: budget.reckon([m.things[i] for i in now], [skills[i] for i in now], lv) for lv in (1, 2, 3, 4)}
         self.monsters = {lv: sum(r["monsters"].values()) for lv, r in totals.items()}
         out.append("    MAP25 budget by region (" + str(len(TENANTS)) + " regions with tenants): the least ammunition "
                    "to hit points, " + ", ".join(f"skill {lv} x{w:.2f}" for lv, w in worst.items()))
-        out.append("    MAP25 monsters (with the key ambushes): " + ", ".join(f"skill {lv} {n}" for lv, n in self.monsters.items()))
+        out.append("    MAP25 monsters NOW and THEN (with the key ambushes): " + ", ".join(f"skill {lv} {n}" for lv, n in self.monsters.items()))
         return out
 
     def things(self):
@@ -1237,7 +1301,7 @@ class Level:
         t.clocked(*CLOCKED_AT, 90)
         ajarmap.door(m, GREEN, *GREEN_AT, angle=90)
         ajarmap.door(m, RED, *RED_AT, angle=90)                          # in E2's strongroom
-        ajarmap.door(m, BLUE, *BLUE_AT, angle=180)                       # in the machine hall's closet NOW
+        ajarmap.door(m, BLUE, *t.after.P(BLUE_AT), angle=90)              # AFTER, in the hall (the second half)
         t.now.thing(ST_CLOSET[0] + 84, 68, 2013, id=DOOMS)                # the stores' closet: a soul sphere, ...
         t.now.thing(ST_CLOSET[2] - 84, 68, 2019, id=DOOMS)                # ... a blue armour
         # ... and at its back, in the middle, the machine's first key (2026-12-02; ledger25.zs AjarFirstKey; PLAN.md
@@ -1258,7 +1322,9 @@ class Level:
 
 
 START, CLOCKED_AT, GREEN_AT = (-1200, -7248), (-1552, -7348), (-816, -7348)
-RED_AT, BLUE_AT = (-592, -5152), (1872, 1792)     # BLUE: in the machine hall's closet (map_opendoor_machine.CLOSET)
+RED_AT = (-592, -5152)
+BLUE_AT = CLOCKED_AT                # BLUE: AFTER, in the hall where the clocked door leans NOW (since 2026-12-03; until then
+                                    # NOW in the machine hall's closet, MAP21's security post, behind the red skull's door)
 KEYSPOT = {"blue card": (-1804, -6080), "yellow card": (-96, -2100), "red skull": (-704, -5948)}
 FIRST_KEY_AT = (652, 180)           # the machine's first key: the stores' closet's back, in the middle (puzzle25.FIRST_KEY)
 
@@ -1401,13 +1467,18 @@ def build(classic=False):
     """The level (Level: its map .m); classic: no stand-in for Entryway (tools/classic.py sews Entryway in)."""
     lv = Level(classic)
     lv.build()
+    import map_opendoor_after                         # AFTER: the rubble, the breach (the second half: map_opendoor_after.py)
+    map_opendoor_after.build(lv)
     import map_opendoor_theatre                       # THEN: YELLOW's trip to the theatre (the porter's door, MAP03's part)
-    map_opendoor_theatre.build(lv)
+    with lv.no_after():
+        map_opendoor_theatre.build(lv)
     lv.things()
+    map_opendoor_after.things(lv)
     lv.notice_looks()
     lv.tenants()
     import map_opendoor_machine                 # the last fight in the machine hall NOW, after the key ambushes
     fought = map_opendoor_machine.fight(lv)
+    fought += map_opendoor_after.fight(lv)            # AFTER's (the second half), after NOW's: their thinning as it was
     lv.budgeted = lv.budget() + fought
     problems = ajarthen.check_ids(lv.m)
     assert not problems, problems
@@ -1415,6 +1486,7 @@ def build(classic=False):
     if (os.environ.get("AJAR_LOOK25") or "mix").strip() != "0":
         import look25
         look25.dress(lv)
+    lv.budgeted.append(map_opendoor_after.dress(lv))  # (AFTER in Doom's textures: last, after the look NOW)
     return lv
 
 
@@ -1433,8 +1505,8 @@ if getattr(_lv, "LOOKSPEC", None):
     MEASURE.append("    " + _lv.MEASURE_LOOK)
     MEASURE += ["      " + n for n in look25.NOTES]
     MAPINFO = look25.mapinfo(_lv.LOOKSPEC)
-_xs = [x for poly in m.polys for x, y in poly if x < 2976]
-_ys = [y for poly in m.polys for x, y in poly if x < 2976]
+_xs = [x for poly in m.polys for x, y in poly if AFTER_X < x < 2976]
+_ys = [y for poly in m.polys for x, y in poly if AFTER_X < x < 2976]
 MEASURE.append(f"    MAP25: {len(m.sectors)} sectors, {len(m.things)} things; NOW {max(_xs) - min(_xs)} x {max(_ys) - min(_ys)}"
                f" (without Entryway), {len(P.REGIONS)} regions of 30")
 

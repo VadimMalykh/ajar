@@ -143,8 +143,10 @@ class AjarMapCount play
 // player put at the same spot at each other time, and back; then the automap shots (tools/smoke_MAPnn_40.cfg opens
 // the map at about tic 112 with the player at the middle of the level's box, zoomed out as far as it goes, the
 // map not following the player, and shoots at about 165 + 70 n):
-// the start, then the same spot at each other time; on MAP25 also the theatre and the machine hall. At each of these
-// (2026-12-03, then.zs KeysByTime) also: no lying key at a time not shown has the pick-up flag (the keys counted by time).
+// the start, then the same spot at each other time; on MAP25 also the theatre and the machine hall. A level with a time
+// AFTER (args[4] 1: MAP25 since its second half, 2026-12-03) has it among its times here, after the others (one more
+// shot: tools/smoke_MAP25_40.cfg); every other level is as before. At each of these (2026-12-03, then.zs KeysByTime)
+// also: no lying key at a time not shown has the pick-up flag (the keys counted by time).
 class AjarThenMapCheck : EventHandler
 {
 	const MODE = 40;
@@ -181,9 +183,10 @@ class AjarThenMapCheck : EventHandler
 
 	// MAP25's places besides the copies (tools/map_opendoor*.py): the theatre (MAP03 moved east by 10240), the
 	// machine hall at its two times
-	static const double placeX[] = { 10040, 1152, 7296 };
-	static const double placeY[] = { 1352, 1728, 1728 };
-	static const string placeName[] = { "the theatre's foyer", "the machine hall NOW", "the machine hall THEN" };
+	static const double placeX[] = { 10040, 1152, 7296, -4992 };
+	static const double placeY[] = { 1352, 1728, 1728, 1728 };
+	static const string placeName[] = { "the theatre's foyer", "the machine hall NOW", "the machine hall THEN", "the machine hall AFTER" };
+	Array<int> ts;                 // the level's times: NOW, THEN (BEFORE), and AFTER if it has it
 
 	override void WorldTick()
 	{
@@ -193,8 +196,14 @@ class AjarThenMapCheck : EventHandler
 		if (!mo || !th || !th.ready) return;
 		tic++;
 		let w = th.when;
-		int n = w.Times();
+		if (!ts.Size())
+		{
+			for (int t = 0; t < w.Times(); t++) ts.Push(t);
+			if (w.HasAfter()) ts.Push(AjarThen.T_AFTER);
+		}
+		int n = ts.Size();
 		bool m25 = level.mapname ~== "MAP25";
+		int places = w.HasAfter() ? 4 : 3;
 		if (tic == 1)
 		{
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
@@ -203,11 +212,12 @@ class AjarThenMapCheck : EventHandler
 			Vector2 off = w.Off();
 			Info(String.Format("%s: AjarThen at (%.0f,%.0f), shift (%.0f,%.0f), %d times; player at (%.0f,%.0f) %s",
 				level.mapname, w.pos.x, w.pos.y, off.x, off.y, n, mo.pos.x, mo.pos.y, Name(w.TimeOf(mo.pos.xy))));
-			for (int t = 0; t < n; t++) Info(String.Format("%s's lines: %s; hidden by the map: %d lines, %d sectors", Name(t), AjarMapCount.Box(w, t), kept[t], secKept[t]));
+			for (int k = 0; k < n; k++) Info(String.Format("%s's lines: %s; hidden by the map: %d lines, %d sectors", Name(ts[k]), AjarMapCount.Box(w, ts[k]), kept[ts[k]], secKept[ts[k]]));
 			Info(String.Format("lines across times %d, sectors across times %d (left alone)", th.lineCross, th.secCross));
-			if (m25) for (int i = 0; i < 3; i++) Info(String.Format("%s (%.0f,%.0f) is %s", placeName[i], placeX[i], placeY[i], Name(w.TimeOf((placeX[i], placeY[i])))));
+			if (m25) for (int i = 0; i < places; i++) Info(String.Format("%s (%.0f,%.0f) is %s", placeName[i], placeX[i], placeY[i], Name(w.TimeOf((placeX[i], placeY[i])))));
 		}
 		int t0 = w.TimeOf(start.xy);
+		int i0 = ts.Find(t0);
 		if (tic == 3)
 		{
 			Check("startOnlyPlayersTime", AjarMapCount.OnlyTime(w, t0, kept, secKept), Name(t0) .. ": " .. AjarMapCount.Counts(w));
@@ -217,7 +227,7 @@ class AjarThenMapCheck : EventHandler
 		// the same spot at each other time, by script, and back
 		for (int k = 1; k < n; k++)
 		{
-			int u = (t0 + k) % n;
+			int u = ts[(i0 + k) % n];
 			if (tic == 3 + 6 * k) Pose(mo, w.At(start.xy, u), startAngle);
 			if (tic == 6 + 6 * k) Check(String.Format("at%sOnly%s", Name(u), Name(u)), w.TimeOf(mo.pos.xy) == u && AjarMapCount.OnlyTime(w, u, kept, secKept), AjarMapCount.Counts(w));
 			if (tic == 6 + 6 * k) Check(String.Format("at%sKeysOnly%s", Name(u), Name(u)), w.TimeOf(mo.pos.xy) == u && AjarMapCount.KeysOnly(w, u), AjarMapCount.KeyCounts(w));
@@ -227,7 +237,7 @@ class AjarThenMapCheck : EventHandler
 		if (tic == 6 + 6 * n) Check("backKeysOnlyStartsTime", AjarMapCount.KeysOnly(w, t0), AjarMapCount.KeyCounts(w));
 		// MAP25's places: which time each is, and what is drawable standing there
 		if (m25)
-			for (int i = 0; i < 3; i++)
+			for (int i = 0; i < places; i++)
 			{
 				if (tic == 50 + 6 * i) Pose(mo, (placeX[i], placeY[i]), 90);
 				if (tic == 53 + 6 * i) Info(String.Format("standing in %s: %s; %s; %s", placeName[i], Name(w.TimeOf(mo.pos.xy)), AjarMapCount.Counts(w), AjarMapCount.KeyCounts(w)));
@@ -243,7 +253,7 @@ class AjarThenMapCheck : EventHandler
 		for (int k = 0; k < shots; k++)
 		{
 			if (tic != 140 + 70 * k) continue;
-			if (k < n) Pose(mo, w.At(start.xy, k), startAngle);
+			if (k < n) Pose(mo, w.At(start.xy, ts[k]), startAngle);
 			else Pose(mo, (placeX[0], placeY[0]), 90);
 			Info(String.Format("shot %d (at about %d): %s, standing (%.0f,%.0f) %s", k, 165 + 70 * k, k < n ? "the start's spot" : placeName[0], mo.pos.x, mo.pos.y, Name(w.TimeOf(mo.pos.xy))));
 		}

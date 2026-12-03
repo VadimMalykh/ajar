@@ -1,0 +1,497 @@
+// MAP25's second half, AFTER (PLAN.md, "MAP25: the second half in after, the version as decided" and "... (built
+// 2026-12-03)"; tools/map_opendoor_after.py, map_opendoor_machine.py: the second mouth; after.zs: the standing doorway;
+// tools/puzzle25.py: the model). AFTER is NOW - (6144, 0) (AX): the machine hall AFTER x -5504..-4480; its second mouth
+// NOW x 1120..1184, the red skull's Doom door's leaf y 2000..2016, the passage to the standing doorway's mouth at y
+// 1920 (153 NOW, 253 AFTER). The fire doors AFTER: a third leaf each (leak.zs leafAfter), found by their cause's tid.
+//   MODE=1 after the experiment (WayThrough: AfterHalf): steps 6 and 7 AFTER, to the level's end
+//  15 the law AFTER: each fire door of the spine and each wing's, shut and open THEN, as AFTER shows it; D9 open, D1 a
+//     door; the cover over the brass frame AFTER with DN; the doorway shut when the clocked door comes down THEN, open
+//     again when it is hung again
+//  16 what cannot be done AFTER: the clocked door refused at 161, BLUE refused at the covered brass frame AFTER, no frame
+//     in the machine hall or in H AFTER; runs at the breach's rubble and at each heap; nothing of Doom's THEN after a
+//     chase to the machine NOW (the pocket in front of 150)
+//  17 the horde (no stilling): D2..D8 shut THEN, a shot at the vestibule's steps AFTER: only H's and the source's wake;
+//     the doors as the first half leaves them, a shot: how many of the spine's are awake within 10 s (at least 100)
+//  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER
+//  19 the views AFTER alone (tools/smoke_MAP25_19.cfg, EXTRA=-nomonsters as the tour; in the tour, MODE=5, after the machine hall's: AfterViews,
+//     shot by tools/smoke_MAP25_5f.cfg, which _5e.cfg runs at its end)
+
+extend class OpenDoorTest
+{
+	const AX = -6144;                  // AFTER = NOW + (AX, 0)
+	const MOUTH_X = 1152;              // the second mouth's middle (x), NOW
+	const MOUTH_LEAF_Y = 2008;         // its Doom door's leaf (NOW)
+	const MOUTH_FRONT_Y = 2072;        // in front of it, in the hall
+	const MOUTH_IN_Y = 1990;           // in its passage, AFTER (no leaf there)
+	const BRASS_AFTER = 177;           // the brass frame AFTER (map_opendoor.BRASS_AFTER)
+	const COVER_X = 480; const COVER_Y = 2144;      // the cover over the brass frame (NOW; AFTER + AX)
+
+	bool InAfter(Actor mo) { return th.when.TimeOf(mo.pos.xy) == AjarThen.T_AFTER; }
+	string WhereA(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, AjarMapCount.Name(th.when.TimeOf(mo.pos.xy))); }
+	AjarStanding Standing()
+	{
+		let it = ThinkerIterator.Create("AjarStanding");
+		return AjarStanding(it.Next());
+	}
+	// fire door k (AjarLeakHandler.fdCause) is a leaf AFTER (it joins no regions: not a fault)
+	bool FdAfter(int k) { for (int j = 0; j < lk.leaf.Size(); j++) if (lk.leafKind[j] == 0 && lk.leafOf[j] == k) return lk.leafAfter[j]; return false; }
+	// a fire door's leaf AFTER, by its cause's tid
+	Sector AfterLeaf(int tid)
+	{
+		for (int k = 0; k < lk.leaf.Size(); k++)
+			if (lk.leafKind[k] == 0 && lk.leafAfter[k] && lk.fdCause[lk.leafOf[k]] && lk.fdCause[lk.leafOf[k]].tid == tid) return lk.leaf[k];
+		return null;
+	}
+	double AfterLeafHigh(int tid)
+	{
+		Sector s = AfterLeaf(tid);
+		return s ? s.ceilingplane.ZatPoint(s.centerspot) - s.floorplane.ZatPoint(s.centerspot) : -1;
+	}
+	bool AfterLeafUse(int tid)
+	{
+		Sector s = AfterLeaf(tid);
+		if (!s) return false;
+		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].special && (s.lines[i].activation & SPAC_Use)) return true;
+		return false;
+	}
+	bool AfterLeafMonsterUse(int tid)
+	{
+		Sector s = AfterLeaf(tid);
+		if (!s) return false;
+		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].activation & SPAC_MUse) return true;
+		return false;
+	}
+	string AfterLeafState(int tid) { return String.Format("%d: %s, high %.0f, use %d", tid, AfterLeaf(tid) ? "a leaf" : "none", AfterLeafHigh(tid), AfterLeafUse(tid)); }
+	double CoverAfter() { return CZ(COVER_X + AX, COVER_Y); }
+	// the machine run by script (the desk's keys turned, the clocked door from wherever it is into 170)
+	void RunMachine(Actor mo)
+	{
+		let lg = AjarLedger.Get();
+		if (lg && !lg.keysTurned) { lg.TurnKeys(null); lg.RaiseShutter(512); }
+		if (clocked.frame == F(170)) return;
+		if (h.carried && h.carried != clocked) { h.DropDoor(h.carried, mo); h.carried = null; }
+		if (h.carried != clocked) clocked.Used(mo);
+		h.UseFrame(F(170), mo);
+	}
+
+	// the ambushes of BLUE (cause 12), AFTER: found at the first look, the tic each came after BLUE was first in hand
+	Array<AjarAmbush> blueAmb;
+	Array<int> blueAfter, blueCame;
+	Array<bool> blueBreach;
+	int blueTaken;
+	bool blueSeen;
+	void BlueWatch()
+	{
+		OldWordsWatch();
+		if (!blueSeen)
+		{
+			blueSeen = true;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next()))
+				if (a.args[0] == 12 && a.pos.x < -3168)
+				{
+					blueAmb.Push(a); blueAfter.Push(a.args[2]); blueCame.Push(-1);
+					blueBreach.Push(a.pos.y < -7000);
+				}
+			Info(String.Format("BLUE's ambushes AFTER on this skill: %d", blueAmb.Size()));
+		}
+		if (!blueTaken && h.carried == blue) blueTaken = level.maptime;
+		if (!blueTaken) return;
+		for (int k = 0; k < blueAmb.Size(); k++)
+		{
+			if (blueCame[k] >= 0 || blueAmb[k]) continue;
+			blueCame[k] = level.maptime - blueTaken;
+		}
+	}
+	// (breach) the count come of each kind of wave; (late) out of their time: a wave of s seconds comes between s and s + 2.5
+	int BlueCome(int which, out int late)
+	{
+		int n = 0;
+		late = 0;
+		for (int k = 0; k < blueAmb.Size(); k++)
+		{
+			if ((which == 1) != blueBreach[k] || blueCame[k] < 0) continue;
+			n++;
+			if (blueCame[k] < 35 * blueAfter[k] || blueCame[k] > 35 * blueAfter[k] + 90) late++;
+		}
+		return n;
+	}
+	int BlueOf(int which) { int n = 0; for (int k = 0; k < blueAmb.Size(); k++) if ((which == 1) == blueBreach[k]) n++; return n; }
+
+	// the spine AFTER, door by door: (pose x, y, angle, goal x, y) in NOW's coordinates (+ AX), its door's tid; south
+	// from the vestibule to the hall, and north back
+	static const double SOUTHWAY[] = {
+		-96, 380, 270, -96, 200,          // D9, held open
+		-96, -790, 270, -96, -912,        // D8, H to G
+		1060, -912, 0, 1200, -912,        // D7, G to F
+		1200, -2460, 270, 1200, -2590,    // D6, F to E
+		1200, -4150, 270, 1200, -4272,    // D5, E to D
+		-130, -4272, 180, -260, -4272,    // D4, D to C
+		-1080, -4272, 180, -1200, -4272,  // D3, C to B
+		-1200, -5440, 270, -1200, -5570,  // D2, B to A
+		-1200, -6610, 270, -1200, -6760   // D1, A to the hall
+	};
+	static const int SOUTH_TID[] = { 69, 68, 67, 66, 65, 64, 63, 62, 61 };
+	static const double NORTHWAY[] = {
+		-1200, -6730, 90, -1200, -6600,   // D1, the hall to A
+		-1200, -5540, 90, -1200, -5440,   // D2
+		-1200, -4272, 0, -1060, -4272,    // D3
+		-250, -4272, 0, -120, -4272,      // D4
+		1200, -4272, 90, 1200, -4150,     // D5
+		1200, -2590, 90, 1200, -2460,     // D6
+		1200, -912, 180, 1060, -912,      // D7
+		-96, -912, 90, -96, -790,         // D8
+		-96, 200, 90, -96, 380            // D9
+	};
+	static const int NORTH_TID[] = { 61, 62, 63, 64, 65, 66, 67, 68, 69 };
+	// the doors the way shuts THEN before it goes south AFTER (puzzle25.SHUT_FOR_AFTER): D2..D8, the wings', DN
+	static const int SHUT_FOR_AFTER[] = { 62, 63, 64, 65, 66, 67, 68, 71, 72, 73, 74, 75, 76, 77, 78, 88 };
+	// the wings' doors that have a leaf AFTER (FW1, FE2, FW3, FE3, FW4, FE4, FST, FNS)
+	static const int WING_TIDS[] = { 71, 72, 73, 74, 75, 76, 77, 78 };
+
+	// one door of the spine AFTER: posed, USE (not D9's), through to the goal
+	void CrossDoor(Actor mo, string way, int i, bool south)
+	{
+		double px, py, ang, gx, gy;
+		int tid;
+		if (south) { px = SOUTHWAY[i * 5] + AX; py = SOUTHWAY[i * 5 + 1]; ang = SOUTHWAY[i * 5 + 2]; gx = SOUTHWAY[i * 5 + 3] + AX; gy = SOUTHWAY[i * 5 + 4]; tid = SOUTH_TID[i]; }
+		else { px = NORTHWAY[i * 5] + AX; py = NORTHWAY[i * 5 + 1]; ang = NORTHWAY[i * 5 + 2]; gx = NORTHWAY[i * 5 + 3] + AX; gy = NORTHWAY[i * 5 + 4]; tid = NORTH_TID[i]; }
+		if (At()) { Pose(mo, px, py, ang); if (tid != 69) PressUse(mo); }
+		if (End(50)) { Check(String.Format("%s%dOpened", way, tid), AfterLeafHigh(tid) > 60, AfterLeafState(tid)); WalkTo(gx, gy); }
+		// through: at the goal or past it (the walk slides on after it stops), on the door's line of travel
+		Vector2 dir = (cos(ang), sin(ang)), off = mo.pos.xy - (gx, gy);
+		if (End(70)) Check(String.Format("%s%dThrough", way, tid), InAfter(mo) && off dot dir > -24 && abs(off.x * dir.y - off.y * dir.x) < 24, WhereA(mo));
+	}
+
+	// === MODE=1, steps 6 and 7 AFTER (puzzle25.steps), after the experiment: the player in the hall NOW, the machine
+	// running, the red skull in hand ==============================================================================
+	void AfterHalf(Actor mo)
+	{
+		BlueWatch();
+		let st = Standing();
+		// 6. NOW the red skull's Doom door in the machine's second mouth, the passage, the standing doorway into AFTER
+		if (At()) { Check("s6DoorwayOpenWhileRunning", st && st.IsOpen() && clocked.frame == F(170), st ? String.Format("opens %d shuts %d", st.opens, st.shuts) : "no doorway");
+			Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); PressUse(mo); }
+		if (End(50)) { Check("s6RedDoorOpens", CZ(MOUTH_X, MOUTH_LEAF_Y) >= MH_FLOOR + 60 && mo.FindInventory("RedSkull"), String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); Keys(WALKKEY); }
+		if (End(60)) { Keys(); Check("s6ThroughTheDoorwayAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo)); }
+		// the horde seen from the vestibule's steps (by script: the way there is AFTER's on foot, walked on the way back)
+		if (At()) Pose(mo, -96 + AX, 560, 270);
+		if (End(5))
+		{
+			int seen = 0, all = 0;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.x < -3168) { all++; if (mo.CheckSight(a)) seen++; }
+			Check("s6HordeSeen", seen >= 3, String.Format("%d of %d monsters AFTER in sight", seen, all));
+		}
+		// back NOW through the doorway, THEN through the machine: D2..D8, the wings' doors and DN shut (by script)
+		if (At()) { Pose(mo, MOUTH_X + AX, MOUTH_IN_Y, 270); Keys(WALKKEY); }
+		if (End(45)) { Keys(); Check("s6BackNowThroughTheDoorway", !InAfter(mo) && !InThen(mo) && AjarLedger.InHall(mo.pos.xy), WhereA(mo)); MachineThen(mo); }
+		if (End(30)) { Keys(); Check("s6BackThen", InThen(mo), Where(mo)); for (int k = 0; k < SHUT_FOR_AFTER.Size(); k++) Door(SHUT_FOR_AFTER[k], 0); }
+		if (End(150))
+		{
+			bool shut = true, leaves = true;
+			string info = "";
+			for (int k = 0; k < SHUT_FOR_AFTER.Size(); k++)
+			{
+				int tid = SHUT_FOR_AFTER[k];
+				if (Setting(tid) != 0) shut = false;
+				if (AfterLeafHigh(tid) > 0.5 || !AfterLeafUse(tid)) { leaves = false; info = info .. " " .. AfterLeafState(tid); }
+			}
+			Check("s6DoorsShutThen", shut);
+			Check("s6AfterLeavesShutDoomDoors", leaves, info);
+			MachineNow(mo);
+		}
+		if (End(30)) { Keys(); Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); Keys(WALKKEY); }
+		if (End(60)) { Keys(); Check("s6AfterAgain", InAfter(mo), WhereA(mo)); }
+		// the spine southwards, a door at a time, D1, the hall AFTER
+		for (int i = 0; i < SOUTH_TID.Size(); i++) CrossDoor(mo, "s6South", i, true);
+		if (At()) { Check("s6InTheHallAfter", InAfter(mo) && mo.pos.y < -6672, WhereA(mo)); Pose(mo, -1552 + AX, -7300, 270); }
+		if (End(5)) { Check("s6BlueLeansInTheHallAfter", !blue.frame && !h.carried && (blue.pos.xy - (-1552 + AX, -7348)).Length() < 8, String.Format("BLUE at (%.0f, %.0f)", blue.pos.x, blue.pos.y)); blue.Used(mo); }
+		if (At()) Check("s6CarryingBlue", h.carried == blue, Said());
+		// the breach's ambush (0 and 5 s) and the way back's (at the heaps), as they come (the autotest takes them away)
+		if (End(320))
+		{
+			int late1, late2;
+			int b = BlueCome(1, late1), w = BlueCome(0, late2);
+			Check("s6BreachAmbush", BlueOf(1) > 0 && b == BlueOf(1) && !late1, String.Format("%d of %d came, %d out of time", b, BlueOf(1), late1));
+			Check("s6WayBackAmbush", BlueOf(0) > 0 && w == BlueOf(0) && !late2, String.Format("%d of %d came, %d out of time", w, BlueOf(0), late2));
+		}
+		// 7. north on foot, door by door, D9, the vestibule's steps, the throat
+		for (int i = 0; i < NORTH_TID.Size(); i++) CrossDoor(mo, "s7North", i, false);
+		if (At()) WalkTo(-96 + AX, 560);
+		if (End(90)) { Check("s7UpTheVestibule", InAfter(mo) && mo.pos.z >= 55 && h.carried == blue, WhereA(mo)); WalkTo(-96 + AX, 690); }
+		if (End(60)) Check("s7TheThroat", InAfter(mo) && mo.pos.y > 660, WhereA(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy)));
+		// (the source's spot: Entryway again or the stand-in, by script to its north side), the neck, the passage
+		if (At()) { Pose(mo, 352 + AX, 1600, 90); WalkTo(352 + AX, 1800); }
+		if (End(100)) { Check("s7ThroughTheNeck", InAfter(mo) && mo.pos.y > 1760, WhereA(mo)); Pose(mo, 352 + AX, 1820, 90); PressUse(mo); }
+		if (End(50)) WalkTo(352 + AX, 1964);
+		if (End(60)) { Check("s7PastTheYellowDoorAfter", mo.pos.y > 1872 && InAfter(mo), WhereA(mo)); PressUse(mo); }
+		if (End(50)) WalkTo(352 + AX, 2080);
+		if (End(60))
+		{
+			Check("s7InTheNightRoomAfter", InAfter(mo) && mo.pos.y > 2016, WhereA(mo));
+			Check("s7BrassAfterClear", Setting(88) == 0 && CoverAfter() >= 215.5, String.Format("cover %.1f, DN %d", CoverAfter(), Setting(88)));
+			Pose(mo, 470 + AX, 2144, 0);
+			PressUse(mo);
+		}
+		if (End(10))
+		{
+			Check("s7BlueInTheBrassFrameAfter", blue.frame == F(BRASS_AFTER) && clocked.frame == F(170), Said());
+			Check("s7OldWordsNeverSaid", oldWords == 0, String.Format("%d", oldWords));
+			Done();
+			Keys(WALKKEY);                 // into the way out's mouth: the level ends (ajar.zs: levelExited)
+		}
+	}
+
+	// === MODE=15: the law AFTER ======================================================================================
+	void LawAfter(Actor mo)
+	{
+		let st = Standing();
+		if (At())
+		{
+			Check("laStart", AfterLeafHigh(62) > 60 && !AfterLeafUse(62) && AfterLeafHigh(61) < 0.5 && AfterLeafUse(61) && AfterLeafHigh(69) > 60 && !AfterLeafUse(69),
+				AfterLeafState(61) .. "; " .. AfterLeafState(62) .. "; " .. AfterLeafState(69));
+			for (int tid = 62; tid <= 68; tid++) Door(tid, 0);
+			for (int k = 0; k < WING_TIDS.Size(); k++) Door(WING_TIDS[k], 0);
+		}
+		if (End(150))
+		{
+			for (int tid = 62; tid <= 68; tid++) Check(String.Format("laShutThen%dADoomDoorAfter", tid), AfterLeafHigh(tid) < 0.5 && AfterLeafUse(tid) && !AfterLeafMonsterUse(tid), AfterLeafState(tid));
+			for (int k = 0; k < WING_TIDS.Size(); k++) Check(String.Format("laShutThen%dADoomDoorAfter", WING_TIDS[k]), AfterLeafHigh(WING_TIDS[k]) < 0.5 && AfterLeafUse(WING_TIDS[k]) && !AfterLeafMonsterUse(WING_TIDS[k]), AfterLeafState(WING_TIDS[k]));
+			for (int tid = 62; tid <= 68; tid++) Door(tid, 1);
+			for (int k = 0; k < WING_TIDS.Size(); k++) Door(WING_TIDS[k], 1);
+		}
+		if (End(150))
+		{
+			for (int tid = 62; tid <= 68; tid++) Check(String.Format("laOpenThen%dOpenAfter", tid), AfterLeafHigh(tid) > 60 && !AfterLeafUse(tid), AfterLeafState(tid));
+			for (int k = 0; k < WING_TIDS.Size(); k++) Check(String.Format("laOpenThen%dOpenAfter", WING_TIDS[k]), AfterLeafHigh(WING_TIDS[k]) > 60 && !AfterLeafUse(WING_TIDS[k]), AfterLeafState(WING_TIDS[k]));
+			Check("laD9OpenAfter", AfterLeafHigh(69) > 60 && !AfterLeafUse(69), AfterLeafState(69));
+			Check("laD1ADoorAfter", AfterLeafHigh(61) < 0.5 && AfterLeafUse(61), AfterLeafState(61));
+			// D1 by USE AFTER: it opens, and shuts itself
+			Pose(mo, -1200 + AX, -6610, 270);
+			PressUse(mo);
+		}
+		if (End(60)) Check("laD1OpensByUse", AfterLeafHigh(61) > 60, AfterLeafState(61));
+		if (End(250)) Check("laD1ShutsItself", AfterLeafHigh(61) < 0.5, AfterLeafState(61));
+		// the cover over the brass frame AFTER: down while DN is open THEN, up while it is shut
+		if (At()) { Check("laCoverDownDNOpen", Setting(88) == 1 && CoverAfter() <= 56.5, String.Format("cover %.1f", CoverAfter())); Door(88, 0); }
+		if (End(20)) { Check("laCoverUpDNShut", CoverAfter() >= 215.5, String.Format("cover %.1f", CoverAfter())); Door(88, 1); }
+		if (End(20)) Check("laCoverDownAgain", CoverAfter() <= 56.5, String.Format("cover %.1f", CoverAfter()));
+		// the standing doorway: shut while the machine does not run; open while it runs; shut when the clocked door comes
+		// down THEN, open again when it is hung again
+		if (At()) { Check("laDoorwayShut", st && !st.IsOpen(), st ? "" : "no doorway"); Pose(mo, -1200, -7248, 90); RunMachine(mo); }
+		if (End(10)) { Check("laDoorwayOpenWhileRunning", st && st.IsOpen() && clocked.frame == F(170), String.Format("opens %d", st ? st.opens : -1)); h.UseFrame(F(170), mo); }
+		if (End(10)) { Check("laDoorwayShutWhenTheDoorComesDown", st && !st.IsOpen() && h.carried == clocked, String.Format("shuts %d", st ? st.shuts : -1)); h.UseFrame(F(170), mo); }
+		if (End(10)) { Check("laDoorwayOpenAgain", st && st.IsOpen() && clocked.frame == F(170) && st.opens == 2 && st.shuts == 1, String.Format("opens %d shuts %d", st ? st.opens : -1, st ? st.shuts : -1)); Done(); }
+	}
+
+	// === MODE=16: what cannot be done AFTER ==========================================================================
+	void CannotAfter(Actor mo)
+	{
+		// the clocked door refused at the hall's 161 AFTER
+		if (At()) { clocked.Used(mo); Pose(mo, -1552 + AX, -7408, 270); PressUse(mo); }
+		if (End(10)) { Check("caClockedRefusedAfter", h.carried == clocked && !F(161).door, Said()); h.DropDoor(h.carried, mo); h.carried = null; }
+		// BLUE refused at the brass frame AFTER while it is covered (DN open THEN)
+		if (At()) { blue.Used(mo); Pose(mo, 424 + AX, 2144, 0); PressUse(mo); }
+		if (End(10)) Check("caBlueRefusedCoveredAfter", Setting(88) == 1 && h.carried == blue && blue.frame != F(BRASS_AFTER), Said());
+		// no frame in the machine hall AFTER (where 150 is NOW) nor in H (where 106 is NOW): USE does nothing
+		if (At()) { Pose(mo, MX + AX, MY, 90); PressUse(mo); }
+		if (End(10)) { Check("caNoFrameInTheMachineHallAfter", h.carried == blue && !blue.frame, Said()); Pose(mo, -128 + AX, -568, 180); PressUse(mo); }
+		if (End(10)) { Check("caNoFrameInHAfter", h.carried == blue && !blue.frame && !F(166), Said()); h.DropDoor(h.carried, mo); h.carried = null; }
+		// runs at the breach's rubble (south, and slant both ways) and at each heap: never over
+		if (At()) { Pose(mo, -1200 + AX, -7300, 270); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caBreachNotPassed", mo.pos.y > -7504 && mo.pos.z < 8, WhereA(mo)); Pose(mo, -1150 + AX, -7300, 250); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caBreachNotPassedSlantW", mo.pos.y > -7504 && mo.pos.x > -1264 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, -1250 + AX, -7300, 290); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caBreachNotPassedSlantE", mo.pos.y > -7504 && mo.pos.x < -1136 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 200 + AX, -4160, 180); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caW3HeapNotClimbed", mo.pos.x > -32 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 500 + AX, -1056, 180); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caNSHeapNotClimbed", mo.pos.x > 224 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -4120, 0); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caE3HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -1944, 0); Keys(RUNKEY); }
+		if (End(70)) { Keys(); Check("caE4HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); }
+		// nothing of Doom's THEN after a chase to the machine NOW: the machine runs, a demon (as one of AFTER's that came
+		// through the doorway after the player) chases him from the hall NOW to the frame's NOW end; he goes THEN
+		if (At())
+		{
+			RunMachine(mo);
+			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
+			chaseNear = 1e9;
+			spy = Actor.Spawn("Demon", (MOUTH_X, 1900, MH_FLOOR));
+			spy.angle = 270;
+			Pose(mo, MX, MY, 90);
+			mo.player.cheats &= ~CF_NOTARGET;
+		}
+		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); MachineThen(mo); }
+		if (Seg(350))
+		{
+			if (spy && InThen(spy)) chaseThen++;
+			if (spy) chaseNear = min(chaseNear, (spy.pos.xy - (MX, 1728)).Length());
+			if (tt == 349)
+			{
+				int then = 0;
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && InThen(a) && AjarLedger.InHall(a.pos.xy - (OFF, 0))) then++;
+				Check("caNothingThenAfterTheChase", InThen(mo) && !chaseThen && !then && spy && !InThen(spy),
+					String.Format("the demon THEN %d tics, monsters in the hall THEN %d; the demon at (%.0f,%.0f), its nearest to the mouth %.0f", chaseThen, then, spy ? spy.pos.x : 0, spy ? spy.pos.y : 0, chaseNear));
+				mo.player.cheats |= CF_NOTARGET;
+				if (spy) spy.Destroy();
+				Done();
+			}
+		}
+	}
+	int chaseThen;
+	double chaseNear;
+
+	// === MODE=17: the horde ("As found"), no stilling ===================================================================
+	// The spine AFTER: every monster AFTER at the start but the wings'; H's and the source's (H's stretch and offices, the
+	// stand-in or Entryway again): NOW's boxes + AX
+	static const double WINGS_BOX[] = { -2112, -6416, -1280, -5744,  -1040, -5280, -144, -4352,  -32, -4192, 720, -3440,
+		1280, -4720, 2240, -3824,  1280, -3700, 2160, -3184,  1280, -2344, 2240, -1544,  300, -832, 1004, 220,  -32, -1760, 672, -992 };
+	bool InBox(Vector2 p, double x0, double y0, double x1, double y1) { return p.x > x0 + AX && p.x < x1 + AX && p.y > y0 && p.y < y1; }
+	bool InWings(Vector2 p) { for (int k = 0; k < WINGS_BOX.Size(); k += 4) if (InBox(p, WINGS_BOX[k], WINGS_BOX[k + 1], WINGS_BOX[k + 2], WINGS_BOX[k + 3])) return true; return false; }
+	bool InHOrSource(Vector2 p) { return InBox(p, -496, -832, 240, 704) || p.y >= 704 - 0.1 && p.x < -3168; }
+	Array<Actor> spine;
+	int SpineAwake(out int outside)
+	{
+		int n = 0;
+		outside = 0;
+		for (int k = 0; k < spine.Size(); k++)
+		{
+			Actor a = spine[k];
+			if (!a || a.health <= 0 || !a.target) continue;
+			n++;
+			if (!InHOrSource(a.SpawnPoint.xy)) outside++;
+		}
+		return n;
+	}
+	// every monster of the spine back on its spot, asleep (between the two counts)
+	void SpineAsleep()
+	{
+		for (int k = 0; k < spine.Size(); k++)
+		{
+			Actor a = spine[k];
+			if (!a || a.health <= 0) continue;
+			a.SetOrigin(a.SpawnPoint, false);
+			a.angle = a.SpawnAngle;
+			a.vel = (0, 0, 0);
+			a.target = null; a.lastheard = null; a.lastenemy = null; a.goal = null;
+			a.SetState(a.SpawnState);
+			a.ClearInterpolation();
+		}
+	}
+	// the player NOTARGET until the shot: a shot (SoundAlert) at the vestibule's steps, the player seen from then on
+	void Shot(Actor mo) { mo.player.cheats &= ~CF_NOTARGET; mo.SoundAlert(mo); }
+	void Horde(Actor mo)
+	{
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.x < -3168 && !InWings(a.pos.xy)) { a.Activate(null); a.bSolid = true; spine.Push(a); }
+			Info(String.Format("the horde: %d of the spine's monsters AFTER (the hall's and the source's with them)", spine.Size()));
+			// the doors as the first half's solution leaves them: D2..D8 open, FW3 and DU1 shut THEN
+			Door(73, 0); Door(81, 0);
+			Pose(mo, -96 + AX, 560, 270);
+		}
+		if (End(150)) { int o; Check("hoAsleepBeforeTheShot", SpineAwake(o) == 0, String.Format("%d awake", SpineAwake(o))); Shot(mo); }
+		if (End(350))
+		{
+			int outside, n = SpineAwake(outside);
+			Check("hoAsFoundHundredAwake", n >= 100, String.Format("the doors as found: %d of the spine's %d awake within 10 s of the shot, %d of them beyond H and the source", n, spine.Size(), outside));
+			mo.player.cheats |= CF_NOTARGET;
+			SpineAsleep();
+			for (int tid = 62; tid <= 68; tid++) Door(tid, 0);
+		}
+		if (End(150)) { int o; Check("hoAsleepAgain", SpineAwake(o) == 0, String.Format("%d awake", SpineAwake(o))); Pose(mo, -96 + AX, 560, 270); Shot(mo); }
+		if (End(350))
+		{
+			int outside, n = SpineAwake(outside);
+			Check("hoShutOnlyHAndTheSource", n > 0 && outside == 0, String.Format("D2..D8 shut THEN: %d awake within 10 s of the shot, %d of them beyond H and the source", n, outside));
+			mo.player.cheats |= CF_NOTARGET;
+			Done();
+		}
+	}
+	int hordeBefore;
+
+	// === MODE=18: the return by RED hung AFTER in 161 (onto H), GREEN in 164 (onto the hall) =========================
+	void ReturnAfter(Actor mo)
+	{
+		if (At()) { red.Used(mo); Pose(mo, -1552 + AX, -7408, 270); PressUse(mo); }
+		if (End(10)) { Check("reRedHungIn161", red.frame == F(161), Said()); Keys(WALKKEY); }
+		if (End(35)) { Keys(); Check("reThroughRedToHAfter", InAfter(mo) && InBox(mo.pos.xy, -160, -832, -32, 320), WhereA(mo)); green.Used(mo); Pose(mo, 752 + AX, -4300, 270); PressUse(mo); }
+		if (End(10)) { Check("reGreenHungIn164", green.frame == F(164), Said()); Keys(WALKKEY); }
+		if (End(35)) { Keys(); Check("reThroughGreenToTheHallAfter", InAfter(mo) && InBox(mo.pos.xy, -1840, -7440, -560, -6672), WhereA(mo)); Done(); }
+	}
+
+	// === the views AFTER (in the tour after the machine hall's: MachineViews; MODE=19 alone) =========================
+	// (x, y, angle, pitch, what): NOW's x but the first two (the second mouth NOW); AFTER + AX
+	static const double AVIEWS[] = {
+		1152, 2140, 270, 0, 1,            // the machine's second mouth NOW, the red skull's door open (AOPEN), the machine
+		                                  // running: the passage, the doorway open, AFTER beyond
+		1152, 1960, 90, 0, 2,             // AFTER: out of the doorway, the machine hall AFTER, dead
+		1152, 2140, 270, 0, 2,            // the second mouth AFTER, no door
+		700, 1460, 35, 0, 2,              // the machine hall AFTER from inside
+		1730, 1940, 315, 4, 2,            // the post AFTER, ruined, open
+		1730, 1940, 315, 4, 3,            // the post NOW: the supplies for AFTER
+		-96, 560, 270, -10, 2,            // the vestibule's steps AFTER: D9, H
+		-96, -300, 270, 0, 2,             // H AFTER
+		500, -912, 0, 0, 2,               // G AFTER
+		1200, -1700, 270, -25, 2,         // F under the sky
+		1200, -3400, 270, -25, 2,         // E under the sky
+		600, -4272, 180, -25, 2,          // D under the sky
+		-700, -4272, 180, -25, 2,         // C under the sky
+		-1200, -5000, 270, 0, 2,          // B
+		-1200, -6760, 270, 0, 2,          // the hall AFTER from D1: BLUE leaning, the breach
+		-1200, -7250, 270, 10, 2,         // the breach: the apron under the sky, the rubble
+		200, -4000, 180, 10, 2,           // W3's heap (its stair fallen)
+		500, -1056, 180, 10, 2,           // the north stair's heap
+		1700, -4120, 0, 10, 2,            // E3's heap over the duct's hatch
+		1700, -1944, 0, 10, 2,            // E4's heap
+		300, 2144, 0, 0, 2,               // the night room AFTER: the brass frame covered (DN open THEN)
+		128, 900, 90, 0, 2,               // the source's spot AFTER (Entryway again, or the stand-in)
+		1200, -4060, 270, 0, 4            // D5 AFTER shut THEN (ASHUT): a Doom door
+	};
+	const AOPEN = 0; const ASHUT = 22;
+	static const string AWHAT[] = { "NOW, shut", "NOW, open", "AFTER", "NOW", "AFTER, D5 shut THEN" };
+	void AfterViews(Actor mo, int j, int before)
+	{
+		int n = AVIEWS.Size() / 5;
+		if (j >= n)
+		{
+			if (j == n) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", before + n);
+			return;
+		}
+		if (j == 0)
+		{
+			RunMachine(mo);
+			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
+			TourState(0, 0);
+		}
+		if (j == AOPEN)
+		{
+			Sector sec = level.PointInSector((MOUTH_X, MOUTH_LEAF_Y));
+			sec.MoveCeiling(256, sec.ceilingplane.PointToDist(sec.centerspot, MH_FLOOR + 128), -1, 1, false);
+		}
+		if (j == ASHUT) { Door(65, 0); th.Snap(Cause(65)); Settle(); }
+		Console.MidPrint(smallfont, "");
+		int what = int(AVIEWS[j * 5 + 4]);
+		double x = AVIEWS[j * 5] + (what == 2 || what == 4 ? AX : 0), y = AVIEWS[j * 5 + 1];
+		if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
+		tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
+		tourCam.angle = AVIEWS[j * 5 + 2];
+		tourCam.pitch = AVIEWS[j * 5 + 3];
+		tourCam.ClearInterpolation();
+		mo.player.camera = tourCam;
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=after %d %s (%d,%d) %d", before + j, j, AWHAT[what], int(x), int(y), int(AVIEWS[j * 5 + 2]));
+	}
+	void AfterViewsAlone(Actor mo)
+	{
+		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 3) RunMachine(mo);              // (its words before the first view: cleared at tic 18)
+		if (tic == 18) Console.MidPrint(smallfont, "");
+		if (tic < 20 || (tic - 20) % 70) return;
+		AfterViews(mo, (tic - 20) / 70, 0);
+		if ((tic - 20) / 70 == AVIEWS.Size() / 5) Done();
+	}
+}

@@ -789,6 +789,7 @@ class AjarLeakHandler : EventHandler
 	Array<int> btnOpen, btnShut;
 	Array<Actor> btnEmit;
 	int nowOpens, nowCloses, nowThuds, thenOpens, thenCloses, thenThuds, clicks;      // (the tests)
+	int afterSounds;               // (the tests) a leaf AFTER's sounds (fsWhen 2), apart from NOW's (2026-12-03)
 
 	void FireSetup()
 	{
@@ -797,6 +798,7 @@ class AjarLeakHandler : EventHandler
 			Sector s = level.sectors[i];
 			int when = s.GetUDMFInt('user_fire') ? 0 : s.GetUDMFInt('user_firethen') ? 1 : -1;
 			if (when < 0) continue;
+			if (when == 0 && self.when && self.when.TimeOf(s.centerspot) == AjarThen.T_AFTER) when = 2;
 			double f = s.floorplane.ZAtPoint(s.centerspot);
 			fsSec.Push(s); fsWhen.Push(when); fsDir.Push(0); fsOwned.Push(false);
 			fsZ.Push(s.ceilingplane.ZAtPoint(s.centerspot));
@@ -822,9 +824,10 @@ class AjarLeakHandler : EventHandler
 	void FireSound(int i, int kind)
 	{
 		if (fsEmit[i]) fsEmit[i].A_StartSound(SND[kind], kind == 2 ? CHAN_AUTO : CHAN_BODY, CHANF_DEFAULT, 1.0, ATTN_NORM);
-		if (fsWhen[i] == 0) { if (kind == 0) nowOpens++; else if (kind == 1) nowCloses++; else nowThuds++; }
+		if (fsWhen[i] == 2) afterSounds++;
+		else if (fsWhen[i] == 0) { if (kind == 0) nowOpens++; else if (kind == 1) nowCloses++; else nowThuds++; }
 		else { if (kind == 0) thenOpens++; else if (kind == 1) thenCloses++; else thenThuds++; }
-		if (Testing()) Console.Printf("AJARTEST info fire door sound %s %s at t=%d (%.0f,%.0f)", fsWhen[i] ? "THEN" : "NOW", SND[kind], level.maptime, fsSec[i].centerspot.x, fsSec[i].centerspot.y);
+		if (Testing()) Console.Printf("AJARTEST info fire door sound %s %s at t=%d (%.0f,%.0f)", fsWhen[i] == 2 ? "AFTER" : fsWhen[i] ? "THEN" : "NOW", SND[kind], level.maptime, fsSec[i].centerspot.x, fsSec[i].centerspot.y);
 	}
 
 	void FireSounds()
