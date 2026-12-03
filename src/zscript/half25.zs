@@ -13,7 +13,7 @@
 //  17 the horde (no stilling): D2..D8 shut THEN, a shot at the vestibule's steps AFTER: only H's and the source's wake;
 //     the doors as the first half leaves them, a shot: how many of the spine's are awake within 10 s (at least 100)
 //  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER
-//  19 the views AFTER alone (tools/smoke_MAP25_19.cfg; in the tour, MODE=5, after the machine hall's: AfterViews,
+//  19 the views AFTER alone (tools/smoke_MAP25_19.cfg, EXTRA=-nomonsters as the tour; in the tour, MODE=5, after the machine hall's: AfterViews,
 //     shot by tools/smoke_MAP25_5f.cfg, which _5e.cfg runs at its end)
 
 extend class OpenDoorTest
@@ -489,6 +489,7 @@ extend class OpenDoorTest
 	void AfterViewsAlone(Actor mo)
 	{
 		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 3) RunMachine(mo);              // (its words before the first view: cleared at tic 18)
 		if (tic == 18) Console.MidPrint(smallfont, "");
 		if (tic < 20 || (tic - 20) % 70) return;
 		AfterViews(mo, (tic - 20) / 70, 0);
