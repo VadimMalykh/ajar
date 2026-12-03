@@ -264,7 +264,16 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
   starts and stops (at the count's end, when the hall's fight is on, and back to the level's piece between the
   halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
   fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
-  reads better by ear; the reel keeps its own piece.
+  reads better by ear.
+- **B: the final movie plays theme 46.** Vadim, 2026-12-03, right after the item above: "Ando for final movie
+  (map31) use theme 46". Now the reel plays theme 48, Paradox Engine, Cathedral (`AJM_ENE5`; `time.zs`
+  `REEL_MUSIC`, the check `theReelsMusic` of `MAP=MAP31 MODE=3`; "Music: Twin Guitars for the credits, Cathedral
+  under MAP31's reel"). Read by the session (Claude on Fable), to be said to Vadim: 46 in the numbering that
+  names the reel's piece 48 is Paradox Engine, The Ride (`AJM_ENE3`: 12/8 at 120, 132 s, the one that ends on a
+  major chord), which that table had put aside for part III's bus level or its biggest fight; the older table of
+  pieces has a 46 too (Mysterium Engine, Band, `AJM_EMY5`), not meant unless he says so. To do: `REEL_MUSIC` and
+  the check's name of the piece; the reel is not timed to its music (176 s of Cathedral now, 132 s of The Ride:
+  whether the reel outlasts the piece, and what plays then, is to be heard); the music table's row for 46.
 
 ### MAP32 "Double Shift"
 
