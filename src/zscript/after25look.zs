@@ -96,11 +96,11 @@ extend class OpenDoorTest
 		128, 900, 90, 0, 8,            // 17 the source's spot
 		1152, 1700, 270, 0, 8,         // 18 out of the machine's south frame: the hall (the arrival AFTER)
 		1152, 1428, 90, -8, 8,         // 19 the machine's south face from 300 away
-		-1552, -7300, 270, 0, 0,       // 20 the hall's frame 161, close
+		-1420, -7250, 235, 0, 0,       // 20 the hall's frame 161, close (BLUE leaning before it)
 		-1700, -7056, 180, 0, 0,       // 21 the hall's frame 162, close
 		-130, -368, 0, 0, 0,           // 22 RED's far side 261 in H
 		-1200, -6872, 90, 0, 0,        // 23 D1 from the hall: its leaf, its notice, A's letter plate beyond
-		-1160, -5900, 200, 0, 0,       // 24 FW1's direction plate in A
+		-1150, -6080, 180, 0, 0,       // 24 FW1's mouth in A: its notice and its direction plate
 		-1000, -4940, 45, 0, 0,        // 25 E2, the room
 		1320, -3660, 30, 0, 0,         // 26 W4, the room
 		-2070, -6370, 45, 0, 0,        // 27 W1, the room

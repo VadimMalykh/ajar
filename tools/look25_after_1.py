@@ -11,8 +11,8 @@ weather laid over them, in the IWAD's names only (nothing drawn: gfx_look25_afte
     was, no harm in it);
   * dead trees and stumps under the sky, a big dead tree or two in the court (decor25.zs KINDS, never solid); the
     tech lamps and columns NOW's taken look leaves AFTER are gone, the lamp cells of the ceilings dark;
-  * daylight under the holes (look25_after.SKY_LIGHT), the rooms between dimmer by DIM, the cells beside a hole
-    as they were.
+  * daylight under the holes (look25_after.SKY_LIGHT), the cells beside a hole lighter by SPILL, the rooms between
+    as dim as AFTER is today (DIM).
 
 
 HOW TO WRITE ANOTHER AFTER LOOK (tools/look25_after_2.py, _3.py: no shared file changes)
@@ -74,7 +74,8 @@ WEATHER = {             # region -> the walls under the sky (with the wall besid
 FLOORS = ("RROCK16", "RROCK19", "RROCK19", "GRASS2")     # under the sky, by the noise: earth, grass on earth, grass
 MUD = "MFLR8_2"
 POOL = "FWATER1"        # water pooled beside a hole (no harm: Doom's own water)
-DIM = 24                # the roofed rooms between the holes, darker
+DIM = 0                 # the roofed rooms between the holes: as dim as AFTER is today (24 darker was black)
+SPILL = 24              # the cells beside a hole: daylight spilled in
 GONE = ("TLP2", "ELEC", "COLU", "TLMP")      # the tech lamps and columns: gone
 MIN_SIDE = 48           # a cell thinner than this keeps its ceiling
 
@@ -124,8 +125,7 @@ def dress(A, mine):
                 A.flat(i, ceil=plain[0]["ctex"])
                 s["light"] = plain[0]["light"]
             dark += 1
-        if i not in near:
-            A.light(i, max(80, s["light"] - DIM))
+        A.light(i, s["light"] + SPILL if i in near else max(80, s["light"] - DIM))
     # Doom's tech lamps and columns gone; dead trees and stumps under the sky
     gone = A.remove_decor(GONE)
     trees = 0

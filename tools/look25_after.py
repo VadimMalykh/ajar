@@ -68,9 +68,10 @@ DX = -6144                                  # AFTER = NOW + (DX, 0)
 AFTER_X = -3168
 SKY = "F_SKY1"
 SKIES = {1: "SKY2", 2: "SKY3", 3: "AJ0SKY3"}    # Doom II's town, Doom II's hell (the IWAD's, by name); Ajar's evening
-AIR = {0: None, 1: 0xFFE0C0, 2: 0xFFC8B8, 3: 0xD8E2F0}   # the air with each sky (surfaces only)
+AIR = {0: None, 1: 0xFFD8B0, 2: 0xFFC0B0, 3: 0xD0DCEC}   # the air with each sky (surfaces only)
 SKY_LIGHT = {0: 176, 1: 176, 2: 160, 3: 176}    # the light under the open sky
 HAZE = {0: None, 1: None, 2: None, 3: None}     # (fadecolor, fogdensity) under the open sky: tried, left out (PLAN.md)
+TRIED_HAZE = {1: (0xB8A890, 48), 2: (0x906058, 48), 3: (0x8890A0, 48)}   # AJAR_AFTER25_HAZE=1: the haze tried
 SKY_TAG = 2590                              # AFTER's sky sectors (moreids where they have an id)
 DECOR_T = 20252                             # AjarDecorAfter25 (after25look.zs)
 PIC, AGED, FACE = 0, 1, 2                   # its args[1]: a picture on a wall; a colour door's eighty-year look; a frame's
@@ -749,7 +750,7 @@ def the_sky(A):
     """Light and air under the open sky, the tint everywhere active, and the sky transfer."""
     sky_light = SKY_LIGHT[A.sky]
     air = AIR[A.sky]
-    haze = HAZE[A.sky]
+    haze = TRIED_HAZE.get(A.sky) if os.environ.get("AJAR_AFTER25_HAZE") == "1" else HAZE[A.sky]
     for i in A.active:
         s = A.secs[i]
         look = A.looks.get(A.groups[A.group[i]])
