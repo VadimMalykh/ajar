@@ -7,7 +7,8 @@
 // south wall); RED's far side 201 / 221 (S5's south wall).
 //   1 the law; 2 tenants; 3 items; 4 the fire door NOW; 5 the door left hanging; 6 cause and effect in one view;
 //   7 views (tools/smoke_LEAK_7.cfg shoots at 70 n); 8 the measure (the longest chain flipped, timed); 9 a door shut
-//   THEN keeps Doom out NOW (2026-12-02: monsters in a leaf the leak lowers, and in a region that goes untaken).
+//   THEN keeps Doom out NOW (2026-12-02: monsters in a leaf the leak lowers, and in a region that goes untaken);
+//   10 the red skull by time (2026-12-03, then.zs KeysByTime: the leak's key and the automap's rule agree).
 
 class LeakTest : EventHandler
 {
@@ -230,6 +231,7 @@ class LeakTest : EventHandler
 		else if (mode == 7) Views(mo);
 		else if (mode == 8) Measure(mo);
 		else if (mode == 9) KeptOut(mo);
+		else if (mode == 10) KeysByTime(mo);
 		Drive(mo);
 		if (mode != 7 && tic == cur + 2) Console.Printf("AJARTEST leakDone=1 checks=%d failed=%d", checks, fails);
 	}
@@ -751,5 +753,32 @@ class LeakTest : EventHandler
 			Info(String.Format("measure: the leak's own time on a tic with no change: %.4f ms on average, %.3f ms at most, in %d tics",
 				lk.tickMs / max(lk.ticks, 1), lk.tickMax, lk.ticks));
 		}
+	}
+
+	// === MODE=10: the red skull by time (then.zs KeysByTime, KeyWanted; PLAN.md, "Keys on the automap by time") ======
+	// The skull in R3 is one of the leak's items. NOW it has its flag while R3 is taken; with the player THEN it has
+	// none whatever the leak does (seen while R3 is taken, not seen while not), not even for the tic of a flip; back NOW
+	// it has the flag only if R3 is taken then.
+	Actor skull;
+	bool offAllThen;
+	string SkullState() { return skull ? String.Format("skull special %d invisible %d; R3 taken %d; shown %d, held off %d", skull.bSpecial, skull.bInvisible, Taken(6), th.mapShown, th.keysOff.Size()) : "no skull"; }
+	void KeysByTime(Actor mo)
+	{
+		if (At()) { skull = Item(1248, 300); Check("skullThereNow", !InThen(mo) && There(skull) && Taken(6), SkullState()); Pose(mo, 64, OFF, 0); offAllThen = true; }
+		if (Seg(40))
+		{
+			if (tt > 0 && skull && skull.bSpecial) offAllThen = false;
+			if (tt == 2) { Check("skullOffThen", InThen(mo) && skull && !skull.bSpecial && !skull.bInvisible, SkullState()); Door(6, 0); }
+			if (tt == 12) { Check("leakHidesSkullThen", skull && !skull.bSpecial && skull.bInvisible && !Taken(6), SkullState()); Door(6, 1); }
+			if (tt == 22) { Check("leakShowsSkullThenStillOff", skull && !skull.bSpecial && !skull.bInvisible && Taken(6), SkullState()); Door(6, 0); }
+			if (tt == 32) Pose(mo, 64, 0, 0);
+			if (tt == 39)
+			{
+				Check("skullNeverOnThen", offAllThen, SkullState());
+				Check("untakenSkullStaysOffNow", !InThen(mo) && Gone(skull) && th.mapShown == AjarThen.T_NOW, SkullState());
+				Door(6, 1);
+			}
+		}
+		if (End(10)) Check("skullBackNow", !InThen(mo) && There(skull), SkullState());
 	}
 }
