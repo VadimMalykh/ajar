@@ -34084,3 +34084,96 @@ TIMEOUT=300). The harness has run keys (`map25.zs`: RUNKEY, SIDEKEY, and `Keys`'
 **Not done, not verified.** Not played by hand. The tour (MODE=5) not run (its `_5e.cfg` grown by the 17 views'
 shots, not run). The runs are scripted at the speeds the harness gives (forward 0x3200, strafe 0x2800), not with
 real input. MODE=2, 3, 4, 8 and MAP=LEAK not run (nothing they visit changed but MAP25's wad).
+
+## MAP20: music by the fight (built 2026-12-03)
+
+Task `map20-music-by-fight` (Claude on Opus, a worker of the Fable session). It changes "MAP20: music by place (built
+2026-12-02)", above.
+
+**Vadim** (2026-12-03, playing MAP20): "map20 - active music only plays in this room. When I go outside it switch back
+to slow." (with a shot of the machine hall by the exit door); "it supposed to switch and play while I'm on the active
+battles, let's say started from here -" (with a shot of the boiler house, seen from its south doorway: the feed tank T
+with its float mark 216, the YARD gate); "Only if I don't exit after some time, and start searching for secrets, it can
+switch back to the slow one".
+
+**The rule as built** (`src/zscript/music20.zs`, `HighWaterMusic`). The level has two halves. The first half: the
+baths, the pump house, the cooling hall, their passages, the secret parts on that side (the swimming bath, its
+left-handed copy, the secret night room, the cell), the outfall and the reservoir: everything in no box. The second
+half: the boiler house and everything reached only through it (the yard gate, the lower yard, the lock K, the squeeze
+stair and terrace, the upper yard, the wheel house with L, U and the spillway, the coal dock: gateway, quay, cut,
+notches, alcove, the frames' recesses there). Beyond the sluice as before; the sluice's own sector neither.
+- One latch, `reached`: set on the first tic the living player stands in box 3155 (the machine hall, the exit strip,
+  the night room); never cleared; saved with the handler.
+- The fights' part: beyond the sluice always; the second half only while `reached` is false (once the hall is reached
+  the yards' fights are behind the player, and the yards count as away).
+- Two counts, tics in a row: in the fights' part and out of it; entering one side zeroes the other; in the sluice
+  both hold; a dead player counts nothing and changes nothing.
+- To the fast piece `AJM_EGR1` after 35 tics in (1 s); back to the slow `AJM_EGR5` after 4200 tics out (120 s); no
+  change before the piece playing has played 350 tics (10 s), but the level's first change. No other latch: both
+  ways as often as it happens. The change is a plain `S_ChangeMusic`, the `AJARTEST music=` line as before.
+In play: slow from the load through the baths, the pump house and the cooling hall; fast 1 s after the player first
+stands in the boiler house, held through the yards, the lock, the wheel, the dock, the tunnel, the hall and the night
+room, and on every trip back for a door that is shorter than two minutes. Before the hall is reached, two minutes
+without a break in the first half bring the slow piece until he is back in the second half; after it, two minutes
+without a break anywhere on the works' side of the sluice (yards included) bring the slow piece, and only going
+beyond the sluice again brings the fast one back.
+
+**How the place is known.** MapSpots 3153, 3154, 3155 as before (the sluice 5184..5216 x 1280..1344, the tunnel
+5216..5600 x 1248..1376, the hall with the exit strip and the night room 5600..6336 x 1056..1568). After them, in the
+same row and after every other thing of the level, the second half's: **3156** the boiler house, the yards, K, the
+squeeze stair, the wheel house, L, U and the spillway, 3584..5184 x 0..3264 (`BH[0], BH[1], LY[2], UY[3]`), and
+**3157** the coal dock, 2368..3584 x 1408..1760 (from the cut's west frame recess to the gateway, the alcove's depth).
+The handler reads them from 3156 on until one is missing (at most 8); with none it prints an `AJARTEST info` line and
+leaves the music alone. The stairs into the boiler house (from the cooling hall's walkway, x 3328..3584, and from the
+passage by the cell, y -416..0) lie wholly outside the boxes: they are the first half's; the boiler house's floor is
+in. The build checks (`_music_checks` in `tools/map_highwater.py`; it stops if not): every sector's bounding box whole
+in one second-half box or meeting none; no second-half box meeting 3153..3155; the areas bh, bhw, catwalk, ly, k, uy,
+l, u, quay, cut, alcove each inside a second-half box; cr0, sb, p, ledge, cr1, pc, pcn, ph, cwalk, cwalkw, cwalke,
+cfloor, pass, cella, cellb, lcell in none. The measure's last line: "music by the fight (music20.zs): the second half
+(3584, 0, 5184, 3264), (2368, 1408, 3584, 1760) (MapSpots 3156..3157); each sector whole in one or in none, none in
+3153..3155, its 11 areas in, the first half's 16 out: yes". (A trial with the first box 300 further west failed the
+check as meant, on the cooling hall's walkway and the quay.) MAP20's TEXTMAP differs from main's only by the two
+MapSpots after 3155 (generated from main's and this generator, compared whole); no other map changed.
+
+**The test**: `MAP=MAP20 MODE=20 EXTRA=-nomonsters TIMEOUT=600 tools/smoke.sh <dir>` (`HighWaterMusicTest`; the run
+takes about 6 min, 12234 tics of the test; `tools/smoke_MAP20_20.cfg` saves at 9700 tics, loads 20 after, quits
+2800 after the load). By posing the player; the handler's own state checked. **79 checks, 0 failed** (on the full
+build of the branch).
+- At load: the level's own, no change, both pieces in the package, the five boxes as built (sluice, tunnel, hall,
+  3156, 3157).
+- 41 places read as meant: the old sixteen by their meaning now (the start, the outfall, the reservoir, the secret
+  night room, the left-handed bath P_FIRST; the lower yard and the wheel's lamp P_SECOND; the sluice; the tunnel's
+  west end, the tunnel, the inner gate, the hall, the exit strip, the night room and its two recesses P_BEYOND); the
+  boiler house, its west part, the catwalk, the yard gate, the upper yard, the squeeze stair, K, L, U, the spillway,
+  the dock's gateway, the quay, the cut, the cut's west recess, the alcove P_SECOND; the cooling hall's floor and
+  walkway, both stairs into the boiler house, the pump house, the passage, the plunge hall, the changing room, the
+  swimming bath's poolside, the cell P_FIRST.
+- The cooling hall 400: nothing. The boiler house: not at 34, fast at 35 (the level's first change).
+- Ten places of the second half, 100 each (the lower yard, the upper yard, K, L, U, the catwalk, the boiler house's
+  west part, the quay, the cut, the alcove): still fast, no change, counted in.
+- A hop of 1000 into the cooling hall: nothing; back in the boiler house: the count anew. Health 0 in the cooling hall
+  100 tics: nothing counted, nothing changed.
+- Before the hall is reached: the cooling hall 1000, the secret night room 500, the left-handed bath 500 (each counted
+  away), the sluice 400 (both counts held at 2000 and 0), the cooling hall again: not at 4199, slow at 4200. The boiler
+  house at once: wanted after 35, not before the slow one has played 349, fast at 350.
+- The machine hall: `reached`. The lower yard: counted away from its first tic; not at 4199, slow at 4200; saved and
+  loaded on the way (at 2101 tics away): the fast piece, `reached`, the change count and both counts come back
+  (the count away goes on from 2101). The boiler house 200 and the upper yard 200 after it: slow stays. The tunnel:
+  not at 34, fast at 35.
+- Five changes, as many as the test saw.
+The changes in that run: `music=AJM_EGR1 t=439` (boiler house), `AJM_EGR5 t=7149` (cooling hall), `AJM_EGR1 t=7499`
+(boiler house, after the 10 s), `AJM_EGR5 t=11799` (lower yard, after the hall), `AJM_EGR1 t=12234` (tunnel).
+
+**MODE=1** (the level's solution walked to the way out): `MAP=MAP20 MODE=1 EXTRA=-nomonsters TIMEOUT=900`,
+`highWaterDone=1 checks=114 failed=0`, `levelExited=1` (as on main). Its one music line: `music=AJM_EGR1 t=5945
+at=4000,200` (the boiler house); the fast piece then held to the way out (the walk's trips to L, K and U for the
+leaves are all in the second half, and none away is two minutes long). Safety net, all on the full build: MODE=6
+(`EXTRA=-nomonsters TIMEOUT=900`) 63/0 `levelExited`; MODE=9 (`EXTRA=-nomonsters`, run with TIMEOUT=400 beside the
+others) 48/0 (its one music line `AJM_EGR1 t=37` at the dock, where it starts); MODE=11 (`TIMEOUT=900`) 56/0
+`levelExited`: the counts PLAN.md gives for main.
+
+**Not verified: a human has not heard it.** For Vadim to judge in play: whether two minutes is right for the way back
+to the slow piece; whether the yards should stop counting once the hall is reached (now: after the hall, two minutes
+in the yards bring the slow piece, and only beyond the sluice brings the fast one back); the cut between the pieces
+(a plain `S_ChangeMusic`, no fade). Under the smoke test's `-nosound` the engine plays nothing: what is checked is the
+handler's state and its lines, not the sound.
