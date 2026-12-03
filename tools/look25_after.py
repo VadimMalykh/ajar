@@ -800,17 +800,24 @@ def the_sky(A):
 
 
 def piece_sky(A, pieces):
-    """tools/classic.py: Entryway AFTER's sky sectors (piece 2) tagged as AFTER's."""
-    n = 0
+    """tools/classic.py: Entryway AFTER's sky sectors (piece 2) tagged as AFTER's, and (the arrival's group not 0) every
+    sector of it in AFTER's air."""
+    n = t = 0
+    air = AIR[A.sky] if A.groups["arrival"] != 0 else None
     for p in pieces:
         if getattr(p, "number", None) != 2:
             continue
         for d in p.sectors:
-            if d is None or SKY not in (d.get("textureceiling"), d.get("texturefloor")):
+            if d is None:
+                continue
+            if air is not None and not any(k.startswith("color_") for k in d):
+                d.update(color_floor=air, color_ceiling=air, color_walltop=air, color_wallbottom=air)
+                t += 1
+            if SKY not in (d.get("textureceiling"), d.get("texturefloor")):
                 continue
             d["moreids"] = (d.get("moreids", "") + " " + str(SKY_TAG)).strip()
             n += 1
-    NOTES.append(f"Entryway AFTER (classic): {n} sky sectors tagged {SKY_TAG}")
+    NOTES.append(f"Entryway AFTER (classic): {n} sky sectors tagged {SKY_TAG}, {t} in AFTER's air")
 
 
 def put_things(A):
