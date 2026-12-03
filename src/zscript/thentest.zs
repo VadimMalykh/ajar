@@ -9,7 +9,8 @@
 //   1 the door and the way round; 2 the drip; 3 the belt; 4 the beam;
 //   5 company; 6 views (tools/smoke_THEN_6.cfg shoots at about 50 + 70 n); 7 the
 //   clocked door followed (doorcaco.zs); 8 one time on the automap (thenmap.zs;
-//   tools/smoke_THEN_8.cfg shoots the automap at about 165 + 70 n).
+//   tools/smoke_THEN_8.cfg shoots the automap at about 165 + 70 n); 9 keys on the automap by time (then.zs
+//   KeysByTime; tools/smoke_THEN_9.cfg, with EXTRA="+set am_showkeys_always 1", shoots at about 465 and 535).
 
 class ThenTest : EventHandler
 {
@@ -161,8 +162,9 @@ class ThenTest : EventHandler
 		else if (mode == 6) Views(mo);
 		else if (mode == 7) ClockedFollow(mo);      // doorcaco.zs
 		else if (mode == 8) Automap(mo);
+		else if (mode == 9) KeysOnMap(mo);
 		Drive(mo);
-		if (mode != 6 && mode != 8 && tic == cur + 2) Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
+		if (mode != 6 && mode != 8 && mode != 9 && tic == cur + 2) Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the clocked door, the twinless frame, RED across, the way round =====================
@@ -781,6 +783,113 @@ class ThenTest : EventHandler
 		if (afterLoad && tic == loadedAt + 2)
 		{
 			Check("loadOnlyThen", InThen(mo) && Only(AjarThen.T_THEN) && th.mapTurns == turnsAtSave + 1, Counts() .. String.Format("; turns at the save %d", turnsAtSave));
+			Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
+		}
+	}
+
+	// === MODE=9: keys on the automap by time (then.zs KeysByTime; PLAN.md, "Keys on the automap by time") ===========
+	// The lab has no key, so the test lays four at its first tic: BLUE NOW and RED THEN in the hall M, YELLOW THEN right
+	// behind the clocked door's frame 121 (to be taken walking through from 101), and the blue skull NOW in the belt
+	// bay's pit, made one of the things hidden by the belt's cause 11 (as the pit's berserk pack: ShowHidden). A lying
+	// key is to have its pick-up flag only at the time the automap shows, and there only when the cause lets it.
+	// The shots (tools/smoke_THEN_9.cfg, EXTRA="+set am_showkeys_always 1"): the automap opened at about tic 412 with the
+	// player midway, zoomed out, then NOW (about 465) and THEN (535), the skull hidden by its cause: one key in each.
+	// Last a saved game: saved THEN at about 620, the player put NOW at 630, the save loaded at about 640.
+	Inventory kNow, kThen, kDoor, kHid;
+	int crossAt, takenAt;
+	bool doorKeyOffWhileNow;
+	static string KeyOf(string nm, Inventory k) { return nm .. " " .. (!k ? "gone" : k.Owner ? "taken" : String.Format("special %d invisible %d", k.bSpecial, k.bInvisible)); }
+	string KeyState()
+	{
+		string s = KeyOf("BLUE NOW", kNow) .. ", " .. KeyOf("RED THEN", kThen) .. ", " .. KeyOf("YELLOW behind 121", kDoor) .. ", " .. KeyOf("skull in the pit", kHid);
+		int n0, s0, n1, s1;
+		[n0, s0] = th.KeysAt(AjarThen.T_NOW);
+		[n1, s1] = th.KeysAt(AjarThen.T_THEN);
+		return s .. String.Format("; lying NOW %d (%d special), THEN %d (%d special); held off %d; shown %d", n0, s0, n1, s1, th.keysOff.Size(), th.mapShown);
+	}
+	bool Lies(Inventory k) { return k && !k.Owner; }
+	void KeysOnMap(Actor mo)
+	{
+		let c = Cause(11);
+		if (At())
+		{
+			kNow = Inventory(Actor.Spawn("BlueCard", (400, 250, 0)));
+			kThen = Inventory(Actor.Spawn("RedCard", (400, OFF + 250, 0)));
+			kDoor = Inventory(Actor.Spawn("YellowCard", (128, OFF + 480, 0)));
+			kHid = Inventory(Actor.Spawn("BlueSkull", (BELT_X + 280, 384, 0)));
+			th.hiddenItems.Push(kHid); th.hiddenOf.Push(c);
+			Info("laid: " .. KeyState());
+			clocked.Used(mo);
+			Pose(mo, 128, 470, 90);
+		}
+		if (At()) PressUse(mo);
+		if (At())
+		{
+			Check("hungIn101", clocked.frame == F(101) && shadow.frame == F(121), h.said);
+			Check("startNowKeysOnlyNow", th.mapShown == AjarThen.T_NOW && !InThen(mo) && kNow.bSpecial && kHid.bSpecial && !kThen.bSpecial && !kDoor.bSpecial
+				&& th.keysOff.Size() == 2, KeyState());
+			th.SetCause(c, 1, null);
+		}
+		// the skull hidden by its cause at its own time: no flag; shown there again: the flag
+		if (Seg(3) && tt == 2) { Check("hiddenKeyOffAtItsTime", c.setting == 1 && !kHid.bSpecial && kHid.bInvisible && th.mapShown == AjarThen.T_NOW, KeyState()); th.SetCause(c, 0, null); }
+		if (Seg(90) && tt == 89) { Check("shownKeyOnAtItsTime", c.setting == 0 && c.arrived && kHid.bSpecial && !kHid.bInvisible && kNow.bSpecial && !kThen.bSpecial, KeyState()); th.SetCause(c, 1, null); }
+		// through the clocked door into THEN, onto YELLOW lying right behind it: taken walking on
+		if (At()) { Pose(mo, 128, 452, 90); Keys(WALKKEY); crossAt = takenAt = -1; doorKeyOffWhileNow = true; }
+		if (Seg(24))
+		{
+			if (crossAt < 0 && InThen(mo)) { crossAt = tt; Info(String.Format("crossed at %d: %s; %s", tt, Where(mo), KeyState())); }
+			if (crossAt < 0 && kDoor && kDoor.bSpecial) doorKeyOffWhileNow = false;
+			if (takenAt < 0 && kDoor && kDoor.Owner) { takenAt = tt; Info(String.Format("YELLOW taken at %d: %s", tt, Where(mo))); }
+			if (tt == 23)
+			{
+				Keys();
+				Check("walkedIntoThen", InThen(mo), Where(mo));
+				Check("doorKeyOffWhileNow", doorKeyOffWhileNow, KeyState());
+				Check("doorKeyTakenWalkingOn", mo.FindInventory("YellowCard") != null && crossAt >= 0 && takenAt >= crossAt,
+					String.Format("crossed at %d, taken at %d; ", crossAt, takenAt) .. Where(mo));
+				Check("thenKeysOnlyThen", th.mapShown == AjarThen.T_THEN && kThen.bSpecial && !kNow.bSpecial && !kHid.bSpecial && kHid.bInvisible, KeyState());
+				th.SetCause(c, 0, null);
+			}
+		}
+		// THEN, the cause lets the skull lie again: seen, still no flag (its time is not shown)
+		if (Seg(90) && tt == 89) Check("shownByCauseStillOffThen", c.setting == 0 && c.arrived && !kHid.bInvisible && !kHid.bSpecial && kThen.bSpecial && !kNow.bSpecial, KeyState());
+		// back NOW: NOW's keys, the skull too, and not RED
+		if (At()) { Pose(mo, 128, OFF + 452, 90); Keys(WALKKEY); }
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("walkedBackNow", !InThen(mo), Where(mo));
+			Check("backNowKeysOnlyNow", th.mapShown == AjarThen.T_NOW && kNow.bSpecial && kHid.bSpecial && !kHid.bInvisible && !kThen.bSpecial && th.keysOff.Size() == 1, KeyState());
+			th.SetCause(c, 1, null);           // the skull hidden for the shots: one key at each time
+		}
+		// the shots (absolute tics: the cfg's waits)
+		if (tic == 400)
+		{
+			level.allmap = true;
+			Pose(mo, 1700, 0.45 * OFF + 250, 90);
+			Info(String.Format("midway at t=%d: %s; %s", level.maptime, Where(mo), KeyState()));
+		}
+		for (int k = 0; k < 2; k++)
+		{
+			if (tic == 440 + 70 * k)
+			{
+				Pose(mo, 128, k * OFF + 250, 90);
+				Info(String.Format("shot %d (at about %d): %s, standing %s", k, 465 + 70 * k, k ? "THEN" : "NOW", Where(mo)));
+			}
+			if (tic == 460 + 70 * k)
+				Check(String.Format("shot%dKeyOnly%s", k, k ? "Then" : "Now"), Only(k) && (k ? kThen.bSpecial && !kNow.bSpecial : kNow.bSpecial && !kThen.bSpecial) && !kHid.bSpecial, KeyState() .. "; " .. Counts());
+		}
+		// a saved game: saved THEN, the player put NOW (NOW's keys get the flag), the save loaded: THEN's again
+		bool loaded = !live8 && tic > 1;
+		live8 = true;
+		if (tic == 590) Pose(mo, 128, OFF + 250, 90);
+		if (tic == 595) Info(String.Format("to be saved: %s; %s", Where(mo), KeyState()));
+		if (tic == 630 && !afterLoad) Pose(mo, 128, 250, 90);
+		if (tic == 632 && !afterLoad) Check("movedNowBeforeLoad", th.mapShown == AjarThen.T_NOW && kNow.bSpecial && !kThen.bSpecial, KeyState());
+		if (loaded) { afterLoad = true; loadedAt = tic; Info(String.Format("loaded at %d", tic)); }
+		if (afterLoad && tic == loadedAt + 2)
+		{
+			Check("loadKeysOnlyThen", InThen(mo) && th.mapShown == AjarThen.T_THEN && Lies(kNow) && Lies(kThen) && kThen.bSpecial && !kNow.bSpecial && !kHid.bSpecial, KeyState());
 			Console.Printf("AJARTEST thenDone=1 checks=%d failed=%d", checks, fails);
 		}
 	}

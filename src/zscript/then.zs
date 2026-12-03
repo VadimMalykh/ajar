@@ -125,7 +125,10 @@
 // an AjarThen thing has it; nothing in the generators. Engine facts (GZDoom 4.12, am_map.cpp): the automap reads
 // the flags each frame, so a change shows at once with the map open; am_cheat 1..3 (iddt) draws ML_DONTDRAW lines
 // anyway; keys are drawn wherever they are only with am_showkeys_always (off by default) or on a skill with
-// EasyKey (none of Ajar's), and then at both times.
+// EasyKey (none of Ajar's), and then every key with MF_SPECIAL: so (PLAN.md, "Keys on the automap by time",
+// 2026-12-03) a key lying at a time not shown has its pick-up flag off meanwhile (KeysByTime, KeyByTime), and gets
+// it back when its time is shown, if its other owners want it too (KeyWanted: ShowHidden's long cause, the leak's
+// region). Safe: the time shown is the player's, so a key at another time cannot be touched.
 
 class AjarThen : Actor
 {
@@ -482,6 +485,7 @@ class AjarThenHandler : EventHandler
 	int lineKept, secKept;     // ... hidden at the start (left alone)
 	int mapTurns;              // times the automap has been turned to another time (the tests)
 	Array<Actor> markersOff;   // map markers (MapMarker, args[0] 0) made dormant here: they stand at a time not shown
+	Array<Actor> keysOff;      // lying keys whose pick-up flag (bSpecial) is off here: they lie at a time not shown
 
 	static AjarThenHandler Get() { return AjarThenHandler(EventHandler.Find("AjarThenHandler")); }
 
@@ -634,6 +638,71 @@ class AjarThenHandler : EventHandler
 		if (!mapLive) { mapLive = true; mapShown = -1; }
 		int t = when.TimeOf(mo.pos.xy);
 		if (t != mapShown) ShowTime(t);
+		KeysByTime();
+	}
+
+	// Keys on the automap by time (PLAN.md, "Keys on the automap by time", 2026-12-03). With am_showkeys_always the
+	// engine draws every Key with MF_SPECIAL wherever it lies (am_map.cpp, drawKeys), so a lying key (no owner) at
+	// a time not shown has bSpecial off meanwhile, and is remembered (keysOff); when its time is shown it gets back
+	// what its other owners want (KeyWanted). A key at the time shown that is not in keysOff is left to them. Each
+	// tic after ShowHidden (WorldTick), and from the leak's ShowItem (its flips come later in the tic): whoever sets
+	// a key's flag on at a time not shown has it off again before the automap is drawn. The time shown is the
+	// player's, so a key at another time cannot be touched; one right behind a hung clocked door is special from
+	// the first tic after the crossing, and taken as the player walks on onto it.
+	void KeyByTime(Actor k)
+	{
+		let inv = Inventory(k);
+		if (!when || mapShown < 0 || !inv || !(k is "Key") || inv.Owner || k.bDestroyed) return;
+		int i = keysOff.Find(k);
+		bool held = i < keysOff.Size();
+		if (when.TimeOf(k.pos.xy) != mapShown)
+		{
+			if (!k.bSpecial) return;
+			k.bSpecial = false;
+			if (!held) keysOff.Push(k);
+		}
+		else if (held)
+		{
+			k.bSpecial = KeyWanted(k);
+			keysOff.Delete(i);
+		}
+	}
+
+	// What a key's other owners want of its pick-up flag: a thing hidden by a long cause is there only in its setting
+	// 0, once arrived (ShowHidden); one of the leak's items only while its region is taken (AjarLeakHandler.ItemWanted).
+	bool KeyWanted(Actor k)
+	{
+		int i = hiddenItems.Find(k);
+		if (i < hiddenItems.Size() && !(hiddenOf[i].setting == 0 && hiddenOf[i].arrived)) return false;
+		let lk = AjarLeakHandler.Get();
+		return !lk || lk.ItemWanted(k);
+	}
+
+	void KeysByTime()
+	{
+		for (int i = keysOff.Size() - 1; i >= 0; i--)
+		{
+			let k = Inventory(keysOff[i]);
+			if (!k || k.bDestroyed || k.Owner) keysOff.Delete(i);      // gone (destroyed by a script), or given
+		}
+		let it = ThinkerIterator.Create("Key", Thinker.STAT_DEFAULT);
+		Actor k;
+		while (k = Actor(it.Next())) KeyByTime(k);
+	}
+
+	// (the tests) the lying keys at time t: all, and those with the pick-up flag
+	int, int KeysAt(int t)
+	{
+		int n = 0, sp = 0;
+		let it = ThinkerIterator.Create("Key");
+		Inventory k;
+		while (k = Inventory(it.Next()))
+		{
+			if (k.Owner || when.TimeOf(k.pos.xy) != t) continue;
+			n++;
+			if (k.bSpecial) sp++;
+		}
+		return n, sp;
 	}
 
 	// --- a sector's heights by setting ------------------------------------------------------------
@@ -833,6 +902,7 @@ class AjarThenHandler : EventHandler
 		}
 	}
 
+	// (a key among them at a time the automap does not show has its flag off again later in the tic: KeysByTime)
 	void ShowHidden()
 	{
 		for (int i = 0; i < hiddenItems.Size(); i++)
