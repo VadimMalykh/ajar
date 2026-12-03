@@ -34952,7 +34952,19 @@ to The Citadel's exit building, where the night room stands behind id's three ba
    first leaf, BLUE. What is free: the order of everything before the pit as now; the Circle's and The Citadel's
    other places, secrets and weapons; where the leaf is hung; whether the bars are ever opened.
 
-6. **Put aside, and why.** (a) Both leaves loose (the one in the night room taken down and carried out): a state
+6. **Underhalls' blue armour room is left by VIOLET's far side alone** (a mend of the level as built, found by
+   this version's model). id's two other ways out of it (the ledge 88 over the yard, the teleporter 94 to the
+   start: "out only", kept until now) are shut: the ledge's opening stays as a window nobody passes, the pad is
+   plain floor and its lines do nothing. Why: they lead out and not back, and they are the one way to leave a
+   place that is shut off behind the player. In the level as built: RED hung in a hub gate, GREEN carried through
+   it and hung in The Crusher's hall, RED taken down and carried in through GREEN, hung in the hall's other frame,
+   VIOLET swapped for GREEN, out through VIOLET, the armour room and its ledge: The Crusher is shut for good with
+   the yellow card in it (eleven moves, nobody's accident, but there). The model as built has no swap (a carried
+   door changed for a hung one in one move, which the game has), so it printed True; with the swap it finds 344
+   such states, and this version's first model 3240, every one of them by that ledge. With the two ways shut
+   there is none. The room is then as K is: in and out by its door.
+
+7. **Put aside, and why.** (a) Both leaves loose (the one in the night room taken down and carried out): a state
    with no way to the end exists (a colour door whose far side is shut off, VIOLET's, left in the brass frame, the
    leaf carried out through Underhalls' blue armour room, whose own ways lead out only), and the model grew past
    three million states. (b) The night room's east half entered on foot with empty hands (a squeeze) and a swap of
@@ -34971,13 +34983,20 @@ The end: BLUE in the brass frame, the player in the night room. Lines to print, 
 state reached; the third version's forced and free orders but its two of the vestibule; the Circle and the pit only
 with the blue card; The Citadel only with the red and the blue card; the arena only by The Citadel; the brass
 frame's half only after 667; the end only with BLUE in the brass frame and 667.
+AR has no way on foot (point 6).
 **Its size.** A sixth door multiplies the states (the session's first try, with the frames as now, passed 2.5
 million and was stopped). So frames that are one another's equal are merged further than now: two frames are equal
 when their places are joined on foot, both ways, with the keys and flags of the state and every gate taken as hung
 (so that no later move parts them): then a door in either can be carried to the other, and it does not matter in
 which of them it hangs. That makes one group of the frames of the pit's corridor, room 36, the arena and its yard.
-S, SE and a key gate whose alcove still holds its door stay apart, as now. The session's prototype of this model is
-in the worker's brief; the model as built, run with the same merge, must print the same lines True.
+S, SE, a key gate whose alcove still holds its door and the brass frame stay apart. Measured on the session's
+prototypes (2026-12-03, in the tools image, on a shared machine): the model as built with this merge prints its
+fourteen lines as before, all True, the shortest way 13 moves, with 144005 states for 524969 (2 min 23 s for about
+6 min); this version's model 935973 states and 7527272 moves, finished from every one, the forced orders True,
+the shortest way 15 moves, 11 min for the first search alone. The four free orders each search the whole again
+(25 min 43 s in all on an earlier prototype, True): they are to stop at the first end they find, and the build
+keeps the model's lines beside the hash of `tools/puzzle26.py` and prints the kept ones while the file is
+unchanged, so that a build that does not touch the model does not run it.
 
 **Tests** (`src/zscript/map26.zs`): MODE 1 the way through by the new route to `levelExited=1` (BLUE carried along;
 the leaf hung in the arena's north frame; the skulls taken, the bars opened from inside); a second walk in which
