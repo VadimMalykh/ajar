@@ -67,10 +67,13 @@ own; no board was promised.
 - Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
-  with owed plans") was built the same day ("MAP20: music by place (built 2026-12-02)", at the end): the fast
-  piece `AJM_EGR1` beyond the sluice, the slow `AJM_EGR5` back in the works, each change after a wait. For play
-  (Vadim): whether the fast piece suits, whether the cut between the two is too abrupt, the waits (1 s in, 6 s
-  back, 10 s at least of each piece).
+  with owed plans") was built the same day by place ("MAP20: music by place (built 2026-12-02)"), and on
+  2026-12-03 by the fight ("MAP20: music by the fight (built 2026-12-03)", at the end): the fast piece `AJM_EGR1`
+  1 s after the player first stands in the boiler house, held through the yards, the dock, the tunnel, the hall
+  and the night room; the slow `AJM_EGR5` back after 2 min without a break away from the fights (the first half;
+  once the machine hall is reached, the yards too); beyond the sluice brings the fast one again. For play
+  (Vadim): whether 2 min is right, whether the yards should stop counting once the hall is reached, the cut
+  between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
 
@@ -159,6 +162,56 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
   too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
   Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
+- **B: more of Circle of Death: its own places, all its secrets, the way out at id's exit** (owed, nothing
+  designed, nothing built). Vadim, 2026-12-03: "Please add to "owed" plans - to map26 - add more "Circle of Death"
+  original places, it's secrets, move exit to the original "Circle of Death" exit, all it's secrets." Three things,
+  one version. What id's MAP11 has is read from the WAD by sector on 2026-12-03 (numbers and coordinates are id's),
+  not walked in the game:
+  1. **More of id's places.** Kept now (the third version, 3): the ring, the island and its strip, the high ledge,
+     the outer nukage north and south, the stair, the east porch, the blue door and room 36; all else is wall. Cut:
+     - the north-west building behind the red door (sectors 6 to 35: the lobby 32, the red door 33 at x -512..-384,
+       y 2264, the hall 7, the lost souls' room 6 and its stairs, the rocket launcher's niche 11, the nukage 30
+       with the invulnerability on 31);
+     - the north tunnel (9, 19 to 22) and the big hall in the north-east (114, floor -104: the BFG and a berserk,
+       the two high rooms 126 and 133 over it, the water 112);
+     - the east court (95: the green armour, the soulsphere's closet 94), its steps up to the east yard (67) and
+       the plasma room (72: id's blue card on 79, the arch-vile's closet 73, the back room 80);
+     - the ledges in the south-east (90 with the chaingun, 105, 106), the south nukage (56) with the blue armour's
+       cave (57), the south-west corner (39 to 44: a teleporter and a switch).
+     Which of these: Vadim said "more"; the secrets and the exit below lie in the north-west, the south-east and
+     the north-east, so little can stay cut. Claude's proposal when it is designed: the whole map.
+  2. **All its secrets.** id counts three (sector type 9): **29**, a hidden door in the red door's hall (x
+     -216..-152, y 2544..2568) to the room 28 behind it; **107**, the passage from the south-east ledge (106,
+     behind the door 108) down to the blur sphere's ledge (92, 91); **116**, north-east of the ring (x 1496..1792,
+     y 1664..2112), in from the north nukage by 142, which opens with the arch-vile's closet (tag 1, a line crossed
+     in the plasma room): beyond it the room 140 with rocket boxes and a teleporter (141) to the high ledge.
+     Hidden and not counted: the invulnerability (31); and the three the third version took out as not reached:
+     the backpack (5), the blur sphere (91), the soulsphere (138: its ledge is come to by the teleporter 123
+     beside id's exit). To check when it is taken up: that a piece made by `classic.py` keeps id's secret sectors
+     as secrets (the tally's count), and whether Ajar's own secrets of MAP26 are counted with them.
+  3. **The way out at id's exit.** id's exit is a switch (line 827, x 2392, y 2560..2624) on the east wall of the
+     room 118 (floor -232, under the big hall's level in the north-east), in by the water shaft 109 and the
+     corridor 120 (a switch in the high room 126, tag 13, lowers the blocks in the shaft and the one before the
+     teleporter 123). MAP26's way out now is the night room behind the vestibule at the top of the arena's stair
+     (667). Read by the session (Claude on Fable), not confirmed by
+     Vadim: the usual night room with its brass frame goes where id's exit room is, and the player still builds
+     the way out there (id's switch does not end the level by itself: after the first four maps no way out is
+     ready-made); the vestibule at the stair's top goes, or the stair gets a reward. If Vadim means id's switch
+     itself to end the level, that is his to say before it is designed.
+
+  What this moves, for whoever takes it up:
+  - **The order.** Now the pit, the Circle, the arena, the night room. With the way out in the Circle's north-east
+    either the arena comes before the Circle's far half or the player comes back from the arena; the last fight
+    is the arena's only if the way to 118 is shut until 667.
+  - **The keys.** The red door needs a red key: id's lies on the island, where the prize stands now behind the
+    bridge that rises when the island's tenants are dead. id's blue card (79) beside MAP26's own, which opens the
+    SE gate and id's blue door.
+  - **The tenants.** id's cut parts have arachnotrons (the east yard, the exit room), and Dead Simple's 666 and
+    667 count mancubi and arachnotrons over the whole level: id's are taken out or changed. The budget and the
+    counts again.
+  - **The model.** `tools/puzzle26.py` gets new places; its size is near the build's limit (see the exit puzzle).
+  - **With the other three.** The exit puzzle, the brass frame that takes any door and the Pair (above) change
+    the same night room: designed together as one version, settled on Fable with Vadim first.
 - **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
   with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
   needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
@@ -246,12 +299,14 @@ One item at a time, each a task of its own, struck above when it is merged.
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
-   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (one task for all five). Where a map has a B
+   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
-   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair.
+   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair. And on 2026-12-03:
+   more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
+   be designed with MAP26's exit puzzle, its frame and its Pair as one version.
 
 ## Pitch
 
@@ -17336,7 +17391,9 @@ a first guess of 110 to 140 on "Resident", `tools/budget.py` by part):
   BLUE is taken;
 - then is quiet. One ambush then: key 1 taken in the lobby, and the ruin's
   monsters come in at the frame and the street doors (imps, sergeants, a
-  knight; cacodemons after 3 s). Whatever follows the player through a hung
+  knight; cacodemons after 3 s; on Resident and up a cyberdemon at the street
+  doors after 6 s, since 2026-12-02: "MAP21: a cyberdemon in key 1's
+  ambush"). Whatever follows the player through a hung
   door fights then too, and what dies then lies now as an old corpse.
 
 **Doom's elements** (the rule since MAP20, more than there): whatever shuts
@@ -17503,7 +17560,10 @@ revenants 5, spectres 3, mancubi 2, a baron, an arachnotron. By part (skill
 - Optics: 3 knights, an arachnotron, 4 imps; BLUE taken: 2 cacodemons, 3
   lost souls, a revenant, 3 demons.
 - The lobby THEN, key 1 taken (THEN's only fight): 4 imps and 3 sergeants
-  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110.
+  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110;
+  on Resident and up (after 6 s) a cyberdemon at the street doors, with two
+  cell packs and two medikits for it (2026-12-02: "MAP21: a cyberdemon in
+  key 1's ambush").
 Secrets (3): optics' closet B; the lobby NOW by frame 110; the bay
 cellar's annex (a 64-wide opening east of the hatch stair's foot: berserk,
 green armour, rockets).
@@ -18332,7 +18392,8 @@ an Opus worker on branch `map21-causes`):
   it was on the landing's north wall at 1120..1184).
 - A pipe on the pit's west wall just south of the ledge (576, 1216..1280),
   at both times (THEN painted, NOW rusted), its mouth at -16 (56 over the
-  water's -72).
+  water's -72). Since 2026-12-02 a real pipe standing clear of that wall,
+  the stream from its bore: "MAP21: the pipe is real", after this section.
 - Valve open: a thin stream (`AjarStream`, thing 20191) falls from the
   mouth, THEN to the pit's floor (-200) with a wet patch and a trickle
   (`ajar/water`), NOW onto the water. Shut: no stream, the pipe dry. The
@@ -18483,6 +18544,123 @@ crates' fall reads at speed; the look on the real machine (GLES); the
 stream and the plates beyond the MODE=3 views; a player standing on the
 belt THEN while it runs (not tried: the rail should hold him); the
 bay's monsters at their new spots in a real fight.
+
+## MAP21: the pipe is real (2026-12-02)
+
+**Vadim**, playing MAP21 NOW, with a screenshot from the ledge: "water is
+real, but pipe is just drawn on the wall :)". The stream hung in the air
+6 in front of a flat picture of a pipe.
+
+Now the pipe in the pit is geometry at both times, THEN and NOW
+(`tools/map_longrun.py`, `PIPE_RING`, `pipe_cell`, `pipe_hook`):
+- A round downpipe, an octagon 24 across (`ajarmap.octagon(580, 1236,
+  604, 1260, 7)`, centre (592, 1248)), 4 clear of the pit's west wall,
+  solid from the room's ceiling (216) down to its open mouth at -16: 232
+  of pipe. Its floor is the pit's (NOW tagged BASIN like the pit: the
+  water stands in it too); the player on the ledge (its edge at 1280) does
+  not touch it; THEN the player walks under it on the pit's floor (184).
+- Its faces: one texture round them, `AJ21PF2` THEN (painted grey-green),
+  `AJ21PF3` NOW (rusted, mottled), 80 by 232, 10 a face, laid round by x
+  offset, shaded round (the face toward the room brightest, those toward
+  the wall darkest; no fake contrast on them), flange bands at 24, 88 and
+  152 under the ceiling, a collar with a bright top edge over the mouth.
+- Its mouth: its ceiling flat, `AJ21PM2` / `AJ21PM3`: the rim in the
+  pipe's colour, the bore dark, 14 across.
+- The wall behind keeps a picture on the same piece (576, 1216..1280),
+  `_pipe` in `tools/gfx_then.py`, but only what holds the pipe: a dark
+  strap plate at each flange's height, 28 by 4, a bolt at each end; NOW
+  rusted, and the rust run down the wall under the mouth as before.
+- The stream (`AjarStream`, 20191) stands at the pipe's centre, its top
+  the mouth (-16), 12 wide now (`XScale 1.5`), thinner than the bore; the
+  wet patch THEN 12 out toward the room as before. It no longer stands
+  against a wall: 20191 is out of mapcheck's `ON_WALL`.
+- The pipe's cell of `fit`'s grid (576..672 x 1184..1280, plain pit) is
+  left out of `fit` and laid by hand: two pieces of pit round the pipe
+  that meet the cell's edges only where the grid already had vertices and,
+  under the pipe, on its south edge (pit beside pit). No new line crosses
+  the room: the west wall's picture, the ledge's face, frame 105 and the
+  pressure door are cut as they were.
+
+What stays a picture: the apparatus's pipe runs (`PP`) on the landing and
+in optics; they were not asked about.
+
+**Checked.** `MODE=4`: two new checks, `pipeIsRealNow` and
+`pipeIsRealThen` (over the stream the ceiling is -16, 20 east of it 216,
+the stream at the pipe's centre, its top that ceiling): 22 checks, all
+pass. `MODE=41` (new, `tools/smoke_MAP21_41.cfg`, `TIMEOUT=300`): seven
+views from an eye held still, the valve as found: NOW from the ledge
+close, its mouth from below at the ledge's edge, from the landing by 105,
+from the north along the wall; THEN from the ledge, its mouth from the
+pit's floor under it, from the landing by 125. mapcheck 0 problems (a
+note that the slots are approximate: the octagon's slanting lines),
+thingcheck 0, itemcheck the 2 notes as before. MODE=1, 2 and 9: with the
+next section's change, below it.
+
+## MAP21: a cyberdemon in key 1's ambush (2026-12-02)
+
+**Vadim**, with a screenshot of the lobby THEN after the fight (on Hurt Me
+Plenty, out of it with 56 health): "ambush could be bigger, maybe
+cyberdemon or couple arch-viles?" Decided: the cyberdemon.
+
+Added (`tools/map_longrun.py`, the lobby's block in "THE FIGHTS AND WHAT
+IS PICKED UP"):
+- Key 1's ambush has a last wave: one cyberdemon, 6 s after the key is
+  taken (when the first waves look like all of it), at the street doors,
+  in the middle before them, (LX + 512, 96) THEN, facing north toward the
+  desk and the key. On Resident and up only (`skill=3`); the easier skills
+  keep the fight as it was. A fixed spot: it is in `TAKEN` (radius 40)
+  before the lobby's other ambushers are placed, so theirs keep off it
+  (some of the imps' and sergeants' spots may have moved a little). The 4
+  imps, 3 sergeants, the knight and the 2 cacodemons are as they were in
+  number, kind and timing.
+- For it, THEN: two energy cell packs, one in the cloakroom (LX - 100,
+  208) by the backpack and one in the lobby's west (LX + 128, 416); two
+  medikits, in the cloakroom (LX - 100, 112) and in the lobby's north
+  (LX + 640, 560). The lobby's part on Resident: before "10 monsters, hp
+  1630; ammo dmg 4640 (x2.85)", now "11 monsters, hp 5630; ammo dmg 9040
+  (x1.61) ... ce200; heal 75" (the rule is x1.6: two cell packs are the
+  fewest that pass; no box of rockets was needed). Monsters by skill: 62,
+  94, 121, 121 (Resident was 120).
+- A plasma rifle in the cloakroom THEN, (LX - 160, 160), beside the cell
+  pack (Fable's addition at the review): the only other one is on the
+  cellar's ledge, and cells are no use to a player who passed it by. It
+  brings 40 cells more, so the part stands a little over x1.61.
+
+What a cyberdemon killed THEN leaves NOW (`then.zs`, `kennel.zs`): its old
+corpse where it died, and, its Mass being 1000 (as the knight's), its
+bones are a step (`AjarKennelStep`): solid, 24 high, its radius 40 (80
+square), stepped onto and off as a stair. While it lives THEN and the
+times are apart its stand-in lies NOW where it stands, a step as well.
+Nothing new in kind: the knight of the same ambush has left such a step
+(radius 24) since "The two laws in MAP21, MAP22 and MAP24". It changes
+nothing in the puzzle: the lobby NOW is sealed; a step of 24 is climbed
+and walked over, so it blocks no way; at radius 40 it never comes nearer
+than 40 to a wall, so it cannot lie in frame 110's or RED's far side's
+64-wide mouth, nor go into the cloakroom (its opening is 64 wide); the
+one thing it raises the player onto is the porter's desk (40 high, 16
+over the step), as the knight's does already, and nothing lies on it NOW.
+
+**Checked.** MODE=1 has three new checks:
+`bonesOfACyberdemonKilledThenAStepNow` (one killed THEN by script at the
+street doors: its step NOW, radius 40, height 24, solid; the run goes on),
+`key1AmbushOneCyberdemonAtTheStreetDoors` (before key 1: exactly one
+cyberdemon in its ambush, 6 s on, within 4 of (LX + 512, OFF + 96)) and
+`key1CyberdemonCameInAtTheStreetDoors` (after the wait its ambush thing is
+gone, which it is only once its monster stands at its spot, and it went
+more than 150 tics after the key: a walkthrough's ambushers are removed
+the tic they come, ajar.zs, before any event sees them, so this is how it
+is seen coming). The wait of 250 tics after the key stays: the cyberdemon comes
+at 210 (it came 224 tics after the check that follows the walk to the key).
+Results, with this section's and the pipe's change built together:
+MODE=1 (`TIMEOUT=900`) 92 checks (89 before), all pass, `outByTheWayOut`,
+`levelExited`; MODE=2 14, MODE=4 22, MODE=9 50, all pass; MODE=41 the
+pipe's seven views. `tools/map_longrun.py budget` as above; mapcheck 0
+problems, thingcheck 0, itemcheck the 2 notes as before.
+
+Not played by hand: the fight itself (the walkthrough's ambushers go as
+they come), whether the two cell packs are enough with what the player
+carries at that point (the plasma rifle is on the cellar's ledge, the
+rocket launcher in optics' closet C).
 
 ## Music: ten variations on Paradox Engine, five fast and five slow (2026-11-26, no map plays them yet)
 
@@ -33878,6 +34056,9 @@ to its frame."), a Stray door on its way, a door nailed by a room of goes (pdox.
 
 ## MAP20: music by place (built 2026-12-02)
 
+(Superseded in part by "MAP20: music by the fight (built 2026-12-03)", at the end: the fast piece begins at the boiler
+house and is held through the fights.)
+
 **Vadim** (2026-12-02, playing MAP20): "map20 - could we change music for the second half to something more
 active?"; then: "if user played this scenario (first went to the main exit through the battle, and we changed music to
 more active, but then user returns to find that secrets, can we switch music back to what we have now?"; and: "let's
@@ -34071,6 +34252,99 @@ TIMEOUT=300). The harness has run keys (`map25.zs`: RUNKEY, SIDEKEY, and `Keys`'
 **Not done, not verified.** Not played by hand. The tour (MODE=5) not run (its `_5e.cfg` grown by the 17 views'
 shots, not run). The runs are scripted at the speeds the harness gives (forward 0x3200, strafe 0x2800), not with
 real input. MODE=2, 3, 4, 8 and MAP=LEAK not run (nothing they visit changed but MAP25's wad).
+
+## MAP20: music by the fight (built 2026-12-03)
+
+Task `map20-music-by-fight` (Claude on Opus, a worker of the Fable session). It changes "MAP20: music by place (built
+2026-12-02)", above.
+
+**Vadim** (2026-12-03, playing MAP20): "map20 - active music only plays in this room. When I go outside it switch back
+to slow." (with a shot of the machine hall by the exit door); "it supposed to switch and play while I'm on the active
+battles, let's say started from here -" (with a shot of the boiler house, seen from its south doorway: the feed tank T
+with its float mark 216, the YARD gate); "Only if I don't exit after some time, and start searching for secrets, it can
+switch back to the slow one".
+
+**The rule as built** (`src/zscript/music20.zs`, `HighWaterMusic`). The level has two halves. The first half: the
+baths, the pump house, the cooling hall, their passages, the secret parts on that side (the swimming bath, its
+left-handed copy, the secret night room, the cell), the outfall and the reservoir: everything in no box. The second
+half: the boiler house and everything reached only through it (the yard gate, the lower yard, the lock K, the squeeze
+stair and terrace, the upper yard, the wheel house with L, U and the spillway, the coal dock: gateway, quay, cut,
+notches, alcove, the frames' recesses there). Beyond the sluice as before; the sluice's own sector neither.
+- One latch, `reached`: set on the first tic the living player stands in box 3155 (the machine hall, the exit strip,
+  the night room); never cleared; saved with the handler.
+- The fights' part: beyond the sluice always; the second half only while `reached` is false (once the hall is reached
+  the yards' fights are behind the player, and the yards count as away).
+- Two counts, tics in a row: in the fights' part and out of it; entering one side zeroes the other; in the sluice
+  both hold; a dead player counts nothing and changes nothing.
+- To the fast piece `AJM_EGR1` after 35 tics in (1 s); back to the slow `AJM_EGR5` after 4200 tics out (120 s); no
+  change before the piece playing has played 350 tics (10 s), but the level's first change. No other latch: both
+  ways as often as it happens. The change is a plain `S_ChangeMusic`, the `AJARTEST music=` line as before.
+In play: slow from the load through the baths, the pump house and the cooling hall; fast 1 s after the player first
+stands in the boiler house, held through the yards, the lock, the wheel, the dock, the tunnel, the hall and the night
+room, and on every trip back for a door that is shorter than two minutes. Before the hall is reached, two minutes
+without a break in the first half bring the slow piece until he is back in the second half; after it, two minutes
+without a break anywhere on the works' side of the sluice (yards included) bring the slow piece, and only going
+beyond the sluice again brings the fast one back.
+
+**How the place is known.** MapSpots 3153, 3154, 3155 as before (the sluice 5184..5216 x 1280..1344, the tunnel
+5216..5600 x 1248..1376, the hall with the exit strip and the night room 5600..6336 x 1056..1568). After them, in the
+same row and after every other thing of the level, the second half's: **3156** the boiler house, the yards, K, the
+squeeze stair, the wheel house, L, U and the spillway, 3584..5184 x 0..3264 (`BH[0], BH[1], LY[2], UY[3]`), and
+**3157** the coal dock, 2368..3584 x 1408..1760 (from the cut's west frame recess to the gateway, the alcove's depth).
+The handler reads them from 3156 on until one is missing (at most 8); with none it prints an `AJARTEST info` line and
+leaves the music alone. The stairs into the boiler house (from the cooling hall's walkway, x 3328..3584, and from the
+passage by the cell, y -416..0) lie wholly outside the boxes: they are the first half's; the boiler house's floor is
+in. The build checks (`_music_checks` in `tools/map_highwater.py`; it stops if not): every sector's bounding box whole
+in one second-half box or meeting none; no second-half box meeting 3153..3155; the areas bh, bhw, catwalk, ly, k, uy,
+l, u, quay, cut, alcove each inside a second-half box; cr0, sb, p, ledge, cr1, pc, pcn, ph, cwalk, cwalkw, cwalke,
+cfloor, pass, cella, cellb, lcell in none. The measure's last line: "music by the fight (music20.zs): the second half
+(3584, 0, 5184, 3264), (2368, 1408, 3584, 1760) (MapSpots 3156..3157); each sector whole in one or in none, none in
+3153..3155, its 11 areas in, the first half's 16 out: yes". (A trial with the first box 300 further west failed the
+check as meant, on the cooling hall's walkway and the quay.) MAP20's TEXTMAP differs from main's only by the two
+MapSpots after 3155 (generated from main's and this generator, compared whole); no other map changed.
+
+**The test**: `MAP=MAP20 MODE=20 EXTRA=-nomonsters TIMEOUT=600 tools/smoke.sh <dir>` (`HighWaterMusicTest`; the run
+takes about 6 min, 12234 tics of the test; `tools/smoke_MAP20_20.cfg` saves at 9700 tics, loads 20 after, quits
+2800 after the load). By posing the player; the handler's own state checked. **79 checks, 0 failed** (on the full
+build of the branch).
+- At load: the level's own, no change, both pieces in the package, the five boxes as built (sluice, tunnel, hall,
+  3156, 3157).
+- 41 places read as meant: the old sixteen by their meaning now (the start, the outfall, the reservoir, the secret
+  night room, the left-handed bath P_FIRST; the lower yard and the wheel's lamp P_SECOND; the sluice; the tunnel's
+  west end, the tunnel, the inner gate, the hall, the exit strip, the night room and its two recesses P_BEYOND); the
+  boiler house, its west part, the catwalk, the yard gate, the upper yard, the squeeze stair, K, L, U, the spillway,
+  the dock's gateway, the quay, the cut, the cut's west recess, the alcove P_SECOND; the cooling hall's floor and
+  walkway, both stairs into the boiler house, the pump house, the passage, the plunge hall, the changing room, the
+  swimming bath's poolside, the cell P_FIRST.
+- The cooling hall 400: nothing. The boiler house: not at 34, fast at 35 (the level's first change).
+- Ten places of the second half, 100 each (the lower yard, the upper yard, K, L, U, the catwalk, the boiler house's
+  west part, the quay, the cut, the alcove): still fast, no change, counted in.
+- A hop of 1000 into the cooling hall: nothing; back in the boiler house: the count anew. Health 0 in the cooling hall
+  100 tics: nothing counted, nothing changed.
+- Before the hall is reached: the cooling hall 1000, the secret night room 500, the left-handed bath 500 (each counted
+  away), the sluice 400 (both counts held at 2000 and 0), the cooling hall again: not at 4199, slow at 4200. The boiler
+  house at once: wanted after 35, not before the slow one has played 349, fast at 350.
+- The machine hall: `reached`. The lower yard: counted away from its first tic; not at 4199, slow at 4200; saved and
+  loaded on the way (at 2101 tics away): the fast piece, `reached`, the change count and both counts come back
+  (the count away goes on from 2101). The boiler house 200 and the upper yard 200 after it: slow stays. The tunnel:
+  not at 34, fast at 35.
+- Five changes, as many as the test saw.
+The changes in that run: `music=AJM_EGR1 t=439` (boiler house), `AJM_EGR5 t=7149` (cooling hall), `AJM_EGR1 t=7499`
+(boiler house, after the 10 s), `AJM_EGR5 t=11799` (lower yard, after the hall), `AJM_EGR1 t=12234` (tunnel).
+
+**MODE=1** (the level's solution walked to the way out): `MAP=MAP20 MODE=1 EXTRA=-nomonsters TIMEOUT=900`,
+`highWaterDone=1 checks=114 failed=0`, `levelExited=1` (as on main). Its one music line: `music=AJM_EGR1 t=5945
+at=4000,200` (the boiler house); the fast piece then held to the way out (the walk's trips to L, K and U for the
+leaves are all in the second half, and none away is two minutes long). Safety net, all on the full build: MODE=6
+(`EXTRA=-nomonsters TIMEOUT=900`) 63/0 `levelExited`; MODE=9 (`EXTRA=-nomonsters`, run with TIMEOUT=400 beside the
+others) 48/0 (its one music line `AJM_EGR1 t=37` at the dock, where it starts); MODE=11 (`TIMEOUT=900`) 56/0
+`levelExited`: the counts PLAN.md gives for main.
+
+**Not verified: a human has not heard it.** For Vadim to judge in play: whether two minutes is right for the way back
+to the slow piece; whether the yards should stop counting once the hall is reached (now: after the hall, two minutes
+in the yards bring the slow piece, and only beyond the sluice brings the fast one back); the cut between the pieces
+(a plain `S_ChangeMusic`, no fade). Under the smoke test's `-nosound` the engine plays nothing: what is checked is the
+handler's state and its lines, not the sound.
 
 ## Keys on the automap by time (built 2026-12-03)
 

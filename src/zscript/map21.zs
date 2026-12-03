@@ -328,7 +328,8 @@ class AjarRumble : Actor
 
 // A thin stream of water from a pipe's mouth (thing 20191, at both times; args: the cause, the setting it
 // falls in, the mouth's height over the floor here, and NOW the tag of the basin whose water it falls onto,
-// THEN 0: it falls to the floor and leaves a wet patch, a step out from the wall the thing faces away from).
+// THEN 0: it falls to the floor and leaves a wet patch 12 out the way the thing faces). MAP21: from the bore of
+// the real pipe in the pit (PLAN.md, "MAP21: the pipe is real").
 // Shown and hidden by the cause's setting at once; it trickles while shown.
 class AjarStream : Actor
 {
@@ -337,7 +338,7 @@ class AjarStream : Actor
 	Actor patch;
 	double floorAt;
 	bool flowing;
-	Default { +NOBLOCKMAP +NOGRAVITY +DONTSPLASH RenderStyle "Translucent"; Alpha 0.9; XScale 2; }
+	Default { +NOBLOCKMAP +NOGRAVITY +DONTSPLASH RenderStyle "Translucent"; Alpha 0.9; XScale 1.5; }	// 12 wide: thinner than the bore (14)
 	States { Spawn: AJXS ABCD 3 Bright; Loop; }
 
 	override void PostBeginPlay()
@@ -392,6 +393,12 @@ class AjarStreamPatch : Actor
 	States { Spawn: AJXP A -1; Stop; }
 }
 
+class AjarTourCam21 : Actor        // the pipe views' eye (MODE=41): holds still where it is put
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH CameraHeight 0; Height 2; Radius 1; }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
 // NOW: the emitter's wreck on its inlay (thing 20189), where THEN's stands. Not solid, as THEN's is not.
 class AjarEmitterWreck : Actor
 {
@@ -407,6 +414,7 @@ class AjarEmitterWreck : Actor
 //   2 the three causes set by shots from NOW through the clocked door (posed)
 //   3 views (tools/smoke_MAP21_3.cfg shoots every 70 tics)
 //   5 the wall over every frame and far side, THEN and NOW (tools/smoke_MAP21_5.cfg shoots every 35 tics)
+//  41 the pipe in the pit, real: views from an eye held still (tools/smoke_MAP21_41.cfg shoots every 70 tics)
 //   9 doors beside walls and levers (leaf.zs): the clocked door's leaf in the machine keeps off its wings, at both
 //     times alike; real USE presses at each cause's lever with a door hung beside it (RED, the clocked door hung
 //     THEN, the clocked door hung NOW and its shadow THEN) from in front of the lever, of its end nearer the frame
@@ -448,10 +456,10 @@ class LongRunTest : EventHandler
 	}
 	bool IsKnightsStep(AjarKennelStep s) { return s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 24) < 0.01 && s.bones && s.bones.who == bigOne; }
 	// a HellKnight THEN at x, y + OFF (x, y NOW's), killed at once
-	void KillThen(double x, double y)
+	void KillThen(double x, double y, class<Actor> kind = "HellKnight")
 	{
 		Vector2 p = (x, y + OFF);
-		bigOne = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZatPoint(p)));
+		bigOne = Actor.Spawn(kind, (p, level.PointInSector(p).floorplane.ZatPoint(p)));
 		if (bigOne) bigOne.DamageMobj(null, null, bigOne.health + 1000, 'None');
 	}
 	// its body THEN and its bones NOW gone again (the step goes with its bones)
@@ -514,6 +522,42 @@ class LongRunTest : EventHandler
 		Actor a;
 		while (a = Actor(it.Next())) if (a.args[0] == cause) n++;
 		return n;
+	}
+	// key 1's cyberdemon (PLAN.md, "MAP21: a cyberdemon in key 1's ambush"): on Resident and up, its last wave
+	const CYBER_X = LX + 512; const CYBER_Y = 96;
+	// its ambush, before key 1 is taken: one, a cyberdemon, 6 s on, at the street doors THEN
+	bool CyberAmbush()
+	{
+		int n = 0, at = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.args[0] == 1 && a.args[1] == 16)
+		{
+			n++;
+			if ((a.pos.xy - (CYBER_X, OFF + CYBER_Y)).Length() < 4 && a.args[2] == 6) { at++; cyberWave = a; }
+		}
+		return n == 1 && at == 1;
+	}
+	string CyberAmbushInfo()
+	{
+		string s = String.Format("skill %d (1 Just visiting .. 4 Night shift):", G_SkillPropertyInt(SKILLP_ACSReturn) + 1);
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.args[0] == 1)
+			s = s .. String.Format(" %d at (%.0f,%.0f) after %d;", a.args[1], a.pos.x, a.pos.y, a.args[2]);
+		return s;
+	}
+	// ... after: it came in there, as the last wave. A walkthrough's ambushers are gone the tic they come (ajar.zs,
+	// AmbushTick), before any event sees them; an ambush thing goes once its monster stands at its spot (one whose
+	// place is taken stays and tries again), so the cyberdemon's ambush thing gone is the cyberdemon come in there
+	Actor cyberWave;
+	bool watchCyber;
+	int keyTic, cyberCame;      // the tic it came (tic counts from 1), 0 not yet
+	void SeeCyberCome() { if (watchCyber && !cyberCame && !cyberWave) cyberCame = tic; }
+	bool CyberIn() { return cyberCame > 0 && cyberCame - keyTic > 150 && Ambushers(1) == 0; }
+	string CyberInInfo()
+	{
+		return !cyberCame ? "its ambush thing still there" : String.Format("came in %d tics after key 1's check (6 s: 210 after the key)", cyberCame - keyTic);
 	}
 	AjarPressureDoor PDoor() { return AjarPressureDoor(ThinkerIterator.Create("AjarPressureDoor").Next()); }
 
@@ -640,12 +684,14 @@ class LongRunTest : EventHandler
 				clocked != null, shadow != null, red != null, blue != null, desk != null));
 		}
 		cur = 0;
+		SeeCyberCome();
 		if (mode == 1) Walk(mo);
 		else if (mode == 2) Shots(mo);
 		else if (mode == 3) Views(mo);
 		else if (mode == 4) Causes(mo);
 		else if (mode == 5) FrameViews(mo);
 		else if (mode == 9) Doors(mo);
+		else if (mode == 41) PipeViews(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -675,6 +721,11 @@ class LongRunTest : EventHandler
 		if (S()) { KillThen(3456, 448); Next(); }
 		if (S()) Wait(10);
 		if (S()) { let s = StepAt((3456, 448)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); Next(); }
+		// ... and a cyberdemon killed THEN where key 1's ambush brings it in (PLAN.md, "MAP21: a cyberdemon in key 1's ambush"):
+		// its bones NOW a step 24 high of its radius, 40, where it died
+		if (S()) { KillThen(CYBER_X, CYBER_Y, "Cyberdemon"); Next(); }
+		if (S()) Wait(10);
+		if (S()) { let s = StepAt((CYBER_X, CYBER_Y)); Check("bonesOfACyberdemonKilledThenAStepNow", s && s.bSolid && abs(s.height - 24) < 0.01 && abs(s.radius - 40) < 0.01 && s.bones && s.bones.who == bigOne, StepInfo(s)); ClearBones(); Next(); }
 		// the hall is sealed NOW: its one door is bolted on the vestibule's side
 		if (S()) Go(mo, 300, 80);
 		if (S()) Go(mo, 700, 80);
@@ -826,10 +877,13 @@ class LongRunTest : EventHandler
 		if (S()) { Check("intoLobbyThen", InThen(mo) && mo.pos.x > LX && mo.pos.x < LX + 1024, Where(mo)); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 320);
 		if (S()) Go(mo, LX + 330, OFF + 470);
+		// key 1's ambush on Resident holds one cyberdemon, its last wave, 6 s on, at the street doors THEN
+		if (S()) { Check("key1AmbushOneCyberdemonAtTheStreetDoors", CyberAmbush(), CyberAmbushInfo()); Next(); }
 		if (S()) Go(mo, LX + 512, OFF + 470);
-		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); Next(); }
+		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = tic; Next(); }
 		if (S()) Wait(250);
 		if (S()) { Check("key1Ambush", Ambushers(1) == 0, String.Format("%d still to come", Ambushers(1))); Next(); }
+		if (S()) { Check("key1CyberdemonCameInAtTheStreetDoors", CyberIn(), CyberInInfo()); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 470);
 		if (S()) Go(mo, LX + 330, OFF + 320);
 		if (S()) Go(mo, LX + 40, OFF + 320);
@@ -1467,6 +1521,18 @@ class LongRunTest : EventHandler
 				sn && st ? String.Format("now %d then %d", sn.Shown(), st.Shown()) : "no streams");
 			Check("streamFallsOntoTheWaterNow", sn && abs(sn.pos.z - Water()) < 1 && abs(sn.pos.z + sn.scale.y * 64 - (-16)) < 1, sn ? String.Format("from %.1f to %.1f, water %.1f", sn.pos.z + sn.scale.y * 64, sn.pos.z, Water()) : "");
 			Check("streamFallsToTheFloorThen", st && abs(st.pos.z - PIT) < 1 && abs(st.pos.z + st.scale.y * 64 - (-16)) < 1, st ? String.Format("from %.1f to %.1f", st.pos.z + st.scale.y * 64, st.pos.z) : "");
+			// the pipe is real (PLAN.md, "MAP21: the pipe is real"): over the stream the pipe's ceiling, its mouth at
+			// -16; 20 east of it the room's (216); the stream's top is that ceiling
+			for (int k = 0; k < 2; k++)
+			{
+				AjarStream s = k ? st : sn;
+				double y = PIPE_Y + (k ? OFF : 0);
+				double c = CZ(PIPE_X, y), room = CZ(PIPE_X + 20, y);
+				Check(k ? "pipeIsRealThen" : "pipeIsRealNow", abs(c - (-16)) < 0.01 && abs(room - 216) < 0.01
+					&& s && (s.pos.xy - (PIPE_X, y)).Length() < 0.5 && abs(s.pos.z + s.scale.y * 64 - CZ(s.pos.x, s.pos.y)) < 1,
+					String.Format("ceiling over the stream %.1f, 20 east %.1f; the stream at (%.1f,%.1f), its top %.1f",
+						c, room, s ? s.pos.x : 0, s ? s.pos.y : 0, s ? s.pos.z + s.scale.y * 64 : 0));
+			}
 			Next();
 		}
 		// the valve's lever, beside 125: shut, and both streams stop at once; open again, both run
@@ -1521,6 +1587,46 @@ class LongRunTest : EventHandler
 		if (S()) { UseBeside(mo, 1600, OFF + 2352, (1632, OFF + 2320)); Next(); }
 		if (S()) Wait(1);
 		if (S()) { Check("beamLeverBesideItsFrame", Cause(BEAM).setting == 0, String.Format("setting %d", Cause(BEAM).setting)); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=41: the pipe in the pit, real (PLAN.md, "MAP21: the pipe is real"; tools/smoke_MAP21_41.cfg shoots
+	// every 70 tics, two a view): the valve as found (open, the streams running), from an eye held still ===========
+	const PIPE_X = 592; const PIPE_Y = 1248;
+	AjarTourCam21 cam;
+	static const double PV[] = {
+		// the eye x, y (NOW's), z; where it looks: x, y, z; THEN (1) or NOW (0)
+		650, 1320, -15,   592, 1248, 24,  0,     // 0 NOW from the ledge, close: along the wall at the pipe
+		606, 1284, -62,   592, 1248, -16, 0,     // 1 NOW its mouth from below, low at the ledge's edge
+		1200, 1280, 1,    592, 1248, 40,  0,     // 2 NOW from the landing by 105, west across the pit
+		610, 1430, -15,   592, 1248, 60,  0,     // 3 NOW from the north, along the wall: the pipe clear of it
+		650, 1320, -15,   592, 1248, 24,  1,     // 4 THEN from the ledge, close
+		612, 1252, -159,  592, 1248, -16, 1,     // 5 THEN its mouth from the pit's floor under it
+		1200, 1280, 1,    592, 1248, 40,  1      // 6 THEN from the landing by 125
+	};
+	void PipeViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		for (int v = 0; v * 7 < PV.Size(); v++)
+		{
+			if (S())
+			{
+				double dy = PV[v * 7 + 6] ? OFF : 0;
+				Vector3 eye = (PV[v * 7], PV[v * 7 + 1] + dy, PV[v * 7 + 2]);
+				Vector3 at = (PV[v * 7 + 3], PV[v * 7 + 4] + dy, PV[v * 7 + 5]);
+				if (!cam) cam = AjarTourCam21(Actor.Spawn("AjarTourCam21", eye));
+				cam.SetOrigin(eye, false);
+				Vector3 d = at - eye;
+				cam.angle = VectorAngle(d.x, d.y);
+				cam.pitch = -atan2(d.z, d.xy.Length());
+				cam.ClearInterpolation();
+				mo.player.camera = cam;
+				Info(String.Format("pipe view %d (%s): eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f; valve %d", v, dy ? "THEN" : "NOW",
+					eye.x, eye.y, eye.z, cam.angle, cam.pitch, Cause(VALVE).setting));
+				Next();
+			}
+			if (S()) Wait(139);
+		}
 		if (S()) Done();
 	}
 
