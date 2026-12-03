@@ -85,8 +85,18 @@ H_CLOSET_ITEMS = ((2013, 3008, 3744), (17, 3008, 3680))     # (MAP08's own coord
 H_NW = (79, 80, 90, 91, 92, 93, 94, 95, 96)
 H_SE = (23, 22, 25, 26)
 H_K = (47, 48, 49, 50, 51, 60)
+# The lion's cage (PLAN.md, "MAP26: the room behind E, the lion's cage", built 2026-12-03): the room behind E (18) was
+# id's teleporter room; the METAL4 block in its east side is a cabin. Kept now: its door 20 (64 by 64, tag 1: 10001),
+# whose face is the lion (line 243, upper SW2LION: GR Door_Open, as id's: a shot opens it, for good), and the cabin 16
+# behind it (64 by 64, 128 high); id's teleporter between them (line 249) is off. The pads at the block's ends (17, 19)
+# stay cut (lines 242 and 248, walls). In the cabin an arch-vile on every skill, asleep, facing the lion, and behind
+# it against the east wall a BFG9000: the level's only one.
+H_CAGE = (20, 16)
+H_CAGE_LINES_OFF = (242, 248, 249)  # 242 and 248: the pads' teleporters (walls once 17 and 19 are cut); 249 the cabin's
+H_CAGE_VILE = (64, 2520, 2528, 180)     # (MAP08's own = the level's) its box 2500..2540: clear of the door's line (2496)
+H_CAGE_BFG = (2006, 2544, 2528)
 H_KEEP = (30, 35, 74, 75, 36, 33, 31, 45, 42, 82, 78, 76, 37, 34, 32, 46, 43, 84, 77, 66, 18, 28, 44, 39, 83) + H_K \
-    + H_NE + H_NW + H_SE + H_CLOSET
+    + H_NE + H_NW + H_SE + H_CLOSET + H_CAGE
 H_ALCOVES = (74, 75, 36, 33, 31, 45, 42, 82, 77, 66, 18, 28, 44, 39, 83)
 H_DOORS = (78, 76, 37, 34, 32, 46, 43, 84)
 H_NICHE = 93                       # the red skull's niche: BLUE leans there
@@ -118,8 +128,12 @@ def hub(wadf, xl):
         p.set_sector(s, heightfloor=0)
     for s in H_DOORS:
         p.set_sector(s, heightfloor=0, heightceiling=0)
+    # the cage at the hub's floor too (id's 8: a step down out of it, and its door's lower face bare once the room is at
+    # 0); the door shut on its floor (id's stood 8 open, a slit the arch-vile would see and burn the player through)
+    p.set_sector(20, heightfloor=0, heightceiling=0)
+    p.set_sector(16, heightfloor=0)
     p.trim(sectors=H_KEEP)
-    for i in (242, 243, 248):                     # id's teleports and a door on the E room's walls, now walls
+    for i in H_CAGE_LINES_OFF:                    # id's teleports on the E room's walls and into the cabin: off
         p.set_line(i, None)
     line, tex = H_CLOSET_WALL                      # the reward closet (the third version, point 1)
     p.set_side(line, texturemiddle=tex)
@@ -153,15 +167,18 @@ def hub(wadf, xl):
         p.gate(line, gid, far_id(RED))
     # SE: the doorway's near end in the pit's south wall, frame 107 in the corridor's west wall
     line, at = PIT_WAY
-    m1, m2, out = p.cut(line, at, 150 + WAY, 250 + WAY, width=128, height=128, arch="frame", stub=STUB_W)
+    m1, m2, out = p.cut(line, at, 150 + WAY, 250 + WAY, width=128, height=128, arch="frame", stub=STUB_W, fit=True)
     mid = ((m1[0] + m2[0]) / 2 - out[0] * 24, (m1[1] + m2[1]) / 2 - out[1] * 24)
     p.add_thing(ajarmap.DOOR_T, mid[0], mid[1], arg0=250 + WAY, arg2=150 + WAY, arg3=1)
     line, at = PIT_FRAME
-    p.cut(line, at, F_PIT, HUB["E"][1], width=128, height=128, stub=STUB_W)
+    p.cut(line, at, F_PIT, HUB["E"][1], width=128, height=128, stub=STUB_W, fit=True)
     line, at = K_YELLOW
-    p.cut(line, at, far_id(YELLOW), HUB["E"][1], far_colour=YELLOW, width=128, height=128, stub=STUB_W)
+    p.cut(line, at, far_id(YELLOW), HUB["E"][1], far_colour=YELLOW, width=128, height=128, stub=STUB_W, fit=True)
     for kind, x, y, ang, least in E_TENANTS:      # the tenants behind E
         monster(p, kind, x, y, ang, least)
+    kind, x, y, ang = H_CAGE_VILE                 # the lion's cage: the arch-vile, every skill, and the BFG behind it
+    monster(p, kind, x, y, ang, 1)
+    p.add_thing(*H_CAGE_BFG)
     return p
 
 
@@ -213,7 +230,7 @@ def underhalls(wadf, xl):
         p.set_side(i, texturetop="DOORRED2", texturebottom="DOORRED2", offsetx=0)
         l.pop("dontpegtop", None)
     line, at = A_FRAME
-    p.cut(line, at, F_A, HUB["E"][1], width=128, stub=STUB_W)
+    p.cut(line, at, F_A, HUB["E"][1], width=128, stub=STUB_W, fit=True)
     line, a, b = A_BAY
     p.seam(line, (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy))
     p.add_thing(82, 1696, 944)                     # the closet's super shotgun, in the bay (MAP02's own coordinates)
@@ -233,6 +250,7 @@ def underhalls(wadf, xl):
 # side never came into the box. Level with the hall, the box is walked into from the hall on two sides; its stairs
 # (108 to 114) end 112 over it.
 C_BOX, C_BOX_FLOOR = 115, -512
+C_BLOCK_SIDE = "BRONZE3"         # the crusher's block's side, as id's lines 301 to 303 show it to the hall
 C_KEEP = (101, 102, 103, 108, 109, 110, 111, 112, 113, 114, 115, 117, 118, 123, 124, 125)
 C_RIVER, C_PEN = 101, 102
 C_RIVER_TAG = 90                   # (MAP06 has no tag 90: 20090 in the level)
@@ -267,9 +285,20 @@ def crusher(wadf, xl):
         if t is not None and ((t["type"] in classic.MONSTER_TYPES and not 87 <= i <= 90) or t["type"] in KEYS):
             p.remove_thing(i)
     line, at = C_RED
-    p.cut(line, at, far_id(RED), HUB["E"][1], far_colour=RED, width=128, height=128, stub=STUB_W)
+    m1, m2, _ = p.cut(line, at, far_id(RED), HUB["E"][1], far_colour=RED, width=128, height=128, stub=STUB_W, fit=True)
+    # The crusher's side at RED's far side (2026-12-03: Vadim, "I kind of don't see it's side"). The cut's mouth is a
+    # two-sided line between the box and the recess (128 high); once the crusher's block is lower than the recess's
+    # ceiling, its face over the mouth is that line's upper part on the recess's side, which had no texture: through RED
+    # the block was not seen coming down. It gets the face the hall sees (id's lines 301 to 303, BRONZE3), drawn up from
+    # the block's bottom so that it comes down with it (not pegged to the top: the wall over the mouth on the box's side,
+    # SUPPORT3, is then laid from the recess's ceiling up, 256 under the box's, as the wall beside it is from the ceiling)
+    k = next(i for i, o in enumerate(p.lines) if o is not None and "sideback" in o
+             and {tuple(p.verts[o["v1"]]), tuple(p.verts[o["v2"]])} == {tuple(m1), tuple(m2)})
+    p.lines[k].pop("dontpegtop", None)
+    p.sides[p.lines[k]["sideback"]]["texturetop"] = C_BLOCK_SIDE
+    p.notes.append(f"line {k} (RED's far side's mouth in the crusher's box): back upper {C_BLOCK_SIDE}, not pegged to the top")
     for fid, line, at in C_FRAMES:
-        p.cut(line, at, fid, HUB["E"][1], width=128, height=128, stub=STUB_W)
+        p.cut(line, at, fid, HUB["E"][1], width=128, height=128, stub=STUB_W, fit=True)
     p.add_thing(6, *C_YELLOW)
     # the horde, in the pen: (kind, how many from skill 1, from 3, from 4)
     # (on 4-5 only 4 more than on 3: the pen and the river hold 69 bodies whose boxes do not touch, and a body that
@@ -313,9 +342,9 @@ def arena(wadf, xl):
     l = p.lines[mid]
     p.seam(mid, p.verts[l["v1"]], p.verts[l["v2"]])
     line, at = D_DOORWAY
-    p.cut(line, at, 250 + WAY2, 150 + WAY2, width=128, height=D_H, arch="far", stub=STUB_W)
+    p.cut(line, at, 250 + WAY2, 150 + WAY2, width=128, height=D_H, arch="far", stub=STUB_W, fit=True)
     for fid, line, at in D_FRAMES:
-        p.cut(line, at, fid, HUB["E"][1], width=128, height=D_H, stub=STUB_W)
+        p.cut(line, at, fid, HUB["E"][1], width=128, height=D_H, stub=STUB_W, fit=True)
     # company for id's twelve (skill 3): nothing that 666 (mancubi) or 667 (arachnotrons) counts
     ring = [(3001, 10, 4, 3)]
     yard = [(3001, 6, 4, 3), (71, 0, 0, 3)]
@@ -372,14 +401,14 @@ def circle(wadf, xl):
     p.add_thing(O_PRIZE[0], O_PRIZE[1], O_PRIZE[2])
     # the first doorway's far end in the porch
     line, at = O_PORCH_WAY
-    p.cut(line, at, 250 + WAY, 150 + WAY, width=128, height=128, arch="far", stub=STUB_W)
+    p.cut(line, at, 250 + WAY, 150 + WAY, width=128, height=128, arch="far", stub=STUB_W, fit=True)
     # the second doorway's near end in room 36 (a door without a leaf, fixed in its frame), then frame 108
     line, at = O_ROOM_WAY
-    m1, m2, out = p.cut(line, at, 150 + WAY2, 250 + WAY2, width=128, height=128, arch="frame", stub=STUB_W)
+    m1, m2, out = p.cut(line, at, 150 + WAY2, 250 + WAY2, width=128, height=128, arch="frame", stub=STUB_W, fit=True)
     mid = ((m1[0] + m2[0]) / 2 - out[0] * 24, (m1[1] + m2[1]) / 2 - out[1] * 24)
     p.add_thing(ajarmap.DOOR_T, mid[0] - p.dx, mid[1] - p.dy, arg0=250 + WAY2, arg2=150 + WAY2, arg3=1)
     line, at = O_ROOM_FRAME
-    p.cut(line, at, F_O, HUB["E"][1], width=128, height=128, stub=STUB_W)
+    p.cut(line, at, F_O, HUB["E"][1], width=128, height=128, stub=STUB_W, fit=True)
     # Ajar's tenants: cacodemons over the three nukages, hell knights on the ring's west half, and on the island
     spots = grid(p, O_INNER, (40, 870, 920, 1760), 128, avoid=[(480, 1312)], margin=40)
     spots = [q for q in spots if not (360 <= q[0] <= 600 and 1190 <= q[1] <= 1800)]    # (off the island and the strip)
@@ -507,14 +536,14 @@ def own():
              raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N), d_look="bay_green")
     (g1, g2) = A_GREEN
     ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (0, 1), 8, far_id(GREEN), HUB["E"][1],
-                   far_colour=GREEN, height=128, stub=STUB_W)
+                   far_colour=GREEN, height=128, stub=STUB_W, fit=True)
     # A's blue armour room's bay (A_BAY_V) with VIOLET's far side, as high as the room (raised to 168), with A's music;
     # not the secret itself (79 is): the secret is counted a step further, in the room
     m.sector([(x + ax, y + ay) for x, y in A_BAY_V], floor=40, ceil=168, wall="BIGBRIK1", ftex="CRATOP2", ctex="FLAT5_5",
              light=128, raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N), d_look="bay_violet")
     (v1, v2) = A_VIOLET
     ajarmap.recess(m, (v1[0] + ax, v1[1] + ay), (v2[0] + ax, v2[1] + ay), (0, -1), 40, far_id(VIOLET), HUB["E"][1],
-                   far_colour=VIOLET, height=128, stub=STUB_W)
+                   far_colour=VIOLET, height=128, stub=STUB_W, fit=True)
 
     # the hub's alcoves behind N, SW and W: an own sector behind each, at the hub's floor, 136 high (the alcoves' ceiling)
     hall = dict(wall="STARTAN3", ftex="FLAT14", ctex="CEIL4_3", light=144)
@@ -535,7 +564,7 @@ def own():
     # 128 wide, no special), which map26.zs opens for good when the stair has risen (667). Until then nothing leads from
     # the night room to the arena.
     nx, ny = NIGHT_ROOM
-    ajarmap.way_home(m, nx, ny, BLUE, only=True, width=128, height=128, stub=STUB_W)
+    ajarmap.way_home(m, nx, ny, BLUE, only=True, width=128, height=128, stub=STUB_W, fit=True)
     for t, x, y in ((2013, nx + 224, ny + 208), (2012, nx + 96, ny + 208)):
         m.thing(x, y, t, d_place="NR")
     ajarmap.steel(m, (nx + 96, ny), (nx + 224, ny), (0, -1), 0, TAG_NIGHTDOOR)
@@ -543,7 +572,7 @@ def own():
     m.sector([(nx + 64, vy - 128), (nx + 256, vy - 128), (nx + 256, vy), (nx + 64, vy)],
              floor=0, ceil=160, wall="BRICK4", ftex="RROCK20", ctex="F_SKY1", light=192, d_look="d_vest")
     ajarmap.recess(m, (nx + 224, vy - 128), (nx + 96, vy - 128), (0, -1), 0, 250 + WAY3, 150 + WAY3, arch="far",
-                   height=128, stub=STUB_W)
+                   height=128, stub=STUB_W, fit=True)
 
     # D: the block in the hole. The stair's first step (tag 667: id's 667 raises it by its lower texture, 16, as it
     # raised id's), its top (40, the height of id's), the third doorway's near end in the top's north wall (where the
@@ -557,7 +586,7 @@ def own():
              floor=40, ceil=D_SKY, wall="BRICK4", side="STEP1", ftex="RROCK20", ctex="F_SKY1", light=192,
              d_look="d_top")
     b1, b2 = (-720 + dx, -176 + dy), (-592 + dx, -176 + dy)
-    ajarmap.recess(m, b1, b2, (0, 1), 40, 150 + WAY3, 250 + WAY3, arch="frame", height=128, stub=24)
+    ajarmap.recess(m, b1, b2, (0, 1), 40, 150 + WAY3, 250 + WAY3, arch="frame", height=128, stub=24, fit=True)
     m.thing((b1[0] + b2[0]) / 2, b1[1] - 24, ajarmap.DOOR_T, args=(250 + WAY3, 0, 150 + WAY3, 1))
 
     # the waves' waiting room, shut: map26.zs moves the first wave into the hub when the yellow card is taken, the
