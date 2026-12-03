@@ -28,6 +28,7 @@
 // - The third version: everything on the Circle's island dead (what stood there at the load, wherever it is now), the
 //   strip north of it (id's tag 4: 50004) rises 128 to the ring's floor, in the ring's flat and no longer nukage: the
 //   island's bridge, and its prize can be fetched.
+// - 667 once risen rises no more (2026-12-03, with the lion's cage: an arch-vile in the hub): Keep667.
 // The doors' rules for MAP26 alone (AjarSense, enemies.zs: Wide, DoomEyes, LeadsToMonsters, Leashed) are there, and
 // the leash of the hub's key gates (doomlab.zs, AjarDoomLab.Leash).
 
@@ -57,6 +58,8 @@ class Map26 : EventHandler
 	int waveAt, wave2At, lastFightAt, ledgesAt, nightAt, bridgeAt;
 	Array<Actor> islanders;          // what stood on the island at the load
 	AjarDoor blueDoor;
+	Actor keeper667;                 // an arachnotron out of the world once 667 has risen (Keep667)
+	const KEEP_X = 3400; const KEEP_Y = 1260;     // (in the waves' waiting room; unlinked, it is nowhere)
 
 	static Map26 Get() { return Map26(EventHandler.Find("Map26")); }
 
@@ -164,8 +167,28 @@ class Map26 : EventHandler
 			nightOpen = true;
 			nightAt = level.maptime;
 			level.ExecuteSpecial(11 /* Door_Open */, null, null, false, NIGHT_DOOR, 16);
+			Keep667();
 		}
 		if (!bridgeUp && islanders.Size() && !IslandersAlive()) RaiseBridge();
+	}
+
+	// Dead Simple's 667 is Doom's own (map07special, A_BossDeath): an arachnotron dies and none of its class lives, and
+	// the stair's first step rises by its texture, 16. A second time (one raised by an arch-vile and killed again: the
+	// lion's cage holds one in the hub, the Circle's island another on skills 4-5) it would rise 16 more, to 40: 32 over
+	// the arena, which nobody climbs, and the way on to the night room would be gone. So once it has risen, an
+	// arachnotron lives on out of the world (in no blockmap and no sector, frozen, not counted, not hurt, not seen):
+	// Doom's check finds a living one, and nothing rises again. (666 lowers to the lowest floor: a second time does
+	// nothing, and needs no keeper.)
+	void Keep667()
+	{
+		keeper667 = Actor.Spawn("Arachnotron", (KEEP_X, KEEP_Y, 0), NO_REPLACE);
+		if (!keeper667) return;
+		keeper667.ClearCounters();
+		keeper667.bInvulnerable = true;
+		keeper667.bShootable = false;
+		keeper667.bInvisible = true;
+		keeper667.A_ChangeLinkFlags(1, 1);
+		keeper667.Deactivate(null);
 	}
 
 	// a wave into the hub: each to the first place with room on a grid over the octagon (64 apart), from a place of its
@@ -228,7 +251,8 @@ class Map26 : EventHandler
 //     armour room (seen through, not passed), the Circle (its lift out of both nukages, its stair out of the south one,
 //     the island: its tenants stay, not reached, the bridge when they are dead, the prize), both waves (as many as the
 //     skill has: EXTRA="+skill n");
-//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n);
+//     and (2026-12-03) the lion's cage: a shot opens it, the arch-vile comes out, the BFG behind it;
+//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 69 since 2026-12-03);
 //  10 the look board's tour (tools/smoke_MAP26_10.cfg).
 class Map26Test : EightTest
 {
@@ -280,12 +304,12 @@ class Map26Test : EightTest
 		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && (piece < 0 || PieceOf(a) == piece)) n++;
 		return n;
 	}
-	void KillAll(class<Actor> cls, int piece = -1, Actor by = null)
+	void KillAll(class<Actor> cls, int piece = -1, Actor by = null, bool spareCage = false)
 	{
 		let it = ThinkerIterator.Create(cls);
 		Actor a;
 		Array<Actor> list;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && (piece < 0 || PieceOf(a) == piece)) list.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && (piece < 0 || PieceOf(a) == piece) && !(spareCage && InCage(a))) list.Push(a);
 		for (int i = 0; i < list.Size(); i++) Kill(list[i], by);
 	}
 	void Remove(Actor a) { if (a) { a.ClearCounters(); a.Destroy(); } }
@@ -723,6 +747,11 @@ class Map26Test : EightTest
 			Check("arachnotronsDead667", FloorOf(667) > 23.9, String.Format("the first step %.1f", FloorOf(667)));
 			Check("theNightRoomsDoorOpensWithTheStair", lv.nightOpen && Opening(Tagged(TAG_NIGHT)) > 128, String.Format("opened at %d; %.0f open", lv.nightAt, Opening(Tagged(TAG_NIGHT))));
 		}
+		// an arachnotron raised (as an arch-vile would) and killed again: the step stays where 667 put it (Map26.Keep667)
+		if (At()) raised = arachs.Size() > 0 && mo.RaiseActor(arachs[0], 2 /* RF_NOCHECKPOSITION */);
+		if (Seg(40) && tt == 39) { Info(String.Format("an arachnotron raised %d, its health %d", raised, raised ? arachs[0].health : 0)); Kill(arachs[0], mo); }
+		if (Seg(140) && tt == 139) Check("aRaisedArachnotronKilledAgainRaisesNoMore", raised && arachs[0].health <= 0 && FloorOf(667) < 24.1 && lv.keeper667 != null,
+			String.Format("the first step %.1f; the keeper %d", FloorOf(667), lv.keeper667 != null));
 		// 12 up the stair; the third doorway (BLUE in hand), the vestibule, through the opened door into the night room;
 		// BLUE in the brass frame; through it: the level ends
 		if (At()) { Pose(mo, DX - 656, DY - 330, 90); WalkTo(DX - 656, DY - 236); }
@@ -738,6 +767,7 @@ class Map26Test : EightTest
 		if (Seg(60) && tt == 59) Check("levelNotEnded", false, Where(mo));
 	}
 	const RUNKEY = 0x3200;
+	bool raised;
 	const CZFLOOR = -512;            // The Crusher's hall floor
 	int health0;
 	bool ThingNear(class<Actor> cls, Vector2 p, double r = 32)
@@ -1357,13 +1387,49 @@ class Map26Test : EightTest
 		}
 		if (At())
 		{
-			KillAll("Actor", 1, mo);
+			KillAll("Actor", 1, mo, true);
 			Info(String.Format("the second wave came with the blue card at tic %d (in %d)", lv.wave2At, lv.wave2In));
 			int n = 0;
 			for (int k = 0; k < wave2.Size(); k++) if (wave2[k] && PieceOf(wave2[k]) == 1 && (wave2[k].pos.xy - (2016, 2592)).Length() < 260) n++;
 			Check("theSecondWaveCameWithTheBlueCard", lv.wave2In && n == wave2.Size(), String.Format("%d of %d (killed since)", n, wave2.Size()));
 		}
+		// the lion's cage (PLAN.md, "MAP26: three mends and the lion's cage"): behind the hub's E door, in id's teleporter
+		// cabin, an arch-vile asleep (every skill) and a BFG9000 behind it. The player shoots the lion (its door, 10001,
+		// shut on its floor); it opens for good; the arch-vile comes out after him (into the room, x < 2432); killed, the
+		// BFG is fetched through the open door. (The hub's dead lie all round: what it raises meanwhile is counted.)
+		if (At())
+		{
+			vile = null;
+			let it = ThinkerIterator.Create("Archvile");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.health > 0 && InCage(a)) vile = a;
+			Check("theArchvileAsleepInTheCage", vile && !vile.target && Opening(Tagged(TAG_CAGE)) < 1 && ThingNear("BFG9000", (2544, 2528)),
+				String.Format("%s; the cage's door %.0f open", vile ? Where(vile) : "no arch-vile", Opening(Tagged(TAG_CAGE))));
+			Pose(mo, 2300, 2528, 0);
+			mo.player.cheats &= ~CF_NOTARGET;
+			raisedBy = Alive("Actor", 1);
+		}
+		if (At()) mo.LineAttack(0, 1024, 0, 5, 'Hitscan', "BulletPuff");
+		if (Seg(80) && tt == 79) Check("aShotOpensTheLion", Opening(Tagged(TAG_CAGE)) > 120, String.Format("the cage's door %.0f open", Opening(Tagged(TAG_CAGE))));
+		if (Seg(420))
+		{
+			if (!vileOut && vile && vile.health > 0 && vile.pos.x < 2432) vileOut = tt + 80;
+			if (tt == 419)
+			{
+				Check("theArchvileComesOut", vileOut > 0, String.Format("out within %d tics of the shot; %s; it raised %d (the hub's living %d, %d before)", vileOut, vile ? Where(vile) : "gone",
+					Alive("Actor", 1) - raisedBy, Alive("Actor", 1), raisedBy));
+				mo.player.cheats |= CF_NOTARGET;
+				KillAll("Actor", 1, mo);
+				Pose(mo, 2300, 2528, 0);
+				WalkTo(2540, 2528);
+			}
+		}
+		if (Seg(120) && tt == 119) Check("theBFGBehindIt", mo.CountInv("BFG9000") > 0, Where(mo));
 	}
+	Actor vile;
+	int vileOut, raisedBy;
+	const TAG_CAGE = 10001;          // the lion's door (Tricks and Traps' 20, tag 1)
+	bool InCage(Actor a) { return a.pos.x > 2496 && a.pos.x < 2560 && a.pos.y > 2496 && a.pos.y < 2560; }
 
 	// === MODE=9: views ==========================================================================================
 	// a gate opened by the player's USE in front of it, and the player put back where he stood: the screenshot of the
@@ -1452,7 +1518,57 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 54 - 40) level.ExecuteSpecial(11, null, null, false, TAG_NIGHT, 64);
 		View(mo, 54, NX + 160, NY + 210, 270, "the night room: its door to the vestibule open (as after 667), the vestibule beyond");
 		View(mo, 55, NX + 160, NY - 120, 90, "the vestibule: the open door, the night room beyond");
-		if (tic == 20 + 70 * 56 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		// 2026-12-03 (PLAN.md, "MAP26: three mends and the lion's cage"): the teleporters' pads, panned as id laid them
+		ViewP(mo, 56, AX + 1010, AY + 416, 180, 30, "A: Underhalls' teleporter (94) from the blue armour room: its pad whole, as in Doom II");
+		ViewP(mo, 57, CX2 + 640, CY2 + 330, 253, 40, "C: the nook's teleporter (125, The Crusher's) from the nook: its pad whole");
+		// a hung door's leaf as high as its frame (128): GREEN in a frame of C's hall, open, as Vadim stood; its far side
+		// open and shut; RED in a hub gate
+		if (tic == 20 + 70 * 58 - 5) HangIn(green, FC1, mo);
+		ViewAt(mo, 58, FC1, 220, -90, 0, "C: GREEN hung in frame 102 (the hall's east wall), its leaf open: as high as the frame");
+		ViewAt(mo, 59, FGREEN, 110, 0, 0, "A: GREEN's far side (203) in the closet's bay, GREEN hung (open): C's hall through it");
+		if (tic == 20 + 70 * 60 - 5) TakeDown(green);
+		ViewAt(mo, 60, FGREEN, 110, 0, 0, "A: GREEN's far side (203), GREEN taken down: the shut door's face");
+		if (tic == 20 + 70 * 61 - 5) HangIn(red, E, mo);
+		ViewAt(mo, 61, E, 190, -110, 0, "H: RED hung in E (a gate), its leaf open: as high as the gate's opening");
+		// the crusher's side at RED's far side (Vadim: "I kind of don't see it's side"): through RED in E from the hub, and
+		// from C's hall, the crusher up, half-way and down (moved by script: Ceiling_MoveToValue)
+		View(mo, 62, 2110, 2592, 0, "H: through RED in E: the crusher up (at rest)");
+		if (tic == 20 + 70 * 63 - 30) level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 320, 1);
+		View(mo, 63, 2110, 2592, 0, "H: through RED in E: the crusher half-way (its bottom at -320)");
+		if (tic == 20 + 70 * 64 - 30) level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 504, 1);
+		View(mo, 64, 2110, 2592, 0, "H: through RED in E: the crusher down (-504)");
+		if (tic == 20 + 70 * 65 - 30) level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 128, 1);
+		ViewP(mo, 65, CX2 - 160, CY2 + 620, 90, -8, "C: from the hall, the crusher's box and RED's far side in its north wall: the crusher up");
+		if (tic == 20 + 70 * 66 - 30) level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 320, 1);
+		ViewP(mo, 66, CX2 - 160, CY2 + 620, 90, -8, "C: from the hall: the crusher half-way");
+		if (tic == 20 + 70 * 67 - 30) level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 504, 1);
+		ViewP(mo, 67, CX2 - 160, CY2 + 620, 90, -8, "C: from the hall: the crusher down");
+		if (tic == 20 + 70 * 68 - 40)
+		{
+			level.ExecuteSpecial(47, null, null, false, TAG_CRUSH, 255, 128, 1);
+			level.ExecuteSpecial(11, null, null, false, TAG_CAGE, 64);
+			// E's tenants out of the picture (the room behind E: x 2256..2432)
+			Array<Actor> gone;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.pos.x > 2256 && a.pos.x < 2432 && a.pos.y > 2368 && a.pos.y < 2688) gone.Push(a);
+			for (int k = 0; k < gone.Size(); k++) Remove(gone[k]);
+		}
+		// the lion's cage open: the arch-vile and the BFG behind it
+		View(mo, 68, 2300, 2528, 0, "H: behind E, the lion's cage opened (by script; E's tenants out of the picture): the arch-vile, the BFG behind it");
+		if (tic == 20 + 70 * 69 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
+	void ViewP(Actor mo, int n, double x, double y, double ang, double pitch, string what)
+	{
+		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang, pitch); Info(String.Format("view %d: %s; %s", n + 1, what, Where(mo))); }
+	}
+	// k in front of line id and `side` along it, facing its middle
+	void ViewAt(Actor mo, int n, int id, double k, double side, double pitch, string what)
+	{
+		if (tic != 20 + 70 * n) return;
+		Vector2 p = Off(id, k, side), m = Mouth(id);
+		Pose(mo, p.x, p.y, VectorAngle(m.x - p.x, m.y - p.y), pitch);
+		Info(String.Format("view %d: %s; %s", n + 1, what, Where(mo)));
 	}
 
 	// === MODE=10: the look board's tour (tools/look26.py, tools/board26_shots.sh, tools/smoke_MAP26_10.cfg) =========

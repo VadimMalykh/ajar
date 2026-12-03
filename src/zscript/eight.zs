@@ -139,6 +139,10 @@ class EightTest : EventHandler
 	void UseLeaf(Actor mo, AjarDoor d, int id, double k = 48)
 	{
 		PoseAt(mo, id, k);
+		// a leaf wider than 64 (as wide as its frame: leaf.zs, 2026-12-03) has its middle further out, past the use
+		// range from there: then from k short of its middle, on the same line (a leaf of 64: as before)
+		Vector2 to = d.pos.xy - mo.pos.xy;
+		if (d.Scale.X > 1 && to.Length() > k) { Vector2 p = d.pos.xy - to.Unit() * k; Pose(mo, p.x, p.y, mo.angle); }
 		mo.angle = VectorAngle(d.pos.x - mo.pos.x, d.pos.y - mo.pos.y);
 		PressUse(mo);
 	}
