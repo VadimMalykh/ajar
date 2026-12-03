@@ -34768,4 +34768,23 @@ The flip is the same work (AFTER is not in the leak); the times are noise of a l
   at from MODE=19.
 - The look board's `tools/board25_shots.sh` comment still counts 236 views.
 
+**After main was merged in** (2026-12-03, Claude on Fable; main at 990e4d9: the theatre's cut rooms, "A built way
+out comes down again", the keys on the automap by time, MAP21's pipe). What the section says above of the branch
+alone is changed by this:
+- `half25.zs` no longer defines `RUNKEY`: it is `OpenDoorTest`'s own since the theatre's rooms (the two met only
+  here: the scripts did not load, 2 errors, until it went).
+- `tools/smoke_MAP25_5e.cfg` now ends by running `smoke_MAP25_5f.cfg`: the tour (MODE=5, `-nomonsters`,
+  `TIMEOUT=800`) goes on through AFTER, "tour over: 276 views" (253 and AFTER's 23), 552 shots; the comment in
+  `tools/board25_shots.sh` says 276. The 23 views AFTER were looked at again from the tour (Claude on Fable): Doom's
+  textures, the sky over C to F, the heaps, the breach, BLUE leaning in the hall, the post NOW with its supplies;
+  nothing missing. AFTER is dark (the wings most): to be judged in play.
+- "A built way out comes down again" is in: MODE=1 ends by walking into the mouth after BLUE is hung in 177, as the
+  rule has it; nothing here relies on the hung door staying.
+- The full build on the merged branch ends `built` (the model's lines as above); on it, 0 failed in each: MODE=1
+  124 and levelExited, the same with `CLASSIC=build/none.pk3`; MODE=10 75 and levelExited; MODE=2 23, 3 20, 4 16,
+  8 28; MODE=9 89 (the theatre's rooms: 51 was the branch's alone); MODE=15 42, 16 12, 17 4, 18 4; MODE=40 16 (the
+  keys by time and AFTER together: 12 on main, 8 on the branch alone); MAP=LEAK MODE=1 25; MAP=AFTER MODE=1 20,
+  MODE=2 29; MAP=THEN MODE=9 14; MAP21 MODE=1 92 and levelExited (main's, with the pipe); MAP24 MODE=1 57 and
+  levelExited.
+
 MAP25: nothing owed by this half.
