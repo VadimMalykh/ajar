@@ -690,6 +690,14 @@ class AjarThenHandler : EventHandler
 		while (k = Actor(it.Next())) KeyByTime(k);
 	}
 
+	// (the tests) key k lies to be picked up at its own time: it has the flag, or only the automap's rule holds it off
+	bool KeyLies(Actor k)
+	{
+		let inv = Inventory(k);
+		if (!inv || inv.bDestroyed || inv.Owner) return false;
+		return k.bSpecial || (keysOff.Find(k) < keysOff.Size() && KeyWanted(k));
+	}
+
 	// (the tests) the lying keys at time t: all, and those with the pick-up flag
 	int, int KeysAt(int t)
 	{
