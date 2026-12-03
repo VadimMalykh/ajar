@@ -1210,7 +1210,11 @@ def levels(wadf, xl, only=None):
     if want("MAP25"):
         import map_opendoor
         assert map_opendoor.OFF == (-AFTER_DX, 0), "Entryway AFTER: NOW less the shift THEN (map_opendoor.OFF)"
-        out["MAP25"] = ([entryway_open(wadf, xl), entryway_after(wadf, xl)], map_opendoor.build(classic=True).m)
+        pieces = [entryway_open(wadf, xl), entryway_after(wadf, xl)]
+        lv = map_opendoor.build(classic=True)
+        for hook in getattr(lv, "piece_hooks", ()):     # AFTER's look (tools/look25_after.py): Entryway AFTER's sky
+            hook(pieces)
+        out["MAP25"] = (pieces, lv.m)
     if want("EIGHT"):
         out["EIGHT"] = eight(wadf, xl)
     if want("EIGHT4"):

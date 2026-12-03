@@ -257,6 +257,7 @@ class AjarDoor : Actor
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 		if (IsOld()) sprite = GetSpriteIndex(oldYears > 10 ? fiftySpr[clamp(c, 1, 6)] : tenSpr[clamp(c, 1, 6)]);     // dulled, or flaking
+		else if (!nailer) sprite = AjarDecorAfter25.DoorSprite(c, sprite);     // MAP25's AFTER: BLUE eighty years on (after25look.zs)
 		bInvisible = false;
 		bOnlyVisibleInMirrors = args[3] == 2;      // ajarmap.door(unseen=True), until it is first taken
 		if (bOnlyVisibleInMirrors) { A_RemoveLight('glow'); glowR = 0; }
@@ -327,7 +328,7 @@ class AjarHandler : EventHandler
 		// is only present while the line leads nowhere.
 		TextureID tex;
 		if (toLine) tex.SetNull();
-		else tex = TexMan.CheckForTexture(blankTex, TexMan.Type_Any);
+		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, blankTex), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs)
 		l.sidedef[0].SetTexture(Side.mid, tex);
 		if (!toLine) CratesClear(l);      // a crate in the doorway is not left in the wall (belt.zs)
 	}
