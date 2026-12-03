@@ -34903,9 +34903,10 @@ to The Citadel's exit building, where the night room stands behind id's three ba
 2. **The Citadel** (Doom II MAP19, piece 6, on the 64 grid in the void east or south of the other pieces; its own
    music by place; its checksum in `classic.CHECKSUMS`). Whole, with id's monsters (174 on skill 3, 103 on 1-2, 208
    on 4-5: imps, demons, spectres, zombiemen), but:
-   - **The doorway from the Circle** has its far end in the alcove behind id's start (sector 180 in the north face
-     of the six-sided block south of the start, own about (480, -2330); its floor 8, its ceiling raised from 72 to
-     take a doorway 96 high): the player steps out where id's level begins, the gatehouse and the bridge before him.
+   - **The doorway from the Circle** has its far end in the alcove behind id's start (sector 180, own x 432..496,
+     y -2256..-2240: 64 wide and 16 deep, in the north face of the solid six-sided block south of the start; its
+     floor 8, its ceiling raised from 72 to take the doorway): the player steps out where id's level begins, the
+     gatehouse and the bridge before him. The doorway is 64 wide at both ends, as the alcove and id's switch are.
    - **id's three skulls** are taken out of their places (things 370 blue, 404 red, 405 yellow) and lie behind
      the bars (point 4). **id's arachnotrons** (type 68: one on skill 3, two on 4-5) are changed to hell knights.
    - **The courtyard** (sector 39, the middle of the castle) gets the doorway to the arena, 128 wide as the other
@@ -34933,8 +34934,10 @@ to The Citadel's exit building, where the night room stands behind id's three ba
    - **in the east half's north wall a second frame, with the other TEAL leaf hung in it and rusted to it**
      ("Rusted to its frame.", as an old door: nobody takes it down or swaps it out). It is open: whoever hangs the
      first leaf anywhere has a doorway into the east half, both ways, and a door can be carried through it;
-   - **between the forecourt and the east half, id's three bars** (blue 8 wide, red 16, yellow 8, posts of 8
-     between, as id's lines 1176, 1180 and 1185 have them), shut. They are id's key doors and want skulls (locks
+   - **between the forecourt and the east half, id's three bars** in an opening 64 wide, as id's stand (own x
+     192..256: blue 8 wide, red 16, yellow 8, gaps of 8 beside and between them, the bars 8 deep; sectors 12, 13,
+     14, lines 1185, 1176, 1180), shut. One or two of them open is no way (the widest gap is then 40); all three
+     open, the opening is 64. They are id's key doors and want skulls (locks
      that MAP26's cards do not open). **The three skulls lie on the runner before the brass frame**, seen through
      the bars from the forecourt with the brass frame and the TEAL door. Taken, they open the bars from either side
      and for good: a way on foot between the east half and the forecourt, for whoever has already been in.
