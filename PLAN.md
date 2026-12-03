@@ -17400,7 +17400,9 @@ a first guess of 110 to 140 on "Resident", `tools/budget.py` by part):
   BLUE is taken;
 - then is quiet. One ambush then: key 1 taken in the lobby, and the ruin's
   monsters come in at the frame and the street doors (imps, sergeants, a
-  knight; cacodemons after 3 s). Whatever follows the player through a hung
+  knight; cacodemons after 3 s; on Resident and up a cyberdemon at the street
+  doors after 6 s, since 2026-12-02: "MAP21: a cyberdemon in key 1's
+  ambush"). Whatever follows the player through a hung
   door fights then too, and what dies then lies now as an old corpse.
 
 **Doom's elements** (the rule since MAP20, more than there): whatever shuts
@@ -17567,7 +17569,10 @@ revenants 5, spectres 3, mancubi 2, a baron, an arachnotron. By part (skill
 - Optics: 3 knights, an arachnotron, 4 imps; BLUE taken: 2 cacodemons, 3
   lost souls, a revenant, 3 demons.
 - The lobby THEN, key 1 taken (THEN's only fight): 4 imps and 3 sergeants
-  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110.
+  at the street doors, a knight and (after 3 s) 2 cacodemons by frame 110;
+  on Resident and up (after 6 s) a cyberdemon at the street doors, with two
+  cell packs and two medikits for it (2026-12-02: "MAP21: a cyberdemon in
+  key 1's ambush").
 Secrets (3): optics' closet B; the lobby NOW by frame 110; the bay
 cellar's annex (a 64-wide opening east of the hatch stair's foot: berserk,
 green armour, rockets).
@@ -18396,7 +18401,8 @@ an Opus worker on branch `map21-causes`):
   it was on the landing's north wall at 1120..1184).
 - A pipe on the pit's west wall just south of the ledge (576, 1216..1280),
   at both times (THEN painted, NOW rusted), its mouth at -16 (56 over the
-  water's -72).
+  water's -72). Since 2026-12-02 a real pipe standing clear of that wall,
+  the stream from its bore: "MAP21: the pipe is real", after this section.
 - Valve open: a thin stream (`AjarStream`, thing 20191) falls from the
   mouth, THEN to the pit's floor (-200) with a wet patch and a trickle
   (`ajar/water`), NOW onto the water. Shut: no stream, the pipe dry. The
@@ -18547,6 +18553,123 @@ crates' fall reads at speed; the look on the real machine (GLES); the
 stream and the plates beyond the MODE=3 views; a player standing on the
 belt THEN while it runs (not tried: the rail should hold him); the
 bay's monsters at their new spots in a real fight.
+
+## MAP21: the pipe is real (2026-12-02)
+
+**Vadim**, playing MAP21 NOW, with a screenshot from the ledge: "water is
+real, but pipe is just drawn on the wall :)". The stream hung in the air
+6 in front of a flat picture of a pipe.
+
+Now the pipe in the pit is geometry at both times, THEN and NOW
+(`tools/map_longrun.py`, `PIPE_RING`, `pipe_cell`, `pipe_hook`):
+- A round downpipe, an octagon 24 across (`ajarmap.octagon(580, 1236,
+  604, 1260, 7)`, centre (592, 1248)), 4 clear of the pit's west wall,
+  solid from the room's ceiling (216) down to its open mouth at -16: 232
+  of pipe. Its floor is the pit's (NOW tagged BASIN like the pit: the
+  water stands in it too); the player on the ledge (its edge at 1280) does
+  not touch it; THEN the player walks under it on the pit's floor (184).
+- Its faces: one texture round them, `AJ21PF2` THEN (painted grey-green),
+  `AJ21PF3` NOW (rusted, mottled), 80 by 232, 10 a face, laid round by x
+  offset, shaded round (the face toward the room brightest, those toward
+  the wall darkest; no fake contrast on them), flange bands at 24, 88 and
+  152 under the ceiling, a collar with a bright top edge over the mouth.
+- Its mouth: its ceiling flat, `AJ21PM2` / `AJ21PM3`: the rim in the
+  pipe's colour, the bore dark, 14 across.
+- The wall behind keeps a picture on the same piece (576, 1216..1280),
+  `_pipe` in `tools/gfx_then.py`, but only what holds the pipe: a dark
+  strap plate at each flange's height, 28 by 4, a bolt at each end; NOW
+  rusted, and the rust run down the wall under the mouth as before.
+- The stream (`AjarStream`, 20191) stands at the pipe's centre, its top
+  the mouth (-16), 12 wide now (`XScale 1.5`), thinner than the bore; the
+  wet patch THEN 12 out toward the room as before. It no longer stands
+  against a wall: 20191 is out of mapcheck's `ON_WALL`.
+- The pipe's cell of `fit`'s grid (576..672 x 1184..1280, plain pit) is
+  left out of `fit` and laid by hand: two pieces of pit round the pipe
+  that meet the cell's edges only where the grid already had vertices and,
+  under the pipe, on its south edge (pit beside pit). No new line crosses
+  the room: the west wall's picture, the ledge's face, frame 105 and the
+  pressure door are cut as they were.
+
+What stays a picture: the apparatus's pipe runs (`PP`) on the landing and
+in optics; they were not asked about.
+
+**Checked.** `MODE=4`: two new checks, `pipeIsRealNow` and
+`pipeIsRealThen` (over the stream the ceiling is -16, 20 east of it 216,
+the stream at the pipe's centre, its top that ceiling): 22 checks, all
+pass. `MODE=41` (new, `tools/smoke_MAP21_41.cfg`, `TIMEOUT=300`): seven
+views from an eye held still, the valve as found: NOW from the ledge
+close, its mouth from below at the ledge's edge, from the landing by 105,
+from the north along the wall; THEN from the ledge, its mouth from the
+pit's floor under it, from the landing by 125. mapcheck 0 problems (a
+note that the slots are approximate: the octagon's slanting lines),
+thingcheck 0, itemcheck the 2 notes as before. MODE=1, 2 and 9: with the
+next section's change, below it.
+
+## MAP21: a cyberdemon in key 1's ambush (2026-12-02)
+
+**Vadim**, with a screenshot of the lobby THEN after the fight (on Hurt Me
+Plenty, out of it with 56 health): "ambush could be bigger, maybe
+cyberdemon or couple arch-viles?" Decided: the cyberdemon.
+
+Added (`tools/map_longrun.py`, the lobby's block in "THE FIGHTS AND WHAT
+IS PICKED UP"):
+- Key 1's ambush has a last wave: one cyberdemon, 6 s after the key is
+  taken (when the first waves look like all of it), at the street doors,
+  in the middle before them, (LX + 512, 96) THEN, facing north toward the
+  desk and the key. On Resident and up only (`skill=3`); the easier skills
+  keep the fight as it was. A fixed spot: it is in `TAKEN` (radius 40)
+  before the lobby's other ambushers are placed, so theirs keep off it
+  (some of the imps' and sergeants' spots may have moved a little). The 4
+  imps, 3 sergeants, the knight and the 2 cacodemons are as they were in
+  number, kind and timing.
+- For it, THEN: two energy cell packs, one in the cloakroom (LX - 100,
+  208) by the backpack and one in the lobby's west (LX + 128, 416); two
+  medikits, in the cloakroom (LX - 100, 112) and in the lobby's north
+  (LX + 640, 560). The lobby's part on Resident: before "10 monsters, hp
+  1630; ammo dmg 4640 (x2.85)", now "11 monsters, hp 5630; ammo dmg 9040
+  (x1.61) ... ce200; heal 75" (the rule is x1.6: two cell packs are the
+  fewest that pass; no box of rockets was needed). Monsters by skill: 62,
+  94, 121, 121 (Resident was 120).
+- A plasma rifle in the cloakroom THEN, (LX - 160, 160), beside the cell
+  pack (Fable's addition at the review): the only other one is on the
+  cellar's ledge, and cells are no use to a player who passed it by. It
+  brings 40 cells more, so the part stands a little over x1.61.
+
+What a cyberdemon killed THEN leaves NOW (`then.zs`, `kennel.zs`): its old
+corpse where it died, and, its Mass being 1000 (as the knight's), its
+bones are a step (`AjarKennelStep`): solid, 24 high, its radius 40 (80
+square), stepped onto and off as a stair. While it lives THEN and the
+times are apart its stand-in lies NOW where it stands, a step as well.
+Nothing new in kind: the knight of the same ambush has left such a step
+(radius 24) since "The two laws in MAP21, MAP22 and MAP24". It changes
+nothing in the puzzle: the lobby NOW is sealed; a step of 24 is climbed
+and walked over, so it blocks no way; at radius 40 it never comes nearer
+than 40 to a wall, so it cannot lie in frame 110's or RED's far side's
+64-wide mouth, nor go into the cloakroom (its opening is 64 wide); the
+one thing it raises the player onto is the porter's desk (40 high, 16
+over the step), as the knight's does already, and nothing lies on it NOW.
+
+**Checked.** MODE=1 has three new checks:
+`bonesOfACyberdemonKilledThenAStepNow` (one killed THEN by script at the
+street doors: its step NOW, radius 40, height 24, solid; the run goes on),
+`key1AmbushOneCyberdemonAtTheStreetDoors` (before key 1: exactly one
+cyberdemon in its ambush, 6 s on, within 4 of (LX + 512, OFF + 96)) and
+`key1CyberdemonCameInAtTheStreetDoors` (after the wait its ambush thing is
+gone, which it is only once its monster stands at its spot, and it went
+more than 150 tics after the key: a walkthrough's ambushers are removed
+the tic they come, ajar.zs, before any event sees them, so this is how it
+is seen coming). The wait of 250 tics after the key stays: the cyberdemon comes
+at 210 (it came 224 tics after the check that follows the walk to the key).
+Results, with this section's and the pipe's change built together:
+MODE=1 (`TIMEOUT=900`) 92 checks (89 before), all pass, `outByTheWayOut`,
+`levelExited`; MODE=2 14, MODE=4 22, MODE=9 50, all pass; MODE=41 the
+pipe's seven views. `tools/map_longrun.py budget` as above; mapcheck 0
+problems, thingcheck 0, itemcheck the 2 notes as before.
+
+Not played by hand: the fight itself (the walkthrough's ambushers go as
+they come), whether the two cell packs are enough with what the player
+carries at that point (the plasma rifle is on the cellar's ledge, the
+rocket launcher in optics' closet C).
 
 ## Music: ten variations on Paradox Engine, five fast and five slow (2026-11-26, no map plays them yet)
 
