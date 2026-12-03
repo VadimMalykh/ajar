@@ -65,7 +65,7 @@ class AjarDecorAfter25 : Actor
 	}
 }
 
-// === MAP25's AFTER look board (MODE=20; tools/board25a_shots.sh, tools/smoke_MAP25_20.cfg, _20b.cfg) ==================
+// === MAP25's AFTER look board (MODE=30; tools/board25a_shots.sh, tools/smoke_MAP25_30.cfg, _30b.cfg) ==================
 // Every view AFTER (THEN open, the machine running: as the tour's AfterViews), then every view's NOW twin (the same
 // camera at NOW's x, every region taken), then the THEN twin (THEN's x, THEN open) of each view marked 8 (the
 // arrival's: the player comes into AFTER from THEN, through the clocked door in the machine's frame). A view every 70

@@ -20,7 +20,7 @@ HOW TO WRITE ANOTHER AFTER LOOK (tools/look25_after_2.py, _3.py: no shared file 
 Copy this file to tools/look25_after_<n>.py; if the look draws its own art, copy tools/gfx_look25_after_1.py to
 tools/gfx_look25_after_<n>.py too. Build and shoot it:
     AJAR_QUICK=1 AJAR_AFTER25=<n> AJAR_AFTER25_SKY=1 AJAR_OUT=build/a<n>.pk3 ./build.sh
-    tools/board25a_shots.sh <n> build/a<n>.pk3            (the board, MODE=20; the page: tools/board25a_page.sh)
+    tools/board25a_shots.sh <n> build/a<n>.pk3            (the board, MODE=30; the page: tools/board25a_page.sh)
     tools/look25_after_compare.py build/before.pk3 build/a<n>.pk3    (nothing moved; what AFTER changed, by kind)
 The base (the sky and its air, the machine hall roofless and dead, the plates, notices and clocks that survive, the
 doors' third age) comes with every look and wins over it: a look never names a fire door's notice or a letter plate.

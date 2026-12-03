@@ -46,7 +46,7 @@ read by Look below, applied to every sector of a group set to it after the base,
   AJAR                Ajar's names to new names (before the dressing: what NOW untaken shows), per region "ajar"
   dress(A)            anything else, through A (an AfterLook: open, flat, wall, light, color, decor, pieces ...)
   gfx_look25_after_<n>.make(out, S)   its own art (S: lv.AFTERSPEC)
-tools/look25_after_compare.py checks that nothing moved; tools/board25a_shots.sh photographs the board (MODE=20).
+tools/look25_after_compare.py checks that nothing moved; tools/board25a_shots.sh photographs the board (MODE=30).
 """
 import math
 import os

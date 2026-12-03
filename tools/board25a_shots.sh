@@ -1,6 +1,6 @@
 #!/bin/bash
 # MAP25's AFTER look board (tools/look25_after.py; PLAN.md, "Look: MAP25's AFTER, the board"): photographs the board
-# (MAP=MAP25 MODE=20, src/zscript/after25look.zs BoardViews, tools/smoke_MAP25_20.cfg and _20b.cfg: two shots a view,
+# (MAP=MAP25 MODE=30, src/zscript/after25look.zs BoardViews, tools/smoke_MAP25_30.cfg and _30b.cfg: two shots a view,
 # the later kept; first every view AFTER, then every view's NOW twin, every region taken, then the arrival's THEN twins;
 # -nomonsters) of a built package into build/board25a/<name>/view_NN.jpg (AFTER), <name>/now/view_NN.jpg (its NOW
 # twin) and <name>/then/view_NN.jpg (THEN, the arrival's), 819 wide, with contact sheets build/board25a/sheet_<name>.jpg,
@@ -20,7 +20,7 @@ B="$(readlink -f build/board25a)"
 raw="$B/raw_$name"
 rm -rf "$raw" "$B/$name"; mkdir -p "$raw"
 U="$(id -u):$(id -g)"
-PK3="$pk3" CLASSIC="${CLASSIC:-build/classic-$name.pk3}" MAP=MAP25 MODE=20 EXTRA="-nomonsters" TIMEOUT=${TIMEOUT:-900} \
+PK3="$pk3" CLASSIC="${CLASSIC:-build/classic-$name.pk3}" MAP=MAP25 MODE=30 EXTRA="-nomonsters" TIMEOUT=${TIMEOUT:-900} \
   ./tools/smoke.sh "$raw" | grep -E "board over|openDoorDone|rror|nvalid" || true
 cp "$raw/log.txt" "$B/log_$name.txt" 2>/dev/null || true
 # the screenshots two a slot, the later kept; each slot filed by the log's line "board view=<slot> <pass> <view>"
