@@ -55,7 +55,26 @@ lab", measured).
                336..400: from pen 3 over the stall's east ledge (sight and
                shots pass above the ledge); its lever on the passage's north
                wall. NOW open.
-The checks are src/zscript/kenneltest.zs (MODE=1..7 tools/smoke.sh).
+  The row   (MODE=8: two cells set on each other; PLAN.md, "The kennel lab, MODE 8")
+               three cells on one east-west line, north of the passage: cell 1
+               x 432..672, cell 2 704..944, cell 3 976..1216, each y 832..1088
+               (240 by 256, ceiling 128; middles 552, 824, 1096 and y 960),
+               the walls between them 32 thick. West of cell 1 the row's leg
+               x 256..384, y 672..1088 (128 wide), open onto the passage at
+               its south end; the wall between leg and cell 1 48 thick (x
+               384..432) with the west hatch in it, y 928..992. In each wall
+               between cells an opening of the same shape (x 672..704 and
+               944..976, y 928..992). Hatch and openings: 64 wide, floor 24,
+               ceiling 56, all on the line y 960: a monster in cell 2 sees
+               the player at the west hatch only through cell 1, one in cell
+               3 only through cells 2 and 1. Along the row's south side its
+               passage x 384..1216, y 688..816 (128 wide, open onto the leg);
+               in the wall y 816..832 an ordinary hatch into cell 1 (x
+               520..584) and into cells 2 and 3 a pane of glass that shows one
+               way (x 792..856 and 1064..1128, sill 24, up to 120; MAP23's
+               GLASS: nothing passes, no shot, no sight). No gates, no levers:
+               the tests put the tenants in. The same at both times.
+The checks are src/zscript/kenneltest.zs (MODE=1..8 tools/smoke.sh; MODE=8's parts by the cvar ajar_k8).
 """
 import ajarmap
 from ajarthen import Times, NOW, THEN, CO, LA, AR, FC, FA, FR, KC, KA, heights
@@ -77,6 +96,14 @@ GATE_TAG = (61, 62, 63)                                # ... its sector THEN
 SIDE_CAUSE, SIDE_TAG = 24, 64                          # THEN: the opening between pens 2 and 3
 PEN_TAG = (81, 82, 83)                                 # NOW: the pens' floors, which the scales read
 SHUTTER_TAG = 71                                       # NOW: pen 1's shutter, opened by its scales
+ROW_Y = (832, 1088)                                    # the row (MODE=8): its cells' south and north walls
+ROW_MID = 960                                          # ... the line of its hatch and openings
+CELLS = ((432, 672), (704, 944), (976, 1216))
+ROW_LEG = (256, 672, 384, 1088)
+ROW_PASS = (384, 688, 1216, 816)
+PANE_FLOOR, PANE_CEIL = 24, 120
+GLASS = dict(mid="AJGLAS", midboth=True, blocking=True, blockeverything=True, blockhitscan=True,
+             blockprojectiles=True, blocksight=True, blocksound=True)          # MAP23's: shows one way, nothing passes
 SCALES_T = 20193                                       # AjarKennelScales (kennel.zs)
 THRESHOLD = 400
 HATCH_FLOOR, HATCH_CEIL = 24, 56
@@ -141,6 +168,33 @@ def place(c):
 
 
 t.both(place)
+
+
+def row(c):
+    """The row (MODE=8): leg, west hatch, three cells on one line, the row's passage with a hatch and two panes."""
+    c.room(ROW_LEG, **PASS)
+    c.room(ROW_PASS, **PASS)
+    y1, y2 = ROW_Y
+    for x1, x2 in CELLS:
+        c.room((x1, y1, x2, y2), **PEN)
+    # the west hatch and the two openings, on the line ROW_MID
+    hatch_sector(c, ROW_LEG[2], ROW_MID - 32, CELLS[0][0], ROW_MID + 32)
+    for (_, a), (b, _) in zip(CELLS, CELLS[1:]):
+        hatch_sector(c, a, ROW_MID - 32, b, ROW_MID + 32)
+    # from the row's passage: a hatch into cell 1, a pane into cells 2 and 3
+    py1, py2 = ROW_PASS[3], y1
+    for n, (x1, x2) in enumerate(CELLS):
+        mid = (x1 + x2) // 2
+        if n == 0:
+            hatch_sector(c, mid - 32, py1, mid + 32, py2)
+            continue
+        c.room((mid - 32, py1, mid + 32, py2), floor=PANE_FLOOR, ceil=PANE_CEIL, wall="AJTRIM", ftex="AJTRIMF",
+               ctex="AJTRIMF", light=c.light)
+        for y in (py1, py2):
+            c.line((mid - 32, y), (mid + 32, y), **GLASS)
+
+
+t.both(row)
 t.frame((0, 96), (0, 160), (-1, 0), 101)
 t.clocked(24, 56, 0)
 m.thing(96, 128, 1, angle=0)
