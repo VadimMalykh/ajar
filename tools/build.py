@@ -150,9 +150,29 @@ for name, mod in MAPS.items():                  # a level checked another way pr
     if hasattr(mod, "MEASURE"):
         print("\n".join(mod.MEASURE))
 # MAP26 is made by tools/classic.py (from the player's own doom2.wad, into ajar-classic.pk3 only); its model has no
-# id's numbers in it and is checked here, with the other levels' (tools/puzzle26.py: stops the build when a line fails)
+# id's numbers in it and is checked here, with the other levels' (tools/puzzle26.py: stops the build when a line fails).
+# Its fourth version takes about a quarter of an hour: its lines are kept (build/puzzle26.json, not in git) beside the
+# SHA-1 of tools/puzzle26.py and printed from there while the file is unchanged (and with AJAR_QUICK, as the others).
 import puzzle26
-print("\n".join(puzzle26.check()))
+kept26_at = os.path.join(root, "build", "puzzle26.json")
+with open(puzzle26.__file__, "rb") as f:
+    key26 = hashlib.sha1(f.read()).hexdigest()
+try:
+    with open(kept26_at) as f:
+        kept26 = json.load(f)
+except (OSError, ValueError):
+    kept26 = {}
+if kept26.get("key") == key26:
+    print("\n".join(kept26["lines"]))
+    print(f"    (MAP26's model: kept lines, tools/puzzle26.py unchanged since {kept26.get('when', '?')})")
+elif os.environ.get("AJAR_QUICK"):
+    print("    MAP26's model: not run (AJAR_QUICK) and none kept for this tools/puzzle26.py")
+else:
+    lines26 = puzzle26.check()                  # (SystemExit when a line fails: nothing kept)
+    print("\n".join(lines26))
+    import time
+    with open(kept26_at, "w") as f:
+        json.dump(dict(key=key26, lines=lines26, when=time.strftime("%Y-%m-%d %H:%M")), f)
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))
