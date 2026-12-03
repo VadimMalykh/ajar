@@ -4,3 +4,6 @@ server noarchive int ajar_lodger_look = 0;
 user noarchive bool ajar_pass_inset = true;
 server noarchive int ajar_doomlab = 0;
 server noarchive int ajar_doorprobe = 0;
+server noarchive int ajar_done = 0;          // set by a test when it is through: a smoke cfg may quit on it (kenneltest.zs)
+server noarchive string ajar_k8 = "";        // the kennel lab MODE=8: its part (kenneltest.zs)
+server noarchive string ajar_k8pairs = "";   // ... its pairs

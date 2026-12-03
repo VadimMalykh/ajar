@@ -34850,3 +34850,158 @@ through; the fault is that nothing says which time the machine leads to, nor tha
   doors' notices eighty years old, doors a third age older) and three looks to choose from ("Left to the weather",
   "Doom for good", "The Institute, forty years dead"). Vadim: "Yes, let's go as proposed."
 
+
+## The kennel lab, MODE 8: two cells set on each other (built 2026-12-03)
+
+The engine lab for MAP23's idea "two cells set on each other: one's fire at the player, through the other's cell,
+starts the fight between them: a specimen killed in its place for no ammunition" (MODE=5 showed nothing happens by
+itself). Built by Claude on Opus from Fable's brief; MAP23 itself not touched. `tools/map_kennel.py` (the row),
+`src/zscript/kenneltest.zs` (MODE=8), `tools/smoke_KENNEL_8.cfg`, `tools/smoke_KENNEL_8g.cfg`, three cvars in
+`src/cvarinfo.txt` (`ajar_done`, `ajar_k8`, `ajar_k8pairs`). kennel.zs and then.zs are as they were.
+
+**What is built** (NOW's coordinates; THEN at y - 4096; the same at both times; nothing of the old lab moved):
+- *The row*: three cells on one east-west line north of the keeper's passage, each 240 by 256, ceiling 128 (the
+  pens' textures): cell 1 x 432..672, cell 2 704..944, cell 3 976..1216, all y 832..1088; middles x 552, 824, 1096
+  on y 960. The walls between them 32 thick.
+- *The leg*: x 256..384, y 672..1088 (128 wide), open onto the lab's passage at its south end. The wall between leg
+  and cell 1 is 48 thick (x 384..432); in it *the west hatch*, y 928..992, 64 wide, floor 24, ceiling 56 (AJTRIM,
+  as the lab's hatches). In the walls between the cells *openings* of the same shape (x 672..704 and 944..976, y
+  928..992). Hatch and openings on the line y 960.
+- *The row's passage*: x 384..1216, y 688..816 (128 wide), open onto the leg. In the wall y 816..832 an ordinary
+  hatch into cell 1 (x 520..584) and into cells 2 and 3 *a pane that shows one way* (x 792..856 and 1064..1128,
+  sill 24, up to 120, both faces MAP23's `GLASS`: AJGLAS, blocking, blockeverything, blockhitscan,
+  blockprojectiles, blocksight, blocksound).
+- No gates, no levers: the tests put the tenants in. mapcheck: 62 sectors, 0 problems.
+
+**How to run** (a quick build, or `build/k8.pk3` as below; the cfg quits by itself once the part is through, the
+test setting `ajar_done`; give TIMEOUT room):
+- A, the pairs: `MAP=KENNEL MODE=8 TIMEOUT=3000 tools/smoke.sh <out>` (all eight pairs, about 40 minutes); halves
+  with `EXTRA="+set ajar_k8pairs 0123"` and `4567` (about 16 and 21 minutes each).
+- B: `EXTRA="+set ajar_k8 B"` (pairs 0, 5, 6 unless `ajar_k8pairs` says); C: `+set ajar_k8 C`; D: `+set ajar_k8 D`
+  (pairs 0, 3 unless said); each about 15 minutes.
+- E and F (the checks): `+set ajar_k8 E` (2 to 3 minutes): `checks=13 failed=0`.
+- G, views: `CFG=smoke_KENNEL_8g.cfg EXTRA="+set ajar_k8 G" TIMEOUT=300` (8 shots).
+- The tables below come from the lines `AJARTEST info k8row`, `k8hits`, `k8dogs` (one each a trial, key=value);
+  the target changes, deaths and steps aside are `AJARTEST info k8 t+n ...` lines.
+
+**The trials.** All THEN, the clocked door hung in 101 by the script (the times joined). Before each trial every
+monster, corpse, missile and bones is removed; the player is posed at the west hatch's mouth (368, 960) facing east
+and held there: no thrust, health set to 100000 every tic, the damage he takes counted by source (so "damage" below
+is what a player would have lost). Tenants are spawned asleep and deaf (ambush), facing east, in their cells'
+middles. **Standing still, nobody ever wakes** (Doom's look sees only in front of a monster, and these face away):
+so at the trial's tic 35 the player makes the noise of one shot (`SoundAlert`, what any shot of his does) and a
+deaf monster with sight of him wakes. Tics below are counted from that noise. A trial ends 105 tics after a death
+of X or Y, else at 2100 (60 s; D 3150). "The fight starts" is the first damage X takes from Y. Pairs are written
+Y (cell 3, behind) over X (cell 2, in front).
+
+**Measured** (two full passes of each part, on the same package; "p1 / p2").
+
+*A. The pair* (5 trials a pair a pass). In all 80 trials both woke on the noise (X at 5 or 10 tics, Y at 5 or 10),
+none before it.
+
+| pair (Y behind X) | fights started | tics to the start | died: X, Y, nobody | tics to the death | survivor's hp | player's damage |
+|---|---|---|---|---|---|---|
+| 0 mancubus, knight | 5 / 5 | 155..570 (377) / 119..1019 (500) | 3,0,2 / 3,0,2 | 1226..1825 (1469) / 744..2052 (1504) | 224..424 / 408..512 | 8..120 (74) / 0..240 (114) |
+| 1 mancubus, revenant | 4 / 5 | 206..342 (250) / 124..1587 (540) | 3,0,2 / 2,0,3 | 802..1672 (1125) / 908, 1002 | 470..550 / 530, 570 | 24..362 (202) / 64..440 (198) |
+| 2 arachnotron, knight | 4 / 0 | 117..280 (201) / - | 3,0,2 / 0,0,5 | 629..1629 (974) / - | 340..484 / - | 10..541 (194) / 0..288 (206) |
+| 3 arachnotron, mancubus | 3 / 5 | 101..780 (328) / 91..368 (247) | 1,2,2 / 2,3,0 | 695..1276 (923) / 352..1268 (860) | 156..440 / 90..500 | 10..240 (93) / 28..340 (169) |
+| 4 baron, revenant | 4 / 3 | 551..2097 (1109) / 367..639 (507) | 0,0,5 / 0,0,5 | - | - | 200..758 (449) / 24..560 (260) |
+| 5 baron, mancubus | 5 / 5 | 61..1286 (646) / 64..630 (323) | 0,0,5 / 0,0,5 | - | - | 0..264 (93) / 0..176 (61) |
+| 6 revenant, knight | 5 / 5 | 162..1858 (886) / 210..1578 (617) | 0,0,5 / 0,1,4 | - / 2092 | - / 420 | 0..370 (158) / 32..202 (113) |
+| 7 knight, cacodemon | 5 / 5 | 161..1301 (844) / 59..1973 (723) | 0,0,5 / 0,0,5 | - | - | 0..116 (75) / 0..163 (68) |
+
+Means in brackets. Where they died: X always in cell 2 against or near its west wall (x 846..923), Y in cell 3
+near its west wall (x 997..1124), all within 57 of the line y 960. Where nobody died both were alive at 60 s,
+with health to spare: pair 4 revenant 188..300 of 300, baron 920..1000 of 1000; pair 5 mancubus 56..384 of 600,
+baron 344..776; pair 6 knight 340..470 of 500, revenant 100..300; pair 7 cacodemon 56..360 of 400, knight 285..455.
+
+Shots, both passes summed (fired: on the other, on a wall, on the player):
+- 0: X knight 92: 64, 18, 9; Y mancubus 482: 144, 322, 15.
+- 1: X revenant 43: 13, 7, 23; Y mancubus 246: 66, 154, 26.
+- 2: X knight 57: 17, 5, 34; Y arachnotron 1346: 87, 1226, 31 (p2: 996 shots, every one into a wall, 0 fights).
+- 3: X mancubus 220: 76, 129, 13; Y arachnotron 641: 163, 436, 36.
+- 4: X revenant 71: 2, 11, 57; Y baron 44: 9, 11, 24.
+- 5: X mancubus 490: 149, 322, 18; Y baron 106: 82, 21, 3.
+- 6: X knight 87: 20, 47, 20; Y revenant 52: 20, 17, 14.
+- 7: X cacodemon 131: 58, 44, 28; Y knight 76: 47, 23, 6.
+Targets: X turns on Y the tic after Y first hits it, Y on X when X first hits it, and neither went back to the
+player while the other lived (Y went back to him when X died). No melee blow reached the player in any part.
+
+*B. The player stepping aside* (pairs 0, 5, 6: the three whose fights started 10 of 10 soonest in A). 35 tics after
+the fight's start the script moves him 96 north (trials 1, 3, 5) or south (2, 4) along the leg, out of every line
+through the hatch, and holds him there.
+
+| pair | fights started | tics to the start | died: X, Y, nobody | tics to the death | survivor's hp | player's damage |
+|---|---|---|---|---|---|---|
+| 0 mancubus, knight | 5 / 5 | 114..590 (275) / 153..501 (328) | 3,0,2 / 2,0,3 | 1635..1896 (1726) / 1516, 1976 | 232..360 / 280, 456 | 32..128 (86) / 0..80 (26) |
+| 5 baron, mancubus | 5 / 5 | 121..686 (265) / 57..380 (195) | 0,0,5 / 0,0,5 | - | - | 0..192 (48) / 0..40 (8) |
+| 6 revenant, knight | 5 / 5 | 369..1115 (715) / 47..943 (277) | 0,0,5 / 0,0,5 | - | - | 0..370 (124) / 0..160 (61) |
+
+The damage is the whole trial's, most of it before the step (not split). Pair 0's fight went on to the knight's
+death in 5 of 10 with the player out of sight (6 of 10 standing). Pair 6's stalled: in p2 the knight never hit the
+revenant (`yhit` never), the revenant fired 7 shots in all 5 trials.
+
+*C. The dogs in between* (three demons in cell 1, awake and after the player from the noise on; X in cell 2; cell 3
+empty; 5 trials each, 2100 tics). No fight between X and anything: the demons cannot reach X (the opening is 32
+high), and X kept the player as its target in every trial.
+
+| X | demons dead at the end, trial by trial | their deaths (tics) | player's damage | X's shots: demons, wall, player |
+|---|---|---|---|---|
+| knight | 0 1 0 0 0 / 0 0 0 0 1 | 1352 / 1467 | 0..64 (24) / 0..48 (10) | 27: 19, 6, 2 / 30: 28, 1, 1 |
+| revenant | 1 3 1 1 1 / 1 1 3 1 0 | 277..1809 (1081) / 612..2003 (1217) | 0..30 (6) / 0..20 (4) | 48: 35, 11, 2 / 45: 35, 8, 2 |
+| mancubus | 1 2 3 1 3 / 1 3 3 3 2 | 226..2095 (1187) / 372..1912 (1202) | 0..40 (19) / 0..192 (59) | 94: 59, 30, 3 / 110: 60, 41, 8 |
+
+What the demons do: all three run to the west hatch after the player; a demon hit by X turns on X (36 of 45 and
+39 of 45 demon-trials, p1 / p2) and goes to cell 1's east wall by opening 1, and stays there. They died there: 34
+of the 37 deaths at x 590..642 (against that wall, 30 off it), y 916 to 1009; the other three at x 476..577. No
+demon ever hurt the player (no bite through the 48-deep west hatch). Of X's shots, 55 to 93 percent ended on the
+demons (by X and pass: knight 70, 93; revenant 73, 78; mancubus 63, 55).
+
+*D. All three* (three demons in cell 1, X in cell 2, Y in cell 3; pairs 0 and 3, the two of A that most often ended
+in a death; 5 trials each, 3150 tics).
+- 0 (mancubus behind knight): fights 5 / 5 (190..1064, mean 452 / 417..1120, 669). The knight died in 5 / 2
+  (1720..2873, mean 2188 / 2042, 2708), the mancubus never. Demons dead at the end 2 1 1 0 0 / 0 0 0 1 0, all after
+  the knight (2174..3139). Orders: X D1 D3, X D2, X D2, X, X / X, -, -, X D1, -. Player's damage 0..48 (14) /
+  0..56 (14). Shots on demons: X 6 of 47 and 9 of 67, Y 22 of 324 and 9 of 288.
+- 3 (arachnotron behind mancubus): fights 2 / 3 (122, 1052 / 158..363). Died: Y 2, nobody 3 / X 2, Y 1, nobody 2
+  (Y at 743, 1419 / X at 389, 628, Y at 1028). All three demons dead in all 10 trials (261..3029, mean 1455 /
+  362..2038, mean 1002). Orders: D2 D1 D3 Y, Y D1 D3 D2, D1 D3 D2, D2 D3 D1, D1 D2 D3 / Y D3 D2 D1, X D1 D3 D2, D3 D2
+  D1, D2 D1 D3, D2 X D3 D1. Player's damage 24..208 (99) / 0..528 (334). In the 5 trials with no fight the
+  arachnotron fired 207 to 342 shots each and hit nothing (one still in the air at the end).
+
+*E. The glass* (two runs, the same both times): a mancubus awake in cell 2, after the player at cell 2's pane for
+350 tics: `CheckSight` false both ways in every tic, it fired nothing, he took no damage; 5 shots of his at it
+through the pane: none hit (health 600). Controls through cell 1's ordinary hatch: sight both ways, 5 of 5 shots
+hit. The walk, real movement, from the lab's passage (120, 608) by (320, 608) and (320, 960) to the west hatch's
+mouth: ends at (364, 960), z 0.
+*F. Bones for good*: a pair 0 trial to a death (the knight, in the first and the second try), the door taken down
+by the script: its old corpse NOW in cell 2 where it died, alpha 1, the only bones of it; the mancubus alive THEN
+stands in NOW; 68 tics later the same; the door hung again: the knight's bones the same object, in place, whole,
+and the mancubus's stand-in gone. The whole of E and F: `checks=13 failed=0`, twice.
+*G. Views* (8, looked at): the slot of the west hatch, seen from the leg, shows cell 1 and the demon in it and, small,
+the knight through opening 1; the mancubus in cell 3 is hidden behind the knight. The pane reads as glass (streaked,
+the knight clear behind it). From cell 1 opening 1 is a low slot in a band of AJTRIM; the fight beyond is small.
+NOW is so dark that the bones are hard to make out from the leg and not at all through the pane. No missing
+textures.
+Regression on the same package: `MAP=KENNEL` MODE=1 `checks=30 failed=0`, MODE=2 44 and 0, MODE=4 13 and 0.
+
+**What it means for MAP23** (what the numbers say, nothing designed):
+- Nothing starts without a noise: tenants facing away from the hatch never woke in 80 trials until the player
+  made one, then all woke within 10 tics. A row's fight needs the player to shoot (or be seen).
+- Started reliably (10 of 10): mancubus behind knight, baron behind mancubus, revenant behind knight, knight behind
+  cacodemon; 9 of 10 mancubus behind revenant; 8 arachnotron behind mancubus; 7 baron behind revenant; 4
+  arachnotron behind knight. The means per pair and pass 6 to 32 s after the noise; from 2 s to 60 s.
+- Ended in a death within 60 s only with a mancubus or an arachnotron in the pair: mancubus behind knight 6 of 10,
+  mancubus behind revenant 5 of 10, arachnotron behind knight 3, arachnotron behind mancubus 8. When the mancubus
+  is behind, the one in front died every time (11 of 11); arachnotron behind mancubus went either way (X 3, Y 5).
+  In the pairs with a baron, a revenant behind or a cacodemon nobody died within 60 s in 39 of 40 trials.
+- The fight goes on without the player: mancubus behind knight killed the knight in 5 of 10 with him out of sight.
+- Standing at the hatch costs: 0 to 758 damage in 60 s; means per pair 61 to 449. The dearest is a revenant in
+  front (its tracers: pair 4's X put 57 of 71 shots on the player).
+- Demons between take X's shots (55 to 93 percent of them) and never reach anyone; a mancubus in cell 2 kills most
+  of them (22 of 30 in 60 s), a revenant 13 of 30, a knight 2 of 30. With all three, the dogs die only when a mancubus or an
+  arachnotron is in the row; behind a knight they are a shield and the pair's fight is slower (knight dead 7 of 10,
+  at 49 to 82 s).
+- An arachnotron behind (128 wide) often fights nobody: in 13 of its 30 trials across A and D it hit nothing at
+  all, 174 to 342 shots into the walls round the openings. Why is not measured (a guess: its plasma, 26 wide, from
+  a body off the line).
