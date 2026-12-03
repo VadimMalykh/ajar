@@ -89,6 +89,11 @@ class AjarClassic : EventHandler
 	// first time he stands in it, whether or not its music is then played), a sector NOW of no music of its own in a
 	// region that is taken (leak.zs) plays that music instead of the level's own; a sector of no region or of one
 	// untaken the level's own, as before.
+	// AFTER (MAP25's second half; PLAN.md, "MAP25: AFTER's music, the wind and the machine's hum"): a sector AFTER of no
+	// music of its own plays the level's piece for AFTER (AjarThenHandler.AfterMusic: MAP25's Doom II's own MAP25 track,
+	// D_ADRIAN), on a level that names none NOW's as above; a piece of Doom AFTER (Entryway again) its own, as NOW.
+	// Crossing between NOW and AFTER is a change of time: made at once. doomMusic is set only by a piece's own music,
+	// never by AFTER's piece.
 	// When a change is made (since 2026-12-02, PLAN.md "Music: a change by place waits until the one playing has had
 	// 30 seconds"; on every level this handler plays): a change by place (the player's time the same as on the tic
 	// before, and the music wanted other than the one playing because of where he stands or what the place has
@@ -114,6 +119,7 @@ class AjarClassic : EventHandler
 			if (t == AjarThen.T_BEFORE) m = AjarThenHandler.BEFORE_MUSIC;
 			else if (t == AjarThen.T_THEN) m = th.ThenMusic();
 			else if (m != "") { if (lk) doomMusic = m; }
+			else if (t == AjarThen.T_AFTER && AjarThenHandler.AfterMusic() != "") m = AjarThenHandler.AfterMusic();
 			else
 			{
 				m = th.nowMusic;

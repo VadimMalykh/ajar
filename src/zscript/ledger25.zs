@@ -25,6 +25,8 @@
 // no fight there (AjarAmbush cause 68 has no things), and the neck NOW between Entryway's green corridor and the passage
 // (NECK_TAG; tools/map_opendoor.py NECK) is a leaf, its ceiling on its floor, shut for good (until 2026-12-03 it stood
 // open while the machine ran). FarEnd and Refuses are about frame 150, the machine's NOW end until then: none now.
+// While the machine runs it hums (HumTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's hum"), NOW and
+// THEN, from its spot (NOW heard only through the sealed hall's walls); AFTER it is dead and silent.
 class AjarFirstKey : AjarKey     // the machine's first key: the desk's first switch THEN (AjarLedgerSay 3)
 {
 	Default
@@ -49,6 +51,9 @@ class AjarLedger : Actor
 	// the hall NOW (map_opendoor_machine: O and SIZE)
 	const HX0 = 640; const HY0 = 1408; const HX1 = 1664; const HY1 = 2176;
 	const EXPERIMENT = "EXPERIMENT 1.\nIn the machine the clocked door reaches twice as far:\nforty years after your own time.";
+	// said the first time the player's time is AFTER (AfterTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's
+	// hum (built 2026-12-03)")
+	const AFTER_WORDS = "AFTER.\nForty years on from your own time.";
 	const NECK_TAG = 2504;             // NOW: the neck to Entryway (map_opendoor.NECK_TAG), shut for good
 
 	bool running;                      // the clocked door hangs in 170: the machine runs
@@ -56,6 +61,20 @@ class AjarLedger : Actor
 	bool keysTurned;                   // the desk's two keys turned: the shutter up, for good
 	bool firstIn, secondIn;            // the first key in its switch, the second in its (in for good)
 	int runs, words, arrivedAt, keysAt;
+	// the machine's hum (HumTick): heard from its spot NOW and THEN while it runs, never AFTER (it is dead there)
+	const HUM_X = 1152; const HUM_Y = 1760;        // the machine's spot NOW: its frame's recess (map_opendoor_machine MACHINE)
+	const HUM_VOLUME = 0.5;
+	Actor hum[2];                      // where it is heard from: NOW, THEN (the same spot + the shift)
+	bool humLooked, humOn;
+	int humStarts;                     // (the tests) times it began
+	// AFTER (AfterTick): AFTER_WORDS said once (kept in a savegame)
+	AjarThen when;
+	int timeWas;                       // the player's time on the last tic + 1 (0: none yet)
+	bool afterSaid;
+	// what was killed NOW lies AFTER as old remains (after.zs AjarAfterRemains): brought up to date each time the
+	// player's time becomes AFTER and on a load with him AFTER (a transient field: false again after a load)
+	transient bool live;
+	int remainsUpdates, remainsAfter;  // (the tests) updates made, the remains there after the last
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -192,6 +211,50 @@ class AjarLedger : Actor
 		}
 		// the shutter: up once the keys are turned (Doom's door's way), and it stays up
 		if (keysTurned) RaiseShutter(8);
+		HumTick();
+		AfterTick(h);
+	}
+
+	// The player's time becomes AFTER (MAP25's second half; PLAN.md, "MAP25: AFTER's music, the wind and the machine's
+	// hum (built 2026-12-03)"): the first time, AFTER_WORDS; each time, and on a load with him AFTER, what was killed NOW
+	// is brought up to date AFTER as old remains (after.zs AjarAfterRemains.Update)
+	void AfterTick(AjarHandler h)
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		if (!when) when = AjarThen.Find();
+		int t = when ? when.TimeOf(mo.pos.xy) : AjarThen.T_NOW;
+		if (!afterSaid && t == AjarThen.T_AFTER) { afterSaid = true; h.Say(AFTER_WORDS); }
+		if (t == AjarThen.T_AFTER && (timeWas != t + 1 || !live)) { remainsAfter = AjarAfterRemains.Update(when); remainsUpdates++; }
+		live = true;
+		timeWas = t + 1;
+	}
+
+	// the hum (ajar/hum: tools/sfx.py machine_hum, a 6 s loop): low and quiet, from the machine's spot NOW and THEN with
+	// the normal fall-off (nothing of it reaches AFTER, 6144 off), while the machine runs; asked for on every tic it
+	// runs (CHANF_LOOPING: not started again while it plays), so a load brings it back; stopped when the machine stops
+	void HumTick()
+	{
+		if (!humLooked)
+		{
+			humLooked = true;
+			let w = AjarThen.Find();
+			for (int k = 0; k < (w ? 2 : 1); k++)
+			{
+				Vector2 p = (HUM_X, HUM_Y);
+				if (k) p += w.Off();
+				hum[k] = Actor.Spawn("AjarFireSound", (p, level.PointInSector(p).floorplane.ZAtPoint(p) + 48));
+			}
+		}
+		if (running && !humOn) humStarts++;
+		bool was = humOn;
+		humOn = running;
+		for (int k = 0; k < 2; k++)
+		{
+			if (!hum[k]) continue;
+			if (humOn) hum[k].A_StartSound("ajar/hum", CHAN_BODY, CHANF_LOOPING, HUM_VOLUME, ATTN_NORM);
+			else if (was) hum[k].A_StopSound(CHAN_BODY);
+		}
 	}
 
 	void RaiseShutter(double speed)
