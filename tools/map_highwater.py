@@ -2627,25 +2627,47 @@ if PROBLEMS:
 # reservoir (BLUE's) lie east of the sluice too. Checked here (the build stops if not): the sectors made from the
 # sluice's to the night room's last are the sluice, whole in 3153, and the way out, each whole in 3154 or 3155; no
 # other sector reaches into any of the three.
+# THE MUSIC BY THE FIGHT (PLAN.md, "MAP20: music by the fight", 2026-12-03): the fast piece begins at the boiler house
+# and is held through the fights. The second half, the boiler house and everything reached only through it, is known
+# by more rectangles, MapSpots from 3156 on (after the three, the same row): 3156 the boiler house, the yards, the
+# lock K, the squeeze stair and terrace, the wheel house with L, U and the spillway; 3157 the coal dock (the gateway,
+# the quay, the cut with its notches and its frames' recesses, the alcove). The first half is what is in no box: the
+# baths, the pump house, the cooling hall, their passages, the secret parts, the outfall and the reservoir. The
+# stairs into the boiler house (from the cooling hall's walkway, from the passage by the cell) are the first half's,
+# the boiler house's own floor the second's. Checked here: each sector whole in one second-half box or in none; no
+# second-half box meets 3153..3155; the second half's areas in a box, the first half's in none.
 _MUSIC_SPOT = 3153
 _MUSIC_BOX = [(5184, 1280, 5216, 1344), (TUNNEL[0], TUNNEL[1], GATE[2], TUNNEL[3]),
               (MH[0], min(MH[1], NIGHT_BOX[1]), NIGHT_BOX[2], max(MH[3], NIGHT_BOX[3]))]
+_SECOND_SPOT = _MUSIC_SPOT + len(_MUSIC_BOX)
+_SECOND_BOX = [(BH[0], BH[1], LY[2], UY[3]),
+               (CUT[0] - ajarmap.DEPTH - ajarmap.STUB, QUAY[1], DOCK_GATE[2], ALCOVE[3])]
+_SECOND_IN = ("bh", "bhw", "catwalk", "ly", "k", "uy", "l", "u", "quay", "cut", "alcove")
+_SECOND_OUT = ("cr0", "sb", "p", "ledge", "cr1", "pc", "pcn", "ph", "cwalk", "cwalkw", "cwalke", "cfloor", "pass",
+               "cella", "cellb", "lcell")
 
 
 def _music_checks():
+    """The problems of the music by place's three boxes, and those of the second half's."""
     def bbox(p):
         return min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)
-    problems = []
+
+    def within(b, r):
+        return r[0] <= b[0] and r[1] <= b[1] and b[2] <= r[2] and b[3] <= r[3]
+
+    def meet(b, r):
+        return b[0] < r[2] and r[0] < b[2] and b[1] < r[3] and r[1] < b[3]
+    problems, second = [], []
     sluice = [i for i, s in enumerate(m.sectors) if s.get("id") == SLUICE]
     if len(sluice) != 1 or bbox(m.polys[sluice[0]]) != _MUSIC_BOX[0]:
-        return [f"the sluice's sector is not one, or not {_MUSIC_BOX[0]}"]
+        return [f"the sluice's sector is not one, or not {_MUSIC_BOX[0]}"], []
     way = range(sluice[0] + 1, NIGHT_SECTORS.stop)
     if len(way) < 30:
         problems.append(f"the way out is only sectors {way.start}..{way.stop - 1}")
     for i, p in enumerate(m.polys):
         b = bbox(p)
-        inside = [k for k, r in enumerate(_MUSIC_BOX) if r[0] <= b[0] and r[1] <= b[1] and b[2] <= r[2] and b[3] <= r[3]]
-        meets = [k for k, r in enumerate(_MUSIC_BOX) if b[0] < r[2] and r[0] < b[2] and b[1] < r[3] and r[1] < b[3]]
+        inside = [k for k, r in enumerate(_MUSIC_BOX) if within(b, r)]
+        meets = [k for k, r in enumerate(_MUSIC_BOX) if meet(b, r)]
         if i == sluice[0]:
             ok = inside == [0] and meets == [0]
         elif i in way:
@@ -2654,17 +2676,40 @@ def _music_checks():
             ok = not meets
         if not ok:
             problems.append(f"sector {i} {b}: whole in {inside}, reaches into {meets}")
-    return problems
+        inside = [k for k, r in enumerate(_SECOND_BOX) if within(b, r)]
+        meets = [k for k, r in enumerate(_SECOND_BOX) if meet(b, r)]
+        if meets and not (len(inside) == 1 and meets == inside):
+            second.append(f"sector {i} {b}: whole in second-half box {inside}, reaches into {meets}")
+    if len(_SECOND_BOX) > 8:
+        second.append(f"{len(_SECOND_BOX)} second-half boxes, the script reads 8")
+    for k, r in enumerate(_SECOND_BOX):
+        for j, q in enumerate(_MUSIC_BOX):
+            if meet(r, q):
+                second.append(f"second-half box {r} meets {_MUSIC_SPOT + j} {q}")
+    for name in _SECOND_IN + _SECOND_OUT:
+        if name not in AREAS:
+            second.append(f"no area {name!r}")
+            continue
+        b = AREAS[name][0]
+        if name in _SECOND_IN and not any(within(b, r) for r in _SECOND_BOX):
+            second.append(f"the second half's {name} {b} is in no second-half box")
+        if name in _SECOND_OUT and any(meet(b, r) for r in _SECOND_BOX):
+            second.append(f"the first half's {name} {b} reaches into a second-half box")
+    return problems, second
 
 
-_problems = _music_checks()
-for _k, _r in enumerate(_MUSIC_BOX):
+_problems, _second = _music_checks()
+for _k, _r in enumerate(_MUSIC_BOX + _SECOND_BOX):
     m.thing(96 + 32 * _k, 320, MAPSPOT, id=_MUSIC_SPOT + _k, args=_r)
 MEASURE.append(f"  music by place (music20.zs): the sluice {_MUSIC_BOX[0]}, beyond it {_MUSIC_BOX[1]} and {_MUSIC_BOX[2]} "
                f"(MapSpots {_MUSIC_SPOT}..{_MUSIC_SPOT + 2}); the way out's sectors in them and no other: "
                f"{'no: ' + '; '.join(_problems) if _problems else 'yes'}")
-if _problems:
-    raise SystemExit("MAP20: the music by place: " + "; ".join(_problems) + "\n" + "\n".join(MEASURE))
+MEASURE.append(f"  music by the fight (music20.zs): the second half {', '.join(map(str, _SECOND_BOX))} (MapSpots "
+               f"{_SECOND_SPOT}..{_SECOND_SPOT + len(_SECOND_BOX) - 1}); each sector whole in one or in none, none in "
+               f"{_MUSIC_SPOT}..{_MUSIC_SPOT + 2}, its {len(_SECOND_IN)} areas in, the first half's {len(_SECOND_OUT)} "
+               f"out: {'no: ' + '; '.join(_second) if _second else 'yes'}")
+if _problems or _second:
+    raise SystemExit("MAP20: the music by place: " + "; ".join(_problems + _second) + "\n" + "\n".join(MEASURE))
 
 if __name__ == "__main__":
     import sys

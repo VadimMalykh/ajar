@@ -1,44 +1,66 @@
-// MAP20 "High Water": the music by place (PLAN.md, "MAP20: music by place", 2026-12-02). Vadim: "map20 - could we
-// change music for the second half to something more active?", and back again when the player returns for the
-// secrets. The works (everything on the works' side of the sluice, the secret parts too) play the level's own slow
-// piece (mapinfo's AJM_EGR5, from the load); beyond the sluice (the tunnel, the inner gate, the machine hall, the exit
-// door's strip, the night room: Doom leaking in, the way out) the fast piece on the same harmony, AJM_EGR1.
-// Each change waits, so that a step across the threshold changes nothing:
-//   to the fast piece once the player has been beyond the sluice FAST_WAIT tics (1 s) without a break,
-//   back to the slow one once he has been on the works' side SLOW_WAIT tics (6 s) without a break,
+// MAP20 "High Water": the music by the fight (PLAN.md, "MAP20: music by the fight", 2026-12-03; before it "MAP20: music by
+// place", 2026-12-02). Vadim, 2026-12-02: "map20 - could we change music for the second half to something more
+// active?", and back again when the player returns for the secrets. Built that day by place: the fast piece only beyond
+// the sluice. Vadim, 2026-12-03, playing it: "map20 - active music only plays in this room. When I go outside it switch
+// back to slow." (the machine hall by the exit door); "it supposed to switch and play while I'm on the active battles,
+// let's say started from here -" (the boiler house from its south doorway); "Only if I don't exit after some time, and
+// start searching for secrets, it can switch back to the slow one".
+// So the level has two halves. The first: the baths, the pump house, the cooling hall, their passages, the secret
+// parts on that side (the swimming bath, its left-handed copy, the secret night room, the cell), the outfall and the
+// reservoir. The second: the boiler house and everything reached only through it (the yards, the lock K, the squeeze
+// stair and terrace, the wheel house with L, U and the spillway, the coal dock). Beyond the sluice: the tunnel, the
+// machine hall, the exit strip, the night room. The sluice's own sector (the 32 between) is neither.
+// The fights' part is beyond the sluice always, and the second half until the player has first stood in the machine
+// hall (the latch `reached`, never cleared): once the hall is reached the yards' fights are behind him, and the yards
+// count as away. The level's own slow piece (mapinfo's AJM_EGR5) plays from the load; the fast one on the same harmony,
+// AJM_EGR1:
+//   once the player has been in the fights' part FAST_WAIT tics (1 s) without a break,
+//   back to the slow one once he has been out of it SLOW_WAIT tics (120 s) without a break (searching, not fetching),
 //   and never before the piece playing has played MIN_PLAYED tics (10 s), but for the level's first change.
-// In the sluice's own sector (the 32 between the sides) both counts hold; a dead player changes nothing. As often
-// as the player goes, both ways. The place is known by three rectangles the generator checks and leaves as MapSpots
-// (tools/map_highwater.py, the music by place's block): 3153 the sluice, 3154 the tunnel with its inner gate, 3155
-// the hall, the exit strip and the night room; args (x0, y0, x1, y1), x0 <= x < x1.
+// Entering one side zeroes the other's count; in the sluice both hold; a dead player counts nothing and changes
+// nothing. Both ways as often as it happens; the change is a plain S_ChangeMusic.
+// The place is known by rectangles the generator checks and leaves as MapSpots (tools/map_highwater.py, its last
+// block), args (x0, y0, x1, y1), x0 <= x < x1: 3153 the sluice, 3154 the tunnel with its inner gate, 3155 the hall, the
+// exit strip and the night room; from 3156 on (until one is missing, at most 8) the second half's: 3156 the boiler
+// house, the yards and the wheel, 3157 the coal dock. The first half is what is in none.
 // A savegame keeps every field here, and GZDoom puts on again at a load the music that played when it was saved
 // (classic.zs, AjarClassic; map25.zs MODE=7): HighWaterMusicTest saves and loads with the fast piece playing.
-// The test: HighWaterMusicTest below, MAP=MAP20 MODE=20 EXTRA=-nomonsters tools/smoke.sh (smoke_MAP20_20.cfg).
+// The test: HighWaterMusicTest below, MAP=MAP20 MODE=20 EXTRA=-nomonsters TIMEOUT=600 tools/smoke.sh (smoke_MAP20_20.cfg).
 class HighWaterMusic : EventHandler
 {
 	const FAST = "AJM_EGR1";        // the fast piece, on the slow one's harmony (tools/music.py)
-	const FAST_WAIT = 35;           // tics beyond the sluice without a break before the fast piece
-	const SLOW_WAIT = 210;          // tics on the works' side without a break before the slow one
+	const FAST_WAIT = 35;           // tics in the fights' part without a break before the fast piece
+	const SLOW_WAIT = 4200;         // tics out of it without a break before the slow one (2 min)
 	const MIN_PLAYED = 350;         // tics the piece playing has played before any change but the first
 	const SPOT = 3153;              // the MapSpots 3153 (the sluice), 3154 (the tunnel), 3155 (the hall and the night room)
-	enum EPlace { P_WORKS, P_BEYOND, P_SLUICE };
+	const SECOND_SPOT = 3156;       // ... and from 3156 on the second half's
+	const MAX_SECOND = 8;
+	enum EPlace { P_FIRST, P_SECOND, P_SLUICE, P_BEYOND };
 
 	bool ready;
 	int box[12];             // the three rectangles, x0 y0 x1 y1 each
+	int secondBox[32];       // the second half's, as many as nSecond
+	int nSecond;
 	string slow;             // the level's own (mapinfo), taken on the first tic
 	string playing;          // "" before the first tic
-	int beyondFor, worksFor; // tics in a row on each side (both hold in the sluice)
+	bool reached;            // the player has stood in the machine hall (box 3155): the yards are away from then on
+	int inFor, outFor;       // tics in a row in the fights' part and out of it (both hold in the sluice)
 	int changes;
 	int musicAt;             // level.maptime of the last change (-1: none yet)
 
 	static HighWaterMusic Get() { return HighWaterMusic(EventHandler.Find("HighWaterMusic")); }
 
 	bool InBox(int k, Vector2 p) { return p.x >= box[4 * k] && p.y >= box[4 * k + 1] && p.x < box[4 * k + 2] && p.y < box[4 * k + 3]; }
+	bool InSecond(int k, Vector2 p) { return p.x >= secondBox[4 * k] && p.y >= secondBox[4 * k + 1] && p.x < secondBox[4 * k + 2] && p.y < secondBox[4 * k + 3]; }
 	int PlaceOf(Vector2 p)
 	{
 		if (InBox(0, p)) return P_SLUICE;
-		return InBox(1, p) || InBox(2, p) ? P_BEYOND : P_WORKS;
+		if (InBox(1, p) || InBox(2, p)) return P_BEYOND;
+		for (int k = 0; k < nSecond; k++)
+			if (InSecond(k, p)) return P_SECOND;
+		return P_FIRST;
 	}
+	bool Hot(int at) { return at == P_BEYOND || at == P_SECOND && !reached; }
 
 	void Setup()
 	{
@@ -51,6 +73,17 @@ class HighWaterMusic : EventHandler
 				return;
 			}
 			for (int i = 0; i < 4; i++) box[4 * k + i] = s.args[i];
+		}
+		for (nSecond = 0; nSecond < MAX_SECOND; nSecond++)
+		{
+			let s = level.CreateActorIterator(SECOND_SPOT + nSecond).Next();
+			if (!s) break;
+			for (int i = 0; i < 4; i++) secondBox[4 * nSecond + i] = s.args[i];
+		}
+		if (nSecond == 0)
+		{
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info music by the fight: no MapSpot %d, the music stays", SECOND_SPOT);
+			return;
 		}
 		slow = level.Music;
 		playing = slow;          // (it plays from the load: nothing to put on)
@@ -69,12 +102,17 @@ class HighWaterMusic : EventHandler
 		}
 		let mo = players[consoleplayer].mo;
 		if (!mo || mo.health <= 0 || mo.player.playerstate == PST_DEAD) return;
-		int at = PlaceOf(mo.pos.xy);
-		if (at == P_BEYOND) { beyondFor++; worksFor = 0; }
-		else if (at == P_WORKS) { worksFor++; beyondFor = 0; }
+		Vector2 p = mo.pos.xy;
+		if (InBox(2, p)) reached = true;
+		int at = PlaceOf(p);
+		if (at != P_SLUICE)
+		{
+			if (Hot(at)) { inFor++; outFor = 0; }
+			else { outFor++; inFor = 0; }
+		}
 		string want = playing;
-		if (playing == FAST) { if (worksFor >= SLOW_WAIT) want = slow; }
-		else if (beyondFor >= FAST_WAIT) want = FAST;
+		if (playing == FAST) { if (outFor >= SLOW_WAIT) want = slow; }
+		else if (inFor >= FAST_WAIT) want = FAST;
 		if (want == playing || musicAt >= 0 && level.maptime - musicAt < MIN_PLAYED) return;
 		playing = want;
 		musicAt = level.maptime;
@@ -85,26 +123,28 @@ class HighWaterMusic : EventHandler
 	}
 }
 
-// MODE=20 (EXTRA=-nomonsters; tools/smoke_MAP20_20.cfg saves and loads near the end): the music by place, by posing the
-// player (the doors and the water are not worked). At load the level's own; the tunnel: not before 35 tics, the fast
-// piece at 35; the hall and the night room: no further change; the sluice: nothing however long, both counts held; the
-// lower yard: not at 200, the slow piece at 210; a hop of 20 beyond and back: nothing; beyond again: not before the slow
-// one has played 350, the fast one then; the lower yard at once: not at 210, the slow one at 350; the secret night room
-// and the left-handed bath: slow, nothing; dead in the tunnel: nothing; alive there: the fast one at 35; saved, loaded:
-// the fast one still, and the slow one 210 after in the lower yard. Under -nosound S_ChangeMusic's answer and the
-// engine's music are not to be relied on (soundlab.zs): the handler's own state is checked, the engine's only where it
-// says something. The count of changes is checked against the ones the test saw.
+// MODE=20 (EXTRA=-nomonsters; tools/smoke_MAP20_20.cfg saves and loads in the lower yard's long stay): the music by the
+// fight, by posing the player (the doors and the water are not worked). At load the level's own, the boxes as built,
+// the places read as meant. The cooling hall 400: nothing. The boiler house: not at 34 tics, the fast piece at 35 (the
+// level's first change). Ten places of the second half, 100 each: still fast, counted in. The cooling hall 1000 and back
+// to the boiler house: nothing, the count anew. Dead in the cooling hall 100: nothing counted. Before the hall is
+// reached: the cooling hall, the secret night room, the left-handed bath (all away), the sluice 400 (both counts held),
+// the cooling hall again: not at 4199 tics away, the slow piece at 4200. The boiler house at once: wanted after 35, not
+// before the slow one has played 350, the fast one at 350. The machine hall: `reached`. The lower yard: away now, not
+// at 4199, the slow piece at 4200 (saved and loaded on the way: the fast piece, `reached` and the counts come back).
+// The boiler house and the upper yard: slow stays. The tunnel: not at 34, the fast one at 35. Under -nosound
+// S_ChangeMusic's answer and the engine's music are not to be relied on (soundlab.zs): the handler's own state is
+// checked, the engine's only where it says something. The count of changes is checked against the ones the test saw.
 class HighWaterMusicTest : EventHandler
 {
 	const MODE = 20;
 	const START = 5;
-	const HOLD = 900;               // tics in the tunnel waiting for the cfg's save and load
 	int tic, cur, tt, checks, fails;
 	int seen;                       // the changes the test saw (the playing piece other than on the tic before)
 	string lastSeen;
-	int markAt, held;               // a change's maptime, the wait before the next; a count held over the sluice
-	int wait1, wait2;
-	int loadedAt;
+	int lastIn, lastOut;            // the handler's counts on the tic before (at a load: as saved)
+	int markAt;                     // a change's maptime
+	int loadedAt;                   // the test's tic of the load (0: none)
 	bool finished;
 	transient bool live;            // false again after a load (WorldLoaded is not called then for this check)
 	HighWaterMusic hm;
@@ -129,8 +169,8 @@ class HighWaterMusicTest : EventHandler
 	}
 	string Now()
 	{
-		return String.Format("t=%d playing %s (the engine: %s), changes %d (seen %d), the last at %d, beyond %d, works %d",
-			level.maptime, hm.playing, musplaying.name, hm.changes, seen, hm.musicAt, hm.beyondFor, hm.worksFor);
+		return String.Format("t=%d playing %s (the engine: %s), changes %d (seen %d), the last at %d, in %d, out %d, reached %d",
+			level.maptime, hm.playing, musplaying.name, hm.changes, seen, hm.musicAt, hm.inFor, hm.outFor, hm.reached);
 	}
 	void Summary()
 	{
@@ -149,11 +189,15 @@ class HighWaterMusicTest : EventHandler
 	bool Slow() { return hm.playing == hm.slow; }
 	bool Fast() { return hm.playing == HighWaterMusic.FAST; }
 
-	static const string PLACES[] = { "works", "beyond", "sluice" };
+	static const string PLACES[] = { "first", "second", "sluice", "beyond" };
 	void PlaceCheck(string name, double x, double y, int want)
 	{
 		int got = hm.PlaceOf((x, y));
 		Check("place_" .. name, got == want, String.Format("(%.0f,%.0f) %s, meant %s", x, y, PLACES[got], PLACES[want]));
+	}
+	bool BoxIs(int k, int x0, int y0, int x1, int y1)
+	{
+		return hm.secondBox[4 * k] == x0 && hm.secondBox[4 * k + 1] == y0 && hm.secondBox[4 * k + 2] == x1 && hm.secondBox[4 * k + 3] == y1;
 	}
 
 	// places (the generator's: tools/map_highwater.py; the copy and the secret night room as map20.zs's)
@@ -164,6 +208,14 @@ class HighWaterMusicTest : EventHandler
 	const SLUICE_X = 5200; const SLUICE_Y = 1312;       // the sluice's own sector
 	const SNIGHT_X = -1216; const SNIGHT_Y = -1064;     // the secret night room
 	const LBATH_X = -1024; const LBATH_Y = -1696;       // the left-handed bath (map20.zs: CX - (STEPS_FOOT + 24), 352 + CY)
+	const BH_X = 3968; const BH_Y = 200;                // the boiler house's floor
+	const COOL_X = 2816; const COOL_Y = 368;            // the cooling hall's floor
+	const UY_X = 4400; const UY_Y = 2800;               // the upper yard
+	// the second half wandered, 100 tics each, in this order
+	const WANDERS = 10;
+	static const string WANDER[] = { "lowerYard", "upperYard", "lock", "poolL", "poolU", "catwalk", "boilerHouseWest", "quay", "cut", "alcove" };
+	static const int WANDER_X[] = { YARD_X, UY_X, 4032, 4768, 4600, 4208, 3800, 3000, 3000, 2536 };
+	static const int WANDER_Y[] = { YARD_Y, UY_Y, 2080, 2000, 2192, 448, 560, 1440, 1584, 1700 };
 
 	override void WorldTick()
 	{
@@ -176,123 +228,161 @@ class HighWaterMusicTest : EventHandler
 		tic++;
 		if (lastSeen != "" && hm.playing != lastSeen) seen++;
 		lastSeen = hm.playing;
-		if (loaded || loadedAt) { AfterLoad(mo, loaded); return; }
+		if (loaded)
+		{
+			// saved and loaded in the lower yard's stay after the hall (smoke_MAP20_20.cfg): the fast piece, the latch, the counts
+			loadedAt = tic;
+			Check("loadKeepsAll", Fast() && hm.reached && hm.changes == 3 && hm.PlaceOf(mo.pos.xy) == HighWaterMusic.P_SECOND
+				&& hm.outFor == lastOut + 1 && lastOut > 0 && hm.inFor == 0 && lastIn == 0
+				&& (musplaying.name == "" || musplaying.name ~== HighWaterMusic.FAST),
+				String.Format("test tic %d, out %d as saved", tic, lastOut));
+		}
+		Steps(mo);
+		lastIn = hm.inFor;
+		lastOut = hm.outFor;
+	}
+
+	void Steps(Actor mo)
+	{
 		cur = START;
 		int S = HighWaterMusic.FAST_WAIT, W = HighWaterMusic.SLOW_WAIT, M = HighWaterMusic.MIN_PLAYED;
+		int F = HighWaterMusic.P_FIRST, H = HighWaterMusic.P_SECOND, B = HighWaterMusic.P_BEYOND;
 
 		if (At())
 		{
-			Check("loadLevelsOwn", hm.slow ~== "AJM_EGR5" && Slow() && hm.changes == 0 && hm.musicAt == -1 && (musplaying.name == "" || musplaying.name ~== "AJM_EGR5"));
+			Check("loadLevelsOwn", hm.slow ~== "AJM_EGR5" && Slow() && hm.changes == 0 && hm.musicAt == -1 && !hm.reached
+				&& (musplaying.name == "" || musplaying.name ~== "AJM_EGR5"));
 			Check("bothPiecesThere", Wads.CheckNumForName("AJM_EGR5", Wads.ns_music) >= 0 && Wads.CheckNumForName(HighWaterMusic.FAST, Wads.ns_music) >= 0);
-			Check("boxesAsBuilt", hm.box[0] == 5184 && hm.box[2] == 5216 && hm.box[4] == 5216 && hm.box[6] == 5600 && hm.box[8] == 5600,
-				String.Format("sluice %d,%d..%d,%d tunnel %d,%d..%d,%d hall %d,%d..%d,%d", hm.box[0], hm.box[1], hm.box[2], hm.box[3],
-				hm.box[4], hm.box[5], hm.box[6], hm.box[7], hm.box[8], hm.box[9], hm.box[10], hm.box[11]));
-			PlaceCheck("start", mo.pos.x, mo.pos.y, HighWaterMusic.P_WORKS);
-			PlaceCheck("lowerYard", YARD_X, YARD_Y, HighWaterMusic.P_WORKS);
-			PlaceCheck("wheelLamp", 5176, 1312, HighWaterMusic.P_WORKS);
+			Check("boxesAsBuilt", hm.box[0] == 5184 && hm.box[2] == 5216 && hm.box[4] == 5216 && hm.box[6] == 5600 && hm.box[8] == 5600
+				&& hm.nSecond == 2 && BoxIs(0, 3584, 0, 5184, 3264) && BoxIs(1, 2368, 1408, 3584, 1760),
+				String.Format("sluice %d,%d..%d,%d tunnel %d,%d..%d,%d hall %d,%d..%d,%d; second half %d: %d,%d..%d,%d and %d,%d..%d,%d",
+				hm.box[0], hm.box[1], hm.box[2], hm.box[3], hm.box[4], hm.box[5], hm.box[6], hm.box[7], hm.box[8], hm.box[9], hm.box[10], hm.box[11],
+				hm.nSecond, hm.secondBox[0], hm.secondBox[1], hm.secondBox[2], hm.secondBox[3], hm.secondBox[4], hm.secondBox[5], hm.secondBox[6], hm.secondBox[7]));
+			// as on 2026-12-02, by their meaning now
+			PlaceCheck("start", mo.pos.x, mo.pos.y, F);
+			PlaceCheck("lowerYard", YARD_X, YARD_Y, H);
+			PlaceCheck("wheelLamp", 5176, 1312, H);
 			PlaceCheck("sluice", SLUICE_X, SLUICE_Y, HighWaterMusic.P_SLUICE);
-			PlaceCheck("tunnelWest", 5220, 1312, HighWaterMusic.P_BEYOND);
-			PlaceCheck("tunnel", TUN_X, TUN_Y, HighWaterMusic.P_BEYOND);
-			PlaceCheck("innerGate", 5584, 1312, HighWaterMusic.P_BEYOND);
-			PlaceCheck("hall", HALL_X, HALL_Y, HighWaterMusic.P_BEYOND);
-			PlaceCheck("exitStrip", 6064, 1312, HighWaterMusic.P_BEYOND);
-			PlaceCheck("nightRoom", NIGHT_X, NIGHT_Y, HighWaterMusic.P_BEYOND);
-			PlaceCheck("nightRecessSouth", 6208, 1100, HighWaterMusic.P_BEYOND);
-			PlaceCheck("nightRecessNorth", 6208, 1520, HighWaterMusic.P_BEYOND);
-			PlaceCheck("outfall", 5400, 1664, HighWaterMusic.P_WORKS);
-			PlaceCheck("reservoir", 5400, 2784, HighWaterMusic.P_WORKS);
-			PlaceCheck("secretNightRoom", SNIGHT_X, SNIGHT_Y, HighWaterMusic.P_WORKS);
-			PlaceCheck("leftHandedBath", LBATH_X, LBATH_Y, HighWaterMusic.P_WORKS);
-			Pose(mo, TUN_X, TUN_Y);
+			PlaceCheck("tunnelWest", 5220, 1312, B);
+			PlaceCheck("tunnel", TUN_X, TUN_Y, B);
+			PlaceCheck("innerGate", 5584, 1312, B);
+			PlaceCheck("hall", HALL_X, HALL_Y, B);
+			PlaceCheck("exitStrip", 6064, 1312, B);
+			PlaceCheck("nightRoom", NIGHT_X, NIGHT_Y, B);
+			PlaceCheck("nightRecessSouth", 6208, 1100, B);
+			PlaceCheck("nightRecessNorth", 6208, 1520, B);
+			PlaceCheck("outfall", 5400, 1664, F);
+			PlaceCheck("reservoir", 5400, 2784, F);
+			PlaceCheck("secretNightRoom", SNIGHT_X, SNIGHT_Y, F);
+			PlaceCheck("leftHandedBath", LBATH_X, LBATH_Y, F);
+			// the second half
+			PlaceCheck("boilerHouse", BH_X, BH_Y, H);
+			PlaceCheck("boilerHouseWest", 3800, 560, H);
+			PlaceCheck("catwalk", 4208, 448, H);
+			PlaceCheck("yardGate", 3648, 816, H);
+			PlaceCheck("upperYard", UY_X, UY_Y, H);
+			PlaceCheck("squeezeStair", 3672, 2100, H);
+			PlaceCheck("lock", 4032, 2080, H);
+			PlaceCheck("poolL", 4768, 2000, H);
+			PlaceCheck("poolU", 4600, 2192, H);
+			PlaceCheck("spillway", 4896, 2160, H);
+			PlaceCheck("dockGateway", 3568, 1472, H);
+			PlaceCheck("quay", 3000, 1440, H);
+			PlaceCheck("cut", 3000, 1584, H);
+			PlaceCheck("cutWestRecess", 2400, 1584, H);
+			PlaceCheck("alcove", 2536, 1700, H);
+			// the first half
+			PlaceCheck("coolingHall", COOL_X, COOL_Y, F);
+			PlaceCheck("coolingWalkway", 2816, 704, F);
+			PlaceCheck("stairWalkwayToBoilerHouse", 3456, 416, F);
+			PlaceCheck("pumpHouse", 2016, 384, F);
+			PlaceCheck("pass", 3360, -448, F);
+			PlaceCheck("stairPassToBoilerHouse", 3680, -200, F);
+			PlaceCheck("plungeHall", 800, 200, F);
+			PlaceCheck("changingRoom", 224, 192, F);
+			PlaceCheck("poolside", -176, 320, F);
+			PlaceCheck("cell", -800, -2224, F);
+			Pose(mo, COOL_X, COOL_Y);
 		}
-		// the tunnel: the fast piece at 35 tics, not before (the level's first change: no 10 s)
-		if (End(S - 1)) Check("tunnelNotBefore35", Slow() && hm.changes == 0 && hm.beyondFor == S - 1);
+		// the cooling hall: nothing
+		if (End(400)) { Check("coolingHallNothing", Slow() && hm.changes == 0 && hm.inFor == 0 && hm.outFor >= 400); Pose(mo, BH_X, BH_Y); }
+		// the boiler house: the fast piece at 35 tics, not before (the level's first change: no 10 s)
+		if (End(S - 1)) Check("boilerHouseNotBefore35", Slow() && hm.changes == 0 && hm.inFor == S - 1 && hm.outFor == 0);
 		if (At())
 		{
-			Check("tunnelFastAt35", Fast() && hm.changes == 1 && hm.musicAt == level.maptime && hm.beyondFor == S);
-			Pose(mo, HALL_X, HALL_Y);
+			Check("boilerHouseFastAt35", Fast() && hm.changes == 1 && hm.musicAt == level.maptime && hm.inFor == S);
+			Pose(mo, WANDER_X[0], WANDER_Y[0]);
 		}
-		if (End(100)) { Check("hallStillFast", Fast() && hm.changes == 1); Pose(mo, NIGHT_X, NIGHT_Y); }
-		if (End(100)) { Check("nightRoomStillFast", Fast() && hm.changes == 1); Pose(mo, SLUICE_X, SLUICE_Y); held = hm.beyondFor; }
-		// the sluice: neither side, both counts held
-		if (End(400)) { Check("sluiceNothing", Fast() && hm.changes == 1 && hm.beyondFor == held && hm.worksFor == 0, String.Format("beyond held at %d", held)); Pose(mo, YARD_X, YARD_Y); }
-		// the lower yard: the slow piece at 210, not at 200 nor 209
-		if (End(200)) Check("yardNotAt200", Fast() && hm.changes == 1 && hm.worksFor == 200);
-		if (End(W - 201)) Check("yardNotBefore210", Fast() && hm.changes == 1 && hm.worksFor == W - 1);
-		if (At())
+		// the second half wandered: still fast, counted in
+		for (int k = 0; k < WANDERS; k++)
 		{
-			Check("yardSlowAt210", Slow() && hm.changes == 2 && hm.musicAt == level.maptime && hm.worksFor == W);
-			markAt = hm.musicAt;
-			Pose(mo, TUN_X, TUN_Y);
+			if (!End(100)) continue;
+			Check("stillFast_" .. WANDER[k], Fast() && hm.changes == 1 && hm.outFor == 0 && hm.inFor == S + 100 * (k + 1)
+				&& hm.PlaceOf(mo.pos.xy) == H, String.Format("at (%.0f,%.0f)", mo.pos.x, mo.pos.y));
+			if (k + 1 < WANDERS) Pose(mo, WANDER_X[k + 1], WANDER_Y[k + 1]);
+			else Pose(mo, COOL_X, COOL_Y);
 		}
-		// a hop of 20 beyond and back: nothing
-		if (End(20)) { Check("hopBeyondNothing", Slow() && hm.changes == 2 && hm.beyondFor == 20); Pose(mo, YARD_X, YARD_Y); }
+		// a hop of 1000 into the first half and back: nothing, the count anew
+		if (End(1000)) { Check("hopFirstNothing", Fast() && hm.changes == 1 && hm.inFor == 0 && hm.outFor == 1000); Pose(mo, BH_X, BH_Y); }
 		if (End(10))
 		{
-			Check("hopBackCountsAnew", Slow() && hm.changes == 2 && hm.beyondFor == 0 && hm.worksFor == 10);
-			Pose(mo, TUN_X, TUN_Y);
-			wait1 = markAt + M - 1 - level.maptime;
-		}
-		// beyond again: wanted after 35, not before the slow piece has played 350
-		if (End(wait1)) Check("beyondNotBefore350", Slow() && hm.changes == 2 && hm.beyondFor >= S && level.maptime - markAt == M - 1, String.Format("%d since the change", level.maptime - markAt));
-		if (At())
-		{
-			Check("beyondFastAt350", Fast() && hm.changes == 3 && hm.musicAt == level.maptime && hm.musicAt - markAt == M);
-			markAt = hm.musicAt;
-			Pose(mo, YARD_X, YARD_Y);
-			wait2 = M - 1;
-		}
-		// back in the yard at once: wanted after 210, not before the fast piece has played 350
-		if (Seg(wait2) && tt == W - 1) Check("yardWantedAt210Waits", Fast() && hm.changes == 3 && hm.worksFor == W);
-		if (tic == cur - 1) Check("yardNotBefore350", Fast() && hm.changes == 3 && level.maptime - markAt == M - 1);
-		if (At())
-		{
-			Check("yardSlowAt350", Slow() && hm.changes == 4 && hm.musicAt - markAt == M);
-			Pose(mo, SNIGHT_X, SNIGHT_Y);
-		}
-		// the secret parts: the works' side
-		if (End(400)) { Check("secretNightRoomSlow", Slow() && hm.changes == 4 && hm.worksFor >= 400); Pose(mo, LBATH_X, LBATH_Y); }
-		if (End(400))
-		{
-			Check("leftHandedBathSlow", Slow() && hm.changes == 4 && hm.worksFor >= 800, String.Format("at (%.0f,%.0f)", mo.pos.x, mo.pos.y));
-			Pose(mo, TUN_X, TUN_Y);
+			Check("hopBackCountsAnew", Fast() && hm.changes == 1 && hm.outFor == 0 && hm.inFor == 10);
+			Pose(mo, COOL_X, COOL_Y);
 			mo.health = 0;              // (dead to the handler; nothing hurts him, nothing kills him)
 			mo.player.health = 0;
 		}
-		// dead: nothing changes, nothing is counted
+		// dead: nothing counted, nothing changed
 		if (End(100))
 		{
-			Check("deadNothing", Slow() && hm.changes == 4 && hm.beyondFor == 0 && hm.worksFor >= 800);
+			Check("deadNothing", Fast() && hm.changes == 1 && hm.inFor == 10 && hm.outFor == 0);
 			mo.health = 100;
 			mo.player.health = 100;
 		}
-		if (End(S - 1)) Check("aliveNotBefore35", Slow() && hm.changes == 4 && hm.beyondFor == S - 1);
-		if (At()) Check("aliveFastAt35", Fast() && hm.changes == 5 && hm.musicAt == level.maptime);
-		// saved and loaded here (smoke_MAP20_20.cfg)
-		if (End(HOLD))
+		// before the hall is reached: two minutes away in the first half (the secret parts count as away; the sluice holds)
+		if (End(1000)) { Check("coolingHallCountsAway", Fast() && hm.changes == 1 && hm.outFor == 1000 && hm.inFor == 0 && !hm.reached); Pose(mo, SNIGHT_X, SNIGHT_Y); }
+		if (End(500)) { Check("secretNightRoomAway", Fast() && hm.changes == 1 && hm.outFor == 1500 && hm.PlaceOf(mo.pos.xy) == F); Pose(mo, LBATH_X, LBATH_Y); }
+		if (End(500))
 		{
-			Check("savedAndLoaded", false, "no load came (smoke_MAP20_20.cfg saves and loads in this wait)");
+			Check("leftHandedBathAway", Fast() && hm.changes == 1 && hm.outFor == 2000 && hm.PlaceOf(mo.pos.xy) == F, String.Format("at (%.0f,%.0f)", mo.pos.x, mo.pos.y));
+			Pose(mo, SLUICE_X, SLUICE_Y);
+		}
+		if (End(400)) { Check("sluiceHoldsBoth", Fast() && hm.changes == 1 && hm.outFor == 2000 && hm.inFor == 0); Pose(mo, COOL_X, COOL_Y); }
+		if (End(W - 2000 - 1)) Check("coolingHallNotAt4199", Fast() && hm.changes == 1 && hm.outFor == W - 1 && !hm.reached);
+		if (At())
+		{
+			Check("coolingHallSlowAt4200", Slow() && hm.changes == 2 && hm.musicAt == level.maptime && hm.outFor == W);
+			markAt = hm.musicAt;
+			Pose(mo, BH_X, BH_Y);
+		}
+		// the boiler house at once: wanted after 35, not before the slow one has played 350
+		if (End(M - 1)) Check("boilerHouseNotBefore350", Slow() && hm.changes == 2 && hm.inFor == M - 1 && level.maptime - markAt == M - 1);
+		if (At())
+		{
+			Check("boilerHouseFastAt350", Fast() && hm.changes == 3 && hm.musicAt - markAt == M && hm.inFor == M && !hm.reached);
+			Pose(mo, HALL_X, HALL_Y);
+		}
+		// the machine hall: reached
+		if (End(100)) { Check("hallReached", Fast() && hm.changes == 3 && hm.reached && hm.inFor == M + 100); Pose(mo, YARD_X, YARD_Y); }
+		// the lower yard after it: away now; the slow piece at 4200 (saved and loaded in this stay)
+		if (End(1)) Check("yardAwayAfterHall", Fast() && hm.changes == 3 && hm.inFor == 0 && hm.outFor == 1 && hm.PlaceOf(mo.pos.xy) == H);
+		if (End(W - 2)) Check("yardNotAt4199", Fast() && hm.changes == 3 && hm.outFor == W - 1);
+		if (At())
+		{
+			Check("yardSlowAt4200", Slow() && hm.changes == 4 && hm.musicAt == level.maptime && hm.outFor == W);
+			markAt = hm.musicAt;
+			Pose(mo, BH_X, BH_Y);
+		}
+		// the boiler house and the upper yard: slow stays
+		if (End(200)) { Check("boilerHouseSlowStays", Slow() && hm.changes == 4 && hm.inFor == 0 && hm.outFor == W + 200); Pose(mo, UY_X, UY_Y); }
+		if (End(200)) { Check("upperYardSlowStays", Slow() && hm.changes == 4 && hm.inFor == 0 && hm.outFor == W + 400); Pose(mo, TUN_X, TUN_Y); }
+		// the tunnel: the fast piece at 35 (the slow one has played over 350)
+		if (End(S - 1)) Check("tunnelNotBefore35", Slow() && hm.changes == 4 && hm.inFor == S - 1 && level.maptime - markAt >= M);
+		if (At())
+		{
+			Check("tunnelFastAt35", Fast() && hm.changes == 5 && hm.musicAt == level.maptime && hm.inFor == S);
+			Check("savedAndLoaded", loadedAt > 0, "the load came in the lower yard's stay (smoke_MAP20_20.cfg)");
+			Check("changesAsMade", hm.changes == 5 && seen == 5, String.Format("the handler's %d, seen %d, meant 5", hm.changes, seen));
 			Summary();
 		}
-	}
-
-	// after the load: the fast piece still, the counts as saved; then the lower yard, the slow one 210 after
-	void AfterLoad(Actor mo, bool loaded)
-	{
-		if (loaded)
-		{
-			Check("loadKeepsFast", Fast() && hm.changes == 5 && hm.PlaceOf(mo.pos.xy) == HighWaterMusic.P_BEYOND
-				&& level.maptime - hm.musicAt >= HighWaterMusic.MIN_PLAYED - HighWaterMusic.SLOW_WAIT
-				&& (musplaying.name == "" || musplaying.name ~== HighWaterMusic.FAST));
-			loadedAt = tic;
-			Pose(mo, YARD_X, YARD_Y);
-			return;
-		}
-		int n = tic - loadedAt;
-		if (n == HighWaterMusic.SLOW_WAIT - 1) Check("loadYardNotBefore210", Fast() && hm.changes == 5 && hm.worksFor == HighWaterMusic.SLOW_WAIT - 1);
-		if (n < HighWaterMusic.SLOW_WAIT) return;
-		Check("loadYardSlowAt210", Slow() && hm.changes == 6 && hm.musicAt == level.maptime);
-		Check("changesAsMade", hm.changes == 6 && seen == 6, String.Format("the handler's %d, seen %d, meant 6", hm.changes, seen));
-		Summary();
 	}
 }
