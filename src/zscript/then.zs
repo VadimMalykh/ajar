@@ -99,6 +99,16 @@
 // doors leave none, and their own refusals cover an old door in their twin. Its look (AjarDoor.Show): ten years old
 // THEN (dulled, AJO1..6), forty or fifty NOW (flaking, rust from the hinges, AJQ1..6; tools/gfx_olddoor.py), and
 // the surround of the far side it opens onto ages with it (AgeFar).
+// ... and AFTER (PLAN.md, "MAP25: the machine is the way AFTER, in one step", 2026-12-03; Vadim: "Door should be
+// there 80 years old, it makes sense"): on a map with AFTER and the rule on, a colour door hanging NOW, THEN or
+// BEFORE in a frame whose spot has a frame AFTER has an old self in it AFTER too, forty years old if it hangs NOW,
+// eighty THEN, ninety BEFORE, SHUT (oldShut): it opens onto nothing, even where the door's far side exists AFTER, so
+// nobody walks, sees or shoots through it and no monster uses it (its frame's line is the blocking wall Link makes
+// of a frame with no target), and it is drawn on that line (its mid texture: AJDQn forty years, AJDEn eighty or
+// ninety; the sprite hidden, as a shut Pair leaf is shown). It is rusted to its frame as any old door; USE at it
+// says how long, once in OLD_QUIET tics (OldShutWords). While a door hangs in a frame AFTER, a colour door does not
+// go into a frame at its spot THEN or NOW (OldBlocker). Not in a machine's far end (MachineFarEnd) nor a frame for
+// the clocked door only (args[4] 6). In the after lab (tools/map_after.py, old doors on) the same.
 // A long cause may follow a frame instead of a lever (AjarThenFrameCause, 20208): its setting is what hangs in that
 // frame at its time.
 //
@@ -1378,6 +1388,39 @@ extend class AjarHandler
 			if (CVar.GetCVar("ajar_autotest").GetInt())
 				Console.Printf("AJARTEST info old %s door in %d, %d years, open onto %d", o.Label(), g.args[0], o.oldYears, o.args[0]);
 		}
+		OldHangAfter(d, f, t);
+	}
+
+	// ... its old self AFTER, shut (see the head of this file)
+	void OldHangAfter(AjarDoor d, AjarFrame f, int t)
+	{
+		let w = AjarThen.Find();
+		if (!w.HasAfter()) return;
+		AjarFrame g = FrameAt(f, AjarThen.T_AFTER);
+		if (!g || g.door || g.args[4] == 6 || MachineFarEnd(g)) return;
+		let o = AjarDoor(Actor.Spawn("AjarDoor", g.pos));
+		if (!o) return;
+		o.args[1] = AjarDoor.OLD;
+		o.oldOf = d;
+		o.oldColour = d.Colour();
+		o.oldYears = (t == AjarThen.T_BEFORE ? 50 : t == AjarThen.T_THEN ? 40 : 0) + 40;
+		o.oldShut = true;
+		o.args[0] = 0;
+		Hang(o, g);
+		Link(g.args[0], 0, OldShutTex(o));
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info old %s door in %d AFTER, %d years, shut", o.Label(), g.args[0], o.oldYears);
+	}
+	static string OldShutTex(AjarDoor o) { return String.Format("%s%d", o.oldYears > 40 ? "AJDE" : "AJDQ", clamp(o.oldColour, 1, 6)); }
+
+	// UseFrame at an old self AFTER: how long it has hung, once in OLD_QUIET tics; between, as any old door
+	const OLD_QUIET = 350;
+	int oldSaidAt;
+	string OldShutWords(AjarDoor o)
+	{
+		if (oldSaidAt && level.maptime - oldSaidAt < OLD_QUIET) return "Rusted to its frame.";
+		oldSaidAt = level.maptime ? level.maptime : 1;
+		return o.oldYears > 80 ? "Rusted shut. Ninety years in its frame." : o.oldYears > 40 ? "Rusted shut. Eighty years in its frame." : "Rusted shut. Forty years in its frame.";
 	}
 
 	// Unhang: the colour door d has come down; it was never there later.
@@ -1438,9 +1481,11 @@ extend class AjarHandler
 		AjarDoor gone = f.door;
 		int t = w.TimeOf(f.pos.xy);
 		if (t == AjarThen.T_AFTER) return null;
-		for (int u = AjarThen.T_NOW; u < t; u++)
+		for (int u = AjarThen.T_NOW; u <= t; u++)
 		{
-			AjarFrame g = FrameAt(f, u);
+			// (AFTER, the latest time, last: u == t stands for it)
+			AjarFrame g = FrameAt(f, u == t ? AjarThen.T_AFTER : u);
+			if (u == t && (!w.HasAfter() || !g || g.args[4] == 6 || MachineFarEnd(g))) continue;
 			if (!g || !g.door) continue;
 			AjarDoor o = g.door;
 			if (gone && (o == gone || (o.IsOld() && o.oldOf == gone) || (gone.IsClocked() && o == gone.Twin()))) continue;

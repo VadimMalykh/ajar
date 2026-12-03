@@ -136,6 +136,7 @@ class AjarDoor : Actor
 	AjarDoor oldOf;    // an old door (args[1] OLD, then.zs, a door left hanging): the colour door hung at an earlier time
 	int oldColour;     // ... its colour
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
+	bool oldShut;      // ... an old self AFTER (40 hung NOW, 80 THEN, 90 BEFORE): shut, drawn on its frame's line (then.zs OldHang)
 	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (found.zs sets it too)
 
 	Default
@@ -249,7 +250,7 @@ class AjarDoor : Actor
 		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
 		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
 		// BLUE in the brass frame, stays to be seen: ComeHome)
-		if ((nailer == self && !IsOld()) || Shut()) { Hide(); return; }
+		if ((nailer == self && !IsOld()) || Shut() || oldShut) { Hide(); return; }
 		if (IsShadow() && !frame) { Hide(); return; }          // the clocked door's other leaf is only ever seen hung
 		if (IsShadow() && AjarLedger.FarEnd(frame)) { Hide(); return; }     // MAP25: not in the machine's NOW end (ledger25.zs)
 		int c = Colour();
@@ -1231,7 +1232,9 @@ class AjarHandler : EventHandler
 	{
 		if (f.door && f.door.IsOld())
 		{
-			Say("Rusted to its frame.");        // an old door (then.zs): nobody takes it down or swaps it out
+			// an old door (then.zs): nobody takes it down or swaps it out; an old self AFTER, shut, says how long
+			// once in a while (OldShutWords)
+			Say(f.door.oldShut ? OldShutWords(f.door) : "Rusted to its frame.");
 			return;
 		}
 		if (f.door && f.door.IsStray() && !f.door.nailer)

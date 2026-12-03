@@ -364,13 +364,16 @@ class AfterTest : EventHandler
 		}
 		if (At())
 		{
-			// RED THEN in 121: old RED NOW in 101 (forty years), none AFTER
+			// RED THEN in 121: old RED NOW in 101 (forty years), and AFTER in 161 (eighty years, shut: since 2026-12-03,
+			// then.zs OldHangAfter; until then none AFTER, "redThenOldNowNotAfter")
 			Pose(mo, 224, 2040 + OFF, 90);
 			PressUse(mo);
 		}
 		if (At())
 		{
-			Check("redThenOldNowNotAfter", red.frame == F(121) && F(101).door && F(101).door.IsOld() && !F(161).door, h.said);
+			AjarDoor o = F(161).door;
+			Check("redThenOldNowAndAfter", red.frame == F(121) && F(101).door && F(101).door.IsOld() && o && o.IsOld() && o.oldOf == red && o.oldShut && o.oldYears == 80
+				&& !L(161).getPortalDestination(), h.said);
 			Pose(mo, 0, 1700 + AY, 90);
 		}
 		if (End(5)) Check("musicAfterStillNows", th.musicThen == AjarThen.T_NOW && TimeOf(mo) == AjarThen.T_AFTER, String.Format("musicThen %d", th.musicThen));
