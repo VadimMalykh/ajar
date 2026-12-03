@@ -244,6 +244,7 @@ class Map:
             midraise = p.pop("midraise", 0)        # the middle texture stands this much higher
             mid = p.pop("mid", None)
             midboth = p.pop("midboth", False)
+            midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)
             lit = p.pop("lit", None)               # the wall's own light, whatever the room's (a lit screen)
             lower = p.pop("lower", None)           # texture of the step, both sides
             upper = p.pop("upper", None)           # texture above the opening, both sides
@@ -275,6 +276,9 @@ class Map:
                 if midraise:
                     for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
                         sd["offsety_mid"] = float(midraise)
+                if midscale:
+                    for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
+                        sd.update(scalex_mid=float(midscale[0]), scaley_mid=float(midscale[1]))
                 ld["twosided"] = True
             if lit is not None:
                 for k in ("sidefront", "sideback"):

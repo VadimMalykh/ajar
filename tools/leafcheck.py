@@ -6,13 +6,17 @@ lever"):
 
   LEAF  each frame whose door's leaf, posed as the engine posed every leaf until
         2026-11-26 (hinged at the jamb of the frame line's first end, 16 out from
-        the frame line, swung open 115 degrees, 64 long), comes within 2 of a
+        the frame line, swung open 115 degrees, 64 long, or the frame's width), comes within 2 of a
         wall or cuts into one, and what the rule now makes of it (the same
         reckoning as AjarLeafRoom in src/zscript/leaf.zs): hinged on the
         other jamb if that is clear, else opened less, to the widest angle clear
         at either jamb, and as before if none is. A wall: a one-sided line, or
-        a two-sided one whose opening is lower than the leaf (96) or whose floor
+        a two-sided one whose opening is lower than the leaf or whose floor
         is higher than the frame's; and the leaf stands on open floor all along.
+        The leaf is 96 high, or as high as the frame's opening where that is
+        higher (MAP26's 128: AjarLeafRoom.HeightIn; a gate's, the Doom door's top
+        when open, the lowest ceiling round it less 4); and 64 long, or as long
+        as a frame line longer than that (MAP26's 128).
         Things (furniture) are not walls. Before all that, a leaf must not stand
         before a switch (a line with a use special, not a frame's own, that the
         leaf, dropped square onto it, overlaps by more than 2, from its usable
@@ -32,7 +36,8 @@ import sys
 import zipfile
 
 FRAME_T = 20001
-LEAF, OPEN, CLEAR, DEPTH, NEAR = 64.0, 115.0, 2.0, 16.0, 96.0
+LEAF, OPEN, CLEAR, DEPTH, NEAR, TALL = 64.0, 115.0, 2.0, 16.0, 96.0, 96.0
+GATES = (4001, 4049)        # a gate: a Doom door's face made a frame (classic.py, doomlab.zs)
 USE = 64.0      # the player's use range: a leaf this near a switch (and over it) stands before it
 
 
@@ -108,14 +113,27 @@ class Level:
                 return l
         return None
 
-    def solid(self, l, z):
-        """A wall for a leaf standing from z to z + 96 (flat sectors: these maps have no slopes at frames)."""
+    def solid(self, l, z, tall=TALL):
+        """A wall for a leaf standing from z to z + tall (flat sectors: these maps have no slopes at frames)."""
         if l["back"] is None or l["front"] is None:
             return True
         f, b = l["front"], l["back"]
         top = min(f.get("heightceiling", 0), b.get("heightceiling", 0))
         bottom = max(f.get("heightfloor", 0), b.get("heightfloor", 0))
-        return top < z + 96 - 1 or bottom > z + 1
+        return top < z + tall - 1 or bottom > z + 1
+
+    def tall(self, l, z):
+        """The leaf's height in the frame on line l (AjarLeafRoom.HeightIn): the opening's over z where that is higher
+        than 96: a gate's (a Doom door's face, ids 4001..4049 in Doom's joined maps: the lowest ceiling round the door
+        sector less 4), else the line's own."""
+        if GATES[0] <= min(l["ids"] - {0}, default=0) <= GATES[1] and l["back"] is not None:
+            door = l["back"]
+            round_ = [o for o in self.lines if door in (o["front"], o["back"])]
+            top = min(s.get("heightceiling", 0) for o in round_ for s in (o["front"], o["back"])
+                      if s is not None and s is not door) - 4
+        else:
+            top = min(s.get("heightceiling", 0) for s in (l["front"], l["back"]) if s is not None)
+        return top - z if top - z > TALL + 0.5 else TALL
 
     def sector_at(self, p):
         """The sector p is in (the nearest line east of it, and its side), or None: outside the map."""
@@ -137,9 +155,12 @@ class Room:
 
     def __init__(self, lv, l, z):
         self.lv, self.l, self.z = lv, l, z
+        self.tall = lv.tall(l, z)
+        w = length(sub(l["b"], l["a"]))
+        self.wide = w if w > LEAF + 0.5 else LEAF          # (AjarLeafRoom.leafW: as wide as a frame wider than 64)
         at = mul(add(l["a"], l["b"]), 0.5)
-        r = length(sub(l["b"], l["a"])) / 2 + DEPTH + LEAF + 2 * CLEAR
-        self.walls = [w for w in lv.lines if lv.solid(w, z) and pdist(at, w["a"], w["b"]) < r]
+        r = w / 2 + DEPTH + self.wide + 2 * CLEAR
+        self.walls = [w for w in lv.lines if lv.solid(w, z, self.tall) and pdist(at, w["a"], w["b"]) < r]
         self.switches = [w for w in lv.lines if is_switch(lv, w) and pdist(at, w["a"], w["b"]) < r + USE]
 
     def before(self, mirrored, open_):
@@ -180,7 +201,7 @@ class Room:
             u = sub(mul(n, math.cos(math.radians(25))), mul(dr, math.sin(math.radians(25))))
         else:
             u = add(mul(shut, math.cos(math.radians(open_))), mul(n, math.sin(math.radians(open_))))
-        return hinge, add(hinge, mul(u, LEAF))
+        return hinge, add(hinge, mul(u, self.wide))
 
     def blocked(self, mirrored, open_):
         """What the leaf comes within CLEAR of or stands in, or None: it is clear (AjarLeafRoom.Clear)."""
@@ -201,13 +222,13 @@ class Room:
                 return why
         # every 4 along the leaf from 2 out: in the map, on a floor no higher than the leaf's foot, under a ceiling
         # no lower than its top
-        for k in range(17):
-            s = min(2 + 4 * k, LEAF)
-            p = add(h, mul(sub(e, h), s / LEAF))
+        for k in range(int(math.ceil((self.wide - 2) / 4)) + 1):     # (17 for a leaf of 64)
+            s = min(2 + 4 * k, self.wide)
+            p = add(h, mul(sub(e, h), s / self.wide))
             sec = self.lv.sector_at(p)
             if sec is None:
                 return f"outside the map at ({p[0]:.0f},{p[1]:.0f})"
-            if sec.get("heightfloor", 0) > self.z + 1 or sec.get("heightceiling", 0) < self.z + 96 - 1:
+            if sec.get("heightfloor", 0) > self.z + 1 or sec.get("heightceiling", 0) < self.z + self.tall - 1:
                 return f"floor {sec.get('heightfloor', 0):.0f} ceiling {sec.get('heightceiling', 0):.0f} at ({p[0]:.0f},{p[1]:.0f})"
         return None
 
