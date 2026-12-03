@@ -31,7 +31,13 @@ NOW's coordinates (THEN y + 4096, AFTER y - 4096); a corridor 256 wide
         open.", MAP25's D9); AFTER a frame (107, AFTER alone) in its east wall
         (y 1792..1856) with a cover in front of it (x 608..640), Doom's stone,
         F1's tag: its ceiling down on its floor while F1 is open THEN (the
-        frame covered, as MAP25's brass frame), up while F1 is shut.
+        frame covered, as MAP25's brass frame), up while F1 is shut;
+      - the machine's frame in its south wall (x -320..-256, its portal line
+        at y 1552, MACH_MOUTH; PLAN.md "MAP25: the machine is the way AFTER,
+        in one step", 2026-12-03): 108 NOW a plain frame, 128 THEN a machine's
+        frame (Times.machine_frame: the clocked door's alone; hung there its
+        other leaf is AFTER, in 168, the frame's far end, which takes nothing
+        else), AFTER a pocket of three lines in front of 168 (MACH_POCKET).
 F1 and F2 are worked THEN by USE and by a target each; F3 has a closer (MAP25's
 D1: a Doom door THEN, never open for the leak); F4 is held. At the start F1,
 F2 open, F3 shut, F4 open. Regions NOW: S1 1, S2 2, S3 3, R 4, M 5, B 6;
@@ -40,8 +46,8 @@ has a leaf AFTER (Times.fire_door), moved as NOW's by THEN's cause but
 joining no regions: AFTER has no leak.
 AFTER: twelve monsters in the three stretches, four each, facing south (the
 horde of point 5). The player, the clocked door, RED, a shotgun and the red
-key start NOW in M. The checks are src/zscript/aftertest.zs (MODE=1..10
-tools/smoke.sh).
+key start NOW in M. The checks are src/zscript/aftertest.zs (MODE=1..12
+tools/smoke.sh; MODE=12 the machine).
 """
 import ajarmap
 import ajarthen
@@ -98,6 +104,13 @@ t.far((-128, 1312), (-128, 1248), (-1, 0), RED)
 
 # --- M, the machine room --------------------------------------------------------------------------
 POCKET = (-384, 1760, -336, 1888)           # NOW, in front of the clock frame
+# the machine's frame (MODE=12; PLAN.md, "MAP25: the machine is the way AFTER, in one step"): in M's south wall, west
+# of S1 (x -320..-256): THEN 128 (Times.machine_frame: the clocked door only, its other leaf AFTER), AFTER 168 (the
+# leaf's), NOW 108 (a plain frame with no twin: it stays empty for the machine); AFTER a pocket in front of it whose
+# three lines block monsters, hitscan, projectiles and sight (nothing of AFTER's goes THEN through it)
+MACH = 108
+MACH_MOUTH = ((-320, 1568), (-256, 1568))
+MACH_POCKET = (-352, 1568, -224, 1616)      # AFTER
 
 
 def machine(c):
@@ -114,11 +127,18 @@ def machine(c):
         c.room(POCKET, **k)
         for a, b in (((-384, 1760), (-336, 1760)), ((-336, 1760), (-336, 1888)), ((-336, 1888), (-384, 1888))):
             c.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
+    elif c.after:                           # round the machine's pocket
+        px0, py0, px1, py1 = MACH_POCKET
+        for box in ((-384, py1, 384, 2080), (-384, py0, px0, py1), (px1, py0, 384, py1), MACH_POCKET):
+            c.room(box, **k)
+        for a, b in (((px0, py0), (px0, py1)), ((px0, py1), (px1, py1)), ((px1, py1), (px1, py0))):
+            c.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
     else:
         c.room((-384, 1568, 384, 2080), **k)
 
 
 t.both(machine)
+t.machine_frame(*MACH_MOUTH, (0, -1), MACH, now=True)                             # 108 NOW, 128 THEN, 168 AFTER
 t.frame((192, 2080), (256, 2080), (0, 1), 101)                                     # 101, 121, 161
 for c in (t.now, t.then):                                                          # the clock frame: 105 NOW, 125 THEN
     c.frame((-384, 1856), (-384, 1792), (-1, 0), CLOCK, only=CLOCK_ONLY, trim=CLOCK_TRIM)

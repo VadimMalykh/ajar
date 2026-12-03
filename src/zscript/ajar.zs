@@ -1256,6 +1256,7 @@ class AjarHandler : EventHandler
 		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine's NOW end, a far side: nothing, nothing said (ledger25.zs)
 		if (AjarFoundDoor.Refuses(self, f, user)) return;  // the found door hung THEN stays for the go (found.zs, R6)
 		if (AjarStanding.Refuses(f)) return;               // a standing doorway, shut: nothing, nothing said (after.zs)
+		if (MachineRefuses(f)) return;        // a machine's far end AFTER, its leaf in it: it comes down only THEN (then.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		Actor line = ChainRoom();

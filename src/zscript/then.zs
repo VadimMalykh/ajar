@@ -1213,12 +1213,82 @@ extend class AjarHandler
 		return t == d.SpanFrom() || t == d.SpanFrom() + 1;
 	}
 
-	// The frame d's other leaf hangs in when d hangs in f: f's spot at the other time of d's span.
+	// The frame d's other leaf hangs in when d hangs in f: f's spot at the other time of d's span. A machine's frame
+	// THEN: its spot AFTER (MachineFrame). A frame whose spot at the other time is a machine's frame or its far end is
+	// not the clocked door's: none (the frame NOW at the machine's spot stays empty for it).
 	AjarFrame ClockedTwin(AjarDoor d, AjarFrame f)
 	{
 		let w = AjarThen.Find();
 		if (!w || !f || !ClockReaches(d, f)) return null;
-		return FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
+		if (MachineFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_AFTER) : null;
+		AjarFrame t = FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
+		return MachineFrame(t) || MachineFarEnd(t) ? null : t;
+	}
+
+	// --- the machine (PLAN.md, "MAP25: the machine is the way AFTER, in one step", 2026-12-03) -------------------------
+	// Vadim: "Far side AFTER only when door set into machine. This way it moves me between AFTER and THEN. Door set in
+	// any other frame moves me between NOW and THEN." A machine's frame is a frame THEN with args[4] CLOCK_MACHINE
+	// (ajarthen.Times.machine_frame) on a map with AFTER: it takes the clocked door only, and the clocked door hung in it
+	// has its other leaf AFTER, in the frame at the same spot (its far end, which takes nothing else: CLOCK_ONLY). The
+	// leaf AFTER is not taken down there (MachineRefuses: the words, once in MACHINE_QUIET tics); the door comes down
+	// THEN, both leaves at once, and whatever stands across the far end's portal line AFTER is set clear of it on
+	// AFTER's side (MachineClear: nothing stuck in the wall, nothing cut in two).
+	const CLOCK_MACHINE = 8;
+	const MACHINE_QUIET = 350;
+	const MACHINE_HOLDS = "The machine holds the clocked door.\nIt comes down only THEN.";
+	int machineSaidAt, machineRefused;     // (the tests) the tic its words were last said (0: never), USEs refused there
+	int machineCleared;                    // (the tests) things set clear of the far end's line when the door came down
+
+	bool MachineFrame(AjarFrame f)
+	{
+		if (!f || f.args[4] != CLOCK_MACHINE) return false;
+		let w = AjarThen.Find();
+		return w && w.HasAfter() && w.TimeOf(f.pos.xy) == AjarThen.T_THEN;
+	}
+
+	// f is AFTER, at the spot of a machine's frame THEN
+	bool MachineFarEnd(AjarFrame f)
+	{
+		let w = AjarThen.Find();
+		if (!f || !w || !w.HasAfter() || w.TimeOf(f.pos.xy) != AjarThen.T_AFTER) return false;
+		return MachineFrame(FrameAt(f, AjarThen.T_THEN));
+	}
+
+	// UseFrame: at the machine's far end AFTER with the leaf in it nothing is taken down, swapped or hung; the words
+	// once in a while
+	bool MachineRefuses(AjarFrame f)
+	{
+		if (!MachineFarEnd(f) || !f.door) return false;
+		machineRefused++;
+		if (!machineSaidAt || level.maptime - machineSaidAt >= MACHINE_QUIET)
+		{
+			machineSaidAt = level.maptime ? level.maptime : 1;
+			Say(MACHINE_HOLDS);
+		}
+		return true;
+	}
+
+	// The clocked door has come down from a machine whose far end is f: whatever stands across f's portal line
+	// (the player, anything solid or shootable) is set back on f's side (the recess's, AFTER's), clear of it.
+	void MachineClear(AjarFrame f)
+	{
+		Line l = f ? FindLine(f.args[0]) : null;
+		if (!l) return;
+		Vector2 dir = l.delta.Unit(), n = (dir.y, -dir.x);
+		double inside = (f.pos.xy - l.v1.p) dot n;
+		if (inside < 0) n = -n;                    // n points from the line into the recess
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap) continue;
+			Vector2 rel = a.pos.xy - l.v1.p;
+			double along = rel dot dir, d = rel dot n, reach = a.radius * (abs(n.x) + abs(n.y));
+			if (along < -a.radius || along > l.delta.Length() + a.radius || abs(d) >= reach) continue;
+			a.SetOrigin((a.pos.xy + n * (reach + 1 - d), a.pos.z), true);
+			machineCleared++;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the machine's far end: a %s set clear of its line", a.GetClassName());
+		}
 	}
 
 	// Hang: the clocked door d is going into f; its shadow goes into f's twin first.
@@ -1234,7 +1304,9 @@ extend class AjarHandler
 	AjarDoor ClockedUnhang(AjarDoor d)
 	{
 		AjarDoor tw = d.Twin();
+		AjarFrame far = tw ? tw.frame : null;
 		if (tw && tw.frame) Unhang(tw.frame);
+		if (MachineFarEnd(far)) MachineClear(far);     // (the machine: its far end AFTER shut, nothing left across it)
 		AjarDoor door = d.IsShadow() && tw ? tw : d;
 		AjarDoor shadow = door.Twin();
 		if (shadow) { shadow.carried = true; shadow.Hide(); }
@@ -1246,7 +1318,7 @@ extend class AjarHandler
 	// the ten-year door, between THEN and BEFORE; and neither hangs at a time its clock does not reach.
 	bool ClockedRefuses(AjarFrame f)
 	{
-		if (carried && !carried.IsClocked() && f.args[4] == 6)
+		if (carried && !carried.IsClocked() && (f.args[4] == 6 || MachineFrame(f)))
 		{
 			Say("This frame takes only the clocked door.");
 			return true;
