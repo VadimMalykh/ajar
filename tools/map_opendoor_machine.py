@@ -23,13 +23,15 @@ map_opendoor alone).
         Round the hall MAP21's building (surroundings(); tools/post21.py, MAP21's own pieces; PLAN.md "MAP25: the
         machine hall's surroundings as MAP21's"): east the security post and the corridor's first stretch to its
         night grille, shut; the brass shutter in the north wall, shut.
-  NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's): the machine dead,
-        its frame 150 the clocked door's far end (no leaf is seen or taken there: ledger25.zs), the desk and the dais;
-        in the east wall a Doom door with the red skull's lock to MAP21's security post, ruined, where BLUE leans
-        (CLOSET; east of it stone: the corridor does not exist NOW). With the
-        corridor, the passage north of Entryway (sealed off from it: map_opendoor) and the night room it is a pocket
-        reached only through the clocked door hung in the machine. The first time the player stands in it, the last
-        fight comes in four waves (FIGHT; AjarAmbush cause FIGHT_CAUSE, AjarLedger.Arrived).
+  NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's), sealed and never
+        reached since 2026-12-03 (PLAN.md, "MAP25: the machine is the way AFTER, in one step"): the machine dead and
+        whole (no frame: the clocked door hung in the machine opens AFTER), the desk and the dais, the ruined post
+        behind the open doorway in the east wall, no monster, nothing to take. Its rooms are kept for AFTER's dressing
+        (map_opendoor_after.dress takes AFTER's look from the NOW twin) and for MAP21's pieces (tools/post21.py).
+  AFTER the same hall forty years on: frame 170's far end in the machine's south face (FRAME + 3 x THEN_ID, the
+        clocked door's other leaf while it hangs THEN in 170: then.zs MachineFrame), a pocket of three lines in front
+        of it (nothing of Doom's goes THEN through it), the megasphere on the dais; the post's supplies in the ruined
+        post (map_opendoor_after.things).
 """
 import math
 
@@ -44,7 +46,7 @@ O = (640, 1408)                 # the hall's south-west corner NOW (THEN: + map_
 SIZE = (1024, 768)
 FLOOR = 56                      # map_opendoor.LEDGE: the passage's floor
 H = 256                         # MAP21's rooms: this high over the floor
-FRAME = P.MACHINE               # 150 NOW, 170 THEN (the clocked door's alone at both times)
+FRAME = P.MACHINE               # 170 THEN (FRAME + THEN_ID: the clocked door's alone), 210 AFTER (its far end); none NOW
 DOOR = (352, 416)               # the hall's doorway in its west wall (local y; MAP21's to the vestibule, in its east wall)
 PASSAGE_X = 416                 # the passage's east wall (map_opendoor: the stretch (288, 1728, 416, 1856))
 LEAF = 16                       # the doors' leaves, against the passage
@@ -55,19 +57,11 @@ SHUTTER = (480, 312, 544, 320)  # THEN: the shutter over frame 170's mouth (loca
 EAST_DOOR = (352, 416)          # NOW and AFTER: an open doorway 48 deep in the hall's east wall (local y; until 2026-12-03
                                 # the red skull's Doom door), into the ruined post; THEN the doorway into MAP21's
                                 # security post (tools/post21.py)
-# the machine's second mouth (2026-12-03; PLAN.md "MAP25: the second half in after"): the machine's body is 128 deep
-# and frame 170's recess and stub take the south half of its middle, so the way in stands out of the north face as a
-# housing 96 wide (local x 464..560, y 448..608, its walls 16): NOW at its north end the red skull's Doom door
-# (MOUTH_LEAF, lock 129, it stays open; from behind no key), the passage 80 deep south to the standing doorway's mouth
-# (MOUTH_Y, 153; its recess 64 deep, back to the machine's body), AFTER the same passage, no door, the doorway's far end
-# (253) at the same spot. THEN the north face is whole
-HOUSING = (464, 448, 560, 608)
-MOUTH_X = (480, 544)
-MOUTH_Y = 512                   # the standing doorway's mouth (its recess south of it, 448..512)
-MOUTH_LEAF = (592, 608)         # NOW: the Doom door's leaf (16 deep) at the housing's north end
-STANDING = 3                    # the standing doorway's number (ajarthen.Times.standing: 153 NOW, 253 AFTER)
-# NOW a pocket in front of frame 150 (as MAP34's clocked doorway's and the after lab's): its three lines block monsters,
-# hitscan, projectiles and sight, so that nothing of Doom's goes THEN through the clocked door hung in the machine
+# AFTER a pocket in front of frame 170's far end (as MAP34's clocked doorway's and the after lab's MODE=12): its three
+# lines block monsters, hitscan, projectiles and sight, so that nothing of Doom's AFTER goes THEN through the clocked door
+# hung in the machine. NOW the same box is a sector of the hall alone (AFTER's twin there: map_opendoor_after.dress).
+# (Until 2026-12-03 the pocket was NOW's, before frame 150, and the machine had a second mouth to AFTER, HOUSING, with
+# the red skull's Doom door and the standing doorway 153/253: both gone, the red skull's door is at the neck AFTER.)
 POCKET = (480, 272, 544, 320)
 AFTER_LIGHT = 112               # AFTER: the hall's light (lower than NOW's 160)
 AT = post21.Spot(O, FLOOR)      # where MAP21's plan is laid: the post, the corridor's first stretch, the north shutter
@@ -137,22 +131,9 @@ MACHINE_FACES = [((640, 448), (384, 448), "N"), ((384, 448), (384, 256), "W"), (
 TROLLEY_T, TALL_T, SMALL_T = 20195, 20196, 20197    # MAP21's apparatus THEN (apparatus.zs), look 1
 MOUTH = (512, 320)              # the frame's mouth (local): the player comes out of it NOW facing south
 
-# --- the last fight: (kind, count, after: seconds it holds back once the player first stands in the hall NOW,
-# skill: the lowest it is there on (None: thinned as ambushers are), spots (local)). 20 on skill 3 (Vadim's table)
-FIGHT = [
-    (HK, 2, 0, None, [(320, 224), (704, 224)]),                                  # round the machine's south face,
-    (IMP, 4, 0, None, [(400, 96), (624, 96), (336, 336), (688, 336)]),           # 128..256 from the frame
-    (REV, 2, 3, None, [(96, 288), (928, 288)]),                                  # the west and east walls
-    (CG, 2, 3, None, [(96, 160), (928, 160)]),
-    (CACO, 2, 3, None, [(112, 576), (912, 576)]),
-    (VILE, 1, 7, 2, [(512, 640)]),                                               # north of the machine (it hides the
-    (PINK, 2, 7, None, [(352, 624), (672, 624)]),                                # frame's mouth from the arch-vile)
-    (BARON, 2, 12, None, [(64, 64), (960, 64)]),                                 # the four corners
-    (MANC, 1, 12, None, [(944, 704)]),
-    (IMP, 2, 12, None, [(64, 704), (144, 704)]),
-]
-MEGA = (584, 160)               # a megasphere on the dais beside the desk
-SUPPLY = (2049, 2046, 17)       # map_opendoor.SUPPLY's tier 2; RATIO 2.0; the health as its rule
+# --- the last fight NOW went on 2026-12-03 (PLAN.md, "MAP25: the machine is the way AFTER, in one step"): the hall NOW
+# is never stood in. AFTER the megasphere on the dais beside the desk (map_opendoor_after.fight: AFTER's own fight)
+MEGA = (584, 160)
 
 
 def fit(c, box, features, **base):
@@ -190,29 +171,28 @@ def build(lv):
             furn += [(r, dict(floor=FLOOR + 48, ftex=GL.name("CK", 1), side=GL.name("CN", 1))) for r in CONSOLES]
             base = dict(wall=EX, ftex=FE, ctex=KE, id=LIGHT_TAG, light=176)
             furn.append((SHUTTER, dict(ceil=FLOOR, wall=SHUTTER_TEX, ctex="AJTRIMF", id=SHUTTER_TAG)))
-        elif c.now:
+        elif c.now:                             # NOW: the machine whole, no frame (its recess the machine's body)
             furn = [(POCKET, {})]
             base = dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
-        else:                                   # AFTER: NOW's dead hall, no frame (its recess the machine's body)
-            furn = []
-            base = dict(DOOM_HALL, light=AFTER_LIGHT)
             machine = [(r, ch if ch is not None else pillar("MC")) for r, ch in MACHINE]
-        if not c.then:
-            furn.append((HOUSING, None))        # (the second mouth's housing: its passage and recess laid below)
+        else:                                   # AFTER: NOW's dead hall, frame 170's far end in the machine's face
+            furn = [(POCKET, {})]
+            base = dict(DOOM_HALL, light=AFTER_LIGHT)
         furn += [(r, dict(ftex="AJUDU2" if c.then else "AJUDU3")) for r in DUCTS]
         fit(c, (0, 0) + SIZE, machine + [DAIS, DESK_BOX] + furn, floor=FLOOR, ceil=FLOOR + H, **base)
-    # the frame: the clocked door's alone at both times (its trim says so); not one of the leak's frames
-    lv.tagged(P.SRC, lambda: t.clock_frame(L((480, 320)), L((544, 320)), (0, 1), FRAME, FLOOR, when=(NOW, THEN)))
+    # the frame: THEN the clocked door's alone (its trim says so), its far end AFTER (ajarthen.Times.machine_frame:
+    # then.zs MachineFrame); not one of the leak's frames, none NOW
+    t.machine_frame(L((480, 320)), L((544, 320)), (0, 1), FRAME, FLOOR)
     t.line(L((480, 320)), L((544, 320)), upper=Part("MC"), dontpegtop=True)
     for c in t.copies:                          # the machine's faces (map_longrun: MACHINE_FACES), NOW and AFTER dead
         dead = not c.then
         lit = dict(lit=MACHINE_LIT) if dead else {}
         for a, b, face in MACHINE_FACES:
             c.line(L(a), L(b), lower=GL.mach_name(face, dead), exact="lower", **lit)
-        if c.after:                             # (AFTER no frame: the face where its mouth is NOW, plain)
+        if c.now:                               # (NOW no frame: the face where its mouth is THEN, plain)
             c.line(L((480, 320)), L((544, 320)), lower=GL.mach_name("I", True), **lit)
             continue
-        c.line(L((480, 320)), L((544, 320)), upper=GL.mach_name("O", c.now))
+        c.line(L((480, 320)), L((544, 320)), upper=GL.mach_name("O", dead))
         for x in (480, 544):
             c.line(L((x, 320)), L((x, 336)), lower=CLOCK_TRIM[0], dontpegbottom=True)
     t.line(L((480, 176)), L((544, 176)), now=dict(lower="AJTHK3"), after=dict(lower="AJTHK3"),
@@ -261,7 +241,7 @@ def build(lv):
     for y in (y0, y1):
         then.line((PASSAGE_X, y), (x0, y), mid="AJTRIM", dontpegbottom=True)
     # NOW and AFTER: an open doorway 48 deep in the hall's east wall (the red skull's Doom door was there until
-    # 2026-12-03: it is the second mouth's now), the ruined post behind it; NOW its supplies for AFTER (fight())
+    # 2026-12-03), the ruined post behind it; AFTER the supplies there (map_opendoor_after.things)
     ex = O[0] + SIZE[0]
     ey0, ey1 = O[1] + EAST_DOOR[0], O[1] + EAST_DOOR[1]
     t.now.room((ex, ey0, ex + 48, ey1), floor=FLOOR, ceil=FLOOR + 128, **DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
@@ -271,38 +251,13 @@ def build(lv):
         c.line((ex + 48, ey0), (ex + 48, ey1), upper=DOOM_HALL["wall"], dontpegtop=True)
     assert CLOSET[0] == ex + 48 and CLOSET[1] < ey0 and ey1 < CLOSET[3]
     surroundings(lv)
-    second_mouth(lv)
-    # the ledger: one thing NOW (it watches the machine, the desk's keys, the player's first steps in the hall NOW)
-    t.now.thing(*L((512, 700)), LEDGER_T)
-    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET,
-                      housing=LB(HOUSING), pocket=LB(POCKET))
-
-
-def second_mouth(lv):
-    """The machine's second mouth (HOUSING): NOW the red skull's Doom door at the housing's north end (lock 129; it
-    stays open once opened; from behind it opens without a key), the passage 80 deep south to the standing doorway's
-    mouth (153, open exactly while the clocked door hangs in the machine, 170 THEN: AjarStanding, after.zs); AFTER the
-    same passage, no door, the doorway's far end (253). NOW the pocket's three lines in front of frame 150."""
-    t = lv.t
-    x0, x1 = (O[0] + x for x in MOUTH_X)
-    ly0, ly1 = (O[1] + y for y in MOUTH_LEAF)
-    my = O[1] + MOUTH_Y
-    leaf = t.now.sector([(x0, ly0), (x0, ly1), (x1, ly1), (x1, ly0)], wall="DOOR3", ftex="FLAT20", ctex="FLAT20",
-                        floor=FLOOR, ceil=FLOOR, light=160, raw=leak(P.SRC))
-    t.now.line((x0, ly1), (x1, ly1), special=13, args=(0, 24, 0, 129), playeruse=True, repeatspecial=True, exact=True,
-               back=leaf)                                       # the red skull's lock; it stays open
-    t.now.line((x0, ly0), (x1, ly0), special=11, args=(0, 24), playeruse=True, repeatspecial=True, exact=True,
-               back=leaf)                                       # from behind: no key, it stays open
-    for x in (x0, x1):
-        t.now.line((x, ly0), (x, ly1), mid="DOORRED", dontpegbottom=True)
-    passage = dict(floor=FLOOR, ceil=FLOOR + 128, **DOOM_HALL)
-    t.now.room((x0, my, x1, ly0), **passage, light=NOW_LIGHT, raw=leak(P.SRC))
-    t.after.room((x0, my, x1, ly1), **passage, light=AFTER_LIGHT)
-    t.standing(STANDING, (x0, my), (x1, my), (0, -1), FRAME + THEN_ID, ((x0 + x1) // 2, my + 40), floor=FLOOR)
-    # the pocket in front of frame 150 NOW
-    px0, py0, px1, py1 = LB(POCKET)
+    # AFTER the pocket's three lines in front of frame 170's far end
+    px0, py0, px1, py1 = t.after.P(L(POCKET[:2])) + t.after.P(L(POCKET[2:]))
     for a, b in (((px0, py1), (px0, py0)), ((px0, py0), (px1, py0)), ((px1, py0), (px1, py1))):
-        t.now.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
+        lv.m.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
+    # the ledger: one thing NOW (it watches the machine and the desk's keys; the hall NOW is never stood in)
+    t.now.thing(*L((512, 700)), LEDGER_T)
+    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET, pocket=LB(POCKET))
 
 
 def sign(c, a, b, out, part, words, head):
@@ -389,83 +344,9 @@ def surroundings(lv):
 
 
 def fight(lv):
-    """The last fight (FIGHT) as ambushers, laid after the level's own (the thinning counts on); the hall's supplies
-    by the level's rule (the hall its own place: ammunition RATIO times the hit points on skill 3, then a medikit
-    every 500 and a stimpack every 400), along the walls; the budget asserted at every skill. Returns the lines."""
-    import map_opendoor as M
-    m, t = lv.m, lv.t
-    mine, spots = [], []
-    mx, my = MOUTH
-    for kind, n, after, skill, where in FIGHT:
-        assert len(where) == n, (kind, where)
-        for x, y in where:
-            assert 128 <= math.hypot(x - mx, y - my) <= 256 or after, (kind, x, y)
-            r = RADIUS.get(kind, 20)
-            assert r + 16 <= x <= SIZE[0] - r - 16 and r + 16 <= y <= SIZE[1] - r - 16, (kind, x, y)
-            assert all(max(abs(x - a), abs(y - b)) >= r + rb + 8 for a, b, rb in spots), (kind, x, y)
-            # (clear of the way to the red skull's door in the east wall: 96 deep, 32 either side of its mouth)
-            assert not (x + r > SIZE[0] - 96 and EAST_DOOR[0] - 32 < y + r and y - r < EAST_DOOR[1] + 32), (kind, x, y)
-            # (clear of the pocket in front of frame 150 and of the second mouth's housing, by its radius and 8)
-            for bx0, by0, bx1, by1 in (POCKET, HOUSING):
-                assert x + r + 8 <= bx0 or x - r - 8 >= bx1 or y + r + 8 <= by0 or y - r - 8 >= by1, (kind, x, y)
-            spots.append((x, y, r))
-            i = m.ambushers = getattr(m, "ambushers", -1) + 1
-            angle = round(math.degrees(math.atan2(my - y, mx - x)) / 45) * 45 % 360
-            mine.append(len(m.things))
-            m.thing(*L((x, y)), ajarmap.AMBUSH_T, angle=angle, id=ADOPTED, args=(FIGHT_CAUSE, kind, after, 0),
-                    skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
-    assert sum(n for k, n, a, s, w in FIGHT) == 20
-    assert sum(budget.HP[k] * n for k, n, a, s, w in FIGHT) == 6500
-    # the arch-vile does not see the frame's mouth: every line from it to the mouth crosses the machine's body
-    body = (384, 320, 640, 448)
-    for kind, n, after, skill, where in FIGHT:
-        if kind == VILE:
-            for x, y in where:
-                for mxx in (480, 496, 512, 528, 544):
-                    ok = False
-                    for k in range(1, 64):
-                        px, py = x + (mxx - x) * k / 64, y + (320 - y) * k / 64
-                        if body[0] < px < body[2] and body[1] < py < body[3]:
-                            ok = True
-                    assert ok, ("the arch-vile sees the frame's mouth", (x, y), mxx)
-    hp = sum(budget.HP[k] * n for k, n, a, s, w in FIGHT)
-    have = sum(budget.DMG[budget.DROP[k][0]] * budget.DROP[k][1] * n for k, n, a, s, w in FIGHT if k in budget.DROP)
-    items, i = [], 0
-    while have < M.RATIO * hp:
-        kind = SUPPLY[i % 3]
-        items.append(kind)
-        a, v = budget.AMMO[kind]
-        have += budget.DMG[a] * v
-        i += 1
-    items += [2012] * max(1, hp // 500) + [2011] * (hp // 400)
-    # along the walls, 40 in, clear of the ambushers (their radius and M.AMBUSH_CLEAR), of the doorway, of each other
-    ring = []
-    w, h = SIZE
-    ring += [(x, 40) for x in range(40, w - 39, 16)] + [(w - 40, y) for y in range(56, h - 39, 16)]
-    ring += [(x, h - 40) for x in range(w - 56, 39, -16)] + [(40, y) for y in range(h - 56, 55, -16)]
-    ok = [p for p in ring if all(max(abs(p[0] - a), abs(p[1] - b)) >= r + M.AMBUSH_CLEAR for a, b, r in spots)
-          and not (p[0] < 96 and DOOR[0] - 48 <= p[1] <= DOOR[1] + 48)
-          and not (p[0] > SIZE[0] - 96 and EAST_DOOR[0] - 48 <= p[1] <= EAST_DOOR[1] + 48)]
-    step = len(ok) / len(items)
-    picked = []
-    for k in range(len(items)):
-        p = ok[int(k * step)]
-        assert all(max(abs(p[0] - a), abs(p[1] - b)) >= 40 for a, b in picked), (p, len(items), len(ok))
-        picked.append(p)
-    first = len(m.things)
-    for kind, p in zip(items, picked):
-        t.now.thing(*L(p), kind, id=DOOMS)
-    t.now.thing(*L(MEGA), 83, id=DOOMS)
-    supplies = list(range(first, len(m.things)))
-    skills = m._skills()
-    worst = {}
-    for level in (1, 2, 3, 4):
-        r = budget.reckon([m.things[j] for j in mine + supplies], [skills[j] for j in mine + supplies], level)
-        ratio = r["dmg"] / max(r["hp"], 1)
-        assert ratio >= 1.6, ("the machine hall", level, r)
-        worst[level] = (ratio, sum(r["monsters"].values()))
-    lv.fight_things = mine
-    return [f"    MAP25 the machine hall NOW (its own place; the last fight, 4 waves, cause {FIGHT_CAUSE}): "
-            + ", ".join(f"skill {lv_} {n} monsters, ammunition x{ratio:.2f}" for lv_, (ratio, n) in worst.items())
-            + f"; {len(items)} supplies along the walls ({len(items) - len([k for k in items if k in (2011, 2012)])} "
-            f"ammunition, {len([k for k in items if k in (2011, 2012)])} health) and a megasphere by the desk"]
+    """The hall's things for the fight, laid after the level's own: AFTER the megasphere on the dais (until 2026-12-03
+    NOW's, with the last fight NOW, which went). Returns the lines."""
+    lv.t.after.thing(*L(MEGA), 83)
+    lv.fight_things = []
+    return ["    MAP25 the machine hall NOW: sealed, never stood in (no fight, no supplies); AFTER a megasphere on the "
+            "dais by the desk"]

@@ -102,8 +102,10 @@ own; no board was promised.
 
 ### MAP25 "Open Door Policy"
 
-- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02) and the half in after
-  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count).
+- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02), the half in after
+  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
+  the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
+  the way AFTER, in one step", at the end of this file).
 - **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
   related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
   talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
@@ -112,11 +114,6 @@ own; no board was promised.
   Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first.
-- **B: a door left hanging, AFTER.** By the after lab's rule no door hung THEN or NOW shows AFTER (then.zs OldHang).
-  Vadim, 2026-12-03, asked for doors "even older" AFTER; the look task (below, "MAP25, played by Vadim") ages what
-  belongs to the place AFTER. Asked of Vadim and not answered yet: whether a door left hanging also hangs AFTER,
-  eighty years old and rusted shut (opening on nothing, so that the spine's fight is not skipped: an old RED in
-  the hall's 161 that opened would lead from H AFTER straight into the hall). Nothing designed.
 
 ### MAP26 "Any Door Will Do"
 
@@ -34826,3 +34823,146 @@ through; the fault is that nothing says which time the machine leads to, nor tha
   doors' notices eighty years old, doors a third age older) and three looks to choose from ("Left to the weather",
   "Doom for good", "The Institute, forty years dead"). Vadim: "Yes, let's go as proposed."
 
+
+## MAP25: the machine is the way AFTER, in one step (built 2026-12-03)
+
+Built by a worker on Opus from Claude on Fable's brief (branch `map25-machine-after`), with Vadim's addition on the
+doors left hanging made in the same branch.
+
+**The rule**, in Vadim's words: "Far side AFTER only when door set into machine. This way it moves me between AFTER
+and THEN. Door set in any other frame moves me between NOW and THEN." And on the doors left hanging: "Door should be
+there 80 years old, it makes sense."
+
+**The engine** (`src/zscript/then.zs`; the lab first, committed alone). A machine's frame is a frame THEN with
+args[4] `CLOCK_MACHINE` 8 (`ajarthen.Times.machine_frame`) on a map with AFTER: it takes the clocked door only; hung
+there, the clocked door's other leaf hangs AFTER in the frame at the same spot (its far end, `CLOCK_ONLY`: it takes
+nothing else). The frame NOW at that spot (if any) stays empty for it. The leaf AFTER is not taken down there: USE says
+"The machine holds the clocked door.\nIt comes down only THEN." at most once in 350 tics (`MachineRefuses`), and
+nothing in between. Taken down THEN, both leaves go at once, and whatever stands across the far end's portal line
+AFTER is set clear of it on AFTER's side (`MachineClear`: nothing stuck, nothing cut in two).
+
+**A door left hanging, AFTER** (`OldHangAfter`, `OldShutWords`, `OldBlocker`; `AjarDoor.oldShut`). On a map with
+AFTER and old doors on (MAP25, the after lab), a colour door hanging NOW, THEN or BEFORE in a frame whose spot has a
+frame AFTER has an old self in it AFTER: forty years if hung NOW, eighty THEN (ninety BEFORE, which no map has). It is
+shut: args[0] 0, so its frame's line is the blocking wall `Link` makes of a frame with no target (blocking, block
+everything, no portal: nobody walks, sees or shoots through, no monster uses it), even where the door's far side
+exists AFTER. It is drawn on that line, as a shut Pair leaf is (the "drawn on its line" way): the line's mid texture
+is the leaf's shut face, `AJDQn` forty years (the fifty-year leaf's look), `AJDEn` eighty; its sprite is hidden.
+Rusted to its frame as any old door (no take, no swap; "Rusted to its frame."); USE at it says "Rusted shut. Eighty
+years in its frame." (or "Forty years") at most once in 350 tics, "Rusted to its frame." in between. It goes when its
+door comes down. While a door (any) hangs in a frame AFTER, a colour door does not go into the frame at its spot NOW or
+THEN ("A door hangs in this frame at a later time."); the clocked door is not kept out (it leaves no old self). Not
+in a machine's far end, nor in a frame for the clocked door only. `tools/gfx_olddoor.py` draws the eighty-year leaf as
+the ladder's third step: sprites `AJE1..AJE6` (always in the package; unused by the engine, which draws on the line;
+for the look task's BLUE as found) and the textures `AJDE1..6` (eighty) and `AJDQ1..6` (forty or fifty).
+
+**The after lab** (`tools/map_after.py`, `aftertest.zs`): the machine's frame in M's south wall (108 NOW plain, 128
+THEN the machine's, 168 AFTER its far end, a pocket of three lines AFTER in front of 168); MODE=12 its 38 checks (the
+leaf AFTER and none NOW; the NOW frame empty and still taking doors; walked, seen and shot both ways; other frames NOW
+to THEN; the leaf AFTER not taken, its words; down only THEN, both leaves at once, a monster in the mouth AFTER set
+clear and not stuck; a monster AFTER not THEN through the pocket; a colour door carried THEN to AFTER and back; a save
+AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1's "redThenOldNowNotAfter" is now
+"redThenOldNowAndAfter" (RED THEN in 121: old RED NOW in 101, and AFTER in 161, eighty years, shut).
+
+**MAP25 as built now**
+- THEN as before: the machine's frame 170, the shutter, the desk's two keys, the clocked door hung there runs it.
+  The first hang says "EXPERIMENT 1.\nIn the machine the clocked door reaches twice as far:\nforty years after your
+  own time." No line on first coming AFTER (after25-sound's).
+- AFTER: the clocked door's other leaf in 210, the machine's south face in the machine hall AFTER, a pocket of three
+  lines in front of it (nothing of Doom's goes THEN). The arrival is quiet: no monster in the hall, its post, corridor,
+  passage, night room AFTER. The post's supplies (backpack, two rocket boxes, two cell packs, blue armour, soul sphere)
+  in the ruined post AFTER, the megasphere on the dais AFTER (no tid: AFTER is no leak). The red skull's Doom door
+  across the neck AFTER, on Ajar's side of Entryway's seam (`map_opendoor.Level.neck_door`, leaf y 1696..1712): its
+  key face north to the passage (Door_LockedRaise, lock 129, no delay: once open it stays open), from Entryway's side
+  Door_Open without a key. BLUE leans in the hall AFTER; the way out is BLUE in the brass frame AFTER (177) alone.
+- NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
+  shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
+  brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+- **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
+  frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
+  megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and
+  the ledger's neck fields).
+- **Kept, and why**: the hall NOW and its rooms (their sectors are the twins `map_opendoor_after.dress` takes AFTER's
+  look from; MAP21's pieces, `tools/post21.py`, are laid at both times); the NOW pocket's sector (AFTER's twin); the
+  brass recess NOW (the cover's region and AFTER's twin); the ledger thing NOW; BLUE's far side NOW 202 (the door's
+  own: wherever BLUE hangs NOW, or THEN with its old self NOW, it opens onto the night room NOW, a dead end with no
+  frame and nothing in it, the way back by BLUE itself; the model proves it harmless). `after.zs` (`AjarStanding`)
+  stays for the lab.
+- Measured (the full build): MAP25 3011 sectors, 1417 things before; 3001 and 1354 now. Monsters NOW and THEN (with
+  the key ambushes) skill 1 146, 2 221, 3 287, 4 287 before; 137, 206, 267, 267 now. AFTER 747 sectors before, 750
+  now; monsters AFTER 109, 165, 220, 220 before and now.
+
+**The model** (`tools/puzzle25.py`). Restated: steps E, 6 and 7 (through 170 and 210 into the machine hall AFTER, the
+neck's door, back THEN, AFTER again); "nothing can be lost" (8200 states), "the experiment" (32664 states, the
+clocked door in the machine joins the machine hall THEN to AFTER, nothing NOW), "no shorter way" step 7 (the brass
+frame NOW is no frame), RED needed (4768, and 280 more with the clocked door in the machine; AFTER beyond the machine
+hall needs the red skull), the two parts joined (108032), without the trip (RED 10096), without the red skull (3064
+and 49200), the post (1532), AFTER (54720 configurations; 133 hangs refused). Rewritten: the pocket ("the pocket NOW,
+sealed": 3064 configurations, its only link BLUE's far side NOW, 2584 of them, a dead end), "AFTER is reached only
+through the clocked door in the machine" (160 links, each the two leaves'), "BLUE is never had before the experiment"
+(150736 and 9536 states; 8 hangs refused in the machine), "the way out through the machine" (24 states of the game),
+"BLUE's far side NOW is harmless" (1 state with the clocked door in hand there), the yellow card (133). Dropped: the
+second mouth's and the standing doorway's links and lines, the neck's opening, the brass frame NOW as an end. New: "a
+door left hanging, AFTER": a frame AFTER is free only while its spot holds no colour door NOW or THEN; 36 hangs over
+an old self AFTER refused, 36 colour doors kept out NOW and THEN by a door AFTER, the clocked door 9 times hung over
+one (no old self); 102 placements of RED, GREEN and BLUE NOW and THEN: no old self AFTER joins any two places; nothing
+can be lost (of the 32664 states with the machine run, 9504 have an old self AFTER, each played to its end; RED in
+161/162 and GREEN in 164 stay optional).
+
+**Tests** (each 0 failed; before → now):
+- MODE=1 124 → 123, levelExited (also with `CLASSIC=build/none.pk3`). The experiment ends AFTER through 210: new
+  sELeafAfterSeen, sENoFrameNow, sEInTheHallAfter, sENeckShutNow, sEArrivalQuiet, sELeafAfterNotTaken, sEBackThen,
+  sEAfterAgain; gone the last fight's and the NOW end's checks (sENoLeafAtTheNowEnd, sEInTheHallNow, sENeckOpen*,
+  sETheLastFight, sENowEndNothing, sEFightOnce); sEDownThenStops and sEHungAgainRuns now with 210. Step 6: the neck's
+  door AFTER (s6NeckDoorOpens, s6ThroughTheNeckAfter) in place of the second mouth and the doorway
+  (s6DoorwayOpenWhileRunning, s6RedDoorOpens, s6ThroughTheDoorwayAfter, s6BackNowThroughTheDoorway); back THEN and
+  AFTER again through the machine.
+- MODE=10 75 → 72, levelExited: the supplies and the megasphere AFTER (lgPostSuppliesAfter, lgMegasphereAfter,
+  lgNothingNow, lgBlueInTheHallAfter), the leaf AFTER (seen, not taken, quiet again, the leaf itself not taken), no
+  frame NOW, the neck NOW shut running and stopped, through to AFTER quiet and back, the neck's door AFTER (locked,
+  opens with the skull, stays open without it, walked both ways), the post AFTER, BLUE in the brass frame AFTER
+  (lgBlueInBrassAfter for lgBlueInBrass 117); gone the fight's waves, the NOW end's, the second mouth's red door, the
+  doorway's and the neck's opening checks.
+- MODE=3 20 → 20: blueRefusedCovered (frame 117) is now blueNoBrassFrameNow.
+- MODE=14 2 → 4 checks, five views (smoke_MAP25_14.cfg unchanged): the neck NOW shut, still shut with the machine
+  running; AFTER the Doom door shut, then open.
+- MODE=15 42 → 45 (smoke_MAP25_15.cfg waits 1200): laNoLeafAfter, laLeafAfterWhileHung,
+  laLeafAfterGoneWhenTheDoorComesDown, laLeafAfterAgain for the four doorway checks; new laNeckDoorShut,
+  laNeckDoorFromBehindNoKey, laNeckDoorStaysOpen.
+- MODE=16 12 → 12: caBlueRefusedAtTheMachineAfter for caNoFrameInTheMachineHallAfter; the chase now to the leaf
+  AFTER (caNothingThenAfterTheChase).
+- MODE=18 4 → 19 (smoke_MAP25_18.cfg saves at 700 and loads): the return as before, then a door left hanging AFTER:
+  oaThenRefusedWhileAfterHolds, oaBothDown, oaRedThenOldNow (old RED NOW in 101 onto 201), oaRedThenOldAfterShut
+  (161: eighty years, AJDE1 on its line, shut), oaTwoOldSelves, oaWalkStops, oaShotStops (a trace from the hall stops
+  on 161's line AFTER), oaUseSaysTheWords, oaNotTaken, oaGreenRefusedAt161, oaGreenTakenBy162, oaRedDownBothGone,
+  oaRedNowOldAfterForty (164: forty years, AJDQ1, shut), oaOneOldSelfAtTheSave, oaLoadedOneOldSelf.
+- The tour (MODE=5, `-nomonsters`, TIMEOUT=800): "tour over: 275 views" (was 276): the machine's views lose one (the
+  second mouth's door shut and open become the machine's north face NOW), AFTER's first views are the leaf AFTER in
+  the machine, out of it into the hall AFTER, the machine's north face AFTER, the post AFTER with its supplies and the
+  neck's Doom door AFTER. MODE=19 23 views. MODE=11 "theatre's views over", MODE=12 "gate views over".
+- Unchanged: MODE=2 23, 4 16, 8 28, 9 89, 17 4, 40 16; and 0 failed (no count taken before): MODE=6 22, 7 5, 13 13.
+- The after lab: MODE=1 20, 2 29, 3 6, 4 6, 5 17, 6 7, 7 4, 8 4, 9 4, 10 15, 11 0, 12 38 (new). MAP=LEAK MODE=1 25;
+  MAP21 MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP34 MODE=1 no warning.
+- mapcheck (3001 sectors, 1354 things, 409 monsters, 2 secret sectors), thingcheck and itemcheck of `map_opendoor`:
+  0 problems each. Every map's wad but MAP25's is byte for byte the build of the lab commit's (d088806 and the lab,
+  whose only wad change is AFTER's).
+
+**Choices** (where the brief left room)
+- The lab's machine frame is in M's south wall (x -320..-256); its NOW frame 108 is a plain frame (taking doors NOW
+  to THEN as any other).
+- The machine's words AFTER at most once in 350 tics; nothing said in between. The same for the old self's words,
+  "Rusted to its frame." in between (the refusal an old door NOW gives).
+- A door AFTER keeps a colour door out of its spot NOW and THEN (the model's "a frame AFTER is free only while its spot
+  holds no colour door THEN or NOW", read both ways); the clocked door is not kept out.
+- BLUE's far side NOW kept (see "Kept"): the brief's "no place NOW reached" holds for every place but the night room
+  NOW through BLUE itself.
+- The neck's Doom door is 16 deep at y 1696..1712, in the middle of the neck (NECK y 1664..1728).
+- The tour keeps one view where the second mouth's two were, so the AFTER views keep their numbers' order.
+
+**Not done, not verified**
+- Not played by hand. The fight AFTER is not fought by any test (as before).
+- The old self AFTER's look on its line was seen only close to, in one shot of MODE=18 (the player against 161
+  AFTER: `AJDE1`, grey split wood, red left in the panels' corners); not from across the hall, and `AJDQ1` in 164
+  not shot. No look board shot of either.
+- No test shoots a monster's path to a shut old self AFTER (no monster uses it: its line is a wall; not tried).
+- A ninety-year old self (BEFORE) is in the engine but no map has BEFORE and AFTER together; not tested.

@@ -19,13 +19,12 @@
 // things of the stores (tid DOOMS: there while the stores are Doom's); the second (theatre25.zs AjarHallKey) on the
 // fitting crew's toolbox in the theatre's booth. The clocked door hung in 170 runs the machine (MAP21's way: the hall
 // THEN brightens, its sound) and the first time the words EXPERIMENT; taken down again THEN it stops, silently (the
-// light back to 176); hung again it runs again, with no words. Its NOW end, 150, is a far side: its leaf is not seen
-// there (FarEnd), and USE there does nothing and says nothing, whatever is in hand (Refuses). The first time the player
-// stands in the hall NOW the last fight comes (its AjarAmbush things, cause 68), once.
-// The neck NOW between Entryway's green corridor and the passage (NECK_TAG; tools/map_opendoor.py NECK; PLAN.md, "MAP25:
-// the neck to Entryway is open while the machine runs (2026-12-02)") is a leaf, its ceiling on its floor: the pocket's
-// wall. While the machine runs it stands open (NeckTick: up over NECK_TICS when the machine starts, down when it stops,
-// waiting while anybody stands in it, nothing crushed; heard: a heavy door's sounds of Doom's and a thud as it lands).
+// light back to 176); hung again it runs again, with no words. Since 2026-12-03 (PLAN.md, "MAP25: the machine is the
+// way AFTER, in one step") its other leaf hangs AFTER, in the frame at the same spot (210; then.zs MachineFrame): the
+// machine is the way AFTER, and NOW has no frame in the machine. The hall NOW and its rooms are sealed, never reached:
+// no fight there (AjarAmbush cause 68 has no things), and the neck NOW between Entryway's green corridor and the passage
+// (NECK_TAG; tools/map_opendoor.py NECK) is a leaf, its ceiling on its floor, shut for good (until 2026-12-03 it stood
+// open while the machine ran). FarEnd and Refuses are about frame 150, the machine's NOW end until then: none now.
 class AjarFirstKey : AjarKey     // the machine's first key: the desk's first switch THEN (AjarLedgerSay 3)
 {
 	Default
@@ -49,21 +48,14 @@ class AjarLedger : Actor
 	const PANEL = "AJMHKP0"; const PANEL_ON = "AJMHKP1"; const PANEL_NONE = "AJMHKP2"; const PANEL_SECOND = "AJMHKP3";
 	// the hall NOW (map_opendoor_machine: O and SIZE)
 	const HX0 = 640; const HY0 = 1408; const HX1 = 1664; const HY1 = 2176;
-	const EXPERIMENT = "EXPERIMENT 1.\nThe clocked door opens onto this very frame,\nforty years after.";
-	const NECK_TAG = 2504;             // NOW: the neck to Entryway (map_opendoor.NECK_TAG)
-	const NECK_TICS = 64;              // its way up (and down), as the leak's leaves move
+	const EXPERIMENT = "EXPERIMENT 1.\nIn the machine the clocked door reaches twice as far:\nforty years after your own time.";
+	const NECK_TAG = 2504;             // NOW: the neck to Entryway (map_opendoor.NECK_TAG), shut for good
 
 	bool running;                      // the clocked door hangs in 170: the machine runs
 	bool stoodIn;                      // the player has stood in the hall NOW (the fight comes)
 	bool keysTurned;                   // the desk's two keys turned: the shutter up, for good
 	bool firstIn, secondIn;            // the first key in its switch, the second in its (in for good)
 	int runs, words, arrivedAt, keysAt;
-	Sector neck;                       // the neck NOW (none: nothing to move)
-	bool neckLooked;
-	double neckFloor, neckTop, nx0, ny0, nx1, ny1;
-	int neckDir;                       // 1 going up, -1 coming down, 0 still
-	int neckWaited, neckMoves;         // (the tests) tics it waited for somebody standing in it; times it set off
-	Actor neckSound;
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -200,76 +192,6 @@ class AjarLedger : Actor
 		}
 		// the shutter: up once the keys are turned (Doom's door's way), and it stays up
 		if (keysTurned) RaiseShutter(8);
-		NeckTick();
-	}
-
-	// the neck NOW: found once; open (its top) the lowest ceiling beside it, shut its floor
-	void NeckSetup()
-	{
-		neckLooked = true;
-		let si = level.CreateSectorTagIterator(NECK_TAG);
-		int s = si.Next();
-		if (s < 0) return;
-		neck = level.sectors[s];
-		neckFloor = neck.floorplane.ZAtPoint(neck.centerspot);
-		neckTop = 1e9;
-		nx0 = ny0 = 1e9; nx1 = ny1 = -1e9;
-		for (int i = 0; i < neck.lines.Size(); i++)
-		{
-			Line l = neck.lines[i];
-			Sector o = l.frontsector == neck ? l.backsector : l.frontsector;
-			if (o && o != neck) neckTop = min(neckTop, o.ceilingplane.ZAtPoint(o.centerspot));
-			for (int k = 0; k < 2; k++)
-			{
-				Vector2 v = k ? l.v2.p : l.v1.p;
-				nx0 = min(nx0, v.x); ny0 = min(ny0, v.y); nx1 = max(nx1, v.x); ny1 = max(ny1, v.y);
-			}
-		}
-		if (neckTop > 1e8) neckTop = neckFloor + 128;
-		neckSound = Actor.Spawn("AjarFireSound", (neck.centerspot, neckFloor + 56));
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the neck: floor %.0f, open to %.0f, (%.0f,%.0f)-(%.0f,%.0f)", neckFloor, neckTop, nx0, ny0, nx1, ny1);
-	}
-
-	double NeckCeil() { return neck ? neck.ceilingplane.ZAtPoint(neck.centerspot) : 0; }
-
-	// somebody stands in the neck: the player, or anything solid or shootable (as the leak's leaves wait)
-	bool NeckHeld()
-	{
-		let it = ThinkerIterator.Create("Actor");
-		Actor a;
-		while (a = Actor(it.Next()))
-		{
-			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap || a.health <= 0 && !a.player) continue;
-			if (a.pos.x + a.radius <= nx0 || a.pos.x - a.radius >= nx1 || a.pos.y + a.radius <= ny0 || a.pos.y - a.radius >= ny1) continue;
-			if (a.pos.z >= neckTop) continue;
-			return true;
-		}
-		return false;
-	}
-
-	// each tic: open while the machine runs, shut while it does not; coming down it waits for whoever stands in it
-	void NeckTick()
-	{
-		if (!neckLooked) NeckSetup();
-		if (!neck) return;
-		double goal = running ? neckTop : neckFloor, cz = NeckCeil();
-		if (abs(goal - cz) < 0.01)
-		{
-			if (neckDir < 0 && neckSound) neckSound.A_StartSound("plats/pt1_stop", CHAN_AUTO);
-			if (neckDir && CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the neck %s at t=%d", neckDir > 0 ? "open" : "shut", level.maptime);
-			neckDir = 0;
-			return;
-		}
-		int dir = goal > cz ? 1 : -1;
-		if (dir < 0 && NeckHeld()) { neckWaited++; return; }
-		if (dir != neckDir)
-		{
-			neckMoves++;
-			if (neckSound) neckSound.A_StartSound(dir > 0 ? "doors/dr2_open" : "doors/dr2_clos", CHAN_BODY);
-			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the neck sets off %s at t=%d", dir > 0 ? "up" : "down", level.maptime);
-		}
-		neckDir = dir;
-		neck.MoveCeiling(max((neckTop - neckFloor) / NECK_TICS, 0.25), neck.ceilingplane.PointToDist(neck.centerspot, goal), -1, dir, false);
 	}
 
 	void RaiseShutter(double speed)
@@ -304,8 +226,10 @@ class AjarLedgerSay : Actor
 }
 
 // --- the checks (src/zscript/map25.zs, OpenDoorTest): MODE=1's experiment (Experiment, after step 5b, as
-// puzzle25.steps plays it), MODE=10 the machine, its desk and shutter, the pocket (LedgerTest), the tour's views of the
-// hall (MachineViews, after the other views of MODE=5) --------------------------------------------------------------
+// puzzle25.steps plays it), MODE=10 the machine, its desk and shutter, the way AFTER through it, the pocket NOW sealed
+// (LedgerTest), MODE=14 the neck (NeckViews), the tour's views of the hall (MachineViews, after the other views of
+// MODE=5). Since 2026-12-03 (PLAN.md, "MAP25: the machine is the way AFTER, in one step") the clocked door hung in 170
+// THEN has its other leaf AFTER in 210, the machine hall AFTER; NOW the machine has no frame --------------------------
 extend class OpenDoorTest
 {
 	const MH_FLOOR = 56;
@@ -315,13 +239,16 @@ extend class OpenDoorTest
 	const DOOR_Y = 1792;
 	// the desk's panel THEN: on the dais north of the desk, facing it (OFF + DESK_X, DESK_Y)
 	const DESK_X = 1152; const DESK_Y = 1604;
-	// the hall's east doorway NOW into the post (its mouth x 1664; the red skull's Doom door until 2026-12-03, now in
-	// the machine's second mouth: half25.zs), the post behind it
+	// the hall's east doorway NOW and AFTER into the post (its mouth x 1664; the red skull's Doom door until 2026-12-03,
+	// now at the neck AFTER: NECK_DOOR), the post behind it
 	const RED_X = 1664; const CLOSET_X = 1712;
 	// MAP21's security post east of the hall (x; NOW from CLOSET_X, the Doom door's 48 before it), its stretch's grille (y)
 	const POST_X0 = 1680; const POST_X1 = 1936; const GRILLE_Y = 2048;
 	// the shutter's middle (THEN: OFF + MX)
 	const SHUT_Y = 1724;
+	const MACHINE_AFTER = 210;         // the machine's frame AFTER: 170's far end (then.zs MachineFrame)
+	// the neck (x 320..384, y 1664..1728): NOW shut for good; AFTER the red skull's Doom door's leaf y 1696..1712
+	const NECK_X = 352; const NECK_LEAF_Y = 1704;
 	static const string GONEWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
 
 	bool GateOpen() { return CZ(OFF + 424, DOOR_Y) > MH_FLOOR + 100; }
@@ -329,9 +256,12 @@ extend class OpenDoorTest
 	bool ShutterUp() { return CZ(OFF + MX, SHUT_Y) >= MH_FLOOR + AjarLedger.SHUTTER_UP - 0.5; }
 	bool InHallNow(Actor mo) { return AjarLedger.InHall(mo.pos.xy) && !InThen(mo); }
 	int HallLight() { return Light(OFF + 1152, 1472); }
-	// through the clocked door in the machine: NOW to THEN, THEN to NOW
-	void MachineThen(Actor mo) { Into(mo, MX, MY, 90); }
-	void MachineNow(Actor mo) { Into(mo, OFF + MX, MY, 90); }
+	bool InHallAfter(Actor mo) { return InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)); }
+	// through the clocked door in the machine: AFTER to THEN, THEN to AFTER
+	void MachineThen(Actor mo) { Into(mo, MX + AX, MY, 90); }
+	void MachineAfter(Actor mo) { Into(mo, OFF + MX, MY, 90); }
+	// the neck's Doom door AFTER: its leaf's ceiling over the floor
+	double NeckDoorAfter() { return CZ(NECK_X + AX, NECK_LEAF_Y) - MH_FLOOR; }
 
 	// the words that are gone (2026-11-30): never said again; watched every tic
 	int oldWords;
@@ -343,47 +273,30 @@ extend class OpenDoorTest
 		for (int k = 0; k < GONEWORDS.Size(); k++) if (h.said.IndexOf(GONEWORDS[k]) >= 0) { oldWords++; Info("old words said: " .. h.said); }
 	}
 
-	// the last fight: each ambusher of cause 68 found at the start and the tic it came (the autotest takes it away
-	// at once: ajar.zs AmbushTick prints "AJARTEST ambusher=... cause=68" for each)
-	Array<AjarAmbush> fightAmb;
-	Array<int> fightAfter, fightCame;
-	bool fightSeen;
-	int fightLate;
-	void FightWatch()
+	// the last fight NOW went on 2026-12-03 (the hall NOW is never stood in): no ambusher of cause 68 is left
+	int FightThings()
 	{
-		OldWordsWatch();
-		let lg = AjarLedger.Get();
-		if (!fightSeen)
-		{
-			fightSeen = true;
-			let it = ThinkerIterator.Create("AjarAmbush");
-			AjarAmbush a;
-			while (a = AjarAmbush(it.Next())) if (a.args[0] == 68) { fightAmb.Push(a); fightAfter.Push(a.args[2]); fightCame.Push(-1); }
-			Info(String.Format("the last fight: %d ambushers on this skill", fightAmb.Size()));
-		}
-		if (!lg || !lg.stoodIn) return;
-		for (int k = 0; k < fightAmb.Size(); k++)
-		{
-			if (fightCame[k] >= 0 || fightAmb[k]) continue;            // (a destroyed one reads as null)
-			int dt = level.maptime - lg.arrivedAt;
-			fightCame[k] = dt;
-			int lo = 35 * fightAfter[k] + 10, hi = 35 * fightAfter[k] + 75;
-			if (dt < lo || dt > hi) fightLate++;
-			Info(String.Format("the last fight: one of wave %d s came %.1f s after the hall was first stood in", fightAfter[k], dt / 35.0));
-		}
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == 68) n++;
+		return n;
 	}
-	int FightCome() { int n = 0; for (int k = 0; k < fightCame.Size(); k++) if (fightCame[k] >= 0) n++; return n; }
-	string FightWaves()
+	// the arrival AFTER is quiet: no monster alive in the machine hall AFTER, its post, its corridor, the passage, the
+	// night room (NOW's boxes + AX)
+	static const double QUIET_BOX[] = { 640, 1408, 1664, 2176,  1664, 1640, 1968, 1944,  416, 1760, 640, 1824,  288, 1728, 416, 2016,  192, 2016, 512, 2272 };
+	int QuietCount()
 	{
-		static const int AFTER[] = { 0, 3, 7, 12 };
-		string s = "";
-		for (int w = 0; w < 4; w++)
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
 		{
-			int n = 0;
-			for (int k = 0; k < fightAfter.Size(); k++) if (fightAfter[k] == AFTER[w] && fightCame[k] >= 0) n++;
-			s = s .. String.Format("%s%d at %d s", w ? ", " : "", n, AFTER[w]);
+			if (!a.bIsMonster || a.health <= 0) continue;
+			for (int k = 0; k < QUIET_BOX.Size(); k += 4)
+				if (a.pos.x > QUIET_BOX[k] + AX && a.pos.x < QUIET_BOX[k + 2] + AX && a.pos.y > QUIET_BOX[k + 1] && a.pos.y < QUIET_BOX[k + 3]) { n++; break; }
 		}
-		return s .. String.Format("; %d out of time", fightLate);
+		return n;
 	}
 	string MachineState()
 	{
@@ -391,11 +304,13 @@ extend class OpenDoorTest
 		return String.Format("light %d, running %d, runs %d, words %d, shutter %.0f, desk %d %d, panel %s; %s", HallLight(), lg ? lg.running : 0,
 			lg ? lg.runs : 0, lg ? lg.words : 0, CZ(OFF + MX, SHUT_Y), lg ? lg.firstIn : 0, lg ? lg.secondIn : 0, AjarLedger.PanelShows(), Said());
 	}
+	string Quiet() { return String.Format("%d monsters alive by the machine AFTER; %d of the last fight's things", QuietCount(), FightThings()); }
+	string NeckDoorState() { return String.Format("the neck's Doom door AFTER %.0f over the floor", NeckDoorAfter()); }
 
 	// === MODE=1, step E: the experiment (puzzle25.step_e), after the trip (5b), hands empty =====================
 	void Experiment(Actor mo)
 	{
-		FightWatch();
+		OldWordsWatch();
 		let lg = AjarLedger.Get();
 		// THEN the clocked door down from 121, along the spine THEN, through the hall's open doors to the machine
 		if (At()) { Check("sEBefore", lg && !lg.running && !lg.stoodIn && ShutterDown() && !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE && GateOpen() && InThen(mo)
@@ -410,36 +325,29 @@ extend class OpenDoorTest
 		if (End(60)) { Check("sEShutterUp", ShutterUp(), MachineState()); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(35))
 		{
-			Check("sEHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(150) && !h.carried, Said());
+			Check("sEHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && !h.carried, Said());
 			Check("sEMachineRuns", lg.running && HallLight() == AjarLedger.BRIGHT && Said() == AjarLedger.EXPERIMENT && lg.words == 1, MachineState());
-			Check("sENoLeafAtTheNowEnd", shadow.bInvisible, "the clocked door's leaf in 150 is seen");
-			MachineNow(mo);
+			Check("sELeafAfterSeen", !shadow.bInvisible && !clocked.bInvisible, String.Format("the leaf AFTER invisible %d", shadow.bInvisible));
+			Check("sENoFrameNow", !F(150) && !F(117), "a frame 150 or 117 NOW");
+			MachineAfter(mo);
 		}
-		// NOW through it: the hall, the last fight
-		if (End(30))
-		{
-			Keys();
-			Check("sEInTheHallNow", InHallNow(mo) && RegionAt(mo) == SRC && lg.stoodIn, Where(mo));
-			// the neck to Entryway NOW: open while the machine runs (PLAN.md, "MAP25: the neck to Entryway is open while
-			// the machine runs (2026-12-02)"): high enough to walk through when the hall is first stood in, all the way up
-			Check("sENeckOpenWhenTheHallIsFirstStoodIn", lg.running && NeckPassable(), NeckState());
-		}
-		if (End(560)) { Check("sETheLastFight", fightAmb.Size() > 0 && FightCome() == fightAmb.Size() && !fightLate, FightWaves()); Check("sENeckOpen", NeckOpen(), NeckState()); }
-		// the machine's NOW end: USE does nothing, says nothing
-		if (At()) { Pose(mo, MX, MY, 90); h.said = ""; PressUse(mo); }
-		if (End(10)) { Check("sENowEndNothing", Said() == "" && clocked.frame == F(170) && shadow.frame == F(150) && !h.carried, Said()); MachineThen(mo); }
-		// THEN: the door comes down from 170, the machine stops (no words); hung again, it runs again (no words)
+		// through it, one step: the machine hall AFTER, quiet; the neck NOW shut whatever the machine does
+		if (End(30)) { Keys(); Check("sEInTheHallAfter", InHallAfter(mo), WhereA(mo)); Check("sENeckShutNow", lg.running && NeckShut(), NeckState()); }
+		if (End(140)) Check("sEArrivalQuiet", !QuietCount() && !FightThings(), Quiet());
+		// the leaf AFTER: USE does not take it down, and says why
+		if (At()) { Pose(mo, MX + AX, MY, 90); h.said = ""; PressUse(mo); }
+		if (End(10)) { Check("sELeafAfterNotTaken", Said() == AjarHandler.MACHINE_HOLDS && clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && !h.carried, Said()); MachineThen(mo); }
+		// THEN: the door comes down from 170 (its leaf AFTER with it), the machine stops (no words); hung again, it runs again
 		if (End(30)) { Keys(); Check("sEBackThen", InThen(mo), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
-		if (End(10)) { Check("sEDownThenStops", h.carried == clocked && !F(170).door && !F(150).door && !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1, MachineState()); PressUse(mo); }
-		if (End(10)) { Check("sEHungAgainRuns", clocked.frame == F(170) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.words == 1 && lg.runs == 2 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineNow(mo); }
-		if (End(30)) { Keys(); Check("sEFightOnce", InHallNow(mo) && FightCome() == fightAmb.Size(), FightWaves()); }
+		if (End(10)) { Check("sEDownThenStops", h.carried == clocked && !F(170).door && !F(MACHINE_AFTER).door && !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1, MachineState()); PressUse(mo); }
+		if (End(10)) { Check("sEHungAgainRuns", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.words == 1 && lg.runs == 2 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineAfter(mo); }
+		if (End(30)) { Keys(); Check("sEAfterAgain", InHallAfter(mo) && !QuietCount(), WhereA(mo) .. "; " .. Quiet()); }
 	}
 
-	// === MODE=10: the machine, its desk and shutter, the pocket =======================================================
-	int firstArrived;
+	// === MODE=10: the machine, its desk and shutter, the way AFTER through it, the pocket NOW sealed ===============
 	void LedgerTest(Actor mo)
 	{
-		FightWatch();
+		OldWordsWatch();
 		let lg = AjarLedger.Get();
 		if (At())
 		{
@@ -448,15 +356,18 @@ extend class OpenDoorTest
 			Check("lgDoorsStandOpenThen", GateOpen(), String.Format("THEN's doors %.0f", CZ(OFF + 424, DOOR_Y)));
 			Check("lgShutterDownThen", ShutterDown() && !AjarLedger.PanelLit(), MachineState());
 			Check("lgNoShutterNow", CZ(MX, SHUT_Y) > MH_FLOOR + 200, String.Format("NOW %.0f", CZ(MX, SHUT_Y)));
-			Check("lgHallEmpty", !CountMonstersIn(), "monsters standing in the hall NOW");
+			Check("lgHallEmpty", !CountMonstersIn() && !FightThings(), "monsters standing in the hall NOW, or the last fight's things");
 			Check("lgStoresSupplies", CountIn("Soulsphere", 524, -84, 780, 220) == 1 && CountIn("BlueArmor", 524, -84, 780, 220) == 1
 				&& CountIn("AjarDoor", 524, -84, 780, 220) == 0, String.Format("soul spheres %d, blue armours %d, doors %d", CountIn("Soulsphere", 524, -84, 780, 220),
 				CountIn("BlueArmor", 524, -84, 780, 220), CountIn("AjarDoor", 524, -84, 780, 220)));
-			// BLUE AFTER in the hall (since 2026-12-03, the second half; it leaned in the post NOW before); the post NOW
-			// holds the supplies for AFTER (map_opendoor_after.POST_SUPPLIES)
+			// BLUE AFTER in the hall; the post AFTER holds the supplies (map_opendoor_after.POST_SUPPLIES; NOW's until
+			// 2026-12-03, sealed now), the dais AFTER the megasphere; NOW nothing
 			Check("lgBlueInTheHallAfter", !blue.frame && !blue.carried && (blue.pos.xy - (-1552 + AX, -7348)).Length() < 8, String.Format("BLUE at (%.0f, %.0f)", blue.pos.x, blue.pos.y));
-			Check("lgPostSupplies", PostCount("Backpack") == 1 && PostCount("RocketBox") == 2 && PostCount("CellPack") == 2 && PostCount("BlueArmor") == 1 && PostCount("Soulsphere") == 1,
-				String.Format("backpacks %d, rocket boxes %d, cell packs %d, blue armours %d, soul spheres %d", PostCount("Backpack"), PostCount("RocketBox"), PostCount("CellPack"), PostCount("BlueArmor"), PostCount("Soulsphere")));
+			Check("lgPostSuppliesAfter", PostCount("Backpack", AX) == 1 && PostCount("RocketBox", AX) == 2 && PostCount("CellPack", AX) == 2 && PostCount("BlueArmor", AX) == 1 && PostCount("Soulsphere", AX) == 1,
+				String.Format("backpacks %d, rocket boxes %d, cell packs %d, blue armours %d, soul spheres %d", PostCount("Backpack", AX), PostCount("RocketBox", AX), PostCount("CellPack", AX), PostCount("BlueArmor", AX), PostCount("Soulsphere", AX)));
+			Check("lgMegasphereAfter", CountIn("Megasphere", 1160 + AX, 1500, 1290 + AX, 1640) == 1 && CountIn("Megasphere", 1160, 1500, 1290, 1640) == 0,
+				String.Format("AFTER %d, NOW %d", CountIn("Megasphere", 1160 + AX, 1500, 1290 + AX, 1640), CountIn("Megasphere", 1160, 1500, 1290, 1640)));
+			Check("lgNothingNow", CountIn("Inventory", 640, 1408, 1968, 2176) == 0, String.Format("%d things to take in the hall and the post NOW", CountIn("Inventory", 640, 1408, 1968, 2176)));
 			// NOW the passage is sealed off from Entryway (or its stand-in): north up the green corridor, a wall
 			Pose(mo, 352, 1600, 90);
 			WalkTo(352, 1760);
@@ -518,119 +429,116 @@ extend class OpenDoorTest
 		if (At()) { Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(35))
 		{
-			Check("lgHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(150), Said());
+			Check("lgHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER), Said());
 			Check("lgMachineRuns", lg.running && HallLight() == AjarLedger.BRIGHT && Said() == AjarLedger.EXPERIMENT && lg.words == 1 && lg.runs == 1, MachineState());
-			Check("lgNoLeafAtTheNowEnd", shadow.bInvisible && !clocked.bInvisible, String.Format("shadow %d door %d", shadow.bInvisible, clocked.bInvisible));
+			Check("lgLeafAfterSeen", !shadow.bInvisible && !clocked.bInvisible, String.Format("shadow %d door %d", shadow.bInvisible, clocked.bInvisible));
+			Check("lgNoFrameNow", !F(150) && !F(117), "a frame 150 or 117 NOW");
+			Check("lgNeckShutWhileRunning", lg.running && NeckShut(), NeckState());
 		}
-		// through it: the hall NOW, the last fight in four waves
-		if (At()) MachineNow(mo);
-		if (End(30)) { Keys(); Check("lgThroughToNow", InHallNow(mo) && lg.stoodIn, Where(mo)); firstArrived = lg.arrivedAt; }
-		if (End(560)) Check("lgTheLastFight", fightAmb.Size() > 0 && FightCome() == fightAmb.Size() && !fightLate, FightWaves());
-		// the NOW end: no leaf to take, nothing said
-		if (At()) { Pose(mo, MX, MY, 90); h.said = ""; PressUse(mo); }
-		if (End(10)) { Check("lgNowEndNothing", clocked.frame == F(170) && shadow.frame == F(150) && !h.carried && Said() == "", Said()); shadow.Used(mo); }
-		if (End(5)) Check("lgNowEndLeafNothing", clocked.frame == F(170) && !h.carried && Said() == "", Said());
-		// THEN: the clocked door down from 170, the machine stops; hung again, it runs again; no words either time
+		// through it, one step: the machine hall AFTER, quiet
+		if (At()) MachineAfter(mo);
+		if (End(30)) { Keys(); Check("lgThroughToAfter", InHallAfter(mo), WhereA(mo)); }
+		if (End(140)) Check("lgArrivalQuiet", !QuietCount() && !FightThings(), Quiet());
+		// the leaf AFTER: USE does not take it down (the words); again at once: nothing said; USE at the leaf itself: nothing
+		if (At()) { Pose(mo, MX + AX, MY, 90); h.said = ""; PressUse(mo); }
+		if (End(10)) { Check("lgLeafAfterNotTaken", Said() == AjarHandler.MACHINE_HOLDS && shadow.frame == F(MACHINE_AFTER) && clocked.frame == F(170) && !h.carried, Said()); h.said = ""; PressUse(mo); }
+		if (End(10)) { Check("lgLeafAfterQuietAgain", Said() == "" && shadow.frame == F(MACHINE_AFTER) && !h.carried, Said()); shadow.Used(mo); }
+		if (End(5)) Check("lgLeafItselfNotTaken", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && !h.carried, Said());
+		// THEN: the clocked door down from 170, its leaf AFTER with it, the machine stops; hung again, it runs again; no words
 		if (At()) MachineThen(mo);
 		if (End(30)) { Keys(); Check("lgThroughToThen", InThen(mo) && AjarLedger.InHall(mo.pos.xy - (OFF, 0)), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
-		if (End(10)) Check("lgDownThen", h.carried == clocked && !F(170).door && !F(150).door, Said());
-		if (End(20)) { Check("lgStopsSilently", !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); PressUse(mo); }
-		if (End(20)) { Check("lgRunsAgain", clocked.frame == F(170) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.runs == 2 && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineNow(mo); }
-		if (End(30)) { Keys(); Check("lgBackNowNoNewFight", InHallNow(mo) && lg.arrivedAt == firstArrived && FightCome() == fightAmb.Size(), FightWaves()); }
-		// the neck NOW, open while the machine runs (PLAN.md, "MAP25: the neck to Entryway is open while the machine runs
-		// (2026-12-02)"): from the hall down the corridor and the passage south into Entryway's green corridor (or its
-		// stand-in) and back; the clocked door taken down THEN (by script, the player NOW in the neck): it waits for him;
-		// out of it, it comes down: shut from both sides; hung again THEN, it opens again
-		if (End(70)) { Check("lgNeckOpenWhileRunning", lg.running && NeckOpen() && lg.neckMoves >= 1, NeckState()); Pose(mo, 1152, 1640, 180); WalkTo(700, 1640); }
-		if (End(200)) WalkTo(700, DOOR_Y);
-		if (End(70)) WalkTo(352, DOOR_Y);
-		if (End(150)) WalkTo(352, 1600);
-		if (End(90)) { Check("lgNeckWalkedIntoEntryway", mo.pos.y < 1640 && !InThen(mo) && (AjarClassic.PieceAt((-96, 900)) != 1 || AjarClassic.PieceAt(mo.pos.xy) == 1), Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); WalkTo(352, DOOR_Y); }
-		if (End(90)) { Check("lgNeckWalkedBack", mo.pos.y > 1760 && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); WalkTo(700, DOOR_Y); }
-		if (End(150)) { Check("lgNeckBackInTheHall", InHallNow(mo), Where(mo)); Pose(mo, 352, 1696, 270); }
-		if (End(10)) { neckWas = lg.neckWaited; h.UseFrame(F(170), mo); }
-		if (End(100)) { Check("lgNeckWaitsForThePlayer", !lg.running && h.carried == clocked && lg.neckWaited > neckWas + 80 && NeckCeil() >= mo.pos.z + mo.height, NeckState() .. " " .. Where(mo)); WalkTo(352, 1800); }
-		if (End(140)) Check("lgNeckShutWhenTheMachineStops", !lg.running && NeckShut() && mo.pos.y > 1728, NeckState() .. " " .. Where(mo));
-		if (At()) { Pose(mo, 352, 1800, 270); WalkTo(352, 1600); }
-		if (End(90)) { Check("lgNeckShutAgainFromThePassage", mo.pos.y > 1728 && NeckShut(), Where(mo)); Pose(mo, 352, 1600, 90); WalkTo(352, 1760); }
-		if (End(90)) { Check("lgNeckShutAgainFromEntryway", mo.pos.y < 1664 && NeckShut(), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
-		if (End(100)) { Check("lgNeckOpenAgain", lg.running && clocked.frame == F(170) && NeckOpen() && lg.neckMoves >= 3, NeckState()); MachineNow(mo); }
-		if (End(30)) { Keys(); Check("lgBackInTheHallNow", InHallNow(mo), Where(mo)); }
-		// the red skull's Doom door in the machine's second mouth (since 2026-12-03; half25.zs): shut without the key,
-		// open with it; the passage, the standing doorway (the machine runs) into AFTER; BLUE in the hall AFTER (by
-		// script); back NOW through the doorway
-		if (At()) { Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); PressUse(mo); }
-		if (End(40)) { Check("lgRedDoorLocked", CZ(MOUTH_X, MOUTH_LEAF_Y) <= MH_FLOOR + 1, String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
-		if (End(50)) { Check("lgRedDoorOpens", CZ(MOUTH_X, MOUTH_LEAF_Y) >= MH_FLOOR + 60, String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); Keys(WALKKEY); }
-		if (End(60)) { Keys(); Check("lgThroughTheDoorwayAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo)); Pose(mo, -1552 + AX, -7300, 270); blue.Used(mo); }
-		if (At()) { Check("lgCarryingBlue", h.carried == blue, Said()); Pose(mo, MOUTH_X + AX, MOUTH_IN_Y, 270); Keys(WALKKEY); }
-		if (End(45)) { Keys(); Check("lgBackNowThroughTheDoorway", InHallNow(mo) && h.carried == blue, Where(mo)); }
-		// the post NOW, open from the hall (no door since 2026-12-03), walked into; a ruin with no way east: stone where
-		// the goods edge and the turnstile were
-		if (At()) { Pose(mo, 1600, DOOR_Y, 0); WalkTo(1800, DOOR_Y); }
-		if (End(60)) { Check("lgPostNowWalkedInto", mo.pos.x > CLOSET_X && !InThen(mo) && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 1880, 1728, 0); WalkTo(2100, 1728); }
-		if (End(60)) { Check("lgPostNowNoWayEastAtTheEdge", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && RegionAt(mo) == SRC, Where(mo)); Pose(mo, 1880, 1880, 0); WalkTo(2100, 1880); }
-		if (End(60)) Check("lgPostNowNoWayEastAtTheTurnstile", !InThen(mo) && mo.pos.x < POST_X1 && mo.pos.x > POST_X1 - 40 && h.carried == blue, Where(mo));
-		// BLUE in hand at the NOW end: nothing, nothing said
-		if (At()) { Pose(mo, MX, MY, 90); h.said = ""; PressUse(mo); }
-		if (End(10)) Check("lgNowEndTakesNothing", h.carried == blue && F(150).door == shadow && clocked.frame == F(170) && Said() == "", Said());
-		// DN shut THEN (by script), the brass frame clear; NOW out of the hall by its corridor to the passage, the yellow
-		// door, DN, BLUE in the brass frame: the level ends, the clocked door in the machine
+		if (End(10)) Check("lgDownThen", h.carried == clocked && !F(170).door && !F(MACHINE_AFTER).door && !shadow.frame, Said());
+		if (End(20)) { Check("lgStopsSilently", !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); Check("lgNeckShutStopped", NeckShut(), NeckState()); PressUse(mo); }
+		if (End(20)) { Check("lgRunsAgain", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.runs == 2 && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineAfter(mo); }
+		if (End(30)) { Keys(); Check("lgBackAfterQuiet", InHallAfter(mo) && !QuietCount(), WhereA(mo) .. "; " .. Quiet()); }
+		// the red skull's Doom door at the neck AFTER (since 2026-12-03): from the passage it does not open without the red
+		// skull; with it, it opens; through it to Entryway's piece AFTER (or the stand-in); the key taken away, it stays
+		// open; back through it
+		if (At()) { Pose(mo, NECK_X + AX, 1760, 270); PressUse(mo); }
+		if (End(40)) { Check("lgNeckDoorLocked", NeckDoorAfter() <= 1 && !mo.FindInventory("RedSkull"), NeckDoorState()); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
+		if (End(50)) { Check("lgNeckDoorOpens", NeckDoorAfter() >= 60, NeckDoorState()); WalkTo(NECK_X + AX, 1600); }
+		if (End(70)) { Check("lgThroughTheNeckAfter", InAfter(mo) && mo.pos.y < 1664, WhereA(mo)); mo.TakeInventory("RedSkull", 1); }
+		if (End(140)) { Check("lgNeckDoorStaysOpen", NeckDoorAfter() >= 60 && !mo.FindInventory("RedSkull"), NeckDoorState()); WalkTo(NECK_X + AX, 1780); }
+		if (End(70)) Check("lgBackThroughTheNeck", InAfter(mo) && mo.pos.y > 1728, WhereA(mo));
+		// BLUE from the hall AFTER (by script)
+		if (At()) { Pose(mo, -1552 + AX, -7300, 270); blue.Used(mo); }
+		if (At()) Check("lgCarryingBlue", h.carried == blue, Said());
+		// the post AFTER, open from the hall, walked into; a ruin with no way east: stone where the goods edge and the
+		// turnstile were
+		if (At()) { Pose(mo, 1600 + AX, DOOR_Y, 0); WalkTo(1800 + AX, DOOR_Y); }
+		if (End(60)) { Check("lgPostAfterWalkedInto", mo.pos.x > CLOSET_X + AX && InAfter(mo), WhereA(mo)); Pose(mo, 1880 + AX, 1728, 0); WalkTo(2100 + AX, 1728); }
+		if (End(60)) { Check("lgPostAfterNoWayEastAtTheEdge", InAfter(mo) && mo.pos.x < POST_X1 + AX && mo.pos.x > POST_X1 + AX - 40, WhereA(mo)); Pose(mo, 1880 + AX, 1880, 0); WalkTo(2100 + AX, 1880); }
+		if (End(60)) Check("lgPostAfterNoWayEastAtTheTurnstile", InAfter(mo) && mo.pos.x < POST_X1 + AX && mo.pos.x > POST_X1 + AX - 40 && h.carried == blue, WhereA(mo));
+		// BLUE in hand at the leaf AFTER: it takes nothing
+		if (At()) { Pose(mo, MX + AX, MY, 90); PressUse(mo); }
+		if (End(10)) Check("lgLeafAfterTakesNothing", h.carried == blue && shadow.frame == F(MACHINE_AFTER) && clocked.frame == F(170), Said());
+		// DN shut THEN (by script), the brass frame AFTER clear; out of the hall AFTER by its corridor to the passage, the
+		// yellow door, DN, BLUE in the brass frame AFTER: the level ends, the clocked door in the machine
 		if (At()) Door(88, 0);
-		if (End(150)) { Check("lgNightUntaken", !Taken(NIGHT) && CZ(480, 2144) >= 215.5, Taking()); Pose(mo, 1152, 1640, 180); WalkTo(700, 1640); }
-		if (End(200)) WalkTo(700, DOOR_Y);
-		if (End(70)) WalkTo(352, DOOR_Y);
-		if (End(150)) { Check("lgCorridorToThePassage", mo.pos.x < 416 && !InThen(mo) && RegionAt(mo) == SRC && h.carried == blue, Where(mo)); mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }
-		if (End(50)) WalkTo(352, 1964);
-		if (End(60)) { Check("lgPastTheYellowDoor", mo.pos.y > 1872, Where(mo)); PressUse(mo); }
-		if (End(50)) WalkTo(352, 2080);
-		if (End(60)) { Check("lgInTheNightRoom", RegionAt(mo) == NIGHT, Where(mo)); Pose(mo, 470, 2144, 0); PressUse(mo); }
+		if (End(150)) { Check("lgBrassAfterClear", CoverAfter() >= 215.5, String.Format("cover %.1f", CoverAfter())); Pose(mo, 1152 + AX, 1640, 180); WalkTo(700 + AX, 1640); }
+		if (End(200)) WalkTo(700 + AX, DOOR_Y);
+		if (End(70)) WalkTo(352 + AX, DOOR_Y);
+		if (End(150)) { Check("lgCorridorToThePassage", mo.pos.x < 416 + AX && InAfter(mo) && h.carried == blue, WhereA(mo)); mo.GiveInventory("YellowCard", 1); Pose(mo, 352 + AX, 1820, 90); PressUse(mo); }
+		if (End(50)) WalkTo(352 + AX, 1964);
+		if (End(60)) { Check("lgPastTheYellowDoor", mo.pos.y > 1872 && InAfter(mo), WhereA(mo)); PressUse(mo); }
+		if (End(50)) WalkTo(352 + AX, 2080);
+		if (End(60)) { Check("lgInTheNightRoomAfter", InAfter(mo) && mo.pos.y > 2016, WhereA(mo)); Pose(mo, 470 + AX, 2144, 0); PressUse(mo); }
 		if (End(10))
 		{
-			Check("lgBlueInBrass", blue.frame == F(117) && clocked.frame == F(170), Said());
+			Check("lgBlueInBrassAfter", blue.frame == F(BRASS_AFTER) && clocked.frame == F(170), Said());
 			Check("lgOldWordsNeverSaid", oldWords == 0, String.Format("%d", oldWords));
 			Done();
 			Keys(WALKKEY);
 		}
 	}
-	int PostCount(class<Actor> cls) { return CountIn(cls, CLOSET_X, 1640, 1968, 1944); }
-	// the neck NOW (AjarLedger: NeckTick): shut, its ceiling on its floor; open, at its top; passable, the player's height
-	int neckWas;
-	double NeckCeil() { let lg = AjarLedger.Get(); return lg ? lg.NeckCeil() : 0; }
-	bool NeckShut() { let lg = AjarLedger.Get(); return lg && lg.neck && lg.NeckCeil() <= lg.neckFloor + 0.5; }
-	bool NeckOpen() { let lg = AjarLedger.Get(); return lg && lg.neck && lg.NeckCeil() >= lg.neckTop - 0.5; }
-	bool NeckPassable() { let lg = AjarLedger.Get(); return lg && lg.neck && lg.NeckCeil() >= lg.neckFloor + 64; }
+	int PostCount(class<Actor> cls, double dx = 0) { return CountIn(cls, CLOSET_X + dx, 1640, 1968 + dx, 1944); }
+	// the neck NOW: a leaf, its ceiling on its floor, shut for good (since 2026-12-03)
+	Sector NeckNow()
+	{
+		let si = level.CreateSectorTagIterator(AjarLedger.NECK_TAG);
+		int s = si.Next();
+		if (s < 0) return null;
+		return level.sectors[s];
+	}
+	bool NeckShut()
+	{
+		Sector s = NeckNow();
+		return s && s.ceilingplane.ZAtPoint(s.centerspot) <= s.floorplane.ZAtPoint(s.centerspot) + 0.5;
+	}
 	string NeckState()
 	{
+		Sector s = NeckNow();
+		if (!s) return "no neck";
 		let lg = AjarLedger.Get();
-		if (!lg || !lg.neck) return "no neck";
-		return String.Format("the neck %.0f (floor %.0f, top %.0f), going %d, set off %d times, waited %d tics; running %d", lg.NeckCeil(), lg.neckFloor, lg.neckTop,
-			lg.neckDir, lg.neckMoves, lg.neckWaited, lg.running);
+		return String.Format("the neck NOW %.0f (floor %.0f); running %d", s.ceilingplane.ZAtPoint(s.centerspot), s.floorplane.ZAtPoint(s.centerspot), lg ? lg.running : 0);
 	}
 
-	// === MODE=14: the neck shut and open, four views (tools/smoke_MAP25_14.cfg shoots every 35 tics) ============
-	// Through the player's own eyes: from tic 0 the neck shut from Entryway's green corridor, north; from 140 shut from
-	// the passage, south; at 280 the machine run by script (the clocked door into 170, as the tour's MHANG); from 390
-	// open from Entryway's green corridor into the passage; from 530 open from the passage into Entryway
+	// === MODE=14: the neck, five views (tools/smoke_MAP25_14.cfg shoots every 35 tics) ============================
+	// Through the player's own eyes: from tic 0 the neck NOW shut from Entryway's green corridor, north; from 140 shut
+	// from the passage, south; at 280 the machine run by script (the clocked door into 170, as the tour's MHANG): the
+	// neck NOW stays shut; from 390 AFTER the red skull's Doom door from the passage, shut; at 530 opened (by script, the
+	// red skull given): from the passage south into Entryway's piece AFTER; from 670 from there north into the passage
 	void NeckViews(Actor mo)
 	{
 		let lg = AjarLedger.Get();
 		if (At())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			NeckView(mo, 352, 1560, 90, 0, "shut, from Entryway's green corridor, north");
+			NeckView(mo, 352, 1560, 90, 0, "NOW shut, from Entryway's green corridor, north");
 		}
-		if (End(140)) { Check("nvNeckShut", lg && !lg.running && NeckShut(), NeckState()); NeckView(mo, 352, 1840, 270, 0, "shut, from the passage, south"); }
+		if (End(140)) { Check("nvNeckShut", lg && !lg.running && NeckShut(), NeckState()); NeckView(mo, 352, 1840, 270, 0, "NOW shut, from the passage, south"); }
 		if (End(140)) { clocked.Used(mo); h.UseFrame(F(170), mo); }
-		if (End(110)) { Check("nvNeckOpen", lg && lg.running && NeckOpen(), NeckState()); NeckView(mo, 352, 1560, 90, 0, "open, from Entryway's green corridor, north into the passage"); }
-		if (End(140)) NeckView(mo, 352, 1840, 270, 0, "open, from the passage, south into Entryway");
+		if (End(110)) { Check("nvNeckShutWhileRunning", lg && lg.running && NeckShut(), NeckState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door from the passage, shut"); }
+		if (End(140)) { Check("nvNeckDoorShutAfter", NeckDoorAfter() <= 1, NeckDoorState()); mo.GiveInventory("RedSkull", 1); Pose(mo, NECK_X + AX, 1760, 270); PressUse(mo); }
+		if (End(60)) { Check("nvNeckDoorOpenAfter", NeckDoorAfter() >= 60, NeckDoorState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door open, from the passage, south"); }
+		if (End(140)) NeckView(mo, NECK_X + AX, 1560, 90, 0, "AFTER, the red skull's Doom door open, from Entryway's side, north");
 		if (End(140)) Done();
 	}
 	void NeckView(Actor mo, double x, double y, double ang, double pitch, string what)
 	{
 		Pose(mo, x, y, ang, pitch);         // the player's own eyes
 		mo.player.camera = mo;
-		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=neck (%d,%d) %d at t=%d: %s; %s", int(x), int(y), int(ang), level.maptime, what, NeckState());
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=neck (%d,%d) %d at t=%d: %s; %s; %s", int(x), int(y), int(ang), level.maptime, what, NeckState(), NeckDoorState());
 	}
 
 	// the machine's first key lying in the stores' closet (its thing, nobody's yet): there (seen, to be picked up)
@@ -670,8 +578,8 @@ extend class OpenDoorTest
 
 	// === MODE=5: the tour's views of the machine hall, after the others (view numbers go on from theirs) ========
 	// (x, y, angle, pitch, state: 0 THEN, 1 NOW untaken); at MKEYS the desk's keys are turned (the shutter goes up),
-	// at MRED the red skull's door NOW (in the machine's second mouth since 2026-12-03) stands open, from MHANG on the clocked door hangs in 170 (its far end in 150) and
-	// the machine runs
+	// from MHANG on the clocked door hangs in 170 (its other leaf AFTER in 210) and the machine runs. (Until 2026-12-03
+	// two views of the red skull's door in the machine's second mouth NOW, shut and open: the mouth went)
 	static const double MVIEWS[] = {
 		6820, 1792, 5, 0, 0,              // the hall THEN from its doorway: quiet, nobody
 		7296, 1460, 90, -4, 0,            // the frame THEN from the desk: the shutter down over its mouth
@@ -680,24 +588,23 @@ extend class OpenDoorTest
 		7296, 1640, 270, 30, 0,           // the desk's panel THEN: both switches empty, the lamp dark (since 2026-12-02)
 		7296, 1640, 270, 30, 0,           // ... both keys turned, the lamp lit (MKEYS)
 		7296, 1460, 90, -4, 0,            // the frame THEN, the shutter up: empty
-		352, 1840, 270, 0, 1,             // the passage NOW, its south end: sealed (no way to Entryway while the machine does not run)
+		352, 1840, 270, 0, 1,             // the passage NOW, its south end: sealed (no way to Entryway, ever)
 		352, 1560, 90, 0, 1,              // Entryway's green corridor, its north wall as id made it (the classic package)
 		700, 1460, 35, 0, 1,              // the hall NOW from inside: Doom's, the machine dead, nobody
-		1152, 2140, 270, 0, 1,            // the red skull's Doom door in the machine's second mouth, shut
-		1152, 2140, 270, 0, 1,            // ... open (MRED): the passage, the standing doorway shut (the machine dead)
+		1152, 2140, 270, 0, 1,            // the machine's north face NOW: whole (no second mouth since 2026-12-03)
 		7296, 1460, 90, -4, 0,            // the frame THEN with the clocked door hung: the machine running (MHANG)
-		7296, 1650, 90, 0, 0,             // through the door from THEN: the hall NOW
-		1152, 1460, 90, -4, 1,            // the machine's NOW end, the door hung THEN: its far side, no leaf
+		7296, 1650, 90, 0, 0,             // through the door from THEN: the hall AFTER
+		1152, 1460, 90, -4, 1,            // the machine NOW, the door hung THEN: no frame, its south face whole
 		// MAP21's surroundings (2026-12-01, tools/post21.py): THEN the security post, the corridor's first stretch,
 		// the brass shutter in the north wall; NOW the post ruined, open from the hall
 		7644, 1792, 0, 0, 0,              // the security post THEN from the hall, through its east doorway
 		8054, 1928, 215, 6, 0,            // the post inside THEN: the porter's desk, the pass office, the turnstile
 		8192, 1640, 90, 0, 0,             // the corridor's first stretch THEN, north: the night grille, the stub beyond
 		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the goods edge, NO DOORS
-		1730, 1940, 315, 4, 1,            // the post NOW, ruined: the supplies for AFTER, the desk's wreck, stone in the east wall
+		1730, 1940, 315, 4, 1,            // the post NOW, ruined, sealed: nothing in it, the desk's wreck, stone in the east wall
 		7296, 1950, 90, -8, 0             // the hall THEN, its north wall: the brass shutter, shut
 	};
-	const MKEYS = 5; const MRED = 11; const MHANG = 12;
+	const MKEYS = 5; const MHANG = 11;
 	void MachineViews(Actor mo, int j, int before)
 	{
 		int n = MVIEWS.Size() / 5;
@@ -710,11 +617,6 @@ extend class OpenDoorTest
 		{
 			let lg = AjarLedger.Get();
 			if (lg && !lg.keysTurned) { lg.TurnKeys(null); lg.RaiseShutter(512); }
-		}
-		if (j == MRED)
-		{
-			Sector sec = level.PointInSector((MOUTH_X, MOUTH_LEAF_Y));
-			sec.MoveCeiling(256, sec.ceilingplane.PointToDist(sec.centerspot, MH_FLOOR + 68), -1, 1, false);
 		}
 		if (j == MHANG && !clocked.frame)
 		{
