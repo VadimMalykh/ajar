@@ -34788,3 +34788,109 @@ alone is changed by this:
   levelExited.
 
 MAP25: nothing owed by this half.
+
+## MAP25: AFTER's music, the wind and the machine's hum (built 2026-12-03)
+
+Built by a worker on Opus from the session's brief: AFTER could not be told from NOW by ear. Two more items were
+added while it was built: the words the first time the player is AFTER, and what was killed NOW lying AFTER as old
+remains (Vadim, playing: the corpses from NOW lay AFTER as fresh ones). The machine's other words (EXPERIMENT's new
+wording, the second mouth's, "own time", "not running") were asked for and then cancelled: another task
+(map25-machine-after) rebuilds the machine's way AFTER and writes them. EXPERIMENT is as on main.
+
+Files: `src/zscript/then.zs` (AFTER_MUSIC, AfterMusic, the wind made in Setup), `classic.zs` (AjarClassic.WorldTick
+AFTER), `after.zs` (AjarSkyWind, AjarAfterRemains), `ledger25.zs` (HumTick, AfterTick, AFTER_WORDS), `half25.zs` and
+`map25.zs` (MODE=20), `tools/sfx.py` (the two loops, AMBIENT), `src/trnslate.txt` (AjarDustAfter),
+`tools/smoke_MAP25_20.cfg`.
+
+**What is there now**
+- *AFTER's music.* On MAP25, while the player's time is AFTER and his sector has no `user_music`, Doom II's "Adrian's
+  Asleep" plays (`D_ADRIAN`, from the IWAD). The level's piece AFTER is named by the map's name beside BEFORE_MUSIC
+  (`AjarThenHandler.AFTER_MUSIC`, `AfterMusic()`: "D_ADRIAN" on MAP25, "" elsewhere); a level that names none plays
+  NOW's music AFTER as before (the after lab: musicAfterStillNows holds). Crossing between NOW and AFTER is a change of
+  time in AjarClassic.WorldTick: made at once. Entryway AFTER (the classic package's piece 2, `user_music` D_RUNNIN)
+  plays its own, after the wait by place as NOW. Back NOW the rule is NOW's as before; doomMusic is set only by a
+  piece's own music, never to D_ADRIAN. then.zs's own music by time (levels without AjarClassic) follows the same rule.
+- *The wind.* `ajar/wind` (`sounds/ajwind.wav`, `tools/sfx.py wind_after`): noise low-passed under 700 Hz plus a band of
+  it through a resonator whose centre sweeps 280..760 Hz with the gusts, three slow swells in an 8 s loop (down 8 dB at
+  its quietest tenth); the loop's tail laid over its start with an equal-power fade, every swell and sweep a whole
+  number of turns in the loop, the level set by gain and limiter alone; the build asserts that the step from the last
+  sample to the first is no bigger than the 99.9th percentile of the steps inside (`seam_ok`). RMS -18 dBFS, peak -7.2. Played by
+  `AjarSkyWind` (after.zs): one still thing, made by AjarThenHandler.Setup on a level with AFTER where some sector AFTER
+  has a sky ceiling (`skyflatnum`, by the ceiling texture, not by a list): on MAP25 with the classic package 88 sectors,
+  336 edges (a line of a sky sector with no sky sector behind it). Its own channel on its own thing, ATTN_NONE, at FULL
+  (0.6) while the player stands AFTER in a sky sector, falling as the square of 1 - d/512 with his distance d from the
+  nearest edge, nothing from 512 on, nothing NOW, THEN or BEFORE; stopped while nothing. Asked for every tic it is heard
+  (CHANF_LOOPING holds NOSTOP), its volume set each tic, so a load brings it back as saved. None on the after lab (no
+  sky).
+- *The hum.* `ajar/hum` (`sounds/ajhum.wav`, `machine_hum`): 55 Hz and its harmonics with a second 110.5 beating
+  against 110, a faint air hiss, breathing twice a loop; a 6 s loop (every tone whole cycles in it), RMS -20 dBFS.
+  MAP25's machine had no sound of its own while it ran (only the start's). AjarLedger.HumTick: two still things
+  (AjarFireSound) at the machine's spot, (1152, 1760) NOW and (7296, 1760) THEN, 48 over the floor, play it at 0.5,
+  ATTN_NORM (nothing beyond 1200) while AjarLedger.running, asked for every tic; stopped when it stops. None AFTER (the
+  hall AFTER is more than 1200 from both). THEN is the one that matters once the clocked door opens onto AFTER (the
+  machine-after task); NOW left as built. MAP21 unchanged (AjarLedger is MAP25's).
+- *The words AFTER.* The first time the player's time is AFTER (whatever brought him), once per level, kept in a save:
+  "AFTER.\nForty years on from your own time." (`AjarLedger.AFTER_WORDS`, AfterTick).
+- *The remains AFTER* (`AjarAfterRemains`, after.zs): each time the player's time becomes AFTER, and on a load with him
+  AFTER (a transient field), AjarLedger.AfterTick brings them up to date: for every monster lying dead NOW (a corpse,
+  health 0 or less) that has none, its own last frame (the end of the state chain it is in) at the same spot AFTER
+  (AjarThen.At), on the floor AFTER, in `AjarDustAfter` (src/trnslate.txt: every index by brightness onto one ramp
+  from (0.08, 0.07, 0.06) to (0.60, 0.55, 0.47): darker than then.zs's AjarDust, grey-brown). None where that spot is
+  not AFTER, is out of the level, has less than 16 under its ceiling, has its floor more than a step (24) over the floor
+  the corpse lies on NOW (a heap), or where a point half the body's width (at most 16) off it on both axes fails the
+  same (a wall). Remains of a monster gone, alive again or no longer NOW go at the same update. Not solid, not
+  shootable, no tid, not a monster, not counted, nothing moves them (a class of its own: then.zs's company and kennel
+  know only AjarThenCorpse). A monster that dies AFTER lies as it fell. MAP25 only (the ledger calls it).
+
+**Tests** (`MAP=MAP25 MODE=20 tools/smoke.sh`, needs build/ajar-classic.pk3; `tools/smoke_MAP25_20.cfg` saves at 700
+tics and loads 20 after; all checks read the handlers' and things' own state: under smoke.sh's -nosound the engine
+plays nothing): 39 checks, 0 failed
+(on the full build). In order: the classic package loaded; Entryway NOW its own (D_RUNNIN); the hum on while the machine
+runs, its two emitters in the hall NOW and THEN, none AFTER; through the second mouth's doorway into the hall AFTER:
+D_ADRIAN at the very tic of the crossing, doomMusic still D_RUNNIN, no wind in the hall AFTER (512 or more from the
+sky), the hum not heard there, the words AFTER said; two imps killed NOW in D by script before: their remains at the
+crossing at the shifted spots, on the floor, in AjarDustAfter, the imps' own sprite and frame, not solid, not
+shootable, not monsters, not counted, no tid, total_monsters unchanged; walked through; the wind at FULL in D AFTER
+under the sky (starts 1), D_ADRIAN there; less near the sky (at (-1200, -5000) NOW's x: 80 from the edge, 0.427);
+Entryway AFTER its own (D_RUNNIN; the wind there 0.059); back NOW through the doorway: the music as today's rule
+(sdBackNowMusicAsToday, see Choices), the wind off at once; no wind NOW in D, nor THEN; a taken region NOW plays
+Doom's; the hum off when the machine stops (by USE THEN at frame 170), on again when it runs (starts 2); imp A revived
+NOW, then into AFTER again: its remains gone, B's still there (1); the words not said again; save and load AFTER:
+the wind as it was (on, 0.6, its start count kept), D_ADRIAN, the hum on, one set of remains, the words not said
+again, 10 tics later one more update and still one. Info: 88 sky sectors AFTER (13 by D's and C's line, 2 of
+Entryway's, 24 in the court's box), 336 edges; the wind at (-1200, -5000/-5200/-6000/-7000) AFTER 0.43/0.38/0.12/0.01,
+at (500, -912) 0.22, at (1152, 1700) and (352, 2080) 0.
+
+**Regressions** (on the full build `AJAR_OUT=build/full.pk3 ./build.sh`): MAP25 MODE=1 124 (levelExited), 10 75 (levelExited), 15 42, 16 12,
+17 4, 18 4, 40 16; MAP=AFTER MODE=1 20, 2 29, 5 17 (musicAfterStillNows holds); LEAK MODE=1 25; MAP21 MODE=1 92
+(levelExited); MAP24 MODE=1 57 (levelExited): 0 failed each, no script errors. MAP26 and EIGHT do not exist in this
+tree (not run). MODE=17's two counts: 115/94 then 116/96 awake as found, 15 then 14 with D2..D8 shut, on two runs of
+this branch; on the base build (89eec18) two runs gave 116/96 and 116/96, 14 and 15: they vary from run to run on the
+base too (PLAN.md's earlier record says 116/96 and 13). mapcheck (3011 sectors, 1417 things, 409 monsters, 2 secret
+sectors), thingcheck and itemcheck of map_opendoor: 0 problems each. Every map's wad of the build (60, MAP25's too:
+nothing in a map changed) byte for byte as the base build's.
+
+**Choices made where the design left room**
+- The after music by the map's name in then.zs (`AfterMusic`), as BEFORE_MUSIC is: no thing or field in the map, no wad
+  change.
+- The wind non-positional (ATTN_NONE: the wind is all round), its volume by the player's distance from the nearest sky
+  edge (walls and openings alike: a room beside the sky hears it faintly through the wall); the square of the fade,
+  FULL 0.6. Every sky sector AFTER counts, so it is heard faintly in Entryway AFTER (0.06 at its start), at (500, -912)
+  AFTER 0.22, and not in the machine hall AFTER (512 or more off). NOW's sky has no wind: the wind is AFTER's alone.
+- The hum from two still things the ledger makes at its first tic (no new DoomEdNum, no wad change).
+- The remains hooked to AjarLedger (MAP25's own thing), a class of their own rather than then.zs's AjarThenCorpse, so
+  that nothing of the company code, the kennel's weighing or the tests that count old corpses sees them.
+- Back NOW through the standing doorway the player steps out into its recess, which has no region: NOW's rule there is
+  the level's own music (AJM_DEAD) at once, and the hall's Doom music (D_RUNNIN) after the wait by place. So it was
+  before this task (AFTER played NOW's rule there too); kept, as the brief asks; the check follows today's rule
+  (sdBackNowMusicAsToday).
+
+**Not done, not verified**
+- Nobody has HEARD any of it: the wind's loop, its level beside the music, the hum, the seams. The smoke tests run
+  -nosound; the loops were measured (length, peak, loudness, envelope, the seam's step), not listened to. The volumes
+  (wind 0.6, hum 0.5, the files at -18 and -20 dBFS RMS) are guesses to be judged in play.
+- That GZDoom restores the looping channels from a save was not heard either: the code asks for them every tic, so it
+  does not rely on it.
+- The remains' look was not looked at (no view shot of them).
+- The machine-after task will change the machine hall NOW (sealed) and the clocked door's way: MODE=20 walks the second
+  mouth's doorway as main has it today; that task adapts it.
