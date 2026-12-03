@@ -25,7 +25,6 @@ extend class OpenDoorTest
 	const MOUTH_IN_Y = 1990;           // in its passage, AFTER (no leaf there)
 	const BRASS_AFTER = 177;           // the brass frame AFTER (map_opendoor.BRASS_AFTER)
 	const COVER_X = 480; const COVER_Y = 2144;      // the cover over the brass frame (NOW; AFTER + AX)
-	const RUNKEY = 0x3200;
 
 	bool InAfter(Actor mo) { return th.when.TimeOf(mo.pos.xy) == AjarThen.T_AFTER; }
 	string WhereA(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, AjarMapCount.Name(th.when.TimeOf(mo.pos.xy))); }
