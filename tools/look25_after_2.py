@@ -9,15 +9,20 @@ there is no gfx_look25_after_2.py; HOW TO WRITE ANOTHER AFTER LOOK is at the hea
     each another (W1 flesh, E1 red rock, E2 black ash, W3 gothic green stone with the hanged, E3 skin on iron, W4
     brown stone and the crucified, E4 red snake skin, the stores cracked stone and bleeding wood, the north stair's
     room brown ash), the source's vestibule and the night room the darkest and most organic (faces, bodies), the
-    machine hall rock and iron; the trims, jambs, steps and panels to go with each; a little fire and blood as
-    accents on the panels and the pictures' places of a few regions (FIRELAVA, FIREWALA, FIREBLU1, BFALL1, DBRAIN1);
+    machine hall and its post grey rock and iron; the trims, jambs, steps and panels to go with each; a little fire
+    and blood as accents on the panels and the pictures' places of a few regions (FIRELAVA, FIREWALA, FIREBLU1,
+    BFALL1, DBRAIN1);
   * where NOW's look cuts no pieces and AFTER's twin was never Ajar's (the post, the night room, the rubble's
-    faces, the corridors' stand-ins), dress() lays the region's wall, floor and ceiling on the sectors' own;
+    faces, the corridors' stand-ins), dress() lays the region's wall, floor and ceiling on the sectors' own, and a
+    line hook (given_hook) lays the region's wall (a low step's face: its step) over what is still the tech base's
+    on the lines given their own texture (never Ajar's, a door, a switch, bars or glass, the rubble, the sky);
   * floors that never read as harmful to walk on (stone, marble, wood, bone: no blood, lava, nukage or slime);
     ceilings of flesh, wood or dark stone; a lamp cell's ceiling dark or a low red glow, never a tech light;
-  * the light as AFTER has it today (24 darker was black on the first board), the lamp cells no brighter than the
-    room, the wings and the source a little lighter (LIGHT_UP) to carry their stronger air; the air (sector colour,
-    surfaces only) a warm red-brown per region, lighter in the spine, stronger in the wings and the source (AIR);
+  * the light about as AFTER has it today (24 darker was black on the first board), the lamp cells no brighter than
+    the room, the roofed rooms a little lighter (LIGHT_UP: the spine 8; the hall, the wings and the court's roofed
+    cells 24, E2, W4 and the north stair's room 32; the rest 16) to carry the darker walls and the air; the air
+    (sector colour, surfaces only) a warm red-brown per region, lighter in the spine, stronger in the wings and the
+    source (AIR); the source's spot (board view 17) is Entryway's or a chunk's, out of a look's reach: as today;
   * Doom's tech lamps and columns NOW's taken look leaves AFTER are gone; where each stood, hell's furniture of the
     region's (FURNITURE: torches, candelabra, skull piles, impaled bodies, skull columns, the evil eye), and in the
     wider rooms a few bodies hanging from the ceiling and things on the floor (never solid: decor25.zs KINDS).
@@ -88,7 +93,7 @@ AIR = {**{s: 0xFFCCB8 for s in "ABCDEFGH"}, "hall": 0xFFC8B0, "lodge": 0xFFC8B0,
        **{w: 0xFFBCA0 for w in WINGS}}
 # the roofed rooms a little lighter than AFTER today, to carry the darker walls and the stronger air (never black)
 LIGHT_UP = {**{s: 8 for s in "ABCDEFGH"}, "hall": 24, "lodge": 24, "machine": 16, "src": 16, "night": 16,
-            "court": 16, "wells": 16, "yards": 16, **{w: 24 for w in WINGS}}
+            "court": 24, "wells": 24, "yards": 24, **{w: 24 for w in WINGS}, "E2": 32, "W4": 32, "NS": 32}
 for _r, _c in AIR.items():
     REGIONS[_r] = dict(REGIONS.get(_r, {}), air=_c)
 
