@@ -882,7 +882,7 @@ def on(u, v, w):
 def spec(A):
     """lv.AFTERSPEC, what gfx_look25_after draws: the sky, the machine's and the doors' eighty-year names, the
     pictures, the looks' art modules."""
-    return dict(sky=A.sky, dead={**DEAD, **DEAD_LINES}, doors=dict(**OLD_FAR, **OLD_TRIM, **OLD_BRASS, **OLD_LEAF),
+    return dict(sky=A.sky, dead={**DEAD, **DEAD_LINES}, doors={**OLD_FAR, **OLD_TRIM, **OLD_BRASS, **OLD_LEAF},
                 pictures=list(A.pictures.specs), looks=sorted(A.looks), doom=sorted(A.doom), A=A)
 
 
