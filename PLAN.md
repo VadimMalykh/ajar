@@ -171,6 +171,56 @@ the reward closet, Circle of Death between the pit and the arena, the usual nigh
 - **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
   too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
   Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
+- **B: more of Circle of Death: its own places, all its secrets, the way out at id's exit** (owed, nothing
+  designed, nothing built). Vadim, 2026-12-03: "Please add to "owed" plans - to map26 - add more "Circle of Death"
+  original places, it's secrets, move exit to the original "Circle of Death" exit, all it's secrets." Three things,
+  one version. What id's MAP11 has is read from the WAD by sector on 2026-12-03 (numbers and coordinates are id's),
+  not walked in the game:
+  1. **More of id's places.** Kept now (the third version, 3): the ring, the island and its strip, the high ledge,
+     the outer nukage north and south, the stair, the east porch, the blue door and room 36; all else is wall. Cut:
+     - the north-west building behind the red door (sectors 6 to 35: the lobby 32, the red door 33 at x -512..-384,
+       y 2264, the hall 7, the lost souls' room 6 and its stairs, the rocket launcher's niche 11, the nukage 30
+       with the invulnerability on 31);
+     - the north tunnel (9, 19 to 22) and the big hall in the north-east (114, floor -104: the BFG and a berserk,
+       the two high rooms 126 and 133 over it, the water 112);
+     - the east court (95: the green armour, the soulsphere's closet 94), its steps up to the east yard (67) and
+       the plasma room (72: id's blue card on 79, the arch-vile's closet 73, the back room 80);
+     - the ledges in the south-east (90 with the chaingun, 105, 106), the south nukage (56) with the blue armour's
+       cave (57), the south-west corner (39 to 44: a teleporter and a switch).
+     Which of these: Vadim said "more"; the secrets and the exit below lie in the north-west, the south-east and
+     the north-east, so little can stay cut. Claude's proposal when it is designed: the whole map.
+  2. **All its secrets.** id counts three (sector type 9): **29**, a hidden door in the red door's hall (x
+     -216..-152, y 2544..2568) to the room 28 behind it; **107**, the passage from the south-east ledge (106,
+     behind the door 108) down to the blur sphere's ledge (92, 91); **116**, north-east of the ring (x 1496..1792,
+     y 1664..2112), in from the north nukage by 142, which opens with the arch-vile's closet (tag 1, a line crossed
+     in the plasma room): beyond it the room 140 with rocket boxes and a teleporter (141) to the high ledge.
+     Hidden and not counted: the invulnerability (31); and the three the third version took out as not reached:
+     the backpack (5), the blur sphere (91), the soulsphere (138: its ledge is come to by the teleporter 123
+     beside id's exit). To check when it is taken up: that a piece made by `classic.py` keeps id's secret sectors
+     as secrets (the tally's count), and whether Ajar's own secrets of MAP26 are counted with them.
+  3. **The way out at id's exit.** id's exit is a switch (line 827, x 2392, y 2560..2624) on the east wall of the
+     room 118 (floor -232, under the big hall's level in the north-east), in by the water shaft 109 and the
+     corridor 120 (a switch in the high room 126, tag 13, lowers the blocks in the shaft and the one before the
+     teleporter 123). MAP26's way out now is the night room behind the vestibule at the top of the arena's stair
+     (667). Read by the session (Claude on Fable), not confirmed by
+     Vadim: the usual night room with its brass frame goes where id's exit room is, and the player still builds
+     the way out there (id's switch does not end the level by itself: after the first four maps no way out is
+     ready-made); the vestibule at the stair's top goes, or the stair gets a reward. If Vadim means id's switch
+     itself to end the level, that is his to say before it is designed.
+
+  What this moves, for whoever takes it up:
+  - **The order.** Now the pit, the Circle, the arena, the night room. With the way out in the Circle's north-east
+    either the arena comes before the Circle's far half or the player comes back from the arena; the last fight
+    is the arena's only if the way to 118 is shut until 667.
+  - **The keys.** The red door needs a red key: id's lies on the island, where the prize stands now behind the
+    bridge that rises when the island's tenants are dead. id's blue card (79) beside MAP26's own, which opens the
+    SE gate and id's blue door.
+  - **The tenants.** id's cut parts have arachnotrons (the east yard, the exit room), and Dead Simple's 666 and
+    667 count mancubi and arachnotrons over the whole level: id's are taken out or changed. The budget and the
+    counts again.
+  - **The model.** `tools/puzzle26.py` gets new places; its size is near the build's limit (see the exit puzzle).
+  - **With the other three.** The exit puzzle, the brass frame that takes any door and the Pair (above) change
+    the same night room: designed together as one version, settled on Fable with Vadim first.
 - **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
   with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
   needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
@@ -263,7 +313,9 @@ One item at a time, each a task of its own, struck above when it is merged.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
 6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
-   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair.
+   first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair. And on 2026-12-03:
+   more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
+   be designed with MAP26's exit puzzle, its frame and its Pair as one version.
 
 ## Pitch
 
