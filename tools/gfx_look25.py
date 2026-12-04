@@ -9,7 +9,8 @@ orange accent; no large field of saturated green, blue, red or yellow. NOW (MAP2
 (boards, cabinets, shelves) leaves its ghost (gfx_look24_4.ghost); plates, built-in hatches, pipes and paper stay,
 dulled, rusted or yellowed. PICTURES: kind -> painter(w, spec, time); spec["F"] is the floor of the place, spec["C"]
 its ceiling, spec["w"] the width, and the place's parameters (look25.places). SPRITES: the Institute's things, frame
-by frame of AJ5Z (look25.SPRITES): painter() -> (Img, grab). Names: pictures AJ5Q<nnn><T|N>, the pieces' aliases
+by frame of AJ5Z (look25.SPRITES): painter() -> (Img, grab). Names: pictures AJ5Q<nnn><T|N> (a clock THEN also
+AJ5Q<nnn>Q, its twin at a quarter to: p_clock), the pieces' aliases
 AJ5U<part><role><shift> (copies of MAP11's AJI<part>3, shifted), sprites AJ5Z<frame>0. The duct's pipe runs (real
 sectors, map_opendoor.Level.duct): their faces AJDUM<T|N> (the main's, 24 high) and AJDUB<T|N> (the small bore's, 16)
 and their flats AJDUFM<T|N>, AJDUFB<T|N> (pipe_face, pipe_flat): THEN painted (GB), NOW rusted; the pictures on them
@@ -363,9 +364,14 @@ def p_directory(w, spec, time):
 
 
 def p_clock(w, spec, time):
+    """THEN the clock goes, at twenty to twelve (gfx_clock.GOING); its twin AJ5Q<nnn>Q (spec "struck", make()) is the
+    same face at a quarter to, given it THEN at the machine's first start (ledger25.zs); NOW it is stopped at
+    spec["stopped"] (every one "15 TO 12": PLAN.md, "Every stopped clock at 11:45")."""
+    import gfx_clock
     F, C = spec["F"], spec["C"]
     cz = min(C - 34, F + 172)
-    clock_face(w, w.w // 2, cz, 16, time, (10, 45) if not now(time) else stopped(spec["stopped"]))
+    hm = stopped(spec["stopped"]) if now(time) else gfx_clock.STOPPED if spec.get("struck") else gfx_clock.GOING
+    clock_face(w, w.w // 2, cz, 16, time, hm)
 
 
 def p_plate(w, spec, time):
@@ -1279,6 +1285,8 @@ def make(out, L):
     for nm, spec in sorted(L.pics.items()):
         sp = dict(spec, **spec["params"])
         put("textures", nm, picture(_Painters, sp, None).im.png())
+        if sp["pic"] == "clock" and sp["time"] == "T":         # its twin at a quarter to (ledger25.zs: the first start)
+            put("textures", nm[:-1] + "Q", picture(_Painters, dict(sp, struck=True), None).im.png())
     for nm in sorted(L.aliases):
         part, role, sh = nm[4:6], nm[6], look25.SHIFTS.index(nm[7]) * 4
         src = out.get(f"textures/AJI{part}3.png")

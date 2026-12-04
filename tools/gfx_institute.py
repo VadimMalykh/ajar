@@ -24,7 +24,8 @@ Furniture, from the side (aligned unless marked):
   SR 64 a step's or a low dais's front, cut off at any height (plain, not aligned)
   MC 128x256 the machine (one face, not aligned)
 Pictures (one to a wall piece, on the room's wall, not aligned):
-  ST 128 the street doors    MO 256 the lobby's long wall    NB 128 clock, notices
+  ST 128 the street doors    MO 256 the lobby's long wall    NB 128 clock, notices (the clock stopped at 11:45;
+                             look 2's goes, at 11:40; NQ2 look 2's at 11:45: MAP25 THEN once the machine has run)
   FD 128 the painting THE FIRST DOOR (looks 2 and 3; gfx_firstdoor)
   CT 64x160 coats            BB 128 a blackboard             CB 128 cabinets
   MN 128 the menu            CI 128 a card index             GA 128x192 gauges
@@ -1056,8 +1057,12 @@ def first_door(n):
     return im
 
 
-def notices(n):
-    """128 wide: the clock, and what visitors are told."""
+def notices(n, hm=None):
+    """128 wide: the clock, and what visitors are told. The clock (gfx_clock): stopped at a quarter to twelve in looks
+    1 and 3 (look 3 is the institute NOW: MAP11, 12, 14, 16, 18, 19, MAP21 NOW, MAP25 NOW), going at twenty to in
+    look 2 (MAP21 THEN, MAP25 THEN); `hm` another time (AJINQ2: look 2's clock at a quarter to, MAP25 THEN once the
+    machine has run: ledger25.zs)."""
+    import gfx_clock
     im = on_wall(n, "LB", 128)
     rnd = random.Random(1830 + n)
     rim = METAL[n]
@@ -1066,9 +1071,8 @@ def notices(n):
     for k in range(12):
         t = k * math.pi / 6
         im.set(int(30 + 12 * math.sin(t)), int(70 - 12 * math.cos(t)), (30, 30, 30))
-    for t, ln in ((1.5 * math.pi + 0.0, 9), (0.0, 12)):           # a quarter to: the time door's clock
-        for k in range(ln):
-            im.set(int(30 + k * math.sin(t)), int(70 - k * math.cos(t)), (30, 30, 30))
+    hm = hm or (gfx_clock.GOING if n == 2 else gfx_clock.STOPPED)
+    gfx_clock.hands(im, 30, 70, hm, 8, 12, (30, 30, 30))          # the hour hand 8 long, the minute hand 12
     ground, ink = PLATE[n]
     im.rect(56, 48, 122, 96, ground)
     im.frame(56, 48, 122, 96, rim if n != 3 else (90, 84, 70), 1)
@@ -1359,6 +1363,9 @@ def make(out, signs={}, faces={}, looks=LOOKS):
         for tag, fn in (("ST", street_doors), ("MO", long_wall), ("NB", notices), ("CT", coats), ("BB", blackboard),
                         ("CB", cabinets), ("MN", menu), ("CI", card_index), ("GA", gauges), ("CP", control), ("WS", warning)):
             put("textures", name(tag, n), fn(n))
+        if n == 2:                                               # look 2's clock struck a quarter to (MAP25 THEN: ledger25.zs)
+            import gfx_clock
+            put("textures", name("NQ", n), notices(n, gfx_clock.STOPPED))
         if n in (2, 3):                                          # the painting THE FIRST DOOR (map_institute1, "FD")
             put("textures", name("FD", n), first_door(n))
         put("textures", name("SD", n), street_doors(n, 32))

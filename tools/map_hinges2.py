@@ -211,6 +211,13 @@ recess((3000, 192), (3000, 256), (-1, 0), DECK, far_id(GREEN), 101, far_colour=G
 # --- pictures in the lobby of the two doors that start it all ---------------
 ajarmap.picture(m, (96, 0), (160, 0), RED, TALL, tex=f"AJ2P{LOOK}{RED}" if LOOK else None)
 ajarmap.picture(m, (352, 0), (416, 0), VIOLET, TALL, tex=f"AJ2P{LOOK}{VIOLET}" if LOOK else None)
+# the lobby's clock, on the west wall beside the reception desk: stopped at a quarter to twelve, as every clock of the
+# town (gfx_hotel.hotel_clock, AJ2Z<look>; PLAN.md, "Every stopped clock at 11:45"). It comes along into MAP10's and
+# MAP22's copies of the lobby (ajarmap.excerpt); MAP22 THEN shows it new and going (AJ2Z<look>N)
+CLOCK = ((0, 320), (0, 384))
+if LOOK:
+    m.cut(*CLOCK)
+    m.line(*CLOCK, mid=f"AJ2Z{LOOK}", exact=True)
 
 # --- doors and keys ----------------------------------------------------------
 m.thing(256, 96, 1, angle=90)                                             # player start, facing the balcony

@@ -21,8 +21,9 @@ def time_door():
         im.rect(hx - 1, hy - 1, hx + 1, hy + 1, dark)
     for hx, hy in ((36, 18), (40, 22), (40, 30), (36, 34), (27, 34), (23, 30), (23, 22), (27, 18)):
         im.set(hx, hy, shade(IVORY, 0.5))
-    im.rect(31, 18, 33, 27, dark)             # the long hand, at twelve
-    im.rect(24, 25, 33, 27, dark)             # the short hand, at nine
+    # a quarter to twelve (gfx_clock.STOPPED; until 2026-12-04 the hands were swapped: nine o'clock)
+    im.rect(23, 25, 33, 27, dark)             # the long hand, at nine
+    im.rect(31, 21, 33, 27, dark)             # the short hand, up to twelve (a pixel's lean to the left read as a kink)
     return im
 
 
