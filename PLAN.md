@@ -212,6 +212,39 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played.
 
+### Across the maps: seen early, explained later
+
+Things in an early map that the player sees and does not understand, answered in part III, as MAP03's YELLOW is by
+MAP25. Vadim, 2026-12-04: "I think we need more references like yellow door in map03 that explained later", and to
+Claude's (Fable's) nine ideas and its choice among them: "Yes, let's go as proposed". The facts each stands on, the
+designs as far as they go and what was not taken are in "Seen early, explained later", "The second list
+(2026-12-04)". Nothing is built. Each is a task of its own, and none changes an early map's play: no sector of play,
+frame, door, key or monster moves, and the proofs stay as they are.
+
+- **A: every stopped clock at 11:45, and the two clocks that read nine mended.** The institute's clock (picture NB,
+  in eight maps) and the clock on the time door's face are painted at nine o'clock, the hands swapped, though both
+  are meant as "a quarter to"; so the clue of MAP11's lobby is not in the game. Plan: mend both; then a stopped
+  clock at 11:45 in the hotel, the station, the store, the exchange, the observatory's clock room and the baths;
+  the answer is MAP25's end, with the block's lights dipping as the machine starts (MAP33's INSTITUTE feeder is why
+  the town's clocks stopped too). Pictures, and one small script in MAP25.
+- **B: the bones of MAP22's three key-keepers**: old remains of a baron in MAP02's lobby, of a baron in MAP03's
+  orchestra pit, of a mancubus in MAP06's great hall (and in MAP10's copies of those places). The answer is built:
+  in MAP22 every player kills those three there, THEN, for keys 1, 2 and 4. Props only, nothing solid.
+- **B: the night room is the time room of MAP30's end.** Nothing to build before MAP30: it is a decision for
+  MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
+- **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
+  one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
+  room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.
+- **B: a Stray door is a door whose room was never built.** A rule for MAP27 or MAP28 (where time comes back),
+  its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
+  (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
+- **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
+  ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
+- **C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
+  on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
+  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
+  of that list is answered, replaced or held: see "The second list".
+
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
 One item at a time, each a task of its own, struck above when it is merged.
@@ -239,6 +272,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
    (under MAP31 above).
+7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
+   clocks and the key-keepers' bones first (pictures and props; their answers are built); PINK's store with
+   MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
+   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
 
 ## Pitch
 
@@ -18209,6 +18246,11 @@ same box with red door, as discussed before."
 **Open, added to the list**:
 14. What is in the time room: bare (Claude's first choice for the room
     between), or the machine of MAP21?
+    **Answered 2026-12-04** (Claude's idea 1 of "Seen early, explained
+    later", "The second list"; Vadim: "Yes, let's go as proposed"): neither.
+    The time room is the night room, the room every level ends in, and its
+    brass frame's dark mouth is the way into the cell. In "Owed", "Across
+    the maps". Nothing else of the end is settled by it.
 15. Does the time door stay open behind him in the cell of the beginning?
     MAP01's cell has one empty frame and no door in it, so it must be gone
     when he looks round: shut and gone as he steps out (a Stray door
@@ -24394,7 +24436,8 @@ parts I and II.
 **Owed in part III** (not designed, nothing built): a level at the theatre THEN, with the gods and the booth, where
 the player hangs YELLOW in the booth's frame and leaves it, and sees that it is MAP03's door. "On Loan" (a thing
 found now that the player owes to then; MAP25 is free) is the natural place. Until that level exists the door in
-MAP03 is a question with no answer in the game.
+MAP03 is a question with no answer in the game. (Built since: "MAP25, second version, part A: YELLOW's trip to the
+theatre (2026-11-30)" and "MAP25: the field trials room and the crew's job (2026-11-30)"; noted 2026-12-04.)
 
 **The story's line 5** ("the doors of the hotel, the theatre and the station were hung where MAP01 to MAP10 found
 them by the player, then") no longer holds as written: under the old door law a door left hanging then is rusted
@@ -25188,7 +25231,8 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
 
 **There already, waiting for an answer.**
 - MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
-  MAP25's end, where the player makes that minute.
+  MAP25's end, where the player makes that minute. (Not so, found 2026-12-04: the clock is painted at nine
+  o'clock. "The second list", below, and "Owed".)
 - MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. (Until
   2026-12-04 the painting hung nowhere in the game as played and showed a teal leaf indoors: "The first door's loop
   made readable", at the end, paints it as that door on the site and hangs it in MAP11, MAP21 and MAP24.)
@@ -25234,6 +25278,116 @@ answer them).
 - More old doors in part 1: MAP03's YELLOW works because it is the only one, and each needs a level THEN.
 - Anything that depends on what the player did in an earlier level (the barons sent to MAP04's kennel, found as
   bones): levels carry no state to each other, so it would be true for some players only.
+
+### The second list (2026-12-04; chosen by Vadim, in "Owed"; nothing built)
+
+**Vadim** (2026-12-04): "I think we need more references like yellow door in map03 that explained later. Let's
+think about other places/things we can make that way - something player see in earlier map and don't quite
+understand, which got explained later (in part III I guess, because only there we start time traveling). Please
+think about some other possible places (we can modify earlier maps for that - not an issue), then let's discuss the
+best ideas and add them to our "owed" plan." Claude (Fable) put nine ideas and a choice among them; **Vadim**:
+"Yes, let's go as proposed." What is owed is in "Owed", "Across the maps: seen early, explained later"; this is
+what each stands on.
+
+**How it was made.** Two readers went through the generators, the painters and the scripts of MAP01 to MAP20 and
+MAP31 to MAP33 for what is in the maps today (every sign, clock, prop and odd door), not through this file; the
+clocks' hands and MAP22's key-keepers were then read by the session in the code. Nothing was played or seen in a
+picture. The measure for an idea was MAP03's YELLOW: on every player's way, an oddity or decoration at first sight,
+answered by something the player does and not by a text, and no change to the early map's play.
+
+**What is wrong in the first list** (found by the readers; mended here in words, the building is in "Owed").
+- "MAP11's lobby: a clock at a quarter to" is not in the game. `gfx_institute.notices()` (picture NB: MAP11, 12, 14,
+  16, 18, 19, MAP21's lobby, MAP25 THEN) draws a hand 9 long at the 9 and a hand 12 long at the 12: nine o'clock.
+  `gfx_time.time_door()` (the time door of the secret maps) has "the long hand, at twelve" and "the short hand, at
+  nine": nine o'clock too. Both say "a quarter to" in their comments. Right are MAP21's notice
+  (`gfx_longrun.py`, the minute hand on the 9, the hour hand short of 12) and MAP22's stop clock
+  (`gfx_look22_1.py`). The other clocks: the carried clocked door's faces show ten past ten (`gfx_clockdoor.hands`,
+  a look Vadim chose: left alone), MAP07's regulators are set by a random seed (`gfx_observatory.clock`), MAP20's
+  changing room shows ten to eleven (`gfx_highwater.p_clock`; nothing in this file says it was meant), MAP25's wall
+  clocks take their time as an argument (`gfx_look25.clock_face`), MAP31's poster clock shows three (a film's
+  clock: left alone). The hotel, the station, the store and the exchange have no clock.
+- MAP03's YELLOW is answered: MAP25's second version, part A (2026-11-30) and the trials room. "Owed in part III"
+  in "MAP03: YELLOW in the booth is an old door" is done.
+- 2 (the museum's skeleton on a plinth, answered by MAP23) is replaced by the key-keepers' bones below; 9 (one
+  photograph back on the board) stays without a place, and "the two fitters" below was its other answer, not taken.
+
+**Taken** (the numbers are those of the session's message; the order is in "Owed", "The order", 7).
+
+1. **The night room is the room before the cell.** Seen: every level ends in the same room (ink walls and ceiling,
+   gold stars, the brass-inlaid floor, the gold runner, the brass frame; `ajarmap`'s `way_home`), in MAP09 and MAP10
+   glimpsed through a hole high in a wall, and nobody asks why it is the same room. Explained: the "time room" of
+   MAP30's end ("The end of MAP30", Vadim's second addition) is the night room. When RED comes off the cell's frame
+   the time door opens in that frame onto it; its one way on is its brass frame, with no door in it and dark, and
+   walking into that mouth, which ended thirty levels, puts the player in the cell of the beginning. So the way out
+   of every level was always the way into the first, and the cell with no way in has had one all along. Nothing
+   changes in any early map. It answers question 14 there (bare, or the machine: neither). How the brass frame's
+   mouth is shown dark, and whether the room is a level's own night room or one of no level, is MAP30's design.
+2. **The bones of MAP22's three key-keepers.** The answer is built: `tools/map_dayreturn.py` places key 1's baron in
+   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`), key 2's baron in the theatre's orchestra pit
+   (`bearer("then", 1104, 520 + TY, BARON, 2)`) and key 4's mancubus in the museum's great hall (`MANCUBUS_AT =
+   (-736, -280)`); keys 1 and 2 open the places where 3 and 4 are and 3 and 4 the way out, so whoever finishes MAP22
+   has killed all three there, forty years ago. Seen: their old remains in MAP02's lobby, MAP03's orchestra pit and
+   MAP06's great hall, and in MAP10's copies of the hotel, the theatre and the museum: big bones in a hotel, in the
+   second level of the game. To build: the old remains as then.zs lays them NOW for a monster killed THEN (not
+   kennel.zs's step: nothing solid, nothing to climb, so mapcheck and the solvers see no change), at the bearer's
+   place carried over into each early map's own coordinates (MAP22's places are MAP10's copies of them). Where each
+   dies differs by player; the pit holds its baron, the lobby and the hall are one room each, and that is near
+   enough. MAP22 NOW has no hotel (owed there), so the hotel's bones are seen in MAP02 and MAP10 alone. This is not
+   "what the player did in an earlier level" of "Held back": it is what every player does in a later one.
+3. **One minute everywhere: 11:45.** Seen: every stopped clock of the town and the institute at the same minute.
+   One is not noticed; after MAP25 it was the same minute everywhere (the first list's 1). To build: the minute is
+   11:45 as MAP21's notice draws it; NB and the time door mended; MAP07's regulators all at 11:45 (that room then
+   says it plainest); MAP20's changing room; a stopped clock where one belongs and none is: MAP02's reception,
+   MAP05's concourse (a terminus with no clock), MAP08's atrium, MAP09's call office, MAP10's shelter as MAP22's
+   stop NOW. A clock that goes THEN shows that day's time, not the minute. Why the town's clocks too: MAP33's
+   single line diagram has the feeders TOWN, WORKS and INSTITUTE, and the institute's meter "still hard against its
+   stop" (`gfx_power3.py`): the machine took the station's whole output. The answer: MAP25's end, where the player
+   runs the machine at a quarter to; to add there, the block's lights dip as it starts (one script), and MAP25
+   NOW's clocks at 11:45.
+4. **PINK's store is one room, and it is in the institute.** Seen: from MAP03 to MAP06 PINK opens onto the same
+   sealed room of guns, the identical box at (4000, 0)-(4448, 384) walled in small locked doors (AJSAFE); in MAP07
+   to MAP09 it is an armoury or strongroom behind bars, in MAP10 the museum's store and the room over the depot.
+   The player takes it for each level's secret. To build early (MAP03 to MAP06): one piece of the box's wall is a
+   steel shutter with no handle, one stencilled number over it, the same in all four. Explained, THEN: the room
+   itself at its size off MAP25's trials room (whose rack already holds a PINK leaf with a tag), or in a level of 27
+   to 29: the shutter up, walked into on foot from the institute's side, PINK's far side in its wall where the
+   early maps have it: the store the field trial was issued from. NOW: the shutter stuck, the shelves bare. Open:
+   what lies there THEN (the loans' law could make the player the one who stocks it; not decided), and whether
+   MAP07 to MAP10's stores are dressed as the same room.
+6. **A Stray door is a door whose room was never built.** Seen: MAP05's four Stray doors and MAP10's four, "A STRAY
+   door: it has forgotten where it belongs." (ajar.zs), in a lost property office; MAP17's route board names STRAY
+   among the colours. Nothing changes there. Explained by a rule for MAP27 or MAP28, where time comes back: a colour
+   door whose far side's room is un-built by a long cause (as MAP24's test room is, with no door in 141 BEFORE) is
+   a Stray door while that holds, with MAP05's own words; the room built again, it remembers. The player makes one
+   and knows what the station's were. It is a tool too: a door turned Stray on purpose goes somewhere once. For the
+   lab to settle before any level counts on it: where its "somewhere" is; what becomes of a door that is hanging
+   when its room goes; that a door used as a Stray is not lost for good (the levels of 21 on prove "nothing can be
+   lost"); what the solver makes of it.
+8. **MAP07's bridge.** Seen, there already: a frame in "the stump of the bridge tower" across the ravine, the bridge
+   gone, and the bench on the road "for those who wait" (`tools/map_hinges7.py`). Explained in the depot's level
+   (the town THEN, 28 or 29): the bridge stands on that level's way and the player brings it down behind him,
+   Denial at a bridge's size. How it comes down is that level's design; MAP07 then gets the wreck in the ravine, or
+   nothing.
+
+**Not taken.**
+- 5, **the two fitters**: the two photographs gone from MAP11's board of honour are the crew whose coats, flask and
+  toolbox stand in MAP25's booth THEN; a staff board in the lodge THEN with all eight faces, two tagged with the
+  masks; two rotted coats in MAP03's booth. Its hole: nothing says who took the photographs down afterwards.
+- 7, **the blank door**: MAP08's showroom has four unpainted doors ("a door nobody has painted yet. No colour: it
+  is not one of yours.", `gfx_store.py`); the player is given one and it takes the first frame it hangs in as its
+  far side for good: the player makes a door. A new door type and a lab. Kept as the other candidate for the place
+  6 has, not owed; the first list's 4 (the showroom's notice) goes with it.
+- 9, **the thief and the lodger are what forty years made of Doom's own** (they are drawn as an arch-vile's and a
+  revenant's shadow with brass eyes; MAP18's porter's hut and MAP19's lodge have no porter): a monster shut THEN
+  in an empty frame is a lodger NOW. Claude would rather not explain the game's own creatures.
+
+**Loose ends the readers found, looked at and not made into ideas**: the gilt paintings of doors in MAP01 to MAP03,
+hung in the order the doors are needed (a comment in MAP25's theatre calls them "the Institute's later doing");
+the lit windows across the way in MAP08 and MAP09 and the caretaker's light left on; MAP02's stairs gone and its
+front doors boarded from outside; the three boards on every locked door of MAP10's copies, with the nailer out of
+the game; MAP14's portrait taken down and its THROAT chart ringed in red; MAP13's print of "a door, standing open,
+and nothing behind it"; MAP11's machine "NO 7"; MAP19's four stone piers in the east yard with GREEN hanging in
+one; MAP20's high-water years; MAP31's "We couldn't save you, sorry."
 
 ## The Doom piece lab: what it has to show (2026-11-28, Claude on Fable; to be built)
 
