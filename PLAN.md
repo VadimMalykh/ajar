@@ -48,9 +48,11 @@ own; no board was promised.
   no building unless a view shows a fault). MAP26: whether The Citadel has skull-locked doors on the way from
   the alcove to its courtyard, so that the castle is walked only after the night room (no test walks it on foot:
   a scripted walk with no skulls). MAP17: whether frame 104 is seen before it is reached (it stands in the same
-  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP24: whether the
-  brass pier of 146 BEFORE is seen on the first visit to yard A. MAP34: whether the lamps of rooms 2 and 3 are
-  lit in the past (their ceilings there use the flat of the dead lamps).
+  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP34: whether the
+  lamps of rooms 2 and 3 are lit in the past (their ceilings there use the flat of the dead lamps). (The fourth,
+  MAP24's "whether the brass pier of 146 BEFORE is seen on the first visit to yard A", is settled otherwise,
+  2026-12-04: since the first door is found NOW, pier 146 is a plain pier on the first visit and brass only while
+  a door hangs in pier A; it stands outside the railed plot in plain sight, view 10 of `MAP=MAP24 MODE=3`.)
 
 ### MAP17 "Made to Order"
 
@@ -140,7 +142,11 @@ own; no board was promised.
 
 ### MAP24 "Left Hanging"
 
-- Nothing owed.
+- Not played by hand since the first door is found NOW (2026-12-04: GREEN NOW in 101 at the start, the two
+  histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
+  and left BEFORE (built 2026-12-04)").
+- The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
+  first history) not built.
 
 ### MAP25 "Open Door Policy"
 
@@ -16881,7 +16887,11 @@ Nobody tells it. Each line is something the player does or walks through.
    seen after the end: the departments were the research, the town was the
    field trial. (2026-11-27: it learnt of doors at all from one found
    hanging on its own building site, which the player left there: MAP24,
-   "the ten-year door's story and the third loop".)
+   "the ten-year door's story and the third loop". 2026-12-04: the
+   institute studied time before doors, its clock department the old core
+   that built the ten-year door; it learnt of doors from the one found on
+   its site, which the player took NOW from the wing's room A and left
+   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
 2. **The clock department made a door keep its when**: the door to before.
    It is the player's tool in this part, and it is safe.
 3. **The big machine was built for the other direction: a door to after.**
@@ -23654,6 +23664,8 @@ built way out with BLUE, the press, the two laws); the two laws in MAP21 and MAP
 
 ## MAP24 "Left Hanging": the first version, as decided (2026-11-28, Claude on Fable; after the two labs)
 
+(2026-12-04: the start below, GREEN hung BEFORE in 141 and the test room's mouth following 141, is gone: GREEN hangs NOW in 101 at the start, room A's mouth is always open and cause 11 stands for the history. "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
+
 **One idea**: what is hung at an earlier time has hung there ever since. One colour door, left hanging three
 times, each time for another reason: to be a way in (reach), to let water through (a flow), to have been found
 (a cause). The door at the start is the one left at the end.
@@ -23757,6 +23769,8 @@ version); the site's own look (plain dressing first, a look board after Vadim ha
 the solver can be made to bear it.
 
 ## MAP24 "Left Hanging": the first playable version (built 2026-11-28)
+
+(2026-12-04: GREEN no longer starts in 141, the mouth no longer follows 141, the brass door has no keys (they are on the plot's gate BEFORE): "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
 Built by a worker on Opus from the section above, then a second pass on the session's notes (the same day). Files:
 `tools/map_lefthanging.py` (MAP24, registered after BEFORE), `tools/puzzle24.py`, `tools/gfx_lefthanging.py` (the
@@ -24584,6 +24598,8 @@ hand**: nobody has played MAP05's shed with the demon or MAP16 without the naile
 
 ## MAP24: the way out built: BLUE hung fifty years ago: as decided (2026-11-28, Claude on Fable)
 
+(2026-12-04: the brass door's keys 1 and 2 moved to the plot's gate BEFORE; the brass door is there in the second history only, behind a plug: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
+
 Vadim (2026-11-28), at the first version's ready-made night room: no level after the first four may have a
 ready-made way out; the player always builds it. MAP24's is built by the level's own law: **the way out is a door
 the player left hanging fifty years ago.**
@@ -24631,6 +24647,8 @@ and 106, the mouths end the level; BLUE taken down again BEFORE: the room is shu
 cistern runs out into the night room's grate.
 
 ## MAP24: the way out built: BLUE hung fifty years ago (built 2026-11-28)
+
+(2026-12-04: the brass door now has no lock and stands 16 further north behind a plug; its keys are the plot's gate's: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
 Built by a worker on Opus from the section before this one, branch `map24-way-home`. No ready-made way out is left
 in the level: `way_out` is not called.
@@ -37143,6 +37161,198 @@ line to paste. A copy of its folder and the eight contact sheets: `~/data-rescue
 yet: `MIX` is 0 for every group, so the game's build is the level as it was. When Vadim has picked: `MIX` in
 `tools/look17.py`, the diff of the unset build against the `AJAR_LOOK17/18=<n>` builds that were tested, and the two
 lines of "Owed" (MAP17, MAP18: a look of its own) struck.
+
+## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
+
+**Vadim** (2026-12-04, from play). On taking GREEN from its pier BEFORE: "it's saying "Nobody found door here". But
+when I return to then I still have frames, so they know and study doors. I thought the story was that before they
+found this door in the past then didn't study doors, right?" Told that the level changes only the test room and the
+painting, and offered three ways: "So logically it should be 3 [the whole wing as an institute that never met a
+door], so before they found door it maybe was institute, but it was studying something else, not doors." And on the
+loop: "the way it's done now - it's not exactly loop actually. Because I found the door hanging in the past, and I
+just left it in the same place in the end of the level. Nothing here is suggesting that I was original cause, how
+the door got there, right? It was there already, I just moved it and then returned to its place. [...] For example
+I somehow found the door NOW, and in the end left it in the past, and all that study appeared? But again, if
+institute wasn't studying doors at all, how do I get to the past in the first place?" To the staging below: "Yes,
+all good, except flickering door. I don't like it (also don't like it in map34 actually)", and to a plain door:
+"Yes, plain door is ok, and no letter needed I guess, just normal door, same as in any other map."
+
+**Two histories.** In the first, the wing's joiners made a green door and hung it in the doorway of a room off the
+lobby; the institute studied time, not doors. The player takes that door NOW, carries it to the wing's site and
+hangs it in the bare pier of its own doorway. In the second, the fitters find a door hanging in a pier nobody has
+fitted a door to, and it opens on a cellar: the institute studies doors from that morning on. The game's levels
+before this one are the second history. The level starts in the first (the bend: this wing is where it has not
+happened yet; nothing marks it, Vadim took it so).
+
+**How the player gets to the past in the first history.**
+- NOW to THEN: the forty-year door, which nobody made (MAP21's end, the depot's loop). It leans in the lobby in
+  both histories.
+- THEN to BEFORE: the ten-year door, the clock department's. **The institute studied time before doors**: the clock
+  department is its old core and built the ten-year door in either history; the found door taught the institute
+  space (doors that join places, doors that can be moved). The wing is an endurance wing in both: clocks left
+  running in the first, doors left hanging in the second. Line 1 of "The story, as it is played" reads so from now.
+  ("The ten-year door is a copy of the found time door", this morning's open question, is dropped.)
+
+**The door.** GREEN, a plain door as in any level: no flicker, no old look, no letter, and nothing is said when it
+is taken. At the start it hangs NOW in frame 101, room A's doorway. Nothing hangs in 121 or 141.
+
+**The cause** (the old cause 11: a colour door hangs BEFORE in 141; BLUE counts as GREEN does) now stands for the
+history, 0 the first and 1 the second, THEN and NOW at once and both ways, as before.
+
+| | The first history (cause 0; from the start) | The second (cause 1) |
+|---|---|---|
+| Room A (the test room's box) | an ordinary room, its mouth onto the lobby open at all times | the test room: the notice, the plate, the instruments |
+| The brass door in its north wall, the night room | not there: the wall is whole | there, and it opens without a key |
+| Frame A | 101 holds the door at the start; then empty | GREEN's old selves in 121 and 101, rusted |
+| The lobby's west wall | bare | the painting THE FIRST DOOR |
+| Letters over the frames THEN and NOW, the record beside A, the plan's letters | none | as built |
+| Bay C: the rig's record and second notice | the clock department's: a ten-year run | as built |
+| BEFORE: pier A | bare, its letter only | the fitters' tag, the instruments |
+| BEFORE: pier 146 in yard A | a plain pier and frame | the brass pier, inlaid BLUE |
+
+**The plot's gate (new).** BEFORE, the plot of room A (its box, 128..512 by 528..912) is railed off with the dig's
+railings; its gate stands where the room's mouth will be (256..384 at y 512..528) and wants keys 1 and 2, from
+either side. Pier A stands inside, seen through the rails from the first visit. The two locks move here from the
+brass door. Why: with pier A open the player hangs the door there on the first visit to yard A (four door actions
+in), sees the study appear, and must take the door down again for the level's errands: borrow and return once more.
+With the gate the door goes into pier A when both keys are won, which is when every errand is done, and the study
+appears once, at the end.
+
+**The way through** (13 door actions; the solver found the shorter order while it was built, 2026-12-04: the
+ten-year door goes from 122 to 123 with empty hands before GREEN is taken from 101, so GREEN is not swapped into
+122 and fetched again; see "Changed in the building" in "MAP24: the first door is found NOW and left BEFORE (built
+2026-12-04)" below. As decided it read 14, the second to the fourth as GREEN swapped into 122 for the ten-year
+door, the ten-year door into 123, GREEN fetched).
+1. NOW: the lobby, room A open, the green door in its doorway (through it the sump). Take the clocked door (1),
+   hang it in 105 (2). THEN: the wing at work on clocks; the ten-year door on its rig in bay C: taken from 122 (3)
+   and hung in 123 (4); through it yard B, the hoist up.
+2. No colour door but the one NOW: take GREEN from 101 (5).
+3. Yard B: GREEN in 144 (6); NOW through the sump and old GREEN in 104 to key 1; GREEN taken (7); the gallery and
+   the valve THEN; GREEN swapped in at 123 for the ten-year door (8); old GREEN NOW in the cistern, the sump fills,
+   key 2; the ten-year door back in 122 (9); GREEN taken from 123 (10).
+4. Yard A: the gate with both keys; GREEN hung in 141 (11). "A door was found here. / You left it hanging." The
+   tag is on the pier, the instruments stand round it, the pier beside it is brass. THEN and NOW are the second
+   history. NOW in room A, at the first sight of it: "Fifty years on it hangs / where you found it."
+5. The brass door, BLUE (12), back to yard A, BLUE hung in 146 (13), the night room NOW: out.
+Taken down again from 141: "Nobody found a door here. / The institute never studied doors." Hung again: "It was
+found after all. / You left it hanging."
+
+**Frames 101 and 121** are plain frames now, open to any door by hand (they were walled up with the room). (As built, 2026-12-04: 121 and 141 refuse the ten-year door, which joined room A THEN to the plot BEFORE past the gate; see "Changed in the building" below.) The
+old-door law holds as it is: nothing goes into 121 or 141 while a door hangs at a later time in 101 or 121.
+
+**To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; the lines as before; and new: the night room is
+never reached without a colour door in 141; the plot is never entered by its gate without both keys; the door is
+never in 141 with the player outside the plot unless both keys are held.
+
+**The dressing.** The pictures and things that speak of doors are in the second history only; each has a twin for
+the first (the bare wall, or the same board in the clock department's words). No new walls and no look board: the
+looks chosen on 2026-11-28 stay, and this is a first take in words. One new thing if it comes cheap: a regulator
+clock, three of them in room A in the first history (going THEN, stopped NOW).
+
+**Not changed**: the rooms, the frames' places, the far sides, the hoist, the valve, the belt, the string line, the
+lodger, the secrets, the fights (the last one still comes when the door is hung in 141), MAP11's and MAP21's
+paintings.
+
+## MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)
+
+Built from "MAP24: the first door is found NOW and left BEFORE: as decided" (Claude on Fable) by Claude on Opus in
+the worktree `map24-found-now`.
+
+**Files.** `tools/puzzle24.py` (GREEN in 101, the plot and its gate, frame A's rule, the new lines to prove, `all`
+failing on the puzzle's own stuck states and lost things); `src/zscript/then.zs`, `ajar.zs`, `tools/ajarthen.py`
+(a frame's args[4] 9, NO_TENYEAR: "The ten-year door does not fit this frame."); `tools/map_lefthanging.py`
+(the start, the plug, the plot, the gate, the histories' fields, the header); `tools/gfx_lefthanging.py` (the first
+history's notice and bay C card, the gate shut and open, its posts); `tools/udmf.py` (a line property `sideuser`:
+UDMF user fields on both its sides; no other map passes it, and the plain build's other 58 maps are main's byte for
+byte); `tools/look24.py`, `gfx_look24.py`, `gfx_look24_4.py` (the twins), `tools/look24_compare.py` (the history
+fields and the decor's third argument); `src/zscript/map24.zs` (ShowHistory, the lines, the gate, the checks);
+`tools/smoke_MAP24_1.cfg`, `_2`, `_3`.
+
+**What is built.**
+- GREEN hangs NOW in 101 at the start, a plain door; nothing in 121 or 141, no old door. Room A's mouth is open at
+  all times. Cause 11 still follows 141 (a colour door hung there BEFORE, BLUE too) and is the history: 0 the first
+  (from the start), 1 the second.
+- The brass door is 16 further north (its mouth at y 928, the passage 944..992) and has no lock. Before it, in the
+  wall's 16 (432..496, 912..928), a plug sector tagged 2401 that follows cause 11 (ceiling 0 in the first history:
+  the room's wall whole, its own wall texture over it; 112 in the second) and waits for anything standing in it.
+- BEFORE: room A's plot (128..512, 528..912) railed off with the dig's railings, pier A inside (its mouth on the north
+  rail). Its gate is the line y 528, x 256..384 (id 2491), blocking, usable from both sides, with Line_SetBlocking
+  and `locknumber` 45 (keys 1 and 2): used with both keys it stops blocking and map24.zs shows it open (AJLHGO). The
+  gate box 256..384 by 512..528 is yard, its posts the two short lines. Pier 142, pier 146 and the trial pit stand
+  outside.
+- Frames 121 and 141 refuse the ten-year door (101, 121 take GREEN, BLUE and the clocked door; 141 GREEN and BLUE).
+  The clocked door in 101 puts its other leaf in 121 as before.
+- The lines, each said once (AjarLeftHanging): the history first turned to the second, "A door was found here. / You
+  left it hanging."; then the first time the player stands in room A NOW in the second history, "Fifty years on it
+  hangs / where you found it."; back to the first, "Nobody found a door here. / The institute never studied
+  doors."; to the second again, "It was found after all. / You left it hanging." Nothing at the start, nothing when
+  GREEN is taken from 101. The old lines ("The test room was never built.") are gone.
+- The dressing, by a general rule: a side's part with UDMF fields `user_h1top|mid|bot` and `user_h2...` shows the
+  first history's texture in the first and the second's in the second; sectors `user_h1floor`, `user_h2floor`,
+  `user_h1ceil`, `user_h2ceil`; decor things args[2] 1 (second history only) or 2 (first only). map24.zs finds them
+  at the first tic (only parts that show one of the two then) and sets them every tic they are wrong, by the cause
+  as it wants to be (Want()): at once both ways, from the first tic and after a load. The painting keeps its own
+  rule. In the mix: 46 parts (sides, sectors, decor).
+- Twins of the first history (look24.py, `Look.twin`, names with Q for P): the notice over frame A THEN and NOW, the
+  plate THE FIRST DOOR, record A and the letters over the frames THEN and NOW: the bare wall; the lobby plan THEN and
+  NOW: the same plan without the frames' letters; record C THEN and NOW: CLOCK C / DAYS RUNNING / 3 652; the rig's
+  second notice THEN: CLOCKS ON TEST ARE TO BE KEPT WOUND. / A STOPPED CLOCK IS A LOST RUN. (the plain level's card
+  AJLHC1 too); pier A BEFORE: the letter alone at the tag's letter's height; the brass pier 146 (SH) BEFORE: the plain
+  pier (SP), and its trim and flats plain (AJTRIM, AJTRIMF) in the generator. The watchers at pier A BEFORE and in
+  room A THEN and NOW are the second history's; bay C's stays in both. Charts, the name, the signs, the pump, valve
+  and hoist plates and the BEFORE plans are unchanged.
+- MODE=5 (the look board's tour) hangs GREEN in 141 at tic 2: the board is the second history, as it was.
+
+**Changed in the building.**
+- *The ten-year door refused by frame A THEN and BEFORE.* As decided, the puzzle was solvable (13 door actions,
+  248060 states, 0 stuck, nothing lost) but two of its new lines failed: "the plot never entered without both keys:
+  DOES NOT HOLD" and "a colour door in 141 with the player outside the plot only with both keys: DOES NOT HOLD": the
+  ten-year door hung THEN in 121 has its other leaf BEFORE in 141, and through it room A THEN joins the plot past
+  the gate. The first fallback (colour doors only in frame A) held both lines but left 56 stuck states (133604
+  states). Chosen by the session on Fable: only the ten-year door is kept out of 121 and 141: 13 door actions, 176420
+  states, 0 stuck, nothing lost, every line holds.
+- *13 door actions, not 14.* The solver's order takes the ten-year door from 122 to 123 with empty hands before GREEN
+  is taken from 101, so GREEN is never swapped into 122 and fetched again. The way in the "as decided" section is
+  corrected (dated). MODE=1 follows the solver's door actions in its order; the two causes the solver sets at no cost
+  (the belt run THEN, the line at B) are left out: neither is on the way (the puzzle solves in 13 without either).
+- *The gate is a locked line, not a door sector.* A door sector under the sky shows nothing while shut (the sky hides
+  the uppers and the middle textures are cut to the opening); a blocking rail line with the gate's picture is seen
+  like the rails, and Line_SetBlocking with `locknumber` gives the lock from both sides. Once open it stays open (the
+  keys are never lost).
+- *The brass door moved 16 north* to leave room for the plug in the wall's 16.
+- *`puzzle24.py all`* now fails on the puzzle's own stuck states and lost things too, and solves the puzzle once
+  (382 s with two solves, 301 s with one; main's 183 s; the puzzle alone 41 s, main's 24 s).
+
+**Solver** (`python3 tools/puzzle24.py all`): `== PUZZLE24 (MAP24 as decided): solvable in 13 door actions, 176420
+states, 0 stuck`, nothing lost; "the plot never entered without both keys: holds"; "a colour door in 141 with the
+player outside the plot only with both keys: holds"; "with no colour door ever in 141: the night room never reached:
+NO SOLUTION, 53740 states, 0 stuck"; `To prove: all hold`. The build: `MAP24: solvable in 13 door actions, 176420
+states, 0 stuck`.
+
+**Checks** (one full build of the committed tree, `AJAR_OUT=build/m24.pk3`, 1738 s; every run `failed=0`, no
+`=0`, no script error):
+- MAP24 MODE=1: `leftHangingDone=1 checks=66 failed=0`, `levelExited=1` (the solver's 13 door actions; the gate with
+  both keys; the lines; out by old BLUE in 106);
+- MODE=2: `leftHangingDone=1 checks=111 failed=0` (was 87): the first history from the first tic (46 parts shown
+  as the first), the ten-year door refused at 121 and at 141, the clocked door in 101 with its leaf in 121, both
+  swaps at once with their lines, each line once, the plug waiting for the player standing in it, BLUE in 141 the
+  second history, the brass door without a key, the gate locked from both sides with no key and with key 1 alone,
+  opened from inside with both;
+- MODE=3: `leftHangingViews=67` (was 54; the first history's 12 first, the second's after);
+- MODE=5: `tour over: 83 views`; MODE=6: `checks=90 failed=0`; MODE=7: `checks=0 failed=0`; MODE=40: `mapTimesDone=1
+  checks=14 failed=0`;
+- MAP11 MODE=1: `levelExited=1`, its 20 checks 1; MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`, `levelExited=1`;
+- mapcheck, thingcheck, itemcheck of map_lefthanging: 0 problems each (the plain level's mapcheck too);
+- the plain level (`AJAR_LOOK24=0`) builds; `look24_compare.py` plain against the mix: `all the same` (42 picture
+  parts on 42 sides THEN and NOW, 26 decor); against main's package: 58 of 60 maps byte for byte, BELT (main's own
+  change since the worktree was cut) and MAP24 differ.
+
+**Not done.**
+- The regulator clocks (three in room A in the first history): not built.
+- No look board for the first history: its dressing is a first take in words. Seen in MODE=3's shots: the twins
+  show as planned; the first view of the start NOW is dark; bay C's two cards and record C are seen only askew from
+  the bay (the views' places, not the pictures).
+- Not played by hand.
 
 ## The outline check's mends (built 2026-12-04)
 

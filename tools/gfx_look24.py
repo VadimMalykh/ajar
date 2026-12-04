@@ -140,6 +140,9 @@ RECORD = {                       # the count kept beside a frame: THEN ten years
     "A": ("FRAME A", "DAYS ON TEST", "3 652"),
     "C": ("FRAME C", "DAYS ON TEST", "3 652"),
 }
+RECORD_FIRST = {                 # the first history's (2026-12-04): bay C's rig keeps a clock's ten-year run
+    "C": ("CLOCK C", "DAYS RUNNING", "3 652"),
+}
 FIFTY_YEARS = "18 262"           # the days NOW, if the count still runs
 PLAN_TITLE = {BEFORE: ("SITE OF THE", "ENDURANCE WING", "THE INSTITUTE"), THEN: ("ENDURANCE WING",),
               NOW: ("ENDURANCE WING",)}
@@ -309,6 +312,8 @@ def picture(look, spec, base_look):
         return Wall(wd, H, z0)
     w = base(spec["w"], spec["H"], spec["z0"])
     w.canvas = lambda ztop, H=256, clean=False: base(spec["w"], H, ztop, clean).im
+    if spec.get("bare"):                    # a twin of the first history (look24.Look.twin): the wall alone
+        return w
     if spec["pic"] in SHARED or spec.get("tag"):
         import gfx_firstdoor
     if spec["pic"] in SHARED:
