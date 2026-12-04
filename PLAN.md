@@ -36503,3 +36503,71 @@ TEAL, VIOLET and the stamps' RED, GREEN, BLUE; MAP18: TEAL, ORANGE, BLUE, RED, G
   are untouched, as decided.
 - MAP17 view 4 stands in the cell's secret; the red "A secret is revealed!" shows in both looks.
 - Looks 2 and 3 not built: the page shows "not built yet" for them.
+
+### Look 3, "Sorting Office", as built (2026-12-04, a worker on Opus; `tools/gfx_look17_3.py`, commit 19fe4f6)
+
+The Post Box taken at its word: the Institute's mail and parcels office. No wall, floor or ceiling in a door's
+colour; the pine kept honey to brown by low saturation; every clock face at a quarter to twelve.
+
+**All through.** Offices and ways ("distemper"): cream above a pine picture rail, buff distemper, a moulded cap at
+96, honey matchboard to a brown skirting. Floors: brown lino in offices and ways, scrubbed pine boards in the work
+rooms, York stone flags at the entrances and in the press hall. Ceilings: cream plaster with an enamel pendant shade
+in each 64 bay, plain plaster in small rooms, pine-boarded ceilings with a glazed skylight strip in the big halls.
+Plates over ways and door names: a signwritten dark varnished board with gilt letters; pictogram plates cream, brown
+ink, a brass rim. Furniture: DS a pine pedestal desk with a kneehole; US a panelled counter front with a brass-edged
+top; B4/B6 a sorting bench with sacks on its shelf; B9 a sorting frame on its stand; TS a scrubbed table; SK ledger
+shelves; TK a repair bench with a vice; PS a stone loading stage with a pine rubbing strip; PI/MC a plastered pier on
+a panelled base; SR and steps a pine riser with a brass nosing. Tops: a leather desk top, varnished pine, scrubbed
+deal.
+
+**MAP17.** `hall` the receiving office: distemper with a run of pigeonhole sorting frames on the dado's cap,
+scrubbed boards, a skylight ceiling; WS is a PARCEL CHUTE / STAND CLEAR enamel plate. `store` a sack store: a hook
+rail with canvas MAIL sacks over the dado, boards, a boarded ceiling. `press` the baling room: pine boarded to the
+picture rail with a chair rail, flags, skylight. `kiln` the sealing oven: cream glazed brick over a black enamelled
+iron dado with a brass rail, buff quarry tiles, plain plaster, stone step faces; GA is a brass OVEN thermometer and
+a bell pull. `label` distemper, boards, plaster. `wing` the parcels counter: a panelled counter front as its dado
+under a brass-edged top, brown lino, skylight; the B6 racks are brown-paper parcels. `closet` a strongroom:
+cream-painted riveted steel over a brown dado, lino, plain plaster. `way` distemper, lino, plaster. Pictures (7):
+on the hall's south wall canvas MAIL sacks on brass hooks (192..320, 0) and an enamel RECEIVING OFFICE (448..512,
+0); the press hall's south wall a NOTICES board; the kiln's south wall a rack of brass seals and sticks of wax,
+SEALS; labelling's north wall a rack of RUBBER STAMPS; the wing's south wall TIMES OF COLLECTION (8.30 AM, 11.00
+AM, 2.15 PM, 5.30 PM, 7.00 PM: invented); beside the bay (1728, -64..0) a brass parcel scale on a shelf.
+
+**MAP18.** `yard`, `court`: buff render scored as ashlar, a stone coping with rain streaks, a stone plinth, flags;
+the court's paths small square flags, its beds a stone kerb and earth. `tower`: render with stone bands and
+round-headed belfry louvres; over each doorway a round dial at 11:45, where look 1 has its dial. `hut`,
+`hutarchive`: matchboard to 128 under distemper, boards; the hut's archive SK full-height pigeonholes. `regulator`
+the time office: pine panelled floor to cornice (the levers drawn on it), lino, plaster. `delay` the sorting floor:
+as MAP17's hall (sorting frames over the dado), scrubbed boards, the lanes (`rug`) brown lino strips with brass
+edges, the lights (`lite`) skylight glazing, a pine-boarded ceiling. `stairhall`, `foot`, `flight`, `head`: a
+panelled dado, a dark pine handrail on brass brackets, distemper; boards on the hall floor and honey stair boards
+on foot, flight and head; pine risers with brass nosings. `rotunda` the public hall: panelling over a ring of
+writing desks as the dado, a honey strip floor, skylight. `porch`, `entrance`: a panelled dado under distemper,
+flags, plaster; PI plastered piers with a moulded cap and a panelled base. The other ways, `cloak` and the upper
+rooms: matchboard and distemper on lino, plaster ceilings (`drawing` pine plan chests, `archive` ledgers,
+`workshop` boards and a skylight, its TK a repair bench, `car` panelled, boards). `canteen`, `kitchen` the
+refreshment room: tongue and groove under a plate shelf with plates stood on it, cream above, brown and cream lino
+squares (32); the canteen's DS a panelled servery, the kitchen's TK a black enamelled range with a brass rail;
+`steps` limewash, flags, joists. Basement (the dead-letter store): limewashed brick with a pier in each 64 bay,
+flags, limewashed joists and boards; cellar TK parcels in brown paper (192), stores SK racks of parcels and sacks
+(192); the boiler room soot over the limewash, a black iron boiler with a brass water gauge and plates (224), a
+caged lamp in the joists (KQ). MAP11's pictures: NB a round clock over SORTING OFFICE; SD panelled glazed pine
+double doors in a stone surround; CT capes and caps on brass hooks; MN TEA 1D / COCOA 1D / BUNS 1D / SOUP 2D and a
+nickel urn; CI a sorting frame. Pictures (9), on the walls look 1 found plain: the yard's south wall a black iron
+letter box in a stone surround, LETTERS, 7.00 PM; the entrance's south wall TIMES OF COLLECTION; the time office's
+north wall the master clock in a long case, 11:45, its pendulum still; the sorting floor's south wall MAIL sacks;
+the north corridor NOTICES; the drawing office a shelf of ledgers; the workshop a rack of rubber stamps; the
+refreshment room a clock at 11:45 over REFRESHMENTS; the boiler room DEAD LETTERS / NO ADMITTANCE.
+
+**Bends.** The kiln's "black enamelled iron range" is a dado with a brass rail (the kiln itself no look touches).
+The ways' plaster ceilings carry a pendant in every 64 bay (a flat is 64 square): a grid of small shades in a
+corridor. **Known and left.** The rotunda's lit patch and the kiln's glow tint the floors warm (the sectors' light
+colour, as in looks 0 and 1). Under the stair's flight the lower wall shows the stair hall's cream top band (MAP18
+view 11).
+
+**Checks of look 3** (quick builds, against `build/unset.pk3` rebuilt after main was merged in): `look17_compare.py
+look`: `110 new textures of the looks; differ: ['animdefs.txt', 'maps/MAP17.wad', 'maps/MAP18.wad']; else:
+nothing`, things 155 and 519 the same, sectors 138 and 876 the same, `OK`; the classic package identical. mapcheck,
+thingcheck, itemcheck of both maps identical to look 0's. Smoke: MAP17 MODE=1 62 checks before the exit, 0 failed,
+`levelExited=1`; MODE=3 39; MAP18 MODE=1 and 2 12 each, `levelExited=1`; the sorted lines identical to look 0's
+(a MODE=1 run left to its timeout goes on into the next map and prints that map's first checks: 65 lines then).
