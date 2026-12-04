@@ -198,14 +198,21 @@ def apply(m, mapname, *, institute_look, notes=None, plates=None, areas=None):
                 if not n:
                     continue
                 h = H[p]
-                if "sideback" not in ld:
-                    a, b = verts[ld["v1"]], verts[ld["v2"]]
-                    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                    for lp, box, of in line_places:
-                        if p == of and _inside(mid, box) and lk[group_of[lp]] == n:
-                            p = lp
-                            break
+                a, b = verts[ld["v1"]], verts[ld["v2"]]
+                mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                over = None
+                for lp, box, of in line_places:
+                    if p == of and _inside(mid, box) and lk[group_of[lp]] == n:
+                        if "sideback" not in ld:
+                            p = lp                   # the tower's own walls
+                        elif mid[0] in (box[0], box[2]) or mid[1] in (box[1], box[3]):
+                            over = lp                # the mouths of its doorways (on its faces): what is over them
+                        break
                 mod = GL.look(n)
+                if over and sd.get("texturetop") == "AJARCH" and GL._spec(mod, over).get("over"):
+                    sd["texturetop"] = GL._name(n, "W", (GL._spec(mod, over)["over"], h))
+                    ld["dontpegtop"] = True
+                    continue
                 for part in ("top", "middle", "bottom"):
                     t = sd.get("texture" + part)
                     if not t:

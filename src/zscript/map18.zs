@@ -287,6 +287,7 @@ extend class AjarHandler
 		else if (mode == 8) TamOneSidedViews(mo, t);
 		else if (mode == 9) TamQuick(mo, t);
 		else if (mode == 10) TamSteady(mo, t);
+		else if (mode == 11) TamLook(mo, t);
 	}
 
 	// MODE=1: TEAL in the long lane, the rest as the generator's best track.
@@ -791,6 +792,55 @@ extend class AjarHandler
 		TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 		mo.pitch = views[i * 4 + 3];
 		if (t % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f)", i, views[i * 4], views[i * 4 + 1]);
+	}
+
+	// MODE=11: the look board's tour (tools/look17.py; tools/board17_shots.sh, tools/smoke_MAP18_11.cfg; run with
+	// -nomonsters): the same views in every look, each set at tic 20 + 70 n and shot 25 and 55 tics later. No door
+	// is hung (so none is looked through) and no lever pulled.
+	void TamLook(Actor mo, int t)
+	{
+		static const double views[] = {
+			// x, y, angle, pitch (negative: up)
+			4000, 416, 90, 0,       // 0 ways: the entrance hall, from the start
+			4450, 1200, 225, 0,     // 1 ways: the entrance hall from the north-east
+			3300, 980, 200, 0,      // 2 ways: the cloakroom
+			2860, 384, 180, 0,      // 3 yard: the yard from the porch
+			1900, 300, 150, 0,      // 4 yard: the yard and the porter's hut
+			1000, -420, 225, 0,     // 5 yard: inside the hut (its archive)
+			4000, 1420, 90, 0,      // 6 yard: the court and the clock tower
+			3700, 2144, 0, -12,     // 7 yard: the tower's west face, up to its clock
+			320, 1480, 180, 0,      // 8 halls: the regulator room's levers
+			2420, 1320, 150, 0,     // 9 halls: the delay hall from the south-east
+			2420, 1440, 180, 0,     // 10 halls: down the long lane
+			544, 2420, 90, -10,     // 11 halls: the stair from its foot
+			544, 3100, 270, 10,     // 12 halls: the stair from its head
+			5600, 2450, 315, 0,     // 13 halls: the rotunda, the pillar
+			2860, 2200, 180, 0,     // 14 ways: the north corridor
+			760, 3136, 0, 0,        // 15 ways: the spine
+			6640, 2016, 0, 0,       // 16 ways: the lift's car
+			1728, 2680, 90, 0,      // 17 rooms: the hall with no size
+			1000, 2720, 30, 0,      // 18 rooms: the drawing office
+			2100, 2720, 30, 0,      // 19 rooms: the workshop
+			1000, 3300, 90, 0,      // 20 rooms: an office
+			3100, 3300, 60, 0,      // 21 rooms: the archive
+			4200, 3300, 45, 0,      // 22 rooms: the timekeepers
+			5700, 3616, 0, 0,       // 23 rooms: the six-sided hall
+			5120, 400, 45, 0,       // 24 canteen: the canteen
+			6450, 700, 0, 0,        // 25 canteen: the kitchen
+			7120, 1400, 0, -10,     // 26 canteen: the kitchen's steps down
+			7100, 500, 0, 0,        // 27 basement: the stores
+			7480, 1300, 60, 0,      // 28 basement: the cellar
+			7250, 2250, 30, 0       // 29 basement: the boiler room
+		};
+		int n = views.Size() / 4;
+		for (int i = 0; i < n; i++)
+		{
+			if (t != 20 + 70 * i) continue;
+			TamPose(mo, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
+			mo.pitch = views[i * 4 + 3];
+			Console.Printf("AJARTEST view=%d at (%.0f,%.0f) angle %.0f", i, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
+		}
+		if (t == 20 + 70 * n + 30) Console.Printf("AJARTEST tamLookDone=1 views=%d", n);
 	}
 
 	// --- the one-sided doorways (map_clockdept.py: ONESIDE sites 1 to 3) -----------------------------

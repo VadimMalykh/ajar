@@ -522,6 +522,7 @@ extend class AjarHandler
 		else if (mode == 3) MtoRules(mo, t);
 		else if (mode == 4) MtoWalkOut(mo, t);
 		else if (mode == 5) MtoViews(mo, t);
+		else if (mode == 6) MtoLook(mo, t);
 	}
 
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),
@@ -1355,5 +1356,43 @@ extend class AjarHandler
 			AjarHopper h = Hopper();
 			Console.Printf("AJARTEST view=%d crate=%s", i, h.crate ? String.Format("(%.0f,%.0f) %s", h.crate.pos.x, h.crate.pos.y, h.crate.StampList()) : "-");
 		}
+	}
+
+	// MODE=6: the look board's tour (tools/look17.py; tools/board17_shots.sh, tools/smoke_MAP17_6.cfg; run with
+	// -nomonsters): the same views in every look, each set at tic 20 + 70 n and shot 25 and 55 tics later. No door
+	// is hung, so no view looks through one; the hopper's crates ride as they do.
+	void MtoLook(Actor mo, int t)
+	{
+		static const double views[] = {
+			// x, y, angle, pitch
+			60, 60, 40, 0,          // 0 the hall from its south-west corner: the hopper, the belt, the board
+			600, 470, 220, 0,       // 1 the hall from its north-east corner, back to its south wall
+			300, 190, 172, 0,       // 2 the hopper over the belt's head, the store's mouth under it
+			-36, 256, 180, 0,       // 3 the store behind the hopper
+			800, 470, 335, 0,       // 4 the press hall from the north-west: the cell, the press
+			1570, 40, 150, 0,       // 5 the press hall from the south-east, back to the cell
+			1120, 345, 205, 0,      // 6 the press, from beside the cell's glass
+			820, -420, 20, 0,       // 7 the kiln from the south-west: the tunnel
+			1570, -100, 205, 0,     // 8 the kiln from the north-east, back along the belt
+			1330, -170, 205, 0,     // 9 the kiln's east mouth, close
+			820, 600, 30, 0,        // 10 labelling from the south-west
+			1570, 930, 205, 0,      // 11 labelling from the north-east
+			960, 700, 15, 0,        // 12 labelling's gantry
+			1770, -420, 55, 0,      // 13 the wing from the south-west
+			2140, 930, 235, 0,      // 14 the wing from the north-east
+			1800, 200, 300, 5,      // 15 the bay: its belt, the scale, the shutter
+			2210, 64, 0, 0,         // 16 the way from the shutter to the night room
+			2210, -176, 40, 0       // 17 the closet behind the panel south of the shutter
+		};
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		int n = views.Size() / 4;
+		for (int i = 0; i < n; i++)
+		{
+			if (t != 20 + 70 * i) continue;
+			Pose(mo, views[i * 4], views[i * 4 + 1], 0, views[i * 4 + 2]);
+			mo.pitch = views[i * 4 + 3];
+			Console.Printf("AJARTEST view=%d at (%.0f,%.0f) angle %.0f", i, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
+		}
+		if (t == 20 + 70 * n + 30) Console.Printf("AJARTEST mtoLookDone=1 views=%d", n);
 	}
 }
