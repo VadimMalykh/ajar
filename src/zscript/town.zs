@@ -35,6 +35,13 @@ class AjarTownStand : AjarTownDecor         // a tall thing on a post, one at ea
 {
 	Default { Height 100; }
 	States { Spawn: AJJS A -1; Stop; }
+	// args[0] 4: MAP10's stop by the shelter (tools/map_hinges10.py), look 1's post forty years on, its clock stopped at
+	// a quarter to twelve (frame D, tools/gfx_square.py; PLAN.md, "Every stopped clock at 11:45")
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 4) frame = 3;
+	}
 }
 
 class AjarTownKit : AjarTownDecor           // the depot's: by the fitters' bench, and in its west half
