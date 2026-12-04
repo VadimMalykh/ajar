@@ -36194,3 +36194,91 @@ sky over itself as far up as the sky goes.
   stalls' ledge (20012, 2013, 2046 at y 272, floor 48), the same three as on main.
 - Against main's package (dfe7211): only `maps/MAP23.wad` and `zscript/map23.zs` differ, and the four shut door
   textures (`AJBSD`, `AJCSD`, `AJESD`, `AJFSD`) are gone; every other file is the same byte for byte.
+
+## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
+
+**Vadim** (2026-12-04, from play). On taking GREEN from its pier BEFORE: "it's saying "Nobody found door here". But
+when I return to then I still have frames, so they know and study doors. I thought the story was that before they
+found this door in the past then didn't study doors, right?" Told that the level changes only the test room and the
+painting, and offered three ways: "So logically it should be 3 [the whole wing as an institute that never met a
+door], so before they found door it maybe was institute, but it was studying something else, not doors." And on the
+loop: "the way it's done now - it's not exactly loop actually. Because I found the door hanging in the past, and I
+just left it in the same place in the end of the level. Nothing here is suggesting that I was original cause, how
+the door got there, right? It was there already, I just moved it and then returned to its place. [...] For example
+I somehow found the door NOW, and in the end left it in the past, and all that study appeared? But again, if
+institute wasn't studying doors at all, how do I get to the past in the first place?" To the staging below: "Yes,
+all good, except flickering door. I don't like it (also don't like it in map34 actually)", and to a plain door:
+"Yes, plain door is ok, and no letter needed I guess, just normal door, same as in any other map."
+
+**Two histories.** In the first, the wing's joiners made a green door and hung it in the doorway of a room off the
+lobby; the institute studied time, not doors. The player takes that door NOW, carries it to the wing's site and
+hangs it in the bare pier of its own doorway. In the second, the fitters find a door hanging in a pier nobody has
+fitted a door to, and it opens on a cellar: the institute studies doors from that morning on. The game's levels
+before this one are the second history. The level starts in the first (the bend: this wing is where it has not
+happened yet; nothing marks it, Vadim took it so).
+
+**How the player gets to the past in the first history.**
+- NOW to THEN: the forty-year door, which nobody made (MAP21's end, the depot's loop). It leans in the lobby in
+  both histories.
+- THEN to BEFORE: the ten-year door, the clock department's. **The institute studied time before doors**: the clock
+  department is its old core and built the ten-year door in either history; the found door taught the institute
+  space (doors that join places, doors that can be moved). The wing is an endurance wing in both: clocks left
+  running in the first, doors left hanging in the second. Line 1 of "The story, as it is played" reads so from now.
+  ("The ten-year door is a copy of the found time door", this morning's open question, is dropped.)
+
+**The door.** GREEN, a plain door as in any level: no flicker, no old look, no letter, and nothing is said when it
+is taken. At the start it hangs NOW in frame 101, room A's doorway. Nothing hangs in 121 or 141.
+
+**The cause** (the old cause 11: a colour door hangs BEFORE in 141; BLUE counts as GREEN does) now stands for the
+history, 0 the first and 1 the second, THEN and NOW at once and both ways, as before.
+
+| | The first history (cause 0; from the start) | The second (cause 1) |
+|---|---|---|
+| Room A (the test room's box) | an ordinary room, its mouth onto the lobby open at all times | the test room: the notice, the plate, the instruments |
+| The brass door in its north wall, the night room | not there: the wall is whole | there, and it opens without a key |
+| Frame A | 101 holds the door at the start; then empty | GREEN's old selves in 121 and 101, rusted |
+| The lobby's west wall | bare | the painting THE FIRST DOOR |
+| Letters over the frames THEN and NOW, the record beside A, the plan's letters | none | as built |
+| Bay C: the rig's record and second notice | the clock department's: a ten-year run | as built |
+| BEFORE: pier A | bare, its letter only | the fitters' tag, the instruments |
+| BEFORE: pier 146 in yard A | a plain pier and frame | the brass pier, inlaid BLUE |
+
+**The plot's gate (new).** BEFORE, the plot of room A (its box, 128..512 by 528..912) is railed off with the dig's
+railings; its gate stands where the room's mouth will be (256..384 at y 512..528) and wants keys 1 and 2, from
+either side. Pier A stands inside, seen through the rails from the first visit. The two locks move here from the
+brass door. Why: with pier A open the player hangs the door there on the first visit to yard A (four door actions
+in), sees the study appear, and must take the door down again for the level's errands: borrow and return once more.
+With the gate the door goes into pier A when both keys are won, which is when every errand is done, and the study
+appears once, at the end.
+
+**The way through** (14 door actions, as now; the first three and the twelfth change).
+1. NOW: the lobby, room A open, the green door in its doorway (through it the sump). Take the clocked door (1),
+   hang it in 105 (2). THEN: the wing at work on clocks; the ten-year door on its rig in bay C; through it yard A,
+   the railed plot, the bare pier.
+2. No colour door but the one NOW: take GREEN from 101 (3).
+3. As built: GREEN swapped into 122 for the ten-year door (4), the ten-year door into 123 (5), GREEN fetched (6);
+   yard B; GREEN in 144 (7), the hoist; the gallery and the valve THEN; NOW through the sump and old GREEN in 104
+   to key 1; GREEN taken (8), swapped in at 123 (9), the ten-year door back in 122 (10); old GREEN NOW in the
+   cistern, the sump fills, key 2; GREEN taken from 123 (11).
+4. Yard A: the gate with both keys; GREEN hung in 141 (12). "A door was found here. / You left it hanging." The
+   tag is on the pier, the instruments stand round it, the pier beside it is brass. THEN and NOW are the second
+   history. NOW in room A, at the first sight of it: "Fifty years on it hangs / where you found it."
+5. The brass door, BLUE (13), back to yard A, BLUE hung in 146 (14), the night room NOW: out.
+Taken down again from 141: "Nobody found a door here. / The institute never studied doors." Hung again: "It was
+found after all. / You left it hanging."
+
+**Frames 101 and 121** are plain frames now, open to any door by hand (they were walled up with the room). The
+old-door law holds as it is: nothing goes into 121 or 141 while a door hangs at a later time in 101 or 121.
+
+**To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; the lines as before; and new: the night room is
+never reached without a colour door in 141; the plot is never entered by its gate without both keys; the door is
+never in 141 with the player outside the plot unless both keys are held.
+
+**The dressing.** The pictures and things that speak of doors are in the second history only; each has a twin for
+the first (the bare wall, or the same board in the clock department's words). No new walls and no look board: the
+looks chosen on 2026-11-28 stay, and this is a first take in words. One new thing if it comes cheap: a regulator
+clock, three of them in room A in the first history (going THEN, stopped NOW).
+
+**Not changed**: the rooms, the frames' places, the far sides, the hoist, the valve, the belt, the string line, the
+lodger, the secrets, the fights (the last one still comes when the door is hung in 141), MAP11's and MAP21's
+paintings.
