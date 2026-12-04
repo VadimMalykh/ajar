@@ -35276,3 +35276,99 @@ as posed, 108 clear now (was hinged on its other jamb); the arena's gates as on 
 **Left out, and in "Owed"** (MAP26): played by hand and the fights tuned (The Citadel's and the whole Circle's
 included); puzzle places of other Doom II maps (Vadim, 2026-12-03; nothing designed). Nothing of the design is left
 out.
+
+## MAP23 "Sleeping Dogs": the third version, as decided (2026-12-04, Claude on Fable; to be built)
+
+**Vadim** (2026-12-03): "Let's continue with our "owed" plan. What's next?", then "Yes, let's go with map23". The
+kennel lab's MODE 8 came first ("The kennel lab, MODE 8: two cells set on each other"). On 2026-12-04 the session
+put the design of the map's version to him as four points with three questions (the fight moved from "the last
+fight" to the kennels THEN and optional; the bus as scenery; the one-way round through the kennels' run). **Vadim:
+"Yes to all".** He has read those points; the particulars below (the coordinates, the rewards, the wording of the
+notices, the rule that picks the tenants) are the session's.
+
+This version builds all of MAP23's "Owed": two cells set on each other (B), the bus at the stop, glass that shows
+one way inside the house, a circuit that runs one way (C). **No door, frame, key or far side is added or moved: the
+solver's way and its proof stay as they are.** Coordinates are NOW's; "both times" means built by `kennels(c)` or
+`yard(c)` for NOW and THEN alike.
+
+**Why the kennels and not the last fight.** "Owed" said "one pair of cells with a hatch between as an optional
+short cut in the last fight". The last fight is NOW, with loose monsters, and cells with living tenants are only
+THEN. So the pair is in the kennels THEN, where the three pens already stand on one line, and what it gives is
+carried to the last fight: the prize in the far pen.
+
+### 1. Two cells set on each other (the kennels THEN)
+
+- **The row.** The three pens are the lab's row (the same sizes: 240 by 256, walls 32, the leg's wall 48). On the
+  line y 816: *the west hatch* from the keeper's leg into pen 1, (-928, 784, -880, 848), and *an opening* in each
+  wall between pens, (-640, 784, -608, 848) and (-368, 784, -336, 848); all three the lab's shape (floor 24,
+  ceiling 56: sight and shots pass, nobody walks through). Both times.
+- **The tenants** (THEN, specimens as the others: a tid of their own, not counted as kills, bones NOW from the
+  first tic, not restocked): asleep, deaf (ambush), facing east, in their pens' middles. **Arrangement A: a
+  mancubus in pen 2, a hell knight in pen 3.** Not measured by the lab (its pair 0 is the other way round); the
+  session's reckoning from pair 5 (baron behind mancubus: started 10 of 10, at 60 s the mancubus at 56..384 of 600,
+  the baron 344..776 down from 1000) is that with a knight's 500 one of the two dies within about two minutes,
+  either way. **The lab measures it before the map is built**: a ninth pair (knight behind mancubus), part A and
+  part D (three demons in cell 1), 10 trials of 120 s each, the player standing at the hatch. *The rule*: A stays
+  if one of the pair dies in at least 6 of the 10 trials of part D. If not: **arrangement B, the measured pair**
+  (knight in pen 2, mancubus in pen 3: the knight died 7 of 10 in 90 s with demons), and the notes say that the
+  neighbour's fire then kills few penned demons (2 of 30).
+- **What it gives.**
+  - With A, the mancubus next to pen 1 kills demons penned there while it fires at the player through them (the
+    lab: 22 of 30 in 60 s): bones for good on pen 1's scales for no ammunition, a second cheap way to BLUE's room
+    beside the shotgun through pen 1's hatch, which stays. In the solver it is the same key ("X").
+  - A specimen killed in its place for no ammunition: whichever of the two dies, its pen's gate lever works.
+- **The gates of pens 2 and 3** (THEN): real gates now, shut at the start, each on a lever in the keeper's passage
+  east of its pane (as pen 1's lever stands east of its hatch). A lever answers **"Occupied."** and does nothing
+  while that pen's tenant lives; after, it works the gate like pen 1's. NOW the levers are dead plates and the
+  gates gone, as pen 1's.
+- **The prizes** (THEN, in plain sight from the passage through the panes, in the pens' north halves): pen 2: two
+  cell packs and two medikits. Pen 3: **the BFG9000** and a cell pack, and the pen counts as **a secret** (the
+  map's second): this is the "short cut in the last fight". A pen is entered from the run only (point 3).
+- **The hint**: a keeper's notice on the leg's east wall beside the west hatch, THEN fresh and NOW aged: "PENS 2
+  AND 3 / KEEP APART".
+- **Nothing starts by itself**, as in the lab: the tenants face away and are deaf, the passage's panes block
+  sight, so shots in the passage (the demons shot in pen 1 through its hatch) do not wake them. A shot fired at the
+  west hatch does.
+
+### 2. Glass that shows one way (inside the house)
+
+THEN the hatches from the passage into pens 2 and 3 become **panes**: the same 64 of wall, sill 24, up to 120,
+both faces `GLASS` (as the lab's row: the player sees the tenant and the prize, the tenant never sees him, nothing
+passes). Pen 1 keeps its hatch. NOW those two are hatches as before (nothing NOW changes in the passage).
+
+### 3. A circuit that runs one way (the keeper's round)
+
+- **The east leg and turnstile** (both times): the leg (-80, 672, -16, 944) from the passage's east end up to the
+  run's south side, and a turnstile (-80, 944, -16, 960) at its north end. NOW a plain gap, as the west one.
+- **One way THEN**: the west turnstile lets the player through from the leg into the run only, the east one from
+  the run into its leg only; with a door in hand or without. Monsters pass neither, as before. Pushing the wrong
+  way says **"The turnstile turns one way."** Plates: "IN" on the leg's side of the west one, "OUT" on the run's
+  side of the east one.
+- **What it is for**: the pens' prizes are fetched by the round (in at the west, across the run, into the pen
+  whose gate stands open, out at the east), and once in the run the player has to cross it. Waking the demons
+  from the leg through the west turnstile and going down to pen 1's hatch works as before. The solver's region
+  (`kenT`) stays one region: every place in it still reaches every other.
+- The isolation wing's and the stalls' turnstiles stay as they are.
+
+### 4. The bus at the stop
+
+- **The road** (both times): the yard goes on south, (-224, -400, 640, -256), its south wall at y -256 gone; along
+  the road's south side the bus stands at the kerb: `ajarmap.bus` at (-192, -448), its face looking north, not
+  free-standing. NOW the old red 10 (livery B), THEN by day the new one (livery E, MAP22's), seen from the yard
+  THEN (frame 121).
+- **Scenery only**: its six door places show shut doors, numbered 1 to 6; no frame, no far side, nothing hangs
+  there.
+- **The start** moves beside door 6 (about (528, -360)), still turned so that the first sight is the big one's
+  bones through the glass.
+
+### The checks
+
+- The lab: the ninth pair, parts A and D (above); its numbers into this file.
+- `MAP=MAP23 MODE=1..4` pass with what changed (8 stand-ins at the start, not 6; the walk wakes the demons without
+  going back through the west turnstile). The solver: the same way, states and stuck count as before.
+- A new `MODE=6`, the row and the round, with hard checks only for what is certain: the tenants sleep through
+  shots in the passage; the panes stop sight both ways and shots; a shot at the west hatch wakes both; a lever
+  says "Occupied." while its tenant lives; with one dead (by the other's hand if it comes within the time, else by
+  the script, and which it was is logged) its lever opens its gate and its bones are there for good NOW; the round
+  walked (in west, the prize taken, the secret counted, out east); both turnstiles refuse the wrong way, with a
+  door in hand too. How the fight went (who died, when, how many demons) is logged, not checked.
