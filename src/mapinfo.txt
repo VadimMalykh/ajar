@@ -1065,6 +1065,22 @@ map EIGHT "Ajar: the eight doors lab"
 	EventHandlers = "AjarClassic", "EightTest"
 }
 
+// The hinge lab (tools/map_hinge.py, built by tools/classic.py; src/zscript/hinge.zs, hingetest.zs; PLAN.md, "The hinge
+// lab"), for MAP27: Monster Condo twice, AFTER and the eve ten years earlier, id's doors carried on the eve, their old
+// selves AFTER. In build/ajar-classic.pk3 only, made from the player's own doom2.wad; without that file this entry
+// names a map that is not there. MAP=HINGE ./run.sh. Music by time: the eve then.zs's BEFORE piece (AJM_EMY3), AFTER the
+// house's own (D_ROMER2, from the IWAD).
+map HINGE "Ajar: the hinge lab"
+{
+	next = "HINGE"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "AJM_EMY3"
+	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarKennel", "AjarHinge", "AjarHingePlates", "HingeTest"
+}
+
 // The same lab's point 8: Tricks and Traps, The Crusher, Underhalls and Dead Simple whole, side by side, for the
 // load time and size of a level that holds them all (MAP=EIGHT MODE=7 tools/smoke.sh). Not a level to play.
 map EIGHT4 "Ajar: the eight doors lab, four maps whole"

@@ -1175,7 +1175,7 @@ class AjarThenHandler : EventHandler
 extend class AjarHandler
 {
 	// A colour door (RED .. PINK): a far side of its own, a place.
-	static bool Placed(AjarDoor d) { return d && d.args[1] >= 1 && d.args[1] <= 6 && !d.IsPair(); }
+	static bool Placed(AjarDoor d) { return d && ((d.args[1] >= 1 && d.args[1] <= 6) || d.args[1] == AjarDoor.HINGE) && !d.IsPair(); }     // (a hinge door too: hinge.zs)
 
 	// Where the colour door d opens hung in frame f: its far side at f's time. Its own line id (ownFar) is
 	// the copy NOW, + THEN_ID the copy THEN, + 2 x THEN_ID the copy BEFORE, + 3 x THEN_ID AFTER. A map with one time, any other
