@@ -25,9 +25,13 @@ settles its design first (the C items have no plan yet beyond a line, and some w
 beside them: that reason is the first thing to solve, and if it cannot be solved the session says so to Vadim
 instead of dropping the item). The order is in "The order" at the end of this section.
 
-**How complete this list is.** It holds what the maps' own "left out" notes name. No map's outline was read
-again against what was built, so a thing left out with no note is not here. Asked of Vadim on 2026-11-30 and not
-answered yet: whether a worker checks each outline against its generator before the building goes on.
+**How complete this list is.** It holds what the maps' own "left out" notes name, and, since 2026-12-04, what
+the outline check found (Vadim, 2026-12-04, to the question of 2026-11-30 whether each outline is checked against
+its generator: "Yes, go check that"). Fourteen readers, one per map of 17 to 26 and 31 to 34, read each map's
+design in this file against its generator, scripts and tests: about 1245 things checked. Vadim, on what they found:
+"Add all what you think is worth to plan please": what Claude (Fable) kept is under the maps below, marked "the
+outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
+end, with how the check was made and what it cannot see.
 
 MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
@@ -40,6 +44,13 @@ own; no board was promised.
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+- **A: four things the outline check could not see, settled by a walk or a view** (the outline check; one task,
+  no building unless a view shows a fault). MAP26: whether The Citadel has skull-locked doors on the way from
+  the alcove to its courtyard, so that the castle is walked only after the night room (no test walks it on foot:
+  a scripted walk with no skulls). MAP17: whether frame 104 is seen before it is reached (it stands in the same
+  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP24: whether the
+  brass pier of 146 BEFORE is seen on the first visit to yard A. MAP34: whether the lamps of rooms 2 and 3 are
+  lit in the past (their ceilings there use the flat of the dead lamps).
 
 ### MAP17 "Made to Order"
 
@@ -53,19 +64,27 @@ own; no board was promised.
 ### MAP18 "Time and Motion"
 
 - **B: a look of its own** (wears MAP11's with its sign plates). Plan: a look board, with MAP17's, as one task of
-  two boards if both are wanted ("as map 17" offered, same building).
+  two boards if both are wanted ("as map 17" offered, same building). The outline check: the court's clock tower
+  has no clock face; the look gives it one, stopped at 11:45.
+- **C: a fence against monsters at the stretch's two gates** (the outline check: the design gives every odd face
+  and gate one, 48 in front, on both sides; `map_clockdept.py`, the two `gate(` calls of the stretch). No harm
+  today, no monster is placed in the stretch: one line each.
 
 ### MAP19 "On Paper"
 
-- Nothing owed. "Round the corner", Room 13 and the decoy were built 2026-12-02 ("MAP19: round the corner, Room 13
+- "Round the corner", Room 13 and the decoy were built 2026-12-02 ("MAP19: round the corner, Room 13
   and the decoy (built 2026-12-02)", at the end): no wing, the turn is frame 125 in the link hall on a sill of 8,
   Room 13 is register 10 off the sealed gallery with its door on the garden, the decoy is on for the whole level.
   For play (Vadim): whether the sill reads as a step, and whether "8 down" in the register's line before the turn
   helps or confuses.
+- **B: a pass desk in the pond court, the tower yard and the east yard** (the outline check: the outline has "one
+  at the start and one in each part of the grounds"; four are built: the pass hall, the lobby, the link
+  vestibule, the garden). The measure (`map_paper.py`) to be run again with them: a desk is a place where the
+  double comes back, so each may shorten a way.
 
 ### MAP20 "High Water"
 
-- Nothing owed. The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
+- The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
   with owed plans") was built the same day by place ("MAP20: music by place (built 2026-12-02)"), and on
@@ -77,17 +96,29 @@ own; no board was promised.
   between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
+- **C: two iron fender posts or a chain where the float stops in the coal dock** (the outline check: the second
+  version, as decided, "the stop is the script's; two iron fender posts or a chain there are the look's";
+  nothing on the quay shows why the float halts 64 short of each wall). The look's only: nothing solid in the
+  float's way.
 
 ### MAP21 "In the Long Run"
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+- **C: the lobby and the gallery THEN as designed** (the outline check): RED's cage on the gallery (RED leans on a
+  plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
+  street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
+  long wall is the mosaic, so the board is never seen whole: it wants a wall of its own THEN, and it is the
+  place for "one photograph back on the board", "Seen early, explained later", 9, if that is ever taken).
 
 ### MAP22 "Day Return"
 
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **C: the stop's words** (the outline check): the shelter's brass door reads "LINE 6", the design "LINE 6, THE
+  INSTITUTE"; the timetable has lines 1, 2, 4, 5, 7 and 8 and not 3 and 6 (the design: "the lines by number").
+  Two pictures (`gfx_dayreturn.brass_door_on`, and the look's copy of it).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -117,6 +148,10 @@ own; no board was promised.
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
   ("Look: MAP25's AFTER, the board", at the end).
+- **A: two mends** (the outline check). The hall's "two green armours" are two armour bonuses (thing 2015 for 2018;
+  `map_opendoor.py`, "the hall's own"). The night room NOW is to be "a dead end with nothing in it" ("the machine
+  is the way AFTER"), and its region still has two sergeants as tenants (`TENANTS`, `P.NIGHT`): to be seen in a
+  run with BLUE hung NOW, then taken out.
 
 ### MAP26 "Any Door Will Do"
 
@@ -159,6 +194,14 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **A: Circle of Death plays its own music** (the outline check). `tools/classic.py` `MUSIC` gives MAP11
+  `D_ROMERO`, The Courtyard's (MAP18); Circle of Death's own is `D_STLKS2`. The same table gives the joined maps
+  lab's Nirvana (MAP21) `D_SHAWN` and The Catacombs (MAP22) `D_THE_DA`, where Doom II has `D_COUNT2` and
+  `D_DDTBL3`. The names are Doom II's table as Claude knows it: to be checked against the wad's own lumps when
+  mended. `map26.zs`'s check for "D_ROMERO" and this file's "the third version" go with it.
+- **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
+  "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
+  Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -172,6 +215,9 @@ frame takes any door" (below: the other maps' frames stay owed there).
   halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
   fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
   reads better by ear.
+- **C: one box window with a cracked, taped pane, not nine** (the outline check: the look has "one pane cracked
+  and taped"; the crack is painted into the one glass texture `GL`, so every box of every hall has the same
+  crack in the same corner). A second glass texture for one window.
 
 ### MAP32 "Double Shift"
 
@@ -180,6 +226,9 @@ frame takes any door" (below: the other maps' frames stay owed there).
 ### MAP33 "Third Person"
 
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
+- **C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
+  the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
+  and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.
 
 ### MAP34 "Borrowed Time"
 
@@ -211,6 +260,42 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played.
+- **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
+  level again. Settled with the secret way in from MAP27 (A, above): the map MAP27's secret way out would have
+  led to without it, or as Vadim says then.
+
+### Across the maps: seen early, explained later
+
+Things in an early map that the player sees and does not understand, answered in part III, as MAP03's YELLOW is by
+MAP25. Vadim, 2026-12-04: "I think we need more references like yellow door in map03 that explained later", and to
+Claude's (Fable's) nine ideas and its choice among them: "Yes, let's go as proposed". The facts each stands on, the
+designs as far as they go and what was not taken are in "Seen early, explained later", "The second list
+(2026-12-04)". Nothing is built. Each is a task of its own, and none changes an early map's play: no sector of play,
+frame, door, key or monster moves, and the proofs stay as they are.
+
+- **A: every stopped clock at 11:45, and the two clocks that read nine mended.** The institute's clock (picture NB,
+  in eight maps) and the clock on the time door's face are painted at nine o'clock, the hands swapped, though both
+  are meant as "a quarter to"; so the clue of MAP11's lobby is not in the game. Plan: mend both; then a stopped
+  clock at 11:45 in the hotel, the station, the store, the exchange, the observatory's clock room and the baths;
+  the answer is MAP25's end, with the block's lights dipping as the machine starts (MAP33's INSTITUTE feeder is why
+  the town's clocks stopped too). Pictures, and one small script in MAP25.
+- **B: the bones of MAP22's three key-keepers**: old remains of a baron in MAP02's lobby, of a baron in MAP03's
+  orchestra pit, of a mancubus in MAP06's great hall (and in MAP10's copies of those places). The answer is built:
+  in MAP22 every player kills those three there, THEN, for keys 1, 2 and 4. Props only, nothing solid.
+- **B: the night room is the time room of MAP30's end.** Nothing to build before MAP30: it is a decision for
+  MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
+- **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
+  one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
+  room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.
+- **B: a Stray door is a door whose room was never built.** A rule for MAP27 or MAP28 (where time comes back),
+  its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
+  (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
+- **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
+  ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
+- **C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
+  on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
+  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
+  of that list is answered, replaced or held: see "The second list".
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -239,6 +324,15 @@ One item at a time, each a task of its own, struck above when it is merged.
    be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
    (under MAP31 above).
+8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
+   first the mends, one small task: MAP26's music and MAP25's two (A), with MAP18's two fences and MAP31's
+   one cracked pane (C), since each is a line or a picture; then the walk and the three views ("All maps from
+   17 on"); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
+   stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
+   clocks and the key-keepers' bones first (pictures and props; their answers are built); PINK's store with
+   MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
+   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
 
 ## Pitch
 
@@ -6761,7 +6855,8 @@ glass, its plate and its zone are gone.
   sound, two baffles 224 long across the way, a window to the range (with
   asserts: the windows face each other, nothing cuts the line between them),
   at the far end the lever (1 west, 2 east) and its lamp, and stock by the
-  lever (two cell packs, a rocket box, a medikit). Guards: wave 1 idle (two
+  lever (two boxes of rockets, a cell pack, a medikit: as built; this line said two cell packs and one box
+  until 2026-12-04, and the supply figure below always fitted the map). Guards: wave 1 idle (two
   imps, two hell knights, a revenant, out of sight of the doorway), wave 2 a
   hell knight and a revenant, wave 3 a baron; sentries per wing, idle. The
   walk from lever to lever is 1845.5 (> 1750 asserted). Supplies 21800
@@ -13248,7 +13343,7 @@ between them. Monsters below are on skills 1 / 2 / 3 / 4 ("Just visiting"
 |---|---|---|---|---|
 | box 2 | 448..704, 2304..2544 | 256 x 240 | glass onto S | 0 |
 | corridors | 704..1024, 2368..3504 | | shells, a bonus | 2/3/4/4 |
-| the gallery | 896..3840, 3520..3696 | 2944 x 176 | three windows onto the coal yard and one onto the boiler house's floor | 5/9/13/14 |
+| the gallery | 896..3840, 3520..3696 | 2944 x 176 | three windows: two onto the coal yard and one onto the boiler house's floor (as built since the first version; this cell said three and one until 2026-12-04) | 5/9/13/14 |
 | the way down to the workshop | 2752..3840, 3104..3504 | | along the workshop's north wall to its door | 2/2/3/3 |
 | the workshop, **window hall 2** | 2688..3840, 2176..3072 | 1152 x 896 | benches (40), lathes (72); VIOLET leans at (3700, 2280), frame 102 in the west wall | 17/24/33/34 (chaingunners, demons, revenants, a mancubus, imps, sergeants) |
 | the armoury | 2368..2688, 2240..2496 | 320 x 256 | behind bars, VIOLET's far side in its west wall: the plasma rifle, two cell packs, a blue armour | 0 |
@@ -18209,6 +18304,11 @@ same box with red door, as discussed before."
 **Open, added to the list**:
 14. What is in the time room: bare (Claude's first choice for the room
     between), or the machine of MAP21?
+    **Answered 2026-12-04** (Claude's idea 1 of "Seen early, explained
+    later", "The second list"; Vadim: "Yes, let's go as proposed"): neither.
+    The time room is the night room, the room every level ends in, and its
+    brass frame's dark mouth is the way into the cell. In "Owed", "Across
+    the maps". Nothing else of the end is settled by it.
 15. Does the time door stay open behind him in the cell of the beginning?
     MAP01's cell has one empty frame and no door in it, so it must be gone
     when he looks round: shut and gone as he steps out (a Stray door
@@ -24394,7 +24494,8 @@ parts I and II.
 **Owed in part III** (not designed, nothing built): a level at the theatre THEN, with the gods and the booth, where
 the player hangs YELLOW in the booth's frame and leaves it, and sees that it is MAP03's door. "On Loan" (a thing
 found now that the player owes to then; MAP25 is free) is the natural place. Until that level exists the door in
-MAP03 is a question with no answer in the game.
+MAP03 is a question with no answer in the game. (Built since: "MAP25, second version, part A: YELLOW's trip to the
+theatre (2026-11-30)" and "MAP25: the field trials room and the crew's job (2026-11-30)"; noted 2026-12-04.)
 
 **The story's line 5** ("the doors of the hotel, the theatre and the station were hung where MAP01 to MAP10 found
 them by the player, then") no longer holds as written: under the old door law a door left hanging then is rusted
@@ -25188,7 +25289,8 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
 
 **There already, waiting for an answer.**
 - MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
-  MAP25's end, where the player makes that minute.
+  MAP25's end, where the player makes that minute. (Not so, found 2026-12-04: the clock is painted at nine
+  o'clock. "The second list", below, and "Owed".)
 - MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. (Until
   2026-12-04 the painting hung nowhere in the game as played and showed a teal leaf indoors: "The first door's loop
   made readable", at the end, paints it as that door on the site and hangs it in MAP11, MAP21 and MAP24.)
@@ -25234,6 +25336,116 @@ answer them).
 - More old doors in part 1: MAP03's YELLOW works because it is the only one, and each needs a level THEN.
 - Anything that depends on what the player did in an earlier level (the barons sent to MAP04's kennel, found as
   bones): levels carry no state to each other, so it would be true for some players only.
+
+### The second list (2026-12-04; chosen by Vadim, in "Owed"; nothing built)
+
+**Vadim** (2026-12-04): "I think we need more references like yellow door in map03 that explained later. Let's
+think about other places/things we can make that way - something player see in earlier map and don't quite
+understand, which got explained later (in part III I guess, because only there we start time traveling). Please
+think about some other possible places (we can modify earlier maps for that - not an issue), then let's discuss the
+best ideas and add them to our "owed" plan." Claude (Fable) put nine ideas and a choice among them; **Vadim**:
+"Yes, let's go as proposed." What is owed is in "Owed", "Across the maps: seen early, explained later"; this is
+what each stands on.
+
+**How it was made.** Two readers went through the generators, the painters and the scripts of MAP01 to MAP20 and
+MAP31 to MAP33 for what is in the maps today (every sign, clock, prop and odd door), not through this file; the
+clocks' hands and MAP22's key-keepers were then read by the session in the code. Nothing was played or seen in a
+picture. The measure for an idea was MAP03's YELLOW: on every player's way, an oddity or decoration at first sight,
+answered by something the player does and not by a text, and no change to the early map's play.
+
+**What is wrong in the first list** (found by the readers; mended here in words, the building is in "Owed").
+- "MAP11's lobby: a clock at a quarter to" is not in the game. `gfx_institute.notices()` (picture NB: MAP11, 12, 14,
+  16, 18, 19, MAP21's lobby, MAP25 THEN) draws a hand 9 long at the 9 and a hand 12 long at the 12: nine o'clock.
+  `gfx_time.time_door()` (the time door of the secret maps) has "the long hand, at twelve" and "the short hand, at
+  nine": nine o'clock too. Both say "a quarter to" in their comments. Right are MAP21's notice
+  (`gfx_longrun.py`, the minute hand on the 9, the hour hand short of 12) and MAP22's stop clock
+  (`gfx_look22_1.py`). The other clocks: the carried clocked door's faces show ten past ten (`gfx_clockdoor.hands`,
+  a look Vadim chose: left alone), MAP07's regulators are set by a random seed (`gfx_observatory.clock`), MAP20's
+  changing room shows ten to eleven (`gfx_highwater.p_clock`; nothing in this file says it was meant), MAP25's wall
+  clocks take their time as an argument (`gfx_look25.clock_face`), MAP31's poster clock shows three (a film's
+  clock: left alone). The hotel, the station, the store and the exchange have no clock.
+- MAP03's YELLOW is answered: MAP25's second version, part A (2026-11-30) and the trials room. "Owed in part III"
+  in "MAP03: YELLOW in the booth is an old door" is done.
+- 2 (the museum's skeleton on a plinth, answered by MAP23) is replaced by the key-keepers' bones below; 9 (one
+  photograph back on the board) stays without a place, and "the two fitters" below was its other answer, not taken.
+
+**Taken** (the numbers are those of the session's message; the order is in "Owed", "The order", 7).
+
+1. **The night room is the room before the cell.** Seen: every level ends in the same room (ink walls and ceiling,
+   gold stars, the brass-inlaid floor, the gold runner, the brass frame; `ajarmap`'s `way_home`), in MAP09 and MAP10
+   glimpsed through a hole high in a wall, and nobody asks why it is the same room. Explained: the "time room" of
+   MAP30's end ("The end of MAP30", Vadim's second addition) is the night room. When RED comes off the cell's frame
+   the time door opens in that frame onto it; its one way on is its brass frame, with no door in it and dark, and
+   walking into that mouth, which ended thirty levels, puts the player in the cell of the beginning. So the way out
+   of every level was always the way into the first, and the cell with no way in has had one all along. Nothing
+   changes in any early map. It answers question 14 there (bare, or the machine: neither). How the brass frame's
+   mouth is shown dark, and whether the room is a level's own night room or one of no level, is MAP30's design.
+2. **The bones of MAP22's three key-keepers.** The answer is built: `tools/map_dayreturn.py` places key 1's baron in
+   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`), key 2's baron in the theatre's orchestra pit
+   (`bearer("then", 1104, 520 + TY, BARON, 2)`) and key 4's mancubus in the museum's great hall (`MANCUBUS_AT =
+   (-736, -280)`); keys 1 and 2 open the places where 3 and 4 are and 3 and 4 the way out, so whoever finishes MAP22
+   has killed all three there, forty years ago. Seen: their old remains in MAP02's lobby, MAP03's orchestra pit and
+   MAP06's great hall, and in MAP10's copies of the hotel, the theatre and the museum: big bones in a hotel, in the
+   second level of the game. To build: the old remains as then.zs lays them NOW for a monster killed THEN (not
+   kennel.zs's step: nothing solid, nothing to climb, so mapcheck and the solvers see no change), at the bearer's
+   place carried over into each early map's own coordinates (MAP22's places are MAP10's copies of them). Where each
+   dies differs by player; the pit holds its baron, the lobby and the hall are one room each, and that is near
+   enough. MAP22 NOW has no hotel (owed there), so the hotel's bones are seen in MAP02 and MAP10 alone. This is not
+   "what the player did in an earlier level" of "Held back": it is what every player does in a later one.
+3. **One minute everywhere: 11:45.** Seen: every stopped clock of the town and the institute at the same minute.
+   One is not noticed; after MAP25 it was the same minute everywhere (the first list's 1). To build: the minute is
+   11:45 as MAP21's notice draws it; NB and the time door mended; MAP07's regulators all at 11:45 (that room then
+   says it plainest); MAP20's changing room; a stopped clock where one belongs and none is: MAP02's reception,
+   MAP05's concourse (a terminus with no clock), MAP08's atrium, MAP09's call office, MAP10's shelter as MAP22's
+   stop NOW. A clock that goes THEN shows that day's time, not the minute. Why the town's clocks too: MAP33's
+   single line diagram has the feeders TOWN, WORKS and INSTITUTE, and the institute's meter "still hard against its
+   stop" (`gfx_power3.py`): the machine took the station's whole output. The answer: MAP25's end, where the player
+   runs the machine at a quarter to; to add there, the block's lights dip as it starts (one script), and MAP25
+   NOW's clocks at 11:45.
+4. **PINK's store is one room, and it is in the institute.** Seen: from MAP03 to MAP06 PINK opens onto the same
+   sealed room of guns, the identical box at (4000, 0)-(4448, 384) walled in small locked doors (AJSAFE); in MAP07
+   to MAP09 it is an armoury or strongroom behind bars, in MAP10 the museum's store and the room over the depot.
+   The player takes it for each level's secret. To build early (MAP03 to MAP06): one piece of the box's wall is a
+   steel shutter with no handle, one stencilled number over it, the same in all four. Explained, THEN: the room
+   itself at its size off MAP25's trials room (whose rack already holds a PINK leaf with a tag), or in a level of 27
+   to 29: the shutter up, walked into on foot from the institute's side, PINK's far side in its wall where the
+   early maps have it: the store the field trial was issued from. NOW: the shutter stuck, the shelves bare. Open:
+   what lies there THEN (the loans' law could make the player the one who stocks it; not decided), and whether
+   MAP07 to MAP10's stores are dressed as the same room.
+6. **A Stray door is a door whose room was never built.** Seen: MAP05's four Stray doors and MAP10's four, "A STRAY
+   door: it has forgotten where it belongs." (ajar.zs), in a lost property office; MAP17's route board names STRAY
+   among the colours. Nothing changes there. Explained by a rule for MAP27 or MAP28, where time comes back: a colour
+   door whose far side's room is un-built by a long cause (as MAP24's test room is, with no door in 141 BEFORE) is
+   a Stray door while that holds, with MAP05's own words; the room built again, it remembers. The player makes one
+   and knows what the station's were. It is a tool too: a door turned Stray on purpose goes somewhere once. For the
+   lab to settle before any level counts on it: where its "somewhere" is; what becomes of a door that is hanging
+   when its room goes; that a door used as a Stray is not lost for good (the levels of 21 on prove "nothing can be
+   lost"); what the solver makes of it.
+8. **MAP07's bridge.** Seen, there already: a frame in "the stump of the bridge tower" across the ravine, the bridge
+   gone, and the bench on the road "for those who wait" (`tools/map_hinges7.py`). Explained in the depot's level
+   (the town THEN, 28 or 29): the bridge stands on that level's way and the player brings it down behind him,
+   Denial at a bridge's size. How it comes down is that level's design; MAP07 then gets the wreck in the ravine, or
+   nothing.
+
+**Not taken.**
+- 5, **the two fitters**: the two photographs gone from MAP11's board of honour are the crew whose coats, flask and
+  toolbox stand in MAP25's booth THEN; a staff board in the lodge THEN with all eight faces, two tagged with the
+  masks; two rotted coats in MAP03's booth. Its hole: nothing says who took the photographs down afterwards.
+- 7, **the blank door**: MAP08's showroom has four unpainted doors ("a door nobody has painted yet. No colour: it
+  is not one of yours.", `gfx_store.py`); the player is given one and it takes the first frame it hangs in as its
+  far side for good: the player makes a door. A new door type and a lab. Kept as the other candidate for the place
+  6 has, not owed; the first list's 4 (the showroom's notice) goes with it.
+- 9, **the thief and the lodger are what forty years made of Doom's own** (they are drawn as an arch-vile's and a
+  revenant's shadow with brass eyes; MAP18's porter's hut and MAP19's lodge have no porter): a monster shut THEN
+  in an empty frame is a lodger NOW. Claude would rather not explain the game's own creatures.
+
+**Loose ends the readers found, looked at and not made into ideas**: the gilt paintings of doors in MAP01 to MAP03,
+hung in the order the doors are needed (a comment in MAP25's theatre calls them "the Institute's later doing");
+the lit windows across the way in MAP08 and MAP09 and the caretaker's light left on; MAP02's stairs gone and its
+front doors boarded from outside; the three boards on every locked door of MAP10's copies, with the nailer out of
+the game; MAP14's portrait taken down and its THROAT chart ringed in red; MAP13's print of "a door, standing open,
+and nothing behind it"; MAP11's machine "NO 7"; MAP19's four stone piers in the east yard with GREEN hanging in
+one; MAP20's high-water years; MAP31's "We couldn't save you, sorry."
 
 ## The Doom piece lab: what it has to show (2026-11-28, Claude on Fable; to be built)
 
@@ -36201,6 +36413,244 @@ sky over itself as far up as the sky goes.
   stalls' ledge (20012, 2013, 2046 at y 272, floor 48), the same three as on main.
 - Against main's package (dfe7211): only `maps/MAP23.wad` and `zscript/map23.zs` differ, and the four shut door
   textures (`AJBSD`, `AJCSD`, `AJESD`, `AJFSD`) are gone; every other file is the same byte for byte.
+
+## The outline check (2026-12-04)
+
+**Why.** "Owed" was made on 2026-11-30 from the maps' own "left out" notes; a thing left out with no note was on
+no list. Vadim, 2026-12-04, asked what the open question of that day meant, and then: "Yes, go check that".
+
+**How.** Fourteen readers (workers on Opus, reading only, in the main checkout at 9c51ea1), one per map: 17 to
+26 and 31 to 34. Each listed its map's sections of this file, read them in date order (a later section replaces
+an earlier one; a thing cut or changed in writing is not missing; a thing in a "left out" list or in "Owed" is
+known), made a list of concrete things (places, doors, frames, keys, secrets, fights, texts, rules, the way out,
+supplies, the look) and looked for each in the generator, its helpers, the map's ZScript and its tests. Then the
+session (Claude on Fable) looked itself at the lines behind the findings marked "seen in the code" in "Owed".
+Nothing was built, run or shot.
+
+**What it cannot see.** Whether a thing that is in the code works or reads in play; anything the design never
+wrote down; a reader's own slip (each finding not marked "seen in the code" is one reader's word). Maps 1 to 16
+were not read.
+
+**Sorted** (Vadim, 2026-12-04, to the list of findings: "Sorry, to much info, what's needed from me? What bugs?
+Add all what you think is worth to plan please"). Claude (Fable) kept what a player meets or what the design
+plainly promised, under the maps in "Owed" and in "The order", 8. Dropped, and why:
+- MAP24, a window THEN that shows the site: an idea of the outline's with no place; "as decided" has no such
+  window, and the site is seen BEFORE on foot.
+- MAP19, frame 121's 3200 of floor ahead (built 2304): the gallery's length as built is what the measure
+  proves; the number was the plan's. Registers 8 and 9 bringing no company: they are the two secrets. "Spare
+  frames in every part": the registers' own frames serve once their job is done.
+- MAP25, region G's one office (two to four designed): G is a short stretch and its tenants fit. The notice's
+  words FIRE DOOR / KEEP SHUT: the built wording is the one the fire doors' section uses. The outline's lift:
+  "as decided" walks everywhere.
+- MAP32, room 5's way in without ammunition: nothing hurts in room 5. Room 2's plain TEAL frames: a Pair's
+  frames are plain brass in every map.
+- MAP20, the dock's ambush placed in the cut and not "over the north wall": "over the cut" is what the built
+  section says and what the water ambush needs. The outline's two fight ideas (a hall that fills while it is
+  fought in, a sluice opened by an ambush): replaced by the first version's list of fights.
+- MAP26, "in after every far side has tenants": replaced by the first version's table of far sides.
+- MAP21, "a clock going THEN and stopped NOW": the task `clocks-1145` gives THEN and NOW different hands.
+- Comments that lag in `map_sleepingdogs.py` and `map_lefthanging.py`: told to the sessions that have those
+  maps open; no task.
+Brought up to date in this file the same day: MAP32 room 4's stock, MAP33's gallery windows (both in place),
+and MAP31 ("MAP31: built after play and never written here", below).
+
+**Counts** (things checked; as designed): MAP17 46; 45 and 1 unsure. MAP18 66; 64. MAP19 70; 67. MAP20 about
+150; 149. MAP21 72; 67. MAP22 about 80; 79. MAP23 about 105; all. MAP24 104; 103. MAP25 about 75; 71. MAP26
+about 100; 98. MAP31 62; 61. MAP32 about 95; 92. MAP33 about 120; 119. MAP34 about 100; all.
+
+**Where each finding stands in the code or in this file** (the findings themselves: "Owed", "Found by the
+outline check")
+- MAP17: frame 104 `map_dispatch.py` 366 (x 1600, y 736..800), the wing's windows 413 and 416; the design at
+  "each sealed frame is seen before it is reached".
+- MAP18: the gates `map_clockdept.py` 846-847, the `fence(` calls 540-826; the tower `BOOTH` 746-751, the one
+  clock 716.
+- MAP19: `pass_desk(` four times in `map_paper.py` (661, 761, 874, 1172); the gallery `GA` 764-769; the
+  company's causes 1632-1648.
+- MAP20: the dock `map_highwater.py` 837-873, `DOCK_STOP` 847; the dock's ambush `wambush("cut", ...)` 1254.
+- MAP21: the gallery `map_longrun.py` 542, RED 609; the lobby's pictures 688-693, key 1 699; the long wall
+  `gfx_institute.long_wall`; the street doors `gfx_institute.py` 958-974.
+- MAP22: `gfx_dayreturn.brass_door_on` (the plate and the timetable).
+- MAP24: no `doorway(` in `map_lefthanging.py`; the pier 265-272.
+- MAP25: `map_opendoor.py` "the hall's own" (2015 twice), `P.G` 131, `TENANTS` `P.NIGHT`; `gfx_opendoor.py` 55.
+- MAP26: `tools/classic.py` `MUSIC`; `map26.zs` `theCirclesOwnMusicIsCircleOfDeaths`; no barrel in
+  `map_anydoor.py`, `puzzle26.py`, `map26.zs`.
+- MAP31: `gfx_cinema.py` 812-819 (the crack in `GL`), `map_secret1.py` 287; `HALL_TINT`, `HALL_DIM` 56-63;
+  the plates 276-297; hall 3's supplies 503-506, 541-543; the foyer's armour 425.
+- MAP32: `map_secret2.py` 740 (`stock(..., 2046, 2046, 17, 2012)`), room 5's way in 855-856, frames A and B
+  204-205.
+- MAP33: the gallery's glass `map_station.py` 1134-1135 (three panes on y 3712, unchanged since the first
+  version's commit adf7232); no wreck or scorch in the generator, the detail pass or `third.zs`.
+- MAP34: `src/mapinfo.txt`, `next = "MAP34"`; the past's ceilings `map_pdox.py` 169-173.
+
+## MAP31: built after play and never written here (2026-12-04, from the outline check)
+
+Four things in MAP31 came from Vadim's play in November and stood in commits and comments only:
+- Halls 2 and 3 are tinted, blue and red, and hall 3 is 20 darker (124): `gfx_cinema.py` `HALL_TINT`,
+  `HALL_DIM` ("Vadim: it adds to the battle"; commit c1d09f7).
+- Winding plates beside each box's glass and either side of the way in, in halls 2 and 3 (`map_secret1.py`,
+  commit ff23de6; "MAP32: winding the fight that is watched" and later sections take them as there).
+- More at hall 3: a backpack and four boxes of rockets at its way in, two more boxes in each of its boxes
+  (commits ff23de6, c1d09f7).
+- Green armour in the foyer, beside the shotgun and the chaingun.
+The reel's end leads to MAP11 (`next = "MAP11"`), as "until there is a MAP11" meant; the last death with no box
+left still begins MAP31 again.
+
+## The belt lab: MODE 7, the press that crushes (built 2026-12-04)
+
+An engine test for MAP17's owed "the line delivers", in the belt lab (map BELT, "The belt lab" above). Nothing
+of MAP17 is touched. `MAP=BELT MODE=7 tools/smoke.sh` (TIMEOUT=600; one run, about 5400 tics). Run headless
+only: **not played by hand.**
+
+**How it is made.**
+- *The press* (`tools/map_belt.py`): the last 64 of P's belt before the hatch (x 1040..1104, the belt alone, 64
+  wide; the curbs beside it are the belt's own, 16 high, not under it) is its own sector, tag TP like the rest of
+  P's belt, its ceiling the press's head, 128 over the belt when up. A thing in it, `AjarBeltPress`.
+- *`AjarBeltPress`* (20100, `src/zscript/belt.zs`; `AjarPress` was taken, goes.zs's 20046): args[0] the low
+  height over the floor (0: 40), args[1] the speed in units a tic (0: 4), args[2] the tics it waits up between
+  strokes (0: 35), args[3] 1: starts idle, args[4] the crush damage (0: 10). A stroke: down at the speed, held
+  down 6 tics (`HOLD`), up at the speed to where the map has it, wait. `Start()` / Thing_Activate starts it,
+  the first stroke at once; `Halt()` / Thing_Deactivate stops it (a stroke under way goes back up and it stays
+  up). In the lab args (40, 4, 35, 1, 0): idle until MODE 7 starts it, so MODE 1 to 6 are as they were.
+- *The engine call*: the mover made from script, `Sector.MoveCeiling(speed, dest, crush, -1, hexencrush=true)`
+  every tic from the press's own `Tick`, as MAP23's `AjarCrushPress` does. Hexen's crush: coming down onto a
+  living thing that does not fit, the ceiling does not move that tic and the engine hurts what it presses by
+  `crush` every fourth tic; once it is dead (its corpse a quarter as high) it comes on down. After pressing 105
+  tics (`LONGEST`) on something that does not die (the player in god mode, or with much health) it gives up and
+  goes up. Why: the stroke is exactly what the script says (period, low point, start and stop from script, idle
+  at the start, the head always up when stopped), it never comes down into a living thing, and nothing about it
+  slows. `Ceiling_CrushAndRaise` and its kin were not tried: their thinker cannot be started idle and stopped up
+  from script without leaving the head where it was, and Doom's mode slows while crushing (not needed: the press
+  as built worked, so no other way was tried).
+- *MODE 7*: parts in order, each from a clean belt; what rides is watched every tic (`AjarPressRider`); doors are
+  hung by script as the lab does. A post in the hatch for A (`AjarBeltStop`: solid, in no sector's list, so no
+  belt carries it and no ceiling presses it). `tools/smoke_BELT_7.cfg` (wait 8000).
+- *The throat*: not built. No monster left the belt while it was asleep, and one held at the hatch cannot move
+  sideways (the head is on it); see B and D.
+
+**What the run showed** (four runs: run 1 on an earlier state of the script, runs 2 and 3 on the quick build,
+run 4 on the full build; figures that differed from run to run are given as ranges or by run).
+
+A. **The press alone and crates: no effect on a crate.** Started, it strokes every 84 tics, the same each time:
+   down 88 in 21 tics, held 6, up 22, 35 up; lowest 40.000 over the belt (`pressStrokesRegular`,
+   `pressReaches40`). A crate from H through RED, the press idle: 900..1200 in 37.501 tics, over the press
+   (1040..1104) 8.000 tics at vel.x 7.250. Six crates 15 tics apart with it running: every one the same to the
+   thousandth (37.501, 8.000, 7.250), whatever the head was doing over it (down to 56, 116, 128, 112, 52 and 40
+   while each was under it), health 1000 each, stamps "1" each, queued at 102 as usual (`cratesNotSlowed`,
+   `cratesNotHarmed`, `cratesStampsKept`, `aCratePassedUnderItAtItsLowest`). A crate held under the press by a
+   post in the hatch, for three strokes: each came down to 40.00, the crate did not move (x 1079.814) and was not
+   hurt; the post taken away, it went on under the hatch (`crateWaitsUnderPressUnharmed`,
+   `pressReaches40OverACrate`, `crateGoesOnAfterWaiting`). A crate is 32, the press stops at 40: they never meet.
+B. **A sleeping monster: held at the hatch, killed, and its corpse rides on.** RED in 101, GREEN in 102, the
+   player in S (notarget). Each rode into P and was held at the hatch with its box under the press.
+   - imp: at the hatch as the press was going up; the next stroke stopped on its head (56) and killed it in 20
+     tics from the first hurt.
+   - demon (radius 30): at the hatch as the press came down; killed in 56 tics.
+   - sergeant: killed in 8 tics.
+   Being hurt does not wake it: it goes into its pain state (out of its spawn state) but takes no target (the
+   press has no source). None of the three left the belt while alive (`<kind>StayedOnBelt`; never more than 0.0
+   across the belt). What is left is an ordinary corpse (not gibs: a quarter of 56 is 14, under 40): it rides on
+   under the hatch, through GREEN hung in 102, down K's belt and round its corner, to 103's empty frame (imp and
+   sergeant at (2236.0, 180.2), still for good). **The demon's corpse caught at K's corner**: at (1801.3, 195.3)
+   its box (still radius 30) is over the corner of the first run's east curb, it lies 16 up, off the belt, not
+   carried, for good. The sergeant's shotgun dropped in the hatch ((1105.7, 191.6), 12.6 up; run 1 (1115.7,
+   192.1)), rode on and lies at 103 with the corpses. A crate put on behind each, as it died, passed the press and
+   the hatch, through GREEN, to 103 (`lineNotJammed<Kind>`): corpses and the shotgun are not solid, nothing
+   jams.
+C. **A barrel: a stroke sets it off; it goes off beyond the hatch.** Through RED into P: it reached the hatch as
+   the press came down, was hurt at once and set off 4 tics later (its 20 health, two hits), in the stroke under
+   way. Dying, its box is a quarter of 42 high and the belt carries it on under the hatch: it went off (A_Explode)
+   12 to 14 tics later, on P's east side, at x 1136 to 1154 (four barrels across the runs: 1136.4, 1142.2,
+   1148.1, 1154.3), 32 to 50 beyond the hatch wall. The blast to the player standing beside the belt (y 128, on
+   the east side), god mode off, from where it went off (the player was put by run 1's point, so the distance
+   came out a little different each run): 64.0 to 65.1 away lost 80 every time; 123.0 lost 38, 128.0 lost 33,
+   133.2 lost 27, 143.8 lost 15; 186.2 to 197.8 lost 0 (the barrel's own measure: 128 less the bigger of the
+   two distances less the player's 16). A crate beside it (69 from it, on the floor): health 1000, not moved
+   (`crateUnharmedByBlast`). A second barrel on the floor beside the belt, 100 to 112 from it: set off by the
+   blast the same tic, went off 12 to 13 tics later. **A barrel round the line**, from P east of the hatch, the
+   press out of its way: through GREEN (turned), round K's corner, through the TEAL Pair, onto S's scale
+   (2621.3, 170.1), health 20 (`barrelToScale`).
+D. **An ambush by belt.**
+   - *In sight* (the player at (1000, 96) in P beside the belt west of the hatch, facing west, not notarget):
+     the three imps woke in H, 5 or 6 tics before coming out of RED's far side, at x 595 to 611 on H's
+     belt: they saw the player through RED (the frame at 656), and it was Ajar's door sight that woke them
+     (their first target an `AjarLure`, `AjarSense` in enemies.zs; recorded in run 4). They came through all the same, carried, 81 to 82, 116 to 117 and 151 to
+     152 tics after the first was put on, never meeting (35 tics apart is some 250 units on the belt; nothing
+     stood in a doorway). In P they stepped off the belt over the curb 29 to 43 tics after coming through. 200 tics after the
+     last came through: run 1, all three alive off the belt on the south side, near the player, none under the
+     press; run 2, two so, and the third stayed on the belt, was held at the hatch, pressed and killed (20 tics
+     from the first hurt), its corpse on to 102; runs 3 and 4, two so, the third alive on the belt at x 958 and 962, west of
+     the press. Awake, what each does is Doom's chase and differs from run to run.
+   - *Out of sight* (the player in S, notarget): all three rode asleep to the hatch. The first was held there,
+     the second right behind it (x 1044, its box 24 under the press): **one stroke killed both**, 20 tics from the
+     first hurt; the third came up and the next stroke killed it. All three dead 294 to 320 tics (four runs) after
+     the first was put on, none woke, the corpses rode on to 103; a crate put on after them passed
+     (`ambushAllPressed`, `ambushRodeAsleep`, `lineClearAfterAmbush`).
+E. **A sleeping imp all the way round**, the press idle, from P east of the hatch: GREEN in 102, a TEAL leaf in
+   103, its twin in 104.
+   - *The player in S*: **it woke in K** at x 2141, as it came to 103, and its target was an `AjarLure`: Ajar's
+     own door sight (`AjarSense`, enemies.zs) saw the player through the Pair and woke it, notarget or not (that
+     code does not read the cheat). It rode through the Pair into S and walked off the belt to the player.
+   - *The player in H*, out of sight of the whole way: asleep all the way (spawn state, no target), through GREEN
+     turned, round K's corner (its buffer held it; 11.8 off the belt's middle after), through the Pair, to S's
+     scale: (2625.7, 180.2), on the belt (`impRoundAsleep`, `impRoundToS`).
+F. **The player under the press** (god mode off, health 1000 so as to last, given back after): riding in from H
+   through RED, held at the hatch (x 1088) under the press; the stroke stops on the head (56) and takes 10 every
+   4 tics: 100 health in 36 tics (**a player with 100 is dead in the first stroke**), then the press gave up at
+   its 105 tics and went up, 260 to 270 taken in 101 to 104 tics from the first hurt (88.3 to 90.9 a second). Walking west (the walk key, as eight.zs
+   drives it) from the stroke's going up to the next stroke: 14.5 units against the belt in 53 tics, still under
+   the press; the next stroke took 260 more. Running west: off the press (x 994) in 19 tics.
+G. **Nothing else disturbed.** A crate through RED, under the running press (the head down to 92 over it) and the
+   hatch, through GREEN into K, to 103, stamps "1,3": over the press 8.000 tics at vel.x 7.250, as idle
+   (`beltSpeedUnderPress`, `crateThroughPressAndGreen`); frames, doors, stations and the press stayed put
+   (`framesAndDoorsStayPut`); the far side of RED (at x 784) and the door hung in 102 near the moving sector
+   worked as before.
+
+**For MAP17's "the line delivers"**, from the above:
+- A press made this way (the belt alone under it, 64 long before a 40 hatch, `AjarBeltPress`) kills what a 40
+  hatch holds on a 64 belt (imp 20 tics, sergeant 8, demon 56, two imps queued at once in one stroke) and leaves
+  the line clear: corpses, a dropped gun and a barrel's remains pass the hatch and ride on with the crates, which
+  it never touches. 64 is enough for a demon (radius 30) held at the hatch.
+- A throat was not needed for sleeping monsters: they stay on the belt hurt, and one held under the head cannot
+  step aside. Awake monsters leave the belt over a 16 curb at once (MODE 6, and D here); the press only gets the
+  ones that stay on.
+- An ambush by belt wakes as soon as it sees the player through the door ahead of it: in H through RED before
+  it reaches the frame, in K through the Pair (E); both times Ajar's door sight (`AjarSense`), which also
+  ignores notarget. To arrive
+  asleep at the press, the line must not see the player on the way, frames and far sides included. Awake, they
+  arrive anyway (the belt carries them through the door) and step off on the far side.
+- Corpses go where the crates go and gather at the next empty frame; a demon's (radius 30) caught on the corner
+  of a curb at K's corner and lies there off the belt. Corners and frame recesses where corpses could pile were
+  not looked at beyond that.
+- A barrel: the press sets it off in one stroke, and the belt carries the dying barrel 32 to 50 past the hatch
+  before it goes off (12 to 14 tics): the blast is on the far side of the hatch wall, 80 to the player at 64,
+  15 to 33 at about 130, nothing at 197. A barrel meant to pass the hatch unharmed wants a hatch of 44 or more
+  and no press (as before); a barrel goes round the line through a turned door and a Pair untouched.
+- The player held at the hatch under a running press dies in its first stroke (36 tics on the head); walking
+  does not get them off against a belt of 8, running does (19 tics). The press cell as a place the player can
+  ride into is a death trap unless the belt there is slower or the player can get off it sideways.
+
+**Runs** (2026-12-04; logs were kept off the /data disk, not in the tree).
+- Before any change, a quick build of the untouched tree: `MAP=BELT MODE=1..6` and `MAP=MAP17 MODE=1` and `3`,
+  all checks 1 (`levelExited=1` in MAP17 MODE=1). With the press, the same eight runs give the same sorted
+  `AJARTEST name=value` lines (BELT 14, 9, 7, 22, 26, 5 lines; MAP17 73 and 57, counting the `stamps=` and
+  `checker=` lines); BELT 1 to 5 the same even in their info lines, BELT 6 differing only where its awake imp
+  wanders (Doom's chase).
+- `MAP=BELT MODE=7`: 42 checks, all 1, the same lines on runs 2 and 3 (quick build) and run 4 (full build). Run
+  1 (earlier script) had its blast check too strict (0 at 192: the barrel went off 6 from where it was looked
+  for); the check now asks only that the barrel was set off under the press.
+- The package against the untouched tree's, both quick and full: 4897 files each; only `maps/BELT.wad`,
+  `zscript/belt.zs` and `mapinfo.txt` (the line for 20100) differ; the other 59 map wads byte for byte the same.
+- mapcheck, thingcheck, itemcheck on map_belt: 0 problems each, as before (59 sectors, 16 things; before 56,
+  15).
+- The full `./build.sh` (with the solver) succeeded; on it `MAP=BELT MODE=7` 42 of 42 and `MAP=MAP17 MODE=1`
+  the same lines as before the change, `levelExited=1`.
+
+**Not tested / not played by hand.** A press over a belt of 4 (MAP17's speed); a press with the curbs under it,
+or a throat; other monsters (only imp, demon, sergeant; nothing taller than 56 or wider than 30); the press
+coming down on a monster already awake and walking; the player crushed with 100 health (computed from the
+measure, not let happen); a barrel through BLUE or with the hatch at 44; what a corpse pile does at a frame
+when a door is taken (`CratesClear` moves only crates); the press's look (CEIL5_2, METAL are placeholders) and
+sound; the game by hand: `MAP=BELT ./run.sh` in the worktree (the press runs only in MODE 7).
 
 ## The found door is a plain door (2026-12-04)
 
