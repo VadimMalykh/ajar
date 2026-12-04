@@ -48,9 +48,11 @@ own; no board was promised.
   no building unless a view shows a fault). MAP26: whether The Citadel has skull-locked doors on the way from
   the alcove to its courtyard, so that the castle is walked only after the night room (no test walks it on foot:
   a scripted walk with no skulls). MAP17: whether frame 104 is seen before it is reached (it stands in the same
-  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP24: whether the
-  brass pier of 146 BEFORE is seen on the first visit to yard A. MAP34: whether the lamps of rooms 2 and 3 are
-  lit in the past (their ceilings there use the flat of the dead lamps).
+  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP34: whether the
+  lamps of rooms 2 and 3 are lit in the past (their ceilings there use the flat of the dead lamps). (The fourth,
+  MAP24's "whether the brass pier of 146 BEFORE is seen on the first visit to yard A", is settled otherwise,
+  2026-12-04: since the first door is found NOW, pier 146 is a plain pier on the first visit and brass only while
+  a door hangs in pier A; it stands outside the railed plot in plain sight, view 10 of `MAP=MAP24 MODE=3`.)
 
 ### MAP17 "Made to Order"
 
