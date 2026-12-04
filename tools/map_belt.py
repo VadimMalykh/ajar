@@ -10,6 +10,9 @@ everything can be walked to:
     RED, GREEN, BLUE and both TEAL leaves.
   P, the press: from RED's far side to frame 102. Half-way the belt goes
     through a wall by a hatch 40 high: a crate passes, the player does not.
+    Just before the hatch, the press (AjarBeltPress, belt.zs): a stretch of
+    belt 64 long whose ceiling comes down to 40 and up again, crushing what
+    the hatch holds; idle but in MODE=7.
   K, the kiln: from GREEN's far side, in its north wall (a frame's traveller
     comes out turned), south to a corner and east to frame 103.
   S, the scale: frame 104 (for a Pair leaf: no colour leads here), a short
@@ -23,7 +26,8 @@ from ajarmap import RED, GREEN, BLUE, TEAL, BELT_TAG, CURB_W, belt, recess, far_
 from udmf import Map, rect
 
 m = Map()
-CRATE_T, STATION_T = 20094, 20095
+CRATE_T, STATION_T, PRESS_T = 20094, 20095, 20100
+PRESS_X, PRESS_TOP = 1040, 128    # the press over P's belt: x 1040..1104, its head 128 over the belt when up
 HCOL, PCOL, KCOL, SCOL, HALLC = 0xD8E8FF, 0xFFD8C8, 0xD8FFD0, 0xF0E0FF, 0xE8E8E8
 TH, TP, TKV, TKH, TS = (BELT_TAG + i for i in range(1, 6))   # one tag a belt direction
 Y0, Y1 = 160, 224          # the belts of H, P and K's last run lie between these
@@ -44,7 +48,13 @@ recess(m, (640, Y0), (640, Y1), (1, 0), 0, 101, 201, color=HCOL, tag=TH)
 # P: x 800..1440, a wall 16 thick at x 1104..1120 with the hatch in it
 strips(800, 1104, 384, PCOL)
 strips(1120, 1440, 384, PCOL)
-belt(m, (800, 192), (1104, 192), TP, color=PCOL)
+belt(m, (800, 192), (PRESS_X, 192), TP, color=PCOL)
+# the press (MODE=7): the last 64 of the belt before the hatch is its own sector, its ceiling the press's head
+# (128 over the belt when up) that AjarBeltPress brings down to 40 (the hatch's height) and up again. The curbs
+# beside it are the belt's own (16 high), not under it.
+m.sector(rect(PRESS_X, Y0, 1104, Y1), ceil=PRESS_TOP, ftex="FLAT20", ctex="CEIL5_2", wall="METAL", color=PCOL, id=TP)
+for y in (Y0 - CURB_W, Y1):
+    m.sector(rect(PRESS_X, y, 1104, y + CURB_W), floor=ajarmap.CURB_H, ftex="STEP1", side="METAL", color=PCOL)
 m.sector(rect(1104, Y0, 1120, Y1), ceil=40, ftex="FLAT20", light=160, color=PCOL, id=TP)      # the hatch
 belt(m, (1120, 192), (1440, 192), TP, scroll=False, color=PCOL)
 recess(m, (800, Y0), (800, Y1), (-1, 0), 0, far_id(RED), 101, far_colour=RED, color=PCOL, tag=TP)
@@ -87,6 +97,8 @@ ajarmap.door(m, RED, 80, 72, angle=90)
 ajarmap.door(m, GREEN, 160, 72, angle=90)
 ajarmap.door(m, BLUE, 240, 72, angle=90)
 ajarmap.pair(m, TEAL, (320, 72, 90), (400, 72, 90))
+# the press, idle (args[3]) until MODE 7 starts it: down to 40 over the belt at 4 a tic, 35 tics between strokes
+m.thing(PRESS_X + 32, 192, PRESS_T, args=(40, 4, 35, 1, 0))
 
 if __name__ == "__main__":
     import sys
