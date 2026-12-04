@@ -1423,7 +1423,7 @@ def make_all():
     import gfx_longrun; gfx_longrun.make(out)                    # MAP21's apparatus, three looks (and the ghosts and pictures it asks for)
     import gfx_clockdept                                         # MAP18's own: the sign of a one-sided doorway
     import map_clockdept                                         # ... on the walls the map hangs it on
-    gfx_clockdept.make(out, map_clockdept.SIGNPLATES)
+    gfx_clockdept.make(out, map_clockdept.SIGNPLATES, map_clockdept.TOWER_DIAL)    # (and the clock tower's dial)
     import gfx_look17                                            # MAP17's and MAP18's own looks (AJAR_LOOK17, AJAR_LOOK18;
     gfx_look17.make(out)                                         # 0 or the table as built: nothing)
     import gfx_lift                                              # the lift's buttons (MAP12)

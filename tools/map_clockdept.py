@@ -468,6 +468,8 @@ FENCE = 48          # no monster stands or fires nearer than this to an odd face
 ODD_LINES = []      # (a, b): every odd face and gate, for the check that no monster is placed near one
 SIGNPLATES = {}     # (look, wall, shift, top row, times the wall's height): name; gfx_clockdept.make draws them
 SIGN_TOP = 68       # the plate's top is this high over the floor (32 high: eye height in the middle)
+TOWER_MOUTHS = set()    # the clock tower's four doorways' mouths, on its faces (the court's side)
+TOWER_DIAL = {}         # (look, wall, height): name: the tower's dial over each (gfx_clockdept.tower_dial)
 
 
 def fence(*points):
@@ -812,6 +814,23 @@ for n, (dx, dy) in zip((1, 2, 3, 4), ((0, 1), (1, 0), (0, -1), (-1, 0))):
     a1, a2 = (P(hx - dy * 32, hy - dx * 32), P(hx + dy * 32, hy + dx * 32))
     b1, b2 = (P(tx - dy * 32, ty - dx * 32), P(tx + dy * 32, ty + dx * 32))
     fixed(n, a1, a2, (dx, dy), U, "nosize", b1, b2, (-dx, -dy), G, "court")
+    TOWER_MOUTHS.add(frozenset((tuple(b1), tuple(b2))))
+# The tower's clock (PLAN.md, "MAP17 and MAP18: the Institute's look kept"): over each of its four doorways, seen
+# from the court, the arch's face (AJARCH, the upper over the doorway's mouth) is the tower's own wall (MAP11's LB,
+# as on either side of the doorway, in line with it) with a dial stopped at a quarter to twelve. Only that upper
+# changes: the texture is the gap's height (the court's ceiling over the doorway's head), so that, pegged to the
+# doorway's head as an upper is, it stands as the wall beside it does (gfx_clockdept.tower_dial).
+if LOOK:
+    TOWER_DIAL[(LOOK, "LB", COURT["ceil"] - (G + ajarmap.DOOR_H))] = f"AJCLKD{LOOK}"
+
+    def _tower_dial(ld, sides, a, b, si, other, tex, _before=m.line_hook, _dial=f"AJCLKD{LOOK}"):
+        if _before:
+            _before(ld, sides, a, b, si, other, tex)
+        if frozenset((a, b)) in TOWER_MOUTHS:
+            for k in ("sidefront", "sideback"):
+                if k in ld and sides[ld[k]].get("texturetop") == "AJARCH":
+                    sides[ld[k]]["texturetop"] = _dial
+    m.line_hook = _tower_dial
 
 # ONESIDE site 1, the longer way east: the corridor between the court and the
 # rotunda (192 wide) has a wall across it with a doorway, plain walking west.
