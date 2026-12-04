@@ -1424,6 +1424,8 @@ def make_all():
     import gfx_clockdept                                         # MAP18's own: the sign of a one-sided doorway
     import map_clockdept                                         # ... on the walls the map hangs it on
     gfx_clockdept.make(out, map_clockdept.SIGNPLATES)
+    import gfx_look17                                            # MAP17's and MAP18's own looks (AJAR_LOOK17, AJAR_LOOK18;
+    gfx_look17.make(out)                                         # 0 or the table as built: nothing)
     import gfx_lift                                              # the lift's buttons (MAP12)
     gfx_lift.make(out)
     import gfx_water                                             # the water lab's gauge and wheel

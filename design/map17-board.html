@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajar MAP17 and MAP18 looks</title>
+<style>
+/* A choosing sheet, as MAP26's board (design/map26-board.html), with no fonts or anything else fetched: one band per
+   group of each map, its notes and pick on the left, on the right each of its views as a row of four tiles (the level
+   as it is and the three looks). Images: <map>/<look>/view_NN.jpg (tools/board17_shots.sh). */
+:root {
+  --bg: #eceef1; --panel: #f8f9fb; --fg: #1a1f27; --muted: #5b6573; --line: #cfd4dc;
+  --accent: #b3402e; --chip: #dfe3e9; --pick: #1f6f5c;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --panel: #1c2027; --fg: #e6e9ee; --muted: #98a2b0; --line: #313844;
+  --accent: #e8735e; --chip: #2a303a; --pick: #5fc7ad; color-scheme: dark } }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); margin: 0; padding: 28px 16px 64px; }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3, h4 { font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.15; }
+h2 { font-size: 21px; }
+h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h4 { font-size: 15px; }
+p { margin: 0; max-width: 70ch; }
+.muted { color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.stamp { font-size: 13px; color: var(--muted); }
+.stamp b { color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
+.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.look { display: flex; flex-direction: column; gap: 8px; }
+.look h4 span, .opt h4 span { color: var(--accent); margin-right: 6px; }
+.look p { font-size: 13.5px; }
+.mapband { display: flex; flex-direction: column; gap: 30px; }
+.maphead { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border-bottom: 2px solid var(--fg); padding-bottom: 8px; }
+.part { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; border-top: 1px solid var(--line); padding-top: 22px; }
+.part > * { min-width: 0; }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.side p { font-size: 13.5px; }
+.main { display: flex; flex-direction: column; gap: 18px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.picks button, .copy, .asmap { font: 500 13px var(--body); color: var(--fg); background: var(--chip);
+  border: 1px solid var(--line); padding: 6px 11px; cursor: pointer; }
+.picks button[aria-pressed="true"] { background: var(--pick); color: var(--bg); border-color: var(--pick); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.when { display: flex; flex-direction: column; gap: 6px; }
+.when > h3 b { color: var(--fg); }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 12px; }
+.opt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.opt button.shot { all: unset; cursor: zoom-in; display: block; line-height: 0; border: 1px solid var(--line); }
+.opt img { width: 100%; height: auto; aspect-ratio: 819 / 472; display: block; background: var(--chip); }
+.opt .none { aspect-ratio: 819 / 472; display: flex; align-items: center; justify-content: center; background: var(--chip);
+  color: var(--muted); font-size: 13px; border: 1px dashed var(--line); line-height: 1.2; }
+.opt.big { grid-column: 1 / -1; }
+.opt.big button.shot { cursor: zoom-out; }
+.opt.chosen button.shot, .opt.chosen .none { border-color: var(--pick); box-shadow: 0 0 0 2px var(--pick); }
+.opt h4 { font-size: 14px; }
+.opt.plain h4 { color: var(--muted); font-weight: 500; }
+.sum { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sum output { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.sum .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 820px) { .part { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 25px; } }
+</style>
+<div class="wrap">
+  <header>
+    <div class="stamp"><b>Not chosen yet</b> &nbsp;MAP17 "Made to Order" and MAP18 "Time and Motion" · captured 4 Dec 2026 · GZDoom</div>
+    <h1>Made to Order and Time and Motion: their own look</h1>
+    <p>Both maps now wear MAP11's Post Box, the Institute's look. These are three looks of their own, each covering both maps, so that MAP18 can be dressed as MAP17 is.</p>
+    <p class="muted">Nothing moves in any look. Walls, floors, ceilings, furniture faces and the plates over ways change, and pictures are hung on plain walls. Geometry, light, doors, belts, crates, notes, the dispatcher's boards, the checkers' lamps, MAP18's levers, lamps and emitters, the frames, far sides and night rooms all stay as they are. Pick a look for each group and paste the line near the bottom into the chat. Rows can be mixed freely, and MAP18's "as MAP17" button sets all of its groups to MAP17's most-picked look. Click a picture to enlarge it. A look not shot yet shows "not built yet".</p>
+  </header>
+  <section class="stack">
+    <h3>The looks</h3>
+    <div class="looks" id="looks"></div>
+  </section>
+  <section class="stack" id="maps" style="gap:56px"></section>
+  <section class="sum">
+    <h2>Your picks</h2>
+    <p class="muted" style="font-size:13.5px">Picks are kept in this browser only. To dress the levels, paste this line into the chat.</p>
+    <output id="picksline"></output>
+    <div class="row"><button type="button" class="copy" id="copy">Copy</button><span class="muted" id="copied" style="font-size:13px" role="status"></span></div>
+  </section>
+</div>
+<script>
+// tools/look17.py: the groups (MIX, GROUPS); the tours: src/zscript/map17.zs MtoLook (MODE=6), map18.zs TamLook (MODE=11).
+const LOOKS = [
+  ["0", "As it is (Post Box)", "MAP11's Post Box, as both maps are built now: green or blue oil paint over yellowed whitewash, brown lino, khaki steel, red stencils. The walls are in the doors' and the stamps' colours, which the three new looks avoid."],
+  ["1", "Goods Shed", "A railway goods depot of about 1910 that the Institute was built onto. Yellow stock brick, whitewashed above a black tarred dado. Wood-block and stone-flag floors, timber trusses with roof lights, boarded ceilings in the small rooms. Black cast-iron plates with cream letters, enamel notices, hooks and chains. MAP17: a receiving shed, a sooted press hall on stone, a firebrick kiln banded with iron, a matchboard clerk's office, a loading bank with a platform scale. MAP18: setts and a stone coping in the yard and court, a station clock tower, a signal cabin round the levers, the long shed, a roundhouse, a booking hall in glazed brick, a mess room, and brick vaults over the basement."],
+  ["2", "Plant No. 2", "The Institute's own production block of the Post Box years, used hard. Bare precast concrete panels over a dado of dark machine enamel, asphalt and screed with painted bay marks, ribbed slab ceilings with strip lights, glass brick high in the big halls, black and yellow hazard edges, buff steel plates with black letters. MAP17: a receiving bay, a heavy shop lined in steel plate, a furnace room with a lagged casing, a packing room, a shipping dock with pallet racking and a locker room. MAP18: slab paving and a concrete clock tower with a square dial, a control room of steel cabinets round the levers, a test track with white-edged lanes, the norm-setting bureau upstairs (steel desks, an output chart), a works canteen, service ducts with lagged pipes in the basement."],
+  ["3", "Sorting Office", "The Post Box taken at its word: the Institute's mail and parcels office, orderly and worn smooth. Honey pine matchboard under buff distemper and a picture rail, cream above; brown lino, scrubbed boards, stone flags; plaster ceilings with enamel shades, boarded ceilings with skylights in the big halls; brass, sorting frames, canvas sacks, signwritten boards with gilt letters. MAP17: a receiving office, a baling room, a sealing oven in cream glazed brick, labelling desks, a parcels counter with a brass scale and a strongroom. MAP18: a flagged yard and a rendered clock tower with a round dial, a panelled time office round the levers with a master clock, a sorting floor with lino lanes, a public hall ringed with writing desks, clerks' offices, a refreshment room, a dead-letter store in the basement."]];
+const MAPS = [
+  {id: "17", name: "MAP17 Made to Order", parts: [
+    {id: "hall", name: "The hall", text: "The hall where the hopper issues crates and the dispatcher's board hangs, and the store behind the hopper."},
+    {id: "press", name: "The press hall", text: "The press hall with the press and its checker, and the cell behind the glass."},
+    {id: "kiln", name: "The kiln", text: "The kiln: the tunnel the belt runs through, and its checker."},
+    {id: "label", name: "Labelling", text: "The labelling hall with its gantry."},
+    {id: "wing", name: "The wing", text: "The wing and the bay (bay 105 on the board), the shutter, the way to the night room and the closets."}],
+   views: [
+    ["The hall from its south-west corner: the hopper, the belt, the board", "hall"],
+    ["The hall from its north-east corner, back to its south wall", "hall"],
+    ["The hopper over the belt's head, the store's mouth under it", "hall"],
+    ["The store behind the hopper", "hall"],
+    ["The press hall from the north-west: the cell, the press", "press"],
+    ["The press hall from the south-east, back to the cell", "press"],
+    ["The press, from beside the cell's glass", "press"],
+    ["The kiln from the south-west: the tunnel", "kiln"],
+    ["The kiln from the north-east, back along the belt", "kiln"],
+    ["The kiln's east mouth, close", "kiln"],
+    ["Labelling from the south-west", "label"],
+    ["Labelling from the north-east", "label"],
+    ["Labelling's gantry", "label"],
+    ["The wing from the south-west", "wing"],
+    ["The wing from the north-east", "wing"],
+    ["The bay: its belt, the scale, the shutter", "wing"],
+    ["The way from the shutter to the night room", "wing"],
+    ["The closet south of the shutter", "wing"]]},
+  {id: "18", name: "MAP18 Time and Motion", parts: [
+    {id: "yard", name: "Yard and court", text: "The yard, the porter's hut and its archive (bigger inside: one group so they match), the court and the clock tower."},
+    {id: "halls", name: "The halls", text: "The regulator room with the levers, the delay hall with its three lanes, the stair hall and the stair, and the rotunda."},
+    {id: "ways", name: "The ways", text: "The porch, the entrance hall, the cloakroom, the corridors, the spine, the lift's landings and its car."},
+    {id: "rooms", name: "The upper rooms", text: "The hall with no size, the drawing office, the workshop, the offices, the archive, the timekeepers, the six-sided hall and the rooms by the paradoxes, the regulator store."},
+    {id: "canteen", name: "The canteen", text: "The canteen, the kitchen and the kitchen's steps down."},
+    {id: "basement", name: "The basement", text: "The stores, the cellar, the boiler room, and the cache and store behind the two shutters."}],
+   views: [
+    ["The entrance hall, from the start", "ways"],
+    ["The entrance hall from the north-east", "ways"],
+    ["The cloakroom", "ways"],
+    ["The yard from the porch", "yard"],
+    ["The yard and the porter's hut", "yard"],
+    ["Inside the hut (its archive)", "yard"],
+    ["The court and the clock tower", "yard"],
+    ["The tower's west face and its doorway (its clock is over each doorway, out of this view: see 06)", "yard"],
+    ["The regulator room's levers", "halls"],
+    ["The delay hall from the south-east", "halls"],
+    ["Down the long lane", "halls"],
+    ["The stair from its foot", "halls"],
+    ["The stair from its head", "halls"],
+    ["The rotunda and its pillar", "halls"],
+    ["The north corridor", "ways"],
+    ["The spine", "ways"],
+    ["The lift's car", "ways"],
+    ["The hall with no size", "rooms"],
+    ["The drawing office", "rooms"],
+    ["The workshop", "rooms"],
+    ["An office", "rooms"],
+    ["The archive", "rooms"],
+    ["The timekeepers", "rooms"],
+    ["The six-sided hall", "rooms"],
+    ["The canteen", "canteen"],
+    ["The kitchen", "canteen"],
+    ["The kitchen's steps down", "canteen"],
+    ["The stores", "basement"],
+    ["The cellar", "basement"],
+    ["The boiler room", "basement"]]}];
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
+  `<div class="look"><h4><span>${n}</span>${esc(name)}</h4><p>${d ? esc(d) : '<span class="muted">Not built yet.</span>'}</p></div>`).join("");
+let picks = {}, big = null;
+try { picks = JSON.parse(localStorage.getItem("map17-18-picks") || "{}") || {}; } catch (e) { picks = {}; }
+function tile(src, title, num, cls, alt, key) {
+  const shot = `<button type="button" class="shot" data-big="${key}" aria-label="Enlarge: ${esc(alt)}"><img src="${src}" alt="${esc(alt)}" loading="lazy" onerror="this.parentNode.outerHTML='<div class=&quot;none&quot;>not built yet</div>'"></button>`;
+  return `<div class="opt ${cls}${big === key ? " big" : ""}">${shot}<h4><span>${num}</span>${esc(title)}</h4></div>`;
+}
+function drawPart(map, p) {
+  const key = map.id + ":" + p.id, pk = picks[key];
+  const rows = map.views.map(([cap, g], v) => g !== p.id ? "" :
+    `<div class="when"><h3><b>${pad(v)}</b> · ${esc(cap)}</h3><div class="opts">${LOOKS.map(([n, name]) =>
+      tile(`${map.id}/${n}/view_${pad(v)}.jpg`, name, n, (n === "0" ? "plain" : "") + (pk === n ? " chosen" : ""), `${cap}, ${name}`, `${map.id}|${v}|${n}`)).join("")}</div></div>`).join("");
+  const bar = `<h3>Look</h3><div class="picks" role="group" aria-label="Look, ${esc(p.name)}">${
+    LOOKS.map(([n, name]) => `<button type="button" data-part="${key}" data-v="${n}" aria-pressed="${pk === n}">${n} ${esc(name)}</button>`).join("")}</div>`;
+  return `<div class="part"><div class="side"><h2>${esc(p.name)}</h2><p>${esc(p.text)}</p>${bar}</div><div class="main">${rows}</div></div>`;
+}
+function mostIn17() {
+  const n = {};
+  for (const p of MAPS[0].parts) { const v = picks["17:" + p.id]; if (v !== undefined) n[v] = (n[v] || 0) + 1; }
+  let best = null;
+  for (const [v, c] of Object.entries(n)) if (best === null || c > n[best] || (c === n[best] && +v < +best)) best = v;
+  return best;
+}
+function line() {
+  return MAPS.map(map => `MAP${map.id}: ` + map.parts.map(p => {
+    const v = picks[map.id + ":" + p.id];
+    return `${p.id} ${v === undefined ? "?" : v}`;
+  }).join(", ")).join("; ");
+}
+function draw() {
+  document.getElementById("maps").innerHTML = MAPS.map(map => {
+    const as = map.id === "18" ? `<button type="button" class="asmap" data-as="17">As MAP17${mostIn17() !== null ? ": " + mostIn17() + " " + esc(LOOKS[+mostIn17()][1]) : " (nothing picked there yet)"}</button>` : "";
+    return `<div class="mapband"><div class="maphead"><h2>${esc(map.name)}</h2>${as}</div>${map.parts.map(p => drawPart(map, p)).join("")}</div>`;
+  }).join("");
+  document.getElementById("picksline").textContent = line();
+  try { localStorage.setItem("map17-18-picks", JSON.stringify(picks)); } catch (e) {}
+}
+document.getElementById("maps").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.v !== undefined) picks[b.dataset.part] = b.dataset.v;
+  else if (b.dataset.as) { const v = mostIn17(); if (v === null) return; for (const p of MAPS[1].parts) picks["18:" + p.id] = v; }
+  else if (b.dataset.big) big = big === b.dataset.big ? null : b.dataset.big;
+  else return;
+  const y = window.scrollY; draw(); window.scrollTo(0, y);
+});
+document.getElementById("copy").addEventListener("click", () => {
+  const out = document.getElementById("picksline"), note = document.getElementById("copied");
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); note.textContent = "Selected: copy it with your keyboard."; };
+  try { navigator.clipboard.writeText(out.textContent).then(() => { note.textContent = "Copied."; }, sel); } catch (e) { sel(); }
+});
+draw();
+</script>
+</html>
