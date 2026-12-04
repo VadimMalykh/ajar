@@ -25191,8 +25191,9 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
 **There already, waiting for an answer.**
 - MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
   MAP25's end, where the player makes that minute.
-- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. Nothing yet
-  says that the painting is that door (its colour, the pier, the site behind it).
+- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. (Until
+  2026-12-04 the painting hung nowhere in the game as played and showed a teal leaf indoors: "The first door's loop
+  made readable", at the end, paints it as that door on the site and hangs it in MAP11, MAP21 and MAP24.)
 - MAP11's lobby: the board of honour with two photographs taken down. No answer yet (see 9).
 - MAP11: the machine, DO NOT OPEN ANYTHING. Answer: MAP25's end.
 - MAP01's cell: RED leaning by an empty frame. Answer: MAP30's end.
@@ -35567,3 +35568,53 @@ teleport?" Task `map26-cabin-floor`, Claude on Fable.
 - Looked for the same elsewhere in the built map: of its 12 sectors floored `GATE1` to `GATE3` the cabin was the one
   with no teleporter line on its edges; all 10 teleporter tags have a sector with a destination in it. (Underhalls'
   pad was made plain in the fourth version already.)
+
+## The first door's loop made readable: as decided (2026-12-04, Claude on Fable)
+
+**Vadim** (2026-12-04), asked how the institute came to study doors and told that it is MAP24's loop (the door found
+hanging on the building site, which the player left there): "now it's not quite readable that way (as a loop)", and
+to the ideas for showing it: "yes, let's do it".
+
+**What was wrong.** MAP24 says "this room exists because a door was found" (the test room goes when GREEN is taken
+BEFORE, two lines of text). Nothing says that this door is the one the institute's doors began with, that nobody
+made it, or that the player is the one who left it. And the painting THE FIRST DOOR, which "Seen early, explained
+later" counts as hanging in MAP11's lobby, hangs nowhere in the game as it is played: it is look 1's (Academy) long
+wall, MAP11 wears look 3 (the board of honour there) and MAP21's lobby THEN look 2 (the mosaic). It showed a teal
+leaf indoors.
+
+**Decided: three statements, each shown where the player stands.**
+
+1. **This is the first door** (the name, in two places that answer each other).
+   - *The painting THE FIRST DOOR*, painted again: yard A as it is BEFORE, seen from where the lobby's mouth will
+     stand, looking north: the sky, the site's ground, the brick pier of frame A with the green door hanging in it,
+     the watching instruments either side, a few of the staff in white coats, the old building's west face at the
+     right edge. A title plate under it, THE FIRST DOOR. One painter, fresh or aged.
+   - It hangs in **MAP11's lobby** (the north wall between the corridor's mouth and the clock, x 640..768; NOW,
+     aged) and in **MAP21's copy of that lobby** (NOW aged, THEN fresh): the question, asked at the institute's
+     front door. Look 1's long wall wears the same picture (not played; kept true).
+   - It hangs in **MAP24's lobby** (the west wall north of frame B, y 352..480; THEN fresh, NOW aged), in the first
+     view of the level beside the mouth through which the door itself is seen. BEFORE the player stands in the
+     painting.
+   - *A plate beside frame A* in the test room, THEN and NOW (the north wall just east of the frame):
+     THE FIRST DOOR / FOUND HANGING / ON THIS SITE. / NOT OURS.
+2. **Nobody made it** (the depot's words, in the same hand: MAP22's tag is FOUND IN THE YARD. NOT OURS.).
+   - *A fitters' tag on pier A* BEFORE, a card under the letter A over the mouth of 141: FOUND / HANGING. /
+     NOT OURS. It stays when the door is taken (it was written before).
+3. **Without it there are no doors here, and it was the player who left it.**
+   - *The painting follows the door* (the mouth's cause: a colour door hanging BEFORE in 141). Taken, the painting
+     was never painted: MAP24's lobby wall is bare there, THEN and NOW, beside the mouth that is walled up. Hung
+     back, it hangs again. If BLUE is what hangs in 141, the door in the painting is blue (the law: the first door
+     is whatever was left). Only MAP24's painting changes; MAP11's and MAP21's are other levels.
+   - *The level's two lines* become: "Nobody found a door here. / The test room was never built." when the mouth
+     first shuts, and "It was found after all. / You left it hanging." when a change first opens it again.
+
+**Not taken.**
+- A second look for the whole wing while no door hangs BEFORE (the institute with no doors at all): it says most and
+  costs a look board; the painting and the test room carry it.
+- The plan on the lobby's wall goes on showing the test room when it was never built.
+- The board of honour's photograph of "nobody: a frame with a door in it" ("Seen early", 9): THEN the lobby's long
+  wall is the mosaic, so the board is never seen whole; it wants its own place.
+- "The ten-year door is a copy of the found time door" (one loop out of the depot's and this one): it changes line 2
+  of "The story, as it is played" and hangs on the depot's level (28 or 29), which is not designed. Asked of Vadim.
+
+**Nothing moves**: no sector, frame, door, key, monster or thing of play changes; the proofs stay as they are.
