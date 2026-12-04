@@ -33,7 +33,10 @@ compare again in the lab, Doom's old door first among them.
 make_all() gives build.py:
     sounds/ajtake.wav                          the game's take (ajar/take)
     sounds/ajtake1.wav ... sounds/ajsetN.wav   family B's candidates, in table order
-    sndinfo.txt     ajar/take -> ajtake, ajar/take1..n -> ajtake1..n, ajar/set1..n -> ajset1..n
+    sounds/ajwater.wav ... sounds/ajwheel.wav  MAP20's water (WATER)
+    sounds/ajwind.wav, sounds/ajhum.wav        MAP25's wind AFTER and its machine's hum (AMBIENT): loops, made from
+                                               noise and sines alone
+    sndinfo.txt     ajar/take -> ajtake, ajar/take1..n -> ajtake1..n, ajar/set1..n -> ajset1..n, and the above
     ajsounds.txt    one line a sound, kind|logical name|its name|pitch: first
                     the game's two (kind gametake, gameset), then the
                     candidates (take, set), family A then B, read by the lab
@@ -589,8 +592,111 @@ WATER = [
 ]
 
 
+# --- MAP25: the wind AFTER under the open sky, the machine's hum NOW (PLAN.md, "MAP25: AFTER's music, the wind and the
+# machine's hum") ------------------------------------------------------------------------------------------------------
+# Loops made to meet themselves: everything that moves (a swell, a filter's sweep, a sine) goes round a whole number of
+# times in the loop's length, and the noise is made a little longer than the loop and its end laid over its start with
+# an equal-power fade (the two are unrelated noise: a plain fade would dip). The level is set by a gain and the limiter
+# alone (nothing with a memory after the seam is made), so the last sample runs on into the first.
+WIND_LOOP, HUM_LOOP = 8.0, 6.0      # s
+WIND_LOUD, HUM_LOUD = -18.0, -20.0  # dBFS, RMS of the loudest 100 ms: quiet beside the doors (LOUD) and the guns
+
+
+def _seamless(x, n, t=0.5):
+    """x (longer than n samples by S(t) at least) made a loop of n samples: its x[n:n + S(t)] faded over its start
+    with equal power, so that the loop's last sample runs on into its first."""
+    k = S(t)
+    out = x[:n]
+    for i in range(k):
+        f = (i + 0.5) / k
+        out[i] = x[i] * math.sqrt(f) + x[n + i] * math.sqrt(1 - f)
+    return out
+
+
+def _periodic(t, length, parts):
+    """sum of a * sin(2 pi k t / length + ph) for (k, a, ph) in parts: a curve that goes round with the loop."""
+    return sum(a * math.sin(2 * math.pi * k * t / length + ph) for k, a, ph in parts)
+
+
+def _resonator(x, centre, q):
+    """A two-pole band-pass whose centre (Hz) is centre(i) at sample i; unity gain at its peak."""
+    out, y1, y2 = [], 0.0, 0.0
+    for i, v in enumerate(x):
+        f = centre(i)
+        r = math.exp(-math.pi * f / q / OUT)
+        y = (1 - r) * v + 2 * r * math.cos(2 * math.pi * f / OUT) * y1 - r * r * y2
+        y2, y1 = y1, y
+        out.append(y)
+    return out
+
+
+def _level(x, loud):
+    """The loudest 100 ms at `loud` dBFS through the limiter, DC off: memoryless, so a loop stays one."""
+    m = sum(x) / len(x)
+    x = [v - m for v in x]
+    target = 10 ** (loud / 20)
+    g = target / (loudest(x)[0] or 1e-9)
+    for _ in range(40):
+        y = limit([v * g for v in x])
+        e = loud - db(loudest(y)[0])
+        if abs(e) < 0.05:
+            break
+        g *= 10 ** (e / 20)
+    return y
+
+
+def seam_ok(x):
+    """The step from the loop's last sample to its first is no bigger than the steps inside it (their 99.9th
+    percentile): no click where it starts again."""
+    steps = sorted(abs(x[i + 1] - x[i]) for i in range(len(x) - 1))
+    return abs(x[0] - x[-1]) <= steps[int(len(steps) * 0.999)]
+
+
+def wind_after():
+    """The wind AFTER under the open sky (an 8 s loop): low noise, a band of it whistling through the ruin, its centre
+    sweeping 280..760 Hz with the gusts, both swelling slowly (three gusts in the loop, one bigger), no tone held."""
+    n, extra = S(WIND_LOOP), S(0.6)
+    L = WIND_LOOP
+
+    def gust(i):           # 0..1, round the loop: one big swell, two smaller on it
+        t = (i % n) / OUT
+        return min(1.0, max(0.0, 0.5 + _periodic(t, L, ((1, 0.32, 0.4), (2, 0.14, 2.1), (3, 0.08, 4.0)))))
+    raw = _noise((n + extra) / OUT, 30)
+    body = lowpass(lowpass(highpass(raw, 60), 320), 700)
+    whistle = _resonator(_noise((n + extra) / OUT, 31), lambda i: 280 + 480 * gust(i), 5.0)
+    whistle = lowpass(whistle, 1800)
+    a, b = norm(body), norm(whistle)
+    x = [(0.3 + 0.7 * gust(i)) * a[i] + (0.1 + 0.9 * gust(i) ** 2) * 0.6 * b[i] for i in range(n + extra)]
+    return _seamless(x, n)
+
+
+def machine_hum():
+    """The machine running (a 6 s loop): a low hum at 55 Hz and its harmonics, a second 110 a half-cycle off beating
+    slowly against the first, a faint hiss of air through it, the whole breathing a little twice a loop."""
+    n, extra = S(HUM_LOOP), S(0.6)
+    L = HUM_LOOP
+    tones = ((55.0, 1.0), (110.0, 0.7), (110.5, 0.45), (165.0, 0.3), (220.0, 0.18), (330.0, 0.08))
+    for f, _ in tones:
+        assert abs(f * L - round(f * L)) < 1e-9, f        # whole cycles in the loop
+    air = norm(lowpass(lowpass(highpass(_noise((n + extra) / OUT, 32), 200), 900), 1400))
+    x = []
+    for i in range(n + extra):
+        t = (i % n) / OUT
+        v = sum(a * math.sin(2 * math.pi * f * t) for f, a in tones) / 2.0
+        breathe = 1 + _periodic(t, L, ((2, 0.08, 0.0),))
+        x.append(v * breathe + 0.05 * air[i])
+    return _seamless(x, n)
+
+
+AMBIENT = [
+    # logical name   lump       the recipe       loudness     what plays it
+    ("ajar/wind",    "ajwind",   wind_after,     WIND_LOUD,   "MAP25 AFTER under the open sky (after.zs AjarSkyWind)"),
+    ("ajar/hum",     "ajhum",    machine_hum,    HUM_LOUD,    "MAP25's machine running, NOW and THEN (ledger25.zs)"),
+]
+
+
 def wav(x):
-    samples = [max(-32768, min(32767, int(round(v * 32767)))) for v in x]
+    samples =[max(-32768, min(32767, int(round(v * 32767)))) for v in x]
     b = io.BytesIO()
     with wave.open(b, "wb") as w:
         w.setnchannels(1)
@@ -629,7 +735,12 @@ def make_all():
         for logical, lump, recipe, loop in WATER:
             out[f"sounds/{lump}.wav"] = wav(_loop(_loud(recipe())) if loop else finish(recipe()))
             snd.append(f"{logical}\t{lump}\t\t// MAP20: {first_line(recipe)}")
-        listing = game + [l for l in listing if l.startswith("take")] + own["take"] + [l for l in listing if l.startswith("set")] + own["set"]
+        for logical, lump, recipe, loud, who in AMBIENT:
+            x = _level(recipe(), loud)
+            assert seam_ok(x), logical
+            out[f"sounds/{lump}.wav"] = wav(x)
+            snd.append(f"{logical}\t{lump}\t\t// {who}: {first_line(recipe)}")
+        listing =game + [l for l in listing if l.startswith("take")] + own["take"] + [l for l in listing if l.startswith("set")] + own["set"]
         out["sndinfo.txt"] = "\n".join(snd) + "\n"
         out["ajsounds.txt"] = "\n".join(listing) + "\n"
         _made = out
