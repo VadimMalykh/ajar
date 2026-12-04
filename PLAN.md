@@ -37026,3 +37026,37 @@ line to paste. A copy of its folder and the eight contact sheets: `~/data-rescue
 yet: `MIX` is 0 for every group, so the game's build is the level as it was. When Vadim has picked: `MIX` in
 `tools/look17.py`, the diff of the unset build against the `AJAR_LOOK17/18=<n>` builds that were tested, and the two
 lines of "Owed" (MAP17, MAP18: a look of its own) struck.
+
+## MAP17 and MAP18: the Institute's look kept, things of their own (look 4; 2026-12-04)
+
+Vadim on the board of looks 1 to 3 (2026-12-04): "it refused for both levels our institute look (greenigh-bluyish
+walls, etc), which should be consistent for all levels. So from what you propose I can only choose 'As it is'".
+And on things of their own on the Institute's walls: "yes this can be added, as well as other elements, but some
+elements (most noticable, like walls or some common signs) shyould be consistent." So looks 1, 2 and 3 are refused
+(their modules stay behind the switches, off the board), and the rule for every level in the Institute is: **the
+walls, floors, ceilings, the names over ways, the door faces, the pictogram plates and MAP11's own pictures are the
+Institute's and are not up for choice; a level's own look is what stands and hangs in front of them.**
+
+**Look 4, "Its own things".** Nothing of Post Box is redrawn but furniture. It adds:
+
+- pictures of the level's own trade on free pieces of wall (where looks 1 to 3 hung theirs), each drawn on the
+  Institute's wall as it is there, in Post Box's manner (typed or stencilled notices in red or black on a pale
+  board in a thin dark frame, khaki or grey-green steel cabinets, yellowed paper);
+- furniture from the side and its tops redrawn as the place's own where the trade asks for it (shelving, lockers,
+  racks, benches, cabinets, machines), in the Institute's materials: khaki steel, brown wood, brown lino tops.
+
+MAP17, pictures: the hall GOODS INWARDS / ALL DELIVERIES TO BE BOOKED IN and a hazard board; the press hall DANGER
+/ KEEP CLEAR OF THE PRESS (the press works from "the line delivers" on); the kiln a FURNACE TEMP chart; labelling
+the stencil bench; the wing the weighbridge's dial cabinet; beside the bay BAY 105. Furniture: the store's steel
+shelving with stencilled cartons, the closets' lockers, the wing's racks, labelling's bench.
+MAP18, pictures: the yard's pass notice; the entrance a time clock at 11:45 between two card racks; the regulator
+room a chart recorder; the delay hall CAUTION / TESTS IN PROGRESS; the north corridor a safety notice; the drawing
+office an OUTPUT chart against a NORM; the workshop a goggles notice; the canteen a shift rota; the boiler room
+BOILER HOUSE. Furniture: the regulator room's cabinets, the archives' shelving with box files, the drawing office's
+plan chests, the workshop's machines, the cellar's drums, the stores' shelving, the boilers.
+
+**The tower's clock** (the outline check; owed whatever the look): the court's clock tower gets a dial at 11:45 over
+each of its four doorways in the level as built (look 0 too), on the Institute's wall.
+
+`MIX` is 4 in every group once it passes its checks: the game's build is the Institute's look with the level's own
+things. The board shows two picks a row, "0 as it was" and "4 its own things", so that Vadim can take a row back.
