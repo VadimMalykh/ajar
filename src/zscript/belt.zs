@@ -777,7 +777,7 @@ extend class AjarHandler
 	Array<double> bpStrokeLow;
 	double bpIdleT, bpIdleIn, bpIdleV;       // the crate with the press idle: 900..1200, over the press, vel in it
 	Vector3 bpExplode;                       // where the barrel went off in C0
-	Vector2 bpAt;
+	Vector2 bpStood;
 	bool bpSpeedOk;
 	AjarPressRider bpSub, bpCrate, bpGun;
 
@@ -1160,11 +1160,11 @@ extend class AjarHandler
 			bpSub = BPRide("ExplosiveBarrel", 1000, 192, t, "barrel" .. int(d));
 		}
 		let r = bpSub;
-		if (r.explodeAt == t) { bpX1 = (mo.pos.xy - r.explodePos.xy).Length(); bpX2 = max(abs(mo.pos.x - r.explodePos.x), abs(mo.pos.y - r.explodePos.y)); bpAt = mo.pos.xy; }
+		if (r.explodeAt == t) { bpX1 = (mo.pos.xy - r.explodePos.xy).Length(); bpX2 = max(abs(mo.pos.x - r.explodePos.x), abs(mo.pos.y - r.explodePos.y)); bpStood = mo.pos.xy; }
 		if (!(r.explodeAt && t - r.explodeAt >= 10) && tt < 500) return false;
 		int lost = 100 - mo.health;
 		BPInfo(String.Format("C: the blast at %.0f: barrel set off t=%d (stroke %d), went off t=%d at (%.1f,%.1f) in %s; the player stood at (%.1f,%.1f): %.1f from it (%.1f along the bigger axis, Doom's measure), lost %d health",
-			d, r.died, r.strokeAtDeath, r.explodeAt, r.explodePos.x, r.explodePos.y, BPRoom(r.explodePos), bpAt.x, bpAt.y, bpX1, bpX2, lost));
+			d, r.died, r.strokeAtDeath, r.explodeAt, r.explodePos.x, r.explodePos.y, BPRoom(r.explodePos), bpStood.x, bpStood.y, bpX1, bpX2, lost));
 		Check("blastAt" .. int(d) .. "Measured", r.explodeAt > 0 && r.died > 0 && r.deathPos.x > 1040 && r.deathPos.x < 1104);
 		BPHealth(mo, 100);
 		BPCheats(mo, true, true);
