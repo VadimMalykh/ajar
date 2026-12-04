@@ -35276,3 +35276,16 @@ as posed, 108 clear now (was hinged on its other jamb); the arena's gates as on 
 **Left out, and in "Owed"** (MAP26): played by hand and the fights tuned (The Citadel's and the whole Circle's
 included); puzzle places of other Doom II maps (Vadim, 2026-12-03; nothing designed). Nothing of the design is left
 out.
+
+## MAP26: the lion's cabin's floor was a teleporter's pad (mended 2026-12-04)
+
+Vadim (2026-12-04, playing the fourth version, a shot into the open cabin behind the lion): "why it shown as
+teleport?" Task `map26-cabin-floor`, Claude on Fable.
+
+- Wrong: the cabin (Tricks and Traps' sector 16) is id's arrival point, floored with the pad's star (`GATE1`). The
+  lion's cage switched its teleporter off (line 249) and left the flat: a pad that takes nobody anywhere.
+- Done: `tools/map_anydoor.py` `hub()` floors the cabin with the room's `FLAT18` (as the door 20 and the room 18).
+  Its light (224, id's) and ceiling are as they were.
+- Looked for the same elsewhere in the built map: of its 12 sectors floored `GATE1` to `GATE3` the cabin was the one
+  with no teleporter line on its edges; all 10 teleporter tags have a sector with a destination in it. (Underhalls'
+  pad was made plain in the fourth version already.)
