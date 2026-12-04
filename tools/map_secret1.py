@@ -284,7 +284,9 @@ class Hall:
                 # frame, and is clear inside it
                 over(ga, gb, W, lower=tx(W), dontpegbottom=True)
                 ia, ib = (ga[0] + u[0] * 16, ga[1] + u[1] * 16), (gb[0] + u[0] * 16, gb[1] + u[1] * 16)
-                over(ia, ib, "B", lower=tx("B"), dontpegbottom=True, mid=tx("GL"), midboth=True)
+                # (the first hall's north box, whose glass faces the way in, has the cracked, taped pane: look 3's GX)
+                pane = "GX" if LOOK == 3 and k == 1 and n == 2 else "GL"
+                over(ia, ib, "B", lower=tx("B"), dontpegbottom=True, mid=tx(pane), midboth=True)
                 over(da, db, "B")
             # the zone: the box, its glass, and the recess and stub of its door
             lo = (bx - u[0] * 135 - abs(v[0]) * 112, by - u[1] * 135 - abs(v[1]) * 112)
