@@ -36225,12 +36225,12 @@ D. **An ambush by belt.**
    - *In sight* (the player at (1000, 96) in P beside the belt west of the hatch, facing west, not notarget):
      the three imps woke in H, 5 or 6 tics before coming out of RED's far side, at x 595 to 611 on H's
      belt: they saw the player through RED (the frame at 656), and it was Ajar's door sight that woke them
-     (their first target an `AjarLure`, `AjarSense` in enemies.zs; run 3). They came through all the same, carried, 81 to 82, 116 to 117 and 151 to
+     (their first target an `AjarLure`, `AjarSense` in enemies.zs; recorded in run 4). They came through all the same, carried, 81 to 82, 116 to 117 and 151 to
      152 tics after the first was put on, never meeting (35 tics apart is some 250 units on the belt; nothing
      stood in a doorway). In P they stepped off the belt over the curb 29 to 43 tics after coming through. 200 tics after the
      last came through: run 1, all three alive off the belt on the south side, near the player, none under the
      press; run 2, two so, and the third stayed on the belt, was held at the hatch, pressed and killed (20 tics
-     from the first hurt), its corpse on to 102; run 3, two so, the third alive on the belt at x 962, west of
+     from the first hurt), its corpse on to 102; runs 3 and 4, two so, the third alive on the belt at x 958 and 962, west of
      the press. Awake, what each does is Doom's chase and differs from run to run.
    - *Out of sight* (the player in S, notarget): all three rode asleep to the hatch. The first was held there,
      the second right behind it (x 1044, its box 24 under the press): **one stroke killed both**, 20 tics from the
