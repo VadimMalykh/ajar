@@ -1674,6 +1674,8 @@ steady_way[2:2] = [(192, 1184, 0, 0), (2304, 1184, 0, 0)]
 steady_way += [(2560, 1776, 0, 0), (2720, 1776, 0, 0)]
 spots(STEADY_W, steady_way, dy=9)
 MEASURE.append(f"    the way on foot to the steady shutter as MapSpots: {len(steady_way)} ({STEADY_W + 1} on)")
+import look17                               # MAP18's own look over Post Box (AJAR_LOOK18; 0 or the table as built: nothing)
+look17.apply(m, "MAP18", institute_look=LOOK, plates=SIGNPLATES, areas=W.areas)
 I1.m = _theirs
 
 if __name__ == "__main__":

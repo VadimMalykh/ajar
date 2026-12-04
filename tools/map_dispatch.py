@@ -564,6 +564,8 @@ PUZZLE = dict(
                   lines=_both(({BLUE: (HALL_F,), RED: (LABEL_F,), GREEN: (PRESS_F,)}, KILN_F, BAY_F))),
         "t": dict(at="wing", say="a blank crate comes onto the bay's scale", lines=_both(({}, HALL_F, BAY_F))),
     })
+import look17                               # MAP17's own look over Post Box (AJAR_LOOK17; 0 or the table as built: nothing)
+look17.apply(m, "MAP17", institute_look=LOOK, notes=NOTES)
 I1.m = _theirs
 
 if __name__ == "__main__":
