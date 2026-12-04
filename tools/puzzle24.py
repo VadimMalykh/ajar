@@ -116,7 +116,10 @@ PUZZLE24 = dict(
            TENYEAR: dict(clock=True, span=1, frame=122),
            GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_NOW),
            BLUE: dict(home="nightW", home_then="nstoreT", home_before="pitB", lean="nightW")},
-    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE},       # the home spot's frames take BLUE only
+    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE,         # the home spot's frames take BLUE only
+          # frame A (2026-12-04): 121 and 141 refuse the ten-year door (hung in 121 it joined room A THEN to the plot
+          # BEFORE, past the gate); 101 and 121 take the colour doors and the clocked door, 141 the colour doors
+          A_NOW: (GREEN, BLUE, CLOCKED), A_NOW + THEN_ID: (GREEN, BLUE, CLOCKED), A_FRAME: (GREEN, BLUE)},
     causes={"hoist": dict(states=("down", "up"), start="down", at=["yardB"]),
             "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"]),
             # the second version: the goods belt THEN (its lever in the pump bay)
@@ -270,8 +273,10 @@ def report(p, title, quiet=False):
     if actions is not None and not quiet:
         for st in steps:
             print("    " + st)
+    report.stuck, report.gone = stuck, []
     if actions is not None:
-        print("    can be lost for good: " + (", ".join(w for w, _ in solve.lost(p)) or "nothing"))
+        report.gone = solve.lost(p)
+        print("    can be lost for good: " + (", ".join(w for w, _ in report.gone) or "nothing"))
     for s in sorted(stuck, key=repr)[:5]:
         print("    stuck e.g.: " + describe(p, s))
     sys.stdout.flush()
@@ -282,8 +287,7 @@ def to_prove():
     """The design's "To prove" lines: each a variant with no solution, or a fact of every state the player can
     bring about. Returns the lines that do not hold."""
     bad = []
-    solve.solve(copy.deepcopy(PUZZLE24))
-    for line, holds in plot_facts(PUZZLE24):
+    for line, holds in plot_facts(PUZZLE24):                # (solve.solve's last puzzle is PUZZLE24: main() solved it)
         print(f"== {line}: {'holds' if holds else 'DOES NOT HOLD'}", flush=True)
         if not holds:
             bad.append(line)
@@ -331,9 +335,16 @@ def clocked_only_now(q):
 
 
 def main(args):
-    report(PUZZLE24, "PUZZLE24 (MAP24 as decided)")
+    actions = report(PUZZLE24, "PUZZLE24 (MAP24 as decided)")
     if "all" in args:
-        bad = to_prove()
+        main_bad = []                           # the puzzle itself: stuck states and lost things fail too (2026-12-04)
+        if actions is None:
+            main_bad.append("no solution")
+        if report.stuck:
+            main_bad.append(f"{len(report.stuck)} stuck")
+        if report.gone:
+            main_bad.append("can be lost: " + ", ".join(w for w, _ in report.gone))
+        bad = main_bad + to_prove()
         print("To prove: " + ("all hold" if not bad else "DO NOT HOLD: " + "; ".join(bad)))
         if bad:
             print("An option (not built): the bars, and 103 the clocked door's alone NOW")
