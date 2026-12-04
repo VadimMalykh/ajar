@@ -29,9 +29,10 @@
 //     in F THEN, goes through it into X THEN, throws the gate's lever (THEN's gate
 //     moves, NOW's is open at once), throws it again (W shut again) and a third time,
 //     comes back, USE at D THEN (it stays), finds the old door rusted NOW, goes
-//     through S while the earlier self holds it, through W; the found door's flicker:
-//     both looks as found in go 1 and at go 2's start, plain while carried, steady once
-//     hung THEN), the passage to the fight; the fight: as found all four
+//     through S while the earlier self holds it, through W; the found door's look
+//     (2026-12-04, a plain door): plain at every tic as found in go 1 and at go 2's
+//     start, plain while carried, steady once hung THEN), the passage to the fight;
+//     the fight: as found all four
 //     regions taken and the horde in H; A's door opened, the player backs off to the
 //     doorway's line and fires once (a noise), then runs to the clocked doorway's
 //     pocket: monsters come into A; THEN through the doorway, 350
@@ -145,9 +146,10 @@ class Map34Test : EventHandler
 	AjarPlate plate6;
 	int inX1, onP1;
 	bool shut6Before, carried6Then, left6;
-	// the flicker (found.zs, R1): per go, the looks seen while D hangs as found; while carried, the tics and those not
-	// plain; while it hangs THEN with its old door NOW, the tics and those not steady
-	int lkGo, lkOld, lkPlain, lkBad, lkFlips, lkLast, carriedTics, carriedBad, steadyTics, steadyBad;
+	// the look (found.zs, R1): per go, the tics D hangs as found and looks plain, forty years old or neither; while
+	// carried, the tics and those not plain; while it hangs THEN with its old door NOW, the tics and those not steady
+	int lkGo, lkOld, lkPlain, lkBad, carriedTics, carriedBad, steadyTics, steadyBad;
+	const STEADY = 128;         // hung THEN with its old door NOW, at least this many tics watched
 	// the fight (tools/map_borrowed.py "the fight at the end"; leak.zs): A, H 1, E 2, W 3, N 4 (the source)
 	const ZF = -320;
 	const FD1 = 41;             // the fire doors' causes: fd1 41 .. fd5 45; fd4 held open THEN by the cables (46)
@@ -1191,8 +1193,8 @@ class Map34Test : EventHandler
 		while (d = AjarDoor(it.Next())) if (d.IsOld()) n++;
 		return n;
 	}
-	// D hangs in F NOW as found, and looks it: in either half of the flicker
-	bool AsFound() { return fd.asFound && D6().frame == FNow() && LookOf(D6(), false) >= 0 && !D6().IsOld() && !D6().bInvisible; }
+	// D hangs in F NOW as found, a plain door as any hung one (AJD3, glow 80, the surround of X's mouth young)
+	bool AsFound() { return fd.asFound && D6().frame == FNow() && LookOf(D6(), true) == 0 && !D6().IsOld() && !D6().bInvisible; }
 	// the surround of X's mouth NOW: "Q" (forty years), "" (young), or what else its colour's wall is
 	string SurroundAge()
 	{
@@ -1226,7 +1228,7 @@ class Map34Test : EventHandler
 	}
 	string LookState()
 	{
-		return String.Format("old %d plain %d neither %d flips %d; now %d (sprite %s glow %d surround '%s')", lkOld, lkPlain, lkBad, lkFlips,
+		return String.Format("plain %d old %d neither %d; now %d (sprite %s glow %d surround '%s')", lkPlain, lkOld, lkBad,
 			LookOf(D6(), true), D6().sprite == Actor.GetSpriteIndex('AJQ3') ? "AJQ3" : D6().sprite == Actor.GetSpriteIndex('AJD3') ? "AJD3" : "other",
 			D6().glowR, SurroundAge());
 	}
@@ -1234,15 +1236,13 @@ class Map34Test : EventHandler
 	void LookWatch()
 	{
 		int g = GoNum();
-		if (g != lkGo) { lkGo = g; lkOld = lkPlain = lkBad = lkFlips = 0; lkLast = -1; }
-		if (th.ot >= 5 && fd.asFound && D6().frame == FNow())
+		if (g != lkGo) { lkGo = g; lkOld = lkPlain = lkBad = 0; }
+		if (th.ot >= 1 && fd.asFound && D6().frame == FNow())
 		{
 			int l = LookOf(D6(), true);
 			if (l == 1) lkOld++;
 			else if (l == 0) lkPlain++;
 			else lkBad++;
-			if (l >= 0 && lkLast >= 0 && l != lkLast) lkFlips++;
-			if (l >= 0) lkLast = l;
 		}
 		if (h.carried == D6())
 		{
@@ -1256,7 +1256,8 @@ class Map34Test : EventHandler
 			if (D6().sprite != Actor.GetSpriteIndex('AJD3') || D6().glowR != 80 || D6().bInvisible || LookOf(o, true) != 1) steadyBad++;
 		}
 	}
-	bool Flickered() { return lkOld > lkPlain && lkPlain > 0 && !lkBad && lkFlips >= 2; }
+	// as found, plain at every tic watched in this go (at least n of them), never anything else
+	bool PlainSteady(int n) { return lkPlain >= n && !lkOld && !lkBad; }
 	bool HungThen()
 	{
 		AjarDoor o = FNow().door;
@@ -1318,7 +1319,7 @@ class Map34Test : EventHandler
 		LookWatch();
 		if (g == 1)
 		{
-			if (o == 140) Check("r6foundFlickers", AsFound() && Flickered(), LookState());
+			if (o == 140) Check("r6foundPlainSteady", AsFound() && PlainSteady(130), LookState());
 			if (o == 3)
 				Check("room6Begun", th.goes && th.fight == 6 && Nailed(CLOCK6, CLOCK6 + 20) && AsFound() && !FThen().door && !OldCount() && shut6.IsShut()
 					&& Gate6Shut(false) && Gate6Shut(true) && !cz6.setting && SeizedTex(SEIZED6) == "AJ34RU" && !fd.Kept() && th.pdxClock && mo.pos.z < -192,
@@ -1335,7 +1336,7 @@ class Map34Test : EventHandler
 				shut6Before = true;
 			}
 			if (o == 4) Check("r6foundLookAgain", AsFound());
-			if (o == 50) Check("r6foundFlickersAgainAtGo2", AsFound() && lkOld > 0 && lkPlain > 0 && !lkBad, LookState());
+			if (o == 50) Check("r6foundPlainAgainAtGo2", AsFound() && PlainSteady(45), LookState());
 			if (o == inX1 + 2) Check("r6selfThroughDNoWall", e && InX(e) && !th.paradox && !fd.walls, e ? String.Format("self at (%d,%d)", e.pos.x, e.pos.y) : "no self");
 			if (o == onP1 + 20)
 				Check("r6wShutWhileSHeldLeverNot", shut6.IsOpen() && plate6.pressed && e && InX(e) && !cz6.setting && Gate6Shut(false) && Gate6Shut(true), Gate6());
@@ -1359,7 +1360,7 @@ class Map34Test : EventHandler
 			Leg2(mo, 6, key, T6(40, 416));
 			if (Leg(7, key))
 			{
-				Check("r6carriedPlainNoFlicker", carriedTics > 30 && !carriedBad && h.carried == D6(), String.Format("carried %d tics, %d not plain", carriedTics, carriedBad));
+				Check("r6carriedPlain",carriedTics > 30 && !carriedBad && h.carried == D6(), String.Format("carried %d tics, %d not plain", carriedTics, carriedBad));
 				mo.angle = 180;
 				PressUse(mo);
 				Next();
@@ -1432,7 +1433,7 @@ class Map34Test : EventHandler
 			if (Leg(30, key) && Since() == 5)
 			{
 				Check("r6wayOpenByTheLever", Gate6Open(false) && cz6.setting == 1 && fd.Kept() && !th.paradox && !fd.walls, Gate6());
-				Check("r6hungThenSteady", steadyTics >= AjarFoundDoor.CYCLE && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
+				Check("r6hungThenSteady", steadyTics >= STEADY && !steadyBad, String.Format("%d tics hung THEN, %d not steady", steadyTics, steadyBad));
 				Next();
 			}
 			if (Leg(31, key)) To(mo, P6(-80, 832));      // through W: out of the room (Walkthrough goes on)
