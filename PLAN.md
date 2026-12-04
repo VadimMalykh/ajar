@@ -142,9 +142,12 @@ own; no board was promised.
 
 - Not played by hand since the first door is found NOW (2026-12-04: GREEN NOW in 101 at the start, the two
   histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
-  and left BEFORE (built 2026-12-04)").
+  and left BEFORE (built 2026-12-04)"), nor since a door is found in any pier, the string is moved by hand and the
+  night room is clean (2026-12-05: "MAP24: found in any pier, the string moved by hand, a clean night room (built
+  2026-12-05)").
 - The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
-  first history) not built.
+  first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
+  only, no look board.
 
 ### MAP25 "Open Door Policy"
 
@@ -24596,6 +24599,10 @@ hand**: nobody has played MAP05's shed with the demon or MAP16 without the naile
 
 ## MAP24: the way out built: BLUE hung fifty years ago: as decided (2026-11-28, Claude on Fable)
 
+(2026-12-05: no grille any more. Vadim: "Way-out should be clean". The night room is one clean room; BLUE leans in
+a vestibule behind the brass door, and a hatch (a squeeze, empty hands only) in the vestibule's north side leads
+into the night room. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
+
 (2026-12-04: the brass door's keys 1 and 2 moved to the plot's gate BEFORE; the brass door is there in the second history only, behind a plug: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
 Vadim (2026-11-28), at the first version's ready-made night room: no level after the first four may have a
@@ -24645,6 +24652,10 @@ and 106, the mouths end the level; BLUE taken down again BEFORE: the room is shu
 cistern runs out into the night room's grate.
 
 ## MAP24: the way out built: BLUE hung fifty years ago (built 2026-11-28)
+
+(2026-12-05: `way_home` is called without `grille`; the passage behind the brass door is the vestibule (400, 944,
+592, 976) with BLUE leaning at (552, 960), the hatch at x 440..488, y 976..992; puzzle24's nightW and nightE are
+vestN and nightN. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
 
 (2026-12-04: the brass door now has no lock and stands 16 further north behind a plug; its keys are the plot's gate's: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
@@ -29771,6 +29782,10 @@ solvable as before, 16 door actions, 0 stuck):
 
 ## MAP24 "Left Hanging": the second version, as decided (2026-12-01, Claude on Fable)
 
+(2026-12-05: the post with the lever BEFORE and the dead plates THEN and NOW are gone. Vadim: "why it's switched by
+that switcher, it's not realistic at all." The string is moved by hand: USE on either row's string or a peg BEFORE;
+the room's south wall THEN and NOW is plain there. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
+
 The A item of MAP24 in "Owed": the belt and its heap, the string line, the lodger ("the first version, as
 decided", "Left for the second version"). Vadim has not seen this text; it is Claude's, from the outline ("a door
 is a long cause, and a third time"), the two labs and "Seen early, explained later".
@@ -29849,6 +29864,9 @@ and back after, never THEN or BEFORE. Views of each for a person to judge.
 **Still left after this version**: played by hand; the keys on the automap ("Owed").
 
 ## MAP24 "Left Hanging": the second version (built 2026-12-01)
+
+(2026-12-05: the post (736..800, -336..-320) with its lever BEFORE and the dead plates THEN and NOW below are
+removed; every edge of both rows' strings and pegs is a USE line on cause 17. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
 
 Built on Opus from the section above, in the worktree `map24-second`. The first build met the brief's stop
 condition (the belt's crates blocked the walk through 123: "The stop", below); the fix was decided on Fable the
@@ -37162,6 +37180,11 @@ lines of "Owed" (MAP17, MAP18: a look of its own) struck.
 
 ## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
 
+(2026-12-05: the history is no longer frame A's alone. Vadim: "I left the door in D, shouldn't institute find and
+start studying them?" A colour door left BEFORE in any pier (141, 142, 143, 144, 146) is found: the dressing that
+speaks of doors in general and the lines follow that; room A, the brass door, the plug and frame A's own dressing
+stay on 141 (cause 11). "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
+
 **Vadim** (2026-12-04, from play). On taking GREEN from its pier BEFORE: "it's saying "Nobody found door here". But
 when I return to then I still have frames, so they know and study doors. I thought the story was that before they
 found this door in the past then didn't study doors, right?" Told that the level changes only the test room and the
@@ -37252,6 +37275,9 @@ lodger, the secrets, the fights (the last one still comes when the door is hung 
 paintings.
 
 ## MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)
+
+(2026-12-05: the painting, the letters over the frames, the lobby's plan, record C and the rig's second notice
+follow STUDIED (a mask of BEFORE's frames, field `user_hby<part>`), the lines too; the rest below as built. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
 
 Built from "MAP24: the first door is found NOW and left BEFORE: as decided" (Claude on Fable) by Claude on Opus in
 the worktree `map24-found-now`.

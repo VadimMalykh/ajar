@@ -1,7 +1,8 @@
 """Act 3, level 4: "Left Hanging" (MAP24). PLAN.md, "MAP24 "Left Hanging": the
-first version, as decided" and "... the first playable version", and since
-2026-12-04 "MAP24: the first door is found NOW and left BEFORE"; the labs: "The
-three times lab", "The old door lab".
+first version, as decided" and "... the first playable version", since
+2026-12-04 "MAP24: the first door is found NOW and left BEFORE", and since
+2026-12-05 "MAP24: found in any pier, the string moved by hand, a clean night
+room"; the labs: "The three times lab", "The old door lab".
 
 The endurance wing three times (tools/ajarthen.py, Times(before=True, old=True);
 src/zscript/then.zs): NOW (the ruin), THEN (the 1960s, the doors on test), THEN
@@ -23,23 +24,32 @@ found NOW and left BEFORE", 2026-12-04; until then it hung BEFORE in 141 from th
 start) and BLUE (leans in the night room NOW).
 
 Two histories (2026-12-04): the cause 11 follows frame 141 (a colour door hung
-there BEFORE) and stands for the history, 0 the first (from the start: the
-institute studied time, room A is an ordinary room, no brass door) and 1 the
-second (the door found: the test room, the brass door, the dressing of doors).
+there BEFORE): 0 the first (from the start: the institute studied time, room A
+is an ordinary room, no brass door) and 1 the second (the door found: the test
+room, the brass door, frame A's old selves). Since 2026-12-05 a door left BEFORE
+in any pier is found: what speaks of doors in general (the painting, the frames'
+letters, the lobby's plan, record C, the rig's second notice) follows STUDIED, a
+colour door BEFORE in 141, 142, 143, 144 or 146, and so do the lines said; what is
+frame A's and room A's stays on the cause 11 (all of play: the plug, the brass
+door, the last fight); pier C's, D's, E's own fitters' tag BEFORE and the card
+beside its frame THEN and NOW follow that pier alone.
 The dressing of one history only: sides with UDMF user fields user_h1<part> and
 user_h2<part> (top, mid, bot: the texture that part shows in the first and in the
 second history), sectors with user_h1floor, user_h2floor, user_h1ceil,
 user_h2ceil, decor things with args[2] (1 the second only, 2 the first only);
-map24.zs (AjarLeftHanging.ShowHistory) sets them.
+which frames it follows, user_hby<part> (decor args[3]: a mask, BY, STUDIED;
+none: 141's); map24.zs (AjarLeftHanging.ShowHistory) sets them.
 GREEN's far side: NOW the sump, THEN the store, BEFORE the old building's cellar.
-BLUE's: NOW the night room's west half, THEN the sealed store at its place, BEFORE
+BLUE's: NOW the night room's west end, THEN the sealed store at its place, BEFORE
 a sealed trial pit in yard A.
 
 The way out is built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years
-ago"): the night room behind the brass door is ajarmap.way_home with the grille,
-BLUE's far side and BLUE in its west half, the brass frame 106 (BLUE's alone) in
-its east half. Its twins, BLUE's alone too: 126 THEN in the sealed store, 146
-BEFORE a brass pier standing free in yard A. BLUE hung BEFORE in 146 is old BLUE
+ago"): behind the brass door a vestibule with BLUE leaning in it and a hatch
+(ajarmap.squeeze, empty hands only) into the night room, ajarmap.way_home, one
+clean room since 2026-12-05 (until then a grille across its middle): BLUE's far
+side in its west end, the brass frame 106 (BLUE's alone) in its east end. Its
+twins, BLUE's alone too: 126 THEN in the sealed store, 146 BEFORE a brass pier
+standing free in yard A. BLUE hung BEFORE in 146 is old BLUE
 in 126 and 106: the room opens onto itself (AjarHandler.ComeHome) and walking into
 either end ends the level; BLUE taken down again BEFORE, it shuts again.
 
@@ -53,12 +63,13 @@ Places (NOW's coordinates; x east, y north):
            history); NOW the brass door in its north wall behind a plug (432..496,
            912..928) that is the wall while the cause 11 is 0 and open while it is
            1 (it waits for anything standing in it), the door without a lock, and
-           behind it a passage. BEFORE the plot of room A, railed off, its gate at
-           the mouth's place (keys 1 and 2, both ways)
-  night room (368, 992, 688, 1248) NOW: way_home with the grille (x 528, the gap
-           by the south wall); BLUE's far side 202 in its west wall, a grate
-           before it (an outfall); BLUE leaning; the brass frame 106 in its east
-           wall. THEN on the same spot the programme's store, sealed (shelves;
+           behind it the vestibule (400, 944, 592, 976), BLUE leaning there, the
+           hatch (440..488, 976..992) in its north side. BEFORE the plot of room
+           A, railed off, its gate at the mouth's place (keys 1 and 2, both ways)
+  night room (368, 992, 688, 1248) NOW: way_home, one clean room (2026-12-05);
+           BLUE's far side 202 in its west wall, a grate before it (an outfall);
+           the hatch from the vestibule in its south wall; the brass frame 106 in
+           its east wall. THEN on the same spot the programme's store, sealed (shelves;
            BLUE's far side 222 west, frame 126 east); BEFORE yard A there: the
            trial pit (368, 1040, 576, 1216), 160 deep behind railings, BLUE's far
            side 242 in its west wall, and the pier of frame 146 at x 688
@@ -150,6 +161,15 @@ BRASS_LINE = 2490                           # the brass door's mouth behind the 
 GATE_LINE = 2491                            # BEFORE: the plot's gate (its line: map24.zs, the tests)
 A_FRAME = 141
 HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
+# What a part of the two histories' dressing follows (2026-12-05; PLAN.md, "MAP24: found in any pier, the string moved
+# by hand, a clean night room"): a mask of BEFORE's frames, bit k for frame 141 + k; the part shows its second texture
+# while a colour door (GREEN or BLUE) hangs BEFORE in any frame of its mask, its first otherwise (map24.zs, the UDMF
+# field user_hby<part> of a side, user_hby<plane> of a sector, args[3] of a decor thing). Without one: frame A's, 141
+# (the cause 11: the test room, the brass door, frame A's old selves). STUDIED, "doors are studied": a colour door left
+# BEFORE in any pier the institute could find it in (141, 142, 143, 144, 146): what speaks of doors in general
+BY = dict(A=1, C=2, E=4, D=8)
+BY_146 = 32
+STUDIED = BY["A"] | BY["C"] | BY["E"] | BY["D"] | BY_146
 
 
 def fit(c, box, features, **base):
@@ -268,19 +288,26 @@ t.now.room(PLUG, floor=0, ceil=112, wall=LA, ftex=FA, ctex=KA, id=PLUG_TAG, ligh
            raw=heights(ceils=(0, 112), hold=True))                  # (drawn open: then.zs sets it at the first tic)
 t.now.line((PLUG[0], 912), (PLUG[2], 912), upper=LA, dontpegtop=True)
 ajarmap.roomdoor(m, (BRASS[0], 928), (BRASS[1], 928), (0, 1), 0, line_id=BRASS_LINE)
-m.sector(rect(BRASS[0], 944, BRASS[1], 992), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-# The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW is way_home
-# with the grille, the passage coming into its west half (x 432..496 of 368..528). In the west half BLUE's far side
-# 202 (a grate before it: an outfall) and BLUE leaning; across the middle the grille, its gap by the south wall; in
-# the east half the brass frame 106, inlaid BLUE (BLUE's alone). No ready-made way out
+# The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"; since 2026-12-05 "MAP24: found
+# in any pier, the string moved by hand, a clean night room"): behind the brass door a small vestibule, BLUE leaning
+# in it facing the way in; in its north side a hatch (ajarmap.squeeze: a hole through a wall, too small for a door)
+# into the night room's south wall. The night room NOW is way_home, one clean room (no grille): BLUE's far side 202
+# in its west end (a grate before it: an outfall), the brass frame 106, inlaid BLUE (BLUE's alone), in its east end.
+# BLUE cannot be carried through the hatch, so it cannot be carried to 106. No ready-made way out
+VEST = (400, 944, 592, 976)                                             # NOW: the vestibule (the brass door's mouth
+                                                                        # 432..496 in its south side)
+HATCH = (440, 488)                                                      # the hatch in its north side, 976..992
+m.sector(rect(*VEST), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+ajarmap.squeeze(m, (HATCH[0], VEST[3]), (HATCH[1], VEST[3]), (0, 1), 0)
 NIGHT = (368, 992)                                                      # the night room's south-west corner
 NIGHT_BOX = (NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 256)
 FAR_N = ((NIGHT[0], NIGHT[1] + 96), (NIGHT[0], NIGHT[1] + 160))         # BLUE's far side, at every time (out west)
 HOME_AB = ((NIGHT[0] + 320, NIGHT[1] + 96), (NIGHT[0] + 320, NIGHT[1] + 160))     # the brass frame, its twins (out east)
 GRATE_N = (NIGHT[0], NIGHT[1] + 96, NIGHT[0] + 32, NIGHT[1] + 160)
-BLUE_AT = (464, 1200)                                                   # BLUE leans there, facing the way in
+assert VEST[3] + 16 == NIGHT[1]                                         # (the hatch 16 thick, into the room's south wall)
+BLUE_AT = (552, 960)                                                    # BLUE leans in the vestibule, facing the way in
 BRASS_BLUE = (f"AJXA{BLUE}", f"AJXF{BLUE}")                             # brass inlaid BLUE: BLUE's alone
-ajarmap.way_home(m, *NIGHT, BLUE, grille=True, only=True, frame=HOME_N, grate=(OUT_N, GRATE))
+ajarmap.way_home(m, *NIGHT, BLUE, only=True, frame=HOME_N, grate=(OUT_N, GRATE))
 t.used(ajarmap.far_id(BLUE), "far side 2 (the night room's west half)")
 t.used(HOME_N, "the brass frame")
 ajarmap.door(m, BLUE, *BLUE_AT, angle=270)
@@ -400,7 +427,14 @@ t.ten_year(832, 480, 90, frame=122 + 0, when=THEN)
 NOTICE2_AT = ((880, 576), (944, 576))
 assert (t.then.look, I1._shift(*NOTICE2_AT, (0, 1))) == (G.LOOK, G.SHIFT2)
 t.then.cut(*NOTICE2_AT)                     # (the plain level's own cut: a look cuts the same piece for its card)
-t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True, sideuser=dict(user_h1mid=G.NOTICE2_FIRST, user_h2mid=G.NOTICE2))
+t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True, sideuser=dict(user_h1mid=G.NOTICE2_FIRST, user_h2mid=G.NOTICE2,
+                                                                  user_hbymid=STUDIED))     # (doors studied)
+# a door found at C, D or E (2026-12-05): the card over frame A hangs beside that spot's frame too, THEN and NOW (the
+# wall over the frame has its letter): (letter, a, b, the way the viewer looks, the wall's look slot, the frame's head);
+# tools/look24.py hangs them (the plain level has no letters and no such card)
+SPOT_CARDS = [("C", (960, 512), (960, 576), (1, 0), ("hall", "BW", dict(F=0)), 96),
+              ("D", (1824, -512), (1888, -512), (0, -1), ("stores", "RW", {}), 96),
+              ("E", (1824, 768), (1888, 768), (0, 1), ("water", "WW", {}), WET_LOW + 96)]
 W.basin(m, CISTERN, 256 * 224 + 256 * 128, 0, floor=WET_LOW, at=(1792, 640))
 t.cause(1792, 600, VALVE, 2, basin=CISTERN, depth=96)                  # THEN: the valve (its lever on the gallery)
 for tag, box in ((OUT_A, GRATE_A), (OUT_B, GRATE_B), (OUT_C, GRATE_C), (OUT_D, GRATE_D)):
@@ -510,18 +544,18 @@ t.lever((2560, 576), (2560, 640), VALVE)                                # THEN: 
 # =================================================================================================================
 # South of the hall, a doorway from its south wall. BEFORE the builders' string lines lay on yard A's ground there,
 # at A and at B, one strung; the partition was built along the strung one (the string bay of the three times lab):
-# A at the start, which walls off the west strip; at B the west strip is open and the east one shut. The lever on
-# a post BEFORE, where the room's south wall will stand (dead plates THEN and NOW). NOW the west strip is the fourth
-# secret. (The design's room is 512..1024 by -368..-32; its south wall is at -320 here, 48 nearer, so that the
-# post BEFORE stands in line with the wall's lever plates.)
+# A at the start, which walls off the west strip; at B the west strip is open and the east one shut. The player moves
+# the string by hand BEFORE (2026-12-05, PLAN.md "MAP24: found in any pier, the string moved by hand, a clean night
+# room"; until then a lever on a post where the room's south wall will stand, dead plates THEN and NOW): every edge
+# of both rows' strings and of their pegs is a USE line that steps the line's cause. NOW the west strip is the fourth
+# secret. (The design's room is 512..1024 by -368..-32; its south wall is at -320 here, 48 nearer, where the post
+# BEFORE stood in line with the wall's lever plates.)
 FIT = (512, -320, 1024, -32)
 FIT_DOOR = (736, -32, 800, 0)               # from the hall's south wall
 FIT_H = 128
 PART_A, PART_B = (672, 688), (848, 864)     # the partitions, 16 thick
 FIT_WEST, FIT_MID, FIT_EAST = (FIT[0], FIT[1], PART_A[0], FIT[3]), (PART_A[1], FIT[1], PART_B[0], FIT[3]), \
     (PART_B[1], FIT[1], FIT[2], FIT[3])
-FIT_LEVER = ((736, FIT[1]), (800, FIT[1]))  # BEFORE on the post's north face; THEN and NOW the room's south wall
-FIT_POST = (736, FIT[1] - 16, 800, FIT[1])
 STRING_A, STRING_B = 2405, 2406             # BEFORE: the strings on the ground (map24.zs shows the strung one)
 
 
@@ -543,19 +577,24 @@ def fitters(c):
 
 
 t.both(fitters)
-PIERS.append(FIT_POST)
-t.lever(*FIT_LEVER, LINE, when=BEFORE)
 t.cause(768, -200, LINE, 2, tag=LINE_TAG, when=BEFORE)
 # BEFORE the pegs (8 square, 12 high: at each line's ends and middle) and the strings between them (4 wide; the
-# ground's flat, the string's while that line is strung: map24.zs)
+# ground's flat, the string's while that line is strung: map24.zs). Every edge of a string and of a peg, either row,
+# is a USE line from both sides (two-sided, flat on the ground: Thing_Activate on the line's cause, which steps it to
+# its other setting, as a lever does): the player moves the string to the other row of pegs by hand, both ways
 PEG = dict(floor=12, ceil=H, wall="WOOD1", side="WOOD1", ftex="FLAT5_2", ctex="F_SKY1", light=240)
+STRING_USE = dict(special=130, args=(LINE,), playeruse=True, playeruseback=True, repeatspecial=True)
 YARD_BITS = []
+STRING_EDGES = []                           # (a, b) BEFORE's coordinates: the USE lines
 for _x, _tag in ((sum(PART_A) // 2, STRING_A), (sum(PART_B) // 2, STRING_B)):
     _ys = (FIT[1] + 4, (FIT[1] + FIT[3]) // 2, FIT[3] - 4)                  # the pegs' middles
     for _y in _ys:
         YARD_BITS.append(((_x - 4, _y - 4, _x + 4, _y + 4), PEG))
     for _ya, _yb in zip(_ys, _ys[1:]):
         YARD_BITS.append(((_x - 2, _ya + 4, _x + 2, _yb - 4), dict(id=_tag)))
+for (_x1, _y1, _x2, _y2), _ in YARD_BITS:
+    _c = [t.before.P(p_) for p_ in ((_x1, _y1), (_x2, _y1), (_x2, _y2), (_x1, _y2))]
+    STRING_EDGES += [(p_, q_) for p_, q_ in zip(_c, _c[1:] + _c[:1])]
 
 # =================================================================================================================
 # 5. BEFORE: THE SITE (two yards, the old building and its cellar, the dig)
@@ -633,9 +672,8 @@ for x1, y1, x2, y2 in POSTS + [LEVER_POST]:                            # the pos
     for e in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2))) + ((((x1, y1), (x1, y2)),)
                                                                                  if x1 != LEVER_POST[0] else ()):
         b.line(*e, mid="SUPPORT3")
-_x1, _y1, _x2, _y2 = FIT_POST                                            # the string line's post (its lever north)
-for e in (((_x1, _y1), (_x2, _y1)), ((_x2, _y1), (_x2, _y2)), ((_x1, _y1), (_x1, _y2))):
-    b.line(*e, mid="SUPPORT3")
+for e in STRING_EDGES:                                                  # the strings and their pegs: USE moves the line
+    m.line(*e, **STRING_USE)
 for x in (DIG[0], DIG[2]):                                              # the railings along the dig, both yards
     b.cut((x, DIG[1]), (x, DIG[3]))
     b.line((x, DIG[1]), (x, DIG[3]), **RAIL)
