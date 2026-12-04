@@ -2320,8 +2320,8 @@ class SleepingDogsTest : EventHandler
 	void Views(Actor mo)
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
-		V(mo, "NOW from the start: the yard, the glass, the big one's bones beyond", 528, -360, 60);
-		V(mo, "THEN from the start: the yard by day, the big one alive beyond the glass", 528, -360 + OFF, 60);
+		V(mo, "NOW from the start: the yard, the glass, the big one's bones beyond", 320, 32, 10);
+		V(mo, "THEN from the start: the yard by day, the big one alive beyond the glass", 320, 32 + OFF, 10);
 		V(mo, "NOW the shelter, the clocked door", 330, 224, 180);
 		V(mo, "NOW the house's front: its door, frame 101", 420, 280, 90);
 		V(mo, "NOW the hall from its door", 320, 620, 90);
@@ -2387,10 +2387,9 @@ class SleepingDogsTest : EventHandler
 	void Views3(Actor mo)
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
-		V(mo, "NOW the start, its first view: the glass, the big one's bones beyond", 528, -360, 60);
-		V(mo, "NOW the bus at the stop, from the yard", 208, 40, 270);
-		V(mo, "THEN the bus at the stop by day, from the yard", 208, 40 + OFF, 270);
-		V(mo, "NOW the bus's doors 5 and 6 from the start", 528, -330, 250, 6);
+		V(mo, "NOW the start, its first view: the glass, the big one's bones beyond", 320, 32, 10);
+		V(mo, "NOW the yard's south wall, whole again (the bus and its road taken out)", 320, 200, 270);
+		V(mo, "THEN the yard's south wall by day", 320, 200 + OFF, 270);
 		V(mo, "THEN the west hatch from the leg: pen 1, both tenants in line beyond", -1024, ROWY + OFF, 0);
 		V(mo, "THEN pane 2 from the passage: its tenant and the prize", PMID[1] - 20, 600 + OFF, 80);
 		V(mo, "THEN pane 3 from the passage: its tenant, the BFG", PMID[2] + 20, 600 + OFF, 100);

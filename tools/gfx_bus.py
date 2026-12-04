@@ -20,9 +20,6 @@ AJ?USF  144x144  its front: the windscreen, the lamps, the number
 AJ?USR  144x144  its back
 AJ?Nn    64x48   what is over door n (1..9): the route plate (0: a door with
                  no number: the plate is gone, its shape left in the paint)
-AJ?SD    64x96   a door of the bus shut in its place, nothing behind it (MAP23's
-                 bus at the stop, scenery: shut_door()); its number is the
-                 plate over it
 AJRnc    16x128  the route board's lamp for door n (0..9; 0 is the shelter):
                  c is 0 (nothing runs), a door's colour 1..6, 7 (a line
                  that always runs, or a Stray door), 8 and 9 (a Pair's TEAL
@@ -208,39 +205,10 @@ def plate(im, x1, y1, x2, y2):
             blend(im, cx, y1 + 2 + k, RUST, 0.4 - k * 0.05)
 
 
-def shut_door(paint, seed, glass, window_at, finish):
-    """A door of the bus, shut (64 x 96, from the ground up): two plywood leaves in the body's paint, their
-    seams dark, a window in each (`window_at(im, box, seed)`), the waist stripe where the body has it (heights 39
-    to 44), a handle at the meeting of the leaves, the step's black kick plate at the foot. `finish(im)` gives it
-    its age. The body's colours: `paint` (the side), `glass`, CREAM for the stripe as the caller passes it."""
-    h = 96
-    body, stripe = paint
-    im = Img(64, h, body)
-    im.rect(0, h - 44, 64, h - 39, stripe)                                   # the waist, level with the body's
-    im.rect(0, h - 39, 64, h - 38, shade(body, 0.7))
-    im.rect(0, h - 10, 64, h, (30, 28, 28))                                  # the kick plate
-    boxes = [(6, 7, 28, 42), (36, 7, 58, 42)]
-    for k, box in enumerate(boxes):
-        window_at(im, box, seed + k)
-    seam = shade(body, 0.45)
-    im.rect(0, 0, 2, h, seam)                                                # the frame's seams and the leaves' meeting
-    im.rect(62, 0, 64, h, seam)
-    im.rect(0, 0, 64, 2, seam)
-    im.rect(31, 2, 33, h, seam)
-    for cx in (27, 35):                                                      # the handles, at the meeting
-        im.rect(cx, 58, cx + 2, 70, (150, 150, 146))
-        im.rect(cx, 58, cx + 2, 59, (206, 206, 200))
-    finish(im, boxes)
-    return im
-
-
 def make(out):
     for L, paint, num, goes in LIVERIES:
         seed = 100 + ord(L) * 10
         old = faded(paint)
-        door = shut_door((old, faded(CREAM)), seed + 90, GLASS, lambda im, box, sd: window(im, *box, sd),
-                         lambda im, boxes: weather(im, seed + 95, old, top=2, chips=3, streaks=3, glass=boxes))
-        out[f"textures/AJ{L}SD.png"] = door.png()
         for v in range(VARIANTS):
             body = paintwork(64, paint, seed)
             box = (7, 46, 57, 90)

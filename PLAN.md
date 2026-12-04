@@ -227,7 +227,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
-   (the bus at the stop, the one-way glass, the one-way circuit: built 2026-12-04, with its cells); MAP25's cut theatre rooms; MAP32's roof beams;
+   (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
+   and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms; MAP32's roof beams;
    MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
@@ -36146,3 +36147,50 @@ frame, door, key, monster or thing changes; `build/proofs.json` is the same byte
   Looks 0 to 3 and the mix build.
 - MAP21's lobby NOW is dark, so the aged painting there is dim. Its light was left as it was.
 - The plan on the lobby wall, the board of honour's photograph and the ten-year door stay as "Not taken" says.
+
+## MAP23: the bus taken out (2026-12-04)
+
+**Vadim**, playing the third version, with a shot of the road from beside door 5: "this bus is wrong, definetely
+shouldn't me this way", and then: "Also don't quite get why we need the bus here at all? Just to relate it to
+map22?" Asked to choose between taking it out, a real free-standing bus and a bus with a job in the puzzle, he
+chose **taking it out**.
+
+**What was wrong.** The third version built the bus with `ajarmap.bus(face=-1)` not free-standing: one flat face
+set into the road's south wall, a strip 48 deep in front of it with the sky at 144 under the yard's 256, and the
+strip's two end walls painted with the bus's wheel end (`AJ?USZ`) at right angles to the face. In play it read as
+a red house front with a piece of bus round the corner. "Not free-standing" was the session's particular in "the
+third version, as decided", not one of the four points Vadim said yes to.
+
+**Why it goes and is not mended.** It did nothing: no frame, no far side, six doors that never open, in a game
+where the bus's doors are the puzzle of MAP10 and MAP22. Its one reason was the first design's line "The start is
+line 6's stop (MAP22's brass door, LINE 6, THE INSTITUTE), so that the bus stays in the player's hands", and the
+shelter with its plate LINE 6 / THE INSTITUTE says that already. (MAP25 lost line 6 and its buses on 2026-11-30
+for the like reason.) A bus here again only with a job of its own.
+
+**What is built.** The road `(-224, -400, 640, -256)`, the bus's strip, its six door recesses and the shut doors
+`AJBSD` and `AJESD` (`gfx_bus.shut_door`) are gone, at both times. The yard `(0, -256, 640, 512)` has its south
+wall again. The start is back at `(320, 32)`, angle 10, facing the glass and the big one's bones, as in the second
+version. `tools/map_sleepingdogs.py` (`yard()`, `START`, `AVOID`, the docstring), `tools/dogs23.py` (the road and
+the strip no longer dressed), `tools/gfx_bus.py` and `tools/gfx_dayreturn.py` (as before the third version, to the
+byte), `src/zscript/map23.zs` (MODE 4's two views from the start; MODE 7: the start's view, and the three bus views
+replaced by two of the yard's south wall), `tools/smoke_MAP23_7.cfg` (28 shots). Everything else of the third
+version stays: the row, the tenants, the panes, the gates and levers, the one-way round. No door, frame, key or
+far side moved.
+
+**Not built, kept aside.** A worker had begun the free-standing bus (a solid box 144 high with the sky at 256
+over it, so that the house's 256 walls show behind it; flush doors; MAP10's fence across a widened street as a low
+wall under a closed sky strip). It was stopped unfinished and unchecked when Vadim chose; nothing of it is in the
+tree. If a bus is wanted in a place with walls taller than 144, that is the way to try: MAP10's void block draws
+sky over itself as far up as the sky goes.
+
+**Checks** (one full build of the committed tree in the worktree `map23-no-bus`):
+- The solver: `MAP23: solvable in 11 door actions, 186668 states, 0 stuck`, as before.
+- `MAP=MAP23 MODE=1`: `sleepingDogsDone=1 checks=63 failed=0`, `levelExited=1` (first run). `MODE=2`:
+  `checks=50 failed=0`. `MODE=4`: `sleepingDogsViews=1`. `MODE=6`: `sleepingDogsDone=1 checks=27 failed=0`.
+  `MODE=7`: `sleepingDogsViews3=1` (looked at: the start's view is the glass and the bones; the south wall whole
+  NOW and THEN). `MODE=40`: `mapTimesDone=1 checks=10 failed=0`.
+- `mapcheck map_sleepingdogs`: 183 sectors (199 with the road and the bus), 244 things, 76 monsters, 2 secret
+  sectors, 0 problems. thingcheck: 0 problems. itemcheck: its three OUT OF REACH on the
+  stalls' ledge (20012, 2013, 2046 at y 272, floor 48), the same three as on main.
+- Against main's package (dfe7211): only `maps/MAP23.wad` and `zscript/map23.zs` differ, and the four shut door
+  textures (`AJBSD`, `AJCSD`, `AJESD`, `AJFSD`) are gone; every other file is the same byte for byte.
