@@ -568,12 +568,83 @@ extend class OpenDoorTest
 	}
 	void AfterViewsAlone(Actor mo)
 	{
-		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 2) { mo.A_SetRenderStyle(1.0, STYLE_None); mo.player.cheats |= CF_NOTARGET | CF_GODMODE; }
 		if (tic == 3) RunMachine(mo);              // (its words before the first view: cleared at tic 18)
 		if (tic == 18) Console.MidPrint(smallfont, "");
 		if (tic < 20 || (tic - 20) % 70) return;
-		AfterViews(mo, (tic - 20) / 70, 0);
-		if ((tic - 20) / 70 == AVIEWS.Size() / 5) Done();
+		int k = (tic - 20) / 70, n = AVIEWS.Size() / 5, w = WVIEWS.Size() / 5;
+		if (k < n) AfterViews(mo, k, 0);
+		else if (k < n + w) WindowView(mo, k - n, n);
+		else if (k < n + w + FVIEWS) FrameView(mo, k - n - w, n + w);
+		else if (k == n + w + FVIEWS) Done();
+	}
+
+	// MODE=19 alone, after AVIEWS (2026-12-05, PLAN.md "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one
+	// storey and its frames old"): AFTER one storey: through a ground-floor window of each run onto the court, the light
+	// wells and the yards, and the same walls from the spine under the sky (x NOW's, y, angle, pitch, 2: AFTER)
+	static const double WVIEWS[] = {
+		888, -4290, 90, -6, 2,            // D's windows north onto the court
+		1220, -3360, 180, -6, 2,          // E's windows west onto the court
+		1220, -1700, 180, -6, 2,          // F's windows west onto the court
+		888, -900, 270, -6, 2,            // G's windows south onto the court
+		-1240, -5648, 0, -6, 2,           // A's window east onto light well A
+		-1240, -4752, 0, -6, 2,           // B's windows east onto light well B
+		-1160, -5648, 180, -6, 2,         // A's window west onto the yard (west south)
+		-1200, -4368, 180, -6, 2,         // B's window west onto the yard (west north): its low boundary wall
+		-664, -4232, 100, -6, 2,          // C's window north onto the yard (north)
+		1250, -3000, 200, -20, 2,         // E under the sky: its court wall, one storey
+		1250, -1300, 200, -20, 2,         // F under the sky: its court wall
+		600, -4320, 70, -20, 2,           // D under the sky: its court wall
+		-500, -4320, 110, -20, 2          // C under the sky: its north wall, the yard beyond
+	};
+	void WindowView(Actor mo, int j, int before)
+	{
+		double x = WVIEWS[j * 5] + AX, y = WVIEWS[j * 5 + 1];
+		if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
+		tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
+		tourCam.angle = WVIEWS[j * 5 + 2];
+		tourCam.pitch = WVIEWS[j * 5 + 3];
+		tourCam.ClearInterpolation();
+		mo.player.camera = tourCam;
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=after window %d AFTER (%d,%d) %d", before + j, j, int(x), int(y), int(WVIEWS[j * 5 + 2]));
+	}
+
+	// ... and the doors' frames AFTER, eighty years old: each far side AFTER shut (its door hangs nowhere: AJDEn), the
+	// frames 161, 162, 164 empty (AJ0FRAME), the brass frame AFTER clear (DN shut THEN); then RED hung AFTER in 161, BLUE
+	// in 162, GREEN in 164 (the player AFTER, by script), each frame with its door and each far side open
+	const FVIEWS = 13;
+	void FrameView(Actor mo, int j, int before)
+	{
+		static const int ids[] = { 261, 262, 263, 161, 162, 164, 177, 161, 162, 164, 261, 262, 263 };
+		static const string what[] = { "RED's far side AFTER, shut", "BLUE's far side AFTER, shut", "GREEN's far side AFTER, shut",
+			"frame 161 AFTER, empty", "frame 162 AFTER, empty", "frame 164 AFTER, empty", "the brass frame AFTER (177), clear: DN shut THEN",
+			"frame 161 AFTER, RED hung", "frame 162 AFTER, BLUE hung", "frame 164 AFTER, GREEN hung",
+			"RED's far side AFTER, open (RED in 161)", "BLUE's far side AFTER, open (BLUE in 162)", "GREEN's far side AFTER, open (GREEN in 164)" };
+		if (j == 6) { Door(88, 0); th.Snap(Cause(88)); Settle(); }
+		if (j == 7)
+		{
+			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
+			Pose(mo, -1552 + AX, -7360, 270); red.Used(mo); h.UseFrame(F(161), mo);
+			Pose(mo, -1760 + AX, -7056, 180); blue.Used(mo); h.UseFrame(F(162), mo);
+			Pose(mo, 752 + AX, -4300, 270); green.Used(mo); h.UseFrame(F(164), mo);
+			Pose(mo, -1200, -7248, 90);
+		}
+		Line l = h.FindLine(ids[j]);
+		if (!l) { Check("fvLine" .. ids[j], false, "no line"); return; }
+		Vector2 a = l.v1.p, b = l.v2.p, m = (a + b) / 2, d = (b - a).Unit(), nrm = (d.y, -d.x);
+		if (level.PointInSector(m + nrm * 8) != l.frontsector) nrm = -nrm;
+		Vector2 c = m + nrm * 136 + (j == 3 ? d * 96 : (0, 0));     // (161 empty: from aside, BLUE leans before it)
+		if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (c.x, c.y, 0)));
+		tourCam.SetOrigin((c.x, c.y, FloorAt(c) + 41), false);
+		tourCam.angle = atan2(m.y - c.y, m.x - c.x);
+		tourCam.pitch = 0;
+		tourCam.ClearInterpolation();
+		mo.player.camera = tourCam;
+		string tex = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d place=after frame %d %s (%d,%d) %d: line %d mid %s portal %d", before + j, j, what[j], int(c.x), int(c.y), int(tourCam.angle), ids[j], tex, l.getPortalDestination() != null);
+		if (j < 3) Check("fvFarShutAged" .. ids[j], tex ~== String.Format("AJDE%d", j == 0 ? 1 : j == 1 ? 2 : 3), tex);
+		if (j >= 3 && j < 7) Check("fvFrameEmptyAged" .. ids[j], tex ~== "AJ0FRAME", tex);
+		if (j >= 7) Check("fvHungOpen" .. ids[j], l.getPortalDestination() != null, tex);
 	}
 
 	// === MODE=20: AFTER's music, the wind and the machine's hum (PLAN.md, "MAP25: AFTER's music, the wind and the

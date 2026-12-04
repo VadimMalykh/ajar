@@ -27,7 +27,8 @@ whose empty hook carries a card with the theatre's masks). Nothing explains it, 
     own; from the room the gate shows the pane, from the theatre to the room only (both ways, the room would lead to
     the theatre's ground without YELLOW ever hung).
   * the theatre THEN: a part of MAP03 (ajarmap.excerpt, MAP03's own look) at MAP03 + (DX, DY), east of everything
-    else, peaceful (no monster, no pick-up: of MAP03's things only its lamps), a new theatre: no door in it is nailed
+    else, peaceful (no monster; of MAP03's things only its lamps and, since 2026-12-05, the cloakroom's backpack:
+    BACKPACK_AT), a new theatre: no door in it is nailed
     up (excerpt's nailed=False: a door whose room is left out is its own face, shut and whole), and none of MAP03's
     framed pictures of colour doors is on its walls (the Institute's later doing). Two excerpts, each from a copy of
     MAP03 holding only the rooms that come (SOURCE): the front of house (the foyer, the cloakroom by its door, the
@@ -116,6 +117,10 @@ CLOAK_DOOR = ((-640, 1196), (-656, 1196), (-656, 1260), (-640, 1260))
 STAIRS_DOOR = ((352, 1360), (352, 1344), (416, 1344), (416, 1360))
 DOORS = (CLOAK_DOOR, STAIRS_DOOR)
 DESK = (-384, 1760, -320, 1888)      # the office's desk (MAP03's, at 32): back THEN
+# the bag nobody came back for (MAP03's cloakroom, map_hinges3: a backpack at (-840, 1320)), there THEN too, as in
+# MAP10's and MAP22's theatres (2026-12-05, Vadim from play: "it's always here on other maps"); the one pick-up of
+# the theatre THEN (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old")
+BACKPACK_T, BACKPACK_AT = 8, (-840, 1320)
 # MAP03's own mapcheck problems in the cut rooms, mended THEN by the least (2026-12-02): the strip behind the bar's
 # counter (32 wide, y 1648..1680) is the counter's, at its height (BAR_BACK); the sofa's ends in the green room (32 deep
 # pockets beside the wall) its arms, at its back's height (SOFA_ARMS); three lamps 4 off the wall they touched (NUDGE)
@@ -413,6 +418,7 @@ def build(lv):
         if at:
             th["x"], th["y"] = T(at)
     assert sum(1 for th in m.things[first_thing:] if (th["x"] - DX, th["y"] - DY) in NUDGE.values()) == len(NUDGE)
+    m.thing(*T(BACKPACK_AT), BACKPACK_T)           # the cloakroom's bag, as MAP03's
     lv.theatre_sectors = (first_sector, len(m.sectors))
     _cut_rooms(m, first_sector)
     # the office's door, open: over the opening the foyer's wall and the door's architrave (its face laid from the

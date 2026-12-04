@@ -152,6 +152,11 @@ own; no board was promised.
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
   the way AFTER, in one step", at the end of this file).
+- Not played by hand: the version of 2026-12-05 from Vadim's play notes (the yellow door seen and used NOW again
+  through the neck, open for good; the cloakroom's backpack THEN; AFTER the court, the wells and the yards one
+  storey; the far sides' shut faces and the machine's frame AFTER eighty years old: "MAP25: the yellow door NOW, the
+  cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)", at the end of this file). Its views
+  were looked at in shots, not in play.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
@@ -34772,6 +34777,13 @@ modes), `thenmap.zs` (MODE=40 with AFTER), `leak.zs` (a leaf AFTER's sounds coun
   AJARCHF, AJBOLT, AJIB43, AJIDS3, AJIDT3, AJIMC3, AJLITE, AJTF1..3, AJTR1..3, AJTRIM, AJTRIMF, AJUDU3, AJXA2,
   AJXF2). Doom's decor of a region taken NOW stands AFTER too, always (51; 11 left out where a thing of the fight
   stands). No new art: nothing drawn.
+  (2026-12-05: two things here are no longer so. The court, the light wells and the yards AFTER are no longer as
+  tall as NOW's: their sky is at the spine's height (192, not 512), so the walls round them stand one storey, and
+  the gallery's windows onto the court are not built AFTER. The frames' and far sides' names are no longer left
+  as NOW's: since 2026-12-04 the look's base ages the frames' recesses, the far sides' surrounds and the brass frame
+  ("Look: MAP25's AFTER, the board"), and since 2026-12-05 also the far sides' shut faces (AJDEn) and the machine's
+  frame (AJ0CKTR, AJ0CKTF). "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames
+  old (built 2026-12-05)", at the end of this file.)
 - *The sky* over C to F: 44 sectors `F_SKY1` (MAPINFO's SKY1), the walls to their height, D4, D5, D6 keep their
   lintels.
 - *The rubble* (floor raised, `ROCK3` faces, `FLAT5_7` top): W3's stair's foot (W3_FOOT, 64 deep, the door's width)
@@ -35670,6 +35682,11 @@ AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1'
 - NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
   shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
   brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+  (2026-12-05: no longer so. The neck NOW is open for good again, so Entryway runs on into the stub of the passage
+  with Doom's yellow door at its end, used NOW with the yellow card as in Doom; the passage beyond it and the night
+  room NOW are reached that way, a dead end; only the machine hall, its corridor and the post stay sealed NOW, their
+  doorway in the passage the passage's wall NOW. "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one
+  storey and its frames old (built 2026-12-05)", at the end of this file.)
 - **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
   frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
   megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and

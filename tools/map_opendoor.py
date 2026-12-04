@@ -28,18 +28,18 @@ true outer walls, A's and B's west and C's north, four yards outside of the same
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
 and not as a well. No window in MAP25 looks at a painted sky. North of
-Entryway, NOW sealed off from it but while the machine runs (the neck that joins Entryway's green corridor is a leaf NOW,
-open exactly while the clocked door hangs in the machine: NECK; PLAN.md "MAP25: the neck to Entryway is open while the
-machine runs (2026-12-02)"): the passage, the
-yellow door, DN, the night room (BLUE's far side, the brass frame, which Doom's stone covers while the room is taken),
+Entryway, NOW joined to it for good (the neck that joins Entryway's green corridor is open NOW and THEN: NECK; PLAN.md
+"MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)"; from
+2026-12-03 to 12-05 it was a leaf shut for good): the stub of the passage, Doom's yellow door at its end in full view
+from Entryway's green corridor, DN, the night room (BLUE's far side; NOW no brass frame, a dead end),
 and east of the passage south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py;
 PLAN.md, "MAP25, second version, part B" and "MAP25: BLUE and the way out behind the machine"): THEN its doors stand
 open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the first from the
 stores' closet NOW, behind the red skull's door, since 2026-12-02; the second from the theatre's lighting booth, reached THEN by the porter's door from the lodge, the Institute's test portal and YELLOW
 hung there, the booth's only way out: tools/map_opendoor_theatre.py; PLAN.md, "MAP25: the theatre without notices");
-NOW the hall, the passage and the night room are one pocket, Doom's, reached only through the clocked door hung THEN
-in the machine (and, while it hangs there, by the neck from Entryway), and BLUE leans in the hall's closet behind a Doom door with the red skull's lock. Through the clocked
-door the last fight comes. The duct
+NOW the machine hall is Doom's, sealed and never reached (its doorway in the passage the passage's wall NOW); the
+machine is the way AFTER, where BLUE leans in the hall (PLAN.md, "MAP25: the machine is the way AFTER, in one step").
+The duct
 between the two hatches (Level.duct, laid from DUCT; PLAN.md, "MAP25: the duct, a service duct") is a service duct
 in MAP11's pump room, with two pipe runs as sectors and its own light. The stairs' walls (W3's, the north stair's flights and
 landing) wear a wall picture of their own height each (stair_wall, Level.stair_faces): the head under the ceiling,
@@ -68,7 +68,8 @@ CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a f
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
 NECK = (320, 1664, 384, 1728)       # the neck between Entryway's green corridor (its line 302) and the passage
-NECK_TAG = 2504                     # NOW a leaf, shut for good since 2026-12-03 (ledger25.zs AjarLedger.NECK_TAG)
+NECK_TAG = 2504                     # NOW open for good since 2026-12-05 (12-03..12-05 a leaf shut for good); the tag
+                                    # only marks it for the tests (ledger25.zs AjarLedger.NECK_TAG): nothing moves it
 NECK_DOOR = (1696, 1712)            # AFTER the red skull's Doom door's leaf across the neck (Level.neck_door)
 DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
 # the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
@@ -835,7 +836,7 @@ class Level:
         self.area((-128, 576, -64, 704), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 104, step=128, lamps=False)
         if not self.classic:
             # Entryway's stand-in: a room of Doom's stone, the throat at its south end, the passage at its north
-            # (through the neck: its wall goes on over it while it is shut, as Entryway's line 302 does)
+            # (through the neck, open: the room's wall goes on over it, as Entryway's line 302 does)
             m.sector([(-192, 704), (-192, 1664), (448, 1664), (448, 704)], floor=LEDGE, ceil=LEDGE + 200,
                      light=176, wall="STONE2", ftex="FLOOR0_1", ctex="CEIL3_3", raw=leak(P.SRC))
             m.line((NECK[0], NECK[1]), (NECK[2], NECK[1]), upper="STONE2", dontpegtop=True)
@@ -844,15 +845,17 @@ class Level:
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
-        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN; NOW it is a leaf,
-        # its ceiling on its floor, shut for good (PLAN.md, "MAP25: the machine is the way AFTER, in one step": the
-        # passage, the machine hall and the night room NOW are sealed, never reached); AFTER the red skull's Doom door
-        # across it on Ajar's side of the seam (NECK_DOOR: its key face north, to the passage; from Entryway's side
-        # it opens without a key; once open it stays open)
+        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN, and NOW for good
+        # since 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its
+        # frames old": Entryway's green corridor runs on into the stub of the passage and Doom's yellow door stands at
+        # its end in full view; from 2026-12-03 to 12-05 a leaf shut for good, 12-02 to 12-03 open while the machine
+        # ran, until 11-30 open); the machine hall's doorway in the stub's east wall is the passage's wall NOW
+        # (map_opendoor_machine: the hall NOW stays sealed, never reached). NECK_TAG marks the neck NOW for the tests;
+        # nothing moves it. AFTER the red skull's Doom door across it on Ajar's side of the seam (NECK_DOOR: its key
+        # face north, to the passage; from Entryway's side it opens without a key; once open it stays open)
         self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
-        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE, step=128, lamps=False, only=NOW,
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=NOW,
                   now=dict(id=NECK_TAG))
-        t.now.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), dontpegtop=True)      # (shut: the passage's wall goes on)
         assert NECK[2] - NECK[0] >= 64
         self.neck_door()
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
@@ -928,7 +931,9 @@ class Level:
         A window (COURT_WINDOWS) is 16 deep in that 16: the corridor's half (8, its region, its look taken) and the
         court's half (8), the sill and the head between, and glass on the line between the halves, which nothing
         passes (players, monsters, shots, hitscans) and nothing sees through but the eye (blocksight; and it stops
-        sound: blocksound, so that a shot across the court wakes nobody on the far side)."""
+        sound: blocksound, so that a shot across the court wakes nobody on the far side). The gallery's windows (on
+        the floor above, UP) NOW and THEN alone (2026-12-05: AFTER has no floor above, and the court AFTER is one
+        storey high, map_opendoor_after.one_storey)."""
         self.court_cells = open_cells(COURT, COURT_OUT)
         self.yard(self.court_cells, COURT_LIGHT)
         self.windows = []
@@ -939,7 +944,8 @@ class Level:
             for k in range(n):
                 s0 = lo + round(free * (k + 1) / (n + 1) / 8) * 8 + w * k     # (on the 8s)
                 a, b = ((at, s0), (at, s0 + w)) if axis == "x" else ((s0, at), (s0 + w, at))
-                self.court_window(region, a, b, out, floor + sill, floor + head)
+                with self.no_after() if floor else nullcontext():
+                    self.court_window(region, a, b, out, floor + sill, floor + head)
                 self.windows.append((region, a, b, out, floor))
 
     def yard(self, cells, light):
