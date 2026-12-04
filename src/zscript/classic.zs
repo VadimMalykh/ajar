@@ -772,8 +772,8 @@ class ClassicTest : EventHandler
 		if (At()) Check("greenHungInEntryway", green.frame && green.frame.args[0] == 101 && !h.carried, h.said);
 		if (At()) Keys(WALKKEY);
 		if (Seg(30) && tt == 29) { Keys(); Check("walkedIntoTheCatacombs", PieceOf(mo) == 4 && Facing(mo, InAngle(203)), Where(mo)); }
-		if (Seg(3) && tt == 2) { Check("musicCatacombsWaits", c.playing == "D_RUNNIN" && c.doomWant == "D_THE_DA", Music()); StartWait(2); }
-		Thirty(2, "musicCatacombs", "D_RUNNIN", "D_THE_DA");
+		if (Seg(3) && tt == 2) { Check("musicCatacombsWaits", c.playing == "D_RUNNIN" && c.doomWant == "D_DDTBL3", Music()); StartWait(2); }
+		Thirty(2, "musicCatacombs", "D_RUNNIN", "D_DDTBL3");
 		// walking at these coordinates: 20 tics from standing, as far as in Dead Simple's yard near (6400, -208)
 		if (At()) { PoseAt(mo, 203, 40, true); from = mo.pos; Keys(WALKKEY); }
 		if (Seg(20) && tt == 19) { Keys(); walked22 = (mo.pos.xy - from.xy).Length(); }
@@ -826,8 +826,8 @@ class ClassicTest : EventHandler
 		if (Seg(30) && tt == 29) { Keys(); Check("nirvanaToDeadSimple", PieceOf(mo) == 2 && mo.pos.x < 6592 && Facing(mo, 180), Where(mo)); }
 		if (At()) { mo.angle = 0; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39) { Keys(); Check("deadSimpleBackToNirvana", PieceOf(mo) == 3 && Facing(mo, InAngle(105)), Where(mo)); }
-		if (Seg(3) && tt == 2) { Check("musicNirvanaWaits", c.playing == "D_THE_DA" && c.doomWant == "D_SHAWN", Music()); StartWait(3); }
-		Thirty(3, "musicNirvana", "D_THE_DA", "D_SHAWN");
+		if (Seg(3) && tt == 2) { Check("musicNirvanaWaits", c.playing == "D_DDTBL3" && c.doomWant == "D_COUNT2", Music()); StartWait(3); }
+		Thirty(3, "musicNirvana", "D_DDTBL3", "D_COUNT2");
 
 		// Nirvana changed in code at build time (classic.py, nirvana()): edits by index, then cut down to TRIM21
 		if (At())

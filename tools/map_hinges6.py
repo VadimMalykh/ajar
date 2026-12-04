@@ -510,6 +510,10 @@ things(MEDIKIT, (-32, 920))
 things(SHELLBOX, (672, 920))
 things(LODGER, (320, 760), args=(300,))
 things(LAMP, (-232, 408), (872, 408), (-232, 870), (872, 1128))
+# the old bones of a mancubus: MAP22's key-keeper of the museum, killed in its great hall THEN. A prop (town.zs,
+# AjarOldBones) on open floor between the way through and the west bench, clear of the plinths. Seen here, explained
+# in MAP22 (PLAN.md, "Seen early, explained later")
+things(ajarmap.BONES_T, (176, 720), args=(2,))
 things(SHELLS, (-32, 600), (672, 600), (320, 1120))
 things(SHELLBOX, (864, 600))
 things(LAUNCHER, (420, 1120))                                              # at the head of the steps: the court is next

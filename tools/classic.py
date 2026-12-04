@@ -101,7 +101,11 @@ EXITS = {243, 244, 74, 75}      # Exit_Normal, Exit_Secret, Teleport_NewMap, Tel
 
 MUSIC = {"MAP01": "D_RUNNIN", "MAP02": "D_STALKS", "MAP03": "D_COUNTD", "MAP04": "D_BETWEE", "MAP05": "D_DOOM",
          "MAP06": "D_THE_DA", "MAP07": "D_SHAWN", "MAP08": "D_DDTBLU", "MAP09": "D_IN_CIT", "MAP10": "D_DEAD",
-         "MAP11": "D_ROMERO", "MAP19": "D_SHAWN2", "MAP21": "D_SHAWN", "MAP22": "D_THE_DA"}
+         "MAP11": "D_STLKS2", "MAP12": "D_THEDA2", "MAP13": "D_DOOM2", "MAP14": "D_DDTBL2", "MAP15": "D_RUNNI2",
+         "MAP16": "D_DEAD2", "MAP17": "D_STLKS3", "MAP18": "D_ROMERO", "MAP19": "D_SHAWN2", "MAP20": "D_MESSAG",
+         "MAP21": "D_COUNT2", "MAP22": "D_DDTBL3", "MAP23": "D_AMPIE", "MAP24": "D_THEDA3", "MAP25": "D_ADRIAN",
+         "MAP26": "D_MESSG2", "MAP27": "D_ROMER2", "MAP28": "D_TENSE", "MAP29": "D_SHAWN3", "MAP30": "D_OPENIN",
+         "MAP31": "D_EVIL", "MAP32": "D_ULTIMA"}    # each map's own, as GZDoom's mapinfo/doom2.txt gives it
 
 
 # --- the IWAD ---------------------------------------------------------------------------------------

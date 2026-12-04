@@ -244,10 +244,13 @@ ajarmap.stray_place(m, 1, (-464, -816), (-464, -752), (-1, 0), 0, color=ROSE)
 # level had a frame or a far side there is a place for one of this level's.)
 import map_hinges2, map_hinges3, map_hinges5
 HX, SX, TY = -6400, 3200, -4480                       # where the hotel, the station and the theatre are put
-hotel = ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX, 0)          # MAP02's ground floor
+# The hotel and the theatre come with their old bones (bones=True): MAP22's key-keepers, a baron in the lobby and one in
+# the orchestra pit, killed there THEN (PLAN.md, "Seen early, explained later"; MAP02's and MAP03's generators lay them)
+hotel = ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX, 0, bones=True)  # MAP02's ground floor
 station = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)        # MAP05: concourse, platforms, tracks
 theatre = ajarmap.excerpt(m, map_hinges3.m, (-200, 1352), 0, TY,     # MAP03: foyer, house, the rooms behind
-                          without=[(224, 912 + TY, 672, 1008 + TY), (224, 896 + TY, 288, 912 + TY)])   # (the stage door, its pit and the pit's line are this level's)
+                          without=[(224, 912 + TY, 672, 1008 + TY), (224, 896 + TY, 288, 912 + TY)],   # (the stage door, its pit and the pit's line are this level's)
+                          bones=True)
 m.things = [t for t in m.things if (t["x"], t["y"]) != (HX - 16, 272)]     # a candle whose niche stayed behind
 # line 1 comes in where MAP02 began, line 5 where MAP05 did
 ajarmap.doorway(m, 1, *south[0], (0, 1), 0, *hotel[0])
@@ -583,6 +586,10 @@ things(SHELLBOX, (-560, -600))
 things(MEDIKIT, (-560, -170), (-1130, -160))
 things(ROCKETBOX, (-896, -530))
 things(TECHLAMP, (-552, -616), (-1144, -616))
+# the old bones of a mancubus: MAP22's key-keeper of the museum, killed in this hall THEN, where it stands there
+# (map_dayreturn.MANCUBUS_AT). A prop (town.zs, AjarOldBones), as MAP06's in its own great hall; PLAN.md, "Seen early,
+# explained later"
+things(ajarmap.BONES_T, (-736, -280), args=(2,))
 # the cellar: VIOLET, and teeth
 things(DEMON, (-1300, -480), (-1500, -200), (-1250, -300), angle=180)
 things(SPECTRE, (-1400, -500), (-1540, -480), (-1380, -180), angle=180)

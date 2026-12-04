@@ -166,10 +166,6 @@ own; no board was promised.
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
   ("Look: MAP25's AFTER, the board", at the end).
-- **A: two mends** (the outline check). The hall's "two green armours" are two armour bonuses (thing 2015 for 2018;
-  `map_opendoor.py`, "the hall's own"). The night room NOW is to be "a dead end with nothing in it" ("the machine
-  is the way AFTER"), and its region still has two sergeants as tenants (`TENANTS`, `P.NIGHT`): to be seen in a
-  run with BLUE hung NOW, then taken out.
 
 ### MAP26 "Any Door Will Do"
 
@@ -212,11 +208,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
-- **A: Circle of Death plays its own music** (the outline check). `tools/classic.py` `MUSIC` gives MAP11
-  `D_ROMERO`, The Courtyard's (MAP18); Circle of Death's own is `D_STLKS2`. The same table gives the joined maps
-  lab's Nirvana (MAP21) `D_SHAWN` and The Catacombs (MAP22) `D_THE_DA`, where Doom II has `D_COUNT2` and
-  `D_DDTBL3`. The names are Doom II's table as Claude knows it: to be checked against the wad's own lumps when
-  mended. `map26.zs`'s check for "D_ROMERO" and this file's "the third version" go with it.
 - **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
   "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
   Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
@@ -233,9 +224,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
   halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
   fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
   reads better by ear.
-- **C: one box window with a cracked, taped pane, not nine** (the outline check: the look has "one pane cracked
-  and taped"; the crack is painted into the one glass texture `GL`, so every box of every hall has the same
-  crack in the same corner). A second glass texture for one window.
 
 ### MAP32 "Double Shift"
 
@@ -288,8 +276,9 @@ Things in an early map that the player sees and does not understand, answered in
 MAP25. Vadim, 2026-12-04: "I think we need more references like yellow door in map03 that explained later", and to
 Claude's (Fable's) nine ideas and its choice among them: "Yes, let's go as proposed". The facts each stands on, the
 designs as far as they go and what was not taken are in "Seen early, explained later", "The second list
-(2026-12-04)". Built: the clocks ("Every stopped clock at 11:45 (built 2026-12-04)", at the end: struck here);
-nothing else. Each is a task of its own, and none changes an early map's play: no sector of play,
+(2026-12-04)". Built: the clocks ("Every stopped clock at 11:45 (built 2026-12-04)", at the end: struck here) and
+the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end: struck here); nothing else. Each
+is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
@@ -299,9 +288,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **C: the stop's post NOW in MAP22** (left out of the clocks' task): MAP10 has the stop's post forty years on,
   its clock stopped at 11:45, where MAP22 THEN has the post with its clock going; MAP22 NOW, the same place,
   has no post. One thing (`AjarTownStand`, args[0] 4) at (208, -232) NOW.
-- **B: the bones of MAP22's three key-keepers**: old remains of a baron in MAP02's lobby, of a baron in MAP03's
-  orchestra pit, of a mancubus in MAP06's great hall (and in MAP10's copies of those places). The answer is built:
-  in MAP22 every player kills those three there, THEN, for keys 1, 2 and 4. Props only, nothing solid.
+- **For play (Vadim), the bones** (built 2026-12-04, seen in pictures only): whether the pit's baron in MAP03 is
+  seen often enough (it shows only from about 24 short of the pit's lip, not from the stalls' aisle); whether the
+  pale heaps read as old remains and not as a fresh kill; MAP06's place for the mancubus (Claude's choice).
 - **B: the night room is the time room of MAP30's end.** Nothing to build before MAP30: it is a decision for
   MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
 - **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
@@ -347,12 +336,13 @@ One item at a time, each a task of its own, struck above when it is merged.
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
    (under MAP31 above).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
-   clocks (built 2026-12-04) and the key-keepers' bones first (pictures and props; their answers are built); PINK's store with
+   clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
-   first the mends, one small task: MAP26's music and MAP25's two (A), with MAP18's two fences and MAP31's
-   one cracked pane (C), since each is a line or a picture; then the walk and the three views ("All maps from
+   first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
+   2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
+   it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views ("All maps from
    17 on"); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 
@@ -33658,7 +33648,7 @@ tag 6003, no special on either side) which `map26.zs` opens for good (`Door_Open
 first step (667) has risen to 24.
 
 **3. Circle of Death** (MAP11, piece 5, at (4400, -2200): south of The Crusher, between the pit and Dead Simple; its own
-music, D_ROMERO, `classic.MUSIC["MAP11"]`; MAP11's checksum added to `classic.CHECKSUMS`). Kept, as decided: the ring 1
+music, D_ROMERO (The Courtyard's, by a slip: since 2026-12-04 D_STLKS2, Circle of Death's), `classic.MUSIC["MAP11"]`; MAP11's checksum added to `classic.CHECKSUMS`). Kept, as decided: the ring 1
 and its lift 50 with id's lift switches' sectors 49 (the inner nukage) and 51 (the north one), the inner nukage 45, the
 island 46 (given tag 50046 for map26.zs), the strip 48 (tag 50004), the high ledge 47, the outer nukage north 0 and
 south 38 and what stands in it (2 to 5, 91, 138), the stair 59 to 66, the east porch 93, id's blue door 37 and room 36.
@@ -33744,7 +33734,7 @@ Frame 108 is in it (the model stayed well under the two million states).
   (`throughTheThirdDoorwayIntoTheVestibule`), through the opened door (`throughTheOpenedDoorWithBlue`), BLUE in the
   brass frame, `levelExited=1` (tic 6032).
 - MODE=2 (90), 3 (15), 4 (1), 5 (5), 7 (14): unchanged in intent; pass (BLUE's far side is still 202).
-- MODE=6 (21): the night room's music (AJM_ENGN) where BLUE's room's was; the Circle's own, D_ROMERO, after the hub's
+- MODE=6 (21): the night room's music (AJM_ENGN) where BLUE's room's was; the Circle's own, D_ROMERO (since 2026-12-04 D_STLKS2), after the hub's
   (`circleAtThirtySeconds`, `theCirclesOwnMusicIsCircleOfDeaths`), not the last fight; once the last fight is set,
   AJM_ENGN in the Circle too (`lastFightOwnMusicInTheCircle`).
 - MODE=8 (28), on skills 1, 3, 4 and 5 (`EXTRA="+skill 0"`, none, `"+skill 3"`, `"+skill 4"`): the closet; the island's
@@ -37363,3 +37353,64 @@ states, 0 stuck`.
   show as planned; the first view of the start NOW is dark; bay C's two cards and record C are seen only askew from
   the bay (the views' places, not the pictures).
 - Not played by hand.
+
+## The outline check's mends (built 2026-12-04)
+
+"Owed", "The order", 8: the small mends the outline check found, as one task (`mends-outline`). Designed by the
+session (Claude on Fable), written by a worker on Opus. MAP18's two fences were left out (`map_clockdept.py` was open
+in the looks' tasks) and stay in "Owed".
+
+- **Each joined Doom II map plays its own music.** `tools/classic.py` `MUSIC` had MAP11 (Circle of Death) `D_ROMERO`,
+  MAP21 (Nirvana) `D_SHAWN`, MAP22 (The Catacombs) `D_THE_DA`; Doom II has `D_STLKS2`, `D_COUNT2`, `D_DDTBL3`
+  (GZDoom's own table, `mapinfo/doom2.txt` in gzdoom.pk3; every lump is in doom2.wad). The table now holds all 32
+  maps from that file; that changes no other piece, since every piece joined today (MAP01, 02, 06, 07, 08, 11, 19,
+  21, 22) had an entry. Heard in MAP26's Circle of Death and in the joined maps lab's Nirvana and Catacombs. The
+  checks that named the old pieces follow (`map26.zs` `circle`, `theCirclesOwnMusicIsCircleOfDeaths`, `citadel`;
+  `classic.zs` `musicCatacombs...`, `musicNirvana...`). Not heard by anybody: the tests run without sound.
+- **MAP25: the hall's two green armours.** The two things at (-1040, -7148) and (-1328, -7148) were armour bonuses
+  (2015); they are green armours (2018), as the outline has them. The hall's budget takes them by type.
+- **MAP25: the night room NOW has nothing in it.** `TENANTS` had two sergeants there (and a medikit laid for
+  them), in a room reached since 2026-12-03 only through BLUE itself. Gone; 24 regions with tenants. The generator
+  now refuses any thing NOW in the night room's box but the room's own (`Level.night_empty`: its four candelabra and
+  the region's mark); tried with the entry put back, it stops the build and names the three things. Monsters NOW
+  and THEN by skill: 137, 206, 267, 267 before; 136, 204, 265, 265 now. AFTER 109, 165, 220, 220 before; 109, 166,
+  220, 220 now: one more on skill 2, because the thinning counts through all that is laid and the two sergeants were
+  in that count. Left so.
+- **MAP31: one cracked pane of nine.** `gfx_cinema.glass(n, cracked=False)`: `GL` is the frame without crack and
+  tape, the new `GX` (`AJYGX3`, look 3 only) is the picture as it was, byte for byte. The first hall's north box,
+  whose glass faces the way in, wears `GX` (Claude's choice of box); the other eight `GL`.
+
+**Checks** (a quick build, then the full build of this task with the bones'): CLASSIC 1 to 5, CLASSIC4 5 to 8,
+EIGHT 1 to 9, MAP25's 23 runs, MAP26 1 to 10, MAP31's 6: every run with a count `failed=0` (MAP25 MODE=1 131 checks,
+MAP26 MODE=1 84 and MODE=2 90, CLASSIC MODE=1 33, EIGHT MODE=1 34). Not played by hand.
+
+## The key-keepers' bones (built 2026-12-04)
+
+"Seen early, explained later", the second list, 2 ("Owed", "The order", 7), task `keepers-bones`. Designed by the
+session (Claude on Fable), written by a worker on Opus. Nothing of an early map's play changes: no sector, line,
+door, key or monster moves; each map has one thing more (MAP10 three).
+
+- **The thing.** `AjarOldBones` (`src/zscript/town.zs`, editor number 20224, `ajarmap.BONES_T`): what
+  `AjarThenHandler.OldCorpse` makes for a monster dead forty years, placed in a map: the last frame of the class's
+  own `Death` state (read from the class's defaults, nothing hard-coded), its scale, the translation `AjarDust`; not
+  solid, not shot, not counted. `args[0]`: 1 a baron, 2 a mancubus (a table, for more). With `ajar_autotest` it
+  prints `AJARTEST info old bones of a <class> at (x,y)`.
+- **Where.** MAP02's lobby: a baron at (360, 300), the spot where MAP22's key 1 baron stands (MAP10's hotel is
+  MAP02 moved by HX). MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
+  because in MAP10 key 1 lies exactly there. MAP06's great hall: a mancubus at (176, 720), open floor between the
+  way through and the west bench (MAP06's hall is not the room MAP10 and MAP22 have, so the place is Claude's
+  choice). MAP10: the hotel's and the theatre's come with the excerpts, the museum's lies at MAP22's own spot
+  (-736, -280).
+- **Excerpts.** `ajarmap.excerpt(..., bones=False)` leaves a `BONES_T` thing behind unless asked; only MAP10's two
+  ask. So MAP22 (where the game lays the remains itself once the keepers are killed) and MAP25's theatre THEN are
+  unchanged. `tools/itemcheck.py` skips the type.
+- **Seen** (pictures, software GL, monsters off): clear from the player's start in MAP02's lobby, from the hall's
+  mouth in MAP06, in MAP10's hotel and museum. The pit's baron (MAP03, MAP10) is hidden by the stalls' edge from the
+  aisle and shows from about 24 short of the pit's lip; left where the design has it (in MAP10 key 1 lies just
+  beyond it, so the player comes to it). For play: "Owed", "Across the maps".
+
+**Checks** (a quick build, then the full build with the mends'): the TEXTMAP of 56 of the 60 maps byte for byte
+main's; MAP02, 03 and 06 one thing more, MAP10 three, nothing else; the classic package's contents the same.
+mapcheck, itemcheck and excerptcheck of the four as before. Smoke: MAP02 1 to 3, MAP03 1 to 3 (MODE=3 12 checks),
+MAP06 1 and 2, MAP10 1 to 3, MAP22's twelve (MODE=1 106 checks; 1, 3 and 10 with `TIMEOUT=900`): no failure, no new
+warning; the bones' lines in each run of the four maps, none in MAP22's. Not played by hand.

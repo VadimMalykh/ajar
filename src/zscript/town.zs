@@ -49,3 +49,41 @@ class AjarTownKit : AjarTownDecor           // the depot's: by the fitters' benc
 	Default { Height 30; }
 	States { Spawn: AJJK A -1; Stop; }
 }
+
+// The old bones of MAP22's key-keepers in the early levels (tools/map_hinges2.py, 3, 6 and 10; ajarmap.BONES_T): a
+// monster dead forty years, as AjarThenHandler.OldCorpse (then.zs) shows one: the last frame of its class's Death
+// state, its scale, in AjarDust, on the floor where it is placed. args[0] whose (Whose()). Seen early, explained in
+// MAP22 (PLAN.md, "Seen early, explained later"). A prop: not solid, not shot, not a monster, counted for nothing.
+class AjarOldBones : Actor
+{
+	Default { Radius 8; Height 16; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTAUTOAIMED }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	static Class<Actor> Whose(int n)
+	{
+		switch (n)
+		{
+		case 1: return "BaronOfHell";
+		case 2: return "Fatso";
+		}
+		return null;
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		Class<Actor> cls = Whose(args[0]);
+		if (!cls) { Destroy(); return; }
+		let d = GetDefaultByType(cls);
+		State s = d.FindState("Death");
+		for (int k = 0; s && s.Tics != -1 && k < 64; k++) s = s.NextState;
+		if (!s) { Destroy(); return; }
+		sprite = s.sprite;
+		frame = s.Frame;
+		scale = d.Scale;
+		A_SetTranslation('AjarDust');
+		SetZ(CurSector.floorplane.ZAtPoint(pos.xy));
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info old bones of a %s at (%.0f,%.0f)", cls.GetClassName(), pos.x, pos.y);
+	}
+}

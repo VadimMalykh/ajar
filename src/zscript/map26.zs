@@ -1132,11 +1132,11 @@ class Map26Test : EightTest
 		WaitMusic("hubAgain", "AJM_ENGN", "D_DDTBLU", mo);
 		// the third version: the Circle has its own (Circle of Death's), and is not the last fight
 		if (At()) Pose(mo, OX + 480, OY + 1856, 270);
-		WaitMusic("circle", "D_DDTBLU", "D_ROMERO", mo);
-		if (At()) Check("theCirclesOwnMusicIsCircleOfDeaths", c.playing == "D_ROMERO" && PieceOf(mo) == 5, Music());
+		WaitMusic("circle", "D_DDTBLU", "D_STLKS2", mo);
+		if (At()) Check("theCirclesOwnMusicIsCircleOfDeaths", c.playing == "D_STLKS2" && PieceOf(mo) == 5, Music());
 		// the fourth version: The Citadel has its own (The Citadel's), its forecourt (Ajar's, in id's walls) too
 		if (At()) Pose(mo, TX + 464, TY - 2180, 90);
-		WaitMusic("citadel", "D_ROMERO", "D_SHAWN2", mo);
+		WaitMusic("citadel", "D_STLKS2", "D_SHAWN2", mo);
 		if (At()) Check("theCitadelsOwnMusicIsTheCitadels", c.playing == "D_SHAWN2" && PieceOf(mo) == 6, Music());
 		if (At()) Pose(mo, TX + 224, TY + 2280, 90);
 		if (Seg(80) && tt == 79) Check("theForecourtIsTheCitadels", c.playing == "D_SHAWN2" && PieceOf(mo) == 6, Where(mo) .. "; " .. Music());
