@@ -5,15 +5,20 @@ Names: AJ17<kind><look><nn> (nn in base 36), so that a look's graphics never sha
 look's or with anything else in the package; built only when a build uses that look.
   W  a wall or a piece of furniture from the side (64 wide, laid by world position as MAP11's are)
   F  a flat (floor, ceiling, a top)
-  P  a picture on a piece of wall (the place's wall behind it)
+  P  a picture on a piece of wall (the place's wall behind it; a keeping look's: the wall as built)
   S  a name over a way (MAP11's named(): map_institute1.SIGNS), on the place's wall
   D  a door's face (map_institute1.FACES: MAP17's steel doors), on the place's wall
   N  a note of MAP17 (map_dispatch.NOTES), on the place's wall
   Y  a sign of a one-sided doorway (map_clockdept.SIGNPLATES), on the place's wall
   L  a lever of MAP18 (AJ17L<look><n> and its pulled state ...N), on the place's wall
 
-A look is the module gfx_look17_<n>.py, and all of it is there (look 1 is the example):
+A look is the module gfx_look17_<n>.py, and all of it is there (look 1 is the example; look 4 of a keeping look):
   NAME      its name on the board
+  KEEP      True: a keeping look (look 4). What a spec does not give stays MAP11's Post Box as built: walls, floors
+            and ceilings without `wall`, `floor`, `ceil`, every furniture side and top whose code is not in `sides`,
+            `tops`, and always the names over ways, the door faces, the notes, the pictogram plates, the levers and
+            MAP11's pictures (no DEFAULT is looked at). HANG's pictures are drawn on the wall that is cut, as built
+            (look17._as_built): picture(pid, bg) gets bg that wall, from its ceiling to its floor
   PLACES    {place: spec}: every place of both maps (look17.GROUPS). A spec:
               wall   the style of its walls (and of a wall's continuation under a raised floor)
               floor, ceil   the styles of its floor and ceiling flats
@@ -116,6 +121,7 @@ class Names:
     def flat(self, n, mod, place, tex, ceiling=False):
         c = code(tex, self.n0)
         sp = _spec(mod, place)
+        keep = getattr(mod, "KEEP", False)
         if c is None:
             if tex == "AJRUG" and "rug" in sp:
                 return _name(n, "F", (sp["rug"],))
@@ -125,10 +131,12 @@ class Names:
         if c in sp.get("flats", {}):
             return _name(n, "F", (sp["flats"][c],))
         if c in FLOORS:
-            return _name(n, "F", (sp["floor"],))
+            return _name(n, "F", (sp["floor"],)) if not keep or "floor" in sp else None
         if c in CEILS:
-            return _name(n, "F", (sp["ceil"],))
+            return _name(n, "F", (sp["ceil"],)) if not keep or "ceil" in sp else None
         if c in TOPS:
+            if keep:
+                return _name(n, "F", (sp["tops"][c],)) if c in sp.get("tops", {}) else None
             return _name(n, "F", (_get(mod, place, "tops", c),))
         self.unknown.add(tex)
         return None
@@ -136,10 +144,24 @@ class Names:
     def picture(self, n, mod, place, h, pid, w, shift=0):
         return _name(n, "P", (pid, _spec(mod, place)["wall"], h, w, shift))
 
+    def picture_on(self, n, pid, w, tex, h, shift, top, high):
+        """A keeping look's picture: on the wall as built (look17._as_built), `tex` over and over to h."""
+        return _name(n, "P", (pid, ("as built", tex), h, w, shift, top, high))
+
     def side(self, n, mod, place, h, tex, part, unpegged=False):
         """(new name or None, whether it is the place's wall)."""
         sp = _spec(mod, place)
         c = code(tex, self.n0)
+        if getattr(mod, "KEEP", False):                 # a keeping look: its walls and furniture where it says, else as built
+            if c in WALLS and "wall" in sp:
+                if part == "bottom" and not unpegged:
+                    return _name(n, "W", (sp.get("step") or sp["wall"], 64)), False
+                return self.wall(n, mod, place, h), True
+            if c in SIDES and c in sp.get("sides", {}):
+                st = sp["sides"][c]
+                style, sh = st if isinstance(st, tuple) else (st, SIDES[c])
+                return _name(n, "W", (style, sh)), False
+            return None, False
         if c in WALLS:
             if part == "bottom" and not unpegged:
                 return _name(n, "W", (sp.get("step") or mod.DEFAULT.get("step") or sp["wall"], 64)), False
@@ -183,6 +205,15 @@ def tiled(im, w, h, shift=0):
     return out
 
 
+def as_built(tex, cache={}):
+    """MAP11's wall `tex` (AJI<part><look>) as gfx_institute draws it into the package."""
+    if tex not in cache:
+        m = re.fullmatch(r"AJI([A-Z][A-Z0-9])([1-3])", tex)
+        assert m and m.group(1) in WALLS, tex
+        cache[tex] = GI.wall(int(m.group(2)), m.group(1))
+    return cache[tex]
+
+
 def wall_of(mod, style, h, cache={}):
     k = (mod.__name__, style, h)
     if k not in cache:
@@ -209,7 +240,16 @@ def draw(name):
         assert (im.w, im.h) == (64, 64), key
         return im
     if kind == "P":
-        pid, style, h, w, shift = key
+        pid, style, h, w, shift, *rows = key
+        if isinstance(style, tuple):                    # a keeping look's: on the wall as built, from its ceiling to its floor
+            top, high = rows
+            im = tiled(as_built(style[1]), w, h, shift)
+            sub = Img(w, high)
+            sub.px = [list(p) for p in im.px[top * w:(top + high) * w]]
+            sub = mod.picture(pid, sub)
+            assert (sub.w, sub.h) == (w, high), (name, sub.w, sub.h)
+            im.px[top * w:(top + high) * w] = [list(p) for p in sub.px]
+            return im
         return mod.picture(pid, tiled(wall_of(mod, style, h), w, h, shift))
     if kind == "S":
         style, h, words, shift, w, oh = key
