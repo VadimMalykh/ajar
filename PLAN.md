@@ -91,8 +91,15 @@ own; no board was promised.
 
 ### MAP23 "Sleeping Dogs"
 
-- Nothing owed. (The third version, 2026-12-04, built the last four: two cells set on each other, the bus at the
-  stop, the one-way glass, the one-way round: "MAP23 "Sleeping Dogs": the third version (built 2026-12-04)".)
+- **A: the mancubus's fire does not kill the demons penned in pen 1 in the map.** The third version (2026-12-04)
+  built the last four items (two cells set on each other, the bus at the stop, the one-way glass, the one-way
+  round: "MAP23 "Sleeping Dogs": the third version (built 2026-12-04)"). Its design promised with them a second
+  cheap way to BLUE's room: the mancubus in pen 2, firing at the player through pen 1, kills the demons penned
+  there. The lab measured it (25 of 30, 18 of them after the knight's death); in the map's five test runs no demon
+  died, the last one watched for 1400 tics after the knight's death with the player still at the west hatch (he
+  took no damage either: the mancubus did not fire through the row again). Why the map differs from the lab is not
+  known. Plan: a worker finds out (the lab's part D against the map, the same tenants), then it is mended or the
+  promise is dropped with Vadim's word.
 
 ### MAP24 "Left Hanging"
 
@@ -35779,8 +35786,11 @@ Quick package for the tests: the worktree's `build/ajar.pk3` of the full build h
 
 - The fight with a player who moves, and whether a player standing at the west hatch through the whole fight lives
   on easy skills (the lab: the mancubus's fire on him 0..312 in A, 0..128 in D, the knight's 48 in all).
-- How often the mancubus kills demons penned in pen 1 in the map (the lab's D: 25 of 30; MODE 6's one run: 0,
-  the demons never in its line). The way to "X" by it is the lab's, not the map's measure.
+- The mancubus killing demons penned in pen 1 in the map: it did not happen in five runs of MODE 6 (the lab's D:
+  25 of 30). The last run (after the worker's report, by the session: the watch goes on for 1400 tics after the
+  first death) had the knight dead at t+1515, the mancubus left with 472 and back on the player, and then no demon
+  dead and no damage to the player. In "Owed" as MAP23's one item: the way to "X" by the mancubus is not there
+  in the map until that is found out.
 - Played by hand: nothing.
 
 ### Left out
