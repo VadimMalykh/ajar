@@ -9,7 +9,9 @@
 // F4 14 (held). Regions: S1 1, S2 2, S3 3, R 4, M 5 (the source), B 6.
 //   1 the third time; 2 the standing doorway; 3 the Doom door in front of the mouth, with the key; 4 the same, by USE
 //   from AFTER's side; 5 the fire doors' third leaf, and the leak; 6 the cover AFTER; 7 the horde, doors open; 8 the
-//   horde, doors shut; 9 nothing of AFTER's goes THEN; 10 one time on the automap, a save AFTER loaded (cfg); 11 views.
+//   horde, doors shut; 9 nothing of AFTER's goes THEN; 10 one time on the automap, a save AFTER loaded (cfg); 11 views;
+//   12 the machine's frame (108 NOW, 128 THEN, 168 AFTER in M's south wall, x -320..-256): the clocked door hung THEN
+//   in 128 has its other leaf AFTER in 168 (a save AFTER loaded: cfg).
 
 class AfterTest : EventHandler
 {
@@ -252,8 +254,9 @@ class AfterTest : EventHandler
 		else if (mode == 9) NotThen(mo);
 		else if (mode == 10) Automap(mo);
 		else if (mode == 11) Views(mo);
+		else if (mode == 12) Machine(mo);
 		Drive(mo);
-		if (mode != 10 && mode != 11 && tic == cur + 2) Console.Printf("AJARTEST afterDone=1 checks=%d failed=%d", checks, fails);
+		if (mode != 10 && mode != 11 && mode != 12 && tic == cur + 2) Console.Printf("AJARTEST afterDone=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: a third copy later than NOW =====================================================================
@@ -361,13 +364,16 @@ class AfterTest : EventHandler
 		}
 		if (At())
 		{
-			// RED THEN in 121: old RED NOW in 101 (forty years), none AFTER
+			// RED THEN in 121: old RED NOW in 101 (forty years), and AFTER in 161 (eighty years, shut: since 2026-12-03,
+			// then.zs OldHangAfter; until then none AFTER, "redThenOldNowNotAfter")
 			Pose(mo, 224, 2040 + OFF, 90);
 			PressUse(mo);
 		}
 		if (At())
 		{
-			Check("redThenOldNowNotAfter", red.frame == F(121) && F(101).door && F(101).door.IsOld() && !F(161).door, h.said);
+			AjarDoor o = F(161).door;
+			Check("redThenOldNowAndAfter", red.frame == F(121) && F(101).door && F(101).door.IsOld() && o && o.IsOld() && o.oldOf == red && o.oldShut && o.oldYears == 80
+				&& !L(161).getPortalDestination(), h.said);
 			Pose(mo, 0, 1700 + AY, 90);
 		}
 		if (End(5)) Check("musicAfterStillNows", th.musicThen == AjarThen.T_NOW && TimeOf(mo) == AjarThen.T_AFTER, String.Format("musicThen %d", th.musicThen));
@@ -818,7 +824,7 @@ class AfterTest : EventHandler
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];
-			if ((l.flags & want) == want && !(l.flags & Line.ML_BLOCKING)) n++;
+			if ((l.flags & want) == want && !(l.flags & Line.ML_BLOCKING) && th.when.TimeOf(l.v1.p) == AjarThen.T_NOW) n++;     // (NOW's: the machine's frame has one AFTER, MODE=12)
 		}
 		return n == 3;
 	}
@@ -830,7 +836,8 @@ class AfterTest : EventHandler
 	int turnsAtSave, loadedAt;
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (e.IsSaveGame || !Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 10) return;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (e.IsSaveGame || !Testing() || (mode != 10 && mode != 12)) return;
 		AjarMapCount.Kept(AjarThen.Find(), kept, secKept);
 	}
 	bool Only(int t) { return th.when.TimeOf(players[consoleplayer].mo.pos.xy) == t && th.mapShown == t && AjarMapCount.OnlyTime(th.when, t, kept, secKept); }
@@ -934,4 +941,207 @@ class AfterTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) Console.Printf("AJARTEST afterDone=1 checks=%d failed=%d", checks, fails);
 	}
+
+	// === MODE=12: the machine's frame: THEN 128, its far end AFTER 168, NOW 108 (PLAN.md, "MAP25: the machine is the
+	// way AFTER, in one step") ======================================================================================
+	const MX = -288;               // the machine's frame's middle (M's south wall, y 1568; its portal line at 1552)
+	const MSAVE = 1700;            // the cfg saves at about this tic, loads 20 later
+	Array<Actor> mChasers;
+	Actor inMouth;
+	transient bool live12;
+	bool afterLoad12;
+	int loaded12At;
+	void HangIn(Actor mo, AjarDoor d, int frame)
+	{
+		AjarDoor was = h.carried;
+		if (was != d) { d.carried = true; d.Hide(); }
+		h.carried = d;
+		h.UseFrame(F(frame), mo);
+		if (was != d && was && h.carried != was) h.carried = was;
+	}
+	bool MachineHung()
+	{
+		return clocked.frame == F(128) && shadow.frame == F(168) && L(128).getPortalDestination() == L(168) && L(168).getPortalDestination() == L(128);
+	}
+	string MachineState()
+	{
+		return String.Format("clocked in %d, its leaf in %d (seen %d); 128 -> %d, 168 -> %d, 108 -> %d; carried %s; said: %s", clocked.frame ? clocked.frame.args[0] : 0,
+			shadow.frame ? shadow.frame.args[0] : 0, !shadow.bInvisible, L(128).getPortalDestination() ? L(128).getPortalDestination().GetID(0) : 0,
+			L(168).getPortalDestination() ? L(168).getPortalDestination().GetID(0) : 0, L(108).getPortalDestination() ? L(108).getPortalDestination().GetID(0) : 0,
+			h.carried ? h.carried.Label() : "nothing", h.said);
+	}
+	int MCount(int t) { int n = 0; for (int i = 0; i < mChasers.Size(); i++) if (mChasers[i] && mChasers[i].health > 0 && TimeOf(mChasers[i]) == t) n++; return n; }
+	int MInPocket()
+	{
+		int n = 0;
+		for (int i = 0; i < mChasers.Size(); i++)
+		{
+			let a = mChasers[i];
+			if (a && a.health > 0 && a.pos.x > -352 && a.pos.x < -224 && a.pos.y > 1552 + AY && a.pos.y < 1616 + AY) n++;
+		}
+		return n;
+	}
+	bool AfterPocket()
+	{
+		int n = 0, want = Line.ML_BLOCKMONSTERS | Line.ML_BLOCKHITSCAN | Line.ML_BLOCKPROJECTILE | Line.ML_BLOCKSIGHT;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if ((l.flags & want) == want && !(l.flags & Line.ML_BLOCKING) && th.when.TimeOf(l.v1.p) == AjarThen.T_AFTER) n++;
+		}
+		return n == 3;
+	}
+	void Machine(Actor mo)
+	{
+		if (At())
+		{
+			Check("mFrames", F(108) && F(128) && F(168) && F(128).args[4] == 8 && F(168).args[4] == 6 && F(108).args[4] == 0 && h.MachineFrame(F(128)) && h.MachineFarEnd(F(168))
+				&& !h.MachineFrame(F(108)) && !h.MachineFarEnd(F(108)) && TimeOf(F(108)) == AjarThen.T_NOW && TimeOf(F(128)) == AjarThen.T_THEN && TimeOf(F(168)) == AjarThen.T_AFTER
+				&& !F(148) && !L(148), String.Format("108 %d, 128 %d, 168 %d", F(108) ? F(108).args[4] : -1, F(128) ? F(128).args[4] : -1, F(168) ? F(168).args[4] : -1));
+			Check("mAfterPocket", AfterPocket());
+			// the clocked door hung THEN in the machine's frame
+			Pose(mo, MX, 1608 + OFF, 270);
+			HangIn(mo, clocked, 128);
+		}
+		if (At())
+		{
+			Check("mHungThenLeafAfter", MachineHung() && !shadow.bInvisible && !h.carried, MachineState());
+			Check("mNowFrameEmpty", !F(108).door && !L(108).getPortalDestination() && !F(105).door && !F(125).door, MachineState());
+			Check("mNotNowAndThen", !th.Linked() && !st.IsOpen(), String.Format("linked NOW and THEN %d, the doorway open %d", th.Linked(), st.IsOpen()));
+			// the frame NOW at the spot takes a colour door as any frame (RED opens on its far side NOW), and gives it back
+			Pose(mo, MX, 1608, 270);
+			HangIn(mo, red, 108);
+		}
+		if (At()) { Check("mNowFrameTakesRed", red.frame == F(108) && red.args[0] == 201 && L(108).getPortalDestination() == L(201) && MachineHung() && !F(168).door.IsOld(), MachineState()); PressUse(mo); }
+		if (At()) { Check("mNowFrameGivesRedBack", h.carried == red && !F(108).door && MachineHung(), MachineState()); h.carried = null; }
+		// seen and shot through, THEN to AFTER: a zombieman AFTER in the pocket
+		if (At())
+		{
+			Pose(mo, MX, 1640 + OFF, 270);
+			Trace(mo, 270);
+			Check("mSeenThenToAfter", traced >= 1 && tracedTime == AjarThen.T_AFTER, TraceInfo());
+			target = Put("ZombieMan", MX, 1596 + AY, 90, true);
+			healthWas = target.health;
+			mo.LineAttack(270, 1024, 0, 10, 'Hitscan', "BulletPuff");
+		}
+		if (At())
+		{
+			Check("mShotThenToAfter", target.health < healthWas, String.Format("%d of %d", target.health, healthWas));
+			target.Destroy();
+			Pose(mo, MX, 1600 + AY, 270);
+			Trace(mo, 270);
+			Check("mSeenAfterToThen", traced >= 1 && tracedTime == AjarThen.T_THEN, TraceInfo());
+			target = Put("ZombieMan", MX, 1650 + OFF, 270, true);
+			healthWas = target.health;
+			mo.LineAttack(270, 1024, 0, 10, 'Hitscan', "BulletPuff");
+		}
+		if (At())
+		{
+			Check("mShotAfterToThen", target.health < healthWas, String.Format("%d of %d", target.health, healthWas));
+			target.Destroy();
+			// walked THEN to AFTER, RED in hand
+			h.carried = red; red.carried = true; red.Hide();
+			Through(mo, MX, 1620 + OFF, 270);
+		}
+		if (End(40))
+		{
+			Keys();
+			Check("mWalkedThenToAfter", TimeOf(mo) == AjarThen.T_AFTER && mo.pos.y > 1568 + AY && h.carried == red, Where(mo));
+			Check("mAutomapAfter", th.mapShown == AjarThen.T_AFTER && Only(AjarThen.T_AFTER), Counts());
+			Check("mMusicAfter", th.musicThen == AjarThen.T_NOW, String.Format("musicThen %d", th.musicThen));
+			// RED carried THEN to AFTER, hung in 161 AFTER: its far side AFTER
+			Pose(mo, 224, 2040 + AY, 90);
+			PressUse(mo);
+		}
+		if (At()) { Check("mRedHungAfter", red.frame == F(161) && red.args[0] == 261 && L(161).getPortalDestination() == L(261), h.said); PressUse(mo); }
+		// the leaf AFTER: USE takes nothing down, says the words; again at once: nothing said; at the leaf itself; with RED
+		if (At())
+		{
+			Check("mRedTakenAfter", h.carried == red && !red.frame, h.said);
+			Pose(mo, MX, 1608 + AY, 270);
+			h.said = "";
+			h.carried = null;
+			PressUse(mo);
+		}
+		if (At()) { Check("mLeafAfterNotTaken", MachineHung() && !h.carried && h.said == AjarHandler.MACHINE_HOLDS && h.machineRefused == 1, MachineState()); h.said = ""; PressUse(mo); }
+		if (At()) { Check("mLeafAfterQuietAgain", MachineHung() && !h.carried && h.said == "" && h.machineRefused == 2, MachineState()); shadow.Used(mo); }
+		if (At()) { Check("mLeafItselfNotTaken", MachineHung() && !h.carried && h.said == "" && h.machineRefused == 3, MachineState()); h.carried = red; PressUse(mo); }
+		if (At()) { Check("mLeafAfterNoSwap", MachineHung() && h.carried == red && !red.frame && h.machineRefused == 4, MachineState()); }
+		if (End(MACHINE_QUIET_TICS + 2)) { h.said = ""; PressUse(mo); }
+		if (At()) Check("mLeafAfterWordsAgain", MachineHung() && h.carried == red && h.said == AjarHandler.MACHINE_HOLDS, MachineState());
+		// back THEN through the machine, RED in hand
+		if (At()) Through(mo, MX, 1600 + AY, 270);
+		if (End(40))
+		{
+			Keys();
+			Check("mWalkedAfterToThen", TimeOf(mo) == AjarThen.T_THEN && mo.pos.y > 1568 + OFF && h.carried == red, Where(mo));
+			Check("mAutomapThen", th.mapShown == AjarThen.T_THEN && Only(AjarThen.T_THEN), Counts());
+			Pose(mo, 224, 2040 + OFF, 90);
+			PressUse(mo);
+		}
+		if (At()) { Check("mRedHungThen", red.frame == F(121) && red.args[0] == 221, h.said); PressUse(mo); }
+		// a colour door refused THEN at the machine's frame (the clocked door's alone)
+		if (At())
+		{
+			Check("mRedTakenThen", h.carried == red && !red.frame, h.said);
+			HangIn(mo, red, 128);
+		}
+		if (At()) { Check("mMachineTakesOnlyTheClocked", h.carried == red && MachineHung() && h.said.IndexOf("only the clocked door") >= 0, MachineState()); h.carried = null; }
+		// nothing of AFTER's goes THEN: two demons and two imps chase the player AFTER to the leaf; he goes THEN
+		if (At())
+		{
+			mo.player.cheats &= ~CF_NOTARGET;
+			Pose(mo, MX, 1600 + AY, 90);
+			static const int kinds[] = { 0, 1, 0, 1 };
+			for (int k = 0; k < 4; k++) { let a = Put(kinds[k] ? "DoomImp" : "Demon", -96 + 64 * k, 1760 + AY, 270); Wake(a, mo); mChasers.Push(a); }
+		}
+		if (End(30)) Through(mo, MX, 1600 + AY, 270);
+		if (End(40)) { Keys(); Check("mChasedThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Pose(mo, 200, 1700 + OFF, 0); }
+		if (End(350))
+		{
+			Check("mNoneGoesThen", MCount(AjarThen.T_THEN) == 0 && MCount(AjarThen.T_AFTER) >= 1 && MInPocket() == 0, String.Format("THEN %d, AFTER %d, in the pocket %d", MCount(AjarThen.T_THEN), MCount(AjarThen.T_AFTER), MInPocket()));
+			for (int i = 0; i < mChasers.Size(); i++) if (mChasers[i]) mChasers[i].Destroy();
+			mo.player.cheats |= CF_NOTARGET;
+			// a zombieman AFTER in the mouth, across the portal line; the door taken down THEN
+			inMouth = Put("ZombieMan", MX, 1560 + AY, 90, true);
+			healthWas = inMouth ? inMouth.health : 0;
+			Pose(mo, MX, 1608 + OFF, 270);
+		}
+		if (End(5)) { Info("in the mouth: " .. Where(inMouth)); h.said = ""; PressUse(mo); }
+		if (At())
+		{
+			int solid = Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING;
+			Check("mDownThenBothGone", !clocked.frame && !shadow.frame && h.carried == clocked && shadow.bInvisible && !L(128).getPortalDestination() && !L(168).getPortalDestination()
+				&& (L(168).flags & solid) == solid && (L(128).flags & solid) == solid, MachineState());
+			Check("mMouthClear", inMouth && inMouth.health == healthWas && TimeOf(inMouth) == AjarThen.T_AFTER && inMouth.pos.y - inMouth.radius > 1552 + AY && h.machineCleared == 1,
+				Where(inMouth) .. String.Format(" cleared %d", h.machineCleared));
+			// (a step north inside the pocket, clear of its line at 1616)
+			bool moved = inMouth.TryMove((MX, 1590 + AY), false);
+			Check("mMouthNotStuck", moved && abs(inMouth.pos.y - (1590 + AY)) < 1, Where(inMouth));
+			inMouth.Destroy();
+			// the clocked door NOW at 108: no other time there
+			Pose(mo, MX, 1608, 270);
+			h.said = "";
+			PressUse(mo);
+		}
+		if (At()) { Check("mNowFrameRefusesTheClocked", h.carried == clocked && !F(108).door && !F(128).door && h.said.IndexOf("no other time") >= 0, MachineState()); Pose(mo, 224, 2040, 90); PressUse(mo); }
+		// any other frame: NOW and THEN, as ever
+		if (At()) { Check("mOtherFrameNowAndThen", clocked.frame == F(101) && shadow.frame == F(121) && !F(161).door && th.Linked(), MachineState()); PressUse(mo); }
+		if (At()) { Check("mOtherFrameDown", h.carried == clocked && !F(121).door, MachineState()); Pose(mo, -340, 1824 + OFF, 180); PressUse(mo); }
+		if (At()) { Check("mClockFrameNowAndThen", clocked.frame == F(125) && shadow.frame == F(105) && st.Flag(), MachineState()); PressUse(mo); }
+		if (At()) { Check("mClockFrameDown", h.carried == clocked && !F(105).door, MachineState()); h.carried = null; }
+		// a save AFTER with the door in the machine (absolute tics: the cfg saves at about MSAVE, loads 20 later)
+		bool loaded = !live12 && tic > 1;
+		live12 = true;
+		if (tic == MSAVE - 20) { Check("mInTimeForTheSave", cur < MSAVE - 20, String.Format("the checks end at %d", cur)); HangIn(mo, clocked, 128); }
+		if (tic == MSAVE - 10) { Pose(mo, MX, 1700 + AY, 90); Info(String.Format("to be saved: %s; %s", Where(mo), MachineState())); }
+		if (tic == MSAVE + 10 && !afterLoad12) { Pose(mo, 0, 1700, 90); Check("mMovedNowBeforeLoad", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); }
+		if (loaded) { afterLoad12 = true; loaded12At = tic; Info(String.Format("loaded at %d", tic)); }
+		if (afterLoad12 && tic == loaded12At + 2)
+		{
+			Check("mLoadedAfterInTheMachine", TimeOf(mo) == AjarThen.T_AFTER && MachineHung() && !shadow.bInvisible && th.mapShown == AjarThen.T_AFTER && Only(AjarThen.T_AFTER), MachineState() .. "; " .. Where(mo));
+			Console.Printf("AJARTEST afterDone=1 checks=%d failed=%d", checks, fails);
+		}
+	}
+	const MACHINE_QUIET_TICS = 350;
 }

@@ -103,8 +103,15 @@ own; no board was promised.
 
 ### MAP25 "Open Door Policy"
 
-- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02) and the half in after
-  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count).
+- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02), the half in after
+  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
+  the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
+  the way AFTER, in one step", at the end of this file).
+- Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
+  "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
+  the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
+- **B: AFTER's look.** AFTER still wears NOW's taken look. The board (the base, three skies, three looks; branch
+  `after25-look`, not merged; PLAN.md's section comes with it) is with Vadim; nothing is chosen (2026-12-04).
 - **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
   related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
   talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
@@ -113,11 +120,6 @@ own; no board was promised.
   Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first.
-- **B: a door left hanging, AFTER.** By the after lab's rule no door hung THEN or NOW shows AFTER (then.zs OldHang).
-  Vadim, 2026-12-03, asked for doors "even older" AFTER; the look task (below, "MAP25, played by Vadim") ages what
-  belongs to the place AFTER. Asked of Vadim and not answered yet: whether a door left hanging also hangs AFTER,
-  eighty years old and rusted shut (opening on nothing, so that the spine's fight is not skipped: an old RED in
-  the hall's 161 that opened would lead from H AFTER straight into the hall). Nothing designed.
 
 ### MAP26 "Any Door Will Do"
 
@@ -35276,6 +35278,276 @@ as posed, 108 clear now (was hinged on its other jamb); the arena's gates as on 
 **Left out, and in "Owed"** (MAP26): played by hand and the fights tuned (The Citadel's and the whole Circle's
 included); puzzle places of other Doom II maps (Vadim, 2026-12-03; nothing designed). Nothing of the design is left
 out.
+
+## MAP25: AFTER's music, the wind and the machine's hum (built 2026-12-03)
+
+Built by a worker on Opus from the session's brief: AFTER could not be told from NOW by ear. Two more items were
+added while it was built: the words the first time the player is AFTER, and what was killed NOW lying AFTER as old
+remains (Vadim, playing: the corpses from NOW lay AFTER as fresh ones). The machine's other words (EXPERIMENT's new
+wording, the second mouth's, "own time", "not running") were asked for and then cancelled: another task
+(map25-machine-after) rebuilds the machine's way AFTER and writes them. EXPERIMENT is as on main.
+
+Files: `src/zscript/then.zs` (AFTER_MUSIC, AfterMusic, the wind made in Setup), `classic.zs` (AjarClassic.WorldTick
+AFTER), `after.zs` (AjarSkyWind, AjarAfterRemains), `ledger25.zs` (HumTick, AfterTick, AFTER_WORDS), `half25.zs` and
+`map25.zs` (MODE=20), `tools/sfx.py` (the two loops, AMBIENT), `src/trnslate.txt` (AjarDustAfter),
+`tools/smoke_MAP25_20.cfg`.
+
+**What is there now**
+- *AFTER's music.* On MAP25, while the player's time is AFTER and his sector has no `user_music`, Doom II's "Adrian's
+  Asleep" plays (`D_ADRIAN`, from the IWAD). The level's piece AFTER is named by the map's name beside BEFORE_MUSIC
+  (`AjarThenHandler.AFTER_MUSIC`, `AfterMusic()`: "D_ADRIAN" on MAP25, "" elsewhere); a level that names none plays
+  NOW's music AFTER as before (the after lab: musicAfterStillNows holds). Crossing between NOW and AFTER is a change of
+  time in AjarClassic.WorldTick: made at once. Entryway AFTER (the classic package's piece 2, `user_music` D_RUNNIN)
+  plays its own, after the wait by place as NOW. Back NOW the rule is NOW's as before; doomMusic is set only by a
+  piece's own music, never to D_ADRIAN. then.zs's own music by time (levels without AjarClassic) follows the same rule.
+- *The wind.* `ajar/wind` (`sounds/ajwind.wav`, `tools/sfx.py wind_after`): noise low-passed under 700 Hz plus a band of
+  it through a resonator whose centre sweeps 280..760 Hz with the gusts, three slow swells in an 8 s loop (down 8 dB at
+  its quietest tenth); the loop's tail laid over its start with an equal-power fade, every swell and sweep a whole
+  number of turns in the loop, the level set by gain and limiter alone; the build asserts that the step from the last
+  sample to the first is no bigger than the 99.9th percentile of the steps inside (`seam_ok`). RMS -18 dBFS, peak -7.2. Played by
+  `AjarSkyWind` (after.zs): one still thing, made by AjarThenHandler.Setup on a level with AFTER where some sector AFTER
+  has a sky ceiling (`skyflatnum`, by the ceiling texture, not by a list): on MAP25 with the classic package 88 sectors,
+  336 edges (a line of a sky sector with no sky sector behind it). Its own channel on its own thing, ATTN_NONE, at FULL
+  (0.6) while the player stands AFTER in a sky sector, falling as the square of 1 - d/512 with his distance d from the
+  nearest edge, nothing from 512 on, nothing NOW, THEN or BEFORE; stopped while nothing. Asked for every tic it is heard
+  (CHANF_LOOPING holds NOSTOP), its volume set each tic, so a load brings it back as saved. None on the after lab (no
+  sky).
+- *The hum.* `ajar/hum` (`sounds/ajhum.wav`, `machine_hum`): 55 Hz and its harmonics with a second 110.5 beating
+  against 110, a faint air hiss, breathing twice a loop; a 6 s loop (every tone whole cycles in it), RMS -20 dBFS.
+  MAP25's machine had no sound of its own while it ran (only the start's). AjarLedger.HumTick: two still things
+  (AjarFireSound) at the machine's spot, (1152, 1760) NOW and (7296, 1760) THEN, 48 over the floor, play it at 0.5,
+  ATTN_NORM (nothing beyond 1200) while AjarLedger.running, asked for every tic; stopped when it stops. None AFTER (the
+  hall AFTER is more than 1200 from both). THEN is the one that matters once the clocked door opens onto AFTER (the
+  machine-after task); NOW left as built. MAP21 unchanged (AjarLedger is MAP25's).
+- *The words AFTER.* The first time the player's time is AFTER (whatever brought him), once per level, kept in a save:
+  "AFTER.\nForty years on from your own time." (`AjarLedger.AFTER_WORDS`, AfterTick).
+- *The remains AFTER* (`AjarAfterRemains`, after.zs): each time the player's time becomes AFTER, and on a load with him
+  AFTER (a transient field), AjarLedger.AfterTick brings them up to date: for every monster lying dead NOW (a corpse,
+  health 0 or less) that has none, its own last frame (the end of the state chain it is in) at the same spot AFTER
+  (AjarThen.At), on the floor AFTER, in `AjarDustAfter` (src/trnslate.txt: every index by brightness onto one ramp
+  from (0.08, 0.07, 0.06) to (0.60, 0.55, 0.47): darker than then.zs's AjarDust, grey-brown). None where that spot is
+  not AFTER, is out of the level, has less than 16 under its ceiling, has its floor more than a step (24) over the floor
+  the corpse lies on NOW (a heap), or where a point half the body's width (at most 16) off it on both axes fails the
+  same (a wall). Remains of a monster gone, alive again or no longer NOW go at the same update. Not solid, not
+  shootable, no tid, not a monster, not counted, nothing moves them (a class of its own: then.zs's company and kennel
+  know only AjarThenCorpse). A monster that dies AFTER lies as it fell. MAP25 only (the ledger calls it).
+
+**Tests** (`MAP=MAP25 MODE=20 tools/smoke.sh`, needs build/ajar-classic.pk3; `tools/smoke_MAP25_20.cfg` saves at 700
+tics and loads 20 after; all checks read the handlers' and things' own state: under smoke.sh's -nosound the engine
+plays nothing): 39 checks, 0 failed
+(on the full build). In order: the classic package loaded; Entryway NOW its own (D_RUNNIN); the hum on while the machine
+runs, its two emitters in the hall NOW and THEN, none AFTER; through the second mouth's doorway into the hall AFTER:
+D_ADRIAN at the very tic of the crossing, doomMusic still D_RUNNIN, no wind in the hall AFTER (512 or more from the
+sky), the hum not heard there, the words AFTER said; two imps killed NOW in D by script before: their remains at the
+crossing at the shifted spots, on the floor, in AjarDustAfter, the imps' own sprite and frame, not solid, not
+shootable, not monsters, not counted, no tid, total_monsters unchanged; walked through; the wind at FULL in D AFTER
+under the sky (starts 1), D_ADRIAN there; less near the sky (at (-1200, -5000) NOW's x: 80 from the edge, 0.427);
+Entryway AFTER its own (D_RUNNIN; the wind there 0.059); back NOW through the doorway: the music as today's rule
+(sdBackNowMusicAsToday, see Choices), the wind off at once; no wind NOW in D, nor THEN; a taken region NOW plays
+Doom's; the hum off when the machine stops (by USE THEN at frame 170), on again when it runs (starts 2); imp A revived
+NOW, then into AFTER again: its remains gone, B's still there (1); the words not said again; save and load AFTER:
+the wind as it was (on, 0.6, its start count kept), D_ADRIAN, the hum on, one set of remains, the words not said
+again, 10 tics later one more update and still one. Info: 88 sky sectors AFTER (13 by D's and C's line, 2 of
+Entryway's, 24 in the court's box), 336 edges; the wind at (-1200, -5000/-5200/-6000/-7000) AFTER 0.43/0.38/0.12/0.01,
+at (500, -912) 0.22, at (1152, 1700) and (352, 2080) 0.
+
+**Regressions** (on the full build `AJAR_OUT=build/full.pk3 ./build.sh`): MAP25 MODE=1 124 (levelExited), 10 75 (levelExited), 15 42, 16 12,
+17 4, 18 4, 40 16; MAP=AFTER MODE=1 20, 2 29, 5 17 (musicAfterStillNows holds); LEAK MODE=1 25; MAP21 MODE=1 92
+(levelExited); MAP24 MODE=1 57 (levelExited): 0 failed each, no script errors. MAP26 and EIGHT do not exist in this
+tree (not run). MODE=17's two counts: 115/94 then 116/96 awake as found, 15 then 14 with D2..D8 shut, on two runs of
+this branch; on the base build (89eec18) two runs gave 116/96 and 116/96, 14 and 15: they vary from run to run on the
+base too (PLAN.md's earlier record says 116/96 and 13). mapcheck (3011 sectors, 1417 things, 409 monsters, 2 secret
+sectors), thingcheck and itemcheck of map_opendoor: 0 problems each. Every map's wad of the build (60, MAP25's too:
+nothing in a map changed) byte for byte as the base build's.
+
+**Choices made where the design left room**
+- The after music by the map's name in then.zs (`AfterMusic`), as BEFORE_MUSIC is: no thing or field in the map, no wad
+  change.
+- The wind non-positional (ATTN_NONE: the wind is all round), its volume by the player's distance from the nearest sky
+  edge (walls and openings alike: a room beside the sky hears it faintly through the wall); the square of the fade,
+  FULL 0.6. Every sky sector AFTER counts, so it is heard faintly in Entryway AFTER (0.06 at its start), at (500, -912)
+  AFTER 0.22, and not in the machine hall AFTER (512 or more off). NOW's sky has no wind: the wind is AFTER's alone.
+- The hum from two still things the ledger makes at its first tic (no new DoomEdNum, no wad change).
+- The remains hooked to AjarLedger (MAP25's own thing), a class of their own rather than then.zs's AjarThenCorpse, so
+  that nothing of the company code, the kennel's weighing or the tests that count old corpses sees them.
+- Back NOW through the standing doorway the player steps out into its recess, which has no region: NOW's rule there is
+  the level's own music (AJM_DEAD) at once, and the hall's Doom music (D_RUNNIN) after the wait by place. So it was
+  before this task (AFTER played NOW's rule there too); kept, as the brief asks; the check follows today's rule
+  (sdBackNowMusicAsToday).
+
+**Not done, not verified**
+- Nobody has HEARD any of it: the wind's loop, its level beside the music, the hum, the seams. The smoke tests run
+  -nosound; the loops were measured (length, peak, loudness, envelope, the seam's step), not listened to. The volumes
+  (wind 0.6, hum 0.5, the files at -18 and -20 dBFS RMS) are guesses to be judged in play.
+- That GZDoom restores the looping channels from a save was not heard either: the code asks for them every tic, so it
+  does not rely on it.
+- The remains' look was not looked at (no view shot of them).
+- The machine-after task will change the machine hall NOW (sealed) and the clocked door's way: MODE=20 walks the second
+  mouth's doorway as main has it today; that task adapts it.
+
+## MAP25: the machine is the way AFTER, in one step (built 2026-12-03)
+
+Built by a worker on Opus from Claude on Fable's brief (branch `map25-machine-after`), with Vadim's addition on the
+doors left hanging made in the same branch.
+
+**The rule**, in Vadim's words: "Far side AFTER only when door set into machine. This way it moves me between AFTER
+and THEN. Door set in any other frame moves me between NOW and THEN." And on the doors left hanging: "Door should be
+there 80 years old, it makes sense."
+
+**The engine** (`src/zscript/then.zs`; the lab first, committed alone). A machine's frame is a frame THEN with
+args[4] `CLOCK_MACHINE` 8 (`ajarthen.Times.machine_frame`) on a map with AFTER: it takes the clocked door only; hung
+there, the clocked door's other leaf hangs AFTER in the frame at the same spot (its far end, `CLOCK_ONLY`: it takes
+nothing else). The frame NOW at that spot (if any) stays empty for it. The leaf AFTER is not taken down there: USE says
+"The machine holds the clocked door.\nIt comes down only THEN." at most once in 350 tics (`MachineRefuses`), and
+nothing in between. Taken down THEN, both leaves go at once, and whatever stands across the far end's portal line
+AFTER is set clear of it on AFTER's side (`MachineClear`: nothing stuck, nothing cut in two).
+
+**A door left hanging, AFTER** (`OldHangAfter`, `OldShutWords`, `OldBlocker`; `AjarDoor.oldShut`). On a map with
+AFTER and old doors on (MAP25, the after lab), a colour door hanging NOW, THEN or BEFORE in a frame whose spot has a
+frame AFTER has an old self in it AFTER: forty years if hung NOW, eighty THEN (ninety BEFORE, which no map has). It is
+shut: args[0] 0, so its frame's line is the blocking wall `Link` makes of a frame with no target (blocking, block
+everything, no portal: nobody walks, sees or shoots through, no monster uses it), even where the door's far side
+exists AFTER. It is drawn on that line, as a shut Pair leaf is (the "drawn on its line" way): the line's mid texture
+is the leaf's shut face, `AJDQn` forty years (the fifty-year leaf's look), `AJDEn` eighty; its sprite is hidden.
+Rusted to its frame as any old door (no take, no swap; "Rusted to its frame."); USE at it says "Rusted shut. Eighty
+years in its frame." (or "Forty years") at most once in 350 tics, "Rusted to its frame." in between. It goes when its
+door comes down. While a door (any) hangs in a frame AFTER, a colour door does not go into the frame at its spot NOW or
+THEN ("A door hangs in this frame at a later time."); the clocked door is not kept out (it leaves no old self). Not
+in a machine's far end, nor in a frame for the clocked door only. `tools/gfx_olddoor.py` draws the eighty-year leaf as
+the ladder's third step: sprites `AJE1..AJE6` (always in the package; unused by the engine, which draws on the line;
+for the look task's BLUE as found) and the textures `AJDE1..6` (eighty) and `AJDQ1..6` (forty or fifty).
+
+**The after lab** (`tools/map_after.py`, `aftertest.zs`): the machine's frame in M's south wall (108 NOW plain, 128
+THEN the machine's, 168 AFTER its far end, a pocket of three lines AFTER in front of 168); MODE=12 its 38 checks (the
+leaf AFTER and none NOW; the NOW frame empty and still taking doors; walked, seen and shot both ways; other frames NOW
+to THEN; the leaf AFTER not taken, its words; down only THEN, both leaves at once, a monster in the mouth AFTER set
+clear and not stuck; a monster AFTER not THEN through the pocket; a colour door carried THEN to AFTER and back; a save
+AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1's "redThenOldNowNotAfter" is now
+"redThenOldNowAndAfter" (RED THEN in 121: old RED NOW in 101, and AFTER in 161, eighty years, shut).
+
+**MAP25 as built now**
+- THEN as before: the machine's frame 170, the shutter, the desk's two keys, the clocked door hung there runs it.
+  The first hang says "EXPERIMENT 1.\nIn the machine the clocked door reaches twice as far:\nforty years after your
+  own time." No line on first coming AFTER (after25-sound's).
+- AFTER: the clocked door's other leaf in 210, the machine's south face in the machine hall AFTER, a pocket of three
+  lines in front of it (nothing of Doom's goes THEN). The arrival is quiet: no monster in the hall, its post, corridor,
+  passage, night room AFTER. The post's supplies (backpack, two rocket boxes, two cell packs, blue armour, soul sphere)
+  in the ruined post AFTER, the megasphere on the dais AFTER (no tid: AFTER is no leak). The red skull's Doom door
+  across the neck AFTER, on Ajar's side of Entryway's seam (`map_opendoor.Level.neck_door`, leaf y 1696..1712): its
+  key face north to the passage (Door_LockedRaise, lock 129, no delay: once open it stays open), from Entryway's side
+  Door_Open without a key. BLUE leans in the hall AFTER; the way out is BLUE in the brass frame AFTER (177) alone.
+- NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
+  shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
+  brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+- **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
+  frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
+  megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and
+  the ledger's neck fields).
+- **Kept, and why**: the hall NOW and its rooms (their sectors are the twins `map_opendoor_after.dress` takes AFTER's
+  look from; MAP21's pieces, `tools/post21.py`, are laid at both times); the NOW pocket's sector (AFTER's twin); the
+  brass recess NOW (the cover's region and AFTER's twin); the ledger thing NOW; BLUE's far side NOW 202 (the door's
+  own: wherever BLUE hangs NOW, or THEN with its old self NOW, it opens onto the night room NOW, a dead end with no
+  frame and nothing in it, the way back by BLUE itself; the model proves it harmless). `after.zs` (`AjarStanding`)
+  stays for the lab.
+- Measured (the full build): MAP25 3011 sectors, 1417 things before; 3001 and 1354 now. Monsters NOW and THEN (with
+  the key ambushes) skill 1 146, 2 221, 3 287, 4 287 before; 137, 206, 267, 267 now. AFTER 747 sectors before, 750
+  now; monsters AFTER 109, 165, 220, 220 before and now.
+
+**The model** (`tools/puzzle25.py`). Restated: steps E, 6 and 7 (through 170 and 210 into the machine hall AFTER, the
+neck's door, back THEN, AFTER again); "nothing can be lost" (8200 states), "the experiment" (32664 states, the
+clocked door in the machine joins the machine hall THEN to AFTER, nothing NOW), "no shorter way" step 7 (the brass
+frame NOW is no frame), RED needed (4768, and 280 more with the clocked door in the machine; AFTER beyond the machine
+hall needs the red skull), the two parts joined (108032), without the trip (RED 10096), without the red skull (3064
+and 49200), the post (1532), AFTER (54720 configurations; 133 hangs refused). Rewritten: the pocket ("the pocket NOW,
+sealed": 3064 configurations, its only link BLUE's far side NOW, 2584 of them, a dead end), "AFTER is reached only
+through the clocked door in the machine" (160 links, each the two leaves'), "BLUE is never had before the experiment"
+(150736 and 9536 states; 8 hangs refused in the machine), "the way out through the machine" (24 states of the game),
+"BLUE's far side NOW is harmless" (1 state with the clocked door in hand there), the yellow card (133). Dropped: the
+second mouth's and the standing doorway's links and lines, the neck's opening, the brass frame NOW as an end. New: "a
+door left hanging, AFTER": a frame AFTER is free only while its spot holds no colour door NOW or THEN; 36 hangs over
+an old self AFTER refused, 36 colour doors kept out NOW and THEN by a door AFTER, the clocked door 9 times hung over
+one (no old self); 102 placements of RED, GREEN and BLUE NOW and THEN: no old self AFTER joins any two places; nothing
+can be lost (of the 32664 states with the machine run, 9504 have an old self AFTER, each played to its end; RED in
+161/162 and GREEN in 164 stay optional).
+
+**Tests** (each 0 failed; before → now):
+- MODE=1 124 → 123, levelExited (also with `CLASSIC=build/none.pk3`). The experiment ends AFTER through 210: new
+  sELeafAfterSeen, sENoFrameNow, sEInTheHallAfter, sENeckShutNow, sEArrivalQuiet, sELeafAfterNotTaken, sEBackThen,
+  sEAfterAgain; gone the last fight's and the NOW end's checks (sENoLeafAtTheNowEnd, sEInTheHallNow, sENeckOpen*,
+  sETheLastFight, sENowEndNothing, sEFightOnce); sEDownThenStops and sEHungAgainRuns now with 210. Step 6: the neck's
+  door AFTER (s6NeckDoorOpens, s6ThroughTheNeckAfter) in place of the second mouth and the doorway
+  (s6DoorwayOpenWhileRunning, s6RedDoorOpens, s6ThroughTheDoorwayAfter, s6BackNowThroughTheDoorway); back THEN and
+  AFTER again through the machine.
+- MODE=10 75 → 72, levelExited: the supplies and the megasphere AFTER (lgPostSuppliesAfter, lgMegasphereAfter,
+  lgNothingNow, lgBlueInTheHallAfter), the leaf AFTER (seen, not taken, quiet again, the leaf itself not taken), no
+  frame NOW, the neck NOW shut running and stopped, through to AFTER quiet and back, the neck's door AFTER (locked,
+  opens with the skull, stays open without it, walked both ways), the post AFTER, BLUE in the brass frame AFTER
+  (lgBlueInBrassAfter for lgBlueInBrass 117); gone the fight's waves, the NOW end's, the second mouth's red door, the
+  doorway's and the neck's opening checks.
+- MODE=3 20 → 20: blueRefusedCovered (frame 117) is now blueNoBrassFrameNow.
+- MODE=14 2 → 4 checks, five views (smoke_MAP25_14.cfg unchanged): the neck NOW shut, still shut with the machine
+  running; AFTER the Doom door shut, then open.
+- MODE=15 42 → 45 (smoke_MAP25_15.cfg waits 1200): laNoLeafAfter, laLeafAfterWhileHung,
+  laLeafAfterGoneWhenTheDoorComesDown, laLeafAfterAgain for the four doorway checks; new laNeckDoorShut,
+  laNeckDoorFromBehindNoKey, laNeckDoorStaysOpen.
+- MODE=16 12 → 12: caBlueRefusedAtTheMachineAfter for caNoFrameInTheMachineHallAfter; the chase now to the leaf
+  AFTER (caNothingThenAfterTheChase).
+- MODE=18 4 → 19 (smoke_MAP25_18.cfg saves at 700 and loads): the return as before, then a door left hanging AFTER:
+  oaThenRefusedWhileAfterHolds, oaBothDown, oaRedThenOldNow (old RED NOW in 101 onto 201), oaRedThenOldAfterShut
+  (161: eighty years, AJDE1 on its line, shut), oaTwoOldSelves, oaWalkStops, oaShotStops (a trace from the hall stops
+  on 161's line AFTER), oaUseSaysTheWords, oaNotTaken, oaGreenRefusedAt161, oaGreenTakenBy162, oaRedDownBothGone,
+  oaRedNowOldAfterForty (164: forty years, AJDQ1, shut), oaOneOldSelfAtTheSave, oaLoadedOneOldSelf.
+- The tour (MODE=5, `-nomonsters`, TIMEOUT=800): "tour over: 275 views" (was 276): the machine's views lose one (the
+  second mouth's door shut and open become the machine's north face NOW), AFTER's first views are the leaf AFTER in
+  the machine, out of it into the hall AFTER, the machine's north face AFTER, the post AFTER with its supplies and the
+  neck's Doom door AFTER. MODE=19 23 views. MODE=11 "theatre's views over", MODE=12 "gate views over".
+- Unchanged: MODE=2 23, 4 16, 8 28, 9 89, 17 4, 40 16; and 0 failed (no count taken before): MODE=6 22, 7 5, 13 13.
+- The after lab: MODE=1 20, 2 29, 3 6, 4 6, 5 17, 6 7, 7 4, 8 4, 9 4, 10 15, 11 0, 12 38 (new). MAP=LEAK MODE=1 25;
+  MAP21 MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP34 MODE=1 no warning.
+- mapcheck (3001 sectors, 1354 things, 409 monsters, 2 secret sectors), thingcheck and itemcheck of `map_opendoor`:
+  0 problems each. Every map's wad but MAP25's is byte for byte the build of the lab commit's (d088806 and the lab,
+  whose only wad change is AFTER's).
+
+**Choices** (where the brief left room)
+- The lab's machine frame is in M's south wall (x -320..-256); its NOW frame 108 is a plain frame (taking doors NOW
+  to THEN as any other).
+- The machine's words AFTER at most once in 350 tics; nothing said in between. The same for the old self's words,
+  "Rusted to its frame." in between (the refusal an old door NOW gives).
+- A door AFTER keeps a colour door out of its spot NOW and THEN (the model's "a frame AFTER is free only while its spot
+  holds no colour door THEN or NOW", read both ways); the clocked door is not kept out.
+- BLUE's far side NOW kept (see "Kept"): the brief's "no place NOW reached" holds for every place but the night room
+  NOW through BLUE itself.
+- The neck's Doom door is 16 deep at y 1696..1712, in the middle of the neck (NECK y 1664..1728).
+- The tour keeps one view where the second mouth's two were, so the AFTER views keep their numbers' order.
+
+**Not done, not verified**
+- Not played by hand. The fight AFTER is not fought by any test (as before).
+- The old self AFTER's look on its line was seen only close to, in one shot of MODE=18 (the player against 161
+  AFTER: `AJDE1`, grey split wood, red left in the panels' corners); not seen from across a hall, and `AJDQ1` in 164
+  not shot. No look board shot of either: the look board task will shoot them.
+- No test shoots a monster's path to a shut old self AFTER (no monster uses it: its line is a wall; not tried).
+- A ninety-year old self (BEFORE) is in the engine but no map has BEFORE and AFTER together; not tested.
+
+**After after25-sound was merged in** (2026-12-04; the sound branch at 11e697e, holding main at 37fe1dd: the MAP26
+mends). Joined as the coordinator (Claude on Fable) decided:
+- The machine's hum stays as built, from its spot NOW and THEN while it runs; NOW it is heard only through the sealed
+  hall's walls; nothing AFTER (`sdHumNeverAfter`).
+- The words: EXPERIMENT (this section's wording; the sound branch's own mend of it, "The clocked door opens onto this
+  very frame, forty years after.", gave way) is said THEN at the hang, "AFTER.\nForty years on from your own time."
+  on first stepping through; never at the same tic (MODE=20's new `wdExperimentAtTheHang`, then `wdAfterWordsSaid`
+  with the EXPERIMENT said once).
+- The remains AFTER as built; the last fight NOW is gone, nothing more to do.
+- The ledger keeps sound's AfterTick and HumTick on top of this rewrite; the neck's opening (NeckTick and its fields)
+  stays gone.
+- MODE=20 (SoundAfter) walks the new way: the machine run by script, THEN in front of 170, through to the machine hall
+  AFTER, and back THEN through 210 (`MachineThen`). `sdBackNowMusicAsToday` (back NOW through the second mouth) is now
+  `sdBackThenMusicAtOnce` (THEN's music at the crossing's tic, the hall THEN's as before the crossing),
+  `sdBackNow` is `sdBackThen`, `sdWindOffNowAtOnce` is `sdWindOffThenAtOnce`; every other check kept: 39 → 40.
+- On the full build of the joined tree (`built`), 0 failed in each: MAP25 MODE=1 123 and levelExited (the same with
+  `CLASSIC=build/none.pk3`), MODE=10 72 and levelExited, 14 4, 15 45, 16 12, 17 4, 18 19, 20 40, 3 20, 40 16; the tour
+  (MODE=5, `-nomonsters`, TIMEOUT=800) "tour over: 275 views"; MAP=AFTER MODE=1 20, 2 29, 12 38; LEAK MODE=1 25; MAP21
+  MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP26 MODE=1 74 and levelExited. mapcheck (3001
+  sectors, 1354 things, 409 monsters), thingcheck and itemcheck of `map_opendoor`: 0 problems each.
 
 ## MAP26: the lion's cabin's floor was a teleporter's pad (mended 2026-12-04)
 

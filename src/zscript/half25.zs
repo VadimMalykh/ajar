@@ -1,38 +1,35 @@
-// MAP25's second half, AFTER (PLAN.md, "MAP25: the second half in after, the version as decided" and "... (built
-// 2026-12-03)"; tools/map_opendoor_after.py, map_opendoor_machine.py: the second mouth; after.zs: the standing doorway;
-// tools/puzzle25.py: the model). AFTER is NOW - (6144, 0) (AX): the machine hall AFTER x -5504..-4480; its second mouth
-// NOW x 1120..1184, the red skull's Doom door's leaf y 2000..2016, the passage to the standing doorway's mouth at y
-// 1920 (153 NOW, 253 AFTER). The fire doors AFTER: a third leaf each (leak.zs leafAfter), found by their cause's tid.
+// MAP25's second half, AFTER (PLAN.md, "MAP25: the second half in after, the version as decided", "... (built
+// 2026-12-03)" and "MAP25: the machine is the way AFTER, in one step"; tools/map_opendoor_after.py,
+// map_opendoor_machine.py; then.zs MachineFrame; tools/puzzle25.py: the model). AFTER is NOW - (6144, 0) (AX): the
+// machine hall AFTER x -5504..-4480, the machine's frame AFTER (210) at NOW's (MX, 1728) + AX: the clocked door hung
+// THEN in 170 has its other leaf there. The red skull's Doom door AFTER across the neck (ledger25.zs NECK_*). The fire
+// doors AFTER: a third leaf each (leak.zs leafAfter), found by their cause's tid.
 //   MODE=1 after the experiment (WayThrough: AfterHalf): steps 6 and 7 AFTER, to the level's end
 //  15 the law AFTER: each fire door of the spine and each wing's, shut and open THEN, as AFTER shows it; D9 open, D1 a
-//     door; the cover over the brass frame AFTER with DN; the doorway shut when the clocked door comes down THEN, open
-//     again when it is hung again
-//  16 what cannot be done AFTER: the clocked door refused at 161, BLUE refused at the covered brass frame AFTER, no frame
-//     in the machine hall or in H AFTER; runs at the breach's rubble and at each heap; nothing of Doom's THEN after a
-//     chase to the machine NOW (the pocket in front of 150)
+//     door; the cover over the brass frame AFTER with DN; the machine's leaf AFTER there exactly while the clocked
+//     door hangs in 170 THEN, gone when it comes down, there again when it is hung again; the neck's Doom door from
+//     Entryway's side opens without the key and stays open
+//  16 what cannot be done AFTER: the clocked door refused at 161, BLUE refused at the covered brass frame AFTER and at
+//     the machine's frame AFTER, no frame in H AFTER; runs at the breach's rubble and at each heap; nothing of Doom's THEN after a chase to the machine AFTER (the pocket in
+//     front of 210)
 //  17 the horde (no stilling): D2..D8 shut THEN, a shot at the vestibule's steps AFTER: only H's and the source's wake;
 //     the doors as the first half leaves them, a shot: how many of the spine's are awake within 10 s (at least 100)
-//  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER
+//  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER; then a door left
+//     hanging, AFTER (OldAfter: then.zs OldHangAfter), and a save AFTER loaded (smoke_MAP25_18.cfg)
 //  19 the views AFTER alone (tools/smoke_MAP25_19.cfg, EXTRA=-nomonsters as the tour; in the tour, MODE=5, after the machine hall's: AfterViews,
 //     shot by tools/smoke_MAP25_5f.cfg, which _5e.cfg runs at its end)
+//  20 AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum, kept over a save and a load; the
+//     words the first time AFTER; what was killed NOW as old remains AFTER (SoundAfter, at the end;
+//     tools/smoke_MAP25_20.cfg; build/ajar-classic.pk3)
 
 extend class OpenDoorTest
 {
 	const AX = -6144;                  // AFTER = NOW + (AX, 0)
-	const MOUTH_X = 1152;              // the second mouth's middle (x), NOW
-	const MOUTH_LEAF_Y = 2008;         // its Doom door's leaf (NOW)
-	const MOUTH_FRONT_Y = 2072;        // in front of it, in the hall
-	const MOUTH_IN_Y = 1990;           // in its passage, AFTER (no leaf there)
 	const BRASS_AFTER = 177;           // the brass frame AFTER (map_opendoor.BRASS_AFTER)
 	const COVER_X = 480; const COVER_Y = 2144;      // the cover over the brass frame (NOW; AFTER + AX)
 
 	bool InAfter(Actor mo) { return th.when.TimeOf(mo.pos.xy) == AjarThen.T_AFTER; }
 	string WhereA(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, AjarMapCount.Name(th.when.TimeOf(mo.pos.xy))); }
-	AjarStanding Standing()
-	{
-		let it = ThinkerIterator.Create("AjarStanding");
-		return AjarStanding(it.Next());
-	}
 	// fire door k (AjarLeakHandler.fdCause) is a leaf AFTER (it joins no regions: not a fault)
 	bool FdAfter(int k) { for (int j = 0; j < lk.leaf.Size(); j++) if (lk.leafKind[j] == 0 && lk.leafOf[j] == k) return lk.leafAfter[j]; return false; }
 	// a fire door's leaf AFTER, by its cause's tid
@@ -164,17 +161,18 @@ extend class OpenDoorTest
 		if (End(70)) Check(String.Format("%s%dThrough", way, tid), InAfter(mo) && off dot dir > -24 && abs(off.x * dir.y - off.y * dir.x) < 24, WhereA(mo));
 	}
 
-	// === MODE=1, steps 6 and 7 AFTER (puzzle25.steps), after the experiment: the player in the hall NOW, the machine
-	// running, the red skull in hand ==============================================================================
+	// === MODE=1, steps 6 and 7 AFTER (puzzle25.steps), after the experiment: the player in the machine hall AFTER, the
+	// machine running, the red skull in hand =======================================================================
 	void AfterHalf(Actor mo)
 	{
 		BlueWatch();
-		let st = Standing();
-		// 6. NOW the red skull's Doom door in the machine's second mouth, the passage, the standing doorway into AFTER
-		if (At()) { Check("s6DoorwayOpenWhileRunning", st && st.IsOpen() && clocked.frame == F(170), st ? String.Format("opens %d shuts %d", st.opens, st.shuts) : "no doorway");
-			Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); PressUse(mo); }
-		if (End(50)) { Check("s6RedDoorOpens", CZ(MOUTH_X, MOUTH_LEAF_Y) >= MH_FLOOR + 60 && mo.FindInventory("RedSkull"), String.Format("leaf %.0f", CZ(MOUTH_X, MOUTH_LEAF_Y))); Keys(WALKKEY); }
-		if (End(60)) { Keys(); Check("s6ThroughTheDoorwayAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo)); }
+		// 6. through the clocked door in the machine (the experiment left the player in the machine hall AFTER): the
+		// corridor, the passage, the red skull's Doom door at the neck AFTER (from the passage, the red skull), Entryway's
+		// piece AFTER (or the stand-in)
+		if (At()) { Check("s6InTheMachineHallAfter", InHallAfter(mo) && clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER), WhereA(mo));
+			Pose(mo, NECK_X + AX, 1760, 270); PressUse(mo); }
+		if (End(50)) { Check("s6NeckDoorOpens", NeckDoorAfter() >= 60 && mo.FindInventory("RedSkull"), NeckDoorState()); WalkTo(NECK_X + AX, 1600); }
+		if (End(70)) Check("s6ThroughTheNeckAfter", InAfter(mo) && mo.pos.y < 1664, WhereA(mo));
 		// the horde seen from the vestibule's steps (by script: the way there is AFTER's on foot, walked on the way back)
 		if (At()) Pose(mo, -96 + AX, 560, 270);
 		if (End(5))
@@ -185,9 +183,8 @@ extend class OpenDoorTest
 			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.x < -3168) { all++; if (mo.CheckSight(a)) seen++; }
 			Check("s6HordeSeen", seen >= 3, String.Format("%d of %d monsters AFTER in sight", seen, all));
 		}
-		// back NOW through the doorway, THEN through the machine: D2..D8, the wings' doors and DN shut (by script)
-		if (At()) { Pose(mo, MOUTH_X + AX, MOUTH_IN_Y, 270); Keys(WALKKEY); }
-		if (End(45)) { Keys(); Check("s6BackNowThroughTheDoorway", !InAfter(mo) && !InThen(mo) && AjarLedger.InHall(mo.pos.xy), WhereA(mo)); MachineThen(mo); }
+		// back THEN through the machine (by script to its frame AFTER): D2..D8, the wings' doors and DN shut (by script)
+		if (At()) MachineThen(mo);
 		if (End(30)) { Keys(); Check("s6BackThen", InThen(mo), Where(mo)); for (int k = 0; k < SHUT_FOR_AFTER.Size(); k++) Door(SHUT_FOR_AFTER[k], 0); }
 		if (End(150))
 		{
@@ -201,10 +198,9 @@ extend class OpenDoorTest
 			}
 			Check("s6DoorsShutThen", shut);
 			Check("s6AfterLeavesShutDoomDoors", leaves, info);
-			MachineNow(mo);
+			MachineAfter(mo);
 		}
-		if (End(30)) { Keys(); Pose(mo, MOUTH_X, MOUTH_FRONT_Y, 270); Keys(WALKKEY); }
-		if (End(60)) { Keys(); Check("s6AfterAgain", InAfter(mo), WhereA(mo)); }
+		if (End(30)) { Keys(); Check("s6AfterAgain", InHallAfter(mo), WhereA(mo)); Pose(mo, -96 + AX, 380, 270); }
 		// the spine southwards, a door at a time, D1, the hall AFTER
 		for (int i = 0; i < SOUTH_TID.Size(); i++) CrossDoor(mo, "s6South", i, true);
 		if (At()) { Check("s6InTheHallAfter", InAfter(mo) && mo.pos.y < -6672, WhereA(mo)); Pose(mo, -1552 + AX, -7300, 270); }
@@ -248,7 +244,6 @@ extend class OpenDoorTest
 	// === MODE=15: the law AFTER ======================================================================================
 	void LawAfter(Actor mo)
 	{
-		let st = Standing();
 		if (At())
 		{
 			Check("laStart", AfterLeafHigh(62) > 60 && !AfterLeafUse(62) && AfterLeafHigh(61) < 0.5 && AfterLeafUse(61) && AfterLeafHigh(69) > 60 && !AfterLeafUse(69),
@@ -279,12 +274,16 @@ extend class OpenDoorTest
 		if (At()) { Check("laCoverDownDNOpen", Setting(88) == 1 && CoverAfter() <= 56.5, String.Format("cover %.1f", CoverAfter())); Door(88, 0); }
 		if (End(20)) { Check("laCoverUpDNShut", CoverAfter() >= 215.5, String.Format("cover %.1f", CoverAfter())); Door(88, 1); }
 		if (End(20)) Check("laCoverDownAgain", CoverAfter() <= 56.5, String.Format("cover %.1f", CoverAfter()));
-		// the standing doorway: shut while the machine does not run; open while it runs; shut when the clocked door comes
-		// down THEN, open again when it is hung again
-		if (At()) { Check("laDoorwayShut", st && !st.IsOpen(), st ? "" : "no doorway"); Pose(mo, -1200, -7248, 90); RunMachine(mo); }
-		if (End(10)) { Check("laDoorwayOpenWhileRunning", st && st.IsOpen() && clocked.frame == F(170), String.Format("opens %d", st ? st.opens : -1)); h.UseFrame(F(170), mo); }
-		if (End(10)) { Check("laDoorwayShutWhenTheDoorComesDown", st && !st.IsOpen() && h.carried == clocked, String.Format("shuts %d", st ? st.shuts : -1)); h.UseFrame(F(170), mo); }
-		if (End(10)) { Check("laDoorwayOpenAgain", st && st.IsOpen() && clocked.frame == F(170) && st.opens == 2 && st.shuts == 1, String.Format("opens %d shuts %d", st ? st.opens : -1, st ? st.shuts : -1)); Done(); }
+		// the machine's leaf AFTER (since 2026-12-03; until then the standing doorway): none while the clocked door is
+		// not in 170 THEN; there while it hangs; gone when it comes down THEN, there again when it is hung again
+		if (At()) { Check("laNoLeafAfter", !F(MACHINE_AFTER).door && !F(170).door, Said()); Pose(mo, -1200, -7248, 90); RunMachine(mo); }
+		if (End(10)) { Check("laLeafAfterWhileHung", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && F(MACHINE_AFTER).door == shadow, Said()); h.UseFrame(F(170), mo); }
+		if (End(10)) { Check("laLeafAfterGoneWhenTheDoorComesDown", h.carried == clocked && !F(MACHINE_AFTER).door && !F(170).door, Said()); h.UseFrame(F(170), mo); }
+		if (End(10)) Check("laLeafAfterAgain", clocked.frame == F(170) && F(MACHINE_AFTER).door == shadow, Said());
+		// the red skull's Doom door at the neck AFTER from Entryway's side (behind it), no key: it opens, and stays open
+		if (At()) { Check("laNeckDoorShut", NeckDoorAfter() <= 1, NeckDoorState()); Pose(mo, NECK_X + AX, 1640, 90); PressUse(mo); }
+		if (End(50)) Check("laNeckDoorFromBehindNoKey", NeckDoorAfter() >= 60 && !mo.FindInventory("RedSkull"), NeckDoorState());
+		if (End(200)) { Check("laNeckDoorStaysOpen", NeckDoorAfter() >= 60, NeckDoorState()); Done(); }
 	}
 
 	// === MODE=16: what cannot be done AFTER ==========================================================================
@@ -296,9 +295,10 @@ extend class OpenDoorTest
 		// BLUE refused at the brass frame AFTER while it is covered (DN open THEN)
 		if (At()) { blue.Used(mo); Pose(mo, 424 + AX, 2144, 0); PressUse(mo); }
 		if (End(10)) Check("caBlueRefusedCoveredAfter", Setting(88) == 1 && h.carried == blue && blue.frame != F(BRASS_AFTER), Said());
-		// no frame in the machine hall AFTER (where 150 is NOW) nor in H (where 106 is NOW): USE does nothing
+		// BLUE refused at the machine's frame AFTER (210: the clocked door's only; until 2026-12-03 no frame there,
+		// "caNoFrameInTheMachineHallAfter"); no frame in H (where 106 is NOW): USE does nothing
 		if (At()) { Pose(mo, MX + AX, MY, 90); PressUse(mo); }
-		if (End(10)) { Check("caNoFrameInTheMachineHallAfter", h.carried == blue && !blue.frame, Said()); Pose(mo, -128 + AX, -568, 180); PressUse(mo); }
+		if (End(10)) { Check("caBlueRefusedAtTheMachineAfter", h.carried == blue && !blue.frame && !F(MACHINE_AFTER).door && Said() == "This frame takes only the clocked door.", Said()); Pose(mo, -128 + AX, -568, 180); PressUse(mo); }
 		if (End(10)) { Check("caNoFrameInHAfter", h.carried == blue && !blue.frame && !F(166), Said()); h.DropDoor(h.carried, mo); h.carried = null; }
 		// runs at the breach's rubble (south, and slant both ways) and at each heap: never over
 		if (At()) { Pose(mo, -1200 + AX, -7300, 270); Keys(RUNKEY); }
@@ -309,23 +309,23 @@ extend class OpenDoorTest
 		if (End(70)) { Keys(); Check("caNSHeapNotClimbed", mo.pos.x > 224 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -4120, 0); Keys(RUNKEY); }
 		if (End(70)) { Keys(); Check("caE3HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -1944, 0); Keys(RUNKEY); }
 		if (End(70)) { Keys(); Check("caE4HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); }
-		// nothing of Doom's THEN after a chase to the machine NOW: the machine runs, a demon (as one of AFTER's that came
-		// through the doorway after the player) chases him from the hall NOW to the frame's NOW end; he goes THEN
+		// nothing of Doom's THEN after a chase to the machine AFTER: the machine runs, a demon AFTER chases the player
+		// from the machine hall AFTER to the leaf AFTER; he goes THEN (until 2026-12-03 the chase to its NOW end, 150)
 		if (At())
 		{
 			RunMachine(mo);
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
 			chaseNear = 1e9;
-			spy = Actor.Spawn("Demon", (MOUTH_X, 1900, MH_FLOOR));
-			spy.angle = 270;
-			Pose(mo, MX, MY, 90);
+			spy = Actor.Spawn("Demon", (MX - 220 + AX, MY - 40, MH_FLOOR));
+			spy.angle = 90;
+			Pose(mo, MX + AX, MY, 90);
 			mo.player.cheats &= ~CF_NOTARGET;
 		}
 		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); MachineThen(mo); }
 		if (Seg(350))
 		{
 			if (spy && InThen(spy)) chaseThen++;
-			if (spy) chaseNear = min(chaseNear, (spy.pos.xy - (MX, 1728)).Length());
+			if (spy) chaseNear = min(chaseNear, (spy.pos.xy - (MX + AX, 1728)).Length());
 			if (tt == 349)
 			{
 				int then = 0;
@@ -421,19 +421,104 @@ extend class OpenDoorTest
 		if (End(10)) { Check("reRedHungIn161", red.frame == F(161), Said()); Keys(WALKKEY); }
 		if (End(35)) { Keys(); Check("reThroughRedToHAfter", InAfter(mo) && InBox(mo.pos.xy, -160, -832, -32, 320), WhereA(mo)); green.Used(mo); Pose(mo, 752 + AX, -4300, 270); PressUse(mo); }
 		if (End(10)) { Check("reGreenHungIn164", green.frame == F(164), Said()); Keys(WALKKEY); }
-		if (End(35)) { Keys(); Check("reThroughGreenToTheHallAfter", InAfter(mo) && InBox(mo.pos.xy, -1840, -7440, -560, -6672), WhereA(mo)); Done(); }
+		if (End(35)) { Keys(); Check("reThroughGreenToTheHallAfter", InAfter(mo) && InBox(mo.pos.xy, -1840, -7440, -560, -6672), WhereA(mo)); }
+		OldAfter(mo);
+	}
+
+	// ... then a door left hanging, AFTER (since 2026-12-03; then.zs OldHangAfter: PLAN.md "MAP25: the machine is the
+	// way AFTER, in one step"). The player in the hall AFTER, RED in 161 and GREEN in 164 AFTER, both taken down (by
+	// script): a frame AFTER that holds a door keeps a colour door out of its spot THEN; RED hung THEN in 121: its old
+	// self NOW in 101 opening onto H as before, and AFTER in 161 eighty years, shut (drawn on the frame's line, AJDE1):
+	// walked at, shot at from the hall, USE: the words, again: rusted, it stays; GREEN refused at 161, taken by 162;
+	// RED down THEN: both old selves gone; RED hung NOW in 104: its old self AFTER in 164, forty years (AJDQ1), shut;
+	// saved AFTER and loaded (smoke_MAP25_18.cfg, at about OSAVE): one old self, not two
+	const OSAVE = 700;
+	transient bool live18;
+	bool oaSaved;
+	int OldSelves(AjarDoor d)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor o;
+		while (o = AjarDoor(it.Next())) if (o.IsOld() && o.oldOf == d) n++;
+		return n;
+	}
+	string MidTex(int id) { Line l = h.FindLine(id); return l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "no line"; }
+	bool LineShut(int id) { Line l = h.FindLine(id); return l && !l.getPortalDestination() && (l.flags & Line.ML_BLOCKEVERYTHING); }
+	string OldAfterState(int id)
+	{
+		AjarDoor o = F(id) ? F(id).door : null;
+		return String.Format("%d: %s, old %d, of %s, shut %d, %d years, onto %d, invisible %d; its line %s, shut %d; RED's old selves %d; %s",
+			id, o ? o.Label() : "empty", o ? o.IsOld() : 0, o && o.oldOf ? o.oldOf.Label() : "-", o ? o.oldShut : 0, o ? o.oldYears : 0,
+			o ? o.args[0] : 0, o ? o.bInvisible : 0, MidTex(id), LineShut(id), OldSelves(red), Said());
+	}
+	void Drop(Actor mo) { if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; } }
+	void OldAfter(Actor mo)
+	{
+		bool loaded = !live18 && tic > 1;
+		live18 = true;
+		if (loaded && oaSaved)
+		{
+			Check("oaLoadedOneOldSelf", OldSelves(red) == 1 && F(164).door && F(164).door.oldOf == red && F(164).door.oldShut && LineShut(164) && MidTex(164) ~== "AJDQ1", OldAfterState(164));
+			Done();
+			return;
+		}
+		// GREEN down from 164 into hand, RED in 161 AFTER: GREEN does not go into 121 THEN (a door hangs at its spot AFTER)
+		if (At()) { Drop(mo); h.UseFrame(F(164), mo); h.said = ""; h.UseFrame(F(121), mo); }
+		if (At()) { Check("oaThenRefusedWhileAfterHolds", h.carried == green && !F(121).door && red.frame == F(161) && Said().IndexOf("later time") >= 0, OldAfterState(161)); Drop(mo); red.Used(mo); }
+		if (At()) { Check("oaBothDown", h.carried == red && !F(161).door && !F(164).door && !OldSelves(red), OldAfterState(161)); h.UseFrame(F(121), mo); }
+		if (At())
+		{
+			AjarDoor n = F(101).door, a = F(161).door;
+			Check("oaRedThenOldNow", red.frame == F(121) && n && n.IsOld() && n.oldOf == red && n.oldYears == 40 && n.args[0] == 201 && !n.oldShut && h.FindLine(101).getPortalDestination(), OldAfterState(101));
+			Check("oaRedThenOldAfterShut", a && a.IsOld() && a.oldOf == red && a.oldShut && a.oldYears == 80 && !a.args[0] && LineShut(161) && MidTex(161) ~== "AJDE1" && a.bInvisible, OldAfterState(161));
+			Check("oaTwoOldSelves", OldSelves(red) == 2, OldAfterState(161));
+			// walked at: it stops the walk
+			Into(mo, -1552 + AX, -7408, 270);
+		}
+		if (End(35))
+		{
+			Keys();
+			Check("oaWalkStops", InAfter(mo) && InBox(mo.pos.xy, -1840, -7520, -560, -6672), WhereA(mo));
+			// shot at from the hall: the shot stops on the frame's line AFTER, H not reached
+			Pose(mo, -1552 + AX, -7400, 270);
+			FLineTraceData t;
+			mo.LineTrace(270, 2048, 0, TRF_THRUACTORS, 41, 0, 0, t);
+			Check("oaShotStops", t.HitType == TRACE_HitWall && t.HitLine == h.FindLine(161) && th.when.TimeOf(t.HitLocation.xy) == AjarThen.T_AFTER && t.HitLocation.y > -7600,
+				String.Format("hit %d at (%.0f,%.0f), line %d", t.HitType, t.HitLocation.x, t.HitLocation.y, t.HitLine ? t.HitLine.Index() : -1));
+			h.said = "";
+			PressUse(mo);
+		}
+		if (At()) { Check("oaUseSaysTheWords", Said() == "Rusted shut. Eighty years in its frame." && !h.carried && F(161).door && F(161).door.oldShut, OldAfterState(161)); h.said = ""; PressUse(mo); }
+		if (At()) { Check("oaNotTaken", Said() == "Rusted to its frame." && !h.carried && F(161).door && F(161).door.oldOf == red, OldAfterState(161)); green.Used(mo); h.said = ""; h.UseFrame(F(161), mo); }
+		// GREEN carried AFTER: refused at 161, taken by 162
+		if (At()) { Check("oaGreenRefusedAt161", h.carried == green && F(161).door.oldOf == red && Said() == "Rusted to its frame.", OldAfterState(161)); h.UseFrame(F(162), mo); }
+		if (At()) { Check("oaGreenTakenBy162", green.frame == F(162) && !h.carried, OldAfterState(162)); h.UseFrame(F(162), mo); }
+		// RED taken down THEN: both old selves gone, the frame AFTER a plain frame again
+		if (At()) { Drop(mo); h.UseFrame(F(121), mo); }
+		if (At()) Check("oaRedDownBothGone", h.carried == red && !F(101).door && !F(161).door && !OldSelves(red) && MidTex(161) ~== "AJFRAME", OldAfterState(161));
+		// RED hung NOW in 104: its old self AFTER in 164, forty years, shut
+		if (At()) h.UseFrame(F(104), mo);
+		if (At())
+		{
+			AjarDoor a = F(164).door;
+			Check("oaRedNowOldAfterForty", red.frame == F(104) && a && a.oldOf == red && a.oldShut && a.oldYears == 40 && LineShut(164) && MidTex(164) ~== "AJDQ1" && OldSelves(red) == 1, OldAfterState(164));
+			Pose(mo, -1200 + AX, -7000, 90);
+		}
+		// a save AFTER (the cfg saves at about OSAVE, loads 20 later)
+		if (tic == OSAVE - 10) { oaSaved = true; Check("oaOneOldSelfAtTheSave", InAfter(mo) && OldSelves(red) == 1, OldAfterState(164)); }
 	}
 
 	// === the views AFTER (in the tour after the machine hall's: MachineViews; MODE=19 alone) =========================
-	// (x, y, angle, pitch, what): NOW's x but the first two (the second mouth NOW); AFTER + AX
+	// (x, y, angle, pitch, what): NOW's x; AFTER + AX. (Until 2026-12-03 the first three were the machine's second mouth
+	// NOW and AFTER and the standing doorway, the sixth the post NOW with the supplies for AFTER)
 	static const double AVIEWS[] = {
-		1152, 2140, 270, 0, 1,            // the machine's second mouth NOW, the red skull's door open (AOPEN), the machine
-		                                  // running: the passage, the doorway open, AFTER beyond
-		1152, 1960, 90, 0, 2,             // AFTER: out of the doorway, the machine hall AFTER, dead
-		1152, 2140, 270, 0, 2,            // the second mouth AFTER, no door
+		1152, 1560, 90, 0, 2,             // the machine AFTER, running (the clocked door hung THEN): its leaf in 210
+		1152, 1690, 270, 0, 2,            // AFTER: out of the leaf, the machine hall AFTER, quiet, the megasphere on the dais
+		1152, 2140, 270, 0, 2,            // the machine's north face AFTER: whole
 		700, 1460, 35, 0, 2,              // the machine hall AFTER from inside
-		1730, 1940, 315, 4, 2,            // the post AFTER, ruined, open
-		1730, 1940, 315, 4, 3,            // the post NOW: the supplies for AFTER
+		1730, 1940, 315, 4, 2,            // the post AFTER, ruined, open: the supplies
+		352, 1840, 270, 0, 2,             // the neck AFTER from the passage: the red skull's Doom door, shut
 		-96, 560, 270, -10, 2,            // the vestibule's steps AFTER: D9, H
 		-96, -300, 270, 0, 2,             // H AFTER
 		500, -912, 0, 0, 2,               // G AFTER
@@ -452,7 +537,7 @@ extend class OpenDoorTest
 		128, 900, 90, 0, 2,               // the source's spot AFTER (Entryway again, or the stand-in)
 		1200, -4060, 270, 0, 4            // D5 AFTER shut THEN (ASHUT): a Doom door
 	};
-	const AOPEN = 0; const ASHUT = 22;
+	const ASHUT = 22;
 	static const string AWHAT[] = { "NOW, shut", "NOW, open", "AFTER", "NOW", "AFTER, D5 shut THEN" };
 	void AfterViews(Actor mo, int j, int before)
 	{
@@ -467,11 +552,6 @@ extend class OpenDoorTest
 			RunMachine(mo);
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
 			TourState(0, 0);
-		}
-		if (j == AOPEN)
-		{
-			Sector sec = level.PointInSector((MOUTH_X, MOUTH_LEAF_Y));
-			sec.MoveCeiling(256, sec.ceilingplane.PointToDist(sec.centerspot, MH_FLOOR + 128), -1, 1, false);
 		}
 		if (j == ASHUT) { Door(65, 0); th.Snap(Cause(65)); Settle(); }
 		Console.MidPrint(smallfont, "");
@@ -493,5 +573,216 @@ extend class OpenDoorTest
 		if (tic < 20 || (tic - 20) % 70) return;
 		AfterViews(mo, (tic - 20) / 70, 0);
 		if ((tic - 20) / 70 == AVIEWS.Size() / 5) Done();
+	}
+
+	// === MODE=20: AFTER's music, the wind and the machine's hum (PLAN.md, "MAP25: AFTER's music, the wind and the
+	// machine's hum (built 2026-12-03)"; classic.zs AjarClassic.WorldTick, then.zs AfterMusic, after.zs AjarSkyWind,
+	// ledger25.zs HumTick; build/ajar-classic.pk3; tools/smoke_MAP25_20.cfg saves at 700 tics and loads 20 after) =====
+	// The music at the start; Entryway NOW (its own, Doom's heard); the machine run (the hum NOW and THEN, none AFTER; the
+	// words EXPERIMENT at the hang); the hall THEN's music; through the clocked door in the machine (170 THEN, its other
+	// leaf AFTER in 210: PLAN.md "MAP25: the machine is the way AFTER, in one step"; until then the second mouth and the
+	// standing doorway from the hall NOW) into AFTER: D_ADRIAN at the crossing's tic, Doom's (doomMusic) untouched, the
+	// wind silent in the machine hall AFTER (roofed); D AFTER under the sky: the wind at full; a spot near the sky: less;
+	// Entryway AFTER: its own; back THEN through the machine: THEN's music at once (the hall THEN's as before), the wind
+	// off at once; NOW in D: no wind; a taken region NOW (A): Doom's, not D_ADRIAN; THEN in D: no wind; the
+	// clocked door down THEN: the hum off, hung again: on; D AFTER again, saved and loaded: the wind and the music as they
+	// were. Everything as this handler's and AjarClassic's own state (the engine plays nothing under smoke.sh's -nosound).
+	// With it: the words the first time the player is AFTER (AjarLedger.AFTER_WORDS), said once, not again after the load;
+	// what was killed NOW lies AFTER as old remains (two imps killed NOW in D by script at the start: their remains at the
+	// crossing, old, walked through, counted by nothing; the first revived NOW: its remains gone at the next crossing;
+	// after the save and load still one).
+	transient bool live20;
+	int timeWas20, crossedAt, crossTo, crossMusicAt, loaded20;
+	string crossMusic, nowBefore;
+	bool crossWind;
+	int crossRegion;
+	// what was killed NOW lies AFTER as old remains (after.zs AjarAfterRemains): two imps killed NOW in D by script, the
+	// first revived later
+	Actor impA, impB;
+	int totalMonsters, updatesAtLoad;
+	int RemainsCount(out AjarAfterRemains of, Actor who)
+	{
+		int n = 0;
+		of = null;
+		let it = ThinkerIterator.Create("AjarAfterRemains");
+		AjarAfterRemains r;
+		while (r = AjarAfterRemains(it.Next())) { n++; if (r.who == who) of = r; }
+		return n;
+	}
+	string RemainsSay(AjarAfterRemains r) { return r ? String.Format("remains at (%.0f,%.0f,%.0f) solid %d shootable %d monster %d countkill %d tid %d dust %d", r.pos.x, r.pos.y, r.pos.z,
+		r.bSolid, r.bShootable, r.bIsMonster, r.bCountKill, r.tid, r.Translation == Translation.GetID('AjarDustAfter')) : "no remains"; }
+	// the fade: a spot AFTER near the sky but not under it (NOW's coordinates + AX)
+	const FADE_X = -1200; const FADE_Y = -5000;
+	string WindSay(AjarSkyWind wd) { return wd ? String.Format("wind on %d volume %.3f dist %.1f starts %d", wd.on, wd.volume, wd.dist, wd.starts) : "no wind"; }
+	string HumSay(AjarLedger lg) { return lg ? String.Format("running %d hum %d starts %d, emitters %s %s", lg.running, lg.humOn, lg.humStarts,
+		lg.hum[0] ? String.Format("(%.0f,%.0f)", lg.hum[0].pos.x, lg.hum[0].pos.y) : "none", lg.hum[1] ? String.Format("(%.0f,%.0f)", lg.hum[1].pos.x, lg.hum[1].pos.y) : "none") : "no machine"; }
+	// the hum is heard nowhere AFTER: no emitter AFTER, each farther than the normal fall-off's end (1200) from the hall AFTER
+	bool HumNeverAfter(AjarLedger lg)
+	{
+		for (int k = 0; k < 2; k++)
+		{
+			if (!lg.hum[k]) continue;
+			if (th.when.TimeOf(lg.hum[k].pos.xy) == AjarThen.T_AFTER) return false;
+			double dx = max(max(AjarLedger.HX0 + AX - lg.hum[k].pos.x, lg.hum[k].pos.x - (AjarLedger.HX1 + AX)), 0.);
+			if (dx <= 1200) return false;
+		}
+		return true;
+	}
+	void SoundAfter(Actor mo)
+	{
+		mc = AjarClassic.Get();
+		let lg = AjarLedger.Get();
+		let wd = AjarSkyWind.Get();
+		int WAIT = AjarClassic.DOOM_MUSIC_WAIT;
+		string after = AjarThenHandler.AFTER_MUSIC, doom = "D_RUNNIN";
+		MusicShort();
+		bool loaded = !live20 && tic > 1;
+		live20 = true;
+		int t = th.when.TimeOf(mo.pos.xy);
+		if (timeWas20 && t + 1 != timeWas20)
+		{
+			crossedAt = level.maptime; crossTo = t; crossMusic = mc.playing; crossMusicAt = mc.musicAt; crossWind = wd && wd.on; crossRegion = RegionAt(mo);
+			Info(String.Format("crossed into %s at %d: %s; %s", AjarMapCount.Name(t), level.maptime, Music(), WindSay(wd)));
+		}
+		timeWas20 = t + 1;              // (0: no tic yet)
+		if (At())
+		{
+			Check("sdClassicLoaded", AjarClassic.PieceAt((-96, 900)) == 1, "(MODE=20 needs build/ajar-classic.pk3)");
+			Check("sdStart", mc.playing == th.nowMusic && mc.playing != after && AjarThenHandler.AfterMusic() == after && lg && !lg.running && !lg.humOn
+				&& wd && wd.skySectors > 0 && !wd.on && wd.volume == 0, Music() .. "; " .. HumSay(lg) .. "; " .. WindSay(wd));
+			if (wd)
+			{
+				int spine = 0, entry = 0, court = 0;
+				for (int i = 0; i < wd.sky.Size(); i++)
+				{
+					if (!wd.sky[i]) continue;
+					Vector2 c = level.sectors[i].centerspot;
+					if (abs(c.y + 4272) < 80 && c.x > -400 + AX && c.x < 1300 + AX) spine++;
+					if (level.sectors[i].GetUDMFInt('user_piece') == 2) entry++;
+					if (c.x > -16 + AX && c.x < 1120 + AX && c.y > -4192 && c.y < -992) court++;
+				}
+				Info(String.Format("the wind: %d sky sectors AFTER (%d by D's and C's line, %d of Entryway's, %d in the court's box), %d edges", wd.skySectors, spine, entry, court, wd.edge.Size()));
+				static const double PROBE[] = { -1200, -5000,  -1200, -5200,  -1200, -5400,  -1200, -6000,  -1200, -7000,  -96, -300,  -96, 300,  500, -912,  1152, 1700,  352, 2080,  -96, 900 };
+				for (int k = 0; k < PROBE.Size(); k += 2)
+				{
+					Vector2 p = (PROBE[k] + AX, PROBE[k + 1]);
+					Sector s = level.PointInSector(p);
+					Info(String.Format("the wind at (%.0f, %.0f) AFTER: dist %.1f volume %.3f", PROBE[k], PROBE[k + 1], wd.SkyDist(p, s), wd.VolumeAt(p, s, AjarThen.T_AFTER)));
+				}
+			}
+			Pose(mo, -96, 900, 270);
+			impA = Actor.Spawn("DoomImp", (600, -4272, FloorAt((600, -4272))));
+			impB = Actor.Spawn("DoomImp", (800, -4272, FloorAt((800, -4272))));
+			impA.DamageMobj(null, null, 10000, 'None');
+			impB.DamageMobj(null, null, 10000, 'None');
+		}
+		if (End(WAIT + 5))
+		{
+			Check("sdEntrywayNowItsOwn", AjarClassic.PieceAt(mo.pos.xy) == 1 && mc.playing == doom && mc.doomMusic == doom, Music());
+			RunMachine(mo);
+		}
+		if (End(10))
+		{
+			Check("sdHumOnWhileRunning", lg.running && lg.humOn && lg.humStarts == 1 && lg.hum[0] && lg.hum[1] && AjarLedger.InHall(lg.hum[0].pos.xy)
+				&& !InThen(lg.hum[0]) && InThen(lg.hum[1]) && AjarLedger.InHall(lg.hum[1].pos.xy - (OFF, 0)), HumSay(lg));
+			Check("sdHumNeverAfter", HumNeverAfter(lg), HumSay(lg));
+			Check("wdExperimentAtTheHang", Said() == AjarLedger.EXPERIMENT && lg.words == 1 && !lg.afterSaid, Said());
+			Pose(mo, OFF + MX, MY, 90);             // THEN in front of the machine's frame, the clocked door in it
+		}
+		if (End(WAIT + 5))
+		{
+			AjarAfterRemains r;
+			Check("rmNoneBeforeAfter", AjarAfterRemains.Dead(impA) && AjarAfterRemains.Dead(impB) && RemainsCount(r, null) == 0 && lg.remainsUpdates == 0,
+				String.Format("imps' health %d %d", impA ? impA.health : 999, impB ? impB.health : 999));
+			totalMonsters = level.total_monsters;
+			nowBefore = mc.playing; Info("the hall THEN before the crossing: " .. Music()); Keys(WALKKEY);
+		}
+		if (End(60))
+		{
+			Keys();
+			Check("sdIntoAfter", InAfter(mo) && AjarLedger.InHall(mo.pos.xy - (AX, 0)), WhereA(mo));
+			Check("sdAfterMusicAtTheCrossing", crossTo == AjarThen.T_AFTER && crossMusic == after && crossMusicAt == crossedAt && mc.playing == after,
+				String.Format("crossed into %s at %d, the music then %s from %d; ", AjarMapCount.Name(crossTo), crossedAt, crossMusic, crossMusicAt) .. Music());
+			Check("sdDoomMusicNotAfters", mc.doomMusic == doom, Music());
+			Check("sdWindSilentInTheMachineHallAfter", wd && !wd.on && wd.volume == 0 && wd.dist >= AjarSkyWind.FADE && !crossWind, WindSay(wd));
+			Check("sdHumNotHeardAfter", lg.humOn && HumNeverAfter(lg), HumSay(lg) .. "; " .. WhereA(mo));
+			Check("wdAfterWordsSaid", lg.afterSaid && Said() == AjarLedger.AFTER_WORDS && lg.words == 1, Said());
+			AjarAfterRemains ra, rb;
+			int n = RemainsCount(ra, impA);
+			RemainsCount(rb, impB);
+			Check("rmRemainsAfterTheCrossing", n == 2 && lg.remainsUpdates == 1 && lg.remainsAfter == 2 && ra && rb
+				&& (ra.pos.xy - (600 + AX, -4272)).Length() < 1 && (rb.pos.xy - (800 + AX, -4272)).Length() < 1 && abs(ra.pos.z - FloorAt(ra.pos.xy)) < 0.5, RemainsSay(ra) .. "; " .. RemainsSay(rb));
+			Check("rmRemainsOld", ra && ra.Translation == Translation.GetID('AjarDustAfter') && ra.sprite == impA.sprite && ra.frame == impA.frame, RemainsSay(ra));
+			Check("rmRemainsNothingElse", ra && !ra.bSolid && !ra.bShootable && !ra.bIsMonster && !ra.bCountKill && !ra.tid && level.total_monsters == totalMonsters,
+				RemainsSay(ra) .. String.Format("; monsters %d, before %d", level.total_monsters, totalMonsters));
+			Pose(mo, 540 + AX, -4272, 0);
+			Keys(WALKKEY);
+		}
+		if (End(30)) { Keys(); Check("rmWalkedThroughTheRemains", InAfter(mo) && mo.pos.x > 620 + AX && abs(mo.pos.y + 4272) < 4, WhereA(mo)); Pose(mo, 600 + AX, -4272, 180); }
+		if (End(5))
+		{
+			Check("sdWindFullUnderTheSkyInD", wd.on && wd.volume == AjarSkyWind.FULL && wd.dist == 0 && wd.sky[mo.CurSector.Index()] && wd.starts == 1, WindSay(wd) .. "; " .. WhereA(mo));
+			Check("sdAfterMusicInD", mc.playing == after, Music());
+			Pose(mo, FADE_X + AX, FADE_Y, 90);
+		}
+		if (End(5)) { Check("sdWindLessNearTheSky", wd.on && wd.volume > 0 && wd.volume < AjarSkyWind.FULL && wd.dist > 0 && wd.dist < AjarSkyWind.FADE, WindSay(wd) .. "; " .. WhereA(mo)); Pose(mo, -96 + AX, 900, 270); }
+		if (End(WAIT + 5))
+		{
+			Check("sdEntrywayAfterItsOwn", AjarClassic.PieceAt(mo.pos.xy) == 2 && mc.playing == doom && mc.doomMusic == doom, Music());
+			Info("the wind in Entryway AFTER: " .. WindSay(wd));
+			MachineThen(mo);                // back THEN through the leaf AFTER in 210
+		}
+		if (End(45))
+		{
+			Keys();
+			Check("sdBackThen", InThen(mo) && AjarLedger.InHall(mo.pos.xy - (OFF, 0)), WhereA(mo));
+			// (until 2026-12-03 "sdBackNowMusicAsToday", back NOW through the second mouth): THEN's music at the crossing's
+			// tic, the hall THEN's as before the crossing
+			Check("sdBackThenMusicAtOnce", crossTo == AjarThen.T_THEN && crossMusic == nowBefore && crossMusicAt == crossedAt && crossMusic != after
+				&& mc.playing == nowBefore && nowBefore != after,
+				String.Format("before %s; crossed into %s at %d, the music then %s; ", nowBefore, AjarMapCount.Name(crossTo), crossedAt, crossMusic) .. Music());
+			Check("sdWindOffThenAtOnce", !crossWind && wd && !wd.on && wd.volume == 0 && wd.dist == -1, WindSay(wd));
+			impA.Revive();                 // alive again NOW (as by an arch-vile)
+			Pose(mo, 600, -4272, 180);
+		}
+		if (End(5)) { Check("sdWindSilentNowInD", !wd.on && wd.volume == 0 && wd.dist == -1 && !InAfter(mo) && !InThen(mo), WindSay(wd) .. "; " .. WhereA(mo)); Pose(mo, -1200, -6200, 90); }
+		if (End(WAIT + 5))
+		{
+			Check("sdTakenNowDooms", RegionAt(mo) == RA && Taken(RA) && mc.playing == doom && mc.doomMusic == doom && mc.playing != after, Music());
+			Pose(mo, 600 + OFF, -4272, 180);
+		}
+		if (End(5)) { Check("sdWindSilentThen", InThen(mo) && !wd.on && wd.volume == 0, WindSay(wd)); h.UseFrame(F(170), mo); }
+		if (End(10)) { Check("sdHumOffWhenStopped", !lg.running && !lg.humOn && h.carried == clocked, HumSay(lg)); }
+		if (At()) h.UseFrame(F(170), mo);
+		if (End(10)) { Check("sdHumOnAgain", lg.running && lg.humOn && lg.humStarts == 2 && clocked.frame == F(170), HumSay(lg)); h.said = ""; Pose(mo, 600 + AX, -4272, 180); }
+		if (End(10))
+		{
+			Check("sdBeforeTheSave", InAfter(mo) && wd.on && wd.volume == AjarSkyWind.FULL && mc.playing == after && lg.humOn, WindSay(wd) .. "; " .. Music());
+			AjarAfterRemains ra, rb;
+			int n = RemainsCount(ra, impA);
+			RemainsCount(rb, impB);
+			Check("rmGoneWhenAliveAgain", n == 1 && !ra && rb && impA.health > 0 && lg.remainsAfter == 1, RemainsSay(rb) .. String.Format("; imp A health %d", impA.health));
+			Check("wdAfterWordsOnce", Said() == "" && lg.afterSaid, Said());
+		}
+		// (smoke_MAP25_20.cfg saves at 700 tics and loads 20 after: the player stands still AFTER under the sky till then)
+		if (loaded)
+		{
+			loaded20 = tic;
+			Check("sdLoadWindAsItWas", InAfter(mo) && wd && wd.on && wd.volume == AjarSkyWind.FULL && wd.starts == 2, WindSay(wd));
+			Check("sdLoadMusicAsItWas", mc.playing == after && (musplaying.name == "" || musplaying.name ~== after), Music());
+			Check("sdLoadHumAsItWas", lg.humOn && lg.running, HumSay(lg));
+			AjarAfterRemains rb;
+			Check("rmLoadStillOne", RemainsCount(rb, impB) == 1 && rb && lg.remainsAfter == 1, RemainsSay(rb) .. String.Format("; updates %d", lg.remainsUpdates));
+			updatesAtLoad = lg.remainsUpdates;
+			Check("wdLoadAfterWordsKept", lg.afterSaid && Said() != AjarLedger.AFTER_WORDS, Said());
+		}
+		if (loaded20 && tic == loaded20 + 10)
+		{
+			AjarAfterRemains rb;
+			Check("rmLoadUpdatedStillOne", RemainsCount(rb, impB) == 1 && rb && lg.remainsAfter == 1 && lg.remainsUpdates == updatesAtLoad + 1, RemainsSay(rb) .. String.Format("; updates %d, at the load %d", lg.remainsUpdates, updatesAtLoad));
+			Check("wdNotSaidAgainAfterTheLoad", lg.afterSaid && Said() != AjarLedger.AFTER_WORDS, Said());
+			Check("sdLoadStillSo", InAfter(mo) && wd.on && wd.volume == AjarSkyWind.FULL && mc.playing == after && lg.humOn, WindSay(wd) .. "; " .. Music());
+			Done();
+		}
 	}
 }
