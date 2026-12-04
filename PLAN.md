@@ -91,15 +91,9 @@ own; no board was promised.
 
 ### MAP23 "Sleeping Dogs"
 
-- **A: the mancubus's fire does not kill the demons penned in pen 1 in the map.** The third version (2026-12-04)
-  built the last four items (two cells set on each other, the bus at the stop, the one-way glass, the one-way
-  round: "MAP23 "Sleeping Dogs": the third version (built 2026-12-04)"). Its design promised with them a second
-  cheap way to BLUE's room: the mancubus in pen 2, firing at the player through pen 1, kills the demons penned
-  there. The lab measured it (25 of 30, 18 of them after the knight's death); in the map's five test runs no demon
-  died, the last one watched for 1400 tics after the knight's death with the player still at the west hatch (he
-  took no damage either: the mancubus did not fire through the row again). Why the map differs from the lab is not
-  known. Plan: a worker finds out (the lab's part D against the map, the same tenants), then it is mended or the
-  promise is dropped with Vadim's word.
+- Nothing owed. (The one item, "the mancubus's fire does not kill the demons penned in pen 1 in the map", was the
+  test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the mancubus
+  and the penned demons (2026-12-04)".)
 
 ### MAP24 "Left Hanging"
 
@@ -35796,3 +35790,60 @@ Quick package for the tests: the worktree's `build/ajar.pk3` of the full build h
 ### Left out
 
 - Nothing of "as decided".
+
+## MAP23: the mancubus and the penned demons (2026-12-04)
+
+Owed said the mancubus in pen 2 killed no demon penned in pen 1 in the map (five MODE 6 runs, none), against the
+lab's 25 of 30 (part D, pair 8). A worker (Claude on Opus) measured the map as the lab is measured. **The map does
+what the lab does; the zero was the test's.**
+
+**What was measured.** A new `MAP=MAP23 MODE=8` (`src/zscript/map23.zs`, `tools/smoke_MAP23_8.cfg`): the lab's part D
+in the map. A mancubus in pen 2 and a hell knight in pen 3 (asleep, deaf, facing east, as the map's), three demons in
+pen 1 at the lab's places (56, 128 and 192 east of the hatch's wall, 64 off the row's line), the gate shut, the
+kennels' Doom gate gone; the player held at the west hatch's mouth (-944, 816), health 100000, no god mode; at t 0
+the noise of a shot, the demons set on him; a fight ends when the pair has a death and the demons are dead (+105),
+or at 4200 tics. The first fight with the map's own tenants and demons, the others with new ones. Settings:
+`ajar_m8fights` (10), `ajar_m8tics` (4200), `ajar_m8hang` (1: the clocked door hung in 101, the times joined: the
+player came THEN through it and left it there; 0: the door left where it starts, the times apart, as MODE 6),
+`ajar_m8own`, `ajar_m8trace` (a sample every 35 tics: where each one is, whom it is after, whether it sees the
+player; MODE 6 prints the same during its fight).
+
+**10 fights, the door hung (the times joined)**:
+
+| fight | died (tic) | the mancubus's hp | demons dead (tics) | order | player's damage | the mancubus's shots: on the knight, demons, player, else |
+|---|---|---|---|---|---|---|
+| 1 | knight (1629) | 344 | 3 (2583, 2626, 3597) | Y D2 D1 D3 | 32 | 56: 12, 13, 1, 30 |
+| 2 | knight (2940) | 208 | 2 (3355, 3569) | Y D2 D3 | 80 | 96: 19, 17, 2, 58 |
+| 3 | knight (3180) | 240 | 1 (3421) | Y D1 | 0 | 72: 15, 6, 0, 51 |
+| 4 | knight (1323) | 208 | 2 (2514, 3553) | Y D1 D3 | 0 | 62: 16, 13, 0, 33 |
+| 5 | knight (1194) | 424 | 3 (1782, 2212, 2478) | Y D3 D1 D2 | 104 | 66: 16, 12, 3, 35 |
+| 6 | knight (2536) | 408 | 0 | Y | 0 | 54: 12, 4, 0, 38 |
+| 7 | knight (1207) | 512 | 3 (1810, 2684, 3217) | Y D2 D1 D3 | 152 | 66: 14, 15, 3, 34 |
+| 8 | knight (3502) | 240 | 0 | Y | 0 | 84: 15, 11, 0, 58 |
+| 9 | knight (1420) | 272 | 3 (2126, 2640, 3356) | Y D3 D1 D2 | 72 | 72: 15, 16, 2, 39 |
+| 10 | knight (1409) | 416 | 3 (1714, 3307, 3308) | Y D3 D2 D1 | 0 | 62: 16, 13, 0, 33 |
+
+**Demons dead 20 of 30** (all after the knight's death; 1714..3597, mean 2793); the knight died in all 10
+(1194..3502, mean 2034), the mancubus never; the player's damage 0..152 (44), all the mancubus's. Its shots: 690, on
+the knight 150, on demons 120, on the player 11, elsewhere 409; the knight's 102, 3 on demons. Every demon died by
+the mancubus's fire, in pen 1's east half (x -779..-671, y 769..865; the opening's wall at -640).
+
+**The same with the times apart** (`ajar_m8hang 0`): demons dead 27 of 30 (3 3 3 2 2 3 3 3 3 2; 5 before the
+knight's death, 22 after; 204..3958, mean 2160); the knight died in all 10 (1270..2204, mean 1603); the player's
+damage 0..176 (42); the mancubus's shots 676: 147, 132, 12, 385; every demon by its fire. The times joined or apart change nothing that
+matters here.
+
+**Why MODE 6 saw none.** Of its five runs, four have logs. Three (the third version's own, before the change that
+watches on after the first death) ended the fight 105 tics after it, and in all three the knight's first shot hit
+the mancubus within 26..128 tics:
+from then on the mancubus fired east at the knight until it died, and the run stopped before it turned west again.
+(In the lab 18 of 25 demons died after the knight's death, in the map's 10 fights 20 of 20.) The fourth, watched
+1400 tics after the death (the mancubus after the player 913 tics before the fight and 1400 after), was a fight
+with no demon dead: so were 2 of the 10 above (6 and 8: the mancubus after the
+player, off the row's line most of the time, its few shots west on walls). MODE 6 now (with the 1400 tics), six runs
+on the same package: demons dead 3, 2, 2, 3, 0, 3 (13 of 18).
+
+**Nothing mended in the map.** MODE 6 is unchanged but for the trace; its checks do not ask for demons dead.
+
+Logs: `/tmp/claude-1000/s/080384823319/scratchpad/map23demons/` (scratch, not kept): `f10h1/log.txt` (joined),
+`f10h0/log.txt` (apart), `m6trace`, `m6ta`, `m6tb`, `m6nc`, `m6nd`, `m6ne` (MODE 6).
