@@ -131,6 +131,126 @@ class AjarStation : Actor
 	}
 }
 
+// AjarBeltPress (20100; PLAN.md, "The belt lab: MODE 7, the press that crushes"): a press over a belt. A
+// thing in the press's sector (the stretch of belt under it). Its ceiling comes down to args[0] over the floor (0:
+// 40, a hatch's height) at args[1] units a tic (0: 4), stays down HOLD tics, goes up again at the same speed to where
+// the map has it, and waits args[2] tics (0: 35) before the next stroke, stroke after stroke. Coming down it stops on
+// whatever living thing is in its way and presses on it, hurting it by args[4] (0: 10) every fourth tic, until it
+// dies, and then comes on down (Hexen's crush: Sector.MoveCeiling with hexencrush; the engine's every-fourth-tic
+// damage); after pressing LONGEST tics on something that does not die (the player in god mode) it goes up and tries
+// again at the next stroke. A crate (32 high) is never touched. args[3] 1: it starts idle. Start() or
+// Thing_Activate starts it, the first stroke at once; Halt() or Thing_Deactivate stops it: a stroke under way goes
+// back up and it stays up.
+class AjarBeltPress : Actor
+{
+	const HOLD = 6;            // tics down at the low height
+	const LONGEST = 105;       // tics it presses on what holds it up before giving up for this stroke
+	Sector sec;
+	double topZ, lowZ, speed;
+	int pause, crush;
+	bool running;
+	int phase;                 // 0 up (waiting), 1 coming down (and pressing), 2 down, 3 going up
+	int phaseAt, pressing;
+	// (what the tests read)
+	int strokes, strokeAt, lowAt, topAt, gaveUp, pressedTics;
+	double strokeLow;          // the lowest the ceiling has come in this stroke (or the last)
+
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOSECTOR }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		sec = level.PointInSector(pos.xy);
+		topZ = CeilZ();
+		lowZ = sec.floorplane.ZAtPoint(sec.centerspot) + (args[0] > 0 ? args[0] : 40);
+		speed = args[1] > 0 ? args[1] : 4;
+		pause = args[2] > 0 ? args[2] : 35;
+		crush = args[4] > 0 ? args[4] : 10;
+		running = !args[3];
+		phaseAt = level.maptime - pause;
+		strokeLow = topZ;
+		strokeAt = lowAt = topAt = -1;
+	}
+
+	static AjarBeltPress Find()
+	{
+		let it = ThinkerIterator.Create("AjarBeltPress");
+		return AjarBeltPress(it.Next());
+	}
+
+	double CeilZ() { return sec.ceilingplane.ZAtPoint(sec.centerspot); }
+	bool Up() { return phase == 0; }
+	void Start()
+	{
+		if (running) return;
+		running = true;
+		if (phase == 0) phaseAt = level.maptime - pause;
+	}
+	void Halt()
+	{
+		running = false;
+		if (phase == 1 || phase == 2) { phase = 3; phaseAt = level.maptime; }
+	}
+	override void Activate(Actor activator) { Start(); }
+	override void Deactivate(Actor activator) { Halt(); }
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (!sec) return;
+		int now = level.maptime;
+		if (phase == 0)
+		{
+			if (!running || now - phaseAt < pause) return;
+			phase = 1;
+			phaseAt = strokeAt = now;
+			pressing = 0;
+			strokes++;
+			strokeLow = CeilZ();
+			A_StartSound("plats/pt1_strt", CHAN_BODY);
+		}
+		if (phase == 1)
+		{
+			int r = sec.MoveCeiling(speed, sec.ceilingplane.PointToDist(sec.centerspot, lowZ), crush, -1, true);
+			if (r == Sector.MOVE_CRUSHED)
+			{
+				pressedTics++;
+				if (++pressing >= LONGEST) { gaveUp++; phase = 3; phaseAt = now; }
+			}
+			if (phase == 1 && CeilZ() <= lowZ + 0.001)
+			{
+				phase = 2;
+				phaseAt = lowAt = now;
+				A_StartSound("plats/pt1_stop", CHAN_BODY);
+			}
+		}
+		else if (phase == 2)
+		{
+			if (now - phaseAt >= HOLD) { phase = 3; phaseAt = now; A_StartSound("plats/pt1_strt", CHAN_BODY); }
+		}
+		else if (phase == 3)
+		{
+			sec.MoveCeiling(speed, sec.ceilingplane.PointToDist(sec.centerspot, topZ), -1, 1, false);
+			if (CeilZ() >= topZ - 0.001)
+			{
+				phase = 0;
+				phaseAt = topAt = now;
+				A_StartSound("plats/pt1_stop", CHAN_BODY);
+			}
+		}
+		strokeLow = min(strokeLow, CeilZ());
+	}
+}
+
+// (MODE=7 only) a post that holds what rides behind it: solid, in no sector's list of things, so that no belt
+// carries it and no ceiling presses it.
+class AjarBeltStop : Actor
+{
+	Default { Radius 16; Height 32; +SOLID +NOSECTOR +NOGRAVITY +DONTTHRUST +NOBLOOD +NOTAUTOAIMED }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
 // A door is taken (or a sprung frame shuts, a Pair parts...) while a crate
 // is in the doorway, its box over the portal line and its middle not yet
 // across: the engine leaves it there, in a wall it cannot move out of
@@ -310,6 +430,7 @@ extend class AjarHandler
 		else if (mode == 4) BeltEmpty(mo, t);
 		else if (mode == 5) BeltRing(mo, t);
 		else if (mode == 6) BeltInTheWay(mo, t);
+		else if (mode == 7) BeltPress(mo, t);
 	}
 
 	// MODE=1, A: RED in 101. A crate, a barrel, a sleeping imp and the
@@ -626,5 +747,652 @@ extend class AjarHandler
 			Console.Printf("AJARTEST info imp after 400 more tics at (%.1f,%.1f,%.1f) health %d, in level %d", beltImp.pos.x, beltImp.pos.y, beltImp.pos.z, beltImp.health, level.IsPointInLevel(beltImp.pos));
 			Check("impReported2", true);
 		}
+	}
+}
+
+// --- MODE=7: the press that crushes (PLAN.md, "The belt lab: MODE 7, the press that crushes") ---------------------
+// One run, parts A to G in order, each from a clean belt (BPClean): what rides is put down, watched to the end
+// (AjarPressRider) and taken away. The press starts idle (the map's args) and is started here.
+class AjarPressRider : Object
+{
+	Actor a;
+	string name;
+	int spawnHealth;
+	int putOn, intoP, intoK, intoS, atHatch, hurt, died, woke, stirred, offBelt, lastMove, explodeAt;
+	int strokeAtHatch, phaseAtHatch, strokeAtDeath;
+	bool sleptAll;
+	string wokeBy;
+	double maxOff, ceilUnder, prevX, vIn;
+	double t900, t1040, t1104, t1200;        // when it passed these x on P's belt, to a fraction of a tic
+	Vector3 deathPos, wokePos, restPos, explodePos;
+}
+
+extend class AjarHandler
+{
+	AjarBeltPress bp;
+	int bpPart, bpFrom, bpT1, bpT2, bpT3, bpN;
+	double bpX1, bpX2;
+	Array<AjarPressRider> bpR;
+	Array<int> bpStrokeAt, bpLowAt, bpTopAt;
+	Array<double> bpStrokeLow;
+	double bpIdleT, bpIdleIn, bpIdleV;       // the crate with the press idle: 900..1200, over the press, vel in it
+	Vector3 bpExplode;                       // where the barrel went off in C0
+	Vector2 bpStood;
+	bool bpSpeedOk;
+	AjarPressRider bpSub, bpCrate, bpGun;
+
+	void BPInfo(string s) { Console.Printf("AJARTEST info %s", s); }
+
+	string BPRoom(Vector3 p)
+	{
+		if (p.y < -8) return "the hall";
+		if (p.x < 656) return "H";
+		if (p.x > 784 && p.x < 1104) return "P west of the hatch";
+		if (p.x >= 1104 && p.x <= 1120) return "the hatch";
+		if (p.x > 1120 && p.x < 1456) return "P east of the hatch";
+		if (p.x > 1600 && p.x < 2256) return "K";
+		if (p.x > 2384 && p.x < 2848) return "S";
+		return "between rooms";
+	}
+	bool BPOnLine(Actor a) { return a && a.pos.z < 4 && (abs(a.pos.y - 192) <= 32 || (InK(a) && abs(a.pos.x - 1792) <= 32 && a.pos.y > 160)); }
+	bool BPUnder(Actor a) { return a && a.pos.x + a.radius > 1040 && a.pos.x - a.radius < 1104 && abs(a.pos.y - 192) < 32 && a.pos.z < 40; }
+	string BPAt(Actor a)
+	{
+		if (!a) return "gone";
+		return String.Format("(%.1f,%.1f,%.1f) in %s, %s%s", a.pos.x, a.pos.y, a.pos.z, BPRoom(a.pos), BPOnLine(a) ? "on the line" : "off the line", BPUnder(a) ? ", under the press" : "");
+	}
+	string BPState(Actor a)
+	{
+		if (!a) return "gone";
+		if (a.health <= 0) return String.Format("dead (%s)", a.bCorpse ? "corpse" : "not a corpse");
+		return String.Format("%s, %s", a.InStateSequence(a.CurState, a.SpawnState) ? "in its spawn state" : "out of its spawn state", a.target ? "its target a " .. a.target.GetClassName() : "no target");
+	}
+
+	AjarPressRider BPRide(class<Actor> cls, double x, double y, int t, string name)
+	{
+		let a = Actor.Spawn(cls, (x, y, level.PointInSector((x, y)).floorplane.ZAtPoint((x, y))));
+		a.angle = 0;
+		return BPRideOf(a, t, name);
+	}
+	AjarPressRider BPRideOf(Actor a, int t, string name)
+	{
+		let r = new("AjarPressRider");
+		r.a = a; r.name = name; r.putOn = t; r.spawnHealth = a.health; r.prevX = a.pos.x; r.lastMove = t; r.restPos = a.pos;
+		r.ceilUnder = 999; r.sleptAll = true;
+		r.t900 = r.t1040 = r.t1104 = r.t1200 = -1;
+		bpR.Push(r);
+		BeltWatch(a, name, t);
+		return r;
+	}
+
+	double BPCross(double was, double now, double mark, int t) { return was < mark && now >= mark ? t - 1 + (mark - was) / (now - was) : -1; }
+
+	void BPRidersTick(int t)
+	{
+		for (int i = 0; i < bpR.Size(); i++)
+		{
+			let r = bpR[i];
+			Actor a = r.a;
+			if (!a) continue;
+			Vector3 p = a.pos;
+			if (!r.intoP && p.x > 784 && p.x < 1456 && p.y > 0) r.intoP = t;
+			if (!r.intoK && InK(a)) r.intoK = t;
+			if (!r.intoS && InS(a)) r.intoS = t;
+			if (!r.hurt && a.health < r.spawnHealth) r.hurt = t;
+			if (!r.died && a.health <= 0) { r.died = t; r.deathPos = p; r.strokeAtDeath = bp.strokes; }
+			if (a.health > 0)
+			{
+				if (!r.atHatch && p.x + a.radius > 1102 && p.x < 1104 && abs(p.y - 192) < 32)
+				{
+					r.atHatch = t; r.strokeAtHatch = bp.strokes; r.phaseAtHatch = bp.phase;
+				}
+				if (a.bIsMonster)
+				{
+					if (!r.woke && a.target) { r.woke = t; r.wokePos = p; r.wokeBy = a.target.GetClassName(); }
+					if (!r.stirred && !a.InStateSequence(a.CurState, a.SpawnState)) r.stirred = t;
+					if (a.target || !a.InStateSequence(a.CurState, a.SpawnState)) r.sleptAll = false;
+				}
+				if (!r.offBelt && !BPOnLine(a)) r.offBelt = t;
+				if (abs(p.y - 192) < 64) r.maxOff = max(r.maxOff, abs(p.y - 192));
+			}
+			if (a is "ExplosiveBarrel" && !r.explodeAt && a.sprite == a.GetSpriteIndex('BEXP') && a.frame == 3) { r.explodeAt = t; r.explodePos = p; }
+			if (BPUnder(a)) r.ceilUnder = min(r.ceilUnder, bp.CeilZ());
+			if (r.t900 < 0) r.t900 = BPCross(r.prevX, p.x, 900, t);
+			if (r.t1040 < 0) r.t1040 = BPCross(r.prevX, p.x, 1040, t);
+			if (r.t1104 < 0) r.t1104 = BPCross(r.prevX, p.x, 1104, t);
+			if (r.t1200 < 0) r.t1200 = BPCross(r.prevX, p.x, 1200, t);
+			if (r.prevX < 1072 && p.x >= 1072 && abs(p.y - 192) < 32) r.vIn = a.vel.x;
+			if ((p - r.restPos).Length() > 0.001) { r.lastMove = t; r.restPos = p; }
+			r.prevX = p.x;
+		}
+	}
+
+	bool BPResting(AjarPressRider r, int t, int tics) { return r && (!r.a || t - r.lastMove >= tics); }
+
+	// what the press does, a line a transition (seen by its counters: the handler's tick may come before the press's)
+	int bpSeenStroke, bpSeenLow, bpSeenTop, bpLastTopStroke;
+	void BPPressTick(int t)
+	{
+		if (bp.strokes != bpSeenStroke) { bpSeenStroke = bp.strokes; bpStrokeAt.Push(t); BPInfo(String.Format("press: stroke %d down from t=%d", bp.strokes, t)); }
+		if (bp.lowAt != bpSeenLow) { bpSeenLow = bp.lowAt; bpLowAt.Push(t); BPInfo(String.Format("press: at %.2f t=%d (%d tics after the stroke began)", bp.CeilZ(), t, bp.lowAt - bp.strokeAt)); }
+		if (bp.topAt != bpSeenTop)
+		{
+			bpSeenTop = bp.topAt;
+			bpLastTopStroke = bp.strokes;
+			bpTopAt.Push(t);
+			while (bpStrokeLow.Size() < bp.strokes) bpStrokeLow.Push(999);
+			bpStrokeLow[bp.strokes - 1] = bp.strokeLow;
+			BPInfo(String.Format("press: up again t=%d, stroke %d came down to %.2f, pressed %d tics so far, gave up %d", t, bp.strokes, bp.strokeLow, bp.pressedTics, bp.gaveUp));
+		}
+	}
+
+	void BPClean()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (a.player) continue;
+			if (a.bIsMonster || a is "ExplosiveBarrel" || a is "AjarCrate" || a is "AjarBeltStop"
+				|| (a is "Inventory" && a.bDropped && !Inventory(a).Owner))
+				gone.Push(a);
+		}
+		for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		belts.Clear();
+		bpR.Clear();
+		bpSub = bpCrate = bpGun = null;
+		bpT1 = bpT2 = bpT3 = bpN = 0;
+	}
+
+	void BPArrange(Actor mo, bool red, bool green, bool teal)
+	{
+		AjarDoor r = DoorOf(1), g = DoorOf(3), ta = LabLeaf(8, 0), tb = LabLeaf(8, 1);
+		AjarFrame f;
+		f = FindFrame(101); if (f.door && !(red && f.door == r)) BeltTake(mo, 101);
+		f = FindFrame(102); if (f.door && !(green && f.door == g)) BeltTake(mo, 102);
+		f = FindFrame(103); if (f.door && !(teal && f.door == ta)) BeltTake(mo, 103);
+		f = FindFrame(104); if (f.door && !(teal && f.door == tb)) BeltTake(mo, 104);
+		if (red) BeltHang(mo, r, 101);
+		if (green) BeltHang(mo, g, 102);
+		if (teal) { BeltHang(mo, ta, 103); BeltHang(mo, tb, 104); }
+	}
+
+	void BPCheats(Actor mo, bool god, bool notarget)
+	{
+		mo.player.cheats &= ~(CF_GODMODE | CF_NOTARGET);
+		if (god) mo.player.cheats |= CF_GODMODE;
+		if (notarget) mo.player.cheats |= CF_NOTARGET;
+	}
+	void BPHealth(Actor mo, int h) { mo.player.health = h; mo.health = h; }
+	void BPInS(Actor mo) { Pose(mo, 2780, 320, 0, 180); }
+
+	// the player's walk or run key, as eight.zs drives it
+	void BPDrive(Actor mo, int fwd)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = fwd;
+		pp.HandleMovement();
+	}
+
+	void BeltPress(Actor mo, int t)
+	{
+		if (t == 2)
+		{
+			bp = AjarBeltPress.Find();
+			Check("pressThere", bp != null && bp.sec != null);
+			if (bp)
+			{
+				bpSeenStroke = bp.strokes; bpSeenLow = bp.lowAt; bpSeenTop = bp.topAt;
+				BPInfo(String.Format("press: x %.0f..%.0f, head %.2f over the belt, down to %.2f at %.2f a tic, %d tics up between strokes, held down %d, presses at most %d, crush %d every 4th tic, idle %d",
+					1040., 1104., bp.topZ, bp.lowZ, bp.speed, bp.pause, AjarBeltPress.HOLD, AjarBeltPress.LONGEST, bp.crush, !bp.running));
+			}
+		}
+		if (!bp || t < 5) return;
+		BPRidersTick(t);
+		BPPressTick(t);
+		if (!bpFrom) bpFrom = t;
+		int tt = t - bpFrom;
+		bool done;
+		if (bpPart == 0) done = BPIdleCrate(mo, t, tt);
+		else if (bpPart == 1) done = BPPeriod(mo, t, tt);
+		else if (bpPart == 2) done = BPCrates(mo, t, tt);
+		else if (bpPart == 3) done = BPWaiting(mo, t, tt);
+		else if (bpPart == 4) done = BPMonster(mo, t, tt, "DoomImp", "imp");
+		else if (bpPart == 5) done = BPMonster(mo, t, tt, "Demon", "demon");
+		else if (bpPart == 6) done = BPMonster(mo, t, tt, "ShotgunGuy", "sergeant");
+		else if (bpPart == 7) done = BPBarrel(mo, t, tt);
+		else if (bpPart >= 8 && bpPart <= 10) done = BPBlast(mo, t, tt, bpPart == 8 ? 64 : bpPart == 9 ? 128 : 192);
+		else if (bpPart == 11) done = BPBlastBeside(mo, t, tt);
+		else if (bpPart == 12) done = BPBarrelRound(mo, t, tt);
+		else if (bpPart == 13) done = BPAmbushSeen(mo, t, tt);
+		else if (bpPart == 14) done = BPAmbushUnseen(mo, t, tt);
+		else if (bpPart == 15) done = BPRound(mo, t, tt, true);
+		else if (bpPart == 16) done = BPRound(mo, t, tt, false);
+		else if (bpPart == 17) done = BPPlayer(mo, t, tt);
+		else if (bpPart == 18) done = BPKept(mo, t, tt);
+		else return;
+		if (done)
+		{
+			BPClean();
+			bpPart++;
+			bpFrom = t + 1;
+			if (bpPart == 19) BPInfo(String.Format("MODE 7 done at t=%d", t));
+		}
+	}
+
+	// A. The press idle: a crate through P, for the time against which the others are measured.
+	bool BPIdleCrate(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			BPInS(mo);
+			Check("pressIdleAtStart", !bp.running && bp.Up() && bp.strokes == 0 && abs(bp.CeilZ() - bp.topZ) < 0.01 && abs(bp.topZ - 128) < 0.01);
+			bpCrate = BPRide("AjarCrate", 64, 192, t, "crateIdle");
+		}
+		let r = bpCrate;
+		if (tt < 30 || !BPResting(r, t, 20)) return tt > 500;
+		let c = AjarCrate(r.a);
+		bpIdleT = r.t1200 - r.t900; bpIdleIn = r.t1104 - r.t1040; bpIdleV = r.vIn;
+		BPInfo(String.Format("A: press idle: crateIdle 900..1200 in %.3f tics, over the press (1040..1104) %.3f, vel.x %.3f in it; rests at %s, stamps %s, health %d",
+			bpIdleT, bpIdleIn, bpIdleV, BPAt(c), c.StampList(), c.health));
+		Check("crateIdleThrough", abs(c.pos.x - 1440) < 2 && c.StampList() == "1" && bpIdleT > 0);
+		return true;
+	}
+
+	// A. The press alone: started, two whole strokes.
+	bool BPPeriod(Actor mo, int t, int tt)
+	{
+		if (tt == 0) { bp.Start(); bpT1 = bpStrokeAt.Size(); }
+		if (bpStrokeAt.Size() < bpT1 + 3) return tt > 600;
+		int s1 = bpStrokeAt[bpT1], s2 = bpStrokeAt[bpT1 + 1], s3 = bpStrokeAt[bpT1 + 2];
+		int l1 = bpLowAt[bpT1], u1 = bpTopAt[bpT1];
+		double low = min(bpStrokeLow[bpT1], bpStrokeLow[bpT1 + 1]);
+		BPInfo(String.Format("A: the press alone: strokes began t=%d, %d, %d: period %d and %d tics; down in %d tics, held %d, up again %d tics after the stroke began, then %d tics up before the next, lowest %.3f over the belt",
+			s1, s2, s3, s2 - s1, s3 - s2, l1 - s1, AjarBeltPress.HOLD, u1 - s1, s2 - u1, low));
+		Check("pressStrokesRegular", s2 - s1 == s3 - s2 && s2 - s1 > 0);
+		Check("pressReaches40", abs(low - 40) < 0.01 && bp.gaveUp == 0 && bp.pressedTics == 0);
+		return true;
+	}
+
+	// A. Six crates through P while it runs, 15 tics apart (one press period is about 85).
+	bool BPCrates(Actor mo, int t, int tt)
+	{
+		if (tt <= 75 && tt % 15 == 0) BPRide("AjarCrate", 64, 192, t, "crate" .. (tt / 15 + 1));
+		if (tt < 120) return false;
+		bool all = true;
+		for (int i = 0; i < bpR.Size(); i++) if (!BPResting(bpR[i], t, 20)) all = false;
+		if (!all && tt < 700) return false;
+		bool slowed = false, harmed = false, stamps = true, low = false;
+		bpSpeedOk = true;
+		for (int i = 0; i < bpR.Size(); i++)
+		{
+			let r = bpR[i];
+			let c = AjarCrate(r.a);
+			double took = r.t1200 - r.t900, over = r.t1104 - r.t1040;
+			BPInfo(String.Format("A: %s 900..1200 in %.3f tics (idle %.3f), over the press %.3f (idle %.3f), vel.x %.3f in it (idle %.3f), the press's ceiling down to %.2f while it was under it; rests %s, stamps %s, health %d",
+				r.name, took, bpIdleT, over, bpIdleIn, r.vIn, bpIdleV, r.ceilUnder, BPAt(c), c.StampList(), c.health));
+			if (r.t900 < 0 || r.t1200 < 0 || abs(took - bpIdleT) >= 0.5) slowed = true;
+			if (abs(over - bpIdleIn) >= 0.25 || abs(r.vIn - bpIdleV) >= 0.01) bpSpeedOk = false;
+			if (c.health != c.SpawnHealth()) harmed = true;
+			if (c.StampList() != "1") stamps = false;
+			if (r.ceilUnder < 40.01) low = true;
+		}
+		Check("cratesNotSlowed", !slowed && bpR.Size() == 6);
+		Check("cratesNotHarmed", !harmed);
+		Check("cratesStampsKept", stamps);
+		Check("aCratePassedUnderItAtItsLowest", low);
+		return true;
+	}
+
+	// A. A crate held under the press by a post in the hatch (as behind something waiting) for three strokes.
+	bool BPWaiting(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			Actor.Spawn("AjarBeltStop", (1112, 192, 0));
+			bpCrate = BPRide("AjarCrate", 1000, 192, t, "crateWaiting");
+		}
+		let r = bpCrate;
+		let c = r.a;
+		if (!bpT1)
+		{
+			if (tt > 10 && BPResting(r, t, 3)) { bpT1 = t; bpN = bp.strokes; bpX1 = c.pos.x; BPInfo(String.Format("A: crateWaiting stopped at t=%d %s, stroke %d", t, BPAt(c), bp.strokes)); }
+			return tt > 300;
+		}
+		if (!bpT2)
+		{
+			if (bpLastTopStroke < bpN + 3) return t - bpT1 > 500;
+			// strokes bpN+1 .. bpN+3 have come down and gone up again (the one under way when it stopped may not count)
+			bpT2 = t;
+			double lo1 = bpStrokeLow[bpN], lo2 = bpStrokeLow[bpN + 1], lo3 = bpStrokeLow[bpN + 2];
+			BPInfo(String.Format("A: crateWaiting under the press for strokes %d to %d: they came down to %.2f, %.2f, %.2f; the crate at %s (stopped at x %.3f), health %d, lowest ceiling over it %.2f",
+				bpN + 1, bpN + 3, lo1, lo2, lo3, BPAt(c), bpX1, c.health, r.ceilUnder));
+			Check("crateWaitsUnderPressUnharmed", c.health == c.SpawnHealth() && c.pos.x == bpX1 && BPUnder(c));
+			Check("pressReaches40OverACrate", abs(lo1 - 40) < 0.01 && abs(lo2 - 40) < 0.01 && abs(lo3 - 40) < 0.01);
+			let it = ThinkerIterator.Create("AjarBeltStop");
+			Actor s;
+			while (s = Actor(it.Next())) s.Destroy();
+			return false;
+		}
+		if (t - bpT2 < 40) return false;
+		BPInfo(String.Format("A: the post taken away, crateWaiting 40 tics later at %s", BPAt(c)));
+		Check("crateGoesOnAfterWaiting", c.pos.x > 1130);
+		return true;
+	}
+
+	// B. A sleeping monster put on H's belt, RED in 101, GREEN in 102, the player in S (notarget).
+	bool BPMonster(Actor mo, int t, int tt, class<Actor> kind, string name)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, true, false);
+			BPInS(mo);
+			BPCheats(mo, true, true);
+			bpSub = BPRide(kind, 64, 192, t, name);
+		}
+		let r = bpSub;
+		let a = r.a;
+		if (r.died && !bpCrate && t > r.died) bpCrate = BPRide("AjarCrate", 64, 192, t, "crateBehind" .. name);
+		if (r.died && !bpGun && kind == "ShotgunGuy")
+		{
+			let it = ThinkerIterator.Create("Shotgun");
+			Inventory g;
+			while (g = Inventory(it.Next())) if (!g.Owner && g.bDropped) { bpGun = BPRideOf(g, t, "shotgun"); BPInfo(String.Format("B: the sergeant's shotgun dropped at t=%d %s", t, BPAt(g))); break; }
+		}
+		if (!(r.died && t - r.died >= 300) && tt < 900) return false;
+		BPInfo(String.Format("B: %s put on at t=%d, into P t=%d, at the hatch t=%d (stroke %d, the press %s), first hurt t=%d, dead t=%d (%d tics after the first hurt; stroke %d) at (%.1f,%.1f); woke (a target) %s, left its spawn state %s; off the line while alive %s, furthest across the belt %.1f",
+			name, r.putOn, r.intoP, r.atHatch, r.strokeAtHatch, r.phaseAtHatch == 0 ? "up" : r.phaseAtHatch == 1 ? "coming down" : r.phaseAtHatch == 2 ? "down" : "going up",
+			r.hurt, r.died, r.died - r.hurt, r.strokeAtDeath, r.deathPos.x, r.deathPos.y,
+			r.woke ? String.Format("at t=%d", r.woke) : "never", r.stirred ? String.Format("at t=%d", r.stirred) : "never",
+			r.offBelt ? String.Format("at t=%d", r.offBelt) : "never", r.maxOff));
+		BPInfo(String.Format("B: %s 300 tics after its death: %s, %s; came into K %s; last moved t=%d", name, BPAt(a), BPState(a), r.intoK ? String.Format("at t=%d", r.intoK) : "never", r.lastMove));
+		if (bpGun) BPInfo(String.Format("B: the shotgun: %s, into K %s, last moved t=%d", BPAt(bpGun.a), bpGun.intoK ? String.Format("at t=%d", bpGun.intoK) : "never", bpGun.lastMove));
+		else if (kind == "ShotgunGuy") BPInfo("B: no dropped shotgun found");
+		let c = bpCrate;
+		if (c) BPInfo(String.Format("B: the crate put on behind the %s at t=%d: %s, stamps %s, through the hatch at t=%.1f", name, c.putOn, BPAt(c.a), AjarCrate(c.a) ? AjarCrate(c.a).StampList() : "-", c.t1104));
+		string n = name.Left(1).MakeUpper() .. name.Mid(1);
+		Check(name .. "HeldAtHatch", r.atHatch > 0);
+		Check(name .. "KilledByPress", r.died > 0 && r.deathPos.x > 1040 && r.deathPos.x < 1104);
+		Check(name .. "StayedOnBelt", !r.offBelt || r.offBelt >= r.died);
+		Check("lineNotJammed" .. n, c && c.a && (c.a.pos.x > 1130 || InK(c.a)));
+		return true;
+	}
+
+	// C. A barrel through RED into P under the running press (the player in S).
+	bool BPBarrel(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			BPInS(mo);
+			bpSub = BPRide("ExplosiveBarrel", 64, 192, t, "barrel");
+		}
+		let r = bpSub;
+		if (!(r.explodeAt && t - r.explodeAt >= 40) && tt < 700) return false;
+		bpExplode = r.explodePos;
+		BPInfo(String.Format("C: barrel put on t=%d, into P t=%d, at the hatch t=%d (stroke %d under way: %d, the press %s), first hurt t=%d, set off t=%d (stroke %d), went off (A_Explode) t=%d at (%.1f,%.1f,%.1f) in %s",
+			r.putOn, r.intoP, r.atHatch, r.strokeAtHatch, r.phaseAtHatch != 0, r.phaseAtHatch == 0 ? "up" : r.phaseAtHatch == 1 ? "coming down" : r.phaseAtHatch == 2 ? "down" : "going up",
+			r.hurt, r.died, r.strokeAtDeath, r.explodeAt, r.explodePos.x, r.explodePos.y, r.explodePos.z, BPRoom(r.explodePos)));
+		Check("barrelSetOffByPress", r.died > 0 && r.deathPos.x > 1040 && r.deathPos.x < 1104 && r.explodeAt > 0);
+		return true;
+	}
+
+	// where the player stands for the blast at d from where C's barrel went off: beside the belt (y 128), on the side
+	// of the hatch it went off on
+	Vector2 BPBeside(double d, double y = 128)
+	{
+		double dy = bpExplode.y - y, dx = sqrt(max(0, d * d - dy * dy));
+		return bpExplode.x < 1104 ? (bpExplode.x - dx, y) : (bpExplode.x + dx, y);
+	}
+
+	// C. The blast at d: a barrel put on P's belt at 1000, the player beside the belt at d from where C's went off.
+	bool BPBlast(Actor mo, int t, int tt, double d)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			Vector2 at = BPBeside(d);
+			Pose(mo, at.x, at.y, 0, 90);
+			BPCheats(mo, false, true);
+			BPHealth(mo, 100);
+			bpSub = BPRide("ExplosiveBarrel", 1000, 192, t, "barrel" .. int(d));
+		}
+		let r = bpSub;
+		if (r.explodeAt == t) { bpX1 = (mo.pos.xy - r.explodePos.xy).Length(); bpX2 = max(abs(mo.pos.x - r.explodePos.x), abs(mo.pos.y - r.explodePos.y)); bpStood = mo.pos.xy; }
+		if (!(r.explodeAt && t - r.explodeAt >= 10) && tt < 500) return false;
+		int lost = 100 - mo.health;
+		BPInfo(String.Format("C: the blast at %.0f: barrel set off t=%d (stroke %d), went off t=%d at (%.1f,%.1f) in %s; the player stood at (%.1f,%.1f): %.1f from it (%.1f along the bigger axis, Doom's measure), lost %d health",
+			d, r.died, r.strokeAtDeath, r.explodeAt, r.explodePos.x, r.explodePos.y, BPRoom(r.explodePos), bpStood.x, bpStood.y, bpX1, bpX2, lost));
+		Check("blastAt" .. int(d) .. "Measured", r.explodeAt > 0 && r.died > 0 && r.deathPos.x > 1040 && r.deathPos.x < 1104);
+		BPHealth(mo, 100);
+		BPCheats(mo, true, true);
+		return true;
+	}
+
+	// C. A crate beside where the barrel goes off and a second barrel 96 from it, both on the floor beside the belt.
+	bool BPBlastBeside(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			BPInS(mo);
+			bpSub = BPRide("ExplosiveBarrel", 1000, 192, t, "barrel");
+			Vector2 c = BPBeside(64, 124), b = BPBeside(96, 128);
+			bpCrate = BPRide("AjarCrate", c.x, c.y, t, "crateBeside");
+			bpGun = BPRide("ExplosiveBarrel", b.x, b.y, t, "barrel2");
+		}
+		AjarPressRider r = bpSub, c = bpCrate, b = bpGun;
+		if (!(r.explodeAt && t - r.explodeAt >= 60) && tt < 500) return false;
+		Vector2 cp = BPBeside(64, 124);
+		double bd = b.died || !b.a ? (b.deathPos.xy - r.explodePos.xy).Length() : (b.a.pos.xy - r.explodePos.xy).Length();
+		BPInfo(String.Format("C: beside: the barrel went off t=%d at (%.1f,%.1f); the crate %.1f from it: health %d of %d, %s (put at (%.1f,%.1f)); barrel2 %.1f from it: first hurt t=%d, set off t=%d, went off t=%d, %s",
+			r.explodeAt, r.explodePos.x, r.explodePos.y, (c.a.pos.xy - r.explodePos.xy).Length(), c.a.health, c.spawnHealth, BPAt(c.a), cp.x, cp.y,
+			bd, b.hurt, b.died, b.explodeAt, BPAt(b.a)));
+		Check("crateUnharmedByBlast", c.a.health == c.spawnHealth && (c.a.pos.xy - cp).Length() < 0.01);
+		return true;
+	}
+
+	// C. A barrel round the line where no press and no hatch is: from P east of the hatch through GREEN (turned), K's
+	// corner, the TEAL Pair, to S's scale.
+	bool BPBarrelRound(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, true, true);
+			Pose(mo, 2780, 340, 0, 180);
+			bpSub = BPRide("ExplosiveBarrel", 1200, 192, t, "barrelRound");
+		}
+		let r = bpSub;
+		if (!(tt > 60 && BPResting(r, t, 35)) && tt < 800) return false;
+		BPInfo(String.Format("C: barrelRound: into K t=%d, into S t=%d, rests (since t=%d) at %s, health %d", r.intoK, r.intoS, r.lastMove, BPAt(r.a), r.a ? r.a.health : -1));
+		Check("barrelToScale", r.a && InS(r.a) && r.a.pos.x > 2528 && r.a.pos.x < 2688 && r.a.health == 20 && r.intoK > 0);
+		return true;
+	}
+
+	// D. Three sleeping imps, 35 tics apart, the player in P beside the belt west of the hatch, in sight, not notarget.
+	bool BPAmbushSeen(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			Pose(mo, 1000, 96, 0, 180);
+			BPCheats(mo, true, false);
+		}
+		if (tt <= 70 && tt % 35 == 0) BPRide("DoomImp", 64, 192, t, "imp" .. (tt / 35 + 1));
+		// in the doorway (the frame's line 656, the far side's 784) or pushed: the gaps along the belt
+		if (tt > 0 && tt % 5 == 0)
+		{
+			for (int i = 0; i < bpR.Size(); i++)
+			{
+				Actor a = bpR[i].a;
+				if (a && a.health > 0 && ((a.pos.x + a.radius > 656 && a.pos.x - a.radius < 656) || (a.pos.x + a.radius > 784 && a.pos.x - a.radius < 784)) && a.vel.xy.Length() < 0.5)
+					BPInfo(String.Format("D: t=%d %s standing in a doorway %s", t, bpR[i].name, BPAt(a)));
+			}
+		}
+		int last = 0;
+		bool all = bpR.Size() == 3;
+		for (int i = 0; i < bpR.Size(); i++) { if (!bpR[i].intoP) all = false; else last = max(last, bpR[i].intoP); }
+		if (!(all && t - last >= 200) && tt < 600) return false;
+		for (int i = 0; i < bpR.Size(); i++)
+		{
+			let r = bpR[i];
+			BPInfo(String.Format("D: in sight: %s put on t=%d, into P %s, woke %s, left its spawn state %s, off the line %s, hurt %s, dead %s; at t=%d: %s, %s, health %d",
+				r.name, r.putOn, r.intoP ? String.Format("t=%d (%d after the first was put on)", r.intoP, r.intoP - bpR[0].putOn) : "never",
+				r.woke ? String.Format("t=%d at (%.1f,%.1f) in %s, its target a %s", r.woke, r.wokePos.x, r.wokePos.y, BPRoom(r.wokePos), r.wokeBy) : "never",
+				r.stirred ? String.Format("t=%d", r.stirred) : "never", r.offBelt ? String.Format("t=%d", r.offBelt) : "never",
+				r.hurt ? String.Format("t=%d", r.hurt) : "never", r.died ? String.Format("t=%d at (%.1f,%.1f)", r.died, r.deathPos.x, r.deathPos.y) : "no",
+				t, BPAt(r.a), BPState(r.a), r.a ? r.a.health : 0));
+		}
+		BPInfo(String.Format("D: in sight: %s came through; the last %d tics ago", all ? "all three" : "not all", last ? t - last : -1));
+		Check("ambushInSightReported", bpR.Size() == 3);
+		BPCheats(mo, true, true);
+		return true;
+	}
+
+	// D. The same with the player in S, notarget: they ride asleep to the hatch and the press takes them.
+	bool BPAmbushUnseen(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, true, false);
+			BPInS(mo);
+			BPCheats(mo, true, true);
+		}
+		if (tt <= 70 && tt % 35 == 0) BPRide("DoomImp", 64, 192, t, "imp" .. (tt / 35 + 1));
+		if (tt <= 70) return false;
+		bool all = true;
+		int last = 0;
+		for (int i = 0; i < 3; i++) { if (!bpR[i].died) all = false; else last = max(last, bpR[i].died); }
+		if (all && !bpCrate) bpCrate = BPRide("AjarCrate", 64, 192, t, "crateAfter");
+		let c = bpCrate;
+		bool through = c && c.a && (c.a.pos.x > 1130 || InK(c.a));
+		if (!(through && c.t1104 > 0 && t - c.t1104 > 60) && tt < 1200) return false;
+		bool asleep = true, under = true;
+		for (int i = 0; i < 3; i++)
+		{
+			let r = bpR[i];
+			BPInfo(String.Format("D: unseen: %s put on t=%d, at the hatch %s (stroke %d), first hurt %s, dead %s at (%.1f,%.1f) (stroke %d); woke %s, left its spawn state %s; now %s, %s",
+				r.name, r.putOn, r.atHatch ? String.Format("t=%d", r.atHatch) : "never", r.strokeAtHatch, r.hurt ? String.Format("t=%d", r.hurt) : "never",
+				r.died ? String.Format("t=%d", r.died) : "never", r.deathPos.x, r.deathPos.y, r.strokeAtDeath,
+				r.woke ? String.Format("t=%d", r.woke) : "never", r.stirred ? String.Format("t=%d", r.stirred) : "never", BPAt(r.a), BPState(r.a)));
+			if (r.woke) asleep = false;
+			if (!r.died || r.deathPos.x < 1020 || r.deathPos.x > 1104) under = false;
+		}
+		BPInfo(String.Format("D: unseen: all three dead %d, the last %d tics after the first was put on; the crate after them put on t=%d, through the hatch t=%.1f, now %s",
+			all, last - bpR[0].putOn, c ? c.putOn : -1, c ? c.t1104 : -1., c ? BPAt(c.a) : "none"));
+		Check("ambushAllPressed", all && under);
+		Check("ambushRodeAsleep", asleep);
+		Check("lineClearAfterAmbush", through);
+		return true;
+	}
+
+	// E. A sleeping imp all the way round, the press idle: from P east of the hatch, GREEN in 102 (turned), K's
+	// corner, a TEAL leaf in 103 and its twin in 104, to S (notarget). First the player in S (`inS`), where the imp
+	// sees them through the Pair as it comes to 103; then the player in H, out of sight of the whole way.
+	bool BPRound(Actor mo, int t, int tt, bool inS)
+	{
+		string e = inS ? "E (the player in S)" : "E (the player in H)";
+		if (tt == 0)
+		{
+			bp.Halt();
+			BPArrange(mo, true, true, true);
+			if (inS) Pose(mo, 2780, 340, 0, 180); else Pose(mo, 300, 320, 0, 0);
+			BPCheats(mo, true, true);
+			bpSub = BPRide("DoomImp", 1200, 192, t, "impRound");
+		}
+		let r = bpSub;
+		if (!(tt > 60 && BPResting(r, t, 35)) && tt < 800) return false;
+		BPInfo(String.Format("%s: impRound: into K t=%d, into S t=%d, rests since t=%d at %s, %s; asleep all the way %d, woke %s, off the line %s; the press %s",
+			e, r.intoK, r.intoS, r.lastMove, BPAt(r.a), BPState(r.a), r.sleptAll,
+			r.woke ? String.Format("t=%d at (%.1f,%.1f) in %s, its target a %s", r.woke, r.wokePos.x, r.wokePos.y, BPRoom(r.wokePos), r.wokeBy) : "never",
+			r.offBelt ? String.Format("t=%d", r.offBelt) : "never", bp.Up() && !bp.running ? "idle, up" : "not idle"));
+		if (inS) Check("impRoundSeenReported", r.a && r.intoK > 0);
+		else
+		{
+			Check("impRoundAsleep", r.sleptAll && !r.woke);
+			Check("impRoundToS", r.a && r.intoK > 0 && InS(r.a) && BPOnLine(r.a));
+			bp.Start();
+		}
+		return true;
+	}
+
+	// F. The player standing still on H's belt, RED in 101, the press running, god mode off (health 1000 so as to
+	// last; given back after): what a stroke takes; then whether walking, then running, west gets them off it.
+	bool BPPlayer(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, false, false);
+			Pose(mo, 64, 192, 0, 0);
+			BPCheats(mo, false, true);
+			BPHealth(mo, 1000);
+			BeltWatch(mo, "player", t);
+			bpT1 = bpT2 = bpT3 = bpN = 0;
+			bpX1 = bpX2 = 0;
+			bpHundred = 0;
+		}
+		// bpT1 first hurt, bpN the stroke it came in; bpT2 the stroke's end (going up); then a walk, then a run west
+		if (!bpT1 && mo.health < 1000) { bpT1 = t; bpN = bp.strokes; BPInfo(String.Format("F: first hurt t=%d at %s, stroke %d, health %d", t, BPAt(mo), bp.strokes, mo.health)); }
+		if (bpT1 && !bpHundred && mo.health <= 900) { bpHundred = t; BPInfo(String.Format("F: 100 health gone at t=%d, %d tics after the first hurt (a player with 100 would be dead)", t, t - bpT1)); }
+		if (bpT1 && (t - bpT1) % 35 == 0 && t - bpT1 <= 140) BPInfo(String.Format("F: t=%d (%d after the first hurt) health %d, %s, the press at %.2f", t, t - bpT1, mo.health, BPAt(mo), bp.CeilZ()));
+		if (bpT1 && !bpT2 && bp.phase == 3)
+		{
+			bpT2 = t;
+			bpX1 = mo.health;
+			BPInfo(String.Format("F: the stroke that held the player goes up t=%d (gave up %d): %d tics after the first hurt, health 1000 -> %d (%.1f a second); %s",
+				t, bp.gaveUp, t - bpT1, mo.health, (1000 - mo.health) * 35. / (t - bpT1), BPAt(mo)));
+		}
+		// the walk: from the tic the press starts going up to the next stroke's start
+		if (bpT2 && !bpT3)
+		{
+			if (bp.strokes == bpN) { mo.angle = 180; BPDrive(mo, 0x1900); bpX2 = min(bpX2 ? bpX2 : 99999, mo.pos.x); }
+			else { bpT3 = t; BPInfo(String.Format("F: walking west from t=%d to the next stroke t=%d: furthest west x %.1f (off the press at x < 1024), now %s, health %d", bpT2, t, bpX2, BPAt(mo), mo.health)); bpX2 = 0; mo.angle = 0; }
+			return false;
+		}
+		if (!bpT3) return tt > 900;
+		// the run: once the next stroke has gone up again
+		if (!bpFrom2 && bp.phase == 3) { bpFrom2 = t; bpN = bp.strokes; BPInfo(String.Format("F: the next stroke goes up t=%d, health %d; now running west", t, mo.health)); }
+		if (bpFrom2)
+		{
+			if (bp.strokes == bpN && mo.pos.x > 1000) { mo.angle = 180; BPDrive(mo, 0x3200); return false; }
+			BPInfo(String.Format("F: running west from t=%d: at t=%d %s, health %d, the press %s", bpFrom2, t, BPAt(mo), mo.health, bp.phase == 0 ? "up" : "moving"));
+			Check("playerHurtByPress", bpT1 > 0 && bpX1 < 1000);
+			Check("playerReported", true);
+			bpFrom2 = 0;
+			BPHealth(mo, 100);
+			BPCheats(mo, true, true);
+			let w = Watched(mo);
+			if (w) w.a = null;
+			return true;
+		}
+		return tt > 1500;
+	}
+	int bpFrom2, bpHundred;
+
+	// G. Nothing else disturbed: RED in 101, GREEN in 102, the press running; a crate through RED, under the press
+	// and the hatch, through GREEN into K; frames, doors, stations and the press stay put.
+	bool BPKept(Actor mo, int t, int tt)
+	{
+		if (tt == 0)
+		{
+			BPArrange(mo, true, true, false);
+			BPInS(mo);
+			keptA.Clear(); keptX.Clear(); keptY.Clear();
+			BeltKeep();
+			keptA.Push(bp); keptX.Push(bp.pos.x); keptY.Push(bp.pos.y);
+			bpCrate = BPRide("AjarCrate", 64, 192, t, "crateG");
+			bpT1 = bp.strokes;
+		}
+		let r = bpCrate;
+		if (!(tt > 60 && BPResting(r, t, 20)) && tt < 700) return false;
+		let c = AjarCrate(r.a);
+		BPInfo(String.Format("G: crateG over the press %.3f tics (idle %.3f), vel.x %.3f in it (idle %.3f), the ceiling down to %.2f over it; into K t=%d, rests %s, stamps %s; the press made %d strokes meanwhile",
+			r.t1104 - r.t1040, bpIdleIn, r.vIn, bpIdleV, r.ceilUnder, r.intoK, BPAt(c), c.StampList(), bp.strokes - bpT1));
+		Check("beltSpeedUnderPress", bpSpeedOk && abs((r.t1104 - r.t1040) - bpIdleIn) < 0.25 && abs(r.vIn - bpIdleV) < 0.01);
+		Check("crateThroughPressAndGreen", InK(c) && abs(c.pos.x - 2240) < 2 && c.StampList() == "1,3" && bp.strokes > bpT1);
+		Check("framesAndDoorsStayPut", BeltKept());
+		return true;
 	}
 }

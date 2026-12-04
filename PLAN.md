@@ -36487,3 +36487,160 @@ Four things in MAP31 came from Vadim's play in November and stood in commits and
 - Green armour in the foyer, beside the shotgun and the chaingun.
 The reel's end leads to MAP11 (`next = "MAP11"`), as "until there is a MAP11" meant; the last death with no box
 left still begins MAP31 again.
+
+## The belt lab: MODE 7, the press that crushes (built 2026-12-04)
+
+An engine test for MAP17's owed "the line delivers", in the belt lab (map BELT, "The belt lab" above). Nothing
+of MAP17 is touched. `MAP=BELT MODE=7 tools/smoke.sh` (TIMEOUT=600; one run, about 5400 tics). Run headless
+only: **not played by hand.**
+
+**How it is made.**
+- *The press* (`tools/map_belt.py`): the last 64 of P's belt before the hatch (x 1040..1104, the belt alone, 64
+  wide; the curbs beside it are the belt's own, 16 high, not under it) is its own sector, tag TP like the rest of
+  P's belt, its ceiling the press's head, 128 over the belt when up. A thing in it, `AjarBeltPress`.
+- *`AjarBeltPress`* (20100, `src/zscript/belt.zs`; `AjarPress` was taken, goes.zs's 20046): args[0] the low
+  height over the floor (0: 40), args[1] the speed in units a tic (0: 4), args[2] the tics it waits up between
+  strokes (0: 35), args[3] 1: starts idle, args[4] the crush damage (0: 10). A stroke: down at the speed, held
+  down 6 tics (`HOLD`), up at the speed to where the map has it, wait. `Start()` / Thing_Activate starts it,
+  the first stroke at once; `Halt()` / Thing_Deactivate stops it (a stroke under way goes back up and it stays
+  up). In the lab args (40, 4, 35, 1, 0): idle until MODE 7 starts it, so MODE 1 to 6 are as they were.
+- *The engine call*: the mover made from script, `Sector.MoveCeiling(speed, dest, crush, -1, hexencrush=true)`
+  every tic from the press's own `Tick`, as MAP23's `AjarCrushPress` does. Hexen's crush: coming down onto a
+  living thing that does not fit, the ceiling does not move that tic and the engine hurts what it presses by
+  `crush` every fourth tic; once it is dead (its corpse a quarter as high) it comes on down. After pressing 105
+  tics (`LONGEST`) on something that does not die (the player in god mode, or with much health) it gives up and
+  goes up. Why: the stroke is exactly what the script says (period, low point, start and stop from script, idle
+  at the start, the head always up when stopped), it never comes down into a living thing, and nothing about it
+  slows. `Ceiling_CrushAndRaise` and its kin were not tried: their thinker cannot be started idle and stopped up
+  from script without leaving the head where it was, and Doom's mode slows while crushing (not needed: the press
+  as built worked, so no other way was tried).
+- *MODE 7*: parts in order, each from a clean belt; what rides is watched every tic (`AjarPressRider`); doors are
+  hung by script as the lab does. A post in the hatch for A (`AjarBeltStop`: solid, in no sector's list, so no
+  belt carries it and no ceiling presses it). `tools/smoke_BELT_7.cfg` (wait 8000).
+- *The throat*: not built. No monster left the belt while it was asleep, and one held at the hatch cannot move
+  sideways (the head is on it); see B and D.
+
+**What the run showed** (four runs: run 1 on an earlier state of the script, runs 2 and 3 on the quick build,
+run 4 on the full build; figures that differed from run to run are given as ranges or by run).
+
+A. **The press alone and crates: no effect on a crate.** Started, it strokes every 84 tics, the same each time:
+   down 88 in 21 tics, held 6, up 22, 35 up; lowest 40.000 over the belt (`pressStrokesRegular`,
+   `pressReaches40`). A crate from H through RED, the press idle: 900..1200 in 37.501 tics, over the press
+   (1040..1104) 8.000 tics at vel.x 7.250. Six crates 15 tics apart with it running: every one the same to the
+   thousandth (37.501, 8.000, 7.250), whatever the head was doing over it (down to 56, 116, 128, 112, 52 and 40
+   while each was under it), health 1000 each, stamps "1" each, queued at 102 as usual (`cratesNotSlowed`,
+   `cratesNotHarmed`, `cratesStampsKept`, `aCratePassedUnderItAtItsLowest`). A crate held under the press by a
+   post in the hatch, for three strokes: each came down to 40.00, the crate did not move (x 1079.814) and was not
+   hurt; the post taken away, it went on under the hatch (`crateWaitsUnderPressUnharmed`,
+   `pressReaches40OverACrate`, `crateGoesOnAfterWaiting`). A crate is 32, the press stops at 40: they never meet.
+B. **A sleeping monster: held at the hatch, killed, and its corpse rides on.** RED in 101, GREEN in 102, the
+   player in S (notarget). Each rode into P and was held at the hatch with its box under the press.
+   - imp: at the hatch as the press was going up; the next stroke stopped on its head (56) and killed it in 20
+     tics from the first hurt.
+   - demon (radius 30): at the hatch as the press came down; killed in 56 tics.
+   - sergeant: killed in 8 tics.
+   Being hurt does not wake it: it goes into its pain state (out of its spawn state) but takes no target (the
+   press has no source). None of the three left the belt while alive (`<kind>StayedOnBelt`; never more than 0.0
+   across the belt). What is left is an ordinary corpse (not gibs: a quarter of 56 is 14, under 40): it rides on
+   under the hatch, through GREEN hung in 102, down K's belt and round its corner, to 103's empty frame (imp and
+   sergeant at (2236.0, 180.2), still for good). **The demon's corpse caught at K's corner**: at (1801.3, 195.3)
+   its box (still radius 30) is over the corner of the first run's east curb, it lies 16 up, off the belt, not
+   carried, for good. The sergeant's shotgun dropped in the hatch ((1105.7, 191.6), 12.6 up; run 1 (1115.7,
+   192.1)), rode on and lies at 103 with the corpses. A crate put on behind each, as it died, passed the press and
+   the hatch, through GREEN, to 103 (`lineNotJammed<Kind>`): corpses and the shotgun are not solid, nothing
+   jams.
+C. **A barrel: a stroke sets it off; it goes off beyond the hatch.** Through RED into P: it reached the hatch as
+   the press came down, was hurt at once and set off 4 tics later (its 20 health, two hits), in the stroke under
+   way. Dying, its box is a quarter of 42 high and the belt carries it on under the hatch: it went off (A_Explode)
+   12 to 14 tics later, on P's east side, at x 1136 to 1154 (four barrels across the runs: 1136.4, 1142.2,
+   1148.1, 1154.3), 32 to 50 beyond the hatch wall. The blast to the player standing beside the belt (y 128, on
+   the east side), god mode off, from where it went off (the player was put by run 1's point, so the distance
+   came out a little different each run): 64.0 to 65.1 away lost 80 every time; 123.0 lost 38, 128.0 lost 33,
+   133.2 lost 27, 143.8 lost 15; 186.2 to 197.8 lost 0 (the barrel's own measure: 128 less the bigger of the
+   two distances less the player's 16). A crate beside it (69 from it, on the floor): health 1000, not moved
+   (`crateUnharmedByBlast`). A second barrel on the floor beside the belt, 100 to 112 from it: set off by the
+   blast the same tic, went off 12 to 13 tics later. **A barrel round the line**, from P east of the hatch, the
+   press out of its way: through GREEN (turned), round K's corner, through the TEAL Pair, onto S's scale
+   (2621.3, 170.1), health 20 (`barrelToScale`).
+D. **An ambush by belt.**
+   - *In sight* (the player at (1000, 96) in P beside the belt west of the hatch, facing west, not notarget):
+     the three imps woke in H, 5 or 6 tics before coming out of RED's far side, at x 595 to 611 on H's
+     belt: they saw the player through RED (the frame at 656), and it was Ajar's door sight that woke them
+     (their first target an `AjarLure`, `AjarSense` in enemies.zs; recorded in run 4). They came through all the same, carried, 81 to 82, 116 to 117 and 151 to
+     152 tics after the first was put on, never meeting (35 tics apart is some 250 units on the belt; nothing
+     stood in a doorway). In P they stepped off the belt over the curb 29 to 43 tics after coming through. 200 tics after the
+     last came through: run 1, all three alive off the belt on the south side, near the player, none under the
+     press; run 2, two so, and the third stayed on the belt, was held at the hatch, pressed and killed (20 tics
+     from the first hurt), its corpse on to 102; runs 3 and 4, two so, the third alive on the belt at x 958 and 962, west of
+     the press. Awake, what each does is Doom's chase and differs from run to run.
+   - *Out of sight* (the player in S, notarget): all three rode asleep to the hatch. The first was held there,
+     the second right behind it (x 1044, its box 24 under the press): **one stroke killed both**, 20 tics from the
+     first hurt; the third came up and the next stroke killed it. All three dead 294 to 320 tics (four runs) after
+     the first was put on, none woke, the corpses rode on to 103; a crate put on after them passed
+     (`ambushAllPressed`, `ambushRodeAsleep`, `lineClearAfterAmbush`).
+E. **A sleeping imp all the way round**, the press idle, from P east of the hatch: GREEN in 102, a TEAL leaf in
+   103, its twin in 104.
+   - *The player in S*: **it woke in K** at x 2141, as it came to 103, and its target was an `AjarLure`: Ajar's
+     own door sight (`AjarSense`, enemies.zs) saw the player through the Pair and woke it, notarget or not (that
+     code does not read the cheat). It rode through the Pair into S and walked off the belt to the player.
+   - *The player in H*, out of sight of the whole way: asleep all the way (spawn state, no target), through GREEN
+     turned, round K's corner (its buffer held it; 11.8 off the belt's middle after), through the Pair, to S's
+     scale: (2625.7, 180.2), on the belt (`impRoundAsleep`, `impRoundToS`).
+F. **The player under the press** (god mode off, health 1000 so as to last, given back after): riding in from H
+   through RED, held at the hatch (x 1088) under the press; the stroke stops on the head (56) and takes 10 every
+   4 tics: 100 health in 36 tics (**a player with 100 is dead in the first stroke**), then the press gave up at
+   its 105 tics and went up, 260 to 270 taken in 101 to 104 tics from the first hurt (88.3 to 90.9 a second). Walking west (the walk key, as eight.zs
+   drives it) from the stroke's going up to the next stroke: 14.5 units against the belt in 53 tics, still under
+   the press; the next stroke took 260 more. Running west: off the press (x 994) in 19 tics.
+G. **Nothing else disturbed.** A crate through RED, under the running press (the head down to 92 over it) and the
+   hatch, through GREEN into K, to 103, stamps "1,3": over the press 8.000 tics at vel.x 7.250, as idle
+   (`beltSpeedUnderPress`, `crateThroughPressAndGreen`); frames, doors, stations and the press stayed put
+   (`framesAndDoorsStayPut`); the far side of RED (at x 784) and the door hung in 102 near the moving sector
+   worked as before.
+
+**For MAP17's "the line delivers"**, from the above:
+- A press made this way (the belt alone under it, 64 long before a 40 hatch, `AjarBeltPress`) kills what a 40
+  hatch holds on a 64 belt (imp 20 tics, sergeant 8, demon 56, two imps queued at once in one stroke) and leaves
+  the line clear: corpses, a dropped gun and a barrel's remains pass the hatch and ride on with the crates, which
+  it never touches. 64 is enough for a demon (radius 30) held at the hatch.
+- A throat was not needed for sleeping monsters: they stay on the belt hurt, and one held under the head cannot
+  step aside. Awake monsters leave the belt over a 16 curb at once (MODE 6, and D here); the press only gets the
+  ones that stay on.
+- An ambush by belt wakes as soon as it sees the player through the door ahead of it: in H through RED before
+  it reaches the frame, in K through the Pair (E); both times Ajar's door sight (`AjarSense`), which also
+  ignores notarget. To arrive
+  asleep at the press, the line must not see the player on the way, frames and far sides included. Awake, they
+  arrive anyway (the belt carries them through the door) and step off on the far side.
+- Corpses go where the crates go and gather at the next empty frame; a demon's (radius 30) caught on the corner
+  of a curb at K's corner and lies there off the belt. Corners and frame recesses where corpses could pile were
+  not looked at beyond that.
+- A barrel: the press sets it off in one stroke, and the belt carries the dying barrel 32 to 50 past the hatch
+  before it goes off (12 to 14 tics): the blast is on the far side of the hatch wall, 80 to the player at 64,
+  15 to 33 at about 130, nothing at 197. A barrel meant to pass the hatch unharmed wants a hatch of 44 or more
+  and no press (as before); a barrel goes round the line through a turned door and a Pair untouched.
+- The player held at the hatch under a running press dies in its first stroke (36 tics on the head); walking
+  does not get them off against a belt of 8, running does (19 tics). The press cell as a place the player can
+  ride into is a death trap unless the belt there is slower or the player can get off it sideways.
+
+**Runs** (2026-12-04; logs were kept off the /data disk, not in the tree).
+- Before any change, a quick build of the untouched tree: `MAP=BELT MODE=1..6` and `MAP=MAP17 MODE=1` and `3`,
+  all checks 1 (`levelExited=1` in MAP17 MODE=1). With the press, the same eight runs give the same sorted
+  `AJARTEST name=value` lines (BELT 14, 9, 7, 22, 26, 5 lines; MAP17 73 and 57, counting the `stamps=` and
+  `checker=` lines); BELT 1 to 5 the same even in their info lines, BELT 6 differing only where its awake imp
+  wanders (Doom's chase).
+- `MAP=BELT MODE=7`: 42 checks, all 1, the same lines on runs 2 and 3 (quick build) and run 4 (full build). Run
+  1 (earlier script) had its blast check too strict (0 at 192: the barrel went off 6 from where it was looked
+  for); the check now asks only that the barrel was set off under the press.
+- The package against the untouched tree's, both quick and full: 4897 files each; only `maps/BELT.wad`,
+  `zscript/belt.zs` and `mapinfo.txt` (the line for 20100) differ; the other 59 map wads byte for byte the same.
+- mapcheck, thingcheck, itemcheck on map_belt: 0 problems each, as before (59 sectors, 16 things; before 56,
+  15).
+- The full `./build.sh` (with the solver) succeeded; on it `MAP=BELT MODE=7` 42 of 42 and `MAP=MAP17 MODE=1`
+  the same lines as before the change, `levelExited=1`.
+
+**Not tested / not played by hand.** A press over a belt of 4 (MAP17's speed); a press with the curbs under it,
+or a throat; other monsters (only imp, demon, sergeant; nothing taller than 56 or wider than 30); the press
+coming down on a monster already awake and walking; the player crushed with 100 health (computed from the
+measure, not let happen); a barrel through BLUE or with the hatch at 44; what a corpse pile does at a frame
+when a door is taken (`CratesClear` moves only crates); the press's look (CEIL5_2, METAL are placeholders) and
+sound; the game by hand: `MAP=BELT ./run.sh` in the worktree (the press runs only in MODE 7).
