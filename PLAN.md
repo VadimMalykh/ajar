@@ -91,11 +91,15 @@ own; no board was promised.
 
 ### MAP23 "Sleeping Dogs"
 
-- **B: two cells set on each other.** Did not happen by itself in five runs of the lab. Plan: kennel lab MODE 8
-  (the shot that starts it, by the player through a hatch), then one pair of cells with a hatch between as an
-  optional short cut in the last fight.
-- **C: the bus at the stop (the shelter only); glass that shows one way inside the house; a circuit that runs
-  one way.** Was proposed to drop: kept (see "Decided").
+- **A: the mancubus's fire does not kill the demons penned in pen 1 in the map.** The third version (2026-12-04)
+  built the last four items (two cells set on each other, the bus at the stop, the one-way glass, the one-way
+  round: "MAP23 "Sleeping Dogs": the third version (built 2026-12-04)"). Its design promised with them a second
+  cheap way to BLUE's room: the mancubus in pen 2, firing at the player through pen 1, kills the demons penned
+  there. The lab measured it (25 of 30, 18 of them after the knight's death); in the map's five test runs no demon
+  died, the last one watched for 1400 tics after the knight's death with the player still at the west hatch (he
+  took no damage either: the mancubus did not fire through the row again). Why the map differs from the lab is not
+  known. Plan: a worker finds out (the lab's part D against the map, the same tenants), then it is mended or the
+  promise is dropped with Vadim's word.
 
 ### MAP24 "Left Hanging"
 
@@ -223,13 +227,13 @@ One item at a time, each a task of its own, struck above when it is merged.
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
-   version); MAP20's raft; MAP23's cells; the looks of 17 and 18; MAP25's
+   version); MAP20's raft; MAP23's cells (built 2026-12-04, its third version); the looks of 17 and 18; MAP25's
    second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
    did too, is built).
 4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
-   (the bus at the stop, the one-way glass, the one-way circuit); MAP25's cut theatre rooms; MAP32's roof beams;
+   (the bus at the stop, the one-way glass, the one-way circuit: built 2026-12-04, with its cells); MAP25's cut theatre rooms; MAP32's roof beams;
    MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
@@ -35566,6 +35570,231 @@ teleport?" Task `map26-cabin-floor`, Claude on Fable.
 - Looked for the same elsewhere in the built map: of its 12 sectors floored `GATE1` to `GATE3` the cabin was the one
   with no teleporter line on its edges; all 10 teleporter tags have a sector with a destination in it. (Underhalls'
   pad was made plain in the fourth version already.)
+
+## MAP23 "Sleeping Dogs": the third version, as decided (2026-12-04, Claude on Fable; to be built)
+
+**Vadim** (2026-12-03): "Let's continue with our "owed" plan. What's next?", then "Yes, let's go with map23". The
+kennel lab's MODE 8 came first ("The kennel lab, MODE 8: two cells set on each other"). On 2026-12-04 the session
+put the design of the map's version to him as four points with three questions (the fight moved from "the last
+fight" to the kennels THEN and optional; the bus as scenery; the one-way round through the kennels' run). **Vadim:
+"Yes to all".** He has read those points; the particulars below (the coordinates, the rewards, the wording of the
+notices, the rule that picks the tenants) are the session's.
+
+This version builds all of MAP23's "Owed": two cells set on each other (B), the bus at the stop, glass that shows
+one way inside the house, a circuit that runs one way (C). **No door, frame, key or far side is added or moved: the
+solver's way and its proof stay as they are.** Coordinates are NOW's; "both times" means built by `kennels(c)` or
+`yard(c)` for NOW and THEN alike.
+
+**Why the kennels and not the last fight.** "Owed" said "one pair of cells with a hatch between as an optional
+short cut in the last fight". The last fight is NOW, with loose monsters, and cells with living tenants are only
+THEN. So the pair is in the kennels THEN, where the three pens already stand on one line, and what it gives is
+carried to the last fight: the prize in the far pen.
+
+### 1. Two cells set on each other (the kennels THEN)
+
+- **The row.** The three pens are the lab's row (the same sizes: 240 by 256, walls 32, the leg's wall 48). On the
+  line y 816: *the west hatch* from the keeper's leg into pen 1, (-928, 784, -880, 848), and *an opening* in each
+  wall between pens, (-640, 784, -608, 848) and (-368, 784, -336, 848); all three the lab's shape (floor 24,
+  ceiling 56: sight and shots pass, nobody walks through). Both times.
+- **The tenants** (THEN, specimens as the others: a tid of their own, not counted as kills, bones NOW from the
+  first tic, not restocked): asleep, deaf (ambush), facing east, in their pens' middles. **Arrangement A: a
+  mancubus in pen 2, a hell knight in pen 3.** Not measured by the lab (its pair 0 is the other way round); the
+  session's reckoning from pair 5 (baron behind mancubus: started 10 of 10, at 60 s the mancubus at 56..384 of 600,
+  the baron 344..776 down from 1000) is that with a knight's 500 one of the two dies within about two minutes,
+  either way. **The lab measures it before the map is built**: a ninth pair (knight behind mancubus), part A and
+  part D (three demons in cell 1), 10 trials of 120 s each, the player standing at the hatch. *The rule*: A stays
+  if one of the pair dies in at least 6 of the 10 trials of part D. If not: **arrangement B, the measured pair**
+  (knight in pen 2, mancubus in pen 3: the knight died 7 of 10 in 90 s with demons), and the notes say that the
+  neighbour's fire then kills few penned demons (2 of 30).
+- **What it gives.**
+  - With A, the mancubus next to pen 1 kills demons penned there while it fires at the player through them (the
+    lab: 22 of 30 in 60 s): bones for good on pen 1's scales for no ammunition, a second cheap way to BLUE's room
+    beside the shotgun through pen 1's hatch, which stays. In the solver it is the same key ("X").
+  - A specimen killed in its place for no ammunition: whichever of the two dies, its pen's gate lever works.
+- **The gates of pens 2 and 3** (THEN): real gates now, shut at the start, each on a lever in the keeper's passage
+  east of its pane (as pen 1's lever stands east of its hatch). A lever answers **"Occupied."** and does nothing
+  while that pen's tenant lives; after, it works the gate like pen 1's. NOW the levers are dead plates and the
+  gates gone, as pen 1's.
+- **The prizes** (THEN, in plain sight from the passage through the panes, in the pens' north halves): pen 2: two
+  cell packs and two medikits. Pen 3: **the BFG9000** and a cell pack, and the pen counts as **a secret** (the
+  map's second): this is the "short cut in the last fight". A pen is entered from the run only (point 3).
+- **The hint**: a keeper's notice on the leg's east wall beside the west hatch, THEN fresh and NOW aged: "PENS 2
+  AND 3 / KEEP APART".
+- **Nothing starts by itself**, as in the lab: the tenants face away and are deaf, the passage's panes block
+  sight, so shots in the passage (the demons shot in pen 1 through its hatch) do not wake them. A shot fired at the
+  west hatch does.
+
+### 2. Glass that shows one way (inside the house)
+
+THEN the hatches from the passage into pens 2 and 3 become **panes**: the same 64 of wall, sill 24, up to 120,
+both faces `GLASS` (as the lab's row: the player sees the tenant and the prize, the tenant never sees him, nothing
+passes). Pen 1 keeps its hatch. NOW those two are hatches as before (nothing NOW changes in the passage).
+
+### 3. A circuit that runs one way (the keeper's round)
+
+- **The east leg and turnstile** (both times): the leg (-80, 672, -16, 944) from the passage's east end up to the
+  run's south side, and a turnstile (-80, 944, -16, 960) at its north end. NOW a plain gap, as the west one.
+- **One way THEN**: the west turnstile lets the player through from the leg into the run only, the east one from
+  the run into its leg only; with a door in hand or without. Monsters pass neither, as before. Pushing the wrong
+  way says **"The turnstile turns one way."** Plates: "IN" on the leg's side of the west one, "OUT" on the run's
+  side of the east one.
+- **What it is for**: the pens' prizes are fetched by the round (in at the west, across the run, into the pen
+  whose gate stands open, out at the east), and once in the run the player has to cross it. Waking the demons
+  from the leg through the west turnstile and going down to pen 1's hatch works as before. The solver's region
+  (`kenT`) stays one region: every place in it still reaches every other.
+- The isolation wing's and the stalls' turnstiles stay as they are.
+
+### 4. The bus at the stop
+
+- **The road** (both times): the yard goes on south, (-224, -400, 640, -256), its south wall at y -256 gone; along
+  the road's south side the bus stands at the kerb: `ajarmap.bus` at (-192, -448), its face looking north, not
+  free-standing. NOW the old red 10 (livery B), THEN by day the new one (livery E, MAP22's), seen from the yard
+  THEN (frame 121).
+- **Scenery only**: its six door places show shut doors, numbered 1 to 6; no frame, no far side, nothing hangs
+  there.
+- **The start** moves beside door 6 (about (528, -360)), still turned so that the first sight is the big one's
+  bones through the glass.
+
+### The checks
+
+- The lab: the ninth pair, parts A and D (above); its numbers into this file.
+- `MAP=MAP23 MODE=1..4` pass with what changed (8 stand-ins at the start, not 6; the walk wakes the demons without
+  going back through the west turnstile). The solver: the same way, states and stuck count as before.
+- A new `MODE=6`, the row and the round, with hard checks only for what is certain: the tenants sleep through
+  shots in the passage; the panes stop sight both ways and shots; a shot at the west hatch wakes both; a lever
+  says "Occupied." while its tenant lives; with one dead (by the other's hand if it comes within the time, else by
+  the script, and which it was is logged) its lever opens its gate and its bones are there for good NOW; the round
+  walked (in west, the prize taken, the secret counted, out east); both turnstiles refuse the wrong way, with a
+  door in hand too. How the fight went (who died, when, how many demons) is logged, not checked.
+
+## MAP23 "Sleeping Dogs": the third version (built 2026-12-04)
+
+Built by a worker (Claude on Opus) from "... the third version, as decided" above, in the worktree `map23-third`.
+Everything of that section is in; what differs is under "Differences" below. **No door, frame, key or far side
+moved**: the solver's line is the same before and after (`MAP23: solvable in 11 door actions, 186668 states, 0
+stuck`); `tools/puzzle23.py` changed in its docstring only (the second way to key "X").
+
+### The lab first: the ninth pair (KENNEL, MODE 8)
+
+`src/zscript/kenneltest.zs`: pair 8, a hell knight behind (Y, cell 3), a mancubus in front (X, cell 2): the
+map's arrangement A. Two new settings: `ajar_k8trials` (trials a pair, default 5) and `ajar_k8tics` (a trial's
+longest, default as before: 2100, D 3150). Run: `MODE=8 EXTRA="+set ajar_k8 A|D +set ajar_k8pairs 8 +set
+ajar_k8trials 10 +set ajar_k8tics 4200"` (10 trials of 120 s, the player at the hatch).
+
+| pair 8 (knight behind mancubus) | fights started | tics to the start | died: X, Y, nobody | tics to the death | survivor's hp | player's damage |
+|---|---|---|---|---|---|---|
+| A (the pair alone) | 10 / 10 | 53..989 (367) | 0, 10, 0 | 747..3224 (1922) | 176..424 (333) | 0..312 (74) |
+| D (three demons in cell 1) | 10 / 10 | 61..1313 (665) | 0, 10, 0 | 1797..2944 (2384) | 80..392 (276) | 0..128 (54) |
+
+- Both woke on the noise in all 20 trials (X at 10 tics, Y at 5). The knight died every time, in cell 3 against its
+  west wall (x 1001..1110, y 862..990); the mancubus never. Damage between them: the mancubus took 176..520 (A,
+  mean 267; D 208..520, 324), the knight 504..560.
+- A, shots (fired: on the other, on a wall, on the player): mancubus 534: 147, 362, 19; knight 99: 75, 24, 0. All
+  the player's damage was the mancubus's (736 in all).
+- D: **demons dead at the end 3 3 3 1 3 3 0 3 3 3 (25 of 30)**, at 173..4166 (mean 2400), against cell 1's east
+  wall by opening 1 (x 535..642, y 921..1020). Orders: D3 D1 D2 Y, D1 Y D2 D3, Y D2 D3 D1, Y D3, Y D1 D2 D3, Y D3
+  D1 D2, Y, Y D1 D3 D2, D2 D1 Y D3, D3 Y D2 D1 (7 demons before the knight, 18 after). Shots: mancubus 756: on the
+  knight 153, wall 459, player 15, **demons 123**; knight 112: 83, 25, 1, demons 3. The player's damage 0..128 (by
+  the mancubus 496, the knight 48, demons 0).
+- **The rule** (A stays if one of the pair dies in at least 6 of the 10 trials of D): 10 of 10. **Arrangement A**:
+  the mancubus in pen 2, the hell knight in pen 3 (`ARRANGEMENT = "A"` in `tools/map_sleepingdogs.py`; "B" would
+  swap them).
+
+### What is built (NOW's coordinates)
+
+- **The row**, both times, on the line y 816: the west hatch (-928, 784, -880, 848) from the leg into pen 1, the
+  openings (-640, 784, -608, 848) and (-368, 784, -336, 848), the lab's shape (floor 24, ceiling 56).
+- **The tenants** THEN (`skill` 1 up, ambush, angle 0): pen 2 (-488, 816) a mancubus, tid 2315; pen 3 (-216, 816)
+  a hell knight, tid 2316. Specimens (`AjarSleepingDogs.Specimen`): not counted, bones NOW from the first tic (8
+  stand-ins now), bones for good when killed THEN, not restocked (the kennels' Doom gate restocks demons only).
+- **Gates** of pens 2 and 3 THEN: causes 26 and 27 (sector tags 65 and 66), shut at the start; levers on the
+  passage's north wall east of each pane, the plates (-440..-376, 672) and (-168..-104, 672), through
+  `AjarPenLever` (DoomEdNum 20204, tids 2317 and 2318, args: the cause's tid, the tenant's): while the tenant lives
+  it says **"Occupied."** and does nothing, after it activates the cause (as pen 1's). NOW dead plates, no gates.
+- **The prizes** THEN, at y 904: pen 2 two cell packs and two medikits; pen 3 the BFG9000 and a cell pack. Pen 3
+  THEN is a secret (special 1024): the map has 2 secrets now.
+- **The panes** THEN where the passage's hatches into pens 2 and 3 were: (-520..-456) and (-248..-184), 672..688,
+  sill 24, top 120, both lines `GLASS` (blocksight, blockeverything, blockhitscan, blocksound...). NOW hatches.
+- **The one-way round**: the east leg (-80, 672, -16, 944) and turnstile (-80, 944, -16, 960), both times. THEN the
+  west turnstile's run-side line (x -912, line id 2392) and the east one's run-side line (y 944, id 2393) get
+  `ML_BLOCK_PLAYERS` from `AjarSleepingDogs.Turnstiles` while the player is on the side he may not come from (with
+  a margin of his radius + 1, and while he is beside, not in, the turnstile); pushing against a barred one says
+  **"The turnstile turns one way."** once a contact. Monsters as before (blockmonsters both lines).
+- **Notices** (`tools/dogs23.py`, THEN fresh, NOW aged): the hint "PENS 2 AND 3 / KEEP APART" on the leg's east
+  wall (-928, 864..1024); "IN" with an arrow on the leg's side of the west turnstile (-928, 1144..1200); "OUT" on
+  the run's side of the east one (-144..-96, 960); THEN "PEN 2" and "PEN 3" west of the panes (the hatches' name
+  plates there NOW). The kennels' card moved to (-360..-296, 672) to make room for lever 2.
+- **The bus**: the road (-224, -400, 640, -256) south of the yard, both times (the yard's south wall gone);
+  `ajarmap.bus` at (-192, -448), its face north, doors 1 (west) to 6 (east), livery B NOW, E THEN. Each door mouth
+  is a 16-deep recess whose back is a shut door: `AJBSD` (aged, `tools/gfx_bus.py`) and `AJESD` (fresh,
+  `tools/gfx_dayreturn.py`), 64 by 96, two leaves with windows, the livery's waist stripe. No frame, no far side.
+  MAP10's and MAP22's TEXTMAPs are byte for byte as before.
+- **The start**: (528, -360), facing 60, beside door 6: the first sight is the glass and the big one's bones
+  (NOW; THEN the big one alive), MODE 4's first two views and MODE 7's first.
+- `tools/mapcheck.py MAP23`: 199 sectors, 244 things, 76 monsters, 2 secret sectors, 0 problems (the blue armour
+  moved from (-848, 520) to (-848, 512): it stood in a wall, the one problem before). The generator's monster
+  budget holds (by skill 55, 80, 103, 103).
+
+### The checks (all on the worktree's code)
+
+Quick package for the tests: the worktree's `build/ajar.pk3` of the full build has the same `maps/MAP23.wad` and
+`zscript/map23.zs` as the quick one the tests first ran on.
+
+- The solver (`./build.sh`, MAP23's kept proof taken away first so that it ran again): `MAP23: solvable in 11 door
+  actions, 186668 states, 0 stuck`, as before.
+- `MAP=MAP23 MODE=1` (twice): `sleepingDogsDone=1 checks=63 failed=0` both. The kennels' walk wakes the demons from
+  the leg by the west turnstile's IN side (`GoT(-960, 1088)`, `Woken`, back down the leg) and never enters the
+  run.
+- `MODE=2`: `checks=50 failed=0` (8 stand-ins at the first tic: the 6 of before and the two tenants'). `MODE=3`
+  (measurements, nothing to pass): `checks=0 failed=0`, its press and knight trials as before. `MODE=4`:
+  `sleepingDogsViews=1` (the start's two views at the new start). `MODE=5` (the look board's tour): 70 views.
+  `MODE=40` (the automap): `mapTimesDone=1 checks=10 failed=0`.
+- **`MODE=6`, the row and the round** (`tools/smoke_MAP23_6.cfg` quits when it is through):
+  `sleepingDogsDone=1 checks=27 failed=0`. The checks: tenantsInTheirPens, tenantsAsleepDeafFacingEast,
+  tenantsNotCounted (kills 65), tenantsBonesNowFromTheFirstTic, pens23GatesShutAtTheStart,
+  tenantsSleepThroughShotsInThePassage (three demons put in pen 1, shot at through its hatch and the noise made at
+  each pane: both tenants still in their spawn states), pane2/3StopsSightBothWays, pane2/3StopsShots,
+  lever2/3SaysOccupied, aShotAtTheWestHatchWakesBoth, deadOnesBonesForGoodNow, deadOnesBonesStayWithTheDoorHung,
+  deadOnesLeverOpensItsGate, survivorsLeverStillOccupied, bothGatesOpen, west/eastTurnstileRefuses... (with and
+  without RED in hand), inAtTheWest, pen2sPrizeTaken, pen3sBFGAndTheSecret, outAtTheEast, backInThePassage.
+  "Asleep" is the spawn state, not "no target": Doom's `A_Look` sets an ambusher's target to the noise's maker
+  before it asks whether it sees him, so after the passage's shots both tenants target the player and sleep on.
+  **The fight** (logged, not checked; the player at the west hatch, no god mode): the shot's noise wakes both; 128
+  tics later the knight's fire meant for the player hits the mancubus, which turns on it; the knight died at
+  t+1643 (47 s) by the mancubus's fire, at (-261, 761) in pen 3; damage between them 272 (on the mancubus) and 552;
+  the player hurt 56 (by the knight); the mancubus left with 328; the three demons in pen 1 all alive at the end. Two more runs: before a fix of the test's
+  own wake check, the knight dead at t+1600, the player unhurt; on the full build's package, the fight from t+26,
+  the knight dead at t+3235 (92 s) by the mancubus's fire, the mancubus left with 40 of 600, the player unhurt, the
+  demons all alive. Three of three: the knight died, the mancubus lived.
+- KENNEL: `MODE=1` checks=30, `MODE=2` checks=44, `MODE=4` checks=13, `MODE=8` part E checks=13, all failed=0.
+  `MODE=8` parts A and D of pair 8: `kennelDone=1` (the tables above).
+- `tools/mapcheck.py MAP23`: 0 problems. MAP10's and MAP22's TEXTMAPs: identical before and after.
+- `MODE=7`, new: the version's 14 views (`tools/smoke_MAP23_7.cfg`, 30 shots; view n is shot 2n+1).
+
+### Differences from "as decided"
+
+- THEN the bus's door 4 has a blank plate: livery E's plate 4 is MAP22's blank one ("nothing runs on line 4"), so
+  THEN the doors read 1, 2, 3, blank, 5, 6; NOW 1 to 6. Kept so (MAP22's plates unchanged, and it is the same bus).
+- The panes' name plates THEN ("PEN 2", "PEN 3") stand west of the panes; no "GATE" notices on the levers (the
+  passage's north wall has no room: lever, pane, name, card). The kennels' card moved 64 east for lever 2.
+- The blue armour 8 south (mapcheck's one problem before).
+- The start faces 60 (north-east): the glass and the bones in the middle of the first view; the bus is behind
+  the player (door 6 beside him), seen on the first turn.
+
+### Not tested
+
+- The fight with a player who moves, and whether a player standing at the west hatch through the whole fight lives
+  on easy skills (the lab: the mancubus's fire on him 0..312 in A, 0..128 in D, the knight's 48 in all).
+- The mancubus killing demons penned in pen 1 in the map: it did not happen in five runs of MODE 6 (the lab's D:
+  25 of 30). The last run (after the worker's report, by the session: the watch goes on for 1400 tics after the
+  first death) had the knight dead at t+1515, the mancubus left with 472 and back on the player, and then no demon
+  dead and no damage to the player. In "Owed" as MAP23's one item: the way to "X" by the mancubus is not there
+  in the map until that is found out.
+- Played by hand: nothing.
+
+### Left out
+
+- Nothing of "as decided".
 
 ## Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base alone in every group)
 

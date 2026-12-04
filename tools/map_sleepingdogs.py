@@ -1,7 +1,9 @@
 """Act 3, level 3: "Sleeping Dogs" (MAP23). PLAN.md, "MAP23 "Sleeping Dogs": the
 first version, as decided" (with its part "Corrected by the solver") and "... the
 first playable version"; the lab: "The kennel lab"; the way out: "MAP23: the way out
-built, BLUE, the press" (as decided, and built 2026-11-28).
+built, BLUE, the press" (as decided, and built 2026-11-28); the third version: "MAP23
+"Sleeping Dogs": the third version, as decided" and "... (built 2026-12-04)": the row
+of pens 2 and 3 and their tenants, the panes, the one-way round, the bus.
 
 The institute's animal house twice: NOW (night, the ruin, Doom's tenants; the runs
 open to the hall, their gates and turnstiles gone) and THEN, forty years before
@@ -17,19 +19,36 @@ A monster alive THEN shows NOW as its bones while the clocked door hangs nowhere
 Each run THEN has a Doom gate that stocks it (AjarStockGate, map23.zs).
 
 Places (NOW's coordinates; x east, y north):
-  yard     (0, -256, 640, 512) the start: line 6's shelter, the clocked door
-           leaning in it, a shotgun. North: the house's front door (Doom's, USE;
-           THEN locked) into the hall, and frame 101 (the clocked door's alone).
+  yard     (0, -256, 640, 512) line 6's shelter, the clocked door leaning in
+           it, a shotgun. North: the house's front door (Doom's, USE; THEN
+           locked) into the hall, and frame 101 (the clocked door's alone).
            East: glass onto the big run (nothing passes, monsters do not see
            through), and the big run's gateway (open NOW, shut THEN). THEN
-           sealed; behind the shelter a secret (a megasphere).
+           sealed; behind the shelter a secret (a megasphere). South it goes on
+           into the road (-224, -400, 640, -256): the start (528, -360), beside
+           door 6 of the bus at the kerb (ajarmap.bus at (-192, -448), its face
+           looking north: NOW the old red 10, livery B, THEN the new one, livery
+           E). Scenery: its six doors shut (AJBSD, AJESD), no frame, no far side.
   hall     (0, 592, 768, 1216) NOW only: the hub.
   kennels  west of the hall: the run (-912, 960, -16, 1216), three pens along its
            south side (pen 1 the scales), the keeper's passage (-1040, 544, -16,
            672) south of the pens with a hatch into each and its leg up the west
            side to the turnstile; frame 102 in the passage's south wall; S1 in it
            (key 1, the super shotgun) and the second shutter (1000): BLUE's room
-           (BLUE, the plasma rifle, the blue armour).
+           (BLUE, the plasma rifle, the blue armour). The row (both times): on the
+           line y 816 the west hatch from the leg into pen 1 (-928, 784, -880,
+           848) and an opening in each wall between pens (-640.. and -368..,
+           784..848), all of the hatch's shape; the east leg (-80, 672, -16, 944)
+           from the passage up to the run, its turnstile (-80, 944, -16, 960).
+           THEN: pens 2 and 3 hold a tenant each (ARRANGEMENT), asleep, deaf,
+           facing east on the row's line; their gates real, shut, each on a lever
+           east of its pane (AjarPenLever: "Occupied." while the tenant lives);
+           the passage sees into them through panes (GLASS, sill 24 to 120); the
+           prizes in their north halves (pen 2 two cell packs, two medikits; pen
+           3, a secret, the BFG9000 and a cell pack); the round one way: the west
+           turnstile in from the leg only, the east one out to its leg only
+           (AjarSleepingDogs bars the line; "The turnstile turns one way.").
+           NOW the panes are hatches, the gates gone, the levers dead plates.
   stalls   east: the run (1152, 640, 1408, 1536), at its south end behind a
            funnel the stall (1240, 304, 1320, 496), the passage south of it (frame
            103) and its leg up the east side to the turnstile. NOW the ledge at
@@ -86,9 +105,14 @@ CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, VILE, CYBER = 65, 69
 
 # tags, tids, causes (map23.zs has the same)
 KEN_DOGS, STALL_DOGS, BIG_ONE, GUARDS = 2311, 2312, 2313, 2314      # the specimens' tids (not counted as kills)
+TENANT2, TENANT3 = 2315, 2316               # THEN: the tenants of pens 2 and 3 (specimens; the third version)
 KEN_RUN, STALL_RUN, BIG_RUN, CRUSH = 2321, 2322, 2323, 2324         # THEN: the sectors a Doom gate watches; the crush
 PEN1_GATE, STALL_GATE, ISO_GATE, CRUSH_GATE = 21, 22, 23, 24        # THEN: the gates' causes (tid), lever by lever
-GATE_TAG = {PEN1_GATE: 61, STALL_GATE: 62, ISO_GATE: 63, CRUSH_GATE: 64}
+PEN2_GATE, PEN3_GATE = 26, 27               # THEN: pens 2 and 3's gates (the third version), on AjarPenLever
+GATE_TAG = {PEN1_GATE: 61, STALL_GATE: 62, ISO_GATE: 63, CRUSH_GATE: 64, PEN2_GATE: 65, PEN3_GATE: 66}
+PEN2_LEVER, PEN3_LEVER = 2317, 2318         # THEN: their levers' AjarPenLever (tid): "Occupied." while the tenant lives
+PENLEVER_T = 20204                          # AjarPenLever (map23.zs)
+TURN_W, TURN_E = 2392, 2393                 # THEN: the one-way turnstiles' lines that AjarSleepingDogs bars for the player
 S1, S2 = 71, 72                             # NOW: pen 1's shutters (400: key 1; 1000: BLUE's room)
 PEN1 = 81                                   # NOW: pen 1's floor, the scales
 BRASS_TAG = 2330                            # NOW: the brass door's sector (its ambush when it first opens)
@@ -100,6 +124,9 @@ HOME23 = puzzle23.HOME23                    # NOW: the night room's brass frame 
 HATCH_FLOOR, HATCH_CEIL = 24, 56
 PRESS_FACE = "AJSHUT"                       # THEN: the press's face, where the crush's roof comes below its neighbours'
 LEDGE = 48
+# The tenants of pens 2 and 3 THEN (PLAN.md, "MAP23 "Sleeping Dogs": the third version, as decided": the rule that
+# picks them from the kennel lab's ninth pair). "A": a mancubus in pen 2, a hell knight in pen 3; "B" the other way.
+ARRANGEMENT = "A"
 
 
 def moreids(*tags):
@@ -128,6 +155,18 @@ def hatch(c, box):
     c.room(box, floor=HATCH_FLOOR, ceil=HATCH_CEIL, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=c.light)
 
 
+PANE_FLOOR, PANE_CEIL = 24, 120
+
+
+def pane(c, box):
+    """A pane that shows one way (the kennel lab's row): a hatch's 64 of wall, sill 24, up to 120, both faces
+    GLASS: the player sees through it, the tenant never sees him, nothing passes."""
+    c.room(box, floor=PANE_FLOOR, ceil=PANE_CEIL, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=c.light)
+    x1, y1, x2, y2 = box
+    for y in (y1, y2):
+        c.line((x1, y), (x2, y), **GLASS)
+
+
 def gate(c, box, cause, high, *, tags=(), start=1):
     """A pen's or a stall's gate THEN: a shutter on its lever (found open), held while anything stands under
     it; NOW gone (open floor). `tags`: more tags for the sector THEN (the run a Doom gate watches)."""
@@ -147,14 +186,16 @@ def shut_gate(c, box, high):
     c.room(box, floor=0, ceil=0, wall="AJSHUT", ftex=TRIMF, ctex=TRIMF, light=c.light)
 
 
-def turnstile(c, box, along_x):
+def turnstile(c, box, along_x, barred=None):
     """The turnstile THEN (the lab's): a gap 64 wide, 96 high, two block-monsters lines; the player passes
-    both ways with a door or without. NOW gone: a plain gap."""
+    both ways with a door or without. NOW gone: a plain gap. `barred` (the kennels' two, the third version):
+    (which line, 0 the west or south one, 1 the other; its id): THEN that line is the one AjarSleepingDogs bars
+    to the player while he is on its far side, so that he passes one way only."""
     c.room(box, floor=0, ceil=96, wall="SUPPORT3", ftex="FLAT23", ctex="FLAT23", light=c.light)
     if c.then:
         x1, y1, x2, y2 = box
-        for e in ((((x1, y1), (x1, y2)), ((x2, y1), (x2, y2))) if along_x else (((x1, y1), (x2, y1)), ((x1, y2), (x2, y2)))):
-            c.line(*e, blockmonsters=True)
+        for k, e in enumerate((((x1, y1), (x1, y2)), ((x2, y1), (x2, y2))) if along_x else (((x1, y1), (x2, y1)), ((x1, y2), (x2, y2)))):
+            c.line(*e, blockmonsters=True, **(dict(id=barred[1]) if barred and barred[0] == k else {}))
 
 
 def lever_then(a, b, cause):
@@ -190,6 +231,12 @@ def run(c, box, pad_box, tag, ceil):
 # 1. THE YARD (the start)
 # =================================================================================================================
 YARD = (0, -256, 640, 512)
+# the third version: the yard goes on south to the road, its south wall gone; the bus at the kerb on the road's south
+# side, its face looking north: NOW the old red 10 (livery B), THEN by day the new one (livery E, MAP22's). Scenery:
+# its six doors shut, numbered 1 to 6 (a shallow recess each, a shut door at its back: gfx_bus, gfx_dayreturn AJ?SD)
+ROAD = (-224, -400, 640, -256)
+BUS_AT = (-192, -448)
+BUS_LIVERY = {NOW: "B", THEN: "E"}
 SHELTER = (32, 128, 192, 320)
 GLASS_Y = (-176, 336)
 GATEWAY_Y = (384, 496)
@@ -198,6 +245,12 @@ GATEWAY_Y = (384, 496)
 def yard(c):
     fit(c, YARD, [(SHELTER, dict(ceil=112, ctex=KL, light=c.light - 16))], floor=0, ceil=256, wall=LB, ftex=FL,
         ctex="F_SKY1", light=c.light + 16)
+    c.room(ROAD, floor=0, ceil=256, wall=LB, ftex=FL, ctex="F_SKY1", light=c.light + 16)
+    livery = BUS_LIVERY[c.when]
+    for a, b in ajarmap.bus(c, *BUS_AT, face=-1, floor=0, first=1, livery=livery, light=c.light + 16, ftex=FL):
+        p = lambda q: (q[0], q[1] - 16)                                 # into the bus: a door shut in its place
+        c.sector([a, b, p(b), p(a)], floor=0, ceil=96, light=c.light, wall=TRIM, ftex=TRIMF, ctex=TRIMF)
+        c.line(p(a), p(b), mid=f"AJ{livery}SD", dontpegbottom=True)
     # the glass onto the big run: a strip 16 deep, sill 8, 128 of glass; nothing passes, nobody sees through
     c.room((640, GLASS_Y[0], 656, GLASS_Y[1]), floor=8, ceil=136, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=c.light)
     for x in (640, 656):
@@ -236,8 +289,8 @@ t.clock_frame((480, 512), (544, 512), (0, 1), 101, when=(NOW, THEN))
 t.line((480, 512), (544, 512), upper=LB, dontpegtop=True)
 t.locked(320, 480, LOCKED)
 t.clocked(112, 224, 0)                                                  # leaning in the shelter
-START = (320, 32)
-m.thing(*START, 1, angle=10)                                            # facing the glass: the bones beyond it
+START = (528, -360)                                                     # beside the bus's door 6 (the third version)
+m.thing(*START, 1, angle=60)                                            # facing the glass: the bones beyond it
 
 # =================================================================================================================
 # 2. THE HALL (NOW only)
@@ -260,6 +313,13 @@ PEN_Y = (688, 944)
 KPASS = (-1040, 544, -16, 672)
 KLEG = (-1040, 672, -928, 1216)
 KTURN = (-928, 1056, -912, 1120)
+# the third version (PLAN.md, "MAP23 "Sleeping Dogs": the third version, as decided"): the row on the line y 816,
+# the east leg and its turnstile; the keeper's round runs one way THEN (in at the west, out at the east)
+ROW_Y = 816
+WEST_HATCH = (-928, ROW_Y - 32, -880, ROW_Y + 32)                       # from the leg into pen 1 (48 deep)
+OPENINGS = [(-640, ROW_Y - 32, -608, ROW_Y + 32), (-368, ROW_Y - 32, -336, ROW_Y + 32)]
+KLEG_E = (-80, 672, -16, 944)
+KTURN_E = (-80, 944, -16, 960)
 S1_BOX, CLOSET = (-792, 528, -728, 544), (-808, 448, -712, 528)
 S2_BOX, SECRET2 = (-824, 456, -808, 520), (-920, 440, -824, 536)   # the second shutter; BLUE's room behind it
 BLUE_AT = (-884, 488)                                                   # BLUE leans there, facing the shutter
@@ -270,19 +330,24 @@ def kennels(c):
     run(c, KRUN, KPAD, KEN_RUN, 160)
     for i, (x1, x2) in enumerate(PENS):
         tags = dict(id=PEN1) if c.now and i == 0 else dict(raw=moreids(KEN_RUN)) if c.then else {}
+        if c.then and i == 2:
+            tags["special"] = 1024                                      # pen 3 THEN: the map's second secret
         c.room((x1, PEN_Y[0], x2, PEN_Y[1]), floor=0, ceil=128, wall=AR, ftex=FR, ctex=KA, **tags)
         mid = PMID[i]
         box = (mid - 64, PEN_Y[1], mid + 64, PEN_Y[1] + 16)
-        if i == 0:
-            gate(c, box, PEN1_GATE, 128, tags=(KEN_RUN,))
-        elif c.then:
-            shut_gate(c, box, 128)
+        gate(c, box, (PEN1_GATE, PEN2_GATE, PEN3_GATE)[i], 128, tags=(KEN_RUN,))
+        if c.then and i > 0:
+            pane(c, (mid - 32, 672, mid + 32, 688))                     # THEN pens 2 and 3: panes; NOW hatches
         else:
-            gate(c, box, PEN1_GATE, 128)
-        hatch(c, (mid - 32, 672, mid + 32, 688))
+            hatch(c, (mid - 32, 672, mid + 32, 688))
+    hatch(c, WEST_HATCH)                                                # the row: the west hatch, the openings
+    for box in OPENINGS:
+        hatch(c, box)
     c.room(KPASS, floor=0, ceil=128, wall=LA, ftex=FA, ctex=KA)
     c.room(KLEG, floor=0, ceil=128, wall=LA, ftex=FA, ctex=KA)
-    turnstile(c, KTURN, True)
+    c.room(KLEG_E, floor=0, ceil=128, wall=LA, ftex=FA, ctex=KA)
+    turnstile(c, KTURN, True, barred=(1, TURN_W))                       # in from the leg only: x -912 barred from the run
+    turnstile(c, KTURN_E, False, barred=(0, TURN_E))                    # out to the east leg only: y 944 barred from it
     if c.now:                                                           # S1 and its closet; the second shutter, the secret
         c.room(S1_BOX, floor=0, ceil=0, wall="AJSHUT", ftex=TRIMF, ctex=TRIMF, id=S1)
         for y in (528, 544):
@@ -299,6 +364,18 @@ t.frame((-400, 544), (-336, 544), (0, -1), 102)
 t.line((-400, 544), (-336, 544), upper=LA, dontpegtop=True)
 t.lever((PMID[0] + 112, 672), (PMID[0] + 48, 672), PEN1_GATE)           # pen 1's gate, east of its hatch (dead NOW)
 t.cause(PMID[0], 620, PEN1_GATE, 2, tag=GATE_TAG[PEN1_GATE], start=1)
+# pens 2 and 3's gates THEN, shut at the start; each lever east of its pane goes through an AjarPenLever: "Occupied."
+# while the pen's tenant lives, else it steps the gate's cause (dead plates NOW, as pen 1's)
+for k, (lever, cause, tenant) in enumerate(((PEN2_LEVER, PEN2_GATE, TENANT2), (PEN3_LEVER, PEN3_GATE, TENANT3))):
+    mid = PMID[k + 1]
+    t.lever((mid + 112, 672), (mid + 48, 672), lever)
+    t.then.thing(mid + 80, 620, PENLEVER_T, id=lever, args=(cause, tenant))
+    t.cause(mid, 600, cause, 2, tag=GATE_TAG[cause], start=0)
+# the tenants (specimens: their own tid, not counted as kills, bones NOW from the first tic, not restocked): asleep,
+# deaf, facing east, in their pens' middles on the row's line
+TENANTS = {"A": (MANCUBUS, KNIGHT), "B": (KNIGHT, MANCUBUS)}[ARRANGEMENT]
+for k, (kind, tid) in enumerate(zip(TENANTS, (TENANT2, TENANT3))):
+    t.then.thing(PMID[k + 1], ROW_Y, kind, angle=0, id=tid, ambush=True, skill=1)
 t.now.thing(PMID[0] - 72, 670, SCALES_T, angle=270, height=40, args=(PEN1, 400, S1, 96))   # the readout, west of the hatch
 t.now.thing(-760, 450, SCALES_T, angle=90, height=40, args=(PEN1, 1000, S2, 96))        # ... and in the closet: 1000
 t.then.thing(-112, 1088, GATE_T, angle=180, args=(KEN_RUN, DEMON, KEN_DOGS))
@@ -469,7 +546,7 @@ ajarmap.recess(m, t.then.P((NIGHT[0], NIGHT[1] + 96)), t.then.P((NIGHT[0], NIGHT
 # =================================================================================================================
 PART_OF = []            # (thing index, part) for every monster and pick-up: the budget by part
 TAKEN = []
-AVOID = [START, (512, 540), (320, 540), (112, 224), (-368, 512), (1184, 128), (-32, 1376), (528, -1408),
+AVOID = [START, (320, 32), (512, 540), (320, 540), (112, 224), (-368, 512), (1184, 128), (-32, 1376), (528, -1408),
          (896, -1488), BIG_AT, (1280, 272), (984, 1376), (920, -1104)]
 
 
@@ -544,7 +621,7 @@ put("hall", (32, 720, 736, 1184), CHAINGUNNER, 3, 270)
 # --- the kennels NOW: demons and spectres in the run, imps in the passage; S1's closet: key 1 and the super
 # shotgun; behind the second shutter BLUE's room (the plasma rifle, a cell pack, the blue armour that was the
 # yard's secret's; its megasphere went to that secret)
-items("kennels", (-760, 480, ajarmap.KEY_T["1"]), (-736, 500, 82), (-780, 500, 2049), (-848, 456, 2004), (-848, 520, 2019),
+items("kennels", (-760, 480, ajarmap.KEY_T["1"]), (-736, 500, 82), (-780, 500, 2049), (-848, 456, 2004), (-848, 512, 2019),
       (-900, 456, 17), (-600, 620, 2049), (-200, 620, 2049), (-860, 1180, 2048), (-100, 1180, 2012), (-984, 1000, 2049),
       (-40, 1000, 2046), (-500, 1180, 2008))
 put("kennels", (-880, 980, -48, 1200), DEMON, 5, 0)
@@ -608,9 +685,15 @@ ambush("big run", (672, -880, 896, -300), 62, REVENANT, 1, angle=270, after=3, a
 items("secrets", (-64, 224, 83), (-96, 200, 2049))                      # THEN behind the shelter (THEN's coordinates below)
 for i, _ in PART_OF[-2:]:
     m.things[i]["y"] += OFF[1]
+# the third version: the pens' prizes THEN, in their north halves, in sight from the passage through the panes (off the
+# tenant's line): pen 2 two cell packs and two medikits; pen 3 (a secret) the BFG9000 and a cell pack
+items("pens THEN", (PMID[1] - 96, 904, 17), (PMID[1] - 64, 904, 2012), (PMID[1] + 64, 904, 2012),
+      (PMID[1] + 96, 904, 17), (PMID[2] - 72, 904, 2006), (PMID[2] + 72, 904, 17))
+for i, _ in PART_OF[-6:]:
+    m.things[i]["y"] += OFF[1]
 
 SKILLS = m._skills()
-SPECIMENS = {KEN_DOGS, STALL_DOGS, BIG_ONE, GUARDS}
+SPECIMENS = {KEN_DOGS, STALL_DOGS, BIG_ONE, GUARDS, TENANT2, TENANT3}
 BUDGET = {}
 for part in dict.fromkeys(p for _, p in PART_OF):
     idx = [i for i, p in PART_OF if p == part]
