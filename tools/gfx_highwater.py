@@ -528,9 +528,8 @@ def p_clock(spec, w):
         r1 = 13 if k % 3 else 11
         for rr in range(r1, 16):
             w.at(int(cx + rr * math.sin(t)), int(cz + rr * math.cos(t)), (30, 28, 26))
-    for t, ln in ((math.pi * 2 * 50 / 60, 14), (math.pi * 2 * (10 + 50 / 60) / 12, 9)):   # ten to eleven
-        for k in range(ln):
-            w.at(int(cx + k * math.sin(t)), int(cz + k * math.cos(t)), (30, 28, 26))
+    import gfx_clock                                                    # stopped at a quarter to twelve (until
+    gfx_clock.hands_up(w, cx, cz, gfx_clock.STOPPED, 9, 14, (30, 28, 26))   # 2026-12-04 ten to eleven)
     w.disc(cx, cz, 1.5, (120, 30, 26))
 
 

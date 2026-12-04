@@ -172,6 +172,14 @@ if LOOK:                                                                     # t
     for a, b in (((512, 320), (512, 896)), ((512, 896), (512, 1024))):       # (its last stretch is railed: the turnstile)
         m.line(a, b, upper=FRONT, dontpegtop=True, lower=f"AJ5E{LOOK}")
 recess((352, 0), (416, 0), (0, -1), 0, 101, 201)                             # frame in the vestibule
+# the concourse's clock, on its far wall beside the yard gate, seen all the way up from the vestibule: stopped at a
+# quarter to twelve, as every clock of the town (gfx_station.station_clock, AJ5CK<look>, painted for this piece's
+# place along the wall; PLAN.md, "Every stopped clock at 11:45"). It comes along into MAP10's and MAP22's copies of
+# the concourse (ajarmap.excerpt); MAP22 THEN shows it new and going (AJ5CK<look>N)
+CLOCK = ((96, 1600), (160, 1600))
+if LOOK:
+    m.cut(*CLOCK)
+    m.line(*CLOCK, mid=f"AJ5CK{LOOK}", exact=True)
 
 ajarmap.fitted(m, (512, 256, 2048, 512), [
     ((512, 256, 2048, 320), LOW),                                            # the canopy

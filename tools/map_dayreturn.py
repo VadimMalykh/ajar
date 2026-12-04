@@ -733,6 +733,11 @@ peaceful(ft, fs)
 for p in m.lineprops.values():
     if map_hinges2.LOOK and p.get("mid") == f"AJ2X{map_hinges2.LOOK}":
         p["mid"] = f"AJ2X{map_hinges2.LOOK}N"
+    # the lobby's and the concourse's clocks (map_hinges2.CLOCK, map_hinges5.CLOCK), stopped at a quarter to twelve
+    # NOW: THEN they are new and go, at twenty to (PLAN.md, "Every stopped clock at 11:45")
+    for look, tex in ((map_hinges2.LOOK, "AJ2Z"), (map_hinges5.LOOK, "AJ5CK")):
+        if look and p.get("mid") == f"{tex}{look}":
+            p["mid"] = f"{tex}{look}N"
 m.things = [th for th in m.things if (th["x"], th["y"]) != (HX - 16 + t.then.dx, 272 + t.then.dy)]   # (MAP10's candle)
 ajarmap.doorway(St, 1, *MOUTHS[THEN, 1], (0, 1), 0, *hotel[0])
 ajarmap.doorway(St, 2, *MOUTHS[THEN, 5], (0, 1), 0, *station[0])
