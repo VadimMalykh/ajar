@@ -3,7 +3,8 @@ first version, as decided" (with its part "Corrected by the solver") and "... th
 first playable version"; the lab: "The kennel lab"; the way out: "MAP23: the way out
 built, BLUE, the press" (as decided, and built 2026-11-28); the third version: "MAP23
 "Sleeping Dogs": the third version, as decided" and "... (built 2026-12-04)": the row
-of pens 2 and 3 and their tenants, the panes, the one-way round, the bus.
+of pens 2 and 3 and their tenants, the panes, the one-way round (its bus at the
+stop was taken out again: PLAN.md, "MAP23: the bus taken out (2026-12-04)").
 
 The institute's animal house twice: NOW (night, the ruin, Doom's tenants; the runs
 open to the hall, their gates and turnstiles gone) and THEN, forty years before
@@ -19,16 +20,12 @@ A monster alive THEN shows NOW as its bones while the clocked door hangs nowhere
 Each run THEN has a Doom gate that stocks it (AjarStockGate, map23.zs).
 
 Places (NOW's coordinates; x east, y north):
-  yard     (0, -256, 640, 512) line 6's shelter, the clocked door leaning in
-           it, a shotgun. North: the house's front door (Doom's, USE; THEN
-           locked) into the hall, and frame 101 (the clocked door's alone).
+  yard     (0, -256, 640, 512) the start: line 6's shelter, the clocked door
+           leaning in it, a shotgun. North: the house's front door (Doom's, USE;
+           THEN locked) into the hall, and frame 101 (the clocked door's alone).
            East: glass onto the big run (nothing passes, monsters do not see
            through), and the big run's gateway (open NOW, shut THEN). THEN
-           sealed; behind the shelter a secret (a megasphere). South it goes on
-           into the road (-224, -400, 640, -256): the start (528, -360), beside
-           door 6 of the bus at the kerb (ajarmap.bus at (-192, -448), its face
-           looking north: NOW the old red 10, livery B, THEN the new one, livery
-           E). Scenery: its six doors shut (AJBSD, AJESD), no frame, no far side.
+           sealed; behind the shelter a secret (a megasphere).
   hall     (0, 592, 768, 1216) NOW only: the hub.
   kennels  west of the hall: the run (-912, 960, -16, 1216), three pens along its
            south side (pen 1 the scales), the keeper's passage (-1040, 544, -16,
@@ -231,12 +228,8 @@ def run(c, box, pad_box, tag, ceil):
 # 1. THE YARD (the start)
 # =================================================================================================================
 YARD = (0, -256, 640, 512)
-# the third version: the yard goes on south to the road, its south wall gone; the bus at the kerb on the road's south
-# side, its face looking north: NOW the old red 10 (livery B), THEN by day the new one (livery E, MAP22's). Scenery:
-# its six doors shut, numbered 1 to 6 (a shallow recess each, a shut door at its back: gfx_bus, gfx_dayreturn AJ?SD)
-ROAD = (-224, -400, 640, -256)
-BUS_AT = (-192, -448)
-BUS_LIVERY = {NOW: "B", THEN: "E"}
+# (the third version had a road south of the yard and a bus at its kerb, scenery; taken out the same day: Vadim,
+# "don't quite get why we need the bus here at all". The stop is the shelter and its plate, as before.)
 SHELTER = (32, 128, 192, 320)
 GLASS_Y = (-176, 336)
 GATEWAY_Y = (384, 496)
@@ -245,12 +238,6 @@ GATEWAY_Y = (384, 496)
 def yard(c):
     fit(c, YARD, [(SHELTER, dict(ceil=112, ctex=KL, light=c.light - 16))], floor=0, ceil=256, wall=LB, ftex=FL,
         ctex="F_SKY1", light=c.light + 16)
-    c.room(ROAD, floor=0, ceil=256, wall=LB, ftex=FL, ctex="F_SKY1", light=c.light + 16)
-    livery = BUS_LIVERY[c.when]
-    for a, b in ajarmap.bus(c, *BUS_AT, face=-1, floor=0, first=1, livery=livery, light=c.light + 16, ftex=FL):
-        p = lambda q: (q[0], q[1] - 16)                                 # into the bus: a door shut in its place
-        c.sector([a, b, p(b), p(a)], floor=0, ceil=96, light=c.light, wall=TRIM, ftex=TRIMF, ctex=TRIMF)
-        c.line(p(a), p(b), mid=f"AJ{livery}SD", dontpegbottom=True)
     # the glass onto the big run: a strip 16 deep, sill 8, 128 of glass; nothing passes, nobody sees through
     c.room((640, GLASS_Y[0], 656, GLASS_Y[1]), floor=8, ceil=136, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=c.light)
     for x in (640, 656):
@@ -289,8 +276,8 @@ t.clock_frame((480, 512), (544, 512), (0, 1), 101, when=(NOW, THEN))
 t.line((480, 512), (544, 512), upper=LB, dontpegtop=True)
 t.locked(320, 480, LOCKED)
 t.clocked(112, 224, 0)                                                  # leaning in the shelter
-START = (528, -360)                                                     # beside the bus's door 6 (the third version)
-m.thing(*START, 1, angle=60)                                            # facing the glass: the bones beyond it
+START = (320, 32)
+m.thing(*START, 1, angle=10)                                            # facing the glass: the bones beyond it
 
 # =================================================================================================================
 # 2. THE HALL (NOW only)
@@ -546,7 +533,7 @@ ajarmap.recess(m, t.then.P((NIGHT[0], NIGHT[1] + 96)), t.then.P((NIGHT[0], NIGHT
 # =================================================================================================================
 PART_OF = []            # (thing index, part) for every monster and pick-up: the budget by part
 TAKEN = []
-AVOID = [START, (320, 32), (512, 540), (320, 540), (112, 224), (-368, 512), (1184, 128), (-32, 1376), (528, -1408),
+AVOID = [START, (512, 540), (320, 540), (112, 224), (-368, 512), (1184, 128), (-32, 1376), (528, -1408),
          (896, -1488), BIG_AT, (1280, 272), (984, 1376), (920, -1104)]
 
 
