@@ -110,8 +110,6 @@ own; no board was promised.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
-- **B: AFTER's look.** AFTER still wears NOW's taken look. The board (the base, three skies, three looks; branch
-  `after25-look`, not merged; PLAN.md's section comes with it) is with Vadim; nothing is chosen (2026-12-04).
 - **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
   related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
   talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
@@ -119,7 +117,8 @@ own; no board was promised.
   session's (Claude on Fable), not decided and not read by Vadim: the brass frame AFTER opens onto a piece of
   Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
-  with Vadim first.
+  with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
+  ("Look: MAP25's AFTER, the board", at the end).
 
 ### MAP26 "Any Door Will Do"
 
@@ -35548,7 +35547,7 @@ mends). Joined as the coordinator (Claude on Fable) decided:
   (MODE=5, `-nomonsters`, TIMEOUT=800) "tour over: 275 views"; MAP=AFTER MODE=1 20, 2 29, 12 38; LEAK MODE=1 25; MAP21
   MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP26 MODE=1 74 and levelExited. mapcheck (3001
   sectors, 1354 things, 409 monsters), thingcheck and itemcheck of `map_opendoor`: 0 problems each.
-## Look: MAP25's AFTER, the board (2026-12-03; nothing chosen yet)
+## Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base alone in every group)
 
 AFTER, built in the second half, shows NOW's twin taken by Doom: the same rooms and walls, darker. This task gives it
 a look of its own, eighty years on and open to the weather, as choices on a board: nothing is chosen, and as built

@@ -120,7 +120,7 @@ extend class OpenDoorTest
 		552, -4100, 90, -10, 0,        // 31 the court
 		1200, -4060, 270, 0, 1,        // 32 D5 shut THEN: a Doom door AFTER
 		420, 2144, 0, 0, 10,           // 33 the brass frame AFTER, close (DN shut THEN)
-		-1450, -7390, 215, 0, 3        // 34 the hall's frame 161 with an old self in it (RED hung NOW in 101), BLUE out of sight
+		-1420, -7250, 235, 0, 3        // 34 the hall's frame 161 with an old self in it (RED hung NOW in 101): view 20's camera
 	};
 	int boardState;
 	Vector3 redWas; double redAngle;
