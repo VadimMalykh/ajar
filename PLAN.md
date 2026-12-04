@@ -37060,3 +37060,98 @@ each of its four doorways in the level as built (look 0 too), on the Institute's
 
 `MIX` is 4 in every group once it passes its checks: the game's build is the Institute's look with the level's own
 things. The board shows two picks a row, "0 as it was" and "4 its own things", so that Vadim can take a row back.
+
+### Look 4, as built (2026-12-04, a worker on Opus; `tools/gfx_look17_4.py`, branch look17-own)
+
+**The tower's clock**, in every look of MAP17/18 (0 too): `map_clockdept.TOWER_DIAL` and a line hook put
+`AJCLKD<n>` (`gfx_clockdept.tower_dial`; n the Institute's look, 3 for Post Box: AJCLKD3 as built) as the upper of
+the court's side of the tower's four doorways (`TOWER_MOUTHS`), where AJARCH was; the back sides, the lower and
+everything else stay. The texture is the tower's LB wall tiled as built
+(416 rows, the gap from the doorway's 96 to the court's 512), with a round dial at a quarter to twelve (r 25, the
+Institute's khaki rim, pale face, black hands) over the doorway at about 200 high, a khaki bracket plate behind it
+and rust runs under it. The tour shows it in MAP18's views 6 and 7. `look17.OVER` takes AJCLKD1 to 3 beside AJARCH, so
+that looks 1 to 3's over test still finds the tower's mouths.
+
+**The mechanism** (`look17.py`, `gfx_look17.py`): a look module with `KEEP = True` keeps Post Box. `Names.side`
+changes a WALLS code only if its place's spec has `wall`, a SIDES code only if the spec lists it (style, or (style,
+height)); everything else (S, D, N, Y, L, PICS, the map's own) keeps its texture. `Names.flat` changes a floor or a
+ceiling only if the spec has `floor` or `ceil`, a TOPS code only if listed (no DEFAULT). A HANG picture of a keeping
+look is drawn on the cut line's wall as built (`look17._as_built`: its code, its texture height, the piece's world
+shift u % 64, the rows the sector shows and the peg), so the wall round the picture is the Institute's to the pixel
+and only the picture's own pixels differ. Looks 1 to 3 build byte for byte as before (their MAP17 and MAP18 textmaps
+and their textures, by digest, old tools against new), but for the tower's dial.
+
+**What hangs where** (each piece 64 or 128 long on a plain wall, on the as-built wall texture; nothing moves):
+
+MAP17:
+- the hall's south wall behind the start, (192,0)-(320,0): GOODS INWARDS / ALL DELIVERIES TO BE BOOKED IN, a pale
+  board with red letters; (448,0)-(512,0): MIND THE BELT on a red-and-pale hazard board;
+- the press hall's south wall, (1088,0)-(1216,0): DANGER / KEEP CLEAR OF THE PRESS;
+- the kiln's south wall, (1152,-448)-(1280,-448): a FURNACE TEMP chart, a red curve on squared paper;
+- labelling's north wall, (1152,960)-(1280,960): the stencil bench, a pegboard of tin stencils (A B C 1 2 3) over a
+  deal bench with a red tin;
+- the wing's south wall, (1920,-448)-(2048,-448): the weighbridge's dial cabinet (khaki, a dial in KG, MAX 5000 KG);
+- beside the bay, (1728,-64)-(1728,0): BAY 105 stencilled in red over a hazard band;
+- the two closets, (2320,-64)-(2320,-192) and (2288,320)-(2288,192): a row of four khaki lockers (4 to 7).
+
+MAP18:
+- the yard's south wall, (1024,0)-(1152,0): NO ADMITTANCE / PASSES MUST BE SHOWN;
+- the entrance's south wall, (3584,256)-(3712,256): the time clock at 11:45 between two card racks;
+- the regulator room's north wall, (128,2048)-(256,2048): a chart recorder;
+- the delay hall's south wall, (1024,1280)-(1152,1280): CAUTION / TESTS IN PROGRESS;
+- the north corridor, (1152,2288)-(1280,2288): SAFETY FIRST / REPORT ACCIDENTS AT ONCE;
+- the drawing office's south wall, (1024,2688)-(1152,2688): OUTPUT, a bar chart against a NORM line;
+- the workshop's south wall, (2432,2688)-(2496,2688): goggles drawn over GOGGLES MUST BE WORN;
+- the canteen's south wall, (5824,320)-(5952,320): the SHIFT ROTA;
+- the boiler room's north wall, (7232,2592)-(7360,2592): BOILER HOUSE / AUTHORISED PERSONS ONLY.
+
+**Furniture** (only where MAP11's furniture code stands as built, only the codes listed):
+- MAP17 the wing: its racks (B6, 8 sides) khaki steel racking with cartons, their tops (BT, 2) cartons from above;
+- MAP18 the regulator room: its 48-high desk block (DS, 2 sides) a khaki steel cabinet with a stencilled R7, its
+  top (DT, 1) khaki; the archives (SK, 192 and 256 high): box files on shelves; the drawing office (B4, 48 high):
+  plan chests, tops (BT) khaki; the workshop (TK, 64): green enamel machines; the cellar (TK, 192): oil drums
+  stacked, OIL in red; the stores (SK, 192): shelving with cartons; the boiler room (TK, 224): riveted boilers with a
+  gauge and a NO 2 plate. MAP18 in all: B4 26, DS 2, SK 118, TK 48 sides; tops BT 6, DT 1.
+- Left as built: the kitchen's TK, the canteen's DS and TS, the entrance's PI and DS, the delay hall's and the orange
+  room's B4, B6, B9 (their spec lists nothing).
+
+**Bends**:
+- MAP17's store has no furniture code of MAP11's: every wall is lined with the map's own crates (AJDSTOR). Its
+  shelving with stencilled cartons is not built; nothing there may be redrawn under the rule.
+- The closets' lockers have no furniture code either: they are HANG pictures on the closets' east walls (64 by 128
+  on the as-built wall), not furniture from the side.
+- Labelling's bench has no code: it is drawn into the stencils picture under the pegboard.
+- The tours: views added at the end, MAP17 18 to 24 (MtoLook, 25 views), MAP18 30 to 38 (TamLook, 39 views); the
+  smoke cfgs take a screenshot pair more a view. Most of them tilt up (pitch -5 to -25) since the pictures hang at
+  eye height and over it.
+- The board: picks "0 As it was" and "4 Its own things", 4 by default (a new localStorage key, so old picks of 1 to 3
+  do not stand); looks 1 to 3 are off the page.
+
+**Known and left**:
+- MAP17's store shelving (above).
+- look17_compare's keeping rule allows a side to change only into a picture or a listed furniture code's look
+  texture; it says nothing of the pixels, which the shots and the preview sheets were looked at for.
+
+**Checks** (quick builds):
+- builds: look 0 (`AJAR_LOOK17=0 AJAR_LOOK18=0`), unset and `=4`, each with the solver skipped. Unset and =4: the
+  same 4922 entries with the same contents (`look17_compare.py same`: OK; only the zip's dates differ). Look 0
+  against the build of look 0 before this task: 4893 entries and 4894, differing only in maps/MAP18.wad (the four
+  uppers AJARCH became AJCLKD3, nothing else in its textmap), zscript/map17.zs and map18.zs (the tours' views), and
+  textures/AJCLKD3.png new. MAP17.wad is the same.
+- `look17_compare.py look` look 0 against look 4: OK. 28 new textures: 17 pictures (the two closets share one), 9
+  furniture sides, 2 top flats. MAP17: 680 sides, 2023 parts the plain level's texture at its place, 9 parts its
+  pictures, furniture sides B6 8, flats 138 sectors the plain level's but tops BT 2; lines 458 plain, 473 in the look
+  (8 cut, 15 pieces more); things 155, sectors 138, specials 17 the same. MAP18: 4528 sides, 13381 parts the plain
+  level's, 9 its pictures, furniture sides B4 26, DS 2, SK 118, TK 48 (194), flats 876 sectors the plain level's but
+  tops BT 6, DT 1; lines 2817 plain, 2835 in the look (9 cut, 18 pieces more); things 519, sectors 876, specials 101
+  the same. Walls, floors, ceilings, names, door faces, notes, plates, levers, MAP11's pictures: none other.
+- The classic package: the same 7 entries with the same contents in every build.
+- Looks 1, 2, 3: their MAP17 and MAP18 textmaps and their own textures the same, by digest, under the old tools and
+  the new (only AJCLKD<n> is new); each built once (quick) and `look17_compare.py look` against look 0: OK, all three.
+- mapcheck, thingcheck, itemcheck of MAP17 and MAP18 under look 4: the same as look 0's (MAP17: 2 SLOT notes,
+  138 sectors, 155 things; MAP18: 2 SLOT notes, 876 sectors, 519 things, thingcheck's 2 SAME SPOTs; items 0
+  problems), line for line but the look's own summary line.
+- Smokes on the look 4 build: MAP17 MODE=1 62 checks, 0 failed, levelExited=1; MODE=3 39 checks, 0 failed; MAP18
+  MODE=1 and MODE=2 12 checks each, 0 failed, levelExited=1; the tours MODE=6 (mtoLookDone, 25 views) and MODE=11
+  (tamLookDone, 39 views) to their end; no script errors.
+- The board, `tools/board17_shots.sh` for 0 and 4 into the scratchpad's board17b, the page by `tools/board17_page.sh`.
