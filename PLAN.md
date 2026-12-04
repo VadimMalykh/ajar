@@ -37725,7 +37725,7 @@ its docstring only.
   `blocksight`), and the middle texture AJPANE on both sides, laid as one picture over the three pieces the room's
   cells cut it into (`exact`), scaled to the opening when it is not 128 by 128 (MAP26's is). `grille=True` and
   `grille="shut"` stay in the code as they were; nobody calls "shut" any more, and no night room is to have a grille.
-- AJPANE (`tools/gfx.py`, 128 by 128): nearly clear (a cool tint, alpha 30 at the top to 18 at the foot), three thin
+- AJPANE (`tools/gfx.py`, 128 by 128): nearly clear (a cool tint, alpha 30 at the top to 19 at the foot), three thin
   diagonal glints (two parallel in the upper left, one through the middle at eye height, so that it is seen from the
   far side's recess where the pane is all the view), a hair of brass (one texel) at its edge; no frame, no mullion.
   AJGLAS was not used: a steel frame on all four sides, which at 128 wide tiles twice into a mullion.
