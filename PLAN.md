@@ -25,9 +25,12 @@ settles its design first (the C items have no plan yet beyond a line, and some w
 beside them: that reason is the first thing to solve, and if it cannot be solved the session says so to Vadim
 instead of dropping the item). The order is in "The order" at the end of this section.
 
-**How complete this list is.** It holds what the maps' own "left out" notes name. No map's outline was read
-again against what was built, so a thing left out with no note is not here. Asked of Vadim on 2026-11-30 and not
-answered yet: whether a worker checks each outline against its generator before the building goes on.
+**How complete this list is.** It holds what the maps' own "left out" notes name, and, since 2026-12-04, what
+the outline check found (Vadim, 2026-12-04, to the question of 2026-11-30 whether each outline is checked against
+its generator: "Yes, go check that"). Fourteen readers, one per map of 17 to 26 and 31 to 34, read each map's
+design in this file against its generator, scripts and tests: about 1245 things checked. What they found that no
+note names is in "Found by the outline check" below, not yet under the maps: Vadim keeps or drops each. How it
+was made and what it cannot see: "The outline check (2026-12-04)", at the end.
 
 MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
@@ -244,6 +247,87 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
   booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
   of that list is answered, replaced or held: see "The second list".
+
+### Found by the outline check (2026-12-04): for Vadim to keep or drop
+
+Not decided, so not under the maps above and not in "The order". An item kept moves under its map with a letter;
+an item dropped is deleted here with a word in the map's own section. "Seen in the code" means the session
+(Claude on Fable) looked at the lines itself; the rest stands on a reader's report alone. Evidence for each:
+"The outline check (2026-12-04)", at the end.
+
+**Built against the design: mends** (Claude would mend all five; small)
+- **MAP26: Circle of Death plays another map's music.** The design: "its own music in it". `tools/classic.py`
+  `MUSIC` gives MAP11 `D_ROMERO`, which is The Courtyard's (MAP18); Circle of Death's own is `D_STLKS2`. The
+  same table gives the joined maps lab's Nirvana (MAP21) `D_SHAWN` and The Catacombs (MAP22) `D_THE_DA`, where
+  Doom II has `D_COUNT2` and `D_DDTBL3`. Seen in the code; the track names are Doom II's table as Claude knows
+  it, to be checked against the wad's own lumps when mended. `map26.zs` checks for "D_ROMERO" and goes with it.
+- **MAP25: the hall's "two green armours" are two armour bonuses** (thing 2015, 1 point each, for 2018;
+  `map_opendoor.py`, "the hall's own"). Seen in the code.
+- **MAP25: the night room NOW is not "a dead end with nothing in it"**: its region still has two sergeants as
+  tenants (`TENANTS`, `P.NIGHT`), which BLUE hung NOW would open onto. Seen in the code; not run.
+- **MAP31: the cracked and taped pane is on all nine box windows**, the same crack in the same corner (it is
+  painted into the one glass texture `GL`); the look has "one pane cracked and taped". Seen in the code.
+- **MAP18: the stretch's two gates have no fence against monsters** (the design: every odd face and gate has
+  one, 48 in front, on both sides). No harm today: no monster is placed in the stretch. Seen in the code.
+
+**Designed, never cut in writing, not built**
+- **MAP19: a pass desk in each part of the grounds.** Built: four (the pass hall, the lobby, the link vestibule,
+  the garden); none in the pond court, the tower yard or the east yard. Seen in the code.
+- **MAP20: two iron fender posts or a chain where the float stops** in the coal dock (the stop is the script's;
+  nothing on the quay shows why the float halts 64 short of each wall). Seen in the code.
+- **MAP21: RED's cage on the gallery** (RED leans on a plain floor there). Seen in the code.
+- **MAP21: the board of honour with every photograph up, in the lobby THEN** (THEN that wall is the mosaic, so
+  the board is never seen whole; "The first door's loop made readable" names it in passing as not taken).
+- **MAP26: barrels put where a shot through a door reaches them** (the first version, as decided). No barrel is
+  placed in Ajar's own rooms. Seen in the code.
+- **MAP33: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline:
+  "bodies, wrecks, scorched walls"; built: the bodies at the posts).
+- **MAP34: where the level's way out leads.** `next = "MAP34"` "for now": the exit begins the level again. To be
+  settled with the secret way in from MAP27 (under MAP34 above). Seen in the code.
+- **MAP24: a window THEN that shows the site** (a fixed doorway with a clock over it). Only an idea of the
+  outline's, with no place; "as decided" left it out without a word. Claude would drop it.
+
+**Built otherwise than written, small**
+- MAP21: key 1 lies behind the porter's desk; the design hangs it on the porter's key board, and the lobby has
+  no key board. The street doors THEN have no evening light in their glass.
+- MAP22: the shelter's brass door reads "LINE 6", not "LINE 6, THE INSTITUTE"; the timetable has lines 1, 2, 4,
+  5, 7 and 8, not 3 and 6 (the design: "the lines by number"). Both seen in the code.
+- MAP19: frame 121 has 2304 of floor ahead; "as decided" says 3200.
+- MAP25: region G has one office (the court design: two to four rooms to a stretch); the notice reads FIRE
+  DOOR / KEEP SHUT, the design's is FIRE DOORS MUST BE KEPT SHUT.
+- MAP32: room 5's way in has health and no ammunition (the design: a little of both at each next room).
+
+**To be settled by a view, a run or a word** (a reader could not decide)
+- MAP17: whether frame 104 is seen before it is reached (it stands in the same wall as the wing's window).
+- MAP24: whether the brass pier of 146 BEFORE is seen on the first visit to yard A.
+- MAP34: whether the lamps of rooms 2 and 3 are lit in the past (their ceilings there use the flat of the dead
+  lamps).
+- MAP26: whether The Citadel has skull-locked doors on the way to its courtyard (no test walks it on foot); the
+  concept's "every far side has tenants" (BLUE's and the Pair's have none).
+- MAP20: the dock's water ambush, designed to come "over the north wall", is placed in the cut; the outline's
+  two fight ideas (a hall that fills while it is fought in, a sluice opened on the player by an ambush) are in
+  no later list and not built.
+- MAP18: the court's clock tower has no clock face (to the look board's session, task `look17-18`).
+- MAP19: signing registers 8 and 9 (the two secrets) brings no company; "spare frames in every part" (the
+  gatehouse, the east yard and the pond court have none beyond their registers').
+- MAP32: room 2's two TEAL frames are plain brass (the look inlays frames that take one door; these take
+  either leaf of the Pair).
+- MAP25: the outline's lift ("as decided" says only "on foot everywhere").
+- MAP21: "a clock going THEN and stopped NOW" was left for the look board and no board took it up: the task
+  `clocks-1145` gives THEN and NOW different hands.
+
+**This file to be brought up to date, nothing to build**
+- MAP31: the blue and red tint of halls 2 and 3 and hall 3's darker light, the winding plates beside the boxes,
+  the backpack and more rockets at hall 3, the green armour in the foyer: built after Vadim's play in November,
+  written in commits and comments only.
+- MAP32: room 4's stock by each lever is two boxes of rockets and one cell pack (this file says two cell packs
+  and one box; its supply figure fits the map).
+- MAP33: the gallery has three windows in all; the first version's table says three onto the coal yard and one
+  onto the boiler house, a later section two and one.
+- Comments in the generators that lag: `map_sleepingdogs.py` (the crush's hatch, long since glass),
+  `map_lefthanging.py` (frame 101 "east wall", the looks).
+
+Nothing found: MAP23 (about 105 things, all there). MAP17 and MAP34: nothing missing, nothing different.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -36348,3 +36432,48 @@ sky over itself as far up as the sky goes.
   stalls' ledge (20012, 2013, 2046 at y 272, floor 48), the same three as on main.
 - Against main's package (dfe7211): only `maps/MAP23.wad` and `zscript/map23.zs` differ, and the four shut door
   textures (`AJBSD`, `AJCSD`, `AJESD`, `AJFSD`) are gone; every other file is the same byte for byte.
+
+## The outline check (2026-12-04)
+
+**Why.** "Owed" was made on 2026-11-30 from the maps' own "left out" notes; a thing left out with no note was on
+no list. Vadim, 2026-12-04, asked what the open question of that day meant, and then: "Yes, go check that".
+
+**How.** Fourteen readers (workers on Opus, reading only, in the main checkout at 9c51ea1), one per map: 17 to
+26 and 31 to 34. Each listed its map's sections of this file, read them in date order (a later section replaces
+an earlier one; a thing cut or changed in writing is not missing; a thing in a "left out" list or in "Owed" is
+known), made a list of concrete things (places, doors, frames, keys, secrets, fights, texts, rules, the way out,
+supplies, the look) and looked for each in the generator, its helpers, the map's ZScript and its tests. Then the
+session (Claude on Fable) looked itself at the lines behind the findings marked "seen in the code" in "Owed".
+Nothing was built, run or shot.
+
+**What it cannot see.** Whether a thing that is in the code works or reads in play; anything the design never
+wrote down; a reader's own slip (each finding not marked "seen in the code" is one reader's word). Maps 1 to 16
+were not read.
+
+**Counts** (things checked; as designed): MAP17 46; 45 and 1 unsure. MAP18 66; 64. MAP19 70; 67. MAP20 about
+150; 149. MAP21 72; 67. MAP22 about 80; 79. MAP23 about 105; all. MAP24 104; 103. MAP25 about 75; 71. MAP26
+about 100; 98. MAP31 62; 61. MAP32 about 95; 92. MAP33 about 120; 119. MAP34 about 100; all.
+
+**Where each finding stands in the code or in this file** (the findings themselves: "Owed", "Found by the
+outline check")
+- MAP17: frame 104 `map_dispatch.py` 366 (x 1600, y 736..800), the wing's windows 413 and 416; the design at
+  "each sealed frame is seen before it is reached".
+- MAP18: the gates `map_clockdept.py` 846-847, the `fence(` calls 540-826; the tower `BOOTH` 746-751, the one
+  clock 716.
+- MAP19: `pass_desk(` four times in `map_paper.py` (661, 761, 874, 1172); the gallery `GA` 764-769; the
+  company's causes 1632-1648.
+- MAP20: the dock `map_highwater.py` 837-873, `DOCK_STOP` 847; the dock's ambush `wambush("cut", ...)` 1254.
+- MAP21: the gallery `map_longrun.py` 542, RED 609; the lobby's pictures 688-693, key 1 699; the long wall
+  `gfx_institute.long_wall`; the street doors `gfx_institute.py` 958-974.
+- MAP22: `gfx_dayreturn.brass_door_on` (the plate and the timetable).
+- MAP24: no `doorway(` in `map_lefthanging.py`; the pier 265-272.
+- MAP25: `map_opendoor.py` "the hall's own" (2015 twice), `P.G` 131, `TENANTS` `P.NIGHT`; `gfx_opendoor.py` 55.
+- MAP26: `tools/classic.py` `MUSIC`; `map26.zs` `theCirclesOwnMusicIsCircleOfDeaths`; no barrel in
+  `map_anydoor.py`, `puzzle26.py`, `map26.zs`.
+- MAP31: `gfx_cinema.py` 812-819 (the crack in `GL`), `map_secret1.py` 287; `HALL_TINT`, `HALL_DIM` 56-63;
+  the plates 276-297; hall 3's supplies 503-506, 541-543; the foyer's armour 425.
+- MAP32: `map_secret2.py` 740 (`stock(..., 2046, 2046, 17, 2012)`), room 5's way in 855-856, frames A and B
+  204-205.
+- MAP33: the gallery's glass `map_station.py` 1134-1135 (three panes on y 3712, unchanged since the first
+  version's commit adf7232); no wreck or scorch in the generator, the detail pass or `third.zs`.
+- MAP34: `src/mapinfo.txt`, `next = "MAP34"`; the past's ceilings `map_pdox.py` 169-173.
