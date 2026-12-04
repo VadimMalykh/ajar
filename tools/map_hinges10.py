@@ -661,6 +661,13 @@ ajarmap.ambush(m, 2, IMP, (-540, 320), (540, 320), angle=270)             # and 
 # BLUE, taken under the dome: the library you go back through
 ajarmap.ambush(m, 10 + BLUE, REVENANT, (1730, 1100), (1980, 1100), angle=90)
 
+# --- the stop's post by the shelter, its clock stopped at a quarter to twelve (PLAN.md, "Every stopped clock at
+# 11:45"): where MAP22 THEN has its stand (look22.SPOTS) with the clock going, forty years older (AjarTownStand,
+# args[0] 4: frame D, gfx_square.py). A picture, after every other thing: not solid, no tid, nothing stops at it
+STAND_T, STAND_AT = 20222, (208, -232)
+if LOOK:
+    m.thing(*STAND_AT, STAND_T, angle=0, args=(4,))
+
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 # "main" is the two stops, the hotel, the station, the observatory's
 # library, the pit under the stage door (the lines that always run) and the kiosk; "museum"

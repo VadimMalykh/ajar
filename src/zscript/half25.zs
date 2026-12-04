@@ -782,6 +782,8 @@ extend class OpenDoorTest
 			Check("rmLoadStillOne", RemainsCount(rb, impB) == 1 && rb && lg.remainsAfter == 1, RemainsSay(rb) .. String.Format("; updates %d", lg.remainsUpdates));
 			updatesAtLoad = lg.remainsUpdates;
 			Check("wdLoadAfterWordsKept", lg.afterSaid && Said() != AjarLedger.AFTER_WORDS, Said());
+			// the clocks THEN struck a quarter to at the first start, kept over the save and the load (2026-12-04)
+			Check("sdLoadClocksStruck", lg.struck && lg.struckSides == CLOCKS_THEN && ClocksStruck() && lg.dips == 2 && !lg.dipAt, ClockState() .. "; " .. DipState());
 		}
 		if (loaded20 && tic == loaded20 + 10)
 		{

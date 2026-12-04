@@ -493,7 +493,9 @@ def chart(w, h, n, seed):
 
 
 def clock(w, h, n, seed):
-    """A regulator: a dial over a long case with a pendulum behind glass."""
+    """A regulator: a dial over a long case with a pendulum behind glass. Every one stopped at a quarter to twelve
+    (gfx_clock.STOPPED; until 2026-12-04 the minute hand by the seed), its pendulum hanging plumb."""
+    import gfx_clock
     c = LOOKS[n]
     wood = c["case"] if n != "2" else PINE
     p = Img(w, h, wood)
@@ -502,14 +504,10 @@ def clock(w, h, n, seed):
     p.disc(cx, 13, 9, (236, 232, 214))
     for a in range(0, 360, 30):
         p.set(int(cx + 8 * math.cos(math.radians(a))), int(13 + 8 * math.sin(math.radians(a))), INK)
-    hand = (seed * 7) % 12
-    for i in range(7):
-        p.set(int(cx + i * math.cos(hand * 0.52)), int(13 + i * math.sin(hand * 0.52)), INK)
-    for i in range(5):
-        p.set(cx, 13 - i, INK)
+    gfx_clock.hands(p, cx, 13, gfx_clock.STOPPED, 5, 7, INK)
     p.rect(cx - 6, 28, cx + 7, h - 3, (30, 30, 34))
     p.rect(cx, 28, cx + 1, h - 12, BRASS)
-    p.disc(cx + (seed % 3) - 1, h - 10, 3, BRASS)
+    p.disc(cx, h - 10, 3, BRASS)
     p.frame(cx - 6, 28, cx + 7, h - 3, shade(wood, 0.5), 1)
     return p
 

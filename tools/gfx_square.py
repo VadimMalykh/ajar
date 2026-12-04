@@ -26,6 +26,7 @@ Not aligned:
 Flats (and walls, for the sides of things):
   AJQAS asphalt   AJQPV paving slabs   AJQOC the depot's concrete, oiled
   AJQRF the roof of a bus   AJQSC under a canopy   AJQBE a bench of slats
+Sprite: AJJSD0 the stop's post by the shelter, its clock stopped at a quarter to twelve (gfx_look22_1.s_stand_now)
 """
 import random
 
@@ -346,3 +347,9 @@ def make(out):
             bench.set(x, y + 3, (40, 36, 34))
     bench.noise(6, 366)
     both("AJQBE", bench)
+
+    # the stop's post with its clock by the shelter, as MAP22's stand (look 1) forty years on, stopped at a quarter to
+    # twelve: frame D of AjarTownStand's sprite (town.zs; tools/map_hinges10.py places it, args[0] 4)
+    import gfx_look22_1
+    im, grab = gfx_look22_1.s_stand_now()
+    out["sprites/AJJSD0.png"] = im.png(grab=grab)

@@ -196,7 +196,7 @@ def p_hoist(w, spec, time):
 
 
 # === the notice ====================================================================================================
-def notice_card(time, second=False):
+def notice_card(time, second=False, lines=None):
     """gfx_lefthanging's card (the level's own notice, MAP21's manner), RGBA, 64 x 60: its rows 96.. of the wall
     over the frame; a small A in a ring in its corner. NOW yellowed, the ink faded, foxed, its corner curled.
     `second`: the rig's second card (THEN in bay C, the second version), 64 x 130, its own lines, a small C."""
@@ -211,7 +211,7 @@ def notice_card(time, second=False):
     im.frame(x1, y1, x2, y2, red, 1)
     im.rect(x1 + 2, y1 + 2, x2 - 2, y1 + 4, blue)
     y = y1 + 9
-    for s, c in (LH.LINES2 if second else LH.LINES):
+    for s, c in (lines or (LH.LINES2 if second else LH.LINES)):
         if s == "-":
             im.rect(14, y + 1, 50, y + 2, red)
             y += 7
@@ -249,8 +249,8 @@ def notice_card(time, second=False):
 
 def p_notice(w, spec, time):
     z = spec.get("z", 96)
-    if spec.get("card") == 2:
-        w.paste(notice_card(time, True), 0 + (w.w - 64) // 2, z + 130)
+    if spec.get("card") == 2:                                    # (clock: the first history's card, 2026-12-04)
+        w.paste(notice_card(time, True, LH.LINES2_FIRST if spec.get("clock") else None), 0 + (w.w - 64) // 2, z + 130)
         return
     w.paste(notice_card(time), 0 + (w.w - 64) // 2, z + 64)
 

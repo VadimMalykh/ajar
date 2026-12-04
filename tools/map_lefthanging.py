@@ -1,17 +1,36 @@
 """Act 3, level 4: "Left Hanging" (MAP24). PLAN.md, "MAP24 "Left Hanging": the
-first version, as decided" and "... the first playable version"; the labs: "The
+first version, as decided" and "... the first playable version", and since
+2026-12-04 "MAP24: the first door is found NOW and left BEFORE"; the labs: "The
 three times lab", "The old door lab".
 
 The endurance wing three times (tools/ajarthen.py, Times(before=True, old=True);
-src/zscript/then.zs): NOW (the ruin, look 3), THEN (the 1960s, look 2, the doors
-on test), THEN = NOW + (0, 8192), and BEFORE (ten years before THEN, the wing's
-site under the sky, look 1), BEFORE = NOW + (0, 16384). A colour door hung at an
-earlier time is an old door in the same frame at every later time.
+src/zscript/then.zs): NOW (the ruin), THEN (the 1960s, the doors on test), THEN
+= NOW + (0, 8192), and BEFORE (ten years before THEN, the wing's site under the
+sky), BEFORE = NOW + (0, 16384). Their dressing is tools/look24.py's (MIX: BEFORE
+look 2, THEN and NOW look 4; AJAR_LOOK24=0 the plain level). A colour door hung at
+an earlier time is an old door in the same frame at every later time.
+
+In short, as built 2026-12-04: GREEN hangs NOW in 101 at the start (room A's
+north wall, in line with the start); room A's mouth is always open; the brass
+door (no lock) stands behind a plug that is the wall until a colour door hangs
+BEFORE in 141; BEFORE, room A's plot is railed off, its gate (keys 1 and 2, both
+sides) where the mouth will be; frames 121 and 141 refuse the ten-year door.
 
 Four doors: the clocked door (NOW and THEN; leans in the lobby NOW), the ten-year
-door (THEN and BEFORE; hangs on test in 122 / 142 at the start), GREEN (hangs
-BEFORE in the first frame 141 at the start: old GREEN THEN in 121, ten years, and
-NOW in 101, fifty, from the first tic) and BLUE (leans in the night room NOW).
+door (THEN and BEFORE; hangs on test in 122 / 142 at the start), GREEN (hangs NOW
+in frame 101, room A's doorway, at the start: PLAN.md, "MAP24: the first door is
+found NOW and left BEFORE", 2026-12-04; until then it hung BEFORE in 141 from the
+start) and BLUE (leans in the night room NOW).
+
+Two histories (2026-12-04): the cause 11 follows frame 141 (a colour door hung
+there BEFORE) and stands for the history, 0 the first (from the start: the
+institute studied time, room A is an ordinary room, no brass door) and 1 the
+second (the door found: the test room, the brass door, the dressing of doors).
+The dressing of one history only: sides with UDMF user fields user_h1<part> and
+user_h2<part> (top, mid, bot: the texture that part shows in the first and in the
+second history), sectors with user_h1floor, user_h2floor, user_h1ceil,
+user_h2ceil, decor things with args[2] (1 the second only, 2 the first only);
+map24.zs (AjarLeftHanging.ShowHistory) sets them.
 GREEN's far side: NOW the sump, THEN the store, BEFORE the old building's cellar.
 BLUE's: NOW the night room's west half, THEN the sealed store at its place, BEFORE
 a sealed trial pit in yard A.
@@ -26,13 +45,16 @@ either end ends the level; BLUE taken down again BEFORE, it shuts again.
 
 Places (NOW's coordinates; x east, y north):
   lobby    (0, 0, 640, 512) the start; frame 105 (B) in its west wall (no BEFORE);
-           the clocked door leaning; in its north wall the test room's mouth
-           (256..384), open only while a colour door hangs BEFORE in 141 (a cause
-           that follows that frame, AjarThenFrameCause; it waits for anything
-           standing in the mouth)
-  test room (128, 528, 512, 912) THEN and NOW: frame 101 / 121 (A) in its east
-           wall, THEN under the notice ON TEST. DO NOT REMOVE.; NOW the brass
-           door (keys 1 and 2) in its north wall, and behind it a passage
+           the clocked door leaning; in its north wall room A's mouth (256..384),
+           open at all times (since 2026-12-04)
+  room A   (128, 528, 512, 912) THEN and NOW, the test room in the second
+           history: frame 101 / 121 (A) in its north wall (GREEN in 101 at the
+           start), THEN under the notice ON TEST. DO NOT REMOVE. (the second
+           history); NOW the brass door in its north wall behind a plug (432..496,
+           912..928) that is the wall while the cause 11 is 0 and open while it is
+           1 (it waits for anything standing in it), the door without a lock, and
+           behind it a passage. BEFORE the plot of room A, railed off, its gate at
+           the mouth's place (keys 1 and 2, both ways)
   night room (368, 992, 688, 1248) NOW: way_home with the grille (x 528, the gap
            by the south wall); BLUE's far side 202 in its west wall, a grate
            before it (an outfall); BLUE leaning; the brass frame 106 in its east
@@ -64,7 +86,7 @@ Places (NOW's coordinates; x east, y north):
            the stair's top across the shaft, and the way back a drop. THEN the valve's lever on the gallery's east wall; NOW
            the rocket launcher (a secret)
   the site BEFORE: yard A (-192, -384, 1024, 1216) with frame 141 standing free
-           in its pier (GREEN in it) and pier 142; yard B (1600, -704, 2624,
+           in its pier, inside the railed plot (empty at the start), and pier 142; yard B (1600, -704, 2624,
            1216) with piers 143 and 144 (the strongroom's ground) and the hoist
            (its platform where the landing will be, its lever on a pier where the
            hoist bay's east wall will stand). Between them the old building
@@ -110,19 +132,22 @@ ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE = 3004, 9, 3001, 3002, 58
 CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, VILE, PAIN = 65, 69, 3003, 66, 3006, 3005, 67, 64, 71
 
 # tags, tids, causes (map24.zs has the same)
-MOUTH_TAG, HOIST_TAG = 2401, 2402           # the test room's mouth (THEN and NOW); the hoist's landing (all times)
+PLUG_TAG, HOIST_TAG = 2401, 2402            # the plug before the brass door (NOW; until 2026-12-04 the test room's
+                                            # mouth, THEN and NOW); the hoist's landing (all times)
 CISTERN, SUMP = 2410, 2411                  # NOW's basins
 OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before 101, 105, 102, 104
 OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
 OUT_N = 2417                                # NOW's outfall in the night room, before BLUE's far side 202
-MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the mouth follows 141; the hoist BEFORE; the valve THEN
+MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the history follows 141 (the plug); the hoist BEFORE;
+                                            # the valve THEN
 # the second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided"): the alcove entered (a cause
 # NOW the level's script sets, for the cacodemon's ambush); the belt THEN; the heap NOW (follows 123, gated by the
 # belt, colour GREEN); the string line BEFORE
 ALCOVE, BELT_RUN, HEAP, LINE = 14, 15, 16, 17
 HEAP_TAG, LINE_TAG = 2403, 2404             # the heap's sectors NOW (in the cistern and in the sump); the partitions
 BELT_T = ajarmap.BELT_TAG + 24              # the belt THEN (and 123's recess and the grate before it)
-BRASS_LINE = 2490                           # the brass door's mouth in the test room (the tests)
+BRASS_LINE = 2490                           # the brass door's mouth behind the plug (the tests)
+GATE_LINE = 2491                            # BEFORE: the plot's gate (its line: map24.zs, the tests)
 A_FRAME = 141
 HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
 
@@ -160,18 +185,19 @@ def pier(a, b, out):
     PIERS.append((x1, y1, x2, y2))
 
 
-def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=None):
+def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=None, only_at=None):
     """Frame n at `times` (n NOW, n + 20 THEN, n + 40 BEFORE), each its own floor (`floors` {time: z}) and
     recess tag (`tags`); the wall over its mouth the room's. BEFORE it stands in a pier, its mouth turned to
     face the yard (drawn before the yard round it, the use line would face into the recess)."""
-    floors, tags = floors or {}, tags or {}
+    floors, tags, only_at = floors or {}, tags or {}, only_at or {}
     for c in t.copies:
         if c.when not in times:
             continue
         others = [w for w in times if w != c.when]
         target = n + THEN_ID * (THEN if THEN in others else others[0])
         first = len(m.polys)
-        c.frame(a, b, out, n, floors.get(c.when, 0), target=target, **({"tag": tags[c.when]} if c.when in tags else {}))
+        c.frame(a, b, out, n, floors.get(c.when, 0), target=target, **({"tag": tags[c.when]} if c.when in tags else {}),
+                **({"only": only_at[c.when]} if c.when in only_at else {}))
         if c.before:
             pier(a, b, out)
             a2, b2 = c.P(a), c.P(b)
@@ -201,6 +227,9 @@ TEST = (128, 528, 512, 912)
 FIRST = (288, 352)                          # the first frame 101 / 121 in the test room's north wall, in line with
                                             # the mouth and the start: the first sight of the level
 BRASS = (432, 496)                          # NOW: the brass door in the same wall, east of it
+PLUG = (BRASS[0], 912, BRASS[1], 928)       # NOW: the plug before it, in the wall's 16 (the door 16 further north)
+PLOT = TEST                                 # BEFORE: room A's plot, railed off
+GATE = MOUTH_BOX                            # BEFORE: its gate, where the mouth will be
 GRATE_B = (16, 224, 48, 288)                # NOW: the outfall before 105
 GRATE_A = (288, 864, 352, 912)              # NOW: ... before 101
 LAMP_A = (256, 800, 384, 912)               # NOW: a working lamp over the first frame (a lit strip of ceiling)
@@ -211,8 +240,7 @@ def lobby(c):
         return
     grate = [(GRATE_B, dict(ftex=GRATE, id=OUT_B))] if c.now else []
     fit(c, LOBBY, grate, floor=0, ceil=H, wall=LB, ftex=FL, ctex=KL)
-    c.room(MOUTH_BOX, floor=0, ceil=128, wall=LB, ftex=FL, ctex=FL, id=MOUTH_TAG, light=c.light + (40 if c.now else 0),
-           raw=heights(ceils=(0, 128), hold=True))                  # (drawn open: GREEN hangs in 141 at the start)
+    c.room(MOUTH_BOX, floor=0, ceil=128, wall=LB, ftex=FL, ctex=FL, light=c.light + (40 if c.now else 0))  # always open
     for y in (512, 528):
         c.line((MOUTH_BOX[0], y), (MOUTH_BOX[2], y), upper=LB, dontpegtop=True)
     lamp = [(LAMP_A, dict(ctex="TLITE6_4", light=208))] if c.now else []
@@ -222,17 +250,25 @@ def lobby(c):
 
 t.both(lobby)
 frame((0, 288), (0, 224), (-1, 0), 105, LB, times=LATER, tags={NOW: OUT_B})
-frame((FIRST[0], 912), (FIRST[1], 912), (0, 1), 101, LA, tags={NOW: OUT_A})
-# THEN: the notice over the first frame (tools/gfx_lefthanging.py)
+# frame A: 121 and 141 refuse the ten-year door (2026-12-04: hung in 121 it joined room A THEN to the plot BEFORE)
+frame((FIRST[0], 912), (FIRST[1], 912), (0, 1), 101, LA, tags={NOW: OUT_A},
+      only_at={THEN: ajarthen.NO_TENYEAR, BEFORE: ajarthen.NO_TENYEAR})
+# THEN: the notice over the first frame (tools/gfx_lefthanging.py), the second history's; the first's the bare wall
 assert (t.then.look, I1._shift((FIRST[0], 912), (FIRST[1], 912), (0, 1))) == (G.LOOK, G.SHIFT)
-t.then.line((FIRST[0], 912), (FIRST[1], 912), upper=G.NOTICE, exact=True, **OVER)
-t.frame_cause(320, 400, MOUTH, A_FRAME, tag=MOUTH_TAG)
+t.then.line((FIRST[0], 912), (FIRST[1], 912), upper=G.NOTICE, exact=True, **OVER,
+            sideuser=dict(user_h1top=G.NOTICE_FIRST, user_h2top=G.NOTICE))
+t.frame_cause(320, 400, MOUTH, A_FRAME, tag=PLUG_TAG)
 t.clocked(96, 128, 0)                                                   # leaning in the lobby NOW
 START = (320, 96)
 m.thing(*START, 1, angle=90)                                            # facing the test room: the old door in it, lit
-# NOW: the brass door (keys 1 and 2) in the test room's north wall, and the night room behind it
-ajarmap.roomdoor(m, (BRASS[0], 912), (BRASS[1], 912), (0, 1), 0, keys="12", line_id=BRASS_LINE)
-m.sector(rect(BRASS[0], 928, BRASS[1], 992), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+# NOW: the brass door in room A's north wall (no lock since 2026-12-04), and the night room behind it. Before it, in
+# the wall's 16, the plug: shut (its ceiling at the floor) the room's wall is whole there, the room's own wall
+# texture over it; open while a colour door hangs BEFORE in 141 (the cause 11); it waits for anything standing in it
+t.now.room(PLUG, floor=0, ceil=112, wall=LA, ftex=FA, ctex=KA, id=PLUG_TAG, light=150,
+           raw=heights(ceils=(0, 112), hold=True))                  # (drawn open: then.zs sets it at the first tic)
+t.now.line((PLUG[0], 912), (PLUG[2], 912), upper=LA, dontpegtop=True)
+ajarmap.roomdoor(m, (BRASS[0], 928), (BRASS[1], 928), (0, 1), 0, line_id=BRASS_LINE)
+m.sector(rect(BRASS[0], 944, BRASS[1], 992), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
 # The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW is way_home
 # with the grille, the passage coming into its west half (x 432..496 of 368..528). In the west half BLUE's far side
 # 202 (a grate before it: an outfall) and BLUE leaning; across the middle the grille, its gap by the south wall; in
@@ -262,6 +298,7 @@ for c in (t.then, t.before):                                           # BLUE's 
     t.used(c.far_line(BLUE), f"far side {BLUE}")
     ajarmap.recess(m, c.P(FAR_N[0]), c.P(FAR_N[1]), (-1, 0), PIT_Z if c.before else 0, c.far_line(BLUE),
                    other.far_line(BLUE), far_colour=BLUE)
+PLAIN_TRIM = ("AJTRIM", "AJTRIMF")                                     # the first history's trim of 146 (BEFORE)
 for c in (t.then, t.before):                                           # frames 126 and 146, BLUE's alone, no way out
     first = len(m.polys)
     c.frame(*HOME_AB, (1, 0), HOME_N, 0, trim=BRASS_BLUE, home=c.far_line(BLUE), only=5)
@@ -270,6 +307,15 @@ for c in (t.then, t.before):                                           # frames 
         a2, b2 = c.P(HOME_AB[0]), c.P(HOME_AB[1])
         recess = next(i for i in range(first, len(m.polys)) if a2 in m.polys[i] and b2 in m.polys[i])
         m.line(a2, b2, back=recess)
+        # its trim, the second history's (brass inlaid BLUE); the first's the plain trim (the frame and its rule the
+        # same): the recess's and the stub's walls (and the upper over the mouth) and flats (map24.zs, ShowHistory)
+        for i in range(first, len(m.polys)):
+            m.sectors[i]["raw"] = dict(m.sectors[i]["raw"], user_h1floor=PLAIN_TRIM[1], user_h2floor=BRASS_BLUE[1],
+                                       user_h1ceil=PLAIN_TRIM[1], user_h2ceil=BRASS_BLUE[1])
+            poly = m.polys[i]
+            for p_, q_ in zip(poly, poly[1:] + poly[:1]):
+                m.line(p_, q_, sideuser=dict(user_h1mid=PLAIN_TRIM[0], user_h2mid=BRASS_BLUE[0],
+                                             user_h1top=PLAIN_TRIM[0], user_h2top=BRASS_BLUE[0]))
     else:
         c.line(*HOME_AB, upper=LA, **OVER)
 PIERS.append(PIT)                                                       # (built in 5., with the dig)
@@ -354,7 +400,7 @@ t.ten_year(832, 480, 90, frame=122 + 0, when=THEN)
 NOTICE2_AT = ((880, 576), (944, 576))
 assert (t.then.look, I1._shift(*NOTICE2_AT, (0, 1))) == (G.LOOK, G.SHIFT2)
 t.then.cut(*NOTICE2_AT)                     # (the plain level's own cut: a look cuts the same piece for its card)
-t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True)
+t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True, sideuser=dict(user_h1mid=G.NOTICE2_FIRST, user_h2mid=G.NOTICE2))
 W.basin(m, CISTERN, 256 * 224 + 256 * 128, 0, floor=WET_LOW, at=(1792, 640))
 t.cause(1792, 600, VALVE, 2, basin=CISTERN, depth=96)                  # THEN: the valve (its lever on the gallery)
 for tag, box in ((OUT_A, GRATE_A), (OUT_B, GRATE_B), (OUT_C, GRATE_C), (OUT_D, GRATE_D)):
@@ -546,9 +592,29 @@ def tiles(area, holes):
 
 b = t.before
 b.room(CELLAR, floor=-64, ceil=64, wall=LA, ftex=FA, ctex=KA, light=144)
+# room A's plot (2026-12-04; PLAN.md, "MAP24: the first door is found NOW and left BEFORE"): railed off with the dig's
+# railings along the lines where the room's walls will stand, pier A (its mouth on the north rail) inside; its gate
+# where the room's mouth will be, a rail gate in line with the south rail, locked with keys 1 and 2 (a locked special,
+# usable from both sides: Line_SetBlocking clears its blocking; map24.zs shows it open once it no longer blocks), its
+# posts to the south. Pier 142, the brass pier 146 and the trial pit stand outside it
+PIER_A = next(p_ for p_ in PIERS if p_[1] == PLOT[3] and p_[0] < FIRST[0] < p_[2])
+b.room(PLOT, **YARD)
+b.room(GATE, **YARD)
+b.line((GATE[0], GATE[3]), (GATE[2], GATE[3]), special=55, args=(GATE_LINE, 0, 1), locknumber=ajarmap.LOCK["12"],
+       playeruse=True, playeruseback=True, id=GATE_LINE, mid=G.GATE_SHUT, midboth=True, blocking=True,
+       dontpegbottom=True)
+for _x in (GATE[0], GATE[2]):                                           # its posts
+    b.line((_x, GATE[1]), (_x, GATE[3]), mid=G.GATE_POST, midboth=True, dontpegbottom=True)
+RAILS = [((PLOT[0], PLOT[1]), (PLOT[0], PLOT[3])), ((PLOT[2], PLOT[1]), (PLOT[2], PLOT[3])),        # west, east
+         ((PLOT[0], PLOT[1]), (GATE[0], PLOT[1])), ((GATE[2], PLOT[1]), (PLOT[2], PLOT[1])),         # south, by the gate
+         ((PLOT[0], PLOT[3]), (PIER_A[0], PLOT[3])), ((PIER_A[2], PLOT[3]), (PLOT[2], PLOT[3]))]     # north, by pier A
+for e in RAILS:
+    b.cut(*e)
+    b.line(*e, **RAIL)
+
 b.room(DIG, floor=-160, ceil=H, wall="TANROCK2", ftex="RROCK09", ctex="F_SKY1", light=220)
 for area in (YARD_A, YARD_B):
-    holes = PIERS + [box for box, _ in YARD_BITS]
+    holes = PIERS + [box for box, _ in YARD_BITS] + [PLOT, GATE]
     for r in tiles(area, [p for p in holes if p[0] < area[2] and p[2] > area[0] and p[1] < area[3] and p[3] > area[1]]):
         b.room(r, **YARD)
 for box, props in YARD_BITS:
@@ -573,8 +639,7 @@ for e in (((_x1, _y1), (_x2, _y1)), ((_x2, _y1), (_x2, _y2)), ((_x1, _y1), (_x1,
 for x in (DIG[0], DIG[2]):                                              # the railings along the dig, both yards
     b.cut((x, DIG[1]), (x, DIG[3]))
     b.line((x, DIG[1]), (x, DIG[3]), **RAIL)
-door_at = t.before.P((320, 950))
-ajarmap.door(m, GREEN, *door_at, frame=A_FRAME)                         # GREEN, hung BEFORE in 141 from the start
+ajarmap.door(m, GREEN, 320, 950, frame=101)        # GREEN, hung NOW in 101 (room A's doorway) from the start (2026-12-04)
 
 # =================================================================================================================
 # THE TIMES' IDS (frames n, n + 20, n + 40; GREEN's far side 203, 223, 243)
