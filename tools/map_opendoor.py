@@ -1317,6 +1317,14 @@ class Level:
                 out.append((j, kind, x, y, angle, after, skill, stands_in(AMBUSHES[name][0], where)))
         return out
 
+    def night_empty(self):
+        """The night room NOW is a dead end with nothing in it (2026-12-03): nothing lies in NIGHT_BOX but what the room
+        itself is made of (NIGHT_OWN, way_home's). Called once every thing is laid (build())."""
+        x0, y0, x1, y1 = NIGHT_BOX
+        odd = [(i, th["type"], th["x"], th["y"]) for i, th in enumerate(self.m.things)
+               if x0 <= th["x"] <= x1 and y0 <= th["y"] <= y1 and th["type"] not in NIGHT_OWN]
+        assert not odd, f"MAP25: things NOW in the night room, which has nothing in it (index, type, x, y): {odd}"
+
     def budget(self):
         import budget
         m = self.m
@@ -1410,8 +1418,11 @@ TENANTS = {
     P.ST: ([ST_BOX], [(IMP, 4), (HK, 2)], None),
     P.NS: ([NS_BOXES[0]], [(IMP, 4), (CACO, 2), (ARACH, 1)], None),
     P.H: (_O(P.H) + [_S(P.H)], [(CG, 4), (IMP, 6), (HK, 2), (BARON, 1), (REV, 2)], None),
-    P.NIGHT: ([(192, 2016, 512, 2272)], [(SGT, 2)], None),
 }
+# (the night room NOW has no tenants: since 2026-12-03 it is reached only through BLUE itself, a dead end with no frame
+# and nothing in it; Level.night_empty() asserts that nothing NOW but what the room is made of lies in NIGHT_BOX)
+NIGHT_BOX = (NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 256)
+NIGHT_OWN = {35, ajarthen.LEAK_REGION_T}    # way_home's four candelabra; the region's own mark (t.region, AjarLeakRegion)
 # Doom's keys bring more (AjarAmbush cause 67: args[4] the key's editor number; tid ADOPTED: a tenant of where it comes).
 # key -> (the region it lies in, its waves in the order they are laid: (kind, count, after: the seconds it holds back
 # once the key is taken (args[2]), where (WHERE: a part of the key's region's first room; a FILE: (FILE, the region,
@@ -1540,6 +1551,7 @@ def build(classic=False):
         line = look25_after.dress(lv)
         if line:
             lv.budgeted.append(line)
+    lv.night_empty()                                  # (every thing laid: the night room NOW has nothing in it)
     return lv
 
 
