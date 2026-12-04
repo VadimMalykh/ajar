@@ -68,7 +68,8 @@ CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a f
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
 NECK = (320, 1664, 384, 1728)       # the neck between Entryway's green corridor (its line 302) and the passage
-NECK_TAG = 2504                     # NOW a leaf, open while the machine runs (ledger25.zs AjarLedger.NECK_TAG)
+NECK_TAG = 2504                     # NOW a leaf, shut for good since 2026-12-03 (ledger25.zs AjarLedger.NECK_TAG)
+NECK_DOOR = (1696, 1712)            # AFTER the red skull's Doom door's leaf across the neck (Level.neck_door)
 DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
 # the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
 # hall), the fire door between two is 16 deep, the corridor's width
@@ -844,14 +845,16 @@ class Level:
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
         # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN; NOW it is a leaf,
-        # its ceiling on its floor, so that the passage is one pocket with the machine hall and the night room (PLAN.md,
-        # "MAP25: BLUE and the way out behind the machine"), and src/zscript/ledger25.zs raises it while the machine
-        # runs (PLAN.md, "MAP25: the neck to Entryway is open while the machine runs (2026-12-02)"; puzzle25.NECK)
-        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=(THEN, AFTER))
+        # its ceiling on its floor, shut for good (PLAN.md, "MAP25: the machine is the way AFTER, in one step": the
+        # passage, the machine hall and the night room NOW are sealed, never reached); AFTER the red skull's Doom door
+        # across it on Ajar's side of the seam (NECK_DOOR: its key face north, to the passage; from Entryway's side
+        # it opens without a key; once open it stays open)
+        self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
         self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE, step=128, lamps=False, only=NOW,
                   now=dict(id=NECK_TAG))
         t.now.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), dontpegtop=True)      # (shut: the passage's wall goes on)
         assert NECK[2] - NECK[0] >= 64
+        self.neck_door()
         self.area((288, 1728, 416, 1856), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
         self.yellow_door((288, 1856), (416, 1856))
         self.area((288, 1872, 416, 2000), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False)
@@ -1035,6 +1038,25 @@ class Level:
                blockprojectiles=True, blocksight=True, blocksound=True)
         t.line(a, b, dontpegbottom=True, dontpegtop=True)            # the sill's face and the head's: as the wall runs
 
+    def neck_door(self):
+        """AFTER the red skull's Doom door across the neck (NECK_DOOR, its leaf 16 deep): the key face north (lock 129,
+        Door_LockedRaise with no delay: once open it stays open), the face south, to Entryway, Door_Open (no key);
+        the neck either side of it the spine's (map_opendoor_after.dress: no twin NOW, Doom's by FALLBACK)."""
+        t = self.t
+        x0, y0, x1, y1 = NECK
+        ly0, ly1 = NECK_DOOR
+        self.area((x0, y0, x1, ly0), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=AFTER)
+        self.area((x0, ly1, x1, y1), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=AFTER)
+        A = t.after
+        leaf = A.sector([(x0, ly0), (x0, ly1), (x1, ly1), (x1, ly0)], wall="DOOR3", ftex="FLAT20", ctex="FLAT20",
+                        floor=LEDGE, ceil=LEDGE, light=144)
+        A.line((x0, ly1), (x1, ly1), special=13, args=(0, 24, 0, 129), playeruse=True, repeatspecial=True, exact=True,
+               back=leaf)                                       # the red skull's lock; it stays open
+        A.line((x0, ly0), (x1, ly0), special=11, args=(0, 24), playeruse=True, repeatspecial=True, exact=True,
+               back=leaf)                                       # from Entryway's side: no key, it stays open
+        for x in (x0, x1):
+            A.line((x, ly0), (x, ly1), mid="DOORRED", dontpegbottom=True)
+
     def yellow_door(self, a, b):
         """NOW a Doom door across the passage, Entryway's yellow card's (131), in the source (always Doom's); THEN
         an open doorway."""
@@ -1070,6 +1092,7 @@ class Level:
                                             **heights(ceils=(LEDGE + 160, LEDGE), hold=True)))
         self.tagged(P.NIGHT, lambda: ajarmap.way_home(m, x, y, BLUE, only=True, floor=LEDGE, frame=P.BRASS,
                                                          cover=cover))
+        self.no_brass_now()
         for s in m.sectors[-40:]:
             if s.get("raw", {}).get("user_leak") == P.NIGHT and "user_look" not in s["raw"]:
                 s["raw"].update(user_look=self.looks[P.NIGHT], user_dlight=144)
@@ -1090,6 +1113,27 @@ class Level:
         ajarmap.way_home(m, X, Y, BLUE, only=True, floor=LEDGE, frame=BRASS_AFTER, far=far,
                          cover=dict(id=dn, raw=heights(ceils=(LEDGE + 160, LEDGE), hold=True)))
         self.night_after = (X, Y)
+
+    def no_brass_now(self):
+        """NOW the brass frame (P.BRASS) is no way out (2026-12-03, PLAN.md "MAP25: the machine is the way AFTER, in one
+        step": the night room NOW is sealed): way_home's recess stays (AFTER's twin for map_opendoor_after.dress, the
+        cover's region), its line a plain shut frame (no portal, no id, blocking everything), its mouth no USE, no
+        AjarFrame thing. BLUE's far side NOW (far_id(BLUE)) stays: the door's own, wherever it hangs NOW."""
+        m = self.m
+        frames = [k for k, pr in m.lineprops.items() if pr.get("id") == P.BRASS and pr.get("special") == 156
+                  and all(AFTER_X < v[0] < 2976 for v in k)]
+        mouths = [k for k, pr in m.lineprops.items() if pr.get("special") == 130 and tuple(pr.get("args", ()))[:1] == (P.BRASS,)
+                  and all(AFTER_X < v[0] < 2976 for v in k)]
+        things = [i for i, th in enumerate(m.things) if th["type"] == ajarmap.FRAME_T and th.get("id") == P.BRASS]
+        assert len(frames) == len(mouths) == len(things) == 1, (frames, mouths, things)
+        pr = m.lineprops[frames[0]]
+        for key in ("id", "special", "args"):
+            pr.pop(key, None)
+        pr.update(blocking=True, blockeverything=True)
+        pr = m.lineprops[mouths[0]]
+        for key in ("special", "args", "playeruse", "repeatspecial"):
+            pr.pop(key, None)
+        del m.things[things[0]]
 
     def notice_looks(self):
         """A region taken: its notices are Doom's wall too (they are walls of its sectors: the look names them)."""

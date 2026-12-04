@@ -41,7 +41,7 @@ def far_id(colour):
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0, height=None, stub=None):
+           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -66,6 +66,8 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     `height`: the recess and stub that high, not DOOR_H (MAP26's 128 wide doors: a cyberdemon is 110 high).
     `stub`: the stub that deep, not STUB (MAP26: a thing is let through a portal line only while the far end of its
     box, past the line, is in a sector: a mancubus (radius 48) and an arachnotron (64) need more than 48).
+    `fit`: the picture on the portal line (the shut door's face, the empty frame) scaled to the mouth, where that is
+    not 64 by 96 (MAP26: 128 by 128; unscaled, its 64 by 96 picture stood twice side by side over a gap 32 high).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -89,7 +91,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
               (b1[0] + out[0] * st, b1[1] + out[1] * st)],
              floor=floor, ceil=floor + h, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
-    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid)
+    width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
+    scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
+    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid, **scale)
     if arch == "frame" or not (arch or far_colour):
         m.line(m1, m2, special=130, args=(line_id,), playeruse=True, repeatspecial=True)
         m.thing((b1[0] + b2[0]) / 2 - out[0] * 8, (b1[1] + b2[1]) / 2 - out[1] * 8,
@@ -192,16 +196,26 @@ def door(m, colour, x, y, *, angle=0, frame=0, unseen=False, old=0):
     m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour), colour, frame, OLD_DOOR if old else 2 if unseen else 0))
 
 
-def pair(m, colour, *leaves, unseen=None):
+RUSTED_LEAF = 5      # door thing args[3]: a Pair's leaf hung from the start and rusted to its frame (pair(rusted=))
+
+
+def pair(m, colour, *leaves, unseen=None, rusted=None):
     """A Pair: two leaves of one colour (TEAL or ORANGE) that open onto each
     other and have no far side. Each of `leaves` is (x, y, angle) for one
     that leans there, or (x, y, angle, frame) for one that starts hung.
     `unseen` (0 or 1): that leaf, which must lean, is drawn only in mirrors
-    until it is first taken, as door(unseen=True) (the lab MIR, room 4)."""
+    until it is first taken, as door(unseen=True) (the lab MIR, room 4).
+    `rusted` (0 or 1): that leaf, which must start hung, is rusted to its
+    frame (MAP26's night room, 2026-12-03): nobody takes it down or swaps it
+    out ("Rusted to its frame.", as an old door), and it opens onto its twin
+    wherever that hangs, as any leaf (AjarDoor.rusted, ajar.zs). In a PUZZLE
+    graph that frame is the loose leaf's far side."""
     assert len(leaves) == 2 and colour in (TEAL, ORANGE)
     assert unseen is None or (unseen in (0, 1) and len(leaves[unseen]) == 3), "only a leaning leaf can be unseen"
+    assert rusted is None or (rusted in (0, 1) and len(leaves[rusted]) == 4), "only a hung leaf can be rusted"
     for i, (x, y, angle, *frame) in enumerate(leaves):
-        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, 2 if i == unseen else 0, colour))
+        flag = 2 if i == unseen else RUSTED_LEAF if i == rusted else 0
+        m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, flag, colour))
 
 
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):
@@ -352,7 +366,7 @@ SQUEEZE = 500       # line id of every squeeze (AjarHandler.Squeeze): see squeez
 
 
 def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, mouth=HOME_MOUTH, rose=False,
-              barred=False, far=None, grate=None, cover=None, width=64, height=None, stub=None):
+              barred=False, far=None, grate=None, cover=None, width=64, height=None, stub=None, fit=False):
     """A way out the player has to build (MAP05 on). The same night room as
     way_out(), 320 by 256 with its south-west corner at x, y on floor 0, but
     its two ends are not joined yet: the far side of the door `colour` is in
@@ -375,7 +389,9 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     squeeze). Coming through the door from wherever it hangs then brings
     you to the west half and no further with anything in hand: the frame's
     half needs a way in of its own. In a PUZZLE graph the halves are two
-    regions and `home_door` names the door.
+    regions and `home_door` names the door. `grille="shut"` (MAP26, the
+    fourth version): the same grille with no gap at all: the west half is a
+    look through it and no more, for anybody.
 
     With `only` (MAP08 since 2026-11-16, instead of the grille) the brass
     frame takes no door but `colour` (and its brass is inlaid with that
@@ -427,7 +443,10 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
         cell = {(x + 256, y + 96), (x + 256, y + 160), (x + 320, y + 160), (x + 320, y + 96)}
         k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
         m.sectors[k].update(cover)
-    if grille:
+    if grille == "shut":
+        for a, b in ((y, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
+            m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
+    elif grille:
         m.cut((x + 160, y + 16), (x + 160, y + 64))
         for a, b in ((y, y + 16), (y + 64, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
             m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
@@ -436,7 +455,7 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     # the far side keeps the surround of its colour, so that whoever gets here
     # by another way (a Stray door) can tell which door belongs in the frame
     lo, hi = y + 128 - width // 2, y + 128 + width // 2
-    size = dict(height=height, stub=stub)
+    size = dict(height=height, stub=stub, fit=fit)
     recess(m, (x, lo), (x, hi), (-1, 0), floor, far, frame, far_colour=colour, **tinted,
            **(dict(tag=grate[0]) if grate else {}), **size)
     # ... and a frame that takes that door only says so: its brass is inlaid

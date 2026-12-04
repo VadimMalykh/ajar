@@ -136,7 +136,9 @@ class AjarDoor : Actor
 	AjarDoor oldOf;    // an old door (args[1] OLD, then.zs, a door left hanging): the colour door hung at an earlier time
 	int oldColour;     // ... its colour
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
+	bool oldShut;      // ... an old self AFTER (40 hung NOW, 80 THEN, 90 BEFORE): shut, drawn on its frame's line (then.zs OldHang)
 	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (found.zs sets it too)
+	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26)
 
 	Default
 	{
@@ -216,6 +218,7 @@ class AjarDoor : Actor
 	const SHADOW = 3;      // args[3] of the clocked door's other leaf
 	const OLD_FROM_START = 4;      // args[3] of a colour door the map hangs as an old door, forty years (ajarmap.door(old=40)): made OLD at load
 	const OLD = 12;        // args[1] of an old door: a colour door left hanging at an earlier time (then.zs)
+	const RUSTED_LEAF = 5; // args[3] of a Pair's leaf the map hangs rusted to its frame: nobody takes it down (rusted, made at load)
 
 	int Colour() { return IsOld() ? oldColour : clamp(args[1], 1, 11); }
 	bool IsOld() { return args[1] == OLD; }
@@ -239,7 +242,7 @@ class AjarDoor : Actor
 	// A Pair leaf that hangs while its twin does not: a shut door, flat in its frame.
 	bool Shut() { return IsPair() && frame && !args[0]; }
 	// Nobody can take it out of its frame: nailed, a fixed doorway, a Stray door once open, or an old door (rusted).
-	bool Stuck() { return nailer || (IsStray() && frame) || IsOld(); }
+	bool Stuck() { return nailer || (IsStray() && frame) || IsOld() || rusted; }
 	string BackTex() { return String.Format("AJDR%d", Colour()); }
 	string Label() { return names[Colour()]; }
 
@@ -249,10 +252,11 @@ class AjarDoor : Actor
 		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
 		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
 		// BLUE in the brass frame, stays to be seen: ComeHome)
-		if ((nailer == self && !IsOld()) || Shut()) { Hide(); return; }
+		if ((nailer == self && !IsOld()) || Shut() || oldShut) { Hide(); return; }
 		if (IsShadow() && !frame) { Hide(); return; }          // the clocked door's other leaf is only ever seen hung
 		if (IsShadow() && AjarLedger.FarEnd(frame)) { Hide(); return; }     // MAP25: not in the machine's NOW end (ledger25.zs)
 		int c = Colour();
+		if (!frame) Scale = (1, 1);    // leaning: as it always was (hung, leaf.zs SetLeaf makes it as high and as wide as the opening)
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
@@ -267,7 +271,7 @@ class AjarDoor : Actor
 		if (bOnlyVisibleInMirrors) { A_RemoveLight('glow'); glowR = 0; }
 		else
 		{
-			int r = IsOld() ? (oldYears > 10 ? 40 : 60) : 80;      // an old door's glow is weaker, the older the weaker
+			int r = IsOld() ? (oldYears > 10 ? 40 : 60) : rusted ? 40 : 80;      // an old door's glow is weaker, the older the weaker; a rusted leaf's too
 			A_AttachLight('glow', DynamicLight.PointLight, glow[c], r, r, 0, (0, 0, 56));
 			glowR = r;
 		}
@@ -1234,9 +1238,11 @@ class AjarHandler : EventHandler
 
 	void UseFrame(AjarFrame f, Actor user)
 	{
-		if (f.door && f.door.IsOld())
+		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
-			Say("Rusted to its frame.");        // an old door (then.zs): nobody takes it down or swaps it out
+			// an old door (then.zs), a rusted leaf (MAP26): nobody takes it down or swaps it out; an old self AFTER, shut,
+			// says how long once in a while (OldShutWords)
+			Say(f.door.oldShut ? OldShutWords(f.door) : "Rusted to its frame.");
 			return;
 		}
 		if (f.door && f.door.IsStray() && !f.door.nailer)
@@ -1261,6 +1267,7 @@ class AjarHandler : EventHandler
 		if (AjarLedger.Refuses(self, f, user)) return;     // MAP25: the machine's NOW end, a far side: nothing, nothing said (ledger25.zs)
 		if (AjarFoundDoor.Refuses(self, f, user)) return;  // the found door hung THEN stays for the go (found.zs, R6)
 		if (AjarStanding.Refuses(f)) return;               // a standing doorway, shut: nothing, nothing said (after.zs)
+		if (MachineRefuses(f)) return;        // a machine's far end AFTER, its leaf in it: it comes down only THEN (then.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		Actor line = ChainRoom();
@@ -1415,6 +1422,13 @@ class AjarHandler : EventHandler
 				d.args[3] = 0;
 			}
 			else if (d.IsOld()) continue;          // an old door, made just now by a door hung from the start (then.zs)
+			// a Pair's leaf the map hangs rusted to its frame (MAP26's night room): hung below as any leaf, not nailed (it
+			// is seen, and opens onto its twin), but nobody takes it down or swaps it out (UseFrame)
+			if (d.args[3] == AjarDoor.RUSTED_LEAF && d.args[2] && d.IsPair())
+			{
+				d.rusted = true;
+				d.args[3] = 0;
+			}
 			Link(d.args[0], 0, d.BackTex());
 			Link(ThenFar(d), 0, d.BackTex());      // its far side's copy THEN, on a map with two times (then.zs)
 			Link(FarCopy(d, AjarThen.T_BEFORE), 0, d.BackTex());     // ... and BEFORE, on a map with three

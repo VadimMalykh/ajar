@@ -29,7 +29,8 @@ instead of dropping the item). The order is in "The order" at the end of this se
 again against what was built, so a thing left out with no note is not here. Asked of Vadim on 2026-11-30 and not
 answered yet: whether a worker checks each outline against its generator before the building goes on.
 
-MAP01 to MAP16 and MAP31: nothing owed (01 to 10 and 31 were reworked after play; 11 to 16 were built from their
+MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
+below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
 own; no board was promised.
 
@@ -102,142 +103,87 @@ own; no board was promised.
 
 ### MAP25 "Open Door Policy"
 
-- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02) and the half in after
-  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count).
+- Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02), the half in after
+  (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
+  the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
+  the way AFTER, in one step", at the end of this file).
+- Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
+  "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
+  the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
+- **B: AFTER's look.** AFTER still wears NOW's taken look. The board (the base, three skies, three looks; branch
+  `after25-look`, not merged; PLAN.md's section comes with it) is with Vadim; nothing is chosen (2026-12-04).
+- **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
+  related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
+  talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
+  ends the level, and MAP26 starts in Underhalls with empty hands, with no place in common. A first thought of the
+  session's (Claude on Fable), not decided and not read by Vadim: the brass frame AFTER opens onto a piece of
+  Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
+  the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
+  with Vadim first.
 
 ### MAP26 "Any Door Will Do"
 
-The third version (built 2026-12-02: "MAP26 "Any Door Will Do": the third version (built 2026-12-02)", at the end:
-the reward closet, Circle of Death between the pit and the arena, the usual night room).
+The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
+end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
+with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
+frame takes any door" (below: the other maps' frames stay owed there).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
-  waits for their play (the Circle's fight, new in the third version, included).
-- **B: the lion's cage in the room behind the hub's E door.** The room does nothing but hold its tenants; id's
-  lion (the teleporter cabin's door) is a dead wall there. Vadim, 2026-12-02: "Yes, let's go with option 1, but not
-  now. Add it to "owed" plan." Option 1: the lion opens to a shot as id's does, an arch-vile steps out, a BFG lies
-  behind it. Decided in outline, nothing built: "MAP26: the room behind E, the lion's cage (owed)".
-- **B: an exit puzzle.** Vadim, 2026-12-02, from play: "Also exit is too easy to find/build. I understand that this
-  is fight-heavy level, not about puzzless, but for the player who already went through all the previous levels,
-  it's too easy. Maybe we could thing of some exit puzzle. Also not now, add it to "owed" too." Nothing designed.
-  As built (the third version, point 3): the arachnotrons dead, the stair rises, a fixed doorway at its top leads
-  to the vestibule, the door to the night room stands open, and BLUE is carried in on foot and hung in the brass
-  frame: the trick of MAP24 and MAP25 with the hard part (getting BLUE into the room it opens onto) given away.
-  Plan: settled on Fable with Vadim first (one puzzle at the end, the level stays a level of fights; the secret
-  way out stays MAP27's). A first thought of the session's (Claude on Fable), not decided and not read by Vadim:
-  no way on foot from the arena into the night room (the vestibule and its door go; the stair's top gets a
-  reward or a frame), and a plain frame in the night room. Then BLUE gets in only through another door: carry a
-  door in through BLUE hung in a gate, hang it in the night room's frame, go out, take BLUE down, walk BLUE to
-  that door's far side and step through. Of the five only GREEN's far side (A's closet) is walked to without its
-  own door, so the player has to find which door will do; the last fight still gates it if the brass frame is
-  shut until 667. To check before it is designed further: `puzzle26.py`'s size with one more frame (about two
-  million states is the build's limit), and that nothing is lost from any state (a door left in the night room
-  with BLUE taken down outside is fetched again through its own far side).
-- **B: the way out's brass frame takes any door** (owed, not built, nothing designed). Vadim, 2026-12-02, from play:
-  "I noticed that many maps has specific exit frame, for example map26, on exit room has frame that only accepts
-  blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be blue door, this
-  user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26 and all other
-  maps if needed." Now: MAP26's night room is `ajarmap.way_home(..., BLUE, only=True)`: its brass is inlaid blue
-  and any other door is refused ("The brass frame takes one door only: the one that opens onto this room.").
-  Wanted: the frame takes any door as any frame does; only the door that opens onto the room makes the way out;
-  which one that is, the player works out. Every map with such a frame (the generators' `way_home(only=True)`):
-  MAP08, 11, 12, 13, 15 (the plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24, 25 and 26.
-  MAP05 and 06 take any door already, MAP20's two since 2026-11-29. Claude's notes for whoever takes it up:
+  waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
+  Citadel's, 174 of id's on skill 3, included; both new in the fourth version and never played).
+- **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
+  2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
+  that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
+  blue door, this user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26
+  and all other maps if needed." MAP26's is done (the fourth version: plain brass, any door; only BLUE makes the way
+  out). Left: every other map with such a frame (the generators' `way_home(only=True)`): MAP08, 11, 12, 13, 15 (the
+  plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24 and 25. MAP05 and 06 take any door
+  already, MAP20's two since 2026-11-29. Wanted: the frame takes any door as any frame does; only the door that
+  opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
+  it up:
   - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
     hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
     not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
     lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
-    not to pass over.
+    not to pass over. (MAP26's fourth version settled it with a grille that has no gap: BLUE's far side is a look
+    and no way, so an open frame lets nobody round anything.)
   - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
-    (plain brass, as MAP20's) is Vadim's to say.
+    (plain brass, as MAP20's and MAP26's) is Vadim's to say.
   - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
     dictating, to be judged with this. Not meant unless Vadim says so: the brass frames of a chain (MAP09, 10),
     the sprung frames and the frames inside a level that take one door (MAP12's booth, MAP24's 126 and 146).
   - A built way out comes down again since 2026-12-02 ("A built way out comes down again"): with an open frame
     the swap there (another door for the one that made the way out) shuts it, as it does in MAP20's.
-- **B: a Pair somewhere in MAP26** (owed, nothing designed). Vadim, 2026-12-02: "can we use pair door somewhere
-  too?" MAP26 has colour doors only. Where a Pair would serve is to be designed and shown to Vadim first;
-  Claude's thought, not agreed: with the exit puzzle above, as MAP20 builds its way out with one.
-- **B: more of Circle of Death: its own places, all its secrets, the way out at id's exit** (owed, nothing
-  designed, nothing built). Vadim, 2026-12-03: "Please add to "owed" plans - to map26 - add more "Circle of Death"
-  original places, it's secrets, move exit to the original "Circle of Death" exit, all it's secrets." Three things,
-  one version. What id's MAP11 has is read from the WAD by sector on 2026-12-03 (numbers and coordinates are id's),
-  not walked in the game:
-  1. **More of id's places.** Kept now (the third version, 3): the ring, the island and its strip, the high ledge,
-     the outer nukage north and south, the stair, the east porch, the blue door and room 36; all else is wall. Cut:
-     - the north-west building behind the red door (sectors 6 to 35: the lobby 32, the red door 33 at x -512..-384,
-       y 2264, the hall 7, the lost souls' room 6 and its stairs, the rocket launcher's niche 11, the nukage 30
-       with the invulnerability on 31);
-     - the north tunnel (9, 19 to 22) and the big hall in the north-east (114, floor -104: the BFG and a berserk,
-       the two high rooms 126 and 133 over it, the water 112);
-     - the east court (95: the green armour, the soulsphere's closet 94), its steps up to the east yard (67) and
-       the plasma room (72: id's blue card on 79, the arch-vile's closet 73, the back room 80);
-     - the ledges in the south-east (90 with the chaingun, 105, 106), the south nukage (56) with the blue armour's
-       cave (57), the south-west corner (39 to 44: a teleporter and a switch).
-     Which of these: Vadim said "more"; the secrets and the exit below lie in the north-west, the south-east and
-     the north-east, so little can stay cut. Claude's proposal when it is designed: the whole map.
-  2. **All its secrets.** id counts three (sector type 9): **29**, a hidden door in the red door's hall (x
-     -216..-152, y 2544..2568) to the room 28 behind it; **107**, the passage from the south-east ledge (106,
-     behind the door 108) down to the blur sphere's ledge (92, 91); **116**, north-east of the ring (x 1496..1792,
-     y 1664..2112), in from the north nukage by 142, which opens with the arch-vile's closet (tag 1, a line crossed
-     in the plasma room): beyond it the room 140 with rocket boxes and a teleporter (141) to the high ledge.
-     Hidden and not counted: the invulnerability (31); and the three the third version took out as not reached:
-     the backpack (5), the blur sphere (91), the soulsphere (138: its ledge is come to by the teleporter 123
-     beside id's exit). To check when it is taken up: that a piece made by `classic.py` keeps id's secret sectors
-     as secrets (the tally's count), and whether Ajar's own secrets of MAP26 are counted with them.
-  3. **The way out at id's exit.** id's exit is a switch (line 827, x 2392, y 2560..2624) on the east wall of the
-     room 118 (floor -232, under the big hall's level in the north-east), in by the water shaft 109 and the
-     corridor 120 (a switch in the high room 126, tag 13, lowers the blocks in the shaft and the one before the
-     teleporter 123). MAP26's way out now is the night room behind the vestibule at the top of the arena's stair
-     (667). Read by the session (Claude on Fable), not confirmed by
-     Vadim: the usual night room with its brass frame goes where id's exit room is, and the player still builds
-     the way out there (id's switch does not end the level by itself: after the first four maps no way out is
-     ready-made); the vestibule at the stair's top goes, or the stair gets a reward. If Vadim means id's switch
-     itself to end the level, that is his to say before it is designed.
-
-  What this moves, for whoever takes it up:
-  - **The order.** Now the pit, the Circle, the arena, the night room. With the way out in the Circle's north-east
-    either the arena comes before the Circle's far half or the player comes back from the arena; the last fight
-    is the arena's only if the way to 118 is shut until 667.
-  - **The keys.** The red door needs a red key: id's lies on the island, where the prize stands now behind the
-    bridge that rises when the island's tenants are dead. id's blue card (79) beside MAP26's own, which opens the
-    SE gate and id's blue door.
-  - **The tenants.** id's cut parts have arachnotrons (the east yard, the exit room), and Dead Simple's 666 and
-    667 count mancubi and arachnotrons over the whole level: id's are taken out or changed. The budget and the
-    counts again.
-  - **The model.** `tools/puzzle26.py` gets new places; its size is near the build's limit (see the exit puzzle).
-  - **With the other three.** The exit puzzle, the brass frame that takes any door and the Pair (above) change
-    the same night room: designed together as one version, settled on Fable with Vadim first.
-- **A: the press by the red door: its side is not seen.** Vadim, 2026-12-02, from play: "looks like there's issue
-  with press besides red door. I kind of don't see it's side. Also add that to "owed" to double-check and fix if
-  needed." Not looked at yet. Read by the session (Claude on Fable) as the crusher in C's box, where RED's far side
-  (201) is cut into the box's wall: the crusher's block coming down shows no side face (an upper texture missing on
-  the lines round the crusher's sector, or on the lines the cut for the far side made; or the face is there and
-  dark). If not that: the red key door in A (J1's, DOORRED2) and what stands by it; ask Vadim which when it is
-  taken up. Plan: a view in `map26.zs` MODE 9 from the hub through RED and from the hall, the crusher down and
-  half-way; `classic.py mapcheck MAP26` for missing uppers there; mend in `tools/map_anydoor.py` (C's block) if it
-  is one.
-- **A: a hung door's leaf is lower than its frame.** Vadim, 2026-12-02, from play, with a shot of GREEN hung in a
-  frame of C's hall, its leaf open: "Also some issue with green door". Not looked at in the game by the session;
-  read from the shot and the code: the hole in the wall is about a third taller than the leaf beside it. MAP26's
-  recesses and stubs are 128 high (`height=128` in every `cut` and `recess` of `tools/map_anydoor.py`: a cyberdemon
-  is 110), the leaf is the usual 96 (`ajarmap.DOOR_H`), so every door of MAP26 hangs 32 short of its lintel, in
-  frames, gates and far sides alike. Plan: ask Vadim that this is what he meant; then the leaf as high as its
-  frame in MAP26 (the leaf's actor scaled or a 128 leaf picture, by the recess's height), looked at in MODE 9's
-  views of a hung door open and shut; the other levels' leaves (96 in 96) unchanged.
-- **A: a teleporter's pad is drawn split in four.** Vadim, 2026-12-02, from play, with a shot of a teleporter closet
-  (floor and ceiling pads both cut by a cross off their middle): "Issue with teleport drawing". Read from the code,
-  not yet measured: Doom's flats lie on the world's 64 grid, and four of the five pieces are moved by offsets that
-  are no multiple of 64 (`tools/map_anydoor.py`: A (624, -400), C (4600, 1500), D (8000, 2000), the Circle (4400,
-  -2200); H (0, 0) alone is on the grid), and `tools/classic.py` moves vertices and things only: no flat is panned.
-  So every flat of those pieces sits off id's place: seen on the pads (GATE1 to GATE4), and to be looked for on
-  ceiling lights and tiled floors too. The same holds for the labs made by `classic.py` (CLASSIC, PIECE, EIGHT) and
-  for MAP25's Doom piece if it is moved. Plan: `classic.Piece` pans the floor and ceiling of every sector it keeps
-  by its offset modulo 64 (UDMF `xpanningfloor`, `ypanningfloor`, `xpanningceiling`, `ypanningceiling`; the sign by
-  a look at one pad), Ajar's own sectors between pieces left as they are; a view of each kept teleporter (A's 94,
-  C's 125, the pit's, the Circle's) in MODE 9.
+- **B: puzzle places of other Doom II maps, combined with Ajar's puzzles** (owed, nothing designed). Vadim,
+  2026-12-03: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and combine them
+  some interesting way with our own puzzles?" Doom II only. To be settled with him once the fourth version is
+  played. The session's candidates (Claude on Fable): The Pit, Nirvana's key trap, The Chasm's ledges, Monster
+  Condo's library.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+
+### MAP31 "This Is Where We Came In"
+
+- **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
+  for all 3 fights (so 3 different music parts - all active)". Now the whole level plays One Door Short
+  (`AJM_SEVN`) from the foyer on, and Paradox Engine, Cathedral (`AJM_ENE5`) under the reel at the end. Wanted:
+  each of the three halls' fights has a piece of its own, three different ones, all of them active (fast) pieces.
+  Nothing designed. Claude's notes for whoever takes it up (not read by Vadim): which three is his to choose, from
+  the pieces no map plays yet or as three parts of one work ("Music", the table of pieces by map); when each
+  starts and stops (at the count's end, when the hall's fight is on, and back to the level's piece between the
+  halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
+  fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
+  reads better by ear.
+- **B: the final movie plays theme 46.** Vadim, 2026-12-03, right after the item above: "Ando for final movie
+  (map31) use theme 46". Now the reel plays theme 48, Paradox Engine, Cathedral (`AJM_ENE5`; `time.zs`
+  `REEL_MUSIC`, the check `theReelsMusic` of `MAP=MAP31 MODE=3`; "Music: Twin Guitars for the credits, Cathedral
+  under MAP31's reel"). Read by the session (Claude on Fable), to be said to Vadim: 46 in the numbering that
+  names the reel's piece 48 is Paradox Engine, The Ride (`AJM_ENE3`: 12/8 at 120, 132 s, the one that ends on a
+  major chord), which that table had put aside for part III's bus level or its biggest fight; the older table of
+  pieces has a 46 too (Mysterium Engine, Band, `AJM_EMY5`), not meant unless he says so. To do: `REEL_MUSIC` and
+  the check's name of the piece; the reel is not timed to its music (176 s of Cathedral now, 132 s of The Ride:
+  whether the reel outlasts the piece, and what plays then, is to be heard); the music table's row for 46.
 
 ### MAP32 "Double Shift"
 
@@ -301,7 +247,9 @@ One item at a time, each a task of its own, struck above when it is merged.
 6. Added by Vadim on 2026-12-02, with no place in the order yet: the way-out frames that take any door (MAP26
    first, then every map with a one-door brass frame: under MAP26 above), and MAP26's Pair. And on 2026-12-03:
    more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
-   be designed with MAP26's exit puzzle, its frame and its Pair as one version.
+   be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
+   version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
+   (under MAP31 above).
 
 ## Pitch
 
@@ -33589,7 +33537,7 @@ Frame 108 is in it (the model stayed well under the two million states).
 see the whole ring and have no way off: a player who does not kill them is under fire on the whole half-round to the
 blue door; the hell knights before the blue door are not seen from the porch.
 
-## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice, nothing built)
+## MAP26: the room behind E, the lion's cage (owed; 2026-12-02, Vadim's choice; built 2026-12-03: "MAP26: three mends and the lion's cage", at the end)
 
 **Vadim** (2026-12-02, playing the third version, with a shot of the room behind the hub's E door): "what about this
 room? Anything it can do?" Offered by the session (Claude on Fable): 1 the lion's cage, 2 only a reward, 3 the face
@@ -34789,6 +34737,817 @@ alone is changed by this:
 
 MAP25: nothing owed by this half.
 
+## MAP25, played by Vadim (2026-12-03): the machine was taken for the way to the future
+
+Vadim, playing main at 89eec18 (skill 2): "map25 is all good, but at some point we go to the future, which looks
+exactly same way as NOW. There's no way to tell." Then: "I see all doors hanging THEN when I go to AFTER", and that
+BLUE could not be found, the session's clues followed.
+
+**What it was** (Claude on Fable, checked on his build). He had not been AFTER. He came from THEN through the clocked
+door in the machine into the machine hall NOW, read the machine's words there ("EXPERIMENT 1. The clocked door opens
+onto this very frame, forty years after.") as the future, and looked for BLUE in the hall NOW. The red skull's door
+in the machine's second mouth (its north side, behind the machine as one arrives) was not found. A probe on the
+built package (a handler added by a second file; RED hung in 121 THEN, GREEN in 124): the old RED hangs in 101 NOW
+and the old GREEN in 104, nothing in 161, 162 or 164 AFTER; BLUE leans visible at (-7696, -7348), AFTER.
+`MAP=MAP25 MODE=1` on the same package with `+skill 2`: 124 checks, 0 failed, levelExited. So no fault in the way
+through; the fault is that nothing says which time the machine leads to, nor that it has a second mouth.
+
+**What is being done about it** (tasks of 2026-12-03, each with a section of its own when built):
+- `after25-sound`: the machine's words mended ("forty years on: your own time"), words at the arrival NOW, at the
+  second mouth's door, at the blank face and on first coming AFTER; AFTER's own music, wind under its open sky, the
+  machine's hum NOW.
+- `after25-look`: a look board for AFTER (it was built in the very textures NOW shows taken, 64 darker): a base
+  (a sky of its own with its air, the machine hall roofless, the machine dead, the Institute's plates and the fire
+  doors' notices eighty years old, doors a third age older) and three looks to choose from ("Left to the weather",
+  "Doom for good", "The Institute, forty years dead"). Vadim: "Yes, let's go as proposed."
+
+
+## MAP26: three mends and the lion's cage (built 2026-12-03)
+
+The four MAP26 items of "Owed" (the teleporter's pad, the leaf, the press, the lion's cage), as settled on Fable
+and handed to a worker (Claude on Opus) in task `map26-mends`. Not played by hand: every result below is from the
+tests and the headless views.
+
+**1. The pads drawn split: flats panned by the piece's offset.**
+- Wrong: `tools/classic.py` moved a piece's vertices and things only; Doom's flats lie on the world's 64 grid, so
+  in a piece moved by an offset that is no multiple of 64 every flat sat off id's place (the pads cut by a cross).
+- Done: `classic.Piece` pans the floor and ceiling of every sector it keeps by the offset, `xpanning = -dx mod 64`,
+  `ypanning = dy mod 64` (the sign by a look at the pads: UDMF reads the flat at x + xpan, -y + ypan). A piece on
+  the grid gets no panning key: its map is byte for byte as before. Ajar's own sectors between pieces are as they
+  were.
+- MAP26: A (624, -400) is panned x 16, y 48; C (4600, 1500) x 8, y 28; D (8000, 2000) y 16; the Circle (4400,
+  -2200) x 16, y 40; H (0, 0) nothing (246 sectors with a panning key). The kept teleporters: A's 94 (MAP02's own)
+  and C's 125 (MAP06's own); the pit's and the Circle's are cut. MODE 9 views 57 and 58 (A's pad, C's pad): whole.
+- The labs: CLASSIC, CLASSIC4, EIGHT and PIECE unchanged (their pieces lie on the grid); EIGHT4 changed by panning
+  alone (its TEXTMAP otherwise identical); MAP25's Doom piece unchanged (MAP25.wad identical in both packages).
+
+**2. The hung leaf as high (and as wide) as its frame.**
+- Wrong: MAP26's frames, gates and far sides open 120 to 132 high and 128 wide; the leaf was always 96 by 64.
+- Done (`src/zscript/leaf.zs`): `AjarLeafRoom.HeightIn` takes the opening's height (a gate: the Doom door's top
+  when open, `AjarDoomLab.OpenTop`; a frame: the lower of the line's two ceilings at its middle) less the frame's
+  floor; the leaf is that high where it is more than 96, else 96 as always. Its width is the frame line's length
+  where that is more than 64, else 64. `SetLeaf` scales the leaf's actor by both (`Scale.Y`, `Scale.X`), hinges it
+  at the jamb, and the clearance (`Solid`, `Clear`, `BeforeSwitch`) and the USE reach count with the leaf's own
+  height and width. A leaf taken down leans at (1, 1) again (`ajar.zs`, `AjarDoor.Show`). A frame of 96 by 64
+  takes exactly the old path.
+- Which frames: MAP26 19 of its 20 (the gates 132, the frames 128, 104 to 106 120; 101 alone is 96); EIGHT's 6 gates
+  of 8 (124 high): those leaves are taller there too. No other map has a frame higher than 96 or wider than 64.
+- The far side's shut face: a door picture (64 wide) on a 128-wide far side showed twice, side by side. Now
+  `ajarmap.recess` / `ajarmap.way_home` take `fit=True` (MAP26's `tools/map_anydoor.py` passes it on every cut):
+  the face's middle texture is scaled to one picture across the opening (`scalex_mid` 0.5, `scaley_mid` 1.0, 0.8 or
+  0.75 by its height 96, 120 or 128; `tools/udmf.py` writes it on both sides). 20 lines. Other maps unchanged
+  (EIGHT's far sides 201 to 203 are 128 wide too and still show the picture twice: not asked for, left).
+- `tools/leafcheck.py` counts with the same height and width. What it now says differently: MAP26 frames 103 and
+  108 hinge on the other jamb (the 128-long leaf cuts a wall from the first); 153 (D's third doorway) opens 59
+  degrees, not 88; gate 4008 (MAP26 and EIGHT) opens 99 degrees (the wider leaf would stand before the switch
+  beside it).
+- Views (MODE 9): 59 GREEN hung in 102 (C's hall), open: the leaf fills the frame; 60 and 61 GREEN's far side 203
+  open and shut: one door picture across it; 62 RED in E (a gate), open: as high as the gate's opening.
+- The tests' `UseLeaf` (`eight.zs`) steps up to a leaf wider than 64 (its middle is further from the frame line):
+  a test-only change.
+
+**3. The press by the red door: the crusher's side.**
+- Wrong: RED's far side (201) is cut into the crusher's box in C (MAP06's sector 115, tag 13, here 20013). The
+  cut's mouth is a two-sided line between the box and the recess (128 high); once the block comes lower than the
+  recess's ceiling, its face over the mouth is that line's upper part on the recess's side: it had no texture, so
+  through RED the block was not seen coming down. id's own faces of the block (lines 301 to 303, to the hall) were
+  right and are unchanged.
+- Done (`tools/map_anydoor.py` `crusher()`): that line (1017 in the built map) gets the back upper `BRONZE3`
+  (`C_BLOCK_SIDE`, the face the hall sees), not pegged to the top, so that it comes down with the block.
+- Views (MODE 9): 63 to 65 through RED in E, the crusher up, half-way and down: the block's face is there (before:
+  nothing at the mouth); 66 to 68 from C's hall, the same three (as before). In 68 the block stops short of the
+  floor on the monsters under it (the view lowers it by `Ceiling_MoveToValue`, which does not crush; the game's
+  crusher does).
+- mapcheck had no note there before and has none now.
+
+**4. The lion's cage.**
+- MAP08's sectors 20 (the cabin's door) and 16 (the cabin) are kept (`H_CAGE`); line 243 is id's again (SW2LION,
+  `Door_Open` on impact, a shot opens it and it stays open); 17 and 19 stay cut, lines 242 and 248 walls; line 249
+  (the teleporter between 20 and 16) has no special.
+- Not in the outline: the cage's floors are set to the hub's 0 (id's 8: there would be a step up into it and the
+  door's lower face bare), and the door is shut on its floor (id's door stood 8 open: a slit through which the
+  arch-vile would see the player and burn him). id's arrival point (thing 14, at (2528, 2528)) stays with 16: no
+  line teleports there.
+- An arch-vile on every skill at (2520, 2528), facing west (not deaf: woken by noise, but shut in until the lion is
+  shot); a BFG9000 behind it at (2544, 2528), against the east wall.
+- Measured (MODE 8, skills 1, 3, 4 and 5, the player shooting the lion from (2300, 2528)): the door opens to 132,
+  the arch-vile is out of the cage (west of x 2432) 97, 115, 80 and 164 tics after the shot; the BFG is taken
+  behind it on each.
+- **Correction to the outline: the level already had a BFG9000.** D (Dead Simple) keeps id's own, at (6144, 2512)
+  (MAP07's (-1856, 512)). The cage's is the second. `tools/budget.py` did not know the BFG (2006) at all; it does now
+  (40 cells, weapon "BFG"), so both are counted.
+- The raises (`src/zscript/map26.zs`): the waves and the horde are counted by tid and kept; a mancubus raised after
+  666 and killed again lowers a floor already down (nothing). An arachnotron raised after 667 and killed again
+  raised D's stair's first step again, 16 more (id's `A_BossDeath`: the special runs whenever the last of the class
+  dies; the Circle's arch-vile on skills 4-5 could already do it): now, once the night opens (667 done),
+  `Map26.Keep667` spawns a keeper: an arachnotron unlinked (in no blockmap and no sector), invisible, invulnerable,
+  not shootable, not counted, frozen, so that a living arachnotron always remains and 667 never runs twice. MODE 1, new check `aRaisedArachnotronKilledAgainRaisesNoMore` (an arachnotron
+  raised by script, killed again: the first step stays at 24). The leash (`AjarDoomLab.Leash`) holds the arch-vile
+  as any monster (not tested by itself).
+- Counts: monsters 160 / 275 / 351 on skills 1-2 / 3 / 4-5 (each one more); H (E's tenants and the arch-vile) 5 /
+  7 / 9. The arch-vile is paid in the budget (in H). As the build prints it now:
+  - skill 3: hp 29190, ammunition 74550 (x2.55: shells 496, bullets 645, rockets 83, cells 1140); health 905,
+    armour 704; BFG 2 (before: hp 28490, ammunition 72790, x2.55, cells 1060, no BFG counted);
+  - by place: H hp 960, dmg 1490 (before 260, 610); D dmg 35280 (before 34400: its BFG now counted);
+  - skill 1: hp 15600, x4.51 (before 14900, x4.61); skill 4: hp 43990, x1.73 (before 43290, x1.72).
+- `tools/puzzle26.py` unchanged (no key, no door, no frame).
+- MODE 9 view 69: behind E, the cage opened (E's tenants taken out of the picture): the arch-vile, the BFG behind it.
+
+**Tests.** `./build.sh` in the worktree: exit 0, the 15 model lines True, as before. MAP26 MODE 1 74 checks (73 + 1),
+2 90, 3 15, 4 1, 5 5, 6 21, 7 14, 8 32 (28 + 4: `theArchvileAsleepInTheCage`, `aShotOpensTheLion`,
+`theArchvileComesOut`, `theBFGBehindIt`), MODE 8 also on skills 1, 4 and 5: no failure anywhere. MODE 9 (69 views)
+and MODE 10 (34) ran and were read. EIGHT 34, CLASSIC 33, MAP25 124, MAP24 57 checks (MODE 1): no failure.
+`classic.py mapcheck MAP26`: 35 problems (34 before); new: `WALL thing 2006 at 2544.0,2528.0 (radius 16) reaches a
+wall` (the BFG against the cage's east wall, as meant). thingcheck and itemcheck: as before. The packages against
+main's (d088806): `ajar.pk3` differs in `zscript/ajar.zs`, `eight.zs`, `leaf.zs`, `map26.zs` only;
+`ajar-classic.pk3` in `maps/MAP26.wad` (the panning, the fitted faces, the crusher's line, the cage) and
+`maps/EIGHT4.wad` (panning only).
+
+**What may play badly.** The 128-wide leaf sweeps twice as far when it opens: AjarLeafRoom keeps it off walls and
+switches, but in the hub's gates and C's hall it stands further into the room. The arch-vile let out late raises
+what lies in the hub (barons, the launcher hall's demons, an arachnotron after 667, which cannot reach D but lives).
+Two BFGs and 1140 cells make the late fights easier. The crusher's new face (BRONZE3) meets the box's SUPPORT3 above
+it at the recess's lintel.
+
+## The kennel lab, MODE 8: two cells set on each other (built 2026-12-03)
+
+The engine lab for MAP23's idea "two cells set on each other: one's fire at the player, through the other's cell,
+starts the fight between them: a specimen killed in its place for no ammunition" (MODE=5 showed nothing happens by
+itself). Built by Claude on Opus from Fable's brief; MAP23 itself not touched. `tools/map_kennel.py` (the row),
+`src/zscript/kenneltest.zs` (MODE=8), `tools/smoke_KENNEL_8.cfg`, `tools/smoke_KENNEL_8g.cfg`, three cvars in
+`src/cvarinfo.txt` (`ajar_done`, `ajar_k8`, `ajar_k8pairs`). kennel.zs and then.zs are as they were.
+
+**What is built** (NOW's coordinates; THEN at y - 4096; the same at both times; nothing of the old lab moved):
+- *The row*: three cells on one east-west line north of the keeper's passage, each 240 by 256, ceiling 128 (the
+  pens' textures): cell 1 x 432..672, cell 2 704..944, cell 3 976..1216, all y 832..1088; middles x 552, 824, 1096
+  on y 960. The walls between them 32 thick.
+- *The leg*: x 256..384, y 672..1088 (128 wide), open onto the lab's passage at its south end. The wall between leg
+  and cell 1 is 48 thick (x 384..432); in it *the west hatch*, y 928..992, 64 wide, floor 24, ceiling 56 (AJTRIM,
+  as the lab's hatches). In the walls between the cells *openings* of the same shape (x 672..704 and 944..976, y
+  928..992). Hatch and openings on the line y 960.
+- *The row's passage*: x 384..1216, y 688..816 (128 wide), open onto the leg. In the wall y 816..832 an ordinary
+  hatch into cell 1 (x 520..584) and into cells 2 and 3 *a pane that shows one way* (x 792..856 and 1064..1128,
+  sill 24, up to 120, both faces MAP23's `GLASS`: AJGLAS, blocking, blockeverything, blockhitscan,
+  blockprojectiles, blocksight, blocksound).
+- No gates, no levers: the tests put the tenants in. mapcheck: 62 sectors, 0 problems.
+
+**How to run** (a quick build, or `build/k8.pk3` as below; the cfg quits by itself once the part is through, the
+test setting `ajar_done`; give TIMEOUT room):
+- A, the pairs: `MAP=KENNEL MODE=8 TIMEOUT=3000 tools/smoke.sh <out>` (all eight pairs, about 40 minutes); halves
+  with `EXTRA="+set ajar_k8pairs 0123"` and `4567` (about 16 and 21 minutes each).
+- B: `EXTRA="+set ajar_k8 B"` (pairs 0, 5, 6 unless `ajar_k8pairs` says); C: `+set ajar_k8 C`; D: `+set ajar_k8 D`
+  (pairs 0, 3 unless said); each about 15 minutes.
+- E and F (the checks): `+set ajar_k8 E` (2 to 3 minutes): `checks=13 failed=0`.
+- G, views: `CFG=smoke_KENNEL_8g.cfg EXTRA="+set ajar_k8 G" TIMEOUT=300` (8 shots).
+- The tables below come from the lines `AJARTEST info k8row`, `k8hits`, `k8dogs` (one each a trial, key=value);
+  the target changes, deaths and steps aside are `AJARTEST info k8 t+n ...` lines.
+
+**The trials.** All THEN, the clocked door hung in 101 by the script (the times joined). Before each trial every
+monster, corpse, missile and bones is removed; the player is posed at the west hatch's mouth (368, 960) facing east
+and held there: no thrust, health set to 100000 every tic, the damage he takes counted by source (so "damage" below
+is what a player would have lost). Tenants are spawned asleep and deaf (ambush), facing east, in their cells'
+middles. **Standing still, nobody ever wakes** (Doom's look sees only in front of a monster, and these face away):
+so at the trial's tic 35 the player makes the noise of one shot (`SoundAlert`, what any shot of his does) and a
+deaf monster with sight of him wakes. Tics below are counted from that noise. A trial ends 105 tics after a death
+of X or Y, else at 2100 (60 s; D 3150). "The fight starts" is the first damage X takes from Y. Pairs are written
+Y (cell 3, behind) over X (cell 2, in front).
+
+**Measured** (two full passes of each part, on the same package; "p1 / p2").
+
+*A. The pair* (5 trials a pair a pass). In all 80 trials both woke on the noise (X at 5 or 10 tics, Y at 5 or 10),
+none before it.
+
+| pair (Y behind X) | fights started | tics to the start | died: X, Y, nobody | tics to the death | survivor's hp | player's damage |
+|---|---|---|---|---|---|---|
+| 0 mancubus, knight | 5 / 5 | 155..570 (377) / 119..1019 (500) | 3,0,2 / 3,0,2 | 1226..1825 (1469) / 744..2052 (1504) | 224..424 / 408..512 | 8..120 (74) / 0..240 (114) |
+| 1 mancubus, revenant | 4 / 5 | 206..342 (250) / 124..1587 (540) | 3,0,2 / 2,0,3 | 802..1672 (1125) / 908, 1002 | 470..550 / 530, 570 | 24..362 (202) / 64..440 (198) |
+| 2 arachnotron, knight | 4 / 0 | 117..280 (201) / - | 3,0,2 / 0,0,5 | 629..1629 (974) / - | 340..484 / - | 10..541 (194) / 0..288 (206) |
+| 3 arachnotron, mancubus | 3 / 5 | 101..780 (328) / 91..368 (247) | 1,2,2 / 2,3,0 | 695..1276 (923) / 352..1268 (860) | 156..440 / 90..500 | 10..240 (93) / 28..340 (169) |
+| 4 baron, revenant | 4 / 3 | 551..2097 (1109) / 367..639 (507) | 0,0,5 / 0,0,5 | - | - | 200..758 (449) / 24..560 (260) |
+| 5 baron, mancubus | 5 / 5 | 61..1286 (646) / 64..630 (323) | 0,0,5 / 0,0,5 | - | - | 0..264 (93) / 0..176 (61) |
+| 6 revenant, knight | 5 / 5 | 162..1858 (886) / 210..1578 (617) | 0,0,5 / 0,1,4 | - / 2092 | - / 420 | 0..370 (158) / 32..202 (113) |
+| 7 knight, cacodemon | 5 / 5 | 161..1301 (844) / 59..1973 (723) | 0,0,5 / 0,0,5 | - | - | 0..116 (75) / 0..163 (68) |
+
+Means in brackets. Where they died: X always in cell 2 against or near its west wall (x 846..923), Y in cell 3
+near its west wall (x 997..1124), all within 57 of the line y 960. Where nobody died both were alive at 60 s,
+with health to spare: pair 4 revenant 188..300 of 300, baron 920..1000 of 1000; pair 5 mancubus 56..384 of 600,
+baron 344..776; pair 6 knight 340..470 of 500, revenant 100..300; pair 7 cacodemon 56..360 of 400, knight 285..455.
+
+Shots, both passes summed (fired: on the other, on a wall, on the player):
+- 0: X knight 92: 64, 18, 9; Y mancubus 482: 144, 322, 15.
+- 1: X revenant 43: 13, 7, 23; Y mancubus 246: 66, 154, 26.
+- 2: X knight 57: 17, 5, 34; Y arachnotron 1346: 87, 1226, 31 (p2: 996 shots, every one into a wall, 0 fights).
+- 3: X mancubus 220: 76, 129, 13; Y arachnotron 641: 163, 436, 36.
+- 4: X revenant 71: 2, 11, 57; Y baron 44: 9, 11, 24.
+- 5: X mancubus 490: 149, 322, 18; Y baron 106: 82, 21, 3.
+- 6: X knight 87: 20, 47, 20; Y revenant 52: 20, 17, 14.
+- 7: X cacodemon 131: 58, 44, 28; Y knight 76: 47, 23, 6.
+Targets: X turns on Y the tic after Y first hits it, Y on X when X first hits it, and neither went back to the
+player while the other lived (Y went back to him when X died). No melee blow reached the player in any part.
+
+*B. The player stepping aside* (pairs 0, 5, 6: the three whose fights started 10 of 10 soonest in A). 35 tics after
+the fight's start the script moves him 96 north (trials 1, 3, 5) or south (2, 4) along the leg, out of every line
+through the hatch, and holds him there.
+
+| pair | fights started | tics to the start | died: X, Y, nobody | tics to the death | survivor's hp | player's damage |
+|---|---|---|---|---|---|---|
+| 0 mancubus, knight | 5 / 5 | 114..590 (275) / 153..501 (328) | 3,0,2 / 2,0,3 | 1635..1896 (1726) / 1516, 1976 | 232..360 / 280, 456 | 32..128 (86) / 0..80 (26) |
+| 5 baron, mancubus | 5 / 5 | 121..686 (265) / 57..380 (195) | 0,0,5 / 0,0,5 | - | - | 0..192 (48) / 0..40 (8) |
+| 6 revenant, knight | 5 / 5 | 369..1115 (715) / 47..943 (277) | 0,0,5 / 0,0,5 | - | - | 0..370 (124) / 0..160 (61) |
+
+The damage is the whole trial's, most of it before the step (not split). Pair 0's fight went on to the knight's
+death in 5 of 10 with the player out of sight (6 of 10 standing). Pair 6's stalled: in p2 the knight never hit the
+revenant (`yhit` never), the revenant fired 7 shots in all 5 trials.
+
+*C. The dogs in between* (three demons in cell 1, awake and after the player from the noise on; X in cell 2; cell 3
+empty; 5 trials each, 2100 tics). No fight between X and anything: the demons cannot reach X (the opening is 32
+high), and X kept the player as its target in every trial.
+
+| X | demons dead at the end, trial by trial | their deaths (tics) | player's damage | X's shots: demons, wall, player |
+|---|---|---|---|---|
+| knight | 0 1 0 0 0 / 0 0 0 0 1 | 1352 / 1467 | 0..64 (24) / 0..48 (10) | 27: 19, 6, 2 / 30: 28, 1, 1 |
+| revenant | 1 3 1 1 1 / 1 1 3 1 0 | 277..1809 (1081) / 612..2003 (1217) | 0..30 (6) / 0..20 (4) | 48: 35, 11, 2 / 45: 35, 8, 2 |
+| mancubus | 1 2 3 1 3 / 1 3 3 3 2 | 226..2095 (1187) / 372..1912 (1202) | 0..40 (19) / 0..192 (59) | 94: 59, 30, 3 / 110: 60, 41, 8 |
+
+What the demons do: all three run to the west hatch after the player; a demon hit by X turns on X (36 of 45 and
+39 of 45 demon-trials, p1 / p2) and goes to cell 1's east wall by opening 1, and stays there. They died there: 34
+of the 37 deaths at x 590..642 (against that wall, 30 off it), y 916 to 1009; the other three at x 476..577. No
+demon ever hurt the player (no bite through the 48-deep west hatch). Of X's shots, 55 to 93 percent ended on the
+demons (by X and pass: knight 70, 93; revenant 73, 78; mancubus 63, 55).
+
+*D. All three* (three demons in cell 1, X in cell 2, Y in cell 3; pairs 0 and 3, the two of A that most often ended
+in a death; 5 trials each, 3150 tics).
+- 0 (mancubus behind knight): fights 5 / 5 (190..1064, mean 452 / 417..1120, 669). The knight died in 5 / 2
+  (1720..2873, mean 2188 / 2042, 2708), the mancubus never. Demons dead at the end 2 1 1 0 0 / 0 0 0 1 0, all after
+  the knight (2174..3139). Orders: X D1 D3, X D2, X D2, X, X / X, -, -, X D1, -. Player's damage 0..48 (14) /
+  0..56 (14). Shots on demons: X 6 of 47 and 9 of 67, Y 22 of 324 and 9 of 288.
+- 3 (arachnotron behind mancubus): fights 2 / 3 (122, 1052 / 158..363). Died: Y 2, nobody 3 / X 2, Y 1, nobody 2
+  (Y at 743, 1419 / X at 389, 628, Y at 1028). All three demons dead in all 10 trials (261..3029, mean 1455 /
+  362..2038, mean 1002). Orders: D2 D1 D3 Y, Y D1 D3 D2, D1 D3 D2, D2 D3 D1, D1 D2 D3 / Y D3 D2 D1, X D1 D3 D2, D3 D2
+  D1, D2 D1 D3, D2 X D3 D1. Player's damage 24..208 (99) / 0..528 (334). In the 5 trials with no fight the
+  arachnotron fired 207 to 342 shots each and hit nothing (one still in the air at the end).
+
+*E. The glass* (two runs, the same both times): a mancubus awake in cell 2, after the player at cell 2's pane for
+350 tics: `CheckSight` false both ways in every tic, it fired nothing, he took no damage; 5 shots of his at it
+through the pane: none hit (health 600). Controls through cell 1's ordinary hatch: sight both ways, 5 of 5 shots
+hit. The walk, real movement, from the lab's passage (120, 608) by (320, 608) and (320, 960) to the west hatch's
+mouth: ends at (364, 960), z 0.
+*F. Bones for good*: a pair 0 trial to a death (the knight, in the first and the second try), the door taken down
+by the script: its old corpse NOW in cell 2 where it died, alpha 1, the only bones of it; the mancubus alive THEN
+stands in NOW; 68 tics later the same; the door hung again: the knight's bones the same object, in place, whole,
+and the mancubus's stand-in gone. The whole of E and F: `checks=13 failed=0`, twice.
+*G. Views* (8, looked at): the slot of the west hatch, seen from the leg, shows cell 1 and the demon in it and, small,
+the knight through opening 1; the mancubus in cell 3 is hidden behind the knight. The pane reads as glass (streaked,
+the knight clear behind it). From cell 1 opening 1 is a low slot in a band of AJTRIM; the fight beyond is small.
+NOW is so dark that the bones are hard to make out from the leg and not at all through the pane. No missing
+textures.
+Regression on the same package: `MAP=KENNEL` MODE=1 `checks=30 failed=0`, MODE=2 44 and 0, MODE=4 13 and 0.
+
+**What it means for MAP23** (what the numbers say, nothing designed):
+- Nothing starts without a noise: tenants facing away from the hatch never woke in 80 trials until the player
+  made one, then all woke within 10 tics. A row's fight needs the player to shoot (or be seen).
+- Started reliably (10 of 10): mancubus behind knight, baron behind mancubus, revenant behind knight, knight behind
+  cacodemon; 9 of 10 mancubus behind revenant; 8 arachnotron behind mancubus; 7 baron behind revenant; 4
+  arachnotron behind knight. The means per pair and pass 6 to 32 s after the noise; from 2 s to 60 s.
+- Ended in a death within 60 s only with a mancubus or an arachnotron in the pair: mancubus behind knight 6 of 10,
+  mancubus behind revenant 5 of 10, arachnotron behind knight 3, arachnotron behind mancubus 8. When the mancubus
+  is behind, the one in front died every time (11 of 11); arachnotron behind mancubus went either way (X 3, Y 5).
+  In the pairs with a baron, a revenant behind or a cacodemon nobody died within 60 s in 39 of 40 trials.
+- The fight goes on without the player: mancubus behind knight killed the knight in 5 of 10 with him out of sight.
+- Standing at the hatch costs: 0 to 758 damage in 60 s; means per pair 61 to 449. The dearest is a revenant in
+  front (its tracers: pair 4's X put 57 of 71 shots on the player).
+- Demons between take X's shots (55 to 93 percent of them) and never reach anyone; a mancubus in cell 2 kills most
+  of them (22 of 30 in 60 s), a revenant 13 of 30, a knight 2 of 30. With all three, the dogs die only when a mancubus or an
+  arachnotron is in the row; behind a knight they are a shield and the pair's fight is slower (knight dead 7 of 10,
+  at 49 to 82 s).
+- An arachnotron behind (128 wide) often fights nobody: in 13 of its 30 trials across A and D it hit nothing at
+  all, 174 to 342 shots into the walls round the openings. Why is not measured (a guess: its plasma, 26 wide, from
+  a body off the line).
+
+## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; built 2026-12-03: "... as built", below)
+
+**Vadim** (2026-12-03): "Let's go with our owed plans for map26 if it's not prevented by any other owed stuff, that
+should be done before it." Nothing prevents it: what stands before MAP26 in "The order" (MAP23's cells, the looks of
+17 and 18, the C items) touches no file of MAP26's, and MAP25's "the way out meets MAP26's start" changes only
+MAP26's first room and waits for MAP25's three tasks in flight. The three mends and the lion's cage went to a worker
+at once (task `map26-mends`: its own section). The rest of MAP26's list is this version.
+
+Asked which of Doom's maps is held to be the most puzzled, Claude named The Citadel (Doom II MAP19) among others.
+**Vadim**: "My idea is to take that map, get it's one of the exits from Circle of Death for example and then make it
+a little bit more puzzled, or make it's own puzzle resolve completely different way using our portals. Let's go with
+Doom II map19 then", and: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and
+combine them some interesting way with our own puzzles?" Asked three things, he chose: The Citadel "Inside MAP26,
+id's monsters kept" (not a level of its own, not thinned); its keys and bars "Portals instead of keys" ("The three
+skulls lie behind their own bars, in plain sight: no key hunt opens them. The player gets in through a door ... and
+then has to work out how to bring in after him the door that makes the way out, with a Pair found in the castle");
+the maps "Doom II only for now", and of Doom's own: "forget about Doom maps, we won't want to requite one more wad
+for user to have". What follows is the session's (Claude on Fable) design from those answers; Vadim has read the
+three choices and none of the particulars.
+
+**In one line.** The pit, the whole Circle of Death, through id's exit of it into The Citadel, through the castle
+to its courtyard, from there into Dead Simple's arena for the last fight, and with what the last fight gives back
+to The Citadel's exit building, where the night room stands behind id's three bars.
+
+1. **Circle of Death, whole** (piece 5; "Owed", MAP26, "more of Circle of Death": its three points). Nothing of
+   MAP11 is cut: the north-west building behind the red door, the north tunnel, the big hall in the north-east with
+   its two high rooms and the water shaft, id's exit room, the east court and yard, the plasma room, the ledges in
+   the south-east, the south nukage and the blue armour's cave, the south-west corner. id's lines work as id's (the
+   switch in 58 that raises the strip to the island, the line on the island that opens the teleporter booth to the
+   high ledge, the switch in the high room 126 that lowers the blocks in the shaft, both teleporters).
+   - **Keys.** MAP26's own cards open id's doors (the red card is in hand since Underhalls, the blue one since K:
+     the SE gate asked for it). id's red key and blue card are taken out, as now.
+   - **The island.** Its bridge rises by id's switch in 58 or, as built, when everything on the island is dead:
+     whichever comes first, and only once. Its prize stays (the blue armour); id's two cell packs go back to the
+     high ledge, which id's teleporter reaches again.
+   - **Secrets.** id's three (sectors 29, 107, 116) are secrets as id's are and are counted; the backpack (5), the
+     blur sphere (91) and the soulsphere (138), taken out of the third version as not reached, are back.
+   - **Tenants.** id's by their skill flags (53 on skill 3 in the whole map; the third version kept 12 of them),
+     Ajar's of the third version as they are (the cacodemons, the hell knights before the blue door, the island's).
+     id's three arachnotrons (things 141, 142, 215) are changed, since Dead Simple's 667 counts arachnotrons over
+     the whole level: the two of the east yard to hell knights, the one in the exit room's corridor to a baron.
+   - **The first doorway's far end** (251, from the pit) leaves the porch's east wall, which is id's way to the
+     east court again: it goes to the east court's north wall (line 151, own x 1728..1856, y 1600; sector 95), so
+     the player still comes out east of the ring and walks west through the porch.
+   - **Room 36** (behind id's blue door) keeps frame 108 and loses the doorway to the arena: beyond it is id's
+     south-west corner.
+   - **The way on is at id's exit**: where id's exit switch is (line 827, own x 2392, y 2560..2624, the east wall of
+     room 118), a fixed doorway 64 wide (the wall there is three lines of 64). It leads to The Citadel's start.
+
+2. **The Citadel** (Doom II MAP19, piece 6, on the 64 grid in the void east or south of the other pieces; its own
+   music by place; its checksum in `classic.CHECKSUMS`). Whole, with id's monsters (174 on skill 3, 103 on 1-2, 208
+   on 4-5: imps, demons, spectres, zombiemen), but:
+   - **The doorway from the Circle** has its far end in the alcove behind id's start (sector 180, own x 432..496,
+     y -2256..-2240: 64 wide and 16 deep, in the north face of the solid six-sided block south of the start; its
+     floor 8, its ceiling raised from 72 to take the doorway): the player steps out where id's level begins, the
+     gatehouse and the bridge before him. The doorway is 64 wide at both ends, as the alcove and id's switch are.
+   - **id's three skulls** are taken out of their places (things 370 blue, 404 red, 405 yellow) and lie behind
+     the bars (point 4). **id's arachnotrons** (type 68: one on skill 3, two on 4-5) are changed to hell knights.
+   - **The courtyard** (sector 39, the middle of the castle) gets the doorway to the arena, 128 wide as the other
+     two: its near end in the courtyard's west wall (line 404, own x -368, y 176..720, takes one at 128..416) or its
+     south-west one (line 402), its far end where the second doorway's is now, in the east face of Ajar's block in
+     Dead Simple (252). So the arena is reached only through the castle, and is the last fight as before.
+   - **One sky.** A joined level has one sky, and The Citadel is of Doom II's second sky: it stands under MAP26's.
+   - Nothing else of id's is changed: its lifts, its teleporter building in the north-west with the five pads, its
+     crushers, its secrets (nine sectors), its weapons. `budget.py`'s lines are printed again; nothing is added.
+
+3. **Dead Simple's arena** as built (666, 667, the megasphere, the three frames), but the stair that 667 raises
+   leads to no doorway any more: at its top **a TEAL leaf leans**, one of a Pair. The vestibule, its door and the
+   third doorway go.
+
+4. **The way out: The Citadel's exit building.** id's exit building (sectors 10 to 18 north of the castle: the
+   roofed walk, the three bars, the antechamber, the court with the exit pit) is cut away, and the hole it leaves
+   inside its thick wall (own x -64..512, y 2176..2688; the wall is 64 thick with void in it) holds Ajar's block:
+   - **a forecourt** at the south, joined to id's steps (sector 9) where the walk was, in id's walls;
+   - **the usual night room** north of it (`ajarmap.way_home`, 320 by 256: BLUE's far side in its west end, the
+     brass frame in its east end, the stars, the candelabra, its supplies), with **a grille across its middle that
+     has no gap** (a new value of `way_home`'s `grille`; MAP08's grille with its gap is unchanged). The west half
+     is where BLUE leads, from wherever it hangs: a look through the grille and no more;
+   - **the brass frame takes any door** (`only` off: plain brass, no inlay; "Owed", MAP26, "the way out's brass
+     frame takes any door"). Only BLUE hung there makes the way out, as in every night room;
+   - **in the east half's north wall a second frame, with the other TEAL leaf hung in it and rusted to it**
+     ("Rusted to its frame.", as an old door: nobody takes it down or swaps it out). It is open: whoever hangs the
+     first leaf anywhere has a doorway into the east half, both ways, and a door can be carried through it;
+   - **between the forecourt and the east half, id's three bars** in an opening 64 wide, as id's stand (own x
+     192..256: blue 8 wide, red 16, yellow 8, gaps of 8 beside and between them, the bars 8 deep; sectors 12, 13,
+     14, lines 1185, 1176, 1180), shut. One or two of them open is no way (the widest gap is then 40); all three
+     open, the opening is 64. They are id's key doors and want skulls (locks
+     that MAP26's cards do not open). **The three skulls lie on the runner before the brass frame**, seen through
+     the bars from the forecourt with the brass frame and the TEAL door. Taken, they open the bars from either side
+     and for good: a way on foot between the east half and the forecourt, for whoever has already been in.
+   So the Citadel's own puzzle (three keys in three towers, bars at the exit) is solved the other way round: no key
+   is found; the keys are behind their lock, and a door is what gets there.
+
+5. **The puzzle, as the player meets it.** From the hub on, BLUE hung in a gate shows the night room, a grille, and
+   beyond it a brass frame, a TEAL door hanging open on nothing and three skulls. In The Citadel the same room is
+   seen from its other side, through bars that ask for the skulls. The castle leads to the arena; the last fight
+   raises the stair; at its top the first TEAL leaf. Hung in any frame (the arena has three) it opens onto the
+   night room's east half. BLUE has to be carried through it and hung in the brass frame: if BLUE was left hanging
+   or lying anywhere, it is fetched first (the skulls, taken on the first visit, open the bars, so the walk back
+   from The Citadel's side is short). No door but BLUE makes the way out there; the frame refuses none.
+   What is forced: the blue card (the pit), the Circle to id's exit, the castle to its courtyard, 666 and 667, the
+   first leaf, BLUE. What is free: the order of everything before the pit as now; the Circle's and The Citadel's
+   other places, secrets and weapons; where the leaf is hung; whether the bars are ever opened.
+
+6. **Underhalls' blue armour room is left by VIOLET's far side alone** (a mend of the level as built, found by
+   this version's model). id's two other ways out of it (the ledge 88 over the yard, the teleporter 94 to the
+   start: "out only", kept until now) are shut: the ledge's opening stays as a window nobody passes, the pad is
+   plain floor and its lines do nothing. Why: they lead out and not back, and they are the one way to leave a
+   place that is shut off behind the player. In the level as built: RED hung in a hub gate, GREEN carried through
+   it and hung in The Crusher's hall, RED taken down and carried in through GREEN, hung in the hall's other frame,
+   VIOLET swapped for GREEN, out through VIOLET, the armour room and its ledge: The Crusher is shut for good with
+   the yellow card in it (eleven moves, nobody's accident, but there). The model as built has no swap (a carried
+   door changed for a hung one in one move, which the game has), so it printed True; with the swap it finds 344
+   such states, and this version's first model 3240, every one of them by that ledge. With the two ways shut
+   there is none. The room is then as K is: in and out by its door.
+
+7. **Put aside, and why.** (a) Both leaves loose (the one in the night room taken down and carried out): a state
+   with no way to the end exists (a colour door whose far side is shut off, VIOLET's, left in the brass frame, the
+   leaf carried out through Underhalls' blue armour room, whose own ways lead out only), and the model grew past
+   three million states. (b) The night room's east half entered on foot with empty hands (a squeeze) and a swap of
+   BLUE for the leaf at the brass frame: needs (a). (c) The skulls in their towers opening the bars as id made it:
+   Vadim chose against a key hunt. (d) GREEN hung in the brass frame and BLUE walked to Underhalls' closet (the
+   first thought in "Owed"): it still works once the first leaf has brought GREEN in, and is harmless.
+
+**The model** (`tools/puzzle26.py`). Places: the third version's without VS, and CR (the Circle but its two key
+doors' parts), R36 (behind the blue door, frame 108), ON (behind the red door: the north-west building, the hall,
+id's exit room), T (The Citadel: yard, castle, courtyard, forecourt), NRW and NRE (the night room's halves; the
+brass frame in NRE). On foot: SP-CR; CR-R36 with the blue card; CR-ON with the red card; ON-T; T-DA; DA-DY with
+666; DA-DT with 667; T-NRE once the bars are open (a move in NRE: the skulls). A sixth door, TEAL (the loose leaf),
+at home in DT; hung in a frame it joins that frame's place and NRE, both ways. BLUE's far side is NRW. The brass
+frame takes any door; a door carried to a frame that holds one is swapped for it (a move the model did not have).
+The end: BLUE in the brass frame, the player in the night room. Lines to print, each True: finished from every
+state reached; the third version's forced and free orders but its two of the vestibule; the Circle and the pit only
+with the blue card; The Citadel only with the red and the blue card; the arena only by The Citadel; the brass
+frame's half only after 667; the end only with BLUE in the brass frame and 667.
+AR has no way on foot (point 6).
+**Its size.** A sixth door multiplies the states (the session's first try, with the frames as now, passed 2.5
+million and was stopped). So frames that are one another's equal are merged further than now: two frames are equal
+when their places are joined on foot, both ways, with the keys and flags of the state and every gate taken as hung
+(so that no later move parts them): then a door in either can be carried to the other, and it does not matter in
+which of them it hangs. That makes one group of the frames of the pit's corridor, room 36, the arena and its yard.
+S, SE, a key gate whose alcove still holds its door and the brass frame stay apart. Measured on the session's
+prototypes (2026-12-03, in the tools image, on a shared machine): the model as built with this merge prints its
+fourteen lines as before, all True, the shortest way 13 moves, with 144005 states for 524969 (2 min 23 s for about
+6 min); this version's model 935973 states and 7527272 moves, finished from every one, the forced orders True,
+the shortest way 15 moves, 11 min for the first search alone. The four free orders each search the whole again
+(25 min 43 s in all on an earlier prototype, True): they are to stop at the first end they find, and the build
+keeps the model's lines beside the hash of `tools/puzzle26.py` and prints the kept ones while the file is
+unchanged, so that a build that does not touch the model does not run it.
+
+**Tests** (`src/zscript/map26.zs`): MODE 1 the way through by the new route to `levelExited=1` (BLUE carried along;
+the leaf hung in the arena's north frame; the skulls taken, the bars opened from inside); a second walk in which
+BLUE is left hanging in a hub gate, seen through from there, and fetched after the leaf is hung; MODE 2 the gates
+with BLUE's far side behind the grille; MODE 6 the music by place with The Citadel's own; MODE 8 the Circle's
+things of id's that work again (the switch in 58 and the bridge only once, the booth and the high ledge, the shaft's
+blocks, the three secrets counted) and the night room's (the rusted leaf refuses to come down or be swapped, the
+bars refuse the cards, any door hangs in the brass frame and only BLUE ends the level); MODE 9 and 10 views of what
+is new; mapcheck, thingcheck, itemcheck (the skulls and every item of the two whole maps within reach); the labs
+and MAP24, MAP25 unchanged (`way_home`).
+
+**What MAP26 will still owe after it:** played by hand and the fights tuned (The Citadel's and the whole Circle's
+included); a Pair is in, the exit puzzle is in, the frame of MAP26 takes any door (the other maps' brass frames
+stay owed); **puzzle places of other Doom II maps** (Vadim, above: asked for, nothing designed, to be settled with
+him after this version is played: the session's candidates were The Pit, Nirvana's key trap, The Chasm's ledges,
+Monster Condo's library).
+
+## MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)
+
+Built by a worker (Claude Opus) from the section above, in the task `map26-fourth`. Everything is as decided there
+but what is listed under "Different from the design".
+
+**What is built.**
+- **Circle of Death whole** (piece 5, `circle()` in `tools/map_anydoor.py`): nothing of MAP11 trimmed. id's things
+  for multiplayer only taken out (thing 4 a super shotgun, 5 cells, 235 a berserk, 236 cells, 237 a cyberdemon); id's
+  red key and blue card out; id's three arachnotrons changed (141 and 142 in the east yard to hell knights, 215 in the
+  exit room's corridor to a baron). The prize on the island is the blue armour; id's two cell packs are on the high
+  ledge again. The first doorway's far end (251) is in the east court's north wall (line 151), 128 wide; room 36
+  keeps frame 108 (line 437); id's exit switch (line 827, an exit special no more) is the third doorway's near end
+  (153), 64 wide, 128 high, arch "frame". id's three secrets (29, 107, 116) count; the backpack, the blur sphere and
+  the soulsphere are back.
+- **The island's bridge** rises once: by id's switch in 58 (line 462) or when the island's tenants are dead,
+  whichever is first; the other is refused afterwards (`Map26.BridgeSwitch` cancels the switch's line in
+  `WorldLinePreActivated`).
+- **The Citadel** (Doom II MAP19, piece 6, at x + 11776: own x 8832..14400, y -2752..3264; `citadel()`; checksum and
+  music D_SHAWN2 in `classic.CHECKSUMS`/`MUSIC`). id's monsters by skill (103 / 174 / 208). Taken out: the exit
+  building (sectors 10 to 18), id's three skulls (370, 404, 405), the things for multiplayer only (21 a shotgun, 233
+  a plasma gun, 234 a chainsaw, 432 a BFG, 434 and 435 cells, 436 a cyberdemon); the arachnotrons 226 and 433 are
+  hell knights. The alcove behind id's start (sector 180) has its ceiling at 136 and the third doorway's far end
+  (253, line 2, 64 wide, 128 high). The courtyard's west wall (line 404) has the second doorway's near end (152) at
+  128..256, 128 wide, 128 high, and its far end (252) stays in Ajar's block in Dead Simple. The thick wall where the
+  exit building was is sealed at y 2176 (a seam on line 1196, its lower face STEP6).
+- **The way out** (`way_out()`): the forecourt (own x -64..512, y 2176..2376, floor 0, ceiling 128, The Citadel's
+  look and music), id's three bars in an 8-deep strip at y 2376..2384 (blue x 200..208, red 216..232, yellow
+  240..248, gaps of 8; tags 6004 to 6006; DOORBLU/DOORRED/DOORYEL), each face a Door_LockedRaise with its skull
+  (locks 5, 4, 6: the skull alone, so no card opens them), usable from both sides, opening for good; the night room
+  (`ajarmap.way_home(..., grille="shut")`, 320 by 256 at own (0, 2384)): BLUE's far side in the west half, a grille
+  with no gap at x 160, the brass frame (190) in the east half taking any door; frame 109 (128 wide) in the east
+  half's north wall with the second TEAL leaf hung in it and rusted; the three skulls on the runner before the brass
+  frame; the soulsphere and the medikit in the east half.
+- **The Pair** (`ajarmap.pair(m, TEAL, ..., rusted=1)`): the loose leaf at the top of the arena's stair (where the
+  third doorway was), the other in frame 109. New in `ajar.zs`: `AjarDoor.rusted` (flag 5, `RUSTED_LEAF`, read at
+  load): "Rusted to its frame." for taking it down or swapping it, as an old door; the leaf is not nailed (the Pair's
+  far side works as any).
+- **Dead Simple**: the vestibule, its door, the third doorway at the stair's top and its recess are gone; the stair
+  still rises with 667.
+- **Underhalls' blue armour room** (point 6): the ledge's edge (line 304) blocking, the teleporter pad (94) plain
+  floor (CRATOP2) and its line (423) without a special.
+- **The model** (`tools/puzzle26.py`): as designed; its lines are kept in `build/puzzle26.json` beside the SHA-1 of
+  the file, and `tools/build.py` prints the kept lines while the file is unchanged (the build then takes no time for
+  it). Run by hand (`python3 tools/puzzle26.py way`, 12 min 51 s): 935973 states, 7527272 moves, finished from every
+  state, every forced line True, the end only with BLUE in the brass frame and 667 (42657 states the end is a move
+  from), the four free orders True (82535 / 84433 / 102431 / 88235 states to the first end), the shortest way 15
+  moves.
+- `ajarmap.way_home(grille="shut")`: the grille without its gap (three AJGRIL lines across the room's middle). MAP08's
+  grille is unchanged.
+
+**The level's counts.** 621 sectors, 3267 lines, 1176 things; the TEXTMAP 800 KB. Monsters (skill 1-2 / 3 / 4-5):
+A 27/38/43, J1 5/7/8, H 5/7/9, H's waves 10/16/21 and 4/6/8, NE 6/12/18, NW 12/24/26, SE 14/25/31, O (the Circle)
+24/62/93, T (The Citadel) 103/174/208, C 40/73/95, K 1/1/1, D 27/44/62: 278 / 489 / 623 in all. Budget, skill 3:
+hp 52260, ammunition 112430 (x2.15); skill 1 x4.02, skill 4 x1.48. By place on skill 3: O hp 13080 (damage 26340),
+T hp 14550 (23180), NR nothing.
+
+**Different from the design.**
+- The bars: with id's sizes two bars open (blue and red, or red and yellow) leave a gap of 48, not 40, which a player
+  passes. It changes nothing: the three skulls lie together and are had at once.
+- The candelabrum in the night room's north-east corner is taken out: it stood in frame 109's doorway. The room's
+  supplies are in the east half (the west half is not reached).
+- "A TEAL door hanging open on nothing" is not what is seen: a Pair leaf whose twin is not hung is drawn shut, so
+  until the first leaf is hung the rusted one shows shut.
+- The Circle's way into The Citadel is 64 wide and 128 high at both ends (the exit room is 128 high).
+- The night room's west end lies at own x 0, so the west recess (BLUE's far side) reaches x -96, inside the thick
+  wall's void.
+- The night room's sectors are piece 0 (Ajar's own music); the forecourt and the bars are piece 6 (The Citadel's).
+- The bars' lines are usable from either side (`playeruseback`): the night room's face was built with the bar on
+  its front side, and USE from the room did nothing (found by MODE 1).
+- The tests put the player across id's way between the red door and the exit room, and between The Citadel's start
+  and its courtyard (id's lifts, crushers and teleporters are not walked by script). The second walk (BLUE left in a
+  hub gate and fetched through the leaf) is in MODE 8, not MODE 1.
+
+**Tests** (2026-12-03, the worktree's build; smoke tests in the tools image): MAP26 MODE 1 84 checks, 0 failed,
+`levelExited=1` (the first run failed 3: the bars could not be used from the room, mended above; a walk's tolerance);
+MODE 2 90, MODE 3 15, MODE 4 1, MODE 5 5, MODE 6 26 (The Citadel's music D_SHAWN2 by place), MODE 7 14, MODE 8 52 on
+skills 1, 3 and 5 (`+skill 0`, `2`, `4`; the first run failed 3: the island's cells, which are on the high ledge
+again; id's slow raise of the strip, 128 in 256 tics; id's shotgun guy standing before the pad), all 0 failed; MODE 9
+79 views, MODE 10 17 looks. The labs EIGHT (MODE 1, 34) and CLASSIC (MODE 1, 33), MAP24 (MODE 1, 57, `levelExited`)
+and MAP25 (MODE 1, 124, `levelExited`): 0 failed. `classic.py mapcheck MAP26`: 96 problems (main: 35); the new ones
+are id's own placements in the two whole maps (things touching walls, 32-wide slots, MAP19's two imps in its closet
+250, reported in the void), none in Ajar's rooms. `thingcheck`: 20 (main 19): the new one is id's, two spectres of
+MAP11's sector 57 (things 165 and 170) overlapping. `itemcheck`: 0. `leafcheck`: frames 109, 152, 153 and 190 clear
+as posed, 108 clear now (was hinged on its other jamb); the arena's gates as on main.
+
+**Left out, and in "Owed"** (MAP26): played by hand and the fights tuned (The Citadel's and the whole Circle's
+included); puzzle places of other Doom II maps (Vadim, 2026-12-03; nothing designed). Nothing of the design is left
+out.
+
+## MAP25: AFTER's music, the wind and the machine's hum (built 2026-12-03)
+
+Built by a worker on Opus from the session's brief: AFTER could not be told from NOW by ear. Two more items were
+added while it was built: the words the first time the player is AFTER, and what was killed NOW lying AFTER as old
+remains (Vadim, playing: the corpses from NOW lay AFTER as fresh ones). The machine's other words (EXPERIMENT's new
+wording, the second mouth's, "own time", "not running") were asked for and then cancelled: another task
+(map25-machine-after) rebuilds the machine's way AFTER and writes them. EXPERIMENT is as on main.
+
+Files: `src/zscript/then.zs` (AFTER_MUSIC, AfterMusic, the wind made in Setup), `classic.zs` (AjarClassic.WorldTick
+AFTER), `after.zs` (AjarSkyWind, AjarAfterRemains), `ledger25.zs` (HumTick, AfterTick, AFTER_WORDS), `half25.zs` and
+`map25.zs` (MODE=20), `tools/sfx.py` (the two loops, AMBIENT), `src/trnslate.txt` (AjarDustAfter),
+`tools/smoke_MAP25_20.cfg`.
+
+**What is there now**
+- *AFTER's music.* On MAP25, while the player's time is AFTER and his sector has no `user_music`, Doom II's "Adrian's
+  Asleep" plays (`D_ADRIAN`, from the IWAD). The level's piece AFTER is named by the map's name beside BEFORE_MUSIC
+  (`AjarThenHandler.AFTER_MUSIC`, `AfterMusic()`: "D_ADRIAN" on MAP25, "" elsewhere); a level that names none plays
+  NOW's music AFTER as before (the after lab: musicAfterStillNows holds). Crossing between NOW and AFTER is a change of
+  time in AjarClassic.WorldTick: made at once. Entryway AFTER (the classic package's piece 2, `user_music` D_RUNNIN)
+  plays its own, after the wait by place as NOW. Back NOW the rule is NOW's as before; doomMusic is set only by a
+  piece's own music, never to D_ADRIAN. then.zs's own music by time (levels without AjarClassic) follows the same rule.
+- *The wind.* `ajar/wind` (`sounds/ajwind.wav`, `tools/sfx.py wind_after`): noise low-passed under 700 Hz plus a band of
+  it through a resonator whose centre sweeps 280..760 Hz with the gusts, three slow swells in an 8 s loop (down 8 dB at
+  its quietest tenth); the loop's tail laid over its start with an equal-power fade, every swell and sweep a whole
+  number of turns in the loop, the level set by gain and limiter alone; the build asserts that the step from the last
+  sample to the first is no bigger than the 99.9th percentile of the steps inside (`seam_ok`). RMS -18 dBFS, peak -7.2. Played by
+  `AjarSkyWind` (after.zs): one still thing, made by AjarThenHandler.Setup on a level with AFTER where some sector AFTER
+  has a sky ceiling (`skyflatnum`, by the ceiling texture, not by a list): on MAP25 with the classic package 88 sectors,
+  336 edges (a line of a sky sector with no sky sector behind it). Its own channel on its own thing, ATTN_NONE, at FULL
+  (0.6) while the player stands AFTER in a sky sector, falling as the square of 1 - d/512 with his distance d from the
+  nearest edge, nothing from 512 on, nothing NOW, THEN or BEFORE; stopped while nothing. Asked for every tic it is heard
+  (CHANF_LOOPING holds NOSTOP), its volume set each tic, so a load brings it back as saved. None on the after lab (no
+  sky).
+- *The hum.* `ajar/hum` (`sounds/ajhum.wav`, `machine_hum`): 55 Hz and its harmonics with a second 110.5 beating
+  against 110, a faint air hiss, breathing twice a loop; a 6 s loop (every tone whole cycles in it), RMS -20 dBFS.
+  MAP25's machine had no sound of its own while it ran (only the start's). AjarLedger.HumTick: two still things
+  (AjarFireSound) at the machine's spot, (1152, 1760) NOW and (7296, 1760) THEN, 48 over the floor, play it at 0.5,
+  ATTN_NORM (nothing beyond 1200) while AjarLedger.running, asked for every tic; stopped when it stops. None AFTER (the
+  hall AFTER is more than 1200 from both). THEN is the one that matters once the clocked door opens onto AFTER (the
+  machine-after task); NOW left as built. MAP21 unchanged (AjarLedger is MAP25's).
+- *The words AFTER.* The first time the player's time is AFTER (whatever brought him), once per level, kept in a save:
+  "AFTER.\nForty years on from your own time." (`AjarLedger.AFTER_WORDS`, AfterTick).
+- *The remains AFTER* (`AjarAfterRemains`, after.zs): each time the player's time becomes AFTER, and on a load with him
+  AFTER (a transient field), AjarLedger.AfterTick brings them up to date: for every monster lying dead NOW (a corpse,
+  health 0 or less) that has none, its own last frame (the end of the state chain it is in) at the same spot AFTER
+  (AjarThen.At), on the floor AFTER, in `AjarDustAfter` (src/trnslate.txt: every index by brightness onto one ramp
+  from (0.08, 0.07, 0.06) to (0.60, 0.55, 0.47): darker than then.zs's AjarDust, grey-brown). None where that spot is
+  not AFTER, is out of the level, has less than 16 under its ceiling, has its floor more than a step (24) over the floor
+  the corpse lies on NOW (a heap), or where a point half the body's width (at most 16) off it on both axes fails the
+  same (a wall). Remains of a monster gone, alive again or no longer NOW go at the same update. Not solid, not
+  shootable, no tid, not a monster, not counted, nothing moves them (a class of its own: then.zs's company and kennel
+  know only AjarThenCorpse). A monster that dies AFTER lies as it fell. MAP25 only (the ledger calls it).
+
+**Tests** (`MAP=MAP25 MODE=20 tools/smoke.sh`, needs build/ajar-classic.pk3; `tools/smoke_MAP25_20.cfg` saves at 700
+tics and loads 20 after; all checks read the handlers' and things' own state: under smoke.sh's -nosound the engine
+plays nothing): 39 checks, 0 failed
+(on the full build). In order: the classic package loaded; Entryway NOW its own (D_RUNNIN); the hum on while the machine
+runs, its two emitters in the hall NOW and THEN, none AFTER; through the second mouth's doorway into the hall AFTER:
+D_ADRIAN at the very tic of the crossing, doomMusic still D_RUNNIN, no wind in the hall AFTER (512 or more from the
+sky), the hum not heard there, the words AFTER said; two imps killed NOW in D by script before: their remains at the
+crossing at the shifted spots, on the floor, in AjarDustAfter, the imps' own sprite and frame, not solid, not
+shootable, not monsters, not counted, no tid, total_monsters unchanged; walked through; the wind at FULL in D AFTER
+under the sky (starts 1), D_ADRIAN there; less near the sky (at (-1200, -5000) NOW's x: 80 from the edge, 0.427);
+Entryway AFTER its own (D_RUNNIN; the wind there 0.059); back NOW through the doorway: the music as today's rule
+(sdBackNowMusicAsToday, see Choices), the wind off at once; no wind NOW in D, nor THEN; a taken region NOW plays
+Doom's; the hum off when the machine stops (by USE THEN at frame 170), on again when it runs (starts 2); imp A revived
+NOW, then into AFTER again: its remains gone, B's still there (1); the words not said again; save and load AFTER:
+the wind as it was (on, 0.6, its start count kept), D_ADRIAN, the hum on, one set of remains, the words not said
+again, 10 tics later one more update and still one. Info: 88 sky sectors AFTER (13 by D's and C's line, 2 of
+Entryway's, 24 in the court's box), 336 edges; the wind at (-1200, -5000/-5200/-6000/-7000) AFTER 0.43/0.38/0.12/0.01,
+at (500, -912) 0.22, at (1152, 1700) and (352, 2080) 0.
+
+**Regressions** (on the full build `AJAR_OUT=build/full.pk3 ./build.sh`): MAP25 MODE=1 124 (levelExited), 10 75 (levelExited), 15 42, 16 12,
+17 4, 18 4, 40 16; MAP=AFTER MODE=1 20, 2 29, 5 17 (musicAfterStillNows holds); LEAK MODE=1 25; MAP21 MODE=1 92
+(levelExited); MAP24 MODE=1 57 (levelExited): 0 failed each, no script errors. MAP26 and EIGHT do not exist in this
+tree (not run). MODE=17's two counts: 115/94 then 116/96 awake as found, 15 then 14 with D2..D8 shut, on two runs of
+this branch; on the base build (89eec18) two runs gave 116/96 and 116/96, 14 and 15: they vary from run to run on the
+base too (PLAN.md's earlier record says 116/96 and 13). mapcheck (3011 sectors, 1417 things, 409 monsters, 2 secret
+sectors), thingcheck and itemcheck of map_opendoor: 0 problems each. Every map's wad of the build (60, MAP25's too:
+nothing in a map changed) byte for byte as the base build's.
+
+**Choices made where the design left room**
+- The after music by the map's name in then.zs (`AfterMusic`), as BEFORE_MUSIC is: no thing or field in the map, no wad
+  change.
+- The wind non-positional (ATTN_NONE: the wind is all round), its volume by the player's distance from the nearest sky
+  edge (walls and openings alike: a room beside the sky hears it faintly through the wall); the square of the fade,
+  FULL 0.6. Every sky sector AFTER counts, so it is heard faintly in Entryway AFTER (0.06 at its start), at (500, -912)
+  AFTER 0.22, and not in the machine hall AFTER (512 or more off). NOW's sky has no wind: the wind is AFTER's alone.
+- The hum from two still things the ledger makes at its first tic (no new DoomEdNum, no wad change).
+- The remains hooked to AjarLedger (MAP25's own thing), a class of their own rather than then.zs's AjarThenCorpse, so
+  that nothing of the company code, the kennel's weighing or the tests that count old corpses sees them.
+- Back NOW through the standing doorway the player steps out into its recess, which has no region: NOW's rule there is
+  the level's own music (AJM_DEAD) at once, and the hall's Doom music (D_RUNNIN) after the wait by place. So it was
+  before this task (AFTER played NOW's rule there too); kept, as the brief asks; the check follows today's rule
+  (sdBackNowMusicAsToday).
+
+**Not done, not verified**
+- Nobody has HEARD any of it: the wind's loop, its level beside the music, the hum, the seams. The smoke tests run
+  -nosound; the loops were measured (length, peak, loudness, envelope, the seam's step), not listened to. The volumes
+  (wind 0.6, hum 0.5, the files at -18 and -20 dBFS RMS) are guesses to be judged in play.
+- That GZDoom restores the looping channels from a save was not heard either: the code asks for them every tic, so it
+  does not rely on it.
+- The remains' look was not looked at (no view shot of them).
+- The machine-after task will change the machine hall NOW (sealed) and the clocked door's way: MODE=20 walks the second
+  mouth's doorway as main has it today; that task adapts it.
+
+## MAP25: the machine is the way AFTER, in one step (built 2026-12-03)
+
+Built by a worker on Opus from Claude on Fable's brief (branch `map25-machine-after`), with Vadim's addition on the
+doors left hanging made in the same branch.
+
+**The rule**, in Vadim's words: "Far side AFTER only when door set into machine. This way it moves me between AFTER
+and THEN. Door set in any other frame moves me between NOW and THEN." And on the doors left hanging: "Door should be
+there 80 years old, it makes sense."
+
+**The engine** (`src/zscript/then.zs`; the lab first, committed alone). A machine's frame is a frame THEN with
+args[4] `CLOCK_MACHINE` 8 (`ajarthen.Times.machine_frame`) on a map with AFTER: it takes the clocked door only; hung
+there, the clocked door's other leaf hangs AFTER in the frame at the same spot (its far end, `CLOCK_ONLY`: it takes
+nothing else). The frame NOW at that spot (if any) stays empty for it. The leaf AFTER is not taken down there: USE says
+"The machine holds the clocked door.\nIt comes down only THEN." at most once in 350 tics (`MachineRefuses`), and
+nothing in between. Taken down THEN, both leaves go at once, and whatever stands across the far end's portal line
+AFTER is set clear of it on AFTER's side (`MachineClear`: nothing stuck, nothing cut in two).
+
+**A door left hanging, AFTER** (`OldHangAfter`, `OldShutWords`, `OldBlocker`; `AjarDoor.oldShut`). On a map with
+AFTER and old doors on (MAP25, the after lab), a colour door hanging NOW, THEN or BEFORE in a frame whose spot has a
+frame AFTER has an old self in it AFTER: forty years if hung NOW, eighty THEN (ninety BEFORE, which no map has). It is
+shut: args[0] 0, so its frame's line is the blocking wall `Link` makes of a frame with no target (blocking, block
+everything, no portal: nobody walks, sees or shoots through, no monster uses it), even where the door's far side
+exists AFTER. It is drawn on that line, as a shut Pair leaf is (the "drawn on its line" way): the line's mid texture
+is the leaf's shut face, `AJDQn` forty years (the fifty-year leaf's look), `AJDEn` eighty; its sprite is hidden.
+Rusted to its frame as any old door (no take, no swap; "Rusted to its frame."); USE at it says "Rusted shut. Eighty
+years in its frame." (or "Forty years") at most once in 350 tics, "Rusted to its frame." in between. It goes when its
+door comes down. While a door (any) hangs in a frame AFTER, a colour door does not go into the frame at its spot NOW or
+THEN ("A door hangs in this frame at a later time."); the clocked door is not kept out (it leaves no old self). Not
+in a machine's far end, nor in a frame for the clocked door only. `tools/gfx_olddoor.py` draws the eighty-year leaf as
+the ladder's third step: sprites `AJE1..AJE6` (always in the package; unused by the engine, which draws on the line;
+for the look task's BLUE as found) and the textures `AJDE1..6` (eighty) and `AJDQ1..6` (forty or fifty).
+
+**The after lab** (`tools/map_after.py`, `aftertest.zs`): the machine's frame in M's south wall (108 NOW plain, 128
+THEN the machine's, 168 AFTER its far end, a pocket of three lines AFTER in front of 168); MODE=12 its 38 checks (the
+leaf AFTER and none NOW; the NOW frame empty and still taking doors; walked, seen and shot both ways; other frames NOW
+to THEN; the leaf AFTER not taken, its words; down only THEN, both leaves at once, a monster in the mouth AFTER set
+clear and not stuck; a monster AFTER not THEN through the pocket; a colour door carried THEN to AFTER and back; a save
+AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1's "redThenOldNowNotAfter" is now
+"redThenOldNowAndAfter" (RED THEN in 121: old RED NOW in 101, and AFTER in 161, eighty years, shut).
+
+**MAP25 as built now**
+- THEN as before: the machine's frame 170, the shutter, the desk's two keys, the clocked door hung there runs it.
+  The first hang says "EXPERIMENT 1.\nIn the machine the clocked door reaches twice as far:\nforty years after your
+  own time." No line on first coming AFTER (after25-sound's).
+- AFTER: the clocked door's other leaf in 210, the machine's south face in the machine hall AFTER, a pocket of three
+  lines in front of it (nothing of Doom's goes THEN). The arrival is quiet: no monster in the hall, its post, corridor,
+  passage, night room AFTER. The post's supplies (backpack, two rocket boxes, two cell packs, blue armour, soul sphere)
+  in the ruined post AFTER, the megasphere on the dais AFTER (no tid: AFTER is no leak). The red skull's Doom door
+  across the neck AFTER, on Ajar's side of Entryway's seam (`map_opendoor.Level.neck_door`, leaf y 1696..1712): its
+  key face north to the passage (Door_LockedRaise, lock 129, no delay: once open it stays open), from Entryway's side
+  Door_Open without a key. BLUE leans in the hall AFTER; the way out is BLUE in the brass frame AFTER (177) alone.
+- NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
+  shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
+  brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+- **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
+  frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
+  megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and
+  the ledger's neck fields).
+- **Kept, and why**: the hall NOW and its rooms (their sectors are the twins `map_opendoor_after.dress` takes AFTER's
+  look from; MAP21's pieces, `tools/post21.py`, are laid at both times); the NOW pocket's sector (AFTER's twin); the
+  brass recess NOW (the cover's region and AFTER's twin); the ledger thing NOW; BLUE's far side NOW 202 (the door's
+  own: wherever BLUE hangs NOW, or THEN with its old self NOW, it opens onto the night room NOW, a dead end with no
+  frame and nothing in it, the way back by BLUE itself; the model proves it harmless). `after.zs` (`AjarStanding`)
+  stays for the lab.
+- Measured (the full build): MAP25 3011 sectors, 1417 things before; 3001 and 1354 now. Monsters NOW and THEN (with
+  the key ambushes) skill 1 146, 2 221, 3 287, 4 287 before; 137, 206, 267, 267 now. AFTER 747 sectors before, 750
+  now; monsters AFTER 109, 165, 220, 220 before and now.
+
+**The model** (`tools/puzzle25.py`). Restated: steps E, 6 and 7 (through 170 and 210 into the machine hall AFTER, the
+neck's door, back THEN, AFTER again); "nothing can be lost" (8200 states), "the experiment" (32664 states, the
+clocked door in the machine joins the machine hall THEN to AFTER, nothing NOW), "no shorter way" step 7 (the brass
+frame NOW is no frame), RED needed (4768, and 280 more with the clocked door in the machine; AFTER beyond the machine
+hall needs the red skull), the two parts joined (108032), without the trip (RED 10096), without the red skull (3064
+and 49200), the post (1532), AFTER (54720 configurations; 133 hangs refused). Rewritten: the pocket ("the pocket NOW,
+sealed": 3064 configurations, its only link BLUE's far side NOW, 2584 of them, a dead end), "AFTER is reached only
+through the clocked door in the machine" (160 links, each the two leaves'), "BLUE is never had before the experiment"
+(150736 and 9536 states; 8 hangs refused in the machine), "the way out through the machine" (24 states of the game),
+"BLUE's far side NOW is harmless" (1 state with the clocked door in hand there), the yellow card (133). Dropped: the
+second mouth's and the standing doorway's links and lines, the neck's opening, the brass frame NOW as an end. New: "a
+door left hanging, AFTER": a frame AFTER is free only while its spot holds no colour door NOW or THEN; 36 hangs over
+an old self AFTER refused, 36 colour doors kept out NOW and THEN by a door AFTER, the clocked door 9 times hung over
+one (no old self); 102 placements of RED, GREEN and BLUE NOW and THEN: no old self AFTER joins any two places; nothing
+can be lost (of the 32664 states with the machine run, 9504 have an old self AFTER, each played to its end; RED in
+161/162 and GREEN in 164 stay optional).
+
+**Tests** (each 0 failed; before → now):
+- MODE=1 124 → 123, levelExited (also with `CLASSIC=build/none.pk3`). The experiment ends AFTER through 210: new
+  sELeafAfterSeen, sENoFrameNow, sEInTheHallAfter, sENeckShutNow, sEArrivalQuiet, sELeafAfterNotTaken, sEBackThen,
+  sEAfterAgain; gone the last fight's and the NOW end's checks (sENoLeafAtTheNowEnd, sEInTheHallNow, sENeckOpen*,
+  sETheLastFight, sENowEndNothing, sEFightOnce); sEDownThenStops and sEHungAgainRuns now with 210. Step 6: the neck's
+  door AFTER (s6NeckDoorOpens, s6ThroughTheNeckAfter) in place of the second mouth and the doorway
+  (s6DoorwayOpenWhileRunning, s6RedDoorOpens, s6ThroughTheDoorwayAfter, s6BackNowThroughTheDoorway); back THEN and
+  AFTER again through the machine.
+- MODE=10 75 → 72, levelExited: the supplies and the megasphere AFTER (lgPostSuppliesAfter, lgMegasphereAfter,
+  lgNothingNow, lgBlueInTheHallAfter), the leaf AFTER (seen, not taken, quiet again, the leaf itself not taken), no
+  frame NOW, the neck NOW shut running and stopped, through to AFTER quiet and back, the neck's door AFTER (locked,
+  opens with the skull, stays open without it, walked both ways), the post AFTER, BLUE in the brass frame AFTER
+  (lgBlueInBrassAfter for lgBlueInBrass 117); gone the fight's waves, the NOW end's, the second mouth's red door, the
+  doorway's and the neck's opening checks.
+- MODE=3 20 → 20: blueRefusedCovered (frame 117) is now blueNoBrassFrameNow.
+- MODE=14 2 → 4 checks, five views (smoke_MAP25_14.cfg unchanged): the neck NOW shut, still shut with the machine
+  running; AFTER the Doom door shut, then open.
+- MODE=15 42 → 45 (smoke_MAP25_15.cfg waits 1200): laNoLeafAfter, laLeafAfterWhileHung,
+  laLeafAfterGoneWhenTheDoorComesDown, laLeafAfterAgain for the four doorway checks; new laNeckDoorShut,
+  laNeckDoorFromBehindNoKey, laNeckDoorStaysOpen.
+- MODE=16 12 → 12: caBlueRefusedAtTheMachineAfter for caNoFrameInTheMachineHallAfter; the chase now to the leaf
+  AFTER (caNothingThenAfterTheChase).
+- MODE=18 4 → 19 (smoke_MAP25_18.cfg saves at 700 and loads): the return as before, then a door left hanging AFTER:
+  oaThenRefusedWhileAfterHolds, oaBothDown, oaRedThenOldNow (old RED NOW in 101 onto 201), oaRedThenOldAfterShut
+  (161: eighty years, AJDE1 on its line, shut), oaTwoOldSelves, oaWalkStops, oaShotStops (a trace from the hall stops
+  on 161's line AFTER), oaUseSaysTheWords, oaNotTaken, oaGreenRefusedAt161, oaGreenTakenBy162, oaRedDownBothGone,
+  oaRedNowOldAfterForty (164: forty years, AJDQ1, shut), oaOneOldSelfAtTheSave, oaLoadedOneOldSelf.
+- The tour (MODE=5, `-nomonsters`, TIMEOUT=800): "tour over: 275 views" (was 276): the machine's views lose one (the
+  second mouth's door shut and open become the machine's north face NOW), AFTER's first views are the leaf AFTER in
+  the machine, out of it into the hall AFTER, the machine's north face AFTER, the post AFTER with its supplies and the
+  neck's Doom door AFTER. MODE=19 23 views. MODE=11 "theatre's views over", MODE=12 "gate views over".
+- Unchanged: MODE=2 23, 4 16, 8 28, 9 89, 17 4, 40 16; and 0 failed (no count taken before): MODE=6 22, 7 5, 13 13.
+- The after lab: MODE=1 20, 2 29, 3 6, 4 6, 5 17, 6 7, 7 4, 8 4, 9 4, 10 15, 11 0, 12 38 (new). MAP=LEAK MODE=1 25;
+  MAP21 MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP34 MODE=1 no warning.
+- mapcheck (3001 sectors, 1354 things, 409 monsters, 2 secret sectors), thingcheck and itemcheck of `map_opendoor`:
+  0 problems each. Every map's wad but MAP25's is byte for byte the build of the lab commit's (d088806 and the lab,
+  whose only wad change is AFTER's).
+
+**Choices** (where the brief left room)
+- The lab's machine frame is in M's south wall (x -320..-256); its NOW frame 108 is a plain frame (taking doors NOW
+  to THEN as any other).
+- The machine's words AFTER at most once in 350 tics; nothing said in between. The same for the old self's words,
+  "Rusted to its frame." in between (the refusal an old door NOW gives).
+- A door AFTER keeps a colour door out of its spot NOW and THEN (the model's "a frame AFTER is free only while its spot
+  holds no colour door THEN or NOW", read both ways); the clocked door is not kept out.
+- BLUE's far side NOW kept (see "Kept"): the brief's "no place NOW reached" holds for every place but the night room
+  NOW through BLUE itself.
+- The neck's Doom door is 16 deep at y 1696..1712, in the middle of the neck (NECK y 1664..1728).
+- The tour keeps one view where the second mouth's two were, so the AFTER views keep their numbers' order.
+
+**Not done, not verified**
+- Not played by hand. The fight AFTER is not fought by any test (as before).
+- The old self AFTER's look on its line was seen only close to, in one shot of MODE=18 (the player against 161
+  AFTER: `AJDE1`, grey split wood, red left in the panels' corners); not seen from across a hall, and `AJDQ1` in 164
+  not shot. No look board shot of either: the look board task will shoot them.
+- No test shoots a monster's path to a shut old self AFTER (no monster uses it: its line is a wall; not tried).
+- A ninety-year old self (BEFORE) is in the engine but no map has BEFORE and AFTER together; not tested.
+
+**After after25-sound was merged in** (2026-12-04; the sound branch at 11e697e, holding main at 37fe1dd: the MAP26
+mends). Joined as the coordinator (Claude on Fable) decided:
+- The machine's hum stays as built, from its spot NOW and THEN while it runs; NOW it is heard only through the sealed
+  hall's walls; nothing AFTER (`sdHumNeverAfter`).
+- The words: EXPERIMENT (this section's wording; the sound branch's own mend of it, "The clocked door opens onto this
+  very frame, forty years after.", gave way) is said THEN at the hang, "AFTER.\nForty years on from your own time."
+  on first stepping through; never at the same tic (MODE=20's new `wdExperimentAtTheHang`, then `wdAfterWordsSaid`
+  with the EXPERIMENT said once).
+- The remains AFTER as built; the last fight NOW is gone, nothing more to do.
+- The ledger keeps sound's AfterTick and HumTick on top of this rewrite; the neck's opening (NeckTick and its fields)
+  stays gone.
+- MODE=20 (SoundAfter) walks the new way: the machine run by script, THEN in front of 170, through to the machine hall
+  AFTER, and back THEN through 210 (`MachineThen`). `sdBackNowMusicAsToday` (back NOW through the second mouth) is now
+  `sdBackThenMusicAtOnce` (THEN's music at the crossing's tic, the hall THEN's as before the crossing),
+  `sdBackNow` is `sdBackThen`, `sdWindOffNowAtOnce` is `sdWindOffThenAtOnce`; every other check kept: 39 → 40.
+- On the full build of the joined tree (`built`), 0 failed in each: MAP25 MODE=1 123 and levelExited (the same with
+  `CLASSIC=build/none.pk3`), MODE=10 72 and levelExited, 14 4, 15 45, 16 12, 17 4, 18 19, 20 40, 3 20, 40 16; the tour
+  (MODE=5, `-nomonsters`, TIMEOUT=800) "tour over: 275 views"; MAP=AFTER MODE=1 20, 2 29, 12 38; LEAK MODE=1 25; MAP21
+  MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP26 MODE=1 74 and levelExited. mapcheck (3001
+  sectors, 1354 things, 409 monsters), thingcheck and itemcheck of `map_opendoor`: 0 problems each.
 ## Look: MAP25's AFTER, the board (2026-12-03; nothing chosen yet)
 
 AFTER, built in the second half, shows NOW's twin taken by Doom: the same rooms and walls, darker. This task gives it

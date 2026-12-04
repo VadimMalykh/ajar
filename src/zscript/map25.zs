@@ -2,8 +2,8 @@
 // MAP=MAP25 MODE=n tools/smoke.sh <out> (tools/smoke_MAP25_n.cfg). THEN is NOW + (6144, 0). Regions as puzzle25.py
 // numbers them; fire doors by their causes' tids (puzzle25.FIRE: D1 61, D2..D9 62..69, FW1 71, FE2 72, FW3 73,
 // FE3 74, FW4 75, FE4 76, FST 77, FNS 78, DU1 81, DUa..DUc 82..84, DU2 85, HS 86, HN 87, DN 88; D9's held 89).
-// Frames 101..118 NOW (+20 THEN), the brass frame 117 (NOW only); far sides RED 201 (H), BLUE 202 (the night
-// room), GREEN 203 (the hall), +20 THEN.
+// Frames 101..118 NOW (+20 THEN; no frame 117 NOW since 2026-12-03: the brass frame is AFTER's, 177); far sides RED
+// 201 (H), BLUE 202 (the night room), GREEN 203 (the hall), +20 THEN, +60 AFTER.
 //   1 the way through: the seven steps by script, to the end of the level (also with ajar.pk3 alone)
 //   2 the law: each fire door of the way, the round-about ways, D9, D1's closer (GREEN in E1's frames: E1 not
 //     taken), W3's stair, the brass frame
@@ -22,26 +22,28 @@
 //     words, YELLOW hung in 145 the way out, nothing said; portal B one way home, the stage not visited; the hall's
 //     doors THEN standing open, the shutter down over the machine's frame with the key in hand; a second trip, YELLOW
 //     taken down and hung again)
-//  10 the machine (ledger25.zs, LedgerTest): the hall's doors THEN open, the shutter down THEN (none NOW), BLUE in its
-//     closet, the stores' closet's supplies, the desk's switches empty; the passage sealed off from Entryway NOW; the
-//     clocked door carried THEN to the machine: the shutter stops it; the desk without a key does nothing; the
-//     machine's first key in the stores' closet NOW, there only while the stores are Doom's, behind the red skull's
-//     door; at the desk the first key alone goes in, the shutter stays down; a fresh desk, the second key alone goes
-//     in, the shutter stays down; with both in they turn, the shutter goes up; the door hung in 170: it runs, the
-//     words; through it NOW the last fight in its
-//     waves; the NOW end does nothing, says nothing (empty hands, the leaf, BLUE in hand); down THEN it stops
-//     silently, hung again it runs again, no words, no second fight; the red skull's door, the closet, BLUE; out by
-//     the corridor, the yellow door, DN, BLUE in the brass frame; the old words never said
-//     ... and the neck to Entryway NOW: shut before the experiment from both sides, open while the machine runs
-//     (walked through both ways), waiting for the player standing in it when the machine stops, shut again, open
-//     again when the clocked door is hung again
+//  10 the machine (ledger25.zs, LedgerTest): the hall's doors THEN open, the shutter down THEN (none NOW), BLUE in
+//     the hall AFTER, the post's supplies and the megasphere AFTER (nothing NOW), the stores' closet's supplies, the
+//     desk's switches empty; the passage sealed off from Entryway NOW; the clocked door carried THEN to the machine:
+//     the shutter stops it; the desk without a key does nothing; the machine's first key in the stores' closet NOW,
+//     there only while the stores are Doom's, behind the red skull's door; at the desk the first key alone goes in, the
+//     shutter stays down; a fresh desk, the second key alone goes in, the shutter stays down; with both in they turn,
+//     the shutter goes up; the door hung in 170: it runs, the words, its other leaf AFTER in 210 (seen), no frame NOW,
+//     the neck NOW shut; through it the machine hall AFTER, quiet; the leaf AFTER not taken down (its words, once in a
+//     while); down THEN it stops silently, both leaves gone, hung again it runs again; the red skull's door at the neck
+//     AFTER: locked without the skull, open with it, it stays open; BLUE; the post AFTER; out by the corridor AFTER, the
+//     yellow door, DN, BLUE in the brass frame AFTER; the old words never said (since 2026-12-03, PLAN.md "MAP25: the
+//     machine is the way AFTER, in one step")
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 //  13 a door shut THEN keeps Doom out NOW (2026-12-02, ShutDoorHolds: U1's monsters at W3's stair, FW3 and DU1 shut THEN)
-//  14 the neck shut and open: four views (from Entryway's green corridor, from the passage; tools/smoke_MAP25_14.cfg)
-// The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its NOW end 150 a far side; MODE=1
+//  14 the neck: five views (NOW shut from Entryway's green corridor and from the passage, still shut with the machine
+//     running; AFTER the red skull's Doom door from the passage shut, then open, and from Entryway's side; smoke_MAP25_14.cfg)
+//  15..19 the second half AFTER (half25.zs); 20 AFTER's music, the wind and the machine's hum (half25.zs SoundAfter)
+// The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
-// (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then BLUE from
-// the hall's closet NOW (6) and the way out (7); its views at the end of the tour (MachineViews, after the theatre's).
+// (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then through the machine AFTER,
+// BLUE from the hall AFTER (6) and the way out AFTER (7: half25.zs); its views at the end of the tour (MachineViews,
+// after the theatre's).
 
 class OpenDoorTest : EventHandler
 {
@@ -195,6 +197,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 17) Horde(mo);
 		else if (mode == 18) ReturnAfter(mo);
 		else if (mode == 19) AfterViewsAlone(mo);
+		else if (mode == 20) SoundAfter(mo);                             // AFTER's music, the wind, the hum (half25.zs)
 		else if (mode == 30) BoardViews(mo);                             // MAP25's AFTER look board (after25look.zs)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
@@ -336,8 +339,8 @@ class OpenDoorTest : EventHandler
 		if (End(90)) { Check("s5cFirstKey", mo.FindInventory("AjarFirstKey") && mo.FindInventory("AjarHallKey") && !FirstKeyThing() && AjarStatusBar.KeyIcons(mo) == "AJKIF AJKIH ", Where(mo) .. " keys " .. AjarStatusBar.KeyIcons(mo)); ToThen(mo); }
 		if (End(30)) { Keys(); Check("s5cBackThen", InThen(mo), Where(mo)); }
 		// E. the experiment (ledger25.zs): the clocked door from 121 THEN to the machine, the desk's keys, the shutter
-		// up, hung in 170: it runs; NOW through it the last fight; its NOW end does nothing; down THEN it stops, hung
-		// again it runs
+		// up, hung in 170: it runs, its other leaf AFTER in 210; through it the machine hall AFTER, quiet; the leaf AFTER
+		// not taken down; down THEN it stops, hung again it runs (until 2026-12-03 through it NOW, the last fight)
 		Experiment(mo);
 		// 6 and 7 AFTER (since 2026-12-03; until then BLUE in the post NOW and the brass frame NOW): half25.zs
 		AfterHalf(mo);
@@ -432,9 +435,10 @@ class OpenDoorTest : EventHandler
 		if (At()) Check("doomDoorNoPlateUntaken", !Taken(E2) && CZ(-592, -4992) <= 0.5, String.Format("alcove %.1f", CZ(-592, -4992)));
 		if (At()) { for (int tid = 61; tid <= 88; tid++) if (Cause(tid) && tid != 69) Door(tid, FireStart(tid)); }
 		if (End(150)) Check("doomDoorShowsTaken", Taken(E2) && CZ(-592, -4992) >= 71.5, String.Format("alcove %.1f", CZ(-592, -4992)));
-		// BLUE refused by the covered brass frame (DN open THEN)
+		// BLUE at the brass frame NOW (DN open THEN, the room taken): since 2026-12-03 no frame there, it takes nothing
+		// (until then "blueRefusedCovered": the frame covered)
 		if (At()) { blue.Used(mo); Pose(mo, 424, 2144, 0); PressUse(mo); }
-		if (At()) Check("blueRefusedCovered", Taken(NIGHT) && h.carried == blue && blue.frame != F(117), Said());
+		if (At()) Check("blueNoBrassFrameNow", Taken(NIGHT) && h.carried == blue && !blue.frame && !F(117), Said());
 		// the court (map_opendoor.court): never entered. Walks at its windows: from E west, and slant; from the
 		// gallery east; from D north
 		if (At()) { Pose(mo, 1200, -3360, 180); Keys(WALKKEY); }

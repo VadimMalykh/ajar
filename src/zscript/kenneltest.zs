@@ -10,7 +10,9 @@
 //   1 the scales; 2 the step; 3 the hatch as bait, and the turnstile;
 //   4 raised from the dead; 5 two pens set on each other (measured only);
 //   6 views (tools/smoke_KENNEL_6.cfg shoots every 70 tics); 7 a probe of
-//   monsters following through the clocked door (measured only).
+//   monsters following through the clocked door (measured only); 8 the row:
+//   two cells set on each other (measured, a few checks; its parts by the cvar
+//   ajar_k8, see Row below).
 
 class KennelTest : EventHandler
 {
@@ -235,6 +237,7 @@ class KennelTest : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing() || !e.thing) return;
+		if (k8on) K8Damaged(e);
 		if (e.thing.player && watch && e.damageSource == watch)
 		{
 			if (e.inflictor == watch) onPlayerMelee++;
@@ -283,12 +286,21 @@ class KennelTest : EventHandler
 			else if (mode == 5) SetOn(mo);
 			else if (mode == 6) Views(mo);
 			else if (mode == 7) FollowProbe(mo);
+			else if (mode == 8) Row(mo);
 			if (S())
 			{
 				finished = true;
-				if (mode == 6) Console.Printf("AJARTEST kennelViews=1");
+				let done = CVar.FindCVar("ajar_done");
+				if (done) done.SetInt(1);                   // the smoke cfg quits on it (smoke_KENNEL_8.cfg)
+				if (mode == 6 || (mode == 8 && k8part == "G")) Console.Printf("AJARTEST kennelViews=1");
 				else Console.Printf("AJARTEST kennelDone=1 checks=%d failed=%d", checks, fails);
 			}
+		}
+		if (hold)                                   // MODE=8: the player held where he was posed, never killed
+		{
+			if ((mo.pos - holdAt).Length() > 0.5) mo.SetOrigin(holdAt, false);
+			mo.vel = (0, 0, 0);
+			mo.health = 100000; mo.player.health = 100000;
 		}
 		Drive(mo);
 		st++;
@@ -1112,5 +1124,527 @@ class KennelTest : EventHandler
 		if (S()) { if (st == 0) View(mo, "NOW: the turnstile from the run", 640, 128, 0); if (st == 69) Next(); }
 		if (S()) { if (st == 0) View(mo, "THEN: the turnstile from the passage's east leg", 850, 300 + OFF, 250); if (st == 69) Next(); }
 		if (S()) { if (st == 0) { SetGate(24, 1); View(mo, "THEN: the opening into pen 3 over the stall's east ledge", 360, 368 + OFF, 0); } if (st == 69) Next(); }
+	}
+	// === MODE=8: the row, two cells set on each other (PLAN.md, "The kennel lab, MODE 8") =====================
+	// The row (map_kennel.py): cells x 432..672, 704..944, 976..1216, y 832..1088, middles x 552, 824, 1096 on
+	// y 960; the leg x 256..384 west of cell 1; the west hatch (x 384..432) and the openings (x 672..704 and
+	// 944..976), y 928..992, floor 24, ceiling 56; the row's passage y 688..816, cell 1's hatch x 520..584, the
+	// panes x 792..856 and 1064..1128 (y 816..832). Everything THEN, the clocked door hung by the script.
+	// The part by the cvar ajar_k8 (EXTRA="+set ajar_k8 B"): A the pairs (the default), B the player steps
+	// aside, C the demons in between, D all three, E the glass, the walk and bones for good (the checks), G
+	// views (CFG=smoke_KENNEL_8g.cfg). The pairs by ajar_k8pairs, digits 0..7 (EXTRA="+set ajar_k8pairs 015"):
+	// A all eight unless said, B the first three, D the first two, E the first (its bones trial).
+	// Tenants are spawned asleep and deaf (ambush), facing east, in their cells' middles. Standing still the
+	// player never wakes them (Doom's look sees only in front of a monster), so at the trial's tic 35 he makes
+	// the noise of a shot (SoundAlert, as a shot of his does): a deaf monster that has sight of him wakes. Tics
+	// in the log are counted from that noise. The player is held where he is posed (no thrust, health 100000
+	// every tic) and the damage he takes counted.
+	const ROWY = 960;
+	const HATCHX = 368;         // the player at the west hatch's mouth (its wall at 384)
+	const ALERT = 35;
+	const NEVER = -9999;
+	// unless said (both passes of A, 2026-12-03): B's pairs, the three whose fights started 10 of 10 soonest;
+	// D's, the two that most often ended in a death
+	const DEF_B = "056";
+	const DEF_D = "03";
+	static int CellX1(int n) { return n == 0 ? 432 : n == 1 ? 704 : 976; }
+	static int CellMid(int n) { return CellX1(n) + 120; }
+	// 0 mancubus, 1 hell knight, 2 revenant, 3 arachnotron, 4 baron, 5 cacodemon
+	static class<Actor> K8Kind(int k)
+	{
+		return k == 0 ? "Fatso" : k == 1 ? "HellKnight" : k == 2 ? "Revenant" : k == 3 ? "Arachnotron" : k == 4 ? "BaronOfHell" : "Cacodemon";
+	}
+	// the pairs (Y behind in cell 3, X in front in cell 2)
+	static int PairY(int p) { static const int YK[] = { 0, 0, 3, 3, 4, 4, 2, 1 }; return YK[p]; }
+	static int PairX(int p) { static const int XK[] = { 1, 2, 1, 0, 2, 0, 1, 5 }; return XK[p]; }
+
+	string k8part;
+	Array<int> k8pairs;
+	bool k8on, hold;
+	Vector3 holdAt;
+	Actor kx, ky, kDead, kSurv;
+	Array<Actor> kd;
+	int k8pi, k8trial, k8tries, k8t, k8cell;
+	// one trial's log
+	int xSee, ySee, fightAt, yHitAt, deadWho, deadAt, xDmgByY, yDmgByX, movedAside, seenA, seenB, shotsAt;
+	Vector2 deadPos;
+	int plDmg[3];
+	int plMelee[3];
+	int shotEnd[15];            // role * 5 + where it ended: 0 the other of the pair, 1 a wall, 2 the player, 3 a demon, 4 else
+	Array<Actor> ms;
+	Array<int> msRole, msEnd;
+	Actor lastXT, lastYT;
+	Array<Actor> lastDT;
+	Array<int> dDeadAt;
+	Array<double> dDeadX, dDeadY;
+	string order;
+
+	int RoleOf(Actor a)
+	{
+		if (!a) return -1;
+		if (a == kx) return 0;
+		if (a == ky) return 1;
+		if (kd.Find(a) != kd.Size()) return 2;
+		if (a.player) return 3;
+		return -1;
+	}
+	string Who(Actor a)
+	{
+		if (!a) return "none";
+		if (a.player) return "player";
+		if (a == kx) return "X " .. a.GetClassName();
+		if (a == ky) return "Y " .. a.GetClassName();
+		int n = kd.Find(a);
+		if (n != kd.Size()) return String.Format("demon %d", n + 1);
+		return a.GetClassName();
+	}
+	bool InCell(Actor a, int n)
+	{
+		double y = NowY(a);
+		return a.pos.x > CellX1(n) && a.pos.x < CellX1(n) + 240 && y > 832 && y < 1088;
+	}
+	string HpOf(Actor a) { return a ? String.Format("%d", a.health) : "-"; }
+
+	// everything a trial leaves: monsters (alive or dead), missiles, bones; the player back, held
+	void K8Clean()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> gone;
+		while (a = Actor(it.Next())) if (a.bIsMonster || a.bMissile || a is "AjarThenCorpse") gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) if (gone[i]) gone[i].Destroy();
+		th.corpses.Clear();
+	}
+	void K8Begin(Actor mo, double px, double py, double pang)
+	{
+		K8Clean();
+		Pose(mo, px, py + OFF, pang);
+		hold = true;
+		holdAt = mo.pos;
+		mo.health = 100000; mo.player.health = 100000;
+		kx = ky = null;
+		kd.Clear(); lastDT.Clear(); dDeadAt.Clear(); dDeadX.Clear(); dDeadY.Clear();
+		xSee = ySee = fightAt = yHitAt = deadAt = NEVER;
+		deadWho = xDmgByY = yDmgByX = movedAside = 0;
+		deadPos = (0, 0);
+		for (int i = 0; i < 3; i++) plDmg[i] = plMelee[i] = 0;
+		for (int i = 0; i < 15; i++) shotEnd[i] = 0;
+		ms.Clear(); msRole.Clear(); msEnd.Clear();
+		lastXT = lastYT = null;
+		order = "";
+		k8t = -ALERT;
+	}
+	// a tenant: asleep, deaf, facing east, in the middle of cell n
+	Actor Tenant(int kind, int n)
+	{
+		let a = SpawnAt(K8Kind(kind), CellMid(n), ROWY, true, 0);
+		if (a) a.bAmbush = true;
+		return a;
+	}
+	Actor AddDog(double x, double y)
+	{
+		let a = SpawnAt("Demon", x, y, true, 0);
+		kd.Push(a); lastDT.Push(null); dDeadAt.Push(NEVER); dDeadX.Push(0); dDeadY.Push(0);
+		return a;
+	}
+	// set on the player with no stale direction (as map23.zs): DI_NODIR, its next chase picks one toward him
+	void WakeND(Actor a, Actor mo) { if (!a || a.health <= 0) return; a.bAmbush = false; a.target = mo; a.movedir = 8; a.movecount = 0; if (a.SeeState) a.SetState(a.SeeState); }
+	int DogsAlive() { int n = 0; for (int i = 0; i < kd.Size(); i++) if (kd[i] && kd[i].health > 0) n++; return n; }
+	int LastDogDeath() { int n = NEVER; for (int i = 0; i < dDeadAt.Size(); i++) n = max(n, dDeadAt[i]); return n; }
+
+	// every tic of a trial: t counted from the noise (made at t 0 when `alert`)
+	void K8Tick(Actor mo, int t, bool alert = true)
+	{
+		k8t = t;
+		if (t == 0 && alert)
+		{
+			mo.SoundAlert(mo);
+			for (int i = 0; i < kd.Size(); i++) WakeND(kd[i], mo);
+		}
+		if (kx && kx.health > 0 && kx.target != lastXT)
+		{
+			lastXT = kx.target;
+			if (xSee == NEVER && kx.target == mo) xSee = t;
+			Info(String.Format("k8 t%+d X %s targets %s", t, kx.GetClassName(), Who(kx.target)));
+		}
+		if (ky && ky.health > 0 && ky.target != lastYT)
+		{
+			lastYT = ky.target;
+			if (ySee == NEVER && ky.target == mo) ySee = t;
+			Info(String.Format("k8 t%+d Y %s targets %s", t, ky.GetClassName(), Who(ky.target)));
+		}
+		for (int i = 0; i < kd.Size(); i++)
+		{
+			let d = kd[i];
+			if (d && d.health > 0 && d.target != lastDT[i])
+			{
+				lastDT[i] = d.target;
+				Info(String.Format("k8 t%+d demon %d targets %s at %s", t, i + 1, Who(d.target), Where(d)));
+			}
+		}
+		// the missiles of X, Y and the demons, and where each ends
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bMissile || !a.target) continue;
+			int r = RoleOf(a.target);
+			if (r < 0 || r > 2 || ms.Find(a) != ms.Size()) continue;
+			ms.Push(a); msRole.Push(r); msEnd.Push(-1);
+		}
+		for (int i = 0; i < ms.Size(); i++)
+			if (msEnd[i] < 0 && (!ms[i] || !ms[i].bMissile)) { msEnd[i] = 1; shotEnd[msRole[i] * 5 + 1]++; }
+	}
+	int Fired(int role) { int n = 0; for (int i = 0; i < msRole.Size(); i++) if (msRole[i] == role) n++; return n; }
+
+	void K8Damaged(WorldEvent e)
+	{
+		int src = RoleOf(e.damageSource), vic = RoleOf(e.thing);
+		if (src < 0 || src > 2) return;
+		if (vic == 3) { plDmg[src] += e.damage; if (e.inflictor == e.damageSource) plMelee[src] += e.damage; }
+		if (vic == 0 && src == 1)
+		{
+			xDmgByY += e.damage;
+			if (fightAt == NEVER) { fightAt = k8t; Info(String.Format("k8 t%+d the fight starts: X %s hit by Y %s (%d)", k8t, kx.GetClassName(), ky.GetClassName(), e.damage)); }
+		}
+		if (vic == 1 && src == 0)
+		{
+			yDmgByX += e.damage;
+			if (yHitAt == NEVER) { yHitAt = k8t; Info(String.Format("k8 t%+d Y %s first hit by X %s (%d)", k8t, ky.GetClassName(), kx.GetClassName(), e.damage)); }
+		}
+		if (e.inflictor && e.inflictor != e.damageSource)
+		{
+			int i = ms.Find(e.inflictor);
+			if (i == ms.Size()) { ms.Push(e.inflictor); msRole.Push(src); msEnd.Push(-1); }
+			if (msEnd[i] < 0)
+			{
+				int end = vic == 3 ? 2 : vic == 2 ? 3 : (vic == 0 || vic == 1) && vic != src ? 0 : 4;
+				msEnd[i] = end;
+				shotEnd[src * 5 + end]++;
+			}
+		}
+	}
+
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Testing() || !k8on || !e.thing) return;
+		int r = RoleOf(e.thing);
+		if (r == 0 || r == 1)
+		{
+			if (!deadWho) { deadWho = r + 1; deadAt = k8t; deadPos = (e.thing.pos.x, NowY(e.thing)); }
+			order = order .. (r == 0 ? " X" : " Y");
+			Info(String.Format("k8 t%+d %s died at %s (killed by %s)", k8t, Who(e.thing), Where(e.thing), Who(e.damageSource)));
+		}
+		else if (r == 2)
+		{
+			int n = kd.Find(e.thing);
+			dDeadAt[n] = k8t; dDeadX[n] = e.thing.pos.x; dDeadY[n] = NowY(e.thing);
+			order = order .. String.Format(" D%d", n + 1);
+			Info(String.Format("k8 t%+d demon %d died at %s (killed by %s)", k8t, n + 1, Where(e.thing), Who(e.damageSource)));
+		}
+	}
+
+	// the trial's summary: two lines of key=value (tools read them; PLAN.md's tables are made from them)
+	void K8Report(int p)
+	{
+		string dead = deadWho == 1 ? "X" : deadWho == 2 ? "Y" : "none";
+		Console.Printf("AJARTEST info k8row part=%s pair=%d trial=%d y=%s x=%s xsee=%d ysee=%d fight=%d yhit=%d dead=%s deadat=%d deadx=%.0f deady=%.0f xhp=%s yhp=%s aside=%d end=%d",
+			k8part, p, k8trial + 1, ky ? String.Format("%s", ky.GetClassName()) : "none", kx ? String.Format("%s", kx.GetClassName()) : "none",
+			xSee, ySee, fightAt, yHitAt, dead, deadAt, deadPos.x, deadPos.y, HpOf(kx), HpOf(ky), movedAside, k8t);
+		Console.Printf("AJARTEST info k8hits part=%s pair=%d trial=%d pdx=%d pdy=%d pdd=%d pmx=%d pmy=%d pmd=%d xdmgbyy=%d ydmgbyx=%d xn=%d xo=%d xw=%d xp=%d xd=%d xe=%d yn=%d yo=%d yw=%d yp=%d yd=%d ye=%d",
+			k8part, p, k8trial + 1, plDmg[0], plDmg[1], plDmg[2], plMelee[0], plMelee[1], plMelee[2], xDmgByY, yDmgByX,
+			Fired(0), shotEnd[0], shotEnd[1], shotEnd[2], shotEnd[3], shotEnd[4], Fired(1), shotEnd[5], shotEnd[6], shotEnd[7], shotEnd[8], shotEnd[9]);
+		if (kd.Size())
+		{
+			string dl = "";
+			for (int i = 0; i < kd.Size(); i++)
+				dl = dl .. String.Format(" d%d=%d d%dx=%.0f d%dy=%.0f", i + 1, dDeadAt[i], i + 1, dDeadX[i], i + 1, dDeadY[i]);
+			Console.Printf("AJARTEST info k8dogs part=%s pair=%d trial=%d ddead=%d order=%s%s", k8part, p, k8trial + 1, kd.Size() - DogsAlive(),
+				order == "" ? "-" : order.Mid(1), dl);
+		}
+	}
+
+	void Row(Actor mo)
+	{
+		if (S())
+		{
+			let c = CVar.FindCVar("ajar_k8");
+			k8part = c ? c.GetString() : "";
+			k8part = k8part.MakeUpper();
+			if (k8part == "") k8part = "A";
+			let pc = CVar.FindCVar("ajar_k8pairs");
+			string ps = pc ? pc.GetString() : "";
+			if (ps == "") ps = k8part == "B" ? DEF_B : k8part == "D" ? DEF_D : k8part == "E" ? "0" : "01234567";
+			for (int i = 0; i < int(ps.Length()); i++) { int d = ps.ByteAt(i) - 48; if (d >= 0 && d < 8) k8pairs.Push(d); }
+			ClearNowMonsters();
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.bDontThrust = true;
+			HangNow();
+			k8on = true;
+			Info(String.Format("k8 part %s, pairs %s", k8part, ps));
+			Next();
+		}
+		if (S()) { Check("k8DoorHung", clocked.frame == F(101) && th.Linked(), h.said); Next(); }
+		if (k8part == "A" || k8part == "B") PairTrials(mo);
+		else if (k8part == "C" || k8part == "D") DogTrials(mo);
+		else if (k8part == "E") GlassAndBones(mo);
+		else if (k8part == "G") RowViews(mo);
+	}
+
+	// A and B: X in cell 2, Y in cell 3, the player at the west hatch; 5 trials a pair
+	void PairTrials(Actor mo)
+	{
+		if (S())
+		{
+			if (k8part == "B") while (k8pairs.Size() > 3) k8pairs.Pop();
+			k8pi = 0; k8trial = 0;
+			Next();
+		}
+		int top = sn;
+		if (S())
+		{
+			int p = k8pairs[k8pi];
+			if (st == 0)
+			{
+				K8Begin(mo, HATCHX, ROWY, 0);
+				kx = Tenant(PairX(p), 1);
+				ky = Tenant(PairY(p), 2);
+			}
+			int t = st - ALERT;
+			K8Tick(mo, t);
+			// B: 35 tics after the fight's start, 96 north or south (by turns) along the leg, out of every line
+			// through the hatch
+			if (k8part == "B" && fightAt != NEVER && t == fightAt + 35 && !movedAside)
+			{
+				movedAside = k8trial % 2 == 0 ? 1 : -1;
+				Pose(mo, HATCHX, ROWY + 96 * movedAside + OFF, 0);
+				holdAt = mo.pos;
+				Info(String.Format("k8 t%+d the player steps %s to %s", t, movedAside > 0 ? "north" : "south", Where(mo)));
+			}
+			if ((deadWho && t >= deadAt + 105) || t >= 2100)
+			{
+				K8Report(p);
+				k8trial++;
+				if (k8trial >= 5) { k8trial = 0; k8pi++; }
+				if (k8pi < k8pairs.Size()) JumpTo(top);
+				else { K8Clean(); hold = false; Next(); }
+			}
+		}
+	}
+
+	// C: three demons awake in cell 1, X in cell 2 (a hell knight, a revenant, a mancubus), cell 3 empty;
+	// D: the demons, X and Y (the pairs). The player at the west hatch.
+	void DogTrials(Actor mo)
+	{
+		bool all = k8part == "D";
+		if (S())
+		{
+			if (all) while (k8pairs.Size() > 2) k8pairs.Pop();
+			k8pi = 0; k8trial = 0;
+			Next();
+		}
+		int top = sn;
+		if (S())
+		{
+			static const int CK[] = { 1, 2, 0 };
+			int p = all ? k8pairs[k8pi] : k8pi;
+			if (st == 0)
+			{
+				K8Begin(mo, HATCHX, ROWY, 0);
+				AddDog(488, 1024); AddDog(560, 896); AddDog(624, 1024);
+				kx = Tenant(all ? PairX(p) : CK[k8pi], 1);
+				if (all) ky = Tenant(PairY(p), 2);
+			}
+			int t = st - ALERT;
+			K8Tick(mo, t);
+			bool over;
+			int lastDog = LastDogDeath();
+			if (all) over = (DogsAlive() == 0 && deadWho && t >= max(lastDog, deadAt) + 105) || t >= 3150;
+			else over = (DogsAlive() == 0 && t >= lastDog + 105) || t >= 2100;
+			if (over)
+			{
+				K8Report(all ? p : CK[k8pi]);
+				k8trial++;
+				if (k8trial >= 5) { k8trial = 0; k8pi++; }
+				if (k8pi < (all ? k8pairs.Size() : 3)) JumpTo(top);
+				else { K8Clean(); hold = false; Next(); }
+			}
+		}
+	}
+
+	// E: the glass (a pane shows one way), the walk to the west hatch, and F: bones for good
+	void GlassAndBones(Actor mo)
+	{
+		// a mancubus awake in cell 2, the player in the row's passage at its pane, 350 tics
+		if (S())
+		{
+			if (st == 0)
+			{
+				K8Begin(mo, 824, 796, 90);
+				kx = SpawnAt("Fatso", 824, 960, true, 270);
+				WakeND(kx, mo);
+				seenA = seenB = 0;
+			}
+			K8Tick(mo, st, false);
+			if (kx.CheckSight(mo)) seenA++;
+			if (mo.CheckSight(kx)) seenB++;
+			if (st == 349)
+			{
+				Check("paneNoSightEitherWay", seenA == 0 && seenB == 0, String.Format("the mancubus had sight of him in %d tics of 350, he of it in %d; it at %s", seenA, seenB, Where(kx)));
+				Check("paneNothingReachesHim", plDmg[0] == 0 && shotEnd[2] == 0, String.Format("%d damage; it fired %d missiles, %d ended on him", plDmg[0], Fired(0), shotEnd[2]));
+				Next();
+			}
+		}
+		// the control: the same through cell 1's ordinary hatch, sight both ways
+		if (S())
+		{
+			if (st == 0)
+			{
+				K8Begin(mo, 552, 796, 90);
+				kx = SpawnAt("Fatso", 552, 900, true, 270);
+			}
+			if (st == 2) { Check("controlSightThroughHatch", kx.CheckSight(mo) && mo.CheckSight(kx), Where(kx)); Next(); }
+		}
+		// his shots at it through the pane (5, it put back straight in front of him before each), and the same
+		// through cell 1's hatch (the control)
+		int shotStep = sn;
+		if (S())
+		{
+			bool pane = k8tries == 0;
+			double x = pane ? 824 : 552;
+			if (st == 0)
+			{
+				K8Begin(mo, x, 796, 90);
+				kx = SpawnAt("Fatso", x, 900, true, 270);
+				kx.bAmbush = true;
+				ResetCounts();
+				watch = kx;
+				shotsAt = 0;
+			}
+			if (st % 7 == 1 && shotsAt < 5)
+			{
+				kx.SetOrigin((x, 900 + OFF, kx.floorz), false);
+				kx.vel = (0, 0, 0);
+				Shoot(mo, kx, 10);
+				shotsAt++;
+			}
+			if (st == 40)
+			{
+				if (pane) Check("paneStopsHisShots", onWatchByPlayer == 0 && kx.health == kx.SpawnHealth(), String.Format("%d of 5 hit, its health %d", onWatchByPlayer, kx.health));
+				else Check("controlShotsThroughHatch", onWatchByPlayer == 5, String.Format("%d of 5 hit, its health %d", onWatchByPlayer, kx.health));
+				watch = null;
+				k8tries++;
+				if (k8tries < 2) JumpTo(shotStep);
+				else { k8tries = 0; Next(); }
+			}
+		}
+		// the walk: from the lab's passage to the west hatch's mouth (real movement)
+		if (S()) { K8Clean(); hold = false; Pose(mo, 120, 608 + OFF, 0); Next(); }
+		Walk(mo, 320, 608, true);
+		Walk(mo, 320, ROWY, true);
+		Walk(mo, HATCHX, ROWY, true);
+		if (S()) { Check("walksToTheWestHatch", InThen(mo) && (mo.pos.xy - (HATCHX, ROWY + OFF)).Length() < 12 && abs(mo.pos.z) < 0.5, Where(mo)); Next(); }
+		// F: a trial of the pair until one is dead (three tries at most), then the door taken down by the script
+		int top = sn;
+		if (S())
+		{
+			int p = k8pairs[0];
+			if (st == 0)
+			{
+				K8Begin(mo, HATCHX, ROWY, 0);
+				kx = Tenant(PairX(p), 1);
+				ky = Tenant(PairY(p), 2);
+			}
+			int t = st - ALERT;
+			K8Tick(mo, t);
+			if ((deadWho && t >= deadAt + 105) || t >= 2100)
+			{
+				K8Report(p);
+				k8trial++;
+				if (deadWho || ++k8tries >= 3) Next();
+				else JumpTo(top);
+			}
+		}
+		if (S())
+		{
+			if (st == 0)
+			{
+				Check("bonesTrialEndedInADeath", deadWho != 0, String.Format("%d tries", k8trial));
+				if (!deadWho) { Next(); return; }
+				kDead = deadWho == 1 ? kx : ky;
+				kSurv = deadWho == 1 ? ky : kx;
+				k8cell = deadWho == 1 ? 1 : 2;
+				hold = false;
+				k8on = false;
+				UnhangNow();
+			}
+			if (st == 2)
+			{
+				bones = BonesOf(kDead, true);
+				Check("k8DoorDown", h.carried == clocked && !clocked.frame && !th.Linked(), h.said);
+				Check("deadBonesNowInItsCell", bones && !InThen(bones) && InCell(bones, k8cell) && bones.alpha >= 1 && CountBones(kDead) == 1,
+					bones ? Where(bones) .. String.Format(" of the %s (died at %.0f,%.0f), %d bones of it", kDead.GetClassName(), deadPos.x, deadPos.y, CountBones(kDead)) : "none");
+				let si = BonesOf(kSurv, false);
+				Info(String.Format("the survivor (%s, alive THEN at %s): its stand-in NOW %s", kSurv.GetClassName(), Where(kSurv), si ? Where(si) : "none"));
+			}
+			if (st == 70)
+			{
+				Check("deadBonesStayDoorDown", bones && BonesOf(kDead, true) == bones && bones.alpha >= 1 && InCell(bones, k8cell), bones ? Where(bones) : "gone");
+				HangNow();
+			}
+			if (st == 140)
+			{
+				Check("deadBonesForGoodDoorHung", clocked.frame == F(101) && bones && BonesOf(kDead, true) == bones && bones.alpha >= 1 && InCell(bones, k8cell) && CountBones(kDead) == 1,
+					bones ? Where(bones) : "gone");
+				Check("survivorStandInGoes", !BonesOf(kSurv, false), String.Format("%d bones of the survivor", CountBones(kSurv)));
+				Next();
+			}
+		}
+	}
+
+	// G: views THEN and NOW (smoke_KENNEL_8g.cfg: a shot every 70 tics)
+	void RowViews(Actor mo)
+	{
+		if (S())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			if (st == 0)
+			{
+				K8Clean();
+				kd.Clear();
+				kd.Push(SpawnAt("Demon", 560, 992, true, 180));
+				kx = SpawnAt("HellKnight", 824, 960, true, 180);
+				ky = SpawnAt("Fatso", 1096, 960, true, 180);
+			}
+			if (st >= 14) Next();
+		}
+		if (S()) { if (st == 0) View(mo, "THEN: the row from the leg, east through the west hatch (a demon in cell 1, a knight in 2, a mancubus in 3)", 280, ROWY + OFF, 0); if (st == 69) Next(); }
+		if (S()) { if (st == 0) View(mo, "THEN: the same from the west hatch's mouth", HATCHX, ROWY + OFF, 0); if (st == 69) Next(); }
+		if (S()) { if (st == 0) View(mo, "THEN: cell 2 through its pane, from the row's passage (the knight)", 824, 720 + OFF, 90); if (st == 69) Next(); }
+		if (S())
+		{
+			if (st == 0)
+			{
+				View(mo, "THEN: the row's passage from the leg: cell 1's hatch, the two panes", 300, 752 + OFF, 0);
+				kx.target = ky; ky.target = kx;
+				kx.SetState(kx.SeeState); ky.SetState(ky.SeeState);
+				if (kd[0]) kd[0].Destroy();
+			}
+			if (st == 69) Next();
+		}
+		if (S()) { if (st == 0) View(mo, "THEN: a fight under way (knight and mancubus set on each other by the script), from in cell 1", 460, 930 + OFF, 0); if (st == 69) Next(); }
+		if (S()) { if (st == 0) View(mo, "THEN: the fight from the west hatch's mouth", HATCHX, ROWY + OFF, 0); if (st == 69) Next(); }
+		if (S())
+		{
+			if (st == 0)
+			{
+				if (kx.health > 0) kx.DamageMobj(null, null, 10000, 'None');
+				if (ky.health > 0) ky.DamageMobj(null, null, 10000, 'None');
+				View(mo, "NOW: the row from the leg, the bones of both (for good)", 280, ROWY, 0);
+			}
+			if (st == 69) Next();
+		}
+		if (S()) { if (st == 0) View(mo, "NOW: the knight's bones through cell 2's pane", 824, 720, 90); if (st == 69) Next(); }
 	}
 }

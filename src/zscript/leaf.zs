@@ -23,6 +23,14 @@
 // (a wall or a switch at either time's frame counts for both).
 // tools/leafcheck.py does the same reckoning over the built maps and lists the frames that are not as they were.
 //
+// The leaf's height and width (PLAN.md, "MAP26: three mends and the lion's cage", 2026-12-03). The leaf's picture is
+// 64 by 96, as every frame was until MAP26, whose openings are 128 by 128 (a cyberdemon is 110 high, an arachnotron
+// 128 wide): there a hung leaf stood half as wide as its frame and 32 short of its lintel. Now a leaf hung in a frame
+// whose opening is higher than 96 (a recess's height, or a gate's: the Doom door's, open) or wider than 64 (the frame
+// line) is drawn as high and as wide as the opening (its picture scaled), and the reckoning above takes it at that
+// size. In a frame of 64 by 96 (every level but MAP26 and the gates of Doom's maps) the numbers are the old ones: the
+// leaf as it always was. A door leaning or carried is drawn as it always was (AjarDoor.Show).
+//
 // USE. The engine's use trace (P_UseTraverse) meets a door's box (radius 20, standing out from the frame) before
 // the wall piece beside the frame, and calls the door's Used; a door whose Used returns false lets the trace go
 // on to whatever comes next along it (a line with a use special: a lever, a switch, a desk's panel). So a door takes
@@ -33,11 +41,13 @@
 
 class AjarLeafRoom : Object play
 {
-	const LEN = 64.0;          // the leaf's width
+	const LEN = 64.0;          // the leaf's width: its picture's, and in every frame no wider than that
+	double leafW;              // the leaf's width in this frame: LEN, or the frame line's length where that is longer
 	const OPEN = 115.0;        // how far a leaf always stood open, in degrees from shut
 	const GAP = 2.0;           // how far it keeps off a wall
 	const DEPTH = 16.0;        // the hinge: this far out from the frame line, on the recess's mouth (ajarmap.DEPTH)
-	const TALL = 96.0;         // the leaf's height
+	const TALL = 96.0;         // the leaf's height: its picture's, and in every frame no higher than that
+	double leafH;              // the leaf's height in this frame: TALL, or the opening's where that is higher (HeightIn)
 	Line l;                    // the frame line
 	double z;                  // the leaf's foot
 	Array<int> walls;          // the lines round the frame that the leaf must keep off (level.lines indices)
@@ -52,9 +62,11 @@ class AjarLeafRoom : Object play
 		let r = new("AjarLeafRoom");
 		r.l = l;
 		r.z = f.pos.z;
+		r.leafH = HeightIn(l, f);
+		r.leafW = l.delta.Length() > LEN + 0.5 ? l.delta.Length() : LEN;
 		Vector2 mid = l.v1.p + l.delta / 2;
-		double reach = l.delta.Length() / 2 + DEPTH + LEN + 2 * GAP;
-		let it = BlockLinesIterator.CreateFromPos((mid, r.z), TALL, reach);
+		double reach = l.delta.Length() / 2 + DEPTH + r.leafW + 2 * GAP;
+		let it = BlockLinesIterator.CreateFromPos((mid, r.z), r.leafH, reach);
 		while (it.Next())
 		{
 			Line w = it.CurLine;
@@ -65,6 +77,21 @@ class AjarLeafRoom : Object play
 			if (far < reach + USE && IsSwitch(w)) r.switches.Push(i);
 		}
 		return r;
+	}
+
+	// The opening's height over the frame's foot: a gate's (a Doom door's face: the door's top when open, as
+	// AjarDoomLab has it), else the frame line's own (the recess and its stub). TALL where that is no higher.
+	static double HeightIn(Line l, AjarFrame f)
+	{
+		double top;
+		if (AjarDoomLab.Gate(f.args[0]) && l.backsector) top = AjarDoomLab.OpenTop(l.backsector);
+		else
+		{
+			Vector2 mid = l.v1.p + l.delta / 2;
+			top = l.frontsector.ceilingplane.ZatPoint(mid);
+			if (l.backsector) top = min(top, l.backsector.ceilingplane.ZatPoint(mid));
+		}
+		return top - f.pos.z > TALL + 0.5 ? top - f.pos.z : TALL;
 	}
 
 	// A switch: a line with a special that the player USEs (as UseGoesOn has it), not a frame's mouth (Ajar's own:
@@ -80,7 +107,7 @@ class AjarLeafRoom : Object play
 	// than GAP, it is on the side the switch is used from, and within use range of it.
 	bool BeforeSwitch(bool mirrored, double ang)
 	{
-		Vector2 h = Hinge(mirrored), e = h + Way(mirrored, ang) * LEN;
+		Vector2 h = Hinge(mirrored), e = h + Way(mirrored, ang) * leafW;
 		for (int k = 0; k < switches.Size(); k++)
 		{
 			Line w = level.lines[switches[k]];
@@ -106,7 +133,7 @@ class AjarLeafRoom : Object play
 		Vector2 p = Closest(near, w.v1.p, w.v2.p);
 		double top = min(w.frontsector.ceilingplane.ZatPoint(p), w.backsector.ceilingplane.ZatPoint(p));
 		double bottom = max(w.frontsector.floorplane.ZatPoint(p), w.backsector.floorplane.ZatPoint(p));
-		return top < z + TALL - 1 || bottom > z + 1;
+		return top < z + leafH - 1 || bottom > z + 1;
 	}
 
 	// The leaf hinged at the frame line's first end (or, mirrored, its second) and `ang` degrees open from shut: its
@@ -129,7 +156,7 @@ class AjarLeafRoom : Object play
 	bool Clear(bool mirrored, double ang)
 	{
 		Vector2 h = Hinge(mirrored), u = Way(mirrored, ang);
-		Vector2 e = h + u * LEN;
+		Vector2 e = h + u * leafW;
 		for (int k = 0; k < walls.Size(); k++)
 		{
 			Line w = level.lines[walls[k]];
@@ -148,12 +175,13 @@ class AjarLeafRoom : Object play
 		}
 		// every 4 along the leaf from 2 out: in the map, on a floor no higher than its foot, under a ceiling no lower
 		// than its top
-		for (int k = 0; k < 17; k++)
+		int steps = int(ceil((leafW - 2) / 4)) + 1;       // (17 for a leaf of 64)
+		for (int k = 0; k < steps; k++)
 		{
-			Vector2 p = h + u * min(2.0 + 4 * k, LEN);
-			if (!level.IsPointInLevel((p, z + TALL / 2))) return false;
+			Vector2 p = h + u * min(2.0 + 4 * k, leafW);
+			if (!level.IsPointInLevel((p, z + leafH / 2))) return false;
 			Sector s = level.PointInSector(p);
-			if (s.floorplane.ZatPoint(p) > z + 1 || s.ceilingplane.ZatPoint(p) < z + TALL - 1) return false;
+			if (s.floorplane.ZatPoint(p) > z + 1 || s.ceilingplane.ZatPoint(p) < z + leafH - 1) return false;
 		}
 		return true;
 	}
@@ -252,8 +280,10 @@ extend class AjarHandler
 	void SetLeaf(AjarDoor d, AjarLeafRoom r, bool mirrored, double ang)
 	{
 		Vector2 hinge = r.Hinge(mirrored), u = r.Way(mirrored, ang);
-		d.SetOrigin((hinge + u * AjarLeafRoom.LEN / 2, r.z), false);
+		d.SetOrigin((hinge + u * r.leafW / 2, r.z), false);
 		d.angle = VectorAngle(u.x, u.y) + 90;
+		d.Scale.Y = r.leafH / AjarLeafRoom.TALL;            // as high as the opening (1: a frame of 96, as always)
+		d.Scale.X = r.leafW / AjarLeafRoom.LEN;             // and as wide (1: a frame of 64)
 	}
 
 	// AjarDoor.Used: true when the USE that met d's box is aimed past the door at a switch, and so goes on to it.
@@ -269,7 +299,7 @@ extend class AjarHandler
 		double range = pp ? pp.UseRange : 64;
 		if (!RayMeetsBox(from, dir, range + 1, d.pos.xy, d.radius)) return false;
 		// the leaf as it stands (hung: as posed; leaning: its face)
-		Vector2 side = Actor.AngleToVector(d.angle - 90) * AjarLeafRoom.LEN / 2;
+		Vector2 side = Actor.AngleToVector(d.angle - 90) * AjarLeafRoom.LEN * d.Scale.X / 2;
 		double door = AjarLeafRoom.RayHit(from, dir, d.pos.xy - side, d.pos.xy + side);
 		if (door < 0) door = USE_LOOK;
 		Line fl = d.frame ? FindLine(d.frame.args[0]) : null;
