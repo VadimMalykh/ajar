@@ -98,6 +98,8 @@ H_K = (47, 48, 49, 50, 51, 60)
 # stay cut (lines 242 and 248, walls). In the cabin an arch-vile on every skill, asleep, facing the lion, and behind
 # it against the east wall a BFG9000 (not the level's only one, as this said until 2026-12-03: Dead Simple has id's own
 # in its yard, and since the fourth version the whole Circle of Death has id's (its thing 110)).
+# The cabin's floor is the room's FLAT18 (2026-12-04; it was id's GATE1 still, the arrival pad's star: with the
+# teleporter off, a pad that takes nobody anywhere. Vadim, playing: "why it shown as teleport?").
 H_CAGE = (20, 16)
 H_CAGE_LINES_OFF = (242, 248, 249)  # 242 and 248: the pads' teleporters (walls once 17 and 19 are cut); 249 the cabin's
 H_CAGE_VILE = (64, 2520, 2528, 180)     # (MAP08's own = the level's) its box 2500..2540: clear of the door's line (2496)
@@ -138,7 +140,7 @@ def hub(wadf, xl):
     # the cage at the hub's floor too (id's 8: a step down out of it, and its door's lower face bare once the room is at
     # 0); the door shut on its floor (id's stood 8 open, a slit the arch-vile would see and burn the player through)
     p.set_sector(20, heightfloor=0, heightceiling=0)
-    p.set_sector(16, heightfloor=0)
+    p.set_sector(16, heightfloor=0, texturefloor="FLAT18")      # no pad's star: nothing teleports here now
     p.trim(sectors=H_KEEP)
     for i in H_CAGE_LINES_OFF:                    # id's teleports on the E room's walls and into the cabin: off
         p.set_line(i, None)

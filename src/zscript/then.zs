@@ -99,6 +99,16 @@
 // doors leave none, and their own refusals cover an old door in their twin. Its look (AjarDoor.Show): ten years old
 // THEN (dulled, AJO1..6), forty or fifty NOW (flaking, rust from the hinges, AJQ1..6; tools/gfx_olddoor.py), and
 // the surround of the far side it opens onto ages with it (AgeFar).
+// ... and AFTER (PLAN.md, "MAP25: the machine is the way AFTER, in one step", 2026-12-03; Vadim: "Door should be
+// there 80 years old, it makes sense"): on a map with AFTER and the rule on, a colour door hanging NOW, THEN or
+// BEFORE in a frame whose spot has a frame AFTER has an old self in it AFTER too, forty years old if it hangs NOW,
+// eighty THEN, ninety BEFORE, SHUT (oldShut): it opens onto nothing, even where the door's far side exists AFTER, so
+// nobody walks, sees or shoots through it and no monster uses it (its frame's line is the blocking wall Link makes
+// of a frame with no target), and it is drawn on that line (its mid texture: AJDQn forty years, AJDEn eighty or
+// ninety; the sprite hidden, as a shut Pair leaf is shown). It is rusted to its frame as any old door; USE at it
+// says how long, once in OLD_QUIET tics (OldShutWords). While a door hangs in a frame AFTER, a colour door does not
+// go into a frame at its spot THEN or NOW (OldBlocker). Not in a machine's far end (MachineFarEnd) nor a frame for
+// the clocked door only (args[4] 6). In the after lab (tools/map_after.py, old doors on) the same.
 // A long cause may follow a frame instead of a lever (AjarThenFrameCause, 20208): its setting is what hangs in that
 // frame at its time.
 //
@@ -109,7 +119,10 @@
 // FarCopy, as BEFORE's). The clocked doors do not reach AFTER (ClockReaches). AFTER has no company: a monster
 // AFTER leaves no corpse at another time and has no stand-in (Company, WorldThingDied, WorldThingRevived), and no
 // colour door hung AFTER leaves an old door (OldHang). A cause's sectors AFTER (a fire door's tag: the cover of
-// MAP25's brass frame AFTER) are put at their setting at once (SetCause). The music AFTER is NOW's. The automap
+// MAP25's brass frame AFTER) are put at their setting at once (SetCause). The music AFTER is the level's piece for
+// AFTER where it names one (AfterMusic: MAP25's is Doom II's own MAP25 track, AFTER_MUSIC; PLAN.md, "MAP25: AFTER's
+// music, the wind and the machine's hum"), else NOW's (the after lab). Under the open sky AFTER the wind blows
+// (after.zs, AjarSkyWind: made in Setup where some sector AFTER has a sky ceiling). The automap
 // draws AFTER alone as any other time. Without args[4] 1 nothing here is AFTER and every map is as before.
 //
 // One time on the automap (PLAN.md, "One time on the automap", 2026-11-30): the copies lie side by side on the
@@ -447,6 +460,7 @@ class AjarThenHandler : EventHandler
 	const HIDDEN_TID = 1000;       // tid HIDDEN + a cause's tid: there only in its setting 0 (ajarthen.HIDDEN)
 	const THEN_MUSIC = "AJM_AFTR";
 	const BEFORE_MUSIC = "AJM_EMY3";       // BEFORE's piece (the three times lab): the waltz on a music box, which no level plays
+	const AFTER_MUSIC = "D_ADRIAN";        // AFTER's piece on MAP25 (AfterMusic): Doom II's own MAP25 track, "Adrian's Asleep", from the IWAD
 
 	AjarThen when;
 	AjarHandler h;
@@ -554,6 +568,7 @@ class AjarThenHandler : EventHandler
 		for (int i = 0; i < causes.Size(); i++) { Snap(causes[i]); ShowThen(causes[i]); }
 		mapShown = -1;
 		if (when) MapTimes();
+		if (when && when.HasAfter()) AjarSkyWind.Make(when);       // (after.zs: none where no sector AFTER has a sky ceiling)
 	}
 
 	// --- one time on the automap -------------------------------------------------------------------
@@ -1116,14 +1131,17 @@ class AjarThenHandler : EventHandler
 	{
 		if (AjarClassic.Get()) return;         // a joined level (the Doom piece lab): AjarClassic plays by place and time (classic.zs)
 		int th = musicOff ? AjarThen.T_NOW : when.TimeOf(mo.pos.xy);
-		if (th == AjarThen.T_AFTER) th = AjarThen.T_NOW;       // AFTER plays NOW's
+		if (th == AjarThen.T_AFTER && AfterMusic() == "") th = AjarThen.T_NOW;       // AFTER plays NOW's, unless the level names its own
 		if (th == musicThen) return;
 		musicThen = th;
-		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th ? ThenMusic() : nowMusic);
+		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th == AjarThen.T_AFTER ? AfterMusic() : th ? ThenMusic() : nowMusic);
 		musicChanges++;
 	}
 
 	string ThenMusic() { return thenPiece != "" ? thenPiece : THEN_MUSIC; }
+	// the level's piece AFTER, "" where AFTER plays NOW's (every level with AFTER but MAP25: the after lab). By the map's
+	// name, as BEFORE_MUSIC is the three times lab's: nothing in the map says it (on MAP25 AjarClassic.WorldTick plays it)
+	static string AfterMusic() { return level.mapname ~== "MAP25" ? AFTER_MUSIC : ""; }
 
 	// A level names its own piece for THEN (MAP22: map22.zs, in peace and after the turn); played at once if
 	// the player is THEN.
@@ -1213,12 +1231,82 @@ extend class AjarHandler
 		return t == d.SpanFrom() || t == d.SpanFrom() + 1;
 	}
 
-	// The frame d's other leaf hangs in when d hangs in f: f's spot at the other time of d's span.
+	// The frame d's other leaf hangs in when d hangs in f: f's spot at the other time of d's span. A machine's frame
+	// THEN: its spot AFTER (MachineFrame). A frame whose spot at the other time is a machine's frame or its far end is
+	// not the clocked door's: none (the frame NOW at the machine's spot stays empty for it).
 	AjarFrame ClockedTwin(AjarDoor d, AjarFrame f)
 	{
 		let w = AjarThen.Find();
 		if (!w || !f || !ClockReaches(d, f)) return null;
-		return FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
+		if (MachineFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_AFTER) : null;
+		AjarFrame t = FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
+		return MachineFrame(t) || MachineFarEnd(t) ? null : t;
+	}
+
+	// --- the machine (PLAN.md, "MAP25: the machine is the way AFTER, in one step", 2026-12-03) -------------------------
+	// Vadim: "Far side AFTER only when door set into machine. This way it moves me between AFTER and THEN. Door set in
+	// any other frame moves me between NOW and THEN." A machine's frame is a frame THEN with args[4] CLOCK_MACHINE
+	// (ajarthen.Times.machine_frame) on a map with AFTER: it takes the clocked door only, and the clocked door hung in it
+	// has its other leaf AFTER, in the frame at the same spot (its far end, which takes nothing else: CLOCK_ONLY). The
+	// leaf AFTER is not taken down there (MachineRefuses: the words, once in MACHINE_QUIET tics); the door comes down
+	// THEN, both leaves at once, and whatever stands across the far end's portal line AFTER is set clear of it on
+	// AFTER's side (MachineClear: nothing stuck in the wall, nothing cut in two).
+	const CLOCK_MACHINE = 8;
+	const MACHINE_QUIET = 350;
+	const MACHINE_HOLDS = "The machine holds the clocked door.\nIt comes down only THEN.";
+	int machineSaidAt, machineRefused;     // (the tests) the tic its words were last said (0: never), USEs refused there
+	int machineCleared;                    // (the tests) things set clear of the far end's line when the door came down
+
+	bool MachineFrame(AjarFrame f)
+	{
+		if (!f || f.args[4] != CLOCK_MACHINE) return false;
+		let w = AjarThen.Find();
+		return w && w.HasAfter() && w.TimeOf(f.pos.xy) == AjarThen.T_THEN;
+	}
+
+	// f is AFTER, at the spot of a machine's frame THEN
+	bool MachineFarEnd(AjarFrame f)
+	{
+		let w = AjarThen.Find();
+		if (!f || !w || !w.HasAfter() || w.TimeOf(f.pos.xy) != AjarThen.T_AFTER) return false;
+		return MachineFrame(FrameAt(f, AjarThen.T_THEN));
+	}
+
+	// UseFrame: at the machine's far end AFTER with the leaf in it nothing is taken down, swapped or hung; the words
+	// once in a while
+	bool MachineRefuses(AjarFrame f)
+	{
+		if (!MachineFarEnd(f) || !f.door) return false;
+		machineRefused++;
+		if (!machineSaidAt || level.maptime - machineSaidAt >= MACHINE_QUIET)
+		{
+			machineSaidAt = level.maptime ? level.maptime : 1;
+			Say(MACHINE_HOLDS);
+		}
+		return true;
+	}
+
+	// The clocked door has come down from a machine whose far end is f: whatever stands across f's portal line
+	// (the player, anything solid or shootable) is set back on f's side (the recess's, AFTER's), clear of it.
+	void MachineClear(AjarFrame f)
+	{
+		Line l = f ? FindLine(f.args[0]) : null;
+		if (!l) return;
+		Vector2 dir = l.delta.Unit(), n = (dir.y, -dir.x);
+		double inside = (f.pos.xy - l.v1.p) dot n;
+		if (inside < 0) n = -n;                    // n points from the line into the recess
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap) continue;
+			Vector2 rel = a.pos.xy - l.v1.p;
+			double along = rel dot dir, d = rel dot n, reach = a.radius * (abs(n.x) + abs(n.y));
+			if (along < -a.radius || along > l.delta.Length() + a.radius || abs(d) >= reach) continue;
+			a.SetOrigin((a.pos.xy + n * (reach + 1 - d), a.pos.z), true);
+			machineCleared++;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the machine's far end: a %s set clear of its line", a.GetClassName());
+		}
 	}
 
 	// Hang: the clocked door d is going into f; its shadow goes into f's twin first.
@@ -1234,7 +1322,9 @@ extend class AjarHandler
 	AjarDoor ClockedUnhang(AjarDoor d)
 	{
 		AjarDoor tw = d.Twin();
+		AjarFrame far = tw ? tw.frame : null;
 		if (tw && tw.frame) Unhang(tw.frame);
+		if (MachineFarEnd(far)) MachineClear(far);     // (the machine: its far end AFTER shut, nothing left across it)
 		AjarDoor door = d.IsShadow() && tw ? tw : d;
 		AjarDoor shadow = door.Twin();
 		if (shadow) { shadow.carried = true; shadow.Hide(); }
@@ -1246,7 +1336,7 @@ extend class AjarHandler
 	// the ten-year door, between THEN and BEFORE; and neither hangs at a time its clock does not reach.
 	bool ClockedRefuses(AjarFrame f)
 	{
-		if (carried && !carried.IsClocked() && f.args[4] == 6)
+		if (carried && !carried.IsClocked() && (f.args[4] == 6 || MachineFrame(f)))
 		{
 			Say("This frame takes only the clocked door.");
 			return true;
@@ -1306,6 +1396,39 @@ extend class AjarHandler
 			if (CVar.GetCVar("ajar_autotest").GetInt())
 				Console.Printf("AJARTEST info old %s door in %d, %d years, open onto %d", o.Label(), g.args[0], o.oldYears, o.args[0]);
 		}
+		OldHangAfter(d, f, t);
+	}
+
+	// ... its old self AFTER, shut (see the head of this file)
+	void OldHangAfter(AjarDoor d, AjarFrame f, int t)
+	{
+		let w = AjarThen.Find();
+		if (!w.HasAfter()) return;
+		AjarFrame g = FrameAt(f, AjarThen.T_AFTER);
+		if (!g || g.door || g.args[4] == 6 || MachineFarEnd(g)) return;
+		let o = AjarDoor(Actor.Spawn("AjarDoor", g.pos));
+		if (!o) return;
+		o.args[1] = AjarDoor.OLD;
+		o.oldOf = d;
+		o.oldColour = d.Colour();
+		o.oldYears = (t == AjarThen.T_BEFORE ? 50 : t == AjarThen.T_THEN ? 40 : 0) + 40;
+		o.oldShut = true;
+		o.args[0] = 0;
+		Hang(o, g);
+		Link(g.args[0], 0, OldShutTex(o));
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info old %s door in %d AFTER, %d years, shut", o.Label(), g.args[0], o.oldYears);
+	}
+	static string OldShutTex(AjarDoor o) { return String.Format("%s%d", o.oldYears > 40 ? "AJDE" : "AJDQ", clamp(o.oldColour, 1, 6)); }
+
+	// UseFrame at an old self AFTER: how long it has hung, once in OLD_QUIET tics; between, as any old door
+	const OLD_QUIET = 350;
+	int oldSaidAt;
+	string OldShutWords(AjarDoor o)
+	{
+		if (oldSaidAt && level.maptime - oldSaidAt < OLD_QUIET) return "Rusted to its frame.";
+		oldSaidAt = level.maptime ? level.maptime : 1;
+		return o.oldYears > 80 ? "Rusted shut. Ninety years in its frame." : o.oldYears > 40 ? "Rusted shut. Eighty years in its frame." : "Rusted shut. Forty years in its frame.";
 	}
 
 	// Unhang: the colour door d has come down; it was never there later.
@@ -1366,9 +1489,11 @@ extend class AjarHandler
 		AjarDoor gone = f.door;
 		int t = w.TimeOf(f.pos.xy);
 		if (t == AjarThen.T_AFTER) return null;
-		for (int u = AjarThen.T_NOW; u < t; u++)
+		for (int u = AjarThen.T_NOW; u <= t; u++)
 		{
-			AjarFrame g = FrameAt(f, u);
+			// (AFTER, the latest time, last: u == t stands for it)
+			AjarFrame g = FrameAt(f, u == t ? AjarThen.T_AFTER : u);
+			if (u == t && (!w.HasAfter() || !g || g.args[4] == 6 || MachineFarEnd(g))) continue;
 			if (!g || !g.door) continue;
 			AjarDoor o = g.door;
 			if (gone && (o == gone || (o.IsOld() && o.oldOf == gone) || (gone.IsClocked() && o == gone.Twin()))) continue;
