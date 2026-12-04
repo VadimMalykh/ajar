@@ -477,6 +477,12 @@ DoomEdNums
 	20223 = AjarTownKit               // the depot's fitter's kit
 }
 
+// MAP22's key-keepers' old bones in the early levels (src/zscript/town.zs; ajarmap.BONES_T): a prop, args[0] whose
+DoomEdNums
+{
+	20224 = AjarOldBones              // a baron (1) or a mancubus (2) dead forty years
+}
+
 // MAP22's first-aid posts (src/zscript/left.zs): a medikit or a stimpack that is one thing at two times, placed THEN
 DoomEdNums
 {
