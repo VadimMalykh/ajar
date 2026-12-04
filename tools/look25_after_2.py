@@ -192,14 +192,29 @@ def dress(A, mine):
         if rn in HANG and r < HANG_SHARE:
             dx = round((A.rnd("hx2", i) - 0.5) * (b[2] - b[0] - 64))
             dy = round((A.rnd("hy2", i) - 0.5) * (b[3] - b[1] - 64))
-            A.decor(x + dx, y + dy, HANG[rn][int(A.rnd("hk2", i) * len(HANG[rn]))])
-            hung += 1
+            at = free(A, i, x + dx, y + dy)
+            if at:
+                A.decor(*at, HANG[rn][int(A.rnd("hk2", i) * len(HANG[rn]))])
+                hung += 1
         elif rn in FLOORTHING and r > 1 - FLOOR_SHARE:
-            A.decor(x, y, FLOORTHING[rn][int(A.rnd("fk2", i) * len(FLOORTHING[rn]))])
-            floor += 1
+            at = free(A, i, x, y)
+            if at:
+                A.decor(*at, FLOORTHING[rn][int(A.rnd("fk2", i) * len(FLOORTHING[rn]))])
+                floor += 1
     return (f"{walls} cells' own walls, {flats} floors and {ceils} ceilings laid by dress; {lamps} lamp cells out; "
             f"{gone} of Doom's lamps and columns gone, {put} of hell's furniture where they stood, {hung} hanging, "
             f"{floor} on the floor; harmful floors left: {harmful or 'none'}")
+
+
+def free(A, i, x, y, near=24):
+    """A spot in sector i near (x, y), off the grid (5, 3 beside it) and at least `near` from every thing there is
+    so far and every thing the looks put, or None."""
+    taken = [(t["x"], t["y"]) for t in A.m.things] + [(t[0], t[1]) for t in A.things]
+    for ox, oy in ((5, 3), (29, 3), (5, 27), (-19, 3), (5, -21), (29, 27), (-19, -21)):
+        p = (x + ox, y + oy)
+        if A.sector_at(*p) == i and all(abs(p[0] - u) >= near or abs(p[1] - v) >= near for u, v in taken):
+            return p
+    return None
 
 
 def given_hook(A, mine, ours):
