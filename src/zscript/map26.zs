@@ -1822,7 +1822,7 @@ class Map26Test : EightTest
 		// (2026-12-05) the night room without its grille: from BLUE's far side's recess, behind the pane; the endless room
 		// (BLUE in the brass frame, TEAL hung in frame 104: the rusted leaf open), looking east into the brass frame as Vadim
 		// stood, and looking west at the pane
-		View(mo, 79, NX - 2, NY + 128, 0, "BLUE's far side's recess, behind the pane of glass: the whole night room, the brass frame at its far end");
+		View(mo, 79, NX - 14, NY + 128, 0, "BLUE's far side's recess, where he stands come through BLUE, behind the pane of glass: the whole night room, the brass frame at its far end");
 		if (tic == 20 + 70 * 80 - 5) { h.carried = teal; teal.carried = true; teal.Hide(); h.UseFrame(h.FindFrame(FDN), mo); HangIn(blue, BRASS, mo); }
 		ViewAt(mo, 80, BRASS, 170, 0, 0, "the night room built (BLUE in the brass frame; TEAL in frame 104): through BLUE the room again, from behind the pane");
 		View(mo, 81, NX + 290, NY + 128, 180, "the night room built, looking west: the pane in the west mouth, through it the room again");

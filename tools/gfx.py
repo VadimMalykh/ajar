@@ -1048,12 +1048,13 @@ def make_all():
     out["textures/AJGLAS.png"] = gl.png()
     # a clean pane, 128 by 128, scaled to its opening (ajarmap.way_home(grille="glass"): MAP26's night room, BLUE's far
     # side behind it, 2026-12-05): nearly clear, a faint cool sheen brighter towards the top, three thin diagonal
-    # glints, a hair of brass at its edge; no frame, no mullion
+    # glints (the third through the middle at eye height: seen from the far side's recess, 14 from the glass, where the
+    # pane is all the view), a hair of brass at its edge; no frame, no mullion
     pn = Img(128, 128, (0, 0, 0, 0))
     for y in range(128):
         for x in range(128):
             pn.set(x, y, (184, 212, 226, 30 - y * 12 // 128))
-    for c, w, a, x1, x2 in ((58, 2, 96, 4, 58), (66, 1, 70, 10, 62), (176, 1, 64, 70, 124)):
+    for c, w, a, x1, x2 in ((58, 2, 96, 4, 58), (66, 1, 70, 10, 62), (150, 1, 72, 44, 104)):
         for x in range(x1, x2):
             for k in range(w):
                 y = c - x + k
