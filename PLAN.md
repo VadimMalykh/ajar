@@ -65,14 +65,18 @@ own; no board was promised.
   whose crate is a barrel and one ambush that arrives by belt".
 - **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
   and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
-  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Owed until Vadim has
-  picked and the pick is the game's build.
+  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Vadim, 2026-12-04:
+  all three refused, they take the Institute's look away ("greenigh-bluyish walls, etc, which should be consistent
+  for all levels"); things of the level's own in front of the Institute's walls: yes ("but some elements (most
+  noticable, like walls or some common signs) shyould be consistent"). Owed: those things, as look 4 (task
+  `look17-own`).
 
 ### MAP18 "Time and Motion"
 
 - **B: a look of its own** (wears MAP11's with its sign plates). The board is made with MAP17's (2026-12-04, the
-  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Owed until Vadim has picked and
-  the pick is the game's build. The outline check: the court's clock tower has no clock face; each of the three
+  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Refused as MAP17's were, with the
+  same yes to things of its own: owed as look 4 (task `look17-own`), which also puts the dial into the level as
+  built. The outline check: the court's clock tower has no clock face; each of the three
   looks gives it one over its doorways, stopped at 11:45 (the level as it is, look 0, has none).
 - **C: a fence against monsters at the stretch's two gates** (the outline check: the design gives every odd face
   and gate one, 48 in front, on both sides; `map_clockdept.py`, the two `gate(` calls of the stretch). No harm
@@ -36837,7 +36841,13 @@ main 9c51ea1 made before the first edit):
   30 tics of a start would now be darker.
 - MAP22 NOW has no post by the shelter (MAP10's alone has it).
 
-## Look: MAP17 and MAP18, the board (2026-12-04; not chosen yet)
+## Look: MAP17 and MAP18, the board (2026-12-04; looks 1 to 3 refused: the Institute's look stays)
+
+**Refused (Vadim, 2026-12-04, on the published board):** "it refused for both levels our institute look
+(greenigh-bluyish walls, etc), which should be consistent for all levels. So from what you propose I can only
+choose 'As it is'". The session's mistake: it ruled the Institute's green and blue out because of the doors'
+colours. `MIX` stays 0; the three looks' modules stay behind the switches and are in no build. What follows is the
+record of what was built. What came of it: "MAP17 and MAP18: the Institute's look kept, things of their own".
 
 > The session (Claude on Fable), 2026-12-04: a look board for MAP17 "Made to Order" and MAP18 "Time and Motion",
 > which wear MAP11's Post Box; three looks covering both maps, so that MAP18 can be picked "as MAP17". Built by a
