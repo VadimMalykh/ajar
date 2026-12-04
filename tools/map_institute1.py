@@ -144,6 +144,8 @@ ajarmap.fitted(m, (0, 0, 1024, 640), [
 hang((448, 0), (576, 0), "ST")                                               # the street doors, behind the start
 hang((64, 640), (320, 640), "MO")                                            # what the institute says of itself
 hang((768, 640), (896, 640), "NB")                                           # the clock; visitors by appointment only
+if LOOK in (2, 3):                                                           # the painting THE FIRST DOOR (look 1 has it
+    hang((640, 640), (768, 640), "FD")                                       # as its long wall; gfx_firstdoor)
 frame((0, 288), (0, 352), (-1, 0), 101, PALE)
 frame((1024, 288), (1024, 352), (1, 0), 102, PALE)
 ajarmap.fitted(m, (-336, 64, -16, 256), [

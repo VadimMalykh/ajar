@@ -688,6 +688,7 @@ for c in t.copies:
     hang(c, (LX + 448, 0), (LX + 576, 0), "ST")                                    # the street doors
     hang(c, (LX + 64, 640), (LX + 320, 640), "MO")
     hang(c, (LX + 768, 640), (LX + 896, 640), "NB")
+    hang(c, (LX + 640, 640), (LX + 768, 640), "FD")                                 # THE FIRST DOOR: NOW aged, THEN fresh
     for y in (64, 128, 192):
         hang(c, (LX - 336, y), (LX - 336, y + 64), "CT")
     c.cut((LX + 384, 640), (LX + 640, 640))                                         # the way north, sealed

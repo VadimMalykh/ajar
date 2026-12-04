@@ -1,7 +1,8 @@
 #!/bin/bash
 # MAP11's look board (design/map11-board.html): builds the game once per look
 # (AJAR_INSTITUTE 1, 2, 0 the plain level, then 3) and photographs the tour
-# (37 views, monsters off) into build/board11/<look>/view_NN.jpg, 819 by 512,
+# (38 views, monsters off; the last, the painting THE FIRST DOOR, hangs in looks 2 and 3 only) into
+# build/board11/<look>/view_NN.jpg, 819 by 512,
 # with a contact sheet build/board11/sheet_<look>.jpg. The swatches go to
 # build/board11/tex/. The pk3 is left in the last look built: end with 3,
 # the look the game wears.
