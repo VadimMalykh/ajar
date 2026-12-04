@@ -29573,7 +29573,8 @@ two times: zones NOW (-80,-16)-(592,1040) for A and B and (688,-16)-(1168,528) f
   unhinge"). Marked on the generator's side by a thing of its own (found_door()), not by an argument of the door: a
   door's args[3] is taken (fixed, unseen, shadow, old from the start), and the thing needed no change to ajar.zs.
   (2026-12-02: as found it now flickers between the plain look and the forty-year one: "The found door flickers
-  (2026-12-02)".)
+  (2026-12-02)". 2026-12-04: no flicker any more; as found it is a plain door, as any hung one, the surround young:
+  "The found door is a plain door (2026-12-04)".)
 - **R2, old doors hold inside a room of goes.** Nothing new was needed. D hung in F THEN makes its old door in F NOW
   at once (then.zs OldHang: F NOW is free, D was taken from it); it opens onto X NOW and is "Rusted to its frame.". The
   old door is not one of the room's doors (DoorBegin knows only those there at the first entry), and it does not need
@@ -29642,7 +29643,8 @@ Run on the full build (./build.sh, exit 0), every check passed, no `AJARTEST x=0
 - D's look: forty years old only while it hangs in F NOW as found. Carried and hung THEN it is a plain GREEN door; its
   old door NOW is forty years old again. So the door is seen to be young THEN: right by the times, but the same door
   goes from old to new when it is carried back. (2026-12-02: as found it flickers between the two looks instead:
-  "The found door flickers (2026-12-02)".)
+  "The found door flickers (2026-12-02)". 2026-12-04: as found it is a plain door, steadily: "The found door is a
+  plain door (2026-12-04)".)
 - The found door is marked by a thing of its own (above), not by ajarmap.door(found=True).
 
 ### What reads differently in play than on paper
@@ -30938,6 +30940,7 @@ the drop; room 6's way on leads on to the fight; the level's exit at the end of 
 (the lab's too): "The door back there was found hanging.\nSomebody has yet to hang it." Plain, as rooms 4 and 5.
 (2026-12-02: the found door flickers as found, and the line names its colour: "The found door flickers
 (2026-12-02)".)
+(2026-12-04: no flicker: as found it is a plain door: "The found door is a plain door (2026-12-04)".)
 (2026-12-02, later: room 6's way on is a gate in B's west wall, thrown by a lever beside the barred window of the
 booth THEN, across B from it: "The found door: the way on is a gate, its lever in the booth THEN (2026-12-02)".)
 
@@ -31277,6 +31280,9 @@ this version, cover that changes with the leak, a look.
 
 ## The found door flickers (2026-12-02)
 
+(2026-12-04: the flicker is gone. Vadim did not like it; as found the door is now a plain door, as in any other map:
+"The found door is a plain door (2026-12-04)". What follows is the flicker as it was.)
+
 **Why.** Vadim, 2026-12-02, after playing MAP34's room 6: "Ah I see now, I actually CAN take old door. But it's not
 intuitive, and brakes lows of the earlier levels, where we cannot move old doors". He had stood at the room's way on
 not knowing what to do: the found door wore the forty-year look of the old doors (AJQn, glow 40), and since the early
@@ -31369,7 +31375,8 @@ room 5).
 - Unchanged: A (0..512 by 0..512) with F (frame 102, 122 THEN) in its west wall at y 384..448 and D (GREEN) in it;
   the fixed clocked doorway (101, 121) in its east wall at y 192..256; S (tag 621) x 224..288 at y 512..528, held open
   only while somebody stands on P NOW, its opening standing open THEN; the box west of A with the plate that forgets;
-  B (0..512 by 528..1040); the flicker; R1, R2, R3, R5 and their lines.
+  B (0..512 by 528..1040); the flicker (2026-12-04: gone, a plain door: "The found door is a plain door
+  (2026-12-04)"); R1, R2, R3, R5 and their lines.
 - **X, the booth, east of B**: 528..784 by 528..1040, ceiling 160, at both times; sealed but for F's far side, its
   mouth in X's south wall at x 624..688 (Times.far at both times). P at (600, 900) NOW.
 - **The window** between B and X at both times: the wall x 512..528, y 768..896, sill 24, head 112; two halves of 8,
@@ -36644,3 +36651,61 @@ coming down on a monster already awake and walking; the player crushed with 100 
 measure, not let happen); a barrel through BLUE or with the hatch at 44; what a corpse pile does at a frame
 when a door is taken (`CratesClear` moves only crates); the press's look (CEIL5_2, METAL are placeholders) and
 sound; the game by hand: `MAP=BELT ./run.sh` in the worktree (the press runs only in MODE 7).
+
+## The found door is a plain door (2026-12-04)
+
+**Why.** Vadim, 2026-12-04, of FOUND: "Yes, all good, except flickering door. I don't like it (also don't like it in
+map34 actually)", and to the offer of a plain door: "Yes, plain door is ok, and no letter needed I guess, just
+normal door, same as in any other map." On 2026-12-02 the forty-year look had been dropped for the flicker ("The
+found door flickers (2026-12-02)") because an old-looking door that can be taken breaks the early levels' law: an
+old door is rusted to its frame and never moves, so he never tried USE on it. A plain door keeps that law with no
+effect at all: it looks like every door that can be taken, and it can be taken. Built by a worker on Opus in branch
+`found-door-plain`. FOUND and MAP34's room 6 alike.
+
+**As built.**
+
+- `src/zscript/found.zs`: AjarFoundDoor.Look, OldLook, Flickers, the CYCLE of holds and the fields `aged` and
+  `wasOld` are gone, and Tick no longer calls a look. As found, D is what Hang made it: its own look as any hung
+  colour door (AjarDoor.Show(): AJDn, glow 80), steadily; the surround of X's mouth NOW stays young (found.zs never
+  calls AgeFar now). The surround is aged only by the real old door, by then.zs alone: D hung THEN gives its old door
+  in F NOW (OldHang: forty years, AgeFar "Q", "Rusted to its frame."), and OldUnhang makes the surround young again
+  when it goes (at a new go, by FirstDoors). The bookkeeping that followed OldHang/OldUnhang was only there so that
+  the flicker's own AgeFar calls would not leave the surround stale; with no such calls nothing needs it. The head
+  comment's R1 says so.
+- Unchanged: the take by USE as any door, the take line ("This door was found hanging.\nNobody has hung it yet."),
+  the hang line ("Forty years on it still hangs there: the door you found."), the gate and its lever, R2, R3, R5, R6,
+  FirstDoors at a new go, `asFound` and `oldAt` (the tests read them). Nothing in then.zs, the maps or the
+  generators changed.
+- `src/zscript/ajar.zs`: only the comment of AjarDoor.glowR (the field stays; Show() and Hide() set it, the tests
+  read it; found.zs no longer does).
+
+**The tests** (`src/zscript/foundtest.zs`, `src/zscript/map34.zs`, alike):
+
+- AsFound() holds only for the plain look: D in F NOW as found, AJD3 with glow 80 and the surround "" (before: either
+  half of the flicker, the surround not looked at). It is in `begun` (MODE 3 and MODE 6), `foundLookAgain`,
+  `foundPlainSteady`, `foundPlainAgainAtGo2`, `anewDoorsAsFound`; MAP34's `room6Begun`, `r6foundLookAgain`, the two `r6foundPlain` checks,
+  `room6BegunForTheWall`.
+- The per-tic watch of D's look while as found now counts from the go's tic 1 (was 5: the flicker needed a tic to
+  take its first half) and demands the plain look, with its glow and the young surround, at every tic:
+  `foundFlickers` became **`foundPlainSteady`** (go 1, ot 1..140: plain 140, old 0, neither 0), `foundFlickersAgainAtGo2`
+  became **`foundPlainAgainAtGo2`** (go 2, ot 1..50: plain 50, old 0, neither 0); MAP34 `r6foundPlainSteady`,
+  `r6foundPlainAgainAtGo2`, the same counts.
+- `carriedPlainNoFlicker` became **`carriedPlain`** (and `r6carriedPlain`), the check as it was: 133 tics carried,
+  none not plain. `hungThenSteady` / `r6hungThenSteady` as they were, the least number of tics a constant of the
+  test's own (STEADY 128, the old cycle's length) since AjarFoundDoor.CYCLE is gone: 386 tics (MAP34 528), none not
+  steady; the old door NOW still AJQ3, glow 40, the surround "Q".
+
+**Results** (the main package of 8cc9078's day with the worktree's ZScript put in, every `zscript/*.zs` entry from
+the worktree; no `AJARTEST name=0`, no VM abort, no script error at load): `MAP=FOUND` MODE 3 **25** checks, 0 failed
+(25 before the change, on the same package with main's ZScript), 4 **17**, 5 **3**, 6 **14**, 7 **4**, 8 **5**,
+MODE 1 its 11 shots (view 0: D a bright green door, its glow on the wall, "D's look 0 (glow 80, surround '')" at
+every tic of the view); `MAP=MAP34` MODE 3 **100** (100 before, the same package with main's ZScript), 4 **3**, 5
+**3**, 6 **11**, 7 **4**, 8 **4**, 9 **5**, 10 **2**, 11 **19**, MODE 1 its 22 shots. MAP34 MODE 11 once failed
+`monstersIntoA` (no monster in A, 30 in H rather than 32) when it ran beside seven other runs on a loaded machine;
+run again it passed, and so did main's ZScript beside it (19 of 19 each): the fight's timing, not the door.
+
+One full build of the committed tree in the worktree (`AJAR_OUT=build/fdp.pk3 ./build.sh`): "built", exit 0. On it:
+`MAP=FOUND` MODE 3 **25** checks, 0 failed, `MAP=MAP34` MODE 3 **100**, 0 failed, the look's checks with the counts
+above.
+
+**Not played by hand.**
