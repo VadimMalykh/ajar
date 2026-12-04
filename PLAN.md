@@ -189,8 +189,10 @@ frame takes any door" (below: the other maps' frames stay owed there).
     hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
     not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
     lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
-    not to pass over. (MAP26's fourth version settled it with a grille that has no gap: BLUE's far side is a look
-    and no way, so an open frame lets nobody round anything.)
+    not to pass over. (MAP26 settled it with a pane of glass in the mouth of BLUE's far side (2026-12-05; its fourth
+    version had a grille with no gap across the room until then): BLUE's far side is a look and no way, so an open
+    frame lets nobody round anything. Vadim wants no grille in any night room: "This idea with grid in way-out is
+    not great ... Way-out should be clean" (MAP24), "Same for map26 - don't like grid here at all", 2026-12-05.)
   - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
     (plain brass, as MAP20's and MAP26's) is Vadim's to say.
   - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
@@ -35257,6 +35259,11 @@ Regression on the same package: `MAP=KENNEL` MODE=1 `checks=30 failed=0`, MODE=2
 
 ## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; built 2026-12-03: "... as built", below)
 
+(2026-12-05: the grille across the night room (point 4, point 5, "The model": NRW and NRE) is gone. Vadim: "Same for
+map26 - don't like grid here at all". The room is clean and whole; BLUE's far side is behind one pane of glass in
+its mouth instead, a look into the room and no way, so NRW and NRE stay two places with no way between: "MAP26: the
+night room without its grille", at the end.)
+
 **Vadim** (2026-12-03): "Let's go with our owed plans for map26 if it's not prevented by any other owed stuff, that
 should be done before it." Nothing prevents it: what stands before MAP26 in "The order" (MAP23's cells, the looks of
 17 and 18, the C items) touches no file of MAP26's, and MAP25's "the way out meets MAP26's start" changes only
@@ -35422,6 +35429,10 @@ him after this version is played: the session's candidates were The Pit, Nirvana
 Monster Condo's library).
 
 ## MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)
+
+(2026-12-05: the grille with no gap (`grille="shut"`, "The way out" below and its tests) is gone: `grille="glass"`,
+a pane in the mouth of BLUE's far side, the room whole; the supplies stay where they lie. "MAP26: the night room
+without its grille", at the end.)
 
 Built by a worker (Claude Opus) from the section above, in the task `map26-fourth`. Everything is as decided there
 but what is listed under "Different from the design".

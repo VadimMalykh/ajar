@@ -390,9 +390,22 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     squeeze). Coming through the door from wherever it hangs then brings
     you to the west half and no further with anything in hand: the frame's
     half needs a way in of its own. In a PUZZLE graph the halves are two
-    regions and `home_door` names the door. `grille="shut"` (MAP26, the
-    fourth version): the same grille with no gap at all: the west half is a
-    look through it and no more, for anybody.
+    regions and `home_door` names the door. `grille="shut"` (MAP26's fourth
+    version until 2026-12-05): the same grille with no gap at all. Neither is
+    to be called again: Vadim wants no grille in any night room ("Way-out
+    should be clean", 2026-12-05).
+
+    `grille="glass"` (MAP26 since 2026-12-05): the room clean and whole, and
+    one pane of glass (AJPANE, scaled to the opening) in the mouth of the far
+    side, the line that carries `mouth` at the west end. It stops the player,
+    monsters and anything that walks or slides (blocking), projectiles and
+    shots, not the eye: whoever comes through the door from
+    wherever it hangs stands in its recess, sees the whole room, the brass
+    frame at its far end, and goes no further. In a PUZZLE graph the far
+    side is a region of its own with no way to the room. Built (the door in
+    the brass frame), the pane ends the level when walked into, as the other
+    mouth does when crossed (AjarHandler.ComeHome: a blocking mouth is an exit
+    by push as well).
 
     With `only` (MAP08 since 2026-11-16, instead of the grille) the brass
     frame takes no door but `colour` (and its brass is inlaid with that
@@ -432,7 +445,7 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     tinted = dict(color=ROSE) if rose else {}
     far = far or far_id(colour)
     first = len(m.sectors)
-    xs = [x, x + 160, x + 320] if grille else [x, x + 320]
+    xs = [x, x + 160, x + 320] if grille and grille != "glass" else [x, x + 320]
     room(m, sorted(xs + ([x + 32] if grate else []) + ([x + 256] if cover else [])), [y, y + 96, y + 160, y + 256],
          lambda i, j: j == 1, ceil=floor + 160, light=150, wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2",
          floor=floor, **tinted, **(dict(strip=dict(special=1024)) if rose else {}))
@@ -447,7 +460,7 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     if grille == "shut":
         for a, b in ((y, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
             m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
-    elif grille:
+    elif grille and grille != "glass":
         m.cut((x + 160, y + 16), (x + 160, y + 64))
         for a, b in ((y, y + 16), (y + 64, y + 96), (y + 96, y + 160), (y + 160, y + 256)):
             m.line((x + 160, a), (x + 160, b), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
@@ -466,6 +479,15 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
            only=4 if barred else only, **tinted, **size)
     for xx in (x, x + 320):
         m.line((xx, lo), (xx, hi), id=mouth)
+    if grille == "glass":
+        # the pane in the far side's mouth: it stops everything but the eye (AjarHandler.ComeHome: built, it ends the
+        # level when walked into, as the other mouth does when crossed)
+        h = height or DOOR_H
+        scale = {"midscale": (128 / width, 128 / h)} if (width, h) != (128, 128) else {}
+        # (not blockeverything: GZDoom's sight checks stop at such a line. exact: the room's cells cut the mouth in
+        # three, and the pane is one picture across them, not three with their edges between)
+        m.line((x, lo), (x, hi), id=mouth, mid="AJPANE", midboth=True, blocking=True, blockprojectiles=True,
+               blockhitscan=True, exact=True, **scale)
     for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
         m.thing(x + cx, y + cy, 35)                               # candelabra
 

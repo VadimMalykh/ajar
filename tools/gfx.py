@@ -1046,6 +1046,22 @@ def make_all():
     gl.rect(0, 0, 2, 128, (70, 74, 80))
     gl.rect(62, 0, 64, 128, (70, 74, 80))
     out["textures/AJGLAS.png"] = gl.png()
+    # a clean pane, 128 by 128, scaled to its opening (ajarmap.way_home(grille="glass"): MAP26's night room, BLUE's far
+    # side behind it, 2026-12-05): nearly clear, a faint cool sheen brighter towards the top, three thin diagonal
+    # glints, a hair of brass at its edge; no frame, no mullion
+    pn = Img(128, 128, (0, 0, 0, 0))
+    for y in range(128):
+        for x in range(128):
+            pn.set(x, y, (184, 212, 226, 30 - y * 12 // 128))
+    for c, w, a, x1, x2 in ((58, 2, 96, 4, 58), (66, 1, 70, 10, 62), (176, 1, 64, 70, 124)):
+        for x in range(x1, x2):
+            for k in range(w):
+                y = c - x + k
+                if 0 <= y < 128:
+                    fade = min(x - x1, x2 - 1 - x, 8) / 8                      # each glint fades out at its ends
+                    pn.set(x, y, (236, 246, 252, int(30 + (a - 30) * fade)))
+    pn.frame(0, 0, 128, 128, (176, 140, 60, 210))
+    out["textures/AJPANE.png"] = pn.png()
     # the same as a block of floor that sinks (the stage front)
     bl = Img(64, 128, steel)
     bl.frame(0, 0, 64, 128, shade(steel, 0.5), 3)

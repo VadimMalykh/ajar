@@ -23,8 +23,8 @@ The places (piece numbers, offsets; coordinates below are the level's unless sai
   Ajar's own map: J1 (A's red door to the hub's S door), the hub's alcoves behind N, SW and W (each gate 96 or more
   deep), the bay of A's closet (GREEN's far side), the bay of A's blue armour room (VIOLET's far side), the waves'
   waiting room, and in The Citadel's exit building the way out: a forecourt on id's steps, id's three bars (skull
-  locks), the night room (ajarmap.way_home: BLUE's far side behind a grille with no gap, the brass frame, which takes
-  any door, and in the east half's north wall frame 109 with the second TEAL leaf rusted in it).
+  locks), the night room (ajarmap.way_home: BLUE's far side behind a pane of glass in its mouth, the brass frame, which
+  takes any door, and in the north wall frame 109 with the second TEAL leaf rusted in it).
 
 Ids: frames 101 (A), 102 and 103 (C), 104 to 106 (D), 107 (the pit's rim), 108 (the Circle's room 36), 109 (the night
 room's north wall: the rusted TEAL leaf), 190 the brass frame (any door; BLUE's makes the way out, mouths 590); far
@@ -468,7 +468,7 @@ T_SKULLS = (370, 404, 405)
 T_SPIDERS = (226, 433)
 # Ajar's block in the hole (MAP19's own coordinates; own() adds T_D)
 T_HOLE = (-64, 2176, 512, 2688)
-T_NIGHT = (0, 2384)                # the night room's south-west corner: 320 by 256, the grille at x 160; its west
+T_NIGHT = (0, 2384)                # the night room's south-west corner: 320 by 256, the pane in its west mouth; its west
                                    # recess to x -96 and the rusted frame's to y 2736 lie in the thick wall's void
 T_BARS = ((ajarmap.BLUE, 200, 208, 40), (ajarmap.RED, 216, 232, 38), (ajarmap.YELLOW, 240, 248, 39))
                                    # id's bars, as id's stand: (colour, x from, to; the skull that opens it, its type)
@@ -671,11 +671,12 @@ def way_out(m):
     """The way out (the fourth version, point 4), in The Citadel's exit building (T_HOLE, MAP19's own + T_D): from the
     south, the forecourt on id's steps (the seam T_SEAM), id's three bars in an opening 64 wide in its north wall, and
     the usual night room (ajarmap.way_home) north of them, the bars before its east half: BLUE's far side in its west
-    end behind a grille with no gap (a look through it and no more), the brass frame in its east end, plain brass,
-    taking any door (only BLUE hung there makes the way out, as in every night room), and in the east half's north wall
-    frame 109 with the second TEAL leaf hung and rusted in it (level()). The bars are id's key doors and want the
-    skulls (GZDoom's locks 5, 4, 6: the skull alone), which lie on the runner before the brass frame: taken, they open
-    the bars from either side, for good. One bar open leaves gaps of 24 at most; two open leave 48 (blue and red, or
+    end behind a pane of glass in its mouth (grille="glass", 2026-12-05; a grille with no gap across the room until
+    then: a look into the room and no more), the brass frame in its east end, plain brass, taking any door (only BLUE
+    hung there makes the way out, as in every night room), and in the north wall's east half frame 109 with the second
+    TEAL leaf hung and rusted in it (level()). The bars are id's key doors and want the skulls (GZDoom's locks 5, 4, 6:
+    the skull alone), which lie on the runner before the brass frame: taken, they open the bars from either side, for
+    good. One bar open leaves gaps of 24 at most; two open leave 48 (blue and red, or
     red and yellow; id's sizes), which a player passes: the three skulls lie together, so it is the same."""
     tx, ty = T_D
     x1, y1, x2, y2 = T_HOLE
@@ -704,7 +705,7 @@ def way_out(m):
             m.sector(poly, floor=0, ceil=128, **T_LOOK, raw=dict(user_music=classic.MUSIC["MAP19"], user_piece=T_N))
     # the night room
     first = len(m.things)
-    ajarmap.way_home(m, nx + tx, ny + ty, BLUE, grille="shut", width=128, height=128, stub=STUB_W, fit=True)
+    ajarmap.way_home(m, nx + tx, ny + ty, BLUE, grille="glass", width=128, height=128, stub=STUB_W, fit=True)
     # the candelabrum in the east half's north-east corner goes: it would stand in the rusted frame's doorway
     gone = [k for k in range(first, len(m.things)) if m.things[k]["type"] == 35
             and (m.things[k]["x"], m.things[k]["y"]) == (nx + tx + 288, ny + ty + 208)]
