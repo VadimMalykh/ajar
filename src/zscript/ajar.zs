@@ -137,7 +137,7 @@ class AjarDoor : Actor
 	int oldColour;     // ... its colour
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
 	bool oldShut;      // ... an old self AFTER (40 hung NOW, 80 THEN, 90 BEFORE): shut, drawn on its frame's line (then.zs OldHang)
-	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (found.zs sets it too)
+	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (foundtest.zs, map34.zs)
 	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26)
 
 	Default
