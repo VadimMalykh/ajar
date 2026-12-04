@@ -141,7 +141,6 @@ def apply(S, n):
     GATE_BOXES = [(c - 64, S.PEN_Y[1], c + 64, S.PEN_Y[1] + 16) for c in S.PMID] + [S.SGATE, S.IGATE, S.BGATE]
     HATCHES = [(c - 32, 672, c + 32, 688) for c in S.PMID] + [S.SHATCH, S.IHATCH, S.WEST_HATCH] + S.OPENINGS
     TURNS = [S.KTURN, S.STURN, S.ITURN, S.KTURN_E]
-    BUS = (S.BUS_AT[0], S.BUS_AT[1], S.BUS_AT[0] + 800, S.BUS_AT[1] + 48)       # the bus's pavement strip
     ANTE, GUARD, DOORWAY = (0, 1280, 256, 1472), (272, 1280, 1024, 1472), (256, 1344, 272, 1408)
     YARD_SECRET = [(-16, 192, 0, 256), (-112, 176, -16, 272)]
     KEEP = []
@@ -149,14 +148,12 @@ def apply(S, n):
         b, T = nbox(i), is_then(i)
         sky = s["ctex"] == "F_SKY1"
         pad = s["ftex"] == S.PAD
-        if within(b, S.YARD) or within(b, S.ROAD):
+        if within(b, S.YARD):
             if sky:
                 dress(i, "yard", "YW", ftex="YG")
                 D["yard"].add(i)
             else:                                                       # the shelter: its roof and the mass over it
                 dress(i, "yard", "SM", ftex="YG", ctex="SC")
-        elif b == BUS:                                                  # the bus's strip: the yard's ground, the bus's own walls
-            dress(i, "yard", ftex="YG")
         elif b in ((640, S.GLASS_Y[0], 656, S.GLASS_Y[1]), (640, S.GATEWAY_Y[0], 656, S.GATEWAY_Y[1])) or \
                 (T and b == (288, 512, 352, 528)):
             dress(i, "yard", "SL", ftex="SF", ctex="SF")
