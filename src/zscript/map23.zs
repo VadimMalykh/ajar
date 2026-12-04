@@ -1967,7 +1967,10 @@ class SleepingDogsTest : EventHandler
 			if (fightTic == 35)
 				Check("aShotAtTheWestHatchWakesBoth", !Asleep(t2) && !Asleep(t3), String.Format("%s targets %s; %s targets %s", Tenant(t2), WhoM6(t2.target), Tenant(t3), WhoM6(t3.target)));
 			if (fightTic % 700 == 0 && fightTic) Info(String.Format("m6 t+%d health: %s %d, %s %d; demons alive %d; the player hurt %d", fightTic, Tenant(t2), t2.health, Tenant(t3), t3.health, CountAlive(KEN_DOGS), Hurt(mo)));
-			if ((tDead && fightTic >= firstDeathAt + 105) || fightTic >= 4200)
+			// after the first death the player stays at the hatch while the survivor lives and demons do (1400 tics at
+			// most): whether the survivor, back on the player, kills the penned demons through pen 1 is logged, not checked
+			bool over = tDead ? fightTic >= firstDeathAt + 105 && (tLeft.health <= 0 || dogsDead >= pen3.Size() || fightTic >= firstDeathAt + 1400) : fightTic >= 4200;
+			if (over)
 			{
 				if (!tDead)
 				{
