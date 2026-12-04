@@ -25188,8 +25188,9 @@ Since 2026-11-30 the debt is MAP03's key 3 (taken from the bolted booth in MAP03
 **There already, waiting for an answer.**
 - MAP11's lobby: a clock at a quarter to. Answer: MAP21's notice (EXPERIMENT 1 TOMORROW AT A QUARTER TO) and
   MAP25's end, where the player makes that minute.
-- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. Nothing yet
-  says that the painting is that door (its colour, the pier, the site behind it).
+- MAP11's lobby: the painting of the first door. Answer: MAP24, the door left on the building site. (Until
+  2026-12-04 the painting hung nowhere in the game as played and showed a teal leaf indoors: "The first door's loop
+  made readable", at the end, paints it as that door on the site and hangs it in MAP11, MAP21 and MAP24.)
 - MAP11's lobby: the board of honour with two photographs taken down. No answer yet (see 9).
 - MAP11: the machine, DO NOT OPEN ANYTHING. Answer: MAP25's end.
 - MAP01's cell: RED leaning by an empty frame. Answer: MAP30's end.
@@ -36021,3 +36022,127 @@ task took 20.
   - After the machine merge, each was only checked to be alive: thingcheck of `map_opendoor` with `AJAR_QUICK=1`
     and `AJAR_AFTER25=1`, 2 and 3 (each with its own sky) generates the map, with 0 problems each.
 - Not done: not played by hand; nobody has heard the wind in the roofless hall.
+
+## The first door's loop made readable: as decided (2026-12-04, Claude on Fable)
+
+**Vadim** (2026-12-04), asked how the institute came to study doors and told that it is MAP24's loop (the door found
+hanging on the building site, which the player left there): "now it's not quite readable that way (as a loop)", and
+to the ideas for showing it: "yes, let's do it".
+
+**What was wrong.** MAP24 says "this room exists because a door was found" (the test room goes when GREEN is taken
+BEFORE, two lines of text). Nothing says that this door is the one the institute's doors began with, that nobody
+made it, or that the player is the one who left it. And the painting THE FIRST DOOR, which "Seen early, explained
+later" counts as hanging in MAP11's lobby, hangs nowhere in the game as it is played: it is look 1's (Academy) long
+wall, MAP11 wears look 3 (the board of honour there) and MAP21's lobby THEN look 2 (the mosaic). It showed a teal
+leaf indoors.
+
+**Decided: three statements, each shown where the player stands.**
+
+1. **This is the first door** (the name, in two places that answer each other).
+   - *The painting THE FIRST DOOR*, painted again: yard A as it is BEFORE, seen from where the lobby's mouth will
+     stand, looking north: the sky, the site's ground, the brick pier of frame A with the green door hanging in it,
+     the watching instruments either side, a few of the staff in white coats, the old building's west face at the
+     right edge. A title plate under it, THE FIRST DOOR. One painter, fresh or aged.
+   - It hangs in **MAP11's lobby** (the north wall between the corridor's mouth and the clock, x 640..768; NOW,
+     aged) and in **MAP21's copy of that lobby** (NOW aged, THEN fresh): the question, asked at the institute's
+     front door. Look 1's long wall wears the same picture (not played; kept true).
+   - It hangs in **MAP24's lobby** (the west wall north of frame B, y 352..480; THEN fresh, NOW aged), in the first
+     view of the level beside the mouth through which the door itself is seen. BEFORE the player stands in the
+     painting.
+   - *A plate beside frame A* in the test room, THEN and NOW (the north wall just east of the frame):
+     THE FIRST DOOR / FOUND HANGING / ON THIS SITE. / NOT OURS.
+2. **Nobody made it** (the depot's words, in the same hand: MAP22's tag is FOUND IN THE YARD. NOT OURS.).
+   - *A fitters' tag on pier A* BEFORE, a card under the letter A over the mouth of 141: FOUND / HANGING. /
+     NOT OURS. It stays when the door is taken (it was written before).
+3. **Without it there are no doors here, and it was the player who left it.**
+   - *The painting follows the door* (the mouth's cause: a colour door hanging BEFORE in 141). Taken, the painting
+     was never painted: MAP24's lobby wall is bare there, THEN and NOW, beside the mouth that is walled up. Hung
+     back, it hangs again. If BLUE is what hangs in 141, the door in the painting is blue (the law: the first door
+     is whatever was left). Only MAP24's painting changes; MAP11's and MAP21's are other levels.
+   - *The level's two lines* become: "Nobody found a door here. / The test room was never built." when the mouth
+     first shuts, and "It was found after all. / You left it hanging." when a change first opens it again.
+
+**Not taken.**
+- A second look for the whole wing while no door hangs BEFORE (the institute with no doors at all): it says most and
+  costs a look board; the painting and the test room carry it.
+- The plan on the lobby's wall goes on showing the test room when it was never built.
+- The board of honour's photograph of "nobody: a frame with a door in it" ("Seen early", 9): THEN the lobby's long
+  wall is the mosaic, so the board is never seen whole; it wants its own place.
+- "The ten-year door is a copy of the found time door" (one loop out of the depot's and this one): it changes line 2
+  of "The story, as it is played" and hangs on the depot's level (28 or 29), which is not designed. Asked of Vadim.
+
+**Nothing moves**: no sector, frame, door, key, monster or thing of play changes; the proofs stay as they are.
+
+## The first door's loop made readable (built 2026-12-04)
+
+Task `first-door-loop`, the section above as decided, built by a worker on Opus. Nothing of play moves: no sector,
+frame, door, key, monster or thing changes; `build/proofs.json` is the same byte for byte.
+
+**Files.**
+- `tools/gfx_firstdoor.py` (new): the one painter. `scene()` paints yard A BEFORE from (320, 520), looking north at
+  frame 141, from look 2's own site textures (the pier, the letter, the watchers, the neighbours, the clay).
+  `framed()` adds the gilt frame and the brass plate THE FIRST DOOR; `on_img()` hangs it on any picture.
+  `p_painting()` and `p_specimen()` paint MAP24's two pieces; `tag()` paints the fitters' card.
+- `tools/gfx_institute.py`: look 1's long wall (n == 1) now shows the new scene inside its old gilt frame and plate.
+  New `first_door(n)`: the painting on the lobby wall, `AJIFD2` (fresh) and `AJIFD3` (aged), made beside `MO`.
+- `tools/map_institute1.py`: picture part "FD" on the lobby's north wall (640, 640)-(768, 640), looks 2 and 3.
+- `tools/map_longrun.py` section 7: the same part in both times of the lobby's copy at LX.
+- `tools/gfx_look24.py`, `tools/look24.py`: pictures "painting" and "specimen", shared by every look
+  (`SHARED`, painted by gfx_firstdoor). The painting has fixed names `AJ4<look>PF<G|B|W><T|N>`: G green, B blue,
+  W the bare wall (`Look.variant()`). Pier A's letter BEFORE sits 48 higher, with the tag under it.
+- `tools/map_lefthanging.py`: the plain level's own cut for the second notice (see the bends).
+- `src/zscript/map24.zs`: `AjarLeftHanging.ShowPainting()`, the two lines in two lines each, the checks and views.
+- `src/zscript/map11.zs` (a tour view), `src/zscript/map21.zs` (two views), `tools/smoke_MAP11_2.cfg`,
+  `tools/smoke_MAP21_3.cfg`, `tools/smoke_MAP24_3.cfg` (screenshot counts), `tools/board11_shots.sh` (38 views).
+
+**What is built.**
+- The painting: the sky, the hazed buildings north of the site, the clay, the brick pier with letter A and the
+  green leaf hung ajar (swung out as it stands in the game), the two watchers, four staff in white coats, the old
+  building's west face at the right. Aged: varnish and craquelure.
+- MAP11: the painting hangs aged on the lobby's north wall. MAP21: aged NOW, fresh THEN. Look 2 has it fresh.
+- MAP24: the painting on the lobby's west wall, (0, 480)-(0, 352), fresh THEN and aged NOW. The brass plate on the
+  test room's north wall, (356, 912)-(428, 912), THEN and NOW (tarnished NOW): THE FIRST DOOR / FOUND HANGING /
+  ON THIS SITE. / NOT OURS. BEFORE, a manila card on pier A under the letter, nailed and strung, in MAP22's pencil
+  hand: FOUND / HANGING. / NOT OURS. It stays when the door is taken.
+- `ShowPainting()` sets the painting every tic from cause 11's own test (`AjarThenFrameCause.Want()`): no door in
+  141 gives the bare wall, BLUE gives the blue door, any other gives the green one. It finds its sides once by
+  texture name, and changes a side only when its texture differs. It is right from the first tic, at once when the
+  door is taken or hung, and after a load (the sides' textures are saved with the level).
+- The lines: "Nobody found a door here.\nThe test room was never built." and "It was found after all.\nYou left it
+  hanging."
+
+**Bends.**
+- The plate sits high on its piece (z 111..152): the watcher at (400, 880) stands before the piece THEN, 96 high.
+  It is in the narrow 3x5 hand: FOUND HANGING in the 5x5 hand does not fit in 72.
+- Pier A's letter BEFORE is 48 higher (z 144), in every look, so that the tag fits under it over the mouth.
+- The shared pictures are painted once in gfx_firstdoor, not once in each look's module.
+- The script finds the painting's pieces by their texture names, not by line ids: look24_compare wants the look's
+  lines to keep the plain level's properties, ids too.
+- The old building's west face is brought into the picture (x 694, not 1024), as the design asks for it at the edge.
+- The leaf is painted ajar, as the player sees it hang, not shut in the frame.
+- MAP24's painting is 104 x 64 in a piece 128 wide, so the gilt and the shadow fit.
+- `map_lefthanging`: the plain level (AJAR_LOOK24=0) did not build on main already ("line (944,8768)-(880,8768) ...
+  cut() it"). The plain level now cuts the second notice itself. The mix's MAP24 wad is unchanged by it.
+
+**Checks** (one full build of the committed tree, `build/fd.pk3`; it ends "built"):
+- MAP24 MODE=1: `leftHangingDone=1 checks=60 failed=0`, `levelExited=1` (main: 57). New: paintingHangsAtTheStart,
+  paintingGoneWithGreen, paintingBackWithGreen; testRoomGone and testRoomFound check the second lines too.
+- MAP24 MODE=2: `checks=87 failed=0` (main: 82). New: paintingGoneAtOnceWithGreen, paintingBackAtOnceWithGreen,
+  paintingBlueWithBlueIn141, paintingBareWith141Empty, paintingGreenWithGreenIn141.
+- MAP24 MODE=6: `checks=90 failed=0` (main: 90). MODE=7: `checks=0 failed=0`, 43 screenshots, as on main.
+- MAP24 MODE=3: `leftHangingViews=54`, 55 screenshots; views 43 to 53 are the new ones.
+- MAP11 MODE=1: every check 1, `levelExited=1`. MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`,
+  `levelExited=1`. MAP11 MODE=2: 38 views, the last the painting. MAP21 MODE=3: views 64 and 65, the lobby
+  NOW and THEN.
+- look24_compare (plain against the mix): "42 parts on 42 sides pictures, nothing else changed ... all the same".
+- mapcheck, thingcheck, itemcheck: map_lefthanging 0, 0, 0. map_institute1 0 things, 0 items, and mapcheck's one
+  SLOT at (-256, 1096, -136, 1216), as on main. map_longrun 0, 0, and itemcheck's two OUT OF REACH (20182 at
+  (588, 9568), 2046 at (2120, 1120)), as on main.
+- Against main's tree (3f6b6e9, built apart): 57 of the 60 map wads are the same byte for byte; MAP11, MAP21 and
+  MAP24 differ. `ajar-classic.pk3`'s wads are all the same.
+
+**Not done.**
+- AJAR_LOOK24=4 does not build, on main as here: "MAP11's AJILA1 left on (304, 17472)-(304, 17536) (bottom)".
+  Looks 0 to 3 and the mix build.
+- MAP21's lobby NOW is dark, so the aged painting there is dim. Its light was left as it was.
+- The plan on the lobby wall, the board of honour's photograph and the ten-year door stay as "Not taken" says.

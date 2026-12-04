@@ -1411,6 +1411,12 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "old BLUE in 104 NOW, close", 1376, 236, 270, 4); Next(); }
 		if (S()) Wait(139);
+		// --- the painting THE FIRST DOOR in MAP11's lobby (PLAN.md, "The first door's loop made readable"): NOW aged
+		// (Post Box), THEN fresh (Thaw), on the north wall between the way north and the clock
+		if (S()) { View(mo, "the lobby NOW: the painting THE FIRST DOOR (aged)", 3264, 380, 90, -15); Next(); }
+		if (S()) Wait(139);
+		if (S()) { View(mo, "the lobby THEN: the painting THE FIRST DOOR (fresh)", 3264, OFF + 380, 90, -15); Next(); }
+		if (S()) Wait(139);
 	}
 
 	// === MODE=5: the wall over every frame and far side, from in front, THEN and NOW (PLAN.md, "MAP21: the pocket

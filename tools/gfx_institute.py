@@ -25,6 +25,7 @@ Furniture, from the side (aligned unless marked):
   MC 128x256 the machine (one face, not aligned)
 Pictures (one to a wall piece, on the room's wall, not aligned):
   ST 128 the street doors    MO 256 the lobby's long wall    NB 128 clock, notices
+  FD 128 the painting THE FIRST DOOR (looks 2 and 3; gfx_firstdoor)
   CT 64x160 coats            BB 128 a blackboard             CB 128 cabinets
   MN 128 the menu            CI 128 a card index             GA 128x192 gauges
   CP 128 a control panel     WS 64 a warning
@@ -988,28 +989,15 @@ def long_wall(n):
     """256 wide, on the lobby's north wall: what the institute says of itself."""
     im = on_wall(n, "LB", 256)
     rnd = random.Random(1820 + n)
-    if n == 1:                                                   # a painting in a gilt frame: an open door, light through it
-        x1, y1, x2, y2 = 36, 40, 220, 150
+    if n == 1:                                                   # the painting THE FIRST DOOR in a gilt frame
+        x1, y1, x2, y2 = 36, 40, 220, 150                        # (gfx_firstdoor: yard A BEFORE, GREEN in 141)
         im.rect(x1 - 6, y1 - 6, x2 + 6, y2 + 6, GILT)
         im.frame(x1 - 6, y1 - 6, x2 + 6, y2 + 6, shade(GILT, 0.6), 1)
         im.frame(x1 - 2, y1 - 2, x2 + 2, y2 + 2, shade(GILT, 0.6), 1)
+        import gfx_firstdoor
+        sc = gfx_firstdoor.scene(x2 - x1, y2 - y1)
         for y in range(y1, y2):
-            for x in range(x1, x2):
-                im.set(x, y, mix((40, 48, 70), (96, 84, 74), (y - y1) / (y2 - y1)))
-        for y in range(y1 + 60, y2):                             # a floor going off
-            for x in range(x1, x2):
-                im.set(x, y, shade((120, 84, 56), 0.7 + 0.3 * (y - y1 - 60) / 50 - (0.12 if (x - 128) * 60 // (y - y1 - 40) % 2 else 0)))
-        im.rect(108, y1 + 14, 148, y1 + 84, (250, 240, 200))     # the door's opening, lit
-        im.frame(106, y1 + 12, 150, y1 + 84, (70, 50, 36), 2)
-        for k in range(26):                                      # the leaf, ajar
-            im.rect(148 + k, y1 + 14 + k // 3, 149 + k, y1 + 84 + k // 2, shade((40, 150, 140), 1 - k * 0.012))
-        for i in range(70):                                      # light across the floor
-            for k in range(-i // 3, i // 3 + 1):
-                blend(im, 128 + k, y1 + 84 + i * 26 // 70, (250, 240, 200), 0.5 * (1 - i / 70))
-        for x, hgt in ((70, 44), (84, 40), (176, 46), (192, 42)):   # staff in white coats, looking at it
-            im.rect(x, y2 - hgt, x + 9, y2 - 6, (226, 224, 214))
-            im.disc(x + 4.5, y2 - hgt - 5, 4, (196, 160, 130))
-            im.rect(x + 1, y2 - 6, x + 8, y2, (50, 50, 56))
+            im.px[y * im.w + x1:y * im.w + x2] = [list(p) for p in sc.px[(y - y1) * sc.w:(y - y1 + 1) * sc.w]]
         plate(im, "THE FIRST DOOR", 128, 160, n)
     elif n == 2:                                                 # a mosaic the width of the wall
         x1, y1, x2, y2 = 8, 20, 248, 156
@@ -1055,6 +1043,16 @@ def long_wall(n):
                 im.rect(x0 + 1, y1 + 68 + kk * 5, x0 + 4 + rnd.randrange(8, 15), y1 + 69 + kk * 5, (214, 204, 170))
         drips(im, rnd, 4, (70, 56, 40), y2, 40)
     im.noise(2, 1825 + n)
+    return im
+
+
+def first_door(n):
+    """128 wide, on the lobby's north wall between the corridor's mouth and the clock (looks 2 and 3: look 1 has it
+    as its long wall): the painting THE FIRST DOOR (gfx_firstdoor), fresh in Thaw (2), aged in Post Box (3)."""
+    import gfx_firstdoor as FD
+    im = on_wall(n, "LB", 128)
+    pic_w = FD.PAINT_W + 2 * FD.FRAME_W
+    FD.on_img(im, (128 - pic_w) // 2, 256 - FD.PAINT_TOP, FD.PAINT_W, FD.PAINT_H, aged=n == 3)
     return im
 
 
@@ -1361,6 +1359,8 @@ def make(out, signs={}, faces={}, looks=LOOKS):
         for tag, fn in (("ST", street_doors), ("MO", long_wall), ("NB", notices), ("CT", coats), ("BB", blackboard),
                         ("CB", cabinets), ("MN", menu), ("CI", card_index), ("GA", gauges), ("CP", control), ("WS", warning)):
             put("textures", name(tag, n), fn(n))
+        if n in (2, 3):                                          # the painting THE FIRST DOOR (map_institute1, "FD")
+            put("textures", name("FD", n), first_door(n))
         put("textures", name("SD", n), street_doors(n, 32))
         for tag, im in list(floors(n).items()) + list(tops(n).items()):
             put("flats", name(tag, n), im)

@@ -138,17 +138,34 @@ class Look:
         self.flats[name] = (lk, slot, time)
         return name
 
-    def pic(self, kind, time, w, base, **params):
+    def pic(self, kind, time, w, base, fixed=None, **params):
         """A picture of the plates' look at that time (None for look 0) over the wall `base` (a look's texture, or
-        None: the plain level's wall there, found by the hook)."""
+        None: the plain level's wall there, found by the hook). `fixed`: two letters for a name of its own,
+        AJ4<look>P<fixed><time>, in place of the next number (a script finds it by that name)."""
         assert kind in G.PICTURES, kind
         lk = self.at("plates", time)
         if lk == 0:
             return None
-        i = self.count[(lk, "P", time)] = self.count.get((lk, "P", time), -1) + 1
-        name = f"AJ4{lk}P{B36[i // 36]}{B36[i % 36]}{time}"
+        if fixed:
+            name = f"AJ4{lk}P{fixed}{time}"
+            assert name not in self.tex and fixed[0] not in "0123", name     # (the numbers stay under 36 * 4)
+        else:
+            i = self.count[(lk, "P", time)] = self.count.get((lk, "P", time), -1) + 1
+            name = f"AJ4{lk}P{B36[i // 36]}{B36[i % 36]}{time}"
         self.tex[name] = dict(kind="pic", look=lk, pic=kind, time=time, w=w, base=base, params=params, lo=1e9,
                               hi=-1e9, shift=0, force=self.tex[base].get("force") if base else None)
+        return name
+
+    def variant(self, of, fixed, **params):
+        """Another texture for the place of the picture `of` (None: none), named as pic's `fixed`: the same wall
+        under it, other parameters; nothing hangs it (map24.zs swaps it in). Its heights, its wall and its column
+        are `of`'s (apply copies them once they are found)."""
+        if of is None:
+            return None
+        tx = self.tex[of]
+        name = f"AJ4{tx['look']}P{fixed}{tx['time']}"
+        assert name not in self.tex, name
+        self.tex[name] = dict(tx, params=dict(tx["params"], **params), same=of)
         return name
 
 
@@ -313,6 +330,12 @@ def apply(S, n):
     L.collect = True
     m.parts()
     L.collect = False
+    for tx in L.tex.values():               # a picture's variant (Look.variant): its heights and wall are the picture's
+        if tx.get("same"):
+            o = L.tex[tx["same"]]
+            tx.update(lo=o["lo"], hi=o["hi"], shift=o["shift"])
+            if "plain" in o:
+                tx["plain"] = o["plain"]
     for name, tx in L.tex.items():
         if tx["hi"] < tx["lo"]:
             tx["lo"], tx["hi"] = 0, 16
@@ -357,11 +380,11 @@ def hang(S, L, D):
         ln = math.hypot(*d)
         return int(round((P0[0] * d[0] + P0[1] * d[1]) / ln)) % L.tex[base]["W"]
 
-    def pic(a, b, out, time, kind, base, parts=("mid",), cut=True, note=None, **params):
+    def pic(a, b, out, time, kind, base, parts=("mid",), cut=True, note=None, fixed=None, **params):
         dy = DY[time]
         P0, P1 = oriented((a[0], a[1] + dy), (b[0], b[1] + dy), out)
         w = int(round(math.hypot(P1[0] - P0[0], P1[1] - P0[1])))
-        name = L.pic(kind, time, w, base, **params)
+        name = L.pic(kind, time, w, base, fixed=fixed, **params)
         if name is None:                                                # look 0: nothing hangs
             return None
         L.tex[name]["shift"] = shift_of(P0, P1, base)
@@ -395,8 +418,11 @@ def hang(S, L, D):
     for letter, a, b, out, at, floor in FR:
         for t, (g, slot, pr) in at.items():
             z = (0 if t == Bf else floor) + 96
+            more = {}
+            if letter == "A" and t == Bf:          # 9.: the fitters' tag under pier A's letter, the letter 48 higher
+                z, more = z + 48, dict(tag=G.TAG)
             pic(a, b, out, t, "letter", L.wall(g, slot, t, **pr), parts=("top",), note=f"letter {letter}",
-                letter=letter, z=z)
+                letter=letter, z=z, **more)
     # 2. the records beside frame A (the test room) and frame C (bay C)
     for t in (T, N):
         pic((168, 912), (248, 912), (0, 1), t, "record", L.wall("lobby", "TW", t), note="record A",
@@ -439,6 +465,18 @@ def hang(S, L, D):
     # pictures before it keep their names)
     pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
         lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90)
+    # 9. THE FIRST DOOR (PLAN.md, "The first door's loop made readable"; tools/gfx_firstdoor.py), last, so that the
+    # pictures before it keep their names. The painting on the lobby's west wall north of frame B, THEN fresh and NOW
+    # aged, under names of its own (AJ4<look>PF<v><time>; v G the green door, B the blue one, W the bare wall: the
+    # painting never painted) that map24.zs swaps as the door hung BEFORE in 141 comes and goes. The plate beside
+    # frame A, THEN and NOW, over the watcher before that wall. (BEFORE the tag under pier A's letter: 1. above.)
+    for t in (T, N):
+        g = pic((0, 480), (0, 352), (-1, 0), t, "painting", L.wall("lobby", "LW", t),
+                note="the painting THE FIRST DOOR", fixed="FG", colour=3)
+        L.variant(g, "FB", colour=2)
+        L.variant(g, "FW", bare=True)
+        pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t), note="the plate THE FIRST DOOR",
+            lines=G.SPECIMEN)
 
 
 # =============================================================================================================

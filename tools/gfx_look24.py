@@ -124,7 +124,14 @@ PICTURES = {
     "valve": "CISTERN VALVE beside its lever (lines: VALVE; z: the gallery's floor)",
     "hoist": "HOIST / LOAD 500 KG (lines: HOIST; z: the stair top's floor)",
     "chart": "the look's own wall chart (free drawing by look; n: 1 or 2)",
+    # THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): one painter for every look (SHARED)
+    "painting": "THE FIRST DOOR, the lobby's west wall (colour: the leaf's, 3 GREEN or 2 BLUE; bare: nothing, the wall "
+                "as beside it; THEN fresh, NOW aged)",
+    "specimen": "the plate beside frame A: SPECIMEN (THEN; NOW tarnished, still legible)",
 }
+SHARED = ("painting", "specimen")     # painted by tools/gfx_firstdoor.py in every look (p_painting, p_specimen); and
+                                      # a picture with the parameter tag (pier A's letter BEFORE) gets the fitters'
+                                      # tag under its letter (gfx_firstdoor.tag)
 
 # the words (every look writes the same)
 NOTICE = ("ON TEST.", "DO NOT", "REMOVE.")
@@ -140,6 +147,8 @@ NAME = ("THE INSTITUTE", "ENDURANCE WING")
 PUMP = ("KEEP DRY",)
 VALVE = ("CISTERN", "VALVE")
 HOIST = ("HOIST", "LOAD 500 KG")
+SPECIMEN = ("THE FIRST DOOR", "FOUND HANGING", "ON THIS SITE.", "NOT OURS.")
+TAG = ("FOUND", "HANGING.", "NOT OURS.")     # (gfx_firstdoor.TAG: the fitters' tag on pier A BEFORE)
 
 SPRITES = {
     "watcher": dict(letters="AJ47", what="the instrument that watches a frame, about 40 x 72: set up in the open "
@@ -300,7 +309,14 @@ def picture(look, spec, base_look):
         return Wall(wd, H, z0)
     w = base(spec["w"], spec["H"], spec["z0"])
     w.canvas = lambda ztop, H=256, clean=False: base(spec["w"], H, ztop, clean).im
-    look.PICTURES[spec["pic"]](w, spec, spec["time"])
+    if spec["pic"] in SHARED or spec.get("tag"):
+        import gfx_firstdoor
+    if spec["pic"] in SHARED:
+        getattr(gfx_firstdoor, f"p_{spec['pic']}")(w, spec, spec["time"])
+    else:
+        look.PICTURES[spec["pic"]](w, spec, spec["time"])
+    if spec.get("tag"):
+        gfx_firstdoor.tag(w, spec)
     return w
 
 

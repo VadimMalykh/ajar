@@ -87,7 +87,8 @@ extend class AjarHandler
 			80, 1792, 0, 180, 0,           // the desk it was run from
 			248, 2130, 0, 90, 0,           // the way to the night room, the platforms
 			500, 2100, 0, 215, 0,          // the hall from its far side: the door
-			248, 2360, 0, 90, 0            // the way to the night room
+			248, 2360, 0, 90, 0,           // the way to the night room
+			704, 380, 0, 90, -15           // the lobby's north wall: the painting THE FIRST DOOR (looks 2 and 3)
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}

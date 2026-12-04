@@ -11,10 +11,11 @@
 // half; 126 THEN in the sealed store (BLUE's far side 222 there), 146 BEFORE a brass pier in yard A (BLUE's far side
 // 242 the trial pit). BLUE hung in 146: old BLUE in 126 and 106, the room open onto itself (ajar.zs, ComeHome).
 //
-// AjarLeftHanging: what is said. The test room's mouth first shut: "The test room was never built."; open again by
-// a change (a colour door hung back BEFORE in 141): "It was found after all." The way out built by BLUE's old self
-// in 106: "Fifty years on, the BLUE door hangs in the brass frame. ..."; undone again: "The brass frame is empty
-// again. ..."
+// AjarLeftHanging: what is said. The test room's mouth first shut: "Nobody found a door here. / The test room was
+// never built."; open again by a change (a colour door hung back BEFORE in 141): "It was found after all. / You left
+// it hanging." The way out built by BLUE's old self in 106: "Fifty years on, the BLUE door hangs in the brass frame.
+// ..."; undone again: "The brass frame is empty again. ..." And the painting THE FIRST DOOR in the lobby THEN and
+// NOW follows the door hung BEFORE in 141 (ShowPainting).
 
 class AjarLeftHanging : EventHandler
 {
@@ -60,8 +61,9 @@ class AjarLeftHanging : EventHandler
 		if (!th || !th.ready) return;
 		let c = th.FindCause(MOUTH);
 		if (!c) return;
-		if (!saidGone && c.setting == 0) { saidGone = true; Say("The test room was never built."); }
-		if (saidGone && !saidFound && AjarThenHandler.CauseDue(MOUTH * 16 + 1)) { saidFound = true; Say("It was found after all."); }
+		if (!saidGone && c.setting == 0) { saidGone = true; Say("Nobody found a door here.\nThe test room was never built."); }
+		if (saidGone && !saidFound && AjarThenHandler.CauseDue(MOUTH * 16 + 1)) { saidFound = true; Say("It was found after all.\nYou left it hanging."); }
+		ShowPainting(th, c);
 		// the alcove (the third secret) first entered: its cause set, so the cacodemon's ambush comes (cause 63)
 		let p = players[consoleplayer].mo;
 		let al = th.FindCause(ALCOVE);
@@ -158,6 +160,50 @@ class AjarLeftHanging : EventHandler
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info crate fed onto the belt t=%d (%d in the bay)", level.maptime, inBay + 1);
 	}
 
+	// THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): the painting on the lobby's west wall north of
+	// frame B, THEN and NOW (tools/look24.py hangs it as AJ4<look>PFG<time>, tools/gfx_firstdoor.py paints it). It
+	// follows the mouth's cause, what hangs BEFORE in 141 (as the cause wants it this tic: no waiting for the mouth):
+	// no colour door there, it was never painted (AJ4<look>PFW<time>, the wall as beside it); BLUE there, its door is
+	// blue (PFB); any other colour door, green (PFG). Its two pieces are found once by their textures (any of the
+	// three); each tic a piece shows another than it should, it is set (so: right from the first tic, after a load,
+	// at once when the door is taken or hung). A build with no painting (AJAR_LOOK24=0) has none to find.
+	const BLUE = 2;
+	Array<int> paintSides;                 // the pieces' sides
+	Array<int> paintThen;                  // ... 1 THEN, 0 NOW
+	int paintLook;                         // the look of its textures (0: none in this build)
+	bool paintLooked;
+	string PaintName(int look, string v, int then) { return String.Format("AJ4%dPF%s%s", look, v, then ? "T" : "N"); }
+	void ShowPainting(AjarThenHandler th, AjarThenCause c)
+	{
+		if (!paintLooked)
+		{
+			paintLooked = true;
+			for (int lk = 1; lk <= 4 && !paintLook; lk++)
+				if (TexMan.CheckForTexture(PaintName(lk, "G", 1), TexMan.Type_Any).IsValid() || TexMan.CheckForTexture(PaintName(lk, "G", 0), TexMan.Type_Any).IsValid()) paintLook = lk;
+			if (!paintLook) return;
+			string head = String.Format("AJ4%dPF", paintLook);
+			for (int i = 0; i < level.sides.Size(); i++)
+			{
+				string n = TexMan.GetName(level.sides[i].GetTexture(Side.mid)).MakeUpper();
+				if (n.Length() != 8 || n.Left(6) != head) continue;
+				paintSides.Push(i);
+				paintThen.Push(n.Mid(7, 1) == "T" ? 1 : 0);
+			}
+		}
+		if (paintSides.Size() == 0) return;
+		let fc = AjarThenFrameCause(c);
+		int hangs = fc ? fc.Want() : c.setting;
+		AjarDoor d = fc && fc.f ? fc.f.door : null;
+		string v = hangs == 0 ? "W" : d && d.Colour() == BLUE ? "B" : "G";
+		for (int k = 0; k < paintSides.Size(); k++)
+		{
+			Side sd = level.sides[paintSides[k]];
+			string want = PaintName(paintLook, v, paintThen[k]);
+			if (TexMan.GetName(sd.GetTexture(Side.mid)) ~== want) continue;
+			sd.SetTexture(Side.mid, TexMan.CheckForTexture(want, TexMan.Type_Any));
+		}
+	}
+
 	// BEFORE: the string line's two strings on the ground, the strung one shown (the line's cause, by its lever)
 	void ShowStrings(AjarThenHandler th)
 	{
@@ -228,7 +274,7 @@ class AjarLeftHanging : EventHandler
 //     the megasphere by the ten-year door in 144; the way out built: the grille, the brass frames that take BLUE
 //     only, BLUE in 146 (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old
 //     BLUE in 103 (the cistern runs out into the night room's grate)
-//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n)
+//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; the last 11 THE FIRST DOOR's: the painting, the plate, the tag)
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 class LeftHangingTest : EventHandler
 {
@@ -424,7 +470,8 @@ class LeftHangingTest : EventHandler
 	// first picture THEN, AJ4<look>P00T)
 	bool IsNotice(string n) { n = n.MakeUpper(); return n == "AJLHN0" || (n.Left(3) == "AJ4" && n.Mid(4) == "P00T"); }
 	// the upper texture of the line a-b (either side)
-	string UpperAt(double x1, double y1, double x2, double y2)
+	string UpperAt(double x1, double y1, double x2, double y2) { return PartAt(x1, y1, x2, y2, Side.top); }
+	string PartAt(double x1, double y1, double x2, double y2, int part)
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
@@ -434,12 +481,35 @@ class LeftHangingTest : EventHandler
 			for (int k = 0; k < 2; k++)
 			{
 				if (!l.sidedef[k]) continue;
-				string n = TexMan.GetName(l.sidedef[k].GetTexture(Side.top));
+				string n = TexMan.GetName(l.sidedef[k].GetTexture(part));
 				if (n != "" && n != "-") return n;
 			}
 		}
 		return "-";
 	}
+	// THE FIRST DOOR on the lobby's west wall (0, 352)-(0, 480) at time t (0 NOW, 1 THEN; AjarLeftHanging.ShowPainting):
+	// "green", "blue", "bare" (the wall: never painted), or the texture there. A build with no painting (no
+	// AJ4<look>PFG.. at all: AJAR_LOOK24=0) passes the checks with a note.
+	bool NoPainting()
+	{
+		for (int lk = 1; lk <= 4; lk++) for (int t = 0; t < 2; t++)
+			if (TexMan.CheckForTexture(String.Format("AJ4%dPFG%s", lk, t ? "T" : "N"), TexMan.Type_Any).IsValid()) return false;
+		return true;
+	}
+	string PaintingAt(int t)
+	{
+		string n = PartAt(0, 352 + t * OFF, 0, 480 + t * OFF, Side.mid).MakeUpper();
+		if (n.Length() == 8 && n.Left(3) == "AJ4" && n.Mid(4, 2) == "PF" && n.Mid(7, 1) == (t ? "T" : "N"))
+		{
+			string v = n.Mid(6, 1);
+			if (v == "G") return "green";
+			if (v == "B") return "blue";
+			if (v == "W") return "bare";
+		}
+		return n;
+	}
+	bool PaintingIs(string v) { return NoPainting() || (PaintingAt(0) == v && PaintingAt(1) == v); }
+	string Paintings() { return NoPainting() ? "no painting in this build" : String.Format("the painting NOW %s, THEN %s", PaintingAt(0), PaintingAt(1)); }
 
 	// --- the player's controls, as beforetest.zs ------------------------------------------------------------------
 	int fwd, strafe;
@@ -577,6 +647,7 @@ class LeftHangingTest : EventHandler
 			Check("threeTimesOldDoors", th.when.Times() == 3 && th.when.OldDoors() && TimeOf(mo) == AjarThen.T_NOW, Where(mo));
 			Check("doorsAtTheStart", green.frame == F(141) && ten.frame == F(122) && tenShadow.frame == F(142) && !clocked.frame && OldOf(121, 10, 223) && OldOf(101, 50, 203), DoorsSaid());
 			Check("mouthOpenAtTheStart", Cause(MOUTH).setting == 1 && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128, MouthInfo());
+			Check("paintingHangsAtTheStart", PaintingIs("green"), Paintings());
 			Check("dryAtTheStart", sump && cistern && !sump.Wet() && !cistern.Wet(), Water());
 		}
 		// 1, 2: the clocked door taken in the lobby and hung in 105; through into THEN
@@ -593,7 +664,8 @@ class LeftHangingTest : EventHandler
 		// 3: GREEN out of 141: the test room is gone, THEN and NOW
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
 		if (At()) Check("tookGreen", h.carried == green && OldCount() == 0 && Cause(MOUTH).setting == 0, DoorsSaid());
-		if (Seg(100) && tt == 99) Check("testRoomGone", CZ(320, 520) == 0 && CZ(320, OFF + 520) == 0 && Said("The test room was never built."), MouthInfo());
+		if (At()) Check("paintingGoneWithGreen", PaintingIs("bare"), Paintings());
+		if (Seg(100) && tt == 99) Check("testRoomGone", CZ(320, 520) == 0 && CZ(320, OFF + 520) == 0 && Said("Nobody found a door here.") && Said("The test room was never built."), MouthInfo());
 		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("backIntoTheHallThen", InHallOrLobby(mo, 1) || InBox(mo, 1, 704, 384, 960, 576), Where(mo)); }
 		// 4, 5, 6: GREEN swapped into 122 for the ten-year door, that hung in 123, GREEN fetched from 122
@@ -668,13 +740,14 @@ class LeftHangingTest : EventHandler
 		if (Seg(24) && tt == 23) Keys();
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
 		if (At()) Check("greenBackIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
+		if (At()) Check("paintingBackWithGreen", PaintingIs("green"), Paintings());
 		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
 		if (Seg(24) && tt == 23) Keys();
 		if (At()) Through(mo, 60, OFF + 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); }
 		if (Seg(250) && tt == 249)
 		{
-			Check("testRoomFound", CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && Said("It was found after all."), MouthInfo());
+			Check("testRoomFound", CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && Said("It was found after all.") && Said("You left it hanging."), MouthInfo());
 			Check("lastFightCame", ToCome(63, MOUTH * 16 + 1) == 0, String.Format("%d to come", ToCome(63, MOUTH * 16 + 1)));
 			Check("sumpDrainsThroughOldGreenIn101", sump.w < BOTTOM + 90, Water());
 		}
@@ -779,7 +852,8 @@ class LeftHangingTest : EventHandler
 		if (Seg(24) && tt == 23) { Keys(); Check("backFromTheStore", InBox(mo, 1, 128, 528, 512, 912), Where(mo)); }
 		// the mouth: GREEN taken from 141 (by script) while the player stands NOW in the mouth: THEN it shuts, NOW it waits
 		if (At()) { Pose(mo, 320, 520, 90); InHand(green); }
-		if (Seg(100) && tt == 99)
+		if (At()) Check("paintingGoneAtOnceWithGreen", PaintingIs("bare"), Paintings());
+		if (Seg(99) && tt == 98)
 			Check("mouthWaitsForThePlayer", Cause(MOUTH).setting == 0 && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 0 && mo.health > 0 && Said("The test room was never built."), MouthInfo());
 		if (At()) Pose(mo, 320, 300, 90);
 		if (Seg(100) && tt == 99) Check("mouthShutAtBothTimes", CZ(320, 520) == 0 && CZ(320, OFF + 520) == 0, MouthInfo());
@@ -794,6 +868,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(100))
 		{
 			if (tt == 0) Check("greenBackIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
+			if (tt == 0) Check("paintingBackAtOnceWithGreen", PaintingIs("green"), Paintings());
 			if (tt == 99) Check("mouthOpenAgain", CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && Said("It was found after all."), MouthInfo());
 		}
 		// the swaps: at 122 (GREEN for the ten-year door and back), at 123
@@ -1015,6 +1090,14 @@ class LeftHangingTest : EventHandler
 			if (tt == 69) Check("cisternFullAgainAfterBlue", abs(cistern.w + 24) < 0.01 && fullAt >= 0 && OldCount() == 0, String.Format("full in %d tics; %s", fullAt, Water()));
 		}
 		if (At()) Set(VALVE, 0);
+		// THE FIRST DOOR follows the door in 141: BLUE hung there (by script), the blue one THEN and NOW; taken, the
+		// bare wall; GREEN, the green one again (the way through never has BLUE in 141)
+		if (At()) { PutBack(green); PutBack(blue); ScriptHang(blue, 141); }
+		if (At()) Check("paintingBlueWithBlueIn141", blue.frame == F(141) && PaintingIs("blue"), Paintings() .. "; " .. DoorsSaid());
+		if (At()) { ScriptUnhang(blue); PutBack(blue); }
+		if (At()) Check("paintingBareWith141Empty", !F(141).door && PaintingIs("bare"), Paintings());
+		if (At()) { ScriptHang(green, 141); h.carried = null; }
+		if (At()) Check("paintingGreenWithGreenIn141", green.frame == F(141) && PaintingIs("green"), Paintings());
 		if (At()) Done();
 	}
 	// a link this tic from the door in frame f into the basin tagged tag, that runs enough to be heard
@@ -1641,6 +1724,32 @@ class LeftHangingTest : EventHandler
 		if (At()) View(mo, "the night room NOW built, west half: BLUE's far side 202 open onto the brass frame", 500, 1120, 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW built, from the way in", 470, 1000, 60, 5);
+		if (Seg(69)) {}
+		// THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): GREEN back in 141, the mouth open
+		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
+			View(mo, "the lobby NOW from the start: the painting THE FIRST DOOR (aged) beside the mouth, old GREEN in 101", 320, 96, 112); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the lobby THEN from the start: the painting THE FIRST DOOR (fresh) beside the mouth, old GREEN in 121", 320, OFF + 96, 112);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the painting THE FIRST DOOR NOW, close (aged; GREEN in 141)", 260, 416, 180, -15);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the painting THE FIRST DOOR THEN, close (fresh; GREEN in 141)", 260, OFF + 416, 180, -15);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the plate beside frame A NOW: THE FIRST DOOR / FOUND HANGING / ON THIS SITE. / NOT OURS.", 392, 700, 90, -18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the plate beside frame A THEN", 392, OFF + 700, 90, -18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "pier A BEFORE from the painting's viewpoint (320, 520): GREEN in 141, the watchers", 320, 2 * OFF + 520, 90, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "pier A BEFORE: the fitters' tag under the letter A, close: FOUND / HANGING. / NOT OURS.", 320, 2 * OFF + 760, 90, -25);
+		if (Seg(69)) {}
+		if (At()) { ShutMouth(); PutBack(green);
+			View(mo, "the lobby THEN with no colour door in 141: the painting never painted (the bare wall), the mouth walled up", 320, OFF + 96, 112); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the lobby's west wall THEN close with no door in 141: the bare wall where the painting hung", 260, OFF + 416, 180, -15);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(blue, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
+			View(mo, "the painting THE FIRST DOOR THEN, close, BLUE in 141: the blue door", 260, OFF + 416, 180, -15); }
 		if (Seg(69)) {}
 		if (At()) Console.Printf("AJARTEST leftHangingViews=%d", viewN);
 	}
