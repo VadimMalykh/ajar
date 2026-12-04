@@ -174,15 +174,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
   halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
   fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
   reads better by ear.
-- **B: the final movie plays theme 46.** Vadim, 2026-12-03, right after the item above: "Ando for final movie
-  (map31) use theme 46". Now the reel plays theme 48, Paradox Engine, Cathedral (`AJM_ENE5`; `time.zs`
-  `REEL_MUSIC`, the check `theReelsMusic` of `MAP=MAP31 MODE=3`; "Music: Twin Guitars for the credits, Cathedral
-  under MAP31's reel"). Read by the session (Claude on Fable), to be said to Vadim: 46 in the numbering that
-  names the reel's piece 48 is Paradox Engine, The Ride (`AJM_ENE3`: 12/8 at 120, 132 s, the one that ends on a
-  major chord), which that table had put aside for part III's bus level or its biggest fight; the older table of
-  pieces has a 46 too (Mysterium Engine, Band, `AJM_EMY5`), not meant unless he says so. To do: `REEL_MUSIC` and
-  the check's name of the piece; the reel is not timed to its music (176 s of Cathedral now, 132 s of The Ride:
-  whether the reel outlasts the piece, and what plays then, is to be heard); the music table's row for 46.
 
 ### MAP32 "Double Shift"
 
@@ -24356,7 +24347,7 @@ about other epic versions, I like them all actually. Not sure if we can use them
 
 - **45, Paradox Engine, Twin Guitars (AJM_ENE2): the end titles and credits.** Decided; nothing to put it on yet
   (no end sequence, no credits). Whoever builds them takes this piece.
-- **48, Paradox Engine, Cathedral (AJM_ENE5): MAP31's final movie**, the reel watched from the screening room.
+- (Since 2026-12-04 the reel plays 46, The Ride: "MAP31: the reel plays theme 46", at the end.) **48, Paradox Engine, Cathedral (AJM_ENE5): MAP31's final movie**, the reel watched from the screening room.
   `AjarTimeHandler.StartReel` (time.zs) puts it on as the lights go down (`REEL_MUSIC`, `S_ChangeMusic`); it
   plays through the clips and THE END until the level ends. The level's own piece, One Door Short, plays up to
   then as before. The piece begins with four quiet bars (a bell and an organ pedal, 16 s) while the screen comes
@@ -24377,7 +24368,7 @@ about other epic versions, I like them all actually. Not sure if we can use them
 |---|---|---|---|
 | 47 | Mysterium Engine, Finale | MAP30, the last level | part III already plays this family (MAP22, MAP23, MAP24); the Finale is its end, and it grows over three minutes as a last level should |
 | 44 | Paradox Engine, March | the title screen and menus | they still play Doom II's title music; an orchestra with no guitars is an overture, and the theme is then the first thing heard |
-| 46 | Paradox Engine, The Ride | the bus level of part III (the outline's level 25: the new bus, then the monsters come), or its biggest fight | a ride in triplets for the level that is a ride; it would count as one of part III's six or seven |
+| 46 | Paradox Engine, The Ride | (taken 2026-12-04 for MAP31's reel, by Vadim's word) the bus level of part III (the outline's level 25: the new bus, then the monsters come), or its biggest fight | a ride in triplets for the level that is a ride; it would count as one of part III's six or seven |
 | 42 | Paradox Engine, Hymn (if not MAP01's) | the text screens between the parts | it is Cathedral's chorale far off, so the reel and the end answer it |
 
 ## MAP03: YELLOW in the booth is an old door (Vadim's idea, 2026-11-28; built)
@@ -35547,6 +35538,35 @@ mends). Joined as the coordinator (Claude on Fable) decided:
   (MODE=5, `-nomonsters`, TIMEOUT=800) "tour over: 275 views"; MAP=AFTER MODE=1 20, 2 29, 12 38; LEAK MODE=1 25; MAP21
   MODE=1 92 and levelExited; MAP24 MODE=1 57 and levelExited; MAP26 MODE=1 74 and levelExited. mapcheck (3001
   sectors, 1354 things, 409 monsters), thingcheck and itemcheck of `map_opendoor`: 0 problems each.
+
+## MAP31: the reel plays theme 46 (2026-12-04)
+
+**Vadim** (2026-12-03): "Ando for final movie (map31) use theme 46". The session read 46 as Paradox Engine, The
+Ride (`AJM_ENE3`: the numbering in which the reel's old piece, Cathedral, is 48; "Music", the table of the ten
+epic pieces), said so to him on 2026-12-04 together with MAP23's questions, and he answered "Yes to all".
+
+- `src/zscript/time.zs`: `REEL_MUSIC` is `AJM_ENE3`; the check `theReelsMusic` (`MAP=MAP31 MODE=3`) names it.
+  `src/mapinfo.txt`: the note beside the music list.
+- Cathedral (48, `AJM_ENE5`) plays nowhere now. The Ride had been put aside for part III's bus level or its
+  biggest fight: it is the reel's now, and that proposal lapses unless Vadim wants the piece twice.
+- The reel is not timed to its music. The Ride is 132 s (Cathedral was 176 s): where the reel runs longer the
+  piece starts again (GZDoom loops a level's music). **Not heard by anyone**: how the piece sits under the clips
+  and THE END, and how the loop sounds if it comes.
+- "Owed", MAP31: the item is struck; the music for the three fights stays.
+
+## MAP26: the lion's cabin's floor was a teleporter's pad (mended 2026-12-04)
+
+Vadim (2026-12-04, playing the fourth version, a shot into the open cabin behind the lion): "why it shown as
+teleport?" Task `map26-cabin-floor`, Claude on Fable.
+
+- Wrong: the cabin (Tricks and Traps' sector 16) is id's arrival point, floored with the pad's star (`GATE1`). The
+  lion's cage switched its teleporter off (line 249) and left the flat: a pad that takes nobody anywhere.
+- Done: `tools/map_anydoor.py` `hub()` floors the cabin with the room's `FLAT18` (as the door 20 and the room 18).
+  Its light (224, id's) and ceiling are as they were.
+- Looked for the same elsewhere in the built map: of its 12 sectors floored `GATE1` to `GATE3` the cabin was the one
+  with no teleporter line on its edges; all 10 teleporter tags have a sector with a destination in it. (Underhalls'
+  pad was made plain in the fourth version already.)
+
 ## Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base alone in every group)
 
 AFTER, built in the second half, shows NOW's twin taken by Doom: the same rooms and walls, darker. This task gives it
