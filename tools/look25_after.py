@@ -54,15 +54,16 @@ import os
 import puzzle25 as P
 
 GROUPS = ("arrival", "spine", "hall", "wings", "outside")
-# The choice (to be Vadim's): group -> 0 (AFTER as today), "b" (the base alone) or a look 1..3 (the base and that
-# look); "sky" -> 0 (the level's own) or 1..3 (SKIES). As built: today's everywhere.
+# The choice: group -> 0 (AFTER as it was), "b" (the base alone) or a look 1..3 (the base and that look);
+# "sky" -> 0 (the level's own) or 1..3 (SKIES). Vadim's pick, 2026-12-04, from the board with today's AFTER, the base
+# and look 1 on it (looks 2 and 3 were never shown): sky 1, the base alone in every group.
 MIX_AFTER = {
-    "sky":     0,
-    "arrival": 0,
-    "spine":   0,
-    "hall":    0,
-    "wings":   0,
-    "outside": 0,
+    "sky":     1,
+    "arrival": "b",
+    "spine":   "b",
+    "hall":    "b",
+    "wings":   "b",
+    "outside": "b",
 }
 DX = -6144                                  # AFTER = NOW + (DX, 0)
 AFTER_X = -3168
