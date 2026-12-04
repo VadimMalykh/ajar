@@ -7,3 +7,5 @@ server noarchive int ajar_doorprobe = 0;
 server noarchive int ajar_done = 0;          // set by a test when it is through: a smoke cfg may quit on it (kenneltest.zs)
 server noarchive string ajar_k8 = "";        // the kennel lab MODE=8: its part (kenneltest.zs)
 server noarchive string ajar_k8pairs = "";   // ... its pairs
+server noarchive int ajar_k8trials = 0;       // ... its trials a pair (0: 5)
+server noarchive int ajar_k8tics = 0;         // ... a trial's longest, tics (0: the part's own)
