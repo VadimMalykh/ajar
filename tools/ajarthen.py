@@ -394,6 +394,19 @@ class Times:
             extra = dict(only=CLOCK_ONLY, trim=CLOCK_TRIM) if c.when in when else {}
             c.frame(a, b, out, n, floor, **dict(k, **extra))
 
+    # --- the machine's frame (MAP25, the after lab's MODE=12; PLAN.md, "MAP25: the machine is the way AFTER, in one step")
+    def machine_frame(self, a, b, out, n, floor=0, *, now=False, **k):
+        """A machine's frame: n + THEN_ID THEN takes the clocked door only (CLOCK_MACHINE), and the clocked door hung
+        there has its other leaf AFTER, in the frame at the same spot (n + 3 x THEN_ID, CLOCK_ONLY: nothing else goes
+        into it, and USE at the leaf does not take it down: then.zs, MachineRefuses). `now`: a frame NOW at the same
+        spot too (line id n, no twin: it takes any door but the clocked one, which has no other time there)."""
+        assert self.after, "a machine's frame reaches AFTER: Times(after=True)"
+        k = dict(dict(trim=CLOCK_TRIM), **k)
+        self.then.frame(a, b, out, n, floor, target=self.after.fid(n), only=CLOCK_MACHINE, **k)
+        self.after.frame(a, b, out, n, floor, target=self.then.fid(n), only=CLOCK_ONLY, **k)
+        if now:
+            self.now.frame(a, b, out, n, floor, twin=False, **{key: v for key, v in k.items() if key != "trim"})
+
     def locked(self, x, y, tid):
         """The thing that says "Locked for the night." for every line that
         does Thing_Activate(tid) (then's doors: locked_door())."""
@@ -529,6 +542,8 @@ def leak(region, look="", light=None, *, doom=False, fire=0, damage=0):
 
 CLOCK_ONLY = 6                          # AjarFrame args[4]: it takes the clocked door only (then.zs, ClockedRefuses)
 CLOCK_TRIM = ("AJCKTR", "AJCKTF")       # ... and its trim (tools/gfx_then.py)
+CLOCK_MACHINE = 8                       # AjarFrame args[4]: a machine's frame THEN: the clocked door only, its other leaf
+                                        # AFTER (then.zs, MachineFrame; Times.machine_frame)
 LOCKED_T = 20186                        # AjarThenLocked (then.zs)
 AMBUSH_BOLTS, AMBUSH_CAUSE = 62, 63     # AjarAmbush causes (ajar.zs): a sector tag first open; a cause first set to a setting
 

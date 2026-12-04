@@ -8,8 +8,8 @@ theatre); here, called from map_opendoor.build:
   build(lv)    the rubble (the foot of W3's stair and the north stair's lower flight, where the flights fell; heaps
                before the duct's buried hatches in E3 and E4), the breach in the hall's south wall where its front
                door was, its apron under the sky walled by rubble;
-  things(lv)   NOW, in MAP21's security post (open since this half: the red skull's door is the machine's second
-               mouth's), the supplies the player takes into AFTER;
+  things(lv)   AFTER, in MAP21's security post, ruined (since 2026-12-03: NOW's post is sealed, never reached), the
+               supplies for the second half;
   dress(lv)    the last step, after the look (tools/look25.py): every sector AFTER in Doom's textures by name, those
                its NOW twin shows taken (its look's pairs: MAP25's Doom look 1), its light that taken less LIGHT_LESS
                (pools under what still burns); no region, no look, nothing to swap; the spine's ceiling off over C to F
@@ -106,19 +106,18 @@ def build(lv):
     lv.after_breach = (x0 + DX, hy - d, x1 + DX, hy)
 
 
-# NOW, in MAP21's security post (its doorway open since this half), what the player takes into AFTER (PLAN.md: a
-# backpack, two boxes of rockets, two bulk cells, a blue armour, a soul sphere); Doom's things of the source, always there
+# AFTER, in MAP21's security post, ruined (until 2026-12-03 NOW's, taken into AFTER), the supplies for the second half
+# (PLAN.md: a backpack, two boxes of rockets, two bulk cells, a blue armour, a soul sphere); always there
 POST_SUPPLIES = [(8, (1112, 352)), (2046, (1160, 320)), (2046, (1200, 320)), (17, (1160, 400)), (17, (1200, 400)),
                  (2019, (1248, 352)), (2013, (1248, 416))]
 
 
 def things(lv):
     import map_opendoor_machine as MM
-    from ajarthen import DOOMS
     for kind, p in POST_SUPPLIES:
         x, y = MM.AT.p(p)
         assert MM.CLOSET[0] + 20 <= x <= MM.CLOSET[2] - 20 and MM.CLOSET[1] + 20 <= y <= MM.CLOSET[3] - 20, (kind, p)
-        lv.t.now.thing(x, y, kind, id=DOOMS)
+        lv.t.after.thing(x, y, kind)
 
 
 def dress(lv):
