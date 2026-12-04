@@ -204,13 +204,27 @@ frame takes any door" (below: the other maps' frames stay owed there).
   2026-12-03: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and combine them
   some interesting way with our own puzzles?" Doom II only. To be settled with him once the fourth version is
   played. The session's candidates (Claude on Fable): The Pit, Nirvana's key trap, The Chasm's ledges, Monster
-  Condo's library.
+  Condo's library. **Settled 2026-12-05** (Vadim, on MAP27's concept: "All agreed"): they are MAP27's, not a fifth
+  version of MAP26: Monster Condo is MAP27's own place, and one or two of the others stand behind foreign doors
+  there ("MAP27 "Vacant Possession"", the concept, at the end). Struck here when MAP27's version has them.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
 - **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
   "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
   Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
+
+### MAP27 "Vacant Possession"
+
+Not built. The concept is agreed (2026-12-05: "MAP27 "Vacant Possession": the eve, and Doom's own doors off their
+hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve ten years before, joined by a
+ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The version is decided by the session
+(2026-12-05, not read by Vadim: "MAP27 "Vacant Possession": the version as decided", at the end: five doors for
+five doorways, the night room's door in the front doorway, the breach AFTER, The Chasm's ledges behind a door
+delivered by mistake, the found door in id's secret closet; the model finds nothing lost). Still to come, in this
+order: the hinge lab (being built), the look board for the eve, the build, as one version with nothing left out.
+It carries: the secret way out to MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (The
+Chasm's ledges), and "Doom's own doors taken off their hinges".
 
 ### MAP31 "This Is Where We Came In"
 
@@ -249,7 +263,8 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
   in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. **Settled** (Vadim, 2026-12-02:
   "Yes, let's do secret exit in map27"): the way in is from MAP27, designed with MAP27's outline; MAP26 has no
-  secret way out ("The secret way out is MAP27's", at the end).
+  secret way out ("The secret way out is MAP27's", at the end). In MAP27's concept (agreed 2026-12-05): the one
+  door AFTER that is new and comes off, hung on the eve in its own doorway; no copies of the player are needed.
 - **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
   version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
   through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
@@ -296,8 +311,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
   room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.
-- **B: a Stray door is a door whose room was never built.** A rule for MAP27 or MAP28 (where time comes back),
-  its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
+- **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
+  Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
+  lost property office is in the town), its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
   (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
 - **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
   ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
@@ -337,7 +353,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    (under MAP31 above).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
-   MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
+   MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
@@ -16987,7 +17003,7 @@ runs one way, then to now, at once.
 | 24 | a third time (Academy), two clocked doors, a chain through three times; the building grows | a wing that is a yard, then a hall, then a ruin |
 | 25 | free: the town then is 22 now. "On loan: what is taken from now is owed to then" (the 22 of the first outline: the archive and the specimen stores, part 1's doors and the frames they were cut from) waits for a level: this one, or as a mechanic of 23 or 24 | open |
 | 26 | the experiment: the machine is run, the door to after hangs | the machine hall, at a quarter to |
-| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both | open: which maps |
+| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve) | open: which maps |
 | 30 | the first frame | open |
 
 The other way to place the classic maps, if Vadim would rather keep the
@@ -37704,6 +37720,286 @@ MAP18:
   to (5104,2464), 64 from the way in; (5328,2624) to (5424,2624), 80 from the way out (the outline check's item).
 - The store's shelving is dropped, not owed: the store is stacked with the dispatch's own crates already.
 - The board is republished at the first board's address from the merged build, two picks a row.
+
+## MAP27 "Vacant Possession": the eve, and Doom's own doors off their hinges, the concept (2026-12-05, agreed with Vadim; nothing built)
+
+**Vadim** (2026-12-05): "Let's work on map27 concept". Claude (Fable) read what this file already hands MAP27 and
+put the idea below with four things to choose (the idea itself; the second time; the map; the name), each with its
+own choice named first. **Vadim**: "All agreed, please save in plan and start working on it." So his word covers:
+Doom's doors re-hung at an earlier time as the level's idea; that time is "the eve", reached by a ten-year door, and
+not NOW by the forty-year one; Monster Condo laid twice as the place, other maps' places behind foreign doors; the
+name "Vacant Possession". The particulars under those four are Claude's, and he has read them only as far as the
+message went (about what "The idea", "Decided" and "Not here" say below).
+
+**What the plan handed it.** "After", a joined level of Doom II's maps, and the one where time comes back (MAP26 is
+space only: "MAP26: the first level in after, the concept"). The secret way out to MAP34, as a door found hanging
+that the player has yet to hang ("The secret way out is MAP27's"). "Doom's own doors taken off their hinges is kept
+for 27 or later, with a lab of its own first" (MAP26's concept), promised since 2026-11-24 ("until that act a Doom
+door is never a frame, so that unhinging one there is new"). From "Owed": MAP26's "puzzle places of other Doom II
+maps, combined with Ajar's puzzles", and the Stray door's rule "for MAP27 or MAP28".
+
+**One idea.** The same Doom map twice: as everybody knows it, and ten years earlier, on its last quiet day. On the
+eve its doors are new and come off their hinges; where the player hangs them then is where they have hung ever
+since. MAP24 made Ajar's colour doors long causes in the institute; this level does it with id's own doors in id's
+own map, and so id's key hunt is the player's to lay out again.
+
+**Decided.**
+- **Two times, AFTER and the EVE.** AFTER is Doom's time, as in MAP25's second half and MAP26: the map as id made
+  it, id's monsters, id's keys. The EVE is ten years before it: the same walls (the same piece of the player's
+  `doom2.wad` sewn in a second time: "The after lab", 7, and MAP25's Entryway AFTER show that `tools/classic.py`
+  does it), lit, at peace, nothing locked, nobody there (nobody is met in this part: rooms just left). No NOW and
+  no THEN in this level.
+- **The time tool is a ten-year door**, of the clock department's first make, as MAP24's: found leaning in the
+  level among the institute's doors that went through the machine (MAP26's colour doors are those). It joins the
+  frame it hangs in to the same frame at the other time, and refuses a frame with no twin. The forty-year clocked
+  door stays in MAP25's machine THEN: the depot's loop ("The time door in the depot") needs it there, and it is
+  fetched in a later level.
+- **On the eve a Doom door is a plain door** (core rule 1): it remembers the room it was made for, which is the
+  room behind its own doorway, and it opens onto that room from whatever doorway it hangs in. It hangs open, as
+  Ajar's doors do, and USE takes it off its hinges. Doorways of one width take one another's doors (the Doom door
+  lab: faces of equal width). A doorway with no door in it is a wall, as every empty frame is.
+- **AFTER the same door is an old door** ("A door left hanging", MAP24's law, in then.zs since the old door lab):
+  it hangs in the doorway where the eve left it, ten years old, rusted to its frame; it opens onto its own room
+  AFTER. There it is Doom's: shut, opened by USE, shutting itself, and a key door still wants its skull ("keys
+  lock, doors join": MAP26's concept, 4). Nothing AFTER can be re-hung. This is also why no Doom door from MAP20
+  to MAP26 ever came off its hinges: by Doom's time each had hung too long ("seen early, explained later", with
+  nothing to build in the early maps).
+- **The puzzle.** AFTER, the map as id laid it out is broken somewhere for good (ten years of ruin: what exactly is
+  the version's to say), so id's order of keys cannot be walked. On the eve everything can be walked and nothing is
+  there to take: the skulls, the monsters and the way out are AFTER's alone. So the player lays the house out on
+  the eve (which door in which doorway), crosses, and plays what they laid out: the keys in another order, each
+  fight entered from where they chose. "The arrangement is the map" ("The ideas still unused", geometries), and
+  MAP26's "fights arranged by doors", now arranged ten years ahead.
+- **The place: Monster Condo** (Doom II's MAP27, so Ajar's MAP27 hides the map it is made of), whole, with id's
+  monsters, as The Citadel is in MAP26. A house, so it has an eve. Measured from Vadim's `doom2.wad` (2026-12-05):
+  187 sectors, 946 lines, 3872 by 4480, 118 monsters on skill 3; the three skull keys; eleven doors opened by
+  hand, eight of them 128 wide (sectors 114, 87, 82, 11, 24, 27, 18, 140; 82 is the red skull's and the exit lies
+  behind it, 27 and 140 are the yellow skull's), the blue skull's 64 wide (64), one 96 (142), one 64 (155). Its
+  rooms are not read yet: that is the first step of the version as decided.
+- **Foreign doors.** One or two doors found leaning on the eve that belong to no doorway of the house: each
+  remembers a known place of another Doom II map (the session's candidates of 2026-12-03: The Chasm's ledges,
+  Nirvana's key trap, The Pit; Monster Condo's library is the house's own now). Hung in the house, that place is
+  behind the doorway, at both times. Which, and what each is for, is the version's to say. This is where MAP26's
+  owed "puzzle places of other Doom II maps" is settled ("Owed", MAP26).
+- **The way out is built** ("no ready-made way out"): a brass frame AFTER is a bare doorway on the eve, and the
+  door that makes the way out has to be hung there on the eve. The frame takes any door; which one opens onto the
+  night room is the player's to work out (Vadim, 2026-12-02). id's own exit is cut away, as in every joined level.
+- **The secret way out** to MAP34 "Borrowed Time": one door AFTER is new, hangs open and comes off, and no such
+  door hangs or leans anywhere on the eve. Taken AFTER, carried through the ten-year door and hung on the eve in
+  the same doorway, it has hung there ten years: it is the old door the player found. Its room's lever is on the
+  eve's side and opens the way on AFTER ("The found door: the way on is a gate, its lever in the booth THEN"); the
+  found door is a plain door, with FOUND's two lines ("The found door is a plain door"). It needs no copies of the
+  player, so the rule of 2026-11-23 (copies stay in the secret maps) holds. With it MAP34 is reached by play, and
+  where MAP34's own way out leads is settled ("Owed", MAP34).
+- **The fights** are id's, AFTER, and what the foreign places add; the eve has none of its own. The laws of every
+  level with two times hold: what follows the player to the eve and is shut there is bones AFTER, killed there it
+  is an old corpse AFTER, bones of a big one are a step.
+- **Music**, by time and by place as MAP25's and MAP26's: AFTER in the house Doom's own for that map (D_ROMER2),
+  in a foreign place that map's; on the eve a still piece; the level's own in the last fight. Which of Ajar's
+  pieces are these two is Vadim's to choose from those no map plays.
+- **A look for the eve**: id's walls with id's own textures, changed by code (the light up, the gore and Hell's
+  dressing out, lamps for candles, liquids as the house had them). The usual look board, three looks, before the
+  build.
+- **The name**: "Vacant Possession" (a house handed over empty). The others were "Open House" and "Fixtures and
+  Fittings".
+
+**Not here.** The Stray door's rule ("a Stray door is a door whose room was never built") is not MAP27's: Claude's
+proposal, agreed with the rest, is the town THEN (29), where the station's lost property office is and MAP05's
+Stray doors are the "seen early". "Owed", "Across the maps", says so. The blank door stays the other candidate
+there.
+
+**Looked at and not taken** (Claude's reasons). NOW as the second time with the forty-year door: NOW is the leak's
+own time and not quiet (MAP25's Entryway NOW is Doom's already), and the door would have to leave the machine two
+levels early. The loan as the level's rule ("On Loan", reserved since MAP23): MAP25's ledger was built and taken
+out as "a rule said in words"; here the contract is the found door alone, which holds itself. A hell map as the
+place (Nirvana, The Chasm whole): Hell has no eve. Refueling Base, Downtown and Tenements have one and were the
+other candidates.
+
+**To be minded** (from the labs): walking through a Doom doorway that is a portal needs both doors open, the one
+walked into and the one at the far end ("The Doom door lab": the hold rule); faces of equal width; a frame cut into
+id's wall needs void behind it; tags and line ids do not cross pieces, and a piece sewn twice has ids of its own
+per copy; one sky a level in the engine's MAPINFO (MAP25's AFTER has a sky of its own all the same: its way);
+GZDoom's per-map fixes do not apply to a joined level; the player needs 48 of width and a gap is run across; a
+frame at a later time that holds a door refuses the frame at its spot earlier ("A door hangs in this frame at a
+later time."): on the eve that must never lock the player out, which is the model's to prove.
+
+**Open, for the version as decided**: what is broken AFTER; which doorways are frames and where each door hangs as
+the level begins; the far side of each door (which of its two rooms); the foreign doors; where the ten-year door
+is found and which frames have twins; what the eve's lifts, switches and teleporters do; the brass frame's place;
+the found door's doorway; how MAP26's end meets this level's start (with what is settled for MAP25's and MAP26's:
+"Owed", MAP25); the model (`tools/puzzle27.py`: nothing can be lost, the level finished from every state).
+
+**The order**: the hinge lab (the next section, to be written with its task); the rooms read and the version as
+decided, with its model; the look board for the eve; the build, as one version with nothing of it left out.
+
+## MAP27 "Vacant Possession": the version as decided (2026-12-05, Claude on Fable; not read by Vadim)
+
+Decided by the session on Vadim's "All agreed, please save in plan and start working on it" (the concept, above):
+every particular here is Claude's and none of it has been read by him. It settles the concept's "Open, for the
+version as decided". The house's rooms are the session's own reading of Monster Condo from the `doom2.wad` on this
+machine (sector numbers are id's); the hinge lab's numbers (its point 8) are the check, and the build reads them
+before it lays anything out. Where the two differ, the build stops and says so.
+
+**In one paragraph.** The house was handed over with its doors not hung. On the eve they lean where the carriers
+left them, five doors for five doorways: three of the house's own (brass numerals 1, 2, 3 on the leaf and over the
+doorway each belongs to), the night room's door, which somebody hung in the front doorway, and a door of another
+address, The Chasm's, delivered here by mistake. AFTER every doorway the eve left empty is shut for good, so
+Monster Condo cannot be walked as id laid it out: the first door of the level opens onto the night room, and the
+house is entered from its exit. The player hangs the house on the eve and hunts id's three skulls AFTER through
+what they hung. The house can never be put back as id had it: The Chasm's door has to hang somewhere, and wherever
+it hangs, the ledges lie across one of the ways.
+
+**The house, as read** (to be checked against the lab's numbers).
+- **The south hall** (94, 95 the start, 101, 105 to 111, 165, 168 to 170, 176, with id's closets round it): the
+  yellow skull lies in its south-east vault (153), reached through id's own traps. North wall: door 114, to the
+  central hall.
+- **The way round the south-west** (96, lift 98, 141, door 142, 139): from the south hall it is shut by block 97,
+  whose switch is on the far side (96). It ends at door 140, the yellow skull's (its lock is on this side; from
+  inside a switch opens it), and behind that **the twin hall** (115, 116), with id's secret closet (129, three
+  mancubi behind 130).
+- **The central hall** (0, 7, 10, 11, the octagon 28, 49, 56 to 59, 74, 83, 85): the red skull on its block (50),
+  lowered by the switch in the closet (63) behind the blue skull's door (64, 64 wide). Door 87 in its north-east
+  corner, to the north-east rooms.
+- **Room 8** (8, 20 to 23): id's way in is from the central hall's west arm (a switch opens 13, then the ledge 14
+  to 17 and a drop), its way out the stairs its switch raises and door 18. Door 24 in its east wall, to the closet
+  under the octagon (30, where the octagon's switch is); door 27 in its north wall, the yellow skull's (lock on
+  this side), to **the north-west hall** (26, 31 to 43), where the blue skull lies (43). The pit in that hall's
+  middle is a teleporter to the twin hall: id's way round, back to the start.
+- **The north-east rooms** (61, 62, 66, 70, 84, 86): a switch lowers 70, a drop into **the north cellar** (71, 72,
+  81). The cellar's teleporter leads to the east closet (53, 54) and so to the central hall. The red skull's door
+  (82) in the cellar's west end, with **the corridor** (77) and id's exit (79) behind it; from the corridor's side
+  that door asks for no skull.
+- id's order: the yellow skull, 114, the west arm and room 8, 27, the blue skull, the pit, the twin hall, 140, the
+  way round, the start; the blue door, the red skull, 87, the cellar, 82, out.
+
+**The two times.** One piece sewn twice, as the lab has it.
+- **AFTER** is id's level with id's monsters, items and skulls by skill, and three changes: (1) id's exit room (79)
+  is cut away and the night room stands in its place, entered from the corridor (77) through its north or south
+  wall, the brass frame (128 wide) in its east end and the far side of the night room's door in its west end; (2)
+  **the breach**: ten years on, the wall between the south hall and the central hall has come down beside door
+  114, a gap anybody walks and carries anything through, monsters too; (3) the house's three doorways and what
+  hangs in them follow the eve.
+- **The eve** is the same walls ten years earlier, lit and empty: no monsters, no items, no skulls, no lock
+  anywhere. The house's three doorways with hinges are 114, 87 and 27 (numerals 1, 2, 3). Every other door id's
+  player opens by hand (24, 18, 82, 140, 142, 64, 155) is an open arch on the eve, with no door in it: those
+  doors were hung later. The wall between the two halls is whole (no breach). Block 97 is down, door 13 open and
+  room 8's stairs up, so each part of the house is walked both ways; sector 70 is a lift worked from both ends;
+  the twin closets (130 and 46) stand open. The house's teleporters do nothing on the eve (the pit in the
+  north-west hall, the cellar's, the secret one, the one in block 97): they are Hell's. Where the exit will be
+  stands the same room, bare, and the brass frame's twin is a bare doorway in it.
+- So the eve is three parts that only doors join: the south (south hall, way round, twin hall), the middle
+  (central hall, room 8, the closet under the octagon) and the north (north-east rooms, cellar, corridor, night
+  room); the north-west hall is a fourth, a dead end behind door 3. AFTER the halls are one by the breach, and
+  id's one-way ways (the drops, the teleporters, the pit) are what they were.
+
+**The doors and the doorways.**
+
+| door | its look | opens onto | as the level begins |
+|---|---|---|---|
+| 1 | id's door 114, a brass 1 | the central hall (114's north side) | leans in the north cellar, on the eve |
+| 2 | id's door 87, a brass 2 | the north-east rooms | leans in the central hall, on the eve |
+| 3 | id's door 27, a brass 3 | the north-west hall | leans on the far platform of The Chasm's ledges, on the eve |
+| the night room's | of the house's make, no numeral (the look board says) | the night room's west end | hangs in doorway 1, on the eve |
+| The Chasm's | id's BIGDOOR3, no numeral | the corridor where The Chasm's ledges begin | leans in the closet under the octagon, on the eve |
+
+Doorways (all 128 wide, each takes any of the five): **1** in the south hall's north wall, **2** in the central
+hall, **3** in room 8 (AFTER it asks the yellow skull), **the brass frame** in the night room (a bare doorway on
+the eve), and **the far doorway** on The Chasm's far platform. Two narrow doors (64): **the ten-year door**, which
+leans by its frame in the south hall AFTER, a few steps from the start (the one frame with a twin, but for the
+found door's once that is empty), and **the found door** (below).
+
+**The rules, where this level says something new.**
+- A doorway with a door joins its room to the door's far side, both ways, at both times; AFTER as the door's old
+  self, in Doom's manner (the lab, 3). A doorway the eve leaves empty is a wall on the eve and shut for good AFTER.
+- **The lock stays with the doorway** (the session's change to the lab's point 4, sent to its builder): doorway 3
+  asks the yellow skull AFTER whatever hangs in it, and door 3 hung elsewhere asks nothing. A lock locks, a door
+  joins (MAP26's concept, 4).
+- **A house door is too wide for the ten-year frame**: the five wide doors never leave the eve, and the player
+  crosses with empty hands or a narrow door. (New; the lab does not show it. The frame refuses as a hatch does,
+  with words of its own.)
+- A carried door is never put down (the game's rule): it is hung, or swapped for a hung one. Five doors and five
+  doorways, and empty hands are needed to cross, so the level ends with every doorway full.
+- The night room's door hung in the brass frame makes the room open onto itself. On the eve that is a room and
+  no more; AFTER it is the way out (walking into either end ends the level). Any other door in the brass frame
+  opens onto its own room, at both times.
+- The night room is the clean room (no grille, no pane): its door cannot be carried in through itself, and the
+  other way in is the house's own, the cellar and the corridor. The brass frame takes any door. Neither of
+  Vadim's two wishes is given up here.
+
+**One way through** (the model's shortest: twelve moves of a door; the walking is the level).
+1. AFTER, the south hall: Doom. The yellow skull. Door 114 opens onto the night room; the corridor; the red
+   skull's door from behind; the cellar; its teleporter; the central hall; the breach; the start again. Every
+   other door of the house is shut for good.
+2. The ten-year door, hung in its frame: the eve. The same front door stands open on its hinges and comes off.
+3. Through it, the night room, the corridor, the cellar: door 1 leans there. Back to the south hall with it;
+   hung in doorway 1 it takes the night room's door down into the hand (a swap), and the central hall is open.
+4. The night room's door cannot be carried to its room through itself, and the north is now cut off. Hung in
+   doorway 2 it is a bridge to the north; door 2, which leans in the central hall, is swapped for it there, and
+   the night room's door is carried through door 2, the cellar and the corridor and hung in the bare doorway.
+5. The Chasm's door, from the closet under the octagon, into doorway 3: The Chasm, quiet. Across the ledges
+   to the far platform: door 3. Hung in the far doorway there it is the way from The Chasm to the north-west hall.
+6. AFTER: room 8, doorway 3 with the yellow skull, The Chasm's ledges with id's tenants, the far doorway, the
+   north-west hall, the blue skull, the pit, the twin hall, the way round, the start. The blue door, the red
+   skull. Door 2, the north-east rooms, the cellar, the red skull's door, the corridor, the night room: out.
+
+**What is free.** Six layouts end the level (the model lists them): door 1 or The Chasm's in the front doorway;
+doors 2, 3 and The Chasm's shared among doorway 2, doorway 3 and the far doorway. The Chasm's door can never hang
+in the far doorway (it cannot be carried through itself), so id's layout is never reached, and in each of the
+six the ledges lie on the way to the blue skull or on the way to the cellar. The player who minds the ledges
+under fire lays the house out twice: first with door 3 in doorway 2 (the blue and red skulls, by the house
+alone), then again on the eve for the cellar. "The arrangement is the map", and each fight is entered from where
+the player chose. On the eve the ledges are walked once at the least, to door 3; a door carried over and hung in
+the far doorway saves the walk back.
+
+**The Chasm, behind its door** (settles MAP26's "puzzle places of other Doom II maps"; one place, not two: the
+session's choice, the others stay candidates for later maps). The ledge cavern of Doom II's MAP24, cut as a
+piece and sewn twice: the nukage (0), the ledges (24: eight wide where they are thinnest), the pits and rings
+(25, 26, 54, 62, 63), the pads in the nukage, the corridor where the ledges begin (50, 178) and the platform at
+their far end (31). The door is id's blue-key door 179; its far side is 178. The far doorway is the opening
+from platform 31 to the rooms beyond (line 267, 128 wide), which are cut away; every other opening of the
+cavern is sealed. The pads in the nukage bring the player back to the corridor (50) at both times, so a fall
+costs the walk and nothing else. AFTER: id's monsters and items of the cavern by skill, the nukage as id made
+it. On the eve: nobody, nothing to take, the nukage harmless. If the cavern's line count or the load time with
+four big pieces is too much (the lab's point 8 says what two cost), the build says so before cutting anything.
+
+**The secret way out** (to MAP34). The found door hangs AFTER, new and open, in a 64-wide frame in the west wall
+of id's secret closet in the twin hall (129): who finds Monster Condo's secret finds the door. Its twin on the eve
+is an empty frame in the same closet, which says "A door hangs in this frame at a later time." to anything
+brought to it. Taken AFTER (the one door AFTER that comes off, FOUND's first line), it is carried round to the
+south hall, through the ten-year door, and round again on the eve (the way round is open then) and hung in the
+twin (FOUND's second line, for ten years). It hangs nowhere else: a found door goes where it was found (the door
+refuses, not the frames). Its room is a small one of Ajar's west of the closet; the lever is in it on the eve,
+and AFTER the same room has the gate, and behind the gate the secret way out. No copies of the player.
+
+**Nothing is lost** (the model proves it; this is why). On the eve every way is both ways, so the player walks
+back as they came and a door taken is a door in the hand. AFTER nothing is taken or hung but the two narrow
+doors, and every one-way way of id's ends in the two halls, which the breach joins to the ten-year door's
+frame. Without the breach the first walk of the level (the night room, the red door from behind, the cellar,
+the teleporter) ends in a central hall with no way out: the model run that way loses 512 states.
+
+**The model** (`tools/puzzle27.py`, written by the session; it goes in with the build, which runs it as the
+other levels' models are run). Fourteen places at two times, the player's own place and time, five wide doors
+(leaning, carried or hung), the ten-year door, the found door, the skulls and the three things AFTER that stay
+done (block 97, door 140 from inside, the lever). 80,498 states; the way out in 12 moves of a door, the secret
+way out in 10; from every state both are still reached; six layouts at the end. `nobreach` is the same check
+without the breach and must fail.
+
+**For the build to settle from the lab's report**, and to stop on if the answer breaks the above: that an old
+door AFTER works in Doom's manner or stands open (either serves); what the far side of a door shows and does
+while it hangs in the locked doorway before the skull is had (the model takes the lock both ways); id's switch
+that opens door 27 from inside (it must do nothing unless door 3 hangs in doorway 3); where the south hall has a
+wall for the ten-year door's frame and the two halls a place for the breach; the void for the night room west
+of the corridor and for the found door's room west of the closet; each link of "the house, as read".
+
+**Left to the look board and to Vadim.** The eve's look (three looks, with the leaves: the three numbered doors,
+the night room's door, a doorway shut for good AFTER, the bare doorway); the two pieces of music (the eve's
+still one, the last fight's). How MAP26's end meets this level's start stays with "Owed", MAP25: the level
+starts on id's start AFTER with empty hands, as MAP26 does.
+
+**Changed from the concept.** "Broken AFTER" is two things, not ruin alone: the doorways nobody hung a door in,
+and the breach. The key order is id's (yellow, blue, red: id's own machinery ties the red skull to the blue
+door), so what the player lays out is the way to each and not their order. One foreign place, with one door.
+Doors 24, 140 and 18 are not hinge doors (the lab may still show more than the level uses).
 
 ## MAP26: the night room without its grille (built 2026-12-05)
 
