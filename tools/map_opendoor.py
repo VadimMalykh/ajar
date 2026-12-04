@@ -1530,7 +1530,16 @@ def build(classic=False):
     if (os.environ.get("AJAR_LOOK25") or "mix").strip() != "0":
         import look25
         look25.dress(lv)
+    # AFTER's look (tools/look25_after.py; AJAR_AFTER25: 0 AFTER as built, and look25_after is not even imported)
+    after_look = (os.environ.get("AJAR_AFTER25") or "mix").strip() != "0"
+    if after_look:
+        import look25_after
+        look25_after.before_dress(lv)
     lv.budgeted.append(map_opendoor_after.dress(lv))  # (AFTER in Doom's textures: last, after the look NOW)
+    if after_look:
+        line = look25_after.dress(lv)
+        if line:
+            lv.budgeted.append(line)
     return lv
 
 
@@ -1549,6 +1558,10 @@ if getattr(_lv, "LOOKSPEC", None):
     MEASURE.append("    " + _lv.MEASURE_LOOK)
     MEASURE += ["      " + n for n in look25.NOTES]
     MAPINFO = look25.mapinfo(_lv.LOOKSPEC)
+    if getattr(_lv, "AFTERSPEC", None):             # (AFTER's look: its IWAD names precached too)
+        import look25_after
+        MAPINFO = look25_after.precache(MAPINFO, _lv)
+        MEASURE += ["      " + n for n in look25_after.NOTES]
 _xs = [x for poly in m.polys for x, y in poly if AFTER_X < x < 2976]
 _ys = [y for poly in m.polys for x, y in poly if AFTER_X < x < 2976]
 MEASURE.append(f"    MAP25: {len(m.sectors)} sectors, {len(m.things)} things; NOW {max(_xs) - min(_xs)} x {max(_ys) - min(_ys)}"

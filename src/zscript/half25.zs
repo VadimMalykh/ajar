@@ -496,7 +496,8 @@ extend class OpenDoorTest
 		if (At()) { Check("oaGreenTakenBy162", green.frame == F(162) && !h.carried, OldAfterState(162)); h.UseFrame(F(162), mo); }
 		// RED taken down THEN: both old selves gone, the frame AFTER a plain frame again
 		if (At()) { Drop(mo); h.UseFrame(F(121), mo); }
-		if (At()) Check("oaRedDownBothGone", h.carried == red && !F(101).door && !F(161).door && !OldSelves(red) && MidTex(161) ~== "AJFRAME", OldAfterState(161));
+		// (the empty face as the frame's: AJFRAME, or AJ0FRAME where AFTER's look ages it, after25look.zs Blank)
+		if (At()) Check("oaRedDownBothGone", h.carried == red && !F(101).door && !F(161).door && !OldSelves(red) && MidTex(161) ~== AjarDecorAfter25.Blank(161, "AJFRAME"), OldAfterState(161));
 		// RED hung NOW in 104: its old self AFTER in 164, forty years, shut
 		if (At()) h.UseFrame(F(104), mo);
 		if (At())
@@ -582,7 +583,8 @@ extend class OpenDoorTest
 	// words EXPERIMENT at the hang); the hall THEN's music; through the clocked door in the machine (170 THEN, its other
 	// leaf AFTER in 210: PLAN.md "MAP25: the machine is the way AFTER, in one step"; until then the second mouth and the
 	// standing doorway from the hall NOW) into AFTER: D_ADRIAN at the crossing's tic, Doom's (doomMusic) untouched, the
-	// wind silent in the machine hall AFTER (roofed); D AFTER under the sky: the wind at full; a spot near the sky: less;
+	// wind in the machine hall AFTER as its roof is (open to the sky with AFTER's look: at full; roofed: silent); D AFTER
+	// under the sky: the wind at full; a spot near the sky: less;
 	// Entryway AFTER: its own; back THEN through the machine: THEN's music at once (the hall THEN's as before), the wind
 	// off at once; NOW in D: no wind; a taken region NOW (A): Doom's, not D_ADRIAN; THEN in D: no wind; the
 	// clocked door down THEN: the hum off, hung again: on; D AFTER again, saved and loaded: the wind and the music as they
@@ -704,7 +706,12 @@ extend class OpenDoorTest
 			Check("sdAfterMusicAtTheCrossing", crossTo == AjarThen.T_AFTER && crossMusic == after && crossMusicAt == crossedAt && mc.playing == after,
 				String.Format("crossed into %s at %d, the music then %s from %d; ", AjarMapCount.Name(crossTo), crossedAt, crossMusic, crossMusicAt) .. Music());
 			Check("sdDoomMusicNotAfters", mc.doomMusic == doom, Music());
-			Check("sdWindSilentInTheMachineHallAfter", wd && !wd.on && wd.volume == 0 && wd.dist >= AjarSkyWind.FADE && !crossWind, WindSay(wd));
+			// (the machine hall AFTER as its roof is: open to the sky with AFTER's look, tools/look25_after.py's base, the
+			// wind at full there; roofed without it, AJAR_AFTER25=0, silent, 512 or more from the sky. Until 2026-12-04
+			// "sdWindSilentInTheMachineHallAfter")
+			bool roofless = wd && wd.sky[mo.CurSector.Index()];
+			Check("sdWindInTheMachineHallAfterAsItsRoof", wd && (roofless ? wd.on && wd.volume == AjarSkyWind.FULL && wd.dist == 0 && wd.starts == 1
+				: !wd.on && wd.volume == 0 && wd.dist >= AjarSkyWind.FADE && !crossWind), (roofless ? "roofless: " : "roofed: ") .. WindSay(wd));
 			Check("sdHumNotHeardAfter", lg.humOn && HumNeverAfter(lg), HumSay(lg) .. "; " .. WhereA(mo));
 			Check("wdAfterWordsSaid", lg.afterSaid && Said() == AjarLedger.AFTER_WORDS && lg.words == 1, Said());
 			AjarAfterRemains ra, rb;

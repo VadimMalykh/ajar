@@ -198,6 +198,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 18) ReturnAfter(mo);
 		else if (mode == 19) AfterViewsAlone(mo);
 		else if (mode == 20) SoundAfter(mo);                             // AFTER's music, the wind, the hum (half25.zs)
+		else if (mode == 30) BoardViews(mo);                             // MAP25's AFTER look board (after25look.zs)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}

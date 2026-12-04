@@ -108,8 +108,6 @@ own; no board was promised.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
-- **B: AFTER's look.** AFTER still wears NOW's taken look. The board (the base, three skies, three looks; branch
-  `after25-look`, not merged; PLAN.md's section comes with it) is with Vadim; nothing is chosen (2026-12-04).
 - **B: the way out meets MAP26's start.** Vadim, 2026-12-03, from play: "we discussed that it should somehow be
   related to the next map26 start, didn't we? Or it's still in "owed" plan?" No section of this file holds such a
   talk (searched 2026-12-03), and nothing of it is built: BLUE hung in a brass frame (the night room NOW or AFTER)
@@ -117,7 +115,8 @@ own; no board was promised.
   session's (Claude on Fable), not decided and not read by Vadim: the brass frame AFTER opens onto a piece of
   Underhalls' opening room (sewn in as Entryway is), so that MAP26's first view is seen through the door before
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
-  with Vadim first.
+  with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
+  ("Look: MAP25's AFTER, the board", at the end).
 
 ### MAP26 "Any Door Will Do"
 
@@ -35847,3 +35846,178 @@ on the same package: demons dead 3, 2, 2, 3, 0, 3 (13 of 18).
 
 Logs: `/tmp/claude-1000/s/080384823319/scratchpad/map23demons/` (scratch, not kept): `f10h1/log.txt` (joined),
 `f10h0/log.txt` (apart), `m6trace`, `m6ta`, `m6tb`, `m6nc`, `m6nd`, `m6ne` (MODE 6).
+## Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base alone in every group)
+
+AFTER, built in the second half, shows NOW's twin taken by Doom: the same rooms and walls, darker. This task gives it
+a look of its own, eighty years on and open to the weather, as choices on a board: nothing is chosen, and as built
+(the switch unset) the level is byte for byte today's. Worked by Claude on Opus in `.wt/ajar/after25-look`, for the
+session on Fable that briefed it.
+
+**The switch** (`tools/look25_after.py`, its docstring says it all): `AJAR_AFTER25=0` AFTER as built (the look's
+file not even imported); `b` the base alone; `1`, `2`, `3` the base and look n; unset: the table `MIX_AFTER`, group
+by group (arrival, spine, hall, wings, outside: the board's rows) and its sky, all 0 ("as today") until Vadim picks.
+`AJAR_AFTER25_SKY` 1, 2 or 3 picks the sky of `b` and the looks. Picking is writing `MIX_AFTER` (a group to 0, "b"
+or a look's number; "sky" to 1..3).
+
+**The base** (every group not 0):
+- The sky: AFTER's sky sectors tagged 2590 (moreids), one line in the machine hall a sky transfer (190) with the
+  sky's texture: 1 SKY2 (Doom II's town), 2 SKY3 (Doom II's hell), 3 AJ0SKY3 (Ajar's evening, drawn). NOW and THEN
+  keep SKY1. The ceilings stay F_SKY1, so whatever finds the sky by F_SKY1 (the sound task's AjarSkyWind) finds it
+  AFTER too. In the classic package Entryway AFTER's sky is tagged too and its sectors take the air.
+- The air per sky (sector colour, surfaces only, never sprites: the colour doors keep their colours): 1 FFD8B0,
+  2 FFC0B0, 3 D0DCEC; under the open sky light 176 (160 under the hell sky).
+- A haze under the open sky was tried (`AJAR_AFTER25_HAZE=1`, fadecolor and density 48 per sky, `TRIED_HAZE`) and
+  left out: on the board (b3h) it greys the far end of the long views a little and nothing else; it is one table to
+  put back.
+- The machine hall roofless (its ceiling cells F_SKY1; the machine's top and the second mouth's housing kept), the
+  machine dead (`DEAD`, `DEAD_LINES`: its parts in eighty-year rust, AJ0MC, AJ0B4, AJ0DS, AJ0DT, AJ0DU, AJ0HK,
+  AJ0X?).
+- What survives of the Institute: at every letter plate and direction plate NOW, every fire door's notice NOW of a
+  door built AFTER and the two clocks, the same picture eighty years old on the wall AFTER, a wall sprite
+  (AjarDecorAfter25, 20252, `src/zscript/after25look.zs`; 54 of them, 32 pictures drawn). The notices are drawn
+  without their release button.
+- The doors a third age older: the far surrounds 261-263 (AJ0TR<n>, AJ0TF<n>), the frames 161, 162, 164 (AJ0TRIM,
+  AJ0TRIF, their empty face AJ0FRAME by a marker in `AjarHandler.Link`), the brass frame 177 (AJ0XA2, AJ0XF2), the
+  fire doors' third leaves (AJ0BOLT), and BLUE by a look-only marker: `AjarDoor.Show` asks
+  `AjarDecorAfter25.DoorSprite`, whose one table points at AJQ1..6 (the forty-year leaf) until the task
+  map25-machine-after draws the eighty-year AJE1..AJE6 in `gfx_olddoor.py`; at that merge the table's line becomes
+  AJE. An eighty-year leaf was drawn here first (`eighty_years()` in `tools/gfx_look25_after.py`), kept unused for
+  that task to take or leave.
+- Prefixes: AJ0 is the base's (textures, flats, sprites AJ0P..AJ0S); AJ1 is free for look 3 (AJ8 and AJ9 are taken
+  by gfx_exchange).
+
+**Look 1, "Left to the weather"** (`tools/look25_after_1.py`; IWAD names only, nothing drawn): about a third of the
+roofed floor of the hall, the spine's roofed stretches and every wing open to the sky in ragged patches (192
+ceilings open with the machine hall's 85); under the sky earth, grass or mud (RROCK16, RROCK19, GRASS2, MFLR8_2) and
+vine, moss and cracked walls by region (198 walls); 49 pools of FWATER1 beside the holes indoors; 59 dead trees and
+stumps; Doom's tech lamps and columns AFTER gone (51) and 123 lamp cells dark; the cells beside a hole 24 lighter,
+the rooms between as dim as today (24 darker was black on the first board).
+
+**Looks 2 and 3**: `tools/look25_after_2.py`, `_3.py` and their `gfx_look25_after_<n>.py`; "HOW TO WRITE ANOTHER
+AFTER LOOK" at the head of `tools/look25_after_1.py` says what a look holds and how to build, shoot and compare it.
+No shared file changes for a look; `tools/gfx_look25_after_1.py` is the art hook's stub.
+
+**The board**: `MAP=MAP25 MODE=30` (`after25look.zs` `BoardViews`; `tools/smoke_MAP25_30.cfg`, `_30b.cfg`), 34
+views (`tools/board25a_views.py`), each AFTER and its NOW twin, the arrival's 9 also THEN ("THEN, where you come
+from"). `tools/board25a_shots.sh <name> <pk3>` shoots and files them into `build/board25a/<name>/` (a link to the
+scratchpad: off the /data disk) and makes contact sheets; `tools/board25a_page.sh <outdir>` assembles the page
+(columns THEN, NOW, AFTER today, the base, look 1; the sky block from the base under each sky; a radio per group and
+a line to copy into `MIX_AFTER`; inline CSS and JS, nothing external) and refreshes `design/map25-after-board.html`.
+Shot: 0, b1, b2, b3, 1 (sky 1), b3h (the haze), all with the light tuning (cff990d) in; 164 files on
+the page. The mode was 20 first; 30 since the sound
+task took 20.
+
+**Reading the board** (AFTER with the base and look 1 against its NOW twin; NOW is lit, AFTER today already dark):
+- Arrival: told apart. The machine hall from inside (00) and the machine's south face (19) are roofless under the
+  sky, the machine rusted; out of the south frame (18) the frame and machine are old, and with look 1 the walls are
+  vine-grown and the floor is grass. The post (01), the vestibule's steps (02), the night room (16), the source's
+  spot (17) and the passage (29) look as AFTER does today under the base and look 1 alike: dark and Doom's. The
+  brass frame (33) is aged, but this shows only up close.
+- Spine: C to F (05-08) told apart at once (the sky down the corridor). H (03), G (04), B (09), A (28) and RED's
+  far side (22) look as today under the base. Look 1 adds the sky at the far end, pools and vine walls in G and B.
+  FW1's mouth (24) shows the old notice, which today's AFTER does not have. D5 shut THEN (32) is told apart by the
+  rusted third leaf.
+- Hall: frames 161 (20, BLUE aged) and 162 (21) told apart by their age. The hall from D1 (10) shows the sky only
+  in the breach's gap. The breach (11) and D1 (23) look as today under the base; look 1 adds grass, a tree and pools.
+- Wings: the base does nothing here (12-15, 25-27 as today). Look 1 tells them apart: grass, dead trees and pools
+  in the heaps' rooms, and holes to the sky in E2, W4 and W1.
+- Outside: A's window (30) shows the chosen sky; the court (31) opens to the sky only with look 1.
+- Every AFTER view was already darker than its NOW twin before this task. The roofed rooms under the base alone
+  still read as the same rooms, darker. The difference there is what look 1 (or a later look) brings.
+- Skies: 1 (the town, warm air) reads as day. 2 (hell, red) is the strongest, and the red sky runs down every open
+  corridor. 3 (the evening, cold air) is quiet: the walls go green-grey.
+
+**Checks**
+- `AJAR_AFTER25=0` and unset against the build at the branch's start: all 60 map wads and all 4459 art files are
+  identical, as are the 7 wads of the classic package. Only the scripts differ (`mapinfo.txt`'s DoomEdNum,
+  `zscript.zs`, `ajar.zs`, `map25.zs`, plus the new `after25look.zs`).
+- `tools/look25_after_compare.py`, before against the full build with look 1, ajar.pk3 and classic: "all as allowed"
+  in both.
+  - Every other map is the same.
+  - Things: 51 of Doom's decorations AFTER are taken away (50 in classic); 118 are added (59 trees, 54 pictures,
+    1 BLUE marker, 4 frame markers).
+  - Sectors: NOW and THEN are the same. AFTER (747) changes only in the allowed fields: 192 ceilings to the sky,
+    346 floor flats, 467 lights, 278 tagged for the sky.
+  - Lines: the same, plus one sky transfer.
+  - Sides: AFTER changes only in texture (200 doors' third age, 251 the machine dead, 1537 IWAD names).
+  - The base alone (b1) was compared before the light tuning, also "all as allowed".
+- The full build with look 1 (`AJAR_AFTER25=1 AJAR_AFTER25_SKY=1 AJAR_OUT=build/full1.pk3 ./build.sh`) ends `built`
+  in 1508 s. MAP25's Python level build takes 70.9 s. On it:
+  - mapcheck 0 problems (20252 is now in `ON_WALL`), thingcheck 0, itemcheck 0.
+  - 0 failed in every run: MODE=1 124 and levelExited; the same with `CLASSIC=build/none.pk3` 124 and levelExited;
+    MODE=10 75 and levelExited; MODE=15 42; 16 12; 17 4; 18 4; 40 16.
+  - The horde (MODE=17): 114 of 132 awake with the doors as found, 94 beyond H; 14 with D2..D8 shut, none beyond.
+  - The tour (MODE=5, `-nomonsters`, `TIMEOUT=800`): "tour over: 276 views".
+  - MAP=AFTER MODE=1 20, MAP=LEAK MODE=1 25.
+- With the base alone (`b`, sky 1): MODE=1 124 and levelExited, MODE=15 42, 0 failed.
+- Load and counts (MODE=1): MAP25 loads in 4389 ms with look 1 against 4426 ms before (the same within noise). The
+  same 10349 lines and 3031 sectors. Things spawned 1504 against 1434. MAP25's wad: 3011 sectors, 1484 things against
+  1417.
+- The board's packages were patched, not fully built: MAP25's wad, MAPINFO and scripts put into a package whose art
+  was built. This was validated against a full build, which matched except one script file.
+- No script errors or warnings in any run's log.
+
+**Not done, not verified**
+- Looks 2 and 3 not written. Not played by hand. The board's sheets were looked at; the page itself was not opened
+  in a browser here (its pictures checked present, nothing external).
+- The base and look 1 were shot with the patched packages (MAP25's wad, its MAPINFO and the scripts put into a
+  package whose art was already built; validated against a full build: the same but one script); the full build
+  with look 1 (`build/full1.pk3`) is the one the checks ran on.
+
+**The pick (2026-12-04)**
+- Vadim picked sky 1 (SKY2, Doom II's town; air FFD8B0) and the base alone ("b") in every group: arrival, spine,
+  hall, wings, outside. `MIX_AFTER` says so, so a build with `AJAR_AFTER25` unset is the pick. He chose from a page
+  with three columns: AFTER as it was, the base, and look 1. Looks 2 and 3 were built by workers but never shown.
+- The base was written against AFTER before the machine task ("MAP25: the machine is the way AFTER, in one step",
+  above), so it was reconciled after that merge:
+  - The roof: the base opened every ceiling in the machine hall but the second mouth's housing. The housing is gone;
+    now the machine hall loses its roof everywhere except over the recess of the machine's frame AFTER, 210 (under
+    the machine's top: else the sky shows through the machine). 82 ceilings open there.
+  - The machine dead: the hall AFTER as built now wears only dead parts (AJ0MC, AJ0B4, AJ0DS, AJ0DT, AJ0DU, AJ0HK,
+    AJ0X?). The clocked door's leaf in 210, its trim (AJCKTR) and its empty face are left as the machine task made
+    them: it is a working door.
+  - Every sector AFTER falls in a group, the new ones too. The neck's two halves and its red skull Doom door are in
+    the arrival ("src"); the frame's recess is in the arrival ("machine"); the post is in "machine". Sectors with
+    no NOW twin get their region by place. That gives a stretch's name to a few fire doors' leaves at the wings'
+    mouths, and the spine's default to the Doom door tracks at (-592, -5000) and (652, -108). These names matter
+    only to a look's REGIONS; the base dresses every group alike.
+  - BLUE as found AFTER wears gfx_olddoor's eighty-year leaf AJE2 (`after25look.zs` DoorSprite; AJE1..6 are
+    registered in its Sprites state, since nothing else names them).
+  - **The doors' ages AFTER, one rule.** The frame belongs to the base: its recess, trim and empty face are eighty
+    years old. What hangs in the frame belongs to the engine. An old self AFTER (a colour door left hanging NOW or
+    THEN) is drawn on the frame's line as its own face, AJDQn (forty years) or AJDEn (eighty). The empty-face
+    marker changes only AJFRAME into AJ0FRAME, so an old self shows in an aged frame. When the old self goes, the
+    face is AJ0FRAME again. A colour door hung AFTER is itself; only BLUE's look is aged.
+  - Two tests changed their expectations because of the base. MODE=20's `sdWindSilentInTheMachineHallAfter` is now
+    `sdWindInTheMachineHallAfterAsItsRoof`: open to the sky, the wind is at full there (0.6, starts 1); roofed, as
+    with `AJAR_AFTER25=0`, it is silent as before. MODE=18's `oaRedDownBothGone` takes the empty face as the
+    frame's (`AjarDecorAfter25.Blank`: AJ0FRAME with the base). AjarSkyWind needed no change: the ceilings stay
+    F_SKY1 under the sky transfer. It now finds 170 sky sectors AFTER (88 before, plus the hall's 82), and the
+    night room AFTER hears the wind faintly (0.115).
+  - The board: view 34 is new, from view 20's camera. It shows the hall's frame 161 with an old self in it: RED is
+    hung NOW in 101, so a forty-year old self (AJDQ1) shows in the aged recess AFTER, with BLUE (AJE2) leaning
+    before it. The other arrival views needed no change (18 out of the machine's frame: the working leaf, the dais,
+    the megasphere; 19 the machine's face with the leaf in 210).
+- **Tests**, on the tree with main at f540b37 merged in. The pick:
+  `AJAR_OUT=build/pick.pk3 AJAR_CLASSIC_OUT=build/classic-pick.pk3 ./build.sh`, `built` in 1438 s. The reference: the
+  same with `AJAR_AFTER25=0`, into build/before.pk3 and classic-before.pk3, `built`.
+  - `tools/look25_after_compare.py`, ajar.pk3 and classic: "all as allowed" in both. The other 59 maps (6 in
+    classic) are byte for byte the same. 59 things added AFTER: 54 pictures, BLUE's marker, 4 frames' markers.
+    AFTER's sectors changed only in the allowed fields: 82 ceilings to the sky, 168 tagged for the sky (170 in
+    classic, with Entryway's), 750 coloured (760 in classic), 168 lights. Sides changed only in texture: 280 for the dead machine,
+    200 for the doors' third age, 2 IWAD names (the sky transfer's SKY2).
+  - mapcheck, thingcheck and itemcheck of `map_opendoor` (unset): 0 problems each.
+  - Smoke runs, 0 failed each, no script errors: MAP25 MODE=1 123 and levelExited; MODE=10 72 and levelExited;
+    MODE=15 45; MODE=18 19; MODE=20 40. MAP=AFTER MODE=12 38.
+  - The board (`tools/board25a_shots.sh pick build/pick.pk3`): 35 views AFTER, 35 NOW, 9 THEN.
+- **The looks not used** stay in the branch behind the switch; none was rebuilt after the machine merge.
+  - Look 1 (`tools/look25_after_1.py`) is finished and was shown to Vadim.
+  - Look 2 (IWAD names only, `tools/look25_after_2.py`) was verified at 7425f75: compare all as allowed, mapcheck
+    and itemcheck 0, MODE=15 42, MODE=1 124 on the old map. Its last commit, f25cb8d (decor off other things'
+    spots), was only thingchecked.
+  - Look 3 (`tools/look25_after_3.py`, `gfx_look25_after_3.py`, 33 AJ1 textures) was built twice and shot once
+    (round 1). It was never compared, checked or smoke-tested. One flaw is known: a seam where a cut picture's place
+    lands on a 64 boundary.
+  - After the machine merge, each was only checked to be alive: thingcheck of `map_opendoor` with `AJAR_QUICK=1`
+    and `AJAR_AFTER25=1`, 2 and 3 (each with its own sky) generates the map, with 0 problems each.
+- Not done: not played by hand; nobody has heard the wind in the roofless hall.

@@ -531,6 +531,13 @@ DoomEdNums
 	20234 = AjarDecorDoom             // Doom II's decorations, by sprite name (KINDS in decor25.zs)
 }
 
+// MAP25's AFTER, its looks (tools/look25_after.py, src/zscript/after25look.zs): what survives of the Institute on its
+// walls (wall sprites), and markers (BLUE's eighty years, the frames' empty faces AFTER); only in a build with AFTER's look
+DoomEdNums
+{
+	20252 = AjarDecorAfter25
+}
+
 // MAP25's machine hall and the ledger at the brass frame (tools/map_opendoor_machine.py, src/zscript/ledger25.zs)
 DoomEdNums
 {
