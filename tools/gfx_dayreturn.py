@@ -15,6 +15,7 @@ white route plates of the old ones, new.
   AJ?USZ, AJ?USY     48x144   its two ends
   AJ?USF, AJ?USR    144x144   its front and its back
   AJ?Nn              64x48    over door n
+  AJ?SD              64x96    a door shut in its place (MAP23's bus at the stop THEN: gfx_bus.shut_door, new)
 
 Others:
   AJ22SKY   1024x256  the day sky THEN (a sky transfer: map_dayreturn.py)
@@ -34,7 +35,7 @@ import random
 
 import gfx
 from gfx import Img, shade, digit, text, unpng
-from gfx_bus import (cyr, mix, window, plate, H, RED, CREAM, INK, PLATE, RUBBER, GLASS)
+from gfx_bus import (cyr, mix, window, plate, shut_door, H, RED, CREAM, INK, PLATE, RUBBER, GLASS)
 
 gfx.DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
 gfx.DIGITS.setdefault(".", ("00000", "00000", "00000", "00000", "00100"))     # (the fitters' tag)
@@ -478,6 +479,11 @@ def long_causes(out):
 def make(out):
     for livery in LIVERIES:
         bus(out, *livery)
+        letter, colour = livery[0], livery[1]
+        seed = 2200 if letter == "E" else 2300
+        out[f"textures/AJ{letter}SD.png"] = shut_door(
+            (colour, STRIPE), seed + 60, None, lambda im, box, sd: clean_window(im, *box, sd),
+            lambda im, boxes: im.noise(3, seed + 61)).png()
     sky(out)
     brass_door(out)
     timetable(out)
