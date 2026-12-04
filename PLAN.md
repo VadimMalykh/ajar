@@ -43,17 +43,25 @@ own; no board was promised.
 
 ### MAP17 "Made to Order"
 
-- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). Needs a press
-  that crushes, which the engine was never asked. Plan if kept: belt lab MODE 7 (a sleeping monster and a barrel
-  on the belt through a hung door; a ceiling down to 40 over the belt), then one order whose crate is a barrel
-  and one ambush that arrives by belt. Was proposed to drop: kept (see "Decided").
-- **B: a look of its own** (wears MAP11's with its boards and crates). Plan: the usual look board, three looks of
-  a goods dispatch, one worker each; `AJAR_INSTITUTE`'s mechanism as MAP20's Municipal used it.
+- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). The engine has
+  been asked: belt lab MODE 7 is built (2026-12-04: "The belt lab: MODE 7, the press that crushes", at the end:
+  `AjarBeltPress`; crates pass, what the hatch holds is killed asleep and its corpse rides on, a barrel goes off
+  just past the hatch, a player held there dies in the first stroke). Not built in MAP17 yet. The session's design
+  (Claude on Fable, 2026-12-04, told to Vadim, not yet answered): the press in the cell works; one lever by the
+  hopper sends the stores down the line once (supplies with four sleeping monsters and a barrel among them), and
+  what hangs in 101 says where they arrive (RED: through the press, the goods clean; GREEN: a sleeping queue at the
+  kiln's tunnel with the barrel in it; nothing: a queue at the frame in the hall). It takes the place of "one order
+  whose crate is a barrel and one ambush that arrives by belt".
+- **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
+  and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
+  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Owed until Vadim has
+  picked and the pick is the game's build.
 
 ### MAP18 "Time and Motion"
 
-- **B: a look of its own** (wears MAP11's with its sign plates). Plan: a look board, with MAP17's, as one task of
-  two boards if both are wanted ("as map 17" offered, same building).
+- **B: a look of its own** (wears MAP11's with its sign plates). The board is made with MAP17's (2026-12-04, the
+  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Owed until Vadim has picked and
+  the pick is the game's build.
 
 ### MAP19 "On Paper"
 
@@ -254,14 +262,16 @@ One item at a time, each a task of its own, struck above when it is merged.
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
-   version); MAP20's raft; MAP23's cells (built 2026-12-04, its third version); the looks of 17 and 18; MAP25's
-   second half in after (last of the B items: the cut theatre rooms touch the same map; the automap's mend, which
-   did too, is built).
-4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
-   company, the left-handed bath as a room of play); MAP21's three (the lift car as a bridge, bones, the company
+   version); MAP20's raft (built 2026-12-02, with its three C items: "nothing owed" above); MAP23's cells (built
+   2026-12-04, its third version); the looks of 17 and 18 (the board made 2026-12-04, not chosen yet); MAP25's
+   second half in after (built 2026-12-03, with the theatre's rooms the day before; the automap's mend, which
+   touched the same map, is built).
+4. **C**, map by map: MAP17's line that delivers (its lab built 2026-12-04, the level's part next); MAP20's
+   three (BLUE and GREEN together, the company, the left-handed bath as a room of play: built 2026-12-02); MAP21's
+   three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
-   and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms; MAP32's roof beams;
+   and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms (built 2026-12-02); MAP32's roof beams;
    MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
@@ -36502,7 +36512,7 @@ TEAL, VIOLET and the stamps' RED, GREEN, BLUE; MAP18: TEAL, ORANGE, BLUE, RED, G
 - Sides inside the frames' and doorways' trim sectors (their recesses) keep MAP11's walls: frames and their trim
   are untouched, as decided.
 - MAP17 view 4 stands in the cell's secret; the red "A secret is revealed!" shows in both looks.
-- Looks 2 and 3 not built: the page shows "not built yet" for them.
+- (Looks 2 and 3 were built the same day by a worker each: the sub-sections below.)
 
 ### Look 3, "Sorting Office", as built (2026-12-04, a worker on Opus; `tools/gfx_look17_3.py`, commit 19fe4f6)
 
