@@ -1,12 +1,15 @@
-// MAP25's AFTER, its looks (PLAN.md, "Look: MAP25's AFTER, the board (2026-12-03; nothing chosen yet)"; tools/look25_after.py
-// places these, tools/gfx_look25_after.py draws their sprites). Only a build with AFTER's look (AJAR_AFTER25 not 0, or a
-// group of the table MIX_AFTER not 0) places any; a map without them is as it was.
+// MAP25's AFTER, its looks (PLAN.md, "Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base
+// alone in every group)"; tools/look25_after.py places these, tools/gfx_look25_after.py draws their sprites). Only a
+// build with AFTER's look (AJAR_AFTER25 not 0, or a group of the table MIX_AFTER not 0: as chosen, every group) places
+// any; a map without them is as it was.
 //   args[1] 0  a picture that survives AFTER on its wall: a wall sprite (its angle away from the wall), its top at
 //              its height over the floor; args[0] the picture's number: sprite AJ0P, AJ0Q ... by args[0] / 26, frame args[0] % 26.
 //              Not solid, not shot, no tid, counted for nothing
 //   args[1] 1  a marker: the colour door args[0] (BLUE) wears its eighty-year look (DoorSprite's table) wherever it is
 //              (AjarDoor.Show). Look only: it is the colour door it was (IsOld false: taken and hung as any)
-//   args[1] 2  a marker: the frame whose line id is args[0] shows AJ0FRAME, not AJFRAME, while empty (AjarHandler.Link)
+//   args[1] 2  a marker: the frame whose line id is args[0] shows AJ0FRAME, not AJFRAME, while empty (AjarHandler.Link).
+//              Only the empty face: any other blank (an old self AFTER, then.zs OldHangAfter's AJDQn or AJDEn, drawn
+//              on the frame's line) passes through as it is, so an old self is seen in an aged frame
 class AjarDecorAfter25 : Actor
 {
 	Default
@@ -25,10 +28,16 @@ class AjarDecorAfter25 : Actor
 	Spawn:
 		AJ0P A -1;
 		Stop;
-	Sprites:           // only so that these sprites are loaded
+	Sprites:           // only so that these sprites are loaded (AJE1..6: DoorSprite's)
 		AJ0Q A -1;
 		AJ0R A -1;
 		AJ0S A -1;
+		AJE1 A -1;
+		AJE2 A -1;
+		AJE3 A -1;
+		AJE4 A -1;
+		AJE5 A -1;
+		AJE6 A -1;
 		Stop;
 	}
 	override void PostBeginPlay()
@@ -43,9 +52,9 @@ class AjarDecorAfter25 : Actor
 	// AjarDoor.Show: the sprite colour door c wears by a marker, or -1
 	static int DoorSprite(int c)
 	{
-		// the eighty-year leaves, RED to PINK: until tools/gfx_olddoor.py draws AJE1..AJE6 (the task map25-machine-after,
-		// for a door left hanging THEN found AFTER), the forty-year ones; at that merge this line becomes AJE1..AJE6
-		static const name aged[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
+		// the eighty-year leaves, RED to PINK: tools/gfx_olddoor.py's AJE1..AJE6 (frame A, as AJQ's and AJD's; drawn
+		// by the task map25-machine-after for an old self AFTER, which the engine draws on its line instead)
+		static const name aged[] = { 'AJE1', 'AJE1', 'AJE2', 'AJE3', 'AJE4', 'AJE5', 'AJE6' };
 		let it = ThinkerIterator.Create("AjarDecorAfter25");
 		AjarDecorAfter25 d;
 		while (d = AjarDecorAfter25(it.Next()))
@@ -53,7 +62,7 @@ class AjarDecorAfter25 : Actor
 		return -1;
 	}
 
-	// AjarHandler.Link: the blank texture of an empty line `id` (a frame's AJFRAME AFTER aged)
+	// AjarHandler.Link: the blank texture of an empty line `id` (a frame's AJFRAME AFTER aged; an old self's face as given)
 	static string Blank(int id, string tex)
 	{
 		if (!(tex ~== "AJFRAME")) return tex;
@@ -71,7 +80,8 @@ class AjarDecorAfter25 : Actor
 // arrival's: the player comes into AFTER from THEN, through the clocked door in the machine's frame). A view every 70
 // tics from tic 20; each prints its pass and number (the shot script files the screenshots by those lines). BVIEWS:
 // (x NOW, y, angle, pitch, state): state & 3: 0 as the tour's, 1 D5 shut THEN (a Doom door AFTER), 2 DN shut THEN
-// (the brass frame AFTER uncovered); + 8: shot THEN too. tools/board25a_views.py names them and gives each its group
+// (the brass frame AFTER uncovered), 3 RED hung NOW in 101 (its old self AFTER in 161, forty years: then.zs
+// OldHangAfter; RED back where it leaned when the view is past); + 8: shot THEN too. tools/board25a_views.py names them and gives each its group
 // (keep the two in step).
 extend class OpenDoorTest
 {
@@ -109,9 +119,11 @@ extend class OpenDoorTest
 		-1160, -5648, 180, 0, 0,       // 30 A's window onto the yard
 		552, -4100, 90, -10, 0,        // 31 the court
 		1200, -4060, 270, 0, 1,        // 32 D5 shut THEN: a Doom door AFTER
-		420, 2144, 0, 0, 10            // 33 the brass frame AFTER, close (DN shut THEN)
+		420, 2144, 0, 0, 10,           // 33 the brass frame AFTER, close (DN shut THEN)
+		-1450, -7390, 215, 0, 3        // 34 the hall's frame 161 with an old self in it (RED hung NOW in 101), BLUE out of sight
 	};
 	int boardState;
+	Vector3 redWas; double redAngle;
 	static const string BPASS[] = { "after", "now", "then" };
 	// slot j: (pass 0 AFTER, 1 NOW, 2 THEN; view), or pass -1 past the end
 	int, int BoardSlot(int j)
@@ -144,12 +156,21 @@ extend class OpenDoorTest
 		}
 		int fp; int fv;
 		[fp, fv] = BoardSlot(j - 1);
-		if (j > 0 && fp != pass) { TourState(pass == 1 ? 2 : 0, 0); boardState = 0; }
+		if (j > 0 && fp != pass) { if (boardState == 3) BoardRedBack(mo); TourState(pass == 1 ? 2 : 0, 0); boardState = 0; }
 		if (pass == 0 && st != boardState)
 		{
+			if (boardState == 3) BoardRedBack(mo);
 			if (boardState) TourState(0, 0);
 			if (st == 1) { Door(65, 0); th.Snap(Cause(65)); Settle(); }
 			if (st == 2) { Door(88, 0); th.Snap(Cause(88)); Settle(); }
+			if (st == 3 && !red.frame)
+			{
+				if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
+				redWas = red.pos; redAngle = red.angle;
+				red.Used(mo);
+				h.UseFrame(F(101), mo);
+				Settle();
+			}
 			boardState = st;
 		}
 		Console.MidPrint(smallfont, "");
@@ -162,6 +183,12 @@ extend class OpenDoorTest
 		mo.player.camera = tourCam;
 		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST board view=%d %s %d (%d,%d) %d", j, BPASS[pass], v,
 			int(x), int(y), int(BVIEWS[v * 5 + 2]));
+	}
+	// (state 3 past) RED down from 101 and back where it leaned
+	void BoardRedBack(Actor mo)
+	{
+		if (red.frame == F(101)) h.UseFrame(F(101), mo);
+		if (h.carried == red) { h.DropDoor(red, mo); h.carried = null; red.SetOrigin(redWas, false); red.angle = redAngle; }
 	}
 	void BoardViews(Actor mo)
 	{

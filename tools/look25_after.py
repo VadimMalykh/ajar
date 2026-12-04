@@ -1,4 +1,5 @@
-"""MAP25's AFTER, its looks (PLAN.md, "Look: MAP25's AFTER, the board (2026-12-03; nothing chosen yet)"): the map's side.
+"""MAP25's AFTER, its looks (PLAN.md, "Look: MAP25's AFTER, the board (2026-12-03; chosen 2026-12-04: sky 1, the base
+alone in every group)"): the map's side.
 tools/map_opendoor.py calls before_dress(lv) just before tools/map_opendoor_after.py's dress() (AFTER in the Doom
 textures its NOW twin shows taken) and dress(lv) just after it, in both versions of the map (ajar.pk3's and the one
 tools/classic.py sews to Entryway). The art: tools/gfx_look25_after.py (the base's), tools/gfx_look25_after_<n>.py
@@ -8,8 +9,8 @@ THE SWITCH, AJAR_AFTER25 (map_opendoor reads it):
   0        AFTER as it was built (map_opendoor_after.dress alone): this file is not even imported
   b        the base alone, in every group (the walls as today's)
   1, 2, 3  the base and look n in every group (tools/look25_after_<n>.py)
-  unset    the table MIX_AFTER below, group by group, and its sky ("as today" everywhere until Vadim picks: an unset
-           build is byte for byte the AJAR_AFTER25=0 build)
+  unset    the table MIX_AFTER below, group by group, and its sky: Vadim's pick (2026-12-04), sky 1 and the base alone
+           in every group (until then "as today" everywhere, an unset build byte for byte the AJAR_AFTER25=0 build)
 AJAR_AFTER25_SKY: 1, 2 or 3 (default 1), the sky of `b`, `1`, `2`, `3` (SKIES).
 GROUPS, the board's rows: arrival (the machine hall, the post, the corridor, the passage, the night room, the
 vestibule, the throat, the stand-in source room), spine (H to A, their offices and fire doors), hall (the hall, the
@@ -24,8 +25,9 @@ THE BASE (every group not 0):
     classic package Entryway AFTER's sky sectors too (piece_hooks, run by tools/classic.py); with each sky its air,
     every sector of the group tinted (`color`: surfaces only, never sprites, so a colour door keeps its colour) AIR,
     and under the open sky the light SKY_LIGHT (roofed places keep today's light unless the look says otherwise);
-  * the machine hall's roof gone (its ceiling sectors F_SKY1, the walls to their height; the machine's top, the
-    second mouth's housing kept);
+  * the machine hall's roof gone (its ceiling sectors F_SKY1, the walls to their height; the machine's top and the
+    recess of its frame AFTER, 210, kept: the clocked door's other leaf hangs there, a working door, neither aged nor
+    repainted, its trim AJCKTR and its empty face as the machine task left them);
   * the machine dead: its textures AFTER (DEAD: the sides and flats; DEAD_LINES: the faces' lower textures) in
     eighty-year variants (gfx_look25_after draws them from Ajar's own);
   * what survives of the Institute: AFTER at every letter plate (A to H) and direction plate NOW, at every fire
@@ -37,8 +39,13 @@ THE BASE (every group not 0):
     surrounds AFTER (261, 262, 263: AJ0TR<n>, AJ0TF<n>), the frames AFTER 161, 162, 164 (their recess AJ0TRIM, AJ0TRIF;
     their empty face AJ0FRAME, by a marker: after25look.zs, AjarHandler.Link), the brass frame AFTER 177 (AJ0XA2,
     AJ0XF2, its face AJ0FRAME), the fire doors' third leaves AFTER (AJ0BOLT, their jambs AJ0TRIM, AJ0TRIF), and BLUE
-    (a marker: AjarDoor.Show wears after25look.zs DoorSprite's table for it wherever it is, the eighty-year leaf, until
-    gfx_olddoor draws AJE1..6 the forty-year AJQ; by rule an ordinary colour door).
+    (a marker: AjarDoor.Show wears after25look.zs DoorSprite's table for it wherever it is, gfx_olddoor's eighty-year
+    leaf AJE2; by rule an ordinary colour door). THE DOORS' AGES AFTER, one rule: the frame is the base's (its recess,
+    trim and empty face eighty years old); what hangs in it is the engine's. An old self AFTER (then.zs OldHangAfter: a
+    colour door left hanging NOW or THEN, forty or eighty years, shut) is drawn on the frame's line as its own face,
+    AJDQn or AJDEn, and the empty-face marker changes only AJFRAME, so the old self shows in the aged frame as the
+    machine task draws it; when it goes the face is AJ0FRAME again. A colour door hung AFTER is itself (BLUE's look
+    alone is aged); the clocked door's leaf in 210 is untouched.
 
 A LOOK (tools/look25_after_<n>.py; HOW TO WRITE ANOTHER AFTER LOOK: in tools/look25_after_1.py) is data and hooks,
 read by Look below, applied to every sector of a group set to it after the base, before the sky's tagging:
@@ -527,13 +534,14 @@ def base(A):
     import map_opendoor as M
     import map_opendoor_machine as MM
     secs = A.secs
-    # the machine hall's roof gone: its rooms' ceilings (not the machine's body, the housing's passage and recess)
+    # the machine hall's roof gone: its rooms' ceilings (not the machine's body, nor the recess of its frame AFTER, 210,
+    # in its south face: the clocked door's other leaf hangs there under the machine's top)
     hall = MM.LB((0, 0) + MM.SIZE)
-    housing = MM.LB(MM.HOUSING)
+    recess, = [MM.LB(r) for r, change in MM.MACHINE if change is None]
     n = 0
     for i in A.sectors("arrival"):
         c = A.centre[i]
-        if inside(c, hall) and not inside(c, housing) and A.can_open(i):
+        if inside(c, hall) and not inside(c, recess) and A.can_open(i):
             A.open(i)
             n += 1
     A.counts["machine_sky"] = n

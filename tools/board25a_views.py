@@ -38,6 +38,7 @@ VIEWS = [
     ("the court", "outside", True),
     ("D5 shut THEN: a Doom door AFTER", "spine", False),
     ("the brass frame AFTER, close (DN shut THEN)", "arrival", False),
+    ("the hall's frame 161 with an old self (RED hung NOW in 101: forty years)", "hall", False),
 ]
 
 if __name__ == "__main__":
