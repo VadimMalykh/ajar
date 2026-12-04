@@ -37817,3 +37817,77 @@ the found door's doorway; how MAP26's end meets this level's start (with what is
 
 **The order**: the hinge lab (the next section, to be written with its task); the rooms read and the version as
 decided, with its model; the look board for the eve; the build, as one version with nothing of it left out.
+
+## The hinge lab: what it has to show (2026-12-05, Claude on Fable; to be built)
+
+Map HINGE ("Ajar: the hinge lab"), `MAP=HINGE ./run.sh`, built into `build/ajar-classic.pk3` by `tools/classic.py`
+as EIGHT and PIECE are. An engine and rules lab for MAP27 ("MAP27 "Vacant Possession"", the concept, above): Doom's
+look as it comes, few monsters, each put there for one check. The place: Monster Condo (the IWAD's MAP27, its
+checksum in `classic.CHECKSUMS`) whole and twice, AFTER at its own place and the EVE at an offset, with a small room
+of Ajar's at each time (the start is the eve's, where the ten-year door leans). id's monsters and items are taken
+out but for what a check asks. Nothing of id's goes into git or `ajar.pk3`.
+
+Words used here: a *hinge door* is one of id's doors that the level makes a carried door; its *own doorway* is the
+doorway id put it in; its *own room* is the room behind that doorway (one of the two the door sector parts: said for
+each door); a *hinge doorway* is a doorway that takes hinge doors.
+
+1. **Two times of a joined piece.** The same piece sewn twice with ids of its own per copy; the engine tells the
+   eve (the earlier time) from AFTER by the spot, ten years apart; a frame on the eve and the frame at the same spot
+   AFTER are twins. The ten-year door hung in one hangs its other leaf in the twin: walked, seen and shot both ways,
+   a monster follows; it refuses a frame with no twin; taken from either, both leaves come down. One time on the
+   automap. Music by time and place with the usual waits (the eve a still piece of Ajar's as a stand-in, AFTER the
+   house's own D_ROMER2). Said: how the two times are named in the code, and every line the player reads that names
+   a span ("ten years"). Every other map of two or three times builds as before.
+2. **A Doom door as a carried door, on the eve.** At least four hinge doors among the house's 128 wide ones (door
+   sectors 114, 87, 24, 11, 18 plain; 27 and 140 the yellow skull's; 82 the red skull's, with the exit behind it):
+   two plain ones and a skull door at the least. On the eve each hangs in its own doorway from the first tic and
+   stands open: the doorway is walked both ways as the plain doorway it is. USE takes it (the game's own Unhang): its
+   doorway is then an empty frame, a wall from both rooms (shown from each side). Hung in another hinge doorway (the
+   game's own Hang) it opens onto its own room: walked both ways, seen and shot both ways, from the doorway and from
+   the room. A carried one swapped for a hung one. What a doorway of another width does with it (refused, with
+   words). What Ajar's own colour door does in a hinge doorway, and a hinge door in a frame of Ajar's (the session's
+   wish: any door of the width goes; say if the engine minds). "The depth behind the face" (the eight doors lab, 1)
+   for every face used.
+3. **Its old self AFTER** ("A door left hanging": then.zs's old doors, on this pair of times). For a hinge door
+   that hangs on the eve: (a) in its own doorway, AFTER has id's door there and nothing of Ajar's on it: shut,
+   opened by USE as Doom's, shutting itself, opened by monsters, with id's lock if it has one; (b) in another
+   doorway, AFTER has its old self there, and that doorway leads to the door's own room AFTER, both ways. Tried
+   first in Doom's manner (shut; USE opens it, it shuts itself after Doom's wait, a monster opens it); if the engine
+   will not have that on a portal's line (the eight doors lab, 2), then standing open as a hung gate does, and the
+   lab says so; (c) a doorway left with no door on the eve is shut for good AFTER from both rooms, with a look of
+   its own (not the new brass of AJFRAME: a first take). Nothing AFTER is taken down or swapped ("Rusted to its
+   frame.", or words that fit Doom's doors: proposed by the builder). Re-hung on the eve while the player stands
+   AFTER or on the eve, AFTER follows at once.
+4. **A skull door moved.** The yellow or the red skull's door hung on the eve in another doorway: the eve asks for
+   no skull anywhere. AFTER it is locked where it now hangs: USE without the skull refuses in Doom's words, from the
+   doorway's side and from its own room's side; with the skull it opens and leads on, and afterwards behaves as that
+   key door does in Doom. In its own doorway AFTER it is id's locked door as it stands.
+5. **Company.** A monster AFTER follows the player through a moved old door, and through the ten-year door to the
+   eve. Shut on the eve (the ten-year door taken down) it shows AFTER as old remains where it stood; killed on the
+   eve, its old corpse lies AFTER; a big one's bones are a step (kennel.zs): the laws of every level with two
+   times, on this pair. A monster AFTER and id's doors in their own doorways: as Doom.
+6. **The found door.** One more hinge door hangs AFTER from the first tic, new and standing open, in a doorway
+   whose twin on the eve is empty; it hangs and leans nowhere on the eve. While it hangs there as found, what the
+   eve's twin says to a door brought to it ("A door hangs in this frame at a later time." as the rule stands). USE
+   AFTER takes it (the one door AFTER that comes off), with FOUND's line; it is carried through the ten-year door
+   and hung on the eve in the twin, with FOUND's second line said for ten years; its old self then hangs AFTER in
+   that doorway, rusted. Its own room is reached on the eve only through it; a lever there (a long cause) opens a
+   gate AFTER beyond the room. Said: what of found.zs served as it is (it was written for a room of goes) and what
+   is new.
+7. **The look, with nothing of id's in the package.** A hinge door in the hand, leaning, and hung open on the eve
+   wears id's own door texture (BIGDOOR7, BIGDOOR1, MARBFAC2 and so on), taken from the player's IWAD when the game
+   loads (a TEXTURES sprite made of the IWAD's patches or textures, or the leaf drawn on its line), with a brass
+   numeral of Ajar's on it and the same numeral over its own room's mouth. If neither way works the lab says so
+   plainly and a leaf of Ajar's own drawing stands in. A first take of the eve's look by code on this piece: the
+   light up, Hell's dressing and the corpses out, lamps for candles. Views of all of it; `git grep` and the pk3's
+   listing show nothing of id's.
+8. **Numbers for the design** (`tools/classic.py numbers` for MAP27, and a report in this file): every door of the
+   house with its two faces (line, width, texture, special, lock), the two rooms it parts, the opening's height and
+   the depth behind each face; the skulls' places by skill; every switch, lift, teleporter and walk-over line with
+   its tag and what it moves; the secrets; monsters by class and skill; the rooms as a graph (what joins what: a
+   doorway, a door, a lift, a drop one way, a teleporter); walls with void behind that take a frame 64 or 128 wide,
+   by room; the level's line count and load time with the house twice.
+
+Tests as the other labs': `MAP=HINGE MODE=n tools/smoke.sh`, checks counted, views looked at; the regressions EIGHT
+MODE 1 and 3, CLASSIC MODE 1, BEFORE MODE 5, FOUND MODE 3, MAP24 MODE 1, MAP25 MODE 1, MAP26 MODE 1. **Not played
+by hand** until Vadim does.
