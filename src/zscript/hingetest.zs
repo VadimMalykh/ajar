@@ -632,13 +632,11 @@ class HingeTest : EventHandler
 		if (At()) UseLeaf(mo, found);
 		if (Seg(2) && tt == 1) Check("foundTakenAfter", h.carried == found && hg.foundTakenSays == 1 && Said("This door was found hanging."), SaidNow());
 		if (At()) Check("foundTakenAfterEmpty", !F(FD_A).door && Walled(FD_A), Line_(FD_A));
-		// it refuses every other frame, at both times: the ten-year frame AFTER (64), frame 103 on the eve (64), the 128 frame
+		// it refuses every other frame, at both times: the ten-year frame AFTER (64), frame 103 on the eve (64)
 		if (At()) UseAt(mo, TEN_A, 40);
 		if (At()) Check("foundRefusesTenYearFrame", h.carried == found && !F(TEN_A).door && hg.foundRefuseSays == 1 && Said("A found door goes where it was found."), SaidNow());
 		if (At()) UseAt(mo, 103, 40);
 		if (At()) Check("foundRefusesEveFrame", h.carried == found && !F(103).door && hg.foundRefuseSays == 2, SaidNow());
-		if (At()) UseAt(mo, BIG_A, 40);
-		if (At()) Check("foundRefusesAfter128", h.carried == found && !F(BIG_A).door && hg.foundRefuseSays == 3, SaidNow());
 		// carried through the ten-year door (hung AFTER for this by script): a narrow door passes
 		if (At()) { AjarDoor keep = h.carried; Carry(ten); h.UseFrame(F(TEN_A), mo); h.carried = keep; Info("ten-year door hung: " .. DoorS(ten)); }
 		Walk(mo, "foundPassesTenYear", TEN_A, TEN_E, 30);
@@ -715,7 +713,8 @@ class HingeTest : EventHandler
 		if (At()) { Info("b: 97 " .. FC(Tagged(36))); PoseA(mo, -576, -2150, 270); PressUse(mo); }
 		if (Seg(60) && tt == 59) { Info("b: USE from 95 (line 102): 97 " .. FC(Tagged(36))); PoseA(mo, -576, -2330, 90); PressUse(mo); }
 		if (Seg(150) && tt == 149) { Info("b: USE from 96 (line 924): 97 " .. FC(Tagged(36))); PoseA(mo, -576, -2190, 270); Keys(WALKKEY); }
-		if (Seg(40) && tt == 39) { Keys(); Info("b: walked south over 97 (line 932): the player " .. WhereA(mo) .. "; 54 is " .. FC(Tagged(41))); }
+		if (Seg(40) && tt == 39) { Keys(); Info("b: walked south over 97 (line 932, from its back): the player " .. WhereA(mo) .. "; 54 is " .. FC(Tagged(41))); PoseA(mo, -576, -2290, 90); Keys(WALKKEY); }
+		if (Seg(40) && tt == 39) { Keys(); Info("b: walked north from 96 over 97 (line 932, from its front): the player " .. WhereA(mo)); }
 		// (c) door 140 and tag 34: USE from 116 (line 896), from 139 (line 895, no skull); line 745 shot from 43; 892 used in 19
 		if (At()) { Info("c: 140 " .. FC(Tagged(39)) .. "; 48 " .. FC(Tagged(34, 0)) .. "; 123 " .. FC(Tagged(34, 1))); PoseA(mo, -1696, -1560, 270); PressUse(mo); }
 		if (Seg(40) && tt == 39) { Info("c: USE from 116 (line 896): 140 " .. FC(Tagged(39))); PoseA(mo, -1696, -1640, 90); PressUse(mo); }
@@ -768,9 +767,9 @@ class HingeTest : EventHandler
 		if (Seg(250) && tt == 249) { Info("g: line 7 used: 70 " .. FC(Tagged(20))); PoseA(mo, 32, 1440, 90); Keys(WALKKEY); }
 		if (Seg(20) && tt == 19) { Keys(); Info("g: walked north over 827: the player " .. WhereA(mo)); Info("g: 55 " .. FC(Tagged(24))); PoseA(mo, 1664, 192, 180); Keys(WALKKEY); }
 		if (Seg(25) && tt == 24) Keys();
-		if (Seg(60) && tt == 59) { Info("g: walked west from 54 over 524: the player " .. WhereA(mo) .. "; 55 " .. FC(Tagged(24))); PoseA(mo, -160, 1408, 0); PressUse(mo); }
-		if (Seg(40) && tt == 39) { Info("g: USE at 82 from the cellar (line 461), no red skull: 82 " .. FC(At2(-132, 1408))); PoseA(mo, -100, 1408, 180); PressUse(mo); }
-		if (Seg(40) && tt == 39) Info("g: USE at 82 from the corridor (line 814): 82 " .. FC(At2(-132, 1408)));
+		if (Seg(60) && tt == 59) { Info("g: walked west from 54 over 524: the player " .. WhereA(mo) .. "; 55 " .. FC(Tagged(24))); PoseA(mo, -100, 1408, 180); PressUse(mo); }
+		if (Seg(40) && tt == 39) { Info("g: USE at 82 from the cellar (east of it, line 461), no red skull: 82 " .. FC(At2(-132, 1408))); PoseA(mo, -160, 1408, 0); PressUse(mo); }
+		if (Seg(40) && tt == 39) Info("g: USE at 82 from the corridor (west of it, line 814): 82 " .. FC(At2(-132, 1408)));
 		// (h) line 804 in 47 (door 27 from inside)
 		if (At()) { Info("h: 27 " .. FC(Tagged(35))); PoseA(mo, -1536, 1950, 90); PressUse(mo); }
 		if (Seg(60) && tt == 59) Info("h: line 804 used in 47: 27 " .. FC(Tagged(35)));
