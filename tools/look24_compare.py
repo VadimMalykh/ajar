@@ -5,7 +5,7 @@
 1. Every map but MAP24 is the same, byte for byte, in the two builds.
 2. MAP24 with the look against the plain one, textures, offsets, scales and line splits set aside:
    - the things the same (every field, in order), but for the decor appended after them: each of those one of
-     hanging.zs's three (20210, 20211, 20212), with no tid, no special, args (look 1..3, time 0..2);
+     hanging.zs's three (20210, 20211, 20212), with no tid, no special, args (look 1..4, time 0..2, history 0..2);
    - the sectors the same (count and every field but their flats, panning, scales and colours: heights, light,
      tags, specials, user fields);
    - the lines the same once the pieces the look cut out of a line are joined again (each plain line covered
@@ -13,7 +13,9 @@
      sides' sectors);
    - the multiset of line specials the same.
 3. Where the look is 4 (a picture AJ44P.. in the map): THEN and NOW are the plain level's, every flat and every
-   side's textures and offsets, but the parts that are pictures (look4_rule).
+   side's textures and offsets, but the parts that are pictures (look4_rule). A side's two histories' textures
+   (user_h1<part>, user_h2<part>: MAP24's histories, 2026-12-04) count as textures: the plain level's, or pictures
+   and their first history's twins (AJ4<n>Q..).
 With a third build (main's package): the first build's MAP24 TEXTMAP and every other map are main's, byte for
 byte, and the other files of the package that differ are listed (AJAR_LOOK24 unset or 0 changes no map).
 """
@@ -35,7 +37,8 @@ def compare(plain, look):
     n = len(P["thing"])
     extra = L["thing"][n:]
     bad_extra = [t for t in extra if t.get("type") not in DECOR or "id" in t or "special" in t
-                 or t.get("arg0") not in ("1", "2", "3", "4") or t.get("arg1", "0") not in ("0", "1", "2")]
+                 or t.get("arg0") not in ("1", "2", "3", "4") or t.get("arg1", "0") not in ("0", "1", "2")
+                 or t.get("arg2", "0") not in ("0", "1", "2")]           # (arg2: the history, 2026-12-04)
     if P["thing"] != L["thing"][:n] or bad_extra:
         ok = False
         res.append(f"THINGS DIFFER ({n} plain, {len(L['thing'])} look; {len(bad_extra)} added that are not decor)")
@@ -104,6 +107,7 @@ def compare(plain, look):
 
 OFF = 8192
 PICTURE = re.compile(r"^AJ4\dP")
+HISTORY = re.compile(r"^AJ4\d[PQ]")           # a history's texture in a look: a picture or its first history's twin
 DOOM_WIDTHS = {"MIDBARS3": 64}               # Doom 2's textures on cut lines (not in the package): their widths
 PARTS = (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom"))
 
@@ -204,9 +208,12 @@ def look4_rule(P, L, wd, times=("T", "N")):
                     continue
                 parts_same += 1
             pic_sides += got_pic
-            rest = lambda s: {x: v for x, v in s.items() if not x.startswith(("texture", "offset"))}
+            rest = lambda s: {x: v for x, v in s.items() if not x.startswith(("texture", "offset", "user_h"))}
             if rest(sl) != rest(sp):
                 bad.append(f"{a}-{b} {k}: {rest(sp)} became {rest(sl)}")
+            for x in sorted(set(sl) | set(sp)):
+                if x.startswith("user_h") and sl.get(x) != sp.get(x) and not HISTORY.match(sl.get(x, "").strip('"')):
+                    bad.append(f"{a}-{b} {k} {x}: {sp.get(x)} became {sl.get(x)}")
     if bad:
         ok = False
         res.append(f"LOOK 4: {len(bad)} sides or parts of THEN and NOW not the plain level's, e.g. {bad[:3]}")

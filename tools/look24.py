@@ -106,6 +106,7 @@ class Look:
         self.flats = {}               # name -> (look, slot, time)
         self.sprites = set()          # (kind, look, time)
         self.faces = []
+        self.twins = {}               # a texture of the second history -> its twin of the first (2026-12-04)
         self.problems = []
         self.collect = False
 
@@ -166,6 +167,30 @@ class Look:
         name = f"AJ4{tx['look']}P{fixed}{tx['time']}"
         assert name not in self.tex, name
         self.tex[name] = dict(tx, params=dict(tx["params"], **params), same=of)
+        return name
+
+
+    def twin(self, of, **params):
+        """The first history's twin of the picture `of` (PLAN.md, "MAP24: the first door is found NOW and left
+        BEFORE", 2026-12-04): its name with Q for P (AJ4<look>Q<nn><time>), the same wall under it, other parameters
+        (bare=True: the wall alone). Nothing hangs it: the hook writes both names on the sides `of` is on
+        (user_h1<part>, user_h2<part>) and map24.zs swaps them. None for None (look 0)."""
+        if of is None:
+            return None
+        name = of[:4] + "Q" + of[5:]
+        assert of[4] == "P" and name not in self.tex, (of, name)
+        self.tex[name] = dict(self.tex[of], params=dict(self.tex[of]["params"], **params), same=of)
+        self.twins[of] = name
+        return name
+
+    def wall_twin(self, of, group, slot, time, **params):
+        """A wall of the second history (`of`, a wall texture) and its first history's twin: the slot `slot`
+        with `params`, laid as `of` is (its heights copied once found)."""
+        if of is None:
+            return None
+        name = self.wall(group, slot, time, **params)
+        self.twins[of] = name
+        self.tex[name]["wall_of"] = of
         return name
 
 
@@ -274,7 +299,7 @@ def apply(S, n):
                 dress_sec(i, "lobby", "LW", side="LW", ftex="LF", ctex="LC")
             elif within(b, B["LOBBY"]):
                 dress_sec(i, "lobby", "LW", side="LW", ftex="LF", ctex="LC")
-            elif within(b, B["TEST"]):
+            elif within(b, B["TEST"]) or (t == G.NOW and b == S.PLUG):   # (the plug before the brass door: the room's)
                 dress_sec(i, "lobby", "TW", side="TW", ftex="LF", ctex="LC")
             elif t == G.THEN and within(b, B["NIGHT"]):                    # the sealed store THEN: shelves
                 shelf = s["floor"] > 0
@@ -330,6 +355,10 @@ def apply(S, n):
     L.collect = True
     m.parts()
     L.collect = False
+    for tx in L.tex.values():               # a wall's twin (Look.wall_twin): laid as the wall it stands for
+        if tx.get("wall_of"):
+            o = L.tex[tx["wall_of"]]
+            tx.update(lo=min(tx["lo"], o["lo"]), hi=max(tx["hi"], o["hi"]))
     for tx in L.tex.values():               # a picture's variant (Look.variant): its heights and wall are the picture's
         if tx.get("same"):
             o = L.tex[tx["same"]]
@@ -404,8 +433,8 @@ def hang(S, L, D):
 
     # 0. the notice over the first frame (121 THEN; 101 NOW, aged), first, so that THEN's is P00 (map24.zs knows)
     for t in (T, N):
-        pic((S.FIRST[0], 912), (S.FIRST[1], 912), (0, 1), t, "notice", L.wall("lobby", "TW", t), parts=("top",),
-            note="the notice, frame A", lines=G.NOTICE, letter="A", z=96)
+        L.twin(pic((S.FIRST[0], 912), (S.FIRST[1], 912), (0, 1), t, "notice", L.wall("lobby", "TW", t),
+                   parts=("top",), note="the notice, frame A", lines=G.NOTICE, letter="A", z=96), bare=True)
     # 1. the frames' letters over their mouths (BEFORE on the pier's face over the mouth)
     FR = [("A", (S.FIRST[0], 912), (S.FIRST[1], 912), (0, 1), {Bf: ("site", "SP", dict(n=141))}, 0),
           ("B", (0, 288), (0, 224), (-1, 0), {T: ("lobby", "LW", {}), N: ("lobby", "LW", {})}, 0),
@@ -421,19 +450,23 @@ def hang(S, L, D):
             more = {}
             if letter == "A" and t == Bf:          # 9.: the fitters' tag under pier A's letter, the letter 48 higher
                 z, more = z + 48, dict(tag=G.TAG)
-            pic(a, b, out, t, "letter", L.wall(g, slot, t, **pr), parts=("top",), note=f"letter {letter}",
-                letter=letter, z=z, **more)
+            name = pic(a, b, out, t, "letter", L.wall(g, slot, t, **pr), parts=("top",), note=f"letter {letter}",
+                       letter=letter, z=z, **more)
+            if t != Bf:                            # THEN and NOW the letters are the second history's: bare wall
+                L.twin(name, bare=True)
+            elif more:                             # BEFORE pier A's tag is the second's: the letter alone, as high
+                L.twin(name, tag=None)
     # 2. the records beside frame A (the test room) and frame C (bay C)
-    for t in (T, N):
-        pic((168, 912), (248, 912), (0, 1), t, "record", L.wall("lobby", "TW", t), note="record A",
-            lines=G.RECORD["A"], letter="A")
-        pic((712, 576), (792, 576), (0, 1), t, "record", L.wall("hall", "BW", t, F=0), note="record C",
-            lines=G.RECORD["C"], letter="C")
+    for t in (T, N):                        # (the first history: no record A; record C the clock department's run)
+        L.twin(pic((168, 912), (248, 912), (0, 1), t, "record", L.wall("lobby", "TW", t), note="record A",
+                   lines=G.RECORD["A"], letter="A"), bare=True)
+        L.twin(pic((712, 576), (792, 576), (0, 1), t, "record", L.wall("hall", "BW", t, F=0), note="record C",
+                   lines=G.RECORD["C"], letter="C"), lines=G.RECORD_FIRST["C"])
     # 3. the plan: the lobby THEN and NOW; BEFORE a site board on each face of the old building
     P = plan(S)
-    for t in (T, N):
-        pic((64, 512), (192, 512), (0, 1), t, "plan", L.wall("lobby", "LW", t), note="plan (lobby)", plan=P,
-            title=G.PLAN_TITLE[t])
+    for t in (T, N):                        # (the first history: the same plan without the frames' letters)
+        L.twin(pic((64, 512), (192, 512), (0, 1), t, "plan", L.wall("lobby", "LW", t), note="plan (lobby)", plan=P,
+                   title=G.PLAN_TITLE[t]), plan=dict(P, frames=[]))
     pic((S.OLD[0], 512), (S.OLD[0], 640), (1, 0), Bf, "plan", L.wall("site", "SO", Bf), note="plan (yard A)",
         plan=P, title=G.PLAN_TITLE[Bf])
     pic((S.OLD[2], 640), (S.OLD[2], 512), (-1, 0), Bf, "plan", L.wall("site", "SO", Bf), note="plan (yard B)",
@@ -463,8 +496,9 @@ def hang(S, L, D):
             pic((x1, 0), (x2, 0), (0, -1), t, "chart", hw(x1, x2, t, -1), note=f"chart {k + 1}", n=k + 1)
     # 8. the second version: the rig's second notice THEN, bay C's north wall east of frame 122 (last, so that the
     # pictures before it keep their names)
-    pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
-        lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90)
+    L.twin(pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
+               lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90),
+           lines=[w for w, _ in S.G.LINES2_FIRST], clock=True)        # (the first history: the clock department's)
     # 9. THE FIRST DOOR (PLAN.md, "The first door's loop made readable"; tools/gfx_firstdoor.py), last, so that the
     # pictures before it keep their names. The painting on the lobby's west wall north of frame B, THEN fresh and NOW
     # aged, under names of its own (AJ4<look>PF<v><time>; v G the green door, B the blue one, W the bare wall: the
@@ -475,15 +509,16 @@ def hang(S, L, D):
                 note="the painting THE FIRST DOOR", fixed="FG", colour=3)
         L.variant(g, "FB", colour=2)
         L.variant(g, "FW", bare=True)
-        pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t), note="the plate THE FIRST DOOR",
-            lines=G.SPECIMEN)
+        L.twin(pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t),
+                   note="the plate THE FIRST DOOR", lines=G.SPECIMEN), bare=True)
 
 
 # =============================================================================================================
 # THE DECOR THINGS (group things): not solid, args (look, time: 0 NOW, 1 THEN, 2 BEFORE); appended last
 # =============================================================================================================
-SPOTS = [  # kind, x, y (NOW's), times
-    ("watcher", 232, 880, "BTN"), ("watcher", 400, 880, "BTN"), ("watcher", 752, 548, "BTN"),
+SPOTS = [  # kind, x, y (NOW's), times[, history: 1 the second only, 2 the first only (args[2]); 0 or none both]
+    ("watcher", 232, 880, "BTN", 1), ("watcher", 400, 880, "BTN", 1),    # (frame A's: the second history's)
+    ("watcher", 752, 548, "BTN"),
     # BEFORE: materials by the piers, the old building and the dig's railings
     ("heap", 200, 960, "B"), ("heap", 910, 640, "B"), ("heap", 980, 160, "B"), ("heap", 980, 1000, "B"),
     ("heap", 1640, 1000, "B"), ("heap", 1640, 200, "B"), ("heap", 1880, 900, "B"), ("heap", 1700, -620, "B"),
@@ -498,13 +533,13 @@ def decor(S, L):
     m = S.m
     OFF = S.OFF[1]
     DY = {G.NOW: 0, G.THEN: OFF, G.BEFORE: 2 * OFF}
-    for kind, x, y, times in SPOTS:
+    for kind, x, y, times, *hist in SPOTS:
         for t in times:
             lk = L.at("things", t)
             if lk == 0 or (kind, t) in G.NO_THING.get(lk, ()):            # (look 4 NOW: MAP21's sprites leave nothing)
                 continue
             L.sprites.add((kind, lk, t))
-            m.thing(x, y + DY[t], DECOR_T[kind], angle=0, args=(lk, TCODE[t]))
+            m.thing(x, y + DY[t], DECOR_T[kind], angle=0, args=(lk, TCODE[t]) + tuple(hist))
             NOTES.append(f"thing {kind} {dict(B='BEFORE', T='THEN', N='NOW')[t]} at {(x, y)} (NOW's)")
 
 
@@ -597,7 +632,10 @@ def make_hook(S, L, D):
         g, t, kind = it["group"], it["time"], it["kind"]
         if kind == "yard":
             slot, pr = what_stands(p, q, t)
-            return L.wall("site", slot, t, **pr)
+            name = L.wall("site", slot, t, **pr)
+            if slot == "SH" and name and name not in L.twins:     # the brass pier: the second history's; the
+                L.wall_twin(name, "site", "SP", t, n=None)        # first's a plain pier (2026-12-04)
+            return name
         if kind == "rock":
             return L.wall("site", "SD", t, above=what_stands(p, q, t)[0])
         if kind == "hall":
@@ -655,6 +693,9 @@ def make_hook(S, L, D):
                         sd["offsetx_" + part] = round(u, 3)
                     else:
                         sd.pop("offsetx_" + part, None)
+                hp = "bot" if part == "bottom" else part     # the two histories' textures on the side (map24.zs)
+                if name in L.twins:
+                    sd["user_h2" + hp], sd["user_h1" + hp] = name, L.twins[name]
                 tx = L.tex.get(name) if name else None
                 if part == "mid":
                     if Bk is not None:
