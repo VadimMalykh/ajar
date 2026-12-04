@@ -63,8 +63,10 @@ Places (NOW's coordinates; x east, y north):
            history); NOW the brass door in its north wall behind a plug (432..496,
            912..928) that is the wall while the cause 11 is 0 and open while it is
            1 (it waits for anything standing in it), the door without a lock, and
-           behind it the vestibule (400, 944, 592, 976), BLUE leaning there, the
-           hatch (440..488, 976..992) in its north side. BEFORE the plot of room
+           behind it the vestibule, an L (the column 432..496 × 944..976 and,
+           east of it, 496..576 × 928..976 and 512..576 × 912..928), BLUE
+           leaning against its east wall, the hatch (440..488, 976..992) in its
+           north side. BEFORE the plot of room
            A, railed off, its gate at the mouth's place (keys 1 and 2, both ways)
   night room (368, 992, 688, 1248) NOW: way_home, one clean room (2026-12-05);
            BLUE's far side 202 in its west wall, a grate before it (an outfall);
@@ -158,6 +160,7 @@ ALCOVE, BELT_RUN, HEAP, LINE = 14, 15, 16, 17
 HEAP_TAG, LINE_TAG = 2403, 2404             # the heap's sectors NOW (in the cistern and in the sump); the partitions
 BELT_T = ajarmap.BELT_TAG + 24              # the belt THEN (and 123's recess and the grate before it)
 BRASS_LINE = 2490                           # the brass door's mouth behind the plug (the tests)
+BRASS_LEAF = 2418                           # its leaf (only so that mapcheck knows it for a door)
 GATE_LINE = 2491                            # BEFORE: the plot's gate (its line: map24.zs, the tests)
 A_FRAME = 141
 HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
@@ -288,16 +291,27 @@ t.now.room(PLUG, floor=0, ceil=112, wall=LA, ftex=FA, ctex=KA, id=PLUG_TAG, ligh
            raw=heights(ceils=(0, 112), hold=True))                  # (drawn open: then.zs sets it at the first tic)
 t.now.line((PLUG[0], 912), (PLUG[2], 912), upper=LA, dontpegtop=True)
 ajarmap.roomdoor(m, (BRASS[0], 928), (BRASS[1], 928), (0, 1), 0, line_id=BRASS_LINE)
+# (2026-12-05) its leaf with an id of its own (nothing uses it: its lines open their back sector), so that
+# tools/mapcheck.py takes it as a door, open, as for the player who comes through it: the column before it is 32 deep
+# with it shut (between the leaf and the hatch), 48 with it open
+assert set(m.polys[-1]) == {(BRASS[0], 928), (BRASS[1], 928), (BRASS[1], 944), (BRASS[0], 944)}, m.polys[-1]
+m.sectors[-1]["id"] = BRASS_LEAF
 # The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"; since 2026-12-05 "MAP24: found
 # in any pier, the string moved by hand, a clean night room"): behind the brass door a small vestibule, BLUE leaning
 # in it facing the way in; in its north side a hatch (ajarmap.squeeze: a hole through a wall, too small for a door)
 # into the night room's south wall. The night room NOW is way_home, one clean room (no grille): BLUE's far side 202
 # in its west end (a grate before it: an outfall), the brass frame 106, inlaid BLUE (BLUE's alone), in its east end.
 # BLUE cannot be carried through the hatch, so it cannot be carried to 106. No ready-made way out
-VEST = (400, 944, 592, 976)                                             # NOW: the vestibule (the brass door's mouth
-                                                                        # 432..496 in its south side)
+# The vestibule is an L (2026-12-05, the session's choice after mapcheck): between the brass door's leaf (928..944)
+# and the hatch (976..992) there are only 32 of depth, a slot a player gets along only dead in its middle. So the
+# column before the door (432..496, 944..976) goes straight on to the hatch, and east of it the room runs south
+# beside the leaf, past its east side (two-sided, its trim the upper) and, east of room A's wall (x 512), down to the
+# wall's line y 912: 64 deep there, so that BLUE leaning against its east wall, facing west, fits its 64 of width.
+VEST = (432, 944, 576, 976)                                             # NOW: the vestibule's box (the L's corners:)
+VEST_POLY = [(432, 944), (BRASS[1], 944), (BRASS[1], 928), (512, 928), (512, 912), (576, 912), (576, 976), (432, 976)]
 HATCH = (440, 488)                                                      # the hatch in its north side, 976..992
-m.sector(rect(*VEST), floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+m.sector(VEST_POLY, floor=0, ceil=112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+m.line((BRASS[1], 928), (BRASS[1], 944), mid=None, upper="AJTRIM")       # the leaf's east side, seen from the L
 ajarmap.squeeze(m, (HATCH[0], VEST[3]), (HATCH[1], VEST[3]), (0, 1), 0)
 NIGHT = (368, 992)                                                      # the night room's south-west corner
 NIGHT_BOX = (NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 256)
@@ -305,12 +319,13 @@ FAR_N = ((NIGHT[0], NIGHT[1] + 96), (NIGHT[0], NIGHT[1] + 160))         # BLUE's
 HOME_AB = ((NIGHT[0] + 320, NIGHT[1] + 96), (NIGHT[0] + 320, NIGHT[1] + 160))     # the brass frame, its twins (out east)
 GRATE_N = (NIGHT[0], NIGHT[1] + 96, NIGHT[0] + 32, NIGHT[1] + 160)
 assert VEST[3] + 16 == NIGHT[1]                                         # (the hatch 16 thick, into the room's south wall)
-BLUE_AT = (552, 960)                                                    # BLUE leans in the vestibule, facing the way in
+BLUE_AT = (556, 944)        # BLUE leans against the vestibule's east wall (576), facing west, the way in: seen face on
+                            # from the brass door's threshold, and taken by USE from the column (its box 536..576)
 BRASS_BLUE = (f"AJXA{BLUE}", f"AJXF{BLUE}")                             # brass inlaid BLUE: BLUE's alone
 ajarmap.way_home(m, *NIGHT, BLUE, only=True, frame=HOME_N, grate=(OUT_N, GRATE))
 t.used(ajarmap.far_id(BLUE), "far side 2 (the night room's west half)")
 t.used(HOME_N, "the brass frame")
-ajarmap.door(m, BLUE, *BLUE_AT, angle=270)
+ajarmap.door(m, BLUE, *BLUE_AT, angle=180)
 W.basin(m, OUT_N, (GRATE_N[2] - GRATE_N[0]) * (GRATE_N[3] - GRATE_N[1]), 0, floor=0, kind=W.OUTFALL,
         at=((GRATE_N[0] + GRATE_N[2]) / 2, (GRATE_N[1] + GRATE_N[3]) / 2))
 # THEN on the same spot the programme's store, sealed: shelves along its long walls; BLUE's far side 222 in its west

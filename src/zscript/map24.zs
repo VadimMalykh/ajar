@@ -692,7 +692,8 @@ class LeftHangingTest : EventHandler
 	bool BlueLeans() { return !blue.frame && !blue.carried && !blue.bInvisible && (blue.pos.xy - blue.SpawnPoint.xy).Length() < 1; }
 	// behind the brass door (2026-12-05): the vestibule (BLUE leans there) and, through the hatch in its north side,
 	// the night room, one room (until then a grille parted it into a west half and an east one)
-	bool InVest(Actor a) { return InBox(a, 0, 400, 944, 592, 976); }
+	// (the vestibule an L: the column 432..496 before the door, east of it 496..576 down to y 928 (912 east of 512))
+	bool InVest(Actor a) { return InBox(a, 0, 432, 912, 576, 976) && !InBox(a, 0, 432, 912, 496, 944); }
 	bool InNight(Actor a) { return InBox(a, 0, 368, 992, 688, 1248); }
 	int OldCount()
 	{
@@ -1049,8 +1050,9 @@ class LeftHangingTest : EventHandler
 		// (the vestibule is 32 deep: a walk's glide carries him on through the open brass door; out of the night room
 		// southward is through the hatch)
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("backThroughTheHatchEmptyHanded", !InNight(mo) && mo.pos.y > 860 && !h.carried, Where(mo)); }
-		// 12: BLUE picked up in the vestibule; the hatch does not let it through
-		if (At()) { Pose(mo, 500, 960, 0); blue.Used(mo); }
+		// 12: BLUE picked up in the vestibule, by USE from the column before the door, turned east (where a player
+		// stands coming in); the hatch does not let it through
+		if (At()) Use(mo, 480, 960, 0);
 		if (At()) Check("tookBlue", h.carried == blue, DoorsSaid());
 		if (At()) { Pose(mo, 464, 956, 90); WalkTo(464, 1120); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("theHatchStopsBlue", InVest(mo) && h.carried == blue, Where(mo)); }
@@ -1375,6 +1377,10 @@ class LeftHangingTest : EventHandler
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("hatchLetsEmptyHandsThrough", InNight(mo) && !h.carried, Where(mo)); }
 		if (At()) { Pose(mo, 464, 1100, 270); WalkTo(464, 956); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("hatchBackEmptyHanded", InVest(mo), Where(mo)); }
+		// (the vestibule an L, 2026-12-05) from BLUE's corner, the brass door shut, to the hatch on foot: the column is
+		// 32 deep with the leaf shut, the walk slides along the walls into it
+		if (At()) { Pose(mo, 536, 940, 120); WalkTo(464, 1100); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("fromBluesCornerToTheHatchDoorShut", InNight(mo) && CZ(464, 936) == 0, Where(mo) .. String.Format("; the leaf's ceiling %.0f", CZ(464, 936))); }
 		// the night room clean: from BLUE's far side to the brass frame on foot, nothing across it (a walk ends about 16
 		// short of its mark)
 		if (At()) { Pose(mo, 420, 1060, 0); WalkTo(640, 1060); }
@@ -2189,7 +2195,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		// the way out (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): unbuilt, then BLUE in 146
 		// (2026-12-05: behind the brass door the vestibule with BLUE leaning and the hatch; the night room one clean room)
-		if (At()) { PutBack(green); View(mo, "the vestibule NOW behind the brass door: BLUE leaning (east), the hatch in its north side", 420, 948, 20); }
+		if (At()) { PutBack(green); View(mo, "the vestibule NOW from the brass door's threshold: BLUE leaning against its east wall, face on", 464, 950, 355); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hatch from the vestibule: through it the night room", 464, 950, 90);
 		if (Seg(69)) {}
