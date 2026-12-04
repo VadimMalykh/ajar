@@ -10,6 +10,7 @@ brass frames of a way out built with a Pair (way_pair, MAP20).
 """
 FRAME_T, DOOR_T = 20001, 20002
 KEY_T = {"1": 20011, "2": 20012, "3": 20013, "4": 20014}      # room keys, by number
+BONES_T = 20224     # AjarOldBones (town.zs): a monster dead forty years, a prop; args[0] whose (1 baron, 2 mancubus)
 LOCK = {"1": 41, "2": 42, "3": 43, "4": 44, "12": 45, "23": 46, "34": 47}   # src/lockdefs.txt
 RED, BLUE, GREEN, YELLOW, VIOLET, PINK = 1, 2, 3, 4, 5, 6
 STRAY = 7           # the Stray door: no far side of its own (see stray_place)
@@ -1161,7 +1162,7 @@ def boarded(face):
     return BOARDED.setdefault(face, "AJNB%02d" % len(BOARDED))
 
 
-def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True):
+def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True, bones=False):
     """A piece of another level, as it stands there (Vadim, 2026-11-17: the
     places MAP10's bus goes to are the earlier levels, and should read so):
     everything of the Map `src` that can be walked to and back from the
@@ -1171,7 +1172,10 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
 
     What is left behind: every frame and far side (their recesses are plain
     wall again), locked and bolted doors, exits, keys, Ajar's own monsters,
-    secrets, and whatever is only dropped into or come to through a door.
+    secrets, and whatever is only dropped into or come to through a door;
+    and old bones (BONES_T: MAP22's key-keepers, dead forty years) unless
+    `bones` is True: MAP10's copies, forty years on, have them; MAP22's and
+    MAP25's do not (there the keepers are alive, or the game lays them).
     What comes along as scenery (Vadim, 2026-11-17: the pieces are to look
     as they do in their levels): whatever is seen from there and stands
     higher than anybody climbs (a balcony, a gallery, a stage, a bridge),
@@ -1351,6 +1355,8 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     if things:
         for t in src.things:
             if t["type"] in (1, 2, 3, 4, 11) or 20001 <= t["type"] <= 20014 or t["type"] == AMBUSH_T:
+                continue
+            if t["type"] == BONES_T and not bones:
                 continue
             if any(inside(t["x"], t["y"], polys[i]) for i in ground) or (
                     t["type"] in SCENERY_T and any(inside(t["x"], t["y"], polys[i]) for i in keep - ground)):

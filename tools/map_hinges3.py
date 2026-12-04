@@ -308,6 +308,12 @@ things(BERSERK, (128, 960))
 things(DEMON, (1104, 140), (1104, 300), (1104, 600), (1104, 760), angle=180)
 things(SPECTRE, (1104, 450), angle=180)
 things(SHELLS, (1100, 30), (1100, 860))
+# the old bones of a baron: MAP22's key-keeper of the theatre, killed there THEN in the pit (it stands at (1104,
+# 520 + TY) there; in MAP10 key 1 lies on that spot, so the bones lie 80 along the pit, in the middle of the house's
+# width). A prop (town.zs, AjarOldBones), not solid: the demon at (1104, 600) starts on it. Seen here, explained in
+# MAP22 (PLAN.md, "Seen early, explained later"). MAP10's copy of the theatre brings it (excerpt(bones=True)); MAP22's
+# and MAP25's do not
+things(ajarmap.BONES_T, (1104, 600), args=(1,))
 # the stage: tonight's act
 # The knight has the front of the stage, the chorus and the gunner are behind
 # him: seen from the house, whatever they send at you goes past his back
