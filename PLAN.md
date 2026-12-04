@@ -37026,3 +37026,36 @@ line to paste. A copy of its folder and the eight contact sheets: `~/data-rescue
 yet: `MIX` is 0 for every group, so the game's build is the level as it was. When Vadim has picked: `MIX` in
 `tools/look17.py`, the diff of the unset build against the `AJAR_LOOK17/18=<n>` builds that were tested, and the two
 lines of "Owed" (MAP17, MAP18: a look of its own) struck.
+
+## MAP17: the line delivers (design, 2026-12-04, Claude on Fable; told to Vadim as a sketch, not objected to)
+
+"Owed" had it as "a monster or a barrel riding the belt through a door to the press". The belt lab's MODE 7 (above)
+showed what the engine does. The level's part, as designed; it takes the place of "one order whose crate is a barrel
+and one ambush that arrives by belt".
+
+**The press works.** `AjarBeltPress` (20100) over the last 64 of the cell's belt before the hatch (x 928..992 at
+HY), running from the level's start and for good: down to 40 over the belt, the lab's figures (speed 4, 35 tics at
+the top, the engine's crush). Crates pass under it as in the lab. It is a Doom crusher: a player who stays under it
+on the belt dies in about two seconds, one who steps off the belt (the cell has floor beside it) loses 10 or 20.
+To be seen and heard from the press hall through the cell's glass. If that is too hard in play it becomes a fixed
+bite per stroke by the thing's fifth argument: Vadim's to say after playing.
+
+**The stores.** One lever in the hall, by the hopper, marked STORES; it works once. Pulled, the hopper stops
+issuing crates (the one on the line goes its way or is taken back by the hopper's own rules), and drops "the
+stores" onto the belt under the chute, one thing every 50 tics or so, facing east: supplies, and among them four
+monsters asleep (deaf: only seeing the player wakes them; an imp, a sergeant, a demon, an imp) and one barrel.
+After the last, crates again. What hangs in frame 101 says where the stores arrive:
+
+- **RED in 101** (the press): the monsters are held at the hatch under the press and killed asleep, their corpses
+  and what they drop ride on; the barrel goes off just past the hatch; the supplies arrive clean. The way of
+  someone who has understood the line.
+- **GREEN in 101** (the kiln): the kiln's tunnel is 40 high: monsters and barrel stand asleep in a queue at its
+  mouth, the supplies ride under. A crate behind the queue stands still and is taken back by the hopper (its rule
+  as it is), so the line is shut until the queue is dealt with: a fight, or one shot at the barrel.
+- **BLUE in 101** (labelling): the gantry is 72 high, all ride through and on to where that line ends.
+- **nothing in 101**: all stands at the empty frame in the hall.
+
+Seen by the player from in front, a monster wakes and steps off the belt, as any monster would: a fight where it
+happens. Nothing can be lost: supplies lie on a belt or at its end and can be picked up anywhere; a jam is always
+cleared by killing what stands there. The solver and `PUZZLE` are untouched: the lever is no part of the way out.
+The stations, the checkers and the scales take no notice of anything that is not a crate.
