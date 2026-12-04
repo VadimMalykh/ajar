@@ -36348,3 +36348,118 @@ sky over itself as far up as the sky goes.
   stalls' ledge (20012, 2013, 2046 at y 272, floor 48), the same three as on main.
 - Against main's package (dfe7211): only `maps/MAP23.wad` and `zscript/map23.zs` differ, and the four shut door
   textures (`AJBSD`, `AJCSD`, `AJESD`, `AJFSD`) are gone; every other file is the same byte for byte.
+
+## Every stopped clock at 11:45 (built 2026-12-04)
+
+Owed A, "every stopped clock at 11:45", as briefed (Claude on Fable) and built by a worker (Claude on Opus) in the
+worktree `clocks-1145`. The rule: a clock stopped NOW or AFTER shows 11:45 (the minute hand on the 9, the hour hand
+just short of 12, the minute hand the longer); a clock that goes THEN shows 11:40 (the minute hand on the 8). The
+one exception is MAP25 THEN, where the going clocks click to 11:45 at the machine's first start. Left alone on
+purpose: the carried clocked door's faces (`gfx_clockdoor.hands`, ten past ten), MAP31's poster clock, the small
+clock signs of `gfx_time.py` after `time_door()`. The hands come from one helper, `tools/gfx_clock.py`
+(`STOPPED`, `GOING`, `hands`, `hands_up`, `face`).
+
+**The clocks that were there: what each showed, what it shows now.**
+- NB, the institute's clock and notices (`gfx_institute.notices`, AJINB<look>: the institute NOW in look 3, MAP21
+  and MAP25 THEN in look 2). Was: nine o'clock in every look (the hands swapped, though
+  meant as a quarter to). Now: looks 1 and 3 at 11:45, look 2 (THEN) going at 11:40. New: AJINQ2, look 2's face
+  at 11:45, the twin MAP25 THEN puts up at the first start.
+- The time door (AJDR10, `gfx_time.time_door`). Was: nine o'clock (the long hand at twelve). Now: 11:45, the long
+  hand to the nine, the short hand upright. The pixel's lean to the left the brief allowed was tried and read as a
+  kink at 64 x 96, so the short hand stands straight.
+- MAP07's regulators (`gfx_observatory.clock`, pictures WC and T, AJ7WC<n><i> and AJ7T<n>2). Was: the minute hand
+  by the seed, the hour hand at twelve, the pendulum's bob off-centre by the seed. Now: every one at 11:45, the
+  bob hanging plumb. MAP07 has no text shown to the player that names a time or says the clocks go:
+  `map_hinges7.py` line 866, "the clocks strike, one after another", is a code comment on key 4's ambush.
+- MAP20's changing room clock (`gfx_highwater.p_clock`, AJVP05). Was: ten to eleven. Now: 11:45.
+- MAP25's two clock pictures (`look25.py`: the hall's at (-912, -6672)-(-848, -6672), AJ5Q024<time>; E4's at
+  (2240, -2240)-(2240, -2176), AJ5Q054<time>). Was: NOW "10 TO 4" and "20 PAST 2", THEN both 10:45. Now: NOW both
+  "15 TO 12" (11:45); THEN both going at 11:40 (`gfx_look25.p_clock`); new twins AJ5Q024Q and AJ5Q054Q at 11:45
+  (`gfx_look25.make`: every THEN clock picture gets one). AFTER's copies (`look25_after.py`, `gfx_look25_after.py`)
+  take NOW's time, so they show 11:45 too. They are now one picture where there were two, so AFTER's sprite
+  frames after it are numbered one lower (AJ0QF0 gone, AJ0PR0 to AJ0QD0 repainted, the things' arg0 one less).
+  No AFTER thing moved.
+- MAP22's stand (`gfx_look22_1.s_stand`, AJJSA0). It is in the game in look 1 (look22.MIX, things 1), THEN only,
+  at look22.SPOTS (208, -232) and (0, BY - 268), each + OFF. Was: 11:45. Now: going, at 11:40. Look 2's stand is
+  a loudspeaker with flags, and look 3's has its clock wrapped in paper: neither has hands.
+- Other clock faces found in the painters, not changed: MAP33's time recorder in a cabinet (`gfx_detail33.w_TC`,
+  hands near 3:20; a punch clock, not plainly a wall clock); the clocked door's signs (`gfx_then.clock_trim`,
+  `gfx_bus`'s C dial, `gfx_theatre25`'s key tag at ten past ten); gauges (`gfx_longrun`'s needle dials,
+  `gfx_institute.dial`); `gfx_look25_3`'s "clock" (a Doom texture in a look that is not built).
+
+**The new clocks, stopped at 11:45** (pictures only: each hung by `m.cut` and `m.line(mid=, exact=True)`, on a wall
+piece that showed plain wall, its picture painted over that wall as it lies there, the shift its place along the
+aligned wall's 64; with LOOK 0 none is hung):
+- MAP02, the hotel lobby: a brass-rimmed hotel clock with a finial, dial r 17, centre 100 over the floor, the dust
+  of forty years. West wall (0, 320)-(0, 384), beside the reception desk. AJ2Z<look> (`gfx_hotel.hotel_clock`).
+- MAP05, the concourse: a big round station clock in a black rim on a bracket, dial r 24, centre 96 over the
+  floor, sooted. North wall (96, 1600)-(160, 1600), beside the yard gate, seen up the whole concourse from the
+  vestibule. AJ5CK<look> (`gfx_station.station_clock`). The piece was already a line of its own; its x offset of
+  32 is gone, because the picture is painted for that place (shift 32).
+- MAP08, the atrium: the store's clock, dial r 20, centre 100 over the floor, lightly dusty. Look 3 (the built
+  one): a teak ring and a mustard sunburst; look 1 gilt, look 2 mahogany. North wall (-32, 1040)-(32, 1040), at
+  the end of the way through, seen from the lobby. The room's light there is 120, the atrium's own (after hours).
+  AJ8CK<look> (`gfx_store.store_clock`).
+- MAP09, the call office: a plain office clock, dial r 16, centre 100 over the floor (rim mahogany in look 1).
+  North wall (-288, -304)-(-224, -304), over the counter's middle. AJ9OC<look> (`gfx_exchange.office_clock`).
+- MAP10, the bus shelter: the stop's post with its round clock, MAP22's stand (look 1) forty years older: rust on
+  the post, the dial yellowed, the glass cracked. A thing, not solid (AjarTownStand, 20222, args[0] 4: frame D,
+  AJJSD0, painted in `gfx_square.make`), at (208, -232), where MAP22 THEN has its stand; only when MAP10 has its
+  look. It is the map's one extra thing. MAP22 NOW does not get it.
+- MAP02's and MAP05's clocks come along into MAP10's copies, NOW at 11:45, by `ajarmap.excerpt`: (-6400, 320)-(-6400,
+  384) and (3296, 1600)-(3360, 1600). They also come into MAP22's THEN copies at (-6400, 12608)-(-6400, 12672) and
+  (3296, 13888)-(3360, 13888). There `map_dayreturn.py` swaps them, as it swaps the front doors, for the same
+  clocks new and going at 11:40: AJ2Z<look>N and AJ5CK<look>N. So MAP22's wad changes as well (two lines more,
+  from MAP02's cut; nothing else of it moves).
+
+**MAP25's script as built** (`src/zscript/ledger25.zs`, AjarLedger; nothing in then.zs, ajarthen.py or ajar.zs):
+- At its first tic, `LookDip` remembers once (kept in a savegame) every sector THEN (`AjarThen.TimeOf` of its
+  middle) that is not under the sky, with its own light: 1254 sectors. It also notes which are the hall's
+  (LIGHT_TAG 2502, own light DIM 176).
+- At each start (`Run(true)`), `DipTick` runs the dip, `DIP_TICS` 30: tics 0 to 9 at half the sector's own
+  light; 10 to 13 at 17/20 of it (the flicker); 14 to 19 at 11/20; 20 to 29 halfway from the sag to the end;
+  then the end. Every sector ends at exactly its own light, and the hall at BRIGHT 240. The hall is still set by
+  its tag first as before, so a level without AjarThen behaves as it did. If the machine stops during a dip,
+  every sector goes to its own light and the hall to DIM. NOW and AFTER are not touched.
+- At the first start, `Strike` runs once and stays (`struck`, kept in a savegame; the side textures are saved
+  too): every side THEN wearing a going clock gets its twin by name (`TwinName`: AJINB2 to AJINQ2, AJ5Q<nnn>T to
+  AJ5Q<nnn>Q, only where the twin exists). That is 5 sides: NB in the hall (`map_opendoor_machine` line 214) and
+  in MAP21's post (line 312), the hall picture's one side and E4's two. MAP21 itself has no AjarLedger, so its
+  THEN keeps NB at 11:40.
+
+**Choices made.** One helper for the hands (`gfx_clock.py`, in the painters' own module, not gfx.py). The twins
+are textures of their own, always in the package. MAP22 THEN's copies of the new clocks go as "a clock that goes
+THEN", 11:40 (the brief did not foresee them). The MAP25 checks use MAP21's post east of the hall, THEN at
+(OFF + 1800, 1792), own light 216 (the sag 108), and NOW at (1800, 1792), light 144. MODE=18 does not run the
+machine, so the save-and-load check is in MODE=20 (`sdLoadClocksStruck`), which runs it, stops it, runs it again
+and then saves and loads. No in-game shots: the tours' views are code per map, and none of the five new clocks'
+maps has one; it would be a new mechanism.
+
+**Checks** (the worktree; a quick build for the runs, then a full build of the same tree; against a build of
+main 9c51ea1 made before the first edit):
+- The wads: 53 of 60 map wads the same byte for byte. MAP02, 05, 08, 09, 10, 22 and 25 differ. Sectors, things,
+  monsters and frames are the same in each, except MAP10, which has one thing more (the post). Lines: MAP02, 08,
+  09, 10 and 22 have 2 more (the cuts); MAP05 and 25 have the same. In MAP25 only AFTER's sprite frame numbers
+  (arg0 of the things 20252) differ. Package files besides the wads: the new textures and AJJSD0, and the
+  repainted clocks and AFTER frames. Nothing else.
+- mapcheck, thingcheck, itemcheck for MAP02, 05, 07, 08, 09, 10, 20, 21, 22 and 25: thingcheck and itemcheck 0
+  problems everywhere except thingcheck MAP20 (3, SAME SPOT) and itemcheck MAP21 (2, OUT OF REACH). mapcheck: 0 for
+  MAP20, 21 and 25; MAP02 7, MAP05 5, MAP07 7, MAP08 3, MAP09 11, MAP10 15, MAP22 26 (SLOT and WALL). Every one of
+  these problems is on main too, word for word; the outputs differ only in MAP10's thing count (377, was 376).
+- Smoke, before and after: `MAP25 MODE=1` 123 then 131 checks, failed 0, levelExited (new: sEClocksGoingBefore,
+  sEPostThenOwnBefore, sEDipThen, sENoDipNow, sEDipOver, sEClocksStruck, sEAgainDipOver,
+  sEAgainClocksStruck). The start's checks are read 35 tics after it, with InTheDip at 5; sEHungAgainRuns is read
+  40 after the hang, until then 10. `MODE=10` 72 then 80, failed 0, levelExited (the same eight as lg...;
+  lgRunsAgain read at 40, until then 20). `MODE=18` 19 and 19, failed 0. `MODE=20` 40 then 41, failed 0
+  (sdLoadClocksStruck). MAP20 114, MAP21 92 and MAP22 106 checks, failed 0, levelExited, the same before and
+  after. MAP02, 05, 07, 08, 09 and 11 levelExited (their walkthroughs print no count). MAP10's MODE=1 only gives
+  keys and waits, and exits neither on main nor here.
+
+**Not done, not verified.**
+- Not looked at in the game: the new clocks have been seen only as painted textures (4 times their size). Their
+  height on the wall, how they read at 200 units, and MAP08's in its light of 120 are not checked in play.
+- The dip is checked at one sector THEN and the hall, not looked at. A machine stopped during a dip is not
+  tested.
+- The tours and views that run the machine (MODE=5, 11, 19, the board views) were not run. Their views THEN within
+  30 tics of a start would now be darker.
+- MAP22 NOW has no post by the shelter (MAP10's alone has it).
