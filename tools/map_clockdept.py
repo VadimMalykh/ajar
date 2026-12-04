@@ -864,6 +864,10 @@ for i, (x, y) in enumerate(((5056, STRETCH_TOP - 48), (5216, STRETCH_TOP - 48), 
     W.node(x, y, "a turn of the stretch", f"stretch{i}", f"stretch{i + 1}")
 gate((5088, 2400), (5024, 2400), (0, -1), G, X_IN, ODD1, "CO")             # its way in: the first leg's south end
 gate((5344, STRETCH_TOP), (5408, STRETCH_TOP), (0, 1), G, X_OUT, MOUTH1, "CO")     # its way out: the last's north end
+# a fence before each of the stretch's two gates, as every odd face and gate has (the outline check, 2026-12-04):
+# along the near edge of the leg's lit strip, 64 from the way in and 80 from the way out (the legs' own sector edges)
+fence((5008, 2464), (5104, 2464))
+fence((5328, 2624), (5424, 2624))
 OS_FACE = W.node(OS_X1 - 8, 2208, "the long way's odd face", "courtway")
 OS_MOUTH = W.node(OS_X2 + 8, 2208, "the long way's mouth", "rotside")
 STRETCH_IN = W.node(5056, 2408, "the stretch's way in", "stretch0")

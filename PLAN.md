@@ -63,24 +63,24 @@ own; no board was promised.
   barrel off in the hatch, the goods clean in the bay; GREEN: a sleeping queue at the kiln's tunnel; nothing: a
   queue at the frame in the hall). MODE 7 to 10 test it. To play by hand: the press on a player (lethal as a Doom
   crusher; one argument makes it a fixed bite).
-- **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
-  and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
-  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Vadim, 2026-12-04:
-  all three refused, they take the Institute's look away ("greenigh-bluyish walls, etc, which should be consistent
-  for all levels"); things of the level's own in front of the Institute's walls: yes ("but some elements (most
-  noticable, like walls or some common signs) shyould be consistent"). Owed: those things, as look 4 (task
-  `look17-own`).
+- Its own things were built 2026-12-04 as look 4 ("MAP17 and MAP18: the Institute's look kept, things of their
+  own", at the end), after the board of three new looks was refused (Vadim: the Institute's look, "greenigh-bluyish
+  walls, etc", is to be the same in all its levels; things of the level's own in front of it: yes): the Institute's
+  walls, floors, ceilings, signs and MAP11's pictures untouched; seven notices and charts of the dispatch on free
+  walls (the red DANGER / KEEP CLEAR OF THE PRESS among them), lockers in the closets, the wing's racks redrawn.
+  The game's build (`MIX` 4 in every group). The board: https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h (0 as it
+  was, 4 its own things; a row can be taken back). Dropped by the session: shelving in the store (its walls are
+  the dispatch's own crates already, there is no Institute furniture there to redraw).
 
 ### MAP18 "Time and Motion"
 
-- **B: a look of its own** (wears MAP11's with its sign plates). The board is made with MAP17's (2026-12-04, the
-  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Refused as MAP17's were, with the
-  same yes to things of its own: owed as look 4 (task `look17-own`), which also puts the dial into the level as
-  built. The outline check: the court's clock tower has no clock face; each of the three
-  looks gives it one over its doorways, stopped at 11:45 (the level as it is, look 0, has none).
-- **C: a fence against monsters at the stretch's two gates** (the outline check: the design gives every odd face
-  and gate one, 48 in front, on both sides; `map_clockdept.py`, the two `gate(` calls of the stretch). No harm
-  today, no monster is placed in the stretch: one line each.
+- Its own things were built 2026-12-04 as look 4, with MAP17's (see there): nine notices and pieces of the
+  department's own on free walls (the time clock at 11:45 between its card racks in the entrance, the chart
+  recorder by the levers, the output chart against the norm), cabinets, plan chests, box files, machines, drums and
+  boilers redrawn. The court's clock tower has its dial, stopped at 11:45, over each of its four doorways in the
+  level as built (the outline check).
+- The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
+  blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
 
 ### MAP19 "On Paper"
 
@@ -315,7 +315,7 @@ One item at a time, each a task of its own, struck above when it is merged.
 3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
    version); MAP20's raft (built 2026-12-02, its second version); MAP23's cells (built 2026-12-04, its third
    version); the looks of 17 and 18 (the board made 2026-12-04: looks 1 to 3 refused by Vadim, the Institute's
-   look stays; things of their own in front of it: task `look17-own`); MAP25's second half in after (built
+   look stays; things of their own in front of it built the same day as look 4); MAP25's second half in after (built
    2026-12-03).
 4. **C**, map by map: MAP17's line that delivers (its lab and the level's part built 2026-12-04); MAP20's three
    (BLUE and GREEN together, the
@@ -37684,3 +37684,12 @@ MAP18:
   MODE=1 and MODE=2 12 checks each, 0 failed, levelExited=1; the tours MODE=6 (mtoLookDone, 25 views) and MODE=11
   (tamLookDone, 39 views) to their end; no script errors.
 - The board, `tools/board17_shots.sh` for 0 and 4 into the scratchpad's board17b, the page by `tools/board17_page.sh`.
+
+### After the worker (the session, 2026-12-04)
+
+- Merged with main after "the line delivers" (the press, the STORES lever's niche in the hall's west wall): the
+  niche is in the place "store", kept as built by look 4; its lever and plate are the Institute's.
+- MAP18: a fence (blockmonsters) before each of the stretch's two gates, on the legs' own sector edges: (5008,2464)
+  to (5104,2464), 64 from the way in; (5328,2624) to (5424,2624), 80 from the way out (the outline check's item).
+- The store's shelving is dropped, not owed: the store is stacked with the dispatch's own crates already.
+- The board is republished at the first board's address from the merged build, two picks a row.
