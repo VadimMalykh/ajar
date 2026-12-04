@@ -2,12 +2,13 @@
 
 MAP17 (the goods dispatch) and MAP18 (the clock department) are two parts of one building of the
 Institute and wear MAP11's look, Post Box (AJAR_INSTITUTE=3). Here each gets a look of its own, part
-by part, from three looks that cover both maps (so that MAP18 can be picked "as MAP17"):
+by part, from looks that cover both maps (so that MAP18 can be picked "as MAP17"):
 
   AJAR_LOOK17  for MAP17,   AJAR_LOOK18  for MAP18:
       0            the level as it is (Post Box as built; byte for byte: this module changes nothing)
-      1, 2, 3      that look in every group
-      unset, mix   the table MIX below (group -> 0..3)
+      1, 2, 3      that look in every group (refused 2026-12-04: they replace the Institute's walls)
+      4            "Its own things": Post Box kept, the level's own pictures and furniture in front of it
+      unset, mix   the table MIX below (group -> 0..4; the game's build: 4 in every group)
 
 A look changes textures and hangs pictures; it moves nothing. Every sector of the two maps is given
 its place (PLACES17, and for MAP18 the areas of its measure, map_clockdept.W, renamed by AREA18,
@@ -21,8 +22,14 @@ instead. What is not MAP11's (frames, far sides and their trim, glass, belts and
 dispatcher's boards, the checkers' boards and lamps, the kiln and the machines, shutters, the night
 rooms, the lift's buttons, the doorways' arches) is never touched, but for one thing: over the clock
 tower's four fixed doorways, seen from the court, the arch's face (AJARCH, the upper) becomes the place's
-"over" wall when the look has one (look 1: the tower's dial). The look's own pictures are hung by
-cutting a wall (a line split, no new sector).
+"over" wall when the look has one (look 1: the tower's dial; as built it is the tower's own dial, AJCLKD3,
+map_clockdept.TOWER_DIAL). The look's own pictures are hung by cutting a wall (a line split, no new sector).
+
+A keeping look (KEEP = True in its module: look 4) keeps Post Box: where a place's spec gives no wall, floor or
+ceil, those stay as built, and so do the names over ways, the door faces, the notes, the pictogram plates, the
+levers and MAP11's own pictures; furniture sides and tops are redrawn only for the codes the spec lists. Its own
+pictures are drawn over the wall that is cut, as built (its texture, at its height and its place along the wall:
+_as_built), so that each stands on the Institute's wall as the wall around it does.
 """
 import os
 
@@ -30,9 +37,10 @@ import gfx_look17 as GL
 
 # group -> look: the level as built by `unset` or `mix` (0: as it is)
 MIX = {
-    "MAP17": dict(hall=0, press=0, kiln=0, label=0, wing=0),
-    "MAP18": dict(yard=0, halls=0, ways=0, rooms=0, canteen=0, basement=0),
+    "MAP17": dict(hall=4, press=4, kiln=4, label=4, wing=4),
+    "MAP18": dict(yard=4, halls=4, ways=4, rooms=4, canteen=4, basement=4),
 }
+OVER = {"AJARCH"} | {f"AJCLKD{n}" for n in (1, 2, 3)}     # what is over the tower's doorways as built (the dial)
 SWITCH = {"MAP17": "AJAR_LOOK17", "MAP18": "AJAR_LOOK18"}
 
 # --- the places and the groups ------------------------------------------------------------------------
@@ -87,8 +95,8 @@ def looks(mapname):
     v = (os.environ.get(SWITCH[mapname]) or "mix").strip()
     if v == "mix":
         return dict(MIX[mapname])
-    if v not in ("0", "1", "2", "3"):
-        raise SystemExit(f"{SWITCH[mapname]}={v}: 0, 1, 2, 3 or mix")
+    if v not in ("0", "1", "2", "3", "4"):
+        raise SystemExit(f"{SWITCH[mapname]}={v}: 0, 1, 2, 3, 4 or mix")
     return {g: int(v) for g in GROUPS[mapname]}
 
 
@@ -132,6 +140,45 @@ def places(m, mapname, areas=None):
 STATS = {}          # mapname -> the line the build prints
 
 
+def _as_built(m, built, a, b, mapname, pid):
+    """What the wall piece a-b (inside a one-sided line of MAP11's Post Box wall) shows as built, for a keeping look's
+    picture: (texture, the picture's height, where in its 64 the texture stands at the piece's start along the line,
+    the picture's first row and its rows from there to the floor). The picture texture is the wall's texture over
+    and over down the piece (a whole number of times, at least the wall's height), so that, laid as the wall is
+    (pegged to the ceiling, or with dontpegbottom to the floor), it shows what the wall did; the picture itself is
+    drawn on the rows from the ceiling (as the wall stands under a strip of lights: `lift`) to the floor."""
+    import gfx_institute as GI
+    verts, lines, sides, sectors, _ = built
+    for ld in lines:
+        if "sideback" in ld:
+            continue
+        p, q = verts[ld["v1"]], verts[ld["v2"]]
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        n2 = dx * dx + dy * dy
+        if any(dx * (v[1] - p[1]) - dy * (v[0] - p[0]) for v in (a, b)):
+            continue
+        t = sorted(((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / n2 for v in (a, b))
+        if not (t[0] >= 0 and t[1] <= 1):
+            continue
+        sd = sides[ld["sidefront"]]
+        tex = sd.get("texturemiddle", "")
+        c = GL.code(tex, tex[-1:] if tex[-1:].isdigit() else "x")
+        if c not in GL.WALLS or tex not in m.align:
+            raise SystemExit(f"{mapname}'s look: the picture {pid!r} at {a}-{b} is not on a wall of MAP11's ({tex})")
+        th = GI.HEIGHT.get(c, 256)
+        s = m.sectors[sd["sector"]]
+        start = min((a, b), key=lambda v: (v[0] - p[0]) * dx + (v[1] - p[1]) * dy)
+        end = b if start == a else a
+        u = (start[0] if end[0] > start[0] else -start[0]) if start[1] == end[1] else \
+            (start[1] if end[1] > start[1] else -start[1])
+        high = s["ceil"] - s["floor"]
+        ph = th * -(-high // th)
+        if ld.get("dontpegbottom"):
+            return tex, ph, u % 64, ph - high, high
+        return tex, ph, u % 64, 0, high - s["lift"]
+    raise SystemExit(f"{mapname}'s look: no one-sided wall holds the picture {pid!r} at {a}-{b}")
+
+
 def apply(m, mapname, *, institute_look, notes=None, plates=None, areas=None):
     """Dress the map `m` (MAP17's or MAP18's) in the looks its groups are given. With every group 0,
     nothing is done (and nothing is drawn)."""
@@ -161,13 +208,20 @@ def apply(m, mapname, *, institute_look, notes=None, plates=None, areas=None):
     H = {p: max(sorted(hs.items()), key=lambda kv: kv[1])[0] for p, hs in heights.items()}
     # the look's own pictures, hung where it says (a line split)
     hung = 0
+    built = None
     for n in sorted(set(look_of) - {0}):
         mod = GL.look(n)
         for a, b, pid, place in mod.HANG.get(mapname, ()):
             if lk[group_of[place]] != n:
                 continue
+            w = abs(a[0] - b[0]) + abs(a[1] - b[1])
+            if getattr(mod, "KEEP", False):
+                built = built or m.parts()             # (before any cut of the look's)
+                name = names.picture_on(n, pid, w, *_as_built(m, built, a, b, mapname, pid))
+            else:
+                name = names.picture(n, mod, place, H[place], pid, w)
             m.cut(a, b)
-            m.line(a, b, mid=names.picture(n, mod, place, H[place], pid, abs(a[0] - b[0]) + abs(a[1] - b[1])), exact=True)
+            m.line(a, b, mid=name, exact=True)
             hung += 1
     # flats
     dressed = 0
@@ -211,7 +265,7 @@ def apply(m, mapname, *, institute_look, notes=None, plates=None, areas=None):
                             over = lp                # the mouths of its doorways (on its faces): what is over them
                         break
                 mod = GL.look(n)
-                if over and sd.get("texturetop") == "AJARCH" and GL._spec(mod, over).get("over"):
+                if over and sd.get("texturetop") in OVER and GL._spec(mod, over).get("over"):
                     sd["texturetop"] = GL._name(n, "W", (GL._spec(mod, over)["over"], h))
                     ld["dontpegtop"] = True
                     continue

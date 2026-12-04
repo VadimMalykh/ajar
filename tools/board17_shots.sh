@@ -1,6 +1,6 @@
 #!/bin/bash
 # MAP17's and MAP18's look board (tools/look17.py): photographs a map's tour (MAP17 MODE=6, src/zscript/map17.zs
-# MtoLook, tools/smoke_MAP17_6.cfg: 18 views; MAP18 MODE=11, map18.zs TamLook, tools/smoke_MAP18_11.cfg: 30 views;
+# MtoLook, tools/smoke_MAP17_6.cfg: 25 views; MAP18 MODE=11, map18.zs TamLook, tools/smoke_MAP18_11.cfg: 39 views;
 # two shots a view, the later kept; -nomonsters) of a built package into <board>/<map>/<n>/view_NN.jpg (819 wide,
 # the test's text lines cropped off) and a contact sheet <board>/sheets/sheet_<map>_look<n>.jpg. <board> is an
 # absolute folder (the scratchpad: off the failing /data disk); the raw PNGs go to <board>/raw_<map>_<n> and are

@@ -1442,7 +1442,14 @@ extend class AjarHandler
 			2140, 930, 235, 0,      // 14 the wing from the north-east
 			1800, 200, 300, 5,      // 15 the bay: its belt, the scale, the shutter
 			2210, 64, 0, 0,         // 16 the way from the shutter to the night room
-			2210, -176, 40, 0       // 17 the closet behind the panel south of the shutter
+			2210, -176, 40, 0,      // 17 the closet behind the panel south of the shutter
+			352, 196, 270, 0,       // 18 the hall's south wall: GOODS INWARDS, MIND THE BELT (look 4)
+			1152, 220, 270, -12,    // 19 the press hall's south wall: DANGER (look 4)
+			1216, -360, 270, -25,   // 20 the kiln's south wall: the furnace chart (look 4)
+			1216, 872, 90, -25,     // 21 labelling's north wall: the stencil bench (look 4)
+			1984, -300, 270, -15,   // 22 the wing's south wall: the weighbridge (look 4)
+			1900, -32, 180, -15,    // 23 the bay's west wall: BAY 105 (look 4)
+			2224, -128, 0, -8       // 24 the closet south of the shutter: its lockers (look 4)
 		};
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		int n = views.Size() / 4;

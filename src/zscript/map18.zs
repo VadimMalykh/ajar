@@ -830,7 +830,16 @@ extend class AjarHandler
 			7120, 1400, 0, -10,     // 26 canteen: the kitchen's steps down
 			7100, 500, 0, 0,        // 27 basement: the stores
 			7480, 1300, 60, 0,      // 28 basement: the cellar
-			7250, 2250, 30, 0       // 29 basement: the boiler room
+			7250, 2250, 30, 0,      // 29 basement: the boiler room
+			1088, 200, 270, -10,    // 30 yard: its south wall, the pass notice (look 4)
+			3648, 400, 270, -15,    // 31 ways: the entrance's south wall, the time clock (look 4)
+			192, 1900, 90, -5,      // 32 halls: the regulator room's north wall, the recorder (look 4)
+			1088, 1430, 270, -10,   // 33 halls: the delay hall's south wall, CAUTION (look 4)
+			1216, 2140, 90, -12,    // 34 ways: the north corridor's north wall, SAFETY FIRST (look 4)
+			1024, 2820, 295, -12,   // 35 rooms: the drawing office's south wall, OUTPUT (look 4)
+			2464, 2860, 270, -12,   // 36 rooms: the workshop's south wall, the goggles notice (look 4)
+			5888, 520, 270, -12,    // 37 canteen: its south wall, the shift rota (look 4)
+			7296, 2470, 90, -15     // 38 basement: the boiler room's north wall, BOILER HOUSE (look 4)
 		};
 		int n = views.Size() / 4;
 		for (int i = 0; i < n; i++)
