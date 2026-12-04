@@ -54,18 +54,30 @@ own; no board was promised.
 
 ### MAP17 "Made to Order"
 
-- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). Needs a press
-  that crushes, which the engine was never asked. Plan if kept: belt lab MODE 7 (a sleeping monster and a barrel
-  on the belt through a hung door; a ceiling down to 40 over the belt), then one order whose crate is a barrel
-  and one ambush that arrives by belt. Was proposed to drop: kept (see "Decided").
-- **B: a look of its own** (wears MAP11's with its boards and crates). Plan: the usual look board, three looks of
-  a goods dispatch, one worker each; `AJAR_INSTITUTE`'s mechanism as MAP20's Municipal used it.
+- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). The engine has
+  been asked: belt lab MODE 7 is built (2026-12-04: "The belt lab: MODE 7, the press that crushes", at the end:
+  `AjarBeltPress`; crates pass, what the hatch holds is killed asleep and its corpse rides on, a barrel goes off
+  just past the hatch, a player held there dies in the first stroke). Not built in MAP17 yet. The session's design
+  (Claude on Fable, 2026-12-04, told to Vadim, not yet answered): the press in the cell works; one lever by the
+  hopper sends the stores down the line once (supplies with four sleeping monsters and a barrel among them), and
+  what hangs in 101 says where they arrive (RED: through the press, the goods clean; GREEN: a sleeping queue at the
+  kiln's tunnel with the barrel in it; nothing: a queue at the frame in the hall). It takes the place of "one order
+  whose crate is a barrel and one ambush that arrives by belt".
+- **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
+  and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
+  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Vadim, 2026-12-04:
+  all three refused, they take the Institute's look away ("greenigh-bluyish walls, etc, which should be consistent
+  for all levels"); things of the level's own in front of the Institute's walls: yes ("but some elements (most
+  noticable, like walls or some common signs) shyould be consistent"). Owed: those things, as look 4 (task
+  `look17-own`).
 
 ### MAP18 "Time and Motion"
 
-- **B: a look of its own** (wears MAP11's with its sign plates). Plan: a look board, with MAP17's, as one task of
-  two boards if both are wanted ("as map 17" offered, same building). The outline check: the court's clock tower
-  has no clock face; the look gives it one, stopped at 11:45.
+- **B: a look of its own** (wears MAP11's with its sign plates). The board is made with MAP17's (2026-12-04, the
+  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Refused as MAP17's were, with the
+  same yes to things of its own: owed as look 4 (task `look17-own`), which also puts the dial into the level as
+  built. The outline check: the court's clock tower has no clock face; each of the three
+  looks gives it one over its doorways, stopped at 11:45 (the level as it is, look 0, has none).
 - **C: a fence against monsters at the stretch's two gates** (the outline check: the design gives every odd face
   and gate one, 48 in front, on both sides; `map_clockdept.py`, the two `gate(` calls of the stretch). No harm
   today, no monster is placed in the stretch: one line each.
@@ -309,9 +321,11 @@ One item at a time, each a task of its own, struck above when it is merged.
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
    version); MAP20's raft (built 2026-12-02, its second version); MAP23's cells (built 2026-12-04, its third
-   version); the looks of 17 and 18 (the board: task `look17-18`); MAP25's second half in after (built
+   version); the looks of 17 and 18 (the board made 2026-12-04: looks 1 to 3 refused by Vadim, the Institute's
+   look stays; things of their own in front of it: task `look17-own`); MAP25's second half in after (built
    2026-12-03).
-4. **C**, map by map: MAP17's line that delivers; MAP20's three (BLUE and GREEN together, the
+4. **C**, map by map: MAP17's line that delivers (its lab built 2026-12-04, the level's part: task
+   `map17-delivers`); MAP20's three (BLUE and GREEN together, the
    company, the left-handed bath as a room of play: built 2026-12-02, its second version); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
@@ -36826,3 +36840,316 @@ main 9c51ea1 made before the first edit):
 - The tours and views that run the machine (MODE=5, 11, 19, the board views) were not run. Their views THEN within
   30 tics of a start would now be darker.
 - MAP22 NOW has no post by the shelter (MAP10's alone has it).
+
+## Look: MAP17 and MAP18, the board (2026-12-04; looks 1 to 3 refused: the Institute's look stays)
+
+**Refused (Vadim, 2026-12-04, on the published board):** "it refused for both levels our institute look
+(greenigh-bluyish walls, etc), which should be consistent for all levels. So from what you propose I can only
+choose 'As it is'". The session's mistake: it ruled the Institute's green and blue out because of the doors'
+colours. `MIX` stays 0; the three looks' modules stay behind the switches and are in no build. What follows is the
+record of what was built. What came of it: "MAP17 and MAP18: the Institute's look kept, things of their own".
+
+> The session (Claude on Fable), 2026-12-04: a look board for MAP17 "Made to Order" and MAP18 "Time and Motion",
+> which wear MAP11's Post Box; three looks covering both maps, so that MAP18 can be picked "as MAP17". Built by a
+> worker on Opus in the worktree `look17-18`: the mechanism, look 1 "Goods Shed", the tours, the page. Looks 2
+> "Plant No. 2" and 3 "Sorting Office" are other workers'.
+
+Nothing moves in any look. A look changes textures (walls, floors, ceilings, furniture tops and faces, step faces,
+the plates over ways, MAP17's notes and door faces, MAP18's pictogram plates and the levers' wall) and hangs
+pictures by cutting a wall (a line split). Geometry, light, things, doors, belts, crates and their bands, notes'
+words, the dispatcher's boards, the checkers' boards and lamps, MAP18's levers (drawn the same over the new wall),
+lamps, emitters and contacts, the kiln's glow, frames, far sides and their trim, glass, shutters and the night rooms
+are as built. One exception: over the clock tower's four fixed doorways, seen from the court, the arch's face
+(`AJARCH`, an upper) becomes the place's "over" wall when the look has one (look 1: the tower's dial).
+
+**Files.**
+- `tools/look17.py`: the map's side. `MIX` (group -> look, all 0), the switches, every sector's place
+  (`PLACES17`; MAP18: `map_clockdept.W.areas`, renamed by `AREA18`, with `EXTRA18`; `LINES18` the tower's walls),
+  `GROUPS`, `apply()` (called last in `map_dispatch.py` and `map_clockdept.py`, after which the map must not change:
+  an assert says so). It gives the sectors their flats, hangs the look's pictures and wraps the map's `parts()` so
+  that every side showing MAP11's Post Box (`AJI<part>3`, the names over ways `AJIS3..`, the door faces `AJID3..`,
+  MAP17's notes `AJDN..`, MAP18's plates `AJIY3..`, its lever `AJICL3`) shows its place's texture instead. A wall
+  over a lower ceiling (an upper) is laid from its room's ceiling (`dontpegtop`). Each place's height is the most
+  common height of its sectors; the walls are drawn at it.
+- `tools/gfx_look17.py`: names (`AJ17<kind><look><nn>`, kinds W wall or furniture face, F flat, P picture, S name
+  over a way, D door face, N note, Y pictogram plate, L lever) and draws what the maps ask for (inside
+  `gfx.make_all`; nothing when every group is 0). The look module's contract is in its docstring.
+- `tools/gfx_look17_1.py`: look 1, the whole of it. Looks 2 and 3: `tools/gfx_look17_2.py`, `_3.py` (not there).
+- Tours: `src/zscript/map17.zs` `MtoLook` (`MAP=MAP17 MODE=6`, `tools/smoke_MAP17_6.cfg`), `map18.zs` `TamLook`
+  (`MAP=MAP18 MODE=11`, `tools/smoke_MAP18_11.cfg`).
+- `tools/board17_shots.sh`, `tools/board17_page.sh`, `design/map17-board.html`, `tools/look17_compare.py`.
+
+**The switches.** `AJAR_LOOK17` (MAP17) and `AJAR_LOOK18` (MAP18): `0` the level as built, byte for byte;
+`1`, `2`, `3` that look in every group; unset or `mix` the table `MIX` (0 for every group: as built). The build
+prints one line per map, e.g. `MAP17's look: hall 1, press 1, kiln 1, label 1, wing 1; 102 sectors dressed, 7
+pictures of its own`. A look's graphics are built only when a group uses it. `AJAR_INSTITUTE` and MAP11 to MAP16
+are not touched (MAP11's `SIGNS`, `FACES`, MAP17's `NOTES` and MAP18's `SIGNPLATES` are registered as before; only
+the sides that show them are renamed).
+
+**Groups and places** (the board's rows):
+- MAP17 `hall`: the hall (hopper, belt head, board) and the store behind the hopper. `press`: the press hall and
+  the cell. `kiln`. `label`: labelling. `wing`: the wing and the bay, the two closets behind the panels, the way
+  from the shutter to the night room (the night room itself untouched).
+- MAP18 `yard`: yard, hut, the hut's archive, court, the clock tower's walls. The hut's archive is in `yard` with
+  the hut (it is the hut's inside, "bigger inside": the two must match), not in `rooms` with the other archive.
+  `halls`: regulator room, delay hall (`hall` in the measure), stair hall, the stair's foot, flight and head,
+  rotunda. `ways`: porch, entrance, cloakroom, the east way, the north corridor, the spine, the court's way, the
+  rotunda's side, the longer way's five stretches, the lift's landings and car, the ways to the rotunda, the
+  gallery, the corridors to the six-sided hall. `rooms`: the hall with no size, drawing office, workshop, four
+  offices, the archive, the timekeepers, the six-sided hall (and its necks), the square room, the regulator store
+  (ORANGE's). `canteen`: canteen, kitchen, the kitchen's steps. `basement`: the cellar, the stores, the middle
+  store, the boiler room, the quick shutter's cache and the steady shutter's store.
+
+**Look 1, "Goods Shed"** (a railway goods depot of about 1910; no wall, floor or ceiling in a door's hue):
+- MAP17. The hall a receiving shed: stock brick, whitewash over a black tar dado under a timber wall plate,
+  wood block, timber trusses with roof lights; the store whitewash over tar, boards, a boarded ceiling. The press hall sooted brick with an iron tie bar over a stone plinth, stone flags, sooted trusses, stone
+  step faces. The kiln firebrick banded with iron, firebrick floor, a whitewashed brick vault. Labelling a clerk's
+  office: matchboard dado and boards, boards, a boarded ceiling. The wing a loading bank: whitewash to the plate
+  over a 64 deep tar dado, stone flags, trusses; its racks sacks on pallets. Furniture: deal benches, clerk's desks,
+  matchboard counters. Plates: black cast iron, cream letters. Pictures (7): the hall's south wall a board GOODS
+  RECEIVED 7 AM TO 5 PM / NO PARCELS AFTER 4 PM and hooks and chains; the press hall's south wall DANGER / MIND
+  YOUR HANDS / AT THE PRESS; the kiln's south wall fire irons; labelling's north wall pigeonholes; the wing's south
+  wall a platform scale (AVERY, 10 CWT); beside the bay an enamel 105 / BAY (the dispatcher's board's number for the
+  bay). MAP11's own pictures become: WS STAND CLEAR OF THE CHUTE, GA a pyrometer and the damper's chain.
+- MAP18. Yard and court: setts, stock brick under a stone coping with rain streaks, tar plinth; the court's beds a
+  stone kerb and earth, its paths flags. The clock tower: brick, stone bands, belfry louvres, a dial over each
+  doorway (a quarter to twelve). The regulator room a signal cabin: boarded walls with rails, boards. The delay
+  hall the long shed: as MAP17's hall, stone flags, its three lanes on wood block with painted edges, roof lights.
+  The stair hall and stair plain brick, iron chequer treads and risers. The rotunda a roundhouse: brick with
+  pilasters and a stone band, flags, trusses. Corridors and ways whitewash over tar, flags or boards, boarded
+  ceilings; the entrance a booking hall in cream glazed brick over a brown glazed dado; the cloakroom matchboard;
+  the lift's car boarded with iron straps. The upper rooms matchboard dado under buff distemper, picture rail,
+  boards (the workshop as the long shed, machine beds; the drawing office plan chests; the archive ledgers). The
+  canteen and kitchen a mess room: whitewash over a brown glazed dado, quarry tiles, scrubbed tables, the kitchen's
+  ranges. The basement whitewashed brick over tar under whitewashed brick vaults (the boiler room's caged lamp),
+  casks in the cellar, shelves in the stores, riveted iron boilers. Pictures (9): the yard's south wall the GOODS
+  RECEIVED board; the booking hall a notice board; the cabin hand lamps; the long shed sand buckets; the north
+  corridor hand lamps; the drawing office a plan; the workshop chains; the mess room STAFF ONLY / BY ORDER; the
+  boiler room fire irons. MAP11's: NB a clock and GOODS OFFICE, SD boarded goods doors, CT coats, MN a tea board
+  (TEA 1D, BREAD 1D, DRIPPING, CAKE 2D) and an urn, CI pigeonholes. No track diagram in the cabin (none drawn).
+
+**The tours** (`EXTRA=-nomonsters`, a camera of their own, the same in every look, a view set at tic 20 + 70 n and
+shot 25 and 55 tics later, the later kept; no door hung, no lever pulled):
+- MAP17 MODE=6, 18 views: 0 the hall from its south-west, 1 from its north-east, 2 the hopper over the belt's head,
+  3 the store, 4 the press hall from the north-west (stands in the cell's secret: "A secret is revealed!" shows),
+  5 from the south-east, 6 the press by the cell's glass, 7 the kiln from the south-west, 8 from the north-east,
+  9 its east mouth, 10 labelling from the south-west, 11 from the north-east, 12 its gantry, 13 the wing from the
+  south-west, 14 from the north-east, 15 the bay, 16 the way to the night room, 17 a closet.
+- MAP18 MODE=11, 30 views (most of them `TamViews`'): 0 the entrance hall from the start, 1 from the north-east,
+  2 the cloakroom, 3 the yard from the porch, 4 the yard and the hut, 5 the hut's archive, 6 the court and the
+  tower, 7 the tower's west face (its dial is above the view), 8 the regulator room, 9 the delay hall, 10 the long
+  lane, 11 the stair from its foot, 12 from its head, 13 the rotunda, 14 the north corridor, 15 the spine, 16 the
+  lift's car, 17 the hall with no size, 18 the drawing office, 19 the workshop, 20 an office, 21 the archive, 22 the
+  timekeepers, 23 the six-sided hall, 24 the canteen, 25 the kitchen, 26 the kitchen's steps, 27 the stores, 28 the
+  cellar, 29 the boiler room.
+
+**How to shoot** (one heavy job at a time; the board off the /data disk):
+`AJAR_QUICK=1 AJAR_LOOK17=<n> AJAR_LOOK18=<n> AJAR_OUT=build/look<n>.pk3 AJAR_CLASSIC_OUT=build/classic-<n>.pk3 ./build.sh`, then
+`CLASSIC=build/classic-<n>.pk3 flock build/.disklock tools/board17_shots.sh 17 <n> build/look<n>.pk3 "$S/board17"` and the same with
+`18`: `<board>/<map>/<n>/view_NN.jpg`, `<board>/sheets/sheet_<map>_look<n>.jpg`. Then `tools/board17_page.sh
+"$S/board17"` puts the page there as `index.html` (a look not shot shows "not built yet").
+
+**To add look 2 or 3.** Write `tools/gfx_look17_<n>.py` and nothing else: it is the whole of the look
+(`tools/gfx_look17.py`'s docstring is the contract). `NAME`; `PLACES`: every place of `look17.GROUPS` (a missing
+one stops the build) with `wall`, `floor`, `ceil` (style names of your own) and as needed `step` (step faces),
+`sides` (furniture faces by MAP11's code: DS US B4 B6 B9 TS GF SK TK PS PI, a style or (style, height)), `tops`
+(DT UT BT TT PT GT), `flats` (MAP11's flat codes to styles, e.g. KQ the boiler room's lamp, FL the court's paths),
+`pics` (MAP11's pictures WS GA CI CT MN NB SD ...), `rug` and `lite` (the delay hall's lane strips and lights),
+`over` (the tower: over its doorways); `DEFAULT` for what a place does not say; `HANG` {"MAP17": [(a, b, picture,
+place)], "MAP18": [...]} on plain walls (64 multiples, inside a long one-sided line that shows a Post Box wall of
+that place; look 1's are all such; never on a board, note, frame, far side or glass; what a picture shows must be true
+to the generator); `wall(style, h)` (64 wide, h high, laid from the top), `flat(style)` (64 x 64),
+`picture(pid, bg)` (drawn over the place's wall `bg`), `plate(im, words, cx, y)` (the plates over ways, the
+notes' BAY, the door faces' names), `SIGN` (ground, ink, rim, dark: MAP18's pictogram plates). Text: `gfx.text`
+has no Q, and its K reads badly at size 1. No wall, floor or ceiling in a door's colour (MAP17: RED, GREEN, BLUE,
+TEAL, VIOLET and the stamps' RED, GREEN, BLUE; MAP18: TEAL, ORANGE, BLUE, RED, GREEN). Build with
+`AJAR_LOOK17=<n> AJAR_LOOK18=<n>`, run the checks below, shoot both maps, put the page again.
+
+**Checks** (quick builds; S the scratchpad):
+1. Look 0. `build/base.pk3` built first from the untouched worktree (commit dfe7211). The switches unset
+   (`build/unset.pk3`) and `=0`: `python3 tools/look17_compare.py same build/base.pk3 build/unset.pk3
+   zscript/map17.zs zscript/map18.zs` -> `4897 entries and 4897; differ: ['zscript/map17.zs',
+   'zscript/map18.zs']; only in one: none` / `OK`, the same for `=0`; the classic packages (`AJAR_CLASSIC_OUT`):
+   `7 entries and 7; differ: none` / `OK` both. The build's lines: `MAP17's look: hall 0, press 0, kiln 0, label 0,
+   wing 0 (as built: nothing dressed)`, `MAP18's look: yard 0, halls 0, ways 0, rooms 0, canteen 0, basement 0 (as
+   built: nothing dressed)`.
+2. Look 1 (`AJAR_LOOK17=1 AJAR_LOOK18=1`, `build/look1.pk3`) against `unset.pk3`: `python3 tools/look17_compare.py
+   look build/unset.pk3 build/look1.pk3` -> `112 new textures of the looks; differ: ['animdefs.txt',
+   'maps/MAP17.wad', 'maps/MAP18.wad']; else: nothing`; `animdefs.txt: the plain one and, after it: 'switch AJ17L10
+   on pic AJ17L10N tics 0'` (the lever over the cabin's wall); MAP17 `lines with dontpegtop: 35 plain, 178 in the
+   look`, `things the same: 155`, `sectors the same (heights, light, tags, specials, user fields): 138; 102 with
+   other flats`, `line specials the same: 17 lines with a special, 11 kinds`, `lines the same once joined: 458 plain
+   lines, 471 in the look (6 cut into pieces, 13 pieces more)`; MAP18 `lines with dontpegtop: 72 plain, 1587`,
+   `things the same: 519`, `sectors the same ...: 876; 731 with other flats`, `line specials the same: 101 lines
+   with a special, 70 kinds`, `lines the same once joined: 2817 plain lines, 2835 in the look (9 cut into pieces,
+   18 pieces more)`; `OK`. The classic package the same (`7 entries and 7; differ: none`).
+3. `tools/mapcheck.py map_dispatch` and `map_clockdept`, `tools/thingcheck.py` and `tools/itemcheck.py map_dispatch
+   map_clockdept`, run by hand with `AJAR_LOOK17=AJAR_LOOK18=0` and `=1`: the output identical but the look's own
+   line. Both as built: MAP17 `138 sectors, 155 things, 52 monsters, 3 secret sectors, 2 problems` (two SLOT notes
+   at the closets' panels, x 2144..2176), MAP18 `876 sectors, 519 things, 203 monsters, 1 secret sectors, 2
+   problems`; things `map_dispatch things check: 0 problems`, `map_clockdept things check: 2 problems` (SAME SPOT
+   3001 at (5600, 2400), 20030 at (5800, 1700)); items 0 problems both.
+4. Smoke on looks 0 (`unset.pk3`) and 1 (`look1.pk3`), the check lines (`AJARTEST name=0|1`) identical:
+   MAP17 MODE=1 62 checks, 0 failed, `levelExited=1`; MAP17 MODE=3 39 checks, 0 failed; MAP18 MODE=1 12 checks
+   (`levelExited=1`); MAP18 MODE=2 12 checks (`levelExited=1`); TIMEOUT 300 and 600, none cut off.
+5. Every view of looks 0 and 1 of both maps looked at on the sheets (and the doubtful ones whole): no missing
+   texture, no hall of mirrors, nothing stretched or shifted, the plates readable, nothing in a door's colour.
+
+**Known and left.**
+- The tower's dial is above view 7 (seen in view 6); the caption says so. Moving the view needs a build.
+- Sides inside the frames' and doorways' trim sectors (their recesses) keep MAP11's walls: frames and their trim
+  are untouched, as decided.
+- MAP17 view 4 stands in the cell's secret; the red "A secret is revealed!" shows in both looks.
+- (Looks 2 and 3 were built the same day by a worker each: the sub-sections below.)
+
+### Look 3, "Sorting Office", as built (2026-12-04, a worker on Opus; `tools/gfx_look17_3.py`, commit 19fe4f6)
+
+The Post Box taken at its word: the Institute's mail and parcels office. No wall, floor or ceiling in a door's
+colour; the pine kept honey to brown by low saturation; every clock face at a quarter to twelve.
+
+**All through.** Offices and ways ("distemper"): cream above a pine picture rail, buff distemper, a moulded cap at
+96, honey matchboard to a brown skirting. Floors: brown lino in offices and ways, scrubbed pine boards in the work
+rooms, York stone flags at the entrances and in the press hall. Ceilings: cream plaster with an enamel pendant shade
+in each 64 bay, plain plaster in small rooms, pine-boarded ceilings with a glazed skylight strip in the big halls.
+Plates over ways and door names: a signwritten dark varnished board with gilt letters; pictogram plates cream, brown
+ink, a brass rim. Furniture: DS a pine pedestal desk with a kneehole; US a panelled counter front with a brass-edged
+top; B4/B6 a sorting bench with sacks on its shelf; B9 a sorting frame on its stand; TS a scrubbed table; SK ledger
+shelves; TK a repair bench with a vice; PS a stone loading stage with a pine rubbing strip; PI/MC a plastered pier on
+a panelled base; SR and steps a pine riser with a brass nosing. Tops: a leather desk top, varnished pine, scrubbed
+deal.
+
+**MAP17.** `hall` the receiving office: distemper with a run of pigeonhole sorting frames on the dado's cap,
+scrubbed boards, a skylight ceiling; WS is a PARCEL CHUTE / STAND CLEAR enamel plate. `store` a sack store: a hook
+rail with canvas MAIL sacks over the dado, boards, a boarded ceiling. `press` the baling room: pine boarded to the
+picture rail with a chair rail, flags, skylight. `kiln` the sealing oven: cream glazed brick over a black enamelled
+iron dado with a brass rail, buff quarry tiles, plain plaster, stone step faces; GA is a brass OVEN thermometer and
+a bell pull. `label` distemper, boards, plaster. `wing` the parcels counter: a panelled counter front as its dado
+under a brass-edged top, brown lino, skylight; the B6 racks are brown-paper parcels. `closet` a strongroom:
+cream-painted riveted steel over a brown dado, lino, plain plaster. `way` distemper, lino, plaster. Pictures (7):
+on the hall's south wall canvas MAIL sacks on brass hooks (192..320, 0) and an enamel RECEIVING OFFICE (448..512,
+0); the press hall's south wall a NOTICES board; the kiln's south wall a rack of brass seals and sticks of wax,
+SEALS; labelling's north wall a rack of RUBBER STAMPS; the wing's south wall TIMES OF COLLECTION (8.30 AM, 11.00
+AM, 2.15 PM, 5.30 PM, 7.00 PM: invented); beside the bay (1728, -64..0) a brass parcel scale on a shelf.
+
+**MAP18.** `yard`, `court`: buff render scored as ashlar, a stone coping with rain streaks, a stone plinth, flags;
+the court's paths small square flags, its beds a stone kerb and earth. `tower`: render with stone bands and
+round-headed belfry louvres; over each doorway a round dial at 11:45, where look 1 has its dial. `hut`,
+`hutarchive`: matchboard to 128 under distemper, boards; the hut's archive SK full-height pigeonholes. `regulator`
+the time office: pine panelled floor to cornice (the levers drawn on it), lino, plaster. `delay` the sorting floor:
+as MAP17's hall (sorting frames over the dado), scrubbed boards, the lanes (`rug`) brown lino strips with brass
+edges, the lights (`lite`) skylight glazing, a pine-boarded ceiling. `stairhall`, `foot`, `flight`, `head`: a
+panelled dado, a dark pine handrail on brass brackets, distemper; boards on the hall floor and honey stair boards
+on foot, flight and head; pine risers with brass nosings. `rotunda` the public hall: panelling over a ring of
+writing desks as the dado, a honey strip floor, skylight. `porch`, `entrance`: a panelled dado under distemper,
+flags, plaster; PI plastered piers with a moulded cap and a panelled base. The other ways, `cloak` and the upper
+rooms: matchboard and distemper on lino, plaster ceilings (`drawing` pine plan chests, `archive` ledgers,
+`workshop` boards and a skylight, its TK a repair bench, `car` panelled, boards). `canteen`, `kitchen` the
+refreshment room: tongue and groove under a plate shelf with plates stood on it, cream above, brown and cream lino
+squares (32); the canteen's DS a panelled servery, the kitchen's TK a black enamelled range with a brass rail;
+`steps` limewash, flags, joists. Basement (the dead-letter store): limewashed brick with a pier in each 64 bay,
+flags, limewashed joists and boards; cellar TK parcels in brown paper (192), stores SK racks of parcels and sacks
+(192); the boiler room soot over the limewash, a black iron boiler with a brass water gauge and plates (224), a
+caged lamp in the joists (KQ). MAP11's pictures: NB a round clock over SORTING OFFICE; SD panelled glazed pine
+double doors in a stone surround; CT capes and caps on brass hooks; MN TEA 1D / COCOA 1D / BUNS 1D / SOUP 2D and a
+nickel urn; CI a sorting frame. Pictures (9), on the walls look 1 found plain: the yard's south wall a black iron
+letter box in a stone surround, LETTERS, 7.00 PM; the entrance's south wall TIMES OF COLLECTION; the time office's
+north wall the master clock in a long case, 11:45, its pendulum still; the sorting floor's south wall MAIL sacks;
+the north corridor NOTICES; the drawing office a shelf of ledgers; the workshop a rack of rubber stamps; the
+refreshment room a clock at 11:45 over REFRESHMENTS; the boiler room DEAD LETTERS / NO ADMITTANCE.
+
+**Bends.** The kiln's "black enamelled iron range" is a dado with a brass rail (the kiln itself no look touches).
+The ways' plaster ceilings carry a pendant in every 64 bay (a flat is 64 square): a grid of small shades in a
+corridor. **Known and left.** The rotunda's lit patch and the kiln's glow tint the floors warm (the sectors' light
+colour, as in looks 0 and 1). Under the stair's flight the lower wall shows the stair hall's cream top band (MAP18
+view 11).
+
+**Checks of look 3** (quick builds, against `build/unset.pk3` rebuilt after main was merged in): `look17_compare.py
+look`: `110 new textures of the looks; differ: ['animdefs.txt', 'maps/MAP17.wad', 'maps/MAP18.wad']; else:
+nothing`, things 155 and 519 the same, sectors 138 and 876 the same, `OK`; the classic package identical. mapcheck,
+thingcheck, itemcheck of both maps identical to look 0's. Smoke: MAP17 MODE=1 62 checks before the exit, 0 failed,
+`levelExited=1`; MODE=3 39; MAP18 MODE=1 and 2 12 each, `levelExited=1`; the sorted lines identical to look 0's
+(a MODE=1 run left to its timeout goes on into the next map and prints that map's first checks: 65 lines then).
+
+### Look 2, "Plant No. 2", as built (2026-12-04, a worker on Opus; `tools/gfx_look17_2.py`, commit c2b7066)
+
+The Institute's production block of the Post Box years, a closed establishment's small factory of the 1960s and
+70s, used hard. No wall, floor or ceiling in a door's colour: concrete greys, buff, black, hazard yellow, the
+grey-brown of machine enamel. Every clock face at a quarter to twelve.
+
+**All through.** Precast concrete panels, 64 wide: their joints (horizontal ones every 128 from 160 above the
+floor), form-tie holes, rust runs and weather streaks; a dado of dark grey-brown machine enamel to 96, a gloss edge,
+a thin worn buff line over it, chips and scuffs, grime at the foot; ribbed concrete slab ceilings, two ribs a tile,
+a strip light on each tile (darker and sooted in the press hall and the kiln; painted pale in offices, the canteen,
+the closets and the lift car; bare and damp without lights in the basement); glass brick, three rows high in the
+halls 256 and up (the receiving bay, the press hall's sooted, the dock, the test track, the rotunda, the entrance);
+step faces concrete under a steel nosing with a hazard edge (the stair's risers a yellow-painted nosing). Name
+plates over ways, door faces and BAY: buff painted steel, a black rim, black letters; MAP18's pictogram plates
+buff, black.
+
+**MAP17.** `hall` a receiving bay: panels, glass brick, the dado, a black and yellow kick band at the foot, asphalt
+with yellow bay corner marks; `store` a stock room, steel shelving with stencilled cartons, screed. `press` a heavy
+shop: sooted panels, riveted steel plate lining to 96 under a steel angle, an oil-dark concrete floor. `kiln` a
+furnace room: heat-stained panels, a lagged white casing banded in steel along the wall on bearers, heat-stained
+concrete with ash. `label` a packing room: buff enamel over the panels, the dark dado, screed; its B6 a steel
+workbench. `wing` a shipping dock: panels, glass brick, a steel fender rail, a hazard kick band, worn asphalt with
+tyre marks; its racks pallet racking (a yellow beam, stencilled cartons on a pallet). `way` plain panels on grey
+lino. `closet` a locker room: grey lockers with louvres, card holders and handles, lino. Pictures (7), on look 1's
+walls: the hall's south wall GOODS INWARDS / ALL DELIVERIES TO BE BOOKED IN AND CHECKED and a hazard board MIND
+FORK TRUCKS; the press hall's south wall DANGER / KEEP HANDS CLEAR OF THE PRESS; the kiln's south wall a FURNACE
+TEMP chart (an invented curve); labelling's north wall the stencil bench (a pegboard of letter stencils over a
+steel bench, a tin and a brush); the wing's south wall a weighbridge's dial cabinet, WEIGHBRIDGE, MAX 5000 KG;
+beside the bay BAY / 105 stencilled big (105 is the dispatcher's board's number for the bay). MAP11's pictures: WS a
+hazard board STAND CLEAR OF THE CHUTE; GA a steel panel FURNACE with two gauges, TEMP and DRAUGHT.
+
+**MAP18.** `yard`, `court`: panel walls under a coping with long weather streaks, the dado, concrete slab paving (32
+square); the court's paths small buff slabs, its beds a precast kerb and earth; the yard's stage concrete under a
+steel nosing and a hazard edge. `tower`: board-marked concrete with cast bands and a slot of glass brick; over the
+doorways a square dial at 11:45, where look 1 has its dial. `regulator` a control room: grey steel cabinets all
+round (louvres, label holders, stencilled 2-07), the levers drawn where they stand, lino. `delay` a test track:
+panels, glass brick, the dado, asphalt; its lanes asphalt with white painted edges, its lights a continuous strip
+fitting. `stairhall`, `foot`, `flight`, `head`: panels, the dado, a painted steel handrail on brackets, screed,
+risers with a yellow nosing. `rotunda` a panel hall with glass brick and bay marks. The ways: panels over the dado
+on grey lino, ribbed slab; the porch slab paving; the entrance a hall with glass brick, its piers concrete with a
+black and yellow band about their foot; the cloakroom's counter steel; the lift's car steel plate with a rail and a
+kick band, a tread-plate floor. The upper rooms, the norm-setting bureau: buff paint over the panels under a picture
+rail, the dark dado, vinyl tiles, painted slab; grey steel desks, the drawing office's grey steel plan chests, the
+archives' steel shelving with box files; the workshop panels on bay-marked asphalt, its machines grey enamel with
+hand wheels over a hazard plinth (stencilled 2-114); ORANGE's store panels on screed, steel benches. `canteen`:
+pale paint over a grey glazed tile dado, terrazzo, tables with a buff top, an aluminium edge and grey legs, a steel
+counter; `kitchen` pale tiles to 160, terrazzo, steel ranges; `steps` a service duct. Basement, service ducts:
+darker damp panels, two lagged pipes along the top on brackets, the dado, bare damp concrete, bare slab; the cellar
+stacked oil drums on pallets (stencilled), the stores steel shelving with cartons; the boiler room sooted, a caged
+bulkhead lamp, its boilers in grey casing with a gauge, a plate NO 2 and a hazard plinth. Pictures (9), on look 1's
+walls: the yard's south wall PLANT NO 2 / NO UNAUTHORISED ENTRY / PASSES MUST BE SHOWN; the entrance's south wall a
+time clock at 11:45 between two card racks; the control room's north wall a chart recorder, RECORDER; the test
+track's south wall CAUTION / TESTS IN PROGRESS; the north corridor SAFETY FIRST / REPORT ALL ACCIDENTS AT ONCE; the
+drawing office's south wall an OUTPUT bar chart against a dashed NORM (invented figures); the workshop's south wall
+NOTICE / GOGGLES MUST BE WORN; the canteen's south wall a SHIFT ROTA (crews A, B, C by day; no fact of the level);
+the boiler room's north wall BOILER HOUSE / AUTHORISED PERSONS ONLY. MAP11's pictures: NB a square electric clock
+at 11:45 and WORKS OFFICE; SD a steel roller shutter between hazard posts, KEEP CLEAR; CT overalls and a white
+helmet on pegs; MN the steel serving hatch, half up, and a MENU board (SOUP, STEW, BREAD, TEA); CI a grey steel
+card index cabinet.
+
+**Bends.** MAP17's hall has no pier furniture (its piers' faces are the hall's wall), so the hall has a hazard kick
+band along every wall instead of hazard-edged piers; MAP18's entrance piers have the band. The time clock and its
+card racks hang in the entrance, the works' way in, not in the upper rooms; the timekeepers' room has no picture of
+its own. **Known and left.** Bay corner marks repeat every 64 on the asphalt and each ceiling tile has a strip
+light: a dense grid in the big halls. The dado (96 of 192) makes the ways and the bureau read dark.
+
+**Checks of look 2** (quick builds, against `build/unset.pk3` rebuilt after main was merged in): `look17_compare.py
+look`: `116 new textures of the looks; differ: ['animdefs.txt', 'maps/MAP17.wad', 'maps/MAP18.wad']; else:
+nothing`, things 155 and 519 the same, sectors 138 and 876 the same, `OK`; the classic package identical. mapcheck,
+thingcheck, itemcheck of both maps identical to look 0's. Smoke: MAP17 MODE=1 62 checks, 0 failed, `levelExited=1`;
+MODE=3 39; MAP18 MODE=1 and 2 12 each, `levelExited=1`; MAP18's and MAP17's own lines identical to look 0's. Not
+explained: after MAP18 MODE=1's exit the run goes on into MAP19 for under a second before the test's quit, and
+MAP19's first two checks (`startsOnThePlayer`, `wordsAtStart`, at its tic 3) printed in look 0's two runs and look
+1's one, in neither of look 2's two; MAP19 and all scripts are byte for byte the same in the packages.
+
+### The board, published (2026-12-04)
+
+https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h : one page, MAP17's five rows then MAP18's six, in each row "0 as
+it is (Post Box)" and looks 1 to 3 (18 and 30 views a look), a button "As MAP17" on MAP18's part, the picks as one
+line to paste. A copy of its folder and the eight contact sheets: `~/data-rescue-2026-12-04/board17/`. Not chosen
+yet: `MIX` is 0 for every group, so the game's build is the level as it was. When Vadim has picked: `MIX` in
+`tools/look17.py`, the diff of the unset build against the `AJAR_LOOK17/18=<n>` builds that were tested, and the two
+lines of "Owed" (MAP17, MAP18: a look of its own) struck.
