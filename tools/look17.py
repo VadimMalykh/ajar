@@ -19,7 +19,9 @@ that every side showing one of MAP11's textures of Post Box (AJI<part>3, and the
 door faces, MAP18's signs, MAP17's notes and MAP18's levers drawn on Post Box's walls) shows its place's
 instead. What is not MAP11's (frames, far sides and their trim, glass, belts and curbs, crates, the
 dispatcher's boards, the checkers' boards and lamps, the kiln and the machines, shutters, the night
-rooms, the lift's buttons, the doorways' arches) is never touched. The look's own pictures are hung by
+rooms, the lift's buttons, the doorways' arches) is never touched, but for one thing: over the clock
+tower's four fixed doorways, seen from the court, the arch's face (AJARCH, the upper) becomes the place's
+"over" wall when the look has one (look 1: the tower's dial). The look's own pictures are hung by
 cutting a wall (a line split, no new sector).
 """
 import os
