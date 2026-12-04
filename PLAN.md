@@ -189,8 +189,10 @@ frame takes any door" (below: the other maps' frames stay owed there).
     hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
     not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
     lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
-    not to pass over. (MAP26's fourth version settled it with a grille that has no gap: BLUE's far side is a look
-    and no way, so an open frame lets nobody round anything.)
+    not to pass over. (MAP26 settled it with a pane of glass in the mouth of BLUE's far side (2026-12-05; its fourth
+    version had a grille with no gap across the room until then): BLUE's far side is a look and no way, so an open
+    frame lets nobody round anything. Vadim wants no grille in any night room: "This idea with grid in way-out is
+    not great ... Way-out should be clean" (MAP24), "Same for map26 - don't like grid here at all", 2026-12-05.)
   - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
     (plain brass, as MAP20's and MAP26's) is Vadim's to say.
   - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
@@ -35273,6 +35275,11 @@ Regression on the same package: `MAP=KENNEL` MODE=1 `checks=30 failed=0`, MODE=2
 
 ## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; built 2026-12-03: "... as built", below)
 
+(2026-12-05: the grille across the night room (point 4, point 5, "The model": NRW and NRE) is gone. Vadim: "Same for
+map26 - don't like grid here at all". The room is clean and whole; BLUE's far side is behind one pane of glass in
+its mouth instead, a look into the room and no way, so NRW and NRE stay two places with no way between: "MAP26: the
+night room without its grille", at the end.)
+
 **Vadim** (2026-12-03): "Let's go with our owed plans for map26 if it's not prevented by any other owed stuff, that
 should be done before it." Nothing prevents it: what stands before MAP26 in "The order" (MAP23's cells, the looks of
 17 and 18, the C items) touches no file of MAP26's, and MAP25's "the way out meets MAP26's start" changes only
@@ -35438,6 +35445,10 @@ him after this version is played: the session's candidates were The Pit, Nirvana
 Monster Condo's library).
 
 ## MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)
+
+(2026-12-05: the grille with no gap (`grille="shut"`, "The way out" below and its tests) is gone: `grille="glass"`,
+a pane in the mouth of BLUE's far side, the room whole; the supplies stay where they lie. "MAP26: the night room
+without its grille", at the end.)
 
 Built by a worker (Claude Opus) from the section above, in the task `map26-fourth`. Everything is as decided there
 but what is listed under "Different from the design".
@@ -37989,3 +38000,73 @@ starts on id's start AFTER with empty hands, as MAP26 does.
 and the breach. The key order is id's (yellow, blue, red: id's own machinery ties the red skull to the blue
 door), so what the player lays out is the way to each and not their order. One foreign place, with one door.
 Doors 24, 140 and 18 are not hinge doors (the lab may still show more than the level uses).
+
+## MAP26: the night room without its grille (built 2026-12-05)
+
+**Vadim** (2026-12-05, having played MAP26 to its end, with a screenshot of the endless room through BLUE in the brass
+frame, the grille's bars in every repeat): "Same for map26 - don't like grid here at all" (the same as his note on
+MAP24: "This idea with grid in way-out is not great ... Way-out should be clean").
+
+**The design** (decided by Claude on Fable): the room itself is clean and whole; the barrier is one pane of glass in
+the mouth of BLUE's far side. Why a barrier at all: BLUE's far side is the room's west end and the brass frame its east
+end; whoever walked from BLUE's far side to the brass frame would hang another door there and bring BLUE in through it,
+or take the skulls and open id's bars from inside, and skip the Circle of Death, The Citadel and the last fight. In the
+model the two are two places with no way between (NRW, NRE), and that stays exactly so: `tools/puzzle26.py` changed in
+its docstring only.
+
+**What is built.**
+- `ajarmap.way_home(grille="glass")`: the room as with no grille (xs = [x, x + 320]: no line across its middle); the
+  west mouth line (x, lo)-(x, hi), the one that carries the mouth id 590, is two-sided with `blocking`,
+  `blockprojectiles` and `blockhitscan` (not `blockeverything`: GZDoom's sight checks stop at such a line; not
+  `blocksight`), and the middle texture AJPANE on both sides, laid as one picture over the three pieces the room's
+  cells cut it into (`exact`), scaled to the opening when it is not 128 by 128 (MAP26's is). `grille=True` and
+  `grille="shut"` stay in the code as they were; nobody calls "shut" any more, and no night room is to have a grille.
+- AJPANE (`tools/gfx.py`, 128 by 128): nearly clear (a cool tint, alpha 30 at the top to 19 at the foot), three thin
+  diagonal glints (two parallel in the upper left, one through the middle at eye height, so that it is seen from the
+  far side's recess where the pane is all the view), a hair of brass (one texel) at its edge; no frame, no mullion.
+  AJGLAS was not used: a steel frame on all four sides, which at 128 wide tiles twice into a mullion.
+- MAP26 (`tools/map_anydoor.py`) calls `way_home(..., grille="glass", ...)`; everything else of the way out as it was
+  (the brass frame takes any door, frame 109 with the rusted TEAL leaf, the skulls on the runner, id's bars, the
+  forecourt, the soulsphere and the medikit where they lay; the candelabrum of the north-east corner stays out). The
+  level has 618 sectors (3 fewer: the room is no longer cut at x 160).
+- What the player meets: through BLUE hung anywhere he comes out in the far side's recess (own x -16..0) and stands
+  behind the pane; he sees the whole room, the brass frame at its far end, the skulls, the rusted leaf; he goes no
+  further, and back the way he came. Come through, his middle is 2.2 short of the glass walking, 6.3 running (his box
+  then reaches past the line, which GZDoom allows on the far side of a portal; he is not stuck: turned round, he walks
+  back through BLUE).
+- **The west end once the way out is built.** `AjarHandler.ComeHome` makes a home mouth that blocks (the line's
+  `ML_BLOCKING`) an exit by push as well as by crossing (`SPAC_Cross | SPAC_Push`): walked into, the pane ends the level
+  as the other mouth does when crossed. `LeaveHome` puts the activation back (the mouths as at load) when the door comes
+  down again. A rule keyed on the line, not on MAP26; no other night room has a blocking mouth, and every other map's
+  wad is byte for byte as before.
+
+**The checks** (2026-12-05, the worktree's full build, `AJAR_OUT=build/m26.pk3 AJAR_CLASSIC_OUT=build/m26-classic.pk3`;
+smoke tests in the tools image):
+- The model (run once more, the file's hash changed): its lines as before, all True, 935973 states, 7527272 moves, the
+  end only with BLUE in the brass frame and 667 (42657), the four free orders (82535 / 84433 / 102431 / 88235), the
+  shortest way 15 moves.
+- MAP26 MODE 1: 88 checks, 0 failed, `levelExited=1`. Its walk 10b is now the pane's: through BLUE in E into the recess
+  (11762.2, 2512.0: NX - 13.8); a walk at the pane and a walk aslant stop there (the furthest east NX - 13.8); the brass
+  frame, the blue skull and the rusted leaf are seen from the recess (`CheckSight`); a bullet fired at a zombie 200
+  into the room puffs at NX - 4, the zombie whole; back through BLUE turned round; a run from 160 before E stops at
+  (11766.3, 2512.0: NX - 9.7); back again.
+- MODE 2: 90, 0 failed (BLUE's eight "Through" now also want x < NX; its "Back" walks start where he stands, turned
+  round: 60 in front of BLUE's far side is beyond the pane). MODE 3: 15, MODE 4: 1, MODE 5: 5, MODE 6: 26, MODE 7: 14,
+  all 0 failed.
+- MODE 8: 56 checks on skills 1, 3 and 5 (`+skill 0`, `2`, `4`), 0 failed, each ending `levelExited=1` at the pane
+  (tic 4740). New: BLUE, carried in through the TEAL leaf, walked at the pane, stays in the room (11792, 2512);
+  the mouths built `243/17/0` on the pane's three pieces (Exit_Normal, cross and push) and `243/1/0` on the brass
+  frame's; BLUE taken down, the mouths as at load and the pane stops him again; BLUE hung again; walked into, the pane
+  ends the level.
+- MODE 9: 82 views (79 until now): 24, 69 and 70 retaken (looking west at BLUE's far side behind the pane; BLUE in E
+  from the hub, the pane and the whole room beyond it; the room from its west end), 79 from the recess where he stands,
+  80 the room built, looking east into the brass frame as Vadim stood (the room again, behind the pane), 81 the room
+  built, looking west at the pane. MODE 10: 17 looks, 9 and 10 retaken. Looked at: no bars anywhere but id's three in
+  the south wall's opening; the pane reads as glass (its glints and brass edge) and is clean.
+- The labs EIGHT (MODE 1, 34) and CLASSIC (MODE 1, 33), MAP24 (MODE 1, 66, `levelExited`), MAP25 (MODE 1, 131,
+  `levelExited`): 0 failed. Every map's wad but MAP26's byte for byte as main's build (60 in ajar.pk3, 6 in the classic
+  package).
+- `classic.py mapcheck MAP26` 96 problems, `thingcheck` 20, `itemcheck` 0: the same lines as main's code (but the
+  sector count); `leafcheck` of MAP26 the same as main's package (frames 109 and 190 clear as posed).
+
+**Not played by hand.**

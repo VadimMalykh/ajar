@@ -247,8 +247,8 @@ class Map26 : EventHandler
 // Map26Test (on the eight doors lab's test, EightTest: its helpers, lines by id, walking, hanging):
 //   1 the way through, start to the way out, with its fights played: behind the trap with GREEN, the crusher's fight,
 //     the secret (the nook, VIOLET, the blue armour room, left by VIOLET alone), the waves, the cyberdemon's fight
-//     through YELLOW, the locks, BLUE out of NW's niche (the ledges down), BLUE hung early in E (the night room's west
-//     half through it, the grille shut), the SE gate with the blue card, the pit, the first doorway into the Circle's
+//     through YELLOW, the locks, BLUE out of NW's niche (the ledges down), BLUE hung early in E (through it BLUE's far
+//     side, behind the pane of glass in the night room's west mouth: walked and run at, nobody passes), the SE gate with the blue card, the pit, the first doorway into the Circle's
 //     east court, half-way round the ring to id's blue door, room 36, id's red door with the red card, the third doorway
 //     (id's exit) into The Citadel, its courtyard's doorway into the arena, 666 and 667, BLUE left in the yard's frame,
 //     up the stair, the first TEAL leaf hung in frame 104, BLUE fetched, through TEAL into the night room's east half,
@@ -272,8 +272,9 @@ class Map26 : EventHandler
 //     whole Circle's things of id's (the bridge by id's switch or the islanders' deaths, once; the booth to the high
 //     ledge and its cells; the shaft's blocks; the three secrets counted); The Citadel's numbers; the night room's
 //     rules (the bars refuse the cards, the rusted leaf stays, any door hangs in the brass frame and only BLUE makes
-//     the way out) and the second walk (BLUE left in E, seen through; TEAL hung in N; BLUE fetched through it);
-//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 69 since 2026-12-03);
+//     the way out) and the second walk (BLUE left in E, seen through; TEAL hung in N; BLUE fetched through it; since
+//     2026-12-05 not carried out through the pane; the way out shut and built again; the pane ends the level, built);
+//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 69 since 2026-12-03, 82 since 2026-12-05);
 //  10 the look board's tour (tools/smoke_MAP26_10.cfg).
 class Map26Test : EightTest
 {
@@ -737,20 +738,29 @@ class Map26Test : EightTest
 		if (Seg(40) && tt == 39) Check("nwFromBehindWithTheKey", GateOpen(NW) > 56 && h.carried == blue, String.Format("NW %.0f open; %s", GateOpen(NW), Where(mo)));
 		if (At()) WalkTo(1900, 2680);
 		if (Seg(40) && tt == 39) Check("backIntoTheHubWithBlue", PieceOf(mo) == 1 && InHub(mo) && h.carried == blue, Where(mo));
-		// 10b BLUE hung early in E: through it the night room's west half (BLUE's far side), the grille across the room with
-		// no gap (the fourth version: walked at along the runner and by the south wall, nobody passes); back through BLUE,
-		// BLUE taken down again
+		// 10b BLUE hung early in E: through it BLUE's far side, its recess behind the pane of glass in the night room's west
+		// mouth (since 2026-12-05; until then a grille across the room's middle): walked at straight and aslant, and run
+		// at from the hub, nobody passes; the room is seen through it (the brass frame, the skulls, the rusted leaf), a
+		// shot and a rocket do not pass; back through BLUE from where he stands (turned round), BLUE taken down again
 		if (At()) PoseAt(mo, E, 48);
 		if (At()) PressUse(mo);
 		if (At()) Check("blueHungEarlyInE", blue.frame && blue.frame.args[0] == E && !h.carried, h.said);
 		if (Seg(20)) {}
-		if (At()) Into(mo, E);
-		if (Seg(30) && tt == 29) { Keys(); Check("throughBlueIntoTheNightRoomsWestHalf", CameOut(mo, FBLUE, 0) && mo.pos.x < NX + 160, OutAt(mo, FBLUE)); }
-		if (At()) { Pose(mo, NX + 100, NY + 128, 0); WalkTo(NX + 280, NY + 128); }
-		if (Seg(60) && tt == 59) { Check("theGrilleHasNoGapOnTheRunner", mo.pos.x < NX + 160, Where(mo)); Pose(mo, NX + 100, NY + 24, 0); WalkTo(NX + 280, NY + 24); }
-		if (Seg(60) && tt == 59) Check("theGrilleHasNoGapByTheSouthWall", mo.pos.x < NX + 160, Where(mo));
-		if (At()) Into(mo, FBLUE, 60);
+		if (At()) { Into(mo, E); paneMax = -99999; }
+		if (Seg(30)) { TrackPane(mo); if (tt == 29) { Keys(); Check("throughBlueIntoTheRecessBehindThePane", CameOut(mo, FBLUE, 0) && mo.pos.x < NX, OutAt(mo, FBLUE)); } }
+		if (At()) WalkTo(NX + 280, NY + 128);
+		if (Seg(60)) { TrackPane(mo); if (tt == 59) { walking = false; Keys(); Check("thePaneStopsAWalk", PieceOf(mo) == 0 && mo.pos.x < NX && paneMax < NX, Where(mo) .. PaneSaid()); } }
+		if (At()) WalkTo(NX + 280, NY + 24);
+		if (Seg(60)) { TrackPane(mo); if (tt == 59) { walking = false; Keys(); Check("thePaneStopsAWalkAslant", PieceOf(mo) == 0 && mo.pos.x < NX && paneMax < NX, Where(mo) .. PaneSaid()); } }
+		if (At()) SeenThroughThePane(mo);
+		if (At()) ShotAtThePane(mo);
+		if (Seg(40)) { TrackPane(mo); if (tt == 39) ShotsStopped(mo); }
+		if (At()) { Pose(mo, mo.pos.x, mo.pos.y, 180); Keys(WALKKEY); }
 		if (Seg(40) && tt == 39) { Keys(); Check("backThroughBlueIntoTheHub", CameOut(mo, E, 1), OutAt(mo, E)); }
+		if (At()) { PoseAt(mo, E, 160); Keys(RUNKEY); }
+		if (Seg(60)) { TrackPane(mo); if (tt == 59) { Keys(); Check("thePaneStopsARun", CameOut(mo, FBLUE, 0) && mo.pos.x < NX && paneMax < NX, OutAt(mo, FBLUE) .. PaneSaid()); } }
+		if (At()) { Pose(mo, mo.pos.x, mo.pos.y, 180); Keys(WALKKEY); }
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughBlueIntoTheHubAfterTheRun", CameOut(mo, E, 1), OutAt(mo, E)); }
 		if (At()) UseLeaf(mo, blue, E);
 		if (At()) Check("blueTakenDownFromE", h.carried == blue && !blue.frame, h.said);
 		if (At()) PoseAt(mo, SE, 48);
@@ -839,6 +849,46 @@ class Map26Test : EightTest
 		if (At()) Check("blueInTheBrassFrame", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said);
 		if (At()) Into(mo, BRASS, 48);
 		if (Seg(60) && tt == 59) Check("levelNotEnded", false, Where(mo));
+	}
+	// the pane of glass in the night room's west mouth (x NX, y NY + 64..192; BLUE's far side's portal 16 behind it, at
+	// NX - 16): the furthest east the player came while behind it, what is seen and what a shot does
+	double paneMax;
+	Actor paneZombie;
+	int paneZombie0;
+	string panePuff;
+	double panePuffX;
+	void TrackPane(Actor mo)
+	{
+		if (PieceOf(mo) == 0 && mo.pos.x > NX - 200 && mo.pos.x < NX + 400 && abs(mo.pos.y - (NY + 128)) < 200) paneMax = max(paneMax, mo.pos.x);
+	}
+	string PaneSaid() { return String.Format("; the furthest east behind the pane NX %+.1f (the pane at NX, the far side's portal at NX - 16)", paneMax - NX); }
+	Actor First(class<Actor> cls) { let it = ThinkerIterator.Create(cls); return Actor(it.Next()); }
+	void SeenThroughThePane(Actor mo)
+	{
+		AjarFrame f = h.FindFrame(BRASS);
+		Actor sk = First("BlueSkull");
+		bool fr = f && mo.CheckSight(f, SF_IGNOREVISIBILITY);
+		bool skull = sk && mo.CheckSight(sk, SF_IGNOREVISIBILITY);
+		bool leaf = tealRusted && mo.CheckSight(tealRusted, SF_IGNOREVISIBILITY);
+		Check("theRoomIsSeenThroughThePane", fr && skull && leaf, String.Format("from %s: the brass frame %d (%s), the blue skull %d (%s), the rusted leaf %d (%s)",
+			Where(mo), fr, f ? Where(f) : "none", skull, sk ? Where(sk) : "none", leaf, tealRusted ? Where(tealRusted) : "none"));
+	}
+	// a zombie in the room before the pane, still; the player fires a bullet at it from behind the pane
+	void ShotAtThePane(Actor mo)
+	{
+		paneZombie = Put("ZombieMan", (NX + 200, mo.pos.y), 180);
+		paneZombie0 = paneZombie ? paneZombie.health : 0;
+		mo.angle = 0; mo.pitch = 0;
+		Actor puff = mo.LineAttack(0, 1024, 0, 50, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+		panePuff = puff ? Where(puff) : "none (it hit nothing or the zombie)";
+		panePuffX = puff ? puff.pos.x : 99999;
+	}
+	void ShotsStopped(Actor mo)
+	{
+		bool whole = paneZombie && paneZombie.health == paneZombie0;
+		Check("aShotDoesNotPassThePane", whole && panePuffX < NX + 1, String.Format("the zombie at %s, health %d of %d; the bullet's puff at %s",
+			paneZombie ? Where(paneZombie) : "gone", paneZombie ? paneZombie.health : 0, paneZombie0, panePuff));
+		Remove(paneZombie);
 	}
 	static const double BARX[] = { 204, 224, 244 };     // the bars' middles (blue 200..208, red 216..232, yellow 240..248)
 	const RUNKEY = 0x3200;
@@ -956,8 +1006,10 @@ class Map26Test : EightTest
 				if (At() && KeyGate(id)) { PoseAt(mo, id, 48); PressUse(mo); }
 				if (Seg(25)) {}
 				if (At()) Into(mo, id);
-				if (Seg(30) && tt == 29) { Keys(); Check(dnames[ci] .. names[k] .. "Through", CameOut(mo, far, piece), OutAt(mo, far)); }
-				if (At()) Into(mo, far, 60);
+				if (Seg(30) && tt == 29) { Keys(); Check(dnames[ci] .. names[k] .. "Through", CameOut(mo, far, piece) && (far != FBLUE || mo.pos.x < NX), OutAt(mo, far)); }
+				// back: from 60 in front of the far side; BLUE's (since 2026-12-05 behind the pane, which nobody passes): turned
+				// round where he stands in its recess
+				if (At()) { if (far == FBLUE) { Pose(mo, mo.pos.x, mo.pos.y, InAngle(far) + 180); Keys(WALKKEY); } else Into(mo, far, 60); }
 				if (Seg(40) && tt == 39) { Keys(); Check(dnames[ci] .. names[k] .. "Back", CameOut(mo, id, 1), OutAt(mo, id)); }
 			}
 			if (At()) TakeDown(d);
@@ -1599,11 +1651,27 @@ class Map26Test : EightTest
 		if (At()) Check("blueFetchedFromE", h.carried == blue && !blue.frame, h.said);
 		if (At()) Into(mo, N);
 		if (Seg(30) && tt == 29) { Keys(); Check("blueCarriedThroughTeal", CameOut(mo, FNR, 0) && h.carried == blue, OutAt(mo, FNR)); }
+		// (2026-12-05) BLUE in hand, walked at the pane in the west mouth: it does not go out that way
+		if (At()) WalkTo(NX - 100, NY + 128);
+		if (Seg(120) && tt == 119) { walking = false; Keys(); Check("blueIsNotCarriedOutThroughThePane", PieceOf(mo) == 0 && mo.pos.x > NX && mo.pos.x < NX + 40 && h.carried == blue, Where(mo)); }
+		if (At()) { mouths0 = h.HomeMouths(); PoseAt(mo, BRASS, 48); }
+		if (At()) PressUse(mo);
+		if (At()) Check("blueInTheBrassFrameMakesTheWayOut", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said .. "; the mouths " .. h.HomeMouths() .. " (before: " .. mouths0 .. ")");
+		// BLUE taken down again: the mouths as before, the pane stops him again; hung again
+		if (At()) UseLeaf(mo, blue, BRASS);
+		if (At()) Check("blueTakenDownTheMouthsAsBefore", h.carried == blue && !blue.frame && !h.wayOutBuilt && h.HomeMouths() == mouths0, h.said .. "; the mouths " .. h.HomeMouths());
+		if (At()) { Pose(mo, NX + 100, NY + 128, 180); Keys(WALKKEY); }
+		if (Seg(60) && tt == 59) { Keys(); Check("thePaneStopsHimAgainOnceShut", PieceOf(mo) == 0 && mo.pos.x > NX && mo.pos.x < NX + 40, Where(mo)); }
 		if (At()) PoseAt(mo, BRASS, 48);
 		if (At()) PressUse(mo);
-		if (At()) Check("blueInTheBrassFrameMakesTheWayOut", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said);
+		if (At()) Check("blueHungAgainInTheBrassFrame", blue.frame && blue.frame.args[0] == BRASS && h.wayOutBuilt, h.said);
+		// the way out built: walked into, the pane ends the level as the other mouth does when crossed (ComeHome: a mouth that
+		// blocks is an exit by push as well). The test ends here (levelExited=1; the done line from WorldUnloaded)
+		if (At()) { Info("the way out's mouths, built: " .. h.HomeMouths()); Pose(mo, NX + 100, NY + 128, 180); Keys(WALKKEY); }
+		if (Seg(90) && tt == 89) { Keys(); Check("thePaneEndsTheLevelOnceBuilt", false, Where(mo)); }
 	}
 	double bridgeZ, shaft0;
+	string mouths0;
 	Actor vile;
 	int vileOut, raisedBy;
 	const TAG_CAGE = 10001;          // the lion's door (Tricks and Traps' 20, tag 1)
@@ -1652,7 +1720,7 @@ class Map26Test : EightTest
 		View(mo, 21, DX - 608, DY + 160, 270, "D: the block from the north: frame 104, toward the mancubi's platforms");
 		View(mo, 22, DX - 656, DY - 420, 90, "D: the block from the south: the stair (667), the first TEAL leaf leaning at its top");
 		View(mo, 23, DX - 640, DY + 600, 90, "D: the yard's north wall, frame 105 (behind the 666 walls)");
-		View(mo, 24, NX + 150, NY + 128, 180, "the night room's west half: BLUE's far side in its west end");
+		View(mo, 24, NX + 150, NY + 128, 180, "the night room looking west: BLUE's far side in its west end, behind the pane of glass in its mouth");
 		View(mo, 25, 2016, 2200, 270, "J1 from the hub's S door, looking south (the room narrower: x 1888..2064)");
 		// behind NE: id's launcher's hall
 		if (tic == 20 + 70 * 26 - 40) OpenFrom(mo, NE);
@@ -1737,9 +1805,9 @@ class Map26Test : EightTest
 		// the fourth version: the night room, through BLUE in a hub gate and from inside; the armour room's window; the
 		// Pair; The Citadel's steps, the forecourt, the bars open
 		if (tic == 20 + 70 * 69 - 5) { TakeDown(red); HangIn(blue, E, mo); }
-		View(mo, 69, 2110, 2592, 0, "H: BLUE hung in E: the night room's west half, the grille; beyond it the brass frame, the skulls, the rusted TEAL leaf");
+		View(mo, 69, 2110, 2592, 0, "H: BLUE hung in E: through it the pane of glass in the night room's west mouth; beyond it the whole room, the brass frame, the skulls, the rusted TEAL leaf");
 		if (tic == 20 + 70 * 70 - 5) TakeDown(blue);
-		View(mo, 70, NX + 40, NY + 128, 0, "the night room's west half: the grille across the room, the brass frame beyond it");
+		View(mo, 70, NX + 40, NY + 128, 0, "the night room from its west end, before the pane: the room whole, the brass frame at its far end");
 		ViewAt(mo, 71, FNR, 130, 40, 0, "the night room's east half: frame 109, the rusted TEAL leaf in it (shut: its twin hangs nowhere)");
 		ViewAt(mo, 72, BRASS, 150, 0, 0, "the night room's east half: the brass frame (plain brass: any door), the skulls on the runner");
 		View(mo, 73, AX + 1060, AY + 360, 90, "A: the blue armour room looking north: the ledge (85) a window over the yard");
@@ -1751,7 +1819,15 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 77 - 40) for (int k = 0; k < 3; k++) level.ExecuteSpecial(11, null, null, false, TAG_BAR0 + k, 64);
 		View(mo, 77, NX + 224, NY - 100, 90, "T: the forecourt: the bars open (by script, as the skulls open them)");
 		View(mo, 78, NX + 280, NY + 150, 240, "the night room's east half from before the brass frame: the bars open, the forecourt beyond");
-		if (tic == 20 + 70 * 79 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		// (2026-12-05) the night room without its grille: from BLUE's far side's recess, behind the pane; the endless room
+		// (BLUE in the brass frame, TEAL hung in frame 104: the rusted leaf open), looking east into the brass frame as Vadim
+		// stood, and looking west at the pane
+		View(mo, 79, NX - 14, NY + 128, 0, "BLUE's far side's recess, where he stands come through BLUE, behind the pane of glass: the whole night room, the brass frame at its far end");
+		if (tic == 20 + 70 * 80 - 5) { h.carried = teal; teal.carried = true; teal.Hide(); h.UseFrame(h.FindFrame(FDN), mo); HangIn(blue, BRASS, mo); }
+		ViewAt(mo, 80, BRASS, 170, 0, 0, "the night room built (BLUE in the brass frame; TEAL in frame 104): through BLUE the room again, from behind the pane");
+		View(mo, 81, NX + 290, NY + 128, 180, "the night room built, looking west: the pane in the west mouth, through it the room again");
+		if (tic == 20 + 70 * 82 - 5) { TakeDown(blue); TakeDown(teal); }
+		if (tic == 20 + 70 * 82 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 	void ViewP(Actor mo, int n, double x, double y, double ang, double pitch, string what)
 	{
@@ -1800,8 +1876,8 @@ class Map26Test : EightTest
 		Look26(mo, 8, 1900, 2592, 180, 0, "H: the W alcove opened (the red lock), YELLOW leaning");
 		// the night room (since the fourth version in The Citadel's exit building: x 11776..12096, y 2384..2640), the usual
 		// one in every look
-		Look26(mo, 9, NX + 150, NY + 128, 180, 0, "the night room's west half: BLUE's far side in its west end");
-		Look26(mo, 10, NX + 40, NY + 40, 30, 0, "the night room's west half: the grille, the brass frame beyond it");
+		Look26(mo, 9, NX + 150, NY + 128, 180, 0, "the night room looking west: BLUE's far side in its west end, behind the pane");
+		Look26(mo, 10, NX + 40, NY + 40, 30, 0, "the night room from its south-west corner: the room whole, the brass frame at its far end");
 		// the far sides' places: A's two bays, D's block
 		Look26(mo, 11, AX + 1620, AY + 912, 60, 0, "A: the closet's bay, GREEN's far side in its north wall");
 		Look26(mo, 12, AX + 1036, AY + 288, 270, 0, "A: the blue armour room's bay, VIOLET's far side in its south wall");
