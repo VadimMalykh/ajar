@@ -5,8 +5,8 @@
 <title>Ajar MAP17 and MAP18 looks</title>
 <style>
 /* A choosing sheet, as MAP26's board (design/map26-board.html), with no fonts or anything else fetched: one band per
-   group of each map, its notes and pick on the left, on the right each of its views as a row of four tiles (the level
-   as it is and the three looks). Images: <map>/<look>/view_NN.jpg (tools/board17_shots.sh). */
+   group of each map, its notes and pick on the left, on the right each of its views as a row of two tiles (the level
+   as it was and look 4; looks 1 to 3 refused, off the page). Images: <map>/<look>/view_NN.jpg (tools/board17_shots.sh). */
 :root {
   --bg: #eceef1; --panel: #f8f9fb; --fg: #1a1f27; --muted: #5b6573; --line: #cfd4dc;
   --accent: #b3402e; --chip: #dfe3e9; --pick: #1f6f5c;
@@ -47,7 +47,7 @@ header { display: flex; flex-direction: column; gap: 10px; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .when { display: flex; flex-direction: column; gap: 6px; }
 .when > h3 b { color: var(--fg); }
-.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 12px; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .opt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .opt button.shot { all: unset; cursor: zoom-in; display: block; line-height: 0; border: 1px solid var(--line); }
 .opt img { width: 100%; height: auto; aspect-ratio: 819 / 472; display: block; background: var(--chip); }
@@ -65,10 +65,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 <div class="wrap">
   <header>
-    <div class="stamp"><b>Not chosen yet</b> &nbsp;MAP17 "Made to Order" and MAP18 "Time and Motion" · captured 4 Dec 2026 · GZDoom</div>
-    <h1>Made to Order and Time and Motion: their own look</h1>
-    <p>Both maps now wear MAP11's Post Box, the Institute's look. These are three looks of their own, each covering both maps, so that MAP18 can be dressed as MAP17 is.</p>
-    <p class="muted">Nothing moves in any look. Walls, floors, ceilings, furniture faces and the plates over ways change, and pictures are hung on plain walls. Geometry, light, doors, belts, crates, notes, the dispatcher's boards, the checkers' lamps, MAP18's levers, lamps and emitters, the frames, far sides and night rooms all stay as they are. Pick a look for each group and paste the line near the bottom into the chat. Rows can be mixed freely, and MAP18's "as MAP17" button sets all of its groups to MAP17's most-picked look. Click a picture to enlarge it. A look not shot yet shows "not built yet".</p>
+    <div class="stamp"><b>In the game: 4 in every row</b> &nbsp;MAP17 "Made to Order" and MAP18 "Time and Motion" · captured 4 Dec 2026 · GZDoom</div>
+    <h1>Made to Order and Time and Motion: their own things</h1>
+    <p>Look 4 keeps the Institute's walls, floors, ceilings, signs and MAP11's pictures exactly as they are, and adds only what each level's own trade puts in front of them: notices, charts and cabinets on free pieces of wall, and the furniture that stands there redrawn as racks, shelving, cabinets, plan chests, machines, drums and boilers. MAP18's clock tower now has a dial at a quarter to twelve over each doorway, in both picks.</p>
+    <p class="muted">The game now plays with 4 in every row. Pick 0 in a row to take that row back to the level as it was, and paste the line near the bottom into the chat. Looks 1 to 3 were refused because they replaced the Institute's walls, and are off this page. Nothing moves in either pick. Click a picture to enlarge it.</p>
   </header>
   <section class="stack">
     <h3>The looks</h3>
@@ -85,10 +85,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <script>
 // tools/look17.py: the groups (MIX, GROUPS); the tours: src/zscript/map17.zs MtoLook (MODE=6), map18.zs TamLook (MODE=11).
 const LOOKS = [
-  ["0", "As it is (Post Box)", "MAP11's Post Box, as both maps are built now: green or blue oil paint over yellowed whitewash, brown lino, khaki steel, red stencils. The walls are in the doors' and the stamps' colours, which the three new looks avoid."],
-  ["1", "Goods Shed", "A railway goods depot of about 1910 that the Institute was built onto. Yellow stock brick, whitewashed above a black tarred dado. Wood-block and stone-flag floors, timber trusses with roof lights, boarded ceilings in the small rooms. Black cast-iron plates with cream letters, enamel notices, hooks and chains. MAP17: a receiving shed, a sooted press hall on stone, a firebrick kiln banded with iron, a matchboard clerk's office, a loading bank with a platform scale. MAP18: setts and a stone coping in the yard and court, a station clock tower, a signal cabin round the levers, the long shed, a roundhouse, a booking hall in glazed brick, a mess room, and brick vaults over the basement."],
-  ["2", "Plant No. 2", "The Institute's own production block of the Post Box years, used hard. Bare precast concrete panels over a dado of dark machine enamel, asphalt and screed with painted bay marks, ribbed slab ceilings with strip lights, glass brick high in the big halls, black and yellow hazard edges, buff steel plates with black letters. MAP17: a receiving bay, a heavy shop lined in steel plate, a furnace room with a lagged casing, a packing room, a shipping dock with pallet racking and a locker room. MAP18: slab paving and a concrete clock tower with a square dial, a control room of steel cabinets round the levers, a test track with white-edged lanes, the norm-setting bureau upstairs (steel desks, an output chart), a works canteen, service ducts with lagged pipes in the basement."],
-  ["3", "Sorting Office", "The Post Box taken at its word: the Institute's mail and parcels office, orderly and worn smooth. Honey pine matchboard under buff distemper and a picture rail, cream above; brown lino, scrubbed boards, stone flags; plaster ceilings with enamel shades, boarded ceilings with skylights in the big halls; brass, sorting frames, canvas sacks, signwritten boards with gilt letters. MAP17: a receiving office, a baling room, a sealing oven in cream glazed brick, labelling desks, a parcels counter with a brass scale and a strongroom. MAP18: a flagged yard and a rendered clock tower with a round dial, a panelled time office round the levers with a master clock, a sorting floor with lino lanes, a public hall ringed with writing desks, clerks' offices, a refreshment room, a dead-letter store in the basement."]];
+  ["0", "As it was", "MAP11's Post Box, as both maps were built: green or blue oil paint over yellowed whitewash, brown lino, khaki steel, red stencils, MAP11's furniture and pictures. Nothing of the levels' own trades on the walls (MAP18's clock tower has its dial here too)."],
+  ["4", "Its own things", "Post Box kept, every wall, floor, ceiling, sign and MAP11's picture as built. In front of it, in Post Box's manner (pale boards in a thin dark frame, red or black letters, yellowed paper, khaki steel, brown wood): MAP17 GOODS INWARDS and MIND THE BELT in the hall, DANGER / KEEP CLEAR OF THE PRESS in the press hall, a FURNACE TEMP chart in the kiln, the stencil bench in labelling, the weighbridge's dial cabinet and BAY 105 in the wing, lockers in the closets, the wing's racks khaki steel with cartons. MAP18 PASSES MUST BE SHOWN in the yard, the time clock between card racks in the entrance, a chart recorder by the levers, CAUTION / TESTS IN PROGRESS in the delay hall, SAFETY FIRST in the north corridor, OUTPUT against a NORM in the drawing office, a goggles notice in the workshop, the SHIFT ROTA in the canteen, BOILER HOUSE; the regulator room's cabinet, box files in the archives, plan chests, machines, oil drums, shelving with cartons and riveted boilers."]];
 const MAPS = [
   {id: "17", name: "MAP17 Made to Order", parts: [
     {id: "hall", name: "The hall", text: "The hall where the hopper issues crates and the dispatcher's board hangs, and the store behind the hopper."},
@@ -114,7 +112,14 @@ const MAPS = [
     ["The wing from the north-east", "wing"],
     ["The bay: its belt, the scale, the shutter", "wing"],
     ["The way from the shutter to the night room", "wing"],
-    ["The closet south of the shutter", "wing"]]},
+    ["The closet south of the shutter", "wing"],
+    ["The hall's south wall: GOODS INWARDS, MIND THE BELT (look 4's)", "hall"],
+    ["The press hall's south wall: DANGER, KEEP CLEAR OF THE PRESS (look 4's)", "press"],
+    ["The kiln's south wall: the furnace chart (look 4's)", "kiln"],
+    ["Labelling's north wall: the stencil bench (look 4's)", "label"],
+    ["The wing's south wall: the weighbridge's dial cabinet (look 4's)", "wing"],
+    ["Beside the bay: BAY 105 (look 4's)", "wing"],
+    ["The closet's lockers (look 4's)", "wing"]]},
   {id: "18", name: "MAP18 Time and Motion", parts: [
     {id: "yard", name: "Yard and court", text: "The yard, the porter's hut and its archive (bigger inside: one group so they match), the court and the clock tower."},
     {id: "halls", name: "The halls", text: "The regulator room with the levers, the delay hall with its three lanes, the stair hall and the stair, and the rotunda."},
@@ -152,13 +157,23 @@ const MAPS = [
     ["The kitchen's steps down", "canteen"],
     ["The stores", "basement"],
     ["The cellar", "basement"],
-    ["The boiler room", "basement"]]}];
+    ["The boiler room", "basement"],
+    ["The yard's south wall: PASSES MUST BE SHOWN (look 4's)", "yard"],
+    ["The entrance's south wall: the time clock and its card racks (look 4's)", "ways"],
+    ["The regulator room's north wall: the chart recorder (look 4's)", "halls"],
+    ["The delay hall's south wall: CAUTION, TESTS IN PROGRESS (look 4's)", "halls"],
+    ["The north corridor: SAFETY FIRST (look 4's)", "ways"],
+    ["The drawing office's south wall: OUTPUT against the NORM (look 4's)", "rooms"],
+    ["The workshop's south wall: GOGGLES MUST BE WORN (look 4's)", "rooms"],
+    ["The canteen's south wall: the shift rota (look 4's)", "canteen"],
+    ["The boiler room's north wall: BOILER HOUSE (look 4's)", "basement"]]}];
 const pad = n => String(n).padStart(2, "0");
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 document.getElementById("looks").innerHTML = LOOKS.map(([n, name, d]) =>
   `<div class="look"><h4><span>${n}</span>${esc(name)}</h4><p>${d ? esc(d) : '<span class="muted">Not built yet.</span>'}</p></div>`).join("");
 let picks = {}, big = null;
-try { picks = JSON.parse(localStorage.getItem("map17-18-picks") || "{}") || {}; } catch (e) { picks = {}; }
+try { picks = JSON.parse(localStorage.getItem("map17-18-picks4") || "{}") || {}; } catch (e) { picks = {}; }
+for (const map of MAPS) for (const p of map.parts) if (!["0", "4"].includes(picks[map.id + ":" + p.id])) picks[map.id + ":" + p.id] = "4";   // the game's build: 4 in every row
 function tile(src, title, num, cls, alt, key) {
   const shot = `<button type="button" class="shot" data-big="${key}" aria-label="Enlarge: ${esc(alt)}"><img src="${src}" alt="${esc(alt)}" loading="lazy" onerror="this.parentNode.outerHTML='<div class=&quot;none&quot;>not built yet</div>'"></button>`;
   return `<div class="opt ${cls}${big === key ? " big" : ""}">${shot}<h4><span>${num}</span>${esc(title)}</h4></div>`;
@@ -187,11 +202,12 @@ function line() {
 }
 function draw() {
   document.getElementById("maps").innerHTML = MAPS.map(map => {
-    const as = map.id === "18" ? `<button type="button" class="asmap" data-as="17">As MAP17${mostIn17() !== null ? ": " + mostIn17() + " " + esc(LOOKS[+mostIn17()][1]) : " (nothing picked there yet)"}</button>` : "";
+    const name = v => (LOOKS.find(l => l[0] === v) || [v, v])[1];
+    const as = map.id === "18" ? `<button type="button" class="asmap" data-as="17">As MAP17${mostIn17() !== null ? ": " + mostIn17() + " " + esc(name(mostIn17())) : " (nothing picked there yet)"}</button>` : "";
     return `<div class="mapband"><div class="maphead"><h2>${esc(map.name)}</h2>${as}</div>${map.parts.map(p => drawPart(map, p)).join("")}</div>`;
   }).join("");
   document.getElementById("picksline").textContent = line();
-  try { localStorage.setItem("map17-18-picks", JSON.stringify(picks)); } catch (e) {}
+  try { localStorage.setItem("map17-18-picks4", JSON.stringify(picks)); } catch (e) {}
 }
 document.getElementById("maps").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
