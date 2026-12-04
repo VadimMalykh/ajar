@@ -202,13 +202,24 @@ frame takes any door" (below: the other maps' frames stay owed there).
   2026-12-03: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and combine them
   some interesting way with our own puzzles?" Doom II only. To be settled with him once the fourth version is
   played. The session's candidates (Claude on Fable): The Pit, Nirvana's key trap, The Chasm's ledges, Monster
-  Condo's library.
+  Condo's library. **Settled 2026-12-05** (Vadim, on MAP27's concept: "All agreed"): they are MAP27's, not a fifth
+  version of MAP26: Monster Condo is MAP27's own place, and one or two of the others stand behind foreign doors
+  there ("MAP27 "Vacant Possession"", the concept, at the end). Struck here when MAP27's version has them.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
 - **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
   "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
   Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
+
+### MAP27 "Vacant Possession"
+
+Not built. The concept is agreed (2026-12-05: "MAP27 "Vacant Possession": the eve, and Doom's own doors off their
+hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve ten years before, joined by a
+ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The order: the hinge lab, the rooms read and
+the version as decided with its model, the look board for the eve, the build. It carries: the secret way out to
+MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (the foreign doors), and "Doom's own doors
+taken off their hinges".
 
 ### MAP31 "This Is Where We Came In"
 
@@ -247,7 +258,8 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
   in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. **Settled** (Vadim, 2026-12-02:
   "Yes, let's do secret exit in map27"): the way in is from MAP27, designed with MAP27's outline; MAP26 has no
-  secret way out ("The secret way out is MAP27's", at the end).
+  secret way out ("The secret way out is MAP27's", at the end). In MAP27's concept (agreed 2026-12-05): the one
+  door AFTER that is new and comes off, hung on the eve in its own doorway; no copies of the player are needed.
 - **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
   version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
   through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
@@ -294,8 +306,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
   room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.
-- **B: a Stray door is a door whose room was never built.** A rule for MAP27 or MAP28 (where time comes back),
-  its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
+- **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
+  Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
+  lost property office is in the town), its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
   (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
 - **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
   ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
@@ -335,7 +348,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    (under MAP31 above).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
-   MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
+   MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
@@ -16985,7 +16998,7 @@ runs one way, then to now, at once.
 | 24 | a third time (Academy), two clocked doors, a chain through three times; the building grows | a wing that is a yard, then a hall, then a ruin |
 | 25 | free: the town then is 22 now. "On loan: what is taken from now is owed to then" (the 22 of the first outline: the archive and the specimen stores, part 1's doors and the frames they were cut from) waits for a level: this one, or as a mechanic of 23 or 24 | open |
 | 26 | the experiment: the machine is run, the door to after hangs | the machine hall, at a quarter to |
-| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both | open: which maps |
+| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve) | open: which maps |
 | 30 | the first frame | open |
 
 The other way to place the classic maps, if Vadim would rather keep the
@@ -37693,3 +37706,114 @@ MAP18:
   to (5104,2464), 64 from the way in; (5328,2624) to (5424,2624), 80 from the way out (the outline check's item).
 - The store's shelving is dropped, not owed: the store is stacked with the dispatch's own crates already.
 - The board is republished at the first board's address from the merged build, two picks a row.
+
+## MAP27 "Vacant Possession": the eve, and Doom's own doors off their hinges, the concept (2026-12-05, agreed with Vadim; nothing built)
+
+**Vadim** (2026-12-05): "Let's work on map27 concept". Claude (Fable) read what this file already hands MAP27 and
+put the idea below with four things to choose (the idea itself; the second time; the map; the name), each with its
+own choice named first. **Vadim**: "All agreed, please save in plan and start working on it." So his word covers:
+Doom's doors re-hung at an earlier time as the level's idea; that time is "the eve", reached by a ten-year door, and
+not NOW by the forty-year one; Monster Condo laid twice as the place, other maps' places behind foreign doors; the
+name "Vacant Possession". The particulars under those four are Claude's, and he has read them only as far as the
+message went (about what "The idea", "Decided" and "Not here" say below).
+
+**What the plan handed it.** "After", a joined level of Doom II's maps, and the one where time comes back (MAP26 is
+space only: "MAP26: the first level in after, the concept"). The secret way out to MAP34, as a door found hanging
+that the player has yet to hang ("The secret way out is MAP27's"). "Doom's own doors taken off their hinges is kept
+for 27 or later, with a lab of its own first" (MAP26's concept), promised since 2026-11-24 ("until that act a Doom
+door is never a frame, so that unhinging one there is new"). From "Owed": MAP26's "puzzle places of other Doom II
+maps, combined with Ajar's puzzles", and the Stray door's rule "for MAP27 or MAP28".
+
+**One idea.** The same Doom map twice: as everybody knows it, and ten years earlier, on its last quiet day. On the
+eve its doors are new and come off their hinges; where the player hangs them then is where they have hung ever
+since. MAP24 made Ajar's colour doors long causes in the institute; this level does it with id's own doors in id's
+own map, and so id's key hunt is the player's to lay out again.
+
+**Decided.**
+- **Two times, AFTER and the EVE.** AFTER is Doom's time, as in MAP25's second half and MAP26: the map as id made
+  it, id's monsters, id's keys. The EVE is ten years before it: the same walls (the same piece of the player's
+  `doom2.wad` sewn in a second time: "The after lab", 7, and MAP25's Entryway AFTER show that `tools/classic.py`
+  does it), lit, at peace, nothing locked, nobody there (nobody is met in this part: rooms just left). No NOW and
+  no THEN in this level.
+- **The time tool is a ten-year door**, of the clock department's first make, as MAP24's: found leaning in the
+  level among the institute's doors that went through the machine (MAP26's colour doors are those). It joins the
+  frame it hangs in to the same frame at the other time, and refuses a frame with no twin. The forty-year clocked
+  door stays in MAP25's machine THEN: the depot's loop ("The time door in the depot") needs it there, and it is
+  fetched in a later level.
+- **On the eve a Doom door is a plain door** (core rule 1): it remembers the room it was made for, which is the
+  room behind its own doorway, and it opens onto that room from whatever doorway it hangs in. It hangs open, as
+  Ajar's doors do, and USE takes it off its hinges. Doorways of one width take one another's doors (the Doom door
+  lab: faces of equal width). A doorway with no door in it is a wall, as every empty frame is.
+- **AFTER the same door is an old door** ("A door left hanging", MAP24's law, in then.zs since the old door lab):
+  it hangs in the doorway where the eve left it, ten years old, rusted to its frame; it opens onto its own room
+  AFTER. There it is Doom's: shut, opened by USE, shutting itself, and a key door still wants its skull ("keys
+  lock, doors join": MAP26's concept, 4). Nothing AFTER can be re-hung. This is also why no Doom door from MAP20
+  to MAP26 ever came off its hinges: by Doom's time each had hung too long ("seen early, explained later", with
+  nothing to build in the early maps).
+- **The puzzle.** AFTER, the map as id laid it out is broken somewhere for good (ten years of ruin: what exactly is
+  the version's to say), so id's order of keys cannot be walked. On the eve everything can be walked and nothing is
+  there to take: the skulls, the monsters and the way out are AFTER's alone. So the player lays the house out on
+  the eve (which door in which doorway), crosses, and plays what they laid out: the keys in another order, each
+  fight entered from where they chose. "The arrangement is the map" ("The ideas still unused", geometries), and
+  MAP26's "fights arranged by doors", now arranged ten years ahead.
+- **The place: Monster Condo** (Doom II's MAP27, so Ajar's MAP27 hides the map it is made of), whole, with id's
+  monsters, as The Citadel is in MAP26. A house, so it has an eve. Measured from Vadim's `doom2.wad` (2026-12-05):
+  187 sectors, 946 lines, 3872 by 4480, 118 monsters on skill 3; the three skull keys; eleven doors opened by
+  hand, eight of them 128 wide (sectors 114, 87, 82, 11, 24, 27, 18, 140; 82 is the red skull's and the exit lies
+  behind it, 27 and 140 are the yellow skull's), the blue skull's 64 wide (64), one 96 (142), one 64 (155). Its
+  rooms are not read yet: that is the first step of the version as decided.
+- **Foreign doors.** One or two doors found leaning on the eve that belong to no doorway of the house: each
+  remembers a known place of another Doom II map (the session's candidates of 2026-12-03: The Chasm's ledges,
+  Nirvana's key trap, The Pit; Monster Condo's library is the house's own now). Hung in the house, that place is
+  behind the doorway, at both times. Which, and what each is for, is the version's to say. This is where MAP26's
+  owed "puzzle places of other Doom II maps" is settled ("Owed", MAP26).
+- **The way out is built** ("no ready-made way out"): a brass frame AFTER is a bare doorway on the eve, and the
+  door that makes the way out has to be hung there on the eve. The frame takes any door; which one opens onto the
+  night room is the player's to work out (Vadim, 2026-12-02). id's own exit is cut away, as in every joined level.
+- **The secret way out** to MAP34 "Borrowed Time": one door AFTER is new, hangs open and comes off, and no such
+  door hangs or leans anywhere on the eve. Taken AFTER, carried through the ten-year door and hung on the eve in
+  the same doorway, it has hung there ten years: it is the old door the player found. Its room's lever is on the
+  eve's side and opens the way on AFTER ("The found door: the way on is a gate, its lever in the booth THEN"); the
+  found door is a plain door, with FOUND's two lines ("The found door is a plain door"). It needs no copies of the
+  player, so the rule of 2026-11-23 (copies stay in the secret maps) holds. With it MAP34 is reached by play, and
+  where MAP34's own way out leads is settled ("Owed", MAP34).
+- **The fights** are id's, AFTER, and what the foreign places add; the eve has none of its own. The laws of every
+  level with two times hold: what follows the player to the eve and is shut there is bones AFTER, killed there it
+  is an old corpse AFTER, bones of a big one are a step.
+- **Music**, by time and by place as MAP25's and MAP26's: AFTER in the house Doom's own for that map (D_ROMER2),
+  in a foreign place that map's; on the eve a still piece; the level's own in the last fight. Which of Ajar's
+  pieces are these two is Vadim's to choose from those no map plays.
+- **A look for the eve**: id's walls with id's own textures, changed by code (the light up, the gore and Hell's
+  dressing out, lamps for candles, liquids as the house had them). The usual look board, three looks, before the
+  build.
+- **The name**: "Vacant Possession" (a house handed over empty). The others were "Open House" and "Fixtures and
+  Fittings".
+
+**Not here.** The Stray door's rule ("a Stray door is a door whose room was never built") is not MAP27's: Claude's
+proposal, agreed with the rest, is the town THEN (29), where the station's lost property office is and MAP05's
+Stray doors are the "seen early". "Owed", "Across the maps", says so. The blank door stays the other candidate
+there.
+
+**Looked at and not taken** (Claude's reasons). NOW as the second time with the forty-year door: NOW is the leak's
+own time and not quiet (MAP25's Entryway NOW is Doom's already), and the door would have to leave the machine two
+levels early. The loan as the level's rule ("On Loan", reserved since MAP23): MAP25's ledger was built and taken
+out as "a rule said in words"; here the contract is the found door alone, which holds itself. A hell map as the
+place (Nirvana, The Chasm whole): Hell has no eve. Refueling Base, Downtown and Tenements have one and were the
+other candidates.
+
+**To be minded** (from the labs): walking through a Doom doorway that is a portal needs both doors open, the one
+walked into and the one at the far end ("The Doom door lab": the hold rule); faces of equal width; a frame cut into
+id's wall needs void behind it; tags and line ids do not cross pieces, and a piece sewn twice has ids of its own
+per copy; one sky a level in the engine's MAPINFO (MAP25's AFTER has a sky of its own all the same: its way);
+GZDoom's per-map fixes do not apply to a joined level; the player needs 48 of width and a gap is run across; a
+frame at a later time that holds a door refuses the frame at its spot earlier ("A door hangs in this frame at a
+later time."): on the eve that must never lock the player out, which is the model's to prove.
+
+**Open, for the version as decided**: what is broken AFTER; which doorways are frames and where each door hangs as
+the level begins; the far side of each door (which of its two rooms); the foreign doors; where the ten-year door
+is found and which frames have twins; what the eve's lifts, switches and teleporters do; the brass frame's place;
+the found door's doorway; how MAP26's end meets this level's start (with what is settled for MAP25's and MAP26's:
+"Owed", MAP25); the model (`tools/puzzle27.py`: nothing can be lost, the level finished from every state).
+
+**The order**: the hinge lab (the next section, to be written with its task); the rooms read and the version as
+decided, with its model; the look board for the eve; the build, as one version with nothing of it left out.
