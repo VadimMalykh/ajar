@@ -48,31 +48,35 @@ own; no board was promised.
   no building unless a view shows a fault). MAP26: whether The Citadel has skull-locked doors on the way from
   the alcove to its courtyard, so that the castle is walked only after the night room (no test walks it on foot:
   a scripted walk with no skulls). MAP17: whether frame 104 is seen before it is reached (it stands in the same
-  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP24: whether the
-  brass pier of 146 BEFORE is seen on the first visit to yard A. MAP34: whether the lamps of rooms 2 and 3 are
-  lit in the past (their ceilings there use the flat of the dead lamps).
+  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP34: whether the
+  lamps of rooms 2 and 3 are lit in the past (their ceilings there use the flat of the dead lamps). (The fourth,
+  MAP24's "whether the brass pier of 146 BEFORE is seen on the first visit to yard A", is settled otherwise,
+  2026-12-04: since the first door is found NOW, pier 146 is a plain pier on the first visit and brass only while
+  a door hangs in pier A; it stands outside the railed plot in plain sight, view 10 of `MAP=MAP24 MODE=3`.)
 
 ### MAP17 "Made to Order"
 
-- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). The engine has
-  been asked: belt lab MODE 7 is built (2026-12-04: "The belt lab: MODE 7, the press that crushes", at the end:
-  `AjarBeltPress`; crates pass, what the hatch holds is killed asleep and its corpse rides on, a barrel goes off
-  just past the hatch, a player held there dies in the first stroke). Not built in MAP17 yet. The session's design
-  (Claude on Fable, 2026-12-04, told to Vadim, not yet answered): the press in the cell works; one lever by the
-  hopper sends the stores down the line once (supplies with four sleeping monsters and a barrel among them), and
-  what hangs in 101 says where they arrive (RED: through the press, the goods clean; GREEN: a sleeping queue at the
-  kiln's tunnel with the barrel in it; nothing: a queue at the frame in the hall). It takes the place of "one order
-  whose crate is a barrel and one ambush that arrives by belt".
+- "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
+  press in the cell runs from the start over the last 64 of the belt before the hatch; the STORES lever in a niche
+  of the hall's west wall north of the chute sends ten things down the line once (five supplies, two imps, a
+  sergeant, a demon, a barrel), and what hangs in 101 says where they arrive (RED: the monsters crushed asleep, the
+  barrel off in the hatch, the goods clean in the bay; GREEN: a sleeping queue at the kiln's tunnel; nothing: a
+  queue at the frame in the hall). MODE 7 to 10 test it. To play by hand: the press on a player (lethal as a Doom
+  crusher; one argument makes it a fixed bite).
 - **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
   and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
-  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Owed until Vadim has
-  picked and the pick is the game's build.
+  behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Vadim, 2026-12-04:
+  all three refused, they take the Institute's look away ("greenigh-bluyish walls, etc, which should be consistent
+  for all levels"); things of the level's own in front of the Institute's walls: yes ("but some elements (most
+  noticable, like walls or some common signs) shyould be consistent"). Owed: those things, as look 4 (task
+  `look17-own`).
 
 ### MAP18 "Time and Motion"
 
 - **B: a look of its own** (wears MAP11's with its sign plates). The board is made with MAP17's (2026-12-04, the
-  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Owed until Vadim has picked and
-  the pick is the game's build. The outline check: the court's clock tower has no clock face; each of the three
+  same page and the same three looks behind `AJAR_LOOK18`, a button "As MAP17"). Refused as MAP17's were, with the
+  same yes to things of its own: owed as look 4 (task `look17-own`), which also puts the dial into the level as
+  built. The outline check: the court's clock tower has no clock face; each of the three
   looks gives it one over its doorways, stopped at 11:45 (the level as it is, look 0, has none).
 - **C: a fence against monsters at the stretch's two gates** (the outline check: the design gives every odd face
   and gate one, 48 in front, on both sides; `map_clockdept.py`, the two `gate(` calls of the stretch). No harm
@@ -136,7 +140,11 @@ own; no board was promised.
 
 ### MAP24 "Left Hanging"
 
-- Nothing owed.
+- Not played by hand since the first door is found NOW (2026-12-04: GREEN NOW in 101 at the start, the two
+  histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
+  and left BEFORE (built 2026-12-04)").
+- The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
+  first history) not built.
 
 ### MAP25 "Open Door Policy"
 
@@ -156,10 +164,6 @@ own; no board was promised.
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
   ("Look: MAP25's AFTER, the board", at the end).
-- **A: two mends** (the outline check). The hall's "two green armours" are two armour bonuses (thing 2015 for 2018;
-  `map_opendoor.py`, "the hall's own"). The night room NOW is to be "a dead end with nothing in it" ("the machine
-  is the way AFTER"), and its region still has two sergeants as tenants (`TENANTS`, `P.NIGHT`): to be seen in a
-  run with BLUE hung NOW, then taken out.
 
 ### MAP26 "Any Door Will Do"
 
@@ -202,11 +206,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
-- **A: Circle of Death plays its own music** (the outline check). `tools/classic.py` `MUSIC` gives MAP11
-  `D_ROMERO`, The Courtyard's (MAP18); Circle of Death's own is `D_STLKS2`. The same table gives the joined maps
-  lab's Nirvana (MAP21) `D_SHAWN` and The Catacombs (MAP22) `D_THE_DA`, where Doom II has `D_COUNT2` and
-  `D_DDTBL3`. The names are Doom II's table as Claude knows it: to be checked against the wad's own lumps when
-  mended. `map26.zs`'s check for "D_ROMERO" and this file's "the third version" go with it.
 - **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
   "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
   Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
@@ -223,9 +222,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
   halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
   fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
   reads better by ear.
-- **C: one box window with a cracked, taped pane, not nine** (the outline check: the look has "one pane cracked
-  and taped"; the crack is painted into the one glass texture `GL`, so every box of every hall has the same
-  crack in the same corner). A second glass texture for one window.
 
 ### MAP32 "Double Shift"
 
@@ -278,18 +274,21 @@ Things in an early map that the player sees and does not understand, answered in
 MAP25. Vadim, 2026-12-04: "I think we need more references like yellow door in map03 that explained later", and to
 Claude's (Fable's) nine ideas and its choice among them: "Yes, let's go as proposed". The facts each stands on, the
 designs as far as they go and what was not taken are in "Seen early, explained later", "The second list
-(2026-12-04)". Nothing is built. Each is a task of its own, and none changes an early map's play: no sector of play,
+(2026-12-04)". Built: the clocks ("Every stopped clock at 11:45 (built 2026-12-04)", at the end: struck here) and
+the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end: struck here); nothing else. Each
+is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
-- **A: every stopped clock at 11:45, and the two clocks that read nine mended.** The institute's clock (picture NB,
-  in eight maps) and the clock on the time door's face are painted at nine o'clock, the hands swapped, though both
-  are meant as "a quarter to"; so the clue of MAP11's lobby is not in the game. Plan: mend both; then a stopped
-  clock at 11:45 in the hotel, the station, the store, the exchange, the observatory's clock room and the baths;
-  the answer is MAP25's end, with the block's lights dipping as the machine starts (MAP33's INSTITUTE feeder is why
-  the town's clocks stopped too). Pictures, and one small script in MAP25.
-- **B: the bones of MAP22's three key-keepers**: old remains of a baron in MAP02's lobby, of a baron in MAP03's
-  orchestra pit, of a mancubus in MAP06's great hall (and in MAP10's copies of those places). The answer is built:
-  in MAP22 every player kills those three there, THEN, for keys 1, 2 and 4. Props only, nothing solid.
+- **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
+  (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
+  room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
+  going at 11:40 and striking 11:45 at the first start (Claude's two choices, not asked of Vadim beforehand).
+- **C: the stop's post NOW in MAP22** (left out of the clocks' task): MAP10 has the stop's post forty years on,
+  its clock stopped at 11:45, where MAP22 THEN has the post with its clock going; MAP22 NOW, the same place,
+  has no post. One thing (`AjarTownStand`, args[0] 4) at (208, -232) NOW.
+- **For play (Vadim), the bones** (built 2026-12-04, seen in pictures only): whether the pit's baron in MAP03 is
+  seen often enough (it shows only from about 24 short of the pit's lip, not from the stalls' aisle); whether the
+  pale heaps read as old remains and not as a fresh kill; MAP06's place for the mancubus (Claude's choice).
 - **B: the night room is the time room of MAP30's end.** Nothing to build before MAP30: it is a decision for
   MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
 - **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
@@ -314,13 +313,13 @@ One item at a time, each a task of its own, struck above when it is merged.
 2. **A**: MAP24's second version: built 2026-12-01 (the belt and its heap, the string line, the lodger, and the
    belt's crates that never stay in the way: "MAP24 "Left Hanging": the second version (built 2026-12-01)").
 3. **B**: MAP19's "round the corner" and Room 13: built 2026-12-02 (with its decoy, a C item, as one
-   version); MAP20's raft (built 2026-12-02, with its three C items: "nothing owed" above); MAP23's cells (built
-   2026-12-04, its third version); the looks of 17 and 18 (the board made 2026-12-04, not chosen yet); MAP25's
-   second half in after (built 2026-12-03, with the theatre's rooms the day before; the automap's mend, which
-   touched the same map, is built).
-4. **C**, map by map: MAP17's line that delivers (its lab built 2026-12-04, the level's part next); MAP20's
-   three (BLUE and GREEN together, the company, the left-handed bath as a room of play: built 2026-12-02); MAP21's
-   three (the lift car as a bridge, bones, the company
+   version); MAP20's raft (built 2026-12-02, its second version); MAP23's cells (built 2026-12-04, its third
+   version); the looks of 17 and 18 (the board made 2026-12-04: looks 1 to 3 refused by Vadim, the Institute's
+   look stays; things of their own in front of it: task `look17-own`); MAP25's second half in after (built
+   2026-12-03).
+4. **C**, map by map: MAP17's line that delivers (its lab and the level's part built 2026-12-04); MAP20's three
+   (BLUE and GREEN together, the
+   company, the left-handed bath as a room of play: built 2026-12-02, its second version); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
    and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms (built 2026-12-02); MAP32's roof beams;
@@ -334,15 +333,16 @@ One item at a time, each a task of its own, struck above when it is merged.
    be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
    (under MAP31 above).
-8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
-   first the mends, one small task: MAP26's music and MAP25's two (A), with MAP18's two fences and MAP31's
-   one cracked pane (C), since each is a line or a picture; then the walk and the three views ("All maps from
-   17 on"); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
-   stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
-   clocks and the key-keepers' bones first (pictures and props; their answers are built); PINK's store with
+   clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with MAP27's or MAP28's outline; the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
+8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
+   first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
+   2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
+   it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views ("All maps from
+   17 on"); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
+   stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 
 ## Pitch
 
@@ -16885,7 +16885,11 @@ Nobody tells it. Each line is something the player does or walks through.
    seen after the end: the departments were the research, the town was the
    field trial. (2026-11-27: it learnt of doors at all from one found
    hanging on its own building site, which the player left there: MAP24,
-   "the ten-year door's story and the third loop".)
+   "the ten-year door's story and the third loop". 2026-12-04: the
+   institute studied time before doors, its clock department the old core
+   that built the ten-year door; it learnt of doors from the one found on
+   its site, which the player took NOW from the wing's room A and left
+   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
 2. **The clock department made a door keep its when**: the door to before.
    It is the player's tool in this part, and it is safe.
 3. **The big machine was built for the other direction: a door to after.**
@@ -23658,6 +23662,8 @@ built way out with BLUE, the press, the two laws); the two laws in MAP21 and MAP
 
 ## MAP24 "Left Hanging": the first version, as decided (2026-11-28, Claude on Fable; after the two labs)
 
+(2026-12-04: the start below, GREEN hung BEFORE in 141 and the test room's mouth following 141, is gone: GREEN hangs NOW in 101 at the start, room A's mouth is always open and cause 11 stands for the history. "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
+
 **One idea**: what is hung at an earlier time has hung there ever since. One colour door, left hanging three
 times, each time for another reason: to be a way in (reach), to let water through (a flow), to have been found
 (a cause). The door at the start is the one left at the end.
@@ -23761,6 +23767,8 @@ version); the site's own look (plain dressing first, a look board after Vadim ha
 the solver can be made to bear it.
 
 ## MAP24 "Left Hanging": the first playable version (built 2026-11-28)
+
+(2026-12-04: GREEN no longer starts in 141, the mouth no longer follows 141, the brass door has no keys (they are on the plot's gate BEFORE): "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
 Built by a worker on Opus from the section above, then a second pass on the session's notes (the same day). Files:
 `tools/map_lefthanging.py` (MAP24, registered after BEFORE), `tools/puzzle24.py`, `tools/gfx_lefthanging.py` (the
@@ -24588,6 +24596,8 @@ hand**: nobody has played MAP05's shed with the demon or MAP16 without the naile
 
 ## MAP24: the way out built: BLUE hung fifty years ago: as decided (2026-11-28, Claude on Fable)
 
+(2026-12-04: the brass door's keys 1 and 2 moved to the plot's gate BEFORE; the brass door is there in the second history only, behind a plug: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
+
 Vadim (2026-11-28), at the first version's ready-made night room: no level after the first four may have a
 ready-made way out; the player always builds it. MAP24's is built by the level's own law: **the way out is a door
 the player left hanging fifty years ago.**
@@ -24635,6 +24645,8 @@ and 106, the mouths end the level; BLUE taken down again BEFORE: the room is shu
 cistern runs out into the night room's grate.
 
 ## MAP24: the way out built: BLUE hung fifty years ago (built 2026-11-28)
+
+(2026-12-04: the brass door now has no lock and stands 16 further north behind a plug; its keys are the plot's gate's: "MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)".)
 
 Built by a worker on Opus from the section before this one, branch `map24-way-home`. No ready-made way out is left
 in the level: `way_out` is not called.
@@ -33634,7 +33646,7 @@ tag 6003, no special on either side) which `map26.zs` opens for good (`Door_Open
 first step (667) has risen to 24.
 
 **3. Circle of Death** (MAP11, piece 5, at (4400, -2200): south of The Crusher, between the pit and Dead Simple; its own
-music, D_ROMERO, `classic.MUSIC["MAP11"]`; MAP11's checksum added to `classic.CHECKSUMS`). Kept, as decided: the ring 1
+music, D_ROMERO (The Courtyard's, by a slip: since 2026-12-04 D_STLKS2, Circle of Death's), `classic.MUSIC["MAP11"]`; MAP11's checksum added to `classic.CHECKSUMS`). Kept, as decided: the ring 1
 and its lift 50 with id's lift switches' sectors 49 (the inner nukage) and 51 (the north one), the inner nukage 45, the
 island 46 (given tag 50046 for map26.zs), the strip 48 (tag 50004), the high ledge 47, the outer nukage north 0 and
 south 38 and what stands in it (2 to 5, 91, 138), the stair 59 to 66, the east porch 93, id's blue door 37 and room 36.
@@ -33720,7 +33732,7 @@ Frame 108 is in it (the model stayed well under the two million states).
   (`throughTheThirdDoorwayIntoTheVestibule`), through the opened door (`throughTheOpenedDoorWithBlue`), BLUE in the
   brass frame, `levelExited=1` (tic 6032).
 - MODE=2 (90), 3 (15), 4 (1), 5 (5), 7 (14): unchanged in intent; pass (BLUE's far side is still 202).
-- MODE=6 (21): the night room's music (AJM_ENGN) where BLUE's room's was; the Circle's own, D_ROMERO, after the hub's
+- MODE=6 (21): the night room's music (AJM_ENGN) where BLUE's room's was; the Circle's own, D_ROMERO (since 2026-12-04 D_STLKS2), after the hub's
   (`circleAtThirtySeconds`, `theCirclesOwnMusicIsCircleOfDeaths`), not the last fight; once the last fight is set,
   AJM_ENGN in the Circle too (`lastFightOwnMusicInTheCircle`).
 - MODE=8 (28), on skills 1, 3, 4 and 5 (`EXTRA="+skill 0"`, none, `"+skill 3"`, `"+skill 4"`): the closet; the island's
@@ -36720,7 +36732,128 @@ above.
 
 **Not played by hand.**
 
-## Look: MAP17 and MAP18, the board (2026-12-04; not chosen yet)
+## Every stopped clock at 11:45 (built 2026-12-04)
+
+Owed A, "every stopped clock at 11:45", as briefed (Claude on Fable) and built by a worker (Claude on Opus) in the
+worktree `clocks-1145`. The rule: a clock stopped NOW or AFTER shows 11:45 (the minute hand on the 9, the hour hand
+just short of 12, the minute hand the longer); a clock that goes THEN shows 11:40 (the minute hand on the 8). The
+one exception is MAP25 THEN, where the going clocks click to 11:45 at the machine's first start. Left alone on
+purpose: the carried clocked door's faces (`gfx_clockdoor.hands`, ten past ten), MAP31's poster clock, the small
+clock signs of `gfx_time.py` after `time_door()`. The hands come from one helper, `tools/gfx_clock.py`
+(`STOPPED`, `GOING`, `hands`, `hands_up`, `face`).
+
+**The clocks that were there: what each showed, what it shows now.**
+- NB, the institute's clock and notices (`gfx_institute.notices`, AJINB<look>: the institute NOW in look 3, MAP21
+  and MAP25 THEN in look 2). Was: nine o'clock in every look (the hands swapped, though
+  meant as a quarter to). Now: looks 1 and 3 at 11:45, look 2 (THEN) going at 11:40. New: AJINQ2, look 2's face
+  at 11:45, the twin MAP25 THEN puts up at the first start.
+- The time door (AJDR10, `gfx_time.time_door`). Was: nine o'clock (the long hand at twelve). Now: 11:45, the long
+  hand to the nine, the short hand upright. The pixel's lean to the left the brief allowed was tried and read as a
+  kink at 64 x 96, so the short hand stands straight.
+- MAP07's regulators (`gfx_observatory.clock`, pictures WC and T, AJ7WC<n><i> and AJ7T<n>2). Was: the minute hand
+  by the seed, the hour hand at twelve, the pendulum's bob off-centre by the seed. Now: every one at 11:45, the
+  bob hanging plumb. MAP07 has no text shown to the player that names a time or says the clocks go:
+  `map_hinges7.py` line 866, "the clocks strike, one after another", is a code comment on key 4's ambush.
+- MAP20's changing room clock (`gfx_highwater.p_clock`, AJVP05). Was: ten to eleven. Now: 11:45.
+- MAP25's two clock pictures (`look25.py`: the hall's at (-912, -6672)-(-848, -6672), AJ5Q024<time>; E4's at
+  (2240, -2240)-(2240, -2176), AJ5Q054<time>). Was: NOW "10 TO 4" and "20 PAST 2", THEN both 10:45. Now: NOW both
+  "15 TO 12" (11:45); THEN both going at 11:40 (`gfx_look25.p_clock`); new twins AJ5Q024Q and AJ5Q054Q at 11:45
+  (`gfx_look25.make`: every THEN clock picture gets one). AFTER's copies (`look25_after.py`, `gfx_look25_after.py`)
+  take NOW's time, so they show 11:45 too. They are now one picture where there were two, so AFTER's sprite
+  frames after it are numbered one lower (AJ0QF0 gone, AJ0PR0 to AJ0QD0 repainted, the things' arg0 one less).
+  No AFTER thing moved.
+- MAP22's stand (`gfx_look22_1.s_stand`, AJJSA0). It is in the game in look 1 (look22.MIX, things 1), THEN only,
+  at look22.SPOTS (208, -232) and (0, BY - 268), each + OFF. Was: 11:45. Now: going, at 11:40. Look 2's stand is
+  a loudspeaker with flags, and look 3's has its clock wrapped in paper: neither has hands.
+- Other clock faces found in the painters, not changed: MAP33's time recorder in a cabinet (`gfx_detail33.w_TC`,
+  hands near 3:20; a punch clock, not plainly a wall clock); the clocked door's signs (`gfx_then.clock_trim`,
+  `gfx_bus`'s C dial, `gfx_theatre25`'s key tag at ten past ten); gauges (`gfx_longrun`'s needle dials,
+  `gfx_institute.dial`); `gfx_look25_3`'s "clock" (a Doom texture in a look that is not built).
+
+**The new clocks, stopped at 11:45** (pictures only: each hung by `m.cut` and `m.line(mid=, exact=True)`, on a wall
+piece that showed plain wall, its picture painted over that wall as it lies there, the shift its place along the
+aligned wall's 64; with LOOK 0 none is hung):
+- MAP02, the hotel lobby: a brass-rimmed hotel clock with a finial, dial r 17, centre 100 over the floor, the dust
+  of forty years. West wall (0, 320)-(0, 384), beside the reception desk. AJ2Z<look> (`gfx_hotel.hotel_clock`).
+- MAP05, the concourse: a big round station clock in a black rim on a bracket, dial r 24, centre 96 over the
+  floor, sooted. North wall (96, 1600)-(160, 1600), beside the yard gate, seen up the whole concourse from the
+  vestibule. AJ5CK<look> (`gfx_station.station_clock`). The piece was already a line of its own; its x offset of
+  32 is gone, because the picture is painted for that place (shift 32).
+- MAP08, the atrium: the store's clock, dial r 20, centre 100 over the floor, lightly dusty. Look 3 (the built
+  one): a teak ring and a mustard sunburst; look 1 gilt, look 2 mahogany. North wall (-32, 1040)-(32, 1040), at
+  the end of the way through, seen from the lobby. The room's light there is 120, the atrium's own (after hours).
+  AJ8CK<look> (`gfx_store.store_clock`).
+- MAP09, the call office: a plain office clock, dial r 16, centre 100 over the floor (rim mahogany in look 1).
+  North wall (-288, -304)-(-224, -304), over the counter's middle. AJ9OC<look> (`gfx_exchange.office_clock`).
+- MAP10, the bus shelter: the stop's post with its round clock, MAP22's stand (look 1) forty years older: rust on
+  the post, the dial yellowed, the glass cracked. A thing, not solid (AjarTownStand, 20222, args[0] 4: frame D,
+  AJJSD0, painted in `gfx_square.make`), at (208, -232), where MAP22 THEN has its stand; only when MAP10 has its
+  look. It is the map's one extra thing. MAP22 NOW does not get it.
+- MAP02's and MAP05's clocks come along into MAP10's copies, NOW at 11:45, by `ajarmap.excerpt`: (-6400, 320)-(-6400,
+  384) and (3296, 1600)-(3360, 1600). They also come into MAP22's THEN copies at (-6400, 12608)-(-6400, 12672) and
+  (3296, 13888)-(3360, 13888). There `map_dayreturn.py` swaps them, as it swaps the front doors, for the same
+  clocks new and going at 11:40: AJ2Z<look>N and AJ5CK<look>N. So MAP22's wad changes as well (two lines more,
+  from MAP02's cut; nothing else of it moves).
+
+**MAP25's script as built** (`src/zscript/ledger25.zs`, AjarLedger; nothing in then.zs, ajarthen.py or ajar.zs):
+- At its first tic, `LookDip` remembers once (kept in a savegame) every sector THEN (`AjarThen.TimeOf` of its
+  middle) that is not under the sky, with its own light: 1254 sectors. It also notes which are the hall's
+  (LIGHT_TAG 2502, own light DIM 176).
+- At each start (`Run(true)`), `DipTick` runs the dip, `DIP_TICS` 30: tics 0 to 9 at half the sector's own
+  light; 10 to 13 at 17/20 of it (the flicker); 14 to 19 at 11/20; 20 to 29 halfway from the sag to the end;
+  then the end. Every sector ends at exactly its own light, and the hall at BRIGHT 240. The hall is still set by
+  its tag first as before, so a level without AjarThen behaves as it did. If the machine stops during a dip,
+  every sector goes to its own light and the hall to DIM. NOW and AFTER are not touched.
+- At the first start, `Strike` runs once and stays (`struck`, kept in a savegame; the side textures are saved
+  too): every side THEN wearing a going clock gets its twin by name (`TwinName`: AJINB2 to AJINQ2, AJ5Q<nnn>T to
+  AJ5Q<nnn>Q, only where the twin exists). That is 5 sides: NB in the hall (`map_opendoor_machine` line 214) and
+  in MAP21's post (line 312), the hall picture's one side and E4's two. MAP21 itself has no AjarLedger, so its
+  THEN keeps NB at 11:40.
+
+**Choices made.** One helper for the hands (`gfx_clock.py`, in the painters' own module, not gfx.py). The twins
+are textures of their own, always in the package. MAP22 THEN's copies of the new clocks go as "a clock that goes
+THEN", 11:40 (the brief did not foresee them). The MAP25 checks use MAP21's post east of the hall, THEN at
+(OFF + 1800, 1792), own light 216 (the sag 108), and NOW at (1800, 1792), light 144. MODE=18 does not run the
+machine, so the save-and-load check is in MODE=20 (`sdLoadClocksStruck`), which runs it, stops it, runs it again
+and then saves and loads. No in-game shots: the tours' views are code per map, and none of the five new clocks'
+maps has one; it would be a new mechanism.
+
+**Checks** (the worktree; a quick build for the runs, then a full build of the same tree; against a build of
+main 9c51ea1 made before the first edit):
+- The wads: 53 of 60 map wads the same byte for byte. MAP02, 05, 08, 09, 10, 22 and 25 differ. Sectors, things,
+  monsters and frames are the same in each, except MAP10, which has one thing more (the post). Lines: MAP02, 08,
+  09, 10 and 22 have 2 more (the cuts); MAP05 and 25 have the same. In MAP25 only AFTER's sprite frame numbers
+  (arg0 of the things 20252) differ. Package files besides the wads: the new textures and AJJSD0, and the
+  repainted clocks and AFTER frames. Nothing else.
+- mapcheck, thingcheck, itemcheck for MAP02, 05, 07, 08, 09, 10, 20, 21, 22 and 25: thingcheck and itemcheck 0
+  problems everywhere except thingcheck MAP20 (3, SAME SPOT) and itemcheck MAP21 (2, OUT OF REACH). mapcheck: 0 for
+  MAP20, 21 and 25; MAP02 7, MAP05 5, MAP07 7, MAP08 3, MAP09 11, MAP10 15, MAP22 26 (SLOT and WALL). Every one of
+  these problems is on main too, word for word; the outputs differ only in MAP10's thing count (377, was 376).
+- Smoke, before and after: `MAP25 MODE=1` 123 then 131 checks, failed 0, levelExited (new: sEClocksGoingBefore,
+  sEPostThenOwnBefore, sEDipThen, sENoDipNow, sEDipOver, sEClocksStruck, sEAgainDipOver,
+  sEAgainClocksStruck). The start's checks are read 35 tics after it, with InTheDip at 5; sEHungAgainRuns is read
+  40 after the hang, until then 10. `MODE=10` 72 then 80, failed 0, levelExited (the same eight as lg...;
+  lgRunsAgain read at 40, until then 20). `MODE=18` 19 and 19, failed 0. `MODE=20` 40 then 41, failed 0
+  (sdLoadClocksStruck). MAP20 114, MAP21 92 and MAP22 106 checks, failed 0, levelExited, the same before and
+  after. MAP02, 05, 07, 08, 09 and 11 levelExited (their walkthroughs print no count). MAP10's MODE=1 only gives
+  keys and waits, and exits neither on main nor here.
+
+**Not done, not verified.**
+- Not looked at in the game: the new clocks have been seen only as painted textures (4 times their size). Their
+  height on the wall, how they read at 200 units, and MAP08's in its light of 120 are not checked in play.
+- The dip is checked at one sector THEN and the hall, not looked at. A machine stopped during a dip is not
+  tested.
+- The tours and views that run the machine (MODE=5, 11, 19, the board views) were not run. Their views THEN within
+  30 tics of a start would now be darker.
+- MAP22 NOW has no post by the shelter (MAP10's alone has it).
+
+## Look: MAP17 and MAP18, the board (2026-12-04; looks 1 to 3 refused: the Institute's look stays)
+
+**Refused (Vadim, 2026-12-04, on the published board):** "it refused for both levels our institute look
+(greenigh-bluyish walls, etc), which should be consistent for all levels. So from what you propose I can only
+choose 'As it is'". The session's mistake: it ruled the Institute's green and blue out because of the doors'
+colours. `MIX` stays 0; the three looks' modules stay behind the switches and are in no build. What follows is the
+record of what was built. What came of it: "MAP17 and MAP18: the Institute's look kept, things of their own".
 
 > The session (Claude on Fable), 2026-12-04: a look board for MAP17 "Made to Order" and MAP18 "Time and Motion",
 > which wear MAP11's Post Box; three looks covering both maps, so that MAP18 can be picked "as MAP17". Built by a
@@ -37026,6 +37159,402 @@ line to paste. A copy of its folder and the eight contact sheets: `~/data-rescue
 yet: `MIX` is 0 for every group, so the game's build is the level as it was. When Vadim has picked: `MIX` in
 `tools/look17.py`, the diff of the unset build against the `AJAR_LOOK17/18=<n>` builds that were tested, and the two
 lines of "Owed" (MAP17, MAP18: a look of its own) struck.
+
+## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
+
+**Vadim** (2026-12-04, from play). On taking GREEN from its pier BEFORE: "it's saying "Nobody found door here". But
+when I return to then I still have frames, so they know and study doors. I thought the story was that before they
+found this door in the past then didn't study doors, right?" Told that the level changes only the test room and the
+painting, and offered three ways: "So logically it should be 3 [the whole wing as an institute that never met a
+door], so before they found door it maybe was institute, but it was studying something else, not doors." And on the
+loop: "the way it's done now - it's not exactly loop actually. Because I found the door hanging in the past, and I
+just left it in the same place in the end of the level. Nothing here is suggesting that I was original cause, how
+the door got there, right? It was there already, I just moved it and then returned to its place. [...] For example
+I somehow found the door NOW, and in the end left it in the past, and all that study appeared? But again, if
+institute wasn't studying doors at all, how do I get to the past in the first place?" To the staging below: "Yes,
+all good, except flickering door. I don't like it (also don't like it in map34 actually)", and to a plain door:
+"Yes, plain door is ok, and no letter needed I guess, just normal door, same as in any other map."
+
+**Two histories.** In the first, the wing's joiners made a green door and hung it in the doorway of a room off the
+lobby; the institute studied time, not doors. The player takes that door NOW, carries it to the wing's site and
+hangs it in the bare pier of its own doorway. In the second, the fitters find a door hanging in a pier nobody has
+fitted a door to, and it opens on a cellar: the institute studies doors from that morning on. The game's levels
+before this one are the second history. The level starts in the first (the bend: this wing is where it has not
+happened yet; nothing marks it, Vadim took it so).
+
+**How the player gets to the past in the first history.**
+- NOW to THEN: the forty-year door, which nobody made (MAP21's end, the depot's loop). It leans in the lobby in
+  both histories.
+- THEN to BEFORE: the ten-year door, the clock department's. **The institute studied time before doors**: the clock
+  department is its old core and built the ten-year door in either history; the found door taught the institute
+  space (doors that join places, doors that can be moved). The wing is an endurance wing in both: clocks left
+  running in the first, doors left hanging in the second. Line 1 of "The story, as it is played" reads so from now.
+  ("The ten-year door is a copy of the found time door", this morning's open question, is dropped.)
+
+**The door.** GREEN, a plain door as in any level: no flicker, no old look, no letter, and nothing is said when it
+is taken. At the start it hangs NOW in frame 101, room A's doorway. Nothing hangs in 121 or 141.
+
+**The cause** (the old cause 11: a colour door hangs BEFORE in 141; BLUE counts as GREEN does) now stands for the
+history, 0 the first and 1 the second, THEN and NOW at once and both ways, as before.
+
+| | The first history (cause 0; from the start) | The second (cause 1) |
+|---|---|---|
+| Room A (the test room's box) | an ordinary room, its mouth onto the lobby open at all times | the test room: the notice, the plate, the instruments |
+| The brass door in its north wall, the night room | not there: the wall is whole | there, and it opens without a key |
+| Frame A | 101 holds the door at the start; then empty | GREEN's old selves in 121 and 101, rusted |
+| The lobby's west wall | bare | the painting THE FIRST DOOR |
+| Letters over the frames THEN and NOW, the record beside A, the plan's letters | none | as built |
+| Bay C: the rig's record and second notice | the clock department's: a ten-year run | as built |
+| BEFORE: pier A | bare, its letter only | the fitters' tag, the instruments |
+| BEFORE: pier 146 in yard A | a plain pier and frame | the brass pier, inlaid BLUE |
+
+**The plot's gate (new).** BEFORE, the plot of room A (its box, 128..512 by 528..912) is railed off with the dig's
+railings; its gate stands where the room's mouth will be (256..384 at y 512..528) and wants keys 1 and 2, from
+either side. Pier A stands inside, seen through the rails from the first visit. The two locks move here from the
+brass door. Why: with pier A open the player hangs the door there on the first visit to yard A (four door actions
+in), sees the study appear, and must take the door down again for the level's errands: borrow and return once more.
+With the gate the door goes into pier A when both keys are won, which is when every errand is done, and the study
+appears once, at the end.
+
+**The way through** (13 door actions; the solver found the shorter order while it was built, 2026-12-04: the
+ten-year door goes from 122 to 123 with empty hands before GREEN is taken from 101, so GREEN is not swapped into
+122 and fetched again; see "Changed in the building" in "MAP24: the first door is found NOW and left BEFORE (built
+2026-12-04)" below. As decided it read 14, the second to the fourth as GREEN swapped into 122 for the ten-year
+door, the ten-year door into 123, GREEN fetched).
+1. NOW: the lobby, room A open, the green door in its doorway (through it the sump). Take the clocked door (1),
+   hang it in 105 (2). THEN: the wing at work on clocks; the ten-year door on its rig in bay C: taken from 122 (3)
+   and hung in 123 (4); through it yard B, the hoist up.
+2. No colour door but the one NOW: take GREEN from 101 (5).
+3. Yard B: GREEN in 144 (6); NOW through the sump and old GREEN in 104 to key 1; GREEN taken (7); the gallery and
+   the valve THEN; GREEN swapped in at 123 for the ten-year door (8); old GREEN NOW in the cistern, the sump fills,
+   key 2; the ten-year door back in 122 (9); GREEN taken from 123 (10).
+4. Yard A: the gate with both keys; GREEN hung in 141 (11). "A door was found here. / You left it hanging." The
+   tag is on the pier, the instruments stand round it, the pier beside it is brass. THEN and NOW are the second
+   history. NOW in room A, at the first sight of it: "Fifty years on it hangs / where you found it."
+5. The brass door, BLUE (12), back to yard A, BLUE hung in 146 (13), the night room NOW: out.
+Taken down again from 141: "Nobody found a door here. / The institute never studied doors." Hung again: "It was
+found after all. / You left it hanging."
+
+**Frames 101 and 121** are plain frames now, open to any door by hand (they were walled up with the room). (As built, 2026-12-04: 121 and 141 refuse the ten-year door, which joined room A THEN to the plot BEFORE past the gate; see "Changed in the building" below.) The
+old-door law holds as it is: nothing goes into 121 or 141 while a door hangs at a later time in 101 or 121.
+
+**To prove** (tools/puzzle24.py): solvable; 0 stuck; nothing lost; the lines as before; and new: the night room is
+never reached without a colour door in 141; the plot is never entered by its gate without both keys; the door is
+never in 141 with the player outside the plot unless both keys are held.
+
+**The dressing.** The pictures and things that speak of doors are in the second history only; each has a twin for
+the first (the bare wall, or the same board in the clock department's words). No new walls and no look board: the
+looks chosen on 2026-11-28 stay, and this is a first take in words. One new thing if it comes cheap: a regulator
+clock, three of them in room A in the first history (going THEN, stopped NOW).
+
+**Not changed**: the rooms, the frames' places, the far sides, the hoist, the valve, the belt, the string line, the
+lodger, the secrets, the fights (the last one still comes when the door is hung in 141), MAP11's and MAP21's
+paintings.
+
+## MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)
+
+Built from "MAP24: the first door is found NOW and left BEFORE: as decided" (Claude on Fable) by Claude on Opus in
+the worktree `map24-found-now`.
+
+**Files.** `tools/puzzle24.py` (GREEN in 101, the plot and its gate, frame A's rule, the new lines to prove, `all`
+failing on the puzzle's own stuck states and lost things); `src/zscript/then.zs`, `ajar.zs`, `tools/ajarthen.py`
+(a frame's args[4] 9, NO_TENYEAR: "The ten-year door does not fit this frame."); `tools/map_lefthanging.py`
+(the start, the plug, the plot, the gate, the histories' fields, the header); `tools/gfx_lefthanging.py` (the first
+history's notice and bay C card, the gate shut and open, its posts); `tools/udmf.py` (a line property `sideuser`:
+UDMF user fields on both its sides; no other map passes it, and the plain build's other 58 maps are main's byte for
+byte); `tools/look24.py`, `gfx_look24.py`, `gfx_look24_4.py` (the twins), `tools/look24_compare.py` (the history
+fields and the decor's third argument); `src/zscript/map24.zs` (ShowHistory, the lines, the gate, the checks);
+`tools/smoke_MAP24_1.cfg`, `_2`, `_3`.
+
+**What is built.**
+- GREEN hangs NOW in 101 at the start, a plain door; nothing in 121 or 141, no old door. Room A's mouth is open at
+  all times. Cause 11 still follows 141 (a colour door hung there BEFORE, BLUE too) and is the history: 0 the first
+  (from the start), 1 the second.
+- The brass door is 16 further north (its mouth at y 928, the passage 944..992) and has no lock. Before it, in the
+  wall's 16 (432..496, 912..928), a plug sector tagged 2401 that follows cause 11 (ceiling 0 in the first history:
+  the room's wall whole, its own wall texture over it; 112 in the second) and waits for anything standing in it.
+- BEFORE: room A's plot (128..512, 528..912) railed off with the dig's railings, pier A inside (its mouth on the north
+  rail). Its gate is the line y 528, x 256..384 (id 2491), blocking, usable from both sides, with Line_SetBlocking
+  and `locknumber` 45 (keys 1 and 2): used with both keys it stops blocking and map24.zs shows it open (AJLHGO). The
+  gate box 256..384 by 512..528 is yard, its posts the two short lines. Pier 142, pier 146 and the trial pit stand
+  outside.
+- Frames 121 and 141 refuse the ten-year door (101, 121 take GREEN, BLUE and the clocked door; 141 GREEN and BLUE).
+  The clocked door in 101 puts its other leaf in 121 as before.
+- The lines, each said once (AjarLeftHanging): the history first turned to the second, "A door was found here. / You
+  left it hanging."; then the first time the player stands in room A NOW in the second history, "Fifty years on it
+  hangs / where you found it."; back to the first, "Nobody found a door here. / The institute never studied
+  doors."; to the second again, "It was found after all. / You left it hanging." Nothing at the start, nothing when
+  GREEN is taken from 101. The old lines ("The test room was never built.") are gone.
+- The dressing, by a general rule: a side's part with UDMF fields `user_h1top|mid|bot` and `user_h2...` shows the
+  first history's texture in the first and the second's in the second; sectors `user_h1floor`, `user_h2floor`,
+  `user_h1ceil`, `user_h2ceil`; decor things args[2] 1 (second history only) or 2 (first only). map24.zs finds them
+  at the first tic (only parts that show one of the two then) and sets them every tic they are wrong, by the cause
+  as it wants to be (Want()): at once both ways, from the first tic and after a load. The painting keeps its own
+  rule. In the mix: 46 parts (sides, sectors, decor).
+- Twins of the first history (look24.py, `Look.twin`, names with Q for P): the notice over frame A THEN and NOW, the
+  plate THE FIRST DOOR, record A and the letters over the frames THEN and NOW: the bare wall; the lobby plan THEN and
+  NOW: the same plan without the frames' letters; record C THEN and NOW: CLOCK C / DAYS RUNNING / 3 652; the rig's
+  second notice THEN: CLOCKS ON TEST ARE TO BE KEPT WOUND. / A STOPPED CLOCK IS A LOST RUN. (the plain level's card
+  AJLHC1 too); pier A BEFORE: the letter alone at the tag's letter's height; the brass pier 146 (SH) BEFORE: the plain
+  pier (SP), and its trim and flats plain (AJTRIM, AJTRIMF) in the generator. The watchers at pier A BEFORE and in
+  room A THEN and NOW are the second history's; bay C's stays in both. Charts, the name, the signs, the pump, valve
+  and hoist plates and the BEFORE plans are unchanged.
+- MODE=5 (the look board's tour) hangs GREEN in 141 at tic 2: the board is the second history, as it was.
+
+**Changed in the building.**
+- *The ten-year door refused by frame A THEN and BEFORE.* As decided, the puzzle was solvable (13 door actions,
+  248060 states, 0 stuck, nothing lost) but two of its new lines failed: "the plot never entered without both keys:
+  DOES NOT HOLD" and "a colour door in 141 with the player outside the plot only with both keys: DOES NOT HOLD": the
+  ten-year door hung THEN in 121 has its other leaf BEFORE in 141, and through it room A THEN joins the plot past
+  the gate. The first fallback (colour doors only in frame A) held both lines but left 56 stuck states (133604
+  states). Chosen by the session on Fable: only the ten-year door is kept out of 121 and 141: 13 door actions, 176420
+  states, 0 stuck, nothing lost, every line holds.
+- *13 door actions, not 14.* The solver's order takes the ten-year door from 122 to 123 with empty hands before GREEN
+  is taken from 101, so GREEN is never swapped into 122 and fetched again. The way in the "as decided" section is
+  corrected (dated). MODE=1 follows the solver's door actions in its order; the two causes the solver sets at no cost
+  (the belt run THEN, the line at B) are left out: neither is on the way (the puzzle solves in 13 without either).
+- *The gate is a locked line, not a door sector.* A door sector under the sky shows nothing while shut (the sky hides
+  the uppers and the middle textures are cut to the opening); a blocking rail line with the gate's picture is seen
+  like the rails, and Line_SetBlocking with `locknumber` gives the lock from both sides. Once open it stays open (the
+  keys are never lost).
+- *The brass door moved 16 north* to leave room for the plug in the wall's 16.
+- *`puzzle24.py all`* now fails on the puzzle's own stuck states and lost things too, and solves the puzzle once
+  (382 s with two solves, 301 s with one; main's 183 s; the puzzle alone 41 s, main's 24 s).
+
+**Solver** (`python3 tools/puzzle24.py all`): `== PUZZLE24 (MAP24 as decided): solvable in 13 door actions, 176420
+states, 0 stuck`, nothing lost; "the plot never entered without both keys: holds"; "a colour door in 141 with the
+player outside the plot only with both keys: holds"; "with no colour door ever in 141: the night room never reached:
+NO SOLUTION, 53740 states, 0 stuck"; `To prove: all hold`. The build: `MAP24: solvable in 13 door actions, 176420
+states, 0 stuck`.
+
+**Checks** (one full build of the committed tree, `AJAR_OUT=build/m24.pk3`, 1738 s; every run `failed=0`, no
+`=0`, no script error):
+- MAP24 MODE=1: `leftHangingDone=1 checks=66 failed=0`, `levelExited=1` (the solver's 13 door actions; the gate with
+  both keys; the lines; out by old BLUE in 106);
+- MODE=2: `leftHangingDone=1 checks=111 failed=0` (was 87): the first history from the first tic (46 parts shown
+  as the first), the ten-year door refused at 121 and at 141, the clocked door in 101 with its leaf in 121, both
+  swaps at once with their lines, each line once, the plug waiting for the player standing in it, BLUE in 141 the
+  second history, the brass door without a key, the gate locked from both sides with no key and with key 1 alone,
+  opened from inside with both;
+- MODE=3: `leftHangingViews=67` (was 54; the first history's 12 first, the second's after);
+- MODE=5: `tour over: 83 views`; MODE=6: `checks=90 failed=0`; MODE=7: `checks=0 failed=0`; MODE=40: `mapTimesDone=1
+  checks=14 failed=0`;
+- MAP11 MODE=1: `levelExited=1`, its 20 checks 1; MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`, `levelExited=1`;
+- mapcheck, thingcheck, itemcheck of map_lefthanging: 0 problems each (the plain level's mapcheck too);
+- the plain level (`AJAR_LOOK24=0`) builds; `look24_compare.py` plain against the mix: `all the same` (42 picture
+  parts on 42 sides THEN and NOW, 26 decor); against main's package: 58 of 60 maps byte for byte, BELT (main's own
+  change since the worktree was cut) and MAP24 differ.
+
+**Not done.**
+- The regulator clocks (three in room A in the first history): not built.
+- No look board for the first history: its dressing is a first take in words. Seen in MODE=3's shots: the twins
+  show as planned; the first view of the start NOW is dark; bay C's two cards and record C are seen only askew from
+  the bay (the views' places, not the pictures).
+- Not played by hand.
+
+## The outline check's mends (built 2026-12-04)
+
+"Owed", "The order", 8: the small mends the outline check found, as one task (`mends-outline`). Designed by the
+session (Claude on Fable), written by a worker on Opus. MAP18's two fences were left out (`map_clockdept.py` was open
+in the looks' tasks) and stay in "Owed".
+
+- **Each joined Doom II map plays its own music.** `tools/classic.py` `MUSIC` had MAP11 (Circle of Death) `D_ROMERO`,
+  MAP21 (Nirvana) `D_SHAWN`, MAP22 (The Catacombs) `D_THE_DA`; Doom II has `D_STLKS2`, `D_COUNT2`, `D_DDTBL3`
+  (GZDoom's own table, `mapinfo/doom2.txt` in gzdoom.pk3; every lump is in doom2.wad). The table now holds all 32
+  maps from that file; that changes no other piece, since every piece joined today (MAP01, 02, 06, 07, 08, 11, 19,
+  21, 22) had an entry. Heard in MAP26's Circle of Death and in the joined maps lab's Nirvana and Catacombs. The
+  checks that named the old pieces follow (`map26.zs` `circle`, `theCirclesOwnMusicIsCircleOfDeaths`, `citadel`;
+  `classic.zs` `musicCatacombs...`, `musicNirvana...`). Not heard by anybody: the tests run without sound.
+- **MAP25: the hall's two green armours.** The two things at (-1040, -7148) and (-1328, -7148) were armour bonuses
+  (2015); they are green armours (2018), as the outline has them. The hall's budget takes them by type.
+- **MAP25: the night room NOW has nothing in it.** `TENANTS` had two sergeants there (and a medikit laid for
+  them), in a room reached since 2026-12-03 only through BLUE itself. Gone; 24 regions with tenants. The generator
+  now refuses any thing NOW in the night room's box but the room's own (`Level.night_empty`: its four candelabra and
+  the region's mark); tried with the entry put back, it stops the build and names the three things. Monsters NOW
+  and THEN by skill: 137, 206, 267, 267 before; 136, 204, 265, 265 now. AFTER 109, 165, 220, 220 before; 109, 166,
+  220, 220 now: one more on skill 2, because the thinning counts through all that is laid and the two sergeants were
+  in that count. Left so.
+- **MAP31: one cracked pane of nine.** `gfx_cinema.glass(n, cracked=False)`: `GL` is the frame without crack and
+  tape, the new `GX` (`AJYGX3`, look 3 only) is the picture as it was, byte for byte. The first hall's north box,
+  whose glass faces the way in, wears `GX` (Claude's choice of box); the other eight `GL`.
+
+**Checks** (a quick build, then the full build of this task with the bones'): CLASSIC 1 to 5, CLASSIC4 5 to 8,
+EIGHT 1 to 9, MAP25's 23 runs, MAP26 1 to 10, MAP31's 6: every run with a count `failed=0` (MAP25 MODE=1 131 checks,
+MAP26 MODE=1 84 and MODE=2 90, CLASSIC MODE=1 33, EIGHT MODE=1 34). Not played by hand.
+
+## The key-keepers' bones (built 2026-12-04)
+
+"Seen early, explained later", the second list, 2 ("Owed", "The order", 7), task `keepers-bones`. Designed by the
+session (Claude on Fable), written by a worker on Opus. Nothing of an early map's play changes: no sector, line,
+door, key or monster moves; each map has one thing more (MAP10 three).
+
+- **The thing.** `AjarOldBones` (`src/zscript/town.zs`, editor number 20224, `ajarmap.BONES_T`): what
+  `AjarThenHandler.OldCorpse` makes for a monster dead forty years, placed in a map: the last frame of the class's
+  own `Death` state (read from the class's defaults, nothing hard-coded), its scale, the translation `AjarDust`; not
+  solid, not shot, not counted. `args[0]`: 1 a baron, 2 a mancubus (a table, for more). With `ajar_autotest` it
+  prints `AJARTEST info old bones of a <class> at (x,y)`.
+- **Where.** MAP02's lobby: a baron at (360, 300), the spot where MAP22's key 1 baron stands (MAP10's hotel is
+  MAP02 moved by HX). MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
+  because in MAP10 key 1 lies exactly there. MAP06's great hall: a mancubus at (176, 720), open floor between the
+  way through and the west bench (MAP06's hall is not the room MAP10 and MAP22 have, so the place is Claude's
+  choice). MAP10: the hotel's and the theatre's come with the excerpts, the museum's lies at MAP22's own spot
+  (-736, -280).
+- **Excerpts.** `ajarmap.excerpt(..., bones=False)` leaves a `BONES_T` thing behind unless asked; only MAP10's two
+  ask. So MAP22 (where the game lays the remains itself once the keepers are killed) and MAP25's theatre THEN are
+  unchanged. `tools/itemcheck.py` skips the type.
+- **Seen** (pictures, software GL, monsters off): clear from the player's start in MAP02's lobby, from the hall's
+  mouth in MAP06, in MAP10's hotel and museum. The pit's baron (MAP03, MAP10) is hidden by the stalls' edge from the
+  aisle and shows from about 24 short of the pit's lip; left where the design has it (in MAP10 key 1 lies just
+  beyond it, so the player comes to it). For play: "Owed", "Across the maps".
+
+**Checks** (a quick build, then the full build with the mends'): the TEXTMAP of 56 of the 60 maps byte for byte
+main's; MAP02, 03 and 06 one thing more, MAP10 three, nothing else; the classic package's contents the same.
+mapcheck, itemcheck and excerptcheck of the four as before. Smoke: MAP02 1 to 3, MAP03 1 to 3 (MODE=3 12 checks),
+MAP06 1 and 2, MAP10 1 to 3, MAP22's twelve (MODE=1 106 checks; 1, 3 and 10 with `TIMEOUT=900`): no failure, no new
+warning; the bones' lines in each run of the four maps, none in MAP22's. Not played by hand.
+
+## MAP17: the line delivers (design, 2026-12-04, Claude on Fable; told to Vadim as a sketch, not objected to)
+
+"Owed" had it as "a monster or a barrel riding the belt through a door to the press". The belt lab's MODE 7 (above)
+showed what the engine does. The level's part, as designed; it takes the place of "one order whose crate is a barrel
+and one ambush that arrives by belt".
+
+**The press works.** `AjarBeltPress` (20100) over the last 64 of the cell's belt before the hatch (x 928..992 at
+HY), running from the level's start and for good: down to 40 over the belt, the lab's figures (speed 4, 35 tics at
+the top, the engine's crush). Crates pass under it as in the lab. It is a Doom crusher: a player who stays under it
+on the belt dies in about two seconds, one who steps off the belt (the cell has floor beside it) loses 10 or 20.
+To be seen and heard from the press hall through the cell's glass. If that is too hard in play it becomes a fixed
+bite per stroke by the thing's fifth argument: Vadim's to say after playing.
+
+**The stores.** One lever in the hall, by the hopper, marked STORES; it works once. Pulled, the hopper stops
+issuing crates (the one on the line goes its way or is taken back by the hopper's own rules), and drops "the
+stores" onto the belt under the chute, one thing every 50 tics or so, facing east: supplies, and among them four
+monsters asleep (deaf: only seeing the player wakes them; an imp, a sergeant, a demon, an imp) and one barrel.
+After the last, crates again. What hangs in frame 101 says where the stores arrive:
+
+- **RED in 101** (the press): the monsters are held at the hatch under the press and killed asleep, their corpses
+  and what they drop ride on; the barrel goes off just past the hatch; the supplies arrive clean. The way of
+  someone who has understood the line.
+- **GREEN in 101** (the kiln): the kiln's tunnel is 40 high: monsters and barrel stand asleep in a queue at its
+  mouth, the supplies ride under. A crate behind the queue stands still and is taken back by the hopper (its rule
+  as it is), so the line is shut until the queue is dealt with: a fight, or one shot at the barrel.
+- **BLUE in 101** (labelling): the gantry is 72 high, all ride through and on to where that line ends.
+- **nothing in 101**: all stands at the empty frame in the hall.
+
+Seen by the player from in front, a monster wakes and steps off the belt, as any monster would: a fight where it
+happens. Nothing can be lost: supplies lie on a belt or at its end and can be picked up anywhere; a jam is always
+cleared by killing what stands there. The solver and `PUZZLE` are untouched: the lever is no part of the way out.
+The stations, the checkers and the scales take no notice of anything that is not a crate.
+
+## MAP17: the line delivers, as built (2026-12-04)
+
+Built from "MAP17: the line delivers (design, 2026-12-04 ...)" above by a worker on Opus in the worktree
+`map17-delivers`. Not played by hand.
+
+**What stands where.**
+- *The press*: the last 64 of the cell's belt before the hatch, x 928..992, y 224..288, is its own sector (tag 901,
+  the line's, so it scrolls with the rest; light 20 over the press hall's), its ceiling the press's head, 128 over
+  the belt when up (`PRESS_TOP`), its sides `AJDPRSS`, its underside `AJTRIMF`. The curbs beside it (y 208..224 and
+  288..304, 16 high) are the belt's own, not under it. The cell's belt is now x 768..928, then the press, then the
+  hatch (992..1056, 40 high) as before. `AjarBeltPress` (20100) at (960, 256), args (40, 4, 35, 0, 0), the lab's
+  figures, running from the start: seen from the press hall (MODE 9's view), 128 down to 40 at 4 a tic, straight
+  up again, 35 tics up, one stroke every 84 tics. In look builds the new sectors fall into the place "press" (their
+  middles in its box): `look17.py` is unchanged.
+- *The STORES lever*: in a niche in the hall's west wall north of the chute, x -8..0, y 320..384, floor 0, 128
+  high, light 200, lined with the canteen wall (`dress(wall="CA")`) as the lever's own texture is. Its back wall
+  (the line (-8,320)-(-8,384), line id 1700) is the Institute's lever (`I1.T("CL")`, `AJICL3`, a switch:
+  `AJICL3N` once used; `AJLEVR` without the Institute's look), special 130 Thing_Activate(170) on the hopper
+  (thing id 170), USE, **not repeatable**. A name plate "STORES" over it (`sign`, as "PRESS" over the hall's
+  window). No look's `HANG` is on the hall's west wall (theirs are on its south wall); the blank crate's note
+  (y 128..192) is beside it, untouched. The generator was run with `AJAR_LOOK17` 1, 2 and 3: the lever becomes
+  `AJ17L10`, `AJ17L20`, `AJ17L30` (the niche falls into the place "store", 128 high), no unknown texture.
+- *The hopper* (`AjarHopper`, map17.zs): `Activate` (the lever) sets it delivering, once (a second
+  Thing_Activate does nothing). While it delivers it issues no crate; a crate already on the line goes its way
+  under the rules as they were. It drops `STORES` under the chute at (48, 256) on the floor, each facing east
+  (angle 0), the first 35 tics (`FIRST`) after the pull, then one every 50 (`EVERY`); a monster gets `bAmbush`
+  (deaf: seeing the player wakes it, and Ajar's door sight, `AjarSense`, as for any monster). The guard holds a
+  drop as it holds a crate (not while the player or a living monster is under the chute); a drop that does not
+  fit is tried again the next tic. Once the last is out of the guard's box, crates again, `AGAIN` (70) tics later.
+- *The stores, in order*: Medikit, imp, ShellBox, sergeant, Stimpack, barrel, demon, RocketBox, imp, ClipBox.
+  **Spawned at the pull**, not placed: with the lever never pulled the level is as before (no pickup moved, no
+  thing added but the press), so itemcheck (the reachability of placed pickups) is not touched by them and nothing
+  was moved out of the level. Their worth if pulled: imp, sergeant (and his shotgun), demon, imp against a
+  medikit, a stimpack, 20 shells, 5 rockets and 50 bullets; budget.py does not count them.
+- *Stations, checkers, scales*: in the code only a crate is stamped or read (`AjarCrate.Tick` does both and
+  nothing else calls the checker's read); the lamps and doors only follow a checker. The runs below confirm it.
+- *Sight lines*: PUZZLE's sights are abstract (place to place); no view or sight test of MODE 5 crosses the press's
+  sector, and a line east through it passes the 40-high hatch or the solid press box anyway.
+
+**The tests** (`src/zscript/map17.zs`, the block after `MtoLook`, `MtoDelivers`; `tools/smoke_MAP17_7.cfg` ..
+`_10.cfg`). The player god-moded and notarget, out of the stores' sight in labelling at (1400, 900) (MODE 10 in the
+kiln, (1300, -400)); the lever pulled by the player's USE on its line (`Line.Activate(mo, 0, SPAC_Use)`) from
+(24, 352) facing west. Every dropped thing (and the sergeant's shotgun) is watched every tic. The figures are the
+full build's (`build/full.pk3`); in every mode the stores came down 35, 85, ..., 485 tics after the pull (gaps 50
+exactly), all out from under the chute 516 after, the first crate after them issued 586 after.
+
+- **MODE 7, RED in 101** (GREEN in 102, the leaves in 103 and 105), lever at t=2, 21 checks, all 1:
+  `leverPulled`, `storesTenInOrder`, `storesOneEvery50`, `storesFacingEastAsleepDeaf`,
+  `redMonstersHeldUnderThePress` (imp t=302, sergeant 417, demon 542, imp 678; the barrel 509),
+  `redMonstersKilledByThePress` (imp dead t=377 at x 972.4, sergeant 473 at 972.4, demon 617 at 941.8, imp 713 at
+  972.4), `redMonstersKilledAsleep` (none woke; the last imp was first hurt by the barrel at 639, then pressed),
+  `redCorpsesRideOnPastTheHatch`, `redCorpsesToTheBay` (at rest on the bay's scale t=847..1183),
+  `redSergeantsGunRidesToTheBay` (dropped t=473, in the bay t=958 or so), `redBarrelSetOffByThePress` (hurt t=621
+  once the demon behind it was dead, dead t=625 at x 982.4, went off t=639 at x 1012.2: **in the hatch**, 20 past
+  its west mouth; 14 to 20 past in the runs made), `redSuppliesArriveCleanInTheBay` (all five on the bay's scale
+  t=715..1165, never hurt), `redCheckersTookNoNotice` (the three checkers read 0, refused 0, filled nothing, no
+  lamp, doors 1 to 5 shut), `cratesAgainAfterTheStores` (t=588), `redCratesPassThePressAgain` (stamped RED, past
+  x 1100), `redCrateReadAtThePressChecker`; and the press against crates at MAP17's speed: one crate with the press
+  halted (up) and six 15 tics apart with it running, `pressCratesNotSlowedAtMap17sSpeed` (each 850..1100 in 63.729
+  tics, the halted one too; 3.60..3.63 a tic over the press's middle, the same halted), `pressCratesNotHarmed`
+  (health 1000 each), `pressCratesStamped` (RED first), `pressACratePassedUnderItAtItsLowest` (two under the head
+  at 40.00).
+- **MODE 8, GREEN in 101** (the leaves in 103 and 105), 13 checks, all 1: `greenQueueStandsAtTheTunnel` (its
+  front at x 1024.0, the tunnel's mouth: imp 1004, sergeant 963.8, barrel 933.7, demon 893.4, imp 843.2),
+  `greenQueueAsleep`, `greenSuppliesRideUnderToTheBay` (on the bay's scale t=499..949), `greenCrateBehindTheQueue
+  TakenBack` (issued t=588, taken back "still" at x 806.8, t=1112), `greenCheckersTookNoNotice`; then the script
+  sets the barrel off (t=1114: the blast kills the first imp and the sergeant, leaves the demon at 33 and the
+  last imp at 3; the script kills those two, t=1154), `greenQueueKilled`, `greenCorpsesRideUnder` (on the bay's
+  scale t=1350..1433, the shotgun too), `greenCratesPassAgain` (a crate through the tunnel, x 1233).
+- **MODE 9, nothing in 101**, lever at t=40 with a crate on the line at x 170, 12 checks, all 1:
+  `leverPulledWithACrateOnTheLine`, `theCrateOnTheLineGoesItsWay` (on to the empty frame, taken back "still" at
+  x 640, t=508), `storesTenInOrder`, `storesOneEvery50`, `storesFacingEastAsleepDeaf`, `nothingAllStandAtThe
+  EmptyFrame` (the supplies at 636, passing each other; the imp 636, sergeant 595.7, barrel 565.6, demon 525.4,
+  imp 475.2), `nothingMonstersAsleep`, `nothingCrateAfterThemTakenBack` (issued t=626, "still" at x 438.8,
+  t=1083), `leverWorksOnce` (a second USE: 0, special 0, texture `AJICL3N`; a second Thing_Activate: nothing),
+  `aMonsterSeeingThePlayerInFrontWakes` (the player put at (595, 120), notarget off: the demon at 63 degrees off
+  its facing, 153 away, and the last imp at 49, 181 away, woke the next tic),
+  `aMonsterWithThePlayerBehindSleeps` (the first imp, the player 107 degrees off, did not; nor the sergeant at 90).
+  Then a view from the press hall (900, 60) through the cell's glass, with the press's head every 7 tics.
+- **MODE 10, BLUE in 101**, 9 checks, all 1: `blueAllRideUnderTheGantry`, `blueAllStandAtTheEmpty104` (the
+  supplies and the first imp at 1596, sergeant 1555.8, barrel 1525.7, demon 1485.4, imp 1435.4; y 768),
+  `blueMonstersAsleep`, `blueCheckersTookNoNotice`.
+- **The rest, the lever never pulled**: MODE 1 all 62 checks and `levelExited=1`, orders filled at t=270, 542,
+  2436 as before; MODE 2, 3 (39 checks), 4, 5 and 6 the same check lines as before (each compared line by line
+  with a build of main); BELT MODE 7 42 checks, all 1. The full build: MAP17 "solvable in 16 door actions, 134055
+  states, 0 stuck", its proof line for line as before; mapcheck 142 sectors (138 + the press, its two curbs and the
+  niche), 156 things (+ the press), 52 monsters, the same two SLOT notes as before (the wing's racks); thingcheck
+  and itemcheck 0 problems.
+
+**Bent from the design.**
+- *Where the barrel goes off*: in the hatch, not just past it. At MAP17's belt (3.6 a tic, the lab's 7.25) the
+  dying barrel rides 14 tics, about 30 further, and the hatch here is 64 long (the lab's 16): it goes off 14 to 20
+  inside the hatch's tunnel. Nothing was changed for it.
+- *Held at the hatch*: the demon (56 high) came behind the barrel (42), so the press came down on the demon and
+  stopped there; the barrel was hurt only once the demon was dead (56 tics after the demon was first hurt). The
+  check is "held under the press" (standing still with its box under x 928..992), for all four and the barrel.
+- *MODE 3 and 4*: the press is halted (`Halt()`: it goes up and stays up) while the test player or the zombie is
+  held at its hatch, and started again after: MODE 3 steps 5 to 8 (the player held, the crate behind them, the
+  player off, the zombie), MODE 4 from t=300 to t=1100 (the ride into the cell and the walk out). Every check line
+  of both modes is as before.
+- *MODE 7's own crates*: the hopper's first crate after the stores is taken back by the script (after checking
+  that it came), so that the checkers are looked at with only the stores having passed; the next one is the one
+  that passes the press.
+
+**Not tested / not played by hand.** The press on a player with health (the lab's: dies in the first stroke; not
+let happen here, the test player is god-moded and the press halted for MODE 3 and 4); the fights when the stores
+wake (only MODE 9's two, killed by the script); a player pulling the lever by hand, and whether the niche and the
+plate are found; the press and the niche in the three looks (the generator runs; no view taken) and in the
+hardware renderer; the order and the 50 tics tuned by play; BLUE with the stores awake in labelling.
 
 ## MAP17 and MAP18: the Institute's look kept, things of their own (look 4; 2026-12-04)
 

@@ -246,6 +246,7 @@ class Map:
             midboth = p.pop("midboth", False)
             midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)
             lit = p.pop("lit", None)               # the wall's own light, whatever the room's (a lit screen)
+            sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's histories: user_h1top..)
             lower = p.pop("lower", None)           # texture of the step, both sides
             upper = p.pop("upper", None)           # texture above the opening, both sides
             # floorpeg: on a line that is lower-unpegged for the sake of what
@@ -284,6 +285,10 @@ class Map:
                 for k in ("sidefront", "sideback"):
                     if k in ld:
                         sides[ld[k]].update(light=lit, lightabsolute=True)
+            if sideuser:
+                for k in ("sidefront", "sideback"):
+                    if k in ld:
+                        sides[ld[k]].update(sideuser)
             args = p.pop("args", ())
             for i, v in enumerate(args):
                 if v:

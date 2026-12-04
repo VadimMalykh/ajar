@@ -12,7 +12,19 @@ laid from the ceiling at 256 as the first): FRAMES OFF TEST ARE TO BE KEPT HUNG.
 (taller: rows 40 to 166, 216 to 90 over the floor). And the builders' string BEFORE (a flat: a strip 4 wide shows
 it on the ground of yard A while that line is the one strung; map24.zs swaps it)."""
 import gfx_institute as GI
-from gfx import text
+from gfx import BRASS, digit, text
+
+# The two histories (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04): the notices above are
+# the second history's (the door found); the first's are the bare wall over frame 121 and the clock department's card
+# in bay C (map_lefthanging puts both names on the sides, user_h1.. and user_h2..; map24.zs swaps them). And BEFORE
+# the plot's gate: a rail gate as the dig's railings (AJRAIL), its two lock plates (keys 1 and 2) on both faces; open
+# while its leaf is up (map24.zs shows the open picture then); its posts.
+NOTICE_FIRST = "AJLHB0"                             # the wall over 121 with no card (the first history)
+NOTICE2_FIRST = "AJLHC1"                            # the clock department's card, bay C THEN (the first history)
+LINES2_FIRST = [("CLOCKS", "r"), ("ON TEST", "r"), ("ARE TO BE", "r"), ("KEPT", "r"), ("WOUND.", "r"), ("-", "r"),
+                ("A STOPPED", "b"), ("CLOCK IS", "b"), ("A LOST", "b"), ("RUN.", "b")]
+GATE_SHUT, GATE_OPEN, GATE_POST = "AJLHGS", "AJLHGO", "AJLHGP"
+GATE_H = 40
 
 NOTICE = "AJLHN0"                                   # the texture's name (map_lefthanging hangs it)
 LOOK, PART, SHIFT = 2, "LA", 32                     # THEN's look, the test room's wall, where 288..352, 912 starts
@@ -65,7 +77,54 @@ def string():
     return im
 
 
+def gate(shut=True):
+    """The plot's rail gate, 128 x 40 (RGBA, laid from the floor): the railing's brass-yellow tubes (AJRAIL's), a
+    frame with bars and a brace, two lock plates in the middle numbered 1 and 2. Open: the leaves folded back against
+    the posts, seen edge on."""
+    im = GI.Img(128, GATE_H, (0, 0, 0, 0))
+    top, bar, dark = (176, 140, 60), (150, 118, 48), (110, 84, 30)
+    if not shut:
+        for x in (0, 122):
+            im.rect(x, 0, x + 6, GATE_H, bar)
+            im.rect(x, 0, x + 6, 3, top)
+            im.rect(x + (4 if x else 0), 0, x + (6 if x else 2), GATE_H, dark)
+        return im
+    im.rect(0, 0, 128, 4, top)
+    im.rect(0, GATE_H - 4, 128, GATE_H, dark)
+    im.rect(0, 0, 4, GATE_H, bar)
+    im.rect(124, 0, 128, GATE_H, bar)
+    im.rect(62, 0, 66, GATE_H, dark)                             # where the two leaves meet
+    for x in list(range(14, 58, 12)) + list(range(72, 120, 12)):
+        im.rect(x, 4, x + 3, GATE_H - 4, bar)
+    for k in range(56):                                          # a brace in each leaf
+        for x0, d in ((6, 1), (122, -1)):
+            x = x0 + d * k
+            y = 5 + int(k * (GATE_H - 10) / 56)
+            im.rect(x, y, x + 2, y + 2, bar)
+    for n, ch in enumerate("12"):                                # the lock plates, as on a room door with keys
+        x = 64 - 18 + 18 * n + 1
+        im.rect(x, 10, x + 16, 30, BRASS)
+        im.frame(x, 10, x + 16, 30, (110, 88, 36), 1)
+        digit(im, ch, x + 5, 13, (60, 40, 16))
+        im.rect(x + 7, 25, x + 9, 28, (30, 22, 10))
+    return im
+
+
+def post():
+    """A gate post, 16 x 48 (the gate's 16 deep side), steel painted as the railing."""
+    im = GI.Img(16, 48, (0, 0, 0, 0))
+    im.rect(4, 0, 12, 48, (150, 118, 48))
+    im.rect(4, 0, 12, 3, (176, 140, 60))
+    im.rect(10, 0, 12, 48, (110, 84, 30))
+    return im
+
+
 def make(out):
     out[f"textures/{NOTICE}.png"] = notice().png()
     out[f"textures/{NOTICE2}.png"] = notice(SHIFT2, LINES2, (3, 40, 61, 166)).png()
     out[f"textures/{STRING}.png"] = string().png()
+    out[f"textures/{NOTICE_FIRST}.png"] = GI.on_wall(LOOK, PART, 64, SHIFT).png()
+    out[f"textures/{NOTICE2_FIRST}.png"] = notice(SHIFT2, LINES2_FIRST, (3, 40, 61, 166)).png()
+    out[f"textures/{GATE_SHUT}.png"] = gate(True).png()
+    out[f"textures/{GATE_OPEN}.png"] = gate(False).png()
+    out[f"textures/{GATE_POST}.png"] = post().png()

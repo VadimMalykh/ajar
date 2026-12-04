@@ -11,9 +11,15 @@
 // half; 126 THEN in the sealed store (BLUE's far side 222 there), 146 BEFORE a brass pier in yard A (BLUE's far side
 // 242 the trial pit). BLUE hung in 146: old BLUE in 126 and 106, the room open onto itself (ajar.zs, ComeHome).
 //
-// AjarLeftHanging: what is said. The test room's mouth first shut: "Nobody found a door here. / The test room was
-// never built."; open again by a change (a colour door hung back BEFORE in 141): "It was found after all. / You left
-// it hanging." The way out built by BLUE's old self in 106: "Fifty years on, the BLUE door hangs in the brass frame.
+// Two histories (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04): the cause 11 follows
+// frame 141 (a colour door hung there BEFORE), 0 the first history (from the start: GREEN hangs NOW in 101, room A an
+// ordinary room, no brass door: the plug before it is the wall), 1 the second (the door found on the site: the test
+// room, the brass door, the dressing of doors). ShowHistory swaps the dressing of one history only, at once both ways.
+//
+// AjarLeftHanging: what is said. The history first turned to the second: "A door was found here. / You left it
+// hanging."; then the first time the player stands in room A NOW in it: "Fifty years on it hangs / where you found
+// it."; back to the first: "Nobody found a door here. / The institute never studied doors."; the second again: "It
+// was found after all. / You left it hanging." (each once; nothing at the start). The way out built by BLUE's old self in 106: "Fifty years on, the BLUE door hangs in the brass frame.
 // ..."; undone again: "The brass frame is empty again. ..." And the painting THE FIRST DOOR in the lobby THEN and
 // NOW follows the door hung BEFORE in 141 (ShowPainting).
 
@@ -22,7 +28,10 @@ class AjarLeftHanging : EventHandler
 	const MOUTH = 11;
 	const ALCOVE = 14;                     // the second version: a cause NOW, set when the alcove is first entered
 	const ALCOVE_X1 = 944; const ALCOVE_X2 = 1024; const ALCOVE_Y1 = 960; const ALCOVE_Y2 = 1024;     // NOW's box
-	bool saidGone, saidFound, built;
+	bool saidGone, saidFound, saidHangs, saidAgain, built;
+	bool histKnown;                        // the history as last seen (the cause 11 as it wants to be: Want())
+	int hist;
+	const TEST_X1 = 128; const TEST_X2 = 512; const TEST_Y1 = 528; const TEST_Y2 = 912;     // room A (NOW)
 	// the second version: the string line BEFORE (cause 17: 0 at A, 1 at B), its strings on yard A's ground (the
 	// strung one shows the string's flat, the other the ground's); the lodger NOW (bay C's 102 its home)
 	const LINE_CAUSE = 17;
@@ -61,11 +70,27 @@ class AjarLeftHanging : EventHandler
 		if (!th || !th.ready) return;
 		let c = th.FindCause(MOUTH);
 		if (!c) return;
-		if (!saidGone && c.setting == 0) { saidGone = true; Say("Nobody found a door here.\nThe test room was never built."); }
-		if (saidGone && !saidFound && AjarThenHandler.CauseDue(MOUTH * 16 + 1)) { saidFound = true; Say("It was found after all.\nYou left it hanging."); }
-		ShowPainting(th, c);
-		// the alcove (the third secret) first entered: its cause set, so the cacodemon's ambush comes (cause 63)
 		let p = players[consoleplayer].mo;
+		let fc = AjarThenFrameCause(c);
+		int now = fc ? fc.Want() : c.setting;
+		if (!histKnown) { histKnown = true; hist = now; }
+		else if (now != hist)
+		{
+			hist = now;
+			if (now == 1 && !saidFound) { saidFound = true; Say("A door was found here.\nYou left it hanging."); }
+			else if (now == 1 && saidGone && !saidAgain) { saidAgain = true; Say("It was found after all.\nYou left it hanging."); }
+			else if (now == 0 && !saidGone) { saidGone = true; Say("Nobody found a door here.\nThe institute never studied doors."); }
+		}
+		if (hist == 1 && saidFound && !saidHangs && p && th.when.TimeOf(p.pos.xy) == AjarThen.T_NOW
+			&& p.pos.x > TEST_X1 && p.pos.x < TEST_X2 && p.pos.y > TEST_Y1 && p.pos.y < TEST_Y2)
+		{
+			saidHangs = true;
+			Say("Fifty years on it hangs\nwhere you found it.");
+		}
+		ShowPainting(th, c);
+		ShowHistory(now);
+		ShowGate();
+		// the alcove (the third secret) first entered: its cause set, so the cacodemon's ambush comes (cause 63)
 		let al = th.FindCause(ALCOVE);
 		if (p && al && al.setting == 0 && p.pos.x > ALCOVE_X1 && p.pos.x < ALCOVE_X2 && p.pos.y > ALCOVE_Y1 && p.pos.y < ALCOVE_Y2)
 			th.SetCause(al, 1, p);
@@ -204,6 +229,125 @@ class AjarLeftHanging : EventHandler
 		}
 	}
 
+	// The two histories' dressing (tools/map_lefthanging.py, tools/look24.py): a side's part with the UDMF user fields
+	// user_h1<part> and user_h2<part> (top, mid, bot) shows the first in the first history and the second in the
+	// second; a sector's floor and ceiling the same (user_h1floor, user_h2floor, user_h1ceil, user_h2ceil); a piece of
+	// decor (AjarHangingDecor) with args[2] 1 is there in the second history only, 2 in the first only. Found once;
+	// each tic a part shows the other history's texture it is set (from the first tic, after a load, at once both
+	// ways). A part that shows neither (something else has set it) is left alone.
+	Array<int> histSide, histPart;         // sides: the side, its part (Side.top, mid, bottom)
+	Array<string> histSide1, histSide2;
+	Array<int> histSec, histPlane;         // sectors: the sector, its plane (Sector.floor, ceiling)
+	Array<string> histSec1, histSec2;
+	Array<AjarHangingDecor> histDecor;
+	bool histLooked;
+	int histSkipped;                       // (the tests) fields on a part that showed neither texture at the first tic
+	static const string PARTS[] = { "top", "mid", "bot" };
+	void LookForHistory()
+	{
+		histLooked = true;
+		for (int i = 0; i < level.sides.Size(); i++)
+		{
+			Side sd = level.sides[i];
+			for (int k = 0; k < 3; k++)
+			{
+				string a = sd.GetUDMFString("user_h1" .. PARTS[k]), b = sd.GetUDMFString("user_h2" .. PARTS[k]);
+				if (a == "" || b == "") continue;
+				int part = k == 0 ? Side.top : k == 1 ? Side.mid : Side.bottom;
+				string n = TexMan.GetName(sd.GetTexture(part));
+				if (!(n ~== a) && !(n ~== b)) { histSkipped++; continue; }        // (a part the fields do not speak of: the other side's)
+				histSide.Push(i); histPart.Push(part);
+				histSide1.Push(a); histSide2.Push(b);
+			}
+		}
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector sc = level.sectors[i];
+			for (int k = 0; k < 2; k++)
+			{
+				string w = k ? "ceil" : "floor";
+				string a = sc.GetUDMFString("user_h1" .. w), b = sc.GetUDMFString("user_h2" .. w);
+				if (a == "" || b == "") continue;
+				string n = TexMan.GetName(sc.GetTexture(k ? Sector.ceiling : Sector.floor));
+				if (!(n ~== a) && !(n ~== b)) { histSkipped++; continue; }
+				histSec.Push(i); histPlane.Push(k ? Sector.ceiling : Sector.floor);
+				histSec1.Push(a); histSec2.Push(b);
+			}
+		}
+		let it = ThinkerIterator.Create("AjarHangingDecor");
+		AjarHangingDecor d;
+		while (d = AjarHangingDecor(it.Next())) if (d.args[2] == 1 || d.args[2] == 2) histDecor.Push(d);
+	}
+	// (the tests) the history the dressing shows: 0 or 1 when every part shows that history's, -1 when mixed, -2 none
+	int ShownParts() { if (!histLooked) LookForHistory(); return histSide.Size() + histSec.Size() + histDecor.Size(); }
+	int Shown()
+	{
+		if (!histLooked) LookForHistory();
+		int n0 = 0, n1 = 0;
+		for (int k = 0; k < histSide.Size(); k++)
+		{
+			string n = TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k]));
+			if (n ~== histSide1[k]) n0++; else if (n ~== histSide2[k]) n1++; else return -1;
+		}
+		for (int k = 0; k < histSec.Size(); k++)
+		{
+			string n = TexMan.GetName(level.sectors[histSec[k]].GetTexture(histPlane[k]));
+			if (n ~== histSec1[k]) n0++; else if (n ~== histSec2[k]) n1++; else return -1;
+		}
+		for (int k = 0; k < histDecor.Size(); k++)
+		{
+			let d = histDecor[k];
+			if (!d) continue;
+			if ((d.args[2] == 1) != d.bInvisible) n1++; else n0++;
+		}
+		if (n0 + n1 == 0) return -2;
+		return n1 == 0 ? 0 : n0 == 0 ? 1 : -1;
+	}
+	void ShowHistory(int h)
+	{
+		if (!histLooked) LookForHistory();
+		for (int k = 0; k < histSide.Size(); k++)
+		{
+			Side sd = level.sides[histSide[k]];
+			string want = h ? histSide2[k] : histSide1[k], other = h ? histSide1[k] : histSide2[k];
+			string n = TexMan.GetName(sd.GetTexture(histPart[k]));
+			if (n ~== want || !(n ~== other)) continue;
+			sd.SetTexture(histPart[k], TexMan.CheckForTexture(want, TexMan.Type_Any));
+		}
+		for (int k = 0; k < histSec.Size(); k++)
+		{
+			Sector sc = level.sectors[histSec[k]];
+			string want = h ? histSec2[k] : histSec1[k], other = h ? histSec1[k] : histSec2[k];
+			string n = TexMan.GetName(sc.GetTexture(histPlane[k]));
+			if (n ~== want || !(n ~== other)) continue;
+			sc.SetTexture(histPlane[k], TexMan.CheckForTexture(want, TexMan.Type_Any));
+		}
+		for (int k = 0; k < histDecor.Size(); k++)
+		{
+			let d = histDecor[k];
+			if (!d) continue;
+			bool hide = (d.args[2] == 1) != (h == 1);
+			if (d.bInvisible != hide) d.bInvisible = hide;
+		}
+	}
+
+	// BEFORE: the plot's gate (its line GATE_LINE, locked with keys 1 and 2, Line_SetBlocking clears its blocking):
+	// shown open (AJLHGO) once it no longer blocks
+	const GATE_LINE = 2491;
+	bool gateShown;
+	void ShowGate()
+	{
+		if (gateShown) return;
+		let it = level.CreateLineIdIterator(GATE_LINE);
+		int i = it.Next();
+		if (i < 0) { gateShown = true; return; }
+		Line l = level.lines[i];
+		if (l.flags & Line.ML_BLOCKING) return;
+		let open = TexMan.CheckForTexture("AJLHGO", TexMan.Type_Any);
+		for (int k = 0; k < 2; k++) if (l.sidedef[k]) l.sidedef[k].SetTexture(Side.mid, open);
+		gateShown = true;
+	}
+
 	// BEFORE: the string line's two strings on the ground, the strung one shown (the line's cause, by its lever)
 	void ShowStrings(AjarThenHandler th)
 	{
@@ -264,17 +408,20 @@ class AjarLeftHanging : EventHandler
 }
 
 // The checks: MAP=MAP24 MODE=n tools/smoke.sh.
-//   1 the way through (tools/puzzle24.py's shortest, 14 door actions), to the way out: door actions by USE, the
+//   1 the way through (tools/puzzle24.py's shortest, 13 door actions since 2026-12-04: GREEN from 101, the plot's
+//     gate, GREEN in 141 and the lines), to the way out: door actions by USE, the
 //     frames walked through, the landing and the stair walked, the swim to the ledge; BLUE from the night room
 //     carried back to yard A and hung in 146; the night room walked into through the grille's gap, out by old BLUE
 //     in 106; ordinary company removed (the ambushes are seen to come: ajar.zs takes each away as it comes)
-//   2 the level's rules, posed: the old GREEN from the first tic; rusted; the mouth following 141 (waiting for the
-//     player); the swaps at 122 and 123; the old door's refusals; the sump filling through old GREEN in 103 and
+//   2 the level's rules, posed: the first history from the first tic (GREEN in 101); the ten-year door refused at 121
+//     and 141, the clocked door in 101 (its leaf in 121); the histories swapped both ways at once with their lines;
+//     rusted; the plug following 141 (waiting for the player); BLUE in 141 counting; the brass door without a key;
+//     the plot's gate (keys 1 and 2, both sides); the swaps at 122 and 123; the old door's refusals; the sump filling through old GREEN in 103 and
 //     draining through old GREEN in the lobby's outfall room; key 2 not reachable dry; the hoist and the levers;
 //     the megasphere by the ten-year door in 144; the way out built: the grille, the brass frames that take BLUE
 //     only, BLUE in 146 (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old
 //     BLUE in 103 (the cistern runs out into the night room's grate)
-//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; the last 11 THE FIRST DOOR's: the painting, the plate, the tag)
+//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 67 views: the first history's 12 first, then the second's)
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 class LeftHangingTest : EventHandler
 {
@@ -381,7 +528,22 @@ class LeftHangingTest : EventHandler
 	bool InSump(Actor a) { return InBox(a, 0, 1024, 448, 1600, 1024); }
 	bool InStrong(Actor a, int t) { return InBox(a, t, 1536, -512, 2048, -16); }
 	bool InHallOrLobby(Actor a, int t) { return InBox(a, t, 0, 0, 2048, 512); }
-	string MouthInfo() { return String.Format("mouth: cause %d; ceiling NOW %.0f THEN %.0f", Cause(MOUTH).setting, CZ(320, 520), CZ(320, OFF + 520)); }
+	// the two histories (2026-12-04): the cause 11 (0 the first, 1 the second), as it wants to be; the dressing shown
+	// (AjarLeftHanging.Shown: 0 or 1, -1 mixed); the plug before the brass door (NOW, ceiling 0 shut, 112 open)
+	int Wants() { let fc = AjarThenFrameCause(Cause(MOUTH)); return fc ? fc.Want() : -1; }
+	bool Shows(int hh) { return LH().Shown() == hh; }
+	string HistorySaid()
+	{
+		let lh = LH();
+		return String.Format("history: cause %d (wants %d), the dressing shows %d (%d parts, %d fields passed by); the plug's ceiling %.0f; said found %d fifty %d gone %d again %d; said: %s",
+			Cause(MOUTH).setting, Wants(), lh.Shown(), lh.ShownParts(), lh.histSkipped, CZ(464, 920), lh.saidFound, lh.saidHangs, lh.saidGone, lh.saidAgain, h.said);
+	}
+	string MouthInfo() { return HistorySaid() .. String.Format("; room A's mouth NOW %.0f THEN %.0f", CZ(320, 520), CZ(320, OFF + 520)); }
+	// the plot's gate BEFORE (its line at y 528, x 256..384)
+	const GATE_LINE = 2491;
+	string GateTex() { return PartAt(256, 2 * OFF + 528, 384, 2 * OFF + 528, Side.mid).MakeUpper(); }
+	bool GateIs(string n) { return GateTex() == n; }
+	string GateSaid() { return String.Format("gate %s, %s; said: %s", Open(GATE_LINE) ? "open" : "blocking", GateTex(), h.said); }
 	string Water()
 	{
 		let c = Basin(CISTERN), s = Basin(SUMP);
@@ -469,6 +631,9 @@ class LeftHangingTest : EventHandler
 	// the notice over 121: the plain level's (gfx_lefthanging), or a look's (tools/look24.py hangs it first: its
 	// first picture THEN, AJ4<look>P00T)
 	bool IsNotice(string n) { n = n.MakeUpper(); return n == "AJLHN0" || (n.Left(3) == "AJ4" && n.Mid(4) == "P00T"); }
+	// ... and the first history's in its place: the bare wall (AJLHB0, or a look's twin AJ4<look>Q00T)
+	bool IsNoNotice(string n) { n = n.MakeUpper(); return n == "AJLHB0" || (n.Left(3) == "AJ4" && n.Mid(4) == "Q00T"); }
+	bool NoticeShows(int hh) { string n = UpperAt(288, OFF + 912, 352, OFF + 912); return hh ? IsNotice(n) : IsNoNotice(n); }
 	// the upper texture of the line a-b (either side)
 	string UpperAt(double x1, double y1, double x2, double y2) { return PartAt(x1, y1, x2, y2, Side.top); }
 	string PartAt(double x1, double y1, double x2, double y2, int part)
@@ -638,16 +803,19 @@ class LeftHangingTest : EventHandler
 	}
 
 	// === MODE=1: the way through =====================================================================================
+	// tools/puzzle24.py's shortest (13 door actions, 2026-12-04), its door actions in its order; its two causes set at
+	// no cost (the belt run THEN, the line at B) are left out: neither is on the way (the puzzle solves in 13 without
+	// either)
 	int fullAt, key1At, key2At;
 	void Way(Actor mo)
 	{
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
-		if (At())
+		if (Seg(2) && tt == 1)
 		{
 			Check("threeTimesOldDoors", th.when.Times() == 3 && th.when.OldDoors() && TimeOf(mo) == AjarThen.T_NOW, Where(mo));
-			Check("doorsAtTheStart", green.frame == F(141) && ten.frame == F(122) && tenShadow.frame == F(142) && !clocked.frame && OldOf(121, 10, 223) && OldOf(101, 50, 203), DoorsSaid());
-			Check("mouthOpenAtTheStart", Cause(MOUTH).setting == 1 && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128, MouthInfo());
-			Check("paintingHangsAtTheStart", PaintingIs("green"), Paintings());
+			Check("doorsAtTheStart", green.frame == F(101) && !green.IsOld() && !F(121).door && !F(141).door && ten.frame == F(122) && tenShadow.frame == F(142) && !clocked.frame && OldCount() == 0, DoorsSaid());
+			Check("firstHistoryAtTheStart", Cause(MOUTH).setting == 0 && Shows(0) && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && CZ(464, 920) == 0, HistorySaid());
+			Check("paintingBareAtTheStart", PaintingIs("bare"), Paintings());
 			Check("dryAtTheStart", sump && cistern && !sump.Wet() && !cistern.Wet(), Water());
 		}
 		// 1, 2: the clocked door taken in the lobby and hung in 105; through into THEN
@@ -657,33 +825,39 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("clockedIn105", clocked.frame == F(105) && shadow.frame == F(125), DoorsSaid());
 		if (At()) Through(mo, 60, 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyThen", InHallOrLobby(mo, 1) && Facing(mo, 0), Where(mo)); }
-		if (At()) Check("theNoticeOverOldGreen", IsNotice(UpperAt(288, OFF + 912, 352, OFF + 912)) && OldOf(121, 10, 223), UpperAt(288, OFF + 912, 352, OFF + 912));
-		// through the ten-year door on its rig into yard A
-		if (At()) Through(mo, 832, OFF + 516, 90);
-		if (Seg(24) && tt == 23) { Keys(); Check("intoYardA", InBox(mo, 2, -192, -384, 1024, 1216), Where(mo)); }
-		// 3: GREEN out of 141: the test room is gone, THEN and NOW
-		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
-		if (At()) Check("tookGreen", h.carried == green && OldCount() == 0 && Cause(MOUTH).setting == 0, DoorsSaid());
-		if (At()) Check("paintingGoneWithGreen", PaintingIs("bare"), Paintings());
-		if (Seg(100) && tt == 99) Check("testRoomGone", CZ(320, 520) == 0 && CZ(320, OFF + 520) == 0 && Said("Nobody found a door here.") && Said("The test room was never built."), MouthInfo());
-		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
-		if (Seg(24) && tt == 23) { Keys(); Check("backIntoTheHallThen", InHallOrLobby(mo, 1) || InBox(mo, 1, 704, 384, 960, 576), Where(mo)); }
-		// 4, 5, 6: GREEN swapped into 122 for the ten-year door, that hung in 123, GREEN fetched from 122
+		if (At()) Check("noNoticeOverTheEmptyFrame121", NoticeShows(0) && !F(121).door, UpperAt(288, OFF + 912, 352, OFF + 912));
+		// 3, 4: the ten-year door taken from its rig in 122 (empty hands) and hung in 123; through it into yard B
 		if (At()) Use(mo, 832, OFF + 534, 90);
-		if (At()) Check("swapGreenFor122", green.frame == F(122) && h.carried == ten && OldOf(102, 40, 203), DoorsSaid());
+		if (At()) Check("tenYearFrom122", h.carried == ten && !F(122).door && !F(142).door, DoorsSaid());
 		if (At()) Use(mo, 1792, OFF + 726, 90);
-		if (At()) Check("tenYearIn123", ten.frame == F(123) && tenShadow.frame == F(143), DoorsSaid());
-		if (At()) Use(mo, 832, OFF + 534, 90);
-		if (At()) Check("greenFrom122", h.carried == green && !F(122).door && OldCount() == 0, DoorsSaid());
+		if (At()) Check("tenYearIn123", ten.frame == F(123) && tenShadow.frame == F(143) && !h.carried, DoorsSaid());
 		if (At()) Through(mo, 1792, OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardB", InBox(mo, 2, 1600, -704, 2624, 1216) && abs(mo.pos.z) < 1, Where(mo)); }
-		// 7: GREEN in 144: old GREEN in 124 and 104
-		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
-		if (At()) Check("greenIn144", green.frame == F(144) && OldOf(124, 10, 223) && OldOf(104, 50, 203) && !h.carried, DoorsSaid());
+		// the hoist's lever BEFORE
+		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
+		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
+			String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
 		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("backIntoThePumpBayThen", InBox(mo, 1, 1664, 384, 1920, 768) && abs(mo.pos.z + 120) < 1, Where(mo)); }
 		if (At()) Through(mo, 60, OFF + 256, 180);
-		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyNow", InHallOrLobby(mo, 0), Where(mo)); }
+		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyNow", InHallOrLobby(mo, 0), Where(mo)); Pose(mo, 320, 300, 90); WalkTo(320, 800); }
+		// 5: GREEN taken from 101 NOW, room A's doorway: nothing changes, nothing is said (the first history stays)
+		if (Seg(90) && tt == 89) Check("intoRoomAFirstHistory", InBox(mo, 0, 128, 528, 512, 912) && Shows(0) && CZ(464, 920) == 0, Where(mo) .. "; " .. HistorySaid());
+		if (At()) Use(mo, 320, 870, 90);
+		if (At()) Check("tookGreenFrom101", h.carried == green && !F(101).door && OldCount() == 0 && Cause(MOUTH).setting == 0, DoorsSaid());
+		if (Seg(10) && tt == 9) Check("nothingSaidTakingGreen", Shows(0) && !LH().saidFound && !LH().saidGone && !Said("found"), HistorySaid());
+		// through the clocked door and the ten-year door to yard B
+		if (At()) Through(mo, 60, 256, 180);
+		if (Seg(24) && tt == 23) Keys();
+		if (At()) Through(mo, 1792, OFF + 708, 90);
+		if (Seg(24) && tt == 23) { Keys(); Check("intoYardBWithGreen", InBox(mo, 2, 1600, -704, 2624, 1216) && h.carried == green, Where(mo)); }
+		// 6: GREEN in 144: old GREEN in 124 and 104
+		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
+		if (At()) Check("greenIn144", green.frame == F(144) && OldOf(124, 10, 223) && OldOf(104, 50, 203) && !h.carried && Cause(MOUTH).setting == 0, DoorsSaid());
+		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
+		if (Seg(24) && tt == 23) Keys();
+		if (At()) Through(mo, 60, OFF + 256, 180);
+		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyNowAgain", InHallOrLobby(mo, 0), Where(mo)); }
 		// NOW: down the sump's stair, through GREEN's far side and old GREEN in 104 into the strongroom: key 1
 		if (At()) { Pose(mo, 1056, 420, 90); WalkTo(1056, 760); }
 		if (Seg(70) && tt == 69) Check("downTheSumpsStair", InSump(mo) && abs(mo.pos.z - BOTTOM) < 1, Where(mo));
@@ -692,15 +866,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(50) && tt == 49) { Check("key1", Has(mo, 1), Where(mo)); key1At = tic; }
 		if (At()) Through(mo, 1792, -452, 270);
 		if (Seg(24) && tt == 23) { Keys(); Check("backIntoTheSump", InSump(mo) && abs(mo.pos.z - BOTTOM) < 1 && Facing(mo, 270), Where(mo)); }
-		// 8: back to yard B (the clocked door in 105), the hoist's lever, GREEN taken from 144
+		// 7: back to yard B, GREEN taken from 144
 		if (At()) Through(mo, 60, 256, 180);
 		if (Seg(24) && tt == 23) Keys();
 		if (At()) Through(mo, 1792, OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardBAgain", InBox(mo, 2, 1600, -704, 2624, 1216), Where(mo)); }
-		if (At()) Use(mo, 2054, 2 * OFF + 448, 0);
-		if (Seg(90) && tt == 89) Check("hoistUp", Cause(HOIST).setting == 1 && FZ(2240, 448) == DECK_UP && FZ(2240, OFF + 448) == DECK_UP && FZ(2240, 2 * OFF + 448) == DECK_UP,
-			String.Format("%.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
-		if (At()) Check("ambushAtKey1", ToCome(1) == 0, String.Format("%d to come, %d tics after key 1", ToCome(1), tic - key1At));
 		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
 		if (At()) Check("greenFrom144", h.carried == green && OldCount() == 0, DoorsSaid());
 		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
@@ -710,7 +880,8 @@ class LeftHangingTest : EventHandler
 		if (Seg(80) && tt == 79) Check("acrossTheLandingThen", InBox(mo, 1, 2304, 384, 2560, 704) && abs(mo.pos.z - 128) < 1, Where(mo));
 		if (At()) Use(mo, 2530, OFF + 608, 0);
 		if (At()) { Check("valveOpen", Cause(VALVE).setting == 1, Water()); fullAt = -1; }
-		// 9: GREEN swapped into 123 for the ten-year door: old GREEN NOW in 103, in the full cistern; the sump fills
+		if (At()) Check("ambushAtKey1", ToCome(1) == 0, String.Format("%d to come, %d tics after key 1", ToCome(1), tic - key1At));
+		// 8: GREEN swapped into 123 for the ten-year door: old GREEN NOW in 103, in the full cistern; the sump fills
 		if (At()) Use(mo, 1792, OFF + 726, 90);
 		if (At()) Check("swapGreenFor123", green.frame == F(123) && h.carried == ten && OldOf(103, 40, 203), DoorsSaid());
 		if (At()) Through(mo, 60, OFF + 256, 180);
@@ -728,48 +899,61 @@ class LeftHangingTest : EventHandler
 		if (At()) { Keys(); Check("swamOntoTheLedge", mo.pos.x > 1440 && abs(mo.pos.z - (BOTTOM + 112)) < 1, Where(mo)); WalkTo(1500, 950); }
 		if (Seg(40) && tt == 39) { Check("key2", Has(mo, 2), Where(mo)); key2At = tic; }
 		if (Seg(200) && tt == 199) Check("ambushAtKey2", ToCome(2) == 0, String.Format("%d to come", ToCome(2)));
-		// 10, 11: the ten-year door back in 122, GREEN taken from 123: the sump keeps its water
+		// 9, 10: the ten-year door back in 122, GREEN taken from 123: the sump keeps its water
 		if (At()) Through(mo, 60, 256, 180);
 		if (Seg(24) && tt == 23) Keys();
 		if (At()) Use(mo, 832, OFF + 534, 90);
 		if (At()) Check("tenYearBackIn122", ten.frame == F(122) && tenShadow.frame == F(142) && !h.carried, DoorsSaid());
 		if (At()) Use(mo, 1792, OFF + 726, 90);
 		if (Seg(70) && tt == 69) Check("greenFrom123TheSumpStaysFull", h.carried == green && OldCount() == 0 && abs(sump.w - (BOTTOM + 96)) < 0.6, DoorsSaid() .. "; " .. Water());
-		// 12: through the ten-year door to yard A, GREEN back in 141: the test room is found
+		// through the ten-year door to yard A; the plot's gate with keys 1 and 2; into the plot
 		if (At()) Through(mo, 832, OFF + 516, 90);
-		if (Seg(24) && tt == 23) Keys();
+		if (Seg(24) && tt == 23) { Keys(); Check("intoYardA", InBox(mo, 2, -192, -384, 1024, 1216), Where(mo)); }
+		if (At()) Check("gateShutAtFirst", !Open(GATE_LINE) && GateIs("AJLHGS"), GateSaid());
+		if (At()) Use(mo, 320, 2 * OFF + 488, 90);
+		if (Seg(5) && tt == 4) Check("gateOpensWithKeys1And2", Open(GATE_LINE) && GateIs("AJLHGO") && Has(mo, 1) && Has(mo, 2), GateSaid());
+		if (At()) WalkTo(320, 2 * OFF + 840);
+		if (Seg(90) && tt == 89) Check("intoThePlot", InBox(mo, 2, 128, 528, 512, 912), Where(mo));
+		// 11: GREEN hung BEFORE in 141: the door found on the site (the second history), old GREEN in 121 and 101
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
-		if (At()) Check("greenBackIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
-		if (At()) Check("paintingBackWithGreen", PaintingIs("green"), Paintings());
+		if (At()) Check("greenIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
+		if (Seg(3) && tt == 2)
+		{
+			Check("secondHistoryAtOnce", Shows(1) && LH().saidFound && Said("A door was found here.") && Said("You left it hanging."), HistorySaid());
+			Check("paintingWithGreen", PaintingIs("green"), Paintings());
+		}
+		if (At()) WalkTo(320, 2 * OFF + 400);
+		if (Seg(90) && tt == 89) Check("outOfThePlotByTheGate", InBox(mo, 2, 128, 0, 512, 512), Where(mo));
 		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
 		if (Seg(24) && tt == 23) Keys();
 		if (At()) Through(mo, 60, OFF + 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); }
 		if (Seg(250) && tt == 249)
 		{
-			Check("testRoomFound", CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && Said("It was found after all.") && Said("You left it hanging."), MouthInfo());
+			Check("plugOpenBeforeTheBrassDoor", CZ(464, 920) == 112 && !LH().saidHangs, HistorySaid());
 			Check("lastFightCame", ToCome(63, MOUTH * 16 + 1) == 0, String.Format("%d to come", ToCome(63, MOUTH * 16 + 1)));
 			Check("sumpDrainsThroughOldGreenIn101", sump.w < BOTTOM + 90, Water());
 		}
-		// the test room, the brass door (keys 1 and 2), the night room: not yet opened onto itself
+		// room A NOW, the test room: "Fifty years on it hangs / where you found it."; the brass door (no keys), the
+		// night room: not yet opened onto itself
 		if (At()) WalkTo(320, 800);
-		if (Seg(90) && tt == 89) Check("intoTheTestRoom", InBox(mo, 0, 128, 528, 512, 912), Where(mo));
-		if (At()) Use(mo, 464, 870, 90);
-		if (Seg(40) && tt == 39) Check("brassDoorOpens", CZ(464, 920) > 64, String.Format("ceiling %.0f", CZ(464, 920)));
+		if (Seg(90) && tt == 89) Check("intoTheTestRoomFiftyYearsOn", InBox(mo, 0, 128, 528, 512, 912) && LH().saidHangs && Said("Fifty years on it hangs"), Where(mo) .. "; said: " .. h.said);
+		if (At()) Use(mo, 464, 880, 90);
+		if (Seg(40) && tt == 39) Check("brassDoorOpens", CZ(464, 936) > 64, String.Format("ceiling %.0f", CZ(464, 936)));
 		if (At()) WalkTo(464, 1120);
-		if (Seg(60) && tt == 59)
+		if (Seg(70) && tt == 69)
 			Check("inTheNightRoomUnbuilt", InNightW(mo) && BlueLeans() && !F(106).door && !h.wayOutBuilt && MouthsShut(), Where(mo) .. "; " .. Mouths());
-		// 13: BLUE picked up in the west half
+		// 12: BLUE picked up in the west half
 		if (At()) { Pose(mo, 464, 1150, 90); blue.Used(mo); }
 		if (At()) Check("tookBlue", h.carried == blue, DoorsSaid());
 		// back out through the brass door: into the passage, where the door shuts behind (150 octics, about 19 seconds),
-		// and opened from inside by USE with BLUE in hand (2026-11-28: Vadim was locked in here), the test room, the lobby
-		if (At()) Pose(mo, 464, 960, 270);                  // (put, not walked: a walk's glide carried him out through the door)
-		if (Seg(700) && tt == 699) Check("brassDoorShutBehind", CZ(464, 920) == 0 && InBox(mo, 0, 432, 928, 496, 992), String.Format("ceiling %.0f; %s", CZ(464, 920), Where(mo)));
-		if (At()) Use(mo, 464, 960, 270);
-		if (Seg(40) && tt == 39) Check("brassDoorOpensFromInside", CZ(464, 920) > 64 && h.carried == blue, String.Format("ceiling %.0f", CZ(464, 920)));
+		// and opened from inside by USE with BLUE in hand (2026-11-28: Vadim was locked in here), room A, the lobby
+		if (At()) Pose(mo, 464, 968, 270);                  // (put, not walked: a walk's glide carried him out through the door)
+		if (Seg(700) && tt == 699) Check("brassDoorShutBehind", CZ(464, 936) == 0 && InBox(mo, 0, 432, 944, 496, 992), String.Format("ceiling %.0f; %s", CZ(464, 936), Where(mo)));
+		if (At()) Use(mo, 464, 968, 270);
+		if (Seg(40) && tt == 39) Check("brassDoorOpensFromInside", CZ(464, 936) > 64 && h.carried == blue, String.Format("ceiling %.0f", CZ(464, 936)));
 		if (At()) WalkTo(464, 860);
-		if (Seg(60) && tt == 59) { Check("backInTheTestRoomWithBlue", InBox(mo, 0, 128, 528, 512, 912) && h.carried == blue, Where(mo)); WalkTo(320, 860); }
+		if (Seg(70) && tt == 69) { Check("backInTheTestRoomWithBlue", InBox(mo, 0, 128, 528, 512, 912) && h.carried == blue, Where(mo)); WalkTo(320, 860); }
 		if (Seg(40) && tt == 39) WalkTo(320, 300);
 		if (Seg(90) && tt == 89) Check("outIntoTheLobbyWithBlue", InHallOrLobby(mo, 0) && h.carried == blue, Where(mo));
 		// THEN through the clocked door in 105 (a handful comes into the hall, BLUE first come through), yard A
@@ -778,7 +962,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(120) && tt == 119) { walking = false; Keys(); }
 		if (At()) Through(mo, 832, OFF + 516, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardAWithBlue", InBox(mo, 2, -192, -384, 1024, 1216) && h.carried == blue, Where(mo)); }
-		// 14: BLUE hung BEFORE in the brass pier 146: old BLUE in 126 (ten years) and 106 (fifty), the room open
+		// 13: BLUE hung BEFORE in the brass pier 146: old BLUE in 126 (ten years) and 106 (fifty), the room open
 		if (At()) Use(mo, 646, 2 * OFF + 1120, 0);
 		if (At()) Check("blueIn146", blue.frame == F(146) && !h.carried && OldOfDoor(blue, 126, 10, 222) && OldOfDoor(blue, 106, 50, 202) && h.wayOutBuilt && MouthsExit(),
 			DoorsSaid() .. "; " .. Mouths());
@@ -788,14 +972,15 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("ambushAtBlue", ToCome(12) == 0, String.Format("%d to come", ToCome(12)));
 		if (At()) Through(mo, 60, OFF + 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); WalkTo(320, 800); }
-		// the test room, the brass door, the night room: through the grille's gap with empty hands, out by old BLUE
-		if (Seg(90) && tt == 89) Check("intoTheTestRoomAgain", InBox(mo, 0, 128, 528, 512, 912), Where(mo));
-		if (At()) Use(mo, 464, 870, 90);
+		// room A, the brass door, the night room: through the grille's gap with empty hands, out by old BLUE
+		if (Seg(90) && tt == 89) Check("intoTheTestRoomAgain", InBox(mo, 0, 128, 528, 512, 912) && Shows(1), Where(mo) .. "; " .. HistorySaid());
+		if (At()) Use(mo, 464, 880, 90);
 		if (Seg(40) && tt == 39) WalkTo(464, 1040);
-		if (Seg(60) && tt == 59) { Check("inTheNightRoomBuilt", InNightW(mo) && !h.carried && h.wayOutBuilt, Where(mo)); WalkTo(580, 1032); }
+		if (Seg(70) && tt == 69) { Check("inTheNightRoomBuilt", InNightW(mo) && !h.carried && h.wayOutBuilt, Where(mo)); WalkTo(580, 1032); }
 		if (Seg(50) && tt == 49)
 		{
 			Check("throughTheGrillesGap", InNightE(mo), Where(mo));
+			Check("eachLineOnce", LH().saidFound && LH().saidHangs && !LH().saidGone && !LH().saidAgain, HistorySaid());
 			Info(String.Format("ordinary company cleared %d; %s", cleared, Water()));
 			Done();
 			WalkTo(620, 1120);
@@ -828,51 +1013,82 @@ class LeftHangingTest : EventHandler
 	void Rules(Actor mo)
 	{
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
-		// GREEN hangs BEFORE from the first tic, so its old selves THEN and NOW do too
-		if (At())
+		// the first history from the first tic (2026-12-04): GREEN hangs NOW in 101, a door like any; nothing in 121 or
+		// 141, no old door; the plug before the brass door the wall; nothing said
+		if (Seg(2) && tt == 1)
 		{
-			Check("oldGreenFromTheFirstTic", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Open(243) && OldCount() == 2, DoorsSaid());
-			Check("causesAtTheStart", Cause(MOUTH).setting == 1 && Cause(HOIST).setting == 0 && Cause(VALVE).setting == 0 && FZ(2240, 448) == 16 && FZ(2240, OFF + 448) == 16 && FZ(2240, 2 * OFF + 448) == 16,
+			Check("greenIn101FromTheFirstTic", green.frame == F(101) && !green.IsOld() && !F(121).door && !F(141).door && Open(203) && OldCount() == 0, DoorsSaid());
+			Check("causesAtTheStart", Cause(MOUTH).setting == 0 && Cause(HOIST).setting == 0 && Cause(VALVE).setting == 0 && FZ(2240, 448) == 16 && FZ(2240, OFF + 448) == 16 && FZ(2240, 2 * OFF + 448) == 16,
 				MouthInfo() .. String.Format("; landing %.0f %.0f %.0f", FZ(2240, 448), FZ(2240, OFF + 448), FZ(2240, 2 * OFF + 448)));
+			Check("firstHistoryAtTheStart", Shows(0) && LH().ShownParts() > 0 && NoticeShows(0) && CZ(464, 920) == 0 && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && !LH().saidFound && !LH().saidGone, MouthInfo());
 		}
 		// bones as steps: a HellKnight killed THEN in the hall (where the valve's knight comes); its bones NOW a step
 		if (At()) KillThen(1300, 200);
 		if (Seg(10) && tt == 9) { let s = StepAt((1300, 200)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); }
+		// through GREEN in 101 NOW (a door like any): into the sump's bottom (101 at 0, 203 at -128)
+		if (At()) Through(mo, 320, 852, 90);
+		if (Seg(24) && tt == 23) { Keys(); Check("throughGreenNowIntoTheSump", InSump(mo) && abs(mo.pos.z - BOTTOM) < 1 && Facing(mo, 270), Where(mo)); }
+		// the ten-year door refused by frame A THEN and BEFORE (121, 141): it stays in the hands, nothing hung at either time
+		if (At()) { InHand(ten); Use(mo, 320, OFF + 870, 90); }
+		if (At()) Check("tenYearRefusedAt121", h.carried == ten && !F(121).door && !F(141).door && !tenShadow.frame && Said("The ten-year door does not fit this frame."), h.said .. "; " .. DoorsSaid());
+		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
+		if (At()) Check("tenYearRefusedAt141", h.carried == ten && !F(121).door && !F(141).door && !tenShadow.frame && Said("The ten-year door does not fit this frame.") && Cause(MOUTH).setting == 0, h.said .. "; " .. DoorsSaid());
+		// the clocked door in 101 (GREEN taken out of it): its other leaf THEN in 121, as before; the history stays
+		if (At()) { ScriptHang(ten, 122); h.carried = null; InHand(green); InHand(clocked); Use(mo, 320, 870, 90); }
+		if (At()) Check("clockedIn101LeafIn121", clocked.frame == F(101) && shadow.frame == F(121) && !h.carried && Cause(MOUTH).setting == 0, DoorsSaid());
+		if (At()) { ScriptUnhang(clocked); PutBack(clocked); ScriptHang(green, 101); h.carried = null; }
+		if (Seg(5) && tt == 4) Check("firstHistoryStays", Shows(0) && !LH().saidFound && green.frame == F(101), HistorySaid());
+		// GREEN hung BEFORE in 141 (by script): the second history at once, its line; old GREEN in 121 and 101; the plug
+		// opens
+		if (At()) { Pose(mo, 320, 300, 90); ScriptHang(green, 141); }      // (out of room A: its line comes after)
+		if (Seg(2) && tt == 1)
+		{
+			Check("greenIn141OldInBoth", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Open(243) && OldCount() == 2, DoorsSaid());
+			Check("secondHistoryAtOnce", Shows(1) && NoticeShows(1) && LH().saidFound && Said("A door was found here.") && Said("You left it hanging."), HistorySaid());
+			Check("paintingWithGreenAtOnce", PaintingIs("green"), Paintings());
+		}
+		if (Seg(70) && tt == 69) Check("plugOpens", Cause(MOUTH).setting == 1 && CZ(464, 920) == 112 && !LH().saidHangs, MouthInfo());
+		// room A NOW in the second history: "Fifty years on it hangs / where you found it." (once)
+		if (At()) Pose(mo, 320, 700, 90);
+		if (Seg(5) && tt == 4) Check("saidFiftyYearsOnInRoomA", LH().saidHangs && Said("Fifty years on it hangs") && Said("where you found it."), HistorySaid());
 		// rusted, NOW and THEN
 		if (At()) Use(mo, 320, 870, 90);
 		if (At()) Check("rustedNow", Said("Rusted to its frame.") && !h.carried, h.said);
 		if (At()) Use(mo, 320, OFF + 870, 90);
 		if (At()) Check("rustedThen", Said("Rusted to its frame.") && !h.carried, h.said);
-		// through old GREEN: NOW into the sump's bottom (101 at 0, 203 at -128), THEN into the store
+		// through old GREEN: NOW into the sump's bottom, THEN into the store
 		if (At()) Through(mo, 320, 852, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("throughOldGreenNowIntoTheSump", InSump(mo) && abs(mo.pos.z - BOTTOM) < 1 && Facing(mo, 270), Where(mo)); }
 		if (At()) Through(mo, 320, OFF + 852, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("throughOldGreenThenIntoTheStore", InBox(mo, 1, 1024, 400, 1600, 1024) && abs(mo.pos.z) < 1, Where(mo)); }
 		if (At()) Through(mo, 1184, OFF + 964, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("backFromTheStore", InBox(mo, 1, 128, 528, 512, 912), Where(mo)); }
-		// the mouth: GREEN taken from 141 (by script) while the player stands NOW in the mouth: THEN it shuts, NOW it waits
-		if (At()) { Pose(mo, 320, 520, 90); InHand(green); }
-		if (At()) Check("paintingGoneAtOnceWithGreen", PaintingIs("bare"), Paintings());
-		if (Seg(99) && tt == 98)
-			Check("mouthWaitsForThePlayer", Cause(MOUTH).setting == 0 && CZ(320, 520) == 128 && CZ(320, OFF + 520) == 0 && mo.health > 0 && Said("The test room was never built."), MouthInfo());
-		if (At()) Pose(mo, 320, 300, 90);
-		if (Seg(100) && tt == 99) Check("mouthShutAtBothTimes", CZ(320, 520) == 0 && CZ(320, OFF + 520) == 0, MouthInfo());
-		if (At()) WalkTo(320, 700);
-		if (Seg(40) && tt == 39) { walking = false; Keys(); Check("noWayIntoTheTestRoom", mo.pos.y < 512, Where(mo)); }
-		// the ten-year door's leaf in 141 is no colour door: still shut
-		if (At()) ScriptHang(ten, 121);
-		if (Seg(60) && tt == 59) Check("tenYearLeafIn141KeepsItShut", tenShadow.frame == F(141) && Cause(MOUTH).setting == 0 && CZ(320, 520) == 0, MouthInfo());
-		if (At()) { ScriptHang(ten, 122); h.carried = green; }
-		// GREEN hung back in 141 in play: open again, at both times
+		// the plug: GREEN taken from 141 (by script) while the player stands NOW in it: the first history at once (its
+		// line), the plug waits for him, then shuts; no way to the brass door
+		if (At()) { Pose(mo, 464, 920, 90); InHand(green); }
+		if (Seg(2) && tt == 1)
+		{
+			Check("firstHistoryAgainAtOnce", Shows(0) && NoticeShows(0) && LH().saidGone && Said("Nobody found a door here.") && Said("The institute never studied doors."), HistorySaid());
+			Check("paintingGoneAtOnceWithGreen", PaintingIs("bare"), Paintings());
+		}
+		if (Seg(99) && tt == 98) Check("plugWaitsForThePlayer", Cause(MOUTH).setting == 0 && CZ(464, 920) == 112 && mo.health > 0, MouthInfo());
+		if (At()) Pose(mo, 320, 700, 90);
+		if (Seg(100) && tt == 99) Check("plugShutNow", CZ(464, 920) == 0, MouthInfo());
+		if (At()) WalkTo(464, 1000);
+		if (Seg(40) && tt == 39) { walking = false; Keys(); Check("noWayToTheBrassDoor", mo.pos.y < 912, Where(mo)); }
+		// GREEN hung back in 141 in play: the second history again, its own line
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
 		if (Seg(100))
 		{
 			if (tt == 0) Check("greenBackIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
-			if (tt == 0) Check("paintingBackAtOnceWithGreen", PaintingIs("green"), Paintings());
-			if (tt == 99) Check("mouthOpenAgain", CZ(320, 520) == 128 && CZ(320, OFF + 520) == 128 && Said("It was found after all."), MouthInfo());
+			if (tt == 1) Check("paintingBackAtOnceWithGreen", PaintingIs("green"), Paintings());
+			if (tt == 1) Check("secondHistoryAgainSaid", Shows(1) && LH().saidAgain && Said("It was found after all.") && Said("You left it hanging."), HistorySaid());
+			if (tt == 99) Check("plugOpenAgain", CZ(464, 920) == 112, MouthInfo());
 		}
-		// the swaps: at 122 (GREEN for the ten-year door and back), at 123
+		// the swaps: at 122 (GREEN for the ten-year door and back), at 123 (GREEN taken from 141 first: the first
+		// history, nothing more said)
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
+		if (Seg(2) && tt == 1) Check("eachLineOnce", Shows(0) && !Said("Nobody found") && !Said("found after all"), HistorySaid());
 		if (At()) Use(mo, 832, OFF + 534, 90);
 		if (At()) Check("swapAt122", green.frame == F(122) && h.carried == ten && !tenShadow.frame && OldOf(102, 40, 203) && !F(142).door && OldCount() == 1, DoorsSaid());
 		if (At()) Use(mo, 832, OFF + 534, 90);
@@ -1091,13 +1307,35 @@ class LeftHangingTest : EventHandler
 		}
 		if (At()) Set(VALVE, 0);
 		// THE FIRST DOOR follows the door in 141: BLUE hung there (by script), the blue one THEN and NOW; taken, the
-		// bare wall; GREEN, the green one again (the way through never has BLUE in 141)
+		// bare wall; GREEN, the green one again (the way through never has BLUE in 141). BLUE in 141 is a door found
+		// too: the second history (2026-12-04)
 		if (At()) { PutBack(green); PutBack(blue); ScriptHang(blue, 141); }
 		if (At()) Check("paintingBlueWithBlueIn141", blue.frame == F(141) && PaintingIs("blue"), Paintings() .. "; " .. DoorsSaid());
-		if (At()) { ScriptUnhang(blue); PutBack(blue); }
+		if (At()) Check("secondHistoryWithBlueIn141", Shows(1) && Wants() == 1, HistorySaid());
+		if (Seg(70) && tt == 69) Check("plugOpenWithBlueIn141", Cause(MOUTH).setting == 1 && CZ(464, 920) == 112, MouthInfo());
+		// the brass door in room A's north wall (the second history's) has no lock: opened with no key in hand
+		if (At()) Use(mo, 464, 880, 90);
+		if (Seg(40) && tt == 39) Check("brassDoorNeedsNoKeys", CZ(464, 936) > 64 && !Has(mo, 1) && !Has(mo, 2), String.Format("ceiling %.0f", CZ(464, 936)));
+		if (At()) { ScriptUnhang(blue); PutBack(blue); Pose(mo, 320, 300, 90); }
 		if (At()) Check("paintingBareWith141Empty", !F(141).door && PaintingIs("bare"), Paintings());
+		if (At()) Check("firstHistoryWith141Empty", Shows(0) && Wants() == 0, HistorySaid());
 		if (At()) { ScriptHang(green, 141); h.carried = null; }
 		if (At()) Check("paintingGreenWithGreenIn141", green.frame == F(141) && PaintingIs("green"), Paintings());
+		if (At()) Check("secondHistoryWithGreenIn141", Shows(1), HistorySaid());
+		// the plot's gate BEFORE: locked with keys 1 and 2 from both sides; the plot not entered while it is shut
+		if (At()) { ScriptUnhang(green); h.carried = null; PutBack(green); Pose(mo, 320, 2 * OFF + 400, 90); WalkTo(320, 2 * OFF + 700); }
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("plotShutWithoutKeys", mo.pos.y < 2 * OFF + 528 && !Open(GATE_LINE) && GateIs("AJLHGS"), Where(mo) .. "; " .. GateSaid()); }
+		if (At()) Use(mo, 320, 2 * OFF + 488, 90);
+		if (Seg(5) && tt == 4) Check("gateLockedFromOutside", !Open(GATE_LINE), GateSaid());
+		if (At()) { mo.GiveInventory("AjarKey1", 1); Use(mo, 320, 2 * OFF + 488, 90); }
+		if (Seg(5) && tt == 4) Check("gateLockedWithKey1Only", !Open(GATE_LINE), GateSaid());
+		if (At()) { mo.TakeInventory("AjarKey1", 1); Pose(mo, 320, 2 * OFF + 568, 270); Use(mo, 320, 2 * OFF + 568, 270); }
+		if (Seg(5) && tt == 4) Check("gateLockedFromInside", !Open(GATE_LINE), GateSaid());
+		if (At()) { mo.GiveInventory("AjarKey1", 1); mo.GiveInventory("AjarKey2", 1); Use(mo, 320, 2 * OFF + 568, 270); }
+		if (Seg(5) && tt == 4) Check("gateOpensFromInsideWithKeys1And2", Open(GATE_LINE) && GateIs("AJLHGO"), GateSaid());
+		if (At()) WalkTo(320, 2 * OFF + 400);
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("outOfThePlotByTheOpenGate", InBox(mo, 2, 128, 0, 512, 512), Where(mo)); }
+		if (At()) { mo.TakeInventory("AjarKey1", 1); mo.TakeInventory("AjarKey2", 1); }
 		if (At()) Done();
 	}
 	// a link this tic from the door in frame f into the basin tagged tag, that runs enough to be heard
@@ -1636,23 +1874,54 @@ class LeftHangingTest : EventHandler
 		let sump = Basin(SUMP), cistern = Basin(CISTERN);
 		if (Seg(15)) {}
 		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; }
-		if (At()) View(mo, "the start NOW: through the test room's mouth, old GREEN in 101 under its lamp", 320, 96, 90);
+		// the first history, as at the start (2026-12-04): GREEN in 101, room A an ordinary room, the plot BEFORE railed
+		if (At()) View(mo, "first history: the start NOW: through room A's mouth, GREEN in 101 under its lamp", 320, 96, 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the test room NOW: old GREEN in 101, fifty years, the grate before it; the brass door right", 320, 640, 90);
+		if (At()) View(mo, "first history: room A NOW: GREEN in 101, no watchers, no plate", 320, 640, 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the test room NOW: the brass door (keys 1 and 2)", 380, 720, 60);
+		if (At()) View(mo, "first history: room A NOW, the north wall east of 101: whole (the plug), no brass door", 380, 720, 60);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the start THEN: through the mouth, old GREEN in 121", 320, OFF + 96, 90);
+		if (At()) View(mo, "first history: room A THEN: 121 empty, the bare wall over it (no notice), no record A", 320, OFF + 600, 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the test room THEN: old GREEN in 121, ten years, under ON TEST. DO NOT REMOVE.", 320, OFF + 600, 90);
+		if (At()) View(mo, "first history: bay C THEN: the rig's second notice, the clock department's (CLOCKS ON TEST ...)", 912, OFF + 470, 90, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: bay C THEN: record C, a clock's ten-year run", 752, OFF + 470, 90, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: the lobby NOW, the plan without the frames' letters", 128, 330, 90, -22);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: yard A BEFORE: room A's plot railed off, its gate shut (keys 1 and 2), 141 empty", 320, 2 * OFF + 300, 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: the plot's gate close: its lock plates 1 and 2", 320, 2 * OFF + 440, 90, 8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: pier A BEFORE close: the letter A alone (no fitters' tag), no watchers", 320, 2 * OFF + 760, 90, -25);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: yard A BEFORE: pier 146 plain, its trim plain", 600, 2 * OFF + 1060, 30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: the lobby THEN from the start: the bare wall where the painting will hang", 320, OFF + 96, 112);
+		if (Seg(69)) {}
+		// GREEN hung BEFORE in 141: the second history (the door found)
+		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
+			View(mo, "second history: the start NOW: through the mouth, old GREEN in 101", 320, 96, 90); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room NOW: old GREEN in 101, fifty years, the grate before it; the brass door right", 320, 640, 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room NOW: the brass door (no lock), the plug open before it", 380, 720, 60);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the start THEN: through the mouth, old GREEN in 121", 320, OFF + 96, 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room THEN: old GREEN in 121, ten years, under ON TEST. DO NOT REMOVE.", 320, OFF + 600, 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: bay C THEN: the rig's second notice (the door department's)", 912, OFF + 470, 90, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: yard A BEFORE: GREEN new in 141 inside the railed plot, pier 142", 100, 2 * OFF + 500, 30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: yard A BEFORE: the brass pier 146 (inlaid BLUE), empty", 600, 2 * OFF + 1060, 30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hall NOW from the lobby", 600, 200, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hall THEN from the lobby", 600, OFF + 200, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "bay C THEN: the ten-year door on its rig in 122", 832, OFF + 320, 90);
-		if (Seg(69)) {}
-		if (At()) View(mo, "yard A BEFORE: GREEN new in 141, pier 142 (the ten-year door's other leaf)", 100, 2 * OFF + 500, 30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "yard B BEFORE from 143: the hoist's gantry and deck (down), its lever on its post", 1792, 2 * OFF + 700, 330);
 		if (Seg(69)) {}
@@ -1668,6 +1937,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the sump NOW, dry, from the landing: the stair, the ledge with key 2", 1150, 420, 55, 15);
 		if (Seg(69)) {}
+		// (GREEN out of 141 from here to the first door's views: the first history again)
 		if (At()) { ScriptHang(green, 123); h.carried = null; Set(VALVE, 1); if (sump) sump.w = BOTTOM + 96; View(mo, "the sump NOW full (old GREEN in 103, the valve open): from the landing", 1150, 420, 55, 15); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the cistern NOW full, from the hall: old GREEN in 103 under water, through the bars", 1792, 300, 90, 8);
@@ -1690,8 +1960,6 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the gallery THEN: the valve's lever", 2340, OFF + 600, 0);
 		if (Seg(69)) {}
-		if (At()) { ShutMouth(); View(mo, "the lobby NOW with no colour door in 141: the test room never built", 320, 300, 90); }
-		if (Seg(69)) {}
 		if (At()) View(mo, "the cellar BEFORE (GREEN's far side 243)", 1300, 2 * OFF + 760, 90);
 		if (Seg(69)) {}
 		// the way out (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): unbuilt, then BLUE in 146
@@ -1707,15 +1975,13 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the store THEN: frame 126 east (inlaid BLUE), empty", 420, OFF + 1120, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "yard A BEFORE from 142: GREEN in 141, the brass pier 146, the trial pit's rail", 832, 2 * OFF + 520, 110, 3);
+		if (At()) View(mo, "first history: yard A BEFORE from 142: the plot's rail, pier 146 plain, the trial pit's rail", 832, 2 * OFF + 520, 110, 3);
 		if (Seg(69)) {}
-		if (At()) View(mo, "yard A BEFORE: the brass pier 146 (inlaid BLUE), empty", 600, 2 * OFF + 1060, 30);
-		if (Seg(69)) {}
-		if (At()) View(mo, "yard A BEFORE: the trial pit from its rail, BLUE's far side 242 at its west end", 560, 2 * OFF + 1010, 140, 25);
+		if (At()) View(mo, "first history: yard A BEFORE: the trial pit from its rail, BLUE's far side 242 at its west end", 560, 2 * OFF + 1010, 140, 25);
 		if (Seg(69)) {}
 		if (At()) { ScriptHang(blue, 146); h.carried = null; View(mo, "the trial pit BEFORE from its floor (BLUE hung in 146: its far side open)", 520, 2 * OFF + 1120, 180); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "yard A BEFORE: BLUE in the brass pier 146", 600, 2 * OFF + 1060, 30);
+		if (At()) View(mo, "first history: yard A BEFORE: BLUE in pier 146, plain", 600, 2 * OFF + 1060, 30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the store THEN: old BLUE in 126, ten years", 420, OFF + 1120, 0);
 		if (Seg(69)) {}
@@ -1725,11 +1991,13 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW built, from the way in", 470, 1000, 60, 5);
 		if (Seg(69)) {}
-		// THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): GREEN back in 141, the mouth open
+		// THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): GREEN back in 141, the second history
 		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
-			View(mo, "the lobby NOW from the start: the painting THE FIRST DOOR (aged) beside the mouth, old GREEN in 101", 320, 96, 112); }
+			View(mo, "second history: the lobby NOW from the start: the painting THE FIRST DOOR (aged) beside the mouth, old GREEN in 101", 320, 96, 112); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the lobby THEN from the start: the painting THE FIRST DOOR (fresh) beside the mouth, old GREEN in 121", 320, OFF + 96, 112);
+		if (At()) View(mo, "second history: yard A BEFORE: BLUE in the brass pier 146 (inlaid BLUE)", 600, 2 * OFF + 1060, 30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the lobby THEN from the start: the painting THE FIRST DOOR (fresh) beside the mouth, old GREEN in 121", 320, OFF + 96, 112);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the painting THE FIRST DOOR NOW, close (aged; GREEN in 141)", 260, 416, 180, -15);
 		if (Seg(69)) {}
@@ -1739,14 +2007,14 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the plate beside frame A THEN", 392, OFF + 700, 90, -18);
 		if (Seg(69)) {}
-		if (At()) View(mo, "pier A BEFORE from the painting's viewpoint (320, 520): GREEN in 141, the watchers", 320, 2 * OFF + 520, 90, -10);
+		if (At()) View(mo, "pier A BEFORE from the gate (320, 520): GREEN in 141, the watchers", 320, 2 * OFF + 520, 90, -10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "pier A BEFORE: the fitters' tag under the letter A, close: FOUND / HANGING. / NOT OURS.", 320, 2 * OFF + 760, 90, -25);
 		if (Seg(69)) {}
 		if (At()) { ShutMouth(); PutBack(green);
-			View(mo, "the lobby THEN with no colour door in 141: the painting never painted (the bare wall), the mouth walled up", 320, OFF + 96, 112); }
+			View(mo, "first history again (GREEN out of 141): the lobby THEN: the painting never painted (the bare wall)", 320, OFF + 96, 112); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the lobby's west wall THEN close with no door in 141: the bare wall where the painting hung", 260, OFF + 416, 180, -15);
+		if (At()) View(mo, "first history again: room A NOW: 101 empty (GREEN put back by script), the wall whole east of it", 320, 640, 90);
 		if (Seg(69)) {}
 		if (At()) { ScriptHang(blue, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
 			View(mo, "the painting THE FIRST DOOR THEN, close, BLUE in 141: the blue door", 260, OFF + 416, 180, -15); }
@@ -1761,7 +2029,7 @@ class LeftHangingTest : EventHandler
 	// A camera of its own (AjarTourCam24) at each view for 70 tics from tic 20 (tools/smoke_MAP24_5.cfg shoots every
 	// 35: two a shot, the later kept). The player stays at the start, not drawn, no target; the ordinary company is
 	// cleared every tic. Nothing is changed but for the one view of the cistern full (the valve opened THEN, shut
-	// again at the next view): the level as at its start, GREEN in 141 (so the test room is there). A view is x, y
+	// again at the next view): GREEN hung in 141 at tic 2 (the second history, so the test room is there). A view is x, y
 	// (NOW's), angle, pitch, times (1 BEFORE, 2 THEN, 4 NOW: a shot at each, in that order; BEFORE is y + 2 OFF, THEN
 	// y + OFF), what is done first (1 the valve opened, the cistern held full; 2 the valve shut, the cistern dry).
 	static const double PLACES5[] = {
@@ -1833,6 +2101,8 @@ class LeftHangingTest : EventHandler
 	void Tour(Actor mo)
 	{
 		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		// the board shows the second history, as the level stood until 2026-12-04: GREEN hung BEFORE in 141
+		if (tic == 2) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH)); }
 		if (tic == 18) Console.MidPrint(smallfont, "");       // the level's opening hint, off the first view
 		let cistern = Basin(CISTERN);
 		if (tourAction == 1 && cistern) cistern.w = CISTERN_FLOOR + 96;

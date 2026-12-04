@@ -544,6 +544,7 @@ CLOCK_ONLY = 6                          # AjarFrame args[4]: it takes the clocke
 CLOCK_TRIM = ("AJCKTR", "AJCKTF")       # ... and its trim (tools/gfx_then.py)
 CLOCK_MACHINE = 8                       # AjarFrame args[4]: a machine's frame THEN: the clocked door only, its other leaf
                                         # AFTER (then.zs, MachineFrame; Times.machine_frame)
+NO_TENYEAR = 9                          # AjarFrame args[4]: any door but the ten-year door (then.zs, ClockedRefuses; MAP24's frame A)
 LOCKED_T = 20186                        # AjarThenLocked (then.zs)
 AMBUSH_BOLTS, AMBUSH_CAUSE = 62, 63     # AjarAmbush causes (ajar.zs): a sector tag first open; a cause first set to a setting
 

@@ -12,6 +12,7 @@ Three looks for the whole store, numbered 1 to 3. For look n (name = AJ8 + tag +
        floor's (160). GV what carries the gallery and the balcony (160)
   SH   door showroom, 320: two storeys of 160
   CO   cash office, 128
+  CK   the atrium's clock on its wall, 448 (stopped at 11:45: store_clock)
   TY toys, HB haberdashery, FU furniture, CH china, LN linen, CP carpets (all
      160; each with <n>1, <n>2: fitted shelves of what the department sells)
   LV the shutter's lever on the office wall, LC the shop window's in the cash
@@ -1145,6 +1146,7 @@ def make(out, rd, faces={}, signs={}):
         walls["L"] = tex(name("L"), mu.wall(c["lobby"], 192, seed=k))
         walls["A"] = tex(name("A"), mu.wall(c["low"], 128, seed=k))
         walls["H"] = tex(name("H"), atrium(n))
+        tex(name("CK"), store_clock(n, walls["H"]))
         walls["SH"] = tex(name("SH"), showroom(n))
         walls["CO"] = tex(name("CO"), mu.wall(c["cash"], 128, seed=k + 3))
         tex(name("GV"), gallery_front(n))
@@ -1204,6 +1206,36 @@ def make(out, rd, faces={}, signs={}):
         out[f"textures/{name('FL')}.png"] = out[f"flats/{name('FL')}.png"]       # a skylight's sides are glass too
         for i, tag in enumerate(("CL", "CA", "CD", "CS", "CP")):
             out[f"flats/{name(tag)}.png"] = ceiling(n, tag, 1460 + 10 * k + i).png()
+
+
+def store_clock(n, wall, shift=32):
+    """The atrium's clock (map_hinges8.CLOCK, the north wall's piece (-32, 1040)-(32, 1040) at the end of the way
+    through: `shift` its start along the aligned wall's 64), its middle 100 over the floor, stopped at a quarter to
+    twelve, dusty (gfx_clock; PLAN.md, "Every stopped clock at 11:45"). 1: gilt and ivory; 2: mahogany and brass;
+    3: a teak ring with a mustard sunburst."""
+    import gfx_clock
+    import math
+    im = shifted(wall, shift)
+    cy = 448 - 100
+    below = im.px[(cy + 26) * 64 + 32][:3]
+    r = 20
+    if n == "3":                                                     # the sunburst's rays
+        for k in range(24):
+            a = k * math.pi / 12
+            ln = 7 if k % 2 == 0 else 4
+            for j in range(ln):
+                for w in (-0.5, 0, 0.5):
+                    im.set(int(round(32 + (r + 3 + j) * math.sin(a) + w * math.cos(a))),
+                           int(round(cy - (r + 3 + j) * math.cos(a) + w * math.sin(a))), shade(MUST, 1 - j / 20))
+        rim, dial, ink, marks, boss = TEAK, WHITE, CHAR, "dots", CORAL
+    elif n == "2":
+        rim, dial, ink, marks, boss = MAHOG, (240, 234, 218), INK, "bars", BRASS
+    else:
+        rim, dial, ink, marks, boss = GILT, IVORY, INK, "bars", GILT
+    gfx_clock.face(im, 32, cy, r, rim, dial, ink, gfx_clock.STOPPED, rim_w=3, bezel=shade(rim, 0.7),
+                   shadow=shade(below, 0.62) if n != "3" else None, marks=marks, boss=boss, aged=0.3,
+                   seed=880 + int(n))
+    return im
 
 
 def shifted(im, s):

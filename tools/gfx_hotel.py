@@ -9,11 +9,13 @@ Three whole-hotel looks, numbered 1 to 3. For look n:
   AJ2Q<n>  quilt   AJ2S<n>  sofa               AJ2E<n>  tub and basin sides
   AJ2D<n>, AJ2K<n><keys>  room doors           AJ2P<n><c>  lobby picture of door c
   AJ2X<n>  front doors   AJ2Y<n>  key rack     AJ2X<n>N  the front doors when new (MAP22 THEN)
+  AJ2Z<n>  the lobby's clock, stopped at 11:45  AJ2Z<n>N  the same new and going, at 11:40 (MAP22 THEN)
 The back of the house is the same in all three: AJ2KW/AJ2KF kitchen,
 AJ2AW attic. Walls repeat every 32 across, as walls are cut at multiples of 32.
 """
 import random
 
+import gfx_clock
 from gfx import Img, shade, digit, hang_picture, BRASS, LOCKS, DOOR_COLOURS
 
 # name, and for each surface its colours
@@ -102,6 +104,18 @@ def wall(look, h, kind):
     im.rect(0, h - 8, 64, h, c["skirt"])
     im.rect(0, h - 8, 64, h - 7, shade(c["skirt"], 1.5))
     return im
+
+
+def hotel_clock(im, c, hm, aged, seed):
+    """A brass-rimmed hotel clock on a 64-wide strip of lobby wall 336 high: its middle 100 over the floor, over the
+    dado, a brass finial on top (gfx_clock.face)."""
+    cy = 336 - 100
+    im.rect(31, cy - 24, 33, cy - 19, BRASS)                     # the finial and its knob
+    im.disc(32, cy - 25, 2, shade(BRASS, 1.1))
+    gfx_clock.face(im, 32, cy, 17, BRASS, (240, 232, 208), (40, 30, 22), hm, rim_w=3, bezel=shade(BRASS, 0.7),
+                   shadow=shade(c["upper"], 0.62), aged=aged, seed=seed)
+    if aged:
+        im.rect(31, cy - 24, 33, cy - 19, shade(BRASS, 0.7))     # the finial dulled with the rim
 
 
 def tiled(src, w, h):
@@ -243,6 +257,12 @@ def make(out, rd, front, keyrack):
         kr = tiled(lobby, 160, 336)
         keyrack(kr)
         out[f"textures/AJ2Y{n}.png"] = kr.png()
+        # the lobby's clock by the reception desk (map_hinges2.CLOCK), stopped at a quarter to twelve, forty years
+        # of dust on it; AJ2Z<n>N the same clock new and going, at twenty to (MAP22 THEN: map_dayreturn)
+        for suffix, aged, hm in (("", 0.6, gfx_clock.STOPPED), ("N", 0.0, gfx_clock.GOING)):
+            ck = tiled(lobby, 64, 336)
+            hotel_clock(ck, c, hm, aged, 2700 + int(n))
+            out[f"textures/AJ2Z{n}{suffix}.png"] = ck.png()
 
     # the back of the house, the same whatever the front looks like.
     # Kitchen: white tile to the ceiling over a dark band, red quarry floor

@@ -27,6 +27,10 @@
 // open while the machine ran). FarEnd and Refuses are about frame 150, the machine's NOW end until then: none now.
 // While the machine runs it hums (HumTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's hum"), NOW and
 // THEN, from its spot (NOW heard only through the sealed hall's walls); AFTER it is dead and silent.
+// Since 2026-12-04 (PLAN.md, "Every stopped clock at 11:45"): at each start the lights THEN dip (DipTick: every sector
+// THEN not under the sky sags to half its own light, flickers and comes back in two steps by 30 tics, the hall to
+// BRIGHT; NOW and AFTER untouched), and at the first start the going clocks THEN (twenty to twelve) click to a quarter
+// to, for good (Strike: each side THEN wearing one gets its twin, TwinName).
 class AjarFirstKey : AjarKey     // the machine's first key: the desk's first switch THEN (AjarLedgerSay 3)
 {
 	Default
@@ -75,6 +79,17 @@ class AjarLedger : Actor
 	// player's time becomes AFTER and on a load with him AFTER (a transient field: false again after a load)
 	transient bool live;
 	int remainsUpdates, remainsAfter;  // (the tests) updates made, the remains there after the last
+	// the lights' dip at each start (DipTick): every sector THEN not under the sky, its own light (looked at once, at the
+	// first tic: LookDip), whether it is the hall's (LIGHT_TAG: it ends at BRIGHT); the dip's first tic + 1 (0: none)
+	const DIP_TICS = 30;
+	Array<int> dipSec, dipOwn;
+	Array<bool> dipHall;
+	bool dipLooked;
+	int dipAt;
+	int dips;                          // (the tests) dips begun
+	// the clocks THEN struck a quarter to at the first start (Strike), for good
+	bool struck;
+	int struckSides;                   // (the tests) sides given their twin
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -179,6 +194,18 @@ class AjarLedger : Actor
 		while ((s = si.Next()) >= 0) level.sectors[s].SetLightLevel(on ? BRIGHT : DIM);
 		if (on)
 		{
+			Strike();
+			dipAt = level.maptime + 1;
+			if (dipSec.Size()) dips++;
+			DipTick();
+		}
+		else if (dipAt)                    // stopped during a dip: every sector to its own light, the hall DIM
+		{
+			dipAt = 0;
+			for (int k = 0; k < dipSec.Size(); k++) level.sectors[dipSec[k]].SetLightLevel(dipOwn[k]);
+		}
+		if (on)
+		{
 			runs++;
 			S_StartSound("weapons/bfgf", CHAN_AUTO, CHANF_UI, 1, ATTN_NONE);
 			S_StartSound("plats/pt1_strt", CHAN_AUTO, CHANF_UI, 0.6, ATTN_NONE);
@@ -186,11 +213,99 @@ class AjarLedger : Actor
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the machine %s at t=%d", on ? "runs" : "stops", level.maptime);
 	}
 
+	// the sectors THEN not under the sky and their own light, once (kept in a savegame)
+	void LookDip()
+	{
+		if (dipLooked) return;
+		dipLooked = true;
+		let w = AjarThen.Find();
+		if (!w) return;
+		Array<bool> hall;
+		hall.Resize(level.sectors.Size());
+		let si = level.CreateSectorTagIterator(LIGHT_TAG);
+		int s;
+		while ((s = si.Next()) >= 0) hall[s] = true;
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector sec = level.sectors[i];
+			if (w.TimeOf(sec.centerspot) != AjarThen.T_THEN || sec.GetTexture(Sector.ceiling) == skyflatnum) continue;
+			dipSec.Push(i); dipOwn.Push(sec.lightlevel); dipHall.Push(hall[i]);
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the dip: %d sectors THEN", dipSec.Size());
+	}
+
+	// a sector's own light, as LookDip found it (-1: not one that dips)
+	int OwnOf(Sector sec)
+	{
+		int k = dipSec.Find(sec.Index());
+		return k < dipSec.Size() ? dipOwn[k] : -1;
+	}
+
+	// the light `d` tics into the dip, of a sector whose own light is `own` and that ends at `end`: half (a sag of 10
+	// tics), a flicker up and down, then back in two steps
+	static int DipLevel(int own, int end, int d)
+	{
+		if (d < 10) return own / 2;
+		if (d < 14) return own * 17 / 20;
+		if (d < 20) return own * 11 / 20;
+		if (d < DIP_TICS) return (own / 2 + end) / 2;
+		return end;
+	}
+
+	void DipTick()
+	{
+		if (!dipAt) return;
+		int d = level.maptime - (dipAt - 1);
+		for (int k = 0; k < dipSec.Size(); k++)
+		{
+			int end = dipHall[k] && running ? BRIGHT : dipOwn[k];
+			int l = DipLevel(dipOwn[k], end, d);
+			Sector sec = level.sectors[dipSec[k]];
+			if (sec.lightlevel != l) sec.SetLightLevel(l);
+		}
+		if (d >= DIP_TICS) dipAt = 0;
+	}
+
+	// a clock THEN that goes (twenty to twelve) and its twin at a quarter to: NB look 2 (gfx_institute.notices: AJINB2,
+	// AJINQ2), look25's clocks (gfx_look25.p_clock: AJ5Q<nnn>T, AJ5Q<nnn>Q); "" for any other texture
+	static string TwinName(string n)
+	{
+		n = n.MakeUpper();
+		if (n == "AJINB2") return "AJINQ2";
+		if (n.Length() == 8 && n.Left(4) == "AJ5Q" && n.Mid(7, 1) == "T") return n.Left(7) .. "Q";
+		return "";
+	}
+
+	// the machine's first start: every side THEN wearing a going clock gets its twin, for good
+	void Strike()
+	{
+		if (struck) return;
+		struck = true;
+		let w = AjarThen.Find();
+		if (!w) return;
+		for (int i = 0; i < level.sides.Size(); i++)
+		{
+			Side sd = level.sides[i];
+			if (!sd.sector || w.TimeOf(sd.sector.centerspot) != AjarThen.T_THEN) continue;
+			for (int p = Side.top; p <= Side.bottom; p++)
+			{
+				string tw = TwinName(TexMan.GetName(sd.GetTexture(p)));
+				if (tw == "") continue;
+				TextureID t = TexMan.CheckForTexture(tw, TexMan.Type_Any);
+				if (!t.IsValid()) continue;
+				sd.SetTexture(p, t);
+				struckSides++;
+			}
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the clocks THEN struck a quarter to: %d sides at t=%d", struckSides, level.maptime);
+	}
+
 	override void Tick()
 	{
 		Super.Tick();
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
+		LookDip();
 		bool now = InMachine();
 		if (now != running)
 		{
@@ -198,6 +313,7 @@ class AjarLedger : Actor
 			Run(now);
 			if (now && !words) { words++; h.Say(EXPERIMENT); }
 		}
+		DipTick();
 		if (!stoodIn)
 		{
 			for (int i = 0; i < MAXPLAYERS; i++)
@@ -368,6 +484,79 @@ extend class OpenDoorTest
 			lg ? lg.runs : 0, lg ? lg.words : 0, CZ(OFF + MX, SHUT_Y), lg ? lg.firstIn : 0, lg ? lg.secondIn : 0, AjarLedger.PanelShows(), Said());
 	}
 	string Quiet() { return String.Format("%d monsters alive by the machine AFTER; %d of the last fight's things", QuietCount(), FightThings()); }
+
+	// the lights' dip at each start and the clocks THEN struck at the first (2026-12-04; PLAN.md, "Every stopped clock at
+	// 11:45"): a sector THEN outside the hall, MAP21's post east of it, and the same NOW; the hall's clock THEN on its
+	// south wall (map_opendoor_machine: (640, 0)-(768, 0) of the hall)
+	const DIP_X = 1800;
+	const CLOCKS_THEN = 5;             // the going clocks THEN: NB look 2 in the hall and MAP21's post, look25's two (3 sides)
+	int postNowWas;                    // the post NOW's light before the start
+	Sector PostThen() { return level.PointInSector((OFF + DIP_X, DOOR_Y)); }
+	Sector PostNow() { return level.PointInSector((DIP_X, DOOR_Y)); }
+	string HallClock()
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Vector2 c = (l.v1.p + l.v2.p) / 2;
+			if ((c - (OFF + 1344, 1408)).Length() < 1 && l.sidedef[0]) return TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+		}
+		return "no line";
+	}
+	// the sides THEN wearing a going clock (one with a twin) and those wearing a twin
+	void ClockSides(out int going, out int twins)
+	{
+		going = twins = 0;
+		for (int i = 0; i < level.sides.Size(); i++)
+		{
+			Side sd = level.sides[i];
+			if (!sd.sector || th.when.TimeOf(sd.sector.centerspot) != AjarThen.T_THEN) continue;
+			for (int p = Side.top; p <= Side.bottom; p++)
+			{
+				string n = TexMan.GetName(sd.GetTexture(p)).MakeUpper();
+				if (AjarLedger.TwinName(n) != "" && TexMan.CheckForTexture(AjarLedger.TwinName(n), TexMan.Type_Any).IsValid()) going++;
+				else if (n == "AJINQ2" || (n.Length() == 8 && n.Left(4) == "AJ5Q" && n.Mid(7, 1) == "Q")) twins++;
+			}
+		}
+	}
+	bool ClocksGoing() { int g, t; ClockSides(g, t); return g == CLOCKS_THEN && t == 0 && HallClock() ~== "AJINB2"; }
+	bool ClocksStruck() { int g, t; ClockSides(g, t); return g == 0 && t == CLOCKS_THEN && HallClock() ~== "AJINQ2"; }
+	string ClockState()
+	{
+		let lg = AjarLedger.Get();
+		int g, t;
+		ClockSides(g, t);
+		return String.Format("the hall's clock THEN %s; sides THEN: %d going, %d struck; struck %d (%d sides)", HallClock(), g, t, lg ? lg.struck : 0, lg ? lg.struckSides : 0);
+	}
+	int PostOwn() { let lg = AjarLedger.Get(); return lg ? lg.OwnOf(PostThen()) : -1; }
+	string DipState()
+	{
+		let lg = AjarLedger.Get();
+		return String.Format("the post THEN %d (its own %d), NOW %d (before the start %d), the hall %d; dip at %d, dips %d, %d sectors THEN, t=%d",
+			PostThen().lightlevel, PostOwn(), PostNow().lightlevel, postNowWas, HallLight(), lg ? lg.dipAt : -1, lg ? lg.dips : -1, lg ? lg.dipSec.Size() : -1, level.maptime);
+	}
+	// before the first start: the clocks go, the post THEN at its own light, no dip
+	void BeforeStart(string pre)
+	{
+		let lg = AjarLedger.Get();
+		Check(pre .. "ClocksGoingBefore", lg && !lg.struck && ClocksGoing(), ClockState());
+		Check(pre .. "PostThenOwnBefore", lg && PostOwn() > 0 && PostThen().lightlevel == PostOwn() && !lg.dipAt && !lg.dips, DipState());
+		postNowWas = PostNow().lightlevel;
+	}
+	// a few tics into the first start: the post THEN below its own light, NOW not, the hall below DIM
+	void InTheDip(string pre)
+	{
+		let lg = AjarLedger.Get();
+		Check(pre .. "DipThen", lg && lg.dipAt && lg.dips == 1 && PostThen().lightlevel < PostOwn() && HallLight() < AjarLedger.DIM, DipState());
+		Check(pre .. "NoDipNow", PostNow().lightlevel == postNowWas, DipState());
+	}
+	// the dip over: the post THEN at exactly its own light, the hall BRIGHT, the clocks THEN struck
+	void AfterTheDip(string pre, int dips)
+	{
+		let lg = AjarLedger.Get();
+		Check(pre .. "DipOver", lg && !lg.dipAt && lg.dips == dips && PostThen().lightlevel == PostOwn() && HallLight() == AjarLedger.BRIGHT && PostNow().lightlevel == postNowWas, DipState());
+		Check(pre .. "ClocksStruck", lg && lg.struck && lg.struckSides == CLOCKS_THEN && ClocksStruck(), ClockState());
+	}
 	string NeckDoorState() { return String.Format("the neck's Doom door AFTER %.0f over the floor", NeckDoorAfter()); }
 
 	// === MODE=1, step E: the experiment (puzzle25.step_e), after the trip (5b), hands empty =====================
@@ -385,9 +574,12 @@ extend class OpenDoorTest
 		// the desk: both keys in hand go into their switches at one USE and turn; the shutter goes up, the keys are spent
 		if (End(10)) Check("sEKeysTurned", lg.keysTurned && lg.firstIn && lg.secondIn && AjarLedger.PanelLit() && !mo.FindInventory("AjarHallKey") && !mo.FindInventory("AjarFirstKey")
 			&& AjarStatusBar.KeyIcons(mo) == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
-		if (End(60)) { Check("sEShutterUp", ShutterUp(), MachineState()); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
+		if (End(60)) { Check("sEShutterUp", ShutterUp(), MachineState()); BeforeStart("sE"); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
+		// the lights THEN dip at the start (2026-12-04: the checks of the start read 5 tics later, the dip over)
+		if (End(5)) InTheDip("sE");
 		if (End(35))
 		{
+			AfterTheDip("sE", 1);
 			Check("sEHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && !h.carried, Said());
 			Check("sEMachineRuns", lg.running && HallLight() == AjarLedger.BRIGHT && Said() == AjarLedger.EXPERIMENT && lg.words == 1, MachineState());
 			Check("sELeafAfterSeen", !shadow.bInvisible && !clocked.bInvisible, String.Format("the leaf AFTER invisible %d", shadow.bInvisible));
@@ -403,7 +595,9 @@ extend class OpenDoorTest
 		// THEN: the door comes down from 170 (its leaf AFTER with it), the machine stops (no words); hung again, it runs again
 		if (End(30)) { Keys(); Check("sEBackThen", InThen(mo), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(10)) { Check("sEDownThenStops", h.carried == clocked && !F(170).door && !F(MACHINE_AFTER).door && !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1, MachineState()); PressUse(mo); }
-		if (End(10)) { Check("sEHungAgainRuns", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.words == 1 && lg.runs == 2 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineAfter(mo); }
+		// (2026-12-04: read 40 tics after the hang, the second dip over, until then 10)
+		if (End(40)) { Check("sEHungAgainRuns", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.words == 1 && lg.runs == 2 && Said() != AjarLedger.EXPERIMENT, MachineState());
+			AfterTheDip("sEAgain", 2); MachineAfter(mo); }
 		if (End(30)) { Keys(); Check("sEAfterAgain", InHallAfter(mo) && !QuietCount(), WhereA(mo) .. "; " .. Quiet()); }
 	}
 
@@ -489,9 +683,12 @@ extend class OpenDoorTest
 			&& AjarStatusBar.KeyIcons(mo) == "" && Said() == "", MachineState() .. " keys " .. AjarStatusBar.KeyIcons(mo));
 		if (End(60)) { Check("lgShutterUp", ShutterUp(), MachineState()); PressUse(mo); }
 		if (End(10)) Check("lgTurnedOnce", lg.keysTurned && AjarLedger.PanelLit() && Said() == "" && ShutterUp(), MachineState());
-		if (At()) { Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
+		if (At()) { BeforeStart("lg"); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
+		// the lights THEN dip at the start (2026-12-04: the checks of the start read 5 tics later, the dip over)
+		if (End(5)) InTheDip("lg");
 		if (End(35))
 		{
+			AfterTheDip("lg", 1);
 			Check("lgHungInTheMachine", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER), Said());
 			Check("lgMachineRuns", lg.running && HallLight() == AjarLedger.BRIGHT && Said() == AjarLedger.EXPERIMENT && lg.words == 1 && lg.runs == 1, MachineState());
 			Check("lgLeafAfterSeen", !shadow.bInvisible && !clocked.bInvisible, String.Format("shadow %d door %d", shadow.bInvisible, clocked.bInvisible));
@@ -512,7 +709,9 @@ extend class OpenDoorTest
 		if (End(30)) { Keys(); Check("lgThroughToThen", InThen(mo) && AjarLedger.InHall(mo.pos.xy - (OFF, 0)), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(10)) Check("lgDownThen", h.carried == clocked && !F(170).door && !F(MACHINE_AFTER).door && !shadow.frame, Said());
 		if (End(20)) { Check("lgStopsSilently", !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); Check("lgNeckShutStopped", NeckShut(), NeckState()); PressUse(mo); }
-		if (End(20)) { Check("lgRunsAgain", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.runs == 2 && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); MachineAfter(mo); }
+		// (2026-12-04: read 40 tics after the hang, the second dip over, until then 20)
+		if (End(40)) { Check("lgRunsAgain", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.runs == 2 && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState());
+			AfterTheDip("lgAgain", 2); MachineAfter(mo); }
 		if (End(30)) { Keys(); Check("lgBackAfterQuiet", InHallAfter(mo) && !QuietCount(), WhereA(mo) .. "; " .. Quiet()); }
 		// the red skull's Doom door at the neck AFTER (since 2026-12-03): from the passage it does not open without the red
 		// skull; with it, it opens; through it to Entryway's piece AFTER (or the stand-in); the key taken away, it stays

@@ -10,6 +10,8 @@ Three looks for the whole station, numbered 1 to 3. For look n:
   AJ5B<n>   the bridge's side, 224: the deck's edge and what carries it, down
             past the platforms to the rails; AJ5M<n> the loft's front, 160
   AJ5H<n>   concourse wall, 384; AJ5V<n> the gallery's front, 192
+  AJ5CK<n>  the concourse's clock on its wall, 384 (stopped at 11:45: station_clock); AJ5CK<n>N the same
+            new and going, at 11:40 (MAP22 THEN)
   AJ5A<n>   under canopies, in the vestibule and porches, 128
   AJ5W<n> waiting room   AJ5O<n> offices   AJ5R<n> station master (all 128)
   AJ5S<n>   engine shed, 192
@@ -562,6 +564,23 @@ def railing(n):
     return r
 
 
+def station_clock(n, shift=32, new=False):
+    """The concourse's clock (map_hinges5.CLOCK, the north wall's piece (96, 1600)-(160, 1600): `shift` its start
+    along the aligned wall's 64): a big round station clock in a black rim, its middle 96 over the floor, stopped at a
+    quarter to twelve with forty years of soot on it (gfx_clock; PLAN.md, "Every stopped clock at 11:45"). `new`:
+    the same clean and going, at twenty to (AJ5CK<n>N, MAP22 THEN: map_dayreturn)."""
+    import gfx_clock
+    from gfx_store import shifted
+    im = shifted(hall(n), shift)
+    cy = 384 - 96
+    below = im.px[(cy + 30) * 64 + 32][:3]
+    im.rect(29, cy - 31, 36, cy - 26, (40, 40, 42))                  # the bracket it hangs from
+    gfx_clock.face(im, 32, cy, 24, (26, 26, 28), (242, 240, 232), (20, 20, 22),
+                   gfx_clock.GOING if new else gfx_clock.STOPPED, rim_w=3, bezel=(120, 120, 116),
+                   shadow=shade(below, 0.6), boss=(150, 34, 28), aged=0.0 if new else 0.5, seed=550 + int(n))
+    return im
+
+
 def make(out, rd):
     """`rd` is the plain room door (leaf in its bottom 96 rows)."""
     def both(name, im):
@@ -570,6 +589,8 @@ def make(out, rd):
     for n, c in ROOMS.items():
         k = int(n)
         out[f"textures/AJ5Y{n}.png"] = front(n).png()
+        out[f"textures/AJ5CK{n}.png"] = station_clock(n).png()
+        out[f"textures/AJ5CK{n}N.png"] = station_clock(n, new=True).png()
         out[f"textures/AJ5YA{n}.png"] = front(n, win=1).png()
         out[f"textures/AJ5YB{n}.png"] = front(n, win=2).png()
         out[f"textures/AJ5K{n}.png"] = front(n, canopy=True).png()

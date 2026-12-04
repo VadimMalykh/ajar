@@ -35,10 +35,55 @@ class AjarTownStand : AjarTownDecor         // a tall thing on a post, one at ea
 {
 	Default { Height 100; }
 	States { Spawn: AJJS A -1; Stop; }
+	// args[0] 4: MAP10's stop by the shelter (tools/map_hinges10.py), look 1's post forty years on, its clock stopped at
+	// a quarter to twelve (frame D, tools/gfx_square.py; PLAN.md, "Every stopped clock at 11:45")
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 4) frame = 3;
+	}
 }
 
 class AjarTownKit : AjarTownDecor           // the depot's: by the fitters' bench, and in its west half
 {
 	Default { Height 30; }
 	States { Spawn: AJJK A -1; Stop; }
+}
+
+// The old bones of MAP22's key-keepers in the early levels (tools/map_hinges2.py, 3, 6 and 10; ajarmap.BONES_T): a
+// monster dead forty years, as AjarThenHandler.OldCorpse (then.zs) shows one: the last frame of its class's Death
+// state, its scale, in AjarDust, on the floor where it is placed. args[0] whose (Whose()). Seen early, explained in
+// MAP22 (PLAN.md, "Seen early, explained later"). A prop: not solid, not shot, not a monster, counted for nothing.
+class AjarOldBones : Actor
+{
+	Default { Radius 8; Height 16; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH +NOTAUTOAIMED }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	static Class<Actor> Whose(int n)
+	{
+		switch (n)
+		{
+		case 1: return "BaronOfHell";
+		case 2: return "Fatso";
+		}
+		return null;
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		Class<Actor> cls = Whose(args[0]);
+		if (!cls) { Destroy(); return; }
+		let d = GetDefaultByType(cls);
+		State s = d.FindState("Death");
+		for (int k = 0; s && s.Tics != -1 && k < 64; k++) s = s.NextState;
+		if (!s) { Destroy(); return; }
+		sprite = s.sprite;
+		frame = s.Frame;
+		scale = d.Scale;
+		A_SetTranslation('AjarDust');
+		SetZ(CurSector.floorplane.ZAtPoint(pos.xy));
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info old bones of a %s at (%.0f,%.0f)", cls.GetClassName(), pos.x, pos.y);
+	}
 }

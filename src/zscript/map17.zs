@@ -66,12 +66,67 @@ class AjarHopper : Actor
 	bool OnLine(Actor a) { return a && line.Find(a.CurSector.Index()) < line.Size(); }
 	static bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
 
+	// The stores (PLAN.md, "MAP17: the line delivers"): the STORES lever in the hall (Thing_Activate on the hopper,
+	// once) stops the crates and has the hopper drop STORES onto the belt under the chute, one every EVERY tics (the
+	// first FIRST after the pull), each facing east; the monsters asleep and deaf (bAmbush: only seeing the player
+	// wakes them). The crate on the line when it is pulled goes its way under the rules below. Once the last is out
+	// from under the chute (clear of the guard's box), crates again, AGAIN tics later. The guard holds a drop as it
+	// holds a crate: not while the player or a living monster is under the chute.
+	static const class<Actor> STORES[] = { "Medikit", "DoomImp", "ShellBox", "ShotgunGuy", "Stimpack", "ExplosiveBarrel",
+		"Demon", "RocketBox", "DoomImp", "ClipBox" };
+	const FIRST = 35;
+	const EVERY = 50;
+	bool pulled;                // the lever was pulled
+	int pulledAt, storesWait, dropped, storesDoneAt;
+	Array<Actor> delivered;        // what was dropped, in order (the tests read it)
+	Array<int> droppedAt;
+
+	override void Activate(Actor activator)
+	{
+		if (pulled) return;
+		pulled = true;
+		pulledAt = level.maptime;
+		storesWait = FIRST;
+		if (Testing()) Console.Printf("AJARTEST info the STORES lever pulled at t=%d, %s", level.maptime,
+			crate ? String.Format("a crate on the line at (%.1f,%.1f)", crate.pos.x, crate.pos.y) : "no crate on the line");
+	}
+
+	bool Delivering() { return pulled && !storesDoneAt; }
+
+	void Deliver()
+	{
+		if (dropped >= STORES.Size())
+		{
+			// the last is out from under the chute (or gone): crates again
+			Actor last = delivered.Size() ? delivered[delivered.Size() - 1] : null;
+			if (last && !last.bDestroyed && last.pos.x - last.radius < pos.x + AHEAD && abs(last.pos.y - pos.y) < SIDE) return;
+			storesDoneAt = level.maptime;
+			wait = AGAIN;
+			if (Testing()) Console.Printf("AJARTEST info the stores all out from under the chute at t=%d: crates again", level.maptime);
+			return;
+		}
+		if (storesWait > 0) { storesWait--; return; }
+		if (InTheWay()) return;
+		Sector s = level.PointInSector(pos.xy);
+		let a = Actor.Spawn(STORES[dropped], (pos.xy, s.floorplane.ZatPoint(pos.xy)), ALLOW_REPLACE);
+		if (!a) return;
+		if (!a.TestMobjLocation()) { a.ClearCounters(); a.Destroy(); return; }     // something stands there: next tic
+		a.angle = 0;
+		if (a.bIsMonster) a.bAmbush = true;
+		delivered.Push(a);
+		droppedAt.Push(level.maptime);
+		dropped++;
+		storesWait = EVERY - 1;
+		if (Testing()) Console.Printf("AJARTEST info the stores: %d %s dropped t=%d", dropped, a.GetClassName(), level.maptime);
+	}
+
 	override void Tick()
 	{
 		if (crate && crate.bDestroyed) crate = null;
+		if (Delivering()) Deliver();
 		if (!crate)
 		{
-			if (paused) return;
+			if (paused || Delivering()) return;
 			if (InTheWay()) { wait = AGAIN; heldAt = level.maptime; holds++; return; }
 			if (wait > 0) { wait--; return; }
 			Issue();
@@ -523,6 +578,7 @@ extend class AjarHandler
 		else if (mode == 4) MtoWalkOut(mo, t);
 		else if (mode == 5) MtoViews(mo, t);
 		else if (mode == 6) MtoLook(mo, t);
+		else if (mode >= 7 && mode <= 10) MtoDelivers(mo, t, mode);     // the line delivers (below)
 	}
 
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),
@@ -1090,6 +1146,7 @@ extend class AjarHandler
 		case 5:     // RED in 101; the player rides into the cell and is held at the press
 			if (MtoIn(t) == 1)
 			{
+				MtoPressHalt(true);           // (the press halted, up, while someone is held at its hatch: steps 5 to 8)
 				BeltTake(mo, 101); BeltTake(mo, 103);
 				BeltHang(mo, red, 101);
 				if (c) { h.TakeBack("script"); }
@@ -1141,6 +1198,7 @@ extend class AjarHandler
 		case 9:     // a TEAL leaf in 101, its twin in 102: through 101, out of 102 against the belt, back in...
 			if (MtoIn(t) == 1)
 			{
+				MtoPressHalt(false);          // (the press runs again)
 				BeltTake(mo, 101);
 				BeltHang(mo, la, 101);
 				BeltHang(mo, lb, 102);
@@ -1253,6 +1311,8 @@ extend class AjarHandler
 	{
 		AjarHopper h = Hopper();
 		if (t == 2) { h.paused = true; if (h.crate) h.crate.Destroy(); }
+		if (t == 300) MtoPressHalt(true);         // (the press halted, up, while the player is held at its hatch: the cell)
+		if (t == 1100) MtoPressHalt(false);
 		// on the floor first: how fast does the player walk (no belt)?
 		if (t == 60) Pose(mo, 40, 100, 0, 0);
 		if (t > 60 && t < 300 && !walkFrom && mo.vel.Length() > 0.5) { walkFrom = t; Console.Printf("AJARTEST info the key is down at t=%d", t); }
@@ -1401,5 +1461,611 @@ extend class AjarHandler
 			Console.Printf("AJARTEST view=%d at (%.0f,%.0f) angle %.0f", i, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 		}
 		if (t == 20 + 70 * n + 30) Console.Printf("AJARTEST mtoLookDone=1 views=%d", n);
+	}
+}
+
+// --- MAP17: the line delivers (PLAN.md, "MAP17: the line delivers"): the press over the cell's belt (AjarBeltPress,
+// belt.zs, running from the start) and the STORES lever (AjarHopper.Activate). MAP=MAP17 MODE=7..10 tools/smoke.sh:
+//   7  RED in 101 (the press), GREEN in 102, a TEAL leaf in 103 and its twin in 105 (on to the bay's scale);
+//   8  GREEN in 101 (the kiln's 40-high tunnel), a leaf in 103 and its twin in 105;
+//   9  nothing in 101 (all stands at the empty frame); the lever pulled with a crate on the line; the lever a second
+//      time; then the player in front of some of them and behind others, not notarget;
+//   10 BLUE in 101 (labelling's 72-high gantry), nothing in 104.
+// Each thing the hopper drops (and what a monster drops) is watched every tic. The player is god-moded and notarget,
+// out of the stores' sight (labelling, or the kiln in MODE 10: no door they ride through looks onto it).
+class AjarStoreWatch : Object
+{
+	Actor a;
+	string name;
+	int n;                      // 1..10: its place in the stores; 0 what a monster dropped
+	bool monster, barrel;
+	int putOn, hurt, died, woke, stirred, offBelt, explodeAt, atHatch, lastMove;
+	int side;                   // (MODE 9) the player in front of it 1, behind it -1
+	double t1, t2, vIn, ceilUnder, prevX;     // (MODE 7, the crates by hand)
+	bool eastAtDrop, asleepAtDrop, inOrder;
+	string wokeBy;
+	Vector3 deathPos, explodePos, restPos, wokePos;
+}
+
+extend class AjarHandler
+{
+	Array<AjarStoreWatch> dvW;
+	int dvStep, dvBegan, dvPulledT, dvT1, dvN;
+	bool dvLit;                 // a checker's lamp lit while no crate had been on the line since the pull
+	bool dvCratesOn;            // (from when the test lets crates on again)
+	AjarCrate dvCrate;
+	Vector2 dvP;
+
+	void MtoPressHalt(bool halt)
+	{
+		let p = AjarBeltPress.Find();
+		if (!p) return;
+		if (halt) p.Halt(); else p.Start();
+		Console.Printf("AJARTEST info the press %s at t=%d", halt ? "halted" : "started again", level.maptime);
+	}
+
+	void DvNext(int t) { dvStep++; dvBegan = t; }
+	int DvIn(int t) { return t - dvBegan; }
+
+	string DvRoom(Vector3 p)
+	{
+		if (p.x >= 0 && p.x <= 640 && p.y >= 0 && p.y <= 512) return "the hall";
+		if (p.x >= 768 && p.x <= 992 && p.y >= 160 && p.y <= 352) return p.x + 0 >= 928 ? "the cell, under the press" : "the cell";
+		if (p.x > 992 && p.x < 1056 && abs(p.y - 256) < 32) return "the hatch";
+		if (p.x >= 768 && p.x <= 1600 && p.y >= 0 && p.y <= 512) return "the press hall";
+		if (p.x >= 768 && p.x <= 1600 && p.y >= -448 && p.y <= -64) return p.x < 1024 ? "the kiln, west of the tunnel" : p.x <= 1216 ? "the kiln's tunnel" : "the kiln, east of the tunnel";
+		if (p.x >= 768 && p.x <= 1600 && p.y >= 576 && p.y <= 960) return p.x < 1088 ? "labelling, west of the gantry" : p.x <= 1152 ? "labelling, under the gantry" : "labelling, east of the gantry";
+		if (p.x >= 1728 && p.x <= 2176 && p.y >= 0 && p.y <= 128) return p.x >= 1856 && p.x <= 2016 ? "the bay's scale" : "the bay";
+		if (p.x >= 1728 && p.x <= 2176) return "the wing";
+		return "elsewhere";
+	}
+	string DvWhere(Actor a)
+	{
+		if (!a) return "gone";
+		return String.Format("(%.1f,%.1f,%.1f) in %s%s", a.pos.x, a.pos.y, a.pos.z, DvRoom(a.pos), Hopper().OnLine(a) ? ", on the line" : ", off the line");
+	}
+
+	AjarStoreWatch DvWatch(Actor a, int n, int t)
+	{
+		let w = new("AjarStoreWatch");
+		w.a = a; w.n = n; w.putOn = t; w.lastMove = t; w.restPos = a.pos;
+		w.name = n .. " " .. a.GetClassName();
+		w.inOrder = n > 0 && n <= AjarHopper.STORES.Size() && a.GetClass() == AjarHopper.STORES[n - 1];
+		w.monster = a.bIsMonster;
+		w.barrel = a is "ExplosiveBarrel";
+		w.eastAtDrop = a.angle == 0;
+		w.asleepAtDrop = !a.bIsMonster || (!a.target && a.InStateSequence(a.CurState, a.SpawnState) && a.bAmbush);
+		dvW.Push(w);
+		return w;
+	}
+
+	bool DvWatched(Actor a)
+	{
+		for (int i = 0; i < dvW.Size(); i++) if (dvW[i].a == a) return true;
+		return false;
+	}
+
+	void DvTick(int t)
+	{
+		AjarHopper h = Hopper();
+		int k = 0;
+		for (int i = 0; i < dvW.Size(); i++) if (dvW[i].n > 0) k++;
+		for (; k < h.delivered.Size(); k++) if (h.delivered[k]) DvWatch(h.delivered[k], k + 1, t);
+		// what a monster dropped (the sergeant's shotgun)
+		let ii = ThinkerIterator.Create("Inventory");
+		Inventory g;
+		while (g = Inventory(ii.Next()))
+			if (g.bDropped && !g.Owner && !DvWatched(g))
+			{
+				let w = DvWatch(g, 0, t);
+				w.name = "dropped " .. g.GetClassName();
+				Console.Printf("AJARTEST info %s at t=%d %s", w.name, t, DvWhere(g));
+			}
+		for (int i = 0; i < dvW.Size(); i++)
+		{
+			let w = dvW[i];
+			Actor a = w.a;
+			if (!a) continue;
+			Vector3 p = a.pos;
+			if (!w.hurt && a.health < a.SpawnHealth() && (w.monster || w.barrel)) w.hurt = t;
+			if (!w.died && a.health <= 0 && (w.monster || w.barrel)) { w.died = t; w.deathPos = p; }
+			if (a.health > 0 && w.monster)
+			{
+				if (!w.woke && a.target) { w.woke = t; w.wokePos = p; w.wokeBy = a.target.GetClassName(); }
+				if (!w.stirred && !a.InStateSequence(a.CurState, a.SpawnState)) w.stirred = t;
+			}
+			if (a.health > 0 && (w.monster || w.barrel))
+			{
+				if (!w.atHatch && p.x + a.radius > 928 && p.x < 992 && abs(p.y - 256) < 32 && (p - w.restPos).Length() < 0.01 && t > w.putOn + 5) w.atHatch = t;     // held under the press
+				if (!w.offBelt && !h.OnLine(a)) w.offBelt = t;
+			}
+			if (w.barrel && !w.explodeAt && a.sprite == a.GetSpriteIndex('BEXP') && a.frame == 3) { w.explodeAt = t; w.explodePos = p; }
+			if ((p - w.restPos).Length() > 0.001) { w.lastMove = t; w.restPos = p; }
+			if ((t - w.putOn) % 70 == 0)
+				Console.Printf("AJARTEST info t=%d %s %s health %d%s", t, w.name, DvWhere(a), a.health, w.monster && a.target ? " (awake)" : "");
+		}
+		// no checker's lamp lights for anything the stores bring
+		if (!dvCratesOn)
+		{
+			let li = ThinkerIterator.Create("AjarCheckLamp");
+			Actor l;
+			while (l = Actor(li.Next())) if (l.frame != 0 && !dvLit) { dvLit = true; Console.Printf("AJARTEST info a checker's lamp lit at t=%d", t); }
+		}
+	}
+
+	// every watched thing has not moved for `tics` (or is gone)
+	bool DvResting(int t, int tics)
+	{
+		if (dvW.Size() < 10) return false;
+		for (int i = 0; i < dvW.Size(); i++) if (dvW[i].a && t - dvW[i].lastMove < tics) return false;
+		return true;
+	}
+
+	void DvReport(string part)
+	{
+		for (int i = 0; i < dvW.Size(); i++)
+		{
+			let w = dvW[i];
+			Console.Printf("AJARTEST info %s: %s put on t=%d (facing east %d, asleep and deaf %d), held under the press %s, first hurt %s, dead %s%s, woke %s, left its spawn state %s, off the line %s%s; rests since t=%d %s",
+				part, w.name, w.putOn, w.eastAtDrop, w.asleepAtDrop, w.atHatch ? String.Format("t=%d", w.atHatch) : "never",
+				w.hurt ? String.Format("t=%d", w.hurt) : "never", w.died ? String.Format("t=%d", w.died) : "no",
+				w.died ? String.Format(" at (%.1f,%.1f) in %s", w.deathPos.x, w.deathPos.y, DvRoom(w.deathPos)) : "",
+				w.woke ? String.Format("t=%d at (%.1f,%.1f), its target a %s", w.woke, w.wokePos.x, w.wokePos.y, w.wokeBy) : "never",
+				w.stirred ? String.Format("t=%d", w.stirred) : "never", w.offBelt ? String.Format("t=%d", w.offBelt) : "never",
+				w.explodeAt ? String.Format(", went off t=%d at (%.1f,%.1f,%.1f) in %s, %.1f past the hatch's west mouth (992)", w.explodeAt, w.explodePos.x, w.explodePos.y, w.explodePos.z, DvRoom(w.explodePos), w.explodePos.x - 992) : "",
+				w.lastMove, DvWhere(w.a));
+		}
+	}
+
+	// the lever, by the player's USE (the line's own special: Thing_Activate on the hopper, once)
+	bool DvPull(Actor mo)
+	{
+		Pose(mo, 24, 352, 0, 180);
+		Line l = FindLine(1700);
+		bool ok = l && l.Activate(mo, 0, SPAC_Use);
+		dvPulledT = level.maptime;
+		Console.Printf("AJARTEST info USE on the STORES lever at t=%d: %d; its texture now %s, its special %d", level.maptime, ok, l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "-", l ? l.special : -1);
+		return ok;
+	}
+
+	// the stores, as dropped: ten, in the order, one every 50 tics, facing east, the monsters asleep and deaf
+	void DvStoresChecks()
+	{
+		AjarHopper h = Hopper();
+		bool order = h.dropped == 10 && h.delivered.Size() == 10, gaps = true, east = true, asleep = true;
+		string at = "";
+		for (int i = 0; i < h.droppedAt.Size(); i++)
+		{
+			at = at .. (i ? ", " : "") .. (h.droppedAt[i] - dvPulledT);
+			if (i && h.droppedAt[i] - h.droppedAt[i - 1] != AjarHopper.EVERY) gaps = false;
+		}
+		int n = 0;
+		for (int i = 0; i < dvW.Size(); i++)
+		{
+			let w = dvW[i];
+			if (!w.n) continue;
+			n++;
+			if (!w.inOrder) order = false;
+			if (!w.eastAtDrop) east = false;
+			if (!w.asleepAtDrop) asleep = false;
+		}
+		Console.Printf("AJARTEST info the stores dropped at %s tics after the pull; all out from under the chute %d after; the first crate after them issued %d after",
+			at, h.storesDoneAt - dvPulledT, h.issuedAt - dvPulledT);
+		Check("storesTenInOrder", order && n == 10);
+		Check("storesOneEvery50", gaps && h.droppedAt.Size() == 10 && h.droppedAt[0] - dvPulledT >= AjarHopper.FIRST && h.droppedAt[0] - dvPulledT <= AjarHopper.FIRST + 1);
+		Check("storesFacingEastAsleepDeaf", east && asleep);
+	}
+
+	// the stations, checkers and scales took no notice of what the stores brought
+	void DvCheckersChecks(string pre)
+	{
+		bool quiet = true;
+		for (int k = 1; k <= 3; k++)
+		{
+			let c = Checker(k);
+			Console.Printf("AJARTEST info %s: %s read %d, refused %d, filled %d %d %d, said \"%s\"", pre, c.Name(), c.reads, c.refusals, c.filled, c.filled2, c.filled3, c.lastSaid);
+			if (c.reads || c.refusals || c.filled || c.filled2 || c.filled3) quiet = false;
+		}
+		Check(pre .. "CheckersTookNoNotice", quiet && !dvLit && !TagOpen(1) && !TagOpen(2) && !TagOpen(3) && !TagOpen(4) && !TagOpen(5));
+	}
+
+	bool DvAll(bool monsters, bool barrel, bool supplies, int what)
+	{
+		// what: 0 alive and never woke, 1 dead, 2 exists
+		for (int i = 0; i < dvW.Size(); i++)
+		{
+			let w = dvW[i];
+			if (!w.n) continue;
+			bool sup = !w.monster && !w.barrel;
+			if (!((monsters && w.monster) || (barrel && w.barrel) || (supplies && sup))) continue;
+			if (what == 0 && !(w.a && w.a.health > 0 && !w.woke)) return false;
+			if (what == 1 && !w.died) return false;
+			if (what == 2 && !w.a) return false;
+		}
+		return true;
+	}
+
+	void MtoDelivers(Actor mo, int t, int mode)
+	{
+		AjarHopper h = Hopper();
+		AjarDoor red = DoorOf(1), green = DoorOf(3), blue = DoorOf(2), la = Leaf(0), lb = Leaf(1);
+		if (t < 2) return;
+		if (dvPulledT) DvTick(t);
+		if (t == 2)
+		{
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			dvBegan = t;
+			if (mode != 9)
+			{
+				if (h.crate) { h.crate.Destroy(); h.crate = null; }     // the stores from a clear line (MODE 9 pulls with a crate on it)
+				if (mode == 7) { BeltHang(mo, red, 101); BeltHang(mo, green, 102); }
+				if (mode == 8) BeltHang(mo, green, 101);
+				if (mode == 10) BeltHang(mo, blue, 101);
+				if (mode == 7 || mode == 8) { BeltHang(mo, la, 103); BeltHang(mo, lb, 105); }
+				Check("leverPulled", DvPull(mo) && h.pulled && !h.crate);
+				if (mode == 10) Pose(mo, 1300, -400, 0, 90); else Pose(mo, 1400, 900, 0, 270);
+				Console.Printf("AJARTEST info 101 %s, 102 %s, 103 %s, 105 %s; the player at %s", FindFrame(101).door ? FindFrame(101).door.Label() : "empty",
+					FindFrame(102).door ? FindFrame(102).door.Label() : "empty", FindFrame(103).door ? FindFrame(103).door.Label() : "empty",
+					FindFrame(105).door ? FindFrame(105).door.Label() : "empty", DvWhere(mo));
+			}
+			else Pose(mo, 24, 352, 0, 180);
+			DvNext(t);
+		}
+		if (mode == 7) DvRed(mo, t);
+		else if (mode == 8) DvGreen(mo, t);
+		else if (mode == 9) DvNothing(mo, t);
+		else DvBlue(mo, t);
+	}
+
+	// MODE 7: RED in 101: through the press
+	void DvRed(Actor mo, int t)
+	{
+		AjarHopper h = Hopper();
+		switch (dvStep)
+		{
+		case 1:     // the stores go; the first crate after them (taken off again, so that the checkers see only the stores)
+			if (h.storesDoneAt && h.crate && h.issuedAt > h.storesDoneAt)
+			{
+				Console.Printf("AJARTEST info the first crate after the stores issued at t=%d, %d tics after they were all out", h.issuedAt, h.issuedAt - h.storesDoneAt);
+				Check("cratesAgainAfterTheStores", h.issuedAt - h.storesDoneAt >= AjarHopper.AGAIN && h.issuedAt - h.storesDoneAt <= AjarHopper.AGAIN + 2);
+				h.paused = true;
+				h.TakeBack("script");
+				DvNext(t);
+			}
+			else if (DvIn(t) > 1500) { Check("cratesAgainAfterTheStores", false); DvNext(t); }
+			break;
+		case 2:     // all rests where it comes to (or is gone)
+			if (DvResting(t, 70) || DvIn(t) > 2500)
+			{
+				DvReport("RED");
+				DvStoresChecks();
+				bool hatch = true, press = true, asleep = true, corpses = true, bay = true;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!w.monster) continue;
+					if (!w.atHatch) hatch = false;
+					if (!w.died || w.deathPos.x + w.a.radius < 928 || w.deathPos.x > 992 || abs(w.deathPos.y - 256) > 32) press = false;
+					if (w.woke) asleep = false;
+					if (!w.a || w.a.pos.x < 1056) corpses = false;
+					if (!w.a || !InBay(w.a)) bay = false;
+				}
+				Check("redMonstersHeldUnderThePress", hatch);
+				Check("redMonstersKilledByThePress", press);
+				Check("redMonstersKilledAsleep", asleep);
+				Check("redCorpsesRideOnPastTheHatch", corpses);
+				Check("redCorpsesToTheBay", bay);
+				bool gun = false, sup = true, barrel = false;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!w.n && w.a && w.a is "Shotgun" && InBay(w.a)) gun = true;
+					if (w.n && !w.monster && !w.barrel && !(w.a && !Inventory(w.a).Owner && InBay(w.a))) sup = false;
+					if (w.barrel)
+					{
+						barrel = w.died && w.deathPos.x + 10 > 928 && w.deathPos.x < 992 && w.explodeAt > 0;
+						Console.Printf("AJARTEST info the barrel: at the hatch t=%d, set off t=%d at (%.1f,%.1f), went off t=%d at (%.1f,%.1f), %.1f past the hatch's west mouth, in %s",
+							w.atHatch, w.died, w.deathPos.x, w.deathPos.y, w.explodeAt, w.explodePos.x, w.explodePos.y, w.explodePos.x - 992, DvRoom(w.explodePos));
+					}
+				}
+				Check("redSergeantsGunRidesToTheBay", gun);
+				Check("redBarrelSetOffByThePress", barrel);
+				Check("redSuppliesArriveCleanInTheBay", sup);
+				DvCheckersChecks("red");
+				dvCratesOn = true;
+				h.paused = false;
+				dvN = h.issued;
+				DvNext(t);
+			}
+			break;
+		case 3:     // crates again: the next one passes the press and the hatch, and is read
+			if (!dvCrate && h.issued > dvN && h.crate) dvCrate = h.crate;
+			if (dvCrate && dvCrate.pos.x > 1100 || DvIn(t) > 700)
+			{
+				bool ok = dvCrate && dvCrate.pos.x > 1100 && dvCrate.StampList() == "1";
+				Console.Printf("AJARTEST info the crate after: %s, stamps %s; the press's checker read %d (%s)", dvCrate ? DvWhere(dvCrate) : "none",
+					dvCrate ? dvCrate.StampList() : "-", Checker(1).reads, Checker(1).lastRead);
+				Check("redCratesPassThePressAgain", ok);
+				DvNext(t);
+			}
+			break;
+		case 4:
+			if (DvIn(t) == 120)
+			{
+				Check("redCrateReadAtThePressChecker", Checker(1).reads >= 1 && Checker(1).filled && Checker(1).lastRead == "1");
+				h.paused = true;
+				if (h.crate) h.TakeBack("script");
+				MtoPressHalt(true);
+				DvNext(t);
+			}
+			break;
+		case 5:     // MAP17's belt under the press: a crate with the press halted (up), then six 15 tics apart with it running
+			if (DvIn(t) == 30) DvPutCrate(t, 0);
+			if (DvIn(t) == 200) MtoPressHalt(false);
+			if (DvIn(t) >= 210 && DvIn(t) <= 285 && (DvIn(t) - 210) % 15 == 0) DvPutCrate(t, (DvIn(t) - 210) / 15 + 1);
+			if (DvIn(t) == 520)
+			{
+				bool slowed = false, harmed = false, stamps = true, low = false;
+				let r0 = dvC[0];
+				for (int i = 0; i < dvC.Size(); i++)
+				{
+					let r = dvC[i];
+					AjarCrate c = AjarCrate(r.a);
+					double took = r.t2 - r.t1;
+					Console.Printf("AJARTEST info the press and crates: crate %d (%s) 850..1100 in %.3f tics, vel.x %.3f over the press's middle, the press's head down to %.2f over it while it was under it; now %s, stamps %s, health %d",
+						i, i ? "the press running" : "the press halted", took, r.vIn, r.ceilUnder, c ? DvWhere(c) : "gone", c ? c.StampList() : "-", c ? c.health : -1);
+					if (r.t1 < 0 || r.t2 < 0 || abs(took - (r0.t2 - r0.t1)) >= 0.05 || abs(r.vIn - r0.vIn) >= 0.05) slowed = true;
+					if (!c || c.health != c.SpawnHealth()) harmed = true;
+					if (!c || !c.stamps.Size() || c.stamps[0] != 1) stamps = false;     // (RED first: it may have gone on through GREEN)
+					if (i && r.ceilUnder < 40.01) low = true;
+				}
+				Check("pressCratesNotSlowedAtMap17sSpeed", !slowed && dvC.Size() == 7);
+				Check("pressCratesNotHarmed", !harmed);
+				Check("pressCratesStamped", stamps);
+				Check("pressACratePassedUnderItAtItsLowest", low);
+				Console.Printf("AJARTEST info MODE 7 done at t=%d", t);
+				DvNext(t);
+			}
+			break;
+		}
+		DvCratesTick(t);
+	}
+
+	// crates put on the cell's belt by hand (not the hopper's): when each passes x 850 and 1100, its speed over the
+	// press's middle, the press's head over it
+	Array<AjarStoreWatch> dvC;
+	void DvPutCrate(int t, int n)
+	{
+		let c = Actor.Spawn("AjarCrate", (800, 256, 0));
+		let w = new("AjarStoreWatch");
+		w.a = c; w.n = n; w.putOn = t; w.t1 = w.t2 = -1; w.ceilUnder = 999; w.prevX = c.pos.x;
+		dvC.Push(w);
+	}
+	void DvCratesTick(int t)
+	{
+		let p = AjarBeltPress.Find();
+		for (int i = 0; i < dvC.Size(); i++)
+		{
+			let w = dvC[i];
+			if (!w.a) continue;
+			double x = w.a.pos.x;
+			if (w.t1 < 0 && w.prevX < 850 && x >= 850) w.t1 = t - 1 + (850 - w.prevX) / (x - w.prevX);
+			if (w.t2 < 0 && w.prevX < 1100 && x >= 1100) w.t2 = t - 1 + (1100 - w.prevX) / (x - w.prevX);
+			if (w.prevX < 960 && x >= 960) w.vIn = w.a.vel.x;
+			if (x + 16 > 928 && x - 16 < 992 && abs(w.a.pos.y - 256) < 32) w.ceilUnder = min(w.ceilUnder, p.CeilZ());
+			w.prevX = x;
+		}
+	}
+
+	// MODE 8: GREEN in 101: the kiln's tunnel
+	void DvGreen(Actor mo, int t)
+	{
+		AjarHopper h = Hopper();
+		switch (dvStep)
+		{
+		case 1:     // the queue stands; the first crate after the stores stands behind it and is taken back
+			if (h.storesDoneAt && h.takenBack > 0 && h.takenAt > h.storesDoneAt && DvResting(t, 35) || DvIn(t) > 3000)
+			{
+				DvReport("GREEN");
+				DvStoresChecks();
+				double front = -1;
+				bool at = true;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!(w.monster || w.barrel)) continue;
+					if (!w.a || !InKiln(w.a) || w.a.pos.x + w.a.radius > 1024.5 || abs(w.a.pos.y + 256) > 32) at = false;
+					else front = max(front, w.a.pos.x + w.a.radius);
+				}
+				Console.Printf("AJARTEST info the queue's front at x %.1f (the tunnel's mouth 1024)", front);
+				Check("greenQueueStandsAtTheTunnel", at && front > 1020);
+				Check("greenQueueAsleep", DvAll(true, true, false, 0));
+				bool sup = true;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (w.n && !w.monster && !w.barrel && !(w.a && InBay(w.a))) sup = false;
+				}
+				Check("greenSuppliesRideUnderToTheBay", sup);
+				Console.Printf("AJARTEST info the crate behind the queue taken back (why %s) at (%.1f,%.1f) t=%d, issued t=%d, stamps '%s'", h.why, h.takenFrom.x, h.takenFrom.y, h.takenAt, h.issuedAt, h.stampsTaken);
+				Check("greenCrateBehindTheQueueTakenBack", h.why == "still" && h.takenFrom.x < 1024 && h.takenFrom.x > 768 && abs(h.takenFrom.y + 256) < 32);
+				DvCheckersChecks("green");
+				dvCratesOn = true;
+				// one shot at the barrel
+				for (int i = 0; i < dvW.Size(); i++) if (dvW[i].barrel && dvW[i].a) dvW[i].a.DamageMobj(null, null, 100, 'None');
+				DvNext(t);
+			}
+			break;
+		case 2:     // what the barrel did; the rest killed
+			if (DvIn(t) == 40)
+			{
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!w.monster) continue;
+					Console.Printf("AJARTEST info the barrel's blast: %s %s", w.name, w.a && w.a.health > 0 ? String.Format("alive, health %d", w.a.health) : "killed");
+					if (w.a && w.a.health > 0) w.a.DamageMobj(null, null, w.a.health + 100, 'None');
+				}
+			}
+			if (DvIn(t) == 41) { Check("greenQueueKilled", DvAll(true, true, false, 1)); dvN = h.takenBack; dvCrate = null; DvNext(t); }
+			break;
+		case 3:     // the corpses ride under; a crate passes the tunnel again
+			if (h.crate && InKiln(h.crate) && h.crate.pos.x > 1230) dvCrate = h.crate;
+			if (dvCrate && DvIn(t) > 200 || DvIn(t) > 1500)
+			{
+				bool corpses = true;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (w.monster && !(w.a && (w.a.pos.x > 1216 || InBay(w.a)))) corpses = false;
+				}
+				DvReport("GREEN after");
+				Check("greenCorpsesRideUnder", corpses);
+				Check("greenCratesPassAgain", dvCrate != null);
+				Console.Printf("AJARTEST info a crate through the tunnel %s; the kiln's scale read %d (%s)", dvCrate ? DvWhere(dvCrate) : "none", Checker(2).reads, Checker(2).lastRead);
+				Console.Printf("AJARTEST info MODE 8 done at t=%d", t);
+				DvNext(t);
+			}
+			break;
+		}
+	}
+
+	// MODE 9: nothing in 101: all stands at the empty frame in the hall. The lever pulled with a crate on the line; the
+	// lever once only; the player seen from in front.
+	void DvNothing(Actor mo, int t)
+	{
+		AjarHopper h = Hopper();
+		Line l = FindLine(1700);
+		// at the end, a view of the press from the press hall through the cell's glass (tools/smoke_MAP17_9.cfg shoots
+		// four times over one stroke from t=2330)
+		if (dvStep >= 6 && t >= 2300 && t < 2500)
+		{
+			Pose(mo, 900, 60, 0, 70);         // in the press hall south of the cell, looking through its south glass
+			mo.pitch = 0;
+			if (t % 7 == 0) Console.Printf("AJARTEST info t=%d the view from the press hall: the press's head %.1f over the belt", t, AjarBeltPress.Find().CeilZ());
+		}
+		switch (dvStep)
+		{
+		case 1:     // the first crate on the hall's belt: pull
+			if (DvIn(t) == 38)
+			{
+				dvCrate = h.crate;
+				Console.Printf("AJARTEST info the crate on the line at the pull: %s", dvCrate ? DvWhere(dvCrate) : "none");
+				bool on = dvCrate && InHall(dvCrate) && dvCrate.pos.x > 100 && h.issued == 1;
+				bool ok = DvPull(mo);
+				Check("leverPulledWithACrateOnTheLine", on && ok && h.pulled && h.crate == dvCrate);
+				Pose(mo, 1400, 900, 0, 270);
+				DvNext(t);
+			}
+			break;
+		case 2:     // that crate goes its way: to the empty frame, and taken back there by the hopper's own rule
+			if (h.takenBack >= 1 || DvIn(t) > 900)
+			{
+				Console.Printf("AJARTEST info the crate on the line at the pull taken back (why %s) at (%.1f,%.1f) t=%d", h.why, h.takenFrom.x, h.takenFrom.y, h.takenAt);
+				Check("theCrateOnTheLineGoesItsWay", h.takenBack == 1 && h.why == "still" && h.takenFrom.x > 590 && abs(h.takenFrom.y - 256) < 32 && h.issued == 1);
+				DvNext(t);
+			}
+			break;
+		case 3:     // the stores stand at the frame; a crate after them stands behind and is taken back
+			if (h.storesDoneAt && h.takenBack >= 2 && h.takenAt > h.storesDoneAt && DvResting(t, 35) || DvIn(t) > 2500)
+			{
+				DvReport("nothing in 101");
+				DvStoresChecks();
+				bool all = true;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (w.n && !(w.a && InHall(w.a) && w.a.pos.x > 300 && abs(w.a.pos.y - 256) < 32)) all = false;
+				}
+				Check("nothingAllStandAtTheEmptyFrame", all);
+				Check("nothingMonstersAsleep", DvAll(true, true, false, 0));
+				Console.Printf("AJARTEST info the crate after them taken back (why %s) at (%.1f,%.1f) t=%d, issued t=%d", h.why, h.takenFrom.x, h.takenFrom.y, h.takenAt, h.issuedAt);
+				Check("nothingCrateAfterThemTakenBack", h.why == "still" && h.takenFrom.x < 620 && h.takenFrom.x > 100 && abs(h.takenFrom.y - 256) < 32);
+				// the lever a second time: nothing
+				dvN = h.dropped;
+				Pose(mo, 24, 352, 0, 180);
+				bool again = l.Activate(mo, 0, SPAC_Use);
+				level.ExecuteSpecial(130 /* Thing_Activate */, mo, null, false, 170);
+				Console.Printf("AJARTEST info USE on the lever again: %d; its special %d, its texture %s", again, l.special, TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)));
+				mtoX = h.pulledAt;
+				Pose(mo, 1400, 900, 0, 270);
+				dvT1 = again;
+				DvNext(t);
+			}
+			break;
+		case 4:
+			if (DvIn(t) == 150)
+			{
+				Check("leverWorksOnce", !dvT1 && l.special == 0 && h.dropped == dvN && h.dropped == 10 && h.delivered.Size() == 10 && h.pulledAt == mtoX
+					&& TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) == "AJICL3N");
+				// the player in the hall, south of the belt, east of the last monster: in front of some, behind others
+				double lastX = 9999;
+				for (int i = 0; i < dvW.Size(); i++) if (dvW[i].monster && dvW[i].a) lastX = min(lastX, dvW[i].a.pos.x);
+				dvP = (min(lastX + 120, 600), 120);
+				Pose(mo, dvP.x, dvP.y, 0, 90);
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!w.monster || !w.a) continue;
+					double d = Actor.DeltaAngle(w.a.angle, VectorAngle(dvP.x - w.a.pos.x, dvP.y - w.a.pos.y)), dist = (dvP - w.a.pos.xy).Length();
+					bool sight = w.a.CheckSight(mo);
+					w.side = abs(d) < 85 && sight && dist > 80 ? 1 : abs(d) > 95 && dist > 80 ? -1 : 0;
+					Console.Printf("AJARTEST info %s: the player at %.0f degrees from its facing, %.0f away, %s: %s", w.name, d, dist,
+						sight ? "in its sight" : "out of its sight", w.side > 0 ? "in front" : w.side < 0 ? "behind" : "neither");
+				}
+				mo.player.cheats &= ~CF_NOTARGET;
+				Console.Printf("AJARTEST info the player put at (%.0f,%.0f), not notarget, at t=%d", dvP.x, dvP.y, t);
+				DvNext(t);
+			}
+			break;
+		case 5:
+			if (DvIn(t) == 40)
+			{
+				int front = 0, frontWoke = 0, behind = 0, behindWoke = 0;
+				for (int i = 0; i < dvW.Size(); i++)
+				{
+					let w = dvW[i];
+					if (!w.monster || !w.a) continue;
+					bool byPlayer = w.woke && w.wokeBy.IndexOf("Player") >= 0;
+					Console.Printf("AJARTEST info %s (%s): woke %s", w.name, w.side > 0 ? "the player in front" : w.side < 0 ? "the player behind" : "neither",
+						w.woke ? String.Format("t=%d (%d tics after the player came), its target a %s", w.woke, w.woke - dvBegan, w.wokeBy) : "no");
+					if (w.side > 0) { front++; if (byPlayer) frontWoke++; }
+					if (w.side < 0) { behind++; if (byPlayer) behindWoke++; }
+				}
+				Check("aMonsterSeeingThePlayerInFrontWakes", front > 0 && frontWoke == front);
+				Check("aMonsterWithThePlayerBehindSleeps", behind > 0 && behindWoke == 0);
+				for (int i = 0; i < dvW.Size(); i++) if (dvW[i].monster && dvW[i].a && dvW[i].a.health > 0) dvW[i].a.DamageMobj(null, null, dvW[i].a.health + 100, 'None');
+				mo.player.cheats |= CF_NOTARGET;
+				Console.Printf("AJARTEST info MODE 9 done at t=%d", t);
+				DvNext(t);
+			}
+			break;
+		}
+	}
+
+	// MODE 10: BLUE in 101: under labelling's gantry, to the empty 104
+	void DvBlue(Actor mo, int t)
+	{
+		AjarHopper h = Hopper();
+		if (dvStep != 1) return;
+		if (h.storesDoneAt && DvResting(t, 70) || DvIn(t) > 2500)
+		{
+			DvReport("BLUE");
+			DvStoresChecks();
+			bool under = true, at = true;
+			for (int i = 0; i < dvW.Size(); i++)
+			{
+				let w = dvW[i];
+				if (!w.n) continue;
+				if (!(w.a && InLabel(w.a) && w.a.pos.x > 1152)) under = false;
+				if (!(w.a && w.a.pos.x > 1300 && w.a.pos.x < 1600 && abs(w.a.pos.y - 768) < 32)) at = false;
+			}
+			Check("blueAllRideUnderTheGantry", under);
+			Check("blueAllStandAtTheEmpty104", at);
+			Check("blueMonstersAsleep", DvAll(true, true, false, 0));
+			DvCheckersChecks("blue");
+			Console.Printf("AJARTEST info MODE 10 done at t=%d", t);
+			DvNext(t);
+		}
 	}
 }

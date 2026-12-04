@@ -783,8 +783,9 @@ def screen(n, h, d):
     return im
 
 
-def glass(n):
-    """The frame round a box's window: 160 by 112, clear inside."""
+def glass(n, cracked=False):
+    """The frame round a box's window: 160 by 112, clear inside. `cracked` (look 3 only: GX, the one box of MAP31 whose
+    glass faces the way in): a crack across one corner and tape over it; the other boxes' frames (GL) have neither."""
     im = Img(160, 112, (0, 0, 0, 0))
     rnd = random.Random(410 + n)
     if n == 1:
@@ -810,6 +811,8 @@ def glass(n):
             x, y = rnd.randrange(160), rnd.randrange(112)
             if im.px[y * 160 + x][3]:
                 im.set(x, y, (170, 150, 120))
+        if not cracked:
+            return im
         x, y = 118, 5                                            # a crack across one corner
         while x < 155 and y < 60:
             im.set(x, y, (224, 232, 232))
@@ -1096,6 +1099,8 @@ def make(out, looks=LOOKS):
         put("textures", name("DG", n), steel_door(walls["G"], bolt))
         put("textures", name("DL", n), steel_door(walls["L"], bolt))
         put("textures", name("GL", n), glass(n))
+        if n == 3:                                                # (the one cracked pane: MAP31's first hall's north box)
+            put("textures", name("GX", n), glass(n, cracked=True))
         gt = plain_flat({1: BRASS, 2: (224, 226, 220), 3: (92, 62, 44)}[n], 415 + n)
         put("textures", name("GT", n), gt)
         put("flats", name("GT", n), gt)

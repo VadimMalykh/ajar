@@ -435,6 +435,13 @@ hung((448, 32), (448, 128), "CHINA", "LINEN", "CARPETS")
 hung((448, 896), (448, 992), "GOODS", "STAFF ONLY")
 recess((-512, 656), (-512, 720), (-1, 0), UP, far_id(RED), 101, far_colour=RED, color=SKY)
 rail(((-512, 144), (-384, 144)), ((-384, 144), (-384, 400)), ((-384, 464), (-384, 1040)))   # a gap over the atrium
+# the store's clock, on the far wall at the end of the way through, seen all the way from the lobby: stopped at a
+# quarter to twelve, as every clock of the town (gfx_store.store_clock, AJ8CK<look>, painted for this piece's place
+# along the wall; PLAN.md, "Every stopped clock at 11:45")
+CLOCK = ((-32, 1040), (32, 1040))
+if LOOK:
+    m.cut(*CLOCK)
+    m.line(*CLOCK, mid=T("CK"), exact=True)
 
 # === the door showroom, the caretaker's office over it ============================
 # The stairs up to the office end at a gatepost no door fits past. Off the

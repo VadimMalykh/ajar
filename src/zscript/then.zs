@@ -1252,6 +1252,7 @@ extend class AjarHandler
 	// THEN, both leaves at once, and whatever stands across the far end's portal line AFTER is set clear of it on
 	// AFTER's side (MachineClear: nothing stuck in the wall, nothing cut in two).
 	const CLOCK_MACHINE = 8;
+	const NO_TENYEAR = 9;                  // AjarFrame args[4]: the ten-year door does not hang in it (ClockedRefuses)
 	const MACHINE_QUIET = 350;
 	const MACHINE_HOLDS = "The machine holds the clocked door.\nIt comes down only THEN.";
 	int machineSaidAt, machineRefused;     // (the tests) the tic its words were last said (0: never), USEs refused there
@@ -1350,6 +1351,13 @@ extend class AjarHandler
 				return true;
 			}
 			AjarFrame t = ClockedTwin(carried, f);
+			// a frame that the ten-year door does not fit (args[4] NO_TENYEAR: MAP24's frame A THEN and BEFORE, 121 and
+			// 141, 2026-12-04; the clocked door hangs there as in any pair of frames)
+			if (carried.SpanFrom() && (f.args[4] == NO_TENYEAR || (t && t.args[4] == NO_TENYEAR)))
+			{
+				Say("The " .. name .. " door does not fit this frame.");
+				return true;
+			}
 			if (!t)
 			{
 				Say("This frame has no other time.\nThe " .. name .. " door will not hang in it.");

@@ -9,6 +9,7 @@ Three looks for the whole exchange, numbered 1 to 3. For look n (name = AJ9 + ta
   K    what stands round the roof, 640 (the top 192 are seen): the switchroom's
        upper storey, its windows lit. KA plain wall of it (128), for the porch
   L    call office, 192          A  porches indoors, 128
+  OC   the call office's clock on its wall, 192 (stopped at 11:45: office_clock)
   H    switchroom, 448: clerestory (128), the gallery's wall (160), the
        ground floor's (160). HP, HQ the lowest 128 of the ground floor's and
        of the gallery's, for its porches. GV what carries the gallery and the
@@ -991,6 +992,20 @@ def coats():
     return half(16, 96, (36, 30, 28), draw)
 
 
+def office_clock(n, wall, shift=32):
+    """The call office's clock over the counter (map_hinges9.CLOCK, the north wall's piece (-288, -304)-(-224, -304):
+    `shift` its start along the aligned wall's 64): a plain office clock, its middle 100 over the floor, stopped at a
+    quarter to twelve, dusty (gfx_clock; PLAN.md, "Every stopped clock at 11:45")."""
+    import gfx_clock
+    im = shifted(wall, shift)
+    cy = 192 - 100
+    below = im.px[(cy + 22) * 64 + 32][:3]
+    rim = {"1": MAHOG, "2": BLACK, "3": ALU}[n]
+    gfx_clock.face(im, 32, cy, 16, rim, (238, 234, 222), (30, 28, 30), gfx_clock.STOPPED, rim_w=2,
+                   shadow=shade(below, 0.6), aged=0.4, seed=990 + int(n))
+    return im
+
+
 def make(out, rd, faces={}):
     """`rd` is the plain room door (leaf in its bottom 96 rows). `faces` is the
     door faces the map needs: {(look, kind "D" or "Z", wall tag, shift, keys):
@@ -1051,6 +1066,7 @@ def make(out, rd, faces={}):
         walls["KA"] = tex(name("KA"), gy.mirror(ka))
 
         walls["L"] = tex(name("L"), mu.wall(c["call"], 192, seed=k))
+        tex(name("OC"), office_clock(n, walls["L"]))
         walls["A"] = tex(name("A"), mu.wall(c["low"], 128, seed=k))
         walls["H"] = tex(name("H"), switchroom(n))
         # under the switchroom's porches its own wall goes on (Vadim, 2026-11-17: the porches' wall,

@@ -158,7 +158,7 @@ def places():
     # the hall and the porter's lodge
     hb = M.HALL_BOX
     pic(P.HALL, (-1584, hb[3]), (-1456, hb[3]), (0, 1), "directory")
-    pic(P.HALL, (-912, hb[3]), (-848, hb[3]), (0, 1), "clock", stopped="10 TO 4")
+    pic(P.HALL, (-912, hb[3]), (-848, hb[3]), (0, 1), "clock", stopped="15 TO 12")   # (every stopped clock: 11:45)
     pic(P.HALL, (hb[2], -7184), (hb[2], -7120), (1, 0), "plate", lines=("PORTER",), arrow=0)
     pic(P.LODGE, (-480, -7248), (-352, -7248), (0, -1), "passboard")
     # W1 the dispensary
@@ -192,7 +192,7 @@ def places():
     # E4 the canteen
     pic(P.E4, (1536, -2344), (1664, -2344), (0, -1), "serving")
     pic(P.E4, (1664, -2344), (1792, -2344), (0, -1), "menu")
-    pic(P.E4, (2240, -2240), (2240, -2176), (1, 0), "clock", stopped="20 PAST 2")
+    pic(P.E4, (2240, -2240), (2240, -2176), (1, 0), "clock", stopped="15 TO 12")
     # the stores
     for k, x in enumerate((316, 444, 700, 828)):
         pic(P.ST, (x, -132), (x + 128, -132), (0, 1), "rack", bay=k + 1)

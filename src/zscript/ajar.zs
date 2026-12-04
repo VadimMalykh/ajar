@@ -18,6 +18,7 @@
 //    4 if any door but the one whose colour is args[1] (MAP11's archive).
 //    5 if no door but that of args[1] hangs in it, and it is a frame like
 //    any other, no way out (MAP32's). 6 if the clocked door only (then.zs).
+//    9 if any door but the ten-year door (then.zs, NO_TENYEAR: MAP24's frame A THEN and BEFORE).
 //    7 (PAIR_ANY) if it takes any door, and it is a pair home with the frame
 //    in args[2] (ajarmap.way_pair, MAP20): both leaves of one Pair hung in
 //    the two, one in each, are the way out (AjarHandler.PairHome). Frames

@@ -9,9 +9,10 @@ The endurance wing three times: NOW (the ruin), THEN (the 1960s, the doors on
 test) and BEFORE (ten years before THEN: the wing's site, two yards under the
 sky). Four doors: the clocked door (NOW and THEN; leans in the lobby NOW),
 the ten-year door (THEN and BEFORE; hangs on test in 122 / 142 at the start),
-GREEN (hangs BEFORE in the first frame 141 at the start, so old GREEN hangs
-THEN in 121 and NOW in 101 from the first tic) and BLUE (leans in the night
-room NOW, behind the brass door). A door left hanging is an old door at every
+GREEN (hangs NOW in 101, room A's doorway, at the start: since 2026-12-04 the
+first door is found NOW and left BEFORE, PLAN.md "MAP24: the first door is
+found NOW and left BEFORE"; until then it hung BEFORE in 141 at the start) and
+BLUE (leans in the night room NOW, behind the brass door). A door left hanging is an old door at every
 later time (`old`). Regions NOW end in N, THEN in T, BEFORE are the yards, the
 cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
 106 (BLUE hung BEFORE in 146, fifty years ago).
@@ -22,10 +23,10 @@ cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
             and the stair up to its top, the landing over the sump; the sump
             itself (a broken stair down to its bottom 128 under the hall),
             GREEN's far side NOW in the bottom's wall
-  testN     the test room NOW (frame 101), open to the lobby only while a
-            colour door hangs BEFORE in 141 (a cause that follows that frame:
-            GREEN or BLUE); the brass door (keys 1 and 2) in its back wall to
-            the night room
+  testN     room A NOW (frame 101), open to the lobby at all times (since
+            2026-12-04); the brass door in its north wall to the night room,
+            there only while a colour door hangs BEFORE in 141 (a cause that
+            follows that frame: GREEN or BLUE), and with no lock. Back freely
   nightW    the night room's west half NOW (ajarmap.way_home with the
             grille): BLUE's far side, BLUE leaning at the start; an outfall
             (a grate before the far side). Back to the test room freely
@@ -44,12 +45,13 @@ cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
             (the clocked door hung THEN in 123, or old GREEN from the sump)
   hallT     the lobby THEN (frame 125), the hall (bay C with the test rig,
             frame 122), the dry pump bay (frame 123), the hoist's stair
-  testT     the test room THEN (frame 121), under ON TEST. DO NOT REMOVE.;
-            open as testN
+  testT     room A THEN (frame 121), open to the lobby at all times
   strongT   the strongroom THEN: frame 124 only; the megasphere (a secret)
   galleryT  the gallery THEN across the landing: the valve
   storeT    GREEN's far side THEN: the store, locked for the night
-  yardA     the site BEFORE: the first frame 141, pier 142
+  yardA     the site BEFORE: pier 142 (and the brass pier 146)
+  plotA     the plot of room A BEFORE, railed off: the first frame 141. Its
+            gate (keys 1 and 2, both ways) is the only way in or out
   yardB     the far yard BEFORE: piers 143 and 144 (the strongroom's ground),
             the hoist and its lever. No way between the yards
   cellarB   GREEN's far side BEFORE: the old building's cellar
@@ -86,10 +88,11 @@ from ajarthen import THEN_ID, CLOCKED, TENYEAR
 
 NOW_FRAMES = {101: "testN", 102: "hallN", 103: "cisternN", 104: "strongN", 105: "hallN"}
 THEN_FRAMES = {121: "testT", 122: "hallT", 123: "hallT", 124: "strongT", 125: "hallT"}
-BEFORE_FRAMES = {141: "yardA", 142: "yardA", 143: "yardB", 144: "yardB"}
+BEFORE_FRAMES = {141: "plotA", 142: "yardA", 143: "yardB", 144: "yardB"}
 HOME_FRAMES = {106: "nightE", 126: "nstoreT", 146: "yardA"}     # the night room's spot: the brass frame, its twins
 HOME, HOME_THEN, HOME_BEFORE = 106, 126, 146
-A_FRAME = 141                                   # the first frame BEFORE: the test room follows it
+A_FRAME = 141                                   # the first frame BEFORE: the history follows it (the cause 11)
+A_NOW = 101                                     # where GREEN hangs at the start (room A's doorway NOW)
 SUMP_FULL = {"valve": "open", "hung": (GREEN, 103)}     # GREEN in 103, or old in 103 (hung in 123 or 143)
 OPENS = ({"hung": (GREEN, A_FRAME)}, {"hung": (BLUE, A_FRAME)})     # a colour door BEFORE in 141: GREEN or BLUE
 OUT = {"hung": (BLUE, HOME)}                    # BLUE in 106: its old self (BLUE hung BEFORE in 146)
@@ -111,9 +114,12 @@ PUZZLE24 = dict(
     befores={**{f: f + THEN_ID for f in THEN_FRAMES if f + THEN_ID in BEFORE_FRAMES}, HOME_THEN: HOME_BEFORE},
     doors={CLOCKED: dict(clock=True, lean="hallN"),
            TENYEAR: dict(clock=True, span=1, frame=122),
-           GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_FRAME),
+           GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_NOW),
            BLUE: dict(home="nightW", home_then="nstoreT", home_before="pitB", lean="nightW")},
-    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE},       # the home spot's frames take BLUE only
+    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE,         # the home spot's frames take BLUE only
+          # frame A (2026-12-04): 121 and 141 refuse the ten-year door (hung in 121 it joined room A THEN to the plot
+          # BEFORE, past the gate); 101 and 121 take the colour doors and the clocked door, 141 the colour doors
+          A_NOW: (GREEN, BLUE, CLOCKED), A_NOW + THEN_ID: (GREEN, BLUE, CLOCKED), A_FRAME: (GREEN, BLUE)},
     causes={"hoist": dict(states=("down", "up"), start="down", at=["yardB"]),
             "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"]),
             # the second version: the goods belt THEN (its lever in the pump bay)
@@ -123,9 +129,10 @@ PUZZLE24 = dict(
     walk=[
         *ALCOVE_WALK,
         *FITTERS_WALK,
-        *[link for o in OPENS for link in (("hallN", "testN", "", None, o), ("testN", "hallN", "", None, o),
-                                           ("hallT", "testT", "", None, o), ("testT", "hallT", "", None, o))],
-        ("testN", "nightW", "12"), ("nightW", "testN"),                            # the brass door
+        ("hallN", "testN"), ("testN", "hallN"), ("hallT", "testT"), ("testT", "hallT"),   # room A: always open
+        *[("testN", "nightW", "", None, o) for o in OPENS], ("nightW", "testN"),   # the brass door: there while a
+                                                                                   # colour door hangs in 141; no lock
+        ("yardA", "plotA", "12"), ("plotA", "yardA", "12"),                        # the plot's gate: keys 1 and 2
         ("nightW", "nightE", "", "squeeze"), ("nightE", "nightW", "", "squeeze"),  # the grille's gap
         ("nightE", "exit", "", None, OUT), ("nightW", "exit", "", None, OUT),      # into either end of the room opened
         ("hallN", "galleryN", "", None, {"hoist": "up"}), ("galleryN", "hallN"),   # across the landing; a drop
@@ -194,11 +201,32 @@ def no_line_b(q):
     q["causes"]["line"]["states"] = ("A",)
 
 
+def no_colour_in_141(q):
+    """No colour door (GREEN, BLUE) ever hangs BEFORE in 141 (2026-12-04)."""
+    every = q.get("only", {}).get(A_FRAME, tuple(sorted(q["doors"])))
+    every = every if isinstance(every, tuple) else (every,)
+    q.setdefault("only", {})[A_FRAME] = tuple(c for c in every if c not in (GREEN, BLUE))
+
+
+def plot_facts(p):
+    """After solve(p): the design's facts of the plot's gate (2026-12-04), as [(line, holds)]: no state the
+    player can bring about has him in the plot without both keys, or a colour door in 141 while he stands outside
+    the plot without both keys."""
+    states = list(solve.solve.plain[0])
+    both = lambda s: "1" in s[3] and "2" in s[3]
+    colours = [i for i, c in enumerate(sorted(p["doors"])) if c in (GREEN, BLUE)]
+    in141 = lambda s: any(s[2][i] == ("frame", A_FRAME) for i in colours)
+    return [("the plot never entered without both keys", not any(s[0] == "plotA" and not both(s) for s in states)),
+            ("a colour door in 141 with the player outside the plot only with both keys",
+             not any(in141(s) and s[0] != "plotA" and not both(s) for s in states))]
+
+
 SECRETS = ("alcoveN", "fitWestN", "fitWestT")
 NEVER = {}          # a variant's title: the region it must never reach (it may well be solvable)
 NEVER["without the belt run THEN: the alcove never reached"] = "alcoveN"
 NEVER["without GREEN at 123 at its time (hung THEN in 123 or BEFORE in 143): the alcove never reached"] = "alcoveN"
 NEVER["without the line at B: the west strip never reached (THEN or NOW)"] = ("fitWestN", "fitWestT")
+NEVER["with no colour door ever in 141: the night room never reached"] = ("nightW", "nightE")
 
 VARIANTS = [
     ("without the hoist (it never goes up)", no_hoist),
@@ -213,6 +241,7 @@ VARIANTS = [
     ("without GREEN at 123 at its time (hung THEN in 123 or BEFORE in 143): the alcove never reached", no_green_at_123),
     ("without the line at B: the west strip never reached (THEN or NOW)", no_line_b),
     ("without the second version's secrets: the way out as before", no_secrets),
+    ("with no colour door ever in 141: the night room never reached", no_colour_in_141),
 ]
 
 
@@ -244,8 +273,10 @@ def report(p, title, quiet=False):
     if actions is not None and not quiet:
         for st in steps:
             print("    " + st)
+    report.stuck, report.gone = stuck, []
     if actions is not None:
-        print("    can be lost for good: " + (", ".join(w for w, _ in solve.lost(p)) or "nothing"))
+        report.gone = solve.lost(p)
+        print("    can be lost for good: " + (", ".join(w for w, _ in report.gone) or "nothing"))
     for s in sorted(stuck, key=repr)[:5]:
         print("    stuck e.g.: " + describe(p, s))
     sys.stdout.flush()
@@ -256,6 +287,10 @@ def to_prove():
     """The design's "To prove" lines: each a variant with no solution, or a fact of every state the player can
     bring about. Returns the lines that do not hold."""
     bad = []
+    for line, holds in plot_facts(PUZZLE24):                # (solve.solve's last puzzle is PUZZLE24: main() solved it)
+        print(f"== {line}: {'holds' if holds else 'DOES NOT HOLD'}", flush=True)
+        if not holds:
+            bad.append(line)
     for title, change in VARIANTS:
         q = variant(change)
         n = report(q, title, quiet=True)
@@ -300,9 +335,16 @@ def clocked_only_now(q):
 
 
 def main(args):
-    report(PUZZLE24, "PUZZLE24 (MAP24 as decided)")
+    actions = report(PUZZLE24, "PUZZLE24 (MAP24 as decided)")
     if "all" in args:
-        bad = to_prove()
+        main_bad = []                           # the puzzle itself: stuck states and lost things fail too (2026-12-04)
+        if actions is None:
+            main_bad.append("no solution")
+        if report.stuck:
+            main_bad.append(f"{len(report.stuck)} stuck")
+        if report.gone:
+            main_bad.append("can be lost: " + ", ".join(w for w, _ in report.gone))
+        bad = main_bad + to_prove()
         print("To prove: " + ("all hold" if not bad else "DO NOT HOLD: " + "; ".join(bad)))
         if bad:
             print("An option (not built): the bars, and 103 the clocked door's alone NOW")

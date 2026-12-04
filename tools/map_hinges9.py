@@ -332,6 +332,13 @@ if LOOK:
         m.line((x, -480), (x + 64, -480), lower=T("B"))                      # their doors
 door((-32, -576), (32, -576), (0, 1), 0, "YP", "L")
 recess((384, -464), (384, -400), (1, 0), 0, 101, 201)                        # the call office's frame
+# the office clock, on the wall behind the counter, over its middle: stopped at a quarter to twelve, as every clock
+# of the town (gfx_exchange.office_clock, AJ9OC<look>, painted for this piece's place along the wall; PLAN.md,
+# "Every stopped clock at 11:45")
+CLOCK = ((-288, -304), (-224, -304))
+if LOOK:
+    m.cut(*CLOCK)
+    m.line(*CLOCK, mid=T("OC"), exact=True)
 m.sector(rect(-96, -304, 96, -288), ceil=160, light=185, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 over((-96, -304), (96, -304), "L")
 over((-96, -288), (96, -288), "H")
