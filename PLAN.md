@@ -36179,7 +36179,8 @@ only: **not played by hand.**
 - *The throat*: not built. No monster left the belt while it was asleep, and one held at the hatch cannot move
   sideways (the head is on it); see B and D.
 
-**What the run showed** (two runs, run 1 and run 2 below; figures that differed are given as both).
+**What the run showed** (four runs: run 1 on an earlier state of the script, runs 2 and 3 on the quick build,
+run 4 on the full build; figures that differed from run to run are given as ranges or by run).
 
 A. **The press alone and crates: no effect on a crate.** Started, it strokes every 84 tics, the same each time:
    down 88 in 21 tics, held 6, up 22, 35 up; lowest 40.000 over the belt (`pressStrokesRegular`,
@@ -36212,9 +36213,10 @@ C. **A barrel: a stroke sets it off; it goes off beyond the hatch.** Through RED
    way. Dying, its box is a quarter of 42 high and the belt carries it on under the hatch: it went off (A_Explode)
    12 to 14 tics later, on P's east side, at x 1136 to 1154 (four barrels across the runs: 1136.4, 1142.2,
    1148.1, 1154.3), 32 to 50 beyond the hatch wall. The blast to the player standing beside the belt (y 128, on
-   the east side), god mode off, from where it went off: run 2: 64.3 away lost 80, 143.8 lost 15, 197.8 lost 0;
-   run 1: 64.0 lost 80, 128.0 lost 33, 197.5 lost 0 (the barrel's own measure: 128 less the bigger of the two
-   distances less the player's 16). A crate beside it (69 from it, on the floor): health 1000, not moved
+   the east side), god mode off, from where it went off (the player was put by run 1's point, so the distance
+   came out a little different each run): 64.0 to 65.1 away lost 80 every time; 123.0 lost 38, 128.0 lost 33,
+   133.2 lost 27, 143.8 lost 15; 186.2 to 197.8 lost 0 (the barrel's own measure: 128 less the bigger of the
+   two distances less the player's 16). A crate beside it (69 from it, on the floor): health 1000, not moved
    (`crateUnharmedByBlast`). A second barrel on the floor beside the belt, 100 to 112 from it: set off by the
    blast the same tic, went off 12 to 13 tics later. **A barrel round the line**, from P east of the hatch, the
    press out of its way: through GREEN (turned), round K's corner, through the TEAL Pair, onto S's scale
@@ -36232,8 +36234,8 @@ D. **An ambush by belt.**
      the press. Awake, what each does is Doom's chase and differs from run to run.
    - *Out of sight* (the player in S, notarget): all three rode asleep to the hatch. The first was held there,
      the second right behind it (x 1044, its box 24 under the press): **one stroke killed both**, 20 tics from the
-     first hurt; the third came up and the next stroke killed it. All three dead 294 (run 1) and 320 (run 2) tics
-     after the first was put on, none woke, the corpses rode on to 103; a crate put on after them passed
+     first hurt; the third came up and the next stroke killed it. All three dead 294 to 320 tics (four runs) after
+     the first was put on, none woke, the corpses rode on to 103; a crate put on after them passed
      (`ambushAllPressed`, `ambushRodeAsleep`, `lineClearAfterAmbush`).
 E. **A sleeping imp all the way round**, the press idle, from P east of the hatch: GREEN in 102, a TEAL leaf in
    103, its twin in 104.
@@ -36246,7 +36248,7 @@ E. **A sleeping imp all the way round**, the press idle, from P east of the hatc
 F. **The player under the press** (god mode off, health 1000 so as to last, given back after): riding in from H
    through RED, held at the hatch (x 1088) under the press; the stroke stops on the head (56) and takes 10 every
    4 tics: 100 health in 36 tics (**a player with 100 is dead in the first stroke**), then the press gave up at
-   its 105 tics and went up, 260 to 270 taken (88.3 and 90.9 a second). Walking west (the walk key, as eight.zs
+   its 105 tics and went up, 260 to 270 taken in 101 to 104 tics from the first hurt (88.3 to 90.9 a second). Walking west (the walk key, as eight.zs
    drives it) from the stroke's going up to the next stroke: 14.5 units against the belt in 53 tics, still under
    the press; the next stroke took 260 more. Running west: off the press (x 994) in 19 tics.
 G. **Nothing else disturbed.** A crate through RED, under the running press (the head down to 92 over it) and the
@@ -36279,7 +36281,21 @@ G. **Nothing else disturbed.** A crate through RED, under the running press (the
   does not get them off against a belt of 8, running does (19 tics). The press cell as a place the player can
   ride into is a death trap unless the belt there is slower or the player can get off it sideways.
 
-**Runs** (2026-12-04): see the runs listed at the end of this section's commit (filled in below).
+**Runs** (2026-12-04; logs were kept off the /data disk, not in the tree).
+- Before any change, a quick build of the untouched tree: `MAP=BELT MODE=1..6` and `MAP=MAP17 MODE=1` and `3`,
+  all checks 1 (`levelExited=1` in MAP17 MODE=1). With the press, the same eight runs give the same sorted
+  `AJARTEST name=value` lines (BELT 14, 9, 7, 22, 26, 5 lines; MAP17 73 and 57, counting the `stamps=` and
+  `checker=` lines); BELT 1 to 5 the same even in their info lines, BELT 6 differing only where its awake imp
+  wanders (Doom's chase).
+- `MAP=BELT MODE=7`: 42 checks, all 1, the same lines on runs 2 and 3 (quick build) and run 4 (full build). Run
+  1 (earlier script) had its blast check too strict (0 at 192: the barrel went off 6 from where it was looked
+  for); the check now asks only that the barrel was set off under the press.
+- The package against the untouched tree's, both quick and full: 4897 files each; only `maps/BELT.wad`,
+  `zscript/belt.zs` and `mapinfo.txt` (the line for 20100) differ; the other 59 map wads byte for byte the same.
+- mapcheck, thingcheck, itemcheck on map_belt: 0 problems each, as before (59 sectors, 16 things; before 56,
+  15).
+- The full `./build.sh` (with the solver) succeeded; on it `MAP=BELT MODE=7` 42 of 42 and `MAP=MAP17 MODE=1`
+  the same lines as before the change, `levelExited=1`.
 
 **Not tested / not played by hand.** A press over a belt of 4 (MAP17's speed); a press with the curbs under it,
 or a throat; other monsters (only imp, demon, sergeant; nothing taller than 56 or wider than 30); the press
