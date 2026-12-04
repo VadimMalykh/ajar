@@ -1240,7 +1240,7 @@ extend class AjarHandler
 			let r = bpR[i];
 			BPInfo(String.Format("D: in sight: %s put on t=%d, into P %s, woke %s, left its spawn state %s, off the line %s, hurt %s, dead %s; at t=%d: %s, %s, health %d",
 				r.name, r.putOn, r.intoP ? String.Format("t=%d (%d after the first was put on)", r.intoP, r.intoP - bpR[0].putOn) : "never",
-				r.woke ? String.Format("t=%d at (%.1f,%.1f) in %s", r.woke, r.wokePos.x, r.wokePos.y, BPRoom(r.wokePos)) : "never",
+				r.woke ? String.Format("t=%d at (%.1f,%.1f) in %s, its target a %s", r.woke, r.wokePos.x, r.wokePos.y, BPRoom(r.wokePos), r.wokeBy) : "never",
 				r.stirred ? String.Format("t=%d", r.stirred) : "never", r.offBelt ? String.Format("t=%d", r.offBelt) : "never",
 				r.hurt ? String.Format("t=%d", r.hurt) : "never", r.died ? String.Format("t=%d at (%.1f,%.1f)", r.died, r.deathPos.x, r.deathPos.y) : "no",
 				t, BPAt(r.a), BPState(r.a), r.a ? r.a.health : 0));
