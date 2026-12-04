@@ -1377,10 +1377,14 @@ class LeftHangingTest : EventHandler
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("hatchLetsEmptyHandsThrough", InNight(mo) && !h.carried, Where(mo)); }
 		if (At()) { Pose(mo, 464, 1100, 270); WalkTo(464, 956); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("hatchBackEmptyHanded", InVest(mo), Where(mo)); }
-		// (the vestibule an L, 2026-12-05) from BLUE's corner, the brass door shut, to the hatch on foot: the column is
-		// 32 deep with the leaf shut, the walk slides along the walls into it
+		// (the vestibule an L, 2026-12-05) BLUE's corner with the brass door shut: the column before the door is 32 deep
+		// then (between the leaf and the hatch), and a walk from the corner stops at its edge; the door is opened by
+		// USE from where he stands (its face within reach), and then the column is 48 deep and he walks to the hatch
 		if (At()) { Pose(mo, 536, 940, 120); WalkTo(464, 1100); }
-		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("fromBluesCornerToTheHatchDoorShut", InNight(mo) && CZ(464, 936) == 0, Where(mo) .. String.Format("; the leaf's ceiling %.0f", CZ(464, 936))); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("fromBluesCornerDoorShutStopsAtTheColumn", !InNight(mo) && InVest(mo) && CZ(464, 936) == 0, Where(mo) .. String.Format("; the leaf's ceiling %.0f", CZ(464, 936))); }
+		if (At()) Use(mo, 520, 960, 210);
+		if (Seg(40) && tt == 39) { Check("theDoorOpenedFromBluesCorner", CZ(464, 936) > 64, String.Format("the leaf's ceiling %.0f", CZ(464, 936))); WalkTo(464, 1100); }
+		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("thenFromBluesCornerToTheHatch", InNight(mo), Where(mo)); }
 		// the night room clean: from BLUE's far side to the brass frame on foot, nothing across it (a walk ends about 16
 		// short of its mark)
 		if (At()) { Pose(mo, 420, 1060, 0); WalkTo(640, 1060); }
