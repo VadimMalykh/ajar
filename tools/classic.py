@@ -1351,7 +1351,10 @@ def numbers(wadf, xl, names):
             if l["special"] in (26, 27, 28, 32, 33, 34, 99, 133, 134, 135, 136, 137):
                 locks[l["special"]] = locks.get(l["special"], 0) + 1
         print(f"  keys: {', '.join(keys) or 'none'}; key-locked lines by Doom type: {locks or 'none'}")
-        what, x, y, r = PLACES[name]
+        what, x, y, r = PLACES.get(name, ("the start", None, None, 768))
+        if x is None:                        # a map with no place of its own: around its player 1 start
+            st = [t for t in d["things"] if t["type"] == 1]
+            x, y = (st[0]["x"], st[0]["y"]) if st else ((x1 + x2) // 2, (y1 + y2) // 2)
         for width in (64, 128):
             fw = frame_walls(p, x, y, r, width)
             print(f"  walls near {what} ({x}, {y}; within {r}) that take a frame {width} wide (void behind, room 96 high): {len(fw)}")
