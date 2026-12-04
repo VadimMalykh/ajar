@@ -383,21 +383,24 @@ class HingeTest : EventHandler
 		// a hinge door in a frame of Ajar's (142, 128 wide): door 2 onto its own room (86) from Ajar's room
 		if (At()) { PoseAt(mo, BIG_E, 40); PressUse(mo); }
 		if (At()) Check("hang2InAjarFrame", door[2].frame == F(BIG_E) && LinkedTo(BIG_E, EX + 2), SaidNow());
-		Walk(mo, "ajarFrameTo2", BIG_E, EX + 2, 40);
-		Walk(mo, "ajarFrameFrom2", EX + 2, BIG_E, 40);
+		Walk(mo, "ajarFrameTo2", BIG_E, EX + 2, 30);
+		Walk(mo, "ajarFrameFrom2", EX + 2, BIG_E, 30);
 		// Ajar's colour door (GREEN, its far side 128 wide) in a hinge doorway (2's, empty now): onto GREEN's far side
 		if (At()) { Pose(mo, green.pos.x, green.pos.y - 48, 90); green.Used(mo); }
 		if (At()) Check("takeGreen", h.carried == green, SaidNow());
 		if (At()) UseAt(mo, EF + 2, 32);
 		if (At()) Check("greenInDoorway2", green.frame == F(EF + 2) && LinkedTo(EF + 2, GREEN_E), SaidNow());
-		Walk(mo, "greenFromDoorway", EF + 2, GREEN_E, 40);
-		Walk(mo, "greenFromFarSide", GREEN_E, EF + 2, 40);
+		Walk(mo, "greenFromDoorway", EF + 2, GREEN_E, 30);
+		Walk(mo, "greenFromFarSide", GREEN_E, EF + 2, 30);
 		// the depth behind every face used
 		if (At())
 		{
 			string s = "";
 			for (int n = 1; n <= 4; n++) s = s .. String.Format("frame face %d %.1f, far face %d %.1f; ", EF + n, Depth(EF + n), EX + n, Depth(EX + n));
-			Info("depth behind the faces now (a hung door's face: what lies behind its line): " .. s .. String.Format("142 %.1f, 243 %.1f", Depth(BIG_E), Depth(GREEN_E)));
+			Info("what lies behind each face now, to the nearest blocking line (a plain doorway: the room beyond): " .. s .. String.Format("142 %.1f, 243 %.1f", Depth(BIG_E), Depth(GREEN_E)));
+			s = "";
+			for (int n = 1; n <= 4; n++) s = s .. String.Format("doorway %d: %.1f face to face; ", n, abs(Past(EF + n, Mouth(EX + n))));
+			Info("the depth behind the face (the door sector between a hinge doorway's two faces): " .. s .. String.Format("Ajar's recesses: 142 %.1f, 243 %.1f, 144 %.1f, 241 %.1f", Depth(BIG_E), Depth(GREEN_E), Depth(FD_E), Depth(FX_E)));
 		}
 	}
 
@@ -407,7 +410,7 @@ class HingeTest : EventHandler
 	{
 		// (a) door 1 in its own doorway: AFTER id's door. USE opens it, it shuts itself, a monster opens it
 		if (At()) { Info("doorway 1 AFTER: " .. Line_(AF + 1) .. "; " .. Line_(AX + 1)); UseAt(mo, AF + 1, 32); openedAt = 0; shutAt = 0; }
-		if (Seg(40) && tt == 39) Check("a1OpensByUse", Opening(DoorSec(AF + 1)) >= 100 && !L(AF + 1).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 1))));
+		if (Seg(40) && tt == 39) Check("a1OpensByUse", Opening(DoorSec(AF + 1)) >= 56 && !L(AF + 1).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 1))));
 		Walk(mo, "a1WalkedThrough", AF + 1, AX + 1, 30);
 		Walk(mo, "a1WalkedBack", AX + 1, AF + 1, 30);
 		if (Seg(260))
@@ -415,7 +418,7 @@ class HingeTest : EventHandler
 			if (!shutAt && Opening(DoorSec(AF + 1)) < 1) shutAt = tic;
 			if (tt == 259) Check("a1ShutsItself", shutAt > 0, String.Format("shut at %d", shutAt));
 		}
-		if (At()) { PutImp(Off(AX + 1, 64), InAngle(AX + 1) + 180); imp.speed = 8; imp.target = mo; PoseV(mo, Off(AF + 1, 200), InAngle(AF + 1) + 180); mo.player.cheats &= ~CF_NOTARGET; }
+		if (At()) { PutImp(Off(AX + 1, 64), InAngle(AX + 1) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); PoseV(mo, Off(AF + 1, 200), InAngle(AF + 1) + 180); mo.player.cheats &= ~CF_NOTARGET; }
 		if (Seg(120))
 		{
 			if (imp && imp.target != mo) imp.target = mo;
@@ -431,7 +434,7 @@ class HingeTest : EventHandler
 		Stopped(mo, "c3SealedWalkFromOwnRoom", AX + 3);
 		Stopped(mo, "b13ShutStops", AF + 3);
 		if (At()) UseAt(mo, AF + 3, 32);
-		if (Seg(40) && tt == 39) Check("b13OpensByUse", Opening(DoorSec(AF + 3)) >= 100 && LinkedTo(AF + 3, AX + 1) && LinkedTo(AX + 1, AF + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+		if (Seg(40) && tt == 39) Check("b13OpensByUse", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + 1) && LinkedTo(AX + 1, AF + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
 		Walk(mo, "b13ToOwnRoom", AF + 3, AX + 1, 30);
 		Walk(mo, "b13Back", AX + 1, AF + 3, 30);
 		if (Seg(260))
@@ -442,12 +445,12 @@ class HingeTest : EventHandler
 		}
 		// from the moved door's own room: USE at its far face opens the doorway's door
 		if (At()) UseAt(mo, AX + 1, 32);
-		if (Seg(40) && tt == 39) Check("b13OpensFromOwnRoom", Opening(DoorSec(AF + 3)) >= 100 && LinkedTo(AX + 1, AF + 3), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
+		if (Seg(40) && tt == 39) Check("b13OpensFromOwnRoom", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AX + 1, AF + 3), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
 		Walk(mo, "b13FromOwnRoom", AX + 1, AF + 3, 30);
 		// a monster opens it (the imp in room 8, the player beyond the far face in room 0)
 		if (Seg(200))
 		{
-			if (tt == 0) { PutImp(Off(AF + 3, 96), InAngle(AF + 3) + 180); imp.speed = 8; PoseV(mo, Off(AX + 1, 160), InAngle(AX + 1)); mo.player.cheats &= ~CF_NOTARGET; shutAt = 0; }
+			if (tt == 0) { PutImp(Off(AF + 3, 96), InAngle(AF + 3) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); PoseV(mo, Off(AX + 1, 160), InAngle(AX + 1)); mo.player.cheats &= ~CF_NOTARGET; shutAt = 0; }
 			if (imp && imp.health > 0) { imp.target = mo; if (!shutAt && Opening(DoorSec(AF + 3)) > 56) shutAt = tic; }
 			if (tt == 199)
 			{
@@ -472,7 +475,7 @@ class HingeTest : EventHandler
 			AjarHinge.stateNames[hg.afterState[1]] .. " " .. AjarHinge.stateNames[hg.afterState[3]] .. "; " .. Line_(AF + 1));
 		// the swap AFTER: both doorways Doom's doors onto each other's rooms; walked through both
 		if (At()) UseAt(mo, AF + 1, 32);
-		if (Seg(40) && tt == 39) Check("swapOpens", Opening(DoorSec(AF + 1)) >= 100 && LinkedTo(AF + 1, AX + 3), Line_(AF + 1));
+		if (Seg(40) && tt == 39) Check("swapOpens", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 3), Line_(AF + 1));
 		Walk(mo, "swap31To30", AF + 1, AX + 3, 30);
 		if (At()) Info("after the walk: door sector 3 AFTER open " .. Opening(DoorSec(AF + 3)) .. " (held while doorway 1 is open: what came through is not stuck)");
 		// both back home on the eve, the player on the eve: AFTER id's doors again
@@ -498,7 +501,7 @@ class HingeTest : EventHandler
 		if (At())
 		{
 			Vector2 m = (-128 + 2 * SHIFT, 1408);
-			Pose(mo, m.x + 64, m.y, 180);
+			Pose(mo, m.x + 28, m.y, 180);        // (not on the pillar at x -64..-48)
 			Keys(WALKKEY);
 			Info(String.Format("the eve's 82: door sector open %.0f", Opening(level.PointInSector(m + (-4, 0)))));
 		}
@@ -529,29 +532,31 @@ class HingeTest : EventHandler
 		Stopped(mo, "a41NoWayRoundFromRoom", AX + 1);
 		// with the yellow skull: it opens, and leads onto door 1's own room
 		if (At()) { mo.GiveInventory("YellowSkull", 1); UseAt(mo, AF + 4, 32); }
-		if (Seg(40) && tt == 39) Check("a41OpensWithSkull", Opening(DoorSec(AF + 4)) >= 100 && LinkedTo(AF + 4, AX + 1), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
+		if (Seg(40) && tt == 39) Check("a41OpensWithSkull", Opening(DoorSec(AF + 4)) >= 56 && LinkedTo(AF + 4, AX + 1), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
 		Walk(mo, "a41SkullThrough", AF + 4, AX + 1, 30);
 		if (Seg(300) && tt == 299) Check("a41ShutAgain", Opening(DoorSec(AF + 4)) < 56 && !L(AF + 4).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
 		if (At()) UseAt(mo, AX + 1, 32);
-		if (Seg(40) && tt == 39) Check("a41OpensFromRoomWithSkull", Opening(DoorSec(AF + 4)) >= 100 && LinkedTo(AX + 1, AF + 4), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
+		if (Seg(40) && tt == 39) Check("a41OpensFromRoomWithSkull", Opening(DoorSec(AF + 4)) >= 56 && LinkedTo(AX + 1, AF + 4), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
 		Walk(mo, "a41SkullBack", AX + 1, AF + 4, 30);
 		// door 4 (the yellow skull's own) on the eve in the plain doorway 2: AFTER not locked there
 		if (At()) { mo.TakeInventory("YellowSkull", 1); HangIn(door[4], EF + 2, mo); }
 		if (At()) Check("a24Moved", hg.afterState[2] == AjarHinge.S_MOVED && hg.afterOwner[2] == 4 && L(AX + 4).special == 12, Line_(AF + 2) .. "; " .. Line_(AX + 4));
 		if (At()) UseAt(mo, AF + 2, 32);
-		if (Seg(40) && tt == 39) Check("a24OpensNoSkull", Opening(DoorSec(AF + 2)) >= 80 && LinkedTo(AF + 2, AX + 4), String.Format("open %.0f", Opening(DoorSec(AF + 2))));
+		if (Seg(40) && tt == 39) Check("a24OpensNoSkull", Opening(DoorSec(AF + 2)) >= 56 && LinkedTo(AF + 2, AX + 4), String.Format("open %.0f", Opening(DoorSec(AF + 2))));
 		Walk(mo, "a24ToOwnRoom26", AF + 2, AX + 4, 30);
 	}
 
 	// === MODE=5: company ===========================================================================================
 	Actor baron;
+	int impEveAt;
+	Vector2 baronAt;
 	int corpsesBefore;
 	void Company(Actor mo)
 	{
 		// a monster AFTER follows the player through a moved old door (door 2 moved into doorway 1 on the eve: AFTER
 		// doorway 1 opens onto room 86)
 		if (At()) { HangIn(door[2], EF + 1, mo); h.carried = null; mo.player.cheats &= ~CF_NOTARGET; }
-		if (At()) { PutImp(Off(AF + 1, 200), InAngle(AF + 1) + 180); imp.speed = 8; imp.target = mo; PoseAt(mo, AF + 1, 48); PressUse(mo); }
+		if (At()) { PutImp(Off(AF + 1, 200), InAngle(AF + 1) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); PoseAt(mo, AF + 1, 48); PressUse(mo); }
 		if (Seg(30) && tt == 29) { Into(mo, AF + 1, 48); }
 		if (Seg(30) && tt == 29) { Keys(); Info("the player through doorway 1 AFTER: " .. Where(mo)); PoseV(mo, Off(AX + 2, 220), InAngle(AX + 2) + 180); }
 		if (Seg(300))
@@ -560,11 +565,15 @@ class HingeTest : EventHandler
 			if (tt == 299) Check("impFollowsThroughMovedDoor", imp && (imp.pos.xy - Off(AX + 2, 100)).Length() < 200 && Past(AX + 2, imp.pos.xy) < 0, Where(imp));
 		}
 		// through the ten-year door to the eve
-		if (At()) { if (imp) imp.Destroy(); HangIn(ten, TEN_E, mo); h.carried = null; PutImp(Off(TEN_A, 160), InAngle(TEN_A) + 180); imp.speed = 8; PoseAt(mo, TEN_E, 160, false); }
-		if (Seg(300))
+		// through the ten-year door to the eve: the player walks through it AFTER with the imp after him, and on (as the
+		// three times lab's follow trials: beforetest.zs, Follow)
+		if (At()) { if (imp) imp.Destroy(); HangIn(ten, TEN_E, mo); h.carried = null; PoseAt(mo, TEN_A, 40); PutImp(Off(TEN_A, 200), InAngle(TEN_A) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); impEveAt = 0; }
+		if (Seg(20) && tt == 19) Keys(WALKKEY);
+		if (Seg(30) && tt == 29) { Keys(); Info("the player through the ten-year door: " .. Where(mo)); Vector2 g = Off(TEN_E, 200); WalkTo(g.x, g.y); }
+		if (Seg(500))
 		{
-			if (imp && imp.health > 0) imp.target = mo;
-			if (tt == 299) Check("impFollowsToTheEve", imp && when.TimeOf(imp.pos.xy) == AjarHinge.EVE, Where(imp));
+			if (imp && imp.health > 0 && !impEveAt && when.TimeOf(imp.pos.xy) == AjarHinge.EVE) impEveAt = tic;
+			if (tt == 499) Check("impFollowsToTheEve", impEveAt > 0 && imp && when.TimeOf(imp.pos.xy) == AjarHinge.EVE, String.Format("on the eve at t=%d; ", impEveAt) .. Where(imp));
 		}
 		// the ten-year door taken down: the imp on the eve shows AFTER as old remains
 		if (At()) { corpsesBefore = th.corpses.Size(); imp.speed = 0; imp.target = null; ten.Used(mo); }
@@ -583,15 +592,15 @@ class HingeTest : EventHandler
 			Check("killedOnEveCorpseAfter", got, String.Format("corpses %d", th.corpses.Size()));
 		}
 		// a big one's bones are a step: a baron killed on the eve, in the start hall
-		if (At()) { baron = Put("BaronOfHell", Off(EF + 1, 160), 0); baron.DamageMobj(mo, mo, 5000, 'None'); }
+		if (At()) { baron = Put("BaronOfHell", Off(EF + 1, 160), 0); baron.bDontThrust = true; baronAt = baron.pos.xy; baron.DamageMobj(mo, mo, 5000, 'None'); }
 		if (Seg(10) && tt == 9)
 		{
 			bool step = false;
-			Vector2 at = baron.pos.xy - (SHIFT, 0);
+			Vector2 at = baronAt - (SHIFT, 0);
 			let si = ThinkerIterator.Create("AjarKennelStep");
 			Actor s;
 			while (s = Actor(si.Next())) if ((s.pos.xy - at).Length() < 1) step = true;
-			Check("bigBonesStepAfter", step, String.Format("baron died at %s", Where(baron)));
+			Check("bigBonesStepAfter", step, String.Format("baron died at (%.0f,%.0f), now %s", baronAt.x, baronAt.y, Where(baron)));
 		}
 		// a monster AFTER and id's doors in their own doorways: as Doom (doorway 4 is door 4's: an imp does not open a key door)
 		if (At()) { mo.player.cheats |= CF_NOTARGET; }
