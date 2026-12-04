@@ -438,6 +438,13 @@ class AjarSleepingDogs : EventHandler
 //     the wrong way, with RED in hand and without; the round walked with RED in hand (in west, the prizes, the
 //     secret, out east)
 //   7 views of the third version (tools/smoke_MAP23_7.cfg shoots every 70 tics; two a view, as 4)
+//   8 the row's fights, as the kennel lab's MODE 8 part D (tools/smoke_MAP23_8.cfg quits when through): a mancubus
+//     in pen 2, a hell knight in pen 3 (asleep, deaf, facing east), three demons in pen 1 (its gate shut), the player
+//     held at the west hatch's mouth (health 100000, no god mode); at t 0 the noise of a shot, the demons set on him.
+//     Settings: ajar_m8fights (10), ajar_m8tics (4200), ajar_m8hang (1: the clocked door hung in 101, the times
+//     joined, as when the player came THEN by it and left it hanging; 0: left where it is, the times apart, as MODE 6), ajar_m8own (1:
+//     the map's own tenants and kennel demons, put back each fight; 0: new ones spawned). Logged, nothing checked:
+//     a line m8fight and m8shots a fight, m8 samples every 35 tics (ajar_m8trace 1).
 class SleepingDogsTest : EventHandler
 {
 	const OFF = -8192;
@@ -698,11 +705,12 @@ class SleepingDogsTest : EventHandler
 			if (mode == 4 || mode == 5 || mode == 7) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
-		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7) ClearOrdinary();
+		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
 		cur = 0;
 		if (mode == 1) Walk(mo);
 		else if (mode == 6) Row(mo);
 		else if (mode == 7) Views3(mo);
+		else if (mode == 8) Fights(mo);
 		else if (mode == 2) Rules(mo);
 		else if (mode == 3) Measure(mo);
 		else if (mode == 4) Views(mo);
@@ -1842,6 +1850,7 @@ class SleepingDogsTest : EventHandler
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
+		if (m8on) { M8Damaged(e); return; }
 		if (!fighting || !e.thing) return;
 		let src = e.damageSource;
 		if (e.thing == t2 && src == t3) tDmg[0] += e.damage;
@@ -1853,12 +1862,209 @@ class SleepingDogsTest : EventHandler
 	}
 	override void WorldThingDied(WorldEvent e)
 	{
+		if (m8on) { M8Died(e); return; }
 		if (!fighting || !e.thing || !e.thing.bIsMonster) return;
 		let a = e.thing;
 		if (a.tid == KEN_DOGS) dogsDead++;
 		Info(String.Format("m6 t+%d %s died at %s (killed by %s)%s", fightTic, WhoM6(a), Where(a), WhoM6(e.inflictor),
 			a.tid == KEN_DOGS ? String.Format(", in pen %d; %d demons dead", PenOf(a), dogsDead) : ""));
 		if ((a == t2 || a == t3) && !tDead) { tDead = a; tLeft = a == t2 ? t3 : t2; firstDeathAt = fightTic; tKiller = e.inflictor && e.inflictor.bMissile ? e.inflictor.target : e.inflictor; }
+	}
+
+	// === MODE=8: the row's fights (the kennel lab's part D, in the map) =========================================
+	bool m8on, m8hang, m8own, m8trace;
+	int m8fights, m8tics, m8n, m8t, m8deadWho, m8deadAt, m8end;
+	Actor kx, ky;                   // X the mancubus (pen 2), Y the knight (pen 3)
+	Array<Actor> kd;                // the demons in pen 1
+	Array<int> dAt;                 // ... their deaths (tics from the noise; -1 alive)
+	Array<Actor> kxShots;           // X's missiles, each counted once
+	Array<int> kxEnd;               // ... where it ended: -1 not yet, 0 Y, 1 a demon, 2 the player, 3 elsewhere
+	Array<Actor> mine;              // everything a fight spawned
+	Vector3 m8hold;
+	int m8pd[3], m8dmgXbyY, m8dmgYbyX, m8yShots, m8yOnDemons;
+	string m8order;
+	Array<Actor> ownDogs;
+	int M8Cvar(string n, int d) { let c = CVar.FindCVar(n); return c && c.GetString() != "" ? c.GetString().ToInt() : d; }
+	int M8Role(Actor a) { if (!a) return -1; if (a == kx) return 0; if (a == ky) return 1; if (kd.Find(a) != kd.Size()) return 2; if (a.player) return 3; return -1; }
+	string M8Who(Actor a)
+	{
+		if (!a) return "none";
+		if (a.player) return "player";
+		if (a == kx) return "X";
+		if (a == ky) return "Y";
+		int n = kd.Find(a);
+		if (n != kd.Size()) return String.Format("D%d", n + 1);
+		if (a.bMissile && a.target) return M8Who(a.target) .. "'s " .. a.GetClassName();
+		return a.GetClassName();
+	}
+	void M8Damaged(WorldEvent e)
+	{
+		int src = M8Role(e.damageSource), vic = M8Role(e.thing);
+		if (vic == 3 && src >= 0 && src <= 2) m8pd[src] += e.damage;
+		if (vic == 0 && src == 1) m8dmgXbyY += e.damage;
+		if (vic == 1 && src == 0) m8dmgYbyX += e.damage;
+		if (src == 1 && vic == 2) m8yOnDemons++;
+		if (src == 0 && e.inflictor && e.inflictor != e.damageSource)
+		{
+			int i = kxShots.Find(e.inflictor);
+			if (i == kxShots.Size()) { kxShots.Push(e.inflictor); kxEnd.Push(-1); }
+			if (kxEnd[i] < 0) kxEnd[i] = vic == 1 ? 0 : vic == 2 ? 1 : vic == 3 ? 2 : 3;
+		}
+	}
+	void M8Died(WorldEvent e)
+	{
+		int r = M8Role(e.thing);
+		if (r < 0) return;
+		Info(String.Format("m8 fight %d t%+d %s died at %s (by %s)", m8n + 1, m8t, M8Who(e.thing), Where(e.thing), M8Who(e.inflictor)));
+		if (r == 0 || r == 1) { if (!m8deadWho) { m8deadWho = r + 1; m8deadAt = m8t; } m8order = m8order .. (r == 0 ? " X" : " Y"); }
+		if (r == 2) { int n = kd.Find(e.thing); dAt[n] = m8t; m8order = m8order .. String.Format(" D%d", n + 1); }
+	}
+	int M8DogsAlive() { int n = 0; for (int i = 0; i < kd.Size(); i++) if (kd[i] && kd[i].health > 0) n++; return n; }
+	void M8Clean()
+	{
+		for (int i = 0; i < mine.Size(); i++)
+		{
+			let a = mine[i];
+			if (!a) continue;
+			for (int k = th.corpses.Size() - 1; k >= 0; k--)
+			{
+				let c = th.corpses[k];
+				if (c && (c.who == a || c.of == a)) { th.Forget(c); c.Destroy(); }
+			}
+			a.Destroy();
+		}
+		mine.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> gone;
+		while (a = Actor(it.Next())) if (a.bMissile) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) if (gone[i]) gone[i].Destroy();
+	}
+	Actor M8Spawn(class<Actor> cls, double x, double y)
+	{
+		let a = Actor.Spawn(cls, (x, y + OFF, FZ(x, y + OFF)));
+		if (a) { a.angle = 0; mine.Push(a); }
+		return a;
+	}
+	void M8Sample(Actor mo)
+	{
+		string s = String.Format("m8 fight %d t%+d", m8n + 1, m8t);
+		if (kx && kx.health > 0)
+			s = s .. String.Format(" X %d at (%.0f,%.0f) after %s sees him %d state %s;", kx.health, kx.pos.x, NowY(kx), M8Who(kx.target), kx.CheckSight(mo),
+				kx.InStateSequence(kx.CurState, kx.MissileState) ? "missile" : kx.InStateSequence(kx.CurState, kx.SeeState) ? "see" : kx.InStateSequence(kx.CurState, kx.SpawnState) ? "spawn" : "other");
+		if (ky && ky.health > 0) s = s .. String.Format(" Y %d at (%.0f,%.0f) after %s;", ky.health, ky.pos.x, NowY(ky), M8Who(ky.target));
+		for (int i = 0; i < kd.Size(); i++)
+			if (kd[i] && kd[i].health > 0) s = s .. String.Format(" D%d %d at (%.0f,%.0f) after %s sees him %d;", i + 1, kd[i].health, kd[i].pos.x, NowY(kd[i]), M8Who(kd[i].target), kd[i].CheckSight(mo));
+		s = s .. String.Format(" times %s", th.Linked() ? "joined" : "apart");
+		Info(s);
+	}
+	void Fights(Actor mo)
+	{
+		if (S())
+		{
+			m8fights = M8Cvar("ajar_m8fights", 10);
+			m8tics = M8Cvar("ajar_m8tics", 4200);
+			m8hang = M8Cvar("ajar_m8hang", 1) != 0;
+			m8own = M8Cvar("ajar_m8own", 1) != 0;
+			m8trace = M8Cvar("ajar_m8trace", 0) != 0;
+			let it = ThinkerIterator.Create("AjarStockGate");
+			AjarStockGate g;
+			while (g = AjarStockGate(it.Next())) if (g.args[0] == 2321) { g.Destroy(); break; }
+			Of(KEN_DOGS, ownDogs);
+			SetGate(21, 0);
+			if (m8hang) HangIn(101);
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.bDontThrust = true;
+			m8on = true;
+			Info(String.Format("m8: %d fights of %d tics; the door %s; %s tenants and demons; kennel demons in the map %d", m8fights, m8tics,
+				m8hang ? "hung in 101 (times joined)" : "carried (times apart)", m8own ? "the map's own" : "new", ownDogs.Size()));
+			Next();
+		}
+		if (S()) { Info(String.Format("m8: the times %s; the clocked door %s", th.Linked() ? "joined" : "apart", clocked.frame ? "hung" : h.carried == clocked ? "carried" : "elsewhere")); Next(); }
+		if (S())
+		{
+			if (First())
+			{
+				M8Clean();
+				kd.Clear(); dAt.Clear(); kxShots.Clear(); kxEnd.Clear();
+				m8deadWho = 0; m8deadAt = -1; m8order = ""; m8pd[0] = m8pd[1] = m8pd[2] = 0; m8dmgXbyY = m8dmgYbyX = m8yShots = m8yOnDemons = 0;
+				Pose(mo, -944, ROWY + OFF, 0);
+				m8hold = mo.pos;
+				mo.health = 100000; mo.player.health = 100000;
+				static const int DX[] = { -824, -752, -688 };
+				static const int DY[] = { 880, 752, 880 };
+				if (m8own && m8n == 0)
+				{
+					kx = t2 = OneOf(TENANT2);
+					ky = t3 = OneOf(TENANT3);
+					for (int i = 0; i < 3 && i < ownDogs.Size(); i++)
+					{
+						let d = ownDogs[i];
+						Bring(d, null, DX[i], DY[i]); d.target = null; d.bAmbush = true; d.SetState(d.SpawnState);
+						kd.Push(d); dAt.Push(-1);
+					}
+				}
+				else
+				{
+					kx = M8Spawn("Fatso", PMID[1], ROWY); kx.bAmbush = true;
+					ky = M8Spawn("HellKnight", PMID[2], ROWY); ky.bAmbush = true;
+					for (int i = 0; i < 3; i++) { let d = M8Spawn("Demon", DX[i], DY[i]); d.bAmbush = m8own; kd.Push(d); dAt.Push(-1); }
+				}
+			}
+			m8t = Age() - 35;
+			if ((mo.pos - m8hold).Length() > 0.5) mo.SetOrigin(m8hold, false);
+			mo.vel = (0, 0, 0);
+			if (m8t == 0)
+			{
+				mo.SoundAlert(mo);
+				for (int i = 0; i < kd.Size(); i++) Wake(kd[i], mo);
+			}
+			// X's missiles, each counted once
+			if (m8t >= 0)
+			{
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(it.Next()))
+				{
+					if (!a.bMissile || !a.target) continue;
+					if (a.target == kx && kxShots.Find(a) == kxShots.Size()) { kxShots.Push(a); kxEnd.Push(-1); }
+					if (a.target == ky && mine.Find(a) == mine.Size()) { mine.Push(a); m8yShots++; }
+				}
+			}
+			if (m8trace && m8t >= 0 && m8t % 35 == 0) M8Sample(mo);
+			int lastDog = -1;
+			for (int i = 0; i < dAt.Size(); i++) lastDog = max(lastDog, dAt[i]);
+			bool over = (M8DogsAlive() == 0 && m8deadWho && m8t >= max(lastDog, m8deadAt) + 105) || m8t >= m8tics;
+			if (over)
+			{
+				int ends[4];
+				for (int i = 0; i < 4; i++) ends[i] = 0;
+				for (int i = 0; i < kxEnd.Size(); i++) ends[kxEnd[i] < 0 ? 3 : kxEnd[i]]++;
+				string dl = "";
+				for (int i = 0; i < dAt.Size(); i++) dl = dl .. String.Format(" d%d=%d", i + 1, dAt[i]);
+				Console.Printf("AJARTEST info m8fight n=%d hang=%d own=%d dead=%s deadat=%d xhp=%d yhp=%d ddead=%d order=%s;%s pdx=%d pdy=%d pdd=%d xdmgbyy=%d ydmgbyx=%d end=%d",
+					m8n + 1, m8hang, m8own, m8deadWho == 1 ? "X" : m8deadWho == 2 ? "Y" : "none", m8deadAt, kx ? kx.health : 0, ky ? ky.health : 0,
+					kd.Size() - M8DogsAlive(), m8order == "" ? "-" : m8order.Mid(1), dl, m8pd[0], m8pd[1], m8pd[2], m8dmgXbyY, m8dmgYbyX, m8t);
+				Console.Printf("AJARTEST info m8shots n=%d xn=%d xony=%d xondemons=%d xonplayer=%d xelse=%d yn=%d yondemons=%d", m8n + 1, kxShots.Size(), ends[0], ends[1], ends[2], ends[3], m8yShots, m8yOnDemons);
+				string at = "";
+				for (int i = 0; i < kd.Size(); i++) if (kd[i] && kd[i].health > 0) at = at .. String.Format(" D%d (%.0f,%.0f) after %s;", i + 1, kd[i].pos.x, NowY(kd[i]), M8Who(kd[i].target));
+				if (kx && kx.health > 0) at = at .. String.Format(" X (%.0f,%.0f) after %s", kx.pos.x, NowY(kx), M8Who(kx.target));
+				Info(String.Format("m8 fight %d over at t%+d; alive at the end:%s", m8n + 1, m8t, at));
+				// the map's own: the survivors killed off the record and their bones forgotten as a new fight's are not
+				if (m8own && m8n == 0) { if (kx) mine.Push(kx); if (ky) mine.Push(ky); for (int i = 0; i < kd.Size(); i++) if (kd[i]) mine.Push(kd[i]); }
+				m8n++;
+				if (m8n < m8fights) entered = false;
+				else
+				{
+					M8Clean();
+					m8on = false;
+					Console.Printf("AJARTEST sleepingDogsFights=1");
+					let c = CVar.FindCVar("ajar_done");
+					if (c) c.SetInt(1);
+					Next();
+				}
+			}
+		}
 	}
 
 	void Row(Actor mo)
@@ -1956,12 +2162,15 @@ class SleepingDogsTest : EventHandler
 			mo.SoundAlert(mo);
 			for (int i = 0; i < pen3.Size(); i++) Wake(pen3[i], mo);
 			Info(String.Format("m6 t+0 the noise of a shot at the west hatch, the player at %s", Where(mo)));
+			m8trace = M8Cvar("ajar_m8trace", 0) != 0;
+			kx = t2; ky = t3; kd.Clear(); for (int i = 0; i < pen3.Size(); i++) kd.Push(pen3[i]);
 			Next();
 		}
 		if (S())
 		{
 			fightTic = tic - fightStart;
 			mo.vel = (0, 0, 0);
+			if (m8trace && fightTic % 35 == 0) { m8t = fightTic; M8Sample(mo); }
 			if (t2.target != lastT2 && t2.health > 0) { lastT2 = t2.target; Info(String.Format("m6 t+%d %s targets %s", fightTic, Tenant(t2), WhoM6(t2.target))); }
 			if (t3.target != lastT3 && t3.health > 0) { lastT3 = t3.target; Info(String.Format("m6 t+%d %s targets %s", fightTic, Tenant(t3), WhoM6(t3.target))); }
 			if (fightTic == 35)
