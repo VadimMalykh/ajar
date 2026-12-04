@@ -474,26 +474,49 @@ def s_bin():
     return im, (9, 32)
 
 
-def s_stand():
-    """The stop's post with a round clock, its hands at a quarter to."""
+def s_stand(hm=None, aged=False):
+    """The stop's post with a round clock. MAP22 THEN (the town at peace, the clock going): twenty to twelve
+    (gfx_clock.GOING; until 2026-12-04 a quarter to). `aged`: the same post NOW, forty years on, stopped at a quarter
+    to twelve (gfx_clock.STOPPED): its paint gone to rust, the dial yellowed, the glass cracked (MAP10's stop by the
+    shelter, frame D of AJJS: tools/map_hinges10.py, gfx_square.make)."""
+    import gfx_clock
+    hm = hm or (gfx_clock.STOPPED if aged else gfx_clock.GOING)
     im = sprite_img(26, 100)
-    post = (70, 96, 96)
+    post = (70, 96, 96) if not aged else (96, 84, 70)
     im.rect(12, 20, 15, 100, post)
     im.rect(12, 20, 13, 100, shade(post, 1.25))
     im.rect(9, 96, 18, 100, shade(post, 0.8))
     cx, cy = 13, 11
-    im.disc(cx, cy, 10.5, (30, 32, 34))
-    im.disc(cx, cy, 9, (246, 244, 236))
+    rim, dial, ink = (30, 32, 34), (246, 244, 236), INK
+    if aged:
+        rim, dial, ink = (52, 44, 38), (214, 196, 148), (60, 50, 40)
+    im.disc(cx, cy, 10.5, rim)
+    im.disc(cx, cy, 9, dial)
     for h in range(12):                                             # the hours
         a = h / 12 * 2 * math.pi
-        im.set(int(round(cx + 7.5 * math.sin(a))), int(round(cy - 7.5 * math.cos(a))), (30, 30, 30))
-    for k in range(7):                                              # the minute hand at nine
-        im.set(cx - k, cy, INK)
-    a = (11.75 / 12) * 2 * math.pi                                  # the hour hand just short of twelve
-    for k in range(5):
-        im.set(int(round(cx + k * math.sin(a))), int(round(cy - k * math.cos(a))), INK)
-    im.set(cx, cy, RED)
+        im.set(int(round(cx + 7.5 * math.sin(a))), int(round(cy - 7.5 * math.cos(a))), (30, 30, 30) if not aged else ink)
+    gfx_clock.hands(im, cx, cy, hm, 4.5, 6.5, ink)                  # the minute hand the longer
+    im.set(cx, cy, RED if not aged else (120, 50, 36))
+    if aged:
+        r = random.Random(2241)
+        for y in range(20, 96):                                     # rust down the post, flakes of the old paint
+            for x in range(12, 15):
+                if r.random() < 0.35:
+                    im.set(x, y, shade((132, 70, 40), r.uniform(0.7, 1.1)))
+                elif r.random() < 0.12:
+                    im.set(x, y, shade((70, 96, 96), 0.8))
+        for x, y in ((6, 6), (7, 7), (8, 8), (9, 8), (10, 9), (16, 13), (17, 14), (18, 14), (19, 15),
+                     (14, 4), (14, 5), (15, 6)):                    # the glass cracked from a blow
+            im.set(x, y, (232, 232, 224))
+        for x in (3, 23):                                           # the rim's rust
+            for y in range(8, 15, 3):
+                im.set(x, y, (120, 64, 36))
     return im, (13, 100)
+
+
+def s_stand_now():
+    """MAP10's stop: the post of MAP22's stand (look 1) as it stands NOW, stopped at a quarter to twelve."""
+    return s_stand(aged=True)
 
 
 def s_kit():
