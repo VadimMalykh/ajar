@@ -35618,3 +35618,77 @@ leaf indoors.
   of "The story, as it is played" and hangs on the depot's level (28 or 29), which is not designed. Asked of Vadim.
 
 **Nothing moves**: no sector, frame, door, key, monster or thing of play changes; the proofs stay as they are.
+
+## The first door's loop made readable (built 2026-12-04)
+
+Task `first-door-loop`, the section above as decided, built by a worker on Opus. Nothing of play moves: no sector,
+frame, door, key, monster or thing changes; `build/proofs.json` is the same byte for byte.
+
+**Files.**
+- `tools/gfx_firstdoor.py` (new): the one painter. `scene()` paints yard A BEFORE from (320, 520), looking north at
+  frame 141, from look 2's own site textures (the pier, the letter, the watchers, the neighbours, the clay).
+  `framed()` adds the gilt frame and the brass plate THE FIRST DOOR; `on_img()` hangs it on any picture.
+  `p_painting()` and `p_specimen()` paint MAP24's two pieces; `tag()` paints the fitters' card.
+- `tools/gfx_institute.py`: look 1's long wall (n == 1) now shows the new scene inside its old gilt frame and plate.
+  New `first_door(n)`: the painting on the lobby wall, `AJIFD2` (fresh) and `AJIFD3` (aged), made beside `MO`.
+- `tools/map_institute1.py`: picture part "FD" on the lobby's north wall (640, 640)-(768, 640), looks 2 and 3.
+- `tools/map_longrun.py` section 7: the same part in both times of the lobby's copy at LX.
+- `tools/gfx_look24.py`, `tools/look24.py`: pictures "painting" and "specimen", shared by every look
+  (`SHARED`, painted by gfx_firstdoor). The painting has fixed names `AJ4<look>PF<G|B|W><T|N>`: G green, B blue,
+  W the bare wall (`Look.variant()`). Pier A's letter BEFORE sits 48 higher, with the tag under it.
+- `tools/map_lefthanging.py`: the plain level's own cut for the second notice (see the bends).
+- `src/zscript/map24.zs`: `AjarLeftHanging.ShowPainting()`, the two lines in two lines each, the checks and views.
+- `src/zscript/map11.zs` (a tour view), `src/zscript/map21.zs` (two views), `tools/smoke_MAP11_2.cfg`,
+  `tools/smoke_MAP21_3.cfg`, `tools/smoke_MAP24_3.cfg` (screenshot counts), `tools/board11_shots.sh` (38 views).
+
+**What is built.**
+- The painting: the sky, the hazed buildings north of the site, the clay, the brick pier with letter A and the
+  green leaf hung ajar (swung out as it stands in the game), the two watchers, four staff in white coats, the old
+  building's west face at the right. Aged: varnish and craquelure.
+- MAP11: the painting hangs aged on the lobby's north wall. MAP21: aged NOW, fresh THEN. Look 2 has it fresh.
+- MAP24: the painting on the lobby's west wall, (0, 480)-(0, 352), fresh THEN and aged NOW. The brass plate on the
+  test room's north wall, (356, 912)-(428, 912), THEN and NOW (tarnished NOW): THE FIRST DOOR / FOUND HANGING /
+  ON THIS SITE. / NOT OURS. BEFORE, a manila card on pier A under the letter, nailed and strung, in MAP22's pencil
+  hand: FOUND / HANGING. / NOT OURS. It stays when the door is taken.
+- `ShowPainting()` sets the painting every tic from cause 11's own test (`AjarThenFrameCause.Want()`): no door in
+  141 gives the bare wall, BLUE gives the blue door, any other gives the green one. It finds its sides once by
+  texture name, and changes a side only when its texture differs. It is right from the first tic, at once when the
+  door is taken or hung, and after a load (the sides' textures are saved with the level).
+- The lines: "Nobody found a door here.\nThe test room was never built." and "It was found after all.\nYou left it
+  hanging."
+
+**Bends.**
+- The plate sits high on its piece (z 111..152): the watcher at (400, 880) stands before the piece THEN, 96 high.
+  It is in the narrow 3x5 hand: FOUND HANGING in the 5x5 hand does not fit in 72.
+- Pier A's letter BEFORE is 48 higher (z 144), in every look, so that the tag fits under it over the mouth.
+- The shared pictures are painted once in gfx_firstdoor, not once in each look's module.
+- The script finds the painting's pieces by their texture names, not by line ids: look24_compare wants the look's
+  lines to keep the plain level's properties, ids too.
+- The old building's west face is brought into the picture (x 694, not 1024), as the design asks for it at the edge.
+- The leaf is painted ajar, as the player sees it hang, not shut in the frame.
+- MAP24's painting is 104 x 64 in a piece 128 wide, so the gilt and the shadow fit.
+- `map_lefthanging`: the plain level (AJAR_LOOK24=0) did not build on main already ("line (944,8768)-(880,8768) ...
+  cut() it"). The plain level now cuts the second notice itself. The mix's MAP24 wad is unchanged by it.
+
+**Checks** (one full build of the committed tree, `build/fd.pk3`; it ends "built"):
+- MAP24 MODE=1: `leftHangingDone=1 checks=60 failed=0`, `levelExited=1` (main: 57). New: paintingHangsAtTheStart,
+  paintingGoneWithGreen, paintingBackWithGreen; testRoomGone and testRoomFound check the second lines too.
+- MAP24 MODE=2: `checks=87 failed=0` (main: 82). New: paintingGoneAtOnceWithGreen, paintingBackAtOnceWithGreen,
+  paintingBlueWithBlueIn141, paintingBareWith141Empty, paintingGreenWithGreenIn141.
+- MAP24 MODE=6: `checks=90 failed=0` (main: 90). MODE=7: `checks=0 failed=0`, 43 screenshots, as on main.
+- MAP24 MODE=3: `leftHangingViews=54`, 55 screenshots; views 43 to 53 are the new ones.
+- MAP11 MODE=1: every check 1, `levelExited=1`. MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`,
+  `levelExited=1`. MAP11 MODE=2: 38 views, the last the painting. MAP21 MODE=3: views 64 and 65, the lobby
+  NOW and THEN.
+- look24_compare (plain against the mix): "42 parts on 42 sides pictures, nothing else changed ... all the same".
+- mapcheck, thingcheck, itemcheck: map_lefthanging 0, 0, 0. map_institute1 0 things, 0 items, and mapcheck's one
+  SLOT at (-256, 1096, -136, 1216), as on main. map_longrun 0, 0, and itemcheck's two OUT OF REACH (20182 at
+  (588, 9568), 2046 at (2120, 1120)), as on main.
+- Against main's tree (3f6b6e9, built apart): 57 of the 60 map wads are the same byte for byte; MAP11, MAP21 and
+  MAP24 differ. `ajar-classic.pk3`'s wads are all the same.
+
+**Not done.**
+- AJAR_LOOK24=4 does not build, on main as here: "MAP11's AJILA1 left on (304, 17472)-(304, 17536) (bottom)".
+  Looks 0 to 3 and the mix build.
+- MAP21's lobby NOW is dark, so the aged painting there is dim. Its light was left as it was.
+- The plan on the lobby wall, the board of honour's photograph and the ten-year door stay as "Not taken" says.
