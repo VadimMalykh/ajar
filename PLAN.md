@@ -36254,4 +36254,8 @@ every tic of the view); `MAP=MAP34` MODE 3 **100** (100 before, the same package
 `monstersIntoA` (no monster in A, 30 in H rather than 32) when it ran beside seven other runs on a loaded machine;
 run again it passed, and so did main's ZScript beside it (19 of 19 each): the fight's timing, not the door.
 
+One full build of the committed tree in the worktree (`AJAR_OUT=build/fdp.pk3 ./build.sh`): "built", exit 0. On it:
+`MAP=FOUND` MODE 3 **25** checks, 0 failed, `MAP=MAP34` MODE 3 **100**, 0 failed, the look's checks with the counts
+above.
+
 **Not played by hand.**
