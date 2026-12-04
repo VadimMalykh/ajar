@@ -139,8 +139,9 @@ def apply(S, n):
     BFUN = (656, -1024, 912, -896)
     PEN_BOXES = [(x1, S.PEN_Y[0], x2, S.PEN_Y[1]) for x1, x2 in S.PENS]
     GATE_BOXES = [(c - 64, S.PEN_Y[1], c + 64, S.PEN_Y[1] + 16) for c in S.PMID] + [S.SGATE, S.IGATE, S.BGATE]
-    HATCHES = [(c - 32, 672, c + 32, 688) for c in S.PMID] + [S.SHATCH, S.IHATCH]
-    TURNS = [S.KTURN, S.STURN, S.ITURN]
+    HATCHES = [(c - 32, 672, c + 32, 688) for c in S.PMID] + [S.SHATCH, S.IHATCH, S.WEST_HATCH] + S.OPENINGS
+    TURNS = [S.KTURN, S.STURN, S.ITURN, S.KTURN_E]
+    BUS = (S.BUS_AT[0], S.BUS_AT[1], S.BUS_AT[0] + 800, S.BUS_AT[1] + 48)       # the bus's pavement strip
     ANTE, GUARD, DOORWAY = (0, 1280, 256, 1472), (272, 1280, 1024, 1472), (256, 1344, 272, 1408)
     YARD_SECRET = [(-16, 192, 0, 256), (-112, 176, -16, 272)]
     KEEP = []
@@ -148,12 +149,14 @@ def apply(S, n):
         b, T = nbox(i), is_then(i)
         sky = s["ctex"] == "F_SKY1"
         pad = s["ftex"] == S.PAD
-        if within(b, S.YARD):
+        if within(b, S.YARD) or within(b, S.ROAD):
             if sky:
                 dress(i, "yard", "YW", ftex="YG")
                 D["yard"].add(i)
             else:                                                       # the shelter: its roof and the mass over it
                 dress(i, "yard", "SM", ftex="YG", ctex="SC")
+        elif b == BUS:                                                  # the bus's strip: the yard's ground, the bus's own walls
+            dress(i, "yard", ftex="YG")
         elif b in ((640, S.GLASS_Y[0], 656, S.GLASS_Y[1]), (640, S.GATEWAY_Y[0], 656, S.GATEWAY_Y[1])) or \
                 (T and b == (288, 512, 352, 528)):
             dress(i, "yard", "SL", ftex="SF", ctex="SF")
@@ -192,7 +195,7 @@ def apply(S, n):
             dress(i, "pens", "PW", side="LF", ftex="LT", ctex="PC")
         elif b in (S.STALL, S.CRUSH_BOX) or (T and b == S.IPEN):
             dress(i, "pens", "PW", ftex="PF", ctex="PC")
-        elif b in (S.KPASS, S.KLEG, S.SPASS[int(T)], S.SLEG[int(T)], S.BPASS[int(T)]) or (T and b == S.IPASS) or \
+        elif b in (S.KPASS, S.KLEG, S.KLEG_E, S.SPASS[int(T)], S.SLEG[int(T)], S.BPASS[int(T)]) or (T and b == S.IPASS) or \
                 (not T and b in (S.CLOSET, S.SECRET2)):
             dress(i, "passages", "KW", ftex="KF", ctex="KK")
         elif T and b == S.NIGHT_BOX:                                    # the night room's place THEN: a keepers' store
@@ -323,8 +326,22 @@ def hang(S, L, D):
                     ((872, 1488), (936, 1488), (0, -1), ("ISOLATION", "GATE"), -1, (True,))]
     for a, b, out, words, arr, whens in HATCH_NAMES:
         for then in whens:
+            if then and words in (("PEN 2",), ("PEN 3",)):
+                continue                                                # THEN a pane: the name beside it (below)
             pic(a, b, out, then, "hatch", W("pens", "HS", then), parts=("top",), cut=False,
                 note=f"3, {' / '.join(words)} (hatch)", lines=words, arrow=arr)
+    # the third version: THEN the panes of pens 2 and 3 reach up to 120, so their names hang beside them, west
+    for k, c in ((2, S.PMID[1]), (3, S.PMID[2])):
+        pic((c - 80, 672), (c - 32, 672), (0, 1), True, "hatch", W("passages", "KW", True), note=f"3, PEN {k} (pane)",
+            lines=(f"PEN {k}",), arrow=0)
+    # the hint by the west hatch, on the leg's east wall (THEN fresh, NOW aged); IN and OUT at the one-way turnstiles
+    for then in BOTH:
+        pic((-928, 864), (-928, 1024), (1, 0), then, "rules", W("passages", "KW", then), note="3, PENS 2 AND 3 (hint)",
+            lines=("PENS 2 AND 3", "KEEP APART"))
+        pic((-928, 1144), (-928, 1200), (1, 0), then, "hatch", W("passages", "KW", then), note="6, IN (turnstile)",
+            lines=("IN",), arrow=1)
+        pic((-144, 960), (-96, 960), (0, -1), then, "hatch", W("runs", "RW", then), note="6, OUT (turnstile)",
+            lines=("OUT",), arrow=-1)
     for then in BOTH:                       # pen 1's lever (both times): beside it, east
         pic((-632, 672), (-568, 672), (0, 1), then, "lever", W("passages", "KW", then), note="3, GATE PEN 1 (lever)",
             lines=("GATE", "PEN 1"), arrow=-1)
@@ -359,7 +376,7 @@ def hang(S, L, D):
                                   ((912, 224), (912, 352), (1, 0), "big", BOTH)):
         for then in whens:
             pic(a, b, out, then, "board", W("runs", "RW", then), note=f"7, the name board ({run})", run=run)
-    for a, b, out, run, whens in (((-440, 672), (-376, 672), (0, 1), "kennels", BOTH),
+    for a, b, out, run, whens in (((-360, 672), (-296, 672), (0, 1), "kennels", BOTH),      # (east of pen 2's lever)
                                   ((1168, 288), (1232, 288), (0, 1), "stalls", (True,)),
                                   ((1168, 224), (1232, 224), (0, 1), "stalls", (False,)),
                                   ((792, 1488), (856, 1488), (0, -1), "isolation", (True,)),

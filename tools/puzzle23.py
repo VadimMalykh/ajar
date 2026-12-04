@@ -40,7 +40,14 @@ the first version only (its night room was a ready way out).
             to the run (the player passes with a door or without): one region.
             Here a demon can be baited into pen 1 and shut in: key "d"; all
             three: key "D"; the three shot dead in the pen through its hatch,
-            for good: key "X"
+            for good: key "X". Since the third version (PLAN.md, "MAP23
+            "Sleeping Dogs": the third version (built 2026-12-04)") a second
+            way to "X": pen 2's tenant, woken by a shot at the west hatch from
+            the leg, fires at the player through pen 1 and kills the demons
+            penned there (for no ammunition). The same key, the same graph:
+            nothing of the solver's changes. The row's prizes (pens 2 and 3,
+            the round that runs one way) are inside kenT, which stays one
+            region; the bus at the stop is scenery
   stallT    the stalls THEN: frame 123; a knight into the stall: key "k"
   isoT      the isolation wing THEN: frame 124 in the run's west end, the
             turnstile to the keeper's passage; the guards led here and left
