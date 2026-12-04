@@ -24,16 +24,15 @@
 //
 // The rules (R1 .. R5 of the lab's brief):
 //  * R1, A FOUND DOOR. D hangs NOW at the start in F although nobody hung it
-//    THEN. While it hangs there as it was found (not taken in this go) its
-//    past is not settled, and it flickers (2026-12-02, PLAN.md "The found door
-//    flickers"): by the level's tic, through a table of holds (OldLook), it wears in turn
-//    the forty-year look of the old doors (their flaking AJQn, glow 40, the far
-//    side's surround aged with it: AgeFar "Q") and its own plain look (AJDn,
-//    glow 80, the surround young), old the larger share. It is no old door
-//    (AjarDoor.IsOld is false): USE takes it as any door. Taken, carried or
-//    hung anywhere it is the plain door, steady; its old door in F NOW is
-//    steadily forty years old. The first taking of it as found in a go, by the
-//    player, says "This door was found hanging.\nNobody has hung it yet."
+//    THEN. While it hangs there as it was found (not taken in this go) it is a
+//    plain door, as any hung colour door is (2026-12-04, PLAN.md "The found
+//    door is a plain door": its own AJDn, glow 80, the surround of X's mouth
+//    young; no forty-year look and no flicker, as it had before). It is no old
+//    door (AjarDoor.IsOld is false): USE takes it as any door. Its old door in
+//    F NOW is forty years old, and the surround ages with it (then.zs OldHang
+//    and OldUnhang; this file does nothing to the look). The first taking of it
+//    as found in a go, by the player, says "This door was found
+//    hanging.\nNobody has hung it yet."
 //  * R2, OLD DOORS HOLD INSIDE A ROOM OF GOES (nothing new in code: then.zs and
 //    plate.zs as they are). D hung in F THEN makes, at once, its old door in F
 //    NOW (OldHang; F NOW is free, D was taken from it), which opens onto X NOW
@@ -88,8 +87,6 @@ class AjarFoundDoor : Actor
 	bool asFound;                   // D hangs in F NOW as it was found, not taken in this go
 	AjarGoLog goLog;                // the go that is on (a new log: a new go)
 	bool takenSaid, hungSaid, hadIt;
-	string aged;                    // the surround of X's mouth NOW as last aged ("Q" or "")
-	bool wasOld;                    // D's old door hung in F NOW at the last Look
 	// (the tests) what was said and seen
 	int takenSays, hungSays, staysSays, walls, wallGo, wallAt;
 	int oldAt;                      // the go's tic at which D's old door last came into F NOW (-1: not in this go)
@@ -190,60 +187,7 @@ class AjarFoundDoor : Actor
 		hadIt = holds;
 		if (OldNow()) { if (oldAt < 0 && inRoom) oldAt = th.ot - 1; }
 		else oldAt = -1;
-		Look(h);
 		if (inRoom && !th.paradox) WallWatch(th);
-	}
-
-	// R1: as found it flickers between the plain door's look and the forty-year look (its past is not settled), and
-	// the surround of X's mouth NOW with it; its old door, once there, is old and so is the surround, steadily
-	const CYCLE = 128;              // the sum of the holds (OldLook)
-
-	// the look the found door wears at the level's tic t while it hangs as found: forty years old (true) or plain
-	static bool OldLook(int t)
-	{
-		// the holds, in tics: old first, then plain, and so on; 90 of the 128 old
-		static const int holds[] = { 30, 10, 12, 6, 40, 14, 8, 8 };
-		int k = t % CYCLE;
-		for (int i = 0; i < 8; i++)
-		{
-			if (k < holds[i]) return !(i & 1);
-			k -= holds[i];
-		}
-		return true;
-	}
-
-	bool Flickers() { return asFound && door.frame == fNow && !door.bInvisible; }
-
-	void Look(AjarHandler h)
-	{
-		static const name fifty[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
-		static const name plain[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6' };
-		int c = clamp(door.Colour(), 1, 6);
-		bool flick = Flickers();
-		bool old = flick && OldLook(level.maptime);
-		int oldSpr = GetSpriteIndex(fifty[c]), plainSpr = GetSpriteIndex(plain[c]);
-		if (old)
-		{
-			if (door.sprite != oldSpr || door.glowR != 40)
-			{
-				door.sprite = oldSpr;
-				door.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[c], 40, 40, 0, (0, 0, 56));
-				door.glowR = 40;
-			}
-		}
-		else if (door.sprite == oldSpr)
-		{
-			// the plain look again (the flicker's other half, or no longer as found): as any hung door shows, or, carried
-			// (hidden), only its sprite
-			if (door.frame && !door.bInvisible) door.Show();
-			else door.sprite = plainSpr;
-		}
-		// the surround: then.zs ages it with the old door (OldHang "Q") and makes it young again when the old door goes
-		// (OldUnhang ""); what it last did is what the surround is
-		bool on = OldNow();
-		if (on != wasOld) { wasOld = on; aged = on ? "Q" : ""; }
-		string age = old || on ? "Q" : "";
-		if (age != aged) { aged = age; h.AgeFar(farNow, c, age); }
 	}
 
 	// R5: an earlier self that went through F while no door onto X hung there
