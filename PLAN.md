@@ -54,15 +54,13 @@ own; no board was promised.
 
 ### MAP17 "Made to Order"
 
-- **C: "the line delivers"** (a monster or a barrel riding the belt through a door to the press). The engine has
-  been asked: belt lab MODE 7 is built (2026-12-04: "The belt lab: MODE 7, the press that crushes", at the end:
-  `AjarBeltPress`; crates pass, what the hatch holds is killed asleep and its corpse rides on, a barrel goes off
-  just past the hatch, a player held there dies in the first stroke). Not built in MAP17 yet. The session's design
-  (Claude on Fable, 2026-12-04, told to Vadim, not yet answered): the press in the cell works; one lever by the
-  hopper sends the stores down the line once (supplies with four sleeping monsters and a barrel among them), and
-  what hangs in 101 says where they arrive (RED: through the press, the goods clean; GREEN: a sleeping queue at the
-  kiln's tunnel with the barrel in it; nothing: a queue at the frame in the hall). It takes the place of "one order
-  whose crate is a barrel and one ambush that arrives by belt".
+- "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
+  press in the cell runs from the start over the last 64 of the belt before the hatch; the STORES lever in a niche
+  of the hall's west wall north of the chute sends ten things down the line once (five supplies, two imps, a
+  sergeant, a demon, a barrel), and what hangs in 101 says where they arrive (RED: the monsters crushed asleep, the
+  barrel off in the hatch, the goods clean in the bay; GREEN: a sleeping queue at the kiln's tunnel; nothing: a
+  queue at the frame in the hall). MODE 7 to 10 test it. To play by hand: the press on a player (lethal as a Doom
+  crusher; one argument makes it a fixed bite).
 - **B: a look of its own** (wears MAP11's with its boards and crates). The board is made (2026-12-04: "Look: MAP17
   and MAP18, the board", at the end: three looks covering both maps, Goods Shed, Plant No. 2, Sorting Office,
   behind `AJAR_LOOK17`, picks by group): https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h . Owed until Vadim has
@@ -318,7 +316,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04, its third version); the looks of 17 and 18 (the board made 2026-12-04, not chosen yet); MAP25's
    second half in after (built 2026-12-03, with the theatre's rooms the day before; the automap's mend, which
    touched the same map, is built).
-4. **C**, map by map: MAP17's line that delivers (its lab built 2026-12-04, the level's part next); MAP20's
+4. **C**, map by map: MAP17's line that delivers (its lab and the level's part built 2026-12-04); MAP20's
    three (BLUE and GREEN together, the company, the left-handed bath as a room of play: built 2026-12-02); MAP21's
    three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
@@ -37059,3 +37057,113 @@ Seen by the player from in front, a monster wakes and steps off the belt, as any
 happens. Nothing can be lost: supplies lie on a belt or at its end and can be picked up anywhere; a jam is always
 cleared by killing what stands there. The solver and `PUZZLE` are untouched: the lever is no part of the way out.
 The stations, the checkers and the scales take no notice of anything that is not a crate.
+
+## MAP17: the line delivers, as built (2026-12-04)
+
+Built from "MAP17: the line delivers (design, 2026-12-04 ...)" above by a worker on Opus in the worktree
+`map17-delivers`. Not played by hand.
+
+**What stands where.**
+- *The press*: the last 64 of the cell's belt before the hatch, x 928..992, y 224..288, is its own sector (tag 901,
+  the line's, so it scrolls with the rest; light 20 over the press hall's), its ceiling the press's head, 128 over
+  the belt when up (`PRESS_TOP`), its sides `AJDPRSS`, its underside `AJTRIMF`. The curbs beside it (y 208..224 and
+  288..304, 16 high) are the belt's own, not under it. The cell's belt is now x 768..928, then the press, then the
+  hatch (992..1056, 40 high) as before. `AjarBeltPress` (20100) at (960, 256), args (40, 4, 35, 0, 0), the lab's
+  figures, running from the start: seen from the press hall (MODE 9's view), 128 down to 40 at 4 a tic, straight
+  up again, 35 tics up, one stroke every 84 tics. In look builds the new sectors fall into the place "press" (their
+  middles in its box): `look17.py` is unchanged.
+- *The STORES lever*: in a niche in the hall's west wall north of the chute, x -8..0, y 320..384, floor 0, 128
+  high, light 200, lined with the canteen wall (`dress(wall="CA")`) as the lever's own texture is. Its back wall
+  (the line (-8,320)-(-8,384), line id 1700) is the Institute's lever (`I1.T("CL")`, `AJICL3`, a switch:
+  `AJICL3N` once used; `AJLEVR` without the Institute's look), special 130 Thing_Activate(170) on the hopper
+  (thing id 170), USE, **not repeatable**. A name plate "STORES" over it (`sign`, as "PRESS" over the hall's
+  window). No look's `HANG` is on the hall's west wall (theirs are on its south wall); the blank crate's note
+  (y 128..192) is beside it, untouched. The generator was run with `AJAR_LOOK17` 1, 2 and 3: the lever becomes
+  `AJ17L10`, `AJ17L20`, `AJ17L30` (the niche falls into the place "store", 128 high), no unknown texture.
+- *The hopper* (`AjarHopper`, map17.zs): `Activate` (the lever) sets it delivering, once (a second
+  Thing_Activate does nothing). While it delivers it issues no crate; a crate already on the line goes its way
+  under the rules as they were. It drops `STORES` under the chute at (48, 256) on the floor, each facing east
+  (angle 0), the first 35 tics (`FIRST`) after the pull, then one every 50 (`EVERY`); a monster gets `bAmbush`
+  (deaf: seeing the player wakes it, and Ajar's door sight, `AjarSense`, as for any monster). The guard holds a
+  drop as it holds a crate (not while the player or a living monster is under the chute); a drop that does not
+  fit is tried again the next tic. Once the last is out of the guard's box, crates again, `AGAIN` (70) tics later.
+- *The stores, in order*: Medikit, imp, ShellBox, sergeant, Stimpack, barrel, demon, RocketBox, imp, ClipBox.
+  **Spawned at the pull**, not placed: with the lever never pulled the level is as before (no pickup moved, no
+  thing added but the press), so itemcheck (the reachability of placed pickups) is not touched by them and nothing
+  was moved out of the level. Their worth if pulled: imp, sergeant (and his shotgun), demon, imp against a
+  medikit, a stimpack, 20 shells, 5 rockets and 50 bullets; budget.py does not count them.
+- *Stations, checkers, scales*: in the code only a crate is stamped or read (`AjarCrate.Tick` does both and
+  nothing else calls the checker's read); the lamps and doors only follow a checker. The runs below confirm it.
+- *Sight lines*: PUZZLE's sights are abstract (place to place); no view or sight test of MODE 5 crosses the press's
+  sector, and a line east through it passes the 40-high hatch or the solid press box anyway.
+
+**The tests** (`src/zscript/map17.zs`, the block after `MtoLook`, `MtoDelivers`; `tools/smoke_MAP17_7.cfg` ..
+`_10.cfg`). The player god-moded and notarget, out of the stores' sight in labelling at (1400, 900) (MODE 10 in the
+kiln, (1300, -400)); the lever pulled by the player's USE on its line (`Line.Activate(mo, 0, SPAC_Use)`) from
+(24, 352) facing west. Every dropped thing (and the sergeant's shotgun) is watched every tic. The figures are the
+full build's (`build/full.pk3`); in every mode the stores came down 35, 85, ..., 485 tics after the pull (gaps 50
+exactly), all out from under the chute 516 after, the first crate after them issued 586 after.
+
+- **MODE 7, RED in 101** (GREEN in 102, the leaves in 103 and 105), lever at t=2, 21 checks, all 1:
+  `leverPulled`, `storesTenInOrder`, `storesOneEvery50`, `storesFacingEastAsleepDeaf`,
+  `redMonstersHeldUnderThePress` (imp t=302, sergeant 417, demon 542, imp 678; the barrel 509),
+  `redMonstersKilledByThePress` (imp dead t=377 at x 972.4, sergeant 473 at 972.4, demon 617 at 941.8, imp 713 at
+  972.4), `redMonstersKilledAsleep` (none woke; the last imp was first hurt by the barrel at 639, then pressed),
+  `redCorpsesRideOnPastTheHatch`, `redCorpsesToTheBay` (at rest on the bay's scale t=847..1183),
+  `redSergeantsGunRidesToTheBay` (dropped t=473, in the bay t=958 or so), `redBarrelSetOffByThePress` (hurt t=621
+  once the demon behind it was dead, dead t=625 at x 982.4, went off t=639 at x 1012.2: **in the hatch**, 20 past
+  its west mouth; 14 to 20 past in the runs made), `redSuppliesArriveCleanInTheBay` (all five on the bay's scale
+  t=715..1165, never hurt), `redCheckersTookNoNotice` (the three checkers read 0, refused 0, filled nothing, no
+  lamp, doors 1 to 5 shut), `cratesAgainAfterTheStores` (t=588), `redCratesPassThePressAgain` (stamped RED, past
+  x 1100), `redCrateReadAtThePressChecker`; and the press against crates at MAP17's speed: one crate with the press
+  halted (up) and six 15 tics apart with it running, `pressCratesNotSlowedAtMap17sSpeed` (each 850..1100 in 63.729
+  tics, the halted one too; 3.60..3.63 a tic over the press's middle, the same halted), `pressCratesNotHarmed`
+  (health 1000 each), `pressCratesStamped` (RED first), `pressACratePassedUnderItAtItsLowest` (two under the head
+  at 40.00).
+- **MODE 8, GREEN in 101** (the leaves in 103 and 105), 13 checks, all 1: `greenQueueStandsAtTheTunnel` (its
+  front at x 1024.0, the tunnel's mouth: imp 1004, sergeant 963.8, barrel 933.7, demon 893.4, imp 843.2),
+  `greenQueueAsleep`, `greenSuppliesRideUnderToTheBay` (on the bay's scale t=499..949), `greenCrateBehindTheQueue
+  TakenBack` (issued t=588, taken back "still" at x 806.8, t=1112), `greenCheckersTookNoNotice`; then the script
+  sets the barrel off (t=1114: the blast kills the first imp and the sergeant, leaves the demon at 33 and the
+  last imp at 3; the script kills those two, t=1154), `greenQueueKilled`, `greenCorpsesRideUnder` (on the bay's
+  scale t=1350..1433, the shotgun too), `greenCratesPassAgain` (a crate through the tunnel, x 1233).
+- **MODE 9, nothing in 101**, lever at t=40 with a crate on the line at x 170, 12 checks, all 1:
+  `leverPulledWithACrateOnTheLine`, `theCrateOnTheLineGoesItsWay` (on to the empty frame, taken back "still" at
+  x 640, t=508), `storesTenInOrder`, `storesOneEvery50`, `storesFacingEastAsleepDeaf`, `nothingAllStandAtThe
+  EmptyFrame` (the supplies at 636, passing each other; the imp 636, sergeant 595.7, barrel 565.6, demon 525.4,
+  imp 475.2), `nothingMonstersAsleep`, `nothingCrateAfterThemTakenBack` (issued t=626, "still" at x 438.8,
+  t=1083), `leverWorksOnce` (a second USE: 0, special 0, texture `AJICL3N`; a second Thing_Activate: nothing),
+  `aMonsterSeeingThePlayerInFrontWakes` (the player put at (595, 120), notarget off: the demon at 63 degrees off
+  its facing, 153 away, and the last imp at 49, 181 away, woke the next tic),
+  `aMonsterWithThePlayerBehindSleeps` (the first imp, the player 107 degrees off, did not; nor the sergeant at 90).
+  Then a view from the press hall (900, 60) through the cell's glass, with the press's head every 7 tics.
+- **MODE 10, BLUE in 101**, 9 checks, all 1: `blueAllRideUnderTheGantry`, `blueAllStandAtTheEmpty104` (the
+  supplies and the first imp at 1596, sergeant 1555.8, barrel 1525.7, demon 1485.4, imp 1435.4; y 768),
+  `blueMonstersAsleep`, `blueCheckersTookNoNotice`.
+- **The rest, the lever never pulled**: MODE 1 all 62 checks and `levelExited=1`, orders filled at t=270, 542,
+  2436 as before; MODE 2, 3 (39 checks), 4, 5 and 6 the same check lines as before (each compared line by line
+  with a build of main); BELT MODE 7 42 checks, all 1. The full build: MAP17 "solvable in 16 door actions, 134055
+  states, 0 stuck", its proof line for line as before; mapcheck 142 sectors (138 + the press, its two curbs and the
+  niche), 156 things (+ the press), 52 monsters, the same two SLOT notes as before (the wing's racks); thingcheck
+  and itemcheck 0 problems.
+
+**Bent from the design.**
+- *Where the barrel goes off*: in the hatch, not just past it. At MAP17's belt (3.6 a tic, the lab's 7.25) the
+  dying barrel rides 14 tics, about 30 further, and the hatch here is 64 long (the lab's 16): it goes off 14 to 20
+  inside the hatch's tunnel. Nothing was changed for it.
+- *Held at the hatch*: the demon (56 high) came behind the barrel (42), so the press came down on the demon and
+  stopped there; the barrel was hurt only once the demon was dead (56 tics after the demon was first hurt). The
+  check is "held under the press" (standing still with its box under x 928..992), for all four and the barrel.
+- *MODE 3 and 4*: the press is halted (`Halt()`: it goes up and stays up) while the test player or the zombie is
+  held at its hatch, and started again after: MODE 3 steps 5 to 8 (the player held, the crate behind them, the
+  player off, the zombie), MODE 4 from t=300 to t=1100 (the ride into the cell and the walk out). Every check line
+  of both modes is as before.
+- *MODE 7's own crates*: the hopper's first crate after the stores is taken back by the script (after checking
+  that it came), so that the checkers are looked at with only the stores having passed; the next one is the one
+  that passes the press.
+
+**Not tested / not played by hand.** The press on a player with health (the lab's: dies in the first stroke; not
+let happen here, the test player is god-moded and the press halted for MODE 3 and 4); the fights when the stores
+wake (only MODE 9's two, killed by the script); a player pulling the lever by hand, and whether the niche and the
+plate are found; the press and the niche in the three looks (the generator runs; no view taken) and in the
+hardware renderer; the order and the 50 tics tuned by play; BLUE with the stores awake in labelling.
