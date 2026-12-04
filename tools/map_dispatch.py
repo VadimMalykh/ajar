@@ -73,6 +73,9 @@ if LOOK:
     m.align |= gfx_institute.ALIGNED
 
 CRATE_T, STATION_T, HOPPER_T, CHECKER_T, LAMP_T, RING_T = 20094, 20095, 20096, 20097, 20098, 20099
+PRESS_T = 20100                             # AjarBeltPress (belt.zs): the press over the cell's belt
+HOPPER_N = 170                              # the hopper's thing id: the STORES lever activates it (map17.zs)
+LEVER_ID = 1700                             # the STORES lever's line id (the tests find it by it)
 LINE, SCALE = 901, 902                      # sector tags: every belt (all run east, at SPEED), the bay's scale
 SPEED = 4                                   # units a tic: the player walks at 8.3 and gets out against it
 DOOR_A, DOOR_B, SHUTTER, PANEL, PANEL2 = 1, 2, 3, 4, 5  # sector tags of what the checkers open
@@ -256,7 +259,15 @@ for box, top in (((-208, HY + 96, -144, HY + 128), 96), ((-144, HY + 96, -80, HY
                  ((-80, HY - 128, -16, HY - 96), 64)):
     m.sector(rect(*box), floor=top, ceil=128, **dict(STORE_LOOK, ftex="AJDSTOF", side="AJDSTOR"))
 frame((640, HY - BW), (640, HY + BW), (1, 0), HALL_F, color=tint(PALE))
-m.thing(48, HY, HOPPER_T, args=(LINE, SCALE))
+m.thing(48, HY, HOPPER_T, id=HOPPER_N, args=(LINE, SCALE))
+# the STORES lever, in a niche in the west wall north of the chute: pulled (once), the hopper stops issuing
+# crates, drops the stores onto the belt one by one, and then goes on with crates (AjarHopper, map17.zs)
+LEVER = ((0, 320), (0, 384))
+m.sector(rect(-8, 320, 0, 384), floor=0, **dict(HALL, ceil=128, light=200, **dress(wall="CA")))   # a cabinet lined as the lever
+m.cut((-8, 320), (-8, 384))
+m.line((-8, 320), (-8, 384), special=130, args=(HOPPER_N,), playeruse=True,      # Thing_Activate, once
+       mid=I1.T("CL") if LOOK else "AJLEVR", exact=True, id=LEVER_ID)
+sign(*LEVER, (-1, 0), "EX", "STORES", oh=128)
 # the window onto the press hall: the press's checker is seen from here
 window((640, 48, 768, 144), [((640, 48), (640, 144)), ((768, 48), (768, 144))])
 sign((640, 48), (640, 144), (1, 0), "EX", "PRESS", oh=160)
@@ -272,11 +283,22 @@ note_on_wall((0, 128), (0, 192), (-1, 0), "EX", "blank", name="AJDNH0")
 # === the press hall, the cell and the press ===========================================
 CELL = (768, 160, 992, 352)
 PRESS_BOX = (992, HY - 48, 1056, HY + 48)   # the press: solid but for its hatch
+PRESS_X, PRESS_TOP = 928, 128                # the press's head over the cell's belt: x 928..992, 128 over the belt when up
 CHECK1 = (1184, 1248)                        # the press's checker: a stretch of the belt
 BOARD1 = (1184, HY + 48, 1248, HY + 64)      # its notice board, north of the belt
 tile((768, 0, 1600, 512), [CELL, PRESS_BOX, (1056, HY - 48, 1600, HY + 48), BOARD1], **PRESS)
 # the cell: the belt from RED's far side, floor beside it, glass round it
-run(768, 992, HY, PRESS)
+run(768, PRESS_X, HY, PRESS)
+# the press itself (PLAN.md, "MAP17: the line delivers"): the last 64 of the cell's belt before the hatch is its own
+# sector, its ceiling the press's head, PRESS_TOP over the belt when up; AjarBeltPress brings it down to 40 (the
+# hatch's height) and up again, stroke after stroke, from the level's start. A crate (32) passes under it; what the
+# hatch holds is pressed. The curbs beside it are the belt's own, not under it.
+lit = min(255, PRESS["light"] + 20)
+m.sector(rect(PRESS_X, HY - BW, 992, HY + BW), floor=0, **dict(PRESS, ceil=PRESS_TOP, wall="AJDPRSS", ftex=BELT_F,
+                                                              ctex="AJTRIMF", light=lit, id=LINE))
+for y1 in (HY - BW - CW, HY + BW):
+    m.sector(rect(PRESS_X, y1, 992, y1 + CW), floor=CW, **dict(PRESS, ftex=CURB_F, side=CURB_S, light=lit))
+m.thing(PRESS_X + 32, HY, PRESS_T, args=(40, 4, 35, 0, 0))                    # running from the start, the lab's figures
 m.sector(rect(768, CELL[1], 992, HY - 48), floor=0, **PRESS)
 m.sector(rect(768, HY + 48, 992, CELL[3]), floor=0, **PRESS)
 far((768, HY + BW), (768, HY - BW), (-1, 0), RED, color=tint(RUST))
