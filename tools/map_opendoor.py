@@ -1251,8 +1251,8 @@ class Level:
                         args=(AMBUSH_KEY, kind, after, 0, P.KEYS[name][0]),
                         skill=skill if skill is not None else 1 if i % 2 == 0 else 3 if i % 4 == 3 else 2)
         self.ambush_laid = reserved                         # (the report)
-        # the hall's own (not Doom's: there at every time): a shotgun, shells, a green armour
-        for x, y, kind in ((-1264, -7148, 2001), (-1136, -7148, 2049), (-1040, -7148, 2015), (-1328, -7148, 2015)):
+        # the hall's own (not Doom's: there at every time): a shotgun, shells, two green armours
+        for x, y, kind in ((-1264, -7148, 2001), (-1136, -7148, 2049), (-1040, -7148, 2018), (-1328, -7148, 2018)):
             m.thing(x, y, kind)
 
     def ambush_spots(self, name, boxes, waves, avoid, placed, taken):
@@ -1325,7 +1325,7 @@ class Level:
         for region in TENANTS:
             idx = [i for i, r in self.region_of.items() if r == region]
             if region == P.HALL:
-                idx += [i for i, th in enumerate(m.things) if th["type"] in (2001, 2049, 2015) and "id" not in th]
+                idx += [i for i, th in enumerate(m.things) if th["type"] in (2001, 2049, 2018) and "id" not in th]
             for level in (1, 2, 3, 4):
                 r = budget.reckon([m.things[i] for i in idx], [skills[i] for i in idx], level)
                 ratio = r["dmg"] / max(r["hp"], 1)
