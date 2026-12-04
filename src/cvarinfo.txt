@@ -7,3 +7,10 @@ server noarchive int ajar_doorprobe = 0;
 server noarchive int ajar_done = 0;          // set by a test when it is through: a smoke cfg may quit on it (kenneltest.zs)
 server noarchive string ajar_k8 = "";        // the kennel lab MODE=8: its part (kenneltest.zs)
 server noarchive string ajar_k8pairs = "";   // ... its pairs
+server noarchive int ajar_k8trials = 0;       // ... its trials a pair (0: 5)
+server noarchive int ajar_k8tics = 0;         // ... a trial's longest, tics (0: the part's own)
+server noarchive string ajar_m8fights = "";  // MAP23 MODE=8 (map23.zs): the row's fights, how many ("": 10)
+server noarchive string ajar_m8tics = "";    // ... a fight's longest, tics ("": 4200)
+server noarchive string ajar_m8hang = "";    // ... 1 ("": 1): the clocked door hung in 101, the times joined; 0: apart
+server noarchive string ajar_m8own = "";     // ... 1 ("": 1): the map's own tenants and demons first; 0: new ones
+server noarchive string ajar_m8trace = "";   // ... 1: a sample every 35 tics

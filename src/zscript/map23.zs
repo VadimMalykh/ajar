@@ -235,21 +235,121 @@ class AjarCrushPress : Actor
 	}
 }
 
+// AjarPenLever (20204, THEN; PLAN.md, "MAP23 "Sleeping Dogs": the third version, as decided"): the lever of pen 2's
+// or pen 3's gate goes through it (Thing_Activate on its tid). args[0] the gate's cause (tid), args[1] the pen's
+// tenant (tid). While any of that tid lives: "Occupied." and nothing moves; after, it steps the gate's cause as pen
+// 1's lever does.
+class AjarPenLever : Actor
+{
+	int pulls, refused;        // (the tests)
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	bool Occupied()
+	{
+		let it = level.CreateActorIterator(args[1]);
+		Actor a;
+		while (a = it.Next()) if (a.bIsMonster && a.health > 0) return true;
+		return false;
+	}
+
+	override void Activate(Actor activator)
+	{
+		pulls++;
+		if (Occupied())
+		{
+			refused++;
+			let sd = AjarSleepingDogs.Get();
+			if (sd) sd.Say("Occupied.");
+			return;
+		}
+		let it = level.CreateActorIterator(args[0], "AjarThenCause");
+		let c = AjarThenCause(it.Next());
+		if (c) c.Activate(activator);
+	}
+}
+
 // The level's own: the specimens count for no kill total; the big one wakes when the player is in its keeper's
-// passage THEN; the three lines, each once.
+// passage THEN; the three lines, each once. The third version: the kennels' keeper's round runs one way THEN
+// (Turnstiles, below).
 class AjarSleepingDogs : EventHandler
 {
 	const KEN_DOGS = 2311;
 	const STALL_DOGS = 2312;
 	const BIG_ONE = 2313;
 	const GUARDS = 2314;
+	const TENANT2 = 2315;      // the tenants of pens 2 and 3 THEN (the third version)
+	const TENANT3 = 2316;
 	const OFF = -8192;
 	bool saidLain, saidNotDead, saidAnother;
 	int woke;                  // (the tests) the big one woken by the passage
 
 	static AjarSleepingDogs Get() { return AjarSleepingDogs(EventHandler.Find("AjarSleepingDogs")); }
 	static bool Here() { return level.mapname ~== "MAP23"; }
-	static bool Specimen(Actor a) { return a && (a.tid == KEN_DOGS || a.tid == STALL_DOGS || a.tid == BIG_ONE || a.tid == GUARDS); }
+	static bool Specimen(Actor a) { return a && (a.tid == KEN_DOGS || a.tid == STALL_DOGS || a.tid == BIG_ONE || a.tid == GUARDS || a.tid == TENANT2 || a.tid == TENANT3); }
+
+	// --- the one-way turnstiles (the third version; tools/map_sleepingdogs.py, turnstile(barred=)) -------------
+	// Each is a line of a kennels' turnstile THEN (both its lines block monsters as ever): the player passes it from
+	// one side only. It bars him (Line.ML_BLOCK_PLAYERS) once he is on its other side and clear of it by more than
+	// his radius, and lets him by again once he is back on the side it lets through, clear of it as much: so he is
+	// never caught in it, and whatever he carries does not matter. NOW's coordinates; THEN is y + OFF. West: the run's
+	// side of the leg's turnstile (x -912), passed from the west (the leg); east: the leg's side of the east leg's
+	// (y 944), passed from the north (the run). A player NOW leaves them as they are; at the start both bar him.
+	static const int TURN_ID[] = { 2392, 2393 };
+	static const int TURN_AXIS[] = { 0, 1 };              // 0 the line is x = TURN_AT, 1 y = TURN_AT
+	static const int TURN_AT[] = { -912, 944 };
+	static const int TURN_FROM[] = { -1, 1 };             // the side it lets through: -1 the lower, 1 the higher
+	static const int TURN_MID[] = { 1088, -48 };          // the gap's middle along the line (64 wide)
+	Array<Line> turnLine;
+	bool turnBarred[2];
+	bool turnSaid[2];
+	int turnRefusals[2], turnBars[2], turnLets[2];     // (the tests)
+
+	void Turnstiles(Actor mo, AjarThenHandler th)
+	{
+		if (!turnLine.Size())
+		{
+			for (int k = 0; k < 2; k++)
+			{
+				let li = level.CreateLineIdIterator(TURN_ID[k]);
+				int n = li.Next();
+				Line l = null;
+				if (n >= 0) l = level.lines[n];
+				turnLine.Push(l);
+				turnBarred[k] = false;
+				Bar(k, true);
+			}
+		}
+		if (!mo || !th.when.InThen(mo.pos.xy)) return;
+		Vector2 p = (mo.pos.x, mo.pos.y - OFF);
+		for (int k = 0; k < 2; k++)
+		{
+			if (!turnLine[k]) continue;
+			double across = TURN_AXIS[k] == 0 ? p.x : p.y, along = TURN_AXIS[k] == 0 ? p.y : p.x;
+			double d = (across - TURN_AT[k]) * TURN_FROM[k];     // > 0 on the side it lets through
+			double clear = mo.radius + 1;
+			if (d > clear) Bar(k, false);
+			else if (d < -clear || (d < 0 && abs(along - TURN_MID[k]) >= 32 + clear)) Bar(k, true);    // (or off the gap's mouth)
+			// pushed the wrong way: against the barred line, in front of the gap
+			bool against = turnBarred[k] && d <= 0 && d > -(clear + 2) && abs(along - TURN_MID[k]) < 32;
+			if (against && !turnSaid[k])
+			{
+				turnSaid[k] = true;
+				turnRefusals[k]++;
+				Say("The turnstile turns one way.");
+			}
+			else if (!against && d < -(clear + 24)) turnSaid[k] = false;
+		}
+	}
+
+	void Bar(int k, bool on)
+	{
+		if (turnBarred[k] == on || !turnLine[k]) return;
+		turnBarred[k] = on;
+		if (on) { turnLine[k].flags |= Line.ML_BLOCK_PLAYERS; turnBars[k]++; }
+		else { turnLine[k].flags &= ~Line.ML_BLOCK_PLAYERS; turnLets[k]++; }
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info turnstile %s %s at t=%d", k ? "east" : "west", on ? "barred" : "let through", level.maptime);
+	}
 
 	void Say(string s)
 	{
@@ -293,6 +393,7 @@ class AjarSleepingDogs : EventHandler
 			while (s = AjarKennelScales(si.Next())) if (s.Holds()) { saidLain = true; Say("It has lain there for forty years."); break; }
 		}
 		let mo = players[consoleplayer].mo;
+		Turnstiles(mo, th);
 		if (!mo || !th.when.InThen(mo.pos.xy)) return;
 		double y = mo.pos.y - OFF;
 		if (mo.pos.x < 560 || mo.pos.x > 1072 || y < -1456 || y > -1312) return;
@@ -329,6 +430,21 @@ class AjarSleepingDogs : EventHandler
 //     its time to kill, the bones a step to the ledge)
 //   4 views (tools/smoke_MAP23_4.cfg shoots every 70 tics; two a view)
 //   5 the look board's tour (tools/board23_shots.sh; a camera of its own, THEN and NOW from the same spot)
+//   6 the row and the round (the third version; tools/smoke_MAP23_6.cfg quits once it is through): the tenants of
+//     pens 2 and 3 sleep through shots in the passage; the panes stop sight both ways and shots; a lever says
+//     "Occupied." while its tenant lives; a shot at the west hatch (its noise, as the kennel lab) wakes both, three
+//     demons penned in pen 1; the fight logged (`m6` lines), up to 4200 tics, else the script kills one; the dead
+//     one's lever opens its gate, its bones for good NOW; the survivor killed by the script; both turnstiles refuse
+//     the wrong way, with RED in hand and without; the round walked with RED in hand (in west, the prizes, the
+//     secret, out east)
+//   7 views of the third version (tools/smoke_MAP23_7.cfg shoots every 70 tics; two a view, as 4)
+//   8 the row's fights, as the kennel lab's MODE 8 part D (tools/smoke_MAP23_8.cfg quits when through): a mancubus
+//     in pen 2, a hell knight in pen 3 (asleep, deaf, facing east), three demons in pen 1 (its gate shut), the player
+//     held at the west hatch's mouth (health 100000, no god mode); at t 0 the noise of a shot, the demons set on him.
+//     Settings: ajar_m8fights (10), ajar_m8tics (4200), ajar_m8hang (1: the clocked door hung in 101, the times
+//     joined, as when the player came THEN by it and left it hanging; 0: left where it is, the times apart, as MODE 6), ajar_m8own (1:
+//     the map's own tenants and kennel demons, put back each fight; 0: new ones spawned). Logged, nothing checked:
+//     a line m8fight and m8shots a fight, m8 samples every 35 tics (ajar_m8trace 1).
 class SleepingDogsTest : EventHandler
 {
 	const OFF = -8192;
@@ -586,18 +702,21 @@ class SleepingDogsTest : EventHandler
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
 			if (mode != 3) mo.player.cheats |= CF_GODMODE;
-			if (mode == 4 || mode == 5) mo.player.cheats |= CF_NOTARGET;
+			if (mode == 4 || mode == 5 || mode == 7) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
-		if (mode == 1 || mode == 4 || mode == 5) ClearOrdinary();
+		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
 		cur = 0;
 		if (mode == 1) Walk(mo);
+		else if (mode == 6) Row(mo);
+		else if (mode == 7) Views3(mo);
+		else if (mode == 8) Fights(mo);
 		else if (mode == 2) Rules(mo);
 		else if (mode == 3) Measure(mo);
 		else if (mode == 4) Views(mo);
 		else if (mode == 5) { Tour(mo); return; }
 		Drive(mo);
-		if (tic % 140 == 0 && mode != 4) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 140 == 0 && mode != 4 && mode != 7) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST sleepingDogsDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -658,7 +777,7 @@ class SleepingDogsTest : EventHandler
 		if (S())
 		{
 			Check("startsNowInTheYard", !InThen(mo) && mo.pos.x > 0 && mo.pos.x < 640 && mo.pos.y < 512, Where(mo));
-			Check("bonesAtTheStart", StandIns() == 6, String.Format("%d stand-ins", StandIns()));
+			Check("bonesAtTheStart", StandIns() == 8, String.Format("%d stand-ins", StandIns()));
 			Check("clockedLeansInTheShelter", clocked && !clocked.frame && !InThen(clocked) && clocked.pos.x < 192 && clocked.pos.y > 128 && clocked.pos.y < 320);
 			Check("redLeansInTheGuardRoom", red && !red.frame && red.pos.x > 784 && red.pos.y > 1280 && red.pos.y < 1472, red ? Where(red) : "none");
 			Check("blueLeansInItsRoom", blue && !blue.frame && InBlueRoom(blue) && F(109) && !F(109).door && !h.wayOutBuilt, blue ? Where(blue) : "none");
@@ -820,9 +939,8 @@ class SleepingDogsTest : EventHandler
 		if (S()) { Check("kennelsPassageThen", InThen(mo) && NowY(mo) > 544 && NowY(mo) < 672, Where(mo)); Next(); }
 		if (S()) GoT(mo, -368, 610);
 		if (S()) GoT(mo, -984, 610);
-		if (S()) GoT(mo, -984, 1088);
-		if (S()) GoT(mo, -900, 1088);
-		if (S()) { mo.angle = 0; Woken(mo, KEN_DOGS, 105); }
+		if (S()) GoT(mo, -960, 1088);
+		if (S()) { mo.angle = 0; Woken(mo, KEN_DOGS, 105); }          // through the west turnstile, from the leg
 		if (S()) GoT(mo, -984, 1088);
 		if (S()) GoT(mo, -984, 610);
 		if (S()) GoT(mo, -760, 640);
@@ -1141,7 +1259,7 @@ class SleepingDogsTest : EventHandler
 		if (S()) Wait(1);
 		if (S())
 		{
-			Check("bonesAtTheFirstTic", StandIns() == 6, String.Format("%d stand-ins", StandIns()));
+			Check("bonesAtTheFirstTic", StandIns() == 8, String.Format("%d stand-ins", StandIns()));
 			bool whole = true;
 			for (int i = 0; i < th.corpses.Size(); i++) if (th.corpses[i] && (th.corpses[i].fading || th.corpses[i].alpha < 1)) whole = false;
 			Check("bonesThereAtOnce", whole);
@@ -1166,7 +1284,7 @@ class SleepingDogsTest : EventHandler
 			Check("notDeadYet", Said("Not dead yet."), h.said);
 			int leaving = 0;
 			for (int i = 0; i < th.corpses.Size(); i++) if (th.corpses[i] && th.corpses[i].Leaving()) leaving++;
-			Check("standInsFadeWhenJoined", leaving == 6, String.Format("%d fading out", leaving));
+			Check("standInsFadeWhenJoined", leaving == 8, String.Format("%d fading out", leaving));
 			Next();
 		}
 		// three demons in pen 1, shut in; the door down: 1200, both shutters
@@ -1697,6 +1815,497 @@ class SleepingDogsTest : EventHandler
 	int g3trial;
 	bool First3() { if (g3trial != trial + 1) { g3trial = trial + 1; return true; } return false; }
 
+	// === MODE=6: the row and the round (PLAN.md, "MAP23 "Sleeping Dogs": the third version, as decided") ========
+	const TENANT2 = 2315;
+	const TENANT3 = 2316;
+	const ROWY = 816;
+	static const int PMID[] = { -760, -488, -216 };
+	Actor t2, t3, tDead, tLeft, tKiller;
+	bool fighting;
+	int fightTic, firstDeathAt, fightStart, dogsDead, scriptKilled;
+	int tDmg[4];               // damage: 0 t2 by t3, 1 t3 by t2, 2 the player by t2, 3 the player by t3
+	Actor lastT2, lastT3;
+	string m6log;
+	int cells0;
+	bool InPen(Actor a, int n, bool then) { return Inside(a, PMID[n] - 120, 688, PMID[n] + 120, 944, then); }
+	int PenOf(Actor a) { for (int n = 0; n < 3; n++) if (InPen(a, n, true)) return n + 1; return 0; }
+	// asleep: still in its spawn state (Doom's A_Look sets an ambusher's target to the noise's maker before it asks
+	// whether it sees him, so a target alone says nothing)
+	bool Asleep(Actor a) { return a && a.health > 0 && a.InStateSequence(a.CurState, a.SpawnState); }
+	string Tenant(Actor a) { return !a ? "none" : a == t2 ? "pen 2's " .. a.GetClassName() : a == t3 ? "pen 3's " .. a.GetClassName() : "" .. a.GetClassName(); }
+	string WhoM6(Actor a) { return !a ? "none" : a.player ? "the player" : (a == t2 || a == t3) ? Tenant(a) : a.tid == KEN_DOGS ? "a demon" : "" .. a.GetClassName(); }
+	AjarPenLever LeverOf(int n) { let it = level.CreateActorIterator(n == 2 ? 2317 : 2318, "AjarPenLever"); return AjarPenLever(it.Next()); }
+	int CauseSetting(int tid) { let c = th.FindCause(tid); return c ? c.setting : -1; }
+	// a USE at a pen's lever (n 2 or 3), from the passage facing it
+	void AtLever(Actor mo, int n) { Pose(mo, PMID[n - 1] + 80, 640 + OFF, 90); }
+	void ShootAt(Actor mo, Actor d)
+	{
+		Vector2 v = d.pos.xy - mo.pos.xy;
+		mo.angle = VectorAngle(v.x, v.y);
+		double dz = d.pos.z + d.height / 2 - (mo.pos.z + PlayerPawn(mo).AttackZOffset + mo.height / 2);
+		mo.pitch = -atan2(dz, v.Length());
+		mo.LineAttack(mo.angle, 4096, mo.pitch, 100, 'Hitscan', "BulletPuff");
+		mo.pitch = 0;
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (m8on) { M8Damaged(e); return; }
+		if (!fighting || !e.thing) return;
+		let src = e.damageSource;
+		if (e.thing == t2 && src == t3) tDmg[0] += e.damage;
+		else if (e.thing == t3 && src == t2) tDmg[1] += e.damage;
+		else if (e.thing.player && src == t2) tDmg[2] += e.damage;
+		else if (e.thing.player && src == t3) tDmg[3] += e.damage;
+		if ((e.thing == t2 && src == t3 || e.thing == t3 && src == t2) && !(tDmg[0] + tDmg[1] - e.damage))
+			Info(String.Format("m6 t+%d the fight starts: %s hit by %s (%d)", fightTic, Tenant(e.thing), Tenant(src), e.damage));
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (m8on) { M8Died(e); return; }
+		if (!fighting || !e.thing || !e.thing.bIsMonster) return;
+		let a = e.thing;
+		if (a.tid == KEN_DOGS) dogsDead++;
+		Info(String.Format("m6 t+%d %s died at %s (killed by %s)%s", fightTic, WhoM6(a), Where(a), WhoM6(e.inflictor),
+			a.tid == KEN_DOGS ? String.Format(", in pen %d; %d demons dead", PenOf(a), dogsDead) : ""));
+		if ((a == t2 || a == t3) && !tDead) { tDead = a; tLeft = a == t2 ? t3 : t2; firstDeathAt = fightTic; tKiller = e.inflictor && e.inflictor.bMissile ? e.inflictor.target : e.inflictor; }
+	}
+
+	// === MODE=8: the row's fights (the kennel lab's part D, in the map) =========================================
+	bool m8on, m8hang, m8own, m8trace;
+	int m8fights, m8tics, m8n, m8t, m8deadWho, m8deadAt, m8end;
+	Actor kx, ky;                   // X the mancubus (pen 2), Y the knight (pen 3)
+	Array<Actor> kd;                // the demons in pen 1
+	Array<int> dAt;                 // ... their deaths (tics from the noise; -1 alive)
+	Array<Actor> kxShots;           // X's missiles, each counted once
+	Array<int> kxEnd;               // ... where it ended: -1 not yet, 0 Y, 1 a demon, 2 the player, 3 elsewhere
+	Array<Actor> mine;              // everything a fight spawned
+	Vector3 m8hold;
+	int m8pd[3], m8dmgXbyY, m8dmgYbyX, m8yShots, m8yOnDemons;
+	string m8order;
+	Array<Actor> ownDogs;
+	int M8Cvar(string n, int d) { let c = CVar.FindCVar(n); return c && c.GetString() != "" ? c.GetString().ToInt() : d; }
+	int M8Role(Actor a) { if (!a) return -1; if (a == kx) return 0; if (a == ky) return 1; if (kd.Find(a) != kd.Size()) return 2; if (a.player) return 3; return -1; }
+	string M8Who(Actor a)
+	{
+		if (!a) return "none";
+		if (a.player) return "player";
+		if (a == kx) return "X";
+		if (a == ky) return "Y";
+		int n = kd.Find(a);
+		if (n != kd.Size()) return String.Format("D%d", n + 1);
+		if (a.bMissile && a.target) return M8Who(a.target) .. "'s " .. a.GetClassName();
+		return a.GetClassName();
+	}
+	void M8Damaged(WorldEvent e)
+	{
+		int src = M8Role(e.damageSource), vic = M8Role(e.thing);
+		if (vic == 3 && src >= 0 && src <= 2) m8pd[src] += e.damage;
+		if (vic == 0 && src == 1) m8dmgXbyY += e.damage;
+		if (vic == 1 && src == 0) m8dmgYbyX += e.damage;
+		if (src == 1 && vic == 2) m8yOnDemons++;
+		if (src == 0 && e.inflictor && e.inflictor != e.damageSource)
+		{
+			int i = kxShots.Find(e.inflictor);
+			if (i == kxShots.Size()) { kxShots.Push(e.inflictor); kxEnd.Push(-1); }
+			if (kxEnd[i] < 0) kxEnd[i] = vic == 1 ? 0 : vic == 2 ? 1 : vic == 3 ? 2 : 3;
+		}
+	}
+	void M8Died(WorldEvent e)
+	{
+		int r = M8Role(e.thing);
+		if (r < 0) return;
+		Info(String.Format("m8 fight %d t%+d %s died at %s (by %s)", m8n + 1, m8t, M8Who(e.thing), Where(e.thing), M8Who(e.inflictor)));
+		if (r == 0 || r == 1) { if (!m8deadWho) { m8deadWho = r + 1; m8deadAt = m8t; } m8order = m8order .. (r == 0 ? " X" : " Y"); }
+		if (r == 2) { int n = kd.Find(e.thing); dAt[n] = m8t; m8order = m8order .. String.Format(" D%d", n + 1); }
+	}
+	int M8DogsAlive() { int n = 0; for (int i = 0; i < kd.Size(); i++) if (kd[i] && kd[i].health > 0) n++; return n; }
+	void M8Clean()
+	{
+		for (int i = 0; i < mine.Size(); i++)
+		{
+			let a = mine[i];
+			if (!a) continue;
+			for (int k = th.corpses.Size() - 1; k >= 0; k--)
+			{
+				let c = th.corpses[k];
+				if (c && (c.who == a || c.of == a)) { th.Forget(c); c.Destroy(); }
+			}
+			a.Destroy();
+		}
+		mine.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> gone;
+		while (a = Actor(it.Next())) if (a.bMissile) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) if (gone[i]) gone[i].Destroy();
+	}
+	Actor M8Spawn(class<Actor> cls, double x, double y)
+	{
+		let a = Actor.Spawn(cls, (x, y + OFF, FZ(x, y + OFF)));
+		if (a) { a.angle = 0; mine.Push(a); }
+		return a;
+	}
+	void M8Sample(Actor mo)
+	{
+		string s = String.Format("m8 fight %d t%+d", m8n + 1, m8t);
+		if (kx && kx.health > 0)
+			s = s .. String.Format(" X %d at (%.0f,%.0f) after %s sees him %d state %s;", kx.health, kx.pos.x, NowY(kx), M8Who(kx.target), kx.CheckSight(mo),
+				kx.InStateSequence(kx.CurState, kx.MissileState) ? "missile" : kx.InStateSequence(kx.CurState, kx.SeeState) ? "see" : kx.InStateSequence(kx.CurState, kx.SpawnState) ? "spawn" : "other");
+		if (ky && ky.health > 0) s = s .. String.Format(" Y %d at (%.0f,%.0f) after %s;", ky.health, ky.pos.x, NowY(ky), M8Who(ky.target));
+		for (int i = 0; i < kd.Size(); i++)
+			if (kd[i] && kd[i].health > 0) s = s .. String.Format(" D%d %d at (%.0f,%.0f) after %s sees him %d;", i + 1, kd[i].health, kd[i].pos.x, NowY(kd[i]), M8Who(kd[i].target), kd[i].CheckSight(mo));
+		s = s .. String.Format(" times %s", th.Linked() ? "joined" : "apart");
+		Info(s);
+	}
+	void Fights(Actor mo)
+	{
+		if (S())
+		{
+			m8fights = M8Cvar("ajar_m8fights", 10);
+			m8tics = M8Cvar("ajar_m8tics", 4200);
+			m8hang = M8Cvar("ajar_m8hang", 1) != 0;
+			m8own = M8Cvar("ajar_m8own", 1) != 0;
+			m8trace = M8Cvar("ajar_m8trace", 0) != 0;
+			let it = ThinkerIterator.Create("AjarStockGate");
+			AjarStockGate g;
+			while (g = AjarStockGate(it.Next())) if (g.args[0] == 2321) { g.Destroy(); break; }
+			Of(KEN_DOGS, ownDogs);
+			SetGate(21, 0);
+			if (m8hang) HangIn(101);
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.bDontThrust = true;
+			m8on = true;
+			Info(String.Format("m8: %d fights of %d tics; the door %s; %s tenants and demons; kennel demons in the map %d", m8fights, m8tics,
+				m8hang ? "hung in 101 (times joined)" : "carried (times apart)", m8own ? "the map's own" : "new", ownDogs.Size()));
+			Next();
+		}
+		if (S()) { Info(String.Format("m8: the times %s; the clocked door %s", th.Linked() ? "joined" : "apart", clocked.frame ? "hung" : h.carried == clocked ? "carried" : "elsewhere")); Next(); }
+		if (S())
+		{
+			if (First())
+			{
+				M8Clean();
+				kd.Clear(); dAt.Clear(); kxShots.Clear(); kxEnd.Clear();
+				m8deadWho = 0; m8deadAt = -1; m8order = ""; m8pd[0] = m8pd[1] = m8pd[2] = 0; m8dmgXbyY = m8dmgYbyX = m8yShots = m8yOnDemons = 0;
+				Pose(mo, -944, ROWY + OFF, 0);
+				m8hold = mo.pos;
+				mo.health = 100000; mo.player.health = 100000;
+				static const int DX[] = { -824, -752, -688 };
+				static const int DY[] = { 880, 752, 880 };
+				if (m8own && m8n == 0)
+				{
+					kx = t2 = OneOf(TENANT2);
+					ky = t3 = OneOf(TENANT3);
+					for (int i = 0; i < 3 && i < ownDogs.Size(); i++)
+					{
+						let d = ownDogs[i];
+						Bring(d, null, DX[i], DY[i]); d.target = null; d.bAmbush = true; d.SetState(d.SpawnState);
+						kd.Push(d); dAt.Push(-1);
+					}
+				}
+				else
+				{
+					kx = M8Spawn("Fatso", PMID[1], ROWY); kx.bAmbush = true;
+					ky = M8Spawn("HellKnight", PMID[2], ROWY); ky.bAmbush = true;
+					for (int i = 0; i < 3; i++) { let d = M8Spawn("Demon", DX[i], DY[i]); d.bAmbush = m8own; kd.Push(d); dAt.Push(-1); }
+				}
+			}
+			m8t = Age() - 35;
+			if ((mo.pos - m8hold).Length() > 0.5) mo.SetOrigin(m8hold, false);
+			mo.vel = (0, 0, 0);
+			if (m8t == 0)
+			{
+				mo.SoundAlert(mo);
+				for (int i = 0; i < kd.Size(); i++) Wake(kd[i], mo);
+			}
+			// X's missiles, each counted once
+			if (m8t >= 0)
+			{
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(it.Next()))
+				{
+					if (!a.bMissile || !a.target) continue;
+					if (a.target == kx && kxShots.Find(a) == kxShots.Size()) { kxShots.Push(a); kxEnd.Push(-1); }
+					if (a.target == ky && mine.Find(a) == mine.Size()) { mine.Push(a); m8yShots++; }
+				}
+			}
+			if (m8trace && m8t >= 0 && m8t % 35 == 0) M8Sample(mo);
+			int lastDog = -1;
+			for (int i = 0; i < dAt.Size(); i++) lastDog = max(lastDog, dAt[i]);
+			bool over = (M8DogsAlive() == 0 && m8deadWho && m8t >= max(lastDog, m8deadAt) + 105) || m8t >= m8tics;
+			if (over)
+			{
+				int ends[4];
+				for (int i = 0; i < 4; i++) ends[i] = 0;
+				for (int i = 0; i < kxEnd.Size(); i++) ends[kxEnd[i] < 0 ? 3 : kxEnd[i]]++;
+				string dl = "";
+				for (int i = 0; i < dAt.Size(); i++) dl = dl .. String.Format(" d%d=%d", i + 1, dAt[i]);
+				Console.Printf("AJARTEST info m8fight n=%d hang=%d own=%d dead=%s deadat=%d xhp=%d yhp=%d ddead=%d order=%s;%s pdx=%d pdy=%d pdd=%d xdmgbyy=%d ydmgbyx=%d end=%d",
+					m8n + 1, m8hang, m8own, m8deadWho == 1 ? "X" : m8deadWho == 2 ? "Y" : "none", m8deadAt, kx ? kx.health : 0, ky ? ky.health : 0,
+					kd.Size() - M8DogsAlive(), m8order == "" ? "-" : m8order.Mid(1), dl, m8pd[0], m8pd[1], m8pd[2], m8dmgXbyY, m8dmgYbyX, m8t);
+				Console.Printf("AJARTEST info m8shots n=%d xn=%d xony=%d xondemons=%d xonplayer=%d xelse=%d yn=%d yondemons=%d", m8n + 1, kxShots.Size(), ends[0], ends[1], ends[2], ends[3], m8yShots, m8yOnDemons);
+				string at = "";
+				for (int i = 0; i < kd.Size(); i++) if (kd[i] && kd[i].health > 0) at = at .. String.Format(" D%d (%.0f,%.0f) after %s;", i + 1, kd[i].pos.x, NowY(kd[i]), M8Who(kd[i].target));
+				if (kx && kx.health > 0) at = at .. String.Format(" X (%.0f,%.0f) after %s", kx.pos.x, NowY(kx), M8Who(kx.target));
+				Info(String.Format("m8 fight %d over at t%+d; alive at the end:%s", m8n + 1, m8t, at));
+				// the map's own: the survivors killed off the record and their bones forgotten as a new fight's are not
+				if (m8own && m8n == 0) { if (kx) mine.Push(kx); if (ky) mine.Push(ky); for (int i = 0; i < kd.Size(); i++) if (kd[i]) mine.Push(kd[i]); }
+				m8n++;
+				if (m8n < m8fights) entered = false;
+				else
+				{
+					M8Clean();
+					m8on = false;
+					Console.Printf("AJARTEST sleepingDogsFights=1");
+					let c = CVar.FindCVar("ajar_done");
+					if (c) c.SetInt(1);
+					Next();
+				}
+			}
+		}
+	}
+
+	void Row(Actor mo)
+	{
+		if (S()) Wait(2);
+		if (S())
+		{
+			t2 = OneOf(TENANT2);
+			t3 = OneOf(TENANT3);
+			Info(String.Format("m6: pen 2 %s, pen 3 %s", Tenant(t2), Tenant(t3)));
+			Check("tenantsInTheirPens", t2 && t3 && InPen(t2, 1, true) && InPen(t3, 2, true) && abs(t2.pos.x - PMID[1]) < 1 && abs(NowY(t2) - ROWY) < 1 && abs(t3.pos.x - PMID[2]) < 1 && abs(NowY(t3) - ROWY) < 1, Where(t2) .. "; " .. Where(t3));
+			Check("tenantsAsleepDeafFacingEast", Asleep(t2) && Asleep(t3) && t2.bAmbush && t3.bAmbush && t2.angle == 0 && t3.angle == 0);
+			Check("tenantsNotCounted", !t2.bCountKill && !t3.bCountKill, String.Format("the level's kill total %d", level.total_monsters));
+			let b2 = BonesOf(t2, false), b3 = BonesOf(t3, false);
+			Check("tenantsBonesNowFromTheFirstTic", StandIns() == 8 && b2 && b3 && abs(b2.pos.x - PMID[1]) < 1 && abs(b2.pos.y - ROWY) < 1 && abs(b3.pos.x - PMID[2]) < 1 && abs(b3.pos.y - ROWY) < 1 && b2.alpha >= 1 && b3.alpha >= 1,
+				String.Format("%d stand-ins; %s; %s", StandIns(), b2 ? String.Format("(%.0f,%.0f)", b2.pos.x, b2.pos.y) : "none", b3 ? String.Format("(%.0f,%.0f)", b3.pos.x, b3.pos.y) : "none"));
+			Check("pens23GatesShutAtTheStart", Gate(PMID[1], 952) < 1 && Gate(PMID[2], 952) < 1 && Gate(PMID[0], 952) > 100, String.Format("gates %.0f %.0f %.0f", Gate(PMID[0], 952), Gate(PMID[1], 952), Gate(PMID[2], 952)));
+			// the kennels' Doom gate away (the round is walked in the run); the three demons penned in pen 1, asleep
+			let it = ThinkerIterator.Create("AjarStockGate");
+			AjarStockGate g;
+			while (g = AjarStockGate(it.Next())) if (g.args[0] == 2321) { g.Destroy(); break; }
+			Of(KEN_DOGS, pen3);
+			static const int DX[] = { -824, -752, -688 };
+			static const int DY[] = { 880, 752, 880 };
+			for (int i = 0; i < pen3.Size() && i < 3; i++) { Bring(pen3[i], null, DX[i], DY[i]); pen3[i].target = null; pen3[i].bAmbush = true; pen3[i].SetState(pen3[i].SpawnState); }
+			SetGate(21, 0);
+			Info(String.Format("m6: the kennels' Doom gate taken away; %d demons put in pen 1, its gate shut", pen3.Size()));
+			Next();
+		}
+		// shots in the passage: at pen 1's hatch and at each tenant through its pane (the noise of each, as a shot's)
+		if (S()) Put(mo, PMID[0], 640 + OFF, 90);
+		if (S())
+		{
+			for (int k = 0; k < 3; k++) { mo.SoundAlert(mo); mo.LineAttack(90, 4096, 30, 100, 'Hitscan', "BulletPuff"); }      // into the hatch's sill
+			Pose(mo, PMID[1], 640 + OFF, 90);
+			for (int k = 0; k < 3; k++) { mo.SoundAlert(mo); ShootAt(mo, t2); }
+			Pose(mo, PMID[2], 640 + OFF, 90);
+			for (int k = 0; k < 3; k++) { mo.SoundAlert(mo); ShootAt(mo, t3); }
+			Next();
+		}
+		if (S()) Wait(105);
+		if (S())
+		{
+			Check("tenantsSleepThroughShotsInThePassage", Asleep(t2) && Asleep(t3) && t2.health == t2.SpawnHealth() && t3.health == t3.SpawnHealth(),
+				String.Format("in their spawn states %d, %d (targets %s, %s: the noise's maker, unseen); health %d, %d", Asleep(t2), Asleep(t3), WhoM6(t2.target), WhoM6(t3.target), t2.health, t3.health));
+			int awake = 0;
+			for (int i = 0; i < pen3.Size(); i++) if (!Asleep(pen3[i])) awake++;
+			Info(String.Format("m6: demons in pen 1 awake after the passage's shots: %d of %d", awake, pen3.Size()));
+			Next();
+		}
+		// the panes: no sight either way, no shot through
+		for (int n = 1; n <= 2; n++)
+		{
+			if (S()) Put(mo, PMID[n], 640 + OFF, 90);
+			if (S())
+			{
+				Actor t = n == 1 ? t2 : t3;
+				Check(String.Format("pane%dStopsSightBothWays", n + 1), !t.CheckSight(mo) && !mo.CheckSight(t), String.Format("it sees him %d, he it %d", t.CheckSight(mo), mo.CheckSight(t)));
+				int h0 = t.health;
+				for (int k = 0; k < 3; k++) ShootAt(mo, t);
+				Check(String.Format("pane%dStopsShots", n + 1), t.health == h0, String.Format("health %d of %d", t.health, h0));
+				Next();
+			}
+		}
+		// "Occupied." while the tenant lives
+		for (int n = 2; n <= 3; n++)
+		{
+			if (S()) { AtLever(mo, n); Next(); }
+			if (S()) { h.said = ""; Use(mo, 90); }
+			if (S()) Wait(40);
+			if (S())
+			{
+				Check(String.Format("lever%dSaysOccupied", n), Said("Occupied.") && CauseSetting(n == 2 ? 26 : 27) == 0 && Gate(PMID[n - 1], 952) < 1 && LeverOf(n) && LeverOf(n).refused == 1,
+					String.Format("said '%s'; cause %d; gate %.0f", h.said, CauseSetting(n == 2 ? 26 : 27), Gate(PMID[n - 1], 952)));
+				Next();
+			}
+		}
+		// the fight: the player at the west hatch's mouth, held, not in god mode (his damage counted); the noise of a
+		// shot; the demons in pen 1 woken by it too (the kennel lab's part D)
+		if (S())
+		{
+			Pose(mo, -944, ROWY + OFF, 0);
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.bDontThrust = true;
+			Heal(mo);
+			Next();
+		}
+		if (S()) Wait(35);
+		if (S())
+		{
+			fighting = true;
+			fightTic = 0;
+			fightStart = tic;
+			firstDeathAt = -1;
+			mo.SoundAlert(mo);
+			for (int i = 0; i < pen3.Size(); i++) Wake(pen3[i], mo);
+			Info(String.Format("m6 t+0 the noise of a shot at the west hatch, the player at %s", Where(mo)));
+			m8trace = M8Cvar("ajar_m8trace", 0) != 0;
+			kx = t2; ky = t3; kd.Clear(); for (int i = 0; i < pen3.Size(); i++) kd.Push(pen3[i]);
+			Next();
+		}
+		if (S())
+		{
+			fightTic = tic - fightStart;
+			mo.vel = (0, 0, 0);
+			if (m8trace && fightTic % 35 == 0) { m8t = fightTic; M8Sample(mo); }
+			if (t2.target != lastT2 && t2.health > 0) { lastT2 = t2.target; Info(String.Format("m6 t+%d %s targets %s", fightTic, Tenant(t2), WhoM6(t2.target))); }
+			if (t3.target != lastT3 && t3.health > 0) { lastT3 = t3.target; Info(String.Format("m6 t+%d %s targets %s", fightTic, Tenant(t3), WhoM6(t3.target))); }
+			if (fightTic == 35)
+				Check("aShotAtTheWestHatchWakesBoth", !Asleep(t2) && !Asleep(t3), String.Format("%s targets %s; %s targets %s", Tenant(t2), WhoM6(t2.target), Tenant(t3), WhoM6(t3.target)));
+			if (fightTic % 700 == 0 && fightTic) Info(String.Format("m6 t+%d health: %s %d, %s %d; demons alive %d; the player hurt %d", fightTic, Tenant(t2), t2.health, Tenant(t3), t3.health, CountAlive(KEN_DOGS), Hurt(mo)));
+			// after the first death the player stays at the hatch while the survivor lives and demons do (1400 tics at
+			// most): whether the survivor, back on the player, kills the penned demons through pen 1 is logged, not checked
+			bool over = tDead ? fightTic >= firstDeathAt + 105 && (tLeft.health <= 0 || dogsDead >= pen3.Size() || fightTic >= firstDeathAt + 1400) : fightTic >= 4200;
+			if (over)
+			{
+				if (!tDead)
+				{
+					// nobody died in the time: the script kills the one with less of its health left
+					Actor k = double(t2.health) / t2.SpawnHealth() <= double(t3.health) / t3.SpawnHealth() ? t2 : t3;
+					scriptKilled = 1;
+					Info(String.Format("m6 t+%d nobody died in 4200 tics: %s (health %d) killed by the script", fightTic, Tenant(k), k.health));
+					Kill(k, mo);
+				}
+				fighting = false;
+				m6log = String.Format("the fight: %s; %s died at t+%d%s; damage: %s by %s %d, %s by %s %d; the player hurt %d (by %s %d, by %s %d); demons dead %d of %d; %s left with %d",
+					tDmg[0] + tDmg[1] ? "it started" : "it never started", Tenant(tDead), firstDeathAt, scriptKilled ? " (by the script)" : String.Format(" (killed by %s)", WhoM6(tKiller)),
+					Tenant(t2), Tenant(t3), tDmg[0], Tenant(t3), Tenant(t2), tDmg[1], Hurt(mo), Tenant(t2), tDmg[2], Tenant(t3), tDmg[3], dogsDead, pen3.Size(), Tenant(tLeft), tLeft.health);
+				Info("m6 " .. m6log);
+				mo.player.cheats |= CF_GODMODE;
+				Heal(mo);
+				mo.health = 100;
+				mo.player.health = 100;
+				mo.bDontThrust = false;
+				Next();
+			}
+		}
+		if (S()) Wait(20);
+		// the dead one: its bones for good NOW (with the door hung too); its lever opens its gate; the other's says Occupied.
+		if (S())
+		{
+			let b = BonesOf(tDead, true);
+			int n = tDead == t2 ? 2 : 3;
+			bool inPen = b && b.pos.x > PMID[n - 1] - 120 && b.pos.x < PMID[n - 1] + 120 && b.pos.y > 688 && b.pos.y < 944;
+			Check("deadOnesBonesForGoodNow", b && !b.Leaving() && inPen && b.alpha >= 1, b ? String.Format("(%.0f,%.0f) in pen %d: %d", b.pos.x, b.pos.y, n, inPen) : "none");
+			Next();
+		}
+		if (S()) { HangIn(102); Next(); }
+		if (S()) Wait(80);
+		if (S())
+		{
+			let b = BonesOf(tDead, true);
+			let s = BonesOf(tLeft, false);
+			Check("deadOnesBonesStayWithTheDoorHung", b && !b.Leaving() && (!s || s.Leaving()), String.Format("bones %d leaving %d; the survivor's stand-in %s", b != null, b && b.Leaving(), s ? (s.Leaving() ? "fading" : "there") : "gone"));
+			TakeDown();
+			Next();
+		}
+		if (S()) Wait(20);
+		if (S()) { AtLever(mo, tDead == t2 ? 2 : 3); Next(); }
+		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(100);
+		if (S())
+		{
+			int n = tDead == t2 ? 2 : 3;
+			Check("deadOnesLeverOpensItsGate", Gate(PMID[n - 1], 952) > 100 && !Said("Occupied."), String.Format("pen %d's gate %.0f; said '%s'", n, Gate(PMID[n - 1], 952), h.said));
+			Next();
+		}
+		if (S()) { AtLever(mo, tLeft == t2 ? 2 : 3); Next(); }
+		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(40);
+		if (S())
+		{
+			int n = tLeft == t2 ? 2 : 3;
+			Check("survivorsLeverStillOccupied", Said("Occupied.") && Gate(PMID[n - 1], 952) < 1, String.Format("pen %d's gate %.0f; said '%s'", n, Gate(PMID[n - 1], 952), h.said));
+			// the survivor killed by the script, for the round
+			Info(String.Format("m6: %s (health %d, at %s) killed by the script for the round", Tenant(tLeft), tLeft.health, Where(tLeft)));
+			Kill(tLeft, mo);
+			Next();
+		}
+		if (S()) Wait(10);
+		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(100);
+		if (S())
+		{
+			Check("bothGatesOpen", Gate(PMID[1], 952) > 100 && Gate(PMID[2], 952) > 100, String.Format("gates %.0f %.0f", Gate(PMID[1], 952), Gate(PMID[2], 952)));
+			for (int i = 0; i < pen3.Size(); i++) if (pen3[i] && pen3[i].health > 0) { Info(String.Format("m6: a demon left alive in pen 1 at %s, its gate shut", Where(pen3[i]))); }
+			Next();
+		}
+		// the turnstiles refuse the wrong way, with empty hands and with RED in hand
+		for (int r = 0; r < 2; r++)
+		{
+			if (S()) { if (r) InHand(red); Put(mo, -880, 1088 + OFF, 180); }
+			if (S()) { h.said = ""; Next(); }
+			if (S()) Push(mo, 180, 50);
+			if (S())
+			{
+				Check(r ? "westTurnstileRefusesTheWayBackWithRed" : "westTurnstileRefusesTheWayBack", InThen(mo) && mo.pos.x > -912 && Said("The turnstile turns one way.") && (!r || h.carried == red), Where(mo) .. "; " .. h.said);
+				Next();
+			}
+			if (S()) { Put(mo, -48, 880 + OFF, 90); }
+			if (S()) { h.said = ""; Next(); }
+			if (S()) Push(mo, 90, 50);
+			if (S())
+			{
+				Check(r ? "eastTurnstileRefusesTheWayInWithRed" : "eastTurnstileRefusesTheWayIn", InThen(mo) && NowY(mo) < 944 && Said("The turnstile turns one way.") && (!r || h.carried == red), Where(mo) .. "; " .. h.said);
+				Next();
+			}
+		}
+		// the round, RED in hand: in at the west, across the run, into pen 2 and pen 3 (the prizes, the secret), out at
+		// the east
+		if (S()) { cells0 = mo.CountInv("Cell"); Put(mo, -984, 640 + OFF, 90); }
+		if (S()) GoT(mo, -984, 1088);
+		if (S()) GoT(mo, -870, 1088);
+		if (S()) { Check("inAtTheWest", InThen(mo) && mo.pos.x > -912 && NowY(mo) > 960 && h.carried == red, Where(mo)); Next(); }
+		if (S()) GoT(mo, PMID[1], 1040);
+		if (S()) GoT(mo, PMID[1], 930);
+		if (S()) GoT(mo, PMID[1] - 96, 904);
+		if (S()) GoT(mo, PMID[1] + 96, 904);
+		if (S()) GoT(mo, PMID[1], 1000);
+		if (S()) { Check("pen2sPrizeTaken", mo.CountInv("Cell") >= cells0 + 40, String.Format("cells %d (from %d)", mo.CountInv("Cell"), cells0)); Next(); }
+		if (S()) GoT(mo, PMID[2], 1040);
+		if (S()) GoT(mo, PMID[2], 930);
+		if (S()) GoT(mo, PMID[2] - 72, 904);
+		if (S()) GoT(mo, PMID[2] + 72, 904);
+		if (S()) { Check("pen3sBFGAndTheSecret", mo.FindInventory("BFG9000") != null && level.found_secrets >= 1, String.Format("BFG %d; secrets %d of %d; cells %d", mo.FindInventory("BFG9000") != null, level.found_secrets, level.total_secrets, mo.CountInv("Cell"))); Next(); }
+		if (S()) GoT(mo, PMID[2], 1000);
+		if (S()) GoT(mo, -48, 1040);
+		if (S()) GoT(mo, -48, 880);
+		if (S()) { Check("outAtTheEast", InThen(mo) && NowY(mo) < 944 && mo.pos.x > -80 && h.carried == red, Where(mo)); Next(); }
+		if (S()) GoT(mo, -48, 610);
+		if (S()) { Check("backInThePassage", InThen(mo) && NowY(mo) < 672, Where(mo)); PutBack(red); Next(); }
+		if (S())
+		{
+			let sd = AjarSleepingDogs.Get();
+			Info(String.Format("m6: turnstiles: refusals west %d east %d; barred west %d east %d times, let through west %d east %d times", sd.turnRefusals[0], sd.turnRefusals[1], sd.turnBars[0], sd.turnBars[1], sd.turnLets[0], sd.turnLets[1]));
+			let c = CVar.FindCVar("ajar_done");
+			if (c) c.SetInt(1);
+			Done();
+		}
+	}
+
 	// === MODE=4: views, 140 tics each (a screenshot every 70 tics: tools/smoke_MAP23_4.cfg; two a view) ============
 	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
 	{
@@ -1711,8 +2320,8 @@ class SleepingDogsTest : EventHandler
 	void Views(Actor mo)
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
-		V(mo, "NOW from the start: the yard, the glass, the big one's bones beyond", 320, 32, 10);
-		V(mo, "THEN from the start: the yard by day, the big one alive beyond the glass", 320, 32 + OFF, 10);
+		V(mo, "NOW from the start: the yard, the glass, the big one's bones beyond", 528, -360, 60);
+		V(mo, "THEN from the start: the yard by day, the big one alive beyond the glass", 528, -360 + OFF, 60);
 		V(mo, "NOW the shelter, the clocked door", 330, 224, 180);
 		V(mo, "NOW the house's front: its door, frame 101", 420, 280, 90);
 		V(mo, "NOW the hall from its door", 320, 620, 90);
@@ -1772,6 +2381,28 @@ class SleepingDogsTest : EventHandler
 		if (S()) Wait(139);
 		V(mo, "NOW the night room built: from the east end", 1296, -928, 180);
 		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews=1"); Next(); }
+	}
+
+	// === MODE=7: views of the third version (two a view, as MODE=4) ===========================================
+	void Views3(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V(mo, "NOW the start, its first view: the glass, the big one's bones beyond", 528, -360, 60);
+		V(mo, "NOW the bus at the stop, from the yard", 208, 40, 270);
+		V(mo, "THEN the bus at the stop by day, from the yard", 208, 40 + OFF, 270);
+		V(mo, "NOW the bus's doors 5 and 6 from the start", 528, -330, 250, 6);
+		V(mo, "THEN the west hatch from the leg: pen 1, both tenants in line beyond", -1024, ROWY + OFF, 0);
+		V(mo, "THEN pane 2 from the passage: its tenant and the prize", PMID[1] - 20, 600 + OFF, 80);
+		V(mo, "THEN pane 3 from the passage: its tenant, the BFG", PMID[2] + 20, 600 + OFF, 100);
+		V(mo, "THEN the passage: pens 2 and 3's panes and levers", -620, 610 + OFF, 20);
+		V(mo, "THEN the leg: the hint, the west hatch, the turnstile, IN", -1024, 720 + OFF, 60);
+		V(mo, "NOW the leg: the hint aged, the west hatch", -1024, 720, 60);
+		V(mo, "THEN the east turnstile from the run: OUT", -60, 1150 + OFF, 280);
+		if (S()) { SetGate(27, 1); SetGate(26, 1); View(mo, "THEN pen 3, its gate open, the BFG (its tenant asleep)", PMID[2], 1150 + OFF, 270, 8); Next(); }
+		if (S()) Wait(139);
+		V(mo, "THEN pen 2, its gate open, the prize", PMID[1], 1150 + OFF, 270, 8);
+		V(mo, "NOW pens 2 and 3 from the run: the tenants' bones", -350, 1150, 250, 8);
+		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews3=1"); Next(); }
 	}
 
 	// === MODE=5: the tour of the look board (tools/dogs23.py; tools/board23_shots.sh, whose header numbers the

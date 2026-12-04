@@ -1132,8 +1132,11 @@ class KennelTest : EventHandler
 	// panes x 792..856 and 1064..1128 (y 816..832). Everything THEN, the clocked door hung by the script.
 	// The part by the cvar ajar_k8 (EXTRA="+set ajar_k8 B"): A the pairs (the default), B the player steps
 	// aside, C the demons in between, D all three, E the glass, the walk and bones for good (the checks), G
-	// views (CFG=smoke_KENNEL_8g.cfg). The pairs by ajar_k8pairs, digits 0..7 (EXTRA="+set ajar_k8pairs 015"):
-	// A all eight unless said, B the first three, D the first two, E the first (its bones trial).
+	// views (CFG=smoke_KENNEL_8g.cfg). The pairs by ajar_k8pairs, digits 0..8 (EXTRA="+set ajar_k8pairs 015"):
+	// A the first eight unless said, B the first three, D the first two, E the first (its bones trial). Pair 8
+	// (2026-12-04, for MAP23's third version: a hell knight behind a mancubus) is run only when named. The
+	// trials a pair by ajar_k8trials (A to D; 5 unless said), a trial's longest by ajar_k8tics (A to D; unless
+	// said 2100, D 3150): EXTRA="+set ajar_k8pairs 8 +set ajar_k8trials 10 +set ajar_k8tics 4200".
 	// Tenants are spawned asleep and deaf (ambush), facing east, in their cells' middles. Standing still the
 	// player never wakes them (Doom's look sees only in front of a monster), so at the trial's tic 35 he makes
 	// the noise of a shot (SoundAlert, as a shot of his does): a deaf monster that has sight of him wakes. Tics
@@ -1155,8 +1158,10 @@ class KennelTest : EventHandler
 		return k == 0 ? "Fatso" : k == 1 ? "HellKnight" : k == 2 ? "Revenant" : k == 3 ? "Arachnotron" : k == 4 ? "BaronOfHell" : "Cacodemon";
 	}
 	// the pairs (Y behind in cell 3, X in front in cell 2)
-	static int PairY(int p) { static const int YK[] = { 0, 0, 3, 3, 4, 4, 2, 1 }; return YK[p]; }
-	static int PairX(int p) { static const int XK[] = { 1, 2, 1, 0, 2, 0, 1, 5 }; return XK[p]; }
+	static int PairY(int p) { static const int YK[] = { 0, 0, 3, 3, 4, 4, 2, 1, 1 }; return YK[p]; }
+	static int PairX(int p) { static const int XK[] = { 1, 2, 1, 0, 2, 0, 1, 5, 0 }; return XK[p]; }
+	int k8trials, k8tics;      // trials a pair, a trial's longest (0: the part's own)
+	int TicsOr(int dflt) { return k8tics > 0 ? k8tics : dflt; }
 
 	string k8part;
 	Array<int> k8pairs;
@@ -1375,13 +1380,17 @@ class KennelTest : EventHandler
 			let pc = CVar.FindCVar("ajar_k8pairs");
 			string ps = pc ? pc.GetString() : "";
 			if (ps == "") ps = k8part == "B" ? DEF_B : k8part == "D" ? DEF_D : k8part == "E" ? "0" : "01234567";
-			for (int i = 0; i < int(ps.Length()); i++) { int d = ps.ByteAt(i) - 48; if (d >= 0 && d < 8) k8pairs.Push(d); }
+			for (int i = 0; i < int(ps.Length()); i++) { int d = ps.ByteAt(i) - 48; if (d >= 0 && d < 9) k8pairs.Push(d); }
+			let tc = CVar.FindCVar("ajar_k8trials");
+			k8trials = tc && tc.GetInt() > 0 ? tc.GetInt() : 5;
+			let lc = CVar.FindCVar("ajar_k8tics");
+			k8tics = lc ? lc.GetInt() : 0;
 			ClearNowMonsters();
 			mo.player.cheats &= ~CF_GODMODE;
 			mo.bDontThrust = true;
 			HangNow();
 			k8on = true;
-			Info(String.Format("k8 part %s, pairs %s", k8part, ps));
+			Info(String.Format("k8 part %s, pairs %s, %d trials a pair, longest %d tics", k8part, ps, k8trials, TicsOr(k8part == "D" ? 3150 : 2100)));
 			Next();
 		}
 		if (S()) { Check("k8DoorHung", clocked.frame == F(101) && th.Linked(), h.said); Next(); }
@@ -1421,11 +1430,11 @@ class KennelTest : EventHandler
 				holdAt = mo.pos;
 				Info(String.Format("k8 t%+d the player steps %s to %s", t, movedAside > 0 ? "north" : "south", Where(mo)));
 			}
-			if ((deadWho && t >= deadAt + 105) || t >= 2100)
+			if ((deadWho && t >= deadAt + 105) || t >= TicsOr(2100))
 			{
 				K8Report(p);
 				k8trial++;
-				if (k8trial >= 5) { k8trial = 0; k8pi++; }
+				if (k8trial >= k8trials) { k8trial = 0; k8pi++; }
 				if (k8pi < k8pairs.Size()) JumpTo(top);
 				else { K8Clean(); hold = false; Next(); }
 			}
@@ -1459,13 +1468,13 @@ class KennelTest : EventHandler
 			K8Tick(mo, t);
 			bool over;
 			int lastDog = LastDogDeath();
-			if (all) over = (DogsAlive() == 0 && deadWho && t >= max(lastDog, deadAt) + 105) || t >= 3150;
-			else over = (DogsAlive() == 0 && t >= lastDog + 105) || t >= 2100;
+			if (all) over = (DogsAlive() == 0 && deadWho && t >= max(lastDog, deadAt) + 105) || t >= TicsOr(3150);
+			else over = (DogsAlive() == 0 && t >= lastDog + 105) || t >= TicsOr(2100);
 			if (over)
 			{
 				K8Report(all ? p : CK[k8pi]);
 				k8trial++;
-				if (k8trial >= 5) { k8trial = 0; k8pi++; }
+				if (k8trial >= k8trials) { k8trial = 0; k8pi++; }
 				if (k8pi < (all ? k8pairs.Size() : 3)) JumpTo(top);
 				else { K8Clean(); hold = false; Next(); }
 			}
