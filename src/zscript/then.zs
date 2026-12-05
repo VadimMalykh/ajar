@@ -1037,7 +1037,7 @@ class AjarThenHandler : EventHandler
 			int t = when.TimeOf(a.pos.xy);
 			if (t == AjarThen.T_AFTER) continue;           // AFTER has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)
-				if (!Joined(u, t) && !StandsIn(a, u) && !Returns(a, u)) OldCorpse(a, a, u);
+				if (!Joined(u, t) && !StandsIn(a, u) && !Returns(a, u) && !(u == AjarThen.T_NOW && AjarHinge.NoNow())) OldCorpse(a, a, u);     // (no NOW: hinge.zs)
 		}
 	}
 
@@ -1079,7 +1079,7 @@ class AjarThenHandler : EventHandler
 		if (!ready || !when || !a || !a.bIsMonster) return;
 		int t = when.TimeOf(a.pos.xy);
 		if (t == AjarThen.T_AFTER) return;              // (AFTER: no corpse at another time)
-		for (int u = AjarThen.T_NOW; u < t; u++) DiedAt(a, u);
+		for (int u = AjarThen.T_NOW; u < t; u++) if (!(u == AjarThen.T_NOW && AjarHinge.NoNow())) DiedAt(a, u);     // (no NOW: hinge.zs)
 	}
 
 	void DiedAt(Actor a, int u)

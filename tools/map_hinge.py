@@ -153,11 +153,12 @@ def frame_thing(p, n, d, fid):
                          single=True, coop=True, dm=True))       # args[4] NO_TENYEAR (then.zs): not the ten-year door's
 
 
-def hinge_faces(p, eve):
+def hinge_faces(p, eve, doors=None):
     """Each hinge doorway: deeper, its two faces portal lines (Line_SetPortal at load, then their own special back:
-    note()), a frame at it; on the eve its door sector open and its faces Ajar's."""
+    note()), a frame at it; on the eve its door sector open and its faces Ajar's. `doors`: another level's hinge doors
+    (MAP27's, tools/map_vacant.py), DOORS's form."""
     k = (EVE_N if eve else AFTER_N)
-    for n, d in DOORS.items():
+    for n, d in (doors or DOORS).items():
         deepen(p, n, d)
         fid, xid = FRAME0 + n + THEN_ID * (BEFORE if eve else THEN), FAR0 + n + THEN_ID * (BEFORE if eve else THEN)
         top = own_side(p, d["frame"])["texturetop"]
@@ -191,9 +192,11 @@ def hinge_faces(p, eve):
                 s["id"] = tag
 
 
-def arches(p):
-    """The eve: Hell's marble doors, and every door that asks for a key, bare arches."""
-    secs = set(ARCHES)
+def arches(p, more=ARCHES, doors=None):
+    """The eve: Hell's marble doors, and every door that asks for a key, bare arches. `more`, `doors`: another level's
+    arches and hinge doors (MAP27's)."""
+    doors = doors or DOORS
+    secs = set(more)
     for l in p.lines:
         if l is not None and l.get("special") == 13 and "sideback" in l:
             secs.add(p.sides[l["sideback"]]["sector"])
@@ -204,7 +207,7 @@ def arches(p):
         if (a in secs or b in secs) and l.get("special") and l.get("special") != 156:
             p.set_line(i, None)
     for s in sorted(secs):
-        if s in (d["sector"] for d in DOORS.values()):
+        if s in (d["sector"] for d in doors.values()):
             continue
         p.sectors[s]["heightceiling"] = open_height(p, s)
         p.notes.append(f"sector {s}: a bare arch on the eve")
@@ -264,10 +267,11 @@ def own_map():
     return m
 
 
-def found_room(m, t):
+def found_room(m, t, secret=None):
     """The found door's room, west of closet 129 (MAP27's numbers; t.then and t.before place them): its far side in the
     south wall at both times; on the eve the cause's lever in the north wall; AFTER the gate in the north wall (shut
-    until the cause is 1) and an alcove behind it, the secret way out."""
+    until the cause is 1) and an alcove behind it, standing for the secret way out. `secret` (MAP27, tools/map_vacant.py):
+    instead of the alcove, secret(m, t, (x1, y, x2)): the way out behind the gate, from y between x1 and x2 northward."""
     both = (THEN, BEFORE)
     x0, y0, x1, y1 = FOUND_ROOM
     z = FOUND_FLOOR
@@ -288,7 +292,10 @@ def found_room(m, t):
     g = (x1 - 96, y1, x1 - 32, y1 + 16)
     t.then.room(g, floor=z, ceil=z, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=GATE_TAG,
                 raw={"user_ceils": 1, "user_c0": z, "user_c1": z + 96, "user_hold": 1})
-    t.then.room((x1 - 128, y1 + 16, x1, y1 + 144), floor=z, ceil=z + 128, light=255)
+    if secret:
+        secret(m, t, (x1 - 96, y1 + 16, x1 - 32))
+    else:
+        t.then.room((x1 - 128, y1 + 16, x1, y1 + 144), floor=z, ceil=z + 128, light=255)
 
 
 def level(wadf, xl):

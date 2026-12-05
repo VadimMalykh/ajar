@@ -1391,10 +1391,11 @@ class AjarHandler : EventHandler
 		// mode 2 is a tour of it as it is played, so it keeps them.)
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's, the eight doors lab's and MAP26's tests clear what they do not use;
+		// MAP27's tests hold id's monsters still, map27test.zs;
 		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
-			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER"))
+			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1681,6 +1682,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "AFTER") return;     // and the after lab (aftertest.zs)
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
+		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

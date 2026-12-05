@@ -117,7 +117,7 @@ class AjarClassic : EventHandler
 			t = th.musicOff ? AjarThen.T_NOW : th.when.TimeOf(mo.pos.xy);
 			let lk = AjarLeakHandler.Get();
 			if (t == AjarThen.T_BEFORE) m = AjarThenHandler.BEFORE_MUSIC;
-			else if (t == AjarThen.T_THEN) m = th.ThenMusic();
+			else if (t == AjarThen.T_THEN) m = AjarHinge.Vacant() && m != "" ? m : th.ThenMusic();     // (MAP27: by place AFTER, The Chasm its own)
 			else if (m != "") { if (lk) doomMusic = m; }
 			else if (t == AjarThen.T_AFTER && AjarThenHandler.AfterMusic() != "") m = AjarThenHandler.AfterMusic();
 			else

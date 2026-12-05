@@ -22,7 +22,7 @@ class HingeTest : EventHandler
 	AjarThenHandler th;
 	AjarClassic c;
 	AjarThen when;
-	AjarDoor door[5];
+	AjarDoor door[6];                        // (1 to 4 the lab's; 5 MAP27's The Chasm's door)
 	AjarDoor ten, green, found;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "HINGE"; }
@@ -547,6 +547,21 @@ class HingeTest : EventHandler
 	}
 
 	// === MODE=5: company ===========================================================================================
+	const FOLLOW_TRIES = 6;
+	int impFollowedAt, impFollowedTry;
+	void FollowTrial(Actor mo, int k)
+	{
+		bool go = !impFollowedAt;
+		if (At() && go) { PutImp(Off(AF + 1, 200), InAngle(AF + 1) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); PoseAt(mo, AF + 1, 48); PressUse(mo); }
+		if (Seg(30) && tt == 29 && go) { Into(mo, AF + 1, 48); }
+		if (Seg(30) && tt == 29 && go) { Keys(); Info(String.Format("trial %d: the player through doorway 1 AFTER: ", k) .. Where(mo)); PoseV(mo, Off(AX + 2, 220), InAngle(AX + 2) + 180); }
+		if (Seg(300) && go)
+		{
+			if (imp && imp.health > 0 && imp.target != mo) imp.target = mo;
+			if (imp && (imp.pos.xy - Off(AX + 2, 100)).Length() < 200 && Past(AX + 2, imp.pos.xy) < 0) { impFollowedAt = tt + 1; impFollowedTry = k; }
+			else if (tt == 299) Info(String.Format("trial %d: the imp did not come through: %s; doorway 1 open %.0f", k, Where(imp), Opening(DoorSec(AF + 1))));
+		}
+	}
 	Actor baron;
 	int impEveAt;
 	Vector2 baronAt;
@@ -554,15 +569,17 @@ class HingeTest : EventHandler
 	void Company(Actor mo)
 	{
 		// a monster AFTER follows the player through a moved old door (door 2 moved into doorway 1 on the eve: AFTER
-		// doorway 1 opens onto room 86)
+		// doorway 1 opens onto room 86). Up to FOLLOW_TRIES trials, each the player opening doorway 1 (id's Door_Raise:
+		// open about 150 tics), going through and standing in room 86, the imp 200 out in front of the doorway after
+		// him: Doom's chase is random, and in about one trial in three (6 of 17 on 2026-12-05) the imp steps aside of the
+		// doorway, loses the player's image through it, makes for where the player really is and ends against the
+		// hall's wall (traced). The check: it came through in one of six trials (all six fail by chance about once in
+		// 500 runs).
 		if (At()) { HangIn(door[2], EF + 1, mo); h.carried = null; mo.player.cheats &= ~CF_NOTARGET; }
-		if (At()) { PutImp(Off(AF + 1, 200), InAngle(AF + 1) + 180); imp.speed = 8; imp.target = mo; imp.SetState(imp.SeeState); PoseAt(mo, AF + 1, 48); PressUse(mo); }
-		if (Seg(30) && tt == 29) { Into(mo, AF + 1, 48); }
-		if (Seg(30) && tt == 29) { Keys(); Info("the player through doorway 1 AFTER: " .. Where(mo)); PoseV(mo, Off(AX + 2, 220), InAngle(AX + 2) + 180); }
-		if (Seg(300))
+		for (int k = 1; k <= FOLLOW_TRIES; k++) FollowTrial(mo, k);
+		if (At())
 		{
-			if (imp && imp.health > 0 && imp.target != mo) imp.target = mo;
-			if (tt == 299) Check("impFollowsThroughMovedDoor", imp && (imp.pos.xy - Off(AX + 2, 100)).Length() < 200 && Past(AX + 2, imp.pos.xy) < 0, Where(imp));
+			Check("impFollowsThroughMovedDoor", impFollowedAt > 0, impFollowedAt > 0 ? String.Format("through on trial %d of %d, %d tics after the player; %s", impFollowedTry, FOLLOW_TRIES, impFollowedAt, Where(imp)) : Where(imp));
 		}
 		// through the ten-year door to the eve
 		// through the ten-year door to the eve: the player walks through it AFTER with the imp after him, and on (as the
