@@ -266,8 +266,10 @@ hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve
 ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The version is decided by the session
 (2026-12-05, not read by Vadim: "MAP27 "Vacant Possession": the version as decided", at the end: five doors for
 five doorways, the night room's door in the front doorway, the breach AFTER, The Chasm's ledges behind a door
-delivered by mistake, the found door in id's secret closet; the model finds nothing lost). Still to come, in this
-order: the hinge lab (being built), the look board for the eve, the build, as one version with nothing left out.
+delivered by mistake, the found door in id's secret closet; the model finds nothing lost). The hinge lab is built
+and in main (2026-12-05; Vadim looked at it: "Checked lab, looks good"). Still to come: the build (two stages,
+being built), then the eve in the Institute's look (Vadim's idea, 2026-12-05: "MAP27: the eve wears the
+Institute's look", at the end; it takes the place of the board of three looks).
 It carries: the secret way out to MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (The
 Chasm's ledges), and "Doom's own doors taken off their hinges".
 
@@ -38873,3 +38875,33 @@ the piers or the longer run break in a way that is not the test's own coordinate
 
 **It will owe when built**: played by hand; the new fights tuned by play; a look board for the public rooms if
 Vadim wants one.
+
+## MAP27: the eve wears the Institute's look (Vadim's idea, 2026-12-05; not built)
+
+**Vadim**, 2026-12-05, while the level's first stage was being built: "Also possible idea for map27, as we already
+have temp doors, maybe we make version of one Doom map as part of institute?", and in the next message: "So map
+itself still recognizable (by geometry) but it wears our institute look". The same day he looked at the hinge lab:
+"Checked lab, looks good".
+
+**Taken** (Claude on Fable; how it is read, and what follows from it, is Claude's):
+- **The eve's house is the Institute's.** Monster Condo's geometry as id made it, so that anybody who knows the
+  map knows where they stand, and on it the Institute's own look (MAP11's Post Box: green or blue oil paint over
+  yellowed whitewash, brown lino, the Institute's lamps and plates) in place of id's textures. AFTER is id's, as
+  decided. This is the leak told the other way round (MAP25: a place of the Institute is Doom's once the leak has
+  it): here the player meets the place as Doom's first and walks back to the day before it was.
+- **The name holds better than before.** "Vacant Possession": the Institute has moved out of this house and hands
+  it over empty; the doors are off their hinges and lean where the removal men left them; ten years on it is
+  Monster Condo. The words of "the version as decided" that speak of a house not yet fitted out and of carriers
+  are to be read so. Nothing of the puzzle, the rules, the model or the two stages' briefs changes.
+- **No board of three wall looks.** The Institute's walls, floors and ceilings are not up for choice (Vadim,
+  2026-11-28 and 2026-12-04: the Institute is one place and looks the same in every level). What is shown to him
+  is the house in that look, shot from the level's tour, with the things that are this level's own named beside
+  the shots for his word: the leaves of the three numbered doors and of the night room's door on the eve (the
+  Institute's panelled doors with the brass numerals, whose old selves AFTER are id's leaves, as the house is
+  id's then; or id's leaves at both times, as the hinge lab has them and as he saw them), the doorway shut for
+  good AFTER, the bare doorway of the night room, what stands in the rooms on a house's last day (crates, bare
+  shelves in the library, dust sheets), and how old the paint is (NOW's worn look, thirty years on).
+- **Not the Institute's:** The Chasm behind its door (Hell's at both times), the night room, and AFTER.
+- **The order.** The level's two stages go on as briefed, the eve in the hinge lab's first take behind the look's
+  switch (`AJAR_LOOK27`); the Institute's look is the task after them, in the same worktree if the stages are in
+  by then, and the level is not called finished without it.
