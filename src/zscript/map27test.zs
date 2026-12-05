@@ -357,6 +357,9 @@ class Map27Test : HingeTest
 		if (At()) { PoseT(mo, 1, -170, 1408, 0); PressUse(mo); }
 		if (Seg(40) && tt == 39) Check("afterRedDoorFromBehind", Opening(level.PointInSector(A(-132, 1408))) >= 56, String.Format("open %.0f", Opening(level.PointInSector(A(-132, 1408)))));
 		Go("afterCorridorToCellar", "-100,1366;48,1366", 1, 90, 48, 1366);
+		// the red door from the cellar's side, shut again, no skull in hand: refused
+		if (Seg(160) && tt == 159) { Info(String.Format("the red door before the cellar's USE: open %.0f", Opening(level.PointInSector(A(-132, 1408))))); Pose(mo, (-128 + SHIFT + 32), 1408, 180); PressUse(mo); }
+		if (Seg(40) && tt == 39) Check("afterRedDoorFromCellarRefusesNoSkull", !mo.CountInv("RedSkull") && Opening(level.PointInSector(A(-132, 1408))) < 1, String.Format("open %.0f", Opening(level.PointInSector(A(-132, 1408)))));
 		// the cellar's teleporter (827) to 54, and from there into the central hall (line 524 opens the bars 55)
 		if (At()) { PoseT(mo, 1, 48, 1430, 90); Keys(WALKKEY); }
 		if (Seg(20) && tt == 19) { Keys(); Check("afterCellarTeleporterTo54", mo.pos.x > (1480 + SHIFT) && mo.pos.x < (1728 + SHIFT) && mo.pos.y > -128 && mo.pos.y < 320, Where(mo)); }
