@@ -857,8 +857,8 @@ extend class OpenDoorTest
 		}
 		if (End(40)) { Check("nvNeckDoorUseFromEntrywayNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow()); Pose(mo, NECK_X, 1760, 270); PressUse(mo); }
 		if (End(40)) Check("nvNeckDoorUseFromThePassageNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow());
-		if (At()) NeckView(mo, 400, 1590, 115, 0, "NOW from Entryway's green corridor, north-west at the neck (Vadim's spot of 2026-12-05 as near as known): the red skull's door standing open, the yellow door beyond");
-		if (End(140)) NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the neck, the red skull's door standing open (its lip, its jambs), the stub of the passage, the yellow door");
+		if (At()) { HideNear(352, 1620, 192, true); NeckView(mo, 300, 1560, 75, 0, "NOW from Entryway's green corridor, north-north-east at the neck (Vadim's spot and angle of 2026-12-05 as near as known: the wall west of the neck near, the neck's east side seen): the red skull's door standing open, the yellow door beyond"); }
+		if (End(140)) { HideNear(0, 0, 0, false); NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the neck, the red skull's door standing open (its lip, its jambs), the stub of the passage, the yellow door"); }
 		if (End(140)) NeckView(mo, 352, 1676, 90, -10, "NOW under the open door's lip, from Entryway's side: the lip DOOR3, the jambs DOORRED");
 		if (End(140)) NeckView(mo, 352, 1696, 70, 0, "NOW in the neck, north-east: the stub's east wall, the machine hall's doorway the passage's wall");
 		if (End(140)) NeckView(mo, 352, 1840, 270, 0, "NOW from the stub, south: the neck open into Entryway's green corridor");
@@ -874,6 +874,16 @@ extend class OpenDoorTest
 		if (End(60)) { Check("nvNeckDoorOpenAfter", NeckDoorAfter() >= 60, NeckDoorState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door open, from the passage, south"); }
 		if (End(140)) NeckView(mo, NECK_X + AX, 1560, 90, 0, "AFTER, the red skull's Doom door open, from Entryway's side, north");
 		if (End(140)) Done();
+	}
+	// (the view from Vadim's spot only) Entryway's monsters NOW between it and the neck hidden for its shot, shown again
+	// at the next; nothing of MODE=14 is about them
+	Array<Actor> hidden;
+	void HideNear(double x, double y, double r, bool hide)
+	{
+		if (!hide) { for (int i = 0; i < hidden.Size(); i++) if (hidden[i]) hidden[i].bInvisible = false; hidden.Clear(); return; }
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && !a.bInvisible && (a.pos.xy - (x, y)).Length() < r) { a.bInvisible = true; hidden.Push(a); }
 	}
 	void NeckView(Actor mo, double x, double y, double ang, double pitch, string what)
 	{
