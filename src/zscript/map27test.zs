@@ -61,7 +61,7 @@ class Map27Test : HingeTest
 	// The Chasm's ledges, from corridor 50 at the ledges' mouth to platform 31 (MAP24's numbers): eight wide at the
 	// start, round pit 54's ring, along the south edge, round pit 63, the west edge, the arm to the 64 gap, across it
 	string Ledge() { return "-1170,-772;-1476,-772;-1476,-516;-2936,-516;-2936,-136;-3232,-136;-3232,448;-3150,448;-2944,448"; }
-	string LedgeBack() { return "-3010,448;-3150,448;-3232,448;-3232,-136;-2936,-136;-2936,-516;-1476,-516;-1476,-772;-1170,-772;-1110,-772"; }
+	string LedgeBack() { return "-3150,448;-3232,448;-3232,-136;-2936,-136;-2936,-516;-1476,-516;-1476,-772;-1170,-772;-1110,-772"; }
 	bool InChasm(Actor a, int t) { Vector2 p = a.pos.xy - K(0, 0, t); return TimeOf(a) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE) && p.x > -3712 && p.x < -768 && p.y > -2400 && p.y < 1600; }
 
 	override void WorldThingDamaged(WorldEvent e)

@@ -245,13 +245,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
     the sprung frames and the frames inside a level that take one door (MAP12's booth, MAP24's 126 and 146).
   - A built way out comes down again since 2026-12-02 ("A built way out comes down again"): with an open frame
     the swap there (another door for the one that made the way out) shuts it, as it does in MAP20's.
-- **B: puzzle places of other Doom II maps, combined with Ajar's puzzles** (owed, nothing designed). Vadim,
-  2026-12-03: "Maybe also take parts of other mentioned Doom maps, most recognizable puzzled parts, and combine them
-  some interesting way with our own puzzles?" Doom II only. To be settled with him once the fourth version is
-  played. The session's candidates (Claude on Fable): The Pit, Nirvana's key trap, The Chasm's ledges, Monster
-  Condo's library. **Settled 2026-12-05** (Vadim, on MAP27's concept: "All agreed"): they are MAP27's, not a fifth
-  version of MAP26: Monster Condo is MAP27's own place, and one or two of the others stand behind foreign doors
-  there ("MAP27 "Vacant Possession"", the concept, at the end). Struck here when MAP27's version has them.
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
@@ -261,17 +254,23 @@ frame takes any door" (below: the other maps' frames stay owed there).
 
 ### MAP27 "Vacant Possession"
 
-Not built. The concept is agreed (2026-12-05: "MAP27 "Vacant Possession": the eve, and Doom's own doors off their
-hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve ten years before, joined by a
-ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The version is decided by the session
-(2026-12-05, not read by Vadim: "MAP27 "Vacant Possession": the version as decided", at the end: five doors for
-five doorways, the night room's door in the front doorway, the breach AFTER, The Chasm's ledges behind a door
-delivered by mistake, the found door in id's secret closet; the model finds nothing lost). The hinge lab is built
-and in main (2026-12-05; Vadim looked at it: "Checked lab, looks good"). Still to come: the build (two stages,
-being built), then the eve in the Institute's look (Vadim's idea, 2026-12-05: "MAP27: the eve wears the
-Institute's look", at the end; it takes the place of the board of three looks).
-It carries: the secret way out to MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (The
-Chasm's ledges), and "Doom's own doors taken off their hinges".
+Built (2026-12-05: "MAP27 "Vacant Possession": as built (2026-12-05)", at the end): Monster Condo at two times, the
+five doors, the breach, The Chasm's ledges behind its door, the found door and the secret way out to MAP34. MAP26's
+"puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
+  still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
+  at a walk, and the lava pits' pads (AFTER a fall costs 40 to 60 health) are the places to watch.
+- **A: The eve in the Institute's look** (Vadim, 2026-12-05: "MAP27: the eve wears the Institute's look", near the
+  end of PLAN.md; it takes the place of the board of three looks): not built; the eve wears the hinge lab's first
+  take.
+- **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
+  ("MAP27 comes just before the trip THEN to the depot").
+- **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
+  the house D_ROMER2, The Chasm D_THEDA3; the eve AJM_EMY3.)
+- **B: Where the level's way out leads**: `next = "MAP27"` until MAP28 is built, so the plain way out begins the
+  level again.
+- **C: id's island 64 in The Chasm** (two items) is out of reach: its pads lead to corridor 50 as every pad does.
+  To keep, or a way to it, as Vadim says.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -303,15 +302,6 @@ Chasm's ledges), and "Doom's own doors taken off their hinges".
 day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
-- **A: the secret way in from MAP26 or MAP27.** MAP26's first version exists since 2026-12-01 (MAP27 does not);
-  no way in is built, so MAP34 is reached by `MAP=MAP34 ./run.sh` only. Plan: "room 5 in small" (a door found
-  hanging that the player has yet to hang: the FOUND lab's room, now MAP34's room 6), as the outline has it; not
-  designed. Open before it can be: MAP26 is a level of Doom's rooms in the classic package with monsters and no
-  room of goes, and the found door needs goes (so a sealed room of goes with no monsters inside MAP26, or the way
-  in from MAP27); MAP26's own list leaves its secret way out to MAP27's outline. **Settled** (Vadim, 2026-12-02:
-  "Yes, let's do secret exit in map27"): the way in is from MAP27, designed with MAP27's outline; MAP26 has no
-  secret way out ("The secret way out is MAP27's", at the end). In MAP27's concept (agreed 2026-12-05): the one
-  door AFTER that is new and comes off, hung on the eve in its own doorway; no copies of the player are needed.
 - **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
   version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
   through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
@@ -329,8 +319,9 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played.
 - **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
-  level again. Settled with the secret way in from MAP27 (A, above): the map MAP27's secret way out would have
-  led to without it, or as Vadim says then.
+  level again. MAP27's secret way out now leads in (built 2026-12-05: the found door, its room and the gate, an
+  Exit_Secret to MAP34: "MAP27 "Vacant Possession": as built (2026-12-05)"); MAP34's own way out is to lead where
+  MAP27's plain way out leads (MAP28), or as Vadim says then.
 
 ### Across the maps: seen early, explained later
 
