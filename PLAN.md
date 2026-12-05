@@ -152,6 +152,11 @@ own; no board was promised.
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
   the way AFTER, in one step", at the end of this file).
+- Not played by hand: the version of 2026-12-05 from Vadim's play notes (the yellow door seen and used NOW again
+  through the neck, open for good; the cloakroom's backpack THEN; AFTER the court, the wells and the yards one
+  storey; the far sides' shut faces and the machine's frame AFTER eighty years old: "MAP25: the yellow door NOW, the
+  cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)", at the end of this file). Its views
+  were looked at in shots, not in play.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
@@ -189,8 +194,10 @@ frame takes any door" (below: the other maps' frames stay owed there).
     hung there is a way into the night room, so the door that belongs there need not be carried in "on foot or
     not at all"). So map by map the solver has to say what an open frame does to the level's puzzle; where it
     lets the player round the level's way in for that door, that is the thing to solve or to accept with Vadim,
-    not to pass over. (MAP26's fourth version settled it with a grille that has no gap: BLUE's far side is a look
-    and no way, so an open frame lets nobody round anything.)
+    not to pass over. (MAP26 settled it with a pane of glass in the mouth of BLUE's far side (2026-12-05; its fourth
+    version had a grille with no gap across the room until then): BLUE's far side is a look and no way, so an open
+    frame lets nobody round anything. Vadim wants no grille in any night room: "This idea with grid in way-out is
+    not great ... Way-out should be clean" (MAP24), "Same for map26 - don't like grid here at all", 2026-12-05.)
   - The inlay in the door's colour is the frame saying which door it wants: whether it goes with the refusal
     (plain brass, as MAP20's and MAP26's) is Vadim's to say.
   - MAP17's frame is barred the other way (it takes any door but its own, `barred=True`): the same kind of
@@ -216,10 +223,13 @@ frame takes any door" (below: the other maps' frames stay owed there).
 
 Not built. The concept is agreed (2026-12-05: "MAP27 "Vacant Possession": the eve, and Doom's own doors off their
 hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve ten years before, joined by a
-ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The order: the hinge lab, the rooms read and
-the version as decided with its model, the look board for the eve, the build. It carries: the secret way out to
-MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (the foreign doors), and "Doom's own doors
-taken off their hinges".
+ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The version is decided by the session
+(2026-12-05, not read by Vadim: "MAP27 "Vacant Possession": the version as decided", at the end: five doors for
+five doorways, the night room's door in the front doorway, the breach AFTER, The Chasm's ledges behind a door
+delivered by mistake, the found door in id's secret closet; the model finds nothing lost). Still to come, in this
+order: the hinge lab (being built), the look board for the eve, the build, as one version with nothing left out.
+It carries: the secret way out to MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (The
+Chasm's ledges), and "Doom's own doors taken off their hinges".
 
 ### MAP31 "This Is Where We Came In"
 
@@ -34785,6 +34795,13 @@ modes), `thenmap.zs` (MODE=40 with AFTER), `leak.zs` (a leaf AFTER's sounds coun
   AJARCHF, AJBOLT, AJIB43, AJIDS3, AJIDT3, AJIMC3, AJLITE, AJTF1..3, AJTR1..3, AJTRIM, AJTRIMF, AJUDU3, AJXA2,
   AJXF2). Doom's decor of a region taken NOW stands AFTER too, always (51; 11 left out where a thing of the fight
   stands). No new art: nothing drawn.
+  (2026-12-05: two things here are no longer so. The court, the light wells and the yards AFTER are no longer as
+  tall as NOW's: their sky is at the spine's height (192, not 512), so the walls round them stand one storey, and
+  the gallery's windows onto the court are not built AFTER. The frames' and far sides' names are no longer left
+  as NOW's: since 2026-12-04 the look's base ages the frames' recesses, the far sides' surrounds and the brass frame
+  ("Look: MAP25's AFTER, the board"), and since 2026-12-05 also the far sides' shut faces (AJDEn) and the machine's
+  frame (AJ0CKTR, AJ0CKTF). "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames
+  old (built 2026-12-05)", at the end of this file.)
 - *The sky* over C to F: 44 sectors `F_SKY1` (MAPINFO's SKY1), the walls to their height, D4, D5, D6 keep their
   lintels.
 - *The rubble* (floor raised, `ROCK3` faces, `FLAT5_7` top): W3's stair's foot (W3_FOOT, 64 deep, the door's width)
@@ -35270,6 +35287,11 @@ Regression on the same package: `MAP=KENNEL` MODE=1 `checks=30 failed=0`, MODE=2
 
 ## MAP26 "Any Door Will Do": the fourth version, as decided (2026-12-03, Claude on Fable; built 2026-12-03: "... as built", below)
 
+(2026-12-05: the grille across the night room (point 4, point 5, "The model": NRW and NRE) is gone. Vadim: "Same for
+map26 - don't like grid here at all". The room is clean and whole; BLUE's far side is behind one pane of glass in
+its mouth instead, a look into the room and no way, so NRW and NRE stay two places with no way between: "MAP26: the
+night room without its grille", at the end.)
+
 **Vadim** (2026-12-03): "Let's go with our owed plans for map26 if it's not prevented by any other owed stuff, that
 should be done before it." Nothing prevents it: what stands before MAP26 in "The order" (MAP23's cells, the looks of
 17 and 18, the C items) touches no file of MAP26's, and MAP25's "the way out meets MAP26's start" changes only
@@ -35435,6 +35457,10 @@ him after this version is played: the session's candidates were The Pit, Nirvana
 Monster Condo's library).
 
 ## MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)
+
+(2026-12-05: the grille with no gap (`grille="shut"`, "The way out" below and its tests) is gone: `grille="glass"`,
+a pane in the mouth of BLUE's far side, the room whole; the supplies stay where they lie. "MAP26: the night room
+without its grille", at the end.)
 
 Built by a worker (Claude Opus) from the section above, in the task `map26-fourth`. Everything is as decided there
 but what is listed under "Different from the design".
@@ -35683,6 +35709,11 @@ AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1'
 - NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
   shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
   brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+  (2026-12-05: no longer so. The neck NOW is open for good again, so Entryway runs on into the stub of the passage
+  with Doom's yellow door at its end, used NOW with the yellow card as in Doom; the passage beyond it and the night
+  room NOW are reached that way, a dead end; only the machine hall, its corridor and the post stay sealed NOW, their
+  doorway in the passage the passage's wall NOW. "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one
+  storey and its frames old (built 2026-12-05)", at the end of this file.)
 - **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
   frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
   megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and
@@ -37817,6 +37848,385 @@ the found door's doorway; how MAP26's end meets this level's start (with what is
 
 **The order**: the hinge lab (the next section, to be written with its task); the rooms read and the version as
 decided, with its model; the look board for the eve; the build, as one version with nothing of it left out.
+
+## MAP27 "Vacant Possession": the version as decided (2026-12-05, Claude on Fable; not read by Vadim)
+
+Decided by the session on Vadim's "All agreed, please save in plan and start working on it" (the concept, above):
+every particular here is Claude's and none of it has been read by him. It settles the concept's "Open, for the
+version as decided". The house's rooms are the session's own reading of Monster Condo from the `doom2.wad` on this
+machine (sector numbers are id's); the hinge lab's numbers (its point 8) are the check, and the build reads them
+before it lays anything out. Where the two differ, the build stops and says so.
+
+**In one paragraph.** The house was handed over with its doors not hung. On the eve they lean where the carriers
+left them, five doors for five doorways: three of the house's own (brass numerals 1, 2, 3 on the leaf and over the
+doorway each belongs to), the night room's door, which somebody hung in the front doorway, and a door of another
+address, The Chasm's, delivered here by mistake. AFTER every doorway the eve left empty is shut for good, so
+Monster Condo cannot be walked as id laid it out: the first door of the level opens onto the night room, and the
+house is entered from its exit. The player hangs the house on the eve and hunts id's three skulls AFTER through
+what they hung. The house can never be put back as id had it: The Chasm's door has to hang somewhere, and wherever
+it hangs, the ledges lie across one of the ways.
+
+**The house, as read** (to be checked against the lab's numbers).
+- **The south hall** (94, 95 the start, 101, 105 to 111, 165, 168 to 170, 176, with id's closets round it): the
+  yellow skull lies in its south-east vault (153), reached through id's own traps. North wall: door 114, to the
+  central hall.
+- **The way round the south-west** (96, lift 98, 141, door 142, 139): from the south hall it is shut by block 97,
+  whose switch is on the far side (96). It ends at door 140, the yellow skull's (its lock is on this side; from
+  inside a switch opens it), and behind that **the twin hall** (115, 116), with id's secret closet (129, three
+  mancubi behind 130).
+- **The central hall** (0, 7, 10, 11, the octagon 28, 49, 56 to 59, 74, 83, 85): the red skull on its block (50),
+  lowered by the switch in the closet (63) behind the blue skull's door (64, 64 wide). Door 87 in its north-east
+  corner, to the north-east rooms.
+- **Room 8** (8, 20 to 23): id's way in is from the central hall's west arm (a switch opens 13, then the ledge 14
+  to 17 and a drop), its way out the stairs its switch raises and door 18. Door 24 in its east wall, to the closet
+  under the octagon (30, where the octagon's switch is); door 27 in its north wall, the yellow skull's (lock on
+  this side), to **the north-west hall** (26, 31 to 43), where the blue skull lies (43). The pit in that hall's
+  middle is a teleporter to the twin hall: id's way round, back to the start.
+- **The north-east rooms** (61, 62, 66, 70, 84, 86): a switch lowers 70, a drop into **the north cellar** (71, 72,
+  81). The cellar's teleporter leads to the east closet (53, 54) and so to the central hall. The red skull's door
+  (82) in the cellar's west end, with **the corridor** (77) and id's exit (79) behind it; from the corridor's side
+  that door asks for no skull.
+- id's order: the yellow skull, 114, the west arm and room 8, 27, the blue skull, the pit, the twin hall, 140, the
+  way round, the start; the blue door, the red skull, 87, the cellar, 82, out.
+
+**The two times.** One piece sewn twice, as the lab has it.
+- **AFTER** is id's level with id's monsters, items and skulls by skill, and three changes: (1) id's exit room (79)
+  is cut away and the night room stands in its place, entered from the corridor (77) through its north or south
+  wall, the brass frame (128 wide) in its east end and the far side of the night room's door in its west end; (2)
+  **the breach**: ten years on, the wall between the south hall and the central hall has come down beside door
+  114, a gap anybody walks and carries anything through, monsters too; (3) the house's three doorways and what
+  hangs in them follow the eve.
+- **The eve** is the same walls ten years earlier, lit and empty: no monsters, no items, no skulls, no lock
+  anywhere. The house's three doorways with hinges are 114, 87 and 27 (numerals 1, 2, 3). Every other door id's
+  player opens by hand (24, 18, 82, 140, 142, 64, 155) is an open arch on the eve, with no door in it: those
+  doors were hung later. The wall between the two halls is whole (no breach). Block 97 is down, door 13 open and
+  room 8's stairs up, so each part of the house is walked both ways; sector 70 is a lift worked from both ends;
+  the twin closets (130 and 46) stand open. The house's teleporters do nothing on the eve (the pit in the
+  north-west hall, the cellar's, the secret one, the one in block 97): they are Hell's. Where the exit will be
+  stands the same room, bare, and the brass frame's twin is a bare doorway in it.
+- So the eve is three parts that only doors join: the south (south hall, way round, twin hall), the middle
+  (central hall, room 8, the closet under the octagon) and the north (north-east rooms, cellar, corridor, night
+  room); the north-west hall is a fourth, a dead end behind door 3. AFTER the halls are one by the breach, and
+  id's one-way ways (the drops, the teleporters, the pit) are what they were.
+
+**The doors and the doorways.**
+
+| door | its look | opens onto | as the level begins |
+|---|---|---|---|
+| 1 | id's door 114, a brass 1 | the central hall (114's north side) | leans in the north cellar, on the eve |
+| 2 | id's door 87, a brass 2 | the north-east rooms | leans in the central hall, on the eve |
+| 3 | id's door 27, a brass 3 | the north-west hall | leans on the far platform of The Chasm's ledges, on the eve |
+| the night room's | of the house's make, no numeral (the look board says) | the night room's west end | hangs in doorway 1, on the eve |
+| The Chasm's | id's BIGDOOR3, no numeral | the corridor where The Chasm's ledges begin | leans in the closet under the octagon, on the eve |
+
+Doorways (all 128 wide, each takes any of the five): **1** in the south hall's north wall, **2** in the central
+hall, **3** in room 8 (AFTER it asks the yellow skull), **the brass frame** in the night room (a bare doorway on
+the eve), and **the far doorway** on The Chasm's far platform. Two narrow doors (64): **the ten-year door**, which
+leans by its frame in the south hall AFTER, a few steps from the start (the one frame with a twin, but for the
+found door's once that is empty), and **the found door** (below).
+
+**The rules, where this level says something new.**
+- A doorway with a door joins its room to the door's far side, both ways, at both times; AFTER as the door's old
+  self, in Doom's manner (the lab, 3). A doorway the eve leaves empty is a wall on the eve and shut for good AFTER.
+- **The lock stays with the doorway** (the session's change to the lab's point 4, sent to its builder): doorway 3
+  asks the yellow skull AFTER whatever hangs in it, and door 3 hung elsewhere asks nothing. A lock locks, a door
+  joins (MAP26's concept, 4).
+- **A house door is too wide for the ten-year frame**: the five wide doors never leave the eve, and the player
+  crosses with empty hands or a narrow door. (New; the lab does not show it. The frame refuses as a hatch does,
+  with words of its own.)
+- A carried door is never put down (the game's rule): it is hung, or swapped for a hung one. Five doors and five
+  doorways, and empty hands are needed to cross, so the level ends with every doorway full.
+- The night room's door hung in the brass frame makes the room open onto itself. On the eve that is a room and
+  no more; AFTER it is the way out (walking into either end ends the level). Any other door in the brass frame
+  opens onto its own room, at both times.
+- The night room is the clean room (no grille, no pane): its door cannot be carried in through itself, and the
+  other way in is the house's own, the cellar and the corridor. The brass frame takes any door. Neither of
+  Vadim's two wishes is given up here.
+
+**One way through** (the model's shortest: twelve moves of a door; the walking is the level).
+1. AFTER, the south hall: Doom. The yellow skull. Door 114 opens onto the night room; the corridor; the red
+   skull's door from behind; the cellar; its teleporter; the central hall; the breach; the start again. Every
+   other door of the house is shut for good.
+2. The ten-year door, hung in its frame: the eve. The same front door stands open on its hinges and comes off.
+3. Through it, the night room, the corridor, the cellar: door 1 leans there. Back to the south hall with it;
+   hung in doorway 1 it takes the night room's door down into the hand (a swap), and the central hall is open.
+4. The night room's door cannot be carried to its room through itself, and the north is now cut off. Hung in
+   doorway 2 it is a bridge to the north; door 2, which leans in the central hall, is swapped for it there, and
+   the night room's door is carried through door 2, the cellar and the corridor and hung in the bare doorway.
+5. The Chasm's door, from the closet under the octagon, into doorway 3: The Chasm, quiet. Across the ledges
+   to the far platform: door 3. Hung in the far doorway there it is the way from The Chasm to the north-west hall.
+6. AFTER: room 8, doorway 3 with the yellow skull, The Chasm's ledges with id's tenants, the far doorway, the
+   north-west hall, the blue skull, the pit, the twin hall, the way round, the start. The blue door, the red
+   skull. Door 2, the north-east rooms, the cellar, the red skull's door, the corridor, the night room: out.
+
+**What is free.** Six layouts end the level (the model lists them): door 1 or The Chasm's in the front doorway;
+doors 2, 3 and The Chasm's shared among doorway 2, doorway 3 and the far doorway. The Chasm's door can never hang
+in the far doorway (it cannot be carried through itself), so id's layout is never reached, and in each of the
+six the ledges lie on the way to the blue skull or on the way to the cellar. The player who minds the ledges
+under fire lays the house out twice: first with door 3 in doorway 2 (the blue and red skulls, by the house
+alone), then again on the eve for the cellar. "The arrangement is the map", and each fight is entered from where
+the player chose. On the eve the ledges are walked once at the least, to door 3; a door carried over and hung in
+the far doorway saves the walk back.
+
+**The Chasm, behind its door** (settles MAP26's "puzzle places of other Doom II maps"; one place, not two: the
+session's choice, the others stay candidates for later maps). The ledge cavern of Doom II's MAP24, cut as a
+piece and sewn twice: the nukage (0), the ledges (24: eight wide where they are thinnest), the pits and rings
+(25, 26, 54, 62, 63), the pads in the nukage, the corridor where the ledges begin (50, 178) and the platform at
+their far end (31). The door is id's blue-key door 179; its far side is 178. The far doorway is the opening
+from platform 31 to the rooms beyond (line 267, 128 wide), which are cut away; every other opening of the
+cavern is sealed. The pads in the nukage bring the player back to the corridor (50) at both times, so a fall
+costs the walk and nothing else. AFTER: id's monsters and items of the cavern by skill, the nukage as id made
+it. On the eve: nobody, nothing to take, the nukage harmless. If the cavern's line count or the load time with
+four big pieces is too much (the lab's point 8 says what two cost), the build says so before cutting anything.
+
+**The secret way out** (to MAP34). The found door hangs AFTER, new and open, in a 64-wide frame in the west wall
+of id's secret closet in the twin hall (129): who finds Monster Condo's secret finds the door. Its twin on the eve
+is an empty frame in the same closet, which says "A door hangs in this frame at a later time." to anything
+brought to it. Taken AFTER (the one door AFTER that comes off, FOUND's first line), it is carried round to the
+south hall, through the ten-year door, and round again on the eve (the way round is open then) and hung in the
+twin (FOUND's second line, for ten years). It hangs nowhere else: a found door goes where it was found (the door
+refuses, not the frames). Its room is a small one of Ajar's west of the closet; the lever is in it on the eve,
+and AFTER the same room has the gate, and behind the gate the secret way out. No copies of the player.
+
+**Nothing is lost** (the model proves it; this is why). On the eve every way is both ways, so the player walks
+back as they came and a door taken is a door in the hand. AFTER nothing is taken or hung but the two narrow
+doors, and every one-way way of id's ends in the two halls, which the breach joins to the ten-year door's
+frame. Without the breach the first walk of the level (the night room, the red door from behind, the cellar,
+the teleporter) ends in a central hall with no way out: the model run that way loses 512 states.
+
+**The model** (`tools/puzzle27.py`, written by the session; it goes in with the build, which runs it as the
+other levels' models are run). Fourteen places at two times, the player's own place and time, five wide doors
+(leaning, carried or hung), the ten-year door, the found door, the skulls and the three things AFTER that stay
+done (block 97, door 140 from inside, the lever). 80,498 states; the way out in 12 moves of a door, the secret
+way out in 10; from every state both are still reached; six layouts at the end. `nobreach` is the same check
+without the breach and must fail.
+
+**For the build to settle from the lab's report**, and to stop on if the answer breaks the above: that an old
+door AFTER works in Doom's manner or stands open (either serves); what the far side of a door shows and does
+while it hangs in the locked doorway before the skull is had (the model takes the lock both ways); id's switch
+that opens door 27 from inside (it must do nothing unless door 3 hangs in doorway 3); where the south hall has a
+wall for the ten-year door's frame and the two halls a place for the breach; the void for the night room west
+of the corridor and for the found door's room west of the closet; each link of "the house, as read".
+
+**Left to the look board and to Vadim.** The eve's look (three looks, with the leaves: the three numbered doors,
+the night room's door, a doorway shut for good AFTER, the bare doorway); the two pieces of music (the eve's
+still one, the last fight's). How MAP26's end meets this level's start stays with "Owed", MAP25: the level
+starts on id's start AFTER with empty hands, as MAP26 does.
+
+**Changed from the concept.** "Broken AFTER" is two things, not ruin alone: the doorways nobody hung a door in,
+and the breach. The key order is id's (yellow, blue, red: id's own machinery ties the red skull to the blue
+door), so what the player lays out is the way to each and not their order. One foreign place, with one door.
+Doors 24, 140 and 18 are not hinge doors (the lab may still show more than the level uses).
+
+## MAP26: the night room without its grille (built 2026-12-05)
+
+**Vadim** (2026-12-05, having played MAP26 to its end, with a screenshot of the endless room through BLUE in the brass
+frame, the grille's bars in every repeat): "Same for map26 - don't like grid here at all" (the same as his note on
+MAP24: "This idea with grid in way-out is not great ... Way-out should be clean").
+
+**The design** (decided by Claude on Fable): the room itself is clean and whole; the barrier is one pane of glass in
+the mouth of BLUE's far side. Why a barrier at all: BLUE's far side is the room's west end and the brass frame its east
+end; whoever walked from BLUE's far side to the brass frame would hang another door there and bring BLUE in through it,
+or take the skulls and open id's bars from inside, and skip the Circle of Death, The Citadel and the last fight. In the
+model the two are two places with no way between (NRW, NRE), and that stays exactly so: `tools/puzzle26.py` changed in
+its docstring only.
+
+**What is built.**
+- `ajarmap.way_home(grille="glass")`: the room as with no grille (xs = [x, x + 320]: no line across its middle); the
+  west mouth line (x, lo)-(x, hi), the one that carries the mouth id 590, is two-sided with `blocking`,
+  `blockprojectiles` and `blockhitscan` (not `blockeverything`: GZDoom's sight checks stop at such a line; not
+  `blocksight`), and the middle texture AJPANE on both sides, laid as one picture over the three pieces the room's
+  cells cut it into (`exact`), scaled to the opening when it is not 128 by 128 (MAP26's is). `grille=True` and
+  `grille="shut"` stay in the code as they were; nobody calls "shut" any more, and no night room is to have a grille.
+- AJPANE (`tools/gfx.py`, 128 by 128): nearly clear (a cool tint, alpha 30 at the top to 19 at the foot), three thin
+  diagonal glints (two parallel in the upper left, one through the middle at eye height, so that it is seen from the
+  far side's recess where the pane is all the view), a hair of brass (one texel) at its edge; no frame, no mullion.
+  AJGLAS was not used: a steel frame on all four sides, which at 128 wide tiles twice into a mullion.
+- MAP26 (`tools/map_anydoor.py`) calls `way_home(..., grille="glass", ...)`; everything else of the way out as it was
+  (the brass frame takes any door, frame 109 with the rusted TEAL leaf, the skulls on the runner, id's bars, the
+  forecourt, the soulsphere and the medikit where they lay; the candelabrum of the north-east corner stays out). The
+  level has 618 sectors (3 fewer: the room is no longer cut at x 160).
+- What the player meets: through BLUE hung anywhere he comes out in the far side's recess (own x -16..0) and stands
+  behind the pane; he sees the whole room, the brass frame at its far end, the skulls, the rusted leaf; he goes no
+  further, and back the way he came. Come through, his middle is 2.2 short of the glass walking, 6.3 running (his box
+  then reaches past the line, which GZDoom allows on the far side of a portal; he is not stuck: turned round, he walks
+  back through BLUE).
+- **The west end once the way out is built.** `AjarHandler.ComeHome` makes a home mouth that blocks (the line's
+  `ML_BLOCKING`) an exit by push as well as by crossing (`SPAC_Cross | SPAC_Push`): walked into, the pane ends the level
+  as the other mouth does when crossed. `LeaveHome` puts the activation back (the mouths as at load) when the door comes
+  down again. A rule keyed on the line, not on MAP26; no other night room has a blocking mouth, and every other map's
+  wad is byte for byte as before.
+
+**The checks** (2026-12-05, the worktree's full build, `AJAR_OUT=build/m26.pk3 AJAR_CLASSIC_OUT=build/m26-classic.pk3`;
+smoke tests in the tools image):
+- The model (run once more, the file's hash changed): its lines as before, all True, 935973 states, 7527272 moves, the
+  end only with BLUE in the brass frame and 667 (42657), the four free orders (82535 / 84433 / 102431 / 88235), the
+  shortest way 15 moves.
+- MAP26 MODE 1: 88 checks, 0 failed, `levelExited=1`. Its walk 10b is now the pane's: through BLUE in E into the recess
+  (11762.2, 2512.0: NX - 13.8); a walk at the pane and a walk aslant stop there (the furthest east NX - 13.8); the brass
+  frame, the blue skull and the rusted leaf are seen from the recess (`CheckSight`); a bullet fired at a zombie 200
+  into the room puffs at NX - 4, the zombie whole; back through BLUE turned round; a run from 160 before E stops at
+  (11766.3, 2512.0: NX - 9.7); back again.
+- MODE 2: 90, 0 failed (BLUE's eight "Through" now also want x < NX; its "Back" walks start where he stands, turned
+  round: 60 in front of BLUE's far side is beyond the pane). MODE 3: 15, MODE 4: 1, MODE 5: 5, MODE 6: 26, MODE 7: 14,
+  all 0 failed.
+- MODE 8: 56 checks on skills 1, 3 and 5 (`+skill 0`, `2`, `4`), 0 failed, each ending `levelExited=1` at the pane
+  (tic 4740). New: BLUE, carried in through the TEAL leaf, walked at the pane, stays in the room (11792, 2512);
+  the mouths built `243/17/0` on the pane's three pieces (Exit_Normal, cross and push) and `243/1/0` on the brass
+  frame's; BLUE taken down, the mouths as at load and the pane stops him again; BLUE hung again; walked into, the pane
+  ends the level.
+- MODE 9: 82 views (79 until now): 24, 69 and 70 retaken (looking west at BLUE's far side behind the pane; BLUE in E
+  from the hub, the pane and the whole room beyond it; the room from its west end), 79 from the recess where he stands,
+  80 the room built, looking east into the brass frame as Vadim stood (the room again, behind the pane), 81 the room
+  built, looking west at the pane. MODE 10: 17 looks, 9 and 10 retaken. Looked at: no bars anywhere but id's three in
+  the south wall's opening; the pane reads as glass (its glints and brass edge) and is clean.
+- The labs EIGHT (MODE 1, 34) and CLASSIC (MODE 1, 33), MAP24 (MODE 1, 66, `levelExited`), MAP25 (MODE 1, 131,
+  `levelExited`): 0 failed. Every map's wad but MAP26's byte for byte as main's build (60 in ajar.pk3, 6 in the classic
+  package).
+- `classic.py mapcheck MAP26` 96 problems, `thingcheck` 20, `itemcheck` 0: the same lines as main's code (but the
+  sector count); `leafcheck` of MAP26 the same as main's package (frames 109 and 190 clear as posed).
+
+**Not played by hand.**
+
+## MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)
+
+Vadim's play notes on MAP25 (2026-12-04/05, with screenshots):
+
+- At Entryway's room, looking north at a plain wall: "Map25 - maybe we could show here yellow door as before (in Doom
+  NOW)? Exit anyway in AFTER now? This way it looks completely unnecessary, as someone just wanted to put Doom part
+  anywhere without to reason. With yellow door it looks like some special place, used by doom monsters and made this
+  way."
+- In the theatre's cloakroom: "Map25 - theatre could you put backpack here, as it's always here on other maps?"
+- From a roofless stretch of the spine AFTER, through a court window, and from the spine itself: "Map25 - from this
+  side throught the window I see that the second floor still exits, but from the other side - it's missing"
+- At RED's far side AFTER (a new red door's face in an aged surround): "Map25 - AFTER - frame itself is very new"
+
+**The design** (decided by Claude on Fable, 2026-12-05):
+
+1. The yellow door is seen and used NOW again. The neck NOW is open for good, as THEN's is. Entryway leads into the
+   stub of the passage with Doom's yellow door at its end, in full view. The door works as it always did. The
+   machine hall's doorway in the stub's east wall is shut for good NOW. The night room NOW is reached through the
+   yellow door with the yellow card, and it is a dead end. THEN and AFTER are as they were.
+2. A backpack lies in the theatre's cloakroom THEN, where MAP03 has one.
+3. AFTER, the floor above is gone wherever it can be seen. The walls of the court and of the wells stand one storey
+   high, as high as the roofless spine's, with the sky above them. There are no gallery or upper-floor windows. The
+   yards are treated the same way. NOW and THEN are untouched.
+4. AFTER, the frames and the far sides are eighty years old: their trim, the far sides' surrounds and shut faces, the
+   brass frame, and the machine's frame where it is not already dead. Their colours can still be told apart. Hung
+   leaves and the old selves' faces (AJDE*, AJDQ*) stay as they are. NOW and THEN do not change.
+
+**As built** (worker on Opus, branch map25-play-notes):
+
+- *The neck NOW* (NECK (320,1664)-(384,1728)): the spine's room, floor 56 and ceiling 184 (LEDGE + 128), the same
+  as THEN's. It keeps NECK_TAG 2504 so the tests can find it; nothing moves it. Its leaf, shut from 12-03 to 12-05,
+  is gone. Line 302 is still sewn to it (`classic.py` SEAM25), so in the classic package Entryway's green corridor
+  runs straight on into the stub. In ajar.pk3 the stand-in room does the same.
+- *The stub* (x 288..416, y 1728..1856, Entryway's place, the source's) ends at the yellow door (y 1856..1872,
+  DOORYEL, lock 131, Door_LockedRaise; from behind Door_Raise without a key), unchanged.
+- *The machine hall's doorway in the stub* (x 416..432, y 1760..1824): NOW a shut cell (floor = ceiling 56), its
+  faces STARTAN3 by name (Doom's, the passage's own wall), lower-unpegged from the top. It has no USE and no door.
+  The choice: the passage NOW is Doom's, the source's, and there is no shut door face of the hall's own kind NOW (the
+  hall's gate face AJMHDR2 and MAP21's AJMHF0/1 are the Institute's, THEN), so it is the passage's wall
+  (`map_opendoor_machine`).
+- *Doom's decor* (look25.region_spots) stands nowhere in the neck. This keeps the TLP2 lamp at its old spot,
+  (376,1732), and stops it moving into the 64-wide neck.
+- *The night room NOW*: the brass frame NOW is still no frame (`no_brass_now`). While the room is taken (DN open
+  THEN) the 64 before it is Doom's stone. With DN shut THEN the room NOW shows its own look: the empty brass frame,
+  a shut wall that does nothing. This is seen in MODE=14's last NOW view.
+- *The backpack* (type 8) THEN at MAP03's (-840, 1320) moved by the excerpt: (9400, 1320)
+  (`map_opendoor_theatre.BACKPACK_AT`).
+- *One storey AFTER* (`map_opendoor_after.one_storey`, called from build): the sky of every sector AFTER in the
+  court, the wells and the yards (each box: COURT, WELLS, YARDS) is lowered from COURT_CEIL 512 to CEIL 192, the
+  spine's height. That is 33 sectors, and the top is clean. The gallery's windows (U1..U4's, on the floor above)
+  are built NOW and THEN only (`Level.court`, under `no_after`): 14 sectors fewer AFTER. The yards' boundary walls
+  (LOW_WALL 160) are as they were.
+- *The frames AFTER*: the look's base (12-04) already ages the frames' recesses (AJ0TRIM, AJ0TRIF), the far sides'
+  surrounds (AJ0TR<c>, AJ0TF<c>), the brass frame (AJ0XA2, AJ0XF2) and the empty faces (AJ0FRAME). New:
+  - the far sides' shut faces AFTER (261 RED's in H, 262 BLUE's in the night room, 263 GREEN's in the hall). These
+    show the colour door's AJDR<c> while the door hangs nowhere. They now carry the frames' marker
+    (AjarDecorAfter25 args (id, 2)), and `after25look.zs Blank` turns AJDR<c> into AJDE<c>, gfx_olddoor's
+    eighty-year leaf, the same picture as an old self. The map's own texture is renamed too
+    (`look25_after.OLD_FACE`).
+  - the machine's frame AFTER (210): its trim AJCKTR and AJCKTF become AJ0CKTR and AJ0CKTF
+    (`gfx_look25_after`: rusted, from Ajar's own; `look25_after.OLD_CLOCK`). Its leaf and its empty face are as the
+    machine task left them.
+
+**Building**: MAP25 2987 sectors (3001 before; -14 the gallery's windows AFTER), 1414 things (1410 before: +1 the
+backpack, +3 the far sides' markers AFTER). AFTER 736 sectors (750 before). Budget and monster lines unchanged: by
+region skill 1 x2.83, 2 x2.27, 3 x2.06, 4 x2.06; NOW and THEN 136, 204, 265, 265; AFTER 109, 166, 220, 220 (by chamber
+x3.16, x2.21, x2.01, x2.01). New art: textures/AJ0CKTR.png, flats/AJ0CKTF.png.
+
+**The model** (`tools/puzzle25.py`). NOW the stub is Entryway's place (SRC). The passage beyond the yellow door is
+SRC_P2 and the night room is NIGHT (NORTH_NOW). The yellow door joins SRC to SRC_P2 with the yellow card, and the way
+back needs no key. The pocket is the hall alone (MH, MH_CL); its "P" state in the pocket's game is gone. Restated:
+
+    nothing can be lost: 8200 states (the settings of FW3, DU1, DN x RED x GREEN), every place THEN reached in each, every place NOW but the pocket and those a door alone leads to, every door fetched but BLUE (AFTER, in the hall: not before the experiment), AFTER not reached
+    the machine hall NOW, sealed (since 2026-12-03; since 2026-12-05 the pocket is the hall alone): the machine hall, its corridor and MAP21's post (ruined), its doorway in the passage the passage's wall NOW; in 4596 configurations (the clocked door and BLUE in every place they can be, AFTER too, every key, every key but the red skull and every key but the yellow card, the leak at its least and its most) no link leads into it or out of it, on foot or through any hung door; no frame of the leak is in it
+    the yellow door NOW (since 2026-12-05): the neck to Entryway open for good, the stub of the passage is Entryway's (the source's place); in the same configurations the only links from it or anywhere else NOW into the passage beyond the yellow door and the night room NOW are the yellow door from the stub, with the yellow card (3064 of them), and BLUE's far side in the night room NOW (3876 of them: BLUE hung NOW, or THEN with its old self NOW); out of them the yellow door from behind (no key) and BLUE's far side; DN between them, as its cause has it; nothing hangs NOW north of the neck (no frame of the leak in Entryway's place, beyond the yellow door or in the machine hall; the brass frame NOW is none)
+    AFTER is reached only through the clocked door in the machine: in the same configurations the only links between AFTER and anywhere else (240 of them, every one with the clocked door hung in the machine) are its two leaves' (THEN's machine hall to the machine hall AFTER, both ways); AFTER beyond the machine hall, its post and its passage only with the red skull (the Doom door at the neck, from the passage; from Entryway's side no key)
+    the way out through the machine (21 states of the game of AFTER and the rest, every move looked at): AFTER never with the clocked door out of the machine or in hand; the pocket NOW never; the level ends (BLUE in the brass frame AFTER, the player AFTER) only with the clocked door in the machine; from every state it is still finished, none stuck
+    BLUE's far side NOW is harmless: hung NOW or THEN, BLUE (or its old self NOW) opens onto the night room NOW, the room the yellow door leads to on foot, a dead end with no frame and nothing in it; it joins its frame's place to it as RED's far side does to H; from each of the 4 states of the game with BLUE hung so the level is still finished
+    the yellow card is still needed: with BLUE in hand and DN shut THEN, from the machine hall THEN, the hall NOW and THEN, H, Entryway's place NOW (the stub of the passage), AFTER from the machine hall, the hall and H, and the clocked door in every frame (152 states), neither the passage beyond the yellow door nor the night room is reached without it, NOW or AFTER; with it, NOW both are reached and the machine hall NOW is not
+
+**Checks** (one full build of the committed tree, 8df6012):
+
+- The full build (`tools/build.py`, then `tools/classic.py`; into the scratchpad, AJAR_OUT and AJAR_CLASSIC_OUT):
+  `built`, the model's lines above; no error or warning. Against main's build of 1782d13 (2026-12-04 23:28): all 59
+  other maps the same byte for byte in ajar.pk3, the 6 others in ajar-classic.pk3. New in ajar.pk3:
+  textures/AJ0CKTR.png and flats/AJ0CKTF.png. Changed: maps/MAP25.wad and five zscript files (after25look,
+  half25, ledger25, map25, theatre25); mapinfo is the same. MAP25 NOW and THEN, compared by place and not by index
+  (lines with their sides and sectors, and things): the only changes are the neck's leaf (9 lines: its ceiling 56
+  to 184, the dontpegtop over the stub side dropped), the hall's doorway in the stub (4 lines: its ceiling 184 to
+  56, faces STARTAN3 lower-unpegged from the top), and THEN the backpack (+1 thing). This holds in both packages.
+- mapcheck, thingcheck, itemcheck of map_opendoor: 0 problems each (mapcheck: 2987 sectors, 1414 things, 407
+  monsters, 2 secret sectors).
+- MAP25 MODE=1: 131 checks, 0 failed, levelExited=1, both with the classic package and with CLASSIC=build/none.pk3.
+  New: sENeckOpenNow (was sENeckShutNow).
+- MAP25 MODE=2: 23/0; MODE=3: 20/0; MODE=8: 28/0; MODE=15: 45/0; MODE=16: 12/0; MODE=17: 4/0; MODE=18: 19/0;
+  MODE=20: 41/0; MODE=40: 16/0.
+- MAP25 MODE=4: 16/0. seamEntrywayWallAtThePassage became seamThroughTheNeckIntoThePassage (from Entryway's
+  corridor north through the neck into the stub, Ajar's piece).
+- MAP25 MODE=9: 91/0. NotScenery leaves out the cloakroom's backpack. New: thCloakroomBackpack (the one backpack
+  lies at MAP03's spot) and thCloakroomBackpackTaken (walked to and picked up).
+- MAP25 MODE=10: 88/0, levelExited=1. lgPassageSealedNow, lgNeckShutFromThePassage, lgNeckShutWhileRunning and
+  lgNeckShutStopped became:
+  - lgNeckOpenNow (a walk from Entryway's corridor ends in the stub);
+  - lgYellowDoorRefusesNow (USE without the yellow card: the leaf stays at 56);
+  - lgYellowDoorOpensNow (with the card: 180);
+  - lgPastTheYellowDoorNow;
+  - lgNightRoomNow;
+  - lgNightRoomDeadEndNow (USE at the brass frame's place does nothing and says nothing; no frame 117, nothing
+    lying, no door);
+  - lgYellowDoorShutsAgainNow;
+  - lgYellowDoorBackNoKeyNow (from behind, the card taken away);
+  - lgHallDoorShutNow (the hall's doorway in the stub shut, USE says nothing);
+  - lgHallNotEnteredNow (a run at it from the stub's west wall stops at x 416);
+  - lgNeckOpenWhileRunning and lgNeckOpenStopped.
+- MAP25 MODE=14: 4/0 (nvNeckOpen, nvNeckOpenWhileRunning, the neck's Doom door AFTER shut and open). Ten views
+  (smoke_MAP25_14.cfg: 66 shots): NOW from Entryway's room north, the yellow door at the end of the neck, as before;
+  nearer; in the neck north-east (the stub's east wall plain, the doorway not to be told from it); from the stub
+  south into Entryway; the yellow door open (DN and the night room beyond); the night room NOW with DN open THEN
+  (Doom's stone before the brass frame) and with DN shut THEN (its own look, the empty brass frame); the neck's door
+  AFTER, three views as before.
+- MAP25 MODE=19: 13/0, 49 views (smoke_MAP25_19.cfg: 104 shots). After the 23 AVIEWS (the tour's AFTER views,
+  unchanged):
+  - 9 through a ground-floor window AFTER: D, E, F and G onto the court; A and B onto the wells; A and B west and C
+    north onto the yards;
+  - 4 from the spine under the sky at the same walls: E, F, D, C;
+  - 13 of the frames: each far side AFTER shut (fvFarShutAged261..263: AJDE1..3) and open; 161, 162 and 164 empty
+    (fvFrameEmptyAged: AJ0FRAME) and with RED, BLUE and GREEN hung (fvHungOpen); the brass frame AFTER clear.
+  Everywhere AFTER, the court's, wells' and yards' walls stand one storey with the sky over them, from inside and
+  from the spine alike.
+- The tour, MODE=5 (EXTRA=-nomonsters, TIMEOUT=800): "tour over: 275 views", no error.
+- MAP=AFTER MODE=1: 20/0; MODE=2: 29/0; MODE=12: 38/0. MAP=LEAK MODE=1: 25/0. MAP21 MODE=1: 92/0.
+- No script error or warning in any log. The smokes ran with TIMEOUT 400 (MODE=1 without the classic package:
+  1200): with four at once and other sessions building, MODE=1's 13400 tics do not fit in smoke.sh's default 170 s.
+
+**Not done / not played by hand**: nothing of this has been played by hand. The views were looked at in shots
+(MODE=14, MODE=19), not in play. Left for the session to decide, not changed: the night room NOW can be reached on
+foot now. With DN shut THEN (which the way out AFTER needs) the room is not taken, so NOW it shows Ajar's room with an
+empty brass frame inlaid blue that takes nothing (a shut wall, no USE, no words). Until 12-05 nobody could stand
+there NOW. Doom's stone over it only while the room is taken (DN open THEN) is as built on 12-03.
 
 ## The hinge lab: what it has to show (2026-12-05, Claude on Fable; to be built)
 

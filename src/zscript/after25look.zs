@@ -9,7 +9,10 @@
 //              (AjarDoor.Show). Look only: it is the colour door it was (IsOld false: taken and hung as any)
 //   args[1] 2  a marker: the frame whose line id is args[0] shows AJ0FRAME, not AJFRAME, while empty (AjarHandler.Link).
 //              Only the empty face: any other blank (an old self AFTER, then.zs OldHangAfter's AJDQn or AJDEn, drawn
-//              on the frame's line) passes through as it is, so an old self is seen in an aged frame
+//              on the frame's line) passes through as it is, so an old self is seen in an aged frame. On a far side
+//              AFTER (261, 262, 263: since 2026-12-05, PLAN.md "MAP25: the yellow door NOW, the cloakroom's backpack,
+//              AFTER one storey and its frames old") the same marker ages its shut face: the colour door's own AJDRn
+//              (its door hangs nowhere) shows as AJDEn, gfx_olddoor's eighty-year leaf, the old self's face
 class AjarDecorAfter25 : Actor
 {
 	Default
@@ -62,14 +65,19 @@ class AjarDecorAfter25 : Actor
 		return -1;
 	}
 
-	// AjarHandler.Link: the blank texture of an empty line `id` (a frame's AJFRAME AFTER aged; an old self's face as given)
+	// AjarHandler.Link: the blank texture of an empty line `id` (a frame's AJFRAME AFTER aged; a far side's shut face
+	// AJDRn AFTER aged, AJDEn; an old self's face as given)
 	static string Blank(int id, string tex)
 	{
-		if (!(tex ~== "AJFRAME")) return tex;
+		string aged = "";
+		if (tex ~== "AJFRAME") aged = "AJ0FRAME";
+		else if (tex.Length() == 5 && tex.Left(4) ~== "AJDR" && tex.ByteAt(4) >= 0x31 && tex.ByteAt(4) <= 0x36)
+			aged = "AJDE" .. tex.Mid(4, 1);
+		if (aged == "") return tex;
 		let it = ThinkerIterator.Create("AjarDecorAfter25");
 		AjarDecorAfter25 d;
 		while (d = AjarDecorAfter25(it.Next()))
-			if (d.args[1] == 2 && d.args[0] == id) return "AJ0FRAME";
+			if (d.args[1] == 2 && d.args[0] == id) return aged;
 		return tex;
 	}
 }

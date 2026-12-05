@@ -769,7 +769,9 @@ class AjarHandler : EventHandler
 			}
 			l.special = secret ? 244 /* Exit_Secret */ : 243 /* Exit_Normal */;
 			l.args[0] = 0;
-			l.activation = SPAC_Cross;
+			// a mouth that blocks (the pane of glass in a far side's mouth, way_home(grille="glass"): MAP26 since
+			// 2026-12-05) is never crossed: walked into, it ends the level as well (LeaveHome puts it back)
+			l.activation = (l.flags & Line.ML_BLOCKING) ? SPAC_Cross | SPAC_Push : SPAC_Cross;
 		}
 	}
 	// A way out built with a Pair (ajarmap.way_pair; MAP20, 2026-11-28): the night room's two brass frames

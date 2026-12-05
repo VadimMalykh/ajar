@@ -19,8 +19,9 @@ The Crusher's secret: VIOLET leans there), K (YELLOW's far side); the Circle of 
 CR (its ring, porch, nukage, the east court and yard, the south: all but what its two key doors shut off), R36 (behind
 id's blue door, frame 108), ON (behind id's red door: the north-west building, the north tunnel, the big hall, id's
 exit room); T (The Citadel: its yard, the castle, the courtyard, the forecourt of its exit building); NRW and NRE (the
-night room's two halves, a grille with no gap between: BLUE's far side in NRW; the brass frame and the second TEAL
-leaf, hung and rusted in its frame, in NRE).
+night room's two parts, a pane of glass between (since 2026-12-05; a grille with no gap until then): NRW is BLUE's far
+side, its recess behind the pane in the room's west mouth, a look into the room and no way; NRE the room itself, with
+the brass frame and the second TEAL leaf, hung and rusted in its frame).
 
 On foot (walks()): A-J1 by the red door (red card), A-CL once the trap has sprung (the red card taken: the tag-1 closets
 open); AR has no way on foot (the fourth version, point 6: id's ledge and teleporter out of it are shut; it is left by
