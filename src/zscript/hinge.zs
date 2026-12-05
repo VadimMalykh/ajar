@@ -10,7 +10,8 @@
 // a colour door to then.zs (AjarHandler.Placed): it opens onto its far side at the time of the frame it hangs in, and
 // hung on the eve it leaves an old self AFTER in the same frame (OldHang, OldUnhang, OldRefuses as they are). What is
 // its own here (hooks in ajar.zs, each asking AjarHinge.Is, which is false for every other door):
-//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py), leaning
+//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py; MAP27 with
+//     AJAR_LOOK27=2 on the eve the Institute's panelled door: Institute()), leaning
 //     at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn); in the
 //     hand AJHHn. Its old self AFTER in a hinge doorway is not drawn (the Doom door is) and is out of the blockmap (no
 //     USE meets it); in a frame of Ajar's it is drawn.
@@ -87,6 +88,8 @@ class AjarHinge : EventHandler
 	bool foundTook, foundHad, foundAsFound, foundKnown;
 	int afterSaidAt, afterSays;
 	int syncs;                             // (the tests) line changes made by Sync
+	int leaves;                            // MAP27: AJAR_LOOK27 as built (2: the Institute's doors on the eve; Institute())
+	bool handEve;                          // the player is on the eve (Hand: the picture in the hand)
 
 	static AjarHinge Get() { return AjarHinge(EventHandler.Find("AjarHinge")); }
 
@@ -114,8 +117,30 @@ class AjarHinge : EventHandler
 	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5; door 5, The Chasm's: 6)
 	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : Vacant() && n == CHASM_DOOR ? 6 : n; }
 	clearscope static string Name(AjarDoor d) { return Look(Num(d)) == 5 ? "night room's" : Look(Num(d)) == 6 ? "Chasm's" : String.Format("No. %d", Num(d)); }
-	clearscope static string Back(AjarDoor d) { return String.Format("AJHB%d", Look(Num(d))); }
-	clearscope static string Hand(AjarDoor d) { return String.Format("AJHH%d", Look(Num(d))); }
+	// MAP27 with AJAR_LOOK27=2 (tools/look27.py: the eve's sector 95's user_look27): on the eve doors 1, 2, 3 and the
+	// night room's wear the Institute's panelled doors (tools/gfx_hinge.py: AJV<look> leaning and hung, AJHIH in the
+	// hand, AJHIB seen shut); AFTER, and The Chasm's door at both times, id's as ever. The far face's picture (Back) is
+	// seen on the eve only: AFTER every far face is drawn each tic by AfterFarFace (Face, id's).
+	clearscope static bool Institute(int n)
+	{
+		if (!Vacant() || n < 1 || Look(n) == 6) return false;
+		let me = AjarHinge(EventHandler.Find("AjarHinge"));
+		return (me && me.leaves ? me.leaves : BuiltLeaves()) == 2;
+	}
+	// what the build says (before WorldLoaded has read it: the doors are first shown as the level loads)
+	clearscope static int BuiltLeaves()
+	{
+		int v = 0;
+		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_look27'));
+		return v ? v : -1;
+	}
+	clearscope static string Back(AjarDoor d) { int n = Num(d); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
+	clearscope static string Hand(AjarDoor d)
+	{
+		int n = Num(d);
+		let me = AjarHinge(EventHandler.Find("AjarHinge"));
+		return Institute(n) && me && me.handEve ? String.Format("AJHIH%d", Look(n)) : String.Format("AJHH%d", Look(n));
+	}
 	// the door's face where it is seen shut on a line (an upper of a Doom door, a far face): id's texture; the night
 	// room's door AJHB5 (BIGDOOR6, 112 high, drawn 128 high: gfx_hinge.py)
 	clearscope static string Face(int n)
@@ -133,6 +158,7 @@ class AjarHinge : EventHandler
 	{
 		int n = Num(d);
 		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6' };
+		static const name inst[] = { 'AJV1', 'AJV1', 'AJV2', 'AJV3', 'AJV1', 'AJV5', 'AJH6' };     // (Institute: 1, 2, 3, 5)
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
 		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
@@ -143,7 +169,9 @@ class AjarHinge : EventHandler
 			return;
 		}
 		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
-		d.sprite = Actor.GetSpriteIndex(spr[Look(n)]);
+		let th = AjarThen.Find();
+		bool eve = th && th.TimeOf(d.pos.xy) == EVE;
+		d.sprite = Actor.GetSpriteIndex(Institute(n) && eve ? inst[Look(n)] : spr[Look(n)]);
 		if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);       // leaning: as big as it is
 		d.bInvisible = false;
 	}
@@ -208,6 +236,7 @@ class AjarHinge : EventHandler
 			noteLine.Push(l.Index()); noteSp.Push(l.special); noteA1.Push(l.args[1]); noteA2.Push(l.args[2]); noteA3.Push(l.args[3]);
 			noteAct.Push(l.activation);
 		}
+		if (Vacant()) leaves = BuiltLeaves();
 		afterState.Resize(DOORS + 1); afterOwner.Resize(DOORS + 1); gateOn.Resize(DOORS + 1); faceTop.Resize(DOORS + 1);
 		for (int n = 1; n <= DOORS; n++)
 		{
@@ -256,6 +285,8 @@ class AjarHinge : EventHandler
 		}
 		let th = AjarThenHandler.Get();
 		if (th && th.ready && !musicSet) { th.SetThenMusic(AFTER_MUSIC); musicSet = 1; }
+		let pm = players[consoleplayer].mo;
+		handEve = pm && when.TimeOf(pm.pos.xy) == EVE;
 		Sync();
 		FoundTick();
 		Narrow();
@@ -551,6 +582,10 @@ class AjarHingePlate : Actor
 		AJH4 A -1;
 		AJH5 A -1;
 		AJH6 A -1;
+		AJV1 A -1;
+		AJV2 A -1;
+		AJV3 A -1;
+		AJV5 A -1;
 		AJHP ABCD -1;
 		Stop;
 	}
