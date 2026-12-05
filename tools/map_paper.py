@@ -44,6 +44,9 @@ Places, south to north (x east, y north; about 8000 x 5600):
   the tower yard (open; YELLOW's far side; the water tower, 107 and 108, its
     sealed stair; the tower's strongroom, PINK; 111)
   the night room (way_through: VIOLET and PINK's far sides)
+The pass desks (DESK1 to DESK7, numbered in that order): the pass hall, the
+  lobby, the link vestibule, the garden; the east yard, the pond court, the
+  tower yard (2026-12-05: one in each court, by a wall, off its ways)
 
 No PUZZLE: ten doors and nineteen frames are too many states. Instead this
 module checks, when it is built, the facts the design rests on (MEASURE): the
@@ -260,7 +263,8 @@ FARS = {}           # colour -> the far side's portal end
 PORTS = {}          # name -> a portal end: dict(c, inn, z, node, name)
 CROSS = []          # the building's own crossings: (name, from end, to end)
 REGISTERS = {}      # n -> dict(name, box, z, opens, centre)
-DESKS = []          # (x, y): the pass desks
+DESKS = []          # (x1, y1, x2, y2): the pass desks
+DESK_AREA = []      # ... and the walk area each stands in
 ODD_LINES = []      # (a, b): every odd face and gate
 SIGNPLATES = CD.SIGNPLATES                    # MAP18's dict: the pictograms are drawn under MAP18's names (AJIY3nn)
 SIGNS = I1.SIGNS                              # MAP11's: the words over ways and on plates (AJIS3nn)
@@ -615,10 +619,12 @@ def plate(c, **more):
     return (box, dict(PLATE_F, raw=dict(xpanningfloor=float(-box[0] % 64), ypanningfloor=float(box[3] % 64)), **more))
 
 
-def pass_desk(box):
-    """A pass desk (AjarPassDesk) on the floor `box` (the room draws it: DESK_F
-    among its features): the player on it has his pass stamped, T reset."""
+def pass_desk(box, area):
+    """A pass desk (AjarPassDesk) on the floor `box` of the walk area `area`
+    (the room draws it: DESK_F among its features): the player on it has his
+    pass stamped, T reset. Numbered in the order made (the tests name them)."""
     DESKS.append(box)
+    DESK_AREA.append(area)
     m.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, DESK_T, id=DESK_SPOT + len(DESKS),
             args=((box[2] - box[0]) // 2, (box[3] - box[1]) // 2))
 
@@ -658,7 +664,7 @@ m.sector(rect(192, 544, 256, 560), floor=NIGHT, ceil=NIGHT + 96, light=150, wall
 room((192, 560, 448, 704), G, look("PU", "FP", "KP", 150, 128, COLD), name="nightway")
 W.arc(W.node(224, 528, "the night room's hole", "nightroom"), W.node(224, 584, "the drop", "nightway"), 56, kind="drop")
 gap((512, 640), (512, 704), (-1, 0), G, "LB", "PU", "passhall", "nightway")
-pass_desk(DESK1)
+pass_desk(DESK1, "passhall")
 
 # --- the forecourt: open; RED's far side straight across from the duty room's frame 101 -------------
 FC = (704, 832, 1280, 2048)
@@ -758,7 +764,7 @@ for p, q in (((896, 2976), (1088, 2976)), ((896, 2976), (896, 3168)), ((1088, 29
              ((912, 3152), (960, 3152)), ((1024, 3152), (1072, 3152))):
     m.line(p, q, **GLASS)
 ajarmap.steel(m, (960, 3168), (1024, 3168), (0, -1), G, LODGE_TAG, thick=16)
-pass_desk(DESK2)
+pass_desk(DESK2, "lobby")
 
 # --- the gallery (the spine) ------------------------------------------------------------------------
 GA = (640, 3200, 2944, 3392)
@@ -871,7 +877,7 @@ for y1, z in ((3392, 40), (3424, 16)):
 over((3296, 3392), (3360, 3392), "LB")
 over((3296, 3456), (3360, 3456), "LB")
 W.link(W.node(3328, 3376, "the link hall's side door", "link"), W.node(3328, 3472, "the link hall's side door", "linkvest"), 96)
-pass_desk(DESK3)
+pass_desk(DESK3, "linkvest")
 plaque((3392, 3392), (3520, 3392), (0, 1), "LB", "REGISTER 5 GALLERY", z=LINK_Z)
 SG = (3712, 3200, 6400, 3392)
 REG5_C = (LINK_MID[0] + LINK_LAPS * LINK_LAP, LINK_MID[1])
@@ -895,8 +901,11 @@ EY =(6912, 2752, 7872, 3712)
 EY_IN_SQ = (7104, 2944, 7680, 3520)
 STONE_PIER = dict(up=96, **dress(side="LB", ftex="FP"))     # (the pond court's piers are the same; `PIER` is the stair hall's)
 EY_PIERS = [(x, y, x + 64, y + 64) for x in (EY_IN_SQ[0], EY_IN_SQ[2] - 64) for y in (EY_IN_SQ[1], EY_IN_SQ[3] - 64)]
-room(EY, G, sky("LB", "FC", 224, 320), [(EY_IN_SQ, dict(ftex=T("FL") if LOOK else "AJFLOOR"))] + [(p, STONE_PIER) for p in EY_PIERS],
-     name="eastyard")
+# its pass desk (2026-12-05; DESK5, made after DESK4): by the middle of the south wall, off the ways in and out
+# (the squeeze and the turnstile in the west wall's north end) and off the axis between the strongroom's door and 112
+DESK5 = (7328, 2784, 7456, 2848)
+room(EY, G, sky("LB", "FC", 224, 320), [(EY_IN_SQ, dict(ftex=T("FL") if LOOK else "AJFLOOR"))] + [(p, STONE_PIER) for p in EY_PIERS]
+     + [(DESK5, DESK_F)], name="eastyard")
 steel_door((6912, 3200), (6912, 3264), (-1, 0), G, REG_TAG[5], "eastyard", "strongroom5", thick=64)
 pane_y(3296, 3360, 6848, 6912, sill=32, top=128)
 frame((7872, 3200), (7872, 3264), (1, 0), 112, G, "eastyard")
@@ -1022,8 +1031,11 @@ PCL = sky("LB", "FC", 220, 512)
 # south; every way between them and the walls, the railing, the kiosk and the boat store 128 or more
 PC_PIERS = [(5312, 4416, 5376, 4480), (5312, 4800, 5376, 4864), (5440, 3936, 5504, 4000), (6464, 3936, 6528, 4000),
             (6592, 4288, 6656, 4352), (6592, 4864, 6656, 4928), (5952, 5376, 6016, 5440)]
+# its pass desk (2026-12-05; DESK6): on the inner floor by the south wall, west of the boat store, 32 inside the inner
+# floor's edge; clear of ORANGE's leaf, the arch-vile's hold and the pier beside it, off the drop's and the turnstile's way
+DESK6 = (5568, 3808, 5696, 3872)
 room(PC, G, PCL, [((4992, 3776, 6784, 5504), dict(ftex=T("FL") if LOOK else "AJFLOOR"))] + [(p, STONE_PIER) for p in PC_PIERS]
-     + [(BAL, dict(floor=U, **dress(side="GF", ftex="GT"))), (LS_FENCE, dict(id=0))],
+     + [(BAL, dict(floor=U, **dress(side="GF", ftex="GT"))), (LS_FENCE, dict(id=0)), (DESK6, DESK_F)],
      holes=[POND, LSTORE, KIOSK], name="pond", obst=[POND, LSTORE, KIOSK, BAL])
 W.area("balcony", BAL, U)
 BAL_EDGE = W.node(5040, 4736, "the balcony's edge", "balcony")
@@ -1169,7 +1181,9 @@ joint((3392, 2176), (3520, 2176), "gardensteps", "garden")
 frame((2720, 512), (2784, 512), (0, -1), 109, G, "garden")                  # the avenue: its south arch, facing north
 frame((2784, 1792), (2720, 1792), (0, 1), 110, G, "garden")                 # ... its north arch, facing south: 1280 apart
 frame((2240, 2176), (2304, 2176), (0, 1), 124, G, "garden")                 # in the block's garden wall
-pass_desk(DESK4)
+pass_desk(DESK4, "garden")
+pass_desk(DESK5, "eastyard")                  # (the courts' three after the first four: desks 1 to 4 keep their numbers)
+pass_desk(DESK6, "pond")
 # the gazebo: MAP18's clock tower: each face the far end of a fixed doorway whose near end is a wall
 # of the hall with no size, upstairs
 cx, cy = (NS[0] + NS[2]) // 2, (NS[1] + NS[3]) // 2
@@ -1189,9 +1203,13 @@ TY_IN = squeeze((5696, 1408), (5696, 1456), (1, 0), G, "garden", "toweryard")
 TY = (5760, 64, 7168, 1728)
 TW = (6208, 368, 6528, 1728)                 # the water tower; its sealed stair goes on north beyond the yard
 TS = (6656, 1152, 7040, 1536)                # the tower's strongroom (PINK)
-room(TY, G, sky("PU", "FP", 210, 320), [((5824, 128, 7104, 320), dict(ftex=T("FL") if LOOK else "AJFLOOR"))],
+# its pass desk (2026-12-05; DESK7): on the south strip west of YELLOW's far side, 32 inside the strip's edge, off
+# the squeeze's and the turnstile's way and off the far side's axis
+DESK7 = (6016, 160, 6144, 224)
+room(TY, G, sky("PU", "FP", 210, 320), [((5824, 128, 7104, 320), dict(ftex=T("FL") if LOOK else "AJFLOOR")), (DESK7, DESK_F)],
      holes=[TW, TS], name="toweryard", obst=[TW, TS])
 TY_OUT = turnstile((5760, 704), (5760, 640), (-1, 0), G, "toweryard", "garden")
+pass_desk(DESK7, "toweryard")
 far((6784, 64), (6848, 64), (0, -1), YELLOW, G, "toweryard")
 frame((7168, 1216), (7168, 1280), (1, 0), 111, G, "toweryard")
 # the tower: the head landing (ground), one flight of 8 steps down 128, the foot landing; 108 at the
@@ -1367,6 +1385,12 @@ plaque((4736, 4832), (4864, 4832), (0, 1), "CO", "REGISTER 4 BALCONY", z=U)   # 
 # garden's wall between the room's window and its door, over the dais
 plaque((3424, 3200), (3552, 3200), (0, -1), "LB", "REGISTER 10 ROOM 13", z=LINK_Z, own=True)    # (32 clear of the pier: seen whole from the hall)
 plaque((GD[2], 2000), (GD[2], 2064), (1, 0), "LB", "ROOM 13", z=R13_Z, own=True)
+# the courts' pass desks' (2026-12-05), each on the wall beside its desk. The pond court's is the first four's picture
+# (the same wall, the same place in its 64); the east yard's (32 along in its 64) and the tower yard's (its wall PU) are
+# new pictures, so OWN_SIGNS, after Room 13's: no picture of MAP11's SIGNS or MAP21's is renamed
+plaque((7328, 2752), (7456, 2752), (0, -1), "LB", "PASSES STAMPED", own=True)
+plaque((5568, 3712), (5696, 3712), (0, -1), "LB", "PASSES STAMPED")
+plaque((6016, 64), (6144, 64), (0, -1), "PU", "PASSES STAMPED", own=True)
 
 # --- weapons in MAP18's order (shotgun, chaingun, super shotgun, rocket launcher, plasma), the rest ----
 NOROOM = []
@@ -1691,12 +1715,13 @@ def step_bands(ramp, lo, hi, z, tol):
     return _BANDS[key]
 
 
-def standable(area, r, z, tol=TOL_Z):
+def standable(area, r, z, tol=TOL_Z, off=()):
     """Whether the player can stand somewhere in the rectangle r of `area`
     with his feet within `tol` of z: the area less his radius, less its
     obstacles grown by it. A flight of steps by its steps as built and the
     player on the highest floor under him (2026-12-02; until then taken as a
-    slope, which missed places: Room 13's search, PLAN.md)."""
+    slope, which missed places: Room 13's search, PLAN.md). `off`: boxes
+    his centre may not be in, edges and all (the pass desks: AjarPassDesk)."""
     a = W.areas[area]
     b, g = a["box"], Walk.R
     x1, y1, x2, y2 = max(r[0], b[0] + g), max(r[1], b[1] + g), min(r[2], b[2] - g), min(r[3], b[3] - g)
@@ -1705,19 +1730,20 @@ def standable(area, r, z, tol=TOL_Z):
     if a["ramp"]:
         axis = a["ramp"][0]
         assert axis == "y", a["ramp"]
-        return any(_free(a, (x1, max(y1, lo), x2, min(y2, hi))) for lo, hi in step_bands(a["ramp"], b[1], b[3], z, tol))
+        return any(_free(a, (x1, max(y1, lo), x2, min(y2, hi)), off) for lo, hi in step_bands(a["ramp"], b[1], b[3], z, tol))
     if abs(a["z"] - z) > tol:
         return False
-    return _free(a, (x1, y1, x2, y2))
+    return _free(a, (x1, y1, x2, y2), off)
 
 
-def _free(a, r):
-    """Whether some of the rectangle r is clear of the area's obstacles grown by the player's radius."""
+def _free(a, r, off=()):
+    """Whether some of the rectangle r is clear of the area's obstacles grown by the player's radius (and of the
+    boxes `off`, edges and all: grown by half a unit, as the centres tried are strictly inside or not)."""
     x1, y1, x2, y2 = r
     if x1 > x2 or y1 > y2:
         return False
     g = Walk.R
-    obs = [(o[0] - g, o[1] - g, o[2] + g, o[3] + g) for o in a["obst"]]
+    obs = [(o[0] - g, o[1] - g, o[2] + g, o[3] + g) for o in a["obst"]] + [(o[0] - .5, o[1] - .5, o[2] + .5, o[3] + .5) for o in off]
     xs = sorted({x1, x2} | {v for o in obs for v in (o[0], o[2]) if x1 < v < x2})
     ys = sorted({y1, y2} | {v for o in obs for v in (o[1], o[3]) if y1 < v < y2})
     for xa, xb in list(zip(xs, xs[1:])) or [(x1, x2)]:
@@ -1828,6 +1854,174 @@ def stubs_alone():
                 if i != own[0] and min(hi, h2) - max(lo, l2) > 0:
                     bad.append(f"{e['name']}'s stub touches sector {i} at {a}-{b}")
     return bad
+
+
+DESK_NAME = {"passhall": "the pass hall", "lobby": "the lobby", "linkvest": "the link vestibule", "garden": "the garden",
+             "eastyard": "the east yard", "pond": "the pond court", "toweryard": "the tower yard"}
+
+
+def desks_in(area):
+    """The pass desks on the floor of `area`."""
+    b = W.areas[area]["box"]
+    return [d for d in DESKS if d[0] < b[2] and b[0] < d[2] and d[1] < b[3] and b[1] < d[3]]
+
+
+def on_desk(p):
+    return [k for k, d in enumerate(DESKS, 1) if d[0] <= p[0] <= d[2] and d[1] <= p[1] <= d[3]]
+
+
+def walk_from(seeds, opened):
+    """W's walk (W.dijkstra) from several nodes at once, each at its own distance."""
+    adj = W.graph()
+    dist = dict(seeds)
+    todo = [(d, i) for i, d in seeds.items()]
+    heapq.heapify(todo)
+    while todo:
+        d, i = heapq.heappop(todo)
+        if d > dist[i]:
+            continue
+        for j, c, kind, tag in adj[i]:
+            if kind == "door" and tag not in opened:
+                continue
+            if d + c < dist.get(j, 1e18):
+                dist[j] = d + c
+                heapq.heappush(todo, (d + c, j))
+    return dist
+
+
+def in_sight(area, p, q):
+    """Whether the player walks straight from p to q in `area` (no obstacle grown by his radius between)."""
+    g = Walk.R
+    return not any(Walk.crosses(p, q, (o[0] - g, o[1] - g, o[2] + g, o[3] + g)) for o in W.areas[area]["obst"])
+
+
+def seeds_at(area, p):
+    """The walk's nodes of `area` the player at p walks straight to, and how far."""
+    return {i: math.hypot(n["x"] - p[0], n["y"] - p[1]) for i, n in enumerate(W.nodes)
+            if area in n["areas"] and in_sight(area, p, (n["x"], n["y"]))}
+
+
+def to_desk(dist, k):
+    """The walk to desk k (1..): to a node of its area, then straight to the nearest point of its box (the player's
+    centre on its edge is on it); None if it is not reached."""
+    box, area = DESKS[k - 1], DESK_AREA[k - 1]
+    best = None
+    for i, d in dist.items():
+        n = W.nodes[i]
+        if area not in n["areas"]:
+            continue
+        q = (min(max(n["x"], box[0]), box[2]), min(max(n["y"], box[1]), box[3]))
+        if in_sight(area, (n["x"], n["y"]), q):
+            v = d + math.hypot(q[0] - n["x"], q[1] - n["y"])
+            best = v if best is None else min(best, v)
+    return best
+
+
+def desks_measured(meant, has, all_open, n_carried, bad):
+    """The pass desks (2026-12-05: seven, one in each court too; PLAN.md, Owed, MAP19 B). A desk puts the double
+    back on the player whenever his centre is on it, its edges and all (AjarPassDesk): no answer may need him to
+    stand there; each desk is reached on foot from its place's way in; and what the courts' three shorten."""
+    lines = []
+    # --- no desk takes an answer's standing place: every answer of one crossing, the meant ones at MEANT_Z, and the
+    # places the tests stand in (ANSWERS: 5, 6 and 10 by their laps, 8 by the covered way)
+    checked, touched, lost = 0, [], []
+    for n, r in sorted(REGISTERS.items()):
+        tol = REG_TOL.get(n, TOL_Z)
+        for name, key, where, M in r["one"]:
+            checked += 1
+            Q, zt = M.box(r["box"]), r["z"] + M.dz
+            g = Walk.R
+            on = []
+            for a in where:
+                b = W.areas[a]["box"]
+                x1, y1, x2, y2 = max(Q[0], b[0] + g), max(Q[1], b[1] + g), min(Q[2], b[2] - g), min(Q[3], b[3] - g)
+                on += [a for d in desks_in(a) if x1 <= d[2] and d[0] <= x2 and y1 <= d[3] and d[1] <= y2]
+            if on:
+                touched.append(f"register {n}: {name} (in {', '.join(sorted(set(on)))})")
+            if not any(standable(a, Q, zt, tol, off=desks_in(a)) for a in where):
+                lost.append(f"register {n}: {name} (standing in {', '.join(where)})")
+    for n, name, area in meant:
+        M, r = has(n, name, area), REGISTERS[n]
+        if M and not standable(area, M.box(r["box"]), r["z"] + M.dz, MEANT_Z, off=desks_in(area)):
+            lost.append(f"register {n}, the answer meant: {name} (standing in {area}, within {MEANT_Z})")
+    for n, (name, at) in sorted(ANSWERS.items()):
+        if on_desk(at):
+            lost.append(f"register {n}: {name}, the player at {at} is on desk {on_desk(at)}")
+    if lost:
+        bad.append("a pass desk takes an answer's standing place: " + "; ".join(lost))
+    lines.append(f"    the pass desks and the answers: {checked} answers of one crossing, the {len(meant)} meant (within "
+                 f"{MEANT_Z}) and the {len(ANSWERS)} places the tests stand in, each with the {len(DESKS)} desks taken "
+                 f"from where the player may stand (his centre on one, edges and all): {len(lost) or 'none'} lost room; "
+                 f"{len(touched) or 'none'} {'touches' if len(touched) == 1 else 'touch'} a desk and keep{'s' if len(touched) == 1 else ''} "
+                 f"room off it (the {n_carried} shifts carried anyway: a desk only takes room from them, not measured again)"
+                 + "".join(f"\n        lost: {x}" for x in lost)
+                 + "".join(f"\n        touches: {x}" for x in touched))
+    # --- each desk in its area, the player can stand on it, reached on foot from its place's way in (a court's: its
+    # squeeze or its drop; a room's: the start), every steel door open
+    ways_in = {}
+    for i, j, c, kind in W.arcs:
+        for a in W.nodes[j]["areas"]:
+            if a not in W.nodes[i]["areas"] and kind in ("squeeze", "drop"):
+                ways_in.setdefault(a, []).append((j, kind))
+    reached = []
+    for k, (box, area) in enumerate(zip(DESKS, DESK_AREA), 1):
+        a = W.areas[area]
+        b = a["box"]
+        if not (b[0] <= box[0] and box[2] <= b[2] and b[1] <= box[1] and box[3] <= b[3]) or not standable(area, box, a["z"]):
+            bad.append(f"desk {k} is not on the floor of {area}: {box}")
+        froms = ways_in.get(area, []) if area in COURTS else [(START, "the start")]
+        if not froms:
+            bad.append(f"desk {k} ({area}): no way in to reach it from")
+        for node, kind in froms:
+            d = to_desk(W.dijkstra(node, opened=all_open)[0], k)
+            if d is None:
+                bad.append(f"desk {k} ({area}) is not reached on foot from {kind}")
+            else:
+                reached.append(f"desk {k} ({DESK_NAME.get(area, area)}) {d:.0f} from {'its ' + kind if node != START else kind}")
+    lines.append("    the pass desks reached on foot (to the desk's edge; every steel door open): " + ", ".join(reached))
+    # --- off the courts' ways: no shortest walk between two of a court's ways (its ways in and out, frames, far sides,
+    # doors: the walk's nodes but the corners round obstacles) goes over its desk (figures, not a fact the build needs)
+    for area, cname in COURTS.items():
+        ways = [i for i, n in enumerate(W.nodes) if area in n["areas"] and not n["label"].endswith("corner")]
+        over_, pairs = [], 0
+        for u in ways:
+            _, prev = W.dijkstra(u, opened=all_open)
+            for v in ways:
+                if v == u or v not in prev:
+                    continue
+                pairs += 1
+                path = W.path(prev, v)
+                for p, q in zip(path, path[1:]):
+                    P_, Q_ = W.nodes[p], W.nodes[q]
+                    if area in P_["areas"] and area in Q_["areas"] and any(
+                            Walk.crosses((P_["x"], P_["y"]), (Q_["x"], Q_["y"]), d) for d in desks_in(area)):
+                        over_.append(f"{W.nodes[u]['label']} to {W.nodes[v]['label']}")
+                        break
+        lines.append(f"    {cname}: the shortest walks between its {len(ways)} ways ({pairs}): "
+                     + (f"{len(over_)} over its desk: {'; '.join(over_)}" if over_ else "none over its desk"))
+    # --- what the courts' desks shorten: the walk to the nearest desk from each court's way in and from its middle
+    # (the free place nearest the middle of its box), with the first four desks and with all seven
+    for area, cname in COURTS.items():
+        a = W.areas[area]
+        b = a["box"]
+        mid = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        cands = sorted(((x, y) for x in range(int(b[0]), int(b[2]) + 1, 16) for y in range(int(b[1]), int(b[3]) + 1, 16)),
+                       key=lambda p: (math.hypot(p[0] - mid[0], p[1] - mid[1]), p))
+        free = next(p for p in cands if standable(area, (*p, *p), a["z"]) and seeds_at(area, p))
+        out = []
+        for what, seeds in [(f"its {kind}", {node: 0.0}) for node, kind in ways_in.get(area, [])] + [
+                (f"its middle ({free[0]}, {free[1]})", seeds_at(area, free))]:
+            dist = walk_from(seeds, all_open)
+            best = {}
+            for n_ in (4, len(DESKS)):
+                ds = [(to_desk(dist, k), k) for k in range(1, n_ + 1)]
+                ds = [x for x in ds if x[0] is not None]
+                best[n_] = min(ds) if ds else (None, None)
+            (d4, k4), (d7, k7) = best[4], best[len(DESKS)]
+            out.append(f"from {what}: {d4:.0f} to desk {k4} ({DESK_NAME[DESK_AREA[k4 - 1]]}) with four, {d7:.0f} to desk {k7} "
+                       f"with seven ({d4 - d7:.0f} shorter)")
+        lines.append(f"    {cname}, the nearest desk (on foot, every steel door open): " + "; ".join(out))
+    return lines
 
 
 def measure():
@@ -2034,6 +2228,7 @@ def measure():
         r["two"] = count
     lines.append("    two crossings in a row that put the double on the plate's middle: "
                  + ", ".join(f"register {n} {r['two']}" for n, r in sorted(REGISTERS.items())))
+    lines += desks_measured(meant, has, all_open, len(carried), bad)
     lines.append("    (not modelled: doors carried while walking (every steel door but the register's own is taken as "
                  "open), whether the door asked for can be at hand, things in the way, the double's own size, the "
                  "time it must stand; a stair is taken by its steps, the player on the highest floor under him)")
