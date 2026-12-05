@@ -38933,3 +38933,173 @@ himself", 2026-11-27, which left "which level" open: 28 or 29). So:
 **Open**, for MAP28's outline: what the Institute's leavings say on the eve (words, to be agreed); whether they go
 into MAP27 with the Institute's look (the task after the two stages) or with MAP28; how MAP27's night room meets
 MAP28's start.
+
+## MAP27 "Vacant Possession": as built (2026-12-05)
+
+Built from "the version as decided" (above) in two stages by workers on Opus, in the worktree `map27`
+(`tools/map_vacant.py`, `src/zscript/map27.zs`, `map27test.zs`, the model `tools/puzzle27.py`; the rules are the
+hinge lab's, `hinge.zs`). **Not played by hand**, and no fight tuned. The eve wears the hinge lab's first take,
+not the Institute's look ("MAP27: the eve wears the Institute's look", above: the task after this one).
+Vadim looked at the hinge lab on 2026-12-05: "Checked lab, looks good".
+
+**What stands.**
+- **Monster Condo twice.** AFTER (then.zs's THEN) at MAP27 + (5120, 0), id's level with id's monsters, items, skulls,
+  traps and teleporters by skill; the eve (BEFORE) at + (10240, 0), the same walls lit and empty: no monsters, no
+  items, no skulls, no lock, every door id's player opens by hand an open arch (24, 18, 82, 140, 142, 64, 155),
+  block 97 down, door 13 open, room 8's stairs built, closets 46 and 130 open, lift 70 worked from both ends, the
+  teleporters, the octagon's switch, switches 727 and 804 inert. NOW (x 0) is empty. The player starts AFTER on
+  id's start with empty hands. id's exit (line 810, room 79) is gone at both times.
+- **The breach** AFTER only: 128 wide through the wall between the south hall and the central hall beside door
+  114 (x -384..-256), 112 high; the eve's wall is whole.
+- **The ten-year frame** (121 AFTER, 141 on the eve, 64 wide) in the south hall's west wall; the ten-year door
+  leans beside it AFTER, a few steps from the start.
+- **The night room** stands north of corridor 77 (x -448..-128, y 1536..1792, floor -128), entered by a passage
+  in the corridor's north wall; it is not in sector 79's place, and 79's line to the corridor is a wall. AFTER
+  the brass frame 210 (128 wide) in its east end, the far side of the night room's door (324) in its west end;
+  on the eve the same room bare, the brass frame's twin a bare doorway. Clean: no grille, no pane.
+- **The doors.** Doorways 1, 2, 3 are id's 114, 87, 27 (numeral plates on both faces on the eve). As the level
+  begins, on the eve: the night room's door (BIGDOOR6, no numeral) hangs in doorway 1; door 1 leans in the north
+  cellar, door 2 in the central hall, **The Chasm's door** (id's BIGDOOR3 by name, 128 wide, no numeral; "the
+  Chasm's door" in every line) in the closet under the octagon (30), in plain view from arch 24, and **door 3 on
+  The Chasm's platform 31, facing the ledges**. AFTER doorway 1 is the night room's door's old self (id's door
+  wearing BIGDOOR6, onto the night room), doorways 2 and 3 are shut for good.
+- **The Chasm** (Doom II's MAP24, its ledge cavern), a piece at each time: AFTER at MAP24 + (7168, 4992), the eve
+  at + (12288, 4992), north of the house. Taken: the nukage 0, the ledges 24, the lava pits 25, 54, 63 with
+  alcove 26 and block 62, the platform 31, corridor 50 with its block 51, 178, id's pads 60, 61, 52, 53, 30, 1 and
+  27, and what lies wholly inside the cavern's outline: the nukage's north end 2 with its pad 3, the pier 5 and
+  the island 64. Left out: id's blue door 179 (its place is the far side's recess) and everything beyond; every
+  opening to a left-out sector is a wall but two. **The Chasm's door's far side** is where id's blue door stood
+  (line 146, 128 wide, onto 178 and corridor 50: 325 AFTER, 345 on the eve). **The far doorway** (DK: 125 AFTER,
+  145 on the eve) is line 267, platform 31 to sector 6, with 6 cut away: an Ajar doorway 128 wide, 80 deep, void
+  behind, no numeral, no ten-year door; on the eve a wall while empty, AFTER sealed while empty, a door's old self
+  standing open when one hangs there on the eve. AFTER id's monsters (lost souls and cacodemons: 0, 4, 10 by
+  skill) and 28 items, the nukage and lava as id made them, id's lines 320 to 323, 597, 1093, 1098 and 1099 to
+  1102 (specials 22 and 67) live; on the eve nobody, nothing to take, nothing hurts, those lines inert. id's
+  look at both times.
+- **Every pad leads to corridor 50.** id's eight pads in the nukage (tags 32, 10, 13: sectors 60, 61, 52, 53, 30,
+  1, 3 and the booth 27) teleport to a destination of the piece's own in corridor 50 (where the ledges begin,
+  facing north), at both times. The nukage is **one pool with six pads** (and the booth on the ledge); the three
+  **lava pits had none**: a fall there was the end of the level. So each pit has **a pad of its own** of id's kind
+  (GATE3, 24 above the lava, 64 square, round it a ring 4 wide so that id's "next higher floor" raises find what
+  id had), placed so that a fall anywhere in the pit reaches it on foot: pit 63 in its south-east corner
+  (MAP24 (-2664, -476)..(-2600, -412)), pit 25 in the east arm of its ring ((-1956, 128)..(-1892, 192)), pit 54
+  east of its column ((-1640, -1024)..(-1576, -960)). One pad each: each pit is one connected pool. (The
+  session's decision, option (b), all three pits at both times; the pits are not raised on the eve.) AFTER, a pit
+  raised by id's lines takes its ring and pad with it (map27.zs); once it is within a step of the ledges its pad
+  no longer teleports (the way is on foot) and wears the pit's flat. id's island 64 (and its two items) is out of
+  reach now that its pads lead to corridor 50.
+- **The found door and the secret way out** (the hinge lab's point 6): RED, 64 wide, hangs AFTER new and open in
+  a 64 frame in the west wall of closet 129 (124; its twin 144 on the eve says "A door hangs in this frame at a
+  later time."). Taken AFTER with FOUND's line, it passes the ten-year frame, refuses every other frame ("A found
+  door goes where it was found.") and hangs only in its twin. Its room west of the closet: on the eve the lever,
+  AFTER the gate, and behind the gate a passage 64 wide and 192 long in the rose look of the secret ways out
+  (MAP15's: AJXW2, AJXG2, AJXC2, the carpet AJXR2, tinted ROSE), whose line 32 short of its end is Exit_Secret
+  (MAPINFO's secretnext: MAP34). The ten-year door hangs in the found frame only once that frame is empty at both
+  times.
+
+**The model** (`tools/puzzle27.py`, the whole level; the build runs it and stops when a line fails):
+```
+puzzle27: model=the whole level (The Chasm, the found door)
+puzzle27: states=80498
+puzzle27: wayOut=yes moves=12
+puzzle27: secretWayOut=yes moves=10
+puzzle27: lostFromTheWayOut=0
+puzzle27: lostFromTheSecret=0
+puzzle27: layoutsAtTheEnd=6
+puzzle27: ok=1
+puzzle27: noBreachFails=1
+```
+`puzzle27.py nobreach` prints `ok=0`; `puzzle27.py stage1` checks the house alone.
+
+**Music.** AFTER by place, with the usual wait (classic.zs: for MAP27 AFTER plays the sector's own music when it
+has one): the house D_ROMER2, The Chasm D_THEDA3 (MAP24's own), Ajar's own rooms the level's (D_ROMER2). The eve
+AJM_EMY3 everywhere, The Chasm too. Both are stand-ins: the eve's still piece and the last fight's are Vadim's
+to choose.
+
+**The tests** (`MAP=MAP27 MODE=n TIMEOUT=600 tools/smoke.sh <dir>`; id's monsters held still, god mode but where
+said):
+- **1**: the model's shortest way from the first tic to the end, its twelve moves by real USE, every doorway,
+  portal and the ten-year frame walked; The Chasm's ledges walked (not posed) three times: out and back on the
+  eve, out AFTER. The 64 gap to platform 31 is crossed at a walk (no jump in this level): the walker drops 9 below
+  the ledges going out and up to 20 coming back (a step is 24). AFTER doorway 3 (The Chasm's door's old self, the
+  yellow skull) opens onto The Chasm, the far doorway (door 3's old self) onto the north-west hall and the blue
+  skull. The level ends into the brass frame (next: MAP27 until MAP28 is built).
+- **2**: AFTER as the level begins (as stage 1), with The Chasm shut at both times, and switch 804 on the eve
+  without its special and pressed: nothing.
+- **3**, **4**, **5**: stage 1's rules, the eve's house, and id's company (with The Chasm's: lost souls and
+  cacodemons, 28 more items), unchanged but for the counts.
+- **6**: The Chasm at both times: door 3 on its platform and The Chasm's door in the closet as the level begins;
+  The Chasm's door taken by name and hung in doorway 3, walked both times; the music by place; the ledges walked on
+  the eve with door 1 in hand; door 1 in the far doorway, walked both ways at both times; The Chasm's door carried
+  into The Chasm through door 1 and swapped into the far doorway (The Chasm opens onto itself), walked, swapped
+  back; all eleven pads at each time to corridor 50; a fall into each lava pit at each time, from the ledge at
+  its corner farthest from its pad, on foot to the pad and back to corridor 50 (AFTER not in god mode, from 100:
+  pit 63 40 health left after 113 tics, pit 25 60 after 111, pit 54 60 after 93; on the eve 100); the nukage
+  harmless on the eve and hurting AFTER; id's line 1093 AFTER raising pit 54 with its ring and pad, the pad done.
+- **7**: the secret way out from the first tic, the model's ten moves (the ledges and id's one-way ways put down,
+  said in the log): the ten-year door refused by the found frame's twin while the found door hangs AFTER; AFTER
+  the ten-year door at the found door swaps with it, and swapped back all is as it was; the found door taken with
+  FOUND's line, its refusal at a plain doorway, carried through the ten-year frame, hung in its twin; the
+  ten-year door in the found frame AFTER once that frame is empty at both times; the lever, the gate, the
+  passage: Exit_Secret to MAP34.
+- **8**: the found door hung and the lever pulled (by script), the twelve moves' layout (by script): the plain way
+  out still built and taken.
+- **9**: 31 views.
+- The last lines, on the last full build (ZScript of the tests zipped in after it):
+  MODE 1 `map27Done=1 checks=60 failed=0`, the level ends at tic 6619 (next MAP27); MODE 2 27/0; MODE 3 33/0;
+  MODE 4 37/0; MODE 5 8/0 (and at `-skill 1` and `-skill 4`: 8/0, 53 and 180 monsters AFTER as id's, 234 and 246
+  items); MODE 6 65/0; MODE 7 45/0, the level ends at tic 1705 (next MAP34); MODE 8 4/0, ends at tic 141 (next
+  MAP27); MODE 9 31 views. Regressions: HINGE 1 30/0, 2 32/0, 3 27/0, 4 19/0, 5 5/0 (failed once,
+  `impFollowsThroughMovedDoor`, the imp elsewhere after 300 tics; passed on the rerun with nothing changed), 6
+  20/0; MAP26 1 88/0 (ends to MAP27); MAP25 1 131/0; MAP24 1 72/0; EIGHT 1 34/0; CLASSIC 1 33/0; FOUND 3 every
+  check 1, the level left; MAP34 1 its 23 views.
+
+**Departures from the version as decided, and what the build found.**
+- **Stage 1's** (its report): the octagon is id's way into room 8's side of the house AFTER (the model: the
+  central hall drops into the closet under the octagon, room 8 goes up to the central hall by id's stairs and
+  door 18), not the west arm's ledge and drop; **the red skull's guard** (map27.zs: switch 727 first lowers the
+  four blocks beside block 50 that still stand up, so that block 50 always comes down to 8 and the red skull
+  cannot be spoiled by the order things are done); switch 804 AFTER does nothing unless door 3 hangs in doorway 3;
+  the night room north of corridor 77 (above), not in 79's place; lift 70 worked from both ends on the eve; then.zs
+  makes no NOW stand-ins on maps without NOW; the eve's look behind `AJAR_LOOK27` (unset or "0"; anything else
+  stops the build); a door hung in a doorway that opens somewhere is taken or swapped by USE at its leaf (USE in
+  the open doorway goes through it).
+- Switch 804 on the eve: stage 1 left id's special (harmless, door 27's sector is held open on the eve); now
+  inert, as the eve's other switches (MODE 2).
+- **The Chasm's door can hang in the far doorway**, against "the version as decided" ("it cannot be carried
+  through itself"): hang another door there, go round to where The Chasm's door hangs, take it, carry it in
+  through that other door and swap. The Chasm then opens onto itself (the far doorway onto its door's far side in
+  corridor 50), and the one way out is to swap back. The model has these states (380 of them) and loses none;
+  no end layout has it, so id's layout is still never reached, and the model's lines are unchanged. Tested in
+  MODE 6.
+- **The lava pits' pads** (above): the version had pads in the nukage only, and a fall into a pit was for good.
+  The session's decision; measured: one pool of nukage with six pads (and the booth on the ledge), three lava pits
+  with none. AFTER a raised pit takes its pad with it (map27.zs), the build's own answer to id's raising lines.
+- **id's island 64** (things 34 and 61 on it) is out of reach: its pads lead to corridor 50 as every pad does.
+- id's exit lines inside the kept sectors (1104 to 1108) are off; the cavern's own teleport destination on the
+  island (254) is unused.
+- **The ten-year door at the found door AFTER is a swap**: the found door comes off (FOUND's line), the frame is
+  then empty at both times and takes the ten-year door; swapped back, all is as it was (MODE 7). The model has no
+  such move (a swap with two narrow doors at the found frame); nothing is lost by it (the found door hangs back in
+  its own frame).
+- **The red thing in the north cellar on the eve** is id's: sector 80, a post 16 square by the red skull's door
+  with DOORRED2 on its sides (at both times; AFTER id's arch-vile stands beside it). Not a thing, nothing to take:
+  left as it is.
+- Music by place AFTER needed a word in classic.zs (MAP27 only): AFTER had played the level's THEN piece
+  everywhere.
+
+**Not tested.** Played by hand; any fight (id's monsters held still in every mode, the player in god mode but for the pits'
+and the nukage's tests); a running player at the gap (walked only); monsters following through The Chasm's door,
+the far doorway or the breach into The Chasm; pit 63 raised by id's lines 320 to 323 and 1098, and pit 25 by 597
+(only 1093 and pit 54 tested; the same code); The Chasm at skill 2 and 5 in a run (MODE 5 ran at 1, 3 and 4);
+the pier's four items (below) reached; MODE 7's ways between places that are id's own or walked in MODES 1 and 6 (put down there);
+the secret passage's look (seen in a shot only); the Institute's look (not built).
+
+**The size.** TEXTMAP 561 KB (the hinge lab's 403); 2475 lines, 470 sectors (428 of them id's), 2868 vertices, 526 things;
+loaded in 4.4 to 4.5 s in the tests' GZDoom (software GL under Xvfb). mapcheck: 470 sectors, 588 things, 183 monsters,
+18 secret sectors, 76 problems, all in id's geometry and things: 59 SLOT (stage 1's 43, and 8 in The Chasm at each
+time), 15 WALL, 2 SECRETS, 1 VOID, as stage 1 for the last three; thingcheck 5 (id's: 3 STUCK, 2 IN A DOORWAY, as
+stage 1); itemcheck 4 (stage 1: 0): id's four items at MAP24 (-3360..-3104, 672..800) in The Chasm AFTER, floor 0
+beside the nukage at -512, OUT OF REACH (itemcheck finds no way up to them; not tried in a test).
+
+**Not played by hand.**

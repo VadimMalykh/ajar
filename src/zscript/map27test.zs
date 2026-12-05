@@ -273,10 +273,10 @@ class Map27Test : HingeTest
 			{
 				Line l = level.lines[i];
 				if (l.special != 70 || l.args[0] != (t == 1 ? 30500 : 40500) || !l.backsector || seen.Find(l.backsector) < seen.Size()) continue;
-				// (a line with room in front of it: the floor 24 and 48 out the same, so the walker is not posed against
-				// a wall: pit 63's pad's south edge is 28 from the pit's own)
+				// (a line with room in front of it: the same sector 24 and 48 out, so the walker is not posed against a
+				// wall: pit 63's pad's south edge is 28 from the pit's own)
 				Vector2 m = (l.v1.p + l.v2.p) / 2, n = (l.delta.y, -l.delta.x).Unit();
-				if (abs(FloorAt(m + n * 24) - FloorAt(m + n * 48)) > 0.5) continue;
+				if (level.PointInSector(m + n * 24) != level.PointInSector(m + n * 48)) continue;
 				seen.Push(l.backsector);
 				padL.Push(l); padT.Push(t);
 			}
