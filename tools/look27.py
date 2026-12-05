@@ -196,12 +196,13 @@ def apply(p, doors, look):
                 part = STACK if old in BOOKS else wall
                 h = HEIGHT.get(part, 256)
                 sd["texturemiddle"] = T(part)
-                sd["offsetx"] = round(u % 64, 3)
-                if sd["offsetx"] == int(sd["offsetx"]):
-                    sd["offsetx"] = int(sd["offsetx"])
-                sd["offsety"] = (F + h - C) % h
+                ox = round(u % 64, 3)
+                sd["offsetx"] = int(ox)                 # (UDMF's offsetx is a whole number: a slanting wall's
+                sd["offsety"] = (F + h - C) % h         # fraction goes on its middle part's own)
                 for q in ("offsetx_mid", "offsety_mid"):
                     sd.pop(q, None)
+                if ox != int(ox):
+                    sd["offsetx_mid"] = round(ox - int(ox), 3)
                 l.pop("dontpegbottom", None)
                 walls += 1
                 stacks += part == STACK

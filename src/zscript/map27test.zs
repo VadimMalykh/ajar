@@ -1233,13 +1233,13 @@ class Map27Test : HingeTest
 		V(mo, 42, E(-196, 1440), 90, "the eve: the way to the night room, the passage north into the night room");
 		V(mo, 43, E(-160, 1664), 180, "the eve: the night room, bare, from its east end");
 		V(mo, 44, E(100, 1408), 0, "the eve: door 1 leaning in the cellar, near");
-		V(mo, 45, E(-576, 40), 270, "the eve: door 2 leaning in the central hall, near");
+		V(mo, 45, E(-576, -330), 90, "the eve: door 2 leaning in the central hall, near");
 		V(mo, 46, K(-3080, 448, 2), 0, "the eve: door 3 leaning on The Chasm's platform 31, near");
 		if (tic == 20 + 70 * 47 - 5) { HangIn(door[2], EF + 2, mo); h.carried = null; }
 		V(mo, 47, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: door 2 hung in doorway 2, from the central hall");
 		if (tic == 20 + 70 * 48 - 5) { HangIn(door[3], EF + 3, mo); h.carried = null; }
 		V(mo, 48, Off(EF + 3, 200), InAngle(EF + 3) + 180, "the eve: door 3 hung in doorway 3, from room 8");
-		V(mo, 49, Off(EF + 1, 300), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door hung in it, from the south hall");
+		V(mo, 49, Off(EF + 1, 120), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door hung in it, near, from the south hall");
 		if (tic == 20 + 70 * 50 - 5) Carry(door[1]);
 		V(mo, 50, E(-640, -2048), 90, "the eve: door 1 in the hand, in the lobby");
 		cur = 20 + 70 * 50 + 30;
