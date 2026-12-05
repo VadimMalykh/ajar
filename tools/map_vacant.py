@@ -158,7 +158,8 @@ def house(wadf, xl, eve):
     dx = SHIFT * (2 if eve else 1)
     p = C.Piece(wadf, xl, "MAP27", k, dx, 0, start=not eve)
     # id's exit is cut away at both times (first, while only id's things stand in the map: trim() takes out a thing by
-    # the sector it stands in): the night room stands west of where it was
+    # the sector it stands in): the night room stands north of the corridor and of 79's place
+    # (x -448..-128, y 1536..1792; 79 was x -416..-312, y 1344..1472, its line to 77 now a wall)
     p.trim(sectors=[i for i in range(len(p.sectors)) if i != EXIT_SECTOR])
     if eve:
         eve_rules(p)
