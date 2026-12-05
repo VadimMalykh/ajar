@@ -101,6 +101,9 @@ class AjarHinge : EventHandler
 		return far > FAR0 ? clamp((far - FAR0) % THEN_ID, 0, DOORS) : 0;
 	}
 	clearscope static bool Vacant() { return level.mapname ~== "MAP27"; }
+	// the lab and MAP27 have no NOW (the AjarThen thing's own time is void): then.zs makes no stand-in or old corpse
+	// there for a monster AFTER (its THEN), which would stand in the void (MAP27's id's monsters, 2026-12-05)
+	clearscope static bool NoNow() { return Vacant() || level.mapname ~== "HINGE"; }
 	const NIGHT_DOOR = 4;          // MAP27: the night room's door
 	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5)
 	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : n; }

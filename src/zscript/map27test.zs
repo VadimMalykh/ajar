@@ -70,6 +70,23 @@ class Map27Test : HingeTest
 		WalkTo(pathX[pathI], pathY[pathI]);
 		pathI++;
 	}
+	// HingeTest's Drive, but arriving at a point of a path stops dead there (else the walker slides on for some 70 units
+	// and turns back and forth about the point)
+	void Drive27(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp) return;
+		if (walking)
+		{
+			Vector2 d = walkGoal - mo.pos.xy;
+			if (d.Length() < 12) { walking = false; Keys(); mo.vel.x = 0; mo.vel.y = 0; }
+			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
+		}
+		if (!(fwd || btn)) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.buttons = btn;
+		pp.HandleMovement();
+	}
 	bool PathDone() { return pathI >= pathX.Size() && !walking; }
 	void StopPath() { pathX.Clear(); pathY.Clear(); pathI = 0; walking = false; Keys(); }
 	// walk the path in n tics; then check that the walker stands within r of (x, y) of MAP27 at time t
@@ -96,7 +113,6 @@ class Map27Test : HingeTest
 	}
 	double FloorOf(Vector2 p) { return FZ(level.PointInSector(p)); }
 	double CeilOf(Vector2 p) { return CZ(level.PointInSector(p)); }
-	Sector TaggedS(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); return i >= 0 ? level.sectors[i] : null; }
 	string Mouths() { return h.HomeMouths(); }
 	// the specials of the lines with id `id` at time t: "sp,sp,..."
 	string Specials(int id, int t)
@@ -148,7 +164,7 @@ class Map27Test : HingeTest
 		else if (mode == 5) Company27(mo);
 		else if (mode == 9) Views27(mo);
 		PathTick();
-		Drive(mo);
+		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
 	}
 
@@ -222,25 +238,28 @@ class Map27Test : HingeTest
 		// the eve: through doorway 1 (the night room's door hangs there) into the night room, its passage, the corridor,
 		// the red door's arch, the cellar: door 1
 		Walk(mo, "eveD1ToNightRoom", EF + 1, EX + 4, 30);
-		Go("eveNightRoomToCellar", "-200,1640;-196,1560;-196,1500;-196,1408;-100,1380;200,1380", 2, 170, 200, 1380);
+		// (id's torch, thing 395, stands in the passage's mouth at (-192, 1456): every walk passes it at x -232)
+		Go("eveNightRoomToCellar", "-232,1600;-232,1500;-232,1420;-100,1380;200,1380", 2, 240, 200, 1380);
 		if (At()) { Pose(mo, door[1].pos.x - 40, door[1].pos.y, 0); door[1].Used(mo); }
 		if (At()) Check("m3Take1InCellar", h.carried == door[1], SaidNow());
-		Go("eveCellarToNightRoom", "-100,1380;-196,1408;-196,1500;-196,1580;-360,1664", 2, 170, -360, 1664);
-		Walk(mo, "eveNightRoomToSouthHall", EX + 4, EF + 1, 40, 48);
-		if (At()) UseAt(mo, EF + 1, 32);
-		if (At()) Check("m4Hang1InD1TakingH", door[1].frame == F(EF + 1) && h.carried == door[4] && LinkedTo(EF + 1, EX + 1), SaidNow());
+		Go("eveCellarToNightRoom", "-100,1380;-232,1420;-232,1500;-232,1600;-360,1664", 2, 240, -360, 1664);
+		Walk(mo, "eveNightRoomToSouthHall", EX + 4, EF + 1, 30, 48);
+		// (a door hung in a frame that opens onto somewhere is taken at its leaf: USE at the open doorway goes through
+		// it, as in the lab)
+		if (At()) UseLeaf(mo, door[4]);
+		if (At()) Check("m4Hang1InD1TakingH", door[1].frame == F(EF + 1) && h.carried == door[4] && !LinkedTo(EF + 1, EX + 1) && hg.afterState[1] == AjarHinge.S_DOOM_OWN, SaidNow());     // (its own doorway: plain, no portal)
 		Walk(mo, "eveD1ToCentralHall", EF + 1, EX + 1, 30);
 		if (At()) UseAt(mo, EF + 2, 32);
 		if (At()) Check("m5HangHInD2", door[4].frame == F(EF + 2) && !h.carried && LinkedTo(EF + 2, EX + 4), SaidNow());
 		if (At()) { Pose(mo, door[2].pos.x, door[2].pos.y - 40, 90); door[2].Used(mo); }
 		if (At()) Check("m6Take2InCentralHall", h.carried == door[2], SaidNow());
-		if (At()) UseAt(mo, EF + 2, 32);
-		if (At()) Check("m7Hang2InD2TakingH", door[2].frame == F(EF + 2) && h.carried == door[4] && LinkedTo(EF + 2, EX + 2), SaidNow());
+		if (At()) UseLeaf(mo, door[4]);
+		if (At()) Check("m7Hang2InD2TakingH", door[2].frame == F(EF + 2) && h.carried == door[4] && !LinkedTo(EF + 2, EX + 2) && hg.afterState[2] == AjarHinge.S_DOOM_OWN, SaidNow());
 		// to the night room with H: doorway 2 into the north-east rooms, lift 70 down to the cellar, the corridor
 		Walk(mo, "eveD2ToNorthEast", EF + 2, EX + 2, 30);
 		if (At()) { PoseT(mo, 2, 672, 990, 90); PressUse(mo); }
 		if (Seg(60) && tt == 59) Check("eveLift70Down", abs(mo.pos.z - -120) < 2, Where(mo));
-		Go("eveLiftToNightRoom", "672,1330;200,1380;-100,1380;-196,1408;-196,1500;-196,1600;-200,1664", 2, 230, -200, 1664);
+		Go("eveLiftToNightRoom", "672,1330;200,1380;-100,1380;-232,1420;-232,1500;-232,1600;-200,1664", 2, 330, -200, 1664);
 		if (At()) PoseAt(mo, BR_E, 40);
 		if (At()) PressUse(mo);
 		if (At())
@@ -251,15 +270,15 @@ class Map27Test : HingeTest
 		}
 		// to the closet under the octagon: back to the cellar, the lift up (walked over in the cellar), the north-east
 		// rooms, doorway 2 to the central hall, the west arm, room 8's stairs down, arch 24
-		Go("eveNightRoomToLift", "-196,1600;-196,1500;-196,1408;-100,1380;200,1380;640,1330;672,1250;760,1150", 2, 260, 760, 1150);
+		Go("eveNightRoomToLift", "-232,1600;-232,1500;-232,1420;-100,1380;200,1380;640,1330;672,1250;760,1150", 2, 370, 760, 1150);
 		if (Seg(200) && tt == 199) Check("eveLift70Up", abs(mo.pos.z) < 2, Where(mo));
 		Walk(mo, "eveNorthEastToCentralHall", EX + 2, EF + 2, 30);
 		if (At()) PoseT(mo, 2, -1200, -64, 180);
-		Go("eveStairsDownToRoom8", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 220, -1376, 500);
-		Go("eveArch24ToCloset30", "-1180,480;-1060,480", 2, 60, -1060, 480);
+		Go("eveStairsDownToRoom8", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 310, -1376, 500);
+		Go("eveArch24ToCloset30", "-1180,480;-1060,480", 2, 90, -1060, 480);
 		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
 		if (At()) Check("m9Take3InCloset", h.carried == door[3], SaidNow());
-		Go("eveCloset30ToRoom8", "-1180,480;-1280,560", 2, 60, -1280, 560);
+		Go("eveCloset30ToRoom8", "-1180,480;-1280,560", 2, 90, -1280, 560);
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At()) Check("m10Hang3InD3", door[3].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + 3) == false && hg.afterState[3] == AjarHinge.S_DOOM_OWN, SaidNow() .. "; " .. Line_(EF + 3));
 		if (At())
@@ -268,8 +287,8 @@ class Map27Test : HingeTest
 				&& hg.afterState[1] == AjarHinge.S_DOOM_OWN && hg.afterState[2] == AjarHinge.S_DOOM_OWN && hg.afterState[3] == AjarHinge.S_DOOM_OWN, "");
 		}
 		// back to the south hall on the eve: the stairs up, the hall, doorway 1 (door 1 home: the plain doorway)
-		Go("eveRoom8UpTheStairs", "-1376,500;-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1220,-64", 2, 220, -1220, -64);
-		Go("eveWestArmToHall", "-1100,-100;-576,-300", 2, 120, -576, -300);
+		Go("eveRoom8UpTheStairs", "-1376,500;-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1220,-64", 2, 310, -1220, -64);
+		Go("eveWestArmToHall", "-1100,-100;-576,-300", 2, 170, -576, -300);
 		Walk(mo, "eveCentralHallToSouthHall", EX + 1, EF + 1, 30);
 		if (At()) PoseAt(mo, TEN_E, 48);
 		Walk(mo, "tenBackToAfter", TEN_E, TEN_A, 30);
@@ -283,10 +302,11 @@ class Map27Test : HingeTest
 		Walk(mo, "afterD2ToNorthEast", AF + 2, AX + 2, 30);
 		if (At()) { PoseT(mo, 1, 672, 990, 90); PressUse(mo); }
 		if (Seg(160) && tt == 159) Check("afterLift70Down", abs(mo.pos.z - -120) < 2, Where(mo));
-		Go("afterLiftToRedDoor", "672,1330;200,1380;-90,1380;-90,1408", 1, 160, -90, 1408);
-		if (At()) { mo.GiveInventory("RedSkull", 1); Pose(mo, A(-90, 1408).x, 1408, 180); PressUse(mo); }
+		// (AFTER id's arch-vile, thing 222, held still at (0, 1408) in the cellar: walks pass south of it, at y 1366)
+		Go("afterLiftToRedDoor", "672,1330;480,1366;200,1366;-90,1366", 1, 230, -90, 1366);
+		if (At()) { mo.GiveInventory("RedSkull", 1); Pose(mo, (-90 + SHIFT), 1408, 180); PressUse(mo); }
 		if (Seg(40) && tt == 39) Check("afterRedDoorOpens", Opening(level.PointInSector(A(-132, 1408))) >= 56, String.Format("open %.0f", Opening(level.PointInSector(A(-132, 1408)))));
-		if (At()) Path("-196,1408;-196,1500;-196,1600;-200,1664;-60,1664", 1);
+		if (At()) Path("-232,1408;-232,1500;-232,1600;-200,1664;-60,1664", 1);
 		if (Seg(200) && tt == 199) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
 	}
 
@@ -310,23 +330,23 @@ class Map27Test : HingeTest
 		if (At()) UseAt(mo, AF + 1, 32);
 		if (Seg(40) && tt == 39) Check("afterD114OpensOntoNightRoom", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 4) && LinkedTo(AX + 4, AF + 1), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
 		Walk(mo, "afterD114ToNightRoom", AF + 1, AX + 4, 30);
-		if (At()) Check("afterInTheNightRoom", TimeOf(mo) == AjarHinge.AFTER && abs(mo.pos.z - -128) < 1 && mo.pos.x > A(-448, 0).x && mo.pos.x < A(-128, 0).x && mo.pos.y > 1536 && mo.pos.y < 1792, Where(mo));
+		if (At()) Check("afterInTheNightRoom", TimeOf(mo) == AjarHinge.AFTER && abs(mo.pos.z - -128) < 1 && mo.pos.x > (-448 + SHIFT) && mo.pos.x < (-128 + SHIFT) && mo.pos.y > 1536 && mo.pos.y < 1792, Where(mo));
 		Walk(mo, "afterNightRoomToD114", AX + 4, AF + 1, 30);
 		// from the night room on foot: the passage, the corridor; the red door from behind (no skull asked)
 		if (At()) PoseT(mo, 1, -300, 1664, 0);
-		Go("afterNightRoomToCorridor", "-196,1600;-196,1500;-196,1408;-170,1408", 1, 120, -170, 1408);
+		Go("afterNightRoomToCorridor", "-232,1600;-232,1500;-232,1420;-170,1408", 1, 170, -170, 1408);
 		if (At()) { PoseT(mo, 1, -170, 1408, 0); PressUse(mo); }
 		if (Seg(40) && tt == 39) Check("afterRedDoorFromBehind", Opening(level.PointInSector(A(-132, 1408))) >= 56, String.Format("open %.0f", Opening(level.PointInSector(A(-132, 1408)))));
-		Go("afterCorridorToCellar", "-100,1380;32,1380", 1, 60, 32, 1380);
+		Go("afterCorridorToCellar", "-100,1366;48,1366", 1, 90, 48, 1366);
 		// the cellar's teleporter (827) to 54, and from there into the central hall (line 524 opens the bars 55)
-		if (At()) { PoseT(mo, 1, 32, 1430, 90); Keys(WALKKEY); }
-		if (Seg(20) && tt == 19) { Keys(); Check("afterCellarTeleporterTo54", mo.pos.x > A(1480, 0).x && mo.pos.x < A(1728, 0).x && mo.pos.y > -128 && mo.pos.y < 320, Where(mo)); }
+		if (At()) { PoseT(mo, 1, 48, 1430, 90); Keys(WALKKEY); }
+		if (Seg(20) && tt == 19) { Keys(); Check("afterCellarTeleporterTo54", mo.pos.x > (1480 + SHIFT) && mo.pos.x < (1728 + SHIFT) && mo.pos.y > -128 && mo.pos.y < 320, Where(mo)); }
 		if (At()) PoseT(mo, 1, 1664, 192, 180);
-		Go("after54ToTheHall", "1560,100;1400,64;1200,0", 1, 160, 1200, 0, 64);
+		Go("after54ToTheHall", "1560,100;1400,64;1200,0", 1, 230, 1200, 0, 64);
 		// the breach: both ways by the player
 		if (At()) PoseT(mo, 1, -320, -520, 90);
-		Go("afterBreachNorth", "-320,-300", 1, 50, -320, -300);
-		Go("afterBreachSouth", "-320,-520", 1, 50, -320, -520);
+		Go("afterBreachNorth", "-320,-300", 1, 70, -320, -300);
+		Go("afterBreachSouth", "-320,-520", 1, 70, -320, -520);
 		if (At()) Info(String.Format("the breach: floor %.0f, ceiling %.0f, light %d", FloorOf(A(-320, -416)), CeilOf(A(-320, -416)), level.PointInSector(A(-320, -416)).lightlevel));
 		// ... and by a monster, each way: an imp after the player through it
 		if (At()) { mo.player.cheats &= ~CF_NOTARGET; PoseT(mo, 1, -320, -700, 90); ActiveImp(A(-320, -250), 270, mo); monsterAt = 0; }
@@ -389,10 +409,10 @@ class Map27Test : HingeTest
 		if (Seg(40) && tt == 39) Check("afterD3OpensFromDoor2sRoomWithSkull", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AX + 2, AF + 3), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
 		// switch 804 (door 27 from inside 47): inert while door 3 is not home (door 2's old self there: id's door, shut)
 		if (At()) mo.TakeInventory("YellowSkull", 1);
-		if (Seg(300) && tt == 299) { Info(String.Format("doorway 3 AFTER before 804: open %.0f", Opening(DoorSec(AF + 3)))); Pose(mo, A(-1536, 1950).x, 1950, 90); PressUse(mo); }
+		if (Seg(300) && tt == 299) { Info(String.Format("doorway 3 AFTER before 804: open %.0f", Opening(DoorSec(AF + 3)))); Pose(mo, (-1536 + SHIFT), 1950, 90); PressUse(mo); }
 		if (Seg(60) && tt == 59) Check("switch804InertDoor3Away", lv.insideRefused == 1 && Opening(DoorSec(AF + 3)) < 1, String.Format("refused %d; doorway 3 open %.0f; %s", lv.insideRefused, Opening(DoorSec(AF + 3)), Where(mo)));
 		if (At()) { HangIn(door[3], EF + 3, mo); h.carried = null; }
-		if (Seg(2) && tt == 1) { Check("door3HomeDoomOwn", hg.afterState[3] == AjarHinge.S_DOOM_OWN, AjarHinge.stateNames[hg.afterState[3]]); Pose(mo, A(-1536, 1950).x, 1950, 90); PressUse(mo); }
+		if (Seg(2) && tt == 1) { Check("door3HomeDoomOwn", hg.afterState[3] == AjarHinge.S_DOOM_OWN, AjarHinge.stateNames[hg.afterState[3]]); Pose(mo, (-1536 + SHIFT), 1950, 90); PressUse(mo); }
 		if (Seg(60) && tt == 59) Check("switch804WorksDoor3Home", lv.insideLet == 1 && Opening(DoorSec(AF + 3)) >= 56, String.Format("let %d; doorway 3 open %.0f", lv.insideLet, Opening(DoorSec(AF + 3))));
 		// switch 727: the four blocks still up (as the level begins): the guard lowers them, block 50 ends at 8
 		if (At()) { mo.GiveInventory("BlueSkull", 1); PoseT(mo, 1, 992, 236, 90); PressUse(mo); }
@@ -488,21 +508,21 @@ class Map27Test : HingeTest
 		Arch("arch142", -1696, -1880, -1696, -1980);
 		Arch("arch155", 1180, -1900, 1320, -1950);
 		if (At()) PoseT(mo, 2, 992, 230, 90);
-		Go("arch64Into", "992,290", 2, 40, 992, 271, 8);
+		Go("arch64Into", "992,290", 2, 60, 992, 271, 8);
 		// block 97 walked over; the stairs walked both ways
 		Arch("block97", -576, -2150, -576, -2290);
 		if (At()) PoseT(mo, 2, -1240, -64, 180);
-		Go("stairsDown", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 220, -1376, 500);
-		Go("stairsUp", "-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1240,-64", 2, 220, -1240, -64);
+		Go("stairsDown", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 310, -1376, 500);
+		Go("stairsUp", "-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1240,-64", 2, 310, -1240, -64);
 		// lift 70: from above (its switch, line 7), and called from the cellar (line 476 walked over)
 		if (At()) { PoseT(mo, 2, 672, 990, 90); PressUse(mo); }
 		if (Seg(60) && tt == 59) Check("lift70DownFromAbove", abs(mo.pos.z - -120) < 2, Where(mo));
-		Go("lift70ToCellar", "672,1330", 2, 60, 672, 1330);
+		Go("lift70ToCellar", "672,1330", 2, 90, 672, 1330);
 		if (Seg(160) && tt == 159) Check("lift70BackUp", abs(FloorOf(E(760, 1150))) < 0.5, String.Format("%.0f", FloorOf(E(760, 1150))));
 		if (At()) PoseT(mo, 2, 672, 1330, 270);
-		Go("lift70CalledFromCellar", "672,1250;760,1150", 2, 60, 760, 1150);
+		Go("lift70CalledFromCellar", "672,1250;760,1150", 2, 90, 760, 1150);
 		if (Seg(200) && tt == 199) Check("lift70RidesUp", abs(mo.pos.z) < 2, Where(mo));
-		Go("lift70OffAtTheTop", "900,1150", 2, 40, 900, 1150);
+		Go("lift70OffAtTheTop", "900,1150", 2, 60, 900, 1150);
 		// the teleporters do nothing on the eve
 		Inert("teleport827Inert", 32, 1430, 32, 1500);
 		Inert("teleport537Inert", 288, 1180, 288, 1250);
@@ -520,7 +540,12 @@ class Map27Test : HingeTest
 	}
 
 	// === MODE=5: company ===========================================================================================
-	static const string monNames[] = { "ZombieMan", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental" };
+	const MON_KINDS = 14;
+	string MonName(int k)
+	{
+		static const string n[] = { "ZombieMan", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental" };
+		return n[k];
+	}
 	int Want(int k, int sk)
 	{
 		// id's MAP27 by class (tools/map_vacant.py counts, from the IWAD's flags): skills 1-2, 3, 4-5
@@ -538,18 +563,18 @@ class Map27Test : HingeTest
 			bool ok = true;
 			string s = "";
 			int total = 0;
-			for (int k = 0; k < monNames.Size(); k++)
+			for (int k = 0; k < MON_KINDS; k++)
 			{
-				int i = monClass.Find(monNames[k]);     // (monClass: a dynamic array)
+				int i = monClass.Find(MonName(k));     // (monClass: a dynamic array)
 				int got = i < monClass.Size() ? monCount[i] : 0;
 				total += got;
 				if (got != Want(k, sk)) ok = false;
-				s = s .. String.Format("%s %d/%d ", monNames[k], got, Want(k, sk));
+				s = s .. String.Format("%s %d/%d ", MonName(k), got, Want(k, sk));
 			}
 			for (int i = 0; i < monClass.Size(); i++)
 			{
 				bool known = false;
-				for (int k = 0; k < monNames.Size(); k++) if (monNames[k] == monClass[i]) known = true;
+				for (int k = 0; k < MON_KINDS; k++) if (MonName(k) == monClass[i]) known = true;
 				if (!known) { ok = false; s = s .. "other " .. monClass[i] .. String.Format(" %d ", monCount[i]); }
 			}
 			Check("monstersAsIdsForTheSkill", ok, String.Format("skill %d, %d monsters AFTER: ", sk, total) .. s);
@@ -590,14 +615,14 @@ class Map27Test : HingeTest
 		V(mo, 0, A(-640, -2048), 90, "AFTER: the start (id's), the ten-year door's frame to the left");
 		V(mo, 1, A(-880, -1700), 180, "AFTER: the ten-year frame in the south hall's west wall, the ten-year door leaning beside it");
 		V(mo, 2, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 (id's 114), the night room's door's old self in it: id's door wearing BIGDOOR6");
-		if (tic == 20 + 70 * 3 - 45) { PoseAt(mo, AF + 1, 32); PressUse(mo); }
+		if (tic == 20 + 70 * 3 - 25) { PoseAt(mo, AF + 1, 32); PressUse(mo); }      // (after view 3's picture)
 		V(mo, 3, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 opened: the night room through it");
 		V(mo, 4, A(-420, 1664), 0, "AFTER: the night room from its west end: the brass frame (empty) in the east end, candelabra");
 		V(mo, 5, A(-320, -620), 90, "AFTER: the breach from the south hall");
 		V(mo, 6, A(-320, -200), 270, "AFTER: the breach from the central hall");
 		V(mo, 7, Off(AF + 2, 200), InAngle(AF + 2) + 180, "AFTER: doorway 2 sealed (door 2 hangs nowhere AFTER)");
 		V(mo, 8, Off(EF + 1, 220, 40), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door hung in it, numeral plate over the mouth");
-		V(mo, 9, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: doorway 1 from the central hall: door 1's far face, a wall (AJHB1), its plate; door 2 leaning in view");
+		V(mo, 9, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: doorway 1 from the central hall: door 1's far face, a wall (AJHB1), its plate");
 		V(mo, 10, E(-420, 1664), 0, "the eve: the night room, bare and lit, the bare doorway in its east end");
 		V(mo, 11, E(-200, 1408), 0, "the eve: door 1 leaning in the cellar, from the red door's arch");
 		V(mo, 12, Off(EX + 1, 64), InAngle(EX + 1), "the eve: door 2 leaning in the central hall, from doorway 1's mouth");
@@ -611,3 +636,4 @@ class Map27Test : HingeTest
 		cur = 20 + 70 * 18 + 30;
 	}
 }
+

@@ -563,6 +563,7 @@ class Piece:
         p1 = (m1[0] + back[0] * gap, m1[1] + back[1] * gap)
         p2 = (m2[0] + back[0] * gap, m2[1] + back[1] * gap)
         at2 = (p2[0] - a2[0]) * d2[0] + (p2[1] - a2[1]) * d2[1]
+        at2 = int(round(at2)) if abs(at2 - round(at2)) < 1e-6 else at2      # (UDMF's offsetx is a whole number)
         if at < 0 or at + width > n1 or at2 < 0 or at2 + width > n2:
             raise ValueError(f"{self.name} lines {line}, {other}: no room for {width} at {at} ({at2} along {other})")
         xs, ys = [m1[0], m2[0], p1[0], p2[0]], [m1[1], m2[1], p1[1], p2[1]]
