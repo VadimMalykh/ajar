@@ -285,12 +285,14 @@ frame takes any door" (below: the other maps' frames stay owed there).
 Built (2026-12-05: "MAP27 "Vacant Possession": as built (2026-12-05)", at the end): Monster Condo at two times, the
 five doors, the breach, The Chasm's ledges behind its door, the found door and the secret way out to MAP34. MAP26's
 "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: The house is to be Refueling Base, not Monster Condo** (Vadim, 2026-12-05, after playing it: Monster Condo
+  in the Institute's look is known at once and strange for an Institute; of the candidates shown, "Refuelling base
+  looks good actually"). A new version of the level on Doom II's MAP10: "MAP27: another house, Refueling Base
+  (2026-12-05)", at the end, with its outline (not read by Vadim yet; nothing of it built). Until it is built,
+  MAP27 is Monster Condo's version, and the items below hold for whichever house stands.
 - **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, and the lava pits' pads (AFTER a fall costs 40 to 60 health) are the places to watch.
-- **B: The leaves on the eve: Vadim chooses** (id's leaves, built as the default; or the Institute's panelled
-  doors, `AJAR_LOOK27=2`). The eve wears the Institute's look since 2026-12-05 ("MAP27: the eve in the Institute's
-  look (built 2026-12-05)", at the end).
 - **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
   ("MAP27 comes just before the trip THEN to the depot").
 - **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
@@ -360,7 +362,9 @@ the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end:
 is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
-- **Monster Condo's rooms as a part of the Institute, in one of the maps 11 to 20** (Vadim, 2026-12-05: "We could
+- **(2026-12-05, later the same day: the house is to be Refueling Base, "MAP27: another house, Refueling Base
+  (2026-12-05)", at the end; read "Monster Condo" below as that house, whose store or south-east hall are the
+  parts that would pass in an early map.) Monster Condo's rooms as a part of the Institute, in one of the maps 11 to 20** (Vadim, 2026-12-05: "We could
   even add this part to one of map 11 - 20 part later"; "MAP27: the eve wears the Institute's look", at the end).
   The house MAP27 shows on the eve in the Institute's look always was the Institute's; a part of it, with the same
   geometry and that look, walked in one of the earlier levels, is the "seen early". Nothing designed: which map,
@@ -39560,3 +39564,205 @@ north of it.
 **Not done / not played by hand.**
 - Not played by hand: the door standing open in the neck is seen only in MODE=14's shots, from Vadim's spot, nearer,
   and under the lip. The lip is 4 high, as an open Doom door's, and hardly shows.
+
+## MAP27: the eve's doors are the Institute's ordinary doors (built 2026-12-05)
+
+Vadim, 2026-12-05, after playing MAP27: "why we have door question? We already have doors in institute, here they
+should be the same, no new doors that we didn't have before."
+
+So on the eve the house's doors are the doors every level of the Institute already has: the game's ordinary colour
+doors (`gfx.door(colour)`: two panels, a knob, the white glyph). Nothing new is drawn. Each of these doors is 128
+wide, so it is a double door: two ordinary leaves of its colour side by side (the 64 by 96 `AJDR<colour>` twice, a
+128 by 96 picture), scaled in TEXTURES to the size of id's door it stands for. No brass numeral on the eve's leaf:
+its glyph and colour are its name, as in every level.
+
+**Door and colour, on the eve:**
+
+| door | id's door it was | colour | size |
+|---|---|---|---|
+| 1 (doorway 1, id's 114) | BIGDOOR7 | BLUE | 128 by 128 |
+| 2 (doorway 2, id's 87) | BIGDOOR1 | GREEN | 128 by 96 |
+| 3 (doorway 3, id's 27) | BIGDOOR7 | YELLOW | 128 by 128 |
+| 4, the night room's door | BIGDOOR6 | VIOLET | 128 by 112 (its far face drawn 128 high) |
+| 5, The Chasm's door | BIGDOOR3 | none: id's at both times (Hell's door, delivered here by mistake) | 128 by 128 |
+
+RED is not used: the found door of this level is RED.
+
+- **Leaning, hung, far face, in the hand**: the sprites AJV1, AJV2, AJV3, AJV5 (leaning and hung), AJHIB<n> (the
+  door seen shut from its own room), AJHIH<n> (in the hand: 96 high, as every door in the hand, and as wide as the
+  door's shape makes it). All are TEXTURES entries over `AJDR<colour>` (`tools/gfx_hinge.py`, EVE_COLOUR).
+- **Its glow**: a colour door on the eve glows in its colour, as a new door does in every level (radius 80).
+- **Its name** in what the player reads is its colour (`AjarHinge.Name`): "You pick up the BLUE door.", "The BLUE
+  door is 128 wide, and this frame 64.", "You swap the VIOLET door for the GREEN one." The night room's door is
+  VIOLET in every message (not "night room's": "You swap the BLUE door for the night room's one" reads badly, and in
+  every level the night room's door is a colour). The Chasm's door stays "Chasm's"; with `AJAR_LOOK27=0` and in the
+  HINGE lab the names stay "No. n".
+- **The far side's surround**: the night room's door's far side (the night room's west end, a recess of Ajar's)
+  wears VIOLET's surround on the eve (AJTR5, AJTF5), as a colour door's far side does in every level: textures only.
+  Doors 1, 2, 3 have no recess on their far side (the far face is id's doorway's face, flush with the room's wall,
+  moved 16 or 24 into the room by `deepen`): a surround there needs geometry, and was not made.
+- **AFTER is unchanged**: id's leaves with their brass numerals, the plates over the doorways at both times, the
+  boarded doorway. The HINGE lab is unchanged.
+
+**The switch `AJAR_LOOK27`** is no longer a choice: unset or 1, the Institute's look with these colour doors on the
+eve (`user_look27` 1 in sector 95; `hinge.zs` `Institute(n)` holds whenever it is set); 0, the lab's first take
+(id's textures, id's leaves at both times), kept; 2 is refused by the build with words that say why.
+
+**Removed**: `institute_door` (the panelled green double door drawn for AJAR_LOOK27=2) and its patches AJHIL1..3, 5;
+id's leaves on the eve (the old default). "Owed", MAP27, the item "The leaves on the eve: Vadim chooses", struck.
+
+**Files**: `tools/gfx_hinge.py` (EVE_COLOUR, the TEXTURES entries; institute_door gone), `tools/look27.py`
+(setting(), the docstring), `tools/map_vacant.py` (the night room's far side's surround on the eve, the docstring),
+`src/zscript/hinge.zs` (Institute, Colour, Name, the glow in ShowDoor, the comments), `src/zscript/map27test.zs`
+(the tour's captions name the colours; no check changed).
+
+**What the tests print** (a full build, the switch unset):
+- MAP27 MODES 1 to 8 `failed=0`, checks 60, 27, 33, 37, 8, 68, 51, 4 (no check compared a door's name or picture:
+  none changed); MODE 9, the tour, 51 shots; HINGE 1 to 6 `failed=0` (30, 32, 27, 19, 5, 20); no script errors.
+- puzzle27: the same nine lines (states=144202, wayOut=yes moves=12, secretWayOut=yes moves=10, ok=1,
+  noBreachFails=1).
+- mapcheck 72 problems, 568 things; thingcheck 5; itemcheck 4: as before.
+- `AJAR_LOOK27=0` (a quick build): MAP27 MODE 1 `failed=0` (60).
+- The tour's views of the doors on the eve (8, 9, 11, 12, 16, 23, 42 to 50) show the colour doors: leaning upright at
+  128 wide, the glyphs whole and not mirrored; hung (the leaf open at the jamb); door 1's far face the BLUE door shut
+  under its brass plate; the BLUE door in the hand; the night room's west end in VIOLET's surround (43).
+
+**Not tested.** Seen in shots only (software GL under Xvfb, where the glow does not show), not in play.
+`AJAR_LOOK27=0` in anything but MAP27 MODE 1.
+
+## MAP27: another house, Refueling Base (2026-12-05; the outline is Claude's on Fable, not read by Vadim, nothing built)
+
+**Vadim**, 2026-12-05, after playing MAP27 as built ("I tried and it looks pretty good"), of the lobby's yard on
+the eve (Monster Condo's first view: the hole to the sky, the pool, the stepped platform and the octagon): "could we
+think about something a little bit less obvious than that? I mean, this will be recognized immediately and it also
+looks pretty strange for the institure. I recall that idea is to have some part of this map in some earlier map
+(11-20), so player will realize that he saw it before and that it actually became known Doom map in the future. If
+we put this into some ealier map it would look really strange." Asked what should change (Claude had read it as the
+eve's dressing): "I meant maybe we take different map, more institute like? Any candidates?"
+
+**The candidates, measured** (every map of the `doom2.wad` on this machine; the scripts are not in the repository).
+A house for this level wants a roof, little liquid, and doors that cut it into parts:
+
+| Doom II map | roofed floor | liquid | id's tech walls | doors by hand (128 wide) | parts when they are shut | keys | sectors / lines | monsters, skill 3 |
+|---|---|---|---|---|---|---|---|---|
+| 27 Monster Condo | 87% | 5% | 22% | 11 (7) | 7 | 3 skulls | 187 / 946 | 118 |
+| 10 Refueling Base | 92% | 4% | 67% | 21 (11) | 6 | blue, yellow cards | 186 / 1054 | 156 |
+| 04 The Focus | 100% | 5% | 88% | 0 (16 by switches, 15 of them 64 wide) | 8 with all 16 shut | 3 cards | 122 / 591 | 38 |
+| 05 The Waste Tunnels | 91% | 17% | 28% | 5 (3) | 2 (one of 95%) | 3 cards | 176 / 958 | 92 |
+| 12 The Factory | 31% | 2% | 25% | 6 (1) | 4 (one of 87%) | blue, yellow cards | 162 / 774 | 71 |
+
+Not candidates: the maps Ajar already uses (01, 02, 06, 07, 08, 11, 19, 21, 22, 24), Tenements (40% liquid on forty
+floor levels), the street maps (13, 15, 16: 70% and more under the sky), the caves and Hell. The page shown to him:
+https://claude.ai/artifact/LoD5M7Ja1ArZBhrF1EQC6g (plans, the numbers, and views).
+
+**The views.** Vadim: "Could you add some 3D examples of proposed maps in institute looks?" Refueling Base and The
+Focus were shot whole, the same camera in id's look and in the Institute's (look 3, the sky MAP19's courts have):
+`tools/looktry.py` and `tools/looktry_shots.sh`, built only with `AJAR_LOOKTRY=1` (maps TRY10D, TRY10I, TRY04D,
+TRY04I in a package of their own; unset, the classic package is file for file what it was: both were built and
+compared). The room kinds are by hand (`HAND` in looktry.py): on these maps "the parts between doors" are too few
+and too big for an automatic reading. 13 views of Refueling Base, 11 of The Focus. Claude's reading of them: The
+Focus is the most like a wing of the Institute and its doors are the size of Ajar's own, but it is small; Refueling
+Base reads well in its rooms, corridors and store and badly in four places (below).
+
+**Vadim's choice**, 2026-12-05: "Refuelling base looks good actually".
+
+### The outline (to be read by him before anything is built)
+
+The concept stands as agreed ("MAP27 "Vacant Possession": the eve, and Doom's own doors off their hinges"): two
+times, AFTER (Doom's) and the eve (ten years earlier, the Institute's, quiet), a ten-year door between them, the
+house's doors plain doors on the eve, what the player hangs there being how Doom's map is joined AFTER, The Chasm
+behind a door of another address, the way out built, the found door to MAP34. What changes is the house, and with it
+which doors, where they lean, and what is broken AFTER.
+
+**The house, as read** (sector numbers are id's; to be checked again by the build before anything is cut).
+- **The west** (47% of the floor): id's start (134) in the north-west, the corridor south (123), the room north of
+  the yard (24), the nukage cave (119, 127, 139) and the caves down the west side (117, 118, 109), **the round hall**
+  (96, open to the sky in its middle, four pods round it that id opens by walked lines), the neck (door 108) and
+  **the octagon** (157), and **the yard** (40, 41, 103 to 105), a strip under the sky that runs north to south
+  along the east side.
+- **The store** (0, the bays; 16%), north-east: the yellow card (35). From the yard's north end by door 44.
+- **The south-east hall** (62; 13%): the blue card in its closet (93). From the yard's south end by door 65.
+- **The cross-shaped hall** (58) and the tall console room (54 to 57) behind door 69: from the octagon's east side
+  by door 166. Nothing in them is needed.
+- **The exit's rooms**, west of the octagon: the yellow door (162), a room, the blue door (148), a room, id's exit
+  door (152) and the exit (149).
+- **The cave of the cyberdemon**, south of the octagon behind a blue door (174).
+- **Two back passages**, id's secrets: store to south-east hall (doors 81 and 85), south-east hall to cross-shaped
+  hall (doors 76 and 75). With them the store, the south-east hall and the cross-shaped hall are one part.
+- id's order: the yellow card, the blue card, the yellow door, the blue door, out.
+
+**The two times.**
+- **The eve**: the same walls, lit, empty, the Institute's. No lock anywhere. Three doorways have hinges: **1**
+  the yard's north end (id's 44, to the store), **2** the yard's south end (id's 65, to the south-east hall), **3**
+  the octagon's west side (id's yellow door 162, to the exit's rooms). Every other door id's player opens is an open
+  arch (166, 108, 69, the blue doors 148 and 174, the exit door, the pods), as on Monster Condo's eve. The two back
+  passages are wall: nobody hung a door there. So the eve is four parts that only doors join: the west (with the
+  cross-shaped hall and the cave), the store, the south-east hall, and the exit's rooms.
+- **AFTER**: id's level, id's monsters and cards, and three changes: (1) id's exit (149) is cut away and the night
+  room stands in its place, the brass frame in it; (2) the two back passages are shut for good, as every doorway
+  the eve left empty; (3) the three doorways and what hangs in them follow the eve. No breach is foreseen: id's teleporters are the monsters' only, but for one in the store's secret closet, which
+  leads into the cave and so back to the octagon, and no way of id's is one-way out of reach of the ten-year frame
+  (as read; the model is to prove it, and says so if a breach is needed after all).
+
+**The doors** (five, all 128 wide, on the eve the Institute's ordinary colour doors as "the eve's doors are the
+Institute's ordinary doors" has them; their colours kept away from the cards' blue and yellow where that can be):
+
+| door | opens onto | as the level begins, on the eve |
+|---|---|---|
+| the store's | the store | leans in the exit's rooms |
+| the hall's | the south-east hall | leans in the store |
+| the exit's | the exit's rooms (inside the yellow doorway) | leans on the far platform of The Chasm's ledges |
+| the night room's | the night room | hangs in doorway 2 |
+| The Chasm's (id's, as now) | the corridor where The Chasm's ledges begin | leans in the cave south of the octagon |
+
+Five doorways: 1, 2, 3, the brass frame in the night room, the far doorway in The Chasm. The ten-year door (64)
+leans by its frame near id's start AFTER; the wide doors never leave the eve. All of this as built for Monster
+Condo: the rules, `hinge.zs`, the swap, "a carried door is never put down".
+
+**The rule this house brings out: the lock stays with the doorway** (built, and hardly used by Monster Condo).
+Doorway 3 asks the yellow card AFTER whatever hangs in it; the exit's door hung in doorway 1 or 2 asks nothing.
+
+**How it plays.**
+1. AFTER, id's start: Doom, and all of the west to fight through. Doorway 1 is shut for good; the yellow and the
+   blue doors ask for cards that lie behind shut doorways. Doorway 2 opens onto the night room: the exit's room is
+   the first thing the player is let into, with an empty brass frame and the back of the blue door.
+2. The ten-year door, the eve. The same house, the Institute's. Through the night room's door the exit's rooms:
+   the store's door. Hung in doorway 1: the store, and in it the hall's door.
+3. The Chasm's door, from the cave, hung in a doorway: the ledges, quiet, and at their end the exit's door.
+4. The night room's door has to hang in the brass frame, and can be carried there only through the exit's door
+   hung somewhere. Five doors, five doorways, and The Chasm's door cannot hang in its own far doorway: one of the
+   store's, the hall's and the exit's doors ends behind the ledges, and id's layout is never reached.
+5. AFTER again. The blue card is always needed (the blue door stands between the exit's door and the night room).
+   Which door went behind the ledges is the level: the exit's door (both cards got at ease, then the ledges under
+   fire to get out), the hall's (the ledges under fire for the blue card), or the store's. The store is the one
+   that is not needed, if the exit's door hangs in doorway 1 or 2 where no lock is: then the yellow card is never
+   fetched, The Chasm's door sits in the yellow doorway and is never opened, and the ledges are walked only on the
+   eve. Whoever sees that the lock stays with the doorway is spared The Chasm AFTER.
+6. The secret way out: the found door in the cyberdemon's cave (behind id's blue door, so the blue card first), its
+   twin frame on the eve in the same place; the rest as built (FOUND's two lines, the lever, the gate, MAP34).
+
+**The eve's look, where Refueling Base reads as Doom** (from the views; to be settled on a look pass with shots,
+Claude's proposals): the yard is a trench between two walls 256 high (a roofed gallery between the two wings on
+the eve, the sky AFTER); the round hall is open to the sky in its middle, the fault Monster Condo's lobby had (a
+roof-light on the eve); the caves by the start and down the west side keep their rock shape (the Institute's
+cellars, or left as they are: his to say when he sees them); the pods in the round hall stand open as booths.
+The store with its bays, the south-east hall, the octagon and the corridors read as the Institute at once: the
+store or the hall is the part for a map 11 to 20 ("Owed", "Across the maps").
+
+**What carries over, and what is made again.** Kept: the concept, the rules and their code (`hinge.zs`, the
+ten-year door, the found door, the night room, the colour doors on the eve), The Chasm's piece and its door, the
+tests' manner, MAP34's way in. Made again: the house read line by line, the model (a `tools/puzzle27.py` for this
+house: places, doors, the two cards and three locks; it must show that nothing is lost and list the layouts), the
+cuts (`tools/map_vacant.py`: the night room in the exit's place, the ten-year frame, the found door's frame and
+room), the eve's table (`tools/look27.py`, from looktry.py's reading), every test's places. Gone: the breach, the
+skulls, the numerals 1 to 3 over Monster Condo's doorways. The level's name stays; "Ajar's MAP27 hides Doom II's
+MAP27" is given up.
+
+**Open, for Vadim**: the outline as a whole; whether the two back passages may be shut AFTER (the one change to
+id's map that the puzzle needs: with them open, the store and the hall are one part and no door is ever behind the
+ledges for long); the eve's roofs over the yard and the round hall.
+
+**The order, once he has read it**: the house read and the model (the session); the level in two stages as before
+(the house at two times with its doors and the night room; then The Chasm, the found door and the secret way out);
+the eve's look with shots for him; Monster Condo's version stays MAP27 until the new one passes its tests, and is
+then taken out with its tests.
