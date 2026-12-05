@@ -154,7 +154,9 @@ own; no board was promised.
   histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
   and left BEFORE (built 2026-12-04)"), nor since a door is found in any pier, the string is moved by hand and the
   night room is clean (2026-12-05: "MAP24: found in any pier, the string moved by hand, a clean night room (built
-  2026-12-05)").
+  2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
+  pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
+  2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
 - The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
   first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
   only, no look board.
@@ -175,6 +177,8 @@ own; no board was promised.
   storey; the far sides' shut faces and the machine's frame AFTER eighty years old: "MAP25: the yellow door NOW, the
   cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)", at the end of this file). Its views
   were looked at in shots, not in play.
+- Not played by hand: the red skull's Doom door standing open NOW in the neck (2026-12-05, "MAP25: the red skull's
+  door at the neck stands open NOW (built 2026-12-05)", at the end of this file): seen in MODE=14's shots only.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
@@ -36371,6 +36375,9 @@ task took 20.
 
 ## The first door's loop made readable: as decided (2026-12-04, Claude on Fable)
 
+(2026-12-05: the painting no longer always paints pier A: it paints the pier the door was left in (A, C, D, E; the
+brass pier 146 with no letter, the tag alone). "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
+
 **Vadim** (2026-12-04), asked how the institute came to study doors and told that it is MAP24's loop (the door found
 hanging on the building site, which the player left there): "now it's not quite readable that way (as a loop)", and
 to the ideas for showing it: "yes, let's do it".
@@ -36420,6 +36427,9 @@ leaf indoors.
 **Nothing moves**: no sector, frame, door, key, monster or thing of play changes; the proofs stay as they are.
 
 ## The first door's loop made readable (built 2026-12-04)
+
+(2026-12-05: the painting paints the pier the door was left in, not always A; pier A's tag BEFORE comes only once the
+player has been away from BEFORE since GREEN was hung. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 
 Task `first-door-loop`, the section above as decided, built by a worker on Opus. Nothing of play moves: no sector,
 frame, door, key, monster or thing changes; `build/proofs.json` is the same byte for byte.
@@ -37266,6 +37276,9 @@ lines of "Owed" (MAP17, MAP18: a look of its own) struck.
 
 ## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
 
+(2026-12-05, later: the dressing BEFORE (pier A's tag, the watchers, the brass pier and its trim) and the lines no
+longer come at once when the door is hung BEFORE: only once the player has been THEN or NOW since; THEN and NOW still
+at once. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 (2026-12-05: the history is no longer frame A's alone. Vadim: "I left the door in D, shouldn't institute find and
 start studying them?" A colour door left BEFORE in any pier (141, 142, 143, 144, 146) is found: the dressing that
 speaks of doors in general and the lines follow that; room A, the brass door, the plug and frame A's own dressing
@@ -37362,6 +37375,8 @@ paintings.
 
 ## MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)
 
+(2026-12-05, later: what is BEFORE of the second history's dressing, and the lines, come only once the player has
+been THEN or NOW since the door was hung; THEN and NOW at once as below. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 (2026-12-05: the painting, the letters over the frames, the lobby's plan, record C and the rig's second notice
 follow STUDIED (a mask of BEFORE's frames, field `user_hby<part>`), the lines too; the rest below as built. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
 
@@ -38158,6 +38173,9 @@ smoke tests in the tools image):
 
 ## MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)
 
+(2026-12-05, later: the neck NOW is no longer a plain gap: AFTER's red skull's Doom door stands in it NOW too, open
+for good, no special. "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)".)
+
 Vadim's play notes on MAP25 (2026-12-04/05, with screenshots):
 
 - At Entryway's room, looking north at a plain wall: "Map25 - maybe we could show here yellow door as before (in Doom
@@ -38297,6 +38315,10 @@ empty brass frame inlaid blue that takes nothing (a shut wall, no USE, no words)
 there NOW. Doom's stone over it only while the room is taken (DN open THEN) is as built on 12-03.
 
 ## MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)
+
+(2026-12-05, later: "at once" below holds THEN and NOW only: BEFORE the piers' tags, pier A's watchers and the
+brass pier, and the lines, come once the player has been THEN or NOW since the door was hung; the painting paints
+the pier the door hangs in. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 
 Vadim's play notes on MAP24 (2026-12-05, with screenshots):
 - "Map24 - I left the door in D, shouldn't institute find and start studying them?"
@@ -39342,3 +39364,184 @@ in doorway 2, door 3 in doorway 3, the night door in doorway 1 near, and door 1 
 
 **Not tested.** Seen in shots only, not in play. The light in play (the shots are software GL under Xvfb); MAP27
 MODES 2 and 4 to 8 with `AJAR_LOOK27=2` (1, 3 and 9 ran), and `AJAR_LOOK27=0` in anything but the tour.
+
+## MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)
+
+Vadim's play notes on MAP24 (2026-12-05, with screenshots):
+- BEFORE, pier D with GREEN just hung, the fitters' tag FOUND HANGING. NOT OURS. already under the letter: "Map24 -
+  once I hang the door that "Found hanging…" appears immediately, which doesn't make much sense for me. Why it's so, I
+  didn't hang it in the past, I did it just right now."
+- The lobby, the painting THE FIRST DOOR with its pier lettered A: "I hang the green door on D (see screenshot above),
+  but on the picture it's A".
+
+**The design** (decided by Claude on Fable, 2026-12-05):
+1. What the fitters did BEFORE shows only once the player has been away from BEFORE. When he hangs the door BEFORE
+   is his present, and nobody has found the door yet. THEN and NOW are the door's future. They follow what hangs
+   BEFORE this tic (`held`) at once, both ways, as built. The cause 11, the plug, the brass door, the old selves and
+   the last fight are untouched. Nothing of play changes: puzzle24 is unchanged.
+   The parts that stand BEFORE are those whose place is BEFORE: the piers' tags, pier A's watchers and instruments,
+   and the brass pier 146 and its trim. They follow a new mask `found`, saved with the game. Each tic
+   `found &= held`, and while the console player stands at a time other than BEFORE, `found |= held`.
+   A door hung BEFORE shows nothing BEFORE while he stays there. Once he has been THEN or NOW and comes back, the
+   tag hangs under the letter. When the door is taken down, the pier is bare again at once.
+   The lines follow `found & STUDIED` as it turns:
+   - first on: "A door was found here." / "You left it hanging.";
+   - first off: "Nobody found a door here." / "The institute never studied doors.";
+   - on again: "It was found after all." / "You left it hanging.".
+   Each is said once, and nothing is said at the start. A door hung and taken again without his leaving BEFORE says
+   nothing. "Fifty years on" is unchanged.
+2. THE FIRST DOOR paints the pier the door hangs in: A for 141, C for 142, E for 143, D for 144. The brass pier 146
+   wears no letter BEFORE, so its painted pier has the tag alone and no letter plate. The rest of the scene stays
+   yard A's (a painter's licence). The painting follows `held`.
+
+**As built** (worker on Opus, branch play-notes-1205b):
+- *`map24.zs`, `AjarLeftHanging`*:
+  - `found` (an int field); `FindFound` runs each tic after `FindHeld`.
+  - `Wants(mask, before)`: `found` for a part BEFORE, `held` for the others, in `ShowHistory` and `Consistent`.
+  - Each part of the two histories is marked BEFORE or not once, by its place (`TimeOf`): a side by its line's
+    middle, a sector by its centre, a decor by its spot. Frame A's mask has 32 parts, 20 of them BEFORE. Pier C's
+    has 6, D's 3 and E's 4, their tags BEFORE among them. Doors studied: 13.
+  - The lines turn on `found & STUDIED`.
+  - `ShowPainting` picks the variant from the door's colour and its frame (`PaintV`, the same table as look24's
+    `PAINT_V`).
+  - The header and the functions' comments state the rule.
+- *`tools/gfx_firstdoor.py`*: `site`, `scene`, `framed` and `on_img` take `letter` ("A" by default; None for no
+  plate). `_SITE` is cached per letter, and `p_painting` takes the letter from its spec. MAP11's and MAP21's
+  paintings are byte for byte as before: the PNGs of `gfx_institute.first_door(2)`, `(3)` and `long_wall(1)` have
+  main's MD5, and the packages' files are the same.
+- *`tools/look24.py`* (9., THE FIRST DOOR): `PAINT_V` and `PAINT_LETTER`, one variant per colour and pier beside
+  the bare one, `AJ4<look>PF<v><T|N>`. GREEN: A G, C C, D D, E E, 146 H. BLUE: A B, C 1, D 2, E 3, 146 4. Bare: W.
+  New in the package: 16 textures (AJ44PF{C,D,E,H,1,2,3,4}{T,N}). MAP24.wad is unchanged byte for byte, since the
+  map hangs the bare painting and the script swaps it.
+- *The tests* (`LeftHangingTest`):
+  - `Shown` and `ShownParts` take which parts to count: ANY, LATER (THEN's and NOW's) or EARLY (BEFORE's).
+  - `ShowsLater` and `ShowsEarly`.
+  - `PaintingAt` tells the pier ("green D"), and `PaintingIs(v, pier)` takes it.
+  - `ByInfo` and `HistorySaid` print `found` and the BEFORE counts.
+
+**What changed in the building.**
+- ZScript: a static function does not see its class's static const arrays ("Unknown identifier"), so `PaintV`
+  picks its letter from a string.
+- MODE=3: the views of piers E and C hung the door and posed the player BEFORE in the same tic, so the tag could not
+  be found. The door is now hung with the player THEN or NOW, and the BEFORE view comes a tic later. Every view is
+  still 70 tics; there are 80 views and the cfg takes 81 shots.
+- Save and load: none of MAP24's modes saves and loads, and none was built. `found` is a plain field of the event
+  handler and goes into a save as `held` and the said flags do. Not checked.
+
+**Checks** (the full build of cab77e7, its scripts as at 968b704; in the worktree, `AJAR_OUT=build/pn.pk3`, and the
+classic package `build/pn-classic.pk3`):
+- The build: `built`, no error or warning. "PUZZLE24 (MAP24 as decided): solvable in 13 door actions, 166100
+  states, 0 stuck". `tools/puzzle24.py all` prints exactly main's lines, down to "To prove: all hold" (diffed).
+- mapcheck, thingcheck and itemcheck of map_lefthanging: 0 problems each (286 sectors, 244 things, 56 monsters,
+  4 secret sectors).
+- MAP24 MODE=1: `leftHangingDone=1 checks=75 failed=0`, `levelExited=1`. New checks:
+  hungInPierDStudiedThenAndNowAtOnce, hungInPierDNoTagYet, hungInPierDNothingSaidYet,
+  foundInPierDRoomAStaysOrdinary, foundInPierDOnceAway, takenFromPierDNotFoundAtOnce,
+  secondHistoryThenAndNowAtOnce, pierANotFoundWhileHeIsThere, secondHistoryOnceAway. outOfThePlotByTheGate now also
+  checks that pier A's BEFORE parts are still the first history's.
+- MAP24 MODE=2: 144 checks, 0 failed. New checks:
+  - hungBeforeLaterAtOnce, hungBeforeNotFoundWhileThere, hungAndTakenWithoutLeavingSaysNothing;
+  - secondHistoryAgainThenAndNowAtOnce, secondHistoryAgainSaidOnceAway;
+  - pierDHungWhileBeforeNoTag, pierDTagOnceAway, pierDTagGoneAtOnce;
+  - pierAHungWhileBeforeNoTag, pierATagOnceAway, pierATagGoneAtOnce.
+  The painting's checks name the pier (greenIn144Studied "green D", 143 E, 142 C, blueIn146Studied "blue 146",
+  blueIn144PierDsOwn "blue D").
+- MAP24 MODE=3: `leftHangingViews=80`. New views: 42 (pier D right after GREEN is hung: no tag), 43 (the same spot
+  after a tic THEN: the tag), 44 and 45 (the painting NOW and THEN, close, GREEN in 144: pier D painted).
+- MAP24 MODE=5: `tour over: 83 views`. MODE=6: `leftHangingDone=1 checks=96 failed=0` (with TIMEOUT=900: at 400 the loaded machine stopped it at tic
+  12301, before its end). MODE=7: `checks=0 failed=0` (views). MODE=40: 14 checks,
+  0 failed. No script error or warning in any log.
+- MAP11 MODE=1: `levelExited=1`, no check 0. MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`, `levelExited=1`.
+- The plain level (`AJAR_QUICK=1 AJAR_LOOK24=0`) builds. `look24_compare.py` plain against pn.pk3: "every other
+  map the same, byte for byte: 59 ... 50 parts on 50 sides pictures, nothing else changed ... all the same".
+- Against main's ajar.pk3 (built 11:37 from f4825a6's tree): MAP24.wad and every map but MAP25 are the same; the
+  painting textures of MAP11 and MAP21 are the same.
+
+**Not done / not played by hand.**
+- Not played by hand: the tag that comes only once he has been away, the lines said then, and the painting's piers.
+  All are seen in MODE=3's shots only.
+- The painted letter is small. In the close view THEN (fresh) the plate on pier D reads as a D. NOW (aged, darker)
+  it reads only as a rounded letter, unlike A's peak.
+- `found` over a save and load: not checked (no test of MAP24 has one).
+
+## MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)
+
+Vadim's play note on MAP25 (2026-12-05, with a screenshot NOW from Entryway's green corridor at the neck, an open
+gap with the yellow door's striped face beyond it): "Map25 - in Doom NOW, should it be Red door here also (as in Doom
+AFTER)?"
+
+**The design** (decided by Claude on Fable, 2026-12-05). NOW the same red skull's Doom door is there, and it
+**stands open**. It has the same three sectors as AFTER: the neck south of the leaf, the leaf's sector, and the neck
+north of it.
+- The leaf's sector NOW has its floor at LEDGE and its ceiling where a raised Doom door's stands, 4 below the neck's
+  ceiling (LEDGE + 124). Its underside is FLAT20.
+- Its jambs are DOORRED, pegged as AFTER's. The leaf's lip (the uppers on both faces) is DOOR3, pegged as GZDoom
+  shows a raised door's leaf.
+- No special on it NOW: nobody can shut it, so the neck NOW stays "open for good" and nothing of the model changes.
+- Why open and not shut: Vadim asked on 2026-12-05 for the yellow door to be seen from Entryway's room. A door that
+  could shut NOW, with the red skull's lock on its north face, would trap a player who comes into the stub from
+  behind the yellow door.
+- THEN and AFTER: nothing changes. Nothing new stands in the neck.
+
+**As built** (worker on Opus, branch play-notes-1205b):
+- *`map_opendoor.Level.neck_door`*: NOW the neck is three sectors.
+  - The two pieces either side of the leaf (x 320..384; y 1664..1696 and 1712..1728) are the spine's room, floor 56
+    and ceiling 184. **NECK_TAG 2504 is on these two pieces**, not on the leaf, so `ledger25.zs NeckOpen` reads 128
+    between floor and ceiling as before.
+  - The leaf's sector (y 1696..1712): floor 56, ceiling 180, FLAT20 under and over it, NOW's light, and the source's
+    Doom look (`leakraw(P.SRC, doom=True)`), as AFTER's leaf is Doom's.
+  - Its two faces are two-sided with no special. Their uppers, the lip, are DOOR3 without dontpegtop, as a raised
+    leaf. Its jambs (x 320 and 384) are DOORRED, dontpegbottom, as AFTER's.
+- *`map_opendoor_after.dress`*: AFTER's neck used to have no twin NOW, so it was dressed by FALLBACK. With NOW
+  holding the same three polygons, they would have taken NOW's light and textures. AFTER's three neck sectors are now
+  listed in `lv.after_no_twin` and take no twin, so AFTER's neck is dressed as before.
+- *`look25.region_spots`*: no jamb spot from the neck's walls. The leaf is Doom's and is not dressed, so the pieces'
+  walls end beside it, and the look took those ends for a door's jambs. That moved the TLP2 lamp from (376, 1732) to
+  (360, 1740), and AFTER's from (-5768, 1732) to (-5784, 1740); this was found by comparing MAP25 by place against
+  main's package. Fixed: both lamps are back where they were. The look still cuts its jamb and trim pieces on the
+  pieces' walls, which adds two aliases (AJ5UCOJ2, AJ5UCOTE) to the SRC region's swap list.
+- *`classic.py` SEAM25*: unchanged. Line 302 is sewn to the neck's south piece.
+- *`puzzle25.py`*: comments only (the door stands open NOW). It prints exactly main's lines (diffed).
+- *The tests* (`ledger25.zs`, MODE=14):
+  - `NeckDoorStandsOpenNow`: the leaf's sector at (352, 1704) is not the neck's piece; floor 56, ceiling 180; two
+    DOORRED jambs and two two-sided faces; no special on any line.
+  - Checks nvNeckDoorStandsOpenNow, nvNeckDoorUseFromEntrywayNothing and nvNeckDoorUseFromThePassageNothing: USE at
+    the door from either side changes nothing.
+  - Three new views NOW: from Vadim's spot and angle as near as his screenshot shows, (300, 1560) at 75 (Entryway's
+    monsters near the neck hidden for that one shot); nearer, (352, 1600) at 90; and under the lip.
+  - The AFTER views stay. `tools/smoke_MAP25_14.cfg` takes 77 shots.
+
+**What changed in the building.**
+- The lamp and the jamb spots (above).
+- ZScript: `out` cannot name a local (a keyword).
+- The view from Vadim's spot was first (400, 1590) at 115, which mirrored his screenshot. It is now (300, 1560) at
+  75: in his shot the wall west of the neck is the near one and the neck's east side is seen.
+
+**Checks** (the same full build):
+- MAP25 compared by place (lines with their sides and sectors, and things) against main's package: the only changes
+  are NOW, at the neck (the three sectors) and the two aliases in the SRC region's swap list; THEN and AFTER the
+  same; things the same (1414). Sectors 2987 to 2989. The same holds in the classic package.
+- mapcheck, thingcheck and itemcheck of map_opendoor: 0 problems each (mapcheck: 2989 sectors, 1414 things, 407
+  monsters, 2 secret sectors).
+- `look25_after_compare.py` (AJAR_AFTER25=0 against pn.pk3, and the classic packages): "all as allowed" in both.
+- `look25_compare.py` (AJAR_LOOK25=0 against the look): since AFTER's look (2026-12-03), the plain level also lacks
+  AFTER's base, and the tool reports AFTER's 736 sectors as differences. With AFTER cut out of both maps (x < -3168)
+  it says "all the same" for NOW and THEN, in ajar.pk3 and the classic package.
+- MAP25 MODE=1: `openDoorDone=1 checks=131 failed=0`, `levelExited=1`, both with the classic package and with
+  `CLASSIC=build/none.pk3` (TIMEOUT=1200; without the classic package MAP26's first check, startsInUnderhalls,
+  fails after the exit, since Underhalls is the classic package's). sENeckOpenNow=1.
+- MAP25 MODE=2: 23/0; 3: 20/0; 4: 16/0 (seamIntoEntryway, seamThroughTheNeckIntoThePassage); 8: 28/0; 9: 91/0;
+  10: 88/0, `levelExited=1` (lgNeckOpenNow); 14: 7/0 (nvNeckOpen, nvNeckDoorStandsOpenNow,
+  nvNeckDoorUseFromEntrywayNothing, nvNeckDoorUseFromThePassageNothing, nvNeckOpenWhileRunning,
+  nvNeckDoorShutAfter, nvNeckDoorOpenAfter); 15: 45/0; 16: 12/0; 17: 4/0; 18: 19/0; 19: 13/0; 20: 41/0; 40:
+  `mapTimesDone=1 checks=16 failed=0`.
+- `MAP=AFTER` MODE=1: 20/0; MODE=2: 29/0; MODE=12: 38/0. `MAP=LEAK` MODE=1: 25/0.
+- No script error or warning in any log.
+- `tools/puzzle25.py`: the same 40 lines as main's (diffed).
+- MODE=14's shots: NOW from Vadim's spot (the door's DOORRED jamb on the neck's east side, the leaf's FLAT20 strip
+  on the floor, the yellow door beyond), nearer, under the lip; AFTER the door shut from the passage, open from the
+  passage and from Entryway's side, as before.
+
+**Not done / not played by hand.**
+- Not played by hand: the door standing open in the neck is seen only in MODE=14's shots, from Vadim's spot, nearer,
+  and under the lip. The lip is 4 high, as an open Doom door's, and hardly shows.

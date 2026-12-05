@@ -402,6 +402,13 @@ def apply(S, n):
 # THE PICTURES (group plates; each painted over the wall of its own place's look). Places in NOW's coordinates;
 # `out` the way the viewer looks at it.
 # =============================================================================================================
+# THE FIRST DOOR's variants (2026-12-05): (colour, the BEFORE frame the door hangs in) -> v of AJ4<look>PF<v><time>
+# (map24.zs ShowPainting asks for the same); G and B the first two (frame A's, as before 2026-12-05), W the bare wall
+PAINT_V = {(3, 141): "G", (3, 142): "C", (3, 144): "D", (3, 143): "E", (3, 146): "H",
+           (2, 141): "B", (2, 142): "1", (2, 144): "2", (2, 143): "3", (2, 146): "4"}
+PAINT_LETTER = {141: "A", 142: "C", 144: "D", 143: "E", 146: None}      # the pier's letter BEFORE (146: none)
+
+
 def hang(S, L, D):
     m = S.m
     OFF = S.OFF[1]
@@ -513,11 +520,17 @@ def hang(S, L, D):
     # aged, under names of its own (AJ4<look>PF<v><time>; v G the green door, B the blue one, W the bare wall: the
     # painting never painted) that map24.zs swaps as the door hung BEFORE in 141 comes and goes. The plate beside
     # frame A, THEN and NOW, over the watcher before that wall. (BEFORE the tag under pier A's letter: 1. above.)
+    # Since 2026-12-05 (PLAN.md, "MAP24: found only once he has been away; the painting shows the pier") the painted
+    # pier wears the letter of the pier the door was found in: a variant per colour and pier (PAINT_V; 146 wears no
+    # letter BEFORE: its painting has the tag alone)
     for t in (T, N):
         g = pic((0, 480), (0, 352), (-1, 0), t, "painting", L.wall("lobby", "LW", t),
                 note="the painting THE FIRST DOOR", fixed="FG", colour=3)
         L.variant(g, "FB", colour=2)
         L.variant(g, "FW", bare=True)
+        for (colour, pier), v in PAINT_V.items():
+            if v not in "GB":
+                L.variant(g, "F" + v, colour=colour, letter=PAINT_LETTER[pier])
         L.twin(pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t),
                    note="the plate THE FIRST DOOR", lines=G.SPECIMEN), bare=True)
     # 10. (2026-12-05, PLAN.md "MAP24: found in any pier, the string moved by hand, a clean night room") a door found

@@ -155,9 +155,10 @@ def dress(lv):
     after = [i for i, poly in enumerate(polys) if is_after(poly)]
     now = {frozenset(poly): i for i, poly in enumerate(polys) if is_now(poly)}
     pairs, twins, lit = {}, 0, 0
-    for i in after:
+    alone = getattr(lv, "after_no_twin", set())     # (the neck's three AFTER: no twin, though NOW has the same three
+    for i in after:                                 # since 2026-12-05; M.Level.neck_door)
         s = secs[i]
-        j = now.get(frozenset((x - DX, y) for x, y in polys[i]))
+        j = None if i in alone else now.get(frozenset((x - DX, y) for x, y in polys[i]))
         raw = s.get("raw") or {}
         for k in ("user_leak", "user_look", "user_dlight", "user_doom", "user_ddamage"):
             raw.pop(k, None)

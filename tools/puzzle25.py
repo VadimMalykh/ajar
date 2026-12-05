@@ -89,6 +89,9 @@ and the night room NOW (BLUE's far side, no frame: a dead end) are reached on fo
 back without a key (walks_now); DN as its cause has it. The machine hall's doorway in the stub is the passage's wall
 NOW: the machine hall NOW with its corridor and the ruined post (POCKET: MH, MH_CL) is sealed, never reached, on foot
 or through any door (pocket_links). Nothing hangs NOW north of the neck: no frame there.
+Since 2026-12-05 (PLAN.md, "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)") the red skull's
+Doom door of AFTER stands across the neck NOW too, open for good: no special on it, nobody can shut it, so for the
+model the neck NOW is still simply open (SRC); nothing here changed for it.
 """
 import itertools
 import sys
@@ -232,7 +235,8 @@ def _walks_now(taken, keys):
     out.append(("NS_HEAD", "NS"))                                  # the north stair's upper flight and a drop: down only
     if "yellow card" in keys:
         out.append(("SRC", "SRC_P2"))                              # the yellow door from the stub of the passage (the
-    out.append(("SRC_P2", "SRC"))                                  # neck open NOW: Entryway's); from beyond it, no key
+    out.append(("SRC_P2", "SRC"))                                  # neck open NOW, its red skull's door standing open
+                                                                   # for good: Entryway's); from beyond it, no key
     return out
 
 
