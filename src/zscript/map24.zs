@@ -1380,11 +1380,13 @@ class LeftHangingTest : EventHandler
 		// (the vestibule an L, 2026-12-05) BLUE's corner with the brass door shut: the column before the door is 32 deep
 		// then (between the leaf and the hatch), and a walk from the corner stops at its edge; the door is opened by
 		// USE from where he stands (its face within reach), and then the column is 48 deep and he walks to the hatch
-		if (At()) { Pose(mo, 536, 940, 120); WalkTo(464, 1100); }
+		// (the second history, as in play: GREEN in 141, the plug open; with it shut the leaf has nowhere to rise to)
+		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH)); Pose(mo, 536, 940, 120); WalkTo(464, 1100); }
 		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("fromBluesCornerDoorShutStopsAtTheColumn", !InNight(mo) && InVest(mo) && CZ(464, 936) == 0, Where(mo) .. String.Format("; the leaf's ceiling %.0f", CZ(464, 936))); }
 		if (At()) Use(mo, 520, 960, 210);
 		if (Seg(40) && tt == 39) { Check("theDoorOpenedFromBluesCorner", CZ(464, 936) > 64, String.Format("the leaf's ceiling %.0f", CZ(464, 936))); WalkTo(464, 1100); }
 		if (Seg(90) && tt == 89) { walking = false; Keys(); Check("thenFromBluesCornerToTheHatch", InNight(mo), Where(mo)); }
+		if (At()) { ScriptUnhang(green); PutBack(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); }
 		// the night room clean: from BLUE's far side to the brass frame on foot, nothing across it (a walk ends about 16
 		// short of its mark)
 		if (At()) { Pose(mo, 420, 1060, 0); WalkTo(640, 1060); }
@@ -2199,9 +2201,10 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		// the way out (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): unbuilt, then BLUE in 146
 		// (2026-12-05: behind the brass door the vestibule with BLUE leaning and the hatch; the night room one clean room)
-		if (At()) { PutBack(green); Use(mo, 464, 960, 270); View(mo, "the vestibule NOW from the brass door's threshold (the door opened): BLUE leaning against its east wall, face on", 464, 936, 5); }
+		// (GREEN in 141 for this view: the second history, the plug open, so that the brass door opens, as in play)
+		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH)); Use(mo, 464, 960, 270); View(mo, "the vestibule NOW from the brass door's threshold (the door opened): BLUE leaning against its east wall, face on", 464, 936, 5); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the hatch from the vestibule: through it the night room", 464, 950, 90);
+		if (At()) { ScriptUnhang(green); PutBack(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); View(mo, "the hatch from the vestibule: through it the night room", 464, 950, 90); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW from the hatch: one clean room, nothing across it", 464, 1010, 90, 5);
 		if (Seg(69)) {}
