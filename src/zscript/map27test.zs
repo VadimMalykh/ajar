@@ -988,14 +988,65 @@ class Map27Test : HingeTest
 		if (At()) { Info("(the south hall to closet 129 on the eve: put down)"); h.said = ""; UseAt(mo, FD_E, 32); }
 		if (Seg(2) && tt == 1) Check("s10FoundHungOnEve", found.frame == F(FD_E) && !h.carried && hg.foundHungSays == 1 && Said("Ten years on it still hangs there"), SaidNow());
 		if (At()) { AjarDoor o = F(FD_A).door; Check("foundOldSelfAfter", o && o.IsOld() && o.oldOf == found && LinkedTo(FD_A, FX_A), DoorS(o) .. "; " .. Line_(FD_A)); }
-		// the ten-year door and the found frame again: AFTER its old self holds it (nothing AFTER comes off)
+		// the two narrow doors at the found frame (puzzle27.py SWAPS; 1 and 2 above), each case's outcome in the log and
+		// checked to be coherent (each door in one place, the found door's old self AFTER exactly while it hangs on the eve)
+		// case 5: AFTER the ten-year door at the found door's old self: refused with the old door's words
 		if (At()) { Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At()) Check("case5TenRefusedByFoundOldSelf", h.carried == ten && F(FD_A).door && F(FD_A).door.oldOf == found && found.frame == F(FD_E) && Said("Rusted to its frame.") && Incoherent() == "",
+			SaidNow() .. ";" .. Incoherent());
+		// case 4: on the eve the ten-year door in hand at the found door the player hung there
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
 		if (At())
 		{
-			Check("tenRefusedFoundOldSelf", h.carried == ten && F(FD_A).door && F(FD_A).door.oldOf == found && found.frame == F(FD_E), SaidNow());
-			h.UseFrame(F(TEN_A), mo);
-			Info("the ten-year door back: " .. DoorS(ten));
+			swap4 = h.carried == found && ten.frame == F(FD_E);
+			Info("case 4 (the eve, the ten-year door at the found door hung there): " .. (swap4 ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case4Coherent", Incoherent() == "", Incoherent());
 		}
+		// case 3 after 4 (the ten-year door hung on the eve in the twin, the found door in hand): USE there again
+		if (At()) { h.said = ""; if (swap4) UseAt(mo, FD_E, 32); }
+		if (At() && swap4)
+		{
+			swap3a = h.carried == ten && found.frame == F(FD_E);
+			Info("case 3 after 4 (the eve, the found door at the ten-year door hung in the twin on the eve): " .. (swap3a ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case3AfterCase4Coherent", Incoherent() == "", Incoherent());
+		}
+		// case 3 as from case 1: the ten-year door hung AFTER in the found frame (by script, the found door taken off
+		// the eve), the found door in hand walked through it to the eve, and USE at the twin there
+		if (At())
+		{
+			if (ten.frame) { h.carried = null; Carry(ten); }
+			if (found.frame) { h.carried = null; Carry(found); }
+			PoseAt(mo, FD_A, 48);
+			h.carried = ten;
+			h.UseFrame(F(FD_A), mo);
+			h.carried = found;
+			Info("case 3 set up: " .. FoundState());
+		}
+		if (At()) Check("case3SetUp", ten.frame == F(FD_A) && LinkedTo(FD_A, FD_E) && h.carried == found && Incoherent() == "", FoundState() .. ";" .. Incoherent());
+		Walk(mo, "case3FoundThroughTenToTheEve", FD_A, FD_E, 30);
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At())
+		{
+			swap3b = h.carried == ten && found.frame == F(FD_E);
+			Info("case 3 (the eve, the found door at the ten-year door hung AFTER, seen in the twin): " .. (swap3b ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case3Coherent", Incoherent() == "", Incoherent());
+		}
+		// back as before the cases (by script): the found door hung on the eve, its old self AFTER, the ten-year door in
+		// its own frame, empty hands
+		if (At())
+		{
+			if (ten.frame && ten.frame != F(TEN_A)) { AjarDoor k = h.carried; h.carried = null; Carry(ten); h.carried = k; }
+			if (found.frame != F(FD_E))
+			{
+				if (found.frame) { h.carried = null; Carry(found); }
+				h.carried = found; found.carried = true;
+				h.UseFrame(F(FD_E), mo);
+			}
+			if (ten.frame != F(TEN_A)) { h.carried = ten; ten.carried = true; h.UseFrame(F(TEN_A), mo); }
+			h.carried = null;
+		}
+		if (At()) Check("casesDoneStateRestored", found.frame == F(FD_E) && F(FD_A).door && F(FD_A).door.oldOf == found && ten.frame == F(TEN_A) && !h.carried && Incoherent() == "",
+			FoundState() .. ";" .. Incoherent());
 		// the found room on the eve: the lever
 		Walk(mo, "eveFoundRoomThrough", FD_E, FX_E, 30);
 		if (At()) PullLever(mo);
@@ -1012,6 +1063,48 @@ class Map27Test : HingeTest
 		if (Seg(200) && tt == 199) Check("theSecretWayEndsTheLevel", false, Where(mo));
 	}
 	AjarDoor tenKeep;
+	bool swap4, swap3a, swap3b;
+	// the found door and the ten-year door: where each is
+	int Places(AjarDoor d)
+	{
+		int n = h.carried == d ? 1 : 0;
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next())) if (f.door == d) n++;
+		return n;
+	}
+	int OldSelves(AjarDoor d)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor e;
+		while (e = AjarDoor(it.Next())) if (e.IsOld() && e.oldOf == d) n++;
+		return n;
+	}
+	// what is incoherent about them, or "": a door in no place or two, a frame not holding its door, the found door's
+	// old self AFTER other than exactly while the found door hangs on the eve
+	string Incoherent()
+	{
+		string bad = "";
+		if (Places(found) != 1) bad = bad .. String.Format(" the found door in %d places;", Places(found));
+		if (Places(ten) != 1) bad = bad .. String.Format(" the ten-year door in %d places;", Places(ten));
+		if (found.frame && found.frame.door != found) bad = bad .. " the found door's frame does not hold it;";
+		if (ten.frame && ten.frame.door != ten) bad = bad .. " the ten-year door's frame does not hold it;";
+		if (h.carried == found && found.frame) bad = bad .. " the found door in hand and hung;";
+		if (h.carried == ten && ten.frame) bad = bad .. " the ten-year door in hand and hung;";
+		AjarDoor o = F(FD_A).door;
+		bool oldThere = o && o.IsOld() && o.oldOf == found;
+		bool onEve = found.frame == F(FD_E);
+		if (oldThere != onEve) bad = bad .. String.Format(" the found door's old self AFTER %s while the found door %s on the eve;", oldThere ? "there" : "missing", onEve ? "hangs" : "does not hang");
+		if (OldSelves(found) != (onEve ? 1 : 0)) bad = bad .. String.Format(" %d old selves of the found door;", OldSelves(found));
+		if (OldSelves(ten)) bad = bad .. String.Format(" %d old selves of the ten-year door;", OldSelves(ten));
+		return bad;
+	}
+	string FoundState()
+	{
+		return "in hand " .. (h.carried ? h.carried.Label() : "nothing") .. "; " .. DoorS(found) .. "; ten-year " .. DoorS(ten) .. "; found frame AFTER holds " .. DoorS(F(FD_A).door)
+			.. ", on the eve " .. DoorS(F(FD_E).door) .. "; " .. Line_(FD_A) .. "; " .. Line_(FD_E);
+	}
 
 	// === MODE=8: the plain way out after the secret's moves ========================================================
 	void PlainAfterSecret(Actor mo)

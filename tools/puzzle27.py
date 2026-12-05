@@ -56,9 +56,12 @@ START = ("SH", AFT)
 BREACH = True
 # The two narrow doors swapped at the found door's frame (moves(): 1 the ten-year door for the found door AFTER, 2
 # back again AFTER, 3 the found door for the ten-year door on the eve, 4 the ten-year door for the found door hung on
-# the eve). The game's swap rule gives 1 and 2 (Map27Test MODE 7). The session tried every set of them on 2026-12-05
-# (none; 1, 2; 1, 2, 3; 1, 2, 4; all four): the lines are the same and nothing is lost with any. Keep this set to what
-# the game does.
+# the eve). The game does all four, by its general swap rule (Map27Test MODE 7, tested 2026-12-05: 1 the found door comes
+# into hand with FOUND's first line; 2 back; 4 the found door's old self AFTER goes with it, the ten-year
+# door then spans the frame's two times; 3 both after 4 and after 1, the found door then hangs on the eve with its old
+# self AFTER), each coherent: no door lost or in two places. AFTER the ten-year door at the found door's old self is
+# refused ("Rusted to its frame."): no move. The session tried every set of them on 2026-12-05 (none; 1, 2; 1, 2, 3;
+# 1, 2, 4; all four): the lines are the same and nothing is lost with any. Keep this set to what the game does.
 SWAPS = {1, 2, 3, 4}
 STAGE2 = False                   # stage(): the whole level as decided (The Chasm, the found door) or stage 1's part
 
