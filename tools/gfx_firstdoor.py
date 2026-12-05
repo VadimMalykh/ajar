@@ -10,13 +10,20 @@ licence). The places are projected from the map's own coordinates and drawn with
 (tools/gfx_look24_2.py, look 2 BEFORE: the pier, the neighbours, the old building, the clay, the watcher's sprite, the
 letter A), shrunk, so that it is recognisably that place.
 
-    scene(w, h, aged, colour)      the painted canvas, w x h (an Img); colour the leaf's (gfx.DOOR_COLOURS: 3 GREEN,
-                                   2 BLUE); aged: forty years on (yellowed varnish, cracks, a few flakes)
-    framed(w, h, aged, colour)     the canvas in a gilt frame, its title plate THE FIRST DOOR under it (RGBA,
+Since 2026-12-05 (PLAN.md, "MAP24: found only once he has been away; the painting shows the pier") the pier wears the
+letter of the pier the door was left in (`letter`: "A" by default, C, D, E; None: no letter plate, the tag alone, the
+brass pier 146, which wears no letter BEFORE); the rest of the scene (the yard, the buildings, the watchers, the staff)
+stays yard A's: a painter's licence. MAP11's and MAP21's paintings (gfx_institute) keep the default, A.
+
+    scene(w, h, aged, colour, letter)   the painted canvas, w x h (an Img); colour the leaf's (gfx.DOOR_COLOURS: 3
+                                   GREEN, 2 BLUE); aged: forty years on (yellowed varnish, cracks, a few flakes); letter
+                                   the pier's
+    framed(w, h, aged, colour, letter)  the canvas in a gilt frame, its title plate THE FIRST DOOR under it (RGBA,
                                    transparent round it), and the boxes that throw a shadow
     on_img(im, x, y, ...)          hung on an Img (gfx_institute), its top-left at x, y
     p_painting(w, spec, time)      MAP24's picture kind "painting" (tools/look24.py, every look): THEN fresh, NOW
-                                   aged; spec colour 3 or 2, or bare: nothing painted (the wall as beside it)
+                                   aged; spec colour 3 or 2 and letter ("A" when not given; None: none), or bare:
+                                   nothing painted (the wall as beside it)
     p_specimen(w, spec, time)      MAP24's plate beside frame A (every look): THE FIRST DOOR / FOUND HANGING / ON THIS
                                    SITE. / NOT OURS., brass, over the watcher that stands before that wall
     tag(w, spec)                   MAP24's fitters' tag on pier A BEFORE, under its letter: FOUND / HANGING. /
@@ -50,19 +57,21 @@ SPECIMEN_TOP = 152                          # the plate's top beside frame A (th
 GILT = (204, 168, 86)
 BRASS, BRASS_INK = (200, 166, 88), (44, 34, 22)
 
-_SITE = {}
+_SITE = {}                                  # letter -> the site's surfaces with that letter on the pier
 
 
-def site():
-    """The site's own surfaces, drawn once by MAP24's look 2 at BEFORE: the pier with letter A and the tag over its
-    mouth (96 x 256, row 0 at 256), a 64 of the neighbours and of the old building, the clay, the watcher."""
-    if not _SITE:
+def site(letter="A"):
+    """The site's own surfaces, drawn once (for each letter) by MAP24's look 2 at BEFORE: the pier with its letter
+    (None: none) and the tag over its mouth (96 x 256, row 0 at 256), a 64 of the neighbours and of the old building,
+    the clay, the watcher."""
+    if letter not in _SITE:
         import gfx_look24_2 as L2
         pier = Wall(96, 256, 256, PIER[0] % 64, 64)
         L2.pier(pier, "B")
         face = Wall(64, 160, 256, MOUTH[0] % 64, 64)              # the face over the mouth (96..256): its letter
         L2.pier(face, "B")
-        L2.p_letter(face, dict(letter="A", z=LETTER_Z), "B")
+        if letter:
+            L2.p_letter(face, dict(letter=letter, z=LETTER_Z), "B")
         tag(face, {})
         for r in range(160):
             pier.im.px[r * 96 + 16:r * 96 + 80] = [list(p) for p in face.im.px[r * 64:(r + 1) * 64]]
@@ -70,8 +79,8 @@ def site():
         L2.neighbours(north, "B")
         old = Wall(64, 256, 256, 0, 64)
         L2.old_building(old, "B")
-        _SITE.update(pier=pier.im, north=north.im, old=old.im, clay=L2.clay("B"), watcher=L2.s_watcher("B"))
-    return _SITE
+        _SITE[letter] = dict(pier=pier.im, north=north.im, old=old.im, clay=L2.clay("B"), watcher=L2.s_watcher("B"))
+    return _SITE[letter]
 
 
 def area(img, u0, v0, u1, v1, wrap=False, wrapv=False):
@@ -165,9 +174,9 @@ def person(im, bx, by, hp, which):
     over(im, int(bx), int(y_sh) - 1, shade(coat, 0.9), 0.7)       # the collar
 
 
-def scene(w, h, aged=False, colour=GREEN):
-    """THE FIRST DOOR's canvas, w x h."""
-    S = site()
+def scene(w, h, aged=False, colour=GREEN, letter="A"):
+    """THE FIRST DOOR's canvas, w x h; the pier wears `letter` (None: no letter plate)."""
+    S = site(letter)
     f, hy, cx = 1.15 * h, 0.70 * h, w / 2
     vx, vy, vz = VIEW
     im = Img(w, h)
@@ -343,7 +352,7 @@ def gilt(aged):
     return mix(GILT, (118, 102, 74), 0.4) if aged else GILT
 
 
-def framed(w, h, aged=False, colour=GREEN):
+def framed(w, h, aged=False, colour=GREEN, letter="A"):
     """The canvas w x h in its gilt frame (FRAME_W), its title plate under it; RGBA, transparent round it. Also the
     boxes (x1, y1, x2, y2) that throw a shadow on the wall."""
     F = FRAME_W
@@ -368,7 +377,7 @@ def framed(w, h, aged=False, colour=GREEN):
             if aged:
                 c = shade(c, 0.9 + 0.2 * h32(x, y, 921))
             im.set(x, y, c)
-    sc = scene(w, h, aged, colour)
+    sc = scene(w, h, aged, colour, letter)
     for y in range(h):
         im.px[(y + F) * W + F:(y + F) * W + F + w] = [list(p) for p in sc.px[y * w:(y + 1) * w]]
     px, py = (W - pw) // 2, h + 2 * F + 3
@@ -387,9 +396,9 @@ def framed(w, h, aged=False, colour=GREEN):
     return im, [(0, 0, W, h + 2 * F), (px, py, px + pw, py + PLATE_H)]
 
 
-def on_img(dst, x, y, w, h, aged=False, colour=GREEN):
+def on_img(dst, x, y, w, h, aged=False, colour=GREEN, letter="A"):
     """The framed painting hung on an Img (a wall texture), its top-left at x, y, with its shadow."""
-    pic, boxes = framed(w, h, aged, colour)
+    pic, boxes = framed(w, h, aged, colour, letter)
     for x1, y1, x2, y2 in boxes:
         for yy in range(y1 + 1, y2 + 1):
             for xx in range(x1 + 1, x2 + 1):
@@ -407,11 +416,12 @@ PAINT_TOP = 196                             # the frame's top over the floor
 
 
 def p_painting(w, spec, time):
-    """THE FIRST DOOR on the lobby's west wall: THEN fresh, NOW aged; colour (3 GREEN, 2 BLUE) the leaf's; bare:
-    nothing (the painting was never painted: the wall as beside it)."""
+    """THE FIRST DOOR on the lobby's west wall: THEN fresh, NOW aged; colour (3 GREEN, 2 BLUE) the leaf's; letter the
+    pier's (the pier the door was left in: "A" when not given, None none); bare: nothing (the painting was never
+    painted: the wall as beside it)."""
     if spec.get("bare"):
         return
-    pic, boxes = framed(PAINT_W, PAINT_H, time == "N", spec.get("colour", GREEN))
+    pic, boxes = framed(PAINT_W, PAINT_H, time == "N", spec.get("colour", GREEN), spec.get("letter", "A"))
     c1, ztop = (w.w - pic.w) // 2, spec.get("z", 0) + PAINT_TOP
     for x1, y1, x2, y2 in boxes:
         w.rect(c1 + x1 + 1, ztop - y1 - 1, c1 + x2 + 1, ztop - y2 - 1, (20, 18, 16), 0.4)

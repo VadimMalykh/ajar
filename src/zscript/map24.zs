@@ -24,14 +24,24 @@
 // follow that pier alone. A part says which in its UDMF field user_hby<part> (decor args[3]): a mask of BEFORE's
 // frames, bit k for 141 + k; none, frame A's.
 //
-// AjarLeftHanging: what is said. Doors first studied (since 2026-12-05 STUDIED, until then the cause 11): "A door was
-// found here. / You left it hanging."; then the first time the player stands in room A NOW in the second history
-// (the cause 11): "Fifty years on it hangs / where you found it."; doors no longer studied: "Nobody found a door here.
-// / The institute never studied doors."; studied again: "It was found after all. / You left it hanging." (each once;
-// nothing at the start). The string line moved by hand BEFORE: "You move the builders' string / to the other row of
-// pegs." (each move). The way out built by BLUE's old self in 106: "Fifty years on, the BLUE door hangs in the brass frame.
-// ..."; undone again: "The brass frame is empty again. ..." And the painting THE FIRST DOOR in the lobby THEN and
-// NOW follows the door hung BEFORE in 141 (ShowPainting).
+// Found only once he has been away (PLAN.md, "MAP24: found only once he has been away; the painting shows the pier",
+// 2026-12-05): BEFORE is the player's present when he hangs a door there, and nobody has found it yet. So the parts
+// that stand BEFORE (by their place: the side's line, the sector, the decor's spot at AjarThen.T_BEFORE: pier A's,
+// C's, D's, E's tag, pier A's watchers, the brass pier 146 and its trim) follow `found`, not `held`: a door hung
+// BEFORE is in `found` only once the console player has stood at another time (THEN or NOW) while it hung, and out
+// of it at once when it is taken down. THEN and NOW (the door's future) follow `held` at once both ways, as before;
+// the cause 11 and all of play follow the frames themselves, untouched.
+//
+// AjarLeftHanging: what is said. Doors first found (`found & STUDIED` turning on: the first time he stands THEN or NOW
+// with a colour door left BEFORE in a pier; since 2026-12-05, until then at once on hanging): "A door was found here.
+// / You left it hanging."; then the first time the player stands in room A NOW in the second history (the cause 11):
+// "Fifty years on it hangs / where you found it."; doors no longer found: "Nobody found a door here. / The institute
+// never studied doors."; found again: "It was found after all. / You left it hanging." (each once; nothing at the
+// start; a door hung and taken again without his leaving BEFORE says nothing). The string line moved by hand BEFORE:
+// "You move the builders' string / to the other row of pegs." (each move). The way out built by BLUE's old self in
+// 106: "Fifty years on, the BLUE door hangs in the brass frame. ..."; undone again: "The brass frame is empty again.
+// ..." And the painting THE FIRST DOOR in the lobby THEN and NOW follows the door hung BEFORE (held: at once) and
+// paints the pier it hangs in (ShowPainting).
 
 class AjarLeftHanging : EventHandler
 {
@@ -39,13 +49,16 @@ class AjarLeftHanging : EventHandler
 	const ALCOVE = 14;                     // the second version: a cause NOW, set when the alcove is first entered
 	const ALCOVE_X1 = 944; const ALCOVE_X2 = 1024; const ALCOVE_Y1 = 960; const ALCOVE_Y2 = 1024;     // NOW's box
 	bool saidGone, saidFound, saidHangs, saidAgain, built;
-	bool histKnown;                        // doors studied as last seen (STUDIED, 2026-12-05; until then the cause 11)
+	bool histKnown;                        // doors found as last seen (found & STUDIED, 2026-12-05; until then held)
 	int hist;
 	// what the dressing follows (2026-12-05): bit k while a colour door (GREEN or BLUE, an old one too) hangs in frame
-	// 141 + k (BEFORE's frames), found each tic; a part's mask holds while any of its frames has one
+	// 141 + k (BEFORE's frames), found each tic; a part's mask holds while any of its frames has one. THEN's and NOW's
+	// parts follow held; BEFORE's follow found (held, but a bit comes on only once the console player has stood at
+	// another time than BEFORE while that door hung; off at once with held). Saved with the game, as every field here
 	const STUDIED = 47;                    // 141, 142, 143, 144, 146: doors studied
 	const FRAME_A = 1;                     // 141: the cause 11's own (a part with no mask)
 	int held;
+	int found;
 	void FindHeld()
 	{
 		held = 0;
@@ -59,6 +72,16 @@ class AjarLeftHanging : EventHandler
 		}
 	}
 	int Holds(int mask) { return (held & (mask ? mask : FRAME_A)) ? 1 : 0; }
+	// what a part wants: its mask against found if it stands BEFORE, against held otherwise
+	int Wants(int mask, bool before) { return ((before ? found : held) & (mask ? mask : FRAME_A)) ? 1 : 0; }
+	// held, then found from it: what is no longer held is no longer found; what is held is found once the player is
+	// at another time than BEFORE
+	void FindFound(AjarThenHandler th, Actor p)
+	{
+		FindHeld();
+		found &= held;
+		if (p && th.when.TimeOf(p.pos.xy) != AjarThen.T_BEFORE) found |= held;
+	}
 	const TEST_X1 = 128; const TEST_X2 = 512; const TEST_Y1 = 528; const TEST_Y2 = 912;     // room A (NOW)
 	// the second version: the string line BEFORE (cause 17: 0 at A, 1 at B), its strings on yard A's ground (the
 	// strung one shows the string's flat, the other the ground's); the lodger NOW (bay C's 102 its home)
@@ -101,8 +124,8 @@ class AjarLeftHanging : EventHandler
 		let p = players[consoleplayer].mo;
 		let fc = AjarThenFrameCause(c);
 		int now = fc ? fc.Want() : c.setting;  // the cause 11: frame A's (the second history's test room)
-		FindHeld();
-		int studied = Holds(STUDIED);
+		FindFound(th, p);
+		int studied = (found & STUDIED) ? 1 : 0;
 		if (!histKnown) { histKnown = true; hist = studied; }
 		else if (studied != hist)
 		{
@@ -218,11 +241,18 @@ class AjarLeftHanging : EventHandler
 	// THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): the painting on the lobby's west wall north of
 	// frame B, THEN and NOW (tools/look24.py hangs it as AJ4<look>PFG<time>, tools/gfx_firstdoor.py paints it). It
 	// follows doors studied (2026-12-05; until then the mouth's cause, 141 alone), what hangs BEFORE in 141, 142, 143,
-	// 144 or 146 this tic: no colour door there, it was never painted (AJ4<look>PFW<time>, the wall as beside it); the
-	// door found BLUE (141's first, else the first of the others), its door is blue (PFB); else green (PFG). Its two pieces are found once by their textures (any of the
-	// three); each tic a piece shows another than it should, it is set (so: right from the first tic, after a load,
-	// at once when the door is taken or hung). A build with no painting (AJAR_LOOK24=0) has none to find.
+	// 144 or 146 this tic (held: it is THEN's and NOW's, at once both ways): no colour door there, it was never painted
+	// (AJ4<look>PFW<time>, the wall as beside it); else the door found (141's first, else the first of 142, 143, 144,
+	// 146) in its colour on the pier it hangs in (2026-12-05, PLAN.md "MAP24: found only once he has been away; the
+	// painting shows the pier"; until then always pier A): PaintV, as tools/look24.py PAINT_V. Its two pieces are found
+	// once by their textures (any of them); each tic a piece shows another than it should, it is set (so: right from
+	// the first tic, after a load, at once when the door is taken or hung). A build with no painting (AJAR_LOOK24=0) has
+	// none to find.
 	const BLUE = 2;
+	// v for the door's colour and the frame it hangs in (k: 141 + k); look24.py PAINT_V
+	static const string PAINT_GREEN[] = { "G", "C", "E", "D", "", "H" };     // 141 A, 142 C, 143 E, 144 D, 146 (no letter)
+	static const string PAINT_BLUE[] = { "B", "1", "3", "2", "", "4" };
+	static string PaintV(bool blue, int k) { return blue ? PAINT_BLUE[k] : PAINT_GREEN[k]; }
 	Array<int> paintSides;                 // the pieces' sides
 	Array<int> paintThen;                  // ... 1 THEN, 0 NOW
 	int paintLook;                         // the look of its textures (0: none in this build)
@@ -247,14 +277,16 @@ class AjarLeftHanging : EventHandler
 		}
 		if (paintSides.Size() == 0) return;
 		AjarDoor d = null;
+		int at = -1;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		for (int k = 0; k < 6 && !d && h; k++)
 		{
 			if (!(STUDIED & (1 << k)) || !(held & (1 << k))) continue;
 			AjarFrame f = h.FindFrame(141 + k);
 			d = f ? f.door : null;
+			at = k;
 		}
-		string v = !d ? "W" : d.Colour() == BLUE ? "B" : "G";
+		string v = !d ? "W" : PaintV(d.Colour() == BLUE, at);
 		for (int k = 0; k < paintSides.Size(); k++)
 		{
 			Side sd = level.sides[paintSides[k]];
@@ -271,15 +303,21 @@ class AjarLeftHanging : EventHandler
 	// each tic a part shows the other history's texture it is set (from the first tic, after a load, at once both
 	// ways). A part that shows neither (something else has set it) is left alone. Which history a part is in follows
 	// its own frames (2026-12-05): its mask (user_hby<part>, user_hbyfloor, user_hbyceil; decor args[3]) of BEFORE's
-	// frames, the second while a colour door hangs in any of them; none, frame A's (the cause 11).
+	// frames, the second while a colour door hangs in any of them; none, frame A's (the cause 11). A part that stands
+	// BEFORE (its line's middle, the sector's centre, the decor's spot) follows found, the others held (2026-12-05:
+	// Wants).
 	Array<int> histSide, histPart, histSideBy;      // sides: the side, its part (Side.top, mid, bottom), its mask
 	Array<string> histSide1, histSide2;
+	Array<bool> histSideBefore;                     // ... it stands BEFORE
 	Array<int> histSec, histPlane, histSecBy;       // sectors: the sector, its plane (Sector.floor, ceiling), its mask
 	Array<string> histSec1, histSec2;
+	Array<bool> histSecBefore;
 	Array<AjarHangingDecor> histDecor;
+	Array<bool> histDecorBefore;
 	bool histLooked;
 	int histSkipped;                       // (the tests) fields on a part that showed neither texture at the first tic
 	static const string PARTS[] = { "top", "mid", "bot" };
+	static bool Before(Vector2 p) { let th = AjarThenHandler.Get(); return th && th.when.TimeOf(p) == AjarThen.T_BEFORE; }
 	void LookForHistory()
 	{
 		histLooked = true;
@@ -297,6 +335,7 @@ class AjarLeftHanging : EventHandler
 				histSide1.Push(a); histSide2.Push(b);
 				int by = sd.GetUDMFInt("user_hby" .. PARTS[k]);
 				histSideBy.Push(by ? by : FRAME_A);
+				histSideBefore.Push(Before((sd.linedef.v1.p + sd.linedef.v2.p) / 2));
 			}
 		}
 		for (int i = 0; i < level.sectors.Size(); i++)
@@ -313,64 +352,69 @@ class AjarLeftHanging : EventHandler
 				histSec1.Push(a); histSec2.Push(b);
 				int by = sc.GetUDMFInt("user_hby" .. w);
 				histSecBy.Push(by ? by : FRAME_A);
+				histSecBefore.Push(Before(sc.centerspot));
 			}
 		}
 		let it = ThinkerIterator.Create("AjarHangingDecor");
 		AjarHangingDecor d;
-		while (d = AjarHangingDecor(it.Next())) if (d.args[2] == 1 || d.args[2] == 2) histDecor.Push(d);
+		while (d = AjarHangingDecor(it.Next())) if (d.args[2] == 1 || d.args[2] == 2) { histDecor.Push(d); histDecorBefore.Push(Before(d.pos.xy)); }
 	}
 	// (the tests) the history the dressing shows: 0 or 1 when every part shows that history's, -1 when mixed, -2 none.
-	// Of the parts whose mask is `by`; by 0: frame A's parts and those of doors studied (all there was until 2026-12-05)
+	// Of the parts whose mask is `by`; by 0: frame A's parts and those of doors studied (all there was until 2026-12-05).
+	// `at` (2026-12-05): ANY every such part, LATER only THEN's and NOW's (they follow held), EARLY only BEFORE's (they
+	// follow found)
+	const ANY = -1; const LATER = 0; const EARLY = 1;
 	int DecorBy(AjarHangingDecor d) { return d.args[3] ? d.args[3] : FRAME_A; }
 	bool Counted(int mask, int by) { return by == mask || (!by && (mask == FRAME_A || mask == STUDIED)); }
-	int ShownParts(int by = -1)
+	bool CountedAt(int mask, bool before, int by, int at) { return Counted(mask, by) && (at == ANY || (at == EARLY) == before); }
+	int ShownParts(int by = -1, int at = ANY)
 	{
 		if (!histLooked) LookForHistory();
-		if (by < 0) return histSide.Size() + histSec.Size() + histDecor.Size();
+		if (by < 0 && at == ANY) return histSide.Size() + histSec.Size() + histDecor.Size();
 		int n = 0;
-		for (int k = 0; k < histSide.Size(); k++) if (Counted(histSideBy[k], by)) n++;
-		for (int k = 0; k < histSec.Size(); k++) if (Counted(histSecBy[k], by)) n++;
-		for (int k = 0; k < histDecor.Size(); k++) if (histDecor[k] && Counted(DecorBy(histDecor[k]), by)) n++;
+		for (int k = 0; k < histSide.Size(); k++) if (by < 0 ? (at == EARLY) == histSideBefore[k] : CountedAt(histSideBy[k], histSideBefore[k], by, at)) n++;
+		for (int k = 0; k < histSec.Size(); k++) if (by < 0 ? (at == EARLY) == histSecBefore[k] : CountedAt(histSecBy[k], histSecBefore[k], by, at)) n++;
+		for (int k = 0; k < histDecor.Size(); k++) if (histDecor[k] && (by < 0 ? (at == EARLY) == histDecorBefore[k] : CountedAt(DecorBy(histDecor[k]), histDecorBefore[k], by, at))) n++;
 		return n;
 	}
-	int Shown(int by = 0)
+	int Shown(int by = 0, int at = ANY)
 	{
 		if (!histLooked) LookForHistory();
 		int n0 = 0, n1 = 0;
 		for (int k = 0; k < histSide.Size(); k++)
 		{
-			if (!Counted(histSideBy[k], by)) continue;
+			if (!CountedAt(histSideBy[k], histSideBefore[k], by, at)) continue;
 			string n = TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k]));
 			if (n ~== histSide1[k]) n0++; else if (n ~== histSide2[k]) n1++; else return -1;
 		}
 		for (int k = 0; k < histSec.Size(); k++)
 		{
-			if (!Counted(histSecBy[k], by)) continue;
+			if (!CountedAt(histSecBy[k], histSecBefore[k], by, at)) continue;
 			string n = TexMan.GetName(level.sectors[histSec[k]].GetTexture(histPlane[k]));
 			if (n ~== histSec1[k]) n0++; else if (n ~== histSec2[k]) n1++; else return -1;
 		}
 		for (int k = 0; k < histDecor.Size(); k++)
 		{
 			let d = histDecor[k];
-			if (!d || !Counted(DecorBy(d), by)) continue;
+			if (!d || !CountedAt(DecorBy(d), histDecorBefore[k], by, at)) continue;
 			if ((d.args[2] == 1) != d.bInvisible) n1++; else n0++;
 		}
 		if (n0 + n1 == 0) return -2;
 		return n1 == 0 ? 0 : n0 == 0 ? 1 : -1;
 	}
-	// (the tests) every part shows what its own frames want this tic
+	// (the tests) every part shows what its own rule wants this tic: its frames against found BEFORE, against held
+	// THEN and NOW (as last found by WorldTick)
 	bool Consistent()
 	{
 		if (!histLooked) LookForHistory();
-		FindHeld();
 		for (int k = 0; k < histSide.Size(); k++)
-			if (!(TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k])) ~== (Holds(histSideBy[k]) ? histSide2[k] : histSide1[k]))) return false;
+			if (!(TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k])) ~== (Wants(histSideBy[k], histSideBefore[k]) ? histSide2[k] : histSide1[k]))) return false;
 		for (int k = 0; k < histSec.Size(); k++)
-			if (!(TexMan.GetName(level.sectors[histSec[k]].GetTexture(histPlane[k])) ~== (Holds(histSecBy[k]) ? histSec2[k] : histSec1[k]))) return false;
+			if (!(TexMan.GetName(level.sectors[histSec[k]].GetTexture(histPlane[k])) ~== (Wants(histSecBy[k], histSecBefore[k]) ? histSec2[k] : histSec1[k]))) return false;
 		for (int k = 0; k < histDecor.Size(); k++)
 		{
 			let d = histDecor[k];
-			if (d && d.bInvisible != ((d.args[2] == 1) != (Holds(DecorBy(d)) == 1))) return false;
+			if (d && d.bInvisible != ((d.args[2] == 1) != (Wants(DecorBy(d), histDecorBefore[k]) == 1))) return false;
 		}
 		return true;
 	}
@@ -380,7 +424,7 @@ class AjarLeftHanging : EventHandler
 		for (int k = 0; k < histSide.Size(); k++)
 		{
 			Side sd = level.sides[histSide[k]];
-			int h = Holds(histSideBy[k]);
+			int h = Wants(histSideBy[k], histSideBefore[k]);
 			string want = h ? histSide2[k] : histSide1[k], other = h ? histSide1[k] : histSide2[k];
 			string n = TexMan.GetName(sd.GetTexture(histPart[k]));
 			if (n ~== want || !(n ~== other)) continue;
@@ -389,7 +433,7 @@ class AjarLeftHanging : EventHandler
 		for (int k = 0; k < histSec.Size(); k++)
 		{
 			Sector sc = level.sectors[histSec[k]];
-			int h = Holds(histSecBy[k]);
+			int h = Wants(histSecBy[k], histSecBefore[k]);
 			string want = h ? histSec2[k] : histSec1[k], other = h ? histSec1[k] : histSec2[k];
 			string n = TexMan.GetName(sc.GetTexture(histPlane[k]));
 			if (n ~== want || !(n ~== other)) continue;
@@ -399,7 +443,7 @@ class AjarLeftHanging : EventHandler
 		{
 			let d = histDecor[k];
 			if (!d) continue;
-			bool hide = (d.args[2] == 1) != (Holds(DecorBy(d)) == 1);
+			bool hide = (d.args[2] == 1) != (Wants(DecorBy(d), histDecorBefore[k]) == 1);
 			if (d.bInvisible != hide) d.bInvisible = hide;
 		}
 	}
@@ -486,8 +530,9 @@ class AjarLeftHanging : EventHandler
 //   1 the way through (tools/puzzle24.py's shortest, 13 door actions since 2026-12-04: GREEN from 101, the plot's
 //     gate, GREEN in 141 and the lines), to the way out: door actions by USE, the
 //     frames walked through, the landing and the stair walked, the swim to the ledge; GREEN in 144 a door found (the
-//     dressing of doors studied, pier D's tag and card, room A still ordinary) and taken (not found), with their
-//     lines (2026-12-05); BLUE from the vestibule carried back to yard A and hung in 146; the night room walked into
+//     dressing of doors studied, pier D's card, room A still ordinary) and taken (not found), with their lines
+//     (2026-12-05; since "MAP24: found only once he has been away", pier D's tag and the line once he is THEN, and so
+//     for 141); BLUE from the vestibule carried back to yard A and hung in 146; the night room walked into
 //     through the hatch, out by old BLUE in 106; ordinary company removed (the ambushes are seen to come: ajar.zs
 //     takes each away as it comes)
 //   2 the level's rules, posed: the first history from the first tic (GREEN in 101); the ten-year door refused at 121
@@ -499,8 +544,11 @@ class AjarLeftHanging : EventHandler
 //     stops BLUE both ways, lets empty hands through both ways), the brass frames that take BLUE only, BLUE in 146
 //     (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old BLUE in 103 (the
 //     cistern runs out into the night room's grate); a door found in any pier (2026-12-05): GREEN in 144, 143, 142
-//     and BLUE in 146 each turn the dressing of doors studied and that pier's own, never room A's
-//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 76 views: the first history's 12 first, then the second's)
+//     and BLUE in 146 each turn the dressing of doors studied and that pier's own, never room A's, and the painting
+//     of that pier; found only once he has been away (2026-12-05): a door hung and taken without leaving BEFORE says
+//     nothing; pier D's and pier A's own BEFORE not at once, there after a tic at another time, gone at once when taken
+//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 80 views: the first history's 12 first, then the second's; pier
+//     D right after hanging and after having been away, the painting with GREEN in 144, 2026-12-05)
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 class LeftHangingTest : EventHandler
 {
@@ -614,19 +662,27 @@ class LeftHangingTest : EventHandler
 	// (2026-12-05) the parts that follow a mask of BEFORE's frames: frame A's (1), doors studied (47), a pier C, E or D
 	// of its own (2, 4, 8); none of a pier's own in a build with no look (AJAR_LOOK24=0: no letters, no cards)
 	const BY_A = 1; const BY_C = 2; const BY_E = 4; const BY_D = 8; const STUDIED = 47;
-	bool ShowsBy(int by, int hh) { int n = LH().Shown(by); return n == hh || (n == -2 && by != BY_A && by != STUDIED && NoPainting()); }
+	// (2026-12-05, PLAN.md "MAP24: found only once he has been away; the painting shows the pier") which parts: ANY every
+	// one, LATER THEN's and NOW's (they follow what hangs BEFORE at once), EARLY BEFORE's (they follow `found`: on only
+	// once the player has been at another time while the door hung)
+	const ANY = -1; const LATER = 0; const EARLY = 1;
+	bool ShowsBy(int by, int hh, int at = ANY) { int n = LH().Shown(by, at); return n == hh || (n == -2 && by != BY_A && by != STUDIED && NoPainting()); }
+	bool ShowsLater(int hh) { return LH().Shown(0, LATER) == hh; }
+	bool ShowsEarly(int hh) { return LH().Shown(0, EARLY) == hh; }
 	string ByInfo()
 	{
 		let lh = LH();
-		return String.Format("frame A's %d (%d parts), studied %d (%d), C %d (%d), D %d (%d), E %d (%d); each as its frames want %d; cause 11 %d; the plug %.0f; said found %d gone %d again %d; said: %s",
-			lh.Shown(BY_A), lh.ShownParts(BY_A), lh.Shown(STUDIED), lh.ShownParts(STUDIED), lh.Shown(BY_C), lh.ShownParts(BY_C), lh.Shown(BY_D), lh.ShownParts(BY_D),
-			lh.Shown(BY_E), lh.ShownParts(BY_E), lh.Consistent(), Cause(MOUTH).setting, CZ(464, 920), lh.saidFound, lh.saidGone, lh.saidAgain, h.said);
+		return String.Format("held %d found %d; frame A's %d (%d parts; BEFORE's %d of %d), studied %d (%d), C %d (%d; BEFORE's %d), D %d (%d; BEFORE's %d), E %d (%d; BEFORE's %d); each as its rule wants %d; cause 11 %d; the plug %.0f; said found %d gone %d again %d; said: %s",
+			lh.held, lh.found, lh.Shown(BY_A), lh.ShownParts(BY_A), lh.Shown(BY_A, EARLY), lh.ShownParts(BY_A, EARLY), lh.Shown(STUDIED), lh.ShownParts(STUDIED),
+			lh.Shown(BY_C), lh.ShownParts(BY_C), lh.Shown(BY_C, EARLY), lh.Shown(BY_D), lh.ShownParts(BY_D), lh.Shown(BY_D, EARLY),
+			lh.Shown(BY_E), lh.ShownParts(BY_E), lh.Shown(BY_E, EARLY), lh.Consistent(), Cause(MOUTH).setting, CZ(464, 920), lh.saidFound, lh.saidGone, lh.saidAgain, h.said);
 	}
 	string HistorySaid()
 	{
 		let lh = LH();
-		return String.Format("history: cause %d (wants %d), the dressing shows %d (%d parts, %d fields passed by); the plug's ceiling %.0f; said found %d fifty %d gone %d again %d; said: %s",
-			Cause(MOUTH).setting, Wants(), lh.Shown(), lh.ShownParts(), lh.histSkipped, CZ(464, 920), lh.saidFound, lh.saidHangs, lh.saidGone, lh.saidAgain, h.said);
+		return String.Format("history: cause %d (wants %d), the dressing shows %d (%d parts, %d fields passed by; THEN's and NOW's %d, BEFORE's %d of %d; held %d found %d); the plug's ceiling %.0f; said found %d fifty %d gone %d again %d; said: %s",
+			Cause(MOUTH).setting, Wants(), lh.Shown(), lh.ShownParts(), lh.histSkipped, lh.Shown(0, LATER), lh.Shown(0, EARLY), lh.ShownParts(-1, EARLY), lh.held, lh.found,
+			CZ(464, 920), lh.saidFound, lh.saidHangs, lh.saidGone, lh.saidAgain, h.said);
 	}
 	string MouthInfo() { return HistorySaid() .. String.Format("; room A's mouth NOW %.0f THEN %.0f", CZ(320, 520), CZ(320, OFF + 520)); }
 	// the plot's gate BEFORE (its line at y 528, x 256..384)
@@ -746,8 +802,9 @@ class LeftHangingTest : EventHandler
 		return "-";
 	}
 	// THE FIRST DOOR on the lobby's west wall (0, 352)-(0, 480) at time t (0 NOW, 1 THEN; AjarLeftHanging.ShowPainting):
-	// "green", "blue", "bare" (the wall: never painted), or the texture there. A build with no painting (no
-	// AJ4<look>PFG.. at all: AJAR_LOOK24=0) passes the checks with a note.
+	// "green A", "blue D" (the door's colour, the pier painted: A, C, D, E, or 146 with no letter; since 2026-12-05),
+	// "bare" (the wall: never painted), or the texture there. A build with no painting (no AJ4<look>PFG.. at all:
+	// AJAR_LOOK24=0) passes the checks with a note.
 	bool NoPainting()
 	{
 		for (int lk = 1; lk <= 4; lk++) for (int t = 0; t < 2; t++)
@@ -760,13 +817,18 @@ class LeftHangingTest : EventHandler
 		if (n.Length() == 8 && n.Left(3) == "AJ4" && n.Mid(4, 2) == "PF" && n.Mid(7, 1) == (t ? "T" : "N"))
 		{
 			string v = n.Mid(6, 1);
-			if (v == "G") return "green";
-			if (v == "B") return "blue";
 			if (v == "W") return "bare";
+			for (int k = 0; k < 6; k++)
+			{
+				if (k == 4) continue;
+				if (v == AjarLeftHanging.PaintV(false, k)) return "green " .. PIERS[k];
+				if (v == AjarLeftHanging.PaintV(true, k)) return "blue " .. PIERS[k];
+			}
 		}
 		return n;
 	}
-	bool PaintingIs(string v) { return NoPainting() || (PaintingAt(0) == v && PaintingAt(1) == v); }
+	static const string PIERS[] = { "A", "C", "E", "D", "", "146" };     // (BEFORE's frames 141 + k)
+	bool PaintingIs(string v, string pier = "A") { if (v != "bare") v = v .. " " .. pier; return NoPainting() || (PaintingAt(0) == v && PaintingAt(1) == v); }
 	string Paintings() { return NoPainting() ? "no painting in this build" : String.Format("the painting NOW %s, THEN %s", PaintingAt(0), PaintingAt(1)); }
 
 	// --- the player's controls, as beforetest.zs ------------------------------------------------------------------
@@ -947,17 +1009,25 @@ class LeftHangingTest : EventHandler
 		// 6: GREEN in 144: old GREEN in 124 and 104
 		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
 		if (At()) Check("greenIn144", green.frame == F(144) && OldOf(124, 10, 223) && OldOf(104, 50, 203) && !h.carried && Cause(MOUTH).setting == 0, DoorsSaid());
-		// (2026-12-05) a door left BEFORE in pier D is found: doors are studied (the painting, the letters, the plan,
-		// record C, the rig's notice the second history's), pier D wears the fitters' tag, the card hangs by 124 and
-		// 104; room A is still an ordinary room (frame A's parts the first history's, the plug the wall); said once
+		// (2026-12-05) a door left BEFORE in pier D is found: THEN and NOW at once, doors are studied (the painting, of
+		// pier D, the letters, the plan, record C, the rig's notice the second history's), the card hangs by 124 and
+		// 104; room A is still an ordinary room (frame A's parts the first history's, the plug the wall). BEFORE is his
+		// present: nobody has found it yet, pier D has no tag and nothing is said ("MAP24: found only once he has been
+		// away; the painting shows the pier")
 		if (Seg(3) && tt == 2)
 		{
-			Check("foundInPierDStudiedAtOnce", ShowsBy(STUDIED, 1) && LH().saidFound && Said("A door was found here.") && Said("You left it hanging.") && PaintingIs("green"), ByInfo() .. "; " .. Paintings());
-			Check("foundInPierDTagAndCards", ShowsBy(BY_D, 1) && ShowsBy(BY_C, 0) && ShowsBy(BY_E, 0) && LH().Consistent(), ByInfo());
+			Check("hungInPierDStudiedThenAndNowAtOnce", ShowsBy(STUDIED, 1) && ShowsBy(BY_D, 1, LATER) && ShowsBy(BY_C, 0) && ShowsBy(BY_E, 0) && PaintingIs("green", "D"), ByInfo() .. "; " .. Paintings());
+			Check("hungInPierDNoTagYet", ShowsBy(BY_D, 0, EARLY) && !(LH().found & BY_D) && LH().Consistent(), ByInfo());
+			Check("hungInPierDNothingSaidYet", !LH().saidFound && !Said("found"), ByInfo());
 			Check("foundInPierDRoomAStaysOrdinary", ShowsBy(BY_A, 0) && NoticeShows(0) && Cause(MOUTH).setting == 0 && CZ(464, 920) == 0 && !F(101).door && !F(121).door, ByInfo());
 		}
+		// ... and once he has gone THEN (through the ten-year door in 143 / 123), the tag under D's letter; said once
 		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
-		if (Seg(24) && tt == 23) Keys();
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("foundInPierDOnceAway", TimeOf(mo) == AjarThen.T_THEN && ShowsBy(BY_D, 1) && ShowsBy(STUDIED, 1) && (LH().found & BY_D) && LH().saidFound && Said("A door was found here.") && Said("You left it hanging.") && LH().Consistent(), ByInfo());
+		}
 		if (At()) Through(mo, 60, OFF + 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoTheLobbyNowAgain", InHallOrLobby(mo, 0), Where(mo)); }
 		// NOW: down the sump's stair, through GREEN's far side and old GREEN in 104 into the strongroom: key 1
@@ -975,7 +1045,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardBAgain", InBox(mo, 2, 1600, -704, 2624, 1216), Where(mo)); }
 		if (At()) Use(mo, 1792, 2 * OFF - 470, 270);
 		if (At()) Check("greenFrom144", h.carried == green && OldCount() == 0, DoorsSaid());
-		if (Seg(3) && tt == 2) Check("takenFromPierDNotFound", Shows(0) && ShowsBy(BY_D, 0) && LH().Consistent() && LH().saidGone && Said("Nobody found a door here.") && Said("The institute never studied doors.") && PaintingIs("bare"), ByInfo() .. "; " .. Paintings());
+		if (Seg(3) && tt == 2) Check("takenFromPierDNotFoundAtOnce", Shows(0) && ShowsBy(BY_D, 0) && !LH().found && LH().Consistent() && LH().saidGone && Said("Nobody found a door here.") && Said("The institute never studied doors.") && PaintingIs("bare"), ByInfo() .. "; " .. Paintings());
 		if (At()) Through(mo, 1792, 2 * OFF + 708, 90);
 		if (Seg(24) && tt == 23) Keys();
 		// THEN: across the landing to the gallery, the valve
@@ -1020,15 +1090,21 @@ class LeftHangingTest : EventHandler
 		// 11: GREEN hung BEFORE in 141: the door found on the site (the second history), old GREEN in 121 and 101
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
 		if (At()) Check("greenIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
+		// (2026-12-05) THEN and NOW the second history at once; BEFORE pier A, its watchers and the brass pier still the
+		// first history's while he stays BEFORE, nothing said; once he is THEN, all of it, "It was found after all."
 		if (Seg(3) && tt == 2)
 		{
-			Check("secondHistoryAtOnce", Shows(1) && LH().saidAgain && Said("It was found after all.") && Said("You left it hanging.") && ShowsBy(BY_D, 0), HistorySaid());
-			Check("paintingWithGreen", PaintingIs("green"), Paintings());
+			Check("secondHistoryThenAndNowAtOnce", ShowsLater(1) && ShowsBy(BY_D, 0) && PaintingIs("green", "A"), HistorySaid() .. "; " .. Paintings());
+			Check("pierANotFoundWhileHeIsThere", ShowsEarly(0) && !(LH().found & BY_A) && !LH().saidAgain && !Said("found") && LH().Consistent(), HistorySaid());
 		}
 		if (At()) WalkTo(320, 2 * OFF + 400);
-		if (Seg(90) && tt == 89) Check("outOfThePlotByTheGate", InBox(mo, 2, 128, 0, 512, 512), Where(mo));
+		if (Seg(90) && tt == 89) Check("outOfThePlotByTheGate", InBox(mo, 2, 128, 0, 512, 512) && ShowsEarly(0), Where(mo) .. "; " .. HistorySaid());
 		if (At()) Through(mo, 832, 2 * OFF + 516, 90);
-		if (Seg(24) && tt == 23) Keys();
+		if (Seg(24) && tt == 23)
+		{
+			Keys();
+			Check("secondHistoryOnceAway", TimeOf(mo) == AjarThen.T_THEN && Shows(1) && ShowsEarly(1) && LH().saidAgain && Said("It was found after all.") && Said("You left it hanging.") && ShowsBy(BY_D, 0) && LH().Consistent(), HistorySaid());
+		}
 		if (At()) Through(mo, 60, OFF + 256, 180);
 		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); }
 		if (Seg(250) && tt == 249)
@@ -1149,6 +1225,17 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("clockedIn101LeafIn121", clocked.frame == F(101) && shadow.frame == F(121) && !h.carried && Cause(MOUTH).setting == 0, DoorsSaid());
 		if (At()) { ScriptUnhang(clocked); PutBack(clocked); ScriptHang(green, 101); h.carried = null; }
 		if (Seg(5) && tt == 4) Check("firstHistoryStays", Shows(0) && !LH().saidFound && green.frame == F(101), HistorySaid());
+		// (2026-12-05, PLAN.md "MAP24: found only once he has been away; the painting shows the pier") a door hung
+		// BEFORE and taken again without the player leaving BEFORE: THEN and NOW follow it at once both ways; BEFORE
+		// nothing is found and nothing is said, ever (BLUE in 144, the player in yard B)
+		if (At()) { Pose(mo, 1792, 2 * OFF - 400, 270); InHand(blue); ScriptHang(blue, 144); h.carried = null; h.said = ""; }
+		if (Seg(3) && tt == 2)
+		{
+			Check("hungBeforeLaterAtOnce", blue.frame == F(144) && ShowsBy(STUDIED, 1) && ShowsBy(BY_D, 1, LATER) && PaintingIs("blue", "D"), ByInfo() .. "; " .. Paintings());
+			Check("hungBeforeNotFoundWhileThere", ShowsBy(BY_D, 0, EARLY) && !LH().found && !LH().saidFound && !Said("found") && LH().Consistent(), ByInfo());
+		}
+		if (At()) { ScriptUnhang(blue); PutBack(blue); }
+		if (Seg(3) && tt == 2) Check("hungAndTakenWithoutLeavingSaysNothing", !blue.frame && ShowsBy(BY_D, 0) && ShowsBy(STUDIED, 0) && PaintingIs("bare") && !LH().found && !LH().saidFound && !LH().saidGone && !Said("found") && !Said("studied") && LH().Consistent(), ByInfo());
 		// GREEN hung BEFORE in 141 (by script): the second history at once, its line; old GREEN in 121 and 101; the plug
 		// opens
 		if (At()) { Pose(mo, 320, 300, 90); ScriptHang(green, 141); }      // (out of room A: its line comes after)
@@ -1156,7 +1243,7 @@ class LeftHangingTest : EventHandler
 		{
 			Check("greenIn141OldInBoth", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Open(243) && OldCount() == 2, DoorsSaid());
 			Check("secondHistoryAtOnce", Shows(1) && NoticeShows(1) && LH().saidFound && Said("A door was found here.") && Said("You left it hanging."), HistorySaid());
-			Check("paintingWithGreenAtOnce", PaintingIs("green"), Paintings());
+			Check("paintingWithGreenAtOnce", PaintingIs("green", "A"), Paintings());
 		}
 		if (Seg(70) && tt == 69) Check("plugOpens", Cause(MOUTH).setting == 1 && CZ(464, 920) == 112 && !LH().saidHangs, MouthInfo());
 		// room A NOW in the second history: "Fifty years on it hangs / where you found it." (once)
@@ -1187,15 +1274,18 @@ class LeftHangingTest : EventHandler
 		if (Seg(100) && tt == 99) Check("plugShutNow", CZ(464, 920) == 0, MouthInfo());
 		if (At()) WalkTo(464, 1000);
 		if (Seg(40) && tt == 39) { walking = false; Keys(); Check("noWayToTheBrassDoor", mo.pos.y < 912, Where(mo)); }
-		// GREEN hung back in 141 in play: the second history again, its own line
+		// GREEN hung back in 141 in play (the player BEFORE): the second history again THEN and NOW at once; BEFORE (pier
+		// A's tag, the watchers, the brass pier) and its own line only once he has been away (2026-12-05)
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
 		if (Seg(100))
 		{
 			if (tt == 0) Check("greenBackIn141", green.frame == F(141) && OldOf(121, 10, 223) && OldOf(101, 50, 203) && Cause(MOUTH).setting == 1, DoorsSaid());
-			if (tt == 1) Check("paintingBackAtOnceWithGreen", PaintingIs("green"), Paintings());
-			if (tt == 1) Check("secondHistoryAgainSaid", Shows(1) && LH().saidAgain && Said("It was found after all.") && Said("You left it hanging."), HistorySaid());
+			if (tt == 1) Check("paintingBackAtOnceWithGreen", PaintingIs("green", "A"), Paintings());
+			if (tt == 1) Check("secondHistoryAgainThenAndNowAtOnce", ShowsLater(1) && ShowsEarly(0) && !LH().saidAgain && !Said("found after all") && LH().Consistent(), HistorySaid());
 			if (tt == 99) Check("plugOpenAgain", CZ(464, 920) == 112, MouthInfo());
 		}
+		if (At()) Pose(mo, 320, OFF + 300, 90);                 // (a tic THEN, the lobby)
+		if (Seg(3) && tt == 2) { Check("secondHistoryAgainSaidOnceAway", Shows(1) && ShowsEarly(1) && LH().saidAgain && Said("It was found after all.") && Said("You left it hanging.") && LH().Consistent(), HistorySaid()); Pose(mo, 320, 2 * OFF + 830, 90); }
 		// the swaps: at 122 (GREEN for the ten-year door and back), at 123 (GREEN taken from 141 first: the first
 		// history, nothing more said)
 		if (At()) Use(mo, 320, 2 * OFF + 870, 90);
@@ -1440,7 +1530,7 @@ class LeftHangingTest : EventHandler
 		// bare wall; GREEN, the green one again (the way through never has BLUE in 141). BLUE in 141 is a door found
 		// too: the second history (2026-12-04)
 		if (At()) { PutBack(green); PutBack(blue); ScriptHang(blue, 141); }
-		if (At()) Check("paintingBlueWithBlueIn141", blue.frame == F(141) && PaintingIs("blue"), Paintings() .. "; " .. DoorsSaid());
+		if (At()) Check("paintingBlueWithBlueIn141", blue.frame == F(141) && PaintingIs("blue", "A"), Paintings() .. "; " .. DoorsSaid());
 		if (At()) Check("secondHistoryWithBlueIn141", Shows(1) && Wants() == 1, HistorySaid());
 		if (Seg(70) && tt == 69) Check("plugOpenWithBlueIn141", Cause(MOUTH).setting == 1 && CZ(464, 920) == 112, MouthInfo());
 		// the brass door in room A's north wall (the second history's) has no lock: opened with no key in hand
@@ -1450,7 +1540,7 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("paintingBareWith141Empty", !F(141).door && PaintingIs("bare"), Paintings());
 		if (At()) Check("firstHistoryWith141Empty", Shows(0) && Wants() == 0, HistorySaid());
 		if (At()) { ScriptHang(green, 141); h.carried = null; }
-		if (At()) Check("paintingGreenWithGreenIn141", green.frame == F(141) && PaintingIs("green"), Paintings());
+		if (At()) Check("paintingGreenWithGreenIn141", green.frame == F(141) && PaintingIs("green", "A"), Paintings());
 		if (At()) Check("secondHistoryWithGreenIn141", Shows(1), HistorySaid());
 		// the plot's gate BEFORE: locked with keys 1 and 2 from both sides; the plot not entered while it is shut
 		if (At()) { ScriptUnhang(green); h.carried = null; PutBack(green); Pose(mo, 320, 2 * OFF + 400, 90); WalkTo(320, 2 * OFF + 700); }
@@ -1481,7 +1571,7 @@ class LeftHangingTest : EventHandler
 		if (At()) { ScriptHang(green, 144); h.carried = null; h.said = ""; }
 		if (Seg(3) && tt == 2)
 		{
-			Check("greenIn144Studied", green.frame == F(144) && ShowsBy(STUDIED, 1) && PaintingIs("green") && ShowsBy(BY_D, 1) && ShowsBy(BY_C, 0) && ShowsBy(BY_E, 0) && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+			Check("greenIn144Studied", green.frame == F(144) && ShowsBy(STUDIED, 1) && PaintingIs("green", "D") && ShowsBy(BY_D, 1) && ShowsBy(BY_C, 0) && ShowsBy(BY_E, 0) && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 			Check("greenIn144RoomAOrdinary", ShowsBy(BY_A, 0) && NoticeShows(0) && Cause(MOUTH).setting == 0 && Wants() == 0, ByInfo());
 			Check("greenIn144NothingMoreSaid", !Said("found") && !Said("studied"), ByInfo());
 		}
@@ -1492,12 +1582,12 @@ class LeftHangingTest : EventHandler
 		if (Seg(3) && tt == 2) Check("greenFrom144AllBack", Shows(0) && ShowsBy(BY_D, 0) && PaintingIs("bare") && LH().Consistent() && !Said("found"), ByInfo() .. "; " .. Paintings());
 		// GREEN in 143 (E)
 		if (At()) { ScriptHang(green, 143); h.carried = null; }
-		if (Seg(3) && tt == 2) Check("greenIn143Studied", green.frame == F(143) && ShowsBy(STUDIED, 1) && ShowsBy(BY_E, 1) && ShowsBy(BY_C, 0) && ShowsBy(BY_D, 0) && ShowsBy(BY_A, 0) && Cause(MOUTH).setting == 0 && LH().Consistent(), ByInfo());
+		if (Seg(3) && tt == 2) Check("greenIn143Studied", green.frame == F(143) && ShowsBy(STUDIED, 1) && ShowsBy(BY_E, 1) && ShowsBy(BY_C, 0) && ShowsBy(BY_D, 0) && ShowsBy(BY_A, 0) && Cause(MOUTH).setting == 0 && PaintingIs("green", "E") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 		if (At()) { ScriptUnhang(green); PutBack(green); }
 		if (Seg(3) && tt == 2) Check("greenFrom143AllBack", Shows(0) && ShowsBy(BY_E, 0) && LH().Consistent(), ByInfo());
 		// GREEN in 142 (C): the ten-year door moved to 123 first (its other leaf was in 142)
 		if (At()) { ScriptHang(ten, 123); h.carried = null; ScriptHang(green, 142); h.carried = null; }
-		if (Seg(3) && tt == 2) Check("greenIn142Studied", green.frame == F(142) && ShowsBy(STUDIED, 1) && ShowsBy(BY_C, 1) && ShowsBy(BY_D, 0) && ShowsBy(BY_E, 0) && ShowsBy(BY_A, 0) && LH().Consistent(), ByInfo());
+		if (Seg(3) && tt == 2) Check("greenIn142Studied", green.frame == F(142) && ShowsBy(STUDIED, 1) && ShowsBy(BY_C, 1) && ShowsBy(BY_D, 0) && ShowsBy(BY_E, 0) && ShowsBy(BY_A, 0) && PaintingIs("green", "C") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(ten, 122); h.carried = null; }
 		if (Seg(3) && tt == 2) Check("greenFrom142AllBack", Shows(0) && ShowsBy(BY_C, 0) && LH().Consistent(), ByInfo());
 		// the ten-year door is no colour door: in 124, its leaf in 144, nothing is found
@@ -1506,15 +1596,32 @@ class LeftHangingTest : EventHandler
 		if (At()) { ScriptHang(ten, 122); h.carried = null; }
 		// BLUE in the brass pier 146: doors studied (the brass pier itself stays frame A's: plain)
 		if (At()) { ScriptHang(blue, 146); h.carried = null; }
-		if (Seg(3) && tt == 2) Check("blueIn146Studied", blue.frame == F(146) && ShowsBy(STUDIED, 1) && PaintingIs("blue") && ShowsBy(BY_A, 0) && Cause(MOUTH).setting == 0 && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+		if (Seg(3) && tt == 2) Check("blueIn146Studied", blue.frame == F(146) && ShowsBy(STUDIED, 1) && PaintingIs("blue", "146") && ShowsBy(BY_A, 0) && Cause(MOUTH).setting == 0 && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 		if (At()) { ScriptUnhang(blue); PutBack(blue); }
 		if (Seg(3) && tt == 2) Check("blueFrom146AllBack", Shows(0) && PaintingIs("bare") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 		// GREEN in 141 and in 144 at once: everything the second history's, pier D's own too; 141 emptied, D's stays
 		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH)); }
 		if (Seg(3) && tt == 2) Check("greenIn141AllSecond", Shows(1) && ShowsBy(BY_D, 0) && LH().Consistent(), ByInfo());
 		if (At()) { ScriptUnhang(green); PutBack(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); InHand(blue); ScriptHang(blue, 144); h.carried = null; }
-		if (Seg(3) && tt == 2) Check("blueIn144PierDsOwn", ShowsBy(STUDIED, 1) && ShowsBy(BY_D, 1) && ShowsBy(BY_A, 0) && PaintingIs("blue") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+		if (Seg(3) && tt == 2) Check("blueIn144PierDsOwn", ShowsBy(STUDIED, 1) && ShowsBy(BY_D, 1) && ShowsBy(BY_A, 0) && PaintingIs("blue", "D") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
 		if (At()) { ScriptUnhang(blue); PutBack(blue); }
+		// (2026-12-05) found only once he has been away: GREEN hung in 144, then in 141, with the player BEFORE before
+		// the pier: THEN's and NOW's parts at once, the pier's own BEFORE not; a tic at another time and back: there;
+		// taken: gone at once
+		if (At()) { Pose(mo, 1792, 2 * OFF - 400, 270); ScriptHang(green, 144); h.carried = null; }
+		if (Seg(3) && tt == 2) Check("pierDHungWhileBeforeNoTag", green.frame == F(144) && ShowsBy(BY_D, 1, LATER) && ShowsBy(BY_D, 0, EARLY) && ShowsBy(STUDIED, 1) && !(LH().found & BY_D) && PaintingIs("green", "D") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+		if (At()) Pose(mo, 1792, OFF - 300, 270);                // (THEN, the strongroom)
+		if (Seg(2) && tt == 1) Pose(mo, 1792, 2 * OFF - 400, 270);
+		if (Seg(3) && tt == 2) Check("pierDTagOnceAway", TimeOf(mo) == AjarThen.T_BEFORE && ShowsBy(BY_D, 1) && (LH().found & BY_D) && LH().Consistent(), ByInfo());
+		if (At()) { ScriptUnhang(green); PutBack(green); }
+		if (Seg(2) && tt == 1) Check("pierDTagGoneAtOnce", ShowsBy(BY_D, 0) && !LH().found && PaintingIs("bare") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+		if (At()) { Pose(mo, 320, 2 * OFF + 830, 90); ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH)); }
+		if (Seg(3) && tt == 2) Check("pierAHungWhileBeforeNoTag", green.frame == F(141) && ShowsLater(1) && ShowsEarly(0) && ShowsBy(BY_A, 0, EARLY) && !(LH().found & BY_A) && PaintingIs("green", "A") && LH().Consistent(), ByInfo() .. "; " .. Paintings());
+		if (At()) Pose(mo, 320, 300, 90);                        // (NOW, the lobby)
+		if (Seg(2) && tt == 1) Pose(mo, 320, 2 * OFF + 830, 90);
+		if (Seg(3) && tt == 2) Check("pierATagOnceAway", TimeOf(mo) == AjarThen.T_BEFORE && Shows(1) && ShowsEarly(1) && (LH().found & BY_A) && LH().Consistent(), ByInfo());
+		if (At()) { ScriptUnhang(green); PutBack(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); }
+		if (Seg(2) && tt == 1) Check("pierATagGoneAtOnce", Shows(0) && !LH().found && LH().Consistent(), ByInfo());
 		if (Seg(3) && tt == 2) Check("eachLineStillOnce", Shows(0) && LH().saidFound && LH().saidGone && LH().saidAgain && LH().Consistent(), ByInfo());
 	}
 	// a link this tic from the door in frame f into the basin tagged tag, that runs enough to be heard
@@ -2184,14 +2291,28 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "found at D: the strongroom THEN: the card ON TEST beside old GREEN in 124", 1760, OFF - 380, 300, -8);
 		if (Seg(69)) {}
-		if (At()) { ScriptUnhang(green); PutBack(green); Set(VALVE, 0); if (cistern) cistern.w = CISTERN_FLOOR; ScriptHang(green, 143); h.carried = null;
-			View(mo, "found at E: pier E BEFORE with GREEN in 143: the fitters' tag", 1792, 2 * OFF + 660, 90, -18); }
+		// (2026-12-05, PLAN.md "MAP24: found only once he has been away; the painting shows the pier") pier D BEFORE right
+		// after GREEN is hung there (taken down a tic, hung again with the player BEFORE before it, Vadim's spot of
+		// 2026-12-05 as near as known): no tag; then the same after a tic THEN: the tag. The painting with GREEN in 144:
+		// pier D's letter
+		if (At()) { View(mo, "found only once he has been away: pier D BEFORE right after GREEN is hung in 144, he has not left BEFORE: no tag", 1870, 2 * OFF - 250, 260); ScriptUnhang(green); h.carried = null; }
+		if (At()) { ScriptHang(green, 144); h.carried = null; }
+		if (Seg(68)) {}
+		if (At()) Pose(mo, 1760, OFF - 380, 300);                // (a tic THEN, the strongroom)
+		if (At()) View(mo, "found only once he has been away: pier D BEFORE, the same spot, after a tic THEN: the fitters' tag under D", 1870, 2 * OFF - 250, 260);
+		if (Seg(68)) {}
+		if (At()) View(mo, "the painting THE FIRST DOOR NOW, close (aged; GREEN in 144): pier D painted, its letter D", 200, 416, 180, -25);
 		if (Seg(69)) {}
+		if (At()) View(mo, "the painting THE FIRST DOOR THEN, close (fresh; GREEN in 144): pier D painted, its letter D", 200, OFF + 416, 180, -25);
+		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(green); PutBack(green); Set(VALVE, 0); if (cistern) cistern.w = CISTERN_FLOOR; ScriptHang(green, 143); h.carried = null; Pose(mo, 1760, OFF + 620, 60); }
+		if (At()) View(mo, "found at E: pier E BEFORE with GREEN in 143 (he has been THEN since): the fitters' tag", 1792, 2 * OFF + 660, 90, -18);
+		if (Seg(68)) {}
 		if (At()) View(mo, "found at E: the pump bay THEN: the card ON TEST beside old GREEN in 123 (east of it)", 1760, OFF + 620, 60, -6);
 		if (Seg(69)) {}
-		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(ten, 123); h.carried = null; ScriptHang(green, 142); h.carried = null;
-			View(mo, "found at C: pier C BEFORE with GREEN in 142: the fitters' tag", 832, 2 * OFF + 470, 90, -18); }
-		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(ten, 123); h.carried = null; ScriptHang(green, 142); h.carried = null; Pose(mo, 780, 440, 45); }
+		if (At()) View(mo, "found at C: pier C BEFORE with GREEN in 142 (he has been NOW since): the fitters' tag", 832, 2 * OFF + 470, 90, -18);
+		if (Seg(68)) {}
 		if (At()) View(mo, "found at C: bay C NOW: the card ON TEST on the east wall by old GREEN in 102", 780, 440, 45, -8);
 		if (Seg(69)) {}
 		if (At()) { ScriptUnhang(green); PutBack(green); ScriptHang(ten, 122); h.carried = null; ScriptHang(green, 144); h.carried = null;
