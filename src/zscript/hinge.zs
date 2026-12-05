@@ -1,0 +1,541 @@
+// The hinge lab (map HINGE, tools/map_hinge.py; PLAN.md, "The hinge lab: what it has to show" and "The hinge lab (built
+// 2026-12-05)"), for MAP27 "Vacant Possession": Doom's own doors as carried doors on the eve, and their old selves
+// AFTER. The tests: hingetest.zs (MAP=HINGE MODE=n tools/smoke.sh).
+//
+// The two times are then.zs's: AFTER (Doom's time) is its THEN (T_THEN, NOW + the shift: ids + 20), the eve (ten
+// years earlier) its BEFORE (T_BEFORE, NOW + twice the shift: ids + 40). Here they are called EVE and AFTER.
+//
+// A hinge door is an AjarDoor with args[1] HINGE (13; ajar.zs AjarDoor.HINGE): args[0] its far side's line id in NOW's
+// numbering (300 + n: its own doorway's face toward its own room, + 20 AFTER, + 40 on the eve), n its number. It is
+// a colour door to then.zs (AjarHandler.Placed): it opens onto its far side at the time of the frame it hangs in, and
+// hung on the eve it leaves an old self AFTER in the same frame (OldHang, OldUnhang, OldRefuses as they are). What is
+// its own here (hooks in ajar.zs, each asking AjarHinge.Is, which is false for every other door):
+//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py), leaning
+//     at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn); in the
+//     hand AJHHn. Its old self AFTER in a hinge doorway is not drawn (the Doom door is) and is out of the blockmap (no
+//     USE meets it); in a frame of Ajar's it is drawn.
+//   * its name ("No. n") and a doorway of another width (Refuses: "The No. 1 door is 128 wide, and this frame 64.").
+// The doorways (Sync, each tic):
+//   * On the eve a door hung in its own doorway makes the plain doorway it is: no portal on either face (else the
+//     door sector, 32 deep, would be skipped). Any other door there, or none: Ajar's Link, as in any frame.
+//   * AFTER each doorway is what the eve left there (the old self in its frame, OldHang):
+//     DOOM_OWN  the door's old self in its own doorway: id's door as it stands (both faces' own Doom specials, no
+//               portal, the door sector Doom's).
+//     MOVED     another hinge door's old self: the doorway's own Doom door (its special, its lock: the lock stays with
+//               the doorway) leads, while it is open (OPEN high), onto the moved door's own room: a portal from this
+//               face to that door's far face and back, off while the door is shut. The far face, from its own room,
+//               is the moved door shut (its texture) with the doorway's Door_Raise (or locked raise) on it, by tag,
+//               for USE and for a monster that walks into it; the door sector behind it is held open (so that what
+//               comes through is not stuck there).
+//     OLD_AJAR  an old self of Ajar's colour door: standing open onto its far side (Link), the door sector held open.
+//     FOUND     a hinge door hung AFTER, not old, in its own doorway: plain, held open (none in the lab since the
+//               found door is Ajar's narrow RED, 2026-12-05; kept for the level).
+//     SEALED    nothing: boarded up for good (AJHSEAL), from both rooms where its own door hangs nowhere AFTER.
+// The found door (the session's change of 2026-12-05: a narrow door of Ajar's make, not a hinge door): RED, hung AFTER
+// from the first tic in frame 124 (cut into id's closet 129), its twin on the eve (144) empty, which refuses any other
+// door while it hangs AFTER (then.zs OldRefuses). The door refuses every other frame at both times (Refuses: "a found
+// door goes where it was found"). Its first taking says FOUND's first line, its hanging on the eve in the twin its
+// second (for ten years). Hung on the eve, its old self AFTER is then.zs's (OldHang: rusted). Nothing else of found.zs
+// serves: that file's door is tied to a room of goes (AjarTimeHandler) and to forty years.
+// The ten-year door's frame is narrow (64): a door wider than that in the hand (a hinge door, GREEN) does not go
+// through it, at either time, either way (Narrow: the frame's lines block the player, as a squeeze does, ajar.zs
+// Squeeze); empty hands and a narrow door pass, and monsters as before.
+// Music: then.zs and classic.zs play by time; AFTER's piece is the house's own (SetThenMusic("D_ROMER2")).
+
+class AjarHinge : EventHandler
+{
+	const DOORS = 4;
+	const HINGE = 13;              // AjarDoor.HINGE
+	const FRAME0 = 110;            // door n's doorway: frame 110 + n (+ 20 AFTER, + 40 the eve)
+	const FAR0 = 300;              // door n's far side: 300 + n (+ 20 AFTER, + 40 the eve)
+	const THEN_ID = 20;
+	const EVE = AjarThen.T_BEFORE;
+	const AFTER = AjarThen.T_THEN;
+	const FOUND_A = 124;           // the found door's frame AFTER (map_hinge.FOUND_FRAME + 20), and on the eve
+	const FOUND_E = 144;
+	const FOUND_COLOUR = 1;        // RED
+	const TEN_A = 121;             // the ten-year door's frame AFTER, and on the eve
+	const TEN_E = 141;
+	const OPEN = 56;               // a Doom door this far open is walked through (the player's height): its portal is on
+	const SEAL = "AJHSEAL";
+	const AFTER_TAG = 10900;       // + n: door n's door sector AFTER (map_hinge.AFTER_TAG)
+	const AFTER_MUSIC = "D_ROMER2";
+	const QUIET = 350;
+	enum EState { S_NONE, S_DOOM_OWN, S_MOVED, S_OLD_AJAR, S_FOUND, S_LIVE, S_SEALED };
+	static const string stateNames[] = { "none", "DOOM_OWN", "MOVED", "OLD_AJAR", "FOUND", "LIVE", "SEALED" };
+
+	bool ready;
+	AjarHandler h;
+	AjarThen when;
+	// the AFTER faces' own specials, by line index (AjarDoomNote things, read at load)
+	Array<int> noteLine, noteSp, noteA1, noteA2, noteA3, noteAct;
+	Array<int> afterState, afterOwner;     // per door n (index n): its doorway's state AFTER, and whose door is there
+	Array<int> gateOn;                     // per doorway n AFTER (MOVED): its portal on
+	Array<string> faceTop;                 // per door n: the AFTER frame face's own upper texture (id's door)
+	int musicSet;
+	int foundTakenSays, foundHungSays, foundRefuseSays, narrowSays;     // (the tests)
+	int narrowSaidAt[2];             // per frame line (AFTER, the eve)
+	bool foundTook, foundHad, foundAsFound, foundKnown;
+	int afterSaidAt, afterSays;
+	int syncs;                             // (the tests) line changes made by Sync
+
+	static AjarHinge Get() { return AjarHinge(EventHandler.Find("AjarHinge")); }
+
+	// --- what the hooks in ajar.zs ask ------------------------------------------------------------------
+	clearscope static bool IsHinge(AjarDoor d)
+	{
+		return d && (d.args[1] == HINGE || (d.args[1] == AjarDoor.OLD && d.oldOf && d.oldOf.args[1] == HINGE));
+	}
+	clearscope static int Num(AjarDoor d)
+	{
+		if (!d) return 0;
+		if (d.args[1] == AjarDoor.OLD) d = d.oldOf;
+		if (!d || d.args[1] != HINGE) return 0;
+		int far = d.ownFar ? d.ownFar : d.args[0];
+		return far > FAR0 ? clamp((far - FAR0) % THEN_ID, 0, DOORS) : 0;
+	}
+	clearscope static string Name(AjarDoor d) { return String.Format("No. %d", Num(d)); }
+	clearscope static string Back(AjarDoor d) { return String.Format("AJHB%d", Num(d)); }
+	clearscope static string Hand(AjarDoor d) { return String.Format("AJHH%d", Num(d)); }
+	clearscope static string Face(int n) { static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7" }; return tex[clamp(n, 0, DOORS)]; }
+	clearscope static double Wide(int n) { return 128; }
+	clearscope static double Tall(int n) { return n == 2 ? 96 : 128; }
+
+	// Show: a hinge door, or an old self of one
+	static void ShowDoor(AjarDoor d)
+	{
+		int n = Num(d);
+		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4' };
+		d.A_RemoveLight('glow');
+		d.glowR = 0;
+		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
+		{
+			// AFTER in a hinge doorway: the Doom door is what is seen, and USE is the Doom door's
+			d.bInvisible = true;
+			if (!d.bNoBlockmap) d.A_ChangeLinkFlags(1);
+			return;
+		}
+		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
+		d.sprite = Actor.GetSpriteIndex(spr[n]);
+		if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);       // leaning: as big as it is
+		d.bInvisible = false;
+	}
+
+	// a frame line id that is a hinge doorway's (at either time); 0 if not, else the door's number
+	static int Doorway(int id)
+	{
+		for (int t = 1; t <= 2; t++)
+		{
+			int n = id - FRAME0 - THEN_ID * t;
+			if (n >= 1 && n <= DOORS) return n;
+		}
+		return 0;
+	}
+
+	// UseFrame: a door of another width (the hinge lab only: no other map has this handler)
+	static bool Refuses(AjarHandler h, AjarFrame f, Actor user)
+	{
+		let me = Get();
+		if (!me || !h || !h.carried || !f) return false;
+		// the found door: its own frame at either time, and no other
+		if (IsFound(h.carried) && f.args[0] != FOUND_A && f.args[0] != FOUND_E)
+		{
+			me.foundRefuseSays++;
+			h.Say("A found door goes where it was found.\nIt will not hang in this frame.");
+			return true;
+		}
+		Line fl = h.FindLine(f.args[0]);
+		if (!fl) return false;
+		int fw = int(fl.delta.Length() + 0.5), dw = me.DoorWide(h.carried);
+		if (abs(fw - dw) <= 1) return false;
+		me.widthSays++;
+		h.Say(String.Format("The %s door is %d wide, and this frame %d.\nIt will not hang in it.", h.carried.Label(), dw, fw));
+		return true;
+	}
+	int widthSays;
+	static bool IsFound(AjarDoor d) { return d && d.args[1] == FOUND_COLOUR && !d.IsOld(); }
+	int DoorWide(AjarDoor d)
+	{
+		if (!d || d.IsClocked() || d.IsPair() || d.IsStray()) return 64;
+		int far = h.FarCopy(d, EVE);
+		if (!far) far = h.FarCopy(d, AFTER);
+		Line l = far ? h.FindLine(far) : null;
+		return l ? int(l.delta.Length() + 0.5) : 64;
+	}
+
+	// --- load --------------------------------------------------------------------------------------------
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) return;
+		let it = ThinkerIterator.Create("AjarDoomNote");
+		AjarDoomNote nt;
+		while (nt = AjarDoomNote(it.Next()))
+		{
+			Line l = level.lines[nt.args[0]];
+			l.special = nt.args[1];
+			l.args[0] = nt.args[1] == 130 ? nt.tid : 0;
+			l.args[1] = nt.args[1] == 130 ? 0 : nt.args[2];
+			l.args[2] = nt.args[1] == 130 ? 0 : nt.args[3];
+			l.args[3] = nt.args[1] == 130 ? 0 : nt.args[4];
+			l.args[4] = 0;
+			noteLine.Push(l.Index()); noteSp.Push(l.special); noteA1.Push(l.args[1]); noteA2.Push(l.args[2]); noteA3.Push(l.args[3]);
+			noteAct.Push(l.activation);
+		}
+		afterState.Resize(DOORS + 1); afterOwner.Resize(DOORS + 1); gateOn.Resize(DOORS + 1); faceTop.Resize(DOORS + 1);
+		for (int n = 1; n <= DOORS; n++)
+		{
+			Line f = L(FrameId(n, AFTER));
+			faceTop[n] = f ? TexMan.GetName(f.sidedef[0].GetTexture(Side.top)) : "";
+			gateOn[n] = -1;
+		}
+	}
+
+	// --- ids -----------------------------------------------------------------------------------------------
+	static int FrameId(int n, int t) { return FRAME0 + n + THEN_ID * t; }
+	static int FarId(int n, int t) { return FAR0 + n + THEN_ID * t; }
+	Line L(int id) { let it = level.CreateLineIdIterator(id); int i = it.Next(); if (i < 0) return null; return level.lines[i]; }
+	AjarFrame Fr(int n, int t) { return h ? h.FindFrame(FrameId(n, t)) : null; }
+	AjarDoor DoorNo(int n)
+	{
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next())) if (d.args[1] == HINGE && Num(d) == n) return d;
+		return null;
+	}
+	Sector DoorSector(int n, int t) { Line f = L(FrameId(n, t)); return f ? f.backsector : null; }
+	int Note(Line l) { int i = noteLine.Find(l.Index()); return i < noteLine.Size() ? i : -1; }
+	static double Opening(Sector s) { return s ? s.ceilingplane.ZAtPoint(s.centerspot) - s.floorplane.ZAtPoint(s.centerspot) : 0; }
+	static double OpenTop(Sector s)
+	{
+		double top = 1e9;
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			Line l = s.lines[i];
+			Sector o = l.frontsector == s ? l.backsector : l.frontsector;
+			if (o && o != s) top = min(top, o.ceilingplane.ZAtPoint(o.centerspot));
+		}
+		return top - 4;
+	}
+
+	// --- each tic ---------------------------------------------------------------------------------------------
+	override void WorldTick()
+	{
+		if (!ready)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			when = AjarThen.Find();
+			if (!h || !when) return;
+			ready = true;
+		}
+		let th = AjarThenHandler.Get();
+		if (th && th.ready && !musicSet) { th.SetThenMusic(AFTER_MUSIC); musicSet = 1; }
+		Sync();
+		FoundTick();
+		Narrow();
+	}
+
+	// The ten-year door's frame lets no door wider than itself through: its lines (both times) block the player
+	// while a wide door is in hand; walked into, it says so (once in three seconds at each).
+	void Narrow()
+	{
+		let mo = players[consoleplayer].mo;
+		bool wide = h.carried && DoorWide(h.carried) > 64 + 1;
+		for (int k = 0; k < 2; k++)
+		{
+			Line l = L(k ? TEN_E : TEN_A);
+			if (!l) continue;
+			if (!wide) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
+			l.flags |= Line.ML_BLOCK_PLAYERS;
+			if (!mo || (narrowSaidAt[k] && level.maptime - narrowSaidAt[k] < 105)) continue;
+			// walked into: in front of it within the walker's reach, between its ends, facing it (BlockingLine is not
+			// kept for this line: measured, 2026-12-05)
+			Vector2 d = l.delta.Unit(), n = (d.y, -d.x), r = mo.pos.xy - l.v1.p;
+			double off = r dot n, along = r dot d;
+			if (off < 0 || off > mo.radius + 6 || along < 0 || along > l.delta.Length()) continue;
+			if (abs(Actor.DeltaAngle(mo.angle, VectorAngle(-n.x, -n.y))) > 60) continue;
+			narrowSaidAt[k] = level.maptime ? level.maptime : 1;
+			narrowSays++;
+			h.Say(String.Format("The %s door is too wide for this frame.\nIt does not go through with you.", h.carried.Label()));
+		}
+	}
+
+	// The state of door n's doorway AFTER, and whose door hangs there (its number; 0: one of Ajar's or none).
+	int StateAfter(int n, out int owner)
+	{
+		owner = 0;
+		let f = Fr(n, AFTER);
+		if (!f || !f.door) return S_SEALED;
+		AjarDoor d = f.door;
+		owner = Num(d);
+		if (d.IsOld()) return !owner ? S_OLD_AJAR : owner == n ? S_DOOM_OWN : S_MOVED;
+		return owner == n ? S_FOUND : S_LIVE;
+	}
+
+	// Where door m's self AFTER hangs: the frame (null: nowhere AFTER)
+	AjarFrame AfterOf(int m)
+	{
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next()))
+			if (f.door && Num(f.door) == m && when.TimeOf(f.pos.xy) == AFTER) return f;
+		return null;
+	}
+
+	void Sync()
+	{
+		// the eve: a hinge door in its own doorway is the plain doorway
+		for (int n = 1; n <= DOORS; n++)
+		{
+			let f = Fr(n, EVE);
+			if (f && f.door && !f.door.IsOld() && Num(f.door) == n) { Plain(L(FrameId(n, EVE)), true); Plain(L(FarId(n, EVE)), false); }
+		}
+		// AFTER: each doorway by what hangs in it
+		for (int n = 1; n <= DOORS; n++)
+		{
+			int owner;
+			int st = StateAfter(n, owner);
+			if (st != afterState[n] || owner != afterOwner[n])
+			{
+				if (CVar.GetCVar("ajar_autotest").GetInt())
+					Console.Printf("AJARTEST info hinge doorway %d AFTER: %s%s at t=%d", n, stateNames[st], owner ? String.Format(" (door %d)", owner) : "", level.maptime);
+				// out of a held state into Doom's: the door shuts as Doom's
+				if ((st == S_DOOM_OWN || st == S_MOVED) && afterState[n] != S_NONE && afterState[n] != S_DOOM_OWN && afterState[n] != S_MOVED)
+					level.ExecuteSpecial(10 /* Door_Close */, null, null, false, AFTER_TAG + n, 64);
+				afterState[n] = st;
+				afterOwner[n] = owner;
+				gateOn[n] = -1;
+			}
+		}
+		for (int n = 1; n <= DOORS; n++) AfterFrameFace(n);
+		for (int m = 1; m <= DOORS; m++) AfterFarFace(m);
+		for (int n = 1; n <= DOORS; n++) AfterSector(n);
+	}
+
+	// door n's doorway AFTER: its frame face
+	void AfterFrameFace(int n)
+	{
+		Line f = L(FrameId(n, AFTER));
+		if (!f) return;
+		int st = afterState[n], m = afterOwner[n];
+		if (st == S_DOOM_OWN) { DoomFace(f, faceTop[n]); SetTarget(f, 0); }
+		else if (st == S_MOVED)
+		{
+			DoomFace(f, Face(m));
+			bool open = Opening(DoorSector(n, AFTER)) >= OPEN;
+			SetTarget(f, open ? FarId(m, AFTER) : 0);
+		}
+		else if (st == S_FOUND)
+		{
+			SetFace(f, 130, FrameId(n, AFTER), 0, 0, 0, SPAC_Use, false, "", faceTop[n]);
+			SetTarget(f, 0);
+		}
+		else if (st == S_SEALED)
+		{
+			SetFace(f, 0, 0, 0, 0, 0, 0, true, SEAL, faceTop[n]);
+			SetTarget(f, 0);
+		}
+		else        // OLD_AJAR, LIVE: standing open onto the door's far side (Link's)
+		{
+			let fr = Fr(n, AFTER);
+			SetFace(f, 0, 0, 0, 0, 0, 0, false, "", faceTop[n]);
+			SetTarget(f, fr && fr.door ? fr.door.args[0] : 0);
+		}
+	}
+
+	// door m's own far face AFTER, by where its self AFTER hangs
+	void AfterFarFace(int m)
+	{
+		Line x = L(FarId(m, AFTER));
+		if (!x) return;
+		AjarFrame at = AfterOf(m);
+		int j = at ? Doorway(at.args[0]) : 0;
+		if (j == m) { if (afterState[m] == S_FOUND) SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m)); else DoomFace(x, Face(m)); SetTarget(x, 0); }
+		else if (j)
+		{
+			// leads through doorway j: its Doom door, by tag, opens from here too (its lock with it)
+			int i = Note(L(FrameId(j, AFTER)));
+			int sp = i >= 0 ? noteSp[i] : 12;
+			int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
+			bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
+			SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : Face(m), Face(m));
+			SetTarget(x, open ? FrameId(j, AFTER) : 0);
+		}
+		else if (at)
+		{
+			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m));        // in a frame of Ajar's: standing open (Link's)
+			SetTarget(x, at.args[0]);
+		}
+		else
+		{
+			SetFace(x, 0, 0, 0, 0, 0, 0, true, SEAL, Face(m));       // nowhere AFTER: boarded up
+			SetTarget(x, 0);
+		}
+	}
+
+	// door n's door sector AFTER: Doom's (DOOM_OWN, MOVED) or held open; and, while a moved door's doorway is open,
+	// the door sector behind that door's far face open with it
+	void AfterSector(int n)
+	{
+		Sector s = DoorSector(n, AFTER);
+		if (!s) return;
+		int st = afterState[n];
+		bool hold = st != S_DOOM_OWN && st != S_MOVED;
+		// door n's far face leads through another doorway j that is open: its own door sector stands open with it
+		AjarFrame at = AfterOf(n);
+		int j = at ? Doorway(at.args[0]) : 0;
+		if (j && j != n && Opening(DoorSector(j, AFTER)) >= OPEN) hold = true;
+		if (at && !j) hold = true;                                 // (in a frame of Ajar's: standing open)
+		if (!hold) return;
+		double top = OpenTop(s);
+		if (s.ceilingplane.ZAtPoint(s.centerspot) < top - 0.01)
+		{
+			if (s.ceilingdata) s.ceilingdata.Destroy();
+			s.MoveCeiling(64, top, -1, 1, false);
+		}
+	}
+
+	// --- line plumbing ---------------------------------------------------------------------------------------
+	void SetTarget(Line l, int to)
+	{
+		if (!l) return;
+		Line d = l.getPortalDestination();
+		Line want = to ? L(to) : null;
+		if (d == want) return;
+		level.ExecuteSpecial(107 /* Line_SetPortalTarget */, null, null, false, l.GetID(0), to);
+		syncs++;
+	}
+
+	// a face that is Doom's again: its own special back, not blocking, nothing drawn across it, its door on top
+	void DoomFace(Line l, string top)
+	{
+		int i = Note(l);
+		int sp = i >= 0 ? noteSp[i] : 0;
+		SetFace(l, sp, 0, i >= 0 ? noteA1[i] : 0, i >= 0 ? noteA2[i] : 0, i >= 0 ? noteA3[i] : 0, i >= 0 ? noteAct[i] : -1, false, "", top);
+	}
+
+	void SetFace(Line l, int sp, int a0, int a1, int a2, int a3, int act, bool solid, string mid, string top)
+	{
+		bool changed = false;
+		if (l.special != sp || l.args[0] != a0 || l.args[1] != a1 || l.args[2] != a2 || l.args[3] != a3)
+		{
+			l.special = sp; l.args[0] = a0; l.args[1] = a1; l.args[2] = a2; l.args[3] = a3; l.args[4] = 0;
+			changed = true;
+		}
+		if (act >= 0 && l.activation != act)
+		{
+			l.activation = act;
+			changed = true;
+		}
+		if (sp && !(l.flags & Line.ML_REPEAT_SPECIAL)) { l.flags |= Line.ML_REPEAT_SPECIAL; changed = true; }
+		int solidFlags = Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_SOUNDBLOCK;
+		if (solid != ((l.flags & solidFlags) == solidFlags)) { if (solid) l.flags |= solidFlags; else l.flags &= ~solidFlags; changed = true; }
+		TextureID cur = l.sidedef[0].GetTexture(Side.mid);
+		if (mid == "" ? !cur.IsNull() : (cur.IsNull() || !(TexMan.GetName(cur) ~== mid)))
+		{
+			TextureID m;
+			if (mid == "") m.SetNull(); else m = TexMan.CheckForTexture(mid, TexMan.Type_Any);
+			l.sidedef[0].SetTexture(Side.mid, m);
+			changed = true;
+		}
+		if (top != "" && !(TexMan.GetName(l.sidedef[0].GetTexture(Side.top)) ~== top))
+		{
+			l.sidedef[0].SetTexture(Side.top, TexMan.CheckForTexture(top, TexMan.Type_Any));
+			changed = true;
+		}
+		if (changed) syncs++;
+	}
+
+	// the eve: a face of a door hung in its own doorway, no portal, nothing across it
+	void Plain(Line l, bool frame)
+	{
+		if (!l) return;
+		SetTarget(l, 0);
+		int solidFlags = Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_SOUNDBLOCK;
+		if (l.flags & solidFlags) { l.flags &= ~solidFlags; syncs++; }
+		if (!l.sidedef[0].GetTexture(Side.mid).IsNull()) { TextureID t; t.SetNull(); l.sidedef[0].SetTexture(Side.mid, t); syncs++; }
+	}
+
+	// --- USE AFTER with a door in hand at a door of the house: nothing AFTER comes off its hinges ------------
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		if (!ready || e.ActivationType != SPAC_Use || !e.Thing || !e.Thing.player || !h.carried) return;
+		Line l = e.ActivatedLine;
+		int id = l.GetID(0);
+		int n = Doorway(id);
+		bool far = false;
+		for (int k = 1; k <= DOORS; k++) if (id == FarId(k, AFTER)) far = true;
+		if (!(n && id == FrameId(n, AFTER)) && !far) return;
+		if (afterSaidAt && level.maptime - afterSaidAt < QUIET) return;
+		afterSaidAt = level.maptime ? level.maptime : 1;
+		afterSays++;
+		h.Say("Ten years on its hinges.\nIt will not come off.");
+	}
+
+	// --- the found door's lines ----------------------------------------------------------------------------
+	void FoundTick()
+	{
+		AjarDoor d = null;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor e;
+		while (e = AjarDoor(it.Next())) if (IsFound(e)) d = e;
+		if (!d) return;
+		if (!foundKnown) { foundKnown = true; foundAsFound = d.frame && d.frame.args[0] == FOUND_A; }
+		bool holds = h.carried == d;
+		if (holds && !foundHad && foundAsFound && !foundTook)
+		{
+			foundTook = true;
+			foundTakenSays++;
+			h.Say("This door was found hanging.\nNobody has hung it yet.");
+		}
+		if (holds) foundAsFound = false;
+		if (!holds && foundHad && d.frame && d.frame.args[0] == FOUND_E && !foundHungSays)
+		{
+			foundHungSays++;
+			h.Say("Ten years on it still hangs there: the door you found.");
+		}
+		foundHad = holds;
+	}
+}
+
+// The brass numeral over a hinge door's own room's mouth, on the eve (spawned by AjarHingePlates).
+class AjarHingePlate : Actor
+{
+	Default { Radius 4; Height 28; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJHP A -1;
+		Stop;
+	Leaves:                    // only so that these sprites are loaded
+		AJH1 A -1;
+		AJH2 A -1;
+		AJH3 A -1;
+		AJH4 A -1;
+		AJHP ABCD -1;
+		Stop;
+	}
+}
+
+// At load: the plates over the mouths on the eve (each 2 into the own room, its top 4 under the opening's).
+class AjarHingePlates : EventHandler
+{
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) return;
+		for (int n = 1; n <= AjarHinge.DOORS; n++)
+		{
+			let it = level.CreateLineIdIterator(AjarHinge.FarId(n, AjarHinge.EVE));
+			int i = it.Next();
+			if (i < 0) continue;
+			Line x = level.lines[i];
+			Vector2 mid = (x.v1.p + x.v2.p) / 2;
+			Vector2 outward = (x.delta.y, -x.delta.x).Unit();      // the front: the own room
+			Sector s = x.backsector;
+			double top = s.ceilingplane.ZAtPoint(s.centerspot);
+			let p = Actor.Spawn("AjarHingePlate", (mid + outward * 2, top - 32));
+			if (!p) continue;
+			p.frame = n - 1;
+			p.angle = VectorAngle(outward.x, outward.y);
+		}
+	}
+}

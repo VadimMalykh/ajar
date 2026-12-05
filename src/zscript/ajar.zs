@@ -220,6 +220,7 @@ class AjarDoor : Actor
 	const OLD_FROM_START = 4;      // args[3] of a colour door the map hangs as an old door, forty years (ajarmap.door(old=40)): made OLD at load
 	const OLD = 12;        // args[1] of an old door: a colour door left hanging at an earlier time (then.zs)
 	const RUSTED_LEAF = 5; // args[3] of a Pair's leaf the map hangs rusted to its frame: nobody takes it down (rusted, made at load)
+	const HINGE = 13;      // args[1] of a hinge door: one of id's doors made a carried door (the hinge lab, hinge.zs)
 
 	int Colour() { return IsOld() ? oldColour : clamp(args[1], 1, 11); }
 	bool IsOld() { return args[1] == OLD; }
@@ -244,13 +245,14 @@ class AjarDoor : Actor
 	bool Shut() { return IsPair() && frame && !args[0]; }
 	// Nobody can take it out of its frame: nailed, a fixed doorway, a Stray door once open, or an old door (rusted).
 	bool Stuck() { return nailer || (IsStray() && frame) || IsOld() || rusted; }
-	string BackTex() { return String.Format("AJDR%d", Colour()); }
-	string Label() { return names[Colour()]; }
+	string BackTex() { return AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs)
+	string Label() { return AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : names[Colour()]; }
 
 	void Show()
 	{
 		static const name spr[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6', 'AJD7', 'AJD8', 'AJD9', 'AJDT', 'AJDY' };
 		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
+		if (AjarHinge.IsHinge(self)) { AjarHinge.ShowDoor(self); return; }     // a hinge door, or its old self (hinge.zs)
 		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
 		// BLUE in the brass frame, stays to be seen: ComeHome)
 		if ((nailer == self && !IsOld()) || Shut() || oldShut) { Hide(); return; }
@@ -1273,6 +1275,7 @@ class AjarHandler : EventHandler
 		if (MachineRefuses(f)) return;        // a machine's far end AFTER, its leaf in it: it comes down only THEN (then.zs)
 		if (ClockedRefuses(f)) return;        // a frame with no other time; one that is the clocked door's at either time (then.zs)
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
+		if (AjarHinge.Refuses(self, f, user)) return;     // the hinge lab: a door of another width (hinge.zs)
 		Actor line = ChainRoom();
 		if (carried && f.args[4] == 2 && line && carried.args[0] == line.args[3])
 		{
@@ -1677,6 +1680,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP25") return;     // and MAP25 (map25.zs, OpenDoorTest)
 		if (level.mapname ~== "AFTER") return;     // and the after lab (aftertest.zs)
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
+		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);
@@ -4441,7 +4445,7 @@ class AjarStatusBar : BaseStatusBar
 		}
 		if (!h.carried) return;
 		// (the clocked door by its sprite: AJDR10 is the time door's, gfx_time.py, which shares its number)
-		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
+		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
 			DI_SCREEN_RIGHT_BOTTOM | DI_ITEM_RIGHT_BOTTOM, 1.0, (-1, -1), (1.5, 1.5));
 	}
 }

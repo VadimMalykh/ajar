@@ -69,7 +69,8 @@ CHECKSUMS = {"MAP01": "3C9902E376CCA1E9C3BE8763BDC21DF5", "MAP07": "291F24417FB3
              "MAP21": "EBDAC00E9D25D884B2C8F4B1F0390539", "MAP22": "4AA9B3CE449FB614497756E96509F096",
              "MAP02": "AB24AE6E2CB13CBDD04600A4D37F9189", "MAP06": "17F425C45746A3550673439A199851CE",
              "MAP08": "66C46385EB1A23D60839D1532522076B", "MAP11": "73D9E03CEE7BF1A97EFD2EAD86688EF8",
-             "MAP19": "B5506B1E8F2FC272AD0C77B9E0DF5491"}
+             "MAP19": "B5506B1E8F2FC272AD0C77B9E0DF5491",
+             "MAP27": "110F84DE041052B59307FAF0293E6BC0"}
 
 # ZDoom's line specials by name, the ones GZDoom's Doom table names (its numbers are
 # compiled into the engine, not in gzdoom.pk3). `check` compares the result with
@@ -1232,6 +1233,9 @@ def levels(wadf, xl, only=None):
     if want("MAP26"):
         import map_anydoor                       # MAP26 "Any Door Will Do" (tools/map_anydoor.py)
         out["MAP26"] = map_anydoor.level(wadf, xl)
+    if want("HINGE"):
+        import map_hinge                         # the hinge lab, for MAP27 (tools/map_hinge.py)
+        out["HINGE"] = map_hinge.level(wadf, xl)
     return out
 
 
@@ -1311,7 +1315,8 @@ def walls(wadf, xl, name, x, y, r=512):
 # The places MAP26 wants frames near (its concept, PLAN.md): Tricks and Traps' room of eight doors, The Crusher's
 # crusher hall, Underhalls' opening (its start), Dead Simple's arena (its middle).
 PLACES = {"MAP08": ("the room of eight doors", 2016, 2592, 768), "MAP06": ("the crusher hall", -32, 768, 768),
-          "MAP02": ("the opening", 1104, 1856, 640), "MAP07": ("the arena", -736, -224, 1024)}
+          "MAP02": ("the opening", 1104, 1856, 640), "MAP07": ("the arena", -736, -224, 1024),
+          "MAP27": ("the start hall", -640, -1900, 768)}
 NAMES = {3004: "zombieman", 9: "shotgun guy", 65: "chaingunner", 84: "SS", 3001: "imp", 3002: "demon", 58: "spectre",
          3006: "lost soul", 3005: "cacodemon", 69: "hell knight", 3003: "baron", 66: "revenant", 67: "mancubus",
          68: "arachnotron", 71: "pain elemental", 64: "arch-vile", 16: "cyberdemon", 7: "spider mastermind",
@@ -1345,7 +1350,10 @@ def numbers(wadf, xl, names):
             if l["special"] in (26, 27, 28, 32, 33, 34, 99, 133, 134, 135, 136, 137):
                 locks[l["special"]] = locks.get(l["special"], 0) + 1
         print(f"  keys: {', '.join(keys) or 'none'}; key-locked lines by Doom type: {locks or 'none'}")
-        what, x, y, r = PLACES[name]
+        what, x, y, r = PLACES.get(name, ("the start", None, None, 768))
+        if x is None:                        # a map with no place of its own: around its player 1 start
+            st = [t for t in d["things"] if t["type"] == 1]
+            x, y = (st[0]["x"], st[0]["y"]) if st else ((x1 + x2) // 2, (y1 + y2) // 2)
         for width in (64, 128):
             fw = frame_walls(p, x, y, r, width)
             print(f"  walls near {what} ({x}, {y}; within {r}) that take a frame {width} wide (void behind, room 96 high): {len(fw)}")
@@ -1353,6 +1361,9 @@ def numbers(wadf, xl, names):
                 s = p.sectors[sec]
                 print(f"    line {i} {a}->{b}, {length:.0f} long, sector {sec} (floor {s['heightfloor']}, ceiling "
                       f"{s['heightceiling']}), at {ok[0]}..{ok[-1]} ({len(ok)} places, every 16)")
+        if name == "MAP27":
+            import map_hinge                     # the hinge lab's point 8: the rest of Monster Condo's numbers
+            map_hinge.more_numbers(p)
 
 
 def mapcheck(wadf, xl, name, png=None, tool="mapcheck"):

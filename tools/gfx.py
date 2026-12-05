@@ -1493,4 +1493,6 @@ def make_all():
     gfx_lefthand.flip(out)
     import gfx_borrowed                                          # MAP34's hall at two ages: the seized lever, bay numbers, rust
     gfx_borrowed.make(out)
+    import gfx_hinge                                             # the hinge lab: id's door textures by name, Ajar's numerals
+    gfx_hinge.make(out)
     return out

@@ -38367,3 +38367,397 @@ package for the last runs; every run without a script error or warning):
 - No look board for the piers' own dressing (first take in look 4's and look 2's own pieces).
 - The plain level has no tags or cards (it has no letters).
 - MAP24 still owes what "Owed" lists: the regulator clocks; no look board for the first history.
+
+## The hinge lab: what it has to show (2026-12-05, Claude on Fable; to be built)
+
+Map HINGE ("Ajar: the hinge lab"), `MAP=HINGE ./run.sh`, built into `build/ajar-classic.pk3` by `tools/classic.py`
+as EIGHT and PIECE are. An engine and rules lab for MAP27 ("MAP27 "Vacant Possession"", the concept, above): Doom's
+look as it comes, few monsters, each put there for one check. The place: Monster Condo (the IWAD's MAP27, its
+checksum in `classic.CHECKSUMS`) whole and twice, AFTER at its own place and the EVE at an offset, with a small room
+of Ajar's at each time (the start is the eve's, where the ten-year door leans). id's monsters and items are taken
+out but for what a check asks. Nothing of id's goes into git or `ajar.pk3`.
+
+Words used here: a *hinge door* is one of id's doors that the level makes a carried door; its *own doorway* is the
+doorway id put it in; its *own room* is the room behind that doorway (one of the two the door sector parts: said for
+each door); a *hinge doorway* is a doorway that takes hinge doors.
+
+1. **Two times of a joined piece.** The same piece sewn twice with ids of its own per copy; the engine tells the
+   eve (the earlier time) from AFTER by the spot, ten years apart; a frame on the eve and the frame at the same spot
+   AFTER are twins. The ten-year door hung in one hangs its other leaf in the twin: walked, seen and shot both ways,
+   a monster follows; it refuses a frame with no twin; taken from either, both leaves come down. One time on the
+   automap. Music by time and place with the usual waits (the eve a still piece of Ajar's as a stand-in, AFTER the
+   house's own D_ROMER2). Said: how the two times are named in the code, and every line the player reads that names
+   a span ("ten years"). Every other map of two or three times builds as before.
+2. **A Doom door as a carried door, on the eve.** At least four hinge doors among the house's 128 wide ones (door
+   sectors 114, 87, 24, 11, 18 plain; 27 and 140 the yellow skull's; 82 the red skull's, with the exit behind it):
+   two plain ones and a skull door at the least. On the eve each hangs in its own doorway from the first tic and
+   stands open: the doorway is walked both ways as the plain doorway it is. USE takes it (the game's own Unhang): its
+   doorway is then an empty frame, a wall from both rooms (shown from each side). Hung in another hinge doorway (the
+   game's own Hang) it opens onto its own room: walked both ways, seen and shot both ways, from the doorway and from
+   the room. A carried one swapped for a hung one. What a doorway of another width does with it (refused, with
+   words). What Ajar's own colour door does in a hinge doorway, and a hinge door in a frame of Ajar's (the session's
+   wish: any door of the width goes; say if the engine minds). "The depth behind the face" (the eight doors lab, 1)
+   for every face used.
+3. **Its old self AFTER** ("A door left hanging": then.zs's old doors, on this pair of times). For a hinge door
+   that hangs on the eve: (a) in its own doorway, AFTER has id's door there and nothing of Ajar's on it: shut,
+   opened by USE as Doom's, shutting itself, opened by monsters, with id's lock if it has one; (b) in another
+   doorway, AFTER has its old self there, and that doorway leads to the door's own room AFTER, both ways. Tried
+   first in Doom's manner (shut; USE opens it, it shuts itself after Doom's wait, a monster opens it); if the engine
+   will not have that on a portal's line (the eight doors lab, 2), then standing open as a hung gate does, and the
+   lab says so; (c) a doorway left with no door on the eve is shut for good AFTER from both rooms, with a look of
+   its own (not the new brass of AJFRAME: a first take). Nothing AFTER is taken down or swapped ("Rusted to its
+   frame.", or words that fit Doom's doors: proposed by the builder). Re-hung on the eve while the player stands
+   AFTER or on the eve, AFTER follows at once.
+4. **A skull door moved.** The yellow or the red skull's door hung on the eve in another doorway: the eve asks for
+   no skull anywhere. AFTER it is locked where it now hangs: USE without the skull refuses in Doom's words, from the
+   doorway's side and from its own room's side; with the skull it opens and leads on, and afterwards behaves as that
+   key door does in Doom. In its own doorway AFTER it is id's locked door as it stands.
+5. **Company.** A monster AFTER follows the player through a moved old door, and through the ten-year door to the
+   eve. Shut on the eve (the ten-year door taken down) it shows AFTER as old remains where it stood; killed on the
+   eve, its old corpse lies AFTER; a big one's bones are a step (kennel.zs): the laws of every level with two
+   times, on this pair. A monster AFTER and id's doors in their own doorways: as Doom.
+6. **The found door.** One more hinge door hangs AFTER from the first tic, new and standing open, in a doorway
+   whose twin on the eve is empty; it hangs and leans nowhere on the eve. While it hangs there as found, what the
+   eve's twin says to a door brought to it ("A door hangs in this frame at a later time." as the rule stands). USE
+   AFTER takes it (the one door AFTER that comes off), with FOUND's line; it is carried through the ten-year door
+   and hung on the eve in the twin, with FOUND's second line said for ten years; its old self then hangs AFTER in
+   that doorway, rusted. Its own room is reached on the eve only through it; a lever there (a long cause) opens a
+   gate AFTER beyond the room. Said: what of found.zs served as it is (it was written for a room of goes) and what
+   is new.
+7. **The look, with nothing of id's in the package.** A hinge door in the hand, leaning, and hung open on the eve
+   wears id's own door texture (BIGDOOR7, BIGDOOR1, MARBFAC2 and so on), taken from the player's IWAD when the game
+   loads (a TEXTURES sprite made of the IWAD's patches or textures, or the leaf drawn on its line), with a brass
+   numeral of Ajar's on it and the same numeral over its own room's mouth. If neither way works the lab says so
+   plainly and a leaf of Ajar's own drawing stands in. A first take of the eve's look by code on this piece: the
+   light up, Hell's dressing and the corpses out, lamps for candles. Views of all of it; `git grep` and the pk3's
+   listing show nothing of id's.
+8. **Numbers for the design** (`tools/classic.py numbers` for MAP27, and a report in this file): every door of the
+   house with its two faces (line, width, texture, special, lock), the two rooms it parts, the opening's height and
+   the depth behind each face; the skulls' places by skill; every switch, lift, teleporter and walk-over line with
+   its tag and what it moves; the secrets; monsters by class and skill; the rooms as a graph (what joins what: a
+   doorway, a door, a lift, a drop one way, a teleporter); walls with void behind that take a frame 64 or 128 wide,
+   by room; the level's line count and load time with the house twice.
+
+Tests as the other labs': `MAP=HINGE MODE=n tools/smoke.sh`, checks counted, views looked at; the regressions EIGHT
+MODE 1 and 3, CLASSIC MODE 1, BEFORE MODE 5, FOUND MODE 3, MAP24 MODE 1, MAP25 MODE 1, MAP26 MODE 1. **Not played
+by hand** until Vadim does.
+
+## The hinge lab (built 2026-12-05)
+
+Built by a worker on Opus from "The hinge lab: what it has to show" above, in branch `map27-hinge-lab`, with the
+session's two changes of 2026-12-05 (below, "Departures"). Map HINGE ("Ajar: the hinge lab"), `MAP=HINGE ./run.sh`,
+made by tools/classic.py (levels(): HINGE, from tools/map_hinge.py) into `build/ajar-classic.pk3` only, from the
+player's own doom2.wad; nothing of id's is in git or ajar.pk3. Files: tools/map_hinge.py (the level, and point 8's
+`more_numbers`), tools/gfx_hinge.py (Ajar's numerals and plates, the hinge doors' TEXTURES by id's names, AJHSEAL),
+src/zscript/hinge.zs (AjarHinge: the hinge doors on the eve, their old selves AFTER, the found door, the ten-year
+frame's width; AjarHingePlates), src/zscript/hingetest.zs (HingeTest, MODE 1..7 and 9), tools/smoke_HINGE_1..7,9.cfg;
+changed: tools/classic.py (MAP27's checksum, HINGE in levels(), PLACES MAP27, `numbers` for any map, MAP27's more
+numbers), tools/gfx.py (calls gfx_hinge), src/zscript/ajar.zs (AjarDoor.HINGE = 13; BackTex, Label, the status
+bar's door and Show ask AjarHinge for a hinge door; UseFrame asks AjarHinge.Refuses; the test dispatcher stands down
+for HINGE), src/zscript/then.zs (Placed counts a hinge door), src/mapinfo.txt (HINGE), src/zscript.zs.
+
+### The level as built
+
+- **Two times, no NOW.** Monster Condo (the IWAD's MAP27 by its checksum) whole, twice: AFTER (then.zs's THEN,
+  T_THEN = 1) at MAP27 + (5120, 0), frames and far sides with NOW's id + 20, sector tags + 10000; the eve (BEFORE,
+  T_BEFORE = 2) at MAP27 + (10240, 0), ids + 40, tags + 20000. NOW (x 0) holds nothing. In the code the two times
+  are AjarHinge.AFTER / AjarHinge.EVE (= then.zs's T_THEN / T_BEFORE); the words the player reads say "ten years".
+- **Ajar's room at each time**, south of the start hall, its throat sewn to MAP27's line 100 (Piece.seam): frame
+  101 (64, the ten-year door's: 121 AFTER, 141 the eve) and frame 102 (128 wide, a frame of Ajar's that a hinge
+  door fits: 122, 142) in its south wall; on the eve also frame 103 (64, east wall, no twin AFTER). The start is
+  the eve's room; the ten-year door and GREEN lean there. GREEN's far side is 128 wide (223 AFTER, 243 the eve),
+  cut into the start hall's west wall (line 99, from 32 along).
+- **The hinge doors** (door n: door sector, frame face (frame 110 + n), far face toward its own room (300 + n)):
+  1 sector 114 (BIGDOOR7), 82 / 83, own room 0 (the middle hall); 2 sector 87 (BIGDOOR1), 306 / 307, own room 86
+  (the north wing, the exit); 3 sector 24 (BIGDOOR7), 615 / 614, own room 30; 4 sector 27 (BIGDOOR7, the yellow
+  skull's: Door_LockedRaise lock 131 on 626), 626 / 751, own room 26 (the north-west wing with the blue skull).
+  Every hinge doorway is deepened to 32 face to face (the far face moved 16 or 24 into its own room) at both times.
+  On the eve each door sector stands open (lowest ceiling beside it less 4) with its specials off; AFTER every face
+  keeps Doom's own special (kept in an AjarDoomNote while Line_SetPortal makes the portal; hinge.zs puts it back).
+- **Hell's marble doors** 82 (the red skull's, before the exit) and 18 are not hinge doors: AFTER id's doors as they
+  stand, on the eve bare arches (the door sector up, the specials off). So also every other door that asks for a key
+  on the eve (the blue skull's 64, the yellow skull's 140). On the eve the house's teleporters (lines 537, 752-755,
+  827, 932) do nothing.
+- **The found door**: Ajar's RED, 64 wide, hangs AFTER from the first tic, new and open, in frame 104 (124 AFTER,
+  144 the eve) cut into the west wall of id's secret closet 129 (line 881, 32 along: y -1056..-992, x -2144 of
+  MAP27); on the eve the twin is an empty frame. Its far side (221 / 241) is in the south wall of the found room, a
+  room of Ajar's west of the closet (MAP27's (-2464, -1312)..(-2272, -1120), floor -48), at both times: on the eve
+  the lever (special 130, cause 950: a cause of then.zs, set at BEFORE) in its north wall; AFTER the gate (sector tag
+  950, shut until the cause is 1, then 96 open) in its north wall and an alcove behind it standing for the secret
+  way out.
+- **The eve's look** (a first take by code): the light up, Hell's dressing and the corpses out, lamps for candles.
+- HINGE at load: 2016 lines, 404 sectors (374 of id's), 2166 vertices, 159 things; 0 monsters and 0 items (the tests
+  bring what they ask for); 16 secrets (MAP27's 8, twice). TEXTMAP 403 KB.
+
+### What each point showed (MAP=HINGE, default skill)
+
+1. **Two times of a joined piece** (MODE 1, 30 checks). The start is the eve (startEve); every hinge door hangs open
+   in its own doorway on the eve (doorsHungOwnEve, eveDoorsOpen: 124, 92, 124...), AFTER every doorway is id's door
+   with its own special (afterDoomDoors: 131 Door_Raise, 134 Door_LockedRaise lock 131). The ten-year door: taken
+   ("The ten-year door. Hung in a frame, it opens / onto the same frame ten years before (or after)."), hung in 141
+   by USE ("... opens onto this very frame, / ten years before (or after)."), walked eve to AFTER and back, an imp
+   on each side seen through it and shot through it both ways (tenImpEveSeesAfter, tenShotAfterToEve,
+   tenImpAfterSeesEve, tenShotEveToAfter); it refuses a frame with no twin (103: "This frame has no other time."),
+   a hinge doorway ("The ten-year door does not fit this frame.") and the 128 frame ("The TEN-YEAR door is 64 wide,
+   and this frame 128."); taken from either time, both leaves come down (tenTakenFromAfterBothDown,
+   tenTakenFromEveBothDown). One time on the automap (automapEve: 2 shown, the eve's). Music: the eve AJM_EMY3 (then.zs's
+   BEFORE piece) at once; AFTER D_ROMER2 from the IWAD at once on crossing (musicAfterAtOnce: changed at tic 23,
+   checked at 44) and AJM_EMY3 again on the way back: then.zs's music by time, no hook of the lab's. **The new
+   check, a house door too wide for the ten-year frame:** with door 2 (128) in the hand the player stands 16 in front
+   of 141 on the eve and of 121 AFTER, walking into it (narrowWideStoppedEve, narrowStillEve,
+   narrowWideStoppedAfter, narrowStillAfter), told "The No. 2 door is too wide for this frame. / It does not go through
+   with you." (narrowSaysEve); GREEN, 128 wide in this lab, is stopped too AFTER (narrowGreenStoppedAfter); with empty hands he
+   passes (narrowEmptyHandsPass); with the narrow found door in the hand he passes (MODE 6, foundPassesTenYear,
+   foundInHandOnEve). The imp follows through the ten-year door as before (MODE 5).
+2. **A Doom door as a carried door, on the eve** (MODE 2, 32 checks). Doors 1-4 hang open in their own doorways;
+   each walked through and back (own1Through .. own4Back). USE takes it ("You unhinge the No. 1 door."): the doorway
+   is an empty frame, a wall from the doorway side and from the own room (empty1WallFromFront,
+   empty1WallFromOwnRoom; the far face shows AJHB1, the door's back, the frame face AJFRAME). Door 1 swapped for door
+   3 in doorway 3 ("You swap the No. 3 door for the No. 1 one."): it opens onto room 0, walked both ways from the
+   middle and from 40 off the middle, an imp seen and shot both ways (moved1...). Door 3 hung in doorway 1 ("The No. 3
+   door opens where it always opens."), walked both ways. Door 2 at a 64 frame: "The No. 2 door is 128 wide, and this
+   frame 64." Door 2 in Ajar's 128 frame 142: room 86 through it, both ways (the engine does not mind a hinge door in
+   a frame of Ajar's). GREEN in hinge doorway 2: its far side (243) through it, both ways. The depth behind the face:
+   every hinge doorway 32 face to face; Ajar's recesses 48 (142, 243, 144); what lies behind each face to the nearest
+   blocking line, with the door hung in its own doorway: 151 1640, 341 2057; 152 936, 342 696; 153 1392, 343 304;
+   154 1344.
+3. **Its old self AFTER** (MODE 3, 27 checks). (a) In its own doorway AFTER: id's door, shut, opened by USE (80
+   open), walked through and back, shutting itself (shut at tic 276), opened by an imp (124 open). (b) Door 1 moved
+   into doorway 3 on the eve: AFTER doorway 3 holds door 1's old self in Doom's manner, shut, USE opens it and it
+   leads to room 0 (door 1's own room) and back; it shuts itself, its portal off while shut (b13ShutsItselfPortalOff);
+   opened from the own room's side; an imp opens it and comes out 101 past the far face; seen and shot both ways.
+   (c) Doorway 1 left empty on the eve and doorway 3's far face while door 3 is in the hand: shut for good AFTER from
+   both rooms, AJHSEAL (a dark face of boards: Ajar's drawing, not id's). Nothing comes off AFTER: "Ten years on its
+   hinges. / It will not come off." Re-hung on the eve while the player stands AFTER: AFTER follows at once
+   (rehungWhileAfter). Every door home again: all Doom's (homeAgainDoom).
+4. **A skull door moved** (MODE 4, 19 checks), with the session's change: **the lock stays with the doorway.** Door
+   4 (the yellow skull's) walked through on the eve with no skull. Door 1 hung in doorway 4 on the eve (swap words as
+   above; no skull asked). AFTER doorway 4 holds door 1's old self, locked as id locked doorway 4 (134 Door_LockedRaise
+   lock 131, and its far face 321 Door_LockedRaise (10904, 16, 150, 131)): USE with no skull refuses in Doom's words
+   ("You need a yellow key to open this door") from the doorway and from door 1's own room; there is no way round from
+   the room; with the skull it opens (80) and leads through, shuts, and opens again from the room. Door 4 hung in
+   doorway 2: AFTER it opens with no skull (a24OpensNoSkull) into room 26. Door 82: on the eve walked both ways as a
+   bare arch (eve82ArchWest, eve82ArchEast); AFTER without the red skull it stays shut (after82RefusesNoSkull: "You
+   need a red key to open this door").
+5. **Company** (MODE 5, 5 checks). An imp AFTER follows the player through a moved old door (door 2's old self in
+   doorway 1, into room 86); an imp follows him through the ten-year door AFTER to the eve (on the eve at tic 445 of
+   the trial, as the three times lab's follow trials). The ten-year door taken down with the imp on the eve: it shows
+   AFTER as old remains where it stood; killed on the eve, its corpse lies AFTER; a baron's bones are a step AFTER
+   (kennel.zs: a step at (4544, -584) radius 24). A monster AFTER and id's doors in their own doorways: as Doom (MODE
+   3, a1MonsterOpens).
+6. **The found door** (MODE 6, 20 checks), as the session changed it: a narrow door of Ajar's. AFTER from the first
+   tic RED hangs new and open in 124 (foundAsFoundAfter); on the eve 144 is an empty frame and 241 a wall
+   (foundNotOnEve); the gate AFTER is shut (0). At the twin on the eve a door brought to it is refused: "A door hangs
+   in this frame at a later time." (door 1 and GREEN); the twin is shut. USE AFTER takes RED ("This door was found
+   hanging. / Nobody has hung it yet."): the one door AFTER that comes off, 124 then empty. Every other frame refuses
+   it, at both times: "A found door goes where it was found. / It will not hang in this frame." (the ten-year frame
+   121 AFTER, frame 103 on the eve). Carried through the ten-year door to the eve, it passes (the narrow rule says
+   nothing: 0 times). Hung in 144 on the eve: "Ten years on it still hangs there: the door you found."; its old self
+   hangs AFTER in 124, rusted ("Rusted to its frame.") and not swapped. On the eve the found room is reached only
+   through it; its lever sets cause 950 (tic 116), and AFTER the gate stands 96 open; AFTER the room is reached by
+   the old self and the player goes on through the gate. What of found.zs served: nothing as code (found.zs is a room
+   of goes and its found door a pair); the two lines are FOUND's, the rule "the one door AFTER that comes off" and
+   "a found door goes where it was found" are hinge.zs's (IsFound: RED with args[1] 1 and not old).
+7. **The look** (views, MODE 9). A hinge door in the hand, leaning and hung open wears id's door texture, taken from
+   the player's IWAD when the game loads: TEXTURES sprites and wall textures made of the IWAD's patches by name (AJH1A0,
+   AJHH1, AJHB1, ...), with a brass numeral of Ajar's (AJHN1..4) on it and the same numeral over its own room's mouth
+   (AJHP plates). Nothing of id's in the package: `git grep` finds id's texture names only, no data; the pk3 holds
+   Ajar's numerals, plates and AJHSEAL only (unzip -l). The eve's look by code, as above (views 16, 17).
+8. **Numbers** (`tools/classic.py numbers MAP27 MAP24`, in the container; the questions as the session put them,
+   below).
+
+### Point 8: Monster Condo's numbers (classic.py numbers MAP27 MAP24; MODE 7 measured AFTER, MAP27's own numbers)
+
+`classic.py numbers MAP27` (490 lines of output) gives: 3872 by 4480, 946 lines, 187 sectors, 490 things, music
+D_ROMER2; monsters by skill 53 / 53 / 118 / 170 / 170 (skill 4: shotgun guys 22, revenants 21, hell knights 21, imps
+21, zombiemen 18, demons 16, mancubi 13, chaingunners 11, spectres 9, lost souls 7, arachnotrons 4, pain elementals
+4, arch-viles 2, a baron); the skulls on every skill: yellow (1440, -2144) in sector 153, red (1024, -32) in 50, blue
+(-1280, 1728) in 43; locks: Doom types 27 twice (yellow), 28 once (red), 32 once (blue); 17 doors with both faces
+(line, width, texture, special, lock, the two rooms, the opening, the depth); every switch, lift, teleporter and
+walk-over line with its tag and what it moves; secrets (sector type 9) 10, 45, 92, 93, 129, 157, 171, 177; the
+rooms as a graph; walls with void behind by room (64 wide: 119 walls in 45 rooms; near the start hall 18 take 64,
+10 take 128). MODE 7 measured the session's questions AFTER, on the house as id made it (positions in MAP27's
+numbers):
+
+- **a. The yellow skull with no key and none of 114, 87, 27: yes.** From the start hall: USE line 90 (SR, door 164
+  from 94: 164 opened to 124); walk over line 214 in 160 (W1, special 242 "lower to the highest floor + 8", tag 9:
+  161 from 128 to 8); USE line 149 from 151 (DR: 155 opened to 124); walk east from 154 into 153 (open: the skull's
+  sector reached on foot). Crossing line 240 (W1, tag 12) on the way opens closet 144 (a trap: 144 to 124); line
+  211 (W1) shuts 164 behind and switch 201 (S1, in 153) opens it again.
+- **b. Block 97: yes.** Only line 924 (special 21, its front in 96) moves tag 36: USE from 95 (line 102, no special)
+  left 97 at 128, USE from 96 lowered it to 0. The W1 teleporter in it, line 932 (tag 41): crossed from its front
+  (north, from 96) it takes the player to sector 54 (1605, 133); crossed from its back (south) it does nothing (Doom's
+  teleporters take from the front only).
+- **c. Door 140: yes.** Locked from 139's side only (line 895, lock 131: refused without the skull); line 896 on
+  116's side has no special (USE: nothing). Line 892 (SR, tag 39) in 19 opens 140 from inside (to -4). 19 lies behind
+  123 (line 891). Tag 34 (sectors 48 and 123) is opened by shooting line 745 (G1, in 43, the blue skull's room) or
+  line 835 (G1, in 122); one shot opens both (48 and 123 to 76).
+- **d. Central hall to room 8 with no door: no, not as asked.** Line 663 (W1 Door_Open, tag 27: the monster closet
+  12/13) lies on door 18's face (7/18); 18 is shut and opens only from 17 (line 651, D1 Door_Open, front 17): walking
+  west in 7 did not open 13 (13 stayed shut), and 13 opened (ceiling rising) only when the player came east out of
+  17 through 18. The ledge 14 (-72) drops 56 into 23 (-128) and on to 22, 21, 20 and room 8: one way before the
+  stairs. Room 8 back to the central hall: switch 610 (S1 Stairs_BuildUpDoom, tag 26) builds the stairs: after 300
+  tics 20 -120, 21 -112, 22 -104, 23 -96, 15 -64, 16 -56, 17 -48 (14 stays -72; 18's floor -24): every step 24 or less;
+  walked from room 8 up to 16 and from 17 east through 18 (opened from 17's side only) into the central hall. So:
+  room 8 is reached from the central hall only through a door (24, hinge door 3, or 27, the yellow), or from 17's side.
+- **e. The octagon (28, 29, tag 23): no, the other side.** Line 596's switch face (SW1MET2) is its front, toward 29
+  (the octagon's strip); from 30 the line shows DOORYEL2. USE from 30: nothing; USE from 29: 28 and 29 to -128
+  (Floor_LowerToLowest); it is the only tag 23 line and nothing raises it: still -128 300 tics on.
+- **f. The red skull (sector 50, floor 192): switch 727** (S1, special 242, tag 32, in 63 behind the blue door 64 /
+  line 721 lock 130) lowers 50 to 8 above its highest neighbour. The blocks 58, 52, 51, 60 (tags 28-31, floor 128)
+  are its neighbours: each is lowered to 0 by walk-over lines (special 38) in the hall (716, 717, 718, 715 into the
+  passages 56, 57, 49, 59, and 703, 705, 688, 690, 693, 695, 698, 700), in the north-west hall (750, 778, 780, 782,
+  784, 805, 806) and in the twin hall (839, 866, 868, 870, 872, 893, 894). With all four down before the switch, 50
+  goes to 8 and is walked onto; with any of them up it stops at 136 for good (727 is S1). **Yes**, with only the blue
+  skull, the central hall and the closet behind 64: measured, the four passages walked (58, 52, 51, 60 to 0), door
+  64 opened with the skull (to 100), switch 727 used: 50 at 8.
+- **g. North-east rooms to the cellar: yes.** Line 7 (S1 Floor_LowerToLowest, tag 20, front 70) lowers 70 from 0 to
+  -120: a drop one way (62 is 120 above). The cellar's ways out: teleporter line 827 (WR, tag 41) to 54 (1663, 191);
+  from 54 westward over line 524 (W1 Door_Open, tag 24, on the 53/54 boundary) 55 opens (16 to 124) to the hall.
+  Door 82: USE from the cellar side (east, line 461, red lock 129) with no skull: shut; from the corridor 77 (west,
+  line 814, plain Door_Raise): it opens.
+- **h. The north-west hall: the blue skull (43) on foot** from doorway 27's far side: 26, 31, the stairs, 38/44, 43.
+  The pit's lines 752-755 (W1 teleport, tag 38) go to 117. **There is another way out:** shoot line 745 (opens 48,
+  tag 34), and switch 804 (SR, tag 35) in 47 opens door 27 from inside (sector 27 has tag 35: measured, 27 to -8).
+  45 is a secret closet behind 46 (tag 33, switches 944 in 39 and 941 in 119; the same tag opens 130 in the twin hall).
+- **i. Walls with void behind.**
+  - The south hall near the start (94 / the start hall): line 33 (128 long, 5 places for a 64 frame), 34 (384, 8),
+    95 (96, 3), 99 (192, 8: GREEN's far side is cut there).
+  - Between the south hall and the central hall near door 114: 114 sits in a short passage (94's arm up to y -424,
+    114 from -424 to -408, 0's arm from -384). East of x -512, 94's north wall (line 15, y -448, x -512..1376) and 0's
+    south wall (line 14, y -384, x -512..1472) are 64 apart with void between: a gap 64 thick, room for a walkable
+    opening 64 deep. classic.py cannot cut it now: Piece.cut makes a recess into void behind one wall and Piece.seam
+    joins a wall to the own map; nothing joins two walls of one piece. A small new method (cut both walls, a sector
+    between) would do it.
+  - West of the corridor 77, in place of sector 79 (x -416..-312, y 1344..1472, its lines 933-939): void west of it;
+    a room 320 by 256 (x -736..-416, y 1344..1600, or anywhere north of y 1216) touches nothing: the nearest line is
+    1, the central hall's north wall at y 1216 (x -960..-320).
+  - West of closet 129: void (MAP27's west edge is x -2144): every west wall line (875, 879-883) takes a 64 frame;
+    the found room stands there now.
+- **j. MAP24 ("The Chasm"), by the same function** (`numbers` now takes any map; with no place of its own it looks
+  around player 1's start): 6016 by 5328, 1109 lines, 181 sectors, 364 things, music D_THEDA3; monsters 51 / 51 / 108
+  / 167 / 167 (skill 4: demons 56, imps 46, chaingunners 25, lost souls 16, cacodemons 8, spectres 8, hell knights 6,
+  mancubi 2); keys a blue card (-112, 288) and a red card (-2144, -2432); locks type 32 twice, 28 twice; 17 walls take
+  a 64 frame, 8 a 128 within 768 of the start. The ledge cavern (sectors 0 (nukage, -512, special 7), 24, 25, 26, 31,
+  50, 54, 62, 63, 178, the door 179 (line 146, type 32: blue), the pads 60, 61, 52, 53 (tag 32), 30, 1 (tag 10), 27
+  (tag 13)): 18 sectors; 188 lines touch them, 152 of them wholly inside or one-sided; it borders 2, 5, 6, 28, 49, 51,
+  64, 87 and 177. The load with it sewn twice beside the house twice: a reckoning only (not sewn), below in Runs.
+
+### Departures, choices, and what did not work
+
+- **The session changed the specification on 2026-12-05: the lock stays with the doorway; Hell's marble doors are
+  bare arches on the eve.** Point 4 as first written had the lock go with the door; it was never built, so nothing
+  had to be taken out. A skull door hung elsewhere on the eve opens there AFTER with no skull; a plain door hung in
+  the skull's doorway is locked there AFTER, from both faces (its far face gets Door_LockedRaise with the doorway's
+  lock and the door sector's AFTER tag 10900 + n). 82 and 18 are not hinge doors: AFTER id's, on the eve bare
+  arches; 82 shown both ways (MODE 4, MODE 7 g). The skull door among the hinge doors is 27 (yellow), so the hinge
+  doors are four: 114, 87, 24, 27 (11 and 140 not used).
+- **The session's second change, the same day: the found door is a narrow door of Ajar's, and the ten-year frame
+  refuses wide doors.** The found door was first built as a fifth hinge door; it is now Ajar's RED (64) in a frame of
+  Ajar's cut into closet 129's west wall, with the found room behind it (kept: the room, the lever and cause, the
+  gate, FoundTick's two lines; changed: the door, its frame, its far side, the refusals). The rule "a found door goes
+  where it was found" is the door's own: it refuses every frame but 124/144, at both times, with "A found door goes
+  where it was found. / It will not hang in this frame." (checked first, before the width rule). The ten-year frame
+  with a wide door in the hand: "The No. 2 door is too wide for this frame. / It does not go through with you." Made
+  like ajarmap.squeeze's SQUEEZE in effect (the player is stopped at the face), but by hinge.zs alone: while the
+  carried door's width (its far side's) is over 65, lines 121 and 141 carry ML_BLOCK_PLAYERS; monsters pass as before
+  (MODE 5). The words come by position (in front of the face within radius + 6, between its ends, facing it within
+  60 degrees; once in 105 tics per line), because the engine does not keep the player's BlockingLine for a line that
+  blocks by ML_BLOCK_PLAYERS (measured: it stays null). GREEN counts as 128 in this lab (its far side here is 128
+  wide, so that it fits a hinge doorway), so GREEN in the hand is stopped too (narrowGreenStoppedAfter).
+- Every hinge doorway is made 32 deep face to face (the far face moved 16 or 24 into the own room): with id's 16 and
+  8 nobody went through (the eight doors lab's "depth behind the face").
+- The words: "You unhinge the No. 1 door." (take), "You swap the No. 3 door for the No. 1 one.", "The No. 3 door
+  opens where it always opens." (the game's own Hang line), "The No. 2 door is 128 wide, and this frame 64. / It will
+  not hang in it.", AFTER "Ten years on its hinges. / It will not come off." (the old selves of hinge doors; an old
+  RED found door says then.zs's "Rusted to its frame."). Every line that names a span says ten years: the ten-year
+  door's own (ajar.zs), "Ten years on its hinges.", "Ten years on it still hangs there: the door you found.";
+  then.zs's shut old door lines (forty / eighty / ninety years) never arise here (every eve frame has a twin AFTER but
+  103, which has none at all).
+- A hinge door's sealed doorway AFTER wears AJHSEAL, a dark face of boards of Ajar's drawing (a first take; in the
+  views it reads as a dark recess more than as boards: see Views).
+- The house's teleporters (537, 752-755, 827, 932) do nothing on the eve, so that the eve does not send the player
+  into a room whose way out asks for a skull. The keyed doors 64 and 140 are bare arches on the eve as 82 and 18.
+- Music needs no hook of the lab's: then.zs's music by time does it (the eve AJM_EMY3, AFTER the house's D_ROMER2).
+- USE never reaches the special of a portal line, so a hung hinge door is taken by USE at its leaf (UseLeaf), as
+  Ajar's own doors are.
+- The found door's twin on the eve while RED hangs AFTER refuses with the rule as it stands ("A door hangs in this
+  frame at a later time."), for a hinge door and for GREEN.
+- A check dropped: "foundRefusesAfter128" (RED at the 128 frame 122 AFTER) said "Rusted to its frame.", because GREEN's
+  old self hangs in 122 by then: the frame is taken, not a test of the rule. The found door's refusals are checked at
+  121 AFTER and 103 on the eve.
+- The follow trial through the ten-year door (MODE 5) failed while the player was put through by a pose; it passes
+  with the player walking through as the three times lab's follow trials do (beforetest.zs, Follow).
+- classic.py `numbers` takes any map now (around player 1's start when PLACES has none), for question j.
+
+### Views (MODE 9, 19 pictures, looked at)
+
+1 the start, the eve's room of Ajar's: the camera stands too close to GREEN leaning (a green slab fills half the
+picture, the ten-year door out of frame): a poor view; the room itself reads. 2 door 1 hung open in its own doorway
+from the start hall: seen edge on, the leaf hides the doorway (poor framing). 3 door 1's own room (0) from its mouth:
+the brass numeral 1 over the mouth, the leaf (BIGDOOR7 with its numeral) open against the wall, the middle hall
+beyond. 4 door 1 taken: its doorway an empty frame (AJFRAME, two brass plates); the door in the hand at the bottom
+right (BIGDOOR7, its numeral). 5 the same from its own room: shut, AJHB1 (id's BIGDOOR7 by name, Ajar's numeral over
+the top of its skulls). 6 door 1 hung in doorway 3: its leaf at the left, room 0 through the doorway with the numeral
+1 over its mouth; door 3 in the hand. 7 door 3 leaning in the start hall (a test pose). 8 AFTER, doorway 1 left empty
+on the eve: AJHSEAL reads as a dark recess, the boards hardly show (a first take: it wants more contrast). 9 AFTER,
+doorway 3 with door 1's old self, shut in Doom's manner (BIGDOOR7). 10 the same opened by USE: room 0 through it. 11
+AFTER doorway 2: id's door in its own doorway, a test's monster in the opening. 12 the eve at the same spot: door 2
+hung open, the light up. 13 AFTER: RED hanging new and open in its frame in closet 129's west wall, the found room
+through it. 14 the eve: its twin, an empty frame (AJFRAME) in the closet's green wall. 15 door 2 hung in Ajar's 128
+frame 142: room 86 through it. 16 / 17 the middle hall on the eve and AFTER: the camera is against a wall, so the
+eve's light and dressing cannot be judged from them (poor views). 18 the eve, from the corridor 77: Hell's red door
+82 a bare arch, the cellar through it, lamps for the torches either side. 19 AFTER, the same spot: id's red door
+(MARBFACE) shut between its green torches. (18 and 19 were first turned away from the door; turned and shot again on
+the full build's package with that one change of hingetest.zs, commit 5235ec2.) The shots:
+`/tmp/claude-1000/s/449523468398/scratchpad/hinge/views/` (not kept).
+
+### Runs (on the full build)
+
+One full build in the worktree at commit 610b17c (exit 0; ajar-classic.pk3 made from the IWAD in 151.9 s). Every run
+below on that build (build/ajar.pk3, build/ajar-classic.pk3):
+
+- MAP=HINGE MODE=1: `AJARTEST hingeDone=1 checks=30 failed=0`
+- MODE=2: `AJARTEST hingeDone=1 checks=32 failed=0`
+- MODE=3: `AJARTEST hingeDone=1 checks=27 failed=0`
+- MODE=4: `AJARTEST hingeDone=1 checks=19 failed=0`
+- MODE=5: `AJARTEST hingeDone=1 checks=5 failed=0`
+- MODE=6: `AJARTEST hingeDone=1 checks=20 failed=0`
+- MODE=7: `AJARTEST hingeDone=1 checks=0 failed=0` (measurements only: point 8 and the load times)
+- MODE=9: 19 views, no checks.
+
+Regressions, none failed: EIGHT MODE 1 `eightDone=1 checks=34 failed=0`; EIGHT MODE 3 `eightDone=1 checks=17
+failed=0`; CLASSIC MODE 1 `classicDone=1 checks=33 failed=0`; BEFORE MODE 5 `beforeDone=1 checks=32 failed=0`;
+FOUND MODE 3 26 checks passed, none failed (it prints no done line; levelLeft=1, levelExited=1 last); MAP24 MODE 1
+`leftHangingDone=1 checks=66 failed=0`; MAP25 MODE 1 `openDoorDone=1 checks=131 failed=0`; MAP26 MODE 1
+`map26Done=1 checks=84 failed=0`.
+
+**Every other map as before.** The branch's ajar.pk3 against main's build of 2026-12-04 23:28, file by file (CRC):
+every map wad the same; only in the branch AJHN1-4, AJHPA0-D0, AJHSEAL, zscript/hinge.zs and hingetest.zs;
+textures.txt differs by 82 added lines and nothing removed; mapinfo.txt, zscript.zs, then.zs and ajar.zs differ by the
+hooks (ajar.zs and map26.zs, and AJPANE, also by main's own MAP26 merge since the branch began). ajar-classic.pk3:
+maps/HINGE.wad added; MAP26.wad differs, from main's map26-clean-night (ajarmap.py, map_anydoor.py), not from this
+branch, whose Python touches no generator but classic.py's HINGE, numbers and PLACES. The ZScript hooks act only on
+a door with args[1] 13 (made only by map_hinge.py) or in HINGE (AjarHinge, AjarHingePlates and HingeTest are HINGE's
+EventHandlers only; the test dispatcher's return asks `level.mapname ~== "HINGE"`).
+
+**Load** (MODE 7: from the last tic of the map before to the level's WorldLoaded; software GL in the container):
+HINGE from EIGHT 132 and 98 ms; EIGHT4 (2371 lines) from HINGE 97 ms. Every level's first tic then takes 1.5 to 2.2 s
+more (EIGHT 2232 and 1634 ms, HINGE 1673 and 1678 ms): the first frame drawn, not the level's size. The house twice
+with MAP24's ledge cavern twice (about 376 lines and 36 sectors more on 2016 and 404) reckons at about 120 to 160 ms;
+MAP24 whole twice beside it (2218 lines more) at about 200 to 280 ms, EIGHT4's order. Not sewn.
+
+### Not tested / not played by hand
+
+- Nothing was played by hand; no sound was heard (the music is checked by its name only).
+- Doors 11 and 140 as hinge doors (not hinge doors here); the red skull's door moved (82 is a marble door, not a
+  hinge door, by the session's change).
+- A monster bigger than an imp through a hinge doorway (the 32 depth is reckoned for them, not walked); a baron's
+  bones as a step are checked by position, not climbed.
+- Monster Condo's monsters at both times (they are out; the tests bring what they ask for); other skills than the
+  default; savegames.
+- The found room's secret way out is an alcove standing for MAP27's; the gate AFTER is walked through, the way on is
+  not built.
+- The eve's look is judged from two poor views (16, 17); AJHSEAL reads as a dark recess.
+- Point 8's MODE 7 measurements are on the house AFTER only (on the eve the keyed doors are arches and the
+  teleporters off).
