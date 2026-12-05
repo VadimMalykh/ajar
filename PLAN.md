@@ -17050,7 +17050,7 @@ runs one way, then to now, at once.
 | 24 | a third time (Academy), two clocked doors, a chain through three times; the building grows | a wing that is a yard, then a hall, then a ruin |
 | 25 | free: the town then is 22 now. "On loan: what is taken from now is owed to then" (the 22 of the first outline: the archive and the specimen stores, part 1's doors and the frames they were cut from) waits for a level: this one, or as a mechanic of 23 or 24 | open |
 | 26 | the experiment: the machine is run, the door to after hangs | the machine hall, at a quarter to |
-| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve) | open: which maps |
+| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve, the eve in the Institute's look; 28 is the depot THEN, where the time door is left: Vadim, 2026-12-05, "MAP27 comes just before the trip THEN to the depot") | open: which maps for 28 and 29 |
 | 30 | the first frame | open |
 
 The other way to place the classic maps, if Vadim would rather keep the
@@ -38905,3 +38905,27 @@ itself still recognizable (by geometry) but it wears our institute look". The sa
 - **The order.** The level's two stages go on as briefed, the eve in the hinge lab's first take behind the look's
   switch (`AJAR_LOOK27`); the Institute's look is the task after them, in the same worktree if the stages are in
   by then, and the level is not called finished without it.
+
+## MAP27 comes just before the trip THEN to the depot (Vadim's idea, 2026-12-05; nothing designed)
+
+**Vadim**, 2026-12-05, after the idea above (the eve in the Institute's look): "Maybe it can happen just before I
+go to THEN to left time door in bus depot?"
+
+**As Claude reads it** (to be put right by him if it is not what he meant): this is about the order of play. The
+level where a Doom map is walked as a house of the Institute's is the one right before the level in which the
+player goes THEN and leaves the time door in the depot ("The time door in the depot: the player leaves it there
+himself", 2026-11-27, which left "which level" open: 28 or 29). So:
+- **The depot's level is MAP28**, and MAP27 leads into it. MAP29 is then the third of the three ("one for both").
+- **The eve is where the errand can begin.** That section asks that the player "should think it is the right
+  thing": to get the time door out of now, where it does harm, to somewhere it cannot be used. MAP27's eve is
+  the Institute on its last day in this house, emptied because of what came through: the one place in the game
+  where the Institute itself can say so, in what it left behind (a notice of leaving, the removal list, a plate
+  in the library; the game's usual means). What it says, and whether MAP27's way out already shows where the
+  player goes next, is MAP28's outline to settle with him; nothing of it is in MAP27's build, whose puzzle,
+  rules and stages do not change.
+- The forty-year door is still in MAP25's machine THEN ("the version as decided": it is fetched in a later
+  level): that level is MAP28 now, on the way to the depot.
+
+**Open**, for MAP28's outline: what the Institute's leavings say on the eve (words, to be agreed); whether they go
+into MAP27 with the Institute's look (the task after the two stages) or with MAP28; how MAP27's night room meets
+MAP28's start.
