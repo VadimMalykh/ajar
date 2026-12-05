@@ -1,6 +1,9 @@
 """MAP24 "Left Hanging": the door puzzle (PLAN.md, "MAP24 "Left Hanging": the
 first version, as decided", and "MAP24: the way out built: BLUE hung fifty
-years ago"), checked in the build as MAP21's to MAP23's.
+years ago"; since 2026-12-05 "MAP24: found in any pier, the string moved by
+hand, a clean night room": the night room has no grille, a hatch from a
+vestibule behind the brass door keeps BLUE out), checked in the build as
+MAP21's to MAP23's.
 
     python3 tools/puzzle24.py              PUZZLE24: solution, states, stuck, lost
     python3 tools/puzzle24.py all          that, and the design's "To prove" lines, each by a variant
@@ -12,7 +15,7 @@ the ten-year door (THEN and BEFORE; hangs on test in 122 / 142 at the start),
 GREEN (hangs NOW in 101, room A's doorway, at the start: since 2026-12-04 the
 first door is found NOW and left BEFORE, PLAN.md "MAP24: the first door is
 found NOW and left BEFORE"; until then it hung BEFORE in 141 at the start) and
-BLUE (leans in the night room NOW, behind the brass door). A door left hanging is an old door at every
+BLUE (leans NOW in the vestibule behind the brass door). A door left hanging is an old door at every
 later time (`old`). Regions NOW end in N, THEN in T, BEFORE are the yards, the
 cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
 106 (BLUE hung BEFORE in 146, fifty years ago).
@@ -24,15 +27,19 @@ cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
             itself (a broken stair down to its bottom 128 under the hall),
             GREEN's far side NOW in the bottom's wall
   testN     room A NOW (frame 101), open to the lobby at all times (since
-            2026-12-04); the brass door in its north wall to the night room,
+            2026-12-04); the brass door in its north wall to the vestibule,
             there only while a colour door hangs BEFORE in 141 (a cause that
             follows that frame: GREEN or BLUE), and with no lock. Back freely
-  nightW    the night room's west half NOW (ajarmap.way_home with the
-            grille): BLUE's far side, BLUE leaning at the start; an outfall
-            (a grate before the far side). Back to the test room freely
-  nightE    its east half beyond the grille (a squeeze both ways): the brass
-            frame 106, BLUE's alone. With BLUE's old self in it the room
-            opens onto itself and walking into either end is `exit`
+  vestN     the vestibule behind the brass door NOW (2026-12-05): BLUE
+            leaning at the start; in its north side the hatch into the night
+            room (ajarmap.squeeze: empty hands only, both ways). Back to the
+            test room freely
+  nightN    the night room NOW (ajarmap.way_home, one clean room since
+            2026-12-05; until then a grille parted it into nightW and
+            nightE): BLUE's far side in its west end (an outfall: a grate
+            before it), the brass frame 106, BLUE's alone, in its east end.
+            With BLUE's old self in 106 the room opens onto itself and
+            walking into either end is `exit`
   strongN   the strongroom NOW: frame 104 and no other way in; key 1
   galleryN  the gallery NOW, across the hoist's landing (there while the
             hoist was left up BEFORE); down is a drop into the shaft. A secret
@@ -72,8 +79,9 @@ The second version (2026-12-01) adds:
             built, A not)
   fitEastN, fitEastT   its east strip: open while the line is at A (the
             start); the middle of the room is the hall's (hallN, hallT)
-  The yard's string line BEFORE (yardA, its lever on a post) and the goods
-  belt THEN (hallT, its lever in the pump bay) are causes.
+  The yard's string line BEFORE (yardA, moved by hand: USE on the string
+  or its pegs, since 2026-12-05; until then a lever on a post) and the
+  goods belt THEN (hallT, its lever in the pump bay) are causes.
 
 The sump keeps its water when GREEN comes off (water.zs keeps no history) and
 drains only through an old GREEN NOW in an outfall room: the solver asks for
@@ -89,7 +97,7 @@ from ajarthen import THEN_ID, CLOCKED, TENYEAR
 NOW_FRAMES = {101: "testN", 102: "hallN", 103: "cisternN", 104: "strongN", 105: "hallN"}
 THEN_FRAMES = {121: "testT", 122: "hallT", 123: "hallT", 124: "strongT", 125: "hallT"}
 BEFORE_FRAMES = {141: "plotA", 142: "yardA", 143: "yardB", 144: "yardB"}
-HOME_FRAMES = {106: "nightE", 126: "nstoreT", 146: "yardA"}     # the night room's spot: the brass frame, its twins
+HOME_FRAMES = {106: "nightN", 126: "nstoreT", 146: "yardA"}     # the night room's spot: the brass frame, its twins
 HOME, HOME_THEN, HOME_BEFORE = 106, 126, 146
 A_FRAME = 141                                   # the first frame BEFORE: the history follows it (the cause 11)
 A_NOW = 101                                     # where GREEN hangs at the start (room A's doorway NOW)
@@ -115,7 +123,7 @@ PUZZLE24 = dict(
     doors={CLOCKED: dict(clock=True, lean="hallN"),
            TENYEAR: dict(clock=True, span=1, frame=122),
            GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_NOW),
-           BLUE: dict(home="nightW", home_then="nstoreT", home_before="pitB", lean="nightW")},
+           BLUE: dict(home="nightN", home_then="nstoreT", home_before="pitB", lean="vestN")},
     only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE,         # the home spot's frames take BLUE only
           # frame A (2026-12-04): 121 and 141 refuse the ten-year door (hung in 121 it joined room A THEN to the plot
           # BEFORE, past the gate); 101 and 121 take the colour doors and the clocked door, 141 the colour doors
@@ -124,17 +132,17 @@ PUZZLE24 = dict(
             "valve": dict(states=("shut", "open"), start="shut", at=["galleryT"]),
             # the second version: the goods belt THEN (its lever in the pump bay)
             "belt": dict(states=("standing", "running"), start="standing", at=["hallT"]),
-            # ... and the builders' string line BEFORE (its lever on a post in yard A): where the partition was built
+            # ... and the builders' string line BEFORE (moved by hand in yard A, 2026-12-05): where the partition was built
             "line": dict(states=("A", "B"), start="A", at=["yardA"])},
     walk=[
         *ALCOVE_WALK,
         *FITTERS_WALK,
         ("hallN", "testN"), ("testN", "hallN"), ("hallT", "testT"), ("testT", "hallT"),   # room A: always open
-        *[("testN", "nightW", "", None, o) for o in OPENS], ("nightW", "testN"),   # the brass door: there while a
+        *[("testN", "vestN", "", None, o) for o in OPENS], ("vestN", "testN"),     # the brass door: there while a
                                                                                    # colour door hangs in 141; no lock
         ("yardA", "plotA", "12"), ("plotA", "yardA", "12"),                        # the plot's gate: keys 1 and 2
-        ("nightW", "nightE", "", "squeeze"), ("nightE", "nightW", "", "squeeze"),  # the grille's gap
-        ("nightE", "exit", "", None, OUT), ("nightW", "exit", "", None, OUT),      # into either end of the room opened
+        ("vestN", "nightN", "", "squeeze"), ("nightN", "vestN", "", "squeeze"),    # the hatch (2026-12-05)
+        ("nightN", "exit", "", None, OUT),                                         # into either end of the room opened
         ("hallN", "galleryN", "", None, {"hoist": "up"}), ("galleryN", "hallN"),   # across the landing; a drop
         ("hallT", "galleryT", "", None, {"hoist": "up"}), ("galleryT", "hallT"),
         ("hallN", "ledgeN", "", None, SUMP_FULL), ("ledgeN", "hallN"),             # a swim; a drop
@@ -226,7 +234,7 @@ NEVER = {}          # a variant's title: the region it must never reach (it may 
 NEVER["without the belt run THEN: the alcove never reached"] = "alcoveN"
 NEVER["without GREEN at 123 at its time (hung THEN in 123 or BEFORE in 143): the alcove never reached"] = "alcoveN"
 NEVER["without the line at B: the west strip never reached (THEN or NOW)"] = ("fitWestN", "fitWestT")
-NEVER["with no colour door ever in 141: the night room never reached"] = ("nightW", "nightE")
+NEVER["with no colour door ever in 141: the night room never reached"] = ("vestN", "nightN")
 
 VARIANTS = [
     ("without the hoist (it never goes up)", no_hoist),
