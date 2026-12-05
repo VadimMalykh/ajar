@@ -27,7 +27,8 @@ THE BASE (every group not 0):
     and under the open sky the light SKY_LIGHT (roofed places keep today's light unless the look says otherwise);
   * the machine hall's roof gone (its ceiling sectors F_SKY1, the walls to their height; the machine's top and the
     recess of its frame AFTER, 210, kept: the clocked door's other leaf hangs there, a working door, neither aged nor
-    repainted, its trim AJCKTR and its empty face as the machine task left them);
+    repainted, its empty face as the machine task left them; its trim, AJCKTR and AJCKTF, eighty years old since
+    2026-12-05: AJ0CKTR, AJ0CKTF, OLD_CLOCK);
   * the machine dead: its textures AFTER (DEAD: the sides and flats; DEAD_LINES: the faces' lower textures) in
     eighty-year variants (gfx_look25_after draws them from Ajar's own);
   * what survives of the Institute: AFTER at every letter plate (A to H) and direction plate NOW, at every fire
@@ -40,7 +41,10 @@ THE BASE (every group not 0):
     their empty face AJ0FRAME, by a marker: after25look.zs, AjarHandler.Link), the brass frame AFTER 177 (AJ0XA2,
     AJ0XF2, its face AJ0FRAME), the fire doors' third leaves AFTER (AJ0BOLT, their jambs AJ0TRIM, AJ0TRIF), and BLUE
     (a marker: AjarDoor.Show wears after25look.zs DoorSprite's table for it wherever it is, gfx_olddoor's eighty-year
-    leaf AJE2; by rule an ordinary colour door). THE DOORS' AGES AFTER, one rule: the frame is the base's (its recess,
+    leaf AJE2; by rule an ordinary colour door); since 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the
+    cloakroom's backpack, AFTER one storey and its frames old") also the far sides' shut faces AFTER (261, 262, 263:
+    the colour door's AJDRn, shown while its door hangs nowhere, is AJDEn, gfx_olddoor's eighty-year leaf, by the
+    frames' marker, after25look.zs Blank; FAR_IDS_AFTER). THE DOORS' AGES AFTER, one rule: the frame is the base's (its recess,
     trim and empty face eighty years old); what hangs in it is the engine's. An old self AFTER (then.zs OldHangAfter: a
     colour door left hanging NOW or THEN, forty or eighty years, shut) is drawn on the frame's line as its own face,
     AJDQn or AJDEn, and the empty-face marker changes only AJFRAME, so the old self shows in the aged frame as the
@@ -94,6 +98,11 @@ OLD_TRIM = {"AJTRIM": "AJ0TRIM", "AJTRIMF": "AJ0TRIF"}
 OLD_FAR = {**{f"AJTR{c}": f"AJ0TR{c}" for c in range(1, 7)}, **{f"AJTF{c}": f"AJ0TF{c}" for c in range(1, 7)}}
 OLD_BRASS = {"AJXA2": "AJ0XA2", "AJXF2": "AJ0XF2"}
 OLD_LEAF = {"AJBOLT": "AJ0BOLT", **OLD_TRIM}
+OLD_CLOCK = {"AJCKTR": "AJ0CKTR", "AJCKTF": "AJ0CKTF"}     # the machine's frame AFTER (210): its trim (2026-12-05)
+# a far side's shut face AFTER: the colour door's own (AJDRn) -> its eighty years (gfx_olddoor's AJDEn)
+OLD_FACE = {f"AJDR{c}": f"AJDE{c}" for c in range(1, 7)}
+FAR_IDS_AFTER = (261, 262, 263)             # the far sides AFTER (RED's in H, BLUE's in the night room, GREEN's in the
+                                            # hall): their shut face aged by the frames' marker (FACE)
 PIC_SPRITES = ("AJ0P", "AJ0Q", "AJ0R", "AJ0S")  # the pictures' sprites, 26 frames each (after25look.zs SPRS)
 BLUE = 2
 NOTES = []
@@ -560,8 +569,8 @@ def base(A):
             new = DEAD.get(v)
             if A.is_leaf(i):
                 new = OLD_LEAF.get(v, new)
-            elif v in OLD_FAR or v in OLD_BRASS:
-                new = OLD_FAR.get(v) or OLD_BRASS.get(v)
+            elif v in OLD_FAR or v in OLD_BRASS or v in OLD_CLOCK:
+                new = OLD_FAR.get(v) or OLD_BRASS.get(v) or OLD_CLOCK.get(v)
             elif v in OLD_TRIM and any(inside(A.centre[i], grown(f, 1)) for f in frames):
                 new = OLD_TRIM[v]
             if new:
@@ -569,6 +578,8 @@ def base(A):
                 aged += k == "wall"
     A.counts["aged"] = aged
     A.line_rename.update(DEAD_LINES)
+    A.line_rename.update(OLD_FACE)              # (the far sides' faces as the map has them; the engine's: the marker)
+    A.line_rename.update(OLD_CLOCK)
     A.leaf_rename = dict(OLD_TRIM)              # a leaf's jambs (lines with AJTRIM given)
     # the markers: BLUE's eighty years, the frames' empty faces
     if A.groups["hall"] != 0:                   # (where it stands makes no difference: by BLUE AFTER)
@@ -579,6 +590,13 @@ def base(A):
             pt = frame_spot(A, fid)
             if pt:
                 A.things.append((pt[0], pt[1], DECOR_T, 0, (fid, FACE), None))
+    for fid in FAR_IDS_AFTER:
+        pt = frame_spot(A, fid)
+        assert pt, f"MAP25: no far side {fid} AFTER"
+        near = [A.sector_at(pt[0] + dx, pt[1] + dy) for dx, dy in ((4, 0), (-4, 0), (0, 4), (0, -4))]
+        g = next(A.group[i] for i in near if i is not None)
+        if A.groups[g] != 0:
+            A.things.append((pt[0], pt[1], DECOR_T, 0, (fid, FACE), None))
     pictures(A)
 
 
@@ -899,7 +917,7 @@ def on(u, v, w):
 def spec(A):
     """lv.AFTERSPEC, what gfx_look25_after draws: the sky, the machine's and the doors' eighty-year names, the
     pictures, the looks' art modules."""
-    return dict(sky=A.sky, dead={**DEAD, **DEAD_LINES}, doors={**OLD_FAR, **OLD_TRIM, **OLD_BRASS, **OLD_LEAF},
+    return dict(sky=A.sky, dead={**DEAD, **DEAD_LINES}, doors={**OLD_FAR, **OLD_TRIM, **OLD_BRASS, **OLD_LEAF, **OLD_CLOCK},
                 pictures=list(A.pictures.specs), looks=sorted(A.looks), doom=sorted(A.doom), A=A)
 
 

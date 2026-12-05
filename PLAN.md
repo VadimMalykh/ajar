@@ -155,6 +155,11 @@ own; no board was promised.
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
   the way AFTER, in one step", at the end of this file).
+- Not played by hand: the version of 2026-12-05 from Vadim's play notes (the yellow door seen and used NOW again
+  through the neck, open for good; the cloakroom's backpack THEN; AFTER the court, the wells and the yards one
+  storey; the far sides' shut faces and the machine's frame AFTER eighty years old: "MAP25: the yellow door NOW, the
+  cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)", at the end of this file). Its views
+  were looked at in shots, not in play.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
@@ -34808,6 +34813,13 @@ modes), `thenmap.zs` (MODE=40 with AFTER), `leak.zs` (a leaf AFTER's sounds coun
   AJARCHF, AJBOLT, AJIB43, AJIDS3, AJIDT3, AJIMC3, AJLITE, AJTF1..3, AJTR1..3, AJTRIM, AJTRIMF, AJUDU3, AJXA2,
   AJXF2). Doom's decor of a region taken NOW stands AFTER too, always (51; 11 left out where a thing of the fight
   stands). No new art: nothing drawn.
+  (2026-12-05: two things here are no longer so. The court, the light wells and the yards AFTER are no longer as
+  tall as NOW's: their sky is at the spine's height (192, not 512), so the walls round them stand one storey, and
+  the gallery's windows onto the court are not built AFTER. The frames' and far sides' names are no longer left
+  as NOW's: since 2026-12-04 the look's base ages the frames' recesses, the far sides' surrounds and the brass frame
+  ("Look: MAP25's AFTER, the board"), and since 2026-12-05 also the far sides' shut faces (AJDEn) and the machine's
+  frame (AJ0CKTR, AJ0CKTF). "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames
+  old (built 2026-12-05)", at the end of this file.)
 - *The sky* over C to F: 44 sectors `F_SKY1` (MAPINFO's SKY1), the walls to their height, D4, D5, D6 keep their
   lintels.
 - *The rubble* (floor raised, `ROCK3` faces, `FLAT5_7` top): W3's stair's foot (W3_FOOT, 64 deep, the door's width)
@@ -35715,6 +35727,11 @@ AFTER loaded; the automap by time). The old doors' rule holds there too: MODE=1'
 - NOW: the machine hall, its corridor, the passage, the post and the night room sealed, never reached: the neck NOW
   shut for good (no more opening while the machine runs), no frame in the machine (150 gone, its recess a pillar), the
   brass frame NOW no frame (`no_brass_now`: its line a shut wall, its mouth no USE, no frame thing; frame 117 gone).
+  (2026-12-05: no longer so. The neck NOW is open for good again, so Entryway runs on into the stub of the passage
+  with Doom's yellow door at its end, used NOW with the yellow card as in Doom; the passage beyond it and the night
+  room NOW are reached that way, a dead end; only the machine hall, its corridor and the post stay sealed NOW, their
+  doorway in the passage the passage's wall NOW. "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one
+  storey and its frames old (built 2026-12-05)", at the end of this file.)
 - **Gone**: the machine's second mouth and housing, the red skull's Doom door there, the standing doorway 153/253,
   frame 150 and the NOW pocket's lines, the last fight in the machine hall NOW (cause 68: 20 ambushers at skill 3), the
   megasphere and the post's supplies NOW, the brass frame NOW 117 as a way out, the neck's opening (`NeckTick` and
@@ -38096,6 +38113,146 @@ smoke tests in the tools image):
   sector count); `leafcheck` of MAP26 the same as main's package (frames 109 and 190 clear as posed).
 
 **Not played by hand.**
+
+## MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)
+
+Vadim's play notes on MAP25 (2026-12-04/05, with screenshots):
+
+- At Entryway's room, looking north at a plain wall: "Map25 - maybe we could show here yellow door as before (in Doom
+  NOW)? Exit anyway in AFTER now? This way it looks completely unnecessary, as someone just wanted to put Doom part
+  anywhere without to reason. With yellow door it looks like some special place, used by doom monsters and made this
+  way."
+- In the theatre's cloakroom: "Map25 - theatre could you put backpack here, as it's always here on other maps?"
+- From a roofless stretch of the spine AFTER, through a court window, and from the spine itself: "Map25 - from this
+  side throught the window I see that the second floor still exits, but from the other side - it's missing"
+- At RED's far side AFTER (a new red door's face in an aged surround): "Map25 - AFTER - frame itself is very new"
+
+**The design** (decided by Claude on Fable, 2026-12-05):
+
+1. The yellow door is seen and used NOW again. The neck NOW is open for good, as THEN's is. Entryway leads into the
+   stub of the passage with Doom's yellow door at its end, in full view. The door works as it always did. The
+   machine hall's doorway in the stub's east wall is shut for good NOW. The night room NOW is reached through the
+   yellow door with the yellow card, and it is a dead end. THEN and AFTER are as they were.
+2. A backpack lies in the theatre's cloakroom THEN, where MAP03 has one.
+3. AFTER, the floor above is gone wherever it can be seen. The walls of the court and of the wells stand one storey
+   high, as high as the roofless spine's, with the sky above them. There are no gallery or upper-floor windows. The
+   yards are treated the same way. NOW and THEN are untouched.
+4. AFTER, the frames and the far sides are eighty years old: their trim, the far sides' surrounds and shut faces, the
+   brass frame, and the machine's frame where it is not already dead. Their colours can still be told apart. Hung
+   leaves and the old selves' faces (AJDE*, AJDQ*) stay as they are. NOW and THEN do not change.
+
+**As built** (worker on Opus, branch map25-play-notes):
+
+- *The neck NOW* (NECK (320,1664)-(384,1728)): the spine's room, floor 56 and ceiling 184 (LEDGE + 128), the same
+  as THEN's. It keeps NECK_TAG 2504 so the tests can find it; nothing moves it. Its leaf, shut from 12-03 to 12-05,
+  is gone. Line 302 is still sewn to it (`classic.py` SEAM25), so in the classic package Entryway's green corridor
+  runs straight on into the stub. In ajar.pk3 the stand-in room does the same.
+- *The stub* (x 288..416, y 1728..1856, Entryway's place, the source's) ends at the yellow door (y 1856..1872,
+  DOORYEL, lock 131, Door_LockedRaise; from behind Door_Raise without a key), unchanged.
+- *The machine hall's doorway in the stub* (x 416..432, y 1760..1824): NOW a shut cell (floor = ceiling 56), its
+  faces STARTAN3 by name (Doom's, the passage's own wall), lower-unpegged from the top. It has no USE and no door.
+  The choice: the passage NOW is Doom's, the source's, and there is no shut door face of the hall's own kind NOW (the
+  hall's gate face AJMHDR2 and MAP21's AJMHF0/1 are the Institute's, THEN), so it is the passage's wall
+  (`map_opendoor_machine`).
+- *Doom's decor* (look25.region_spots) stands nowhere in the neck. This keeps the TLP2 lamp at its old spot,
+  (376,1732), and stops it moving into the 64-wide neck.
+- *The night room NOW*: the brass frame NOW is still no frame (`no_brass_now`). While the room is taken (DN open
+  THEN) the 64 before it is Doom's stone. With DN shut THEN the room NOW shows its own look: the empty brass frame,
+  a shut wall that does nothing. This is seen in MODE=14's last NOW view.
+- *The backpack* (type 8) THEN at MAP03's (-840, 1320) moved by the excerpt: (9400, 1320)
+  (`map_opendoor_theatre.BACKPACK_AT`).
+- *One storey AFTER* (`map_opendoor_after.one_storey`, called from build): the sky of every sector AFTER in the
+  court, the wells and the yards (each box: COURT, WELLS, YARDS) is lowered from COURT_CEIL 512 to CEIL 192, the
+  spine's height. That is 33 sectors, and the top is clean. The gallery's windows (U1..U4's, on the floor above)
+  are built NOW and THEN only (`Level.court`, under `no_after`): 14 sectors fewer AFTER. The yards' boundary walls
+  (LOW_WALL 160) are as they were.
+- *The frames AFTER*: the look's base (12-04) already ages the frames' recesses (AJ0TRIM, AJ0TRIF), the far sides'
+  surrounds (AJ0TR<c>, AJ0TF<c>), the brass frame (AJ0XA2, AJ0XF2) and the empty faces (AJ0FRAME). New:
+  - the far sides' shut faces AFTER (261 RED's in H, 262 BLUE's in the night room, 263 GREEN's in the hall). These
+    show the colour door's AJDR<c> while the door hangs nowhere. They now carry the frames' marker
+    (AjarDecorAfter25 args (id, 2)), and `after25look.zs Blank` turns AJDR<c> into AJDE<c>, gfx_olddoor's
+    eighty-year leaf, the same picture as an old self. The map's own texture is renamed too
+    (`look25_after.OLD_FACE`).
+  - the machine's frame AFTER (210): its trim AJCKTR and AJCKTF become AJ0CKTR and AJ0CKTF
+    (`gfx_look25_after`: rusted, from Ajar's own; `look25_after.OLD_CLOCK`). Its leaf and its empty face are as the
+    machine task left them.
+
+**Building**: MAP25 2987 sectors (3001 before; -14 the gallery's windows AFTER), 1414 things (1410 before: +1 the
+backpack, +3 the far sides' markers AFTER). AFTER 736 sectors (750 before). Budget and monster lines unchanged: by
+region skill 1 x2.83, 2 x2.27, 3 x2.06, 4 x2.06; NOW and THEN 136, 204, 265, 265; AFTER 109, 166, 220, 220 (by chamber
+x3.16, x2.21, x2.01, x2.01). New art: textures/AJ0CKTR.png, flats/AJ0CKTF.png.
+
+**The model** (`tools/puzzle25.py`). NOW the stub is Entryway's place (SRC). The passage beyond the yellow door is
+SRC_P2 and the night room is NIGHT (NORTH_NOW). The yellow door joins SRC to SRC_P2 with the yellow card, and the way
+back needs no key. The pocket is the hall alone (MH, MH_CL); its "P" state in the pocket's game is gone. Restated:
+
+    nothing can be lost: 8200 states (the settings of FW3, DU1, DN x RED x GREEN), every place THEN reached in each, every place NOW but the pocket and those a door alone leads to, every door fetched but BLUE (AFTER, in the hall: not before the experiment), AFTER not reached
+    the machine hall NOW, sealed (since 2026-12-03; since 2026-12-05 the pocket is the hall alone): the machine hall, its corridor and MAP21's post (ruined), its doorway in the passage the passage's wall NOW; in 4596 configurations (the clocked door and BLUE in every place they can be, AFTER too, every key, every key but the red skull and every key but the yellow card, the leak at its least and its most) no link leads into it or out of it, on foot or through any hung door; no frame of the leak is in it
+    the yellow door NOW (since 2026-12-05): the neck to Entryway open for good, the stub of the passage is Entryway's (the source's place); in the same configurations the only links from it or anywhere else NOW into the passage beyond the yellow door and the night room NOW are the yellow door from the stub, with the yellow card (3064 of them), and BLUE's far side in the night room NOW (3876 of them: BLUE hung NOW, or THEN with its old self NOW); out of them the yellow door from behind (no key) and BLUE's far side; DN between them, as its cause has it; nothing hangs NOW north of the neck (no frame of the leak in Entryway's place, beyond the yellow door or in the machine hall; the brass frame NOW is none)
+    AFTER is reached only through the clocked door in the machine: in the same configurations the only links between AFTER and anywhere else (240 of them, every one with the clocked door hung in the machine) are its two leaves' (THEN's machine hall to the machine hall AFTER, both ways); AFTER beyond the machine hall, its post and its passage only with the red skull (the Doom door at the neck, from the passage; from Entryway's side no key)
+    the way out through the machine (21 states of the game of AFTER and the rest, every move looked at): AFTER never with the clocked door out of the machine or in hand; the pocket NOW never; the level ends (BLUE in the brass frame AFTER, the player AFTER) only with the clocked door in the machine; from every state it is still finished, none stuck
+    BLUE's far side NOW is harmless: hung NOW or THEN, BLUE (or its old self NOW) opens onto the night room NOW, the room the yellow door leads to on foot, a dead end with no frame and nothing in it; it joins its frame's place to it as RED's far side does to H; from each of the 4 states of the game with BLUE hung so the level is still finished
+    the yellow card is still needed: with BLUE in hand and DN shut THEN, from the machine hall THEN, the hall NOW and THEN, H, Entryway's place NOW (the stub of the passage), AFTER from the machine hall, the hall and H, and the clocked door in every frame (152 states), neither the passage beyond the yellow door nor the night room is reached without it, NOW or AFTER; with it, NOW both are reached and the machine hall NOW is not
+
+**Checks** (one full build of the committed tree, 8df6012):
+
+- The full build (`tools/build.py`, then `tools/classic.py`; into the scratchpad, AJAR_OUT and AJAR_CLASSIC_OUT):
+  `built`, the model's lines above; no error or warning. Against main's build of 1782d13 (2026-12-04 23:28): all 59
+  other maps the same byte for byte in ajar.pk3, the 6 others in ajar-classic.pk3. New in ajar.pk3:
+  textures/AJ0CKTR.png and flats/AJ0CKTF.png. Changed: maps/MAP25.wad and five zscript files (after25look,
+  half25, ledger25, map25, theatre25); mapinfo is the same. MAP25 NOW and THEN, compared by place and not by index
+  (lines with their sides and sectors, and things): the only changes are the neck's leaf (9 lines: its ceiling 56
+  to 184, the dontpegtop over the stub side dropped), the hall's doorway in the stub (4 lines: its ceiling 184 to
+  56, faces STARTAN3 lower-unpegged from the top), and THEN the backpack (+1 thing). This holds in both packages.
+- mapcheck, thingcheck, itemcheck of map_opendoor: 0 problems each (mapcheck: 2987 sectors, 1414 things, 407
+  monsters, 2 secret sectors).
+- MAP25 MODE=1: 131 checks, 0 failed, levelExited=1, both with the classic package and with CLASSIC=build/none.pk3.
+  New: sENeckOpenNow (was sENeckShutNow).
+- MAP25 MODE=2: 23/0; MODE=3: 20/0; MODE=8: 28/0; MODE=15: 45/0; MODE=16: 12/0; MODE=17: 4/0; MODE=18: 19/0;
+  MODE=20: 41/0; MODE=40: 16/0.
+- MAP25 MODE=4: 16/0. seamEntrywayWallAtThePassage became seamThroughTheNeckIntoThePassage (from Entryway's
+  corridor north through the neck into the stub, Ajar's piece).
+- MAP25 MODE=9: 91/0. NotScenery leaves out the cloakroom's backpack. New: thCloakroomBackpack (the one backpack
+  lies at MAP03's spot) and thCloakroomBackpackTaken (walked to and picked up).
+- MAP25 MODE=10: 88/0, levelExited=1. lgPassageSealedNow, lgNeckShutFromThePassage, lgNeckShutWhileRunning and
+  lgNeckShutStopped became:
+  - lgNeckOpenNow (a walk from Entryway's corridor ends in the stub);
+  - lgYellowDoorRefusesNow (USE without the yellow card: the leaf stays at 56);
+  - lgYellowDoorOpensNow (with the card: 180);
+  - lgPastTheYellowDoorNow;
+  - lgNightRoomNow;
+  - lgNightRoomDeadEndNow (USE at the brass frame's place does nothing and says nothing; no frame 117, nothing
+    lying, no door);
+  - lgYellowDoorShutsAgainNow;
+  - lgYellowDoorBackNoKeyNow (from behind, the card taken away);
+  - lgHallDoorShutNow (the hall's doorway in the stub shut, USE says nothing);
+  - lgHallNotEnteredNow (a run at it from the stub's west wall stops at x 416);
+  - lgNeckOpenWhileRunning and lgNeckOpenStopped.
+- MAP25 MODE=14: 4/0 (nvNeckOpen, nvNeckOpenWhileRunning, the neck's Doom door AFTER shut and open). Ten views
+  (smoke_MAP25_14.cfg: 66 shots): NOW from Entryway's room north, the yellow door at the end of the neck, as before;
+  nearer; in the neck north-east (the stub's east wall plain, the doorway not to be told from it); from the stub
+  south into Entryway; the yellow door open (DN and the night room beyond); the night room NOW with DN open THEN
+  (Doom's stone before the brass frame) and with DN shut THEN (its own look, the empty brass frame); the neck's door
+  AFTER, three views as before.
+- MAP25 MODE=19: 13/0, 49 views (smoke_MAP25_19.cfg: 104 shots). After the 23 AVIEWS (the tour's AFTER views,
+  unchanged):
+  - 9 through a ground-floor window AFTER: D, E, F and G onto the court; A and B onto the wells; A and B west and C
+    north onto the yards;
+  - 4 from the spine under the sky at the same walls: E, F, D, C;
+  - 13 of the frames: each far side AFTER shut (fvFarShutAged261..263: AJDE1..3) and open; 161, 162 and 164 empty
+    (fvFrameEmptyAged: AJ0FRAME) and with RED, BLUE and GREEN hung (fvHungOpen); the brass frame AFTER clear.
+  Everywhere AFTER, the court's, wells' and yards' walls stand one storey with the sky over them, from inside and
+  from the spine alike.
+- The tour, MODE=5 (EXTRA=-nomonsters, TIMEOUT=800): "tour over: 275 views", no error.
+- MAP=AFTER MODE=1: 20/0; MODE=2: 29/0; MODE=12: 38/0. MAP=LEAK MODE=1: 25/0. MAP21 MODE=1: 92/0.
+- No script error or warning in any log. The smokes ran with TIMEOUT 400 (MODE=1 without the classic package:
+  1200): with four at once and other sessions building, MODE=1's 13400 tics do not fit in smoke.sh's default 170 s.
+
+**Not done / not played by hand**: nothing of this has been played by hand. The views were looked at in shots
+(MODE=14, MODE=19), not in play. Left for the session to decide, not changed: the night room NOW can be reached on
+foot now. With DN shut THEN (which the way out AFTER needs) the room is not taken, so NOW it shows Ajar's room with an
+empty brass frame inlaid blue that takes nothing (a shut wall, no USE, no words). Until 12-05 nobody could stand
+there NOW. Doom's stone over it only while the room is taken (DN open THEN) is as built on 12-03.
 
 ## MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)
 

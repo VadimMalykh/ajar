@@ -26,7 +26,9 @@ map_opendoor alone).
   NOW   the heart of the leak, always Doom's (region SRC, Doom's textures by name, never Ajar's), sealed and never
         reached since 2026-12-03 (PLAN.md, "MAP25: the machine is the way AFTER, in one step"): the machine dead and
         whole (no frame: the clocked door hung in the machine opens AFTER), the desk and the dais, the ruined post
-        behind the open doorway in the east wall, no monster, nothing to take. Its rooms are kept for AFTER's dressing
+        behind the open doorway in the east wall, no monster, nothing to take. Its doorway in the passage is the
+        passage's wall NOW (since 2026-12-05, when the neck NOW opened for good: the stub of the passage is
+        Entryway's, the hall is not). Its rooms are kept for AFTER's dressing
         (map_opendoor_after.dress takes AFTER's look from the NOW twin) and for MAP21's pieces (tools/post21.py).
   AFTER the same hall forty years on: frame 170's far end in the machine's south face (FRAME + 3 x THEN_ID, the
         clocked door's other leaf while it hangs THEN in 170: then.zs MachineFrame), a pocket of three lines in front
@@ -227,13 +229,20 @@ def build(lv):
     # the doorway: the hall's wall goes on over it
     t.line(L((0, DOOR[0])), L((0, DOOR[1])), now=dict(upper=DOOM_HALL["wall"]), after=dict(upper=DOOM_HALL["wall"]),
            then=dict(upper=EX), dontpegtop=True)
-    # the corridor, from the doors' leaves to the hall; NOW from the passage itself (no door there NOW)
+    # the corridor, from the doors' leaves to the hall; AFTER from the passage itself (no door there AFTER). NOW the
+    # doorway in the passage is the passage's wall (since 2026-12-05: the neck NOW is open and the stub of the passage
+    # is walked into from Entryway; the hall NOW stays sealed, never reached, PLAN.md "MAP25: the yellow door NOW, the
+    # cloakroom's backpack, AFTER one storey and its frames old"): the leaves' 16 a sector shut (its ceiling on its
+    # floor), Doom's wall by name (the passage's NOW: DOOMLOOK[SRC]) run on over it from both sides, no USE. (There is
+    # no shut door face of the hall's own NOW: GATE_FACE and MAP21's shut doors are the Institute's, THEN.)
     y0, y1 = O[1] + DOOR[0], O[1] + DOOR[1]
     x0 = PASSAGE_X + LEAF
     t.room((x0, y0, O[0], y1), floor=FLOOR, ceil=FLOOR + 128,
            now=dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC)), after=dict(DOOM_HALL, light=AFTER_LIGHT),
            then=dict(wall=Part("CO"), ftex=Part("FC"), ctex=Part("KC"), light=216))
-    t.now.room((PASSAGE_X, y0, x0, y1), floor=FLOOR, ceil=FLOOR + 128, **DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
+    t.now.room((PASSAGE_X, y0, x0, y1), floor=FLOOR, ceil=FLOOR, **DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
+    for x in (PASSAGE_X, x0):
+        t.now.line((x, y0), (x, y1), dontpegtop=True)
     t.after.room((PASSAGE_X, y0, x0, y1), floor=FLOOR, ceil=FLOOR + 128, **DOOM_HALL, light=AFTER_LIGHT)
     # THEN: the institute's doors (the MACHINE HALL face), standing open (THEN is at peace)
     gate = then.sector([(PASSAGE_X, y0), (x0, y0), (x0, y1), (PASSAGE_X, y1)], floor=FLOOR, ceil=FLOOR + 124,

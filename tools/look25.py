@@ -725,6 +725,8 @@ def region_spots(lv, info, sector_at, openings, before):
         s = secs[i]
         if s["ceil"] - s["floor"] < 96 or (s.get("raw") or {}).get("user_doom"):
             return False
+        if M.NECK[0] <= x <= M.NECK[2] and M.NECK[1] <= y <= M.NECK[3]:
+            return False            # (the neck to Entryway, open NOW since 2026-12-05: a walk 64 wide, nothing in it)
         return all(abs(x - a) > 40 or abs(y - b) > 40 for a, b in before)
     out = {}
     for region, bxs in boxes.items():

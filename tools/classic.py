@@ -1020,12 +1020,11 @@ def entryway_room(wadf, xl, n=1):
 # MAP25 "Open Door Policy" (tools/map_opendoor.py): the same piece of Entryway, the source of the leak, at the north
 # end of the institute's corridor: the corridor's throat comes in through line 1 behind the start, as in PIECE. No
 # frame in it; Doom's own start is left out (the level starts in the institute's hall). Entryway's green corridor (52)
-# ends in its north wall, line 302 (x 320..384, TEKGREN2), sewn to the neck of map_opendoor's passage: NOW a leaf, its
-# ceiling on its floor, so that line 302 shows its wall (TEKGREN2 above the opening) and the passage beyond is a pocket
-# of its own with the machine hall and the night room (PLAN.md, "MAP25: BLUE and the way out behind the machine"),
-# raised while the machine runs (ledger25.zs; PLAN.md, "MAP25: the neck to Entryway is open while the machine runs
-# (2026-12-02)"). From 2026-11-30 to 2026-12-02 line 302 was not sewn (Entryway's own wall); before, sewn to the open
-# passage.
+# ends in its north wall, line 302 (x 320..384, TEKGREN2), sewn to the neck of map_opendoor's passage, open NOW for
+# good since 2026-12-05: the corridor runs on into the stub of the passage, Doom's yellow door at its end in full view
+# (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old"). Before: until
+# 2026-11-30 sewn to the open passage; 11-30 to 12-02 not sewn (Entryway's own wall); 12-02 to 12-03 sewn to a leaf
+# raised while the machine ran; 12-03 to 12-05 sewn to a leaf shut for good (line 302 showed its wall).
 SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs; map_opendoor.NECK begins there
 # The ledge behind the start (sector 7, floor 56) is a lift in MAP25 (2026-11-29): its face, line 8, 256 long, is 48
 # over the hall (sector 0, floor 8), and the ways up to it are trimmed off, so a player who dropped into the hall
