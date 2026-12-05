@@ -267,10 +267,11 @@ def own_map():
     return m
 
 
-def found_room(m, t):
+def found_room(m, t, secret=None):
     """The found door's room, west of closet 129 (MAP27's numbers; t.then and t.before place them): its far side in the
     south wall at both times; on the eve the cause's lever in the north wall; AFTER the gate in the north wall (shut
-    until the cause is 1) and an alcove behind it, the secret way out."""
+    until the cause is 1) and an alcove behind it, standing for the secret way out. `secret` (MAP27, tools/map_vacant.py):
+    instead of the alcove, secret(m, t, (x1, y, x2)): the way out behind the gate, from y between x1 and x2 northward."""
     both = (THEN, BEFORE)
     x0, y0, x1, y1 = FOUND_ROOM
     z = FOUND_FLOOR
@@ -291,7 +292,10 @@ def found_room(m, t):
     g = (x1 - 96, y1, x1 - 32, y1 + 16)
     t.then.room(g, floor=z, ceil=z, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=GATE_TAG,
                 raw={"user_ceils": 1, "user_c0": z, "user_c1": z + 96, "user_hold": 1})
-    t.then.room((x1 - 128, y1 + 16, x1, y1 + 144), floor=z, ceil=z + 128, light=255)
+    if secret:
+        secret(m, t, (x1 - 96, y1 + 16, x1 - 32))
+    else:
+        t.then.room((x1 - 128, y1 + 16, x1, y1 + 144), floor=z, ceil=z + 128, light=255)
 
 
 def level(wadf, xl):

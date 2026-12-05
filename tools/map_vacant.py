@@ -68,11 +68,10 @@ DOORS = {1: dict(sector=114, frame=82, far=83, tex="BIGDOOR7"),
          3: dict(sector=27, frame=626, far=751, tex="BIGDOOR7")}
 NIGHT_DOOR = 4                   # the night room's door: hinge door 4 (no doorway of its own)
 NIGHT_FAR = FAR0 + NIGHT_DOOR    # 304: its far side, 324 AFTER, 344 on the eve
-# Where doors 1 to 3 lean on the eve as the level begins (MAP27's own coordinates, facing):
+# Where the doors lean on the eve as the level begins (MAP27's own coordinates, facing); door 3 in The Chasm (CHASM_LEAN)
 LEAN = {1: (256, 1408, 180),     # the north cellar (71), facing west: seen from the red door's arch (x -136)
         2: (-576, -160, 270),    # the central hall (0), facing south: seen from doorway 1's mouth (door 114's north side)
-        3: (-1016, 480, 180)}     # STAGE 1 ONLY (stage 2 moves this line: door 3 leans on The Chasm's far platform): the
-                                 # closet under the octagon (30), facing west, toward arch 24
+        5: (-1016, 480, 180)}    # The Chasm's door: the closet under the octagon (30), facing west, toward arch 24
 ARCHES = (24, 18, 82, 140, 142, 64, 155)     # the eve: every other door id's player opens by hand, an open arch
 TELEPORTS = H.TELEPORTS          # (537, 752-755, 827, 932): nothing on the eve
 STAIRS = {20: -120, 21: -112, 22: -104, 23: -96, 15: -64, 16: -56, 17: -48}     # room 8's stairs, built (the lab's numbers)
@@ -82,6 +81,7 @@ CLOSET13, CLOSET13_LINE = 13, 663
 TWIN_CLOSETS, TWIN_SWITCHES = (46, 130), (941, 944)
 OCTAGON_SWITCH = 596
 RED_SWITCH = 727
+INSIDE_SWITCH = 804
 LIFT70 = (7, 476, 20)            # the eve's lift: line 7 (its switch, in 70), line 476 (walked over, the cellar's side), tag 20
 EXIT_SECTOR = 79                 # id's exit, cut away at both times
 CORRIDOR_SEAM = (812, (-256, 1472), (-136, 1472))      # the corridor 77's north wall (its first vertex, its second)
@@ -102,6 +102,35 @@ HOME_MOUTH = ajarmap.HOME_MOUTH
 EVE_ROOM = dict(wall="WOOD8", ftex="FLOOR5_4", ctex="FLAT5_2")
 EVE_TRIM = ("WOOD8", "FLOOR5_4")
 BRASS_TRIM = ("AJXA", "AJXAF")
+FOUND_FRAME, FOUND_CUT, FOUND_COLOUR = H.FOUND_FRAME, H.FOUND_CUT, H.FOUND_COLOUR    # the found door (the hinge lab's)
+SECRET_LONG = 192                # the secret way out behind the gate: a passage this long, its last 32 past the exit line
+
+# --- The Chasm (Doom II's MAP24, its ledge cavern) behind its door: a piece of its own at each time ------------------
+CHASM = "MAP24"                  # its checksum in classic.CHECKSUMS
+AFTER_C, EVE_C = 3, 4            # the pieces' numbers: AFTER's tags 30000 +, the eve's 40000 +
+CHASM_D = (2048, 4992)           # MAP24 + (SHIFT + 2048, 4992) AFTER, + (2 SHIFT + 2048, 4992) on the eve: north of the
+                                 # house (MAP27 ends at y 1984; the cavern begins at 2600), inside each time's x band
+# the lab's 18 sectors but the door 179 (its place is the far side's recess), the block 51 in corridor 50, and what lies
+# wholly inside the cavern: the nukage's north end 2 with its pad 3 and the pier 5 there, the island 64
+CHASM_KEEP = (0, 24, 25, 26, 31, 50, 54, 62, 63, 178, 60, 61, 52, 53, 30, 1, 27, 51, 2, 3, 5, 64)
+CHASM_DOOR = 5                   # hinge door 5: id's BIGDOOR3 by name, no numeral (hinge.zs Look 6)
+CHASM_FAR = (146, 0)             # its far side: line 146 (id's blue door 179's face toward 178), 128 wide, from its start
+CHASM_FAR_TRIM = ("METAL7", "FLOOR7_1")
+DK = 105                         # the far doorway (the model's DK): 125 AFTER, 145 on the eve (hinge.zs DK_A, DK_E)
+DK_CUT = (267, 0)                # line 267 (platform 31 to sector 6, cut away), 128 wide
+DK_TRIM = ("METAL5", "FLOOR7_1")
+NO_TENYEAR = 9                   # a frame's args[4]: no ten-year door (then.zs)
+CHASM_LEAN = {3: (-2944, 448, 180)}     # door 3 on the eve on platform 31, facing the ledges (MAP24's own coordinates)
+DEST = (-1136, -1100, 90)        # the pads' destination in corridor 50 (where the ledges begin), facing north
+DEST_TID = 500                   # its thing id: the piece's tag base + this
+# a pad of id's kind in each lava pit (the session, 2026-12-05: a fall costs the walk and no more, at both times):
+# 63 in its south-east corner, 25 in the east arm of its ring, 54 east of its column (MAP24's own coordinates)
+PIT_PADS = {63: (-2664, -476, -2600, -412), 25: (-1956, 128, -1892, 192), 54: (-1640, -1024, -1576, -960)}
+PAD_LIKE, PAD_LINE = 60, 474     # id's pad 60 in the nukage and one of its edges: the model of a pad
+PAD_RING, PAD_SEC = 600, 610     # + k (PIT_PADS' order: 63, 25, 54): the pads' rings and pads (the piece's tags): AFTER
+                                 # a pit raised by id's lines takes its ring and pad with it (map27.zs)
+PIT_RAISERS = (320, 321, 322, 323, 597, 1093, 1098, 1099, 1100, 1101, 1102)    # id's lines that raise the pits and 62
+DAMAGE = (4, 5, 7, 11, 16)       # Doom's sector types that hurt
 
 # --- the eve's rules: what is not there ten years before -------------------------------------------------------------
 def eve_rules(p):
@@ -129,6 +158,7 @@ def eve_house(p):
         p.set_line(i, None)
     p.set_line(OCTAGON_SWITCH, None)       # the octagon up, and it stays up
     p.set_line(RED_SWITCH, None)           # the red skull's block stays where it is
+    p.set_line(INSIDE_SWITCH, None)        # id's switch 804 (door 27 from inside 47): inert, as the eve's other switches
     # sector 70 a lift: down from its switch above (line 7), called from the cellar by walking over line 476 (either
     # way), up again after Doom's wait
     sw, below, tag = LIFT70
@@ -173,9 +203,77 @@ def house(wadf, xl, eve):
         p.breach(line, at, other, 128, **BREACH_LOOK)
     fid = TEN + THEN_ID * (BEFORE if eve else THEN)
     p.cut(*TEN_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
+    # the found door's frame in the west wall of id's secret closet 129, at both times (the hinge lab's)
+    fid = FOUND_FRAME + THEN_ID * (BEFORE if eve else THEN)
+    p.cut(*FOUND_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
     line, a, b = CORRIDOR_SEAM
     p.seam(line, (a[0] + dx, a[1]), (b[0] + dx, b[1]))
     return p
+
+
+def chasm(wadf, xl, eve):
+    """The Chasm's ledge cavern (MAP24's), at one time: cut to CHASM_KEEP, every opening to what goes sealed (Piece.trim)
+    but two: The Chasm's door's far side where id's blue door stood, and the far doorway on platform 31. Every pad in the
+    nukage, and one of the same kind in each lava pit, brings the player to corridor 50. AFTER id's monsters and items,
+    the nukage and lava as id made them, id's lines that raise the pits; on the eve nobody, nothing to take, nothing
+    that hurts, those lines inert; id's look at both times."""
+    k = EVE_C if eve else AFTER_C
+    dx = SHIFT * (2 if eve else 1) + CHASM_D[0]
+    p = C.Piece(wadf, xl, CHASM, k, dx, CHASM_D[1])
+    p.trim(sectors=CHASM_KEEP)
+    if eve:
+        eve_rules(p)
+        for i in PIT_RAISERS:
+            p.set_line(i, None)
+    # the pads: one of id's kind in each lava pit, then every teleporter of the piece to corridor 50
+    for k, (pit, box) in enumerate(PIT_PADS.items()):
+        p.pad(pit, box, PAD_LIKE, PAD_LINE, ids=(p.tag(PAD_RING + k), p.tag(PAD_SEC + k)))
+    tid = p.tag(DEST_TID)
+    x, y, angle = DEST
+    p.add_thing(14, x, y, angle, id=tid)
+    pads = []
+    for i, l in enumerate(p.lines):
+        if l is not None and l.get("special") == C.SPECIALS["Teleport"]:
+            l.pop("arg1", None)
+            l["arg0"] = tid
+            pads.append(i)
+    p.notes.append(f"teleporters to corridor 50 (thing {tid}): lines {pads}")
+    # on the eve nothing hurts: id's damaging sectors (and the pads' rings, made like them) lose their special
+    if eve:
+        hurt = {p.sectors[i]["special"] for i, s in enumerate(p.doom["sectors"]) if s["special"] in DAMAGE
+                and p.sectors[i] is not None and p.sectors[i].get("special")}
+        for s in p.sectors:
+            if s is not None and s.get("special") in hurt:
+                del s["special"]
+        p.notes.append(f"the eve: no damage (specials {sorted(hurt)} off)")
+    # The Chasm's door's far side, where id's blue door 179 stood (its face, line 146, now a wall of 178): the door
+    # seen shut (AJHB6) until it hangs somewhere at this time
+    far = FAR0 + CHASM_DOOR + THEN_ID * (BEFORE if eve else THEN)
+    line, at = CHASM_FAR
+    p.cut(line, at, far, far - THEN_ID if eve else far + THEN_ID, far_colour=1, width=128, height=128, stub=STUB_W,
+          trim=CHASM_FAR_TRIM)
+    fl = next(l for l in p.lines if l is not None and l.get("id") == far)
+    p.sides[fl["sidefront"]]["texturemiddle"] = "AJHB6"
+    # the far doorway: a frame 128 wide in platform 31's east wall (line 267; sector 6 cut away), no ten-year door
+    fid = DK + THEN_ID * (BEFORE if eve else THEN)
+    line, at = DK_CUT
+    p.cut(line, at, fid, fid - THEN_ID if eve else fid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
+          trim=DK_TRIM, only=NO_TENYEAR)
+    return p
+
+
+def secret_way(m, t, at):
+    """The secret way out behind the found room's gate, AFTER (map_hinge.found_room): a short passage in the look of
+    the secret ways out (MAP15's rose, ajarmap.way_home(rose=True)); crossing its line SECRET_LONG - 32 along ends the
+    level by Exit_Secret (MAPINFO's secretnext: MAP34)."""
+    xa, y, xb = at
+    z = H.FOUND_FLOOR
+    c = t.then
+    look = dict(floor=z, ceil=z + 112, light=160, wall="AJXW2", ftex="AJXG2", ctex="AJXC2", color=ajarmap.ROSE)
+    end = y + SECRET_LONG - 32
+    c.room((xa, y, xb, end), **look)
+    c.room((xa, end, xb, y + SECRET_LONG), **dict(look, ftex="AJXR2"))
+    c.line((xa, end), (xb, end), special=C.SPECIALS["Exit_Secret"], playercross=True)
 
 
 def night_room(m, t):
@@ -224,13 +322,17 @@ def own_map():
                 t.used(FAR0 + n + THEN_ID * when, f"hinge door {n}'s far side")
     for when in (THEN, BEFORE):
         t.used(TEN + THEN_ID * when, "the ten-year frame")
+        t.used(FOUND_FRAME + THEN_ID * when, "the found door's frame")
+        t.used(DK + THEN_ID * when, "The Chasm's far doorway")
+        t.used(FAR0 + CHASM_DOOR + THEN_ID * when, "The Chasm's door's far side")
     night_room(m, t)
+    H.found_room(m, t, secret=secret_way)
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
 
 
 def level(wadf, xl):
-    pieces = [house(wadf, xl, False), house(wadf, xl, True)]
+    pieces = [house(wadf, xl, False), house(wadf, xl, True), chasm(wadf, xl, False), chasm(wadf, xl, True)]
     eve = pieces[1]
     every = dict(skill1=True, skill2=True, skill3=True, skill4=True, skill5=True, single=True, coop=True, dm=True)
     # the night room's door hung in doorway 1 on the eve from the first tic (24 in front of its frame face)
@@ -239,11 +341,18 @@ def level(wadf, xl):
     nx, ny = H.right(a, b)
     eve.things.append(dict(x=float((a[0] + b[0]) / 2 + nx * 24), y=float((a[1] + b[1]) / 2 + ny * 24), type=ajarmap.DOOR_T,
                            arg0=NIGHT_FAR, arg1=HINGE, arg2=FRAME0 + 1 + THEN_ID * BEFORE, **every))
-    # doors 1 to 3 leaning on the eve
-    for n, (x, y, angle) in LEAN.items():
-        assert eve.sector_at((x + 2 * SHIFT, y)) is not None, f"door {n} leans in the void"
-        eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
-                               arg1=HINGE, **every))
+    # doors 1, 2 and The Chasm's leaning in the house on the eve, door 3 in The Chasm
+    for p, lean, (ox, oy) in ((eve, LEAN, (2 * SHIFT, 0)), (pieces[3], CHASM_LEAN, (2 * SHIFT + CHASM_D[0], CHASM_D[1]))):
+        for n, (x, y, angle) in lean.items():
+            assert p.sector_at((x + ox, y + oy)) is not None, f"door {n} leans in the void"
+            p.things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
+                                 arg1=HINGE, **every))
+    # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (closet 129, 24 into the closet)
+    after = pieces[0]
+    l = after.lines[FOUND_CUT[0]]
+    a = after.verts[l["v1"]]
+    after.things.append(dict(x=float(a[0] + 24), y=float(a[1] + FOUND_CUT[1] + 32), type=ajarmap.DOOR_T,
+                             arg0=ajarmap.far_id(FOUND_COLOUR), arg1=FOUND_COLOUR, arg2=FOUND_FRAME + THEN_ID * THEN, **every))
     own = own_map()
     C.music_by_place(pieces, own)
     check_void(pieces, own)
@@ -268,23 +377,25 @@ def check_void(pieces, m):
 
 
 def counts(pieces, own):
-    """What the build prints: monsters AFTER by skill and class, and what the eve holds."""
+    """What the build prints: monsters AFTER by skill and class (the house, The Chasm), and what the eve holds."""
     out = []
-    after, eve = pieces
-    for band, sk in (("1-2", "skill1"), ("3", "skill3"), ("4-5", "skill4")):
-        got = {}
-        for t in after.things:
-            if t is not None and t["type"] in C.NAMES and t.get(sk) and t.get("single"):
-                got[C.NAMES[t["type"]]] = got.get(C.NAMES[t["type"]], 0) + 1
-        out.append(f"    MAP27 AFTER skill {band}: {sum(got.values())} monsters: "
-                   + ", ".join(f"{k} {v}" for k, v in sorted(got.items(), key=lambda kv: -kv[1])))
-        items = sum(1 for t in after.things if t is not None and (t["type"] in H.PICKUPS or t["type"] in H.KEYS)
-                    and t.get(sk) and t.get("single"))
-        out[-1] += f"; {items} items and keys"
-    keys = [C.KEYS[t["type"]] for t in after.things if t is not None and t["type"] in C.KEYS]
+    after, eve, cafter, ceve = pieces
+    for name, p in (("MAP27 AFTER", after), ("MAP27 The Chasm AFTER", cafter)):
+        for band, sk in (("1-2", "skill1"), ("3", "skill3"), ("4-5", "skill4")):
+            got = {}
+            for t in p.things:
+                if t is not None and t["type"] in C.NAMES and t.get(sk) and t.get("single"):
+                    got[C.NAMES[t["type"]]] = got.get(C.NAMES[t["type"]], 0) + 1
+            out.append(f"    {name} skill {band}: {sum(got.values())} monsters: "
+                       + ", ".join(f"{k} {v}" for k, v in sorted(got.items(), key=lambda kv: -kv[1])))
+            items = sum(1 for t in p.things if t is not None and (t["type"] in H.PICKUPS or t["type"] in H.KEYS)
+                        and t.get(sk) and t.get("single"))
+            out[-1] += f"; {items} items and keys"
+    keys = [C.KEYS[t["type"]] for t in after.things + cafter.things if t is not None and t["type"] in C.KEYS]
     out.append(f"    MAP27 AFTER keys: {', '.join(keys)}")
-    left = [t["type"] for t in eve.things if t is not None and (t["type"] in C.MONSTER_TYPES or t["type"] in H.PICKUPS
-                                                               or t["type"] in H.KEYS)]
-    out.append(f"    MAP27 the eve: {len(left)} monsters, items and keys; "
-               f"{sum(1 for t in eve.things if t is not None and t['type'] == ajarmap.DOOR_T)} hinge doors")
+    for name, p in (("MAP27 the eve", eve), ("MAP27 The Chasm on the eve", ceve)):
+        left = [t["type"] for t in p.things if t is not None and (t["type"] in C.MONSTER_TYPES or t["type"] in H.PICKUPS
+                                                                 or t["type"] in H.KEYS)]
+        out.append(f"    {name}: {len(left)} monsters, items and keys; "
+                   f"{sum(1 for t in p.things if t is not None and t['type'] == ajarmap.DOOR_T)} hinge doors")
     return out

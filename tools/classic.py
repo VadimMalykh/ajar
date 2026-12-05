@@ -70,7 +70,7 @@ CHECKSUMS = {"MAP01": "3C9902E376CCA1E9C3BE8763BDC21DF5", "MAP07": "291F24417FB3
              "MAP02": "AB24AE6E2CB13CBDD04600A4D37F9189", "MAP06": "17F425C45746A3550673439A199851CE",
              "MAP08": "66C46385EB1A23D60839D1532522076B", "MAP11": "73D9E03CEE7BF1A97EFD2EAD86688EF8",
              "MAP19": "B5506B1E8F2FC272AD0C77B9E0DF5491",
-             "MAP27": "110F84DE041052B59307FAF0293E6BC0"}
+             "MAP27": "110F84DE041052B59307FAF0293E6BC0", "MAP24": "3EFF15C64A03B36E8E47926C6DF9EF70"}
 
 # ZDoom's line specials by name, the ones GZDoom's Doom table names (its numbers are
 # compiled into the engine, not in gzdoom.pk3). `check` compares the result with
@@ -850,6 +850,46 @@ class Piece:
             walls.append(i)
         self.notes.append(f"line {line} a lift's face ({face}): sector {hi} (tag {self.tag(tag)}) down to {low} by USE, "
                           f"Plat_DownWaitUpStayLip {speed} {delay} 0; lower walls on lines {walls}")
+
+    def pad(self, sec, box, like, line, ring=4, ids=(None, None)):
+        """A teleporter's pad of id's kind in the middle of sector `sec` (MAP27's lava pits in The Chasm: a fall there
+        costs the walk and no more): the square `box` (x1, y1, x2, y2, the map's own coordinates) a sector like id's
+        pad `like` (its floor, flats, light), its four edges line `line`'s special and activation (a teleport: the
+        caller sets its arguments), their fronts outward; round it a ring `ring` wide, a sector like `sec` (its floor,
+        flat, special) with no tag, so that a special that raises `sec` to its next higher floor finds what id's map
+        had (the pad is no neighbour of `sec`). `ids`: the ring's and the pad's sector ids (the map's script finds them
+        by these). Refuses a box that is not wholly in `sec` with no line in or about it. Returns the four edge lines'
+        indices."""
+        x1, y1, x2, y2 = box[0] + self.dx, box[1] + self.dy, box[2] + self.dx, box[3] + self.dy
+        outer = (x1 - ring, y1 - ring, x2 + ring, y2 + ring)
+        for i, o in enumerate(self.lines):
+            if o is not None and _clip(self.verts[o["v1"]], self.verts[o["v2"]], (outer[0] - 1, outer[1] - 1, outer[2] + 1, outer[3] + 1)):
+                raise ValueError(f"{self.name}: a pad at {box} meets line {i}")
+        if self.sector_at(((x1 + x2) / 2, (y1 + y2) / 2)) != sec:
+            raise ValueError(f"{self.name}: a pad at {box} is not in sector {sec}")
+        rs = len(self.sectors)
+        self.sectors.append({k: v for k, v in self.sectors[sec].items() if k not in ("id", "moreids")})
+        ps = len(self.sectors)
+        self.sectors.append({k: v for k, v in self.sectors[like].items() if k not in ("id", "moreids")})
+        for k, i in zip((rs, ps), ids):
+            if i:
+                self.sectors[k]["id"] = i
+        model = self.lines[line]
+        fs, bs = self.sides[model["sidefront"]], self.sides[model["sideback"]]
+        out = []
+        for (a1, b1, a2, b2), front, back, inner in ((outer, sec, rs, False), ((x1, y1, x2, y2), rs, ps, True)):
+            corners = [(a1, b1), (a2, b1), (a2, b2), (a1, b2)]       # anticlockwise: the right of each edge is outward
+            for k in range(4):
+                self.sides.append(dict(fs, sector=front) if inner else dict(sector=front))
+                self.sides.append(dict(bs, sector=back) if inner else dict(sector=back))
+                d = dict(v1=self.vertex(corners[k]), v2=self.vertex(corners[(k + 1) % 4]), sidefront=len(self.sides) - 2,
+                         sideback=len(self.sides) - 1, twosided=True)
+                if inner:
+                    d.update({k2: v for k2, v in model.items() if k2 == "special" or k2.startswith("arg") or k2 in self.ACTIVATION})
+                    out.append(len(self.lines))
+                self.lines.append(d)
+        self.notes.append(f"a pad in sector {sec} at {box} (sectors {rs}, {ps}; lines {out})")
+        return out
 
     def vertex(self, v):
         for i, w in enumerate(self.verts):

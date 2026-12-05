@@ -22,7 +22,7 @@ class HingeTest : EventHandler
 	AjarThenHandler th;
 	AjarClassic c;
 	AjarThen when;
-	AjarDoor door[5];
+	AjarDoor door[6];                        // (1 to 4 the lab's; 5 MAP27's The Chasm's door)
 	AjarDoor ten, green, found;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "HINGE"; }

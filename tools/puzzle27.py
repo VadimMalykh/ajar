@@ -1,15 +1,15 @@
 """MAP27 "Vacant Possession": the level as a model (PLAN.md, "MAP27 "Vacant Possession": the version as decided",
 "The model").
 
-    python3 tools/puzzle27.py            the check, its lines (stage 1: the level as built so far)
+    python3 tools/puzzle27.py            the check, its lines: the whole level as built (The Chasm: its door C, its
+                                         far doorway DK, K1, K2, door 3 leaning on its far platform; the found door,
+                                         its room and the secret way out); tools/build.py runs this one
     python3 tools/puzzle27.py way        ... and one shortest way through, step by step
     python3 tools/puzzle27.py nobreach   the same check with no breach AFTER (it must fail: the breach is what
                                          keeps the central hall from being a trap)
-    python3 tools/puzzle27.py chasm      the whole level as decided: The Chasm (its door C, its far doorway DK, K1,
-                                         K2, door 3 leaning on its far platform), the found door, its room and the
-                                         secret way out (stage 2's); without it, stage 1's model: four wide doors
-                                         (1, 2, 3, H) and four doorways (D1, D2, D3, BF), door 3 leaning in U, no
-                                         found door and no secret way out (tools/build.py runs this one)
+    python3 tools/puzzle27.py stage1     stage 1's part alone (the house): four wide doors (1, 2, 3, H) and four
+                                         doorways (D1, D2, D3, BF), door 3 leaning in U, no found door and no secret
+                                         way out
 
 Two times: the EVE (0) and AFTER (1). Places (the same names at both times; K1, K2 and SR are stage 2's):
   SH  the south hall (id's start, the yellow skull's vault)      SW  the way round the south-west (96, 98, 141, 139)
@@ -247,24 +247,28 @@ def check(verbose=False):
     return lines, (par, best, bsec, lost1, lost2, layouts)
 
 
+WANT = ("puzzle27: wayOut=yes moves=12", "puzzle27: secretWayOut=yes moves=10", "puzzle27: lostFromTheWayOut=0",
+        "puzzle27: lostFromTheSecret=0", "puzzle27: layoutsAtTheEnd=6", "puzzle27: ok=1")
+
+
 def build_lines():
-    """tools/build.py: stage 1's model (what is built), and the same with no breach, which must fail; SystemExit when a
-    line does not hold."""
+    """tools/build.py: the whole level's model (what is built), and the same with no breach, which must fail;
+    SystemExit when a line does not hold (each of WANT, the session's numbers, 2026-12-05)."""
     global BREACH
-    stage(False)
+    stage(True)
     lines, _ = check()
     BREACH = False
     nob, _ = check()
     BREACH = True
     lines.append("puzzle27: noBreachFails=" + ("1" if nob[-1].endswith("ok=0") else "0"))
-    if not lines[-2].endswith("ok=1") or not lines[-1].endswith("=1"):
+    if any(w not in lines for w in WANT) or not lines[-1].endswith("=1"):
         print("\n".join(lines))
         raise SystemExit("MAP27's model: a line does not hold")
     return lines
 
 
 if __name__ == "__main__":
-    stage("chasm" in sys.argv)
+    stage("stage1" not in sys.argv)
     if "nobreach" in sys.argv:
         BREACH = False
     lines, (par, best, bsec, lost1, lost2, layouts) = check()

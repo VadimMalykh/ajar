@@ -46,11 +46,14 @@
 // doors 1 to 3 are id's 114, 87 and 27 (doorways 131-133 AFTER, 151-153 on the eve) and door 4 is the night room's
 // door: id's BIGDOOR6 by name with no numeral (Look 5: AJH5, AJHH5, AJHB5, tools/gfx_hinge.py), its far side the night
 // room's west end (324 AFTER, 344 on the eve), with no doorway of its own (FrameId(4, t) is no line: every doorway
-// step below passes it by). The plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates).
+// step below passes it by). Door 5 is The Chasm's door: id's BIGDOOR3 by name with no numeral (Look 6: AJH6, AJHH6,
+// AJHB6), its far side where id's blue door 179 of MAP24 stood (325 AFTER, 345 on the eve), no doorway of its own either.
+// The Chasm's far doorway (DK_A, DK_E) is a frame of Ajar's, 128 wide, boarded up AFTER while empty (FarDoorway). The
+// plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates).
 
 class AjarHinge : EventHandler
 {
-	const DOORS = 4;
+	const DOORS = 5;               // (5: MAP27's The Chasm's door, no doorway of its own; HINGE has 1 to 4)
 	const HINGE = 13;              // AjarDoor.HINGE
 	const FRAME0 = 110;            // door n's doorway: frame 110 + n (+ 20 AFTER, + 40 the eve)
 	const FAR0 = 300;              // door n's far side: 300 + n (+ 20 AFTER, + 40 the eve)
@@ -105,9 +108,12 @@ class AjarHinge : EventHandler
 	// there for a monster AFTER (its THEN), which would stand in the void (MAP27's id's monsters, 2026-12-05)
 	clearscope static bool NoNow() { return Vacant() || level.mapname ~== "HINGE"; }
 	const NIGHT_DOOR = 4;          // MAP27: the night room's door
-	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5)
-	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : n; }
-	clearscope static string Name(AjarDoor d) { return Look(Num(d)) == 5 ? "night room's" : String.Format("No. %d", Num(d)); }
+	const CHASM_DOOR = 5;          // MAP27: The Chasm's door (its far side where id's blue door 179 of MAP24 stood)
+	const DK_A = 125;              // MAP27: The Chasm's far doorway (an empty frame AFTER is boarded up: Sync), AFTER
+	const DK_E = 145;              // ... and on the eve
+	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5; door 5, The Chasm's: 6)
+	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : Vacant() && n == CHASM_DOOR ? 6 : n; }
+	clearscope static string Name(AjarDoor d) { return Look(Num(d)) == 5 ? "night room's" : Look(Num(d)) == 6 ? "Chasm's" : String.Format("No. %d", Num(d)); }
 	clearscope static string Back(AjarDoor d) { return String.Format("AJHB%d", Look(Num(d))); }
 	clearscope static string Hand(AjarDoor d) { return String.Format("AJHH%d", Look(Num(d))); }
 	// the door's face where it is seen shut on a line (an upper of a Doom door, a far face): id's texture; the night
@@ -115,7 +121,8 @@ class AjarHinge : EventHandler
 	clearscope static string Face(int n)
 	{
 		if (Look(n) == 5) return "AJHB5";
-		static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7" };
+		if (Look(n) == 6) return "AJHB6";
+		static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7", "BIGDOOR7" };
 		return tex[clamp(n, 0, DOORS)];
 	}
 	clearscope static double Wide(int n) { return 128; }
@@ -125,7 +132,7 @@ class AjarHinge : EventHandler
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
-		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5' };
+		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6' };
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
 		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
@@ -329,6 +336,17 @@ class AjarHinge : EventHandler
 		for (int n = 1; n <= DOORS; n++) AfterFrameFace(n);
 		for (int m = 1; m <= DOORS; m++) AfterFarFace(m);
 		for (int n = 1; n <= DOORS; n++) AfterSector(n);
+		if (Vacant()) FarDoorway();
+	}
+
+	// MAP27: The Chasm's far doorway AFTER (a frame of Ajar's cut into id's wall, line 267 of MAP24) boarded up while
+	// nothing hangs in it, as the house's doorways the eve left empty (Link draws the empty frame first: this follows)
+	void FarDoorway()
+	{
+		Line l = L(DK_A);
+		let f = h.FindFrame(DK_A);
+		if (!l || !f || f.door || l.getPortalDestination()) return;
+		if (!(TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== SEAL)) { l.sidedef[0].SetTexture(Side.mid, TexMan.CheckForTexture(SEAL, TexMan.Type_Any)); syncs++; }
 	}
 
 	// door n's doorway AFTER: its frame face
@@ -532,6 +550,7 @@ class AjarHingePlate : Actor
 		AJH3 A -1;
 		AJH4 A -1;
 		AJH5 A -1;
+		AJH6 A -1;
 		AJHP ABCD -1;
 		Stop;
 	}
@@ -548,7 +567,7 @@ class AjarHingePlates : EventHandler
 		for (int k = 0; k < (both ? 2 : 1) * AjarHinge.DOORS; k++)
 		{
 			int n = k % AjarHinge.DOORS + 1;
-			if (both && n == AjarHinge.NIGHT_DOOR) continue;
+			if (both && n >= AjarHinge.NIGHT_DOOR) continue;     // (doors 4 and 5 have no doorway of their own)
 			let it = level.CreateLineIdIterator(k < AjarHinge.DOORS ? AjarHinge.FarId(n, AjarHinge.EVE) : AjarHinge.FrameId(n, AjarHinge.EVE));
 			int i = it.Next();
 			if (i < 0) continue;
