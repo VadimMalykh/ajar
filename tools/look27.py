@@ -10,8 +10,9 @@ lines' specials, the puzzle's things, the doors, the frames and the plates do no
 
 AJAR_LOOK27 (the build's switch):
   unset, 1   the Institute's look, and on the eve the Institute's own doors: doors 1, 2, 3 and the night room's are the
-             game's ordinary colour doors (BLUE, GREEN, YELLOW, VIOLET; tools/gfx_hinge.py's AJV<n>, AJHIH<n>,
-             AJHIB<n>; src/zscript/hinge.zs reads the eve's sector LOOK_SECTOR's user_look27); AFTER id's leaves with
+             game's ordinary colour doors (BLUE, GREEN, YELLOW, VIOLET), drawn as MAP26's wide doors, one ordinary
+             leaf (src/zscript/hinge.zs reads the eve's sector LOOK_SECTOR's user_look27; tools/gfx_hinge.py's
+             AJHIB<n> the face seen shut); AFTER id's leaves with
              their brass numerals, as ever (PLAN.md, "MAP27: the eve's doors are the Institute's ordinary doors")
   0          the hinge lab's first take (id's textures, the light up, lamps for candles, id's leaves at both times): as
              before this look

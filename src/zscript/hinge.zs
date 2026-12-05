@@ -10,11 +10,12 @@
 // a colour door to then.zs (AjarHandler.Placed): it opens onto its far side at the time of the frame it hangs in, and
 // hung on the eve it leaves an old self AFTER in the same frame (OldHang, OldUnhang, OldRefuses as they are). What is
 // its own here (hooks in ajar.zs, each asking AjarHinge.Is, which is false for every other door):
-//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py; MAP27 on the
-//     eve, unless built with AJAR_LOOK27=0, the Institute's ordinary colour door, two leaves side by side: Institute()),
-//     leaning at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn);
-//     in the hand AJHHn. Its old self AFTER in a hinge doorway is not drawn (the Doom door is) and is out of the
-//     blockmap (no USE meets it); in a frame of Ajar's it is drawn.
+//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py), leaning
+//     at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn); in the
+//     hand AJHHn. MAP27 on the eve, unless built with AJAR_LOOK27=0 (Institute()): the Institute's ordinary colour
+//     door, drawn as MAP26's wide doors, one ordinary leaf (leaning AJD<colour> at its own size, in the hand
+//     AJDR<colour>, hung scaled to the opening, the far face AJHIBn). Its old self AFTER in a hinge doorway is not
+//     drawn (the Doom door is) and is out of the blockmap (no USE meets it); in a frame of Ajar's it is drawn.
 //   * its name ("No. n"; MAP27's colour doors by their colour: Name) and a doorway of another width (Refuses: "The No. 1
 //     door is 128 wide, and this frame 64."; MAP27: "The BLUE door is 128 wide, and this frame 64.").
 // The doorways (Sync, each tic):
@@ -132,9 +133,11 @@ class AjarHinge : EventHandler
 	}
 	// MAP27 (PLAN.md, "MAP27: the eve's doors are the Institute's ordinary doors"), unless built with AJAR_LOOK27=0
 	// (tools/look27.py: the eve's sector 95's user_look27 is 1): on the eve doors 1, 2, 3 and the night room's are the
-	// Institute's ordinary colour doors, BLUE, GREEN, YELLOW, VIOLET (Colour; RED is the level's found door), each a
-	// double door of two of the game's leaves (tools/gfx_hinge.py: AJV<look> leaning and hung, AJHIH in the hand, AJHIB
-	// seen shut), with no numeral; AFTER, and The Chasm's door at both times, id's as ever. The far face's picture
+	// Institute's ordinary colour doors, BLUE, GREEN, YELLOW, VIOLET (Colour; RED is the level's found door), drawn as
+	// MAP26 draws its wide doors: the one ordinary leaf, leaning at its own size (AJD<colour>, scale 1, 64 by 96), the
+	// ordinary picture in the hand (AJDR<colour>), hung as wide and as high as the opening (leaf.zs), seen shut the leaf
+	// scaled to the face (tools/gfx_hinge.py: AJHIB<look>); no numeral. To the rules they are still 128 wide (Wide,
+	// DoorWide). AFTER, and The Chasm's door at both times, id's as ever. The far face's picture
 	// (Back) is seen on the eve only: AFTER every far face is drawn each tic by AfterFarFace (Face, id's). The HINGE lab
 	// and a MAP27 built with AJAR_LOOK27=0: id's at both times.
 	clearscope static bool Institute(int n)
@@ -158,7 +161,7 @@ class AjarHinge : EventHandler
 	{
 		int n = Num(d);
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
-		return Institute(n) && me && me.handEve ? String.Format("AJHIH%d", Look(n)) : String.Format("AJHH%d", Look(n));
+		return Institute(n) && me && me.handEve ? String.Format("AJDR%d", Colour(n)) : String.Format("AJHH%d", Look(n));
 	}
 	// the door's face where it is seen shut on a line (an upper of a Doom door, a far face): id's texture; the night
 	// room's door AJHB5 (BIGDOOR6, 112 high, drawn 128 high: gfx_hinge.py)
@@ -177,7 +180,7 @@ class AjarHinge : EventHandler
 	{
 		int n = Num(d);
 		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6' };
-		static const name inst[] = { 'AJV1', 'AJV1', 'AJV2', 'AJV3', 'AJV1', 'AJV5', 'AJH6' };     // (Institute: 1, 2, 3, 5)
+		static const name inst[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6' };     // the ordinary leaf (Colour)
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
 		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
@@ -190,14 +193,18 @@ class AjarHinge : EventHandler
 		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
 		let th = AjarThen.Find();
 		bool eve = th && th.TimeOf(d.pos.xy) == EVE;
-		d.sprite = Actor.GetSpriteIndex(Institute(n) && eve ? inst[Look(n)] : spr[Look(n)]);
-		if (Institute(n) && eve)
+		bool own = Institute(n) && eve;            // MAP27's eve: the ordinary colour door, as MAP26's wide doors
+		d.sprite = Actor.GetSpriteIndex(own ? inst[Colour(n)] : spr[Look(n)]);
+		if (own)
 		{
 			// a colour door glows in its colour, as in every level (AjarDoor.Show: a new door's glow)
 			d.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[Colour(n)], 80, 80, 0, (0, 0, 56));
 			d.glowR = 80;
 		}
-		if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);       // leaning: as big as it is
+		// leaning: id's door as big as it is; an ordinary leaf at its own size, as every door (hung: leaf.zs scales either
+		// to the opening)
+		if (!d.frame && own) d.Scale = (1, 1);
+		else if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);
 		d.bInvisible = false;
 	}
 
@@ -607,10 +614,6 @@ class AjarHingePlate : Actor
 		AJH4 A -1;
 		AJH5 A -1;
 		AJH6 A -1;
-		AJV1 A -1;
-		AJV2 A -1;
-		AJV3 A -1;
-		AJV5 A -1;
 		AJHP ABCD -1;
 		Stop;
 	}
