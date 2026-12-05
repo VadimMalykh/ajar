@@ -1390,6 +1390,9 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
             if name == "MAP27":
                 import map_vacant
                 print("\n".join(map_vacant.counts(pieces, own)))
+                import look27                    # MAP27's eve in the Institute's look (AJAR_LOOK27): what was done
+                if look27.NOTES:
+                    print("\n".join("    " + n for n in look27.NOTES))
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 

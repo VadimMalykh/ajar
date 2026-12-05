@@ -17,8 +17,9 @@ Monster Condo twice, at two times of then.zs (ajarthen.Times(before=True, old=Tr
     items, no skulls, no locks. Doorways 1, 2, 3 are hinge doorways; every other door id's player opens by hand (ARCHES)
     an open arch; block 97 down, the closet 13 open, room 8's stairs built, sector 70 a lift worked from both ends (its
     switch above, line 7; a walk-over line below, 476 in the cellar), the twin closets 130 and 46 open, the house's
-    teleporters, the octagon's switch, switch 727 and the red skull's block inert. Its look (eve_look, AJAR_LOOK27):
-    unset, the hinge lab's first take.
+    teleporters, the octagon's switch, switch 727 and the red skull's block inert. Its look (eve_look, AJAR_LOOK27,
+    tools/look27.py): unset or 1, the Institute's (MAP11's Post Box) room kind by room kind, id's leaves on the doors;
+    2, the same with the Institute's panelled doors on the eve (hinge.zs); 0, the hinge lab's first take.
   NOW (the AjarThen thing's own time, at x 0) has nothing.
 
 The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs):
@@ -55,6 +56,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import ajarmap
 import classic as C
+import look27
 import map_hinge as H
 from ajarthen import Times, THEN, BEFORE
 
@@ -171,10 +173,10 @@ def eve_house(p):
 
 
 def eve_look(p):
-    """The eve's look (AJAR_LOOK27; unset: the hinge lab's first take, kept as it is until the look board): the light
-    up, Hell's dressing and the corpses out, lamps for candles."""
-    look = (os.environ.get("AJAR_LOOK27") or "").strip()
-    assert look in ("", "0"), f"AJAR_LOOK27={look}: no look but the lab's take yet (unset)"
+    """The eve's look (AJAR_LOOK27, tools/look27.py): the light up (id's + H.EVE_LIGHT, at most 240), Hell's dressing and
+    the corpses out, lamps for candles (0: the hinge lab's first take, as it is); unset, 1 or 2: on that the Institute's
+    look (look27.apply: walls, floors, ceilings by place, the candles' lamps out, no room under MAP11's darkest)."""
+    look = look27.setting()
     for i, t in enumerate(p.things):
         if t is None:
             continue
@@ -185,6 +187,8 @@ def eve_look(p):
     for s in p.sectors:
         if s is not None:
             s["lightlevel"] = min(240, s["lightlevel"] + H.EVE_LIGHT)
+    if look:
+        look27.apply(p, DOORS, look)
 
 
 def house(wadf, xl, eve):
@@ -283,14 +287,20 @@ def secret_way(m, t, at):
     c.line((xa, end), (xb, end), special=C.SPECIALS["Exit_Secret"], playercross=True)
 
 
-def night_room(m, t):
-    """The night room at both times, and the passage to it from the corridor's north wall."""
+def night_room(m, t, look=None):
+    """The night room at both times, and the passage to it from the corridor's north wall. `look`: the eve's in the
+    Institute's look (look27.own_look: the way to the night room, EV, its walls from the floor up), or None."""
     both = (THEN, BEFORE)
     x, y = NIGHT
     z = NIGHT_FLOOR
     lo, hi = y + 64, y + 192
+    eve_room = dict(EVE_ROOM, **look["way"]) if look else EVE_ROOM
     t.room(PASSAGE, floor=z, ceil=0, only=both, wall="WOOD8", ftex="FLOOR5_4", ctex="FLAT5_2",
-           then=dict(light=176), before=dict(light=232))
+           then=dict(light=176), before=dict(light=232, **(look["way"] if look else {})))
+    if look:                                        # (128 high: the 160 wall from the floor up)
+        x1, y1, x2, y2 = PASSAGE
+        for a, b in (((x1, y1), (x1, y2)), ((x2, y1), (x2, y2))):
+            t.before.line(a, b, dontpegbottom=True)
     for c in (t.then, t.before):
         X, Y = c.P((x, y))
         if c.then:
@@ -299,7 +309,7 @@ def night_room(m, t):
             trim = BRASS_TRIM
         else:
             ajarmap.room(m, [X, X + 320], [Y, Y + 96, Y + 160, Y + 256], lambda i, j: j == 1, ceil=z + 160, light=232,
-                         rug=EVE_ROOM["ftex"], lite=EVE_ROOM["ctex"], floor=z, **EVE_ROOM)
+                         rug=eve_room["ftex"], lite=eve_room["ctex"], floor=z, **eve_room)
             trim = EVE_TRIM
         # the night room's door's far side, in the west end (its shut face: hinge.zs's AJHB5, BIGDOOR6 at 128 by 128)
         far = NIGHT_FAR + THEN_ID * c.when
@@ -321,6 +331,9 @@ def night_room(m, t):
 
 def own_map():
     m = Map()
+    look = look27.own_look(look27.setting())
+    if look:
+        m.align |= look["align"]
     t = Times(m, off=(SHIFT, 0), at=(0, 0), before=True, old=True)
     for n in list(DOORS) + [NIGHT_DOOR]:
         for when in (0, THEN, BEFORE):
@@ -332,8 +345,8 @@ def own_map():
         t.used(FOUND_FRAME + THEN_ID * when, "the found door's frame")
         t.used(DK + THEN_ID * when, "The Chasm's far doorway")
         t.used(FAR0 + CHASM_DOOR + THEN_ID * when, "The Chasm's door's far side")
-    night_room(m, t)
-    H.found_room(m, t, secret=secret_way)
+    night_room(m, t, look)
+    H.found_room(m, t, secret=secret_way, before_look=look and look["lab"])
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
 

@@ -267,15 +267,20 @@ def own_map():
     return m
 
 
-def found_room(m, t, secret=None):
+def found_room(m, t, secret=None, before_look=None):
     """The found door's room, west of closet 129 (MAP27's numbers; t.then and t.before place them): its far side in the
     south wall at both times; on the eve the cause's lever in the north wall; AFTER the gate in the north wall (shut
     until the cause is 1) and an alcove behind it, standing for the secret way out. `secret` (MAP27, tools/map_vacant.py):
-    instead of the alcove, secret(m, t, (x1, y, x2)): the way out behind the gate, from y between x1 and x2 northward."""
+    instead of the alcove, secret(m, t, (x1, y, x2)): the way out behind the gate, from y between x1 and x2 northward.
+    `before_look` (MAP27, tools/look27.py): the room's wall, ftex, ctex on the eve; its walls laid from the floor up."""
     both = (THEN, BEFORE)
     x0, y0, x1, y1 = FOUND_ROOM
     z = FOUND_FLOOR
-    t.room(FOUND_ROOM, floor=z, ceil=z + 128, only=both, light=176, before=dict(light=208))
+    t.room(FOUND_ROOM, floor=z, ceil=z + 128, only=both, light=176, before=dict(light=208, **(before_look or {})))
+    if before_look:                            # (128 high: the 256 wall from the floor up; the far side, the lever kept)
+        for a, b in (((x0, y0), (x0, y1)), ((x1, y0), (x1, y1)), ((x0, y0), (x0 + 64, y0)), ((x0 + 128, y0), (x1, y0)),
+                     ((x0, y1), (x0 + 16, y1)), ((x0 + 80, y1), (x1, y1))):
+            t.before.line(a, b, dontpegbottom=True)
     # the found door's far side (RED's), 64 wide in the south wall, at both times (as Times.far, the two copies only)
     a, b = (x0 + 128, y0), (x0 + 64, y0)
     for c, o in ((t.then, t.before), (t.before, t.then)):
