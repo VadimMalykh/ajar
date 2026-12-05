@@ -177,8 +177,10 @@ own; no board was promised.
   storey; the far sides' shut faces and the machine's frame AFTER eighty years old: "MAP25: the yellow door NOW, the
   cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)", at the end of this file). Its views
   were looked at in shots, not in play.
-- Not played by hand: the red skull's Doom door standing open NOW in the neck (2026-12-05, "MAP25: the red skull's
-  door at the neck stands open NOW (built 2026-12-05)", at the end of this file): seen in MODE=14's shots only.
+- Not played by hand: the red skull's Doom door shut NOW in the neck, in the stores' red door's look, the red
+  skull's lock on Entryway's side, no key from the stub, staying open once opened (2026-12-05, "MAP25: the red
+  skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)", at the end of this file): seen in
+  MODE=14's shots only.
 - Not heard by anybody: AFTER's music (D_ADRIAN), the wind under the sky AFTER and the machine's hum (2026-12-03,
   "MAP25: AFTER's music, the wind and the machine's hum"): the tests run without sound, the loops were measured and
   the volumes (wind 0.6, hum 0.5) guessed. The old remains AFTER were never seen in a shot.
@@ -38175,6 +38177,8 @@ smoke tests in the tools image):
 
 (2026-12-05, later: the neck NOW is no longer a plain gap: AFTER's red skull's Doom door stands in it NOW too, open
 for good, no special. "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)".)
+(2026-12-05, later still: that door is shut NOW, its red skull's lock to Entryway. "MAP25: the red skull's door at the
+neck is shut NOW, its lock to Entryway (built 2026-12-05)".)
 
 Vadim's play notes on MAP25 (2026-12-04/05, with screenshots):
 
@@ -39466,6 +39470,9 @@ classic package `build/pn-classic.pk3`):
 
 ## MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)
 
+(2026-12-05, later: the door is shut NOW, its lock to Entryway, in the stores' red door's look: "MAP25: the red
+skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)", the next section.)
+
 Vadim's play note on MAP25 (2026-12-05, with a screenshot NOW from Entryway's green corridor at the neck, an open
 gap with the yellow door's striped face beyond it): "Map25 - in Doom NOW, should it be Red door here also (as in Doom
 AFTER)?"
@@ -39545,3 +39552,133 @@ north of it.
 **Not done / not played by hand.**
 - Not played by hand: the door standing open in the neck is seen only in MODE=14's shots, from Vadim's spot, nearer,
   and under the lip. The lip is 4 high, as an open Doom door's, and hardly shows.
+
+## MAP25: the red skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)
+
+Vadim's play note on MAP25 (2026-12-05, with a screenshot NOW from Entryway's green corridor at the neck: the door
+standing open, its red jamb, the yellow door beyond): "map25, can we make this red door closed in Doom NOW? So user will
+think there's something there, and try to open, after that he will find out that he only need it AFTER, not now?"
+Told that it would open by USE with no key: "Opens by USE with no key - no, it should open with red key, this is the
+point". And: "It should be visibly the red door of course, the same as another Doom red door on the same level".
+
+**The design** (decided by Claude on Fable, 2026-12-05, with Vadim's two answers).
+- NOW the neck's door is shut, and it is visibly the red door: the stores' red door's look (`Level.doom_door`). The
+  neck's south piece (y 1664..1696, 32 deep) is its alcove to Entryway, 72 high, its two side walls the lock's strips
+  (DOORRED). The leaf (y 1696..1712) is DOOR3, 72 high, FLAT20, its jambs DOORRED; it rises to 68. The north piece
+  (y 1712..1728) is 72 high too, a plain reveal in the stub's own wall, no strips. Over the mouth the walls go on:
+  Entryway's green corridor's (line 302 in the classic package, the stand-in's STONE2 in ajar.pk3 alone) and the
+  stub's south wall.
+- From Entryway's side the red skull's lock: Door_LockedRaise (0, 24, 0, 129), by USE, no delay: once open it stays
+  open. Without the red skull USE gives the lock's message and nothing else.
+- From the stub's side Door_Open (0, 24), no key; it stays open. So NOW is AFTER's door mirrored: the lock faces
+  Entryway NOW, the passage AFTER. Why no lock on the stub's side: whoever stands in the stub with the door still shut
+  came from behind the yellow door (BLUE's far side into the night room NOW, then the yellow door from behind, which
+  needs no key and shuts again after him) and must never be shut in. By the model he carries the red skull anyway
+  ("no BLUE without the red skull"), but the door does not lean on that.
+- Monsters cannot open it (no monsteruse), as AFTER. Nothing shuts it again; the machine does not move it.
+- THEN the neck stays the plain gap, 128 high. AFTER's neck and its door stay exactly as they are (128 high, no
+  alcove, the lock north). NECK_TAG stays on the two pieces either side of the leaf (now 72 high).
+- The model (`tools/puzzle25.py`): the stub of the passage NOW is a place of its own, SRC_ST. SRC to SRC_ST only
+  with the red skull; SRC_ST to SRC always; the yellow door joins the stub (not Entryway) to SRC_P2. Keys are never
+  lost and the door stays open, so "open" needs no state of its own.
+
+**As built** (worker on Opus, branch map25-neck-shut).
+- *`map_opendoor.Level.doom_door`*: three new keyword arguments, `delay` (the lock face's, default 150), `stays` (the
+  far face Door_Open instead of Door_Raise) and `tag` (the alcove's id when `always`). The stores', the lodge's, the
+  strongroom's and the duct's doors are as they were (MAP25 compared by place: no line of theirs differs).
+- *`map_opendoor.Level.neck_door`*: NOW is `doom_door((320, 1664), (384, 1664), (0, 1), P.SRC, 129, floor=LEDGE,
+  always=True, delay=0, stays=True, tag=NECK_TAG)` and the reveal, `area((320, 1712, 384, 1728), ..., ceil=LEDGE +
+  72, now=dict(id=NECK_TAG))`. The alcove wears the source's Doom look (doom_door's: FLOOR4_8 and CEIL3_5 under,
+  AJTRIM=DOORRED on the strips), its light and the leaf's as the stores' (160 in play). AFTER's three
+  sectors and `after_no_twin` are untouched.
+- *`puzzle25.py`*: SRC_ST in PLACES (region SRC; not a THEN place: the stub THEN is T_SRC's). `walks_now`: SRC to
+  SRC_ST with the red skull, SRC_ST to SRC always, SRC_ST to SRC_P2 with the yellow card, SRC_P2 to SRC_ST always.
+  `pocket_links` and the yellow card's check take the stub. A new proof, `stub_line`: over pocket_links'
+  configurations the only links into the stub are the neck's door from SRC with the red skull and the yellow door
+  from behind; out of it always SRC (no key) and SRC_P2 with the yellow card; no frame, far side, key or door's home
+  in it; and from the stub Entryway's place is reached in each of those configurations and in each state of
+  check_states (before the experiment and after it).
+- *The tests*: ledger25.zs has `NeckPiecesOpen` (both pieces 72 high), `NeckLeafNow`, `NeckDoorBuiltNow` (the leaf's
+  faces: 13 (0, 24, 0, 129) south, 11 (0, 24) north, USE, repeat, no monsteruse; two DOORRED jambs),
+  `NeckDoorShutNow`, `NeckDoorOpenNow`, `DoorLook` and `NeckLooksAsTheStoresNow` (the neck's alcove, leaf and
+  jambs against the stores' red door's, by name, the stores taken; the lights as theirs), `TakeKeys`, `NoKeys`,
+  `OpenNeckDoorByItsLock` (the tour).
+  - MODE=14: nvNeckDoorShutNow, nvNeckDoorLooksAsTheStoresNow; views shut from Vadim's spot (300, 1560) at 75, from
+    the corridor (352, 1440) at 90, nearer (352, 1600) at 90, the stores' red door from as near (652, -196) at 90,
+    from the stub (352, 1840) at 270; a walk from (352, 1600) stops at the leaf (nvNeckDoorStopsAWalkNow); USE with no
+    key: shut (nvNeckDoorLockedFromEntrywayNow); the red skull, USE: open (nvNeckDoorOpensWithTheRedSkullNow), the
+    skull taken away; the open views; nvNeckDoorStaysOpenNow after 300+ tics; nvNeckDoorNotMovedByTheMachine (was
+    nvNeckOpenWhileRunning); AFTER's two as before. `smoke_MAP25_14.cfg` takes 95 shots.
+  - MODE=3 (the north face, on a door never opened), at the end: BLUE in hand (from the night room, earlier in
+    the mode), every key taken, USE at the yellow door from behind (352, 1900), a walk into the stub with the neck's
+    door still shut (neckStubFromBehindTheYellowDoor), USE at the face to the stub opens it
+    (neckDoorOpensFromThePassageNoKey), on into Entryway's corridor (neckNotShutInTheStub).
+  - MODE=10: the walk stops at the leaf (lgNeckDoorStopsTheWalkNow), no skull: shut (lgNeckDoorLockedNow), the skull:
+    open (lgNeckDoorOpensWithTheRedSkullNow; taken away again), through it (lgThroughTheNeckNow, was lgNeckOpenNow);
+    lgNeckDoorNotMovedWhileRunning and lgNeckDoorNotMovedStopped (were lgNeckOpenWhileRunning, lgNeckOpenStopped).
+  - MODE=4: seamNeckDoorStopsTheWalk, then the red skull and USE before seamThroughTheNeckIntoThePassage.
+  - MODE=1: sENeckDoorStillShutNow (was sENeckOpenNow): in the hall AFTER on the way through, the machine running,
+    the neck's door NOW is still shut and its two pieces 72 high.
+  - MODE=5 (the tour): at the view before the neck's two (NECK_OPEN, 6) the door is opened by its own line's special
+    from the player with the red skull given for it; the two views show it open.
+
+**What changed in the building.**
+- The first brief (that afternoon) had the door open from either side with no key; Vadim answered that it should
+  open with the red key, then that it should be visibly the red door. A build of the first design was stopped
+  before it was tested. The first version of the door was AFTER's (128 high, no alcove); it is now doom_door's.
+- `DoorLook` compares names once each: the stores' far face is two lines (its upper is DOOR3 on both).
+- The alcove's flats are not the stores': the stores' Doom look has no name for the corridor's floor and ceiling,
+  so the stores' alcove keeps the Institute's corridor flats (AJIFC3, AJIKC3) even taken; the neck's alcove takes the
+  source's Doom look, FLOOR4_8 and CEIL3_5. Its light is the stores' (160 taken). Not changed: say if it should.
+- The leaf's DOOR3 is aligned to x 320 (the texture whole across the leaf, its handle on the right); the stores'
+  leaf at x 620 shows the texture shifted by 44 (the two halves of the picture). Not changed.
+
+**Checks** (one full build of ajar.pk3 and the classic package into the scratchpad; the ZScript swapped in after).
+- The build: `built`, no error or warning. `tools/puzzle25.py`: 41 lines, main's 40 but for three restated and one
+  new (the yellow door NOW; BLUE's far side; the yellow card still needed, 152 states to 171; the stub of the
+  passage NOW, 4596 configurations, 40864 states); every other line the same (diffed).
+- mapcheck, thingcheck and itemcheck of map_opendoor: 0 problems each (mapcheck: 2989 sectors, 1414 things, 407
+  monsters, 2 secret sectors). North of the neck NOW lie no monster, no item and no secret: the night room's four
+  candelabras (35), NIGHT's region thing (20230) and four of Doom's decorations of the look (20234, the TLP2 lamp at
+  (376, 1732) among them).
+- MAP25 compared by place (lines with their sides and sectors, and things) against main's package: the only lines
+  that differ are the 16 in the neck NOW (x 320..384, y 1664..1728); THEN and AFTER the same; things the same (1414);
+  sectors 2989 as before, lines 10109 to 10107. The same in the classic package (3009 sectors, 1436 things, lines
+  10267 to 10265). No other sector's look changed, so the SRC region's swap list is as it was; the reveal keeps the
+  two aliases the last task found (AJ5UCOJC and AJ5UCOTE on its walls); the alcove's strips are AJTRIM (DOORRED by
+  the alcove's own look), not cut or swapped. The TLP2 lamp stays at (376, 1732) NOW and (-5768, 1732) AFTER.
+- `tools/look25_after_compare.py` (AFTER as built, `AJAR_AFTER25=0`, against the package): "all as allowed", in ajar.pk3
+  (59 other maps the same byte for byte) and in the classic package (8).
+- `tools/look25_compare.py` (the plain level, `AJAR_LOOK25=0`, against the package): with AFTER (x < -3168) cut out of
+  both maps, "all the same" in ajar.pk3 (59 other maps the same; 979 pieces' aliases NOW) and in the classic package
+  (8; 981 aliases); whole, it differs only by AFTER's look, as before.
+- MAP25 MODE=1: `openDoorDone=1 checks=131 failed=0`, `levelExited=1`, with the classic package (TIMEOUT=700: at 400,
+  with six other runs beside it, it was stopped before the end) and with `CLASSIC=build/none.pk3` (TIMEOUT=1200; after
+  the exit MAP26's checks of its gates fail without the classic package, 22 lines, the same with main's package).
+  sENeckDoorStillShutNow=1.
+- MAP25 MODE=2: 23/0; 3: 23/0 (was 20: neckStubFromBehindTheYellowDoor, neckDoorOpensFromThePassageNoKey,
+  neckNotShutInTheStub); 4: 17/0 (was 16: seamNeckDoorStopsTheWalk); 8: 28/0; 9: 91/0; 10: 91/0 (was 88:
+  lgNeckDoorStopsTheWalkNow, lgNeckDoorLockedNow, lgNeckDoorOpensWithTheRedSkullNow; lgNeckOpenNow is
+  lgThroughTheNeckNow), `levelExited=1`; 14: 9/0 with the classic package and without (was 7: nvNeckDoorShutNow,
+  nvNeckDoorLooksAsTheStoresNow, nvNeckDoorStopsAWalkNow, nvNeckDoorLockedFromEntrywayNow,
+  nvNeckDoorOpensWithTheRedSkullNow, nvNeckDoorStaysOpenNow, nvNeckDoorNotMovedByTheMachine, nvNeckDoorShutAfter,
+  nvNeckDoorOpenAfter); 15: 45/0; 16: 12/0; 17: 4/0; 18: 19/0; 19: 13/0; 20: 41/0; 40: `mapTimesDone=1 checks=16
+  failed=0`.
+- `MAP=AFTER` MODE=1: 20/0; MODE=2: 29/0; MODE=12: 38/0. `MAP=LEAK` MODE=1: 25/0.
+- The tour, MODE=5 (EXTRA=-nomonsters, TIMEOUT=800): "tour over: 275 views"; its two views of the neck show the door
+  open.
+- No script error or warning in any log.
+- MODE=14's shots (both packages): shut from Vadim's spot, the alcove's red strips and the leaf in it, whole; from the
+  corridor a red door in the green wall (in ajar.pk3 alone in the stand-in's stone); nearer the alcove square, the
+  strips DOORRED either side, DOOR3 whole, FLOOR4_8 and CEIL3_5; the stores' red door from as near the same door; from
+  the stub the leaf's DOOR3 in a plain grey reveal under the stub's green wall. Open: the yellow door through the
+  alcove and the reveal. Nothing missing, nothing black, nothing stretched. From Entryway's side the lock shows before
+  the door is opened: the two red strips of the alcove (the jambs are inside the leaf's track and show only once it
+  rises).
+
+**Not done / not played by hand.**
+- Not played by hand: the door shut, locked, opened with the red skull and opened from the stub are seen only in the
+  scripted checks and in MODE=14's shots and the tour's.
+- The alcove's floor and ceiling are the source's Doom look (FLOOR4_8, CEIL3_5), not the stores' alcove's (the
+  Institute's corridor flats there); the leaf's DOOR3 sits whole at the neck and shifted at the stores'. Both are
+  open to a word from Vadim.
