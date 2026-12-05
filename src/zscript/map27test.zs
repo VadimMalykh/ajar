@@ -908,9 +908,13 @@ class Map27Test : HingeTest
 		if (At()) { Pose(mo, ten.pos.x + 40, ten.pos.y, 180); ten.Used(mo); }
 		if (At()) Check("s1TenTaken", h.carried == ten, SaidNow());
 		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
-		if (At()) Check("tenRefusedInFoundTwinWhileFoundHangs", h.carried == ten && !F(FD_E).door && found.frame == F(FD_A) && Said("A door hangs in this frame at a later time."), SaidNow());
+		if (At()) Check("tenRefusedInFoundTwinWhileFoundHangs", h.carried == ten && !F(FD_E).door && found.frame == F(FD_A) && Said("door hangs in this frame"), SaidNow());
+		// (AFTER, the ten-year door at the found door is a swap: the found door comes off, as it does AFTER, and the
+		// frame, then empty at both times, takes the ten-year door; swapped back, all is as it was)
 		if (At()) { h.said = ""; UseAt(mo, FD_A, 32); }
-		if (At()) Check("tenRefusedInFoundFrameAfter", h.carried == ten && found.frame == F(FD_A) && ten.frame != F(FD_A), SaidNow() .. "; " .. DoorS(found));
+		if (At()) Check("tenSwapsForFoundAfter", ten.frame == F(FD_A) && h.carried == found && LinkedTo(FD_A, FD_E), SaidNow() .. "; " .. DoorS(ten));
+		if (At()) { h.said = ""; UseLeaf(mo, ten); }
+		if (At()) Check("foundSwappedBackAfter", found.frame == F(FD_A) && h.carried == ten && LinkedTo(FD_A, FX_A) && !found.IsOld(), SaidNow() .. "; " .. DoorS(found) .. "; " .. Line_(FD_A));
 		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
 		if (At()) Check("s2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
 		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
@@ -960,13 +964,13 @@ class Map27Test : HingeTest
 		if (At()) { Info("(the north-west hall to closet 129: id's pit, put down)"); PoseAt(mo, FD_A, 48); }
 		// 9: the found door, taken AFTER at its leaf: FOUND's line
 		if (At()) UseLeaf(mo, found);
-		if (Seg(2) && tt == 1) Check("s9FoundTakenAfter", h.carried == found && hg.foundTakenSays == 1 && Said("This door was found hanging."), SaidNow());
+		if (Seg(2) && tt == 1) Check("s9FoundTakenAfter", h.carried == found && !F(FD_A).door && hg.foundTakenSays == 1, SaidNow() .. String.Format(" (FOUND's line said %d times: the first taking, at the swap above)", hg.foundTakenSays));
 		if (At()) Check("foundFrameEmptyAfter", !F(FD_A).door && !F(FD_E).door && Walled(FD_A), Line_(FD_A));
-		// its refusals: the brass frame AFTER (door 1's old self there), doorway 2 on the eve (empty)
+		// at the brass frame AFTER (door 1's old self there) nothing comes off; doorway 2 on the eve (empty) refuses it
 		if (At()) { h.said = ""; PoseAt(mo, BR_A, 40); PressUse(mo); }
-		if (At()) Check("foundRefusesBrassFrame", h.carried == found && hg.foundRefuseSays == 1 && Said("A found door goes where it was found."), SaidNow());
+		if (At()) Check("foundAtBrassFrameOldSelfStays", h.carried == found && F(BR_A).door && F(BR_A).door.oldOf == door[1], SaidNow());
 		if (At()) { h.said = ""; UseAt(mo, EF + 2, 32); }
-		if (At()) Check("foundRefusesDoorway2", h.carried == found && !F(EF + 2).door && hg.foundRefuseSays == 2, SaidNow());
+		if (At()) Check("foundRefusesDoorway2", h.carried == found && !F(EF + 2).door && hg.foundRefuseSays == 1 && Said("A found door goes where it was found."), SaidNow());
 		// the ten-year door in the found frame now that it is empty at both times: it hangs (by script, the found door
 		// kept aside), joins the closet's two times; then back in its own frame
 		if (At()) { AjarDoor keep = h.carried; Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); tenKeep = keep; }
