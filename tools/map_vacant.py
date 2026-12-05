@@ -18,8 +18,10 @@ Monster Condo twice, at two times of then.zs (ajarthen.Times(before=True, old=Tr
     an open arch; block 97 down, the closet 13 open, room 8's stairs built, sector 70 a lift worked from both ends (its
     switch above, line 7; a walk-over line below, 476 in the cellar), the twin closets 130 and 46 open, the house's
     teleporters, the octagon's switch, switch 727 and the red skull's block inert. Its look (eve_look, AJAR_LOOK27,
-    tools/look27.py): unset or 1, the Institute's (MAP11's Post Box) room kind by room kind, id's leaves on the doors;
-    2, the same with the Institute's panelled doors on the eve (hinge.zs); 0, the hinge lab's first take.
+    tools/look27.py): unset or 1, the Institute's (MAP11's Post Box) room kind by room kind, and on the eve doors 1, 2,
+    3 and the night room's are the Institute's ordinary colour doors, BLUE, GREEN, YELLOW, VIOLET (hinge.zs Institute,
+    tools/gfx_hinge.py EVE_COLOUR; AFTER id's leaves as below); 0, the hinge lab's first take (id's leaves at both
+    times).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
 
 The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs):
@@ -103,6 +105,8 @@ HOME_MOUTH = ajarmap.HOME_MOUTH
 # the eve's night room and its recesses: bare and lit (the corridor's wood and flats)
 EVE_ROOM = dict(wall="WOOD8", ftex="FLOOR5_4", ctex="FLAT5_2")
 EVE_TRIM = ("WOOD8", "FLOOR5_4")
+NIGHT_COLOUR = ajarmap.VIOLET    # the night room's door on the eve in the Institute's look (hinge.zs Colour): its far side
+                                 # wears VIOLET's surround (AJTR5, AJTF5), as a colour door's far side in every level
 BRASS_TRIM = ("AJXA", "AJXAF")
 FOUND_FRAME, FOUND_CUT, FOUND_COLOUR = H.FOUND_FRAME, H.FOUND_CUT, H.FOUND_COLOUR    # the found door (the hinge lab's)
 SECRET_LONG = 192                # the secret way out behind the gate: a passage this long, its last 32 past the exit line
@@ -174,7 +178,7 @@ def eve_house(p):
 
 def eve_look(p):
     """The eve's look (AJAR_LOOK27, tools/look27.py): the light up (id's + H.EVE_LIGHT, at most 240), Hell's dressing and
-    the corpses out, lamps for candles (0: the hinge lab's first take, as it is); unset, 1 or 2: on that the Institute's
+    the corpses out, lamps for candles (0: the hinge lab's first take, as it is); unset or 1: on that the Institute's
     look (look27.apply: walls, floors, ceilings by place, the candles' lamps out, no room under MAP11's darkest)."""
     look = look27.setting()
     for i, t in enumerate(p.things):
@@ -310,8 +314,10 @@ def night_room(m, t, look=None):
         else:
             ajarmap.room(m, [X, X + 320], [Y, Y + 96, Y + 160, Y + 256], lambda i, j: j == 1, ceil=z + 160, light=232,
                          rug=eve_room["ftex"], lite=eve_room["ctex"], floor=z, **eve_room)
-            trim = EVE_TRIM
-        # the night room's door's far side, in the west end (its shut face: hinge.zs's AJHB5, BIGDOOR6 at 128 by 128)
+            # (in the Institute's look the night room's door is VIOLET on the eve: its far side in VIOLET's surround)
+            trim = (f"AJTR{NIGHT_COLOUR}", f"AJTF{NIGHT_COLOUR}") if look else EVE_TRIM
+        # the night room's door's far side, in the west end (its shut face: hinge.zs's AJHB5, BIGDOOR6 at 128 by 128;
+        # on the eve in the Institute's look AJHIB5, VIOLET's double door)
         far = NIGHT_FAR + THEN_ID * c.when
         other = NIGHT_FAR + THEN_ID * (BEFORE if c.then else THEN)
         t.used(far, "the night room's door's far side")

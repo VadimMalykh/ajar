@@ -10,12 +10,13 @@
 // a colour door to then.zs (AjarHandler.Placed): it opens onto its far side at the time of the frame it hangs in, and
 // hung on the eve it leaves an old self AFTER in the same frame (OldHang, OldUnhang, OldRefuses as they are). What is
 // its own here (hooks in ajar.zs, each asking AjarHinge.Is, which is false for every other door):
-//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py; MAP27 with
-//     AJAR_LOOK27=2 on the eve the Institute's panelled door: Institute()), leaning
-//     at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn); in the
-//     hand AJHHn. Its old self AFTER in a hinge doorway is not drawn (the Doom door is) and is out of the blockmap (no
-//     USE meets it); in a frame of Ajar's it is drawn.
-//   * its name ("No. n") and a doorway of another width (Refuses: "The No. 1 door is 128 wide, and this frame 64.").
+//   * its look (Show: ShowDoor): id's door texture with Ajar's brass numeral (TEXTURES, tools/gfx_hinge.py; MAP27 on the
+//     eve, unless built with AJAR_LOOK27=0, the Institute's ordinary colour door, two leaves side by side: Institute()),
+//     leaning at its full size, hung as any leaf (leaf.zs scales it to the opening); the far face shows it shut (AJHBn);
+//     in the hand AJHHn. Its old self AFTER in a hinge doorway is not drawn (the Doom door is) and is out of the
+//     blockmap (no USE meets it); in a frame of Ajar's it is drawn.
+//   * its name ("No. n"; MAP27's colour doors by their colour: Name) and a doorway of another width (Refuses: "The No. 1
+//     door is 128 wide, and this frame 64."; MAP27: "The BLUE door is 128 wide, and this frame 64.").
 // The doorways (Sync, each tic):
 //   * On the eve a door hung in its own doorway makes the plain doorway it is: no portal on either face (else the
 //     door sector, 32 deep, would be skipped). Any other door there, or none: Ajar's Link, as in any frame.
@@ -50,7 +51,9 @@
 // step below passes it by). Door 5 is The Chasm's door: id's BIGDOOR3 by name with no numeral (Look 6: AJH6, AJHH6,
 // AJHB6), its far side where id's blue door 179 of MAP24 stood (325 AFTER, 345 on the eve), no doorway of its own either.
 // The Chasm's far doorway (DK_A, DK_E) is a frame of Ajar's, 128 wide, boarded up AFTER while empty (FarDoorway). The
-// plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates).
+// plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates). On the eve (unless built with
+// AJAR_LOOK27=0) doors 1, 2, 3 and the night room's are the Institute's ordinary colour doors, BLUE, GREEN, YELLOW and
+// VIOLET, and so named (Institute, Colour, Name); AFTER they are id's, with their numerals.
 
 class AjarHinge : EventHandler
 {
@@ -88,7 +91,8 @@ class AjarHinge : EventHandler
 	bool foundTook, foundHad, foundAsFound, foundKnown;
 	int afterSaidAt, afterSays;
 	int syncs;                             // (the tests) line changes made by Sync
-	int leaves;                            // MAP27: AJAR_LOOK27 as built (2: the Institute's doors on the eve; Institute())
+	int leaves;                            // MAP27: AJAR_LOOK27 as built (1: the Institute's colour doors on the eve, -1: 0, the
+	                                       // lab's first take; Institute())
 	bool handEve;                          // the player is on the eve (Hand: the picture in the hand)
 
 	static AjarHinge Get() { return AjarHinge(EventHandler.Find("AjarHinge")); }
@@ -116,18 +120,33 @@ class AjarHinge : EventHandler
 	const DK_E = 145;              // ... and on the eve
 	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5; door 5, The Chasm's: 6)
 	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : Vacant() && n == CHASM_DOOR ? 6 : n; }
-	clearscope static string Name(AjarDoor d) { return Look(Num(d)) == 5 ? "night room's" : Look(Num(d)) == 6 ? "Chasm's" : String.Format("No. %d", Num(d)); }
-	// MAP27 with AJAR_LOOK27=2 (tools/look27.py: the eve's sector 95's user_look27): on the eve doors 1, 2, 3 and the
-	// night room's wear the Institute's panelled doors (tools/gfx_hinge.py: AJV<look> leaning and hung, AJHIH in the
-	// hand, AJHIB seen shut); AFTER, and The Chasm's door at both times, id's as ever. The far face's picture (Back) is
-	// seen on the eve only: AFTER every far face is drawn each tic by AfterFarFace (Face, id's).
+	// its name in what the player reads: "No. n"; MAP27's colour doors (Institute) by their colour, as a door is named in
+	// every level ("The BLUE door is 128 wide, and this frame 64."), the night room's door too (VIOLET: "You swap the
+	// BLUE door for the VIOLET one."); The Chasm's door "Chasm's". The wide doors never leave the eve: in the hand they
+	// are always the eve's, and so named.
+	clearscope static string Name(AjarDoor d)
+	{
+		int n = Num(d);
+		if (Institute(n)) return AjarDoor.names[Colour(n)];
+		return Look(n) == 5 ? "night room's" : Look(n) == 6 ? "Chasm's" : String.Format("No. %d", n);
+	}
+	// MAP27 (PLAN.md, "MAP27: the eve's doors are the Institute's ordinary doors"), unless built with AJAR_LOOK27=0
+	// (tools/look27.py: the eve's sector 95's user_look27 is 1): on the eve doors 1, 2, 3 and the night room's are the
+	// Institute's ordinary colour doors, BLUE, GREEN, YELLOW, VIOLET (Colour; RED is the level's found door), each a
+	// double door of two of the game's leaves (tools/gfx_hinge.py: AJV<look> leaning and hung, AJHIH in the hand, AJHIB
+	// seen shut), with no numeral; AFTER, and The Chasm's door at both times, id's as ever. The far face's picture
+	// (Back) is seen on the eve only: AFTER every far face is drawn each tic by AfterFarFace (Face, id's). The HINGE lab
+	// and a MAP27 built with AJAR_LOOK27=0: id's at both times.
 	clearscope static bool Institute(int n)
 	{
 		if (!Vacant() || n < 1 || Look(n) == 6) return false;
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
-		return (me && me.leaves ? me.leaves : BuiltLeaves()) == 2;
+		return (me && me.leaves ? me.leaves : BuiltLeaves()) > 0;
 	}
-	// what the build says (before WorldLoaded has read it: the doors are first shown as the level loads)
+	// door n's colour on the eve (Institute): 1 BLUE, 2 GREEN, 3 YELLOW, the night room's VIOLET (gfx_hinge.EVE_COLOUR)
+	clearscope static int Colour(int n) { static const int c[] = { 0, 2, 3, 4, 0, 5, 0 }; return c[clamp(Look(n), 0, 6)]; }
+	// what the build says (before WorldLoaded has read it: the doors are first shown as the level loads): 1, the
+	// Institute's look; -1, none (AJAR_LOOK27=0: no sector has user_look27)
 	clearscope static int BuiltLeaves()
 	{
 		int v = 0;
@@ -172,6 +191,12 @@ class AjarHinge : EventHandler
 		let th = AjarThen.Find();
 		bool eve = th && th.TimeOf(d.pos.xy) == EVE;
 		d.sprite = Actor.GetSpriteIndex(Institute(n) && eve ? inst[Look(n)] : spr[Look(n)]);
+		if (Institute(n) && eve)
+		{
+			// a colour door glows in its colour, as in every level (AjarDoor.Show: a new door's glow)
+			d.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[Colour(n)], 80, 80, 0, (0, 0, 56));
+			d.glowR = 80;
+		}
 		if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);       // leaning: as big as it is
 		d.bInvisible = false;
 	}

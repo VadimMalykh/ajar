@@ -9,10 +9,14 @@ lines' specials, the puzzle's things, the doors, the frames and the plates do no
 (id's at both times) are not touched.
 
 AJAR_LOOK27 (the build's switch):
-  0          the hinge lab's first take (id's textures, the light up, lamps for candles): as before this look
-  unset, 1   the Institute's look, id's leaves on the doors at both times (the default)
-  2          the Institute's look, and on the eve the Institute's panelled doors (src/zscript/hinge.zs reads the eve's
-             sector LOOK_SECTOR's user_look27; the pictures are tools/gfx_hinge.py's AJV<n>, AJHIH<n>, AJHIB<n>)
+  unset, 1   the Institute's look, and on the eve the Institute's own doors: doors 1, 2, 3 and the night room's are the
+             game's ordinary colour doors (BLUE, GREEN, YELLOW, VIOLET; tools/gfx_hinge.py's AJV<n>, AJHIH<n>,
+             AJHIB<n>; src/zscript/hinge.zs reads the eve's sector LOOK_SECTOR's user_look27); AFTER id's leaves with
+             their brass numerals, as ever (PLAN.md, "MAP27: the eve's doors are the Institute's ordinary doors")
+  0          the hinge lab's first take (id's textures, the light up, lamps for candles, id's leaves at both times): as
+             before this look
+  (2, the Institute's look with a panelled door drawn for it, and id's leaves on the eve, the old default, are gone:
+  Vadim, 2026-12-05, "no new doors that we didn't have before". 2 is refused.)
 
 The table: each place of the house (puzzle27's names) is one kind of the Institute's rooms (ROWS: wall, floor,
 ceiling). PLACES lists every sector of id's of the eve's copy (MAP27's own numbers; 79, id's exit, is cut away): a
@@ -110,7 +114,7 @@ STACK = "SK"
 LIGHT_FLOOR = 110
 LAMP_SECTOR = (81, 32)             # the cellar's ceiling lamp KQ: sector, its flat panned
 DAMAGE = (4, 5, 7, 11, 16)         # Doom's sector types that hurt (map_vacant.DAMAGE)
-LOOK_SECTOR = 95                   # id's start's sector: its user_look27 says which leaves the eve shows (hinge.zs)
+LOOK_SECTOR = 95                   # id's start's sector: its user_look27 (1) says the eve shows the colour doors (hinge.zs)
 # pictures: (place, line, from (units along it from its first vertex), part): the piece from there, 128 long, wears it
 PICTURES = (("CH", 1, 256, "CI"),         # the central hall's north wall (x -704..-576), 128 high
             ("R8", 643, 0, "BB"))         # the east wall of room 8's stair landing 23 (200 high)
@@ -118,10 +122,12 @@ NOTES = []
 
 
 def setting():
-    """AJAR_LOOK27: 0, 1 (unset) or 2."""
+    """AJAR_LOOK27: 1 (unset) or 0."""
     v = (os.environ.get("AJAR_LOOK27") or "1").strip()
-    assert v in ("0", "1", "2"), f"AJAR_LOOK27={v}: 0 (the lab's first take), unset or 1 (the Institute's look, id's " \
-                                 f"leaves) or 2 (the Institute's look and leaves)"
+    assert v in ("0", "1"), f"AJAR_LOOK27={v}: unset or 1 (the Institute's look, its colour doors on the eve) or 0 " \
+                            f"(the lab's first take); 2 is no more: the eve's doors are the Institute's ordinary " \
+                            f"colour doors, no other choice (PLAN.md, \"MAP27: the eve's doors are the Institute's " \
+                            f"ordinary doors\")"
     return int(v)
 
 
@@ -148,7 +154,7 @@ def place_of(s):
 
 
 def apply(p, doors, look):
-    """The eve's copy `p` in the Institute's look (look 1 or 2); `doors`: map_vacant.DOORS (their face lines kept)."""
+    """The eve's copy `p` in the Institute's look (look 1); `doors`: map_vacant.DOORS (their face lines kept)."""
     NOTES.clear()
     row = row_of(p)
     keep = {d[k] for d in doors.values() for k in KEEP_LINES_OF}
