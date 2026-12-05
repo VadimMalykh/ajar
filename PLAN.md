@@ -36362,6 +36362,9 @@ task took 20.
 
 ## The first door's loop made readable: as decided (2026-12-04, Claude on Fable)
 
+(2026-12-05: the painting no longer always paints pier A: it paints the pier the door was left in (A, C, D, E; the
+brass pier 146 with no letter, the tag alone). "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
+
 **Vadim** (2026-12-04), asked how the institute came to study doors and told that it is MAP24's loop (the door found
 hanging on the building site, which the player left there): "now it's not quite readable that way (as a loop)", and
 to the ideas for showing it: "yes, let's do it".
@@ -36411,6 +36414,9 @@ leaf indoors.
 **Nothing moves**: no sector, frame, door, key, monster or thing of play changes; the proofs stay as they are.
 
 ## The first door's loop made readable (built 2026-12-04)
+
+(2026-12-05: the painting paints the pier the door was left in, not always A; pier A's tag BEFORE comes only once the
+player has been away from BEFORE since GREEN was hung. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 
 Task `first-door-loop`, the section above as decided, built by a worker on Opus. Nothing of play moves: no sector,
 frame, door, key, monster or thing changes; `build/proofs.json` is the same byte for byte.
@@ -37257,6 +37263,9 @@ lines of "Owed" (MAP17, MAP18: a look of its own) struck.
 
 ## MAP24: the first door is found NOW and left BEFORE: as decided (2026-12-04, Claude on Fable)
 
+(2026-12-05, later: the dressing BEFORE (pier A's tag, the watchers, the brass pier and its trim) and the lines no
+longer come at once when the door is hung BEFORE: only once the player has been THEN or NOW since; THEN and NOW still
+at once. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 (2026-12-05: the history is no longer frame A's alone. Vadim: "I left the door in D, shouldn't institute find and
 start studying them?" A colour door left BEFORE in any pier (141, 142, 143, 144, 146) is found: the dressing that
 speaks of doors in general and the lines follow that; room A, the brass door, the plug and frame A's own dressing
@@ -37353,6 +37362,8 @@ paintings.
 
 ## MAP24: the first door is found NOW and left BEFORE (built 2026-12-04)
 
+(2026-12-05, later: what is BEFORE of the second history's dressing, and the lines, come only once the player has
+been THEN or NOW since the door was hung; THEN and NOW at once as below. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 (2026-12-05: the painting, the letters over the frames, the lobby's plan, record C and the rig's second notice
 follow STUDIED (a mask of BEFORE's frames, field `user_hby<part>`), the lines too; the rest below as built. "MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)".)
 
@@ -38149,6 +38160,9 @@ smoke tests in the tools image):
 
 ## MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)
 
+(2026-12-05, later: the neck NOW is no longer a plain gap: AFTER's red skull's Doom door stands in it NOW too, open
+for good, no special. "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)".)
+
 Vadim's play notes on MAP25 (2026-12-04/05, with screenshots):
 
 - At Entryway's room, looking north at a plain wall: "Map25 - maybe we could show here yellow door as before (in Doom
@@ -38288,6 +38302,10 @@ empty brass frame inlaid blue that takes nothing (a shut wall, no USE, no words)
 there NOW. Doom's stone over it only while the room is taken (DN open THEN) is as built on 12-03.
 
 ## MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)
+
+(2026-12-05, later: "at once" below holds THEN and NOW only: BEFORE the piers' tags, pier A's watchers and the
+brass pier, and the lines, come once the player has been THEN or NOW since the door was hung; the painting paints
+the pier the door hangs in. "MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)".)
 
 Vadim's play notes on MAP24 (2026-12-05, with screenshots):
 - "Map24 - I left the door in D, shouldn't institute find and start studying them?"

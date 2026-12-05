@@ -752,6 +752,10 @@ def region_spots(lv, info, sector_at, openings, before):
     for (px, py), inward, region, away in openings:
         if region not in out:
             continue
+        if M.NECK[0] <= px <= M.NECK[2] and M.NECK[1] < py < M.NECK[3]:
+            continue                # (the neck's walls either side of the red skull's door standing open NOW, since
+                                    # 2026-12-05: its leaf is Doom's, not dressed, so they end beside it; no jamb spot
+                                    # there, so the spots and the things stand as before, the TLP2 lamp at (376, 1732))
         x, y = px + inward[0] * 40 + away[0] * 28, py + inward[1] * 40 + away[1] * 28
         if ok(x, y, region) and all(abs(x - a) > 48 or abs(y - b) > 48 for a, b in out[region]["jambs"]):
             out[region]["jambs"].append((x, y))
