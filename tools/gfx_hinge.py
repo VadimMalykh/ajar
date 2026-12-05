@@ -17,13 +17,13 @@ Ajar's own drawing:
 MAP27's eve in the Institute's look (AJAR_LOOK27 unset or 1, tools/look27.py; hinge.zs Institute()): doors 1, 2, 3 and
 the night room's (Look 1, 2, 3, 5) are the Institute's ordinary colour doors, the doors every level of it has (PLAN.md,
 "MAP27: the eve's doors are the Institute's ordinary doors"): BLUE, GREEN, YELLOW and VIOLET (EVE_COLOUR; RED is the
-level's found door). Nothing is drawn here: each is 128 wide, so it is a double door, two of the game's leaves of its
-colour side by side (gfx.door's AJDR<colour>, 64 by 96, twice: a 128 by 96 picture), with no numeral (the glyph and
-the colour are its name), scaled in TEXTURES to the size of id's door it stands for:
-  AJV1..3, 5 A0  sprite: leaning and hung (shown 64 by 96 at scale 1, as AJHn: hinge.zs and leaf.zs scale it to the
-                 door's size, 128 wide)
-  AJHIH1..3, 5   graphic: in the hand, 96 high as every door in the hand, as wide as the door's shape makes it
-  AJHIB1..3, 5   texture: seen shut from its own room, the door's size (AJHIB5 128 high, as AJHB5)
+level's found door). They are drawn as MAP26 draws its 128 wide doors: the one ordinary leaf of the colour, leaning
+and in the hand as every door (gfx.py's sprite AJD<colour> at scale 1, 64 by 96; the picture AJDR<colour>: hinge.zs
+ShowDoor, Hand), hung as wide and as high as the opening (leaf.zs). No numeral (the glyph and the colour are its name).
+Only the face seen shut needs a texture of its own here:
+  AJHIB1..3, 5   texture: seen shut from its own room, the one leaf AJDR<colour> scaled to the face, 128 wide by the
+                 door's height (AJHIB5 128 high, as AJHB5)
+(A double door, two leaves side by side, was built first on 2026-12-05 and taken out the same day: it was a new door.)
 """
 import random
 
@@ -84,13 +84,11 @@ def make(out):
         tex.append(f"Graphic AJHH{n}, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
         tall = f"\tYScale {h / 128:.6f}\n" if n == 5 else ""
         tex.append(f"WallTexture AJHB{n}, {w}, {h}\n{{\n{tall}{body}}}\n")
-    tex.append("\n// MAP27's eve (tools/gfx_hinge.py): the Institute's colour doors, two of the game's leaves side by side\n")
+    tex.append("\n// MAP27's eve (tools/gfx_hinge.py): the colour door seen shut, its one leaf scaled to the face\n")
     for n, c in EVE_COLOUR.items():
         face, w, h = DOORS[n]
-        body = f'\tPatch "AJDR{c}", 0, 0\n\tPatch "AJDR{c}", 64, 0\n'          # gfx.door(c), twice: 128 by 96
-        tex.append(f"Sprite AJV{n}A0, 128, 96\n{{\n\tXScale 2.0\n\tYScale 1.0\n\tOffset 64, 96\n{body}}}\n")
-        tex.append(f"Graphic AJHIH{n}, 128, 96\n{{\n\tXScale {128 * h / (96 * w):.6f}\n\tYScale 1.0\n{body}}}\n")
         tall = 128 if n == 5 else h
-        tex.append(f"WallTexture AJHIB{n}, 128, 96\n{{\n\tXScale {128 / w:.6f}\n\tYScale {96 / tall:.6f}\n{body}}}\n")
+        tex.append(f'WallTexture AJHIB{n}, 64, 96\n{{\n\tXScale {64 / w:.6f}\n\tYScale {96 / tall:.6f}\n'
+                   f'\tPatch "AJDR{c}", 0, 0\n}}\n')
     out["textures/AJHSEAL.png"] = seal().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()

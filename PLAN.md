@@ -39577,11 +39577,20 @@ north of it.
 Vadim, 2026-12-05, after playing MAP27: "why we have door question? We already have doors in institute, here they
 should be the same, no new doors that we didn't have before."
 
+And on the picture, after the first build drew each as a double door (two ordinary leaves side by side): "You mean
+wider doors? But we had ones in map26 already. Why not to do the same way here? If about normal institute doors, we
+have institute look in all previous maps, should look similar."
+
 So on the eve the house's doors are the doors every level of the Institute already has: the game's ordinary colour
-doors (`gfx.door(colour)`: two panels, a knob, the white glyph). Nothing new is drawn. Each of these doors is 128
-wide, so it is a double door: two ordinary leaves of its colour side by side (the 64 by 96 `AJDR<colour>` twice, a
-128 by 96 picture), scaled in TEXTURES to the size of id's door it stands for. No brass numeral on the eve's leaf:
-its glyph and colour are its name, as in every level.
+doors (`gfx.door(colour)`: two panels, a knob, the white glyph), drawn as MAP26 draws its 128 wide doors: ONE
+ordinary leaf. Leaning and carried as every door (the sprite `AJD<colour>` at scale 1, 64 by 96; in the hand the
+picture `AJDR<colour>`); hung, leaf.zs draws the leaf as wide and as high as the opening; seen shut from its own
+room, the leaf scaled to the face. Nothing new is drawn. No brass numeral on the eve's leaf: its glyph and colour are
+its name, as in every level. To the rules each is still 128 wide: the ten-year frame refuses it with the same words,
+and a 64 frame says "The BLUE door is 128 wide, and this frame 64."
+
+The double door (`AJDR<colour>` twice side by side, as sprites AJV<n>, AJHIH<n> and a two-leaf AJHIB<n>) was built
+first, on 2026-12-05, and taken out the same day: it was a new door.
 
 **Door and colour, on the eve:**
 
@@ -39595,9 +39604,10 @@ its glyph and colour are its name, as in every level.
 
 RED is not used: the found door of this level is RED.
 
-- **Leaning, hung, far face, in the hand**: the sprites AJV1, AJV2, AJV3, AJV5 (leaning and hung), AJHIB<n> (the
-  door seen shut from its own room), AJHIH<n> (in the hand: 96 high, as every door in the hand, and as wide as the
-  door's shape makes it). All are TEXTURES entries over `AJDR<colour>` (`tools/gfx_hinge.py`, EVE_COLOUR).
+- **Leaning, hung, far face, in the hand**: leaning, the ordinary sprite `AJD<colour>` at scale 1 (`hinge.zs`
+  ShowDoor); hung, the same sprite scaled by leaf.zs to the opening (128 by 128, 128 by 96, the night room's 128 by
+  128); in the hand `AJDR<colour>` (`Hand`); seen shut from its own room AJHIB<n>, the only texture of its own: a
+  TEXTURES entry of the one leaf `AJDR<colour>` scaled to 128 by the door's height (`tools/gfx_hinge.py`, EVE_COLOUR).
 - **Its glow**: a colour door on the eve glows in its colour, as a new door does in every level (radius 80).
 - **Its name** in what the player reads is its colour (`AjarHinge.Name`): "You pick up the BLUE door.", "The BLUE
   door is 128 wide, and this frame 64.", "You swap the VIOLET door for the GREEN one." The night room's door is
@@ -39618,10 +39628,10 @@ eve (`user_look27` 1 in sector 95; `hinge.zs` `Institute(n)` holds whenever it i
 **Removed**: `institute_door` (the panelled green double door drawn for AJAR_LOOK27=2) and its patches AJHIL1..3, 5;
 id's leaves on the eve (the old default). "Owed", MAP27, the item "The leaves on the eve: Vadim chooses", struck.
 
-**Files**: `tools/gfx_hinge.py` (EVE_COLOUR, the TEXTURES entries; institute_door gone), `tools/look27.py`
-(setting(), the docstring), `tools/map_vacant.py` (the night room's far side's surround on the eve, the docstring),
-`src/zscript/hinge.zs` (Institute, Colour, Name, the glow in ShowDoor, the comments), `src/zscript/map27test.zs`
-(the tour's captions name the colours; no check changed).
+**Files**: `tools/gfx_hinge.py` (EVE_COLOUR, the far face's TEXTURES entry AJHIB<n>; institute_door gone),
+`tools/look27.py` (setting(), the docstring), `tools/map_vacant.py` (the night room's far side's surround on the
+eve, the docstring), `src/zscript/hinge.zs` (Institute, Colour, Name, ShowDoor's ordinary sprite at scale 1 and the
+glow, Hand, the comments), `src/zscript/map27test.zs` (the tour's captions name the colours; no check changed).
 
 **What the tests print** (a full build, the switch unset):
 - MAP27 MODES 1 to 8 `failed=0`, checks 60, 27, 33, 37, 8, 68, 51, 4 (no check compared a door's name or picture:
@@ -39630,9 +39640,14 @@ id's leaves on the eve (the old default). "Owed", MAP27, the item "The leaves on
   noBreachFails=1).
 - mapcheck 72 problems, 568 things; thingcheck 5; itemcheck 4: as before.
 - `AJAR_LOOK27=0` (a quick build): MAP27 MODE 1 `failed=0` (60).
-- The tour's views of the doors on the eve (8, 9, 11, 12, 16, 23, 42 to 50) show the colour doors: leaning upright at
-  128 wide, the glyphs whole and not mirrored; hung (the leaf open at the jamb); door 1's far face the BLUE door shut
-  under its brass plate; the BLUE door in the hand; the night room's west end in VIOLET's surround (43).
+- MAP26 MODE 1 `failed=0` (88): its 128 wide doors as before.
+- The tour's views of the doors on the eve (8, 9, 11, 12, 16, 23, 42 to 50) show the colour doors as MAP26's:
+  leaning, an ordinary door of ordinary size on the floor; hung, the one leaf open at the jamb as wide and high as
+  the opening; door 1's far face the BLUE leaf shut under its brass plate; the BLUE door in the hand as any door; the
+  night room's west end in VIOLET's surround (43).
+
+**Seen in the shots, not mended**: on doors 1 to 3's far face the brass numeral plate (over the mouth, its top 4
+under the opening's) now hides the top of the one leaf's glyph (the two leaves' glyphs stood either side of it).
 
 **Not tested.** Seen in shots only (software GL under Xvfb, where the glow does not show), not in play.
 `AJAR_LOOK27=0` in anything but MAP27 MODE 1.

@@ -317,7 +317,7 @@ def night_room(m, t, look=None):
             # (in the Institute's look the night room's door is VIOLET on the eve: its far side in VIOLET's surround)
             trim = (f"AJTR{NIGHT_COLOUR}", f"AJTF{NIGHT_COLOUR}") if look else EVE_TRIM
         # the night room's door's far side, in the west end (its shut face: hinge.zs's AJHB5, BIGDOOR6 at 128 by 128;
-        # on the eve in the Institute's look AJHIB5, VIOLET's double door)
+        # on the eve in the Institute's look AJHIB5, VIOLET's leaf scaled to the face)
         far = NIGHT_FAR + THEN_ID * c.when
         other = NIGHT_FAR + THEN_ID * (BEFORE if c.then else THEN)
         t.used(far, "the night room's door's far side")
