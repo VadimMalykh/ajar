@@ -2199,7 +2199,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		// the way out (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): unbuilt, then BLUE in 146
 		// (2026-12-05: behind the brass door the vestibule with BLUE leaning and the hatch; the night room one clean room)
-		if (At()) { PutBack(green); View(mo, "the vestibule NOW from the brass door's threshold: BLUE leaning against its east wall, face on", 464, 950, 355); }
+		if (At()) { PutBack(green); Use(mo, 464, 960, 270); View(mo, "the vestibule NOW from the brass door's threshold (the door opened): BLUE leaning against its east wall, face on", 464, 936, 5); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hatch from the vestibule: through it the night room", 464, 950, 90);
 		if (Seg(69)) {}
