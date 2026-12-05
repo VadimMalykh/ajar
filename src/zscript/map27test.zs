@@ -1180,10 +1180,10 @@ class Map27Test : HingeTest
 		V(mo, 5, A(-320, -620), 90, "AFTER: the breach from the south hall");
 		V(mo, 6, A(-320, -200), 270, "AFTER: the breach from the central hall");
 		V(mo, 7, Off(AF + 2, 200), InAngle(AF + 2) + 180, "AFTER: doorway 2 sealed (door 2 hangs nowhere AFTER)");
-		V(mo, 8, Off(EF + 1, 220, 40), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door hung in it, numeral plate over the mouth");
-		V(mo, 9, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: doorway 1 from the central hall: door 1's far face, a wall (AJHB1), its plate");
+		V(mo, 8, Off(EF + 1, 220, 40), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door (VIOLET) hung in it, numeral plate over the mouth");
+		V(mo, 9, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: doorway 1 from the central hall: door 1's far face, a wall (AJHIB1: the BLUE door shut), its plate");
 		V(mo, 10, E(-420, 1664), 0, "the eve: the night room, bare and lit, the bare doorway in its east end");
-		V(mo, 11, E(-200, 1408), 0, "the eve: door 1 leaning in the cellar, from the red door's arch");
+		V(mo, 11, E(-200, 1408), 0, "the eve: door 1 (BLUE) leaning in the cellar, from the red door's arch");
 		if (tic == 20 + 70 * 11 + 2)
 		{
 			// what the red thing in the middle of the cellar is (stage 1's view 12): a trace at knee height
@@ -1195,12 +1195,12 @@ class Map27Test : HingeTest
 					d.HitActor ? d.HitActor.GetClassName() .. String.Format(" (sprite %s)", d.HitActor.sprite ? "" : "") : "", d.HitLine ? String.Format("line %d, texture %s, sector %d", d.HitLine.Index(), TexMan.GetName(d.HitTexture), d.HitSector ? d.HitSector.Index() : -1) : ""));
 			}
 		}
-		V(mo, 12, Off(EX + 1, 64), InAngle(EX + 1), "the eve: door 2 leaning in the central hall, from doorway 1's mouth");
+		V(mo, 12, Off(EX + 1, 64), InAngle(EX + 1), "the eve: door 2 (GREEN) leaning in the central hall, from doorway 1's mouth");
 		V(mo, 13, E(-1300, 480), 0, "the eve: The Chasm's door leaning in the closet under the octagon, through arch 24 from room 8");
 		V(mo, 14, E(-1300, 560), 225, "the eve: room 8's stairs standing built");
 		V(mo, 15, E(-576, -300), 90, "the eve: the central hall, Hell's dressing out, lamps for candles (from inside the hall)");
 		if (tic == 20 + 70 * 16 - 5) { HangIn(door[4], BR_E, mo); h.carried = null; }
-		V(mo, 16, E(-400, 1664), 0, "the eve: the night room's door hung in the bare doorway: the room opens onto itself");
+		V(mo, 16, E(-400, 1664), 0, "the eve: the night room's door (VIOLET) hung in the bare doorway: the room opens onto itself");
 		V(mo, 17, A(-400, 1664), 0, "AFTER: its old self in the brass frame: the way out");
 		V(mo, 18, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: doorway 2 empty (an empty frame), its numeral");
 		// The Chasm
@@ -1209,7 +1209,7 @@ class Map27Test : HingeTest
 		V(mo, 20, K(-1136, -760, 2), 0, "the eve: from corridor 50 east into 178: The Chasm's door's far side where id's blue door stood");
 		V(mo, 21, K(-1150, -772, 2), 180, "the eve: the ledges' mouth from corridor 50, the eight-wide ledge west over the nukage");
 		V(mo, 22, K(-2936, -136, 2), 315, "the eve: pit 63 from its north-west corner: the pad in its far corner, block 62", 25);
-		V(mo, 23, K(-3200, 448, 2), 0, "the eve: the arm to platform 31 and the 64 gap: door 3 leaning on the platform, facing the ledges");
+		V(mo, 23, K(-3200, 448, 2), 0, "the eve: the arm to platform 31 and the 64 gap: door 3 (YELLOW) leaning on the platform, facing the ledges");
 		V(mo, 24, K(-3000, 448, 2), 0, "the eve: the far doorway on platform 31, empty (a wall)");
 		V(mo, 25, K(-3000, 448, 1), 0, "AFTER: the far doorway, sealed (empty)");
 		V(mo, 26, K(-1860, -508, 1), 110, "AFTER: The Chasm, id's: pit 25 and its pad from the ledges' corner, the nukage", 15);
@@ -1218,7 +1218,8 @@ class Map27Test : HingeTest
 		if (tic == 20 + 70 * 29 - 5) { Carry(found); h.UseFrame(F(FD_E), mo); h.carried = null; Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
 		V(mo, 29, Off(FX_E, 40), InAngle(FX_E), "the eve: the found room, the lever in its north wall");
 		V(mo, 30, Off(FX_A, 40), InAngle(FX_A), "AFTER: the found room, the gate open, the rose passage behind it");
-		// the eve in the Institute's look (tools/look27.py, AJAR_LOOK27): each room kind from inside, then the doors
+		// the eve in the Institute's look (tools/look27.py, AJAR_LOOK27): each room kind from inside, then the doors (the
+		// Institute's colour doors: 1 BLUE, 2 GREEN, 3 YELLOW, the night room's VIOLET; with AJAR_LOOK27=0 id's)
 		V(mo, 31, E(-640, -2048), 90, "the eve: the lobby (the south hall) from id's start");
 		V(mo, 32, E(-1000, -2200), 180, "the eve: the corridor (the way round the south-west, 98), west");
 		V(mo, 33, E(-1696, -1540), 90, "the eve: the canteen (the twin hall), its yard north from the porch 116");
@@ -1231,17 +1232,17 @@ class Map27Test : HingeTest
 		V(mo, 40, E(800, 1450), 180, "the eve: the pump room (the north cellar), west to the caged lamp over 81");
 		V(mo, 41, E(-160, 1408), 180, "the eve: the way to the night room (the corridor behind the red door), west");
 		V(mo, 42, E(-196, 1440), 90, "the eve: the way to the night room, the passage north into the night room");
-		V(mo, 43, E(-160, 1664), 180, "the eve: the night room, bare, from its east end");
-		V(mo, 44, E(100, 1408), 0, "the eve: door 1 leaning in the cellar, near");
-		V(mo, 45, E(-576, -330), 90, "the eve: door 2 leaning in the central hall, near");
-		V(mo, 46, K(-3080, 448, 2), 0, "the eve: door 3 leaning on The Chasm's platform 31, near");
+		V(mo, 43, E(-160, 1664), 180, "the eve: the night room, bare, from its east end: the night room's door's far side in VIOLET's surround");
+		V(mo, 44, E(100, 1408), 0, "the eve: door 1 (BLUE) leaning in the cellar, near");
+		V(mo, 45, E(-576, -330), 90, "the eve: door 2 (GREEN) leaning in the central hall, near");
+		V(mo, 46, K(-3080, 448, 2), 0, "the eve: door 3 (YELLOW) leaning on The Chasm's platform 31, near");
 		if (tic == 20 + 70 * 47 - 5) { HangIn(door[2], EF + 2, mo); h.carried = null; }
-		V(mo, 47, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: door 2 hung in doorway 2, from the central hall");
+		V(mo, 47, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: door 2 (GREEN) hung in doorway 2, from the central hall");
 		if (tic == 20 + 70 * 48 - 5) { HangIn(door[3], EF + 3, mo); h.carried = null; }
-		V(mo, 48, Off(EF + 3, 200), InAngle(EF + 3) + 180, "the eve: door 3 hung in doorway 3, from room 8");
-		V(mo, 49, Off(EF + 1, 120), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door hung in it, near, from the south hall");
+		V(mo, 48, Off(EF + 3, 200), InAngle(EF + 3) + 180, "the eve: door 3 (YELLOW) hung in doorway 3, from room 8");
+		V(mo, 49, Off(EF + 1, 120), InAngle(EF + 1) + 180, "the eve: doorway 1 with the night room's door (VIOLET) hung in it, near, from the south hall");
 		if (tic == 20 + 70 * 50 - 5) Carry(door[1]);
-		V(mo, 50, E(-640, -2048), 90, "the eve: door 1 in the hand, in the lobby");
+		V(mo, 50, E(-640, -2048), 90, "the eve: door 1 (BLUE) in the hand, in the lobby");
 		cur = 20 + 70 * 50 + 30;
 	}
 }

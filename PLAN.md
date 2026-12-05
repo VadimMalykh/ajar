@@ -273,9 +273,6 @@ five doors, the breach, The Chasm's ledges behind its door, the found door and t
 - **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, and the lava pits' pads (AFTER a fall costs 40 to 60 health) are the places to watch.
-- **B: The leaves on the eve: Vadim chooses** (id's leaves, built as the default; or the Institute's panelled
-  doors, `AJAR_LOOK27=2`). The eve wears the Institute's look since 2026-12-05 ("MAP27: the eve in the Institute's
-  look (built 2026-12-05)", at the end).
 - **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
   ("MAP27 comes just before the trip THEN to the depot").
 - **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
@@ -39545,3 +39542,68 @@ north of it.
 **Not done / not played by hand.**
 - Not played by hand: the door standing open in the neck is seen only in MODE=14's shots, from Vadim's spot, nearer,
   and under the lip. The lip is 4 high, as an open Doom door's, and hardly shows.
+
+## MAP27: the eve's doors are the Institute's ordinary doors (built 2026-12-05)
+
+Vadim, 2026-12-05, after playing MAP27: "why we have door question? We already have doors in institute, here they
+should be the same, no new doors that we didn't have before."
+
+So on the eve the house's doors are the doors every level of the Institute already has: the game's ordinary colour
+doors (`gfx.door(colour)`: two panels, a knob, the white glyph). Nothing new is drawn. Each of these doors is 128
+wide, so it is a double door: two ordinary leaves of its colour side by side (the 64 by 96 `AJDR<colour>` twice, a
+128 by 96 picture), scaled in TEXTURES to the size of id's door it stands for. No brass numeral on the eve's leaf:
+its glyph and colour are its name, as in every level.
+
+**Door and colour, on the eve:**
+
+| door | id's door it was | colour | size |
+|---|---|---|---|
+| 1 (doorway 1, id's 114) | BIGDOOR7 | BLUE | 128 by 128 |
+| 2 (doorway 2, id's 87) | BIGDOOR1 | GREEN | 128 by 96 |
+| 3 (doorway 3, id's 27) | BIGDOOR7 | YELLOW | 128 by 128 |
+| 4, the night room's door | BIGDOOR6 | VIOLET | 128 by 112 (its far face drawn 128 high) |
+| 5, The Chasm's door | BIGDOOR3 | none: id's at both times (Hell's door, delivered here by mistake) | 128 by 128 |
+
+RED is not used: the found door of this level is RED.
+
+- **Leaning, hung, far face, in the hand**: the sprites AJV1, AJV2, AJV3, AJV5 (leaning and hung), AJHIB<n> (the
+  door seen shut from its own room), AJHIH<n> (in the hand: 96 high, as every door in the hand, and as wide as the
+  door's shape makes it). All are TEXTURES entries over `AJDR<colour>` (`tools/gfx_hinge.py`, EVE_COLOUR).
+- **Its glow**: a colour door on the eve glows in its colour, as a new door does in every level (radius 80).
+- **Its name** in what the player reads is its colour (`AjarHinge.Name`): "You pick up the BLUE door.", "The BLUE
+  door is 128 wide, and this frame 64.", "You swap the VIOLET door for the GREEN one." The night room's door is
+  VIOLET in every message (not "night room's": "You swap the BLUE door for the night room's one" reads badly, and in
+  every level the night room's door is a colour). The Chasm's door stays "Chasm's"; with `AJAR_LOOK27=0` and in the
+  HINGE lab the names stay "No. n".
+- **The far side's surround**: the night room's door's far side (the night room's west end, a recess of Ajar's)
+  wears VIOLET's surround on the eve (AJTR5, AJTF5), as a colour door's far side does in every level: textures only.
+  Doors 1, 2, 3 have no recess on their far side (the far face is id's doorway's face, flush with the room's wall,
+  moved 16 or 24 into the room by `deepen`): a surround there needs geometry, and was not made.
+- **AFTER is unchanged**: id's leaves with their brass numerals, the plates over the doorways at both times, the
+  boarded doorway. The HINGE lab is unchanged.
+
+**The switch `AJAR_LOOK27`** is no longer a choice: unset or 1, the Institute's look with these colour doors on the
+eve (`user_look27` 1 in sector 95; `hinge.zs` `Institute(n)` holds whenever it is set); 0, the lab's first take
+(id's textures, id's leaves at both times), kept; 2 is refused by the build with words that say why.
+
+**Removed**: `institute_door` (the panelled green double door drawn for AJAR_LOOK27=2) and its patches AJHIL1..3, 5;
+id's leaves on the eve (the old default). "Owed", MAP27, the item "The leaves on the eve: Vadim chooses", struck.
+
+**Files**: `tools/gfx_hinge.py` (EVE_COLOUR, the TEXTURES entries; institute_door gone), `tools/look27.py`
+(setting(), the docstring), `tools/map_vacant.py` (the night room's far side's surround on the eve, the docstring),
+`src/zscript/hinge.zs` (Institute, Colour, Name, the glow in ShowDoor, the comments), `src/zscript/map27test.zs`
+(the tour's captions name the colours; no check changed).
+
+**What the tests print** (a full build, the switch unset):
+- MAP27 MODES 1 to 8 `failed=0`, checks 60, 27, 33, 37, 8, 68, 51, 4 (no check compared a door's name or picture:
+  none changed); MODE 9, the tour, 51 shots; HINGE 1 to 6 `failed=0` (30, 32, 27, 19, 5, 20); no script errors.
+- puzzle27: the same nine lines (states=144202, wayOut=yes moves=12, secretWayOut=yes moves=10, ok=1,
+  noBreachFails=1).
+- mapcheck 72 problems, 568 things; thingcheck 5; itemcheck 4: as before.
+- `AJAR_LOOK27=0` (a quick build): MAP27 MODE 1 `failed=0` (60).
+- The tour's views of the doors on the eve (8, 9, 11, 12, 16, 23, 42 to 50) show the colour doors: leaning upright at
+  128 wide, the glyphs whole and not mirrored; hung (the leaf open at the jamb); door 1's far face the BLUE door shut
+  under its brass plate; the BLUE door in the hand; the night room's west end in VIOLET's surround (43).
+
+**Not tested.** Seen in shots only (software GL under Xvfb, where the glow does not show), not in play.
+`AJAR_LOOK27=0` in anything but MAP27 MODE 1.

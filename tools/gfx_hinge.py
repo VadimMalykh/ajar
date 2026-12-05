@@ -14,13 +14,16 @@ Ajar's own drawing:
   AJHN1..AJHN4   patch: the brass numeral plate, 20 by 28
   AJHP A..D 0    sprite: the same plate over the mouth of the door's own room (a wall sprite)
   AJHSEAL        texture: a doorway boarded up for good (AFTER, where the eve left it empty), 128 by 128
-MAP27's eve in the Institute's look with its leaves (AJAR_LOOK27=2, tools/look27.py; hinge.zs Institute()): doors 1, 2,
-3 and the night room's (Look 1, 2, 3, 5) are the Institute's panelled double doors in its oil paint (MAP11's Post Box:
-the lobby's green), drawn here at the size of id's door each stands for, with the same brass numeral (none on 5):
-  AJHIL1..3, 5   patch: the door
-  AJV1..3, 5 A0  sprite: leaning and hung (as AJHn)
-  AJHIH1..3, 5   graphic: in the hand
-  AJHIB1..3, 5   texture: seen shut from its own room (AJHIB5 drawn 128 high, as AJHB5)
+MAP27's eve in the Institute's look (AJAR_LOOK27 unset or 1, tools/look27.py; hinge.zs Institute()): doors 1, 2, 3 and
+the night room's (Look 1, 2, 3, 5) are the Institute's ordinary colour doors, the doors every level of it has (PLAN.md,
+"MAP27: the eve's doors are the Institute's ordinary doors"): BLUE, GREEN, YELLOW and VIOLET (EVE_COLOUR; RED is the
+level's found door). Nothing is drawn here: each is 128 wide, so it is a double door, two of the game's leaves of its
+colour side by side (gfx.door's AJDR<colour>, 64 by 96, twice: a 128 by 96 picture), with no numeral (the glyph and
+the colour are its name), scaled in TEXTURES to the size of id's door it stands for:
+  AJV1..3, 5 A0  sprite: leaning and hung (shown 64 by 96 at scale 1, as AJHn: hinge.zs and leaf.zs scale it to the
+                 door's size, 128 wide)
+  AJHIH1..3, 5   graphic: in the hand, 96 high as every door in the hand, as wide as the door's shape makes it
+  AJHIB1..3, 5   texture: seen shut from its own room, the door's size (AJHIB5 128 high, as AJHB5)
 """
 import random
 
@@ -63,51 +66,8 @@ def seal():
     return im
 
 
-INSTITUTE = (1, 2, 3, 5)             # the looks that have the Institute's door (hinge.zs Institute): not The Chasm's (6)
-
-
-def institute_door(n):
-    """The Institute's panelled double door for look n, as big as id's door it stands for: two leaves in the lobby's
-    green oil paint (gfx_institute's Post Box), two raised panels each, the paint flaking, a steel kick plate, the
-    handles at the meeting stiles."""
-    import gfx_institute as I
-    w, h = DOORS[n][1], DOORS[n][2]
-    rnd = random.Random(2700 + n)
-    c = shade(I.IGREEN, 0.92)
-    im = Img(w, h, c)
-    for y in range(h):
-        for x in range(w):
-            im.set(x, y, shade(c, 1 + rnd.uniform(-0.03, 0.03)))
-    rail, stile, low = max(8, h // 12), 10, max(12, h // 8)
-    mid = round(h * 0.56)
-    for x0 in (0, w // 2):
-        x1 = x0 + w // 2
-        for (py0, py1) in ((rail, mid - 4), (mid + 5, h - low - 4)):
-            px0, px1 = x0 + stile, x1 - stile
-            im.rect(px0, py0, px1, py1, shade(c, 0.9))
-            im.rect(px0, py0, px1, py0 + 1, shade(c, 0.6))              # the panel sunk into its frame
-            im.rect(px0, py0, px0 + 1, py1, shade(c, 0.66))
-            im.rect(px0, py1 - 1, px1, py1, shade(c, 1.22))
-            im.rect(px1 - 1, py0, px1, py1, shade(c, 1.16))
-            im.rect(px0 + 4, py0 + 4, px1 - 4, py1 - 4, shade(c, 1.04))  # its raised field
-            im.rect(px0 + 4, py0 + 4, px1 - 4, py0 + 5, shade(c, 1.18))
-            im.rect(px0 + 4, py1 - 5, px1 - 4, py1 - 4, shade(c, 0.74))
-        im.rect(x0 + 2, h - low + 2, x1 - 2, h - 2, shade(I.KHAKI, 0.9))     # the kick plate, steel
-        im.frame(x0 + 2, h - low + 2, x1 - 2, h - 2, shade(I.KHAKI, 0.6), 1)
-        for xx in (x0 + 5, x1 - 6):
-            im.set(xx, h - low + 5, shade(I.KHAKI, 1.4))
-            im.set(xx, h - 5, shade(I.KHAKI, 1.4))
-    im.rect(w // 2 - 1, 0, w // 2 + 1, h, shade(c, 0.42))                  # where the leaves meet
-    for hx in (w // 2 - 7, w // 2 + 5):                                   # the handles
-        im.rect(hx, mid - 14, hx + 2, mid + 6, (52, 48, 40))
-        im.rect(hx, mid - 14, hx + 1, mid + 6, (110, 100, 80))
-    im.frame(0, 0, w, h, shade(c, 0.45), 2)
-    I.peel(im, rnd, 4, h - low, 4, (150, 140, 112))                      # the paint come away in flakes
-    I.drips(im, rnd, 3, (96, 78, 48), 0, h // 2)
-    I.scuffs(im, rnd, h - low - 20, h - 2, 30, (40, 36, 32))
-    I.grime(im, rnd, 14)
-    im.noise(3, 2705 + n)
-    return im
+EVE_COLOUR = {1: 2, 2: 3, 3: 4, 5: 5}      # look -> its colour on the eve (BLUE, GREEN, YELLOW, VIOLET; hinge.zs Colour):
+                                           # not The Chasm's (6), id's at both times
 
 
 def make(out):
@@ -124,17 +84,13 @@ def make(out):
         tex.append(f"Graphic AJHH{n}, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
         tall = f"\tYScale {h / 128:.6f}\n" if n == 5 else ""
         tex.append(f"WallTexture AJHB{n}, {w}, {h}\n{{\n{tall}{body}}}\n")
-    tex.append("\n// MAP27's eve, AJAR_LOOK27=2 (tools/gfx_hinge.py): the Institute's panelled doors, Ajar's brass numerals\n")
-    for n in INSTITUTE:
+    tex.append("\n// MAP27's eve (tools/gfx_hinge.py): the Institute's colour doors, two of the game's leaves side by side\n")
+    for n, c in EVE_COLOUR.items():
         face, w, h = DOORS[n]
-        out[f"patches/AJHIL{n}.png"] = institute_door(n).png()
-        body = f'\tPatch "AJHIL{n}", 0, 0\n'
-        if n <= 4:
-            body += f'\tPatch "AJHN{n}", {w // 2 - PW // 2}, 12\n'
-        sx, sy = w / 64, h / 96
-        tex.append(f"Sprite AJV{n}A0, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset {w // 2}, {h}\n{body}}}\n")
-        tex.append(f"Graphic AJHIH{n}, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
-        tall = f"\tYScale {h / 128:.6f}\n" if n == 5 else ""
-        tex.append(f"WallTexture AJHIB{n}, {w}, {h}\n{{\n{tall}{body}}}\n")
+        body = f'\tPatch "AJDR{c}", 0, 0\n\tPatch "AJDR{c}", 64, 0\n'          # gfx.door(c), twice: 128 by 96
+        tex.append(f"Sprite AJV{n}A0, 128, 96\n{{\n\tXScale 2.0\n\tYScale 1.0\n\tOffset 64, 96\n{body}}}\n")
+        tex.append(f"Graphic AJHIH{n}, 128, 96\n{{\n\tXScale {128 * h / (96 * w):.6f}\n\tYScale 1.0\n{body}}}\n")
+        tall = 128 if n == 5 else h
+        tex.append(f"WallTexture AJHIB{n}, 128, 96\n{{\n\tXScale {128 / w:.6f}\n\tYScale {96 / tall:.6f}\n{body}}}\n")
     out["textures/AJHSEAL.png"] = seal().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
