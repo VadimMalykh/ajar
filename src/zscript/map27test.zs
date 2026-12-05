@@ -3,8 +3,9 @@
 //   1  the model's shortest way, from tic 1 to the end of the level: its ten moves of doors by real USE, every
 //      doorway, portal and the ten-year frame walked; on foot between places by walks where the way is the level's own
 //      (the night room's passage, the red door's arch, room 8's stairs, the arch to the closet under the octagon), the
-//      player put down within a place elsewhere; AFTER the red skull is given (its own way is id's level; switch 727's
-//      guard is MODE 3's), the rest walked: doorway 1, doorway 2, id's lift 70, the red door, the corridor, the night
+//      player put down within a place elsewhere; AFTER the three skulls taken where id put them (the yellow by a pose
+//      into its vault, doorway 3 opened with it and walked, the blue, the blue door and switch 727 by real USE, the red
+//      on block 50 come down to 8), the rest walked: doorway 1, doorway 2, id's lift 70, the red door, the corridor, the night
 //      room, into the brass frame's mouth: the level ends (levelExited; the done line from WorldUnloaded).
 //   2  AFTER as the level begins: door 114's old self onto the night room, the night room, the corridor, the red door
 //      from behind, the cellar teleporter to 54 and back into the hall, doorways 2 and 3 sealed, the breach both ways
@@ -300,11 +301,29 @@ class Map27Test : HingeTest
 		if (At()) UseAt(mo, AF + 2, 32);
 		if (Seg(40) && tt == 39) Check("afterD2Opens", Opening(DoorSec(AF + 2)) >= 56, String.Format("open %.0f", Opening(DoorSec(AF + 2))));
 		Walk(mo, "afterD2ToNorthEast", AF + 2, AX + 2, 30);
+		// the three skulls where id put them: the yellow in its vault (a pose into it); doorway 3 (door 3 home: id's
+		// door) opened with it, walked; the blue beyond; the blue door, switch 727 by a real USE through it, the red on
+		// block 50 come down to 8
+		if (At()) { PoseT(mo, 1, 1376, -2144, 0); WalkTo(1440 + SHIFT, -2144); }
+		if (Seg(30) && tt == 29) Check("afterYellowSkullTaken", mo.CountInv("YellowSkull") > 0, Where(mo));
+		if (At()) UseAt(mo, AF + 3, 32);
+		if (Seg(40) && tt == 39) Check("afterD3OpensWithYellow", Opening(DoorSec(AF + 3)) >= 56 && !LinkedTo(AF + 3, AX + 3), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
+		Walk(mo, "afterD3Through", AF + 3, AX + 3, 30);
+		if (At()) { PoseT(mo, 1, -1344, 1728, 0); WalkTo(-1280 + SHIFT, 1728); }
+		if (Seg(30) && tt == 29) Check("afterBlueSkullTaken", mo.CountInv("BlueSkull") > 0, Where(mo));
+		if (At()) { PoseT(mo, 1, 992, 236, 90); PressUse(mo); }
+		if (Seg(50) && tt == 49) { Info(String.Format("the blue door: open %.0f", Opening(level.PointInSector(A(992, 276))))); PoseT(mo, 1, 992, 266, 90); PressUse(mo); }
+		if (At()) Check("afterSwitch727ByUse", lv.redGuards == 1, String.Format("guards %d lowered %d", lv.redGuards, lv.redLowered));
+		if (Seg(200) && tt == 199) Check("afterBlock50At8", abs(FloorOf(A(992, -64)) - 8) < 0.5, String.Format("50 at %.0f", FloorOf(A(992, -64))));
+		// (block 50 is id's knights' pen, held still here: the skull is taken from where it lies, a step east)
+		if (At()) { PoseT(mo, 1, 1022, -32, 0); Keys(WALKKEY); }
+		if (Seg(3) && tt == 2) Keys();
+		if (Seg(30) && tt == 29) Check("afterRedSkullTaken", mo.CountInv("RedSkull") > 0, Where(mo));
 		if (At()) { PoseT(mo, 1, 672, 990, 90); PressUse(mo); }
 		if (Seg(160) && tt == 159) Check("afterLift70Down", abs(mo.pos.z - -120) < 2, Where(mo));
 		// (AFTER id's arch-vile, thing 222, held still at (0, 1408) in the cellar: walks pass south of it, at y 1366)
 		Go("afterLiftToRedDoor", "672,1330;480,1366;200,1366;-90,1366", 1, 230, -90, 1366);
-		if (At()) { mo.GiveInventory("RedSkull", 1); Pose(mo, (-90 + SHIFT), 1408, 180); PressUse(mo); }
+		if (At()) { Pose(mo, (-90 + SHIFT), 1408, 180); PressUse(mo); }
 		if (Seg(40) && tt == 39) Check("afterRedDoorOpens", Opening(level.PointInSector(A(-132, 1408))) >= 56, String.Format("open %.0f", Opening(level.PointInSector(A(-132, 1408)))));
 		if (At()) Path("-232,1408;-232,1500;-232,1600;-200,1664;-60,1664", 1);
 		if (Seg(200) && tt == 199) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
