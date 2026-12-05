@@ -23,7 +23,19 @@
 //      The Chasm's door carried into The Chasm through door 1 and swapped into the far doorway (The Chasm opens onto
 //      itself), swapped back; every pad at both times to corridor 50; a fall into each lava pit at both times to its
 //      pad; the nukage harmless on the eve and not AFTER; AFTER id's line 1093 raising pit 54, its ring and pad with it.
-//   7, 8  (Monster Condo's secret way out and the plain way after it) are stage 2's, with the found door: none now.
+//   7  the model's shortest secret way out from the first tic (six door moves and the lever): the ten-year door; the
+//      store's door from XA hung in doorway 1; AFTER through doorway 1 and the store to id's teleporter 1011 (switch 999
+//      by USE, 1011 walked over), the ledge, down into the cave, the found door taken in the bay (its name, FOUND's
+//      line); out by door 174 from inside by real USE with no card; the ten-year frame, the eve, the cave by door 174's
+//      arch, the found door hung in its frame's twin (FOUND's second line), the found room, the lever; back AFTER,
+//      into the cave again by the store's teleporter (id's door 174 shuts behind the player and asks the blue card
+//      from outside), the found door's old self, the found room, the gate, the secret way: Exit_Secret (MAP34). Its
+//      refusals: the ten-year door at the twin while the found door hangs AFTER; the ten-year door swapped for the found
+//      door AFTER and back; a wide door in the found frame; the found door in a hinge doorway and in the brass frame's
+//      twin; the ten-year door in the found frame once that is empty at both times (it hangs); the found door through
+//      the ten-year door; the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent.
+//   8  after the found door and the lever (by script), the plain way out built (the model's layout of MODE 1, by script)
+//      and taken AFTER with the blue card: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
@@ -49,6 +61,16 @@ class Map27Test : HingeTest
 	Array<int> monCount;
 	int itemsAfter, itemsEve, monstersEve;
 	int secretsAfter, secretsEve, hurtsAfter, hurtsEve;
+	string cybers;
+	// the cave and its bay (MAP10's numbers): the found door's frame is the bay's back (x -1128, y -1728..-1664); the
+	// cave from the ledge's drop round id's cyberdemon (skills 3 to 5) or baron (1 and 2), held at (-1376, -1696) and
+	// (-1408, -1696), to the bay;
+	// the bay to door 174 north round the void block (x -1184..-1088, y -1664..-1440), through the annex, down the
+	// stairs; on the eve from door 174's arch the other way (The Chasm's door leans at (-672, -1600))
+	string LedgeToBay() { return "-1600,-1600;-1300,-1560;-1200,-1640;-1176,-1696"; }
+	string BayTo174() { return "-1200,-1640;-1230,-1500;-1220,-1400;-1040,-1400;-1040,-1600;-800,-1600;-700,-1580;-672,-1560"; }
+	string ArchToBay() { return "-672,-1540;-720,-1560;-800,-1600;-1040,-1600;-1040,-1400;-1220,-1400;-1230,-1500;-1200,-1640;-1176,-1696"; }
+	string BayToArch() { return "-1200,-1640;-1230,-1500;-1220,-1400;-1040,-1400;-1040,-1600;-800,-1600;-720,-1560;-672,-1520;-672,-1400"; }
 
 	bool Testing27() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP27"; }
 	Vector2 E(double x, double y) { return (x + 2 * SHIFT, y); }
@@ -82,7 +104,8 @@ class Map27Test : HingeTest
 		if (!Testing27()) return;
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
-		if (mode == 1) Check("levelEndsToNext", e.NextMap ~== "MAP27", e.NextMap .. " (MAPINFO's next: MAP27 until MAP28 is built)");
+		if (mode == 1 || mode == 8) Check("levelEndsToNext", e.NextMap ~== "MAP27", e.NextMap .. " (MAPINFO's next: MAP27 until MAP28 is built)");
+		else if (mode == 7) Check("levelEndsToTheSecret", e.NextMap ~== "MAP34", e.NextMap .. " (MAPINFO's secretnext: MAP34)");
 		else Check("levelEndsInThisMode", false, e.NextMap);
 		Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 		CVar.FindCVar("ajar_autotest").SetInt(0);      // (MAP27's next is MAP27: the tests are not to start again)
@@ -230,6 +253,8 @@ class Map27Test : HingeTest
 		else if (mode == 4) EveHouse(mo);
 		else if (mode == 5) Company27(mo);
 		else if (mode == 6) Chasm(mo);
+		else if (mode == 7) Secret(mo);
+		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
 		PathTick();
 		Drive27(mo);
@@ -277,6 +302,7 @@ class Map27Test : HingeTest
 		{
 			if (d.args[1] == AjarHinge.HINGE) door[AjarHinge.Num(d)] = d;
 			else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
+			else if (AjarHinge.IsFound(d)) found = d;
 		}
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		// id's monsters: counted by class AFTER (and any on the eve), then held still
@@ -287,6 +313,7 @@ class Map27Test : HingeTest
 		{
 			if (a.bIsMonster && a.health > 0)
 			{
+				if (a is "Cyberdemon" && TimeOf(a) == AjarHinge.AFTER) cybers = cybers .. String.Format("(%.0f,%.0f) sector %d; ", a.pos.x - SHIFT, a.pos.y, a.CurSector.Index());
 				if (TimeOf(a) == AjarHinge.EVE) monstersEve++;
 				else
 				{
@@ -323,6 +350,8 @@ class Map27Test : HingeTest
 			Info(String.Format("doorway %d AFTER: frame %s | far %s | open %.0f | %s", n, Line_(AF + n), Line_(AX + n), Opening(DoorSec(AF + n)), AjarHinge.stateNames[hg.afterState[n]]));
 		}
 		Info("night room: " .. Line_(AX + 4) .. " | " .. Line_(EX + 4) .. " | brass " .. Line_(BR_A) .. " | " .. Line_(BR_E) .. " | ten " .. Line_(TEN_A) .. " | " .. Line_(TEN_E));
+		Info("the found door " .. DoorS(found) .. "; its frame " .. Line_(FD_A) .. " | " .. Line_(FD_E) .. " | its far side " .. Line_(FX_A) .. " | " .. Line_(FX_E));
+		Info("AFTER's cyberdemons: " .. cybers);
 		Info("The Chasm: its door's far side " .. Line_(AX + CH) .. " | " .. Line_(EX + CH) .. " | the far doorway " .. Line_(DK_A) .. " | " .. Line_(DK_E));
 		// The Chasm's pads: one teleport line of each pad (its back the pad), AFTER then the eve
 		for (int t = 1; t <= 2; t++)
@@ -478,7 +507,8 @@ class Map27Test : HingeTest
 			Check("afterChasmShut", Walled(AX + CH, "AJHSEAL") && Walled(DK_A, "AJHSEAL"), Line_(AX + CH) .. " (The Chasm's door leans on the eve: AFTER it hangs nowhere); " .. Line_(DK_A) .. " (the far doorway, empty)");
 			Check("eveChasmShut", Walled(EX + CH) && Walled(DK_E), Line_(EX + CH) .. "; " .. Line_(DK_E));
 			// id's exit: no exit line and no exit switch at either time (sector 149 and its switch 784 cut away); only
-			// the night room's mouths (HOME_MOUTH), once the way out is built
+			// the night room's mouths (HOME_MOUTH), once the way out is built, and AFTER the secret way's Exit_Secret
+			// behind the found room's gate (Ajar's own, at x -960..-896, y -1744: told, not counted)
 			int exits = 0, switches = 0;
 			string s = "";
 			for (int i = 0; i < level.lines.Size(); i++)
@@ -486,6 +516,8 @@ class Map27Test : HingeTest
 				Line l = level.lines[i];
 				int t = when.TimeOf(l.v1.p);
 				if (t != AjarHinge.AFTER && t != AjarHinge.EVE) continue;
+				Vector2 lm = (l.v1.p + l.v2.p) / 2;
+				if (l.special == 244 && t == AjarHinge.AFTER && (lm - A(-928, -1744)).Length() < 2) { Info(String.Format("the secret way's Exit_Secret: line %d", l.Index())); continue; }
 				if ((l.special == 243 || l.special == 244) && l.GetID(0) != HOME_MOUTH) { exits++; s = s .. String.Format("line %d special %d; ", l.Index(), l.special); }
 				for (int k = 0; k < 2; k++)
 				{
@@ -822,6 +854,12 @@ class Map27Test : HingeTest
 			int wantItems = (sk <= 1 ? 165 : 171) + 26;      // (The Chasm's 26 at every skill: id's 28 but the island's two)
 			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d, The Chasm's 26 with them), the eve %d", itemsAfter, wantItems, itemsEve));
 			Check("noMonstersOnTheEve", monstersEve == 0, String.Format("%d", monstersEve));
+			// id's cyberdemon in the cave (MAP10's 179 / 183) on skills 3 to 5, not on 1 and 2
+			int cy = 0;
+			let ci = ThinkerIterator.Create("Cyberdemon");
+			Actor cd;
+			while (cd = Actor(ci.Next())) if (cd.health > 0 && TimeOf(cd) == AjarHinge.AFTER && (cd.CurSector.Index() == level.PointInSector(A(-1300, -1600)).Index() || cd.CurSector.Index() == level.PointInSector(A(-1600, -1400)).Index() || cd.CurSector.Index() == level.PointInSector(A(-1150, -1696)).Index())) cy++;
+			Check("cyberdemonInTheCaveForTheSkill", cy == (sk >= 2 ? 1 : 0), String.Format("skill %d (Doom's %d): %d in the cave; ", sk, sk + 1, cy) .. cybers);
 		}
 		// a monster opens an old door and follows: doorway 2 AFTER is the night room's door's old self, onto the night
 		// room. The player through it; the door shuts; an imp in the yard opens it and comes through after him
@@ -1050,12 +1088,320 @@ class Map27Test : HingeTest
 	}
 	Array<Inventory> pier;
 
+	// === MODE=7: the secret way out ===============================================================================
+	void PullLever(Actor mo)
+	{
+		Line lev = Lever();
+		Vector2 m = (0, 0); if (lev) m = (lev.v1.p + lev.v2.p) / 2;
+		Info("the lever: " .. (lev ? String.Format("line %d at (%.0f,%.0f)", lev.Index(), m.x, m.y) : "none"));
+		if (!lev) return;
+		Vector2 n = (lev.delta.y, -lev.delta.x).Unit();
+		if (level.PointInSector(m + n * 32) != lev.frontsector) n = -n;
+		Pose(mo, m.x + n.x * 32, m.y + n.y * 32, VectorAngle(-n.x, -n.y));
+		PressUse(mo);
+	}
+	// AFTER from the store's east end to the ledge: switch 999 by USE (doors 28 and 30), west over 1011
+	void StoreToLedge(Actor mo, string name)
+	{
+		if (At()) { PoseT(mo, 1, 2000, 1600, 180); PressUse(mo); }
+		if (Seg(40) && tt == 39) Path("1872,1600", 1);
+		if (Seg(60) && mo.pos.x < 1000 + SHIFT) StopPath();     // (teleported: the walk ends there)
+		if (At()) { StopPath(); Check(name, TimeOf(mo) == AjarHinge.AFTER && mo.CurSector == level.PointInSector(A(-1920, -1696)), Where(mo)); }
+	}
+	void Secret(Actor mo)
+	{
+		if (At())
+		{
+			Check("foundHangsAfterAtStart", found && found.frame == F(FD_A) && LinkedTo(FD_A, FX_A) && !found.IsOld() && !F(FD_E).door && Walled(FD_E) && Gate() && Opening(Gate()) < 1,
+				DoorS(found) .. "; " .. Line_(FD_A) .. "; " .. Line_(FD_E));
+			Check("foundInTheBay", found && (found.pos.xy - A(-1128, -1696)).Length() < 48 && found.CurSector == level.PointInSector(A(-1150, -1696)), DoorS(found));
+			Actor sp = null;
+			let si = ThinkerIterator.Create("InvulnerabilitySphere");
+			Actor a;
+			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.AFTER && (a.pos.xy - A(-1152, -1696)).Length() < 40) sp = a;
+			Check("idsSphereInTheBayAfter", sp != null, sp ? Where(sp) : "none");
+			bool eveSphere = false;
+			si = ThinkerIterator.Create("InvulnerabilitySphere");
+			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.EVE) eveSphere = true;
+			Check("bayEmptyOnTheEve", !eveSphere && !F(FD_E).door, Line_(FD_E));
+		}
+		// 1: the ten-year door taken AFTER; before it is hung, the found frame's twin refuses it (the found door hangs
+		// AFTER); AFTER at the found door it is a swap (the frame, then empty at both times, takes it), swapped back
+		if (At()) { Pose(mo, ten.pos.x, ten.pos.y + 40, 270); ten.Used(mo); }
+		if (At()) Check("s1TenTaken", h.carried == ten, SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At()) Check("tenRefusedInFoundTwinWhileFoundHangs", h.carried == ten && !F(FD_E).door && found.frame == F(FD_A) && Said("door hangs in this frame"), SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At()) Check("tenSwapsForFoundAfter", ten.frame == F(FD_A) && h.carried == found && LinkedTo(FD_A, FD_E), SaidNow() .. "; " .. DoorS(ten));
+		if (At()) { h.said = ""; UseLeaf(mo, ten); }
+		if (At()) Check("foundSwappedBackAfter", found.frame == F(FD_A) && h.carried == ten && LinkedTo(FD_A, FX_A) && !found.IsOld(), SaidNow() .. "; " .. DoorS(found) .. "; " .. Line_(FD_A));
+		// 2: hung in its own frame (in the start room's south wall)
+		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
+		if (At()) Check("s2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
+		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
+		// the eve: W through doorway 2 (the night room's door) into the night room, the passage, 152's arch, XB, XA
+		Walk(mo, "eveD2IntoTheNightRoom", EF + 2, EX + 4, 30);
+		if (At()) PoseT(mo, 2, -2096, -500, 270);
+		Go("eveNightRoomTo152", NightRoomTo152(), 2, 240, -1632, -700);
+		Go("eve152ToXA", From152ToXA(), 2, 330, -1420, -920);
+		// 3: the store's door, leaning in XA
+		if (At()) { Pose(mo, door[1].pos.x - 40, door[1].pos.y, 0); door[1].Used(mo); }
+		if (At()) Check("s3TakeNInXA", h.carried == door[1], SaidNow());
+		// (a wide door in the found frame's twin: refused; put down at the bay and back in XA)
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At()) { Check("wideDoorRefusedByTheFoundFrame", h.carried == door[1] && !F(FD_E).door && h.said != "", SaidNow()); PoseT(mo, 2, -1420, -920, 0); }
+		// back to W: XA, XB, 152's arch, the passage, the night room, through the night room's door into the yard
+		Go("eveXATo152", To152FromXB(), 2, 420, -1632, -776);
+		Go("eve152ToNightRoom", PassageToNightRoom(), 2, 240, -2096, -500);
+		Walk(mo, "eveNightRoomToTheYard", EX + 4, EF + 2, 30);
+		// 4: hung in doorway 1, its own: AFTER id's door 44 as id made it
+		if (At()) UseAt(mo, EF + 1, 32);
+		// (a door in its own doorway opens plainly onto its own room: no portal)
+		if (At()) Check("s4HangNInD1", door[1].frame == F(EF + 1) && !h.carried && !L(EF + 1).getPortalDestination() && hg.afterState[1] == AjarHinge.S_DOOM_OWN, SaidNow() .. "; " .. Line_(EF + 1) .. "; AFTER " .. AjarHinge.stateNames[hg.afterState[1]]);
+		if (At()) PoseAt(mo, TEN_E, 48);
+		Walk(mo, "tenBackToAfter", TEN_E, TEN_A, 30);
+		// AFTER: doorway 1 (id's door 44) into the store; the store to its east end (put down), 999, 1011, the ledge
+		if (At()) UseAt(mo, AF + 1, 32);
+		if (Seg(40) && tt == 39) Check("afterD1OpensOntoTheStore", Opening(DoorSec(AF + 1)) >= 56 && !L(AF + 1).getPortalDestination(), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
+		Walk(mo, "afterD1IntoTheStore", AF + 1, AX + 1, 30);
+		if (At()) Info("(the store to its east end by switch 999: put down)");
+		StoreToLedge(mo, "after1011ToTheLedge");
+		if (At()) Check("foundSeenFromTheLedge", mo.CheckSight(found, SF_IGNOREVISIBILITY) && abs(Actor.DeltaAngle(mo.angle, mo.AngleTo(found))) < 15, String.Format("angle to it %.1f; ", Actor.DeltaAngle(mo.angle, mo.AngleTo(found))) .. Where(mo));
+		// off the ledge, round id's cyberdemon and baron, to the bay
+		Go("afterOffTheLedge", "-1824,-1696;-1700,-1696", 1, 90, -1700, -1696);
+		Go("afterCaveToTheBay", LedgeToBay(), 1, 260, -1176, -1696);
+		// 5: the found door taken: its name, FOUND's first line (said once, at the swap above)
+		if (At()) { h.said = ""; UseLeaf(mo, found); }
+		if (Seg(2) && tt == 1) Check("s5FoundTakenAfter", h.carried == found && !F(FD_A).door && hg.foundTakenSays == 1 && found.Label() != "", SaidNow() .. String.Format("; its name: %s; FOUND's line said %d times (the first taking, at the swap above)", found.Label(), hg.foundTakenSays));
+		if (At()) Check("foundFrameEmptyAfter", !F(FD_A).door && !F(FD_E).door && Walled(FD_A), Line_(FD_A));
+		// with it in hand: a hinge doorway (doorway 3, empty on the eve) and the brass frame's twin (empty) refuse it
+		if (At()) { h.said = ""; UseAt(mo, EF + 3, 32); }
+		if (At()) Check("foundRefusedByDoorway3", h.carried == found && !F(EF + 3).door && hg.foundRefuseSays == 1 && Said("A found door goes where it was found."), SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, BR_E, 32); }
+		if (At()) Check("foundRefusedByTheBrassTwin", h.carried == found && !F(BR_E).door && hg.foundRefuseSays == 2 && Said("A found door goes where it was found."), SaidNow());
+		// the ten-year door in the found frame now that it is empty at both times: it hangs (by script, the found door
+		// kept aside), joins the bay's two times; then back in its own frame
+		if (At()) { AjarDoor keep = h.carried; Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); tenKeep = keep; }
+		if (At())
+		{
+			Check("tenHangsInEmptyFoundFrame", ten.frame == F(FD_A) && LinkedTo(FD_A, FD_E) && LinkedTo(FD_E, FD_A), SaidNow() .. "; " .. DoorS(ten) .. "; " .. Line_(FD_A));
+			Carry(ten); h.UseFrame(F(TEN_A), mo); h.carried = tenKeep;
+			Info("the ten-year door back: " .. DoorS(ten) .. "; in hand " .. DoorS(h.carried));
+		}
+		// out of the cave by door 174 from inside (id's line 750), no card: the bay, the annex, down the stairs
+		if (At()) PoseT(mo, 1, -1176, -1696, 180);
+		Go("afterBayTo174", BayTo174(), 1, 400, -672, -1560);
+		if (At()) { PoseT(mo, 1, -672, -1540, 90); PressUse(mo); }
+		if (Seg(50) && tt == 49) Check("afterDoor174FromInsideNoCard", OpenAt(A(-672, -1496)) >= 56 && !mo.CountInv("BlueCard"), String.Format("open %.0f", OpenAt(A(-672, -1496))));
+		Go("afterOutOfTheCave", "-632,-1490;-632,-1440;-632,-1380", 1, 100, -632, -1380);
+		if (At()) Check("afterOutInW", mo.CurSector == level.PointInSector(A(-632, -1380)) && h.carried == found, Where(mo));
+		// the found door through the ten-year door (narrow: it passes), to the eve (put down at the start room)
+		if (At()) { Info("(W to the start room AFTER: put down)"); PoseAt(mo, TEN_A, 48); }
+		Walk(mo, "foundPassesTenYear", TEN_A, TEN_E, 30);
+		if (At()) Check("foundInHandOnEve", h.carried == found && TimeOf(mo) == AjarHinge.EVE && hg.narrowSays == 0, Where(mo));
+		// the eve: door 174's arch into the cave (put down in the octagon's hall before it), to the bay
+		if (At()) { Info("(the start room to the octagon's hall on the eve: put down)"); PoseT(mo, 2, -672, -1400, 270); }
+		Go("eveArch174IntoTheCave", "-672,-1480;-672,-1540", 2, 70, -672, -1540);
+		Go("eveCaveToTheBay", ArchToBay(), 2, 420, -1176, -1696);
+		// 6: hung in its frame's twin on the eve: FOUND's second line; its old self AFTER
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (Seg(2) && tt == 1) Check("s6FoundHungOnEve", found.frame == F(FD_E) && !h.carried && hg.foundHungSays == 1 && Said("Ten years on it still hangs there"), SaidNow());
+		if (At()) { AjarDoor o = F(FD_A).door; Check("foundOldSelfAfter", o && o.IsOld() && o.oldOf == found && LinkedTo(FD_A, FX_A), DoorS(o) .. "; " .. Line_(FD_A)); }
+		// the two narrow doors at the found frame (puzzle27.py SWAPS), each case's outcome in the log and checked to be
+		// coherent (each door in one place, the found door's old self AFTER exactly while it hangs on the eve)
+		// case 5: AFTER the ten-year door at the found door's old self: refused with the old door's words
+		if (At()) { Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At()) Check("case5TenRefusedByFoundOldSelf", h.carried == ten && F(FD_A).door && F(FD_A).door.oldOf == found && found.frame == F(FD_E) && Said("Rusted to its frame.") && Incoherent() == "",
+			SaidNow() .. ";" .. Incoherent());
+		// case 4: on the eve the ten-year door in hand at the found door the player hung there
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At())
+		{
+			swap4 = h.carried == found && ten.frame == F(FD_E);
+			Info("case 4 (the eve, the ten-year door at the found door hung there): " .. (swap4 ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case4Coherent", Incoherent() == "", Incoherent());
+		}
+		// case 3 after 4 (the ten-year door hung on the eve in the twin, the found door in hand): USE there again
+		if (At()) { h.said = ""; if (swap4) UseAt(mo, FD_E, 32); }
+		if (At() && swap4)
+		{
+			swap3a = h.carried == ten && found.frame == F(FD_E);
+			Info("case 3 after 4 (the eve, the found door at the ten-year door hung in the twin on the eve): " .. (swap3a ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case3AfterCase4Coherent", Incoherent() == "", Incoherent());
+		}
+		// case 3 as from case 1: the ten-year door hung AFTER in the found frame (by script, the found door taken off
+		// the eve), the found door in hand walked through it to the eve, and USE at the twin there
+		if (At())
+		{
+			if (ten.frame) { h.carried = null; Carry(ten); }
+			if (found.frame) { h.carried = null; Carry(found); }
+			PoseAt(mo, FD_A, 48);
+			h.carried = ten;
+			h.UseFrame(F(FD_A), mo);
+			h.carried = found;
+			Info("case 3 set up: " .. FoundState());
+		}
+		if (At()) Check("case3SetUp", ten.frame == F(FD_A) && LinkedTo(FD_A, FD_E) && h.carried == found && Incoherent() == "", FoundState() .. ";" .. Incoherent());
+		Walk(mo, "case3FoundThroughTenToTheEve", FD_A, FD_E, 30);
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At())
+		{
+			swap3b = h.carried == ten && found.frame == F(FD_E);
+			Info("case 3 (the eve, the found door at the ten-year door hung AFTER, seen in the twin): " .. (swap3b ? "a swap" : "no swap") .. "; " .. SaidNow() .. "; " .. FoundState());
+			Check("case3Coherent", Incoherent() == "", Incoherent());
+		}
+		// back as before the cases (by script): the found door hung on the eve, its old self AFTER, the ten-year door in
+		// its own frame, empty hands
+		if (At())
+		{
+			if (ten.frame && ten.frame != F(TEN_A)) { AjarDoor k = h.carried; h.carried = null; Carry(ten); h.carried = k; }
+			if (found.frame != F(FD_E))
+			{
+				if (found.frame) { h.carried = null; Carry(found); }
+				h.carried = found; found.carried = true;
+				h.UseFrame(F(FD_E), mo);
+			}
+			if (ten.frame != F(TEN_A)) { h.carried = ten; ten.carried = true; h.UseFrame(F(TEN_A), mo); }
+			h.carried = null;
+		}
+		if (At()) Check("casesDoneStateRestored", found.frame == F(FD_E) && F(FD_A).door && F(FD_A).door.oldOf == found && ten.frame == F(TEN_A) && !h.carried && Incoherent() == "",
+			FoundState() .. ";" .. Incoherent());
+		// the found room on the eve, through the found door: the lever
+		if (At()) PoseT(mo, 2, -1176, -1696, 0);
+		Walk(mo, "eveFoundRoomThrough", FD_E, FX_E, 30);
+		if (At()) PullLever(mo);
+		if (Seg(120) && tt == 119) Check("leverOpensGateAfter", Gate() && Opening(Gate()) >= 90, String.Format("gate open %.0f", Opening(Gate())));
+		// back: the found door, the cave, door 174's arch, W (put down at the start room), the ten-year door
+		Walk(mo, "eveFoundRoomBack", FX_E, FD_E, 30);
+		if (At()) PoseT(mo, 2, -1176, -1696, 180);
+		Go("eveBayToTheArch", BayToArch(), 2, 420, -672, -1400);
+		if (At()) { Info("(the octagon's hall to the start room on the eve: put down)"); PoseAt(mo, TEN_E, 48); }
+		Walk(mo, "tenToAfterAgain", TEN_E, TEN_A, 30);
+		// AFTER into the cave again: doorway 1 into the store, the store's teleporter to the ledge (door 174 has shut
+		// behind the player: from W it asks the blue card)
+		if (At()) Info(String.Format("door 174 AFTER now: open %.0f", OpenAt(A(-672, -1496))));
+		if (At()) UseAt(mo, AF + 1, 32);
+		Walk(mo, "afterD1IntoTheStoreAgain", AF + 1, AX + 1, 40);
+		if (At()) Info("(the store to its east end by switch 999: put down)");
+		StoreToLedge(mo, "after1011ToTheLedgeAgain");
+		Go("afterOffTheLedgeAgain", "-1824,-1696;-1700,-1696", 1, 90, -1700, -1696);
+		Go("afterCaveToTheBayAgain", LedgeToBay(), 1, 260, -1176, -1696);
+		// the found door's old self into the found room; the gate; the secret way: Exit_Secret
+		if (At()) PoseT(mo, 1, -1176, -1696, 0);
+		Walk(mo, "afterFoundRoomByOldSelf", FD_A, FX_A, 30);
+		if (At()) Check("afterGateOpen", Gate() && Opening(Gate()) >= 90, String.Format("gate open %.0f", Opening(Gate())));
+		if (At()) { Sector g = Gate(); Vector2 gc = (0, 0); if (g) gc = g.centerspot; Pose(mo, gc.x, gc.y - 64, 90); Keys(WALKKEY); }
+		if (Seg(30) && tt == 29) Info(String.Format("in the secret way: music %s; %s", c.playing, Where(mo)));
+		if (Seg(200) && tt == 199) Check("theSecretWayEndsTheLevel", false, Where(mo));
+	}
+	AjarDoor tenKeep;
+	bool swap4, swap3a, swap3b;
+	// the found door and the ten-year door: where each is
+	int Places(AjarDoor d)
+	{
+		int n = h.carried == d ? 1 : 0;
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next())) if (f.door == d) n++;
+		return n;
+	}
+	int OldSelves(AjarDoor d)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor e;
+		while (e = AjarDoor(it.Next())) if (e.IsOld() && e.oldOf == d) n++;
+		return n;
+	}
+	// what is incoherent about them, or "": a door in no place or two, a frame not holding its door, the found door's
+	// old self AFTER other than exactly while the found door hangs on the eve
+	string Incoherent()
+	{
+		string bad = "";
+		if (Places(found) != 1) bad = bad .. String.Format(" the found door in %d places;", Places(found));
+		if (Places(ten) != 1) bad = bad .. String.Format(" the ten-year door in %d places;", Places(ten));
+		if (found.frame && found.frame.door != found) bad = bad .. " the found door's frame does not hold it;";
+		if (ten.frame && ten.frame.door != ten) bad = bad .. " the ten-year door's frame does not hold it;";
+		if (h.carried == found && found.frame) bad = bad .. " the found door in hand and hung;";
+		if (h.carried == ten && ten.frame) bad = bad .. " the ten-year door in hand and hung;";
+		AjarDoor o = F(FD_A).door;
+		bool oldThere = o && o.IsOld() && o.oldOf == found;
+		bool onEve = found.frame == F(FD_E);
+		if (oldThere != onEve) bad = bad .. String.Format(" the found door's old self AFTER %s while the found door %s on the eve;", oldThere ? "there" : "missing", onEve ? "hangs" : "does not hang");
+		if (OldSelves(found) != (onEve ? 1 : 0)) bad = bad .. String.Format(" %d old selves of the found door;", OldSelves(found));
+		if (OldSelves(ten)) bad = bad .. String.Format(" %d old selves of the ten-year door;", OldSelves(ten));
+		return bad;
+	}
+	string FoundState()
+	{
+		return "in hand " .. (h.carried ? h.carried.Label() : "nothing") .. "; " .. DoorS(found) .. "; ten-year " .. DoorS(ten) .. "; found frame AFTER holds " .. DoorS(F(FD_A).door)
+			.. ", on the eve " .. DoorS(F(FD_E).door) .. "; " .. Line_(FD_A) .. "; " .. Line_(FD_E);
+	}
+
+	// === MODE=8: the plain way out after the secret's moves ========================================================
+	void PlainAfterSecret(Actor mo)
+	{
+		if (At()) { Carry(found); h.UseFrame(F(FD_E), mo); h.carried = null; Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
+		if (Seg(120) && tt == 119)
+			Check("foundAndLeverDone", found.frame == F(FD_E) && F(FD_A).door && F(FD_A).door.oldOf == found && Gate() && Opening(Gate()) >= 90, DoorS(found) .. String.Format("; gate open %.0f", Opening(Gate())));
+		// the model's layout of MODE 1 (by script): the hall's door in doorway 1, the exit's in doorway 2, The Chasm's in
+		// doorway 3, the store's in the far doorway, the night room's in the bare doorway
+		if (At())
+		{
+			HangIn(door[CH], EF + 3, mo); h.carried = null;
+			HangIn(door[1], DK_E, mo); h.carried = null;
+			HangIn(door[4], BR_E, mo); h.carried = null;
+			HangIn(door[2], EF + 1, mo); h.carried = null;
+			HangIn(door[3], EF + 2, mo); h.carried = null;
+		}
+		if (At())
+		{
+			AjarDoor o = F(BR_A).door;
+			Check("plainLayoutBuilt", !h.carried && door[2].frame == F(EF + 1) && door[3].frame == F(EF + 2) && door[CH].frame == F(EF + 3) && door[1].frame == F(DK_E) && door[4].frame == F(BR_E), Mouths());
+			Check("wayOutBuiltAfterSecret", o && o.IsOld() && o.oldOf == door[4] && h.wayOutBuilt && AllExit(AjarHinge.AFTER) && found.frame == F(FD_E) && Opening(Gate()) >= 90, DoorS(o) .. "; " .. Mouths());
+		}
+		// AFTER from the start: out with the blue card (given in the south-east hall), into the brass frame's mouth
+		if (At()) PoseT(mo, 1, -1312, 2080, 0);
+		OutWithTheBlueCard(mo, "8", 1, 2);
+		if (At()) Path("-2096,-488;-1900,-488", 1);
+		if (Seg(200) && tt == 199) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
+	}
+
 	// === MODE=9: views ============================================================================================
 	void V(Actor mo, int n, Vector2 p, double ang, string what, double pitch = 0)
 	{
+		if (tic == 20 + 70 * n - 1) Console.MidPrint(smallfont, "");      // (no door's words left on a shot)
 		if (tic == 20 + 70 * n) { Pose(mo, p.x, p.y, ang, pitch); Info(String.Format("view %d: %s; %s", n, what, Where(mo))); }
 	}
 	bool Before(int n) { return tic == 20 + 70 * n - 5; }
+	// id's held monsters out of a shot: each within r of the line of sight from p to q moved aside, square to it, to a
+	// place where it fits (else left)
+	void Aside(Vector2 p, Vector2 q, double r)
+	{
+		Vector2 d = q - p;
+		double len = d.Length();
+		Vector2 u = d / len, n = (-u.y, u.x);
+		for (int i = 0; i < held.Size(); i++)
+		{
+			Actor a = held[i];
+			if (!a || a.health <= 0) continue;
+			Vector2 w = a.pos.xy - p;
+			double along = w dot u, off = w dot n;
+			if (along < 0 || along > len || abs(off) > r + a.radius) continue;
+			Vector3 was = a.pos;
+			bool moved = false;
+			for (int k = 0; k < 6 && !moved; k++)
+			{
+				double side = (k % 2 ? -1 : 1) * (r + a.radius + 16 + 48 * (k / 2));
+				Vector2 to = p + u * along + n * side;
+				a.SetOrigin((to.x, to.y, a.floorz), false);
+				a.SetZ(a.CurSector.floorplane.ZAtPoint(to));
+				if (a.TestMobjLocation() && a.CurSector.floorplane.ZAtPoint(to) - was.z < 25) moved = true;
+				else a.SetOrigin(was, false);
+			}
+			Info(String.Format("aside for the shot: %s from (%.0f,%.0f) %s", a.GetClassName(), was.x, was.y, moved ? String.Format("to (%.0f,%.0f)", a.pos.x, a.pos.y) : "not moved"));
+		}
+	}
 	void Views27(Actor mo)
 	{
 		V(mo, 0, A(-1312, 2080), 0, "AFTER: the start (id's), facing east");
@@ -1064,7 +1410,8 @@ class Map27Test : HingeTest
 		V(mo, 3, Off(EF + 1, 200), InAngle(EF + 1) + 180, "the eve: doorway 1 empty (a wall), from the yard");
 		V(mo, 4, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: doorway 2, the night room's door (VIOLET) hung in it, from the yard");
 		V(mo, 5, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: doorway 3 empty (a wall), from the octagon");
-		V(mo, 6, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 sealed, from the yard");
+		if (Before(6)) Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
+		V(mo, 6, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 sealed, from the yard (id's monsters in the way moved aside)");
 		V(mo, 7, Off(AF + 2, 200), InAngle(AF + 2) + 180, "AFTER: doorway 2, the night room's door's old self (id's door wearing BIGDOOR6)");
 		V(mo, 8, Off(AF + 3, 160), InAngle(AF + 3) + 180, "AFTER: doorway 3 sealed, from the octagon");
 		V(mo, 9, E(-1560, -864), 0, "the eve: door 1 (GREEN) leaning in XA, from door 148's arch");
@@ -1077,7 +1424,7 @@ class Map27Test : HingeTest
 		V(mo, 16, E(-2240, -488), 0, "the eve: the night room, bare and lit: the bare doorway in its east end");
 		V(mo, 17, E(-2000, -488), 180, "the eve: the night room's west end: the night room's door's far side in VIOLET's surround");
 		V(mo, 18, A(-2240, -488), 0, "AFTER: the night room, the brass frame (empty) in its east end");
-		V(mo, 19, A(-1632, -660), 270, "AFTER: the passage, south to door 152's inner face (EXITDOOR)");
+		V(mo, 19, A(-1632, -620), 270, "AFTER: the passage, south to door 152's inner face (EXITDOOR), from the passage's north end");
 		V(mo, 20, E(544, 1000), 270, "the eve: the yard, south toward doorway 2");
 		V(mo, 21, A(544, 1000), 270, "AFTER: the yard, south");
 		V(mo, 22, E(-608, 400), 90, "the eve: the round hall, north");
@@ -1088,13 +1435,14 @@ class Map27Test : HingeTest
 		V(mo, 27, A(1216, -272), 0, "AFTER: the south-east hall, east");
 		V(mo, 28, E(-1492, -1528), 0, "the eve: the cave (179), east");
 		V(mo, 29, A(-1492, -1528), 0, "AFTER: the cave (179), east");
-		V(mo, 30, E(-1300, -1100), 90, "the eve: XA (145), north");
+		V(mo, 30, Off(EX + 3, 200), InAngle(EX + 3) + 180, "the eve: XA (161, 145), doorway 3's far face (YELLOW's surround), whole");
 		V(mo, 31, E(-1664, -960), 90, "the eve: XB (141), north to 151 and door 152's arch");
+		if (Before(31)) { HangIn(door[CH], EF + 3, mo); h.carried = null; }      // (for view 34: hung long before it)
 		if (Before(32)) { HangIn(door[2], EF + 1, mo); h.carried = null; }
 		V(mo, 32, Off(EF + 1, 200), InAngle(EF + 1) + 180, "the eve: door 2 (PINK) hung in doorway 1, from the yard");
-		V(mo, 33, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, door 2's old self (BIGDOOR4)");
-		if (Before(34)) { HangIn(door[CH], EF + 3, mo); h.carried = null; }
-		V(mo, 34, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: The Chasm's door hung in doorway 3 (BIGDOOR3), from the octagon");
+		if (Before(33)) Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
+		V(mo, 33, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, door 2's old self (BIGDOOR4) (id's monsters in the way moved aside)");
+		V(mo, 34, Off(EF + 3, 160), InAngle(EF + 3) + 180, String.Format("the eve: The Chasm's door hung in doorway 3 (BIGDOOR3), from the octagon (hung 210 tics before: open %.0f)", Opening(DoorSec(EF + 3))));
 		if (Before(35)) { HangIn(door[3], EF + 3, mo); h.carried = null; }
 		V(mo, 35, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: door 3 (YELLOW) hung in doorway 3, its own");
 		V(mo, 36, Off(AF + 3, 160), InAngle(AF + 3) + 180, "AFTER: doorway 3, id's own door (BIGDOOR1), the yellow card's lock");
@@ -1105,6 +1453,47 @@ class Map27Test : HingeTest
 		V(mo, 40, Off(EX + 2, 160), InAngle(EX + 2) + 180, "the eve: door 2's far side in the south-east hall (PINK's, door 2 hung in doorway 1)");
 		if (Before(41)) Carry(door[1]);
 		V(mo, 41, E(-1312, 2080), 0, "the eve: door 1 (GREEN) in the hand, at the start");
-		cur = 20 + 70 * 41 + 30;
+		if (tic == 20 + 70 * 41 + 10) { h.carried = null; door[1].Show(); }
+		// the found door: AFTER from the ledge where 1011 sets the player down (id's monsters in the line moved aside),
+		// from the cave's middle, close; on the eve the same, the twin empty, then the door hung there; its old self
+		// AFTER; the found room at both times, the lever, the gate open, the secret way
+		if (Before(42))
+		{
+			// id's monsters in the cave (the cyberdemon on this skill) to its north-west corner, out of every view of the
+			// bay; the ledge's secret (id's) found already, so that its words are not on the shots
+			Vector2 park = A(-1640, -1330);
+			for (int i = 0; i < held.Size(); i++)
+			{
+				Actor a = held[i];
+				if (!a || a.health <= 0 || TimeOf(a) != AjarHinge.AFTER) continue;
+				Sector s = a.CurSector;
+				if (s != level.PointInSector(A(-1300, -1600)) && s != level.PointInSector(A(-1600, -1400))) continue;
+				Vector3 was = a.pos;
+				a.SetOrigin((park.x, park.y, 56), false);
+				Info(String.Format("out of the shots: %s from (%.0f,%.0f) to (%.0f,%.0f)", a.GetClassName(), was.x, was.y, a.pos.x, a.pos.y));
+				park.x += 96;
+			}
+			Sector ls = level.PointInSector(A(-1920, -1696));
+			if (ls.isSecret()) ls.ClearSecret();
+			Aside(A(-1920, -1696), A(-1120, -1696), 48);
+		}
+		V(mo, 42, A(-1920, -1696), 0, "AFTER: from the ledge where 1011 sets the player down: the found door in the bay, dead ahead");
+		V(mo, 43, A(-1450, -1560), 338, "AFTER: the found door from the cave's middle");
+		V(mo, 44, Off(FD_A, 120), InAngle(FD_A) + 180, "AFTER: the found door hung in the bay, close (id's sphere before it)");
+		V(mo, 45, E(-1920, -1696), 0, "the eve: from the ledge: the bay, its frame's twin empty");
+		V(mo, 46, E(-1450, -1560), 338, "the eve: the bay from the cave's middle");
+		V(mo, 47, Off(FD_E, 120), InAngle(FD_E) + 180, "the eve: the found frame's twin, empty, close");
+		if (Before(48)) { HangIn(found, FD_E, mo); h.carried = null; }
+		V(mo, 48, Off(FD_E, 120), InAngle(FD_E) + 180, "the eve: the found door hung in the twin, close");
+		V(mo, 49, E(-1920, -1696), 0, "the eve: the found door hung in the twin, from the ledge");
+		if (Before(50)) Aside(Off(FD_A, 120), Off(FD_A, 0), 40);
+		V(mo, 50, Off(FD_A, 120), InAngle(FD_A) + 180, "AFTER: the found door's old self in the bay, close");
+		V(mo, 51, E(-960, -2096), 90, "the eve: the found room from its south wall: the lever in the north wall's west half");
+		V(mo, 52, E(-1008, -1968), 90, "the eve: the lever, close");
+		V(mo, 53, A(-960, -2096), 90, "AFTER: the found room: the gate (shut) in the north wall's east half");
+		if (tic == 20 + 70 * 53 + 10) { Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
+		V(mo, 54, A(-928, -2040), 90, "AFTER: the gate open (the lever pulled on the eve)");
+		V(mo, 55, A(-928, -1900), 90, "AFTER: the secret way out, north from the gate");
+		cur = 20 + 70 * 55 + 30;
 	}
 }

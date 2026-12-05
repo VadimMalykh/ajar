@@ -46,13 +46,24 @@ and lit, the brass frame's twin (230) a bare doorway.
 
 Ids: hinge doorways 131-133 AFTER / 151-153 on the eve (frame faces), far faces 321-323 / 341-343; the night room's
 door's far side 324 / 344; the ten-year frame 121 / 141 (hinge.zs TEN_A, TEN_E); the brass frame 210 / 230; the way
-out's mouths 590 (AFTER only); The Chasm's door's far side 325 / 345, its far doorway 125 / 145. The found door, its
-frame in the cave, its room, the lever and the secret way out are stage 2's (not built).
+out's mouths 590 (AFTER only); The Chasm's door's far side 325 / 345, its far doorway 125 / 145; the found door's frame
+124 / 144, its far side 221 / 241 (RED's).
+
+The found door (stage 2, as built for Monster Condo: map_hinge.found_room, hinge.zs FOUND_A / FOUND_E): Ajar's RED, 64
+wide, hangs AFTER from the first tic, new and open, in frame FOUND_FRAME (124) cut into the back of the cave's 64 wide
+bay (FOUND_CUT: id's line 1014, x -1120, y -1728..-1664, moved 8 west by FOUND_BACK; in sector 183, where id's sphere stands):
+dead ahead of the ledge 180 where id's teleporter 1011 sets the player down, the secret's own way in; not seen from
+the stairs from door 174 (a found door is found). On the eve its twin (144) is bare and the bay empty. Its far side is
+in the south wall of the found room (FOUND_ROOM, the bay's floor), in the void south of the stairs: on the eve the
+lever of the cause in its north wall, AFTER the gate (shut until the cause is 1) and the secret way out behind it
+(secret_way: Exit_Secret, MAPINFO's secretnext MAP34).
 
 The parts check (parts(): the build fails unless it holds): each house flooded on foot from its places' seeds, the
 hinge doorways shut; on the eve four parts, W (with the cross-shaped hall, the console room and the cave), ST, HL and
 XA + XB + NR; AFTER, id's doors taken as passable (148 from XA only), W with the cave by door 174, ST with its one-way
-teleporter to the cave (and so W), HL, XA + XB + NR (XB not back to XA).
+teleporter to the cave (and so W), HL, XA + XB + NR (XB not back to XA). FR (the found room, its gate and the
+secret way, Ajar's own map) is a part of its own at both times, joined to the cave only by the found door's frame
+(fr_check()).
 """
 import math
 import os
@@ -141,6 +152,20 @@ CHASM_FAR_TRIM = ("METAL7", "FLOOR7_1")
 DK = 105                         # the far doorway (the model's FAR): 125 AFTER, 145 on the eve (hinge.zs DK_A, DK_E)
 DK_CUT = (267, 0)                # line 267 (platform 31 to sector 6, cut away), 128 wide
 DK_TRIM = ("METAL5", "FLOOR7_1")
+# the found door (map_hinge's, Ajar's RED): its frame in the back of the cave's bay (line 1014, 64 long, filled), its
+# room and the secret way in the void east and south of it, south of the stairs (their south wall y -1664)
+FOUND_FRAME, FOUND_COLOUR = H.FOUND_FRAME, H.FOUND_COLOUR
+FOUND_CUT = (1014, 0)            # id's line 1014: (-1120, -1664) to (-1120, -1728), the bay's back, facing west
+FOUND_BACK = 8                   # the bay's back moved 8 west (to x -1128: the bay 64 wide, 56 deep), and the recess
+FOUND_STUB = 20                  # behind it 16 + 20 deep (to x -1092): a player (radius 16) reaches the portal at the
+                                 # recess's back (16 behind the face) only with 16 more behind it, and the recess may not
+                                 # touch the corner (-1088, -1664) of the stairs' annex (cut_place's rule)
+FOUND_BAY = 183                  # the bay's sector (the cave's east part)
+FOUND_AT = (-1152, -1696)        # the found door hung AFTER: 24 in front of the frame's face, in the bay
+FOUND_ROOM = (-1056, -2112, -864, -1920)    # the found room (192 by 192; its far side's recess south of it to -2176)
+FOUND_FLOOR = 56                 # the bay's floor
+SECRET_LONG = 192                # the secret way out behind the gate: a passage this long (to y -1712), its last 32
+                                 # past the exit line
 NO_TENYEAR = 9                   # a frame's args[4]: no ten-year door (then.zs)
 CHASM_LEAN = {3: (-2944, 448, 180)}     # door 3 on the eve on platform 31, facing the ledges (MAP24's own coordinates)
 DEST = (-1136, -1100, 90)        # the pads' destination in corridor 50 (where the ledges begin), facing north
@@ -278,6 +303,16 @@ def house(wadf, xl, eve):
         eve_look(p)
     fid = TEN + THEN_ID * (BEFORE if eve else THEN)
     p.cut(*TEN_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
+    # the found door's frame at both times (the eve's twin bare)
+    if p.sectors[FOUND_BAY]["heightfloor"] != FOUND_FLOOR:
+        raise ValueError(f"MAP27: the bay's floor is {p.sectors[FOUND_BAY]['heightfloor']}, not FOUND_FLOOR {FOUND_FLOOR}")
+    l = p.lines[FOUND_CUT[0]]
+    for v in (l["v1"], l["v2"]):
+        x, y = p.verts[v]
+        p.verts[v] = (x - FOUND_BACK, y)
+    p.notes.append(f"line {FOUND_CUT[0]}: the bay's back moved {FOUND_BACK} west (x {-1120 - FOUND_BACK}), the found door's frame in it")
+    fid = FOUND_FRAME + THEN_ID * (BEFORE if eve else THEN)
+    p.cut(*FOUND_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID, stub=FOUND_STUB)
     # id's exit door 152: its inner face (786, made a wall of 152 by trim()) the passage's mouth to the night room
     line, a, b = SEAM
     p.seam(line, (a[0] + dx, a[1]), (b[0] + dx, b[1]))
@@ -439,6 +474,20 @@ def chasm(wadf, xl, eve):
     return p
 
 
+def secret_way(m, t, at):
+    """The secret way out behind the found room's gate, AFTER (map_hinge.found_room): a short passage in the look of
+    the secret ways out (MAP15's rose, ajarmap.way_home(rose=True)); crossing its line SECRET_LONG - 32 along ends the
+    level by Exit_Secret (MAPINFO's secretnext: MAP34). (Monster Condo's, on the found room's floor here.)"""
+    xa, y, xb = at
+    z = FOUND_FLOOR
+    c = t.then
+    look = dict(floor=z, ceil=z + 112, light=160, wall="AJXW2", ftex="AJXG2", ctex="AJXC2", color=ajarmap.ROSE)
+    end = y + SECRET_LONG - 32
+    c.room((xa, y, xb, end), **look)
+    c.room((xa, end, xb, y + SECRET_LONG), **dict(look, ftex="AJXR2"))
+    c.line((xa, end), (xb, end), special=C.SPECIALS["Exit_Secret"], playercross=True)
+
+
 def night_room(m, t, look=None):
     """The night room at both times, and the passage to it from id's exit door 152. `look`: the eve's in the
     Institute's look (look27.own_look: the way to the night room, EV, its walls from the floor up), or None."""
@@ -499,9 +548,11 @@ def own_map():
             t.used(FAR0 + n + THEN_ID * when, f"hinge door {n}'s far side")
     for when in (THEN, BEFORE):
         t.used(TEN + THEN_ID * when, "the ten-year frame")
+        t.used(FOUND_FRAME + THEN_ID * when, "the found door's frame")
         t.used(DK + THEN_ID * when, "The Chasm's far doorway")
         t.used(FAR0 + CHASM_DOOR + THEN_ID * when, "The Chasm's door's far side")
     night_room(m, t, look)
+    H.found_room(m, t, secret=secret_way, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
 
@@ -528,10 +579,74 @@ def level(wadf, xl):
         assert pieces[3].sector_at((x + ox, y + oy)) is not None, f"door {n} leans in the void"
         pieces[3].things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
                                      arg1=HINGE, **every))
+    # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (24 in front of its face, in the bay)
+    after = pieces[0]
+    x, y = FOUND_AT
+    got = after.sector_at((x + SHIFT, y))
+    assert got == FOUND_BAY, f"the found door hangs in sector {got}, not the bay {FOUND_BAY}"
+    after.things.append(dict(x=float(x + SHIFT), y=float(y), angle=180, type=ajarmap.DOOR_T, arg0=ajarmap.far_id(FOUND_COLOUR),
+                             arg1=FOUND_COLOUR, arg2=FOUND_FRAME + THEN_ID * THEN, **every))
     own = own_map()
     C.music_by_place(pieces, own)
     check_void(pieces, own)
+    fr_check(pieces, own)
     return pieces, own
+
+
+def fr_check(pieces, m):
+    """FR, the found room with its gate and the secret way (Ajar's own map), is a part of its own at both times: none
+    of Ajar's other rooms touches it (the night room and its passage), and in each house the found door's frame opens
+    from the cave alone (its recess's sector meets only CV's sectors). ValueError else; its line in the build's notes."""
+    x0, y0, x1, y1 = FOUND_ROOM
+    area = (x0, y0 - ajarmap.DEPTH - ajarmap.STUB, x1, y1 + 16 + SECRET_LONG)      # the far side's recess to the way's end
+    out = []
+    for k, off in ((THEN, SHIFT), (BEFORE, 2 * SHIFT)):
+        box = (area[0] + off - 1, area[1] - 1, area[2] + off + 1, area[3] + 1)
+        inside, touch = 0, []
+        for i, poly in enumerate(m.polys):
+            xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+            pb = (min(xs), min(ys), max(xs), max(ys))
+            if pb[2] < box[0] or pb[0] > box[2] or pb[3] < box[1] or pb[1] > box[3]:
+                continue
+            if box[0] < pb[0] and pb[2] < box[2] and box[1] < pb[1] and pb[3] < box[3]:
+                inside += 1
+            else:
+                touch.append((i, pb))
+        if touch or not inside:
+            raise ValueError(f"MAP27's FR at {k}: {inside} sectors inside, others touching it: {touch}")
+        out.append(inside)
+    for p, when in ((pieces[0], "AFTER"), (pieces[1], "the eve")):
+        fid = FOUND_FRAME + THEN_ID * (BEFORE if p is pieces[1] else THEN)
+        fl = [i for i, l in enumerate(p.lines) if l is not None and l.get("id") == fid]
+        if len(fl) != 1:
+            raise ValueError(f"MAP27: the found door's frame {fid} {when}: {len(fl)} lines")
+        rec = {p.sector_at((FOUND_AT[0] + 24 + 8 + p.dx, FOUND_AT[1]))} - {None}        # (behind the frame's face)
+        if not rec or rec & set(CV_SECS):
+            raise ValueError(f"MAP27: no recess behind the found door's frame {fid} {when}: {sorted(rec)}")
+        # the recess and its stub (new sectors of the cut): what they meet outside themselves must be the cave's
+        ids = len(p.doom["sectors"])
+        near, grew = set(), True
+        while grew:
+            grew = False
+            for i, l in enumerate(p.lines):
+                if l is None or "sideback" not in l:
+                    continue
+                a, b = p.side_sector(i, 0), p.side_sector(i, 1)
+                for u, v in ((a, b), (b, a)):
+                    if u in rec and v not in rec:
+                        if v >= ids:
+                            rec.add(v)
+                            grew = True
+                        else:
+                            near.add(v)
+        if not near or not near <= set(CV_SECS) or len(rec) > 3:
+            raise ValueError(f"MAP27: the found door's frame {fid} {when} (recess {sorted(rec)}) opens onto sectors "
+                             f"{sorted(near)}, not the cave alone")
+    line = (f"MAP27 parts FR: the found room, its gate and the secret way, {out[0]} sectors AFTER, {out[1]} on the eve, "
+            f"touching none of Ajar's other rooms; joined to the cave (sector {FOUND_BAY}) only by the found door's frame "
+            f"{FOUND_FRAME + THEN_ID * THEN} / {FOUND_FRAME + THEN_ID * BEFORE}: ok")
+    PARTS.append(line)
+    pieces[0].notes.append(line)
 
 
 def check_void(pieces, m):
