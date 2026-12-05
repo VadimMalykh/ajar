@@ -39730,16 +39730,20 @@ Doorway 3 asks the yellow card AFTER whatever hangs in it; the exit's door hung 
    the store's door. Hung in doorway 1: the store, and in it the hall's door.
 3. The Chasm's door, from the cave, hung in a doorway: the ledges, quiet, and at their end the exit's door.
 4. The night room's door has to hang in the brass frame, and can be carried there only through the exit's door
-   hung somewhere. Five doors, five doorways, and The Chasm's door cannot hang in its own far doorway: one of the
-   store's, the hall's and the exit's doors ends behind the ledges, and id's layout is never reached.
+   hung somewhere. Five doors, five doorways, and The Chasm's door cannot be left in its own far doorway (hung
+   there it shuts the player in with the ledges, and he swaps it back): one of the store's, the hall's and the
+   exit's doors ends behind the ledges, and id's layout is never reached.
 5. AFTER again. The blue card is always needed (the blue door stands between the exit's door and the night room).
-   Which door went behind the ledges is the level: the exit's door (both cards got at ease, then the ledges under
-   fire to get out), the hall's (the ledges under fire for the blue card), or the store's. The store is the one
-   that is not needed, if the exit's door hangs in doorway 1 or 2 where no lock is: then the yellow card is never
-   fetched, The Chasm's door sits in the yellow doorway and is never opened, and the ledges are walked only on the
-   eve. Whoever sees that the lock stays with the doorway is spared The Chasm AFTER.
-6. The secret way out: the found door in the cyberdemon's cave (behind id's blue door, so the blue card first), its
-   twin frame on the eve in the same place; the rest as built (FOUND's two lines, the lever, the gate, MAP34).
+   Which door went behind the ledges is the level: the exit's door (the ledges under fire once, to get out), the
+   hall's (twice, there and back for the blue card), or the store's. The store is the one that is not needed, if
+   the exit's and the hall's doors hang in doorways 1 and 2, where no lock is, and The Chasm's door in the yellow
+   doorway: then the yellow card is never fetched, The Chasm's door is never opened, and the ledges are walked
+   only on the eve. Whoever sees that the lock stays with the doorway is spared The Chasm AFTER. (Put right by
+   the model, below: the first writing had "if the exit's door hangs in doorway 1 or 2", which is not enough.)
+6. The secret way out: the found door in the cyberdemon's cave, its twin frame on the eve in the same place; the
+   rest as built (FOUND's two lines, the lever, the gate, MAP34). AFTER the cave is behind id's blue door, and also
+   at the end of id's secret teleporter in the store's closet, which asks for no card: who knows Refueling Base's
+   secret reaches the found door with the store's door hung and nothing else.
 
 **The eve's look, where Refueling Base reads as Doom** (from the views; to be settled on a look pass with shots,
 Claude's proposals): the yard is a trench between two walls 256 high (a roofed gallery between the two wings on
@@ -39758,9 +39762,28 @@ room), the eve's table (`tools/look27.py`, from looktry.py's reading), every tes
 skulls, the numerals 1 to 3 over Monster Condo's doorways. The level's name stays; "Ajar's MAP27 hides Doom II's
 MAP27" is given up.
 
-**Open, for Vadim**: the outline as a whole; whether the two back passages may be shut AFTER (the one change to
-id's map that the puzzle needs: with them open, the store and the hall are one part and no door is ever behind the
-ledges for long); the eve's roofs over the yard and the round hall.
+**The model's check** (2026-12-05; `puzzle27rb.py`, written by a worker on Opus from this outline in the manner
+of `tools/puzzle27.py`; not in the repository yet, it goes in with the build; a copy with its output is in
+`~/data-rescue-2026-12-05/map27-refuel-model/`). Ten places at two times, the five wide doors, the ten-year door,
+the found door, the two cards, the blue doors once opened, the lever. With the back passages shut:
+- 466,875 states. The way out in 11 moves of a door, the secret way out in 6 and the lever. From every state both
+  are still reached: nothing is lost, nobody is ever shut in, and no breach is needed.
+- The first walk AFTER, before the eve: the west, the night room and the exit's inner room; no card.
+- 18 layouts end the level. In each the night room's door is in the brass frame, every doorway is full, and the
+  far doorway holds the store's, the hall's or the exit's door (six each); id's layout is not among them. The blue
+  card is needed in all 18. The ledges AFTER: once at the least with the exit's door behind them, twice with the
+  hall's, and with the store's once, or not at all in two layouts: the hall's and the exit's doors in doorways 1
+  and 2 (either way round) and The Chasm's in the yellow doorway. Those two are also the shortest way out.
+- The yellow card is needed in 12 of the 18: whenever the exit's door hangs in the yellow doorway (4), and
+  whenever the yellow doorway stands between the player and a card or the way out.
+- With the back passages open (the same model, a switch): 12 states are lost. The player walks to the hall AFTER
+  before ever being on the eve, takes the blue card, enters the cave, takes the found door down, and with it in
+  the hand can never take up the ten-year door. 63 layouts end the level, many with doorways left empty, 28 of
+  them with no yellow card and no ledges. So the passages shut are not a matter of taste: open, the level is
+  loose and can be lost.
+
+**Open, for Vadim**: the outline as a whole; that the two back passages are shut AFTER (the one change to id's
+map that the puzzle needs, and the model shows why); the eve's roofs over the yard and the round hall.
 
 **The order, once he has read it**: the house read and the model (the session); the level in two stages as before
 (the house at two times with its doors and the night room; then The Chasm, the found door and the secret way out);
