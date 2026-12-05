@@ -806,7 +806,7 @@ class HingeTest : EventHandler
 		View(mo, 14, Off(BIG_E, 200), InAngle(BIG_E) + 180, "the eve: door 2 hung in Ajar's 128 frame (142): room 86 through it");
 		View(mo, 15, (-640 + 2 * SHIFT, -800), 90, "the eve: the middle hall (0), Hell's dressing out, lamps for candles");
 		View(mo, 16, (-640 + SHIFT, -800), 90, "AFTER: the same spot as id made it");
-		View(mo, 17, (-200 + 2 * SHIFT, 1408), 180, "the eve: Hell's red door (82) a bare arch");
-		View(mo, 18, (-200 + SHIFT, 1408), 180, "AFTER: id's red door (82)");
+		View(mo, 17, (-260 + 2 * SHIFT, 1408), 0, "the eve: Hell's red door (82) a bare arch, from the corridor 77");
+		View(mo, 18, (-260 + SHIFT, 1408), 0, "AFTER: id's red door (82), shut, from the corridor 77");
 	}
 }
