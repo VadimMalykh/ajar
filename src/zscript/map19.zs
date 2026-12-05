@@ -799,9 +799,9 @@ class PaperTest : EventHandler
 		for (int n = 1; n <= 7; n++)        // (5 to 7: the courts', 2026-12-05)
 		{
 			if (n == 4) continue;
-			// (5 to 7: off the last desk first, 96 north of this one, or the last desk resets the T set here before
-			// this one is tried)
-			if (n >= 5 && Op()) { Actor d = Spot(DESKS + n); if (d) PoseF(mo, d.pos.x, d.pos.y + 96, 270); Next(); }
+			// (off the last desk first, 96 north of this one (desk 1: south, its wall is north), or the last desk resets
+			// the T set here before this one is tried: until 2026-12-05 desks 1 to 3 were tried with T already 0)
+			if (Op()) { Actor d = Spot(DESKS + n); if (d) PoseF(mo, d.pos.x, d.pos.y + (n == 1 ? -96 : 96), n == 1 ? 90 : 270); Next(); }
 			if (Op()) { dbl.tOff = (96, 0); Info("T set by the script, to try the desk"); Next(); }
 			if (Op() && DeskAt(mo, String.Format("desk%d_resets", n), n)) Next();
 		}
