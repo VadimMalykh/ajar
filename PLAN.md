@@ -40059,6 +40059,10 @@ W counts the recess's two sectors (98).
 it is not: from inside it is a plain door that shuts again (line 750, DR), from W it asks the blue card (751, D1
 blue). MODE 7 goes back into the cave AFTER the way it first came, by the store's switch 999 and teleporter 1011
 (both repeatable): no extra door move, so the model's numbers hold.
+Put right in the model the same day (the session, `tools/puzzle27.py`): door 174 lets him out of the cave and shuts,
+and lets him in from the octagon only with the blue card; no flag. The model then has 300,652 states (it had 466,875
+with the flag) and every other line as before: the way out in 11, the secret way in 6 and the lever, nothing lost from
+either, 18 layouts. The numbers above and in stage 1's section that say 466875 are the first model's.
 
 **The passage to the night room.** Its look is Monster Condo's passage's, as built in stage 1: AFTER WOOD8, FLOOR5_4,
 FLAT5_2 (the way to the night room), on the eve the Institute's corridor (EV, FE, KE). Stage 1's note that it had "no

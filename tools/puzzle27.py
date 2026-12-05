@@ -61,9 +61,11 @@ def walks(t, flags):
     else:
         two("XB", "NR"); two("CC", "CP", "ledges")
         out.append(("ST", "CV", None, "id's teleporter"))
-        out.append(("CV", "W", "d174", "door 174 from inside"))
-        if "B" in flags or "d174" in flags:
-            out.append(("W", "CV", "d174", "blue door 174"))
+        # door 174: from inside (id's line 750) a door that shuts again behind him, from the octagon (line 751) the
+        # blue card's; the card is kept, so no flag (2026-12-06: the first model kept it open once opened from inside)
+        out.append(("CV", "W", None, "door 174 from inside"))
+        if "B" in flags:
+            out.append(("W", "CV", None, "blue door 174"))
         if "B" in flags or "d148" in flags:
             out.append(("XA", "XB", "d148", "blue door 148"))
         if "d148" in flags:
@@ -556,7 +558,8 @@ def check(way=False):
 
 # the session's numbers (the brief of stage 1, 2026-12-05): the way out in 11 door moves, the secret way in 6 and the
 # lever, nothing lost from either, 18 layouts at the end
-WANT = ("puzzle27: states=466875", "puzzle27: wayOut=yes moves=11", "puzzle27: secretWayOut=yes moves=6+lever",
+# (300652 states since door 174 is modelled as id made it; 466875 with the first model's flag)
+WANT = ("puzzle27: states=300652", "puzzle27: wayOut=yes moves=11", "puzzle27: secretWayOut=yes moves=6+lever",
         "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: layoutsAtTheEnd=18", "puzzle27: ok=1")
 
 
