@@ -284,17 +284,22 @@ frame takes any door" (below: the other maps' frames stay owed there).
 
 ### MAP27 "Vacant Possession"
 
-Built (2026-12-05: "MAP27 "Vacant Possession": as built (2026-12-05)", at the end): Monster Condo at two times, the
-five doors, the breach, The Chasm's ledges behind its door, the found door and the secret way out to MAP34. MAP26's
-"puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **A: The house is to be Refueling Base, not Monster Condo** (Vadim, 2026-12-05, after playing it: Monster Condo
-  in the Institute's look is known at once and strange for an Institute; of the candidates shown, "Refuelling base
-  looks good actually"). A new version of the level on Doom II's MAP10: "MAP27: another house, Refueling Base
-  (2026-12-05)", at the end, with its outline (not read by Vadim yet; nothing of it built). Until it is built,
-  MAP27 is Monster Condo's version, and the items below hold for whichever house stands.
+Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling Base: stage 1 as built (2026-12-05)"
+and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end: the house at two times, its three doorways
+and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
+secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
+MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- ~~**A: The house is to be Refueling Base, not Monster Condo**~~ (Vadim, 2026-12-05): built in two stages,
+  2026-12-05 and 2026-12-06.
+- **A: the eve's look pass with shots** (stage 3): the Institute's look stands room by room from
+  `looktry.HAND["MAP10"]`, plain and not looked at with Vadim. By name: **the yard's roof** (it keeps id's sky),
+  **the round hall's roof-light and its dark block** (id's hole to the sky, the block in its middle), **the pods as
+  booths**, **the cave's and the caves' walls on the eve** (papered as rooms), **AFTER's near-black south-east hall
+  and cave in the shots** (id's light). `AJAR_LOOK27=0` is kept but untested on Refueling Base.
 - **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
-  at a walk, and the lava pits' pads (AFTER a fall costs 40 to 60 health) are the places to watch.
+  at a walk, the lava pits' pads (AFTER a fall costs 40 to 60 health), and the cave AFTER with id's cyberdemon
+  (skills 3 to 5) between the ledge and the found door are the places to watch.
 - **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
   ("MAP27 comes just before the trip THEN to the depot").
 - **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
@@ -349,8 +354,9 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played.
 - **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
-  level again. MAP27's secret way out now leads in (built 2026-12-05: the found door, its room and the gate, an
-  Exit_Secret to MAP34: "MAP27 "Vacant Possession": as built (2026-12-05)"); MAP34's own way out is to lead where
+  level again. MAP27's secret way out now leads in (the found door, its room and the gate, an Exit_Secret to MAP34:
+  built 2026-12-05 on Monster Condo, again 2026-12-06 on Refueling Base: "MAP27 on Refueling Base: stage 2 as built
+  (2026-12-06)"); MAP34's own way out is to lead where
   MAP27's plain way out leads (MAP28), or as Vadim says then.
 
 ### Across the maps: seen early, explained later
@@ -37955,6 +37961,9 @@ decided, with its model; the look board for the eve; the build, as one version w
 
 ## MAP27 "Vacant Possession": the version as decided (2026-12-05, Claude on Fable; not read by Vadim)
 
+(History: Monster Condo's. The house is Refueling Base since 2026-12-06; how MAP27 stands now: "MAP27 on Refueling
+Base: stage 1 as built (2026-12-05)" and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end.)
+
 Decided by the session on Vadim's "All agreed, please save in plan and start working on it" (the concept, above):
 every particular here is Claude's and none of it has been read by him. It settles the concept's "Open, for the
 version as decided". The house's rooms are the session's own reading of Monster Condo from the `doom2.wad` on this
@@ -38988,6 +38997,9 @@ MAP28's start.
 
 ## MAP27 "Vacant Possession": as built (2026-12-05)
 
+(History: Monster Condo's. The house is Refueling Base since 2026-12-06; how MAP27 stands now: "MAP27 on Refueling
+Base: stage 1 as built (2026-12-05)" and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end.)
+
 Built from "the version as decided" (above) in two stages by workers on Opus, in the worktree `map27`
 (`tools/map_vacant.py`, `src/zscript/map27.zs`, `map27test.zs`, the model `tools/puzzle27.py`; the rules are the
 hinge lab's, `hinge.zs`). **Not played by hand**, and no fight tuned. The eve wears the hinge lab's first take,
@@ -39317,6 +39329,9 @@ desks are by the walls, out of the way.
 
 ## MAP27: the eve in the Institute's look (built 2026-12-05)
 
+(History: Monster Condo's. The house is Refueling Base since 2026-12-06; how MAP27 stands now: "MAP27 on Refueling
+Base: stage 1 as built (2026-12-05)" and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end.)
+
 Built as "MAP27: the eve wears the Institute's look" (above) asked, on Monster Condo's eve copy only (piece 2, x +
 10240): look 3 ("Post Box", `AJI<part>3`), room kind by room kind, in `tools/look27.py` (called by `eve_look` in
 `tools/map_vacant.py`). Geometry, the puzzle, the rules, AFTER, The Chasm, the found door and the ten-year door are as
@@ -39574,6 +39589,9 @@ north of it.
 
 ## MAP27: the eve's doors are the Institute's ordinary doors (built 2026-12-05)
 
+(History: Monster Condo's. The house is Refueling Base since 2026-12-06; how MAP27 stands now: "MAP27 on Refueling
+Base: stage 1 as built (2026-12-05)" and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end.)
+
 Vadim, 2026-12-05, after playing MAP27: "why we have door question? We already have doors in institute, here they
 should be the same, no new doors that we didn't have before."
 
@@ -39652,7 +39670,7 @@ under the opening's) now hides the top of the one leaf's glyph (the two leaves' 
 **Not tested.** Seen in shots only (software GL under Xvfb, where the glow does not show), not in play.
 `AJAR_LOOK27=0` in anything but MAP27 MODE 1.
 
-## MAP27: another house, Refueling Base (2026-12-05; the outline is Claude's on Fable, not read by Vadim, nothing built)
+## MAP27: another house, Refueling Base (2026-12-05; the outline is Claude's on Fable, not read by Vadim; stage 1 built, see "stage 1 as built" below)
 
 **Vadim**, 2026-12-05, after playing MAP27 as built ("I tried and it looks pretty good"), of the lobby's yard on
 the eve (Monster Condo's first view: the hole to the sky, the pool, the stepped platform and the octagon): "could we
@@ -39941,3 +39959,124 @@ point". And: "It should be visibly the red door of course, the same as another D
 - The alcove's floor and ceiling are the source's Doom look (FLOOR4_8, CEIL3_5), not the stores' alcove's (the
   Institute's corridor flats there); the leaf's DOOR3 sits whole at the neck and shifted at the stores'. Both are
   open to a word from Vadim.
+
+## MAP27 on Refueling Base: stage 1 as built (2026-12-05)
+
+Built by Claude on Opus from the Fable session's brief, in the worktree `map27-refuel`; not played by hand. MAP27
+"Vacant Possession" stands on Doom II's MAP10 (Refueling Base) instead of Monster Condo, at two times, with three
+hinge doorways, five doors, the night room behind id's exit door and The Chasm. The found door and the secret way
+out (stage 2) and the eve's look pass (stage 3) are not built: see "Owed", MAP27, item A.
+
+**Files.** `tools/map_vacant.py` (the house; its docstring is the full account), `tools/puzzle27.py` (the new model),
+`tools/look27.py` (the eve's look from `looktry.HAND["MAP10"]`), `tools/gfx_hinge.py` (EVE_COLOUR), `tools/classic.py`
+and `tools/build.py` (MAP10's checksum, the model's line), `src/zscript/hinge.zs` (the eve's colours, AFTER's leaves
+with no numeral, doorway 3's lock kept), `src/zscript/map27.zs`, `src/zscript/map27test.zs` (rewritten),
+`src/mapinfo.txt`, `tools/smoke_MAP27_*.cfg` (7 and 8 removed).
+
+**What stands, by number** (MAP10's own coordinates; AFTER is MAP10 + (5120, 0), the eve MAP10 + (10240, 0)):
+- Doorways (id's door sectors, frame face / far face): 1 = 44 (215 / 214, the yard to the store), 2 = 65 (201 / 202,
+  the yard to the south-east hall), 3 = 162 (701 / 700, the octagon to XA; id's yellow card lock, special 13 lock 131
+  "any yellow", kept by the doorway whatever hangs in it). Ids 131-133 AFTER, 151-153 on the eve; far faces 321-323
+  / 341-343. Each made 32 deep (its far face moved 16 into its own room).
+- Doors: 1 the store's (eve GREEN), 2 the hall's (PINK), 3 the exit's (YELLOW), 4 the night room's (VIOLET, its far
+  side 324 / 344), 5 The Chasm's (BIGDOOR3, far side 325 / 345, far doorway 125 / 145). AFTER id's leaves with no
+  numeral: BIGDOOR4, BIGDOOR4, BIGDOOR1. On the eve as the level begins: 4 hangs in doorway 2; 1 leans in XA at
+  (-1344, -880) facing west (seen from 148's arch); 2 in the store at (544, 1600) facing south (seen from doorway 1's
+  mouth); 3 on The Chasm's far platform; 5 in the cave at (-672, -1600) facing north (seen from 174's arch).
+- id's exit 149 and its switch 784 cut away at both times; id's exit door 152 opens from the passage too (its inner
+  face 786, Door_Raise by tag 10960). The passage: north from 152 (x -1664..-1600, y -736..-616), then west
+  (x -2160..-1664, y -680..-616), 128 high, WOOD8 AFTER, the night room's look on the eve. The night room 320 by 256 at x -2288..-1968, y -616..-360, floor
+  16; the brass frame 210 / 230 in its east end, the night door's far side in its west end; HOME_MOUTH 590.
+- The back passages (78, 79, 80, 81, 85; 74, 75, 76) cut away at both times, their mouths (lines 662, 682, 685,
+  664) walls; id's switch 369 a plain wall (SHAWN3). The blue card's closet 94 opens by 465 as id made it.
+- The ten-year frame 121 / 141 in the start room 134's south wall (line 78, x -1296..-1360, y 2048), a quarter turn
+  right from the start (-1312, 2080) facing east; the ten-year door AFTER leans at (-1252, 2068) facing north.
+- The eve: 23 of id's 30 shut sectors open (the build's notes list each with its trigger made inert), 44, 65 and
+  162 hinge doorways, 75, 76, 81, 85 cut away; teleporters 903, 904, 905, 907 and 1011 inert; lifts 590, 855 (177),
+  946 (59), 592 (176) and the block 25 (821-824) work; no damage, no secret sectors.
+- The parts check in the build: AFTER "W 96 sectors, ST 145 sectors, HL 13 sectors, XA+XB+NR 11 sectors; ST reaches
+  W and the cave by id's teleporter; XB reaches [141, 142, 146, 151, 152, 'NR']; reached from none of them: [101,
+  143]: ok"; the eve "W 96 sectors, ST 48 sectors, HL 13 sectors, XA+XB+NR 11 sectors; reached from none of them:
+  [101, 143, 180]: ok".
+- The model: "model=Refueling Base, id's back passages shut; states=466875; wayOut=yes moves=11; secretWayOut=yes
+  moves=6+lever; lostFromTheWayOut=0; lostFromTheSecret=0; layoutsAtTheEnd=18; ok=1", about ten seconds, run by
+  every build (no cache needed: the 1m49s of the outline was the design report's layouts, which the build skips).
+- AFTER, id's monsters and items: skill 1-2 103 monsters, 165 items; skill 3 156, 171; skill 4-5 279, 171. The
+  Chasm 0 / 4 / 10 monsters, 26 items. Keys: the blue card in closet 93, the yellow card in 35.
+
+**Choices the brief left open.** The ten-year wall (above: in view a quarter turn from the start, void behind it).
+The exit's door YELLOW on the eve (ORANGE 9 and TEAL 8 have no whole colour door with a surround in the game).
+MAP27's music stays D_ROMER2 AFTER. The passage's west leg is 64 wide but opens into the night room over x
+-2160..-1968, so that the room's candelabrum at its corner stands inside the room, not in the mouth's way (with a
+narrow mouth the test's walk into the brass frame stuck on it). HL counts the light room 73. The eve's secret sectors
+are taken off too (nothing to count on the eve). `AJAR_LOOK27=0` kept, not tested on Refueling Base.
+
+**Tests** (`src/zscript/map27test.zs`): MODE 1 the way out, 55 checks (the level ends at tic 6437 to the next map);
+MODE 2 AFTER at the start, 29; MODE 3 the rules, 55; MODE 4 the eve's house, 58; MODE 5 the company, 13; MODE 6 The
+Chasm, 68; MODE 9 the views, 42 shots (sheet: 0 checks). All failed=0. Modes 7 and 8 (the secret way) are stage 2's. id's monsters are
+held still by taking their AjarSense every tic (eight.zs's manner): held but not stripped, a monster that saw the
+player through a hinge door woke while still dormant and walked into the tests' way. The free layouts of MODE 3 are
+set by script and given the blue card by script; MODE 6 puts The Chasm's door down in the store by script.
+
+**Checks** (`tools/classic.py` of MAP27): mapcheck 55 problems (24 WALL, 29 SLOT, 2 SECRETS, 1 VOID: the AjarThen
+thing at (0, 0)), thingcheck 6 (STUCK), itemcheck 7 (OUT OF REACH): all of id's own geometry and things (Refueling
+Base's and The Chasm's), none in Ajar's rooms or at a hinge doorway; the same kinds as Monster Condo's 72 / 5 / 4.
+
+**Not done, not tested.** Not played by hand; no fight tuned. The eve's look not looked at room by room (the sheet of
+MODE 9 only). The found door, its room, the lever, the secret way out (stage 2). The passage has no look of its own.
+
+## MAP27 on Refueling Base: stage 2 as built (2026-12-06)
+
+Built by Claude on Opus from the Fable session's brief, in the worktree `map27-refuel`, on stage 1; not played by
+hand. The found door and the secret way out to MAP34 stand on Refueling Base, with Monster Condo's rules
+(`map_hinge.found_room`, hinge.zs FOUND_A / FOUND_E, the four narrow-door swaps) and the model's (`tools/puzzle27.py`,
+unchanged).
+
+**The wall chosen (the Fable session's choice, option A).** No wall of the cave is seen both from the foot of the
+stairs inside door 174 (they see only the east face of the void block, line 774) and from the ledge 180 (it sees only
+west faces). The frame is in **line 1014, the back of the 64 wide bay in the cave's east wall** (x -1120, y
+-1728..-1664, sector 183, id's invulnerability sphere in it): dead ahead of the ledge where id's teleporter 1011 sets
+the player down, the secret's own way in, 2.3 degrees off his facing (MODE 7 checks it by sight); not seen from the
+stairs, which is right for a found door. The bay's back is moved **8 west** (to x -1128: the bay 64 wide, 56 deep):
+the frame's recess must be 16 + 17 or more deep for a player to reach the portal at its back, and at 64 wide behind
+x -1120 it would touch the corner (-1088, -1664) of the stairs' annex (Piece.cut's rule); 16 + 20 now, to x -1092.
+
+**The numbers.** The found door's frame 124 AFTER / 144 on the eve (FOUND_CUT line 1014, FOUND_BACK 8, FOUND_STUB
+20); the found door (RED) hung AFTER from the first tic at (-1152, -1696), facing west; on the eve the bay empty and
+the twin bare. The found room 192 by 192 at x -1056..-864, y -2112..-1920 (FOUND_ROOM), floor 56 (the bay's), in the
+void south of the stairs; its far side (221 / 241) in its south wall, its recess to y -2176; on the eve the lever in
+the north wall's west half (cause 950); AFTER the gate (tag 950, x -960..-896) in the north wall's east half and the
+secret way behind it, 64 wide, north to y -1712 (48 short of the stairs' south wall), its Exit_Secret line at y -1744
+(MAPINFO's secretnext MAP34). The looks are Monster Condo's: on the eve the Institute's lab (look27.own_look "lab"),
+AFTER the found room's own and the secret way in the rose's look.
+
+**The parts check** gains FR: "MAP27 parts FR: the found room, its gate and the secret way, 6 sectors AFTER, 3 on the
+eve, touching none of Ajar's other rooms; joined to the cave (sector 183) only by the found door's frame 124 / 144:
+ok" (fr_check: no other own room within FR's box at either time; the frame's recess meets only the cave's sectors).
+W counts the recess's two sectors (98).
+
+**The way back AFTER.** The model takes door 174 as open from W once it was opened from inside ("d174"). In id's map
+it is not: from inside it is a plain door that shuts again (line 750, DR), from W it asks the blue card (751, D1
+blue). MODE 7 goes back into the cave AFTER the way it first came, by the store's switch 999 and teleporter 1011
+(both repeatable): no extra door move, so the model's numbers hold.
+Put right in the model the same day (the session, `tools/puzzle27.py`): door 174 lets him out of the cave and shuts,
+and lets him in from the octagon only with the blue card; no flag. The model then has 300,652 states (it had 466,875
+with the flag) and every other line as before: the way out in 11, the secret way in 6 and the lever, nothing lost from
+either, 18 layouts. The numbers above and in stage 1's section that say 466875 are the first model's.
+
+**The passage to the night room.** Its look is Monster Condo's passage's, as built in stage 1: AFTER WOOD8, FLOOR5_4,
+FLAT5_2 (the way to the night room), on the eve the Institute's corridor (EV, FE, KE). Stage 1's note that it had "no
+look of its own" was wrong; nothing changed.
+
+**Tests** (`src/zscript/map27test.zs`): MODE 7 the secret way, 60 checks (the level ends at tic 4251 to MAP34);
+MODE 8 the plain way after it, 14 (ends at tic 1077 to MAP27); MODE 5 now also counts id's cyberdemon in the cave, 14
+(1 on skill 3, none on skill 1: run at both); MODE 2's "id's exit gone" tells the secret way's Exit_Secret apart (29);
+MODES 1, 3, 4, 6 as in stage 1 (55, 55, 58, 68); MODE 9, 56 views: 6 and 33 with id's zombieman moved aside, 19 from
+the passage's north end (its north leg is 120 long: no further back is possible), 30 doorway 3's far face whole, 34 The Chasm's door hung 210 tics before (on the eve a hung door
+stands open: it is not shut), no door's words on any shot; new 42 to 55: the found door AFTER from the ledge (id's
+cyberdemon moved to the cave's north-west corner for the shots, the ledge's secret marked found), from the cave's
+middle and close; on the eve the same, empty and hung; its old self AFTER; the found room at both times, the lever,
+the gate shut and open, the secret way.
+
+**Not done, not tested.** Not played by hand; no fight tuned (the cyberdemon stands between the ledge and the found
+door on skills 3 to 5). The eve's look pass (stage 3).

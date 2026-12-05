@@ -43,18 +43,21 @@
 // The ten-year door's frame is narrow (64): a door wider than that in the hand (a hinge door, GREEN) does not go
 // through it, at either time, either way (Narrow: the frame's lines block the player, as a squeeze does, ajar.zs
 // Squeeze); empty hands and a narrow door pass, and monsters as before.
-// Music: then.zs and classic.zs play by time; AFTER's piece is the house's own (SetThenMusic("D_ROMER2")).
+// Music: then.zs and classic.zs play by time; AFTER's piece is the house's own (SetThenMusic("D_ROMER2"); MAP27's house
+// on Refueling Base plays it too, by place: tools/map_vacant.py MUSIC).
 //
-// MAP27 "Vacant Possession" (tools/map_vacant.py, map27.zs) is built on this handler (Vacant(): the map's name). There
-// doors 1 to 3 are id's 114, 87 and 27 (doorways 131-133 AFTER, 151-153 on the eve) and door 4 is the night room's
-// door: id's BIGDOOR6 by name with no numeral (Look 5: AJH5, AJHH5, AJHB5, tools/gfx_hinge.py), its far side the night
-// room's west end (324 AFTER, 344 on the eve), with no doorway of its own (FrameId(4, t) is no line: every doorway
-// step below passes it by). Door 5 is The Chasm's door: id's BIGDOOR3 by name with no numeral (Look 6: AJH6, AJHH6,
-// AJHB6), its far side where id's blue door 179 of MAP24 stood (325 AFTER, 345 on the eve), no doorway of its own either.
-// The Chasm's far doorway (DK_A, DK_E) is a frame of Ajar's, 128 wide, boarded up AFTER while empty (FarDoorway). The
-// plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates). On the eve (unless built with
-// AJAR_LOOK27=0) doors 1, 2, 3 and the night room's are the Institute's ordinary colour doors, BLUE, GREEN, YELLOW and
-// VIOLET, and so named (Institute, Colour, Name); AFTER they are id's, with their numerals.
+// MAP27 "Vacant Possession" (tools/map_vacant.py, map27.zs) is built on this handler (Vacant(): the map's name), on
+// Refueling Base (Doom II's MAP10) since 2026-12-05. There doors 1 to 3 are id's 44, 65 and 162 (doorways 131-133
+// AFTER, 151-153 on the eve), the store's, the south-east hall's and the exit's, id's BIGDOOR4, BIGDOOR4 and BIGDOOR1
+// by name with no numeral (Look 7, 8, 9: AJH7.., AJHH7.., AJHB7.., tools/gfx_hinge.py), and door 4 is the night room's
+// door: id's BIGDOOR6 by name with no numeral (Look 5: AJH5, AJHH5, AJHB5), its far side the night room's west end (324
+// AFTER, 344 on the eve), with no doorway of its own (FrameId(4, t) is no line: every doorway step below passes it
+// by). Door 5 is The Chasm's door: id's BIGDOOR3 by name with no numeral (Look 6: AJH6, AJHH6, AJHB6), its far side
+// where id's blue door 179 of MAP24 stood (325 AFTER, 345 on the eve), no doorway of its own either. The Chasm's far
+// doorway (DK_A, DK_E) is a frame of Ajar's, 128 wide, boarded up AFTER while empty (FarDoorway). No numeral and no
+// plate anywhere in MAP27 (the lab's looks 1 to 4 and its plates are the lab's). On the eve (unless built with
+// AJAR_LOOK27=0) doors 1, 2, 3 and the night room's are the Institute's ordinary colour doors, GREEN, PINK, YELLOW and
+// VIOLET, and so named (Institute, Colour, Name); AFTER they are id's.
 
 class AjarHinge : EventHandler
 {
@@ -119,8 +122,13 @@ class AjarHinge : EventHandler
 	const CHASM_DOOR = 5;          // MAP27: The Chasm's door (its far side where id's blue door 179 of MAP24 stood)
 	const DK_A = 125;              // MAP27: The Chasm's far doorway (an empty frame AFTER is boarded up: Sync), AFTER
 	const DK_E = 145;              // ... and on the eve
-	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5; door 5, The Chasm's: 6)
-	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : Vacant() && n == CHASM_DOOR ? 6 : n; }
+	// door n's look: its pictures AJHn (MAP27's doors 1 to 3: 7 to 9; door 4, the night room's door: 5; door 5, The
+	// Chasm's: 6)
+	clearscope static int Look(int n)
+	{
+		if (!Vacant()) return n;
+		return n == NIGHT_DOOR ? 5 : n == CHASM_DOOR ? 6 : n >= 1 && n <= 3 ? n + 6 : n;
+	}
 	// its name in what the player reads: "No. n"; MAP27's colour doors (Institute) by their colour, as a door is named in
 	// every level ("The BLUE door is 128 wide, and this frame 64."), the night room's door too (VIOLET: "You swap the
 	// BLUE door for the VIOLET one."); The Chasm's door "Chasm's". The wide doors never leave the eve: in the hand they
@@ -146,8 +154,9 @@ class AjarHinge : EventHandler
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
 		return (me && me.leaves ? me.leaves : BuiltLeaves()) > 0;
 	}
-	// door n's colour on the eve (Institute): 1 BLUE, 2 GREEN, 3 YELLOW, the night room's VIOLET (gfx_hinge.EVE_COLOUR)
-	clearscope static int Colour(int n) { static const int c[] = { 0, 2, 3, 4, 0, 5, 0 }; return c[clamp(Look(n), 0, 6)]; }
+	// door n's colour on the eve (Institute), by its look: MAP27's 1 GREEN (the store's), 2 PINK (the hall's), 3 YELLOW
+	// (the exit's), the night room's VIOLET (gfx_hinge.EVE_COLOUR)
+	clearscope static int Colour(int n) { static const int c[] = { 0, 2, 3, 4, 0, 5, 0, 3, 6, 4 }; return c[clamp(Look(n), 0, 9)]; }
 	// what the build says (before WorldLoaded has read it: the doors are first shown as the level loads): 1, the
 	// Institute's look; -1, none (AJAR_LOOK27=0: no sector has user_look27)
 	clearscope static int BuiltLeaves()
@@ -167,19 +176,17 @@ class AjarHinge : EventHandler
 	// room's door AJHB5 (BIGDOOR6, 112 high, drawn 128 high: gfx_hinge.py)
 	clearscope static string Face(int n)
 	{
-		if (Look(n) == 5) return "AJHB5";
-		if (Look(n) == 6) return "AJHB6";
-		static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7", "BIGDOOR7" };
-		return tex[clamp(n, 0, DOORS)];
+		static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7", "AJHB5", "AJHB6", "BIGDOOR4", "BIGDOOR4", "BIGDOOR1" };
+		return tex[clamp(Look(n), 0, 9)];
 	}
 	clearscope static double Wide(int n) { return 128; }
-	clearscope static double Tall(int n) { return n == 2 ? 96 : Look(n) == 5 ? 112 : 128; }
+	clearscope static double Tall(int n) { int k = Look(n); return k == 2 || k == 9 ? 96 : k == 5 ? 112 : 128; }
 
 	// Show: a hinge door, or an old self of one
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
-		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6' };
+		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6', 'AJH7', 'AJH8', 'AJH9' };
 		static const name inst[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6' };     // the ordinary leaf (Colour)
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
@@ -614,19 +621,23 @@ class AjarHingePlate : Actor
 		AJH4 A -1;
 		AJH5 A -1;
 		AJH6 A -1;
+		AJH7 A -1;
+		AJH8 A -1;
+		AJH9 A -1;
 		AJHP ABCD -1;
 		Stop;
 	}
 }
 
-// At load: the plates over the mouths on the eve (each 2 into the own room, its top 4 under the opening's); MAP27: over
-// both faces of each doorway (the doorway's side and the room's), doors 1 to 3.
+// At load: the plates over the mouths on the eve (each 2 into the own room, its top 4 under the opening's). The hinge lab
+// only: MAP27 has no plates (on Refueling Base, 2026-12-05: no numerals anywhere in it); its MAPINFO does not name this
+// handler, and the level is passed by here as well.
 class AjarHingePlates : EventHandler
 {
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (e.IsSaveGame) return;
-		bool both = AjarHinge.Vacant();
+		if (e.IsSaveGame || AjarHinge.Vacant()) return;
+		bool both = false;
 		for (int k = 0; k < (both ? 2 : 1) * AjarHinge.DOORS; k++)
 		{
 			int n = k % AjarHinge.DOORS + 1;

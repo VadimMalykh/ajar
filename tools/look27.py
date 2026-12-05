@@ -1,29 +1,25 @@
 """MAP27 "Vacant Possession": the eve's house in the Institute's look (PLAN.md, "MAP27: the eve wears the Institute's
-look" and "MAP27: the eve in the Institute's look (built 2026-12-05)"). tools/map_vacant.py's eve_look() calls apply()
-on the eve's copy of Monster Condo (a classic.Piece) and own_look() for the eve's rooms of Ajar's own map (the night
-room and its passage, the found door's room).
+look", "MAP27: the eve in the Institute's look (built 2026-12-05)"; on Refueling Base, "MAP27 on Refueling Base: stage 1
+as built (2026-12-05)"). tools/map_vacant.py's eve_look() calls apply() on the eve's copy of Refueling Base (a
+classic.Piece) and own_look() for the eve's rooms of Ajar's own map (the night room and its passage).
 
 The house always was the Institute's: on the eve it wears MAP11's look 3, "Post Box" (tools/gfx_institute.py, names
-AJI<part>3), room kind by room kind, on id's geometry. Only textures, flats, light and dressing things change; heights,
-lines' specials, the puzzle's things, the doors, the frames and the plates do not. AFTER (Doom's time) and The Chasm
-(id's at both times) are not touched.
+AJI<part>3), room by room, on id's geometry. Only textures, flats, light and dressing things change; heights, lines'
+specials, the puzzle's things, the doors and the frames do not. AFTER (Doom's time) and The Chasm (id's at both times)
+are not touched. Stage 1 is plain (the look pass with shots is stage 3): the rooms are the try-out's reading of
+Refueling Base (tools/looktry.py HAND["MAP10"], each place one of the Institute's room kinds), the yard keeps its sky
+and the round hall its opening, no pictures are hung.
 
 AJAR_LOOK27 (the build's switch):
   unset, 1   the Institute's look, and on the eve the Institute's own doors: doors 1, 2, 3 and the night room's are the
-             game's ordinary colour doors (BLUE, GREEN, YELLOW, VIOLET), drawn as MAP26's wide doors, one ordinary
+             game's ordinary colour doors (GREEN, PINK, YELLOW, VIOLET), drawn as MAP26's wide doors, one ordinary
              leaf (src/zscript/hinge.zs reads the eve's sector LOOK_SECTOR's user_look27; tools/gfx_hinge.py's
-             AJHIB<n> the face seen shut); AFTER id's leaves with
-             their brass numerals, as ever (PLAN.md, "MAP27: the eve's doors are the Institute's ordinary doors")
-  0          the hinge lab's first take (id's textures, the light up, lamps for candles, id's leaves at both times): as
-             before this look
-  (2, the Institute's look with a panelled door drawn for it, and id's leaves on the eve, the old default, are gone:
-  Vadim, 2026-12-05, "no new doors that we didn't have before". 2 is refused.)
+             AJHIB<look> the face seen shut); AFTER id's leaves, no numeral
+  0          id's textures on the eve (the light up, lamps for candles) and id's leaves at both times (not tested on
+             Refueling Base)
 
-The table: each place of the house (puzzle27's names) is one kind of the Institute's rooms (ROWS: wall, floor,
-ceiling). PLACES lists every sector of id's of the eve's copy (MAP27's own numbers; 79, id's exit, is cut away): a
-sector that is in none of the places as read (a passage, a closet, a niche, a door's sector) is in the place it opens
-onto, and where it lies between two, in the smaller one's (by floor area: XC < U < CK < R8 < CE < SW < TW < NW < NE < CH
-< SH). The build checks that every sector is in exactly one place.
+The table: PLACES, from looktry.HAND["MAP10"] (place k: its kind, its sectors), less the sectors map_vacant cuts away
+(id's exit 149, the back passages). The build checks that every sector of the eve's copy is in exactly one place.
 
 How a wall is laid (as the Institute's levels lay theirs): every upper, middle and lower texture of a side of the
 house becomes the wall of its own sector's room, 64 wide, laid by world position (its x offset the side's start
@@ -31,25 +27,21 @@ along the line's direction, so pieces of one wall run on with no seam), and from
 texture's foot on the side's sector's floor whatever the line's pegging): the walls are 256 high (CK, EV 160, PU 192)
 and tile above that. A one-sided wall loses its lower-unpegged flag (it is pegged by its offset instead, so that what
 classic.Piece.cut() makes of it later, a frame's mouth with the wall over it, runs on in line). Instead of the wall:
-  * a wall of id's books (PANBOOK) wears the archive's stack SK, in any room;
+  * a wall of id's books or crates, or of the store's bays' back walls (BOOKS: looktry's CRATES and STACKS) wears the
+    archive's stack SK, in any room;
   * a lower texture under 64 high between two floors of one place (a step, a low platform's front, a crate) the
     riser SR, its top at the higher floor;
   * a side of a sector open to the sky (a yard: its ceiling F_SKY1) the experiment hall's wall EX.
-Kept as they are: both sides of the hinge doorways' frame faces and far faces (KEEP_LINES: map_hinge.hinge_faces's;
+Kept as they are: both sides of the hinge doorways' frame faces and far faces (KEEP_LINES_OF: map_hinge.hinge_faces's;
 arches() changes only heights and specials), a middle texture on a two-sided line that bars a way (blocking); one that
-only dresses goes (none in Monster Condo's house: NOTES says). What classic.Piece.cut() makes (the ten-year frame, the
-found door's frame) and the plates (things) come after and are not touched.
+only dresses goes (NOTES says which). What classic.Piece.cut() makes (the ten-year frame) comes after and is not
+touched.
 Floors and ceilings: the row's; a liquid floor of id's (LIQUID) the pump room's wet floor FP, and its damage off; a
-sky stays sky; the north cellar's ceiling KQ (the pump room's caged lamp) on its one square sector, id's teleporter
-pad 81, panned 32 so that the lamp is whole (gfx_institute.pump_lamp is drawn round the flat's corners).
-Light: id's + H.EVE_LIGHT (at most 240), as the lab's take, and no room under LIGHT_FLOOR (MAP11's darkest room, the
-pump room, 110).
-Things: Hell's and the corpses out (as the lab's take); id's candles and torches out: the Institute's lamps are in its
-ceilings (the tube on each tile of KL, KC, KA, KE; KQ in the pump room), MAP11's way. Nothing is added that stands.
-Pictures without words (PICTURES), laid from the floor up as the walls: the archive's card index in the central hall
-(128 high: its top row of drawers and its plate are under the ceiling), a blackboard on room 8's stair landing (the
-one wall of room 8 high enough, 200: the board is 120 to 196 over the floor). Gauges in the cellar would stand only in
-a room at least 142 high (the dials are 82 to 152 over the floor), and the cellar is 128: not hung.
+sky stays sky; the pump room's caged lamp KQ on the biggest roofed sector of the first pump room (LAMP_SECTOR, panned
+32 so that the lamp is whole).
+Light: id's + H.EVE_LIGHT (at most 240), and no room under LIGHT_FLOOR (MAP11's darkest room, the pump room, 110).
+Things: Hell's and the corpses out; id's candles and torches out: the Institute's lamps are in its ceilings. Nothing is
+added that stands.
 """
 import math
 import os
@@ -67,58 +59,34 @@ ROWS = {                    # an Institute room kind: its wall, floor, ceiling (
 }
 LOOK = 3                    # the Institute's look: MAP11's Post Box
 HEIGHT = {"CK": 160, "PU": 192, "EV": 160}       # gfx_institute.HEIGHT; every other wall 256
-# place: (its row, its sectors). Named as in PLAN.md "the version as decided" ("the house, as read") and puzzle27.py;
-# what each place holds beyond that reading is said beside it.
-PLACES = {
-    # the south hall, the yellow skull's vault and the south-east wing round it (151 to 167, 174, 175: off the hall by
-    # door 164), the yard with the nukage (105 to 110), the west closets (99 to 104, 131 to 134), the east bays
-    # (171 to 186), the closet 112 behind door 113, the hall's two pillars (111, 186)
-    "SH": ("lobby", (94, 95, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 131, 132, 133,
-                     134, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160,
-                     161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179,
-                     180, 181, 182, 183, 184, 185, 186)),
-    # the way round the south-west; block 97 (between it and the south hall) and door 140 (to the twin hall): the
-    # smaller place's
-    "SW": ("corridor", (96, 97, 98, 139, 140, 141, 142)),
-    # the twin hall: its yard 115 with the steps and the ring round it, the pit 117, its north end (122, 123 and 19
-    # behind it)
-    "TW": ("canteen", (19, 115, 116, 117, 118, 119, 122, 123, 124, 125, 126, 127, 128, 135, 136, 137, 138)),
-    "CK": ("cloakroom", (129, 130)),
-    # the central hall, the octagon 28, the blue door's closet 63 and its door 64, the red skull's block 50 and its
-    # four steps, the east closet (53, 54, door 55), the bookcases' closet 74 to 76, the window ledges 1 to 6 and 9, the
-    # west arm's end 7, the fireplaces 88 to 91 and 120, 121, doorway 1's sector 114 (between it and the south hall),
-    # the step 85 before doorway 2
-    "CH": ("archive", (0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 28, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 63, 64,
-                       73, 74, 75, 76, 83, 85, 88, 89, 90, 91, 114, 120, 121)),
-    # room 8, its stairs and the ledge with its steps (12 to 23; door 18 to the central hall, door 13), the crate 25,
-    # doorway 3's sector 27 (between it and the north-west hall)
-    "R8": ("lab", (8, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 25, 27)),
-    # the closet under the octagon, arch 24 and the switch's niche 29
-    "U": ("lab", (24, 29, 30)),
-    # the north-west hall: its yard 31 with the steps, the pit 42, the ring 43, 44, its twin closets 45, 46, the north
-    # end (48 and 47 behind it), the switch's niche 39
-    "NW": ("hall", (26, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48)),
-    # the north-east rooms, the lift 70, the secret passage 92, 93 off 84, doorway 2's sector 87
-    "NE": ("lab", (61, 62, 65, 66, 67, 68, 69, 70, 84, 86, 87, 92, 93)),
-    # the north cellar, the red post 80, id's teleporter pad 81
-    "CE": ("pump", (71, 72, 80, 81)),
-    # the corridor behind the red door, the red door's sector 82, the switch 78
-    "XC": ("way", (77, 78, 82)),
-}
+CUT = (149, 78, 79, 80, 81, 85, 74, 75, 76)      # map_vacant: id's exit and the two back passages, cut away
+
+
+def _places():
+    """place: (its row, its sectors), from the try-out's reading of Refueling Base (looktry.HAND["MAP10"])."""
+    import looktry
+    out = {}
+    for k, (kind, secs) in enumerate(looktry.HAND["MAP10"]):
+        keep = tuple(s for s in secs if s not in CUT)
+        if keep:
+            out[f"R{k}"] = (kind, keep)
+    return out
+
+
+PLACES = None               # (filled by apply(): looktry imports this module)
 KEEP_LINES_OF = ("frame", "far")    # map_vacant.DOORS: each hinge doorway's two face lines
-BOOKS = ("PANBOOK",)
-LIQUID = ("NUKAGE", "FWATER", "BLOOD", "SLIME", "LAVA")
+BOOKS = ("PANBOOK",)        # (+ looktry.CRATES and STACKS["MAP10"]: apply())
+LIQUID = ("NUKAGE", "FWATER", "BLOOD", "SLIME0", "LAVA")     # (looktry's: SLIME09 to 16 are rock and metal)
 SKY = "F_SKY1"
 YARD_WALL = "EX"
 RISER, RISER_MAX = "SR", 64
 STACK = "SK"
 LIGHT_FLOOR = 110
-LAMP_SECTOR = (81, 32)             # the cellar's ceiling lamp KQ: sector, its flat panned
+LAMP_SECTOR = (119, 32)     # the pump room's caged lamp KQ: sector, its flat panned (the biggest roofed sector of the pump
+                            # rooms, as looktry.institute() chooses: the cave by the start's nukage)
 DAMAGE = (4, 5, 7, 11, 16)         # Doom's sector types that hurt (map_vacant.DAMAGE)
-LOOK_SECTOR = 95                   # id's start's sector: its user_look27 (1) says the eve shows the colour doors (hinge.zs)
-# pictures: (place, line, from (units along it from its first vertex), part): the piece from there, 128 long, wears it
-PICTURES = (("CH", 1, 256, "CI"),         # the central hall's north wall (x -704..-576), 128 high
-            ("R8", 643, 0, "BB"))         # the east wall of room 8's stair landing 23 (200 high)
+LOOK_SECTOR = 134                  # id's start's sector: its user_look27 (1) says the eve shows the colour doors (hinge.zs)
+PICTURES = ()                      # (none in stage 1: the look pass is stage 3)
 NOTES = []
 
 
@@ -156,6 +124,11 @@ def place_of(s):
 
 def apply(p, doors, look):
     """The eve's copy `p` in the Institute's look (look 1); `doors`: map_vacant.DOORS (their face lines kept)."""
+    global PLACES, BOOKS
+    if PLACES is None:                  # (looktry imports this module: its table is read here, once)
+        import looktry
+        PLACES = _places()
+        BOOKS = BOOKS + looktry.CRATES + looktry.STACKS["MAP10"]
     NOTES.clear()
     row = row_of(p)
     keep = {d[k] for d in doors.values() for k in KEEP_LINES_OF}

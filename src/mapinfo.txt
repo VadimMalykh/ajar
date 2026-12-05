@@ -774,8 +774,9 @@ map MAP26 "Any Door Will Do"
 }
 
 // MAP27 "Vacant Possession", stage 1 (tools/map_vacant.py, src/zscript/map27.zs; its model tools/puzzle27.py; the
-// rules of its doors the hinge lab's, hinge.zs): Monster Condo twice, AFTER (Doom's time, id's level, where it starts)
-// and the eve ten years earlier, made at build time from the player's own doom2.wad into build/ajar-classic.pk3 only.
+// rules of its doors the hinge lab's, hinge.zs): Refueling Base (Doom II's MAP10) twice, AFTER (Doom's time, id's
+// level, where it starts) and the eve ten years earlier, made at build time from the player's own doom2.wad into
+// build/ajar-classic.pk3 only.
 // Without that file this entry names Doom II's own MAP27. Music by time: AFTER the house's own (D_ROMER2, what plays
 // from the load, where the level starts), the eve then.zs's BEFORE piece (AJM_EMY3).
 map MAP27 "Vacant Possession"
@@ -787,7 +788,7 @@ map MAP27 "Vacant Possession"
 	nojump
 	nocrouch
 	music = "D_ROMER2"
-	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarKennel", "AjarHinge", "AjarHingePlates", "Map27", "Map27Test"
+	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarKennel", "AjarHinge", "Map27", "Map27Test"
 }
 
 // The leak lab (tools/map_leak.py, src/zscript/leak.zs): MAP=LEAK ./run.sh. NOW cut into regions; a region is Doom's
