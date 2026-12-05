@@ -15,6 +15,8 @@ pictures (already in `out`) or drawn here; nothing of the IWAD's.
     AJ0BOLT                    a fire door's leaf AFTER (from AJBOLT)
     AJ0XA2, AJ0XF2             the brass frame's trim: tarnished, verdigris
     AJ0FRAME                   an empty frame's face (from AJFRAME)
+    AJ0CKTR, AJ0CKTF           the machine's frame AFTER (210), its trim (from AJCKTR, AJCKTF; 2026-12-05): rust, the
+                               paint gone (a far side's shut face AFTER is gfx_olddoor's AJDEn: look25_after.OLD_FACE)
   the pictures that survive  sprites AJ0P, AJ0Q, ... (frame = number % 26): each spec of lv.AFTERSPEC["pictures"],
                      drawn on a transparent canvas of look25_after.canvas(spec), its top at the canvas's top (the
                      wall sprite's foot is placed at the canvas's foot), eighty years old (age80)
@@ -47,6 +49,8 @@ def make(out, S):
     derive(out, "AJTRIMF", "AJ0TRIF", lambda im: rusted(im, 3301), kind="flats")
     derive(out, "AJBOLT", "AJ0BOLT", lambda im: rusted(im, 3302, paint=0.7))
     derive(out, "AJFRAME", "AJ0FRAME", lambda im: rusted(im, 3303, paint=0.5))
+    derive(out, "AJCKTR", "AJ0CKTR", lambda im: rusted(im, 3305, paint=0.6))
+    derive(out, "AJCKTF", "AJ0CKTF", lambda im: rusted(im, 3305, paint=0.6))
     derive(out, "AJXA2", "AJ0XA2", lambda im: tarnished(im, 3304))
     derive(out, "AJXF2", "AJ0XF2", lambda im: tarnished(im, 3304), kind="flats")
     for k, spec in enumerate(S["pictures"]):

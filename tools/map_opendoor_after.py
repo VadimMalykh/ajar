@@ -7,7 +7,8 @@ AFTER has not (Level.no_after: the floor above, W3's stair and the north stair, 
 theatre); here, called from map_opendoor.build:
   build(lv)    the rubble (the foot of W3's stair and the north stair's lower flight, where the flights fell; heaps
                before the duct's buried hatches in E3 and E4), the breach in the hall's south wall where its front
-               door was, its apron under the sky walled by rubble;
+               door was, its apron under the sky walled by rubble; the court, the light wells and the yards one storey
+               high (one_storey: since 2026-12-05 their sky at the spine's height, CEIL, not at COURT_CEIL);
   things(lv)   AFTER, in MAP21's security post, ruined (since 2026-12-03: NOW's post is sealed, never reached), the
                supplies for the second half;
   dress(lv)    the last step, after the look (tools/look25.py): every sector AFTER in Doom's textures by name, those
@@ -69,10 +70,36 @@ def inside(b, box):
     return box[0] <= b[0] and b[2] <= box[2] and box[1] <= b[1] and b[3] <= box[3]
 
 
+def one_storey(lv):
+    """AFTER the floor above is gone wherever it is seen (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack,
+    AFTER one storey and its frames old (built 2026-12-05)"; Vadim: "from this side through the window I see that the
+    second floor still exists, but from the other side it's missing"): the court's, the light wells' and the yards'
+    sky AFTER at the roofless spine's height (CEIL), not COURT_CEIL, so that the building's walls round them stand one
+    storey high, the sky over them (a clean top); the gallery's windows onto the court are not built AFTER
+    (Level.court). The yards' boundary walls (LOW_WALL) are lower still: as they were. Returns how many sectors."""
+    import map_opendoor as M
+    m = lv.m
+    boxes = [M.COURT, *M.WELLS.values(), *(b for b, sides in M.YARDS.values())]
+    n = 0
+    for i, poly in enumerate(m.polys):
+        if not is_after(poly):
+            continue
+        b = box_of(poly)
+        b = (b[0] - DX, b[1], b[2] - DX, b[3])
+        s = m.sectors[i]
+        if s["ceil"] == M.COURT_CEIL and s["ctex"] == SKY and any(inside(b, box) for box in boxes):
+            s["ceil"] = M.CEIL
+            n += 1
+    assert n, "MAP25: no court AFTER"
+    lv.after_one_storey = n
+    return n
+
+
 def build(lv):
-    """The rubble and the breach (after Level.build: the rooms AFTER are there)."""
+    """The rubble and the breach (after Level.build: the rooms AFTER are there); the court and the rest one storey."""
     import map_opendoor as M
     m, t = lv.m, lv.t
+    one_storey(lv)
     A = t.after
     lv.after_heaps = []
     for name, (box, high, own) in heaps(M).items():
@@ -197,7 +224,8 @@ def dress(lv):
     lv.after_dressed = dict(sectors=len(after), twins=twins, lit=lit, sky=sky, decor=deco, left=left)
     return (f"    MAP25 AFTER: {len(after)} sectors ({twins} with a twin NOW, dressed in its Doom look taken; {lit} lit as it "
             f"taken less {LIGHT_LESS}), {sky} under the sky (C to F), {len(lv.after_heaps)} of rubble, the breach "
-            f"{BREACH[1] - BREACH[0]} wide; {deco} of Doom's decor ({crowded} left out where a thing of the fight stands); Ajar's own names left AFTER: {', '.join(left) or 'none'}")
+            f"{BREACH[1] - BREACH[0]} wide; the court, the wells and the yards one storey ({lv.after_one_storey} sectors, their "
+            f"sky at {M.CEIL}); {deco} of Doom's decor ({crowded} left out where a thing of the fight stands); Ajar's own names left AFTER: {', '.join(left) or 'none'}")
 
 
 # --- the fight AFTER (PLAN.md, "The fight": skill 3; thinned on 1 and 2 as the level's tenants and ambushers are) ------

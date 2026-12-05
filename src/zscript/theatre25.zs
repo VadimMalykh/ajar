@@ -419,7 +419,22 @@ class AjarTheatreTrip play
 		return 0;
 	}
 	// what of MAP03 is not scenery and stands in the theatre: a monster, a pick-up lying there (not the machine's
-	// second key), a secret sector
+	// second key, nor, since 2026-12-05, the cloakroom's backpack: BACKPACK_X, BACKPACK_Y), a secret sector
+	// the cloakroom's backpack THEN, where MAP03 has it (tools/map_opendoor_theatre.py BACKPACK_AT; Vadim, 2026-12-05:
+	// "it's always here on other maps")
+	const BACKPACK_X = -840; const BACKPACK_Y = 1320;
+	static bool IsTheBackpack(Actor a)
+	{
+		return a is "Backpack" && abs(a.pos.x - X(BACKPACK_X)) < 1 && abs(a.pos.y - BACKPACK_Y) < 1;
+	}
+	static int Backpacks()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Backpack");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.x > DX - 1500 && !Inventory(a).owner) n += IsTheBackpack(a) ? 1 : 100;
+		return n;
+	}
 	static string NotScenery()
 	{
 		string s = "";
@@ -429,7 +444,7 @@ class AjarTheatreTrip play
 		{
 			if (a.pos.x < DX - 1500) continue;
 			let inv = Inventory(a);
-			if (a.bIsMonster || (inv && !inv.owner && !(inv is "AjarHallKey")))
+			if (a.bIsMonster || (inv && !inv.owner && !(inv is "AjarHallKey") && !IsTheBackpack(a)))
 				s = s .. String.Format("%s (%.0f,%.0f) ", a.GetClassName(), a.pos.x - DX, a.pos.y);
 		}
 		for (int i = 0; i < level.sectors.Size(); i++)
@@ -458,6 +473,9 @@ class AjarTheatreTrip play
 		if (t.At()) { t.Keys(); t.Pose(mo, X(-600), 1228, 180); t.Check("thCloakDoorShut", t.CZ(X(-648), 1228) <= 0, String.Format("leaf %.0f", t.CZ(X(-648), 1228))); t.PressUse(mo); }
 		if (t.End(45)) { t.Check("thCloakDoorOpens", t.CZ(X(-648), 1228) >= 96, String.Format("leaf %.0f", t.CZ(X(-648), 1228))); t.WalkTo(X(-780), 1228); }
 		if (t.End(60)) { t.Keys(); t.Check("thIntoTheCloakroom", Inside(mo, CLOAK_X0, CLOAK_Y0, CLOAK_X1, CLOAK_Y1) && mo.pos.z == 0, t.Where(mo)); }
+		// the backpack lies there, as on MAP03 (the one thing to take in the theatre), and is taken
+		if (t.At()) { t.Check("thCloakroomBackpack", Backpacks() == 1 && !mo.FindInventory("BackpackItem", true), String.Format("%d", Backpacks())); t.WalkTo(X(BACKPACK_X), BACKPACK_Y); }
+		if (t.End(60)) { t.Keys(); t.Check("thCloakroomBackpackTaken", Backpacks() == 0 && mo.FindInventory("BackpackItem", true), t.Where(mo)); }
 		// the bar, by its opening from the foyer
 		if (t.At()) { t.Pose(mo, X(200), 1520, 0); t.WalkTo(X(600), 1520); }
 		if (t.End(80)) { t.Keys(); t.Check("thIntoTheBar", Inside(mo, BAR_X0, BAR_Y0, BAR_X1, BAR_Y1) && mo.pos.z == 0, t.Where(mo)); }
