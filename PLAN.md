@@ -38096,3 +38096,117 @@ smoke tests in the tools image):
   sector count); `leafcheck` of MAP26 the same as main's package (frames 109 and 190 clear as posed).
 
 **Not played by hand.**
+
+## MAP24: found in any pier, the string moved by hand, a clean night room (built 2026-12-05)
+
+Vadim's play notes on MAP24 (2026-12-05, with screenshots):
+- "Map24 - I left the door in D, shouldn't institute find and start studying them?"
+- the lever post in yard A: "why it's switched by that switcher, it's not realistic at all."
+- the night room's grille: "Way-out should be clean"
+- the dead plate in the fitters' room: "doesn't look great"
+
+**The design** (decided by Claude on Fable; built by a worker on Opus in `map24-found-anywhere`).
+1. A colour door left BEFORE in any pier is found. A new condition, *doors studied*: a colour door (GREEN or BLUE,
+   an old one too) hangs BEFORE in 141, 142, 143, 144 or 146. It moves dressing and words only, THEN and NOW at
+   once, both ways, from the first tic and after a load. Cause 11 (a colour door in 141) keeps everything of play:
+   the plug, the brass door, the last fight, the test room, frame A's old selves; puzzle24's graph is not changed
+   for it. What speaks of doors in general follows doors studied; what is frame A's and room A's stays on 141. Each
+   of piers C, D, E while a colour door hangs in it: BEFORE the fitters' tag under its letter, THEN and NOW frame A's
+   card ON TEST. DO NOT REMOVE. beside its frame. The words, once per turn of doors studied: first "A door was found
+   here. / You left it hanging.", then "Nobody found a door here. / The institute never studied doors.", again "It
+   was found after all. / You left it hanging."; "Fifty years on it hangs / where you found it." stays on 141 (room A
+   NOW). GREEN in 144 and taken again on the way through turns it on and off: wanted.
+2. The string moved by hand: no lever post BEFORE; USE on either row's string or a peg moves the line to the other
+   row, both ways, any number of times, BEFORE only: "You move the builders' string / to the other row of pegs.".
+   THEN and NOW no dead plates: the fitters' south wall is plain.
+3. The night room without its grille: `way_home` without `grille`. Behind the brass door a vestibule where BLUE
+   leans facing the way in; in its north side a hatch (`ajarmap.squeeze`, 48 wide, 16 thick, 976..992) into the
+   night room's south wall. NIGHT does not move.
+
+**What is built.**
+- *The masks* (`tools/map_lefthanging.py` BY, BY_146, STUDIED; `tools/look24.py` `Look.twin(..., by=)`): a part of
+  the two histories' dressing says which of BEFORE's frames it follows, bit k for 141 + k (A 1, C 2, E 4, D 8, 146
+  32; STUDIED 47): sides `user_hby<part>`, sectors `user_hbyfloor` / `user_hbyceil`, decor args[3]; none: 141's.
+  map24.zs (AjarLeftHanging.FindHeld, each tic) finds the frames that hold a colour door (`AjarHandler.Placed` or
+  an old door; the ten-year and the clocked door are not colour doors) and ShowHistory shows each part by its mask.
+- *Doors studied* (47): THE FIRST DOOR (the painting: the colour of 141's door, else of the first found among 142,
+  143, 144, 146; bare with none), the letters over the frames THEN and NOW, the lobby plan THEN and NOW, record C
+  THEN and NOW, the rig's second notice THEN (look 4's and the plain level's card AJLHC1). No other part speaks of
+  doors in general: charts, signs, plates, the BEFORE plans are in both histories as before.
+- *On 141* (no mask): the notice over frame A THEN and NOW, the plate THE FIRST DOOR, record A, the watchers, pier A's
+  tag, the brass pier 146 and its trim, the plug and the brass door.
+- *Per pier* (C 2, D 8, E 4): BEFORE every pier's letter now hangs 48 higher with the fitters' tag ("FOUND HANGING.
+  NOT OURS.") under it while a colour door hangs in it (the first history's twin: the letter alone at the old
+  height); THEN and NOW the card ON TEST. DO NOT REMOVE. (look 4, its small letter the spot's own) beside the frame,
+  since the wall over each frame carries its letter: C on bay C's east wall (x 960, y 512..576; the north wall holds
+  record C, 122 and the rig's second notice), D on the strongroom's south wall east of 104 / 124 (1824..1888, y
+  -512), E on the wet bay's north wall east of 103 / 123 (1824..1888, y 768). The plain level (AJAR_LOOK24=0) has no
+  letters, so no tags and no cards.
+- *The string*: the post (736..800, -336..-320) with its lever and the dead plates THEN and NOW are gone; the
+  fitters' south wall there is the plain wall (AJILA2 THEN, AJILA3 NOW, no special). Every edge of both rows'
+  strings and pegs BEFORE is a USE line (special 130 on cause 17, `playeruse`, `playeruseback`, repeatable);
+  map24.zs ShowStrings says the line on each change after the first tic.
+- *The vestibule*, an L round the brass door's leaf: the column before the door (432..496, 944..976) goes straight on
+  to the hatch (440..488, 976..992); east of it the room runs south beside the leaf to y 928 (496..576) and, east of
+  room A's wall (x 512), to y 912 (512..576): the polygon (432, 944) (496, 944) (496, 928) (512, 928) (512, 912) (576,
+  912) (576, 976) (432, 976), floor 0, ceiling 112, the night room's textures. The leaf's east side is two-sided, its
+  trim (AJTRIM) the upper. BLUE leans at (556, 944) against the east wall, facing west (angle 180): seen face on from
+  the threshold, its 64 of width in the 64 of depth there, its box (536..576) in reach of USE from the column.
+- *The night room*: `way_home(..., only=True, frame=106, grate=...)`, one clean room, BLUE's far side 202 in its west
+  end with the grate, the hatch in its south wall, the brass frame 106 in its east end.
+- *puzzle24*: regions vestN (the vestibule; BLUE leans there) and nightN (the night room), a squeeze both ways.
+
+**What was changed in the building.**
+- The vestibule was first a plain box (400, 944, 592, 976): 32 deep, all there is between the leaf (928..944) and the
+  hatch (976..992). mapcheck: 2 SLOTs (a body 32 wide stands there, 48 nowhere). The session chose the L above. The
+  column before the door is still 32 deep while the door is shut; the leaf now has a sector id of its own (2418,
+  BRASS_LEAF, used by nothing) so that mapcheck takes it as a door, open, as it does every door with an id: 48 deep
+  then, as for the player who comes through it. With the door shut behind him (it shuts 150 octics after it
+  opens) the column is 32 deep again: a walk from BLUE's corner stops at its edge, and he opens the door by USE from
+  where he stands (its face is within reach there), after which the way to the hatch is 48 deep. MODE=2 checks the
+  three steps. Coming in through the open door and going straight on to the hatch, or taking BLUE from the column,
+  never meets it.
+- BLUE first leaned at (552, 960) facing south (270), seen edge-on from the doorway; now (556, 944) facing west.
+- The card's small letter in its corner was A on every card (look 4's `notice_card`); now the spot's own (C, D, E;
+  A over frame A as before; looks 1 to 3 already took the spot's).
+- The checks of the walk use the column, not the vestibule's ends: a walk's glide carries the player through 32.
+
+**The solver** (`python3 tools/puzzle24.py all`, before and after the L: the same lines):
+`PUZZLE24: solvable in 13 door actions, 166100 states, 0 stuck` (was 176420), nothing lost; without the hoist NO
+SOLUTION (5932); without the valve NO SOLUTION (13116); without GREEN left in 144 NO SOLUTION (22924); without BLUE
+hung in 146 NO SOLUTION (149476); "the plot never entered without both keys: holds"; "a colour door in 141 with the
+player outside the plot only with both keys: holds"; "with no colour door ever in 141: the night room never
+reached: NO SOLUTION, 53740 states, 0 stuck" (vestN, nightN reached: never); `To prove: all hold`.
+
+**Checks** (the full build of the tree as merged with main at 568decb, `AJAR_OUT=build/m24m.pk3`, 1692 s
+under the machine's load; MAP24's script as committed last, the tests of MODE=2 and 3 only, swapped into that
+package for the last runs; every run without a script error or warning):
+- MAP24 MODE=1: `leftHangingDone=1 checks=72 failed=0` (was 66), `levelExited=1`: GREEN in 144 a door found (the
+  dressing of doors studied, pier D's tag and card, room A still ordinary, the plug the wall) and taken again (not
+  found), "It was found after all." at 141; the brass door, the vestibule, BLUE taken by USE from the column turned
+  east, the hatch stopping it, the night room through the hatch; each line once;
+- MODE=2: `leftHangingDone=1 checks=134 failed=0` (was 111): the hatch stops BLUE both ways and lets empty hands
+  through both ways; nothing across the night room; BLUE's corner with the door shut (the walk stops at the column,
+  the door opened by USE from there, then the hatch); a door found at 144, 143, 142 and BLUE in 146, each on and off
+  (the masks, the painting's colour, room A ordinary, the plug down, no brass door, no line said again); the
+  ten-year door in 124 / 144 found nowhere;
+- MODE=3: `leftHangingViews=76` (was 67): the piers' tags and cards (views 39 to 45), the vestibule from the
+  threshold, the hatch, the night room clean (48 to 53, built 61 to 63);
+- MODE=5: `tour over: 83 views`; MODE=6: `checks=96 failed=0` (was 90: the string by USE from either row and a peg,
+  both ways, the words; the plain south wall THEN and NOW); MODE=7: `checks=0 failed=0`; MODE=40: `mapTimesDone=1
+  checks=14 failed=0`;
+- MAP21 MODE=1: `longRunDone=1 checks=92 failed=0`, `levelExited=1`; MAP11 MODE=1: `levelExited=1`, no check 0;
+- mapcheck, thingcheck, itemcheck of map_lefthanging: 0 problems each (286 sectors, 244 things), and of the plain
+  level (218 things) the same;
+- the plain level (`AJAR_LOOK24=0`, quick) builds; `look24_compare.py` plain against the mix: `all the same` (50
+  picture parts on 50 sides THEN and NOW, 26 decor);
+- against main's package (568decb): 59 of 60 maps byte for byte, MAP24 differs; other files: 18 new textures (the
+  BEFORE letters with the tag for C, D, E and their twins; the cards at C, D, E THEN and NOW and their bare twins)
+  and zscript/map24.zs.
+
+**Not done / not played by hand.**
+- Not played by hand: the piers' tags and cards, the string by hand, the vestibule and the hatch are seen only in
+  the smoke tests and MODE=3's and MODE=7's shots.
+- No look board for the piers' own dressing (first take in look 4's and look 2's own pieces).
+- The plain level has no tags or cards (it has no letters).
+- MAP24 still owes what "Owed" lists: the regulator clocks; no look board for the first history.
