@@ -269,8 +269,6 @@ five doors, the breach, The Chasm's ledges behind its door, the found door and t
   the house D_ROMER2, The Chasm D_THEDA3; the eve AJM_EMY3.)
 - **B: Where the level's way out leads**: `next = "MAP27"` until MAP28 is built, so the plain way out begins the
   level again.
-- **C: id's island 64 in The Chasm** (two items) is out of reach: its pads lead to corridor 50 as every pad does.
-  To keep, or a way to it, as Vadim says.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -38973,7 +38971,7 @@ Vadim looked at the hinge lab on 2026-12-05: "Checked lab, looks good".
   145 on the eve) is line 267, platform 31 to sector 6, with 6 cut away: an Ajar doorway 128 wide, 80 deep, void
   behind, no numeral, no ten-year door; on the eve a wall while empty, AFTER sealed while empty, a door's old self
   standing open when one hangs there on the eve. AFTER id's monsters (lost souls and cacodemons: 0, 4, 10 by
-  skill) and 28 items, the nukage and lava as id made them, id's lines 320 to 323, 597, 1093, 1098 and 1099 to
+  skill) and 26 items (id's 28 but the island's two: below), the nukage and lava as id made them, id's lines 320 to 323, 597, 1093, 1098 and 1099 to
   1102 (specials 22 and 67) live; on the eve nobody, nothing to take, nothing hurts, those lines inert. id's
   look at both times.
 - **Every pad leads to corridor 50.** id's eight pads in the nukage (tags 32, 10, 13: sectors 60, 61, 52, 53, 30,
@@ -38986,8 +38984,8 @@ Vadim looked at the hinge lab on 2026-12-05: "Checked lab, looks good".
   east of its column ((-1640, -1024)..(-1576, -960)). One pad each: each pit is one connected pool. (The
   session's decision, option (b), all three pits at both times; the pits are not raised on the eve.) AFTER, a pit
   raised by id's lines takes its ring and pad with it (map27.zs); once it is within a step of the ledges its pad
-  no longer teleports (the way is on foot) and wears the pit's flat. id's island 64 (and its two items) is out of
-  reach now that its pads lead to corridor 50.
+  no longer teleports (the way is on foot) and wears the pit's flat. id's island 64 is scenery: nobody reaches it now
+  that its pads lead to corridor 50, and its two items are taken out AFTER (below).
 - **The found door and the secret way out** (the hinge lab's point 6): RED, 64 wide, hangs AFTER new and open in
   a 64 frame in the west wall of closet 129 (124; its twin 144 on the eve says "A door hangs in this frame at a
   later time."). Taken AFTER with FOUND's line, it passes the ten-year frame, refuses every other frame ("A found
@@ -39000,7 +38998,7 @@ Vadim looked at the hinge lab on 2026-12-05: "Checked lab, looks good".
 **The model** (`tools/puzzle27.py`, the whole level; the build runs it and stops when a line fails):
 ```
 puzzle27: model=the whole level (The Chasm, the found door)
-puzzle27: states=80498
+puzzle27: states=144202
 puzzle27: wayOut=yes moves=12
 puzzle27: secretWayOut=yes moves=10
 puzzle27: lostFromTheWayOut=0
@@ -39009,7 +39007,8 @@ puzzle27: layoutsAtTheEnd=6
 puzzle27: ok=1
 puzzle27: noBreachFails=1
 ```
-`puzzle27.py nobreach` prints `ok=0`; `puzzle27.py stage1` checks the house alone.
+`puzzle27.py nobreach` prints `ok=0`; `puzzle27.py stage1` checks the house alone. (80498 states before the four
+swaps at the found frame were moves of the model, `SWAPS`: below.)
 
 **Music.** AFTER by place, with the usual wait (classic.zs: for MAP27 AFTER plays the sector's own music when it
 has one): the house D_ROMER2, The Chasm D_THEDA3 (MAP24's own), Ajar's own rooms the level's (D_ROMER2). The eve
@@ -39027,7 +39026,7 @@ said):
 - **2**: AFTER as the level begins (as stage 1), with The Chasm shut at both times, and switch 804 on the eve
   without its special and pressed: nothing.
 - **3**, **4**, **5**: stage 1's rules, the eve's house, and id's company (with The Chasm's: lost souls and
-  cacodemons, 28 more items), unchanged but for the counts.
+  cacodemons, 26 more items), unchanged but for the counts.
 - **6**: The Chasm at both times: door 3 on its platform and The Chasm's door in the closet as the level begins;
   The Chasm's door taken by name and hung in doorway 3, walked both times; the music by place; the ledges walked on
   the eve with door 1 in hand; door 1 in the far doorway, walked both ways at both times; The Chasm's door carried
@@ -39035,13 +39034,16 @@ said):
   back; all eleven pads at each time to corridor 50; a fall into each lava pit at each time, from the ledge at
   its corner farthest from its pad, on foot to the pad and back to corridor 50 (AFTER not in god mode, from 100:
   pit 63 40 health left after 113 tics, pit 25 60 after 111, pit 54 60 after 93; on the eve 100); the nukage
-  harmless on the eve and hurting AFTER; id's line 1093 AFTER raising pit 54 with its ring and pad, the pad done.
+  harmless on the eve and hurting AFTER; id's line 1093 AFTER raising pit 54 with its ring and pad, the pad done;
+  the island bare AFTER; the pier's four items AFTER (`afterLedgeFingerToThePier`, `afterPierItemsPickedUp`):
+  from the tip of the ledge's finger (16 wide) across the 64 gap at a walk (the walker drops 20: a step is 24),
+  all four picked up.
 - **7**: the secret way out from the first tic, the model's ten moves (the ledges and id's one-way ways put down,
-  said in the log): the ten-year door refused by the found frame's twin while the found door hangs AFTER; AFTER
-  the ten-year door at the found door swaps with it, and swapped back all is as it was; the found door taken with
-  FOUND's line, its refusal at a plain doorway, carried through the ten-year frame, hung in its twin; the
-  ten-year door in the found frame AFTER once that frame is empty at both times; the lever, the gate, the
-  passage: Exit_Secret to MAP34.
+  said in the log): the ten-year door refused by the found frame's twin while the found door hangs AFTER; the
+  swaps at the found frame, cases 1 to 5 (below), each checked coherent (each door in one place, the found door's
+  old self AFTER exactly while it hangs on the eve); the found door taken with FOUND's line, its refusal at a plain
+  doorway, carried through the ten-year frame, hung in its twin; the ten-year door in the found frame AFTER once
+  that frame is empty at both times; the lever, the gate, the passage: Exit_Secret to MAP34.
 - **8**: the found door hung and the lever pulled (by script), the twelve moves' layout (by script): the plain way
   out still built and taken.
 - **9**: 31 views.
@@ -39075,13 +39077,27 @@ said):
 - **The lava pits' pads** (above): the version had pads in the nukage only, and a fall into a pit was for good.
   The session's decision; measured: one pool of nukage with six pads (and the booth on the ledge), three lava pits
   with none. AFTER a raised pit takes its pad with it (map27.zs), the build's own answer to id's raising lines.
-- **id's island 64** (things 34 and 61 on it) is out of reach: its pads lead to corridor 50 as every pad does.
+- **id's island 64** is out of reach (64 above the nukage, its only neighbour; its pads lead to corridor 50 as every
+  pad does): its two items, id's things 34 (a box of rockets) and 61 (the radiation suit), are **taken out AFTER**
+  (`map_vacant.ISLAND_ITEMS`), so that every item in the level can be had; the island stays as scenery. (itemcheck
+  did not count them: it walks from every tagged sector, and the island has id's tag 10.)
 - id's exit lines inside the kept sectors (1104 to 1108) are off; the cavern's own teleport destination on the
   island (254) is unused.
-- **The ten-year door at the found door AFTER is a swap**: the found door comes off (FOUND's line), the frame is
-  then empty at both times and takes the ten-year door; swapped back, all is as it was (MODE 7). The model has no
-  such move (a swap with two narrow doors at the found frame); nothing is lost by it (the found door hangs back in
-  its own frame).
+- **The two narrow doors swap at the found frame**, by the game's general swap rule; the model has these moves
+  (`puzzle27.py` `SWAPS = {1, 2, 3, 4}`, exactly what the game does; the session tried every set of them: the lines
+  are the same and nothing is lost with any). MODE 7, each case coherent:
+  1. AFTER, the ten-year door in hand at the found door hanging there: a swap; the found door comes into hand with
+     FOUND's first line, the ten-year door spans the frame's two times.
+  2. AFTER, the found door in hand at the ten-year door there: a swap back, all as it was ("You swap the ten-year
+     door for the RED one.").
+  3. On the eve, the found door in hand at the ten-year door seen in the twin: a swap; the found door hangs on the
+     eve (its old self AFTER in the frame), the ten-year door in hand. Tested both after 1 (the ten-year door hung
+     AFTER, the found door carried through it to the eve) and after 4 (the ten-year door hung on the eve).
+  4. On the eve, the ten-year door in hand at the found door the player hung there: a swap ("You swap the RED door
+     for the ten-year one. The ten-year door opens onto this very frame, ten years before (or after)."); the found
+     door's old self AFTER goes with it.
+  5. AFTER, the ten-year door in hand at the found door's old self (it hangs on the eve): refused, "Rusted to its
+     frame." (no move).
 - **The red thing in the north cellar on the eve** is id's: sector 80, a post 16 square by the red skull's door
   with DOORRED2 on its sides (at both times; AFTER id's arch-vile stands beside it). Not a thing, nothing to take:
   left as it is.
@@ -39092,7 +39108,7 @@ said):
 and the nukage's tests); a running player at the gap (walked only); monsters following through The Chasm's door,
 the far doorway or the breach into The Chasm; pit 63 raised by id's lines 320 to 323 and 1098, and pit 25 by 597
 (only 1093 and pit 54 tested; the same code); The Chasm at skill 2 and 5 in a run (MODE 5 ran at 1, 3 and 4);
-the pier's four items (below) reached; MODE 7's ways between places that are id's own or walked in MODES 1 and 6 (put down there);
+MODE 7's ways between places that are id's own or walked in MODES 1 and 6 (put down there);
 the secret passage's look (seen in a shot only); the Institute's look (not built).
 
 **The size.** TEXTMAP 561 KB (the hinge lab's 403); 2475 lines, 470 sectors (428 of them id's), 2868 vertices, 526 things;

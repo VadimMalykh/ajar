@@ -703,8 +703,8 @@ class Map27Test : HingeTest
 				if (!known) { ok = false; s = s .. "other " .. monClass[i] .. String.Format(" %d ", monCount[i]); }
 			}
 			Check("monstersAsIdsForTheSkill", ok, String.Format("skill %d, %d monsters AFTER: ", sk, total) .. s);
-			int wantItems = (sk <= 1 ? 206 : 218) + 28;      // (The Chasm's 28 at every skill)
-			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d, The Chasm's 28 with them), the eve %d", itemsAfter, wantItems, itemsEve));
+			int wantItems = (sk <= 1 ? 206 : 218) + 26;      // (The Chasm's 26 at every skill: id's 28 but the island's two)
+			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d, The Chasm's 26 with them), the eve %d", itemsAfter, wantItems, itemsEve));
 			Check("noMonstersOnTheEve", monstersEve == 0, String.Format("%d", monstersEve));
 		}
 		// a monster opens an old door and follows: door 2 into doorway 1 on the eve (H in hand); AFTER doorway 1 is door
@@ -776,7 +776,11 @@ class Map27Test : HingeTest
 			let ti = ThinkerIterator.Create("Actor");
 			Actor b;
 			while (b = Actor(ti.Next())) if (InChasm(b, 1)) { if (b.bIsMonster) ma++; else if (b is "Inventory" && !Inventory(b).owner) ia++; }
-			Check("chasmAfterIds", ia == 28, String.Format("AFTER in The Chasm: %d monsters, %d items (id's 28)", ma, ia));
+			Check("chasmAfterIds", ia == 26, String.Format("AFTER in The Chasm: %d monsters, %d items (id's 28 but the island's two)", ma, ia));
+			int isl = 0;
+			ti = ThinkerIterator.Create("Inventory");
+			while (b = Actor(ti.Next())) { Vector2 p = b.pos.xy - K(0, 0, 1); if (InChasm(b, 1) && p.x > -3264 && p.x < -3008 && p.y > -448 && p.y < -256) isl++; }
+			Check("chasmIslandBare", isl == 0, String.Format("%d items on the island AFTER", isl));
 		}
 		// The Chasm's door: taken by a real USE in the closet (its name), hung in doorway 3 on the eve
 		if (At()) { Pose(mo, door[CH].pos.x - 40, door[CH].pos.y, 0); door[CH].Used(mo); }
@@ -885,7 +889,36 @@ class Map27Test : HingeTest
 		}
 		if (At()) { PoseK(mo, 1, -1476, -992, 180); Path("-1620,-992", 1, true); }
 		if (Seg(60) && tt == 59) { StopPath(); Check("afterOverTheRaisedPadOnFoot", !InCorridor50(mo, 1) && (mo.pos.xy - K(-1620, -992, 1)).Length() < 40 && abs(mo.pos.z) < 1, Where(mo)); }
+		// the pier 5 AFTER (id's things 166 to 169: three boxes of rockets and the green armour, which itemcheck calls
+		// out of reach): from the ledge's finger (16 wide, its tip 64 short of the pier) across the gap at a walk, and
+		// each item picked up
+		if (At())
+		{
+			pier.Clear();
+			let ti = ThinkerIterator.Create("Inventory");
+			Inventory b;
+			string what = "";
+			while (b = Inventory(ti.Next()))
+			{
+				if (b.owner || !InChasm(b, 1)) continue;
+				Vector2 p = b.pos.xy - K(0, 0, 1);
+				if (p.x > -3400 && p.x < -3060 && p.y > 630 && p.y < 1160) { pier.Push(b); what = what .. String.Format(" %s at (%.0f,%.0f)", b.GetClassName(), p.x, p.y); }
+			}
+			Info(String.Format("the pier AFTER: %d items:", pier.Size()) .. what);
+			h.carried = null;
+			mo.TakeInventory("RocketAmmo", 999);
+			mo.TakeInventory("BasicArmor", 999);
+			PoseK(mo, 1, -3232, 470, 90);
+		}
+		GoK("afterLedgeFingerToThePier", "-3232,576;-3232,700;-3232,800;-3360,800;-3232,800;-3104,800;-3232,800;-3232,672", 1, 500, -3232, 672);
+		if (At())
+		{
+			int left = 0;
+			for (int i = 0; i < pier.Size(); i++) if (pier[i] && !pier[i].owner) left++;
+			Check("afterPierItemsPickedUp", pier.Size() == 4 && left == 0 && abs(mo.pos.z) < 1, String.Format("%d of %d left; rockets %d, armour %d; ", left, pier.Size(), mo.CountInv("RocketAmmo"), mo.CountInv("BasicArmor")) .. Where(mo));
+		}
 	}
+	Array<Inventory> pier;
 
 	// === MODE=7: the secret way out ===============================================================================
 	void PullLever(Actor mo)

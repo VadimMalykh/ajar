@@ -131,6 +131,10 @@ PAD_RING, PAD_SEC = 600, 610     # + k (PIT_PADS' order: 63, 25, 54): the pads' 
                                  # a pit raised by id's lines takes its ring and pad with it (map27.zs)
 PIT_RAISERS = (320, 321, 322, 323, 597, 1093, 1098, 1099, 1100, 1101, 1102)    # id's lines that raise the pits and 62
 DAMAGE = (4, 5, 7, 11, 16)       # Doom's sector types that hurt
+# id's two items on the island 64 (34: a box of rockets, 61: the radiation suit): the island stands 64 above the
+# nukage, its only neighbour, and every pad leads to corridor 50, so nobody can reach them: taken out AFTER (the
+# session, 2026-12-05: every item in the level can be had); the island stays, scenery
+ISLAND_ITEMS = (34, 61)
 
 # --- the eve's rules: what is not there ten years before -------------------------------------------------------------
 def eve_rules(p):
@@ -221,6 +225,9 @@ def chasm(wadf, xl, eve):
     dx = SHIFT * (2 if eve else 1) + CHASM_D[0]
     p = C.Piece(wadf, xl, CHASM, k, dx, CHASM_D[1])
     p.trim(sectors=CHASM_KEEP)
+    if not eve:
+        for i in ISLAND_ITEMS:
+            p.remove_thing(i)
     if eve:
         eve_rules(p)
         for i in PIT_RAISERS:
