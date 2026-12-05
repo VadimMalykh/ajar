@@ -134,9 +134,15 @@ own; no board was promised.
 
 ### MAP23 "Sleeping Dogs"
 
-- Nothing owed. (The one item, "the mancubus's fire does not kill the demons penned in pen 1 in the map", was the
-  test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the mancubus
-  and the penned demons (2026-12-04)".)
+- **Bigger** (owed, nothing designed, nothing built). Vadim, 2026-12-05, from play (his notes of that day, the
+  first of ten): "Map23 could be bigger". Asked back the same day and not answered yet, so his to say which:
+  (1) more puzzle: a fourth wing with a rule of its own and a third key on the brass door (the session's
+  candidate, Claude on Fable: a moat that a wide specimen's bones bridge; bones as a bridge was meant for 21 and 23
+  and never built); (2) more house: the same puzzle with a real hall, longer runs, more fights NOW and a secret or
+  two; (3) both, the wing first (the session's advice). Not to be built before he answers.
+- Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
+  was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
+  mancubus and the penned demons (2026-12-04)".)
 
 ### MAP24 "Left Hanging"
 
@@ -148,6 +154,11 @@ own; no board was promised.
 - The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
   first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
   only, no look board.
+- **The vestibule behind the brass door: the door shuts behind him** (told to Vadim 2026-12-05, his to say). The
+  vestibule is an L, 32 deep in front of the leaf; with the leaf shut again (150 tics) a player in BLUE's corner
+  cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
+  or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
+  opened. Not built.
 
 ### MAP25 "Open Door Policy"
 
@@ -172,6 +183,18 @@ own; no board was promised.
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
   ("Look: MAP25's AFTER, the board", at the end).
+  Vadim again, 2026-12-05: "Also we discussed some possible connection between map25 exit and map26 start. Is the
+  only connection is future Doom world, or we can add something else?" Answered the same day (Claude on Fable), put
+  to him as one task and **not answered yet, nothing built**: (1) Doom II's own order: MAP25's Doom part is Entryway
+  (Doom II's MAP01) and MAP26 opens in Underhalls (its MAP02), so the way out AFTER is dressed as Entryway's exit
+  with Doom's EXIT sign (whether the night room stands where id's exit does is not checked); (2) one sky: MAP26
+  takes AFTER's sky and air from MAP25; (3) the doors sent through: the machine's desk THEN gets a list of doors
+  sent and not returned, the colour doors found leaning in MAP26. Advised against: the first thought above (MAP26's
+  first room seen through the brass frame), because it costs the endless room at MAP25's end.
+- **The night room NOW behind the yellow door: a brass frame that does nothing** (told to Vadim 2026-12-05, his to
+  say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
+  shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
+  2026-12-03). Whether the dead frame goes NOW is open. Not built.
 
 ### MAP26 "Any Door Will Do"
 
@@ -183,6 +206,10 @@ frame takes any door" (below: the other maps' frames stay owed there).
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
   Citadel's, 174 of id's on skill 3, included; both new in the fourth version and never played).
+  Nor played since the night room lost its grille (2026-12-05: a pane of glass in the mouth of BLUE's far side,
+  "MAP26: the night room without its grille (built 2026-12-05)"): seen in shots only; monsters following through
+  BLUE into the recess behind the pane were not tested. Told to Vadim as his to judge: the pane, or no pane and a
+  brass frame that takes BLUE only (against B below).
 - **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
   2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
