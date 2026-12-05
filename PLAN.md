@@ -213,6 +213,21 @@ own; no board was promised.
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
   2026-12-03). Whether the dead frame goes NOW is open. Not built.
+- **To check: more of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN**
+  (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of Doom's map01 (or even entire
+  map) making it also part of institure in THEN"). **Nothing checked, nothing designed, nothing built.** What is
+  there today: `tools/classic.py entryway_open` sews in a trimmed piece of Entryway, 11 of its sectors (`PIECE_KEEP`:
+  the start hall, the ledge, the green corridor), joined to Ajar's rooms at its line 1 (the throat) and its line 302
+  (the neck); AFTER the same piece a second time. The check is to answer, before any design:
+  - how much more of MAP01 fits where it would stand NOW, against the level's own rooms around it (the whole map's
+    footprint laid on MAP25's plan), and the same AFTER;
+  - what stands on that ground THEN today, and what the Institute's rooms THEN on Entryway's footprint would be
+    (the session's reading of "part of the Institute THEN", not confirmed by Vadim: THEN the player walks the
+    Institute's rooms where Doom's map stands NOW);
+  - what it does to the puzzle and its model (`tools/puzzle25.py`: Entryway is one place, the source's; more of it
+    brings id's own doors, secrets, monsters and exit, and id's exit must not end the level);
+  - the cost: sectors, things and monsters over the budget lines, the build and the tests.
+  MAP26 holds a whole Doom map already (Circle of Death, since 2026-12-03), so sewing a whole map in is known to work.
 
 ### MAP26 "Any Door Will Do"
 
