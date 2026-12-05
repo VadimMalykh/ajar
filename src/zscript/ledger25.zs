@@ -26,8 +26,10 @@
 // NOW between Entryway's green corridor and the passage (NECK_TAG; tools/map_opendoor.py NECK) is open for good since
 // 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old"):
 // Entryway runs on into the stub of the passage, Doom's yellow door at its end; nothing here moves it (12-02 to 12-03
-// it stood open while the machine ran, 12-03 to 12-05 it was a leaf shut for good). FarEnd and Refuses are about frame
-// 150, the machine's NOW end until 12-03: none now.
+// it stood open while the machine ran, 12-03 to 12-05 it was a leaf shut for good). Since "MAP25: the red skull's door
+// at the neck stands open NOW (built 2026-12-05)" AFTER's red skull's Doom door stands across it NOW too, open, with
+// no special: nobody can shut it (NECK_TAG is on the neck's two pieces either side of its leaf). FarEnd and Refuses
+// are about frame 150, the machine's NOW end until 12-03: none now.
 // While the machine runs it hums (HumTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's hum"), NOW and
 // THEN, from its spot (NOW heard only through the sealed hall's walls); AFTER it is dead and silent.
 // Since 2026-12-04 (PLAN.md, "Every stopped clock at 11:45"): at each start the lights THEN dip (DipTick: every sector
@@ -429,8 +431,11 @@ extend class OpenDoorTest
 	// the shutter's middle (THEN: OFF + MX)
 	const SHUT_Y = 1724;
 	const MACHINE_AFTER = 210;         // the machine's frame AFTER: 170's far end (then.zs MachineFrame)
-	// the neck (x 320..384, y 1664..1728): NOW shut for good; AFTER the red skull's Doom door's leaf y 1696..1712
+	// the neck (x 320..384, y 1664..1728): NOW open for good (since 2026-12-05 the red skull's Doom door standing open
+	// in it: its leaf's sector floor LEDGE, ceiling LEDGE + 124, no special); AFTER the red skull's Doom door's leaf y
+	// 1696..1712
 	const NECK_X = 352; const NECK_LEAF_Y = 1704;
+	const LEDGE = 56;
 	static const string GONEWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
 
 	bool GateOpen() { return CZ(OFF + 424, DOOR_Y) > MH_FLOOR + 100; }
@@ -797,12 +802,45 @@ extend class OpenDoorTest
 		let lg = AjarLedger.Get();
 		return String.Format("the neck NOW %.0f (floor %.0f); running %d", s.ceilingplane.ZAtPoint(s.centerspot), s.floorplane.ZAtPoint(s.centerspot), lg ? lg.running : 0);
 	}
+	// (2026-12-05) the red skull's Doom door NOW in the neck, standing open for good: its leaf's sector (NECK_X,
+	// NECK_LEAF_Y) floor LEDGE, ceiling LEDGE + 124 (a raised Doom door's), its two jambs DOORRED, no special on any of its
+	// lines
+	bool NeckDoorStandsOpenNow()
+	{
+		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
+		Sector n = NeckNow();
+		if (!s || !n || s.Index() == n.Index()) return false;
+		if (abs(s.floorplane.ZAtPoint(s.centerspot) - LEDGE) > 0.01 || abs(s.ceilingplane.ZAtPoint(s.centerspot) - (LEDGE + 124)) > 0.01) return false;
+		int jambs = 0, faces = 0;
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			Line l = s.lines[i];
+			if (l.special) return false;
+			if (l.sidedef[1]) { faces++; continue; }
+			if (TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== "DOORRED") jambs++;
+		}
+		return jambs == 2 && faces == 2;
+	}
+	string NeckDoorNow()
+	{
+		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
+		string out = String.Format("the leaf NOW: sector %d floor %.0f ceiling %.0f; lines:", s.Index(), s.floorplane.ZAtPoint(s.centerspot), s.ceilingplane.ZAtPoint(s.centerspot));
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			Line l = s.lines[i];
+			out = out .. String.Format(" (%.0f,%.0f)-(%.0f,%.0f) special %d mid %s top %s%s;", l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.special,
+				TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)), TexMan.GetName(l.sidedef[0].GetTexture(Side.top)),
+				l.sidedef[1] ? " / " .. TexMan.GetName(l.sidedef[1].GetTexture(Side.top)) : "");
+		}
+		return out;
+	}
 
-	// === MODE=14: the neck, five views (tools/smoke_MAP25_14.cfg shoots every 35 tics) ============================
-	// Through the player's own eyes: from tic 0 the neck NOW shut from Entryway's green corridor, north; from 140 shut
-	// from the passage, south; at 280 the machine run by script (the clocked door into 170, as the tour's MHANG): the
-	// neck NOW stays shut; from 390 AFTER the red skull's Doom door from the passage, shut; at 530 opened (by script, the
-	// red skull given): from the passage south into Entryway's piece AFTER; from 670 from there north into the passage
+	// === MODE=14: the neck (tools/smoke_MAP25_14.cfg shoots every 35 tics) ========================================
+	// Through the player's own eyes: NOW from Entryway's green corridor north, the red skull's door standing open in the
+	// neck (since 2026-12-05; USE at it from either side does nothing), from Vadim's spot, nearer, under its lip; from
+	// the stub, south; the yellow door open, the night room; the machine run by script (the clocked door into 170, as
+	// the tour's MHANG): the neck NOW stays open; AFTER the red skull's Doom door from the passage, shut; opened (by
+	// script, the red skull given): from the passage south into Entryway's piece AFTER; from there north
 	void NeckViews(Actor mo)
 	{
 		let lg = AjarLedger.Get();
@@ -811,7 +849,17 @@ extend class OpenDoorTest
 			mo.player.cheats |= CF_NOTARGET;
 			NeckView(mo, 352, 1440, 90, 0, "NOW open (since 2026-12-05), from Entryway's green corridor, north: the yellow door at the end");
 		}
-		if (End(140)) { Check("nvNeckOpen", lg && !lg.running && NeckOpen(), NeckState()); NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the neck, the stub of the passage, the yellow door"); }
+		if (End(140))
+		{
+			Check("nvNeckOpen", lg && !lg.running && NeckOpen(), NeckState());
+			Check("nvNeckDoorStandsOpenNow", NeckDoorStandsOpenNow(), NeckDoorNow());
+			Pose(mo, NECK_X, 1650, 90); PressUse(mo);             // USE at its leaf from Entryway's side
+		}
+		if (End(40)) { Check("nvNeckDoorUseFromEntrywayNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow()); Pose(mo, NECK_X, 1760, 270); PressUse(mo); }
+		if (End(40)) Check("nvNeckDoorUseFromThePassageNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow());
+		if (At()) NeckView(mo, 400, 1590, 115, 0, "NOW from Entryway's green corridor, north-west at the neck (Vadim's spot of 2026-12-05 as near as known): the red skull's door standing open, the yellow door beyond");
+		if (End(140)) NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the neck, the red skull's door standing open (its lip, its jambs), the stub of the passage, the yellow door");
+		if (End(140)) NeckView(mo, 352, 1676, 90, -10, "NOW under the open door's lip, from Entryway's side: the lip DOOR3, the jambs DOORRED");
 		if (End(140)) NeckView(mo, 352, 1696, 70, 0, "NOW in the neck, north-east: the stub's east wall, the machine hall's doorway the passage's wall");
 		if (End(140)) NeckView(mo, 352, 1840, 270, 0, "NOW from the stub, south: the neck open into Entryway's green corridor");
 		if (End(140)) { mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }
