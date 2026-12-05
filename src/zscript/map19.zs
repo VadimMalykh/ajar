@@ -11,9 +11,12 @@
 //      upstairs (registers 3 and 4 not signed by it); the balcony's door shut
 //      before register 4 and open after
 //   3  the building's own: the covered way, the porter's lodge, the boat
-//      store and the island, the gazebo, the desks, the courts' ways in and
-//      out, the drop from the balcony, the two secrets
-//   4  views (tools/smoke_MAP19_4.cfg takes a screenshot of each)
+//      store and the island, the gazebo, the desks (all seven: the pass hall,
+//      the lobby, the link vestibule, the garden; the east yard, the pond
+//      court, the tower yard), the courts' ways in and out, the drop from the
+//      balcony, the two secrets
+//   4  views (tools/smoke_MAP19_4.cfg takes a screenshot of each; the last
+//      three: the courts' desks and their plaques)
 //   5  round the corner (register 10, Room 13): register 5 by its laps first;
 //      four laps, the leaf from 105 hung in 125, into 106 and out of 125 on
 //      its sill, the leaf back, two laps: T exact, the double's heights on and
@@ -793,8 +796,12 @@ class PaperTest : EventHandler
 		}
 		// the pass desks
 		if (Op() && DeskAt(mo, "desk4_resetsAfterTheGazebo", 4)) Next();
-		for (int n = 1; n <= 3; n++)
+		for (int n = 1; n <= 7; n++)        // (5 to 7: the courts', 2026-12-05)
 		{
+			if (n == 4) continue;
+			// (off the last desk first, 96 north of this one (desk 1: south, its wall is north), or the last desk resets
+			// the T set here before this one is tried: until 2026-12-05 desks 1 to 3 were tried with T already 0)
+			if (Op()) { Actor d = Spot(DESKS + n); if (d) PoseF(mo, d.pos.x, d.pos.y + (n == 1 ? -96 : 96), n == 1 ? 90 : 270); Next(); }
 			if (Op()) { dbl.tOff = (96, 0); Info("T set by the script, to try the desk"); Next(); }
 			if (Op() && DeskAt(mo, String.Format("desk%d_resets", n), n)) Next();
 		}
@@ -953,8 +960,19 @@ class PaperTest : EventHandler
 			ViewCross(mo, st, 2, FRONT + 101, 1);
 			Look(mo, st, 1104, 1408, 185);
 			break;
+		// the courts' pass desks (2026-12-05), each with its plaque, posed from the view's second tic (on a loaded
+		// machine the cfg's shot came before tic 70)
+		case 19:    // the east yard's, by the south wall
+			if (st >= 2) { PoseF(mo, 7392, 3104, 270); mo.pitch = 6; }
+			break;
+		case 20:    // ... the pond court's, by the south wall west of the boat store
+			if (st >= 2) { PoseF(mo, 5632, 4112, 270); mo.pitch = 6; }
+			break;
+		case 21:    // ... the tower yard's, on the south strip west of YELLOW's far side
+			if (st >= 2) { PoseF(mo, 6080, 480, 270); mo.pitch = 6; }
+			break;
 		}
-		if (tic == 3 + 80 * 19) Console.Printf("AJARTEST viewsDone=1");
+		if (tic == 3 + 80 * 22) Console.Printf("AJARTEST viewsDone=1");
 	}
 
 	// --- MODE=5: round the corner (register 10, Room 13) ------------------------------------------------
