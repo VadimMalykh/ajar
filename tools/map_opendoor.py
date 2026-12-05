@@ -28,12 +28,14 @@ true outer walls, A's and B's west and C's north, four yards outside of the same
 yards outside the west and north walls"), each between two wings that stand out from the wall, with windows onto it
 as the court's; on its far side a boundary wall 160 high with the sky over it (LOW_WALL), so that it reads as outside
 and not as a well. No window in MAP25 looks at a painted sky. North of
-Entryway, NOW joined to it for good (the neck that joins Entryway's green corridor is open NOW and THEN: NECK; PLAN.md
-"MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built 2026-12-05)"; from
-2026-12-03 to 12-05 it was a leaf shut for good; since "MAP25: the red skull's door at the neck stands open NOW (built
-2026-12-05)" the red skull's Doom door of AFTER is there NOW too, standing open, no special: nobody can shut it): the
-stub of the passage, Doom's yellow door at its end in full view
-from Entryway's green corridor, DN, the night room (BLUE's far side; NOW no brass frame, a dead end),
+Entryway, NOW joined to it (the neck that joins Entryway's green corridor is open THEN, and NOW once its door is
+opened: NECK; PLAN.md "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old (built
+2026-12-05)"; from 2026-12-03 to 12-05 it was a leaf shut for good; since "MAP25: the red skull's door at the neck
+stands open NOW (built 2026-12-05)" the red skull's Doom door of AFTER is there NOW too, and since "MAP25: the red
+skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)" it is shut NOW in the stores' red
+door's look, the red skull's lock on Entryway's side, none on the stub's, once open open for good): the stub of the
+passage, Doom's yellow door at its end in full view from Entryway's green corridor once the neck's door is open, DN,
+the night room (BLUE's far side; NOW no brass frame, a dead end),
 and east of the passage south of the yellow door MAP21's machine hall at both times (tools/map_opendoor_machine.py;
 PLAN.md, "MAP25, second version, part B" and "MAP25: BLUE and the way out behind the machine"): THEN its doors stand
 open and a shutter is down over the machine's frame, raised by turning the desk's two keys (the first from the
@@ -70,12 +72,14 @@ CEIL, OPEN = 192, 188               # the corridors' and the wings' ceiling; a f
 UP, UCEIL = 256, 416                # the gallery (the floor above): its floor and ceiling
 LEDGE = 56                          # Entryway's ledge, its green corridor, the night room: the floor
 NECK = (320, 1664, 384, 1728)       # the neck between Entryway's green corridor (its line 302) and the passage
-NECK_TAG = 2504                     # NOW open for good since 2026-12-05 (12-03..12-05 a leaf shut for good); the tag
-                                    # only marks it for the tests (ledger25.zs AjarLedger.NECK_TAG): nothing moves it.
-                                    # Since 2026-12-05 (the red skull's door standing open NOW) it is on the neck's two
-                                    # pieces either side of the leaf, 128 high, not on the leaf
+NECK_TAG = 2504                     # the neck NOW (12-03..12-05 a leaf shut for good); the tag only marks it for the
+                                    # tests (ledger25.zs AjarLedger.NECK_TAG): nothing moves it. Since 2026-12-05 (the
+                                    # red skull's door in the neck NOW) it is on the neck's two pieces either side of
+                                    # the leaf, not on the leaf: 72 high since the door is shut NOW (the alcove to
+                                    # Entryway and the reveal to the stub)
 NECK_DOOR = (1696, 1712)            # the red skull's Doom door's leaf across the neck (Level.neck_door): AFTER shut,
-                                    # NOW standing open for good (since 2026-12-05)
+                                    # its key face north; NOW shut, its key face south (to Entryway), once open open
+                                    # for good (since 2026-12-05; that morning it stood open, no special)
 DOOR = (-160, -32)                  # H, the vestibule beyond D9 and the gallery strip: x (128 wide, centre -96)
 # the corridor: eight stretches 128 wide round the court; a box each (a corner square is the stretch's nearer the
 # hall), the fire door between two is 16 deep, the corridor's width
@@ -563,7 +567,8 @@ class Level:
             made.append((p, q, pics))
         return made
 
-    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine", always=False):
+    def doom_door(self, a, b, out, region, lock, *, floor=0, beyond=None, then=True, kind="spine", always=False,
+                  delay=150, stays=False, tag=0):
         """A Doom door in a wall of `region` (a-b its mouth on the room's side, `out` through it, 48 deep: an
         alcove of 32 and the leaf), there only while the region is taken: untaken the alcove is shut to the wall
         (its ceiling on its floor) and shows nothing, no lock. `lock`: Doom's lock (129 red, 130 blue, 131 yellow,
@@ -571,8 +576,10 @@ class Level:
         STYLE the alcove wears (the room's: shut, its wall is what the room shows at the mouth). For the duct
         ("duct") the mouth is upper-unpegged too, so that the shut alcove's face is laid from the room's ceiling
         as the walls either side of it are (the duct's own reason: the secret is not to show). `always`: the region
-        is the source (always taken): the alcove stands open from the start and is moved by nothing (the machine
-        hall's door to BLUE's closet, tools/map_opendoor_machine.py)."""
+        is the source (always taken): the alcove stands open from the start and is moved by nothing (until
+        2026-12-03 the machine hall's door to BLUE's closet; since 2026-12-05 the neck's red skull's door NOW,
+        neck_door), `tag` its id. `delay`: the lock face's (Door_LockedRaise's; 0: once open it stays open);
+        `stays`: the far face Door_Open (no key, once open it stays open) instead of Door_Raise (150 tics)."""
         m, t = self.m, self.t
         def p(q, d):
             return (q[0] + out[0] * d, q[1] + out[1] * d)
@@ -580,7 +587,7 @@ class Level:
         leaflook = self.t.look({CO: "DOOR3", "AJTRIM": LOCKTRIM[lock], "AJTRIMF": "FLAT20"})
         if always:
             al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor + 72, **STYLE[kind],
-                              light=LIGHT["now"], raw=leak(region, look, 160))
+                              light=LIGHT["now"], id=tag, raw=leak(region, look, 160))
         else:
             al = t.now.sector([a, b, p(b, 32), p(a, 32)], floor=floor, ceil=floor, **STYLE[kind],
                               light=LIGHT["now"], id=REGION_TAG + region,
@@ -592,13 +599,13 @@ class Level:
         leaf = t.now.sector([p(a, 32), p(b, 32), p(b, 48), p(a, 48)], floor=floor, ceil=floor, wall=CO,
                             ftex="AJTRIMF", ctex="AJTRIMF", light=160, raw=leak(region, leaflook, doom=True))
         if lock:
-            t.now.line(p(a, 32), p(b, 32), special=13, args=(0, 24, 150, lock), playeruse=True, repeatspecial=True,
+            t.now.line(p(a, 32), p(b, 32), special=13, args=(0, 24, delay, lock), playeruse=True, repeatspecial=True,
                        exact=True, back=leaf)
         else:
             t.now.line(p(a, 32), p(b, 32), special=12, args=(0, 24, 150), playeruse=True, repeatspecial=True,
                        exact=True, back=leaf)
-        t.now.line(p(a, 48), p(b, 48), special=12, args=(0, 24, 150), playeruse=True, repeatspecial=True,
-                   exact=True, back=leaf)
+        far = dict(special=11, args=(0, 24)) if stays else dict(special=12, args=(0, 24, 150))
+        t.now.line(p(a, 48), p(b, 48), **far, playeruse=True, repeatspecial=True, exact=True, back=leaf)
         for q in (a, b):
             t.now.line(p(q, 32), p(q, 48), mid="AJTRIM", dontpegbottom=True)
         return al
@@ -850,15 +857,17 @@ class Level:
         # THEN: the anteroom where Entryway is NOW
         t.then.room((-192, 704, 448, 1664), floor=LEDGE, ceil=LEDGE + 200, **STYLE["hall"], light=LIGHT["then"])
         # the passage north of Entryway's green corridor: the yellow door, DN, the night room. Its neck to the green
-        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN, and NOW for good
-        # since 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its
-        # frames old": Entryway's green corridor runs on into the stub of the passage and Doom's yellow door stands at
-        # its end in full view; from 2026-12-03 to 12-05 a leaf shut for good, 12-02 to 12-03 open while the machine
-        # ran, until 11-30 open); the machine hall's doorway in the stub's east wall is the passage's wall NOW
+        # corridor (Entryway's line 302; in ajar.pk3 alone the stand-in room's wall) is open THEN, and NOW, past the
+        # red skull's Doom door (below), since 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's
+        # backpack, AFTER one storey and its frames old": Entryway's green corridor runs on into the stub of the
+        # passage and Doom's yellow door stands at its end, in full view once the neck's door is open; from 2026-12-03
+        # to 12-05 a leaf shut for good, 12-02 to 12-03 open while the machine ran, until 11-30 open); the machine
+        # hall's doorway in the stub's east wall is the passage's wall NOW
         # (map_opendoor_machine: the hall NOW stays sealed, never reached). NECK_TAG marks the neck NOW for the tests;
         # nothing moves it. AFTER the red skull's Doom door across it on Ajar's side of the seam (NECK_DOOR: its key
         # face north, to the passage; from Entryway's side it opens without a key; once open it stays open); NOW the
-        # same door standing open for good (since 2026-12-05: neck_door)
+        # same door shut, in the stores' red door's look, its key face south, to Entryway, no key from the stub; once
+        # open it stays open (since 2026-12-05: neck_door)
         self.area(NECK, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=THEN)
         assert NECK[2] - NECK[0] >= 64
         self.neck_door()
@@ -1053,26 +1062,30 @@ class Level:
         Door_LockedRaise with no delay: once open it stays open), the face south, to Entryway, Door_Open (no key);
         the neck either side of it the spine's (map_opendoor_after.dress: Doom's by FALLBACK; its three sectors take
         no twin NOW, lv.after_no_twin, so that AFTER's neck stays as it was when NOW's was one sector).
-        NOW (PLAN.md, "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)") the same door
-        standing open, Doom's (the source's, whatever the leak has taken): the same three sectors, the leaf's floor at
-        LEDGE and its ceiling where a raised Doom door's stands (4 under the neck's: LEDGE + 124), its underside FLAT20,
-        its jambs DOORRED pegged as AFTER's, the lip (the uppers of both faces) DOOR3 pegged as a raised door's leaf
-        (from its foot: no dontpegtop). No special on it: nobody can shut it, so the neck NOW stays open for good (a
-        door that could shut NOW, its key face north, would shut in a player who comes into the stub from behind the
-        yellow door). NECK_TAG on the neck's two pieces either side of the leaf (128 high: ledger25.zs NeckOpen)."""
+        NOW (PLAN.md, "MAP25: the red skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)";
+        on the morning of 12-05 it stood open with no special) the same door shut, in the look of the stores' red door
+        (doom_door, the source's: always taken, its alcove standing open and moved by nothing): the neck's south piece
+        (y 1664..1696, 32 deep) is its alcove to Entryway, 72 high, its two side walls the lock's strips (DOORRED);
+        the leaf (NECK_DOOR, 16 deep) DOOR3, FLAT20, its jambs DOORRED, rising to 68; the north piece (y 1712..1728)
+        72 high too, a plain reveal in the stub's own wall (no strips: no lock on that side). Over the mouth the walls
+        go on: Entryway's green corridor's (in the classic package line 302, sewn by classic.py SEAM25; in ajar.pk3
+        alone the stand-in room's STONE2 upper) and the stub's south wall. AFTER's door mirrored: the face to Entryway
+        (the alcove's) the red skull's lock (Door_LockedRaise (0, 24, 0, 129): no delay, once open it stays open; no
+        key, USE gives the lock's message and nothing else); the face to the stub Door_Open (0, 24), no key, it stays
+        open. No monsteruse; nothing shuts it again and the machine does not move it. No lock on the stub's side:
+        whoever stands in the stub with the door still shut came from behind the yellow door (BLUE's far side into the
+        night room NOW, then the yellow door from behind with no key, which shuts again after him) and must never be
+        shut in; by the model he carries the red skull anyway ("no BLUE without the red skull"), but the door does not
+        lean on that. NECK_TAG on the neck's two pieces either side of the leaf (72 high: ledger25.zs NeckPiecesOpen).
+        THEN the neck is the plain 128-high gap (the call in build())."""
         t = self.t
         x0, y0, x1, y1 = NECK
         ly0, ly1 = NECK_DOOR
-        for box in ((x0, y0, x1, ly0), (x0, ly1, x1, y1)):
-            self.area(box, P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=NOW,
-                      now=dict(id=NECK_TAG))
-        N = t.now
-        leaf = N.sector([(x0, ly0), (x0, ly1), (x1, ly1), (x1, ly0)], wall="DOOR3", ftex="FLAT20", ctex="FLAT20",
-                        floor=LEDGE, ceil=LEDGE + 124, light=LIGHT["now"], raw=self.leakraw(P.SRC, doom=True))
-        for y in (ly1, ly0):
-            N.line((x0, y), (x1, y), back=leaf)                  # (no special: it stands open for good)
-        for x in (x0, x1):
-            N.line((x, ly0), (x, ly1), mid="DOORRED", dontpegbottom=True)
+        assert ly0 - y0 == 32 and ly1 - ly0 == 16
+        self.doom_door((x0, y0), (x1, y0), (0, 1), P.SRC, 129, floor=LEDGE, always=True, delay=0, stays=True,
+                       tag=NECK_TAG)
+        self.area((x0, ly1, x1, y1), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 72, step=128, lamps=False, only=NOW,
+                  now=dict(id=NECK_TAG))
         first = len(self.m.sectors)
         self.area((x0, y0, x1, ly0), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=AFTER)
         self.area((x0, ly1, x1, y1), P.SRC, "spine", floor=LEDGE, ceil=LEDGE + 128, step=128, lamps=False, only=AFTER)

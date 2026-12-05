@@ -23,13 +23,15 @@
 // way AFTER, in one step") its other leaf hangs AFTER, in the frame at the same spot (210; then.zs MachineFrame): the
 // machine is the way AFTER, and NOW has no frame in the machine. The hall NOW and its rooms are sealed, never reached:
 // no fight there (AjarAmbush cause 68 has no things), and its doorway in the passage is the passage's wall NOW. The neck
-// NOW between Entryway's green corridor and the passage (NECK_TAG; tools/map_opendoor.py NECK) is open for good since
-// 2026-12-05 (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old"):
-// Entryway runs on into the stub of the passage, Doom's yellow door at its end; nothing here moves it (12-02 to 12-03
-// it stood open while the machine ran, 12-03 to 12-05 it was a leaf shut for good). Since "MAP25: the red skull's door
-// at the neck stands open NOW (built 2026-12-05)" AFTER's red skull's Doom door stands across it NOW too, open, with
-// no special: nobody can shut it (NECK_TAG is on the neck's two pieces either side of its leaf). FarEnd and Refuses
-// are about frame 150, the machine's NOW end until 12-03: none now.
+// NOW between Entryway's green corridor and the passage (NECK_TAG; tools/map_opendoor.py NECK) is open since 2026-12-05
+// (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old"): Entryway runs
+// on into the stub of the passage, Doom's yellow door at its end; nothing here moves it (12-02 to 12-03 it stood open
+// while the machine ran, 12-03 to 12-05 it was a leaf shut for good). AFTER's red skull's Doom door stands across it NOW
+// too: on the morning of 12-05 open with no special ("MAP25: the red skull's door at the neck stands open NOW"), since
+// "MAP25: the red skull's door at the neck is shut NOW, its lock to Entryway (built 2026-12-05)" shut, in the stores' red
+// door's look, the red skull's lock on Entryway's side, none on the stub's, once open open for good; nothing here moves
+// it either (NECK_TAG is on the neck's two pieces either side of its leaf, 72 high: its alcove and its reveal).
+// FarEnd and Refuses are about frame 150, the machine's NOW end until 12-03: none now.
 // While the machine runs it hums (HumTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's hum"), NOW and
 // THEN, from its spot (NOW heard only through the sealed hall's walls); AFTER it is dead and silent.
 // Since 2026-12-04 (PLAN.md, "Every stopped clock at 11:45"): at each start the lights THEN dip (DipTick: every sector
@@ -63,7 +65,7 @@ class AjarLedger : Actor
 	// said the first time the player's time is AFTER (AfterTick; PLAN.md, "MAP25: AFTER's music, the wind and the machine's
 	// hum (built 2026-12-03)")
 	const AFTER_WORDS = "AFTER.\nForty years on from your own time.";
-	const NECK_TAG = 2504;             // NOW: the neck to Entryway (map_opendoor.NECK_TAG), open for good (the tests')
+	const NECK_TAG = 2504;             // NOW: the neck to Entryway (map_opendoor.NECK_TAG), its two pieces (the tests')
 
 	bool running;                      // the clocked door hangs in 170: the machine runs
 	bool stoodIn;                      // the player has stood in the hall NOW (the fight comes)
@@ -431,9 +433,9 @@ extend class OpenDoorTest
 	// the shutter's middle (THEN: OFF + MX)
 	const SHUT_Y = 1724;
 	const MACHINE_AFTER = 210;         // the machine's frame AFTER: 170's far end (then.zs MachineFrame)
-	// the neck (x 320..384, y 1664..1728): NOW open for good (since 2026-12-05 the red skull's Doom door standing open
-	// in it: its leaf's sector floor LEDGE, ceiling LEDGE + 124, no special); AFTER the red skull's Doom door's leaf y
-	// 1696..1712
+	// the neck (x 320..384, y 1664..1728): the red skull's Doom door's leaf y 1696..1712, AFTER (its key face north)
+	// and NOW (since 2026-12-05; shut since "MAP25: the red skull's door at the neck is shut NOW, its lock to Entryway":
+	// its key face south, to Entryway, none to the stub; once open open for good)
 	const NECK_X = 352; const NECK_LEAF_Y = 1704;
 	const LEDGE = 56;
 	static const string GONEWORDS[] = { "The machine holds it.", "Still owed", "Bolted on the far side.", "The plate shows the machine hall's key" };
@@ -594,8 +596,9 @@ extend class OpenDoorTest
 			Check("sENoFrameNow", !F(150) && !F(117), "a frame 150 or 117 NOW");
 			MachineAfter(mo);
 		}
-		// through it, one step: the machine hall AFTER, quiet; the neck NOW open whatever the machine does (since 2026-12-05)
-		if (End(30)) { Keys(); Check("sEInTheHallAfter", InHallAfter(mo), WhereA(mo)); Check("sENeckOpenNow", lg.running && NeckOpen(), NeckState()); }
+		// through it, one step: the machine hall AFTER, quiet; the neck's red skull's door NOW (since 2026-12-05 shut NOW, its
+		// lock to Entryway; the way through never goes there NOW) still shut, the machine running: it does not move it
+		if (End(30)) { Keys(); Check("sEInTheHallAfter", InHallAfter(mo), WhereA(mo)); Check("sENeckDoorStillShutNow", lg.running && NeckDoorShutNow() && NeckPiecesOpen(), NeckDoorNow()); }
 		if (End(140)) Check("sEArrivalQuiet", !QuietCount() && !FightThings(), Quiet());
 		// the leaf AFTER: USE does not take it down, and says why
 		if (At()) { Pose(mo, MX + AX, MY, 90); h.said = ""; PressUse(mo); }
@@ -633,12 +636,17 @@ extend class OpenDoorTest
 			Check("lgMegasphereAfter", CountIn("Megasphere", 1160 + AX, 1500, 1290 + AX, 1640) == 1 && CountIn("Megasphere", 1160, 1500, 1290, 1640) == 0,
 				String.Format("AFTER %d, NOW %d", CountIn("Megasphere", 1160 + AX, 1500, 1290 + AX, 1640), CountIn("Megasphere", 1160, 1500, 1290, 1640)));
 			Check("lgNothingNow", CountIn("Inventory", 640, 1408, 1968, 2176) == 0, String.Format("%d things to take in the hall and the post NOW", CountIn("Inventory", 640, 1408, 1968, 2176)));
-			// NOW the neck is open for good (since 2026-12-05): north up Entryway's green corridor (or its stand-in) into
-			// the stub of the passage, Doom's yellow door at its end
+			// NOW north up Entryway's green corridor (or its stand-in) to the neck: its red skull's Doom door (since
+			// 2026-12-05 shut NOW, its lock to Entryway) stops the walk; USE without the red skull: it stays shut; with it,
+			// it opens (the skull taken away again: the checks below count the keys in hand); on into the stub of the
+			// passage, Doom's yellow door at its end
 			Pose(mo, 352, 1600, 90);
 			WalkTo(352, 1800);
 		}
-		if (End(90)) { Check("lgNeckOpenNow", mo.pos.y > 1760 && mo.pos.y < 1856 && !InThen(mo) && !AjarLedger.InHall(mo.pos.xy) && NeckOpen(), Where(mo) .. " " .. NeckState()); Pose(mo, 352, 1820, 90); PressUse(mo); }
+		if (End(60)) { Check("lgNeckDoorStopsTheWalkNow", mo.pos.y > 1670 && mo.pos.y < 1696 && NeckDoorShutNow(), Where(mo) .. " " .. NeckDoorNow()); walking = false; Keys(); PressUse(mo); }
+		if (End(40)) { Check("lgNeckDoorLockedNow", NeckDoorShutNow() && !mo.FindInventory("RedSkull"), NeckDoorNow()); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
+		if (End(40)) { Check("lgNeckDoorOpensWithTheRedSkullNow", NeckDoorOpenNow(), NeckDoorNow()); mo.TakeInventory("RedSkull", 1); WalkTo(352, 1800); }
+		if (End(60)) { Check("lgThroughTheNeckNow", mo.pos.y > 1760 && mo.pos.y < 1856 && !InThen(mo) && !AjarLedger.InHall(mo.pos.xy) && NeckDoorOpenNow(), Where(mo) .. " " .. NeckState()); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		// the yellow door NOW: without the yellow card it refuses; with it, it opens, and beyond it DN (open THEN: open
 		// NOW) and the night room NOW
 		if (End(40)) { Check("lgYellowDoorRefusesNow", CZ(352, 1864) <= MH_FLOOR + 0.5 && !mo.FindInventory("YellowCard"), String.Format("leaf %.1f", CZ(352, 1864))); mo.GiveInventory("YellowCard", 1); PressUse(mo); }
@@ -721,7 +729,7 @@ extend class OpenDoorTest
 			Check("lgMachineRuns", lg.running && HallLight() == AjarLedger.BRIGHT && Said() == AjarLedger.EXPERIMENT && lg.words == 1 && lg.runs == 1, MachineState());
 			Check("lgLeafAfterSeen", !shadow.bInvisible && !clocked.bInvisible, String.Format("shadow %d door %d", shadow.bInvisible, clocked.bInvisible));
 			Check("lgNoFrameNow", !F(150) && !F(117), "a frame 150 or 117 NOW");
-			Check("lgNeckOpenWhileRunning", lg.running && NeckOpen(), NeckState());
+			Check("lgNeckDoorNotMovedWhileRunning", lg.running && NeckDoorOpenNow() && NeckPiecesOpen(), NeckState());     // (as the player left it: open)
 		}
 		// through it, one step: the machine hall AFTER, quiet
 		if (At()) MachineAfter(mo);
@@ -736,7 +744,7 @@ extend class OpenDoorTest
 		if (At()) MachineThen(mo);
 		if (End(30)) { Keys(); Check("lgThroughToThen", InThen(mo) && AjarLedger.InHall(mo.pos.xy - (OFF, 0)), Where(mo)); Pose(mo, OFF + MX, MY, 90); PressUse(mo); }
 		if (End(10)) Check("lgDownThen", h.carried == clocked && !F(170).door && !F(MACHINE_AFTER).door && !shadow.frame, Said());
-		if (End(20)) { Check("lgStopsSilently", !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); Check("lgNeckOpenStopped", NeckOpen(), NeckState()); PressUse(mo); }
+		if (End(20)) { Check("lgStopsSilently", !lg.running && HallLight() == AjarLedger.DIM && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState()); Check("lgNeckDoorNotMovedStopped", NeckDoorOpenNow() && NeckPiecesOpen(), NeckState()); PressUse(mo); }
 		// (2026-12-04: read 40 tics after the hang, the second dip over, until then 20)
 		if (End(40)) { Check("lgRunsAgain", clocked.frame == F(170) && shadow.frame == F(MACHINE_AFTER) && lg.running && HallLight() == AjarLedger.BRIGHT && lg.runs == 2 && lg.words == 1 && Said() != AjarLedger.EXPERIMENT, MachineState());
 			AfterTheDip("lgAgain", 2); MachineAfter(mo); }
@@ -782,7 +790,9 @@ extend class OpenDoorTest
 		}
 	}
 	int PostCount(class<Actor> cls, double dx = 0) { return CountIn(cls, CLOSET_X + dx, 1640, 1968 + dx, 1944); }
-	// the neck NOW: open for good (since 2026-12-05; 12-03 to 12-05 a leaf shut for good), its ceiling the passage's
+	// the neck NOW (since 2026-12-05; 12-03 to 12-05 a leaf shut for good): its two pieces either side of the red skull's
+	// Doom door's leaf (NECK_TAG), 72 high since the door is shut NOW (PLAN.md, "MAP25: the red skull's door at the neck
+	// is shut NOW, its lock to Entryway"): the alcove to Entryway (y 1664..1696) and the reveal to the stub (1712..1728)
 	Sector NeckNow()
 	{
 		let si = level.CreateSectorTagIterator(AjarLedger.NECK_TAG);
@@ -790,37 +800,58 @@ extend class OpenDoorTest
 		if (s < 0) return null;
 		return level.sectors[s];
 	}
-	bool NeckOpen()
+	const NECK_HIGH = 72;
+	bool NeckPiecesOpen()
 	{
-		Sector s = NeckNow();
-		return s && s.ceilingplane.ZAtPoint(s.centerspot) >= s.floorplane.ZAtPoint(s.centerspot) + 127.5;
+		let si = level.CreateSectorTagIterator(AjarLedger.NECK_TAG);
+		int n = 0, i;
+		while ((i = si.Next()) >= 0)
+		{
+			Sector s = level.sectors[i];
+			if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - s.floorplane.ZAtPoint(s.centerspot) - NECK_HIGH) > 0.5) return false;
+			n++;
+		}
+		return n == 2;
 	}
+	// the leaf NOW: its ceiling over its floor (0 shut; 68 open: 4 under the pieces')
+	double NeckLeafNow() { return CZ(NECK_X, NECK_LEAF_Y) - LEDGE; }
 	string NeckState()
 	{
 		Sector s = NeckNow();
 		if (!s) return "no neck";
 		let lg = AjarLedger.Get();
-		return String.Format("the neck NOW %.0f (floor %.0f); running %d", s.ceilingplane.ZAtPoint(s.centerspot), s.floorplane.ZAtPoint(s.centerspot), lg ? lg.running : 0);
+		return String.Format("the neck NOW %.0f (floor %.0f), its door's leaf %.0f over the floor; running %d", s.ceilingplane.ZAtPoint(s.centerspot), s.floorplane.ZAtPoint(s.centerspot),
+			NeckLeafNow(), lg ? lg.running : 0);
 	}
-	// (2026-12-05) the red skull's Doom door NOW in the neck, standing open for good: its leaf's sector (NECK_X,
-	// NECK_LEAF_Y) floor LEDGE, ceiling LEDGE + 124 (a raised Doom door's), its two jambs DOORRED, no special on any of its
-	// lines
-	bool NeckDoorStandsOpenNow()
+	// the red skull's Doom door NOW in the neck as built: its leaf's sector (NECK_X, NECK_LEAF_Y) not a piece's, its floor
+	// LEDGE; its face to Entryway (y 1696) the red skull's lock, Door_LockedRaise (0, 24, 0, 129): no delay; its face to
+	// the stub (y 1712) Door_Open (0, 24), no key; both by USE, again and again, no monsteruse; its two jambs DOORRED
+	bool NeckDoorBuiltNow()
 	{
 		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
 		Sector n = NeckNow();
 		if (!s || !n || s.Index() == n.Index()) return false;
-		if (abs(s.floorplane.ZAtPoint(s.centerspot) - LEDGE) > 0.01 || abs(s.ceilingplane.ZAtPoint(s.centerspot) - (LEDGE + 124)) > 0.01) return false;
-		int jambs = 0, faces = 0;
+		if (abs(s.floorplane.ZAtPoint(s.centerspot) - LEDGE) > 0.01) return false;
+		int jambs = 0, south = 0, north = 0;
 		for (int i = 0; i < s.lines.Size(); i++)
 		{
 			Line l = s.lines[i];
-			if (l.special) return false;
-			if (l.sidedef[1]) { faces++; continue; }
-			if (TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== "DOORRED") jambs++;
+			if (!l.sidedef[1])
+			{
+				if (l.special) return false;
+				if (TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== "DOORRED") jambs++;
+				continue;
+			}
+			if (!(l.activation & SPAC_Use) || (l.activation & SPAC_MUse) || !(l.flags & Line.ML_REPEAT_SPECIAL) || l.args[0] || l.args[1] != 24) return false;
+			double y = (l.v1.p.y + l.v2.p.y) / 2;
+			if (abs(y - 1696) < 0.5 && l.special == 13 && l.args[2] == 0 && l.args[3] == 129) south++;
+			else if (abs(y - 1712) < 0.5 && l.special == 11 && !l.args[2]) north++;
+			else return false;
 		}
-		return jambs == 2 && faces == 2;
+		return jambs == 2 && south == 1 && north == 1;
 	}
+	bool NeckDoorShutNow() { return NeckDoorBuiltNow() && NeckLeafNow() <= 0.5; }
+	bool NeckDoorOpenNow() { return NeckDoorBuiltNow() && NeckLeafNow() >= NECK_HIGH - 4.5; }
 	string NeckDoorNow()
 	{
 		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
@@ -828,40 +859,116 @@ extend class OpenDoorTest
 		for (int i = 0; i < s.lines.Size(); i++)
 		{
 			Line l = s.lines[i];
-			info = info .. String.Format(" (%.0f,%.0f)-(%.0f,%.0f) special %d mid %s top %s%s;", l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.special,
+			info = info .. String.Format(" (%.0f,%.0f)-(%.0f,%.0f) special %d (%d %d %d %d) act %x flags %x mid %s top %s%s;", l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.special,
+				l.args[0], l.args[1], l.args[2], l.args[3], l.activation, l.flags,
 				TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)), TexMan.GetName(l.sidedef[0].GetTexture(Side.top)),
 				l.sidedef[1] ? " / " .. TexMan.GetName(l.sidedef[1].GetTexture(Side.top)) : "");
 		}
-		return info;
+		return info .. " " .. NeckState();
+	}
+	// a Doom door's look by its textures' names (the stores' red door's and the neck's, 2026-12-05): its alcove's
+	// one-sided walls (the lock's strips), the uppers of the leaf's faces (on the side that is not the leaf's), the leaf's
+	// jambs, its flats; `distinct`: each name once (the stores' far face is two lines)
+	string Put(string list, string name, bool distinct) { return distinct && list.IndexOf(name .. " ") >= 0 ? list : list .. name .. " "; }
+	string DoorLook(double x, double yAlcove, double yLeaf, bool distinct = false)
+	{
+		Sector al = level.PointInSector((x, yAlcove)), lf = level.PointInSector((x, yLeaf));
+		string strips = "", faces = "", jambs = "";
+		for (int i = 0; i < al.lines.Size(); i++) if (!al.lines[i].sidedef[1]) strips = Put(strips, TexMan.GetName(al.lines[i].sidedef[0].GetTexture(Side.mid)), distinct);
+		for (int k = 0; k < lf.lines.Size(); k++)
+		{
+			Line l = lf.lines[k];
+			if (!l.sidedef[1]) { jambs = Put(jambs, TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)), distinct); continue; }
+			Side sd = l.sidedef[0].sector == lf ? l.sidedef[1] : l.sidedef[0];
+			faces = Put(faces, TexMan.GetName(sd.GetTexture(Side.top)), distinct);
+		}
+		return String.Format("strips %s| faces %s| jambs %s| leaf %s %s", strips, faces, jambs, TexMan.GetName(lf.GetTexture(Sector.floor)), TexMan.GetName(lf.GetTexture(Sector.ceiling)));
+	}
+	double Height(double x, double y) { Sector s = level.PointInSector((x, y)); return s.ceilingplane.ZAtPoint(s.centerspot) - s.floorplane.ZAtPoint(s.centerspot); }
+	// the stores' red door NOW (map_opendoor.doom_door at ST_BOX's north wall): its alcove y -132..-100, its leaf -100..-84
+	const ST_DOOR_X = 652; const ST_ALCOVE_Y = -116; const ST_LEAF_Y = -92;
+	// the neck's look NOW: the alcove 72 high, its strips DOORRED, the leaf's faces DOOR3, its jambs DOORRED, its flats
+	// FLAT20, all as the stores' red door's (by name, the stores taken), the alcove's light and the leaf's as theirs; the
+	// reveal to the stub 72 high, no strips. (The alcove's flats are not compared: the stores' look has none for them, so
+	// they stay the Institute's corridor's there; the neck's are the source's Doom look's, FLOOR4_8 and CEIL3_5)
+	bool NeckLooksAsTheStoresNow()
+	{
+		string neck = DoorLook(NECK_X, 1680, NECK_LEAF_Y);
+		if (neck != "strips DOORRED DOORRED | faces DOOR3 DOOR3 | jambs DOORRED DOORRED | leaf FLAT20 FLAT20") return false;
+		if (!Taken(ST) || DoorLook(NECK_X, 1680, NECK_LEAF_Y, true) != DoorLook(ST_DOOR_X, ST_ALCOVE_Y, ST_LEAF_Y, true) || abs(Height(ST_DOOR_X, ST_ALCOVE_Y) - NECK_HIGH) > 0.5) return false;
+		if (Light(NECK_X, 1680) != Light(ST_DOOR_X, ST_ALCOVE_Y) || Light(NECK_X, NECK_LEAF_Y) != Light(ST_DOOR_X, ST_LEAF_Y)) return false;
+		if (abs(Height(NECK_X, 1680) - NECK_HIGH) > 0.5 || abs(Height(NECK_X, 1720) - NECK_HIGH) > 0.5) return false;
+		Sector rv = level.PointInSector((NECK_X, 1720));
+		for (int i = 0; i < rv.lines.Size(); i++) if (!rv.lines[i].sidedef[1] && TexMan.GetName(rv.lines[i].sidedef[0].GetTexture(Side.mid)) ~== "DOORRED") return false;
+		return true;
+	}
+	string Flats(double x, double y) { Sector s = level.PointInSector((x, y)); return String.Format("%s/%s light %d", TexMan.GetName(s.GetTexture(Sector.floor)), TexMan.GetName(s.GetTexture(Sector.ceiling)), s.lightlevel); }
+	string NeckLook()
+	{
+		return String.Format("the neck: %s, alcove %.0f (%s), leaf (%s), reveal %.0f (%s); the stores' (taken %d): %s, alcove %.0f (%s), leaf (%s)", DoorLook(NECK_X, 1680, NECK_LEAF_Y),
+			Height(NECK_X, 1680), Flats(NECK_X, 1680), Flats(NECK_X, NECK_LEAF_Y), Height(NECK_X, 1720), Flats(NECK_X, 1720),
+			Taken(ST), DoorLook(ST_DOOR_X, ST_ALCOVE_Y, ST_LEAF_Y), Height(ST_DOOR_X, ST_ALCOVE_Y), Flats(ST_DOOR_X, ST_ALCOVE_Y), Flats(ST_DOOR_X, ST_LEAF_Y));
+	}
+	// Doom's keys out of hand (MODE=3 and 14: a USE "with no key")
+	void TakeKeys(Actor mo)
+	{
+		for (int n = 0; n < 32; n++)
+		{
+			Inventory k = null;
+			for (Inventory i = mo.Inv; i; i = i.Inv) if (i is "Key") { k = i; break; }
+			if (!k) return;
+			k.Destroy();
+		}
+	}
+	bool NoKeys(Actor mo) { for (Inventory i = mo.Inv; i; i = i.Inv) if (i is "Key") return false; return true; }
+	// (the tour) the neck's door NOW opened as a USE at its face to Entryway with the red skull in hand opens it (the
+	// line's own special, from the player; the skull taken away again)
+	void OpenNeckDoorByItsLock(Actor mo)
+	{
+		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
+		bool had = mo.FindInventory("RedSkull") != null;
+		if (!had) mo.GiveInventory("RedSkull", 1);
+		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].special == 13) s.lines[i].Activate(mo, 0, SPAC_Use);
+		if (!had) mo.TakeInventory("RedSkull", 1);
 	}
 
 	// === MODE=14: the neck (tools/smoke_MAP25_14.cfg shoots every 35 tics) ========================================
-	// Through the player's own eyes: NOW from Entryway's green corridor north, the red skull's door standing open in the
-	// neck (since 2026-12-05; USE at it from either side does nothing), from Vadim's spot, nearer, under its lip; from
-	// the stub, south; the yellow door open, the night room; the machine run by script (the clocked door into 170, as
-	// the tour's MHANG): the neck NOW stays open; AFTER the red skull's Doom door from the passage, shut; opened (by
-	// script, the red skull given): from the passage south into Entryway's piece AFTER; from there north
+	// Through the player's own eyes. NOW (since 2026-12-05, PLAN.md "MAP25: the red skull's door at the neck is shut NOW,
+	// its lock to Entryway") the red skull's Doom door shut in the neck, in the stores' red door's look: from Vadim's spot,
+	// from Entryway's green corridor north, nearer; the stores' red door shut from as near (the two side by side); the
+	// door from the stub, south. A walk at it from the corridor stops at its leaf; USE with no key: shut; the red skull
+	// given, USE: it opens (the skull taken away again, it stays open). Then open: from Vadim's spot, the corridor,
+	// nearer, under its lip, in the neck, from the stub south; the yellow door open, the night room; the machine run by
+	// script (the clocked door into 170, as the tour's MHANG): it does not move the neck's door; AFTER the red skull's
+	// Doom door from the passage, shut; opened (by script, the red skull given): from the passage south into Entryway's
+	// piece AFTER; from there north
+	int neckOpenedAt;
 	void NeckViews(Actor mo)
 	{
 		let lg = AjarLedger.Get();
 		if (At())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			NeckView(mo, 352, 1440, 90, 0, "NOW open (since 2026-12-05), from Entryway's green corridor, north: the yellow door at the end");
+			Check("nvNeckDoorShutNow", lg && !lg.running && NeckDoorShutNow() && NeckPiecesOpen(), NeckDoorNow());
+			Check("nvNeckDoorLooksAsTheStoresNow", NeckLooksAsTheStoresNow(), NeckLook());
+			HideNear(352, 1620, 192, true);
+			NeckView(mo, 300, 1560, 75, 0, "NOW from Entryway's green corridor, north-north-east at the neck (Vadim's spot and angle of 2026-12-05 as near as known): the red skull's door shut, its alcove");
 		}
-		if (End(140))
-		{
-			Check("nvNeckOpen", lg && !lg.running && NeckOpen(), NeckState());
-			Check("nvNeckDoorStandsOpenNow", NeckDoorStandsOpenNow(), NeckDoorNow());
-			Pose(mo, NECK_X, 1650, 90); PressUse(mo);             // USE at its leaf from Entryway's side
-		}
-		if (End(40)) { Check("nvNeckDoorUseFromEntrywayNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow()); Pose(mo, NECK_X, 1760, 270); PressUse(mo); }
-		if (End(40)) Check("nvNeckDoorUseFromThePassageNothing", NeckDoorStandsOpenNow() && NeckOpen(), NeckDoorNow());
-		if (At()) { HideNear(352, 1620, 192, true); NeckView(mo, 300, 1560, 75, 0, "NOW from Entryway's green corridor, north-north-east at the neck (Vadim's spot and angle of 2026-12-05 as near as known: the wall west of the neck near, the neck's east side seen): the red skull's door standing open, the yellow door beyond"); }
-		if (End(140)) { HideNear(0, 0, 0, false); NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the neck, the red skull's door standing open (its lip, its jambs), the stub of the passage, the yellow door"); }
-		if (End(140)) NeckView(mo, 352, 1676, 90, -10, "NOW under the open door's lip, from Entryway's side: the lip DOOR3, the jambs DOORRED");
-		if (End(140)) NeckView(mo, 352, 1696, 70, 0, "NOW in the neck, north-east: the stub's east wall, the machine hall's doorway the passage's wall");
-		if (End(140)) NeckView(mo, 352, 1840, 270, 0, "NOW from the stub, south: the neck open into Entryway's green corridor");
+		if (End(140)) { HideNear(0, 0, 0, false); NeckView(mo, 352, 1440, 90, 0, "NOW the red skull's door shut, from Entryway's green corridor, north"); }
+		if (End(140)) NeckView(mo, 352, 1600, 90, 0, "NOW, nearer: the red skull's door shut in its alcove (the strips DOORRED, the leaf DOOR3)");
+		if (End(140)) NeckView(mo, ST_DOOR_X, -196, 90, 0, String.Format("NOW the stores' red door shut, from as near (the stores taken %d): beside the neck's", Taken(ST)));
+		if (End(140)) NeckView(mo, 352, 1840, 270, 0, "NOW from the stub, south: the red skull's door shut, its face to the stub (no lock)");
+		// a walk at it from the corridor, no key in hand: it stops at the leaf; USE: shut; the red skull, USE: open
+		if (End(140)) { TakeKeys(mo); Pose(mo, NECK_X, 1600, 90); WalkTo(NECK_X, 1800); }
+		if (End(60)) { Check("nvNeckDoorStopsAWalkNow", mo.pos.y > 1670 && mo.pos.y < 1696 && NeckDoorShutNow(), Where(mo) .. "; " .. NeckDoorNow()); walking = false; Keys(); PressUse(mo); }
+		if (End(40)) { Check("nvNeckDoorLockedFromEntrywayNow", NeckDoorShutNow() && NoKeys(mo), NeckDoorNow()); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
+		if (End(40)) { Check("nvNeckDoorOpensWithTheRedSkullNow", NeckDoorOpenNow(), NeckDoorNow()); mo.TakeInventory("RedSkull", 1); neckOpenedAt = level.maptime; }
+		if (At()) { HideNear(352, 1620, 192, true); NeckView(mo, 300, 1560, 75, 0, "NOW, opened with the red skull: from Vadim's spot, the yellow door beyond"); }
+		if (End(140)) { HideNear(0, 0, 0, false); NeckView(mo, 352, 1440, 90, 0, "NOW open, from Entryway's green corridor, north: the yellow door at the end"); }
+		if (End(140)) NeckView(mo, 352, 1600, 90, 0, "NOW open, nearer: the alcove, the leaf's lip, the stub of the passage, the yellow door");
+		if (End(140)) NeckView(mo, 352, 1676, 90, -10, "NOW under the open door's lip, from its alcove: the lip DOOR3, the jambs DOORRED");
+		if (End(140)) NeckView(mo, 352, 1704, 70, 0, "NOW in the neck, north-east: the stub's east wall, the machine hall's doorway the passage's wall");
+		if (End(140)) { Check("nvNeckDoorStaysOpenNow", NeckDoorOpenNow() && NoKeys(mo) && level.maptime - neckOpenedAt >= 300, NeckDoorNow() .. String.Format("; open %d tics", level.maptime - neckOpenedAt)); NeckView(mo, 352, 1840, 270, 0, "NOW from the stub, south: the neck open into Entryway's green corridor"); }
 		if (End(140)) { mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(60)) NeckView(mo, 352, 1780, 90, 0, "NOW the yellow door open: DN and the night room beyond");
 		if (End(140)) NeckView(mo, 240, 2144, 0, 0, "NOW the night room, east (DN open THEN, the room taken): Doom's stone where the brass frame is AFTER");
@@ -869,7 +976,7 @@ extend class OpenDoorTest
 		if (End(150)) NeckView(mo, 240, 2144, 0, 0, "NOW the night room, east, DN shut THEN (the room not taken)");
 		if (End(140)) { Door(88, 1); mo.TakeInventory("YellowCard", 1); }
 		if (End(150)) { clocked.Used(mo); h.UseFrame(F(170), mo); }
-		if (End(110)) { Check("nvNeckOpenWhileRunning", lg && lg.running && NeckOpen(), NeckState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door from the passage, shut"); }
+		if (End(110)) { Check("nvNeckDoorNotMovedByTheMachine", lg && lg.running && NeckDoorOpenNow() && NeckPiecesOpen(), NeckState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door from the passage, shut"); }
 		if (End(140)) { Check("nvNeckDoorShutAfter", NeckDoorAfter() <= 1, NeckDoorState()); mo.GiveInventory("RedSkull", 1); Pose(mo, NECK_X + AX, 1760, 270); PressUse(mo); }
 		if (End(60)) { Check("nvNeckDoorOpenAfter", NeckDoorAfter() >= 60, NeckDoorState()); NeckView(mo, NECK_X + AX, 1840, 270, 0, "AFTER, the red skull's Doom door open, from the passage, south"); }
 		if (End(140)) NeckView(mo, NECK_X + AX, 1560, 90, 0, "AFTER, the red skull's Doom door open, from Entryway's side, north");
@@ -948,7 +1055,8 @@ extend class OpenDoorTest
 		7296, 1640, 270, 30, 0,           // the desk's panel THEN: both switches empty, the lamp dark (since 2026-12-02)
 		7296, 1640, 270, 30, 0,           // ... both keys turned, the lamp lit (MKEYS)
 		7296, 1460, 90, -4, 0,            // the frame THEN, the shutter up: empty
-		352, 1840, 270, 0, 1,             // the stub of the passage NOW, south: the neck open into Entryway (since 2026-12-05)
+		352, 1840, 270, 0, 1,             // the stub of the passage NOW, south: the neck's red skull's door open (since 2026-12-05
+		                                  // shut NOW, its lock to Entryway: opened at NECK_OPEN, as by USE with the red skull)
 		352, 1560, 90, 0, 1,              // Entryway's green corridor, north: through the neck the yellow door (the classic package)
 		700, 1460, 35, 0, 1,              // the hall NOW from inside: Doom's, the machine dead, nobody
 		1152, 2140, 270, 0, 1,            // the machine's north face NOW: whole (no second mouth since 2026-12-03)
@@ -964,7 +1072,7 @@ extend class OpenDoorTest
 		1730, 1940, 315, 4, 1,            // the post NOW, ruined, sealed: nothing in it, the desk's wreck, stone in the east wall
 		7296, 1950, 90, -8, 0             // the hall THEN, its north wall: the brass shutter, shut
 	};
-	const MKEYS = 5; const MHANG = 11;
+	const MKEYS = 5; const MHANG = 11; const NECK_OPEN = 6;     // (NECK_OPEN: a view before the neck's two)
 	void MachineViews(Actor mo, int j, int before)
 	{
 		int n = MVIEWS.Size() / 5;
@@ -978,6 +1086,7 @@ extend class OpenDoorTest
 			let lg = AjarLedger.Get();
 			if (lg && !lg.keysTurned) { lg.TurnKeys(null); lg.RaiseShutter(512); }
 		}
+		if (j == NECK_OPEN) OpenNeckDoorByItsLock(mo);
 		if (j == MHANG && !clocked.frame)
 		{
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }

@@ -8,8 +8,9 @@
 //   2 the law: each fire door of the way, the round-about ways, D9, D1's closer (GREEN in E1's frames: E1 not
 //     taken), W3's stair, the brass frame
 //   3 what cannot be done (and the court: not got into from its windows; a monster in a taken corridor neither sees
-//     nor hits the player across it)
-//   4 the seam and Entryway (build/ajar-classic.pk3)
+//     nor hits the player across it; nobody is shut in the stub of the passage NOW: from behind the yellow door, no
+//     key, the neck's red skull's door opens from the stub)
+//   4 the seam and Entryway (build/ajar-classic.pk3; through the neck's red skull's door NOW with the red skull)
 //   5 the look board's tour (tools/board25_shots.sh, tools/smoke_MAP25_5.cfg shoots)
 //   6 Doom's music wherever Doom is (classic.zs, AjarClassic.WorldTick; build/ajar-classic.pk3)
 //   7 ... kept over a save and a load (smoke_MAP25_7.cfg saves and loads; build/ajar-classic.pk3)
@@ -24,24 +25,26 @@
 //     taken down and hung again)
 //  10 the machine (ledger25.zs, LedgerTest): the hall's doors THEN open, the shutter down THEN (none NOW), BLUE in
 //     the hall AFTER, the post's supplies and the megasphere AFTER (nothing NOW), the stores' closet's supplies, the
-//     desk's switches empty; NOW the neck open into the stub of the passage, the yellow door refusing without the
+//     desk's switches empty; NOW the neck's red skull's door (since 2026-12-05 shut NOW, its lock to Entryway) stops a
+//     walk, stays shut without the red skull, opens with it, into the stub of the passage, the yellow door refusing without the
 //     yellow card and opening with it, the night room NOW a dead end, back without a key, the machine hall's doorway
 //     in the stub the passage's wall (USE, a run: not entered); the clocked door carried THEN to the machine:
 //     the shutter stops it; the desk without a key does nothing; the machine's first key in the stores' closet NOW,
 //     there only while the stores are Doom's, behind the red skull's door; at the desk the first key alone goes in, the
 //     shutter stays down; a fresh desk, the second key alone goes in, the shutter stays down; with both in they turn,
 //     the shutter goes up; the door hung in 170: it runs, the words, its other leaf AFTER in 210 (seen), no frame NOW,
-//     the neck NOW open; through it the machine hall AFTER, quiet; the leaf AFTER not taken down (its words, once in a
+//     the neck's door NOW not moved; through it the machine hall AFTER, quiet; the leaf AFTER not taken down (its words, once in a
 //     while); down THEN it stops silently, both leaves gone, hung again it runs again; the red skull's door at the neck
 //     AFTER: locked without the skull, open with it, it stays open; BLUE; the post AFTER; out by the corridor AFTER, the
 //     yellow door, DN, BLUE in the brass frame AFTER; the old words never said (since 2026-12-03, PLAN.md "MAP25: the
 //     machine is the way AFTER, in one step")
 //  11 the tour's theatre views alone (from THEATRE_V on; tools/smoke_MAP25_11.cfg)
 //  13 a door shut THEN keeps Doom out NOW (2026-12-02, ShutDoorHolds: U1's monsters at W3's stair, FW3 and DU1 shut THEN)
-//  14 the neck: views (since 2026-12-05 NOW open: from Entryway's green corridor north to the yellow door, far and near;
-//     in the stub, the yellow door and the machine hall's doorway walled; the night room NOW, DN open and shut THEN;
-//     still open with the machine running; AFTER the red skull's Doom door from the passage shut, then open, and from
-//     Entryway's side; smoke_MAP25_14.cfg)
+//  14 the neck: views (since 2026-12-05 NOW the red skull's door shut, in the stores' red door's look, its lock to
+//     Entryway: from Vadim's spot, Entryway's green corridor, nearer, the stores' red door beside it, from the stub; a
+//     walk stopped, USE without the skull and with it; open: the yellow door, far and near, in the stub, the machine
+//     hall's doorway walled; the night room NOW, DN open and shut THEN; not moved by the machine running; AFTER the red
+//     skull's Doom door from the passage shut, then open, and from Entryway's side; smoke_MAP25_14.cfg)
 //  15..19 the second half AFTER (half25.zs); 20 AFTER's music, the wind and the machine's hum (half25.zs SoundAfter)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
@@ -195,7 +198,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 12) AjarTheatreTrip.GateViews(self, mo);      // the arrivals gate's look board (theatre25.zs)
 		else if (mode == 10) LedgerTest(mo);
 		else if (mode == 13) ShutDoorHolds(mo);                         // a door shut THEN keeps Doom out NOW (below)
-		else if (mode == 14) NeckViews(mo);                              // the neck open NOW, the yellow door; AFTER (ledger25.zs)
+		else if (mode == 14) NeckViews(mo);                              // the neck's red skull's door NOW, the yellow door; AFTER (ledger25.zs)
 		else if (mode == 15) LawAfter(mo);                               // the second half AFTER (half25.zs)
 		else if (mode == 16) CannotAfter(mo);
 		else if (mode == 17) Horde(mo);
@@ -490,6 +493,15 @@ class OpenDoorTest : EventHandler
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			spy.Destroy();
 		}
+		// nobody is shut in the stub of the passage NOW (2026-12-05, PLAN.md "MAP25: the red skull's door at the neck is
+		// shut NOW, its lock to Entryway"): BLUE in hand (from the night room, above), no key, from behind the yellow door
+		// (USE: it opens with no key from that side) south into the stub, the neck's door still shut as at the start; USE at
+		// its face to the stub with no key: it opens; on south into Entryway's green corridor (or the stand-in)
+		if (At()) { TakeKeys(mo); Pose(mo, 352, 1900, 270); PressUse(mo); }
+		if (End(50)) WalkTo(352, 1760);
+		if (End(60)) { Check("neckStubFromBehindTheYellowDoor", mo.pos.y > 1728 && mo.pos.y < 1856 && !InThen(mo) && NeckDoorShutNow() && NoKeys(mo), Where(mo) .. " " .. NeckDoorNow()); Pose(mo, NECK_X, 1760, 270); PressUse(mo); }
+		if (End(40)) { Check("neckDoorOpensFromThePassageNoKey", NeckDoorOpenNow() && NoKeys(mo), NeckDoorNow()); WalkTo(NECK_X, 1600); }
+		if (End(60)) Check("neckNotShutInTheStub", mo.pos.y < 1664 && !InThen(mo), Where(mo));
 	}
 	Actor spy;
 	double glassAt;
@@ -519,9 +531,13 @@ class OpenDoorTest : EventHandler
 		if (End(120)) WalkTo(-64, 1600);
 		if (End(90)) WalkTo(352, 1600);
 		if (End(140)) WalkTo(352, 1760);
-		// Entryway's green corridor runs on through its north wall (line 302, sewn to the neck, open NOW for good since
-		// 2026-12-05: PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames
-		// old") into the stub of the passage, Ajar's; the yellow door at its end
+		// Entryway's green corridor runs on through its north wall (line 302, sewn to the neck since 2026-12-05: PLAN.md,
+		// "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old") into the stub of the
+		// passage, Ajar's; the yellow door at its end. The neck's red skull's Doom door (since 2026-12-05 shut NOW, its
+		// lock to Entryway, its alcove behind line 302) stops the walk; the red skull given, USE: it opens (the skull
+		// taken away again)
+		if (End(60)) { Check("seamNeckDoorStopsTheWalk", mo.pos.y > 1670 && mo.pos.y < 1696 && NeckDoorShutNow(), Where(mo) .. " " .. NeckDoorNow()); walking = false; Keys(); mo.GiveInventory("RedSkull", 1); PressUse(mo); }
+		if (End(40)) { mo.TakeInventory("RedSkull", 1); WalkTo(352, 1760); }
 		if (End(60)) { Check("seamThroughTheNeckIntoThePassage", AjarClassic.PieceAt(mo.pos.xy) == 0 && mo.pos.y > 1728 && !InThen(mo), Where(mo) .. String.Format(" piece %d", AjarClassic.PieceAt(mo.pos.xy))); Pose(mo, 352, 1820, 90); PressUse(mo); }
 		if (End(60)) Check("yellowDoorLocked", mo.pos.y < 1856 && CZ(352, 1864) <= 56.5, String.Format("leaf %.1f", CZ(352, 1864)));
 		if (At()) { mo.GiveInventory("YellowCard", 1); Pose(mo, 352, 1820, 90); PressUse(mo); }

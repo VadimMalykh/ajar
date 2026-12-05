@@ -83,15 +83,20 @@ ends only with BLUE in the brass frame AFTER (NOW's is no frame). A colour door 
 has a frame AFTER (161, 162, 164) has an old self there AFTER, shut, rusted: that frame AFTER takes nothing while it
 hangs, and a door hung AFTER there keeps a colour door out of the frame at its spot NOW and THEN (old_after_lines).
 The yellow door NOW (PLAN.md, "MAP25: the yellow door NOW, the cloakroom's backpack, AFTER one storey and its frames old
-(built 2026-12-05)"; Vadim: "maybe we could show here yellow door as before"): the neck NOW is open for good, so the
-stub of the passage south of the yellow door is Entryway's place (SRC) NOW; the passage beyond the yellow door (SRC_P2)
-and the night room NOW (BLUE's far side, no frame: a dead end) are reached on foot from it with the yellow card, and
-back without a key (walks_now); DN as its cause has it. The machine hall's doorway in the stub is the passage's wall
-NOW: the machine hall NOW with its corridor and the ruined post (POCKET: MH, MH_CL) is sealed, never reached, on foot
-or through any door (pocket_links). Nothing hangs NOW north of the neck: no frame there.
+(built 2026-12-05)"; Vadim: "maybe we could show here yellow door as before"): the stub of the passage south of the
+yellow door is a place of its own NOW (SRC_ST, below); the passage beyond the yellow door (SRC_P2) and the night room
+NOW (BLUE's far side, no frame: a dead end) are reached on foot from it with the yellow card, and back to it without a
+key (walks_now); DN as its cause has it. The machine hall's
+doorway in the stub is the passage's wall NOW: the machine hall NOW with its corridor and the ruined post (POCKET: MH,
+MH_CL) is sealed, never reached, on foot or through any door (pocket_links). Nothing hangs NOW north of the neck: no
+frame there.
 Since 2026-12-05 (PLAN.md, "MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)") the red skull's
-Doom door of AFTER stands across the neck NOW too, open for good: no special on it, nobody can shut it, so for the
-model the neck NOW is still simply open (SRC); nothing here changed for it.
+Doom door of AFTER stands across the neck NOW too; since "MAP25: the red skull's door at the neck is shut NOW, its lock
+to Entryway (built 2026-12-05)" it is shut NOW, AFTER's door mirrored: from Entryway's side (SRC) the red skull's lock,
+from the stub (SRC_ST) no key; once open it stays open (nothing shuts it again). So the stub NOW is a place of its own:
+SRC to SRC_ST only with the red skull, SRC_ST to SRC always, and the yellow door joins the stub (not Entryway) to
+SRC_P2 (walks_now). Whoever stands in the stub with the neck's door still shut came from behind the yellow door and is
+never shut in (stub_lines).
 """
 import itertools
 import sys
@@ -142,19 +147,22 @@ FAR = {RED: H, BLUE: NIGHT, GREEN: HALL}
 # and MAP21's post, ruined (MH_CL) are the pocket, sealed: its doorway in the passage the passage's wall NOW, no frame in
 # it, nothing opens into it (since 2026-12-05; from 2026-12-03 to 12-05 the pocket held the passage and the night room
 # too, the neck to Entryway shut for good, and BLUE's far side NOW opened into it). The passage south of the yellow door
-# is Entryway's (SRC) NOW, the passage beyond it SRC_P2, the night room NIGHT: reached on foot with the yellow card
+# is the stub (SRC_ST) NOW, behind the neck's red skull's door, the passage beyond it SRC_P2, the night room NIGHT:
+# reached on foot with the yellow card
 MACHINE = 150
 POCKET = {"MH", "MH_CL"}
 NORTH_NOW = {"SRC_P2", "NIGHT"}      # NOW beyond the yellow door: the passage's north end, DN, the night room
 # AFTER the red skull's Doom door across the neck between Entryway's piece (A_SRC) and the passage (A_MH): from the
-# passage the red skull (lock 129; once open it stays open), from Entryway's side no key (map_opendoor.NECK_DOOR)
+# passage the red skull (lock 129; once open it stays open), from Entryway's side no key (map_opendoor.NECK_DOOR); NOW
+# (since 2026-12-05) the same door mirrored, its lock to Entryway: SRC to the stub SRC_ST (walks_now)
 NECK_DOOR = ("A_MH", "A_SRC")
 NAMES = {RED: "RED", BLUE: "BLUE", GREEN: "GREEN", CLOCKED: "the clocked door"}
 
 # --- places NOW (a region each) and what joins them ---------------------------------------------------------------------
 PLACES = {"HALL": HALL, "LODGE": LODGE, "LODGE_CL": LODGE, "W1": W1, "E1": E1, "E2": E2, "E2_ST": E2, "W3": W3,
           "W3_HEAD": W3, "E3": E3, "W4": W4, "E4": E4, "ST": ST, "ST_CL": ST, "NS": NS, "NS_HEAD": NS,
-          "U1": U1, "U2": U2, "U3": U3, "U4": U4, "DUCT": DUCT, "NIGHT": NIGHT, "SRC": SRC, "SRC_P2": SRC, "MH": SRC,
+          "U1": U1, "U2": U2, "U3": U3, "U4": U4, "DUCT": DUCT, "NIGHT": NIGHT, "SRC": SRC, "SRC_ST": SRC,
+          "SRC_P2": SRC, "MH": SRC,
           "MH_CL": SRC,
           **{n: r for n, r in zip("ABCDEFGH", STRETCHES)}}
 PLACE_OF = {HALL: "HALL", LODGE: "LODGE", W3: "W3", NS: "NS", E2: "E2", ST: "ST", SRC: "SRC"}     # a region's main place
@@ -233,10 +241,15 @@ def _walks_now(taken, keys):
         out.append(("W3", "W3_HEAD"))                              # W3's stair: whole only while W3 is not taken
     out.append(("W3_HEAD", "W3"))                                  # (down: the stair, or a drop into the pit)
     out.append(("NS_HEAD", "NS"))                                  # the north stair's upper flight and a drop: down only
+    # the neck's red skull's Doom door NOW (since 2026-12-05, map_opendoor.NECK_DOOR): from Entryway's side (SRC) the
+    # red skull's lock, from the stub (SRC_ST) no key; once open it stays open. Keys are never lost and nothing shuts
+    # it again, so "open" needs no state of its own: whoever opened it holds the red skull still
+    if "red skull" in keys:
+        out.append(("SRC", "SRC_ST"))
+    out.append(("SRC_ST", "SRC"))
     if "yellow card" in keys:
-        out.append(("SRC", "SRC_P2"))                              # the yellow door from the stub of the passage (the
-    out.append(("SRC_P2", "SRC"))                                  # neck open NOW, its red skull's door standing open
-                                                                   # for good: Entryway's); from beyond it, no key
+        out.append(("SRC_ST", "SRC_P2"))                           # the yellow door from the stub of the passage
+    out.append(("SRC_P2", "SRC_ST"))                               # from beyond it, no key
     return out
 
 
@@ -259,8 +272,9 @@ def walks_then():
     return list(_MEMO["then"])
 
 
-THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL")}    # (the closets: NOW only; MH_CL
-                                                        # THEN is the security post, its stretch and grille)
+THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL", "SRC_ST")}  # (the closets: NOW
+                                                        # only; MH_CL THEN is the security post, its stretch and grille;
+                                                        # the stub THEN is T_SRC's: the neck open, no door)
 
 
 def walks_after(keys):
@@ -846,11 +860,15 @@ def detour(s):
     return o, f
 
 
+STUB_STATES = [0]                    # check_states' states looked at from the stub NOW (stub_lines)
+
+
 def check_states(machine=False, desk=None):
     """The check's states: the way doors' settings x RED x GREEN; returns (states, the exceptions seen). Every place
     THEN is reached (THEN is at peace: the machine hall's doors stand open), every door but BLUE fetched, the pocket
     NOW (the machine hall, its corridor, the post: sealed) never reached; the passage beyond the yellow door and the
-    night room NOW are reached (every key in hand: the yellow door from the stub, Entryway's since 2026-12-05). Without `machine` (the clocked
+    night room NOW are reached (every key in hand: the neck's door with the red skull, the yellow door from the stub).
+    Without `machine` (the clocked
     door in 101): every place NOW but the pocket and those a door alone leads to is reached, AFTER is not, and BLUE,
     leaning AFTER in the hall, is not fetched: not to be had before the experiment. With `machine` (the experiment
     done: RED and GREEN may hang in 101 then): from the machine hall THEN and AFTER and the hall AFTER; AFTER is
@@ -900,6 +918,8 @@ def check_states(machine=False, desk=None):
                 raise AssertionError(f"{what}: {NAMES[c]} at {s.doors[c]} cannot be fetched")
         if machine:
             finishable(s, frm, what)
+        assert "SRC" in s.reach("SRC_ST"), f"{what}: shut in the stub of the passage NOW"
+        STUB_STATES[0] += 1
         for p in missing:
             seen[p] = seen.get(p, 0) + 1
     return n, seen
@@ -1380,12 +1400,12 @@ def pocket_links():
     sides, H and the hall, are elsewhere), with every key, every key but the red skull and every key but the yellow
     card, the leak with nothing taken but the source and with everything taken: into the pocket or out of it nothing
     (since 2026-12-05: its doorway in the passage is the passage's wall NOW); into NOW's north only the yellow door from
-    the stub of the passage (SRC, the neck open NOW), with the yellow card, and BLUE's far side (BLUE hung NOW, or THEN
+    the stub of the passage (SRC_ST), with the yellow card, and BLUE's far side (BLUE hung NOW, or THEN
     and its old self NOW: the night room NOW); out of it the yellow door from behind (no key) and BLUE's far side;
     between AFTER and anywhere else only the clocked door hung in the machine (THEN's hall to the hall AFTER); the
     neck's red skull's door AFTER open from the passage exactly with the red skull. Nothing hangs NOW north of the
-    neck: no frame of the leak in SRC, NORTH_NOW or the pocket. Returns (the configurations looked at, those with a
-    link into AFTER, those with BLUE's far side into the night room NOW, those with the yellow door open from the
+    neck: no frame of the leak in SRC, SRC_ST, NORTH_NOW or the pocket. Returns (the configurations looked at, those
+    with a link into AFTER, those with BLUE's far side into the night room NOW, those with the yellow door open from the
     stub)."""
     n, afters, blues, yellows = 0, 0, 0, 0
     for b in every_door_place(BLUE):
@@ -1404,14 +1424,14 @@ def pocket_links():
                             a = True
                         assert (p in POCKET) == (q in POCKET), f"BLUE {b} the clocked door {c}: {p} -> {q}: the pocket"
                         if (p in NORTH_NOW) != (q in NORTH_NOW):
-                            if (p, q) == ("SRC", "SRC_P2"):
+                            if (p, q) == ("SRC_ST", "SRC_P2"):
                                 assert "yellow card" in keys, f"BLUE {b} the clocked door {c}: the yellow door"
                                 y = True
-                            elif (p, q) != ("SRC_P2", "SRC"):
+                            elif (p, q) != ("SRC_P2", "SRC_ST"):
                                 assert b[0] in ("now", "then") and "NIGHT" in (p, q) and FAR_PLACE[BLUE] == "NIGHT", \
                                     f"BLUE {b} the clocked door {c}: {p} -> {q}"
                                 b_ = True
-                    assert ("SRC_P2", "SRC") in links
+                    assert ("SRC_P2", "SRC_ST") in links
                     assert y == ("yellow card" in keys), (b, c, keys)
                     assert (NECK_DOOR in links) == ("red skull" in keys), (b, c, keys)
                     assert a == (c == ("now", MACHINE)), (b, c)
@@ -1419,7 +1439,7 @@ def pocket_links():
                     blues += b_
                     yellows += y
                     n += 1
-    assert {FRAME_PLACE[f] for f in FRAMES} & (POCKET | NORTH_NOW | {"SRC"}) == set(), \
+    assert {FRAME_PLACE[f] for f in FRAMES} & (POCKET | NORTH_NOW | {"SRC", "SRC_ST"}) == set(), \
         "a frame of the leak north of the neck, or in the pocket"
     assert FRAME_PLACE[MACHINE] in POCKET and FRAME_PLACE[BRASS] in NORTH_NOW    # (no frame there NOW: hang refuses)
     return n, afters, blues, yellows
@@ -1534,12 +1554,12 @@ def pocket_lines():
     m, afters, blues, yellows = pocket_links()
     states, far = pocket_search()
     # the yellow card: with BLUE in hand, the night room NOW and AFTER is reached only by the yellow door (NOW from the
-    # stub of the passage, Entryway's since the neck opened NOW; AFTER from the machine hall's passage)
+    # stub of the passage, behind the neck's red skull's door; AFTER from the machine hall's passage)
     yn = 0
     for c in every_door_place(CLOCKED):
         if c == ("carried",):
             continue
-        for at in ("T_MH", "HALL", "T_HALL", "H", "SRC", "A_MH", "A_HALL", "A_H"):
+        for at in ("T_MH", "HALL", "T_HALL", "H", "SRC", "SRC_ST", "A_MH", "A_HALL", "A_H"):
             o = State(doors={CLOCKED: c, BLUE: ("carried",)}, keys={"blue card", "red skull"}, at=at,
                       fire={"DN": 0})
             yn += 1
@@ -1553,13 +1573,14 @@ def pocket_lines():
             f"in {m} configurations (the clocked door and BLUE in every place they can be, AFTER too, every key, every "
             f"key but the red skull and every key but the yellow card, the leak at its least and its most) no link "
             f"leads into it or out of it, on foot or through any hung door; no frame of the leak is in it",
-            f"the yellow door NOW (since 2026-12-05): the neck to Entryway open for good, the stub of the passage is "
-            f"Entryway's (the source's place); in the same configurations the only links from it or anywhere else NOW "
+            f"the yellow door NOW (since 2026-12-05): at the end of the stub of the passage, behind the neck's red "
+            f"skull's door (shut NOW, its lock to Entryway); in the same configurations the only links from the stub or "
+            f"anywhere else NOW "
             f"into the passage beyond the yellow door and the night room NOW are the yellow door from the stub, with the "
             f"yellow card ({yellows} of them), and BLUE's far side in the night room NOW ({blues} of them: BLUE hung "
             f"NOW, or THEN with its old self NOW); out of them the yellow door from behind (no key) and BLUE's far side; "
             f"DN between them, as its cause has it; nothing hangs NOW north of the neck (no frame of the leak in "
-            f"Entryway's place, beyond the yellow door or in the machine hall; the brass frame NOW is none)",
+            f"Entryway's place, the stub, beyond the yellow door or in the machine hall; the brass frame NOW is none)",
             f"AFTER is reached only through the clocked door in the machine: in the same configurations the only links "
             f"between AFTER and anywhere else ({afters} of them, every one with the clocked door hung in the machine) "
             f"are its two leaves' (THEN's machine hall to the machine hall AFTER, both ways); AFTER beyond the machine "
@@ -1578,13 +1599,53 @@ def pocket_lines():
             f"from every state it is still finished, none stuck",
             f"BLUE's far side NOW is harmless: hung NOW or THEN, BLUE (or its old self NOW) opens onto the night room "
             f"NOW, the room the yellow door leads to on foot, a dead end with no frame and nothing in it; it joins its "
-            f"frame's place to it as RED's far side does to H; from each of the {len(far)} states of the game with BLUE "
-            f"hung so the level is still finished",
-            f"the yellow card is still needed: with BLUE in hand and DN shut THEN, from the machine hall THEN, the hall "
-            f"NOW and THEN, H, Entryway's place NOW (the stub of the passage), AFTER from the machine hall, the hall "
-            f"and H, and the clocked door in every frame ({yn} states), neither the passage beyond the yellow door nor "
-            f"the night room is reached without it, NOW or AFTER; with it, NOW both are reached and the machine hall "
-            f"NOW is not"]
+            f"frame's place to it as RED's far side does to H, and from the room the way back is on foot, the yellow "
+            f"door from behind and the neck's door from the stub, no key for either (the stub's line); from each of the "
+            f"{len(far)} states of the game with BLUE hung so the level is still finished",
+            f"the yellow card is still needed: with BLUE in hand, the red skull and DN shut THEN, from the machine hall "
+            f"THEN, the hall NOW and THEN, H, Entryway's place NOW, the stub of the passage NOW, AFTER from the machine "
+            f"hall, the hall and H, and the clocked door in every frame ({yn} states), neither the passage beyond the "
+            f"yellow door nor the night room is reached without it, NOW or AFTER; with it, NOW both are reached and the "
+            f"machine hall NOW is not",
+            stub_line()]
+
+
+def stub_line():
+    """The stub of the passage NOW (SRC_ST, since 2026-12-05: PLAN.md "MAP25: the red skull's door at the neck is
+    shut NOW, its lock to Entryway"): over the configurations of pocket_links (the clocked door and BLUE in every place
+    they can be, AFTER too, every key, every key but the red skull and every key but the yellow card, the leak at its
+    least and its most) the only links into it are the neck's door from Entryway's place (SRC) with the red skull and
+    the yellow door from behind (SRC_P2, no key); out of it always the neck's door back to Entryway (no key: no lock on
+    the stub's side) and the yellow door with the yellow card; no frame of the leak, no far side, no key and no door's
+    home is in it. Nobody is shut in it: from the stub Entryway's place is reached in each of those configurations and
+    in each state of check_states (before the experiment and after it, STUB_STATES)."""
+    n = 0
+    for b in every_door_place(BLUE):
+        for c in every_door_place(CLOCKED):
+            if c[0] == "now" and b[0] in ("now", "then") and b[1] == c[1]:
+                continue
+            for keys in (set(KEYS), set(KEYS) - {"red skull"}, set(KEYS) - {"yellow card"}):
+                s = State(doors={CLOCKED: c, BLUE: b}, keys=keys)
+                for tk in (sum(1 << r for r in SOURCES), (1 << 31) - 2):
+                    links = walks_now(tk, keys) + walks_then() + walks_after(keys) + door_links(s.doors)
+                    into = {(p, q) for p, q in links if q == "SRC_ST" and p != q}
+                    out = {(p, q) for p, q in links if p == "SRC_ST" and p != q}
+                    assert into == {("SRC_P2", "SRC_ST")} | ({("SRC", "SRC_ST")} if "red skull" in keys else set()), \
+                        (b, c, keys, tk, into)
+                    assert out == {("SRC_ST", "SRC")} | ({("SRC_ST", "SRC_P2")} if "yellow card" in keys else set()), \
+                        (b, c, keys, tk, out)
+                    n += 1
+    homes = {w[1] for w in START_DOORS.values() if w[0] == "lean"}
+    assert "SRC_ST" not in (set(FRAME_PLACE.values()) | set(FAR_PLACE.values()) | {p for _, p in KEYS.values()}
+                            | {FIRST_KEY[1]} | homes)
+    assert STUB_STATES[0] > 0
+    return (f"the stub of the passage NOW (since 2026-12-05 behind the neck's red skull's door, shut NOW, its lock to "
+            f"Entryway): in {n} configurations (as above) it is entered only through the neck's door from Entryway's "
+            f"place with the red skull or from behind the yellow door (no key); out of it the neck's door back to "
+            f"Entryway is always open to the player (no lock on the stub's side), the yellow door with the yellow card; "
+            f"no frame, far side, key or door's home is in it; nobody is shut in it: from it Entryway's place is "
+            f"reached in each of those configurations and in each of the {STUB_STATES[0]} states of the checks (before "
+            f"the experiment and after it)")
 
 
 # --- the two parts joined (PLAN.md, "MAP25, second version: the two parts joined") ----------------------------------
