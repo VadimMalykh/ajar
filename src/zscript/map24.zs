@@ -250,9 +250,8 @@ class AjarLeftHanging : EventHandler
 	// none to find.
 	const BLUE = 2;
 	// v for the door's colour and the frame it hangs in (k: 141 + k); look24.py PAINT_V
-	static const string PAINT_GREEN[] = { "G", "C", "E", "D", "", "H" };     // 141 A, 142 C, 143 E, 144 D, 146 (no letter)
-	static const string PAINT_BLUE[] = { "B", "1", "3", "2", "", "4" };
-	static string PaintV(bool blue, int k) { return blue ? PAINT_BLUE[k] : PAINT_GREEN[k]; }
+	// (k: 141 + k; 145 is none) 141 A, 142 C, 143 E, 144 D, 146 (no letter)
+	static string PaintV(bool blue, int k) { string v = blue ? "B132-4" : "GCED-H"; return v.Mid(k, 1); }
 	Array<int> paintSides;                 // the pieces' sides
 	Array<int> paintThen;                  // ... 1 THEN, 0 NOW
 	int paintLook;                         // the look of its textures (0: none in this build)

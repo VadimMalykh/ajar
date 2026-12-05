@@ -824,15 +824,15 @@ extend class OpenDoorTest
 	string NeckDoorNow()
 	{
 		Sector s = level.PointInSector((NECK_X, NECK_LEAF_Y));
-		string out = String.Format("the leaf NOW: sector %d floor %.0f ceiling %.0f; lines:", s.Index(), s.floorplane.ZAtPoint(s.centerspot), s.ceilingplane.ZAtPoint(s.centerspot));
+		string info = String.Format("the leaf NOW: sector %d floor %.0f ceiling %.0f; lines:", s.Index(), s.floorplane.ZAtPoint(s.centerspot), s.ceilingplane.ZAtPoint(s.centerspot));
 		for (int i = 0; i < s.lines.Size(); i++)
 		{
 			Line l = s.lines[i];
-			out = out .. String.Format(" (%.0f,%.0f)-(%.0f,%.0f) special %d mid %s top %s%s;", l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.special,
+			info = info .. String.Format(" (%.0f,%.0f)-(%.0f,%.0f) special %d mid %s top %s%s;", l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.special,
 				TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)), TexMan.GetName(l.sidedef[0].GetTexture(Side.top)),
 				l.sidedef[1] ? " / " .. TexMan.GetName(l.sidedef[1].GetTexture(Side.top)) : "");
 		}
-		return out;
+		return info;
 	}
 
 	// === MODE=14: the neck (tools/smoke_MAP25_14.cfg shoots every 35 tics) ========================================
