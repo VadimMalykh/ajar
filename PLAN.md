@@ -273,9 +273,9 @@ five doors, the breach, The Chasm's ledges behind its door, the found door and t
 - **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, and the lava pits' pads (AFTER a fall costs 40 to 60 health) are the places to watch.
-- **A: The eve in the Institute's look** (Vadim, 2026-12-05: "MAP27: the eve wears the Institute's look", near the
-  end of PLAN.md; it takes the place of the board of three looks): not built; the eve wears the hinge lab's first
-  take.
+- **B: The leaves on the eve: Vadim chooses** (id's leaves, built as the default; or the Institute's panelled
+  doors, `AJAR_LOOK27=2`). The eve wears the Institute's look since 2026-12-05 ("MAP27: the eve in the Institute's
+  look (built 2026-12-05)", at the end).
 - **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
   ("MAP27 comes just before the trip THEN to the depot").
 - **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
@@ -39291,6 +39291,79 @@ right.
 **For play (Vadim).** Whether each desk is found (a plate by a wall, a plaque over it); whether one is stepped on
 by accident with a shift meant to be kept. In a court's fight the decoy comes back to the player on a desk: the
 desks are by the walls, out of the way.
+
+## MAP27: the eve in the Institute's look (built 2026-12-05)
+
+Built as "MAP27: the eve wears the Institute's look" (above) asked, on Monster Condo's eve copy only (piece 2, x +
+10240): look 3 ("Post Box", `AJI<part>3`), room kind by room kind, in `tools/look27.py` (called by `eve_look` in
+`tools/map_vacant.py`). Geometry, the puzzle, the rules, AFTER, The Chasm, the found door and the ten-year door are as
+they were: `python3 tools/puzzle27.py` prints the lines it printed.
+
+**The table as built** (id's sectors of the eve, 186 in all; every one is in exactly one row, the build asserts it):
+
+| place | Institute room | wall / floor / ceiling | sectors |
+|---|---|---|---|
+| SH (the south hall, id's start) | lobby | LB / FL / KL | 65 |
+| SW (the way round the south-west) | corridor | CO / FC / KC | 7 |
+| TW (the twin hall and its yards) | canteen | CA / FN / KC | 17 |
+| closets 129, 130 | cloakroom | CK / FC / KC | 2 |
+| CH (the central hall, the cellar under it, the stacks) | archive | AR / FR / KA | 39 |
+| R8 (room 8 and its stairs) and U | lab | LA / FA / KA | 17 |
+| NE (the north-east rooms) | lab | LA / FA / KA | 13 |
+| NW (the north-west hall and its yards) | hall | EX / FE / KE | 19 |
+| CE (the north cellar) | pump | PU / FP / KP, KQ over 81 | 4 |
+| XC (the corridor behind the red door) | way | EV / FE / KE | 3 |
+| the passage and the eve's night room (bare) | way | EV / FE / KE | Ajar's own |
+| the found door's room on the eve | lab | LA / FA / KA | Ajar's own |
+
+The rest, as the brief had it: id's books (PANBOOK) are the stacks (SK, 48 walls); a step front lower than 64 between
+two floors of one room is the riser (SR, 135); the walls round an open yard are EX (185), the sky stays sky; switches
+are plain wall; the two liquid floors (105 NUKAGE3, 139 LAVA4) are FP with their damage off. The walls are world
+aligned and pegged to their floor (look 3 is drawn bottom up), so a wall over 256 repeats its pattern above, and an
+upper wall shows the plaster above a lab's tiles. Light: id's + 64 as before (at most 240), and no sector darker
+than 110 (MAP11's pump room, the Institute's floor). Hell's things and the corpses were already out; the 18 candles
+and torches are gone, the lamps being the ceilings' own (the tubes in KL/KC/KA/KE, the cage of KQ over 81, panned 32
+to sit on its sector): nothing new stands or blocks. Two pictures without words: the card index (CI) on the
+central hall's north wall (line 1, split at 256 and 384) and the blackboard (BB) on the east wall of room 8's
+landing 23. The gauges (GA) are not hung: the north cellar is 128 high and they need 142. id's short green pillars
+(2, in 151) and the tech column (in 94) stand, as id's dressing.
+
+**Kept as they were:** the hinge doorways' face lines (82, 83, 306, 307, 626, 751) and far faces, whatever
+`hinge_faces` and `arches` set, the ten-year frame and the found frame (`cut` runs after the look and copies the
+new wall), the numeral plates. No see-through mid of the eve was found that bars a way or only dresses: nothing
+kept, nothing taken out.
+
+**The leaves, two variants, and the switch `AJAR_LOOK27`** (read by `tools/look27.py` at build time; the build puts
+the value in sector 95's `user_look27`, which `hinge.zs` reads):
+- unset or 1 (the default build): the Institute's look with id's leaves on the doors.
+- 2: the same look, and on the eve doors 1, 2, 3 and the night room's door are the Institute's panelled double doors
+  in its oil paint (`tools/gfx_hinge.py`, `institute_door`; id's door's size, 128 wide; brass numerals 1 to 3, none
+  for the night door): leaning (sprites AJV1, AJV2, AJV3, AJV5, chosen in `ShowDoor` by the time at the door), hung
+  (the far face's wall `AJHIB<n>`) and in the hand (`AJHIH<n>`, by the time at the player). AFTER wears id's leaves
+  as before (its far faces are set each tic), and The Chasm's door is id's in both.
+- 0: the lab's first take (the eve as it was built, the hinge lab's look). The HINGE lab wears its first take
+  whatever the switch says.
+
+Vadim chooses the leaves ("Owed", MAP27, B). To see the other two, build a worktree with `AJAR_LOOK27=2` (or `=0`)
+set.
+
+**The tour** (MODE 9) keeps its 31 views and adds 20 on the eve (31 to 50): a view of each row (lobby, corridor,
+canteen, cloakroom, archive and its stacks, room 8's lab and blackboard, the north-east lab, the hall's yard, the
+pump room and its caged lamp, the way, the passage, the night room), each leaning door near (1, 2, 3), door 2 hung
+in doorway 2, door 3 in doorway 3, the night door in doorway 1 near, and door 1 in the hand.
+
+**What the tests print**:
+- the default build (full, no switch): MAP27 MODES 1 to 8 `failed=0` (checks 60, 27, 33, 37, 8, 68, 51, 4; no
+  check compares a texture this task changed, none was changed), MODE 9 the tour, 51 shots; HINGE 1 to 6
+  `failed=0` (30, 32, 27, 19, 5, 20), MAP26 1 (88), MAP25 1 (131); no script errors.
+- `AJAR_LOOK27=2`: MAP27 MODES 1 (60), 3 (33) `failed=0`, and 9 (the tour).
+- puzzle27: the same nine lines (states=144202, wayOut=yes moves=12, secretWayOut=yes moves=10, ok=1,
+  noBreachFails=1).
+- mapcheck 72 problems (was 76; 568 things, was 586): the four gone are WALL problems of four of the eve's 18
+  candles and torches, taken out; `AJAR_LOOK27=0` prints 76 and 586 as before. thingcheck 5, itemcheck 4, as before.
+
+**Not tested.** Seen in shots only, not in play. The light in play (the shots are software GL under Xvfb); MAP27
+MODES 2 and 4 to 8 with `AJAR_LOOK27=2` (1, 3 and 9 ran), and `AJAR_LOOK27=0` in anything but the tour.
 
 ## MAP24: found only once he has been away; the painting shows the pier (built 2026-12-05)
 
