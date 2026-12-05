@@ -435,9 +435,11 @@ class Map27Test : HingeTest
 		if (At())
 		{
 			Sector s50 = level.PointInSector(A(992, -64));
-			s50.MoveFloor(4096, 192, -1, 1, false, true);
-			level.PointInSector(A(1120, 64)).MoveFloor(4096, 128, -1, 1, false, true);
-			level.PointInSector(A(864, 64)).MoveFloor(4096, 128, -1, 1, false, true);
+			// (MoveFloor's destination is the plane's distance, not a height)
+			s50.MoveFloor(4096, s50.floorplane.PointToDist(s50.centerspot, 192), -1, 1, false, true);
+			Sector s51 = level.PointInSector(A(1120, 64)), s60 = level.PointInSector(A(864, 64));
+			s51.MoveFloor(4096, s51.floorplane.PointToDist(s51.centerspot, 128), -1, 1, false, true);
+			s60.MoveFloor(4096, s60.floorplane.PointToDist(s60.centerspot, 128), -1, 1, false, true);
 			Line sw = lv.redSwitch;
 			sw.special = 242; sw.args[0] = 10032; sw.args[1] = 32; sw.args[2] = 136;
 			Info(String.Format("put back: 50 %.0f, 58 %.0f, 52 %.0f, 51 %.0f, 60 %.0f", FloorOf(A(992, -64)), FloorOf(A(864, -192)), FloorOf(A(1120, -192)), FloorOf(A(1120, 64)), FloorOf(A(864, 64))));
@@ -543,7 +545,7 @@ class Map27Test : HingeTest
 	const MON_KINDS = 14;
 	string MonName(int k)
 	{
-		static const string n[] = { "ZombieMan", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental" };
+		static const string n[] = { "Zombieman", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental" };
 		return n[k];
 	}
 	int Want(int k, int sk)

@@ -53,7 +53,7 @@ class Map27 : EventHandler
 					Sector s = level.sectors[k];
 					if (s.floorplane.ZAtPoint(s.centerspot) <= 0.01) continue;
 					if (s.floordata) s.floordata.Destroy();
-					s.MoveFloor(4096, 0, -1, -1, false, true);
+					s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, 0), -1, -1, false, true);     // (a plane distance)
 					redLowered++;
 				}
 			}
