@@ -54,6 +54,12 @@ HUNG0 = {"H": "D1"}
 TFRAMES = {"TF": "SH", "G": "TW"}
 START = ("SH", AFT)
 BREACH = True
+# The two narrow doors swapped at the found door's frame (moves(): 1 the ten-year door for the found door AFTER, 2
+# back again AFTER, 3 the found door for the ten-year door on the eve, 4 the ten-year door for the found door hung on
+# the eve). The game's swap rule gives 1 and 2 (Map27Test MODE 7). The session tried every set of them on 2026-12-05
+# (none; 1, 2; 1, 2, 3; 1, 2, 4; all four): the lines are the same and nothing is lost with any. Keep this set to what
+# the game does.
+SWAPS = {1, 2, 3, 4}
 STAGE2 = False                   # stage(): the whole level as decided (The Chasm, the found door) or stage 1's part
 
 
@@ -172,6 +178,16 @@ def moves(state):
         out.append((f"take the found door {when}", ((pl, t), "FD", pos, ty, "hand", flags)))
     if STAGE2 and hand == "FD" and pl == "TW" and t == EVE and ty != "G":
         out.append(("hang the found door in G on the eve", ((pl, t), None, pos, ty, "hung", flags)))
+    # the two narrow doors swapped at the found door's frame (SWAPS: which of the four the game allows)
+    if STAGE2 and pl == "TW":
+        if 1 in SWAPS and hand == "TY" and fd == "found" and t == AFT:
+            out.append(("swap the ten-year door for the found door AFTER", ((pl, t), "FD", pos, "G", "hand", flags)))
+        if 2 in SWAPS and hand == "FD" and ty == "G" and t == AFT:
+            out.append(("swap the found door back for the ten-year door AFTER", ((pl, t), "TY", pos, "hand", "found", flags)))
+        if 3 in SWAPS and hand == "FD" and ty == "G" and t == EVE:
+            out.append(("swap the found door for the ten-year door on the eve", ((pl, t), "TY", pos, "hand", "hung", flags)))
+        if 4 in SWAPS and hand == "TY" and fd == "hung" and t == EVE:
+            out.append(("swap the ten-year door for the found door on the eve", ((pl, t), "FD", pos, "G", "hand", flags)))
     return out
 
 
