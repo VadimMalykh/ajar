@@ -7,6 +7,8 @@ texture may be a patch of another in TEXTURES) and a brass numeral of Ajar's:
                  a hung leaf to its opening)
   AJHH1..AJHH4   graphic: door n in the hand (the status bar)
   AJHB1..AJHB4   texture: door n seen shut from its own room (its far face, while it hangs nowhere)
+  AJH5, AJHH5, AJHB5  the same for MAP27's night room's door (hinge.zs Look 5): id's BIGDOOR6 by name, no numeral; AJHB5
+                 is drawn 128 high (YScale), so that it fills a 128 by 128 doorway as the others do
 Ajar's own drawing:
   AJHN1..AJHN4   patch: the brass numeral plate, 20 by 28
   AJHP A..D 0    sprite: the same plate over the mouth of the door's own room (a wall sprite)
@@ -16,7 +18,8 @@ import random
 
 from gfx import Img, digit, shade
 
-DOORS = {1: ("BIGDOOR7", 128, 128), 2: ("BIGDOOR1", 128, 96), 3: ("BIGDOOR7", 128, 128), 4: ("BIGDOOR7", 128, 128)}        # tools/map_hinge.py DOORS: each door's face texture and its size in the IWAD
+DOORS = {1: ("BIGDOOR7", 128, 128), 2: ("BIGDOOR1", 128, 96), 3: ("BIGDOOR7", 128, 128), 4: ("BIGDOOR7", 128, 128),
+         5: ("BIGDOOR6", 128, 112)}        # tools/map_hinge.py DOORS: each door's face texture and its size in the IWAD
 BRASS, RIM, INK = (206, 164, 72), (120, 88, 36), (52, 36, 18)
 PW, PH = 20, 28
 
@@ -54,13 +57,16 @@ def seal():
 def make(out):
     tex = ["\n// The hinge lab (tools/gfx_hinge.py): id's door textures from the player's IWAD, Ajar's brass numerals\n"]
     for n, (face, w, h) in DOORS.items():
-        out[f"patches/AJHN{n}.png"] = plate(n).png()
-        out[f"sprites/AJHP{'ABCDE'[n - 1]}0.png"] = plate(n).png(grab=(PW // 2, PH))
-        px, py = w // 2 - PW // 2, 12
-        body = f'\tPatch "{face}", 0, 0\n\tPatch "AJHN{n}", {px}, {py}\n'
+        body = f'\tPatch "{face}", 0, 0\n'
+        if n <= 4:                                  # (5, MAP27's night room's door: no numeral)
+            out[f"patches/AJHN{n}.png"] = plate(n).png()
+            out[f"sprites/AJHP{'ABCDE'[n - 1]}0.png"] = plate(n).png(grab=(PW // 2, PH))
+            px, py = w // 2 - PW // 2, 12
+            body += f'\tPatch "AJHN{n}", {px}, {py}\n'
         sx, sy = w / 64, h / 96
         tex.append(f"Sprite AJH{n}A0, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset {w // 2}, {h}\n{body}}}\n")
         tex.append(f"Graphic AJHH{n}, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
-        tex.append(f"WallTexture AJHB{n}, {w}, {h}\n{{\n{body}}}\n")
+        tall = f"\tYScale {h / 128:.6f}\n" if n == 5 else ""
+        tex.append(f"WallTexture AJHB{n}, {w}, {h}\n{{\n{tall}{body}}}\n")
     out["textures/AJHSEAL.png"] = seal().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()

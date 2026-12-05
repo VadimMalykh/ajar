@@ -173,6 +173,11 @@ else:
     import time
     with open(kept26_at, "w") as f:
         json.dump(dict(key=key26, lines=lines26, when=time.strftime("%Y-%m-%d %H:%M")), f)
+# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py, stage 1: the house alone) is
+# quick, run every time, also with AJAR_QUICK; the build stops when a line fails (ok=0, or the level with no breach
+# still solvable).
+import puzzle27
+print("\n".join(puzzle27.build_lines()))
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))

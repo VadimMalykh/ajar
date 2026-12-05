@@ -536,6 +536,89 @@ class Piece:
             self.lines[k]["id"] = mouth_id
         return got
 
+    def breach(self, line, at, other, width=128, *, ceil, wall, ftex, ctex, light=None):
+        """A way on foot through two walls of the map that stand back to back with void between (MAP27's breach: the
+        south hall's north wall and the central hall's south wall, 64 apart): an opening `width` wide from `at` units
+        along `line` (from its first vertex), straight across to the wall `other`, and a sector of its own between them
+        (floor the higher of the two rooms' floors, ceiling `ceil`, `wall` on its two side walls, `ftex`, `ctex`,
+        `light`: else the darker room's). Each wall is split at the opening; its middle piece becomes a two-sided line
+        with the wall's texture above the opening (pegged to the ceiling, as the wall's own is). Refuses a wall that is
+        two-sided or not straight along x or y, walls that are not parallel and back to back, an opening that does not
+        lie within both, a sector lower than 96, and anything but void between. Returns the new sector's index."""
+        l1, l2 = self.lines[line], self.lines[other]
+        if l1 is None or l2 is None or "sideback" in l1 or "sideback" in l2:
+            raise ValueError(f"{self.name} lines {line}, {other}: not two one-sided walls")
+        a1, b1 = self.verts[l1["v1"]], self.verts[l1["v2"]]
+        a2, b2 = self.verts[l2["v1"]], self.verts[l2["v2"]]
+        n1, n2 = math.hypot(b1[0] - a1[0], b1[1] - a1[1]), math.hypot(b2[0] - a2[0], b2[1] - a2[1])
+        d1, d2 = ((b1[0] - a1[0]) / n1, (b1[1] - a1[1]) / n1), ((b2[0] - a2[0]) / n2, (b2[1] - a2[1]) / n2)
+        if (a1[0] != b1[0] and a1[1] != b1[1]) or abs(d1[0] + d2[0]) > 1e-9 or abs(d1[1] + d2[1]) > 1e-9:
+            raise ValueError(f"{self.name} lines {line}, {other}: not straight along x or y, or not facing away from each other")
+        back = (-d1[1], d1[0])                  # behind the line (its front, the room, is on its right: (d1[1], -d1[0]))
+        gap = (a2[0] - a1[0]) * back[0] + (a2[1] - a1[1]) * back[1]
+        if gap <= 0:
+            raise ValueError(f"{self.name} line {other} is not behind line {line}")
+        m1 = (a1[0] + d1[0] * at, a1[1] + d1[1] * at)
+        m2 = (a1[0] + d1[0] * (at + width), a1[1] + d1[1] * (at + width))
+        p1 = (m1[0] + back[0] * gap, m1[1] + back[1] * gap)
+        p2 = (m2[0] + back[0] * gap, m2[1] + back[1] * gap)
+        at2 = (p2[0] - a2[0]) * d2[0] + (p2[1] - a2[1]) * d2[1]
+        if at < 0 or at + width > n1 or at2 < 0 or at2 + width > n2:
+            raise ValueError(f"{self.name} lines {line}, {other}: no room for {width} at {at} ({at2} along {other})")
+        xs, ys = [m1[0], m2[0], p1[0], p2[0]], [m1[1], m2[1], p1[1], p2[1]]
+        box = (min(xs), min(ys), max(xs), max(ys))
+        hit = []
+        for i, o in enumerate(self.lines):
+            if i in (line, other) or o is None:
+                continue
+            seg = _clip(self.verts[o["v1"]], self.verts[o["v2"]], box)
+            if seg:
+                hit.append(i)
+        mid = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+        if hit or self.sector_at(mid) is not None:
+            raise ValueError(f"{self.name} lines {line}, {other}: between them is not void (lines {hit[:5]}, sector {self.sector_at(mid)})")
+        r1, r2 = self.sectors[self.side_sector(line, 0)], self.sectors[self.side_sector(other, 0)]
+        floor = max(r1["heightfloor"], r2["heightfloor"])
+        if ceil - floor < 96 or ceil > min(r1["heightceiling"], r2["heightceiling"]):
+            raise ValueError(f"{self.name}: a breach from {floor} to {ceil} (the rooms' ceilings {r1['heightceiling']}, {r2['heightceiling']})")
+        sec = len(self.sectors)
+        self.sectors.append(dict(heightfloor=floor, heightceiling=ceil, texturefloor=ftex, textureceiling=ctex,
+                                 lightlevel=light if light is not None else min(r1["lightlevel"], r2["lightlevel"]),
+                                 user_piece=self.number, **({"user_music": self.music} if self.music else {})))
+        self._open(line, at, width, m1, m2, sec)
+        self._open(other, at2, width, p2, p1, sec)
+        # the two side walls, their fronts toward the breach's middle
+        for a, b in ((m1, p1), (p2, m2)):
+            if (b[0] - a[0]) * (mid[1] - a[1]) - (b[1] - a[1]) * (mid[0] - a[0]) > 0:
+                a, b = b, a
+            self.sides.append(dict(sector=sec, texturemiddle=wall))
+            self.lines.append(dict(v1=self.vertex(a), v2=self.vertex(b), sidefront=len(self.sides) - 1, blocking=True))
+        self.notes.append(f"a breach {width} wide from line {line} (at {at}) to line {other} (at {at2:g}): sector {sec}, "
+                          f"{floor} to {ceil}")
+        return sec
+
+    def _open(self, line, at, width, m1, m2, sec):
+        """The one-sided wall `line` split at an opening from m1 to m2 (`at` along it, `width` wide): its middle piece
+        two-sided, the wall's own side in front (its texture above, pegged to the ceiling), sector `sec` behind."""
+        l = self.lines[line]
+        fside = self.sides[l["sidefront"]]
+        wall = fside.get("texturemiddle", "-")
+        length = math.hypot(self.verts[l["v2"]][0] - self.verts[l["v1"]][0], self.verts[l["v2"]][1] - self.verts[l["v1"]][1])
+        i1, i2 = self.vertex(m1), self.vertex(m2)
+        # (wall left on both sides of the opening: the wall's own side stays on its first piece, so that no side goes
+        # unused, which GZDoom does not take in a UDMF map)
+        assert 0 < at and at + width < length - 1e-6, (self.name, line, at, width, length)
+        mside = dict(fside, offsetx=fside.get("offsetx", 0) + at, texturetop=wall)
+        mside.pop("texturemiddle", None)
+        self.sides.append(mside)
+        self.sides.append(dict(sector=sec))
+        md = dict((k, v) for k, v in l.items() if k not in ("blocking", "dontpegbottom", "special", "id") and not k.startswith("arg"))
+        md.update(v1=i1, v2=i2, sidefront=len(self.sides) - 2, sideback=len(self.sides) - 1, twosided=True, dontpegtop=True)
+        self.sides.append(dict(fside, offsetx=fside.get("offsetx", 0) + at + width))
+        rest = dict(l, v1=i2, sidefront=len(self.sides) - 1)
+        self.lines[line] = dict(l, v2=i1)        # the wall's own index stays on its first piece
+        self.lines += [md, rest]
+
     def split(self, line, *ats):
         """A one-sided wall cut into pieces at `ats` (units along it from its first vertex), each piece a line
         with a side of its own; the first keeps the index. Returns the pieces' indices, in order (so that a seam
@@ -1236,6 +1319,9 @@ def levels(wadf, xl, only=None):
     if want("HINGE"):
         import map_hinge                         # the hinge lab, for MAP27 (tools/map_hinge.py)
         out["HINGE"] = map_hinge.level(wadf, xl)
+    if want("MAP27"):
+        import map_vacant                        # MAP27 "Vacant Possession" (tools/map_vacant.py)
+        out["MAP27"] = map_vacant.level(wadf, xl)
     return out
 
 
@@ -1260,6 +1346,9 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
                 import look26                    # MAP26's look (AJAR_LOOK26): what was dressed, if anything
                 if look26.NOTES:
                     print("\n".join("    " + n for n in look26.NOTES))
+            if name == "MAP27":
+                import map_vacant
+                print("\n".join(map_vacant.counts(pieces, own)))
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 

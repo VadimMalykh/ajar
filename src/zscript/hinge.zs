@@ -41,6 +41,12 @@
 // through it, at either time, either way (Narrow: the frame's lines block the player, as a squeeze does, ajar.zs
 // Squeeze); empty hands and a narrow door pass, and monsters as before.
 // Music: then.zs and classic.zs play by time; AFTER's piece is the house's own (SetThenMusic("D_ROMER2")).
+//
+// MAP27 "Vacant Possession" (tools/map_vacant.py, map27.zs) is built on this handler (Vacant(): the map's name). There
+// doors 1 to 3 are id's 114, 87 and 27 (doorways 131-133 AFTER, 151-153 on the eve) and door 4 is the night room's
+// door: id's BIGDOOR6 by name with no numeral (Look 5: AJH5, AJHH5, AJHB5, tools/gfx_hinge.py), its far side the night
+// room's west end (324 AFTER, 344 on the eve), with no doorway of its own (FrameId(4, t) is no line: every doorway
+// step below passes it by). The plates on the eve are over both faces of doorways 1 to 3 (AjarHingePlates).
 
 class AjarHinge : EventHandler
 {
@@ -94,18 +100,29 @@ class AjarHinge : EventHandler
 		int far = d.ownFar ? d.ownFar : d.args[0];
 		return far > FAR0 ? clamp((far - FAR0) % THEN_ID, 0, DOORS) : 0;
 	}
-	clearscope static string Name(AjarDoor d) { return String.Format("No. %d", Num(d)); }
-	clearscope static string Back(AjarDoor d) { return String.Format("AJHB%d", Num(d)); }
-	clearscope static string Hand(AjarDoor d) { return String.Format("AJHH%d", Num(d)); }
-	clearscope static string Face(int n) { static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7" }; return tex[clamp(n, 0, DOORS)]; }
+	clearscope static bool Vacant() { return level.mapname ~== "MAP27"; }
+	const NIGHT_DOOR = 4;          // MAP27: the night room's door
+	// door n's look: its pictures AJHn (MAP27's door 4, the night room's door: 5)
+	clearscope static int Look(int n) { return Vacant() && n == NIGHT_DOOR ? 5 : n; }
+	clearscope static string Name(AjarDoor d) { return Look(Num(d)) == 5 ? "night room's" : String.Format("No. %d", Num(d)); }
+	clearscope static string Back(AjarDoor d) { return String.Format("AJHB%d", Look(Num(d))); }
+	clearscope static string Hand(AjarDoor d) { return String.Format("AJHH%d", Look(Num(d))); }
+	// the door's face where it is seen shut on a line (an upper of a Doom door, a far face): id's texture; the night
+	// room's door AJHB5 (BIGDOOR6, 112 high, drawn 128 high: gfx_hinge.py)
+	clearscope static string Face(int n)
+	{
+		if (Look(n) == 5) return "AJHB5";
+		static const string tex[] = { "", "BIGDOOR7", "BIGDOOR1", "BIGDOOR7", "BIGDOOR7" };
+		return tex[clamp(n, 0, DOORS)];
+	}
 	clearscope static double Wide(int n) { return 128; }
-	clearscope static double Tall(int n) { return n == 2 ? 96 : 128; }
+	clearscope static double Tall(int n) { return n == 2 ? 96 : Look(n) == 5 ? 112 : 128; }
 
 	// Show: a hinge door, or an old self of one
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
-		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4' };
+		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5' };
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
 		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
@@ -116,7 +133,7 @@ class AjarHinge : EventHandler
 			return;
 		}
 		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
-		d.sprite = Actor.GetSpriteIndex(spr[n]);
+		d.sprite = Actor.GetSpriteIndex(spr[Look(n)]);
 		if (!d.frame) d.Scale = (Wide(n) / 64, Tall(n) / 96);       // leaning: as big as it is
 		d.bInvisible = false;
 	}
@@ -511,20 +528,25 @@ class AjarHingePlate : Actor
 		AJH2 A -1;
 		AJH3 A -1;
 		AJH4 A -1;
+		AJH5 A -1;
 		AJHP ABCD -1;
 		Stop;
 	}
 }
 
-// At load: the plates over the mouths on the eve (each 2 into the own room, its top 4 under the opening's).
+// At load: the plates over the mouths on the eve (each 2 into the own room, its top 4 under the opening's); MAP27: over
+// both faces of each doorway (the doorway's side and the room's), doors 1 to 3.
 class AjarHingePlates : EventHandler
 {
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
-		for (int n = 1; n <= AjarHinge.DOORS; n++)
+		bool both = AjarHinge.Vacant();
+		for (int k = 0; k < (both ? 2 : 1) * AjarHinge.DOORS; k++)
 		{
-			let it = level.CreateLineIdIterator(AjarHinge.FarId(n, AjarHinge.EVE));
+			int n = k % AjarHinge.DOORS + 1;
+			if (both && n == AjarHinge.NIGHT_DOOR) continue;
+			let it = level.CreateLineIdIterator(k < AjarHinge.DOORS ? AjarHinge.FarId(n, AjarHinge.EVE) : AjarHinge.FrameId(n, AjarHinge.EVE));
 			int i = it.Next();
 			if (i < 0) continue;
 			Line x = level.lines[i];
