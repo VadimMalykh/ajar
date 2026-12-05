@@ -44,15 +44,6 @@ own; no board was promised.
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-- **A: four things the outline check could not see, settled by a walk or a view** (the outline check; one task,
-  no building unless a view shows a fault). MAP26: whether The Citadel has skull-locked doors on the way from
-  the alcove to its courtyard, so that the castle is walked only after the night room (no test walks it on foot:
-  a scripted walk with no skulls). MAP17: whether frame 104 is seen before it is reached (it stands in the same
-  wall as the wing's window; the design: "each sealed frame is seen before it is reached"). MAP34: whether the
-  lamps of rooms 2 and 3 are lit in the past (their ceilings there use the flat of the dead lamps). (The fourth,
-  MAP24's "whether the brass pier of 146 BEFORE is seen on the first visit to yard A", is settled otherwise,
-  2026-12-04: since the first door is found NOW, pier 146 is a plain pier on the first visit and brass only while
-  a door hangs in pier A; it stands outside the railed plot in plain sight, view 10 of `MAP=MAP24 MODE=3`.)
 
 ### MAP17 "Made to Order"
 
@@ -71,6 +62,18 @@ own; no board was promised.
   The game's build (`MIX` 4 in every group). The board: https://claude.ai/artifact/WwC39Lv6PNffPTiJJcEt5h (0 as it
   was, 4 its own things; a row can be taken back). Dropped by the session: shelving in the store (its walls are
   the dispatch's own crates already, there is no Institute furniture there to redraw).
+
+- Frame 104 is seen before it is reached since 2026-12-05 ("The owed walk and the three views (2026-12-05)", at
+  the end): it stood in the wall the wing's window is cut through and was seen from nowhere; a window in the press
+  hall's north wall, east of the board, now looks along labelling's east wall onto it. For play (Vadim): whether
+  the frame reads through it (it is seen aslant, and only what stands higher than the sill, as through every
+  window of the level).
+- **C: the sergeant's shotgun sometimes stays on the belt's curb** (found 2026-12-05 while the window was checked;
+  on main as well, nothing of the window's). With RED in 101 the sergeant is pressed in the cell and his gun is
+  tossed as Doom tosses a drop; in 2 of 8 runs of MODE 7 (1 of 4 on main's package, 1 of 4 with the window) it came
+  down with its box over a curb in the press hall (x 1120 to 1143, y 244, z 16) and rested there, and never rode to
+  the bay: `redSergeantsGunRidesToTheBay` fails then. "The goods clean in the bay" counts the gun. Not mended:
+  either the belt takes what rests on its curbs, or the gun is put down on the belt's middle.
 
 ### MAP18 "Time and Motion"
 
@@ -220,6 +223,11 @@ frame takes any door" (below: the other maps' frames stay owed there).
   "MAP26: the night room without its grille (built 2026-12-05)"): seen in shots only; monsters following through
   BLUE into the recess behind the pane were not tested. Told to Vadim as his to judge: the pane, or no pane and a
   brass frame that takes BLUE only (against B below).
+  For that play, from the walk of 2026-12-05 ("The owed walk and the three views", at the end): no skull and no
+  card is wanted between the alcove and the courtyard, but the way into the castle is id's own and is not a straight
+  one: the south gate's passage is shut by a block until id's switch in the small room east of the start is used,
+  and the bank before the gate is reached round by the north over id's steps (about 3600 from the alcove to the
+  courtyard's doorway). No test had met it; whether a player finds the switch is to be seen in play.
 - **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
   2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
@@ -399,8 +407,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
-   it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views ("All maps from
-   17 on"); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
+   it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
+   MAP17's needed a mend, a window); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 
 ## Pitch
@@ -39124,6 +39132,85 @@ and 169 (the green armour), sector 5, floor 0, OUT OF REACH to itemcheck, whose 
 from the tip of the ledge's 16 wide finger; reached in play and picked up (MODE 6, `afterPierItemsPickedUp`).
 
 **Not played by hand.**
+
+## The owed walk and the three views (2026-12-05)
+
+"Owed", "All maps from 17 on", A: "four things the outline check could not see, settled by a walk or a view" (the
+fourth, MAP24's brass pier, was settled otherwise on 2026-12-04). Two tasks merged as one: `owed-views` (Claude on
+Fable: MAP34 and MAP17) and `citadel-walk` (a worker on Opus from the session's brief: MAP26). The item is struck
+in "Owed". One of the three showed a fault, and it is mended.
+
+**MAP34: the lamps of rooms 2 and 3 are lit in the past. No fault, nothing built.** The outline check saw that the
+past's ceilings take `KA`, the part that NOW stands for a dead lamp (`map_pdox.dress`: NOW `KC` lit, `KA` dead; THEN
+`KA`). But a part is drawn by its look. THEN is MAP11's look 2 (Thaw), whose `KA` (the lab's ceiling, `AJIKA2`) is
+file for file the picture of its `KC` (`AJIKC2`): a lit tube on a perforated tile. Only look 3 (Post Box, NOW) has
+a dead tube in `KA` (`AJIKA3`) and a lit one in `KC` (`AJIKC3`). Seen in `MAP=MAP34 MODE=1`, views 1 and 4 (rooms
+2 and 3 THEN from the near side): a lit tube on every tile, the hall at full light.
+
+**MAP17: frame 104 was seen from nowhere before it is reached. Mended with a window.**
+- *The design*: "Glass lets the hall see the press's checker, the press hall see the kiln's scale, and the wing see
+  into the kiln and into labelling, so each sealed frame is seen before it is reached."
+- *The reckoning* (new: `MAP=MAP17 MODE=11`, `MtoSeen` in `src/zscript/map17.zs`, `tools/smoke_MAP17_11.cfg`): a
+  mark stands 4 inside the mouth of the kiln's frame (103) and of labelling's (104) at the height of a door's
+  middle; the player is put on every 16 of the hall, the press hall and the wing (the rooms walked before either
+  sealed room is entered) and Doom's own sight is asked (glass does not stop it, a sill does). As built until now:
+  103 seen from 296 places of the press hall (through its window onto the kiln's scale), from none of the hall
+  or the wing; **104 from none at all** (and from 1074 of its own room, so the reckoning works).
+- *Why*: 104 is in labelling's east wall (x 1600, y 736..800), and the wing's window into labelling (y 848..944)
+  is cut through that same wall: it shows the room and the gantry, never the wall it is in. The kiln's 103 stands
+  the same way to the wing's other window, and is seen only because the press hall has a window too. The one sight
+  of 104 before it was reached was through BLUE once hung, straight down the belt under the gantry.
+- *The mend* (`tools/map_dispatch.py`): a window in the press hall's north wall east of the dispatcher's board,
+  (1488, 512) to (1584, 576), 96 wide through the 64 of wall, sill 40 and top 160 as the level's other windows, the
+  plate LABELS over it on the press hall's side. It looks along labelling's east wall onto the belt's end and the
+  frame's mouth. GREEN leans 64 further west, at (1386, 450), clear of the place the window is looked through from
+  (it now stands before the board's panel of 105, until now before WAY OUT). With it 104 is seen from 327 places
+  of the press hall; 103 as before.
+- *What it shows*: the frame's trimmed recess in the wall, aslant (the window's own depth lets nobody look square
+  at that wall: at best about 24 degrees off it), and only what stands higher than the sill. That is so through
+  every window of the level (the sill is 40, the eye 41: at the frame's distance nothing lower than about 38 is
+  seen, so the belt and a crate on it are not, boards, lamps and the upper half of a frame are). A lower sill for
+  this one window was thought of and not built: it would be the only one of its kind in the level.
+- *Checks*, on a full build of the worktree: MODE 11 five checks, none failed (`frame103IsSeenBeforeItIsReached`,
+  `frame104IsSeenBeforeItIsReached`, each frame seen in its own room, the first crate), ten views; MODE 1 to 10 run side by side on
+  main's package and pass the same checks, line count for line count (MODE 1 65 and `levelExited=1`, 2 31, 3 39,
+  4 8, 6 1, 7 69, 8 45, 9 44, 10 41; 5 is views), but for one check of MODE 7 that fails by chance on both (below);
+  `mapcheck.py map_dispatch`: 143 sectors (one more: the window), 2 problems, main's two (the closets' slots);
+  `itemcheck.py`: 0; `leafcheck.py`: MAP17's four lines as main's but for line numbers; the solver's line as main's
+  (the PUZZLE is not touched: a window joins no places).
+- *For play (Vadim)*: whether the frame reads through the window; whether GREEN before the board's 105 is in the
+  way of reading it.
+- *Found on the way, not the window's*: MODE 7's `redSergeantsGunRidesToTheBay` fails about one run in four, on
+  main's package as on this one (2 of 8 runs): the sergeant's dropped shotgun, tossed at random, sometimes lands
+  with its box over the belt's curb in the press hall and rests there. In "Owed", MAP17, C.
+
+**MAP26: The Citadel is walked from the alcove to the courtyard with no skull and no card. No fault; one thing
+learnt.**
+- *The question*: the three skulls lie in the night room, which is reached only after the arena, and the arena only
+  through the castle's courtyard. A door on the way that wanted a skull would have shut the level. No test walked
+  that stretch (MODE 1 puts the player across it).
+- *From the WAD* (the session, before the walk): the only key-locked lines of Doom II's MAP19 are 1176 (red), 1180
+  (yellow) and 1185 (blue), the three bars of the exit building, which MAP26 cuts away and builds again at the
+  night room.
+- *The walk* (new: `MAP=MAP26 MODE=11`, `CitadelWalk` in `src/zscript/map26.zs`, `tools/smoke_MAP26_11.cfg`; its
+  way is found by `tools/route26.py`, run by hand on the player's `doom2.wad`, not part of the build: a search on
+  a grid of 16 for Doom's body, 32 wide, a step of 24, an opening of 56, with MAP26's changes to the piece): every
+  key is taken from the player and the monsters are taken out; he is put once in the alcove's mouth and from there
+  only walks, opening id's doors and id's switch by USE; each tic his move is measured (no step over 40, no jump).
+  14 checks, none failed, three runs alike, and again on the merged worktree's package: 3679 walked in 1037 tics
+  to the courtyard, the longest step 10.4; then to the second doorway (152) and through it into the arena.
+- *The way*: north from the alcove through id's door 111 into the hall north of the start; east through door 166
+  into the small switch room; **id's switch 1205** (once, no key: it lowers the block in the south gate's
+  passage, sector 161, from 80 to 16); back out by the same door; north through door 138 and over id's steps (up
+  48 and down again) to the bank round the moat; the south gate past the lowered block, its door 235; the castle's
+  steps; door 305 into the courtyard. Every door is a plain one (no lock). No floor on the way hurts, no drop is
+  one way (the tool finds a way back from the bank to the start).
+- *What was learnt*: the session's first reckoning by floor heights (sector to sector) found a way through plain
+  doors alone and was wrong: the block in the gate leaves 24 on each side, too narrow for a body. With plain doors
+  alone there is no way in; with id's switch there is. So the castle is entered as id made it, by a switch near
+  the start that no test had pressed. It is id's puzzle and stays; it is in "Owed", MAP26, for play.
+- *Also run*: MODE 1 88 checks, none failed, `levelExited=1`; MODE 8 56, none failed (the worker's runs, on main's
+  package with the test swapped in: no generator is touched).
 
 ## MAP27: the eve in the Institute's look (built 2026-12-05)
 

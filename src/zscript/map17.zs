@@ -579,6 +579,7 @@ extend class AjarHandler
 		else if (mode == 5) MtoViews(mo, t);
 		else if (mode == 6) MtoLook(mo, t);
 		else if (mode >= 7 && mode <= 10) MtoDelivers(mo, t, mode);     // the line delivers (below)
+		else if (mode == 11) MtoSeen(mo, t);                            // each sealed frame seen before it is reached
 	}
 
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),
@@ -1461,6 +1462,75 @@ extend class AjarHandler
 			Console.Printf("AJARTEST view=%d at (%.0f,%.0f) angle %.0f", i, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 		}
 		if (t == 20 + 70 * n + 30) Console.Printf("AJARTEST mtoLookDone=1 views=%d", n);
+	}
+
+	// MODE=11: is each sealed frame seen before it is reached (PLAN.md, "Owed", "four things the outline check could
+	// not see"; the design: "Glass lets ... the wing see into the kiln and into labelling, so each sealed frame is
+	// seen before it is reached")? Reckoned, not judged by eye: a mark stands in the mouth of the kiln's frame (103)
+	// and of labelling's (104), and the player is put on every 16 of the hall, the press hall and the wing (the rooms
+	// walked before either is reached) and asked whether he sees it (Doom's own sight: glass does not stop it, a sill
+	// does). Then views for screenshots (tools/smoke_MAP17_11.cfg, every 40 tics from 60), no door hung until view 5.
+	int MtoSeenFrom(Actor mo, Actor mark, double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		for (double x = x1 + 16; x < x2; x += 16)
+			for (double y = y1 + 16; y < y2; y += 16)
+			{
+				if (!level.IsPointInLevel((x, y, 1))) continue;
+				Sector s = level.PointInSector((x, y));
+				double f = s.floorplane.ZatPoint((x, y));
+				if (f > 24 || s.ceilingplane.ZatPoint((x, y)) - f < 56) continue;     // (a rack, a stand, a window's sill: nobody stands there)
+				mo.SetOrigin((x, y, f), false);
+				if (mo.CheckSight(mark, SF_IGNOREVISIBILITY)) n++;
+			}
+		return n;
+	}
+	void MtoSeenFrame(Actor mo, int frame, string room, double y, double lx1, double ly1, double lx2, double ly2)
+	{
+		// the mark: 4 inside the frame's mouth (the mouth is on x 1600, the recess goes east), at the height of a door's middle
+		Actor mark = Actor.Spawn("MapSpot", (1604, y, 48));
+		int hall = MtoSeenFrom(mo, mark, 0, 0, 640, 512), press = MtoSeenFrom(mo, mark, 768, 0, 1600, 512);
+		int wing = MtoSeenFrom(mo, mark, 1728, -448, 2176, 960), own = MtoSeenFrom(mo, mark, lx1, ly1, lx2, ly2);
+		Console.Printf("AJARTEST info frame %d (%s): its mouth is seen from %d places of the hall, %d of the press hall, %d of the wing; from %d of its own room",
+			frame, room, hall, press, wing, own);
+		Check("frame" .. frame .. "IsSeenInItsOwnRoom", own > 0);                    // (the reckoning itself works)
+		Check("frame" .. frame .. "IsSeenBeforeItIsReached", hall + press + wing > 0);
+		mark.Destroy();
+	}
+	void MtoSeen(Actor mo, int t)
+	{
+		static const double views[] = {
+			// x, y, angle, pitch
+			1780, 896, 180, 0,      // 0 the wing's window into labelling, straight
+			1740, 940, 205, 0,      // 1 the same window from its north jamb, aslant to the south-west
+			1900, 768, 180, 0,      // 2 the wing's west wall where 104's back is
+			1480, 470, 68, 0,       // 3 the press hall's window onto labelling (2026-12-05), aslant: the belt's end and 104
+			1380, 40, 320, 0,       // 4 the press hall's window into the kiln, aslant: 103
+			560, 256, 0, 0,         // 5 BLUE hung in 101: through it, down labelling's belt
+			1300, 700, 10, 0,       // 6 in labelling: 104 and the window north of it
+			1780, -368, 180, 0,     // 7 the wing's window into the kiln, straight
+			1536, 420, 90, 0,       // 8 the press hall's window onto labelling, straight
+			1300, 330, 60, 0        // 9 the press hall's north wall: the board, GREEN, the window
+		};
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (t == 2)
+		{
+			MtoSeenFrame(mo, 103, "the kiln", -256, 768, -448, 1600, -64);
+			MtoSeenFrame(mo, 104, "labelling", 768, 768, 576, 1600, 960);
+		}
+		int n = views.Size() / 4;
+		if (t == 40 + 40 * 5) BeltHang(mo, DoorOf(2), 101);
+		if (t == 40 + 40 * 6) BeltTake(mo, 101);
+		int i = t / 40 - 1;
+		if (i < 0 || i >= n)
+		{
+			Pose(mo, 300, 400, 0, 0);
+			if (t == 40 + 40 * n + 10) Console.Printf("AJARTEST mtoSeenDone=1 views=%d", n);
+			return;
+		}
+		Pose(mo, views[i * 4], views[i * 4 + 1], 0, views[i * 4 + 2]);
+		mo.pitch = views[i * 4 + 3];
+		if (t % 40 == 0) Console.Printf("AJARTEST view=%d at (%.0f,%.0f) angle %.0f", i, views[i * 4], views[i * 4 + 1], views[i * 4 + 2]);
 	}
 }
 

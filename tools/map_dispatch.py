@@ -34,7 +34,7 @@ Rooms, all on floor 0:
   the store behind the hopper, west of the hall: a secret, reached up the
     belt against it, under the chute.
 Glass (shots stop, sight does not): the hall sees the press's checker, the
-press hall sees the kiln's scale, the wing sees into the kiln and labelling.
+press hall sees the kiln's scale and, along labelling's east wall, frame 104; the wing sees into the kiln and labelling.
 Steel doors with no handle: A, the hall to the press hall; B, the press hall
 to the wing.
 
@@ -335,6 +335,12 @@ window((1376, -64, 1504, 0), [((1376, 0), (1504, 0)), ((1376, -64), (1504, -64))
 sign((1504, 0), (1376, 0), (0, -1), "LA", "KILN", oh=160)
 sign((1376, -64), (1504, -64), (0, 1), "PU", oh=160)
 route_board(1088, 512, (64, 0), PRESS)
+# the window onto labelling's frame (2026-12-05; PLAN.md, "MAP17: frame 104 is seen before it is reached"): 104 stands in
+# the wall the wing's window is cut through, so that window never shows it; this one, in the press hall's north wall
+# east of the board, looks along labelling's east wall onto the belt's end and the frame's mouth
+window((1488, 512, 1584, 576), [((1488, 512), (1584, 512)), ((1488, 576), (1584, 576))])
+sign((1488, 512), (1584, 512), (0, 1), "LA", "LABELS", oh=160)
+sign((1584, 576), (1488, 576), (0, -1), "AR", oh=160)
 
 # === the kiln, sealed: GREEN's far side, the tunnel, order 2's scale, 103 ===================
 KY = -256
@@ -444,7 +450,7 @@ for box in RACKS:
 
 # === doors ===========================================================================================
 ajarmap.door(m, RED, 560, 120, angle=90)
-ajarmap.door(m, GREEN, 1450, 450, angle=270)
+ajarmap.door(m, GREEN, 1386, 450, angle=270)                                # (64 west of where it leant until 2026-12-05: clear of the window onto labelling)
 ajarmap.door(m, BLUE, 1800, 650, angle=0)
 ajarmap.pair(m, TEAL, (1800, 760, 0), (1800, 870, 0))
 ajarmap.door(m, VIOLET, NIGHT[0] + 160, NIGHT[1] + 232, angle=270)           # against the north wall, seen from the way in
