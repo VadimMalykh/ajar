@@ -92,10 +92,11 @@ own; no board was promised.
   Room 13 is register 10 off the sealed gallery with its door on the garden, the decoy is on for the whole level.
   For play (Vadim): whether the sill reads as a step, and whether "8 down" in the register's line before the turn
   helps or confuses.
-- **B: a pass desk in the pond court, the tower yard and the east yard** (the outline check: the outline has "one
-  at the start and one in each part of the grounds"; four are built: the pass hall, the lobby, the link
-  vestibule, the garden). The measure (`map_paper.py`) to be run again with them: a desk is a place where the
-  double comes back, so each may shorten a way.
+- The three pass desks of the courts were built 2026-12-05 ("MAP19: a pass desk in each court (built 2026-12-05)",
+  at the end): the east yard, the pond court and the tower yard, each a plate by a wall with its PASSES STAMPED
+  plaque; the measure run with all seven (no answer loses its standing place; no shortest walk through a court
+  crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
+  shift meant to be kept.
 
 ### MAP20 "High Water"
 
@@ -408,7 +409,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
-   MAP17's needed a mend, a window); then MAP19's pass desks (B); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
+   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 
 ## Pitch
@@ -39211,3 +39212,61 @@ learnt.**
   the start that no test had pressed. It is id's puzzle and stays; it is in "Owed", MAP26, for play.
 - *Also run*: MODE 1 88 checks, none failed, `levelExited=1`; MODE 8 56, none failed (the worker's runs, on main's
   package with the test swapped in: no generator is touched).
+
+## MAP19: a pass desk in each court (built 2026-12-05)
+
+"Owed", MAP19, B (the outline check): the outline has a pass desk "at the start and one in each part of the
+grounds"; four were built (the pass hall, the lobby, the link vestibule, the garden). Designed by the session
+(Claude on Fable), built by a worker on Opus from its brief, task `map19-pass-desks`. Struck in "Owed".
+
+**The design.** A desk puts the double back on the player, so it must never lie where a shift is carried on
+purpose: each new one is a plate by a wall, off every way in and out of its court and off the axis of its frames.
+- **Desk 5, the east yard**: (7328, 2784) to (7456, 2848), by the middle of the south wall, its plaque on that wall.
+- **Desk 6, the pond court**: (5568, 3808) to (5696, 3872), on the bank by the lane west of the boat store (the
+  generator's names call that bank the north one; it is the court's side at y 3712), 32 inside the court's inner
+  floor, its plaque on the wall at y 3712. Clear of the ORANGE leaf, of the arch-vile's place (by 12) and of the pier.
+- **Desk 7, the tower yard**: (6016, 160) to (6144, 224), on the south strip west of YELLOW's far side, its plaque
+  on the south wall.
+None had to be moved from the design. They are numbered after desk 4 (tids 1975 to 1977), so desks 1 to 4 keep
+their numbers. The plaques: the pond court's takes the picture the four have; the east yard's (32 along in its
+wall's tile) and the tower yard's (on the yard's own wall) are two pictures of their own (`AJIZ302`, `AJIZ303`, as
+Room 13's), so that no picture of MAP11's list changes its name. Against main's package only `maps/MAP19.wad`,
+`zscript/map19.zs` and those two pictures differ; nothing scattered moved (main's 551 things as they were, and the
+three desks; 987 sectors for 972).
+
+**The measure, with the desks in it** (`measure()` in `tools/map_paper.py`; "to be run again with them"). A desk
+takes the player's centre, its edges and all (`AjarPassDesk`; his body touching it does not count), so the desks'
+boxes are taken, ungrown, from where he may stand (`standable(off=)`). New lines:
+- 169 answers of one crossing, the 6 meant and the 10 places the tests stand in, each with the 7 desks taken away:
+  none lost its room. One touches a desk and keeps room off it, and it is an old one: register 4's "a Pair in 110
+  and 123, into 110", standing in the lobby, touches desk 2. An answer left with no place stops the build.
+- Each desk is reached on foot: desk 5 757 from the yard's squeeze, desk 6 994 from the balcony's drop, desk 7 1230
+  from the yard's squeeze (desks 1 to 4: 326, 3135, 5827 and 6779 from the start).
+- The shortest walks between each court's ways (the east yard's 4 ways, 12 walks; the pond court's 7, 42; the
+  tower yard's 6, 30): none over its desk. Figures, not a stop.
+- What each shortens, the nearest desk on foot with four desks and with seven: from the east yard's squeeze 3417
+  (the link vestibule's) against 757, from its middle 3943 against 512; from the pond court's drop 4051 against
+  994, from its middle 3775 against 769; from the tower yard's squeeze 2191 (the garden's) against 1230, from its
+  middle 4070 against 977. (The pond and the water tower stand in the middle of their courts: "middle" is the
+  nearest place to it where a player stands.)
+The measure takes about 54 s (47 s).
+
+**Tests.** MODE 3's block of desks tries all seven (`desk5_resets`, `desk6_resets`, `desk7_resets` new). The
+worker found that the old checks of desks 1 to 3 proved nothing: the player still stood on the last desk when the
+script set T, so that desk took it back at once and the next was tried with T already 0. Mended by the session:
+before each desk the player is put 96 beside it, and the log shows a shift of 96 before each and 0 after. Three
+views of the new desks are added to MODE 4 (19 to 21). On the worker's build, beside main's package: MAP19 MODE 1
+90 checks and `levelExited=1` (main 90), 2 60 (60), 3 55 (52), 5 39 (39), 6 17 (17), 4 and 7 `viewsDone=1`; the
+pass lab MODE 1 to 7 50, 21, 8, 26, views, 21, 22 as main's; none failed. `mapcheck.py map_paper` 987 sectors, 554
+things, 0 problems (main 972, 551, 0); `thingcheck` 0; `itemcheck` 0. Built again after main was
+merged in (MAP17's window, MAP26's walk), and every run above made again on that build before the merge: the same
+figures, and MAP17 MODE 11 and MAP26 MODE 11 as merged.
+
+**Seen on the way, not mended.** MODE 4's older views are shot a view early when the machine is busy (the cfg's
+shots come before the script has set the view), on main too; the three new views are set earlier and come out
+right.
+
+**For play (Vadim).** Whether each desk is found (a plate by a wall, a plaque over it); whether one is stepped on
+by accident with a shift meant to be kept. In a court's fight the decoy comes back to the player on a desk: the
+desks are by the walls, out of the way.
+
