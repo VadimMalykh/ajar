@@ -48,7 +48,7 @@ class Map27 : EventHandler
 			Console.Printf("AJARTEST info map27: switch 727 AFTER line %d, switch 804 AFTER line %d", redSwitch ? redSwitch.Index() : -1, insideSwitch ? insideSwitch.Index() : -1);
 	}
 
-	Sector Tagged(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); return i >= 0 ? level.sectors[i] : null; }
+	Sector Tagged(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	static void FloorTo(Sector s, double z) { s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, z), -1, 1, false, true); }
 	override void WorldTick()
 	{

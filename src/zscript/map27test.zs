@@ -1,12 +1,14 @@
-// MAP27 "Vacant Possession"'s tests, stage 1 (tools/map_vacant.py; the rules hinge.zs, the level's own map27.zs; its
-// model tools/puzzle27.py).   MAP=MAP27 MODE=n TIMEOUT=600 tools/smoke.sh <dir>
-//   1  the model's shortest way, from tic 1 to the end of the level: its ten moves of doors by real USE, every
+// MAP27 "Vacant Possession"'s tests (tools/map_vacant.py; the rules hinge.zs, the level's own map27.zs; its model
+// tools/puzzle27.py).   MAP=MAP27 MODE=n TIMEOUT=600 tools/smoke.sh <dir>
+//   1  the model's shortest way, from tic 1 to the end of the level: its twelve moves of doors by real USE, every
 //      doorway, portal and the ten-year frame walked; on foot between places by walks where the way is the level's own
-//      (the night room's passage, the red door's arch, room 8's stairs, the arch to the closet under the octagon), the
-//      player put down within a place elsewhere; AFTER the three skulls taken where id put them (the yellow by a pose
-//      into its vault, doorway 3 opened with it and walked, the blue, the blue door and switch 727 by real USE, the red
-//      on block 50 come down to 8), the rest walked: doorway 1, doorway 2, id's lift 70, the red door, the corridor, the night
-//      room, into the brass frame's mouth: the level ends (levelExited; the done line from WorldUnloaded).
+//      (the night room's passage, the red door's arch, room 8's stairs, the arch to the closet under the octagon, The
+//      Chasm's ledges: out and back on the eve, out AFTER), the player put down within a place elsewhere; AFTER the
+//      three skulls taken where id put them (the yellow by a pose into its vault, doorway 3 opened with it onto The
+//      Chasm, the ledges walked, the far doorway into the north-west hall, the blue, the blue door and switch 727 by
+//      real USE, the red on block 50 come down to 8), the rest walked: doorway 1, doorway 2, id's lift 70, the red
+//      door, the corridor, the night room, into the brass frame's mouth: the level ends (levelExited; the done line
+//      from WorldUnloaded, with the next map's name).
 //   2  AFTER as the level begins: door 114's old self onto the night room, the night room, the corridor, the red door
 //      from behind, the cellar teleporter to 54 and back into the hall, doorways 2 and 3 sealed, the breach both ways
 //      (the player and a monster), the wall whole on the eve.
@@ -16,17 +18,35 @@
 //   4  the eve's house: every arch both ways, block 97, the stairs, lift 70 both ways, the teleporters, the octagon,
 //      switch 727, the closets, nothing on the eve to count.
 //   5  id's monsters by class for the skill, the items; a monster opens an old door and follows the player through.
+//   6  The Chasm at both times: as the level begins (door 3 on its platform, The Chasm's door in the closet, the far
+//      side and the far doorway shut), The Chasm's door taken (its name) and hung in doorway 3, walked both times;
+//      music by place; the ledges walked on the eve with a wide door in hand; door 1 in the far doorway (both ways, both
+//      times); The Chasm's door carried into The Chasm through door 1 and swapped into the far doorway (The Chasm
+//      opens onto itself), swapped back; every pad at both times to corridor 50; a fall into each lava pit at both
+//      times to its pad (AFTER not in god mode, from 100: the health on arrival); the nukage harmless on the eve and
+//      not AFTER; AFTER id's line 1093 raising pit 54, its ring and pad with it, the pad then done.
+//   7  the secret way out from the first tic (the model's ten moves): the ten-year door, door 1 in the brass frame's
+//      twin, The Chasm's door in doorway 3, door 3 in the far doorway, the found door taken AFTER and hung in its
+//      frame's twin on the eve; its refusals; the ten-year door in the found frame before (refused) and once that
+//      frame is empty at both times (it hangs); the lever; AFTER through the gate and the passage: Exit_Secret (MAP34).
+//   8  after the found door and the lever (by script), the plain way out built (the twelve moves' layout, by script)
+//      and taken AFTER: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
 // room's door (n 4) has no doorway, its far side 324 / 344 (the night room's west end); the brass frame 210 / 230; the
-// ten-year frame 121 / 141. AFTER is MAP27 + (SHIFT, 0), the eve + (2 SHIFT, 0).
+// ten-year frame 121 / 141; The Chasm's door (n 5) has no doorway, its far side 325 / 345 (line 146 of MAP24, where
+// id's blue door stood); the far doorway DK 125 / 145. AFTER is MAP27 + (SHIFT, 0), the eve + (2 SHIFT, 0); The Chasm
+// is MAP24 + (KX + SHIFT, KY) AFTER, + (KX + 2 SHIFT, KY) on the eve.
 
 class Map27Test : HingeTest
 {
 	const BR_A = 210; const BR_E = 230;      // the brass frame AFTER, its twin on the eve (the bare doorway)
 	const HOME_MOUTH = 590;
+	const CH = 5;                            // The Chasm's door: hinge door 5
+	const DK_A = 125; const DK_E = 145;      // The Chasm's far doorway AFTER, on the eve
+	const KX = 2048; const KY = 4992;        // The Chasm: MAP24 + (KX + t SHIFT, KY) (map_vacant.CHASM_D)
 	Map27 lv;
 	Array<double> pathX, pathY;
 	int pathI;
@@ -36,6 +56,13 @@ class Map27Test : HingeTest
 
 	bool Testing27() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP27"; }
 	Vector2 E(double x, double y) { return (x + 2 * SHIFT, y); }
+	Vector2 K(double x, double y, int t) { return (x + KX + t * SHIFT, y + KY); }     // The Chasm (MAP24's numbers)
+	void PoseK(Actor mo, int t, double x, double y, double ang) { Pose(mo, x + KX + t * SHIFT, y + KY, ang); }
+	// The Chasm's ledges, from corridor 50 at the ledges' mouth to platform 31 (MAP24's numbers): eight wide at the
+	// start, round pit 54's ring, along the south edge, round pit 63, the west edge, the arm to the 64 gap, across it
+	string Ledge() { return "-1170,-772;-1476,-772;-1476,-516;-2936,-516;-2936,-136;-3232,-136;-3232,448;-3150,448;-2944,448"; }
+	string LedgeBack() { return "-3010,448;-3150,448;-3232,448;-3232,-136;-2936,-136;-2936,-516;-1476,-516;-1476,-772;-1170,-772;-1110,-772"; }
+	bool InChasm(Actor a, int t) { Vector2 p = a.pos.xy - K(0, 0, t); return TimeOf(a) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE) && p.x > -3712 && p.x < -768 && p.y > -2400 && p.y < 1600; }
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
@@ -46,14 +73,19 @@ class Map27Test : HingeTest
 	{
 		if (!Testing27()) return;
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (mode == 1 || mode == 8) Check("levelEndsToNext", e.NextMap ~== "MAP27", e.NextMap .. " (MAPINFO's next: MAP27 until MAP28 is built)");
+		else if (mode == 7) Check("levelEndsToTheSecret", e.NextMap ~== "MAP34", e.NextMap);
+		else Check("levelEndsInThisMode", false, e.NextMap);
 		Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 		CVar.FindCVar("ajar_autotest").SetInt(0);      // (MAP27's next is MAP27: the tests are not to start again)
 	}
 
 	// --- walks along a path (MAP27's own coordinates, `t` the time: 1 AFTER, 2 the eve) -------------------------------
-	void Path(string pts, int t)
+	void Path(string pts, int t, bool k = false)
 	{
 		pathX.Clear(); pathY.Clear(); pathI = 0;
+		double ox = k ? KX : 0, oy = k ? KY : 0;
 		Array<string> p;
 		pts.Split(p, ";");
 		for (int i = 0; i < p.Size(); i++)
@@ -61,7 +93,7 @@ class Map27Test : HingeTest
 			Array<string> xy;
 			p[i].Split(xy, ",");
 			if (xy.Size() < 2) continue;
-			pathX.Push(xy[0].ToDouble() + t * SHIFT); pathY.Push(xy[1].ToDouble());
+			pathX.Push(xy[0].ToDouble() + t * SHIFT + ox); pathY.Push(xy[1].ToDouble() + oy);
 		}
 		walking = false;
 	}
@@ -91,15 +123,25 @@ class Map27Test : HingeTest
 	bool PathDone() { return pathI >= pathX.Size() && !walking; }
 	void StopPath() { pathX.Clear(); pathY.Clear(); pathI = 0; walking = false; Keys(); }
 	// walk the path in n tics; then check that the walker stands within r of (x, y) of MAP27 at time t
-	void Go(string name, string pts, int t, int n, double x, double y, double r = 40)
+	void Go(string name, string pts, int t, int n, double x, double y, double r = 40, bool k = false)
 	{
-		if (At()) Path(pts, t);
+		if (At()) Path(pts, t, k);
+		double ox = k ? KX : 0, oy = k ? KY : 0;
 		if (Seg(n) && tt == n - 1)
 		{
-			bool ok = (mo_().pos.xy - (x + t * SHIFT, y)).Length() < r && TimeOf(mo_()) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE);
+			bool ok = (mo_().pos.xy - (x + t * SHIFT + ox, y + oy)).Length() < r && TimeOf(mo_()) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE);
 			StopPath();
-			Check(name, ok, Where(mo_()) .. String.Format("; wanted (%.0f,%.0f) of MAP27", x, y));
+			Check(name, ok, Where(mo_()) .. String.Format("; wanted (%.0f,%.0f) of %s", x, y, k ? "MAP24" : "MAP27"));
 		}
+	}
+	// a walk in The Chasm (MAP24's numbers); it reports the lowest the walker stood on the way (the ledges are at 0)
+	double lowest;
+	void GoK(string name, string pts, int t, int n, double x, double y, double r = 40)
+	{
+		if (At()) lowest = 1e9;
+		if (tic >= cur && tic < cur + n) lowest = min(lowest, mo_().pos.z);
+		Go(name, pts, t, n, x, y, r, true);
+		if (At()) Info(String.Format("%s: the lowest the walker stood on the way: %.0f", name, lowest));
 	}
 	Actor mo_() { return players[consoleplayer].mo; }
 	void PoseT(Actor mo, int t, double x, double y, double ang) { Pose(mo, x + t * SHIFT, y, ang); }
@@ -163,10 +205,13 @@ class Map27Test : HingeTest
 		else if (mode == 3) Rules(mo);
 		else if (mode == 4) EveHouse(mo);
 		else if (mode == 5) Company27(mo);
+		else if (mode == 6) Chasm(mo);
+		else if (mode == 7) Secret(mo);
+		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
 		PathTick();
 		Drive27(mo);
-		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
+		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODES 1, 7, 8: only if the level has not ended)
 	}
 
 	void Setup(Actor mo, int mode)
@@ -183,6 +228,7 @@ class Map27Test : HingeTest
 		{
 			if (d.args[1] == AjarHinge.HINGE) door[AjarHinge.Num(d)] = d;
 			else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
+			else if (AjarHinge.IsFound(d)) found = d;
 		}
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		// id's monsters: counted by class AFTER (and any on the eve), then held still
@@ -209,14 +255,42 @@ class Map27Test : HingeTest
 				else if (TimeOf(a) == AjarHinge.AFTER) itemsAfter++;
 			}
 		}
-		for (int n = 1; n <= 4; n++) Info("door " .. n .. ": " .. DoorS(door[n]));
-		Info("ten-year " .. DoorS(ten) .. "; start " .. Where(mo) .. String.Format("; skill %d", G_SkillPropertyInt(SKILLP_ACSReturn)));
+		for (int n = 1; n <= 5; n++) Info("door " .. n .. ": " .. DoorS(door[n]));
+		Info("ten-year " .. DoorS(ten) .. "; found " .. DoorS(found) .. "; start " .. Where(mo) .. String.Format("; skill %d", G_SkillPropertyInt(SKILLP_ACSReturn)));
 		for (int n = 1; n <= 3; n++)
 		{
 			Info(String.Format("doorway %d eve: frame %s | far %s | open %.0f", n, Line_(EF + n), Line_(EX + n), Opening(DoorSec(EF + n))));
 			Info(String.Format("doorway %d AFTER: frame %s | far %s | open %.0f | %s", n, Line_(AF + n), Line_(AX + n), Opening(DoorSec(AF + n)), AjarHinge.stateNames[hg.afterState[n]]));
 		}
 		Info("night room: " .. Line_(AX + 4) .. " | " .. Line_(EX + 4) .. " | brass " .. Line_(BR_A) .. " | " .. Line_(BR_E) .. " | ten " .. Line_(TEN_A) .. " | " .. Line_(TEN_E));
+		Info("The Chasm: its door's far side " .. Line_(AX + CH) .. " | " .. Line_(EX + CH) .. " | the far doorway " .. Line_(DK_A) .. " | " .. Line_(DK_E));
+		Info("the found frame " .. Line_(FD_A) .. " | " .. Line_(FD_E) .. " | its far side " .. Line_(FX_A) .. " | " .. Line_(FX_E));
+		// The Chasm's pads: one teleport line of each pad (its back the pad), AFTER then the eve
+		for (int t = 1; t <= 2; t++)
+		{
+			Array<Sector> seen;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special != 70 || l.args[0] != (t == 1 ? 30500 : 40500) || !l.backsector || seen.Find(l.backsector) < seen.Size()) continue;
+				// (a line with room in front of it: the floor 24 and 48 out the same, so the walker is not posed against
+				// a wall: pit 63's pad's south edge is 28 from the pit's own)
+				Vector2 m = (l.v1.p + l.v2.p) / 2, n = (l.delta.y, -l.delta.x).Unit();
+				if (abs(FloorAt(m + n * 24) - FloorAt(m + n * 48)) > 0.5) continue;
+				seen.Push(l.backsector);
+				padL.Push(l); padT.Push(t);
+			}
+			Info(String.Format("The Chasm %s: %d pads to corridor 50", t == 1 ? "AFTER" : "on the eve", seen.Size()));
+		}
+		// what stands in the north cellar where the arch-vile stands AFTER (the red thing seen on the eve)
+		for (int t = 1; t <= 2; t++)
+		{
+			let bi = ThinkerIterator.Create("Actor");
+			string s = "";
+			Actor b;
+			while (b = Actor(bi.Next())) if (b != mo && (b.pos.xy - (t * SHIFT, 1408)).Length() < 400) s = s .. String.Format("%s (%.0f,%.0f%s) ", b.GetClassName(), b.pos.x - t * SHIFT, b.pos.y, b.bSpecial ? ", can be picked up" : "");
+			Info(String.Format("the north cellar within 400 of (0,1408) %s: ", t == 1 ? "AFTER" : "on the eve") .. s);
+		}
 	}
 
 	// === MODE=1: the way ===========================================================================================
@@ -225,8 +299,10 @@ class Map27Test : HingeTest
 		if (At())
 		{
 			Check("startAfterOnIdsStart", TimeOf(mo) == AjarHinge.AFTER && (mo.pos.xy - A(-640, -2048)).Length() < 1 && !h.carried, Where(mo));
-			Check("startLayout", door[4].frame == F(EF + 1) && !F(EF + 2).door && !F(EF + 3).door && !F(BR_E).door && hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4
+			Check("startLayout", door[4].frame == F(EF + 1) && !F(EF + 2).door && !F(EF + 3).door && !F(BR_E).door && !F(DK_E).door && hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4
 				&& hg.afterState[2] == AjarHinge.S_SEALED && hg.afterState[3] == AjarHinge.S_SEALED && !h.wayOutBuilt && NoneExit(AjarHinge.AFTER), DoorS(door[4]) .. "; " .. Mouths());
+			Check("startLeaning", !door[3].frame && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && !door[CH].frame && (door[CH].pos.xy - E(-1016, 480)).Length() < 1,
+				"door 3 " .. DoorS(door[3]) .. "; The Chasm's " .. DoorS(door[CH]));
 		}
 		if (Seg(4) && tt == 3) Check("musicAfter", c.playing == "D_ROMER2", c.playing);
 		// 1, 2: the ten-year door, taken AFTER in the south hall, hung in its frame there
@@ -277,38 +353,53 @@ class Map27Test : HingeTest
 		if (At()) PoseT(mo, 2, -1200, -64, 180);
 		Go("eveStairsDownToRoom8", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 310, -1376, 500);
 		Go("eveArch24ToCloset30", "-1180,480;-1060,480", 2, 90, -1060, 480);
-		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
-		if (At()) Check("m9Take3InCloset", h.carried == door[3], SaidNow());
+		// 9: The Chasm's door, leaning in the closet
+		if (At()) { Pose(mo, door[CH].pos.x - 40, door[CH].pos.y, 0); door[CH].Used(mo); }
+		if (At()) Check("m9TakeCInCloset", h.carried == door[CH] && Said("Chasm's"), SaidNow());
 		Go("eveCloset30ToRoom8", "-1180,480;-1280,560", 2, 90, -1280, 560);
+		// 10: hung in doorway 3: room 8 opens onto The Chasm (corridor 50, where id's blue door was)
 		if (At()) UseAt(mo, EF + 3, 32);
-		if (At()) Check("m10Hang3InD3", door[3].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + 3) == false && hg.afterState[3] == AjarHinge.S_DOOM_OWN, SaidNow() .. "; " .. Line_(EF + 3));
+		if (At()) Check("m10HangCInD3", door[CH].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3) && hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == CH, SaidNow() .. "; " .. Line_(EF + 3));
+		Walk(mo, "eveD3IntoTheChasm", EF + 3, EX + CH, 22);
+		// 11: the ledges walked out to platform 31, door 3 there
+		GoK("eveTheLedgesOut", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448);
+		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
+		if (At()) Check("m11Take3OnPlatform31", h.carried == door[3], SaidNow());
+		// 12: hung in the far doorway: platform 31 opens onto the north-west hall (door 3's far side)
+		if (At()) UseAt(mo, DK_E, 32);
 		if (At())
 		{
-			Check("layoutAtTheEnd", door[1].frame == F(EF + 1) && door[2].frame == F(EF + 2) && door[3].frame == F(EF + 3) && door[4].frame == F(BR_E)
-				&& hg.afterState[1] == AjarHinge.S_DOOM_OWN && hg.afterState[2] == AjarHinge.S_DOOM_OWN && hg.afterState[3] == AjarHinge.S_DOOM_OWN, "");
+			AjarDoor o = F(DK_A).door;
+			Check("m12Hang3InDK", door[3].frame == F(DK_E) && !h.carried && LinkedTo(DK_E, EX + 3) && LinkedTo(EX + 3, DK_E), SaidNow() .. "; " .. Line_(DK_E));
+			Check("dkOldSelfAfter", o && o.IsOld() && o.oldOf == door[3], DoorS(o) .. "; " .. Line_(DK_A));
+			Check("layoutAtTheEnd", door[1].frame == F(EF + 1) && door[2].frame == F(EF + 2) && door[CH].frame == F(EF + 3) && door[3].frame == F(DK_E) && door[4].frame == F(BR_E)
+				&& hg.afterState[1] == AjarHinge.S_DOOM_OWN && hg.afterState[2] == AjarHinge.S_DOOM_OWN && hg.afterState[3] == AjarHinge.S_MOVED, "");
 		}
-		// back to the south hall on the eve: the stairs up, the hall, doorway 1 (door 1 home: the plain doorway)
-		Go("eveRoom8UpTheStairs", "-1376,500;-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1220,-64", 2, 310, -1220, -64);
+		// back to the south hall on the eve: the ledges, doorway 3 into room 8, the stairs up, the hall, doorway 1
+		GoK("eveTheLedgesBack", LedgeBack(), 2, 900, -1110, -772);
+		Walk(mo, "eveChasmToRoom8", EX + CH, EF + 3, 30);
+		Go("eveRoom8UpTheStairs", "-1376,500;-1376,410;-1440,350;-1440,250;-1440,100;-1440,30;-1440,-64;-1376,-64;-1312,-64;-1220,-64", 2, 340, -1220, -64);
 		Go("eveWestArmToHall", "-1100,-100;-576,-300", 2, 170, -576, -300);
 		Walk(mo, "eveCentralHallToSouthHall", EX + 1, EF + 1, 30);
 		if (At()) PoseAt(mo, TEN_E, 48);
 		Walk(mo, "tenBackToAfter", TEN_E, TEN_A, 30);
-		// AFTER: doorway 1 (door 1 home: id's door), doorway 2 (door 2 home), id's lift 70, the red door with the red
-		// skull, the corridor, the night room: into the brass frame's mouth
+		// AFTER: doorway 1 (door 1 home: id's door), doorway 2 (door 2 home), the yellow skull; doorway 3 (The Chasm's
+		// door's old self, id's door asking the yellow skull) onto The Chasm, the ledges, the far doorway (door 3's old
+		// self) into the north-west hall: the blue skull; the blue door, switch 727, the red skull, id's lift 70, the red
+		// door, the corridor, the night room: into the brass frame's mouth
 		if (At()) UseAt(mo, AF + 1, 32);
 		if (Seg(40) && tt == 39) Check("afterD1Opens", Opening(DoorSec(AF + 1)) >= 56 && !L(AF + 1).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 1))));
 		Walk(mo, "afterD1ToCentralHall", AF + 1, AX + 1, 30);
 		if (At()) UseAt(mo, AF + 2, 32);
 		if (Seg(40) && tt == 39) Check("afterD2Opens", Opening(DoorSec(AF + 2)) >= 56, String.Format("open %.0f", Opening(DoorSec(AF + 2))));
 		Walk(mo, "afterD2ToNorthEast", AF + 2, AX + 2, 30);
-		// the three skulls where id put them: the yellow in its vault (a pose into it); doorway 3 (door 3 home: id's
-		// door) opened with it, walked; the blue beyond; the blue door, switch 727 by a real USE through it, the red on
-		// block 50 come down to 8
 		if (At()) { PoseT(mo, 1, 1376, -2144, 0); WalkTo(1440 + SHIFT, -2144); }
 		if (Seg(30) && tt == 29) Check("afterYellowSkullTaken", mo.CountInv("YellowSkull") > 0, Where(mo));
 		if (At()) UseAt(mo, AF + 3, 32);
-		if (Seg(40) && tt == 39) Check("afterD3OpensWithYellow", Opening(DoorSec(AF + 3)) >= 56 && !LinkedTo(AF + 3, AX + 3), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
-		Walk(mo, "afterD3Through", AF + 3, AX + 3, 30);
+		if (Seg(40) && tt == 39) Check("afterD3OpensWithYellowOntoTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+		Walk(mo, "afterD3IntoTheChasm", AF + 3, AX + CH, 22);
+		GoK("afterTheLedges", "-1110,-772;" .. Ledge(), 1, 900, -2944, 448);
+		Walk(mo, "afterDKToNorthWest", DK_A, AX + 3, 30);
 		if (At()) { PoseT(mo, 1, -1344, 1728, 0); WalkTo(-1280 + SHIFT, 1728); }
 		if (Seg(30) && tt == 29) Check("afterBlueSkullTaken", mo.CountInv("BlueSkull") > 0, Where(mo));
 		if (At()) { PoseT(mo, 1, 992, 236, 90); PressUse(mo); }
@@ -341,7 +432,16 @@ class Map27Test : HingeTest
 				&& Walled(AX + 2, "AJHSEAL") && Walled(AX + 3, "AJHSEAL"), Line_(AF + 2) .. "; " .. Line_(AX + 2) .. "; " .. Line_(AF + 3) .. "; " .. Line_(AX + 3));
 			Check("afterDoor1FarFaceSealed", Walled(AX + 1, "AJHSEAL"), Line_(AX + 1) .. " (door 1 leans on the eve: AFTER it hangs nowhere)");
 			Check("afterBrassFrameEmpty", !F(BR_A).door && Walled(BR_A) && NoneExit(AjarHinge.AFTER), Line_(BR_A) .. "; " .. Mouths());
+			Check("afterChasmShut", Walled(AX + CH, "AJHSEAL") && Walled(DK_A, "AJHSEAL"), Line_(AX + CH) .. " (The Chasm's door leans on the eve: AFTER it hangs nowhere); " .. Line_(DK_A) .. " (the far doorway, empty)");
+			Check("eveChasmShut", Walled(EX + CH) && Walled(DK_E), Line_(EX + CH) .. "; " .. Line_(DK_E));
+			// switch 804 on the eve: no special (map_vacant.eve_house)
+			Line e804 = lv.insideSwitch ? LineNear((lv.insideSwitch.v1.p + lv.insideSwitch.v2.p) / 2 + (SHIFT, 0)) : null;
+			Check("eveSwitch804NoSpecial", e804 && e804.special == 0 && when.TimeOf(e804.v1.p) == AjarHinge.EVE, e804 ? String.Format("line %d special %d", e804.Index(), e804.special) : "not found");
 		}
+		// ... and pressed there: nothing (the eve's door 27 as it stands, no guard asked)
+		if (At()) { z50 = Opening(DoorSec(EF + 3)); PoseT(mo, 2, -1536, 1950, 90); PressUse(mo); }
+		if (Seg(60) && tt == 59) Check("eveSwitch804Inert", lv.insideRefused == 0 && lv.insideLet == 0 && abs(Opening(DoorSec(EF + 3)) - z50) < 0.5 && TimeOf(mo) == AjarHinge.EVE,
+			String.Format("refused %d let %d; door 27's sector open %.0f, was %.0f; %s", lv.insideRefused, lv.insideLet, Opening(DoorSec(EF + 3)), z50, Where(mo)));
 		Stopped(mo, "afterDoorway2Stops", AF + 2);
 		Stopped(mo, "afterDoorway3Stops", AF + 3);
 		Stopped(mo, "afterDoorway2StopsFromItsRoom", AX + 2);
@@ -564,18 +664,19 @@ class Map27Test : HingeTest
 	}
 
 	// === MODE=5: company ===========================================================================================
-	const MON_KINDS = 14;
+	const MON_KINDS = 15;
 	string MonName(int k)
 	{
-		static const string n[] = { "Zombieman", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental" };
+		static const string n[] = { "Zombieman", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Revenant", "Fatso", "Arachnotron", "HellKnight", "BaronOfHell", "Archvile", "PainElemental", "Cacodemon" };
 		return n[k];
 	}
 	int Want(int k, int sk)
 	{
-		// id's MAP27 by class (tools/map_vacant.py counts, from the IWAD's flags): skills 1-2, 3, 4-5
-		static const int easy[] = { 15, 3, 4, 9, 2, 4, 0, 5, 4, 1, 5, 0, 0, 1 };
-		static const int mid[] = { 18, 12, 7, 14, 15, 7, 3, 13, 8, 3, 13, 1, 2, 2 };
-		static const int hard[] = { 18, 22, 11, 21, 16, 9, 7, 21, 13, 4, 21, 1, 2, 4 };
+		// id's MAP27 and The Chasm (MAP24's) by class (tools/map_vacant.py counts, from the IWAD's flags): skills 1-2,
+		// 3, 4-5; The Chasm's: lost souls 0, 3, 7, cacodemons 0, 1, 3
+		static const int easy[] = { 15, 3, 4, 9, 2, 4, 0, 5, 4, 1, 5, 0, 0, 1, 0 };
+		static const int mid[] = { 18, 12, 7, 14, 15, 7, 6, 13, 8, 3, 13, 1, 2, 2, 1 };
+		static const int hard[] = { 18, 22, 11, 21, 16, 9, 14, 21, 13, 4, 21, 1, 2, 4, 3 };
 		return sk <= 1 ? easy[k] : sk == 2 ? mid[k] : hard[k];
 	}
 	int openedAt27;
@@ -602,8 +703,8 @@ class Map27Test : HingeTest
 				if (!known) { ok = false; s = s .. "other " .. monClass[i] .. String.Format(" %d ", monCount[i]); }
 			}
 			Check("monstersAsIdsForTheSkill", ok, String.Format("skill %d, %d monsters AFTER: ", sk, total) .. s);
-			int wantItems = sk <= 1 ? 206 : 218;
-			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d), the eve %d", itemsAfter, wantItems, itemsEve));
+			int wantItems = (sk <= 1 ? 206 : 218) + 28;      // (The Chasm's 28 at every skill)
+			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d, The Chasm's 28 with them), the eve %d", itemsAfter, wantItems, itemsEve));
 			Check("noMonstersOnTheEve", monstersEve == 0, String.Format("%d", monstersEve));
 		}
 		// a monster opens an old door and follows: door 2 into doorway 1 on the eve (H in hand); AFTER doorway 1 is door
@@ -629,6 +730,310 @@ class Map27Test : HingeTest
 		}
 	}
 
+	// === MODE=6: The Chasm ========================================================================================
+	Array<Line> padL;
+	Array<int> padT;
+	int pitStart, pitArrived, pitHealth;
+	bool InCorridor50(Actor a, int t) { Vector2 p = a.pos.xy - K(0, 0, t); return TimeOf(a) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE) && p.x > -1184 && p.x < -1088 && p.y > -1696 && p.y < -584; }
+	Sector Tagged27(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
+	// a fall into a lava pit at time t from the ledge at (lx, ly) (MAP24's numbers), then on foot along `path` to the
+	// pad: back in corridor 50 within n tics. Not in god mode, from 100: on the eve no harm, AFTER it hurts (id's)
+	void PitFall(Actor mo, string name, int t, double lx, double ly, string path, int n)
+	{
+		if (At())
+		{
+			PoseK(mo, t, lx, ly, 0);
+			mo.player.cheats &= ~CF_GODMODE;
+			mo.A_SetHealth(100);
+			Path(path, t, true);
+			pitStart = tic; pitArrived = 0; pitHealth = 0;
+		}
+		if (Seg(n))
+		{
+			if (!pitArrived && InCorridor50(mo, t)) { pitArrived = tic; pitHealth = mo.health; StopPath(); }
+			if (tt == n - 1)
+			{
+				StopPath();
+				Check(name, pitArrived > 0 && pitHealth > 0 && (t == 2 ? pitHealth == 100 : pitHealth < 100),
+					String.Format("%s: back in corridor 50 after %d tics with health %d (from 100); now %s", t == 1 ? "AFTER" : "the eve", pitArrived ? pitArrived - pitStart : -1, pitHealth, Where(mo)));
+				mo.A_SetHealth(100);
+				mo.player.cheats |= CF_GODMODE;
+			}
+		}
+	}
+	double zPit, zRing, zPad;
+	void Chasm(Actor mo)
+	{
+		if (At())
+		{
+			Check("chasmEveDoor3OnPlatform31", !door[3].frame && TimeOf(door[3]) == AjarHinge.EVE && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && abs(Actor.DeltaAngle(door[3].angle, 180)) < 1, DoorS(door[3]));
+			Check("chasmDoorLeansInCloset30", !door[CH].frame && (door[CH].pos.xy - E(-1016, 480)).Length() < 1, DoorS(door[CH]));
+			Check("chasmShutAtBothTimes", Walled(EX + CH) && Walled(AX + CH, "AJHSEAL") && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
+				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
+			Info(String.Format("The Chasm's far side %.0f wide, %.0f deep; the far doorway %.0f wide, %.0f deep, open %.0f", L(EX + CH).delta.Length(), Depth(EX + CH), L(DK_E).delta.Length(), Depth(DK_E), Opening(DoorSec(DK_E))));
+			Check("chasmNobodyNothingOnTheEve", monstersEve == 0 && itemsEve == 0, String.Format("monsters %d items %d on the eve", monstersEve, itemsEve));
+			int ma = 0, ia = 0;
+			let ti = ThinkerIterator.Create("Actor");
+			Actor b;
+			while (b = Actor(ti.Next())) if (InChasm(b, 1)) { if (b.bIsMonster) ma++; else if (b is "Inventory" && !Inventory(b).owner) ia++; }
+			Check("chasmAfterIds", ia == 28, String.Format("AFTER in The Chasm: %d monsters, %d items (id's 28)", ma, ia));
+		}
+		// The Chasm's door: taken by a real USE in the closet (its name), hung in doorway 3 on the eve
+		if (At()) { Pose(mo, door[CH].pos.x - 40, door[CH].pos.y, 0); door[CH].Used(mo); }
+		if (At()) Check("chasmDoorTakenByName", h.carried == door[CH] && Said("Chasm's"), SaidNow());
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At()) Check("chasmDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3) && hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == CH, SaidNow() .. "; " .. Line_(EF + 3));
+		Walk(mo, "eveD3IntoTheChasm", EF + 3, EX + CH, 22);
+		if (At()) Check("eveInTheChasm", InChasm(mo, 2), Where(mo));
+		// AFTER its old self: id's door, the yellow skull, onto The Chasm AFTER
+		if (At()) { mo.GiveInventory("YellowSkull", 1); UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39) Check("afterD3OpensOntoTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+		Walk(mo, "afterD3IntoTheChasm", AF + 3, AX + CH, 22);
+		if (At()) { mo.TakeInventory("YellowSkull", 1); Check("afterInTheChasm", InChasm(mo, 1), Where(mo)); }
+		// music by place (the wait shortened for the test): AFTER The Chasm MAP24's, the house MAP27's; the eve its own
+		if (At()) c.musicMinTest = 1;
+		if (Seg(150) && tt == 149) Check("musicChasmAfter", c.playing == "D_THEDA3", c.playing .. "; " .. Where(mo));
+		if (At()) PoseT(mo, 1, -576, -300, 90);
+		if (Seg(150) && tt == 149) Check("musicHouseAfter", c.playing == "D_ROMER2", c.playing .. "; " .. Where(mo));
+		if (At()) PoseK(mo, 2, -1136, -900, 90);
+		if (Seg(10) && tt == 9) { Check("musicChasmEve", c.playing == "AJM_EMY3", c.playing .. "; " .. Where(mo)); c.musicMinTest = 0; }
+		// the ledges walked on the eve with a wide door in hand (door 1)
+		if (At()) { PoseK(mo, 2, -1110, -772, 180); Carry(door[1]); }
+		GoK("eveLedgesWithAWideDoor", Ledge(), 2, 900, -2944, 448);
+		if (At()) Check("eveWideDoorStillInHand", h.carried == door[1] && InChasm(mo, 2), DoorS(door[1]) .. "; " .. Where(mo));
+		// door 1 in the far doorway: platform 31 opens onto the central hall (door 1's far side), at both times
+		if (At()) UseAt(mo, DK_E, 32);
+		if (At())
+		{
+			AjarDoor o = F(DK_A).door;
+			Check("door1InDK", door[1].frame == F(DK_E) && !h.carried && LinkedTo(DK_E, EX + 1) && LinkedTo(EX + 1, DK_E), SaidNow() .. "; " .. Line_(DK_E));
+			Check("door1InDKOldSelfAfter", o && o.IsOld() && o.oldOf == door[1], DoorS(o) .. "; " .. Line_(DK_A));
+		}
+		Walk(mo, "eveDKToCentralHall", DK_E, EX + 1, 30);
+		if (At()) PoseAt(mo, DK_A, 48);
+		Walk(mo, "afterDKToCentralHall", DK_A, AX + 1, 30);
+		// The Chasm's door carried into The Chasm: taken from doorway 3, through door 1 from the central hall
+		if (At()) UseLeaf(mo, door[CH]);
+		if (At()) Check("chasmDoorTakenFromD3", h.carried == door[CH] && !F(EF + 3).door, SaidNow() .. "; " .. Where(mo));
+		Walk(mo, "eveCarriedIntoTheChasmThroughDoor1", EX + 1, DK_E, 30);
+		if (At()) Check("chasmDoorInTheChasm", h.carried == door[CH] && InChasm(mo, 2), Where(mo));
+		// ... swapped into the far doorway: The Chasm opens onto itself (the far doorway onto its door's far side)
+		if (At()) UseLeaf(mo, door[1]);
+		if (At())
+		{
+			AjarDoor o = F(DK_A).door;
+			Check("chasmDoorInDKOntoItself", door[CH].frame == F(DK_E) && h.carried == door[1] && LinkedTo(DK_E, EX + CH) && LinkedTo(EX + CH, DK_E), SaidNow() .. "; " .. Line_(DK_E) .. "; " .. Line_(EX + CH));
+			Check("chasmDoorInDKAfter", o && o.IsOld() && o.oldOf == door[CH], DoorS(o) .. "; " .. Line_(DK_A) .. "; " .. Line_(AX + CH));
+		}
+		Walk(mo, "eveDKOntoCorridor50", DK_E, EX + CH, 22);
+		if (At()) Check("eveStillInTheChasm", InChasm(mo, 2), Where(mo));
+		// ... and swapped back (on the platform: put down within The Chasm): door 1 there again, The Chasm's door in hand
+		if (At()) PoseK(mo, 2, -2944, 448, 0);
+		if (At()) UseLeaf(mo, door[CH]);
+		if (At()) Check("swappedBack", door[1].frame == F(DK_E) && h.carried == door[CH] && LinkedTo(DK_E, EX + 1), SaidNow() .. "; " .. Line_(DK_E));
+		Walk(mo, "eveOutThroughDoor1", DK_E, EX + 1, 30);
+		if (At()) Check("eveOutOfTheChasm", TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2) && h.carried == door[CH], Where(mo));
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At()) Check("chasmDoorBackInD3", door[CH].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + CH), SaidNow());
+		// every pad, both times: to corridor 50
+		for (int i = 0; i < padL.Size(); i++)
+		{
+			Line l = padL[i];
+			if (At())
+			{
+				Vector2 m = (l.v1.p + l.v2.p) / 2, n = (l.delta.y, -l.delta.x).Unit();
+				Pose(mo, m.x + n.x * 24, m.y + n.y * 24, VectorAngle(-n.x, -n.y));
+				Keys(WALKKEY);
+			}
+			if (Seg(30) && tt == 29)
+			{
+				Keys();
+				Vector2 m = (l.v1.p + l.v2.p) / 2 - K(0, 0, padT[i]);
+				Check(String.Format("padTo50%s_%d", padT[i] == 1 ? "After" : "Eve", l.backsector.Index()), InCorridor50(mo, padT[i]),
+					String.Format("pad sector %d (line %d at (%.0f,%.0f) of MAP24, floor %.0f): ", l.backsector.Index(), l.Index(), m.x, m.y, FZ(l.backsector)) .. Where(mo));
+			}
+		}
+		// a fall into each lava pit, from the ledge at its corner farthest from its pad, at both times
+		for (int t = 2; t >= 1; t--)
+		{
+			string w = t == 1 ? "After" : "Eve";
+			PitFall(mo, "pit63FallToPad" .. w, t, -2936, -136, "-2900,-172;-2662,-232;-2632,-430", 300);
+			PitFall(mo, "pit25FallToPad" .. w, t, -2300, -60, "-2270,-30;-1950,40;-1924,140", 300);
+			PitFall(mo, "pit54FallToPad" .. w, t, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);
+		}
+		// the nukage: harmless on the eve, AFTER as id made it
+		if (At()) { PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~CF_GODMODE; mo.A_SetHealth(100); }
+		if (Seg(100) && tt == 99) { Check("eveNukageHarmless", mo.health == 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); }
+		if (At()) { PoseK(mo, 1, -2400, -200, 0); mo.A_SetHealth(100); }
+		if (Seg(100) && tt == 99) { Check("afterNukageHurts", mo.health < 100 && mo.health > 0 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
+		// AFTER id's line 1093 (the ledge's corner by pit 54) raises the pit to the ledges: its ring and pad with it
+		if (At()) { PoseK(mo, 1, -1916, -1180, 270); Path("-1916,-1240", 1, true); }
+		if (Seg(100) && tt == 99)
+		{
+			zPit = FZ(Tagged27(30031)); zRing = FZ(Tagged27(30602)); zPad = FZ(Tagged27(30612));
+			Check("after1093RaisesPit54WithItsPad", zPit > -500 && abs(zRing - zPit) < 0.5 && zPad >= zPit - 0.5, String.Format("pit %.0f ring %.0f pad %.0f", zPit, zRing, zPad));
+		}
+		if (Seg(1200) && tt == 1199)
+		{
+			zPit = FZ(Tagged27(30031)); zRing = FZ(Tagged27(30602)); zPad = FZ(Tagged27(30612));
+			Sector pd = Tagged27(30612);
+			int tele = 0;
+			for (int i = 0; i < pd.lines.Size(); i++) if (pd.lines[i].special == 70) tele++;
+			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && tele == 0 && lv.padsOff == 1,
+				String.Format("pit %.0f ring %.0f pad %.0f; pad lines still teleporting %d; pads done %d; flats %s %s %s", zPit, zRing, zPad, tele, lv.padsOff,
+				TexMan.GetName(Tagged27(30031).GetTexture(Sector.floor)), TexMan.GetName(Tagged27(30602).GetTexture(Sector.floor)), TexMan.GetName(pd.GetTexture(Sector.floor))));
+		}
+		if (At()) { PoseK(mo, 1, -1476, -992, 180); Path("-1620,-992", 1, true); }
+		if (Seg(60) && tt == 59) { StopPath(); Check("afterOverTheRaisedPadOnFoot", !InCorridor50(mo, 1) && (mo.pos.xy - K(-1620, -992, 1)).Length() < 40 && abs(mo.pos.z) < 1, Where(mo)); }
+	}
+
+	// === MODE=7: the secret way out ===============================================================================
+	void PullLever(Actor mo)
+	{
+		Line lev = Lever();
+		Vector2 m = (0, 0); if (lev) m = (lev.v1.p + lev.v2.p) / 2;
+		Info("the lever: " .. (lev ? String.Format("line %d at (%.0f,%.0f)", lev.Index(), m.x, m.y) : "none"));
+		if (!lev) return;
+		Vector2 n = (lev.delta.y, -lev.delta.x).Unit();
+		if (level.PointInSector(m + n * 32) != lev.frontsector) n = -n;
+		Pose(mo, m.x + n.x * 32, m.y + n.y * 32, VectorAngle(-n.x, -n.y));
+		PressUse(mo);
+	}
+	void Secret(Actor mo)
+	{
+		if (At()) Check("foundHangsAfterAtStart", found && found.frame == F(FD_A) && LinkedTo(FD_A, FX_A) && !found.IsOld() && !F(FD_E).door && Walled(FD_E) && Gate() && Opening(Gate()) < 1,
+			DoorS(found) .. "; " .. Line_(FD_A) .. "; " .. Line_(FD_E));
+		// 1: the ten-year door taken AFTER; before it is hung, the found frame refuses it at both times (the found door
+		// hangs there AFTER); 2: hung in its own frame
+		if (At()) { Pose(mo, ten.pos.x + 40, ten.pos.y, 180); ten.Used(mo); }
+		if (At()) Check("s1TenTaken", h.carried == ten, SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
+		if (At()) Check("tenRefusedInFoundTwinWhileFoundHangs", h.carried == ten && !F(FD_E).door && found.frame == F(FD_A) && Said("A door hangs in this frame at a later time."), SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At()) Check("tenRefusedInFoundFrameAfter", h.carried == ten && found.frame == F(FD_A) && ten.frame != F(FD_A), SaidNow() .. "; " .. DoorS(found));
+		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
+		if (At()) Check("s2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
+		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
+		// 3: door 1 in the cellar (through doorway 1, the night room's door there, the night room, the corridor)
+		Walk(mo, "eveD1ToNightRoom", EF + 1, EX + 4, 30);
+		Go("eveNightRoomToCellar", "-232,1600;-232,1500;-232,1420;-100,1380;200,1380", 2, 240, 200, 1380);
+		if (At()) { Pose(mo, door[1].pos.x - 40, door[1].pos.y, 0); door[1].Used(mo); }
+		if (At()) Check("s3Take1InCellar", h.carried == door[1], SaidNow());
+		Go("eveCellarToNightRoom", "-100,1380;-232,1420;-232,1500;-232,1600;-360,1664", 2, 240, -360, 1664);
+		// 4: door 1 in the bare doorway (the brass frame's twin): the night room opens onto the central hall
+		if (At()) { PoseAt(mo, BR_E, 40); PressUse(mo); }
+		if (At()) Check("s4Hang1InBareDoorway", door[1].frame == F(BR_E) && !h.carried && LinkedTo(BR_E, EX + 1) && !h.wayOutBuilt && NoneExit(AjarHinge.AFTER), SaidNow() .. "; " .. Mouths());
+		Walk(mo, "eveBareDoorwayToCentralHall", BR_E, EX + 1, 30);
+		// 5, 6: The Chasm's door from the closet into doorway 3
+		if (At()) PoseT(mo, 2, -1200, -64, 180);
+		Go("eveStairsDownToRoom8", "-1312,-64;-1376,-64;-1440,-64;-1440,30;-1440,100;-1440,250;-1440,350;-1376,410;-1376,500", 2, 310, -1376, 500);
+		Go("eveArch24ToCloset30", "-1180,480;-1060,480", 2, 90, -1060, 480);
+		if (At()) { Pose(mo, door[CH].pos.x - 40, door[CH].pos.y, 0); door[CH].Used(mo); }
+		if (At()) Check("s5TakeC", h.carried == door[CH], SaidNow());
+		Go("eveCloset30ToRoom8", "-1180,480;-1280,560", 2, 90, -1280, 560);
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At()) Check("s6HangCInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH), SaidNow());
+		Walk(mo, "eveD3IntoTheChasm", EF + 3, EX + CH, 22);
+		// 7, 8: door 3 from platform 31 into the far doorway (the ledges are walked in MODES 1 and 6: put down here)
+		if (At()) { Info("(the ledges: put down on platform 31)"); PoseK(mo, 2, -2984, 448, 0); door[3].Used(mo); }
+		if (At()) Check("s7Take3", h.carried == door[3], SaidNow());
+		if (At()) UseAt(mo, DK_E, 32);
+		if (At()) Check("s8Hang3InDK", door[3].frame == F(DK_E) && LinkedTo(DK_E, EX + 3) && F(DK_A).door && F(DK_A).door.oldOf == door[3], SaidNow());
+		// back to the south hall on the eve: doorway 3, door 1's far side in the central hall into the night room,
+		// doorway 1 (the night room's door) into the south hall, the ten-year door
+		if (At()) { Info("(the ledges: put down in corridor 50)"); PoseK(mo, 2, -1110, -772, 0); }
+		Walk(mo, "eveChasmToRoom8", EX + CH, EF + 3, 30);
+		if (At()) { Info("(room 8 to the central hall by the stairs and arch 18: put down)"); PoseAt(mo, EX + 1, 48); }
+		Walk(mo, "eveCentralHallToNightRoom", EX + 1, BR_E, 30);
+		Walk(mo, "eveNightRoomToSouthHall", EX + 4, EF + 1, 30, 48);
+		if (At()) PoseAt(mo, TEN_E, 48);
+		Walk(mo, "tenBackToAfter", TEN_E, TEN_A, 30);
+		// AFTER to the secret closet 129 by The Chasm: the yellow skull; doorway 3 onto The Chasm; the far doorway into
+		// the north-west hall; id's pit down into the twin hall (put down in the closet)
+		if (At()) { PoseT(mo, 1, 1376, -2144, 0); WalkTo(1440 + SHIFT, -2144); }
+		if (Seg(30) && tt == 29) Check("afterYellowSkullTaken", mo.CountInv("YellowSkull") > 0, Where(mo));
+		if (At()) UseAt(mo, AF + 3, 32);
+		if (Seg(40) && tt == 39) Check("afterD3OpensOntoTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
+		Walk(mo, "afterD3IntoTheChasm", AF + 3, AX + CH, 22);
+		if (At()) { Info("(the ledges AFTER: put down on platform 31)"); PoseK(mo, 1, -2960, 448, 0); }
+		Walk(mo, "afterDKToNorthWest", DK_A, AX + 3, 30);
+		if (At()) { Info("(the north-west hall to closet 129: id's pit, put down)"); PoseAt(mo, FD_A, 48); }
+		// 9: the found door, taken AFTER at its leaf: FOUND's line
+		if (At()) UseLeaf(mo, found);
+		if (Seg(2) && tt == 1) Check("s9FoundTakenAfter", h.carried == found && hg.foundTakenSays == 1 && Said("This door was found hanging."), SaidNow());
+		if (At()) Check("foundFrameEmptyAfter", !F(FD_A).door && !F(FD_E).door && Walled(FD_A), Line_(FD_A));
+		// its refusals: the brass frame AFTER (door 1's old self there), doorway 2 on the eve (empty)
+		if (At()) { h.said = ""; PoseAt(mo, BR_A, 40); PressUse(mo); }
+		if (At()) Check("foundRefusesBrassFrame", h.carried == found && hg.foundRefuseSays == 1 && Said("A found door goes where it was found."), SaidNow());
+		if (At()) { h.said = ""; UseAt(mo, EF + 2, 32); }
+		if (At()) Check("foundRefusesDoorway2", h.carried == found && !F(EF + 2).door && hg.foundRefuseSays == 2, SaidNow());
+		// the ten-year door in the found frame now that it is empty at both times: it hangs (by script, the found door
+		// kept aside), joins the closet's two times; then back in its own frame
+		if (At()) { AjarDoor keep = h.carried; Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); tenKeep = keep; }
+		if (At())
+		{
+			Check("tenHangsInEmptyFoundFrame", ten.frame == F(FD_A) && LinkedTo(FD_A, FD_E) && LinkedTo(FD_E, FD_A), SaidNow() .. "; " .. DoorS(ten) .. "; " .. Line_(FD_A));
+			Carry(ten); h.UseFrame(F(TEN_A), mo); h.carried = tenKeep;
+			Info("the ten-year door back: " .. DoorS(ten) .. "; in hand " .. DoorS(h.carried));
+		}
+		// the found door through the ten-year door (narrow: it passes), to the eve
+		if (At()) { Info("(closet 129 to the south hall AFTER: put down)"); PoseAt(mo, TEN_A, 48); }
+		Walk(mo, "foundPassesTenYear", TEN_A, TEN_E, 30);
+		if (At()) Check("foundInHandOnEve", h.carried == found && TimeOf(mo) == AjarHinge.EVE && hg.narrowSays == 0, Where(mo));
+		// 10: hung in its frame's twin on the eve: FOUND's second line; its old self AFTER
+		if (At()) { Info("(the south hall to closet 129 on the eve: put down)"); h.said = ""; UseAt(mo, FD_E, 32); }
+		if (Seg(2) && tt == 1) Check("s10FoundHungOnEve", found.frame == F(FD_E) && !h.carried && hg.foundHungSays == 1 && Said("Ten years on it still hangs there"), SaidNow());
+		if (At()) { AjarDoor o = F(FD_A).door; Check("foundOldSelfAfter", o && o.IsOld() && o.oldOf == found && LinkedTo(FD_A, FX_A), DoorS(o) .. "; " .. Line_(FD_A)); }
+		// the ten-year door and the found frame again: AFTER its old self holds it (nothing AFTER comes off)
+		if (At()) { Carry(ten); h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At())
+		{
+			Check("tenRefusedFoundOldSelf", h.carried == ten && F(FD_A).door && F(FD_A).door.oldOf == found && found.frame == F(FD_E), SaidNow());
+			h.UseFrame(F(TEN_A), mo);
+			Info("the ten-year door back: " .. DoorS(ten));
+		}
+		// the found room on the eve: the lever
+		Walk(mo, "eveFoundRoomThrough", FD_E, FX_E, 30);
+		if (At()) PullLever(mo);
+		if (Seg(120) && tt == 119) Check("leverOpensGateAfter", Gate() && Opening(Gate()) >= 90, String.Format("gate open %.0f", Opening(Gate())));
+		// back AFTER: the found door, the twin hall, the south hall (put down), the ten-year door; to closet 129 AFTER
+		// (put down: by The Chasm as before), the found door's old self into the room, the gate, the passage
+		Walk(mo, "eveFoundRoomBack", FX_E, FD_E, 30);
+		if (At()) { Info("(closet 129 to the south hall on the eve: put down)"); PoseAt(mo, TEN_E, 48); }
+		Walk(mo, "tenToAfterAgain", TEN_E, TEN_A, 30);
+		if (At()) { Info("(the south hall to closet 129 AFTER: put down)"); PoseAt(mo, FD_A, 48); }
+		Walk(mo, "afterFoundRoomByOldSelf", FD_A, FX_A, 30);
+		if (At()) { Sector g = Gate(); Vector2 gc = (0, 0); if (g) gc = g.centerspot; Pose(mo, gc.x, gc.y - 64, 90); Keys(WALKKEY); }
+		if (Seg(30) && tt == 29) Info(String.Format("in the secret way: music %s; %s", c.playing, Where(mo)));
+		if (Seg(200) && tt == 199) Check("theSecretWayEndsTheLevel", false, Where(mo));
+	}
+	AjarDoor tenKeep;
+
+	// === MODE=8: the plain way out after the secret's moves ========================================================
+	void PlainAfterSecret(Actor mo)
+	{
+		if (At()) { Carry(found); h.UseFrame(F(FD_E), mo); h.carried = null; Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
+		if (Seg(120) && tt == 119)
+			Check("foundAndLeverDone", found.frame == F(FD_E) && F(FD_A).door && F(FD_A).door.oldOf == found && Gate() && Opening(Gate()) >= 90, DoorS(found) .. String.Format("; gate open %.0f", Opening(Gate())));
+		if (At())
+		{
+			HangIn(door[1], EF + 1, mo);           // H into hand
+			h.UseFrame(F(EF + 2), mo);
+			HangIn(door[2], EF + 2, mo);           // H into hand again
+			h.UseFrame(F(BR_E), mo);
+			HangIn(door[CH], EF + 3, mo);
+			HangIn(door[3], DK_E, mo);
+		}
+		if (At())
+		{
+			AjarDoor o = F(BR_A).door;
+			Check("plainLayoutBuilt", !h.carried && door[1].frame == F(EF + 1) && door[2].frame == F(EF + 2) && door[CH].frame == F(EF + 3) && door[3].frame == F(DK_E) && door[4].frame == F(BR_E), SaidNow());
+			Check("wayOutBuiltAfterSecret", o && o.IsOld() && o.oldOf == door[4] && h.wayOutBuilt && AllExit(AjarHinge.AFTER) && found.frame == F(FD_E) && Opening(Gate()) >= 90, DoorS(o) .. "; " .. Mouths());
+		}
+		if (At()) { PoseT(mo, 1, -200, 1664, 0); Path("-60,1664", 1); }
+		if (Seg(200) && tt == 199) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
+	}
+
 	// === MODE=9: views ============================================================================================
 	void V(Actor mo, int n, Vector2 p, double ang, string what, double pitch = 0)
 	{
@@ -637,7 +1042,7 @@ class Map27Test : HingeTest
 	void Views27(Actor mo)
 	{
 		V(mo, 0, A(-640, -2048), 90, "AFTER: the start (id's), the ten-year door's frame to the left");
-		V(mo, 1, A(-880, -1700), 180, "AFTER: the ten-year frame in the south hall's west wall, the ten-year door leaning beside it");
+		V(mo, 1, A(-700, -1700), 180, "AFTER: the ten-year frame in the south hall's west wall, the ten-year door leaning beside it (stepped back)");
 		V(mo, 2, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 (id's 114), the night room's door's old self in it: id's door wearing BIGDOOR6");
 		if (tic == 20 + 70 * 3 - 25) { PoseAt(mo, AF + 1, 32); PressUse(mo); }      // (after view 3's picture)
 		V(mo, 3, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 opened: the night room through it");
@@ -649,15 +1054,41 @@ class Map27Test : HingeTest
 		V(mo, 9, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: doorway 1 from the central hall: door 1's far face, a wall (AJHB1), its plate");
 		V(mo, 10, E(-420, 1664), 0, "the eve: the night room, bare and lit, the bare doorway in its east end");
 		V(mo, 11, E(-200, 1408), 0, "the eve: door 1 leaning in the cellar, from the red door's arch");
+		if (tic == 20 + 70 * 11 + 2)
+		{
+			// what the red thing in the middle of the cellar is (stage 1's view 12): a trace at knee height
+			for (int z = 8; z <= 56; z += 16)
+			{
+				FLineTraceData d;
+				mo.LineTrace(0, 700, 0, 0, z, data: d);
+				Info(String.Format("the cellar's red thing, a trace at %d up: hit type %d at (%.0f,%.0f,%.0f): %s%s", z, d.HitType, d.HitLocation.x - 2 * SHIFT, d.HitLocation.y, d.HitLocation.z,
+					d.HitActor ? d.HitActor.GetClassName() .. String.Format(" (sprite %s)", d.HitActor.sprite ? "" : "") : "", d.HitLine ? String.Format("line %d, texture %s, sector %d", d.HitLine.Index(), TexMan.GetName(d.HitTexture), d.HitSector ? d.HitSector.Index() : -1) : ""));
+			}
+		}
 		V(mo, 12, Off(EX + 1, 64), InAngle(EX + 1), "the eve: door 2 leaning in the central hall, from doorway 1's mouth");
-		V(mo, 13, E(-1300, 480), 0, "the eve: door 3 leaning in the closet under the octagon, through arch 24 from room 8");
+		V(mo, 13, E(-1300, 480), 0, "the eve: The Chasm's door leaning in the closet under the octagon, through arch 24 from room 8");
 		V(mo, 14, E(-1300, 560), 225, "the eve: room 8's stairs standing built");
-		V(mo, 15, E(-640, -800), 90, "the eve: the central hall, Hell's dressing out, lamps for candles");
+		V(mo, 15, E(-576, -300), 90, "the eve: the central hall, Hell's dressing out, lamps for candles (from inside the hall)");
 		if (tic == 20 + 70 * 16 - 5) { HangIn(door[4], BR_E, mo); h.carried = null; }
 		V(mo, 16, E(-400, 1664), 0, "the eve: the night room's door hung in the bare doorway: the room opens onto itself");
 		V(mo, 17, A(-400, 1664), 0, "AFTER: its old self in the brass frame: the way out");
 		V(mo, 18, Off(EF + 2, 200), InAngle(EF + 2) + 180, "the eve: doorway 2 empty (an empty frame), its numeral");
-		cur = 20 + 70 * 18 + 30;
+		// The Chasm
+		if (tic == 20 + 70 * 19 - 5) { HangIn(door[CH], EF + 3, mo); h.carried = null; }
+		V(mo, 19, Off(EF + 3, 200), InAngle(EF + 3) + 180, "the eve: The Chasm's door hung in doorway 3, room 8 opening onto The Chasm (BIGDOOR3, no numeral)");
+		V(mo, 20, K(-1136, -760, 2), 0, "the eve: from corridor 50 east into 178: The Chasm's door's far side where id's blue door stood");
+		V(mo, 21, K(-1150, -772, 2), 180, "the eve: the ledges' mouth from corridor 50, the eight-wide ledge west over the nukage");
+		V(mo, 22, K(-2936, -136, 2), 315, "the eve: pit 63 from its north-west corner: the pad in its far corner, block 62", 25);
+		V(mo, 23, K(-3200, 448, 2), 0, "the eve: the arm to platform 31 and the 64 gap: door 3 leaning on the platform, facing the ledges");
+		V(mo, 24, K(-3000, 448, 2), 0, "the eve: the far doorway on platform 31, empty (a wall)");
+		V(mo, 25, K(-3000, 448, 1), 0, "AFTER: the far doorway, sealed (empty)");
+		V(mo, 26, K(-1860, -508, 1), 110, "AFTER: The Chasm, id's: pit 25 and its pad from the ledges' corner, the nukage", 15);
+		V(mo, 27, Off(FD_A, 120), InAngle(FD_A) + 180, "AFTER: the found door (RED) hanging new and open in closet 129's west wall");
+		V(mo, 28, Off(FD_E, 120), InAngle(FD_E) + 180, "the eve: its frame's twin, a wall (a door hangs in this frame at a later time)");
+		if (tic == 20 + 70 * 29 - 5) { Carry(found); h.UseFrame(F(FD_E), mo); h.carried = null; Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
+		V(mo, 29, Off(FX_E, 40), InAngle(FX_E), "the eve: the found room, the lever in its north wall");
+		V(mo, 30, Off(FX_A, 40), InAngle(FX_A), "AFTER: the found room, the gate open, the rose passage behind it");
+		cur = 20 + 70 * 30 + 30;
 	}
 }
 
