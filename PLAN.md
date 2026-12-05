@@ -343,6 +343,11 @@ the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end:
 is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
+- **Monster Condo's rooms as a part of the Institute, in one of the maps 11 to 20** (Vadim, 2026-12-05: "We could
+  even add this part to one of map 11 - 20 part later"; "MAP27: the eve wears the Institute's look", at the end).
+  The house MAP27 shows on the eve in the Institute's look always was the Institute's; a part of it, with the same
+  geometry and that look, walked in one of the earlier levels, is the "seen early". Nothing designed: which map,
+  how much of the house, and by which way in. After MAP27's eve has that look (its textures are then made).
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -38889,18 +38894,26 @@ itself still recognizable (by geometry) but it wears our institute look". The sa
   yellowed whitewash, brown lino, the Institute's lamps and plates) in place of id's textures. AFTER is id's, as
   decided. This is the leak told the other way round (MAP25: a place of the Institute is Doom's once the leak has
   it): here the player meets the place as Doom's first and walks back to the day before it was.
-- **The name holds better than before.** "Vacant Possession": the Institute has moved out of this house and hands
-  it over empty; the doors are off their hinges and lean where the removal men left them; ten years on it is
-  Monster Condo. The words of "the version as decided" that speak of a house not yet fitted out and of carriers
-  are to be read so. Nothing of the puzzle, the rules, the model or the two stages' briefs changes.
+- **It always was the Institute's** (Vadim's correction the same day; Claude had written that the Institute "has
+  moved out and hands the house over empty": "no no, the idea actually was - as it always was part of institute,
+  but we just recognized geometry after seeing in Doom look. We could even add this part to one of map 11 - 20
+  part later."). So this house is a part of the Institute like any other, and always has been; nothing has moved
+  out, no removal, no last day. What the player has is recognition: they know these rooms from Doom's dress, and
+  on the eve they see whose rooms they are. The doors lean in it as doors lean in every level of the Institute.
+  Where "the version as decided" speaks of a house not yet fitted out and of carriers, read: a part of the
+  Institute, its doors leaning where they lean. Nothing of the puzzle, the rules, the model or the two stages'
+  briefs changes. The level's name was agreed with the concept and is left as it is (the house stands empty on
+  the eve, as the concept has it: nobody is met); whether it still fits is his to say.
+- **The same part in one of the maps 11 to 20, later** (his words above; "Owed", "Across the maps"): the player
+  would then have walked these rooms as the Institute's before meeting them as Monster Condo.
 - **No board of three wall looks.** The Institute's walls, floors and ceilings are not up for choice (Vadim,
   2026-11-28 and 2026-12-04: the Institute is one place and looks the same in every level). What is shown to him
   is the house in that look, shot from the level's tour, with the things that are this level's own named beside
   the shots for his word: the leaves of the three numbered doors and of the night room's door on the eve (the
   Institute's panelled doors with the brass numerals, whose old selves AFTER are id's leaves, as the house is
   id's then; or id's leaves at both times, as the hinge lab has them and as he saw them), the doorway shut for
-  good AFTER, the bare doorway of the night room, what stands in the rooms on a house's last day (crates, bare
-  shelves in the library, dust sheets), and how old the paint is (NOW's worn look, thirty years on).
+  good AFTER, the bare doorway of the night room, what stands in the rooms (the Institute's own things, as its other
+  levels have them: the library as the Institute's library), and how old the paint is.
 - **Not the Institute's:** The Chasm behind its door (Hell's at both times), the night room, and AFTER.
 - **The order.** The level's two stages go on as briefed, the eve in the hinge lab's first take behind the look's
   switch (`AJAR_LOOK27`); the Institute's look is the task after them, in the same worktree if the stages are in
@@ -38918,9 +38931,9 @@ himself", 2026-11-27, which left "which level" open: 28 or 29). So:
 - **The depot's level is MAP28**, and MAP27 leads into it. MAP29 is then the third of the three ("one for both").
 - **The eve is where the errand can begin.** That section asks that the player "should think it is the right
   thing": to get the time door out of now, where it does harm, to somewhere it cannot be used. MAP27's eve is
-  the Institute on its last day in this house, emptied because of what came through: the one place in the game
-  where the Institute itself can say so, in what it left behind (a notice of leaving, the removal list, a plate
-  in the library; the game's usual means). What it says, and whether MAP27's way out already shows where the
+  a part of the Institute as it always was (the correction above: nothing has moved out): a place
+  where the Institute itself can say so, in its own things (a notice, a ledger, a plate in the library;
+  the game's usual means). What it says, and whether MAP27's way out already shows where the
   player goes next, is MAP28's outline to settle with him; nothing of it is in MAP27's build, whose puzzle,
   rules and stages do not change.
 - The forty-year door is still in MAP25's machine THEN ("the version as decided": it is fetched in a later
