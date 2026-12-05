@@ -173,9 +173,9 @@ else:
     import time
     with open(kept26_at, "w") as f:
         json.dump(dict(key=key26, lines=lines26, when=time.strftime("%Y-%m-%d %H:%M")), f)
-# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py, the whole level) is
-# quick, run every time, also with AJAR_QUICK; the build stops when a line fails (ok=0, or the level with no breach
-# still solvable).
+# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py, Refueling Base's house;
+# its check alone takes about ten seconds, the design report's layouts the rest of the two minutes) is run every
+# time, also with AJAR_QUICK; the build stops when a line fails (puzzle27.WANT).
 import puzzle27
 print("\n".join(puzzle27.build_lines()))
 

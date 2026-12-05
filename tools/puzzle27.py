@@ -1,156 +1,124 @@
-"""MAP27 "Vacant Possession": the level as a model (PLAN.md, "MAP27 "Vacant Possession": the version as decided",
-"The model").
+"""MAP27 "Vacant Possession" on Refueling Base (Doom II's MAP10): the level as a model (PLAN.md, "MAP27: another
+house, Refueling Base", the outline and its check; "MAP27 on Refueling Base: stage 1 as built (2026-12-05)").
 
-    python3 tools/puzzle27.py            the check, its lines: the whole level as built (The Chasm: its door C, its
-                                         far doorway DK, K1, K2, door 3 leaning on its far platform; the found door,
-                                         its room and the secret way out); tools/build.py runs this one
-    python3 tools/puzzle27.py way        ... and one shortest way through, step by step
-    python3 tools/puzzle27.py nobreach   the same check with no breach AFTER (it must fail: the breach is what
-                                         keeps the central hall from being a trap)
-    python3 tools/puzzle27.py stage1     stage 1's part alone (the house): four wide doors (1, 2, 3, H) and four
-                                         doorways (D1, D2, D3, BF), door 3 leaning in U, no found door and no secret
-                                         way out
+    python3 tools/puzzle27.py            the check, its lines (tools/build.py runs build_lines() every build: about ten
+                                         seconds; the report's per-layout analyses below make up the rest of its two
+                                         minutes)
+    python3 tools/puzzle27.py way        ... and the shortest way out and the shortest secret way, step by step
+    python3 tools/puzzle27.py report     the whole report of the design (lines 1 to 9: the layouts, the cards each
+                                         needs, id's back passages open, what the rules make impossible)
 
-Two times: the EVE (0) and AFTER (1). Places (the same names at both times; K1, K2 and SR are stage 2's):
-  SH  the south hall (id's start, the yellow skull's vault)      SW  the way round the south-west (96, 98, 141, 139)
-  TW  the twin hall (115), with the secret closet 129            CH  the central hall (the red skull, the blue door)
-  R8  room 8                                                     U   the closet under the octagon (30)
-  NW  the north-west hall (31), the blue skull                   NE  the north-east rooms (behind doorway 2)
-  CE  the north cellar                                           XC  the corridor behind the red skull's door
-  NR  the night room                                             K1  The Chasm: the corridor at the ledges' start
-  K2  The Chasm: the platform at the ledges' far end             SR  the found door's room
+Two times: the EVE (0) and AFTER (1). Places (the same at both times; tools/map_vacant.py's parts check proves the
+house's parts on foot):
+  W   the west (id's start, round hall, octagon, yard, cross-shaped hall, console room)
+  ST  the store (yellow card AFTER)          HL  the south-east hall (blue card AFTER)
+  XA  the exit's outer room                  XB  the exit's inner room (beyond the blue door 148)
+  NR  the night room                         CV  the cyberdemon's cave (behind the blue door 174)
+  CC  The Chasm's corridor                   CP  The Chasm's far platform
+  FR  the found door's room (off CV: stage 2; the model keeps it, the level does not build it yet)
 
-The player stands in one place at one time. On foot (walks(): one way each), the eve: SH-SW-TW, CH-R8-U, NE-CE-XC-NR,
-K1-K2, all both ways (no teleporter works on the eve; CH-R8 by arch 18 and the stairs standing built, R8-U by arch
-24, NE-CE by the lift 70). AFTER: SH-CH by the breach; SH-SW once block 97 is down (its switch is in SW); SW-TW by
-id's yellow door (the yellow skull, or once opened from inside); CH to U (the octagon: its switch lowers it for good,
-a drop into the closet under it) and R8 to CH (id's stairs, built by its switch, and door 18 opened from the stairs'
-side); R8-U (id's door 24, both ways); NW to TW (id's pit); NE to CE (id's drop); CE to CH (id's teleporter); CE to
-XC with the red skull, XC to CE always; XC-NR; K1-K2.
-
-Doors. Five wide ones (128), hung and taken on the eve only: "1" (far side CH), "2" (NE), "3" (NW), H (the night
-room's door: NR) and C (The Chasm's: K1). A carried door is never put down: it is hung, or swapped for a hung one.
-Five doorways take them: D1 (in SH), D2 (in CH), D3 (in R8; AFTER it asks the yellow skull, from either side), DK (in
-K2) and the brass frame BF (in NR). A door hung in a doorway joins the doorway's place to the door's far side, both
-ways, at both times (AFTER as its old self). H in BF joins nothing (the room opens onto itself); AFTER that is the way
-out. Two narrow doors (64): the ten-year door TY, which hangs in a frame with a twin (TF in SH; G in TW's closet once
-the found door is out of it) at either time and joins that place's two times, for empty hands and for a narrow door
-in hand (a wide door does not go through it); and the found door FD, which hangs AFTER in G as the level begins, is
-taken there, and hangs nowhere but in G on the eve; hung there it joins TW and SR at both times. The lever in SR on
-the eve opens the gate in SR AFTER: the secret way out.
-
-The check: every state reached from the start; from each of them the way out is reached, and the secret way out too.
+Five wide doors: N (the store's, doorway D1's own: far side ST), E (the hall's, D2's: HL), X (the exit's, D3's: XA),
+NIGHT (the night room's: NR), CH (The Chasm's: CC). Doorways D1, D2, D3 in W (D3 asks the yellow card AFTER), the far
+doorway FAR on CP, the brass frame BRASS in NR. On the eve NIGHT hangs in D2; N leans in XA, E in ST, X on CP, CH in
+CV. The ten-year frame TF in W; G, the found door's frame, in CV.
 """
 import sys
+import heapq
 from collections import deque
 
 EVE, AFT = 0, 1
-WIDE = ["1", "2", "3", "H", "C"]
-FAR = {"1": "CH", "2": "NE", "3": "NW", "H": "NR", "C": "K1"}
-LEAN = {"1": "CE", "2": "CH", "3": "K2", "C": "U"}            # where each leans on the eve as the level begins
-DOORWAYS = {"D1": "SH", "D2": "CH", "D3": "R8", "DK": "K2", "BF": "NR"}
+TNAME = {EVE: "EVE", AFT: "AFTER"}
+WIDE = ["N", "E", "X", "NIGHT", "CH"]
+FAR = {"N": "ST", "E": "HL", "X": "XA", "NIGHT": "NR", "CH": "CC"}
+LEAN = {"N": "XA", "E": "ST", "X": "CP", "CH": "CV"}
+DOORWAYS = {"D1": "W", "D2": "W", "D3": "W", "BRASS": "NR", "FAR": "CP"}
+DWORDER = ["D1", "D2", "D3", "FAR", "BRASS"]
 LOCK = {"D3": "Y"}
-HUNG0 = {"H": "D1"}
-TFRAMES = {"TF": "SH", "G": "TW"}
-START = ("SH", AFT)
-BREACH = True
-# The two narrow doors swapped at the found door's frame (moves(): 1 the ten-year door for the found door AFTER, 2
-# back again AFTER, 3 the found door for the ten-year door on the eve, 4 the ten-year door for the found door hung on
-# the eve). The game does all four, by its general swap rule (Map27Test MODE 7, tested 2026-12-05: 1 the found door comes
-# into hand with FOUND's first line; 2 back; 4 the found door's old self AFTER goes with it, the ten-year
-# door then spans the frame's two times; 3 both after 4 and after 1, the found door then hangs on the eve with its old
-# self AFTER), each coherent: no door lost or in two places. AFTER the ten-year door at the found door's old self is
-# refused ("Rusted to its frame."): no move. The session tried every set of them on 2026-12-05 (none; 1, 2; 1, 2, 3;
-# 1, 2, 4; all four): the lines are the same and nothing is lost with any. Keep this set to what the game does.
+HUNG0 = {"NIGHT": "D2"}
+TFRAMES = {"TF": "W", "G": "CV"}          # the ten-year frame (twin at W) and the found door's frame (as puzzle27.py)
+FDPLACE, FDROOM = "CV", "FR"
+START = ("W", AFT)
 SWAPS = {1, 2, 3, 4}
-STAGE2 = False                   # stage(): the whole level as decided (The Chasm, the found door) or stage 1's part
+PLACES = ["W", "ST", "HL", "XA", "XB", "NR", "CV", "CC", "CP", "FR"]
 
-
-def stage(whole):
-    """The model of the whole level as decided (whole: The Chasm's door C and its far doorway DK, the found door FD,
-    its room SR and the secret way out) or of stage 1 (the house alone: no C, no DK, door 3 leaning in the closet
-    under the octagon, U; no found door: the twin closet's frame G is not there either)."""
-    global STAGE2, WIDE, FAR, LEAN, DOORWAYS, TFRAMES
-    STAGE2 = whole
-    if whole:
-        WIDE = ["1", "2", "3", "H", "C"]
-        FAR = {"1": "CH", "2": "NE", "3": "NW", "H": "NR", "C": "K1"}
-        LEAN = {"1": "CE", "2": "CH", "3": "K2", "C": "U"}
-        DOORWAYS = {"D1": "SH", "D2": "CH", "D3": "R8", "DK": "K2", "BF": "NR"}
-        TFRAMES = {"TF": "SH", "G": "TW"}
-    else:
-        WIDE = ["1", "2", "3", "H"]
-        FAR = {"1": "CH", "2": "NE", "3": "NW", "H": "NR"}
-        LEAN = {"1": "CE", "2": "CH", "3": "U"}
-        DOORWAYS = {"D1": "SH", "D2": "CH", "D3": "R8", "BF": "NR"}
-        TFRAMES = {"TF": "SH"}
-
-
-stage(False)
+# switches
+BACK = False                # id's two back passages ST-HL, HL-W at both times
+ALLOWED = {"Y", "B"}        # cards that may be picked up (the others are withheld: "is the card needed")
+NO_TIME = False             # no crossing of the ten-year door (AFTER-only analyses)
+NO_WIDE = False             # no move of a wide door (the layout stands)
+NO_MOVES = False            # no move of any door, no lever (the first walk)
 
 
 def walks(t, flags):
-    two = [("XC", "NR"), ("R8", "U")] + ([("K1", "K2")] if STAGE2 else [])
-    one = []
+    """(a, b, flag set on passing, label) for each plain way, one way each."""
+    out = []
+
+    def two(a, b, lab=""):
+        out.append((a, b, None, lab)); out.append((b, a, None, lab))
+
     if t == EVE:
-        two += [("SH", "SW"), ("SW", "TW"), ("CH", "R8"), ("NE", "CE"), ("CE", "XC")]
+        two("W", "CV"); two("XA", "XB"); two("XB", "NR"); two("CC", "CP")
     else:
-        if BREACH:
-            two.append(("SH", "CH"))
-        if "sw97" in flags:
-            two.append(("SH", "SW"))
-        if "Y" in flags or "d140" in flags:
-            two.append(("SW", "TW"))
-        one += [("CH", "U"), ("R8", "CH")]                    # down by the octagon, up by id's stairs and door 18
-        one += [("NW", "TW"), ("NE", "CE"), ("CE", "CH"), ("XC", "CE")]
-        if "R" in flags:
-            one.append(("CE", "XC"))
-    return one + two + [(b, a) for a, b in two]
-
-
-def steps(state):
-    """Every place the player walks to in one step, as states (no move of a door)."""
-    (pl, t), hand, pos, ty, fd, flags = state
-    out = [b for a, b in walks(t, flags) if a == pl]
-    out = [(b, t) for b in out]
-    for d, f in zip(WIDE, pos):
-        if f not in DOORWAYS or (f == "BF" and d == "H"):
-            continue
-        if t == AFT and f in LOCK and LOCK[f] not in flags:
-            continue
-        if DOORWAYS[f] == pl:
-            out.append((FAR[d], t))
-        if FAR[d] == pl:
-            out.append((DOORWAYS[f], t))
-    if ty in TFRAMES and TFRAMES[ty] == pl and hand in (None, "FD"):
-        out.append((pl, 1 - t))
-    if STAGE2 and fd == "hung":
-        if pl == "TW":
-            out.append(("SR", t))
-        if pl == "SR":
-            out.append(("TW", t))
-    return [arrive((n, hand, pos, ty, fd, flags)) for n in out]
+        two("XB", "NR"); two("CC", "CP", "ledges")
+        out.append(("ST", "CV", None, "id's teleporter"))
+        out.append(("CV", "W", "d174", "door 174 from inside"))
+        if "B" in flags or "d174" in flags:
+            out.append(("W", "CV", "d174", "blue door 174"))
+        if "B" in flags or "d148" in flags:
+            out.append(("XA", "XB", "d148", "blue door 148"))
+        if "d148" in flags:
+            out.append(("XB", "XA", None, "blue door 148"))
+    if BACK:
+        two("ST", "HL", "back passage"); two("HL", "W", "back passage")
+    return out
 
 
 def arrive(state):
     (pl, t), hand, pos, ty, fd, flags = state
-    f = set(flags)
     if t == AFT:
-        if pl == "SH": f.add("Y")
-        if pl == "NW": f.add("Bk")
-        if pl == "CH" and "Bk" in f: f.add("R")
-        if pl == "SW": f.add("sw97")
-        if pl == "TW": f.add("d140")
-    elif pl == "SR":
-        f.add("lever")
-    return ((pl, t), hand, pos, ty, fd, frozenset(f))
+        c = {"ST": "Y", "HL": "B"}.get(pl)
+        if c and c in ALLOWED and c not in flags:
+            flags = flags | {c}
+    return ((pl, t), hand, pos, ty, fd, frozenset(flags))
+
+
+def steps(state):
+    """Every walk of one step: (label, ledge crossing AFTER?, new state)."""
+    (pl, t), hand, pos, ty, fd, flags = state
+    out = []
+    for a, b, setf, lab in walks(t, flags):
+        if a == pl:
+            f = flags | {setf} if setf else flags
+            out.append((f"walk {a} -> {b}" + (f" ({lab})" if lab else ""), lab == "ledges",
+                        ((b, t), hand, pos, ty, fd, f)))
+    for d, f in zip(WIDE, pos):
+        if f not in DOORWAYS or DOORWAYS[f] == FAR[d]:
+            continue                                         # not hung, or joins its place to itself
+        if t == AFT and f in LOCK and LOCK[f] not in flags:
+            continue
+        for a, b in ((DOORWAYS[f], FAR[d]), (FAR[d], DOORWAYS[f])):
+            if a == pl:
+                out.append((f"walk {a} -> {b} (through {d} in {f})", False, ((b, t), hand, pos, ty, fd, flags)))
+    if not NO_TIME and ty in TFRAMES and TFRAMES[ty] == pl and hand in (None, "FD"):
+        out.append((f"through the ten-year door (in {ty}) to {TNAME[1 - t]}", False,
+                    ((pl, 1 - t), hand, pos, ty, fd, flags)))
+    if fd == "hung":                                         # as puzzle27.py: no limit on what is carried
+        if pl == FDPLACE:
+            out.append((f"walk {FDPLACE} -> {FDROOM} (through the found door)", False,
+                        ((FDROOM, t), hand, pos, ty, fd, flags)))
+        if pl == FDROOM:
+            out.append((f"walk {FDROOM} -> {FDPLACE} (through the found door)", False,
+                        ((FDPLACE, t), hand, pos, ty, fd, flags)))
+    return [(w, l, arrive(n)) for w, l, n in out]
 
 
 def moves(state):
-    """Every move of a door from where the player stands: (words, state)."""
+    """Every move of a door (and the lever): (words, new state). Rule code as puzzle27.py's moves()."""
+    if NO_MOVES:
+        return []
     (pl, t), hand, pos, ty, fd, flags = state
     out = []
-    if t == EVE:
+    if t == EVE and not NO_WIDE:
         for f, where in DOORWAYS.items():
             if where != pl:
                 continue
@@ -162,36 +130,43 @@ def moves(state):
                 q = list(pos); q[WIDE.index(hand)] = f
                 if d:
                     q[WIDE.index(d)] = "hand"
-                out.append((f"hang {hand} in {f}" + (f", taking {d}" if d else ""), ((pl, t), d, tuple(q), ty, fd, flags)))
+                out.append((f"hang {hand} in {f}" + (f", taking {d}" if d else ""),
+                            ((pl, t), d, tuple(q), ty, fd, flags)))
         if hand is None:
             for d, p in zip(WIDE, pos):
                 if p == "lean" and LEAN[d] == pl:
                     q = list(pos); q[WIDE.index(d)] = "hand"
                     out.append((f"pick up {d} in {pl}", ((pl, t), d, tuple(q), ty, fd, flags)))
-    when = "on the eve" if t == EVE else "AFTER"
     # the ten-year door
     if hand is None and ((ty == "lean" and (pl, t) == START) or (ty in TFRAMES and TFRAMES[ty] == pl)):
-        out.append((f"take the ten-year door in {pl} {when}", ((pl, t), "TY", pos, "hand", fd, flags)))
+        out.append(("take the ten-year door", ((pl, t), "TY", pos, "hand", fd, flags)))
     if hand == "TY":
         for f, where in TFRAMES.items():
             if where == pl and not (f == "G" and fd in ("found", "hung")):
-                out.append((f"hang the ten-year door in {f} {when}", ((pl, t), None, pos, f, fd, flags)))
-    # the found door (stage 2's)
-    if STAGE2 and hand is None and pl == "TW" and ((fd == "found" and t == AFT) or (fd == "hung" and t == EVE)):
-        out.append((f"take the found door {when}", ((pl, t), "FD", pos, ty, "hand", flags)))
-    if STAGE2 and hand == "FD" and pl == "TW" and t == EVE and ty != "G":
-        out.append(("hang the found door in G on the eve", ((pl, t), None, pos, ty, "hung", flags)))
-    # the two narrow doors swapped at the found door's frame (SWAPS: which of the four the game allows)
-    if STAGE2 and pl == "TW":
+                out.append((f"hang the ten-year door in {f}", ((pl, t), None, pos, f, fd, flags)))
+    # the found door
+    if hand is None and pl == FDPLACE and ((fd == "found" and t == AFT) or (fd == "hung" and t == EVE)):
+        out.append(("take the found door", ((pl, t), "FD", pos, ty, "hand", flags)))
+    if hand == "FD" and pl == FDPLACE and t == EVE and ty != "G":
+        out.append(("hang the found door in G", ((pl, t), None, pos, ty, "hung", flags)))
+    if pl == FDPLACE:
         if 1 in SWAPS and hand == "TY" and fd == "found" and t == AFT:
-            out.append(("swap the ten-year door for the found door AFTER", ((pl, t), "FD", pos, "G", "hand", flags)))
+            out.append(("swap the ten-year door for the found door", ((pl, t), "FD", pos, "G", "hand", flags)))
         if 2 in SWAPS and hand == "FD" and ty == "G" and t == AFT:
-            out.append(("swap the found door back for the ten-year door AFTER", ((pl, t), "TY", pos, "hand", "found", flags)))
+            out.append(("swap the found door back for the ten-year door", ((pl, t), "TY", pos, "hand", "found", flags)))
         if 3 in SWAPS and hand == "FD" and ty == "G" and t == EVE:
-            out.append(("swap the found door for the ten-year door on the eve", ((pl, t), "TY", pos, "hand", "hung", flags)))
+            out.append(("swap the found door for the ten-year door", ((pl, t), "TY", pos, "hand", "hung", flags)))
         if 4 in SWAPS and hand == "TY" and fd == "hung" and t == EVE:
-            out.append(("swap the ten-year door for the found door on the eve", ((pl, t), "FD", pos, "G", "hand", flags)))
+            out.append(("swap the ten-year door for the found door", ((pl, t), "FD", pos, "G", "hand", flags)))
+    # the lever (a move of its own, by the brief)
+    if t == EVE and pl == FDROOM and "lever" not in flags:
+        out.append(("pull the lever", ((pl, t), hand, pos, ty, fd, flags | {"lever"})))
     return out
+
+
+def transitions(state):
+    """(kind, words, ledge, new state): kind 0 a walk, 1 a move."""
+    return [(0, w, l, n) for w, l, n in steps(state)] + [(1, w, False, n) for w, n in moves(state)]
 
 
 def start():
@@ -201,104 +176,401 @@ def start():
 
 def out_built(state):
     (pl, t), hand, pos, ty, fd, flags = state
-    return (pl, t) == ("NR", AFT) and pos[WIDE.index("H")] == "BF"
+    return (pl, t) == ("NR", AFT) and pos[WIDE.index("NIGHT")] == "BRASS"
 
 
 def secret(state):
     (pl, t), hand, pos, ty, fd, flags = state
-    return (pl, t) == ("SR", AFT) and "lever" in flags
+    return (pl, t) == (FDROOM, AFT) and "lever" in flags and fd == "hung"
 
 
-def explore():
-    s0 = start()
-    dist = {s0: 0}; par = {s0: None}; back = {}
-    dq = deque([s0])
-    while dq:
-        x = dq.popleft()
-        nxt = [("", n, 0) for n in steps(x)] + [(w, n, 1) for w, n in moves(x)]
-        for w, n, c in nxt:
-            back.setdefault(n, []).append(x)
-            if n not in dist or dist[x] + c < dist[n]:
-                dist[n] = dist[x] + c; par[n] = (x, w)
-                (dq.append if c else dq.appendleft)(n)
-    return s0, dist, par, back
+def layout(state):
+    pos = state[2]
+    return tuple(next((d for d, f in zip(WIDE, pos) if f == dw), "-") for dw in DWORDER)
 
 
-def reaches(goal_states, back):
-    ok = set(goal_states); st = list(goal_states)
+def lay_s(lay):
+    return " ".join(f"{dw}:{d}" for dw, d in zip(DWORDER, lay))
+
+
+# ---------------------------------------------------------------- the whole graph
+def build(s0):
+    idx = {s0: 0}; states = [s0]; succ = []
+    i = 0
+    while i < len(states):
+        x = states[i]; e = []
+        for kind, w, l, n in transitions(x):
+            j = idx.get(n)
+            if j is None:
+                j = idx[n] = len(states); states.append(n)
+            e.append((j, kind, l))
+        succ.append(e); i += 1
+    pred = [[] for _ in states]
+    for i, e in enumerate(succ):
+        for j, k, l in e:
+            pred[j].append(i)
+    return states, idx, succ, pred
+
+
+def dijkstra(succ, src=0):
+    """cost = (moves, walk steps); parent kept for the way."""
+    INF = (10 ** 9, 0)
+    dist = [INF] * len(succ); par = [None] * len(succ)
+    dist[src] = (0, 0); h = [(0, 0, src)]
+    while h:
+        m, s, x = heapq.heappop(h)
+        if (m, s) != dist[x]:
+            continue
+        for j, k, l in succ[x]:
+            c = (m + k, s + (1 - k))
+            if c < dist[j]:
+                dist[j] = c; par[j] = x; heapq.heappush(h, (c[0], c[1], j))
+    return dist, par
+
+
+def back_reach(goals, pred):
+    ok = set(goals); st = list(goals)
     while st:
         x = st.pop()
-        for y in back.get(x, ()):
+        for y in pred[x]:
             if y not in ok:
                 ok.add(y); st.append(y)
     return ok
 
 
-def way(par, x):
+def path_lines(states, par, j):
+    chain = []
+    while j is not None:
+        chain.append(j); j = par[j]
+    chain.reverse()
+    out = []; walk = None
+    for a, b in zip(chain, chain[1:]):
+        sa, sb = states[a], states[b]
+        best = None
+        for kind, w, l, n in transitions(sa):
+            if n == sb and (best is None or kind < best[0]):
+                best = (kind, w, l)
+        kind, w, l = best
+        (pl, t) = sa[0]
+        if kind == 0 and not w.startswith("through the ten-year"):
+            if walk and walk[0] == t and walk[1][-1] == pl:
+                walk[1].append(sb[0][0]); walk[2] += l
+            else:
+                if walk:
+                    out.append(fmt_walk(walk))
+                walk = [t, [pl, sb[0][0]], int(l), []]
+            walk[3].append(w)
+            continue
+        if walk:
+            out.append(fmt_walk(walk)); walk = None
+        if kind == 0:
+            out.append(f"{TNAME[t]:5} {pl:3} {w}")
+        else:
+            hand = sb[1]
+            out.append(f"{TNAME[t]:5} {pl:3} MOVE: {w}" + (f"   [hand: {hand}]" if hand else ""))
+    if walk:
+        out.append(fmt_walk(walk))
+    return out
+
+
+def fmt_walk(walk):
+    t, pls, led, ws = walk
+    via = [w[w.index("(") + 1:-1] for w in ws if "(" in w]
+    return (f"{TNAME[t]:5} {pls[0]:3} walk {' -> '.join(pls)}" + (f"  [via {'; '.join(via)}]" if via else "")
+            + (f"  ** ledges AFTER x{led}" if led else ""))
+
+
+def show_state(s):
+    (pl, t), hand, pos, ty, fd, flags = s
+    where = " ".join(f"{d}@{p}" for d, p in zip(WIDE, pos))
+    return f"{TNAME[t]} {pl} hand={hand} [{where}] ty={ty} fd={fd} flags={{{','.join(sorted(flags))}}}"
+
+
+# ---------------------------------------------------------------- the layouts AFTER
+def layout_play(pos, allowed, eve_trips):
+    """From W AFTER, empty hands, no cards, no AFTER door opened, the ten-year door in TF, the found door where it
+    began, the layout standing (no wide door moved): the fewest AFTER crossings of the ledges to the way out (None:
+    no way out). eve_trips: the ten-year door may be crossed (the layout still stands)."""
+    global ALLOWED, NO_TIME, NO_WIDE
+    saved = (ALLOWED, NO_TIME, NO_WIDE)
+    ALLOWED, NO_TIME, NO_WIDE = set(allowed), not eve_trips, True
+    try:
+        s0 = arrive((("W", AFT), None, pos, "TF", "found", frozenset()))
+        dist = {s0: 0}; dq = deque([s0])
+        best = None
+        while dq:
+            x = dq.popleft()
+            if out_built(x):
+                best = dist[x]; break
+            for kind, w, l, n in transitions(x):
+                c = dist[x] + (1 if l else 0)
+                if n not in dist or c < dist[n]:
+                    dist[n] = c
+                    (dq.append if l else dq.appendleft)(n)
+        if best is None:
+            return None
+        # 0-1 BFS popping order is by cost: the first goal popped is the cheapest
+        return best
+    finally:
+        ALLOWED, NO_TIME, NO_WIDE = saved
+
+
+def cards_needed(pos, eve_trips=False):
+    ok = {k: layout_play(pos, k, eve_trips) for k in [(), ("B",), ("Y",), ("Y", "B")]}
+    minimal = [k for k, v in ok.items() if v is not None
+               and not any(ok[m] is not None and set(m) < set(k) for m in ok)]
+    return ok, minimal
+
+
+def cards_s(k):
+    return "none" if not k else " and ".join({"Y": "yellow", "B": "blue"}[c] for c in sorted(k, key="YB".index))
+
+
+# ---------------------------------------------------------------- shut in: SCCs and what each state still reaches
+def reach_masks(states, succ):
+    n = len(states)
+    pbit = {(p, t): 1 << (PLACES.index(p) * 2 + t) for p in PLACES for t in (EVE, AFT)}
+    index = [-1] * n; low = [0] * n; onst = [False] * n; st = []; comp = [-1] * n; ncomp = 0; c = 0
+    cmask = []
+    for root in range(n):
+        if index[root] != -1:
+            continue
+        work = [(root, 0)]
+        index[root] = low[root] = c; c += 1; st.append(root); onst[root] = True
+        while work:
+            v, k = work[-1]
+            if k < len(succ[v]):
+                work[-1] = (v, k + 1)
+                w = succ[v][k][0]
+                if index[w] == -1:
+                    index[w] = low[w] = c; c += 1; st.append(w); onst[w] = True
+                    work.append((w, 0))
+                elif onst[w]:
+                    low[v] = min(low[v], index[w])
+            else:
+                work.pop()
+                if work:
+                    u = work[-1][0]; low[u] = min(low[u], low[v])
+                if low[v] == index[v]:
+                    mem = []
+                    while True:
+                        w = st.pop(); onst[w] = False; comp[w] = ncomp; mem.append(w)
+                        if w == v:
+                            break
+                    m = 0
+                    for w in mem:
+                        m |= pbit[states[w][0]]
+                        for j, _, _ in succ[w]:
+                            if comp[j] != ncomp and comp[j] != -1:
+                                m |= cmask[comp[j]]
+                    cmask.append(m); ncomp += 1
+    return [cmask[comp[i]] for i in range(n)], comp, pbit
+
+
+def mask_s(m, pbit):
+    return " ".join(f"{p}/{TNAME[t]}" for (p, t), b in pbit.items() if m & b)
+
+
+# ---------------------------------------------------------------- the run
+def run(label, full):
+    P = []
+    pr = P.append
+    s0 = start()
+    states, idx, succ, pred = build(s0)
+    dist, par = dijkstra(succ)
+    ends = [i for i, s in enumerate(states) if out_built(s)]
+    secs = [i for i, s in enumerate(states) if secret(s)]
+    pr(f"== {label} ==")
+    pr(f"1. states={len(states)}")
+    be = min(ends, key=lambda i: dist[i]) if ends else None
+    bs = min(secs, key=lambda i: dist[i]) if secs else None
+    pr(f"2. wayOut={'yes' if ends else 'NO'} fewestDoorMoves={dist[be][0] if ends else '-'}")
+    if full and ends:
+        for l in path_lines(states, par, be):
+            pr("     " + l)
+    if secs:
+        # door moves alone: the lever counted once in dist
+        pr(f"3. secretWayOut=yes fewestMoves={dist[bs][0]} (door moves {dist[bs][0] - 1} + the lever)")
+    else:
+        pr("3. secretWayOut=NO")
+    if full and secs:
+        for l in path_lines(states, par, bs):
+            pr("     " + l)
+    ok1 = back_reach(ends, pred); ok2 = back_reach(secs, pred)
+    lost1 = [i for i in range(len(states)) if i not in ok1]
+    lost2 = [i for i in range(len(states)) if i not in ok2 and not out_built(states[i])]
+    pr(f"4. lostFromTheWayOut={len(lost1)} lostFromTheSecret={len(lost2)} (states where the way out is built and "
+       f"the player stands in it are not counted for the secret, as puzzle27.py)")
+    for name, lost in (("way out", lost1), ("secret", lost2)):
+        for i in sorted(lost, key=lambda i: dist[i])[:3 if full else 1]:
+            pr(f"     lost from the {name}: {show_state(states[i])}  (moves {dist[i][0]})")
+            if full:
+                for l in path_lines(states, par, i):
+                    pr("         " + l)
+    lays = sorted({layout(states[i]) for i in ends})
+    pr(f"5. layoutsAtTheWayOut={len(lays)}  (doorways {' '.join(DWORDER)}; cards needed and the fewest AFTER "
+       f"crossings of the ledges, from W AFTER with no cards, AFTER only)")
+    info = {}
+    for lay in lays:
+        pos = tuple(DWORDER[lay.index(d)] if d in lay else "lean" for d in WIDE)
+        ok, minimal = cards_needed(pos)
+        okE, minimalE = cards_needed(pos, eve_trips=True)
+        info[lay] = (ok, minimal)
+        noY = ok[("B",)] if ok[("B",)] is not None else ok[()]
+        extra = ""
+        if (okE, minimalE) != (ok, minimal):
+            extra = f"   [with trips to the eve, layout standing: cards {' or '.join(cards_s(k) for k in minimalE)}, ledges {okE[('Y', 'B')]}]"
+        pr(f"     {lay_s(lay):42} cards: {' or '.join(cards_s(k) for k in minimal):16} ledges AFTER min "
+           f"{ok[('Y', 'B')]}" + (f", without yellow {noY}" if noY is not None else ", without yellow: no way out")
+           + extra)
+    ids = [l for l in lays if l[:3] == ("N", "E", "X")]
+    pr(f"     id's layout (D1:N D2:E D3:X) among them: {'yes' if ids else 'no'}")
+    # 6. the claims of step 5
+    easy = [l for l in lays if (info[l][0][("B",)] == 0 or info[l][0][()] == 0)]
+    pr(f"6. layouts needing no yellow card and no AFTER crossing of the ledges: {len(easy)}"
+       + "".join(f"\n     {lay_s(l)}" for l in easy))
+    x3 = [l for l in lays if l[2] == "X"]
+    x3bad = [l for l in x3 if info[l][1] != [("Y", "B")]]
+    pr(f"   every layout with X in D3 needs both cards: {'yes' if not x3bad else 'NO'} ({len(x3)} such layouts"
+       + (f"; not: {', '.join(lay_s(l) for l in x3bad)}" if x3bad else "") + ")")
+    noblue = [l for l in lays if any("B" not in k for k in info[l][1])]
+    pr(f"   every layout needs the blue card: {'yes' if not noblue else 'NO'}"
+       + (f" (not: {', '.join(lay_s(l) for l in noblue)})" if noblue else ""))
+    # which door is behind the ledges (in FAR) in each layout, with what it costs
+    if full:
+        pr("   by the door in FAR (behind the ledges):")
+        for d in WIDE:
+            ls = [l for l in lays if l[3] == d]
+            if ls:
+                pr(f"     {d}: {len(ls)} layouts; cards {sorted({' or '.join(cards_s(k) for k in info[l][1]) for l in ls})}; "
+                   f"ledges AFTER min {sorted({info[l][0][('Y', 'B')] for l in ls})}")
+    return P, (states, succ, dist, par, lost1, lost2, ends)
+
+
+def first_walk():
+    global NO_MOVES, NO_TIME
+    NO_MOVES, NO_TIME = True, True
+    try:
+        s0 = start(); seen = {s0}; dq = deque([s0])
+        while dq:
+            x = dq.popleft()
+            for _, _, _, n in transitions(x):
+                if n not in seen:
+                    seen.add(n); dq.append(n)
+    finally:
+        NO_MOVES, NO_TIME = False, False
+    places = sorted({s[0][0] for s in seen}, key=PLACES.index)
+    cards = sorted(set().union(*(s[5] for s in seen)) & {"Y", "B"})
+    opened = sorted(set().union(*(s[5] for s in seen)) - {"Y", "B"})
+    return f"7. first AFTER walk (no eve, no door moved): places {', '.join(places)}; cards {cards or 'none'}; doors opened {opened or 'none'}"
+
+
+def absurd(states, succ, dist, par):
+    P = []
+    pr = P.append
+    pr("9. what the rules make impossible or absurd:")
+    for d in WIDE:
+        ps = {s[2][WIDE.index(d)] for s in states}
+        pr(f"     wide door {d}: ever at {sorted(ps)}")
+    for dw in DWORDER:
+        ds = sorted({layout(s)[DWORDER.index(dw)] for s in states} - {"-"})
+        pr(f"     doorway {dw}: ever holds {ds or 'NOTHING'}")
+    pr(f"     ten-year door ever: {sorted({s[3] for s in states})}; found door ever: {sorted({s[4] for s in states})}")
+    pr(f"     lever ever pulled: {'yes' if any('lever' in s[5] for s in states) else 'NO'}")
+    pls = {s[0] for s in states}
+    never = [(p, TNAME[t]) for p in PLACES for t in (EVE, AFT) if (p, t) not in pls]
+    pr(f"     place/time never stood in: {never or 'none'}")
+    masks, comp, pbit = reach_masks(states, succ)
+    single = [i for i in range(len(states)) if bin(masks[i]).count("1") == 1]
+    pr(f"     states from which only one place at one time is ever reachable (shut in for good): {len(single)}")
+    for i in sorted(single, key=lambda i: dist[i])[:3]:
+        pr(f"       {show_state(states[i])}")
+    oneT = [i for i in range(len(states))
+            if not any(masks[i] & pbit[(p, EVE)] for p in PLACES) or not any(masks[i] & pbit[(p, AFT)] for p in PLACES)]
+    pr(f"     states shut in one time for good: {len(oneT)}")
+    for i in sorted(oneT, key=lambda i: dist[i])[:3]:
+        pr(f"       {show_state(states[i])} -> still reaches {mask_s(masks[i], pbit)}")
+    # bottom SCCs (no way out of them)
+    ncomp = max(comp) + 1
+    leaves = set(range(ncomp))
+    for i, e in enumerate(succ):
+        for j, _, _ in e:
+            if comp[j] != comp[i]:
+                leaves.discard(comp[i]); break
+    sizes = {}
+    for i in range(len(states)):
+        if comp[i] in leaves:
+            sizes.setdefault(comp[i], []).append(i)
+    pr(f"     closed groups of states (none leads out of them): {len(leaves)}")
+    for cpn, mem in sorted(sizes.items(), key=lambda kv: min(dist[i] for i in kv[1]))[:5]:
+        i = min(mem, key=lambda i: dist[i])
+        pr(f"       {len(mem)} states, places {mask_s(masks[i], pbit)}; e.g. {show_state(states[i])}")
+    return P
+
+
+def report():
+    global BACK
     out = []
-    while par[x]:
-        x, w = par[x][0], par[x][1]
-        if w:
-            out.append(w)
-    return out[::-1]
+    BACK = False
+    P, (states, succ, dist, par, lost1, lost2, ends) = run("BACK off (the outline: back passages shut)", True)
+    out += P
+    out.append(first_walk())
+    BACK = True
+    P2, _ = run("8. BACK on (id's back passages open at both times)", False)
+    out += P2
+    out.append(first_walk().replace("7.", "8/7."))
+    BACK = False
+    out += absurd(states, succ, dist, par)
+    print("\n".join(out))
 
 
-def check(verbose=False):
-    s0, dist, par, back = explore()
-    ends = [x for x in dist if out_built(x)]
-    secrets = [x for x in dist if secret(x)]
-    ok1 = reaches(ends, back); ok2 = reaches(secrets, back)
-    lost1 = [x for x in dist if x not in ok1]
-    lost2 = [x for x in dist if x not in ok2 and not out_built(x)] if STAGE2 else []
-    best = min(ends, key=dist.get) if ends else None
-    bsec = min(secrets, key=dist.get) if secrets else None
-    lines = [f"puzzle27: model={'the whole level (The Chasm, the found door)' if STAGE2 else 'stage 1 (the house alone)'}",
-             f"puzzle27: states={len(dist)}",
-             f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[best] if best else '-'}",
-             (f"puzzle27: secretWayOut={'yes' if secrets else 'NO'} moves={dist[bsec] if bsec else '-'}" if STAGE2
-              else "puzzle27: secretWayOut=not in stage 1"),
-             f"puzzle27: lostFromTheWayOut={len(lost1)}",
-             f"puzzle27: lostFromTheSecret={len(lost2)}"]
-    layouts = sorted({tuple(sorted((f, d) for d, f in zip(WIDE, x[2]) if f in DOORWAYS)) for x in ends})
-    lines.append(f"puzzle27: layoutsAtTheEnd={len(layouts)}")
-    noy = [x for x in ends if "Y" in x[5]]
-    lines.append("puzzle27: ok=" + ("1" if ends and (secrets or not STAGE2) and not lost1 and not lost2 else "0"))
-    return lines, (par, best, bsec, lost1, lost2, layouts)
+# ---------------------------------------------------------------- the check (tools/build.py)
+def check(way=False):
+    """The level as built (id's back passages shut at both times): its lines, and with `way` the shortest ways."""
+    s0 = start()
+    states, idx, succ, pred = build(s0)
+    dist, par = dijkstra(succ)
+    ends = [i for i, s in enumerate(states) if out_built(s)]
+    secs = [i for i, s in enumerate(states) if secret(s)]
+    be = min(ends, key=lambda i: dist[i]) if ends else None
+    bs = min(secs, key=lambda i: dist[i]) if secs else None
+    ok1, ok2 = back_reach(ends, pred), back_reach(secs, pred)
+    lost1 = sum(1 for i in range(len(states)) if i not in ok1)
+    lost2 = sum(1 for i in range(len(states)) if i not in ok2 and not out_built(states[i]))
+    lays = {layout(states[i]) for i in ends}
+    lines = ["puzzle27: model=Refueling Base, id's back passages shut",
+             f"puzzle27: states={len(states)}",
+             f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
+             f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",
+             f"puzzle27: lostFromTheWayOut={lost1}",
+             f"puzzle27: lostFromTheSecret={lost2}",
+             f"puzzle27: layoutsAtTheEnd={len(lays)}",
+             "puzzle27: ok=" + ("1" if ends and secs and not lost1 and not lost2 else "0")]
+    if way:
+        lines.append("one shortest way out:")
+        lines += ["    " + l for l in path_lines(states, par, be)] if ends else []
+        lines.append("one shortest secret way out:")
+        lines += ["    " + l for l in path_lines(states, par, bs)] if secs else []
+    return lines
 
 
-WANT = ("puzzle27: wayOut=yes moves=12", "puzzle27: secretWayOut=yes moves=10", "puzzle27: lostFromTheWayOut=0",
-        "puzzle27: lostFromTheSecret=0", "puzzle27: layoutsAtTheEnd=6", "puzzle27: ok=1")
+# the session's numbers (the brief of stage 1, 2026-12-05): the way out in 11 door moves, the secret way in 6 and the
+# lever, nothing lost from either, 18 layouts at the end
+WANT = ("puzzle27: states=466875", "puzzle27: wayOut=yes moves=11", "puzzle27: secretWayOut=yes moves=6+lever",
+        "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: layoutsAtTheEnd=18", "puzzle27: ok=1")
 
 
 def build_lines():
-    """tools/build.py: the whole level's model (what is built), and the same with no breach, which must fail;
-    SystemExit when a line does not hold (each of WANT, the session's numbers, 2026-12-05)."""
-    global BREACH
-    stage(True)
-    lines, _ = check()
-    BREACH = False
-    nob, _ = check()
-    BREACH = True
-    lines.append("puzzle27: noBreachFails=" + ("1" if nob[-1].endswith("ok=0") else "0"))
-    if any(w not in lines for w in WANT) or not lines[-1].endswith("=1"):
+    """tools/build.py: the check's lines; SystemExit when one of WANT does not hold."""
+    lines = check()
+    if any(w not in lines for w in WANT):
         print("\n".join(lines))
         raise SystemExit("MAP27's model: a line does not hold")
     return lines
 
 
 if __name__ == "__main__":
-    stage("stage1" not in sys.argv)
-    if "nobreach" in sys.argv:
-        BREACH = False
-    lines, (par, best, bsec, lost1, lost2, layouts) = check()
-    print("\n".join(lines))
-    if "way" in sys.argv:
-        print("one shortest way out:")
-        for w in way(par, best): print("   ", w)
-        if bsec:
-            print("one shortest way to the secret way out:")
-            for w in way(par, bsec): print("   ", w)
-        print("the layouts the level is finished with:")
-        for k in layouts: print("   ", "  ".join(f"{f}:{d}" for f, d in k))
-    for x in lost1[:5]: print("   lost:", x)
-    for x in lost2[:5]: print("   lost from the secret:", x)
+    if "report" in sys.argv:
+        report()
+    else:
+        print("\n".join(check(way="way" in sys.argv)))
