@@ -134,9 +134,15 @@ own; no board was promised.
 
 ### MAP23 "Sleeping Dogs"
 
-- Nothing owed. (The one item, "the mancubus's fire does not kill the demons penned in pen 1 in the map", was the
-  test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the mancubus
-  and the penned demons (2026-12-04)".)
+- **Bigger** (owed; designed, not built). Vadim, 2026-12-05, from play (his notes of that day, the first of
+  ten): "Map23 could be bigger". Asked which: (1) more puzzle (a fourth wing with a rule of its own and a third
+  key; the session's candidate a moat that a wide specimen's bones bridge); (2) more house: the same puzzle with a
+  real hall, longer runs, more fights NOW and a secret or two; (3) both. **Vadim: "MAP23 - 2"**, and when the
+  session said it would hand the building to a worker: "No, just add to plans". So: the design is "MAP23: the house
+  bigger, the same puzzle: as designed (2026-12-05)", at the end of this file, and it is built when he says so.
+- Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
+  was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
+  mancubus and the penned demons (2026-12-04)".)
 
 ### MAP24 "Left Hanging"
 
@@ -148,6 +154,11 @@ own; no board was promised.
 - The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
   first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
   only, no look board.
+- **The vestibule behind the brass door: the door shuts behind him** (told to Vadim 2026-12-05, his to say). The
+  vestibule is an L, 32 deep in front of the leaf; with the leaf shut again (150 tics) a player in BLUE's corner
+  cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
+  or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
+  opened. Not built.
 
 ### MAP25 "Open Door Policy"
 
@@ -172,6 +183,28 @@ own; no board was promised.
   the step that ends the level, and MAP26 starts on that spot with a dead frame behind the player. To be settled
   with Vadim first. If MAP26 comes to show AFTER, it takes AFTER's sky 1 (SKY2) and its air (FFD8B0) from here
   ("Look: MAP25's AFTER, the board", at the end).
+  Vadim again, 2026-12-05: "Also we discussed some possible connection between map25 exit and map26 start. Is the
+  only connection is future Doom world, or we can add something else?" Answered the same day (Claude on Fable), put
+  to him as one task and **not answered yet, nothing built**: (1) Doom II's own order: MAP25's Doom part is Entryway
+  (Doom II's MAP01) and MAP26 opens in Underhalls (its MAP02), so the way out AFTER is dressed as Entryway's exit
+  with Doom's EXIT sign (whether the night room stands where id's exit does is not checked); (2) one sky: MAP26
+  takes AFTER's sky and air from MAP25; (3) the doors sent through: the machine's desk THEN gets a list of doors
+  sent and not returned, the colour doors found leaning in MAP26. Advised against: the first thought above (MAP26's
+  first room seen through the brass frame), because it costs the endless room at MAP25's end.
+  **Settled 2026-12-05.** Vadim: "MAP25 - Yes, Doom II order is ok. So then link already there, right?" and, when
+  the session said it would add Doom's EXIT sign to the way out AFTER: "No, just add to plans". So the link between
+  the two maps is Doom II's own order, and in fact it is there already and nothing is built for it: MAP25's piece
+  of Doom is Entryway (Doom II's MAP01), its way out AFTER lies beyond Entryway's green corridor, and MAP26 starts
+  at id's own start of Underhalls (Doom II's MAP02), where Doom II puts the player after Entryway's exit. What is
+  not there is anything that says so: the way out reads as Ajar's night room, with no sign of Doom's, and MAP26
+  has another sky. Kept here as offers, none agreed, none to be built unasked: (1) Doom's EXIT sign (EXITSIGN, as
+  id hangs it before Entryway's exit door) AFTER in front of the night room, nothing NOW or THEN; a place marked,
+  not a ready-made way out (BLUE in the brass frame still makes it); (2) and (3) above, the sky and the list of
+  doors. He answered the order alone; (2) and (3) were neither taken nor refused.
+- **The night room NOW behind the yellow door: a brass frame that does nothing** (told to Vadim 2026-12-05, his to
+  say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
+  shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
+  2026-12-03). Whether the dead frame goes NOW is open. Not built.
 
 ### MAP26 "Any Door Will Do"
 
@@ -183,6 +216,10 @@ frame takes any door" (below: the other maps' frames stay owed there).
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
   Citadel's, 174 of id's on skill 3, included; both new in the fourth version and never played).
+  Nor played since the night room lost its grille (2026-12-05: a pane of glass in the mouth of BLUE's far side,
+  "MAP26: the night room without its grille (built 2026-12-05)"): seen in shots only; monsters following through
+  BLUE into the recess behind the pane were not tested. Told to Vadim as his to judge: the pane, or no pane and a
+  brass frame that takes BLUE only (against B below).
 - **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
   2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
@@ -229,8 +266,10 @@ hinges, the concept", at the end): Monster Condo at two times, AFTER and the eve
 ten-year door; Doom's own doors re-hung on the eve are old doors AFTER. The version is decided by the session
 (2026-12-05, not read by Vadim: "MAP27 "Vacant Possession": the version as decided", at the end: five doors for
 five doorways, the night room's door in the front doorway, the breach AFTER, The Chasm's ledges behind a door
-delivered by mistake, the found door in id's secret closet; the model finds nothing lost). Still to come, in this
-order: the hinge lab (being built), the look board for the eve, the build, as one version with nothing left out.
+delivered by mistake, the found door in id's secret closet; the model finds nothing lost). The hinge lab is built
+and in main (2026-12-05; Vadim looked at it: "Checked lab, looks good"). Still to come: the build (two stages,
+being built), then the eve in the Institute's look (Vadim's idea, 2026-12-05: "MAP27: the eve wears the
+Institute's look", at the end; it takes the place of the board of three looks).
 It carries: the secret way out to MAP34 (the found door), MAP26's "puzzle places of other Doom II maps" (The
 Chasm's ledges), and "Doom's own doors taken off their hinges".
 
@@ -304,6 +343,11 @@ the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end:
 is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
+- **Monster Condo's rooms as a part of the Institute, in one of the maps 11 to 20** (Vadim, 2026-12-05: "We could
+  even add this part to one of map 11 - 20 part later"; "MAP27: the eve wears the Institute's look", at the end).
+  The house MAP27 shows on the eve in the Institute's look always was the Institute's; a part of it, with the same
+  geometry and that look, walked in one of the earlier levels, is the "seen early". Nothing designed: which map,
+  how much of the house, and by which way in. After MAP27's eve has that look (its textures are then made).
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -17011,7 +17055,7 @@ runs one way, then to now, at once.
 | 24 | a third time (Academy), two clocked doors, a chain through three times; the building grows | a wing that is a yard, then a hall, then a ruin |
 | 25 | free: the town then is 22 now. "On loan: what is taken from now is owed to then" (the 22 of the first outline: the archive and the specimen stores, part 1's doors and the frames they were cut from) waits for a level: this one, or as a mechanic of 23 or 24 | open |
 | 26 | the experiment: the machine is run, the door to after hangs | the machine hall, at a quarter to |
-| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve) | open: which maps |
+| 27 to 29 | after: Doom II's own maps, with doors; one for space, one for time, one for both (2026-12-05: space was 26; 27 is time, "Vacant Possession": Monster Condo, AFTER and the eve, the eve in the Institute's look; 28 is the depot THEN, where the time door is left: Vadim, 2026-12-05, "MAP27 comes just before the trip THEN to the depot") | open: which maps for 28 and 29 |
 | 30 | the first frame | open |
 
 The other way to place the classic maps, if Vadim would rather keep the
@@ -38761,3 +38805,140 @@ MAP24 whole twice beside it (2218 lines more) at about 200 to 280 ms, EIGHT4's o
 - The eve's look is judged from two poor views (16, 17); AJHSEAL reads as a dark recess.
 - Point 8's MODE 7 measurements are on the house AFTER only (on the eve the keyed doors are arches and the
   teleporters off).
+
+## MAP23: the house bigger, the same puzzle: as designed (2026-12-05, Claude on Fable; not built)
+
+**Vadim** (2026-12-05, play notes): "Map23 could be bigger". Of three readings he chose the second, "more house":
+the same puzzle, a real hall, longer runs, more fights NOW, a secret or two. Then: "No, just add to plans". So this
+is a design to build from when he says so. He has not read it. Nothing of it is built; no lab was needed, since it
+has no new rule.
+
+**What stays.** The puzzle whole: `tools/puzzle23.py` is not touched and must print the same lines. The five
+frames, RED, BLUE, the two keys, the scales, the stall, the crush, the press, the tenants of pens 2 and 3, the
+one-way round of the kennels' keeper, the way out. THEN is as it is but for two faces (below). Every new place is
+NOW only, on the ground, joined on foot to the hall's region, with no frame in it and no way into a place that
+bones, the scales or a door open: so the solver's graph gains nothing.
+
+**Why it felt small** (the session's reading, from the generator): the level is about 2600 by 3100, and from the
+yard the three wings are each one doorway from the hall, 768 by 624 with nothing in it. Nothing is walked to.
+
+**The places** (NOW's coordinates, as `tools/map_sleepingdogs.py` has them; a builder may shift a box by 64 to
+fit, not change the plan):
+
+1. *The hall doubled.* HALL (0, 592, 768, 1216) grows east to x 1136, over the corridor to the stalls' run
+   (768, 1024, 1152, 1152), which goes: the run's own opening stays at (1136, 1024, 1152, 1152). In the new east
+   half four piers 64 square for cover, none in the strip y 1024..1152 (the old corridor: the tests walk it) and
+   none west of x 800 (the tests' paths through the old hall stay as they are). A visitors' desk by the front
+   door is dressing.
+2. *The north passage* (1040, 1216, 1136, 1504), 96 wide, from the hall's north-east corner past the guard room's
+   east wall (x 1024; RED leans beyond it, unseen).
+3. *The lecture room* (560, 1504, 1136, 1888): tiers rising north in steps of 16 (walked up), a lectern, a board.
+   The passage comes in at its south-east corner.
+4. *The surgery* (16, 1504, 496, 1888), through a doorway 96 wide in the wall between (496..560, y 1632..1728):
+   tiled as the pens are, a table (a block 32 high), cabinets. **A secret**: the drug cupboard, a panel that opens
+   by USE: a berserk pack and medikits.
+5. *The bone room* (-1040, 1504, -400, 1952), by a corridor (-400, 1632, 16, 1728) from the surgery's west door:
+   the institute's collection, mounted bones in cases along the walls (niches 16 deep behind a pane, a drawn
+   picture each: two or three new pictures in the look's own file), the largest case at the north end. The map's
+   idea, said once more without words: what was led away is bones now. **A secret** behind the largest case:
+   green armour and shells. Its fight is revenants that stand among the cases, an ambush when the room's prize (a
+   backpack) is taken.
+6. *The kennels' gallery* (-912, 1232, -144, 1360), by a corridor (-912, 1360, -784, 1504) from the bone room:
+   where the public looked down the run. In the run's north wall (y 1216..1232) three windows 128 wide (sill 40,
+   to 120: shots pass, nobody walks through) at x -848, -656 and -464, and a doorway (-272..-176) into the run. So
+   the round closes: hall, north passage, lecture room, surgery, bone room, gallery, the kennels' run, hall. The
+   gallery ends at x -144 because frame 104 is cut into the antechamber's west wall at x 0, y 1344..1408, and
+   needs void behind it.
+7. *The stalls' run longer*: SRUN's north end from y 1536 to 1920, at both times. Its Doom gate's pad, the
+   knights, the turnstile and the leg stay where they are, so the lure is the same walk. (The kennels' run is not
+   widened: frame 104 again. The big run is 1456 long already.)
+
+**THEN**: the kennels' run's north wall shows the gallery's three windows and its doorway shuttered (AJSHUT:
+locked for the night, as every part is); the stalls' run is longer. Nothing else: the new rooms are not built
+THEN, and nothing THEN looks at their place.
+
+**Fights.** About fifty more tenants on skill 3, so the level's count goes from 90..120 to about 150..175 (the
+generator's assertion moves with it). The hall's east half: eight more of the hall's kind. The gallery: imps and
+sergeants that fire through the windows into the run while the demons are fought there, the one new situation.
+The lecture room: imps on the tiers, two cacodemons. The surgery: demons and spectres, a hell knight. The bone
+room: the revenants' ambush. The passage and corridors: a few.
+- *The guards' lesson is kept*: the two barons and the arch-vile are "more than the level's ammunition pays
+  for". So each new part is paid at 1.6 to 2.0 times its own monsters' hit points and no more, in shells, bullets,
+  health and armour only: no rockets and no cells in the round.
+- New things are added after all the old ones in the generator, so that `spot` gives every old thing its old
+  place and the tests' walks meet what they met.
+
+**The look**: the Institute's, as the map wears it (`dogs23`): the public rooms in the hall's parts, the
+surgery in the pens'. Only the bone cases' pictures are new. No look board before play.
+
+**For whoever builds it.** The files: `tools/map_sleepingdogs.py`, `tools/dogs23.py` and its gfx file (the
+pictures), `src/zscript/map23.zs` (views of every new room; a walk round the round; the two secrets counted),
+the smoke cfgs. To pass: `puzzle23.py` the same lines; MAP23's modes 1 to 8 and 40 at 0 failed; mapcheck,
+thingcheck, itemcheck at 0 problems (a player needs 48 of width; a gap is run across); the budget's assertions by
+part with the new parts in them; every other map's wad byte for byte. To stop and report on: a test's walk that
+the piers or the longer run break in a way that is not the test's own coordinates.
+
+**It will owe when built**: played by hand; the new fights tuned by play; a look board for the public rooms if
+Vadim wants one.
+
+## MAP27: the eve wears the Institute's look (Vadim's idea, 2026-12-05; not built)
+
+**Vadim**, 2026-12-05, while the level's first stage was being built: "Also possible idea for map27, as we already
+have temp doors, maybe we make version of one Doom map as part of institute?", and in the next message: "So map
+itself still recognizable (by geometry) but it wears our institute look". The same day he looked at the hinge lab:
+"Checked lab, looks good".
+
+**Taken** (Claude on Fable; how it is read, and what follows from it, is Claude's):
+- **The eve's house is the Institute's.** Monster Condo's geometry as id made it, so that anybody who knows the
+  map knows where they stand, and on it the Institute's own look (MAP11's Post Box: green or blue oil paint over
+  yellowed whitewash, brown lino, the Institute's lamps and plates) in place of id's textures. AFTER is id's, as
+  decided. This is the leak told the other way round (MAP25: a place of the Institute is Doom's once the leak has
+  it): here the player meets the place as Doom's first and walks back to the day before it was.
+- **It always was the Institute's** (Vadim's correction the same day; Claude had written that the Institute "has
+  moved out and hands the house over empty": "no no, the idea actually was - as it always was part of institute,
+  but we just recognized geometry after seeing in Doom look. We could even add this part to one of map 11 - 20
+  part later."). So this house is a part of the Institute like any other, and always has been; nothing has moved
+  out, no removal, no last day. What the player has is recognition: they know these rooms from Doom's dress, and
+  on the eve they see whose rooms they are. The doors lean in it as doors lean in every level of the Institute.
+  Where "the version as decided" speaks of a house not yet fitted out and of carriers, read: a part of the
+  Institute, its doors leaning where they lean. Nothing of the puzzle, the rules, the model or the two stages'
+  briefs changes. The level's name was agreed with the concept and is left as it is (the house stands empty on
+  the eve, as the concept has it: nobody is met); whether it still fits is his to say.
+- **The same part in one of the maps 11 to 20, later** (his words above; "Owed", "Across the maps"): the player
+  would then have walked these rooms as the Institute's before meeting them as Monster Condo.
+- **No board of three wall looks.** The Institute's walls, floors and ceilings are not up for choice (Vadim,
+  2026-11-28 and 2026-12-04: the Institute is one place and looks the same in every level). What is shown to him
+  is the house in that look, shot from the level's tour, with the things that are this level's own named beside
+  the shots for his word: the leaves of the three numbered doors and of the night room's door on the eve (the
+  Institute's panelled doors with the brass numerals, whose old selves AFTER are id's leaves, as the house is
+  id's then; or id's leaves at both times, as the hinge lab has them and as he saw them), the doorway shut for
+  good AFTER, the bare doorway of the night room, what stands in the rooms (the Institute's own things, as its other
+  levels have them: the library as the Institute's library), and how old the paint is.
+- **Not the Institute's:** The Chasm behind its door (Hell's at both times), the night room, and AFTER.
+- **The order.** The level's two stages go on as briefed, the eve in the hinge lab's first take behind the look's
+  switch (`AJAR_LOOK27`); the Institute's look is the task after them, in the same worktree if the stages are in
+  by then, and the level is not called finished without it.
+
+## MAP27 comes just before the trip THEN to the depot (Vadim's idea, 2026-12-05; nothing designed)
+
+**Vadim**, 2026-12-05, after the idea above (the eve in the Institute's look): "Maybe it can happen just before I
+go to THEN to left time door in bus depot?"
+
+**As Claude reads it** (to be put right by him if it is not what he meant): this is about the order of play. The
+level where a Doom map is walked as a house of the Institute's is the one right before the level in which the
+player goes THEN and leaves the time door in the depot ("The time door in the depot: the player leaves it there
+himself", 2026-11-27, which left "which level" open: 28 or 29). So:
+- **The depot's level is MAP28**, and MAP27 leads into it. MAP29 is then the third of the three ("one for both").
+- **The eve is where the errand can begin.** That section asks that the player "should think it is the right
+  thing": to get the time door out of now, where it does harm, to somewhere it cannot be used. MAP27's eve is
+  a part of the Institute as it always was (the correction above: nothing has moved out): a place
+  where the Institute itself can say so, in its own things (a notice, a ledger, a plate in the library;
+  the game's usual means). What it says, and whether MAP27's way out already shows where the
+  player goes next, is MAP28's outline to settle with him; nothing of it is in MAP27's build, whose puzzle,
+  rules and stages do not change.
+- The forty-year door is still in MAP25's machine THEN ("the version as decided": it is fetched in a later
+  level): that level is MAP28 now, on the way to the depot.
+
+**Open**, for MAP28's outline: what the Institute's leavings say on the eve (words, to be agreed); whether they go
+into MAP27 with the Institute's look (the task after the two stages) or with MAP28; how MAP27's night room meets
+MAP28's start.
