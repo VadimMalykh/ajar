@@ -275,7 +275,14 @@ class Map26 : EventHandler
 //     the way out) and the second walk (BLUE left in E, seen through; TEAL hung in N; BLUE fetched through it; since
 //     2026-12-05 not carried out through the pane; the way out shut and built again; the pane ends the level, built);
 //   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 69 since 2026-12-03, 82 since 2026-12-05);
-//  10 the look board's tour (tools/smoke_MAP26_10.cfg).
+//  10 the look board's tour (tools/smoke_MAP26_10.cfg);
+//  11 The Citadel on foot with no key (2026-12-05: PLAN.md, "Owed"): every key taken, the monsters taken out, the
+//     player put once in the alcove's mouth behind id's start (the third doorway's far end, 253); from there he only
+//     walks, by tools/route26.py's waypoints, and opens id's doors and id's switch by USE as he comes to them: two
+//     doors, the switch that lowers the block in the south gate (id's 1205: the way into the castle needs it), back
+//     through the second door, a door north and over id's steps to the bank, the south gate's door, the castle's door
+//     into the courtyard; at the second doorway (152) and through it into the arena. Each tic his move is checked: no
+//     step longer than 40, no jump but the doorway's.
 class Map26Test : EightTest
 {
 	const AX = 624; const AY = -400;          // Underhalls' offset
@@ -311,6 +318,13 @@ class Map26Test : EightTest
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (!Testing26()) return;
+		if (CVar.GetCVar("ajar_autotest").GetInt() == 11)
+		{
+			// (the walk sums up itself when it ends; cut short, it is a failure)
+			if (!cwDone) Console.Printf("AJARTEST citadelWalkDone=0 checks=%d failed=%d  the walk not ended at tic %d (leg %d)", checks, fails + 1, tic, cwLeg);
+			CVar.FindCVar("ajar_autotest").SetInt(0);
+			return;
+		}
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 		// MAP26's next is MAP26: the tests are not to start again
@@ -439,8 +453,9 @@ class Map26Test : EightTest
 		else if (mode == 8) Traps26(mo);
 		else if (mode == 9) Views26(mo);
 		else if (mode == 10) Tour26(mo);
+		else if (mode == 11) CitadelWalk(mo);
 		Drive(mo);
-		if (mode != 1 && mode != 9 && mode != 10 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the way through ================================================================================
@@ -1887,5 +1902,277 @@ class Map26Test : EightTest
 		Look26(mo, 15, NX + 190, NY + 50, 75, 0, "the night room's east half: the rusted TEAL leaf in frame 109, the brass frame to its right");
 		Look26(mo, 16, NX + 224, NY - 150, 90, 0, "The Citadel's forecourt: id's three bars, the night room's east half through them");
 		if (tic == 20 + 70 * 17 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
+
+	// === MODE=11: The Citadel on foot, the alcove to the courtyard, with no key ===================================
+	// tools/route26.py's way (run 2026-12-05 on the player's doom2.wad): each waypoint x, y (id's own MAP19
+	// coordinates), the line to USE there (an id door: its line number; id's switch: minus it; 0: none) and that line's
+	// middle. The way: north through id's door 111 into the hall north of the start, door 166 into the switch room,
+	// id's switch 1205 (S1 Floor_LowerToLowest, tag 26: the block 64 high in the south gate's passage, sector 161, down
+	// to the gate's floor), back out through door 167 (the same door's other face), door 138 north, over id's steps (188
+	// to 158: up 48 and down again) to the bank round the moat (5), the south gate (160) past the lowered block, its door
+	// 235, the castle's steps (149 to 152), door 305 into the courtyard (39), and on to 64 in front of the second doorway
+	// (id's line 404). No other line with a special is crossed, no floor hurts, no drop is one way.
+	static const int CWALK[] = {
+		464, -2232, 0, 0, 0,
+		448, -1960, 111, 448, -1920,
+		544, -1792, 0, 0, 0,
+		568, -1784, 166, 608, -1784,
+		640, -1792, 0, 0, 0,
+		728, -1936, -1205, 728, -1976,
+		656, -1784, 167, 616, -1784,
+		544, -1776, 0, 0, 0,
+		448, -1712, 138, 448, -1672,
+		416, -984, 235, 416, -944,
+		368, -864, 0, 0, 0,
+		240, -736, 0, 0, 0,
+		224, -704, 0, 0, 0,
+		256, -624, 0, 0, 0,
+		416, -480, 305, 416, -440,
+		272, -224, 0, 0, 0,
+		-304, 368, 0, 0, 0
+	};
+	const CW_BLOCK_X = 416; const CW_BLOCK_Y = -960;     // the block in the south gate (id's sector 161), own
+	const CW_WALK = 1; const CW_USE = 2; const CW_WAIT = 3; const CW_YARD = 4; const CW_TO152 = 5; const CW_THROUGH = 6; const CW_END = 7;
+	int cwLeg, cwPhase, cwAt, cwStart, cwYardAt, cwJumps, cwCrossedAt;
+	double cwLength, cwYardLength, cwMaxStep, cwOpen0, cwFloor0;
+	Vector2 cwLast;
+	bool cwDone, cwCrossed, cwUsed, cwWaitShown;
+	Line cwLine;
+	string cwDoors, cwText;
+	static const string KEYNAMES[] = { "RedSkull", "YellowSkull", "BlueSkull", "RedCard", "YellowCard", "BlueCard" };
+
+	Vector2 CwPoint(int k) { return (TX + CWALK[k * 5], TY + CWALK[k * 5 + 1]); }
+	int CwUse(int k) { return CWALK[k * 5 + 2]; }
+	Vector2 CwMid(int k) { return (TX + CWALK[k * 5 + 3], TY + CWALK[k * 5 + 4]); }
+	// the keys he holds (any Key, by name)
+	int KeysHeld(Actor mo, out string names)
+	{
+		int n = 0;
+		names = "";
+		for (Inventory it = mo.Inv; it; it = it.Inv)
+			if (it is "Key" && it.Amount > 0) { n += it.Amount; names = names .. " " .. it.GetClassName(); }
+		if (names == "") names = " none";
+		return n;
+	}
+	// a line's lock as GZDoom has it: Door_LockedRaise's argument, else the line's locknumber
+	int LockOf(Line l) { return l.special == 13 ? l.args[3] : l.locknumber; }
+	string LineText(Line l)
+	{
+		if (!l) return "no line";
+		Sector f = l.frontsector, b = l.backsector;
+		Vector2 m = (l.v1.p + l.v2.p) / 2;
+		return String.Format("line %d (middle (%.0f,%.0f), id's own (%.0f,%.0f)) special %d args (%d,%d,%d,%d,%d) lock %d (locknumber %d); front sector %d %.0f..%.0f, back %d %.0f..%.0f",
+			l.Index(), m.x, m.y, m.x - TX, m.y - TY, l.special, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4], LockOf(l), l.locknumber,
+			f ? f.Index() : -1, f ? FZ(f) : 0, f ? CZ(f) : 0, b ? b.Index() : -1, b ? FZ(b) : 0, b ? CZ(b) : 0);
+	}
+	// the level's line whose middle is at m
+	Line LineAt(Vector2 m)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p + l.v2.p) / 2 - m).Length() < 1) return l;
+		}
+		return null;
+	}
+	// the line he faces (within 128, at his middle's height)
+	Line Faced(Actor mo)
+	{
+		FLineTraceData d;
+		mo.LineTrace(mo.angle, 128, 0, TRF_THRUACTORS, mo.height / 2, data: d);
+		return d.HitType == TRACE_HitWall ? d.HitLine : null;
+	}
+	string Before(Actor mo)
+	{
+		Sector s = mo.CurSector;
+		return String.Format("%s, id's own (%.0f,%.0f); his sector's floor %.0f ceiling %.0f; he faces %s", Where(mo), mo.pos.x - TX, mo.pos.y - TY,
+			s.floorplane.ZatPoint(mo.pos.xy), s.ceilingplane.ZatPoint(mo.pos.xy), LineText(Faced(mo)));
+	}
+	// walking at a point: forward while it is further than he would coast, then coasting; there when within 12
+	bool Steer(Actor mo, Vector2 p)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() < 12) { Keys(); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		Keys(d.Length() > mo.vel.xy.Length() * 10 ? WALKKEY : 0);
+		return false;
+	}
+	// every tic: how far he moved; more than 40 (or into another piece) is a jump, but the one through the doorway
+	void Track(Actor mo)
+	{
+		Vector2 p = mo.pos.xy;
+		double d = (p - cwLast).Length();
+		int pc = PieceOf(mo);
+		if (cwPhase == CW_THROUGH && !cwCrossed && pc == 4 && d > 40)
+		{
+			cwCrossed = true;
+			cwCrossedAt = tic;
+			Info(String.Format("tic %d: through the doorway, from (%.1f,%.1f) to %s", tic, cwLast.x, cwLast.y, Where(mo)));
+		}
+		else if (d > 40 || (pc != 6 && !cwCrossed && cwPhase != CW_THROUGH))
+		{
+			cwJumps++;
+			Info(String.Format("tic %d: a JUMP of %.1f from (%.1f,%.1f) to %s", tic, d, cwLast.x, cwLast.y, Where(mo)));
+		}
+		else
+		{
+			cwLength += d;
+			cwMaxStep = max(cwMaxStep, d);
+		}
+		cwLast = p;
+	}
+	void CwEnd(Actor mo)
+	{
+		string names;
+		int n = KeysHeld(mo, names);
+		Check("noKeyInHandAtTheEnd", n == 0, "keys held:" .. names);
+		Info(String.Format("the walk: %.0f walked in %d tics (the alcove to the courtyard: %.0f in %d tics), the longest step in a tic %.1f, jumps %d; lines used:%s",
+			cwLength, tic - cwStart, cwYardLength, cwYardAt - cwStart, cwMaxStep, cwJumps, cwDoors));
+		Console.Printf("AJARTEST citadelWalkDone=1 checks=%d failed=%d", checks, fails);
+		cwDone = true;
+		cwPhase = CW_END;
+		Keys();
+	}
+	void CitadelWalk(Actor mo)
+	{
+		if (cwPhase == CW_END) return;
+		if (tic == 2)
+		{
+			string names;
+			int had = KeysHeld(mo, names);
+			for (int k = 0; k < KEYNAMES.Size(); k++) { class<Inventory> cls = KEYNAMES[k]; if (cls) mo.TakeInventory(cls, 999); }
+			Array<class<Inventory> > others;
+			for (Inventory it = mo.Inv; it; it = it.Inv) if (it is "Key") others.Push(it.GetClass());
+			for (int k = 0; k < others.Size(); k++) mo.TakeInventory(others[k], 999);
+			string left;
+			int n = KeysHeld(mo, left);
+			Check("noKeyInHandAtTheStart", n == 0, String.Format("held at the load %d (%s), taken; held now:%s", had, names, left));
+			Info(String.Format("the monsters are taken out (the walk is about the way, not the fight): %d left alive; god mode, no target", Alive("Actor")));
+			cwFloor0 = FloorAt((TX + CW_BLOCK_X, TY + CW_BLOCK_Y));
+			Check("theSouthGatesBlockStandsAtTheStart", abs(cwFloor0 - 80) < 0.5, String.Format("the block's floor %.0f (the gate's 16)", cwFloor0));
+			Vector2 p = CwPoint(0);
+			Pose(mo, p.x, p.y, 90);
+			Info(String.Format("put once, in the alcove's mouth: %s; the third doorway's far end (253) %.0f behind him", Where(mo), (mo.pos.xy - Mouth(WAY3OUT)).Length()));
+			cwLast = mo.pos.xy;
+			cwStart = tic;
+			cwLeg = 1;
+			cwPhase = CW_WALK;
+			cwAt = tic;
+			return;
+		}
+		if (tic < 2) return;
+		Track(mo);
+		int legs = CWALK.Size() / 5;
+		if (cwPhase == CW_WALK)
+		{
+			Vector2 p = CwPoint(cwLeg);
+			double far = (CwPoint(cwLeg) - CwPoint(cwLeg - 1)).Length();
+			if (Steer(mo, p))
+			{
+				if (CwUse(cwLeg)) { cwPhase = CW_USE; cwAt = tic; cwLine = null; cwWaitShown = false; }
+				else if (cwLeg == legs - 1) { cwPhase = CW_YARD; cwAt = tic; }
+				else { cwLeg++; cwAt = tic; }
+			}
+			else if (tic - cwAt > far / 3 + 105)
+			{
+				Keys();
+				Check(String.Format("leg%dArrives", cwLeg), false, String.Format("to (%.0f,%.0f), id's own (%d,%d), in %d tics: %s", p.x, p.y, CWALK[cwLeg * 5], CWALK[cwLeg * 5 + 1], tic - cwAt, Before(mo)));
+				CwEnd(mo);
+			}
+			return;
+		}
+		if (cwPhase == CW_USE)
+		{
+			// facing the line's middle, a real USE
+			Vector2 m = CwMid(cwLeg);
+			mo.angle = VectorAngle(m.x - mo.pos.x, m.y - mo.pos.y);
+			if (!cwLine) cwLine = LineAt(m);
+			// a door still open (opened from its other face: Doom's door waits 150 tics) is waited for until it is shut,
+			// then used (USE on a door that waits open would shut it)
+			if (CwUse(cwLeg) > 0 && cwLine && cwLine.backsector && Opening(cwLine.backsector) > 0 && tic - cwAt < 250)
+			{
+				if (!cwWaitShown) Info(String.Format("tic %d: door %d still open %.0f (opened from its other face): he waits until it is shut", tic, CwUse(cwLeg), Opening(cwLine.backsector)));
+				cwWaitShown = true;
+				return;
+			}
+			if (!cwLine || Faced(mo) != cwLine)
+			{
+				Check(String.Format("line%dFaced", abs(CwUse(cwLeg))), false, String.Format("wanted id's line %d at (%.0f,%.0f), %s: %s", abs(CwUse(cwLeg)), m.x, m.y, LineText(cwLine), Before(mo)));
+				CwEnd(mo);
+				return;
+			}
+			cwText = LineText(cwLine);
+			cwOpen0 = Opening(cwLine.backsector);
+			cwFloor0 = FloorAt((TX + CW_BLOCK_X, TY + CW_BLOCK_Y));
+			cwUsed = false;
+			PressUse(mo);
+			cwUsed = lineUsed == cwLine && lineUsedAt == tic;
+			cwDoors = cwDoors .. String.Format(" %s %d (level line %d) at tic %d;", CwUse(cwLeg) > 0 ? "door" : "switch", abs(CwUse(cwLeg)), cwLine.Index(), tic);
+			cwPhase = CW_WAIT;
+			cwAt = tic;
+			return;
+		}
+		if (cwPhase == CW_WAIT)
+		{
+			string held;
+			int n = KeysHeld(mo, held);
+			int id = CwUse(cwLeg);
+			if (id > 0)
+			{
+				// id's door: wait until it is up (to the lowest ceiling round it less 4, as Doom opens it)
+				Sector ds = cwLine.backsector;
+				double top = AjarDoomLab.OpenTop(ds);
+				if (CZ(ds) < top - 1 && tic - cwAt < 105) return;
+				Check(String.Format("door%dOpensWithNoKey", id), Opening(ds) >= 56 && cwOpen0 < 56 && n == 0 && cwUsed,
+					String.Format("shut %.0f, open %.0f in %d tics (up to %.0f); used by his USE %d; keys held:%s; %s", cwOpen0, Opening(ds), tic - cwAt, top - FZ(ds), cwUsed, held, cwText));
+			}
+			else
+			{
+				// id's switch: the block in the south gate goes down to the gate's floor
+				double z = FloorAt((TX + CW_BLOCK_X, TY + CW_BLOCK_Y));
+				if (z > 16.5 && tic - cwAt < 105) return;
+				Check(String.Format("switch%dLowersTheSouthGatesBlockWithNoKey", -id), z < 16.5 && cwFloor0 > 79.5 && n == 0 && cwUsed,
+					String.Format("the block's floor %.0f -> %.0f in %d tics; used by his USE %d; keys held:%s; %s (before the USE)", cwFloor0, z, tic - cwAt, cwUsed, held, cwText));
+			}
+			if (cwLeg == legs - 1) cwPhase = CW_YARD;
+			else { cwLeg++; cwPhase = CW_WALK; }
+			cwAt = tic;
+			return;
+		}
+		if (cwPhase == CW_YARD)
+		{
+			Vector2 o = mo.pos.xy - (TX, TY);
+			cwYardAt = tic;
+			cwYardLength = cwLength;
+			Check("inTheCourtyard", PieceOf(mo) == 6 && o.x > -368 && o.x < 1248 && o.y > -424 && o.y < 1024 && abs(mo.pos.z - 72) < 0.5 && abs(FZ(mo.CurSector) - 72) < 0.5,
+				Before(mo));
+			Check("walkedEveryStep", cwJumps == 0 && cwMaxStep <= 40, String.Format("%.0f walked in %d tics, the longest step in a tic %.1f, jumps %d", cwLength, tic - cwStart, cwMaxStep, cwJumps));
+			Vector2 f = Off(WAY2IN, 32), m = Mouth(WAY2IN);
+			Info(String.Format("the second doorway (152): its mouth (%.0f,%.0f), %.0f wide, %.0f from him; on to 32 in front of it (%.0f,%.0f)", m.x, m.y, L(WAY2IN).delta.Length(),
+				(mo.pos.xy - Mouth(WAY2IN)).Length(), f.x, f.y));
+			cwPhase = CW_TO152;
+			cwAt = tic;
+			return;
+		}
+		if (cwPhase == CW_TO152)
+		{
+			bool there = Steer(mo, Off(WAY2IN, 32));
+			if (!there && tic - cwAt < 140) return;
+			Check("atTheSecondDoorway", there && (mo.pos.xy - Mouth(WAY2IN)).Length() < 64 && PieceOf(mo) == 6, String.Format("%.1f from 152's mouth; %s", (mo.pos.xy - Mouth(WAY2IN)).Length(), Where(mo)));
+			cwPhase = CW_THROUGH;
+			cwAt = tic;
+			return;
+		}
+		if (cwPhase == CW_THROUGH)
+		{
+			// (past the doorway he faces the way he came out, and walks on)
+			if (!cwCrossed) mo.angle = InAngle(WAY2IN) + 180;
+			Keys(WALKKEY);
+			if (!(cwCrossed && tic - cwCrossedAt >= 10) && tic - cwAt < 70) return;
+			Keys();
+			Check("throughTheSecondDoorwayIntoTheArena", cwCrossed && PieceOf(mo) == 4 && Near(mo, WAY2OUT, 260) && cwJumps == 0, OutAt(mo, WAY2OUT) .. String.Format("; jumps but the doorway's %d", cwJumps));
+			CwEnd(mo);
+		}
 	}
 }
