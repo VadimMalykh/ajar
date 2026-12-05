@@ -196,9 +196,10 @@ def p_hoist(w, spec, time):
 
 
 # === the notice ====================================================================================================
-def notice_card(time, second=False, lines=None):
+def notice_card(time, second=False, lines=None, letter="A"):
     """gfx_lefthanging's card (the level's own notice, MAP21's manner), RGBA, 64 x 60: its rows 96.. of the wall
-    over the frame; a small A in a ring in its corner. NOW yellowed, the ink faded, foxed, its corner curled.
+    over the frame; a small A in a ring in its corner (the frame's letter: since 2026-12-05 the card hangs at C, D
+    and E too, each with its own). NOW yellowed, the ink faded, foxed, its corner curled.
     `second`: the rig's second card (THEN in bay C, the second version), 64 x 130, its own lines, a small C."""
     now = time == NOW
     im = Img(64, 130 if second else 60, (0, 0, 0, 0))
@@ -223,7 +224,7 @@ def notice_card(time, second=False, lines=None):
     ax, ay = (55, y2 - 10) if second else (53, 46)
     im.disc(ax, ay, 4.2, blue)                                   # the small A (C), bottom right
     im.disc(ax, ay, 3.2, card)
-    text(im, "C" if second else "A", ax - 2, ay - 2, blue, 1)
+    text(im, "C" if second else letter, ax - 2, ay - 2, blue, 1)
     im.disc(32, y1 - 0.5, 1.5, (80, 80, 84))                     # the pin
     if now:
         r = random.Random(741)
@@ -252,7 +253,7 @@ def p_notice(w, spec, time):
     if spec.get("card") == 2:                                    # (clock: the first history's card, 2026-12-04)
         w.paste(notice_card(time, True, LH.LINES2_FIRST if spec.get("clock") else None), 0 + (w.w - 64) // 2, z + 130)
         return
-    w.paste(notice_card(time), 0 + (w.w - 64) // 2, z + 64)
+    w.paste(notice_card(time, letter=spec.get("letter", "A")), 0 + (w.w - 64) // 2, z + 64)
 
 
 # === the record: an instrument cabinet front ==========================================================================

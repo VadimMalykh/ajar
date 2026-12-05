@@ -5,7 +5,7 @@
 1. Every map but MAP24 is the same, byte for byte, in the two builds.
 2. MAP24 with the look against the plain one, textures, offsets, scales and line splits set aside:
    - the things the same (every field, in order), but for the decor appended after them: each of those one of
-     hanging.zs's three (20210, 20211, 20212), with no tid, no special, args (look 1..4, time 0..2, history 0..2);
+     hanging.zs's three (20210, 20211, 20212), with no tid, no special, args (look 1..4, time 0..2, history 0..2, the frames it follows 0..63);
    - the sectors the same (count and every field but their flats, panning, scales and colours: heights, light,
      tags, specials, user fields);
    - the lines the same once the pieces the look cut out of a line are joined again (each plain line covered
@@ -15,7 +15,8 @@
 3. Where the look is 4 (a picture AJ44P.. in the map): THEN and NOW are the plain level's, every flat and every
    side's textures and offsets, but the parts that are pictures (look4_rule). A side's two histories' textures
    (user_h1<part>, user_h2<part>: MAP24's histories, 2026-12-04) count as textures: the plain level's, or pictures
-   and their first history's twins (AJ4<n>Q..).
+   and their first history's twins (AJ4<n>Q..); the frames a picture's two textures follow (user_hby<part>, a mask
+   of BEFORE's frames, 2026-12-05) as the plain level's, or a mask (1 to 63) on a side the look gave its pictures.
 With a third build (main's package): the first build's MAP24 TEXTMAP and every other map are main's, byte for
 byte, and the other files of the package that differ are listed (AJAR_LOOK24 unset or 0 changes no map).
 """
@@ -38,7 +39,8 @@ def compare(plain, look):
     extra = L["thing"][n:]
     bad_extra = [t for t in extra if t.get("type") not in DECOR or "id" in t or "special" in t
                  or t.get("arg0") not in ("1", "2", "3", "4") or t.get("arg1", "0") not in ("0", "1", "2")
-                 or t.get("arg2", "0") not in ("0", "1", "2")]           # (arg2: the history, 2026-12-04)
+                 or t.get("arg2", "0") not in ("0", "1", "2")            # (arg2: the history, 2026-12-04)
+                 or not (t.get("arg3", "0").isdigit() and int(t.get("arg3", "0")) <= 63)]  # (arg3: its frames, 12-05)
     if P["thing"] != L["thing"][:n] or bad_extra:
         ok = False
         res.append(f"THINGS DIFFER ({n} plain, {len(L['thing'])} look; {len(bad_extra)} added that are not decor)")
@@ -212,7 +214,11 @@ def look4_rule(P, L, wd, times=("T", "N")):
             if rest(sl) != rest(sp):
                 bad.append(f"{a}-{b} {k}: {rest(sp)} became {rest(sl)}")
             for x in sorted(set(sl) | set(sp)):
-                if x.startswith("user_h") and sl.get(x) != sp.get(x) and not HISTORY.match(sl.get(x, "").strip('"')):
+                if x.startswith("user_hby"):            # (the frames followed: by the look's pictures on this side)
+                    if sl.get(x) != sp.get(x) and not (sl.get(x, "").isdigit() and 1 <= int(sl[x]) <= 63
+                                                       and HISTORY.match(sl.get("user_h2" + x[8:], "").strip('"'))):
+                        bad.append(f"{a}-{b} {k} {x}: {sp.get(x)} became {sl.get(x)}")
+                elif x.startswith("user_h") and sl.get(x) != sp.get(x) and not HISTORY.match(sl.get(x, "").strip('"')):
                     bad.append(f"{a}-{b} {k} {x}: {sp.get(x)} became {sl.get(x)}")
     if bad:
         ok = False
