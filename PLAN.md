@@ -294,10 +294,14 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   2026-12-05 and 2026-12-06.
 - ~~**A: the eve's look pass with shots**~~ (stage 3): built 2026-12-06, "MAP27 on Refueling Base: the eve's look
   pass (built 2026-12-06)": the yard roofed, the round hall's roof-light, the pods as booths, the caves as the
-  Institute's cellars. Not looked at with Vadim yet (the pairs sheet look3.jpg is for that). AFTER's near-black
+  Institute's cellars. Seen by Vadim in play on 2026-12-06 ("looks good"; the pairs sheet look3.jpg was not gone
+  through with him). AFTER's near-black
   south-east hall and cave stay id's light (AFTER is id's in every texel). `AJAR_LOOK27=0` is kept but untested on
   Refueling Base.
-- **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
+- **A: Played by Vadim on 2026-12-06; no fight tuned.** Vadim, 2026-12-06: "I played with map27 - looks good.
+  What's next?" He named no complaint. Not said by him: how far he played (the plain way out, the found door and
+  the secret way out to MAP34), on which skill, and how the places below went; so the item stays until he says.
+  Until that play every walk and fight had run in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, the lava pits' pads (AFTER a fall costs 40 to 60 health), and the cave AFTER with id's cyberdemon
   (skills 3 to 5) between the ledge and the found door are the places to watch.
