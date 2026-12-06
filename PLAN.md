@@ -300,8 +300,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **A: an idea of its own.** Vadim, 2026-12-06: "it looks like there're no really new ideas in map27 by itself? Ok
   we return to time stuff, but it was already there since map 21 and changing something in the past and using it in
   the future was extensively used in map25. Anything from our list of unused ideas for map27 to introduce?" Claude's
-  answer and three candidates (the Flip door advised; not answered, nothing designed): "MAP27: an idea of its own",
-  at the end.
+  answer and three candidates: "MAP27: an idea of its own", at the end. **Decided by him the same day: "From listed
+  ones, yes let's add 1 and 2 to the level"**: the Flip door and the tenants set on each other. Owed: the flip lab
+  (the door type and what the engine does with monsters at an old door), then the second version's outline with
+  both in it, to be read by him before it is built: "MAP27: the Flip door and the tenants, decided", at the end.
 - **A: what is built is a first playable version, not the map.** Vadim, 2026-12-06, after playing it, when the
   session answered "what's next" with MAP28 and no word of what MAP27 owes: "Do you want to say that map27 is
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
@@ -40715,3 +40717,73 @@ as the found door, but only in the secret.
 Not candidates here: the timetable and "skip forward" (short time; this level's is long), the roundabout, the train
 of rooms and the other geometries (they are MAP19's kind and "the arrangement is the map" is what this level does
 already), the Stray door (the town THEN, 29), "On Loan" (the found door is that).
+
+## MAP27: the Flip door and the tenants, decided (Vadim, 2026-12-06; the lab and the outline to come, nothing built)
+
+**Vadim**, 2026-12-06, to "MAP27: an idea of its own": "'no new doors that we didn't have before' - that I meant
+about decoration only, because you proposed some decoration for doorst the we never had in institute, that's it. This
+is new kind of door that we never had, so it's ok. The Tilted door - you don't want it at all, or in map27 only? Also
+I think we had much more ideas that listed 3, didn't we? From listed ones, yes let's add 1 and 2 to the level."
+
+**So.** MAP27's second version has the Flip door (1) and the tenants set on each other (2). His word of 2026-12-05
+was about how the eve's leaves are drawn, not about kinds of door: a new kind of door is welcome.
+
+**The Tilted door** (Claude's answer): not wanted in MAP27 only. Nothing is against the door itself; nobody has asked
+the engine. Every door of the game hangs in a wall, and whether a door can lie in a floor so that the player, monsters
+and shots fall through it is a lab's question with an open answer. MAP27 takes two new things already. A lab of its
+own when a level wants it (a candidate: MAP28 or MAP29).
+
+**A correction to what Claude told him of the Flip's cost.** Told: "turning the Flip over costs a free doorway and
+empty hands". By the rule as designed (2026-11-15) it costs less: taken down and hung again in the same doorway it has
+turned, and the hands that took it down were empty. On the eve, in peace, that is two presses. What makes it bite in
+this level is time: the two far sides are told apart only AFTER (on the eve both are quiet rooms), AFTER nothing is
+re-hung, so the side is chosen for ten years and changed only by going back to the eve through Doom. And it is one
+door in one doorway for two places, in a level that counts doors against doorways.
+
+**The ideas still unused, looked through again (2026-12-06)**, the list of 2026-11-27 less what 23 to 26 and 34 took
+(each name searched in this file after that list; where nothing later says built or taken, it stands):
+- *Door types*: One-way; Tilted; (the Flip: now MAP27's). The Small door was used only as a fixed hatch (MAP23), the
+  Heavy door is the old door (MAP24).
+- *Geometries the player builds*: the roundabout (a circuit one way round); the train of rooms; round the pillar;
+  the room that is its own neighbour; the way up is down.
+- *Effects*: the jigsaw wall (the engine never asked); the inside-out room; honeycomb and triangle rooms; the round
+  room; things only a mirror shows; the model room.
+- *Time, short*: the timetable (frames behind shutters that open by the clock); skip forward.
+- *Time, long*: the future as a contract, "On Loan" (in MAP27 only as the found door); lodgers in the new bus after
+  the turn (owed, MAP22).
+- *One-sided doorways*: one-way sight in a fight; a carried door hung at one; shapes that cannot be (a corridor
+  longer one way than the other).
+- *Whole levels proposed and not taken*: "the exam" ("Full Circle"), "Change Here".
+- *Kept for a level already named*: the Stray door's rule or the blank door (29); Doom's own doors off their hinges
+  (27's, and lost there: "MAP27: an idea of its own").
+- *Taken since that list*: the bottle, the Warden, glass one way (MAP23); a door left hanging, a third time, water
+  and the hoist between times, the errand that needs another door's far side (MAP24); Squatters (MAP26); the pass
+  desk (MAP19); supplies put down in the peace (MAP22's posts; MAP34's prepared fight); sight lines for monsters:
+  now MAP27's.
+Of these, what else could sit in MAP27 (Claude's view): one-way sight in a fight, as a later addition to the tenants
+(a doorway through which one group sees the other and is not seen); the rest want a level of their own kind.
+
+**The flip lab: what it has to show** (Claude on Fable; to be built on the hinge lab, HINGE, which has both times, the
+wide doors and the ten-year door).
+- F1, the rule: a wide door with two far sides. Hung (a plain hang or a swap into a doorway) it opens onto the side
+  that was next and the other becomes next; taken down, nothing changes; while it hangs, nothing changes. The first
+  hang of a level is its first side.
+- F2, what is seen: leaning and in the hand both colours and which comes next; hung, the side it opens onto, and the
+  other one small; a line when it is hung, in the game's manner.
+- F3: the side it does not open onto is a wall at its far face, at both times.
+- F4, two times: hung on the eve onto a side, its old self AFTER opens onto that side AFTER; re-hung on the eve,
+  AFTER follows; AFTER it is not re-hung, as no old door is.
+- F5, the edges: hung in a doorway of the room it opens onto; carried towards itself; swapped for a hung door and by
+  one; the ten-year frame's refusal of a wide door; a save and a load.
+- T1 to T4, the tenants: monsters on both sides of an old door AFTER: what they see, fire and walk through when the
+  player opens it and leaves; whether they open it themselves; two groups set on each other with the player out of
+  sight, counted over runs; a cyberdemon through a doorway of 128. And a switch for an old door that stands open to
+  monsters, in case the answer is that a shut one keeps them apart.
+
+**First thought for the outline** (Claude's, not decided, not checked): the Flip is the door of another address,
+with two addresses: The Chasm's ledges, and the cyberdemon's cave. Its first side fetches the exit's door on the
+eve as now; which side it shows when the house is left for AFTER is the player's: the ledges, or the cave, whose
+tenant then walks into whatever part of the house the Flip hangs in. That is idea 2 with one monster everybody knows,
+and the cave is where the found door hangs, so the secret would ask for the door that lets him out. To be laid out
+with the model before it is put to Vadim, together with his two notes from play (the secret easier than the plain
+way; The Chasm optional AFTER), which he has not answered and which this may answer differently.
