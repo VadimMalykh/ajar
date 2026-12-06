@@ -290,6 +290,13 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: the secret way out is found more easily than the plain one** (Vadim, 2026-12-06, from play: "secret exit
+  is much easier to find than normal exit. Should be kind of the opposite."), and **A: The Chasm is optional
+  AFTER** (the same day, with a picture of its ledges: "this part is completely optional AFTER, only needed in the
+  eve to get yellow door. Is this planned that way?"). Both true as built, the second by the outline's own design.
+  Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
+  "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
+  second version is the session's task; its order is in that section.
 - **A: what is built is a first playable version, not the map.** Vadim, 2026-12-06, after playing it, when the
   session answered "what's next" with MAP28 and no word of what MAP27 owes: "Do you want to say that map27 is
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
@@ -40199,7 +40206,7 @@ add some parts of it to earlier institute mapts (11-20). This is for owed plans 
 something memorable, not sure what exactly, but something that user would surely remember from earlier map and
 recognize in map27, where he knows that it's Doom map". A ninth picture a few minutes later: "This also to add".
 A tenth, later the same day, from play: "Also keep that in plan - this place is a
-good candidate to appear in some earlier map". The tenth is not kept as a file. It shows a wide hall on the eve from
+good candidate to appear in some earlier map". The tenth is `~/data-rescue-2026-12-06/map27-early-parts/10.png`. It shows a wide hall on the eve from
 well back: the hall's green wall with the red line and grey blocks over it, the yellow lines on the floor, and in the
 far wall two tall narrow openings side by side between grey piers, the booth's green and cream inside them, a lower
 ceiling to their left and right. Claude's reading: picture 9's place again, the south-east hall (62) and its two tall
@@ -40446,3 +40453,65 @@ which of them the player has already been through, is a table to make from the b
 **Open, for Vadim**: this journey, or another; whether 28 and 29 hold any of Doom II's own maps (the outline
 promised them for 27 to 29, and THEN in the town there is no Doom: MAP30's town AFTER could take id's city maps
 between Ajar's places, joined as MAP26's are); whether the turn may be shown a second time.
+
+## MAP27 after Vadim's play (2026-12-06): the secret easier than the way out, The Chasm optional AFTER; the second version
+
+**Vadim**, 2026-12-06, after playing MAP27 on Refueling Base (skill 2, as the game was started): "I played with map27 -
+looks good." Then, when the session named MAP28 as next: "Do you want to say that map27 is completed? For me looks
+like first playable version." And to the session's proposal of a second version (a look board of the eve's rooms with
+things of their own first): "Yes, let's continue with map27. Also secret exit is much easier to find than normal
+exit. Should be kind of the opposite. Also this part is completely optional AFTER, only needed in the eve to get
+yellow door. Is this planned that way?", with a picture of The Chasm's ledges from the corridor where they begin
+(`~/data-rescue-2026-12-06/map27-early-parts/play-chasm.png`).
+
+Everything below is Claude's (Fable's), told to him the same day; nothing of it is agreed, checked or built.
+
+**Why the secret is the easier one.** Nothing about it is off the way. On the eve The Chasm's door leans in the
+cyberdemon's cave, so the plain way sends every player into that cave, and the found door's bare twin stands in the
+bay there and says "A door hangs in this frame at a later time." AFTER the found door hangs dead ahead of where id's
+teleporter sets the player down. The model has the secret way out in 6 moves of a door and the lever, the plain one in
+11. The other levels' secret ways ask for the plain solution and something more (MAP20's cell, MAP15's PINK); this
+one asks for less.
+
+**The Chasm AFTER: planned, yes.** "MAP27: another house, Refueling Base", "How it plays", 5: whoever sees that the
+lock stays with the doorway hangs The Chasm's door in the yellow doorway, never fetches the yellow card and never
+opens that door; the model's two shortest layouts are those. It was meant as the reward for an insight. It was never
+put to Vadim, and in play it means that the level's one place of another Doom map is walked in peace only, by just
+the players who solve the level best. And on skills 1 and 2 the cut piece has none of id's monsters at all (0 on
+skills 1 and 2, 4 on skill 3, 10 on skills 4 and 5: stage 1's counts), so at his skill The Chasm AFTER is empty
+ledges over nukage whatever is hung.
+
+**Proposal: the found door moves into The Chasm AFTER.** One change for both complaints.
+- The found door hangs AFTER, new and open, in The Chasm, at a place the plain way never visits on the eve (a spur of
+  the ledges or a wall across the nukage from the way to the far platform), its bare twin on the eve in the same place;
+  its room, the lever on the eve, the gate and the secret way AFTER behind it, as now. The cyberdemon's cave is id's
+  secret again and nothing of Ajar's: The Chasm's door still leans there on the eve, the bay is id's bay.
+- The secret then asks for The Chasm AFTER: The Chasm's door hung where it can be opened AFTER (a doorway with no
+  lock, or the yellow doorway with the yellow card fetched), the ledges walked under fire to the found door, back with
+  it in the hand, the ten-year door, the ledges on the eve to the twin, the lever, and the ledges AFTER once more to
+  the gate. The player who took the short way out has to hang the house again for it.
+- So The Chasm AFTER stays optional for the plain way out, and is what the secret costs. "Optional" then has a reason
+  the player can see: the hard place of the level guards the secret level.
+- With it, tenants in The Chasm AFTER on skills 1 and 2 (a few of the cavern's own kind: lost souls, a cacodemon), so
+  that the ledges are under fire at every skill. AFTER is id's in every texel so far; MAP26's third version put
+  tenants into Circle of Death, which is the precedent.
+- To check before any design: The Chasm's piece as cut (`tools/map_vacant.py chasm`): which walls have void behind
+  them for a 64 frame, a room of 192 and the secret way; which of them is seen from the main ledge (a door seen across
+  the nukage and not reached by the way one is on is the best place); that the found door can be carried along the
+  ledges (eight wide where they are thinnest) and through The Chasm's door AFTER; the model (`tools/puzzle27.py`) with
+  the found door's place moved, nothing lost.
+
+**The other ways, not proposed.** (a) The Chasm AFTER made needed for the plain way out: the doors that can end
+behind the ledges are the store's, the hall's and the exit's, and only the store's is not needed AFTER; to force the
+ledges something AFTER would have to need the store, and AFTER is id's: its cards lie where id put them. (b) The found
+door kept in the cave and The Chasm's door leaning elsewhere on the eve: the cave is an open arch off the octagon on
+the eve, and the bare twin still says what it says; a little harder, not the opposite.
+
+**The second version, in order** (Vadim's "let's continue with map27").
+1. The eve's own things, on a look board: the Institute's walls, floors and ceilings as they are (they are not up for
+   choice in a level of the Institute's); every room with "as it is" beside "its things"; the memorable things of the
+   seven parts as rows of their own, to be taken or refused one by one. The session's task `map27-eve-things`,
+   started 2026-12-06; unmerged until he has chosen.
+2. The secret way out and The Chasm AFTER: as he answers the proposal above.
+3. The fights, from his play: which places went wrong (not said yet).
+4. With MAP28's outline: the errand's words, where the way out leads. Music: his to choose.
