@@ -1576,7 +1576,10 @@ class Map27Test : HingeTest
 		V(mo, 105, E(1800, 2040), 168, "the eve, G6: the north row of bays from its east end, at a slant");
 		V(mo, 106, E(1780, 1130), 140, "the eve, G6: a free-standing block's bays (35, 39) from the south-east");
 		V(mo, 107, E(1210, 2050), 200, "the eve, G6: the hall's north aisle, its things (the trestles or the card cabinet, the timber rack or the drawers)");
-		cur = 20 + 70 * 107 + 30;
+		V(mo, 108, E(1180, 2070), 40, "the eve, G6: bay 2's bench from the hall at a slant, close: its top, front and an end", 12);
+		V(mo, 109, E(1280, 2116), 90, "the eve, G6: inside bay 2's mouth before its bench, down along it to the board", 30);
+		V(mo, 110, E(1300, 1600), 30, "the eve, G6: a free-standing block's bay (8) from the side at about 30 degrees");
+		cur = 20 + 70 * 110 + 30;
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
 	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)

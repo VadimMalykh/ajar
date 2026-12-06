@@ -150,6 +150,9 @@ STORE_VIEWS = (            # (view, what it shows)            (src/zscript/map27
     (87, "bay 18, sealed (M4: the same under every idea)"),
     (88, "an aisle between two blocks, its bays and the trolley's place"),
     (107, "the hall's north aisle and its things"),
+    (108, "bay 2 from the hall at a slant, close"),
+    (109, "inside bay 2, over its back wall's lower part, looking down at the board"),
+    (110, "a free-standing block's bay (8) from the side at about 30 degrees"),
 )
 STORE_SIDES = (("s0", "0 as it is: the stacks"), ("s1", "1 the fitters' shop"), ("s2", "2 the reading carrels"))
 
@@ -246,9 +249,10 @@ figcaption { font-size: 12.5px; color: var(--muted); }
 <header>
 <h1>MAP27, the eve: the store</h1>
 <p>The store (the north-east room with its 32 small bays) wore the archive's book stacks on the three walls of every
-bay. Two other ideas for the room, each complete, beside it from the same cameras. 1, the fitters' shop: each bay a
-work bay, a workbench with a vice and a tool board on its back wall, its sides plain; trestles, a timber rack, a parts
-trolley, FITTERS and RETURN TOOLS TO THE BOARD in the hall. 2, the reading carrels: each bay a carrel, a writing desk
+bay. Two other ideas for the room, each complete, beside it from the same cameras. 1, the fitters' shop (chosen;
+now with depth): each bay a work bay, a tool board on its back wall and a workbench standing in front of it, its top,
+front and ends (sprites of fixed direction), a vice and tools on it, boxes under it, its sides plain; trestles, a
+timber rack, a parts trolley, FITTERS and RETURN TOOLS TO THE BOARD in the hall. 2, the reading carrels: each bay a carrel, a writing desk
 with a green-shaded lamp, a blotter and a short shelf of books on its back wall, a stool in it, its sides plain; the card
 index cabinet and the wall of small drawers stay, RECORDS and SILENCE. Under every idea the bay numbers stay and bay 18
 is sealed; nothing of play moves. Click a picture to see it large; pick one for the room.</p>

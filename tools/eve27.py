@@ -56,7 +56,7 @@ NAMES = {
 }
 KINDS = {"free": 20300, "wall": 20301, "solid": 20302}      # src/mapinfo.txt
 NOTES = []                              # for the build's summary
-STORE = 0                               # the store's idea (AJAR_STORE27 unset): 0 as it is until Vadim has chosen
+STORE = 1                               # the store's idea (AJAR_STORE27 unset): Vadim's pick, 2026-12-06
 STORE_IDEAS = {0: "as it is: the stacks", 1: "the fitters' shop", 2: "the reading carrels"}
 
 
@@ -153,6 +153,19 @@ class Dress:
 
     def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None):
         self.put(key, kind, x, y, z, r, angle, scale, why)
+
+    def body(self, key, x, y, z=0, angle=0, why=None):
+        """A part of idea 1's workbench (gfx_eve27.BODY: sprite AJES; tools/store27.zs), at (x, y) of MAP10's, its foot
+        (a flat one: its middle) z over the floor; a wall or flat part faces `angle`."""
+        _, _, kind = A.BODY[A.BODY_OF[key]]
+        im = A.body(key)
+        t = dict(x=float(round(x + self.p.dx, 1)), y=float(round(y + self.p.dy, 1)), type=A.STORE_EDNUMS[kind],
+                 angle=int(round(angle)) % 360, arg0=A.BODY_OF[key], **EVERY)
+        if z:
+            t["height"] = float(z)
+        self.p.things.append(t)
+        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0, h=1 if kind == "flat" else im.h,
+                                why=why))
 
     # --- paint ---
     def paint(self, line, part, tex, ox=None, oy=None, back=False):
@@ -313,12 +326,17 @@ def g6(d):
     idea = store()
     for n, line in enumerate(BAYS, 1):
         d.wall(f"bay{n}", line, None, z=92)
+    BENCHLESS.clear()
     if idea == 0:
         d.against("cardcab", 252, 64, r=20)                   # the card index cabinet (y 1920, x 1024)
         d.wall("cardindex", 244, 64)                          # MAP11's wall of small drawers (y 1920, x 768)
         d.wall("ladder", 264, 40, z=0)                        # the ladder against a stack (y 1664, x 1320)
         d.against("trolley", 363, 64, r=20)                   # a trolley of box files (y 1472, x 1344)
     elif idea == 1:                                           # the fitters' shop
+        W = walks()
+        for n, line in enumerate(BAYS, 1):                    # a workbench in each bay with a back wall
+            if BACKS.get(line) is not None and line != SEALED:
+                bench(d, n, BACKS[line], W)
         d.against("trestles", 252, 64, r=24)                  # trestles and a plank (y 1920, x 1024: the cabinet's place)
         d.wall("timberrack", 244, 64, z=0)                    # the timber rack (y 1920, x 768: the drawers' place)
         d.against("partstrolley", 363, 64, r=20)              # the parts trolley (y 1472, x 1344: the trolley's place)
@@ -335,6 +353,54 @@ def g6(d):
                 continue
             (x, y), (nx, ny) = d.on_line(back, None)
             d.put("stool", "free", x + nx * STOOL_OUT, y + ny * STOOL_OUT, 0, 0, math.degrees(math.atan2(ny, nx)))
+
+
+# idea 1's workbench: a body of sprites with fixed directions standing against the bay's back wall (gfx_eve27.BODY,
+# tools/store27.zs), placed from the back wall's middle M, along it t, out of it into the bay n: the point (u, v) is
+# M + u t + v n. The bench is BENCH_W long (u -56..56), BENCH_D deep (v 0..26), its top BENCH_H over the bay's floor;
+# its solid part five unseen blocks (AjarEve27Solid, side 26) along it, so that nobody walks through it.
+BENCH_THINGS = (    # by variant (the bay's number less 1, mod 3): the vice's end, what stands on the top, what is under it
+    dict(vice=44, on=(("mallet", -12, 12), ("timber", 16, 10)), under=(("partsbox", -28), ("offcuts", 22))),
+    dict(vice=-44, on=(("plane", 6, 12), ("gluepot", 28, 9)), under=(("partsbox", -26), ("drawers", 24))),
+    dict(vice=44, on=(("timber", -22, 12), ("mallet", 18, 10)), under=(("offcuts", -24), ("partsbox", 26))),
+)
+BLOCKS = (-51, -25.5, 0, 25.5, 51)          # the unseen blocks' middles along the bench (u), each 13 out (v), r 13
+
+
+BENCHLESS = []                              # (bay, why): bays of idea 1 with a back wall and no bench
+
+
+def bench(d, n, back, W):
+    """Bay n's workbench against its back wall `back`; none (BENCHLESS) where a test's place or walk (walks(), the
+    check's) lies within WALK of its solid blocks: there the bay's floor stays as the tests have it."""
+    import gfx_eve27 as G
+    v = (n - 1) % 3
+    (mx, my), (nx, ny) = d.on_line(back, None)
+    tx, ty = -ny, nx
+    an, at = math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
+
+    def P(u, w):
+        return mx + tx * u + nx * w, my + ty * u + ny * w
+    near = [(a, b) for u in BLOCKS for a, b in W if box_seg(P(u, 13), 13, a, b) < WALK]
+    if near:
+        BENCHLESS.append((n, f"a test's place {near[0][0]}" + ("" if near[0][0] == near[0][1] else f"-{near[0][1]}")))
+        return
+    W, D, H = G.BENCH_W, G.BENCH_D, G.BENCH_H
+    d.body(f"top{v + 1}", *P(0, D / 2 + 0.5), H, an)     # (a flat sprite's picture runs across its angle)
+    d.body("front", *P(0, D + 0.5), 0, an)
+    d.body("back", *P(0, 1.5), 0, an)
+    for s in (-1, 1):
+        d.body("end", *P(s * (W / 2 - 0.5), D / 2 + 0.5), 0, at)
+    d.body("shelf", *P(0, D / 2), 5, an)
+    k = BENCH_THINGS[v]
+    d.body("vice", *P(k["vice"], D - 2), H)
+    for key, u, w in k["on"]:
+        d.body(key, *P(u, w), H)
+    for key, u in k["under"]:
+        d.body(key, *P(u, D / 2), 6)
+    for u in BLOCKS:
+        x, y = P(u, 13)
+        d.put(None, "solid", x, y, 0, 13, 0)
 
 
 # the store's walls by the idea: every side of the archive place that look27 gave the stacks SK becomes the room's own
@@ -547,6 +613,8 @@ def dress(p, doors):
             ROW_FN[r](d)
     check(d, doors)
     solid = sum(1 for t in d.placed if t["kind"] == "solid")
+    if BENCHLESS:
+        NOTES.append(f"MAP27 the store: no bench in bays {', '.join(f'{n} ({why})' for n, why in BENCHLESS)}")
     NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
                  f"rows on {', '.join(r for r in ROWS if r in on)}; {len(d.placed)} things ({solid} solid), "
                  f"{len(d.painted)} paints; the check: clear")
