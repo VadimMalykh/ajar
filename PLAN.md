@@ -386,6 +386,13 @@ frame, door, key or monster moves, and the proofs stay as they are.
   memorable things. The places by sector, his words and Claude's first notes: "MAP27's parts in the maps 11 to 20:
   which parts, and something to remember them by", at the end. Each part is a task of its own (a design first, to
   him), and its memorable thing is built in MAP27 in the same task.
+- **B: the early places AFTER, in Doom's look; MAP30's end is AFTER** (Vadim, 2026-12-06: "maybe we could have some
+  parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
+  whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
+  still somehow could recognize the place"). The other way round from MAP27's eve: the places seen early are seen
+  again taken. Nothing to build before the maps that show them (MAP30; MAP29 perhaps): a decision for their design,
+  with a look board of MAP01's hall first. His words, what they settle in "The end of MAP30" and Claude's proposals:
+  "The early places AFTER, in Doom's look; MAP30's end is AFTER", at the end. Struck here when a version has it.
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -447,6 +454,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first.
+   Added 2026-12-06 (Vadim's idea; with MAP30, and MAP29 if it shows one): the early places AFTER in Doom's look.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
@@ -18439,6 +18447,13 @@ same box with red door, as discussed before."
     already does this).
 16. Killed in the cell: does he keep what he carried (weapons, RED)? At the
     beginning he has the pistol only (question 10).
+
+**Added 2026-12-06** (Vadim): the old hall is MAP01's place AFTER, in Doom's
+look, in full or in part; the player is there to stop Doom taking the world,
+fails, saves himself in the cell, and goes by the "time capsule" back to NOW
+to start again. It answers question 4 (the old hall lies AFTER). His words
+and what follows: "The early places AFTER, in Doom's look; MAP30's end is
+AFTER", at the end of this file.
 
 ## Music: two variations on Paradox Engine, a toccata and a slow one (2026-11-26, no map plays them yet)
 
@@ -40212,3 +40227,85 @@ for whoever designs it, not read by Vadim, and none checked against the plans of
 **Open, for Vadim, when a session takes it up**: which part goes to which map; whether a part is walked or only seen
 through a window; which things are the memorable ones; whether anything of theirs may show AFTER (AFTER is id's in
 every texel so far).
+
+## The early places AFTER, in Doom's look; MAP30's end is AFTER (Vadim's idea, 2026-12-06; nothing designed, nothing built)
+
+**Vadim**, 2026-12-06, the day MAP27's eve got the Institute's look: "Idea for the future maps, as we now have doom
+map wearing institute look, maybe we could have some parts of our early locations (maps 01 - 10) wearing doom look?
+So it's happening AFTER where Doom occupied the whole world, including our city? This can be also used in map30
+ending idea, when I get to map01 location, it could be AFTER, and it can have doom look (full, or partly, so I
+still somehow could recognize the place). So the story - I'm in AFTER time, trying to prevent doom world to occupy
+our world in the past, but failing, try to save myself in the room with red door, then go to time camsule, return
+back to NOW and starting again."
+
+**Claude's answer** (Fable): yes to both. Everything below this line but his words is Claude's, to be put right.
+
+**What it stands on.**
+- The Institute has AFTER already: MAP25's second half is its own rooms in Doom's textures by name, eighty years
+  on, under Doom II's town sky (SKY2, air FFD8B0), with "what survives of the Institute" drawn eighty years old and
+  hung on Doom's walls ("The place AFTER"; "Look: MAP25's AFTER, the board"). The town has two times, NOW (maps 2 to
+  10) and THEN (MAP22), and no AFTER. This idea is the town's third time.
+- MAP27 is the same thing the other way round: id's geometry in the Institute's look. Here Ajar's geometry is in
+  Doom's look. "Doom's places are never rebuilt by the generator" holds: nothing of id's is rebuilt, only its
+  textures, flats, things and sky are named from the IWAD.
+- Doom II's own tale is this one: Hell on Earth, and its maps 12 to 20 are a city. So the town AFTER wears what id
+  drew for a taken city, and MAP25's sky 1 is already that city's sky.
+- The plan builds a place several times from one description (`ajarthen.Times`; MAP22 is MAP10's town THEN from
+  `tools/map_dayreturn.py`; MAP24 has three times). A place AFTER is one more copy with a look of its own.
+
+**What it settles in "The end of MAP30"** (Claude's reading of his words).
+- Question 4 (does the old hall lie after MAP01 in time): yes. The old hall is MAP01's hall AFTER, the AFTER of
+  MAP25 to MAP27. "Much older, partly ruined, still recognizable" (2026-11-26) becomes: taken by Doom, in full or
+  in part, still known.
+- Why the player is there and what the flood is: he is AFTER to stop Doom from taking the world, he fails, and the
+  flood is the failing. The cell is where he saves himself. So the game's first picture, a man locked in a cell
+  with a door, is a man who fled there.
+- "Time capsule": read as his word for the time room, which is the night room since 2026-12-04 (question 14). If he
+  means a new thing, a capsule of its own, that is his to say (open, below).
+- "Return back to NOW": the cell of the beginning and MAP01's hall are NOW, as they always were.
+- "Starting again": the loop is a second try and not only a circle. It leans question 11 (the end at the step into
+  the hall, or MAP01 itself goes on) towards MAP01 going on; not taken as decided.
+- Nothing else of the end moves: RED off the cell's frame or death in the cell, the time door opening in that
+  frame, the brass frame's dark mouth, the cell with RED leaning, MAP01's hall as it was, the step.
+
+**Claude's proposals** (none decided).
+1. *How much of Doom: the surfaces are Doom's, the shape and one or two known things are the place's.* Walls,
+   floors, ceilings, light, sky, lamps and the dead are Doom's. The plan of the rooms does not move. Of the place
+   itself there survives what the player knows it by, drawn eighty years old as MAP25 does for the Institute's
+   plates and clocks: the hotel's reception desk and key rack, the theatre's stage and orchestra pit, the station's clock at
+   11:45, the bus at its stop. The worry this answers: MAP27 is known by id's geometry, which is odd enough to be
+   known by; Ajar's rooms are plainer, and a plain room in STARTAN is any room. So each place needs its sign, and
+   whether one knows where one stands is for Vadim to judge on a board, not for a check.
+2. *Each place its own Doom.* So that the hotel AFTER is not the theatre AFTER: one family of id's textures per
+   place, chosen by what the place was (wood and panels for the hotel, marble and red for the theatre, metal and
+   girders for the station, brick and stone of id's city maps for the square and the fronts). Which families: the
+   board's matter.
+3. *In MAP30 the look thins towards the cell.* Full Doom far from MAP01's place; the hall half taken (its
+   terracotta and navy dado still showing at the west wall, round RED's far side, the pit and the ledge as they
+   were in plan, the runner's line a strip of another flat, the pictures' frames on the wall); the cell not taken
+   at all: brick, as at the start. It is his "full, or partly" as a slope, and it says before anything happens that
+   the cell is the one place Doom does not have ("the cell has no time").
+4. *MAP30's body could be the town AFTER, walked backwards.* From the stop in the taken square through a short
+   piece of each early place, each known by its sign, to MAP01's hall last: part I from 10 to 1, in Doom's dress,
+   ending where the game began. MAP10's plan holds the square and the districts already and MAP22 has built it a
+   second time. That is where "some parts of our early locations" would be, unless he wants them earlier (MAP29,
+   the town THEN, could show one place AFTER as a first sight).
+5. *What "trying to prevent" is, in play: taking doors down.* Rule 5: what is on the far side of a hung door can
+   come through. The doors the player hung through maps 1 to 10 are ways Doom has had for eighty years. In MAP30 he
+   takes them down, place by place; it is too late AFTER, the flood comes all the same, and the last door still
+   hanging is RED in the cell's frame. Taking it down is his last try, and it leans RED in the cell for the first
+   thing done in the game, which is hanging it again. So the failing is not shown to him: he does it. It needs
+   "the old hall as this player left it" (2026-11-27, idea 6) only in its cheap form, the doors as the shortest
+   solution leaves them.
+6. *MAP01's one odd picture* ("Two pictures of one hall", 2026-11-27, idea 4): the picture in MAP01's hall shows the
+   hall in Doom's look, not "in ruins"; the hall AFTER has the same frame with the hall as it was.
+
+**How it would be made.** A look per place, as `tools/look25_after.py` is for the Institute: IWAD names for the
+surfaces, the survivors drawn (`gfx_look25_after.py`'s way), a switch, a board. MAP01's hall first: it is small, it
+is needed for MAP30 whatever else is decided, and "the cell stays as it is" was the first decision of MAP01's look.
+The board would show the hall in three takes (all Doom's; half taken; Doom's with the signs kept) from MAP01's own
+tour cameras, beside MAP01 as it is.
+
+**Open, for Vadim**: the capsule (the night room, or a thing of its own); which places and how much of each; where
+they are met (MAP30's body, MAP29, both); whether proposal 5 is the attempt or something else is; full, half or
+sloped in MAP01's hall; whether "starting again" means MAP01 goes on after the step.
