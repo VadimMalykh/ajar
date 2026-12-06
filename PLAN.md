@@ -41741,3 +41741,30 @@ put in by the test; the player is away on the eve with NOTARGET, except where a 
 halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of the room's south wall (142) and it opens
 onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
 (TEAL); the ten-year door shows what its old self does AFTER.
+
+## MAP27: the "Entering" card accepted; the door's tests, a second try (Vadim, 2026-12-06; the board to come)
+
+**Vadim**, 2026-12-06, told of the try-out `map27-chasm-entering` (Doom's own "Entering / The Chasm" card and The
+Chasm's own music at both hours) before it was built: "It's ok (with Doom's entering) but still let's try some other
+options for graphs. Some other ideas to show that this door is moving you to another world. Maybe not graph, some
+note (but not like 'Found, not ours')". So the card goes in once it is built and he has played it (the session
+merges it with the switch on unless he says otherwise), and it is not held to be enough by itself.
+
+**What has to be said, as Claude now reads it**: in this level Doom is also what the house becomes AFTER, so anything
+that merely looks like Doom reads as "the future". The thing to remove is the time reading. The Institute knows time
+doors (the ten-year door is its own), so it would test this door for time, and find none.
+
+**The second try** (Claude's; task `map27-door-tests`, a board; nothing agreed):
+- **A. The Institute's test station** where The Chasm's door leans on the eve: a table with two identical clocks
+  showing the same time (one with a carrying strap), a surveyor's line reel with its line run to the door, and a log
+  page pinned above, read by USE. Its text, version 1: "Door 5. Test 1. Two clocks set together. One carried through
+  and kept there an hour. Brought back, they agree." / "Test 2. The ten-year door moves the clock ten years. This
+  door does not move it at all." / "Test 3. Four hundred yards of line paid out through it. The line is not in the
+  house, nor under it." / "So: not another year. Another place. It has no date of ours." Version 2, one entry:
+  "Door 5. We carried a clock through and back: it kept our time. This door goes to no other year. It goes somewhere
+  else."
+- **B. Two gauges clamped on the door**: the ten-year door's kind of clock dial with its needle on 0, and a distance
+  dial with its needle bent against the stop. No word.
+- **C. The time ruler**, by the ten-year door's frame: a ruler of years with 0 and 10, this house drawn on each mark,
+  and a black card in Doom's automap hand pinned off the line with a thread to each house. No word.
+Claude's own pick, told to him: A (the note he allowed, with a reason to be there), B only if it reads without help.
