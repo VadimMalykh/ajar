@@ -408,6 +408,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   level again.
 - **B: the memorable things of its parts that go to the maps 11 to 20** (Vadim, 2026-12-06): what is put into a
   part there to be remembered is put into the same part here. With each part's task: "Across the maps", below.
+- **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
+  2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
+  the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
+- **A: the eve's flat furniture and its oversized signs** (Vadim, 2026-12-06, play notes; task `map27-eve-bodies`,
+  being built): "MAP27: Vadim's play notes of 2026-12-06", at the end.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -43282,3 +43287,26 @@ go 3 out of the same box as go 2; how the two start there was not looked at for 
 
 **Order** (Claude's): note 2 at once, a small task; note 3 once Vadim has chosen (a) or (b); note 1 after it, since
 what room 5 shows hangs on it.
+
+## MAP27: Vadim's play notes of 2026-12-06 (the eve's decoration)
+
+A Google Doc, "Map27 decoration issues", seven screenshots (copies: `~/data-rescue-2026-12-06/map27-play-notes-1206/`),
+played on main with the store's benches in. Read in full, every picture looked at (Claude).
+
+1. Two pictures without words: the slatted bench against a wall (the notice board's wall by CLOAKS; the yard's east
+   wall under the scale). *Claude's reading*: the bench is a card that turns to the eye, so beside a wall it stands
+   askew to it and reads as cardboard.
+2. "This could be smaller:" SAFETY FIRST / REPORT ACCIDENTS AT ONCE; the OUTPUT chart with its NORM line; NO
+   ADMITTANCE / PASSES MUST BE SHOWN (MAP18's signs at their full size on this house's lower walls).
+3. "Table drawn on the wall? Why?": the office desk of the exit's rooms (G13), a picture flat on the wall.
+4. "Things inside boxes are ok, but this one is the issue:" the trestles and plank in the store's aisle (a card);
+   the benches in the bays (bodies, built the same day) are accepted.
+5. "Also this room definitely should be in one of an earlier maps as per our owed plan." (the store; "Owed", above).
+
+**What is done about it**: task `map27-eve-bodies` (a worker on Opus): the benches, both desks and the trestles as
+bodies by the store bench's technique; every other kind of the eve's furniture looked at from a slant and given a
+body where it reads as a card (thin upright things may stay sprites); the three signs at about 55 to 60 percent,
+hung at eye height, and every other wall picture checked for the same fault. The study of the door's board (option
+D) is told the same: its tables are bodies. **A rule from it** (Claude's, for every later decoration): a piece of
+furniture is never one picture, on a wall or turning to the eye; a sign is sized to the wall it hangs on, not to the
+map it was drawn for.
