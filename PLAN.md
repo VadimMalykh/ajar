@@ -297,6 +297,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
   "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
   second version is the session's task; its order is in that section.
+- **A: MAP27's new things, as they stand on 2026-12-06**: the Flip door (lab building) and the jigsaw wall (lab
+  building). **The tenants set on each other: dropped** (Vadim, 2026-12-06: "Tenants - yes drop it."). No mirror of
+  the future. "MAP27: the tenants dropped", at the end. (The two bullets below are the earlier state.)
 - **A: an idea of its own.** Vadim, 2026-12-06: "it looks like there're no really new ideas in map27 by itself? Ok
   we return to time stuff, but it was already there since map 21 and changing something in the past and using it in
   the future was extensively used in map25. Anything from our list of unused ideas for map27 to introduce?" Claude's
@@ -41152,3 +41155,18 @@ are the outline's, after the lab.
 size, furniture and all, and a door opens onto the big copy: step through and one stands in the same room as if
 shrunk to a quarter, the table a roof overhead. The player is not made small; the room is made big. Nothing can be
 done with it but look, which is why the list always called it the weakest. Not proposed for MAP27.
+
+## MAP27: the tenants dropped (Vadim, 2026-12-06)
+
+**Vadim**, 2026-12-06, to Claude's advice to drop "the tenants set on each other" from MAP27's list: "Tenants - yes
+drop it. And also I never used it this way in map13 too, always killed them myself."
+
+- **Dropped.** MAP27's second version has no set-up of monsters against each other as a thing of its own. The flip
+  lab's points T1 to T4 (monsters at an old door AFTER, a door that "stands open") are still built, because The Chasm
+  at war on the eve needs to know what monsters do at a Doom door; they are no longer for this idea.
+- **What his remark says about MAP13, MAP23 and MAP26** (Claude's reading, not his words): an optional way to spare
+  shells that nothing on the screen points at is not found, even by the player the game is made for. He hung GREEN
+  and BLUE in MAP13 as ordinary doors and shot the barons and the mancubi himself. The three levels lose nothing by
+  it (the set-up was optional in each), but none of them can be counted as having taught it, and no later level may
+  lean on the player knowing it. If it is ever wanted, the level has to show it happen once before asking for it.
+  Nothing is to be changed in those maps on this remark alone.
