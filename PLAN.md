@@ -41841,3 +41841,32 @@ anything in the eve, because there's nothing there, I assume you're going to add
   to overrule). Independent of the gate, the Flip in the level and the secret; to be played by him from its worktree
   before the merge.
 - *The music*: The Chasm's own track at both hours from the step ("music was ok"); the card taken out; to be merged.
+
+## MAP27: the study, the door in a room of its own (Vadim's idea, 2026-12-06; on the board as option D, nothing built)
+
+**Vadim**, 2026-12-06: "Also maybe we still can come-up with something on institute wall near the door suggesting it?
+Not 'Found, not ours', but something suggesting that? Or maybe it can be in it's own room, or area, with some Doom
+artefacts near it (but room itself still wearing normal institute look)? So we see that they kind of discover and
+investigate doom world? Could it work?"
+
+**Claude's answer: yes, and better than a sign.** An expedition says "place" by itself: nobody explores another year
+with rope, lamps and rock samples. The design (Claude's; added to the board `map27-door-tests` as option D):
+- *The room*: the tall console room on the eve (id's sectors 54 to 57, behind id's door 69 off the cross-shaped
+  hall; today a switchboard, a recorder and a cabinet, and nothing the level needs). The Institute's walls, floor and
+  ceiling as they are.
+- *The door leans there*, not in the cave, lit by two work lamps; a cable from the recorder to its foot. (The cave is
+  id's secret again in the second version; on the eve both are in the west part, so the model is not touched.)
+- *The test station beside it* (option A's): the two clocks that agree, the line reel with its line to the door, the
+  log page read by USE.
+- *The finds*, on a trestle table, each on a card with a figure 1 to 5: a slab of the cavern's rock; a jar of green
+  nukage; a panel sawn from the POISON pillar on an easel (the player later meets the pillar it was cut from); one
+  of id's torches, unlit; a horned skull under a glass bell.
+- *Four field sketches* pinned over the table (the ledges from the door; the pillar; a plan with the paid-out line
+  dotted; a horned flying thing with a question mark), and an expedition rack by the way in (rope, lamps, helmets,
+  waders). No word but the log.
+- With the gate of three leaves (the outline): the first leaf is the study's; one could lie on a bench in the
+  fitters' shop; the third at the far end of the ledges.
+
+**What it implies for the story, told to him, his to say**: the Institute found this door, went through and brought
+things back, and ten years on the house is Doom's. The room does not say that the one caused the other, but a player
+will think it. That gives "Vacant Possession" a cause it does not have today.
