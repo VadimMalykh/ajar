@@ -40518,6 +40518,13 @@ the eve, and the bare twin still says what it says; a little harder, not the opp
 
 ## MAP27: the eve's own things, the board (built 2026-12-06)
 
+**The board, published** (the session, 2026-12-06): https://claude.ai/artifact/AcNfdbesrcnTq1LKhrM8LS (20 rows: G1 to
+G13 "as it is" beside "its things", M1 to M7 "without" beside "with"; every pick preset to the right-hand one). A copy
+of the page and its pictures: `~/data-rescue-2026-12-06/map27-eve-board/`. The branch `map27-eve-things` stays
+unmerged until Vadim has chosen; `eve27.TABLE` is all off until then. The session's reading of the sheets before
+publishing: the canteen, the store, the cistern, the control room and the booths read well; the gallery, the trials
+hall and the octagon are large rooms with three benches or three instruments in them and still read as nearly empty.
+
 The second version's first step (above, "The second version, in order", 1): every room of the eve gets what an
 Institute keeps in it, and seven memorable things, each a row of a look board that Vadim takes or refuses. Only
 dressing: no way, floor, door or lift moves; the walls, floors and ceilings stay look27's (look 3, MAP11's Post Box),
