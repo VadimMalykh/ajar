@@ -1,6 +1,6 @@
 """MAP27, The Chasm's door: the Institute's tests of it, the board (tools/eve27.py doortests, AJAR_DOORTEST27; PLAN.md,
 "MAP27: the door's tests, the board (built 2026-12-06)"). tools/board27_shots.sh takes the photographs (PAGE=this file:
-`shots` keeps views 104 to 136 of MAP=MAP27 MODE=9).
+`shots` keeps views 111 to 143 of MAP=MAP27 MODE=9).
 
     python3 board27d_page.py artpng <dir>            (ajar-tools: the things' pictures and the gauges' patch as PNGs)
     python3 board27d_page.py art <dir> <board>       (ajar-pil, the IWAD at /iwad/doom2.wad: <board>/art/*.png, each 4
@@ -38,34 +38,34 @@ PARTS = [
      "with two identical bracket clocks showing the same time, the right one with a carrying strap and a luggage label; "
      "beside it a surveyor's line reel, its line run out along the floor to the door's foot and coiled there; the log "
      "page pinned over the table. USE on the page shows the log, one entry a press.",
-     [(104, "the first sight, coming into the cave by door 174's arch", (OFF, ON)),
-      (105, "square on, from 160", (OFF, ON)),
-      (106, "the table and its two clocks, close", (OFF, ON)),
-      (107, "the reel and its line to the door's foot", (OFF, ON)),
-      (108, "the log page, close", (OFF, ON)),
-      (109, "USE on the page: log 1's first entry; log 2's one entry", (ON, ON2)),
-      (110, "USE again: log 1's second entry", (ON,)),
-      (111, "USE again: log 1's third entry", (ON,)),
-      (112, "USE again: log 1's fourth entry", (ON,))]),
+     [(111, "the first sight, coming into the cave by door 174's arch", (OFF, ON)),
+      (112, "square on, from 160", (OFF, ON)),
+      (113, "the table and its two clocks, close", (OFF, ON)),
+      (114, "the reel and its line to the door's foot", (OFF, ON)),
+      (115, "the log page, close", (OFF, ON)),
+      (116, "USE on the page: log 1's first entry; log 2's one entry", (ON, ON2)),
+      (117, "USE again: log 1's second entry", (ON,)),
+      (118, "USE again: log 1's third entry", (ON,)),
+      (119, "USE again: log 1's fourth entry", (ON,))]),
     ("B", "Two gauges clamped on the door",
      "On The Chasm's door itself, on the eve (leaning, hung, in the hand): a brass clamp across the leaf carrying two "
      "dials of the Institute's make. Left: a clock over it, years 0, 5, 10, its needle on 0. Right: a ruler and an "
      "arrow over it, a scale of distance, its needle hard over past the end, against the stop. No word.",
-     [(113, "the door leaning, from 200 (through door 174's arch)", (OFF, ON)),
-      (114, "the door leaning, from 80", (OFF, ON)),
-      (115, "the two dials, close", (OFF, ON)),
-      (116, "the door hung in doorway 2, from the yard", (OFF, ON)),
-      (117, "the same, nearer", (OFF, ON)),
-      (118, "for comparison: the ten-year door's own clock (AFTER, by its frame)", (OFF,))]),
+     [(120, "the door leaning, from 200 (through door 174's arch)", (OFF, ON)),
+      (121, "the door leaning, from 80", (OFF, ON)),
+      (122, "the two dials, close", (OFF, ON)),
+      (123, "the door hung in doorway 2, from the yard", (OFF, ON)),
+      (124, "the same, nearer", (OFF, ON)),
+      (125, "for comparison: the ten-year door's own clock (AFTER, by its frame)", (OFF,))]),
     ("C", "The time ruler",
      "On the eve, on the start room's west wall at the ten-year frame's corner: a board with a ruler of years, 0 to "
      "10, the same outline of this house standing on each mark, the ten-year door's clock between them with an arrow "
      "from 0 to 10. Above it, off the ruler, a black card in Doom's automap's hand (a jagged cave in red) pinned to "
      "the wall, a red thread from it to each house. No word.",
-     [(119, "the first sight, out of the ten-year frame", (OFF, ON)),
-      (120, "square on, from 160", (OFF, ON)),
-      (121, "close", (OFF, ON)),
-      (122, "beside the ten-year frame's corner", (OFF, ON))]),
+     [(126, "the first sight, out of the ten-year frame", (OFF, ON)),
+      (127, "square on, from 160", (OFF, ON)),
+      (128, "close", (OFF, ON)),
+      (129, "beside the ten-year frame's corner", (OFF, ON))]),
     ("D", "The study",
      "The Chasm's door in a room of its own, the Institute examining what lies behind it: the console room behind id's "
      "door 69 (an arch on the eve) off the cross-shaped hall, its walls, switchboard, recorder and cabinets as they "
@@ -76,20 +76,20 @@ PARTS = [
      "slime (glowing), a panel sawn from its POISON pillar on an easel, its red torch put out, a horned skull burnt "
      "out under a glass bell (the last three id's own pictures); over it four field sketches; by the way in the "
      "expedition's rack. Instead of A (one station): A's place in the cave is then bare.",
-     [(123, "the first sight, from the way in (the arch)", (OFF, DON)),
-      (124, "The Chasm's door under its lamps, the station beside it", (OFF, DON)),
-      (125, "the station: the table under the recorder, the reel and its line, the cable", (OFF, DON)),
-      (126, "USE on the page: log 1's first entry; log 2's one entry", (DON, DON2)),
-      (127, "USE again: log 1's second entry", (DON,)),
-      (128, "the finds' trestle table and the sketches over it", (OFF, DON)),
-      (129, "find 1: the slab of The Chasm's rock", (DON,)),
-      (130, "find 2: the jar of its slime, glowing", (DON,)),
-      (131, "find 3: the panel sawn from the POISON pillar, on its easel", (DON,)),
-      (132, "find 4: the red torch, put out", (DON,)),
-      (133, "find 5: the horned skull under a glass bell", (DON,)),
-      (134, "the four field sketches", (OFF, DON)),
-      (135, "the expedition's rack by the way in", (OFF, DON)),
-      (136, "from the cross-shaped hall, looking in through the arch", (OFF, DON))]),
+     [(130, "the first sight, from the way in (the arch)", (OFF, DON)),
+      (131, "The Chasm's door under its lamps, the station beside it", (OFF, DON)),
+      (132, "the station: the table under the recorder, the reel and its line, the cable", (OFF, DON)),
+      (133, "USE on the page: log 1's first entry; log 2's one entry", (DON, DON2)),
+      (134, "USE again: log 1's second entry", (DON,)),
+      (135, "the finds' trestle table and the sketches over it", (OFF, DON)),
+      (136, "find 1: the slab of The Chasm's rock", (DON,)),
+      (137, "find 2: the jar of its slime, glowing", (DON,)),
+      (138, "find 3: the panel sawn from the POISON pillar, on its easel", (DON,)),
+      (139, "find 4: the red torch, put out", (DON,)),
+      (140, "find 5: the horned skull under a glass bell", (DON,)),
+      (141, "the four field sketches", (OFF, DON)),
+      (142, "the expedition's rack by the way in", (OFF, DON)),
+      (143, "from the cross-shaped hall, looking in through the arch", (OFF, DON))]),
 ]
 VIEWS = sorted({v for _, _, _, vs in PARTS for v, _, _ in vs})
 PICKS = {"A": ("with log 1", "with log 2", "without"), "B": ("with", "without"), "C": ("with", "without"),

@@ -17,6 +17,12 @@ Pictures are gfx_eve27.ART's (the Institute's own, maps 11 to 19, reused; drawn 
 The switch: AJAR_THINGS27 = 0 nothing (the level as it was, file for file), 1 every row, a list of rows ("G1,G4,M2")
 those, unset: TABLE (as chosen).
 
+The store (G6's room, HAND's "archive" place) has three ideas (PLAN.md, "MAP27: the store, two other ideas, the board
+(built 2026-12-06)"): AJAR_STORE27 = 0 as it was (the archive's stacks SK on the bays' three walls, look27's BOOKS
+rule, and G6's things: file for file main's), 1 the fitters' shop, 2 the reading carrels; unset: STORE. It governs the
+bays' walls (store_walls(), after look27.apply, whatever AJAR_THINGS27 says: a bay's back wall one whole picture of the
+idea, gfx_eve27.STORE_BACKS, its side walls the room's own AR) and G6's things in the hall (g6).
+
 The door's tests (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)"): three ways to show that The Chasm's
 door goes to another world and not to another time, and a fourth, D, the study: the door in a room of its own where
 the Institute examines what lies behind it, by their own switch AJAR_DOORTEST27 (unset or 0: none, the level file for
@@ -57,6 +63,18 @@ KINDS = {"free": 20300, "wall": 20301, "solid": 20302,       # src/mapinfo.txt
          "flat": 20303, "log": 20304,                        # (the door's tests: a flat sprite on the floor, the log page,
          "lamp": 20305, "glow": 20306}                       # D's work lamps, its glowing jar)
 NOTES = []                              # for the build's summary
+STORE = 1                               # the store's idea (AJAR_STORE27 unset): Vadim's pick, 2026-12-06
+STORE_IDEAS = {0: "as it is: the stacks", 1: "the fitters' shop", 2: "the reading carrels"}
+
+
+def store():
+    """The store's idea: AJAR_STORE27 (0, 1, 2), unset STORE."""
+    v = (os.environ.get("AJAR_STORE27") or "").strip()
+    if v == "":
+        return STORE
+    if v not in ("0", "1", "2"):
+        raise ValueError(f"AJAR_STORE27={v}: 0 (as it is: the stacks), 1 (the fitters' shop), 2 (the reading carrels)")
+    return int(v)
 
 
 def setting():
@@ -113,7 +131,7 @@ class Dress:
     def put(self, key, kind, x, y, z=0, r=0, angle=0, scale=100, why=None, args=None, by=()):
         """by: what of the check's must-stay-clear this thing may stand by, by design (the door's tests: the line and
         its coil at The Chasm's door's foot)."""
-        frame = -1 if key is None else A.FRAME_OF[key]
+        frame = -1 if key is None else A.frame_of(key)
         h = 56
         if key is not None:
             im, _ = A.painted(key)
@@ -148,6 +166,19 @@ class Dress:
 
     def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None, by=()):
         self.put(key, kind, x, y, z, r, angle, scale, why, by=by)
+
+    def body(self, key, x, y, z=0, angle=0, why=None):
+        """A part of idea 1's workbench (gfx_eve27.BODY: sprite AJES; tools/store27.zs), at (x, y) of MAP10's, its foot
+        (a flat one: its middle) z over the floor; a wall or flat part faces `angle`."""
+        _, _, kind = A.BODY[A.BODY_OF[key]]
+        im = A.body(key)
+        t = dict(x=float(round(x + self.p.dx, 1)), y=float(round(y + self.p.dy, 1)), type=A.STORE_EDNUMS[kind],
+                 angle=int(round(angle)) % 360, arg0=A.BODY_OF[key], **EVERY)
+        if z:
+            t["height"] = float(z)
+        self.p.things.append(t)
+        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0, h=1 if kind == "flat" else im.h,
+                                why=why))
 
     # --- paint ---
     def paint(self, line, part, tex, ox=None, oy=None, back=False):
@@ -305,12 +336,152 @@ SEALED = 316                                              # M4: bay 18 (x 1024..
 
 
 def g6(d):
+    idea = store()
     for n, line in enumerate(BAYS, 1):
         d.wall(f"bay{n}", line, None, z=92)
-    d.against("cardcab", 252, 64, r=20)                       # the card index cabinet (y 1920, x 1024)
-    d.wall("cardindex", 244, 64)                              # MAP11's wall of small drawers (y 1920, x 768)
-    d.wall("ladder", 264, 40, z=0)                            # the ladder against a stack (y 1664, x 1320)
-    d.against("trolley", 363, 64, r=20)                       # a trolley of box files (y 1472, x 1344)
+    BENCHLESS.clear()
+    if idea == 0:
+        d.against("cardcab", 252, 64, r=20)                   # the card index cabinet (y 1920, x 1024)
+        d.wall("cardindex", 244, 64)                          # MAP11's wall of small drawers (y 1920, x 768)
+        d.wall("ladder", 264, 40, z=0)                        # the ladder against a stack (y 1664, x 1320)
+        d.against("trolley", 363, 64, r=20)                   # a trolley of box files (y 1472, x 1344)
+    elif idea == 1:                                           # the fitters' shop
+        W = walks()
+        for n, line in enumerate(BAYS, 1):                    # a workbench in each bay with a back wall
+            if BACKS.get(line) is not None and line != SEALED:
+                bench(d, n, BACKS[line], W)
+        d.against("trestles", 252, 64, r=24)                  # trestles and a plank (y 1920, x 1024: the cabinet's place)
+        d.wall("timberrack", 244, 64, z=0)                    # the timber rack (y 1920, x 768: the drawers' place)
+        d.against("partstrolley", 363, 64, r=20)              # the parts trolley (y 1472, x 1344: the trolley's place)
+        d.wall("plate_fitters", 252, 64, z=104)               # FITTERS over the trestles
+        d.wall("notice_tools", 278, 64)                       # RETURN TOOLS TO THE BOARD (y 1920, x 1344)
+    else:                                                     # the reading carrels
+        d.against("cardcab", 252, 64, r=20)
+        d.wall("cardindex", 244, 64)
+        d.wall("plate_records", 252, 64, z=104)               # RECORDS over the card cabinet
+        d.wall("notice_silence", 278, 64)                     # SILENCE (y 1920, x 1344)
+        for n, line in enumerate(BAYS, 1):                    # a stool in each carrel, before its desk
+            back = BACKS.get(line)
+            if back is None or line == SEALED:
+                continue
+            (x, y), (nx, ny) = d.on_line(back, None)
+            d.put("stool", "free", x + nx * STOOL_OUT, y + ny * STOOL_OUT, 0, 0, math.degrees(math.atan2(ny, nx)))
+
+
+# idea 1's workbench: a body of sprites with fixed directions standing against the bay's back wall (gfx_eve27.BODY,
+# tools/store27.zs), placed from the back wall's middle M, along it t, out of it into the bay n: the point (u, v) is
+# M + u t + v n. The bench is BENCH_W long (u -56..56), BENCH_D deep (v 0..26), its top BENCH_H over the bay's floor;
+# its solid part five unseen blocks (AjarEve27Solid, side 26) along it, so that nobody walks through it.
+BENCH_THINGS = (    # by variant (the bay's number less 1, mod 3): the vice's end, what stands on the top, what is under it
+    dict(vice=44, on=(("mallet", -12, 12), ("timber", 16, 10)), under=(("partsbox", -28), ("offcuts", 22))),
+    dict(vice=-44, on=(("plane", 6, 12), ("gluepot", 28, 9)), under=(("partsbox", -26), ("drawers", 24))),
+    dict(vice=44, on=(("timber", -22, 12), ("mallet", 18, 10)), under=(("offcuts", -24), ("partsbox", 26))),
+)
+BLOCKS = (-51, -25.5, 0, 25.5, 51)          # the unseen blocks' middles along the bench (u), each 13 out (v), r 13
+
+
+BENCHLESS = []                              # (bay, why): bays of idea 1 with a back wall and no bench
+
+
+def bench(d, n, back, W):
+    """Bay n's workbench against its back wall `back`; none (BENCHLESS) where a test's place or walk (walks(), the
+    check's) lies within WALK of its solid blocks: there the bay's floor stays as the tests have it."""
+    import gfx_eve27 as G
+    v = (n - 1) % 3
+    (mx, my), (nx, ny) = d.on_line(back, None)
+    tx, ty = -ny, nx
+    an, at = math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
+
+    def P(u, w):
+        return mx + tx * u + nx * w, my + ty * u + ny * w
+    near = [(a, b) for u in BLOCKS for a, b in W if box_seg(P(u, 13), 13, a, b) < WALK]
+    if near:
+        BENCHLESS.append((n, f"a test's place {near[0][0]}" + ("" if near[0][0] == near[0][1] else f"-{near[0][1]}")))
+        return
+    W, D, H = G.BENCH_W, G.BENCH_D, G.BENCH_H
+    d.body(f"top{v + 1}", *P(0, D / 2 + 0.5), H, an)     # (a flat sprite's picture runs across its angle)
+    d.body("front", *P(0, D + 0.5), 0, an)
+    d.body("back", *P(0, 1.5), 0, an)
+    for s in (-1, 1):
+        d.body("end", *P(s * (W / 2 - 0.5), D / 2 + 0.5), 0, at)
+    d.body("shelf", *P(0, D / 2), 5, an)
+    k = BENCH_THINGS[v]
+    d.body("vice", *P(k["vice"], D - 2), H)
+    for key, u, w in k["on"]:
+        d.body(key, *P(u, w), H)
+    for key, u in k["under"]:
+        d.body(key, *P(u, D / 2), 6)
+    for u in BLOCKS:
+        x, y = P(u, 13)
+        d.put(None, "solid", x, y, 0, 13, 0)
+
+
+# the store's walls by the idea: every side of the archive place that look27 gave the stacks SK becomes the room's own
+# wall AR (as laid: SK and AR are both 256 high, by world position), and the back wall of each bay one whole picture
+BACKS = {}                     # a bay's mouth line -> its back wall's line (store_walls fills it)
+STOOL_OUT = 22                 # a carrel's stool: this far out of the back wall (the desk is painted on it)
+
+
+def back_wall(p, mouth):
+    """The bay of mouth line `mouth` (its back side the bay): its back wall, the one-sided line of the bay 128 long
+    parallel to the mouth, or None (a bay that opens through to a closet or the room east: no back wall)."""
+    m = p.lines[mouth]
+    bay = p.sides[m["sideback"]]["sector"]
+    a, b = p.verts[m["v1"]], p.verts[m["v2"]]
+    for i, l in enumerate(p.lines):
+        if l is None or i == mouth or "sideback" in l or p.sides[l["sidefront"]]["sector"] != bay:
+            continue
+        c, e = p.verts[l["v1"]], p.verts[l["v2"]]
+        cross = (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0])
+        if abs(cross) < 1e-6 and round(math.hypot(e[0] - c[0], e[1] - c[1])) == 128:
+            return i
+    return None
+
+
+def store_walls(p):
+    """The store's bays in the idea's walls (nothing for idea 0: look27's stacks stay)."""
+    import look27
+    NOTES.clear()
+    idea = store()
+    BACKS.clear()
+    if not idea:
+        return None
+    archive = {s for kind, secs in look27.PLACES.values() if kind == "archive" for s in secs}
+    pics = A.STORE_BACKS[idea]
+    stack, wall = look27.T(look27.STACK), look27.T(look27.ROWS["archive"][0])
+    backs, open_bays = [], []
+    for n, mouth in enumerate(BAYS, 1):
+        i = back_wall(p, mouth)
+        if i is None:
+            open_bays.append(n)
+            continue
+        BACKS[mouth] = i
+        sd = p.sides[p.lines[i]["sidefront"]]
+        assert sd["texturemiddle"] == stack, (n, i, sd["texturemiddle"])
+        sd["texturemiddle"] = pics[(n - 1) % len(pics)]      # one whole picture: from the line's start, top at the lintel
+        sd["offsetx"], sd["offsety"] = 0, 0
+        for q in ("offsetx_mid", "offsety_mid"):
+            sd.pop(q, None)
+        backs.append(n)
+    sides = 0
+    done = {p.lines[i]["sidefront"] for i in BACKS.values()}
+    for l in p.lines:
+        if l is None:
+            continue
+        for k in ("sidefront", "sideback"):
+            if k not in l or l[k] in done:
+                continue
+            sd = p.sides[l[k]]
+            if sd["sector"] not in archive:
+                continue
+            for q in ("texturetop", "texturemiddle", "texturebottom"):
+                if sd.get(q) == stack:
+                    sd[q] = wall
+                    sides += 1
+    NOTES.append(f"MAP27 the store: AJAR_STORE27={os.environ.get('AJAR_STORE27', '(unset: STORE)')}, idea {idea} "
+                 f"({STORE_IDEAS[idea]}): {len(backs)} bays' back walls {'/'.join(pics)} (bays {backs}); no back wall "
+                 f"in bays {open_bays} (they open through); {sides} sides of the stacks {stack} now {wall}")
+    return True
 
 
 def m4(d):
@@ -466,6 +637,8 @@ def dress(p, doors):
     if "D" in tests:                    # (where The Chasm's door leans: for the tests, map27test.zs ChasmLean)
         p.sectors[DOORTEST_SECTOR]["user_doorleanx"], p.sectors[DOORTEST_SECTOR]["user_doorleany"] = STUDY_LEAN[:2]
     check(d, doors)
+    if BENCHLESS:
+        NOTES.append(f"MAP27 the store: no bench in bays {', '.join(f'{n} ({why})' for n, why in BENCHLESS)}")
     if on:
         mine = [t for t in d.placed if t["row"] in ROWS]
         solid = sum(1 for t in mine if t["kind"] == "solid")

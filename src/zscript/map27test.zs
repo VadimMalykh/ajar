@@ -37,7 +37,13 @@
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout of MODE 1, by script)
 //      and taken AFTER with the blue card: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
-//  10  the door's tests (AJAR_DOORTEST27, tools/eve27.py doortests): built with A, USE on the log page from before the
+//  10  The Chasm's own music at both hours (map27.zs, classic.zs): on the eve The Chasm's door hung in doorway 3 and
+//      walked through: MAP24's music at the step; out, in and out again: the change at once each way; AFTER through
+//      doorway 3's old self: MAP24's at the step in, the house's at the step out; put into the cavern by script: MAP24's;
+//      saved there, put out (the eve's music), loaded: MAP24's as saved, no change made by the load
+//      (tools/smoke_MAP27_10.cfg saves and loads). With ajar_chasm_music 0 every check wants the old way: the eve's
+//      music in The Chasm, AFTER MAP24's not at the step (the wait).
+//  11  the door's tests (AJAR_DOORTEST27, tools/eve27.py doortests): built with A, USE on the log page from before the
 //      table shows its entries in turn (text 1: four, the fifth USE the first again; text 2: the one each time), and
 //      USE on The Chasm's door from its usual spot still takes it; with B the door wears the gauges on the eve (leaning,
 //      in the hand); with D the study is built (The Chasm's door leaning there, the station, the finds' blocks) and the
@@ -268,7 +274,8 @@ class Map27Test : HingeTest
 		else if (mode == 7) Secret(mo);
 		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
-		else if (mode == 10) DoorTests27(mo);
+		else if (mode == 10) ChasmMusic27(mo);
+		else if (mode == 11) DoorTests27(mo);
 		PathTick();
 		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -951,6 +958,91 @@ class Map27Test : HingeTest
 		if (At()) Check("afterOutInW", mo.CurSector == level.PointInSector(A(-632, -1380)), Where(mo));
 	}
 
+	// === MODE=10: The Chasm's own music at both hours (map27.zs; each check wants what ajar_chasm_music says) =======
+	bool musicOn, movedOut, doneLoad;
+	transient bool unloaded;             // set before the save; false again from a load on (not in the save)
+	int stepFrom, loadTics, savedChanges, outTics;
+	string MusicS() { return String.Format("music %s (changes %d, the last at %d); in The Chasm by the music %d; now %d", c.playing, c.musicChanges, c.musicAt, c.chasmWas, level.maptime); }
+	// the music changed at the step (since stepFrom) to `want`, or (old) `old` playing
+	bool MusicAtStep(string want, string old) { return musicOn ? c.playing == want && c.musicAt > stepFrom : c.playing == old; }
+	void ChasmMusic27(Actor mo)
+	{
+		if (At())
+		{
+			musicOn = Map27.MusicOn();
+			Info(String.Format("ajar_chasm_music %d; The Chasm's boxes AFTER (%.0f,%.0f)-(%.0f,%.0f), the eve (%.0f,%.0f)-(%.0f,%.0f), its music %s",
+				musicOn, lv.boxX0[0], lv.boxY0[0], lv.boxX1[0], lv.boxY1[0], lv.boxX0[1], lv.boxY0[1], lv.boxX1[1], lv.boxY1[1], lv.chasmTrack));
+			Check("musicChasmByPlace", lv.InChasm(K(-1170, -772, 1)) && lv.InChasm(K(-1170, -772, 2)) && lv.InChasm(K(-2944, 448, 2)) && lv.InChasm(Off(EX + CH, 24)) && lv.InChasm(Off(AX + CH, 24))
+				&& lv.InChasm(Off(DK_E, 24)) && !lv.InChasm(A(-1312, 2080)) && !lv.InChasm(E(-1312, 2080)) && !lv.InChasm(E(-2096, -500)) && !lv.InChasm(A(-2096, -500))
+				&& !lv.InChasm(Off(EF + 3, 24)) && !lv.InChasm(Off(EX + 1, 24)) && lv.chasmTrack == "D_THEDA3", "");
+		}
+		// the eve: The Chasm's door taken where it leans (the cave, or the study with the door's tests' D), hung in doorway 3
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At())
+		{
+			Check("musicDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3), SaidNow());
+			Check("musicHouseEve", c.playing == "AJM_EMY3" && TimeOf(mo) == AjarHinge.EVE, MusicS());
+			stepFrom = level.maptime;
+		}
+		// ... walked through: MAP24's music at the step; out, in and out again, each at the step
+		Walk(mo, "musicEveWalkIn", EF + 3, EX + CH, 22);
+		if (At()) { Check("musicChasmAtTheStepInEve", MusicAtStep("D_THEDA3", "AJM_EMY3") && InChasm(mo, 2), MusicS()); stepFrom = level.maptime; }
+		Walk(mo, "musicEveWalkOut", EX + CH, EF + 3, 22);
+		if (At()) { Check("musicHouseAtTheStepOutEve", MusicAtStep("AJM_EMY3", "AJM_EMY3"), MusicS()); stepFrom = level.maptime; }
+		Walk(mo, "musicEveWalkInAgain", EF + 3, EX + CH, 22);
+		if (At()) { Check("musicChasmAtTheStepInAgainEve", MusicAtStep("D_THEDA3", "AJM_EMY3"), MusicS()); stepFrom = level.maptime; }
+		Walk(mo, "musicEveWalkOutAgain", EX + CH, EF + 3, 22);
+		if (At()) Check("musicHouseAtTheStepOutAgainEve", MusicAtStep("AJM_EMY3", "AJM_EMY3"), MusicS());
+		// AFTER: doorway 3's old self (id's door, the yellow card's lock) onto The Chasm
+		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39) { Check("musicHouseAfter", c.playing == "D_ROMER2" && Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), MusicS()); stepFrom = level.maptime; }
+		Walk(mo, "musicAfterWalkIn", AF + 3, AX + CH, 22);
+		if (At()) { mo.TakeInventory("YellowCard", 99); Check("musicChasmAtTheStepInAfter", MusicAtStep("D_THEDA3", "D_ROMER2") && InChasm(mo, 1), MusicS()); }
+		Seg(80);
+		if (At()) stepFrom = level.maptime;
+		Walk(mo, "musicAfterWalkOut", AX + CH, AF + 3, 22);
+		if (At()) Check("musicHouseAtTheStepOutAfter", MusicAtStep("D_ROMER2", "D_ROMER2"), MusicS());
+		// any way in: put into the cavern by script on the eve, at the ledges' mouth
+		if (At()) PoseK(mo, 2, -1170, -772, 180);
+		if (Seg(3) && tt == 2) Check("musicChasmPutInEve", c.playing == (musicOn ? "D_THEDA3" : "AJM_EMY3") && InChasm(mo, 2), MusicS());
+		// saved there (the cfg saves on ajar_flipsave), put out (the eve's house: its music), loaded: MAP24's as saved,
+		// the step not undone by the load (no change made at it)
+		if (At())
+		{
+			savedChanges = c.musicChanges;
+			Info("saving in The Chasm: " .. MusicS());
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+			unloaded = true;
+		}
+		if (Seg(5000))
+		{
+			// (the cvars are in the save: ajar_flipphase is 0 again at the load until the cfg sets 2; `unloaded` is
+			// transient: false from the load on)
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !movedOut)
+			{
+				movedOut = true;
+				Info("saved; " .. MusicS());
+				PoseT(mo, 2, -600, -300, 90);
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (movedOut && unloaded && ++outTics == 5) Info("put out, before the load: " .. MusicS() .. "; " .. Where(mo));
+			if (!unloaded && !doneLoad && InChasm(mo, 2))
+			{
+				if (loadTics++ == 0) Info("loaded: " .. MusicS() .. "; " .. Where(mo));
+				if (ph == 2 && loadTics >= 40)
+				{
+					doneLoad = true;
+					Check("musicAsSavedAtTheLoad", c.playing == (musicOn ? "D_THEDA3" : "AJM_EMY3") && c.musicChanges == savedChanges && c.chasmWas == musicOn,
+						String.Format("%d tics since the load, changes %d as saved; ", loadTics, savedChanges) .. MusicS() .. "; " .. Where(mo));
+					Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+					CVar.FindCVar("ajar_done").SetInt(1);
+				}
+			}
+		}
+	}
+
 	// === MODE=6: The Chasm ========================================================================================
 	Array<Line> padL;
 	Array<int> padT;
@@ -1015,13 +1107,14 @@ class Map27Test : HingeTest
 		if (Seg(40) && tt == 39) Check("afterD3OpensOntoTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
 		Walk(mo, "afterD3IntoTheChasm", AF + 3, AX + CH, 22);
 		if (At()) { mo.TakeInventory("YellowCard", 99); Check("afterInTheChasm", InChasm(mo, 1), Where(mo)); }
-		// music by place (the wait shortened for the test): AFTER The Chasm MAP24's, the house MAP27's; the eve its own
+		// music by place (the wait shortened for the test): AFTER The Chasm MAP24's, the house MAP27's; the eve its own (with
+		// ajar_chasm_music 1, map27.zs: MAP24's at both times, at the step; MODE 10 tests that)
 		if (At()) c.musicMinTest = 1;
 		if (Seg(150) && tt == 149) Check("musicChasmAfter", c.playing == "D_THEDA3", c.playing .. "; " .. Where(mo));
 		if (At()) PoseT(mo, 1, -600, -300, 90);
 		if (Seg(150) && tt == 149) Check("musicHouseAfter", c.playing == "D_ROMER2", c.playing .. "; " .. Where(mo));
 		if (At()) PoseK(mo, 2, -1136, -900, 90);
-		if (Seg(10) && tt == 9) { Check("musicChasmEve", c.playing == "AJM_EMY3", c.playing .. "; " .. Where(mo)); c.musicMinTest = 0; }
+		if (Seg(10) && tt == 9) { Check("musicChasmEve", c.playing == (Map27.MusicOn() ? "D_THEDA3" : "AJM_EMY3"), c.playing .. "; " .. Where(mo)); c.musicMinTest = 0; }     // (MAP24's with ajar_chasm_music 1)
 		// the ledges walked on the eve with a wide door in hand (door 1)
 		if (At()) { PoseK(mo, 2, -1110, -772, 180); Carry(door[1]); }
 		GoK("eveLedgesWithAWideDoor", Ledge(), 2, 900, -2944, 448);
@@ -1589,11 +1682,20 @@ class Map27Test : HingeTest
 		V(mo, 101, E(-1500, -100), 335, "the eve, G12: the boiler house (109)");
 		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
 		V(mo, 103, E(-1330, -1000), 210, "the eve, G13: the offices (144)");
+		// the store's ideas (tools/eve27.py STORE, AJAR_STORE27; the board: tools/board27_shots.sh, board27_page.py store)
+		V(mo, 104, E(1280, 1952), 90, "the eve, G6: straight into bay 5 (stencilled 5; a wall bay) from 160 away");
+		V(mo, 105, E(1800, 2040), 168, "the eve, G6: the north row of bays from its east end, at a slant");
+		V(mo, 106, E(1780, 1130), 140, "the eve, G6: a free-standing block's bays 31 and 32 from the south-east");
+		V(mo, 107, E(1210, 2050), 200, "the eve, G6: the hall's north aisle, its things (the trestles or the card cabinet, the timber rack or the drawers)");
+		V(mo, 108, E(1180, 2070), 40, "the eve, G6: bay 5's bench from the hall at a slant, close: its top, front and an end", 12);
+		V(mo, 109, E(1280, 2116), 90, "the eve, G6: inside bay 5's mouth before its bench, down along it to the board", 30);
+		V(mo, 110, E(1572, 1523), 120, "the eve, G6: bay 25 (a free-standing block's, its mouth to the south) from 30 degrees off its axis, 200 out", 8);
 		DoorTestViews(mo);
-		cur = 20 + 70 * 136 + 30;
+		cur = 20 + 70 * 143 + 30;
 	}
 	// MAP27, The Chasm's door: the Institute's tests of it (tools/eve27.py doortests; the board: tools/board27d_page.py).
-	// Views 104 to 122, the same cameras with the switch off ("as it is") and on. A: the test station in the cave by
+	// Views 111 to 129 (A, B, C; 130 to 143 D), the same cameras with the switch off ("as it is") and on. A: the test
+	// station in the cave by
 	// The Chasm's door (the table x -554..-514, y -1612..-1572; the page on the east wall x -512 at y -1592, z 62..114;
 	// the reel's foot (-540, -1644); the coil at (-624, -1590)); B: the door itself, leaning at (-672, -1600) facing north,
 	// then hung in doorway 2; the ten-year door's own clock AFTER; C: the time ruler on the start room's west wall
@@ -1617,52 +1719,52 @@ class Map27Test : HingeTest
 	void DoorTestViews(Actor mo)
 	{
 		AjarEve27Log page = LogPage();
-		if (Before(104)) LeanBack(door[CH], door[CH].SpawnAngle);
-		V(mo, 104, Ev(-672, -1490), 300, "the eve, A: the first sight of the test station, coming into the cave by door 174's arch");
-		V(mo, 105, Ev(-672, -1584), 0, "the eve, A: the test station square on, from 160 (the east wall)");
-		V(mo, 106, Ev(-596, -1592), 0, "the eve, A: the table and its two clocks, close");
-		V(mo, 107, Ev(-600, -1530), 262, "the eve, A: the reel and its line on the floor to The Chasm's door's foot", 25);
-		V(mo, 108, Ev(-600, -1592), 0, "the eve, A: the log page, close", -18);
+		if (Before(111)) LeanBack(door[CH], door[CH].SpawnAngle);
+		V(mo, 111, Ev(-672, -1490), 300, "the eve, A: the first sight of the test station, coming into the cave by door 174's arch");
+		V(mo, 112, Ev(-672, -1584), 0, "the eve, A: the test station square on, from 160 (the east wall)");
+		V(mo, 113, Ev(-596, -1592), 0, "the eve, A: the table and its two clocks, close");
+		V(mo, 114, Ev(-600, -1530), 262, "the eve, A: the reel and its line on the floor to The Chasm's door's foot", 25);
+		V(mo, 115, Ev(-600, -1592), 0, "the eve, A: the log page, close", -18);
 		for (int k = 0; k < 4; k++)
 		{
-			int n = 109 + k;
+			int n = 116 + k;
 			V(mo, n, Ev(-600, -1592), 0, String.Format("the eve, A: the log page read by USE, %s", k ? String.Format("again (USE %d)", k + 1) : "once"), -18);
 			if (tic == 20 + 70 * n + 2 && page) page.Used(mo);
 		}
-		V(mo, 113, Ev(-672, -1400), 270, "the eve, B: The Chasm's door leaning in the cave, from 200 (through door 174's arch)");
-		V(mo, 114, Ev(-672, -1520), 270, "the eve, B: The Chasm's door leaning, from 80");
-		V(mo, 115, Ev(-672, -1545), 270, "the eve, B: the two dials, close (from 55)");
-		if (Before(116)) { HangIn(door[CH], EF + 2, mo); h.carried = null; }
-		V(mo, 116, Off(EF + 2, 160), InAngle(EF + 2) + 180, String.Format("the eve, B: The Chasm's door hung in doorway 2, from the yard (open %.0f)", Opening(DoorSec(EF + 2))));
-		V(mo, 117, Off(EF + 2, 90, -40), InAngle(EF + 2) + 160, "the eve, B: the same, nearer, from the leaf's side");
-		if (tic == 20 + 70 * 118 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
-		V(mo, 118, A(-1252, 2116), 270, "AFTER: the ten-year door leaning by its frame: its own clock, for comparison", -14);
-		V(mo, 119, Ev(-1328, 2064), 120, "the eve, C: the first sight of the time ruler, out of the ten-year frame");
-		V(mo, 120, Ev(-1248, 2134), 180, "the eve, C: the time ruler square on, from 160 (the start room's west wall)");
-		V(mo, 121, Ev(-1334, 2134), 180, "the eve, C: the time ruler, close", -4);
-		V(mo, 122, Ev(-1220, 2200), 220, "the eve, C: the time ruler beside the ten-year frame's corner");
+		V(mo, 120, Ev(-672, -1400), 270, "the eve, B: The Chasm's door leaning in the cave, from 200 (through door 174's arch)");
+		V(mo, 121, Ev(-672, -1520), 270, "the eve, B: The Chasm's door leaning, from 80");
+		V(mo, 122, Ev(-672, -1545), 270, "the eve, B: the two dials, close (from 55)");
+		if (Before(123)) { HangIn(door[CH], EF + 2, mo); h.carried = null; }
+		V(mo, 123, Off(EF + 2, 160), InAngle(EF + 2) + 180, String.Format("the eve, B: The Chasm's door hung in doorway 2, from the yard (open %.0f)", Opening(DoorSec(EF + 2))));
+		V(mo, 124, Off(EF + 2, 90, -40), InAngle(EF + 2) + 160, "the eve, B: the same, nearer, from the leaf's side");
+		if (tic == 20 + 70 * 125 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
+		V(mo, 125, A(-1252, 2116), 270, "AFTER: the ten-year door leaning by its frame: its own clock, for comparison", -14);
+		V(mo, 126, Ev(-1328, 2064), 120, "the eve, C: the first sight of the time ruler, out of the ten-year frame");
+		V(mo, 127, Ev(-1248, 2134), 180, "the eve, C: the time ruler square on, from 160 (the start room's west wall)");
+		V(mo, 128, Ev(-1334, 2134), 180, "the eve, C: the time ruler, close", -4);
+		V(mo, 129, Ev(-1220, 2200), 220, "the eve, C: the time ruler beside the ten-year frame's corner");
 		// D: the study (the console room; tools/eve27.py dd): The Chasm's door leaning against the west wall (x -64)
 		// at (-32, -696) facing east, the lamps at (96, -556) and (150, -590), the table under the recorder (y -580),
 		// its page on the recorder's case (y -618), the reel at (76, -612); the finds' table against the dais's east
 		// wall (x 256, y -286..-178, the finds at y -172 to -292 from 1 to 5), the sketches over it; the rack on the
 		// arch's south jamb inside (x 256, y -736)
-		if (tic == 20 + 70 * 123 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
-		V(mo, 123, Ev(300, -640), 186, "the eve, D: the first sight of the study, from its way in (id's door 69, an arch)");
-		V(mo, 124, Ev(150, -650), 190, "the eve, D: The Chasm's door under the two lamps, the station beside it", 4);
-		V(mo, 125, Ev(60, -600), 200, "the eve, D: the station: the table under the recorder, the reel and its line, the cable");
-		V(mo, 126, Ev(4, -618), 180, "the eve, D: the log page on the recorder, read by USE", -18);
-		if (tic == 20 + 70 * 126 + 2 && page) page.Used(mo);
-		V(mo, 127, Ev(4, -618), 180, "the eve, D: the log page read by USE again", -18);
-		if (tic == 20 + 70 * 127 + 2 && page) page.Used(mo);
-		V(mo, 128, Ev(110, -232), 0, "the eve, D: the finds' trestle table and the sketches over it", -4);
+		if (tic == 20 + 70 * 130 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
+		V(mo, 130, Ev(300, -640), 186, "the eve, D: the first sight of the study, from its way in (id's door 69, an arch)");
+		V(mo, 131, Ev(150, -650), 190, "the eve, D: The Chasm's door under the two lamps, the station beside it", 4);
+		V(mo, 132, Ev(60, -600), 200, "the eve, D: the station: the table under the recorder, the reel and its line, the cable");
+		V(mo, 133, Ev(4, -618), 180, "the eve, D: the log page on the recorder, read by USE", -18);
+		if (tic == 20 + 70 * 133 + 2 && page) page.Used(mo);
+		V(mo, 134, Ev(4, -618), 180, "the eve, D: the log page read by USE again", -18);
+		if (tic == 20 + 70 * 134 + 2 && page) page.Used(mo);
+		V(mo, 135, Ev(110, -232), 0, "the eve, D: the finds' trestle table and the sketches over it", -4);
 		for (int k = 0; k < 5; k++)
-			V(mo, 129 + k, Ev(160, -172 - 30 * k), 0, String.Format("the eve, D: find %d, close", k + 1), 8);
-		V(mo, 134, Ev(176, -232), 0, "the eve, D: the four field sketches", -16);
-		V(mo, 135, Ev(150, -700), 341, "the eve, D: the expedition's rack by the way in");
-		V(mo, 136, Ev(470, -640), 180, "the eve, D: from the cross-shaped hall, looking in through the arch");
+			V(mo, 136 + k, Ev(160, -172 - 30 * k), 0, String.Format("the eve, D: find %d, close", k + 1), 8);
+		V(mo, 141, Ev(176, -232), 0, "the eve, D: the four field sketches", -16);
+		V(mo, 142, Ev(150, -700), 341, "the eve, D: the expedition's rack by the way in");
+		V(mo, 143, Ev(470, -640), 180, "the eve, D: from the cross-shaped hall, looking in through the arch");
 	}
 
-	// === MODE=10: the door's tests =================================================================================
+	// === MODE=11: the door's tests =================================================================================
 	int dtBits;
 	AjarEve27Log dtPage;
 	string Flat(string s) { s.Replace("\n", " "); return s; }
