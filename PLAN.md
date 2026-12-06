@@ -41421,3 +41421,395 @@ Doom's own place, the same at both hours.
 
 **Not in this outline**: the fights' tuning beyond what 1 and 3 bring, the music, the way out to MAP28 and the
 errand's words (with MAP28's outline), the memorable things in maps 11 to 20.
+
+## MAP27, the second version: the survey and the model (2026-12-06)
+
+Done by a worker on Opus in branch `map27-v2-model` from the Fable session's brief: the check of "MAP27, the second
+version: the outline" before anything is built. Nothing is built; no choice is made here. Files: `tools/puzzle27v2.py`
+(the model; `tools/puzzle27.py` stays as it is, the level as built uses it). The survey's scripts, its plan
+(`survey27.png`, the whole house and The Chasm's corridor; `survey27_hall.png`, the south-east hall close) and the
+model's full output (`model27v2.txt`) were in the worker's scratch (`/tmp/doomer-scratch/ajar/map27-v2-model/`,
+gone with the merge); the numbers below are all of what they found.
+
+**In short.** The row of three fits in the south-east hall (its east wall, R1 or R2), in the cave (its south wall, R3)
+and in the west (the yard's west wall R4, the cross-shaped hall's arm R5), not in the store or the octagon; every one of
+those rooms holds a 256 body and lets it out nowhere (openings 128 at most, or wide openings that narrow behind). The
+burst wall with void behind for the found door's place: the hall's other east wall (B1), the cave's west wall (C2),
+the arm's south wall (X1). The gatehouse fits east of The Chasm's corridor (G1 384 by 384, or G2 with a bay). The
+model (13 readings) finds the level solvable with the outline's starting places in every hall: plain way 10 door moves
+and 2 journeys everywhere, secret way 13 to 15 and the lever (4 journeys), longer by 3 to 5; **nothing lost and nobody
+shut in with the row in the south-east hall or the west**, lost states with it in the cave or the store. Against the
+outline: the secret way does not need the plain way's knowledge (it never enters The Chasm), the yellow card is never
+needed so the Flip costs 1 or 2 door moves and no journey, and a kill of the tenant loses the secret for good unless a
+mending rule (REVIVE) brings it back.
+
+### Part 1: the survey of the house
+
+How it was measured. The pieces as `tools/map_vacant.py` cuts them (`house()` at both times, `chasm()`, `own_map()`),
+read in docker from the IWAD, all in MAP10's own coordinates (AFTER's copy is MAP10 + (5120, 0), the eve's MAP10 +
+(10240, 0); The Chasm's piece MAP24 + (2048, 4992) in the same frame). The house's walls are the same at both times
+(only id's closets 26, 49, 71 and the like stand open on the eve), so every number holds at both times. "Void behind"
+counts every line of the house, of The Chasm's piece and of Ajar's own rooms (night room, its passage, the found room
+and its way). Where a body 256 wide can stand: a flood on a grid of 8 on the eve's house (box 256 by 256, 100 high, a
+step of 24 up at most, no drop over 24 under the box, the hinge doorways shut, closed sectors as walls).
+
+What a row needs. Three frames of 128, jamb to jamb: a straight one-sided wall 384 long in one room; by `Piece.cut`'s
+rule each recess needs void behind the wall 16 + its stub deep, touching nothing but the wall: **96** with the stub
+the house's other 128 frames have (`STUB_W` 80), **176** with the lab's (stub 160, so that a spider can stand behind a
+line: "The jigsaw wall lab", Departures). The room at least **128** high there (the lab's openings, the far doorway's,
+the brass frame's and The Chasm's far side's height; id's doorways 1 and 2 are 108 high on the eve, 8..116, doorway 3
+92). Note: `Piece.cut` as it is refuses a second recess touching the first (it allows nothing on the box's edges but
+the wall's two ends), so a flush row in one of id's walls needs `cut` taught three mouths at once (or one 384 recess
+with three portal lines, as `ajarmap.recess(fit=True)` does in the lab); not a geometry problem.
+
+**1. Where a row of three can stand** (every straight wall of 384 or more; "starts": the row's first end, in steps
+of 8, that leave the void asked for; all walls one line of id's unless said).
+
+| | room, wall | coordinates | high | void behind (deepest; 96+ / 176+ for rows starting at) | a 256 body before it |
+|---|---|---|---|---|---|
+| R1 | south-east hall (62), east wall, line 409 | x 1984, y -128..320 (448; on to 544 as line 408, sector 84, 128 high) | 0..256 | the map's edge, 600+ (rows y -120..264 to -64..320) | yes: its centre can stand at x 1852 all along y -64..320 |
+| R2 | south-east hall (62), east wall, line 827 | x 1984, y -672..-256 (416) | 0..256 | 600+ (rows y -672..-288 to -648..-264) | yes for centres y -544..-288 (a row's middle must lie within 64 of a centre: -672..-288 works) |
+| R3 | the cave (183), south wall, line 730 | y -1856, x -1728..-1216 (512) | 56..216 (160) | 600+ (rows x -1720..-1336 to -1600..-1216) | yes for centres x -1600..-1344 (rows -1728..-1344 to -1600..-1216) |
+| R4 | the yard (103), west wall, line 186 | x 384, y -96..576 (672) | 0..256 (sky AFTER) | 272 (96+: rows from y -88..296 to 184..568; 176+: 64..448 to 184..568); behind it the round hall's 99 and 96, 57 and 101 at 149..160 in the south | yes: centre x 516 for y 0..576 (the yard is 320 wide there) |
+| R5 | the cross-shaped hall (58), the south arm's west wall, line 448 | x 576, y -1920..-1280 (640) | -8..248 | 320 (176+: rows y -1920..-1536 to -1672..-1288); 60 behind the north part | only in a pocket: centres x 700..796, y -1796..-1700 (91 places, not joined to the hall's middle); row y -1920..-1536 fits it |
+| R6 | the room north of the yard (24), north wall, line 816 | y 2240, x -256..256 (512) | 0..240 | 360, to The Chasm's piece (rows x -256..128 to -128..256) | only with id's block 25 lowered (its switches 821-824 work at both times): then centres x -128..96 at y 2108; with the block up the strip north of it is 254 deep |
+| R7 | south-east hall (84), north wall, lines 403, 662, 404 | y 736, x 1024..1792 (768) | 0..128 | 224, to the store's bays 77, 82, 83 (rows x 1024..1408 to 1408..1792) | **no**: id's closets 86 to 93 stand in front (x 1089..1725 up to y 510); 226 between them and the wall |
+
+With 96..175 behind only (128 frames with the 80 stub, not the lab's 160): r8 the yard's east wall x 704 (line 868, y
+288..1376; 128, to the hall's west wall, rows y 296..680 to 376..760), r9 the south-east hall's west wall x 832 (lines
+398-399, y -192..544; 128 to the yard, rows y -184..200 to -64..320), r10 the hall's west arm's south wall y -384
+(line 196, x 384..832; 128, rows x 384..768 to 440..824), r11 the cave's west wall x -1760 (line 1020, y -1664..-1264;
+128 to the ledge 180, rows -1656..-1272 and -1648..-1264 only).
+
+**Fails, and the nearest things.**
+- **The store (0)**: no straight wall longer than 128 (the bays every 128 to 256 along all four walls; its racks
+  256 wide with notches). A 256 body stands only in its west aisle (centres x 508..572, y 1596..1980); between the
+  racks the aisles are narrower than 256. A row as a free-standing screen would have to stand in that aisle (384
+  across a 320 aisle does not fit). The store is out on geometry.
+- **The octagon (157, 158)** and the round hall (96): no straight wall of 384; the octagon's longest is its north
+  wall west of door 108, y -256, x -960..-672 (288; 192 behind at one place), then 192 each (lines 45, 54, 55, 56,
+  51, 48). Both hold a 256 body (the octagon: centres x -1068..-380, y -1316..-388).
+- The cross-shaped hall's middle (58, centres x 692..1404, y -1316..-1028) has no wall of 384 (its walls 192 to 256,
+  the long one is the south arm's, R5, which the body reaches only in the arm's pocket).
+- The nukage strip 139 (x -1856, y 1344..1920, 576, void 600+ west) is 64 wide: no body stands in it.
+- Two leaves of 128 (256): every R above, and also the yard's east wall (r8, starts 776..824 for 176+), the hall's
+  west arm (y -384, x 520..776 for 176+), room 24's west wall (line 815, y 2048..2240 is 192 only). Doom II's bodies
+  wider than 128 and at most 256: only the spider mastermind (256); the mancubus is 96, the cyberdemon 80, the
+  arachnotron 128 (fits one 128 leaf exactly).
+
+**Every room above holds a 256 body**: the flood from each room's middle stays in it on the eve (the yard: 40, 41,
+103 to 105 only; the hall: 62, 73, 84; the cave: 179, 183; room 24: 24; the arm: its pocket of 58). The openings,
+with widths (on the eve; AFTER id's doors are shut besides):
+- *South-east hall* (62, 73, 84): doorway 2's mouth to 63, y -192, x 480..608: 128 (108 high in the doorway); the
+  closets 89 and 87 (y 320, 128 each, open 252 on the eve); the blue card's steps 90 and 92 (64 each, 96 and 64 high);
+  the back passages' mouths (line 662, door 85; line 682, door 76) are wall. Widest 128: narrower than 256 by 128.
+- *The cave* (179, 183): the stairs to door 174, 185 at x -992, y -1664..-1536: 128 (168 high); the ledge 180 at x
+  -1760, y -1728..-1664: 64, a step of 96 up; id's two windows to the exit's rooms 181, 182 (y -1232, 128 each,
+  blocking lines, sills 16 up); the found door's frame 188: 64. Widest 128: by 128.
+- *The yard* (40, 41, 103 to 105): 97 at x 384, y 576..832: **256** (floor 16 up, 152 high; the body fits the mouth
+  exactly but not 97 itself: the flood never enters it); 46 at x 384, y 1024..1216: 192 but 96 high; doorway 1's and
+  doorway 2's mouths 128 each; 102, 106, 48: shut. Widest that passes: none (97 is 256 wide and leads nowhere wide).
+- *The cross-shaped hall* (58): to 70, x 1344..1536 on a slant: 320 (128 high; the body does not pass on: 70 is
+  narrower); to 60, y -1280, x 128..384: 256 (128 high; 60 narrower behind); to 66, 192; doors 166 and 69, 128. The
+  arm's pocket (R5) is cut off from the hall's middle for the body.
+- *Room 24* (24, 25): to 124 (x -320, y 1792..1984): 192, 72 high; to 46 (x 320, y 1024..1216): 192, 96 high.
+- *The octagon*: 153 (112), doorway 3's mouth 160 (128), 172 to door 174 (128), 159 to door 108 (128), 164 to door 166
+  (128).
+
+**2. Which wall could be the burst one** (rays every 16 straight back from each wall of the room; "600+": void as far
+as was looked).
+- *South-east hall* (row R1 or R2):
+  - **B1** the other part of the east wall: with R1 the lower part (line 827, x 1984, y -672..-256, 416), with R2 the
+    upper (line 409, y -128..320, 448; B1'). Void 600+ east (the map ends there; at AFTER's copy nothing until the eve's
+    house at MAP10 x 3072). A pocket of 256 by 256 and more anywhere east, e.g. x 1984..2304, y -656..-272.
+  - **B2** the north wall at id's back passage to the store (line 662, door 85, x 1344..1472, y 736; with line 404 a
+    hole x 1344..1600): behind it the passage's void (78-80, x 1344..1840, y 736..960, cut away), 224 deep to the
+    store's bays 82, 83 (and the store itself at 288). Not 256 deep, and no body reaches that wall (R7).
+  - **B3** the south-east corner (lines 410, 682 = door 76, 411: a slant of about 300 at x 1896..1984, y -864..-672):
+    behind it id's passage 74 to the cross-shaped hall, cut away: void x 1800..2088, y -1344..-784 (288 by 560);
+    its far end (door 75, x 1792..1800, y -1344..-1216) is 70's wall, the cross-shaped hall's: the pocket must keep
+    off it.
+  - B4 the south wall (line 826, y -864, x 1024..1792): the cross-shaped hall (58, 70, 71) 32..160 behind; burst, it
+    joins HL to W AFTER (a new way, not a pocket). B5 the west wall (x 832): the yard and 58 at 64..128: the same.
+- *The cave* (row R3):
+  - **C1** the bay of today (x -1184..-1128, y -1728..-1664, the found door's frame in line 1014 at its back): its mouth
+    is 64; walled AFTER it is a wall of 64, not a hole a 256 body made. Widened to 256 it would take the cave's east
+    wall from y -1824 to -1568, which is the block x -1184..-1088 (void inside, 96 deep) and the stairs' foot.
+  - **C2** the west wall north of the ledge (line 1020, x -1760, y -1528..-1272: 256): void 600+ west, clear of the
+    ledge 180 (x -1952..-1760, y -1856..-1536) and of the night room (y -616 and up). Pocket x -2048..-1760, y
+    -1528..-1272. South of y -1536 the same wall has the ledge 128 behind (joins the cave and the ledge, both CV).
+  - C3 the north wall (lines 722, 725, y -1232): the exit's rooms 142 and 145 16 behind: joins CV to XA/XB. C4 the
+    east wall by the stairs (lines 765, 766): the octagon (158) 8..108 behind: joins CV to W without the blue door 174.
+  - The south wall beyond the row: 128 left of line 730 (or 64 each side): too short for a 256 hole.
+- *The yard* (row R4): the east wall (lines 867, 868, 873, x 704): the hall's west wall 128 behind (y -128..544: joins W
+  and HL), the store's 49 64 behind (y 768..1376: joins W and ST); only about x 704..1000, y 560..760 is void (the
+  hall's slanted corner): under 256. No pocket of 256 without joining two parts.
+- *The cross-shaped hall's arm* (row R5): **X1** its south wall (line 447, y -1920, x 576..832: 256) and the slant
+  south-east of it (line 446, 272): void 600+ south. Pocket x 576..832, y -2176..-1920 (the body's box reaches x
+  576..832 at centre 704: exactly).
+- *Room 24* (row R6): the east wall (line 813, x 256): the store's bays 22, 23, 45 64 behind (joins W and ST), void only
+  at y 2176..2240; the west wall (line 815, y 2048..2240): 123 192 behind. No pocket of 256.
+
+**3. The found door's place.**
+- *Today*: the cave's bay (sector 183, x -1184..-1128, y -1728..-1664, 56 deep since its back moved 8 west), the frame
+  in line 1014 at x -1128 (124 / 144), the found room x -1056..-864, y -2112..-1920 (its far side's recess to y
+  -2176), the secret way x -960..-896 north to y -1712. **The cave is a candidate by 1 and 2**: every opening 128 or
+  less (above), its south wall R3 takes the row; the burst wall then is C2 (or C1 if the hole may be 64).
+- `found_room`'s needs: the frame 64 wide, its recess 16 + 20..48 behind; the room 192 by 192 with its far side's
+  recess 64 south and the gate (16) and the secret way (192) north: a box 192 by 464 in void (the room is joined to
+  the frame by a portal, so it may stand anywhere in void, as today).
+- HL with R1, burst B1: the pocket x 1984..2304, y -656..-272 (hole in line 827 at y -592..-336), the frame in its
+  east wall x 2304, y -496..-432 (recess to x 2368), the found room e.g. x 2432..2624, y -640..-448 (box y -704..-240):
+  void at AFTER's and the eve's copies.
+- HL with R2, burst B1': the pocket x 1984..2304, y -96..288, the frame at x 2304, the room east of it the same way.
+- HL with B3: the pocket in passage 74's void (x 1800..2088, y -1344..-784), the frame in its south or east wall, the
+  room east of x 2088.
+- CV with R3, burst C2: the pocket x -2048..-1760, y -1528..-1272, the frame in its west wall x -2048 (y -1432..-1368),
+  the room x -2304..-2112, y -1520..-1328 (box y -1584..-1120): void (the night room's passage is at y -736..-616).
+- W (the arm) with R5, burst X1: the pocket x 576..832, y -2176..-1920, the frame in its south wall y -2176 (x
+  672..736), the room south of it (x 608..800, y -2432..-2240): void.
+
+**4. The gatehouse.** The Chasm's corridor 50 (where the ledges begin) is x 864..960, y 3296..4408 in MAP10's frame
+(MAP24's own: x -1184..-1088, y -1696..-584): **96 wide**, floor 0, ceiling 256, open on its whole west side over the
+cavern (sector 0, floor -512); the pads' destination stands in it. Today's far side of The Chasm's door: sector 178 (x
+960..1016, y 4128..4320; 192 wide at the corridor, 128 at x 1016) and the recess x 1016..1112, y 4160..4288 (portal
+line 1133 at x 1032). East of the corridor's east wall (x 960, y 3296..4128) and of 178 everything is void as far as
+x 3520 (the eve's Chasm), and north of y 4408 too.
+- **G1**: a room x 1016..1400, y 4032..4416 (384 by 384; MAP24 x -1032..-648, y -960..-576), opening into the corridor
+  through 178's place (128 at x 1016, y 4160..4288); its east wall x 1400 holds the three far sides (y 4032..4416,
+  facing west), their recesses and stubs to x 1576 (176). A 256 body in it stands with its centre in x 1144..1272, y
+  4160..4288: always in front of the far sides, **nowhere out of their line**; the player has 64 beside it at most.
+  The mouth (128) and the corridor (96) hold it in.
+- **G2**: the same widened south, x 1016..1400, y 3776..4416 (384 by 640), the far sides at y 4032..4416 as in G1: a
+  bay of 256 (y 3776..4032) beside the row, where the body stands out of their line.
+- **G3**: south of 178 along the corridor, x 960..1344, y 3456..4096, its mouth in the corridor's east wall (x 960, 128
+  wide), the far sides in its east wall x 1344: as G1 (out of line only if made 640 long).
+- Whatever the room, its far sides must stand flush and in the row's order and spacing (the lab: door k in frame k
+  carries the same (dx, dy) for all three), 128 high.
+
+### Part 2: the model, `tools/puzzle27v2.py`
+
+Run as `python3 tools/puzzle27v2.py H=HL way` (one hall, the ways written out), `... H=HL extras` (cards, The Chasm
+AFTER, journeys, the Flip's cost), `... report` (everything below, about an hour). Each hall's run takes some 5
+minutes and 300 MB in docker. Its lines end with `puzzle27v2: ok=1` when there is a way out and a secret way, nothing
+is lost and nobody is shut in.
+
+**The readings** (where the outline does not say; numbered as at the top of the file):
+1. Everything `tools/puzzle27.py` has stays: id's doors and locks AFTER (door 174 from inside, the blue card's doors
+   174 and 148, 148 one way from XB until opened from XA), id's teleporter ST -> CV AFTER, the ten-year door (TF in W,
+   and the found door's frame G), the found door's states and four swaps, the lever on the eve, the cards taken on
+   arrival AFTER, "a carried door is never put down", the swap, wide doors moved on the eve only, the back passages
+   shut, an empty frame no way at either time.
+2. Every frame takes every wide door (X in a frame of the row: H <-> XA). The lock stays with D3 alone (yellow card
+   AFTER), both ways.
+3. A leaf hung alone in any frame is a way to the gatehouse GH, by its own far side; in the row out of order each
+   leaf is still a way H <-> GH (the posts at the seams keep the lab's trap out of play; the model has no trap).
+4. The Flip: hung (by a hang or a swap) it opens onto the side that is next, and the other becomes next; taken down,
+   nothing changes; its first hang opens onto the store (ST: the store's door leaned where the Flip leans). AFTER it
+   opens onto the side it was last hung with.
+5. The Chasm is one place (its tenant and what hangs or leans in it the same from both times). The player in it has
+   the time he came in from: he moves a door there only if he came from the eve, and its far sides lead back to his
+   own time. The second reading (FAR_EVE_ONLY): a door in the far doorway joins the platform to its place on the eve
+   whatever time the player came from; AFTER that doorway is shut.
+6. The tenant starts in GH. On the eve, whenever the gate is whole and the tenant is in GH, it is in H at once. AFTER
+   it never comes through. Once in H it stays there until killed (a whole gate does not take it back). It blocks
+   nothing (no fights in the model).
+7. A kill costs no door move: in GH (from either time) or in H on the eve. A dead tenant stays dead (REVIVE, a switch:
+   back in GH whenever the player crosses the ten-year door).
+8. AFTER the wall of H is burst exactly when the tenant is in H on the eve (it cannot change while the player is
+   AFTER). Burst: H <-> PK AFTER; whole: PK is shut AFTER. On the eve PK is part of H.
+9. The found door hangs AFTER from the start in G, in PK; G and its twin are in PK.
+10. The start as the outline has it: AFTER in W, empty hands, the ten-year door leaning by TF; on the eve VIOLET
+    (NIGHT) in doorway 2, YELLOW (X) on The Chasm's platform, the Flip in the exit's rooms, the leaves in the cave, the
+    store and the south-east hall; yellow card in the store, blue in the hall. **It works as given: no starting place
+    had to change.**
+11. The ledges (CC <-> CP) are counted at both times.
+12. The leaves are told apart only by the gate's order; the gate counts as whole when the row holds the three in any
+    order (the frames are side by side and alike in every other rule: putting each in its own frame costs nothing
+    more). So the leaves are one kind, the row's frames K1 ~ K2 ~ K3, and doorways 1 ~ 2 (both in W, no lock).
+13. The walks cost nothing and are folded into the states: on the eve the player's place is his whole part (all
+    walks there are two-way); AFTER his part is what he can walk to and back from, with every card he can fetch on the
+    way. Exact for door moves, journeys, what is lost and who is shut in; the ways are written out with their walks
+    found again step by step. The state counts below are the folded ones (unfolded HL is some 2.75 million).
+The halls: HL the south-east hall (survey R1/R2), CV the cave (R3), W the west (the yard R4 or the cross-shaped hall's
+arm R5), ST the store (out on geometry, run for completeness). Kills are left out of the main runs (NO_KILL) and
+looked at on their own below.
+
+**The lines** ("moves": door moves; the secret's count adds the lever; "jrn": journeys through the ten-year door):
+
+| H | far doorway | states | plain way | secret way | secret longer by | lost | shut in | layouts at the end | ok |
+|---|---|---|---|---|---|---|---|---|---|
+| HL | by the time come from | 269096 | 10 moves, 2 jrn | 14 + lever, 4 jrn | 4 | 0 | 0 | 125 | 1 |
+| HL | to the eve only | 278000 | 10, 2 | 14 + lever, 4 | 4 | 0 | 0 | 96 | 1 |
+| W | by the time | 339332 | 10, 2 | 13 + lever, 4 | 3 | 0 | 0 | 169 | 1 |
+| W | to the eve only | 355368 | 10, 2 | 13 + lever, 4 | 3 | 0 | 0 | 137 | 1 |
+| CV | by the time | 350524 | 10, 2 | 13 + lever, 4 | 3 | **352** | **74** | 169 | 0 |
+| CV | to the eve only | 365034 | 10, 2 | 13 + lever, 4 | 3 | **380** | **142** | 137 | 0 |
+| ST | by the time | 250972 | 10, 2 | 15 + lever, 4 | 5 | **144** | 0 | 125 | 0 |
+| ST | to the eve only | 258526 | 10, 2 | 15 + lever, 4 | 5 | **104** | 0 | 96 | 0 |
+
+"Shut in with the tenant" (the player in H on the eve with it and no way out of H without a kill): 0 everywhere (the
+Flip or a door of W always leads out, and the tenant blocks nothing in the model).
+
+What all of them share:
+- **The plain way needs one leaf, never the gate**: the tenant never comes in on the shortest plain way, the gate is
+  never whole on it. It needs the Flip twice (first onto the store, for the store's leaf or just to turn it; then onto
+  the hall, for the blue card AFTER), one leaf as a way into The Chasm for YELLOW, VIOLET into the brass frame. The
+  yellow card and doorway 3 are not needed (line 8 below).
+- **The secret way never enters The Chasm** and never touches YELLOW or VIOLET: the Flip twice (three times for ST),
+  the three leaves into the row, the tenant comes in, AFTER through the burst wall to take the found door, back to the
+  eve to hang it in G, the lever, AFTER through the found door. It shares with the plain way only the ten-year door,
+  the Flip's first two hangs and the store's leaf.
+- **What is lost (CV, ST)**: always the same trap, the ten-year door hung in G behind the burst wall and the player
+  AFTER on the wrong side of a blue door without the blue card (the Flip last hung onto the store, so the hall's blue
+  card is out of reach AFTER). CV: G is in the cave, door 174 asks the blue card from W. ST: the store is reached AFTER
+  only by the Flip onto the store, from the night room, behind door 148 (blue). HL and W have no such trap (the Flip
+  onto HL is the way both to G and to the card; W needs no card).
+- The shortest ways (HL, by the time come from):
+
+
+The plain way (10 door moves, 2 journeys):
+
+```
+AFTER W   MOVE: take the ten-year door   [hand: the ten-year door]
+AFTER W   MOVE: hang the ten-year door in TF
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> NR -> XB -> XA  [via through NIGHT in D1|2]
+EVE   XA  MOVE: pick up F in XA   [hand: F]
+EVE   XA  walk XA -> XB -> NR -> W  [via through NIGHT in D1|2]
+EVE   W   MOVE: hang F in D1|2 (the Flip onto ST)
+EVE   W   walk W -> ST  [via through F in D1|2]
+EVE   ST  MOVE: pick up a leaf in ST   [hand: leaf]
+EVE   ST  walk ST -> W  [via through F in D1|2]
+EVE   W   MOVE: hang leaf in D1|2, taking F   [hand: F]
+EVE   W   walk W -> GH -> CC -> CP  [via through leaf in D1|2; ledges]  ** ledges x1
+EVE   CP  MOVE: hang F in FAR (the Flip onto HL)
+EVE   CP  MOVE: pick up X in CP   [hand: X]
+EVE   CP  walk CP -> CC -> GH -> W  [via ledges; through leaf in D1|2]  ** ledges x1
+EVE   W   MOVE: hang X in D1|2, taking NIGHT   [hand: NIGHT]
+EVE   W   walk W -> XA -> XB -> NR  [via through X in D1|2]
+EVE   NR  MOVE: hang NIGHT in BRASS
+EVE   NR  walk NR -> XB -> XA -> W  [via through X in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> GH -> CC -> CP -> HL -> CP -> CC -> GH -> W -> XA -> XB -> NR  [via through leaf in D1|2; ledges; through F in FAR; through F in FAR; ledges; through leaf in D1|2; through X in D1|2; blue door 148]  ** ledges x2
+```
+
+The secret way (14 door moves and the lever, 4 journeys):
+
+```
+AFTER W   MOVE: take the ten-year door   [hand: the ten-year door]
+AFTER W   MOVE: hang the ten-year door in TF
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> NR -> XB -> XA  [via through NIGHT in D1|2]
+EVE   XA  MOVE: pick up F in XA   [hand: F]
+EVE   XA  walk XA -> XB -> NR -> W  [via through NIGHT in D1|2]
+EVE   W   MOVE: hang F in D1|2 (the Flip onto ST)
+EVE   W   walk W -> ST  [via through F in D1|2]
+EVE   ST  MOVE: pick up a leaf in ST   [hand: leaf]
+EVE   ST  walk ST -> W  [via through F in D1|2]
+EVE   W   MOVE: hang leaf in D1|2, taking F   [hand: F]
+EVE   W   MOVE: hang F in D1|2, taking leaf (the Flip onto HL)   [hand: leaf]
+EVE   W   walk W -> HL  [via through F in D1|2]
+EVE   HL  MOVE: hang leaf in the row
+EVE   HL  MOVE: pick up a leaf in HL   [hand: leaf]
+EVE   HL  MOVE: hang leaf in the row
+EVE   HL  walk HL -> W -> CV  [via through F in D1|2]
+EVE   CV  MOVE: pick up a leaf in CV   [hand: leaf]
+EVE   CV  walk CV -> W -> HL  [via through F in D1|2]
+EVE   HL  MOVE: hang leaf in the row   [the gate is whole: the tenant comes into HL]
+EVE   HL  walk HL -> W  [via through F in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> HL -> PK  [via through F in D1|2; the burst wall]
+AFTER PK  MOVE: take the found door   [hand: the found door]
+AFTER PK  walk PK -> HL -> W  [via the burst wall; through F in D1|2]
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> HL -> PK  [via through F in D1|2]
+EVE   PK  MOVE: hang the found door in G
+EVE   PK  walk PK -> FR  [via through the found door]
+EVE   FR  MOVE: pull the lever
+EVE   FR  walk FR -> PK -> HL -> W  [via through the found door; through F in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> HL -> PK -> FR  [via through F in D1|2; the burst wall; through the found door]
+```
+
+**The tenant and the kills** (HL, by the time come from, the kills let in):
+- With kills: 517430 states. The plain way is never lost by a kill (lostFromTheWayOut 0) and needs none; the shortest
+  secret way needs none either.
+- **A kill loses the secret, always**: 245708 states are lost from the secret, every one of them with the tenant dead
+  (none with it alive). The earliest: 4 door moves in, a leaf hung in a doorway of W, the tenant killed in the
+  gatehouse before the gate was ever whole. A dead tenant never comes in, so the wall is never burst AFTER, and the
+  found door (hung AFTER in G behind that wall from the start) can never be reached. That is the outline's own rule
+  ("if the player kills it, or never lets it in, the wall is whole AFTER"), which leaves him no way back.
+- **With REVIVE** (a dead tenant stands in the gatehouse again whenever the player crosses the ten-year door):
+  587492 states, **nothing lost** from either way, ok=1; the lines otherwise as without kills (10; 14 + lever).
+  Any mending that puts the tenant back in the gatehouse after a kill would do the same; REVIVE is the plainest.
+- Shut in with the tenant: never (0 in every run). The tenant blocks nothing in the model; in the level it stands
+  in the hall, and the player's way out of the hall is the Flip's doorway (HL), a doorway of W (W) or door 174 (CV).
+
+**What is needed, and what the Flip costs** (`extras`; HL; the other halls below):
+- Cards (fewest door moves with only these cards to be had): the plain way: both 10, blue only 10, **yellow only no
+  way, none no way**: it needs the blue card (door 148 to the night room AFTER), never the yellow (doorway 3 is never
+  needed). The secret way: 14 + lever with any cards or none (HL needs no card).
+- **The Chasm AFTER is never needed**: kept out of it AFTER, the plain way is still 10 and the secret 14 + lever. (The
+  shortest plain way above does pass it AFTER, to the hall through the Flip in the far doorway, but a way of the same
+  length goes round.)
+- Journeys: the plain way needs 2 (there and back), the secret way 4; at the fewest journeys the door moves are the
+  same 10 and 14 + lever.
+- **The Flip's cost**: with two doors in its place (both sides open at once: the store's and the hall's as GREEN and
+  PINK were) the plain way is 9 and the secret 12 + lever; with a Flip whose side the player picks at each hanging, 9
+  and 14 + lever. So the Flip's rule costs **1 door move on the plain way and 2 on the secret, and no journey**: the
+  plain way hangs it once onto the store only to turn it to the hall (or to fetch the store's leaf on the way), and
+  it never has to serve both cards across a journey, because the yellow card is never wanted.
+- The other halls: W and CV the same on every line (plain: blue needed, yellow not, 10; The Chasm AFTER never needed;
+  2 and 4 journeys) except the secret's numbers: 13 + lever with any cards (CV: 14 + lever without the blue card); the
+  Flip costs 1 on the plain way and 1 on the secret (two doors: 9 and 12 + lever; a chosen side: 9 and 13 + lever).
+  ST: the plain way as everywhere; the secret 15 + lever with any cards, the Flip costing 3 on it (two doors: 12 +
+  lever; a chosen side: 14 + lever).
+
+**Where the outline and the model disagree**
+1. *"So the secret asks for the plain way's knowledge and more"* (outline, 4): **no**. The shortest secret way never
+   enters The Chasm, never moves YELLOW or VIOLET and never builds the way out; it shares with the plain way only the
+   ten-year door, the Flip's first hangs and the store's leaf. The leaves come to the row from where they lean (cave,
+   store, hall) without one ever being used as a way into The Chasm. It is longer (by 4 in HL, 3 in W and CV, 5 in ST),
+   but it is a puzzle beside the plain one, not on top of it.
+2. *"all three leaves ... the tenant let in and shut in, the house hung again for AFTER"*: by reading 6 (once in, the
+   tenant stays) the player never has to shut it in: the shortest secret way leaves the gate whole and goes AFTER at
+   once. If the tenant may walk back through a whole gate (a spider walks where it will), shutting it in costs one
+   more move (a leaf out of the row) and the shut-in must come before the journey; the model does not have that
+   reading. Nor is the house "hung again for AFTER": the Flip is already on the hall's side when the gate is made.
+3. *"the blue card lies behind one side and the yellow card behind the other, and one leaf has to serve both, by
+   journeys"* (outline, 5): **the yellow card is never needed** (no way needs doorway 3), so the Flip never has to
+   serve both sides across the ten years: it costs 1 door move on the plain way and 2 on the secret, **no journey**.
+   For the Flip's choice to matter AFTER, something the plain way needs would have to lie behind the store's side
+   AFTER (the yellow card and a use for it; or the store's leaf only reachable AFTER), which is a design change, not a
+   finding.
+4. *"If the player ... kills it ... the wall is whole AFTER"* (outline, 3): taken as written, **a kill loses the secret
+   for good** (245708 states in HL): the found door hangs AFTER behind that wall, and nothing brings the tenant back.
+   The outline's "nothing is ever lost" needs a mending rule; REVIVE (the tenant back in the gatehouse at every
+   crossing of the ten-year door) mends it completely (0 lost).
+5. *"Nothing is ever lost"*, for the cave and the store as H: **lost states** (CV 352 / 380, ST 144 / 104): the
+   ten-year door hung in G behind the burst wall and the player AFTER without the blue card on the wrong side of a blue
+   door. HL and W have none. In CV it could be mended by a way from W into the cave AFTER without the card (door 174
+   open from outside AFTER), in ST by not putting PK behind the store; both are design changes.
+6. *"The gate cannot be whole and the house's ways into The Chasm open at once"*: true as counted (three leaves), but
+   the whole gate is itself a way into The Chasm (by reading 3, H <-> the gatehouse through it); whether the gate
+   whole lets the player through to The Chasm is not said. The model lets him; nothing in the ways depends on it.
+7. The outline's starting places work as given (reading 10): no change needed.
+
+**Open choices** (for the Fable session; nothing chosen here):
+1. The hall: HL (rows R1 or R2, burst wall B1/B1' east into void, the found room east of x 2304; ok=1 in the model,
+   secret +4) or W (the cross-shaped hall's arm R5 with burst wall X1 south, the body only in the arm's pocket; ok=1,
+   secret +3). The cave fails the model (lost states) unless door 174 changes; the store fails the survey and the model.
+2. The far doorway's reading (5): both work in HL and W; "to the eve only" leaves fewer layouts at the end (96 against
+   125 in HL).
+3. A kill: REVIVE (back in the gatehouse at each crossing of the ten-year door), or another mending, or the secret
+   lost when it is killed (the outline as written; then "nothing is ever lost" does not hold).
+4. Whether a whole gate lets the tenant back into the gatehouse (then the player must shut it in: +1 move, and a
+   state where it went back would need the model again).
+5. Whether the Flip should matter AFTER (the yellow card given a use the plain way needs, e.g. doorway 3 the only
+   frame for something), or stay a cost of 1 to 2 door moves.
+6. The secret's dependence on the plain way: as it is, independent; to tie them, something of the plain way would
+   have to stand in its way (e.g. a leaf leaning in The Chasm, reached only by the plain way's leaf in a doorway).
+7. Gatehouse G1 (384 by 384, the tenant always in front of the far sides) or G2 (640 long, a bay beside the row).
+8. A flush row of three in one of id's walls needs `Piece.cut` taught three mouths at once (or one recess with three
+   portals as in the lab).
