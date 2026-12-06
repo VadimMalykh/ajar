@@ -18,4 +18,4 @@ server noarchive int ajar_flipsave = 0;      // the flip lab MODE=12 (hingetest.
 server noarchive int ajar_flipload = 0;      // ... and to load
 server noarchive int ajar_flipphase = 0;     // the cfg: 1 saved, 2 loaded
 server noarchive string ajar_flipstate = ""; // the Flip's state as saved
-server noarchive int ajar_chasm_card = 1;     // MAP27 (map27.zs): 1 The Chasm's card and its music at the step (a try-out); 0 as before
+server noarchive int ajar_chasm_music = 1;    // MAP27 (map27.zs): 1 The Chasm plays MAP24's music at both times, at the step; 0 as before

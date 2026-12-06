@@ -41833,56 +41833,44 @@ nothing on a wall and nothing changed in The Chasm; the game says it the way Doo
 3. *The door does not age* (as built already: "The Chasm's door at both times, id's as ever"): every door of the
    house is new on the eve and ten years old AFTER; this one is the same leaf at both. Nothing to build.
 
-## MAP27: The Chasm's card and music (built 2026-12-06, a try-out)
+## MAP27: The Chasm's own music at both hours (built 2026-12-06)
 
 Built by Claude on Opus from the Fable session's brief, in the worktree `map27-chasm-entering`; ZScript only, nothing
-in the map changed. Not played by hand, not heard (the tests run with `-nosound`). Unmerged until Vadim has played it.
+in the map changed. Not heard by the tests (they run with `-nosound`); heard by Vadim in play: "music was ok".
 
-**The card.** Coming into The Chasm's piece from outside it, at either time and by any way in (The Chasm's door hung
-in any doorway, its old self AFTER, back through a door hung in The Chasm's far doorway, or put there by script), id's
-intermission pictures come up over the view: `WIENTER` ("ENTERING", 102 by 12, red) and under it `CWILV23` ("THE
-CHASM", 120 by 12: Doom II's MAP24's name picture; looked at, CWILV24 is "BLOODFALLS"), from the IWAD by name. Laid
-out as Doom's WI_drawEL lays them in its 320 by 200 frame (each centred, the name 5/4 of its height under "Entering"),
-drawn by `Map27.RenderOverlay` with DTA_KeepRatio (the 4:3 frame centred on a wide screen, Doom's pixel shape, not
-stretched); "Entering" at y 30 of 200 instead of Doom's 2 (under the lines of messages at the top), the name at 45:
-the upper quarter. Fades in 10 tics, stands 88 (2.5 s), fades out 42 (140 tics, 4 s, in all); not again within 700
-tics (20 s) of the last; nothing on going out (a card still fading as the player steps out fades on). Not drawn
-over the automap. A save keeps where the player was, so a load is no coming in; the card itself is not in a save
-(`cardAt` transient): a save made while it stands loads without it. No sound of its own. Map27 is MAP27's handler
-only: no other level, not the HINGE lab.
-The Chasm is told by place: the boxes round its sectors (user_piece 3 AFTER, 4 on the eve) and 64 more for Ajar's
-recesses at its two doorways (they carry no user_piece); the house ends at y 2304, the cavern begins at 2600.
+**The card was built, played and refused**: id's "Entering / The Chasm" intermission pictures (WIENTER, CWILV23) over
+the view on coming in; Vadim, 2026-12-06: "It doesn't read like we moved to another world. Rather it's quite we forget
+delete something when we get this map from Doom wad". Taken out entirely (its drawing, state, timings, checks, shots).
 
-**The music.** `AjarClassic.WorldTick` (classic.zs), on MAP27 alone (`Map27.ChasmMusic`, null elsewhere): in The
-Chasm MAP24's own track (`D_THEDA3`, its sectors' user_music) at both times, and the step into or out of it is an
-event, made at once as a door to another time is, both ways; outside, the house's as before (AFTER `D_ROMER2`, the eve
-`AJM_EMY3`). Every other level's music, the 30 s minimum and the wait elsewhere untouched. While the music lever has
-the music off the time (`th.musicOff`) all is as before (by place, with the wait).
+**The music.** `AjarClassic.WorldTick` (classic.zs), on MAP27 alone (`Map27.ChasmMusic`; Map27 is MAP27's handler
+only, so nothing elsewhere): in The Chasm MAP24's own track (`D_THEDA3`, its sectors' user_music) at both times, and
+the step into or out of it is an event, made at once as a door to another time is, both ways, by any way in or out;
+outside, the house's as before (AFTER `D_ROMER2`, the eve `AJM_EMY3`). Every other level's music, the 30 s minimum
+and the wait elsewhere untouched. While the music lever has the music off the time (`th.musicOff`) all is as before
+(by place, with the wait). A save keeps which side of the step the player was (`AjarClassic.chasmWas`): a load makes
+no change. The Chasm is told by place: the boxes round its sectors (user_piece 3 AFTER, 4 on the eve) and 64 more for
+Ajar's recesses at its two doorways (they carry no user_piece); the house ends at y 2304, the cavern begins at 2600.
 
-**The switch.** `ajar_chasm_card` (src/cvarinfo.txt, `server noarchive int`, default 1 on this branch): 0 turns off
-both the card and the music change (MAP27 as on main). From the command line:
-`MAP=MAP27 ./run.sh +set ajar_chasm_card 0` (run.sh passes its arguments on to gzdoom); in the console
-`ajar_chasm_card 0` at any time.
+**The switch.** `ajar_chasm_music` (src/cvarinfo.txt, `server noarchive int`, default 1): 0 gives MAP27's music as
+before (the eve's in The Chasm on the eve; AFTER MAP24's after the usual wait). From the command line:
+`MAP=MAP27 ./run.sh +set ajar_chasm_music 0` (run.sh passes its arguments on to gzdoom); in the console
+`ajar_chasm_music 0`.
 
-**Files.** `src/zscript/map27.zs` (the card, the box, ChasmMusic), `src/zscript/classic.zs` (chasmWas, the event),
+**Files.** `src/zscript/map27.zs` (the box, ChasmMusic), `src/zscript/classic.zs` (chasmWas, the event),
 `src/cvarinfo.txt`, `src/zscript/map27test.zs` (MODE 10; MODE 6's `musicChasmEve` wants MAP24's with the cvar 1, the
-eve's with 0), `tools/smoke_MAP27_10.cfg` (three shots, a save and a load).
+eve's with 0), `tools/smoke_MAP27_10.cfg` (a save and a load).
 
-**Tests** (headless, packages made from main's at 10bc1dd with the changed .zs and cvarinfo.txt swapped in):
-- MAP27 MODE 10, the card and the music: `map27Done=1 checks=26 failed=0` with the cvar 1 and with 0 (each check
-  wants what the cvar says). With 1: the card up at the step in through The Chasm's door in doorway 3 on the eve and
-  MAP24's music changed at that step; whole at 1 s, gone 140 tics after it came (and so at 5 s); out and in again
-  within 20 s: no card, the music changed at once both ways; AFTER through doorway 3's old self 30 s later: the card
-  again, the music at once both ways; put into the cavern by script: the card; saved there with the card up, put out,
-  loaded: no card at the load, MAP24's music as saved. With 0: never a card, the eve's music in The Chasm, AFTER
-  MAP24's not at the step (the wait).
+**Tests** (headless, packages made from main's with the changed .zs and cvarinfo.txt swapped in):
+- MAP27 MODE 10, the music: `map27Done=1 checks=18 failed=0` with the cvar 1 and with 0 (each check wants what the
+  cvar says). With 1: on the eve through The Chasm's door in doorway 3, MAP24's music changed at the step in; out, in
+  and out again, each change at its step; AFTER through doorway 3's old self 10 tics after the house's music came
+  (no 30 s), MAP24's at the step in and the house's at the step out; put into the cavern by script: MAP24's; saved
+  there, put out (the eve's music), loaded: MAP24's as saved, no change made by the load. With 0: the eve's music in
+  The Chasm, AFTER the house's still playing at the step in (the wait).
 - MAP27 MODE 6: `map27Done=1 checks=68 failed=0` (cvar 1 and 0; main's 68, 0). MODE 1: `map27Done=1 checks=55
   failed=0` (cvar 1 and 0; main's 55, 0).
 - MAP25 MODE 6 (Doom's music wherever Doom is): `openDoorDone=1 checks=22 failed=0` (main's the same). MAP26 MODE 6
   (Musics26): `map26Done=1 checks=26 failed=0` (main's the same). HINGE MODE 1: `hingeDone=1 checks=30 failed=0`
   (main's the same).
-- Shots (819 by 512, looked at): the card whole, centred, not stretched, readable over the cavern's dark roof, just
-  inside The Chasm on the eve and AFTER (the same view: The Chasm is id's at both times) and at the ledges' mouth.
 
-**Not done, not tested.** Not played by hand; not heard. The fade not seen moving (shots only). Whether the card
-reads as "another map of Doom" and not as a level's title is Vadim's to say.
+**Not done, not tested.** Not played by hand since the card was taken out (the music is as Vadim played it).

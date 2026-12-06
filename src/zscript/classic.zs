@@ -105,7 +105,7 @@ class AjarClassic : EventHandler
 	// music, the player's time changed since the last tic (a door to another time, the music lever th.musicOff), the
 	// last fight (lastFight); the 30 s then count from it. (The reel, time.zs, and then.zs's music by time are not
 	// this handler's.)
-	// MAP27 alone (map27.zs, "The Chasm announces itself", a try-out; the cvar ajar_chasm_card, else as above): in The
+	// MAP27 alone (map27.zs, "The Chasm's own music at both hours"; the cvar ajar_chasm_music, else as above): in The
 	// Chasm's piece MAP24's own music at both times (Map27.ChasmMusic), and the step into or out of it is an event, both
 	// ways. Not while the music lever has the music off the time (th.musicOff: by place with the wait, as before).
 	override void WorldTick()
