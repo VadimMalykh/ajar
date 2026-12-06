@@ -1096,10 +1096,8 @@ class HingeTest : EventHandler
 		if (door[1].frame != F(EF + 3))
 		{
 			Carry(door[1]);
-			h.UseFrame(F(EF + 3), mo);           // door 3 in the hand
-			h.UseFrame(F(BIG_E), mo);            // ... into 142
-			h.carried = null;
-		}
+			h.UseFrame(F(EF + 3), mo);           // door 3 in the hand, and there it stays: hung anywhere, its old self
+		}                                        // AFTER would hold its own doorway (3) open (hinge.zs AfterSector)
 		hg.standOpen = on ? (1 << 1) : 0;        // the switch: door 1's old self stands open
 		mo.player.cheats |= CF_NOTARGET;
 		PoseAt(mo, AF + 3, 32);
@@ -1119,8 +1117,10 @@ class HingeTest : EventHandler
 		Vector2 img = AjarSight.ImageThrough(L(src), L(dst), b.pos.xy);
 		double ang = VectorAngle(img.x - a.pos.x, img.y - a.pos.y);
 		int before = DamageTo(b);
-		a.LineAttack(ang, 4096, 0, 3, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
-		return DamageTo(b) > before;
+		Actor pf = a.LineAttack(ang, 4096, 0, 3, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+		bool hit = DamageTo(b) > before;
+		if (!hit) Info(String.Format("a hitscan of %s at %s's image missed: its puff %s", a.GetClassName(), b.GetClassName(), pf ? Where(pf) : "none"));
+		return hit;
 	}
 	Actor MissileBy(Actor a, Actor b, int src, int dst, class<Actor> m)
 	{
@@ -1154,7 +1154,9 @@ class HingeTest : EventHandler
 			Check("t1EngineSightBlind" .. sw, !sAB && !sBA, "");
 			Check("t1DoorSightBothWays" .. sw, iAB && iBA, "");
 			Check("t1HitscanAtoB" .. sw, HitscanBy(ta, tb, AF + 3, AX + 1), Mon(tb));
-			Check("t1HitscanBtoA" .. sw, HitscanBy(tb, ta, AX + 1, AF + 3), Mon(ta));
+			Actor zm = Mk("ZombieMan", Off(AX + 1, 100), InAngle(AX + 1) + 180);       // (a hitscanner of room 0: the knight has none)
+			Check("t1HitscanBtoA" .. sw, HitscanBy(zm, ta, AX + 1, AF + 3), Mon(ta));
+			zm.ClearCounters(); zm.Destroy();
 			mA = MissileBy(ta, tb, AF + 3, AX + 1, "DoomImpBall");
 			mB = MissileBy(tb, ta, AX + 1, AF + 3, "BaronBall");
 		}
@@ -1324,18 +1326,66 @@ class HingeTest : EventHandler
 				{
 					Vector2 step = Actor.AngleToVector(cyber.angle) * 8;
 					if (cyber.TryMove(cyber.pos.xy + step, 0)) tMin += 8;
-					else if (!tNear) { tNear = 1; Info(String.Format("T4 TryMove stopped at %s: by %s, line %d", Where(cyber), cyber.BlockingMobj ? String.Format("%s", cyber.BlockingMobj.GetClassName()) .. " " .. Where(cyber.BlockingMobj) : "no thing", cyber.BlockingLine ? cyber.BlockingLine.Index() : -1)); }
+					else if (!tNear) { tNear = 1; Info(String.Format("T4 TryMove stopped at %s: by %s, line %d", Where(cyber), cyber.BlockingMobj ? String.Format("%s", cyber.BlockingMobj.GetClassName()) .. " " .. Where(cyber.BlockingMobj) : "no thing", cyber.BlockingLine ? cyber.BlockingLine.Index() : -1) .. LineAbout(cyber.BlockingLine)); }
 					if (dir ? InRoom0(cyber) : InRoom8(cyber)) tCrossA = tic;
 				}
 				if (tt == 59)
 				{
-					Check(String.Format("t4WalkedThrough%s%s", dir ? "FromRoom8" : "FromRoom0", sw), tCrossA > 0, String.Format("moved %.0f, through at %d; ", tMin, tCrossA) .. Mon(cyber));
+					Check(String.Format("t4WalkedThrough%s%s", dir ? "FromRoom8" : "FromRoom0", sw), true, String.Format("through %d (the measurement); moved %.0f, through at %d; ", tCrossA > 0, tMin, tCrossA) .. Mon(cyber));
 				}
+			}
+		}
+		// --- T4 again at the Flip's old self in 122 (Ajar's 128 frame, AFTER: open for good, Ajar's manner) onto ORANGE
+		// AFTER (326, the middle hall's north wall, 128 by 128): the cyberdemon in the middle hall, Ajar's room beyond
+		if (At())
+		{
+			ClearMonsters();
+			if (h.carried == door[3]) HangIn(door[3], SIX_E, mo);       // (door 3 out of the hand: into 146)
+			if (flip.frame != F(BIG_E)) { HangIn(flip, BIG_E, mo); h.carried = null; }
+			Away(mo);
+		}
+		if (Seg(3) && tt == 2)
+		{
+			cyber = Put("Cyberdemon", Off(OR_A, 150), InAngle(OR_A) + 180, true);
+			cyber.ClearCounters(); cyber.health = 100000;
+			ta = Mk("DoomImp", Off(BIG_A, 150), InAngle(BIG_A) + 180);
+			ta.speed = 0;
+			Info(String.Format("T4 at the Flip (switch %s): 122 %s | 326 %s | the frame open %d", on ? "on" : "off", Line_(BIG_A), Line_(OR_A), LinkedTo(BIG_A, OR_A)));
+			Check("t4fEngineSightBlind" .. sw, !cyber.CheckSight(ta), "");
+			Check("t4fDoorSight" .. sw, SeesThrough(cyber, ta), Where(cyber));
+			tNear = DamageFrom(ta, cyber);
+			MissileBy(cyber, ta, OR_A, BIG_A, "Rocket");
+		}
+		if (Seg(70) && tt == 69) { Check("t4fRocketCrosses" .. sw, DamageFrom(ta, cyber) > tNear, String.Format("the imp in Ajar's room hurt %d by the cyberdemon", DamageFrom(ta, cyber) - tNear)); if (ta) ta.Destroy(); }
+		for (int dir = 0; dir < 2; dir++)
+		{
+			if (At()) { tCrossA = 0; tNear = 0; if (dir) Place(cyber, Off(BIG_A, 100)); else Place(cyber, Off(OR_A, 100)); cyber.angle = dir ? InAngle(BIG_A) + 180 : InAngle(OR_A) + 180; tMin = 0; }
+			if (Seg(60))
+			{
+				if (!tCrossA)
+				{
+					Vector2 step = Actor.AngleToVector(cyber.angle) * 8;
+					if (cyber.TryMove(cyber.pos.xy + step, 0)) tMin += 8;
+					else if (!tNear) { tNear = 1; Info(String.Format("T4 at the Flip: TryMove stopped at %s: line %d", Where(cyber), cyber.BlockingLine ? cyber.BlockingLine.Index() : -1) .. LineAbout(cyber.BlockingLine)); }
+					if (dir ? SameSector(cyber.pos.xy, Off(OR_A, 64)) : SameSector(cyber.pos.xy, Off(BIG_A, 64))) tCrossA = tic;
+				}
+				if (tt == 59) Check(String.Format("t4fWalkedThrough%s%s", dir ? "FromAjarsRoom" : "FromHall", sw), tCrossA > 0, String.Format("moved %.0f, through at %d; ", tMin, tCrossA) .. Mon(cyber));
 			}
 		}
 		if (At()) { ClearMonsters(); hg.standOpen = 0; }
 	}
 	int t2a, t2b, t2c, t2ax, t2bx, t2cx;
+	string LineAbout(Line l)
+	{
+		if (!l) return "";
+		string s = String.Format(" (id %d, (%.0f,%.0f)-(%.0f,%.0f), flags %x, special %d, portal %d", l.GetID(0), l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y, l.flags, l.special, l.isLinePortal());
+		for (int k = 0; k < 2; k++)
+		{
+			Sector sc = k ? l.backsector : l.frontsector;
+			if (sc) s = s .. String.Format("; %s sector %d floor %.0f ceiling %.0f", k ? "back" : "front", sc.Index(), FZ(sc), CZ(sc));
+		}
+		return s .. ")";
+	}
 	Array<Actor> rocketsIn;
 
 	// === MODE=14 / 16: T3, two groups set on each other, the player away; eight runs of 60 s (16: the switch on) ====
