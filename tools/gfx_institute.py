@@ -767,6 +767,26 @@ def pump_lamp(n):
     return im
 
 
+def roof_light(n):
+    """MAP27's round hall on the eve (look 3 only): its roof-light, glazed panes in a dark iron frame, two by two to
+    the flat (32 square, each crossed by a thin glazing bar), the glass pale with the day behind it, a little grime
+    along the panes' lower edges."""
+    iron, glass = (52, 48, 40), (244, 240, 218)
+    im = Img(64, 64, iron)
+    rnd = random.Random(1590 + n)
+    for gy in (0, 32):
+        for gx in (0, 32):
+            g = shade(glass, 0.95 + 0.05 * rnd.random())
+            im.rect(gx + 3, gy + 3, gx + 29, gy + 29, g)
+            im.rect(gx + 15, gy + 3, gx + 17, gy + 29, shade(iron, 1.3))     # the glazing bar
+            for _ in range(rnd.randrange(8, 14)):                # grime along the lower edge
+                im.set(gx + 3 + rnd.randrange(26), gy + 28 - rnd.randrange(3), shade(g, 0.82))
+            im.rect(gx + 4, gy + 4, gx + 14, gy + 5, (255, 254, 244))        # the light caught on its top edge
+    im.frame(0, 0, 64, 64, shade(iron, 0.75), 2)                 # the main frame, heavier
+    im.noise(3, 1590 + n)
+    return im
+
+
 def ceiling(n, part):
     rnd = random.Random(1500 + n * 7 + ord(part))
     if n == 1:
@@ -1374,6 +1394,8 @@ def make(out, signs={}, faces={}, looks=LOOKS):
         for part in "LCAPE":
             put("flats", name("K" + part, n), ceiling(n, part))
         put("flats", name("KQ", n), pump_lamp(n))
+        if n == 3:                                               # MAP27's round hall on the eve: its roof-light
+            put("flats", name("KR", n), roof_light(n))
     for (n, part, s, shift, w, oh), nm in signs.items():
         put("textures", nm, sign(int(n), part, s, shift, w, oh))
     for (n, part, shift, keys, s), nm in faces.items():

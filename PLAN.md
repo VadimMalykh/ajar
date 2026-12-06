@@ -284,18 +284,19 @@ frame takes any door" (below: the other maps' frames stay owed there).
 
 ### MAP27 "Vacant Possession"
 
-Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling Base: stage 1 as built (2026-12-05)"
-and "MAP27 on Refueling Base: stage 2 as built (2026-12-06)", at the end: the house at two times, its three doorways
+Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling Base: stage 1 as built (2026-12-05)",
+"MAP27 on Refueling Base: stage 2 as built (2026-12-06)" and "MAP27 on Refueling Base: the eve's look pass (built
+2026-12-06)", at the end: the house at two times, its three doorways
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - ~~**A: The house is to be Refueling Base, not Monster Condo**~~ (Vadim, 2026-12-05): built in two stages,
   2026-12-05 and 2026-12-06.
-- **A: the eve's look pass with shots** (stage 3): the Institute's look stands room by room from
-  `looktry.HAND["MAP10"]`, plain and not looked at with Vadim. By name: **the yard's roof** (it keeps id's sky),
-  **the round hall's roof-light and its dark block** (id's hole to the sky, the block in its middle), **the pods as
-  booths**, **the cave's and the caves' walls on the eve** (papered as rooms), **AFTER's near-black south-east hall
-  and cave in the shots** (id's light). `AJAR_LOOK27=0` is kept but untested on Refueling Base.
+- ~~**A: the eve's look pass with shots**~~ (stage 3): built 2026-12-06, "MAP27 on Refueling Base: the eve's look
+  pass (built 2026-12-06)": the yard roofed, the round hall's roof-light, the pods as booths, the caves as the
+  Institute's cellars. Not looked at with Vadim yet (the pairs sheet look3.jpg is for that). AFTER's near-black
+  south-east hall and cave stay id's light (AFTER is id's in every texel). `AJAR_LOOK27=0` is kept but untested on
+  Refueling Base.
 - **A: Not played by hand, and no fight tuned.** Every walk and fight ran in the tests only, id's monsters held
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, the lava pits' pads (AFTER a fall costs 40 to 60 health), and the cave AFTER with id's cyberdemon
@@ -40080,3 +40081,57 @@ the gate shut and open, the secret way.
 
 **Not done, not tested.** Not played by hand; no fight tuned (the cyberdemon stands between the ledge and the found
 door on skills 3 to 5). The eve's look pass (stage 3).
+
+## MAP27 on Refueling Base: the eve's look pass (built 2026-12-06)
+
+Built by Claude on Opus from the Fable session's brief (stage 3), in the worktree `map27-refuel-look`; not played by
+hand. Only the eve changes, and only how it looks: no rule, way, door or test of the rules; AFTER is id's. The
+Institute's walls are as they were (look 3, MAP11's Post Box, look27.ROWS); what changed is which kind some places
+are (look27.RECAST) and what covers the sky. All of it in `tools/look27.py`; one flat added to
+`tools/gfx_institute.py`.
+
+**What each place became.**
+- **The yard** (40, 41, 103, 104, 105): a roofed gallery. The hall's lit ceiling AJIKE3 at id's height (256: no wall
+  shows a missing upper, the yard's walls ran to 256 already), the eve's light (id's + 64, 240), id's blinking and
+  flickering lights (specials 2, 3, 17) steady. Its three lamp posts (48, 102, 106: 32 by 32 in niches of its walls,
+  248 high) are filled to the roof (their floor raised to 256): with a roof they read as a gap under the ceiling,
+  filled they are the gallery's plain wall. Chosen by the shot. 42, 43, 63, 64, 97 and 46 were never under the sky.
+- **The round hall** (95, id's opening to the sky): a roof-light, the new flat AJIKR3 (glazed panes in a dark iron
+  frame, two by two to the flat, each crossed by a glazing bar; look 3 only), at id's height 208; light 255 over 95
+  and 47 round it (the hall 240). None of look 3's ceilings read as a roof-light (KE and KC a bare tube, KQ the pump
+  room's caged lamp). The "dark block in its middle" of the Owed line was the two island pods' dark-tiled faces:
+  they are the booth's wall now.
+- **The four pods** (98, 110, 113, 115 and their arches 112, 111, 114, 116): the cloakroom (booths), inside and out:
+  the hall's sides within 40 of a pod (lines 17 to 22, 93, 389 to 396, 551 to 555, 886 to 893) wear the booth's
+  wall CK; their floors the cloakroom's (FC), no nukage, no damage. Their arches as they were.
+- **The caves**: the pump room (the Institute's cellars: dark tiles, PU; the wet floor FP; the vaulted ceiling KP)
+  for the cave way 117, the round cave 118 and 109, the passage 156, 150, 155, 154, 153 (id's grey cement, a cave's),
+  and the whole cyberdemon's cave (167 to 171, 173, 179, 183 to 185, the ledge 180, the bay, the windows 181 and 182,
+  whose id's grating MIDSPACE is kept). 172 and door 174 stay the corridor (the octagon's side).
+- **The nukage cave by the start** (139, 127, 140): water, Doom's FWATER1, harmless (as before); 119 and 120 to 122
+  keep the pump room's wet floor and lamp.
+- **The found room** on the eve stays the lab, as built.
+
+**The sky on the eve.** id's sky sectors of Refueling Base: 40, 41, 48, 95, 102, 103, 104, 105, 106; all roofed (the
+build asserts that this is the whole list). Nothing on the eve is under the sky now, The Chasm's included (MODE 4
+lists the eve's sky sectors: none).
+
+**Tests.** MODE 4 gains three checks (61): eveHouseRoofed (no sector of the eve's house under the sky),
+eveRoofLightBrightest (47 and 95 at 255, AJIKR3, the hall below), eveNoLiquidButWater (no liquid floor on the eve's
+house but the nukage cave's three sectors of FWATER1, no damage). MODE 9 keeps its 56 views and adds 20 (56 to 75),
+each place on the eve then AFTER from the same camera: the yard north (the yard south is 20, 21), the round hall from
+the neck's mouth (from there the roof-light is only a band under the hall's ceiling: the island pods and the hall's
+ceiling at 200 hide it) and from its east side (where it reads), a pod from outside and from inside, the round cave,
+the cave way, the nukage cave, the cyberdemon's cave from the stairs' top (the annex's north end: the stairs
+themselves see none of it) and from the ledge's mouth. id's held monsters with no room aside are hidden for a shot.
+The pairs sheet for Vadim, each place before and after: `look3.jpg` (scratch).
+
+**What still reads as Doom** (Claude's judgement from the sheets). id's geometry everywhere: the round hall's
+octagonal shell and its sunken middle, the yard as a 320 wide, 1500 long trench (as a gallery it is very long and
+bare), the caves' bent walls and the nukage cave's pillars. The water is Doom's saturated blue FWATER1. The pump
+room's dark tiles over every cave make long runs of one wall; the cyberdemon's cave as a cellar 700 wide has nothing
+in it. The roof-light seen at a slant is a fine grid, more an office ceiling than glass over a hall. id's window
+grating in the cave. The pods' arches open the whole front (id's doors made arches): booths with no counter.
+
+**Not done.** Not played by hand; no fight tuned. Nothing hung or dressed (no pictures, no booth furniture); the
+eve's light kept as stage 1 made it.
