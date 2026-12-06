@@ -290,6 +290,22 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: what is built is a first playable version, not the map.** Vadim, 2026-12-06, after playing it, when the
+  session answered "what's next" with MAP28 and no word of what MAP27 owes: "Do you want to say that map27 is
+  completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
+  secret way and the eve's surfaces, and nothing more. What he misses he has not said (asked 2026-12-06). What a
+  second version wants as Claude (Fable) sees it, beside the items below; not agreed:
+  - *The eve is bare.* It has the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
+    hangs no picture and adds nothing that stands (`PICTURES = ()`; id's things are taken out, none of the
+    Institute's put in). No furniture, notice, plate, picture or machine in any room, so no room says what it was
+    in the Institute, and nothing there can carry the errand or a memorable thing. MAP17 and MAP18 got things of
+    their own in front of the Institute's walls (look 4); this house has none.
+  - *What the look pass itself left* ("What still reads as Doom", in its section): the gallery 1500 long and
+    bare, the cyberdemon's cave a cellar 700 wide with nothing in it, the booths with no counter, the roof-light
+    reading as an office ceiling, the pool Doom's saturated blue.
+  - Proposed: a look board of the eve's rooms with their own things, room by room (the usual board), the
+    memorable things of the seven parts decided on the same board; then the fights from his play. The errand's
+    words and the way out wait for MAP28's outline.
 - ~~**A: The house is to be Refueling Base, not Monster Condo**~~ (Vadim, 2026-12-05): built in two stages,
   2026-12-05 and 2026-12-06.
 - ~~**A: the eve's look pass with shots**~~ (stage 3): built 2026-12-06, "MAP27 on Refueling Base: the eve's look
@@ -383,7 +399,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   the Institute's ("MAP27: the eve wears the Institute's look"); its parts, with id's geometry and that look, walked
   in earlier levels, are the "seen early". **To add**: the tall room with piers west of the yard's north end (24),
   the yard as the roofed gallery, the pool cave by the start, the octagon, the cross-shaped hall with the small room
-  of four green pillars (58, 70), the store with its bays, the south-east hall with its two tall closets. **To
+  of four green pillars (58, 70), the store with its bays, the south-east hall with its two tall closets (named by him a second time, 2026-12-06,
+  with a picture from play: "this place is a good candidate to appear in some earlier map"; Claude's reading: the
+  part to place first). **To
   avoid**: the round hall and its pods. **Something memorable** in some of them, the same in the early map and in
   MAP27: "something that user would surely remember from earlier map and recognize in map27, where he knows that
   it's Doom map"; what, he left open. Nothing designed: which part in which map, by which way in, and the
@@ -40180,6 +40198,13 @@ add some parts of it to earlier institute mapts (11-20). This is for owed plans 
 [six pictures] To avoid - [two pictures]", and: "Some of then in earlier maps (and later in map27) should have
 something memorable, not sure what exactly, but something that user would surely remember from earlier map and
 recognize in map27, where he knows that it's Doom map". A ninth picture a few minutes later: "This also to add".
+A tenth, later the same day, from play: "Also keep that in plan - this place is a
+good candidate to appear in some earlier map". The tenth is not kept as a file. It shows a wide hall on the eve from
+well back: the hall's green wall with the red line and grey blocks over it, the yellow lines on the floor, and in the
+far wall two tall narrow openings side by side between grey piers, the booth's green and cream inside them, a lower
+ceiling to their left and right. Claude's reading: picture 9's place again, the south-east hall (62) and its two tall
+closets (88, 86) with the low aisle (84), seen from further south. If he meant another place, the table below is to be
+put right. Named twice, it is the part to place first.
 
 **The pictures, read.** He named no place in words; the places are Claude's (Fable's) reading of the pictures, from
 the eve's room kinds (`looktry.HAND["MAP10"]`, `look27.RECAST`), id's sector boxes and things in the wad, and the look
