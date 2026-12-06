@@ -337,6 +337,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
+  story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
+  own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
+  tasks `map27-door-tests` (the log, on a board first), `map27-chasm-war`, `map27-chasm-entering` (the music).
+  "MAP27: the door explained by the log and by play", at the end.
 - **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
   is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
   board to come: "MAP27: The Chasm stays as id made it; the door is what gets explained", at the end.
@@ -41810,3 +41815,29 @@ doors cannot be either hour.
   bought by its fight. No door is carried through into the other hour. This changes the puzzle; the model is asked
   (variant D of `map27-v2-model`).
 Not agreed; his to say. With it "The Chasm is one place" (the outline, 1) is built as one copy, not two kept in step.
+
+## MAP27: the door explained by the log and by play (Vadim, 2026-12-06; being built)
+
+**Vadim**, 2026-12-06, of The Chasm's two ways back shown side by side ("MAP27: the music accepted; an effect on
+entering; The Chasm between the hours"): "Not sure about two ways side by side. So it kind of showing you past or
+future? How it explains that it's another world by itself and not different time?" **Withdrawn** by Claude as an
+explanation: it shows only what The Chasm is not (neither hour), by exclusion, and can as well be read as a place
+that shows the past and the future. (The model's variant D, asked before, is then only a puzzle question; not to be
+built on its account.)
+
+Claude then: "not another time" is a negative, and a picture or an effect cannot state a negative; only words in the
+story's own voice can, or the player's own experience over the level. And asked whether it needs explaining at all
+once The Chasm is at war on the eve (his first puzzlement was a Doom place with no monsters). **Vadim**: "'Words in
+the story's own voice ... The player's own experience over the level ...' Yes let's try this. But today I cannot kill
+anything in the eve, because there's nothing there, I assume you're going to add some monsters?"
+
+**Decided, and what is built for it.**
+- *The words*: the Institute's log by the door (option A of the board `map27-door-tests`: the test station, two
+  clocks that agree, the line reel, the page read by USE). He sees the board and the wording first.
+- *The experience*: task `map27-chasm-war` (a worker on Opus, started 2026-12-06): The Chasm at war on the eve as
+  AFTER; tenants at skills 1 and 2 too (id's skill-3 set in id's places, a cacodemon for anything heavier); one
+  place (kills, items and raised pits the same from both hours; sewn once if the hinge code allows, else two copies
+  kept in step); its tenants do not leave it (they fire through the open door; Claude's decision, told to him, his
+  to overrule). Independent of the gate, the Flip in the level and the secret; to be played by him from its worktree
+  before the merge.
+- *The music*: The Chasm's own track at both hours from the step ("music was ok"); the card taken out; to be merged.
