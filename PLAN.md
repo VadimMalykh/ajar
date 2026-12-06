@@ -304,6 +304,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   ones, yes let's add 1 and 2 to the level"**: the Flip door and the tenants set on each other. Owed: the flip lab
   (the door type and what the engine does with monsters at an old door), then the second version's outline with
   both in it, to be read by him before it is built: "MAP27: the Flip door and the tenants, decided", at the end.
+- **A: what The Chasm is on the eve is not told.** Vadim, 2026-12-06: behind the Doom door on the eve "it's not
+  the past, because it's wearing the Doom look, but also looks like not the future (no monsters there). What's the
+  idea here?" The idea and why it does not read, with Claude's proposals (for the second version's outline; not
+  agreed): "MAP27: what The Chasm is on the eve", at the end.
 - **A: what is built is a first playable version, not the map.** Vadim, 2026-12-06, after playing it, when the
   session answered "what's next" with MAP28 and no word of what MAP27 owes: "Do you want to say that map27 is
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
@@ -40787,3 +40791,33 @@ tenant then walks into whatever part of the house the Flip hangs in. That is ide
 and the cave is where the found door hangs, so the secret would ask for the door that lets him out. To be laid out
 with the model before it is put to Vadim, together with his two notes from play (the secret easier than the plain
 way; The Chasm optional AFTER), which he has not answered and which this may answer differently.
+
+## MAP27: what The Chasm is on the eve (Vadim's question, 2026-12-06; nothing built)
+
+**Vadim**, 2026-12-06: "Also could you explain that doom door in the eve, what's idea? I'm not sure if I understand.
+All other is clear, doom word is future, and institute is a past, before it was occupiped by doom world. But what's
+besides that door - I'm not sure I get it. It's not the past, because it's wearing the Doom look, but also looks like
+not the future (no monsters there). What's the idea here?"
+
+**What was meant** (Claude on Fable; told to him the same day). The house is ours: on the eve it is the Institute,
+AFTER Doom has taken it, so it has two looks. The Chasm is not ours and never was: it is a place of Doom's own
+world ("a door of another address, delivered here by mistake", the concept's "foreign doors"). Such a place has no
+Institute past, so on the eve it wears what it always wore; and ten years before Doom came here, nobody of Doom's is
+standing in it yet. So it is the past, of a place that was Doom's all along.
+
+**Why it does not read.** Nothing in the level says any of that. The look pass gave the eve the Institute's look
+"but for The Chasm" as a matter of work, and "nobody, nothing to take, the nukage harmless" was the eve's rule for
+every room. What the player sees is a third thing with no name: Doom's walls, Doom's sky, and peace. And it leaves a
+question the level never asks aloud: what a door onto Doom's world is doing in the Institute's cellar ten years
+before Doom.
+
+**Proposals, for the second version's outline** (none agreed):
+1. *Say whose it is.* The Institute's tag on the leaf, in the hand of MAP22's depot tag ("FOUND IN THE YARD. NOT
+   OURS."): found, not ours, not to be hung. One thing, and the question is asked by the level itself.
+2. *The place is not empty, it is not awake.* On the eve The Chasm keeps its own: Doom's light, its nukage that
+   hurts as it does AFTER (the eve's "harmless" was the house's rule), and its tenants there already, asleep and far
+   off across the nukage where no ledge leads, deaf to the player: seen, not fought. "The eve has no fights" holds.
+   Then the eve side reads as Doom's world before it moved, and AFTER as the same place with its tenants gone out
+   into ours.
+3. With the Flip door ("MAP27: the Flip door and the tenants, decided"): if the door of another address becomes the
+   Flip, both its addresses are Doom's, and what stands behind each on the eve is the same matter, settled once.
