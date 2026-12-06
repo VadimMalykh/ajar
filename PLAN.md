@@ -41784,3 +41784,29 @@ it was built, he had said "It's ok (with Doom's entering)": the built thing chan
 - **Refused so far** for "this door leads into Doom's own world, not another time": a tag on the door; The Chasm's
   look changed; a mirror; a plan with threads; a pictogram chart; Doom's "Entering" card. **Still to be seen**: the
   board `map27-door-tests` (the Institute's test station with its log; the gauges on the door; the time ruler).
+
+## MAP27: the music accepted; an effect on entering; The Chasm between the hours (Vadim and Claude, 2026-12-06; nothing built)
+
+**Vadim**, 2026-12-06: "Yes, music was ok" (The Chasm's own track at both hours, from the step: kept; the card is
+taken out of the branch `map27-chasm-entering` and the rest merged). And, thinking on: "Maybe some effect, to show
+that we kind of teleporting once we enter? But again it won't explain that we're moving to another place, not
+throught time."
+
+**Claude's answer, told to him.** He is right about the effect, and there is no contrast to lean on either: the time
+doors of this game are crossed with no effect at all (looked up: then.zs has a shimmer only for NOW changing under
+the player, not for crossing), so an effect on this door alone would say "this door is special" and no more.
+
+**The proposal: The Chasm between the hours.** What tells a place from a time is that from a place outside our time
+both our hours are there at once. A door hung in a doorway on the eve hangs there AFTER as its old self, so The
+Chasm's door already has two ways into the house: the doorway on the eve and the same doorway AFTER. Today each
+copy of The Chasm shows one of them. Proposed: The Chasm is one place, and just inside its door stand the two ways
+back **side by side** (with the gate: the eve's three mouths in one wall of the gatehouse, AFTER's three in the wall
+opposite). Through one the player sees the doorway's room quiet, lit and the Institute's; through the other the same
+room ten years on, Doom's. Both at once, from one spot, with no word: a place from which both hours are only two
+doors cannot be either hour.
+- *As a window only*: the mouth of the hour he did not come from is barred (seen through, not walked through). The
+  puzzle and the model are untouched.
+- *As a way*: he may leave by either mouth, and The Chasm is a second way between the hours beside the ten-year door,
+  bought by its fight. No door is carried through into the other hour. This changes the puzzle; the model is asked
+  (variant D of `map27-v2-model`).
+Not agreed; his to say. With it "The Chasm is one place" (the outline, 1) is built as one copy, not two kept in step.
