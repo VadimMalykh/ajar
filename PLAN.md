@@ -40609,7 +40609,7 @@ things, on a grid of 4; a part that falls in two is a way cut; a nook too narrow
   across its mouth (a wall sprite on the store's side) with a notice SEALED / BY ORDER / NO ENTRY, and two unseen solid
   blocks (r 32) filling the bay behind them. Its number (4) over it.
 - M5, booths A and B: closets 88 and 86 (the hall's north side): a large stencilled A and B on the back walls high
-  (z 150), the same instrument on its stand in each (solid r 10, (1216, 426) and (1600, 426), behind the tests' walks'
+  (z 120), the same instrument on its stand in each (solid r 10, (1216, 426) and (1600, 426), behind the tests' walks'
   end at y 376), BOOTH A, BOOTH B plates on their west walls.
 - M6, four columns: a brass plate FOUR COLUMNS. / FOUND ON THE SITE. on room 70's east wall between id's pillars
   (1791, -1280, z 52).

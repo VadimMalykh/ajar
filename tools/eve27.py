@@ -338,7 +338,7 @@ def m5(d):
     """The closets 88 and 86 as booths A and B: a large stencilled letter on each back wall, high (seen through the
     arch from the hall), the same instrument on its stand inside each, and the booth's plate."""
     for ch, (sec, back, side) in BOOTHS.items():
-        d.wall(f"letter{ch}", back, None, z=150)
+        d.wall(f"letter{ch}", back, None, z=120)
         (x, y), _ = d.on_line(back, None)
         d.stand("instrument", x, y - 22, r=10, why=f"booth {ch}'s instrument: at the back, nothing behind it")
         d.wall(f"booth{ch}", side, 60, z=72)
