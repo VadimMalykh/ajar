@@ -1,6 +1,6 @@
 """MAP27, The Chasm's door: the Institute's tests of it, the board (tools/eve27.py doortests, AJAR_DOORTEST27; PLAN.md,
 "MAP27: the door's tests, the board (built 2026-12-06)"). tools/board27_shots.sh takes the photographs (PAGE=this file:
-`shots` keeps views 104 to 122 of MAP=MAP27 MODE=9).
+`shots` keeps views 104 to 136 of MAP=MAP27 MODE=9).
 
     python3 board27d_page.py artpng <dir>            (ajar-tools: the things' pictures and the gauges' patch as PNGs)
     python3 board27d_page.py art <dir> <board>       (ajar-pil, the IWAD at /iwad/doom2.wad: <board>/art/*.png, each 4
@@ -9,9 +9,10 @@
         raw's screenshots of MODE 9 (view n the n-th) -> out/view_NNN.jpg for VIEWS, the test's text lines (40 px)
         cropped off the top, 819 wide; every raw PNG deleted
     python3 board27d_page.py page <board>
-        <board>/index.html from <board>/off, <board>/log1, <board>/log2 (view_NNN.jpg each) and <board>/art: a row a
-        camera, "as it is" beside "with" (and the log's second text beside its first); the log's texts in full; three
-        picks; the picks as one line at the foot. Self-contained: relative paths, nothing from outside
+        <board>/index.html from <board>/off, <board>/log1, <board>/log2 (A, B, C: view_NNN.jpg each), <board>/dlog1,
+        <board>/dlog2 (D) and <board>/art: a row a camera, "as it is" beside "with" (and the log's second text beside
+        its first); the log's texts in full; four picks; the picks as one line at the foot. Self-contained: relative
+        paths, nothing from outside
     python3 board27d_page.py sheet <board> <out.jpg>
         one contact sheet of the same rows
 """
@@ -30,6 +31,7 @@ LOG2 = ["Door 5. We carried a clock through and back: it kept our time. This doo
 
 # (part, title, what it is, [(view, caption, sides)]): sides, the runs shown side by side
 OFF, ON, ON2 = ("off", "as it is"), ("log1", "with"), ("log2", "with (log 2)")
+DON, DON2 = ("dlog1", "with"), ("dlog2", "with (log 2)")
 PARTS = [
     ("A", "The test station, with its log",
      "In the cave where The Chasm's door leans (on the eve the Institute's cellar), against its east wall: a small table "
@@ -64,14 +66,47 @@ PARTS = [
       (120, "square on, from 160", (OFF, ON)),
       (121, "close", (OFF, ON)),
       (122, "beside the ten-year frame's corner", (OFF, ON))]),
+    ("D", "The study",
+     "The Chasm's door in a room of its own, the Institute examining what lies behind it: the console room behind id's "
+     "door 69 (an arch on the eve) off the cross-shaped hall, its walls, switchboard, recorder and cabinets as they "
+     "are. The door leans against the west wall facing the way in, two work lamps on stands turned on it, a cable "
+     "from the chart recorder to its foot, A's station beside it (the table under the recorder, the log page on the "
+     "recorder's case, the reel and its line to the door). Along the dais's east wall a trestle table of five things "
+     "brought back from The Chasm, each on a white card with its figure: a slab of its brown rock, a jar of its green "
+     "slime (glowing), a panel sawn from its POISON pillar on an easel, its red torch put out, a horned skull burnt "
+     "out under a glass bell (the last three id's own pictures); over it four field sketches; by the way in the "
+     "expedition's rack. Instead of A (one station): A's place in the cave is then bare.",
+     [(123, "the first sight, from the way in (the arch)", (OFF, DON)),
+      (124, "The Chasm's door under its lamps, the station beside it", (OFF, DON)),
+      (125, "the station: the table under the recorder, the reel and its line, the cable", (OFF, DON)),
+      (126, "USE on the page: log 1's first entry; log 2's one entry", (DON, DON2)),
+      (127, "USE again: log 1's second entry", (DON,)),
+      (128, "the finds' trestle table and the sketches over it", (OFF, DON)),
+      (129, "find 1: the slab of The Chasm's rock", (DON,)),
+      (130, "find 2: the jar of its slime, glowing", (DON,)),
+      (131, "find 3: the panel sawn from the POISON pillar, on its easel", (DON,)),
+      (132, "find 4: the red torch, put out", (DON,)),
+      (133, "find 5: the horned skull under a glass bell", (DON,)),
+      (134, "the four field sketches", (OFF, DON)),
+      (135, "the expedition's rack by the way in", (OFF, DON)),
+      (136, "from the cross-shaped hall, looking in through the arch", (OFF, DON))]),
 ]
 VIEWS = sorted({v for _, _, _, vs in PARTS for v, _, _ in vs})
-PICKS = {"A": ("with log 1", "with log 2", "without"), "B": ("with", "without"), "C": ("with", "without")}
-PRESET = {"A": "with log 1", "B": "without", "C": "without"}
+PICKS = {"A": ("with log 1", "with log 2", "without"), "B": ("with", "without"), "C": ("with", "without"),
+         "D": ("with log 1", "with log 2", "without")}
+PRESET = {"A": "without", "B": "without", "C": "without", "D": "with log 1"}
 ART = [("dt_table", "A: the table and its two clocks (solid, 40 by 40)"), ("dt_log", "A: the log page (40 by 52)"),
        ("dt_reel", "A: the line reel on its stand"), ("dt_coil", "A: the line's end, coiled (flat)"),
        ("dt_line", "A: the line on the floor (flat, 100 long)"),
-       ("gauged", "B: The Chasm's door (id's BIGDOOR3) with the gauges (AJEVGA)"), ("dt_ruler", "C: the time ruler")]
+       ("gauged", "B: The Chasm's door (id's BIGDOOR3) with the gauges (AJEVGA)"), ("dt_ruler", "C: the time ruler"),
+       ("dt_lamp", "D: a work lamp, from behind"), ("dt_cable", "D: the recorder's cable (flat)"),
+       ("dt_trestle", "D: the finds' trestle table (solid, 36 by 108)"), ("dt_rock", "D: find 1, The Chasm's rock"),
+       ("dt_jar", "D: find 2, its slime"), ("dt_panel", "D: find 3, id's BRNPOIS sawn, on an easel (shown at 60%)"),
+       ("dt_torch", "D: find 4, id's red torch put out (70%)"), ("dt_skull", "D: find 5, id's lost soul burnt out (62%)"),
+       ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
+       ("dt_sketch3", "D: sketch 3, the line's way"), ("dt_sketch4", "D: sketch 4, the flying thing"),
+       ("dt_rack", "D: the expedition's rack")]
+COMPOSED = ("dt_panel", "dt_torch", "dt_skull")      # (gfx_eve27.TEX_FINDS: id's picture between a back and a front)
 
 
 def artpng(d):
@@ -82,6 +117,11 @@ def artpng(d):
         if k != "gauged":
             with open(os.path.join(d, f"{k}.png"), "wb") as f:
                 f.write(A.painted(k)[0].png())
+        if k in A.FRONTS:
+            with open(os.path.join(d, f"{k}_front.png"), "wb") as f:
+                f.write(A.FRONTS[k]().png())
+    with open(os.path.join(d, "composed.txt"), "w") as f:      # where id's picture goes: its cut, where it stands
+        f.write(repr(dict(dt_panel=(A.PANEL, A.PANEL_AT), dt_torch=(A.TORCH, A.TORCH_AT), dt_skull=(A.SKULL, A.SKULL_AT))))
     with open(os.path.join(d, "gauges.png"), "wb") as f:
         f.write(A.gauges().png())
     with open(os.path.join(d, "gauge_y.txt"), "w") as f:
@@ -102,11 +142,42 @@ def art(d, board):
                                (0, int(open(os.path.join(d, "gauge_y.txt")).read())))
         else:
             im = Image.open(os.path.join(d, f"{k}.png")).convert("RGBA")
+            if k in COMPOSED:
+                im = composed(d, k, im)
             bg = Image.new("RGBA", im.size, (122, 116, 102, 255))        # a wall's grey behind a thing
             bg.alpha_composite(im)
             im = bg
         im.convert("RGB").resize((im.width * 4, im.height * 4), Image.NEAREST).save(os.path.join(out, f"{k}.png"))
     print(f"{out}: {len(ART)} pictures at 4x")
+
+
+def composed(d, k, back):
+    """D's finds that are id's pictures, put together as TEXTURES does (gfx_eve27.id_textures)."""
+    from PIL import Image
+    import iwad_sheet
+    w = iwad_sheet.W("/iwad/doom2.wad")
+    cut, at = eval(open(os.path.join(d, "composed.txt")).read())[k]
+
+    def darken(im, c, a):
+        dark = Image.new("RGBA", im.size, c + (255,))
+        out = Image.blend(im, dark, a)
+        out.putalpha(im.getchannel("A"))
+        return out
+    if k == "dt_panel":
+        pw, ph, sx, sy = cut
+        mid = w.texture("BRNPOIS").convert("RGBA").crop((sx, sy, sx + pw, sy + ph))
+    elif k == "dt_torch":
+        tw, th, ty = cut
+        mid = darken(w.pic("TREDA0")[0].convert("RGBA").crop((0, ty, tw, ty + th)), (0, 0, 0), 0.5).rotate(90, expand=True)
+    else:
+        kw, kh, ky = cut
+        mid = darken(w.pic("SKULA1")[0].convert("RGBA").crop((0, ky, kw, ky + kh)), (40, 28, 20), 0.55)
+    out = back.copy()
+    out.alpha_composite(mid, at)
+    f = os.path.join(d, f"{k}_front.png")
+    if os.path.exists(f):
+        out.alpha_composite(Image.open(f).convert("RGBA"))
+    return out
 
 
 def shots(raw, out):
@@ -141,6 +212,8 @@ def page(board):
                                 f'</a><figcaption>{e(label)} <span>view {v}</span></figcaption></figure>')
             rows.append(f'<div class="cam"><p class="cap">{e(cap)}</p><div class="pair">{"".join(figs)}</div></div>')
         extra = ""
+        if part == "D":
+            extra = '<div class="log"><h3>The log on the recorder: A\'s, the same two texts</h3></div>'
         if part == "A":
             extra = ('<div class="log"><h3>Log 1 (four entries, one a press; the fifth press the first again)</h3><ol>'
                      + "".join(f"<li>{e(t)}</li>" for t in LOG1) + '</ol><h3>Log 2 (one entry, every press)</h3><ol>'
@@ -233,10 +306,12 @@ figcaption span { float: right; }
 <header>
 <h1>MAP27: the door that is not a time door</h1>
 <p>One door of the house on the eve is not the Institute's: Doom's own BIGDOOR3, and through it The Chasm, a piece of
-another Doom map. It has to read as another world, not as another time and not as a room of this house. Three ways to
-say so, all on the eve and nothing of play changed: the Institute's test station by the door with its log (read by
-USE), two gauges clamped on the door itself, and a time ruler by the ten-year door's frame. Each camera is shown as it
-is and with the thing; the log's two texts are printed under A. The things themselves, drawn at 4 times their size:</p>
+another Doom map. It has to read as another world, not as another time and not as a room of this house. Four ways to
+say so, all on the eve and nothing of play changed but where D puts the door: the Institute's test station by the door
+with its log (read by USE), two gauges clamped on the door itself, a time ruler by the ten-year door's frame, and the
+study, the door in a room of its own with what was brought back through it. A and D are one or the other (one
+station). Each camera is shown as it is and with the thing; the log's two texts are printed under A. The things
+themselves, drawn at 4 times their size:</p>
 <div class="arts">%ART%</div>
 </header>
 %BODY%
@@ -251,8 +326,11 @@ function line() {
   if (v("A") === "with log 2") on.push("A2");
   if (v("B") === "with") on.push("B");
   if (v("C") === "with") on.push("C");
-  const a = v("A").replace("with ", "");
-  return `MAP27 the door's tests: A ${a}, B ${v("B")}, C ${v("C")} (AJAR_DOORTEST27=${on.length ? on.join(",") : "0"})`;
+  if (v("D") === "with log 1") on.push("D");
+  if (v("D") === "with log 2") on.push("D2");
+  const a = v("A").replace("with ", ""), d = v("D").replace("with ", "");
+  const both = v("A") !== "without" && v("D") !== "without" ? " [A and D are one or the other: pick one]" : "";
+  return `MAP27 the door's tests: A ${a}, B ${v("B")}, C ${v("C")}, D ${d} (AJAR_DOORTEST27=${on.length ? on.join(",") : "0"})${both}`;
 }
 function show() { document.getElementById("line").value = line(); }
 document.addEventListener("change", show);

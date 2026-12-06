@@ -40,7 +40,9 @@
 //  10  the door's tests (AJAR_DOORTEST27, tools/eve27.py doortests): built with A, USE on the log page from before the
 //      table shows its entries in turn (text 1: four, the fifth USE the first again; text 2: the one each time), and
 //      USE on The Chasm's door from its usual spot still takes it; with B the door wears the gauges on the eve (leaning,
-//      in the hand); built with none, none of their things stands in the level and the door is id's.
+//      in the hand); with D the study is built (The Chasm's door leaning there, the station, the finds' blocks) and the
+//      page and the door are used there; built with none, none of their things stands in the level and the door is
+//      id's. With D, MODES 1 and 6 fetch The Chasm's door from the study (ChasmLean, PoseFront).
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
@@ -178,6 +180,12 @@ class Map27Test : HingeTest
 		if (At()) Info(String.Format("%s: the lowest the walker stood on the way: %.0f", name, lowest));
 	}
 	Actor mo_() { return players[consoleplayer].mo; }
+	// The Chasm's door's place on the eve as the level begins: in the cave, or in the study when the door's tests' D
+	// is built (the map says where: eve27.zs AjarEve27Log.StudyLean, from tools/eve27.py STUDY_LEAN). Taken by its
+	// face: 40 before it, facing it (FrontOf), wherever it leans
+	bool Study() { return (AjarEve27Log.Tests() & 16) != 0; }
+	Vector2 ChasmLean() { Vector2 p = AjarEve27Log.StudyLean(); return Study() ? E(p.x, p.y) : E(-672, -1600); }
+	void PoseFront(Actor mo, Actor d, double k = 40) { Vector2 p = d.pos.xy + d.AngleToVector(d.angle) * k; Pose(mo, p.x, p.y, d.angle + 180); }
 	// what stands within 80 of a walker (a walk that stopped short)
 	string Near80(Actor mo)
 	{
@@ -386,7 +394,7 @@ class Map27Test : HingeTest
 			Check("startLayout", door[4].frame == F(EF + 2) && !F(EF + 1).door && !F(EF + 3).door && !F(BR_E).door && !F(DK_E).door && hg.afterState[2] == AjarHinge.S_MOVED && hg.afterOwner[2] == 4
 				&& hg.afterState[1] == AjarHinge.S_SEALED && hg.afterState[3] == AjarHinge.S_SEALED && !h.wayOutBuilt && NoneExit(AjarHinge.AFTER), DoorS(door[4]) .. "; " .. Mouths());
 			Check("startLeaning", !door[1].frame && (door[1].pos.xy - E(-1344, -880)).Length() < 1 && !door[2].frame && (door[2].pos.xy - E(544, 1600)).Length() < 1
-				&& !door[3].frame && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && !door[CH].frame && (door[CH].pos.xy - E(-672, -1600)).Length() < 1,
+				&& !door[3].frame && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && !door[CH].frame && (door[CH].pos.xy - ChasmLean()).Length() < 1,
 				"door 1 " .. DoorS(door[1]) .. "; door 2 " .. DoorS(door[2]) .. "; door 3 " .. DoorS(door[3]) .. "; The Chasm's " .. DoorS(door[CH]));
 		}
 		if (Seg(4) && tt == 3) Check("musicAfter", c.playing == "D_ROMER2", c.playing);
@@ -397,13 +405,18 @@ class Map27Test : HingeTest
 		if (At()) Check("m2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E) && LinkedTo(TEN_E, TEN_A), SaidNow());
 		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
 		if (Seg(4) && tt == 3) Check("musicEve", c.playing == "AJM_EMY3" && TimeOf(mo) == AjarHinge.EVE, c.playing);
-		// the eve, W: by door 174's arch into the cave (put down in the octagon's hall 158 before it)
-		if (At()) PoseT(mo, 2, -672, -1400, 270);
-		Go("eveArch174IntoTheCave", "-672,-1480;-672,-1552", 2, 70, -672, -1552);
-		// 3: The Chasm's door, leaning in the cave
-		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
-		if (At()) Check("m3TakeChInTheCave", h.carried == door[CH] && Said("Chasm's"), SaidNow());
-		Go("eveCaveToW", "-672,-1480;-672,-1400", 2, 70, -672, -1400);
+		// the eve, W: by door 174's arch into the cave (put down in the octagon's hall 158 before it); with the door's
+		// tests' D, by id's door 69 (an arch) into the study instead (put down in the cross-shaped hall's north arm)
+		bool st = Study();
+		if (At()) { if (st) PoseT(mo, 2, 344, -640, 180); else PoseT(mo, 2, -672, -1400, 270); }
+		if (st) Go("eveArch69IntoTheStudy", "232,-640;100,-650;8,-696", 2, 200, 8, -696);
+		else Go("eveArch174IntoTheCave", "-672,-1480;-672,-1552", 2, 70, -672, -1552);
+		// 3: The Chasm's door, leaning in the cave (or the study)
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
+		if (At()) Check(st ? "m3TakeChInTheStudy" : "m3TakeChInTheCave", h.carried == door[CH] && Said("Chasm's"), SaidNow());
+		if (st) Go("eveStudyToTheHall", "100,-650;232,-640;344,-640", 2, 200, 344, -640);
+		else Go("eveCaveToW", "-672,-1480;-672,-1400", 2, 70, -672, -1400);
+		if (st && At()) PoseT(mo, 2, -672, -1400, 270);       // (back where the cave's walk ends: doorway 3 is by it)
 		// 4: hung in doorway 3: the octagon opens onto The Chasm (corridor 50, where id's blue door was)
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At()) Check("m4HangChInD3", door[CH].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3) && hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == CH, SaidNow() .. "; " .. Line_(EF + 3));
@@ -975,7 +988,7 @@ class Map27Test : HingeTest
 		if (At())
 		{
 			Check("chasmEveDoor3OnPlatform31", !door[3].frame && TimeOf(door[3]) == AjarHinge.EVE && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && abs(Actor.DeltaAngle(door[3].angle, 180)) < 1, DoorS(door[3]));
-			Check("chasmDoorLeansInTheCave", !door[CH].frame && (door[CH].pos.xy - E(-672, -1600)).Length() < 1, DoorS(door[CH]));
+			Check(Study() ? "chasmDoorLeansInTheStudy" : "chasmDoorLeansInTheCave", !door[CH].frame && (door[CH].pos.xy - ChasmLean()).Length() < 1, DoorS(door[CH]));
 			Check("chasmShutAtBothTimes", Walled(EX + CH) && Walled(AX + CH, "AJHSEAL") && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
 				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
 			Info(String.Format("The Chasm's far side %.0f wide, %.0f deep; the far doorway %.0f wide, %.0f deep, open %.0f", L(EX + CH).delta.Length(), Depth(EX + CH), L(DK_E).delta.Length(), Depth(DK_E), Opening(DoorSec(DK_E))));
@@ -990,8 +1003,8 @@ class Map27Test : HingeTest
 			while (b = Actor(ti.Next())) { Vector2 p = b.pos.xy - K(0, 0, 1); if (InChasm(b, 1) && p.x > -3264 && p.x < -3008 && p.y > -448 && p.y < -256) isl++; }
 			Check("chasmIslandBare", isl == 0, String.Format("%d items on the island AFTER", isl));
 		}
-		// The Chasm's door: taken by a real USE in the cave (its name), hung in doorway 3 on the eve
-		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
+		// The Chasm's door: taken by a real USE in the cave or the study (its name), hung in doorway 3 on the eve
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
 		if (At()) Check("chasmDoorTakenByName", h.carried == door[CH] && Said("Chasm's"), SaidNow());
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At()) Check("chasmDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3) && hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == CH, SaidNow() .. "; " .. Line_(EF + 3));
@@ -1577,7 +1590,7 @@ class Map27Test : HingeTest
 		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
 		V(mo, 103, E(-1330, -1000), 210, "the eve, G13: the offices (144)");
 		DoorTestViews(mo);
-		cur = 20 + 70 * 122 + 30;
+		cur = 20 + 70 * 136 + 30;
 	}
 	// MAP27, The Chasm's door: the Institute's tests of it (tools/eve27.py doortests; the board: tools/board27d_page.py).
 	// Views 104 to 122, the same cameras with the switch off ("as it is") and on. A: the test station in the cave by
@@ -1604,7 +1617,7 @@ class Map27Test : HingeTest
 	void DoorTestViews(Actor mo)
 	{
 		AjarEve27Log page = LogPage();
-		if (Before(104)) LeanBack(door[CH], 90);
+		if (Before(104)) LeanBack(door[CH], door[CH].SpawnAngle);
 		V(mo, 104, Ev(-672, -1490), 300, "the eve, A: the first sight of the test station, coming into the cave by door 174's arch");
 		V(mo, 105, Ev(-672, -1584), 0, "the eve, A: the test station square on, from 160 (the east wall)");
 		V(mo, 106, Ev(-596, -1592), 0, "the eve, A: the table and its two clocks, close");
@@ -1622,12 +1635,31 @@ class Map27Test : HingeTest
 		if (Before(116)) { HangIn(door[CH], EF + 2, mo); h.carried = null; }
 		V(mo, 116, Off(EF + 2, 160), InAngle(EF + 2) + 180, String.Format("the eve, B: The Chasm's door hung in doorway 2, from the yard (open %.0f)", Opening(DoorSec(EF + 2))));
 		V(mo, 117, Off(EF + 2, 90, -40), InAngle(EF + 2) + 160, "the eve, B: the same, nearer, from the leaf's side");
-		if (tic == 20 + 70 * 118 - 3) LeanBack(door[CH], 90);
+		if (tic == 20 + 70 * 118 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
 		V(mo, 118, A(-1252, 2116), 270, "AFTER: the ten-year door leaning by its frame: its own clock, for comparison", -14);
 		V(mo, 119, Ev(-1328, 2064), 120, "the eve, C: the first sight of the time ruler, out of the ten-year frame");
 		V(mo, 120, Ev(-1248, 2134), 180, "the eve, C: the time ruler square on, from 160 (the start room's west wall)");
 		V(mo, 121, Ev(-1334, 2134), 180, "the eve, C: the time ruler, close", -4);
 		V(mo, 122, Ev(-1220, 2200), 220, "the eve, C: the time ruler beside the ten-year frame's corner");
+		// D: the study (the console room; tools/eve27.py dd): The Chasm's door leaning against the west wall (x -64)
+		// at (-32, -696) facing east, the lamps at (110, -668) and (30, -560), the table under the recorder (y -580),
+		// its page on the recorder's case (y -618), the reel at (76, -612); the finds' table against the dais's east
+		// wall (x 256, y -294..-186, the finds at y -184 to -296 from 1 to 5), the sketches over it; the rack on the
+		// arch's south jamb inside (x 256, y -736)
+		if (tic == 20 + 70 * 123 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
+		V(mo, 123, Ev(300, -640), 186, "the eve, D: the first sight of the study, from its way in (id's door 69, an arch)");
+		V(mo, 124, Ev(150, -650), 190, "the eve, D: The Chasm's door under the two lamps, the station beside it", 4);
+		V(mo, 125, Ev(60, -600), 200, "the eve, D: the station: the table under the recorder, the reel and its line, the cable");
+		V(mo, 126, Ev(4, -618), 180, "the eve, D: the log page on the recorder, read by USE", -18);
+		if (tic == 20 + 70 * 126 + 2 && page) page.Used(mo);
+		V(mo, 127, Ev(4, -618), 180, "the eve, D: the log page read by USE again", -18);
+		if (tic == 20 + 70 * 127 + 2 && page) page.Used(mo);
+		V(mo, 128, Ev(110, -240), 0, "the eve, D: the finds' trestle table and the sketches over it", -4);
+		for (int k = 0; k < 5; k++)
+			V(mo, 129 + k, Ev(194, -184 - 28 * k), 0, String.Format("the eve, D: find %d, close", k + 1), 18);
+		V(mo, 134, Ev(176, -240), 0, "the eve, D: the four field sketches", -16);
+		V(mo, 135, Ev(150, -700), 350, "the eve, D: the expedition's rack by the way in");
+		V(mo, 136, Ev(470, -640), 180, "the eve, D: from the cross-shaped hall, looking in through the arch");
 	}
 
 	// === MODE=10: the door's tests =================================================================================
@@ -1639,7 +1671,7 @@ class Map27Test : HingeTest
 		if (At())
 		{
 			h.said = "";
-			Pose(mo, Ev(-574, -1592).x, Ev(-574, -1592).y, 0);
+			if (dtPage) PoseFront(mo, dtPage, 61);    // (before the table: the cave's (-574, -1592) facing east)
 			PressUse(mo);
 			Check(name, Flat(h.said) == want, String.Format("said \"%s\"; reads %d; ", Flat(h.said), dtPage ? dtPage.reads : -1) .. Where(mo));
 		}
@@ -1655,13 +1687,15 @@ class Map27Test : HingeTest
 			AjarEve27 a;
 			while (a = AjarEve27(ti.Next()))
 			{
-				if (level.PointInSector(a.pos.xy) != level.PointInSector(Ev(-640, -1600)) && level.PointInSector(a.pos.xy) != level.PointInSector(Ev(-1300, 2134))) continue;
+				if (a.args[4] != 1) continue;          // (the door's tests' own: eve27.py)
 				if (a is "AjarEve27Flat") flats++;
 				else if (a is "AjarEve27Solid") solids++;
 				else walls++;
 			}
-			Info(String.Format("the door's tests built: user_doortest27 %d; in the cave and the start room: %d flat, %d wall or free (the page among them: %s), %d solid", dtBits, flats, walls, dtPage ? "yes" : "no", solids));
-			if (dtBits & 1) Check("dtStationBuilt", dtPage != null && flats == 2 && solids == 1, String.Format("page %s, flats %d, solids %d", dtPage ? "yes" : "no", flats, solids));
+			Info(String.Format("the door's tests built: user_doortest27 %d; their things: %d flat, %d wall or free (the page among them: %s), %d solid", dtBits, flats, walls, dtPage ? "yes" : "no", solids));
+			if (dtBits & 16) Check("dtStudyBuilt", dtPage != null && flats == 3 && solids == 4 && (door[CH].pos.xy - ChasmLean()).Length() < 1,
+				String.Format("page %s, flats %d, solids %d; ", dtPage ? "yes" : "no", flats, solids) .. DoorS(door[CH]));
+			else if (dtBits & 1) Check("dtStationBuilt", dtPage != null && flats == 2 && solids == 1, String.Format("page %s, flats %d, solids %d", dtPage ? "yes" : "no", flats, solids));
 			else Check("dtNoStation", dtPage == null && flats == 0, String.Format("page %s, flats %d", dtPage ? "yes" : "no", flats));
 			bool g = Spr(door[CH], 'AJHG'), o = Spr(door[CH], 'AJH6');
 			Check((dtBits & 4) ? "dtChasmDoorGauged" : "dtChasmDoorIds", (dtBits & 4) ? g : o, String.Format("sprite AJHG %d, AJH6 %d; ", g, o) .. DoorS(door[CH]));
@@ -1684,11 +1718,11 @@ class Map27Test : HingeTest
 			}
 		}
 		// The Chasm's door taken by a real USE from its usual spot (MODE 6's: 40 before its face)
-		if (At()) { h.said = ""; Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); PressUse(mo); }
+		if (At()) { h.said = ""; PoseFront(mo, door[CH]); PressUse(mo); }
 		if (At()) Check("dtChasmDoorTakenByUse", h.carried == door[CH] && Said("Chasm's"), SaidNow() .. "; " .. Where(mo));
 		if (At() && (dtBits & 4)) Check("dtChasmDoorGaugedInHand", AjarHinge.Hand(door[CH]) == "AJHHG6", AjarHinge.Hand(door[CH]));
-		if (At()) LeanBack(door[CH], 90);
-		if (At()) Check("dtChasmDoorLeansAgain", !door[CH].frame && !door[CH].carried && (door[CH].pos.xy - E(-672, -1600)).Length() < 1, DoorS(door[CH]));
+		if (At()) LeanBack(door[CH], door[CH].SpawnAngle);
+		if (At()) Check("dtChasmDoorLeansAgain", !door[CH].frame && !door[CH].carried && (door[CH].pos.xy - ChasmLean()).Length() < 1, DoorS(door[CH]));
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
 	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)

@@ -94,6 +94,18 @@ HUNG0 = 2                        # the doorway the night room's door hangs in on
 LEAN = {1: (-1344, -880, 180, 144),     # XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
         2: (544, 1600, 270, 0),         # the store, facing south: seen from doorway 1's mouth (x 480..608, y 1448)
         5: (-672, -1600, 90, 167)}      # The Chasm's door: the cave 167, facing north, toward door 174's arch
+
+
+def lean():
+    """LEAN as built: The Chasm's door in the study instead of the cave when the door's tests' D is on (eve27.py
+    study_lean, AJAR_DOORTEST27); the one place that says where it leans (the tests read it from the map)."""
+    out = dict(LEAN)
+    s = eve27.study_lean()
+    if s:
+        out[5] = s
+    return out
+
+
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
 # id's 30 shut sectors (the door sectors that stand shut as the map begins: rooms.txt of the outline)
@@ -573,7 +585,7 @@ def level(wadf, xl):
     eve.things.append(dict(x=float((a[0] + b[0]) / 2 + nx * 24), y=float((a[1] + b[1]) / 2 + ny * 24), type=ajarmap.DOOR_T,
                            arg0=NIGHT_FAR, arg1=HINGE, arg2=FRAME0 + HUNG0 + THEN_ID * BEFORE, **every))
     # doors 1, 2 and The Chasm's leaning in the house on the eve, door 3 in The Chasm
-    for n, (x, y, angle, sec) in LEAN.items():
+    for n, (x, y, angle, sec) in lean().items():
         got = eve.sector_at((x + 2 * SHIFT, y))
         assert got == sec, f"door {n} leans in sector {got}, not {sec}"
         eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,

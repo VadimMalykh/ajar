@@ -10,7 +10,7 @@ gfx_institute2.py or gfx_look17_4.py drawn twice, on two plain grounds, and cut 
 picture's own pixels and nothing of the wall it was painted on; FRONT: a piece of furniture's side, drawn for
 MAP11 or MAP18 as a texture, stood up as a thing). Only what no level has is drawn new (NEW).
 
-Every thing is a frame of the sprites AJEA, AJEB, AJEC, AJED (26 frames each, in ART's order: eve27.zs SPRS); its
+Every thing is a frame of the sprites AJEA, AJEB, AJEC, AJED, AJEE (26 frames each, in ART's order: eve27.zs SPRS); its
 origin is the middle of its foot. `base` is how high its foot stands over the floor where it was first drawn for a
 wall (a picture keeps its height on the wall): eve27.py hangs it there unless it says otherwise.
 
@@ -26,7 +26,10 @@ Textures and a flat (the paint of the memorable rows and of the round hall's roo
 The door's tests (AJAR_DOORTEST27, eve27.py doortests; PLAN.md, "MAP27: the door's tests, the board (built
 2026-12-06)"): the frames dt_table, dt_reel, dt_line and dt_coil (flat sprites: their origin the middle), dt_log, dt_ruler
 of the same sprites; the patch AJEVGA (the gauges, 128 by 60) and TEXTURES' sprite AJHG A0 and picture AJHHG6: The
-Chasm's door (id's BIGDOOR3 by name, as gfx_hinge's AJH6, AJHH6) with the gauges laid over it.
+Chasm's door (id's BIGDOOR3 by name, as gfx_hinge's AJH6, AJHH6) with the gauges laid over it. D, the study: the
+frames dt_lamp, dt_cable (flat), dt_trestle, the five finds dt_rock, dt_jar, dt_panel, dt_torch, dt_skull, the sketches
+dt_sketch1 to 4, dt_rack; dt_panel, dt_torch and dt_skull are TEXTURES' sprites (id_textures: id's BRNPOIS, TREDA0 and
+SKULA1 by name, cut and darkened, with what is drawn round them, the patches AJEVP1, AJEVP2, AJEVT1, AJEVS1, AJEVS2).
 """
 import math
 import random
@@ -41,7 +44,7 @@ from gfx_cinema import blot
 from gfx_look17_4 import (FRAME, INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, SHADOW, WOOD, WOOD_D, board,
                           khaki_box, lines, paper, stencil, words)
 
-SPRS = ("AJEA", "AJEB", "AJEC", "AJED")
+SPRS = ("AJEA", "AJEB", "AJEC", "AJED", "AJEE")
 BRASS, BRASS_D, BRASS_L = (176, 140, 70), (110, 84, 40), (222, 192, 116)
 IRON = (58, 56, 50)
 GREEN = GI.IGREEN                       # the Institute's green enamel (84, 118, 98)
@@ -1028,7 +1031,404 @@ def gauge_textures():
             f"Graphic AJHHG6, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
 
 
-FLAT = ("dt_line", "dt_coil")           # flat sprites (AjarEve27Flat): their origin the picture's middle
+FLAT = ("dt_line", "dt_coil", "dt_cable")   # flat sprites (AjarEve27Flat): their origin the picture's middle
+
+
+# === D: the study (AJAR_DOORTEST27 D: eve27.py dd; PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)")
+# The console room as the Institute's study of The Chasm's door: two work lamps turned on the door, a cable from the
+# chart recorder to its foot, A's station beside it, the finds' trestle table with five things brought back from The
+# Chasm (each on a white card with its figure), four field sketches over it, the expedition's rack by the way in.
+# Three of the finds are id's own pictures by name (TEXTURES, as B's door): the panel sawn from the POISON pillar
+# (BRNPOIS), the red torch put out (TREDA0, its flame cut off, darkened, lying), the lost soul's horned skull burnt out
+# (SKULA1, its fire cut off, darkened) under a glass bell; their ART frames are only what is drawn round them.
+NUKAGE, NUKAGE_L = (84, 196, 56), (176, 244, 120)
+GLASS = (200, 216, 210)
+ROCK = (118, 88, 58)                    # The Chasm's brown rock
+CARD = (240, 238, 230)
+SKETCH = (228, 224, 208)
+PENCIL = (86, 86, 96)
+CABLE = (30, 30, 32)
+RUBBER = (52, 66, 52)                   # the waders
+TEX_FINDS = {                           # the finds that are id's pictures by name (TEXTURES Sprite of their frame)
+    "dt_panel": "AJEVP",                # the back drawn (easel, card) AJEVP1, the front (the sawn edge, the ledge) AJEVP2
+    "dt_torch": "AJEVT",
+    "dt_skull": "AJEVS",
+}
+
+
+def card(im, cx, y1, n):
+    """A white card standing before a find (13 by 9, its foot at row y1), its figure n and nothing else."""
+    x0 = round(cx - 6.5)
+    im.rect(x0, y1 - 9, x0 + 13, y1, CARD)
+    im.rect(x0, y1 - 9, x0 + 13, y1 - 8, shade(CARD, 1.05))
+    im.rect(x0, y1 - 1, x0 + 13, y1, shade(CARD, 0.72))
+    im.rect(x0 + 13, y1 - 8, x0 + 14, y1, shade(CARD, 0.5))
+    figures(im, str(n), x0 + 6.5, y1 - 7, INK)
+
+
+def n_lamp():
+    """D: a work lamp on its stand (free), seen from behind as it is turned on the door: a khaki tripod, the pole, the
+    lamp's round housing (its back, ribbed) with the light spilling round its rim; its cable down the pole. The light
+    itself is eve27.zs AjarEve27Lamp's (a spot along the thing's angle)."""
+    w, h = 32, 86
+    im = spr(w, h)
+    for x1 in (2, 29, 16):                                      # the tripod
+        for k in range(30):
+            x = round(16 + (x1 - 16) * k / 29)
+            im.rect(x, h - 30 + k, x + 2, h - 29 + k, KHAKI_D if x1 != 16 else KHAKI)
+    im.rect(15, 22, 18, h - 28, KHAKI_D)                        # the pole
+    im.rect(15, 22, 16, h - 28, shade(KHAKI_D, 1.35))
+    im.rect(13, h - 32, 20, h - 28, KHAKI)                      # its collar
+    for y in range(26, h - 30):                                 # the cable down it
+        im.set(19, y, CABLE)
+    im.rect(12, 18, 21, 24, shade(KHAKI_D, 0.8))                # the yoke
+    im.disc(16, 13, 13, (255, 244, 200))                        # the light spilling round the rim
+    im.disc(16, 13, 11.5, shade(KHAKI_D, 0.7))                  # the housing's back
+    im.disc(16, 13, 10.5, KHAKI_D)
+    for k in range(-8, 9, 4):                                   # its ribs
+        im.rect(16 + k, 5, 17 + k, 22, shade(KHAKI_D, 0.78))
+    im.disc(13, 10, 2.5, shade(KHAKI_D, 1.3))                   # a gleam
+    im.disc(16, 13, 2, IRON)                                    # the cable's gland
+    return im, 0
+
+
+def n_cable():
+    """D: the cable from the chart recorder to the door's foot (a flat sprite, 64 long): black rubber, loosely
+    snaking, a brass clamp at its end (at the door)."""
+    w = 64
+    im = spr(w, 8)
+    for k in range(w - 6):
+        y = 4 + 1.6 * math.sin(k / 7)
+        for d in (-1, 0, 1):
+            im.set(k, round(y + d), shade(CABLE, 1.5 if d < 0 else 1.0))
+    im.rect(w - 7, 1, w - 1, 7, BRASS)                          # the clamp
+    im.rect(w - 7, 1, w - 1, 2, BRASS_L)
+    im.rect(w - 3, 0, w - 1, 8, BRASS_D)
+    return im, 0
+
+
+def n_trestle():
+    """D: the finds' trestle table (solid, by three blocks: eve27.py): a long plank top on two trestles, 150 by 34, its
+    top 30 over the floor (the finds stand on it)."""
+    w, h = 150, 34
+    im = spr(w, h)
+    top = h - 30
+    for cx in (20, w - 21):                                     # the trestles: splayed legs, a cross piece
+        for k in range(h - top - 4):
+            y, dx = top + 4 + k, round(k * 0.32)
+            im.rect(cx - dx - 3, y, cx - dx, y + 1, shade(WOOD, 0.85))
+            im.rect(cx + dx, y, cx + dx + 3, y + 1, shade(WOOD, 0.7))
+        im.rect(cx - 10, top + 4, cx + 11, top + 7, shade(WOOD, 0.75))
+    im.rect(22, h - 13, w - 22, h - 11, shade(WOOD, 0.65))      # the stretcher
+    im.rect(0, top, w, top + 4, WOOD)                           # the plank top
+    im.rect(0, top, w, top + 1, shade(WOOD, 1.3))
+    im.rect(0, top + 3, w, top + 4, shade(WOOD, 0.55))
+    grain(im, 0, top, w, h, 3, 3111)
+    return im, 0
+
+
+def n_rock():
+    """D, find 1: a slab of The Chasm's brown rock, broken off, lying on its card's left (card 1)."""
+    w, h = 58, 22
+    im = spr(w, h)
+    rnd = random.Random(3121)
+    x0, x1 = 17, 56
+    tops = {}
+    for x in range(x0, x1):
+        t = 6 + round(1.6 * math.sin(x / 4.3) + rnd.uniform(-0.7, 0.7))
+        t += max(0, x0 + 4 - x) * 2 + max(0, x - (x1 - 5)) * 2
+        tops[x] = t
+        for y in range(t, h):
+            f = 1.3 if y < t + 3 else 1.0 - 0.32 * (y - t) / (h - t)
+            im.set(x, y, shade(ROCK, f))
+    for k, yy in enumerate((12, 16, 19)):                      # its strata
+        for x in range(x0 + 3, x1 - 3):
+            y = yy + round(0.8 * math.sin(x / 6 + k))
+            if y > tops[x] + 3 and rnd.random() < 0.85:
+                im.set(x, y, shade(ROCK, 0.66))
+    for _ in range(5):                                          # chips, a crack
+        x, y = rnd.randrange(x0 + 4, x1 - 4), rnd.randrange(10, h - 2)
+        im.set(x, y, shade(ROCK, 1.4))
+    for k in range(8):
+        im.set(40 + k // 2, 9 + k, shade(ROCK, 0.5))
+    grain(im, x0, 0, x1, h, 9, 3122)
+    card(im, 7, h, 1)
+    return im, 0
+
+
+def n_jar():
+    """D, find 2: a tall glass jar of The Chasm's green slime (nukage), its cork stopper sealed with wax, a faint glow
+    (eve27.zs AjarEve27Glow); card 2 on its left."""
+    w, h = 36, 38
+    im = spr(w, h)
+    jx0, jx1, top = 18, 34, 9
+    im.rect(21, 1, 31, 6, (150, 110, 70))                       # the stopper, its wax
+    im.rect(21, 1, 31, 2, (176, 134, 90))
+    im.rect(20, 5, 32, 8, (150, 40, 34))
+    im.rect(22, 8, 30, 11, GLASS)                               # the neck
+    for y in range(11, h - 1):
+        for x in range(jx0, jx1):
+            if y < 15:
+                c = shade(GLASS, 0.95)
+            else:
+                c = shade(NUKAGE, 1.15 - 0.45 * abs(x - (jx0 + jx1 - 1) / 2) / 8 - 0.12 * (y - 15) / (h - 15))
+            if x in (jx0, jx1 - 1):
+                c = shade(GLASS, 0.75)
+            im.set(x, y, c)
+    im.rect(jx0 + 1, 15, jx1 - 1, 16, NUKAGE_L)                 # the surface
+    rnd = random.Random(3131)
+    for _ in range(6):                                          # bubbles
+        im.set(rnd.randrange(jx0 + 3, jx1 - 3), rnd.randrange(18, h - 4), NUKAGE_L)
+    im.rect(jx0 + 2, 12, jx0 + 3, h - 4, (238, 252, 240))       # the glass's gleam
+    im.rect(jx0, h - 1, jx1, h, shade(GLASS, 0.6))
+    card(im, 8, h, 2)
+    return im, 0
+
+
+PANEL = (64, 44, 0, 56)                 # find 3: the panel cut from BRNPOIS (w, h; where in the texture: x, y)
+PANEL_AT = (18, 4)                      # ... where it stands in the frame
+
+
+def n_panel():
+    """D, find 3 (drawn round id's BRNPOIS, TEXTURES): the easel behind (its legs, its back leg), card 3. 86 by 66."""
+    w, h = 86, 66
+    im = spr(w, h)
+    px, py = PANEL_AT
+    for x0, x1, c in ((50, 22, WOOD), (50, 78, shade(WOOD, 0.85)), (50, 54, shade(WOOD, 0.6))):
+        for k in range(h - 2):
+            x = round(x0 + (x1 - x0) * k / (h - 3))
+            im.rect(x, 1 + k, x + 3, 2 + k, c)
+    card(im, 8, h, 3)
+    return im, 0
+
+
+def n_panel_front():
+    """... its front: the sawn edges round the panel (raw grey steel, the saw's teeth marks), the easel's ledge."""
+    w, h = 86, 66
+    im = spr(w, h)
+    px, py = PANEL_AT
+    pw, ph = PANEL[:2]
+    rnd = random.Random(3141)
+    raw = (150, 150, 140)
+    for x in range(px, px + pw):
+        for y in (py, py + ph - 1):
+            im.set(x, y, shade(raw, rnd.uniform(0.8, 1.15)))
+        if x % 3 == 0:
+            im.set(x, py + 1, shade(raw, 0.7))
+    for y in range(py, py + ph):
+        for x in (px, px + pw - 1):
+            im.set(x, y, shade(raw, rnd.uniform(0.8, 1.15)))
+    im.rect(px - 4, py + ph, px + pw + 4, py + ph + 4, WOOD)    # the ledge it stands on
+    im.rect(px - 4, py + ph, px + pw + 4, py + ph + 1, shade(WOOD, 1.3))
+    return im
+
+
+TORCH = (26, 62, 34)                    # find 4: id's TREDA0 from row 34 (its flame cut off): 26 by 62
+TORCH_AT = (18, 2)
+
+
+def n_torch():
+    """D, find 4 (drawn round id's TREDA0, TEXTURES): the torch lies on its side, put out (flame cut off,
+    darkened); here its shadow on the table and card 4. 84 by 30."""
+    w, h = 84, 30
+    im = spr(w, h)
+    im.rect(TORCH_AT[0] + 2, h - 3, TORCH_AT[0] + TORCH[1], h - 1, (40, 30, 24))
+    card(im, 8, h, 4)
+    return im, 0
+
+
+SKULL = (44, 34, 13)                    # find 5: id's SKULA1 from row 13 (the fire over it cut off): 44 by 34
+SKULL_AT = (19, 12)
+
+
+def n_skull():
+    """D, find 5 (drawn round id's SKULA1, TEXTURES): the horned skull under a glass bell: the bell's wooden base,
+    its far rim; card 5. 82 by 58."""
+    w, h = 82, 58
+    im = spr(w, h)
+    im.rect(14, h - 8, 68, h, WOOD_D)                           # the base
+    im.rect(14, h - 8, 68, h - 7, shade(WOOD_D, 1.4))
+    im.rect(17, h - 10, 65, h - 8, shade(GLASS, 0.55))          # the bell's far rim
+    card(im, 7, h, 5)
+    return im, 0
+
+
+def n_skull_front():
+    """... its front: the glass bell (its outline, the gleams), its near rim."""
+    w, h = 82, 58
+    im = spr(w, h)
+    cx, r, base = 41, 25, h - 9
+    for y in range(4, base):
+        if y < 4 + r:
+            dy = (4 + r) - y
+            dx = math.sqrt(max(0, r * r - dy * dy))
+        else:
+            dx = r
+        for x in (round(cx - dx), round(cx + dx)):
+            im.set(x, y, shade(GLASS, 1.05))
+    for k in range(40):                                         # the gleams: a long one on the left, a short one right
+        a = math.radians(200 + k * 1.3)
+        im.set(round(cx + (r - 4) * math.cos(a)), round(4 + r + (r - 4) * math.sin(a)), (246, 252, 252))
+    for y in range(28, 44):
+        im.set(cx - r + 4, y, (236, 244, 244))
+    for y in range(10, 18):
+        im.set(cx + 14 + (y - 10) // 3, y, (236, 244, 244))
+    im.rect(cx - r, base, cx + r + 1, base + 2, shade(GLASS, 0.8))   # the near rim
+    im.rect(cx - 3, 1, cx + 4, 4, shade(GLASS, 0.9))            # the knob
+    return im
+
+
+def id_textures(frame_of):
+    """TEXTURES for D's finds that are id's pictures: each a Sprite of its ART frame (the IWAD's names)."""
+    out = ["\n// MAP27, the study (AJAR_DOORTEST27 D): finds brought back from The Chasm, id's own pictures (tools/gfx_eve27.py)"]
+    pw, ph, sx, sy = PANEL
+    out.append(f'Graphic AJEVPC, {pw}, {ph}\n{{\n\tPatch "BRNPOIS", {-sx}, {-sy}\n}}')
+    tw, th, ty = TORCH
+    out.append(f'Graphic AJEVTC, {tw}, {th}\n{{\n\tPatch "TREDA0", 0, {-ty}\n\t{{\n\t\tBlend 0, 0, 0, 0.5\n\t}}\n}}')
+    out.append(f'Graphic AJEVTL, {th}, {tw}\n{{\n\tPatch "AJEVTC", 0, 0\n\t{{\n\t\tRotate 90\n\t}}\n}}')
+    kw, kh, ky = SKULL
+    out.append(f'Graphic AJEVSC, {kw}, {kh}\n{{\n\tPatch "SKULA1", 0, {-ky}\n\t{{\n\t\tBlend 40, 28, 20, 0.55\n\t}}\n}}')
+    for key, inner, at, front in (("dt_panel", "AJEVPC", PANEL_AT, True), ("dt_torch", "AJEVTL", TORCH_AT, False),
+                                  ("dt_skull", "AJEVSC", SKULL_AT, True)):
+        im, _ = painted(key)
+        p = TEX_FINDS[key]
+        body = f'\tPatch "{p}1", 0, 0\n\tPatch "{inner}", {at[0]}, {at[1]}\n' + (f'\tPatch "{p}2", 0, 0\n' if front else "")
+        out.append(f"Sprite {sprite_name(frame_of[key])}, {im.w}, {im.h}\n{{\n\tOffset {im.w // 2}, {im.h}\n{body}}}")
+    return "\n".join(out) + "\n"
+
+
+def sheet(seed):
+    """A field sketch: a pale sheet pinned up (drawn twice over: 64 by 80, shown 32 by 40)."""
+    im = spr(65, 81)
+    paper(im, 0, 0, 64, 80, c=SKETCH, seed=seed)
+    im.disc(32, 4, 2.6, RED)
+    im.set(31, 3, (240, 150, 140))
+    return im
+
+
+def pen(im, pts, c=PENCIL, w=1):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        CD.line(im, x0, y0, x1, y1, c, w)
+
+
+def hatch(im, x0, y0, x1, y1, step=3, c=PENCIL):
+    for k in range(-(y1 - y0), x1 - x0, step):
+        for t in range(y1 - y0):
+            x, y = x0 + k + t, y0 + t
+            if x0 <= x < x1 and (x + y) % 2 == 0:
+                im.set(x, y, c)
+
+
+def n_sketch1():
+    """D, sketch 1: the ledges over the pit, seen from the door (the doorway's jambs at the sides, the ledges going
+    away, the pit hatched dark below)."""
+    im = sheet(3151)
+    im.rect(6, 10, 10, 76, PENCIL)                              # the jambs
+    im.rect(54, 10, 58, 76, PENCIL)
+    im.rect(6, 10, 58, 13, PENCIL)
+    hatch(im, 11, 52, 54, 75, 2)                                # the pit
+    for x0, x1, y in ((12, 30, 50), (28, 44, 40), (38, 50, 32), (22, 32, 27)):     # the ledges, going away
+        pen(im, [(x0, y), (x1, y), (x1 - 1, y + 3), (x0 + 1, y + 3), (x0, y)])
+        hatch(im, x0 + 1, y + 4, x1 - 1, y + 7, 2)
+    pen(im, [(11, 20), (20, 17), (30, 21), (42, 16), (53, 19)], shade(PENCIL, 1.4))  # the far wall
+    return im, 0
+
+
+def n_sketch2():
+    """D, sketch 2: the pillar with its sign (a tall pillar, the triangle sign with its skull)."""
+    im = sheet(3152)
+    pen(im, [(22, 12), (22, 74)], PENCIL, 2)
+    pen(im, [(42, 12), (42, 74)], PENCIL, 2)
+    pen(im, [(18, 74), (46, 74)])
+    for y in range(16, 72, 6):                                  # its slimy streaks
+        pen(im, [(26 + (y % 5), y), (26 + (y % 5), y + 3)], shade(PENCIL, 1.5))
+    pen(im, [(24, 40), (40, 40), (32, 54), (24, 40)], PENCIL, 1)    # the sign
+    im.disc(32, 45, 2.6, PENCIL)
+    pen(im, [(29, 49), (35, 51)])
+    pen(im, [(35, 49), (29, 51)])
+    return im, 0
+
+
+def n_sketch3():
+    """D, sketch 3: a plan of the ledges, the dotted line where the line was paid out from the door (a bar at the
+    sheet's foot) to its end (a ring)."""
+    im = sheet(3153)
+    rnd = random.Random(3154)
+    pts = [(32, 70), (26, 58), (36, 48), (24, 38), (38, 28), (30, 18)]
+    for k, (x, y) in enumerate(pts[1:]):                        # the ledges, outlined
+        r = 6 + k % 2
+        ring = [(x + r * math.cos(a) * rnd.uniform(0.8, 1.2), y + r * 0.7 * math.sin(a)) for a in
+                [2 * math.pi * i / 9 for i in range(9)]]
+        pen(im, ring + ring[:1])
+    pen(im, [(26, 72), (38, 72)], PENCIL, 2)                    # the door
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):                # the line, dotted
+        n = int(math.hypot(x1 - x0, y1 - y0))
+        for t in range(0, n, 3):
+            im.set(round(x0 + (x1 - x0) * t / n), round(y0 + (y1 - y0) * t / n), INK)
+    im.disc(30, 18, 1.8, INK)
+    hatch(im, 6, 8, 18, 76, 4, shade(PENCIL, 1.5))              # the pit round about, lightly
+    hatch(im, 46, 8, 58, 76, 4, shade(PENCIL, 1.5))
+    return im, 0
+
+
+def n_sketch4():
+    """D, sketch 4: the horned flying thing (a skull, its horns, flames scribbled round it) and a large question
+    mark beside it."""
+    im = sheet(3155)
+    cx, cy = 22, 40
+    for k in range(60):                                         # the skull's round
+        a = 2 * math.pi * k / 60
+        im.set(round(cx + 10 * math.cos(a)), round(cy + 11 * math.sin(a)), PENCIL)
+    im.disc(cx - 4, cy - 1, 2.2, PENCIL)                        # the eyes, the teeth
+    im.disc(cx + 4, cy - 1, 2.2, PENCIL)
+    pen(im, [(cx - 5, cy + 6), (cx + 5, cy + 6)])
+    for x in range(cx - 4, cx + 5, 2):
+        pen(im, [(x, cy + 6), (x, cy + 8)])
+    pen(im, [(cx - 9, cy - 6), (cx - 15, cy - 9), (cx - 16, cy - 15)], PENCIL, 2)     # the horns
+    pen(im, [(cx + 9, cy - 6), (cx + 15, cy - 9), (cx + 16, cy - 15)], PENCIL, 2)
+    for k in range(7):                                          # the flames, scribbled
+        x = cx - 9 + k * 3
+        pen(im, [(x, cy - 11), (x - 1, cy - 16 - (k % 3) * 2), (x + 1, cy - 20 - (k % 2) * 3)], shade(PENCIL, 1.3))
+    q = [(44, 30), (46, 24), (51, 22), (56, 25), (57, 30), (53, 35), (50, 39), (50, 46)]      # the question mark
+    pen(im, q, INK, 3)
+    im.disc(50.5, 53, 2.2, INK)
+    return im, 0
+
+
+def n_rack():
+    """D: the expedition's rack by the way in (a wall thing, 64 by 100): a board with pegs, on them two helmets with
+    their lamps, two hand lamps, a coil of rope, a pair of waders hanging to the floor."""
+    w, h = 64, 100
+    im = spr(w, h)
+    im.rect(2, 10, 62, 16, WOOD)                                # the peg rail
+    im.rect(2, 10, 62, 11, shade(WOOD, 1.3))
+    im.rect(2, 15, 62, 16, shade(WOOD, 0.55))
+    for x in (9, 23, 39, 54):
+        im.rect(x - 1, 14, x + 2, 18, WOOD_D)
+    for x in (9, 23):                                           # the helmets, their lamps
+        for y in range(18, 29):
+            half = round(math.sqrt(max(0, 49 - (y - 28) ** 2 * 0.55)))
+            im.rect(x - half, y, x + half + 1, y + 1, shade((214, 206, 180), 1.08 - 0.03 * (y - 18)))
+        im.rect(x - 8, 28, x + 9, 30, shade((214, 206, 180), 0.7))
+        im.disc(x, 22, 2.4, BRASS)
+        im.disc(x, 22, 1.4, (250, 246, 220))
+    for x in (9, 23):                                           # the hand lamps under them
+        im.rect(x - 4, 34, x + 5, 46, shade(KHAKI_D, 0.9))
+        im.rect(x - 3, 36, x + 4, 43, (226, 214, 170))
+        im.rect(x - 1, 31, x + 2, 34, IRON)
+    for k in range(5):                                          # the coil of rope
+        cx, cy, r = 39, 30 + k * 0.6, 9 - k * 0.6
+        for t in range(80):
+            a = 2 * math.pi * t / 80
+            im.set(round(cx + r * math.cos(a)), round(cy + r * 1.3 * math.sin(a)), shade((196, 170, 120), 1 - 0.05 * k))
+    for x0 in (49, 56):                                         # the waders, to the floor
+        im.rect(x0, 16, x0 + 6, h - 6, RUBBER)
+        im.rect(x0, 16, x0 + 1, h - 6, shade(RUBBER, 1.4))
+        im.rect(x0 - 1, h - 6, x0 + 8, h, shade(RUBBER, 0.8))
+    im.rect(48, 16, 63, 22, shade(RUBBER, 1.1))                 # their top, the braces
+    im.rect(50, 12, 51, 17, IRON)
+    im.rect(59, 12, 60, 17, IRON)
+    return im, 0
 
 
 # === the table: every thing, in frame order ================================================================
@@ -1144,8 +1544,22 @@ ART = [
     ("dt_coil",     n_coil),                                     # A: its end, coiled at the door's foot (flat)
     ("dt_log",      n_log_page),                                 # A: the log page (USE: eve27.zs AjarEve27Log)
     ("dt_ruler",    n_ruler),                                    # C: the time ruler and the black card
+    ("dt_lamp",     n_lamp),                                     # D: a work lamp on its stand (eve27.zs AjarEve27Lamp)
+    ("dt_cable",    n_cable),                                    # D: the recorder's cable to the door's foot (flat)
+    ("dt_trestle",  n_trestle),                                  # D: the finds' trestle table
+    ("dt_rock",     n_rock),                                     # D: find 1, the rock
+    ("dt_jar",      n_jar),                                      # D: find 2, the jar of slime (AjarEve27Glow)
+    ("dt_panel",    n_panel),                                    # D: find 3, the POISON panel (TEXTURES: id's BRNPOIS)
+    ("dt_torch",    n_torch),                                    # D: find 4, the torch put out (TEXTURES: id's TREDA0)
+    ("dt_skull",    n_skull),                                    # D: find 5, the skull under glass (TEXTURES: id's SKULA1)
+    ("dt_sketch1",  n_sketch1),                                  # D: the field sketches (drawn twice over: scale 50)
+    ("dt_sketch2",  n_sketch2),
+    ("dt_sketch3",  n_sketch3),
+    ("dt_sketch4",  n_sketch4),
+    ("dt_rack",     n_rack),                                     # D: the expedition's rack
 ]
 FRAME_OF = {k: i for i, (k, _) in enumerate(ART)}
+FRONTS = {"dt_panel": n_panel_front, "dt_skull": n_skull_front}
 assert len(ART) <= 26 * len(SPRS), len(ART)
 
 
@@ -1271,6 +1685,11 @@ def make(out):
     eve's things are switched on, tools/eve27.py)."""
     for i, (key, _) in enumerate(ART):
         im, base = painted(key)
+        if key in TEX_FINDS:                                    # D: drawn round id's pictures (TEXTURES: id_textures)
+            out[f"patches/{TEX_FINDS[key]}1.png"] = im.png()
+            if key in FRONTS:
+                out[f"patches/{TEX_FINDS[key]}2.png"] = FRONTS[key]().png()
+            continue
         out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h // 2) if key in FLAT else (im.w // 2, im.h))
     out["textures/AJEVHO.png"] = hoist().png()
     out["textures/AJEVD1.png"] = depth(True).png()
@@ -1279,7 +1698,7 @@ def make(out):
     out["flats/AJEVKR.png"] = roof_light_pane().png()
     out["patches/AJEVGA.png"] = gauges().png()                  # B: The Chasm's door's gauges (AJHG, AJHHG6)
     if "textures.txt" in out:
-        out["textures.txt"] = out["textures.txt"] + gauge_textures().encode()
+        out["textures.txt"] = out["textures.txt"] + gauge_textures().encode() + id_textures(FRAME_OF).encode()
 
 
 if __name__ == "__main__":

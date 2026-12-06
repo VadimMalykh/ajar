@@ -18,8 +18,9 @@ The switch: AJAR_THINGS27 = 0 nothing (the level as it was, file for file), 1 ev
 those, unset: TABLE (as chosen).
 
 The door's tests (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)"): three ways to show that The Chasm's
-door goes to another world and not to another time, by their own switch AJAR_DOORTEST27 (unset or 0: none, the level
-file for file as it was; a list of A, A2, B, C): DOORTESTS below. Their things are checked with the rows' (check()).
+door goes to another world and not to another time, and a fourth, D, the study: the door in a room of its own where
+the Institute examines what lies behind it, by their own switch AJAR_DOORTEST27 (unset or 0: none, the level file for
+file as it was; a list of A, A2, B, C, D, D2): DOORTESTS below. Their things are checked with the rows' (check()).
 """
 import math
 import os
@@ -53,7 +54,8 @@ NAMES = {
     "M7": "palms under the octagon's lights",
 }
 KINDS = {"free": 20300, "wall": 20301, "solid": 20302,       # src/mapinfo.txt
-         "flat": 20303, "log": 20304}                        # (the door's tests: a flat sprite on the floor, the log page)
+         "flat": 20303, "log": 20304,                        # (the door's tests: a flat sprite on the floor, the log page,
+         "lamp": 20305, "glow": 20306}                       # D's work lamps, its glowing jar)
 NOTES = []                              # for the build's summary
 
 
@@ -126,6 +128,8 @@ class Dress:
             t["arg2"], t["arg3"] = r, h
         for k, v in (args or {}).items():
             t[k] = v
+        if self.row and self.row not in ROWS:
+            t["arg4"] = 1                   # (a thing of the door's tests: eve27.zs)
         self.p.things.append(t)
         self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=r, h=h, why=why, by=tuple(by)))
 
@@ -436,7 +440,7 @@ ROW_SECTORS = {
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
     "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
-    "DA": (167,), "DC": (134,),                            # the door's tests
+    "DA": (167,), "DC": (134,), "DD": (54, 55, 56, 57),    # the door's tests
 }
 
 
@@ -459,6 +463,8 @@ def dress(p, doors):
             DOORTEST_FN[part](d, tests)
     if tests:
         p.sectors[DOORTEST_SECTOR]["user_doortest27"] = doortest_bits(tests)
+    if "D" in tests:                    # (where The Chasm's door leans: for the tests, map27test.zs ChasmLean)
+        p.sectors[DOORTEST_SECTOR]["user_doorleanx"], p.sectors[DOORTEST_SECTOR]["user_doorleany"] = STUDY_LEAN[:2]
     check(d, doors)
     if on:
         mine = [t for t in d.placed if t["row"] in ROWS]
@@ -470,8 +476,10 @@ def dress(p, doors):
         mine = [t for t in d.placed if t["row"] not in ROWS]
         NOTES.append(f"MAP27 the door's tests: AJAR_DOORTEST27={os.environ.get('AJAR_DOORTEST27')}; "
                      + "; ".join(f"{k} {sum(1 for t in mine if t['row'] == 'D' + k)} things" for k in DOORTESTS if k in tests)
-                     + f" (log {2 if 'A2' in tests else 1 if 'A' in tests else '-'}); sector {DOORTEST_SECTOR}'s "
-                     f"user_doortest27 {doortest_bits(tests)}; the check: clear")
+                     + f" (log {2 if tests & {'A2', 'D2'} else 1 if tests & {'A', 'D'} else '-'}); sector {DOORTEST_SECTOR}'s "
+                     f"user_doortest27 {doortest_bits(tests)}"
+                     + (f"; The Chasm's door leans in the study at {STUDY_LEAN[:2]} (sector {STUDY_LEAN[3]})" if "D" in tests else "")
+                     + "; the check: clear")
     return d
 
 
@@ -486,7 +494,10 @@ def dress(p, doors):
 #      (user_doortest27) and hinge.zs shows The Chasm's door on the eve as AJHG (gfx_eve27.gauges) leaning, hung and in
 #      the hand
 #   C  the time ruler on the start room's west wall (line 0, x -1408), beside the ten-year frame's corner
-DOORTESTS = ("A", "B", "C")
+#   D  the study (D2: with the log's second text): The Chasm's door leans in the console room instead, under two work
+#      lamps, A's station beside it (A and D are not built together: one station), the finds' table, the sketches,
+#      the expedition's rack (dd below)
+DOORTESTS = ("A", "B", "C", "D")
 DOORTEST_SECTOR = 134                     # the eve's start room (look27.LOOK_SECTOR's): its user_doortest27, the bits
 LOG_TEXTS = 2                             # (eve27.zs AjarEve27Log: version 1, four entries; version 2, one)
 STATION_WALL, STATION_AT = 754, 72        # A: the cave's east wall, 72 from its north end: y -1592
@@ -497,21 +508,25 @@ RULER_WALL, RULER_AT = 0, 86              # C: the start room's west wall, 86 fr
 
 
 def doortest_setting():
-    """The door's tests on, by AJAR_DOORTEST27: a set of A, A2, B, C (A2: A with the log's second text)."""
+    """The door's tests on, by AJAR_DOORTEST27: a set of A, A2, B, C, D, D2 (A2, D2: A, D with the log's second text)."""
     v = (os.environ.get("AJAR_DOORTEST27") or "").strip()
     if v in ("", "0"):
         return set()
     on = {k.strip().upper() for k in v.split(",") if k.strip()}
-    bad = on - {"A", "A2", "B", "C"}
+    bad = on - {"A", "A2", "B", "C", "D", "D2"}
     if bad:
-        raise ValueError(f"AJAR_DOORTEST27: no part {sorted(bad)} (parts: A, A2, B, C)")
-    if "A2" in on:
-        on.add("A")
+        raise ValueError(f"AJAR_DOORTEST27: no part {sorted(bad)} (parts: A, A2, B, C, D, D2)")
+    for k in ("A", "D"):
+        if k + "2" in on:
+            on.add(k)
+    if "A" in on and "D" in on:
+        raise ValueError("AJAR_DOORTEST27: A and D together: the station stands in the cave (A) or in the study (D)")
     return on
 
 
 def doortest_bits(on):
-    return (1 if "A" in on else 0) | (2 if "A2" in on else 0) | (4 if "B" in on else 0) | (8 if "C" in on else 0)
+    return ((1 if on & {"A", "D"} else 0) | (2 if on & {"A2", "D2"} else 0) | (4 if "B" in on else 0) | (8 if "C" in on else 0)
+            | (16 if "D" in on else 0))
 
 
 # A's one exception to the check: the cave's east wall (x -512) has id's lift 176 (x -448..-320, y -1600..-1408; lines
@@ -544,7 +559,68 @@ def dc(d, on):
     d.wall("dt_ruler", RULER_WALL, RULER_AT, z=24)
 
 
-DOORTEST_FN = dict(A=da, B=db, C=dc)
+# D: the study (the console room 55, with 54, 56, 57; id's door 69 its way in, an open arch on the eve). The Chasm's
+# door leans here instead of in the cave (STUDY_LEAN: map_vacant.lean(), and through sector DOORTEST_SECTOR's
+# user_doorleanx and user_doorleany the tests, map27test.zs ChasmLean): against the west wall (line 500) south of the
+# chart recorder, facing the way in, 32 out of the wall; the lift 59 (line 946) 72 south of its end, so that what is
+# placed round it keeps to its north and east (CLEAR from the lift).
+STUDY_LEAN = (-32, -696, 0, 55)           # x, y, facing (east), sector: MAP10's
+STUDY_TABLE_AT = 188                      # A's table, against line 500 (y -580), under the recorder; its page on the
+STUDY_PAGE_AT = 150                       # recorder's case (y -618), over the table's south end
+STUDY_REEL = (76, -612)                   # the reel; its line to the door's foot by its north end
+STUDY_FOOT = (-16, -650)
+STUDY_LAMPS = ((110, -668), (30, -560))   # the two work lamps, each turned on the door
+STUDY_CABLE = ((-58, -606), (-20, -654))  # the cable: from under the recorder to the door's foot
+FINDS_WALL = 505                          # the finds' trestle table: against the dais's east wall (x 256, sector 56)
+FINDS_AT = 112                            # its middle, from the line's start (y -128): y -240
+FINDS_STEP = 28                           # the finds 28 apart along it, 1 to 5 from the north
+SKETCH_STEP = 36                          # the sketches 36 apart, over the finds
+RACK_WALL = 499                           # the rack: the arch's south jamb, inside (x 256, y -704..-768)
+BY_DOOR = ("door 5's lean",)
+
+
+def study_lean():
+    """The Chasm's door's place on the eve when D is on (MAP10's x, y, facing, sector); None: where it always leans."""
+    return STUDY_LEAN if "D" in doortest_setting() else None
+
+
+def dd(d, on):
+    """D: the study."""
+    log = 2 if "D2" in on else 1
+    lx, ly, _a, _s = STUDY_LEAN
+    for x, y in STUDY_LAMPS:
+        d.stand("dt_lamp", x, y, r=0, kind="lamp", angle=math.degrees(math.atan2(ly - y, lx - x)))
+    (cx0, cy0), (cx1, cy1) = STUDY_CABLE
+    d.put("dt_cable", "flat", (cx0 + cx1) / 2, (cy0 + cy1) / 2, 1, 0, math.degrees(math.atan2(cy1 - cy0, cx1 - cx0)),
+          scale=round(100 * math.hypot(cx1 - cx0, cy1 - cy0) / 64), by=BY_DOOR)
+    # A's station: the table under the recorder, its page on the recorder's case, the reel out in the room
+    d.against("dt_table", 500, STUDY_TABLE_AT, r=20, by=BY_DOOR)
+    d.wall("dt_log", 500, STUDY_PAGE_AT, z=62, out=3, kind="log", args=dict(arg2=log), by=BY_DOOR)
+    rx, ry = STUDY_REEL
+    tx, ty = STUDY_FOOT
+    n = math.hypot(tx - rx, ty - ry)
+    ux, uy = (tx - rx) / n, (ty - ry) / n
+    ang = math.degrees(math.atan2(uy, ux))
+    d.stand("dt_reel", rx, ry, r=0, kind="free", angle=180)
+    L = A.LINE_LEN
+    d.put("dt_line", "flat", rx + ux * L / 2, ry + uy * L / 2, 1, 0, ang, by=BY_DOOR)
+    d.put("dt_coil", "flat", rx + ux * L, ry + uy * L, 1, 0, ang, by=BY_DOOR)
+    # the finds' trestle table: its picture, three blocks for its length; on it the finds, over it the sketches
+    (fx, fy), (nx, ny) = d.on_line(FINDS_WALL, FINDS_AT)
+    k = 22
+    d.stand("dt_trestle", fx + nx * k, fy + ny * k, r=0, kind="free", angle=180)
+    for s in (-36, 0, 36):
+        d.against(None, FINDS_WALL, FINDS_AT + s, r=18)
+    for i, key in enumerate(("dt_rock", "dt_jar", "dt_panel", "dt_torch", "dt_skull")):
+        (x, y), _n = d.on_line(FINDS_WALL, FINDS_AT + (i - 2) * FINDS_STEP)
+        scale = dict(dt_panel=60, dt_torch=70, dt_skull=62).get(key, 100)
+        d.put(key, "glow" if key == "dt_jar" else "free", x + nx * k, y + ny * k, 30, 0, 180, scale)
+    for i in range(4):
+        d.wall(f"dt_sketch{i + 1}", FINDS_WALL, FINDS_AT + (i - 1.5) * SKETCH_STEP, z=88, scale=50)
+    d.wall("dt_rack", RACK_WALL, None, z=0)
+
+
+DOORTEST_FN = dict(A=da, B=db, C=dc, D=dd)
 
 
 # === the check ====================================================================================================
@@ -696,7 +772,7 @@ def check(d, doors):
     for n, dr in doors.items():
         for k in ("frame", "far"):
             keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
-    for n, (x, y, *_r) in V.LEAN.items():
+    for n, (x, y, *_r) in V.lean().items():
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))

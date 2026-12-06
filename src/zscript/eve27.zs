@@ -1,10 +1,11 @@
 // MAP27's eve: its own things (PLAN.md, "MAP27: the eve's own things, the board (built 2026-12-06)"). tools/eve27.py
 // places them by the switch AJAR_THINGS27 and its table (as chosen: none); tools/gfx_eve27.py draws their sprites.
 // A build with every row off places none: the level is as it was.
-//   args[0]  the thing's picture: sprite AJEA, AJEB, AJEC, AJED by args[0] / 26, frame args[0] % 26 (gfx_eve27.ART's
+//   args[0]  the thing's picture: sprite AJEA, AJEB, AJEC, AJED, AJEE by args[0] / 26, frame args[0] % 26 (gfx_eve27.ART's
 //            order); -1: none (an unseen block, AjarEve27Solid only)
 //   args[1]  its scale in hundredths (0: as drawn)
 //   args[2], args[3]  AjarEve27Solid: its radius and height
+//   args[4]  1: a thing of the door's tests (AJAR_DOORTEST27), not of the eve's rows (the tests count them by it)
 // Its foot stands at its height over the floor (the thing's UDMF height). Not shot, no tid, counted for nothing.
 class AjarEve27 : Actor            // a thing that stands free and turns to the eye (a sprite)
 {
@@ -27,13 +28,14 @@ class AjarEve27 : Actor            // a thing that stands free and turns to the 
 		AJEB A -1;
 		AJEC A -1;
 		AJED A -1;
+		AJEE A -1;
 		AJHG A -1;         // (The Chasm's door with the gauges: hinge.zs ShowDoor, by AjarEve27Log.Tests)
 		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		static const name sprs[] = { 'AJEA', 'AJEB', 'AJEC', 'AJED' };     // (gfx_eve27.SPRS)
+		static const name sprs[] = { 'AJEA', 'AJEB', 'AJEC', 'AJED', 'AJEE' };     // (gfx_eve27.SPRS)
 		if (args[0] < 0) { bInvisible = true; return; }
 		sprite = GetSpriteIndex(sprs[clamp(args[0] / 26, 0, sprs.Size() - 1)]);
 		frame = args[0] % 26;
@@ -67,7 +69,9 @@ class AjarEve27Solid : AjarEve27   // a thing that stands in the way: solid, its
 // MAP27, The Chasm's door: the Institute's tests of it (PLAN.md, "MAP27: the door's tests, the board (built
 // 2026-12-06)"; tools/eve27.py doortests, by the switch AJAR_DOORTEST27). The eve's start sector's user_doortest27 holds
 // what is built: 1 A (the test station, its log page with text 1), 2 its log with text 2, 4 B (the gauges on The Chasm's
-// door: hinge.zs ShowDoor and Hand show AJHG, AJHHG6 on the eve), 8 C (the time ruler); 0 in a level built without.
+// door: hinge.zs ShowDoor and Hand show AJHG, AJHHG6 on the eve), 8 C (the time ruler), 16 D (the study: The Chasm's
+// door leans in the console room, at user_doorleanx, user_doorleany of the same sector, MAP10's; A's station beside
+// it); 0 in a level built without.
 class AjarEve27Flat : AjarEve27    // a thing lying on the floor: a flat sprite, laid along its angle (the line, its coil)
 {
 	Default
@@ -93,6 +97,17 @@ class AjarEve27Log : AjarEve27Wall // the log page (a wall thing): USE shows its
 		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_doortest27'));
 		return v;
 	}
+	// D: where The Chasm's door leans on the eve as the level begins, in MAP10's numbers (eve27.py STUDY_LEAN); (0, 0)
+	// when D is not built (it leans in the cave)
+	clearscope static Vector2 StudyLean()
+	{
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			if (s.GetUDMFInt('user_doortest27') & 16) return (s.GetUDMFInt('user_doorleanx'), s.GetUDMFInt('user_doorleany'));
+		}
+		return (0, 0);
+	}
 	// the log's texts: version 1 four entries, version 2 one (args[2]); broken into lines for the screen only
 	clearscope static int Entries(int v) { return v == 2 ? 1 : 4; }
 	clearscope static string Entry(int v, int k)
@@ -117,5 +132,25 @@ class AjarEve27Log : AjarEve27Wall // the log page (a wall thing): USE shows its
 		if (h) h.Say(s);
 		else Console.MidPrint(smallfont, s);
 		return true;
+	}
+}
+
+// D, the study: a work lamp on its stand (a free thing), its light a spot along its angle, a little down, on The
+// Chasm's door; the jar of The Chasm's slime among the finds, glowing faintly green
+class AjarEve27Lamp : AjarEve27
+{
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		A_AttachLight('lamp', DynamicLight.PointLight, Color(255, 255, 234, 196), 240, 240, DynamicLight.LF_SPOT | DynamicLight.LF_ATTENUATE, (0, 0, 72), 0, 12, 28, 12);
+	}
+}
+
+class AjarEve27Glow : AjarEve27
+{
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		A_AttachLight('glow', DynamicLight.PointLight, Color(255, 88, 224, 64), 36, 36, DynamicLight.LF_ATTENUATE, (0, 0, 12));
 	}
 }
