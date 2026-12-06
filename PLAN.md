@@ -41813,3 +41813,162 @@ AFTER W   walk W -> HL -> PK -> FR  [via through F in D1|2; the burst wall; thro
 7. Gatehouse G1 (384 by 384, the tenant always in front of the far sides) or G2 (640 long, a bay beside the row).
 8. A flush row of three in one of id's walls needs `Piece.cut` taught three mouths at once (or one recess with three
    portals as in the lab).
+
+### Variants A, B, C (the revised outline)
+
+Asked by the Fable session after the survey (2026-12-06): the hall is HL (row R1, burst wall B1); ST and CV are
+dropped (the first runs of A, B and C gave every hall, so W is listed beside them for comparison). Model only, nothing built.
+Readings 14 and 15 at the top of `tools/puzzle27v2.py`; run as `python3 tools/puzzle27v2.py VARIANT=A way` (also
+`B`, `C`, `D`, `DB`; `extras` for the switches; `NO_KILL=0` for kills, `TENANT=T2`; `JFIRST=1` writes out the way with
+the fewest journeys through the ten-year door; `FD_BACK=1` the mending below). Run under a 3 GB limit, two at a time;
+nothing came near it (the largest some 300 MB).
+
+**The rules that changed (all variants).**
+- *T, the tenant* (reading 14): not in the gatehouse (GH is plain ground); whenever the gate is whole on the eve and
+  no tenant is alive in H, one comes into H at once and stays; it is killed only in H, on the eve; killed, the wall is
+  whole AFTER, and another comes when the gate has been broken (a leaf out of the row) and made whole again. *T2*:
+  also at once when the player comes to the eve through the ten-year door with the gate still whole.
+- *L-CP*: the leaf that leaned in the south-east hall leans on The Chasm's platform beside YELLOW; the others in the
+  cave and the store.
+- *A*: the outline's doorways D1, D2, D3. *B*: doorway 2 walled (no frame D2), VIOLET hung in D1. *C*: as B, the Flip's
+  first hang onto the hall.
+
+**The lines** (HL; "far": the far doorway by the time come from / to the eve only; moves are door moves; journeys
+through the ten-year door):
+
+| | states (by time / eve only) | ok | lost, shut in, no way back | plain way | secret way | longer by | end layouts |
+|---|---|---|---|---|---|---|---|
+| A | 257583 / 266007 | 1 / 1 | 0, 0, 0 | 10 moves, 2 journeys | 14 + lever, 4 journeys | 4 | 125 / 96 |
+| B | 150086 / 154290 | 1 / 1 | 0, 0, 0 | 10 moves with 4 journeys, or 11 with 2 (eve only: 11, 2) | 14 + lever, 4 | 4 (3 against 11) | 70 / 50 |
+| C | 150086 / 154290 | 1 / 1 | 0, 0, 0 | 10 moves, 2 journeys (both readings) | 15 + lever, 4 | 5 | 70 / 50 |
+| D | 268803 (eve only) | **0** | **434**, 0, **434** | 10 moves; 1 journey + 1 through The Chasm | 14 + lever; 2 + 2 | 4 | 96 |
+| D-B | 156819 (eve only) | **0** | **370**, 0, **370** | 11 moves; 1 + 1 | 14 + lever; 2 + 2 | 3 | 50 |
+
+For comparison, the same variants with the row elsewhere (from the same runs): W ok=1 in A, B and C (A: 10 and 12 +
+lever; B: 10 and 12 + lever; C: 9 and 13 + lever); ST and CV lose states in all three, as before.
+
+**A** (the outline's doorways, T, L-CP):
+- Nothing lost, nobody shut in, never stranded AFTER. The plain way: 10 moves, 2 journeys, the Flip hung twice (store,
+  then hall); **the blue card is needed in every way out** (no way with the yellow card alone), **the yellow card in
+  none** (blue alone: 10); The Chasm AFTER never needed (10 without it). The Flip's own cost: with two doors in its
+  place 9 moves and 2 journeys, a side chosen at each hang 9 and 2: **1 door move, no journey**.
+- The secret way: 14 + lever, 4 journeys, 4 longer. **It now needs the ledges on the eve** (no secret way without
+  them: the leaf on the platform), and so does the plain way (YELLOW). It shares with the plain way the ten-year door's
+  first hang, the Flip's first two hangs, the store's leaf and the trip over the ledges to the platform (twice over:
+  one door is carried at a time, so YELLOW and the leaf are two trips).
+- Kills: T and T2 alike, **a kill never loses anything** (358295 states with kills, 0 lost): the next whole gate
+  brings another tenant.
+- Shortest ways (by the time come from), in plain steps:
+  - Plain (10): AFTER take the ten-year door, hang it in TF, to the eve. Fetch the Flip from the exit's rooms, hang it
+    in a doorway of W (onto the store); fetch the store's leaf, hang it in that doorway taking the Flip; through the
+    leaf and over the ledges; on the platform hang the Flip in the far doorway (onto the hall), take YELLOW; back, hang
+    YELLOW in the other doorway taking VIOLET; hang VIOLET in the brass frame. To AFTER: through the leaf, the ledges
+    and the Flip in the far doorway to the hall (blue card), back, through YELLOW to the exit's rooms, door 148, the
+    night room. (A way of the same 10 goes round The Chasm AFTER.)
+  - Secret (14 + lever): to the eve; the Flip into a doorway of W (store), the store's leaf; the leaf into that doorway
+    taking the Flip, the Flip back into it taking the leaf (now onto the hall); in the hall hang the leaf in the row; fetch the
+    cave's leaf, hang it in the row; through a leaf in the row and over the ledges, take the platform's leaf, back,
+    hang it in the row: the gate is whole, the tenant comes in. To AFTER: through the Flip to the hall and the burst
+    wall, take the found door; back to the ten-year door, to the eve; hang the found door in G, the lever; to AFTER;
+    through the burst wall and the found door.
+
+**B** (doorway 2 walled, VIOLET in D1):
+- **B's start works as given**: nothing lost, nobody shut in, never stranded AFTER (also with kills, T and T2:
+  201858 states, 0 lost). The nearest other starts were not needed and not run.
+- *The first walk AFTER*, before the eve: W, through VIOLET in D1 to the night room, and the exit's inner room (XB);
+  door 148 is shut from that side, the store and the hall lie behind the Flip, which is not hung yet: **no card**. The
+  player can never be left AFTER without a way back to the ten-year door (no-way-back 0).
+- *The hall* is reached only through the Flip turned to the hall, in any frame (D1, D3, the brass frame, the far
+  doorway): nothing else in the rules leads there (the burst wall leads from the hall to PK, not into the hall).
+- The plain way: 10 moves with 4 journeys, or 11 with 2 (the fewest journeys are 2). The 10 uses the yellow card: the
+  leaf has to hang in D3 (D1 holds VIOLET), so to use it AFTER the player fetches the yellow card on an extra journey
+  and goes through The Chasm AFTER to the Flip in the far doorway. **Blue needed in every way, yellow in none** (blue
+  alone 11), but it saves a move. The Chasm AFTER: without it 11. The Flip: two doors 9 moves, 2 journeys; a chosen
+  side 10. The ledges on the eve needed by both ways.
+- The secret way: 14 + lever, 4 journeys, 4 longer than 10 (3 than 11).
+- Shortest ways (by the time come from):
+  - Plain (10, 4 journeys): to the eve; the Flip from the exit's rooms into the brass frame (onto the store); to
+    AFTER: through VIOLET and the Flip to the store (yellow card), the teleporter, door 174, W; to the eve; the store's
+    leaf into D3; through it and over the ledges, take YELLOW; back, YELLOW into D1 taking VIOLET; VIOLET into the brass
+    frame taking the Flip; over the ledges again, the Flip into the far doorway (onto the hall); back, to AFTER: through
+    the leaf in D3 (yellow card), the ledges, the Flip to the hall (blue card), back, YELLOW to the exit, door 148, the
+    night room.
+  - Secret (14 + lever, 4 journeys): to the eve; the Flip into the brass frame (store), the store's leaf; the leaf into
+    the brass frame taking the Flip, the Flip back into it taking the leaf (hall); the leaf into the row; the cave's
+    leaf into the row; through the row and over the ledges, the platform's leaf; back, into the row: the gate is whole.
+    To AFTER: VIOLET, the Flip, the hall, the burst wall, the found door; back to the ten-year door, to the eve; the
+    found door into G, the lever; to AFTER; through the burst wall and the found door.
+
+**C** (as B, the Flip's first hang onto the hall):
+- Nothing lost, nobody shut in, never stranded AFTER; with kills (T and T2: 201858 states) nothing lost. First walk AFTER as in B.
+- The plain way: **10 moves, 2 journeys, the Flip hung once** (onto the hall). It uses the row's frames as two spare
+  doorways: VIOLET parked in the row, then YELLOW hung in the row (the hall -> the exit's rooms), so that AFTER the way
+  is W, the Flip, the hall, YELLOW in the row, door 148. The store is never visited. Blue in every way, yellow in none; The Chasm AFTER never needed; the ledges on the eve
+  needed. The Flip: two doors 9 moves (2 journeys), a chosen side 10: it costs 1 move, no journey.
+- The secret way: 15 + lever, 4 journeys, **5 longer**; the Flip hung three times (hall, store, hall): the store's
+  leaf costs two hangs of the Flip (two doors: 12 + lever; a chosen side: 14 + lever).
+
+### Variant D: The Chasm between the hours
+
+(Reading 15.) Every leaf hung in a frame of the house has in the gatehouse an eve mouth and an AFTER mouth; nothing in
+the hand passes a mouth into the other time; the far doorway to the eve only, nothing carried from AFTER through it;
+the lock of D3 AFTER asks the yellow card into The Chasm from the house, nothing out of it; T and L-CP as in A. **D** is
+on A's doorways, **D-B** on B's.
+
+- **Lost: yes.** D 434 states, D-B 370, every one of them a player AFTER who can never reach the eve again. The
+  shortest (13 door moves, D): on the eve he makes the gate whole with the Flip in D3 turned to the hall, steps out of
+  a row leaf's AFTER mouth into the hall AFTER (no ten-year door used), goes through the burst wall and takes the found
+  door. With a door in his hand no mouth lets him back to the eve (rule 1); the hall's way to W AFTER is the Flip in
+  D3, which asks the yellow card, and the yellow card is in the store behind the Flip's other side; the found door
+  cannot be put down, so the ten-year door in TF is out of reach for good. (The other: the Flip in the brass frame,
+  VIOLET in D3: the hall -> the night room -> XB, door 148 shut from that side.) Kills add nothing to it (D with kills:
+  the same 434, all with the tenant alive; D-B the same 370).
+- **What rule 3 does**: the lock of D3 asks nothing out of The Chasm, so D3 is a one-way door AFTER (The Chasm -> W
+  without the yellow card, W -> The Chasm only with it). That strands a player (the trap left once the found door may be hung back): with the ten-year door hung in
+  G behind the burst wall and the found door in his hand, he comes out into W AFTER through a leaf in D3 and cannot get
+  back to the hall (the Flip turned to the store, D3 locked from the house's side).
+- **Mendings tried** (D, lost states): the found door may be hung back in G AFTER where it was found (`FD_BACK`): 108;
+  the lock of D3 both ways out of The Chasm's AFTER mouth too (`D3_BOTH`): 584 (worse); both: **12**, the shortest
+  at 24 door moves (AFTER in W with the found door and the ten-year door in G: every leaf in a doorway of W, the Flip
+  and VIOLET in the row; the hall is reached AFTER only through the Flip from the store, and id's teleporter from the
+  store to the cave is one way). D-B with `FD_BACK`: 88. None of them reaches 0.
+- **Shut in**: nobody (0); with the tenant: 0.
+- **Journeys**: the plain way needs **1 journey through the ten-year door at the least** (then 10 door moves, D; 11,
+  D-B): the first, to the eve; it comes back AFTER through a leaf's AFTER mouth. The secret way needs **2** (then 14 +
+  lever): the first, and the found door carried from AFTER to the eve, which no mouth lets through; the rest through
+  The Chasm. So after the first crossing the ten-year door is needed only for the found door. And at no cost in door moves:
+  with the fewest journeys first the plain way is still 10 (D; 11 D-B) with 1 journey through the ten-year door and 1
+  through The Chasm, the secret way still 14 + lever with 2 and 2.
+- **The ledges cannot be skipped**: no way out and no secret way without them, at either time (YELLOW and the third
+  leaf are on the platform, and a door is moved there only by a player who came from the eve; the ledges are the only
+  way onto the platform before anything hangs in the far doorway).
+- Cards and the rest (D): blue in every way, yellow in none (10 with blue alone); The Chasm AFTER never needed; the
+  Flip: two doors 9 moves and 1 journey. D-B the same, the plain way 11.
+- **The far doorway (rule 2)**: read as "to the eve only" it breaks nothing by itself (the lost states come from the
+  found door and the locks, not from the far doorway). The other reading (by the time come from, which in D is the
+  time the player entered The Chasm by): 259486 states, the same lines (10; 14 + lever), 125 end layouts, and
+  the same trap: 290 lost. So neither reading of the far doorway makes D safe or breaks it more.
+- Shortest ways: by door moves the plain way (10) and the secret way (14 + lever) are A's, with 2 and 4 journeys
+  (no mouth used); with the fewest journeys first (`JFIRST=1`), in plain steps:
+  - Plain (10; 1 journey through the ten-year door, 1 through The Chasm): AFTER take the ten-year door, hang it in TF,
+    to the eve; the Flip from the exit's rooms into a doorway of W (store); the store's leaf into D3; through it, over
+    the ledges, take YELLOW; back out of the leaf's eve mouth; YELLOW into the doorway taking the Flip, the Flip into
+    the other taking VIOLET (hall); through YELLOW to the night room, VIOLET into the brass frame. Then, without the
+    ten-year door: back to W, into The Chasm through the leaf in D3 and out of its AFTER mouth into W AFTER; through
+    the Flip to the hall (blue card), back, through YELLOW, door 148, the night room.
+  - Secret (14 + lever; 2 and 2): as A's up to the gate made whole (the leaf on the platform fetched over the ledges);
+    then, without the ten-year door, into The Chasm through a leaf in the row and out of its AFTER mouth into the hall
+    AFTER; through the burst wall, take the found door; back through the Flip to W and through the ten-year door to the
+    eve (the found door passes no mouth); the found door into G, the lever; then again through a leaf in the row and its
+    AFTER mouth to the hall AFTER, the burst wall, the found door.
+
+**What fails, and the choices left**
+1. D and D-B lose states (a player AFTER with the found door and no way to the ten-year door). Unless mended (the
+   found door hung back where it was found AFTER and D3 locked both ways leave 12 deep corners; a door allowed
+   through a mouth, or no lock and no one-way door anywhere AFTER, were not tried), D is not safe.
+2. B or C: C makes the plain way the shortest and plainest (the Flip hung once, 2 journeys, no store) and the secret
+   way the longest (5 more, the Flip three times); B keeps the Flip's double use on the plain way (store, then hall)
+   and lets the yellow card save a move at the cost of 2 journeys.
+3. The yellow card is still needed by no way out in any variant: the Flip's choice never has to last ten years.
+4. T or T2: no difference in what can be lost (none in A, B, C; D's losses are not the tenant's).
+5. The far doorway's reading for A, B, C: both work (fewer end layouts "to the eve only").

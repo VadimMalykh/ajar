@@ -119,6 +119,7 @@ VARIANT = ""
 CHASM_D = False           # variant D: The Chasm between the hours (reading 15)
 JFIRST = False            # the ways written out are the ones with the fewest journeys through the ten-year door first
 JW = 1000                 # (then the fewest door moves): a journey weighs JW door moves in the search
+D3_BOTH = False           # D: the lock of D3 asks the yellow card out of The Chasm's AFTER mouth too
 FD_BACK = False           # a mending: the found door may be hung back in G AFTER (where it was found)
 NO_LEDGES = False         # the ledges never crossed, at either time (can the fight be skipped?)
 FL0 = None                # the Flip's side at the start when it starts hung (HUNG0)
@@ -281,8 +282,10 @@ def walks1(s):
             if pl == a and not (t == AFT and f == D3 and not flags & YB):
                 go(GH, f"through a leaf in {say(f)}")
             elif pl == GH:
-                go(a, f"out of {TNAME[t]}'s mouth of the leaf in {say(f)}")
-                if hand == NONE:
+                locked = D3_BOTH and f == D3 and not flags & YB
+                if not (locked and t == AFT):
+                    go(a, f"out of {TNAME[t]}'s mouth of the leaf in {say(f)}")
+                if hand == NONE and not (locked and 1 - t == AFT):
                     go(a, f"out of {TNAME[1 - t]}'s mouth of the leaf in {say(f)}", nt=1 - t)
             continue
         if d == F:
@@ -657,22 +660,26 @@ def replay(states, par, j):
     assert canon(c) == chain[0]
     steps = []
     for m0, m in zip(chain, chain[1:]):
-        seen = {c: None}; dq = deque([c]); found = None
-        while dq and found is None:
-            x = dq.popleft()
-            for k, w, n in moves1(x):
-                n = canon_sym(n)
-                if canon(n) == m:
-                    found = (x, (k, w, False, x, n)); break
+        # a change of time is found by The Chasm's mouths before the ten-year door where both do it (variant D)
+        for avoid_ty in (True, False):
+            seen = {c: None}; dq = deque([c]); found = None
+            while dq and found is None:
+                x = dq.popleft()
+                for k, w, n in moves1(x):
+                    n = canon_sym(n)
+                    if canon(n) == m:
+                        found = (x, (k, w, False, x, n)); break
+                if found:
+                    break
+                for lab, led, n in walks1(x):
+                    n = canon_sym(n)
+                    cn = canon(n)
+                    if cn == m and not (avoid_ty and lab.startswith("through the ten-year")):
+                        found = (x, (0, lab, led, x, n)); break
+                    if cn == m0 and n not in seen:
+                        seen[n] = (x, (0, lab, led, x, n)); dq.append(n)
             if found:
                 break
-            for lab, led, n in walks1(x):
-                n = canon_sym(n)
-                cn = canon(n)
-                if cn == m:
-                    found = (x, (0, lab, led, x, n)); break
-                if cn == m0 and n not in seen:
-                    seen[n] = (x, (0, lab, led, x, n)); dq.append(n)
         assert found, "replay: no step"
         x, last = found
         seg = [last]
