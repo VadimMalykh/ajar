@@ -10,7 +10,7 @@ extend class HingeTest
 {
 	const ROW_E = 147; const ROW_A = 127; const SPARE_E = 156; const SPARE_A = 136;
 	const LF_E = 348; const LF_A = 328;
-	const GE = 10240; const GA = 5120;
+	const GEVE = 10240; const GAFT = 5120;
 	int st, stT, sn;
 	bool gateDone;
 	Actor spider, rk;
@@ -22,12 +22,12 @@ extend class HingeTest
 	int runsCrossed, runsStopped, runsTrapped, runsWrong;
 
 	// --- steps: each S() is one step; Next() ends it; stT counts its tics from 0 ----------------------------------
-	bool S() { return ++sn == st; }
+	bool S() { return ++sn == st && stT >= 0; }      // (a step begins the tic after the last ended: AjarHinge's tick has seen it)
 	void Next() { st++; stT = -1; }
-	Vector2 E(double x, double y) { return (x + GE, y); }
+	Vector2 E(double x, double y) { return (x + GEVE, y); }
 	AjarDoor Leaf(int k) { return door[7 + k]; }
 	bool InHallE(Actor a) { return a && AjarHinge.InHall(a.pos.xy, AjarHinge.EVE); }
-	bool Walking(Actor mo, Vector2 p, double ang, int n)
+	bool WalkFor(Actor mo, Vector2 p, double ang, int n)
 	{
 		if (stT == 0) { Pose(mo, p.x, p.y, ang); Keys(WALKKEY); }
 		if (stT >= n) { Keys(); return true; }
@@ -66,10 +66,17 @@ extend class HingeTest
 		hg.tenant = null;
 		hg.gatePhase = 0;
 	}
+	string Traced(Actor a, double ang)
+	{
+		FLineTraceData d;
+		a.LineTrace(ang, 4096, 0, 0, a.height / 2, data: d);
+		return String.Format("hit type %d at (%.0f,%.0f,%.0f) line %d actor %s, %d portals crossed", d.HitType, d.HitLocation.x, d.HitLocation.y, d.HitLocation.z,
+			d.HitLine ? d.HitLine.GetID(0) : -1, d.HitActor ? d.HitActor.GetClassName() : 'none', d.NumPortals);
+	}
 	void Kill(Actor a) { if (a && a.health > 0) a.DamageMobj(null, null, 100000, 'None', DMG_FORCED); }
 	int Alive() { int n = 0; let ti = ThinkerIterator.Create("AjarGateTenant"); Actor a; while (a = Actor(ti.Next())) if (a.health > 0) n++; return n; }
-	string TenantS() { Actor t = hg.tenant; return t ? String.Format("tenant %s health %d phase %d made %d at (%.0f,%.0f)%s", t.GetClassName(), t.health, hg.gatePhase, hg.tenantsMade, t.pos.x, t.pos.y, InHallE(t) ? " in the hall" : AjarHinge.InGatehouse(t.pos.xy, AjarHinge.EVE) ? " in the gatehouse" : "") : "no tenant"; }
-	Sector HoleSec() { let it = level.CreateSectorTagIterator(AjarHinge.HOLE_TAG); int i = it.Next(); return i >= 0 ? level.sectors[i] : null; }
+	string TenantStr() { Actor t = hg.tenant; return t ? String.Format("tenant %s health %d phase %d made %d at (%.0f,%.0f)%s", t.GetClassName(), t.health, hg.gatePhase, hg.tenantsMade, t.pos.x, t.pos.y, InHallE(t) ? " in the hall" : AjarHinge.InGatehouse(t.pos.xy, AjarHinge.EVE) ? " in the gatehouse" : "") : "no tenant"; }
+	Sector HoleSec() { let it = level.CreateSectorTagIterator(AjarHinge.HOLE_TAG); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	double HoleOpen() { Sector s = HoleSec(); return s ? CZ(s) - FZ(s) : -1; }
 	// let a tenant come with the player at p (on the eve): break the gate, then make it whole the next step
 	void Breaks() { Arrange(1, 2, 0); }
@@ -131,8 +138,8 @@ extend class HingeTest
 				Check(String.Format("g1Leaf%dHungAlone", k), Leaf(k).frame == F(SPARE_E) && LinkedTo(SPARE_E, LF_E + k - 1) && LinkedTo(LF_E + k - 1, SPARE_E) && !hg.Whole(AjarHinge.EVE), SaidNow() .. "; " .. Line_(SPARE_E));
 				Next();
 			}
-			if (S() && Walking(mo, Off(SPARE_E, 48), InAngle(SPARE_E) + 180, 40)) { Check(String.Format("g1Leaf%dThrough", k), CameOut(mo, LF_E + k - 1), OutAt(mo, LF_E + k - 1)); Next(); }
-			if (S() && Walking(mo, Off(LF_E + k - 1, 48), InAngle(LF_E + k - 1) + 180, 40)) { Check(String.Format("g1Leaf%dBack", k), CameOut(mo, SPARE_E), OutAt(mo, SPARE_E)); Next(); }
+			if (S() && WalkFor(mo, Off(SPARE_E, 48), InAngle(SPARE_E) + 180, 32)) { Check(String.Format("g1Leaf%dThrough", k), CameOut(mo, LF_E + k - 1), OutAt(mo, LF_E + k - 1)); Next(); }
+			if (S() && WalkFor(mo, Off(LF_E + k - 1, 48), InAngle(LF_E + k - 1) + 180, 32)) { Check(String.Format("g1Leaf%dBack", k), CameOut(mo, SPARE_E), OutAt(mo, SPARE_E)); Next(); }
 		}
 		// a mastermind in the gatehouse in front of the right leaf's third (leaf 3 hangs alone in the spare frame)
 		if (S())
@@ -180,12 +187,19 @@ extend class HingeTest
 		{
 			// its chaingun by script at an imp's image through the leaf, and the player's shot at it
 			spider.speed = 0; spider.target = null; spider.SetState(spider.SpawnState);
+			Vector2 sp = Off(LF_E + 2, 200);
+			spider.SetOrigin((sp, FloorAt(sp)), false);
+			spider.angle = InAngle(LF_E + 2) + 180;
 			PutImp(Off(SPARE_E, 120), InAngle(SPARE_E));
 			Vector2 img = AjarSight.ImageThrough(L(LF_E + 2), L(SPARE_E), imp.pos.xy);
 			double ang = VectorAngle(img.x - spider.pos.x, img.y - spider.pos.y);
 			int before = DamageTo(imp);
-			spider.LineAttack(ang, 4096, 0, 20, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			Info("g1 the spider's shot: " .. Traced(spider, ang) .. String.Format("; aimed at the image (%.0f,%.0f)", img.x, img.y));
+			Vector2 si = AjarSight.ImageThrough(L(SPARE_E), L(LF_E + 2), spider.pos.xy);
+			Info("g1 the player's shot: " .. Traced(mo, VectorAngle(si.x - mo.pos.x, si.y - mo.pos.y)) .. String.Format("; from %s at the image (%.0f,%.0f)", Where(mo), si.x, si.y));
+			spider.LineAttack(ang, 4096, 0, 20, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ, offsetz: -20);       // (at an imp's height)
 			Check("g1SpiderShotCrosses", DamageTo(imp) > before, Where(imp));
+			imp.ClearCounters(); imp.Destroy();
 			Check("g1PlayerShotCrosses", ShotThrough(mo, spider, SPARE_E, LF_E + 2), Where(spider));
 			Next();
 		}
@@ -197,7 +211,7 @@ extend class HingeTest
 	void Run(Actor mo, string name, Vector2 p, double ang, bool toGate, double wantX = 1e9, bool check = true)
 	{
 		if (!S()) return;
-		if (!Walking(mo, p, ang, 40)) return;
+		if (!WalkFor(mo, p, ang, 40)) return;
 		bool there = toGate ? AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.EVE) : InHallE(mo) && AjarHinge.InHall(mo.pos.xy, AjarHinge.EVE);
 		bool home = toGate ? InHallE(mo) : AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.EVE);
 		bool trapped = Trapped(mo);
@@ -212,9 +226,9 @@ extend class HingeTest
 	}
 	void G2(Actor mo)
 	{
+		if (S()) { Arrange(1, 2, 3, true); Next(); }
 		if (S())
 		{
-			Arrange(1, 2, 3, true);
 			Check("g2WholeLinks", hg.Whole(AjarHinge.EVE) && LinkedTo(ROW_E, LF_E) && LinkedTo(ROW_E + 1, LF_E + 1) && LinkedTo(ROW_E + 2, LF_E + 2) && LinkedTo(LF_E + 1, ROW_E + 1), Line_(ROW_E + 1));
 			Check("g2WholeNoPosts", hg.postsOn == 0, String.Format("%d", hg.postsOn));
 			Check("g2WholeAfterOldSelves", hg.Whole(AjarHinge.AFTER) && LinkedTo(ROW_A + 1, LF_A + 1), Line_(ROW_A + 1));
@@ -222,8 +236,8 @@ extend class HingeTest
 			Next();
 		}
 		// straight across at every x of the 384 (the player's box 32: x -112..240 keeps it inside), and back
-		for (int x = -108; x <= 236; x += 43) Run(mo, String.Format("g2WholeNorthAt%d", x), E(x, -3072 - 56), 90, true, x - 1472 + GE);
-		for (int x = -108; x <= 236; x += 43) Run(mo, String.Format("g2WholeSouthAt%d", x), E(x - 1472, -3216 + 56), 270, false, x + GE);
+		for (int x = -108; x <= 236; x += 43) Run(mo, String.Format("g2WholeNorthAt%d", x), E(x, -3072 - 56), 90, true, x - 1472 + GEVE);
+		for (int x = -108; x <= 236; x += 43) Run(mo, String.Format("g2WholeSouthAt%d", x), E(x - 1472, -3216 + 56), 270, false, x + GEVE);
 		// at a slant across the seams and across the whole
 		Run(mo, "g2SlantSeam1East", E(-40, -3072 - 70), 60, true);
 		Run(mo, "g2SlantSeam1West", E(40, -3072 - 70), 120, true);
@@ -243,11 +257,14 @@ extend class HingeTest
 			{
 				ClearTenants();
 				Arrange(a, b, c, true);
-				int want = Expected(a, b, c);
-				Check("g2Posts" .. ord, hg.postsOn == want, String.Format("posts %d, wanted %d", hg.postsOn, want));
 				Next();
 			}
-			if (S()) { Check("g2PostsStand" .. ord, hg.postsOn == Expected(a, b, c) && LinkedTo(ROW_E, LF_E + a - 1) && LinkedTo(ROW_E + 2, LF_E + c - 1), String.Format("posts %d; ", hg.postsOn) .. Line_(ROW_E)); Next(); }
+			if (S())
+			{
+				int want = Expected(a, b, c);
+				Check("g2Posts" .. ord, hg.postsOn == want && LinkedTo(ROW_E, LF_E + a - 1) && LinkedTo(ROW_E + 1, LF_E + b - 1) && LinkedTo(ROW_E + 2, LF_E + c - 1), String.Format("posts %d, wanted %d; ", hg.postsOn, want) .. Line_(ROW_E));
+				Next();
+			}
 			if (p == 0) continue;
 			for (int s = 1; s <= 2; s++)
 			{
@@ -285,7 +302,7 @@ extend class HingeTest
 				bool came = hg.tenantsMade == gMade + 1 && t && hg.tenantClear > g0;
 				Info(String.Format("%s: appeared %s after the gate was whole, through (its middle across) %s after, wholly in %s after it appeared; astride %d tics", name,
 					Secs(hg.tenantAt - g0), Secs(hg.tenantFirstIn - hg.tenantAt), Secs(hg.tenantClear - hg.tenantAt), gTicA));
-				Check(name, came && gTicA < 175 && InHallE(t), TenantS());
+				Check(name, came && gTicA < 175 && InHallE(t), TenantStr());
 				Next();
 			}
 		}
@@ -300,27 +317,27 @@ extend class HingeTest
 		// it does not go back: the player stands before the gate in the hall (the gate whole) for 20 s
 		if (S())
 		{
-			if (stT == 0) { Pose(mo, GE + 64, -3072 - 40, 270); gFlag = true; gNear = 1e9; }
+			if (stT == 0) { Pose(mo, GEVE + 64, -3072 - 40, 270); gFlag = true; gNear = 1e9; }
 			Actor t = hg.tenant;
 			if (!InHallE(t)) gFlag = false;
 			if (t) gNear = min(gNear, -3072 - t.pos.y - t.radius);
-			if (stT >= 700) { Check("g3DoesNotGoBack", gFlag && t.health > 0, String.Format("its box came within %.1f of the row; %s", gNear, TenantS())); Next(); }
+			if (stT >= 700) { Check("g3DoesNotGoBack", gFlag && t.health > 0, String.Format("its box came within %.1f of the row; %s", gNear, TenantStr())); Next(); }
 		}
 		// the player leaves by the way in (C2, C1) and it cannot follow: 20 s
 		if (S())
 		{
-			if (stT == 0) { Pose(mo, GE + 408, -3150, 90); WalkTo(GE + 408, -2420); gFlag = true; }
-			if (stT == 120) WalkTo(GE + 0, -2408);
+			if (stT == 0) { Pose(mo, GEVE + 408, -3150, 90); WalkTo(GEVE + 408, -2420); gFlag = true; }
+			if (stT == 120) WalkTo(GEVE + 0, -2408);
 			if (!InHallE(hg.tenant)) gFlag = false;
-			if (stT >= 700) { Check("g3PlayerLeavesTenantStays", gFlag && mo.pos.y > -2460 && hg.tenant.health > 0, Where(mo) .. "; " .. TenantS()); Next(); }
+			if (stT >= 700) { Check("g3PlayerLeavesTenantStays", gFlag && mo.pos.y > -2460 && hg.tenant.health > 0, Where(mo) .. "; " .. TenantStr()); Next(); }
 		}
 		// the player goes back through the gate into the gatehouse: it stays in the hall
 		if (S())
 		{
-			if (stT == 0) { Pose(mo, GE + 64, -3072 - 56, 90); Keys(WALKKEY); gFlag = true; }
+			if (stT == 0) { Pose(mo, GEVE + 64, -3072 - 56, 90); Keys(WALKKEY); gFlag = true; }
 			if (stT == 40) Keys();
 			if (stT > 40 && !InHallE(hg.tenant)) gFlag = false;
-			if (stT >= 700) { Check("g3PlayerInGatehouseTenantStays", gFlag && AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.EVE), Where(mo) .. "; " .. TenantS()); Next(); }
+			if (stT >= 700) { Check("g3PlayerInGatehouseTenantStays", gFlag && AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.EVE), Where(mo) .. "; " .. TenantStr()); Next(); }
 		}
 		if (S()) { Check("g3NeverTwoAlive", gMax <= 1 && hg.tenantsMade == 4, String.Format("most alive %d, made %d", gMax, hg.tenantsMade)); Next(); }
 	}
@@ -334,21 +351,21 @@ extend class HingeTest
 	}
 	void G4(Actor mo)
 	{
-		if (S() && LetIn(mo, E(-240, -3450))) { Check("g4TenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantS()); Next(); }
+		if (S() && LetIn(mo, E(-240, -3450))) { Check("g4TenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
 		if (S())
 		{
 			// held beside the row, its box 12 from the frames' lines: the player takes the left leaf by USE
 			Actor t = hg.tenant;
-			t.SetOrigin((GE + 64, -3072 - 128 - 12, t.pos.z), false);
+			t.SetOrigin((GEVE + 64, -3072 - 128 - 12, t.pos.z), false);
 			t.speed = 0;
 			UseAt(mo, ROW_E, 32, 0);
-			Check("g4TakeRefusedBesideRow", Leaf(1).frame == F(ROW_E) && Said("Something is in the opening"), SaidNow() .. "; " .. TenantS());
+			Check("g4TakeRefusedBesideRow", Leaf(1).frame == F(ROW_E) && Said("Something is in the opening"), SaidNow() .. "; " .. TenantStr());
 			Next();
 		}
 		if (S())
 		{
 			Actor t = hg.tenant;
-			t.SetOrigin((GE + 64, -3500, t.pos.z), false);
+			t.SetOrigin((GEVE + 64, -3500, t.pos.z), false);
 			t.speed = hg.tenantSpeed;
 			UseAt(mo, ROW_E, 32, 0);
 			Check("g4TakenTenantAway", h.carried == Leaf(1) && !hg.Whole(AjarHinge.EVE) && Walled(ROW_E), SaidNow() .. "; " .. DoorS(Leaf(1)));
@@ -357,16 +374,16 @@ extend class HingeTest
 		if (S())
 		{
 			// in the hall for good: 30 s, the player by the spare frame, then walking round
-			if (stT == 0) { Pose(mo, GE - 250, -3344, 0); gFlag = true; }
-			if (stT == 400) Pose(mo, GE + 64, -3072 - 40, 270);
+			if (stT == 0) { Pose(mo, GEVE - 250, -3344, 0); gFlag = true; }
+			if (stT == 400) Pose(mo, GEVE + 64, -3072 - 40, 270);
 			if (!InHallE(hg.tenant)) gFlag = false;
-			if (stT >= 1050) { Check("g4TenantInHallForGood", gFlag && hg.tenant.health > 0, TenantS()); Next(); }
+			if (stT >= 1050) { Check("g4TenantInHallForGood", gFlag && hg.tenant.health > 0, TenantStr()); Next(); }
 		}
 		// astride the opening: a second tenant, held where its middle is 60 into the hall (its box 68 across the middle
 		// frame's line)
 		if (S())
 		{
-			if (stT == 0) { Kill(hg.tenant); ClearTenants(); Arrange(0, 0, 0); Pose(mo, GE - 240, -3450, 45); }
+			if (stT == 0) { Kill(hg.tenant); ClearTenants(); Arrange(0, 0, 0); Pose(mo, GEVE - 240, -3450, 45); }
 			if (stT == 2) { Arrange(1, 2, 3); g0 = level.maptime; }
 			Actor t = hg.tenant;
 			if (stT > 2 && t && t.health > 0 && hg.gatePhase == AjarHinge.G_ENTERING && Past(ROW_E + 1, t.pos.xy) < -60)
@@ -374,16 +391,16 @@ extend class HingeTest
 				hg.tenantSpeed = 0;            // (held astride for the trial: Steer gives it this speed)
 				t.speed = 0;
 				gPos = t.pos.xy;
-				Info("g4 astride: " .. TenantS() .. String.Format("; its box from y %.1f to %.1f, the row's line at -3072", t.pos.y - t.radius, t.pos.y + t.radius));
+				Info("g4 astride: " .. TenantStr() .. String.Format("; its box from y %.1f to %.1f, the row's line at -3072", t.pos.y - t.radius, t.pos.y + t.radius));
 				Next();
 			}
-			else if (stT > 1400) { Check("g4Astride", false, TenantS()); Next(); }
+			else if (stT > 1400) { Check("g4Astride", false, TenantStr()); Next(); }
 		}
 		if (S())
 		{
-			Pose(mo, GE - 200, -3072 - 60, 0);
+			Pose(mo, GEVE - 200, -3072 - 60, 0);
 			h.UseFrame(F(ROW_E + 1), mo);
-			Check("g4TakeRefusedAstride", Leaf(2).frame == F(ROW_E + 1) && Said("Something is in the opening"), SaidNow() .. "; " .. TenantS());
+			Check("g4TakeRefusedAstride", Leaf(2).frame == F(ROW_E + 1) && Said("Something is in the opening"), SaidNow() .. "; " .. TenantStr());
 			Next();
 		}
 		if (S())
@@ -397,7 +414,7 @@ extend class HingeTest
 				Actor t = hg.tenant;
 				t.speed = 12; hg.tenantSpeed = 12;
 				gPos = t.pos.xy;
-				Info("g4 without the refusal: taken " .. (h.carried == Leaf(2) ? "yes" : "no") .. "; " .. Line_(ROW_E + 1) .. "; " .. TenantS() .. (t.CheckPosition(t.pos.xy) ? "; its place is free" : "; its place is NOT free (over a wall)"));
+				Info("g4 without the refusal: taken " .. (h.carried == Leaf(2) ? "yes" : "no") .. "; " .. Line_(ROW_E + 1) .. "; " .. TenantStr() .. (t.CheckPosition(t.pos.xy) ? "; its place is free" : "; its place is NOT free (over a wall)"));
 			}
 			if (stT >= 210)
 			{
@@ -405,7 +422,7 @@ extend class HingeTest
 				double moved = (t.pos.xy - gPos).Length();
 				bool any = false;
 				for (int a = 0; a < 360; a += 45) if (t.CheckPosition(t.pos.xy + Actor.AngleToVector(a) * 8)) any = true;
-				Info(String.Format("g4 without the refusal, 6 s on: moved %.1f, can step anywhere: %s; ", moved, any ? "yes" : "no") .. TenantS());
+				Info(String.Format("g4 without the refusal, 6 s on: moved %.1f, can step anywhere: %s; ", moved, any ? "yes" : "no") .. TenantStr());
 				Next();
 			}
 		}
@@ -413,24 +430,24 @@ extend class HingeTest
 		{
 			// the leaf hung again (the refusal off): is it free again?
 			if (stT == 0) { hg.gateNoRefuse = true; h.UseFrame(F(ROW_E + 1), mo); h.carried = null; hg.gateNoRefuse = false; gPos = hg.tenant.pos.xy; }
-			if (stT >= 210) { Info(String.Format("g4 the leaf hung again: the tenant moved %.1f; ", (hg.tenant.pos.xy - gPos).Length()) .. TenantS()); Kill(hg.tenant); Next(); }
+			if (stT >= 210) { Info(String.Format("g4 the leaf hung again: the tenant moved %.1f; ", (hg.tenant.pos.xy - gPos).Length()) .. TenantStr()); Kill(hg.tenant); Next(); }
 		}
 	}
 
 	// === MODE=21: G5, killed and again ==================================================================================
 	void G5(Actor mo)
 	{
-		if (S() && LetIn(mo, E(-240, -3450))) { Check("g5TenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantS()); Next(); }
-		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; Check("g5KilledByScript", hg.tenant.health <= 0, TenantS()); Next(); }
+		if (S() && LetIn(mo, E(-240, -3450))) { Check("g5TenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
+		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; Check("g5KilledByScript", hg.tenant.health <= 0, TenantStr()); Next(); }
 		if (S() && stT >= 350) { Check("g5NoOtherWhileWhole", hg.tenantsMade == gMade && Alive() == 0 && hg.Whole(AjarHinge.EVE), String.Format("made %d, alive %d", hg.tenantsMade, Alive())); Next(); }
 		if (S()) { Breaks(); Next(); }
 		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; Next(); }
-		if (S() && (hg.tenantClear > g0 || stT > 1400)) { Check("g5AnotherComes", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantS()); Next(); }
+		if (S() && (hg.tenantClear > g0 || stT > 1400)) { Check("g5AnotherComes", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
 		// the player's rockets: from the hall's south-west, a rocket every 18 tics at it
 		if (S())
 		{
 			Actor t = hg.tenant;
-			if (stT == 0) { Pose(mo, GE - 280, -3560, 45); mo.GiveInventory("RocketLauncher", 1); mo.GiveInventory("RocketAmmo", 50); gCount = 0; gCountB = 0; }
+			if (stT == 0) { Pose(mo, GEVE - 280, -3560, 45); mo.GiveInventory("RocketLauncher", 1); mo.GiveInventory("RocketAmmo", 50); gCount = 0; gCountB = 0; }
 			if (t.health > 0 && stT % 18 == 0)
 			{
 				double ang = VectorAngle(t.pos.x - mo.pos.x, t.pos.y - mo.pos.y);
@@ -441,7 +458,7 @@ extend class HingeTest
 			}
 			if (t.health <= 0 || stT > 2800)
 			{
-				Check("g5KilledByRockets", t.health <= 0, String.Format("%d rockets, %s", gCount, TenantS()));
+				Check("g5KilledByRockets", t.health <= 0, String.Format("%d rockets, %s", gCount, TenantStr()));
 				gMade = hg.tenantsMade;
 				Next();
 			}
@@ -471,16 +488,16 @@ extend class HingeTest
 	void WallWalks(Actor mo, string state, bool open)
 	{
 		// from the hall AFTER east into the hole, and from the pocket west
-		if (S() && Walking(mo, A(400, -3344), 0, 40))
+		if (S() && WalkFor(mo, A(400, -3344), 0, 40))
 		{
-			bool through = mo.pos.x > GA + 480;
-			Check("g6" .. state .. "FromHall", open ? through : mo.pos.x < GA + 448 - 15, Where(mo) .. String.Format("; the hole %.0f open", HoleOpen()));
+			bool through = mo.pos.x > GAFT + 480;
+			Check("g6" .. state .. "FromHall", open ? through : mo.pos.x < GAFT + 448 - 15, Where(mo) .. String.Format("; the hole %.0f open", HoleOpen()));
 			Next();
 		}
-		if (S() && Walking(mo, open ? (mo.pos.x, mo.pos.y) : A(560, -3344), 180, 40))
+		if (S() && WalkFor(mo, open ? (mo.pos.x, mo.pos.y) : A(560, -3344), 180, 40))
 		{
-			bool back = mo.pos.x < GA + 448;
-			Check("g6" .. state .. "FromPocket", open ? back : mo.pos.x > GA + 480 + 15, Where(mo));
+			bool back = mo.pos.x < GAFT + 448;
+			Check("g6" .. state .. "FromPocket", open ? back : mo.pos.x > GAFT + 480 + 15, Where(mo));
 			Next();
 		}
 	}
@@ -491,7 +508,7 @@ extend class HingeTest
 		// a tenant let in while the player stands AFTER
 		if (S())
 		{
-			if (stT == 0) { ClearTenants(); Arrange(0, 0, 0); Pose(mo, GA + 300, -3344, 0); }
+			if (stT == 0) { ClearTenants(); Arrange(0, 0, 0); Pose(mo, GAFT + 300, -3344, 0); }
 			if (stT == 2) { Arrange(1, 2, 3); g0 = level.maptime; gTicA = gTicB = 0; }
 			if (stT > 2 && !gTicA && InHallE(hg.tenant)) gTicA = level.maptime;
 			if (stT > 2 && !gTicB && hg.holeBurst) gTicB = level.maptime;
@@ -507,14 +524,14 @@ extend class HingeTest
 		// killed while the player stands AFTER: whole at once
 		if (S())
 		{
-			if (stT == 0) { Pose(mo, GA + 300, -3344, 0); Kill(hg.tenant); g0 = level.maptime; }
+			if (stT == 0) { Pose(mo, GAFT + 300, -3344, 0); Kill(hg.tenant); g0 = level.maptime; }
 			if (stT == 2) { Check("g6WholeAtOnceWhileAfter", !hg.holeBurst && HoleOpen() < 0.01 && hg.holeDress.Size() == 0, String.Format("hole %.0f", HoleOpen())); Check("g6KilledNotAfter", BonesAfter() == 0, String.Format("%d", BonesAfter())); Next(); }
 		}
 		WallWalks(mo, "WholeAfterKill", false);
 		// let in and killed while the player is on the eve
 		if (S())
 		{
-			if (stT == 0) { Arrange(1, 2, 0); Pose(mo, GE - 240, -3450, 45); }
+			if (stT == 0) { Arrange(1, 2, 0); Pose(mo, GEVE - 240, -3450, 45); }
 			if (stT == 5) { Arrange(1, 2, 3); g0 = level.maptime; }
 			if (stT > 5 && (hg.tenantClear > g0 || stT > 1400)) { Check("g6BurstWhileOnEve", hg.holeBurst && HoleOpen() >= 111 && when.TimeOf(mo.pos.xy) == AjarHinge.EVE, String.Format("hole %.0f", HoleOpen())); Next(); }
 		}
@@ -526,13 +543,13 @@ extend class HingeTest
 		// a body in the hole when the tenant dies: the wall waits for it
 		if (S())
 		{
-			if (stT == 0) { Arrange(1, 2, 0); Pose(mo, GE - 240, -3450, 45); }
+			if (stT == 0) { Arrange(1, 2, 0); Pose(mo, GEVE - 240, -3450, 45); }
 			if (stT == 5) { Arrange(1, 2, 3); g0 = level.maptime; }
-			if (stT > 5 && (hg.tenantClear > g0 || stT > 1400)) { Pose(mo, GA + 464, -3344, 180); Kill(hg.tenant); gCount = hg.holeStuck; Next(); }
+			if (stT > 5 && (hg.tenantClear > g0 || stT > 1400)) { Pose(mo, GAFT + 464, -3344, 180); Kill(hg.tenant); gCount = hg.holeStuck; Next(); }
 		}
 		if (S() && stT >= 35) { Check("g6HoleWaitsForBody", hg.holeBurst && HoleOpen() >= 111 && hg.holeStuck > gCount, String.Format("hole %.0f, held %d tics", HoleOpen(), hg.holeStuck - gCount)); Next(); }
-		if (S() && Walking(mo, (mo.pos.x, mo.pos.y), 180, 30)) { Next(); }
-		if (S() && stT >= 3) { Check("g6HoleShutsOnceOut", !hg.holeBurst && HoleOpen() < 0.01 && mo.pos.x < GA + 448, Where(mo) .. String.Format("; hole %.0f", HoleOpen())); Next(); }
+		if (S() && WalkFor(mo, (mo.pos.x, mo.pos.y), 180, 30)) { Next(); }
+		if (S() && stT >= 3) { Check("g6HoleShutsOnceOut", !hg.holeBurst && HoleOpen() < 0.01 && mo.pos.x < GAFT + 448, Where(mo) .. String.Format("; hole %.0f", HoleOpen())); Next(); }
 	}
 
 	// === MODE=23: G7, the other frames ==================================================================================
@@ -552,19 +569,24 @@ extend class HingeTest
 		{
 			UseAt(mo, SPARE_E, 32);
 			Check("g7MiddleInSpare", Leaf(2).frame == F(SPARE_E) && LinkedTo(SPARE_E, LF_E + 1) && Walled(ROW_E + 1), SaidNow() .. "; " .. Line_(SPARE_E));
+			Next();
+		}
+		if (S())
+		{
 			int want = (1 << 2) | (1 << 3) | (1 << 6) | (1 << 7);
 			Check("g7PostsGatehouseOnly", hg.postsOn == want, String.Format("posts %d, wanted %d", hg.postsOn, want));
 			Next();
 		}
-		if (S() && Walking(mo, Off(SPARE_E, 48), InAngle(SPARE_E) + 180, 40)) { Check("g7SpareToMiddleThird", CameOut(mo, LF_E + 1), OutAt(mo, LF_E + 1)); Next(); }
-		if (S() && Walking(mo, Off(LF_E + 1, 48), InAngle(LF_E + 1) + 180, 40)) { Check("g7MiddleThirdBack", CameOut(mo, SPARE_E), OutAt(mo, SPARE_E)); Next(); }
+		if (S() && WalkFor(mo, Off(SPARE_E, 48), InAngle(SPARE_E) + 180, 32)) { Check("g7SpareToMiddleThird", CameOut(mo, LF_E + 1), OutAt(mo, LF_E + 1)); Next(); }
+		if (S() && WalkFor(mo, Off(LF_E + 1, 48), InAngle(LF_E + 1) + 180, 32)) { Check("g7MiddleThirdBack", CameOut(mo, SPARE_E), OutAt(mo, SPARE_E)); Next(); }
 		if (S()) { Check("g7AfterSpareOld", F(SPARE_A).door && F(SPARE_A).door.IsOld() && LinkedTo(SPARE_A, LF_A + 1), Line_(SPARE_A)); Next(); }
 		// AFTER: the old gate whole, walked through into the gatehouse AFTER and back
 		if (S()) { ClearTenants(); Arrange(1, 2, 3, true); Next(); }
-		if (S() && Walking(mo, A(64, -3072 - 56), 90, 40)) { Check("g7AfterThroughOldGate", AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.AFTER) && abs(mo.pos.x - (GA + 64 - 1472)) < 1.5, Where(mo)); Next(); }
-		if (S() && Walking(mo, A(64 - 1472 + 40, -3216 + 56), 270, 40)) { Check("g7AfterBackFromGatehouse", AjarHinge.InHall(mo.pos.xy, AjarHinge.AFTER), Where(mo)); Next(); }
+		if (S() && WalkFor(mo, A(64, -3072 - 56), 90, 40)) { Check("g7AfterThroughOldGate", AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.AFTER) && abs(mo.pos.x - (GAFT + 64 - 1472)) < 1.5, Where(mo)); Next(); }
+		if (S() && WalkFor(mo, A(64 - 1472 + 40, -3216 + 56), 270, 40)) { Check("g7AfterBackFromGatehouse", AjarHinge.InHall(mo.pos.xy, AjarHinge.AFTER), Where(mo)); Next(); }
 		if (S()) { UseAt(mo, ROW_A, 32); Check("g7AfterOldLeafStays", F(ROW_A).door && F(ROW_A).door.IsOld() && Said("Rusted"), SaidNow()); Next(); }
-		if (S()) { Arrange(2, 1, 3, true); Check("g7AfterPostsFollow", hg.postsOn == Expected(2, 1, 3), String.Format("posts %d, wanted %d", hg.postsOn, Expected(2, 1, 3))); Next(); }
+		if (S()) { Arrange(2, 1, 3, true); Next(); }
+		if (S()) { Check("g7AfterPostsFollow", hg.postsOn == Expected(2, 1, 3), String.Format("posts %d, wanted %d", hg.postsOn, Expected(2, 1, 3))); Next(); }
 		if (S()) { Check("g7AfterNoTenant", Alive() == 0, String.Format("%d", Alive())); Next(); }
 	}
 
@@ -605,9 +627,9 @@ extend class HingeTest
 		View(mo, 5, E(10, -3072 - 90), 90, "out of order, close: the post at the seam of frames 1 and 2");
 		if (tic == vt(6) - 5) { Arrange(1, 2, 3, true); HeldTenant(E(64 - 1472, -3216 + 180), 270); }
 		View(mo, 6, E(64, -3560), 90, "the gate whole: the mastermind in the gatehouse coming (held), seen through the gate");
-		if (tic == vt(7) - 5) { viewT.SetOrigin((GE + 64, -3072 - 60, FloorAt(E(64, -3132))), false); }
+		if (tic == vt(7) - 5) { viewT.SetOrigin((GEVE + 64, -3072 - 60, FloorAt(E(64, -3132))), false); }
 		View(mo, 7, E(-200, -3560), 60, "the mastermind astride the opening (held: its middle 60 into the hall)");
-		if (tic == vt(8) - 5) { viewT.SetOrigin((GE + 40, -3330, FloorAt(E(40, -3330))), false); viewT.angle = 0; }
+		if (tic == vt(8) - 5) { viewT.SetOrigin((GEVE + 40, -3330, FloorAt(E(40, -3330))), false); viewT.angle = 0; }
 		View(mo, 8, E(408, -3100), 225, "the mastermind in the hall, from the way in");
 		View(mo, 9, A(64, -3344), 0, "AFTER: the burst wall from the hall (a tenant lives in the hall on the eve)");
 		View(mo, 10, A(640, -3344), 180, "AFTER: the burst wall from the pocket, the tenant's bones");
@@ -628,7 +650,7 @@ extend class HingeTest
 	{
 		if (S() && LetIn(mo, E(-240, -3450)))
 		{
-			Info(String.Format("before the first save: burst %d, hole %.0f; ", hg.holeBurst, HoleOpen()) .. TenantS());
+			Info(String.Format("before the first save: burst %d, hole %.0f; ", hg.holeBurst, HoleOpen()) .. TenantStr());
 			CVar.FindCVar("ajar_flipstate").SetString(String.Format("burst %d alive %d", hg.holeBurst, Alive()));
 			CVar.FindCVar("ajar_flipsave").SetInt(1);
 			Next();
@@ -662,7 +684,7 @@ extend class HingeTest
 			if (ph == 3 && gTicA && !gFlagB && ((level.maptime > gTicA + 5 && hg.tenantClear > g0 && hg.holeBurst) || level.maptime > gTicA + 2000))
 			{
 				gFlagB = true;
-				Info("saved; a tenant let in since: " .. TenantS() .. String.Format("; burst %d", hg.holeBurst));
+				Info("saved; a tenant let in since: " .. TenantStr() .. String.Format("; burst %d", hg.holeBurst));
 				CVar.FindCVar("ajar_flipload").SetInt(1);
 			}
 			if (ph == 4)

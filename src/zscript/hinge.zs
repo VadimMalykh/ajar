@@ -891,7 +891,8 @@ class AjarHinge : EventHandler
 	Actor BodyAt(Line l, Actor user)
 	{
 		if (!l) return null;
-		let it = BlockThingsIterator.CreateFromPos(Mid(l).x, Mid(l).y, l.frontsector.floorplane.ZAtPoint(Mid(l)), 128, l.delta.Length() / 2 + 160, false);
+		Vector2 c = Mid(l);
+		let it = BlockThingsIterator.CreateFromPos(c.x, c.y, l.frontsector.floorplane.ZAtPoint(c), 128, l.delta.Length() / 2 + 160, false);
 		while (it.Next())
 		{
 			Actor a = it.thing;
@@ -995,7 +996,8 @@ class AjarHinge : EventHandler
 			Line l = RowLine(k, EVE);
 			if (!l) continue;
 			bool across = false;
-			let it = BlockThingsIterator.CreateFromPos(Mid(l).x, Mid(l).y, l.frontsector.floorplane.ZAtPoint(Mid(l)), 128, 256, false);
+			Vector2 c = Mid(l);
+			let it = BlockThingsIterator.CreateFromPos(c.x, c.y, l.frontsector.floorplane.ZAtPoint(c), 128, 256, false);
 			while (it.Next()) { Actor a = it.thing; if (a.bIsMonster && a.health > 0 && BoxNear(a, l, 0)) across = true; }
 			if (across) l.flags &= ~Line.ML_BLOCKMONSTERS;
 			else l.flags |= Line.ML_BLOCKMONSTERS;
