@@ -423,8 +423,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-- **A: the eve's flat furniture and its oversized signs** (Vadim, 2026-12-06, play notes; task `map27-eve-bodies`,
-  being built): "MAP27: Vadim's play notes of 2026-12-06", at the end.
+- ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
+  2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
+  cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
+  laid the right way round. "MAP27: the eve's furniture with depth, the signs smaller", at the end. Not seen by him
+  yet. Weak still (the worker's own words): the filing cabinets' open drawers, the lathe as a plain box.
 
 ### MAP31 "This Is Where We Came In"
 
