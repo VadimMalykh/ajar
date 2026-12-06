@@ -190,6 +190,12 @@ out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "aj
 # With AJAR_TITLE=0 there is none of either, and every file goes in as it is.
 title = gfx_title.make()
 more = {name[:-1]: title.pop(name) for name in list(title) if name.endswith("+")}
+# the art may add text to a file the same way (MAP27's store, tools/gfx_eve27.py: its own zscript and editor numbers,
+# only when its idea asks for them)
+drawn = gfx.make_all()
+for name in [n for n in drawn if n.endswith("+")]:
+    data = drawn.pop(name)
+    more[name[:-1]] = more.get(name[:-1], b"") + (data if isinstance(data, bytes) else data.encode())
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     src = os.path.join(root, "src")
     # a map may ask for lines of its mapinfo.txt block to be changed (MAPINFO: {old line: new line}; MAP33's
@@ -216,7 +222,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
                     z.writestr(os.path.relpath(p, src), fh.read() + more.pop(os.path.relpath(p, src)))
                 continue
             z.write(p, os.path.relpath(p, src))
-    for name, data in gfx.make_all().items():
+    for name, data in drawn.items():
         if name in more:
             data = (data if isinstance(data, bytes) else data.encode()) + more.pop(name)
         z.writestr(name, data)
