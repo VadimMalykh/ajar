@@ -40646,3 +40646,13 @@ row shows off beside groups, an M row groups beside all. Views by row: G1 76, 77
 G6 86, 88; G7 89; G8 90; G9 94, 95; G10 97, 98; G11 99; G12 101, 102; G13 103; M1 79; M2 81; M3 85; M4 87; M5 91
 (from the hall's south), 92 (A close), 93 (B close); M6 96; M7 100. One test changed: MODE 4's eveRoofLightBrightest
 takes AJEVKR as well as AJIKR3 (G4's roof-light).
+
+**The tests' lines** (2026-12-06, the full build of the branch and its classic package with `AJAR_THINGS27=1`; main's
+in brackets): MODES 1 to 8 checks 55, 29, 55, 61, 14, 68, 60, 14, failed=0 each (main's the same); the build's
+"the check: clear", 124 things (44 solid) and 34 paints; puzzle27 ok=1; mapcheck 111 problems (55), the 56 new all
+"WALL thing 20301/20302 ... reaches a wall" (pictures on walls, the desks and counters against them); thingcheck 8
+(6), the 2 new SAME SPOT 20301: the canteen's counter and the menu over it (255, 2144), bay 4's number and the sealed
+boards under it (1088, 2111); itemcheck 7 (7), the same lines. With `AJAR_THINGS27=0` and unset the classic package is
+main's file for file (9 of 9 files, none differing). MODE 9 shoots all 104 views.
+**Not tested:** the things on in a played game by hand (only the headless runs); how the sprites look in the software
+renderer's other light modes; the round room 128, The Chasm and AFTER (no things there).
