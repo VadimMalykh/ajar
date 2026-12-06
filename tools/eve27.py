@@ -708,9 +708,49 @@ def doortest_bits(on):
 BEHIND_WALL = ("a lift (line 587)", "a lift (line 588)")
 
 
+def dt_table(d, line, at, size, parts, blocks, by=()):
+    """One of the door's tests' tables as a body, after the store's workbench (bench(): a flat top, an upright front,
+    back and two ends, its solid part unseen blocks; but with the eve's own things, AjarEve27...): against line's side
+    at `at` along it, size (W along the wall, D deep, H high), parts the pictures (top, front, back, end), blocks the
+    unseen blocks' middles along it (u) and their radius. Returns P(u, v): the point u along the wall from the table's
+    middle and v out of the wall, for what stands on it."""
+    W, D, H = size
+    top, front, back, end = parts
+    (mx, my), (nx, ny) = d.on_line(line, at)
+    tx, ty = -ny, nx
+    an, at_ = math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
+
+    def P(u, v):
+        return mx + tx * u + nx * v, my + ty * u + ny * v
+    d.put(top, "flat", *P(0, D / 2 + 0.5), H, 0, an, by=by)     # (a flat sprite's picture runs across its angle)
+    d.put(front, "wall", *P(0, D + 0.5), 0, 0, an, by=by)
+    d.put(back, "wall", *P(0, 1.5), 0, 0, an, by=by)
+    for s in (-1, 1):
+        d.put(end, "wall", *P(s * (W / 2 - 0.5), D / 2 + 0.5), 0, 0, at_, by=by)
+    us, r = blocks
+    for u in us:
+        d.put(None, "solid", *P(u, r + 2), 0, r, an, by=by)
+    return P
+
+
+ST_PARTS = ("dt_st_top", "dt_st_front", "dt_st_back", "dt_st_end")
+ST_BLOCKS = ((-12, 12), 12)                 # two blocks r 12: the table's 48 by 28 (24 + 2 out)
+FT_PARTS = ("dt_ft_top", "dt_ft_front", "dt_ft_back", "dt_ft_end")
+FT_BLOCKS = ((-50, -17, 17, 50), 16)        # four blocks r 16: the trestle table's 132 by 32 (2 to 34 out)
+
+
+def station_table(d, line, at, by=()):
+    """A's table with its two clocks standing on it (the right-hand one, as seen from the front, with the strap)."""
+    P = dt_table(d, line, at, (A.ST_W, A.ST_D, A.ST_H), ST_PARTS, ST_BLOCKS, by)
+    (mx, my), (nx, ny) = d.on_line(line, at)
+    an = math.degrees(math.atan2(ny, nx))
+    d.put("dt_clock", "free", *P(-11, 13), A.ST_H, 0, an, by=by)
+    d.put("dt_clock2", "free", *P(11, 13), A.ST_H, 0, an, by=by)
+
+
 def da(d, on):
     """A: the test station."""
-    d.against("dt_table", STATION_WALL, STATION_AT, r=20, by=BEHIND_WALL)
+    station_table(d, STATION_WALL, STATION_AT, by=BEHIND_WALL)
     d.wall("dt_log", STATION_WALL, STATION_AT, z=62, kind="log", args=dict(arg2=2 if "A2" in on else 1), by=BEHIND_WALL)
     d.stand("dt_reel", *REEL, kind="free", angle=180, by=BEHIND_WALL)
     rx, ry = REEL
@@ -748,7 +788,6 @@ STUDY_CABLE = ((-58, -606), (-20, -654))  # the cable: from under the recorder t
 FINDS_WALL = 505                          # the finds' trestle table: against the dais's east wall (x 256, sector 56)
 FINDS_AT = 104                            # its middle, from the line's start (y -128): y -232 (the south end's card
                                           # still over the dais, north of its edge 511)
-FINDS_STEP = 30                           # the finds 30 apart along it, 1 to 5 from the north, each with its card
 SKETCH_STEP = 36                          # the sketches 36 apart, over the finds
 RACK_WALL = 499                           # the rack: the arch's south jamb, inside (x 256, y -704..-768)
 BY_DOOR = ("door 5's lean",)
@@ -769,7 +808,7 @@ def dd(d, on):
     d.put("dt_cable", "flat", (cx0 + cx1) / 2, (cy0 + cy1) / 2, 1, 0, math.degrees(math.atan2(cy1 - cy0, cx1 - cx0)),
           scale=round(100 * math.hypot(cx1 - cx0, cy1 - cy0) / 64), by=BY_DOOR)
     # A's station: the table under the recorder, its page on the recorder's case, the reel out in the room
-    d.against("dt_table", 500, STUDY_TABLE_AT, r=20, by=BY_DOOR)
+    station_table(d, 500, STUDY_TABLE_AT, by=BY_DOOR)
     d.wall("dt_log", 500, STUDY_PAGE_AT, z=62, out=3, kind="log", args=dict(arg2=log), by=BY_DOOR)
     rx, ry = STUDY_REEL
     tx, ty = STUDY_FOOT
@@ -780,18 +819,13 @@ def dd(d, on):
     L = A.LINE_LEN
     d.put("dt_line", "flat", rx + ux * L / 2, ry + uy * L / 2, 1, 0, ang, by=BY_DOOR)
     d.put("dt_coil", "flat", rx + ux * L, ry + uy * L, 1, 0, ang, by=BY_DOOR)
-    # the finds' trestle table: its picture, three blocks for its length; on it the finds, over it the sketches
-    (fx, fy), (nx, ny) = d.on_line(FINDS_WALL, FINDS_AT)
-    k = 22
-    d.stand("dt_trestle", fx + nx * k, fy + ny * k, r=0, kind="free", angle=180)
-    for s in (-36, 0, 36):
-        d.against(None, FINDS_WALL, FINDS_AT + s, r=18)
+    # the finds' trestle table, a body (its top with the five cards); on it the finds, over it the sketches
+    P = dt_table(d, FINDS_WALL, FINDS_AT, (A.FT_W, A.FT_D, A.FT_H), FT_PARTS, FT_BLOCKS)
     for i, key in enumerate(("dt_rock", "dt_jar", "dt_panel", "dt_torch", "dt_skull")):
-        (x, y), _n = d.on_line(FINDS_WALL, FINDS_AT + (i - 2) * FINDS_STEP)
         scale = dict(dt_panel=60, dt_torch=60, dt_skull=62).get(key, 100)
-        kk = k + (3 if i % 2 else -3)             # (one a little before the next: they overlap a little, in order)
-        d.put(key, "glow" if key == "dt_jar" else "free", x + nx * kk, y + ny * kk, 30, 0, 180, scale)
-        d.put(f"dt_card{i + 1}", "free", x + nx * (k + 12), y + ny * (k + 12), 30, 0, 180)
+        # 1 to 5 from the left as seen from the front (the top's cards' order), behind its card
+        d.put(key, "glow" if key == "dt_jar" else "free", *P((i - 2) * A.FT_STEP, 11 + (2 if i % 2 else 0)),
+              A.FT_H, 0, 180, scale)
     for i in range(4):
         d.wall(f"dt_sketch{i + 1}", FINDS_WALL, FINDS_AT + (i - 1.5) * SKETCH_STEP, z=88, scale=50)
     d.wall("dt_rack", RACK_WALL, None, z=0)

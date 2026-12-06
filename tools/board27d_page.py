@@ -95,15 +95,20 @@ VIEWS = sorted({v for _, _, _, vs in PARTS for v, _, _ in vs})
 PICKS = {"A": ("with log 1", "with log 2", "without"), "B": ("with", "without"), "C": ("with", "without"),
          "D": ("with log 1", "with log 2", "without")}
 PRESET = {"A": "without", "B": "without", "C": "without", "D": "with log 1"}
-ART = [("dt_table", "A: the table and its two clocks (solid, 40 by 40)"), ("dt_log", "A: the log page (40 by 52)"),
+ART = [("dt_st_top", "A: the table, a body (48 by 28, 30 high): its top, lying flat"),
+       ("dt_st_front", "A: the table's front (its back and ends the same make)"), ("dt_st_end", "A: the table's end"),
+       ("dt_clock", "A: a clock on the table (twice life size)"), ("dt_clock2", "A: the other, with the strap and label"),
+       ("dt_log", "A: the log page (40 by 52)"),
        ("dt_reel", "A: the line reel on its stand"), ("dt_coil", "A: the line's end, coiled (flat)"),
        ("dt_line", "A: the line on the floor (flat, 100 long)"),
        ("gauged", "B: The Chasm's door (id's BIGDOOR3) with the gauges (AJEVGA)"), ("dt_ruler", "C: the time ruler"),
        ("dt_lamp", "D: a work lamp, from behind"), ("dt_cable", "D: the recorder's cable (flat)"),
-       ("dt_trestle", "D: the finds' trestle table (solid, 36 by 108)"), ("dt_rock", "D: find 1, The Chasm's rock"),
+       ("dt_ft_top", "D: the finds' trestle table, a body (132 by 32, 30 high): its top with the five cards"),
+       ("dt_ft_front", "D: the trestle table's front"), ("dt_ft_end", "D: the trestle table's end"),
+       ("dt_rock", "D: find 1, The Chasm's rock"),
        ("dt_jar", "D: find 2, its slime"), ("dt_panel", "D: find 3, id's BRNPOIS sawn, on an easel (shown at 60%)"),
        ("dt_torch", "D: find 4, id's red torch put out (60%)"), ("dt_skull", "D: find 5, id's lost soul burnt out (62%)"),
-       ("dt_card1", "D: a find's card (the five: 1 to 5)"), ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
+       ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
        ("dt_sketch3", "D: sketch 3, the line's way"), ("dt_sketch4", "D: sketch 4, the flying thing"),
        ("dt_rack", "D: the expedition's rack")]
 COMPOSED = ("dt_panel", "dt_torch", "dt_skull")      # (gfx_eve27.TEX_FINDS: id's picture between a back and a front)

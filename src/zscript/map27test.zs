@@ -1795,9 +1795,9 @@ class Map27Test : HingeTest
 				else walls++;
 			}
 			Info(String.Format("the door's tests built: user_doortest27 %d; their things: %d flat, %d wall or free (the page among them: %s), %d solid", dtBits, flats, walls, dtPage ? "yes" : "no", solids));
-			if (dtBits & 16) Check("dtStudyBuilt", dtPage != null && flats == 3 && solids == 4 && (door[CH].pos.xy - ChasmLean()).Length() < 1,
+			if (dtBits & 16) Check("dtStudyBuilt", dtPage != null && flats == 5 && solids == 6 && (door[CH].pos.xy - ChasmLean()).Length() < 1,
 				String.Format("page %s, flats %d, solids %d; ", dtPage ? "yes" : "no", flats, solids) .. DoorS(door[CH]));
-			else if (dtBits & 1) Check("dtStationBuilt", dtPage != null && flats == 2 && solids == 1, String.Format("page %s, flats %d, solids %d", dtPage ? "yes" : "no", flats, solids));
+			else if (dtBits & 1) Check("dtStationBuilt", dtPage != null && flats == 3 && solids == 2, String.Format("page %s, flats %d, solids %d", dtPage ? "yes" : "no", flats, solids));
 			else Check("dtNoStation", dtPage == null && flats == 0, String.Format("page %s, flats %d", dtPage ? "yes" : "no", flats));
 			bool g = Spr(door[CH], 'AJHG'), o = Spr(door[CH], 'AJH6');
 			Check((dtBits & 4) ? "dtChasmDoorGauged" : "dtChasmDoorIds", (dtBits & 4) ? g : o, String.Format("sprite AJHG %d, AJH6 %d; ", g, o) .. DoorS(door[CH]));

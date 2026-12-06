@@ -744,22 +744,152 @@ def bracket_clock(im, x0, y1, w=22, h=26, strap=False):
         im.set(lx + 3, ly + 2, (200, 196, 180))
 
 
-def n_test_table():
-    """A: the test table (solid): a small table in the eve's manner (a lino top, khaki legs and stretcher) with two
-    identical bracket clocks standing side by side on it, both at TEST_TIME; the right-hand one with a carrying strap
-    and a luggage label tied to its handle. The clocks are drawn larger than life (about twice: 22 wide), to be read."""
-    w, h = 72, 64
+# --- the door's tests' two tables as bodies (as the store's workbench: a flat top, an upright front, back and two
+# ends, what stands on it free; their solid part unseen blocks; eve27.py dt_table) -----------------------------------
+ST_W, ST_D, ST_H = 48, 28, 30           # A's table (the station's, in the cave or the study): along the wall, deep, high
+FT_W, FT_D, FT_H = 132, 32, 30          # D's finds' trestle table
+FT_STEP = 26                            # its finds (and their cards) 26 apart along it, 1 to 5 from its left end
+
+
+def n_st_top():
+    """A's table's top, lying flat (ST_W by ST_D; row 0 at the wall): green lino in a khaki edging, a pencil."""
+    w, d = ST_W, ST_D
+    im = spr(w, d)
+    im.rect(0, 0, w, d, KHAKI_D)
+    im.rect(1, 1, w - 1, d - 1, LINO)
+    grain(im, 1, 1, w - 1, d - 1, 2, 3012)
+    im.rect(30, 22, 42, 23, (60, 110, 60))                     # a pencil, toward the front
+    im.set(42, 22, (220, 190, 150))
+    return im, 0
+
+
+def n_st_front():
+    """A's table's front, upright at the top's front edge (ST_W by ST_H): the lino's edge, an apron, khaki legs to the
+    floor at its corners, a stretcher low between them; clear between the legs."""
+    w, h = ST_W, ST_H
     im = spr(w, h)
-    top = h - 30                                                # the table's top 30 over the floor
-    im.rect(2, top, w - 2, top + 4, LINO)
-    im.rect(2, top, w - 2, top + 1, shade(LINO, 1.35))
-    im.rect(2, top + 3, w - 2, top + 4, shade(LINO, 0.6))
-    im.rect(5, top + 4, w - 5, top + 8, shade(WOOD, 0.9))       # its apron
-    legs(im, (6, w - 9), top + 8, h, KHAKI_D, 3)
-    im.rect(8, h - 8, w - 8, h - 6, KHAKI_D)                    # the stretcher
-    grain(im, 0, top, w, h, 2, 3011)
-    bracket_clock(im, 7, top, 22, 26)
-    bracket_clock(im, 37, top, 22, 26, strap=True)
+    im.rect(0, 0, w, 3, shade(LINO, 0.9))
+    im.rect(0, 0, w, 1, shade(LINO, 1.3))
+    im.rect(0, 2, w, 3, shade(LINO, 0.55))
+    im.rect(2, 3, w - 2, 7, shade(WOOD, 0.9))                   # its apron
+    im.rect(2, 6, w - 2, 7, shade(WOOD, 0.6))
+    legs(im, (2, w - 5), 3, h, KHAKI_D, 3)
+    im.rect(4, h - 7, w - 4, h - 5, KHAKI_D)                    # the stretcher
+    return im, 0
+
+
+def n_st_back():
+    """A's table's back legs and stretcher (ST_W by ST_H), at the wall."""
+    w, h = ST_W, ST_H
+    im = spr(w, h)
+    im.rect(2, 3, w - 2, 6, shade(WOOD, 0.62))
+    legs(im, (2, w - 5), 3, h, shade(KHAKI_D, 0.8), 3)
+    im.rect(4, h - 7, w - 4, h - 5, shade(KHAKI_D, 0.8))
+    return im, 0
+
+
+def n_st_end():
+    """A's table's end (ST_D by ST_H): the lino's edge, the end apron, a leg at each corner, the stretcher."""
+    w, h = ST_D, ST_H
+    im = spr(w, h)
+    im.rect(0, 0, w, 3, shade(LINO, 0.85))
+    im.rect(0, 0, w, 1, shade(LINO, 1.25))
+    im.rect(2, 3, w - 2, 7, shade(WOOD, 0.8))
+    legs(im, (2, w - 5), 3, h, KHAKI_D, 3)
+    im.rect(4, h - 7, w - 4, h - 5, KHAKI_D)
+    return im, 0
+
+
+def n_clock(strap=False):
+    """A: one of the two identical bracket clocks at TEST_TIME, standing on the table (a free thing); strap: the one
+    with the carrying strap and the luggage label. Drawn larger than life (about twice: 22 wide), to be read."""
+    w, h = 36, 31
+    im = spr(w, h)
+    bracket_clock(im, 4, h, 22, 26, strap=strap)
+    return im, 0
+
+
+def n_ft_top():
+    """D's trestle table's top, lying flat (FT_W by FT_D; row 0 at the wall): three boards along it, and before each
+    find's place, by the front edge, its white card lying flat with its figure 1 to 5 (read from the front)."""
+    w, d = FT_W, FT_D
+    im = spr(w, d)
+    rnd = random.Random(3130)
+    pl = [0, 11, 22, d]
+    for k in range(3):
+        im.rect(0, pl[k], w, pl[k + 1], shade(WOOD, (1.16, 1.06, 1.2)[k]))
+        im.rect(0, pl[k + 1] - 1, w, pl[k + 1], shade(WOOD, 0.68))
+    grain(im, 0, 0, w, d, 5, 3131)
+    for _ in range(3):
+        blot(im, rnd.randrange(8, w - 8), rnd.randrange(4, d - 4), rnd.randrange(3, 6), (70, 52, 34), 0.25)
+    for i in range(5):
+        cx = w / 2 + (i - 2) * FT_STEP
+        x0, y0 = round(cx - 7), d - 12
+        im.rect(x0 + 1, y0 + 1, x0 + 15, y0 + 11, shade(WOOD, 0.62))   # its shadow
+        im.rect(x0, y0, x0 + 14, y0 + 10, CARD)
+        im.rect(x0, y0 + 9, x0 + 14, y0 + 10, shade(CARD, 0.8))
+        figures(im, str(i + 1), x0 + 7, y0 + 2, INK)
+    return im, 0
+
+
+def _trestle_board_edge(im, w):
+    im.rect(0, 0, w, 4, shade(WOOD, 1.12))
+    im.rect(0, 0, w, 1, shade(WOOD, 1.35))
+    im.rect(0, 3, w, 4, WOOD_D)
+
+
+def n_ft_front():
+    """D's trestle table's front (FT_W by FT_H): the board's thick edge, and under it near each end a trestle: its
+    beam under the board, its near leg to the floor and the far one splayed out behind it; clear between them."""
+    w, h = FT_W, FT_H
+    im = spr(w, h)
+    _trestle_board_edge(im, w)
+    for x0 in (10, w - 26):                                     # the trestles, 16 wide each
+        im.rect(x0 - 2, 4, x0 + 18, 7, shade(WOOD, 0.75))       # its beam
+        for k in range(h - 7):                                  # two legs splayed outward, seen from the front
+            y = 7 + k
+            xl = x0 + 4 - k * 5 // (h - 7)
+            xr = x0 + 11 + k * 5 // (h - 7)
+            im.rect(xl, y, xl + 3, y + 1, shade(WOOD, 0.88))
+            im.set(xl, y, shade(WOOD, 1.05))
+            im.rect(xr, y, xr + 3, y + 1, shade(WOOD, 0.72))
+        im.rect(x0 + 2, h - 10, x0 + 15, h - 8, shade(WOOD, 0.7))   # its brace
+    grain(im, 0, 0, w, h, 3, 3132)
+    return im, 0
+
+
+def n_ft_back():
+    """D's trestle table's back (FT_W by FT_H), at the wall: the trestles' far legs in the board's shade."""
+    w, h = FT_W, FT_H
+    im = spr(w, h)
+    im.rect(0, 0, w, 4, shade(WOOD, 0.7))
+    for x0 in (10, w - 26):
+        for k in range(h - 4):
+            y = 4 + k
+            im.rect(x0 + 3 - k * 4 // (h - 4), y, x0 + 6 - k * 4 // (h - 4), y + 1, shade(WOOD, 0.6))
+            im.rect(x0 + 11 + k * 4 // (h - 4), y, x0 + 14 + k * 4 // (h - 4), y + 1, shade(WOOD, 0.6))
+    return im, 0
+
+
+def n_ft_end():
+    """D's trestle table's end (FT_D by FT_H): the board's end grain on top, and the trestle's A: two legs from under
+    the board's middle splayed to the floor, a crossbar between them."""
+    w, h = FT_D, FT_H
+    im = spr(w, h)
+    im.rect(0, 0, w, 4, shade(WOOD, 0.98))
+    im.rect(0, 0, w, 1, shade(WOOD, 1.25))
+    for x in range(1, w, 6):
+        im.rect(x, 1, x + 1, 4, shade(WOOD, 0.62))
+    im.rect(4, 4, w - 4, 7, shade(WOOD, 0.75))                  # the beam's end
+    for k in range(h - 7):
+        y = 7 + k
+        xl = 10 - k * 9 // (h - 7)
+        xr = w - 13 + k * 9 // (h - 7)
+        im.rect(xl, y, xl + 3, y + 1, shade(WOOD, 0.9))
+        im.set(xl, y, shade(WOOD, 1.1))
+        im.rect(xr, y, xr + 3, y + 1, shade(WOOD, 0.74))
+    im.rect(6, h - 11, w - 6, h - 9, shade(WOOD, 0.7))          # the crossbar
+    grain(im, 0, 0, w, h, 3, 3133)
     return im, 0
 
 
@@ -1031,7 +1161,7 @@ def gauge_textures():
             f"Graphic AJHHG6, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
 
 
-FLAT = ("dt_line", "dt_coil", "dt_cable")   # flat sprites (AjarEve27Flat): their origin the picture's middle
+FLAT = ("dt_line", "dt_coil", "dt_cable", "dt_st_top", "dt_ft_top")   # flat sprites (AjarEve27Flat): their origin the picture's middle
 
 
 # === D: the study (AJAR_DOORTEST27 D: eve27.py dd; PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)")
@@ -1054,23 +1184,6 @@ TEX_FINDS = {                           # the finds that are id's pictures by na
     "dt_torch": "AJEVT",
     "dt_skull": "AJEVS",
 }
-
-
-def card(im, cx, y1, n):
-    """A white card standing before a find (13 by 9, its foot at row y1), its figure n and nothing else."""
-    x0 = round(cx - 6.5)
-    im.rect(x0, y1 - 9, x0 + 13, y1, CARD)
-    im.rect(x0, y1 - 9, x0 + 13, y1 - 8, shade(CARD, 1.05))
-    im.rect(x0, y1 - 1, x0 + 13, y1, shade(CARD, 0.72))
-    im.rect(x0 + 13, y1 - 8, x0 + 14, y1, shade(CARD, 0.5))
-    figures(im, str(n), x0 + 6.5, y1 - 7, INK)
-
-
-def n_card(n):
-    """D: a find's white card (a free thing standing before it on the table), its figure and nothing else."""
-    im = spr(15, 10)
-    card(im, 7, 10, n)
-    return im, 0
 
 
 def n_lamp():
@@ -1112,26 +1225,6 @@ def n_cable():
     im.rect(w - 7, 1, w - 1, 7, BRASS)                          # the clamp
     im.rect(w - 7, 1, w - 1, 2, BRASS_L)
     im.rect(w - 3, 0, w - 1, 8, BRASS_D)
-    return im, 0
-
-
-def n_trestle():
-    """D: the finds' trestle table (solid, by three blocks: eve27.py): a long plank top on two trestles, 150 by 34, its
-    top 30 over the floor (the finds stand on it)."""
-    w, h = 150, 34
-    im = spr(w, h)
-    top = h - 30
-    for cx in (20, w - 21):                                     # the trestles: splayed legs, a cross piece
-        for k in range(h - top - 4):
-            y, dx = top + 4 + k, round(k * 0.32)
-            im.rect(cx - dx - 3, y, cx - dx, y + 1, shade(WOOD, 0.85))
-            im.rect(cx + dx, y, cx + dx + 3, y + 1, shade(WOOD, 0.7))
-        im.rect(cx - 10, top + 4, cx + 11, top + 7, shade(WOOD, 0.75))
-    im.rect(22, h - 13, w - 22, h - 11, shade(WOOD, 0.65))      # the stretcher
-    im.rect(0, top, w, top + 4, WOOD)                           # the plank top
-    im.rect(0, top, w, top + 1, shade(WOOD, 1.3))
-    im.rect(0, top + 3, w, top + 4, shade(WOOD, 0.55))
-    grain(im, 0, top, w, h, 3, 3111)
     return im, 0
 
 
@@ -1550,7 +1643,12 @@ ART = [
 # MAP27, The Chasm's door: the Institute's tests of it (AJAR_DOORTEST27: eve27.py doortests); in every package, after
 # the store's (art()), so that no frame of ART's or the store's moves
 DOORTEST_ART = [
-    ("dt_table",    n_test_table),                               # A: the table with its two clocks (solid)
+    ("dt_st_top",   n_st_top),                                   # A: the table, a body (eve27.py dt_table): its top
+    ("dt_st_front", n_st_front),                                 # ... its front, back and ends (upright)
+    ("dt_st_back",  n_st_back),
+    ("dt_st_end",   n_st_end),
+    ("dt_clock",    n_clock),                                    # A: the two clocks standing on it
+    ("dt_clock2",   lambda: n_clock(True)),
     ("dt_reel",     n_reel),                                     # A: the line reel on its stand
     ("dt_line",     n_line),                                     # A: the line on the floor (flat)
     ("dt_coil",     n_coil),                                     # A: its end, coiled at the door's foot (flat)
@@ -1558,17 +1656,15 @@ DOORTEST_ART = [
     ("dt_ruler",    n_ruler),                                    # C: the time ruler and the black card
     ("dt_lamp",     n_lamp),                                     # D: a work lamp on its stand (eve27.zs AjarEve27Lamp)
     ("dt_cable",    n_cable),                                    # D: the recorder's cable to the door's foot (flat)
-    ("dt_trestle",  n_trestle),                                  # D: the finds' trestle table
+    ("dt_ft_top",   n_ft_top),                                   # D: the finds' trestle table, a body: its top with
+    ("dt_ft_front", n_ft_front),                                 # the five cards, its front, back and ends
+    ("dt_ft_back",  n_ft_back),
+    ("dt_ft_end",   n_ft_end),
     ("dt_rock",     n_rock),                                     # D: find 1, the rock
     ("dt_jar",      n_jar),                                      # D: find 2, the jar of slime (AjarEve27Glow)
     ("dt_panel",    n_panel),                                    # D: find 3, the POISON panel (TEXTURES: id's BRNPOIS)
     ("dt_torch",    n_torch),                                    # D: find 4, the torch put out (TEXTURES: id's TREDA0)
     ("dt_skull",    n_skull),                                    # D: find 5, the skull under glass (TEXTURES: id's SKULA1)
-    ("dt_card1",    lambda: n_card(1)),                          # D: the finds' cards, 1 to 5
-    ("dt_card2",    lambda: n_card(2)),
-    ("dt_card3",    lambda: n_card(3)),
-    ("dt_card4",    lambda: n_card(4)),
-    ("dt_card5",    lambda: n_card(5)),
     ("dt_sketch1",  n_sketch1),                                  # D: the field sketches (drawn twice over: scale 50)
     ("dt_sketch2",  n_sketch2),
     ("dt_sketch3",  n_sketch3),
