@@ -69,10 +69,10 @@
 // its far face at both times: the Flip seen shut in that side's colour (AJFSn on the eve, AJFOn AFTER, ten years on).
 // Its look (ShowFlip, Hand, Back): leaning and in the hand the leaf halved ORANGE and TEAL with a brass pointer on the
 // half that comes next (AJFA, AJFB); hung, the side's colour with a tab of the other (AJFC, AJFD); its old self AFTER
-// the same ten years old (AJFE, AJFG); as a Doom door AFTER (MOVED) AJFOn. Its name "FLIP"; its line when hung
-// (SaysFlip) says what it opens onto now and what next time.
+// the same ten years old (AJFE, AJFG); as a Doom door AFTER (MOVED) AJFQn on its face, AJFOn at its far face. Its name
+// "FLIP"; its line when hung (SaysFlip) says what it opens onto now and what next time.
 // The switch "stands open" (standOpen, a bit per door number; 0 in every level, set only by the flip lab's tenant
-// tests, hingetest.zs MODE 14): a wide door's old self so marked stands open AFTER for good, from both ends: its
+// tests, hingetest.zs MODE 15 and 16): a wide door's old self so marked stands open AFTER for good, from both ends: its
 // doorway's door sector held open, no Doom special on either face, the portal (MOVED) always on.
 
 class AjarHinge : EventHandler
