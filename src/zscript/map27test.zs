@@ -1716,7 +1716,15 @@ class Map27Test : HingeTest
 		V(mo, 101, E(-1500, -100), 335, "the eve, G12: the boiler house (109)");
 		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
 		V(mo, 103, E(-1330, -1000), 210, "the eve, G13: the offices (144)");
-		cur = 20 + 70 * 103 + 30;
+		// the store's ideas (tools/eve27.py STORE, AJAR_STORE27; the board: tools/board27_shots.sh, board27_page.py store)
+		V(mo, 104, E(1280, 1952), 90, "the eve, G6: straight into bay 5 (stencilled 5; a wall bay) from 160 away");
+		V(mo, 105, E(1800, 2040), 168, "the eve, G6: the north row of bays from its east end, at a slant");
+		V(mo, 106, E(1780, 1130), 140, "the eve, G6: a free-standing block's bays 31 and 32 from the south-east");
+		V(mo, 107, E(1210, 2050), 200, "the eve, G6: the hall's north aisle, its things (the trestles or the card cabinet, the timber rack or the drawers)");
+		V(mo, 108, E(1180, 2070), 40, "the eve, G6: bay 5's bench from the hall at a slant, close: its top, front and an end", 12);
+		V(mo, 109, E(1280, 2116), 90, "the eve, G6: inside bay 5's mouth before its bench, down along it to the board", 30);
+		V(mo, 110, E(1572, 1523), 120, "the eve, G6: bay 25 (a free-standing block's, its mouth to the south) from 30 degrees off its axis, 200 out", 8);
+		cur = 20 + 70 * 110 + 30;
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
 	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)
