@@ -41835,3 +41835,91 @@ keep id's light, raised as before); `AJAR_LOOK27=0` (the store walls are only la
 **The board is published** (the session, 2026-12-06): https://claude.ai/artifact/2BUv8f1G71hgj4CjZBQv63 ("MAP27, the
 eve: the store"; private to Vadim). Copies off the disk: `~/data-rescue-2026-12-06/map27-store-board/` and the branch
 as `~/data-rescue-2026-12-06/map27-store-idea.bundle`. Waiting for his pick; `eve27.STORE` stays 0 until then.
+
+### Vadim's pick: idea 1, with depth (built 2026-12-06)
+
+Vadim chose idea 1, the fitters' shop, with one objection: "it shouldn't be flat (just drawn on back wall)". So the
+bays of idea 1 were rebuilt with depth, by the session's design, and idea 1 is the default: `eve27.STORE = 1`
+(`AJAR_STORE27=0` still gives the stacks, file for file; idea 2 stays as built, flat, not chosen).
+
+**The back wall** (AJEVF1..AJEVF3) keeps only the tool board (rows 2 to 30, x 8 to 122, as before; the three boards
+dealt by bay), on the room's own wall AR (its lowest 72 rows, its dark skirting). The bench, vice, timber, boxes,
+drawers and shavings are gone from it.
+
+**The workbench is a body of sprites with fixed directions** (`eve27.bench`, `gfx_eve27.BODY`, sprite AJES; no
+sector or line changes). Placed from the bay's back wall (as `store_walls` finds it: its middle M, along it t, into
+the bay n; the point (u, v) is M + u t + v n):
+- the top: a flat sprite (`AjarStore27Flat`, +FLATSPRITE) 112 by 26 at (0, 13.5), 28 over the bay's floor: four
+  planks along its length, stains, and what lies flat (shavings and a folding rule; a saw laid down; a square and a
+  pencil), by variant. Its back edge 0.5 off the back wall. (A flat sprite's picture runs across its angle: it is
+  placed at the angle of n.)
+- the front: a wall sprite (`AjarStore27Wall`, +WALLSPRITE) 112 by 28 at (0, 26.5) facing n: the top's edge 4 thick,
+  an apron, two legs 6 wide to the floor, a stretcher 7 over the floor; clear between the legs.
+- the back: the same at (0, 1.5), 1.5 off the wall: the back legs, their stretcher, a back apron.
+- two ends: wall sprites 26 by 28 at (+-55.5, 13.5) facing t: the planks' ends, a leg at each corner (crossing the
+  front's and the back's legs), the end rail and a lower rail. The bench is 112 long in a bay 128 wide: 8 clear
+  each side, nothing pokes through a side wall.
+- a low shelf: a flat sprite 100 by 20 at (0, 13), 5 over the floor.
+- on the top (z 28), free sprites (they turn to the eye): a vice at the front edge at one end (u 44, or -44 for
+  variant 2: blue-grey jaws with their steel faces, the screw and its tommy bar) and two of a mallet standing on its
+  head, a short stack of timber, a smoothing plane, a glue pot with its brush; under it on the shelf (z 6) two of a
+  box of parts (B4), a crate of offcuts, a khaki drawer bank. Variant by the bay's number, (n - 1) mod 3.
+- in the way: five unseen solid blocks (`AjarEve27Solid`, args[0] -1, as M4's) of side 26, 56 high, at u -51,
+  -25.5, 0, 25.5, 51 and v 13: the bench's whole length from side wall to side wall, its depth 0..26; nobody walks
+  through it or onto it, and the bay's front 38 stays free to step into.
+- Classes: `tools/store27.zs` (`AjarStore27`, `AjarStore27Wall`, `AjarStore27Flat`: sprite AJES, frame args[0];
+  masked, not translucent, lit by the bay's sector; NOBLOCKMAP, NOINTERACTION), editor numbers 20310 to 20312.
+  So that idea 0's package stays main's file for file, they are not in src/: `gfx_eve27.make` adds
+  `zscript/store27.zs`, the include line (`zscript.zs+`) and a DoomEdNums block (`mapinfo.txt+`) only for idea 1,
+  and `tools/build.py` now takes text "+" files from the art as it did from the title's.
+
+**The bench's height**: its top 28 over the bay's floor (36 over the hall's). The eye in the hall is 41 over the
+hall's floor: 5 over the top, so from the hall the top is seen from above at a grazing angle (it shows as a band of
+planks, views 86, 104, 105); from the bay's mouth (eye 49) it is plainly seen from above (109). 28 is also the usual
+bench's height against the player's 56.
+
+**Bays left out.** The five that open through (6, 10, 22, 28, 29) and bay 4 (18's sector, sealed) have no bench, as
+before. Bay 32 (id's sector 35, x 1600..1664, y 1280..1408) has its board and no bench: the tests use the point
+(1616, 1344) on the eve (MODE 4's evePart flood: a sector's membership, the AFTER yellow card's place), 16 from the
+back wall, and the check (`walks()`: every E(x, y) of map27test.zs is a walk) keeps solid things 32 from it; a bench
+with no blocks would be walked through and blocks with a gap in the middle would leave a way through. `bench()`
+leaves out any bay whose blocks a test's place or walk comes within 32 of, and the build says which ("MAP27 the
+store: no bench in bays 32 (a test's place (1616, 1344))"). The choices for it: leave it so; or let the check skip
+that one flood point (it is not walked), and the bay gets its bench. 25 benches stand.
+
+**Views** (map27test.zs, MODE 9 now 111 shots; bays named by their stencils, which the views' old texts did not
+do: "bay 2" there was the bay stencilled 5): 108 bay 5's bench from the hall at a slant, close (1180, 2070), 40,
+pitch 12; 109 from inside bay 5's mouth before its bench, down along it at the board (1280, 2116), 90, pitch 30
+(the eye cannot be over the bench: the bench is solid, and a camera's E() point is a walk to the check, so it
+stands 34 out of the bench's front); 110 bay 25 (on the free-standing block of bays 23 to 26, its mouth to the
+south, x 1408..1536, y 1664) from 30 degrees off its axis, about 200 out (1572, 1523), 120, pitch 8, in the
+aisle between that block and the block of bays 28 and 30 to 32 (from the aisle's west end the camera came 12 from
+the parts trolley, which the check refused). (110's first camera, (1300, 1600) at 30, stood level with a block's
+back walls and showed the block's corner, not a bay; at 30 degrees to the bay's face rather than to its
+axis, the side wall of a bay 64 deep hides all of its back but 17.) Ideas 0 and 2 were not shot again (the machine's
+memory, 2026-12-06: idea 1 alone is built now): their 108 and 109 stand (the same places), their 110 is left empty.
+
+**What reads well and badly** (from the shots): the bench reads as a body standing in the bay: from the hall
+(104, 86, 105) a top seen from above, its front edge, legs and stretcher, the shelf and the boxes under it; from the
+mouth (109) the planks, the saw laid on them, the front edge, the legs splayed by the perspective, the shelf. The
+vice and the things on the top are billboards: small, they read as objects; the vice's first drawing read as a
+monitor and was redrawn. Seen at a strong slant from the hall (108) the bay's side wall hides most of the bench's
+near end; the far end shows. 110 shows a free-standing bay's bench whole: its top, front, legs, shelf and near end
+under its tool board. 106 (the first step's view) features bays 31 and 32: 31's inside is out of sight and 32 is
+the one with no bench. Nothing pokes through a side wall, floats or flickers in the shots; the flat top reads as
+planks seen from above.
+
+**The checks** (the branch with main merged in, 4a49b01, and this step's views; idea 1 = AJAR_STORE27 unset):
+- the classic build: "MAP27 parts AFTER: ... : ok", "MAP27 parts the eve: W 98 sectors, ST 48 sectors, HL 13
+  sectors, XA+XB+NR 11 sectors; reached from none of them: [101, 143, 180]: ok", "MAP27 parts FR: ... : ok";
+  "MAP27 the store: AJAR_STORE27=(unset: STORE), idea 1 (the fitters' shop): 27 bays' back walls
+  AJEVF1/AJEVF2/AJEVF3 ...; no back wall in bays [6, 10, 22, 28, 29]"; "MAP27 the store: no bench in bays 32 (a
+  test's place (1616, 1344))"; "525 things (169 solid), 34 paints; the check: clear" (idea 0: 124 things (44
+  solid); idea 2: 150 things (43 solid); both clear).
+- puzzle27: ok=1 (the art build).
+- MODES 1 to 8: 55, 29, 55, 61, 14, 68, 60, 14 checks, failed=0 each (main's counts).
+- MODE 9: 111 shots.
+- AJAR_STORE27=0 against main's packages of the same code (6cce332): the classic package 9 of 9 files the same;
+  ajar.pk3 5143 of 5143 files, only zscript/map27test.zs differing (the views). Idea 1's ajar.pk3 against idea 0's:
+  mapinfo.txt and zscript.zs differ (the "+" lines), 24 files added (AJEDP0..AJEDT0, AJESA0..AJESO0,
+  AJEVF1..AJEVF3, zscript/store27.zs).

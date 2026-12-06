@@ -143,16 +143,16 @@ def sheets(board, out_g, out_m):
 
 # === the store's board =============================================================================================
 STORE_VIEWS = (            # (view, what it shows)            (src/zscript/map27test.zs Views27)
-    (104, "straight into a wall bay (bay 2) from 160 away"),
+    (104, "straight into a wall bay (bay 5) from 160 away"),
     (105, "the north row of bays from its east end, at a slant"),
-    (106, "a free-standing block's bays (35, 39), from the south-east"),
+    (106, "a free-standing block's bays 31 and 32, from the south-east (32: a test's place, no bench)"),
     (86, "the north bays from the west (the store's first view)"),
     (87, "bay 18, sealed (M4: the same under every idea)"),
     (88, "an aisle between two blocks, its bays and the trolley's place"),
     (107, "the hall's north aisle and its things"),
-    (108, "bay 2 from the hall at a slant, close"),
-    (109, "inside bay 2, over its back wall's lower part, looking down at the board"),
-    (110, "a free-standing block's bay (8) from the side at about 30 degrees"),
+    (108, "bay 5 from the hall at a slant, close"),
+    (109, "in bay 5's mouth before its bench, looking down along it to the board"),
+    (110, "bay 25, on a free-standing block, from 30 degrees off its axis"),
 )
 STORE_SIDES = (("s0", "0 as it is: the stacks"), ("s1", "1 the fitters' shop"), ("s2", "2 the reading carrels"))
 
