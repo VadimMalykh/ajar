@@ -304,6 +304,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   ones, yes let's add 1 and 2 to the level"**: the Flip door and the tenants set on each other. Owed: the flip lab
   (the door type and what the engine does with monsters at an old door), then the second version's outline with
   both in it, to be read by him before it is built: "MAP27: the Flip door and the tenants, decided", at the end.
+- **A: an effect from the list for MAP27** (Vadim, 2026-12-06: "From Effects - yes let's take something to the
+  map27"). Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
+  stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
+  The Chasm's eve", at the end.
 - **A: what The Chasm is on the eve is not told.** Vadim, 2026-12-06: behind the Doom door on the eve "it's not
   the past, because it's wearing the Doom look, but also looks like not the future (no monsters there). What's the
   idea here?" The idea and why it does not read, with Claude's proposals (for the second version's outline; not
@@ -40744,6 +40748,10 @@ this level is time: the two far sides are told apart only AFTER (on the eve both
 re-hung, so the side is chosen for ten years and changed only by going back to the eve through Doom. And it is one
 door in one doorway for two places, in a level that counts doors against doorways.
 
+**(This list is wrong in at least three groups: Vadim, the same day, in "MAP27: Vadim's answers on the ideas and on
+The Chasm's eve", at the end. It was made by searching each idea's name in the later text, which cannot see an idea
+built under another name. A checked list replaces it: that section.)**
+
 **The ideas still unused, looked through again (2026-12-06)**, the list of 2026-11-27 less what 23 to 26 and 34 took
 (each name searched in this file after that list; where nothing later says built or taken, it stands):
 - *Door types*: One-way; Tilted; (the Flip: now MAP27's). The Small door was used only as a fixed hatch (MAP23), the
@@ -40821,3 +40829,64 @@ before Doom.
    into ours.
 3. With the Flip door ("MAP27: the Flip door and the tenants, decided"): if the door of another address becomes the
    Flip, both its addresses are Doom's, and what stands behind each on the eve is the same matter, settled once.
+
+## MAP27: Vadim's answers on the ideas and on The Chasm's eve (2026-12-06; nothing built)
+
+**Vadim**, 2026-12-06, to the tag, the two fixes for The Chasm's eve and the list of unused ideas:
+"'FOUND IN THE YARD. NOT OURS.' don't we have too many of those already? Also that two fixes still don't allow to
+understand that it's Doom's own world. Any other ideas? For other ideas: One-sided doorways: one-way sight in a fight,
+a carried door hung at one, a corridor longer one way than the other. - this one I certainly saw in at least two
+earlier maps. It doesn't mean we can't use it again, just noticing because you claimed that all unused ideas. 'Time:
+the timetable (frames behind shutters that open by the clock), skip forward, "On Loan" (the future as a contract),
+lodgers in the new bus.' - also used. 'Geometries the player builds: the roundabout, the train of rooms, round the
+pillar, the room that is its own neighbour, the way up is down.' - and this one, used several times I guess. 'Whole
+levels: "the exam" (Full Circle), "Change Here".' - what's this? From Effects - yes let's take something to the
+map27".
+
+**The list was wrong** (Claude). "Checked again today" was a search for each idea's name in the text written after
+2026-11-27; an idea built under another name, or built before that list and never struck from it, is not found that
+way. By his play: one-sided doorways are in at least two maps; the short and long time ideas of that line are used;
+the geometries several times. The lists of 2026-11-23 and 2026-11-27 were made the same way and are suspect with it.
+A reader goes through the built levels against each idea's first description (the session's task, 2026-12-06); its
+table is to be written here, below, and no list of "unused ideas" is to be made from names again.
+
+**No more tags of that kind** (his question; taken as: there are enough). The proposal "say whose it is" with a tag in
+MAP22's hand is dropped. A thing told by a notice is the weakest telling the game has (MAP25's ledger was taken out
+for it).
+
+**"The exam" and "Change Here"** (his question): two whole levels Claude once proposed and he never took. "The exam"
+("Full Circle", 2026-11-23): one dead machine in the Institute's central hall and the wings of maps 11 to 19 round
+it; it starts when the beam, the crate, the pulse, the lift, the weight and the paper double all arrive at once, with
+too few doors, so one hanging has to serve two of them: every tool of part II in one level, nothing new to see.
+"Change Here" (2026-11-27): the first level across the Institute, the town and a piece of Doom at once, proposed for
+the then free MAP25; MAP25 and MAP26 have since done what it was for.
+
+**The Chasm on the eve: other ideas** (Claude's, told to him; none agreed). The two fixes did not say whose place it
+is, and The Chasm itself does not help: id built it with POISON signs and a tech tower, so it reads as a works of
+ours that Doom took, not as Doom's own world.
+1. *Behind a Doom door it is Doom, whatever the hour in the house* (advised). The eve's peace is the house's. Through
+   the Doom door on the eve stands The Chasm as it stands AFTER: its light, its nukage that hurts, its tenants awake.
+   Nothing to explain: the door is Doom's, and behind it is Doom. The ledges to the exit's door are then walked under
+   fire on the eve, which also answers "this part is completely optional AFTER" (it is met in earnest either way),
+   and what comes back through that door into the quiet house is the first of Doom anybody let in: rule 4 and the
+   laws of two times do the rest (killed on the eve, an old corpse AFTER). It gives up "the eve has no fights" at this
+   one door, on purpose. The cut piece has none of id's monsters on skills 1 and 2: tenants are added there.
+2. *The Chasm is ours too.* On the eve it wears the Institute's look (its waste works: settling tanks, a pump
+   gallery), its door an ordinary door of the Institute's as the other four; AFTER Doom's. Then every place of the
+   level is "ours then, Doom's after" and nothing is left to wonder at. It costs the foreign door: nothing in the
+   level is of another address any more, and a cavern in the Institute's paint may read as badly as Monster Condo's
+   yard did.
+3. *No Chasm on the eve.* The Doom door on the eve opens onto nothing yet; The Chasm is AFTER's only, and the exit's
+   door leans elsewhere. It is the Stray door's rule seen from the other end (a door whose room is not built yet),
+   which is kept for the town THEN (29), and it takes a place out of the eve's puzzle.
+
+**An effect for MAP27: things only a mirror shows** (Claude's choice from the list, told to him; "Ideas for the next
+levels", "Mirrors": "the engine has a flag for it, to test"). On the eve the Institute's mirrors (the cloakroom hall
+and its booths have the place for them, the offices and the lodge one each) show the room one stands in with Doom's
+tenants standing in it, where they stand AFTER; turned round, nobody. It is the eve's own sight, and it is what idea 2
+lacks: the player lays the house out for the tenants AFTER on an empty eve, and the mirrors are where he reads who
+lives where. Wall mirrors are built and tested (MAP15, the mirror lab); the flag that hides a thing everywhere but in
+a mirror has never been tried here: a lab's point first. Looked at and not taken for this level: the jigsaw wall and
+the inside-out room (four and six doors of their own, and the engine never asked for the first), the round room (the
+round hall is the part he wants least seen), honeycomb and triangle rooms (slanted recesses, never tested), the model
+room (weakest).
