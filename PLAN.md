@@ -43330,6 +43330,93 @@ side) is wall at both times, VIOLET starts in doorway 1, plain way 10 moves with
 14 + lever with 4. Built with the Flip's stage. And of the Flip: it is to be met in an earlier map first ("Owed",
 "New doors in maps 8 to 13": the Flip door in one of maps 5 to 20).
 
+## MAP27: The Chasm at war at both hours, one place (built 2026-12-06)
+
+The Chasm is Doom at both hours and one place: on the eve it is as AFTER (its tenants awake to the player, its
+items, its nukage and lava hurting, id's lines raising its pits), and what is done in it at one hour is so at the
+other. Nothing else of MAP27 changes: `tools/puzzle27.py` untouched, its lines as before (`puzzle27: ok=1`).
+
+**One place: (b), two copies kept in step, not (a) one copy sewn into both hours.** The map keeps its two copies
+of id's Chasm (user_piece 3 AFTER, tags 30000+; user_piece 4 on the eve, tags 40000+), and `src/zscript/map27.zs`
+keeps them as one. Not (a), because every time rule of the game asks of a spot which hour it is in, and a single
+Chasm would be in both: the old self of a door (then.zs's OldHang turns the eve's far doorway 145 into AFTER's 125),
+music by hour, the hands' pictures, FarDoorway boarding and AfterFarFace writing the one far side's portal each tic
+would all have needed a rule for a spot at no hour. (b) leaves every door rule as it was.
+
+**The tenants by skill** (`tools/map_vacant.py`, `tenants()`; both copies alike). Skills 3, 4 and 5 as id made them;
+skills 1 and 2 get skill 3's (id gives those two skills their own, fewer; a monster heavier than a cacodemon among
+skill 3's would stand in as a cacodemon on 1 and 2: there is none here). All ambush, in id's places (MAP24's
+numbers):
+- skills 1, 2, 3: 4: a cacodemon at (-1600,-896) facing 45 (over the pit by the ledges' corner); three lost souls
+  at (-3232,1120), (-3232,976), (-3232,864) facing 270 (above the far platform's way).
+- skills 4, 5: 10: those, and cacodemons at (-1792,-1088) facing 225 and (-1920,0) facing 315, lost souls at
+  (-3520,1088), (-2944,1088), (-3616,608), (-2848,608).
+The build's lines: `MAP27 The Chasm AFTER skill 1-2: 4 monsters: lost soul 3, cacodemon 1; 26 items and keys`, the
+same for skill 3, `skill 4-5: 10 monsters: lost soul 7, cacodemon 3`, and the same three for "on the eve";
+`MAP27 the eve: 0 monsters, items and keys; 4 hinge doors` (the house's eve as before).
+
+**How they are kept in.** No tenant leaves through The Chasm's door (hung in doorway 3 on the eve, or its old self
+AFTER) nor through a door hung in the far doorway, while sight and shots cross both ways:
+- The lines a door opens onto are `blockmonsters` (map_vacant: the door's far side 325 / 345 and the far doorway
+  125 / 145): the engine stops a monster at a portal line that blocks monsters (MODE 11 pushes one at the line by
+  script: it does not cross).
+- AjarSense (`src/zscript/enemies.zs`) leads no monster in The Chasm through any door (`Map27.KeepsIn`): it neither
+  makes for a door it saw the player through nor is drawn along by one.
+- then.zs's company takes none of The Chasm (`Map27.NoCompany`): a tenant alive or killed on the eve leaves no old
+  corpse AFTER (The Chasm is a place, not an hour; its own twin is its AFTER).
+
+**What is shared, and how** (`map27.zs`, `Twins()` at load, `OnePlace()` each tic, `WorldThingDied`):
+- *The live copy* is the player's hour. Its tenants act; the other copy's twins (the same kind at the same place)
+  are asleep (dormant, still), each tic set where its live twin is, its angle and health. When the player crosses
+  hours, the copy coming live wakes and takes its twin's state (awake, after whom).
+- *Counted once.* The eve's tenants and items count for nothing (`ClearCounters`); the eve's secret (sector 62) is
+  no secret, AFTER's is given when the player stands on the eve's. The level's totals are AFTER's.
+- *A kill* at either hour kills the twin where its twin fell (credited to the player if he killed it; counted once);
+  a corpse that slides is kept where it slid.
+- *An item* taken at one hour is gone at the other (a counting item taken on the eve is counted for him).
+- *id's raising lines* (specials 228, 230: the pits 63, 25, 54 and sector 62): a sector raised at one hour is raised
+  at the other (its flat, special and damage with it); a line spent at one is spent at the other. Pairs by tag (eve =
+  AFTER + 10000) and centre. The pits' pads (MAP27's own) follow their pit at both hours.
+- Not shared: a monster's step-by-step state while asleep (it wakes as its twin was), missiles in flight, and
+  sounds.
+
+**Tests** (`src/zscript/map27test.zs`). Changed: MODE 4's "nothing on the eve" checks are now of the eve's house
+(The Chasm's tenants are there); MODE 5's easy table has The Chasm's (lost soul 8, cacodemon 1 at skill 1) and a new
+check `chasmTenantsTheSameOnTheEve`; MODE 6: `chasmEveAsAfter` (was the eve's Chasm empty), the eve's nukage and
+lava hurt, a new `after1093RaisesTheEvesPit54Too`, `pit54RaisedPadDone` wants the eve's pad done too; MODE 7's empty
+bay on the eve leaves The Chasm out. id's monsters are held in every mode as before (`Map27.holdAll`), but The
+Chasm's in MODE 11 and 12. New: MODE 11 (`tools/smoke_MAP27_11.cfg`), the war, run at skill 2 and 4
+(`EXTRA="+skill 1"`, `"+skill 3"`), 43 checks: the tenants for the skill at both hours, paired, counted once; the
+live copy the player's hour, the other asleep; on the eve they wake and fire at him (he walks the ledges out past
+them, his gun heard); 20 s just inside the house's side of The Chasm's door and of a door hung in the far doorway,
+at each hour: no tenant in the house, none led through, none pushed through by script, his hitscan through the door
+hits one, a tenant's missile through it hurts him; a kill on the eve dead AFTER where it lies (counted once, his),
+an item taken on the eve gone AFTER, pit 54 raised on the eve raised AFTER and its pads done at both, the nukage and
+the lava hurt on the eve; a kill AFTER dead on the eve; all killed; the exit's door fetched from the far platform on
+the eve and carried out into the octagon. MODE 12 (`tools/smoke_MAP27_12.cfg`): four views.
+
+Lines (worktree packages: the art package of this branch with AJAR_QUICK, the classic package of this branch):
+- MAP27 MODE 1 to 8 (skill 3): 55, 29, 55, 61, 15, 69, 60, 14 checks, `failed=0` each; MODE 1 ends the level
+  (`levelExited=1`). Main's: 55, 29, 55, 61, 14, 68, 60, 14: MODE 5 has `chasmTenantsTheSameOnTheEve` more, MODE 6
+  `after1093RaisesTheEvesPit54Too`. MODE 5 at skill 1 (`+skill 0`, before the merge of main's store): 15, 0.
+- MAP27 MODE 10 (The Chasm's music): `map27Done=1 checks=18 failed=0` with `ajar_chasm_music` 1 and with 0 (main's 18).
+- MAP27 MODE 11: `map27Done=1 checks=43 failed=0` at skill 2 (`+skill 1`) and at skill 4 (`+skill 3`).
+- MAP27 MODE 12: four views (`map27Done=1 checks=0`): from the octagon on the eve through The Chasm's door with a
+  cacodemon and two lost souls in sight; just inside on the eve; the same after the cacodemon is killed there on the
+  eve; the same spot AFTER, its corpse there and the two lost souls where they float on the eve.
+- HINGE MODE 1: `hingeDone=1 checks=30 failed=0`; MAP26 MODE 6 (AjarSense's leash, the rule changed here):
+  `map26Done=1 checks=26 failed=0` (main's the same).
+- The classic build: `MAP27 parts AFTER / the eve / FR: ok`, the eve's things "the check: clear"; `puzzle27: ok=1`
+  and its other lines as before.
+
+**Not tested.** Not played by hand. Saving and loading in The Chasm (the pairs are rebuilt only on a new level; a
+save keeps the arrays and the twins' sleep, but no mode loads a save inside it). Infighting carried across hours
+(a tenant after a tenant takes the twin of that one: seen once at skill 2, not checked). Skill 5's fast monsters and
+respawning (a respawned twin is not re-paired). The house's monsters AFTER making for The Chasm through its open door
+(the same blockmonsters lines stand in their way, but AFTER's house monsters are held in every mode). id's ledges
+raise pits 63 and 25 as the player walks them (lines 597, 1098), now at both hours: a fall into those pits after
+that finds them raised at both.
+
 
 ## The quarter lab (built 2026-12-06)
 
