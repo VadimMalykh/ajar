@@ -14,3 +14,8 @@ server noarchive string ajar_m8tics = "";    // ... a fight's longest, tics ("":
 server noarchive string ajar_m8hang = "";    // ... 1 ("": 1): the clocked door hung in 101, the times joined; 0: apart
 server noarchive string ajar_m8own = "";     // ... 1 ("": 1): the map's own tenants and demons first; 0: new ones
 server noarchive string ajar_m8trace = "";   // ... 1: a sample every 35 tics
+server noarchive int ajar_flipsave = 0;      // the flip lab MODE=12 (hingetest.zs): the test is ready for the cfg to save
+server noarchive int ajar_flipload = 0;      // ... and to load
+server noarchive int ajar_flipphase = 0;     // the cfg: 1 saved, 2 loaded
+server noarchive string ajar_flipstate = ""; // the Flip's state as saved
+server noarchive int ajar_chasm_music = 1;    // MAP27 (map27.zs): 1 The Chasm plays MAP24's music at both times, at the step; 0 as before

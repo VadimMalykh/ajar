@@ -10,6 +10,13 @@
 // (Monster Condo's two guarded switches, 727 and 804, went with that house, 2026-12-05.)
 // Music: AFTER by place (classic.zs): the house D_ROMER2 (hinge.zs SetThenMusic, and its pieces' own: map_vacant.MUSIC),
 // The Chasm D_THEDA3 (MAP24's own), with the usual wait; the eve AJM_EMY3 everywhere (then.zs BEFORE_MUSIC).
+// The Chasm's own music at both hours (PLAN.md, "MAP27: The Chasm's own music at both hours", 2026-12-06), unless the
+// cvar ajar_chasm_music is 0 (then all is as above): in The Chasm MAP24's own (its sectors' user_music) at both times,
+// and the step in or out is an event for AjarClassic.WorldTick (made at once, as a door to another time), both ways
+// (classic.zs: ChasmMusic, InChasm). The music lever (then.zs musicOff) turns this off with the rest of the music by
+// time. The Chasm's piece is told by place: the boxes round its sectors (user_piece 3 AFTER, 4 the eve;
+// map_vacant.AFTER_C, EVE_C) and CHASM_EDGE more (Ajar's recesses at its two doorways have no user_piece); the house
+// ends at y 2304, the cavern begins at 2600.
 
 class Map27 : EventHandler
 {
@@ -22,6 +29,42 @@ class Map27 : EventHandler
 	int padsOff;                        // (the tests)
 
 	static Map27 Get() { return Map27(EventHandler.Find("Map27")); }
+
+	// --- The Chasm's own music (above) ---------------------------------------------------------------------------
+	const CHASM_AFTER = 3;              // user_piece of The Chasm's sectors AFTER (map_vacant.AFTER_C), on the eve 4
+	const CHASM_EDGE = 64;
+	double boxX0[2], boxY0[2], boxX1[2], boxY1[2];
+	string chasmTrack;
+
+	clearscope static bool MusicOn() { return CVar.GetCVar("ajar_chasm_music").GetInt() != 0; }
+	bool InChasm(Vector2 p)
+	{
+		for (int k = 0; k < 2; k++)
+			if (boxX1[k] > boxX0[k] && p.x > boxX0[k] - CHASM_EDGE && p.x < boxX1[k] + CHASM_EDGE && p.y > boxY0[k] - CHASM_EDGE && p.y < boxY1[k] + CHASM_EDGE)
+				return true;
+		return false;
+	}
+	// the music The Chasm plays over AjarClassic's ("": none, play as before): MAP24's own, in The Chasm, the cvar on
+	string ChasmMusic(Vector2 p) { return MusicOn() && InChasm(p) ? chasmTrack : ""; }
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		for (int k = 0; k < 2; k++) { boxX0[k] = boxY0[k] = 1e9; boxX1[k] = boxY1[k] = -1e9; }
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			int k = s.GetUDMFInt('user_piece') - CHASM_AFTER;
+			if (k < 0 || k > 1) continue;
+			if (chasmTrack == "") chasmTrack = s.GetUDMFString('user_music');
+			for (int j = 0; j < s.lines.Size(); j++)
+			{
+				Line l = s.lines[j];
+				boxX0[k] = min(boxX0[k], min(l.v1.p.x, l.v2.p.x)); boxX1[k] = max(boxX1[k], max(l.v1.p.x, l.v2.p.x));
+				boxY0[k] = min(boxY0[k], min(l.v1.p.y, l.v2.p.y)); boxY1[k] = max(boxY1[k], max(l.v1.p.y, l.v2.p.y));
+			}
+		}
+		if (chasmTrack == "") chasmTrack = "D_THEDA3";
+	}
 
 	Sector Tagged(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	static void FloorTo(Sector s, double z) { s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, z), -1, 1, false, true); }

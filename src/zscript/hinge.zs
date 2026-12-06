@@ -58,6 +58,22 @@
 // plate anywhere in MAP27 (the lab's looks 1 to 4 and its plates are the lab's). On the eve (unless built with
 // AJAR_LOOK27=0) doors 1, 2, 3 and the night room's are the Institute's ordinary colour doors, GREEN, PINK, YELLOW and
 // VIOLET, and so named (Institute, Colour, Name); AFTER they are id's.
+//
+// The flip lab (PLAN.md, "The flip lab (built 2026-12-06)"; tools/map_hinge.py FLIP_*): the Flip door, hinge door FLIP
+// (6), a wide door with two far sides, ORANGE (its first: line FAR0 + FLIP_A, + 20 AFTER, + 40 on the eve) and TEAL (its
+// second: FAR0 + FLIP_B ...). The rule (Vadim's, 2026-11-15): hung (a plain hang or a swap), it opens onto the side that
+// is next (flipNext, the first at the level's start), and the other becomes next; taken down, nothing changes; while it
+// hangs, nothing changes (FlipHang, called by AjarHandler.Hang before FarAt). Its far side is then that side's copy at
+// the frame's time (then.zs FarAt, FarCopy by its ownFar), and hung on the eve its old self AFTER opens onto the same
+// side AFTER (then.zs OldHang; in a hinge doorway Sync's MOVED, FlipFaces). The side it does not open onto is a wall at
+// its far face at both times: the Flip seen shut in that side's colour (AJFSn on the eve, AJFOn AFTER, ten years on).
+// Its look (ShowFlip, Hand, Back): leaning and in the hand the leaf halved ORANGE and TEAL with a brass pointer on the
+// half that comes next (AJFA, AJFB); hung, the side's colour with a tab of the other (AJFC, AJFD); its old self AFTER
+// the same ten years old (AJFE, AJFG); as a Doom door AFTER (MOVED) AJFQn on its face, AJFOn at its far face. Its name
+// "FLIP"; its line when hung (SaysFlip) says what it opens onto now and what next time.
+// The switch "stands open" (standOpen, a bit per door number; 0 in every level, set only by the flip lab's tenant
+// tests, hingetest.zs MODE 15 and 16): a wide door's old self so marked stands open AFTER for good, from both ends: its
+// doorway's door sector held open, no Doom special on either face, the portal (MOVED) always on.
 
 class AjarHinge : EventHandler
 {
@@ -78,6 +94,9 @@ class AjarHinge : EventHandler
 	const AFTER_TAG = 10900;       // + n: door n's door sector AFTER (map_hinge.AFTER_TAG)
 	const AFTER_MUSIC = "D_ROMER2";
 	const QUIET = 350;
+	const FLIP = 6;                // the Flip door's number (tools/map_hinge.py FLIP_N)
+	const FLIP_A = 6;              // (its first side's line id - FAR0) % THEN_ID: ORANGE
+	const FLIP_B = 7;              // ... its second's: TEAL
 	enum EState { S_NONE, S_DOOM_OWN, S_MOVED, S_OLD_AJAR, S_FOUND, S_LIVE, S_SEALED };
 	static const string stateNames[] = { "none", "DOOM_OWN", "MOVED", "OLD_AJAR", "FOUND", "LIVE", "SEALED" };
 
@@ -98,6 +117,13 @@ class AjarHinge : EventHandler
 	int leaves;                            // MAP27: AJAR_LOOK27 as built (1: the Institute's colour doors on the eve, -1: 0, the
 	                                       // lab's first take; Institute())
 	bool handEve;                          // the player is on the eve (Hand: the picture in the hand)
+	int flipNext;                          // the Flip: the side it opens onto when next hung (0: never hung, the first)
+	int flipLast;                          // ... the side it opened onto at its last hang (0: never hung)
+	int flipHangs, flipSays;               // (the tests) its hangs, its lines
+	bool flipReady;                        // its second side's far face on the eve walled (once, the first tic)
+	bool hasFlip;                          // the level has the Flip (the flip lab; not MAP27)
+	int standOpen;                         // the switch "stands open": bit n for door n (0 everywhere; the tests set it)
+	Array<int> standWas;                   // per doorway n AFTER: it stood open by the switch last tic
 
 	static AjarHinge Get() { return AjarHinge(EventHandler.Find("AjarHinge")); }
 
@@ -112,8 +138,73 @@ class AjarHinge : EventHandler
 		if (d.args[1] == AjarDoor.OLD) d = d.oldOf;
 		if (!d || d.args[1] != HINGE) return 0;
 		int far = d.ownFar ? d.ownFar : d.args[0];
+		if (far > FAR0 && ((far - FAR0) % THEN_ID == FLIP_A || (far - FAR0) % THEN_ID == FLIP_B)) return FLIP;     // (the flip lab)
 		return far > FAR0 ? clamp((far - FAR0) % THEN_ID, 0, DOORS) : 0;
 	}
+
+	// --- the Flip door (the flip lab) ------------------------------------------------------------------------------
+	clearscope static bool IsFlip(AjarDoor d) { return d && d.args[1] == HINGE && Num(d) == FLIP; }
+	// the side (1 ORANGE, 2 TEAL) the Flip opens onto (hung; carried or leaning: the side it last opened onto, or the
+	// first), or its old self AFTER (by its own far side)
+	clearscope static int FlipSide(AjarDoor d)
+	{
+		if (!d) return 0;
+		int far = Aged(d) ? d.args[0] : (d.ownFar ? d.ownFar : d.args[0]);
+		return far > FAR0 && (far - FAR0) % THEN_ID == FLIP_B ? 2 : 1;
+	}
+	clearscope static bool Aged(AjarDoor d) { return d && d.args[1] == 12; }      // (AjarDoor.IsOld, clearscope)
+	clearscope static string FlipName(int k) { return k == 2 ? "TEAL" : k == 1 ? "ORANGE" : ""; }
+	clearscope static int FlipFar(int side, int t) { return FAR0 + (side == 2 ? FLIP_B : FLIP_A) + THEN_ID * t; }
+	clearscope int Next() { return flipNext ? flipNext : 1; }
+	clearscope static int NextOf() { let me = AjarHinge(EventHandler.Find("AjarHinge")); return me ? me.Next() : 1; }
+	// AjarHandler.Hang, before it asks where the door opens (FarAt): the Flip turns to its next side
+	static void FlipHang(AjarDoor d)
+	{
+		if (!IsFlip(d)) return;
+		let me = Get();
+		if (!me) return;
+		int side = me.Next();
+		d.ownFar = FlipFar(side, 0);
+		d.args[0] = d.ownFar;
+		me.flipLast = side;
+		me.flipNext = 3 - side;
+		me.flipHangs++;
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info flip hung: opens onto %s, next %s (hang %d)", FlipName(side), FlipName(3 - side), me.flipHangs);
+	}
+	// AjarHandler.SayHung: the Flip's line, what it opens onto now and what next time
+	static bool SaysFlip(AjarHandler h, AjarDoor d, AjarDoor old)
+	{
+		if (!IsFlip(d) || !h) return false;
+		let me = Get();
+		int side = FlipSide(d);
+		string now = FlipName(side), nxt = FlipName(3 - side);
+		if (old) h.Say(String.Format("You swap the %s door for the FLIP one.\nIt opens onto %s; hung again, onto %s.", old.Label(), now, nxt));
+		else h.Say(String.Format("The FLIP door opens onto %s.\nHung again, it will open onto %s.", now, nxt));
+		if (me) me.flipSays++;
+		return true;
+	}
+	static void ShowFlip(AjarDoor d)
+	{
+		d.A_RemoveLight('glow');
+		d.glowR = 0;
+		if (d.IsOld() && d.frame && Doorway(d.frame.args[0]))
+		{
+			// AFTER in a hinge doorway: the Doom door is what is seen (its upper AJFOn), and USE is the Doom door's
+			d.bInvisible = true;
+			if (!d.bNoBlockmap) d.A_ChangeLinkFlags(1);
+			return;
+		}
+		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
+		int side = FlipSide(d);
+		name spr = d.IsOld() ? (side == 2 ? 'AJFG' : 'AJFE') : d.frame ? (side == 2 ? 'AJFD' : 'AJFC') : (NextOf() == 2 ? 'AJFB' : 'AJFA');
+		d.sprite = Actor.GetSpriteIndex(spr);
+		if (!d.frame) d.Scale = (1, 1);           // leaning: the ordinary leaf at its own size (hung: leaf.zs to the opening)
+		d.bInvisible = false;
+	}
+	// switch "stands open"
+	bool StandsOpen(int m) { return m >= 1 && m <= 30 && (standOpen & (1 << m)) != 0; }
+	bool StandsOpenAt(int n) { int st = afterState[n], m = afterOwner[n]; return (st == S_DOOM_OWN && StandsOpen(n)) || (st == S_MOVED && StandsOpen(m)); }
 	clearscope static bool Vacant() { return level.mapname ~== "MAP27"; }
 	// the lab and MAP27 have no NOW (the AjarThen thing's own time is void): then.zs makes no stand-in or old corpse
 	// there for a monster AFTER (its THEN), which would stand in the void (MAP27's id's monsters, 2026-12-05)
@@ -136,6 +227,7 @@ class AjarHinge : EventHandler
 	clearscope static string Name(AjarDoor d)
 	{
 		int n = Num(d);
+		if (n == FLIP) return "FLIP";
 		if (Institute(n)) return AjarDoor.names[Colour(n)];
 		return Look(n) == 5 ? "night room's" : Look(n) == 6 ? "Chasm's" : String.Format("No. %d", n);
 	}
@@ -165,10 +257,11 @@ class AjarHinge : EventHandler
 		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_look27'));
 		return v ? v : -1;
 	}
-	clearscope static string Back(AjarDoor d) { int n = Num(d); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
+	clearscope static string Back(AjarDoor d) { int n = Num(d); if (n == FLIP) return String.Format(Aged(d) ? "AJFO%d" : "AJFS%d", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
 	clearscope static string Hand(AjarDoor d)
 	{
 		int n = Num(d);
+		if (n == FLIP) return NextOf() == 2 ? "AJFBA0" : "AJFAA0";
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
 		return Institute(n) && me && me.handEve ? String.Format("AJDR%d", Colour(n)) : String.Format("AJHH%d", Look(n));
 	}
@@ -186,6 +279,7 @@ class AjarHinge : EventHandler
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
+		if (n == FLIP) { ShowFlip(d); return; }       // (the flip lab)
 		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6', 'AJH7', 'AJH8', 'AJH9' };
 		static const name inst[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6' };     // the ordinary leaf (Colour)
 		d.A_RemoveLight('glow');
@@ -276,7 +370,7 @@ class AjarHinge : EventHandler
 			noteAct.Push(l.activation);
 		}
 		if (Vacant()) leaves = BuiltLeaves();
-		afterState.Resize(DOORS + 1); afterOwner.Resize(DOORS + 1); gateOn.Resize(DOORS + 1); faceTop.Resize(DOORS + 1);
+		afterState.Resize(DOORS + 1); afterOwner.Resize(DOORS + 1); gateOn.Resize(DOORS + 1); faceTop.Resize(DOORS + 1); standWas.Resize(DOORS + 1);
 		for (int n = 1; n <= DOORS; n++)
 		{
 			Line f = L(FrameId(n, AFTER));
@@ -326,6 +420,17 @@ class AjarHinge : EventHandler
 		if (th && th.ready && !musicSet) { th.SetThenMusic(AFTER_MUSIC); musicSet = 1; }
 		let pm = players[consoleplayer].mo;
 		handEve = pm && when.TimeOf(pm.pos.xy) == EVE;
+		if (!flipReady)
+		{
+			// the Flip's second side on the eve: a wall, the Flip seen shut in TEAL (its first side's faces are linked
+			// blank by AjarHandler.WorldLoaded, as any door's own far side; AFTER both: FlipFaces). Only a level with
+			// the Flip (the lab): hasFlip
+			flipReady = true;
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor fd;
+			while (fd = AjarDoor(di.Next())) if (IsFlip(fd)) hasFlip = true;
+			if (hasFlip && L(FlipFar(2, EVE))) h.Link(FlipFar(2, EVE), 0, "AJFS2");
+		}
 		Sync();
 		FoundTick();
 		Narrow();
@@ -403,8 +508,18 @@ class AjarHinge : EventHandler
 				gateOn[n] = -1;
 			}
 		}
+		if (standWas.Size() < DOORS + 1) standWas.Resize(DOORS + 1);
+		for (int n = 1; n <= DOORS; n++)
+		{
+			// the switch "stands open" off again (or the door gone): the door shuts as Doom's
+			int so = StandsOpenAt(n);
+			if (standWas[n] && !so && (afterState[n] == S_DOOM_OWN || afterState[n] == S_MOVED))
+				level.ExecuteSpecial(10 /* Door_Close */, null, null, false, AFTER_TAG + n, 64);
+			standWas[n] = so;
+		}
 		for (int n = 1; n <= DOORS; n++) AfterFrameFace(n);
 		for (int m = 1; m <= DOORS; m++) AfterFarFace(m);
+		FlipFaces();
 		for (int n = 1; n <= DOORS; n++) AfterSector(n);
 		if (Vacant()) FarDoorway();
 	}
@@ -425,12 +540,19 @@ class AjarHinge : EventHandler
 		Line f = L(FrameId(n, AFTER));
 		if (!f) return;
 		int st = afterState[n], m = afterOwner[n];
-		if (st == S_DOOM_OWN) { DoomFace(f, faceTop[n]); SetTarget(f, 0); }
+		bool so = StandsOpenAt(n);
+		if (st == S_DOOM_OWN && so) { SetFace(f, 0, 0, 0, 0, 0, -1, false, "", faceTop[n]); SetTarget(f, 0); }     // (the switch)
+		else if (st == S_DOOM_OWN) { DoomFace(f, faceTop[n]); SetTarget(f, 0); }
 		else if (st == S_MOVED)
 		{
-			DoomFace(f, Face(m));
-			bool open = Opening(DoorSector(n, AFTER)) >= OPEN;
-			SetTarget(f, open ? FarId(m, AFTER) : 0);
+			let fr = Fr(n, AFTER);
+			AjarDoor od = fr ? fr.door : null;          // (the old self in it)
+			string top = m == FLIP ? String.Format("AJFQ%d", FlipSide(od)) : Face(m);      // (the Flip's: its old self's side, 128 by 128)
+			if (so) SetFace(f, 0, 0, 0, 0, 0, -1, false, "", top);      // (the switch: no Doom special, the portal always on)
+			else DoomFace(f, top);
+			bool open = so || Opening(DoorSector(n, AFTER)) >= OPEN;
+			int far = m == FLIP ? (od ? od.args[0] : 0) : FarId(m, AFTER);
+			SetTarget(f, open ? far : 0);
 		}
 		else if (st == S_FOUND)
 		{
@@ -457,7 +579,12 @@ class AjarHinge : EventHandler
 		if (!x) return;
 		AjarFrame at = AfterOf(m);
 		int j = at ? Doorway(at.args[0]) : 0;
-		if (j == m) { if (afterState[m] == S_FOUND) SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m)); else DoomFace(x, Face(m)); SetTarget(x, 0); }
+		if (j == m) { if (afterState[m] == S_FOUND || StandsOpen(m)) SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m)); else DoomFace(x, Face(m)); SetTarget(x, 0); }
+		else if (j && StandsOpen(m))
+		{
+			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m));            // (the switch: standing open from its own room)
+			SetTarget(x, FrameId(j, AFTER));
+		}
 		else if (j)
 		{
 			// leads through doorway j: its Doom door, by tag, opens from here too (its lock with it)
@@ -480,6 +607,47 @@ class AjarHinge : EventHandler
 		}
 	}
 
+	// The Flip's two far faces AFTER: the side its old self opens onto as a hinge door's far face (through a hinge
+	// doorway: that doorway's Doom door, by tag, opens from here too, its lock with it; in a frame of Ajar's: standing
+	// open, Link's); the other side, and both while it hangs nowhere AFTER, a wall: the Flip shut, ten years on (AJFOn)
+	void FlipFaces()
+	{
+		if (!hasFlip) return;
+		AjarFrame at = AfterOf(FLIP);
+		int onto = at && at.door ? FlipSide(at.door) : 0;
+		for (int k = 1; k <= 2; k++)
+		{
+			Line x = L(FlipFar(k, AFTER));
+			if (!x) continue;
+			string face = String.Format("AJFO%d", k);
+			int j = at ? Doorway(at.args[0]) : 0;
+			if (k != onto)
+			{
+				SetFace(x, 0, 0, 0, 0, 0, 0, true, face, "");
+				SetTarget(x, 0);
+			}
+			else if (j && StandsOpen(FLIP))
+			{
+				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", "");
+				SetTarget(x, FrameId(j, AFTER));
+			}
+			else if (j)
+			{
+				int i = Note(L(FrameId(j, AFTER)));
+				int sp = i >= 0 ? noteSp[i] : 12;
+				int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
+				bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
+				SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : face, "");
+				SetTarget(x, open ? FrameId(j, AFTER) : 0);
+			}
+			else
+			{
+				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", "");
+				SetTarget(x, at.args[0]);
+			}
+		}
+	}
+
 	// door n's door sector AFTER: Doom's (DOOM_OWN, MOVED) or held open; and, while a moved door's doorway is open,
 	// the door sector behind that door's far face open with it
 	void AfterSector(int n)
@@ -487,7 +655,7 @@ class AjarHinge : EventHandler
 		Sector s = DoorSector(n, AFTER);
 		if (!s) return;
 		int st = afterState[n];
-		bool hold = st != S_DOOM_OWN && st != S_MOVED;
+		bool hold = (st != S_DOOM_OWN && st != S_MOVED) || StandsOpenAt(n);
 		// door n's far face leads through another doorway j that is open: its own door sector stands open with it
 		AjarFrame at = AfterOf(n);
 		int j = at ? Doorway(at.args[0]) : 0;
@@ -572,6 +740,7 @@ class AjarHinge : EventHandler
 		int n = Doorway(id);
 		bool far = false;
 		for (int k = 1; k <= DOORS; k++) if (id == FarId(k, AFTER)) far = true;
+		if (hasFlip && (id == FlipFar(1, AFTER) || id == FlipFar(2, AFTER))) far = true;      // (the Flip's, the flip lab)
 		if (!(n && id == FrameId(n, AFTER)) && !far) return;
 		if (afterSaidAt && level.maptime - afterSaidAt < QUIET) return;
 		afterSaidAt = level.maptime ? level.maptime : 1;
@@ -625,6 +794,12 @@ class AjarHingePlate : Actor
 		AJH8 A -1;
 		AJH9 A -1;
 		AJHP ABCD -1;
+		AJFA A -1;             // (the Flip: tools/gfx_hinge.py make_flip)
+		AJFB A -1;
+		AJFC A -1;
+		AJFD A -1;
+		AJFE A -1;
+		AJFG A -1;
 		Stop;
 	}
 }

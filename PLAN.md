@@ -33,10 +33,32 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
+MAP01 to MAP16: nothing owed but the four new doors of "New doors in maps 8 to 13", below (01 to 10 were
+reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
 own; no board was promised.
+
+### New doors in maps 8 to 13 (agreed 2026-12-06)
+
+Vadim, 2026-12-06: the Trio, the blank door, the hatch door and the return wall are to be introduced in maps 5 to
+20 and not in the last maps; to Claude's choice of a map for each: "Yes, agreed, add to our owed plans". Owed only:
+nothing is designed and nothing is built. The ideas, the reasons for each map and what it costs are in "New ideas
+for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and placed"). Each is a lab first (the door
+by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
+that map, in a part added for it where that keeps the old proof whole.
+
+- **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
+  of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
+  the rest): MAP29's design waits on it.
+- **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
+  shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
+- **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
+  the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
+  shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
+- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
+  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
+  between them, and the choice is put to him with the lab's result.
 
 ### All maps from 17 on
 
@@ -318,6 +340,21 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
+  outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
+  leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). Open with Vadim:
+  the yard's south doorway kept (A) or walled (B; Claude's advice). To build: the gate lab on HINGE (after
+  `map27-chasm-war`), then the Flip, the gate, the tenant with the secret way.
+- **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
+  story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
+  own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
+  tasks `map27-door-tests` (the log, on a board first; with Vadim's study as option D), `map27-chasm-war`. **Built and
+  merged, 2026-12-06: The Chasm's own music at both hours, at the step** ("MAP27: The Chasm's own music at both
+  hours"; switch `ajar_chasm_music`); Doom's "Entering" card built, played and refused.
+  "MAP27: the door explained by the log and by play", at the end.
+- **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
+  is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
+  board to come: "MAP27: The Chasm stays as id made it; the door is what gets explained", at the end.
 - **A: The Chasm on the eve is Doom, as AFTER** (agreed by Vadim, 2026-12-06: "'Behind a Doom door it is Doom,
   whatever the hour in the house' - yes, ok"); **how the player understands that it is Doom's own world is still
   open** (his question again, the same message). Claude's proposals: "MAP27: The Chasm as Doom's own world, and the
@@ -332,9 +369,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   secret way and the eve's surfaces, and nothing more. What he misses he has not said (asked 2026-12-06). What a
   second version wants as Claude (Fable) sees it, beside the items below; not agreed:
   - *The eve's own things are built* (2026-12-06: "MAP27: the eve's own things, the board (built 2026-12-06)", at
-    the end; Vadim took every row of the board, the seven memorable things with them). **Still owed of it: another
-    idea for the store** (G6; his words are in that section), and more in the gallery, the trials hall and the
-    octagon if he wants it (the session finds them nearly empty; he has not said). As it was before:
+    the end; Vadim took every row of the board, the seven memorable things with them). ~~Another idea for the
+    store~~: built 2026-12-06, the fitters' shop, its bays with depth (a workbench of sprites in 25 bays; bay 32
+    left without one for a test's place; "MAP27: the store, two other ideas, the board" and "Vadim's pick: idea
+    1, with depth", at the end). **Still owed of it:** more in the gallery, the trials hall and the octagon if he
+    wants it (the session finds them nearly empty; he has not said). As it was before:
   - *The eve was bare.* It had the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
     hangs no picture and adds nothing that stands (`PICTURES = ()`; id's things are taken out, none of the
     Institute's put in). No furniture, notice, plate, picture or machine in any room, so no room says what it was
@@ -484,6 +523,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
   booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
   of that list is answered, replaced or held: see "The second list".
+- **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
+  MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
+  blank door's lab; the Stray door's rule (above) may come out of the same lab.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -527,6 +569,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
+   lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
+   it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   his to say whether they come before MAP28.
 
 ## Pitch
 
@@ -41338,6 +41384,1078 @@ behind you opens; break the order and it shuts. Walk through the row and back, i
 across a seam out of order near the row's ends to see the trap (a load or `noclip` gets you out). The three monsters
 in the yard are deaf: wake them with the rocket launcher (64, 256) through an opening.
 
+## New ideas for 28 to 30 and for the built maps: a brainstorm (2026-12-06; Claude's candidates, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-06: "We just checked what ideas left for map27 and looks like it's almost nothing unused. We still
+have 3 maps to go, also we always can more ideas into already existing maps. So let's brainshtorm, what other ideas
+we can get with, using portals, color doors, pair doors, time doors, maybe some other new type of doors, and their
+combinations."
+
+Everything below is Claude's (Fable). **How each was checked**: against the table of "The ideas of the plan, checked
+against the built levels" where it has a row (the row is named); the rest by a search of this file for the idea's
+names, which cannot see an idea built under another name. So "not found" below means that, and no more; each needs a
+reader through the built levels before anybody calls it new. Nothing was asked of the engine.
+
+### New kinds of door
+
+1. **The Trio: three leaves in a ring.** Leaf 1 opens onto leaf 2, 2 onto 3, 3 onto 1. A Pair with a third leaf, and
+   nothing else is new in the rule. What follows from it:
+   - All three hung: a circuit that goes one way only. Step through and turn round: the leaf behind does not lead
+     back, it leads on. (Row 9, the roundabout: "a circuit whose way back the player builds with doors" is untried.)
+   - Two hung (1 and 2): 1 leads to 2, and 2 is a wall, because 3 hangs nowhere. A one-way door that needs no rule of
+     its own (row 2, the One-way door as a carried door: unused).
+   - Sight goes one way: from leaf 1 the player sees and shoots what stands at leaf 2; from there they look into leaf
+     2 and see leaf 3's room, not him. (Row 40: "seeing and shooting monsters that cannot see you, in a level":
+     untried.)
+   - Their shots go into leaf 2 and come out of leaf 3. Hang 3 behind them. Unlike the tenants set on each other,
+     this is seen: the rocket leaves by one leaf and comes in by another.
+   - A follower comes through after the player and cannot go back either: the bottle with one more turn.
+   To ask the engine: one frame's line aimed at a second and that one at a third (the one-sided doorway lab has
+   lines that are openings from one side only; a chain of three was never asked). To settle: how a leaf shows which
+   leaf it opens onto.
+2. **The blank door** (in this file since 2026-12-04: "Seen early, explained later", 7; row 55, unused; the other
+   candidate for 29 beside the Stray door's rule). As written there: "it takes the first frame it hangs in as its far
+   side for good: the player makes a door". What it could carry, beyond that line:
+   - It says where every colour door comes from. In the town THEN the player does not only hang part 1's doors
+     where part 1 found them, he makes them: a blank hung in the hall's frame is RED from then on.
+   - The Stray door's rule comes with it: a blank cut in a room that is never finished, or is gone later, is a
+     Stray ("a door whose room was never built"). Blank, colour and Stray are then one door at three ages, and "one of
+     the two, not both" could be both, with one lab.
+   - A frame is spent by it: the frame a blank was cut in is a far side from then on, and a far side takes no door.
+     So the player pays a frame for each door made.
+   - With two times: cut THEN in a room that is walled up, flooded or taken NOW, it is the way into that room NOW
+     (by "Colour doors join places, never times").
+   - The choice is for good, so the puzzle is which places to keep, with fewer blanks than places wanted.
+3. **The hatch door** (rows 3 and 40: the Small door was only ever a fixed hatch; one-way sight in a fight is
+   untried). A carried door with a hatch in its leaf: USE on the hung leaf shuts the door and leaves the hatch
+   open. Sight, shots and noise pass; nothing walks through. It closes a way without taking the door down, so the
+   hands stay free. Weaker than the Trio; the two overlap in fights.
+4. **The trail door** (not found). One leaf; it opens onto the frame it hung in last. A rope of one leaf: there is
+   always a way one step back, and to join X to Y it has to be carried from X to Y with no hanging between. Its
+   puzzles are orders of hanging. Near the Flip (a door with a state) and the Pair; the weakest of the four.
+
+Not proposed again: the repainter's verb (retired 2026-11-19), a door carried open as a shield (a door works only in
+a frame), a colour door that keeps a time ("Colour doors join places, never times").
+
+### New uses of the doors there are
+
+5. **The return wall: a Pair in two frames side by side.** Named on 2026-11-17 as a sight ("side by side, the
+   U-turn") and as a secret of MAP11's outline; it has no row in the table, and no fight built on it was found.
+   What goes in by one leaf comes out of the other heading back the way it came, a little to the side: a rocket
+   that misses the player returns to whoever fired it, a charging demon is turned round, and the player's own
+   rocket comes back at him. What he sees in it is himself from the front, not mirrored. It is the pitch's
+   "Redirection" with nothing to set up but two neighbouring frames, and it shows itself. With it go the two
+   fights the table calls untried: the room that is its own neighbour as an arena (row 14, "shots come back") and
+   the round room laid out on which far side is behind (row 24).
+6. **The stopped room** (not found as a place; the secret maps freeze the player and wind records, another thing).
+   A room where the clocks stand at 11:45 and nothing moves: a fight caught in mid-shot, rockets in the air, a demon
+   in mid-charge. The player walks among them, hangs doors in the room's frames, starts the clock from outside and
+   watches. The rocket that hung before a wall goes through the door he hung there and into a back. It makes
+   "Redirection" and "set them on each other" a puzzle that is seen and has to be solved, which answers his "I
+   never used it this way in map13, always killed them myself": here there is nothing else to do. Then the same
+   moves are asked for in a live fight. (Row 28's untried half, "a step forward in which live monsters fight
+   without the player", is its neighbour.) Story: the moment the machine started, when every clock stopped. To ask
+   the engine: things held still that go on as they were when let go (a missile's speed, a monster's charge).
+7. **The time door in a frame that travels.** By the rule the clocked door joins "the frame it hangs in, at the other
+   time"; the turn is that rule on the bus. As a puzzle of the depot's level: where a bus (a cart, a hoist) is left
+   THEN is where its wreck stands NOW, so the player parks the frame THEN to choose where the time door comes out
+   NOW. Not read: how much of this MAP22 already lets the player choose.
+8. **What is left behind the bridge** (MAP28: the bridge comes down behind him THEN). One door carried at a time
+   over a bridge that falls: what he has not carried over stays on the near bank for forty years, and by the law of
+   MAP24 it hangs there old NOW. So the crossing is a choice of what NOW will have on each bank, made once. If
+   company works the near bank (a thief takes a door left alone), it is the ferryman's puzzle; not found by name in
+   maps 5 to 10, not read.
+9. **The tenant that breaks out** (not found; **taken by MAP27**, in a variant: see "Taken and placed", below). Built: shut THEN, bones NOW (the bottle; MAP23). New: a big one shut
+   THEN in a weak room has broken out by NOW; the hole is a way, and its bones lie where it got to. The player
+   chooses the room, so he chooses the wall. It is the concept's "a beam left on then has burnt through a wall by
+   now: the player chooses the wall" with a tenant for the beam.
+10. **The jigsaw wall's leaves are the house's doors** (**taken by MAP27**: see "Taken and placed", below; for MAP27's outline; the exam's device, row 48, "one hanging
+    has to serve two readers"). If the six leaves are also wanted in the house's doorways, the wall cannot be whole
+    and the house open at once, and what hangs where on the eve is a real choice and not a lock with one answer.
+    In small, anywhere: two neighbouring frames in order are a double door, and whether a tenant too wide for one
+    leaf comes through is the player's to decide by hanging one leaf or two (row 6, Wardens, partly).
+11. **One Pair leaf left THEN** (not checked against 24 to 27, and "Colour doors join places, never times" does not
+    say what a Pair is with one leaf at each time). If a leaf left hanging THEN is an old leaf NOW and the other is
+    carried NOW, it is an anchor planted in the past with its other end free: much of what the blank door gives,
+    from rules there are.
+
+### Portals
+
+12. **The safe: a room dialled by walking** (row 9: "no reader of direction exists"; round the pillar and the
+    turn-round are built, as sights). A ring corridor round a pillar, made of copies joined by one-sided doorways:
+    each lap one way is a click on, each lap the other way a click back, and what stands in the pillar's niche
+    (a door, a frame, a key) is a different thing at each click. Two laps left, one right. Built with what the
+    one-sided doorway lab has.
+
+### A task, not a door
+
+13. **Taking down** (MAP30; his "Yes we can try that" to proposal 5 of "The early places AFTER"). Worked out a step
+    further: the level begins with the doors hung as part 1's shortest solutions leave them. Each is a way Doom
+    has. One door is carried at a time and a carried door is never put down, so each door taken down has to end
+    somewhere it does no harm, and the order matters: take the wrong one first and the next cannot be reached. It
+    is part 1 untied, each place a small puzzle solved backwards. The flood is MAP25's leak at the size of the
+    town: Doom's dress comes on through every door still hung, so what is left to do is read from the walls. For
+    the flood itself, one thought, nothing checked: id's own MAP30 is monsters without end from one wall.
+
+### Where Claude would put them (advice; nothing agreed)
+
+- **MAP28** (the depot, out): 7 and 8. Both are the time door's own, and it is its last level.
+- **MAP29** (the town THEN, back): 2, the blank door, with the Stray door's rule as its consequence; the peace is
+  where doors are made.
+- **MAP30** (after): 13.
+- **Built maps, or a secret level**: 1 (the Trio) and 5 (the return wall) in a level with fights and frames to
+  spare (MAP18's rotunda and square room, MAP26); 6 (the stopped room) wants a lab and a place of its own; 12 (the
+  safe) is a secret's size.
+- The three Claude holds strongest: the blank door, the Trio, the stopped room.
+
+### Taken and placed (2026-12-06)
+
+**9 and 10 are MAP27's.** From the MAP27 session, which showed him this section: Vadim, 2026-12-06, "Ok, let's get
+what you proposed and build into map27": MAP27's second version takes 10 (the jigsaw wall's leaves are the house's
+doors) and a variant of 9 that is that session's (a tenant let out of The Chasm on the eve and shut in a room has
+broken out AFTER; to be checked with MAP27's model first). That session writes it under MAP27.
+
+**The new doors and the return wall belong early.** Vadim, 2026-12-06, to the list and to "Where Claude would put
+them": "For Trie, Blank and Hatch doors, I think proper place to introduce tham is maps 05 - 20 rather than in the
+latest maps in the game. Same about return wall."
+
+**Claude's answer** (Fable): yes. The plan's own table says "Door types (introduced gradually)", and a door met for
+the first time in one of the last three maps has no level left to grow in. The last maps then spend what the early
+ones taught. "Where Claude would put them" above is wrong for 1, 2, 3 and 5 and stands for the rest. Which map each
+(advice; not agreed; "nothing owed" for maps 1 to 16 ends with whichever is taken):
+- **The blank door: MAP08 "Closing Time".** Its showroom has four unpainted doors already, with a line ("a door
+  nobody has painted yet"), and the idea of 2026-12-04 was that the player is given one there. The showroom is a
+  place doors do not leave, which may let the first blank be learnt without the level's proof moving. MAP29 is
+  then not where the blank door is met but where it is answered: in the town THEN the player cuts part 1's doors
+  himself. That is a "seen early, explained later" of the size of MAP03's YELLOW, and better than an introduction.
+- **The hatch door: MAP09 "Putting You Through".** MAP09 and MAP10 lost the repainter (2026-11-19) and have no
+  creature or door of their own since; Vadim found MAP09 "still too like MAP08" on 2026-11-17. A counter's hatch
+  belongs to a telephone exchange, and the level begins over the switchroom's night shift. The grilles of MAP13 and
+  the hatches of MAP17 and MAP23 are then the Institute's fixed form of a door the player has carried.
+- **The return wall: MAP11 or MAP12.** It is a use of the Pair, so it belongs where the Pair is learnt. MAP11's
+  outline had it as a sight in the cloakroom, and MAP11 is "for learning one thing" with few monsters, so the fight
+  that needs it is rather MAP12's (the car that arrives with demons).
+- **The Trio: MAP13 "Sight Unseen".** Its one-way sight is the level's name; the level has a beam, which would show
+  which way a leaf leads without a word (in by one leaf, out by the next); and its step 3, the fight through two
+  doors that he never used, becomes something seen. The other place is MAP16, which lost its Pair on 2026-12-01.
+  Later uses: MAP17 (crates round a ring), MAP18 (the pulse; its geometries), the fights of 21 on.
+  **A second form of the rule, to choose between in the lab:** "each leaf opens onto the next leaf that hangs".
+  Then two leaves hung are a Pair as it is, the third leaf hung turns the link into a ring one way, and taking any
+  one down gives the Pair back. The Trio is then no new door, it is the Pair's third leaf, found. What it loses:
+  two leaves hung are not a one-way door (the first form, where leaf 2 always opens onto leaf 3, gives that).
+
+**What it costs.** Each of these maps is proved by the solver and has been played. A new door there is: a lab; the
+solver taught the door; a new version of the map; his play again. A door met for the first time has to be needed
+once (the lesson of MAP13's step 3: what nothing asks for is not learnt), so it cannot be only a secret; it can
+come in a part of the level added for it, so that the old puzzle's proof does not move.
+
+**What is left for the last maps** (advice, as above): 28 has 7 and 8; 29 the Stray door's rule and the blank door's
+answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere.
+
+**Open, for Vadim**: these four maps or others; which is built first (Claude's advice: the blank door, since MAP29's
+design waits on it); the Trio's rule.
+
+**Agreed.** Vadim, 2026-12-06, to the four maps, the order and the Trio's rule: "Yes, agreed, add to our owed
+plans". So: the blank door in MAP08, the hatch door in MAP09, the return wall in MAP11 or MAP12, the Trio in MAP13;
+the blank door first; MAP29 answers the blank door. Claude's reading of "agreed" for the Trio's rule, which he did
+not name: the lab tries both forms and he chooses then. Owed, not begun: "Owed", "New doors in maps 8 to 13", and
+"The order", 9.
+
+## MAP27: The Chasm stays as id made it; the door is what gets explained (Vadim, 2026-12-06; the chart's board to come)
+
+**Vadim**, 2026-12-06, on the board "MAP27: The Chasm as Doom's own world"
+(https://claude.ai/artifact/LSsF2GTMFsKEgnC554hvwo: as it is; Hell's sky; Hell's sky and dress with lava; with
+blood): "For Chasm's, I don't like idea to change it (sky or anything else). First - it doesn't explain that it Doom's
+own world, not other time anyway. And it kind of counterintiutive, because in Doom itself it was different. So I
+think we should explain the door itself somehow. Some kind of schema on the wall maybe, showing that it moves you to
+different world? Not sure actually." And: "So for Chasm's option - as it is now".
+
+- **The Chasm keeps id's look at both hours.** The task `map27-chasm-hell` is dropped, nothing merged (the branch is
+  kept as `~/data-rescue-2026-12-06/map27-chasm-hell.bundle`, the board's pictures in
+  `~/data-rescue-2026-12-06/map27-chasm-board/`; its findings: The Chasm is roofed today, CEIL5_1 at 384, and a second
+  sky is a sky transfer as in MAP25's AFTER). The outline's "its look by his pick of the board" is: as it is, and the
+  gate whole shows no sky of its own.
+- **What is explained is the door.** Claude's proposals, told to him (none agreed; pictures first, task
+  `map27-door-chart`):
+  1. *The house's door plan.* On the eve, on a wall of the octagon (the hub, by doorway 3), the Institute's plan of
+     the house in its own drawing (ink on pale paper), every wide door a coloured thread from its mark to the room
+     it opens onto. The Chasm's door has a mark too, and its thread runs off the edge of the plan, across the bare
+     wall, to a card pinned apart: black, with The Chasm's ledges drawn as Doom's own automap draws (red and brown
+     lines on black). No word. It says "not in this house" by leaving the sheet, and "Doom's" by the drawing.
+  2. *The fitters' chart.* In the fitters' shop, a board of pictograms beside the tool boards: a door between two
+     rooms inside one outline of a house (ours); and the Doom door with its arrow leaving the outline to a second
+     outline standing apart. Smaller, and it is where doors are made.
+  3. *The same wall AFTER* (with 1): the plan burnt and torn, the black card whole. The house changed in ten years;
+     that place did not. AFTER is id's in every texel but for Ajar's own rooms, so this is a thing of Ajar's on one of
+     id's walls: his to say when he sees it.
+  What none of them says without words is "not another time". That is said in play by "The Chasm is one place" (the
+  outline, 1): what is killed there on the eve lies dead AFTER.
+
+## The flip lab (built 2026-12-06)
+
+Built by a worker on Opus from "The flip lab: what it has to show" above, in branch `flip-lab`, on the hinge lab:
+map HINGE, `MAP=HINGE ./run.sh`. Files changed: tools/map_hinge.py (the Flip's two far sides, a second 128 frame,
+the Flip leaning), tools/gfx_hinge.py (make_flip: the Flip's pictures and textures, all named AJF*), src/zscript/hinge.zs
+(the Flip's rule, look and lines; the switch "stands open"), src/zscript/ajar.zs (three calls into hinge.zs: Hang,
+SayHung, the line when the Flip is taken), src/zscript/hingetest.zs (MODE 10 to 16), src/cvarinfo.txt (ajar_flipsave,
+ajar_flipload, ajar_flipphase, ajar_flipstate: MODE 12 only), tools/smoke_HINGE_10..16.cfg.
+
+### Additions by number
+
+1. **The Flip door**, hinge door 6 (AjarHinge.FLIP; an AjarDoor with args (306, HINGE)), 128 wide like doors 1 to 4,
+   leaning on the eve in Ajar's room at MAP27 (-410, -2350) (the eve: (9830, -2350)), facing east, beside the
+   ten-year door. It is carried, hung in any frame or doorway of its width, swapped, never put down, and stopped by the
+   ten-year frame, as every wide door of the lab.
+2. **Its two far sides**, both cut 128 by 128 into MAP27's walls at both times, each with a recess in its colour
+   (AJFTO, AJFTT):
+   - ORANGE, its first: the middle hall's north wall (room 0; line 929, x -224..-96, y 1216): 306, 326 AFTER, 346 on
+     the eve.
+   - TEAL, its second: the green stone hall's east wall (sector 38, line 796, x -992, y 1568..1440): 307, 327 AFTER,
+     347 on the eve.
+3. **A second 128 frame**, 106 (126 AFTER, 146 on the eve), in the same north wall of the middle hall as ORANGE
+   (x 96..224): the doorway in the very room the Flip opens onto (F5).
+4. HINGE at load: 2064 lines, 416 sectors, 162 things (were 2016 / 404 / 159); TEXTMAP 413 KB (403). mapcheck HINGE:
+   416 sectors, 151 things, 57 problems (were 404, 148, 57; the same problems); thingcheck 2, itemcheck 0, as before.
+   MAP27's build line, mapcheck, thingcheck and itemcheck are unchanged.
+
+### The rule as built (F1)
+
+AjarHinge.flipNext is the side the Flip opens onto when next hung (ORANGE at the level's start). Every hang, plain or
+a swap (AjarHandler.Hang, before it asks where the door opens), sets the Flip's own far side to that side (ownFar,
+args[0]: 306 or 307) and turns flipNext to the other. Taking it down changes nothing; nothing changes while it hangs.
+Its far side at the frame's time is then.zs's as for any door (FarAt by ownFar); hung on the eve, its old self AFTER
+opens onto the same side AFTER (then.zs OldHang). The side it does not open onto shows the Flip shut in that side's
+colour, a wall (F3): on the eve AJFS1 / AJFS2, AFTER AJFO1 / AJFO2 (ten years on); AjarHinge.FlipFaces keeps the AFTER
+faces, the eve's TEAL is walled at the first tic (ORANGE, its first own far side, by AjarHandler as any door's).
+
+### Its look and its lines (F2)
+
+- Leaning and in the hand (AJFA, AJFB; the hand's picture is the same leaf): the leaf halved down the middle, ORANGE
+  on the hinge side and TEAL on the knob side, a brass seam, and a brass arrow pointer on the half that comes next;
+  the other half dimmed.
+- Hung (AJFC, AJFD): the leaf in the colour of the side it opens onto, a small tab of the other colour at the top of
+  the hinge edge, and the Flip's glyph (two arrows, one each way) in white.
+- Its old self AFTER in a frame of Ajar's (AJFE, AJFG): the same, aged ten years in gfx_olddoor's manner. In a hinge
+  doorway AFTER (Doom's manner, MOVED) the face's door is AJFQ1 / AJFQ2 (the aged leaf at 128 by 128), its far face
+  AJFO1 / AJFO2.
+- The lines (each in the game's manner of two short lines):
+  - taken: "The FLIP door. Hung, it opens onto ORANGE or TEAL: / each time it is hung again, onto the other."
+  - hung: "The FLIP door opens onto ORANGE. / Hung again, it will open onto TEAL." (and the other way round)
+  - swapped in: "You swap the No. 3 door for the FLIP one. / It opens onto TEAL; hung again, onto ORANGE."
+  - the rest are the game's own: "You unhinge the FLIP door.", "You swap the FLIP door for the No. 3 one.", "The FLIP
+    door is too wide for this frame. / It does not go through with you.", "The FLIP door is 128 wide, and this frame
+    64.", AFTER "Rusted to its frame." (in a frame of Ajar's) and "Ten years on its hinges. / It will not come off."
+    (in a hinge doorway).
+
+### What each point showed (MAP=HINGE, default skill)
+
+- **F1, F2, F3, F4, F5: MODE 10, 59 checks, 0 failed.** At the start it leans on the eve, next ORANGE, sprite AJFA
+  (flipLeansAtStart); its four far faces are walls (flipSidesWallsAtStart: 346 AJFS1, 347 AJFS2, 326 AJFO1, 327 AJFO2);
+  the two sides are in different rooms (flipSidesDiffer: sectors 197 and 235). Taken by USE (flipTaken, the line and
+  the hand AJFAA0). First hang by USE in 142: onto ORANGE, next TEAL (flipFirstHangOrange, flipSaysOrangeNextTeal,
+  flipHungLooksOrange); walked there and back (flipWalkToOrange, flipWalkBackFromOrange), TEAL a wall
+  (flipTealWallEve). Taken down: next still TEAL, all three faces walls, the hand AJFBA0 (flipTakenNothingChanges).
+  Hung again in the same doorway: onto TEAL (flipSecondHangTeal, flipSaysTealNextOrange, flipHungLooksTeal), walked
+  both ways, ORANGE a wall (flipOrangeWallEve); walked through twice more and 100 tics on, nothing changed
+  (flipWhileHangingNothing). AFTER its old self in 122 opens onto TEAL AFTER, ORANGE AFTER a wall, sprite AJFG
+  (flipOldAfterTeal, flipAfterWalkToTeal, flipAfterWalkBackTeal, flipAfterOrangeWall); AFTER it is not taken, with
+  empty hands or a door in hand ("Rusted to its frame.": flipAfterNotTakenEmptyHands, flipAfterNotSwapped).
+  Re-hung on the eve (turned: ORANGE) while the player stands AFTER: AFTER follows at once (flipRehungAfterFollows,
+  sprite AJFE), walked. Swapped by USE for door 3 in doorway 3 (flipSwappedForDoor3, flipSwapSays: onto TEAL, the
+  swap's line); walked (flipDoorway3ToTeal, flipTealToDoorway3). AFTER doorway 3 is MOVED with the Flip's old self:
+  shut, its face AJFQ2, TEAL AFTER Door_Raise by tag 10903 behind AJFO2, ORANGE AFTER a wall (flipMovedAfter); it
+  stops the player shut (flipAfterShutStops), opens by USE from the doorway (flipAfterOpensByUse) and from TEAL
+  (flipAfterOpensFromTeal), is walked both ways and shuts itself (flipAfterShutsItself); USE with a door in hand at its
+  face: "Ten years on its hinges." (flipAfterNotTakenDoorway). Door 3 swapped into the Flip's place (by USE at the
+  Flip's leaf): the Flip in hand, unturned, next ORANGE (door3SwappedIntoFlipsPlace), door 3 its own plain doorway
+  again (door3BackHomeThrough), both Flip sides walls at both times (flipInHandAfterWalls). The ten-year frame stops it
+  walking ("too wide": flipTenYearStopped, flipTenYearSays) and refuses it at USE (flipTenYearRefused: the 64-wide
+  line); 103 refuses it (flipRefused64). Hung in 146, the middle hall's own wall: onto ORANGE in the same room
+  (flipSameRoomOrange: both mouths in sector 197), walked out of one and in at the other both ways, AFTER the same
+  (flipSameRoomAfter, flipSameRoomAfterThrough). Carried towards itself: from ORANGE, facing it, USE reaches nothing
+  through it (flipUseThroughItselfNothing); taken down, its sides and the empty frame are walls (flipTakenSameRoom,
+  flipInHandOrangeWall, flipInHandTealWall, flipInHandEmptyFrameWall).
+- **Save and load: MODE 12, 2 checks, 0 failed.** Hung twice (TEAL, next ORANGE), saved by the cfg, turned once more
+  (ORANGE), loaded: TEAL, next ORANGE, hangs 2, 142 onto 347 and AFTER 122 onto 327 as saved (flipLoadSameState); hung
+  again after the load it turns onto ORANGE with its line (flipLoadTurnsOn). The state lives in saved fields:
+  AjarHinge.flipNext / flipLast / flipHangs and the door's ownFar and args[0].
+- **The views: MODE 11**, 16 shots (scratch: sheet_flip.jpg): leaning next ORANGE; in the hand; hung onto ORANGE in
+  142 (the teal tab); ORANGE from the middle hall; TEAL shut on the eve; in the hand next TEAL; leaning next TEAL (a
+  test pose); hung onto TEAL; TEAL from the green hall; AFTER the old self onto TEAL and, re-hung, onto ORANGE;
+  ORANGE AFTER; doorway 3 AFTER shut (AJFQ2), TEAL AFTER shut (AJFO2), doorway 3 opened; ORANGE AFTER a wall.
+
+### The tenants at an old door AFTER (T1 to T4: MODE 13 switch off, 15 on, 25 checks each; MODE 14 and 16: T3)
+
+The door: door 1 swapped into doorway 3 on the eve (door 3 kept in the hand: hung anywhere, its old self AFTER would
+hold doorway 3 open, hinge.zs AfterSector). AFTER, doorway 3 (its face 133, room 8, floor -128) is door 1's old self
+in Doom's manner (MOVED), onto door 1's own room, the middle hall (its far face 321, room 0, floor 0). Monsters are
+put in by the test; the player is away on the eve with NOTARGET, except where a check is after the player.
+
+- **T1** (the player opens it by USE and leaves; for the measuring it is held open; numbers vary from run to run, as
+  the monsters' own choices do): the engine's sight (CheckSight)
+  does not see through it either way (t1EngineSightBlind); Ajar's door sight (AjarSight.DoorImage) does, both ways
+  (t1DoorSightBothWays). Hitscan crosses both ways (t1HitscanAtoB, t1HitscanBtoA); missiles cross both ways and hurt
+  (an imp in room 8, a hell knight in room 0: t1MissileAtoB, t1MissileBtoA; imp against imp shows nothing, Doom spares
+  a monster its own kind's missiles). Walking: a monster after a monster beyond the door (its target set, as after a
+  blow) went through once in five runs (the imp, with the switch on; the knight never): Doom's
+  chase walks at where the other really is, and Ajar's door sense leads a monster only after the player outside
+  MAP26 (enemies.zs LeadsToMonsters). After the player beyond the door: the imp went through in 5 of 6 runs, the knight in
+  none (measured, not checks).
+- **T2** (shut, nobody holding it; four trials each, two runs): a monster opens it by itself. An imp in room 8 after
+  the player in room 0 opened it 4 times of 4 and went through 4 of 4 (both runs); an imp in room 0 after the player
+  in room 8 opened it 1 or 2 of 4 and went through 0 of 4 (in front of 321 the room has a step, sector 6 floor 40,
+  that turns it); an imp in room 8 after an imp in room 0, the player away, opened it 3 or 4 of 4 (by walking into
+  the face: Doom's door opens to a monster's push) and went through 0 or 1 of 4. What stops them is not the door but the way: Doom's monsters walk at the other's real place, which is
+  rarely through the face.
+- **T3** (MODE 14, off; MODE 16, on): three imps in room 8 (A), three shotgun guys in room 0 (B); the player opens the
+  door and goes away; the test sets each on one of the other side and strikes a first blow each way; counted after
+  60 s (2100 tics), eight runs, done twice. **Switch off:** alive A / B: 3/1, 2/1, 1/0, 2/1, 3/0, 2/2, 3/0, 3/1 (imps
+  19 of 24, shotgun guys 6 of 24, 23 deaths; the first eight: 1/2, 3/1, 3/0, 2/1, 3/0, 3/1, 2/1, 2/1, imps 19, shotgun
+  guys 7, 22 deaths); damage across the door in every run; the imps went through into room 0 (2 or 3 in every run),
+  the shotgun guys never; the door stood open 370 to 1030 of 2100 tics (it shuts after 150 and is pushed open again).
+  **Switch on:** alive A / B: 2/0, 2/0, 2/0, 1/2, 3/0, 2/0, 2/1, 1/2 (imps 15 of 24, shotgun guys 5 of 24, 28 deaths;
+  the first eight: 0/2, 1/1, 2/1, 3/0, 3/0, 2/0, 3/0, 2/0, imps 16, shotgun guys 4, 28 deaths); damage across in every
+  run; the imps through every run (3 each), a shotgun guy once in sixteen runs; open all 2100 tics. With it on more
+  die (28 against 22 or 23 of 48); the same side wins. Why the imps cross and the shotgun guys do not: Doom's chase
+  walks at the other's real place, and from room 8 that way is into doorway 3's face; from room 0 it is not toward
+  321.
+- **T4** (a cyberdemon, radius 40, height 110): it has no door sense of its own (Ajar gives one to every monster, but
+  AjarSense.Fits wants radius 31 or less outside MAP26), so it never fires through the door on its own: 0 rockets in
+  350 tics after the player beyond it, either switch. The engine's sight is blind through the door, Ajar's door sight
+  sees (t4EngineSightBlind, t4DoorSight); a rocket fired by the script at an imp's image crosses and hurts it
+  (t4RocketCrosses). Walking (moved by the script, TryMove in steps of 8): at doorway 3 it does not get through either
+  way: from room 0 a step beside 321 (line 562, sector 6, floor 40, ceiling 72) is within its radius, from room 8 the
+  move across the face is refused at the face (the far side does not take it there). At the Flip's old self in 122
+  (Ajar's frame, open for good) onto ORANGE AFTER (a clear 128 by 128 in the middle hall): seen through, a rocket
+  across, and it walks through both ways (t4fWalkedThroughFromHall, t4fWalkedThroughFromAjarsRoom).
+- **The switch "stands open"** (AjarHinge.standOpen, a bit per door number, 0 in every level; the tests set door 1's):
+  AFTER the door's doorway sector is held open, neither face has a Doom special, the portal is on for good (T setup:
+  133 and 321 special 0, open 124). With it on, T1 and T4 come out the same; in T2 the door is simply open (4 of 4
+  each way; through: after the player 4 of 4 from room 8, 2 of 4 from room 0; after an imp 1 of 4); in T1 the imp went
+  through after the knight once. HINGE's MODE 1 to 7 and MAP27 pass as before with it in the code.
+
+### Departures and choices
+
+- ORANGE and TEAL are already the Pairs' colours (MAP12, MAP20, MAP32); the Flip is told from a Pair by its halved
+  leaf, the pointer and its glyph.
+- The art is named AJF* (AJY* was the first choice: MAP27's look already has AJYF1..3 and others, and a texture there
+  shadowed the Flip's far face).
+- An extra line, not asked: the one said when the Flip is taken, so the rule is told before the first hang.
+- In the tenants' tests door 3 stays in the hand, and the Flip's own MOVED test keeps it so too, because of
+  AfterSector (an old self in a frame of Ajar's holds its own doorway open AFTER): that is the hinge lab's rule, kept.
+- T1's walking and T4's walking at doorway 3 are measurements, not checks; T4 is also shown at the Flip's frame,
+  where the room lets a cyberdemon through.
+
+### Not tested
+
+- The Flip in MAP27 (not built there; MAP27 is unchanged).
+- A cyberdemon led through a door by Ajar's door sense: it has none outside MAP26 (Fits), so nothing leads it.
+- Two Flips in one level (flipNext is one per level).
+
+### How to play
+
+`MAP=HINGE ./run.sh`. The start is the eve, in Ajar's room; the Flip leans on its west side, by the ten-year door,
+halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of the room's south wall (142) and it opens
+onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
+(TEAL); the ten-year door shows what its old self does AFTER.
+
+## MAP27: the "Entering" card accepted; the door's tests, a second try (Vadim, 2026-12-06; the board to come)
+
+**Vadim**, 2026-12-06, told of the try-out `map27-chasm-entering` (Doom's own "Entering / The Chasm" card and The
+Chasm's own music at both hours) before it was built: "It's ok (with Doom's entering) but still let's try some other
+options for graphs. Some other ideas to show that this door is moving you to another world. Maybe not graph, some
+note (but not like 'Found, not ours')". So the card goes in once it is built and he has played it (the session
+merges it with the switch on unless he says otherwise), and it is not held to be enough by itself.
+
+**What has to be said, as Claude now reads it**: in this level Doom is also what the house becomes AFTER, so anything
+that merely looks like Doom reads as "the future". The thing to remove is the time reading. The Institute knows time
+doors (the ten-year door is its own), so it would test this door for time, and find none.
+
+**The second try** (Claude's; task `map27-door-tests`, a board; nothing agreed):
+- **A. The Institute's test station** where The Chasm's door leans on the eve: a table with two identical clocks
+  showing the same time (one with a carrying strap), a surveyor's line reel with its line run to the door, and a log
+  page pinned above, read by USE. Its text, version 1: "Door 5. Test 1. Two clocks set together. One carried through
+  and kept there an hour. Brought back, they agree." / "Test 2. The ten-year door moves the clock ten years. This
+  door does not move it at all." / "Test 3. Four hundred yards of line paid out through it. The line is not in the
+  house, nor under it." / "So: not another year. Another place. It has no date of ours." Version 2, one entry:
+  "Door 5. We carried a clock through and back: it kept our time. This door goes to no other year. It goes somewhere
+  else."
+- **B. Two gauges clamped on the door**: the ten-year door's kind of clock dial with its needle on 0, and a distance
+  dial with its needle bent against the stop. No word.
+- **C. The time ruler**, by the ten-year door's frame: a ruler of years with 0 and 10, this house drawn on each mark,
+  and a black card in Doom's automap hand pinned off the line with a thread to each house. No word.
+Claude's own pick, told to him: A (the note he allowed, with a reason to be there), B only if it reads without help.
+
+## MAP27: the "Entering" card refused (Vadim, 2026-12-06)
+
+**Vadim**, 2026-12-06, with the try-out `map27-chasm-entering` built (id's "ENTERING / THE CHASM" on stepping in, The
+Chasm's own music at both hours from the step): "No, Entering definetely no. It doesn't read like we moved to another
+world. Rater it's quite we forget delete something when we get this map from Doom wad." (Earlier the same day, before
+it was built, he had said "It's ok (with Doom's entering)": the built thing changed his mind.)
+
+- **The card is not to be built into the level.** Nothing of the task is merged. The lesson, Claude's reading: a
+  thing of Doom's own interface shown inside Ajar reads as Doom's wad showing through, not as the story speaking.
+  The same would hold for Doom's automap title, its intermission, its fonts.
+- **The music half** (MAP24's track in The Chasm at both hours, changed at the step) was not spoken of; asked of him.
+  The branch is kept unmerged until he answers; if he wants the music, the card is taken out of it first.
+- **Refused so far** for "this door leads into Doom's own world, not another time": a tag on the door; The Chasm's
+  look changed; a mirror; a plan with threads; a pictogram chart; Doom's "Entering" card. **Still to be seen**: the
+  board `map27-door-tests` (the Institute's test station with its log; the gauges on the door; the time ruler).
+
+## MAP27: the music accepted; an effect on entering; The Chasm between the hours (Vadim and Claude, 2026-12-06; nothing built)
+
+**Vadim**, 2026-12-06: "Yes, music was ok" (The Chasm's own track at both hours, from the step: kept; the card is
+taken out of the branch `map27-chasm-entering` and the rest merged). And, thinking on: "Maybe some effect, to show
+that we kind of teleporting once we enter? But again it won't explain that we're moving to another place, not
+throught time."
+
+**Claude's answer, told to him.** He is right about the effect, and there is no contrast to lean on either: the time
+doors of this game are crossed with no effect at all (looked up: then.zs has a shimmer only for NOW changing under
+the player, not for crossing), so an effect on this door alone would say "this door is special" and no more.
+
+**The proposal: The Chasm between the hours.** What tells a place from a time is that from a place outside our time
+both our hours are there at once. A door hung in a doorway on the eve hangs there AFTER as its old self, so The
+Chasm's door already has two ways into the house: the doorway on the eve and the same doorway AFTER. Today each
+copy of The Chasm shows one of them. Proposed: The Chasm is one place, and just inside its door stand the two ways
+back **side by side** (with the gate: the eve's three mouths in one wall of the gatehouse, AFTER's three in the wall
+opposite). Through one the player sees the doorway's room quiet, lit and the Institute's; through the other the same
+room ten years on, Doom's. Both at once, from one spot, with no word: a place from which both hours are only two
+doors cannot be either hour.
+- *As a window only*: the mouth of the hour he did not come from is barred (seen through, not walked through). The
+  puzzle and the model are untouched.
+- *As a way*: he may leave by either mouth, and The Chasm is a second way between the hours beside the ten-year door,
+  bought by its fight. No door is carried through into the other hour. This changes the puzzle; the model is asked
+  (variant D of `map27-v2-model`).
+Not agreed; his to say. With it "The Chasm is one place" (the outline, 1) is built as one copy, not two kept in step.
+
+## MAP27: the door explained by the log and by play (Vadim, 2026-12-06; being built)
+
+**Vadim**, 2026-12-06, of The Chasm's two ways back shown side by side ("MAP27: the music accepted; an effect on
+entering; The Chasm between the hours"): "Not sure about two ways side by side. So it kind of showing you past or
+future? How it explains that it's another world by itself and not different time?" **Withdrawn** by Claude as an
+explanation: it shows only what The Chasm is not (neither hour), by exclusion, and can as well be read as a place
+that shows the past and the future. (The model's variant D, asked before, is then only a puzzle question; not to be
+built on its account.)
+
+Claude then: "not another time" is a negative, and a picture or an effect cannot state a negative; only words in the
+story's own voice can, or the player's own experience over the level. And asked whether it needs explaining at all
+once The Chasm is at war on the eve (his first puzzlement was a Doom place with no monsters). **Vadim**: "'Words in
+the story's own voice ... The player's own experience over the level ...' Yes let's try this. But today I cannot kill
+anything in the eve, because there's nothing there, I assume you're going to add some monsters?"
+
+**Decided, and what is built for it.**
+- *The words*: the Institute's log by the door (option A of the board `map27-door-tests`: the test station, two
+  clocks that agree, the line reel, the page read by USE). He sees the board and the wording first.
+- *The experience*: task `map27-chasm-war` (a worker on Opus, started 2026-12-06): The Chasm at war on the eve as
+  AFTER; tenants at skills 1 and 2 too (id's skill-3 set in id's places, a cacodemon for anything heavier); one
+  place (kills, items and raised pits the same from both hours; sewn once if the hinge code allows, else two copies
+  kept in step); its tenants do not leave it (they fire through the open door; Claude's decision, told to him, his
+  to overrule). Independent of the gate, the Flip in the level and the secret; to be played by him from its worktree
+  before the merge.
+- *The music*: The Chasm's own track at both hours from the step ("music was ok"); the card taken out; to be merged.
+
+## MAP27: the study, the door in a room of its own (Vadim's idea, 2026-12-06; on the board as option D, nothing built)
+
+**Vadim**, 2026-12-06: "Also maybe we still can come-up with something on institute wall near the door suggesting it?
+Not 'Found, not ours', but something suggesting that? Or maybe it can be in it's own room, or area, with some Doom
+artefacts near it (but room itself still wearing normal institute look)? So we see that they kind of discover and
+investigate doom world? Could it work?"
+
+**Claude's answer: yes, and better than a sign.** An expedition says "place" by itself: nobody explores another year
+with rope, lamps and rock samples. The design (Claude's; added to the board `map27-door-tests` as option D):
+- *The room*: the tall console room on the eve (id's sectors 54 to 57, behind id's door 69 off the cross-shaped
+  hall; today a switchboard, a recorder and a cabinet, and nothing the level needs). The Institute's walls, floor and
+  ceiling as they are.
+- *The door leans there*, not in the cave, lit by two work lamps; a cable from the recorder to its foot. (The cave is
+  id's secret again in the second version; on the eve both are in the west part, so the model is not touched.)
+- *The test station beside it* (option A's): the two clocks that agree, the line reel with its line to the door, the
+  log page read by USE.
+- *The finds*, on a trestle table, each on a card with a figure 1 to 5: a slab of the cavern's rock; a jar of green
+  nukage; a panel sawn from the POISON pillar on an easel (the player later meets the pillar it was cut from); one
+  of id's torches, unlit; a horned skull under a glass bell.
+- *Four field sketches* pinned over the table (the ledges from the door; the pillar; a plan with the paid-out line
+  dotted; a horned flying thing with a question mark), and an expedition rack by the way in (rope, lamps, helmets,
+  waders). No word but the log.
+- With the gate of three leaves (the outline): the first leaf is the study's; one could lie on a bench in the
+  fitters' shop; the third at the far end of the ledges.
+
+**What it implies for the story, told to him, his to say**: the Institute found this door, went through and brought
+things back, and ten years on the house is Doom's. The room does not say that the one caused the other, but a player
+will think it. That gives "Vacant Possession" a cause it does not have today.
+
+## MAP27: the charts refused; The Chasm announces itself as Doom does (Vadim, 2026-12-06; a try-out to play)
+
+**Vadim**, 2026-12-06, on the board "MAP27: where The Chasm's door leads"
+(https://claude.ai/artifact/BM2356SQGAWxPoAuUHK4zs: the house's door plan, the fitters' chart, the plan AFTER): "For
+chart, I don't like both versions. Let's try something else." The task `map27-door-chart` is dropped, nothing merged
+(the branch as `~/data-rescue-2026-12-06/map27-door-chart.bundle`, the board in
+`~/data-rescue-2026-12-06/map27-chart-board/`). Also his, the same day, of the flip lab played by hand: "Tried Flip
+door - all working".
+
+So far refused for saying "this door leads into Doom's own world": a tag on the door, The Chasm's look changed (sky,
+dress), a mirror, a chart on a wall. **What is tried next** (Claude's, told to him; task `map27-chasm-entering`):
+nothing on a wall and nothing changed in The Chasm; the game says it the way Doom says "you are somewhere else".
+1. *Doom's own card.* On stepping through The Chasm's door, at either hour, id's intermission graphics come up for
+   a few seconds: "Entering" and under it "The Chasm" (Doom II's own lumps, WIENTER and the level's name picture).
+   To a Doom player that is the sign for another map of Doom, and it is the same card from the eve and from AFTER.
+   It is words, but Doom's, and on no wall.
+2. *Its own music at both hours, at the step.* Today The Chasm plays MAP24's own track only AFTER and only after
+   the usual 30 seconds; on the eve the Institute's music plays on over the ledges. Tried: MAP24's track from the
+   first step in, at either hour, and the house's music back at the step out.
+3. *The door does not age* (as built already: "The Chasm's door at both times, id's as ever"): every door of the
+   house is new on the eve and ten years old AFTER; this one is the same leaf at both. Nothing to build.
+
+## MAP27: The Chasm's own music at both hours (built 2026-12-06)
+
+Built by Claude on Opus from the Fable session's brief, in the worktree `map27-chasm-entering`; ZScript only, nothing
+in the map changed. Not heard by the tests (they run with `-nosound`); heard by Vadim in play: "music was ok".
+
+**The card was built, played and refused**: id's "Entering / The Chasm" intermission pictures (WIENTER, CWILV23) over
+the view on coming in; Vadim, 2026-12-06: "It doesn't read like we moved to another world. Rather it's quite we forget
+delete something when we get this map from Doom wad". Taken out entirely (its drawing, state, timings, checks, shots).
+
+**The music.** `AjarClassic.WorldTick` (classic.zs), on MAP27 alone (`Map27.ChasmMusic`; Map27 is MAP27's handler
+only, so nothing elsewhere): in The Chasm MAP24's own track (`D_THEDA3`, its sectors' user_music) at both times, and
+the step into or out of it is an event, made at once as a door to another time is, both ways, by any way in or out;
+outside, the house's as before (AFTER `D_ROMER2`, the eve `AJM_EMY3`). Every other level's music, the 30 s minimum
+and the wait elsewhere untouched. While the music lever has the music off the time (`th.musicOff`) all is as before
+(by place, with the wait). A save keeps which side of the step the player was (`AjarClassic.chasmWas`): a load makes
+no change. The Chasm is told by place: the boxes round its sectors (user_piece 3 AFTER, 4 on the eve) and 64 more for
+Ajar's recesses at its two doorways (they carry no user_piece); the house ends at y 2304, the cavern begins at 2600.
+
+**The switch.** `ajar_chasm_music` (src/cvarinfo.txt, `server noarchive int`, default 1): 0 gives MAP27's music as
+before (the eve's in The Chasm on the eve; AFTER MAP24's after the usual wait). From the command line:
+`MAP=MAP27 ./run.sh +set ajar_chasm_music 0` (run.sh passes its arguments on to gzdoom); in the console
+`ajar_chasm_music 0`.
+
+**Files.** `src/zscript/map27.zs` (the box, ChasmMusic), `src/zscript/classic.zs` (chasmWas, the event),
+`src/cvarinfo.txt`, `src/zscript/map27test.zs` (MODE 10; MODE 6's `musicChasmEve` wants MAP24's with the cvar 1, the
+eve's with 0), `tools/smoke_MAP27_10.cfg` (a save and a load).
+
+**Tests** (headless, packages made from main's with the changed .zs and cvarinfo.txt swapped in):
+- MAP27 MODE 10, the music: `map27Done=1 checks=18 failed=0` with the cvar 1 and with 0 (each check wants what the
+  cvar says). With 1: on the eve through The Chasm's door in doorway 3, MAP24's music changed at the step in; out, in
+  and out again, each change at its step; AFTER through doorway 3's old self 10 tics after the house's music came
+  (no 30 s), MAP24's at the step in and the house's at the step out; put into the cavern by script: MAP24's; saved
+  there, put out (the eve's music), loaded: MAP24's as saved, no change made by the load. With 0: the eve's music in
+  The Chasm, AFTER the house's still playing at the step in (the wait).
+- MAP27 MODE 6: `map27Done=1 checks=68 failed=0` (cvar 1 and 0; main's 68, 0). MODE 1: `map27Done=1 checks=55
+  failed=0` (cvar 1 and 0; main's 55, 0).
+- MAP25 MODE 6 (Doom's music wherever Doom is): `openDoorDone=1 checks=22 failed=0` (main's the same). MAP26 MODE 6
+  (Musics26): `map26Done=1 checks=26 failed=0` (main's the same). HINGE MODE 1: `hingeDone=1 checks=30 failed=0`
+  (main's the same).
+
+**Not done, not tested.** Not played by hand since the card was taken out (the music is as Vadim played it).
+
+## MAP28, the depot's level: the days THEN as built, and the concept (2026-12-06; Claude's proposal, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-06: "Let's start working on concept and ideas for map28".
+
+Everything below is Claude's (Fable). The facts were laid out first by a reader on Opus, from the built levels'
+sections and the generators (`tools/map_dayreturn.py`, `map_hinges10.py`, `map_hinges7.py`); what the plan had
+handed MAP28 is in "The time door in the depot", "MAP27 comes just before the trip THEN to the depot" and "Claude's
+advice: ... maps 28 to 30 as one journey", whose last paragraph asked for this check.
+
+### What is fixed already
+
+- MAP28 is the depot's level: THEN, the player leaves the forty-year door in the depot where MAP22 finds it, without
+  being told to, and thinks it the right thing.
+- The door is fetched from MAP25's machine THEN on the way (frame 170; its other leaf AFTER in 210, which says "The
+  machine holds the clocked door. It comes down only THEN.").
+- MAP07's bridge stands THEN and he brings it down behind him.
+- The same depot exactly: `tools/map_dayreturn.py`'s, the door's place (256, 966) in NOW's coordinates.
+- From the brainstorm, placed here and not objected to: 7 (the time door in a frame that travels) and 8 (what is
+  left behind the bridge).
+- Owed to its outline: the errand's words on MAP27's eve; how MAP27's night room meets its start; where MAP27's and
+  MAP34's ways out lead (here).
+
+### The days THEN, as the built levels have them
+
+| Day THEN | Level | What says so | What happens |
+|---|---|---|---|
+| the 14th, by day, clocks going at 11:40 | MAP22 | the kiosk's paper "THE 14TH, THE INSTITUTE: TOMORROW"; the fence notice "LINE 6 CLOSED TOMORROW FROM A QUARTER TO" | the door is found in the depot and hung on the bus: the turn |
+| the 14th, "its last evening" | MAP21 | the calendar at the 14th; "EXPERIMENT 1 TOMORROW"; "Locked for the night." | the door is hung in the machine's frame, the machine starts on it, the shutter opens |
+| the 15th, 11:40 to 11:45 | MAP25 | the calendar at the 15th; "EXPERIMENT 1 TODAY"; the clocks strike 11:45 | Experiment 1: the door in the machine reaches AFTER |
+| not dated | MAP23, MAP24 THEN | (MAP24's chart is MAP21's calendar reused as a picture) | |
+
+What the check found, most important first:
+1. **The errand cannot be reached as planned.** The door is in MAP25's machine only from 11:45 on the 15th; it has to
+   lean in the depot before the 14th's day. Every time door spans its years exactly (40, 80 in the machine, 10): no
+   chain of them moves a day. So one of three things has to give: a step back of two days is added, or the levels'
+   days are left uncounted, or the door is left ten years earlier (BEFORE).
+2. **The play order is not the days' order already**: MAP22 (the 14th by day) is played after MAP21 (the 14th in the
+   evening). So "THEN" has been a named day per level from the start, not a clock that runs with the player.
+3. **The door's origin is told four ways** (MAP21: found in the machine; MAP22: left in the depot; MAP24: both;
+   MAP25 and MAP27: it stays in the machine until fetched), and no sequence of the one door is written anywhere.
+4. **The machine starts twice** (the 14th in the evening, MAP21; the 15th at 11:45, "EXPERIMENT 1", MAP25).
+5. **Taking the door out of the machine shuts AFTER** ("Taken down THEN, both leaves go"). MAP29 as advised wanted
+   the machine's door to AFTER as its way out.
+6. **MAP27's eve is never dated.** By arithmetic it is thirty years after NOW; a lit Institute at peace there does
+   not sit with NOW's ruin. Vadim reads it as "institute is a past, before it was occupied by doom world". Not
+   MAP28's to settle, but the errand's words are said there.
+7. **The depot is the yard**: (-512..512, 544..992), open to the sky, two parked buses, the fitters' bench THEN at
+   (320..512, 944..992), the tag built ("FOUND IN THE YARD. / NOT OURS.", a manila card on the north wall at
+   x 192..320), the bus gate (a roller shutter, its lever inside; left up THEN it is open NOW), the wicket (out only,
+   a step down to the lane), YELLOW's far side in the south wall, the cache NOW, 14 tenants NOW. No yard apart from
+   it.
+8. **Nobody has ever walked from the Institute to the town.** They are joined by lines and by the trials room's
+   doorways; no road, distance or direction is stated. MAP07's bridge joined the hillside's tower (the stump, frame
+   104 in its east face) to the knoll with the transit house, over a ravine 192 across; where it led beyond is not
+   stated.
+
+### Proposed: one door, one loop, and the night of the 13th
+
+**The door's life, in its own order** (it is one door, and nobody made it):
+
+| Its life | Day THEN | Who | Level |
+|---|---|---|---|
+| left leaning in the depot | the 13th, at night | the player, late | MAP28 |
+| found there, hung on the bus: the turn | the 14th, by day | the player, early | MAP22 |
+| hung in the machine; the machine starts on it | the 14th, evening | early | MAP21 |
+| hung in the machine: Experiment 1 | the 15th, 11:45 | early | MAP25 |
+| taken out of the machine | the 15th, after 11:45 | late | MAP28 |
+| carried back two days, and to the depot | the 13th, at night | late | MAP28 |
+
+So MAP28 is the one piece of the loop that was missing, and with it MAP21's "nobody made it" and the depot's loop
+are the same loop. (How the door comes from the bus to the machine on the 14th, and to MAP23's and MAP24's starts,
+stays unsaid, as now: levels carry no state.)
+
+**The step back: the machine has a reach.** As built it already does two things: in MAP21 the door in its frame
+reaches forty years, in MAP25 "twice as far". Proposed: a third mark on its desk, the calibration run, a short reach
+backwards. He comes from AFTER through the leaf into the hall THEN on the 15th, sets the reach, and the same leaf
+shows the same hall dark and quiet: the calendar at the 13th. He steps through and takes the door down from that
+side. No word is needed for the date: he has seen that calendar at the 14th (MAP21, MAP24) and at the 15th (MAP25).
+The other two ways, not proposed: (b) no device, MAP27's night room simply opens on the night of the 13th (cheap;
+"how did I get here" is answered only by the calendar); (c) BEFORE with a ten-year door, the door lying ten years
+in the ground the depot is then built on (it fits "FOUND IN THE YARD" best, costs a third look of the town, and
+repeats MAP24's first door).
+
+**Why he does it, without a line of text.** He ran Experiment 1 himself (MAP25) and has seen what came of it (25's
+second half, 26, 27). On the night of the 13th the machine stands empty and wired and the experiment is two days
+off. With no clocked door there is no experiment. So he carries the only one there is out of the Institute and
+loses it where a door is one of many: the bus depot, where doors are fitted. That is the right thing, as "The time
+door in the depot" asked. He is the reason it is there on the 14th.
+
+### The concept
+
+**Name** (Claude's candidates): "Return to Depot" (what a bus's blind says at the end of the day); "Not in
+Service"; "Burning Bridges".
+
+**One idea: the door he wants rid of is the one door he cannot put down.** A door is only ever hung (MAP03's rule,
+held for 27 levels). The forty-year door hung anywhere THEN is a way for NOW into the quiet night: every time he
+needs his hands (a colour door to move, a squeeze) he has to open the leak he is trying to end, at a place of his
+choosing. The level is the carrying. Its end is the first place in the game where a door can be put down.
+
+**Three parts.**
+1. *A quarter to* (short, loud). AFTER, the machine hall as MAP25 left it, the leaf in the dead machine. Through
+   it: the hall THEN on the 15th, the clocks at 11:45, and what has begun to come through. The desk, the reach, the
+   dark hall of the 13th in the leaf. Through, the door down, silence. From the loudest minute of the game into
+   its quietest night.
+2. *The road and the bridge* (the first walk from the Institute to the town). The Institute's back gate, the knoll
+   and the transit house, the bridge, MAP07's hillside and road THEN, by night, the bench "for those who wait" as
+   the hill's stop. THEN everything is whole and locked for the night; NOW it is broken, open and not empty: the
+   way goes by both, the door hung and taken down from frame to frame.
+   **The bridge stands NOW too until he fells it** (cause runs THEN to NOW at once): THEN its gate is locked for
+   the night, so the first crossing is NOW, on a bridge forty years rotten, with NOW's company after him. From the
+   far tower THEN he brings it down, and it has been down for forty years: what was on it NOW is in the ravine,
+   what was behind stays behind. A long cause used as a weapon, seen through the door as it happens. After it MAP07
+   is as MAP07 found it (the stump, the frame, the gap), and there is no way back: the level is in two halves, and
+   what was left on the near bank stays there (the brainstorm's 8; the model has to show nothing needed is lost).
+3. *The depot at night.* MAP22's yard exactly, the buses dark, the fitters' bench, and behind its north wall the
+   fitters' shop (new; shut by day in MAP22). The way out has to be built first, with a colour door and so with
+   the time door parked: the last leak. Then the door itself: the only way on is for empty hands (the wicket,
+   chained ajar for the night), and the only thing in the yard that takes a door without opening it is the fitters'
+   stand at (256, 966). He leans it there. Whoever played MAP22 knows the corner before he lets go.
+   **Nothing of NOW may be left alive THEN** when he goes: the 14th begins at peace. (MAP34's exit shut while the
+   tenants live is the precedent.)
+
+**New things, and Claude's pick.**
+- *The cargo* (above): no new rule, the old rule's consequence. Taken.
+- *The bridge felled forty years ago under those crossing it now*: taken; MAP07's "seen early".
+- *The stand: a door put down.* One fixture, at the fitters'. Taught once earlier in the level (a colour door
+  waiting on a stand: to take it he leaves what he carries), so that the end needs no telling. Taken. The tag in
+  MAP22 is then true as it hangs.
+- *Lines run by the clock* (the table's row 27, "frames behind clock-driven shutters": untried). In this town a
+  line is a door, so its timetable is a shutter. THEN it is night and nothing runs. NOW every clock stands at 11:45,
+  a quarter to noon, so every line that ran at that minute has stood open for forty years. That is why THEN is shut
+  and NOW is open, said by the clocks; and a stop's clock THEN can be put on by hand to its first bus. No waiting:
+  each clock is a lever with a face. Claude's pick for the level's puzzle idea; a lab first.
+- *Lodgers in the buses' empty frames NOW, none where a door was left hanging THEN* (MAP22's owed C item, row 38):
+  the depot's two wrecks. As company NOW; cheap, and it pays a debt.
+- *The frame that travels* (the brainstorm's 7): frames cannot move sideways in this engine (a line portal is a
+  fixed line); the lift's car is the only moving frame, and MAP24's hoist has used that as a long cause. Kept only
+  if a hoist belongs somewhere (the transit house, the fitters' shop): a secret's size. Not the level's idea.
+- *The stopped room* (the brainstorm's 6) as part 1: the hall at the minute the clocks stopped, everything in
+  mid-air until the door comes down. It would fit nowhere better, and it is a lab and a risk of its own. His to
+  say; Claude's advice: only if he wants part 1 to be more than a short fight.
+
+**Looks**: nothing new but night. The Institute as MAP21's and MAP25's THEN; the hill as MAP07's forty years
+younger; the depot as MAP22's "Working Day" with the lamps on; NOW as MAP07 and MAP10 have them.
+**Doom II's own maps**: none in this level as proposed (the outline promised three classic levels for 27 to 29 and
+26 and 27 are two). If he wants one here: part 1 could begin in a piece of a Doom map on the way to the machine.
+**Fights**: part 1's minute; the bridge; the depot NOW with its lodgers; the leak at each parking THEN.
+
+### Open, for Vadim
+
+1. The loop as in the table (one door; MAP28 is the night of the 13th)?
+2. The step back: the machine's reach (Claude's pick), the night room alone, or BEFORE?
+3. The walk and the bridge as the middle, with the Institute beyond MAP07's knoll?
+4. The stand as the end (a door put down, once in the game)?
+5. Lines by the clock as the puzzle idea, with a lab first?
+6. The stopped room in part 1: yes, no, later?
+7. A Doom II map in this level, or none?
+8. The name.
+
+## MAP28 "Return to Depot": Vadim's answers, the test rig, and what the two labs have to show (2026-12-06; the labs to be built)
+
+**Vadim**, 2026-12-06, to the eight questions of the section above:
+"1 - yes
+2 - maybe some other, test machine in another room? Or somehow made clear that this machine has test mode to move 2
+days.
+3 - yes
+4 - not sure, let's see how it looks
+5 - yes, let's try
+6 - Yes, let's try
+7 - none
+8 - as proposed"
+
+**So decided.**
+- The loop as in the table: one door, and MAP28 is the night of the 13th.
+- The walk from the Institute to the town with MAP07's bridge in its middle; the Institute lies beyond MAP07's knoll.
+- No Doom II map in this level.
+- The name: "Return to Depot".
+- To be tried in labs, his to judge when he sees them: lines by the clock (5), the stopped room as part 1 (6), the
+  stand (4: "not sure, let's see how it looks"), and how the step back of two days is made clear (2).
+
+Everything below is Claude's (Fable).
+
+### The step back: a test rig in a room of its own (his first thought, taken)
+
+The big machine keeps the one rule he gave it ("Far side AFTER only when door set into machine"). The two days
+belong to another thing: **the rig**, the bench machine the big one was scaled up from, in a small room off the
+machine hall (CALIBRATION on its door). One frame in a housing of the machine's own kind, a quarter of its size.
+- *The rule.* The clocked door hung in the rig's frame joins that frame to the same frame two days earlier. It is
+  walked, seen and shot through as any hung door, and taken down from either side; taken down on the far side, he
+  is on the 13th with the door in his hands (a clocked door "taken through itself", as since MAP21).
+- *How it is made clear, to be judged from the lab's shots* (three things, each to be taken or refused):
+  1. A plate on the housing: "RIG 2. REACH: 48 HOURS." The game's usual plate, six words.
+  2. Two tear-off calendars in one view. One hangs beside the rig's frame, at the 15th. The room is laid out so
+     that its twin is seen through the leaf: at the 13th. He has seen this calendar at the 14th (MAP21) and at the
+     15th (MAP25).
+  3. The rig's two trays, IN and OUT, as a test bench has them: on the 13th's side the OUT tray holds a newspaper
+     dated the 15th (the kiosk's paper of MAP22 is "THE 14TH"); on the 15th's side the IN tray holds that morning's
+     paper, and the OUT tray, where the 17th's would lie, is empty.
+- *Not taken*: a test mode on the big machine itself (his second thought). Kept in reserve if the rig does not read:
+  the same plate and calendars at the machine's desk.
+- *On the 13th the rig is not yet wired* (a bare frame, its housing open, cables coiled): nothing hangs in it, so
+  there is no way back to the 15th. To be confirmed by the level's model.
+- Seen early, if wanted later (not owed): the room's shut door with its plate in MAP21's and MAP25's hall.
+
+### Part 1 as it now stands
+
+AFTER: the machine hall, the leaf in the dead machine. Through it the hall THEN on the 15th at 11:45, **standing
+still**: the minute the machine started is held for as long as the clocked door hangs in the machine. What came
+through in that minute hangs in the air. He walks among it, hangs the hall's doors where they will serve, and takes
+the clocked door out of the machine: the minute runs, and he has his hands full of the door and the hall's length
+to cross to the rig's room. What he arranged in the stillness is what covers the run. Then the rig, the 13th, and
+silence. (Whether a player with a door in his hands can shoot is the lab's first question; the part is laid out on
+its answer.)
+
+### The quarter lab (map QUARTER): what it has to show
+
+A rules and engine lab for part 1: no puzzle, no look of its own (the after lab's manner: `tools/map_after.py`,
+`aftertest.zs`). Three copies of one small hall with a side room: AFTER, the 15th and the 13th.
+
+*The stopped hall.*
+1. **Held.** While the clocked door hangs in the machine's frame, everything on the 15th's copy is held: monsters
+   (a walker in mid-stride, a lost soul in mid-charge, a cacodemon in the air), missiles in flight (an imp's ball,
+   a rocket, a row of a mancubus's, a revenant's homing one), a barrel. The engine's time freeze
+   (`PowerTimeFreezer`, the level's frozen flags, `NOTIMEFREEZE`) is the first thing to try; a freeze by hand
+   (tics, speed and state kept and given back) the second. Which one, and why, is the lab's finding.
+2. **Only the 15th.** AFTER runs while the 15th stands: a monster AFTER walks, chases and fires. What it fires
+   through the leaf is held once it is across; what crosses the other way runs. If the engine's freeze is the whole
+   level's or nothing, say so, and what holding by copy costs.
+3. **He is not of that minute.** The player walks, turns, uses and hangs doors at full speed; Ajar's own things
+   (frames, leaves, the handler, a door's swing, the HUD) run. His own shots: try both (they fly; they are held a
+   little way from him) and say which reads.
+4. **Not to be touched.** A held thing takes no harm and gives none: he walks through a hanging rocket and nothing
+   happens, shooting a held imp does nothing, a held barrel does not go off. Whether a held monster blocks his way
+   (solid) or not: try both, say which reads and which cannot trap him.
+5. **Let go as it was.** The clocked door taken down: every held thing goes on from exactly where and how it was:
+   the missile at its speed and heading, the lost soul still charging, the walker's step, the revenant's missile
+   still homing on its target, each monster with the target it had. Measured, not judged by eye.
+6. **Arranged in the stillness.** A colour door hung during the stillness in a frame that a held missile's path
+   crosses: let go, the missile goes through the door and comes out of its far side, where a held monster stands
+   with its back to it. That monster turns on whoever fired (Doom's infighting): show it happens, and count how
+   often in ten runs.
+7. **The machine's leaf.** As built for MAP25 ("It comes down only THEN."): from AFTER through it, taken down on
+   the 15th, both leaves gone, nothing cut in two. Hung again in the machine: is the 15th held again? (Simplest
+   rule wins; say what was chosen.)
+8. **In his hands.** With a door carried: can he fire, change weapon, run? As the game is today, and where in the
+   code. No change: a finding.
+9. **A save in the stillness, loaded**: still held, and let go later as it was.
+*The rig.*
+10. **Two days.** The rig's frame in the side room on the 15th; the clocked door hung in it opens onto the same
+    frame on the 13th; walked, seen and shot both ways; a monster follows through it; taken down from the 13th's
+    side, the leaf is gone on both and he has the door. It refuses the rig's bare frame on the 13th ("not wired"),
+    and a plain frame takes it as ever.
+11. **Which copy is which.** In the level the 13th is the time NOW is twinned with (the forty-year door in a plain
+    frame there opens onto NOW) and the 15th is a small side copy. Lay the lab's times out so that this holds
+    (a fourth copy, NOW, of the side room alone, with one plain frame twinned on the 13th), and say how
+    `ajarthen.Times` was used or extended for it.
+12. **Made clear.** The plate, the two calendars in one view, the trays and the papers, drawn in the Institute's
+    manner (`gfx_institute.py`, `gfx_longrun.py`'s notice and calendar, `gfx_look22_1.py`'s paper). Views of the
+    rig from the door of its room on the 15th with the leaf hung, and on the 13th, for Vadim.
+*For him to play*: `MAP=QUARTER ./run.sh` from the worktree: start AFTER, through the leaf, the held hall with two
+colour doors leaning, the machine's door down, the run to the rig, the 13th.
+
+### Lines by the clock: the rule, as proposed
+
+In this town a line is a door, so a line's timetable is a shutter.
+1. Every stop has a clock and, over each of its lines, a plate with the line's hours (FIRST 5.30, LAST 23.10). A
+   line's shutter is up while its stop's clock shows an hour of its service, and down otherwise. A shut line is a
+   wall: nothing walks, sees or shoots through.
+2. THEN it is night, the clocks go, and no day line runs. NOW every clock that was going stands at 11:45, so every
+   day line has stood open for forty years, and NOW's company walks them.
+3. **A clock THEN is put on by hand**: USE at its winder turns the hands to the next hour at which one of its
+   lines' shutters changes (the first bus, the last bus). No waiting anywhere.
+4. **A clock THEN can be stopped**, and a stopped clock keeps its hour: NOW it shows the hour he stopped it at, not
+   11:45. So a night line (LAST 4.30), shut NOW at a quarter to noon, stands open NOW if its clock was stopped in
+   the night; and a day line is shut NOW, against NOW's company, if its clock was stopped before its first bus. It
+   is a long cause like the valve and the belt, and it is the one clock in the town that does not stand at 11:45.
+5. A master clock (the dispatcher's) drives the clocks of several stops at once: the day as a row of states, one
+   USE to the next. The lab tries the single clock and the master.
+
+### The night lab (map NIGHT): what it has to show
+
+A rules and engine lab for parts 2 and 3: THEN (the night of the 13th) and NOW; no puzzle, no look of its own
+(the then lab's and the old door lab's manner).
+
+*Lines by the clock.*
+1. A stop with a going clock THEN, two fixed lines (a day line, a night line) and a frame behind a third shutter:
+   each shutter follows its hours; a carried door hung in the frame behind a shutter works only while it is up.
+2. The winder: USE puts the clock on to the next change; the hands, the shutters and the sound follow; what stands
+   under a shutter coming down is not crushed and not shut in two (it waits, or comes down behind).
+3. Stop and start: a clock stopped THEN shows its hour NOW at once, started again NOW shows 11:45 at once (the
+   then lab's law for a cause); the shutters NOW follow, with a monster NOW walking a line that opens and held off
+   by one that shuts.
+4. The master: three stops' clocks on one master, its row of states printed by the generator; one USE steps all.
+5. The solver (`tools/solve.py`, the way a cause's setting is in the state): a clock's hour as state, a line as a
+   link that depends on it. If that does not fit in the lab, say what it needs.
+6. How it reads: views of a stop THEN at night (shutters down, the clock going), put on to the first bus, and the
+   same stop NOW at 11:45; of the stopped clock NOW among clocks at 11:45.
+*The bridge.*
+7. A deck 192 long over a ravine, the same at both times, a gate THEN at its near end locked for the night; NOW the
+   deck stands, old (no gate), while THEN's stands.
+8. Felled THEN by a lever in the far tower: the deck THEN goes down; NOW's is gone at once and has been for forty
+   years. Monsters standing on NOW's deck at that moment (three imps, a demon, a knight) go down with it into the
+   ravine, from which nothing climbs; a monster in the air over it flies on. Tried with the player watching NOW's
+   deck through the clocked door hung in the far tower's frame: cause and effect in one view.
+9. For good: the lever does not raise it; nothing joins the banks afterwards but a door. What was left on the near
+   bank (a colour door hanging THEN in a frame there) is there NOW as its old self, as the law has it.
+10. What the fall looks and sounds like in this engine (a floor that drops is all a sector can do: say what was
+    done to make it a bridge falling, and what a 3D floor would add if the walk under it matters).
+*The stand.*
+11. A stand (the fitters' rest for a leaf: two trestles and a rail) takes a door from the hands: USE with a door
+    carried and the stand empty leans it there; USE with empty hands takes it; USE with a door carried at a stand
+    that holds one swaps them. A door on a stand opens nothing: the clocked door there joins no times, a colour
+    door no places; nothing walks through it; monsters ignore it; the thief's rule is not asked.
+12. It is the only way a door leaves the hands without a frame; every other rule about hands (the squeeze, "a door
+    cannot be put down, only hung" elsewhere) is as it was. The solver: a stand is a place that holds one door and
+    makes no link.
+13. How it looks: the stand empty, with the clocked door on it, with a colour door on it; beside a chained wicket
+    (a squeeze, as built) at night. For Vadim, who has not decided on it.
+*For him to play*: `MAP=NIGHT ./run.sh` from the worktree: a stop, the bridge and a yard with a stand, in that
+order.
+
+### The order
+
+The two labs, a worker on Opus each (tasks `quarter-lab` and `night-lab`), merged when their checks pass; his play
+of both; then the version as decided with its model, on what the labs and his play say; then the build. Owed
+elsewhere and waiting on this outline: the errand's words on MAP27's eve, MAP27's and MAP34's `next`.
+
+## MAP27: the store, two other ideas, the board (built 2026-12-06)
+
+Built by a worker on Opus from the session's brief, in the worktree `map27-store-idea`; unmerged until Vadim has
+chosen. Vadim of G6: "Those bookshelves doesn't look natural this way at all. Can we get other idea for that room?"
+What read wrong were shelves of books on the three walls of every bay (look27's archive stack SK on id's SHAWN3, the
+BOOKS rule) in a niche 128 wide, 64 deep and 72 high. Two other ideas, each complete, beside today's on a small board.
+Only the store's own sectors (HAND's "archive" place: id's 0, its 32 bays and 31, the way east) change; no sector,
+height, line special, door, frame or thing of the puzzle moves. M4 (bay 18 boarded, SEALED BY ORDER) and the bay
+numbers 1 to 32 are the same under every idea; AFTER and The Chasm are not touched.
+
+**The switch.** `AJAR_STORE27` = 0 as it is, 1 the fitters' shop, 2 the reading carrels; unset: `eve27.STORE` (0
+until Vadim has chosen). It governs both:
+- the bays' walls: `eve27.store_walls(p)`, called by `map_vacant.eve_look` after `look27.apply` (whatever
+  AJAR_THINGS27 says). Idea 0 does nothing. Ideas 1 and 2: each bay's back wall (`eve27.back_wall`: the one-sided
+  line of the bay, 128 long, parallel to its mouth) gets one whole picture of the idea (offsets 0: the picture's
+  column 0 at the line's start, its top at the bay's ceiling 80, its foot on the floor 8); every other side of the
+  archive place that look27 gave SK gets the room's own wall AJIAR3 (laid as SK was: both 256 high, by world
+  position). 27 back walls; 67 sides SK to AR (the bays' side walls, the way east 31 and its lintel).
+- G6's things in the hall (`eve27.g6` by idea), when G6 is on.
+- the art: `gfx_eve27.art()` is ART and, after it, the idea's things (`STORE_ART`: frames 93 on, AJED P..); the idea's
+  three back-wall textures (`STORE_BACKS`) are in the package only for that idea. Idea 0's packages are main's.
+  `eve27.put` takes a frame by `gfx_eve27.frame_of(key)`.
+
+**The back walls.** 128 by 72, drawn on the room's own wall (look 3's AR, its lowest 72 rows: what the bays' side
+walls show, the blue-grey dado and the skirting), dealt by the bay's number: bay n gets picture (n - 1) mod 3 + 1.
+- Idea 1, AJEVF1..AJEVF3: a workbench across the whole bay (its top's front edge 33 over the floor, a thick wooden
+  top seen a little from above, three legs, a shelf under it), a vice at one end (right in F1 and F3, left in F2),
+  on the bench a length of timber, a mallet and shavings; under it a box of parts and offcuts (F1), a khaki drawer
+  bank and a box (F2), offcuts and a box (F3). Over it a tool board (rows 2 to 30, x 8 to 122: a pale painted board
+  in its thin frame, screws, rust from them): every tool hung in its red painted outline, one outline empty in each
+  (F1 a chisel, F2 a saw, F3 a clamp and a chisel). F1: saw, plane, G-clamp, brace, four chisels, hammer; F2:
+  brace, two hammers, two saws, two chisels, a clamp; F3: two saws, three clamps, two planes, a hammer, two chisels.
+- Idea 2, AJEVC1..AJEVC3: a writing desk across the whole bay (its front edge 29 over the floor, an apron with two
+  drawers and brass knobs, turned legs), on it a green leather blotter with its sheet, an open book (C1, C3) or a
+  pile of papers and a pen (C2), an inkstand (C3); a green-shaded lamp lit (right in C1 and C3, left in C2), its
+  light on the wall and the desk; over the desk a short shelf on two iron brackets with five to seven books, one
+  leaning, and a bookend.
+- No back wall, so no picture, in the five bays that open through (id's secret closets, open on the eve): bay 6
+  (id's sector 3, to 6), 10 (33, to the east room's 29), 22 (14, to 15), 28 (36, to 37), 29 (51, to 52). They keep
+  their bare opening and their numbers. Bay 18 (M4) gets its picture behind the boards (unseen).
+
+**The hall's things** (MAP10's coordinates; the eve is them + (10240, 0)):
+- Idea 1, the fitters' shop: trestles with a plank, a length of timber and a clamp on it (solid r 24, (1024, 1946),
+  against line 252: where the card cabinet stands under idea 0), a timber rack against the block's north face (a
+  wall sprite on line 244, (768, 1921), z 0: uprights, arms, lengths of timber, offcuts at its foot, TIMBER
+  stencilled), a parts trolley with two shelves of open bins of hinges and locks (solid r 20, (1344, 1494), against
+  line 363: the box-file trolley's place), the plate FITTERS over the trestles (line 252, z 104), a notice NOTICE /
+  RETURN TOOLS / TO THE BOARD (line 278, (1344, 1921), z 56). No card cabinet, no wall of drawers, no ladder, no
+  books anywhere in the room.
+- Idea 2, the reading carrels: the card index cabinet (1024, 1942) and MAP11's wall of small drawers (768, 1921)
+  as under idea 0; the ladder and the box-file trolley gone; the plate RECORDS (the existing `plate_records`) over the
+  cabinet (line 252, z 104), SILENCE large on a pale board (line 278, (1344, 1921), z 64); a wooden stool in each
+  carrel with a back wall, 22 out from it in front of the desk: 26 stools (27 back walls less the sealed bay 18),
+  free-standing sprites, not solid (so the check's walks and ways are untouched).
+- The check (`eve27.check`) holds for both: ideas 1 and 2 "the check: clear" (125 things, 44 solid, and 150 things,
+  43 solid; idea 0 124 things, 44 solid).
+
+**Views** (map27test.zs Views27, MODE 9 now 108 shots; tools/smoke_MAP27_9.cfg): 104 straight into bay 2 (a wall bay)
+from 160 away (1280, 1952) facing north; 105 the north row from its east end at a slant (1800, 2040), 168; 106 a
+free-standing block's bays 35 and 39 from the south-east (1780, 1130), 140; 107 the hall's north aisle and its things
+(1210, 2050), 200; with 86, 87, 88 as before. Their E() points are walks for the check (none near a thing).
+
+**The board.** `tools/board27_page.py` gained `store_shots`, `store_page`, `store_sheet` (STORE_VIEWS: 104, 105,
+106, 86, 87, 88, 107); `tools/board27_shots.sh` takes `SHOTS=store_shots`. One MODE 9 run a package pair of each idea
+(s0, s1, s2); a row a view, the three ideas side by side, one pick for the room preset to 1, its line
+`MAP27 the store: 1 the fitters' shop (AJAR_STORE27=1)`. The board folder and the contact sheet sheet_store.jpg are in
+the task's scratch folder; not published.
+
+**The tests' lines** (2026-12-06, scratch builds of the branch, `AJAR_QUICK=1` for the main package):
+- `AJAR_STORE27=1`: the classic build "MAP27 parts the eve: ... : ok" (and AFTER, FR: ok), "MAP27 the store: ...
+  idea 1 (the fitters' shop): 27 bays' back walls AJEVF1/AJEVF2/AJEVF3 ...; 67 sides of the stacks AJISK3 now
+  AJIAR3", "125 things (44 solid), 34 paints; the check: clear"; puzzle27 ok=1. MODES 1 to 8: checks 55, 29, 55, 61,
+  14, 68, 60, 14, failed=0 each (main's counts).
+- `AJAR_STORE27=2`: the same parts lines, "idea 2 (the reading carrels): 27 bays' back walls AJEVC1/AJEVC2/AJEVC3
+  ...", "150 things (43 solid), 34 paints; the check: clear"; puzzle27 ok=1. MODES 1 to 8: 55, 29, 55, 61, 14, 68,
+  60, 14, failed=0 each.
+- MODE 9 shoots all 108 views under each idea (map27Done=1 checks=0 failed=0).
+- `AJAR_STORE27=0` and unset: the classic package is main's file for file (9 of 9 the same, both); the main package
+  is main's but for zscript/map27test.zs (the four views added): 5120 of 5121 the same, nothing added or missing.
+  Ideas 1 and 2's main packages are idea 0's plus their own files only (1: AJEDP0..AJEDT0, AJEVF1..3; 2: AJEDP0,
+  AJEDQ0, AJEVC1..3). The classic packages of ideas 1 and 2 rebuilt from the last commit are those the tests ran
+  on, file for file.
+**Left out, and why.** No picture in the five bays that open through (above): they have no back wall. Nothing was
+added in the bays of idea 1 but the picture (a stool or a thing on the bench would stand in a 64 deep bay in front of
+a painted bench). The stools of idea 2 are not solid (a free sprite each), so they stand in no test's way; the
+player walks through them. The things of the hall stand where idea 0's stood (the check's places), the notices on
+the block's face 278.
+**Not tested:** played by hand; the software renderer; how the pictures read under the eve's other light (the bays
+keep id's light, raised as before); `AJAR_LOOK27=0` (the store walls are only laid on look27's stacks).
+
+**The board is published** (the session, 2026-12-06): https://claude.ai/artifact/2BUv8f1G71hgj4CjZBQv63 ("MAP27, the
+eve: the store"; private to Vadim). Copies off the disk: `~/data-rescue-2026-12-06/map27-store-board/` and the branch
+as `~/data-rescue-2026-12-06/map27-store-idea.bundle`. Waiting for his pick; `eve27.STORE` stays 0 until then.
+
+### Vadim's pick: idea 1, with depth (built 2026-12-06)
+
+Vadim chose idea 1, the fitters' shop, with one objection: "it shouldn't be flat (just drawn on back wall)". So the
+bays of idea 1 were rebuilt with depth, by the session's design, and idea 1 is the default: `eve27.STORE = 1`
+(`AJAR_STORE27=0` still gives the stacks, file for file; idea 2 stays as built, flat, not chosen).
+
+**The back wall** (AJEVF1..AJEVF3) keeps only the tool board (rows 2 to 30, x 8 to 122, as before; the three boards
+dealt by bay), on the room's own wall AR (its lowest 72 rows, its dark skirting). The bench, vice, timber, boxes,
+drawers and shavings are gone from it.
+
+**The workbench is a body of sprites with fixed directions** (`eve27.bench`, `gfx_eve27.BODY`, sprite AJES; no
+sector or line changes). Placed from the bay's back wall (as `store_walls` finds it: its middle M, along it t, into
+the bay n; the point (u, v) is M + u t + v n):
+- the top: a flat sprite (`AjarStore27Flat`, +FLATSPRITE) 112 by 26 at (0, 13.5), 28 over the bay's floor: four
+  planks along its length, stains, and what lies flat (shavings and a folding rule; a saw laid down; a square and a
+  pencil), by variant. Its back edge 0.5 off the back wall. (A flat sprite's picture runs across its angle: it is
+  placed at the angle of n.)
+- the front: a wall sprite (`AjarStore27Wall`, +WALLSPRITE) 112 by 28 at (0, 26.5) facing n: the top's edge 4 thick,
+  an apron, two legs 6 wide to the floor, a stretcher 7 over the floor; clear between the legs.
+- the back: the same at (0, 1.5), 1.5 off the wall: the back legs, their stretcher, a back apron.
+- two ends: wall sprites 26 by 28 at (+-55.5, 13.5) facing t: the planks' ends, a leg at each corner (crossing the
+  front's and the back's legs), the end rail and a lower rail. The bench is 112 long in a bay 128 wide: 8 clear
+  each side, nothing pokes through a side wall.
+- a low shelf: a flat sprite 100 by 20 at (0, 13), 5 over the floor.
+- on the top (z 28), free sprites (they turn to the eye): a vice at the front edge at one end (u 44, or -44 for
+  variant 2: blue-grey jaws with their steel faces, the screw and its tommy bar) and two of a mallet standing on its
+  head, a short stack of timber, a smoothing plane, a glue pot with its brush; under it on the shelf (z 6) two of a
+  box of parts (B4), a crate of offcuts, a khaki drawer bank. Variant by the bay's number, (n - 1) mod 3.
+- in the way: five unseen solid blocks (`AjarEve27Solid`, args[0] -1, as M4's) of side 26, 56 high, at u -51,
+  -25.5, 0, 25.5, 51 and v 13: the bench's whole length from side wall to side wall, its depth 0..26; nobody walks
+  through it or onto it, and the bay's front 38 stays free to step into.
+- Classes: `tools/store27.zs` (`AjarStore27`, `AjarStore27Wall`, `AjarStore27Flat`: sprite AJES, frame args[0];
+  masked, not translucent, lit by the bay's sector; NOBLOCKMAP, NOINTERACTION), editor numbers 20310 to 20312.
+  So that idea 0's package stays main's file for file, they are not in src/: `gfx_eve27.make` adds
+  `zscript/store27.zs`, the include line (`zscript.zs+`) and a DoomEdNums block (`mapinfo.txt+`) only for idea 1,
+  and `tools/build.py` now takes text "+" files from the art as it did from the title's.
+
+**The bench's height**: its top 28 over the bay's floor (36 over the hall's). The eye in the hall is 41 over the
+hall's floor: 5 over the top, so from the hall the top is seen from above at a grazing angle (it shows as a band of
+planks, views 86, 104, 105); from the bay's mouth (eye 49) it is plainly seen from above (109). 28 is also the usual
+bench's height against the player's 56.
+
+**Bays left out.** The five that open through (6, 10, 22, 28, 29) and bay 4 (18's sector, sealed) have no bench, as
+before. Bay 32 (id's sector 35, x 1600..1664, y 1280..1408) has its board and no bench: the tests use the point
+(1616, 1344) on the eve (MODE 4's evePart flood: a sector's membership, the AFTER yellow card's place), 16 from the
+back wall, and the check (`walks()`: every E(x, y) of map27test.zs is a walk) keeps solid things 32 from it; a bench
+with no blocks would be walked through and blocks with a gap in the middle would leave a way through. `bench()`
+leaves out any bay whose blocks a test's place or walk comes within 32 of, and the build says which ("MAP27 the
+store: no bench in bays 32 (a test's place (1616, 1344))"). The choices for it: leave it so; or let the check skip
+that one flood point (it is not walked), and the bay gets its bench. 25 benches stand.
+
+**Views** (map27test.zs, MODE 9 now 111 shots; bays named by their stencils, which the views' old texts did not
+do: "bay 2" there was the bay stencilled 5): 108 bay 5's bench from the hall at a slant, close (1180, 2070), 40,
+pitch 12; 109 from inside bay 5's mouth before its bench, down along it at the board (1280, 2116), 90, pitch 30
+(the eye cannot be over the bench: the bench is solid, and a camera's E() point is a walk to the check, so it
+stands 34 out of the bench's front); 110 bay 25 (on the free-standing block of bays 23 to 26, its mouth to the
+south, x 1408..1536, y 1664) from 30 degrees off its axis, about 200 out (1572, 1523), 120, pitch 8, in the
+aisle between that block and the block of bays 28 and 30 to 32 (from the aisle's west end the camera came 12 from
+the parts trolley, which the check refused). (110's first camera, (1300, 1600) at 30, stood level with a block's
+back walls and showed the block's corner, not a bay; at 30 degrees to the bay's face rather than to its
+axis, the side wall of a bay 64 deep hides all of its back but 17.) Ideas 0 and 2 were not shot again (the machine's
+memory, 2026-12-06: idea 1 alone is built now): their 108 and 109 stand (the same places), their 110 is left empty.
+
+**What reads well and badly** (from the shots): the bench reads as a body standing in the bay: from the hall
+(104, 86, 105) a top seen from above, its front edge, legs and stretcher, the shelf and the boxes under it; from the
+mouth (109) the planks, the saw laid on them, the front edge, the legs splayed by the perspective, the shelf. The
+vice and the things on the top are billboards: small, they read as objects; the vice's first drawing read as a
+monitor and was redrawn. Seen at a strong slant from the hall (108) the bay's side wall hides most of the bench's
+near end; the far end shows. 110 shows a free-standing bay's bench whole: its top, front, legs, shelf and near end
+under its tool board. 106 (the first step's view) features bays 31 and 32: 31's inside is out of sight and 32 is
+the one with no bench. Nothing pokes through a side wall, floats or flickers in the shots; the flat top reads as
+planks seen from above.
+
+**The checks** (the branch with main merged in, 4a49b01, and this step's views; idea 1 = AJAR_STORE27 unset):
+- the classic build: "MAP27 parts AFTER: ... : ok", "MAP27 parts the eve: W 98 sectors, ST 48 sectors, HL 13
+  sectors, XA+XB+NR 11 sectors; reached from none of them: [101, 143, 180]: ok", "MAP27 parts FR: ... : ok";
+  "MAP27 the store: AJAR_STORE27=(unset: STORE), idea 1 (the fitters' shop): 27 bays' back walls
+  AJEVF1/AJEVF2/AJEVF3 ...; no back wall in bays [6, 10, 22, 28, 29]"; "MAP27 the store: no bench in bays 32 (a
+  test's place (1616, 1344))"; "525 things (169 solid), 34 paints; the check: clear" (idea 0: 124 things (44
+  solid); idea 2: 150 things (43 solid); both clear).
+- puzzle27: ok=1 (the art build).
+- MODES 1 to 8: 55, 29, 55, 61, 14, 68, 60, 14 checks, failed=0 each (main's counts).
+- MODE 9: 111 shots.
+- AJAR_STORE27=0 against main's packages of the same code (6cce332): the classic package 9 of 9 files the same;
+  ajar.pk3 5143 of 5143 files, only zscript/map27test.zs differing (the views). Idea 1's ajar.pk3 against idea 0's:
+  mapinfo.txt and zscript.zs differ (the "+" lines), 24 files added (AJEDP0..AJEDT0, AJESA0..AJESO0,
+  AJEVF1..AJEVF3, zscript/store27.zs).
+
 ## MAP27, the second version: the outline (2026-12-06, Claude on Fable; the survey and the model to come, nothing built)
 
 **Vadim**, 2026-12-06, asked whether anything of the sibling session's brainstorm (branch `plan-ideas-1206`, not
@@ -42010,4 +43128,3 @@ lab on HINGE (three frames flush at 128, three Doom leaves, in order one opening
 through by rule T and held on the hall's side; posts at the seams out of order; the wall AFTER burst or whole by what
 the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
 gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
-
