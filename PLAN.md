@@ -41741,3 +41741,25 @@ put in by the test; the player is away on the eve with NOTARGET, except where a 
 halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of the room's south wall (142) and it opens
 onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
 (TEAL); the ten-year door shows what its old self does AFTER.
+
+## MAP27: the charts refused; The Chasm announces itself as Doom does (Vadim, 2026-12-06; a try-out to play)
+
+**Vadim**, 2026-12-06, on the board "MAP27: where The Chasm's door leads"
+(https://claude.ai/artifact/BM2356SQGAWxPoAuUHK4zs: the house's door plan, the fitters' chart, the plan AFTER): "For
+chart, I don't like both versions. Let's try something else." The task `map27-door-chart` is dropped, nothing merged
+(the branch as `~/data-rescue-2026-12-06/map27-door-chart.bundle`, the board in
+`~/data-rescue-2026-12-06/map27-chart-board/`). Also his, the same day, of the flip lab played by hand: "Tried Flip
+door - all working".
+
+So far refused for saying "this door leads into Doom's own world": a tag on the door, The Chasm's look changed (sky,
+dress), a mirror, a chart on a wall. **What is tried next** (Claude's, told to him; task `map27-chasm-entering`):
+nothing on a wall and nothing changed in The Chasm; the game says it the way Doom says "you are somewhere else".
+1. *Doom's own card.* On stepping through The Chasm's door, at either hour, id's intermission graphics come up for
+   a few seconds: "Entering" and under it "The Chasm" (Doom II's own lumps, WIENTER and the level's name picture).
+   To a Doom player that is the sign for another map of Doom, and it is the same card from the eve and from AFTER.
+   It is words, but Doom's, and on no wall.
+2. *Its own music at both hours, at the step.* Today The Chasm plays MAP24's own track only AFTER and only after
+   the usual 30 seconds; on the eve the Institute's music plays on over the ledges. Tried: MAP24's track from the
+   first step in, at either hour, and the house's music back at the step out.
+3. *The door does not age* (as built already: "The Chasm's door at both times, id's as ever"): every door of the
+   house is new on the eve and ten years old AFTER; this one is the same leaf at both. Nothing to build.
