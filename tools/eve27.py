@@ -400,7 +400,7 @@ def g12(d):
 # G13: the exit's rooms 141 to 148 as the offices: a desk, a coat stand, filing, the output chart, the plate; nothing
 # near door 1's lean (-1344, -880), nothing in XB's way or the passage to the night room
 def g13(d):
-    d.wall("desk", 711, 56, z=0)                              # against the west wall (x -1472, y -1160): the walk from
+    d.wall("desk", 711, 110, z=0)                             # against the west wall (x -1472, y -1106): the walk from
                                                               # doorway 3's far side north to door 148 passes x -1420
     d.stand("coatstand", -1460, -1200, r=10)
     d.wall("filing", 702, 48)
