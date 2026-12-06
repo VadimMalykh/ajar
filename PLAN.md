@@ -43278,7 +43278,7 @@ in pdox.zs, and each can be asserted by the generator.
 **With either**: MODE 3's room 5 (the wait in the middle room, one later self paying both) and MODE 6 ("rushed")
 are rewritten for three goes; a new mode shows one later self failing (on one plate, the other owed: the universe
 ends). To check in the build: a go 3 leaving the box at the tic and place go 2's self does (the lab's MODE 8 has a
-go 3, but there go 2's self walks off first).
+go 3 out of the same box as go 2; how the two start there was not looked at for this note).
 
 **Order** (Claude's): note 2 at once, a small task; note 3 once Vadim has chosen (a) or (b); note 1 after it, since
 what room 5 shows hangs on it.
