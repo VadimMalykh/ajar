@@ -390,8 +390,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
   whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
   still somehow could recognize the place"). The other way round from MAP27's eve: the places seen early are seen
-  again taken. Nothing to build before the maps that show them (MAP30; MAP29 perhaps): a decision for their design,
-  with a look board of MAP01's hall first. His words, what they settle in "The end of MAP30" and Claude's proposals:
+  again taken. Nothing to build before the map that shows them (MAP30; Claude's advice: not MAP29): a decision for
+  its design, the look board of MAP01's hall "not now". His words, his answers, the end as it now stands and
+  Claude's advice for 28 to 30:
   "The early places AFTER, in Doom's look; MAP30's end is AFTER", at the end. Struck here when a version has it.
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
@@ -403,7 +404,10 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **For play (Vadim), the bones** (built 2026-12-04, seen in pictures only): whether the pit's baron in MAP03 is
   seen often enough (it shows only from about 24 short of the pit's lip, not from the stalls' aisle); whether the
   pale heaps read as old remains and not as a fresh kill; MAP06's place for the mancubus (Claude's choice).
-- **B: the night room is the time room of MAP30's end.** Nothing to build before MAP30: it is a decision for
+- **B: the night room is the room before the cell in MAP30's end** (2026-12-04: "the time room"; put right by
+  Vadim on 2026-12-06: the time room is the capsule, a room of the secret maps' kind, the night room comes after it
+  and the cell is seen at its far end: "Vadim's answers: the capsule, the Doom guy watched, the night room, the
+  step", at the end). Nothing to build before MAP30: it is a decision for
   MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
 - **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
@@ -454,7 +458,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first.
-   Added 2026-12-06 (Vadim's idea; with MAP30, and MAP29 if it shows one): the early places AFTER in Doom's look.
+   Added 2026-12-06 (Vadim's idea; with MAP30): the early places AFTER in Doom's look.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
@@ -18441,6 +18445,10 @@ same box with red door, as discussed before."
     The time room is the night room, the room every level ends in, and its
     brass frame's dark mouth is the way into the cell. In "Owed", "Across
     the maps". Nothing else of the end is settled by it.
+    **Put right 2026-12-06** (Vadim): the time room is the "time capsule",
+    the time room of the secret maps; from it he steps into the night room,
+    and the cell is seen at the night room's far end. "Vadim's answers: the
+    capsule, the Doom guy watched, the night room, the step", at the end.
 15. Does the time door stay open behind him in the cell of the beginning?
     MAP01's cell has one empty frame and no door in it, so it must be gone
     when he looks round: shut and gone as he steps out (a Stray door
@@ -40306,6 +40314,106 @@ is needed for MAP30 whatever else is decided, and "the cell stays as it is" was 
 The board would show the hall in three takes (all Doom's; half taken; Doom's with the signs kept) from MAP01's own
 tour cameras, beside MAP01 as it is.
 
-**Open, for Vadim**: the capsule (the night room, or a thing of its own); which places and how much of each; where
-they are met (MAP30's body, MAP29, both); whether proposal 5 is the attempt or something else is; full, half or
-sloped in MAP01's hall; whether "starting again" means MAP01 goes on after the step.
+**Open, for Vadim** (asked 2026-12-06; his answers are below): the capsule (the night room, or a thing of its own);
+which places and how much of each; where they are met (MAP30's body, MAP29, both); whether proposal 5 is the attempt
+or something else is; full, half or sloped in MAP01's hall; whether "starting again" means MAP01 goes on after the
+step; a look board of MAP01's hall in three takes as the first step.
+
+### Vadim's answers: the capsule, the Doom guy watched, the night room, the step (2026-12-06; nothing designed)
+
+**Vadim**, 2026-12-06, to the five questions (the capsule; where the places are met; proposal 5; "starting again";
+the board):
+
+"1. Idea with time capsule - this is the same time roow that we had in secret maps, where I can be saved before I
+die. In map30 I get there once I take red door from the frame or if I die in red door room (box)
+From time capsule I see box with red door through window. Would be great if we also could add doom guy there who
+takes door, take it to the frame and goes out (kind of past me)
+Then I step out of the capsule and go into night room. On far end I see the same box with red door.
+I go out to box, get door, wear it to the frame (and see exact map01 view through it). Once I step through the red
+door - game over.
+2. Not sure about that, what would you advice? We still haven't discussed what should be in maps 28-29
+3. Yes we can try that
+4. See above - I should see map01 throught red door, but once I step out - game over
+5. Not now"
+
+**The end, step by step, as it stands now** (his; the brackets are Claude's reading).
+1. MAP01's hall AFTER, in Doom's look. The flood. The player goes through RED into the cell.
+2. He takes RED off the cell's frame, or he is killed in the cell. Either way he is in **the time capsule: the time
+   room of the secret maps**, where the player is saved before he dies (MAP31's box: "killed into a box",
+   `AjarTimeHandler.Rescue`, `bBuddha`). Killed anywhere else he has lost the level (2026-11-27, as it was).
+3. From the capsule he sees the cell with RED **through a window**. If it can be made: **a Doom guy is in the cell,
+   takes the door, carries it to the frame and goes out**, "kind of past me". [As a box of MAP31 shows the go
+   before: what he watches is the beginning of the game he has just played.]
+4. He steps out of the capsule **into the night room**. At its far end he sees the same cell with RED. [RED leans
+   again and the frame is empty: the go he watched is over, his own begins, as on leaving a box.]
+5. He goes out into the cell, takes RED and hangs it in the frame. Through it he sees MAP01's hall exactly.
+6. He steps through RED: **game over**. MAP01 does not go on.
+
+**What it settles and what it changes.**
+- Question 7 and 14 (the time room): it is the capsule, a room of the secret maps' kind, and **not the night room**
+  (the answer of 2026-12-04 said the night room was the time room). The night room keeps what that answer found for
+  it, the room before the cell: the way out of every level is the way into the first. The order is capsule, night
+  room, cell. "Owed", "Across the maps", is put right in this task.
+- Question 14's "the brass frame's dark mouth": the far end of the night room is not dark, the cell is seen through
+  it. How (the brass frame as the cell's way in, where MAP01's cell has no opening) is the design's.
+- Question 3 and "what happens to the player then", way 1 (2026-11-26: he watches a Doom guy take RED) and the
+  addition of 2026-11-27 (he does it himself): both now. He watches it done, then does it.
+- Question 11: the game is over at the step through RED. "Starting again" was the story, not a second MAP01.
+- Question 12: the last view is MAP01's, exactly; the end is the step.
+- Proposal 5 (the attempt is taking doors down): "Yes we can try that". To be tried in MAP30's design; not more
+  decided than that.
+- The look board of MAP01's hall: not now.
+- Where the early places are met: he asked for advice, and said that maps 28 and 29 have not been discussed. Below.
+
+**To ask the engine before MAP30's design** (Claude's list; nothing tried):
+- *The window.* MAP01's cell has one frame and no other opening, and the cell of the end is to be that cell. A
+  window that is brick from inside and glass from the capsule: the one-sided doorways (MAP18) and MAP23's one-way
+  glass are the game's means; which serves, a lab says.
+- *The Doom guy with a door.* The secret maps show an earlier self as a puppet in the marine's sprites. Whether a
+  puppet can be shown taking a leaning door, carrying it and hanging it (the door is a thing of the handler's, the
+  carried one is the player's HUD) is not known: a lab, or a scripted actor made for this one scene.
+- *The rescue outside a secret map.* `Rescue` belongs to the goes' handler; in MAP30 it is wanted in one room only,
+  with no goes: the cell as the only place where health stops at 1.
+
+### Claude's advice: the places AFTER in MAP30 only; maps 28 to 30 as one journey (2026-12-06; not agreed)
+
+**The places AFTER: in MAP30, and nowhere before.** Knowing a place again in another dress works best once, and at
+the end; a level before it with the same turn spends it. MAP30 needs MAP01's hall AFTER in any case, and the walk
+backwards (proposal 4) gives the idea a shape. What MAP29 gives instead is the same town THEN, whole, the level
+before: the player has walked the hotel, the theatre and the station as they were an hour ago when he meets them
+taken. Then the town's three times stand in order in the game: NOW (2 to 10), THEN (22, 29), AFTER (30).
+
+**What is fixed for 28 and 29 already** (from this file): 28 is the depot's level, THEN, where the time door is
+left through a way too small for a door ("The time door in the depot"; "MAP27 comes just before the trip THEN to
+the depot"); the forty-year door is fetched from MAP25's machine THEN on the way; MAP07's bridge stands THEN and the
+player brings it down behind him; what the Institute's things say on MAP27's eve is the errand. 29 is the town THEN
+with the Stray door's rule ("a Stray door is a door whose room was never built"). PINK's store on foot waits for a
+level of 27 to 29. The depot's loop is to close before MAP30's.
+
+**The three as one journey: out, back, after.**
+- **MAP28, out: the last use of the time door.** From the Institute to the depot, at two times: THEN the way is
+  whole and shut (other people's locks, nobody met), NOW it is broken and open and not empty; the forty-year door
+  is the tool that gets him along it, hung and taken down from frame to frame, as in 21 to 24. The bridge comes
+  down behind him THEN. The last frame is none: the fitters' corner, the squeeze, the door left where MAP22 finds
+  it. Whoever played MAP22 knows the corner before he puts the door down. The first loop closes here.
+- **MAP29, back: the town on the morning of the turn, seen from outside the bus.** He is THEN with no time door and
+  the bridge is down, so the way back is through the town: the stop, the hotel, the theatre, the station, with
+  part 1's colour doors at their places THEN and the Stray door's rule (the lost property office). It begins in
+  peace. Then the turn comes, and this time not by his hand: the clocked door hangs on the bus, and MAP22's line
+  could stand on the screen again, word for word. Nobody is seen ("no copies" holds: the door on the bus is a
+  thing). So the errand of 28 is seen to be the cause, in play, one level after it was run. The rest of the level
+  is the fight back across the town to the Institute, and its way out is the only door left to him, the machine's:
+  AFTER. PINK's store, off the trials room, lies on that way.
+- **MAP30, after: the town taken, walked backwards.** As above and as he has now described its end: the places of
+  10 to 1 in Doom's look, the doors taken down, MAP01's hall, the cell, the capsule, the night room, the cell, RED,
+  the step.
+
+**Not checked, and the first thing to lay out before either outline**: the order of the days THEN. This file has
+MAP22's morning (the turn), MAP25's quarter to (the player runs the machine; every clock stops), MAP27's eve and
+the errand "the day before MAP22's morning, or earlier that morning". MAP29 as above needs the turn to fall after
+the errand and the machine's door to after to hang when he reaches it. Whether those can all be one morning, and
+which of them the player has already been through, is a table to make from the built levels first.
+
+**Open, for Vadim**: this journey, or another; whether 28 and 29 hold any of Doom II's own maps (the outline
+promised them for 27 to 29, and THEN in the town there is no Doom: MAP30's town AFTER could take id's city maps
+between Ajar's places, joined as MAP26's are); whether the turn may be shown a second time.
