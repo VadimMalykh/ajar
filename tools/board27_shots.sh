@@ -11,11 +11,13 @@
 #   tools/board27_shots.sh off <ajar.pk3> <classic-off.pk3> <board>; ... groups ...; ... all ...
 #   docker ... ajar-pil python3 tools/board27_page.py page <board>
 set -e -o pipefail
+name="$1"; B="$4"
+[ -n "$name" ] && [ -f "$2" ] && [ -f "$3" ] && [ -n "$B" ] || { echo "usage: $0 <name> <ajar.pk3> <classic.pk3> <board dir>"; exit 2; }
+pk3="$(readlink -f "$2")"; cl="$(readlink -f "$3")"
+mkdir -p "$B"; B="$(readlink -f "$B")"
+[ -n "$LOGS" ] && LOGS="$(readlink -f "$LOGS")"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-name="$1"; pk3="$(readlink -f "$2")"; cl="$(readlink -f "$3")"; B="$4"
-[ -n "$name" ] && [ -f "$pk3" ] && [ -f "$cl" ] && [ -n "$B" ] || { echo "usage: $0 <name> <ajar.pk3> <classic.pk3> <board dir>"; exit 2; }
-mkdir -p "$B"; B="$(readlink -f "$B")"
 raw="$B/raw_$name"
 rm -rf "$raw" "$B/$name"; mkdir -p "$raw"
 U="$(id -u):$(id -g)"

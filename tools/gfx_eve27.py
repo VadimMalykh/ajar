@@ -33,7 +33,7 @@ from gfx import Img, shade, text
 from gfx_bus import blend, mix
 from gfx_cinema import blot
 from gfx_look17_4 import (FRAME, INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, SHADOW, WOOD, WOOD_D, board,
-                          grain, khaki_box, lines, paper, stencil, words)
+                          khaki_box, lines, paper, stencil, words)
 
 SPRS = ("AJEA", "AJEB", "AJEC", "AJED")
 BRASS, BRASS_D, BRASS_L = (176, 140, 70), (110, 84, 40), (222, 192, 116)
@@ -93,6 +93,17 @@ def look4(pid, w=128):
 def front(im):
     """A piece of furniture's side (a texture), stood up as a thing: as it is, its foot on the floor."""
     return im, 0
+
+
+def grain(im, x1, y1, x2, y2, a=3, seed=0):
+    """gfx_look17_4.grain for a sprite: noise on what is drawn, the clear left clear."""
+    rnd = random.Random(seed)
+    for y in range(max(0, y1), min(im.h, y2)):
+        for x in range(max(0, x1), min(im.w, x2)):
+            p = im.px[y * im.w + x]
+            d = rnd.randint(-a, a)
+            if p[3]:
+                im.px[y * im.w + x] = [max(0, min(255, p[0] + d)), max(0, min(255, p[1] + d)), max(0, min(255, p[2] + d)), p[3]]
 
 
 # === new things ===========================================================================================
@@ -423,7 +434,7 @@ def n_blackboard():
             k = rnd.randrange(3, 7)
             im.rect(x, y, x + k, y + 1, shade(chalk, rnd.uniform(0.6, 1)))
             x += k + rnd.randrange(2, 4)
-    text(im, "T 12", 76, 8, chalk, 1)
+    text(im, "LOAD", 76, 8, chalk, 1)
     blot(im, 96, 46, 14, (120, 130, 122), 0.35)
     return im, 72
 

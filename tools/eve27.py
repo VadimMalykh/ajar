@@ -170,15 +170,15 @@ class Dress:
 # and 128, and the corridor south 123 (with 124 to the canteen). The ten-year frame's wall (line 78, the frame at x
 # -1360..-1296) and a quarter turn round the start (the room's middle) stay clear: everything in the room's north-west.
 def g1(d):
-    d.wall("keyboard", 598, 32)                             # the key board behind the desk (the north wall, x -1408..-1344)
+    d.wall("keyboard", 598, 32, z=56)                       # the key board behind the desk (the north wall, x -1408..-1344)
     d.against("desk", 598, 32, r=22)                        # the porter's desk, its back to it
     d.wall("plate_lodge", 0, 120, z=100)                    # PORTER on the west wall, over the desk's end
-    d.wall("noticeboard", 79, 96)                           # the corridor south 123: a notice board (x -448, y 1696)
+    d.wall("noticeboard", 79, 96, z=48)                     # the corridor south 123 (128 high): a notice board (x -448, y 1696)
     d.against("bench", 79, 96, r=14)                        # a bench under it
     d.wall("firepoint", 80, 64, z=0)                        # a fire point (x -768, y 1984)
-    d.wall("warning", 5, 100)                               # MAP11's DO NOT OPEN ANYTHING (x -704, y 1444)
-    d.wall("passes", 6, 64)                                 # MAP18's PASSES MUST BE SHOWN (x -512, y 1408)
-    d.wall("safety", 82, 32)                                # MAP18's SAFETY FIRST (x -448, y 2016)
+    d.wall("warning", 5, 100, z=64)                         # MAP11's DO NOT OPEN ANYTHING (x -704, y 1444)
+    d.wall("passes", 6, 64, z=48)                           # MAP18's PASSES MUST BE SHOWN (x -512, y 1408)
+    d.wall("safety", 82, 32, z=48)                          # MAP18's SAFETY FIRST (x -448, y 2016)
 
 
 # G2: the tall room 24 as the canteen (its mouth 46 from the yard, the alcove to corridor 124): tables with their
@@ -210,7 +210,7 @@ def g3(d):
     d.against("pump", 556, 300, r=26)
     d.wall("pipes", 556, 150, z=64)
     d.wall("pipes", 556, 410, z=64)
-    d.wall("gauges", 556, 220)
+    d.wall("gauges", 556, 220, z=0, scale=80)               # (the walk is 128 high)
 
 
 PIERS = {"A": range(119, 127), "B": range(127, 135), "C": range(135, 143)}     # id's three piers in the pool 127
@@ -248,7 +248,7 @@ POD_COUNTERS = ((932, 24), (939, 200), (917, 200), (924, 40))     # a pod's back
 
 def g4(d):
     for line, at in POD_BACKS:
-        d.wall("coats", line, at)
+        d.wall("coats", line, at, z=52)                     # (a pod is 128 high)
     for line, at in POD_COUNTERS:
         d.against("countershort", line, at, r=15)
     d.against("bench", 37, None, r=14)
@@ -400,7 +400,8 @@ def g12(d):
 # G13: the exit's rooms 141 to 148 as the offices: a desk, a coat stand, filing, the output chart, the plate; nothing
 # near door 1's lean (-1344, -880), nothing in XB's way or the passage to the night room
 def g13(d):
-    d.against("desk", 711, 156, r=22)                         # x -1472, y -1060
+    d.wall("desk", 711, 56, z=0)                              # against the west wall (x -1472, y -1160): the walk from
+                                                              # doorway 3's far side north to door 148 passes x -1420
     d.stand("coatstand", -1460, -1200, r=10)
     d.wall("filing", 702, 48)
     d.wall("output", 711, 260)
@@ -582,7 +583,7 @@ def point_in(d, sec, q):
 
 
 def check(d, doors):
-    """Every placed thing in its row's sectors, CLEAR from what must stay clear, a solid one's square WALK from every
+    """Every placed thing in its row's sectors and under its ceiling, CLEAR from what must stay clear, a solid one's square WALK from every
     test's walk and leaving between itself and any wall or solid thing no way, or one WAY wide. Raises on a breach."""
     import map_vacant as V
     p = d.p
@@ -631,8 +632,14 @@ def check(d, doors):
     for t in d.placed:
         c = (t["x"], t["y"])
         name = f"{t['row']} {t['key'] or 'block'} at ({t['x']:.0f}, {t['y']:.0f})"
-        if not any(point_in(d, s, c) for s in ROW_SECTORS[t["row"]]):
+        home = [s for s in ROW_SECTORS[t["row"]] if point_in(d, s, c)]
+        if not home:
             bad.append(f"{name}: not in its row's sectors")
+        else:
+            S = p.sectors[home[0]]
+            if t["z"] + t["h"] > S["heightceiling"] - S["heightfloor"]:
+                bad.append(f"{name}: {t['z'] + t['h']:.0f} high in sector {home[0]}, "
+                           f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
             g = box_seg(c, t["r"], a, b)
             if g < CLEAR:

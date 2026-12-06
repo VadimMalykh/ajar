@@ -765,7 +765,8 @@ class Map27Test : HingeTest
 		Info("the eve's sectors under the sky (all, The Chasm's too): " .. (s3 == "" ? "none" : s3));
 		Check("eveHouseRoofed", skies == 0, String.Format("%d of the eve's house's sectors under the sky: %s", skies, s1));
 		Sector rl = level.PointInSector(E(-608, 1024)), rm = level.PointInSector(E(-608, 1300)), rh = level.PointInSector(E(-608, 400));
-		Check("eveRoofLightBrightest", rl.lightlevel == 255 && rm.lightlevel == 255 && rh.lightlevel < 255 && TexMan.GetName(rl.GetTexture(Sector.ceiling)) ~== "AJIKR3",
+		string rlt = TexMan.GetName(rl.GetTexture(Sector.ceiling));      // (AJEVKR: the eve's own things' G4, tools/eve27.py)
+		Check("eveRoofLightBrightest", rl.lightlevel == 255 && rm.lightlevel == 255 && rh.lightlevel < 255 && (rlt ~== "AJIKR3" || rlt ~== "AJEVKR"),
 			String.Format("under the roof-light %d (%s), round it %d, the hall %d", rl.lightlevel, TexMan.GetName(rl.GetTexture(Sector.ceiling)), rm.lightlevel, rh.lightlevel));
 		Check("eveNoLiquidButWater", liquids == 0 && waters == 3, String.Format("liquid floors %d %s; the nukage cave's water, harmless: %d sectors", liquids, s2, waters));
 	}
@@ -1556,16 +1557,16 @@ class Map27Test : HingeTest
 		V(mo, 87, E(1088, 1960), 90, "the eve, M4: bay 18, sealed");
 		V(mo, 88, E(1460, 1560), 180, "the eve, G6: an aisle of the store, the trolley and the ladder");
 		V(mo, 89, E(1980, 1340), 15, "the eve, G7: the reading room");
-		V(mo, 90, E(1000, 100), 300, "the eve, G8: the trials hall");
+		V(mo, 90, E(1400, -560), 270, "the eve, G8: the trials hall, its instruments along the south wall");
 		V(mo, 91, E(1408, -400), 90, "the eve, M5: booths A and B from the hall's south");
-		V(mo, 92, E(1216, 250), 90, "the eve, M5: booth A, close");
-		V(mo, 93, E(1600, 250), 90, "the eve, M5: booth B, close");
+		V(mo, 92, E(1216, 250), 90, "the eve, M5: booth A, close", -12);
+		V(mo, 93, E(1600, 250), 90, "the eve, M5: booth B, close", -12);
 		V(mo, 94, E(300, -1350), 235, "the eve, G9: the lobby (60), its display case");
 		V(mo, 95, E(800, -1600), 180, "the eve, G9: the cross hall's west arm, its benches");
 		V(mo, 96, E(1660, -1280), 0, "the eve, M6: room 70's columns and their plate");
 		V(mo, 97, E(150, -650), 150, "the eve, G10: the control room's west wall");
 		V(mo, 98, E(60, -300), 70, "the eve, G10: the desk on the steps by the console");
-		V(mo, 99, E(-1000, -1200), 45, "the eve, G11: the waiting hall");
+		V(mo, 99, E(-600, -560), 115, "the eve, G11: the waiting hall, its north wall");
 		V(mo, 100, E(-560, -900), 143, "the eve, M7: a palm under a lit square", -10);
 		V(mo, 101, E(-1500, -100), 335, "the eve, G12: the boiler house (109)");
 		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
