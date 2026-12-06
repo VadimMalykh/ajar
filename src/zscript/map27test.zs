@@ -43,6 +43,9 @@
 //      saved there, put out (the eve's music), loaded: MAP24's as saved, no change made by the load
 //      (tools/smoke_MAP27_10.cfg saves and loads). With ajar_chasm_music 0 every check wants the old way: the eve's
 //      music in The Chasm, AFTER MAP24's not at the step (the wait).
+//  12  views of the eve's furniture as bodies (tools/smoke_MAP27_12.cfg takes the screenshots; PLAN.md, "MAP27: the
+//      eve's furniture with depth, the signs smaller"): Vadim's seven places of his play notes, then each kind of
+//      body from a slant and from the front. Its cameras are Eb() (not E(): eve27.py's check takes every E() for a walk).
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
@@ -263,6 +266,7 @@ class Map27Test : HingeTest
 		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
 		else if (mode == 10) ChasmMusic27(mo);
+		else if (mode == 12) Bodies27(mo);
 		PathTick();
 		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -1681,5 +1685,70 @@ class Map27Test : HingeTest
 		if (Before(n + 1)) Aside(A(p.x, p.y), A(p.x, p.y) + d * 1200, 48);
 		V(mo, n, E(p.x, p.y), ang, "the eve: " .. what, pitch);
 		V(mo, n + 1, A(p.x, p.y), ang, "AFTER: " .. what, pitch);
+	}
+
+	// === MODE=12: the eve's furniture as bodies ===================================================================
+	Vector2 Eb(double x, double y) { return E(x, y); }
+	void Bodies27(Actor mo)
+	{
+		// Vadim's play notes (2026-12-06, "Map27 decoration issues"): his screenshots' places, as near as found
+		V(mo, 0, Eb(-560, 1860), 300, "the eve, G1: the corridor south's notice board and bench (his note_image3)");
+		V(mo, 1, Eb(615, 450), 92, "the eve, G5: the gallery north, a bench on its east wall (his note_image1)");
+		V(mo, 2, Eb(-620, 1990), 8, "the eve, G1: SAFETY FIRST (his note_image5)");
+		V(mo, 3, Eb(-1282, -945), 180, "the eve, G13: the OUTPUT chart, the desk (his note_image7)");
+		V(mo, 4, Eb(-680, 1360), 15, "the eve, G1: NO ADMITTANCE / PASSES MUST BE SHOWN (his note_image4)");
+		V(mo, 5, Eb(-1364, -1098), 182, "the eve, G13: the office desk (his note_image2)");
+		V(mo, 6, Eb(1170, 1965), 182, "the eve, G6: the trestles in the store's north aisle (his note_image6)");
+		// a store bench's top from its bay's mouth (MODE 9's view 109): which way a flat sprite lies
+		V(mo, 7, Eb(1280, 2116), 90, "the eve, G6: inside bay 5's mouth before its bench, down along it", 30);
+		// each kind of body from a slant (about 40 degrees off its front) and from the front (tools: the scratch
+		// views.py chose cameras clear of walls and blocks)
+		V(mo, 8, Eb(-1299, 2134), 130, "the eve, G1: the desk from a slant", 12);
+		V(mo, 9, Eb(-1376, 2106), 90, "the eve, G1: the desk from the front", 12);
+		V(mo, 10, Eb(-1366, -1029), 220, "the eve, G13: the desk from a slant", 12);
+		V(mo, 11, Eb(-1338, -1106), 180, "the eve, G13: the desk from the front", 12);
+		V(mo, 12, Eb(123, -202), 50, "the eve, G10: the deskbare from a slant", 12);
+		V(mo, 13, Eb(200, -230), 90, "the eve, G10: the deskbare from the front", 12);
+		V(mo, 14, Eb(486, 281), 220, "the eve, G5: the bench from a slant", 12);
+		V(mo, 15, Eb(514, 204), 180, "the eve, G5: the bench from the front", 12);
+		V(mo, 16, Eb(-1134, 255), 265, "the eve, G4: the bench from a slant", 12);
+		V(mo, 17, Eb(-1060, 220), 225, "the eve, G4: the bench from the front", 12);
+		V(mo, 18, Eb(-87, 1528), 130, "the eve, G2: the tableset from a slant", 12);
+		V(mo, 19, Eb(-164, 1556), 90, "the eve, G2: the tableset from the front", 12);
+		V(mo, 20, Eb(152, 2067), 40, "the eve, G2: the counter from a slant", 12);
+		V(mo, 21, Eb(144, 2144), 0, "the eve, G2: the counter from the front", 12);
+		V(mo, 22, Eb(-589, 312), 310, "the eve, G4: the countershort from a slant", 12);
+		V(mo, 23, Eb(-512, 340), 270, "the eve, G4: the countershort from the front", 12);
+		V(mo, 24, Eb(-1271, 1350), 355, "the eve, G3: the pump from a slant");
+		V(mo, 25, Eb(-1228, 1443), 315, "the eve, G3: the pump from the front");
+		V(mo, 26, Eb(937, 2025), 310, "the eve, G6: the trestles from a slant", 12);
+		V(mo, 27, Eb(1014, 2053), 270, "the eve, G6: the trestles from the front", 12);
+		V(mo, 28, Eb(672, 2047), 310, "the eve, G6: the timberrack from a slant");
+		V(mo, 29, Eb(768, 2082), 270, "the eve, G6: the timberrack from the front");
+		V(mo, 30, Eb(1267, 1577), 310, "the eve, G6: the partstrolley from a slant", 12);
+		V(mo, 31, Eb(1344, 1605), 270, "the eve, G6: the partstrolley from the front", 12);
+		V(mo, 32, Eb(2133, 1380), 50, "the eve, G7: the readtable from a slant", 12);
+		V(mo, 33, Eb(2146, 1472), 0, "the eve, G7: the readtable from the front", 12);
+		V(mo, 34, Eb(2123, 1559), 50, "the eve, G7: the cardcab from a slant", 12);
+		V(mo, 35, Eb(2200, 1531), 90, "the eve, G7: the cardcab from the front", 12);
+		V(mo, 36, Eb(2163, 1304), 140, "the eve, G7: the boxfiles from a slant");
+		V(mo, 37, Eb(2048, 1300), 90, "the eve, G7: the boxfiles from the front");
+		V(mo, 38, Eb(83, -1496), 310, "the eve, G9: the case from a slant", 12);
+		V(mo, 39, Eb(160, -1468), 270, "the eve, G9: the case from the front", 12);
+		V(mo, 40, Eb(66, -372), 220, "the eve, G10: the switchboard from a slant");
+		V(mo, 41, Eb(101, -468), 180, "the eve, G10: the switchboard from the front");
+		V(mo, 42, Eb(129, -480), 40, "the eve, G10: the cabinet from a slant");
+		V(mo, 43, Eb(94, -384), 0, "the eve, G10: the cabinet from the front");
+		V(mo, 44, Eb(-1728, -178), 231, "the eve, G12: the coal from a slant", 12);
+		V(mo, 45, Eb(-1686, -248), 191, "the eve, G12: the coal from the front", 12);
+		V(mo, 46, Eb(-1251, -69), 105, "the eve, G12: the lathe from a slant", 12);
+		V(mo, 47, Eb(-1333, -61), 65, "the eve, G12: the lathe from the front", 12);
+		V(mo, 48, Eb(-1426, 109), 126, "the eve, G12: the drums from a slant", 12);
+		V(mo, 49, Eb(-1505, 86), 86, "the eve, G12: the drums from the front", 12);
+		V(mo, 50, Eb(-1627, 811), 40, "the eve, G12: the workbench from a slant", 12);
+		V(mo, 51, Eb(-1655, 888), 0, "the eve, G12: the workbench from the front", 12);
+		V(mo, 52, Eb(-1324, -895), 130, "the eve, G13: the filing from a slant");
+		V(mo, 53, Eb(-1420, -930), 90, "the eve, G13: the filing from the front");
+		cur = 20 + 70 * 53 + 30;
 	}
 }
