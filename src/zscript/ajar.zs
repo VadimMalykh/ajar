@@ -1026,6 +1026,7 @@ class AjarHandler : EventHandler
 
 	void Hang(AjarDoor d, AjarFrame f)
 	{
+		AjarHinge.FlipHang(d);     // the Flip door turns to its other side (the flip lab, hinge.zs); every other door: nothing
 		if (d.IsClocked() && !d.IsShadow()) ClockedHang(d, f);     // its other leaf into the same frame at the other time (then.zs)
 		if (d.IsStray()) { d.args[0] = DrawStray(); d.strayTics = StrayTics(); }
 		else
@@ -1208,6 +1209,7 @@ class AjarHandler : EventHandler
 	// What hanging the carried door in f has to say.
 	void SayHung(AjarDoor d, AjarDoor old)
 	{
+		if (AjarHinge.SaysFlip(self, d, old)) return;     // the Flip door's own line (the flip lab, hinge.zs)
 		if (d.IsClocked())
 			Say((old ? "You swap the " .. (old.IsClocked() ? old.ClockName() : old.Label()) .. " door for the " .. d.ClockName() .. " one.\n" : "") ..
 				"The " .. d.ClockName() .. " door opens onto this very frame,\n" .. (d.SpanFrom() ? "ten" : "forty") .. " years before (or after).");
@@ -1363,6 +1365,7 @@ class AjarHandler : EventHandler
 		else if (d.IsClocked() && d.SpanFrom()) Say("The ten-year door. Hung in a frame, it opens\nonto the same frame ten years before (or after).");
 		else if (d.IsClocked()) Say("The clocked door. Hung in a frame, it opens\nonto the same frame at the other time.");
 		else if (d.IsPair()) Say("A leaf of the " .. d.Label() .. " pair: it opens onto its twin,\nwherever that hangs.");
+		else if (AjarHinge.IsFlip(d)) Say("The FLIP door. Hung, it opens onto ORANGE or TEAL:\neach time it is hung again, onto the other.");     // (the flip lab)
 		else Say("You pick up the " .. d.Label() .. " door.");
 	}
 
@@ -1683,6 +1686,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
+		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

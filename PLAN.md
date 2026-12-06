@@ -33,10 +33,32 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
+MAP01 to MAP16: nothing owed but the four new doors of "New doors in maps 8 to 13", below (01 to 10 were
+reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
 own; no board was promised.
+
+### New doors in maps 8 to 13 (agreed 2026-12-06)
+
+Vadim, 2026-12-06: the Trio, the blank door, the hatch door and the return wall are to be introduced in maps 5 to
+20 and not in the last maps; to Claude's choice of a map for each: "Yes, agreed, add to our owed plans". Owed only:
+nothing is designed and nothing is built. The ideas, the reasons for each map and what it costs are in "New ideas
+for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and placed"). Each is a lab first (the door
+by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
+that map, in a part added for it where that keeps the old proof whole.
+
+- **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
+  of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
+  the rest): MAP29's design waits on it.
+- **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
+  shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
+- **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
+  the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
+  shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
+- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
+  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
+  between them, and the choice is put to him with the lab's result.
 
 ### All maps from 17 on
 
@@ -297,6 +319,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
   "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
   second version is the session's task; its order is in that section.
+- **A: MAP27's new things, as they stand on 2026-12-06**: the Flip door (lab building) and the jigsaw wall (lab
+  building). **The tenants set on each other: dropped** (Vadim, 2026-12-06: "Tenants - yes drop it."). No mirror of
+  the future. "MAP27: the tenants dropped", at the end. (The two bullets below are the earlier state.)
 - **A: an idea of its own.** Vadim, 2026-12-06: "it looks like there're no really new ideas in map27 by itself? Ok
   we return to time stuff, but it was already there since map 21 and changing something in the past and using it in
   the future was extensively used in map25. Anything from our list of unused ideas for map27 to introduce?" Claude's
@@ -312,6 +337,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
+  is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
+  board to come: "MAP27: The Chasm stays as id made it; the door is what gets explained", at the end.
 - **A: The Chasm on the eve is Doom, as AFTER** (agreed by Vadim, 2026-12-06: "'Behind a Doom door it is Doom,
   whatever the hour in the house' - yes, ok"); **how the player understands that it is Doom's own world is still
   open** (his question again, the same message). Claude's proposals: "MAP27: The Chasm as Doom's own world, and the
@@ -478,6 +506,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
   booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
   of that list is answered, replaced or held: see "The second list".
+- **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
+  MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
+  blank door's lab; the Stray door's rule (above) may come out of the same lab.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -521,6 +552,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
+   lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
+   it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   his to say whether they come before MAP28.
 
 ## Pitch
 
@@ -41152,6 +41187,560 @@ are the outline's, after the lab.
 size, furniture and all, and a door opens onto the big copy: step through and one stands in the same room as if
 shrunk to a quarter, the table a roof overhead. The player is not made small; the room is made big. Nothing can be
 done with it but look, which is why the list always called it the weakest. Not proposed for MAP27.
+
+## MAP27: the tenants dropped (Vadim, 2026-12-06)
+
+**Vadim**, 2026-12-06, to Claude's advice to drop "the tenants set on each other" from MAP27's list: "Tenants - yes
+drop it. And also I never used it this way in map13 too, always killed them myself."
+
+- **Dropped.** MAP27's second version has no set-up of monsters against each other as a thing of its own. The flip
+  lab's points T1 to T4 (monsters at an old door AFTER, a door that "stands open") are still built, because The Chasm
+  at war on the eve needs to know what monsters do at a Doom door; they are no longer for this idea.
+- **What his remark says about MAP13, MAP23 and MAP26** (Claude's reading, not his words): an optional way to spare
+  shells that nothing on the screen points at is not found, even by the player the game is made for. He hung GREEN
+  and BLUE in MAP13 as ordinary doors and shot the barons and the mancubi himself. The three levels lose nothing by
+  it (the set-up was optional in each), but none of them can be counted as having taught it, and no later level may
+  lean on the player knowing it. If it is ever wanted, the level has to show it happen once before asking for it.
+  Nothing is to be changed in those maps on this remark alone.
+
+## The jigsaw wall lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `jigsaw-lab`, from the session's brief (J1 to J6). Map JIGSAW ("Ajar: the
+jigsaw wall lab"), `MAP=JIGSAW ./run.sh`, `MAP=JIGSAW MODE=1..6 tools/smoke.sh <dir>`. Files: tools/map_jigsaw.py
+(the level), tools/gfx_jigsaw.py (AJJIGW, the far wall's picture; AJJIGF, the yard's floor; AJJIGB, the stripe),
+src/zscript/jigsaw.zs (JigsawLock, the lock), src/zscript/jigsawtest.zs (JigsawTest, MODE 1..6; JigsawDummy;
+JigsawFatso, JigsawCyber, JigsawSpider, JigsawBaron: id's monsters held still), tools/smoke_JIGSAW_1..6.cfg; changed:
+tools/build.py (MAPS["JIGSAW"]), tools/gfx.py (calls gfx_jigsaw), src/mapinfo.txt (JIGSAW, its two handlers),
+src/zscript.zs, src/zscript/ajar.zs (one line: the test dispatcher stands down for JIGSAW, as for every lab; the lock
+needs no hook). **The package differs from main's build only by these:** maps/JIGSAW.wad, five pictures (AJJIGW,
+AJJIGF and AJJIGB as textures, AJJIGF and AJJIGB as flats), zscript/jigsaw.zs and jigsawtest.zs are new;
+mapinfo.txt, zscript.zs and zscript/ajar.zs differ; every other entry, every other map's wad among them, is byte for
+byte as on main (40fe215). Run headless only (docker, software GL, GZDoom 4.12.2): **not played by hand**, the look
+on the real machine (GLES) not checked.
+
+**In short: a flush row of six frames works with the builder as it is (no piers).** In order the six openings are
+one window, straight to within 0.0001 of a unit from any eye, and one opening 384 wide for anything that walks. Out
+of order each opening shows and leads where its own door leads, and the seams are clean for sight. Where a body's
+box touches two or more lines of the row **the westmost line it touches takes it, the whole body**; out of order
+that can set it down with its box over the jamb at the row's end on the far side, and **there the player is trapped
+for good** (no move in any of 8 directions, walking or running, frees him). Splash does not pass the row; sound does,
+through any one opening. The leaves of a flush row stand each in front of its west neighbour's opening.
+
+### The level as built
+
+- **The hall** x 0..768, y 0..512, ceiling 192, light 192. The player starts at (384, 128) facing north. In its
+  north wall (y 512) the row: frames 101..106, **flush, jamb to jamb**, frame k at x 128 + 64k .. 192 + 64k (the row
+  x 192..576), each by `ajarmap.recess(..., height=128, stub=160, fit=True)`. Their recesses (y 512..528) and stubs
+  (y 528..688) touch, so the row is one opening 384 wide and 16 deep, with six portal lines in its back (y 528, v1
+  at the west end). The six colour doors lean along the south wall (x 64, 160, 256, 512, 608, 704, y 40). In the
+  south wall, x 352..416, a steel shutter (`ajarmap.steel`, tag 960) before a closet (x 320..448, y -160..-16) with a
+  lamp: the lock opens it. A rocket launcher (64, 256) and two boxes of rockets, for play by hand.
+- **The yard** x -832..1600, y 1536..2944, under the sky (ceiling 256, light 255), joined to the hall by the doors
+  only. In its south wall (y 1536) the six far sides, flush as the frames, at the same x, in order 1 to 6 west to
+  east: RED, BLUE, GREEN, YELLOW, VIOLET, PINK (far side lines at y 1520, v1 at the east end). So door k in frame k
+  carries (x, y) to (x, y + 992), the same for all six: in order the row is one window. Door j hung in frame k
+  carries by (64 (j - k), 992).
+- **What shows the order**: a black and yellow stripe 96 wide across the floor at a slant (sector AJJIGB between
+  (-832, 1600)-(1600, 2304) and (-832, 1696)-(1600, 2400)); a row of 22 pillars at y 2400..2464, x -320 + 64i, each
+  32 wide, MARBLE1, floors 16 + 10i (16 to 226); the far wall (y 2944) with one picture 1536 wide (x -384..1152):
+  the figures 1 to 6 in the doors' colours, a black stripe from its bottom left corner to its top right one, a grey
+  band. The yard's floor has a grid every 16.
+- **For play by hand**, deaf and facing the far sides: a mancubus (-160, 1760), a cyberdemon (960, 1760), a spider
+  mastermind (384, 2250). The tests make their own.
+- **The lock** (jigsaw.zs, JigsawLock, named in JIGSAW's MAPINFO): each tic it reads the colours in frames 101..106
+  (AjarHandler.FindFrame, the frame's door); when the reading changes it says "The wall: N of 6 in place, / the
+  longest run in order L." (a run: neighbouring frames holding neighbouring doors in order, 2 3 4 in frames 1 2 3
+  counts 3) or "The wall is whole: all six in order. / The shutter opens.", and sends the shutter up (Door_Open,
+  speed 32) when all six are in place, down (Door_Close) when the order breaks.
+
+### What each point showed (MAP=JIGSAW, the summary lines)
+
+`viewsDone=1 checks=23 failed=0` (MODE 1), `sightsDone=1 checks=32 failed=0` (2), `walkingDone=1 checks=71
+failed=0` (3), `bodiesDone=1 checks=53 failed=0` (4), `shotsDone=1 checks=32 failed=0` (5), `bodyViewsDone=1
+checks=18 failed=0` (6).
+
+1. **J1, in order: one window** (MODE 1 shots, MODE 2 rays). LineTrace from the eye at 41, one ray every half unit
+   across the row (768 rays): straight on from (384, 120) and close from (384, 470), every ray through one portal,
+   true to its own door and straight (worst 0.00005 off the line as aimed); from the west end (40, 300)
+   and the east end (728, 300) the same (worst 0.00008) for the 745 rays the jamb at the row's far end does not stop (23 meet the
+   recess's side wall first, as through any opening). At the five seams, rays 0.01 to either side and on the vertex:
+   one portal each, both lines alike. The shots: straight on from 408 and 198 back, at a slant from each end, 58 from
+   the seam of 3 and 4 straight and at a slant: one window, the figures 1 to 6, the stripe and the rising pillars
+   unbroken. Only the frame's colours on the recess's top and floor mark the six.
+2. **J2, out of order**: every ray true to its own door; straight only through the frames whose door is in place
+   (doors 3 and 4 swapped: 512 of 768 straight on, frames 3 and 4 none; shuffled 5 3 6 1 4 2: none). At a seam out
+   of order a ray 0.01 west goes by the west line and 0.01 east by the east one; on the vertex itself one of the two
+   (which depends on the eye), never neither, never both: no crack, no double image. The shots (straight on, from
+   each end, at the seam): a picture cut in 64 wide strips, each strip a piece of the yard shifted sideways, the
+   pillars' steps and the stripe broken at every seam where neighbours are not neighbours. From the yard back
+   through the far sides the hall shows the same way.
+3. **J3, walking across seams** (MODE 3, 70 runs; the player's velocity set every tic). In order every crossing is
+   smooth: straight through each frame, at a slant across the seam of 3 and 4 (five lines, walking and running), at
+   a shallow slant, across seams 1|2 and 5|6; never blocked, never hurt, one crossing. Out of order (the SHUFFLE
+   survey: every seam, each way, 2 units to the west and east of it; doors 2 3 6 1 4 5 at a slant): **when the box
+   touches two lines, the westmost line it touches takes the whole player** (every one of the 48 crossings of the 70
+   runs came out as by the westmost line touched), wherever his centre is; never hurt, never split, never two crossings. **The trap:** taken by a line whose door shifts him so far that
+   on the far side his box overhangs the row's end, he lands with his box over the jamb and cannot move: with doors 2
+   3 6 1 4 5, walking north at x 382 (the box touches frames 3 and 4; frame 3 holds door 6, +192) sets him down at
+   (574, 1520.29) in the yard, his box x 558..590 against the row's end at 576. From there walking and running in 8
+   directions (j3Escape*, 16 runs) all fail: **he is trapped for good**; walking back south fails too. Standing
+   astride a seam does nothing; walking on from astride (or from on the vertex) takes him by the west line, into the
+   same trap at (576, 1527). 32 of the 70 runs end with the box over a wall, all out of order.
+4. **J4, wider bodies** (MODES 4 and 5; each monster made by the script, held still in its first frame and walked
+   south by TryMove at its own speed from the yard toward the hall, 8 past the mouth plus its radius). The row has no
+   pier, so "in order with a pier" was not run. **In order the row is one opening 384 wide:** a body crosses
+   wherever its box fits in x 192..576, and nowhere else:
+   - mancubus (r 48): crossed at x 240, 280, 320, 352, 384, 416, 480, 528 (8 of 8), stopped at 230 and 540;
+   - cyberdemon (r 40): crossed at 232, 280, 320, 384, 448, 500, 536 (7 of 7), stopped at 225 and 545;
+   - spider mastermind (r 128): crossed at 320, 336, 352, 384, 416, 448 (6 of 6), stopped at 300 and 460;
+   - baron (r 24, the real control): crossed at 224, 288, 320, 384, 544 (5 of 5), stopped at 200 and 560.
+   Out of order (doors 3 and 4 swapped; door 4 and door 1 swapped, 4 2 3 1 5 6): 37 runs, every one taken by the
+   westmost line its box touched, whole: mancubus 6 + 6, cyberdemon 4 + 4, spider 5 + 5, baron 4 + 3. **The spider
+   is set down in the wall** in 3 of its 10: shifted east (+64 or +192) it lands in the hall's recess at (512, 524)
+   or (544, 524), its box past the row's east end, and makes no way after (25 tics blocked). Never hurt, never
+   telefragged, never two crossings. All 71 runs: 63 crossed, all as by the westmost line touched; 8 (the edge runs
+   in order) did not.
+   **Shots across a seam** (dummies standing where each line leads): a hitscan goes by the line its ray meets: in
+   order at 383.5 and on the vertex 384 straight on (dummy A); doors 1 3 5 2 4 6 at 383.5 by frame 3's door, at 384.5
+   by frame 4's, on the vertex by frame 3's. A rocket (r 11) goes as a body, by the westmost line it touches: at
+   383.5, 384 and 384.5 always frame 3's door. **Splash does not pass the row:** a rocket bursting in the hall at the
+   row hurts a dummy beside it in the hall, not one in the yard 48 past the far side; the same from the yard side.
+   **Sound:** a shot in the hall wakes no imp in the yard with no door hung (0 of 3), all 3 with door 1 alone in
+   frame 1 (one of them 1100 off to the west), all 3 in order: one opening carries noise to the whole yard.
+5. **J5, the lock** (MODE 2): hung one by one 1 to 6 the reading goes 1/1, 2/2 .. 6/6 (in place / longest run), the
+   last "The wall is whole", the shutter opens (124 open); 3 and 4 swapped 4/2; shifted 2 3 4 5 6 1 0/5; shuffled
+   0/1; 2 3 6 1 4 5 0/2; five of six 5/5 and the shutter shuts; in order again it opens again (sent up twice, down
+   once). Plain ZScript in its own handler, no hook in ajar.zs.
+6. **J6, the leaves** (MODES 1 and 3). A hung door's leaf is hinged at its frame's west jamb and opens 115 degrees:
+   leaf k stands from (128 + 64k, 512) to (101 + 64k, 454), 64 by 128, at -25 degrees, so **in a flush row each
+   leaf stands in front of its west neighbour's opening** (leaf 1 in front of the wall west of the row). From the
+   west end the six stack into a fan of colours that hides the window; from the east end they show edge on and the
+   window shows between; straight on they cross openings 1 to 5 at a slant; 36 from the wall along it, a red leaf
+   fills the view. They are not solid (walks along the row 32 and 18 from the wall go by) and not shootable.
+   Choices, none chosen: (a) keep them: the colours show the order at a glance, the window is half hidden; (b) draw
+   no leaf for a frame of the row while it hangs there (a flag on the frame): a clean window, the order read only
+   through it; (c) open them flat against the wall (180 degrees): still in front of the neighbour, thinner; (d) a
+   pier between frames at least a leaf deep: the leaves hide nothing, but the window is six windows.
+
+**Other engine notes**, a line each:
+- Ajar's monster sense (AjarSense, given to every monster in AjarHandler.WorldThingSpawned) walks a monster that has
+  just come out of an opening on, 2 a tic: the lab's monsters lose it every tic, so the runs measure the engine alone.
+- A box over a jamb is not pushed out by the engine: what is set down there stays (the player for good, the spider
+  for the rest of its run).
+- Which line takes a body is measured as the westmost; here the westmost is also the lowest numbered line, and the
+  two were not told apart.
+- Splash and sound behave as through one ordinary opening: splash never, sound always.
+- The six lines of a row can share their vertices: the builder needs no change for a flush row (`recess` with
+  `fit=True`), and the seams leave no crack.
+
+### Departures and choices
+
+- **The openings are 128 high and the stubs 160 deep** (not 96 and 48): a cyberdemon (110) and a spider (100) fit
+  through at all, and a spider (radius 128) can stand behind a line.
+- **The cyberdemon is no control:** radius 40 is 80 wide, more than one 64 opening. The baron (48 wide) was added
+  as the body that fits one opening.
+- The monsters of J4 are id's classes with every thinking state one frame for ever (JigsawFatso and the rest; radius,
+  height, speed and mass inherited), and AjarSense taken off each tic: with it they drifted 2 a tic after crossing.
+- The seam shots use doors 1 3 5 2 4 6 (frames 3 and 4 holding 5 and 2), not 2 3 6 1 4 5: there frame 3 holds door
+  6 and a shot through it ends against the row's east jamb, so neither dummy can be placed in line.
+- The slant ray sweeps leave out the rays the recess's side wall stops before the portal (23 of 768 at each end).
+- The one line in ajar.zs is the test dispatcher's stand-down for JIGSAW, as for every lab; the lock has no hook.
+
+### What was not tested
+
+- A row with piers (the flush row worked, so none was built); a mirror; the yard's look in GLES on the real machine;
+  sound by ear (only who wakes); monsters walking the row by their own AI (they were held still); play by hand.
+- Whether "the westmost line" is really "the lowest numbered line": the two coincide here.
+
+### Shots
+
+In the worker's scratch (`/tmp/doomer-scratch/ajar/jigsaw-lab/shots/`, gone with the merge): 32 views named by what
+they show (j1_in_order_*, j2_swap34_*, j2_shuffle_*, j6_leaves_*, back_from_yard_*, yard_directly, j4_mancubus_*,
+j4_spider_*, j3_player_astride_*) and a contact sheet sheet_jigsaw.jpg. They are made again by MODE 1 (23 views) and
+MODE 6 (10: bodies astride the seams, a mancubus cut in two by doors 2 3 6 1 4 5, the player astride the seam).
+
+### How to play it by hand
+
+`MAP=JIGSAW ./run.sh` in the worktree (or main once merged). USE takes a leaning door; USE on an empty frame of the
+row hangs it there. Hang the six in the order RED, BLUE, GREEN, YELLOW, VIOLET, PINK west to east and the shutter
+behind you opens; break the order and it shuts. Walk through the row and back, in order and out; walk at a slant
+across a seam out of order near the row's ends to see the trap (a load or `noclip` gets you out). The three monsters
+in the yard are deaf: wake them with the rocket launcher (64, 256) through an opening.
+
+## New ideas for 28 to 30 and for the built maps: a brainstorm (2026-12-06; Claude's candidates, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-06: "We just checked what ideas left for map27 and looks like it's almost nothing unused. We still
+have 3 maps to go, also we always can more ideas into already existing maps. So let's brainshtorm, what other ideas
+we can get with, using portals, color doors, pair doors, time doors, maybe some other new type of doors, and their
+combinations."
+
+Everything below is Claude's (Fable). **How each was checked**: against the table of "The ideas of the plan, checked
+against the built levels" where it has a row (the row is named); the rest by a search of this file for the idea's
+names, which cannot see an idea built under another name. So "not found" below means that, and no more; each needs a
+reader through the built levels before anybody calls it new. Nothing was asked of the engine.
+
+### New kinds of door
+
+1. **The Trio: three leaves in a ring.** Leaf 1 opens onto leaf 2, 2 onto 3, 3 onto 1. A Pair with a third leaf, and
+   nothing else is new in the rule. What follows from it:
+   - All three hung: a circuit that goes one way only. Step through and turn round: the leaf behind does not lead
+     back, it leads on. (Row 9, the roundabout: "a circuit whose way back the player builds with doors" is untried.)
+   - Two hung (1 and 2): 1 leads to 2, and 2 is a wall, because 3 hangs nowhere. A one-way door that needs no rule of
+     its own (row 2, the One-way door as a carried door: unused).
+   - Sight goes one way: from leaf 1 the player sees and shoots what stands at leaf 2; from there they look into leaf
+     2 and see leaf 3's room, not him. (Row 40: "seeing and shooting monsters that cannot see you, in a level":
+     untried.)
+   - Their shots go into leaf 2 and come out of leaf 3. Hang 3 behind them. Unlike the tenants set on each other,
+     this is seen: the rocket leaves by one leaf and comes in by another.
+   - A follower comes through after the player and cannot go back either: the bottle with one more turn.
+   To ask the engine: one frame's line aimed at a second and that one at a third (the one-sided doorway lab has
+   lines that are openings from one side only; a chain of three was never asked). To settle: how a leaf shows which
+   leaf it opens onto.
+2. **The blank door** (in this file since 2026-12-04: "Seen early, explained later", 7; row 55, unused; the other
+   candidate for 29 beside the Stray door's rule). As written there: "it takes the first frame it hangs in as its far
+   side for good: the player makes a door". What it could carry, beyond that line:
+   - It says where every colour door comes from. In the town THEN the player does not only hang part 1's doors
+     where part 1 found them, he makes them: a blank hung in the hall's frame is RED from then on.
+   - The Stray door's rule comes with it: a blank cut in a room that is never finished, or is gone later, is a
+     Stray ("a door whose room was never built"). Blank, colour and Stray are then one door at three ages, and "one of
+     the two, not both" could be both, with one lab.
+   - A frame is spent by it: the frame a blank was cut in is a far side from then on, and a far side takes no door.
+     So the player pays a frame for each door made.
+   - With two times: cut THEN in a room that is walled up, flooded or taken NOW, it is the way into that room NOW
+     (by "Colour doors join places, never times").
+   - The choice is for good, so the puzzle is which places to keep, with fewer blanks than places wanted.
+3. **The hatch door** (rows 3 and 40: the Small door was only ever a fixed hatch; one-way sight in a fight is
+   untried). A carried door with a hatch in its leaf: USE on the hung leaf shuts the door and leaves the hatch
+   open. Sight, shots and noise pass; nothing walks through. It closes a way without taking the door down, so the
+   hands stay free. Weaker than the Trio; the two overlap in fights.
+4. **The trail door** (not found). One leaf; it opens onto the frame it hung in last. A rope of one leaf: there is
+   always a way one step back, and to join X to Y it has to be carried from X to Y with no hanging between. Its
+   puzzles are orders of hanging. Near the Flip (a door with a state) and the Pair; the weakest of the four.
+
+Not proposed again: the repainter's verb (retired 2026-11-19), a door carried open as a shield (a door works only in
+a frame), a colour door that keeps a time ("Colour doors join places, never times").
+
+### New uses of the doors there are
+
+5. **The return wall: a Pair in two frames side by side.** Named on 2026-11-17 as a sight ("side by side, the
+   U-turn") and as a secret of MAP11's outline; it has no row in the table, and no fight built on it was found.
+   What goes in by one leaf comes out of the other heading back the way it came, a little to the side: a rocket
+   that misses the player returns to whoever fired it, a charging demon is turned round, and the player's own
+   rocket comes back at him. What he sees in it is himself from the front, not mirrored. It is the pitch's
+   "Redirection" with nothing to set up but two neighbouring frames, and it shows itself. With it go the two
+   fights the table calls untried: the room that is its own neighbour as an arena (row 14, "shots come back") and
+   the round room laid out on which far side is behind (row 24).
+6. **The stopped room** (not found as a place; the secret maps freeze the player and wind records, another thing).
+   A room where the clocks stand at 11:45 and nothing moves: a fight caught in mid-shot, rockets in the air, a demon
+   in mid-charge. The player walks among them, hangs doors in the room's frames, starts the clock from outside and
+   watches. The rocket that hung before a wall goes through the door he hung there and into a back. It makes
+   "Redirection" and "set them on each other" a puzzle that is seen and has to be solved, which answers his "I
+   never used it this way in map13, always killed them myself": here there is nothing else to do. Then the same
+   moves are asked for in a live fight. (Row 28's untried half, "a step forward in which live monsters fight
+   without the player", is its neighbour.) Story: the moment the machine started, when every clock stopped. To ask
+   the engine: things held still that go on as they were when let go (a missile's speed, a monster's charge).
+7. **The time door in a frame that travels.** By the rule the clocked door joins "the frame it hangs in, at the other
+   time"; the turn is that rule on the bus. As a puzzle of the depot's level: where a bus (a cart, a hoist) is left
+   THEN is where its wreck stands NOW, so the player parks the frame THEN to choose where the time door comes out
+   NOW. Not read: how much of this MAP22 already lets the player choose.
+8. **What is left behind the bridge** (MAP28: the bridge comes down behind him THEN). One door carried at a time
+   over a bridge that falls: what he has not carried over stays on the near bank for forty years, and by the law of
+   MAP24 it hangs there old NOW. So the crossing is a choice of what NOW will have on each bank, made once. If
+   company works the near bank (a thief takes a door left alone), it is the ferryman's puzzle; not found by name in
+   maps 5 to 10, not read.
+9. **The tenant that breaks out** (not found; **taken by MAP27**, in a variant: see "Taken and placed", below). Built: shut THEN, bones NOW (the bottle; MAP23). New: a big one shut
+   THEN in a weak room has broken out by NOW; the hole is a way, and its bones lie where it got to. The player
+   chooses the room, so he chooses the wall. It is the concept's "a beam left on then has burnt through a wall by
+   now: the player chooses the wall" with a tenant for the beam.
+10. **The jigsaw wall's leaves are the house's doors** (**taken by MAP27**: see "Taken and placed", below; for MAP27's outline; the exam's device, row 48, "one hanging
+    has to serve two readers"). If the six leaves are also wanted in the house's doorways, the wall cannot be whole
+    and the house open at once, and what hangs where on the eve is a real choice and not a lock with one answer.
+    In small, anywhere: two neighbouring frames in order are a double door, and whether a tenant too wide for one
+    leaf comes through is the player's to decide by hanging one leaf or two (row 6, Wardens, partly).
+11. **One Pair leaf left THEN** (not checked against 24 to 27, and "Colour doors join places, never times" does not
+    say what a Pair is with one leaf at each time). If a leaf left hanging THEN is an old leaf NOW and the other is
+    carried NOW, it is an anchor planted in the past with its other end free: much of what the blank door gives,
+    from rules there are.
+
+### Portals
+
+12. **The safe: a room dialled by walking** (row 9: "no reader of direction exists"; round the pillar and the
+    turn-round are built, as sights). A ring corridor round a pillar, made of copies joined by one-sided doorways:
+    each lap one way is a click on, each lap the other way a click back, and what stands in the pillar's niche
+    (a door, a frame, a key) is a different thing at each click. Two laps left, one right. Built with what the
+    one-sided doorway lab has.
+
+### A task, not a door
+
+13. **Taking down** (MAP30; his "Yes we can try that" to proposal 5 of "The early places AFTER"). Worked out a step
+    further: the level begins with the doors hung as part 1's shortest solutions leave them. Each is a way Doom
+    has. One door is carried at a time and a carried door is never put down, so each door taken down has to end
+    somewhere it does no harm, and the order matters: take the wrong one first and the next cannot be reached. It
+    is part 1 untied, each place a small puzzle solved backwards. The flood is MAP25's leak at the size of the
+    town: Doom's dress comes on through every door still hung, so what is left to do is read from the walls. For
+    the flood itself, one thought, nothing checked: id's own MAP30 is monsters without end from one wall.
+
+### Where Claude would put them (advice; nothing agreed)
+
+- **MAP28** (the depot, out): 7 and 8. Both are the time door's own, and it is its last level.
+- **MAP29** (the town THEN, back): 2, the blank door, with the Stray door's rule as its consequence; the peace is
+  where doors are made.
+- **MAP30** (after): 13.
+- **Built maps, or a secret level**: 1 (the Trio) and 5 (the return wall) in a level with fights and frames to
+  spare (MAP18's rotunda and square room, MAP26); 6 (the stopped room) wants a lab and a place of its own; 12 (the
+  safe) is a secret's size.
+- The three Claude holds strongest: the blank door, the Trio, the stopped room.
+
+### Taken and placed (2026-12-06)
+
+**9 and 10 are MAP27's.** From the MAP27 session, which showed him this section: Vadim, 2026-12-06, "Ok, let's get
+what you proposed and build into map27": MAP27's second version takes 10 (the jigsaw wall's leaves are the house's
+doors) and a variant of 9 that is that session's (a tenant let out of The Chasm on the eve and shut in a room has
+broken out AFTER; to be checked with MAP27's model first). That session writes it under MAP27.
+
+**The new doors and the return wall belong early.** Vadim, 2026-12-06, to the list and to "Where Claude would put
+them": "For Trie, Blank and Hatch doors, I think proper place to introduce tham is maps 05 - 20 rather than in the
+latest maps in the game. Same about return wall."
+
+**Claude's answer** (Fable): yes. The plan's own table says "Door types (introduced gradually)", and a door met for
+the first time in one of the last three maps has no level left to grow in. The last maps then spend what the early
+ones taught. "Where Claude would put them" above is wrong for 1, 2, 3 and 5 and stands for the rest. Which map each
+(advice; not agreed; "nothing owed" for maps 1 to 16 ends with whichever is taken):
+- **The blank door: MAP08 "Closing Time".** Its showroom has four unpainted doors already, with a line ("a door
+  nobody has painted yet"), and the idea of 2026-12-04 was that the player is given one there. The showroom is a
+  place doors do not leave, which may let the first blank be learnt without the level's proof moving. MAP29 is
+  then not where the blank door is met but where it is answered: in the town THEN the player cuts part 1's doors
+  himself. That is a "seen early, explained later" of the size of MAP03's YELLOW, and better than an introduction.
+- **The hatch door: MAP09 "Putting You Through".** MAP09 and MAP10 lost the repainter (2026-11-19) and have no
+  creature or door of their own since; Vadim found MAP09 "still too like MAP08" on 2026-11-17. A counter's hatch
+  belongs to a telephone exchange, and the level begins over the switchroom's night shift. The grilles of MAP13 and
+  the hatches of MAP17 and MAP23 are then the Institute's fixed form of a door the player has carried.
+- **The return wall: MAP11 or MAP12.** It is a use of the Pair, so it belongs where the Pair is learnt. MAP11's
+  outline had it as a sight in the cloakroom, and MAP11 is "for learning one thing" with few monsters, so the fight
+  that needs it is rather MAP12's (the car that arrives with demons).
+- **The Trio: MAP13 "Sight Unseen".** Its one-way sight is the level's name; the level has a beam, which would show
+  which way a leaf leads without a word (in by one leaf, out by the next); and its step 3, the fight through two
+  doors that he never used, becomes something seen. The other place is MAP16, which lost its Pair on 2026-12-01.
+  Later uses: MAP17 (crates round a ring), MAP18 (the pulse; its geometries), the fights of 21 on.
+  **A second form of the rule, to choose between in the lab:** "each leaf opens onto the next leaf that hangs".
+  Then two leaves hung are a Pair as it is, the third leaf hung turns the link into a ring one way, and taking any
+  one down gives the Pair back. The Trio is then no new door, it is the Pair's third leaf, found. What it loses:
+  two leaves hung are not a one-way door (the first form, where leaf 2 always opens onto leaf 3, gives that).
+
+**What it costs.** Each of these maps is proved by the solver and has been played. A new door there is: a lab; the
+solver taught the door; a new version of the map; his play again. A door met for the first time has to be needed
+once (the lesson of MAP13's step 3: what nothing asks for is not learnt), so it cannot be only a secret; it can
+come in a part of the level added for it, so that the old puzzle's proof does not move.
+
+**What is left for the last maps** (advice, as above): 28 has 7 and 8; 29 the Stray door's rule and the blank door's
+answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere.
+
+**Open, for Vadim**: these four maps or others; which is built first (Claude's advice: the blank door, since MAP29's
+design waits on it); the Trio's rule.
+
+**Agreed.** Vadim, 2026-12-06, to the four maps, the order and the Trio's rule: "Yes, agreed, add to our owed
+plans". So: the blank door in MAP08, the hatch door in MAP09, the return wall in MAP11 or MAP12, the Trio in MAP13;
+the blank door first; MAP29 answers the blank door. Claude's reading of "agreed" for the Trio's rule, which he did
+not name: the lab tries both forms and he chooses then. Owed, not begun: "Owed", "New doors in maps 8 to 13", and
+"The order", 9.
+
+## MAP27: The Chasm stays as id made it; the door is what gets explained (Vadim, 2026-12-06; the chart's board to come)
+
+**Vadim**, 2026-12-06, on the board "MAP27: The Chasm as Doom's own world"
+(https://claude.ai/artifact/LSsF2GTMFsKEgnC554hvwo: as it is; Hell's sky; Hell's sky and dress with lava; with
+blood): "For Chasm's, I don't like idea to change it (sky or anything else). First - it doesn't explain that it Doom's
+own world, not other time anyway. And it kind of counterintiutive, because in Doom itself it was different. So I
+think we should explain the door itself somehow. Some kind of schema on the wall maybe, showing that it moves you to
+different world? Not sure actually." And: "So for Chasm's option - as it is now".
+
+- **The Chasm keeps id's look at both hours.** The task `map27-chasm-hell` is dropped, nothing merged (the branch is
+  kept as `~/data-rescue-2026-12-06/map27-chasm-hell.bundle`, the board's pictures in
+  `~/data-rescue-2026-12-06/map27-chasm-board/`; its findings: The Chasm is roofed today, CEIL5_1 at 384, and a second
+  sky is a sky transfer as in MAP25's AFTER). The outline's "its look by his pick of the board" is: as it is, and the
+  gate whole shows no sky of its own.
+- **What is explained is the door.** Claude's proposals, told to him (none agreed; pictures first, task
+  `map27-door-chart`):
+  1. *The house's door plan.* On the eve, on a wall of the octagon (the hub, by doorway 3), the Institute's plan of
+     the house in its own drawing (ink on pale paper), every wide door a coloured thread from its mark to the room
+     it opens onto. The Chasm's door has a mark too, and its thread runs off the edge of the plan, across the bare
+     wall, to a card pinned apart: black, with The Chasm's ledges drawn as Doom's own automap draws (red and brown
+     lines on black). No word. It says "not in this house" by leaving the sheet, and "Doom's" by the drawing.
+  2. *The fitters' chart.* In the fitters' shop, a board of pictograms beside the tool boards: a door between two
+     rooms inside one outline of a house (ours); and the Doom door with its arrow leaving the outline to a second
+     outline standing apart. Smaller, and it is where doors are made.
+  3. *The same wall AFTER* (with 1): the plan burnt and torn, the black card whole. The house changed in ten years;
+     that place did not. AFTER is id's in every texel but for Ajar's own rooms, so this is a thing of Ajar's on one of
+     id's walls: his to say when he sees it.
+  What none of them says without words is "not another time". That is said in play by "The Chasm is one place" (the
+  outline, 1): what is killed there on the eve lies dead AFTER.
+
+## The flip lab (built 2026-12-06)
+
+Built by a worker on Opus from "The flip lab: what it has to show" above, in branch `flip-lab`, on the hinge lab:
+map HINGE, `MAP=HINGE ./run.sh`. Files changed: tools/map_hinge.py (the Flip's two far sides, a second 128 frame,
+the Flip leaning), tools/gfx_hinge.py (make_flip: the Flip's pictures and textures, all named AJF*), src/zscript/hinge.zs
+(the Flip's rule, look and lines; the switch "stands open"), src/zscript/ajar.zs (three calls into hinge.zs: Hang,
+SayHung, the line when the Flip is taken), src/zscript/hingetest.zs (MODE 10 to 16), src/cvarinfo.txt (ajar_flipsave,
+ajar_flipload, ajar_flipphase, ajar_flipstate: MODE 12 only), tools/smoke_HINGE_10..16.cfg.
+
+### Additions by number
+
+1. **The Flip door**, hinge door 6 (AjarHinge.FLIP; an AjarDoor with args (306, HINGE)), 128 wide like doors 1 to 4,
+   leaning on the eve in Ajar's room at MAP27 (-410, -2350) (the eve: (9830, -2350)), facing east, beside the
+   ten-year door. It is carried, hung in any frame or doorway of its width, swapped, never put down, and stopped by the
+   ten-year frame, as every wide door of the lab.
+2. **Its two far sides**, both cut 128 by 128 into MAP27's walls at both times, each with a recess in its colour
+   (AJFTO, AJFTT):
+   - ORANGE, its first: the middle hall's north wall (room 0; line 929, x -224..-96, y 1216): 306, 326 AFTER, 346 on
+     the eve.
+   - TEAL, its second: the green stone hall's east wall (sector 38, line 796, x -992, y 1568..1440): 307, 327 AFTER,
+     347 on the eve.
+3. **A second 128 frame**, 106 (126 AFTER, 146 on the eve), in the same north wall of the middle hall as ORANGE
+   (x 96..224): the doorway in the very room the Flip opens onto (F5).
+4. HINGE at load: 2064 lines, 416 sectors, 162 things (were 2016 / 404 / 159); TEXTMAP 413 KB (403). mapcheck HINGE:
+   416 sectors, 151 things, 57 problems (were 404, 148, 57; the same problems); thingcheck 2, itemcheck 0, as before.
+   MAP27's build line, mapcheck, thingcheck and itemcheck are unchanged.
+
+### The rule as built (F1)
+
+AjarHinge.flipNext is the side the Flip opens onto when next hung (ORANGE at the level's start). Every hang, plain or
+a swap (AjarHandler.Hang, before it asks where the door opens), sets the Flip's own far side to that side (ownFar,
+args[0]: 306 or 307) and turns flipNext to the other. Taking it down changes nothing; nothing changes while it hangs.
+Its far side at the frame's time is then.zs's as for any door (FarAt by ownFar); hung on the eve, its old self AFTER
+opens onto the same side AFTER (then.zs OldHang). The side it does not open onto shows the Flip shut in that side's
+colour, a wall (F3): on the eve AJFS1 / AJFS2, AFTER AJFO1 / AJFO2 (ten years on); AjarHinge.FlipFaces keeps the AFTER
+faces, the eve's TEAL is walled at the first tic (ORANGE, its first own far side, by AjarHandler as any door's).
+
+### Its look and its lines (F2)
+
+- Leaning and in the hand (AJFA, AJFB; the hand's picture is the same leaf): the leaf halved down the middle, ORANGE
+  on the hinge side and TEAL on the knob side, a brass seam, and a brass arrow pointer on the half that comes next;
+  the other half dimmed.
+- Hung (AJFC, AJFD): the leaf in the colour of the side it opens onto, a small tab of the other colour at the top of
+  the hinge edge, and the Flip's glyph (two arrows, one each way) in white.
+- Its old self AFTER in a frame of Ajar's (AJFE, AJFG): the same, aged ten years in gfx_olddoor's manner. In a hinge
+  doorway AFTER (Doom's manner, MOVED) the face's door is AJFQ1 / AJFQ2 (the aged leaf at 128 by 128), its far face
+  AJFO1 / AJFO2.
+- The lines (each in the game's manner of two short lines):
+  - taken: "The FLIP door. Hung, it opens onto ORANGE or TEAL: / each time it is hung again, onto the other."
+  - hung: "The FLIP door opens onto ORANGE. / Hung again, it will open onto TEAL." (and the other way round)
+  - swapped in: "You swap the No. 3 door for the FLIP one. / It opens onto TEAL; hung again, onto ORANGE."
+  - the rest are the game's own: "You unhinge the FLIP door.", "You swap the FLIP door for the No. 3 one.", "The FLIP
+    door is too wide for this frame. / It does not go through with you.", "The FLIP door is 128 wide, and this frame
+    64.", AFTER "Rusted to its frame." (in a frame of Ajar's) and "Ten years on its hinges. / It will not come off."
+    (in a hinge doorway).
+
+### What each point showed (MAP=HINGE, default skill)
+
+- **F1, F2, F3, F4, F5: MODE 10, 59 checks, 0 failed.** At the start it leans on the eve, next ORANGE, sprite AJFA
+  (flipLeansAtStart); its four far faces are walls (flipSidesWallsAtStart: 346 AJFS1, 347 AJFS2, 326 AJFO1, 327 AJFO2);
+  the two sides are in different rooms (flipSidesDiffer: sectors 197 and 235). Taken by USE (flipTaken, the line and
+  the hand AJFAA0). First hang by USE in 142: onto ORANGE, next TEAL (flipFirstHangOrange, flipSaysOrangeNextTeal,
+  flipHungLooksOrange); walked there and back (flipWalkToOrange, flipWalkBackFromOrange), TEAL a wall
+  (flipTealWallEve). Taken down: next still TEAL, all three faces walls, the hand AJFBA0 (flipTakenNothingChanges).
+  Hung again in the same doorway: onto TEAL (flipSecondHangTeal, flipSaysTealNextOrange, flipHungLooksTeal), walked
+  both ways, ORANGE a wall (flipOrangeWallEve); walked through twice more and 100 tics on, nothing changed
+  (flipWhileHangingNothing). AFTER its old self in 122 opens onto TEAL AFTER, ORANGE AFTER a wall, sprite AJFG
+  (flipOldAfterTeal, flipAfterWalkToTeal, flipAfterWalkBackTeal, flipAfterOrangeWall); AFTER it is not taken, with
+  empty hands or a door in hand ("Rusted to its frame.": flipAfterNotTakenEmptyHands, flipAfterNotSwapped).
+  Re-hung on the eve (turned: ORANGE) while the player stands AFTER: AFTER follows at once (flipRehungAfterFollows,
+  sprite AJFE), walked. Swapped by USE for door 3 in doorway 3 (flipSwappedForDoor3, flipSwapSays: onto TEAL, the
+  swap's line); walked (flipDoorway3ToTeal, flipTealToDoorway3). AFTER doorway 3 is MOVED with the Flip's old self:
+  shut, its face AJFQ2, TEAL AFTER Door_Raise by tag 10903 behind AJFO2, ORANGE AFTER a wall (flipMovedAfter); it
+  stops the player shut (flipAfterShutStops), opens by USE from the doorway (flipAfterOpensByUse) and from TEAL
+  (flipAfterOpensFromTeal), is walked both ways and shuts itself (flipAfterShutsItself); USE with a door in hand at its
+  face: "Ten years on its hinges." (flipAfterNotTakenDoorway). Door 3 swapped into the Flip's place (by USE at the
+  Flip's leaf): the Flip in hand, unturned, next ORANGE (door3SwappedIntoFlipsPlace), door 3 its own plain doorway
+  again (door3BackHomeThrough), both Flip sides walls at both times (flipInHandAfterWalls). The ten-year frame stops it
+  walking ("too wide": flipTenYearStopped, flipTenYearSays) and refuses it at USE (flipTenYearRefused: the 64-wide
+  line); 103 refuses it (flipRefused64). Hung in 146, the middle hall's own wall: onto ORANGE in the same room
+  (flipSameRoomOrange: both mouths in sector 197), walked out of one and in at the other both ways, AFTER the same
+  (flipSameRoomAfter, flipSameRoomAfterThrough). Carried towards itself: from ORANGE, facing it, USE reaches nothing
+  through it (flipUseThroughItselfNothing); taken down, its sides and the empty frame are walls (flipTakenSameRoom,
+  flipInHandOrangeWall, flipInHandTealWall, flipInHandEmptyFrameWall).
+- **Save and load: MODE 12, 2 checks, 0 failed.** Hung twice (TEAL, next ORANGE), saved by the cfg, turned once more
+  (ORANGE), loaded: TEAL, next ORANGE, hangs 2, 142 onto 347 and AFTER 122 onto 327 as saved (flipLoadSameState); hung
+  again after the load it turns onto ORANGE with its line (flipLoadTurnsOn). The state lives in saved fields:
+  AjarHinge.flipNext / flipLast / flipHangs and the door's ownFar and args[0].
+- **The views: MODE 11**, 16 shots (scratch: sheet_flip.jpg): leaning next ORANGE; in the hand; hung onto ORANGE in
+  142 (the teal tab); ORANGE from the middle hall; TEAL shut on the eve; in the hand next TEAL; leaning next TEAL (a
+  test pose); hung onto TEAL; TEAL from the green hall; AFTER the old self onto TEAL and, re-hung, onto ORANGE;
+  ORANGE AFTER; doorway 3 AFTER shut (AJFQ2), TEAL AFTER shut (AJFO2), doorway 3 opened; ORANGE AFTER a wall.
+
+### The tenants at an old door AFTER (T1 to T4: MODE 13 switch off, 15 on, 25 checks each; MODE 14 and 16: T3)
+
+The door: door 1 swapped into doorway 3 on the eve (door 3 kept in the hand: hung anywhere, its old self AFTER would
+hold doorway 3 open, hinge.zs AfterSector). AFTER, doorway 3 (its face 133, room 8, floor -128) is door 1's old self
+in Doom's manner (MOVED), onto door 1's own room, the middle hall (its far face 321, room 0, floor 0). Monsters are
+put in by the test; the player is away on the eve with NOTARGET, except where a check is after the player.
+
+- **T1** (the player opens it by USE and leaves; for the measuring it is held open; numbers vary from run to run, as
+  the monsters' own choices do): the engine's sight (CheckSight)
+  does not see through it either way (t1EngineSightBlind); Ajar's door sight (AjarSight.DoorImage) does, both ways
+  (t1DoorSightBothWays). Hitscan crosses both ways (t1HitscanAtoB, t1HitscanBtoA); missiles cross both ways and hurt
+  (an imp in room 8, a hell knight in room 0: t1MissileAtoB, t1MissileBtoA; imp against imp shows nothing, Doom spares
+  a monster its own kind's missiles). Walking: a monster after a monster beyond the door (its target set, as after a
+  blow) went through once in five runs (the imp, with the switch on; the knight never): Doom's
+  chase walks at where the other really is, and Ajar's door sense leads a monster only after the player outside
+  MAP26 (enemies.zs LeadsToMonsters). After the player beyond the door: the imp went through in 5 of 6 runs, the knight in
+  none (measured, not checks).
+- **T2** (shut, nobody holding it; four trials each, two runs): a monster opens it by itself. An imp in room 8 after
+  the player in room 0 opened it 4 times of 4 and went through 4 of 4 (both runs); an imp in room 0 after the player
+  in room 8 opened it 1 or 2 of 4 and went through 0 of 4 (in front of 321 the room has a step, sector 6 floor 40,
+  that turns it); an imp in room 8 after an imp in room 0, the player away, opened it 3 or 4 of 4 (by walking into
+  the face: Doom's door opens to a monster's push) and went through 0 or 1 of 4. What stops them is not the door but the way: Doom's monsters walk at the other's real place, which is
+  rarely through the face.
+- **T3** (MODE 14, off; MODE 16, on): three imps in room 8 (A), three shotgun guys in room 0 (B); the player opens the
+  door and goes away; the test sets each on one of the other side and strikes a first blow each way; counted after
+  60 s (2100 tics), eight runs, done twice. **Switch off:** alive A / B: 3/1, 2/1, 1/0, 2/1, 3/0, 2/2, 3/0, 3/1 (imps
+  19 of 24, shotgun guys 6 of 24, 23 deaths; the first eight: 1/2, 3/1, 3/0, 2/1, 3/0, 3/1, 2/1, 2/1, imps 19, shotgun
+  guys 7, 22 deaths); damage across the door in every run; the imps went through into room 0 (2 or 3 in every run),
+  the shotgun guys never; the door stood open 370 to 1030 of 2100 tics (it shuts after 150 and is pushed open again).
+  **Switch on:** alive A / B: 2/0, 2/0, 2/0, 1/2, 3/0, 2/0, 2/1, 1/2 (imps 15 of 24, shotgun guys 5 of 24, 28 deaths;
+  the first eight: 0/2, 1/1, 2/1, 3/0, 3/0, 2/0, 3/0, 2/0, imps 16, shotgun guys 4, 28 deaths); damage across in every
+  run; the imps through every run (3 each), a shotgun guy once in sixteen runs; open all 2100 tics. With it on more
+  die (28 against 22 or 23 of 48); the same side wins. Why the imps cross and the shotgun guys do not: Doom's chase
+  walks at the other's real place, and from room 8 that way is into doorway 3's face; from room 0 it is not toward
+  321.
+- **T4** (a cyberdemon, radius 40, height 110): it has no door sense of its own (Ajar gives one to every monster, but
+  AjarSense.Fits wants radius 31 or less outside MAP26), so it never fires through the door on its own: 0 rockets in
+  350 tics after the player beyond it, either switch. The engine's sight is blind through the door, Ajar's door sight
+  sees (t4EngineSightBlind, t4DoorSight); a rocket fired by the script at an imp's image crosses and hurts it
+  (t4RocketCrosses). Walking (moved by the script, TryMove in steps of 8): at doorway 3 it does not get through either
+  way: from room 0 a step beside 321 (line 562, sector 6, floor 40, ceiling 72) is within its radius, from room 8 the
+  move across the face is refused at the face (the far side does not take it there). At the Flip's old self in 122
+  (Ajar's frame, open for good) onto ORANGE AFTER (a clear 128 by 128 in the middle hall): seen through, a rocket
+  across, and it walks through both ways (t4fWalkedThroughFromHall, t4fWalkedThroughFromAjarsRoom).
+- **The switch "stands open"** (AjarHinge.standOpen, a bit per door number, 0 in every level; the tests set door 1's):
+  AFTER the door's doorway sector is held open, neither face has a Doom special, the portal is on for good (T setup:
+  133 and 321 special 0, open 124). With it on, T1 and T4 come out the same; in T2 the door is simply open (4 of 4
+  each way; through: after the player 4 of 4 from room 8, 2 of 4 from room 0; after an imp 1 of 4); in T1 the imp went
+  through after the knight once. HINGE's MODE 1 to 7 and MAP27 pass as before with it in the code.
+
+### Departures and choices
+
+- ORANGE and TEAL are already the Pairs' colours (MAP12, MAP20, MAP32); the Flip is told from a Pair by its halved
+  leaf, the pointer and its glyph.
+- The art is named AJF* (AJY* was the first choice: MAP27's look already has AJYF1..3 and others, and a texture there
+  shadowed the Flip's far face).
+- An extra line, not asked: the one said when the Flip is taken, so the rule is told before the first hang.
+- In the tenants' tests door 3 stays in the hand, and the Flip's own MOVED test keeps it so too, because of
+  AfterSector (an old self in a frame of Ajar's holds its own doorway open AFTER): that is the hinge lab's rule, kept.
+- T1's walking and T4's walking at doorway 3 are measurements, not checks; T4 is also shown at the Flip's frame,
+  where the room lets a cyberdemon through.
+
+### Not tested
+
+- The Flip in MAP27 (not built there; MAP27 is unchanged).
+- A cyberdemon led through a door by Ajar's door sense: it has none outside MAP26 (Fits), so nothing leads it.
+- Two Flips in one level (flipNext is one per level).
+
+### How to play
+
+`MAP=HINGE ./run.sh`. The start is the eve, in Ajar's room; the Flip leans on its west side, by the ten-year door,
+halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of the room's south wall (142) and it opens
+onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
+(TEAL); the ten-year door shows what its old self does AFTER.
 
 ## MAP27: the store, two other ideas, the board (built 2026-12-06)
 

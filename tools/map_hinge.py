@@ -44,6 +44,17 @@ the closet (own_map: FOUND_ROOM), at both times: on the eve the lever of the cau
 the gate (sector tag GATE_TAG, shut until the cause is 1) in its north wall, and the secret way out behind it (here
 an alcove). hinge.zs: the door refuses every frame but its own two ("a found door goes where it was found") and
 says FOUND's two lines (ten years).
+
+The flip lab (2026-12-06; PLAN.md "The flip lab (built 2026-12-06)"): the Flip door, a wide door with two far sides
+(hinge.zs, Flip*). It is hinge door FLIP_N (6): args[1] HINGE, args[0] its first side's line id, no doorway of its own,
+leaning on the eve in Ajar's room (FLIP_AT) from the start. Its two far sides, 128 wide and 128 high, cut at both
+times (FLIP_SIDES):
+  first, ORANGE (306: 326 AFTER, 346 the eve)  the middle hall's north wall (room 0, door 1's own room; line 929 of
+                                               MAP27, from 32 along: x -224..-96, y 1216), grey panels, dim
+  second, TEAL (307: 327 AFTER, 347 the eve)   the green stone hall of the north-west wing (sector 38; line 796, the
+                                               hall's east wall, x -992, from 96 along: y 1568..1440), bright
+and a frame of Ajar's, 128 wide (FLIP_FRAME 106: 126 AFTER, 146 the eve), in the same wall as the ORANGE side (line
+929 from 352 along: x 96..224), so that the Flip can hang in a doorway of the very room it opens onto.
 """
 import math
 
@@ -76,6 +87,11 @@ CAUSE, GATE_TAG = 950, 950       # the found room's cause (its tid: on the eve, 
                                  # the gate's sector tag AFTER (own map: no piece's tag base)
 SEAM = ((-320, -2176), (-448, -2176))        # MAP27's line 100, the start hall's south wall (its two ends, id's coordinates)
 GREEN_FAR = (99, 32)             # line 99 (the start hall's west wall, x -960, y -1792..-1600), from 32 along: 128 wide
+FLIP_N = 6                       # the Flip door: hinge door 6 (hinge.zs FLIP); its sides' ids FAR0 + 6 and FAR0 + 7
+FLIP_SIDES = {1: (929, 32, FAR0 + 6), 2: (796, 96, FAR0 + 7)}     # side: (line, from along, NOW's line id)
+FLIP_FRAME = (929, 352, 106)     # the 128 frame beside the ORANGE side (126 AFTER, 146 the eve)
+FLIP_AT = (-410, -2350, 0)       # where it leans on the eve (Ajar's room, NOW's numbers before the shift), facing east
+FLIP_TRIM = {1: ("AJFTO", "AJFTO"), 2: ("AJFTT", "AJFTT")}       # the far sides' surrounds (gfx_hinge.make_flip)
 
 # Things: Doom's monsters (classic.NAMES) and pickups go at both times, the keys on the eve; on the eve Hell's dressing
 # and the corpses too, and the candles and torches become lamps (2028).
@@ -242,7 +258,20 @@ def house(wadf, xl, eve):
     line, at = GREEN_FAR
     gid = ajarmap.far_id(ajarmap.GREEN) + THEN_ID * (BEFORE if eve else THEN)
     p.cut(line, at, gid, gid - THEN_ID if eve else gid + THEN_ID, far_colour=ajarmap.GREEN, width=128)
+    flip(p, eve)
     return p
+
+
+def flip(p, eve):
+    """The flip lab: the Flip's two far sides and the 128 frame beside the first (the frame first: a cut keeps the
+    wall's index on the piece before the mouth, so the farther cut along line 929 goes first)."""
+    t = BEFORE if eve else THEN
+    line, at, fid = FLIP_FRAME
+    p.cut(line, at, fid + THEN_ID * t, fid + THEN_ID * (THEN if eve else BEFORE), width=128, height=128, fit=True)
+    for side, (line, at, xid) in FLIP_SIDES.items():
+        lid = xid + THEN_ID * t
+        p.cut(line, at, lid, lid - THEN_ID if eve else lid + THEN_ID, far_colour=ajarmap.ORANGE if side == 1 else ajarmap.TEAL,
+              width=128, height=128, fit=True, trim=FLIP_TRIM[side])
 
 
 def own_map():
@@ -264,6 +293,13 @@ def own_map():
     t.before.thing(-304, -2288, 1, angle=90)                                    # the start, facing the house
     x, y = t.before.P((-224, -2240))
     ajarmap.door(m, ajarmap.GREEN, x, y, angle=180)
+    t.used(FLIP_FRAME[2], "the flip lab's 128 frame"); t.used(FLIP_FRAME[2] + THEN_ID, "the flip lab's 128 frame AFTER")
+    t.used(FLIP_FRAME[2] + 2 * THEN_ID, "the flip lab's 128 frame on the eve")
+    for side, (_, _, xid) in FLIP_SIDES.items():
+        for k in range(3):
+            t.used(xid + k * THEN_ID, f"the Flip's far side {side}")
+    x, y = t.before.P(FLIP_AT[:2])
+    m.thing(x, y, ajarmap.DOOR_T, angle=FLIP_AT[2], args=(FLIP_SIDES[1][2], HINGE, 0, 0, 0))     # the Flip, leaning
     return m
 
 

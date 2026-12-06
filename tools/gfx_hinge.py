@@ -28,6 +28,26 @@ Only the face seen shut needs a texture of its own here:
   AJHIB7..9, 5   texture: seen shut from its own room, the one leaf AJDR<colour> scaled to the face, 128 wide by the
                  door's height (AJHIB5 128 high, as AJHB5)
 (A double door, two leaves side by side, was built first on 2026-12-05 and taken out the same day: it was a new door.)
+
+The Flip door (the flip lab, 2026-12-06; PLAN.md "The flip lab (built 2026-12-06)"; hinge.zs Flip*): a wide door of the
+hinge lab with two far sides, ORANGE (its first) and TEAL (its second), drawn as the Institute's ordinary leaf (64 by
+96: Ajar's two panels and knob) in the manner of MAP27's eve doors (leaning at scale 1, hung scaled to the opening):
+  AJFA, AJFB A0  sprite: leaning, and AJFAA0 / AJFBA0 in the hand: the leaf halved down the middle, ORANGE on the
+                 hinge side, TEAL on the knob side, and a brass pointer (an arrow, up) on the half that comes next (A:
+                 ORANGE next, B: TEAL next); the other half's panels darker
+  AJFC, AJFD A0  sprite: hung, opening onto ORANGE (C) or TEAL (D): the leaf in that colour, a small tab of the other
+                 colour at its top corner on the hinge side, and the Flip's glyph (two arrows, one each way) in white
+  AJFE, AJFG A0  sprite: the same ten years old (the old self AFTER in a frame of Ajar's), aged as then.zs's ten-year
+                 old doors (gfx_olddoor.ten_years' manner)
+  AJFP1..4       patch: the leaves of C, D, E, G (for the textures below)
+  AJFS1, AJFS2   texture: seen shut on a line (a far face of its while it does not open there; ORANGE, TEAL), the hung
+                 leaf at 64 by 96 (the far faces scale it to 128 by 128, as a colour door's AJDRn)
+  AJFO1, AJFO2   texture: the same ten years old (AFTER: the old self shut, its far face)
+  AJFQ1, AJFQ2   texture: AJFO1, AJFO2 scaled to 128 by 128: the Doom door's face of a hinge doorway AFTER that holds
+                 the old self (hinge.zs AfterFrameFace, MOVED; on the face's top, unscaled)
+  AJFTO, AJFTT   texture and flat: the surround of the far sides' recesses, ORANGE and TEAL (as gfx.py's AJTRn)
+ORANGE and TEAL are the colours of the Pairs (MAP12, MAP20, MAP32: gfx.PAIR_COLOURS); the Flip takes the same two
+paints (the brief's), and its leaf is told from a Pair's by the halves, the pointer and its glyph.
 """
 import random
 
@@ -96,4 +116,111 @@ def make(out):
         tex.append(f'WallTexture AJHIB{n}, 64, 96\n{{\n\tXScale {64 / w:.6f}\n\tYScale {96 / tall:.6f}\n'
                    f'\tPatch "AJDR{c}", 0, 0\n}}\n')
     out["textures/AJHSEAL.png"] = seal().png()
+    out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
+    make_flip(out)
+
+
+# --- the Flip door (the flip lab) ------------------------------------------------------------------------------
+FLIP = {1: (230, 120, 40), 2: (40, 170, 160)}       # ORANGE (the first side), TEAL (the second): gfx.PAIR_COLOURS
+FLIP_BRASS, FLIP_INK = (232, 196, 92), (70, 50, 20)
+
+
+def flip_glyph(im, cx, cy, c):
+    """The Flip's mark: two arrows, the upper one to the right, the lower one to the left."""
+    for y, d in ((cy - 5, 1), (cy + 5, -1)):
+        im.rect(cx - 9, y - 1, cx + 10, y + 2, c)
+        tip = cx + 12 * d
+        for k in range(7):                              # the head: a triangle, its point at the tip
+            im.rect(tip - d * k, y - k, tip - d * k + 1, y + k + 1, c)
+
+
+def flip_leaf(nxt):
+    """Leaning and in the hand: the two halves, and the brass pointer on the half that comes next (1, 2)."""
+    from gfx import shade
+    im = Img(64, 96)
+    for half, (x1, x2) in ((1, (0, 32)), (2, (32, 64))):
+        base = FLIP[half]
+        dim = 1.0 if half == nxt else 0.72
+        im.rect(x1, 0, x2, 96, shade(base, dim))
+        for y1, y2 in ((8, 44), (52, 88)):
+            im.rect(x1 + 6, y1, x2 - 6, y2, shade(base, 0.8 * dim))
+            im.frame(x1 + 6, y1, x2 - 6, y2, shade(base, 0.55 * dim), 2)
+    im.noise(6, 60 + nxt)
+    im.frame(0, 0, 64, 96, (60, 44, 30), 3)
+    im.rect(31, 3, 33, 93, FLIP_BRASS)                  # the brass seam between the halves
+    im.disc(57, 49, 3, (235, 215, 140))                 # the knob
+    # the pointer: a brass arrow up the middle of the next half, from the foot panel to the head panel
+    cx = 16 if nxt == 1 else 48
+    im.rect(cx - 3, 22, cx + 4, 80, FLIP_BRASS)
+    for k in range(12):
+        im.rect(cx - 11 + k, 22 - k, cx + 12 - k, 23 - k, FLIP_BRASS)
+    im.rect(cx - 2, 26, cx + 3, 78, shade(FLIP_BRASS, 0.82))
+    im.disc(cx, 82, 5, FLIP_BRASS)
+    im.disc(cx, 82, 2, FLIP_INK)
+    return im
+
+
+def flip_hung(side):
+    """Hung, opening onto `side`: the leaf in its colour, a tab of the other colour, the Flip's glyph."""
+    from gfx import shade
+    base, other = FLIP[side], FLIP[3 - side]
+    im = Img(64, 96, base)
+    im.frame(0, 0, 64, 96, shade(base, 0.45), 3)
+    for y1, y2 in ((8, 44), (52, 88)):
+        im.rect(9, y1, 55, y2, shade(base, 0.8))
+        im.frame(9, y1, 55, y2, shade(base, 0.55), 2)
+    im.noise(6, 70 + side)
+    im.disc(53, 49, 3, (235, 215, 140))
+    im.rect(3, 3, 15, 17, other)                        # the tab: the other side, small, at the top of the hinge edge
+    im.frame(3, 3, 15, 17, shade(other, 0.5), 1)
+    flip_glyph(im, 32, 26, (245, 245, 235))
+    return im
+
+
+def flip_aged(im, seed):
+    """Ten years on it (an old self AFTER): as gfx_olddoor.ten_years ages a colour door."""
+    import random as _r
+    import gfx_olddoor as O
+    from gfx import shade
+    rnd = _r.Random(seed)
+    for i, p in enumerate(im.px):
+        x, y = i % im.w, i // im.w
+        glyph = p[0] > 230 and p[1] > 230 and p[2] > 220
+        q = O.toward(p, O.grey(p), 0.42)
+        q = shade(q, 0.74 + 0.06 * rnd.random())
+        if glyph:
+            q = O.toward(q, (196, 182, 136), 0.6)
+        if y > 80 and rnd.random() < 0.2 + (y - 80) * 0.04:
+            q = shade(q, 0.7)
+        if (x - 53) ** 2 + (y - 49) ** 2 < 64 and rnd.random() < 0.5:
+            q = shade(q, 0.75)
+        im.px[i] = list(q) + [255]
+    off = O.peel(im.w, im.h, seed + 20, lambda x, y: -0.22 + 0.4 * (y / 95) ** 4 + (0.12 if min(x, 63 - x) < 3 else 0))
+    O.bare(im, off, seed + 40)
+    return im
+
+
+def make_flip(out):
+    from gfx import shade
+    out["sprites/AJFAA0.png"] = flip_leaf(1).png(grab=(32, 96))
+    out["sprites/AJFBA0.png"] = flip_leaf(2).png(grab=(32, 96))
+    tex = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, the hung leaf\n"]
+    for k, (spr, side, old) in enumerate((("C", 1, False), ("D", 2, False), ("E", 1, True), ("G", 2, True)), 1):
+        im = flip_hung(side)
+        if old:
+            im = flip_aged(im, 900 + side)
+        out[f"sprites/AJF{spr}A0.png"] = im.png(grab=(32, 96))
+        out[f"patches/AJFP{k}.png"] = im.png()
+        name = f"AJF{'O' if old else 'S'}{side}"
+        tex.append(f'WallTexture {name}, 64, 96\n{{\n\tPatch "AJFP{k}", 0, 0\n}}\n')
+        if old:
+            tex.append(f'WallTexture AJFQ{side}, 64, 96\n{{\n\tXScale 0.500000\n\tYScale 0.750000\n\tPatch "AJFP{k}", 0, 0\n}}\n')
+    for side, tag in ((1, "O"), (2, "T")):
+        rgb = FLIP[side]
+        t = Img(64, 64, shade(rgb, 0.7))
+        t.noise(5, 80 + side)
+        for y in range(0, 64, 16):
+            t.rect(0, y, 64, y + 1, shade(rgb, 0.4))
+        out[f"textures/AJFT{tag}.png"] = t.png()
+        out[f"flats/AJFT{tag}.png"] = t.png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()

@@ -1497,4 +1497,6 @@ def make_all():
     gfx_hinge.make(out)
     import gfx_eve27                                             # MAP27's eve: its own things (tools/eve27.py places them)
     gfx_eve27.make(out)
+    import gfx_jigsaw                                            # the jigsaw wall lab: the yard's far wall, floor, stripe
+    gfx_jigsaw.make(out)
     return out
