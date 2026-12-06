@@ -268,7 +268,11 @@ class Map27 : EventHandler
 		for (int i = 0; i < monA.Size(); i++)
 		{
 			Actor x = live ? monE[i] : monA[i], y = live ? monA[i] : monE[i];
-			if (Dead(x) || Dead(y)) continue;               // (a death is kept in step at once: WorldThingDied)
+			if (Dead(x) || Dead(y))                         // (a death is kept in step at once: WorldThingDied)
+			{
+				if (x && y && Dead(x) && Dead(y) && (y.pos - (Twin(x.pos.xy, live), x.pos.z)).Length() > 0.01) y.SetOrigin((Twin(x.pos.xy, live), x.pos.z), false);   // (the corpse where it slid)
+				continue;
+			}
 			Vector3 p = (Twin(x.pos.xy, live), x.pos.z);
 			if ((y.pos - p).Length() > 0.01) y.SetOrigin(p, false);
 			y.angle = x.angle;

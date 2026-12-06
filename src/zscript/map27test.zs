@@ -309,7 +309,7 @@ class Map27Test : HingeTest
 		Actor a;
 		while (a = Actor(ti.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0 || a == imp || awakeSaid >= 6 || (a.bDormant && a.InStateSequence(a.CurState, a.SpawnState))) continue;
+			if (!a.bIsMonster || a.health <= 0 || a == imp || awakeSaid >= 6 || (lv && !lv.holdAll && lv.IsTenant(a)) || (a.bDormant && a.InStateSequence(a.CurState, a.SpawnState))) continue;
 			awakeSaid++;
 			Info(String.Format("awake at tic %d: %s at (%.0f,%.0f,%.0f) %s, spawned at (%.0f,%.0f), dormant %d, target %s; the player %s", tic, a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, TimeName(TimeOf(a)), a.SpawnPoint.x, a.SpawnPoint.y, a.bDormant, a.target ? String.Format("%s", a.target.GetClassName()) : "none", Where(players[consoleplayer].mo)));
 		}
@@ -1809,10 +1809,20 @@ class Map27Test : HingeTest
 				}
 			if (tt == 300)
 			{
-				Actor v = Alive(k);
-				kHit = v && HitscanBy(mo, v, house, chasm);
+				// one of them set 96 in front of the door (they are after him, not at the door, by now)
 				kShooter = Alive(k);
-				if (kShooter) MissileBy(kShooter, mo, chasm, house, "CacodemonBall");
+				if (kShooter)
+				{
+					Vector2 p = Off(chasm, 96);
+					kShooter.SetOrigin((p, FloorAt(p) + 8), false);
+					kShooter.vel = (0, 0, 0);
+					int was = 0, now = 0;      // (a hit on any of them: another may stand in the way)
+					for (int i = 0; i < lv.monA.Size(); i++) was += DamageTo(Tenant(k, i));
+					HitscanBy(mo, kShooter, house, chasm);
+					for (int i = 0; i < lv.monA.Size(); i++) now += DamageTo(Tenant(k, i));
+					kHit = now > was;
+					MissileBy(kShooter, mo, chasm, house, "CacodemonBall");
+				}
 			}
 			if (tt == 500)
 			{
@@ -1849,8 +1859,10 @@ class Map27Test : HingeTest
 	string takenName;
 	int takenPair;
 	class<Inventory> takenAmmo;
+	bool heard;     // his gun heard (SoundAlert every 20 tics): what wakes id's tenants in id's Chasm too
 	void War27(Actor mo)
 	{
+		if (heard && tic % 20 == 0) mo.SoundAlert(mo);
 		int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
 		int wantLS = sk >= 3 ? 7 : 3, wantCaco = sk >= 3 ? 3 : 1;
 		if (At())
@@ -1878,14 +1890,15 @@ class Map27Test : HingeTest
 			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i] && lv.monE[i] && (!lv.monA[i].bDormant || lv.monE[i].bDormant)) ok = false;
 			Check("warTheEveLiveAfterAsleep", ok && lv.live == 1 && lv.switches == 1, Tenants27(1) .. " | " .. Tenants27(0));
 		}
-		// they wake and fire at a player who steps in on the eve (buddha mode: hurt, never killed)
-		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); }
+		// they wake and fire at a player who steps in on the eve and goes out along the ledges past them, his gun heard
+		// (buddha mode: hurt, never killed)
+		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; }
 		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
-		GoK("warEveAlongTheLedges", "-1110,-772;-1476,-772;-1476,-516;-2400,-516", 2, 700, -2400, -516, 2000);
-		if (Seg(200) && tt == 199)
+		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448);
+		if (Seg(300) && tt == 299)
 		{
 			int awake = 0;
-			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monE[i] && lv.monE[i].target == mo) awake++;
+			for (int i = 0; i < lv.monA.Size(); i++) { Actor e = lv.monE[i]; if (e && e.target == mo && !e.InStateSequence(e.CurState, e.SpawnState)) awake++; }
 			bool held = true;
 			for (int i = 0; i < lv.monA.Size(); i++)
 			{
@@ -1895,7 +1908,12 @@ class Map27Test : HingeTest
 			Check("warEveTenantsWake", awake > 0, String.Format("%d after him; ", awake) .. Tenants27(1));
 			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
 			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, "AFTER's: " .. Tenants27(0));
+			heard = false;
 		}
+		// the nukage and the lava (pit 54) hurt on the eve
+		if (At()) { Info(String.Format("the pits on the eve: 63 at %.0f, 25 at %.0f, 54 at %.0f", FZ(Tagged27(40014)), FZ(Tagged27(40030)), FZ(Tagged27(40031)))); PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~(CF_GODMODE | CF_BUDDHA); mo.player.cheats |= CF_NOTARGET; Calm(mo); mo.A_SetHealth(100); }
+		if (Seg(100) && tt == 99) { Check("warEveNukageHurts", mo.health < 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
+		PitFall(mo, "warEveLavaHurts", 2, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);     // (pit 54: the ledges' lines have raised 63 and 25)
 		// no tenant leaves by The Chasm's door, nor by a door hung in the far doorway; shots cross both
 		KeptIn(mo, "warEveChasmDoor", 1, EF + 3, EX + CH);
 		if (At()) { PoseK(mo, 2, -2944, 448, 0); HangIn(door[1], DK_E, mo); }
@@ -1931,6 +1949,7 @@ class Map27Test : HingeTest
 			}
 			if (taken) { takenName = String.Format("%s at (%.0f,%.0f) of MAP24", taken.GetClassName(), taken.pos.x - KX - 2 * SHIFT, taken.pos.y - KY); takenAmmo = Ammo(taken).GetParentAmmo(); mo.TakeInventory(takenAmmo, 999); Pose(mo, taken.pos.x, taken.pos.y, 0); }
 		}
+		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);        // (a step onto it picks it up, as walking does)
 		if (Seg(10) && tt == 9)
 		{
 			bool gone = takenPair >= 0 && !lv.itemE[takenPair] && !lv.itemA[takenPair];
@@ -1944,11 +1963,7 @@ class Map27Test : HingeTest
 			Check("warPitRaisedOnTheEveRaisedAfter", ze > -500 && abs(ze - za) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("pit 54 on the eve %.0f, AFTER %.0f; line 1093 live AFTER %d, on the eve %d", ze, za, Raiser54Live(1), Raiser54Live(2)));
 		}
 		if (Seg(1100) && tt == 1099)
-			Check("warPit54UpAtBothTimes", abs(FZ(Tagged27(40031))) < 0.5 && abs(FZ(Tagged27(30031))) < 0.5 && lv.padsOff == 2, String.Format("pit 54 on the eve %.0f, AFTER %.0f; pads done %d", FZ(Tagged27(40031)), FZ(Tagged27(30031)), lv.padsOff));
-		// the nukage and the lava hurt on the eve
-		if (At()) { PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~CF_GODMODE; mo.A_SetHealth(100); }
-		if (Seg(100) && tt == 99) { Check("warEveNukageHurts", mo.health < 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
-		PitFall(mo, "warEveLavaHurts", 2, -2936, -136, "-2900,-172;-2662,-232;-2632,-430", 300);
+			Check("warPit54UpAtBothTimes", abs(FZ(Tagged27(40031))) < 0.5 && abs(FZ(Tagged27(30031))) < 0.5 && lv.padOff[2] && lv.padOff[5], String.Format("pit 54 on the eve %.0f, AFTER %.0f; its pad done AFTER %d, on the eve %d; pads done in all %d (pits 63, 25 AFTER at %.0f, %.0f, on the eve %.0f, %.0f)", FZ(Tagged27(40031)), FZ(Tagged27(30031)), lv.padOff[2], lv.padOff[5], lv.padsOff, FZ(Tagged27(30014)), FZ(Tagged27(30030)), FZ(Tagged27(40014)), FZ(Tagged27(40030))));
 		// AFTER, just inside The Chasm (put down there): what was done on the eve is so
 		if (At()) { Calm(mo); PoseAt(mo, AX + CH, 40, false); }
 		if (Seg(5) && tt == 4)
@@ -1961,11 +1976,12 @@ class Map27Test : HingeTest
 			Check("warAfterLiveTheEveAsleep", ok && lv.live == 0 && lv.switches == 2, Tenants27(0) .. " | " .. Tenants27(1));
 		}
 		// a tenant killed AFTER: dead on the eve
-		if (At()) { victim = Alive(0); victimPair = Pair(victim); if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None'); }
+		if (At()) { victim = Alive(0); victimPair = Pair(victim); killsWas = lv.twinKills; if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None'); }
 		if (Seg(35) && tt == 34)
 		{
-			Actor e = victimPair >= 0 ? lv.monE[victimPair] : null;
-			Check("warKilledAfterDeadOnTheEve", victim && victim.health <= 0 && (!e || e.health <= 0), e ? Where(e) .. String.Format(" hp %d", e.health) : "gone");
+			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null, e = victimPair >= 0 ? lv.monE[victimPair] : null;
+			Check("warKilledAfterDeadOnTheEve", victimPair >= 0 && (!a || a.health <= 0) && (!e || e.health <= 0) && lv.twinKills == killsWas + 1,
+				String.Format("AFTER's %s, the eve's %s (a lost soul leaves nothing)", a ? Where(a) : "gone", e ? Where(e) .. String.Format(" hp %d", e.health) : "gone"));
 		}
 		// AFTER: doorway 3 (The Chasm's door's old self, id's door, the yellow card's lock), held open while measured
 		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
