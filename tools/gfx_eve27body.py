@@ -11,7 +11,8 @@ package always (as gfx_eve27.ART is): sprites AJEP, AJEQ, AJER (26 frames each, 
 A body (FURN) is given from its back's middle M, along the wall t (u) and out of it n (v), its height z over the
 floor, as bench() gives the store's: each part (key, u, v, z, face[, scale]): face "n" stands square to n (a
 front, a back), "t" square to t (an end); a flat lies at z with its picture's row 0 toward the back (v smaller)
-and its columns along t; a free part stands at (u, v) with its foot at z. A key "art:<ART key>" is a picture of
+and its columns along t (drawn so; make() turns its rows over, A.laid(), as GZDoom lays a flat sprite's row 0 at
+its front); a free part stands at (u, v) with its foot at z. A key "art:<ART key>" is a picture of
 gfx_eve27.ART (the piece's own front as it was drawn) standing as the body's face, at its scale. A wall part's picture
 is seen from n (or t) as drawn; an end's column 0 is the body's front edge.
 
