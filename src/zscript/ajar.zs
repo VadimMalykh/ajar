@@ -1351,6 +1351,7 @@ class AjarHandler : EventHandler
 
 	void TakeLeaning(AjarDoor d, Actor user)
 	{
+		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");
@@ -1687,6 +1688,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
+		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

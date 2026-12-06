@@ -1134,3 +1134,28 @@ map JIGSAW "Ajar: the jigsaw wall lab"
 	music = ""
 	EventHandlers = "JigsawLock", "JigsawTest"
 }
+
+// The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):
+// lines by the clock, the bridge felled THEN, the stand. THEN the night of the 13th (its sky by a sky transfer), NOW
+// a quarter to noon. MAP=NIGHT ./run.sh; MAP=NIGHT MODE=1..7 tools/smoke.sh.
+map NIGHT "Ajar: the night lab"
+{
+	next = "NIGHT"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "AJ22SKY", 0
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "AjarNight", "NightTest"
+}
+
+// The night lab's things (src/zscript/night.zs)
+DoomEdNums
+{
+	20380 = NightClock                // a stop's clock (or the master), THEN; it draws its NOW self
+	20381 = NightFixture              // a clock's winder (args[1] 0) or stop switch (1), THEN; its NOW self dead
+	20382 = NightFelled               // the bridge's long cause: felled THEN by its lever, for good
+	20383 = NightDeck                 // a deck at one time: its sectors go down when the cause is set
+	20384 = NightStand                // the stand: where a door leans, taken from the hands
+	20385 = NightLine                 // a line's shutter by the clock, and its hour plate
+}
