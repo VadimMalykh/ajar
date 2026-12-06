@@ -1747,7 +1747,7 @@ class Map27Test : HingeTest
 	int Pair(Actor a) { int i = lv.monA.Find(a); if (i < lv.monA.Size()) return i; i = lv.monE.Find(a); return i < lv.monE.Size() ? i : -1; }
 	Actor TwinOf(Actor a) { int i = Pair(a); if (i < 0) return null; return lv.monA[i] == a ? lv.monE[i] : lv.monA[i]; }
 	bool OutOfIt(Actor a) { return a && a.health > 0 && Map27.CopyOf(a) < 0 && !lv.InChasm(a.pos.xy); }
-	int Fire(int k) { int n = 0; for (int i = 0; i < lv.monA.Size(); i++) n += FiredBy(Tenant(k, i)) + DamageFrom(players[consoleplayer].mo, Tenant(k, i)); return n; }
+	int Fire(int k) { int n = 0; for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a) n += FiredBy(a) + DamageFrom(players[consoleplayer].mo, a); } return n; }     // (a gone one: not null, which is the floor's)
 	string Tenants27(int k)
 	{
 		string s = "";
@@ -1907,15 +1907,24 @@ class Map27Test : HingeTest
 		{
 			int awake = 0;
 			for (int i = 0; i < lv.monA.Size(); i++) { Actor e = lv.monE[i]; if (e && e.target == mo && !e.InStateSequence(e.CurState, e.SpawnState)) awake++; }
+			// (AFTER's twin is set where the eve's stands once a tic, by map27.zs's WorldTick: it may be a tic behind, by
+			// the eve's last step and last wound)
 			bool held = true;
+			string off = "";
 			for (int i = 0; i < lv.monA.Size(); i++)
 			{
 				Actor a = lv.monA[i], e = lv.monE[i];
-				if (a && e && a.health > 0 && (!a.bDormant || a.target || (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length() > 0.5 || a.health != e.health)) held = false;
+				if (!a || !e || a.health <= 0) continue;
+				double d = (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length();
+				if (!a.bDormant || a.target || d > e.vel.xy.Length() + 0.5 || a.health < e.health)
+				{
+					held = false;
+					off = off .. String.Format("pair %d: dormant %d, target %d, %.1f from its twin's place (its speed %.1f), health %d / %d; ", i, a.bDormant, a.target != null, d, e.vel.xy.Length(), a.health, e.health);
+				}
 			}
 			Check("warEveTenantsWake", awake > 0, String.Format("%d after him; ", awake) .. Tenants27(1));
 			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
-			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, "AFTER's: " .. Tenants27(0));
+			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
 			heard = false;
 		}
 		// the nukage and the lava (pit 54) hurt on the eve
