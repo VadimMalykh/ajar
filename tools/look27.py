@@ -6,9 +6,15 @@ classic.Piece) and own_look() for the eve's rooms of Ajar's own map (the night r
 The house always was the Institute's: on the eve it wears MAP11's look 3, "Post Box" (tools/gfx_institute.py, names
 AJI<part>3), room by room, on id's geometry. Only textures, flats, light and dressing things change; heights, lines'
 specials, the puzzle's things, the doors and the frames do not. AFTER (Doom's time) and The Chasm (id's at both times)
-are not touched. Stage 1 is plain (the look pass with shots is stage 3): the rooms are the try-out's reading of
-Refueling Base (tools/looktry.py HAND["MAP10"], each place one of the Institute's room kinds), the yard keeps its sky
-and the round hall its opening, no pictures are hung.
+are not touched. Stage 1 was plain: the rooms are the try-out's reading of Refueling Base (tools/looktry.py
+HAND["MAP10"], each place one of the Institute's room kinds). The look pass (stage 3, PLAN.md "MAP27 on Refueling Base:
+the eve's look pass (built 2026-12-06)") changes which kind some places are (RECAST: the round hall's pods are booths,
+the cloakroom; the caves the Institute's cellars, the pump room) and what covers the sky: nothing on the eve's house
+is under the sky. The yard is a roofed gallery (ROOFED: the hall's lit ceiling at id's heights, its lights steady),
+its three lamp posts in the walls' niches filled to the roof (POSTS); the round hall's opening a roof-light
+(ROOF_LIGHT: gfx_institute's AJIKR3, glazed panes, and the hall's brightest light, 255, under it). The pods' faces
+toward the hall wear the booth's wall (POD_FACES); their nukage is gone (a room's floor), the nukage cave's is water
+(WATER: Doom's FWATER1, harmless). No pictures are hung.
 
 AJAR_LOOK27 (the build's switch):
   unset, 1   the Institute's look, and on the eve the Institute's own doors: doors 1, 2, 3 and the night room's are the
@@ -60,16 +66,35 @@ ROWS = {                    # an Institute room kind: its wall, floor, ceiling (
 LOOK = 3                    # the Institute's look: MAP11's Post Box
 HEIGHT = {"CK": 160, "PU": 192, "EV": 160}       # gfx_institute.HEIGHT; every other wall 256
 CUT = (149, 78, 79, 80, 81, 85, 74, 75, 76)      # map_vacant: id's exit and the two back passages, cut away
+# the look pass (stage 3): places whose kind is not the try-out's, each a place of its own
+RECAST = (
+    ("cloakroom", (98, 112, 110, 111, 113, 114, 115, 116)),    # the round hall's four pods (and their arches): booths
+    ("pump", (117,)),                                           # the cave way south-west of the round hall
+    ("pump", (118, 109)),                                       # the round cave
+    ("pump", (156, 150, 155, 154, 153)),                        # from it to the octagon (id's grey cement, a cave's)
+    ("pump", (167, 168, 169, 170, 171, 173, 184, 185, 179, 183, 180, 181, 182)),   # the cyberdemon's cave, its stair,
+)                                                               # ledge, bay and the two windows (id's grating kept)
+ROOFED = (40, 41, 103, 104, 105)    # the yard: a gallery, roofed with its row's (the hall's) ceiling at id's height
+POSTS = (48, 102, 106)              # the yard's lamp posts, 32 by 32 in its walls' niches: filled to the roof
+ROOF_LIGHT = (95,)                  # the round hall's opening to the sky: the roof-light
+ROOF_LIGHT_FLAT = "KR"              # (gfx_institute.roof_light: look 3 only)
+BRIGHT = ((47, 95), 255)            # the round hall's middle, under the roof-light: its brightest light
+LIGHT_FX = (1, 2, 3, 4, 8, 12, 13, 17)   # Doom's blinking and flickering sectors: steady under the yard's roof
+POD_FACES = (96, 40)                # the hall's sides within this of a pod's box: the faces toward it, the booth's wall
+WATER = ((139, 127, 140), "FWATER1")    # the nukage cave by the start: water on the eve (Doom's, harmless)
 
 
 def _places():
     """place: (its row, its sectors), from the try-out's reading of Refueling Base (looktry.HAND["MAP10"])."""
     import looktry
     out = {}
+    recast = {s for _, secs in RECAST for s in secs}
     for k, (kind, secs) in enumerate(looktry.HAND["MAP10"]):
-        keep = tuple(s for s in secs if s not in CUT)
+        keep = tuple(s for s in secs if s not in CUT and s not in recast)
         if keep:
             out[f"R{k}"] = (kind, keep)
+    for k, (kind, secs) in enumerate(RECAST):
+        out[f"L{k}"] = (kind, secs)
     return out
 
 
@@ -133,7 +158,29 @@ def apply(p, doors, look):
     row = row_of(p)
     keep = {d[k] for d in doors.values() for k in KEEP_LINES_OF}
     sky = {i for i, s in enumerate(p.sectors) if s is not None and s["textureceiling"] == SKY}
+    assert sky == set(ROOFED + POSTS + ROOF_LIGHT), f"MAP27's eve: id's sky over {sorted(sky)}"
     secs = p.sectors
+    for s in POSTS:                                         # (no way changes: a post stood 248 high)
+        secs[s]["heightfloor"] = secs[s]["heightceiling"]
+    # the pods' boxes (with their arches): the hall's sides within POD_FACES[1] of one face a pod
+    hall, near = POD_FACES
+    pods = PLACES["L0"][1]
+    pod_box = []
+    for s in pods:
+        xs, ys = [], []
+        for l in p.lines:
+            if l is None:
+                continue
+            if any(k in l and p.sides[l[k]]["sector"] == s for k in ("sidefront", "sideback")):
+                for v in (l["v1"], l["v2"]):
+                    xs.append(p.verts[v][0])
+                    ys.append(p.verts[v][1])
+        pod_box.append((min(xs) - near, min(ys) - near, max(xs) + near, max(ys) + near))
+
+    def faces_pod(i):
+        a, b = p.verts[p.lines[i]["v1"]], p.verts[p.lines[i]["v2"]]
+        return any(all(x0 <= v[0] <= x1 and y0 <= v[1] <= y1 for v in (a, b)) for x0, y0, x1, y1 in pod_box)
+    pod_faces = []
     count = {}
     for place, (r, ss) in PLACES.items():
         count[r] = count.get(r, 0) + len(ss)
@@ -166,6 +213,9 @@ def apply(p, doors, look):
             S, O = secs[s], secs[o] if o is not None else None
             F, C = S["heightfloor"], S["heightceiling"]
             wall = YARD_WALL if s in sky else ROWS[row[s]][0]
+            if s == hall and faces_pod(i):
+                wall = ROWS["cloakroom"][0]
+                pod_faces.append(i)
             parts = [q for q in ("texturetop", "texturemiddle", "texturebottom") if sd.get(q) and sd[q] != "-"]
             if not parts:
                 continue
@@ -224,27 +274,39 @@ def apply(p, doors, look):
     NOTES.append(f"MAP27 the eve's look: {walls} wall textures laid ({stacks} stacks, {risers} risers, {yards} round "
                  f"the yards); kept: the hinge doorways' face lines {sorted(keep)}, mids that bar a way "
                  f"{kept_mids or 'none'}; mids that only dressed, gone: {gone_mids or 'none'}")
+    NOTES.append(f"MAP27 the eve's look: the hall's faces toward its pods, the booth's wall: lines {sorted(set(pod_faces))}")
     # floors, ceilings, light
     liquid = []
+    water, wflat = WATER
     for i, s in enumerate(secs):
         if s is None:
             continue
         r = ROWS[row[i]]
         if s["texturefloor"].startswith(LIQUID):
-            liquid.append(f"{i} ({s['texturefloor']})")
-            s["texturefloor"] = T("FP")
+            # id's liquid: water in the nukage cave, the pump room's wet floor in the cellars, else the room's floor
+            s["texturefloor"] = wflat if i in water else T("FP") if row[i] == "pump" else T(r[1])
+            liquid.append(f"{i} ({p.doom['sectors'][i]['ftex']}: {s['texturefloor']})")
             if p.doom["sectors"][i]["special"] in DAMAGE:
                 s.pop("special", None)
         else:
             s["texturefloor"] = T(r[1])
-        if s["textureceiling"] != SKY:
-            s["textureceiling"] = T(r[2])
+        # the sky (the yard, the round hall's opening): roofed; the roof-light over the round hall's middle
+        s["textureceiling"] = T(ROOF_LIGHT_FLAT) if i in ROOF_LIGHT else T(r[2])
+        if i in sky and p.doom["sectors"][i]["special"] in LIGHT_FX:
+            s.pop("special", None)
         s["lightlevel"] = max(LIGHT_FLOOR, s["lightlevel"])
+    lit, level = BRIGHT
+    for i in lit:
+        secs[i]["lightlevel"] = level
+    NOTES.append(f"MAP27 the eve's look: id's sky over sectors {sorted(sky)} roofed: the yard {list(ROOFED)} with "
+                 f"{T(ROWS[row[ROOFED[0]]][2])} (its lights steady), its posts {list(POSTS)} filled to the roof, the round "
+                 f"hall's opening {list(ROOF_LIGHT)} the roof-light {T(ROOF_LIGHT_FLAT)}, light {level} over {list(lit)}")
     ls, pan = LAMP_SECTOR
     secs[ls]["textureceiling"] = T("KQ")
     secs[ls]["xpanningceiling"] = float((secs[ls].get("xpanningceiling", 0) + pan) % 64)
     secs[ls]["ypanningceiling"] = float((secs[ls].get("ypanningceiling", 0) + pan) % 64)
-    NOTES.append(f"MAP27 the eve's look: liquid floors made FP, their damage off: {', '.join(liquid) or 'none'}; KQ on "
+    NOTES.append(f"MAP27 the eve's look: id's liquid floors (water, the wet floor FP or the room's), their damage off: "
+                 f"{', '.join(liquid) or 'none'}; KQ on "
                  f"sector {ls}")
     # the candles and torches (the lab's take made them lamps): out
     gone = 0

@@ -735,6 +735,40 @@ class Map27Test : HingeTest
 		}
 		Seg(160);                                       // (back up before the next)
 	}
+	// the eve's look pass (stage 3, tools/look27.py): no sky over the eve's house (id's MAP10 box: The Chasm, the night
+	// room and the found room are outside it); the round hall's roof-light the brightest (47, 95: 255); no liquid floor
+	// but the nukage cave's (127, 139, 140), which is water and harmless
+	bool InHouse(Sector s) { Vector2 c = s.centerspot - E(0, 0); return when.TimeOf(s.centerspot) == AjarHinge.EVE && c.x > -1952 && c.x < 2240 && c.y > -1920 && c.y < 2304; }
+	void EveLook()
+	{
+		int skies = 0, liquids = 0, waters = 0, eveSkies = 0;
+		string s1 = "", s2 = "", s3 = "";
+		static const string liq[] = { "NUKAGE", "FWATER", "BLOOD", "SLIME0", "LAVA" };
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			if (when.TimeOf(s.centerspot) != AjarHinge.EVE) continue;
+			bool sky = s.GetTexture(Sector.ceiling) == skyflatnum;
+			if (sky) { eveSkies++; s3 = s3 .. String.Format("%d (%.0f,%.0f) ", i, s.centerspot.x, s.centerspot.y); }
+			if (!InHouse(s)) continue;
+			if (sky) { skies++; s1 = s1 .. String.Format("%d (%.0f,%.0f) ", i, s.centerspot.x, s.centerspot.y); }
+			string f = TexMan.GetName(s.GetTexture(Sector.floor));
+			for (int k = 0; k < 5; k++)
+			{
+				if (f.IndexOf(liq[k]) != 0) continue;
+				Vector2 c = s.centerspot - E(0, 0);
+				bool cave = c.x > -1856 && c.x < -808 && c.y > 1344 && c.y < 2176;
+				if (f ~== "FWATER1" && cave && s.damageamount == 0) waters++;
+				else { liquids++; s2 = s2 .. String.Format("%d %s (%.0f,%.0f) damage %d; ", i, f, c.x, c.y, s.damageamount); }
+			}
+		}
+		Info("the eve's sectors under the sky (all, The Chasm's too): " .. (s3 == "" ? "none" : s3));
+		Check("eveHouseRoofed", skies == 0, String.Format("%d of the eve's house's sectors under the sky: %s", skies, s1));
+		Sector rl = level.PointInSector(E(-608, 1024)), rm = level.PointInSector(E(-608, 1300)), rh = level.PointInSector(E(-608, 400));
+		Check("eveRoofLightBrightest", rl.lightlevel == 255 && rm.lightlevel == 255 && rh.lightlevel < 255 && TexMan.GetName(rl.GetTexture(Sector.ceiling)) ~== "AJIKR3",
+			String.Format("under the roof-light %d (%s), round it %d, the hall %d", rl.lightlevel, TexMan.GetName(rl.GetTexture(Sector.ceiling)), rm.lightlevel, rh.lightlevel));
+		Check("eveNoLiquidButWater", liquids == 0 && waters == 3, String.Format("liquid floors %d %s; the nukage cave's water, harmless: %d sectors", liquids, s2, waters));
+	}
 	void EveHouse(Actor mo)
 	{
 		// the teleporters' middles (id's 903, 904, 905, 907, 1011); the parts' seeds (W the start, ST, HL, XA)
@@ -773,6 +807,7 @@ class Map27Test : HingeTest
 				Check("evePart" .. part[p], alone && holds, String.Format("%s: %d sectors, %s, %s", part[p], reached.Size(), alone ? "no other part's seed" : "reaches another part", holds ? "its places in it" : "a place of its missing"));
 			}
 			Info("the eve's parts: " .. sizes);
+			EveLook();
 		}
 		// the nukage (98) stood in, not in god mode: harmless on the eve, AFTER as id made it
 		if (At()) { PoseT(mo, 2, -181, 666, 0); mo.player.cheats &= ~CF_GODMODE; mo.A_SetHealth(100); }
@@ -1399,7 +1434,8 @@ class Map27Test : HingeTest
 				if (a.TestMobjLocation() && a.CurSector.floorplane.ZAtPoint(to) - was.z < 25) moved = true;
 				else a.SetOrigin(was, false);
 			}
-			Info(String.Format("aside for the shot: %s from (%.0f,%.0f) %s", a.GetClassName(), was.x, was.y, moved ? String.Format("to (%.0f,%.0f)", a.pos.x, a.pos.y) : "not moved"));
+			if (!moved) a.bInvisible = true;          // (no room aside: out of the shots)
+			Info(String.Format("aside for the shot: %s from (%.0f,%.0f) %s", a.GetClassName(), was.x, was.y, moved ? String.Format("to (%.0f,%.0f)", a.pos.x, a.pos.y) : "not moved: hidden"));
 		}
 	}
 	void Views27(Actor mo)
@@ -1494,6 +1530,25 @@ class Map27Test : HingeTest
 		if (tic == 20 + 70 * 53 + 10) { Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
 		V(mo, 54, A(-928, -2040), 90, "AFTER: the gate open (the lever pulled on the eve)");
 		V(mo, 55, A(-928, -1900), 90, "AFTER: the secret way out, north from the gate");
-		cur = 20 + 70 * 55 + 30;
+		// the eve's look pass (stage 3): its places on the eve and AFTER side by side (id's monsters out of the line)
+		VP(mo, 56, (544, -100), 90, "the yard, north", 0);
+		VP(mo, 58, (-560, -40), 64, "the round hall from the neck's mouth, past the pods: its middle (the roof-light on the eve, a band under the hall's ceiling from here)", -8);
+		VP(mo, 60, (0, 780), 175, "the round hall from its east side: its middle (the roof-light on the eve)", -24);
+		VP(mo, 62, (-608, 440), 90, "a pod (113) from outside, through its arch", 0);
+		VP(mo, 64, (-608, 664), 270, "a pod (113) from inside, out through its arch", 0);
+		VP(mo, 66, (-1300, -330), 150, "the round cave (109, 118)", 0);
+		VP(mo, 68, (-1720, 260), 78, "the cave way (117), north up its west branch", 0);
+		VP(mo, 70, (-1250, 1700), 135, "the nukage cave by the start (127, 139) from 119", 15);
+		VP(mo, 72, (-1040, -1400), 185, "the cyberdemon's cave from the stairs' top (the annex's north end: the stairs see none of it)", 0);
+		VP(mo, 74, (-1780, -1696), 10, "the cyberdemon's cave from the ledge's mouth", 10);
+		cur = 20 + 70 * 75 + 30;
+	}
+	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
+	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)
+	{
+		Vector2 d = (cos(ang), sin(ang));
+		if (Before(n + 1)) Aside(A(p.x, p.y), A(p.x, p.y) + d * 1200, 48);
+		V(mo, n, E(p.x, p.y), ang, "the eve: " .. what, pitch);
+		V(mo, n + 1, A(p.x, p.y), ang, "AFTER: " .. what, pitch);
 	}
 }
