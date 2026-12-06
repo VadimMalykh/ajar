@@ -195,8 +195,15 @@ class Map27 : EventHandler
 			{
 				Sector s = level.sectors[si];
 				if (secE.Find(s) < secE.Size()) continue;
-				Sector so = level.PointInSector(Twin(s.centerspot, 1));
-				if (so && Copy(so) == 0) { secE.Push(s); secA.Push(so); }
+				// its twin: AFTER's sector of the same tag less EVE_TAGS whose centre is its centre less SHIFT (not the
+				// sector at that point: a pit's centre may lie in its ring or a ledge)
+				let ia = level.CreateSectorTagIterator(l.args[0] - EVE_TAGS);
+				int sa;
+				while ((sa = ia.Next()) >= 0)
+				{
+					Sector so = level.sectors[sa];
+					if (Copy(so) == 0 && (so.centerspot - Twin(s.centerspot, 1)).Length() < 1) { secE.Push(s); secA.Push(so); break; }
+				}
 			}
 		}
 		if (CVar.GetCVar("ajar_autotest").GetInt())

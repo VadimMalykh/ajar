@@ -1303,7 +1303,7 @@ class Map27Test : HingeTest
 			Check("idsSphereInTheBayAfter", sp != null, sp ? Where(sp) : "none");
 			bool eveSphere = false;
 			si = ThinkerIterator.Create("InvulnerabilitySphere");
-			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.EVE) eveSphere = true;
+			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.EVE && !lv.InChasm(a.pos.xy)) eveSphere = true;     // (The Chasm's own on the eve: its tenants' world, map27.zs)
 			Check("bayEmptyOnTheEve", !eveSphere && !F(FD_E).door, Line_(FD_E));
 		}
 		// 1: the ten-year door taken AFTER; before it is hung, the found frame's twin refuses it (the found door hangs
@@ -1894,7 +1894,7 @@ class Map27Test : HingeTest
 		// (buddha mode: hurt, never killed)
 		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; }
 		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
-		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448);
+		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
 		if (Seg(300) && tt == 299)
 		{
 			int awake = 0;
@@ -2018,15 +2018,15 @@ class Map27Test : HingeTest
 		{
 			// the eve's tenants (live: the player is on the eve), three of them in view beyond the door
 			vCaco = Alive(1, "Cacodemon");
-			static const double ax[] = { -1330, -1450, -1450 };
-			static const double ay[] = { -768, -690, -850 };
+			static const double ax[] = { -1300, -1450, -1450 };      // (the cacodemon over the ledge, the lost souls over the pit at the ledge's height)
+			static const double ay[] = { -772, -690, -850 };
 			Array<Actor> put;
 			if (vCaco) put.Push(vCaco);
 			for (int i = 0; i < lv.monA.Size() && put.Size() < 3; i++) { Actor a = lv.monE[i]; if (a && a.health > 0 && a != vCaco) put.Push(a); }
 			for (int n = 0; n < put.Size(); n++)
 			{
 				Vector2 p = K(ax[n], ay[n], 2);
-				put[n].SetOrigin((p, FloorAt(p) + 24), false);
+				put[n].SetOrigin((p, max(FloorAt(p), 0) + 8), false);
 				put[n].angle = 0;
 			}
 			Info("views: the eve's tenants " .. Tenants27(1));
