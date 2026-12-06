@@ -1122,5 +1122,5 @@ def make(out):
     """Every part's sprite (in the package always, as gfx_eve27.ART: nothing shows them unless the eve's things are
     switched on, tools/eve27.py)."""
     for i, (key, _, kind) in enumerate(PARTS):
-        im = part(key)
+        im = A.laid(part(key)) if kind == "flat" else part(key)       # tops drawn row 0 at the back: A.laid()
         out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h // 2 if kind == "flat" else im.h))

@@ -254,7 +254,7 @@ def furn(d, name, line=None, at=None, back=False, xy=None, angle=None, z=0, keep
         n = max(1, math.ceil((W - D / e) / (D / e)) + 1)
         for k in range(n):
             u = 0 if n == 1 else -W / 2 + D / 2 + k * (W - D) / (n - 1)
-            d.put(None, "solid", *P(u, D / 2), 0, round(r, 1), 0)
+            d.put(None, "solid", *P(u, D / 2), 0, max(1, round(r)), 0)     # (UDMF: an integer)
     BODIES.append((d.row, name, *P(0, D / 2), round(an)))
 
 

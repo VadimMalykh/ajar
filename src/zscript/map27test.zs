@@ -1747,7 +1747,7 @@ class Map27Test : HingeTest
 		V(mo, 49, Eb(-1505, 86), 86, "the eve, G12: the drums from the front", 12);
 		V(mo, 50, Eb(-1627, 811), 40, "the eve, G12: the workbench from a slant", 12);
 		V(mo, 51, Eb(-1655, 888), 0, "the eve, G12: the workbench from the front", 12);
-		V(mo, 52, Eb(-1324, -895), 130, "the eve, G13: the filing from a slant");
+		V(mo, 52, Eb(-1466, -880), 62, "the eve, G13: the filing from a slant");
 		V(mo, 53, Eb(-1420, -930), 90, "the eve, G13: the filing from the front");
 		cur = 20 + 70 * 53 + 30;
 	}
