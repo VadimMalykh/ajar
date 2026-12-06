@@ -305,7 +305,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   (the door type and what the engine does with monsters at an old door), then the second version's outline with
   both in it, to be read by him before it is built: "MAP27: the Flip door and the tenants, decided", at the end.
 - **A: an effect from the list for MAP27** (Vadim, 2026-12-06: "From Effects - yes let's take something to the
-  map27"). Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
+  map27"). **Open again**: the effect Claude chose is MAP15's own and not new; the unused effects are the
+  jigsaw wall, triangle rooms and the model room ("The ideas of the plan, checked against the built levels", at the
+  end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
 - **A: what The Chasm is on the eve is not told.** Vadim, 2026-12-06: behind the Doom door on the eve "it's not
@@ -40886,7 +40888,185 @@ and its booths have the place for them, the offices and the lodge one each) show
 tenants standing in it, where they stand AFTER; turned round, nobody. It is the eve's own sight, and it is what idea 2
 lacks: the player lays the house out for the tenants AFTER on an empty eve, and the mirrors are where he reads who
 lives where. Wall mirrors are built and tested (MAP15, the mirror lab); the flag that hides a thing everywhere but in
-a mirror has never been tried here: a lab's point first. Looked at and not taken for this level: the jigsaw wall and
+a mirror has never been tried here: a lab's point first. **(Wrong: the flag was tried on 2026-11-18, "The first tests,
+run", 4, and MAP15 is built on it. See "The ideas of the plan, checked against the built levels", at the end.)** Looked at and not taken for this level: the jigsaw wall and
 the inside-out room (four and six doors of their own, and the engine never asked for the first), the round room (the
 round hall is the part he wants least seen), honeycomb and triangle rooms (slanted recesses, never tested), the model
 room (weakest).
+
+## The ideas of the plan, checked against the built levels (2026-12-06, a reader on Opus; read by the session)
+
+Made because the list of 2026-12-06 was wrong ("MAP27: Vadim's answers on the ideas and on The Chasm's eve"). One
+reader went through the built levels' own sections against each idea's first description, judging by what a level
+does and not by the idea's name. 58 ideas of the three lists. Its limit, in its own words: it read the built
+sections and searched names and synonyms, not every line of this file, and did not open the generators; something
+built under yet another name can still be missing from USED, which would make a row USED and never make an UNUSED row
+wrong the other way. Line numbers are this file's on 2026-12-06 and move whenever "Owed" at the top is edited.
+
+**What it changes for MAP27** (the session, Claude on Fable; told to Vadim the same day).
+- *The Flip door* is unused: it stands as MAP27's new thing.
+- *The tenants set on each other* (idea 2, which he took on Claude's word that it was unused) is built three times,
+  each time optional: MAP13 (the barons and the mancubi through GREEN and BLUE), MAP26 (YELLOW hung facing the horde)
+  and MAP23 (the mancubus and the hell knight). What no level has: the fight laid out ten years ahead on an empty
+  eve, and the set-up being needed. Whether it stays in MAP27 on those terms is his to say again.
+- *Things only a mirror shows* (the effect Claude chose for him) is the whole of MAP15 and MAP32's secret, and the
+  flag was tested on 2026-11-18. Claude's note that it "has never been tried here" was wrong, and a worker sent to
+  test it was stopped (task `mirror-only-lab`, dropped, nothing merged). The variant (the eve's mirrors show who
+  stands in the room AFTER) is a new use of an old effect. The effects no level has: the jigsaw wall (six far sides
+  side by side, six frames in a row elsewhere; in order one wide window, out of order a scrambled picture; the
+  engine never asked whether something wider than one door passes two neighbouring openings), triangle rooms, the
+  model room.
+- No list of "unused ideas" is to be made from names again: this table is the list, and whoever builds one of its
+  UNUSED or PARTLY rows moves the row here in the same task.
+
+### Ideas "still unused": an audit against what the levels do
+
+Source: `/data/src/doom/doomer/ajar/PLAN.md` as of 2026-12-06 (40,893 lines). Line numbers are that file's.
+The three lists audited: 2026-11-23 (L10794-10831), 2026-11-27 (L21731-21769), 2026-12-06 (L40755-40776).
+Method: each idea's first description was found, then the built levels' and labs' own sections were read for what
+the player meets there, under any name. "Needed" = on the level's only way through; "optional" = a choice, cache,
+secret or sight. Where only a lab has it, that is said.
+
+#### The table
+
+| # | Idea | First description (line) | Verdict | Where it is built, and in what form | What is still untried |
+|---|---|---|---|---|---|
+| 1 | Flip door | "two-coloured, with two far sides ... Each time it is taken down and hung again it opens onto the other" (L1661-1667; table L564) | UNUSED | Nothing built. Decided for MAP27's second version; the flip lab is only specified (L40778-40793) | All of it |
+| 2 | One-way door | "You can pass, things on the far side cannot" (L559) | UNUSED (as a door) | No carried one-way door anywhere. Fixed one-way passages exist: turnstiles from MAP05 on (L3434), MAP23's one-way round (L36172), MAP18/19 one-sided doorways | A carried door with that rule |
+| 3 | Small door | "Hatch-sized: objects and small enemies only" (L561); "a hatch: shots and sight, no walking" (L3286) | PARTLY | Fixed hatches only: MAP13 grilles "shots and sight, no walking" (L3674-3675); MAP17 press hatch 40 high, crates pass, player and monsters do not (L4505-4506); MAP23 feeding hatches and the kennel row's openings (L36049-36052) | A carried, hangable hatch-sized door |
+| 4 | Heavy door | "Slow to carry, cannot be unhinged by enemies" (L560) | PARTLY | "Cannot be unhinged": MAP24's old door, "Rusted to its frame" (L23228, taken as the Heavy door at L23277); nailed doors MAP05-16 (L4117-4121); MAP16's fixed head leaf (L4144-4146) | "Slow to carry"; a heavy door the player does carry |
+| 5 | Tilted door | "Far side is a floor or ceiling: you fall out of it" (L562) | UNUSED | Never asked of the engine (L40739-40742) | All of it |
+| 6 | Wardens | "cannot pass through doors at all; block frames with their bodies" (L579) | PARTLY | MAP23: the big specimens are wider than a frame, so their bones are only made where they live (L21712-21714, L22030-22031); the cyberdemon is penned in its own run, not led through a door (L22638-22647) | A monster that blocks a frame with its body; note MAP26 made doors 128 wide so the cyberdemon does pass (L31033-31034) |
+| 7 | Squatters | "live on a door's far side and come out when it is hung" (L580) | USED | MAP26: tenants behind the hub's far sides, the cyberdemon in K behind YELLOW, which walks out of a plain gate (L30909, L33354-33355), needed (YELLOW is on the way, L30916). Earlier form: MAP12's car arrives with demons that come out of whatever door opens onto it (L3588-3590) | - |
+| 8 | The bottle | "Lead followers into a loop, step out sideways, take the door: they are shut in a pocket" (L3319-3320) | USED | MAP23: the guards led through the clocked door, sideways through a turnstile, penned THEN and the door taken down (L22626-22637), needed in some form on every wing (L22670-22671) | - |
+| 9 | The roundabout (and the reader "direction") | "with doors for the way back the player closes a circuit that runs one way only" (L3329-3330); reader "Direction: a circuit one way round" (L4061) | PARTLY | MAP23 third version: the keeper's round, a circuit one way by two turnstiles, optional (fetches the pens' prizes) (L36087-36098, built L36172-36176); MAP19's courts entered by a door's far side or a squeeze and left by a one-way turnstile (L11363-11367) | A circuit whose one-way leg is fixed and whose way back the player builds with doors, read by something (no reader of "direction" exists) |
+| 10 | Train of rooms | "Modules with a far side at one end and a frame at the other: the order of hanging is the order of the rooms" (L3327-3328) | USED | MAP17: each station has its own colour's far side at the inlet and an empty frame at the outlet; the doors hung write the order of rooms, read by the crate; needed (L4428-4432, L4520-4530; built L9232) | The player walking the train as a corridor (in MAP17 the crate rides it; the player walks it in part, L4530) |
+| 11 | Sight lines for monsters (incl. "two cells set on each other") | "The same for monsters: let two groups see each other and they fight" (L3317-3318) | USED | MAP13 step 3: GREEN and BLUE hung so the barons and mancubi fight through the doors, optional (L3618-3623, built L3685-3686); MAP26: YELLOW hung facing the horde, the cyberdemon and knights fight, optional (L30916-30920; rule built L31038-31047; second version L33363-33367); MAP23 third version: mancubus and hell knight set on each other, optional, BFG prize (L36047-36079, built L36159-36222) | Making it needed (L40721-40722 says it cannot be) |
+| 12 | The arrangement is the map | "Three frames ... reached only through the doors hanging in them ... moving a door changes what you can reach next" (L2573-2579) | USED | MAP19: courts entered only through what hangs in their frames (L11353-11362), needed; MAP24: hanging doors BEFORE lays out THEN and NOW (L23270-23271); MAP27: the house laid out on the eve (L37976-37981) | - |
+| 13 | Round the pillar | "a stub of wall from a pillar to the room's edge, a frame in each face ... one corner leads to two rooms" (L4039-4041) | USED | MAP18 rotunda: stub with frames 112 and 113 (L9483-9485, L10325-10326), tested (L10436-10437), optional (a megasphere by the stub, L10396) | Making it needed |
+| 14 | The room that is its own neighbour | "a Pair east to west and a plain door north onto its own far side south. Shots come back" (L4045-4046) | USED | MAP18: the square room, north joined to south for good, frames east and west (L9491-9492, L10337), tested both ways (L10438), optional (a soul sphere, L10397). MAP27's test has The Chasm opening onto itself (L39181) | Making it needed; the fight use ("the arena", L4075-4076) |
+| 15 | The way up is down | "A stairwell whose flights are gone ... One leaf at the foot and one at the head, and every floor is reached by going down" (L4023-4027) | USED | MAP16 first build (L4138-4150) and rebuilt: floors joined by drops only, the head's leaf fixed, the player's leaf hung at the foot is the way up, needed (L5694-5700, L5744-5750). Also MAP18's free stair (L10434-10435) and MAP19's sealed stair laps (L11409-11414) | - |
+| 16 | Canal lock (water through doors) | "The door to the reservoir floods the room it is hung in ... the player floats up to a high frame" (L3324-3326) | USED | MAP20 "High Water", needed (L12945-12962) | - |
+| 17 | Corridor of chosen length | "two Pair leaves in a long corridor cut its middle out or close it on itself" (L4042-4044) | USED | MAP18's delay lanes (L9435-9446); MAP19 register 5, needed (L11402-11408) | - |
+| 18 | Endless stair | "A Pair from the foot of a stair to its head: the stair only goes down and never ends" (L4018-4019) | USED | MAP16 (L4143-4150), MAP18 (L9478-9480), MAP19 register 6, needed (L11409-11414) | - |
+| 19 | Jigsaw wall | "Six far sides side by side ... six frames in a row elsewhere ... The order can be the lock" (L3300-3303) | UNUSED | Its engine test (something wider than one door through two openings) was never run (L3416, L4469-4472) | All of it |
+| 20 | Pinwheel | "A door on the wall at a right angle to its own far side: the room repeats turned" (L3298-3299) | USED | MAP19: register 3 "turned" (L11394-11397), and "round the corner": a Pair at a right angle (frame 125) turns the double, optional secret Room 13 (L32042-32063); MAP18's rotunda frames at right angles, tested "north wall into the west wall" (L10436-10437), optional | - |
+| 21 | Inside-out room (hall with no size) | "A thin booth in a square, a far side in each of its four faces; the four frames on the four walls of a hall" (L3294-3297) | USED | MAP18: the court's clock tower is the booth, four fixed faces onto the hall with no size (L9473-9474), tested (L10439-10440), optional; MAP19's gazebo, the same (L11443-11444, tested L11562-11563) | A version the player builds with carried doors (L40890) |
+| 22 | Honeycomb room | "In a six-sided room with three far sides and three frames ... the room repeats in every direction like a honeycomb" (L2550-2554) | USED | MAP18's six-sided hall: two slanted walls joined for good, a Pair in the straight walls makes the honeycomb (L9488-9491), tested (L10437-10438), optional (cells, L10396-10397). Engine test L3385-3392 | Making it needed |
+| 23 | Triangle rooms | "in a three-sided one, three colours tile the floor with triangles" (L2552-2553) | UNUSED | Engine test only (map ENG, L3388-3389); no level | All of it in a level |
+| 24 | Round room | "A round room (a dome) with frames all round its wall and a thing in the middle to fight round: which far side is behind you matters" (L2558-2559) | PARTLY | MAP18's rotunda: eight-sided, five frames, a pillar, "the arena" (L9384, L9483-9485); RED's ambush of 24 is fought there (L20835-20869) | A fight designed on which far side is behind (MAP18's fights were never tested with the frames, L10462) |
+| 25 | Things only a mirror shows | "Things only a mirror shows (the engine has a flag for it, to test in 4.12)" (L2565-2567) | USED | Flag tested and working (L3380-3384); MAP15: a target only the mirror shows opens the steel door north, needed (L4317-4318); 18 monsters only the panes show (L4320-4321, L4345-4346); PINK, the secret, a door only the glass shows (L4336-4339). MAP32 room 1's secret: a leaf only the glass shows (L9132-9134) | MAP27's variant (the eve's mirrors showing who stands there AFTER, L40883-40888) is new |
+| 26 | Model room | "the generator builds a room a second time at four times the size; a door into it makes you small" (L3306-3307) | UNUSED | Nothing. (MAP32's glass cases are half-size figures in a lit niche, a picture, not a room walked into: L6057-6077) | All of it |
+| 27 | Timetable | "Frames behind shutters that open by the clock: a link exists for part of the time, and a route is a set of connections to make" (L3341-3342) | PARTLY | MAP34 room 3 "the timetable": bridges stand and fall by an earlier self's lever throws, go 2 crosses each in its window, needed (L29418-29429, built L29475-29488); MAP33's gantry opens at 7:00 (L28498-28507); MAP32's "timetable" is only a forecast display of earlier selves (L6833-6848) | Frames behind clock-driven shutters; a route of door links made in time |
+| 28 | Skip forward | "Step out N seconds later; the world ran without you (monsters fought each other, a timed door opened)" (L769-771) | PARTLY | "Winding on": MAP31/MAP32 plates send a watched fight half a minute on, optional (L5632-5652); MAP33's wind plate winds the clock on to the gantry's opening time (L28508-28517). Long-time form: every THEN-to-NOW step of 21-27 | A step forward in which live monsters fight without the player (winding replays records) |
+| 29 | Two places at once | "The past you holds the pressure plate while you walk through the gate" (L743-744) | USED | MAP32 rebuilt (sprung frames held by earlier selves, needed; L5805-5816, L6145-6158); MAP33; MAP34; by paper in MAP19 | - |
+| 30 | The future as a warning | "An untouched door shows an aftermath scene ... You read it, then fight to make it not happen" (L761-764) | PARTLY | Weaker forms: MAP23's first sight is the big one's bones NOW, alive THEN (L22655-22656); MAP24's rusted GREEN seen before it is ever taken (L23275-23276, L23917); MAP32's cases show each room solved, "later" (L6062-6071, L6150-6151) | An aftermath the player acts to prevent |
+| 31 | The future as a contract; "On Loan" | "You may take something from the aftermath ... Then you owe it" (L765-768); "what is taken from now is owed to then" (L17156, L19205-19209) | USED | MAP34 room 6, the found door: taken NOW, owed, hung THEN in the same frame, needed (L29727-29732, L31155-31158); MAP27's secret way out, the found door, optional (L37996-38001); MAP25's YELLOW: MAP03's old door hung THEN by the player (L27603-27606); MAP34's credit gates, debts paid by later goes (L28714-28717, L28748-28753) | A level-wide loan rule: MAP25's ledger was built and taken out (L29166-29173, L38022-38023) |
+| 32 | Lift car sent up then as a bridge now | "A lift car sent up then stands rusted at that floor now: a bridge over its shaft" (L17138-17139) | USED | MAP24: the hoist left up BEFORE is the landing THEN and NOW, needed (L23904-23905, L23943-23944; "taken" L23274) | Still owed in MAP21 itself (L122) |
+| 33 | A door left hanging then, found hanging now | "Not in the first version: a plain door left hanging then and found hanging now" (L17121-17124) | USED | MAP24 (L23221-23232, needed); MAP25, MAP27 (old doors AFTER, L37970-37973) | - |
+| 34 | Water through a hung door between the times | "A valve left dripping then is a flooded cellar now" (L17133); "water NOW runs through an old door" (L23234-23237) | USED | MAP24: GREEN left THEN in the pump bay floods the sump NOW, needed (L23926-23928; L24503) | - |
+| 35 | A third time (Academy) and two clocked doors | "The third look, Academy (the 1950s), is a third time for a later level" (L17100-17101; table L17155) | USED | MAP24, needed (L23204-23219) | - |
+| 36 | Supplies put down in the peace | "where the player's own supplies are put down (nothing lies about in a town at peace ...)" (L19005-19007) | USED | MAP22 second version: three first-aid posts, put away THEN or not, optional (L30658-30665) | - |
+| 37 | Shutters and other long causes in the town | "which shutter is opened" (L19005-19006; named as left out L20599) | USED | MAP22: the depot's bus gate THEN, in the puzzle (L30651-30657, L30667); the kiosk's shutter, a secret (L30753) | - |
+| 38 | Lodgers in the new bus after the turn | named only, as left out of MAP22 (L20600-20601); MAP10's bus has lodgers in its empty frames (L2495) | UNUSED | Owed, MAP22 C item (L132-134); MAP22 left lodgers out (L20716-20717) | All of it |
+| 39 | "The pass desk" (11-27 list, under "Time, long") | Only description that fits "Time, long": MAP21's outline, "the pass desk's turnstile is shut for the night where now it lies broken" (L17178-17180) | UNCLEAR | MAP21 v1 keeps "turnstile shut for the night ... as the pocket" yet lists "the pass desk" as not in it (L17487-17489); MAP21's pass office THEN is a sealed booth, a secret (L19420-19428). MAP19's pass desks (plates that put the double back, L10868-10869) were built 2026-11-23 (L11563) and in every court 2026-12-05 (L39355): the 12-06 list takes the name as MAP19's | What the 11-27 list meant: the author's intent is not written down |
+| 40 | One-way sight in a fight | "from your side you see the monsters and can shoot them; they ... do not see you" (L6425-6427) | PARTLY | Lab only for the doorway form (L10120-10132). MAP18's doorways are blind both ways with fences, "no one-way sight in a fight" (L9533-9536, L10611-10616). MAP23's "glass that shows one way" (named as this idea at L12000-12001): the crush's hatch (L22742-22745) and the kennel panes, seen through, nothing passes (L36081-36085, L36170-36171) | Seeing and shooting monsters that cannot see you, in a level |
+| 41 | A carried door hung at a one-sided doorway | "a carried door hung in such a frame is a further twist" (L6423-6424) | UNUSED | The lab never tried a carried door near such a doorway (L10203-10204); no level | All of it |
+| 42 | Shapes that cannot be: a corridor longer one way than the other (and bigger inside, the turn-round) | "a corridor longer going back than coming, a room bigger inside than its walls allow" (L6428-6429) | USED | MAP18 site 1: the way east 1316, back west 260 (L10573-10582, L10650), on BLUE's way; site 2 the hut bigger inside (L10584-10599); site 3 the turn-round (L10600-10610). MAP19: the covered way, longer going than coming, on the way between stages (L11439-11442, tested L11556-11557); the boat store bigger inside, a secret (L11420-11424) | - |
+| 43 | Set-up-and-swap one step deeper (Vadim) | "you must first hang another door in place, then carry a second one there and swap ... a third door ... you have to remember" (L1382-1387) | USED | MAP06's catch, explicitly this idea, needed (L1420-1429); MAP19 (GREEN swapped out of 112, L11358-11361); MAP24 (GREEN and C10 swaps, L23921-23930) | - |
+| 44 | One door's errand needs another door's far side (Vadim) | "one door's errand needs another door's far side. Build later puzzles on that" (L1343-1347) | USED | MAP05 itself (L1343-1347), MAP06 (L1426-1429), MAP11 (VIOLET out by RED over the gallery, L3474-3477), MAP23 (L22660-22669), MAP24 (L23279-23283) | - |
+| 45 | MAP20's left-handed copy | "an opening ... onto a room built as the mirror image of this one" (L4085-4092) | USED | MAP20's secret way out (L13013-13020; L13723) | - |
+| 46 | The map in two halves / three goes | "the whole map is the room of goes" (L6390-6400; L9900) | USED | MAP33 (L13396, L13487) | - |
+| 47 | Reader: the player's own walk | "no reader so far is the player's own walk" (L10823-10824) | USED | MAP19, the pass and its double, needed (L11343-11350) | - |
+| 48 | "The exam" ("Full Circle") | "one dead machine in the central hall, the wings lifted from 11 to 19 ... too few doors, so one hanging has to serve two readers" (L12007-12012) | UNUSED | Never taken (L40857-40860) | All of it |
+| 49 | "Change Here" | "the first level across institute, town and a Doom piece" (L21667-21668) | PARTLY | Not taken as a level; the file says MAP25 and MAP26 "have since done what it was for" (L40861-40862): MAP25 crosses the Institute, the theatre and Entryway (L25985-25990, L27592-27606) | - |
+| 50 | MAP19's double as a decoy | "whether monsters should take the double for the player (a decoy)" (L10951) | USED | MAP19, built 2026-12-02, on for the whole level (L32089-32093; L90-92) | - |
+| 51 | MAP20's raft and current | the water lab's raft (L12234) | USED | MAP20 second version: the float and the stream in the coal dock, a secret (L32453-32503; built L32609) | - |
+| 52 | MAP20's left-handed bath as a room of play | the bath behind one pane (L13013-13020) | USED | The cell under the deep end, a secret (L32562-32583; built L32809) | - |
+| 53 | Conveyors that deliver monsters or barrels through a door | "a belt that ends at a frame delivers ... monsters to the player" (L3999-4001; L4461-4463) | USED | MAP17 "the line delivers" (L50-56; L37685); MAP24's belt crates THEN heaped NOW (L23235-23237, L23946) | - |
+| 54 | Ajar's own company in a level with two times | named (L17634, L21764-21765) | PARTLY | MAP24's lodger, NOW only, gone while an old door hangs in its frame (L30011-30015, L30071-30073) | Thief, lodger or others acting at both times; still owed in MAP21 (L122) and MAP22 (L132) |
+| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245) | The rule and the blank door |
+| 56 | Doom's own doors off their hinges (kept for 27) | "Doom's own doors taken off their hinges is kept for 27 or later" (L30202-30203; concept L37950-37953) | PARTLY | MAP27 has the mechanic (the house's doors re-hung on the eve, old AFTER) but its doors on the eve are the Institute's ordinary doors, so it reads as MAP24's law (L40702-40706) | Unhinging a door that looks like Doom's |
+| 57 | Glass that shows one way (MAP23) | "glass that shows one way (the one-sided doorway in a fight)" (L12000-12001; L17154) | USED | MAP23 (L22742-22745, L36081-36085) | see row 40 |
+| 58 | The bus again (MAP22) | "the teleporter bus ... completely new bus" (L18949-18954) | USED | MAP22 (L20656-20660) | - |
+
+#### Truly UNUSED
+
+1. Flip door (designed, not built; MAP27's next).
+2. One-way door (as a carried door type).
+3. Tilted door.
+4. Jigsaw wall.
+5. Triangle rooms (engine test only).
+6. Model room.
+7. A carried door hung at a one-sided doorway.
+8. Lodgers in the new bus after the turn (MAP22, owed).
+9. "The exam" ("Full Circle").
+10. The Stray door's rule or the blank door (town THEN, 29).
+
+#### PARTLY
+
+- Small door (fixed hatches: MAP13, MAP17, MAP23).
+- Heavy door (old doors MAP24 on; nailed doors MAP05-16).
+- Wardens (MAP23's too-wide specimens).
+- Roundabout / reader "direction" (MAP23's one-way round; MAP19's courts).
+- Round room (MAP18's rotunda).
+- Timetable (MAP34 room 3; MAP33's gantry).
+- Skip forward (winding on: MAP31, MAP32, MAP33).
+- Future as a warning (MAP23, MAP24, MAP32's cases).
+- One-way sight in a fight (MAP23's one-way glass; lab only for the doorway).
+- "Change Here" (its ground covered by MAP25, MAP26).
+- Ajar's own company in two times (MAP24's lodger).
+- Doom's own doors off their hinges (MAP27, in the Institute's dress).
+
+#### USED
+
+Squatters (MAP26; MAP12); bottle (MAP23); train of rooms (MAP17); sight lines for monsters / two cells set on each
+other (MAP13, MAP26, MAP23); the arrangement is the map (MAP19, MAP24, MAP27); round the pillar (MAP18); the room
+that is its own neighbour (MAP18); the way up is down (MAP16); canal lock (MAP20); corridor of chosen length
+(MAP18, MAP19); endless stair (MAP16, MAP18, MAP19); pinwheel (MAP18, MAP19); inside-out room (MAP18, MAP19);
+honeycomb (MAP18); things only a mirror shows (MAP15, MAP32); two places at once (MAP32, MAP33, MAP34, MAP19);
+future as a contract / On Loan (MAP34, MAP27, MAP25); lift car as a bridge (MAP24); door left hanging (MAP24, MAP25,
+MAP27); water between times (MAP24); third time (MAP24); supplies in the peace (MAP22); shutters in the town
+(MAP22); corridor longer one way, bigger inside, turn-round (MAP18, MAP19); set-up-and-swap (MAP06, MAP19, MAP24);
+errand needs another's far side (MAP05, MAP06, MAP11, MAP23, MAP24); left-handed copy (MAP20); map in goes (MAP33);
+player's walk as reader (MAP19); decoy (MAP19); raft and current (MAP20); left-handed bath (MAP20); conveyors that
+deliver (MAP17, MAP24); glass one way (MAP23); the bus again (MAP22).
+
+UNCLEAR: "the pass desk" of the 11-27 list (row 39).
+
+#### Where the lists were wrong, and why
+
+**The list of 2026-12-06** (L40755-40776) was wrong in every group Vadim named and in two more. Geometries: all
+five rows it gives are built, four of them in MAP18 on 2026-11-22 (round the pillar, the room that is its own
+neighbour; the roundabout only in part, MAP23's keeper's round) and the way up is down in MAP16, the train of rooms
+in MAP17. Effects: the inside-out room (MAP18's clock tower, MAP19's gazebo), the honeycomb (MAP18's six-sided
+hall), the round room in part (MAP18's rotunda) and things only a mirror shows (the whole of MAP15) are built; only
+the jigsaw wall, triangle rooms and the model room are not. The same section's choice of an effect for MAP27
+(L40888-40891) repeats two errors: the mirror-only flag was tried in the first engine tests (L3380-3384) and is
+MAP15's mechanic, and slanted recesses were tested (L3385-3392) and are in MAP18. Time: the timetable and skip
+forward exist in weaker forms (MAP34 room 3, winding on); "On Loan" is MAP34's room 6 and MAP25's YELLOW, not only
+MAP27's found door; only the lodgers in the bus are truly unused. One-sided doorways: the corridor longer one way
+than the other is MAP18's site 1 and MAP19's covered way (the two maps Vadim saw), one-way sight is MAP23's glass in
+part; only the carried door at such a doorway is unused. "Taken since": "sight lines for monsters: now MAP27's" is
+wrong (MAP13, MAP26 and MAP23 built it); "the pass desk (MAP19)" takes the name of a different thing; "the errand
+that needs another door's far side (MAP24)" was MAP05's and MAP06's long before. The cause is the one the file
+names (L40751-40752): names were searched, so ideas built under other names (the rotunda, the hall with no size,
+the six-sided hall, the found door, the keeper's round, the covered way, "winding") or built before a list and never
+struck were missed; and each list was made from the one before it, so an error carried forward.
+
+**The list of 2026-11-27** (L21731-21769) already had most of these errors: it listed as unused sight lines (MAP13,
+2026-11-19), round the pillar, the room that is its own neighbour, the inside-out room, the honeycomb and the round
+room (MAP18, 2026-11-22), the way up is down (MAP16), the train of rooms (MAP17), the arrangement is the map (taken
+by MAP19 on 2026-11-23 by name, L11339-11340, L11353), things only a mirror shows (MAP15), the corridor longer one
+way (MAP18, MAP19), and both of Vadim's ideas (MAP05, MAP06, MAP19). Its "the pass desk" is ambiguous.
+
+**The list of 2026-11-23** (L10794-10831) was nearer right but already wrong on: the train of rooms (MAP17, the day
+before); two places at once (MAP32 rebuilt, 2026-11-20, earlier selves holding plates); the way up is down ("MAP16
+closed its well": the rebuilt MAP16 still goes up by the leaf hung at the foot, L5744-5750); the pinwheel "no level"
+(MAP18's rotunda had frames at right angles, tested L10436-10437); set-up-and-swap (MAP06's catch, L1420); and the
+round room in part (MAP18's rotunda).
+
+Limits of this audit: the built sections were read by section and by search for each idea's names and synonyms,
+not line by line through all 40,893 lines; the generators were not opened. An idea built under a fourth name in a
+section not reached could still be missing from the USED column; the UNUSED rows above each have either an explicit
+"not built / never asked" in the file or no mention outside the lists and their first description.
