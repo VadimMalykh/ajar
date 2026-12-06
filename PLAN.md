@@ -41742,6 +41742,49 @@ halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of t
 onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
 (TEAL); the ten-year door shows what its old self does AFTER.
 
+## MAP27: the "Entering" card accepted; the door's tests, a second try (Vadim, 2026-12-06; the board to come)
+
+**Vadim**, 2026-12-06, told of the try-out `map27-chasm-entering` (Doom's own "Entering / The Chasm" card and The
+Chasm's own music at both hours) before it was built: "It's ok (with Doom's entering) but still let's try some other
+options for graphs. Some other ideas to show that this door is moving you to another world. Maybe not graph, some
+note (but not like 'Found, not ours')". So the card goes in once it is built and he has played it (the session
+merges it with the switch on unless he says otherwise), and it is not held to be enough by itself.
+
+**What has to be said, as Claude now reads it**: in this level Doom is also what the house becomes AFTER, so anything
+that merely looks like Doom reads as "the future". The thing to remove is the time reading. The Institute knows time
+doors (the ten-year door is its own), so it would test this door for time, and find none.
+
+**The second try** (Claude's; task `map27-door-tests`, a board; nothing agreed):
+- **A. The Institute's test station** where The Chasm's door leans on the eve: a table with two identical clocks
+  showing the same time (one with a carrying strap), a surveyor's line reel with its line run to the door, and a log
+  page pinned above, read by USE. Its text, version 1: "Door 5. Test 1. Two clocks set together. One carried through
+  and kept there an hour. Brought back, they agree." / "Test 2. The ten-year door moves the clock ten years. This
+  door does not move it at all." / "Test 3. Four hundred yards of line paid out through it. The line is not in the
+  house, nor under it." / "So: not another year. Another place. It has no date of ours." Version 2, one entry:
+  "Door 5. We carried a clock through and back: it kept our time. This door goes to no other year. It goes somewhere
+  else."
+- **B. Two gauges clamped on the door**: the ten-year door's kind of clock dial with its needle on 0, and a distance
+  dial with its needle bent against the stop. No word.
+- **C. The time ruler**, by the ten-year door's frame: a ruler of years with 0 and 10, this house drawn on each mark,
+  and a black card in Doom's automap hand pinned off the line with a thread to each house. No word.
+Claude's own pick, told to him: A (the note he allowed, with a reason to be there), B only if it reads without help.
+
+## MAP27: the "Entering" card refused (Vadim, 2026-12-06)
+
+**Vadim**, 2026-12-06, with the try-out `map27-chasm-entering` built (id's "ENTERING / THE CHASM" on stepping in, The
+Chasm's own music at both hours from the step): "No, Entering definetely no. It doesn't read like we moved to another
+world. Rater it's quite we forget delete something when we get this map from Doom wad." (Earlier the same day, before
+it was built, he had said "It's ok (with Doom's entering)": the built thing changed his mind.)
+
+- **The card is not to be built into the level.** Nothing of the task is merged. The lesson, Claude's reading: a
+  thing of Doom's own interface shown inside Ajar reads as Doom's wad showing through, not as the story speaking.
+  The same would hold for Doom's automap title, its intermission, its fonts.
+- **The music half** (MAP24's track in The Chasm at both hours, changed at the step) was not spoken of; asked of him.
+  The branch is kept unmerged until he answers; if he wants the music, the card is taken out of it first.
+- **Refused so far** for "this door leads into Doom's own world, not another time": a tag on the door; The Chasm's
+  look changed; a mirror; a plan with threads; a pictogram chart; Doom's "Entering" card. **Still to be seen**: the
+  board `map27-door-tests` (the Institute's test station with its log; the gauges on the door; the time ruler).
+
 ## MAP27: the charts refused; The Chasm announces itself as Doom does (Vadim, 2026-12-06; a try-out to play)
 
 **Vadim**, 2026-12-06, on the board "MAP27: where The Chasm's door leads"
