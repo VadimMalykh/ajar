@@ -302,7 +302,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
   secret way and the eve's surfaces, and nothing more. What he misses he has not said (asked 2026-12-06). What a
   second version wants as Claude (Fable) sees it, beside the items below; not agreed:
-  - *The eve is bare.* It has the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
+  - *The eve's own things are built* (2026-12-06: "MAP27: the eve's own things, the board (built 2026-12-06)", at
+    the end; Vadim took every row of the board, the seven memorable things with them). **Still owed of it: another
+    idea for the store** (G6; his words are in that section), and more in the gallery, the trials hall and the
+    octagon if he wants it (the session finds them nearly empty; he has not said). As it was before:
+  - *The eve was bare.* It had the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
     hangs no picture and adds nothing that stands (`PICTURES = ()`; id's things are taken out, none of the
     Institute's put in). No furniture, notice, plate, picture or machine in any room, so no room says what it was
     in the Institute, and nothing there can carry the errand or a memorable thing. MAP17 and MAP18 got things of
@@ -40524,6 +40528,16 @@ of the page and its pictures: `~/data-rescue-2026-12-06/map27-eve-board/`. The b
 unmerged until Vadim has chosen; `eve27.TABLE` is all off until then. The session's reading of the sheets before
 publishing: the canteen, the store, the cistern, the control room and the booths read well; the gallery, the trials
 hall and the octagon are large rooms with three benches or three instruments in them and still read as nearly empty.
+
+**Vadim's picks** (2026-12-06, the board's line): every row, "its things" for G1 to G13 and "with" for M1 to M7. "The
+only thing - I don't quite like G6 The store idea. Those bookshels doesn't look natural this way at all. Can we get
+other idea for that room?" So `eve27.TABLE` is every row on (unset is then what `AJAR_THINGS27=1` gives: the classic
+package built with the table was compared file for file with the one the tests ran on, 9 of 9 the same), and the branch
+is merged with G6 and M4 as shown, until the store has another idea. What he calls bookshelves is not G6's things alone:
+the stacks on the bays' back and side walls are the eve's look (look27's archive kind and its BOOKS rule, there since
+stage 1), and G6 added the bay numbers, the card cabinets, the ladder and the trolley. The bays are 128 wide, 64 deep
+and 72 high in a hall of 240 (floor 8 over the hall's 0): shelves on three sides of such a niche, lit from its
+ceiling, are what reads wrong. The other idea is the session's next task for MAP27.
 
 The second version's first step (above, "The second version, in order", 1): every room of the eve gets what an
 Institute keeps in it, and seven memorable things, each a row of a look board that Vadim takes or refuses. Only

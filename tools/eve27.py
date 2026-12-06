@@ -25,7 +25,7 @@ import gfx_eve27 as A
 
 ROWS = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "G13",
         "M1", "M2", "M3", "M4", "M5", "M6", "M7")
-TABLE = {r: 0 for r in ROWS}            # as chosen: not yet (the board, 2026-12-06)
+TABLE = {r: 1 for r in ROWS}            # as chosen (Vadim, 2026-12-06, the board): every row; G6 to be redone
 NAMES = {
     "G1": "the start room and its corridors: the porter's lodge",
     "G2": "the tall room: the canteen",
