@@ -569,11 +569,12 @@ STUDY_TABLE_AT = 188                      # A's table, against line 500 (y -580)
 STUDY_PAGE_AT = 150                       # recorder's case (y -618), over the table's south end
 STUDY_REEL = (76, -612)                   # the reel; its line to the door's foot by its north end
 STUDY_FOOT = (-16, -650)
-STUDY_LAMPS = ((110, -668), (30, -560))   # the two work lamps, each turned on the door
+STUDY_LAMPS = ((96, -556), (150, -590))   # the two work lamps, each turned on the door (north-east of it: south of it
+                                          # is the lift's, and in front the way in's sight of the door)
 STUDY_CABLE = ((-58, -606), (-20, -654))  # the cable: from under the recorder to the door's foot
 FINDS_WALL = 505                          # the finds' trestle table: against the dais's east wall (x 256, sector 56)
 FINDS_AT = 112                            # its middle, from the line's start (y -128): y -240
-FINDS_STEP = 28                           # the finds 28 apart along it, 1 to 5 from the north
+FINDS_STEP = 30                           # the finds 30 apart along it, 1 to 5 from the north, each with its card
 SKETCH_STEP = 36                          # the sketches 36 apart, over the finds
 RACK_WALL = 499                           # the rack: the arch's south jamb, inside (x 256, y -704..-768)
 BY_DOOR = ("door 5's lean",)
@@ -613,8 +614,10 @@ def dd(d, on):
         d.against(None, FINDS_WALL, FINDS_AT + s, r=18)
     for i, key in enumerate(("dt_rock", "dt_jar", "dt_panel", "dt_torch", "dt_skull")):
         (x, y), _n = d.on_line(FINDS_WALL, FINDS_AT + (i - 2) * FINDS_STEP)
-        scale = dict(dt_panel=60, dt_torch=70, dt_skull=62).get(key, 100)
-        d.put(key, "glow" if key == "dt_jar" else "free", x + nx * k, y + ny * k, 30, 0, 180, scale)
+        scale = dict(dt_panel=60, dt_torch=60, dt_skull=62).get(key, 100)
+        kk = k + (3 if i % 2 else -3)             # (one a little before the next: they overlap a little, in order)
+        d.put(key, "glow" if key == "dt_jar" else "free", x + nx * kk, y + ny * kk, 30, 0, 180, scale)
+        d.put(f"dt_card{i + 1}", "free", x + nx * (k + 12), y + ny * (k + 12), 30, 0, 180)
     for i in range(4):
         d.wall(f"dt_sketch{i + 1}", FINDS_WALL, FINDS_AT + (i - 1.5) * SKETCH_STEP, z=88, scale=50)
     d.wall("dt_rack", RACK_WALL, None, z=0)

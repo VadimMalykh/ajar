@@ -1066,29 +1066,33 @@ def card(im, cx, y1, n):
     figures(im, str(n), x0 + 6.5, y1 - 7, INK)
 
 
+def n_card(n):
+    """D: a find's white card (a free thing standing before it on the table), its figure and nothing else."""
+    im = spr(15, 10)
+    card(im, 7, 10, n)
+    return im, 0
+
+
 def n_lamp():
     """D: a work lamp on its stand (free), seen from behind as it is turned on the door: a khaki tripod, the pole, the
-    lamp's round housing (its back, ribbed) with the light spilling round its rim; its cable down the pole. The light
-    itself is eve27.zs AjarEve27Lamp's (a spot along the thing's angle)."""
-    w, h = 32, 86
+    lamp's housing (its back) with the light spilling round its rim; its cable down the pole. The light itself is
+    eve27.zs AjarEve27Lamp's (a spot along the thing's angle)."""
+    w, h = 22, 72
     im = spr(w, h)
-    for x1 in (2, 29, 16):                                      # the tripod
-        for k in range(30):
-            x = round(16 + (x1 - 16) * k / 29)
-            im.rect(x, h - 30 + k, x + 2, h - 29 + k, KHAKI_D if x1 != 16 else KHAKI)
-    im.rect(15, 22, 18, h - 28, KHAKI_D)                        # the pole
-    im.rect(15, 22, 16, h - 28, shade(KHAKI_D, 1.35))
-    im.rect(13, h - 32, 20, h - 28, KHAKI)                      # its collar
-    for y in range(26, h - 30):                                 # the cable down it
-        im.set(19, y, CABLE)
-    im.rect(12, 18, 21, 24, shade(KHAKI_D, 0.8))                # the yoke
-    im.disc(16, 13, 13, (255, 244, 200))                        # the light spilling round the rim
-    im.disc(16, 13, 11.5, shade(KHAKI_D, 0.7))                  # the housing's back
-    im.disc(16, 13, 10.5, KHAKI_D)
-    for k in range(-8, 9, 4):                                   # its ribs
-        im.rect(16 + k, 5, 17 + k, 22, shade(KHAKI_D, 0.78))
-    im.disc(13, 10, 2.5, shade(KHAKI_D, 1.3))                   # a gleam
-    im.disc(16, 13, 2, IRON)                                    # the cable's gland
+    for x1 in (1, 19, 10):                                      # the tripod
+        for k in range(24):
+            x = round(10 + (x1 - 10) * k / 23)
+            im.rect(x, h - 24 + k, x + 2, h - 23 + k, KHAKI_D if x1 != 10 else KHAKI)
+    im.rect(10, 16, 12, h - 22, KHAKI_D)                        # the pole
+    im.rect(10, 16, 11, h - 22, shade(KHAKI_D, 1.35))
+    im.rect(8, h - 26, 14, h - 22, KHAKI)                       # its collar
+    for y in range(20, h - 24):                                 # the cable down it
+        im.set(13, y, CABLE)
+    im.rect(7, 13, 15, 17, shade(KHAKI_D, 0.8))                 # the yoke
+    im.disc(11, 8, 8, (255, 244, 200))                          # the light spilling round the rim
+    im.disc(11, 8, 6.8, shade(KHAKI_D, 0.62))                   # the housing's back
+    im.disc(11, 8, 5.6, KHAKI_D)
+    im.disc(9, 6, 1.6, shade(KHAKI_D, 1.3))                     # a gleam
     return im, 0
 
 
@@ -1129,10 +1133,10 @@ def n_trestle():
 
 def n_rock():
     """D, find 1: a slab of The Chasm's brown rock, broken off, lying on its card's left (card 1)."""
-    w, h = 58, 22
+    w, h = 42, 22
     im = spr(w, h)
     rnd = random.Random(3121)
-    x0, x1 = 17, 56
+    x0, x1 = 1, 40
     tops = {}
     for x in range(x0, x1):
         t = 6 + round(1.6 * math.sin(x / 4.3) + rnd.uniform(-0.7, 0.7))
@@ -1150,22 +1154,21 @@ def n_rock():
         x, y = rnd.randrange(x0 + 4, x1 - 4), rnd.randrange(10, h - 2)
         im.set(x, y, shade(ROCK, 1.4))
     for k in range(8):
-        im.set(40 + k // 2, 9 + k, shade(ROCK, 0.5))
+        im.set(24 + k // 2, 9 + k, shade(ROCK, 0.5))
     grain(im, x0, 0, x1, h, 9, 3122)
-    card(im, 7, h, 1)
     return im, 0
 
 
 def n_jar():
     """D, find 2: a tall glass jar of The Chasm's green slime (nukage), its cork stopper sealed with wax, a faint glow
     (eve27.zs AjarEve27Glow); card 2 on its left."""
-    w, h = 36, 38
+    w, h = 18, 38
     im = spr(w, h)
-    jx0, jx1, top = 18, 34, 9
-    im.rect(21, 1, 31, 6, (150, 110, 70))                       # the stopper, its wax
-    im.rect(21, 1, 31, 2, (176, 134, 90))
-    im.rect(20, 5, 32, 8, (150, 40, 34))
-    im.rect(22, 8, 30, 11, GLASS)                               # the neck
+    jx0, jx1, top = 1, 17, 9
+    im.rect(4, 1, 14, 6, (150, 110, 70))                        # the stopper, its wax
+    im.rect(4, 1, 14, 2, (176, 134, 90))
+    im.rect(3, 5, 15, 8, (150, 40, 34))
+    im.rect(5, 8, 13, 11, GLASS)                                # the neck
     for y in range(11, h - 1):
         for x in range(jx0, jx1):
             if y < 15:
@@ -1181,30 +1184,28 @@ def n_jar():
         im.set(rnd.randrange(jx0 + 3, jx1 - 3), rnd.randrange(18, h - 4), NUKAGE_L)
     im.rect(jx0 + 2, 12, jx0 + 3, h - 4, (238, 252, 240))       # the glass's gleam
     im.rect(jx0, h - 1, jx1, h, shade(GLASS, 0.6))
-    card(im, 8, h, 2)
     return im, 0
 
 
 PANEL = (64, 44, 0, 56)                 # find 3: the panel cut from BRNPOIS (w, h; where in the texture: x, y)
-PANEL_AT = (18, 4)                      # ... where it stands in the frame
+PANEL_AT = (2, 4)                       # ... where it stands in the frame
 
 
 def n_panel():
-    """D, find 3 (drawn round id's BRNPOIS, TEXTURES): the easel behind (its legs, its back leg), card 3. 86 by 66."""
-    w, h = 86, 66
+    """D, find 3 (drawn round id's BRNPOIS, TEXTURES): the easel behind (its legs, its back leg). 68 by 66."""
+    w, h = 68, 66
     im = spr(w, h)
     px, py = PANEL_AT
-    for x0, x1, c in ((50, 22, WOOD), (50, 78, shade(WOOD, 0.85)), (50, 54, shade(WOOD, 0.6))):
+    for x0, x1, c in ((34, 6, WOOD), (34, 60, shade(WOOD, 0.85)), (34, 38, shade(WOOD, 0.6))):
         for k in range(h - 2):
             x = round(x0 + (x1 - x0) * k / (h - 3))
             im.rect(x, 1 + k, x + 3, 2 + k, c)
-    card(im, 8, h, 3)
     return im, 0
 
 
 def n_panel_front():
     """... its front: the sawn edges round the panel (raw grey steel, the saw's teeth marks), the easel's ledge."""
-    w, h = 86, 66
+    w, h = 68, 66
     im = spr(w, h)
     px, py = PANEL_AT
     pw, ph = PANEL[:2]
@@ -1218,46 +1219,44 @@ def n_panel_front():
     for y in range(py, py + ph):
         for x in (px, px + pw - 1):
             im.set(x, y, shade(raw, rnd.uniform(0.8, 1.15)))
-    im.rect(px - 4, py + ph, px + pw + 4, py + ph + 4, WOOD)    # the ledge it stands on
-    im.rect(px - 4, py + ph, px + pw + 4, py + ph + 1, shade(WOOD, 1.3))
+    im.rect(px - 2, py + ph, px + pw + 2, py + ph + 4, WOOD)    # the ledge it stands on
+    im.rect(px - 2, py + ph, px + pw + 2, py + ph + 1, shade(WOOD, 1.3))
     return im
 
 
 TORCH = (26, 62, 34)                    # find 4: id's TREDA0 from row 34 (its flame cut off): 26 by 62
-TORCH_AT = (18, 2)
+TORCH_AT = (2, 2)
 
 
 def n_torch():
     """D, find 4 (drawn round id's TREDA0, TEXTURES): the torch lies on its side, put out (flame cut off,
-    darkened); here its shadow on the table and card 4. 84 by 30."""
-    w, h = 84, 30
+    darkened); here its shadow on the table. 66 by 30."""
+    w, h = 66, 30
     im = spr(w, h)
     im.rect(TORCH_AT[0] + 2, h - 3, TORCH_AT[0] + TORCH[1], h - 1, (40, 30, 24))
-    card(im, 8, h, 4)
     return im, 0
 
 
 SKULL = (44, 34, 13)                    # find 5: id's SKULA1 from row 13 (the fire over it cut off): 44 by 34
-SKULL_AT = (19, 12)
+SKULL_AT = (7, 12)
 
 
 def n_skull():
     """D, find 5 (drawn round id's SKULA1, TEXTURES): the horned skull under a glass bell: the bell's wooden base,
-    its far rim; card 5. 82 by 58."""
-    w, h = 82, 58
+    its far rim. 58 by 58."""
+    w, h = 58, 58
     im = spr(w, h)
-    im.rect(14, h - 8, 68, h, WOOD_D)                           # the base
-    im.rect(14, h - 8, 68, h - 7, shade(WOOD_D, 1.4))
-    im.rect(17, h - 10, 65, h - 8, shade(GLASS, 0.55))          # the bell's far rim
-    card(im, 7, h, 5)
+    im.rect(2, h - 8, 56, h, WOOD_D)                            # the base
+    im.rect(2, h - 8, 56, h - 7, shade(WOOD_D, 1.4))
+    im.rect(5, h - 10, 53, h - 8, shade(GLASS, 0.55))           # the bell's far rim
     return im, 0
 
 
 def n_skull_front():
     """... its front: the glass bell (its outline, the gleams), its near rim."""
-    w, h = 82, 58
+    w, h = 58, 58
     im = spr(w, h)
-    cx, r, base = 41, 25, h - 9
+    cx, r, base = 29, 25, h - 9
     for y in range(4, base):
         if y < 4 + r:
             dy = (4 + r) - y
@@ -1287,9 +1286,9 @@ def id_textures(frame_of):
     out.append(f'Graphic AJEVTC, {tw}, {th}\n{{\n\tPatch "TREDA0", 0, {-ty}\n\t{{\n\t\tBlend 20, 16, 14, 0.62\n\t}}\n}}')
     out.append(f'Graphic AJEVTL, {th}, {tw}\n{{\n\tPatch "AJEVTC", 0, 0\n\t{{\n\t\tRotate 90\n\t}}\n}}')
     kw, kh, ky = SKULL
-    out.append(f'Graphic AJEVSC, {kw}, {kh}\n{{\n\tPatch "SKULA1", 0, {-ky}\n\t{{\n\t\tBlend 36, 30, 26, 0.66\n\t}}\n}}')
+    out.append(f'Graphic AJEVSK, {kw}, {kh}\n{{\n\tPatch "SKULA1", 0, {-ky}\n\t{{\n\t\tBlend 36, 30, 26, 0.66\n\t}}\n}}')
     for key, inner, at, front in (("dt_panel", "AJEVPC", PANEL_AT, True), ("dt_torch", "AJEVTL", TORCH_AT, False),
-                                  ("dt_skull", "AJEVSC", SKULL_AT, True)):
+                                  ("dt_skull", "AJEVSK", SKULL_AT, True)):
         im, _ = painted(key)
         p = TEX_FINDS[key]
         body = f'\tPatch "{p}1", 0, 0\n\tPatch "{inner}", {at[0]}, {at[1]}\n' + (f'\tPatch "{p}2", 0, 0\n' if front else "")
@@ -1426,13 +1425,15 @@ def n_rack():
         for t in range(80):
             a = 2 * math.pi * t / 80
             im.set(round(cx + r * math.cos(a)), round(cy + r * 1.3 * math.sin(a)), shade((196, 170, 120), 1 - 0.05 * k))
-    for x0 in (49, 56):                                         # the waders, to the floor
-        im.rect(x0, 16, x0 + 6, h - 6, RUBBER)
-        im.rect(x0, 16, x0 + 1, h - 6, shade(RUBBER, 1.4))
-        im.rect(x0 - 1, h - 6, x0 + 8, h, shade(RUBBER, 0.8))
-    im.rect(48, 16, 63, 22, shade(RUBBER, 1.1))                 # their top, the braces
-    im.rect(50, 12, 51, 17, IRON)
-    im.rect(59, 12, 60, 17, IRON)
+    im.rect(47, 20, 63, 40, RUBBER)                             # the waders: the bib, the braces to the peg
+    im.rect(47, 20, 48, 40, shade(RUBBER, 1.4))
+    CD.line(im, 49, 20, 54, 15, IRON)
+    CD.line(im, 61, 20, 55, 15, IRON)
+    for x0 in (47, 56):                                         # the two legs, to the floor, the boots
+        im.rect(x0, 40, x0 + 7, h - 7, RUBBER)
+        im.rect(x0, 40, x0 + 1, h - 7, shade(RUBBER, 1.4))
+        im.rect(x0 + 6, 40, x0 + 7, h - 7, shade(RUBBER, 0.7))
+        im.rect(x0 - 1, h - 7, x0 + 8, h - 1, shade(RUBBER, 0.75))
     return im, 0
 
 
@@ -1557,6 +1558,11 @@ ART = [
     ("dt_panel",    n_panel),                                    # D: find 3, the POISON panel (TEXTURES: id's BRNPOIS)
     ("dt_torch",    n_torch),                                    # D: find 4, the torch put out (TEXTURES: id's TREDA0)
     ("dt_skull",    n_skull),                                    # D: find 5, the skull under glass (TEXTURES: id's SKULA1)
+    ("dt_card1",    lambda: n_card(1)),                          # D: the finds' cards, 1 to 5
+    ("dt_card2",    lambda: n_card(2)),
+    ("dt_card3",    lambda: n_card(3)),
+    ("dt_card4",    lambda: n_card(4)),
+    ("dt_card5",    lambda: n_card(5)),
     ("dt_sketch1",  n_sketch1),                                  # D: the field sketches (drawn twice over: scale 50)
     ("dt_sketch2",  n_sketch2),
     ("dt_sketch3",  n_sketch3),

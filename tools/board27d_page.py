@@ -102,8 +102,8 @@ ART = [("dt_table", "A: the table and its two clocks (solid, 40 by 40)"), ("dt_l
        ("dt_lamp", "D: a work lamp, from behind"), ("dt_cable", "D: the recorder's cable (flat)"),
        ("dt_trestle", "D: the finds' trestle table (solid, 36 by 108)"), ("dt_rock", "D: find 1, The Chasm's rock"),
        ("dt_jar", "D: find 2, its slime"), ("dt_panel", "D: find 3, id's BRNPOIS sawn, on an easel (shown at 60%)"),
-       ("dt_torch", "D: find 4, id's red torch put out (70%)"), ("dt_skull", "D: find 5, id's lost soul burnt out (62%)"),
-       ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
+       ("dt_torch", "D: find 4, id's red torch put out (60%)"), ("dt_skull", "D: find 5, id's lost soul burnt out (62%)"),
+       ("dt_card1", "D: a find's card (the five: 1 to 5)"), ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
        ("dt_sketch3", "D: sketch 3, the line's way"), ("dt_sketch4", "D: sketch 4, the flying thing"),
        ("dt_rack", "D: the expedition's rack")]
 COMPOSED = ("dt_panel", "dt_torch", "dt_skull")      # (gfx_eve27.TEX_FINDS: id's picture between a back and a front)
