@@ -751,8 +751,18 @@ FT_W, FT_D, FT_H = 132, 32, 30          # D's finds' trestle table
 FT_STEP = 26                            # its finds (and their cards) 26 apart along it, 1 to 5 from its left end
 
 
+def as_laid(im):
+    """A top drawn as seen from the front (its last row the front edge), turned as a flat sprite lays it: in the
+    game a flat sprite's picture lies with its first row toward the front (the views of 2026-12-06: the cards showed at
+    the back, their figures upside down), so the rows go in the other order."""
+    w, h = im.w, im.h
+    im.px = [im.px[(h - 1 - y) * w + x] for y in range(h) for x in range(w)]
+    return im
+
+
 def n_st_top():
-    """A's table's top, lying flat (ST_W by ST_D; row 0 at the wall): green lino in a khaki edging, a pencil."""
+    """A's table's top, lying flat (ST_W by ST_D; drawn as seen from the front: as_laid): green lino in a khaki
+    edging, a pencil."""
     w, d = ST_W, ST_D
     im = spr(w, d)
     im.rect(0, 0, w, d, KHAKI_D)
@@ -760,7 +770,7 @@ def n_st_top():
     grain(im, 1, 1, w - 1, d - 1, 2, 3012)
     im.rect(30, 22, 42, 23, (60, 110, 60))                     # a pencil, toward the front
     im.set(42, 22, (220, 190, 150))
-    return im, 0
+    return as_laid(im), 0
 
 
 def n_st_front():
@@ -810,8 +820,8 @@ def n_clock(strap=False):
 
 
 def n_ft_top():
-    """D's trestle table's top, lying flat (FT_W by FT_D; row 0 at the wall): three boards along it, and before each
-    find's place, by the front edge, its white card lying flat with its figure 1 to 5 (read from the front)."""
+    """D's trestle table's top, lying flat (FT_W by FT_D; drawn as seen from the front: as_laid): three boards along
+    it, and before each find's place, by the front edge, its white card lying flat with its figure 1 to 5 (read from the front)."""
     w, d = FT_W, FT_D
     im = spr(w, d)
     rnd = random.Random(3130)
@@ -824,12 +834,12 @@ def n_ft_top():
         blot(im, rnd.randrange(8, w - 8), rnd.randrange(4, d - 4), rnd.randrange(3, 6), (70, 52, 34), 0.25)
     for i in range(5):
         cx = w / 2 + (i - 2) * FT_STEP
-        x0, y0 = round(cx - 7), d - 12
-        im.rect(x0 + 1, y0 + 1, x0 + 15, y0 + 11, shade(WOOD, 0.62))   # its shadow
-        im.rect(x0, y0, x0 + 14, y0 + 10, CARD)
-        im.rect(x0, y0 + 9, x0 + 14, y0 + 10, shade(CARD, 0.8))
-        figures(im, str(i + 1), x0 + 7, y0 + 2, INK)
-    return im, 0
+        x0, y0 = round(cx - 8), d - 16                     # (16 by 14, the figure twice as large: the eye sees the
+        im.rect(x0 + 1, y0 + 1, x0 + 17, y0 + 15, shade(WOOD, 0.62))   # top at a low slant) its shadow
+        im.rect(x0, y0, x0 + 16, y0 + 14, CARD)
+        im.rect(x0, y0 + 13, x0 + 16, y0 + 14, shade(CARD, 0.8))
+        figures(im, str(i + 1), x0 + 8, y0 + 2, INK, 2)
+    return as_laid(im), 0
 
 
 def _trestle_board_edge(im, w):
