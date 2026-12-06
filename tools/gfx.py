@@ -1495,4 +1495,6 @@ def make_all():
     gfx_borrowed.make(out)
     import gfx_hinge                                             # the hinge lab: id's door textures by name, Ajar's numerals
     gfx_hinge.make(out)
+    import gfx_eve27                                             # MAP27's eve: its own things (tools/eve27.py places them)
+    gfx_eve27.make(out)
     return out

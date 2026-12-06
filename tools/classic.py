@@ -1397,6 +1397,9 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
                 import look27                    # MAP27's eve in the Institute's look (AJAR_LOOK27): what was done
                 if look27.NOTES:
                     print("\n".join("    " + n for n in look27.NOTES))
+                import eve27                      # MAP27's eve, its own things (AJAR_THINGS27): what was placed
+                if eve27.NOTES:
+                    print("\n".join("    " + n for n in eve27.NOTES))
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 

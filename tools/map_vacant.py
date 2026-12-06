@@ -72,6 +72,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import ajarmap
 import classic as C
+import eve27
 import look27
 import map_hinge as H
 from ajarthen import Times, THEN, BEFORE
@@ -269,7 +270,8 @@ def eve_house(p):
 
 def eve_look(p):
     """The eve's look: the light up (id's + H.EVE_LIGHT, at most 240), Hell's dressing and the corpses out, lamps for
-    candles; unset or 1 (AJAR_LOOK27): on that the Institute's look (look27.apply)."""
+    candles; unset or 1 (AJAR_LOOK27): on that the Institute's look (look27.apply), and the eve's own things, by
+    AJAR_THINGS27 and eve27.TABLE (eve27.dress: none unless a row is on)."""
     look = look27.setting()
     for i, t in enumerate(p.things):
         if t is None:
@@ -283,6 +285,7 @@ def eve_look(p):
             s["lightlevel"] = min(240, s["lightlevel"] + H.EVE_LIGHT)
     if look:
         look27.apply(p, DOORS, look)
+        eve27.dress(p, DOORS)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on
 
 
 def house(wadf, xl, eve):

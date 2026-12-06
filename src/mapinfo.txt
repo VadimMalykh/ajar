@@ -545,6 +545,14 @@ DoomEdNums
 	20252 = AjarDecorAfter25
 }
 
+// MAP27's eve: its own things (tools/eve27.py, src/zscript/eve27.zs); only in a build with a row of its table on
+DoomEdNums
+{
+	20300 = AjarEve27
+	20301 = AjarEve27Wall
+	20302 = AjarEve27Solid
+}
+
 // MAP25's machine hall and the ledger at the brass frame (tools/map_opendoor_machine.py, src/zscript/ledger25.zs)
 DoomEdNums
 {

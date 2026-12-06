@@ -1541,7 +1541,36 @@ class Map27Test : HingeTest
 		VP(mo, 70, (-1250, 1700), 135, "the nukage cave by the start (127, 139) from 119", 15);
 		VP(mo, 72, (-1040, -1400), 185, "the cyberdemon's cave from the stairs' top (the annex's north end: the stairs see none of it)", 0);
 		VP(mo, 74, (-1780, -1696), 10, "the cyberdemon's cave from the ledge's mouth", 10);
-		cur = 20 + 70 * 75 + 30;
+		// the eve's own things (tools/eve27.py, AJAR_THINGS27; the board: tools/board27_shots.sh): a view or more a row
+		V(mo, 76, E(-1250, 2090), 138, "the eve, G1: the porter's lodge, its desk and key board");
+		V(mo, 77, E(-600, 1500), 66, "the eve, G1: the corridor south (123), its notice board and bench");
+		V(mo, 78, E(220, 1490), 128, "the eve, G2: the canteen from the mouth's leg");
+		V(mo, 79, E(0, 1560), 90, "the eve, M1: block 25, the kitchen hoist");
+		V(mo, 80, E(-1320, 1520), 330, "the eve, G3: the cistern's walk, the pump set");
+		V(mo, 81, E(-1240, 1590), 130, "the eve, M2: the pool's piers, their depth marks");
+		V(mo, 82, E(-608, 420), 270, "the eve, G4: pod 110 through its arch, the coat rail and counter");
+		V(mo, 83, E(-608, 770), 90, "the eve, G4: the round hall's roof-light", -30);
+		V(mo, 84, E(420, 900), 45, "the eve, G5: the gallery's east wall, north");
+		V(mo, 85, E(480, 600), 0, "the eve, M3: the gallery's scale, close");
+		V(mo, 86, E(900, 1980), 60, "the eve, G6: the store's north bays, numbered");
+		V(mo, 87, E(1088, 1960), 90, "the eve, M4: bay 18, sealed");
+		V(mo, 88, E(1460, 1560), 180, "the eve, G6: an aisle of the store, the trolley and the ladder");
+		V(mo, 89, E(1980, 1340), 15, "the eve, G7: the reading room");
+		V(mo, 90, E(1000, 100), 300, "the eve, G8: the trials hall");
+		V(mo, 91, E(1408, -400), 90, "the eve, M5: booths A and B from the hall's south");
+		V(mo, 92, E(1216, 250), 90, "the eve, M5: booth A, close");
+		V(mo, 93, E(1600, 250), 90, "the eve, M5: booth B, close");
+		V(mo, 94, E(300, -1350), 235, "the eve, G9: the lobby (60), its display case");
+		V(mo, 95, E(800, -1600), 180, "the eve, G9: the cross hall's west arm, its benches");
+		V(mo, 96, E(1660, -1280), 0, "the eve, M6: room 70's columns and their plate");
+		V(mo, 97, E(150, -650), 150, "the eve, G10: the control room's west wall");
+		V(mo, 98, E(60, -300), 70, "the eve, G10: the desk on the steps by the console");
+		V(mo, 99, E(-1000, -1200), 45, "the eve, G11: the waiting hall");
+		V(mo, 100, E(-560, -900), 143, "the eve, M7: a palm under a lit square", -10);
+		V(mo, 101, E(-1500, -100), 335, "the eve, G12: the boiler house (109)");
+		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
+		V(mo, 103, E(-1330, -1000), 210, "the eve, G13: the offices (144)");
+		cur = 20 + 70 * 103 + 30;
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
 	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)
