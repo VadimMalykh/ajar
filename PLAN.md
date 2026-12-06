@@ -41242,3 +41242,7 @@ player walks through them. The things of the hall stand where idea 0's stood (th
 the block's face 278.
 **Not tested:** played by hand; the software renderer; how the pictures read under the eve's other light (the bays
 keep id's light, raised as before); `AJAR_LOOK27=0` (the store walls are only laid on look27's stacks).
+
+**The board is published** (the session, 2026-12-06): https://claude.ai/artifact/2BUv8f1G71hgj4CjZBQv63 ("MAP27, the
+eve: the store"; private to Vadim). Copies off the disk: `~/data-rescue-2026-12-06/map27-store-board/` and the branch
+as `~/data-rescue-2026-12-06/map27-store-idea.bundle`. Waiting for his pick; `eve27.STORE` stays 0 until then.
