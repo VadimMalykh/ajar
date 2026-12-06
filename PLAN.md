@@ -59,6 +59,15 @@ that map, in a part added for it where that keeps the old proof whole.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
+- **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
+  door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
+  One leaf with two far sides: each time it is hung it opens onto the other (the flip lab, built 2026-12-06 on
+  HINGE; "The flip lab", at the end). Owed only: which map is not chosen and nothing is designed. *Claude's notes
+  for whoever takes it up (not read by Vadim)*: the lab's Flip is a wide hinge door (128, MAP27's kind); in a map
+  before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
+  teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
+  four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
+  MAP27 then meets it as a thing known, and needs no line of text for it.
 
 ### All maps from 17 on
 
@@ -342,9 +351,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   The Chasm's eve", at the end.
 - **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
   outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
-  leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). Open with Vadim:
-  the yard's south doorway kept (A) or walled (B; Claude's advice). To build: the gate lab on HINGE (after
-  `map27-chasm-war`), then the Flip, the gate, the tenant with the secret way.
+  leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). **The yard's
+  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: the gate
+  lab on HINGE (after `map27-chasm-war`), then the Flip, the gate, the tenant with the secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -43310,3 +43319,14 @@ hung at eye height, and every other wall picture checked for the same fault. The
 D) is told the same: its tables are bodies. **A rule from it** (Claude's, for every later decoration): a piece of
 furniture is never one picture, on a wall or turning to the eye; a sign is sized to the wall it hangs on, not to the
 map it was drawn for.
+
+## MAP27, the second version: the yard's south doorway is walled (Vadim, 2026-12-06)
+
+Asked by Claude with the model's numbers ("the outline after the model", 7). **Vadim**: "What's about south
+doorway?"; explained (three doorways for the carried doors in the west part; with the Flip there are more frames
+than doors need; walled, the hall is reached only through the Flip turned to it, and the first walk AFTER finds no
+card); **"Ok, yes let's remove one doorway."** So variant B is the second version: doorway 2 (the yard's south
+side) is wall at both times, VIOLET starts in doorway 1, plain way 10 moves with 4 journeys or 11 with 2, secret
+14 + lever with 4. Built with the Flip's stage. And of the Flip: it is to be met in an earlier map first ("Owed",
+"New doors in maps 8 to 13": the Flip door in one of maps 5 to 20).
+
