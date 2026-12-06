@@ -85,7 +85,8 @@
 // Company: a monster alive at an earlier time shows at each later time as its
 // old corpse while no chain of hung clocked doors joins the two (Joined); one
 // killed BEFORE leaves a corpse THEN and NOW. BEFORE has its own music
-// (BEFORE_MUSIC). With two times all of this is as before.
+// (BEFORE_MUSIC). With two times all of this is as before. MAP27's The Chasm (a place of Doom's own, at
+// no time of ours: map27.zs) has no company: its tenants on the eve leave no old corpse AFTER (Map27.NoCompany).
 //
 // A door left hanging (the old door lab, the same map; PLAN.md, "The old door lab"). With args[3] 1 the AjarThen
 // thing switches on the rule (ajarthen.Times(old=True)); every other map is as before. A colour door (RED .. PINK)
@@ -1033,7 +1034,7 @@ class AjarThenHandler : EventHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0) continue;
+			if (!a.bIsMonster || a.health <= 0 || Map27.NoCompany(a)) continue;      // (MAP27's The Chasm: a place, not a time)
 			int t = when.TimeOf(a.pos.xy);
 			if (t == AjarThen.T_AFTER) continue;           // AFTER has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)
@@ -1076,7 +1077,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingDied(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster) return;
+		if (!ready || !when || !a || !a.bIsMonster || Map27.NoCompany(a)) return;      // (MAP27's The Chasm: map27.zs)
 		int t = when.TimeOf(a.pos.xy);
 		if (t == AjarThen.T_AFTER) return;              // (AFTER: no corpse at another time)
 		for (int u = AjarThen.T_NOW; u < t; u++) if (!(u == AjarThen.T_NOW && AjarHinge.NoNow())) DiedAt(a, u);     // (no NOW: hinge.zs)
@@ -1111,7 +1112,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingRevived(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER) return;
+		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER || Map27.NoCompany(a)) return;
 		int t = when.TimeOf(a.pos.xy);
 		revived++;
 		for (int i = 0; i < corpses.Size(); i++)
