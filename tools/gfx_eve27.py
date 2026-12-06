@@ -760,6 +760,19 @@ FRAME_OF = {k: i for i, (k, _) in enumerate(ART)}
 assert len(ART) <= 26 * len(SPRS), len(ART)
 
 
+def art():
+    """ART and, after it, the store's things of the idea chosen (eve27.store(): AJAR_STORE27, eve27.STORE; none for
+    idea 0, so that its package is main's file for file)."""
+    import eve27
+    out = ART + STORE_ART.get(eve27.store(), [])
+    assert len(out) <= 26 * len(SPRS), len(out)
+    return out
+
+
+def frame_of(key):
+    return next(i for i, (k, _) in enumerate(art()) if k == key)
+
+
 def sprite_name(i):
     return f"{SPRS[i // 26]}{chr(65 + i % 26)}0"
 
@@ -770,7 +783,7 @@ _CACHE = {}
 def painted(key):
     """(Img, base) of a thing (drawn once a build)."""
     if key not in _CACHE:
-        _CACHE[key] = dict(ART)[key]()
+        _CACHE[key] = dict(art())[key]()
     return _CACHE[key]
 
 
@@ -877,10 +890,382 @@ def roof_light_pane():
     return im
 
 
+# === the store's other ideas (eve27.STORE, AJAR_STORE27; PLAN.md, "MAP27: the store, two other ideas, the board") =====
+# The store (id's sector 0) has 32 bays, each 128 wide, 64 deep, 72 high (floor 8, ceiling 80). Idea 0 is the archive's
+# stacks on their three walls (look27's BOOKS rule). Ideas 1 and 2 put one picture on each bay's back wall, 128 by 72,
+# drawn here on the room's own wall (look 3's AR, its lowest 72 rows: what the bay's side walls show), its foot on the
+# bay's floor and its top at the bay's lintel; three of each, dealt over the bays (eve27.store_walls):
+#   1 the fitters' shop     AJEVF1..AJEVF3: a workbench across the bay with a vice, and over it a tool board, every
+#                           tool hung in its painted outline (an outline or two empty)
+#   2 the reading carrels   AJEVC1..AJEVC3: a writing desk across the bay, a green-shaded lamp lit, a blotter, and over
+#                           it a short shelf of a few books
+# and the things of the hall that each idea brings (STORE_ART, after ART's frames; placed by eve27.g6).
+BACK_W, BACK_H = 128, 72
+STEEL_D = (96, 98, 96)
+HANDLE = (150, 104, 58)
+
+
+def back_ground():
+    """The room's own wall as the bays' side walls show it: AR (look 3), rows 184..255, tiled to 128."""
+    ar = GI.wall(3, "AR")
+    im = Img(BACK_W, BACK_H)
+    for y in range(BACK_H):
+        for x in range(BACK_W):
+            im.px[y * BACK_W + x] = list(ar.px[(256 - BACK_H + y) * 64 + x % 64])
+    return im
+
+
+def shadow_under(im, x1, x2, y1, y2, f=0.45):
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            p = im.px[y * im.w + x]
+            im.px[y * im.w + x] = list(shade(p[:3], f)) + [255]
+
+
+# the tools of the board: each a list of rects (x1, y1, x2, y2, colour) from its own top left
+def t_saw(flip=False):
+    r = []
+    for k in range(26):                                         # the blade, tapering from the handle
+        h = 8 - k * 4 // 26
+        r.append((8 + k, 1, 9 + k, 1 + h, shade(STEEL, 1.08 if k % 6 else 0.95)))
+    r.append((8, 8, 34, 9, STEEL_D))                            # (the teeth's edge: drawn over below)
+    r += [(0, 0, 9, 10, HANDLE), (3, 3, 6, 7, (60, 44, 30))]      # the handle and its grip hole
+    if flip:
+        r = [(35 - x2, y1, 35 - x1, y2, c) for x1, y1, x2, y2, c in r]
+    return r
+
+
+def t_plane():
+    return [(0, 3, 18, 8, (54, 60, 72)), (0, 7, 18, 8, (36, 40, 48)), (13, 0, 17, 4, HANDLE), (2, 1, 5, 4, HANDLE),
+            (8, 2, 10, 4, (40, 40, 40))]
+
+
+def t_chisel(w=2):
+    return [(0, 0, 4, 8, HANDLE), (0, 8, 4, 9, BRASS), (2 - w // 2, 9, 2 - w // 2 + w, 18, STEEL),
+            (2 - w // 2, 17, 2 - w // 2 + w, 18, (220, 222, 216))]
+
+
+def t_hammer():
+    return [(0, 0, 10, 3, STEEL_D), (0, 0, 10, 1, STEEL), (8, 3, 10, 4, STEEL_D), (4, 3, 6, 18, HANDLE)]
+
+
+def t_clamp():
+    c = (52, 64, 120)                                           # a blue-painted G-clamp, its screw bright
+    return [(0, 0, 9, 2, c), (0, 0, 2, 13, c), (0, 11, 9, 13, c), (6, 2, 8, 11, STEEL), (3, 5, 10, 6, STEEL_D)]
+
+
+def t_brace():
+    s = (70, 72, 74)
+    return [(4, 0, 9, 3, HANDLE), (6, 3, 7, 6, s), (6, 5, 11, 6, s), (10, 6, 11, 12, s), (9, 8, 12, 12, HANDLE),
+            (6, 12, 11, 13, s), (6, 13, 7, 17, s), (5, 17, 8, 21, (60, 60, 56))]
+
+
+def t_square():
+    return [(0, 0, 3, 14, (120, 86, 52)), (3, 11, 14, 13, STEEL), (0, 0, 3, 1, BRASS)]
+
+
+def hang(im, x, y, tool, there=True, line_c=RED, ground=None):
+    """A tool on the board at (x, y): its outline painted 1 round it, the tool in it (there) or the outline empty."""
+    for x1, y1, x2, y2, _ in tool:
+        im.rect(x + x1 - 1, y + y1 - 1, x + x2 + 1, y + y2 + 1, line_c)
+    for x1, y1, x2, y2, c in tool:
+        im.rect(x + x1, y + y1, x + x2, y + y2, c if there else ground)
+    if there:                                                   # its hook
+        im.set(x + (tool[0][0] + tool[0][2]) // 2, y - 2, (40, 40, 38))
+
+
+BOARDS = (      # the tool boards: (tool, x, y, there) on a board from (8, 2) to (122, 30); every outline apart
+    ((t_saw(), 13, 5, True), (t_plane(), 13, 19, True), (t_clamp(), 37, 16, True), (t_brace(), 53, 5, True),
+     (t_chisel(4), 70, 6, True), (t_chisel(3), 77, 6, True), (t_chisel(2), 84, 6, False), (t_chisel(2), 91, 6, True),
+     (t_hammer(), 99, 6, True)),
+    ((t_brace(), 13, 5, True), (t_hammer(), 29, 6, True), (t_hammer(), 43, 6, True), (t_saw(True), 57, 4, False),
+     (t_saw(True), 57, 17, True), (t_chisel(4), 97, 6, True), (t_chisel(3), 104, 6, True), (t_clamp(), 111, 6, True)),
+    ((t_saw(), 12, 4, True), (t_saw(), 12, 17, True), (t_clamp(), 52, 4, True), (t_clamp(), 65, 4, False),
+     (t_clamp(), 78, 4, True), (t_plane(), 52, 20, True), (t_plane(), 73, 20, True), (t_hammer(), 96, 6, True),
+     (t_chisel(3), 109, 6, True), (t_chisel(2), 115, 6, False)),
+)
+
+
+def fitters_back(v):
+    """AJEVF<v+1>: a fitter's work bay's back wall (128 by 72): the workbench across it, the vice at one end, and
+    over it the tool board, each tool in its painted outline (v: which board, which end the vice, what is under)."""
+    im = back_ground()
+    rnd = random.Random(3100 + v)
+    # the tool board: a pale painted board on battens, its frame, its tools
+    gx1, gy1, gx2, gy2 = 8, 2, 122, 30
+    ground = (204, 200, 176)
+    board(im, gx1, gy1, gx2, gy2, ground=ground, seed=3110 + v)
+    for tool, x, y, there in BOARDS[v]:
+        hang(im, x, y, tool, there, ground=shade(ground, 0.92))
+    # the workbench: its top (seen a little from above), the front's thick edge, legs, a stretcher and a shelf
+    top = 38                                                    # the front edge's top: 33 over the floor
+    shadow_under(im, 0, BACK_W, top + 8, BACK_H, 0.42)          # the dark under the bench
+    im.rect(2, top - 3, 126, top, shade(WOOD, 1.25))            # the top, seen at a slant
+    for x in range(2, 126, 9):
+        im.rect(x, top - 3, x + 1, top, shade(WOOD, 1.05))
+    im.rect(0, top, 128, top + 6, WOOD)                         # the front edge (a thick top)
+    im.rect(0, top, 128, top + 1, shade(WOOD, 1.3))
+    im.rect(0, top + 5, 128, top + 6, WOOD_D)
+    grain(im, 0, top - 3, 128, top + 6, 4, 3120 + v)
+    for x in (4, 60, 116):                                       # the legs
+        im.rect(x, top + 6, x + 8, BACK_H, shade(WOOD, 0.8))
+        im.rect(x, top + 6, x + 2, BACK_H, shade(WOOD, 0.95))
+    im.rect(4, BACK_H - 12, 124, BACK_H - 9, shade(WOOD, 0.7))  # the shelf under it
+    # what is under: a box of parts, offcuts, a drawer bank
+    if v == 0:
+        im.rect(20, BACK_H - 22, 52, BACK_H - 12, (128, 96, 64))
+        im.rect(20, BACK_H - 22, 52, BACK_H - 21, (160, 124, 84))
+        stencil(im, "B4", 30, BACK_H - 20, RED, seed=3130)
+        for k in range(4):
+            im.rect(74 + k * 9, BACK_H - 26 + k, 80 + k * 9, BACK_H - 12, shade(WOOD, 1.1 - 0.06 * k))
+    elif v == 1:
+        khaki_box(im, 68, top + 6, 114, BACK_H - 12, seed=3131)
+        for y in range(top + 8, BACK_H - 14, 6):
+            im.frame(70, y, 112, y + 5, KHAKI_D, 1)
+            im.rect(88, y + 2, 94, y + 3, BRASS)
+        im.rect(14, BACK_H - 20, 46, BACK_H - 12, (96, 104, 84))
+        im.rect(14, BACK_H - 20, 46, BACK_H - 19, (130, 140, 116))
+    else:
+        for k in range(6):
+            x = 16 + k * 6
+            im.rect(x, BACK_H - 30 + rnd.randrange(0, 6), x + 4, BACK_H - 12, shade(WOOD, rnd.uniform(0.95, 1.2)))
+        im.rect(76, BACK_H - 20, 108, BACK_H - 12, (128, 96, 64))
+        im.rect(76, BACK_H - 20, 108, BACK_H - 19, (160, 124, 84))
+    # the vice at one end (its jaws over the top, its front jaw and screw down the edge), things on the bench
+    vx = 100 if v != 1 else 8
+    im.rect(vx, top - 7, vx + 20, top, (62, 66, 64))
+    im.rect(vx, top - 7, vx + 20, top - 5, (98, 102, 98))
+    im.rect(vx + 2, top - 8, vx + 18, top - 7, (84, 86, 84))            # the jaws' faces
+    im.rect(vx + 2, top, vx + 18, top + 10, (54, 58, 56))               # the front jaw below the edge
+    im.rect(vx + 9, top + 4, vx + 11, top + 14, (40, 40, 38))           # the screw
+    im.rect(vx + 3, top + 13, vx + 17, top + 15, STEEL)                 # its tommy bar
+    ox = 30 if v != 1 else 52
+    im.rect(ox, top - 6, ox + 30, top - 3, shade(WOOD, 1.15))           # a length of timber on the bench
+    im.rect(ox, top - 6, ox + 30, top - 5, shade(WOOD, 1.35))
+    im.rect(ox + 36, top - 5, ox + 44, top - 3, (90, 80, 60))            # a mallet's head, its handle
+    im.rect(ox + 44, top - 4, ox + 54, top - 3, HANDLE)
+    for k in range(5):                                                   # shavings
+        blend(im, ox + 4 + k * 5, top - 2, (226, 196, 140), 0.8)
+    im.noise(2, 3140 + v)
+    return im
+
+
+def carrel_back(v):
+    """AJEVC<v+1>: a reading carrel's back wall (128 by 72): a writing desk across it, a blotter and a book open on
+    it, a green-shaded lamp lit, and over it a short shelf of a few books (v: which end the lamp, the shelf, what lies
+    on the desk)."""
+    im = back_ground()
+    rnd = random.Random(3200 + v)
+    top = 42                                                    # the desk's front edge: 29 over the floor
+    lx = (96, 18, 100)[v]                                       # the lamp's middle
+    # the lamp's light on the wall over the desk
+    for y in range(4, top):
+        for x in range(0, BACK_W):
+            d = math.hypot((x - lx) / 1.6, y - top + 4)
+            if d < 40:
+                blend(im, x, y, (255, 236, 170), 0.22 * (1 - d / 40))
+    # the shelf: a plank on two iron brackets, a few books, one leaning, a bookend
+    sx1, sx2 = ((14, 66), (54, 108), (20, 62))[v]
+    sy = 20
+    books = []
+    x = sx1 + 2
+    for k in range((7, 6, 5)[v]):
+        w, h = rnd.choice((3, 4, 4, 5)), rnd.randrange(11, 15)
+        c = shade(rnd.choice(((110, 40, 36), (52, 78, 62), (120, 84, 50), (40, 52, 84), (150, 120, 80))),
+                  rnd.uniform(0.85, 1.1))
+        books.append((x, w, h, c))
+        x += w + (1 if rnd.random() < 0.8 else 2)
+    for bx, w, h, c in books:
+        im.rect(bx, sy - h, bx + w, sy, c)
+        im.rect(bx, sy - h, bx + 1, sy, shade(c, 0.7))
+        im.rect(bx + 1, sy - h + 2, bx + w - 1, sy - h + 3, GI.GILT)
+        im.rect(bx + 1, sy - 4, bx + w - 1, sy - 3, GI.GILT)
+    lean = x + 1                                                # one leaning on the last
+    for k in range(12):
+        im.rect(lean + k // 3, sy - k - 1, lean + k // 3 + 4, sy - k, (96, 70, 44))
+    im.rect(sx2 - 6, sy - 9, sx2 - 4, sy, (60, 60, 56))         # a bookend
+    im.rect(sx1, sy, sx2, sy + 3, WOOD)
+    im.rect(sx1, sy, sx2, sy + 1, shade(WOOD, 1.3))
+    for bx in (sx1 + 4, sx2 - 7):
+        im.rect(bx, sy + 3, bx + 2, sy + 9, (54, 54, 50))
+        im.rect(bx, sy + 3, bx + 5, sy + 4, (54, 54, 50))
+    # the desk: its top seen a little from above, the blotter and a book on it, the apron's two drawers, its legs
+    shadow_under(im, 0, BACK_W, top + 4, BACK_H, 0.45)
+    im.rect(2, top - 5, 126, top, shade(WOOD, 1.2))
+    im.rect(2, top - 5, 126, top - 4, shade(WOOD, 1.05))
+    bx1 = (30, 44, 34)[v]
+    im.rect(bx1, top - 4, bx1 + 50, top - 1, (46, 84, 60))      # the blotter, its leather corners
+    im.rect(bx1 + 3, top - 4, bx1 + 47, top - 1, (226, 222, 206))
+    for cx in (bx1, bx1 + 47):
+        im.rect(cx, top - 4, cx + 3, top - 1, (90, 54, 40))
+    if v != 1:                                                  # an open book on it
+        im.rect(bx1 + 10, top - 4, bx1 + 34, top - 2, (238, 234, 220))
+        im.rect(bx1 + 21, top - 4, bx1 + 23, top - 2, (150, 130, 110))
+    else:                                                       # a pile of papers, a pen
+        im.rect(bx1 + 8, top - 5, bx1 + 30, top - 2, PAPER)
+        im.rect(bx1 + 34, top - 3, bx1 + 44, top - 2, INK)
+    if v == 2:                                                  # an inkstand
+        im.rect(14, top - 6, 26, top - 2, (58, 46, 36))
+        im.rect(16, top - 9, 19, top - 6, (40, 40, 60))
+        im.rect(21, top - 9, 24, top - 6, (40, 40, 60))
+    im.rect(0, top, 128, top + 4, WOOD)                         # the front edge, the apron
+    im.rect(0, top, 128, top + 1, shade(WOOD, 1.3))
+    im.rect(6, top + 4, 122, top + 10, shade(WOOD, 0.85))
+    for dx in (14, 82):
+        im.frame(dx, top + 5, dx + 32, top + 10, WOOD_D, 1)
+        im.rect(dx + 15, top + 7, dx + 17, top + 8, BRASS)
+    for x in (6, 116):                                          # turned legs
+        for y in range(top + 10, BACK_H):
+            f = 0.75 + 0.2 * math.sin((y - top) * 0.7)
+            im.rect(x, y, x + 6, y + 1, shade(WOOD, f))
+            im.rect(x, y, x + 1, y + 1, shade(WOOD, f * 1.2))
+    grain(im, 0, top - 5, 128, top + 10, 3, 3210 + v)
+    # the lamp: a brass foot, its stem, the green shade, its light on the desk
+    im.rect(lx - 5, top - 7, lx + 5, top - 4, BRASS_D)
+    im.rect(lx - 4, top - 8, lx + 4, top - 7, BRASS)
+    im.rect(lx - 1, top - 20, lx + 1, top - 8, BRASS)
+    for k, y in enumerate(range(top - 26, top - 19)):           # the shade, widening down
+        w = 6 + k
+        im.rect(lx - w, y, lx + w, y + 1, shade((52, 112, 70), 0.8 + 0.06 * k))
+    im.rect(lx - 13, top - 20, lx + 13, top - 19, (255, 240, 180))
+    for y in range(top - 19, top - 4):
+        for x in range(lx - 12 - (y - top + 19) // 2, lx + 13 + (y - top + 19) // 2):
+            blend(im, x, y, (255, 236, 170), 0.10)
+    im.noise(2, 3240 + v)
+    return im
+
+
+def n_trestles():
+    """The fitters' trestles: two trestles of wood, splayed legs, a plank across them, a length of timber clamped
+    on it and a saw lying by it."""
+    im = spr(104, 40)
+    for x0 in (8, 72):
+        im.rect(x0, 8, x0 + 24, 12, WOOD)                       # the trestle's beam
+        im.rect(x0, 8, x0 + 24, 9, shade(WOOD, 1.25))
+        for k in range(28):                                     # its splayed legs, an A at each end
+            y = 12 + k
+            im.rect(x0 + 1 - k // 4, y, x0 + 4 - k // 4, y + 1, shade(WOOD, 0.85))
+            im.rect(x0 + 20 + k // 4, y, x0 + 23 + k // 4, y + 1, shade(WOOD, 0.85))
+        im.rect(x0 - 4, 28, x0 + 28, 30, WOOD_D)
+    im.rect(0, 2, 104, 8, shade(WOOD, 1.12))                    # the plank
+    im.rect(0, 2, 104, 3, shade(WOOD, 1.35))
+    im.rect(0, 7, 104, 8, WOOD_D)
+    im.rect(30, 0, 84, 2, shade(WOOD, 1.25))                    # timber on it
+    im.rect(60, -0, 66, 12, (52, 64, 120))                      # a clamp on it
+    im.rect(62, 12, 64, 15, STEEL)
+    grain(im, 0, 0, 104, 40, 3, 3301)
+    return im, 0
+
+
+def n_timber_rack():
+    """A timber rack against a wall: two khaki steel uprights, arms out from them, lengths of timber lying on the
+    arms, offcuts standing at its foot."""
+    im = spr(124, 116)
+    rnd = random.Random(3311)
+    for x in (10, 108):
+        im.rect(x, 0, x + 5, 116, KHAKI)
+        im.rect(x, 0, x + 1, 116, KHAKI_L)
+    for y in (22, 46, 70):
+        for x in (8, 106):
+            im.rect(x, y, x + 10, y + 3, KHAKI_D)
+        n = rnd.randrange(2, 5)
+        for k in range(n):
+            x1 = rnd.randrange(0, 8)
+            x2 = 124 - rnd.randrange(0, 20)
+            c = shade(WOOD, rnd.uniform(0.9, 1.25))
+            yy = y - 4 * (k + 1)
+            im.rect(x1, yy, x2, yy + 4, c)
+            im.rect(x1, yy, x2, yy + 1, shade(c, 1.2))
+            im.rect(x2 - 2, yy, x2, yy + 4, shade(c, 0.75))     # the sawn end
+    for k in range(7):                                          # offcuts standing at its foot
+        x = 24 + k * 11 + rnd.randrange(0, 4)
+        h = rnd.randrange(18, 34)
+        c = shade(WOOD, rnd.uniform(0.85, 1.2))
+        im.rect(x, 116 - h, x + 6, 116, c)
+        im.rect(x, 116 - h, x + 6, 116 - h + 1, shade(c, 1.3))
+    stencil(im, "TIMBER", 30, 82, RED, seed=3312)
+    grain(im, 0, 0, 124, 116, 3, 3313)
+    return im, 0
+
+
+def n_parts_trolley():
+    """A parts trolley: khaki steel, two shelves of small open bins, hinges and locks in them (brass and steel), a
+    pale label on each bin."""
+    im = spr(64, 52)
+    rnd = random.Random(3321)
+    for y in (6, 26):
+        for x in range(4, 50, 14):
+            for k in range(12):                                 # the bin, its lipped front higher at the back
+                im.rect(x, y + 4 + k, x + 12, y + 5 + k, shade(KHAKI, 0.9 + 0.01 * k))
+            im.rect(x, y + 4, x + 12, y + 5, KHAKI_L)
+            im.rect(x + 3, y + 9, x + 10, y + 12, PALE)
+            im.set(x + 4, y + 10, INK)
+            im.set(x + 6, y + 10, INK)
+            for j in range(4):                                  # what sticks up out of it
+                px, py = x + 1 + rnd.randrange(0, 10), y + rnd.randrange(0, 3)
+                if rnd.random() < 0.5:                          # a hinge's leaf, its knuckle
+                    im.rect(px, py, px + 3, py + 5, STEEL)
+                    im.rect(px + 1, py, px + 2, py + 5, STEEL_D)
+                else:                                           # a lock's brass case
+                    im.rect(px, py + 1, px + 4, py + 4, BRASS)
+                    im.set(px + 2, py + 2, BRASS_D)
+    for y in (21, 41):
+        im.rect(1, y, 63, y + 3, KHAKI)
+        im.rect(1, y, 63, y + 1, KHAKI_L)
+    legs(im, (2, 60), 0, 48)
+    im.rect(0, 0, 64, 2, KHAKI)
+    for x in (3, 57):
+        im.disc(x + 2, 49, 2.5, (36, 36, 34))
+    return im, 0
+
+
+def n_notice_tools():
+    """The fitters' notice: NOTICE in a red band, RETURN TOOLS / TO THE BOARD."""
+    im = spr(92, 40)
+    board(im, 1, 1, 89, 37, seed=3331)
+    im.rect(4, 4, 86, 14, RED)
+    words(im, "NOTICE", 45, 7, PALE, 1)
+    lines(im, ["RETURN TOOLS", "TO THE BOARD"], 45, 19, INK, 1)
+    return im, 56
+
+
+def n_notice_silence():
+    """The reading side's notice: SILENCE, large in red on a pale board."""
+    im = spr(100, 30)
+    board(im, 1, 1, 97, 27, seed=3341)
+    words(im, "SILENCE", 49, 9, RED, 2)
+    return im, 64
+
+
+def n_stool():
+    """A carrel's stool: a round wooden seat on three splayed legs, a ring between them."""
+    im = spr(24, 24)
+    im.rect(2, 0, 22, 4, shade(WOOD, 1.1))
+    im.rect(2, 0, 22, 1, shade(WOOD, 1.35))
+    im.rect(2, 3, 22, 4, WOOD_D)
+    for k in range(20):
+        y = 4 + k
+        im.rect(4 - k // 8, y, 6 - k // 8, y + 1, shade(WOOD, 0.85))
+        im.rect(18 + k // 8, y, 20 + k // 8, y + 1, shade(WOOD, 0.85))
+        im.rect(11, y, 13, y + 1, shade(WOOD, 0.75))
+    im.rect(4, 15, 20, 16, WOOD_D)
+    return im, 0
+
+
+STORE_ART = {
+    1: [("trestles", n_trestles), ("timberrack", n_timber_rack), ("partstrolley", n_parts_trolley),
+        ("plate_fitters", lambda: n_plate("FITTERS", sc=2)), ("notice_tools", n_notice_tools)],
+    2: [("stool", n_stool), ("notice_silence", n_notice_silence)],
+}
+STORE_BACKS = {1: ("AJEVF1", "AJEVF2", "AJEVF3"), 2: ("AJEVC1", "AJEVC2", "AJEVC3")}
+STORE_DRAW = {1: fitters_back, 2: carrel_back}
+
+
 def make(out):
     """Every thing's sprite, the three textures and the flat (always in the package: nothing shows them unless the
-    eve's things are switched on, tools/eve27.py)."""
-    for i, (key, _) in enumerate(ART):
+    eve's things are switched on, tools/eve27.py); and the store's idea's art when it is not 0 (eve27.store())."""
+    import eve27
+    for i, (key, _) in enumerate(art()):
         im, base = painted(key)
         out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h))
     out["textures/AJEVHO.png"] = hoist().png()
@@ -888,6 +1273,9 @@ def make(out):
     out["textures/AJEVD2.png"] = depth(False).png()
     out["textures/AJEVSC.png"] = gallery_scale().png()
     out["flats/AJEVKR.png"] = roof_light_pane().png()
+    idea = eve27.store()
+    for v, nm in enumerate(STORE_BACKS.get(idea, ())):
+        out[f"textures/{nm}.png"] = STORE_DRAW[idea](v).png()
 
 
 if __name__ == "__main__":
@@ -900,6 +1288,6 @@ if __name__ == "__main__":
     make(o)
     for k, data in o.items():
         nm = os.path.basename(k)
-        key = next((a for i, (a, _) in enumerate(ART) if sprite_name(i) + ".png" == nm), None)
-        with open(os.path.join(d, (f"{FRAME_OF[key]:03d}_{key}" if key else nm[:-4]) + ".png"), "wb") as f:
+        key = next((a for i, (a, _) in enumerate(art()) if sprite_name(i) + ".png" == nm), None)
+        with open(os.path.join(d, (f"{frame_of(key):03d}_{key}" if key else nm[:-4]) + ".png"), "wb") as f:
             f.write(data)
