@@ -42263,3 +42263,225 @@ order.
 The two labs, a worker on Opus each (tasks `quarter-lab` and `night-lab`), merged when their checks pass; his play
 of both; then the version as decided with its model, on what the labs and his play say; then the build. Owed
 elsewhere and waiting on this outline: the errand's words on MAP27's eve, MAP27's and MAP34's `next`.
+
+## The quarter lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `quarter-lab`, from the session's brief (points 1 to 12 of "The quarter lab (map
+QUARTER): what it has to show"). Map QUARTER ("Ajar: the quarter lab"), `MAP=QUARTER ./run.sh`, `MAP=QUARTER
+MODE=1..10 tools/smoke.sh <dir>`. Files: tools/map_quarter.py (the level), tools/gfx_quarter.py (the rig's pictures,
+AJ28*), src/zscript/quarter.zs (AjarStillness, the stillness; QuarterScene, the held minute), src/zscript/quartertest.zs
+(QuarterTest, MODE 1..10), tools/smoke_QUARTER_1..10.cfg. Changed: tools/ajarthen.py (a fifth copy, SIDE; the rig's
+frame; `machine_frame(when=SIDE)`), src/zscript/then.zs (T_SIDE, the rig, the machine at SIDE), src/zscript/ajar.zs
+(three lines: SIDE's far sides unlinked with the others in Unhang; the test dispatcher stands down for QUARTER; its
+autotest keeps the map's monsters), tools/build.py (MAPS["QUARTER"]), tools/gfx.py (calls gfx_quarter), src/mapinfo.txt,
+src/zscript.zs. **Every other map's wad is byte for byte main's** (the quick package against main's build/ajar.pk3
+of 22:05: only QUARTER.wad, the 13 AJ28 pictures and the two new .zs are new; mapinfo.txt, zscript.zs, ajar.zs,
+then.zs differ, and map27test.zs, store27.zs and MAP27's eve pictures, which main has taken on since this branch
+began). Run headless only (docker, software GL, GZDoom 4.12.2): **not played by hand**, the look on the real
+machine (GLES) not checked.
+
+**In short.** The engine's freeze is the whole level's (Level.setFrozen holds the player too; PowerTimeFreezer
+spares its owner; neither stops sector movers or maptime), so **the stillness is by hand, by copy**: each held thing
+is moved to a thinker list the engine never ticks (Thinker.STAT_INFO), with its inventory and its shot-watch, made
+not shootable and not solid, and put back exactly. Held, nothing moves by a hair in 259 tics, takes or gives harm,
+or blocks the way; let go, every shot is where its speed takes it the next tic and every monster's tics run on.
+A save in the stillness loads still held. RED and BLUE hung across two held shots: let go, both shots come out of
+the far sides into the backs of two held monsters, which turn on the shooters, **10 runs of 10**. With a door in
+hand the player fires, changes weapon and runs (nothing in Ajar says otherwise). The rig works both ways, a monster
+follows him through it, and the bare rig on the 13th refuses.
+
+### The level as built
+
+NOW's coordinates; THEN (the 13th) is y + 4096, SIDE (the 15th) y + 8192, AFTER y - 4096 (ajarthen.Times(at=(464,
+1280), after=True, side=True); the AjarThen thing in R NOW, args (0, 4096, 4, 0, 1)).
+- **The hall** x -384..384, y 0..1024, ceiling 192, at THEN, SIDE and AFTER (the machine's look; AFTER Doom's TEKGREN2,
+  FLOOR7_1, CEIL3_5). Light: the 13th 96, the 15th 208, AFTER 144. In its south wall (x -32..32, out south) the
+  machine's frame: **141 SIDE** (CLOCK_MACHINE, `machine_frame(when=SIDE)`), its far end **161 AFTER** (CLOCK_ONLY);
+  THEN plain wall there. AFTER a pocket before 161 (x -64..64, y 0..48) whose three lines block monsters only. RED's
+  frame in the east wall (y 608..672): 122 THEN, 162 AFTER, 142 SIDE; BLUE's in the west wall (y 320..384): 123, 163,
+  143. Their far sides in the north wall: RED x -256..-192 (221 / 261 / 241), BLUE x 64..128 (222 / 262 / 242).
+- **C**, a corridor x 192..320, y 1024..1344, ceiling 160, open onto the hall (THEN, SIDE, AFTER). AFTER's C has
+  tag 900 (the freeze probe raises its floor; nothing else uses it).
+- **R**, the rig's room, x 336..592, y 1152..1408, ceiling 160, at every time; its doorway from C at x 320..336, y
+  1248..1312, head 112, CALIBRATION over it on C's side (AJ28SGN). NOW: R alone, its doorway a wall, light 104; the
+  13th 144, the 15th 200. In its east wall (y 1248..1312, out east) **the rig: 144 SIDE** (args[4] CLOCK_RIG 10),
+  **124 THEN** (RIG_BARE 11, the plain trim); `Times.rig_frame`. Its plate over it (AJ28PL5/3, the mouth's upper:
+  RIG 2. / REACH: / 48 HOURS.), the housing's sides beside it (AJ28HS, AJ28HN: on the 15th shut, a lamp lit; on the
+  13th open, the cables coiled), the trays south of it (AJ28TR: IN over OUT; the 15th the IN tray holds a paper dated
+  15TH, OUT empty; the 13th IN empty, the paper in OUT), a tear-off calendar north of it (AJ28CA: 15 / 13), a second
+  calendar on the west wall north of the doorway (AJ28CB, y 1312..1344: seen through the leaf from the doorway). In
+  R's north wall (x 432..496) a plain frame: 105 NOW, 125 THEN.
+- **Things.** The player AFTER at (0, 320) facing the machine. The clocked door hangs in 141 from the start (its leaf
+  in 161). RED and BLUE lean on the 15th at (-256, 64) and (256, 64). AFTER a shotgun, shells, a rocket launcher,
+  rockets (y 360). The cast on the 15th, tids 501..507, skill 1 up: an imp (256, 352), a demon (-224, 960) facing
+  south, a lost soul (128, 560, z 24), a cacodemon (96, 950, z 24) facing south, a mancubus (-256, 640), a revenant
+  (-288, 280), a barrel (-96, 480).
+- **The minute** (quarter.zs, QuarterScene.Stage, at WorldLoaded): every monster is put in its walk with the player
+  as its target (Walking: its See state's k-th frame; entering it runs A_Chase once, so each takes one step there),
+  the demon heading south mid-stride, the lost soul in its charge's loop (SKULLFLY, speed 20) at the machine's mouth
+  (0, 40); fired: the imp's ball at (-340, 352) heading west into BLUE's frame, three of the mancubus's shots at x
+  300, 220, 140, y 640 heading east into RED's, the revenant's tracer at (-220, 240) homing on the player, a rocket
+  (no shooter) at (288, 200) heading for the mouth. The stillness takes it all in the same call, before anything
+  has ticked. `Restage` (the tests) puts the cast back from the map's places.
+
+### The rules as built
+
+- **SIDE** (then.zs, AjarThen; ajarthen.py): a fifth time, T_SIDE 4, args[2] 4, at twice the shift (where BEFORE
+  lies: a map has one or the other), ids NOW's + 2 x THEN_ID (`IdStep`, `ID_STEP`). TimeOf: past 1.5 shifts it is
+  SIDE. A colour door hung SIDE opens on its far side SIDE (FarCopy); Unhang unlinks SIDE's far side with the others
+  (ajar.zs). SIDE has no company, no corpses at other times, no old doors (as AFTER), no twin (TwinFrame null). The
+  clocked door reaches SIDE only in the machine's frame and the rig's (ClockReaches).
+- **The machine at SIDE** (MachineFrame: THEN or SIDE; MachineFarEnd: AFTER, opposite either): MAP25's rule unchanged:
+  the clocked door only; its leaf AFTER; refused from AFTER's side, now with "It comes down only on the 15th." when
+  the machine's frame is SIDE's (MACHINE_HOLDS_SIDE); taken down at SIDE both leaves go and MachineClear sets clear
+  whatever stands across 161's line.
+- **The rig** (then.zs, RigFrame, RigBare, ClockedTwin, ClockedRefuses): 144 SIDE takes the clocked door only, and
+  its other leaf hangs THEN in 124; 124 takes no door at all, clocked or colour ("The rig is not wired yet. / Nothing
+  will hang in it."), but the leaf in it comes down as any (both leaves, the player has the door). Any other frame
+  twins NOW and THEN as ever (RigBare is never a twin).
+- **The stillness** (quarter.zs, AjarStillness, a map handler). Held time: SIDE, while the clocked door (not its
+  leaf) hangs in a machine's frame at SIDE (StillTime). Each tic (Update): every thinking actor at SIDE that is a
+  monster (alive, or still falling), a missile (not the player's: those only with `shotsHeld`, once SHOT_REACH 96
+  from where they were fired) or a shootable thing not Ajar's own (the barrel) is held: Hold keeps its solid and
+  shootable flags and, for a monster, its target; sets target null (so Ajar's monster sense leaves it be), not
+  shootable, not solid (unless `solid`), ClearInterpolation (one held before its first tic is otherwise drawn at the
+  map's origin: seen in the first views, the cast missing), and moves it and its inventory (AjarSense) and, for a
+  shot, its AjarShotWatch to STAT_INFO. The door down: ReleaseAll puts every one back (STAT_DEFAULT, STAT_INVENTORY),
+  its flags and target as they were, and says "You take down the clocked door. / The 15th runs on.". The door hung
+  in the machine again: what stands at SIDE then is held again (the simplest rule). A thing that comes to SIDE while
+  it holds (a shot through the leaf) is held at the next Update. `netevent quarter_solid` and `quarter_shots` toggle
+  the two ways by hand; the console says which.
+- **The rig's words** (AjarStillness.RigWords): the clocked door newly in 144: "The clocked door opens onto this very
+  frame, / forty-eight hours before (or after)."; taken down from the rig: "You take down the clocked door. / On both
+  days, the rig is empty." (in place of Ajar's "Now and then, the frame is empty.").
+
+### What the twelve points showed
+
+1. **Held: works, by hand.** All 13 (6 monsters, the barrel, 6 shots) held from the first tic; unchanged to the
+   last bit (position, speed, angle, state, tics, movecount, tracer) after 120 and after 259 tics. The engine's
+   freeze measured (MODE 3), 20 tics each: `Level.setFrozen(true)` stops AFTER's imp and SIDE's rocket alike **and
+   the player** (isFrozen's level flag holds players without a time freezer), while a +NOTIMEFREEZE rocket flies,
+   maptime runs on and a sector mover (C AFTER's floor) moves; Ajar's doors hang and come down meanwhile.
+   PowerTimeFreezer: the same for the whole level, its owner spared (it takes hold one tic after it is given). An
+   actor's own `freezetics` (40) is by actor: it holds that actor alone, the shot one too, but it counts down, and
+   a frozen actor still takes harm (10 of 10) and still blocks. So the engine's freeze cannot be one copy's; chosen:
+   the thinker list, which needs no count and is saved with the game.
+2. **Only the 15th: works.** AFTER's imp walks while the 15th is held; an AFTER imp's ball fired through the leaf
+   comes out on the 15th and is held there at the next tic, and stays (35 tics); the player's rocket from the 15th
+   through the leaf runs on AFTER. What it costs: the scan over the thinkers, 6 ms for 500 scans of 28 actors with 14
+   held (0.012 ms a tic); held things themselves cost nothing.
+3. **He is not of that minute: works.** He walks AFTER, through the leaf, on the 15th. His shots fly by default
+   (`hisShotsFly`); with `shotsHeld` a rocket of his is held 96..117 from where it was fired and stays, one that
+   crosses the leaf before 96 runs on AFTER, and the held one flies on when the door comes down. **Which reads**, not
+   played: flying is the plain one (his shots are of his minute, as he is); held a little way off would show the
+   rule on his own shots, but a shot hanging before his face blocks nothing and hurts nothing, and he can stack them.
+   Default: they fly.
+4. **Not to be touched: works.** He walks through the held imp and through the hanging rocket; a hitscan at the imp
+   meets nothing (no line target, its health 60); a rocket of his passes through the demon's back and bursts on the
+   wall (the demon 150); a rocket burst beside the barrel: the barrel stays, 20; no harm at all (WorldThingDamaged
+   none). **Solid** (`solid`): he is stopped by the held imp; put inside a held solid demon he walks out moving away
+   from its middle (61 in 25 tics) but not through it (0): it cannot trap him, but a solid held monster in a doorway
+   or the machine's mouth bars the way until the door comes down (the lost soul's charge ends in the mouth). Default:
+   passable.
+5. **Let go as it was: works, measured.** At the let-go every held thing is as it was held; one, two and three tics
+   on, every straight shot (the ball, the fat shots, the rocket) and the lost soul are exactly where their speed
+   takes them, every monster's tics have run down by that many or it is in its next state; monster targets back
+   (the player); the revenant's tracer turns toward the player again within 8 tics. One limit: A_Tracer turns only
+   on tics where level.maptime is a multiple of 4, and maptime runs on while it is held, so after the let-go it
+   homes on the level's beat, not where its own would have been (a shift of 0 to 3 tics in when it turns).
+6. **Arranged in the stillness: works, 10 of 10.** RED hung in 142 across the mancubus's row, BLUE in 143 across the
+   imp's ball (the ball 60 from BLUE's portal, the first fat shot 100 from RED's), the player in R (so that the
+   cast, let go, heads north-east, toward the far sides). Let go: the ball comes out of BLUE's far side
+   heading south into the cacodemon's back, which turns on the imp; the fat shots out of RED's into the demon's back,
+   which turns on the mancubus; **10 runs of 10 for both**. First tried with the shots 300..500 from the frames: in
+   all 10 runs both shots came out of the far sides but the monsters had walked off before they arrived (none hit):
+   the arrangement needs the shot near the frame and the monster near the far side.
+7. **The machine's leaf as built for MAP25: works.** From AFTER refused ("It comes down only on the 15th."); taken
+   down on the 15th, both leaves gone, he has the door, the minute let go, and a zombie put across 161's portal line
+   AFTER set clear of it. A colour door is refused by the machine. Hung again: held again (a second stillness, the
+   imp held where it had walked to, unchanged 30 tics). Rule chosen: held whenever it hangs there.
+8. **In his hands: works, no change.** With RED carried: the rocket launcher fires (BT_ATTACK), a change to the
+   shotgun is made, and running covers more than walking. Where in the code: firing and the weapon change are the
+   engine's (gzdoom.pk3 actors/player/player.zs, PlayerPawn.TickPSprites -> CheckWeaponChange, CheckWeaponFire, which
+   read player.cmd), running PlayerPawn.HandleMovement; Ajar has no player class and nothing in ajar.zs reads the
+   carried door for any of them (AjarHandler.carried is drawn on the HUD by AjarStatusBar, and SelfShots lets his
+   own shots through a door hit him).
+9. **A save in the stillness, loaded: works.** Saved held, let go before the load; loaded: the door in 141, 13 held,
+   in STAT_INFO, untouchable, every one as the snapshot taken before the save; still so 35 tics on; then let go as
+   it was.
+10. **Two days: works.** The clocked door hung on the 15th in 144: its leaf in 124 on the 13th, both linked; seen both
+    ways (one portal, the trace ends at the other day), shot both ways (a zombie hit on the far day), walked both
+    ways; an imp of the 15th follows him through to the 13th (81 tics); taken down from the 13th's side: both leaves
+    gone, he has the door ("On both days, the rig is empty."). The bare rig on the 13th refuses the clocked door and
+    RED ("The rig is not wired yet."); the plain frame 105 / 125 takes the clocked door as ever, either way.
+11. **Which copy is which: as asked.** NOW is twinned with THEN, the 13th (105 <-> 125); the 15th is SIDE, a fifth
+    time in ajarthen.Times (`side=True`, `Times.side`, `per-copy side=` on sector, room, line, frame and far,
+    `machine_frame(when=SIDE)`, `rig_frame`); NOW is R alone with the plain frame. SIDE lies where BEFORE would, so a
+    map has BEFORE or SIDE, not both (asserted).
+12. **Made clear: built; read on the shots.** The plate (RIG 2. / REACH: / 48 HOURS., Institute white enamel, blue
+    rule), the calendars 15 and 13 in one view from the doorway each day (the near one on the east wall, the far
+    one through the leaf on the other day's west wall), the trays IN and OUT with the paper, CALIBRATION over the
+    doorway. Views below.
+
+### Departures and choices (the design left these open)
+
+- The 15th is a new time T_SIDE (4) where BEFORE lies, not BEFORE reused: BEFORE is "ten years before THEN" with its
+  own rules (the ten-year door, old doors); SIDE has none of them.
+- The machine's frame stands on the 15th only; the 13th has a plain wall there.
+- The stillness is a map handler (quarter.zs), not in then.zs: MAP28 names it in its MAPINFO as this lab does.
+- Held things: not solid by default; the player's shots fly by default.
+- Held monsters lose their target while held (given back), so that Ajar's monster sense does not turn them.
+- The minute is staged in ZScript (QuarterScene), not by map things alone: Doom has no way to place a shot in flight.
+- Words of mine: the rig's two lines, "The 15th runs on.", "It comes down only on the 15th.", "The rig is not wired
+  yet. / Nothing will hang in it.".
+- The shots of point 6 were moved close to the frames (see 6); the demon and the cacodemon stand near the far sides.
+
+### Tests (MODE=n, tools/smoke_QUARTER_n.cfg; on the quick package of this branch)
+
+- MODE 1 held, untouchable, solid or not, let go: `quarterDone=1 checks=21 failed=0`
+- MODE 2 only the 15th: `quarterDone=1 checks=7 failed=0`
+- MODE 3 the engine's freezes: `quarterDone=1 checks=8 failed=0`
+- MODE 4 his shots: `quarterDone=1 checks=7 failed=0`
+- MODE 5 arranged, ten runs: `quarterDone=1 checks=12 failed=0`
+- MODE 6 the machine's leaf: `quarterDone=1 checks=10 failed=0`
+- MODE 7 in his hands: `quarterDone=1 checks=4 failed=0`
+- MODE 8 a save, loaded (one check before the load is undone by it): `quarterDone=1 checks=6 failed=0`
+- MODE 9 the rig and the copies: `quarterDone=1 checks=17 failed=0`
+- MODE 10 views: `quarterDone=1 checks=0 failed=0`
+- `tools/mapcheck.py map_quarter`: 52 sectors, 30 things, 6 monsters, 0 problems; thingcheck and itemcheck 0
+  problems.
+- Regressions on the same package (TIMEOUT=600), each as PLAN.md's last counts: AFTER MODE=12 `afterDone=1 checks=38
+  failed=0`; AFTER MODE=1 `afterDone=1 checks=20 failed=0`; THEN MODE=1 `thenDone=1 checks=45 failed=0`; BEFORE MODE=1
+  `beforeDone=1 checks=42 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=131 failed=0`, `levelExited=1`.
+- The build: AJAR_QUICK only (the quarter lab has no PUZZLE, so a full build would add nothing for it); the quick
+  package was then rewritten in place for ZScript, QUARTER.wad and the AJ28 pictures (no second build).
+
+**Views** (MODE 10; 819 wide, in the task's scratch, not kept in the repository):
+- From the machine's mouth on the 15th, north: the cast held in mid-move (the revenant at the left edge, the
+  mancubus, the barrel, the cacodemon and lost soul before the far sides, the imp at the right), the fat shots in
+  the air. Reads; the hall is evenly bright and flat (the labs' look).
+- From the north-east corner: the machine with the clocked leaf, RED and BLUE leaning, the shots on their way.
+- AFTER, before the machine's leaf: the 15th's bright hall through it (a held cacodemon in view).
+- RED hung across the mancubus's row: the shots entering it, the demon's back through it; BLUE hung: the cacodemon's
+  back through it. Ajar's words over the view ("The BLUE door opens where it always opens.").
+- The rig from the doorway, the 15th, the clocked door hung: the plate, the 15 calendar on the near wall, through
+  the leaf the 13th's dark room and its 13 calendar; the housing with its lamps; the IN tray with the paper. Ajar's
+  words lie across the calendar (shot just after hanging). The same from the 13th: 13 near, 15 through the leaf,
+  the housing open with coiled cables, the paper in OUT.
+- The plate close; the trays close; each day's east wall with the rig empty; NOW's room (dark, the plain frame).
+- Reads badly: on the plate the big 48 stands apart from HOURS. ("4 8HOURS."): the small face's 8 read as 0 from
+  the doorway, so the 48 is drawn twice the size; the trays' paper is small; the 13th's R is lit 144, not night-dark.
+
+**Not tested**: by hand at all; on the GLES renderer; held things against crushers, lifts, Ajar's doors that move
+(none in the hall); a held monster across a portal line; a corpse falling when held; sound (held monsters hear
+nothing: they do not think); the automap's view of SIDE (not looked at); a second machine at SIDE.
+
+### How to play it by hand
+
+`MAP=QUARTER ./run.sh`. He starts AFTER facing the machine's leaf: through it is the 15th at a quarter to noon,
+held. Walk through; walk through the cast; take RED and BLUE from beside the machine and hang them in the east and
+west frames across the mancubus's row and the imp's ball; take the clocked door down from the machine (on the 15th)
+and watch. Hang it again to hold what is left. Then the corridor and the rig's room: hang the clocked door in the
+rig, look through at the 13th, walk through, take it down from the 13th's side; try the bare rig on the 13th; the
+plain frame in the north wall twins NOW and the 13th. `netevent quarter_solid` makes held things solid,
+`netevent quarter_shots` holds his own shots.
