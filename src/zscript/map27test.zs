@@ -1575,7 +1575,7 @@ class Map27Test : HingeTest
 		V(mo, 104, E(1280, 1952), 90, "the eve, G6: straight into bay 2 (a wall bay) from 160 away");
 		V(mo, 105, E(1800, 2040), 168, "the eve, G6: the north row of bays from its east end, at a slant");
 		V(mo, 106, E(1780, 1130), 140, "the eve, G6: a free-standing block's bays (35, 39) from the south-east");
-		V(mo, 107, E(1500, 2040), 192, "the eve, G6: the hall's north aisle, its things");
+		V(mo, 107, E(1210, 2050), 200, "the eve, G6: the hall's north aisle, its things (the trestles or the card cabinet, the timber rack or the drawers)");
 		cur = 20 + 70 * 107 + 30;
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
