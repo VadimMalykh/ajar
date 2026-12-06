@@ -42095,3 +42095,171 @@ younger; the depot as MAP22's "Working Day" with the lamps on; NOW as MAP07 and 
 6. The stopped room in part 1: yes, no, later?
 7. A Doom II map in this level, or none?
 8. The name.
+
+## MAP28 "Return to Depot": Vadim's answers, the test rig, and what the two labs have to show (2026-12-06; the labs to be built)
+
+**Vadim**, 2026-12-06, to the eight questions of the section above:
+"1 - yes
+2 - maybe some other, test machine in another room? Or somehow made clear that this machine has test mode to move 2
+days.
+3 - yes
+4 - not sure, let's see how it looks
+5 - yes, let's try
+6 - Yes, let's try
+7 - none
+8 - as proposed"
+
+**So decided.**
+- The loop as in the table: one door, and MAP28 is the night of the 13th.
+- The walk from the Institute to the town with MAP07's bridge in its middle; the Institute lies beyond MAP07's knoll.
+- No Doom II map in this level.
+- The name: "Return to Depot".
+- To be tried in labs, his to judge when he sees them: lines by the clock (5), the stopped room as part 1 (6), the
+  stand (4: "not sure, let's see how it looks"), and how the step back of two days is made clear (2).
+
+Everything below is Claude's (Fable).
+
+### The step back: a test rig in a room of its own (his first thought, taken)
+
+The big machine keeps the one rule he gave it ("Far side AFTER only when door set into machine"). The two days
+belong to another thing: **the rig**, the bench machine the big one was scaled up from, in a small room off the
+machine hall (CALIBRATION on its door). One frame in a housing of the machine's own kind, a quarter of its size.
+- *The rule.* The clocked door hung in the rig's frame joins that frame to the same frame two days earlier. It is
+  walked, seen and shot through as any hung door, and taken down from either side; taken down on the far side, he
+  is on the 13th with the door in his hands (a clocked door "taken through itself", as since MAP21).
+- *How it is made clear, to be judged from the lab's shots* (three things, each to be taken or refused):
+  1. A plate on the housing: "RIG 2. REACH: 48 HOURS." The game's usual plate, six words.
+  2. Two tear-off calendars in one view. One hangs beside the rig's frame, at the 15th. The room is laid out so
+     that its twin is seen through the leaf: at the 13th. He has seen this calendar at the 14th (MAP21) and at the
+     15th (MAP25).
+  3. The rig's two trays, IN and OUT, as a test bench has them: on the 13th's side the OUT tray holds a newspaper
+     dated the 15th (the kiosk's paper of MAP22 is "THE 14TH"); on the 15th's side the IN tray holds that morning's
+     paper, and the OUT tray, where the 17th's would lie, is empty.
+- *Not taken*: a test mode on the big machine itself (his second thought). Kept in reserve if the rig does not read:
+  the same plate and calendars at the machine's desk.
+- *On the 13th the rig is not yet wired* (a bare frame, its housing open, cables coiled): nothing hangs in it, so
+  there is no way back to the 15th. To be confirmed by the level's model.
+- Seen early, if wanted later (not owed): the room's shut door with its plate in MAP21's and MAP25's hall.
+
+### Part 1 as it now stands
+
+AFTER: the machine hall, the leaf in the dead machine. Through it the hall THEN on the 15th at 11:45, **standing
+still**: the minute the machine started is held for as long as the clocked door hangs in the machine. What came
+through in that minute hangs in the air. He walks among it, hangs the hall's doors where they will serve, and takes
+the clocked door out of the machine: the minute runs, and he has his hands full of the door and the hall's length
+to cross to the rig's room. What he arranged in the stillness is what covers the run. Then the rig, the 13th, and
+silence. (Whether a player with a door in his hands can shoot is the lab's first question; the part is laid out on
+its answer.)
+
+### The quarter lab (map QUARTER): what it has to show
+
+A rules and engine lab for part 1: no puzzle, no look of its own (the after lab's manner: `tools/map_after.py`,
+`aftertest.zs`). Three copies of one small hall with a side room: AFTER, the 15th and the 13th.
+
+*The stopped hall.*
+1. **Held.** While the clocked door hangs in the machine's frame, everything on the 15th's copy is held: monsters
+   (a walker in mid-stride, a lost soul in mid-charge, a cacodemon in the air), missiles in flight (an imp's ball,
+   a rocket, a row of a mancubus's, a revenant's homing one), a barrel. The engine's time freeze
+   (`PowerTimeFreezer`, the level's frozen flags, `NOTIMEFREEZE`) is the first thing to try; a freeze by hand
+   (tics, speed and state kept and given back) the second. Which one, and why, is the lab's finding.
+2. **Only the 15th.** AFTER runs while the 15th stands: a monster AFTER walks, chases and fires. What it fires
+   through the leaf is held once it is across; what crosses the other way runs. If the engine's freeze is the whole
+   level's or nothing, say so, and what holding by copy costs.
+3. **He is not of that minute.** The player walks, turns, uses and hangs doors at full speed; Ajar's own things
+   (frames, leaves, the handler, a door's swing, the HUD) run. His own shots: try both (they fly; they are held a
+   little way from him) and say which reads.
+4. **Not to be touched.** A held thing takes no harm and gives none: he walks through a hanging rocket and nothing
+   happens, shooting a held imp does nothing, a held barrel does not go off. Whether a held monster blocks his way
+   (solid) or not: try both, say which reads and which cannot trap him.
+5. **Let go as it was.** The clocked door taken down: every held thing goes on from exactly where and how it was:
+   the missile at its speed and heading, the lost soul still charging, the walker's step, the revenant's missile
+   still homing on its target, each monster with the target it had. Measured, not judged by eye.
+6. **Arranged in the stillness.** A colour door hung during the stillness in a frame that a held missile's path
+   crosses: let go, the missile goes through the door and comes out of its far side, where a held monster stands
+   with its back to it. That monster turns on whoever fired (Doom's infighting): show it happens, and count how
+   often in ten runs.
+7. **The machine's leaf.** As built for MAP25 ("It comes down only THEN."): from AFTER through it, taken down on
+   the 15th, both leaves gone, nothing cut in two. Hung again in the machine: is the 15th held again? (Simplest
+   rule wins; say what was chosen.)
+8. **In his hands.** With a door carried: can he fire, change weapon, run? As the game is today, and where in the
+   code. No change: a finding.
+9. **A save in the stillness, loaded**: still held, and let go later as it was.
+*The rig.*
+10. **Two days.** The rig's frame in the side room on the 15th; the clocked door hung in it opens onto the same
+    frame on the 13th; walked, seen and shot both ways; a monster follows through it; taken down from the 13th's
+    side, the leaf is gone on both and he has the door. It refuses the rig's bare frame on the 13th ("not wired"),
+    and a plain frame takes it as ever.
+11. **Which copy is which.** In the level the 13th is the time NOW is twinned with (the forty-year door in a plain
+    frame there opens onto NOW) and the 15th is a small side copy. Lay the lab's times out so that this holds
+    (a fourth copy, NOW, of the side room alone, with one plain frame twinned on the 13th), and say how
+    `ajarthen.Times` was used or extended for it.
+12. **Made clear.** The plate, the two calendars in one view, the trays and the papers, drawn in the Institute's
+    manner (`gfx_institute.py`, `gfx_longrun.py`'s notice and calendar, `gfx_look22_1.py`'s paper). Views of the
+    rig from the door of its room on the 15th with the leaf hung, and on the 13th, for Vadim.
+*For him to play*: `MAP=QUARTER ./run.sh` from the worktree: start AFTER, through the leaf, the held hall with two
+colour doors leaning, the machine's door down, the run to the rig, the 13th.
+
+### Lines by the clock: the rule, as proposed
+
+In this town a line is a door, so a line's timetable is a shutter.
+1. Every stop has a clock and, over each of its lines, a plate with the line's hours (FIRST 5.30, LAST 23.10). A
+   line's shutter is up while its stop's clock shows an hour of its service, and down otherwise. A shut line is a
+   wall: nothing walks, sees or shoots through.
+2. THEN it is night, the clocks go, and no day line runs. NOW every clock that was going stands at 11:45, so every
+   day line has stood open for forty years, and NOW's company walks them.
+3. **A clock THEN is put on by hand**: USE at its winder turns the hands to the next hour at which one of its
+   lines' shutters changes (the first bus, the last bus). No waiting anywhere.
+4. **A clock THEN can be stopped**, and a stopped clock keeps its hour: NOW it shows the hour he stopped it at, not
+   11:45. So a night line (LAST 4.30), shut NOW at a quarter to noon, stands open NOW if its clock was stopped in
+   the night; and a day line is shut NOW, against NOW's company, if its clock was stopped before its first bus. It
+   is a long cause like the valve and the belt, and it is the one clock in the town that does not stand at 11:45.
+5. A master clock (the dispatcher's) drives the clocks of several stops at once: the day as a row of states, one
+   USE to the next. The lab tries the single clock and the master.
+
+### The night lab (map NIGHT): what it has to show
+
+A rules and engine lab for parts 2 and 3: THEN (the night of the 13th) and NOW; no puzzle, no look of its own
+(the then lab's and the old door lab's manner).
+
+*Lines by the clock.*
+1. A stop with a going clock THEN, two fixed lines (a day line, a night line) and a frame behind a third shutter:
+   each shutter follows its hours; a carried door hung in the frame behind a shutter works only while it is up.
+2. The winder: USE puts the clock on to the next change; the hands, the shutters and the sound follow; what stands
+   under a shutter coming down is not crushed and not shut in two (it waits, or comes down behind).
+3. Stop and start: a clock stopped THEN shows its hour NOW at once, started again NOW shows 11:45 at once (the
+   then lab's law for a cause); the shutters NOW follow, with a monster NOW walking a line that opens and held off
+   by one that shuts.
+4. The master: three stops' clocks on one master, its row of states printed by the generator; one USE steps all.
+5. The solver (`tools/solve.py`, the way a cause's setting is in the state): a clock's hour as state, a line as a
+   link that depends on it. If that does not fit in the lab, say what it needs.
+6. How it reads: views of a stop THEN at night (shutters down, the clock going), put on to the first bus, and the
+   same stop NOW at 11:45; of the stopped clock NOW among clocks at 11:45.
+*The bridge.*
+7. A deck 192 long over a ravine, the same at both times, a gate THEN at its near end locked for the night; NOW the
+   deck stands, old (no gate), while THEN's stands.
+8. Felled THEN by a lever in the far tower: the deck THEN goes down; NOW's is gone at once and has been for forty
+   years. Monsters standing on NOW's deck at that moment (three imps, a demon, a knight) go down with it into the
+   ravine, from which nothing climbs; a monster in the air over it flies on. Tried with the player watching NOW's
+   deck through the clocked door hung in the far tower's frame: cause and effect in one view.
+9. For good: the lever does not raise it; nothing joins the banks afterwards but a door. What was left on the near
+   bank (a colour door hanging THEN in a frame there) is there NOW as its old self, as the law has it.
+10. What the fall looks and sounds like in this engine (a floor that drops is all a sector can do: say what was
+    done to make it a bridge falling, and what a 3D floor would add if the walk under it matters).
+*The stand.*
+11. A stand (the fitters' rest for a leaf: two trestles and a rail) takes a door from the hands: USE with a door
+    carried and the stand empty leans it there; USE with empty hands takes it; USE with a door carried at a stand
+    that holds one swaps them. A door on a stand opens nothing: the clocked door there joins no times, a colour
+    door no places; nothing walks through it; monsters ignore it; the thief's rule is not asked.
+12. It is the only way a door leaves the hands without a frame; every other rule about hands (the squeeze, "a door
+    cannot be put down, only hung" elsewhere) is as it was. The solver: a stand is a place that holds one door and
+    makes no link.
+13. How it looks: the stand empty, with the clocked door on it, with a colour door on it; beside a chained wicket
+    (a squeeze, as built) at night. For Vadim, who has not decided on it.
+*For him to play*: `MAP=NIGHT ./run.sh` from the worktree: a stop, the bridge and a yard with a stand, in that
+order.
+
+### The order
+
+The two labs, a worker on Opus each (tasks `quarter-lab` and `night-lab`), merged when their checks pass; his play
+of both; then the version as decided with its model, on what the labs and his play say; then the build. Owed
+elsewhere and waiting on this outline: the errand's words on MAP27's eve, MAP27's and MAP34's `next`.
