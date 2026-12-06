@@ -22,7 +22,8 @@
 //      place; the ledges walked on the eve with a wide door in hand; door 1 in the far doorway (both ways, both times);
 //      The Chasm's door carried into The Chasm through door 1 and swapped into the far doorway (The Chasm opens onto
 //      itself), swapped back; every pad at both times to corridor 50; a fall into each lava pit at both times to its
-//      pad; the nukage harmless on the eve and not AFTER; AFTER id's line 1093 raising pit 54, its ring and pad with it.
+//      pad (it hurts at both); the nukage hurts at both times; AFTER id's line 1093 raising pit 54, its ring and pad
+//      with it, and the eve's pit 54 with them (one place: map27.zs). At the start the eve's Chasm as AFTER's.
 //   7  the model's shortest secret way out from the first tic (six door moves and the lever): the ten-year door; the
 //      store's door from XA hung in doorway 1; AFTER through doorway 1 and the store to id's teleporter 1011 (switch 999
 //      by USE, 1011 walked over), the ledge, down into the cave, the found door taken in the bay (its name, FOUND's
@@ -37,13 +38,23 @@
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout of MODE 1, by script)
 //      and taken AFTER with the blue card: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
+//  11  The Chasm at war at both hours, one place (map27.zs; run at skill 2 and 4: EXTRA="+skill 1", "+skill 3"): its
+//      tenants for the skill at both times, paired, counted once; the live copy the player's time, the other asleep
+//      where its twin stands; on the eve they wake and fire at him; 20 s just inside the house's side of The Chasm's
+//      door and of a door hung in the far doorway, at each time: no tenant in the house, none led, none pushed through
+//      by script, shots across both ways; a kill on the eve dead AFTER (counted once, his), an item taken on the eve
+//      gone AFTER, pit 54 raised on the eve raised AFTER, the nukage and the lava hurt on the eve; a kill AFTER dead on
+//      the eve; all killed, the exit's door fetched from the far platform and carried out into the octagon.
+//  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through The Chasm's door with its tenants
+//      in sight, just inside on the eve, the same after a kill on the eve, the same spot AFTER with the corpse.
 //  10  The Chasm's own music at both hours (map27.zs, classic.zs): on the eve The Chasm's door hung in doorway 3 and
 //      walked through: MAP24's music at the step; out, in and out again: the change at once each way; AFTER through
 //      doorway 3's old self: MAP24's at the step in, the house's at the step out; put into the cavern by script: MAP24's;
 //      saved there, put out (the eve's music), loaded: MAP24's as saved, no change made by the load
 //      (tools/smoke_MAP27_10.cfg saves and loads). With ajar_chasm_music 0 every check wants the old way: the eve's
 //      music in The Chasm, AFTER MAP24's not at the step (the wait).
-// id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
+// id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
+// the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
 // room's door (n 4) has no doorway, its far side 324 / 344 (the night room's west end); the brass frame 210 / 230; the
@@ -65,8 +76,10 @@ class Map27Test : HingeTest
 	int pathI;
 	Array<string> monClass;
 	Array<int> monCount;
-	int itemsAfter, itemsEve, monstersEve;
-	int secretsAfter, secretsEve, hurtsAfter, hurtsEve;
+	int itemsAfter, itemsEve, monstersEve;            // (the eve's: in its house; The Chasm's below)
+	int secretsAfter, secretsEve, hurtsAfter, hurtsEve, hurtsEveChasm;
+	int monChasm[2], itemChasm[2], lsChasm[2], cacoChasm[2], otherChasm[2];     // The Chasm's: [0] AFTER's copy, [1] the eve's
+	string tenantsAt;                                 // (the report: The Chasm's tenants AFTER, kind and place)
 	string cybers;
 	// the cave and its bay (MAP10's numbers): the found door's frame is the bay's back (x -1128, y -1728..-1664); the
 	// cave from the ledge's drop round id's cyberdemon (skills 3 to 5) or baron (1 and 2), held at (-1376, -1696) and
@@ -101,10 +114,15 @@ class Map27Test : HingeTest
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing27() || !e.Thing) return;
-		hurt.Push(e.Thing); hurtAmount.Push(e.Damage);
-		if (e.Thing.bIsMonster && hurtSaid < 6) { hurtSaid++; Info(String.Format("hurt at tic %d: %s at (%.0f,%.0f) %d by %s (%s), dormant %d", tic, e.Thing.GetClassName(), e.Thing.pos.x, e.Thing.pos.y, e.Damage, e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none', e.Thing.bDormant)); }
+		hurt.Push(e.Thing); hurtAmount.Push(e.Damage); hurtBy.Push(e.DamageSource);
+		if (e.Thing.bIsMonster && hurtSaid < 6 && !(lv && lv.IsTenant(e.Thing))) { hurtSaid++; Info(String.Format("hurt at tic %d: %s at (%.0f,%.0f) %d by %s (%s), dormant %d", tic, e.Thing.GetClassName(), e.Thing.pos.x, e.Thing.pos.y, e.Damage, e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none', e.Thing.bDormant)); }
 	}
 	int hurtSaid;
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!Testing27() || !e.Thing || !e.Thing.bMissile) return;
+		shots.Push(e.Thing); shotBy.Push(e.Thing.target);
+	}
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (!Testing27()) return;
@@ -263,6 +281,8 @@ class Map27Test : HingeTest
 		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
 		else if (mode == 10) ChasmMusic27(mo);
+		else if (mode == 11) War27(mo);
+		else if (mode == 12) WarViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -289,7 +309,7 @@ class Map27Test : HingeTest
 		Actor a;
 		while (a = Actor(ti.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0 || a == imp || awakeSaid >= 6 || (a.bDormant && a.InStateSequence(a.CurState, a.SpawnState))) continue;
+			if (!a.bIsMonster || a.health <= 0 || a == imp || awakeSaid >= 6 || (lv && !lv.holdAll && lv.IsTenant(a)) || (a.bDormant && a.InStateSequence(a.CurState, a.SpawnState))) continue;
 			awakeSaid++;
 			Info(String.Format("awake at tic %d: %s at (%.0f,%.0f,%.0f) %s, spawned at (%.0f,%.0f), dormant %d, target %s; the player %s", tic, a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, TimeName(TimeOf(a)), a.SpawnPoint.x, a.SpawnPoint.y, a.bDormant, a.target ? String.Format("%s", a.target.GetClassName()) : "none", Where(players[consoleplayer].mo)));
 		}
@@ -312,16 +332,26 @@ class Map27Test : HingeTest
 			else if (AjarHinge.IsFound(d)) found = d;
 		}
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
-		// id's monsters: counted by class AFTER (and any on the eve), then held still
+		// id's monsters: counted by class AFTER (and any on the eve: in its house, in its Chasm), then held still; in
+		// MODE 11 and 12 (The Chasm at war) The Chasm's tenants are not held: map27.zs keeps its two copies (holdAll off)
+		bool war = mode == 11 || mode == 12;
+		lv.holdAll = !war;
 		let ti = ThinkerIterator.Create("Actor");
 		Actor a;
 		string cards = "";
 		while (a = Actor(ti.Next()))
 		{
+			int ck = Map27.CopyOf(a);
 			if (a.bIsMonster && a.health > 0)
 			{
 				if (a is "Cyberdemon" && TimeOf(a) == AjarHinge.AFTER) cybers = cybers .. String.Format("(%.0f,%.0f) sector %d; ", a.pos.x - SHIFT, a.pos.y, a.CurSector.Index());
-				if (TimeOf(a) == AjarHinge.EVE) monstersEve++;
+				if (ck >= 0)
+				{
+					monChasm[ck]++;
+					if (a is "LostSoul") lsChasm[ck]++; else if (a is "Cacodemon") cacoChasm[ck]++; else otherChasm[ck]++;
+					if (ck == 0) { Vector2 p = a.pos.xy - K(0, 0, 1); tenantsAt = tenantsAt .. String.Format("%s at (%.0f,%.0f) facing %.0f; ", a.GetClassName(), p.x, p.y, a.angle); }
+				}
+				if (TimeOf(a) == AjarHinge.EVE) { if (ck < 0) monstersEve++; }
 				else
 				{
 					string cn = a.GetClassName();
@@ -329,13 +359,15 @@ class Map27Test : HingeTest
 					if (k >= monClass.Size()) { monClass.Push(cn); monCount.Push(0); }
 					monCount[k]++;
 				}
+				if (war && ck >= 0) continue;
 				a.Deactivate(null);
 				a.bDormant = true;
 				held.Push(a);
 			}
 			else if (a is "Inventory" && !Inventory(a).owner && !(a is "AjarSense"))
 			{
-				if (TimeOf(a) == AjarHinge.EVE) itemsEve++;
+				if (ck >= 0) itemChasm[ck]++;
+				if (TimeOf(a) == AjarHinge.EVE) { if (ck < 0) itemsEve++; }
 				else if (TimeOf(a) == AjarHinge.AFTER) itemsAfter++;
 				if (a is "Key") cards = cards .. String.Format("%s at (%.0f,%.0f) %s sector %d; ", a.GetClassName(), a.pos.x - (TimeOf(a) == AjarHinge.EVE ? 2 : 1) * SHIFT, a.pos.y, TimeName(TimeOf(a)), a.CurSector.Index());
 			}
@@ -345,8 +377,11 @@ class Map27Test : HingeTest
 			Sector s = level.sectors[i];
 			int t = when.TimeOf(s.centerspot);
 			if (s.isSecret()) { if (t == AjarHinge.EVE) secretsEve++; else if (t == AjarHinge.AFTER) secretsAfter++; }
-			if (s.damageamount > 0) { if (t == AjarHinge.EVE) hurtsEve++; else if (t == AjarHinge.AFTER) hurtsAfter++; }
+			if (s.damageamount > 0) { if (t == AjarHinge.EVE) { if (Map27.Copy(s) == 1) hurtsEveChasm++; else hurtsEve++; } else if (t == AjarHinge.AFTER) hurtsAfter++; }
 		}
+		Info(String.Format("The Chasm's tenants: AFTER %d (lost souls %d, cacodemons %d, others %d), on the eve %d (%d, %d, %d); items AFTER %d, on the eve %d; its hurting sectors on the eve %d; paired by map27.zs: %d tenants, %d items",
+			monChasm[0], lsChasm[0], cacoChasm[0], otherChasm[0], monChasm[1], lsChasm[1], cacoChasm[1], otherChasm[1], itemChasm[0], itemChasm[1], hurtsEveChasm, lv.monA.Size(), lv.itemA.Size()));
+		Info("The Chasm's tenants AFTER (MAP24's numbers): " .. tenantsAt);
 		for (int n = 1; n <= 5; n++) Info("door " .. n .. ": " .. DoorS(door[n]));
 		Info("ten-year " .. DoorS(ten) .. "; start " .. Where(mo) .. String.Format("; skill %d", G_SkillPropertyInt(SKILLP_ACSReturn)));
 		Info("keys: " .. cards);
@@ -785,9 +820,10 @@ class Map27Test : HingeTest
 		static const string part[] = { "W", "ST", "HL", "XA+XB+NR" };
 		if (At())
 		{
+			// (the eve's house; its Chasm is Doom's at both times, and counts once, AFTER: map27.zs)
 			Check("eveNothingCounted", monstersEve == 0 && itemsEve == 0 && secretsEve == 0 && level.total_secrets == secretsAfter,
-				String.Format("on the eve monsters %d items %d secrets %d; level totals: monsters %d items %d secrets %d (AFTER's secrets %d)", monstersEve, itemsEve, secretsEve, level.total_monsters, level.total_items, level.total_secrets, secretsAfter));
-			Check("eveNothingHurts", hurtsEve == 0 && hurtsAfter > 0, String.Format("hurting sectors on the eve %d, AFTER %d", hurtsEve, hurtsAfter));
+				String.Format("in the eve's house monsters %d items %d secrets %d (its Chasm: %d tenants, %d items, counted AFTER); level totals: monsters %d items %d secrets %d (AFTER's secrets %d)", monstersEve, itemsEve, secretsEve, monChasm[1], itemChasm[1], level.total_monsters, level.total_items, level.total_secrets, secretsAfter));
+			Check("eveNothingHurts", hurtsEve == 0 && hurtsAfter > 0, String.Format("hurting sectors in the eve's house %d (its Chasm's %d), AFTER %d", hurtsEve, hurtsEveChasm, hurtsAfter));
 			// the teleporters: id's monsters' four and the player's 1011, no special on the eve, id's AFTER
 			bool ok = true;
 			string s = "";
@@ -864,8 +900,9 @@ class Map27Test : HingeTest
 	int Want(int k, int sk)
 	{
 		// id's Refueling Base (less the trimmed rooms) and The Chasm (MAP24's) by class (tools/map_vacant.py counts,
-		// from the IWAD's flags): skills 1-2, 3, 4-5; The Chasm's: lost souls 0, 3, 7, cacodemons 0, 1, 3
-		static const int easy[] = { 58, 5, 0, 18, 12, 0, 5, 2, 0, 1, 0, 1, 0, 1, 0, 0 };
+		// from the IWAD's flags): skills 1-2, 3, 4-5; The Chasm's: lost souls 3, 3, 7, cacodemons 1, 1, 3 (skills 1 and 2
+		// have skill 3's tenants since 2026-12-06: map_vacant.tenants)
+		static const int easy[] = { 58, 5, 0, 18, 12, 0, 8, 2, 0, 1, 0, 1, 0, 1, 1, 0 };
 		static const int mid[] = { 63, 23, 4, 34, 17, 2, 7, 3, 0, 3, 0, 0, 0, 2, 1, 1 };
 		static const int hard[] = { 71, 31, 4, 95, 31, 10, 25, 4, 0, 7, 0, 0, 0, 7, 3, 1 };
 		return sk <= 1 ? easy[k] : sk == 2 ? mid[k] : hard[k];
@@ -895,8 +932,10 @@ class Map27Test : HingeTest
 			}
 			Check("monstersAsIdsForTheSkill", ok, String.Format("skill %d, %d monsters AFTER: ", sk, total) .. s);
 			int wantItems = (sk <= 1 ? 165 : 171) + 26;      // (The Chasm's 26 at every skill: id's 28 but the island's two)
-			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0, String.Format("AFTER %d (id's %d, The Chasm's 26 with them), the eve %d", itemsAfter, wantItems, itemsEve));
-			Check("noMonstersOnTheEve", monstersEve == 0, String.Format("%d", monstersEve));
+			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0 && itemChasm[1] == 26, String.Format("AFTER %d (id's %d, The Chasm's 26 with them), the eve's house %d, its Chasm %d", itemsAfter, wantItems, itemsEve, itemChasm[1]));
+			Check("noMonstersOnTheEve", monstersEve == 0, String.Format("in the eve's house %d", monstersEve));
+			Check("chasmTenantsTheSameOnTheEve", monChasm[1] == monChasm[0] && lsChasm[1] == lsChasm[0] && cacoChasm[1] == cacoChasm[0] && lv.monA.Size() == monChasm[0],
+				String.Format("The Chasm AFTER %d, on the eve %d, paired %d", monChasm[0], monChasm[1], lv.monA.Size()));
 			// id's cyberdemon in the cave (MAP10's 179 / 183) on skills 3 to 5, not on 1 and 2
 			int cy = 0;
 			let ci = ThinkerIterator.Create("Cyberdemon");
@@ -1032,7 +1071,7 @@ class Map27Test : HingeTest
 	bool InCorridor50(Actor a, int t) { Vector2 p = a.pos.xy - K(0, 0, t); return TimeOf(a) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE) && p.x > -1184 && p.x < -1088 && p.y > -1696 && p.y < -584; }
 	Sector Tagged27(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	// a fall into a lava pit at time t from the ledge at (lx, ly) (MAP24's numbers), then on foot along `path` to the
-	// pad: back in corridor 50 within n tics. Not in god mode, from 100: on the eve no harm, AFTER it hurts (id's)
+	// pad: back in corridor 50 within n tics. Not in god mode, from 100: it hurts at both times (id's lava)
 	void PitFall(Actor mo, string name, int t, double lx, double ly, string path, int n)
 	{
 		if (At())
@@ -1049,7 +1088,7 @@ class Map27Test : HingeTest
 			if (tt == n - 1)
 			{
 				StopPath();
-				Check(name, pitArrived > 0 && pitHealth > 0 && (t == 2 ? pitHealth == 100 : pitHealth < 100),
+				Check(name, pitArrived > 0 && pitHealth > 0 && pitHealth < 100,
 					String.Format("%s: back in corridor 50 after %d tics with health %d (from 100); now %s", t == 1 ? "AFTER" : "the eve", pitArrived ? pitArrived - pitStart : -1, pitHealth, Where(mo)));
 				mo.A_SetHealth(100);
 				mo.player.cheats |= CF_GODMODE;
@@ -1066,7 +1105,8 @@ class Map27Test : HingeTest
 			Check("chasmShutAtBothTimes", Walled(EX + CH) && Walled(AX + CH, "AJHSEAL") && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
 				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
 			Info(String.Format("The Chasm's far side %.0f wide, %.0f deep; the far doorway %.0f wide, %.0f deep, open %.0f", L(EX + CH).delta.Length(), Depth(EX + CH), L(DK_E).delta.Length(), Depth(DK_E), Opening(DoorSec(DK_E))));
-			Check("chasmNobodyNothingOnTheEve", monstersEve == 0 && itemsEve == 0, String.Format("monsters %d items %d on the eve", monstersEve, itemsEve));
+			Check("chasmEveAsAfter", monChasm[1] == monChasm[0] && itemChasm[1] == itemChasm[0] && itemChasm[0] == 26 && lv.monA.Size() == monChasm[0] && lv.itemA.Size() == 26 && hurtsEveChasm > 0,
+				String.Format("The Chasm on the eve: tenants %d, items %d, hurting sectors %d; AFTER %d, %d; paired %d, %d", monChasm[1], itemChasm[1], hurtsEveChasm, monChasm[0], itemChasm[0], lv.monA.Size(), lv.itemA.Size()));
 			int ma = 0, ia = 0;
 			let ti = ThinkerIterator.Create("Actor");
 			Actor b;
@@ -1162,17 +1202,19 @@ class Map27Test : HingeTest
 			PitFall(mo, "pit25FallToPad" .. w, t, -2300, -60, "-2270,-30;-1950,40;-1924,140", 300);
 			PitFall(mo, "pit54FallToPad" .. w, t, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);
 		}
-		// the nukage: harmless on the eve, AFTER as id made it
+		// the nukage: as id made it at both times
 		if (At()) { PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~CF_GODMODE; mo.A_SetHealth(100); }
-		if (Seg(100) && tt == 99) { Check("eveNukageHarmless", mo.health == 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); }
+		if (Seg(100) && tt == 99) { Check("eveNukageHurts", mo.health < 100 && mo.health > 0 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); }
 		if (At()) { PoseK(mo, 1, -2400, -200, 0); mo.A_SetHealth(100); }
 		if (Seg(100) && tt == 99) { Check("afterNukageHurts", mo.health < 100 && mo.health > 0 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
-		// AFTER id's line 1093 (the ledge's corner by pit 54) raises the pit to the ledges: its ring and pad with it
+		// AFTER id's line 1093 (the ledge's corner by pit 54) raises the pit to the ledges: its ring and pad with it; the
+		// eve's pit 54 with it (one place: map27.zs)
 		if (At()) { PoseK(mo, 1, -1916, -1180, 270); Path("-1916,-1240", 1, true); }
 		if (Seg(100) && tt == 99)
 		{
 			zPit = FZ(Tagged27(30031)); zRing = FZ(Tagged27(30602)); zPad = FZ(Tagged27(30612));
 			Check("after1093RaisesPit54WithItsPad", zPit > -500 && abs(zRing - zPit) < 0.5 && zPad >= zPit - 0.5, String.Format("pit %.0f ring %.0f pad %.0f", zPit, zRing, zPad));
+			Check("after1093RaisesTheEvesPit54Too", abs(FZ(Tagged27(40031)) - zPit) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("the eve's pit %.0f; AFTER's %.0f", FZ(Tagged27(40031)), zPit));
 		}
 		if (Seg(1200) && tt == 1199)
 		{
@@ -1180,7 +1222,9 @@ class Map27Test : HingeTest
 			Sector pd = Tagged27(30612);
 			int tele = 0;
 			for (int i = 0; i < pd.lines.Size(); i++) if (pd.lines[i].special == 70) tele++;
-			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && tele == 0 && lv.padsOff == 1,
+			Sector pe = Tagged27(40612);
+			for (int i = 0; i < pe.lines.Size(); i++) if (pe.lines[i].special == 70) tele++;
+			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && abs(FZ(pe)) < 0.5 && tele == 0 && lv.padsOff == 2,
 				String.Format("pit %.0f ring %.0f pad %.0f; pad lines still teleporting %d; pads done %d; flats %s %s %s", zPit, zRing, zPad, tele, lv.padsOff,
 				TexMan.GetName(Tagged27(30031).GetTexture(Sector.floor)), TexMan.GetName(Tagged27(30602).GetTexture(Sector.floor)), TexMan.GetName(pd.GetTexture(Sector.floor))));
 		}
@@ -1216,6 +1260,14 @@ class Map27Test : HingeTest
 		}
 	}
 	Array<Inventory> pier;
+	// id's line 1093 (its id the pit's tag, 31: 30031 AFTER, 40031 on the eve) still raises pit 54 at time t
+	bool Raiser54Live(int t)
+	{
+		let it = level.CreateLineIdIterator(t == 1 ? 30031 : 40031);
+		int i;
+		while ((i = it.Next()) >= 0) if (level.lines[i].special == 228) return true;
+		return false;
+	}
 
 	// === MODE=7: the secret way out ===============================================================================
 	void PullLever(Actor mo)
@@ -1251,7 +1303,7 @@ class Map27Test : HingeTest
 			Check("idsSphereInTheBayAfter", sp != null, sp ? Where(sp) : "none");
 			bool eveSphere = false;
 			si = ThinkerIterator.Create("InvulnerabilitySphere");
-			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.EVE) eveSphere = true;
+			while (a = Actor(si.Next())) if (TimeOf(a) == AjarHinge.EVE && !lv.InChasm(a.pos.xy)) eveSphere = true;     // (The Chasm's own on the eve: its tenants' world, map27.zs)
 			Check("bayEmptyOnTheEve", !eveSphere && !F(FD_E).door, Line_(FD_E));
 		}
 		// 1: the ten-year door taken AFTER; before it is hung, the found frame's twin refuses it (the found door hangs
@@ -1681,5 +1733,331 @@ class Map27Test : HingeTest
 		if (Before(n + 1)) Aside(A(p.x, p.y), A(p.x, p.y) + d * 1200, 48);
 		V(mo, n, E(p.x, p.y), ang, "the eve: " .. what, pitch);
 		V(mo, n + 1, A(p.x, p.y), ang, "AFTER: " .. what, pitch);
+	}
+
+	// === MODE=11: The Chasm at war at both hours, one place (map27.zs; run at skill 2, +skill 1, and 4, +skill 3) =====
+	// The Chasm's tenants are not held (Setup); the player goes about in buddha mode (hurt, never killed) where a check
+	// is after the tenants' fire, else god mode and NOTARGET as in every mode.
+	Actor Tenant(int k, int i) { return k ? lv.monE[i] : lv.monA[i]; }
+	Actor Alive(int k, class<Actor> cls = null)
+	{
+		for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a && a.health > 0 && (!cls || a is cls)) return a; }
+		return null;
+	}
+	int Pair(Actor a) { int i = lv.monA.Find(a); if (i < lv.monA.Size()) return i; i = lv.monE.Find(a); return i < lv.monE.Size() ? i : -1; }
+	Actor TwinOf(Actor a) { int i = Pair(a); if (i < 0) return null; return lv.monA[i] == a ? lv.monE[i] : lv.monA[i]; }
+	bool OutOfIt(Actor a) { return a && a.health > 0 && Map27.CopyOf(a) < 0 && !lv.InChasm(a.pos.xy); }
+	int Fire(int k) { int n = 0; for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a) n += FiredBy(a) + DamageFrom(players[consoleplayer].mo, a); } return n; }     // (a gone one: not null, which is the floor's)
+	string Tenants27(int k)
+	{
+		string s = "";
+		for (int i = 0; i < lv.monA.Size(); i++)
+		{
+			Actor a = Tenant(k, i);
+			if (!a) { s = s .. "gone; "; continue; }
+			Vector2 p = a.pos.xy - K(0, 0, k ? 2 : 1);
+			s = s .. String.Format("%s (%.0f,%.0f,%.0f) hp %d%s%s; ", a.GetClassName(), p.x, p.y, a.pos.z, a.health, a.bDormant ? " asleep" : "", a.target ? " after " .. a.target.GetClassName() : "");
+		}
+		return s;
+	}
+	// the live copy's tenants (at most three) set before line `door` (in The Chasm), after the player
+	void Rouse(int k, int door, Actor mo)
+	{
+		int n = 0;
+		for (int i = 0; i < lv.monA.Size() && n < 3; i++)
+		{
+			Actor a = Tenant(k, i);
+			if (!a || a.health <= 0) continue;
+			Vector2 p = Off(door, 80 + 40 * n, (n - 1) * 36);
+			a.SetOrigin((p, FloorAt(p) + 8), false);
+			a.vel = (0, 0, 0);
+			a.angle = InAngle(door) + 180;
+			a.target = mo;
+			if (a.SeeState) a.SetState(a.SeeState);
+			n++;
+		}
+	}
+	// no tenant takes a calm player for its target (the walks that follow)
+	void Calm(Actor mo)
+	{
+		mo.player.cheats |= CF_NOTARGET;
+		for (int k = 0; k < 2; k++) for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a && a.health > 0) { a.target = null; a.vel = (0, 0, 0); if (!a.bDormant) a.SetState(a.SpawnState); } }
+	}
+	// the player stands 20 s just inside the house's side (`house`) of the open door onto The Chasm (`chasm`, its line
+	// there) at time k's copy; its tenants set before the door after him: none in the house, ever; no AjarSense leads
+	// one through; a hitscan of his through the door hits one, a missile of one's through the door hurts him; one pushed
+	// at the line by script (TryMove in steps of 8 from 24 in front) does not cross it
+	int kEsc, kVia, kHit, kCross;
+	double kNear;
+	Actor kShooter;
+	string kPush;
+	void KeptIn(Actor mo, string name, int k, int house, int chasm)
+	{
+		if (At())
+		{
+			PoseAt(mo, house, 40);
+			mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE);
+			mo.player.cheats |= CF_BUDDHA;
+			mo.A_SetHealth(300);
+			Rouse(k, chasm, mo);
+			kEsc = 0; kVia = 0; kHit = 0; kCross = 0; kNear = 1e9; kShooter = null; kPush = "";
+			Info(name .. ": the door " .. Line_(house) .. " | " .. Line_(chasm) .. "; the player " .. Where(mo) .. "; tenants " .. Tenants27(k));
+		}
+		if (Seg(700))
+		{
+			for (int j = 0; j < 2; j++)
+				for (int i = 0; i < lv.monA.Size(); i++)
+				{
+					Actor a = Tenant(j, i);
+					if (!a || a.health <= 0) continue;
+					if (OutOfIt(a)) kEsc++;
+					if (j == k) kNear = min(kNear, -Past(chasm, a.pos.xy));
+					let se = AjarSense(a.FindInventory("AjarSense"));
+					if (se && se.via) kVia++;
+				}
+			if (tt == 300)
+			{
+				// one of them set 96 in front of the door (they are after him, not at the door, by now)
+				kShooter = Alive(k);
+				if (kShooter)
+				{
+					Vector2 p = Off(chasm, 96);
+					kShooter.SetOrigin((p, FloorAt(p) + 8), false);
+					kShooter.vel = (0, 0, 0);
+					int was = 0, now = 0;      // (a hit on any of them: another may stand in the way)
+					for (int i = 0; i < lv.monA.Size(); i++) was += DamageTo(Tenant(k, i));
+					HitscanBy(mo, kShooter, house, chasm);
+					for (int i = 0; i < lv.monA.Size(); i++) now += DamageTo(Tenant(k, i));
+					kHit = now > was;
+					MissileBy(kShooter, mo, chasm, house, "CacodemonBall");
+				}
+			}
+			if (tt == 500)
+			{
+				Actor a = Alive(k);
+				if (a)
+				{
+					Vector3 was = a.pos;
+					Vector2 p = Off(chasm, 24);
+					a.SetOrigin((p, FloorAt(p) + 8), false);
+					Vector2 step = -Inward(chasm) * 8;
+					int moved = 0;
+					for (int s = 0; s < 8; s++) if (a.TryMove(a.pos.xy + step, 1)) moved++;
+					kCross = OutOfIt(a) || Past(chasm, a.pos.xy) > 0;
+					kPush = String.Format("%s pushed from 24 in front: %d of 8 steps of 8 taken, now %.1f in front of the line, %s", a.GetClassName(), moved, -Past(chasm, a.pos.xy), Where(a));
+					if (!kCross) a.SetOrigin(was, false);
+				}
+			}
+			if (tt == 699)
+			{
+				Info(name .. ": tenants now " .. Tenants27(k));
+				Check(name .. "KeptIn", kEsc == 0 && !kCross, String.Format("tenant-tics outside The Chasm %d; the nearest came %.0f in front of its line; ", kEsc, kNear) .. kPush);
+				Check(name .. "NotLedThrough", kVia == 0, String.Format("tenant-tics with a door to make for %d", kVia));
+				int hurtIn = kShooter ? DamageFrom(mo, kShooter) : 0;
+				Check(name .. "ShotsCross", kHit && hurtIn > 0, String.Format("his hitscan through the door hit %d; the tenant's missile through it hurt him %d", kHit, hurtIn));
+				mo.player.cheats &= ~CF_BUDDHA;
+				mo.player.cheats |= CF_GODMODE;
+				Calm(mo);
+			}
+		}
+	}
+	Actor victim;
+	int victimPair, killsWas, pKillsWas;
+	Inventory taken;
+	string takenName;
+	int takenPair;
+	class<Inventory> takenAmmo;
+	bool heard;     // his gun heard (SoundAlert every 20 tics): what wakes id's tenants in id's Chasm too
+	void War27(Actor mo)
+	{
+		if (heard && tic % 20 == 0) mo.SoundAlert(mo);
+		int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
+		int wantLS = sk >= 3 ? 7 : 3, wantCaco = sk >= 3 ? 3 : 1;
+		if (At())
+		{
+			Info(String.Format("skill %d (Doom's %d)", sk, sk + 1));
+			Check("warTenantsForTheSkill", lsChasm[0] == wantLS && cacoChasm[0] == wantCaco && otherChasm[0] == 0 && lsChasm[1] == wantLS && cacoChasm[1] == wantCaco && otherChasm[1] == 0,
+				String.Format("lost souls %d / %d, cacodemons %d / %d, others %d / %d (AFTER / the eve); wanted %d lost souls, %d cacodemons", lsChasm[0], lsChasm[1], cacoChasm[0], cacoChasm[1], otherChasm[0], otherChasm[1], wantLS, wantCaco));
+			Check("warEveCopyPaired", lv.monA.Size() == monChasm[0] && lv.monE.Size() == monChasm[1] && lv.itemA.Size() == 26 && itemChasm[1] == 26,
+				String.Format("paired: %d tenants, %d items", lv.monA.Size(), lv.itemA.Size()));
+			int after = 0;
+			for (int i = 0; i < monCount.Size(); i++) after += monCount[i];
+			Check("warCountedOnce", level.total_monsters == after && level.total_secrets == secretsAfter && secretsEve == 0,
+				String.Format("level: monsters %d (AFTER's %d, The Chasm's with them), secrets %d (AFTER's %d, the eve's %d), items %d", level.total_monsters, after, level.total_secrets, secretsAfter, secretsEve, level.total_items));
+			bool ok = true;
+			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i].bDormant || !lv.monE[i].bDormant) ok = false;
+			Check("warAfterLiveTheEveAsleepAtStart", ok && lv.live == 0, Tenants27(0) .. " | " .. Tenants27(1));
+		}
+		// The Chasm's door hung in doorway 3 on the eve (taken in the cave)
+		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At())
+		{
+			Check("warChasmDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3), SaidNow());
+			bool ok = true;
+			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i] && lv.monE[i] && (!lv.monA[i].bDormant || lv.monE[i].bDormant)) ok = false;
+			Check("warTheEveLiveAfterAsleep", ok && lv.live == 1 && lv.switches == 1, Tenants27(1) .. " | " .. Tenants27(0));
+		}
+		// they wake and fire at a player who steps in on the eve and goes out along the ledges past them, his gun heard
+		// (buddha mode: hurt, never killed)
+		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; mo.bDontThrust = true; }     // (no thrust: a lost soul's blow does not knock the walker off a ledge)
+		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
+		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
+		if (Seg(300) && tt == 299)
+		{
+			int awake = 0;
+			for (int i = 0; i < lv.monA.Size(); i++) { Actor e = lv.monE[i]; if (e && e.target == mo && !e.InStateSequence(e.CurState, e.SpawnState)) awake++; }
+			// (AFTER's twin is set where the eve's stands once a tic, by map27.zs's WorldTick: it may be a tic behind, by
+			// the eve's last step and last wound)
+			bool held = true;
+			string off = "";
+			for (int i = 0; i < lv.monA.Size(); i++)
+			{
+				Actor a = lv.monA[i], e = lv.monE[i];
+				if (!a || !e || a.health <= 0) continue;
+				double d = (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length();
+				if (!a.bDormant || a.target || d > e.vel.xy.Length() + 0.5 || a.health < e.health)
+				{
+					held = false;
+					off = off .. String.Format("pair %d: dormant %d, target %d, %.1f from its twin's place (its speed %.1f), health %d / %d; ", i, a.bDormant, a.target != null, d, e.vel.xy.Length(), a.health, e.health);
+				}
+			}
+			Check("warEveTenantsWake", awake > 0, String.Format("%d after him; ", awake) .. Tenants27(1));
+			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
+			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
+			heard = false;
+			mo.bDontThrust = false;
+		}
+		// the nukage and the lava (pit 54) hurt on the eve
+		if (At()) { Info(String.Format("the pits on the eve: 63 at %.0f, 25 at %.0f, 54 at %.0f", FZ(Tagged27(40014)), FZ(Tagged27(40030)), FZ(Tagged27(40031)))); PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~(CF_GODMODE | CF_BUDDHA); mo.player.cheats |= CF_NOTARGET; Calm(mo); mo.A_SetHealth(100); }
+		if (Seg(100) && tt == 99) { Check("warEveNukageHurts", mo.health < 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
+		PitFall(mo, "warEveLavaHurts", 2, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);     // (pit 54: the ledges' lines have raised 63 and 25)
+		// no tenant leaves by The Chasm's door, nor by a door hung in the far doorway; shots cross both
+		KeptIn(mo, "warEveChasmDoor", 1, EF + 3, EX + CH);
+		if (At()) { PoseK(mo, 2, -2944, 448, 0); HangIn(door[1], DK_E, mo); }
+		if (At()) Check("warDoor1InDK", door[1].frame == F(DK_E) && !h.carried && LinkedTo(DK_E, EX + 1) && LinkedTo(EX + 1, DK_E), Line_(DK_E));
+		KeptIn(mo, "warEveFarDoorway", 1, EX + 1, DK_E);
+		// a tenant killed on the eve (by the player): dead AFTER where it lies, counted once, for him
+		if (At())
+		{
+			victim = Alive(1, "Cacodemon");
+			if (!victim) victim = Alive(1);
+			victimPair = Pair(victim);
+			killsWas = level.killed_monsters; pKillsWas = mo.player.killcount;
+			PoseK(mo, 2, -1300, -768, 180);
+			if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None');
+		}
+		if (Seg(70) && tt == 69)
+		{
+			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null, e = victimPair >= 0 ? lv.monE[victimPair] : null;
+			bool lies = (!a && !e) || (a && e && (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length() < 1);
+			Check("warKilledOnTheEveDeadAfter", victim && (!e || e.health <= 0) && (!a || a.health <= 0) && lies && lv.twinKills >= 1,
+				String.Format("the eve's %s, AFTER's %s", e ? Where(e) .. String.Format(" hp %d", e.health) : "gone", a ? Where(a) .. String.Format(" hp %d", a.health) : "gone"));
+			Check("warKillCountedOnceForHim", level.killed_monsters == killsWas + 1 && mo.player.killcount == pKillsWas + 1,
+				String.Format("killed %d (was %d), his %d (was %d)", level.killed_monsters, killsWas, mo.player.killcount, pKillsWas));
+		}
+		// an item taken on the eve: gone AFTER
+		if (At())
+		{
+			taken = null; takenPair = -1;
+			for (int i = 0; i < lv.itemA.Size() && !taken; i++)
+			{
+				let e = Inventory(lv.itemE[i]);
+				if (e && !e.owner && e is "Ammo") { taken = e; takenPair = i; }
+			}
+			if (taken) { takenName = String.Format("%s at (%.0f,%.0f) of MAP24", taken.GetClassName(), taken.pos.x - KX - 2 * SHIFT, taken.pos.y - KY); takenAmmo = Ammo(taken).GetParentAmmo(); mo.TakeInventory(takenAmmo, 999); Pose(mo, taken.pos.x, taken.pos.y, 0); }
+		}
+		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);        // (a step onto it picks it up, as walking does)
+		if (Seg(10) && tt == 9)
+		{
+			bool gone = takenPair >= 0 && !lv.itemE[takenPair] && !lv.itemA[takenPair];
+			Check("warItemTakenOnTheEveGoneAfter", takenPair >= 0 && mo.CountInv(takenAmmo) > 0 && gone && lv.twinTakes >= 1, takenName .. String.Format(": %d in hand", takenAmmo ? mo.CountInv(takenAmmo) : 0));
+		}
+		// a pit raised on the eve (id's line 1093): raised AFTER, the line spent at both times
+		if (At()) { Calm(mo); mo.player.cheats |= CF_GODMODE; PoseK(mo, 2, -1916, -1180, 270); Path("-1916,-1240", 2, true); }
+		if (Seg(100) && tt == 99)
+		{
+			double ze = FZ(Tagged27(40031)), za = FZ(Tagged27(30031));
+			Check("warPitRaisedOnTheEveRaisedAfter", ze > -500 && abs(ze - za) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("pit 54 on the eve %.0f, AFTER %.0f; line 1093 live AFTER %d, on the eve %d", ze, za, Raiser54Live(1), Raiser54Live(2)));
+		}
+		if (Seg(1100) && tt == 1099)
+			Check("warPit54UpAtBothTimes", abs(FZ(Tagged27(40031))) < 0.5 && abs(FZ(Tagged27(30031))) < 0.5 && lv.padOff[2] && lv.padOff[5], String.Format("pit 54 on the eve %.0f, AFTER %.0f; its pad done AFTER %d, on the eve %d; pads done in all %d (pits 63, 25 AFTER at %.0f, %.0f, on the eve %.0f, %.0f)", FZ(Tagged27(40031)), FZ(Tagged27(30031)), lv.padOff[2], lv.padOff[5], lv.padsOff, FZ(Tagged27(30014)), FZ(Tagged27(30030)), FZ(Tagged27(40014)), FZ(Tagged27(40030))));
+		// AFTER, just inside The Chasm (put down there): what was done on the eve is so
+		if (At()) { Calm(mo); PoseAt(mo, AX + CH, 40, false); }
+		if (Seg(5) && tt == 4)
+		{
+			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null;
+			Check("warAfterTheEvesKillLiesDead", victimPair >= 0 && (!a || a.health <= 0), a ? Where(a) : "gone (no corpse: a lost soul)");
+			Check("warAfterTheEvesItemGone", takenPair >= 0 && !lv.itemA[takenPair], "");
+			bool ok = true;
+			for (int i = 0; i < lv.monA.Size(); i++) { Actor x = lv.monA[i], e = lv.monE[i]; if (x && e && x.health > 0 && (x.bDormant || !e.bDormant)) ok = false; }
+			Check("warAfterLiveTheEveAsleep", ok && lv.live == 0 && lv.switches == 2, Tenants27(0) .. " | " .. Tenants27(1));
+		}
+		// a tenant killed AFTER: dead on the eve
+		if (At()) { victim = Alive(0); victimPair = Pair(victim); killsWas = lv.twinKills; if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None'); }
+		if (Seg(35) && tt == 34)
+		{
+			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null, e = victimPair >= 0 ? lv.monE[victimPair] : null;
+			Check("warKilledAfterDeadOnTheEve", victimPair >= 0 && (!a || a.health <= 0) && (!e || e.health <= 0) && lv.twinKills == killsWas + 1,
+				String.Format("AFTER's %s, the eve's %s (a lost soul leaves nothing)", a ? Where(a) : "gone", e ? Where(e) .. String.Format(" hp %d", e.health) : "gone"));
+		}
+		// AFTER: doorway 3 (The Chasm's door's old self, id's door, the yellow card's lock), held open while measured
+		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39) { HoldOpen(); mo.TakeInventory("YellowCard", 99); }
+		if (At()) Check("warAfterD3Open", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH) && LinkedTo(AX + CH, AF + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+		KeptIn(mo, "warAfterChasmDoor", 0, AF + 3, AX + CH);
+		if (At()) Check("warAfterDKOntoTheStore", LinkedTo(DK_A, AX + 1) && LinkedTo(AX + 1, DK_A), Line_(DK_A) .. " | " .. Line_(AX + 1));
+		KeptIn(mo, "warAfterFarDoorway", 0, AX + 1, DK_A);
+		// the rest killed AFTER (by script): dead at both times
+		if (At()) { for (int i = 0; i < lv.monA.Size(); i++) { Actor a = lv.monA[i]; if (a && a.health > 0) a.DamageMobj(mo, mo, a.health + 100, 'None'); } }
+		if (Seg(70) && tt == 69)
+		{
+			int left = 0;
+			for (int k = 0; k < 2; k++) for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a && a.health > 0) left++; }
+			Check("warAllDeadAtBothTimes", left == 0, Tenants27(0) .. " | " .. Tenants27(1));
+			Info(String.Format("kept in step: switches %d, kills %d, items %d, raises %d, lines spent %d, secrets %d; level kills %d of %d", lv.switches, lv.twinKills, lv.twinTakes, lv.twinRaises, lv.twinSpent, lv.twinSecrets, level.killed_monsters, level.total_monsters));
+		}
+		// the exit's door fetched from the far platform on the eve and carried back out into the octagon
+		if (At()) { PoseK(mo, 2, -1110, -772, 180); mo.player.cheats |= CF_GODMODE | CF_NOTARGET; }
+		GoK("warEveLedgesOut", Ledge(), 2, 900, -2944, 448);
+		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
+		if (At()) Check("warTakeTheExitsDoor", h.carried == door[3], SaidNow());
+		GoK("warEveLedgesBack", LedgeBack(), 2, 900, -1110, -772);
+		Walk(mo, "warEveOutWithTheExitsDoor", EX + CH, EF + 3, 30);
+		if (At()) Check("warExitsDoorInTheOctagon", h.carried == door[3] && TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2), Where(mo));
+	}
+
+	// === MODE=12: The Chasm at war, views (tools/smoke_MAP27_12.cfg takes the screenshots) ============================
+	Actor vCaco;
+	void WarViews27(Actor mo)
+	{
+		if (tic == 8) { HangIn(door[CH], EF + 3, mo); h.carried = null; PoseV(mo, Off(EF + 3, 160), InAngle(EF + 3) + 180); }
+		if (tic == 14)
+		{
+			// the eve's tenants (live: the player is on the eve), three of them in view beyond the door
+			vCaco = Alive(1, "Cacodemon");
+			static const double ax[] = { -1300, -1450, -1450 };      // (over the pit at the ledges' height; the cacodemon is killed in corridor 50, its floor)
+			static const double ay[] = { -712, -640, -880 };
+			Array<Actor> put;
+			if (vCaco) put.Push(vCaco);
+			for (int i = 0; i < lv.monA.Size() && put.Size() < 3; i++) { Actor a = lv.monE[i]; if (a && a.health > 0 && a != vCaco) put.Push(a); }
+			for (int n = 0; n < put.Size(); n++)
+			{
+				Vector2 p = K(ax[n], ay[n], 2);
+				put[n].SetOrigin((p, max(FloorAt(p), 0) + 8), false);
+				put[n].angle = 0;
+			}
+			Info("views: the eve's tenants " .. Tenants27(1));
+		}
+		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through The Chasm's door hung in doorway 3, its tenants in sight");
+		V(mo, 1, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside The Chasm");
+		if (tic == 20 + 70 + 6 && vCaco) { Vector2 p = K(-1150, -736, 2); vCaco.SetOrigin((p, FloorAt(p) + 8), false); vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
+		V(mo, 2, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside, its cacodemon killed");
+		V(mo, 3, Off(AX + CH, 40), InAngle(AX + CH), "AFTER: the same spot: the cacodemon killed on the eve lies dead AFTER");
+		if (tic == 20 + 70 * 3 + 2)
+		{
+			Actor a = vCaco ? TwinOf(vCaco) : null;
+			Info("views: AFTER's cacodemon " .. (a ? Where(a) .. String.Format(" hp %d", a.health) : "none") .. "; the eve's " .. (vCaco ? Where(vCaco) : "none"));
+		}
 	}
 }

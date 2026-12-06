@@ -1050,6 +1050,8 @@ class AjarSense : Inventory
 		let m = Map26.Get();
 		return !(m && m.leadOff);
 	}
+	// - MAP27 (map27.zs, Map27.KeepsIn): a monster in The Chasm is not led through any door (its tenants stay in it;
+	//   its door's far side and the far doorway block monsters too).
 	// - Leashed (MAP26's second version, the leash: doomlab.zs, AjarDoomLab.Leash): a monster is not led through a
 	//   keyed gate of the hub, nor through the far side of a door hung in one: what is behind a key door stays behind
 	//   it while the player holds it open. `leashLead` (Map26, set by the test only, MODE=7) lets it be led, to
@@ -1076,7 +1078,7 @@ class AjarSense : Inventory
 	// after them and can see that door goes the same way.
 	void Follow(Line l, Actor p)
 	{
-		if (!owner || owner.health <= 0 || !Fits() || Leashed(l)) return;
+		if (!owner || owner.health <= 0 || !Fits() || Leashed(l) || Map27.KeepsIn(owner)) return;
 		if (owner.target != p && !(lure && owner.target == lure)) return;
 		if (!lure) lure = Spawn("AjarLure", owner.pos);
 		Vector2 n = (l.delta.y, -l.delta.x).Unit();
@@ -1137,7 +1139,7 @@ class AjarSense : Inventory
 			Vector2 img;
 			Line src;
 			[seen, img, src] = AjarSight.DoorImage(owner, q);
-			if (seen && Leashed(src)) seen = false;
+			if (seen && (Leashed(src) || Map27.KeepsIn(owner))) seen = false;     // (MAP27: The Chasm's tenants stay in it, map27.zs)
 			// Having seen you through a door it keeps making for that door for
 			// a while: the view through an opening is lost after a step or two.
 			if (seen)
