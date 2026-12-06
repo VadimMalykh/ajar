@@ -337,6 +337,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
+  is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
+  board to come: "MAP27: The Chasm stays as id made it; the door is what gets explained", at the end.
 - **A: The Chasm on the eve is Doom, as AFTER** (agreed by Vadim, 2026-12-06: "'Behind a Doom door it is Doom,
   whatever the hour in the house' - yes, ok"); **how the player understands that it is Doom's own world is still
   open** (his question again, the same message). Claude's proposals: "MAP27: The Chasm as Doom's own world, and the
@@ -41540,3 +41543,33 @@ plans". So: the blank door in MAP08, the hatch door in MAP09, the return wall in
 the blank door first; MAP29 answers the blank door. Claude's reading of "agreed" for the Trio's rule, which he did
 not name: the lab tries both forms and he chooses then. Owed, not begun: "Owed", "New doors in maps 8 to 13", and
 "The order", 9.
+
+## MAP27: The Chasm stays as id made it; the door is what gets explained (Vadim, 2026-12-06; the chart's board to come)
+
+**Vadim**, 2026-12-06, on the board "MAP27: The Chasm as Doom's own world"
+(https://claude.ai/artifact/LSsF2GTMFsKEgnC554hvwo: as it is; Hell's sky; Hell's sky and dress with lava; with
+blood): "For Chasm's, I don't like idea to change it (sky or anything else). First - it doesn't explain that it Doom's
+own world, not other time anyway. And it kind of counterintiutive, because in Doom itself it was different. So I
+think we should explain the door itself somehow. Some kind of schema on the wall maybe, showing that it moves you to
+different world? Not sure actually." And: "So for Chasm's option - as it is now".
+
+- **The Chasm keeps id's look at both hours.** The task `map27-chasm-hell` is dropped, nothing merged (the branch is
+  kept as `~/data-rescue-2026-12-06/map27-chasm-hell.bundle`, the board's pictures in
+  `~/data-rescue-2026-12-06/map27-chasm-board/`; its findings: The Chasm is roofed today, CEIL5_1 at 384, and a second
+  sky is a sky transfer as in MAP25's AFTER). The outline's "its look by his pick of the board" is: as it is, and the
+  gate whole shows no sky of its own.
+- **What is explained is the door.** Claude's proposals, told to him (none agreed; pictures first, task
+  `map27-door-chart`):
+  1. *The house's door plan.* On the eve, on a wall of the octagon (the hub, by doorway 3), the Institute's plan of
+     the house in its own drawing (ink on pale paper), every wide door a coloured thread from its mark to the room
+     it opens onto. The Chasm's door has a mark too, and its thread runs off the edge of the plan, across the bare
+     wall, to a card pinned apart: black, with The Chasm's ledges drawn as Doom's own automap draws (red and brown
+     lines on black). No word. It says "not in this house" by leaving the sheet, and "Doom's" by the drawing.
+  2. *The fitters' chart.* In the fitters' shop, a board of pictograms beside the tool boards: a door between two
+     rooms inside one outline of a house (ours); and the Doom door with its arrow leaving the outline to a second
+     outline standing apart. Smaller, and it is where doors are made.
+  3. *The same wall AFTER* (with 1): the plan burnt and torn, the black card whole. The house changed in ten years;
+     that place did not. AFTER is id's in every texel but for Ajar's own rooms, so this is a thing of Ajar's on one of
+     id's walls: his to say when he sees it.
+  What none of them says without words is "not another time". That is said in play by "The Chasm is one place" (the
+  outline, 1): what is killed there on the eve lies dead AFTER.
