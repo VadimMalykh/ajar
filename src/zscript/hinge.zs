@@ -1159,7 +1159,7 @@ class AjarHinge : EventHandler
 				let rb = Actor.Spawn("AjarGateRubble", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
 				if (rb) { rb.frame = k % 2; rb.angle = 180; holeDress.Push(rb); }
 			}
-			Vector2 b = s.centerspot + (156, 0);
+			Vector2 b = s.centerspot + (112, 0);
 			let bones = Actor.Spawn("AjarGateBones", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
 			if (bones) { bones.angle = 30; holeDress.Push(bones); }
 		}

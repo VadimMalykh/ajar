@@ -358,6 +358,8 @@ def gate(m, t):
     # AFTER: the burst wall's hole (shut) and the pocket behind it
     t.then.room(HOLE, floor=0, ceil=0, light=150, id=HOLE_TAG)
     t.then.room(POCKET, ceil=144, light=112)
+    for x in (HOLE[0], HOLE[2]):                # whole, its two faces' uppers hang from the ceiling as the walls beside them
+        t.then.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
     # the gatehouse, at both times
     gx1, gy1, gx2, gy2 = GATEHOUSE
     look = dict(wall="ROCKRED1", ftex="RROCK09", ctex="F_SKY1", light=192)

@@ -615,7 +615,7 @@ extend class HingeTest
 	void GateViews(Actor mo)
 	{
 		if (tic == 2) { mo.player.cheats |= CF_NOTARGET; hg.gateSpent = true; }
-		if (tic == vt(0) - 5) { Lean(Leaf(2), E(-120, -3400), 90); Lean(Leaf(3), E(40, -3400), 90); Lean(Leaf(1), E(200, -3400), 90); }
+		if (tic == vt(0) - 5) { Lean(Leaf(2), E(-120, -3400), 270); Lean(Leaf(3), E(40, -3400), 270); Lean(Leaf(1), E(200, -3400), 270); }
 		View(mo, 0, E(40, -3600 + 20), 90, "the three leaves leaning side by side out of order (middle, right, left: a test pose), each with its third of the gate");
 		if (tic == vt(1) - 5) { Arrange(0, 0, 0, true); Carry(Leaf(2)); h.UseFrame(F(SPARE_E), mo); h.carried = null; spider = Put("SpiderMastermind", Off(LF_E + 1, 260), InAngle(LF_E + 1) + 180); }
 		View(mo, 1, Off(SPARE_E, 200), InAngle(SPARE_E) + 180, "the middle leaf hung alone in the spare frame: the gatehouse through it, a mastermind standing there");
@@ -632,17 +632,17 @@ extend class HingeTest
 		if (tic == vt(8) - 5) { viewT.SetOrigin((GEVE + 40, -3330, FloorAt(E(40, -3330))), false); viewT.angle = 0; }
 		View(mo, 8, E(408, -3100), 225, "the mastermind in the hall, from the way in");
 		View(mo, 9, A(64, -3344), 0, "AFTER: the burst wall from the hall (a tenant lives in the hall on the eve)");
-		View(mo, 10, A(640, -3344), 180, "AFTER: the burst wall from the pocket, the tenant's bones");
+		View(mo, 10, A(712, -3344), 180, "AFTER: the burst wall from the pocket, the tenant's bones");
 		if (tic == vt(11) - 5) { viewT.Destroy(); hg.tenant = null; }
 		View(mo, 11, A(64, -3344), 0, "AFTER: the wall whole from the hall (no tenant on the eve)");
-		View(mo, 12, A(640, -3344), 180, "AFTER: the wall whole from the pocket");
+		View(mo, 12, A(712, -3344), 180, "AFTER: the wall whole from the pocket");
 		View(mo, 13, E(64 - 1472, -2760), 270, "the gatehouse from its far end: the gate whole, the hall through it");
 		if (tic == vt(14) - 5) Arrange(0, 0, 0, true);
 		View(mo, 14, E(64 - 1472, -2900), 270, "the gatehouse, the gate shut (no leaf hung): the three far sides, the leaves seen shut, side by side");
 		if (tic == vt(15) - 5) Arrange(1, 2, 3, true);
 		View(mo, 15, A(64, -3560), 90, "AFTER: the row with the three old leaves (hung in order on the eve): the gatehouse AFTER through it");
 		if (tic == vt(16) - 5) Arrange(2, 1, 3, true);
-		View(mo, 16, E(-150, -3072 - 70), 30, "out of order (middle, left, right) at a slant: the post between frames 1 and 2, frames 2 and 3 in order");
+		View(mo, 16, E(-150, -3072 - 70), 30, "out of order (middle, left, right) at a slant: a post at both seams of the row, the gatehouse's seen through behind them");
 	}
 
 	// === MODE=25: a save and a load in each state of the wall (tools/smoke_HINGE_25.cfg) =============================
