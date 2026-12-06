@@ -573,7 +573,8 @@ STUDY_LAMPS = ((96, -556), (150, -590))   # the two work lamps, each turned on t
                                           # is the lift's, and in front the way in's sight of the door)
 STUDY_CABLE = ((-58, -606), (-20, -654))  # the cable: from under the recorder to the door's foot
 FINDS_WALL = 505                          # the finds' trestle table: against the dais's east wall (x 256, sector 56)
-FINDS_AT = 112                            # its middle, from the line's start (y -128): y -240
+FINDS_AT = 104                            # its middle, from the line's start (y -128): y -232 (the south end's card
+                                          # still over the dais, north of its edge 511)
 FINDS_STEP = 30                           # the finds 30 apart along it, 1 to 5 from the north, each with its card
 SKETCH_STEP = 36                          # the sketches 36 apart, over the finds
 RACK_WALL = 499                           # the rack: the arch's south jamb, inside (x 256, y -704..-768)

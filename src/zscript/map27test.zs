@@ -1644,7 +1644,7 @@ class Map27Test : HingeTest
 		// D: the study (the console room; tools/eve27.py dd): The Chasm's door leaning against the west wall (x -64)
 		// at (-32, -696) facing east, the lamps at (96, -556) and (150, -590), the table under the recorder (y -580),
 		// its page on the recorder's case (y -618), the reel at (76, -612); the finds' table against the dais's east
-		// wall (x 256, y -294..-186, the finds at y -180 to -300 from 1 to 5), the sketches over it; the rack on the
+		// wall (x 256, y -286..-178, the finds at y -172 to -292 from 1 to 5), the sketches over it; the rack on the
 		// arch's south jamb inside (x 256, y -736)
 		if (tic == 20 + 70 * 123 - 3) LeanBack(door[CH], door[CH].SpawnAngle);
 		V(mo, 123, Ev(300, -640), 186, "the eve, D: the first sight of the study, from its way in (id's door 69, an arch)");
@@ -1654,10 +1654,10 @@ class Map27Test : HingeTest
 		if (tic == 20 + 70 * 126 + 2 && page) page.Used(mo);
 		V(mo, 127, Ev(4, -618), 180, "the eve, D: the log page read by USE again", -18);
 		if (tic == 20 + 70 * 127 + 2 && page) page.Used(mo);
-		V(mo, 128, Ev(110, -240), 0, "the eve, D: the finds' trestle table and the sketches over it", -4);
+		V(mo, 128, Ev(110, -232), 0, "the eve, D: the finds' trestle table and the sketches over it", -4);
 		for (int k = 0; k < 5; k++)
-			V(mo, 129 + k, Ev(160, -180 - 30 * k), 0, String.Format("the eve, D: find %d, close", k + 1), 8);
-		V(mo, 134, Ev(176, -240), 0, "the eve, D: the four field sketches", -16);
+			V(mo, 129 + k, Ev(160, -172 - 30 * k), 0, String.Format("the eve, D: find %d, close", k + 1), 8);
+		V(mo, 134, Ev(176, -232), 0, "the eve, D: the four field sketches", -16);
 		V(mo, 135, Ev(150, -700), 341, "the eve, D: the expedition's rack by the way in");
 		V(mo, 136, Ev(470, -640), 180, "the eve, D: from the cross-shaped hall, looking in through the arch");
 	}

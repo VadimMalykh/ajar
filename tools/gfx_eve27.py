@@ -1074,25 +1074,29 @@ def n_card(n):
 
 
 def n_lamp():
-    """D: a work lamp on its stand (free), seen from behind as it is turned on the door: a khaki tripod, the pole, the
-    lamp's housing (its back) with the light spilling round its rim; its cable down the pole. The light itself is
-    eve27.zs AjarEve27Lamp's (a spot along the thing's angle)."""
-    w, h = 22, 72
+    """D: a work lamp on its stand (free), turned on the door: a khaki tripod, the pole, the lamp's housing seen from
+    behind and to its right, its lens lit on the left (the door is to the left of it from the way in and the hall);
+    its cable down the pole. The light itself is eve27.zs AjarEve27Lamp's (a spot along the thing's angle)."""
+    w, h = 26, 72
     im = spr(w, h)
-    for x1 in (1, 19, 10):                                      # the tripod
+    for x1 in (3, 21, 12):                                      # the tripod
         for k in range(24):
-            x = round(10 + (x1 - 10) * k / 23)
-            im.rect(x, h - 24 + k, x + 2, h - 23 + k, KHAKI_D if x1 != 10 else KHAKI)
-    im.rect(10, 16, 12, h - 22, KHAKI_D)                        # the pole
-    im.rect(10, 16, 11, h - 22, shade(KHAKI_D, 1.35))
-    im.rect(8, h - 26, 14, h - 22, KHAKI)                       # its collar
+            x = round(12 + (x1 - 12) * k / 23)
+            im.rect(x, h - 24 + k, x + 2, h - 23 + k, KHAKI_D if x1 != 12 else KHAKI)
+    im.rect(12, 16, 14, h - 22, KHAKI_D)                        # the pole
+    im.rect(12, 16, 13, h - 22, shade(KHAKI_D, 1.35))
+    im.rect(10, h - 26, 16, h - 22, KHAKI)                      # its collar
     for y in range(20, h - 24):                                 # the cable down it
-        im.set(13, y, CABLE)
-    im.rect(7, 13, 15, 17, shade(KHAKI_D, 0.8))                 # the yoke
-    im.disc(11, 8, 8, (255, 244, 200))                          # the light spilling round the rim
-    im.disc(11, 8, 6.8, shade(KHAKI_D, 0.62))                   # the housing's back
-    im.disc(11, 8, 5.6, KHAKI_D)
-    im.disc(9, 6, 1.6, shade(KHAKI_D, 1.3))                     # a gleam
+        im.set(15, y, CABLE)
+    im.rect(10, 13, 17, 17, shade(KHAKI_D, 0.8))                # the yoke
+    for k in range(14):                                         # the housing: a drum, tilted down to the left
+        y0 = 4 + k // 4
+        im.rect(8 + k, y0, 9 + k, y0 + 10, shade(KHAKI_D, 0.75 + 0.03 * k))
+        im.set(8 + k, y0, shade(KHAKI_D, 1.3))
+    for y in range(3, 15):                                      # its lens, lit, an ellipse on the left end
+        dx = 3 * math.sqrt(max(0, 1 - ((y - 9) / 6) ** 2))
+        im.rect(round(6 - dx), y, round(8 + dx * 0.4) + 1, y + 1, (255, 248, 214))
+    im.rect(3, 7, 5, 11, (255, 255, 240))
     return im, 0
 
 
