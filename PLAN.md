@@ -340,7 +340,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
-  tasks `map27-door-tests` (the log, on a board first), `map27-chasm-war`, `map27-chasm-entering` (the music).
+  tasks `map27-door-tests` (the log, on a board first; with Vadim's study as option D), `map27-chasm-war`. **Built and
+  merged, 2026-12-06: The Chasm's own music at both hours, at the step** ("MAP27: The Chasm's own music at both
+  hours"; switch `ajar_chasm_music`); Doom's "Entering" card built, played and refused.
   "MAP27: the door explained by the log and by play", at the end.
 - **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
   is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
