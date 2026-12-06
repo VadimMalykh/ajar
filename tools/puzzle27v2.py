@@ -96,6 +96,12 @@ TN_GH, TN_H, TN_DEAD = range(3)
 H = HL                    # the hall with the row
 FAR_EVE_ONLY = False      # reading 5's second reading
 REVIVE = False            # reading 7's switch
+TENANT = "gh"             # "gh": the outline's first tenant (reading 6, 7); "T": the revised outline's (reading 14);
+                          # "T2": T, and a new one also at once when the player comes to the eve with the gate whole
+NO_FRAMES = ()            # frames that are not there (variant B: D2, id's doorway 2 walled)
+NO_LEDGES_EVE = False     # the ledges never crossed on the eve (is it needed?)
+VARIANT = ""
+FL0 = None                # the Flip's side at the start when it starts hung (HUNG0)
 ALLOWED = YB | BB         # cards that may be picked up
 NO_CHASM_AFTER = False    # the player never enters The Chasm from AFTER (is it needed?)
 NO_KILL = False           # no kill moves
@@ -207,6 +213,8 @@ def walks1(s):
     if t == EVE:
         pairs = ((W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC), (H, PK))
         for a, b in pairs:
+            if NO_LEDGES_EVE and (a, b) == (CC, CP):
+                continue
             if pl == a:
                 go(b, "ledges" if (a, b) in ((CC, CP),) else "")
             elif pl == b:
@@ -264,7 +272,8 @@ def walks1(s):
     tfp = {TY_TF: W, TY_G: PK}.get(ty)
     if tfp is not None and tfp == pl and hand in (NONE, FDH):
         out.append((f"through the ten-year door (in {'TF' if ty == TY_TF else 'G'}) to {TNAME[1 - t]}", False,
-                    (pl, 1 - t, hand, pos, ty, fd, fl, TN_GH if (REVIVE and tn == TN_DEAD) else tn, flags)))
+                    (pl, 1 - t, hand, pos, ty, fd, fl, TN_GH if (tn == TN_DEAD and (REVIVE or (TENANT == "T2" and t == AFT))) else tn,
+                    flags)))
     # the found door, hung on the eve: PK <-> FR at both times
     if fd == FD_HUNG:
         if pl == PK:
@@ -285,6 +294,8 @@ def arrive(s):
         c = {ST: YB, HL: BB}.get(pl, 0)
         if c & ALLOWED:
             flags |= c
+    if TENANT != "gh" and tn == TN_DEAD and not gate_whole(pos):
+        tn = TN_GH            # the gate broken: the next whole gate brings another (reading 14)
     if t == EVE and tn == TN_GH and gate_whole(pos):
         tn = TN_H
     return (pl, t, hand, pos, ty, fd, fl, tn, flags)
@@ -311,7 +322,7 @@ EVE_PART = {}
 
 def eve_links(pos, fl, fd):
     """the walks of the eve (all two-way) as pairs, under this layout"""
-    pairs = [(W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC), (H, PK)]
+    pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC), (H, PK)] + ([] if NO_LEDGES_EVE else [(CC, CP)])
     if fd == FD_HUNG:
         pairs.append((PK, FR))
     for d in range(6):
@@ -400,7 +411,7 @@ def moves1(s):
     out = []
     if t == EVE:
         for f in range(2, 10):
-            if frame_place(f) != pl:
+            if frame_place(f) != pl or f in NO_FRAMES:
                 continue
             d = next((x for x in range(6) if pos[x] == f), None)
             if hand == NONE and d is not None:
@@ -461,7 +472,7 @@ def moves1(s):
         out.append((1, "pull the lever", (pl, t, hand, pos, ty, fd, fl, tn, flags | LEVER)))
     # the tenant
     if not NO_KILL:
-        if tn == TN_GH and pl == GH:
+        if tn == TN_GH and pl == GH and TENANT == "gh":
             out.append((2, "kill the tenant in the gatehouse", (pl, t, hand, pos, ty, fd, fl, TN_DEAD, flags)))
         if tn == TN_H and pl in (H, PK) and t == EVE:
             out.append((2, f"kill the tenant in {PLACES[H]}", (pl, t, hand, pos, ty, fd, fl, TN_DEAD, flags)))
@@ -471,9 +482,31 @@ def moves1(s):
 LEAF_LEAN = 10                   # a leaf leaning at place p: position 10 + p
 
 
-def start():
+def start_state():
     pos = tuple(HUNG0.get(d, LEAF_LEAN + LEAN[d] if d in LEAVES else LEANP) for d in range(6))
-    return canon(arrive((W, AFT, NONE, pos, TY_LEAN, FD_FOUND, FL_NEVER, TN_GH, 0)))
+    fl = (FL0 or FLIP_FIRST) if F in HUNG0 else FL_NEVER
+    return (W, AFT, NONE, pos, TY_LEAN, FD_FOUND, fl, TN_GH, 0)
+
+
+VARIANTS = {
+    # the revised outline (2026-12-06, after the survey): the tenant T, one leaf on The Chasm's platform
+    "A": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D2}, NO_FRAMES=(), FLIP_FIRST=ST),
+    # as A, doorway 2 walled; VIOLET in D1
+    "B": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    # as B, the Flip's first hang onto the hall
+    "C": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=HL),
+    # B's nearest starts: VIOLET leaning in the exit's rooms and the Flip hung in D1 (onto the store / the hall)
+    "B1": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP, NIGHT: XA}, HUNG0={F: D1}, FL0=ST,
+               NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    "B1h": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP, NIGHT: XA}, HUNG0={F: D1}, FL0=HL,
+                NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    # VIOLET in D1, the Flip leaning in W by the ten-year frame
+    "B2": dict(TENANT="T", LEAN={F: W, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
+}
+
+
+def start():
+    return canon(arrive(start_state()))
 
 
 def where(s):
@@ -567,8 +600,7 @@ def chain_of(par, j):
 
 
 def start_raw():
-    pos = tuple(HUNG0.get(d, LEAF_LEAN + LEAN[d] if d in LEAVES else LEANP) for d in range(6))
-    return canon_sym(arrive((W, AFT, NONE, pos, TY_LEAN, FD_FOUND, FL_NEVER, TN_GH, 0)))
+    return canon_sym(arrive(start_state()))
 
 
 def replay(states, par, j):
@@ -667,7 +699,7 @@ def show_state(s):
     fls = ",".join(n for b, n in ((YB, "Y"), (BB, "B"), (D148, "d148"), (LEVER, "lever")) if flags & b)
     return (f"{TNAME[t]} {PLACES[pl]} hand={hs} [{where}] ty={['lean', 'hand', 'TF', 'G'][ty]} "
             f"fd={['found', 'hand', 'hung'][fd]} flip={['never', '', ''][fl] if fl == 0 else PLACES[fl]} "
-            f"tenant={['GH', 'H', 'dead'][tn]} flags={{{fls}}}")
+            f"tenant={(['GH', 'H', 'dead'] if TENANT == 'gh' else ['waiting', 'H', 'killed'])[tn]} flags={{{fls}}}")
 
 
 def layout(s):
@@ -767,7 +799,10 @@ def run(full=False, label=None):
     dist, par = dijkstra(off, dst, kind, n)
     ends = [i for i in range(n) if out_built(states[i])]
     secs = [i for i in range(n) if secret(states[i])]
-    tag = label or f"H={PLACES[H]} {'FAR to the eve only' if FAR_EVE_ONLY else 'FAR by the time come from'}"
+    tag = label or (f"{VARIANT + ' ' if VARIANT else ''}H={PLACES[H]} "
+                    f"{'FAR to the eve only' if FAR_EVE_ONLY else 'FAR by the time come from'}"
+                    f"{' tenant ' + TENANT if TENANT != 'gh' else ''}{'' if NO_KILL else ' with kills'}"
+                    f"{' cards ' + ('Y' if ALLOWED & YB else '') + ('B' if ALLOWED & BB else '') if ALLOWED != YB | BB else ''}")
     pr(f"== {tag} ==")
     pr(f"1. states={n}")
     be = min(ends, key=lambda i: dist[i]) if ends else None
@@ -814,6 +849,12 @@ def run(full=False, label=None):
     pr(f"5. shutIn={len(sh)} (states from which only one place at one time can ever be reached)")
     for i in sorted(sh, key=lambda i: dist[i])[:2]:
         pr(f"     {show_state(states[i])}")
+    okev = back_reach([i for i in range(n) if states[i][1] == EVE], poff, src, n)
+    nb = [i for i in range(n) if not okev[i] and not out_built(states[i]) and not secret(states[i])]
+    pr(f"   noWayBackToTheEve={len(nb)} (states AFTER, neither way out made, from which the eve can never be reached "
+       f"again)")
+    for i in sorted(nb, key=lambda i: dist[i])[:2]:
+        pr(f"     {show_state(states[i])}  (door moves {dist[i][0]})")
     # with the tenant: the player in H on the eve with the tenant there and no way out of H without a kill
     wt = with_tenant(states, off, dst, kind, n)
     pr(f"   shutInWithTheTenant={len(wt)} (the player in {PLACES[H]} on the eve, the tenant there, and no place but "
@@ -967,6 +1008,8 @@ def extras():
        f"yellow only {moves_to(secret, ALLOWED=YB)}, none {moves_to(secret, ALLOWED=0)}")
     pr(f"9. never in The Chasm from AFTER: the plain way {moves_to(out_built, NO_CHASM_AFTER=True)}, the secret way "
        f"{moves_to(secret, NO_CHASM_AFTER=True)} (fewest door moves; none = The Chasm AFTER is needed)")
+    pr(f"9b. never across the ledges on the eve: the plain way {moves_to(out_built, NO_LEDGES_EVE=True)}, the secret way "
+       f"{moves_to(secret, NO_LEDGES_EVE=True)} (none = the ledges on the eve are needed)")
     j1 = with_(lambda: min_journeys(out_built)); j2 = with_(lambda: min_journeys(secret))
     pr(f"10. fewest journeys through the ten-year door: the plain way {j1[0] if j1 else '-'} (then {j1[1] if j1 else '-'} "
        f"door moves), the secret way {j2[0] if j2 else '-'} (then {j2[1] if j2 else '-'})")
@@ -1011,6 +1054,12 @@ if __name__ == "__main__":
     for a in args:
         if "=" in a:
             k, v = a.split("=")
+            if k == "VARIANT":
+                kw.update(VARIANTS[v]); kw["VARIANT"] = v
+                continue
+            if k == "ALLOWED":
+                kw[k] = (YB if "Y" in v else 0) | (BB if "B" in v else 0)
+                continue
             kw[k] = {"HL": HL, "ST": ST, "W": W, "CV": CV}[v] if k == "H" else (v == "1" if v in ("0", "1") else v)
     configure(**kw)
     if "extras" in args:
