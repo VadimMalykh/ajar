@@ -1900,7 +1900,7 @@ class Map27Test : HingeTest
 		}
 		// they wake and fire at a player who steps in on the eve and goes out along the ledges past them, his gun heard
 		// (buddha mode: hurt, never killed)
-		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; }
+		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; mo.bDontThrust = true; }     // (no thrust: a lost soul's blow does not knock the walker off a ledge)
 		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
 		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
 		if (Seg(300) && tt == 299)
@@ -1926,6 +1926,7 @@ class Map27Test : HingeTest
 			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
 			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
 			heard = false;
+			mo.bDontThrust = false;
 		}
 		// the nukage and the lava (pit 54) hurt on the eve
 		if (At()) { Info(String.Format("the pits on the eve: 63 at %.0f, 25 at %.0f, 54 at %.0f", FZ(Tagged27(40014)), FZ(Tagged27(40030)), FZ(Tagged27(40031)))); PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~(CF_GODMODE | CF_BUDDHA); mo.player.cheats |= CF_NOTARGET; Calm(mo); mo.A_SetHealth(100); }
