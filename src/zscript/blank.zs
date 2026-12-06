@@ -15,7 +15,7 @@
 //       (enemies.zs), so it never takes one down, hangs one or cuts one; a cut blank is to it a door like any other.
 //   B4  Cut, it is a colour door whose far side is F: Hang links its frame and F both ways (FarAt gives args[0] as it
 //       is: a blank is not then.zs's Placed), Unhang shuts both, and every ordinary line is said with its Label.
-//   B5  A frame that paints: an AjarBlankPaint thing (map thing 20310: args[0] the frame's line id, args[1] a colour
+//   B5  A frame that paints: an AjarBlankPaint thing (map thing 20340: args[0] the frame's line id, args[1] a colour
 //       1..6) beside it, and a plate on the wall (gfx_blank, AJBLKP<c>). A blank cut there takes that colour for good:
 //       args[1] becomes the colour, and from then on it IS that colour's door (label, leaf, glow, back, hand picture),
 //       whose far side is that frame, not 200 + colour.

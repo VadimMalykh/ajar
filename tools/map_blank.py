@@ -38,7 +38,7 @@ from ajarmap import RED, VIOLET, far_id
 from udmf import Map, rect
 
 BLANK1, BLANK2 = 14, 15      # a blank door's args[1] (AjarDoor.BLANK1, BLANK2): BLANK I and BLANK II
-PAINT_T = 20310              # AjarBlankPaint: args[0] a frame's line id, args[1] the colour it gives a blank cut there
+PAINT_T = 20340              # AjarBlankPaint: args[0] a frame's line id, args[1] the colour it gives a blank cut there
 PAINTED = 104                # the gallery's painting frame, and its colour
 PAINT_COLOUR = VIOLET
 SHOP = (0, 0, 768, 512)

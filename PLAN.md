@@ -43346,10 +43346,10 @@ map it was drawn for.
 Built by a worker on Opus in branch `blank-lab`, from the session's brief (B1 to B7). Map BLANK ("Ajar: the blank
 door lab"), `MAP=BLANK ./run.sh`, `MAP=BLANK MODE=1..5 tools/smoke.sh <dir>`. Files: tools/map_blank.py (the level),
 tools/gfx_blank.py (the leaves, the back, the paint plates), src/zscript/blank.zs (AjarBlank, the rule; AjarSpentFrame;
-AjarBlankPaint, map thing 20310; AjarBlankLook), src/zscript/blanktest.zs (BlankTest, MODE 1..5; BlankDummy,
+AjarBlankPaint, map thing 20340 (20310 until the merge with main, whose MAP27 store has 20310 to 20312: the plate then gave no colour); AjarBlankLook), src/zscript/blanktest.zs (BlankTest, MODE 1..5; BlankDummy,
 BlankZombie, BlankTestDone), tools/smoke_BLANK_1..5.cfg, tools/blank_solve_check.py; changed: tools/solve.py (the
 blank door's rule), tools/build.py (MAPS["BLANK"]), tools/gfx.py (calls gfx_blank), src/mapinfo.txt (BLANK, its
-handler, DoomEdNum 20310), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label, Show;
+handler, DoomEdNum 20340), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label, Show;
 AjarHandler.UseFrame, TakeLeaning, the test dispatcher stands down for BLANK, the status bar's door in hand),
 src/zscript/enemies.zs (the thief skips an uncut blank; the door on its back shows a blank's own leaf). **The package
 differs from main's build only by these:** maps/BLANK.wad, sprites AJBIA0, AJBJA0, AJBLA0, AJBMA0, textures AJBLK1,

@@ -1151,5 +1151,5 @@ map BLANK "Ajar: the blank door lab"
 
 DoomEdNums
 {
-	20310 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
+	20340 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
 }
