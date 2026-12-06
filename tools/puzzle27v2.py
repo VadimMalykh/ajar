@@ -4,7 +4,10 @@ tools/puzzle27.py (which stays: the level as built uses it). Nothing here is bui
 
     python3 tools/puzzle27v2.py                 the lines for every hall H, both readings of The Chasm's far doorway
     python3 tools/puzzle27v2.py H=HL way        one hall (HL, ST, W, CV), with the shortest ways written out
-    python3 tools/puzzle27v2.py report          everything the PLAN.md section quotes (slow: some minutes)
+    python3 tools/puzzle27v2.py H=HL extras     one hall: the cards, The Chasm AFTER, the journeys, the Flip's cost
+    python3 tools/puzzle27v2.py report          everything the PLAN.md section quotes (slow: an hour or more; each
+                                                hall's run takes some 5 minutes and 300 MB)
+Switches as KEY=0/1 (NO_KILL, REVIVE, FAR_EVE_ONLY, NO_CHASM_AFTER) or FLIP_MODE=flip|choose|both.
 
 Two times: the EVE (0) and AFTER (1). Places, the same at both times (tools/puzzle27.py's, and three new):
   W   the west (id's start, round hall, octagon, yard, cross-shaped hall)
@@ -78,6 +81,7 @@ F, X, NIGHT, L, M, R = range(6)
 LEAVES = (L, M, R)
 TYH, FDH, NONE = 6, 7, 8                         # hand: a wide door 0..5, the ten-year door, the found door, nothing
 FRAMES = ["D1", "D2", "D3", "FAR", "BRASS", "K1", "K2", "K3"]
+SAY = ["D1|2", "D1|2", "D3", "FAR", "BRASS", "the row", "the row", "the row"]   # (D1 ~ D2, K1 ~ K2 ~ K3: reading 12)
 D1, D2, D3, FARF, BRASS, K1, K2, K3 = range(2, 10)   # a door's position: 0 leans, 1 in the hand, 2.. a frame
 LEANP, HANDP = 0, 1
 ROW = (K1, K2, K3)
@@ -253,9 +257,9 @@ def walks1(s):
                     go(a, f"through {DOORS[d]} in FAR")
                 continue
             if pl == a:
-                go(b, f"through {DOORS[d]} in {FRAMES[f - 2]}")
+                go(b, f"through {DOORS[d]} in {SAY[f - 2]}")
             elif pl == b:
-                go(a, f"through {DOORS[d]} in {FRAMES[f - 2]}")
+                go(a, f"through {DOORS[d]} in {SAY[f - 2]}")
     # the ten-year door
     tfp = {TY_TF: W, TY_G: PK}.get(ty)
     if tfp is not None and tfp == pl and hand in (NONE, FDH):
@@ -401,14 +405,14 @@ def moves1(s):
             d = next((x for x in range(6) if pos[x] == f), None)
             if hand == NONE and d is not None:
                 q = list(pos); q[d] = HANDP
-                out.append((1, f"take {DOORS[d]} from {FRAMES[f - 2]}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
+                out.append((1, f"take {DOORS[d]} from {SAY[f - 2]}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
             elif hand < 6:
                 q = list(pos); q[hand] = f
                 nh = NONE
                 if d is not None:
                     q[d] = HANDP; nh = d
                 q = tuple(q)
-                words = f"hang {DOORS[hand]} in {FRAMES[f - 2]}" + (f", taking {DOORS[d]}" if d is not None else "")
+                words = f"hang {DOORS[hand]} in {SAY[f - 2]}" + (f", taking {DOORS[d]}" if d is not None else "")
                 if hand == F:
                     sides = (ST, HL) if FLIP_MODE == "choose" else (flip_next(fl),)
                     for sd in sides:
@@ -820,6 +824,13 @@ def run(full=False, label=None):
     for i in ends:
         lays.setdefault(layout(states[i]), set()).add(states[i][6])
     pr(f"6. layoutsAtTheWayOut={len(lays)}")
+    for k, name in ((3, "FAR"), (2, "D3")):
+        cnt = {}
+        for lay in lays:
+            cnt[lay[k]] = cnt.get(lay[k], 0) + 1
+        pr(f"     {name} holds: " + ", ".join(f"{d} {c}" for d, c in sorted(cnt.items())))
+    whole = sum(1 for lay in lays if lay[5:] == ("leaf",) * 3)
+    pr(f"     the gate whole in {whole}; the Flip unhung in {sum(1 for lay in lays if 'F' not in lay)}")
     if full:
         for lay in sorted(lays)[:40]:
             pr(f"     {lay_s(lay)}  flip side(s) {sorted(PLACES[x] for x in lays[lay] if x)}")
@@ -829,7 +840,10 @@ def run(full=False, label=None):
     pr(f"7. the tenant: a kill on the shortest plain way {dist[be][1] if ends else '-'}, on the shortest secret way "
        f"{dist[bs][1] if secs else '-'}; states reached with the tenant dead "
        f"{sum(1 for s in states if s[7] == TN_DEAD)}; with it in {PLACES[H]} {sum(1 for s in states if s[7] == TN_H)}")
-    return P_, dict(states=states, n=n, dist=dist, par=par, ends=ends, secs=secs, lost1=lost1, lost2=lost2, be=be, bs=bs)
+    ok = bool(ends and secs and not lost1 and not lost2 and not sh and not wt)
+    pr(f"puzzle27v2: ok={'1' if ok else '0'} (a way out, a secret way, nothing lost, nobody shut in)")
+    return P_, dict(states=states, n=n, dist=dist, par=par, ends=ends, secs=secs, lost1=lost1, lost2=lost2, be=be, bs=bs,
+                    ok=ok)
 
 
 def shut_in(states, off, dst, n):
@@ -972,6 +986,25 @@ def lines(full=False):
     return P_
 
 
+def every_hall(full=False, report=False):
+    """the lines for every hall and both readings of FAR; with report also the kills, REVIVE and the switches"""
+    out = []
+    for h in (HL, ST, W, CV):
+        for far2 in (False, True):
+            configure(H=h, FAR_EVE_ONLY=far2, NO_KILL=True, REVIVE=False)
+            EVE_PART.clear(); AFTER_NODE.clear()
+            out += lines(full=full and not far2)
+        if report:
+            configure(FAR_EVE_ONLY=False)
+            out += extras()
+    if report:
+        for rv in (False, True):
+            configure(H=HL, FAR_EVE_ONLY=False, NO_KILL=False, REVIVE=rv)
+            EVE_PART.clear(); AFTER_NODE.clear()
+            out += run(False, label=f"H=HL with kills{', REVIVE' if rv else ''}")[0]
+    return out
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     kw = {}
@@ -982,5 +1015,7 @@ if __name__ == "__main__":
     configure(**kw)
     if "extras" in args:
         print("\n".join(extras()))
-    else:
+    elif "H" in kw:
         print("\n".join(lines(full="way" in args)))
+    else:
+        print("\n".join(every_hall(full="way" in args, report="report" in args)))
