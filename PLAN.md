@@ -297,6 +297,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
   "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
   second version is the session's task; its order is in that section.
+- **A: the second version's outline is written** (2026-12-06, Claude on Fable, on Vadim's "Ok, let's get what you
+  proposed and build into map27"): "MAP27, the second version: the outline", at the end. The house's survey and the
+  model come first; nothing of it is built.
 - **A: MAP27's new things, as they stand on 2026-12-06**: the Flip door (lab building) and the jigsaw wall (lab
   building). **The tenants set on each other: dropped** (Vadim, 2026-12-06: "Tenants - yes drop it."). No mirror of
   the future. "MAP27: the tenants dropped", at the end. (The two bullets below are the earlier state.)
@@ -41334,3 +41337,87 @@ row hangs it there. Hang the six in the order RED, BLUE, GREEN, YELLOW, VIOLET, 
 behind you opens; break the order and it shuts. Walk through the row and back, in order and out; walk at a slant
 across a seam out of order near the row's ends to see the trap (a load or `noclip` gets you out). The three monsters
 in the yard are deaf: wake them with the rocket launcher (64, 256) through an opening.
+
+## MAP27, the second version: the outline (2026-12-06, Claude on Fable; the survey and the model to come, nothing built)
+
+**Vadim**, 2026-12-06, asked whether anything of the sibling session's brainstorm (branch `plan-ideas-1206`, not
+merged then) could go into MAP27, and told that its idea 10 (the jigsaw wall's leaves are the house's doors) fits and
+that a variant of its idea 9 (the tenant that breaks out) could be laid out with the model: "Ok, let's get what you
+proposed and build into map27". Of the store's board the same day: "1 the fitters' shop looks good, but it shouldn't
+be flat (just drawn on back wall)" (being rebuilt with depth, task `map27-store-idea`).
+
+Everything below is Claude's. It keeps the house, the two times, the ten-year door, the hinges' rules ("a carried
+door is never put down", the swap, "the lock stays with the doorway"), the night room and the brass frame, and the
+found door's own rules. What changes is which doors there are and what The Chasm is.
+
+**1. The Chasm is Doom's, at any hour, and it is one place.** (Agreed: Doom at any hour.) Its tenants are awake on the
+eve as AFTER, at every skill (tenants added for skills 1 and 2). What is killed or taken there is killed or taken at
+both hours (the two sewn copies kept in step, or the piece sewn once if that is the simpler build). Its look by his
+pick of the board `map27-chasm-hell`. The eve is no longer all peace: the way to the exit's door is its one fight.
+
+**2. The Chasm's door becomes The Chasm's gate: three Doom leaves, and they are the jigsaw wall.** (The jigsaw wall,
+taken; the sibling session's idea 10.) Behind the gate is a gatehouse of Doom's (a room of Ajar's making in The
+Chasm's dress, in the void by the corridor where the ledges begin), and in its wall the three far sides stand side by
+side: left, middle, right, each 128 wide, 384 together.
+- One leaf hung in any doorway of the house is what The Chasm's door is today: a way into The Chasm, by its own third
+  of the gate. The plain way out needs no more than that.
+- In one hall of the house three frames stand in a row, jamb to jamb (the lab: "The jigsaw wall lab"; to be run
+  again at 128 a leaf). The three leaves hung there in order are the gate whole: one opening 384 wide, The Chasm seen
+  as one picture, its own sky in it. Out of order the picture is cut and shuffled, and a post stands at every seam
+  whose two leaves are not neighbours (the lab's trap: a body astride such a seam can be set down in a jamb for
+  good).
+- So the leaves are wanted twice: in the house's doorways as ways in, in the row as the gate. The gate cannot be
+  whole and the house's ways into The Chasm open at once.
+- The three leaves lean apart on the eve: one in the cyberdemon's cave (where The Chasm's door leans now), one in the
+  store, one in the south-east hall.
+
+**3. The tenant that breaks out.** (A variant of the sibling session's idea 9; Claude's.) In the gatehouse stands
+The Chasm's big tenant, too wide for one leaf (Doom II has one such: the spider mastermind, 256 wide; whether it
+stands there at every skill, and what stands in for it at skills 1 and 2, is for the fights). Through one leaf it is
+seen and cannot follow. Through the gate whole it comes into the house, on the eve. The hall with the row has no
+other opening as wide as it, so once a leaf is taken from the row it is shut in there. Ten years on it has broken
+out: one wall of that hall is burst AFTER, its bones lie beyond, and the hole is a way. If the player goes back to
+the eve and kills it, or never lets it in, the wall is whole AFTER: AFTER follows the eve, as the doorways do.
+
+**4. The secret way out is behind that wall.** The found door, its twin frame, the found room, the lever and the gate
+keep their rules. What changes is that AFTER the found door hangs behind a wall of Doom's that only the tenant has
+broken (on the eve its place can be walked into, or the twin could not be reached). So the secret asks for the plain
+way's knowledge and more: all three leaves fetched and hung in order, the tenant let in and shut in, the house hung
+again for AFTER. The model has to show the secret way longer than the plain one (today 6 moves and the lever against
+11). Which hall, which wall and where the found door's place is are the survey's (below).
+
+**5. The Flip door is the Institute's, and it is the store's and the hall's doors in one leaf.** (The Flip door,
+agreed 2026-12-06; its rule as designed 2026-11-15.) GREEN and PINK go; one two-coloured wide door opens onto the
+store or onto the south-east hall, the other each time it is taken down and hung again. On the eve that costs
+nothing. AFTER a hung door is old and stays as it was left, so the side it was left on is the side it has for ten
+years: the blue card lies behind one side and the yellow card behind the other, and one leaf has to serve both, by
+journeys through the ten-year door. The lock still stays with the doorway.
+
+**The doors and the frames, then.** Six wide doors: the Flip (store | hall), the exit's (YELLOW), the night room's
+(VIOLET), The Chasm's three leaves. Eight frames: doorways 1, 2 and 3, the brass frame, the far doorway on The
+Chasm's platform, the row of three. As the level begins on the eve: VIOLET hangs in doorway 2 (as now: the first
+thing AFTER shows is the night room), YELLOW leans on The Chasm's far platform (as now), the Flip leans in the exit's
+rooms, the leaves as in 2. To be put right by the model.
+
+**What the player meets that no earlier level has**: a door of two addresses whose choice lasts ten years; a gate of
+three leaves that is a wall of the house when whole; a tenant that has to be let in to break a wall ten years later;
+Doom's own place, the same at both hours.
+
+**Before anything is built** (task `map27-v2-model`, a worker on Opus; no building):
+- *The survey of the house* (`tools/map_vacant.py`, the cut pieces): where a row of three 128 frames can stand (a
+  straight wall 384 long with void behind for the recesses) in a room whose every other opening is narrower than 256,
+  on the eve and AFTER; which wall of that room can be the burst one and what lies behind it; where the found door's
+  place can then be (the cave's bay as built, walled AFTER; one of id's two back passages; a new pocket); where the
+  gatehouse fits by The Chasm's corridor. Options with coordinates and a plan, not a choice.
+- *The model* (`tools/puzzle27.py`'s manner): the Flip with its side kept AFTER, the three leaves and the row, the
+  tenant (in the gatehouse; in the hall; shut in; killed), the burst wall, the found door behind it. To show: nothing
+  is ever lost and nobody is ever shut in; the plain way out's length and its layouts; that the secret way is longer
+  than the plain one and by how much; whether The Chasm AFTER is ever needed; what the Flip's two sides cost in
+  journeys; where the starting places of the doors have to change for any of this.
+- *Then, as labs' points*: the row at 128 a leaf with a spider mastermind walking through by its own will; the flip
+  lab's results (building); a wall that is burst or whole AFTER by what was left on the eve.
+- *Then the build, in stages*, each playable: (a) the Flip in place of GREEN and PINK; (b) the gate, the gatehouse and
+  The Chasm at war on the eve, with its look; (c) the tenant, the burst wall and the secret way moved.
+
+**Not in this outline**: the fights' tuning beyond what 1 and 3 bring, the music, the way out to MAP28 and the
+errand's words (with MAP28's outline), the memorable things in maps 11 to 20.
