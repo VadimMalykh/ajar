@@ -307,6 +307,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   the house D_ROMER2, The Chasm D_THEDA3; the eve AJM_EMY3.)
 - **B: Where the level's way out leads**: `next = "MAP27"` until MAP28 is built, so the plain way out begins the
   level again.
+- **B: the memorable things of its parts that go to the maps 11 to 20** (Vadim, 2026-12-06): what is put into a
+  part there to be remembered is put into the same part here. With each part's task: "Across the maps", below.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -371,13 +373,19 @@ the key-keepers' bones ("The key-keepers' bones (built 2026-12-04)", at the end:
 is a task of its own, and none changes an early map's play: no sector of play,
 frame, door, key or monster moves, and the proofs stay as they are.
 
-- **(2026-12-05, later the same day: the house is to be Refueling Base, "MAP27: another house, Refueling Base
-  (2026-12-05)", at the end; read "Monster Condo" below as that house, whose store or south-east hall are the
-  parts that would pass in an early map.) Monster Condo's rooms as a part of the Institute, in one of the maps 11 to 20** (Vadim, 2026-12-05: "We could
-  even add this part to one of map 11 - 20 part later"; "MAP27: the eve wears the Institute's look", at the end).
-  The house MAP27 shows on the eve in the Institute's look always was the Institute's; a part of it, with the same
-  geometry and that look, walked in one of the earlier levels, is the "seen early". Nothing designed: which map,
-  how much of the house, and by which way in. After MAP27's eve has that look (its textures are then made).
+- **B: seven parts of MAP27's house in the maps 11 to 20, some with something memorable** (Vadim, 2026-12-05: "We
+  could even add this part to one of map 11 - 20 part later"; 2026-12-06, with pictures of the eve: which parts, "This
+  is for owed plans only (no development yet)"). The house MAP27 shows on the eve in the Institute's look always was
+  the Institute's ("MAP27: the eve wears the Institute's look"); its parts, with id's geometry and that look, walked
+  in earlier levels, are the "seen early". **To add**: the tall room with piers west of the yard's north end (24),
+  the yard as the roofed gallery, the pool cave by the start, the octagon, the cross-shaped hall with the small room
+  of four green pillars (58, 70), the store with its bays, the south-east hall with its two tall closets. **To
+  avoid**: the round hall and its pods. **Something memorable** in some of them, the same in the early map and in
+  MAP27: "something that user would surely remember from earlier map and recognize in map27, where he knows that
+  it's Doom map"; what, he left open. Nothing designed: which part in which map, by which way in, and the
+  memorable things. The places by sector, his words and Claude's first notes: "MAP27's parts in the maps 11 to 20:
+  which parts, and something to remember them by", at the end. Each part is a task of its own (a design first, to
+  him), and its memorable thing is built in MAP27 in the same task.
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -437,6 +445,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
+   Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
+   design first.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
@@ -40135,3 +40145,70 @@ grating in the cave. The pods' arches open the whole front (id's doors made arch
 
 **Not done.** Not played by hand; no fight tuned. Nothing hung or dressed (no pictures, no booth furniture); the
 eve's light kept as stage 1 made it.
+
+## MAP27's parts in the maps 11 to 20: which parts, and something to remember them by (Vadim, 2026-12-06; nothing designed, nothing built)
+
+**Vadim**, 2026-12-06, playing MAP27's eve on Refueling Base, with pictures of it: "Regarding map27, tha plan is to
+add some parts of it to earlier institute mapts (11-20). This is for owed plans only (no development yet): To add -
+[six pictures] To avoid - [two pictures]", and: "Some of then in earlier maps (and later in map27) should have
+something memorable, not sure what exactly, but something that user would surely remember from earlier map and
+recognize in map27, where he knows that it's Doom map". A ninth picture a few minutes later: "This also to add".
+
+**The pictures, read.** He named no place in words; the places are Claude's (Fable's) reading of the pictures, from
+the eve's room kinds (`looktry.HAND["MAP10"]`, `look27.RECAST`), id's sector boxes and things in the wad, and the look
+pass's views. Sector numbers are id's, coordinates MAP10's own. The pictures themselves are not in the repository:
+`~/data-rescue-2026-12-06/map27-early-parts/1.png` to `9.png`.
+
+| picture | his word | the place | as the eve has it |
+|---|---|---|---|
+| 1 | add | **the tall room west of the yard's north end** (24, with its block 25 and its mouth to the yard 46: x -320..320, y 960..2240, 240 high), its square piers, from its south end | the canteen's white tiles under whitewash, the chequered floor |
+| 2 | add | **the yard**, south along it to doorway 2 (MODE 9's view 20) | the roofed gallery: the hall's green wall with the red line, grey blocks over it, the yellow lines on the floor; 320 wide, 1500 long |
+| 3 | avoid | **the round hall** (96, 47, 95) with its island pods, the roof-light at the picture's edge | the hall's wall, the pods the booths |
+| 4 | avoid | **the round hall from inside a pod** (98, 110, 113 or 115), out through its arch | the same |
+| 5 | add | **the nukage cave by the start** (139, 127, 140, the walk 119): the pool with its piers standing in it | the pump room's cellar; the water Doom's blue FWATER1 |
+| 6 | add | **the octagon** (158: 1152 by 1216, 144 high), across its floor: the lit squares let into its ceiling (157 is one, 224 high) and their light on the floor | the canteen's tiles and chequered floor |
+| 7 | add | **the cross-shaped hall** (58), east into **the small room at its end** (70) with id's four tall green pillars (thing 30, at (1504, -928), (1504, -1120), (1760, -1184), (1760, -1376)) | the hall's wall; the room the canteen's; the pillars id's own, standing there on the eve as id drew them |
+| 8 | add | **the store** (0 and its bays), along an aisle between the bays | the archive: blue paint, the stacks behind the bays' windows, the red tiled floor |
+| 9 | add | **the south-east hall** (62), its north wall: the two tall closets side by side (88 and 86, each 128 wide and 256 high, id's doors 89 and 87 open arches on the eve), the low aisle (84) to either side | the hall's wall; the closets the booth's |
+
+Named neither way: the start's room and its stair, the corridor south (123), the round cave and the cave way, the
+cyberdemon's cave, the tall console room, the exit's rooms.
+
+**What follows from it** (Claude's reading):
+- Seven parts are wanted, in more than one map ("maps"), each with id's geometry and the Institute's look, as agreed
+  on 2026-12-05 ("the same geometry and that look"). A part wears in the early map what it wears on MAP27's eve: if
+  the early map wants another kind for it, the eve is changed with it, in the same task.
+- The round hall is out, with its pods: its octagonal shell, the island pods and the sunken middle are known as
+  Doom at once, the fault the lobby's yard of Monster Condo had.
+- The outline's guess ("the store or the hall is the part for a map 11 to 20", "MAP27: another house") is answered:
+  both, and five more.
+- A memorable thing is put into both levels, so each is a task in the early map and in MAP27 (`tools/look27.py`, or
+  `map_vacant.py` if it stands).
+- "Across the maps" says of its items that none changes an early map's play. Rooms added to a map are new sectors:
+  the plan is a wing off the map's way with nothing in it that the map's proof needs (or a view of it through a
+  window), so that the proofs stay as they are. The session that takes one up says so if a part cannot be added
+  that way.
+
+**Something memorable: nothing decided** ("not sure what exactly"; "some of them", not every part). Claude's notes
+for whoever designs it, not read by Vadim, and none checked against the plans of the maps 11 to 20:
+- **What can carry a memory across the two dresses**, three kinds:
+  1. *Something id's map already has in the place*, the same in the early map, on the eve and AFTER. Nothing of
+     AFTER changes, and the player meets the very thing in Doom's dress, where he knows it is Doom's map. Ready
+     made: the four green marble pillars of room 70 (odd in a tiled room of the Institute, so remembered); the piers
+     standing in the pool; the bays of the store with their windows; the octagon's lit squares; the two tall closets
+     side by side.
+  2. *A thing of the Institute's* in the early map and on the eve (a notice, a large picture, a numbered thing, a
+     machine), gone AFTER. It is recognized on the eve only, and the ten-year door ties the eve to AFTER.
+  3. *Something that happens there* in the early map: a fight, a find, a part first seen through a window and
+     reached later. Remembered by what was done, whatever the place wears.
+  Kind 1 is the surest and costs least; kinds 2 and 3 can be laid over it.
+- **First ideas by part**: room 70's four pillars as they are, with a reason in the early map or with none; the
+  pool's piers with water marks painted on them (MAP20 "High Water" is the level of water: a likely home); the
+  store in MAP19 "On Paper" or by MAP17's stores, one bay unlike the others; the gallery as the way between two
+  wings, remembered by its length and the one door at its end (on the eve the violet door hangs there); the
+  octagon with something standing under each lit square; the two closets with something kept in them (AFTER id's
+  blue card lies in the closet between them); the tall room's block 25, a pier that comes down as a lift.
+
+**Open, for Vadim, when a session takes it up**: which part goes to which map; whether a part is walked or only seen
+through a window; which things are the memorable ones; whether anything of theirs may show AFTER (AFTER is id's in
+every texel so far).
