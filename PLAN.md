@@ -310,6 +310,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: The Chasm on the eve is Doom, as AFTER** (agreed by Vadim, 2026-12-06: "'Behind a Doom door it is Doom,
+  whatever the hour in the house' - yes, ok"); **how the player understands that it is Doom's own world is still
+  open** (his question again, the same message). Claude's proposals: "MAP27: The Chasm as Doom's own world, and the
+  mirror", at the end.
 - **A: what The Chasm is on the eve is not told.** Vadim, 2026-12-06: behind the Doom door on the eve "it's not
   the past, because it's wearing the Doom look, but also looks like not the future (no monsters there). What's the
   idea here?" The idea and why it does not read, with Claude's proposals (for the second version's outline; not
@@ -41070,3 +41074,42 @@ Limits of this audit: the built sections were read by section and by search for 
 not line by line through all 40,893 lines; the generators were not opened. An idea built under a fourth name in a
 section not reached could still be missing from the USED column; the UNUSED rows above each have either an explicit
 "not built / never asked" in the file or no mention outside the lists and their first description.
+
+## MAP27: The Chasm as Doom's own world, and the mirror (Vadim, 2026-12-06; Claude's proposals, nothing built)
+
+**Vadim**, 2026-12-06, to the three ideas for The Chasm's eve and to the mirror: "'Behind a Doom door it is Doom,
+whatever the hour in the house' - yes, ok, but how we make player to understand that it's Doom's own world? This was
+the initial question. For the mirror - so it's the mirror showing the future?"
+
+**Agreed**: on the eve The Chasm is Doom as it is AFTER (its tenants awake, its nukage hurting); the eve's peace is
+the house's alone. To be built with the second version; tenants added for skills 1 and 2, where the cut piece has
+none of id's.
+
+**Still open, his question: how it reads as Doom's own world and not as our future.** What stands against it today
+(looked up): The Chasm has the level's one sky (`src/mapinfo.txt`: MAP27's `sky1 = "SKY1"`), the same as the house
+AFTER; and id dressed it as a works of men (POISON signs, a tech tower, nukage), as the house AFTER is dressed.
+Nothing a player sees there is seen nowhere else. Claude's proposals (told to him; none agreed):
+1. *A sky of its own*: Hell's red sky (Doom II's SKY3) over The Chasm and nowhere else in the level, at both hours.
+   The house on the eve is roofed, the house AFTER is under SKY1. MAP25's AFTER has a sky of its own beside the
+   level's (its way serves here).
+2. *Hell's own dress*: at both hours the nukage is lava or blood, and the signs and faces of men (the POISON signs,
+   the tech tower) wear what id gave Hell in maps 21 to 30 (red rock, marble). The geometry stays id's to the unit.
+   It gives up "id's in every texel" for this one place; whether The Chasm is still known as The Chasm then is the
+   risk, and a pair of pictures is the way to judge it.
+3. *One place, outside our hours* (the deepest, and the dearest): The Chasm is sewn once, not twice, and both the
+   Doom door on the eve and its old self AFTER open onto that one place. What is killed or left there is as it was
+   left, whichever hour one comes in from. A place that takes no part in our before and after cannot be our
+   future: it is shown in play, not said. Its price: The Chasm is then a second way between the hours (a house door
+   hung in its far doorway on the eve leads into the eve's house also for whoever came in from AFTER), which changes
+   the level's puzzle and its model, and may be exactly what the secret way out and "The Chasm optional AFTER" want.
+   Not checked with the model; not to be promised before it is.
+Claude's advice: 1 and 2 as pictures first; 3 to be laid out with the model when the Flip's lab is in.
+
+**The mirror: withdrawn in the form proposed.** Yes: as Claude put it, the eve's mirrors would show the future (who
+stands in the room AFTER). That is against what the game has taught: in MAP15 the glass shows what is really there
+and not seen ("A monster only the glass shows ... blocks the player, is hit by a bullet, hurts the player"; the door
+only the glass shows is taken by hand). A player who sees monsters in the eve's mirrors would rightly take them for
+real ones he cannot see. A mirror with a second meaning is the inconsistency he has asked to avoid before. So no
+mirror of the future in MAP27. With proposal 3 a mirror could keep MAP15's meaning (something of Doom's world really
+standing unseen on our side of its door): a thought, not proposed. The effect for MAP27 is open again: of the unused
+ones only the jigsaw wall is strong, and Claude's advice is to keep it for MAP28 or MAP29 with a lab of its own.
