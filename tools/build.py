@@ -96,6 +96,8 @@ import map_found                                 # the found door lab (found.zs)
 MAPS["FOUND"] = map_found                       # moves
 import map_after                                 # the after lab (then.zs, leak.zs, after.zs): last, so that no other map's
 MAPS["AFTER"] = map_after                       # numbering moves
+import map_jigsaw                                # the jigsaw wall lab (jigsaw.zs, jigsawtest.zs): last, so that no other
+MAPS["JIGSAW"] = map_jigsaw                     # map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
