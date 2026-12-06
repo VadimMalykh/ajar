@@ -290,7 +290,7 @@ class NightTest : EventHandler
 			Chase(comer, mo); Chase(keeper, mo); Chase(astray, mo);
 		}
 		if (Seg(WAIT) && tt == WAIT - 1) CheckShutters("stoppedAt040", 0, 2);
-		if (Seg(140) && tt == 139)
+		if (Seg(420) && tt == 419)     // (420: the imp has 360 to walk and stops to throw; 140 was at the edge of its speed)
 		{
 			Info("after: the night end's imp " .. Mon(comer) .. ", the bank's imp " .. Mon(keeper) .. ", the imp not in line " .. Mon(astray));
 			Check("impWalksTheOpenedLine", comer.pos.y < 640, Mon(comer));
