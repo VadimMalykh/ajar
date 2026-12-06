@@ -1021,21 +1021,21 @@ class HingeTest : EventHandler
 		if (tic == vt(2) - 5) h.UseFrame(F(BIG_E), mo);
 		View(mo, 2, Off(BIG_E, 300, 60), InAngle(BIG_E) + 180 + 8, "the eve: hung in 142 onto ORANGE: its face orange with a teal tab; the middle hall through it");
 		View(mo, 3, Off(OR_E, 200), InAngle(OR_E) + 180, "the eve: ORANGE, the middle hall's north wall: Ajar's room through it; frame 146 to the right");
-		View(mo, 4, Off(TL_E, 200), InAngle(TL_E) + 180, "the eve: TEAL, the green stone hall: a wall, the Flip shut in TEAL (AJFS2)");
+		View(mo, 4, Off(TL_E, 90), InAngle(TL_E) + 180, "the eve: TEAL, the green stone hall: a wall, the Flip shut in TEAL (AJFS2)");
 		if (tic == vt(5) - 5) { h.carried = h.Unhang(flip.frame); }
 		View(mo, 5, Off(BIG_E, 200), InAngle(BIG_E) + 180, "taken down: in the hand, next TEAL (the pointer on TEAL)");
 		if (tic == vt(6) - 5) FlipLean(Off(BIG_E, 120, 60), InAngle(BIG_E));
 		View(mo, 6, Off(BIG_E, 220, -10), InAngle(BIG_E) + 180 - 15, "the Flip leaning with next TEAL (a test pose: it is never put down in play)");
 		if (tic == vt(7) - 5) { Carry(flip); h.UseFrame(F(BIG_E), mo); h.carried = null; }
 		View(mo, 7, Off(BIG_E, 300, 60), InAngle(BIG_E) + 180 + 8, "the eve: hung again in 142, turned: onto TEAL, its face teal with an orange tab; the green hall through it");
-		View(mo, 8, Off(TL_E, 200), InAngle(TL_E) + 180, "the eve: TEAL from the green stone hall: Ajar's room through it");
+		View(mo, 8, Off(TL_E, 90), InAngle(TL_E) + 180, "the eve: TEAL from the green stone hall: Ajar's room through it");
 		View(mo, 9, Off(BIG_A, 200, 40), InAngle(BIG_A) + 180, "AFTER: its old self in 122, ten years on, onto TEAL AFTER");
 		if (tic == vt(10) - 5) { HangIn(flip, BIG_E, mo); h.carried = null; }
 		View(mo, 10, Off(BIG_A, 200, 40), InAngle(BIG_A) + 180, "AFTER: re-hung on the eve (ORANGE): its old self in 122 onto ORANGE AFTER");
 		View(mo, 11, Off(OR_A, 200), InAngle(OR_A) + 180, "AFTER: ORANGE from the middle hall: Ajar's room AFTER through it");
 		if (tic == vt(12) - 5) { Carry(flip); h.UseFrame(F(EF + 3), mo); }      // (door 3 stays in the hand: hung, its old self would hold doorway 3 open)
 		View(mo, 12, Off(AF + 3, 200), InAngle(AF + 3) + 180, "AFTER: doorway 3, the Flip's old self (hung there on the eve, onto TEAL): shut, Doom's manner, its face AJFQ2");
-		View(mo, 13, Off(TL_A, 200), InAngle(TL_A) + 180, "AFTER: TEAL from the green stone hall: the Flip shut, ten years on, Doom's door from this side");
+		View(mo, 13, Off(TL_A, 90), InAngle(TL_A) + 180, "AFTER: TEAL from the green stone hall: the Flip shut, ten years on, Doom's door from this side");
 		if (tic == vt(14) - 40) { PoseAt(mo, AF + 3, 32); PressUse(mo); }
 		View(mo, 14, Off(AF + 3, 200), InAngle(AF + 3) + 180, "AFTER: doorway 3 opened by USE: the green stone hall AFTER through it");
 		View(mo, 15, Off(OR_A, 200), InAngle(OR_A) + 180, "AFTER: ORANGE meanwhile: a wall, the Flip shut ten years on (AJFO1)");
@@ -1104,7 +1104,13 @@ class HingeTest : EventHandler
 	}
 	// the player away, out of sight and out of their minds: on the eve, in Ajar's room, unseen by monsters
 	void Away(Actor mo) { mo.player.cheats |= CF_NOTARGET; PoseV(mo, Off(BIG_E, 120), InAngle(BIG_E)); }
-	void HoldOpen() { level.ExecuteSpecial(11 /* Door_Open */, null, null, false, AjarHinge.AFTER_TAG + 3, 64); }
+	void HoldOpen()
+	{
+		// (a door already moving takes no Door_Open: what moves it is stopped first)
+		Sector ds = DoorSec(AF + 3);
+		if (ds && ds.ceilingdata) ds.ceilingdata.Destroy();
+		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, AjarHinge.AFTER_TAG + 3, 64);
+	}
 	Actor Mk(class<Actor> cls, Vector2 p, double ang)
 	{
 		Actor a = Put(cls, p, ang, false);
