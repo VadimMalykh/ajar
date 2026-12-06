@@ -297,6 +297,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
   "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
   second version is the session's task; its order is in that section.
+- **A: an idea of its own.** Vadim, 2026-12-06: "it looks like there're no really new ideas in map27 by itself? Ok
+  we return to time stuff, but it was already there since map 21 and changing something in the past and using it in
+  the future was extensively used in map25. Anything from our list of unused ideas for map27 to introduce?" Claude's
+  answer and three candidates (the Flip door advised; not answered, nothing designed): "MAP27: an idea of its own",
+  at the end.
 - **A: what is built is a first playable version, not the map.** Vadim, 2026-12-06, after playing it, when the
   session answered "what's next" with MAP28 and no word of what MAP27 owes: "Do you want to say that map27 is
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
@@ -40677,3 +40682,36 @@ boards under it (1088, 2111); itemcheck 7 (7), the same lines. With `AJAR_THINGS
 main's file for file (9 of 9 files, none differing). MODE 9 shoots all 104 views.
 **Not tested:** the things on in a played game by hand (only the headless runs); how the sprites look in the software
 renderer's other light modes; the round room 128, The Chasm and AFTER (no things there).
+
+## MAP27: an idea of its own (Vadim, 2026-12-06; Claude's candidates, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-06, after the board of the eve's things: "Also it looks like there're no really new ideas in map27
+by itself? Ok we return to time stuff, but it was already there since map 21 and changing something in the past and
+using it in the future was extensively used in map25. Anything from our list of unused ideas for map27 to introduce?"
+
+**Claude's answer** (Fable), told to him the same day. He is right. What the level has of its own is two small things:
+the lock stays with the doorway, and a place of another Doom map behind a door. The new thing the concept promised
+("Doom's own doors taken off their hinges", kept for 27 since 2026-11-24) is not met in play any more: since the eve
+wears the Institute's look and its doors are the game's ordinary colour doors (his own two asks of 2026-12-05), what
+is played is MAP24's law, hung then and found old later, in a Doom map. "The future as a contract" is in the level
+as the found door, but only in the secret.
+
+**From "The ideas still unused"** (the list of 2026-11-27, less what 23 to 26 and 34 took), what could be MAP27's:
+1. **The Flip door** (advised). "Flip door (designed 2026-11-15, not built)": agreed by him then; two-coloured, two
+   far sides, hung it opens onto one and stays so while it hangs, each time it is taken down and hung again it opens
+   onto the other; the leaf shows both colours and which comes next. Why here and nowhere better: a door hung on the
+   eve hangs ten years, so the side chosen in peace is the side AFTER has, and nothing AFTER is re-hung; and "a
+   carried door is never put down" with five doors for five doorways makes the turn cost a doorway and empty hands,
+   so the Flip is in the puzzle's count and not a dial. It needs a lab of its own first, as every door type had. Which
+   of the five doors it is and what its two far sides are is the design's, with what is settled for the secret way
+   and The Chasm ("MAP27 after Vadim's play (2026-12-06)"). Against it: "no new doors that we didn't have before"
+   (his, 2026-12-05, of the eve's leaves): this one would be new on purpose.
+2. **The tenants set on each other** ("sight lines for monsters: two groups made to see each other"). AFTER the doors
+   hung on the eve stand open to id's monsters, so the layout decides who meets whom (the cyberdemon's cave opened
+   onto the store); laid out on the empty eve from what one remembers of AFTER. A matter of fights and not a puzzle:
+   it cannot be made needed, and the tests hold the monsters still.
+3. **The Tilted door** (a door in a floor; things fall through), for The Chasm's pits. Never asked of the engine; the
+   doors of every lab hang in walls. Advised against for this level.
+Not candidates here: the timetable and "skip forward" (short time; this level's is long), the roundabout, the train
+of rooms and the other geometries (they are MAP19's kind and "the arrangement is the map" is what this level does
+already), the Stray door (the town THEN, 29), "On Loan" (the found door is that).
