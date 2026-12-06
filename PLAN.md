@@ -481,6 +481,12 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
   booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
   of that list is answered, replaced or held: see "The second list".
+- **B: three new kinds of door and the return wall, introduced in maps 5 to 20** (Vadim, 2026-12-06: "For Trie,
+  Blank and Hatch doors, I think proper place to introduce tham is maps 05 - 20 rather than in the latest maps in the
+  game. Same about return wall."). The Trio (three leaves in a ring), the blank door, the hatch door, and the Pair
+  in two frames side by side. Which map each: Claude's advice is MAP08 (blank), MAP09 (hatch), MAP11 or MAP12 (the
+  return wall), MAP13 (the Trio); not agreed. A lab for each first, then a new version of its map. Nothing
+  designed, nothing built: "New ideas for 28 to 30 and for the built maps: a brainstorm", at the end.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -41416,11 +41422,11 @@ a frame), a colour door that keeps a time ("Colour doors join places, never time
    MAP24 it hangs there old NOW. So the crossing is a choice of what NOW will have on each bank, made once. If
    company works the near bank (a thief takes a door left alone), it is the ferryman's puzzle; not found by name in
    maps 5 to 10, not read.
-9. **The tenant that breaks out** (not found). Built: shut THEN, bones NOW (the bottle; MAP23). New: a big one shut
+9. **The tenant that breaks out** (not found; **taken by MAP27**, in a variant: see "Taken and placed", below). Built: shut THEN, bones NOW (the bottle; MAP23). New: a big one shut
    THEN in a weak room has broken out by NOW; the hole is a way, and its bones lie where it got to. The player
    chooses the room, so he chooses the wall. It is the concept's "a beam left on then has burnt through a wall by
    now: the player chooses the wall" with a tenant for the beam.
-10. **The jigsaw wall's leaves are the house's doors** (for MAP27's outline; the exam's device, row 48, "one hanging
+10. **The jigsaw wall's leaves are the house's doors** (**taken by MAP27**: see "Taken and placed", below; for MAP27's outline; the exam's device, row 48, "one hanging
     has to serve two readers"). If the six leaves are also wanted in the house's doorways, the wall cannot be whole
     and the house open at once, and what hangs where on the eve is a real choice and not a lock with one answer.
     In small, anywhere: two neighbouring frames in order are a double door, and whether a tenant too wide for one
@@ -41458,3 +41464,50 @@ a frame), a colour door that keeps a time ("Colour doors join places, never time
   spare (MAP18's rotunda and square room, MAP26); 6 (the stopped room) wants a lab and a place of its own; 12 (the
   safe) is a secret's size.
 - The three Claude holds strongest: the blank door, the Trio, the stopped room.
+
+### Taken and placed (2026-12-06)
+
+**9 and 10 are MAP27's.** From the MAP27 session, which showed him this section: Vadim, 2026-12-06, "Ok, let's get
+what you proposed and build into map27": MAP27's second version takes 10 (the jigsaw wall's leaves are the house's
+doors) and a variant of 9 that is that session's (a tenant let out of The Chasm on the eve and shut in a room has
+broken out AFTER; to be checked with MAP27's model first). That session writes it under MAP27.
+
+**The new doors and the return wall belong early.** Vadim, 2026-12-06, to the list and to "Where Claude would put
+them": "For Trie, Blank and Hatch doors, I think proper place to introduce tham is maps 05 - 20 rather than in the
+latest maps in the game. Same about return wall."
+
+**Claude's answer** (Fable): yes. The plan's own table says "Door types (introduced gradually)", and a door met for
+the first time in one of the last three maps has no level left to grow in. The last maps then spend what the early
+ones taught. "Where Claude would put them" above is wrong for 1, 2, 3 and 5 and stands for the rest. Which map each
+(advice; not agreed; "nothing owed" for maps 1 to 16 ends with whichever is taken):
+- **The blank door: MAP08 "Closing Time".** Its showroom has four unpainted doors already, with a line ("a door
+  nobody has painted yet"), and the idea of 2026-12-04 was that the player is given one there. The showroom is a
+  place doors do not leave, which may let the first blank be learnt without the level's proof moving. MAP29 is
+  then not where the blank door is met but where it is answered: in the town THEN the player cuts part 1's doors
+  himself. That is a "seen early, explained later" of the size of MAP03's YELLOW, and better than an introduction.
+- **The hatch door: MAP09 "Putting You Through".** MAP09 and MAP10 lost the repainter (2026-11-19) and have no
+  creature or door of their own since; Vadim found MAP09 "still too like MAP08" on 2026-11-17. A counter's hatch
+  belongs to a telephone exchange, and the level begins over the switchroom's night shift. The grilles of MAP13 and
+  the hatches of MAP17 and MAP23 are then the Institute's fixed form of a door the player has carried.
+- **The return wall: MAP11 or MAP12.** It is a use of the Pair, so it belongs where the Pair is learnt. MAP11's
+  outline had it as a sight in the cloakroom, and MAP11 is "for learning one thing" with few monsters, so the fight
+  that needs it is rather MAP12's (the car that arrives with demons).
+- **The Trio: MAP13 "Sight Unseen".** Its one-way sight is the level's name; the level has a beam, which would show
+  which way a leaf leads without a word (in by one leaf, out by the next); and its step 3, the fight through two
+  doors that he never used, becomes something seen. The other place is MAP16, which lost its Pair on 2026-12-01.
+  Later uses: MAP17 (crates round a ring), MAP18 (the pulse; its geometries), the fights of 21 on.
+  **A second form of the rule, to choose between in the lab:** "each leaf opens onto the next leaf that hangs".
+  Then two leaves hung are a Pair as it is, the third leaf hung turns the link into a ring one way, and taking any
+  one down gives the Pair back. The Trio is then no new door, it is the Pair's third leaf, found. What it loses:
+  two leaves hung are not a one-way door (the first form, where leaf 2 always opens onto leaf 3, gives that).
+
+**What it costs.** Each of these maps is proved by the solver and has been played. A new door there is: a lab; the
+solver taught the door; a new version of the map; his play again. A door met for the first time has to be needed
+once (the lesson of MAP13's step 3: what nothing asks for is not learnt), so it cannot be only a secret; it can
+come in a part of the level added for it, so that the old puzzle's proof does not move.
+
+**What is left for the last maps** (advice, as above): 28 has 7 and 8; 29 the Stray door's rule and the blank door's
+answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere.
+
+**Open, for Vadim**: these four maps or others; which is built first (Claude's advice: the blank door, since MAP29's
+design waits on it); the Trio's rule.
