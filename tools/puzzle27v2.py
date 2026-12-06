@@ -117,6 +117,9 @@ NO_FRAMES = ()            # frames that are not there (variant B: D2, id's doorw
 NO_LEDGES_EVE = False     # the ledges never crossed on the eve (is it needed?)
 VARIANT = ""
 CHASM_D = False           # variant D: The Chasm between the hours (reading 15)
+JFIRST = False            # the ways written out are the ones with the fewest journeys through the ten-year door first
+JW = 1000                 # (then the fewest door moves): a journey weighs JW door moves in the search
+FD_BACK = False           # a mending: the found door may be hung back in G AFTER (where it was found)
 NO_LEDGES = False         # the ledges never crossed, at either time (can the fight be skipped?)
 FL0 = None                # the Flip's side at the start when it starts hung (HUNG0)
 ALLOWED = YB | BB         # cards that may be picked up
@@ -492,6 +495,8 @@ def moves1(s):
     # the found door
     if hand == NONE and pl == PK and ((fd == FD_FOUND and t == AFT) or (fd == FD_HUNG and t == EVE)):
         out.append((1, "take the found door", (pl, t, FDH, pos, ty, FD_HAND, fl, tn, flags)))
+    if FD_BACK and hand == FDH and pl == PK and t == AFT and ty != TY_G:
+        out.append((1, "hang the found door back in G", (pl, t, NONE, pos, ty, FD_FOUND, fl, tn, flags)))
     if hand == FDH and pl == PK and t == EVE and ty != TY_G:
         out.append((1, "hang the found door in G", (pl, t, NONE, pos, ty, FD_HUNG, fl, tn, flags)))
     if pl == PK:
@@ -574,7 +579,7 @@ def build(s0, limit=None):
             j = idx.get(n)
             if j is None:
                 j = idx[n] = len(states); states.append(n)
-            dst.append(j); kind.append(3 if led else 0)
+            dst.append(j); kind.append(3 if led else 4 if lab.startswith("through the ten-year") else 0)
         for k, w, n in moves(x):
             j = idx.get(n)
             if j is None:
@@ -627,7 +632,7 @@ def dijkstra(off, dst, kind, n, src=0):
             continue
         for e in range(off[x], off[x + 1]):
             j = dst[e]; kd = kind[e]
-            c = (m + (kd == 1), k + (kd == 2), w + (kd in (0, 3)))
+            c = (m + (kd == 1) + (JW if JFIRST and kd == 4 else 0), k + (kd == 2), w + (kd in (0, 3, 4)))
             if c < dist[j]:
                 dist[j] = c; par[j] = x; heapq.heappush(h, (c[0], c[1], c[2], j))
     return dist, par
@@ -852,7 +857,7 @@ def run(full=False, label=None):
     be = min(ends, key=lambda i: dist[i]) if ends else None
     bs = min(secs, key=lambda i: dist[i]) if secs else None
     if ends:
-        pr(f"2. wayOut=yes fewestDoorMoves={dist[be][0]}  ({facts_s(way_facts(states, par, be))})")
+        pr(f"2. wayOut=yes fewestDoorMoves={dist[be][0] % JW}  ({facts_s(way_facts(states, par, be))})")
         if full:
             pr("   one shortest way out:")
             for l in path_lines(states, par, be):
@@ -860,7 +865,7 @@ def run(full=False, label=None):
     else:
         pr("2. wayOut=NO")
     if secs:
-        pr(f"3. secretWayOut=yes fewestMoves={dist[bs][0]} (door moves {dist[bs][0] - 1} + the lever)  "
+        pr(f"3. secretWayOut=yes fewestMoves={dist[bs][0] % JW} (door moves {dist[bs][0] % JW - 1} + the lever)  "
            f"({facts_s(way_facts(states, par, bs))})")
         if full:
             pr("   one shortest secret way out:")
@@ -869,8 +874,8 @@ def run(full=False, label=None):
     else:
         pr("3. secretWayOut=NO")
     if ends and secs:
-        pr(f"   the secret way is {'LONGER' if dist[bs][0] - 1 > dist[be][0] else 'NOT longer'} than the plain one: "
-           f"{dist[bs][0] - 1}+lever against {dist[be][0]} ({dist[bs][0] - 1 - dist[be][0]:+d} door moves)")
+        pr(f"   the secret way is {'LONGER' if dist[bs][0] % JW - 1 > dist[be][0] % JW else 'NOT longer'} than the plain one: "
+           f"{dist[bs][0] % JW - 1}+lever against {dist[be][0] % JW} ({dist[bs][0] % JW - 1 - dist[be][0] % JW:+d} door moves)")
     poff, src = preds(n, off, dst)
     ok1 = back_reach(ends, poff, src, n)
     ok2 = back_reach(secs, poff, src, n)
@@ -880,7 +885,7 @@ def run(full=False, label=None):
        f"the secret, as puzzle27.py)")
     for name, lost in (("way out", lost1), ("secret", lost2)):
         for i in sorted(lost, key=lambda i: dist[i])[:2 if full else 1]:
-            pr(f"     lost from the {name}: {show_state(states[i])}  (door moves {dist[i][0]}, kills {dist[i][1]})")
+            pr(f"     lost from the {name}: {show_state(states[i])}  (door moves {dist[i][0] % JW}, kills {dist[i][1]})")
             if full:
                 for l in path_lines(states, par, i):
                     pr("         " + l)
@@ -898,7 +903,7 @@ def run(full=False, label=None):
     pr(f"   noWayBackToTheEve={len(nb)} (states AFTER, neither way out made, from which the eve can never be reached "
        f"again)")
     for i in sorted(nb, key=lambda i: dist[i])[:2]:
-        pr(f"     {show_state(states[i])}  (door moves {dist[i][0]})")
+        pr(f"     {show_state(states[i])}  (door moves {dist[i][0] % JW})")
     # with the tenant: the player in H on the eve with the tenant there and no way out of H without a kill
     wt = with_tenant(states, off, dst, kind, n)
     pr(f"   shutInWithTheTenant={len(wt)} (the player in {PLACES[H]} on the eve, the tenant there, and no place but "
