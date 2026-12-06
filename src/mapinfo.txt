@@ -1159,3 +1159,17 @@ DoomEdNums
 	20384 = NightStand                // the stand: where a door leans, taken from the hands
 	20385 = NightLine                 // a line's shutter by the clock, and its hour plate
 }
+
+// The quarter lab (tools/map_quarter.py; then.zs's side copy SIDE and the rig, src/zscript/quarter.zs the stillness
+// and the minute, quartertest.zs the tests; PLAN.md, "The quarter lab"): MAP28's part 1. The hall AFTER, the 15th
+// (held while the clocked door hangs in the machine), the 13th, the rig's room NOW. MAP=QUARTER ./run.sh;
+// MAP=QUARTER MODE=1..n tools/smoke.sh. Music by time: then.zs's (NOW's and AFTER's the level's, THEN's AJM_AFTR).
+map QUARTER "Ajar: the quarter lab"
+{
+	next = "QUARTER"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "QuarterScene", "AjarStillness", "QuarterTest"
+}

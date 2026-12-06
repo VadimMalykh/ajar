@@ -319,6 +319,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   Why, and Claude's proposal for both (the found door moves into The Chasm AFTER; not agreed, nothing checked):
   "MAP27 after Vadim's play (2026-12-06)", at the end. Vadim the same day: "Yes, let's continue with map27": the
   second version is the session's task; its order is in that section.
+- **A: the second version's outline is written** (2026-12-06, Claude on Fable, on Vadim's "Ok, let's get what you
+  proposed and build into map27"): "MAP27, the second version: the outline", at the end. The house's survey and the
+  model come first; nothing of it is built.
 - **A: MAP27's new things, as they stand on 2026-12-06**: the Flip door (lab building) and the jigsaw wall (lab
   building). **The tenants set on each other: dropped** (Vadim, 2026-12-06: "Tenants - yes drop it."). No mirror of
   the future. "MAP27: the tenants dropped", at the end. (The two bullets below are the earlier state.)
@@ -337,6 +340,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
   The Chasm's eve", at the end.
+- **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
+  outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
+  leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). Open with Vadim:
+  the yard's south doorway kept (A) or walled (B; Claude's advice). To build: the gate lab on HINGE (after
+  `map27-chasm-war`), then the Flip, the gate, the tenant with the secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -361,9 +369,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   secret way and the eve's surfaces, and nothing more. What he misses he has not said (asked 2026-12-06). What a
   second version wants as Claude (Fable) sees it, beside the items below; not agreed:
   - *The eve's own things are built* (2026-12-06: "MAP27: the eve's own things, the board (built 2026-12-06)", at
-    the end; Vadim took every row of the board, the seven memorable things with them). **Still owed of it: another
-    idea for the store** (G6; his words are in that section), and more in the gallery, the trials hall and the
-    octagon if he wants it (the session finds them nearly empty; he has not said). As it was before:
+    the end; Vadim took every row of the board, the seven memorable things with them). ~~Another idea for the
+    store~~: built 2026-12-06, the fitters' shop, its bays with depth (a workbench of sprites in 25 bays; bay 32
+    left without one for a test's place; "MAP27: the store, two other ideas, the board" and "Vadim's pick: idea
+    1, with depth", at the end). **Still owed of it:** more in the gallery, the trials hall and the octagon if he
+    wants it (the session finds them nearly empty; he has not said). As it was before:
   - *The eve was bare.* It had the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
     hangs no picture and adds nothing that stands (`PICTURES = ()`; id's things are taken out, none of the
     Institute's put in). No furniture, notice, plate, picture or machine in any room, so no room says what it was
@@ -42263,6 +42273,1083 @@ order.
 The two labs, a worker on Opus each (tasks `quarter-lab` and `night-lab`), merged when their checks pass; his play
 of both; then the version as decided with its model, on what the labs and his play say; then the build. Owed
 elsewhere and waiting on this outline: the errand's words on MAP27's eve, MAP27's and MAP34's `next`.
+
+## MAP27: the store, two other ideas, the board (built 2026-12-06)
+
+Built by a worker on Opus from the session's brief, in the worktree `map27-store-idea`; unmerged until Vadim has
+chosen. Vadim of G6: "Those bookshelves doesn't look natural this way at all. Can we get other idea for that room?"
+What read wrong were shelves of books on the three walls of every bay (look27's archive stack SK on id's SHAWN3, the
+BOOKS rule) in a niche 128 wide, 64 deep and 72 high. Two other ideas, each complete, beside today's on a small board.
+Only the store's own sectors (HAND's "archive" place: id's 0, its 32 bays and 31, the way east) change; no sector,
+height, line special, door, frame or thing of the puzzle moves. M4 (bay 18 boarded, SEALED BY ORDER) and the bay
+numbers 1 to 32 are the same under every idea; AFTER and The Chasm are not touched.
+
+**The switch.** `AJAR_STORE27` = 0 as it is, 1 the fitters' shop, 2 the reading carrels; unset: `eve27.STORE` (0
+until Vadim has chosen). It governs both:
+- the bays' walls: `eve27.store_walls(p)`, called by `map_vacant.eve_look` after `look27.apply` (whatever
+  AJAR_THINGS27 says). Idea 0 does nothing. Ideas 1 and 2: each bay's back wall (`eve27.back_wall`: the one-sided
+  line of the bay, 128 long, parallel to its mouth) gets one whole picture of the idea (offsets 0: the picture's
+  column 0 at the line's start, its top at the bay's ceiling 80, its foot on the floor 8); every other side of the
+  archive place that look27 gave SK gets the room's own wall AJIAR3 (laid as SK was: both 256 high, by world
+  position). 27 back walls; 67 sides SK to AR (the bays' side walls, the way east 31 and its lintel).
+- G6's things in the hall (`eve27.g6` by idea), when G6 is on.
+- the art: `gfx_eve27.art()` is ART and, after it, the idea's things (`STORE_ART`: frames 93 on, AJED P..); the idea's
+  three back-wall textures (`STORE_BACKS`) are in the package only for that idea. Idea 0's packages are main's.
+  `eve27.put` takes a frame by `gfx_eve27.frame_of(key)`.
+
+**The back walls.** 128 by 72, drawn on the room's own wall (look 3's AR, its lowest 72 rows: what the bays' side
+walls show, the blue-grey dado and the skirting), dealt by the bay's number: bay n gets picture (n - 1) mod 3 + 1.
+- Idea 1, AJEVF1..AJEVF3: a workbench across the whole bay (its top's front edge 33 over the floor, a thick wooden
+  top seen a little from above, three legs, a shelf under it), a vice at one end (right in F1 and F3, left in F2),
+  on the bench a length of timber, a mallet and shavings; under it a box of parts and offcuts (F1), a khaki drawer
+  bank and a box (F2), offcuts and a box (F3). Over it a tool board (rows 2 to 30, x 8 to 122: a pale painted board
+  in its thin frame, screws, rust from them): every tool hung in its red painted outline, one outline empty in each
+  (F1 a chisel, F2 a saw, F3 a clamp and a chisel). F1: saw, plane, G-clamp, brace, four chisels, hammer; F2:
+  brace, two hammers, two saws, two chisels, a clamp; F3: two saws, three clamps, two planes, a hammer, two chisels.
+- Idea 2, AJEVC1..AJEVC3: a writing desk across the whole bay (its front edge 29 over the floor, an apron with two
+  drawers and brass knobs, turned legs), on it a green leather blotter with its sheet, an open book (C1, C3) or a
+  pile of papers and a pen (C2), an inkstand (C3); a green-shaded lamp lit (right in C1 and C3, left in C2), its
+  light on the wall and the desk; over the desk a short shelf on two iron brackets with five to seven books, one
+  leaning, and a bookend.
+- No back wall, so no picture, in the five bays that open through (id's secret closets, open on the eve): bay 6
+  (id's sector 3, to 6), 10 (33, to the east room's 29), 22 (14, to 15), 28 (36, to 37), 29 (51, to 52). They keep
+  their bare opening and their numbers. Bay 18 (M4) gets its picture behind the boards (unseen).
+
+**The hall's things** (MAP10's coordinates; the eve is them + (10240, 0)):
+- Idea 1, the fitters' shop: trestles with a plank, a length of timber and a clamp on it (solid r 24, (1024, 1946),
+  against line 252: where the card cabinet stands under idea 0), a timber rack against the block's north face (a
+  wall sprite on line 244, (768, 1921), z 0: uprights, arms, lengths of timber, offcuts at its foot, TIMBER
+  stencilled), a parts trolley with two shelves of open bins of hinges and locks (solid r 20, (1344, 1494), against
+  line 363: the box-file trolley's place), the plate FITTERS over the trestles (line 252, z 104), a notice NOTICE /
+  RETURN TOOLS / TO THE BOARD (line 278, (1344, 1921), z 56). No card cabinet, no wall of drawers, no ladder, no
+  books anywhere in the room.
+- Idea 2, the reading carrels: the card index cabinet (1024, 1942) and MAP11's wall of small drawers (768, 1921)
+  as under idea 0; the ladder and the box-file trolley gone; the plate RECORDS (the existing `plate_records`) over the
+  cabinet (line 252, z 104), SILENCE large on a pale board (line 278, (1344, 1921), z 64); a wooden stool in each
+  carrel with a back wall, 22 out from it in front of the desk: 26 stools (27 back walls less the sealed bay 18),
+  free-standing sprites, not solid (so the check's walks and ways are untouched).
+- The check (`eve27.check`) holds for both: ideas 1 and 2 "the check: clear" (125 things, 44 solid, and 150 things,
+  43 solid; idea 0 124 things, 44 solid).
+
+**Views** (map27test.zs Views27, MODE 9 now 108 shots; tools/smoke_MAP27_9.cfg): 104 straight into bay 2 (a wall bay)
+from 160 away (1280, 1952) facing north; 105 the north row from its east end at a slant (1800, 2040), 168; 106 a
+free-standing block's bays 35 and 39 from the south-east (1780, 1130), 140; 107 the hall's north aisle and its things
+(1210, 2050), 200; with 86, 87, 88 as before. Their E() points are walks for the check (none near a thing).
+
+**The board.** `tools/board27_page.py` gained `store_shots`, `store_page`, `store_sheet` (STORE_VIEWS: 104, 105,
+106, 86, 87, 88, 107); `tools/board27_shots.sh` takes `SHOTS=store_shots`. One MODE 9 run a package pair of each idea
+(s0, s1, s2); a row a view, the three ideas side by side, one pick for the room preset to 1, its line
+`MAP27 the store: 1 the fitters' shop (AJAR_STORE27=1)`. The board folder and the contact sheet sheet_store.jpg are in
+the task's scratch folder; not published.
+
+**The tests' lines** (2026-12-06, scratch builds of the branch, `AJAR_QUICK=1` for the main package):
+- `AJAR_STORE27=1`: the classic build "MAP27 parts the eve: ... : ok" (and AFTER, FR: ok), "MAP27 the store: ...
+  idea 1 (the fitters' shop): 27 bays' back walls AJEVF1/AJEVF2/AJEVF3 ...; 67 sides of the stacks AJISK3 now
+  AJIAR3", "125 things (44 solid), 34 paints; the check: clear"; puzzle27 ok=1. MODES 1 to 8: checks 55, 29, 55, 61,
+  14, 68, 60, 14, failed=0 each (main's counts).
+- `AJAR_STORE27=2`: the same parts lines, "idea 2 (the reading carrels): 27 bays' back walls AJEVC1/AJEVC2/AJEVC3
+  ...", "150 things (43 solid), 34 paints; the check: clear"; puzzle27 ok=1. MODES 1 to 8: 55, 29, 55, 61, 14, 68,
+  60, 14, failed=0 each.
+- MODE 9 shoots all 108 views under each idea (map27Done=1 checks=0 failed=0).
+- `AJAR_STORE27=0` and unset: the classic package is main's file for file (9 of 9 the same, both); the main package
+  is main's but for zscript/map27test.zs (the four views added): 5120 of 5121 the same, nothing added or missing.
+  Ideas 1 and 2's main packages are idea 0's plus their own files only (1: AJEDP0..AJEDT0, AJEVF1..3; 2: AJEDP0,
+  AJEDQ0, AJEVC1..3). The classic packages of ideas 1 and 2 rebuilt from the last commit are those the tests ran
+  on, file for file.
+**Left out, and why.** No picture in the five bays that open through (above): they have no back wall. Nothing was
+added in the bays of idea 1 but the picture (a stool or a thing on the bench would stand in a 64 deep bay in front of
+a painted bench). The stools of idea 2 are not solid (a free sprite each), so they stand in no test's way; the
+player walks through them. The things of the hall stand where idea 0's stood (the check's places), the notices on
+the block's face 278.
+**Not tested:** played by hand; the software renderer; how the pictures read under the eve's other light (the bays
+keep id's light, raised as before); `AJAR_LOOK27=0` (the store walls are only laid on look27's stacks).
+
+**The board is published** (the session, 2026-12-06): https://claude.ai/artifact/2BUv8f1G71hgj4CjZBQv63 ("MAP27, the
+eve: the store"; private to Vadim). Copies off the disk: `~/data-rescue-2026-12-06/map27-store-board/` and the branch
+as `~/data-rescue-2026-12-06/map27-store-idea.bundle`. Waiting for his pick; `eve27.STORE` stays 0 until then.
+
+### Vadim's pick: idea 1, with depth (built 2026-12-06)
+
+Vadim chose idea 1, the fitters' shop, with one objection: "it shouldn't be flat (just drawn on back wall)". So the
+bays of idea 1 were rebuilt with depth, by the session's design, and idea 1 is the default: `eve27.STORE = 1`
+(`AJAR_STORE27=0` still gives the stacks, file for file; idea 2 stays as built, flat, not chosen).
+
+**The back wall** (AJEVF1..AJEVF3) keeps only the tool board (rows 2 to 30, x 8 to 122, as before; the three boards
+dealt by bay), on the room's own wall AR (its lowest 72 rows, its dark skirting). The bench, vice, timber, boxes,
+drawers and shavings are gone from it.
+
+**The workbench is a body of sprites with fixed directions** (`eve27.bench`, `gfx_eve27.BODY`, sprite AJES; no
+sector or line changes). Placed from the bay's back wall (as `store_walls` finds it: its middle M, along it t, into
+the bay n; the point (u, v) is M + u t + v n):
+- the top: a flat sprite (`AjarStore27Flat`, +FLATSPRITE) 112 by 26 at (0, 13.5), 28 over the bay's floor: four
+  planks along its length, stains, and what lies flat (shavings and a folding rule; a saw laid down; a square and a
+  pencil), by variant. Its back edge 0.5 off the back wall. (A flat sprite's picture runs across its angle: it is
+  placed at the angle of n.)
+- the front: a wall sprite (`AjarStore27Wall`, +WALLSPRITE) 112 by 28 at (0, 26.5) facing n: the top's edge 4 thick,
+  an apron, two legs 6 wide to the floor, a stretcher 7 over the floor; clear between the legs.
+- the back: the same at (0, 1.5), 1.5 off the wall: the back legs, their stretcher, a back apron.
+- two ends: wall sprites 26 by 28 at (+-55.5, 13.5) facing t: the planks' ends, a leg at each corner (crossing the
+  front's and the back's legs), the end rail and a lower rail. The bench is 112 long in a bay 128 wide: 8 clear
+  each side, nothing pokes through a side wall.
+- a low shelf: a flat sprite 100 by 20 at (0, 13), 5 over the floor.
+- on the top (z 28), free sprites (they turn to the eye): a vice at the front edge at one end (u 44, or -44 for
+  variant 2: blue-grey jaws with their steel faces, the screw and its tommy bar) and two of a mallet standing on its
+  head, a short stack of timber, a smoothing plane, a glue pot with its brush; under it on the shelf (z 6) two of a
+  box of parts (B4), a crate of offcuts, a khaki drawer bank. Variant by the bay's number, (n - 1) mod 3.
+- in the way: five unseen solid blocks (`AjarEve27Solid`, args[0] -1, as M4's) of side 26, 56 high, at u -51,
+  -25.5, 0, 25.5, 51 and v 13: the bench's whole length from side wall to side wall, its depth 0..26; nobody walks
+  through it or onto it, and the bay's front 38 stays free to step into.
+- Classes: `tools/store27.zs` (`AjarStore27`, `AjarStore27Wall`, `AjarStore27Flat`: sprite AJES, frame args[0];
+  masked, not translucent, lit by the bay's sector; NOBLOCKMAP, NOINTERACTION), editor numbers 20310 to 20312.
+  So that idea 0's package stays main's file for file, they are not in src/: `gfx_eve27.make` adds
+  `zscript/store27.zs`, the include line (`zscript.zs+`) and a DoomEdNums block (`mapinfo.txt+`) only for idea 1,
+  and `tools/build.py` now takes text "+" files from the art as it did from the title's.
+
+**The bench's height**: its top 28 over the bay's floor (36 over the hall's). The eye in the hall is 41 over the
+hall's floor: 5 over the top, so from the hall the top is seen from above at a grazing angle (it shows as a band of
+planks, views 86, 104, 105); from the bay's mouth (eye 49) it is plainly seen from above (109). 28 is also the usual
+bench's height against the player's 56.
+
+**Bays left out.** The five that open through (6, 10, 22, 28, 29) and bay 4 (18's sector, sealed) have no bench, as
+before. Bay 32 (id's sector 35, x 1600..1664, y 1280..1408) has its board and no bench: the tests use the point
+(1616, 1344) on the eve (MODE 4's evePart flood: a sector's membership, the AFTER yellow card's place), 16 from the
+back wall, and the check (`walks()`: every E(x, y) of map27test.zs is a walk) keeps solid things 32 from it; a bench
+with no blocks would be walked through and blocks with a gap in the middle would leave a way through. `bench()`
+leaves out any bay whose blocks a test's place or walk comes within 32 of, and the build says which ("MAP27 the
+store: no bench in bays 32 (a test's place (1616, 1344))"). The choices for it: leave it so; or let the check skip
+that one flood point (it is not walked), and the bay gets its bench. 25 benches stand.
+
+**Views** (map27test.zs, MODE 9 now 111 shots; bays named by their stencils, which the views' old texts did not
+do: "bay 2" there was the bay stencilled 5): 108 bay 5's bench from the hall at a slant, close (1180, 2070), 40,
+pitch 12; 109 from inside bay 5's mouth before its bench, down along it at the board (1280, 2116), 90, pitch 30
+(the eye cannot be over the bench: the bench is solid, and a camera's E() point is a walk to the check, so it
+stands 34 out of the bench's front); 110 bay 25 (on the free-standing block of bays 23 to 26, its mouth to the
+south, x 1408..1536, y 1664) from 30 degrees off its axis, about 200 out (1572, 1523), 120, pitch 8, in the
+aisle between that block and the block of bays 28 and 30 to 32 (from the aisle's west end the camera came 12 from
+the parts trolley, which the check refused). (110's first camera, (1300, 1600) at 30, stood level with a block's
+back walls and showed the block's corner, not a bay; at 30 degrees to the bay's face rather than to its
+axis, the side wall of a bay 64 deep hides all of its back but 17.) Ideas 0 and 2 were not shot again (the machine's
+memory, 2026-12-06: idea 1 alone is built now): their 108 and 109 stand (the same places), their 110 is left empty.
+
+**What reads well and badly** (from the shots): the bench reads as a body standing in the bay: from the hall
+(104, 86, 105) a top seen from above, its front edge, legs and stretcher, the shelf and the boxes under it; from the
+mouth (109) the planks, the saw laid on them, the front edge, the legs splayed by the perspective, the shelf. The
+vice and the things on the top are billboards: small, they read as objects; the vice's first drawing read as a
+monitor and was redrawn. Seen at a strong slant from the hall (108) the bay's side wall hides most of the bench's
+near end; the far end shows. 110 shows a free-standing bay's bench whole: its top, front, legs, shelf and near end
+under its tool board. 106 (the first step's view) features bays 31 and 32: 31's inside is out of sight and 32 is
+the one with no bench. Nothing pokes through a side wall, floats or flickers in the shots; the flat top reads as
+planks seen from above.
+
+**The checks** (the branch with main merged in, 4a49b01, and this step's views; idea 1 = AJAR_STORE27 unset):
+- the classic build: "MAP27 parts AFTER: ... : ok", "MAP27 parts the eve: W 98 sectors, ST 48 sectors, HL 13
+  sectors, XA+XB+NR 11 sectors; reached from none of them: [101, 143, 180]: ok", "MAP27 parts FR: ... : ok";
+  "MAP27 the store: AJAR_STORE27=(unset: STORE), idea 1 (the fitters' shop): 27 bays' back walls
+  AJEVF1/AJEVF2/AJEVF3 ...; no back wall in bays [6, 10, 22, 28, 29]"; "MAP27 the store: no bench in bays 32 (a
+  test's place (1616, 1344))"; "525 things (169 solid), 34 paints; the check: clear" (idea 0: 124 things (44
+  solid); idea 2: 150 things (43 solid); both clear).
+- puzzle27: ok=1 (the art build).
+- MODES 1 to 8: 55, 29, 55, 61, 14, 68, 60, 14 checks, failed=0 each (main's counts).
+- MODE 9: 111 shots.
+- AJAR_STORE27=0 against main's packages of the same code (6cce332): the classic package 9 of 9 files the same;
+  ajar.pk3 5143 of 5143 files, only zscript/map27test.zs differing (the views). Idea 1's ajar.pk3 against idea 0's:
+  mapinfo.txt and zscript.zs differ (the "+" lines), 24 files added (AJEDP0..AJEDT0, AJESA0..AJESO0,
+  AJEVF1..AJEVF3, zscript/store27.zs).
+
+## MAP27, the second version: the outline (2026-12-06, Claude on Fable; the survey and the model to come, nothing built)
+
+**Vadim**, 2026-12-06, asked whether anything of the sibling session's brainstorm (branch `plan-ideas-1206`, not
+merged then) could go into MAP27, and told that its idea 10 (the jigsaw wall's leaves are the house's doors) fits and
+that a variant of its idea 9 (the tenant that breaks out) could be laid out with the model: "Ok, let's get what you
+proposed and build into map27". Of the store's board the same day: "1 the fitters' shop looks good, but it shouldn't
+be flat (just drawn on back wall)" (being rebuilt with depth, task `map27-store-idea`).
+
+Everything below is Claude's. It keeps the house, the two times, the ten-year door, the hinges' rules ("a carried
+door is never put down", the swap, "the lock stays with the doorway"), the night room and the brass frame, and the
+found door's own rules. What changes is which doors there are and what The Chasm is.
+
+**1. The Chasm is Doom's, at any hour, and it is one place.** (Agreed: Doom at any hour.) Its tenants are awake on the
+eve as AFTER, at every skill (tenants added for skills 1 and 2). What is killed or taken there is killed or taken at
+both hours (the two sewn copies kept in step, or the piece sewn once if that is the simpler build). Its look by his
+pick of the board `map27-chasm-hell`. The eve is no longer all peace: the way to the exit's door is its one fight.
+
+**2. The Chasm's door becomes The Chasm's gate: three Doom leaves, and they are the jigsaw wall.** (The jigsaw wall,
+taken; the sibling session's idea 10.) Behind the gate is a gatehouse of Doom's (a room of Ajar's making in The
+Chasm's dress, in the void by the corridor where the ledges begin), and in its wall the three far sides stand side by
+side: left, middle, right, each 128 wide, 384 together.
+- One leaf hung in any doorway of the house is what The Chasm's door is today: a way into The Chasm, by its own third
+  of the gate. The plain way out needs no more than that.
+- In one hall of the house three frames stand in a row, jamb to jamb (the lab: "The jigsaw wall lab"; to be run
+  again at 128 a leaf). The three leaves hung there in order are the gate whole: one opening 384 wide, The Chasm seen
+  as one picture, its own sky in it. Out of order the picture is cut and shuffled, and a post stands at every seam
+  whose two leaves are not neighbours (the lab's trap: a body astride such a seam can be set down in a jamb for
+  good).
+- So the leaves are wanted twice: in the house's doorways as ways in, in the row as the gate. The gate cannot be
+  whole and the house's ways into The Chasm open at once.
+- The three leaves lean apart on the eve: one in the cyberdemon's cave (where The Chasm's door leans now), one in the
+  store, one in the south-east hall.
+
+**3. The tenant that breaks out.** (A variant of the sibling session's idea 9; Claude's.) In the gatehouse stands
+The Chasm's big tenant, too wide for one leaf (Doom II has one such: the spider mastermind, 256 wide; whether it
+stands there at every skill, and what stands in for it at skills 1 and 2, is for the fights). Through one leaf it is
+seen and cannot follow. Through the gate whole it comes into the house, on the eve. The hall with the row has no
+other opening as wide as it, so once a leaf is taken from the row it is shut in there. Ten years on it has broken
+out: one wall of that hall is burst AFTER, its bones lie beyond, and the hole is a way. If the player goes back to
+the eve and kills it, or never lets it in, the wall is whole AFTER: AFTER follows the eve, as the doorways do.
+
+**4. The secret way out is behind that wall.** The found door, its twin frame, the found room, the lever and the gate
+keep their rules. What changes is that AFTER the found door hangs behind a wall of Doom's that only the tenant has
+broken (on the eve its place can be walked into, or the twin could not be reached). So the secret asks for the plain
+way's knowledge and more: all three leaves fetched and hung in order, the tenant let in and shut in, the house hung
+again for AFTER. The model has to show the secret way longer than the plain one (today 6 moves and the lever against
+11). Which hall, which wall and where the found door's place is are the survey's (below).
+
+**5. The Flip door is the Institute's, and it is the store's and the hall's doors in one leaf.** (The Flip door,
+agreed 2026-12-06; its rule as designed 2026-11-15.) GREEN and PINK go; one two-coloured wide door opens onto the
+store or onto the south-east hall, the other each time it is taken down and hung again. On the eve that costs
+nothing. AFTER a hung door is old and stays as it was left, so the side it was left on is the side it has for ten
+years: the blue card lies behind one side and the yellow card behind the other, and one leaf has to serve both, by
+journeys through the ten-year door. The lock still stays with the doorway.
+
+**The doors and the frames, then.** Six wide doors: the Flip (store | hall), the exit's (YELLOW), the night room's
+(VIOLET), The Chasm's three leaves. Eight frames: doorways 1, 2 and 3, the brass frame, the far doorway on The
+Chasm's platform, the row of three. As the level begins on the eve: VIOLET hangs in doorway 2 (as now: the first
+thing AFTER shows is the night room), YELLOW leans on The Chasm's far platform (as now), the Flip leans in the exit's
+rooms, the leaves as in 2. To be put right by the model.
+
+**What the player meets that no earlier level has**: a door of two addresses whose choice lasts ten years; a gate of
+three leaves that is a wall of the house when whole; a tenant that has to be let in to break a wall ten years later;
+Doom's own place, the same at both hours.
+
+**Before anything is built** (task `map27-v2-model`, a worker on Opus; no building):
+- *The survey of the house* (`tools/map_vacant.py`, the cut pieces): where a row of three 128 frames can stand (a
+  straight wall 384 long with void behind for the recesses) in a room whose every other opening is narrower than 256,
+  on the eve and AFTER; which wall of that room can be the burst one and what lies behind it; where the found door's
+  place can then be (the cave's bay as built, walled AFTER; one of id's two back passages; a new pocket); where the
+  gatehouse fits by The Chasm's corridor. Options with coordinates and a plan, not a choice.
+- *The model* (`tools/puzzle27.py`'s manner): the Flip with its side kept AFTER, the three leaves and the row, the
+  tenant (in the gatehouse; in the hall; shut in; killed), the burst wall, the found door behind it. To show: nothing
+  is ever lost and nobody is ever shut in; the plain way out's length and its layouts; that the secret way is longer
+  than the plain one and by how much; whether The Chasm AFTER is ever needed; what the Flip's two sides cost in
+  journeys; where the starting places of the doors have to change for any of this.
+- *Then, as labs' points*: the row at 128 a leaf with a spider mastermind walking through by its own will; the flip
+  lab's results (building); a wall that is burst or whole AFTER by what was left on the eve.
+- *Then the build, in stages*, each playable: (a) the Flip in place of GREEN and PINK; (b) the gate, the gatehouse and
+  The Chasm at war on the eve, with its look; (c) the tenant, the burst wall and the secret way moved.
+
+**Not in this outline**: the fights' tuning beyond what 1 and 3 bring, the music, the way out to MAP28 and the
+errand's words (with MAP28's outline), the memorable things in maps 11 to 20.
+
+## MAP27, the second version: the survey and the model (2026-12-06)
+
+Done by a worker on Opus in branch `map27-v2-model` from the Fable session's brief: the check of "MAP27, the second
+version: the outline" before anything is built. Nothing is built; no choice is made here. Files: `tools/puzzle27v2.py`
+(the model; `tools/puzzle27.py` stays as it is, the level as built uses it). The survey's scripts, its plan
+(`survey27.png`, the whole house and The Chasm's corridor; `survey27_hall.png`, the south-east hall close) and the
+model's full output (`model27v2.txt`) were in the worker's scratch (`/tmp/doomer-scratch/ajar/map27-v2-model/`,
+gone with the merge); the numbers below are all of what they found.
+
+**In short.** The row of three fits in the south-east hall (its east wall, R1 or R2), in the cave (its south wall, R3)
+and in the west (the yard's west wall R4, the cross-shaped hall's arm R5), not in the store or the octagon; every one of
+those rooms holds a 256 body and lets it out nowhere (openings 128 at most, or wide openings that narrow behind). The
+burst wall with void behind for the found door's place: the hall's other east wall (B1), the cave's west wall (C2),
+the arm's south wall (X1). The gatehouse fits east of The Chasm's corridor (G1 384 by 384, or G2 with a bay). The
+model (13 readings) finds the level solvable with the outline's starting places in every hall: plain way 10 door moves
+and 2 journeys everywhere, secret way 13 to 15 and the lever (4 journeys), longer by 3 to 5; **nothing lost and nobody
+shut in with the row in the south-east hall or the west**, lost states with it in the cave or the store. Against the
+outline: the secret way does not need the plain way's knowledge (it never enters The Chasm), the yellow card is never
+needed so the Flip costs 1 or 2 door moves and no journey, and a kill of the tenant loses the secret for good unless a
+mending rule (REVIVE) brings it back.
+
+### Part 1: the survey of the house
+
+How it was measured. The pieces as `tools/map_vacant.py` cuts them (`house()` at both times, `chasm()`, `own_map()`),
+read in docker from the IWAD, all in MAP10's own coordinates (AFTER's copy is MAP10 + (5120, 0), the eve's MAP10 +
+(10240, 0); The Chasm's piece MAP24 + (2048, 4992) in the same frame). The house's walls are the same at both times
+(only id's closets 26, 49, 71 and the like stand open on the eve), so every number holds at both times. "Void behind"
+counts every line of the house, of The Chasm's piece and of Ajar's own rooms (night room, its passage, the found room
+and its way). Where a body 256 wide can stand: a flood on a grid of 8 on the eve's house (box 256 by 256, 100 high, a
+step of 24 up at most, no drop over 24 under the box, the hinge doorways shut, closed sectors as walls).
+
+What a row needs. Three frames of 128, jamb to jamb: a straight one-sided wall 384 long in one room; by `Piece.cut`'s
+rule each recess needs void behind the wall 16 + its stub deep, touching nothing but the wall: **96** with the stub
+the house's other 128 frames have (`STUB_W` 80), **176** with the lab's (stub 160, so that a spider can stand behind a
+line: "The jigsaw wall lab", Departures). The room at least **128** high there (the lab's openings, the far doorway's,
+the brass frame's and The Chasm's far side's height; id's doorways 1 and 2 are 108 high on the eve, 8..116, doorway 3
+92). Note: `Piece.cut` as it is refuses a second recess touching the first (it allows nothing on the box's edges but
+the wall's two ends), so a flush row in one of id's walls needs `cut` taught three mouths at once (or one 384 recess
+with three portal lines, as `ajarmap.recess(fit=True)` does in the lab); not a geometry problem.
+
+**1. Where a row of three can stand** (every straight wall of 384 or more; "starts": the row's first end, in steps
+of 8, that leave the void asked for; all walls one line of id's unless said).
+
+| | room, wall | coordinates | high | void behind (deepest; 96+ / 176+ for rows starting at) | a 256 body before it |
+|---|---|---|---|---|---|
+| R1 | south-east hall (62), east wall, line 409 | x 1984, y -128..320 (448; on to 544 as line 408, sector 84, 128 high) | 0..256 | the map's edge, 600+ (rows y -120..264 to -64..320) | yes: its centre can stand at x 1852 all along y -64..320 |
+| R2 | south-east hall (62), east wall, line 827 | x 1984, y -672..-256 (416) | 0..256 | 600+ (rows y -672..-288 to -648..-264) | yes for centres y -544..-288 (a row's middle must lie within 64 of a centre: -672..-288 works) |
+| R3 | the cave (183), south wall, line 730 | y -1856, x -1728..-1216 (512) | 56..216 (160) | 600+ (rows x -1720..-1336 to -1600..-1216) | yes for centres x -1600..-1344 (rows -1728..-1344 to -1600..-1216) |
+| R4 | the yard (103), west wall, line 186 | x 384, y -96..576 (672) | 0..256 (sky AFTER) | 272 (96+: rows from y -88..296 to 184..568; 176+: 64..448 to 184..568); behind it the round hall's 99 and 96, 57 and 101 at 149..160 in the south | yes: centre x 516 for y 0..576 (the yard is 320 wide there) |
+| R5 | the cross-shaped hall (58), the south arm's west wall, line 448 | x 576, y -1920..-1280 (640) | -8..248 | 320 (176+: rows y -1920..-1536 to -1672..-1288); 60 behind the north part | only in a pocket: centres x 700..796, y -1796..-1700 (91 places, not joined to the hall's middle); row y -1920..-1536 fits it |
+| R6 | the room north of the yard (24), north wall, line 816 | y 2240, x -256..256 (512) | 0..240 | 360, to The Chasm's piece (rows x -256..128 to -128..256) | only with id's block 25 lowered (its switches 821-824 work at both times): then centres x -128..96 at y 2108; with the block up the strip north of it is 254 deep |
+| R7 | south-east hall (84), north wall, lines 403, 662, 404 | y 736, x 1024..1792 (768) | 0..128 | 224, to the store's bays 77, 82, 83 (rows x 1024..1408 to 1408..1792) | **no**: id's closets 86 to 93 stand in front (x 1089..1725 up to y 510); 226 between them and the wall |
+
+With 96..175 behind only (128 frames with the 80 stub, not the lab's 160): r8 the yard's east wall x 704 (line 868, y
+288..1376; 128, to the hall's west wall, rows y 296..680 to 376..760), r9 the south-east hall's west wall x 832 (lines
+398-399, y -192..544; 128 to the yard, rows y -184..200 to -64..320), r10 the hall's west arm's south wall y -384
+(line 196, x 384..832; 128, rows x 384..768 to 440..824), r11 the cave's west wall x -1760 (line 1020, y -1664..-1264;
+128 to the ledge 180, rows -1656..-1272 and -1648..-1264 only).
+
+**Fails, and the nearest things.**
+- **The store (0)**: no straight wall longer than 128 (the bays every 128 to 256 along all four walls; its racks
+  256 wide with notches). A 256 body stands only in its west aisle (centres x 508..572, y 1596..1980); between the
+  racks the aisles are narrower than 256. A row as a free-standing screen would have to stand in that aisle (384
+  across a 320 aisle does not fit). The store is out on geometry.
+- **The octagon (157, 158)** and the round hall (96): no straight wall of 384; the octagon's longest is its north
+  wall west of door 108, y -256, x -960..-672 (288; 192 behind at one place), then 192 each (lines 45, 54, 55, 56,
+  51, 48). Both hold a 256 body (the octagon: centres x -1068..-380, y -1316..-388).
+- The cross-shaped hall's middle (58, centres x 692..1404, y -1316..-1028) has no wall of 384 (its walls 192 to 256,
+  the long one is the south arm's, R5, which the body reaches only in the arm's pocket).
+- The nukage strip 139 (x -1856, y 1344..1920, 576, void 600+ west) is 64 wide: no body stands in it.
+- Two leaves of 128 (256): every R above, and also the yard's east wall (r8, starts 776..824 for 176+), the hall's
+  west arm (y -384, x 520..776 for 176+), room 24's west wall (line 815, y 2048..2240 is 192 only). Doom II's bodies
+  wider than 128 and at most 256: only the spider mastermind (256); the mancubus is 96, the cyberdemon 80, the
+  arachnotron 128 (fits one 128 leaf exactly).
+
+**Every room above holds a 256 body**: the flood from each room's middle stays in it on the eve (the yard: 40, 41,
+103 to 105 only; the hall: 62, 73, 84; the cave: 179, 183; room 24: 24; the arm: its pocket of 58). The openings,
+with widths (on the eve; AFTER id's doors are shut besides):
+- *South-east hall* (62, 73, 84): doorway 2's mouth to 63, y -192, x 480..608: 128 (108 high in the doorway); the
+  closets 89 and 87 (y 320, 128 each, open 252 on the eve); the blue card's steps 90 and 92 (64 each, 96 and 64 high);
+  the back passages' mouths (line 662, door 85; line 682, door 76) are wall. Widest 128: narrower than 256 by 128.
+- *The cave* (179, 183): the stairs to door 174, 185 at x -992, y -1664..-1536: 128 (168 high); the ledge 180 at x
+  -1760, y -1728..-1664: 64, a step of 96 up; id's two windows to the exit's rooms 181, 182 (y -1232, 128 each,
+  blocking lines, sills 16 up); the found door's frame 188: 64. Widest 128: by 128.
+- *The yard* (40, 41, 103 to 105): 97 at x 384, y 576..832: **256** (floor 16 up, 152 high; the body fits the mouth
+  exactly but not 97 itself: the flood never enters it); 46 at x 384, y 1024..1216: 192 but 96 high; doorway 1's and
+  doorway 2's mouths 128 each; 102, 106, 48: shut. Widest that passes: none (97 is 256 wide and leads nowhere wide).
+- *The cross-shaped hall* (58): to 70, x 1344..1536 on a slant: 320 (128 high; the body does not pass on: 70 is
+  narrower); to 60, y -1280, x 128..384: 256 (128 high; 60 narrower behind); to 66, 192; doors 166 and 69, 128. The
+  arm's pocket (R5) is cut off from the hall's middle for the body.
+- *Room 24* (24, 25): to 124 (x -320, y 1792..1984): 192, 72 high; to 46 (x 320, y 1024..1216): 192, 96 high.
+- *The octagon*: 153 (112), doorway 3's mouth 160 (128), 172 to door 174 (128), 159 to door 108 (128), 164 to door 166
+  (128).
+
+**2. Which wall could be the burst one** (rays every 16 straight back from each wall of the room; "600+": void as far
+as was looked).
+- *South-east hall* (row R1 or R2):
+  - **B1** the other part of the east wall: with R1 the lower part (line 827, x 1984, y -672..-256, 416), with R2 the
+    upper (line 409, y -128..320, 448; B1'). Void 600+ east (the map ends there; at AFTER's copy nothing until the eve's
+    house at MAP10 x 3072). A pocket of 256 by 256 and more anywhere east, e.g. x 1984..2304, y -656..-272.
+  - **B2** the north wall at id's back passage to the store (line 662, door 85, x 1344..1472, y 736; with line 404 a
+    hole x 1344..1600): behind it the passage's void (78-80, x 1344..1840, y 736..960, cut away), 224 deep to the
+    store's bays 82, 83 (and the store itself at 288). Not 256 deep, and no body reaches that wall (R7).
+  - **B3** the south-east corner (lines 410, 682 = door 76, 411: a slant of about 300 at x 1896..1984, y -864..-672):
+    behind it id's passage 74 to the cross-shaped hall, cut away: void x 1800..2088, y -1344..-784 (288 by 560);
+    its far end (door 75, x 1792..1800, y -1344..-1216) is 70's wall, the cross-shaped hall's: the pocket must keep
+    off it.
+  - B4 the south wall (line 826, y -864, x 1024..1792): the cross-shaped hall (58, 70, 71) 32..160 behind; burst, it
+    joins HL to W AFTER (a new way, not a pocket). B5 the west wall (x 832): the yard and 58 at 64..128: the same.
+- *The cave* (row R3):
+  - **C1** the bay of today (x -1184..-1128, y -1728..-1664, the found door's frame in line 1014 at its back): its mouth
+    is 64; walled AFTER it is a wall of 64, not a hole a 256 body made. Widened to 256 it would take the cave's east
+    wall from y -1824 to -1568, which is the block x -1184..-1088 (void inside, 96 deep) and the stairs' foot.
+  - **C2** the west wall north of the ledge (line 1020, x -1760, y -1528..-1272: 256): void 600+ west, clear of the
+    ledge 180 (x -1952..-1760, y -1856..-1536) and of the night room (y -616 and up). Pocket x -2048..-1760, y
+    -1528..-1272. South of y -1536 the same wall has the ledge 128 behind (joins the cave and the ledge, both CV).
+  - C3 the north wall (lines 722, 725, y -1232): the exit's rooms 142 and 145 16 behind: joins CV to XA/XB. C4 the
+    east wall by the stairs (lines 765, 766): the octagon (158) 8..108 behind: joins CV to W without the blue door 174.
+  - The south wall beyond the row: 128 left of line 730 (or 64 each side): too short for a 256 hole.
+- *The yard* (row R4): the east wall (lines 867, 868, 873, x 704): the hall's west wall 128 behind (y -128..544: joins W
+  and HL), the store's 49 64 behind (y 768..1376: joins W and ST); only about x 704..1000, y 560..760 is void (the
+  hall's slanted corner): under 256. No pocket of 256 without joining two parts.
+- *The cross-shaped hall's arm* (row R5): **X1** its south wall (line 447, y -1920, x 576..832: 256) and the slant
+  south-east of it (line 446, 272): void 600+ south. Pocket x 576..832, y -2176..-1920 (the body's box reaches x
+  576..832 at centre 704: exactly).
+- *Room 24* (row R6): the east wall (line 813, x 256): the store's bays 22, 23, 45 64 behind (joins W and ST), void only
+  at y 2176..2240; the west wall (line 815, y 2048..2240): 123 192 behind. No pocket of 256.
+
+**3. The found door's place.**
+- *Today*: the cave's bay (sector 183, x -1184..-1128, y -1728..-1664, 56 deep since its back moved 8 west), the frame
+  in line 1014 at x -1128 (124 / 144), the found room x -1056..-864, y -2112..-1920 (its far side's recess to y
+  -2176), the secret way x -960..-896 north to y -1712. **The cave is a candidate by 1 and 2**: every opening 128 or
+  less (above), its south wall R3 takes the row; the burst wall then is C2 (or C1 if the hole may be 64).
+- `found_room`'s needs: the frame 64 wide, its recess 16 + 20..48 behind; the room 192 by 192 with its far side's
+  recess 64 south and the gate (16) and the secret way (192) north: a box 192 by 464 in void (the room is joined to
+  the frame by a portal, so it may stand anywhere in void, as today).
+- HL with R1, burst B1: the pocket x 1984..2304, y -656..-272 (hole in line 827 at y -592..-336), the frame in its
+  east wall x 2304, y -496..-432 (recess to x 2368), the found room e.g. x 2432..2624, y -640..-448 (box y -704..-240):
+  void at AFTER's and the eve's copies.
+- HL with R2, burst B1': the pocket x 1984..2304, y -96..288, the frame at x 2304, the room east of it the same way.
+- HL with B3: the pocket in passage 74's void (x 1800..2088, y -1344..-784), the frame in its south or east wall, the
+  room east of x 2088.
+- CV with R3, burst C2: the pocket x -2048..-1760, y -1528..-1272, the frame in its west wall x -2048 (y -1432..-1368),
+  the room x -2304..-2112, y -1520..-1328 (box y -1584..-1120): void (the night room's passage is at y -736..-616).
+- W (the arm) with R5, burst X1: the pocket x 576..832, y -2176..-1920, the frame in its south wall y -2176 (x
+  672..736), the room south of it (x 608..800, y -2432..-2240): void.
+
+**4. The gatehouse.** The Chasm's corridor 50 (where the ledges begin) is x 864..960, y 3296..4408 in MAP10's frame
+(MAP24's own: x -1184..-1088, y -1696..-584): **96 wide**, floor 0, ceiling 256, open on its whole west side over the
+cavern (sector 0, floor -512); the pads' destination stands in it. Today's far side of The Chasm's door: sector 178 (x
+960..1016, y 4128..4320; 192 wide at the corridor, 128 at x 1016) and the recess x 1016..1112, y 4160..4288 (portal
+line 1133 at x 1032). East of the corridor's east wall (x 960, y 3296..4128) and of 178 everything is void as far as
+x 3520 (the eve's Chasm), and north of y 4408 too.
+- **G1**: a room x 1016..1400, y 4032..4416 (384 by 384; MAP24 x -1032..-648, y -960..-576), opening into the corridor
+  through 178's place (128 at x 1016, y 4160..4288); its east wall x 1400 holds the three far sides (y 4032..4416,
+  facing west), their recesses and stubs to x 1576 (176). A 256 body in it stands with its centre in x 1144..1272, y
+  4160..4288: always in front of the far sides, **nowhere out of their line**; the player has 64 beside it at most.
+  The mouth (128) and the corridor (96) hold it in.
+- **G2**: the same widened south, x 1016..1400, y 3776..4416 (384 by 640), the far sides at y 4032..4416 as in G1: a
+  bay of 256 (y 3776..4032) beside the row, where the body stands out of their line.
+- **G3**: south of 178 along the corridor, x 960..1344, y 3456..4096, its mouth in the corridor's east wall (x 960, 128
+  wide), the far sides in its east wall x 1344: as G1 (out of line only if made 640 long).
+- Whatever the room, its far sides must stand flush and in the row's order and spacing (the lab: door k in frame k
+  carries the same (dx, dy) for all three), 128 high.
+
+### Part 2: the model, `tools/puzzle27v2.py`
+
+Run as `python3 tools/puzzle27v2.py H=HL way` (one hall, the ways written out), `... H=HL extras` (cards, The Chasm
+AFTER, journeys, the Flip's cost), `... report` (everything below, about an hour). Each hall's run takes some 5
+minutes and 300 MB in docker. Its lines end with `puzzle27v2: ok=1` when there is a way out and a secret way, nothing
+is lost and nobody is shut in.
+
+**The readings** (where the outline does not say; numbered as at the top of the file):
+1. Everything `tools/puzzle27.py` has stays: id's doors and locks AFTER (door 174 from inside, the blue card's doors
+   174 and 148, 148 one way from XB until opened from XA), id's teleporter ST -> CV AFTER, the ten-year door (TF in W,
+   and the found door's frame G), the found door's states and four swaps, the lever on the eve, the cards taken on
+   arrival AFTER, "a carried door is never put down", the swap, wide doors moved on the eve only, the back passages
+   shut, an empty frame no way at either time.
+2. Every frame takes every wide door (X in a frame of the row: H <-> XA). The lock stays with D3 alone (yellow card
+   AFTER), both ways.
+3. A leaf hung alone in any frame is a way to the gatehouse GH, by its own far side; in the row out of order each
+   leaf is still a way H <-> GH (the posts at the seams keep the lab's trap out of play; the model has no trap).
+4. The Flip: hung (by a hang or a swap) it opens onto the side that is next, and the other becomes next; taken down,
+   nothing changes; its first hang opens onto the store (ST: the store's door leaned where the Flip leans). AFTER it
+   opens onto the side it was last hung with.
+5. The Chasm is one place (its tenant and what hangs or leans in it the same from both times). The player in it has
+   the time he came in from: he moves a door there only if he came from the eve, and its far sides lead back to his
+   own time. The second reading (FAR_EVE_ONLY): a door in the far doorway joins the platform to its place on the eve
+   whatever time the player came from; AFTER that doorway is shut.
+6. The tenant starts in GH. On the eve, whenever the gate is whole and the tenant is in GH, it is in H at once. AFTER
+   it never comes through. Once in H it stays there until killed (a whole gate does not take it back). It blocks
+   nothing (no fights in the model).
+7. A kill costs no door move: in GH (from either time) or in H on the eve. A dead tenant stays dead (REVIVE, a switch:
+   back in GH whenever the player crosses the ten-year door).
+8. AFTER the wall of H is burst exactly when the tenant is in H on the eve (it cannot change while the player is
+   AFTER). Burst: H <-> PK AFTER; whole: PK is shut AFTER. On the eve PK is part of H.
+9. The found door hangs AFTER from the start in G, in PK; G and its twin are in PK.
+10. The start as the outline has it: AFTER in W, empty hands, the ten-year door leaning by TF; on the eve VIOLET
+    (NIGHT) in doorway 2, YELLOW (X) on The Chasm's platform, the Flip in the exit's rooms, the leaves in the cave, the
+    store and the south-east hall; yellow card in the store, blue in the hall. **It works as given: no starting place
+    had to change.**
+11. The ledges (CC <-> CP) are counted at both times.
+12. The leaves are told apart only by the gate's order; the gate counts as whole when the row holds the three in any
+    order (the frames are side by side and alike in every other rule: putting each in its own frame costs nothing
+    more). So the leaves are one kind, the row's frames K1 ~ K2 ~ K3, and doorways 1 ~ 2 (both in W, no lock).
+13. The walks cost nothing and are folded into the states: on the eve the player's place is his whole part (all
+    walks there are two-way); AFTER his part is what he can walk to and back from, with every card he can fetch on the
+    way. Exact for door moves, journeys, what is lost and who is shut in; the ways are written out with their walks
+    found again step by step. The state counts below are the folded ones (unfolded HL is some 2.75 million).
+The halls: HL the south-east hall (survey R1/R2), CV the cave (R3), W the west (the yard R4 or the cross-shaped hall's
+arm R5), ST the store (out on geometry, run for completeness). Kills are left out of the main runs (NO_KILL) and
+looked at on their own below.
+
+**The lines** ("moves": door moves; the secret's count adds the lever; "jrn": journeys through the ten-year door):
+
+| H | far doorway | states | plain way | secret way | secret longer by | lost | shut in | layouts at the end | ok |
+|---|---|---|---|---|---|---|---|---|---|
+| HL | by the time come from | 269096 | 10 moves, 2 jrn | 14 + lever, 4 jrn | 4 | 0 | 0 | 125 | 1 |
+| HL | to the eve only | 278000 | 10, 2 | 14 + lever, 4 | 4 | 0 | 0 | 96 | 1 |
+| W | by the time | 339332 | 10, 2 | 13 + lever, 4 | 3 | 0 | 0 | 169 | 1 |
+| W | to the eve only | 355368 | 10, 2 | 13 + lever, 4 | 3 | 0 | 0 | 137 | 1 |
+| CV | by the time | 350524 | 10, 2 | 13 + lever, 4 | 3 | **352** | **74** | 169 | 0 |
+| CV | to the eve only | 365034 | 10, 2 | 13 + lever, 4 | 3 | **380** | **142** | 137 | 0 |
+| ST | by the time | 250972 | 10, 2 | 15 + lever, 4 | 5 | **144** | 0 | 125 | 0 |
+| ST | to the eve only | 258526 | 10, 2 | 15 + lever, 4 | 5 | **104** | 0 | 96 | 0 |
+
+"Shut in with the tenant" (the player in H on the eve with it and no way out of H without a kill): 0 everywhere (the
+Flip or a door of W always leads out, and the tenant blocks nothing in the model).
+
+What all of them share:
+- **The plain way needs one leaf, never the gate**: the tenant never comes in on the shortest plain way, the gate is
+  never whole on it. It needs the Flip twice (first onto the store, for the store's leaf or just to turn it; then onto
+  the hall, for the blue card AFTER), one leaf as a way into The Chasm for YELLOW, VIOLET into the brass frame. The
+  yellow card and doorway 3 are not needed (line 8 below).
+- **The secret way never enters The Chasm** and never touches YELLOW or VIOLET: the Flip twice (three times for ST),
+  the three leaves into the row, the tenant comes in, AFTER through the burst wall to take the found door, back to the
+  eve to hang it in G, the lever, AFTER through the found door. It shares with the plain way only the ten-year door,
+  the Flip's first two hangs and the store's leaf.
+- **What is lost (CV, ST)**: always the same trap, the ten-year door hung in G behind the burst wall and the player
+  AFTER on the wrong side of a blue door without the blue card (the Flip last hung onto the store, so the hall's blue
+  card is out of reach AFTER). CV: G is in the cave, door 174 asks the blue card from W. ST: the store is reached AFTER
+  only by the Flip onto the store, from the night room, behind door 148 (blue). HL and W have no such trap (the Flip
+  onto HL is the way both to G and to the card; W needs no card).
+- The shortest ways (HL, by the time come from):
+
+
+The plain way (10 door moves, 2 journeys):
+
+```
+AFTER W   MOVE: take the ten-year door   [hand: the ten-year door]
+AFTER W   MOVE: hang the ten-year door in TF
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> NR -> XB -> XA  [via through NIGHT in D1|2]
+EVE   XA  MOVE: pick up F in XA   [hand: F]
+EVE   XA  walk XA -> XB -> NR -> W  [via through NIGHT in D1|2]
+EVE   W   MOVE: hang F in D1|2 (the Flip onto ST)
+EVE   W   walk W -> ST  [via through F in D1|2]
+EVE   ST  MOVE: pick up a leaf in ST   [hand: leaf]
+EVE   ST  walk ST -> W  [via through F in D1|2]
+EVE   W   MOVE: hang leaf in D1|2, taking F   [hand: F]
+EVE   W   walk W -> GH -> CC -> CP  [via through leaf in D1|2; ledges]  ** ledges x1
+EVE   CP  MOVE: hang F in FAR (the Flip onto HL)
+EVE   CP  MOVE: pick up X in CP   [hand: X]
+EVE   CP  walk CP -> CC -> GH -> W  [via ledges; through leaf in D1|2]  ** ledges x1
+EVE   W   MOVE: hang X in D1|2, taking NIGHT   [hand: NIGHT]
+EVE   W   walk W -> XA -> XB -> NR  [via through X in D1|2]
+EVE   NR  MOVE: hang NIGHT in BRASS
+EVE   NR  walk NR -> XB -> XA -> W  [via through X in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> GH -> CC -> CP -> HL -> CP -> CC -> GH -> W -> XA -> XB -> NR  [via through leaf in D1|2; ledges; through F in FAR; through F in FAR; ledges; through leaf in D1|2; through X in D1|2; blue door 148]  ** ledges x2
+```
+
+The secret way (14 door moves and the lever, 4 journeys):
+
+```
+AFTER W   MOVE: take the ten-year door   [hand: the ten-year door]
+AFTER W   MOVE: hang the ten-year door in TF
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> NR -> XB -> XA  [via through NIGHT in D1|2]
+EVE   XA  MOVE: pick up F in XA   [hand: F]
+EVE   XA  walk XA -> XB -> NR -> W  [via through NIGHT in D1|2]
+EVE   W   MOVE: hang F in D1|2 (the Flip onto ST)
+EVE   W   walk W -> ST  [via through F in D1|2]
+EVE   ST  MOVE: pick up a leaf in ST   [hand: leaf]
+EVE   ST  walk ST -> W  [via through F in D1|2]
+EVE   W   MOVE: hang leaf in D1|2, taking F   [hand: F]
+EVE   W   MOVE: hang F in D1|2, taking leaf (the Flip onto HL)   [hand: leaf]
+EVE   W   walk W -> HL  [via through F in D1|2]
+EVE   HL  MOVE: hang leaf in the row
+EVE   HL  MOVE: pick up a leaf in HL   [hand: leaf]
+EVE   HL  MOVE: hang leaf in the row
+EVE   HL  walk HL -> W -> CV  [via through F in D1|2]
+EVE   CV  MOVE: pick up a leaf in CV   [hand: leaf]
+EVE   CV  walk CV -> W -> HL  [via through F in D1|2]
+EVE   HL  MOVE: hang leaf in the row   [the gate is whole: the tenant comes into HL]
+EVE   HL  walk HL -> W  [via through F in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> HL -> PK  [via through F in D1|2; the burst wall]
+AFTER PK  MOVE: take the found door   [hand: the found door]
+AFTER PK  walk PK -> HL -> W  [via the burst wall; through F in D1|2]
+AFTER W   through the ten-year door (in TF) to EVE
+EVE   W   walk W -> HL -> PK  [via through F in D1|2]
+EVE   PK  MOVE: hang the found door in G
+EVE   PK  walk PK -> FR  [via through the found door]
+EVE   FR  MOVE: pull the lever
+EVE   FR  walk FR -> PK -> HL -> W  [via through the found door; through F in D1|2]
+EVE   W   through the ten-year door (in TF) to AFTER
+AFTER W   walk W -> HL -> PK -> FR  [via through F in D1|2; the burst wall; through the found door]
+```
+
+**The tenant and the kills** (HL, by the time come from, the kills let in):
+- With kills: 517430 states. The plain way is never lost by a kill (lostFromTheWayOut 0) and needs none; the shortest
+  secret way needs none either.
+- **A kill loses the secret, always**: 245708 states are lost from the secret, every one of them with the tenant dead
+  (none with it alive). The earliest: 4 door moves in, a leaf hung in a doorway of W, the tenant killed in the
+  gatehouse before the gate was ever whole. A dead tenant never comes in, so the wall is never burst AFTER, and the
+  found door (hung AFTER in G behind that wall from the start) can never be reached. That is the outline's own rule
+  ("if the player kills it, or never lets it in, the wall is whole AFTER"), which leaves him no way back.
+- **With REVIVE** (a dead tenant stands in the gatehouse again whenever the player crosses the ten-year door):
+  587492 states, **nothing lost** from either way, ok=1; the lines otherwise as without kills (10; 14 + lever).
+  Any mending that puts the tenant back in the gatehouse after a kill would do the same; REVIVE is the plainest.
+- Shut in with the tenant: never (0 in every run). The tenant blocks nothing in the model; in the level it stands
+  in the hall, and the player's way out of the hall is the Flip's doorway (HL), a doorway of W (W) or door 174 (CV).
+
+**What is needed, and what the Flip costs** (`extras`; HL; the other halls below):
+- Cards (fewest door moves with only these cards to be had): the plain way: both 10, blue only 10, **yellow only no
+  way, none no way**: it needs the blue card (door 148 to the night room AFTER), never the yellow (doorway 3 is never
+  needed). The secret way: 14 + lever with any cards or none (HL needs no card).
+- **The Chasm AFTER is never needed**: kept out of it AFTER, the plain way is still 10 and the secret 14 + lever. (The
+  shortest plain way above does pass it AFTER, to the hall through the Flip in the far doorway, but a way of the same
+  length goes round.)
+- Journeys: the plain way needs 2 (there and back), the secret way 4; at the fewest journeys the door moves are the
+  same 10 and 14 + lever.
+- **The Flip's cost**: with two doors in its place (both sides open at once: the store's and the hall's as GREEN and
+  PINK were) the plain way is 9 and the secret 12 + lever; with a Flip whose side the player picks at each hanging, 9
+  and 14 + lever. So the Flip's rule costs **1 door move on the plain way and 2 on the secret, and no journey**: the
+  plain way hangs it once onto the store only to turn it to the hall (or to fetch the store's leaf on the way), and
+  it never has to serve both cards across a journey, because the yellow card is never wanted.
+- The other halls: W and CV the same on every line (plain: blue needed, yellow not, 10; The Chasm AFTER never needed;
+  2 and 4 journeys) except the secret's numbers: 13 + lever with any cards (CV: 14 + lever without the blue card); the
+  Flip costs 1 on the plain way and 1 on the secret (two doors: 9 and 12 + lever; a chosen side: 9 and 13 + lever).
+  ST: the plain way as everywhere; the secret 15 + lever with any cards, the Flip costing 3 on it (two doors: 12 +
+  lever; a chosen side: 14 + lever).
+
+**Where the outline and the model disagree**
+1. *"So the secret asks for the plain way's knowledge and more"* (outline, 4): **no**. The shortest secret way never
+   enters The Chasm, never moves YELLOW or VIOLET and never builds the way out; it shares with the plain way only the
+   ten-year door, the Flip's first hangs and the store's leaf. The leaves come to the row from where they lean (cave,
+   store, hall) without one ever being used as a way into The Chasm. It is longer (by 4 in HL, 3 in W and CV, 5 in ST),
+   but it is a puzzle beside the plain one, not on top of it.
+2. *"all three leaves ... the tenant let in and shut in, the house hung again for AFTER"*: by reading 6 (once in, the
+   tenant stays) the player never has to shut it in: the shortest secret way leaves the gate whole and goes AFTER at
+   once. If the tenant may walk back through a whole gate (a spider walks where it will), shutting it in costs one
+   more move (a leaf out of the row) and the shut-in must come before the journey; the model does not have that
+   reading. Nor is the house "hung again for AFTER": the Flip is already on the hall's side when the gate is made.
+3. *"the blue card lies behind one side and the yellow card behind the other, and one leaf has to serve both, by
+   journeys"* (outline, 5): **the yellow card is never needed** (no way needs doorway 3), so the Flip never has to
+   serve both sides across the ten years: it costs 1 door move on the plain way and 2 on the secret, **no journey**.
+   For the Flip's choice to matter AFTER, something the plain way needs would have to lie behind the store's side
+   AFTER (the yellow card and a use for it; or the store's leaf only reachable AFTER), which is a design change, not a
+   finding.
+4. *"If the player ... kills it ... the wall is whole AFTER"* (outline, 3): taken as written, **a kill loses the secret
+   for good** (245708 states in HL): the found door hangs AFTER behind that wall, and nothing brings the tenant back.
+   The outline's "nothing is ever lost" needs a mending rule; REVIVE (the tenant back in the gatehouse at every
+   crossing of the ten-year door) mends it completely (0 lost).
+5. *"Nothing is ever lost"*, for the cave and the store as H: **lost states** (CV 352 / 380, ST 144 / 104): the
+   ten-year door hung in G behind the burst wall and the player AFTER without the blue card on the wrong side of a blue
+   door. HL and W have none. In CV it could be mended by a way from W into the cave AFTER without the card (door 174
+   open from outside AFTER), in ST by not putting PK behind the store; both are design changes.
+6. *"The gate cannot be whole and the house's ways into The Chasm open at once"*: true as counted (three leaves), but
+   the whole gate is itself a way into The Chasm (by reading 3, H <-> the gatehouse through it); whether the gate
+   whole lets the player through to The Chasm is not said. The model lets him; nothing in the ways depends on it.
+7. The outline's starting places work as given (reading 10): no change needed.
+
+**Open choices** (for the Fable session; nothing chosen here):
+1. The hall: HL (rows R1 or R2, burst wall B1/B1' east into void, the found room east of x 2304; ok=1 in the model,
+   secret +4) or W (the cross-shaped hall's arm R5 with burst wall X1 south, the body only in the arm's pocket; ok=1,
+   secret +3). The cave fails the model (lost states) unless door 174 changes; the store fails the survey and the model.
+2. The far doorway's reading (5): both work in HL and W; "to the eve only" leaves fewer layouts at the end (96 against
+   125 in HL).
+3. A kill: REVIVE (back in the gatehouse at each crossing of the ten-year door), or another mending, or the secret
+   lost when it is killed (the outline as written; then "nothing is ever lost" does not hold).
+4. Whether a whole gate lets the tenant back into the gatehouse (then the player must shut it in: +1 move, and a
+   state where it went back would need the model again).
+5. Whether the Flip should matter AFTER (the yellow card given a use the plain way needs, e.g. doorway 3 the only
+   frame for something), or stay a cost of 1 to 2 door moves.
+6. The secret's dependence on the plain way: as it is, independent; to tie them, something of the plain way would
+   have to stand in its way (e.g. a leaf leaning in The Chasm, reached only by the plain way's leaf in a doorway).
+7. Gatehouse G1 (384 by 384, the tenant always in front of the far sides) or G2 (640 long, a bay beside the row).
+8. A flush row of three in one of id's walls needs `Piece.cut` taught three mouths at once (or one recess with three
+   portals as in the lab).
+
+### Variants A, B, C (the revised outline)
+
+Asked by the Fable session after the survey (2026-12-06): the hall is HL (row R1, burst wall B1); ST and CV are
+dropped (the first runs of A, B and C gave every hall, so W is listed beside them for comparison). Model only, nothing built.
+Readings 14 and 15 at the top of `tools/puzzle27v2.py`; run as `python3 tools/puzzle27v2.py VARIANT=A way` (also
+`B`, `C`, `D`, `DB`; `extras` for the switches; `NO_KILL=0` for kills, `TENANT=T2`; `JFIRST=1` writes out the way with
+the fewest journeys through the ten-year door; `FD_BACK=1` the mending below). Run under a 3 GB limit, two at a time;
+nothing came near it (the largest some 300 MB).
+
+**The rules that changed (all variants).**
+- *T, the tenant* (reading 14): not in the gatehouse (GH is plain ground); whenever the gate is whole on the eve and
+  no tenant is alive in H, one comes into H at once and stays; it is killed only in H, on the eve; killed, the wall is
+  whole AFTER, and another comes when the gate has been broken (a leaf out of the row) and made whole again. *T2*:
+  also at once when the player comes to the eve through the ten-year door with the gate still whole.
+- *L-CP*: the leaf that leaned in the south-east hall leans on The Chasm's platform beside YELLOW; the others in the
+  cave and the store.
+- *A*: the outline's doorways D1, D2, D3. *B*: doorway 2 walled (no frame D2), VIOLET hung in D1. *C*: as B, the Flip's
+  first hang onto the hall.
+
+**The lines** (HL; "far": the far doorway by the time come from / to the eve only; moves are door moves; journeys
+through the ten-year door):
+
+| | states (by time / eve only) | ok | lost, shut in, no way back | plain way | secret way | longer by | end layouts |
+|---|---|---|---|---|---|---|---|
+| A | 257583 / 266007 | 1 / 1 | 0, 0, 0 | 10 moves, 2 journeys | 14 + lever, 4 journeys | 4 | 125 / 96 |
+| B | 150086 / 154290 | 1 / 1 | 0, 0, 0 | 10 moves with 4 journeys, or 11 with 2 (eve only: 11, 2) | 14 + lever, 4 | 4 (3 against 11) | 70 / 50 |
+| C | 150086 / 154290 | 1 / 1 | 0, 0, 0 | 10 moves, 2 journeys (both readings) | 15 + lever, 4 | 5 | 70 / 50 |
+| D | 268803 (eve only) | **0** | **434**, 0, **434** | 10 moves; 1 journey + 1 through The Chasm | 14 + lever; 2 + 2 | 4 | 96 |
+| D-B | 156819 (eve only) | **0** | **370**, 0, **370** | 11 moves; 1 + 1 | 14 + lever; 2 + 2 | 3 | 50 |
+
+For comparison, the same variants with the row elsewhere (from the same runs): W ok=1 in A, B and C (A: 10 and 12 +
+lever; B: 10 and 12 + lever; C: 9 and 13 + lever); ST and CV lose states in all three, as before.
+
+**A** (the outline's doorways, T, L-CP):
+- Nothing lost, nobody shut in, never stranded AFTER. The plain way: 10 moves, 2 journeys, the Flip hung twice (store,
+  then hall); **the blue card is needed in every way out** (no way with the yellow card alone), **the yellow card in
+  none** (blue alone: 10); The Chasm AFTER never needed (10 without it). The Flip's own cost: with two doors in its
+  place 9 moves and 2 journeys, a side chosen at each hang 9 and 2: **1 door move, no journey**.
+- The secret way: 14 + lever, 4 journeys, 4 longer. **It now needs the ledges on the eve** (no secret way without
+  them: the leaf on the platform), and so does the plain way (YELLOW). It shares with the plain way the ten-year door's
+  first hang, the Flip's first two hangs, the store's leaf and the trip over the ledges to the platform (twice over:
+  one door is carried at a time, so YELLOW and the leaf are two trips).
+- Kills: T and T2 alike, **a kill never loses anything** (358295 states with kills, 0 lost): the next whole gate
+  brings another tenant.
+- Shortest ways (by the time come from), in plain steps:
+  - Plain (10): AFTER take the ten-year door, hang it in TF, to the eve. Fetch the Flip from the exit's rooms, hang it
+    in a doorway of W (onto the store); fetch the store's leaf, hang it in that doorway taking the Flip; through the
+    leaf and over the ledges; on the platform hang the Flip in the far doorway (onto the hall), take YELLOW; back, hang
+    YELLOW in the other doorway taking VIOLET; hang VIOLET in the brass frame. To AFTER: through the leaf, the ledges
+    and the Flip in the far doorway to the hall (blue card), back, through YELLOW to the exit's rooms, door 148, the
+    night room. (A way of the same 10 goes round The Chasm AFTER.)
+  - Secret (14 + lever): to the eve; the Flip into a doorway of W (store), the store's leaf; the leaf into that doorway
+    taking the Flip, the Flip back into it taking the leaf (now onto the hall); in the hall hang the leaf in the row; fetch the
+    cave's leaf, hang it in the row; through a leaf in the row and over the ledges, take the platform's leaf, back,
+    hang it in the row: the gate is whole, the tenant comes in. To AFTER: through the Flip to the hall and the burst
+    wall, take the found door; back to the ten-year door, to the eve; hang the found door in G, the lever; to AFTER;
+    through the burst wall and the found door.
+
+**B** (doorway 2 walled, VIOLET in D1):
+- **B's start works as given**: nothing lost, nobody shut in, never stranded AFTER (also with kills, T and T2:
+  201858 states, 0 lost). The nearest other starts were not needed and not run.
+- *The first walk AFTER*, before the eve: W, through VIOLET in D1 to the night room, and the exit's inner room (XB);
+  door 148 is shut from that side, the store and the hall lie behind the Flip, which is not hung yet: **no card**. The
+  player can never be left AFTER without a way back to the ten-year door (no-way-back 0).
+- *The hall* is reached only through the Flip turned to the hall, in any frame (D1, D3, the brass frame, the far
+  doorway): nothing else in the rules leads there (the burst wall leads from the hall to PK, not into the hall).
+- The plain way: 10 moves with 4 journeys, or 11 with 2 (the fewest journeys are 2). The 10 uses the yellow card: the
+  leaf has to hang in D3 (D1 holds VIOLET), so to use it AFTER the player fetches the yellow card on an extra journey
+  and goes through The Chasm AFTER to the Flip in the far doorway. **Blue needed in every way, yellow in none** (blue
+  alone 11), but it saves a move. The Chasm AFTER: without it 11. The Flip: two doors 9 moves, 2 journeys; a chosen
+  side 10. The ledges on the eve needed by both ways.
+- The secret way: 14 + lever, 4 journeys, 4 longer than 10 (3 than 11).
+- Shortest ways (by the time come from):
+  - Plain (10, 4 journeys): to the eve; the Flip from the exit's rooms into the brass frame (onto the store); to
+    AFTER: through VIOLET and the Flip to the store (yellow card), the teleporter, door 174, W; to the eve; the store's
+    leaf into D3; through it and over the ledges, take YELLOW; back, YELLOW into D1 taking VIOLET; VIOLET into the brass
+    frame taking the Flip; over the ledges again, the Flip into the far doorway (onto the hall); back, to AFTER: through
+    the leaf in D3 (yellow card), the ledges, the Flip to the hall (blue card), back, YELLOW to the exit, door 148, the
+    night room.
+  - Secret (14 + lever, 4 journeys): to the eve; the Flip into the brass frame (store), the store's leaf; the leaf into
+    the brass frame taking the Flip, the Flip back into it taking the leaf (hall); the leaf into the row; the cave's
+    leaf into the row; through the row and over the ledges, the platform's leaf; back, into the row: the gate is whole.
+    To AFTER: VIOLET, the Flip, the hall, the burst wall, the found door; back to the ten-year door, to the eve; the
+    found door into G, the lever; to AFTER; through the burst wall and the found door.
+
+**C** (as B, the Flip's first hang onto the hall):
+- Nothing lost, nobody shut in, never stranded AFTER; with kills (T and T2: 201858 states) nothing lost. First walk AFTER as in B.
+- The plain way: **10 moves, 2 journeys, the Flip hung once** (onto the hall). It uses the row's frames as two spare
+  doorways: VIOLET parked in the row, then YELLOW hung in the row (the hall -> the exit's rooms), so that AFTER the way
+  is W, the Flip, the hall, YELLOW in the row, door 148. The store is never visited. Blue in every way, yellow in none; The Chasm AFTER never needed; the ledges on the eve
+  needed. The Flip: two doors 9 moves (2 journeys), a chosen side 10: it costs 1 move, no journey.
+- The secret way: 15 + lever, 4 journeys, **5 longer**; the Flip hung three times (hall, store, hall): the store's
+  leaf costs two hangs of the Flip (two doors: 12 + lever; a chosen side: 14 + lever).
+
+### Variant D: The Chasm between the hours
+
+(Reading 15.) Every leaf hung in a frame of the house has in the gatehouse an eve mouth and an AFTER mouth; nothing in
+the hand passes a mouth into the other time; the far doorway to the eve only, nothing carried from AFTER through it;
+the lock of D3 AFTER asks the yellow card into The Chasm from the house, nothing out of it; T and L-CP as in A. **D** is
+on A's doorways, **D-B** on B's.
+
+- **Lost: yes.** D 434 states, D-B 370, every one of them a player AFTER who can never reach the eve again. The
+  shortest (13 door moves, D): on the eve he makes the gate whole with the Flip in D3 turned to the hall, steps out of
+  a row leaf's AFTER mouth into the hall AFTER (no ten-year door used), goes through the burst wall and takes the found
+  door. With a door in his hand no mouth lets him back to the eve (rule 1); the hall's way to W AFTER is the Flip in
+  D3, which asks the yellow card, and the yellow card is in the store behind the Flip's other side; the found door
+  cannot be put down, so the ten-year door in TF is out of reach for good. (The other: the Flip in the brass frame,
+  VIOLET in D3: the hall -> the night room -> XB, door 148 shut from that side.) Kills add nothing to it (D with kills:
+  the same 434, all with the tenant alive; D-B the same 370).
+- **What rule 3 does**: the lock of D3 asks nothing out of The Chasm, so D3 is a one-way door AFTER (The Chasm -> W
+  without the yellow card, W -> The Chasm only with it). That strands a player (the trap left once the found door may be hung back): with the ten-year door hung in
+  G behind the burst wall and the found door in his hand, he comes out into W AFTER through a leaf in D3 and cannot get
+  back to the hall (the Flip turned to the store, D3 locked from the house's side).
+- **Mendings tried** (D, lost states): the found door may be hung back in G AFTER where it was found (`FD_BACK`): 108;
+  the lock of D3 both ways out of The Chasm's AFTER mouth too (`D3_BOTH`): 584 (worse); both: **12**, the shortest
+  at 24 door moves (AFTER in W with the found door and the ten-year door in G: every leaf in a doorway of W, the Flip
+  and VIOLET in the row; the hall is reached AFTER only through the Flip from the store, and id's teleporter from the
+  store to the cave is one way). D-B with `FD_BACK`: 88. None of them reaches 0.
+- **Shut in**: nobody (0); with the tenant: 0.
+- **Journeys**: the plain way needs **1 journey through the ten-year door at the least** (then 10 door moves, D; 11,
+  D-B): the first, to the eve; it comes back AFTER through a leaf's AFTER mouth. The secret way needs **2** (then 14 +
+  lever): the first, and the found door carried from AFTER to the eve, which no mouth lets through; the rest through
+  The Chasm. So after the first crossing the ten-year door is needed only for the found door. And at no cost in door moves:
+  with the fewest journeys first the plain way is still 10 (D; 11 D-B) with 1 journey through the ten-year door and 1
+  through The Chasm, the secret way still 14 + lever with 2 and 2.
+- **The ledges cannot be skipped**: no way out and no secret way without them, at either time (YELLOW and the third
+  leaf are on the platform, and a door is moved there only by a player who came from the eve; the ledges are the only
+  way onto the platform before anything hangs in the far doorway).
+- Cards and the rest (D): blue in every way, yellow in none (10 with blue alone); The Chasm AFTER never needed; the
+  Flip: two doors 9 moves and 1 journey. D-B the same, the plain way 11.
+- **The far doorway (rule 2)**: read as "to the eve only" it breaks nothing by itself (the lost states come from the
+  found door and the locks, not from the far doorway). The other reading (by the time come from, which in D is the
+  time the player entered The Chasm by): 259486 states, the same lines (10; 14 + lever), 125 end layouts, and
+  the same trap: 290 lost. So neither reading of the far doorway makes D safe or breaks it more.
+- Shortest ways: by door moves the plain way (10) and the secret way (14 + lever) are A's, with 2 and 4 journeys
+  (no mouth used); with the fewest journeys first (`JFIRST=1`), in plain steps:
+  - Plain (10; 1 journey through the ten-year door, 1 through The Chasm): AFTER take the ten-year door, hang it in TF,
+    to the eve; the Flip from the exit's rooms into a doorway of W (store); the store's leaf into D3; through it, over
+    the ledges, take YELLOW; back out of the leaf's eve mouth; YELLOW into the doorway taking the Flip, the Flip into
+    the other taking VIOLET (hall); through YELLOW to the night room, VIOLET into the brass frame. Then, without the
+    ten-year door: back to W, into The Chasm through the leaf in D3 and out of its AFTER mouth into W AFTER; through
+    the Flip to the hall (blue card), back, through YELLOW, door 148, the night room.
+  - Secret (14 + lever; 2 and 2): as A's up to the gate made whole (the leaf on the platform fetched over the ledges);
+    then, without the ten-year door, into The Chasm through a leaf in the row and out of its AFTER mouth into the hall
+    AFTER; through the burst wall, take the found door; back through the Flip to W and through the ten-year door to the
+    eve (the found door passes no mouth); the found door into G, the lever; then again through a leaf in the row and its
+    AFTER mouth to the hall AFTER, the burst wall, the found door.
+
+**What fails, and the choices left**
+1. D and D-B lose states (a player AFTER with the found door and no way to the ten-year door). Unless mended (the
+   found door hung back where it was found AFTER and D3 locked both ways leave 12 deep corners; a door allowed
+   through a mouth, or no lock and no one-way door anywhere AFTER, were not tried), D is not safe.
+2. B or C: C makes the plain way the shortest and plainest (the Flip hung once, 2 journeys, no store) and the secret
+   way the longest (5 more, the Flip three times); B keeps the Flip's double use on the plain way (store, then hall)
+   and lets the yellow card save a move at the cost of 2 journeys.
+3. The yellow card is still needed by no way out in any variant: the Flip's choice never has to last ten years.
+4. T or T2: no difference in what can be lost (none in A, B, C; D's losses are not the tenant's).
+5. The far doorway's reading for A, B, C: both work (fewer end layouts "to the eve only").
+
+## MAP27, the second version: the outline after the model (Claude on Fable, 2026-12-06; A or B asked of Vadim)
+
+Read with "the outline", "the survey and the model" and "Variants A, B, C" above. What stands now:
+
+1. **The hall is the south-east hall** (HL): the row of three frames in its east wall (R1: id's line 409, x 1984,
+   y -128..320), the burst wall the other half of that wall (B1), the found door and its room behind it. The store,
+   the octagon and the cave are out (the survey; ST and CV lose states in every variant).
+2. **The tenant by rule T**: nothing waits in the gatehouse; when the gate is whole on the eve and no tenant is alive
+   in the hall, one comes through into the hall and stays there. Killed there, the wall AFTER is whole, and the next
+   whole gate brings another: so a kill never loses the secret (the model, with kills: 0 lost). T2 (one comes also
+   when the player returns to the eve with the gate still whole) changes nothing in what can be lost; taken only if
+   the lab shows the hall empty too often.
+3. **The leaves**: one leans in the cave, one in the store, one on The Chasm's far platform beside YELLOW. So the
+   ledges on the eve are needed by the plain way (YELLOW) and by the secret way (the leaf): The Chasm is no longer
+   optional, and with The Chasm at war and one place (task `map27-chasm-war`) its fight is fought once.
+4. **The far doorway**: a door hung there opens onto its place on the eve only (both readings work; this one leaves
+   fewer end layouts, 96 or 50, and is the one a player can be told).
+5. **Variant D (The Chasm as a way between the hours) is dropped**: 434 states lost (the player AFTER with the found
+   door in hand and no way back), 12 still lost with both mendings; and Vadim did not take it as an explanation.
+6. **Variant C is dropped**: its plain way hangs the Flip once and never turns it, so the level's new door would be
+   passed without being understood.
+7. **A or B: asked of Vadim.** A keeps doorway 2 (yard south): plain 10 moves and 2 journeys, secret 14 + lever and
+   4 journeys. B walls doorway 2 (VIOLET starts in D1): plain 10 moves with 4 journeys or 11 with 2, secret 14 + lever
+   and 4; the first walk AFTER reaches no card at all (the store and the hall are both behind the Flip, not hung
+   yet), so the level says "go back ten years" at once; the yellow card buys a move. **Claude's advice: B.** In A the
+   frames in the west part are plenty and the Flip is one door among spares.
+8. **Honest about the Flip** (the model, every variant): against two plain doors it costs one door move and no
+   journey, and the yellow card is needed in no way out, so its choice never has to last ten years. In this level the
+   Flip is a new thing to understand (hung again it turns), not a knot. The knot of the second version is the gate:
+   three leaves fetched one at a time, the order, the tenant, the burst wall.
+9. **The secret is the longer way in every variant** (4 moves and 2 journeys more; Vadim's "should be the opposite").
+
+**Before the build** (after `map27-chasm-war` is merged: the gate is hinge.zs's, and that task changes it): the gate
+lab on HINGE (three frames flush at 128, three Doom leaves, in order one opening of 384; a spider mastermind coming
+through by rule T and held on the hall's side; posts at the seams out of order; the wall AFTER burst or whole by what
+the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
+gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
+
+## The quarter lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `quarter-lab`, from the session's brief (points 1 to 12 of "The quarter lab (map
+QUARTER): what it has to show"). Map QUARTER ("Ajar: the quarter lab"), `MAP=QUARTER ./run.sh`, `MAP=QUARTER
+MODE=1..10 tools/smoke.sh <dir>`. Files: tools/map_quarter.py (the level), tools/gfx_quarter.py (the rig's pictures,
+AJ28*), src/zscript/quarter.zs (AjarStillness, the stillness; QuarterScene, the held minute), src/zscript/quartertest.zs
+(QuarterTest, MODE 1..10), tools/smoke_QUARTER_1..10.cfg. Changed: tools/ajarthen.py (a fifth copy, SIDE; the rig's
+frame; `machine_frame(when=SIDE)`), src/zscript/then.zs (T_SIDE, the rig, the machine at SIDE), src/zscript/ajar.zs
+(three lines: SIDE's far sides unlinked with the others in Unhang; the test dispatcher stands down for QUARTER; its
+autotest keeps the map's monsters), tools/build.py (MAPS["QUARTER"]), tools/gfx.py (calls gfx_quarter), src/mapinfo.txt,
+src/zscript.zs. **Every other map's wad is byte for byte main's** (the quick package against main's build/ajar.pk3
+of 22:05: only QUARTER.wad, the 13 AJ28 pictures and the two new .zs are new; mapinfo.txt, zscript.zs, ajar.zs,
+then.zs differ, and map27test.zs, store27.zs and MAP27's eve pictures, which main has taken on since this branch
+began). Run headless only (docker, software GL, GZDoom 4.12.2): **not played by hand**, the look on the real
+machine (GLES) not checked.
+
+**In short.** The engine's freeze is the whole level's (Level.setFrozen holds the player too; PowerTimeFreezer
+spares its owner; neither stops sector movers or maptime), so **the stillness is by hand, by copy**: each held thing
+is moved to a thinker list the engine never ticks (Thinker.STAT_INFO), with its inventory and its shot-watch, made
+not shootable and not solid, and put back exactly. Held, nothing moves by a hair in 259 tics, takes or gives harm,
+or blocks the way; let go, every shot is where its speed takes it the next tic and every monster's tics run on.
+A save in the stillness loads still held. RED and BLUE hung across two held shots: let go, both shots come out of
+the far sides into the backs of two held monsters, which turn on the shooters, **10 runs of 10**. With a door in
+hand the player fires, changes weapon and runs (nothing in Ajar says otherwise). The rig works both ways, a monster
+follows him through it, and the bare rig on the 13th refuses.
+
+### The level as built
+
+NOW's coordinates; THEN (the 13th) is y + 4096, SIDE (the 15th) y + 8192, AFTER y - 4096 (ajarthen.Times(at=(464,
+1280), after=True, side=True); the AjarThen thing in R NOW, args (0, 4096, 4, 0, 1)).
+- **The hall** x -384..384, y 0..1024, ceiling 192, at THEN, SIDE and AFTER (the machine's look; AFTER Doom's TEKGREN2,
+  FLOOR7_1, CEIL3_5). Light: the 13th 96, the 15th 208, AFTER 144. In its south wall (x -32..32, out south) the
+  machine's frame: **141 SIDE** (CLOCK_MACHINE, `machine_frame(when=SIDE)`), its far end **161 AFTER** (CLOCK_ONLY);
+  THEN plain wall there. AFTER a pocket before 161 (x -64..64, y 0..48) whose three lines block monsters only. RED's
+  frame in the east wall (y 608..672): 122 THEN, 162 AFTER, 142 SIDE; BLUE's in the west wall (y 320..384): 123, 163,
+  143. Their far sides in the north wall: RED x -256..-192 (221 / 261 / 241), BLUE x 64..128 (222 / 262 / 242).
+- **C**, a corridor x 192..320, y 1024..1344, ceiling 160, open onto the hall (THEN, SIDE, AFTER). AFTER's C has
+  tag 900 (the freeze probe raises its floor; nothing else uses it).
+- **R**, the rig's room, x 336..592, y 1152..1408, ceiling 160, at every time; its doorway from C at x 320..336, y
+  1248..1312, head 112, CALIBRATION over it on C's side (AJ28SGN). NOW: R alone, its doorway a wall, light 104; the
+  13th 144, the 15th 200. In its east wall (y 1248..1312, out east) **the rig: 144 SIDE** (args[4] CLOCK_RIG 10),
+  **124 THEN** (RIG_BARE 11, the plain trim); `Times.rig_frame`. Its plate over it (AJ28PL5/3, the mouth's upper:
+  RIG 2. / REACH: / 48 HOURS.), the housing's sides beside it (AJ28HS, AJ28HN: on the 15th shut, a lamp lit; on the
+  13th open, the cables coiled), the trays south of it (AJ28TR: IN over OUT; the 15th the IN tray holds a paper dated
+  15TH, OUT empty; the 13th IN empty, the paper in OUT), a tear-off calendar north of it (AJ28CA: 15 / 13), a second
+  calendar on the west wall north of the doorway (AJ28CB, y 1312..1344: seen through the leaf from the doorway). In
+  R's north wall (x 432..496) a plain frame: 105 NOW, 125 THEN.
+- **Things.** The player AFTER at (0, 320) facing the machine. The clocked door hangs in 141 from the start (its leaf
+  in 161). RED and BLUE lean on the 15th at (-256, 64) and (256, 64). AFTER a shotgun, shells, a rocket launcher,
+  rockets (y 360). The cast on the 15th, tids 501..507, skill 1 up: an imp (256, 352), a demon (-224, 960) facing
+  south, a lost soul (128, 560, z 24), a cacodemon (96, 950, z 24) facing south, a mancubus (-256, 640), a revenant
+  (-288, 280), a barrel (-96, 480).
+- **The minute** (quarter.zs, QuarterScene.Stage, at WorldLoaded): every monster is put in its walk with the player
+  as its target (Walking: its See state's k-th frame; entering it runs A_Chase once, so each takes one step there),
+  the demon heading south mid-stride, the lost soul in its charge's loop (SKULLFLY, speed 20) at the machine's mouth
+  (0, 40); fired: the imp's ball at (-340, 352) heading west into BLUE's frame, three of the mancubus's shots at x
+  300, 220, 140, y 640 heading east into RED's, the revenant's tracer at (-220, 240) homing on the player, a rocket
+  (no shooter) at (288, 200) heading for the mouth. The stillness takes it all in the same call, before anything
+  has ticked. `Restage` (the tests) puts the cast back from the map's places.
+
+### The rules as built
+
+- **SIDE** (then.zs, AjarThen; ajarthen.py): a fifth time, T_SIDE 4, args[2] 4, at twice the shift (where BEFORE
+  lies: a map has one or the other), ids NOW's + 2 x THEN_ID (`IdStep`, `ID_STEP`). TimeOf: past 1.5 shifts it is
+  SIDE. A colour door hung SIDE opens on its far side SIDE (FarCopy); Unhang unlinks SIDE's far side with the others
+  (ajar.zs). SIDE has no company, no corpses at other times, no old doors (as AFTER), no twin (TwinFrame null). The
+  clocked door reaches SIDE only in the machine's frame and the rig's (ClockReaches).
+- **The machine at SIDE** (MachineFrame: THEN or SIDE; MachineFarEnd: AFTER, opposite either): MAP25's rule unchanged:
+  the clocked door only; its leaf AFTER; refused from AFTER's side, now with "It comes down only on the 15th." when
+  the machine's frame is SIDE's (MACHINE_HOLDS_SIDE); taken down at SIDE both leaves go and MachineClear sets clear
+  whatever stands across 161's line.
+- **The rig** (then.zs, RigFrame, RigBare, ClockedTwin, ClockedRefuses): 144 SIDE takes the clocked door only, and
+  its other leaf hangs THEN in 124; 124 takes no door at all, clocked or colour ("The rig is not wired yet. / Nothing
+  will hang in it."), but the leaf in it comes down as any (both leaves, the player has the door). Any other frame
+  twins NOW and THEN as ever (RigBare is never a twin).
+- **The stillness** (quarter.zs, AjarStillness, a map handler). Held time: SIDE, while the clocked door (not its
+  leaf) hangs in a machine's frame at SIDE (StillTime). Each tic (Update): every thinking actor at SIDE that is a
+  monster (alive, or still falling), a missile (not the player's: those only with `shotsHeld`, once SHOT_REACH 96
+  from where they were fired) or a shootable thing not Ajar's own (the barrel) is held: Hold keeps its solid and
+  shootable flags and, for a monster, its target; sets target null (so Ajar's monster sense leaves it be), not
+  shootable, not solid (unless `solid`), ClearInterpolation (one held before its first tic is otherwise drawn at the
+  map's origin: seen in the first views, the cast missing), and moves it and its inventory (AjarSense) and, for a
+  shot, its AjarShotWatch to STAT_INFO. The door down: ReleaseAll puts every one back (STAT_DEFAULT, STAT_INVENTORY),
+  its flags and target as they were, and says "You take down the clocked door. / The 15th runs on.". The door hung
+  in the machine again: what stands at SIDE then is held again (the simplest rule). A thing that comes to SIDE while
+  it holds (a shot through the leaf) is held at the next Update. `netevent quarter_solid` and `quarter_shots` toggle
+  the two ways by hand; the console says which.
+- **The rig's words** (AjarStillness.RigWords): the clocked door newly in 144: "The clocked door opens onto this very
+  frame, / forty-eight hours before (or after)."; taken down from the rig: "You take down the clocked door. / On both
+  days, the rig is empty." (in place of Ajar's "Now and then, the frame is empty.").
+
+### What the twelve points showed
+
+1. **Held: works, by hand.** All 13 (6 monsters, the barrel, 6 shots) held from the first tic; unchanged to the
+   last bit (position, speed, angle, state, tics, movecount, tracer) after 120 and after 259 tics. The engine's
+   freeze measured (MODE 3), 20 tics each: `Level.setFrozen(true)` stops AFTER's imp and SIDE's rocket alike **and
+   the player** (isFrozen's level flag holds players without a time freezer), while a +NOTIMEFREEZE rocket flies,
+   maptime runs on and a sector mover (C AFTER's floor) moves; Ajar's doors hang and come down meanwhile.
+   PowerTimeFreezer: the same for the whole level, its owner spared (it takes hold one tic after it is given). An
+   actor's own `freezetics` (40) is by actor: it holds that actor alone, the shot one too, but it counts down, and
+   a frozen actor still takes harm (10 of 10) and still blocks. So the engine's freeze cannot be one copy's; chosen:
+   the thinker list, which needs no count and is saved with the game.
+2. **Only the 15th: works.** AFTER's imp walks while the 15th is held; an AFTER imp's ball fired through the leaf
+   comes out on the 15th and is held there at the next tic, and stays (35 tics); the player's rocket from the 15th
+   through the leaf runs on AFTER. What it costs: the scan over the thinkers, 6 ms for 500 scans of 28 actors with 14
+   held (0.012 ms a tic); held things themselves cost nothing.
+3. **He is not of that minute: works.** He walks AFTER, through the leaf, on the 15th. His shots fly by default
+   (`hisShotsFly`); with `shotsHeld` a rocket of his is held 96..117 from where it was fired and stays, one that
+   crosses the leaf before 96 runs on AFTER, and the held one flies on when the door comes down. **Which reads**, not
+   played: flying is the plain one (his shots are of his minute, as he is); held a little way off would show the
+   rule on his own shots, but a shot hanging before his face blocks nothing and hurts nothing, and he can stack them.
+   Default: they fly.
+4. **Not to be touched: works.** He walks through the held imp and through the hanging rocket; a hitscan at the imp
+   meets nothing (no line target, its health 60); a rocket of his passes through the demon's back and bursts on the
+   wall (the demon 150); a rocket burst beside the barrel: the barrel stays, 20; no harm at all (WorldThingDamaged
+   none). **Solid** (`solid`): he is stopped by the held imp; put inside a held solid demon he walks out moving away
+   from its middle (61 in 25 tics) but not through it (0): it cannot trap him, but a solid held monster in a doorway
+   or the machine's mouth bars the way until the door comes down (the lost soul's charge ends in the mouth). Default:
+   passable.
+5. **Let go as it was: works, measured.** At the let-go every held thing is as it was held; one, two and three tics
+   on, every straight shot (the ball, the fat shots, the rocket) and the lost soul are exactly where their speed
+   takes them, every monster's tics have run down by that many or it is in its next state; monster targets back
+   (the player); the revenant's tracer turns toward the player again within 8 tics. One limit: A_Tracer turns only
+   on tics where level.maptime is a multiple of 4, and maptime runs on while it is held, so after the let-go it
+   homes on the level's beat, not where its own would have been (a shift of 0 to 3 tics in when it turns).
+6. **Arranged in the stillness: works, 10 of 10.** RED hung in 142 across the mancubus's row, BLUE in 143 across the
+   imp's ball (the ball 60 from BLUE's portal, the first fat shot 100 from RED's), the player in R (so that the
+   cast, let go, heads north-east, toward the far sides). Let go: the ball comes out of BLUE's far side
+   heading south into the cacodemon's back, which turns on the imp; the fat shots out of RED's into the demon's back,
+   which turns on the mancubus; **10 runs of 10 for both**. First tried with the shots 300..500 from the frames: in
+   all 10 runs both shots came out of the far sides but the monsters had walked off before they arrived (none hit):
+   the arrangement needs the shot near the frame and the monster near the far side.
+7. **The machine's leaf as built for MAP25: works.** From AFTER refused ("It comes down only on the 15th."); taken
+   down on the 15th, both leaves gone, he has the door, the minute let go, and a zombie put across 161's portal line
+   AFTER set clear of it. A colour door is refused by the machine. Hung again: held again (a second stillness, the
+   imp held where it had walked to, unchanged 30 tics). Rule chosen: held whenever it hangs there.
+8. **In his hands: works, no change.** With RED carried: the rocket launcher fires (BT_ATTACK), a change to the
+   shotgun is made, and running covers more than walking. Where in the code: firing and the weapon change are the
+   engine's (gzdoom.pk3 actors/player/player.zs, PlayerPawn.TickPSprites -> CheckWeaponChange, CheckWeaponFire, which
+   read player.cmd), running PlayerPawn.HandleMovement; Ajar has no player class and nothing in ajar.zs reads the
+   carried door for any of them (AjarHandler.carried is drawn on the HUD by AjarStatusBar, and SelfShots lets his
+   own shots through a door hit him).
+9. **A save in the stillness, loaded: works.** Saved held, let go before the load; loaded: the door in 141, 13 held,
+   in STAT_INFO, untouchable, every one as the snapshot taken before the save; still so 35 tics on; then let go as
+   it was.
+10. **Two days: works.** The clocked door hung on the 15th in 144: its leaf in 124 on the 13th, both linked; seen both
+    ways (one portal, the trace ends at the other day), shot both ways (a zombie hit on the far day), walked both
+    ways; an imp of the 15th follows him through to the 13th (81 tics); taken down from the 13th's side: both leaves
+    gone, he has the door ("On both days, the rig is empty."). The bare rig on the 13th refuses the clocked door and
+    RED ("The rig is not wired yet."); the plain frame 105 / 125 takes the clocked door as ever, either way.
+11. **Which copy is which: as asked.** NOW is twinned with THEN, the 13th (105 <-> 125); the 15th is SIDE, a fifth
+    time in ajarthen.Times (`side=True`, `Times.side`, `per-copy side=` on sector, room, line, frame and far,
+    `machine_frame(when=SIDE)`, `rig_frame`); NOW is R alone with the plain frame. SIDE lies where BEFORE would, so a
+    map has BEFORE or SIDE, not both (asserted).
+12. **Made clear: built; read on the shots.** The plate (RIG 2. / REACH: / 48 HOURS., Institute white enamel, blue
+    rule), the calendars 15 and 13 in one view from the doorway each day (the near one on the east wall, the far
+    one through the leaf on the other day's west wall), the trays IN and OUT with the paper, CALIBRATION over the
+    doorway. Views below.
+
+### Departures and choices (the design left these open)
+
+- The 15th is a new time T_SIDE (4) where BEFORE lies, not BEFORE reused: BEFORE is "ten years before THEN" with its
+  own rules (the ten-year door, old doors); SIDE has none of them.
+- The machine's frame stands on the 15th only; the 13th has a plain wall there.
+- The stillness is a map handler (quarter.zs), not in then.zs: MAP28 names it in its MAPINFO as this lab does.
+- Held things: not solid by default; the player's shots fly by default.
+- Held monsters lose their target while held (given back), so that Ajar's monster sense does not turn them.
+- The minute is staged in ZScript (QuarterScene), not by map things alone: Doom has no way to place a shot in flight.
+- Words of mine: the rig's two lines, "The 15th runs on.", "It comes down only on the 15th.", "The rig is not wired
+  yet. / Nothing will hang in it.".
+- The shots of point 6 were moved close to the frames (see 6); the demon and the cacodemon stand near the far sides.
+
+### Tests (MODE=n, tools/smoke_QUARTER_n.cfg; on the quick package of this branch)
+
+- MODE 1 held, untouchable, solid or not, let go: `quarterDone=1 checks=21 failed=0`
+- MODE 2 only the 15th: `quarterDone=1 checks=7 failed=0`
+- MODE 3 the engine's freezes: `quarterDone=1 checks=8 failed=0`
+- MODE 4 his shots: `quarterDone=1 checks=7 failed=0`
+- MODE 5 arranged, ten runs: `quarterDone=1 checks=12 failed=0`
+- MODE 6 the machine's leaf: `quarterDone=1 checks=10 failed=0`
+- MODE 7 in his hands: `quarterDone=1 checks=4 failed=0`
+- MODE 8 a save, loaded (one check before the load is undone by it): `quarterDone=1 checks=6 failed=0`
+- MODE 9 the rig and the copies: `quarterDone=1 checks=17 failed=0`
+- MODE 10 views: `quarterDone=1 checks=0 failed=0`
+- `tools/mapcheck.py map_quarter`: 52 sectors, 30 things, 6 monsters, 0 problems; thingcheck and itemcheck 0
+  problems.
+- Regressions on the same package (TIMEOUT=600), each as PLAN.md's last counts: AFTER MODE=12 `afterDone=1 checks=38
+  failed=0`; AFTER MODE=1 `afterDone=1 checks=20 failed=0`; THEN MODE=1 `thenDone=1 checks=45 failed=0`; BEFORE MODE=1
+  `beforeDone=1 checks=42 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=131 failed=0`, `levelExited=1`.
+- The build: AJAR_QUICK only (the quarter lab has no PUZZLE, so a full build would add nothing for it); the quick
+  package was then rewritten in place for ZScript, QUARTER.wad and the AJ28 pictures (no second build).
+
+**Views** (MODE 10; 819 wide, in the task's scratch, not kept in the repository):
+- From the machine's mouth on the 15th, north: the cast held in mid-move (the revenant at the left edge, the
+  mancubus, the barrel, the cacodemon and lost soul before the far sides, the imp at the right), the fat shots in
+  the air. Reads; the hall is evenly bright and flat (the labs' look).
+- From the north-east corner: the machine with the clocked leaf, RED and BLUE leaning, the shots on their way.
+- AFTER, before the machine's leaf: the 15th's bright hall through it (a held cacodemon in view).
+- RED hung across the mancubus's row: the shots entering it, the demon's back through it; BLUE hung: the cacodemon's
+  back through it. Ajar's words over the view ("The BLUE door opens where it always opens.").
+- The rig from the doorway, the 15th, the clocked door hung: the plate, the 15 calendar on the near wall, through
+  the leaf the 13th's dark room and its 13 calendar; the housing with its lamps; the IN tray with the paper. Ajar's
+  words lie across the calendar (shot just after hanging). The same from the 13th: 13 near, 15 through the leaf,
+  the housing open with coiled cables, the paper in OUT.
+- The plate close; the trays close; each day's east wall with the rig empty; NOW's room (dark, the plain frame).
+- Reads badly: on the plate the big 48 stands apart from HOURS. ("4 8HOURS."): the small face's 8 read as 0 from
+  the doorway, so the 48 is drawn twice the size; the trays' paper is small; the 13th's R is lit 144, not night-dark.
+
+**Not tested**: by hand at all; on the GLES renderer; held things against crushers, lifts, Ajar's doors that move
+(none in the hall); a held monster across a portal line; a corpse falling when held; sound (held monsters hear
+nothing: they do not think); the automap's view of SIDE (not looked at); a second machine at SIDE.
+
+### How to play it by hand
+
+`MAP=QUARTER ./run.sh`. He starts AFTER facing the machine's leaf: through it is the 15th at a quarter to noon,
+held. Walk through; walk through the cast; take RED and BLUE from beside the machine and hang them in the east and
+west frames across the mancubus's row and the imp's ball; take the clocked door down from the machine (on the 15th)
+and watch. Hang it again to hold what is left. Then the corridor and the rig's room: hang the clocked door in the
+rig, look through at the 13th, walk through, take it down from the 13th's side; try the bare rig on the 13th; the
+plain frame in the north wall twins NOW and the 13th. `netevent quarter_solid` makes held things solid,
+`netevent quarter_shots` holds his own shots.
 
 ## The night lab (built 2026-12-06)
 

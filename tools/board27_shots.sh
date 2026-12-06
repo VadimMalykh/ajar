@@ -10,6 +10,8 @@
 #   AJAR_CLASSIC_OUT=... AJAR_THINGS27=1 tools/classic.py               -> all
 #   tools/board27_shots.sh off <ajar.pk3> <classic-off.pk3> <board>; ... groups ...; ... all ...
 #   docker ... ajar-pil python3 tools/board27_page.py page <board>
+# The store's board (eve27.STORE, AJAR_STORE27): SHOTS=store_shots tools/board27_shots.sh s<idea> <ajar.pk3 of the idea>
+#   <classic.pk3 of the idea> <board>; then board27_page.py store_page <board>, store_sheet <board> <sheet.jpg>
 set -e -o pipefail
 name="$1"; B="$4"
 [ -n "$name" ] && [ -f "$2" ] && [ -f "$3" ] && [ -n "$B" ] || { echo "usage: $0 <name> <ajar.pk3> <classic.pk3> <board dir>"; exit 2; }
@@ -34,6 +36,6 @@ docker run --rm -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iw
 grep -E "map27Done|rror|nvalid" "$raw/log.txt" || true
 L="${LOGS:-$B}"; mkdir -p "$L"; cp "$raw/log.txt" "$L/log_board27_$name.txt"      # (LOGS: elsewhere than the board)
 docker run --rm -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
-  python3 tools/board27_page.py shots "/b/raw_$name" "/b/$name"
+  python3 tools/board27_page.py "${SHOTS:-shots}" "/b/raw_$name" "/b/$name"
 rm -rf "$raw"
 echo "board $name: $(ls "$B/$name"/view_*.jpg | wc -l) views"
