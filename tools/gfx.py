@@ -1499,4 +1499,6 @@ def make_all():
     gfx_eve27.make(out)
     import gfx_jigsaw                                            # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
+    import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates
+    gfx_blank.make(out)
     return out
