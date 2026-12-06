@@ -302,7 +302,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   completed? For me looks like first playable version." It is one: the three stages built the outline's puzzle, the
   secret way and the eve's surfaces, and nothing more. What he misses he has not said (asked 2026-12-06). What a
   second version wants as Claude (Fable) sees it, beside the items below; not agreed:
-  - *The eve is bare.* It has the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
+  - *The eve's own things are built* (2026-12-06: "MAP27: the eve's own things, the board (built 2026-12-06)", at
+    the end; Vadim took every row of the board, the seven memorable things with them). **Still owed of it: another
+    idea for the store** (G6; his words are in that section), and more in the gallery, the trials hall and the
+    octagon if he wants it (the session finds them nearly empty; he has not said). As it was before:
+  - *The eve was bare.* It had the Institute's walls, floors, ceilings and light and nothing else: `tools/look27.py`
     hangs no picture and adds nothing that stands (`PICTURES = ()`; id's things are taken out, none of the
     Institute's put in). No furniture, notice, plate, picture or machine in any room, so no room says what it was
     in the Institute, and nothing there can carry the errand or a memorable thing. MAP17 and MAP18 got things of
@@ -40515,3 +40519,161 @@ the eve, and the bare twin still says what it says; a little harder, not the opp
 2. The secret way out and The Chasm AFTER: as he answers the proposal above.
 3. The fights, from his play: which places went wrong (not said yet).
 4. With MAP28's outline: the errand's words, where the way out leads. Music: his to choose.
+
+## MAP27: the eve's own things, the board (built 2026-12-06)
+
+**The board, published** (the session, 2026-12-06): https://claude.ai/artifact/AcNfdbesrcnTq1LKhrM8LS (20 rows: G1 to
+G13 "as it is" beside "its things", M1 to M7 "without" beside "with"; every pick preset to the right-hand one). A copy
+of the page and its pictures: `~/data-rescue-2026-12-06/map27-eve-board/`. The branch `map27-eve-things` stays
+unmerged until Vadim has chosen; `eve27.TABLE` is all off until then. The session's reading of the sheets before
+publishing: the canteen, the store, the cistern, the control room and the booths read well; the gallery, the trials
+hall and the octagon are large rooms with three benches or three instruments in them and still read as nearly empty.
+
+**Vadim's picks** (2026-12-06, the board's line): every row, "its things" for G1 to G13 and "with" for M1 to M7. "The
+only thing - I don't quite like G6 The store idea. Those bookshels doesn't look natural this way at all. Can we get
+other idea for that room?" So `eve27.TABLE` is every row on (unset is then what `AJAR_THINGS27=1` gives: the classic
+package built with the table was compared file for file with the one the tests ran on, 9 of 9 the same), and the branch
+is merged with G6 and M4 as shown, until the store has another idea. What he calls bookshelves is not G6's things alone:
+the stacks on the bays' back and side walls are the eve's look (look27's archive kind and its BOOKS rule, there since
+stage 1), and G6 added the bay numbers, the card cabinets, the ladder and the trolley. The bays are 128 wide, 64 deep
+and 72 high in a hall of 240 (floor 8 over the hall's 0): shelves on three sides of such a niche, lit from its
+ceiling, are what reads wrong. The other idea is the session's next task for MAP27.
+
+The second version's first step (above, "The second version, in order", 1): every room of the eve gets what an
+Institute keeps in it, and seven memorable things, each a row of a look board that Vadim takes or refuses. Only
+dressing: no way, floor, door or lift moves; the walls, floors and ceilings stay look27's (look 3, MAP11's Post Box),
+but for the round hall's roof-light (G4) and the paint of M1, M2, M3. Built by the task `map27-eve-things` (a worker
+on Opus); the board is in the task's scratch folder until the session publishes it. Nothing is on yet.
+
+**The switch.** `tools/eve27.py`, called by `map_vacant.eve_look` after `look27.apply` (so only with the Institute's
+look): `AJAR_THINGS27=0` places nothing (the classic package file for file main's), `1` every row, a list of rows
+(`G1,G4,M2`) those, unset the table `eve27.TABLE` (every row 0 as built: the board decides). Each row is a function of
+its own (`g1` .. `g13`, `m1` .. `m7`), keyed by id's sector and line numbers of MAP10, for maps 11 to 20 to take over.
+Things are three actors (`src/zscript/eve27.zs`, DoomEdNums 20300 to 20302): `AjarEve27` a sprite standing free (not
+solid), `AjarEve27Wall` a wall sprite 1 out of a wall's face (not solid), `AjarEve27Solid` solid, its square of side
+2 r (args[2], args[3]); args[0] the picture (sprites AJEA..AJED, frame by `gfx_eve27.ART`'s order), args[1] a scale.
+Their foot stands at the thing's height over the floor. eveNothingCounted is untouched (they count for nothing).
+
+**The check** (`eve27.check`, in every build that places anything; it raises): each thing in its row's sectors and
+under its ceiling; nothing within 96 of a hinge doorway's frame or far face (doorways 1, 2, 3), a door's lean
+(map_vacant.LEAN 1, 2, 5), the ten-year frame and the ten-year door's lean, the found door's twin (line 1014) and any
+line of bay 183, any line of a lift (lines 590, 855, 946, 592, block 25's 821..824, sectors 177, 59, 176, 25), and
+nothing by the night room, its passage or the found room; a solid thing's square 32 from every walk of the tests
+(map27test.zs: the paths' strings, the arches' walks, every E(x, y): the Chasm's GoK, PitFall and ledges left out);
+and no solid thing cuts a way 64 wide (`fat_split`: round each, the places a walker 64 wide fits, without and with the
+things, on a grid of 4; a part that falls in two is a way cut; a nook too narrow to walk is no way).
+
+**What each row became** (MAP10's coordinates; the eve is them + (10240, 0)):
+- G1, the porter's lodge (134 to 138, 125 to 133, 123, 124): the porter's desk (solid r 22, -1376, 2216) with the key
+  board behind it (new: brass hooks, keys on tags, KEYS) on the north wall x -1408..-1344, PORTER on the west wall; the
+  ten-year frame's wall (78) and the room's middle clear. The corridor south 123 (128 high): a notice board (new: typed
+  sheets, no words to read) with a bench under it (-449, 1696), a fire point (new: FIRE POINT, buckets, extinguisher)
+  on the west wall (-767, 1984), MAP11's DO NOT OPEN ANYTHING (-703, 1444), MAP18's PASSES MUST BE SHOWN (-513, 1408)
+  and REPORT ACCIDENTS (SAFETY FIRST, -449, 2016).
+- G2, the canteen (24, 46): five tables with their benches (new, solid r 28) in two rows: (-164, 1500), (-164, 1620)
+  west of the mouth's leg, (-164, 2148), (-36, 2148), (92, 2148) along the north wall, all 96 clear of block 25 and the
+  aisle from the mouth 46 free; the serving counter with its urn (new) on the east wall (255, 2144) with MAP11's menu
+  over it, MAP14's pans on the north wall (192, 2239), MAP18's shift rota on the west (-255, 1600), CANTEEN.
+- G3, the cistern (119 the walk, 127 and 139 the pool, 120 to 122): the pump set (new: green enamel motor, pump case,
+  flanged pipe, a gauge; solid r 26, -1136, 1351) against the walk's south-east wall 556, pipes (new) either side at
+  (-1003, 1431) and (-1187, 1247), MAP11's gauge board (GA, scaled 80: the walk is 128 high). The water stays FWATER1:
+  the Institute has no still water of its own (MAP20's water is FWATER1 too).
+- G4, the cloakroom (96, 47, 95, pods 98, 110, 113, 115): MAP11's coat rail with numbered pegs on each pod's back
+  wall (110 twice, 113, 98, 115), a short counter (new: the canteen's counter, 56 wide; solid r 15) at one end of each
+  back wall, the arch's way 64 clear; benches on the outer wall (-1137, 143), (-79, 143); CLOAKS on pod 113's north
+  face. The roof-light over 95: AJEVKR (new flat: one large pane to the flat in a heavy riveted iron frame) in place
+  of AJIKR3 (which stays for "as it is").
+- G5, the gallery (40, 41, 103 to 105): three benches at long intervals, (400, 204) west, (688, 528) and (688, 1076)
+  east; nothing in the middle.
+- G6, the store (0 and its bays): a number stencilled red over each bay's mouth on the store's side (z 92, over the
+  lintel at 80): 1 to 32, the north row west to east (bays 20, 21, 17, 18, 2, 3, 4), the east side (1, 10, 33, 32;
+  31, the way east, has none), the south (83, 82, 77), the west (45, 23, 22), then the stacks' bays (19, 16, 53, 13,
+  14, 7, 9, 8, 11, 50, 36, 51, 38, 39, 35). The card index cabinet (new, solid r 20, 1024, 1942), MAP11's wall of
+  small drawers (CI, 768, 1921), the library ladder (new, against a stack, 1320, 1663), a trolley of box files (new,
+  solid r 20, 1344, 1494). Nothing where door 2 leans (544, 1600) or at doorway 1's mouth.
+- G7, the reading room (26 to 30, 72 high): the reading table with its green lamp lit (new, solid r 26, 2210, 1472),
+  two card cabinets (2200, 1642) and (2200, 1302), MAP18's box-file shelving scaled 55 on the middle block's south face
+  (2048, 1407), READING ROOM on its east face. The ways from doors 29 and 28 free.
+- G8, the trials hall (62, 73, 84, 90 to 94): three instruments on their stands (new: a black box with a meter,
+  terminals, a khaki tripod; solid r 12) along the south wall at x 1200, 1400, 1600 (y -850), a bench on the west wall
+  (848, -528), a new blackboard on the east wall (1983, 96: a curve on axes and working, LOAD; MAP11's has two frames
+  and A - B - A, a door's hint: not reused), MAP18's CAUTION TESTS IN PROGRESS between the booths (1408, 319), TRIALS
+  HALL. The middle empty.
+- G9, the museum's way (58, 60, 61, 70 to 72): two benches on the cross hall's west arm (592, -1500), (592, -1760), a
+  glass display case (new: sextant, lens, minerals, labels; solid r 24) in the lobby (160, -1574). Room 70 keeps id's
+  four green pillars.
+- G10, the control room (54 to 57, 59, 100, 101): a telephone switchboard (new: jacks, lamps, cords; no switch, no
+  lever) on the west wall (-63, -468) and MAP18's chart recorder (-63, -588), MAP18's steel cabinet twice on the east
+  wall (255, -384), (255, -470), a desk on the top step by the console (solid r 16, 200, -110), CONTROL ROOM. The lift
+  59 clear.
+- G11, the waiting hall (157, 158, 160 to 166): a bench on the north wall (-816, -272) and one on the east (-272,
+  -800); the floor open.
+- G12, the boiler house (117, 118, 109, 150 to 156): two boilers (MAP18's BOILER NO 2 stood up with round sides;
+  solid r 28) in the round cave 109 (-1193, -128) and (-1305, -315), a coal heap with its shovel (new, -1798, -270),
+  MAP18's BOILER HOUSE, GOGGLES MUST BE WORN, MAP17's FURNACE TEMP chart, MAP18's lathe on the wall (-1276, 59); oil
+  drums on a pallet in 118 (-1498, 192); in the way 117 pipes on the west wall (-1687, 856) and a workbench with a
+  vice (new, solid r 28, -1550, 888). The cave 167 to 185 (the found door's) left as it is: see below.
+- G13, the offices (141 to 148): a desk with its lamp against the west wall (-1471, -1106; a wall sprite: the tests'
+  walk from doorway 3's far side north to door 148 passes x -1420), a coat stand (new, solid r 10, -1460, -1200),
+  MAP14's filing cabinets on the north wall (-1424, -769), MAP18's OUTPUT chart (-1471, -956), OFFICES. Nothing within
+  96 of door 1's lean (-1344, -880), nothing in XB's way or the passage.
+- M1, the kitchen hoist: block 25's four faces (lines 821..824, its lower texture as seen from 24) AJEVHO: the
+  canteen's wall with HOIST stencilled large, a pale plate KITCHEN HOIST, yellow and black edging 16 high at its foot.
+  Paint only (the block still lowers by its faces).
+- M2, the depth marks: the pool's three piers (lines 119..142, eight faces of 24 each) AJEVD1 on the face toward the
+  walk (124, 132, 142: a white gauge strip, a tick every 8, a long one and a figure every 32) and AJEVD2 on the rest,
+  the red line on all at 112 over the pool's floor (z 104), the pump room's wall PU behind as look27 lays it.
+- M3, the gallery's scale: the yard's east wall x 704, lines 877, 867, 881, 868, 873 (877 and 881 the posts' faces)
+  AJEVSC (2048 wide), laid by world position (column = 1408 - y): a black line 72 over the floor, a tick every 64, a
+  figure every 128 counting 0, 1, 2 .. from the north end (y 1408) south, a red pointer every 512.
+- M4, SEALED BY ORDER: bay 18 (x 1024..1152, y 2112..2176; nothing in it at either time, no test goes in): boards
+  across its mouth (a wall sprite on the store's side) with a notice SEALED / BY ORDER / NO ENTRY, and two unseen solid
+  blocks (r 32) filling the bay behind them. Its number (4) over it.
+- M5, booths A and B: closets 88 and 86 (the hall's north side): a large stencilled A and B on the back walls high
+  (z 120), the same instrument on its stand in each (solid r 10, (1216, 426) and (1600, 426), behind the tests' walks'
+  end at y 376), BOOTH A, BOOTH B plates on their west walls.
+- M6, four columns: a brass plate FOUR COLUMNS. / FOUND ON THE SITE. on room 70's east wall between id's pillars
+  (1791, -1280, z 52).
+- M7, palms: a palm in a hooped tub (new, solid r 12) under each lit square of the octagon, 157 (-704, -792) and 163
+  (-448, -992); off every test's walk and over 96 from doorway 3.
+
+**The catalogue.** Reused (cut out of the walls they were painted on: drawn on two plain grounds, kept where they
+differ): MAP11's DO NOT OPEN ANYTHING, menu, gauge board, coat rail, wall of small drawers; MAP14's pans, bookcase,
+filing cabinets; MAP17's and MAP18's PASSES MUST BE SHOWN, SAFETY FIRST, shift rota, CAUTION TESTS IN PROGRESS, chart
+recorder, BOILER HOUSE, GOGGLES MUST BE WORN, FURNACE TEMP, OUTPUT, lockers; MAP18's furniture textures stood up as
+things: steel cabinet, box-file shelving, boiler, drums, plan chest, lathe. Drawn new in their manner (khaki steel,
+brown wood and lino, pale boards in a thin frame, red stencils): bench, desk, canteen table with benches, serving
+counter with urn, key board, notice board, fire point, pump set, pipes, trolley, ladder, card index cabinet, reading
+table, instrument on its stand, blackboard, display case, switchboard, palm in a tub, coal heap, workbench, coat
+stand, room plates (PORTER, CANTEEN, CLOAKS, READING ROOM, TRIALS HALL, CONTROL ROOM, OFFICES), bay numbers 1 to 32,
+the sealed boards, the letters A and B and their plates, the brass plate; the textures AJEVHO, AJEVD1, AJEVD2, AJEVSC
+and the flat AJEVKR. Not used, though they exist: MAP11's notices (a clock), blackboard (two frames, A - B - A), STOP
+control (a switch that does nothing); MAP17's time clock; The First Door, the street doors, MAP14's hatch and safe
+(door-like).
+
+**Left out, and why.** The cave 167 to 185 (the cyberdemon's, the found door's): the tests walk all of it (the
+ledges, the bay, the stairs to door 174), its views are the found door's, and the brief kept bay 183 and (-672,
+-1600) clear; the boiler house has its things in 109, 117 and 118 instead. The round room 128 off the start's
+corridor: a bench there left a slot narrower than 64 (the check). G1's notice board and G7's cabinets are low and
+scaled to rooms 128 and 72 high. MAP11's "2 to 3 pictures" in the corridor south: one is MAP11's (DO NOT OPEN
+ANYTHING), the others MAP18's notices, since MAP11's other wall pictures are its clock, its blackboard and its STOP
+control. G4's counters stand inside the pods against the back wall (a counter beside the arch on the hall's side has
+no wall: the capsules' sides are all arch). The night room, the passage and the found room have nothing.
+
+**The board.** `tools/board27_shots.sh` (MAP=MAP27 MODE=9 on a package and its classic package; views 76 to 103
+kept), `tools/board27_page.py` (the page, the contact sheets); views 76 to 103 added to MODE 9 (map27test.zs
+Views27, smoke_MAP27_9.cfg: 104 shots). Three runs: off (`AJAR_THINGS27=0`), groups (`G1,...,G13`), all (`1`); a G
+row shows off beside groups, an M row groups beside all. Views by row: G1 76, 77; G2 78; G3 80; G4 82, 83; G5 84;
+G6 86, 88; G7 89; G8 90; G9 94, 95; G10 97, 98; G11 99; G12 101, 102; G13 103; M1 79; M2 81; M3 85; M4 87; M5 91
+(from the hall's south), 92 (A close), 93 (B close); M6 96; M7 100. One test changed: MODE 4's eveRoofLightBrightest
+takes AJEVKR as well as AJIKR3 (G4's roof-light).
+
+**The tests' lines** (2026-12-06, the full build of the branch and its classic package with `AJAR_THINGS27=1`; main's
+in brackets): MODES 1 to 8 checks 55, 29, 55, 61, 14, 68, 60, 14, failed=0 each (main's the same); the build's
+"the check: clear", 124 things (44 solid) and 34 paints; puzzle27 ok=1; mapcheck 111 problems (55), the 56 new all
+"WALL thing 20301/20302 ... reaches a wall" (pictures on walls, the desks and counters against them); thingcheck 8
+(6), the 2 new SAME SPOT 20301: the canteen's counter and the menu over it (255, 2144), bay 4's number and the sealed
+boards under it (1088, 2111); itemcheck 7 (7), the same lines. With `AJAR_THINGS27=0` and unset the classic package is
+main's file for file (9 of 9 files, none differing). MODE 9 shoots all 104 views.
+**Not tested:** the things on in a played game by hand (only the headless runs); how the sprites look in the software
+renderer's other light modes; the round room 128, The Chasm and AFTER (no things there).
