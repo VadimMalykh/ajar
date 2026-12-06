@@ -444,6 +444,34 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
+From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
+proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). Recorded only: nothing is built, and each has
+its design to settle first.
+
+- **A: the gates' wait, 0:10 to 0:05** (rooms 4 and 5). Vadim: "we probably don't need to wait 10 sec, it's too
+  long, Let's make it 5 before door opens." Room 4's gate and room 5's C1 (C2 has no wait). Plan: a small task:
+  the two numbers in the generators (room 4's by an argument of `credit_room`, so that the lab's own room keeps
+  its 0:10 and its TEXTMAP), the two test checks that quote "0:10", the MAP34 modes run again. 5 s still leaves a
+  later self its walk to the plate: under a second in room 4; in room 5, 2 s running and 3.9 s on foot.
+- **B: the later self seen through the gate's window** (room 4; room 5 to settle). Vadim, of the view from room
+  4's near side through the window beside the gate, the plate and the time door's mouth in sight: "here future me
+  should stay on the plate. Can we put here doom guy who exits from temp room and stay on the plate? Like I see
+  future me?" As built nobody is seen: the gate opens with its plate empty and a line says that somebody must
+  stand there in a later go. Plan (Claude's): in go 1 a figure of the player comes out of the time door, walks
+  to the plate and holds it, and the gate opens for that; go 2 is the same scene from the plate. What is owed
+  stays as it is (the passage's tics, paid on the plate). To settle first: when the figure comes out, what it
+  does once the player is through, touching it, whether what was seen binds go 2, the gate's lines ("nobody held
+  it open" is then untrue), and what room 5 shows.
+- **B: room 5 cannot be done by one later self.** Vadim: "Here I still can do everything as single copy, if I
+  made pause between the first and the second door. Can we think how to make it absolutely impossible to do as
+  one copy? So I have to create two my copies, one staying on one plate and another one on another?" As built
+  that pause was the room's puzzle (a go 1 that waits in the middle room is paid by one later self); it goes.
+  Plan (Claude's, of three ways looked at): **one doorway with two leaves**, C2 directly behind C1 and no middle
+  room, so that a body going through is in both gates at once, both plates are owed at the same tics, and the
+  plates are 2240 apart: no new rule, the generator can assert it, and the room says what it asks at sight (one
+  door, two colours, a plate at each end of the hall). The second way, if Vadim wants the two doors kept apart:
+  C1's plate below a drop with a time door of its own. Vadim to choose; then a new version of room 5, its tests
+  (MODE 3's room 5, MODE 6) rewritten.
 - **B: the prepared fight, finished.** Its second version is built (2026-12-02: "MAP34: the fight, the second
   version: a horde in the hub (2026-12-02)": a horde in H that asks for the preparation, A the hub's, nothing
   through the clocked doorway, Doom's exit door shut while N's tenants live, a fire plan). It still owes: **tuned
@@ -459,7 +487,8 @@ fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
-  that play and are not yet played.
+  that play and are not yet played. (His notes of 2026-12-06 are of rooms 4 and 5; they say nothing of room 6 or
+  the fight, so this stays as it is.)
 - **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
   level again. MAP27's secret way out now leads in (the found door, its room and the gate, an Exit_Secret to MAP34:
   built 2026-12-05 on Monster Condo, again 2026-12-06 on Refueling Base: "MAP27 on Refueling Base: stage 2 as built
@@ -578,6 +607,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
+10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
+   wait at 0:05 (small, can go at once); room 5 for two later selves (his choice of the way first); the later
+   self seen through the window (after room 5, since what room 5 shows depends on it).
 
 ## Pitch
 
@@ -43134,6 +43166,128 @@ through by rule T and held on the hall's side; posts at the seams out of order; 
 the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
 gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
 
+## MAP34: Vadim's play notes of 2026-12-06 (recorded; nothing built)
+
+A Google Doc of Vadim's, "Map34 some improvements": three notes and two screenshots, read whole, both pictures
+looked at. He asked for them to be added to MAP34's owed plans; they are in "Owed" at the top, under MAP34, and in
+"The order", 10. The quotes are his. Every "proposal" and "Claude's" below is Claude's (Fable), agreed by nobody;
+nothing was built, run or tested for this section. The facts "as built" are from this file's sections on the
+paradox lab and MAP34 and from tools/map_pdox.py, tools/map_borrowed.py and src/zscript/pdox.zs as they stand.
+
+### 1. The later self, seen through the gate's window
+
+"Here I can see throught window the next room, and here future me should stay on the plate. Can we put here doom
+guy who exits from temp room and stay on the plate? Like I see future me?"
+
+**The picture**: room 4 ("On credit") from its near side A2, through the window beside the gate, at 0:17 of the
+go: B2 with the blue band and the plate by its south wall, the time door's mouth in that wall beside the plate (his
+"temp room" is the box behind it), the way on at the far end.
+
+**As built**: the gate opens after its wait with the plate empty; the line says "The gate let you through at m:ss
+of this go, and nobody held it open. Somebody must: in a later go, at that moment, stand on its plate." Nobody is
+seen. Earlier selves are drawn from their records; in go 1 a later self has no record to be drawn from. The window
+was made for the other direction (from B2 a later self watches the earlier one come up to the gate).
+
+**Proposal.** In go 1 a figure of the player, drawn as the selves are, comes out of the time door, walks to the
+plate and stands on it; the gate opens because its plate is held, and the player at the window has seen who holds
+it. Go 2 is then the same scene from the plate, with the earlier self coming through. The rule underneath does not
+change: owed are the tics of the passage, paid by a body on the plate; an unpaid passage ends the universe as now.
+
+**To settle before it is built** (each with Claude's leaning):
+
+- *When it comes out.* A real go 2 leaves the box at 0:00 and is on room 4's plate on foot at ot 19 to 22. Leaning:
+  the figure comes out as the gate's wait runs out, so that the wait (note 2) ends in something to watch and the
+  gate opens on its step onto the plate, not on a number.
+- *What it does once the player is through.* Leaning: what go 2 will do: it stays until the earlier self is clear
+  of the gate, then leaves by the way on, which is open to it and shut to go 1 ("Not yet: ..."). The player sees
+  the way out taken by the one who paid, and knows what is left to do.
+- *Touching it.* An earlier self touched ends the universe. Leaning: the same for this one; it is in B2, where go
+  1 walks next, so it must be either that or gone by then.
+- *Whether what was seen binds go 2.* The figure is a show, not a record: a go 2 that comes to the plate later, or
+  otherwise, still pays. Leaning: only the plate at the owed tics binds, as now, and the figure does the least any
+  go 2 must (straight from the box to the plate, off it when the earlier self is clear), so that what was seen is
+  never contradicted by a go 2 that solves the room.
+- *A gate come up to and not gone through*: the figure was seen and nothing is owed. To decide: whether it then
+  goes back into the time door.
+- *The lines.* "nobody held it open" is untrue of a gate whose plate the player has just seen held: to reword (for
+  instance "Your later self held it open. Be there: ...").
+- *Which gates.* Room 4's, where the plate and the time door are both in the window's sight. Room 5's plates are
+  at the far hall's ends, 1120 from the time door, in no window's sight; what C2's window shows is the time door's
+  mouth, straight across. With note 3 built, two figures coming out of it and going apart, one south and one
+  north, would tell the player "two of you" before they work it out: to settle with note 3 whether that is the
+  room's hint or its answer given away. The lab's room (PDOX) is left as it is.
+- *The code.* A figure walked by script (not a record); the gate's own test already counts "the player and every
+  earlier self" on the plate, so the figure must either count as a self there or open the gate by its own call.
+
+### 2. The gates' wait: 0:05
+
+"Also we probably don't need to wait 10 sec, it's too long, Let's make it 5 before door opens."
+
+**As built**: a credit gate opens with its plate empty "no sooner than 0:10" of the go (args[4] of its AjarPdoxRoom
+thing): room 4's by `NOT_BEFORE = 10` in tools/map_pdox.py, the lab's constant, which `credit_room` writes for the
+lab and MAP34 alike; room 5's C1 written out in tools/map_borrowed.py (`(5, C1, WAY5, 0, 10)`); C2 has no wait. The
+line reads its number from the thing (pdox.zs: "This gate opens no sooner than %d:%02d."); two checks in map34.zs
+(`r4gateRefusesBeforeTen`, `r5c1RefusesBeforeTen`) quote "0:10". The wait is there so that a later self can be on
+the plate before the earlier one comes through ("The paradox lab after Vadim's first play (2026-12-01)").
+
+**What 0:05 leaves.** Room 4: the plate is 115 from the time door's mouth, a go 2 on it on foot at ot 19 to 22:
+ample. Room 5 as built: each plate 1121 from the time door, 2 s running and 3.9 s on foot (1093 at 8 a tic, 137 of
+175 tics): a later self that goes straight makes it at a walk with a second to spare; one that looks about first
+does not, and the universe ends. If room 5 is rebuilt (note 3) its distances are set there with 0:05 in mind.
+
+**Plan**: 5 for MAP34's two gates; room 4's by a new argument of `credit_room` so that the lab keeps 0:10 and its
+TEXTMAP byte for byte (unless Vadim wants the lab's at 0:05 too: then the constant, and pdoxtest.zs's two checks).
+The two map34.zs checks and their names; MODE 3 and MODE 6 run again, and the scripted waits in them shortened.
+
+### 3. Room 5: not to be done by one later self
+
+"Here I still can do everything as single copy, if I made pause between the first and the second door. Can we
+think how to make it absolutely impossible to do as one copy? So I have to create two my copies, one staying on
+one plate and another one on another?"
+
+**The picture**: room 5's far hall at 0:22 of the go, C1's plate on its blue band at the hall's south end.
+
+**As built, and meant so** ("the first version, as decided (2026-12-01)", 5): a go 1 that goes straight through
+C1 and C2 cannot be paid by one later self (the plates are four seconds of running apart, the passages about 61
+tics); a go 1 that waits in the middle room can ("the middle room says nothing about this: the player finds
+it"). That choice was the room's puzzle. Vadim found it and wants it gone: two later selves, whatever go 1 does.
+
+**Why the pause is enough**: owed is the passage only, a few tics at each gate, and between C1's tics and C2's
+lies as long as go 1 cares to stand in the middle room.
+
+**Three ways looked at.** Each of the first two makes one later self impossible by construction, with no new rule
+in pdox.zs, and each can be asserted by the generator.
+
+- **(a) One doorway, two leaves** (Claude's choice). No middle room: C2 stands directly behind C1 in one frame, a
+  blue leaf and an orange leaf, their sectors back to back, each 16 thick. "In the gate" is the gate's sector
+  grown by the body's radius (AjarShutter.Holds), so a body is in both for 32 of the way through, more than any
+  step of a tic: every passage has tics owed to both plates at once, and one body is never on two plates 2240
+  apart. Standing still in the doorway only adds to it. The room then says what it asks at sight: one door in two
+  colours, a plate of each colour at either end of the hall. Three goes: through; onto the blue plate; onto the
+  orange one, the second self in sight on its plate down the hall. On the go bar the two rows of marks lie one
+  under the other at the same tics, which is the same sentence. Assert: the leaves back to back, so that the two
+  grown sectors overlap by more than the fastest step.
+  What it costs: "Deeper in debt" is then room 4 with a count of two, and a room shorter by its middle. What is
+  left to find is small (it is a secret level's fifth room, and note 1 may give it away besides): to settle
+  whether it wants something more of its own, for instance that the two later selves leave one box at the same
+  moment and must part at once (touching ends the universe).
+- **(b) C1's plate below a drop.** The far hall on two levels: C1's plate on the lower with a time door of its
+  own; C2's plate, the box's time door and the way on on the upper. C1 is always gone through before C2 (the
+  middle room is reached by nothing else), and nothing leads up from the lower level: the self that pays C1 cannot
+  pay C2, and the self on C2's plate was not below at C1's moment. Keeps two doors and the middle room. It says
+  "there is no way" where (a) says "at the same moment": plainer, and less about time. Assert: no way on foot
+  from C1's plate to C2's (the search the rooms already have).
+- **(c) A rule: C2 opens only within some seconds of C1's passage.** Dropped: a new rule and a new refusal for
+  one room, and a go 1 shut into the middle room needs a time door there.
+
+**With either**: MODE 3's room 5 (the wait in the middle room, one later self paying both) and MODE 6 ("rushed")
+are rewritten for three goes; a new mode shows one later self failing (on one plate, the other owed: the universe
+ends). To check in the build: a go 3 leaving the box at the tic and place go 2's self does (the lab's MODE 8 has a
+go 3 out of the same box as go 2; how the two start there was not looked at for this note).
+
+**Order** (Claude's): note 2 at once, a small task; note 3 once Vadim has chosen (a) or (b); note 1 after it, since
+what room 5 shows hangs on it.
+
 ## MAP27: Vadim's play notes of 2026-12-06 (the eve's decoration)
 
 A Google Doc, "Map27 decoration issues", seven screenshots (copies: `~/data-rescue-2026-12-06/map27-play-notes-1206/`),
@@ -43156,4 +43310,3 @@ hung at eye height, and every other wall picture checked for the same fault. The
 D) is told the same: its tables are bodies. **A rule from it** (Claude's, for every later decoration): a piece of
 furniture is never one picture, on a wall or turning to the eye; a sign is sized to the wall it hangs on, not to the
 map it was drawn for.
-
