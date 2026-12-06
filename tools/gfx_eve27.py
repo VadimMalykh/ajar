@@ -1284,10 +1284,10 @@ def id_textures(frame_of):
     pw, ph, sx, sy = PANEL
     out.append(f'Graphic AJEVPC, {pw}, {ph}\n{{\n\tPatch "BRNPOIS", {-sx}, {-sy}\n}}')
     tw, th, ty = TORCH
-    out.append(f'Graphic AJEVTC, {tw}, {th}\n{{\n\tPatch "TREDA0", 0, {-ty}\n\t{{\n\t\tBlend 0, 0, 0, 0.5\n\t}}\n}}')
+    out.append(f'Graphic AJEVTC, {tw}, {th}\n{{\n\tPatch "TREDA0", 0, {-ty}\n\t{{\n\t\tBlend 20, 16, 14, 0.62\n\t}}\n}}')
     out.append(f'Graphic AJEVTL, {th}, {tw}\n{{\n\tPatch "AJEVTC", 0, 0\n\t{{\n\t\tRotate 90\n\t}}\n}}')
     kw, kh, ky = SKULL
-    out.append(f'Graphic AJEVSC, {kw}, {kh}\n{{\n\tPatch "SKULA1", 0, {-ky}\n\t{{\n\t\tBlend 40, 28, 20, 0.55\n\t}}\n}}')
+    out.append(f'Graphic AJEVSC, {kw}, {kh}\n{{\n\tPatch "SKULA1", 0, {-ky}\n\t{{\n\t\tBlend 36, 30, 26, 0.66\n\t}}\n}}')
     for key, inner, at, front in (("dt_panel", "AJEVPC", PANEL_AT, True), ("dt_torch", "AJEVTL", TORCH_AT, False),
                                   ("dt_skull", "AJEVSC", SKULL_AT, True)):
         im, _ = painted(key)
@@ -1355,17 +1355,22 @@ def n_sketch3():
     im = sheet(3153)
     rnd = random.Random(3154)
     pts = [(32, 70), (26, 58), (36, 48), (24, 38), (38, 28), (30, 18)]
-    for k, (x, y) in enumerate(pts[1:]):                        # the ledges, outlined
-        r = 6 + k % 2
-        ring = [(x + r * math.cos(a) * rnd.uniform(0.8, 1.2), y + r * 0.7 * math.sin(a)) for a in
-                [2 * math.pi * i / 9 for i in range(9)]]
+    for k, (x, y) in enumerate(pts[1:]):                        # the ledges: outlined, shaded in
+        r = 8 + k % 2
+        ring = [(x + r * math.cos(a) * rnd.uniform(0.85, 1.15), y + r * 0.55 * math.sin(a)) for a in
+                [2 * math.pi * i / 11 for i in range(11)]]
+        for yy in range(y - 4, y + 5):
+            for xx in range(x - r + 2, x + r - 1):
+                if (xx + yy) % 2 == 0 and ((xx - x) / r) ** 2 + ((yy - y) / (r * 0.55)) ** 2 < 0.8:
+                    im.set(xx, yy, shade(PENCIL, 1.75))
         pen(im, ring + ring[:1])
     pen(im, [(26, 72), (38, 72)], PENCIL, 2)                    # the door
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):                # the line, dotted
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):                # the line, dotted in red (the line's own marks)
         n = int(math.hypot(x1 - x0, y1 - y0))
         for t in range(0, n, 3):
-            im.set(round(x0 + (x1 - x0) * t / n), round(y0 + (y1 - y0) * t / n), INK)
-    im.disc(30, 18, 1.8, INK)
+            im.rect(round(x0 + (x1 - x0) * t / n), round(y0 + (y1 - y0) * t / n),
+                    round(x0 + (x1 - x0) * t / n) + 2, round(y0 + (y1 - y0) * t / n) + 2, RED)
+    im.disc(30, 18, 2.2, RED)
     hatch(im, 6, 8, 18, 76, 4, shade(PENCIL, 1.5))              # the pit round about, lightly
     hatch(im, 46, 8, 58, 76, 4, shade(PENCIL, 1.5))
     return im, 0

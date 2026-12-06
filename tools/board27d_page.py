@@ -168,10 +168,10 @@ def composed(d, k, back):
         mid = w.texture("BRNPOIS").convert("RGBA").crop((sx, sy, sx + pw, sy + ph))
     elif k == "dt_torch":
         tw, th, ty = cut
-        mid = darken(w.pic("TREDA0")[0].convert("RGBA").crop((0, ty, tw, ty + th)), (0, 0, 0), 0.5).rotate(90, expand=True)
+        mid = darken(w.pic("TREDA0")[0].convert("RGBA").crop((0, ty, tw, ty + th)), (20, 16, 14), 0.62).rotate(90, expand=True)
     else:
         kw, kh, ky = cut
-        mid = darken(w.pic("SKULA1")[0].convert("RGBA").crop((0, ky, kw, ky + kh)), (40, 28, 20), 0.55)
+        mid = darken(w.pic("SKULA1")[0].convert("RGBA").crop((0, ky, kw, ky + kh)), (36, 30, 26), 0.66)
     out = back.copy()
     out.alpha_composite(mid, at)
     f = os.path.join(d, f"{k}_front.png")
