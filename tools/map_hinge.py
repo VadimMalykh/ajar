@@ -344,11 +344,8 @@ GATE_TRIM = ("SUPPORT3", "FLAT23")              # the far sides' surround (id's,
 
 def gate(m, t):
     both = (THEN, BEFORE)
-    for fid in list(ROW_FRAMES) + [SPARE_FRAME]:
-        for k in range(3):
-            t.used(fid + k * THEN_ID, f"the gate lab's frame {fid}")
-    for n in GATE_LEAVES:
-        for k in range(3):
+    for n in GATE_LEAVES:                       # (the frames: t.frame says so itself)
+        for k in (THEN, BEFORE):
             t.used(FAR0 + n + k * THEN_ID, f"the gate's leaf {n}'s far side")
     # the way in, the hall, the row, the spare frame
     t.room((-176, -2448, 448, -2368), ceil=128, only=both, light=200)
