@@ -37,6 +37,10 @@
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout of MODE 1, by script)
 //      and taken AFTER with the blue card: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
+//  10  the door's tests (AJAR_DOORTEST27, tools/eve27.py doortests): built with A, USE on the log page from before the
+//      table shows its entries in turn (text 1: four, the fifth USE the first again; text 2: the one each time), and
+//      USE on The Chasm's door from its usual spot still takes it; with B the door wears the gauges on the eve (leaning,
+//      in the hand); built with none, none of their things stands in the level and the door is id's.
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
@@ -256,6 +260,7 @@ class Map27Test : HingeTest
 		else if (mode == 7) Secret(mo);
 		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
+		else if (mode == 10) DoorTests27(mo);
 		PathTick();
 		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -1571,7 +1576,119 @@ class Map27Test : HingeTest
 		V(mo, 101, E(-1500, -100), 335, "the eve, G12: the boiler house (109)");
 		V(mo, 102, E(-1600, 700), 80, "the eve, G12: the way 117, the workbench and pipes");
 		V(mo, 103, E(-1330, -1000), 210, "the eve, G13: the offices (144)");
-		cur = 20 + 70 * 103 + 30;
+		DoorTestViews(mo);
+		cur = 20 + 70 * 122 + 30;
+	}
+	// MAP27, The Chasm's door: the Institute's tests of it (tools/eve27.py doortests; the board: tools/board27d_page.py).
+	// Views 104 to 122, the same cameras with the switch off ("as it is") and on. A: the test station in the cave by
+	// The Chasm's door (the table x -554..-514, y -1612..-1572; the page on the east wall x -512 at y -1592, z 62..114;
+	// the reel's foot (-540, -1644); the coil at (-624, -1590)); B: the door itself, leaning at (-672, -1600) facing north,
+	// then hung in doorway 2; the ten-year door's own clock AFTER; C: the time ruler on the start room's west wall
+	// (x -1408, y 2064..2204). Ev() is E() (named apart so that eve27.walks() does not take a camera for a test's walk)
+	Vector2 Ev(double x, double y) { return E(x, y); }
+	AjarEve27Log LogPage()
+	{
+		let it = ThinkerIterator.Create("AjarEve27Log");
+		return AjarEve27Log(it.Next());
+	}
+	// a door put back leaning where the map put it, out of the hands (the views move it about)
+	void LeanBack(AjarDoor d, double ang)
+	{
+		if (d.frame) d = h.Unhang(d.frame);
+		if (h.carried == d) h.carried = null;
+		d.carried = false;
+		d.SetOrigin(d.SpawnPoint, false);
+		d.angle = ang;
+		d.Show();
+	}
+	void DoorTestViews(Actor mo)
+	{
+		AjarEve27Log page = LogPage();
+		if (Before(104)) LeanBack(door[CH], 90);
+		V(mo, 104, Ev(-672, -1490), 300, "the eve, A: the first sight of the test station, coming into the cave by door 174's arch");
+		V(mo, 105, Ev(-672, -1584), 0, "the eve, A: the test station square on, from 160 (the east wall)");
+		V(mo, 106, Ev(-596, -1592), 0, "the eve, A: the table and its two clocks, close");
+		V(mo, 107, Ev(-600, -1530), 262, "the eve, A: the reel and its line on the floor to The Chasm's door's foot", 25);
+		V(mo, 108, Ev(-600, -1592), 0, "the eve, A: the log page, close", -18);
+		for (int k = 0; k < 4; k++)
+		{
+			int n = 109 + k;
+			V(mo, n, Ev(-600, -1592), 0, String.Format("the eve, A: the log page read by USE, %s", k ? String.Format("again (USE %d)", k + 1) : "once"), -18);
+			if (tic == 20 + 70 * n + 2 && page) page.Used(mo);
+		}
+		V(mo, 113, Ev(-672, -1400), 270, "the eve, B: The Chasm's door leaning in the cave, from 200 (through door 174's arch)");
+		V(mo, 114, Ev(-672, -1520), 270, "the eve, B: The Chasm's door leaning, from 80");
+		V(mo, 115, Ev(-672, -1545), 270, "the eve, B: the two dials, close (from 55)");
+		if (Before(116)) { HangIn(door[CH], EF + 2, mo); h.carried = null; }
+		V(mo, 116, Off(EF + 2, 160), InAngle(EF + 2) + 180, String.Format("the eve, B: The Chasm's door hung in doorway 2, from the yard (open %.0f)", Opening(DoorSec(EF + 2))));
+		V(mo, 117, Off(EF + 2, 90, -40), InAngle(EF + 2) + 160, "the eve, B: the same, nearer, from the leaf's side");
+		if (tic == 20 + 70 * 118 - 3) LeanBack(door[CH], 90);
+		V(mo, 118, A(-1252, 2116), 270, "AFTER: the ten-year door leaning by its frame: its own clock, for comparison", -14);
+		V(mo, 119, Ev(-1328, 2064), 120, "the eve, C: the first sight of the time ruler, out of the ten-year frame");
+		V(mo, 120, Ev(-1248, 2134), 180, "the eve, C: the time ruler square on, from 160 (the start room's west wall)");
+		V(mo, 121, Ev(-1334, 2134), 180, "the eve, C: the time ruler, close", -4);
+		V(mo, 122, Ev(-1220, 2200), 220, "the eve, C: the time ruler beside the ten-year frame's corner");
+	}
+
+	// === MODE=10: the door's tests =================================================================================
+	int dtBits;
+	AjarEve27Log dtPage;
+	string Flat(string s) { s.Replace("\n", " "); return s; }
+	void UsePage(Actor mo, string name, string want)
+	{
+		if (At())
+		{
+			h.said = "";
+			Pose(mo, Ev(-574, -1592).x, Ev(-574, -1592).y, 0);
+			PressUse(mo);
+			Check(name, Flat(h.said) == want, String.Format("said \"%s\"; reads %d; ", Flat(h.said), dtPage ? dtPage.reads : -1) .. Where(mo));
+		}
+	}
+	void DoorTests27(Actor mo)
+	{
+		if (At())
+		{
+			dtBits = AjarEve27Log.Tests();
+			dtPage = LogPage();
+			int flats = 0, walls = 0, solids = 0;
+			let ti = ThinkerIterator.Create("AjarEve27");
+			AjarEve27 a;
+			while (a = AjarEve27(ti.Next()))
+			{
+				if (level.PointInSector(a.pos.xy) != level.PointInSector(Ev(-640, -1600)) && level.PointInSector(a.pos.xy) != level.PointInSector(Ev(-1300, 2134))) continue;
+				if (a is "AjarEve27Flat") flats++;
+				else if (a is "AjarEve27Solid") solids++;
+				else walls++;
+			}
+			Info(String.Format("the door's tests built: user_doortest27 %d; in the cave and the start room: %d flat, %d wall or free (the page among them: %s), %d solid", dtBits, flats, walls, dtPage ? "yes" : "no", solids));
+			if (dtBits & 1) Check("dtStationBuilt", dtPage != null && flats == 2 && solids == 1, String.Format("page %s, flats %d, solids %d", dtPage ? "yes" : "no", flats, solids));
+			else Check("dtNoStation", dtPage == null && flats == 0, String.Format("page %s, flats %d", dtPage ? "yes" : "no", flats));
+			bool g = Spr(door[CH], 'AJHG'), o = Spr(door[CH], 'AJH6');
+			Check((dtBits & 4) ? "dtChasmDoorGauged" : "dtChasmDoorIds", (dtBits & 4) ? g : o, String.Format("sprite AJHG %d, AJH6 %d; ", g, o) .. DoorS(door[CH]));
+		}
+		if (dtBits & 1)
+		{
+			if (dtBits & 2)
+			{
+				string v2 = "Door 5. We carried a clock through and back: it kept our time. This door goes to no other year. It goes somewhere else.";
+				UsePage(mo, "dtLog2Use1", v2);
+				UsePage(mo, "dtLog2Use2", v2);
+			}
+			else
+			{
+				UsePage(mo, "dtLog1Entry1", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
+				UsePage(mo, "dtLog1Entry2", "Test 2. The ten-year door moves the clock ten years. This door does not move it at all.");
+				UsePage(mo, "dtLog1Entry3", "Test 3. Four hundred yards of line paid out through it. The line is not in the house, nor under it.");
+				UsePage(mo, "dtLog1Entry4", "So: not another year. Another place. It has no date of ours.");
+				UsePage(mo, "dtLog1FifthUseTheFirstAgain", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
+			}
+		}
+		// The Chasm's door taken by a real USE from its usual spot (MODE 6's: 40 before its face)
+		if (At()) { h.said = ""; Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); PressUse(mo); }
+		if (At()) Check("dtChasmDoorTakenByUse", h.carried == door[CH] && Said("Chasm's"), SaidNow() .. "; " .. Where(mo));
+		if (At() && (dtBits & 4)) Check("dtChasmDoorGaugedInHand", AjarHinge.Hand(door[CH]) == "AJHHG6", AjarHinge.Hand(door[CH]));
+		if (At()) LeanBack(door[CH], 90);
+		if (At()) Check("dtChasmDoorLeansAgain", !door[CH].frame && !door[CH].carried && (door[CH].pos.xy - E(-672, -1600)).Length() < 1, DoorS(door[CH]));
 	}
 	// a view of id's place p (MAP10's numbers): n on the eve, n + 1 AFTER, id's held monsters out of the line of sight
 	void VP(Actor mo, int n, Vector2 p, double ang, string what, double pitch)

@@ -16,6 +16,10 @@ Pictures are gfx_eve27.ART's (the Institute's own, maps 11 to 19, reused; drawn 
 
 The switch: AJAR_THINGS27 = 0 nothing (the level as it was, file for file), 1 every row, a list of rows ("G1,G4,M2")
 those, unset: TABLE (as chosen).
+
+The door's tests (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)"): three ways to show that The Chasm's
+door goes to another world and not to another time, by their own switch AJAR_DOORTEST27 (unset or 0: none, the level
+file for file as it was; a list of A, A2, B, C): DOORTESTS below. Their things are checked with the rows' (check()).
 """
 import math
 import os
@@ -48,7 +52,8 @@ NAMES = {
     "M6": "the four columns' brass plate",
     "M7": "palms under the octagon's lights",
 }
-KINDS = {"free": 20300, "wall": 20301, "solid": 20302}      # src/mapinfo.txt
+KINDS = {"free": 20300, "wall": 20301, "solid": 20302,       # src/mapinfo.txt
+         "flat": 20303, "log": 20304}                        # (the door's tests: a flat sprite on the floor, the log page)
 NOTES = []                              # for the build's summary
 
 
@@ -103,7 +108,9 @@ class Dress:
         return (a[0] + d[0] * at, a[1] + d[1] * at), (d[1], -d[0])
 
     # --- things ---
-    def put(self, key, kind, x, y, z=0, r=0, angle=0, scale=100, why=None):
+    def put(self, key, kind, x, y, z=0, r=0, angle=0, scale=100, why=None, args=None, by=()):
+        """by: what of the check's must-stay-clear this thing may stand by, by design (the door's tests: the line and
+        its coil at The Chasm's door's foot)."""
         frame = -1 if key is None else A.FRAME_OF[key]
         h = 56
         if key is not None:
@@ -117,24 +124,26 @@ class Dress:
             t["arg1"] = scale
         if kind == "solid":
             t["arg2"], t["arg3"] = r, h
+        for k, v in (args or {}).items():
+            t[k] = v
         self.p.things.append(t)
-        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=r, h=h, why=why))
+        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=r, h=h, why=why, by=tuple(by)))
 
-    def wall(self, key, line, at=None, z=None, back=False, out=1, scale=100):
+    def wall(self, key, line, at=None, z=None, back=False, out=1, scale=100, kind="wall", args=None, by=()):
         """A picture on line's side (z: its foot over the floor; None: where it was drawn to hang)."""
         (x, y), (nx, ny) = self.on_line(line, at, back)
         if z is None:
             z = A.painted(key)[1]
-        self.put(key, "wall", x + nx * out, y + ny * out, z, 0, math.degrees(math.atan2(ny, nx)), scale)
+        self.put(key, kind, x + nx * out, y + ny * out, z, 0, math.degrees(math.atan2(ny, nx)), scale, args=args, by=by)
 
-    def against(self, key, line, at=None, r=16, back=False, kind="solid", scale=100, why=None):
+    def against(self, key, line, at=None, r=16, back=False, kind="solid", scale=100, why=None, by=()):
         """A piece of furniture standing with its back to line's side, its square (side 2 r) 2 out of the face."""
         (x, y), (nx, ny) = self.on_line(line, at, back)
         k = r * (abs(nx) + abs(ny)) + 2       # (an axis-aligned square's reach toward the wall)
-        self.put(key, kind, x + nx * k, y + ny * k, 0, r, math.degrees(math.atan2(ny, nx)), scale, why)
+        self.put(key, kind, x + nx * k, y + ny * k, 0, r, math.degrees(math.atan2(ny, nx)), scale, why, by=by)
 
-    def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None):
-        self.put(key, kind, x, y, z, r, angle, scale, why)
+    def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None, by=()):
+        self.put(key, kind, x, y, z, r, angle, scale, why, by=by)
 
     # --- paint ---
     def paint(self, line, part, tex, ox=None, oy=None, back=False):
@@ -427,26 +436,115 @@ ROW_SECTORS = {
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
     "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
+    "DA": (167,), "DC": (134,),                            # the door's tests
 }
 
 
 def dress(p, doors):
-    """The eve's house piece p, its things by the switch; nothing at all when no row is on. Then check()."""
+    """The eve's house piece p, its things by the switch and the door's tests by theirs (doortests); nothing at all
+    when no row and no test is on. Then check()."""
     NOTES.clear()
     on = setting()
-    if not on:
+    tests = doortest_setting()
+    if not on and not tests:
         return None
     d = Dress(p)
     for r in ROWS:
         if r in on:
             d.row = r
             ROW_FN[r](d)
+    for part in DOORTESTS:
+        if part in tests:
+            d.row = "D" + part
+            DOORTEST_FN[part](d, tests)
+    if tests:
+        p.sectors[DOORTEST_SECTOR]["user_doortest27"] = doortest_bits(tests)
     check(d, doors)
-    solid = sum(1 for t in d.placed if t["kind"] == "solid")
-    NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
-                 f"rows on {', '.join(r for r in ROWS if r in on)}; {len(d.placed)} things ({solid} solid), "
-                 f"{len(d.painted)} paints; the check: clear")
+    if on:
+        mine = [t for t in d.placed if t["row"] in ROWS]
+        solid = sum(1 for t in mine if t["kind"] == "solid")
+        NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
+                     f"rows on {', '.join(r for r in ROWS if r in on)}; {len(mine)} things ({solid} solid), "
+                     f"{sum(1 for q in d.painted if q[0] in ROWS)} paints; the check: clear")
+    if tests:
+        mine = [t for t in d.placed if t["row"] not in ROWS]
+        NOTES.append(f"MAP27 the door's tests: AJAR_DOORTEST27={os.environ.get('AJAR_DOORTEST27')}; "
+                     + "; ".join(f"{k} {sum(1 for t in mine if t['row'] == 'D' + k)} things" for k in DOORTESTS if k in tests)
+                     + f" (log {2 if 'A2' in tests else 1 if 'A' in tests else '-'}); sector {DOORTEST_SECTOR}'s "
+                     f"user_doortest27 {doortest_bits(tests)}; the check: clear")
     return d
+
+
+# === The Chasm's door: the Institute's tests of it (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)")
+# Three things to see on the eve, by the switch AJAR_DOORTEST27 (unset or 0: none, the level file for file as it
+# was; else a list of A, A2, B, C: A the test station with log 1, A2 the same with log 2):
+#   A  the test station in the cave 167 (on the eve the Institute's cellar), where The Chasm's door leans (map_vacant
+#      LEAN 5: (-672, -1600), facing north): against the cave's east wall (line 754, x -512, y -1520..-1664) the test
+#      table with its two clocks (solid r 20), over it the log page (USE: its entries in turn, eve27.zs AjarEve27Log),
+#      south of it the line reel on its stand, and its line on the floor (a flat sprite) to the door's foot, coiled there
+#   B  two gauges clamped on the door itself: nothing placed here; the eve's sector DOORTEST_SECTOR says so
+#      (user_doortest27) and hinge.zs shows The Chasm's door on the eve as AJHG (gfx_eve27.gauges) leaning, hung and in
+#      the hand
+#   C  the time ruler on the start room's west wall (line 0, x -1408), beside the ten-year frame's corner
+DOORTESTS = ("A", "B", "C")
+DOORTEST_SECTOR = 134                     # the eve's start room (look27.LOOK_SECTOR's): its user_doortest27, the bits
+LOG_TEXTS = 2                             # (eve27.zs AjarEve27Log: version 1, four entries; version 2, one)
+STATION_WALL, STATION_AT = 754, 72        # A: the cave's east wall, 72 from its north end: y -1592
+REEL = (-540, -1644)                      # A: the reel's foot (the line begins there)
+DOOR5_FOOT = (-624, -1590)                # A: where the line ends, coiled: before the leaning door's face, by its east end
+RULER_WALL, RULER_AT = 0, 86              # C: the start room's west wall, 86 from its south end: y 2134 (98 from the
+                                          # ten-year frame's west end: CLEAR)
+
+
+def doortest_setting():
+    """The door's tests on, by AJAR_DOORTEST27: a set of A, A2, B, C (A2: A with the log's second text)."""
+    v = (os.environ.get("AJAR_DOORTEST27") or "").strip()
+    if v in ("", "0"):
+        return set()
+    on = {k.strip().upper() for k in v.split(",") if k.strip()}
+    bad = on - {"A", "A2", "B", "C"}
+    if bad:
+        raise ValueError(f"AJAR_DOORTEST27: no part {sorted(bad)} (parts: A, A2, B, C)")
+    if "A2" in on:
+        on.add("A")
+    return on
+
+
+def doortest_bits(on):
+    return (1 if "A" in on else 0) | (2 if "A2" in on else 0) | (4 if "B" in on else 0) | (8 if "C" in on else 0)
+
+
+# A's one exception to the check: the cave's east wall (x -512) has id's lift 176 (x -448..-320, y -1600..-1408; lines
+# 587, 588) 64 behind it, through solid wall, a room of its own reached from 175 only: within 96 as the crow flies, out
+# of every way and every sight of it. The table, the page and the reel may stand by those two lines (and only those).
+BEHIND_WALL = ("a lift (line 587)", "a lift (line 588)")
+
+
+def da(d, on):
+    """A: the test station."""
+    d.against("dt_table", STATION_WALL, STATION_AT, r=20, by=BEHIND_WALL)
+    d.wall("dt_log", STATION_WALL, STATION_AT, z=62, kind="log", args=dict(arg2=2 if "A2" in on else 1), by=BEHIND_WALL)
+    d.stand("dt_reel", *REEL, kind="free", angle=180, by=BEHIND_WALL)
+    rx, ry = REEL
+    tx, ty = DOOR5_FOOT
+    n = math.hypot(tx - rx, ty - ry)
+    ux, uy = (tx - rx) / n, (ty - ry) / n
+    ang = math.degrees(math.atan2(uy, ux))
+    L = A.LINE_LEN
+    d.put("dt_line", "flat", rx + ux * L / 2, ry + uy * L / 2, 1, 0, ang, by=("door 5's lean",))
+    d.put("dt_coil", "flat", rx + ux * L, ry + uy * L, 1, 0, ang, by=("door 5's lean",))
+
+
+def db(d, on):
+    """B: the gauges are The Chasm's door's own picture (hinge.zs, by the sector's bits): nothing to place."""
+
+
+def dc(d, on):
+    """C: the time ruler."""
+    d.wall("dt_ruler", RULER_WALL, RULER_AT, z=24)
+
+
+DOORTEST_FN = dict(A=da, B=db, C=dc)
 
 
 # === the check ====================================================================================================
@@ -641,6 +739,8 @@ def check(d, doors):
                 bad.append(f"{name}: {t['z'] + t['h']:.0f} high in sector {home[0]}, "
                            f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
+            if what in t.get("by", ()):
+                continue
             g = box_seg(c, t["r"], a, b)
             if g < CLEAR:
                 bad.append(f"{name}: {g:.0f} from {what} (< {CLEAR})")

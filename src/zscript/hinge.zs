@@ -117,6 +117,7 @@ class AjarHinge : EventHandler
 	int leaves;                            // MAP27: AJAR_LOOK27 as built (1: the Institute's colour doors on the eve, -1: 0, the
 	                                       // lab's first take; Institute())
 	bool handEve;                          // the player is on the eve (Hand: the picture in the hand)
+	int doorTests;                         // MAP27: AJAR_DOORTEST27 as built (eve27.zs AjarEve27Log.Tests; -1: none)
 	int flipNext;                          // the Flip: the side it opens onto when next hung (0: never hung, the first)
 	int flipLast;                          // ... the side it opened onto at its last hang (0: never hung)
 	int flipHangs, flipSays;               // (the tests) its hangs, its lines
@@ -258,11 +259,22 @@ class AjarHinge : EventHandler
 		return v ? v : -1;
 	}
 	clearscope static string Back(AjarDoor d) { int n = Num(d); if (n == FLIP) return String.Format(Aged(d) ? "AJFO%d" : "AJFS%d", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
+	// MAP27, the door's tests (eve27.zs; PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)"): B on (the
+	// eve's user_doortest27 bit 4), The Chasm's door on the eve wears the Institute's two gauges, leaning, hung (AJHG)
+	// and in the hand (AJHHG6); AFTER, and its far face, id's as ever
+	clearscope static bool Gauged(int n)
+	{
+		if (!Vacant() || Look(n) != 6) return false;
+		let me = AjarHinge(EventHandler.Find("AjarHinge"));
+		int v = me && me.doorTests ? me.doorTests : AjarEve27Log.Tests();
+		return v > 0 && (v & 4);
+	}
 	clearscope static string Hand(AjarDoor d)
 	{
 		int n = Num(d);
 		if (n == FLIP) return NextOf() == 2 ? "AJFBA0" : "AJFAA0";
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
+		if (me && me.handEve && Gauged(n)) return "AJHHG6";
 		return Institute(n) && me && me.handEve ? String.Format("AJDR%d", Colour(n)) : String.Format("AJHH%d", Look(n));
 	}
 	// the door's face where it is seen shut on a line (an upper of a Doom door, a far face): id's texture; the night
@@ -295,7 +307,7 @@ class AjarHinge : EventHandler
 		let th = AjarThen.Find();
 		bool eve = th && th.TimeOf(d.pos.xy) == EVE;
 		bool own = Institute(n) && eve;            // MAP27's eve: the ordinary colour door, as MAP26's wide doors
-		d.sprite = Actor.GetSpriteIndex(own ? inst[Colour(n)] : spr[Look(n)]);
+		d.sprite = Actor.GetSpriteIndex(own ? inst[Colour(n)] : eve && Gauged(n) ? 'AJHG' : spr[Look(n)]);
 		if (own)
 		{
 			// a colour door glows in its colour, as in every level (AjarDoor.Show: a new door's glow)
@@ -370,6 +382,7 @@ class AjarHinge : EventHandler
 			noteAct.Push(l.activation);
 		}
 		if (Vacant()) leaves = BuiltLeaves();
+		if (Vacant()) { doorTests = AjarEve27Log.Tests(); if (!doorTests) doorTests = -1; }
 		afterState.Resize(DOORS + 1); afterOwner.Resize(DOORS + 1); gateOn.Resize(DOORS + 1); faceTop.Resize(DOORS + 1); standWas.Resize(DOORS + 1);
 		for (int n = 1; n <= DOORS; n++)
 		{

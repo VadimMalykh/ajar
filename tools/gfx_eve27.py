@@ -22,14 +22,20 @@ Textures and a flat (the paint of the memorable rows and of the round hall's roo
   AJEVSC   2048 by 256: the hall's wall (the gallery's) with a painted scale, a tick every 64 and a figure every 128,
            0 at the gallery's north end (M3)
   AJEVKR   64 by 64 flat: the round hall's roof-light as one large pane in a heavy iron frame (G4)
+
+The door's tests (AJAR_DOORTEST27, eve27.py doortests; PLAN.md, "MAP27: the door's tests, the board (built
+2026-12-06)"): the frames dt_table, dt_reel, dt_line and dt_coil (flat sprites: their origin the middle), dt_log, dt_ruler
+of the same sprites; the patch AJEVGA (the gauges, 128 by 60) and TEXTURES' sprite AJHG A0 and picture AJHHG6: The
+Chasm's door (id's BIGDOOR3 by name, as gfx_hinge's AJH6, AJHH6) with the gauges laid over it.
 """
 import math
 import random
 
+import gfx_clockdoor as CD
 import gfx_institute as GI
 import gfx_institute2 as GI2
 import gfx_look17_4 as L4
-from gfx import Img, shade, text
+from gfx import Img, digit, shade, text
 from gfx_bus import blend, mix
 from gfx_cinema import blot
 from gfx_look17_4 import (FRAME, INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, SHADOW, WOOD, WOOD_D, board,
@@ -650,6 +656,381 @@ def n_plate(s, w=None, sc=1):
     return im, 0
 
 
+# === MAP27, The Chasm's door: the Institute's tests of it (AJAR_DOORTEST27, eve27.py doortests; PLAN.md, "MAP27: the
+# door's tests, the board (built 2026-12-06)") ==================================================================
+# The same dial as the ten-year door's own (gfx_clockdoor.leaf3: a brass bezel, a cream face, dark hour ticks), at
+# every size: the clocks on the test table, the clocks drawn on the log page, the left gauge on The Chasm's door, the
+# clock symbols over it and on the time ruler. One time on every clock of the tests: TEST_TIME.
+TEST_TIME = (3, 40)                     # twenty to four: both clocks on the table, both on the page
+WALNUT = (104, 64, 38)
+STRAP = (92, 58, 34)
+TAG = (204, 180, 128)                   # a luggage label's buff card
+CORD = (236, 232, 214)                  # the surveyor's line: white cord
+LINE_LEN = 100                          # the line on the floor, from the reel's foot to the coil at the door (eve27.py)
+
+
+def figures(im, s, cx, y, c, sc=1):
+    """Figures (gfx.digit's 3 by 5) centred at cx, set close (a gap of one dot), its top at y."""
+    w = len(s) * 4 * sc - sc
+    for k, ch in enumerate(s):
+        digit(im, ch, round(cx - w / 2) + k * 4 * sc, y, c, sc)
+
+
+def dial(im, cx, cy, r, hm=TEST_TIME, rim=True, ink=INK):
+    """A clock dial of the ten-year door's family: brass bezel, cream face, hour ticks (heavy at the quarters), two
+    hands at hm (hours, minutes), a brass boss."""
+    if rim:
+        CD.ring(im, cx, cy, r * 0.86, r, CD.BRASS3, 0.3)
+    rf = r * 0.86 if rim else r
+    CD.face(im, cx, cy, rf, CD.DIAL3, 0.84, int(cx * 7 + cy))
+    if r >= 9:
+        CD.ticks(im, cx, cy, rf - 0.6, (max(2, round(r / 6)), 1), (max(3, round(r / 4)), 2 if r >= 14 else 1), ink)
+    else:
+        for k in range(0, 12, 3):
+            x, y = CD.polar(cx, cy, rf - 1.2, k * 30)
+            im.set(int(round(x)), int(round(y)), ink)
+    h, m = hm
+    for deg, ln, w in (((h % 12 + m / 60) * 30, rf * 0.5, 2 if r >= 7 else 1), (m * 6, rf * 0.82, 1)):
+        x1, y1 = CD.polar(cx, cy, ln, deg)
+        CD.line(im, cx, cy, x1, y1, ink, w)
+    im.disc(cx, cy, max(0.6, r / 9), shade(CD.BRASS3, 0.9))
+
+
+def bracket_clock(im, x0, y1, w=22, h=26, strap=False):
+    """A bracket clock standing on a surface at row y1 (its foot), x0 its left: a walnut case with an arched top, a
+    brass carrying handle over it, the dial in front. strap: a leather carrying strap through the handle and a luggage
+    label tied to it (a buff card, its reinforced hole, its string; nothing written on it)."""
+    top = y1 - h
+    cx = x0 + w / 2 - 0.5
+    for y in range(top, y1):
+        for x in range(x0, x0 + w):
+            if y < top + 6 and math.hypot(x - cx, (y - (top + 6)) * 1.6) > w / 2:
+                continue                                        # the arched top
+            f = 1.08 - 0.25 * (y - top) / h - (0.18 if x in (x0, x0 + w - 1) else 0)
+            im.set(x, y, shade(WALNUT, f))
+    im.rect(x0 - 1, y1 - 3, x0 + w + 1, y1, shade(WALNUT, 0.6))   # its plinth
+    im.rect(x0 + 2, y1 - 1, x0 + 5, y1, BRASS_D)                   # brass feet
+    im.rect(x0 + w - 5, y1 - 1, x0 + w - 2, y1, BRASS_D)
+    hx0, hx1 = round(cx - 6), round(cx + 6)                         # the handle
+    im.rect(hx0, top - 4, hx1 + 1, top - 2, BRASS)
+    im.rect(hx0, top - 4, hx1 + 1, top - 3, BRASS_L)
+    im.rect(hx0, top - 2, hx0 + 2, top + 1, BRASS_D)
+    im.rect(hx1 - 1, top - 2, hx1 + 1, top + 1, BRASS_D)
+    dial(im, cx, top + 11, w / 2 - 1.5)
+    if strap:
+        for k, x in enumerate(range(hx0 + 2, hx1 - 1)):             # the strap's loop through the handle, its ends
+            im.set(x, top - 5, STRAP)                               # hanging down the case's sides
+        for y in range(top - 5, y1 - 6):
+            im.set(x0 - 2, y, shade(STRAP, 1.1))
+            im.set(x0 - 1, y, STRAP)
+            im.set(x0 + w, y, STRAP)
+            im.set(x0 + w + 1, y, shade(STRAP, 0.8))
+        im.rect(x0 - 2, y1 - 7, x0, y1 - 5, BRASS)                  # its buckles
+        im.rect(x0 + w, y1 - 7, x0 + w + 2, y1 - 5, BRASS)
+        sx, sy = hx1 + 1, top - 3                                   # the label's string from the handle's end
+        lx, ly = x0 + w + 4, top + 6
+        CD.line(im, sx, sy, lx + 3, ly, (200, 196, 180), 1)
+        for y in range(ly, ly + 14):                                # the label, hanging a little askew
+            off = (y - ly) // 5
+            for x in range(lx + off, lx + off + 8):
+                if y == ly and x in (lx + off, lx + off + 7):
+                    continue                                        # its clipped corners
+                im.set(x, y, shade(TAG, 1.05 - 0.02 * (y - ly)))
+            im.set(lx + off + 8, y, shade(TAG, 0.62))
+        im.disc(lx + 3.5, ly + 2.5, 1.6, shade(TAG, 0.78))           # the reinforced hole
+        im.set(lx + 3, ly + 2, (200, 196, 180))
+
+
+def n_test_table():
+    """A: the test table (solid): a small table in the eve's manner (a lino top, khaki legs and stretcher) with two
+    identical bracket clocks standing side by side on it, both at TEST_TIME; the right-hand one with a carrying strap
+    and a luggage label tied to its handle. The clocks are drawn larger than life (about twice: 22 wide), to be read."""
+    w, h = 72, 64
+    im = spr(w, h)
+    top = h - 30                                                # the table's top 30 over the floor
+    im.rect(2, top, w - 2, top + 4, LINO)
+    im.rect(2, top, w - 2, top + 1, shade(LINO, 1.35))
+    im.rect(2, top + 3, w - 2, top + 4, shade(LINO, 0.6))
+    im.rect(5, top + 4, w - 5, top + 8, shade(WOOD, 0.9))       # its apron
+    legs(im, (6, w - 9), top + 8, h, KHAKI_D, 3)
+    im.rect(8, h - 8, w - 8, h - 6, KHAKI_D)                    # the stretcher
+    grain(im, 0, top, w, h, 2, 3011)
+    bracket_clock(im, 7, top, 22, 26)
+    bracket_clock(im, 37, top, 22, 26, strap=True)
+    return im, 0
+
+
+def n_reel():
+    """A: a surveyor's line reel on its stand (a khaki tripod), most of its line paid out: the drum nearly bare, a
+    thin wrap of white cord left on it, the crank; the line runs off the drum's foot down to the floor at the stand's
+    middle (where the line on the floor begins)."""
+    w, h = 40, 56
+    im = spr(w, h)
+    for x0, x1 in ((20, 3), (20, 37), (20, 20)):                # the tripod
+        for k in range(30):
+            x = round(x0 + (x1 - x0) * k / 29)
+            im.rect(x, 26 + k, x + 2, 27 + k, KHAKI_D if x1 != 20 else KHAKI)
+    im.rect(17, 22, 24, 28, KHAKI)                              # its head, the fork
+    im.rect(10, 6, 12, 26, KHAKI_D)
+    im.rect(28, 6, 30, 26, KHAKI_D)
+    im.disc(20, 14, 10, shade(STEEL, 0.75))                     # the drum's flange, seen face on
+    im.disc(20, 14, 9, shade(STEEL, 0.95))
+    for r in (7.5, 6.5):                                        # what is left of the line on it: a thin wrap
+        for k in range(48):
+            a = 2 * math.pi * k / 48
+            im.set(round(20 + r * math.cos(a)), round(14 + r * math.sin(a)), CORD)
+    im.disc(20, 14, 5.6, shade(STEEL, 0.6))                     # the bare hub
+    im.disc(20, 14, 2, BRASS)
+    CD.line(im, 20, 14, 31, 8, BRASS_D, 2)                      # the crank and its knob
+    im.disc(32, 7, 2, (60, 40, 30))
+    for y in range(21, h):                                      # the line off the drum's foot, down to the floor
+        x = 20 + round(3 * math.sin((y - 21) / 9))
+        im.set(x, y, CORD)
+        im.set(x + 1, y, shade(CORD, 0.8))
+    return im, 0
+
+
+def _cord(im, x1, y1, x2, y2, w=3, seed=0):
+    """A white cord on the floor from (x1, y1) to (x2, y2), w wide, gently wandering, a red tag every 12."""
+    rnd = random.Random(seed)
+    n = max(1, int(math.hypot(x2 - x1, y2 - y1)))
+    ph = rnd.uniform(0, 6)
+    ux, uy = (x2 - x1) / n, (y2 - y1) / n
+    for k in range(n + 1):
+        off = 1.2 * math.sin(k / 9 + ph)
+        x, y = x1 + ux * k - uy * off, y1 + uy * k + ux * off
+        for d in range(w):
+            c = shade(CORD, 1.0 if d < w - 1 else 0.72)
+            if k % 12 in (5, 6, 7):
+                c = RED if d < w - 1 else shade(RED, 0.7)       # the line's marks
+            im.set(round(x - uy * (d - w / 2)), round(y + ux * (d - w / 2)), c)
+
+
+def n_line():
+    """A: the paid-out line lying on the floor (a flat sprite, laid along its angle: eve27.zs AjarEve27Flat), LINE_LEN
+    long, from the reel's foot to the coil at the door."""
+    im = spr(LINE_LEN, 8)
+    _cord(im, 0, 4, LINE_LEN - 1, 4, 3, 3021)
+    return im, 0
+
+
+def n_coil():
+    """A: the line's end at the door's foot, lying coiled (a flat sprite): loose loops of the white cord, its end
+    with a brass ring."""
+    im = spr(30, 26)
+    rnd = random.Random(3031)
+    for k in range(4):
+        cx, cy = 15 + rnd.uniform(-2, 2), 13 + rnd.uniform(-1.5, 1.5)
+        rx, ry = 10 - k * 1.2 + rnd.uniform(-1, 1), 8 - k * 0.8
+        for t in range(140):
+            a = 2 * math.pi * t / 140
+            x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+            im.set(round(x), round(y), CORD)
+            im.set(round(x), round(y + 1), shade(CORD, 0.7))
+    for t in range(10):                                         # the end, out of the coil, a brass ring on it
+        im.set(24 + t // 2, 13 + t, CORD)
+    im.disc(29, 23, 2, BRASS)
+    _cord(im, 0, 13, 6, 13, 3, 3032)                            # where the line comes in
+    return im, 0
+
+
+def n_log_page():
+    """A: the log page pinned up over the table (a wall thing, 40 by 52): a ruled sheet, a heading bar, lines of
+    handwriting too small to read, and two small clock faces drawn on it showing the same time (TEST_TIME), side by
+    side with a stroke between. No word can be read on it (the words are USE's: eve27.zs AjarEve27Log)."""
+    w, h = 40, 52
+    im = spr(w + 1, h + 1)
+    paper(im, 0, 0, w, h, c=(222, 214, 186), seed=3041)
+    im.rect(4, 5, w - 4, 9, shade(RED, 0.85))                   # the heading bar
+    rnd = random.Random(3042)
+    for x in range(6, w - 8, 3):                                # a scrawl on it, too small to read
+        im.set(x, 7, shade(PALE, 1.0 + 0.05 * rnd.random()))
+    for y in range(12, h - 3, 4):                               # the ruled lines, faint blue
+        im.rect(3, y, w - 3, y + 1, (168, 176, 196))
+    im.rect(8, 11, 9, h - 3, (196, 120, 120))                   # the margin
+    hand = (52, 56, 80)
+    for y in range(11, h - 4, 4):
+        if 22 <= y <= 34:
+            continue                                            # (the drawing's rows)
+        x = 10
+        end = rnd.randrange(w - 12, w - 4)
+        while x < end:
+            k = rnd.randrange(2, 6)
+            for i in range(k):
+                im.set(x + i, y - (1 if (x + i) % 3 == 0 else 0), hand)
+            x += k + rnd.randrange(1, 3)
+    dial(im, 15, 28, 5.6, ink=INK)                              # the two clocks drawn, alike
+    dial(im, 30, 28, 5.6, ink=INK)
+    im.rect(21, 27, 24, 28, hand)                               # an equals stroke between them
+    im.rect(21, 29, 24, 30, hand)
+    return im, 0
+
+
+def n_ruler():
+    """C: the time ruler (a wall thing, 140 by 74): a pale board in its frame (140 by 52), a ruler of years across it,
+    0 at its left and 10 at its right (figures only), the same small outline of this house standing on each mark, the
+    ten-year door's clock (its dial in little) on the way between them with an arrow from 0 to 10. Above the ruler,
+    off it, pinned to the wall over the board's top edge, a small black card in Doom's automap's hand (red lines on
+    black, a jagged cave) with one red thread down to each house: the same card reached from both."""
+    W, H = 140, 74
+    im = spr(W + 1, H + 1)
+    by = 22                                                     # the board's top
+    board(im, 0, by, W, H, seed=3051)
+    ly = 58                                                     # the ruler's line
+    x0, x10 = 18, W - 18
+    im.rect(x0 - 4, ly, x10 + 5, ly + 2, INK)
+    for k in range(11):
+        x = round(x0 + (x10 - x0) * k / 10)
+        ln = 5 if k in (0, 5, 10) else 3
+        im.rect(x, ly + 2, x + 1, ly + 2 + ln, INK)
+    figures(im, "0", x0 + 0.5, ly + 4, INK, 2)
+    figures(im, "10", x10 + 0.5, ly + 4, INK, 2)
+    for hx in (x0, x10):                                        # the house, the same twice
+        house(im, hx, ly)
+    cx = (x0 + x10) // 2                                        # the ten-year clock on the way between them
+    ay = ly - 10
+    CD.line(im, x0 + 14, ay, cx - 10, ay, INK, 1)
+    CD.line(im, cx + 10, ay, x10 - 15, ay, INK, 1)
+    for k in range(4):                                          # the arrow's head, at 10
+        im.rect(x10 - 15 - k, ay - k, x10 - 14 - k, ay + k + 1, INK)
+    dial(im, cx, ay, 8, hm=(10, 10))
+    # the card: black, Doom's automap's red lines, a jagged cave; pinned over the board's top edge
+    kx0, ky0, kx1, ky1 = cx - 19, 0, cx + 19, by + 5
+    im.rect(kx0 + 1, ky0 + 1, kx1 + 1, ky1 + 1, SHADOW)
+    im.rect(kx0, ky0, kx1, ky1, (8, 8, 8))
+    cave = [(4, 18), (7, 9), (12, 11), (15, 4), (21, 7), (25, 3), (31, 8), (34, 14), (30, 20), (33, 24), (24, 24),
+            (20, 21), (14, 24), (9, 22)]
+    pts = [(kx0 + x, ky0 + y) for x, y in cave]
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        CD.line(im, a[0], a[1], b[0], b[1], (252, 0, 0), 1)
+    inner = [(13, 16), (17, 13), (22, 15), (21, 19), (16, 19)]   # a ledge in it (the automap's brown: a step)
+    pts = [(kx0 + x, ky0 + y) for x, y in inner]
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        CD.line(im, a[0], a[1], b[0], b[1], (188, 120, 72), 1)
+    im.disc(cx, ky0 + 2, 1.5, (230, 230, 220))                  # its pin
+    # the two threads, red, from the card's foot down to each house's roof, a pin at each end
+    for hx, kx in ((x0, kx0 + 3), (x10, kx1 - 3)):
+        CD.line(im, kx, ky1 - 1, hx, ly - 19, (200, 30, 26), 1)
+        im.disc(hx, ly - 19, 1.3, (200, 30, 26))
+        im.disc(kx, ky1 - 1, 1.3, (200, 30, 26))
+    return im, 0
+
+
+def house(im, cx, foot):
+    """This house in little, standing on a ruler's mark: a long block of two storeys with a pitched roof, its windows
+    and a door, in ink (the same drawing at 0 and at 10)."""
+    w, hgt = 22, 12
+    x1, x2 = cx - w // 2, cx + w // 2
+    im.rect(x1, foot - hgt, x2 + 1, foot, (232, 226, 206))
+    im.frame(x1, foot - hgt, x2 + 1, foot, INK, 1)
+    for k in range(7):                                          # the roof
+        im.rect(x1 + 1 + k, foot - hgt - k - 1, x2 - k, foot - hgt - k, INK if k in (0, 6) else (150, 64, 48))
+        im.set(x1 + k, foot - hgt - k, INK)
+        im.set(x2 - k, foot - hgt - k, INK)
+    for wx in (x1 + 3, x1 + 8, x2 - 9, x2 - 4):                 # windows, two rows
+        im.rect(wx, foot - hgt + 2, wx + 2, foot - hgt + 4, INK)
+    for wx in (x1 + 3, x2 - 4):
+        im.rect(wx, foot - 6, wx + 2, foot - 4, INK)
+    im.rect(cx - 1, foot - 6, cx + 2, foot, INK)                # the door
+
+
+# B: two gauges clamped on The Chasm's door (BIGDOOR3, 128 by 128), drawn as a patch (AJEVGA, 128 by 56) laid over id's
+# texture in TEXTURES (the sprite AJHG A0 and the picture in the hand AJHHG6: hinge.zs ShowDoor, Hand). A brass clamp
+# across the leaf, iron jaws over its two edges; on it two round dials of the Institute's make (the ten-year door's
+# family: a brass bezel, a cream face, dark ticks), a small symbol plate over each. Left: a clock over it, a scale of
+# years 0, 5, 10 (figures), its needle resting on 0. Right: a ruler with an arrow over it, a scale of distance (ticks,
+# a red band at its end), its needle hard over past the end of the scale, bent against the stop pin. No word.
+GAUGE_W, GAUGE_H, GAUGE_Y = 128, 60, 42        # the patch's size and its row in the 128 by 128 face (its foot 26 up)
+IRON_D = (40, 40, 38)
+NEEDLE = (180, 30, 24)
+
+
+def gauge_dial(im, cx, cy, r):
+    im.disc(cx + 1, cy + 2, r + 1, SHADOW)
+    CD.ring(im, cx, cy, r - 3, r, CD.BRASS3, 0.35)
+    CD.face(im, cx, cy, r - 3, CD.DIAL3, 0.84, int(cx))
+    return r - 3
+
+
+def scale_ticks(im, cx, cy, rf, a0, a1, n, every):
+    for k in range(n + 1):
+        deg = a0 + (a1 - a0) * k / n
+        ln = 5 if k % every == 0 else 3
+        xa, ya = CD.polar(cx, cy, rf - 0.5, deg)
+        xb, yb = CD.polar(cx, cy, rf - ln, deg)
+        CD.line(im, xa, ya, xb, yb, INK, 2 if k % every == 0 else 1)
+
+
+def gauges():
+    im = Img(GAUGE_W, GAUGE_H, (0, 0, 0, 0))
+    cy, r = 36, 22
+    by = cy + 6                                                 # the clamp's bar, behind the dials
+    im.rect(0, by + 1, GAUGE_W, by + 9, SHADOW)
+    im.rect(0, by, GAUGE_W, by + 7, CD.BRASS3)
+    im.rect(0, by, GAUGE_W, by + 1, shade(CD.BRASS3, 1.25))
+    im.rect(0, by + 6, GAUGE_W, by + 7, shade(CD.BRASS3, 0.55))
+    for x in (10, 64, 118):                                     # its screws
+        im.disc(x, by + 3.5, 1.2, shade(CD.BRASS3, 0.5))
+    for x0 in (0, GAUGE_W - 8):                                 # the iron jaws over the leaf's edges, their screws
+        im.rect(x0, by - 6, x0 + 8, by + 13, IRON_D)
+        im.rect(x0 + 1, by - 5, x0 + 7, by - 4, shade(IRON_D, 1.6))
+        im.rect(x0 + 2, by + 13, x0 + 6, by + 17, (70, 70, 66))
+        im.rect(x0 - 1, by + 16, x0 + 9, by + 18, (70, 70, 66))
+    a0, a1 = -90, 90                                            # each scale's sweep (0 at the top, degrees clockwise)
+    # the left dial: years, 0 to 10, the needle resting on 0
+    cx = 36
+    rf = gauge_dial(im, cx, cy, r)
+    scale_ticks(im, cx, cy, rf, a0, a1, 10, 5)
+    for v, deg, rr in (("0", -116, rf - 8), ("5", 0, rf - 9), ("10", 116, rf - 8)):
+        x, y = CD.polar(cx, cy, rr, deg)
+        figures(im, v, x, round(y - 2), INK, 1)
+    xn, yn = CD.polar(cx, cy, rf - 2, a0)
+    CD.line(im, cx, cy, xn, yn, NEEDLE, 2)
+    im.disc(cx, cy, 2.6, shade(CD.BRASS3, 0.8))
+    # the right dial: distance, ticks only, a red band at the end; the needle hard over past it, bent at the stop
+    cx = 92
+    rf = gauge_dial(im, cx, cy, r)
+    scale_ticks(im, cx, cy, rf, a0, a1, 12, 4)
+    for k in range(50):
+        deg = 66 + 24 * k / 49
+        for rr in (rf - 1.0, rf - 2.0, rf - 3.0):
+            x, y = CD.polar(cx, cy, rr, deg)
+            im.set(round(x), round(y), (196, 36, 28))
+    xs, ys = CD.polar(cx, cy, rf - 3, 124)                      # the stop pin
+    im.disc(xs, ys, 1.8, IRON_D)
+    xm, ym = CD.polar(cx, cy, rf - 6, 119)                      # the needle, hard over and bent against the pin
+    CD.line(im, cx, cy, xm, ym, NEEDLE, 2)
+    xt, yt = CD.polar(cx, cy, rf - 1.5, 108)
+    CD.line(im, xm, ym, xt, yt, NEEDLE, 1)
+    im.disc(cx, cy, 2.6, shade(CD.BRASS3, 0.8))
+    # the symbol plates over the dials: a clock (the ten-year door's dial in little), a ruler with an arrow
+    for cx in (36, 92):
+        im.rect(cx - 10, 1, cx + 12, 14, SHADOW)
+        im.rect(cx - 11, 0, cx + 11, 13, PALE)
+        im.frame(cx - 11, 0, cx + 11, 13, BRASS_D, 1)
+    dial(im, 35.5, 6.5, 5.2, hm=(10, 10))
+    im.rect(83, 7, 101, 8, INK)
+    for x in range(84, 98, 3):
+        im.rect(x, 4, x + 1, 7, INK)
+    for k in range(4):
+        im.rect(100 - k, 7 - k, 101 - k, 8 + k, INK)
+    return im
+
+
+def gauge_textures():
+    """TEXTURES for B: The Chasm's door with the gauges on it, as AJH6 and AJHH6 are made (gfx_hinge.make: BIGDOOR3
+    from the IWAD by name, 128 by 128, scaled to the 64 by 96 of Ajar's door pictures)."""
+    face, w, h = "BIGDOOR3", 128, 128
+    body = f'\tPatch "{face}", 0, 0\n\tPatch "AJEVGA", 0, {GAUGE_Y}\n'
+    sx, sy = w / 64, h / 96
+    return ("\n// MAP27, The Chasm's door with the Institute's gauges clamped on it (tools/gfx_eve27.py, AJAR_DOORTEST27 B)\n"
+            f"Sprite AJHGA0, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset {w // 2}, {h}\n{body}}}\n"
+            f"Graphic AJHHG6, {w}, {h}\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
+
+
+FLAT = ("dt_line", "dt_coil")           # flat sprites (AjarEve27Flat): their origin the picture's middle
+
+
 # === the table: every thing, in frame order ================================================================
 def _boiler():
     im = L4.wall("boiler", 176)
@@ -755,7 +1136,15 @@ ART = [
     ("plate_reading", lambda: n_plate("READING ROOM", sc=1)),
     ("plate_trials", lambda: n_plate("TRIALS HALL", sc=2)),
     ("plate_offices", lambda: n_plate("OFFICES", sc=2)),
-] + [(f"bay{n}", (lambda n: lambda: n_bay_number(n))(n)) for n in range(1, 33)]
+] + [(f"bay{n}", (lambda n: lambda: n_bay_number(n))(n)) for n in range(1, 33)] + [
+    # MAP27, The Chasm's door: the Institute's tests of it (AJAR_DOORTEST27: eve27.py doortests)
+    ("dt_table",    n_test_table),                               # A: the table with its two clocks (solid)
+    ("dt_reel",     n_reel),                                     # A: the line reel on its stand
+    ("dt_line",     n_line),                                     # A: the line on the floor (flat)
+    ("dt_coil",     n_coil),                                     # A: its end, coiled at the door's foot (flat)
+    ("dt_log",      n_log_page),                                 # A: the log page (USE: eve27.zs AjarEve27Log)
+    ("dt_ruler",    n_ruler),                                    # C: the time ruler and the black card
+]
 FRAME_OF = {k: i for i, (k, _) in enumerate(ART)}
 assert len(ART) <= 26 * len(SPRS), len(ART)
 
@@ -882,12 +1271,15 @@ def make(out):
     eve's things are switched on, tools/eve27.py)."""
     for i, (key, _) in enumerate(ART):
         im, base = painted(key)
-        out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h))
+        out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h // 2) if key in FLAT else (im.w // 2, im.h))
     out["textures/AJEVHO.png"] = hoist().png()
     out["textures/AJEVD1.png"] = depth(True).png()
     out["textures/AJEVD2.png"] = depth(False).png()
     out["textures/AJEVSC.png"] = gallery_scale().png()
     out["flats/AJEVKR.png"] = roof_light_pane().png()
+    out["patches/AJEVGA.png"] = gauges().png()                  # B: The Chasm's door's gauges (AJHG, AJHHG6)
+    if "textures.txt" in out:
+        out["textures.txt"] = out["textures.txt"] + gauge_textures().encode()
 
 
 if __name__ == "__main__":

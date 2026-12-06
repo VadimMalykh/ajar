@@ -551,6 +551,8 @@ DoomEdNums
 	20300 = AjarEve27
 	20301 = AjarEve27Wall
 	20302 = AjarEve27Solid
+	20303 = AjarEve27Flat       // the door's tests (AJAR_DOORTEST27): a flat sprite on the floor
+	20304 = AjarEve27Log        // ... the log page, read by USE
 }
 
 // MAP25's machine hall and the ledger at the brass frame (tools/map_opendoor_machine.py, src/zscript/ledger25.zs)

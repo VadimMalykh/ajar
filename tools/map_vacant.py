@@ -285,7 +285,8 @@ def eve_look(p):
             s["lightlevel"] = min(240, s["lightlevel"] + H.EVE_LIGHT)
     if look:
         look27.apply(p, DOORS, look)
-        eve27.dress(p, DOORS)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on
+        eve27.dress(p, DOORS)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on;
+                                                # The Chasm's door's tests (AJAR_DOORTEST27): none unless asked
 
 
 def house(wadf, xl, eve):

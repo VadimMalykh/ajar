@@ -10,6 +10,8 @@
 #   AJAR_CLASSIC_OUT=... AJAR_THINGS27=1 tools/classic.py               -> all
 #   tools/board27_shots.sh off <ajar.pk3> <classic-off.pk3> <board>; ... groups ...; ... all ...
 #   docker ... ajar-pil python3 tools/board27_page.py page <board>
+# PAGE=tools/board27d_page.py: the door's tests' board instead (its VIEWS, 104 to 122: AJAR_DOORTEST27, tools/eve27.py
+# doortests; runs off, log1 (A,B,C), log2 (A2,B,C)). TIMEOUT (seconds, default 900): MODE 9 shoots 123 views.
 set -e -o pipefail
 name="$1"; B="$4"
 [ -n "$name" ] && [ -f "$2" ] && [ -f "$3" ] && [ -n "$B" ] || { echo "usage: $0 <name> <ajar.pk3> <classic.pk3> <board dir>"; exit 2; }
@@ -23,7 +25,7 @@ rm -rf "$raw" "$B/$name"; mkdir -p "$raw"
 U="$(id -u):$(id -g)"
 IWAD="${IWAD:-$HOME/.config/gzdoom/doom2.wad}"
 docker image inspect ajar-tools >/dev/null 2>&1 || docker build -q -t ajar-tools tools >/dev/null
-docker run --rm -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
+docker run --rm --memory 3g --memory-swap 3g -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
   -v "$(dirname "$pk3")":/pa:ro -v "$(dirname "$cl")":/pc:ro -v "$raw":/out -e HOME=/tmp/home \
   -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 -e PK3="$(basename "$pk3")" -e CL="$(basename "$cl")" \
   -e TIMEOUT="${TIMEOUT:-900}" ajar-tools \
@@ -33,7 +35,7 @@ docker run --rm -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iw
     > /out/log.txt 2>&1; echo "exit=$?"; chmod -R a+rw /out'
 grep -E "map27Done|rror|nvalid" "$raw/log.txt" || true
 L="${LOGS:-$B}"; mkdir -p "$L"; cp "$raw/log.txt" "$L/log_board27_$name.txt"      # (LOGS: elsewhere than the board)
-docker run --rm -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
-  python3 tools/board27_page.py shots "/b/raw_$name" "/b/$name"
+docker run --rm --memory 3g --memory-swap 3g -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
+  python3 "${PAGE:-tools/board27_page.py}" shots "/b/raw_$name" "/b/$name"
 rm -rf "$raw"
 echo "board $name: $(ls "$B/$name"/view_*.jpg | wc -l) views"
