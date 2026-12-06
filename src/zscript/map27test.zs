@@ -37,6 +37,13 @@
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout of MODE 1, by script)
 //      and taken AFTER with the blue card: the level ends to MAPINFO's next.
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
+//  10  The Chasm's card and its music at the step (map27.zs; a try-out): on the eve The Chasm's door hung in doorway 3
+//      and walked through: the card up, MAP24's music at once; the card whole at 1 s, gone at 4 s; out and in again
+//      within 20 s: no card, the music at once both ways; AFTER doorway 3's old self walked through 20 s on: the card
+//      again, the music at once both ways; put into the cavern by script (any way in): the card; saved there with the
+//      card up, put out, loaded: no card at the load, no change of music (tools/smoke_MAP27_10.cfg takes three shots,
+//      saves and loads). With ajar_chasm_card 0 every check wants the old way: no card, the eve's music in The Chasm,
+//      AFTER MAP24's only after the wait.
 // id's monsters are held still in every mode (Deactivate: dormant); the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
@@ -256,6 +263,7 @@ class Map27Test : HingeTest
 		else if (mode == 7) Secret(mo);
 		else if (mode == 8) PlainAfterSecret(mo);
 		else if (mode == 9) Views27(mo);
+		else if (mode == 10) ChasmCard(mo);
 		PathTick();
 		Drive27(mo);
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -933,6 +941,131 @@ class Map27Test : HingeTest
 		if (At()) Check("afterOutInW", mo.CurSector == level.PointInSector(A(-632, -1380)), Where(mo));
 	}
 
+	// === MODE=10: The Chasm's card and its music at the step (map27.zs; each check wants what ajar_chasm_card says) ====
+	bool cardOn, cardUpSeen, cardAfterLoad, movedOut, doneLoad;
+	transient bool unloaded;             // set before the save; false again from a load on (not in the save)
+	int stepFrom, cardFrom, cardGoneAt, savedCards, loadTics, cardShot;
+	string CardS() { return String.Format("card up %d alpha %.2f from %d (shown %d, the last at %d); music %s (changes %d, the last at %d); now %d", lv.CardUp(), lv.CardAlpha(), lv.cardAt, lv.cards, lv.cardLast, c.playing, c.musicChanges, c.musicAt, level.maptime); }
+	// the card as wanted after a step in: up and new since stepFrom (n shown in all), or none at all (the cvar 0)
+	bool CardNew(int n) { return cardOn ? lv.CardUp() && lv.cardAt > stepFrom && lv.cards == n : !lv.CardUp() && lv.cards == 0; }
+	bool NoCard(int n) { return !lv.CardUp() && lv.cards == (cardOn ? n : 0); }
+	// the music changed at the step (since stepFrom) to `want`, or (old) `old` playing
+	bool MusicAtStep(string want, string old) { return cardOn ? c.playing == want && c.musicAt > stepFrom : c.playing == old; }
+	void Shot(string what) { cardShot++; Info(String.Format("shot %d now (tic %d, maptime %d): %s; ", cardShot, tic, level.maptime, what) .. CardS() .. "; " .. Where(mo_())); }
+	void ChasmCard(Actor mo)
+	{
+		if (At())
+		{
+			cardOn = Map27.CardOn();
+			Info(String.Format("ajar_chasm_card %d; The Chasm's boxes AFTER (%.0f,%.0f)-(%.0f,%.0f), the eve (%.0f,%.0f)-(%.0f,%.0f), its music %s",
+				cardOn, lv.boxX0[0], lv.boxY0[0], lv.boxX1[0], lv.boxY1[0], lv.boxX0[1], lv.boxY0[1], lv.boxX1[1], lv.boxY1[1], lv.chasmTrack));
+			Check("cardChasmByPlace", lv.InChasm(K(-1170, -772, 1)) && lv.InChasm(K(-1170, -772, 2)) && lv.InChasm(K(-2944, 448, 2)) && lv.InChasm(Off(EX + CH, 24)) && lv.InChasm(Off(AX + CH, 24))
+				&& lv.InChasm(Off(DK_E, 24)) && !lv.InChasm(A(-1312, 2080)) && !lv.InChasm(E(-1312, 2080)) && !lv.InChasm(E(-2096, -500)) && !lv.InChasm(A(-2096, -500))
+				&& !lv.InChasm(Off(EF + 3, 24)) && !lv.InChasm(Off(EX + 1, 24)) && lv.chasmTrack == "D_THEDA3", "");
+		}
+		// the eve: The Chasm's door taken in the cave, hung in doorway 3
+		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At())
+		{
+			Check("cardDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3), SaidNow());
+			Check("cardNoneInTheHouseEve", NoCard(0) && c.playing == "AJM_EMY3" && TimeOf(mo) == AjarHinge.EVE, CardS());
+			stepFrom = level.maptime;
+			Console.MidPrint(smallfont, "");      // (no door's words on the shot)
+		}
+		// ... walked through: the card, MAP24's music at once
+		Walk(mo, "cardEveWalkIn", EF + 3, EX + CH, 22);
+		if (At())
+		{
+			Check("cardUpAtTheStepInEve", CardNew(1) && InChasm(mo, 2), CardS());
+			Check("musicChasmAtTheStepInEve", MusicAtStep("D_THEDA3", "AJM_EMY3"), CardS());
+			cardFrom = lv.cardAt;
+			Shot("the eve, just inside The Chasm by its door in doorway 3");
+		}
+		// standing: whole at 1 s, gone by 4 s (and so at 5 s)
+		if (Seg(200))
+		{
+			if (lv.CardUp()) cardUpSeen = true;
+			else if (cardUpSeen && !cardGoneAt) cardGoneAt = level.maptime;
+			if (tt == 25) Check("cardWholeAtOneSecond", cardOn ? lv.CardAlpha() == 1 && level.maptime - cardFrom < 50 : NoCard(0), CardS());
+			if (tt == 199) Check("cardGoneAfterFourSeconds", cardOn ? !lv.CardUp() && cardGoneAt - cardFrom == 140 && level.maptime - cardFrom >= 175 : NoCard(0) && !cardUpSeen,
+				String.Format("gone at %d, %d tics after it came; ", cardGoneAt, cardGoneAt - cardFrom) .. CardS());
+		}
+		// out and in again within 20 s: no card either way; the music at the step both ways
+		if (At()) stepFrom = level.maptime;
+		Walk(mo, "cardEveWalkOut", EX + CH, EF + 3, 22);
+		if (At()) { Check("cardNoneGoingOutEve", NoCard(1), CardS()); Check("musicHouseAtTheStepOutEve", MusicAtStep("AJM_EMY3", "AJM_EMY3"), CardS()); stepFrom = level.maptime; }
+		Walk(mo, "cardEveWalkInAgain", EF + 3, EX + CH, 22);
+		if (At())
+		{
+			Check("cardNoneAgainWithin20s", NoCard(1) && (!cardOn || level.maptime - lv.cardLast < Map27.CARD_GAP), CardS());
+			Check("musicChasmAtTheStepInAgainEve", MusicAtStep("D_THEDA3", "AJM_EMY3"), CardS());
+			stepFrom = level.maptime;
+		}
+		Walk(mo, "cardEveWalkOutAgain", EX + CH, EF + 3, 22);
+		if (At()) Check("musicHouseAtTheStepOutAgainEve", MusicAtStep("AJM_EMY3", "AJM_EMY3") && NoCard(1), CardS());
+		// AFTER, more than 20 s after the card: doorway 3's old self (id's door, the yellow card's lock) onto The Chasm
+		Seg(720);
+		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39) { Check("cardNoneInTheHouseAfter", NoCard(1) && c.playing == "D_ROMER2" && Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), CardS()); stepFrom = level.maptime; Console.MidPrint(smallfont, ""); }
+		Walk(mo, "cardAfterWalkIn", AF + 3, AX + CH, 22);
+		if (At())
+		{
+			mo.TakeInventory("YellowCard", 99);
+			Check("cardUpAtTheStepInAfter", CardNew(2) && InChasm(mo, 1), CardS());
+			Check("musicChasmAtTheStepInAfter", MusicAtStep("D_THEDA3", "D_ROMER2"), CardS());
+			Shot("AFTER, just inside The Chasm by doorway 3's old self");
+		}
+		Seg(80);
+		if (At()) stepFrom = level.maptime;
+		Walk(mo, "cardAfterWalkOut", AX + CH, AF + 3, 22);
+		if (At()) Check("musicHouseAtTheStepOutAfter", MusicAtStep("D_ROMER2", "D_ROMER2") && lv.cards == (cardOn ? 2 : 0), CardS());     // (the card of the step in may still be fading: no new one)
+		// any way in: put into the cavern by script on the eve (20 s on), at the ledges' mouth looking over them
+		Seg(720);
+		if (At()) { stepFrom = level.maptime; PoseK(mo, 2, -1170, -772, 180); }
+		if (Seg(3) && tt == 2)
+		{
+			Check("cardUpPutInTheCavernEve", CardNew(3) && InChasm(mo, 2), CardS());
+			Check("musicChasmPutInEve", cardOn ? c.playing == "D_THEDA3" : c.playing == "AJM_EMY3", CardS());
+			Shot("the eve, put at the ledges' mouth in corridor 50, looking west over the cavern");
+		}
+		// saved there with the card up (the cfg saves on ajar_flipsave), put out (the eve's house), loaded: no card at the
+		// load, the music as saved
+		if (At())
+		{
+			savedCards = lv.cards;
+			Info("saving in The Chasm: " .. CardS());
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+		}
+		if (At()) unloaded = true;
+		if (Seg(5000))
+		{
+			// (the cvars are in the save: ajar_flipphase is 0 again at the load until the cfg sets 2; `unloaded` is
+			// transient: false from the load on)
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !movedOut)
+			{
+				movedOut = true;
+				Info("saved; " .. CardS());
+				PoseT(mo, 2, -600, -300, 90);
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (!unloaded && !doneLoad)
+			{
+				if (lv.CardUp()) cardAfterLoad = true;
+				if (loadTics++ == 0) Info("loaded: " .. CardS() .. "; " .. Where(mo));
+				if (ph == 2 && loadTics >= 40)
+				{
+					doneLoad = true;
+					Check("cardNoneAtTheLoad", !cardAfterLoad && lv.cards == savedCards && lv.chasmWas && InChasm(mo, 2), String.Format("%d tics since the load; ", loadTics) .. CardS() .. "; " .. Where(mo));
+					Check("musicAsSavedAtTheLoad", c.playing == (cardOn ? "D_THEDA3" : "AJM_EMY3"), CardS());
+					Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+					CVar.FindCVar("ajar_done").SetInt(1);
+				}
+			}
+		}
+	}
+
 	// === MODE=6: The Chasm ========================================================================================
 	Array<Line> padL;
 	Array<int> padT;
@@ -997,13 +1130,14 @@ class Map27Test : HingeTest
 		if (Seg(40) && tt == 39) Check("afterD3OpensOntoTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
 		Walk(mo, "afterD3IntoTheChasm", AF + 3, AX + CH, 22);
 		if (At()) { mo.TakeInventory("YellowCard", 99); Check("afterInTheChasm", InChasm(mo, 1), Where(mo)); }
-		// music by place (the wait shortened for the test): AFTER The Chasm MAP24's, the house MAP27's; the eve its own
+		// music by place (the wait shortened for the test): AFTER The Chasm MAP24's, the house MAP27's; the eve its own (with
+		// ajar_chasm_card 1, map27.zs: MAP24's at both times, at the step; MODE 10 tests that)
 		if (At()) c.musicMinTest = 1;
 		if (Seg(150) && tt == 149) Check("musicChasmAfter", c.playing == "D_THEDA3", c.playing .. "; " .. Where(mo));
 		if (At()) PoseT(mo, 1, -600, -300, 90);
 		if (Seg(150) && tt == 149) Check("musicHouseAfter", c.playing == "D_ROMER2", c.playing .. "; " .. Where(mo));
 		if (At()) PoseK(mo, 2, -1136, -900, 90);
-		if (Seg(10) && tt == 9) { Check("musicChasmEve", c.playing == "AJM_EMY3", c.playing .. "; " .. Where(mo)); c.musicMinTest = 0; }
+		if (Seg(10) && tt == 9) { Check("musicChasmEve", c.playing == (Map27.CardOn() ? "D_THEDA3" : "AJM_EMY3"), c.playing .. "; " .. Where(mo)); c.musicMinTest = 0; }     // (MAP24's with ajar_chasm_card 1)
 		// the ledges walked on the eve with a wide door in hand (door 1)
 		if (At()) { PoseK(mo, 2, -1110, -772, 180); Carry(door[1]); }
 		GoK("eveLedgesWithAWideDoor", Ledge(), 2, 900, -2944, 448);

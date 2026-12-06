@@ -47,6 +47,7 @@ class AjarClassic : EventHandler
 	bool waitAll;
 	string ownMusic;
 	bool lastFight;
+	bool chasmWas;           // MAP27: the player in The Chasm on the last tic, as its music goes (Map27.ChasmMusic)
 
 	static AjarClassic Get() { return AjarClassic(EventHandler.Find("AjarClassic")); }
 	static int PieceAt(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
@@ -104,6 +105,9 @@ class AjarClassic : EventHandler
 	// music, the player's time changed since the last tic (a door to another time, the music lever th.musicOff), the
 	// last fight (lastFight); the 30 s then count from it. (The reel, time.zs, and then.zs's music by time are not
 	// this handler's.)
+	// MAP27 alone (map27.zs, "The Chasm announces itself", a try-out; the cvar ajar_chasm_card, else as above): in The
+	// Chasm's piece MAP24's own music at both times (Map27.ChasmMusic), and the step into or out of it is an event, both
+	// ways. Not while the music lever has the music off the time (th.musicOff: by place with the wait, as before).
 	override void WorldTick()
 	{
 		if (CVar.GetCVar("ajar_autotest").GetInt() == 7) Console.Printf("AJARTEST info %s tic %d at %d ms", level.mapname, level.maptime, MSTime());
@@ -111,6 +115,7 @@ class AjarClassic : EventHandler
 		if (!mo) return;
 		string m = mo.CurSector.GetUDMFString('user_music');
 		int t = -1;              // the player's time, -1 on a level of one time
+		bool chasmStep = false;  // MAP27: into or out of The Chasm since the last tic (below)
 		let th = AjarThenHandler.Get();
 		if (th && th.ready && th.when)
 		{
@@ -125,9 +130,18 @@ class AjarClassic : EventHandler
 				m = th.nowMusic;
 				if (lk && lk.ready && doomMusic != "" && doomMusic != m && lk.IsTaken(AjarLeakHandler.RegionOf(mo.CurSector))) m = doomMusic;
 			}
+			Map27 lv = null;
+			if (!th.musicOff) lv = Map27.Get();
+			if (lv)
+			{
+				string km = lv.ChasmMusic(mo.pos.xy);
+				if (km != "") m = km;
+				chasmStep = (km != "") != chasmWas;
+				chasmWas = km != "";
+			}
 		}
 		else if (waitAll && (lastFight || m == "")) m = ownMusic;
-		bool event = playing == "" || t + 1 != timeWas || waitAll && lastFight;
+		bool event = playing == "" || t + 1 != timeWas || waitAll && lastFight || chasmStep;
 		timeWas = t + 1;
 		if (m == "" || m == playing) { doomWant = ""; doomWaited = 0; return; }
 		if (!event)
