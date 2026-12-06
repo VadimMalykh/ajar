@@ -41972,3 +41972,42 @@ on A's doorways, **D-B** on B's.
 3. The yellow card is still needed by no way out in any variant: the Flip's choice never has to last ten years.
 4. T or T2: no difference in what can be lost (none in A, B, C; D's losses are not the tenant's).
 5. The far doorway's reading for A, B, C: both work (fewer end layouts "to the eve only").
+
+## MAP27, the second version: the outline after the model (Claude on Fable, 2026-12-06; A or B asked of Vadim)
+
+Read with "the outline", "the survey and the model" and "Variants A, B, C" above. What stands now:
+
+1. **The hall is the south-east hall** (HL): the row of three frames in its east wall (R1: id's line 409, x 1984,
+   y -128..320), the burst wall the other half of that wall (B1), the found door and its room behind it. The store,
+   the octagon and the cave are out (the survey; ST and CV lose states in every variant).
+2. **The tenant by rule T**: nothing waits in the gatehouse; when the gate is whole on the eve and no tenant is alive
+   in the hall, one comes through into the hall and stays there. Killed there, the wall AFTER is whole, and the next
+   whole gate brings another: so a kill never loses the secret (the model, with kills: 0 lost). T2 (one comes also
+   when the player returns to the eve with the gate still whole) changes nothing in what can be lost; taken only if
+   the lab shows the hall empty too often.
+3. **The leaves**: one leans in the cave, one in the store, one on The Chasm's far platform beside YELLOW. So the
+   ledges on the eve are needed by the plain way (YELLOW) and by the secret way (the leaf): The Chasm is no longer
+   optional, and with The Chasm at war and one place (task `map27-chasm-war`) its fight is fought once.
+4. **The far doorway**: a door hung there opens onto its place on the eve only (both readings work; this one leaves
+   fewer end layouts, 96 or 50, and is the one a player can be told).
+5. **Variant D (The Chasm as a way between the hours) is dropped**: 434 states lost (the player AFTER with the found
+   door in hand and no way back), 12 still lost with both mendings; and Vadim did not take it as an explanation.
+6. **Variant C is dropped**: its plain way hangs the Flip once and never turns it, so the level's new door would be
+   passed without being understood.
+7. **A or B: asked of Vadim.** A keeps doorway 2 (yard south): plain 10 moves and 2 journeys, secret 14 + lever and
+   4 journeys. B walls doorway 2 (VIOLET starts in D1): plain 10 moves with 4 journeys or 11 with 2, secret 14 + lever
+   and 4; the first walk AFTER reaches no card at all (the store and the hall are both behind the Flip, not hung
+   yet), so the level says "go back ten years" at once; the yellow card buys a move. **Claude's advice: B.** In A the
+   frames in the west part are plenty and the Flip is one door among spares.
+8. **Honest about the Flip** (the model, every variant): against two plain doors it costs one door move and no
+   journey, and the yellow card is needed in no way out, so its choice never has to last ten years. In this level the
+   Flip is a new thing to understand (hung again it turns), not a knot. The knot of the second version is the gate:
+   three leaves fetched one at a time, the order, the tenant, the burst wall.
+9. **The secret is the longer way in every variant** (4 moves and 2 journeys more; Vadim's "should be the opposite").
+
+**Before the build** (after `map27-chasm-war` is merged: the gate is hinge.zs's, and that task changes it): the gate
+lab on HINGE (three frames flush at 128, three Doom leaves, in order one opening of 384; a spider mastermind coming
+through by rule T and held on the hall's side; posts at the seams out of order; the wall AFTER burst or whole by what
+the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
+gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
+
