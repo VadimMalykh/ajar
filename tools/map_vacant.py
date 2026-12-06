@@ -23,6 +23,9 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
     ordinary colour doors, GREEN, PINK, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's
     leaves with no numeral (BIGDOOR4, BIGDOOR4, BIGDOOR1).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
+  The Chasm (chasm(): MAP24's ledge cavern behind The Chasm's door) is sewn in at both times, north of each house, and
+  is not of either time (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06): Doom's at both, the
+  two copies the same (id's tenants, items, nukage, lava, secret and lines), kept in step as one place by map27.zs.
 
 The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs):
   1  the store's: id's 44's leaf. Doorway 1 (sector 44, frame face line 215 toward the yard 42, far face 214 into the
@@ -191,8 +194,10 @@ PAD_RING, PAD_SEC = 600, 610     # + k (PIT_PADS' order: 63, 25, 54): the pads' 
                                  # a pit raised by id's lines takes its ring and pad with it (map27.zs)
 PIT_RAISERS = (320, 321, 322, 323, 597, 1093, 1098, 1099, 1100, 1101, 1102)    # id's lines that raise the pits and 62
 DAMAGE = (4, 5, 7, 11, 16)       # Doom's sector types that hurt
+HEAVY = {3003, 69, 67, 68, 66, 71, 64}    # baron, hell knight, mancubus, arachnotron, revenant, pain elemental, arch-vile
+CACODEMON = 3005                 # (tenants(): a heavier one stands in as this on skills 1 and 2)
 # id's two items on the island 64 (34: a box of rockets, 61: the radiation suit): the island stands 64 above the
-# nukage, its only neighbour, and every pad leads to corridor 50, so nobody can reach them: taken out AFTER (the
+# nukage, its only neighbour, and every pad leads to corridor 50, so nobody can reach them: taken out at both times (the
 # session, 2026-12-05: every item in the level can be had); the island stays, scenery
 ISLAND_ITEMS = (34, 61)
 
@@ -442,23 +447,46 @@ def parts(p, eve):
     p.notes.append(line + ": ok")
 
 
+def tenants(p):
+    """The Chasm's tenants by skill (PLAN.md, "MAP27: The Chasm at war at both hours, one place"): skills 3, 4 and 5 as
+    id made them; skills 1 and 2 get the monsters id gives skill 3, in id's places (and none of their own), a monster
+    heavier than a cacodemon (HEAVY) among them standing in as a cacodemon on those two skills."""
+    easy = ("skill1", "skill2")
+    for i, t in enumerate(list(p.things)):
+        if t is None or t["type"] not in C.MONSTER_TYPES:
+            continue
+        on = bool(t.get("skill3"))
+        for k in easy:
+            t.pop(k, None)
+        if not on:
+            continue
+        if t["type"] in HEAVY:
+            d = dict(t, type=CACODEMON, **{k: True for k in easy})
+            for k in ("skill3", "skill4", "skill5"):
+                d.pop(k, None)
+            p.things.append(d)
+            p.notes.append(f"thing {i} ({C.NAMES[t['type']]}): a cacodemon in its place on skills 1 and 2")
+        else:
+            t.update({k: True for k in easy})
+    p.notes.append("The Chasm's tenants: skills 1 and 2 have skill 3's")
+
+
 def chasm(wadf, xl, eve):
     """The Chasm's ledge cavern (MAP24's), at one time: cut to CHASM_KEEP, every opening to what goes sealed (Piece.trim)
     but two: The Chasm's door's far side where id's blue door stood, and the far doorway on platform 31. Every pad in the
-    nukage, and one of the same kind in each lava pit, brings the player to corridor 50. AFTER id's monsters and items,
-    the nukage and lava as id made them, id's lines that raise the pits; on the eve nobody, nothing to take, nothing
-    that hurts, those lines inert; id's look at both times."""
+    nukage, and one of the same kind in each lava pit, brings the player to corridor 50. The same at both times (PLAN.md,
+    "MAP27: The Chasm at war at both hours, one place", 2026-12-06): id's monsters (tenants(): skills 1 and 2 have
+    skill 3's) and items, the nukage and lava as id made them, id's lines that raise the pits, id's secret; id's look.
+    The two copies are kept in step as one place by map27.zs (Map27: what is killed, taken, raised or found in one is so
+    in the other; the copy at the time the player is not in is held still), and its tenants are kept in it there
+    (blockmonsters on its door's far side and on the far doorway's frame, and AjarSense does not lead them through)."""
     k = EVE_C if eve else AFTER_C
     dx = SHIFT * (2 if eve else 1) + CHASM_D[0]
     p = C.Piece(wadf, xl, CHASM, k, dx, CHASM_D[1])
     p.trim(sectors=CHASM_KEEP)
-    if not eve:
-        for i in ISLAND_ITEMS:
-            p.remove_thing(i)
-    if eve:
-        eve_rules(p)
-        for i in PIT_RAISERS:
-            p.set_line(i, None)
+    for i in ISLAND_ITEMS:
+        p.remove_thing(i)
+    tenants(p)
     # the pads: one of id's kind in each lava pit, then every teleporter of the piece to corridor 50
     for k, (pit, box) in enumerate(PIT_PADS.items()):
         p.pad(pit, box, PAD_LIKE, PAD_LINE, ids=(p.tag(PAD_RING + k), p.tag(PAD_SEC + k)))
@@ -472,9 +500,6 @@ def chasm(wadf, xl, eve):
             l["arg0"] = tid
             pads.append(i)
     p.notes.append(f"teleporters to corridor 50 (thing {tid}): lines {pads}")
-    # on the eve nothing hurts: id's damaging sectors (and the pads' rings, made like them) lose their special
-    if eve:
-        no_damage(p)
     # The Chasm's door's far side, where id's blue door 179 stood (its face, line 146, now a wall of 178): the door
     # seen shut (AJHB6) until it hangs somewhere at this time
     far = FAR0 + CHASM_DOOR + THEN_ID * (BEFORE if eve else THEN)
@@ -483,11 +508,15 @@ def chasm(wadf, xl, eve):
           trim=CHASM_FAR_TRIM)
     fl = next(l for l in p.lines if l is not None and l.get("id") == far)
     p.sides[fl["sidefront"]]["texturemiddle"] = "AJHB6"
+    fl["blockmonsters"] = True                  # (its tenants do not leave by it: shots and sight still cross)
     # the far doorway: a frame 128 wide in platform 31's east wall (line 267; sector 6 cut away), no ten-year door
     fid = DK + THEN_ID * (BEFORE if eve else THEN)
     line, at = DK_CUT
     p.cut(line, at, fid, fid - THEN_ID if eve else fid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
           trim=DK_TRIM, only=NO_TENYEAR)
+    fl = next(l for l in p.lines if l is not None and l.get("id") == fid)
+    fl["blockmonsters"] = True                  # (nor by a door hung there)
+    p.notes.append(f"lines {far}, {fid} (its door's far side, the far doorway): blockmonsters")
     return p
 
 
@@ -687,7 +716,7 @@ def counts(pieces, own):
     """What the build prints: monsters AFTER by skill and class (the house, The Chasm), what the eve holds, the parts."""
     out = []
     after, eve, cafter, ceve = pieces
-    for name, p in (("MAP27 AFTER", after), ("MAP27 The Chasm AFTER", cafter)):
+    for name, p in (("MAP27 AFTER", after), ("MAP27 The Chasm AFTER", cafter), ("MAP27 The Chasm on the eve", ceve)):
         for band, sk in (("1-2", "skill1"), ("3", "skill3"), ("4-5", "skill4")):
             got = {}
             for t in p.things:
@@ -700,7 +729,7 @@ def counts(pieces, own):
             out[-1] += f"; {items} items and keys"
     keys = [C.KEYS[t["type"]] for t in after.things + cafter.things if t is not None and t["type"] in C.KEYS]
     out.append(f"    MAP27 AFTER keys: {', '.join(keys)}")
-    for name, p in (("MAP27 the eve", eve), ("MAP27 The Chasm on the eve", ceve)):
+    for name, p in (("MAP27 the eve", eve),):
         left = [t["type"] for t in p.things if t is not None and (t["type"] in C.MONSTER_TYPES or t["type"] in H.PICKUPS
                                                                  or t["type"] in H.KEYS)]
         out.append(f"    {name}: {len(left)} monsters, items and keys; "
