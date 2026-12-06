@@ -103,7 +103,8 @@ ART = [("dt_st_top", "A: the table, a body (48 by 28, 30 high): its top, lying f
        ("dt_line", "A: the line on the floor (flat, 100 long)"),
        ("gauged", "B: The Chasm's door (id's BIGDOOR3) with the gauges (AJEVGA)"), ("dt_ruler", "C: the time ruler"),
        ("dt_lamp", "D: a work lamp, from behind"), ("dt_cable", "D: the recorder's cable (flat)"),
-       ("dt_ft_top", "D: the finds' trestle table, a body (132 by 32, 30 high): its top with the five cards"),
+       ("dt_ft_top", "D: the finds' trestle table, a body (132 by 32, 30 high): its top with the five cards, as seen "
+                     "from the front"),
        ("dt_ft_front", "D: the trestle table's front"), ("dt_ft_end", "D: the trestle table's end"),
        ("dt_rock", "D: find 1, The Chasm's rock"),
        ("dt_jar", "D: find 2, its slime"), ("dt_panel", "D: find 3, id's BRNPOIS sawn, on an easel (shown at 60%)"),
@@ -111,6 +112,7 @@ ART = [("dt_st_top", "A: the table, a body (48 by 28, 30 high): its top, lying f
        ("dt_sketch1", "D: sketch 1, the ledges from the door"), ("dt_sketch2", "D: sketch 2, the pillar"),
        ("dt_sketch3", "D: sketch 3, the line's way"), ("dt_sketch4", "D: sketch 4, the flying thing"),
        ("dt_rack", "D: the expedition's rack")]
+LAID = ("dt_st_top", "dt_ft_top")                   # the tables' tops: drawn as seen, laid the other way (as_laid)
 COMPOSED = ("dt_panel", "dt_torch", "dt_skull")      # (gfx_eve27.TEX_FINDS: id's picture between a back and a front)
 
 
@@ -120,8 +122,13 @@ def artpng(d):
     os.makedirs(d, exist_ok=True)
     for k, _ in ART:
         if k != "gauged":
+            im = A.painted(k)[0]
+            if k in LAID:                                       # (shown as seen from the front: its rows back again)
+                c = A.Img(im.w, im.h)
+                c.px = [list(q) for q in im.px]
+                im = A.as_laid(c)
             with open(os.path.join(d, f"{k}.png"), "wb") as f:
-                f.write(A.painted(k)[0].png())
+                f.write(im.png())
         if k in A.FRONTS:
             with open(os.path.join(d, f"{k}_front.png"), "wb") as f:
                 f.write(A.FRONTS[k]().png())

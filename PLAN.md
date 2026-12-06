@@ -43416,3 +43416,129 @@ respawning (a respawned twin is not re-paired). The house's monsters AFTER makin
 (the same blockmonsters lines stand in their way, but AFTER's house monsters are held in every mode). id's ledges
 raise pits 63 and 25 as the player walks them (lines 597, 1098), now at both hours: a fall into those pits after
 that finds them raised at both.
+
+
+## MAP27: the door's tests, the board (built 2026-12-06)
+
+The answer to "the door is what gets explained" (the section before): four ways to show that The Chasm's door (Doom's
+BIGDOOR3, hinge door 5) goes to another world, Doom's, and not to another time nor to a room of this house. All on the
+eve, all behind one switch, `AJAR_DOORTEST27` (tools/eve27.py doortests): unset or `0` none (the level file for file as
+it was), else a list of `A`, `A2`, `B`, `C`, `D`, `D2` (`A2`, `D2`: A, D with the log's second text). A and D are one or
+the other (one station; the build refuses both). Built on the task `map27-door-tests`, unmerged until Vadim picks; the
+board (not published) in the task's scratch folder.
+
+- **A, the test station with its log**, in the cave where the door leans (sector 167): against the cave's east wall
+  (line 754, y -1592) a small table, a body as the store's workbench (Vadim refuses furniture that is one flat picture:
+  eve27.dt_table: a flat top of green lino 48 by 28 at 30, an upright front, back and two ends with khaki legs, two
+  unseen solid blocks r 12), and standing on it, free, two identical bracket clocks at twenty to four (the right one
+  with a carrying strap and a blank luggage label; drawn about twice life size, 22 wide, to be read); over it the log
+  page (a wall thing 40 by 52, z 62); south of it a surveyor's line reel on its stand at (-540, -1644), its line on
+  the floor (a flat sprite, 100 long, red marks every 12) to the door's foot, coiled there (-624, -1590).
+  **The log is read by USE** on the page (eve27.zs AjarEve27Log.Used, the words by AjarHandler.Say, mid-screen): log 1
+  shows its four entries one a press, the fifth press the first again; log 2 its one entry every press. The words
+  (exactly the brief's): log 1 "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour.
+  Brought back, they agree." / "Test 2. The ten-year door moves the clock ten years. This door does not move it at
+  all." / "Test 3. Four hundred yards of line paid out through it. The line is not in the house, nor under it." / "So:
+  not another year. Another place. It has no date of ours."; log 2 "Door 5. We carried a clock through and back: it
+  kept our time. This door goes to no other year. It goes somewhere else." No other text anywhere.
+  One exception to eve27.check, by design and named (BEHIND_WALL): the table, page and reel stand 65 to 81 from id's
+  lift 176's lines 587 and 588, which lie 64 behind the cave's east wall through solid rock, in a room of their own
+  reached from 175 only: out of every way and every sight.
+- **B, two gauges clamped on the door**: The Chasm's door on the eve is shown as AJHG (TEXTURES: id's BIGDOOR3 by name
+  with the patch AJEVGA, 128 by 60, laid over it at 42), leaning, hung (leaf.zs takes the same sprite) and in the hand
+  (AJHHG6); its far face (AJHB6) and AFTER are id's. Left dial: a clock symbol, years 0, 5, 10, the needle on 0. Right:
+  a ruler and arrow symbol, a scale of distance, the needle hard over past the red band, bent against its stop. No
+  word. Nothing placed: hinge.zs reads the bits (Gauged).
+- **C, the time ruler**: on the start room's west wall (line 0, y 2134, z 24; 140 by 74, not the brief's 160 by 48: 98
+  from the ten-year frame's west end keeps CLEAR, and it stays under the porter's plate): a board with a ruler of years
+  0 to 10 (figures only), the house's outline on each mark, the ten-year door's clock between with its arrow 0 to 10;
+  above, off the line, a black card in Doom's automap's hand (a red jagged cave, a brown ledge) pinned over the board's
+  top edge, a red thread from it to each house. No word.
+- **D, the study** (Vadim: "maybe it can be in its own room, or area, with some Doom artefacts near it (but room itself
+  still wearing normal institute look)? So we see that they kind of discover and investigate doom world?"): the
+  console room (id's 54 to 57, behind id's door 69, an arch on the eve, off the cross-shaped hall's north arm), its
+  walls and G10's switchboard, recorder, cabinets, desk and plate as they are.
+  - The Chasm's door leans there instead of in the cave: against the west wall (x -64) south of the chart recorder,
+    at (-32, -696) facing east, straight ahead from the way in. One place says so: eve27.STUDY_LEAN, read by
+    map_vacant.lean() (the map's LEAN 5 with D on) and written into the eve's sector 134 (user_doorleanx,
+    user_doorleany) for the tests (map27test.zs ChasmLean; MODES 1, 6 and 10 fetch the door from its face wherever it
+    leans, PoseFront). D off: nothing moves. tools/puzzle27.py untouched (the cave and the study both in W).
+  - Two work lamps on stands (free things, AjarEve27Lamp: a spot along the lamp's angle, 12 down) at (96, -556) and
+    (150, -590), north-east of the door, each turned on it (south of it is lift 59's clearance, and in front the way
+    in's sight of the door); drawn from behind and to the side, the lens lit. A black cable (flat) from under the
+    recorder to the door's foot.
+  - A's station beside it: the table (the same body, its clocks on it) against the west wall under the recorder (y
+    -580), the log page pinned on the recorder's case (y -618, z 62), the reel at (76, -612), its line to the door's
+    foot, coiled.
+  - The finds: one trestle table, a body (eve27.dt_table: a flat top of three boards 132 by 32 at 30 with five white
+    cards lying on it by its front edge, figures 1 to 5 read from the front; an upright front with the two trestles,
+    a back, two ends each a trestle's A; four unseen solid blocks r 16) against the dais's east wall (line 505, x 256,
+    floor 16, y -166..-298), and standing on it, free, five finds 26 apart, 1 to 5 from the left, each behind its card:
+    1 a slab of The Chasm's brown rock; 2 a tall jar of its green slime, stoppered and sealed, glowing faintly
+    (AjarEve27Glow); 3 a panel sawn from the POISON pillar (id's BRNPOIS by name, cut round its sign, raw sawn edges)
+    on an easel; 4 id's red torch (TREDA0 by name, its flame cut off, darkened), lying (60%); 5 the lost soul's horned
+    skull (SKULA1 by name, its fire cut off, darkened) under a glass bell on a wooden base. Over them four field
+    sketches (32 by 40, pencil on pale paper, pinned): the ledges over the pit seen from the door; the pillar with its
+    sign; a plan of the ledges with the line's way dotted; the horned flying thing and a large question mark.
+  - By the way in, inside on the arch's south jamb (line 499): the expedition's rack, a coil of rope, two helmets with
+    lamps, two hand lamps, a pair of waders.
+  - Not built together with A (one station: A's place in the cave is then bare).
+- **What changes in play**: A's table (solid, two blocks), D's two tables (the finds' by four blocks), the page's
+  USE, and with D the door's starting place. Every placed thing passes eve27.check ("the check: clear"): in its row's
+  sectors, CLEAR 96 from doorways, leans, lifts and frames (the named exceptions: A's BEHIND_WALL; things placed by the
+  door at its own lean, "door 5's lean"), solid squares 32 from every test's walk and no 64-wide way cut.
+
+**Switch, check lines.** In the build's summary with the switch on, e.g.
+`MAP27 the door's tests: AJAR_DOORTEST27=D; D 35 things (log 1); sector 134's user_doortest27 17; The Chasm's door
+leans in the study at (-32, -696) (sector 55); the check: clear`; A,B,C: `A 13 things; B 0 things; C 1 things (log
+1); ... user_doortest27 13; the check: clear`; A2,B,C bits 15 (log 2); D2 bits 19 (log 2). The eve's things' line
+as main's (525 things, 169 solid, 34 paints: clear); MAP27's parts lines AFTER, FR and the eve: ok. Unset and `0`:
+no line, and the classic package file for file main's (9 of 9). The art package holds no MAP27 and does not read
+the switch: one for every value; against main's 5162 files the same, 5 changed by design (`mapinfo.txt`: 20305
+AjarEve27Lamp, 20306 AjarEve27Glow; `textures.txt`: the gauged door AJHG, AJHHG6 and the three finds' TEXTURES;
+`zscript/eve27.zs`, `hinge.zs`, `map27test.zs`) and 30 new (patches AJEVGA, AJEVP1, AJEVP2, AJEVS1, AJEVS2,
+AJEVT1; 24 sprites AJEDU0 to AJEEU0 after the store's). puzzle27: ok=1.
+
+**Checks** (on main with The Chasm at war merged; the tests' own MODE is 13, `tools/smoke_MAP27_13.cfg`):
+- With D (the board's preset): MODE 1 55 checks, failed 0 (eveArch69IntoTheStudy, m3TakeChInTheStudy,
+  eveStudyToTheHall: The Chasm's door fetched from the study); MODE 6 69, 0 (chasmDoorLeansInTheStudy,
+  chasmDoorTakenByName); MODE 10 18, 0; MODE 11 43, 0 (a first run 43, 1 failed: warAfterChasmDoorShotsCross, "the
+  tenant's missile through it hurt him 0", his hitscan hit; run again on the same package: 0 failed. A tenant's
+  missile that misses, not the study: with the switch off 43, 0); MODE 13 9, 0 (dtStudyBuilt: the page, 5 flat things,
+  6 blocks, the door at its lean; log 1's four entries and the fifth USE the first again; the door taken by USE from
+  before its face; leans again).
+- Switch off: MODE 1 55, MODE 6 69, MODE 10 18, MODE 11 43, MODE 13 4 (dtNoStation, the door id's): all failed 0.
+- D2 MODE 13 6, 0 (log 2: one entry each USE); A,B,C MODE 13 10, 0 (dtStationBuilt: 3 flat, 2 blocks; the door
+  gauged, gauged in the hand); A2,B,C MODE 13 7, 0.
+- MODES 1, 6, 10 and 11 fetch The Chasm's door from in front of its face (PoseFront), wherever it leans.
+
+**The board** (in the task's scratch folder, not published: `board/index.html` with its pictures, and
+`sheet_tests.jpg`): "MAP27: the door that is not a time door". The art at 4x on top; then each way's rows, "as it
+is" beside "with": A views 111 to 119 (the station in the cave, the page read by USE: log 1's four entries, log 2's
+one), B 120 to 125 (the door leaning, the dials close, hung in doorway 2, and for comparison the ten-year door's own
+clock AFTER), C 126 to 129 (the time ruler), D 130 to 143 (the study: first sight from the arch, the door under its
+lamps, the station, the page read by USE, the finds' table, each find close, the sketches, the rack, from the cross
+hall). The log's texts printed under the views. Picks for each of A, B, C (log 1, log 2, without; B and C with or
+without) and D (with log 1, with log 2, without), preset D with log 1 and A, B, C without; a line to copy with the
+pick and its AJAR_DOORTEST27 value (a warning if A and D are both picked).
+
+**How it reads** (every view looked at at full size):
+- D reads best. From the arch the door stands under its two lamps with the station before it, plainly the room's
+  subject; the station's table is a body with its clocks on it; the finds' trestle table reads as a table, cards 1 to
+  5 in order before the finds; the panel, the rock and the jar read at once, the skull under its bell reads, the torch
+  is the weakest (a dark stick: lying, its flame cut off). The sketches and the rack read as an expedition's.
+- A reads: the table and its clocks, the page; the log's entries come by USE in the console's text, small.
+- B: the dials read close up and on the door hung in doorway 2; from far they are two pale discs on the door.
+- C: the ruler reads as a scale against the door; that it measures time is not said by it, only by its marks.
+- Views 123 and 124 (B, the door hung in doorway 2) look into The Chasm: taken again on the tree with The Chasm at
+  war, no tenant in sight in either.
+
+**Not tested**: the gauges on a door carried through a level change (the door stays on the eve); A and D both (the
+build refuses); the log's texts read by Vadim for tone.
+
+**Owed before it is merged**: Vadim's pick; then the branch merges main once more (the eve's furniture as bodies,
+merged after this was built): the tests' MODE moves again (main's MODE 13 is the furniture's views), `as_laid` here
+against main's `laid()` so that no table top is turned twice, and the study's switchboard, recorder and cabinet,
+bodies on main, checked against D's places (the station and the finds' table) and eve27.check; then everything not
+picked is taken out, and the checks and the board's views of what stays run again.
+
