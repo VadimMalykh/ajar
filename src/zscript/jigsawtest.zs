@@ -48,10 +48,15 @@ class JigsawRun play
 	bool fromHere;             // start where the last run left the player
 	int expect;                // 1: must cross once, 0: must not cross, -1: either (said, not checked)
 	bool leaves;               // the leaves hung as they stand (else hidden; they are not solid either way)
+	bool wantFree;             // must end free: not with its box over a wall (and the player: having walked on)
+	bool fromTrap;             // start where the player was caught (JigsawTest.trap)
 	// what happened
 	Actor a;
 	Vector2 start, last, lastSet;
-	int jumps, blocked, health0, crossTic;
+	int jumps, blocked, health0, crossTic, woke;
+	Vector2 drift;             // a monster: what moved it besides the script's steps (its own walk, if it woke)
+	string drifts;             // ... when, and how much (the first few)
+	int nDrifts;
 	Vector2 jFrom, jMove, jTo;
 }
 
@@ -68,9 +73,9 @@ class JigsawTest : EventHandler
 	const WALK = 8.33;
 	const RUN = 16.67;
 	// the orders: frame 1..6 holds door ...
-	enum EOrders { NONE, INORDER, SWAP34, APART34, SHUFFLE, FAR41, SHIFTED, MISSING6, ONLY1 }
+	enum EOrders { NONE, INORDER, SWAP34, APART34, SHUFFLE, FAR41, SHIFTED, MISSING6, ONLY1, SPLIT34 }
 	static const string ORDER_NAMES[] = { "none hung", "in order", "3 and 4 swapped", "3 holds 6, 4 holds 1 (2 3 6 1 4 5)",
-		"shuffled (5 3 6 1 4 2)", "1 and 4 swapped (4 2 3 1 5 6)", "shifted (2 3 4 5 6 1)", "1 to 5, frame 6 empty", "door 1 in frame 1 only" };
+		"shuffled (5 3 6 1 4 2)", "1 and 4 swapped (4 2 3 1 5 6)", "shifted (2 3 4 5 6 1)", "1 to 5, frame 6 empty", "door 1 in frame 1 only", "3 holds 5, 4 holds 2 (1 3 5 2 4 6)" };
 
 	int tic, cur, tt, checks, fails, mode;
 	int current;               // the order hung now (-1: not set yet)
@@ -114,7 +119,8 @@ class JigsawTest : EventHandler
 			4, 2, 3, 1, 5, 6,
 			2, 3, 4, 5, 6, 1,
 			1, 2, 3, 4, 5, 0,
-			1, 0, 0, 0, 0, 0 };
+			1, 0, 0, 0, 0, 0,
+			1, 3, 5, 2, 4, 6 };
 		return k >= 1 && k <= 6 ? ORDERS[order * 6 + k - 1] : 0;
 	}
 	static int FrameOf(int order, int j) { for (int k = 1; k <= 6; k++) if (DoorIn(order, k) == j) return k; return 0; }
@@ -195,6 +201,13 @@ class JigsawTest : EventHandler
 		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].Destroy();
 		made.Clear();
 	}
+	// Ajar's monster sense is given after a spawn (AjarHandler.WorldThingSpawned): taken away again, as the eight doors lab does
+	static void Strip(Actor a)
+	{
+		if (!a) return;
+		let si = a.FindInventory("AjarSense");
+		if (si) si.Destroy();
+	}
 	JigsawDummy Dummy(double x, double y) { return JigsawDummy(Make("JigsawDummy", x, y)); }
 
 	// --- the tic -----------------------------------------------------------------------------------------------
@@ -236,6 +249,17 @@ class JigsawTest : EventHandler
 			Info(String.Format("view %d: %s; the doors %s, leaves %s; at (%.0f,%.0f) facing %.1f", n, what, OrderString(current),
 				leavesShown ? "shown" : "hidden", x, y, ang));
 		}
+		if (tic == 45 + 70 * n) ViewCheck(mo, String.Format("view%d", n), current, x, y);
+	}
+	// before the screenshot (50 + 70 n): the eye where posed, and the frames hold what the view says (as the lock reads them)
+	void ViewCheck(Actor mo, string name, int order, double x, double y)
+	{
+		let l = JigsawLock.Get();
+		bool same = l != null;
+		for (int k = 1; k <= 6 && l; k++) if (l.at[k] != DoorIn(order, k)) same = false;
+		double off = (mo.pos.xy - (x, y)).Length();
+		Check(name, same && off < 1, String.Format("the eye %.2f from its place, the frames hold %s as the lock reads them", off,
+			same ? "the order shown" : "SOMETHING ELSE"));
 	}
 	void Before(int n, int order, bool show) { if (tic == 10 + 70 * n) Arrange(order, show); }
 	void Spots(Actor mo, int n, string what)
@@ -273,7 +297,7 @@ class JigsawTest : EventHandler
 		View(mo, 21, 384, 1650, 90, "the yard itself, looked at directly (what the window shows)");
 		if (tic == 20 + 70 * 22) mo.GiveInventory("Allmap", 1);
 		View(mo, 22, 384, 120, 90, "the automap, in order (the cfg opens it)");
-		if (tic == 20 + 70 * 23) Done("views");
+		if (tic == 50 + 70 * 22) Done("views");          // (the cfg quits at about 1610)
 	}
 
 	// === MODE=2: sight lines (J1, J2) and the lock (J5) ==============================================================
@@ -457,11 +481,11 @@ class JigsawTest : EventHandler
 		return r;
 	}
 	// The player, aimed so that his centre's path meets y = ly at x = xc, starting `back` before it.
-	void AddPlayer(string name, double xc, double ly, double ang, double speed, int tics, int order, int expect, double back = 108)
+	JigsawRun AddPlayer(string name, double xc, double ly, double ang, double speed, int tics, int order, int expect, double back = 108)
 	{
 		Vector2 dir = Actor.AngleToVector(ang, 1);
 		double t = back / abs(dir.y);
-		Add(name, null, xc - dir.x * t, ly - dir.y * t, ang, speed, tics, order, expect);
+		return Add(name, null, xc - dir.x * t, ly - dir.y * t, ang, speed, tics, order, expect);
 	}
 	// A monster walking south from the yard at its own speed, its centre on x; whether its box fits the row on both
 	// sides of the crossing decides what is expected (the rule the runs test).
@@ -472,9 +496,11 @@ class JigsawTest : EventHandler
 		int j = Slot(x);
 		int k = FrameOf(order, j);
 		double dx = PITCH * (k - j);
-		bool fits = InRow(x - r, x + r) && k > 0 && InRow(x + dx - r, x + dx + r);
+		// in order: through when its box is inside the row, else stopped at the jamb in the yard; out of order: measured
 		int tics = int(ceil((r + 24 + 16) / sp)) + 24;
-		Add(name, cls, x, 1536 + r + 8, 270, sp, tics, order, fits ? 1 : 0);
+		bool inside = InRow(x - r, x + r);
+		let run = Add(name, cls, x, 1536 + r + 8, 270, sp, tics, order, order == INORDER ? (inside ? 1 : 0) : -1);
+		run.wantFree = order == INORDER;
 	}
 
 	void Plan()
@@ -482,24 +508,38 @@ class JigsawTest : EventHandler
 		if (mode == 3)
 		{
 			// J3: straight through each opening, in order
-			for (int k = 1; k <= 6; k++) AddPlayer(String.Format("j3Straight%d", k), 160 + 64 * k, FY, 90, WALK, 26, INORDER, 1);
+			for (int k = 1; k <= 6; k++) AddPlayer(String.Format("j3Straight%d", k), 160 + 64 * k, FY, 90, WALK, 26, INORDER, 1).wantFree = true;
 			// across the seam of 3 and 4 at 30 degrees off square, the centre meeting the line 4 and 0.5 either side, on it
 			static const double xs[] = { 380, 383.5, 384, 384.5, 388 };
-			for (int i = 0; i < 5; i++) AddPlayer(String.Format("j3SlantSeam34_%d", i), xs[i], FY, 60, WALK, 26, INORDER, 1);
-			AddPlayer("j3ShallowSeam34", 384, FY, 30, WALK, 30, INORDER, 1);
-			AddPlayer("j3RunSlantSeam34", 384, FY, 60, RUN, 16, INORDER, 1);
-			AddPlayer("j3SlantSeam12", 256, FY, 120, WALK, 26, INORDER, 1);
-			AddPlayer("j3SlantSeam56", 512, FY, 120, WALK, 26, INORDER, 1);
-			AddPlayer("j3RowsEndWest", 200, FY, 90, WALK, 26, INORDER, -1);
-			// the same out of order: frame 3 holds door 6, frame 4 door 1: the two lead 384 apart
+			for (int i = 0; i < 5; i++) AddPlayer(String.Format("j3SlantSeam34_%d", i), xs[i], FY, 60, WALK, 26, INORDER, 1).wantFree = true;
+			AddPlayer("j3ShallowSeam34", 384, FY, 30, WALK, 30, INORDER, 1).wantFree = true;
+			AddPlayer("j3RunSlantSeam34", 384, FY, 60, RUN, 16, INORDER, 1).wantFree = true;
+			AddPlayer("j3SlantSeam12", 256, FY, 120, WALK, 26, INORDER, 1).wantFree = true;
+			AddPlayer("j3SlantSeam56", 512, FY, 120, WALK, 26, INORDER, 1).wantFree = true;
+			AddPlayer("j3RowsEndWest", 200, FY, 90, WALK, 26, INORDER, 0);
+			// which of two touched lines takes a body: shuffled (every neighbour leads elsewhere), straight through, the
+			// centre 2 west and 2 east of each seam, both ways
+			for (int sm = 1; sm <= 5; sm++) for (int side = -1; side <= 1; side += 2)
+			{
+				double x = ROW_X + PITCH * sm + 2 * side;
+				AddPlayer(String.Format("j3WhichOut%d%s", sm, side < 0 ? "W" : "E"), x, FY, 90, WALK, 20, SHUFFLE, 1);
+				AddPlayer(String.Format("j3WhichBack%d%s", sm, side < 0 ? "W" : "E"), x, YY, 270, WALK, 20, SHUFFLE, 1);
+			}
+			// the same seam runs out of order: frame 3 holds door 6, frame 4 door 1: the two lead 384 apart
 			for (int i = 0; i < 5; i++) AddPlayer(String.Format("j3ApartSlantSeam34_%d", i), xs[i], FY, 60, WALK, 26, APART34, 1);
 			AddPlayer("j3ApartRunSlantSeam34", 384, FY, 60, RUN, 16, APART34, 1);
-			// near an opening's outer edge, its door's far side at an end of the row: the box would come out over the yard's
-			// wall beyond the row's end
-			AddPlayer("j3ApartFrame3EastEdge", 382, FY, 90, WALK, 26, APART34, -1);
-			Add("j3ApartBackOutOf3", null, 0, 0, 270, WALK, 20, APART34, 0, true);
-			AddPlayer("j3ApartFrame4WestEdge", 386, FY, 90, WALK, 26, APART34, -1);
-			Add("j3ApartBackOutOf4", null, 0, 0, 270, WALK, 20, APART34, 0, true);
+			// straight through near the inner edges of frames 3 and 4, then back the way he came
+			AddPlayer("j3ApartFrame3EastEdge", 382, FY, 90, WALK, 26, APART34, 1);
+			Add("j3ApartBackOutOf3", null, 0, 0, 270, WALK, 20, APART34, -1, true);
+			AddPlayer("j3ApartFrame4WestEdge", 386, FY, 90, WALK, 26, APART34, 1);
+			Add("j3ApartBackOutOf4", null, 0, 0, 270, WALK, 20, APART34, -1, true);
+			AddPlayer("j3ApartFrame4Middle", 416, FY, 90, WALK, 26, APART34, 1);
+			// caught: from where the first of those left him, every way, walking and running, 8 tics each
+			for (int d = 0; d < 8; d++)
+			{
+				Add(String.Format("j3EscapeWalk%d", d * 45), null, 0, 0, d * 45, WALK, 8, APART34, -1).fromTrap = true;
+				Add(String.Format("j3EscapeRun%d", d * 45), null, 0, 0, d * 45, RUN, 8, APART34, -1).fromTrap = true;
+			}
 			// back from the yard across the far sides' seam of 3 and 4, out of order (far 3 leads to frame 2, far 4 to 5)
 			AddPlayer("j3ApartYardSeam34West", 383.5, YY, 240, WALK, 26, APART34, 1);
 			AddPlayer("j3ApartYardSeam34East", 384.5, YY, 240, WALK, 26, APART34, 1);
@@ -507,9 +547,9 @@ class JigsawTest : EventHandler
 			Add("j3AstrideSeam34", null, 384, FY - 1, 90, 0, 35, APART34, 0);
 			Add("j3AstrideWalksOn", null, 0, 0, 90, WALK, 10, APART34, 1, true);
 			Add("j3OnTheVertexWalksOn", null, 384, FY - 0.001, 90, WALK, 10, APART34, 1);
-			// J6: in order, the leaves as they hang, a walk east along the wall through them, 32 and 12 out from the wall
+			// J6: in order, the leaves as they hang, a walk east along the wall through them, 32 and 18 out from the wall
 			Add("j6WalkAlongLeaves32", null, 120, 480, 0, WALK, 64, INORDER, 0, false, true);
-			Add("j6WalkAlongLeaves12", null, 120, 500, 0, WALK, 64, INORDER, 0, false, true);
+			Add("j6WalkAlongLeaves18", null, 120, 494, 0, WALK, 64, INORDER, 0, false, true);
 		}
 		else if (mode == 4)
 		{
@@ -517,18 +557,18 @@ class JigsawTest : EventHandler
 			static const double cyb[] = { 225, 232, 280, 320, 384, 448, 500, 536, 545 };
 			static const double spd[] = { 300, 320, 336, 352, 384, 416, 448, 460 };
 			static const double bar[] = { 200, 224, 288, 320, 384, 544, 560 };
-			for (int i = 0; i < 10; i++) AddBody(String.Format("j4FatsoInOrder_%.0f", fat[i]), "Fatso", fat[i], INORDER);
-			for (int i = 0; i < 9; i++) AddBody(String.Format("j4CyberInOrder_%.0f", cyb[i]), "Cyberdemon", cyb[i], INORDER);
-			for (int i = 0; i < 8; i++) AddBody(String.Format("j4SpiderInOrder_%.0f", spd[i]), "SpiderMastermind", spd[i], INORDER);
-			for (int i = 0; i < 7; i++) AddBody(String.Format("j4BaronInOrder_%.0f", bar[i]), "BaronOfHell", bar[i], INORDER);
+			for (int i = 0; i < 10; i++) AddBody(String.Format("j4FatsoInOrder_%.0f", fat[i]), "JigsawFatso", fat[i], INORDER);
+			for (int i = 0; i < 9; i++) AddBody(String.Format("j4CyberInOrder_%.0f", cyb[i]), "JigsawCyber", cyb[i], INORDER);
+			for (int i = 0; i < 8; i++) AddBody(String.Format("j4SpiderInOrder_%.0f", spd[i]), "JigsawSpider", spd[i], INORDER);
+			for (int i = 0; i < 7; i++) AddBody(String.Format("j4BaronInOrder_%.0f", bar[i]), "JigsawBaron", bar[i], INORDER);
 			static const double fat2[] = { 280, 320, 352, 384, 416, 480 };
 			static const double cyb2[] = { 280, 320, 384, 448 };
 			static const double spd2[] = { 320, 352, 384, 416, 448 };
 			static const double bar2[] = { 320, 352, 384, 416 };
-			for (int i = 0; i < 6; i++) AddBody(String.Format("j4FatsoSwap34_%.0f", fat2[i]), "Fatso", fat2[i], SWAP34);
-			for (int i = 0; i < 4; i++) AddBody(String.Format("j4CyberSwap34_%.0f", cyb2[i]), "Cyberdemon", cyb2[i], SWAP34);
-			for (int i = 0; i < 5; i++) AddBody(String.Format("j4SpiderSwap34_%.0f", spd2[i]), "SpiderMastermind", spd2[i], SWAP34);
-			for (int i = 0; i < 4; i++) AddBody(String.Format("j4BaronSwap34_%.0f", bar2[i]), "BaronOfHell", bar2[i], SWAP34);
+			for (int i = 0; i < 6; i++) AddBody(String.Format("j4FatsoSwap34_%.0f", fat2[i]), "JigsawFatso", fat2[i], SWAP34);
+			for (int i = 0; i < 4; i++) AddBody(String.Format("j4CyberSwap34_%.0f", cyb2[i]), "JigsawCyber", cyb2[i], SWAP34);
+			for (int i = 0; i < 5; i++) AddBody(String.Format("j4SpiderSwap34_%.0f", spd2[i]), "JigsawSpider", spd2[i], SWAP34);
+			for (int i = 0; i < 4; i++) AddBody(String.Format("j4BaronSwap34_%.0f", bar2[i]), "JigsawBaron", bar2[i], SWAP34);
 		}
 		else if (mode == 5)
 		{
@@ -536,10 +576,10 @@ class JigsawTest : EventHandler
 			static const double cyb[] = { 240, 320, 384, 448 };
 			static const double spd[] = { 320, 352, 384, 416, 448 };
 			static const double bar[] = { 224, 240, 288 };
-			for (int i = 0; i < 6; i++) AddBody(String.Format("j4FatsoFar41_%.0f", fat[i]), "Fatso", fat[i], FAR41);
-			for (int i = 0; i < 4; i++) AddBody(String.Format("j4CyberFar41_%.0f", cyb[i]), "Cyberdemon", cyb[i], FAR41);
-			for (int i = 0; i < 5; i++) AddBody(String.Format("j4SpiderFar41_%.0f", spd[i]), "SpiderMastermind", spd[i], FAR41);
-			for (int i = 0; i < 3; i++) AddBody(String.Format("j4BaronFar41_%.0f", bar[i]), "BaronOfHell", bar[i], FAR41);
+			for (int i = 0; i < 6; i++) AddBody(String.Format("j4FatsoFar41_%.0f", fat[i]), "JigsawFatso", fat[i], FAR41);
+			for (int i = 0; i < 4; i++) AddBody(String.Format("j4CyberFar41_%.0f", cyb[i]), "JigsawCyber", cyb[i], FAR41);
+			for (int i = 0; i < 5; i++) AddBody(String.Format("j4SpiderFar41_%.0f", spd[i]), "JigsawSpider", spd[i], FAR41);
+			for (int i = 0; i < 3; i++) AddBody(String.Format("j4BaronFar41_%.0f", bar[i]), "JigsawBaron", bar[i], FAR41);
 		}
 	}
 
@@ -573,11 +613,15 @@ class JigsawTest : EventHandler
 		{
 			Pose(mo, 700, 60, 90);
 			r.a = Make(r.cls, r.x, r.y, r.ang);
-			if (r.a) { r.a.tics = -1; r.health0 = r.a.health; }       // it stands in its first frame: no thinking of its own
+			// it stands in its first frame: no thinking of its own; and without Ajar's monster sense (AjarSense, every
+			// monster's: it walks a monster on, away from an opening it came out of, and leads it to doors), so that what
+			// moves it is the script's walk and the engine's portals alone
+			if (r.a) { r.a.tics = -1; r.health0 = r.a.health; }       // (AjarSense: StepRun takes it away, once it is given)
 		}
 		else
 		{
 			r.a = mo;
+			if (r.fromTrap) { r.x = trap.x; r.y = trap.y; }
 			if (r.fromHere) { r.x = mo.pos.x; r.y = mo.pos.y; mo.angle = r.ang; mo.vel = (0, 0, 0); }
 			else Pose(mo, r.x, r.y, r.ang);
 			r.health0 = mo.health;
@@ -607,6 +651,18 @@ class JigsawTest : EventHandler
 			return;
 		}
 		if (last) return;
+		Strip(a);
+		// held still between the script's steps: no target, no velocity, its first frame for ever (if anything woke it, said)
+		if (a.tics != -1 || a.target) r.woke++;
+		Vector2 dd = a.pos.xy - r.last;
+		if (dd.Length() > 0.001)
+		{
+			r.drift += dd;
+			if (r.nDrifts++ < 4) r.drifts = r.drifts .. String.Format(" tic %d (%.2f,%.2f) vel was (%.2f,%.2f)", runTic, dd.x, dd.y, a.vel.x, a.vel.y);
+		}
+		a.A_ClearTarget();
+		a.tics = -1;
+		a.vel = (0, 0, 0);
 		Vector2 before = a.pos.xy;
 		Vector2 move = Actor.AngleToVector(r.ang, r.speed);
 		bool ok = a.TryMove(before + move, 0);
@@ -619,57 +675,81 @@ class JigsawTest : EventHandler
 		r.last = a.pos.xy;
 	}
 
-	int nRuns, nCrossed, nBlocked, nRight;
+	int nRuns, nCrossed, nBlocked, nAny, nCentre, nWest, nEast, nInWall, nWallRuns;
+	Vector2 trap;
 	void EndRun(JigsawRun r, Actor mo)
 	{
 		Actor a = r.a;
 		string took = "";
-		double err = -1;
+		double err = -1, errAny = -1;
+		string winner = "";
 		if (r.jumps >= 1 && r.jMove.y != 0)
 		{
 			bool outward = r.jFrom.y < 1000;          // hall to yard
 			double ly = outward ? FY : YY;
 			double xc = r.jFrom.x + r.jMove.x * (ly - r.jFrom.y) / r.jMove.y;
 			int k = Slot(xc);
-			// the line its centre crossed, and the neighbours: whose door's shift matches where it came out
-			for (int c = k - 1; c <= k + 1; c++)
+			// every line its box touches at the crossing: whose door's shift matches where it came out
+			double rad = r.a ? r.a.radius : 16;
+			int west = 0;
+			for (int c = 1; c <= 6; c++)
 			{
-				if (c < 1 || c > 6) continue;
+				double x1 = ROW_X + PITCH * (c - 1), x2 = x1 + PITCH;
+				if (xc + rad <= x1 || xc - rad >= x2) continue;        // (a box edge on a line's end does not touch it)
+				if (!west) west = c;
 				Vector2 T = outward ? ShiftOut(r.order, c) : ShiftBack(r.order, c);
 				double e = (r.jTo - (r.jFrom + r.jMove + T)).Length();
 				if (c == k) err = e;
-				if (e < 1) took = took .. (took != "" ? "+" : "") .. String.Format("%s %d", outward ? "frame" : "far side", c);
+				if (e < 1)
+				{
+					took = took .. (took != "" ? "+" : "") .. String.Format("%s %d", outward ? "frame" : "far side", c);
+					if (errAny < 0) errAny = e;
+					if (c == west) winner = c == k ? "westmost touched, the centre's" : "westmost touched";
+					else if (winner == "") winner = c == k ? "centre's (not the westmost)" : "another (neither centre's nor westmost)";
+				}
 			}
-			took = String.Format("its centre crossed at x %.3f (%s %d); came out as by %s; off by %.4f", xc, outward ? "frame" : "far side",
-				k, took != "" ? took : "NONE", err);
+			took = took .. String.Format("; its box touched lines %d to %d", west, Slot(min(xc + rad - 0.001, ROW_END - 0.001)));
+			if (errAny < 0) errAny = 9999;
+			took = String.Format("its centre crossed at x %.3f (%s %d); came out as by %s (%s line); off from its centre's line's place by %.4f",
+				xc, outward ? "frame" : "far side", k, took != "" ? took : "NONE", winner != "" ? winner : "no", err);
 		}
 		double moved = a ? (a.pos.xy - r.start).Length() : 0;
 		bool hurt = a && a.health < r.health0;
+		bool inWall = a && !a.TestMobjLocation();
 		int crossed = r.jumps;
 		Info(String.Format("%s: %s, doors %s, from (%.2f,%.2f) facing %.0f at %.2f for %d tics: %d crossing(s)%s; %d tic(s) blocked; "
-			.. "ends %s, %.1f from its start; health %d of %d", r.name, r.who, OrderString(r.order),
+			.. "ends %s%s, %.1f from its start; health %d of %d", r.name, r.who, OrderString(r.order),
 			r.start.x, r.start.y, r.ang, r.speed, r.tics, crossed, took != "" ? " at tic " .. r.crossTic .. ", " .. took : "", r.blocked,
-			Where(a), moved, a ? a.health : -1, r.health0));
+			Where(a), inWall ? " IN THE WALL (its box over a wall)" : "", moved, a ? a.health : -1, r.health0)
+			.. (r.cls ? String.Format("; woke %d tic(s), moved by itself (%.2f,%.2f)%s", r.woke, r.drift.x, r.drift.y, r.drifts) : ""));
 		nRuns++;
 		if (crossed) nCrossed++;
 		else nBlocked++;
-		if (r.expect >= 0)
-		{
-			bool ok = (crossed == r.expect) && !hurt && (crossed == 0 || err >= 0 && err < 1);
-			if (r.expect == 0 && r.fromHere && !r.cls) ok = ok && moved > r.speed * r.tics * 0.8;     // walked off freely: not trapped
-			if (r.name.Left(9) == "j6WalkAlo") ok = ok && moved > r.speed * r.tics * 0.95;           // nothing in the way
-			if (r.name.Left(9) == "j3Astride" && r.speed == 0) ok = ok && moved < 0.01;
-			Check(r.name, ok, String.Format("crossings %d (want %d), hurt %d", crossed, r.expect, hurt));
-			if (crossed && err >= 0 && err < 1) nRight++;
-		}
-		else if (crossed && err >= 0 && err < 1) nRight++;
+		if (crossed && errAny < 1) nAny++;
+		if (winner.IndexOf("westmost") == 0) nWest++;
+		if (winner.IndexOf("centre's") >= 0) nCentre++;
+		if (winner.IndexOf("not the westmost") >= 0 || winner.IndexOf("another") == 0) nEast++;
+		if (inWall) nInWall++;
+		// every run: if it crossed, it came out where one of the lines its box touched leads; nobody is hurt
+		bool ok = !hurt && (crossed == 0 || errAny < 1) && crossed <= 1 && r.woke == 0;
+		// and it went by the westmost line its box touched (the rule the runs found: see PLAN.md)
+		if (crossed && winner.IndexOf("westmost") != 0 && winner.IndexOf("both") < 0) ok = false;
+		string want = "";
+		if (r.expect >= 0) { ok = ok && crossed == r.expect; want = String.Format(" (want %d)", r.expect); }
+		if (r.wantFree) { ok = ok && !inWall && (r.cls || crossed || moved > r.speed * r.tics * 0.8); want = want .. ", free at the end"; }
+		if (r.name.Left(9) == "j6WalkAlo") ok = ok && moved > r.speed * r.tics * 0.95;           // nothing in the way
+		if (r.name.Left(9) == "j3Astride" && r.speed == 0) ok = ok && moved < 0.01;
+		Check(r.name, ok, String.Format("crossings %d%s, by the %s line, hurt %d, in the wall %d", crossed, want, winner != "" ? winner : "no", hurt, inWall));
+		if (r.name == "j3ApartFrame3EastEdge") trap = a.pos.xy;
 		if (r.cls && a) { a.Destroy(); }
-		if (r.name == "j6WalkAlongLeaves12") LeafReport();
+		if (r.name == "j6WalkAlongLeaves18") LeafReport();
 	}
 
 	void RunsSummary()
 	{
-		Info(String.Format("runs %d: %d crossed (%d of them came out where their centre's line says), %d did not", nRuns, nCrossed, nRight, nBlocked));
+		Info(String.Format("runs %d: %d crossed, %d of them where a line their box touched leads (as by the westmost line the box touched %d, "
+			.. "as by the centre's line %d, by neither the westmost nor ... %d); %d did not cross; %d ended with the box over a wall", nRuns, nCrossed, nAny,
+			nWest, nCentre, nEast, nBlocked, nInWall));
 	}
 
 	// J6: where the six leaves stand, and whether anything about them blocks.
@@ -734,9 +814,11 @@ class JigsawTest : EventHandler
 		{
 			bool aHit = dA && dA.hits > 0, bHit = dB && dB.hits > 0;
 			// in order both lines lead the same way: A only; out of order, the line the shot's middle met
-			bool want = order == INORDER ? aHit : (xc < 384 ? aHit && !bHit : xc > 384 ? bHit && !aHit : aHit != bHit);
+			// in order both lines lead the same way: A only. Out of order a hitscan goes by the line its ray meets (on the
+			// vertex: one of the two); a rocket (radius 11, its box over both lines) by one of the two, said which
+			bool want = order == INORDER ? aHit : (isRocket || xc == 384) ? aHit != bHit : (xc < 384 ? aHit && !bHit : bHit && !aHit);
 			Check(name, want, String.Format("through x %.2f, doors %s: %s%s", xc, OrderString(order), Hits(),
-				xc == 384 ? (aHit ? " (on the vertex: frame 3's door took it)" : bHit ? " (on the vertex: frame 4's door took it)" : " (on the vertex: NEITHER)") : ""));
+				aHit && bHit ? " (BOTH)" : aHit ? " (frame 3's door took it)" : bHit ? " (frame 4's door took it)" : " (NEITHER)"));
 		}
 	}
 
@@ -746,13 +828,13 @@ class JigsawTest : EventHandler
 		cur = shotStart;
 		SeamShot(mo, "j4HitscanSeamInOrder", INORDER, 383.5, false);
 		SeamShot(mo, "j4HitscanVertexInOrder", INORDER, 384, false);
-		SeamShot(mo, "j4HitscanSeamApartWest", APART34, 383.5, false);
-		SeamShot(mo, "j4HitscanSeamApartEast", APART34, 384.5, false);
-		SeamShot(mo, "j4HitscanVertexApart", APART34, 384, false);
+		SeamShot(mo, "j4HitscanSeamSplitWest", SPLIT34, 383.5, false);
+		SeamShot(mo, "j4HitscanSeamSplitEast", SPLIT34, 384.5, false);
+		SeamShot(mo, "j4HitscanVertexSplit", SPLIT34, 384, false);
 		SeamShot(mo, "j4RocketSeamInOrder", INORDER, 384, true);
-		SeamShot(mo, "j4RocketSeamApartWest", APART34, 383.5, true);
-		SeamShot(mo, "j4RocketSeamApartEast", APART34, 384.5, true);
-		SeamShot(mo, "j4RocketVertexApart", APART34, 384, true);
+		SeamShot(mo, "j4RocketSeamSplitWest", SPLIT34, 383.5, true);
+		SeamShot(mo, "j4RocketSeamSplitEast", SPLIT34, 384.5, true);
+		SeamShot(mo, "j4RocketVertexSplit", SPLIT34, 384, true);
 		// splash, in order. 1: a rocket bursts on dummy A in the hall just before the row; B stands in the yard 48 past
 		// the far side's line (seen through the window 76 from A's face); C in the hall 76 east of A (the control)
 		if (At())
@@ -832,25 +914,51 @@ class JigsawTest : EventHandler
 			body = cls ? Make(cls, bx, by, 270) : null;
 			if (body) body.tics = -1;
 		}
+		if (tic > 10 + 70 * n && tic < 10 + 70 * (n + 1) && body) { Strip(body); body.A_ClearTarget(); body.vel = (0, 0, 0); body.tics = -1; }
 		if (tic == 20 + 70 * n)
 		{
 			Pose(mo, vx, vy, vang);
 			Info(String.Format("view %d: %s; doors %s; %s at (%.0f,%.0f); the eye at (%.0f,%.0f) facing %.0f", n, what, OrderString(order),
 				cls ? GetDefaultByType(cls).GetClassName() .. "" : "nothing", bx, by, vx, vy, vang));
 		}
+		if (tic == 45 + 70 * n)
+		{
+			ViewCheck(mo, String.Format("bodyView%d", n), order, vx, vy);
+			if (cls) Check(String.Format("bodyView%dBody", n), body && (body.pos.xy - (bx, by)).Length() < 1,
+				String.Format("the %s %s", GetDefaultByType(cls).GetClassName() .. "", body ? String.Format("%.2f from where it was put", (body.pos.xy - (bx, by)).Length()) : "GONE"));
+		}
 	}
 	void Bodies(Actor mo)
 	{
-		PoseBody(mo, 0, INORDER, "Fatso", 384, YY + 30, 384, 250, 90, "a mancubus in the yard astride far sides 3 and 4 (its middle 30 short of the line), seen from the hall");
-		PoseBody(mo, 1, SWAP34, "Fatso", 384, YY + 30, 384, 250, 90, "the same, doors 3 and 4 swapped");
-		PoseBody(mo, 2, INORDER, "SpiderMastermind", 384, YY + 140, 384, 120, 90, "a spider mastermind in the yard astride four far sides, seen from the hall");
-		PoseBody(mo, 3, SHUFFLE, "SpiderMastermind", 384, YY + 140, 384, 120, 90, "the same, shuffled");
-		PoseBody(mo, 4, INORDER, "Fatso", 384, FY - 20, 384, 250, 90, "a mancubus just come through into the hall (its middle 20 out of the line), seen from the hall");
-		PoseBody(mo, 5, INORDER, "Fatso", 384, FY - 20, 384, 1800, 270, "the same, seen from the yard through the far sides");
-		PoseBody(mo, 6, APART34, "Fatso", 384, FY - 20, 384, 1800, 270, "the same, doors 2 3 6 1 4 5: the far sides that show it");
-		PoseBody(mo, 7, INORDER, "Fatso", 228, 1536 + 49, 384, 1800, 250, "a mancubus stopped at the row's west end in the yard (its box over the jamb)");
+		PoseBody(mo, 0, INORDER, "JigsawFatso", 384, YY + 30, 384, 250, 90, "a mancubus in the yard astride far sides 3 and 4 (its middle 30 short of the line), seen from the hall");
+		PoseBody(mo, 1, SWAP34, "JigsawFatso", 384, YY + 30, 384, 250, 90, "the same, doors 3 and 4 swapped");
+		PoseBody(mo, 2, INORDER, "JigsawSpider", 384, YY + 140, 384, 120, 90, "a spider mastermind in the yard astride four far sides, seen from the hall");
+		PoseBody(mo, 3, SHUFFLE, "JigsawSpider", 384, YY + 140, 384, 120, 90, "the same, shuffled");
+		PoseBody(mo, 4, INORDER, "JigsawFatso", 384, FY - 20, 384, 250, 90, "a mancubus just come through into the hall (its middle 20 out of the line), seen from the hall");
+		PoseBody(mo, 5, INORDER, "JigsawFatso", 384, FY - 20, 384, 1800, 270, "the same, seen from the yard through the far sides");
+		PoseBody(mo, 6, APART34, "JigsawFatso", 384, FY - 20, 384, 1800, 270, "the same, doors 2 3 6 1 4 5: the far sides that show it");
+		PoseBody(mo, 7, INORDER, "JigsawFatso", 228, 1536 + 49, 384, 1800, 250, "a mancubus stopped at the row's west end in the yard (its box over the jamb)");
 		PoseBody(mo, 8, INORDER, null, 0, 0, 384, FY - 8, 90, "the player astride the seam of 3 and 4, 8 short of the lines, in order");
 		PoseBody(mo, 9, APART34, null, 0, 0, 384, FY - 8, 90, "the same, doors 2 3 6 1 4 5");
-		if (tic == 20 + 70 * 10) { ClearMade(); Done("bodyViews"); }
+		if (tic == 55 + 70 * 9) { ClearMade(); Done("bodyViews"); }       // (the cfg quits at about 720)
 	}
+}
+
+// id's monsters held still for the walks of J4: the same class (radius, height, speed, mass: inherited), every state
+// that would think (looking, chasing, attacking, pain) one frame for ever. The script walks them with TryMove.
+class JigsawFatso : Fatso
+{
+	States { Spawn: See: Missile: Melee: Pain: FATT A -1; Stop; }
+}
+class JigsawCyber : Cyberdemon
+{
+	States { Spawn: See: Missile: Melee: Pain: CYBR A -1; Stop; }
+}
+class JigsawSpider : SpiderMastermind
+{
+	States { Spawn: See: Missile: Melee: Pain: SPID A -1; Stop; }
+}
+class JigsawBaron : BaronOfHell
+{
+	States { Spawn: See: Missile: Melee: Pain: BOSS A -1; Stop; }
 }
