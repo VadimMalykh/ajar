@@ -423,8 +423,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-- **A: the eve's flat furniture and its oversized signs** (Vadim, 2026-12-06, play notes; task `map27-eve-bodies`,
-  being built): "MAP27: Vadim's play notes of 2026-12-06", at the end.
+- ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
+  2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
+  cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
+  laid the right way round. "MAP27: the eve's furniture with depth, the signs smaller", at the end. Not seen by him
+  yet. Weak still (the worker's own words): the filing cabinets' open drawers, the lathe as a plain box.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -43419,3 +43422,88 @@ respawning (a respawned twin is not re-paired). The house's monsters AFTER makin
 (the same blockmonsters lines stand in their way, but AFTER's house monsters are held in every mode). id's ledges
 raise pits 63 and 25 as the player walks them (lines 597, 1098), now at both hours: a fall into those pits after
 that finds them raised at both.
+
+## MAP27: the eve's furniture with depth, the signs smaller (built 2026-12-06, from Vadim's play notes)
+
+Task `map27-eve-bodies` (a worker on Opus), from "MAP27: Vadim's play notes of 2026-12-06 (the eve's decoration)"
+above. His words: two pictures of the slatted bench without words; "This could be smaller:" (SAFETY FIRST / REPORT
+ACCIDENTS AT ONCE, the OUTPUT chart with its NORM line, NO ADMITTANCE / PASSES MUST BE SHOWN); "Table drawn on the
+wall? Why?" (G13's office desk); "Things inside boxes are ok, but this one is the issue:" (the trestles in the
+store's aisle); and earlier, of the same: "it shouldn't be flat (just drawn on back wall)".
+
+**How.** The store bench's technique made general: a piece is a body of pictures with fixed directions, a top
+lying flat (FLATSPRITE), a front, a back and ends standing (WALLSPRITE), what stands on it free sprites on its top,
+and unseen solid blocks (AjarEve27Solid) along its length. `tools/gfx_eve27body.py` draws the parts (sprites AJEP,
+AJEQ, AJER, 77 frames) and gives each body (`furn()`); `tools/eve27.py` `furn()` places them from a body's back
+middle on a wall line (or at a point and angle), `sign()` hangs the signs; `src/zscript/eve27body.zs` shows the
+parts (editor numbers 20320 free, 20321 wall, 20322 flat). Sizes true to the 56 high player: a desk's top 30 over
+the floor, a bench's seat 17, a table's 27, a counter's 34. Lit by their sectors, the colours of the pictures they
+were. Nothing else of the map changed: no sector or line, no thing of play, doors, the model (`puzzle27: ok=1`),
+AFTER.
+
+**A flat sprite lies with its picture's first row at its front** (the side its angle faces), its columns left to
+right as seen from that front. Found by the door study's worker; checked here with a marked top (red rows drawn at
+the back, blue at the front, green at the left) swapped into the package: with the rows turned over the blue lay
+at the front and the green on the left, seen from the front. So every top is drawn with row 0 at the back and
+`gfx_eve27.laid()` turns its rows over as the package is made. **The store's bench tops (and its shelf) were laid
+back to front before this** (their comment said row 0 at the back, and they went into the package as drawn): its
+`make()` now lays them through `laid()` too; the saw and the rule lay mirrored front to back, not left to right.
+
+**The kinds, was and is** (41 bodies, 293 parts, with the store's idea 1; 39 bodies with ideas 0 and 2):
+
+| kind (rows) | was | is |
+|---|---|---|
+| slatted bench (11: G1, G4 2, G5 3, G8, G9 2, G11 2) | one picture turning to the eye | seat of slats (flat), back with its rail, front rail, three ends with legs |
+| porter's desk (G1) | one picture turning to the eye | top with an open ledger, front with a pedestal of drawers and a knee hole, back, two ends, the pedestal's side, the lamp on it |
+| office desk (G13) | a picture on the wall | the same desk standing out from the west wall |
+| bare desk (G10) | one picture turning to the eye | the desk with a bare top, free in the room |
+| table and benches (G2, 5) | one picture turning to the eye | table (top, sides, ends) and a bench each side (seat, sides, ends); mugs and a cruet on it |
+| canteen counter (G2) | a picture on the wall | top, cupboard front, ends; the urn and cups on it |
+| short counters (G4, 4) | one picture turning to the eye | the same, 56 long |
+| pump (G3) | one picture turning to the eye | its old picture as the front, a bed, the motor, a case with sides, the pipe |
+| trestles and plank (G6) | one picture turning to the eye | two A-frame trestles (each two legs and a side), the plank's top and edges, a clamp |
+| timber rack (G6) | a picture on the wall | posts, arms and boards at three levels, the stood boards in front |
+| parts trolley (G6) | one picture turning to the eye | its picture as the front, top, ends |
+| reading table (G7) | one picture turning to the eye | top with papers, sides, ends, the lamp |
+| card cabinets (G7 2; G6 in ideas 0 and 2) | one picture turning to the eye | a box: front (its picture), top, ends |
+| box files (G7) | a picture on the wall | shelving: front, top, ends |
+| display case (G9) | one picture turning to the eye | its picture as the front, a glass top, glass ends |
+| switchboard (G10) | a picture on the wall | a box with its shelf for the plugs |
+| steel cabinets (G10, 2) | pictures on the wall | boxes |
+| coal (G12) | one picture turning to the eye | the heap as three mounds one behind the other, the shovel |
+| lathe (G12) | a picture on the wall | a box |
+| oil drums (G12) | one picture turning to the eye | two drums on a pallet (top, sides, ends) |
+| workbench (G12) | one picture turning to the eye | top, front, back, ends; a vice, a toolbox and parts on it |
+| filing cabinets (G13) | a picture on the wall | a box |
+
+**Signs** (middle at 48 over the floor, the eye at 41; before: at their full size, their middles at 82 to 105):
+passes 109x75 at z 48 -> 58%: 63x44 at z 26; safety 113x69 at z 48 -> 55%: 62x38 at z 29; output 113x93 at z 57 ->
+58%: 66x54 at z 21. The same fault in the other wall pictures, made the same: tests 117x67 -> 68x39 (z 29), boiler
+house 109x75 -> 63x44 (z 26), goggles 57x77 -> 33x45 (z 26), furnace 111x95 -> 64x55 (z 20), shift rota 117x89 ->
+70x53 (z 21), recorder 102x81 -> 61x49 (z 24). And lower or smaller: the menu 96x66 at z 100 -> 67x46 at z 64; the
+notice board 112x72 -> 78x50 (z 40); the blackboard 128x84 at z 64 -> 96x63 at z 34; the key board 80x64 at z 56 ->
+56x45 at z 40; the fire point 72x104 -> 43x62.
+
+**Stayed sprites, and why**: the instruments on tripods, the coat stand, the stool (thin upright things: one
+picture reads the same from every side); the palms in their tubs and the boilers (round: a turning picture is what a
+cylinder looks like); the pipes, pans, gauges, coats on hooks, plates and the wall pictures above (flat on a wall in
+life); the ladder (leaning flat against a stack); ideas 0 and 2's trolley and card index wall (not the store's
+default, left as they were).
+
+**Pieces left out or changed, and why**: the timber rack has no blocks (not solid, as before): blocks 22 deep there
+cut the aisle's way in the check. The trestles stand 10 west of where the picture stood (x 1014), 32 clear of MODE
+9's view 87 camera. G13's filing cabinets stand 4 further along the wall (52, not 48) and 2 up, their end clear of
+the west wall and their blocks 96 from door 1's lean. Every block's radius is a whole number (UDMF arguments).
+
+**Checks** (the merged tree, with The Chasm at war): the classic build: `MAP27 parts AFTER ... ok`, `parts the eve
+... ok`, `parts FR ... ok`; `MAP27 the eve's things: ... 908 things (257 solid), 34 paints; the check: clear` (also
+clear with AJAR_STORE27=0 and 2); `puzzle27: ok=1` (states 300652, way out 11 moves, secret 6 + lever). MAP27 MODE
+1 to 8: 55, 29, 55, 61, 15, 69, 60, 14 checks, failed 0; MODE 10: 18; MODE 11 (+skill 1): 43; MODE 9: 111 shots.
+**MODE 13** (new, `tools/smoke_MAP27_13.cfg`): 54 views, Vadim's seven places of his notes, a store bench's top
+from its bay, and each kind from a slant and from the front (MODE 11 and 12 are The Chasm at war's).
+
+**Not tested**: not played by hand. Walking into each body was not tried (its blocks are what the check measured).
+The bodies were seen only in the software-GL container (llvmpipe), not in Vadim's GLES renderer. Flat sprites over
+a 3D floor have GZDoom's left-over bug (PLAN, earlier); no eve sector with a body has one, not checked one by one.
+What still reads weak: the filing cabinets' two open drawers (black in MAP14's picture) look like holes in a box;
+the lathe as a box is plain; in view 3 (his note_image7) the open green door fills the right third, as in his.

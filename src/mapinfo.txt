@@ -1134,3 +1134,11 @@ map JIGSAW "Ajar: the jigsaw wall lab"
 	music = ""
 	EventHandlers = "JigsawLock", "JigsawTest"
 }
+
+// MAP27's eve: its furniture's bodies (src/zscript/eve27body.zs, tools/gfx_eve27body.py: EDNUMS)
+DoomEdNums
+{
+	20320 = AjarEve27Part
+	20321 = AjarEve27PartWall
+	20322 = AjarEve27PartFlat
+}
