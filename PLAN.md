@@ -41170,3 +41170,167 @@ drop it. And also I never used it this way in map13 too, always killed them myse
   it (the set-up was optional in each), but none of them can be counted as having taught it, and no later level may
   lean on the player knowing it. If it is ever wanted, the level has to show it happen once before asking for it.
   Nothing is to be changed in those maps on this remark alone.
+
+## The jigsaw wall lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `jigsaw-lab`, from the session's brief (J1 to J6). Map JIGSAW ("Ajar: the
+jigsaw wall lab"), `MAP=JIGSAW ./run.sh`, `MAP=JIGSAW MODE=1..6 tools/smoke.sh <dir>`. Files: tools/map_jigsaw.py
+(the level), tools/gfx_jigsaw.py (AJJIGW, the far wall's picture; AJJIGF, the yard's floor; AJJIGB, the stripe),
+src/zscript/jigsaw.zs (JigsawLock, the lock), src/zscript/jigsawtest.zs (JigsawTest, MODE 1..6; JigsawDummy;
+JigsawFatso, JigsawCyber, JigsawSpider, JigsawBaron: id's monsters held still), tools/smoke_JIGSAW_1..6.cfg; changed:
+tools/build.py (MAPS["JIGSAW"]), tools/gfx.py (calls gfx_jigsaw), src/mapinfo.txt (JIGSAW, its two handlers),
+src/zscript.zs, src/zscript/ajar.zs (one line: the test dispatcher stands down for JIGSAW, as for every lab; the lock
+needs no hook). **The package differs from main's build only by these:** maps/JIGSAW.wad, five pictures (AJJIGW,
+AJJIGF and AJJIGB as textures, AJJIGF and AJJIGB as flats), zscript/jigsaw.zs and jigsawtest.zs are new;
+mapinfo.txt, zscript.zs and zscript/ajar.zs differ; every other entry, every other map's wad among them, is byte for
+byte as on main (40fe215). Run headless only (docker, software GL, GZDoom 4.12.2): **not played by hand**, the look
+on the real machine (GLES) not checked.
+
+**In short: a flush row of six frames works with the builder as it is (no piers).** In order the six openings are
+one window, straight to within 0.0001 of a unit from any eye, and one opening 384 wide for anything that walks. Out
+of order each opening shows and leads where its own door leads, and the seams are clean for sight. Where a body's
+box touches two or more lines of the row **the westmost line it touches takes it, the whole body**; out of order
+that can set it down with its box over the jamb at the row's end on the far side, and **there the player is trapped
+for good** (no move in any of 8 directions, walking or running, frees him). Splash does not pass the row; sound does,
+through any one opening. The leaves of a flush row stand each in front of its west neighbour's opening.
+
+### The level as built
+
+- **The hall** x 0..768, y 0..512, ceiling 192, light 192. The player starts at (384, 128) facing north. In its
+  north wall (y 512) the row: frames 101..106, **flush, jamb to jamb**, frame k at x 128 + 64k .. 192 + 64k (the row
+  x 192..576), each by `ajarmap.recess(..., height=128, stub=160, fit=True)`. Their recesses (y 512..528) and stubs
+  (y 528..688) touch, so the row is one opening 384 wide and 16 deep, with six portal lines in its back (y 528, v1
+  at the west end). The six colour doors lean along the south wall (x 64, 160, 256, 512, 608, 704, y 40). In the
+  south wall, x 352..416, a steel shutter (`ajarmap.steel`, tag 960) before a closet (x 320..448, y -160..-16) with a
+  lamp: the lock opens it. A rocket launcher (64, 256) and two boxes of rockets, for play by hand.
+- **The yard** x -832..1600, y 1536..2944, under the sky (ceiling 256, light 255), joined to the hall by the doors
+  only. In its south wall (y 1536) the six far sides, flush as the frames, at the same x, in order 1 to 6 west to
+  east: RED, BLUE, GREEN, YELLOW, VIOLET, PINK (far side lines at y 1520, v1 at the east end). So door k in frame k
+  carries (x, y) to (x, y + 992), the same for all six: in order the row is one window. Door j hung in frame k
+  carries by (64 (j - k), 992).
+- **What shows the order**: a black and yellow stripe 96 wide across the floor at a slant (sector AJJIGB between
+  (-832, 1600)-(1600, 2304) and (-832, 1696)-(1600, 2400)); a row of 22 pillars at y 2400..2464, x -320 + 64i, each
+  32 wide, MARBLE1, floors 16 + 10i (16 to 226); the far wall (y 2944) with one picture 1536 wide (x -384..1152):
+  the figures 1 to 6 in the doors' colours, a black stripe from its bottom left corner to its top right one, a grey
+  band. The yard's floor has a grid every 16.
+- **For play by hand**, deaf and facing the far sides: a mancubus (-160, 1760), a cyberdemon (960, 1760), a spider
+  mastermind (384, 2250). The tests make their own.
+- **The lock** (jigsaw.zs, JigsawLock, named in JIGSAW's MAPINFO): each tic it reads the colours in frames 101..106
+  (AjarHandler.FindFrame, the frame's door); when the reading changes it says "The wall: N of 6 in place, / the
+  longest run in order L." (a run: neighbouring frames holding neighbouring doors in order, 2 3 4 in frames 1 2 3
+  counts 3) or "The wall is whole: all six in order. / The shutter opens.", and sends the shutter up (Door_Open,
+  speed 32) when all six are in place, down (Door_Close) when the order breaks.
+
+### What each point showed (MAP=JIGSAW, the summary lines)
+
+`viewsDone=1 checks=23 failed=0` (MODE 1), `sightsDone=1 checks=32 failed=0` (2), `walkingDone=1 checks=71
+failed=0` (3), `bodiesDone=1 checks=53 failed=0` (4), `shotsDone=1 checks=32 failed=0` (5), `bodyViewsDone=1
+checks=18 failed=0` (6).
+
+1. **J1, in order: one window** (MODE 1 shots, MODE 2 rays). LineTrace from the eye at 41, one ray every half unit
+   across the row (768 rays): straight on from (384, 120) and close from (384, 470), every ray through one portal,
+   true to its own door and straight (worst 0.00005 off the line as aimed); from the west end (40, 300)
+   and the east end (728, 300) the same (worst 0.00008) for the 745 rays the jamb at the row's far end does not stop (23 meet the
+   recess's side wall first, as through any opening). At the five seams, rays 0.01 to either side and on the vertex:
+   one portal each, both lines alike. The shots: straight on from 408 and 198 back, at a slant from each end, 58 from
+   the seam of 3 and 4 straight and at a slant: one window, the figures 1 to 6, the stripe and the rising pillars
+   unbroken. Only the frame's colours on the recess's top and floor mark the six.
+2. **J2, out of order**: every ray true to its own door; straight only through the frames whose door is in place
+   (doors 3 and 4 swapped: 512 of 768 straight on, frames 3 and 4 none; shuffled 5 3 6 1 4 2: none). At a seam out
+   of order a ray 0.01 west goes by the west line and 0.01 east by the east one; on the vertex itself one of the two
+   (which depends on the eye), never neither, never both: no crack, no double image. The shots (straight on, from
+   each end, at the seam): a picture cut in 64 wide strips, each strip a piece of the yard shifted sideways, the
+   pillars' steps and the stripe broken at every seam where neighbours are not neighbours. From the yard back
+   through the far sides the hall shows the same way.
+3. **J3, walking across seams** (MODE 3, 70 runs; the player's velocity set every tic). In order every crossing is
+   smooth: straight through each frame, at a slant across the seam of 3 and 4 (five lines, walking and running), at
+   a shallow slant, across seams 1|2 and 5|6; never blocked, never hurt, one crossing. Out of order (the SHUFFLE
+   survey: every seam, each way, 2 units to the west and east of it; doors 2 3 6 1 4 5 at a slant): **when the box
+   touches two lines, the westmost line it touches takes the whole player** (every one of the 48 crossings of the 70
+   runs came out as by the westmost line touched), wherever his centre is; never hurt, never split, never two crossings. **The trap:** taken by a line whose door shifts him so far that
+   on the far side his box overhangs the row's end, he lands with his box over the jamb and cannot move: with doors 2
+   3 6 1 4 5, walking north at x 382 (the box touches frames 3 and 4; frame 3 holds door 6, +192) sets him down at
+   (574, 1520.29) in the yard, his box x 558..590 against the row's end at 576. From there walking and running in 8
+   directions (j3Escape*, 16 runs) all fail: **he is trapped for good**; walking back south fails too. Standing
+   astride a seam does nothing; walking on from astride (or from on the vertex) takes him by the west line, into the
+   same trap at (576, 1527). 32 of the 70 runs end with the box over a wall, all out of order.
+4. **J4, wider bodies** (MODES 4 and 5; each monster made by the script, held still in its first frame and walked
+   south by TryMove at its own speed from the yard toward the hall, 8 past the mouth plus its radius). The row has no
+   pier, so "in order with a pier" was not run. **In order the row is one opening 384 wide:** a body crosses
+   wherever its box fits in x 192..576, and nowhere else:
+   - mancubus (r 48): crossed at x 240, 280, 320, 352, 384, 416, 480, 528 (8 of 8), stopped at 230 and 540;
+   - cyberdemon (r 40): crossed at 232, 280, 320, 384, 448, 500, 536 (7 of 7), stopped at 225 and 545;
+   - spider mastermind (r 128): crossed at 320, 336, 352, 384, 416, 448 (6 of 6), stopped at 300 and 460;
+   - baron (r 24, the real control): crossed at 224, 288, 320, 384, 544 (5 of 5), stopped at 200 and 560.
+   Out of order (doors 3 and 4 swapped; door 4 and door 1 swapped, 4 2 3 1 5 6): 37 runs, every one taken by the
+   westmost line its box touched, whole: mancubus 6 + 6, cyberdemon 4 + 4, spider 5 + 5, baron 4 + 3. **The spider
+   is set down in the wall** in 3 of its 10: shifted east (+64 or +192) it lands in the hall's recess at (512, 524)
+   or (544, 524), its box past the row's east end, and makes no way after (25 tics blocked). Never hurt, never
+   telefragged, never two crossings. All 71 runs: 63 crossed, all as by the westmost line touched; 8 (the edge runs
+   in order) did not.
+   **Shots across a seam** (dummies standing where each line leads): a hitscan goes by the line its ray meets: in
+   order at 383.5 and on the vertex 384 straight on (dummy A); doors 1 3 5 2 4 6 at 383.5 by frame 3's door, at 384.5
+   by frame 4's, on the vertex by frame 3's. A rocket (r 11) goes as a body, by the westmost line it touches: at
+   383.5, 384 and 384.5 always frame 3's door. **Splash does not pass the row:** a rocket bursting in the hall at the
+   row hurts a dummy beside it in the hall, not one in the yard 48 past the far side; the same from the yard side.
+   **Sound:** a shot in the hall wakes no imp in the yard with no door hung (0 of 3), all 3 with door 1 alone in
+   frame 1 (one of them 1100 off to the west), all 3 in order: one opening carries noise to the whole yard.
+5. **J5, the lock** (MODE 2): hung one by one 1 to 6 the reading goes 1/1, 2/2 .. 6/6 (in place / longest run), the
+   last "The wall is whole", the shutter opens (124 open); 3 and 4 swapped 4/2; shifted 2 3 4 5 6 1 0/5; shuffled
+   0/1; 2 3 6 1 4 5 0/2; five of six 5/5 and the shutter shuts; in order again it opens again (sent up twice, down
+   once). Plain ZScript in its own handler, no hook in ajar.zs.
+6. **J6, the leaves** (MODES 1 and 3). A hung door's leaf is hinged at its frame's west jamb and opens 115 degrees:
+   leaf k stands from (128 + 64k, 512) to (101 + 64k, 454), 64 by 128, at -25 degrees, so **in a flush row each
+   leaf stands in front of its west neighbour's opening** (leaf 1 in front of the wall west of the row). From the
+   west end the six stack into a fan of colours that hides the window; from the east end they show edge on and the
+   window shows between; straight on they cross openings 1 to 5 at a slant; 36 from the wall along it, a red leaf
+   fills the view. They are not solid (walks along the row 32 and 18 from the wall go by) and not shootable.
+   Choices, none chosen: (a) keep them: the colours show the order at a glance, the window is half hidden; (b) draw
+   no leaf for a frame of the row while it hangs there (a flag on the frame): a clean window, the order read only
+   through it; (c) open them flat against the wall (180 degrees): still in front of the neighbour, thinner; (d) a
+   pier between frames at least a leaf deep: the leaves hide nothing, but the window is six windows.
+
+**Other engine notes**, a line each:
+- Ajar's monster sense (AjarSense, given to every monster in AjarHandler.WorldThingSpawned) walks a monster that has
+  just come out of an opening on, 2 a tic: the lab's monsters lose it every tic, so the runs measure the engine alone.
+- A box over a jamb is not pushed out by the engine: what is set down there stays (the player for good, the spider
+  for the rest of its run).
+- Which line takes a body is measured as the westmost; here the westmost is also the lowest numbered line, and the
+  two were not told apart.
+- Splash and sound behave as through one ordinary opening: splash never, sound always.
+- The six lines of a row can share their vertices: the builder needs no change for a flush row (`recess` with
+  `fit=True`), and the seams leave no crack.
+
+### Departures and choices
+
+- **The openings are 128 high and the stubs 160 deep** (not 96 and 48): a cyberdemon (110) and a spider (100) fit
+  through at all, and a spider (radius 128) can stand behind a line.
+- **The cyberdemon is no control:** radius 40 is 80 wide, more than one 64 opening. The baron (48 wide) was added
+  as the body that fits one opening.
+- The monsters of J4 are id's classes with every thinking state one frame for ever (JigsawFatso and the rest; radius,
+  height, speed and mass inherited), and AjarSense taken off each tic: with it they drifted 2 a tic after crossing.
+- The seam shots use doors 1 3 5 2 4 6 (frames 3 and 4 holding 5 and 2), not 2 3 6 1 4 5: there frame 3 holds door
+  6 and a shot through it ends against the row's east jamb, so neither dummy can be placed in line.
+- The slant ray sweeps leave out the rays the recess's side wall stops before the portal (23 of 768 at each end).
+- The one line in ajar.zs is the test dispatcher's stand-down for JIGSAW, as for every lab; the lock has no hook.
+
+### What was not tested
+
+- A row with piers (the flush row worked, so none was built); a mirror; the yard's look in GLES on the real machine;
+  sound by ear (only who wakes); monsters walking the row by their own AI (they were held still); play by hand.
+- Whether "the westmost line" is really "the lowest numbered line": the two coincide here.
+
+### Shots
+
+In the worker's scratch (`/tmp/doomer-scratch/ajar/jigsaw-lab/shots/`, gone with the merge): 32 views named by what
+they show (j1_in_order_*, j2_swap34_*, j2_shuffle_*, j6_leaves_*, back_from_yard_*, yard_directly, j4_mancubus_*,
+j4_spider_*, j3_player_astride_*) and a contact sheet sheet_jigsaw.jpg. They are made again by MODE 1 (23 views) and
+MODE 6 (10: bodies astride the seams, a mancubus cut in two by doors 2 3 6 1 4 5, the player astride the seam).
+
+### How to play it by hand
+
+`MAP=JIGSAW ./run.sh` in the worktree (or main once merged). USE takes a leaning door; USE on an empty frame of the
+row hangs it there. Hang the six in the order RED, BLUE, GREEN, YELLOW, VIOLET, PINK west to east and the shutter
+behind you opens; break the order and it shuts. Walk through the row and back, in order and out; walk at a slant
+across a seam out of order near the row's ends to see the trap (a load or `noclip` gets you out). The three monsters
+in the yard are deaf: wake them with the rocket launcher (64, 256) through an opening.
