@@ -1135,6 +1135,14 @@ map JIGSAW "Ajar: the jigsaw wall lab"
 	EventHandlers = "JigsawLock", "JigsawTest"
 }
 
+// MAP27's eve: its furniture's bodies (src/zscript/eve27body.zs, tools/gfx_eve27body.py: EDNUMS)
+DoomEdNums
+{
+	20320 = AjarEve27Part
+	20321 = AjarEve27PartWall
+	20322 = AjarEve27PartFlat
+}
+
 // The blank door lab (tools/map_blank.py; src/zscript/blank.zs the door, blanktest.zs the tests; PLAN.md, "The blank
 // door lab"): an unpainted door that takes the first empty frame it is put to as its far side, for good. MAP=BLANK
 // ./run.sh; MAP=BLANK MODE=1..5 tools/smoke.sh.
