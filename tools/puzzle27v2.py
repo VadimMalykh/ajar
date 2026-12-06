@@ -64,6 +64,21 @@ READINGS (where the outline does not say, the plainest reading; each numbered, t
     card and door 148 he can fetch and come back with (having them takes nothing away: every rule only opens more).
     Exact for door moves, journeys, what is lost and who is shut in; the ways are written out with their walks found
     again step by step. The number of states is the folded one.
+14. (The revised outline, VARIANT=A, B, C, D, DB; TENANT=T or T2.) The tenant T is never in the gatehouse (GH is plain
+    ground; "tenant=GH" in a state means "waiting", out of reach). Whenever the gate is whole on the eve and no tenant
+    is alive in H, one comes into H at once; it stays there (it cannot go back through the gate); it is killed only in
+    H on the eve. Killed, the wall is whole AFTER, and another comes only when the gate has been broken (a leaf taken
+    from the row) and made whole again; T2: also at once when the player comes to the eve through the ten-year door
+    with the gate still whole. Variant A: one leaf leans on The Chasm's platform (CP), not in the south-east hall. B: as
+    A, id's doorway 2 walled (no frame D2), VIOLET hung in D1. C: as B, the Flip's first hang onto the hall.
+15. (VARIANT=D, DB: The Chasm between the hours.) Every leaf hung in a frame of the house has in GH an eve mouth (to
+    that frame's place on the eve) and an AFTER mouth (to the same place AFTER); a player in The Chasm leaves by either,
+    whatever time he came in from, but with a door of any kind in his hand only by the mouth of the time he came from.
+    His time in The Chasm is still the time he came in from: he moves a door there only if he came from the eve (he
+    can always step out of the eve mouth and in again). A leaf in the far doorway joins the platform to GH. The far
+    doorway: FAR_EVE_ONLY (a door there leads from the platform to its place on the eve, and back only from the eve),
+    with nothing carried from AFTER through it. The lock of D3 AFTER: the yellow card into The Chasm from the house,
+    nothing out of it.
 """
 import sys
 import heapq
@@ -101,6 +116,8 @@ TENANT = "gh"             # "gh": the outline's first tenant (reading 6, 7); "T"
 NO_FRAMES = ()            # frames that are not there (variant B: D2, id's doorway 2 walled)
 NO_LEDGES_EVE = False     # the ledges never crossed on the eve (is it needed?)
 VARIANT = ""
+CHASM_D = False           # variant D: The Chasm between the hours (reading 15)
+NO_LEDGES = False         # the ledges never crossed, at either time (can the fight be skipped?)
 FL0 = None                # the Flip's side at the start when it starts hung (HUNG0)
 ALLOWED = YB | BB         # cards that may be picked up
 NO_CHASM_AFTER = False    # the player never enters The Chasm from AFTER (is it needed?)
@@ -117,6 +134,10 @@ HUNG0 = {NIGHT: D2}
 
 def frame_place(f):
     return {D1: W, D2: W, D3: W, FARF: CP, BRASS: NR}.get(f, H)
+
+
+def say(f):
+    return "D1" if f in (D1, D2) and D2 in NO_FRAMES else SAY[f - 2]
 
 
 def configure(**kw):
@@ -213,14 +234,14 @@ def walks1(s):
     if t == EVE:
         pairs = ((W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC), (H, PK))
         for a, b in pairs:
-            if NO_LEDGES_EVE and (a, b) == (CC, CP):
+            if (NO_LEDGES_EVE or NO_LEDGES) and (a, b) == (CC, CP):
                 continue
             if pl == a:
                 go(b, "ledges" if (a, b) in ((CC, CP),) else "")
             elif pl == b:
                 go(a, "ledges" if (a, b) in ((CC, CP),) else "")
     else:
-        for a, b in ((XB, NR), (CC, CP), (GH, CC)):
+        for a, b in ((XB, NR), (GH, CC)) + (() if NO_LEDGES else ((CC, CP),)):
             if pl == a:
                 go(b, "ledges" if a == CC and b == CP else "")
             elif pl == b:
@@ -246,6 +267,21 @@ def walks1(s):
         if not hung(f):
             continue
         a = frame_place(f)
+        if CHASM_D and d in LEAVES:
+            # reading 15: a leaf hung in a frame has an eve mouth and an AFTER mouth in GH
+            if f == FARF:
+                if pl == CP:
+                    go(GH, "through a leaf in FAR")
+                elif pl == GH:
+                    go(CP, "through a leaf in FAR")
+                continue
+            if pl == a and not (t == AFT and f == D3 and not flags & YB):
+                go(GH, f"through a leaf in {say(f)}")
+            elif pl == GH:
+                go(a, f"out of {TNAME[t]}'s mouth of the leaf in {say(f)}")
+                if hand == NONE:
+                    go(a, f"out of {TNAME[1 - t]}'s mouth of the leaf in {say(f)}", nt=1 - t)
+            continue
         if d == F:
             if fl == FL_NEVER:
                 continue
@@ -259,15 +295,15 @@ def walks1(s):
                 continue
             if f == FARF and FAR_EVE_ONLY:
                 # CP <-> its place on the eve, whatever time the player came into The Chasm from
-                if pl == a:
+                if pl == a and not (CHASM_D and t == AFT and hand != NONE):
                     go(b, f"through {DOORS[d]} in FAR, to the eve", nt=EVE)
                 elif pl == b and t == EVE:
                     go(a, f"through {DOORS[d]} in FAR")
                 continue
             if pl == a:
-                go(b, f"through {DOORS[d]} in {SAY[f - 2]}")
+                go(b, f"through {DOORS[d]} in {say(f)}")
             elif pl == b:
-                go(a, f"through {DOORS[d]} in {SAY[f - 2]}")
+                go(a, f"through {DOORS[d]} in {say(f)}")
     # the ten-year door
     tfp = {TY_TF: W, TY_G: PK}.get(ty)
     if tfp is not None and tfp == pl and hand in (NONE, FDH):
@@ -322,7 +358,7 @@ EVE_PART = {}
 
 def eve_links(pos, fl, fd):
     """the walks of the eve (all two-way) as pairs, under this layout"""
-    pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC), (H, PK)] + ([] if NO_LEDGES_EVE else [(CC, CP)])
+    pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC), (H, PK)] + ([] if NO_LEDGES_EVE or NO_LEDGES else [(CC, CP)])
     if fd == FD_HUNG:
         pairs.append((PK, FR))
     for d in range(6):
@@ -416,14 +452,14 @@ def moves1(s):
             d = next((x for x in range(6) if pos[x] == f), None)
             if hand == NONE and d is not None:
                 q = list(pos); q[d] = HANDP
-                out.append((1, f"take {DOORS[d]} from {SAY[f - 2]}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
+                out.append((1, f"take {DOORS[d]} from {say(f)}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
             elif hand < 6:
                 q = list(pos); q[hand] = f
                 nh = NONE
                 if d is not None:
                     q[d] = HANDP; nh = d
                 q = tuple(q)
-                words = f"hang {DOORS[hand]} in {SAY[f - 2]}" + (f", taking {DOORS[d]}" if d is not None else "")
+                words = f"hang {DOORS[hand]} in {say(f)}" + (f", taking {DOORS[d]}" if d is not None else "")
                 if hand == F:
                     sides = (ST, HL) if FLIP_MODE == "choose" else (flip_next(fl),)
                     for sd in sides:
@@ -490,11 +526,16 @@ def start_state():
 
 VARIANTS = {
     # the revised outline (2026-12-06, after the survey): the tenant T, one leaf on The Chasm's platform
-    "A": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D2}, NO_FRAMES=(), FLIP_FIRST=ST),
+    "A": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D2}, NO_FRAMES=(), FLIP_FIRST=ST),
     # as A, doorway 2 walled; VIOLET in D1
-    "B": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    "B": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
     # as B, the Flip's first hang onto the hall
-    "C": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=HL),
+    "C": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=HL),
+    # The Chasm between the hours, on A's and on B's doorways (FAR to the eve only, reading 15)
+    "D": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D2}, NO_FRAMES=(), FLIP_FIRST=ST,
+              CHASM_D=True, FAR_EVE_ONLY=True),
+    "DB": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST,
+               CHASM_D=True, FAR_EVE_ONLY=True),
     # B's nearest starts: VIOLET leaning in the exit's rooms and the Flip hung in D1 (onto the store / the hall)
     "B1": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP, NIGHT: XA}, HUNG0={F: D1}, FL0=ST,
                NO_FRAMES=(D2,), FLIP_FIRST=ST),
@@ -715,7 +756,7 @@ def lay_s(lay, fl=None):
 def way_facts(states, par, j):
     """door moves, kills, journeys through the ten-year door, ledge crossings (eve, AFTER), the Flip's hangs and the
     sides it opened onto, whether the player stood in The Chasm AFTER, the cards held at the end."""
-    f = dict(moves=0, kills=0, journeys=0, ledges_eve=0, ledges_after=0, flip_hangs=0, flip_sides=[], chasm_after=False,
+    f = dict(moves=0, kills=0, journeys=0, chasm_journeys=0, ledges_eve=0, ledges_after=0, flip_hangs=0, flip_sides=[], chasm_after=False,
              gate_whole=False, tenant_in_h=False)
     last = start_raw()
     for k, w, led, sa, sb in replay(states, par, j):
@@ -728,6 +769,8 @@ def way_facts(states, par, j):
             f["kills"] += 1
         if w.startswith("through the ten-year"):
             f["journeys"] += 1
+        elif k == 0 and sa[1] != sb[1]:
+            f["chasm_journeys"] += 1
         if led:
             f["ledges_after" if sa[1] == AFT else "ledges_eve"] += 1
         if sb[0] in CHASM and sb[1] == AFT:
@@ -741,7 +784,8 @@ def way_facts(states, par, j):
 
 
 def facts_s(f):
-    return (f"doorMoves={f['moves']} kills={f['kills']} journeys={f['journeys']} ledgesEve={f['ledges_eve']} "
+    return (f"doorMoves={f['moves']} kills={f['kills']} journeys={f['journeys']}"
+            f"{' journeysThroughTheChasm=' + str(f['chasm_journeys']) if CHASM_D else ''} ledgesEve={f['ledges_eve']} "
             f"ledgesAfter={f['ledges_after']} flipHangs={f['flip_hangs']} flipSides={'/'.join(f['flip_sides']) or '-'} "
             f"chasmAfter={'yes' if f['chasm_after'] else 'no'} gateWhole={'yes' if f['gate_whole'] else 'no'} "
             f"tenantInH={'yes' if f['tenant_in_h'] else 'no'} cardsAtTheEnd={f['cards']}")
@@ -1010,6 +1054,9 @@ def extras():
        f"{moves_to(secret, NO_CHASM_AFTER=True)} (fewest door moves; none = The Chasm AFTER is needed)")
     pr(f"9b. never across the ledges on the eve: the plain way {moves_to(out_built, NO_LEDGES_EVE=True)}, the secret way "
        f"{moves_to(secret, NO_LEDGES_EVE=True)} (none = the ledges on the eve are needed)")
+    if CHASM_D:
+        pr(f"9c. never across the ledges at either time: the plain way {moves_to(out_built, NO_LEDGES=True)}, the secret "
+           f"way {moves_to(secret, NO_LEDGES=True)} (none = the ledges are needed)")
     j1 = with_(lambda: min_journeys(out_built)); j2 = with_(lambda: min_journeys(secret))
     pr(f"10. fewest journeys through the ten-year door: the plain way {j1[0] if j1 else '-'} (then {j1[1] if j1 else '-'} "
        f"door moves), the secret way {j2[0] if j2 else '-'} (then {j2[1] if j2 else '-'})")
@@ -1064,7 +1111,7 @@ if __name__ == "__main__":
     configure(**kw)
     if "extras" in args:
         print("\n".join(extras()))
-    elif "H" in kw:
+    elif "H" in kw or "VARIANT" in kw:
         print("\n".join(lines(full="way" in args)))
     else:
         print("\n".join(every_hall(full="way" in args, report="report" in args)))
