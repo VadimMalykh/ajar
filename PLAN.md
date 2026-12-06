@@ -33,10 +33,32 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-MAP01 to MAP16: nothing owed (01 to 10 were reworked after play, as MAP31 was: its one item is under "MAP31"
+MAP01 to MAP16: nothing owed but the four new doors of "New doors in maps 8 to 13", below (01 to 10 were
+reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
 own; no board was promised.
+
+### New doors in maps 8 to 13 (agreed 2026-12-06)
+
+Vadim, 2026-12-06: the Trio, the blank door, the hatch door and the return wall are to be introduced in maps 5 to
+20 and not in the last maps; to Claude's choice of a map for each: "Yes, agreed, add to our owed plans". Owed only:
+nothing is designed and nothing is built. The ideas, the reasons for each map and what it costs are in "New ideas
+for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and placed"). Each is a lab first (the door
+by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
+that map, in a part added for it where that keeps the old proof whole.
+
+- **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
+  of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
+  the rest): MAP29's design waits on it.
+- **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
+  shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
+- **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
+  the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
+  shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
+- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
+  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
+  between them, and the choice is put to him with the lab's result.
 
 ### All maps from 17 on
 
@@ -481,12 +503,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
   booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
   of that list is answered, replaced or held: see "The second list".
-- **B: three new kinds of door and the return wall, introduced in maps 5 to 20** (Vadim, 2026-12-06: "For Trie,
-  Blank and Hatch doors, I think proper place to introduce tham is maps 05 - 20 rather than in the latest maps in the
-  game. Same about return wall."). The Trio (three leaves in a ring), the blank door, the hatch door, and the Pair
-  in two frames side by side. Which map each: Claude's advice is MAP08 (blank), MAP09 (hatch), MAP11 or MAP12 (the
-  return wall), MAP13 (the Trio); not agreed. A lab for each first, then a new version of its map. Nothing
-  designed, nothing built: "New ideas for 28 to 30 and for the built maps: a brainstorm", at the end.
+- **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
+  MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
+  blank door's lab; the Stray door's rule (above) may come out of the same lab.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -530,6 +549,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
+   lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
+   it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   his to say whether they come before MAP28.
 
 ## Pitch
 
@@ -41511,3 +41534,9 @@ answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere.
 
 **Open, for Vadim**: these four maps or others; which is built first (Claude's advice: the blank door, since MAP29's
 design waits on it); the Trio's rule.
+
+**Agreed.** Vadim, 2026-12-06, to the four maps, the order and the Trio's rule: "Yes, agreed, add to our owed
+plans". So: the blank door in MAP08, the hatch door in MAP09, the return wall in MAP11 or MAP12, the Trio in MAP13;
+the blank door first; MAP29 answers the blank door. Claude's reading of "agreed" for the Trio's rule, which he did
+not name: the lab tries both forms and he chooses then. Owed, not begun: "Owed", "New doors in maps 8 to 13", and
+"The order", 9.
