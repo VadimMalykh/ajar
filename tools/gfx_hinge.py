@@ -32,18 +32,20 @@ Only the face seen shut needs a texture of its own here:
 The Flip door (the flip lab, 2026-12-06; PLAN.md "The flip lab (built 2026-12-06)"; hinge.zs Flip*): a wide door of the
 hinge lab with two far sides, ORANGE (its first) and TEAL (its second), drawn as the Institute's ordinary leaf (64 by
 96: Ajar's two panels and knob) in the manner of MAP27's eve doors (leaning at scale 1, hung scaled to the opening):
-  AJYA, AJYB A0  sprite: leaning, and AJYAA0 / AJYBA0 in the hand: the leaf halved down the middle, ORANGE on the
+  AJFA, AJFB A0  sprite: leaning, and AJFAA0 / AJFBA0 in the hand: the leaf halved down the middle, ORANGE on the
                  hinge side, TEAL on the knob side, and a brass pointer (an arrow, up) on the half that comes next (A:
                  ORANGE next, B: TEAL next); the other half's panels darker
-  AJYC, AJYD A0  sprite: hung, opening onto ORANGE (C) or TEAL (D): the leaf in that colour, a small tab of the other
+  AJFC, AJFD A0  sprite: hung, opening onto ORANGE (C) or TEAL (D): the leaf in that colour, a small tab of the other
                  colour at its top corner on the hinge side, and the Flip's glyph (two arrows, one each way) in white
-  AJYE, AJYG A0  sprite: the same ten years old (the old self AFTER in a frame of Ajar's), aged as then.zs's ten-year
+  AJFE, AJFG A0  sprite: the same ten years old (the old self AFTER in a frame of Ajar's), aged as then.zs's ten-year
                  old doors (gfx_olddoor.ten_years' manner)
-  AJYP1..4       patch: the leaves of C, D, E, G (for the textures below)
-  AJYF1, AJYF2   texture: seen shut on a line (a far face of its while it does not open there; ORANGE, TEAL), the hung
-                 leaf scaled to 128 by 128
-  AJYR1, AJYR2   texture: the same ten years old (AFTER: the old self shut as a Doom door, its far face)
-  AJYTO, AJYTT   texture and flat: the surround of the far sides' recesses, ORANGE and TEAL (as gfx.py's AJTRn)
+  AJFP1..4       patch: the leaves of C, D, E, G (for the textures below)
+  AJFS1, AJFS2   texture: seen shut on a line (a far face of its while it does not open there; ORANGE, TEAL), the hung
+                 leaf at 64 by 96 (the far faces scale it to 128 by 128, as a colour door's AJDRn)
+  AJFO1, AJFO2   texture: the same ten years old (AFTER: the old self shut, its far face)
+  AJFQ1, AJFQ2   texture: AJFO1, AJFO2 scaled to 128 by 128: the Doom door's face of a hinge doorway AFTER that holds
+                 the old self (hinge.zs AfterFrameFace, MOVED; on the face's top, unscaled)
+  AJFTO, AJFTT   texture and flat: the surround of the far sides' recesses, ORANGE and TEAL (as gfx.py's AJTRn)
 ORANGE and TEAL are the colours of the Pairs (MAP12, MAP20, MAP32: gfx.PAIR_COLOURS); the Flip takes the same two
 paints (the brief's), and its leaf is told from a Pair's by the halves, the pointer and its glyph.
 """
@@ -200,23 +202,25 @@ def flip_aged(im, seed):
 
 def make_flip(out):
     from gfx import shade
-    out["sprites/AJYAA0.png"] = flip_leaf(1).png(grab=(32, 96))
-    out["sprites/AJYBA0.png"] = flip_leaf(2).png(grab=(32, 96))
-    tex = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, its hung leaf scaled to 128 by 128\n"]
+    out["sprites/AJFAA0.png"] = flip_leaf(1).png(grab=(32, 96))
+    out["sprites/AJFBA0.png"] = flip_leaf(2).png(grab=(32, 96))
+    tex = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, the hung leaf\n"]
     for k, (spr, side, old) in enumerate((("C", 1, False), ("D", 2, False), ("E", 1, True), ("G", 2, True)), 1):
         im = flip_hung(side)
         if old:
             im = flip_aged(im, 900 + side)
-        out[f"sprites/AJY{spr}A0.png"] = im.png(grab=(32, 96))
-        out[f"patches/AJYP{k}.png"] = im.png()
-        name = f"AJY{'R' if old else 'F'}{side}"
-        tex.append(f'WallTexture {name}, 64, 96\n{{\n\tXScale 0.500000\n\tYScale 0.750000\n\tPatch "AJYP{k}", 0, 0\n}}\n')
+        out[f"sprites/AJF{spr}A0.png"] = im.png(grab=(32, 96))
+        out[f"patches/AJFP{k}.png"] = im.png()
+        name = f"AJF{'O' if old else 'S'}{side}"
+        tex.append(f'WallTexture {name}, 64, 96\n{{\n\tPatch "AJFP{k}", 0, 0\n}}\n')
+        if old:
+            tex.append(f'WallTexture AJFQ{side}, 64, 96\n{{\n\tXScale 0.500000\n\tYScale 0.750000\n\tPatch "AJFP{k}", 0, 0\n}}\n')
     for side, tag in ((1, "O"), (2, "T")):
         rgb = FLIP[side]
         t = Img(64, 64, shade(rgb, 0.7))
         t.noise(5, 80 + side)
         for y in range(0, 64, 16):
             t.rect(0, y, 64, y + 1, shade(rgb, 0.4))
-        out[f"textures/AJYT{tag}.png"] = t.png()
-        out[f"flats/AJYT{tag}.png"] = t.png()
+        out[f"textures/AJFT{tag}.png"] = t.png()
+        out[f"flats/AJFT{tag}.png"] = t.png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()

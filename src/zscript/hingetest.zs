@@ -22,7 +22,7 @@ class HingeTest : EventHandler
 	AjarThenHandler th;
 	AjarClassic c;
 	AjarThen when;
-	AjarDoor door[6];                        // (1 to 4 the lab's; 5 MAP27's The Chasm's door)
+	AjarDoor door[8];                        // (1 to 4 the lab's; 5 MAP27's The Chasm's door; 6 the Flip: the flip lab)
 	AjarDoor ten, green, found;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "HINGE"; }
@@ -203,7 +203,15 @@ class HingeTest : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing() || !e.Thing) return;
-		hurt.Push(e.Thing); hurtAmount.Push(e.Damage);
+		hurt.Push(e.Thing); hurtAmount.Push(e.Damage); hurtBy.Push(e.DamageSource);
+	}
+	Array<Actor> hurtBy;                     // (the flip lab's tenants: who did it)
+	// missiles fired (the flip lab's tenants: by whom)
+	Array<Actor> shots, shotBy;
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!Testing() || !e.Thing || !e.Thing.bMissile) return;
+		shots.Push(e.Thing); shotBy.Push(e.Thing.target);
 	}
 	int DamageTo(Actor a) { int n = 0; for (int i = 0; i < hurt.Size(); i++) if (hurt[i] == a) n += hurtAmount[i]; return n; }
 
@@ -225,7 +233,7 @@ class HingeTest : EventHandler
 			AjarDoor d;
 			while (d = AjarDoor(di.Next()))
 			{
-				if (d.args[1] == AjarHinge.HINGE) door[AjarHinge.Num(d)] = d;
+				if (d.args[1] == AjarHinge.HINGE) door[clamp(AjarHinge.Num(d), 0, 7)] = d;
 				else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
 				else if (d.args[1] == 3) green = d;
 				else if (d.args[1] == 1 && !d.IsOld()) found = d;
@@ -233,6 +241,8 @@ class HingeTest : EventHandler
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 5) mo.player.cheats |= CF_NOTARGET;
 			for (int n = 1; n <= 4; n++) Info("door " .. n .. ": " .. DoorS(door[n]));
+			flip = door[AjarHinge.FLIP];
+			if (flip) Info("the Flip: " .. DoorS(flip));
 			Info("ten-year " .. DoorS(ten) .. "; GREEN " .. DoorS(green) .. "; found " .. DoorS(found) .. "; start " .. Where(mo));
 		}
 		cur = 2;
@@ -244,8 +254,17 @@ class HingeTest : EventHandler
 		else if (mode == 6) FoundDoor(mo);
 		else if (mode == 7) Machinery(mo);
 		else if (mode == 9) Views(mo);
+		else if (mode == 10) FlipRule(mo);               // the flip lab (below): the Flip door, F1 to F5
+		else if (mode == 11) FlipViews(mo);
+		else if (mode == 12) FlipSave(mo);
+		else if (mode == 13 || mode == 15) Tenants(mo, mode == 15);      // T1, T2, T4: the switch off (13), on (15)
+		else if (mode == 14 || mode == 16) Groups(mo, mode == 16);       // T3: the switch off (14), on (16)
 		Drive(mo);
-		if (mode != 9 && tic == cur + 2) Console.Printf("AJARTEST hingeDone=1 checks=%d failed=%d", checks, fails);
+		if (mode != 9 && mode != 11 && mode != 12 && tic == cur + 2)
+		{
+			Console.Printf("AJARTEST hingeDone=1 checks=%d failed=%d", checks, fails);
+			if (mode >= 10) CVar.FindCVar("ajar_done").SetInt(1);
+		}
 	}
 
 	// a line's said words, as the handler last said them
@@ -826,4 +845,589 @@ class HingeTest : EventHandler
 		View(mo, 17, (-260 + 2 * SHIFT, 1408), 0, "the eve: Hell's red door (82) a bare arch, from the corridor 77");
 		View(mo, 18, (-260 + SHIFT, 1408), 0, "AFTER: id's red door (82), shut, from the corridor 77");
 	}
+
+	// =============================================================================================================
+	// The flip lab (PLAN.md, "The flip lab (built 2026-12-06)"): the Flip door (MODE 10 the rule and the edges, 11 the
+	// views, 12 a save and a load) and the tenants at an old door AFTER (13 and 15: T1, T2, T4 with the switch "stands
+	// open" off and on; 14 and 16: T3, two groups set on each other, eight runs, off and on).
+	// Ids: the Flip's sides ORANGE 346 / 326 and TEAL 347 / 327 (the eve / AFTER), the 128 frame beside ORANGE 146 / 126.
+	const OR_E = 346; const TL_E = 347; const OR_A = 326; const TL_A = 327;
+	const SIX_E = 146; const SIX_A = 126;
+	AjarDoor flip;
+	bool Spr(Actor a, name n) { return a && a.sprite == Actor.GetSpriteIndex(n); }
+	string HandPic() { return h.carried ? AjarHinge.Hand(h.carried) : "-"; }
+	string FlipS()
+	{
+		if (!flip) return "no Flip";
+		return String.Format("FLIP opens onto %d, next %d, hangs %d, says %d; ", AjarHinge.FlipSide(flip), hg.Next(), hg.flipHangs, hg.flipSays) .. DoorS(flip);
+	}
+	bool SameSector(Vector2 a, Vector2 b) { return level.PointInSector(a) == level.PointInSector(b); }
+	string Top(int id) { Line l = L(id); return l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.top)) : "-"; }
+
+	// === MODE=10: the Flip door, F1 to F5 =========================================================================
+	void FlipRule(Actor mo)
+	{
+		// F1, F2: at the start it leans on the eve, next ORANGE; its four far faces are walls, the Flip shut in each colour
+		if (At())
+		{
+			Info("the Flip at the start: " .. FlipS() .. " | " .. Line_(OR_E) .. " | " .. Line_(TL_E) .. " | " .. Line_(OR_A) .. " | " .. Line_(TL_A));
+			Check("flipLeansAtStart", flip && !flip.frame && !flip.carried && TimeOf(flip) == AjarHinge.EVE && hg.Next() == 1 && Spr(flip, 'AJFA') && !flip.bInvisible && abs(flip.Scale.X - 1) < 0.01, FlipS());
+			Check("flipSidesWallsAtStart", Walled(OR_E, "AJFS1") && Walled(TL_E, "AJFS2") && Walled(OR_A, "AJFO1") && Walled(TL_A, "AJFO2"),
+				Line_(OR_E) .. " | " .. Line_(TL_E) .. " | " .. Line_(OR_A) .. " | " .. Line_(TL_A));
+			Check("flipSidesDiffer", !SameSector(Off(OR_E, 40), Off(TL_E, 40)) && L(OR_E).delta.Length() > 127 && L(TL_E).delta.Length() > 127,
+				String.Format("ORANGE in sector %d, TEAL in %d", level.PointInSector(Off(OR_E, 40)).Index(), level.PointInSector(Off(TL_E, 40)).Index()));
+		}
+		// taken where it leans (a real USE at it)
+		if (At()) { Pose(mo, flip.pos.x + 40, flip.pos.y, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("flipTaken", h.carried == flip && Said("The FLIP door. Hung, it opens onto ORANGE or TEAL") && HandPic() == "AJFAA0", SaidNow() .. "; hand " .. HandPic());
+		// F1: the first hang (a real USE at the 128 frame 142): ORANGE, next TEAL
+		if (At()) { PoseAt(mo, BIG_E, 40); PressUse(mo); }
+		if (At())
+		{
+			Check("flipFirstHangOrange", flip.frame == F(BIG_E) && LinkedTo(BIG_E, OR_E) && LinkedTo(OR_E, BIG_E) && Walled(TL_E, "AJFS2") && hg.Next() == 2 && AjarHinge.FlipSide(flip) == 1 && hg.flipHangs == 1, FlipS() .. " | " .. Line_(BIG_E));
+			Check("flipSaysOrangeNextTeal", Said("The FLIP door opens onto ORANGE.\nHung again, it will open onto TEAL."), SaidNow());
+			Check("flipHungLooksOrange", Spr(flip, 'AJFC') && !flip.bInvisible, FlipS());
+		}
+		Walk(mo, "flipWalkToOrange", BIG_E, OR_E, 30);
+		Walk(mo, "flipWalkBackFromOrange", OR_E, BIG_E, 30);
+		Stopped(mo, "flipTealWallEve", TL_E);                                  // F3 on the eve
+		// taken down (a real USE at its leaf): nothing changes
+		if (At()) UseLeaf(mo, flip);
+		if (At()) Check("flipTakenNothingChanges", h.carried == flip && !flip.frame && hg.Next() == 2 && hg.flipHangs == 1 && Walled(OR_E, "AJFS1") && Walled(TL_E, "AJFS2") && Walled(BIG_E) && HandPic() == "AJFBA0",
+			FlipS() .. "; hand " .. HandPic() .. "; " .. SaidNow());
+		// hung again in the same doorway: it has turned, TEAL, next ORANGE
+		if (At()) { PoseAt(mo, BIG_E, 40); PressUse(mo); }
+		if (At())
+		{
+			Check("flipSecondHangTeal", flip.frame == F(BIG_E) && LinkedTo(BIG_E, TL_E) && LinkedTo(TL_E, BIG_E) && Walled(OR_E, "AJFS1") && hg.Next() == 1 && hg.flipHangs == 2, FlipS() .. " | " .. Line_(BIG_E));
+			Check("flipSaysTealNextOrange", Said("The FLIP door opens onto TEAL.\nHung again, it will open onto ORANGE."), SaidNow());
+			Check("flipHungLooksTeal", Spr(flip, 'AJFD'), FlipS());
+		}
+		Walk(mo, "flipWalkToTeal", BIG_E, TL_E, 30);
+		Walk(mo, "flipWalkBackFromTeal", TL_E, BIG_E, 30);
+		Stopped(mo, "flipOrangeWallEve", OR_E);
+		// while it hangs nothing changes it: walked through and back again, 100 tics more
+		Walk(mo, "flipHangsStillThrough", BIG_E, TL_E, 30);
+		Walk(mo, "flipHangsStillBack", TL_E, BIG_E, 30);
+		if (Seg(100) && tt == 99) Check("flipWhileHangingNothing", flip.frame == F(BIG_E) && LinkedTo(BIG_E, TL_E) && hg.Next() == 1 && hg.flipHangs == 2, FlipS());
+		// F4: AFTER its old self in 122 opens onto TEAL AFTER; ORANGE AFTER is a wall
+		if (At())
+		{
+			AjarDoor o = F(BIG_A).door;
+			Check("flipOldAfterTeal", o && o.IsOld() && o.oldOf == flip && LinkedTo(BIG_A, TL_A) && LinkedTo(TL_A, BIG_A) && Walled(OR_A, "AJFO1") && Spr(o, 'AJFG') && !o.bInvisible,
+				DoorS(o) .. " | " .. Line_(BIG_A) .. " | " .. Line_(TL_A) .. " | " .. Line_(OR_A));
+		}
+		Walk(mo, "flipAfterWalkToTeal", BIG_A, TL_A, 30);
+		Walk(mo, "flipAfterWalkBackTeal", TL_A, BIG_A, 30);
+		Stopped(mo, "flipAfterOrangeWall", OR_A);                              // F3 AFTER
+		// AFTER it is not taken down: USE at its leaf with empty hands, and with a door in hand
+		if (At()) { h.said = ""; UseLeaf(mo, F(BIG_A).door); }
+		if (At()) Check("flipAfterNotTakenEmptyHands", F(BIG_A).door && F(BIG_A).door.oldOf == flip && !h.carried && Said("Rusted to its frame."), SaidNow());
+		if (At()) { Carry(door[4]); h.said = ""; UseLeaf(mo, F(BIG_A).door); }
+		if (At()) Check("flipAfterNotSwapped", F(BIG_A).door && F(BIG_A).door.oldOf == flip && h.carried == door[4] && Said("Rusted to its frame."), SaidNow());
+		if (At()) { h.UseFrame(F(EF + 4), mo); h.carried = null; }              // door 4 home again
+		// re-hung on the eve (turned: ORANGE) while the player stands AFTER: AFTER follows at once
+		if (At()) { PoseAt(mo, BIG_A, 120); HangIn(flip, BIG_E, mo); h.carried = null; }
+		if (Seg(2) && tt == 1)
+		{
+			AjarDoor o = F(BIG_A).door;
+			Check("flipRehungAfterFollows", o && o.oldOf == flip && LinkedTo(BIG_A, OR_A) && Walled(TL_A, "AJFO2") && Spr(o, 'AJFE') && hg.Next() == 2 && hg.flipHangs == 3,
+				DoorS(o) .. " | " .. Line_(BIG_A) .. " | " .. Line_(TL_A) .. " | " .. FlipS());
+		}
+		Walk(mo, "flipAfterWalkToOrange", BIG_A, OR_A, 30);
+		Walk(mo, "flipAfterWalkBackOrange", OR_A, BIG_A, 30);
+		// F4 in a hinge doorway (Doom's manner) and F5, a swap: the Flip (next TEAL) swapped for door 3 in doorway 3 by a real USE
+		if (At()) { Carry(flip); h.said = ""; UseAt(mo, EF + 3, 32); }
+		if (At())
+		{
+			Check("flipSwappedForDoor3", flip.frame == F(EF + 3) && h.carried == door[3] && LinkedTo(EF + 3, TL_E) && LinkedTo(TL_E, EF + 3) && hg.Next() == 1 && hg.flipHangs == 4 && Walled(OR_E, "AJFS1"), FlipS() .. " | " .. Line_(EF + 3));
+			Check("flipSwapSays", Said("You swap the No. 3 door for the FLIP one.\nIt opens onto TEAL; hung again, onto ORANGE."), SaidNow());
+		}
+		Walk(mo, "flipDoorway3ToTeal", EF + 3, TL_E, 30);
+		Walk(mo, "flipTealToDoorway3", TL_E, EF + 3, 30);
+		// door 3 stays in the hand (hung anywhere, its old self AFTER would hold its own doorway open: hinge.zs
+		// AfterSector); AFTER doorway 3 holds the Flip's old self, shut, in Doom's manner, its face AJFQ2
+		if (Seg(2) && tt == 1)
+			Check("flipMovedAfter", hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == AjarHinge.FLIP && Opening(DoorSec(AF + 3)) < 1 && !L(AF + 3).getPortalDestination() && Top(AF + 3) ~== "AJFQ2"
+				&& Walled(TL_A, "AJFO2") && L(TL_A).special == 12 && Walled(OR_A, "AJFO1") && L(OR_A).special == 0,
+				Line_(AF + 3) .. " | " .. Line_(TL_A) .. " | " .. Line_(OR_A));
+		Stopped(mo, "flipAfterShutStops", AF + 3);
+		if (At()) UseAt(mo, AF + 3, 32);
+		if (Seg(40) && tt == 39) Check("flipAfterOpensByUse", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, TL_A) && LinkedTo(TL_A, AF + 3), String.Format("open %.0f | ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+		Walk(mo, "flipAfterDoorway3ToTeal", AF + 3, TL_A, 30);
+		Walk(mo, "flipAfterTealToDoorway3", TL_A, AF + 3, 30);
+		if (Seg(260))
+		{
+			if (tt == 0) shutAt = 0;
+			if (!shutAt && Opening(DoorSec(AF + 3)) < 56) shutAt = tic;
+			if (tt == 259) Check("flipAfterShutsItself", shutAt > 0 && !L(AF + 3).getPortalDestination() && Walled(TL_A, "AJFO2"), String.Format("shut at %d | ", shutAt) .. Line_(AF + 3));
+		}
+		if (At()) UseAt(mo, TL_A, 32);
+		if (Seg(40) && tt == 39) Check("flipAfterOpensFromTeal", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(TL_A, AF + 3), String.Format("open %.0f | ", Opening(DoorSec(AF + 3))) .. Line_(TL_A));
+		Walk(mo, "flipAfterFromTealSide", TL_A, AF + 3, 30);
+		// nothing AFTER comes off: once shut again, USE with a door in hand (door 3) at doorway 3's face AFTER
+		if (Seg(400) && tt == 399) { PoseAt(mo, AF + 3, 32); h.said = ""; PressUse(mo); }      // (its line is said once in 350 tics)
+		if (At()) Check("flipAfterNotTakenDoorway", flip.frame == F(EF + 3) && h.carried == door[3] && Said("Ten years on its hinges"), SaidNow() .. " | " .. Line_(AF + 3));
+		// F5: another door swapped into the Flip's place on the eve: door 3 for the Flip (USE at its leaf); the Flip in hand, unturned
+		if (At()) { h.said = ""; UseLeaf(mo, flip); }
+		if (Seg(2) && tt == 1) Check("door3SwappedIntoFlipsPlace", door[3].frame == F(EF + 3) && h.carried == flip && hg.Next() == 1 && hg.flipHangs == 4 && !Walled(EF + 3) && !L(EF + 3).getPortalDestination() && Walled(TL_E, "AJFS2") && Walled(OR_E, "AJFS1") && HandPic() == "AJFAA0"
+			&& Said("You swap the FLIP door for the No. 3 one."), FlipS() .. "; hand " .. HandPic() .. "; " .. SaidNow() .. " | " .. Line_(EF + 3) .. " | " .. DoorS(door[3]));
+		Walk(mo, "door3BackHomeThrough", EF + 3, EX + 3, 30);              // (in its own doorway: the plain doorway it is)
+		if (Seg(2) && tt == 1) Check("flipInHandAfterWalls", Walled(OR_A, "AJFO1") && Walled(TL_A, "AJFO2") && L(TL_A).special == 0 && hg.afterOwner[3] == 3, Line_(OR_A) .. " | " .. Line_(TL_A));
+		// F5: the ten-year frame: stopped walking into it, and refused at USE
+		if (At()) h.said = "";
+		Stopped(mo, "flipTenYearStopped", TEN_E);
+		if (At()) Check("flipTenYearSays", Said("The FLIP door is too wide for this frame.\nIt does not go through with you."), SaidNow());
+		if (At()) { PoseAt(mo, TEN_E, 40); h.said = ""; PressUse(mo); }
+		if (At()) { Check("flipTenYearRefused", h.carried == flip && !F(TEN_E).door && hg.flipHangs == 4, SaidNow()); Info("the Flip at the ten-year frame by USE: " .. SaidNow()); }
+		if (At()) { PoseAt(mo, 103, 40); h.said = ""; PressUse(mo); }
+		if (At()) Check("flipRefused64", h.carried == flip && !F(103).door && Said("The FLIP door is 128 wide, and this frame 64."), SaidNow());
+		// F5: hung in a doorway in the very room it opens onto: 146 in the middle hall's north wall, ORANGE in the same wall
+		if (At()) { PoseAt(mo, SIX_E, 40); h.said = ""; PressUse(mo); }
+		if (At()) Check("flipSameRoomOrange", flip.frame == F(SIX_E) && LinkedTo(SIX_E, OR_E) && LinkedTo(OR_E, SIX_E) && hg.Next() == 2 && SameSector(Off(SIX_E, 40), Off(OR_E, 40)),
+			FlipS() .. String.Format("; sector %d and %d", level.PointInSector(Off(SIX_E, 40)).Index(), level.PointInSector(Off(OR_E, 40)).Index()));
+		Walk(mo, "flipSameRoomThrough", SIX_E, OR_E, 30);
+		Walk(mo, "flipSameRoomBack", OR_E, SIX_E, 30);
+		if (At()) Check("flipSameRoomAfter", F(SIX_A).door && F(SIX_A).door.oldOf == flip && LinkedTo(SIX_A, OR_A) && SameSector(Off(SIX_A, 40), Off(OR_A, 40)), Line_(SIX_A));
+		Walk(mo, "flipSameRoomAfterThrough", SIX_A, OR_A, 30);
+		// F5: carried towards itself. From ORANGE, facing it: through the opening the leaf; a real USE there does not reach it
+		if (At()) { PoseAt(mo, OR_E, 48); h.said = ""; PressUse(mo); }
+		if (At()) Check("flipUseThroughItselfNothing", flip.frame == F(SIX_E) && !h.carried && hg.flipHangs == 5, FlipS() .. "; " .. SaidNow());
+		// taken down, in the hand: both its sides and the empty frame are walls; it is never put down
+		if (At()) UseLeaf(mo, flip);
+		if (At()) Check("flipTakenSameRoom", h.carried == flip && hg.Next() == 2 && Walled(SIX_E) && Walled(OR_E, "AJFS1"), FlipS());
+		Stopped(mo, "flipInHandOrangeWall", OR_E);
+		Stopped(mo, "flipInHandTealWall", TL_E);
+		Stopped(mo, "flipInHandEmptyFrameWall", SIX_E);
+		if (At()) Info("the end: " .. FlipS());
+	}
+
+	// === MODE=11: the Flip's views ===============================================================================
+	void FlipLean(Vector2 p, double ang)
+	{
+		if (flip.frame) h.Unhang(flip.frame);
+		h.carried = null;
+		flip.carried = false;
+		flip.SetOrigin((p.x, p.y, FloorAt(p)), false);
+		flip.angle = ang;
+		flip.Show();
+	}
+	void FlipViews(Actor mo)
+	{
+		Vector2 lean = flip.pos.xy;
+		View(mo, 0, flip.pos.xy + (96, 24), 194, "the Flip leaning on the eve at the start: halved ORANGE and TEAL, the brass pointer on ORANGE (next)");
+		if (tic == vt(1) - 5) Carry(flip);
+		View(mo, 1, Off(BIG_E, 200), InAngle(BIG_E) + 180, "the Flip in the hand (bottom right): next ORANGE; frame 142 empty ahead");
+		if (tic == vt(2) - 5) h.UseFrame(F(BIG_E), mo);
+		View(mo, 2, Off(BIG_E, 300, 60), InAngle(BIG_E) + 180 + 8, "the eve: hung in 142 onto ORANGE: its face orange with a teal tab; the middle hall through it");
+		View(mo, 3, Off(OR_E, 200), InAngle(OR_E) + 180, "the eve: ORANGE, the middle hall's north wall: Ajar's room through it; frame 146 to the right");
+		View(mo, 4, Off(TL_E, 200), InAngle(TL_E) + 180, "the eve: TEAL, the green stone hall: a wall, the Flip shut in TEAL (AJFS2)");
+		if (tic == vt(5) - 5) { h.carried = h.Unhang(flip.frame); }
+		View(mo, 5, Off(BIG_E, 200), InAngle(BIG_E) + 180, "taken down: in the hand, next TEAL (the pointer on TEAL)");
+		if (tic == vt(6) - 5) FlipLean(Off(BIG_E, 120, 60), InAngle(BIG_E));
+		View(mo, 6, Off(BIG_E, 220, -10), InAngle(BIG_E) + 180 - 15, "the Flip leaning with next TEAL (a test pose: it is never put down in play)");
+		if (tic == vt(7) - 5) { Carry(flip); h.UseFrame(F(BIG_E), mo); h.carried = null; }
+		View(mo, 7, Off(BIG_E, 300, 60), InAngle(BIG_E) + 180 + 8, "the eve: hung again in 142, turned: onto TEAL, its face teal with an orange tab; the green hall through it");
+		View(mo, 8, Off(TL_E, 200), InAngle(TL_E) + 180, "the eve: TEAL from the green stone hall: Ajar's room through it");
+		View(mo, 9, Off(BIG_A, 200, 40), InAngle(BIG_A) + 180, "AFTER: its old self in 122, ten years on, onto TEAL AFTER");
+		if (tic == vt(10) - 5) { HangIn(flip, BIG_E, mo); h.carried = null; }
+		View(mo, 10, Off(BIG_A, 200, 40), InAngle(BIG_A) + 180, "AFTER: re-hung on the eve (ORANGE): its old self in 122 onto ORANGE AFTER");
+		View(mo, 11, Off(OR_A, 200), InAngle(OR_A) + 180, "AFTER: ORANGE from the middle hall: Ajar's room AFTER through it");
+		if (tic == vt(12) - 5) { Carry(flip); h.UseFrame(F(EF + 3), mo); }      // (door 3 stays in the hand: hung, its old self would hold doorway 3 open)
+		View(mo, 12, Off(AF + 3, 200), InAngle(AF + 3) + 180, "AFTER: doorway 3, the Flip's old self (hung there on the eve, onto TEAL): shut, Doom's manner, its face AJFQ2");
+		View(mo, 13, Off(TL_A, 200), InAngle(TL_A) + 180, "AFTER: TEAL from the green stone hall: the Flip shut, ten years on, Doom's door from this side");
+		if (tic == vt(14) - 40) { PoseAt(mo, AF + 3, 32); PressUse(mo); }
+		View(mo, 14, Off(AF + 3, 200), InAngle(AF + 3) + 180, "AFTER: doorway 3 opened by USE: the green stone hall AFTER through it");
+		View(mo, 15, Off(OR_A, 200), InAngle(OR_A) + 180, "AFTER: ORANGE meanwhile: a wall, the Flip shut ten years on (AJFO1)");
+	}
+
+	// === MODE=12: a save and a load (tools/smoke_HINGE_12.cfg saves when ajar_flipsave is 1, loads when ajar_flipload is 1) ===
+	bool flipChanged, flipCompared;
+	string FlipState() { return String.Format("side %d next %d frame %d far %d own %d hangs %d", AjarHinge.FlipSide(flip), hg.Next(), flip.frame ? flip.frame.args[0] : 0, flip.args[0], flip.ownFar, hg.flipHangs); }
+	void FlipSave(Actor mo)
+	{
+		if (At()) { HangIn(flip, BIG_E, mo); h.carried = null; }       // ORANGE
+		if (At()) { HangIn(flip, BIG_E, mo); h.carried = null; }       // TEAL, next ORANGE
+		if (At())
+		{
+			CVar.FindCVar("ajar_flipstate").SetString(FlipState());
+			Info("before the save: " .. FlipState() .. " | " .. Line_(BIG_E) .. " | AFTER " .. Line_(BIG_A));
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+		}
+		if (Seg(5000))
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !flipChanged)
+			{
+				flipChanged = true;
+				HangIn(flip, BIG_E, mo); h.carried = null;               // turned after the save: ORANGE, next TEAL
+				Info("saved; turned since: " .. FlipState());
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (ph == 2 && !flipCompared)
+			{
+				flipCompared = true;
+				string want = CVar.FindCVar("ajar_flipstate").GetString();
+				Info("loaded: " .. FlipState() .. " (saved: " .. want .. ") | " .. Line_(BIG_E) .. " | AFTER " .. Line_(BIG_A));
+				Check("flipLoadSameState", FlipState() == want && AjarHinge.FlipSide(flip) == 2 && hg.Next() == 1 && LinkedTo(BIG_E, TL_E) && LinkedTo(BIG_A, TL_A), FlipState());
+				HangIn(flip, BIG_E, mo); h.carried = null;
+				Check("flipLoadTurnsOn", AjarHinge.FlipSide(flip) == 1 && hg.Next() == 2 && LinkedTo(BIG_E, OR_E) && LinkedTo(BIG_A, OR_A) && Said("opens onto ORANGE"), FlipState() .. "; " .. SaidNow());
+				Console.Printf("AJARTEST hingeDone=1 checks=%d failed=%d", checks, fails);
+				CVar.FindCVar("ajar_done").SetInt(1);
+			}
+		}
+	}
+
+	// === MODE=13 / 15: the tenants at an old door AFTER: T1, T2, T4 (15: the switch "stands open" on) ==========
+	// The door: door 1 hung in doorway 3 on the eve (door 3 put in 142). AFTER doorway 3 (its frame face 133, room 8) is
+	// door 1's old self, Doom's manner, leading to door 1's own room, the middle hall (its far face 321, room 0).
+	Actor ta, tb, cyber, mA, mB;
+	Vector3 mAt[2];
+	int mThru[2];
+	int tFired, tCrossA, tCrossB, tOpened, tNear;
+	double tMin;
+	bool InRoom8(Actor a) { return a && a.CurSector == level.PointInSector(Off(AF + 3, 64)); }
+	bool InRoom0(Actor a) { return a && level.PointInSector(a.pos.xy) == level.PointInSector(Off(AX + 1, 64)); }
+	string Mon(Actor a) { return a ? String.Format("%s hp %d target %s ", a.GetClassName(), a.health, a.target ? String.Format("%s", a.target.GetClassName()) : "none") .. Where(a) : "none"; }
+	void Place(Actor a, Vector2 p) { if (a) a.SetOrigin((p.x, p.y, FloorAt(p)), false); }
+	void TSetup(Actor mo, bool on)
+	{
+		ClearMonsters();
+		if (door[1].frame != F(EF + 3))
+		{
+			Carry(door[1]);
+			h.UseFrame(F(EF + 3), mo);           // door 3 in the hand
+			h.UseFrame(F(BIG_E), mo);            // ... into 142
+			h.carried = null;
+		}
+		hg.standOpen = on ? (1 << 1) : 0;        // the switch: door 1's old self stands open
+		mo.player.cheats |= CF_NOTARGET;
+		PoseAt(mo, AF + 3, 32);
+	}
+	// the player away, out of sight and out of their minds: on the eve, in Ajar's room, unseen by monsters
+	void Away(Actor mo) { mo.player.cheats |= CF_NOTARGET; PoseV(mo, Off(BIG_E, 120), InAngle(BIG_E)); }
+	void HoldOpen() { level.ExecuteSpecial(11 /* Door_Open */, null, null, false, AjarHinge.AFTER_TAG + 3, 64); }
+	Actor Mk(class<Actor> cls, Vector2 p, double ang)
+	{
+		Actor a = Put(cls, p, ang, false);
+		if (a) { a.bFriendly = false; a.health = 1000; a.ClearCounters(); }
+		return a;
+	}
+	// a's shot at b's image through the door (a's side src, b's side dst): a hitscan, does it hit b?
+	bool HitscanBy(Actor a, Actor b, int src, int dst)
+	{
+		Vector2 img = AjarSight.ImageThrough(L(src), L(dst), b.pos.xy);
+		double ang = VectorAngle(img.x - a.pos.x, img.y - a.pos.y);
+		int before = DamageTo(b);
+		a.LineAttack(ang, 4096, 0, 3, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+		return DamageTo(b) > before;
+	}
+	Actor MissileBy(Actor a, Actor b, int src, int dst, class<Actor> m)
+	{
+		Vector2 img = AjarSight.ImageThrough(L(src), L(dst), b.pos.xy);
+		return a.SpawnMissileAngle(m, VectorAngle(img.x - a.pos.x, img.y - a.pos.y), 0);
+	}
+	int DamageFrom(Actor a, Actor by) { int n = 0; for (int i = 0; i < hurt.Size(); i++) if (hurt[i] == a && hurtBy[i] == by) n += hurtAmount[i]; return n; }
+	int FiredBy(Actor a) { int n = 0; for (int i = 0; i < shots.Size(); i++) if (shotBy[i] == a) n++; return n; }
+
+	void Tenants(Actor mo, bool on)
+	{
+		string sw = on ? "On" : "Off";
+		if (At()) TSetup(mo, on);
+		if (Seg(3) && tt == 2)
+			Info(String.Format("T setup (switch %s): doorway 3 AFTER %s owner %d, open %.0f | ", on ? "on" : "off", AjarHinge.stateNames[hg.afterState[3]], hg.afterOwner[3], Opening(DoorSec(AF + 3))) .. Line_(AF + 3) .. " | " .. Line_(AX + 1));
+		// --- T1: an imp each side, the door opened by the player (on: standing open), the player away -------------
+		if (At()) { if (!on) UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39)
+		{
+			Away(mo);
+			if (!on) HoldOpen();                  // (held open while T1 measures: Door_Open, no closing)
+			ta = Mk("DoomImp", Off(AF + 3, 150), InAngle(AF + 3) + 180);
+			tb = Mk("HellKnight", Off(AX + 1, 150), InAngle(AX + 1) + 180);       // (another kind: Doom spares a monster its own kind's missiles)
+			ta.speed = 0; tb.speed = 0;
+		}
+		if (At())
+		{
+			Check("t1Open" .. sw, Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + 1) && LinkedTo(AX + 1, AF + 3), String.Format("open %.0f | ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
+			bool sAB = ta.CheckSight(tb), sBA = tb.CheckSight(ta), iAB = SeesThrough(ta, tb), iBA = SeesThrough(tb, ta);
+			Info(String.Format("T1 sight (switch %s): the engine's CheckSight room 8 -> room 0 %d, back %d; Ajar's door sight (AjarSight.DoorImage) %d, back %d; door sense: the imp %d, the knight %d", on ? "on" : "off", sAB, sBA, iAB, iBA, ta.FindInventory("AjarSense") != null, tb.FindInventory("AjarSense") != null));
+			Check("t1EngineSightBlind" .. sw, !sAB && !sBA, "");
+			Check("t1DoorSightBothWays" .. sw, iAB && iBA, "");
+			Check("t1HitscanAtoB" .. sw, HitscanBy(ta, tb, AF + 3, AX + 1), Mon(tb));
+			Check("t1HitscanBtoA" .. sw, HitscanBy(tb, ta, AX + 1, AF + 3), Mon(ta));
+			mA = MissileBy(ta, tb, AF + 3, AX + 1, "DoomImpBall");
+			mB = MissileBy(tb, ta, AX + 1, AF + 3, "BaronBall");
+		}
+		if (Seg(60))
+		{
+			if (mA && mA.health > 0) { mAt[0] = mA.pos; if (InRoom0(mA)) mThru[0] = 1; }
+			if (mB && mB.health > 0) { mAt[1] = mB.pos; if (InRoom8(mB)) mThru[1] = 1; }
+		}
+		if (Seg(1))
+		{
+			Info(String.Format("T1 missiles (switch %s): room 8's imp ball last at (%.0f,%.0f,%.0f), in room 0 %d; room 0's last at (%.0f,%.0f,%.0f), in room 8 %d",
+				on ? "on" : "off", mAt[0].x, mAt[0].y, mAt[0].z, mThru[0], mAt[1].x, mAt[1].y, mAt[1].z, mThru[1]));
+			Check("t1MissileAtoB" .. sw, DamageFrom(tb, ta) > 3, String.Format("the knight in room 0 hurt by the imp %d (3 of it the hitscan)", DamageFrom(tb, ta)));
+			Check("t1MissileBtoA" .. sw, DamageFrom(ta, tb) > 3, String.Format("the imp in room 8 hurt by the knight %d (3 of it the hitscan)", DamageFrom(ta, tb)));
+		}
+		// walking: each after the other (its target the other imp, as after a blow), 280 tics; then each after the
+		// player, who stands beyond the door in the other room (Ajar's door sense leads a monster after the player)
+		for (int dir = 0; dir < 2; dir++)
+		{
+			if (At())
+			{
+				Actor a = dir ? tb : ta;
+				Actor b = dir ? ta : tb;
+				a.speed = 8; b.speed = 0;
+				a.target = b; a.SetState(a.SeeState);
+				tFired = FiredBy(a); tCrossA = 0;
+				tMin = 1e9;
+			}
+			if (Seg(280))
+			{
+				Actor a = dir ? tb : ta;
+				Actor b = dir ? ta : tb;
+				if (a && a.health > 0)
+				{
+					if (a.target != b && b.health > 0) a.target = b;
+					tMin = min(tMin, (a.pos.xy - Mouth(dir ? AX + 1 : AF + 3)).Length());
+					if (!tCrossA && (dir ? InRoom8(a) : InRoom0(a))) tCrossA = tic;
+				}
+				if (tt == 279)
+				{
+					Info(String.Format("T1 walk (switch %s), the %s in room %d after the other in room %d: through at %d, nearest to its face %.0f, shots %d; ", on ? "on" : "off", dir ? "knight" : "imp", dir ? 0 : 8, dir ? 8 : 0, tCrossA, tMin, FiredBy(a) - tFired) .. Mon(a));
+					Check(String.Format("t1Walk%sAfterImp%s", dir ? "BtoA" : "AtoB", sw), true, String.Format("through %d (the measurement: it is not a pass or fail)", tCrossA > 0));
+					a.speed = 0; a.target = null; a.SetState(a.SpawnState);
+					Place(a, dir ? Off(AX + 1, 150) : Off(AF + 3, 150));
+				}
+			}
+			if (At())
+			{
+				Actor a = dir ? tb : ta;
+				a.speed = 8; a.target = mo; a.SetState(a.SeeState);
+				mo.player.cheats &= ~CF_NOTARGET;
+				PoseV(mo, dir ? Off(AF + 3, 200, 60) : Off(AX + 1, 220, 60), dir ? InAngle(AF + 3) : InAngle(AX + 1));
+				tCrossA = 0;
+			}
+			if (Seg(280))
+			{
+				Actor a = dir ? tb : ta;
+				if (a && a.health > 0)
+				{
+					a.target = mo;
+					if (!tCrossA && (dir ? InRoom8(a) : InRoom0(a))) tCrossA = tic;
+				}
+				if (tt == 279)
+				{
+					Check(String.Format("t1Walk%sAfterPlayer%s", dir ? "BtoA" : "AtoB", sw), true, String.Format("through %d, at %d (the measurement: it is not a pass or fail); ", tCrossA > 0, tCrossA) .. Mon(a));
+					Away(mo);
+					a.speed = 0; a.target = null; a.SetState(a.SpawnState);
+					Place(a, dir ? Off(AX + 1, 150) : Off(AF + 3, 150));
+				}
+			}
+		}
+		// --- T2: a monster at the old door, shut (on: standing open), by itself -------------------------------------
+		// (a) an imp in room 8 after the player in room 0; (b) the other way; (c) an imp after an imp beyond; 4 trials each
+		for (int c = 0; c < 3; c++)
+		{
+			for (int k = 0; k < 4; k++)
+			{
+				if (At())
+				{
+					ClearMonsters();
+					if (!on) level.ExecuteSpecial(10 /* Door_Close */, null, null, false, AjarHinge.AFTER_TAG + 3, 64);
+				}
+				if (Seg(60) && tt == 59)
+				{
+					bool back = c == 1;
+					double s = (k - 1.5) * 24;
+					ta = Mk("DoomImp", back ? Off(AX + 1, 96, s) : Off(AF + 3, 96, s), back ? InAngle(AX + 1) + 180 : InAngle(AF + 3) + 180);
+					tb = null;
+					if (c == 2) { tb = Mk("DoomImp", Off(AX + 1, 160), InAngle(AX + 1) + 180); tb.speed = 0; ta.target = tb; Away(mo); }
+					else { ta.target = mo; mo.player.cheats &= ~CF_NOTARGET; PoseV(mo, back ? Off(AF + 3, 180) : Off(AX + 1, 180), back ? InAngle(AF + 3) : InAngle(AX + 1)); }
+					ta.SetState(ta.SeeState);
+					tOpened = 0; tCrossA = 0; tMin = 1e9;
+				}
+				if (Seg(300))
+				{
+					bool back = c == 1;
+					if (ta && ta.health > 0)
+					{
+						ta.target = c == 2 ? tb : mo;
+						if (!tOpened && Opening(DoorSec(AF + 3)) >= 56) tOpened = tic;
+						if (!tCrossA && (back ? InRoom8(ta) : InRoom0(ta))) tCrossA = tic;
+						tMin = min(tMin, (ta.pos.xy - Mouth(back ? AX + 1 : AF + 3)).Length());
+					}
+					if (tt == 299)
+					{
+						static const string what[] = { "an imp in room 8 after the player in room 0", "an imp in room 0 after the player in room 8", "an imp in room 8 after an imp in room 0, the player away" };
+						Info(String.Format("T2 (switch %s) %s, trial %d: the door opened at %d, the imp through at %d, nearest to the face %.0f; ", on ? "on" : "off", what[c], k + 1, tOpened, tCrossA, tMin) .. Mon(ta));
+						if (c == 0) t2a += tOpened > 0 || on ? 1 : 0;
+						if (c == 1) t2b += tOpened > 0 || on ? 1 : 0;
+						if (c == 2) t2c += tOpened > 0 ? 1 : 0;
+						if (c == 0) t2ax += tCrossA > 0 ? 1 : 0;
+						if (c == 1) t2bx += tCrossA > 0 ? 1 : 0;
+						if (c == 2) t2cx += tCrossA > 0 ? 1 : 0;
+						Away(mo);
+					}
+				}
+			}
+		}
+		if (At())
+		{
+			Info(String.Format("T2 (switch %s): opened (or open) in (a) %d of 4, (b) %d of 4, (c) %d of 4; through in (a) %d, (b) %d, (c) %d", on ? "on" : "off", t2a, t2b, t2c, t2ax, t2bx, t2cx));
+			Check("t2MonsterOpensFromDoorway" .. sw, t2a >= 1, String.Format("%d of 4", t2a));
+			Check("t2MonsterOpensFromRoom" .. sw, t2b >= 1, String.Format("%d of 4", t2b));
+			Check("t2Measured" .. sw, true, String.Format("after an imp: opened %d of 4, through %d of 4", t2c, t2cx));
+			ClearMonsters();
+		}
+		// --- T4: a cyberdemon in room 0 at the door (door 1's far face), the player in room 8 beyond it ---------------
+		if (At()) { ClearMonsters(); if (!on) HoldOpen(); mo.player.cheats &= ~CF_NOTARGET; PoseV(mo, Off(AF + 3, 200), InAngle(AF + 3)); }
+		if (Seg(30) && tt == 29)
+		{
+			cyber = Put("Cyberdemon", Off(AX + 1, 200), InAngle(AX + 1) + 180, false);
+			cyber.ClearCounters();
+			cyber.health = 100000;
+			tFired = FiredBy(cyber); tCrossA = 0;
+			let se = AjarSense(cyber.FindInventory("AjarSense"));
+			Info(String.Format("T4 (switch %s): the cyberdemon radius %.0f height %.0f; the doorway open %.0f high, 128 wide; Ajar's door sense: %s, Fits %d", on ? "on" : "off", cyber.radius, cyber.height, Opening(DoorSec(AF + 3)), se ? "yes" : "no", se ? (se.Fits() ? 1 : 0) : -1));
+			Check("t4EngineSightBlind" .. sw, !cyber.CheckSight(mo), "");
+			Check("t4DoorSight" .. sw, SeesThrough(cyber, mo), Where(cyber));
+			cyber.target = mo; cyber.SetState(cyber.SeeState);
+		}
+		if (Seg(350))
+		{
+			if (cyber && !tCrossA && InRoom8(cyber)) tCrossA = tic;
+			for (int i = 0; i < shots.Size(); i++) if (shotBy[i] == cyber && shots[i] && InRoom8(shots[i]) && rocketsIn.Find(shots[i]) == rocketsIn.Size()) rocketsIn.Push(shots[i]);
+			if (tt == 349)
+			{
+				Info(String.Format("T4 (switch %s), 350 tics after the player (god mode): rockets fired %d, into room 8 %d, the cyberdemon through at %d; ", on ? "on" : "off", FiredBy(cyber) - tFired, rocketsIn.Size(), tCrossA) .. Mon(cyber));
+				Check("t4ByItselfMeasured" .. sw, true, String.Format("rockets %d, into room 8 %d, through %d", FiredBy(cyber) - tFired, rocketsIn.Size(), tCrossA > 0));
+				cyber.speed = 0; cyber.target = null; cyber.SetState(cyber.SpawnState);
+				Place(cyber, Off(AX + 1, 120));
+				cyber.angle = InAngle(AX + 1) + 180;
+				Away(mo);
+				ta = Mk("DoomImp", Off(AF + 3, 160), InAngle(AF + 3) + 180);
+				ta.speed = 0;
+			}
+		}
+		// a rocket of its own at an imp's image in room 8 through the door, fired by the script
+		if (At()) { tNear = DamageFrom(ta, cyber); Actor r = MissileBy(cyber, ta, AX + 1, AF + 3, "Rocket"); Info("T4 a rocket fired at the imp's image: " .. (r ? Where(r) : "none")); }
+		if (Seg(70) && tt == 69) { Check("t4RocketCrosses" .. sw, DamageFrom(ta, cyber) > tNear, String.Format("the imp in room 8 hurt %d by the cyberdemon", DamageFrom(ta, cyber) - tNear)); if (ta) ta.Destroy(); }
+		// walked through by the script: TryMove in steps of 8 into the door from room 0, then back from room 8
+		for (int dir = 0; dir < 2; dir++)
+		{
+			if (At()) { tCrossA = 0; tNear = 0; Away(mo); if (dir) Place(cyber, Off(AF + 3, 100)); cyber.angle = dir ? InAngle(AF + 3) + 180 : InAngle(AX + 1) + 180; tMin = 0; }
+			if (Seg(60))
+			{
+				if (!tCrossA)
+				{
+					Vector2 step = Actor.AngleToVector(cyber.angle) * 8;
+					if (cyber.TryMove(cyber.pos.xy + step, 0)) tMin += 8;
+					else if (!tNear) { tNear = 1; Info(String.Format("T4 TryMove stopped at %s: by %s, line %d", Where(cyber), cyber.BlockingMobj ? String.Format("%s", cyber.BlockingMobj.GetClassName()) .. " " .. Where(cyber.BlockingMobj) : "no thing", cyber.BlockingLine ? cyber.BlockingLine.Index() : -1)); }
+					if (dir ? InRoom0(cyber) : InRoom8(cyber)) tCrossA = tic;
+				}
+				if (tt == 59)
+				{
+					Check(String.Format("t4WalkedThrough%s%s", dir ? "FromRoom8" : "FromRoom0", sw), tCrossA > 0, String.Format("moved %.0f, through at %d; ", tMin, tCrossA) .. Mon(cyber));
+				}
+			}
+		}
+		if (At()) { ClearMonsters(); hg.standOpen = 0; }
+	}
+	int t2a, t2b, t2c, t2ax, t2bx, t2cx;
+	Array<Actor> rocketsIn;
+
+	// === MODE=14 / 16: T3, two groups set on each other, the player away; eight runs of 60 s (16: the switch on) ====
+	const RUNS = 8;
+	const RUN_TICS = 2100;
+	Array<Actor> ga, gb;
+	int runAliveA[RUNS], runAliveB[RUNS], runHurtAB[RUNS], runHurtBA[RUNS], runCrossA[RUNS], runCrossB[RUNS], runShotsA[RUNS], runShotsB[RUNS], runOpenTics[RUNS];
+	void Groups(Actor mo, bool on)
+	{
+		string sw = on ? "On" : "Off";
+		if (At()) TSetup(mo, on);
+		for (int r = 0; r < RUNS; r++)
+		{
+			if (At())
+			{
+				ClearMonsters();
+				ga.Clear(); gb.Clear();
+				if (!on) level.ExecuteSpecial(10 /* Door_Close */, null, null, false, AjarHinge.AFTER_TAG + 3, 64);
+			}
+			if (Seg(60) && tt == 59)
+			{
+				// group A: three imps in room 8; group B: three shotgun guys in room 0 (the middle hall), each 100 to 260 from the door
+				for (int k = 0; k < 3; k++)
+				{
+					Actor a = Put("DoomImp", Off(AF + 3, 110 + 60 * k, (k - 1) * 70), InAngle(AF + 3) + 180, false);
+					Actor b = Put("ShotgunGuy", Off(AX + 1, 120 + 70 * k, (k - 1) * 70), InAngle(AX + 1) + 180, false);
+					if (a) { a.ClearCounters(); ga.Push(a); }
+					if (b) { b.ClearCounters(); gb.Push(b); }
+				}
+				// the player opens the door from room 8 (on: it stands open) ...
+				mo.player.cheats |= CF_NOTARGET;
+				if (!on) UseAt(mo, AF + 3, 32);
+			}
+			if (Seg(20) && tt == 19)
+			{
+				// ... and the two groups are set on each other: each the target of the other (as after a stray shot each
+				// way: Doom's infighting), the first blows struck by the script; the player away
+				Away(mo);
+				for (int k = 0; k < ga.Size(); k++) if (ga[k] && gb.Size()) { ga[k].target = gb[k % gb.Size()]; ga[k].SetState(ga[k].SeeState); }
+				for (int k = 0; k < gb.Size(); k++) if (gb[k] && ga.Size()) { gb[k].target = ga[k % ga.Size()]; gb[k].SetState(gb[k].SeeState); }
+				if (ga.Size() > 1 && gb.Size() > 1 && ga[1] && gb[1]) { gb[1].DamageMobj(ga[1], ga[1], 1, 'None'); ga[1].DamageMobj(gb[1], gb[1], 1, 'None'); }
+				runShotsA[r] = 0; runShotsB[r] = 0; runOpenTics[r] = 0; runCrossA[r] = 0; runCrossB[r] = 0;
+				shotsAt = shots.Size();
+				hurtAt = hurt.Size();
+				crossedA.Clear(); crossedB.Clear();
+			}
+			if (Seg(RUN_TICS))
+			{
+				if (Opening(DoorSec(AF + 3)) >= 56) runOpenTics[r]++;
+				for (int k = 0; k < ga.Size(); k++) if (ga[k] && ga[k].health > 0 && InRoom0(ga[k]) && crossedA.Find(ga[k]) == crossedA.Size()) crossedA.Push(ga[k]);
+				for (int k = 0; k < gb.Size(); k++) if (gb[k] && gb[k].health > 0 && InRoom8(gb[k]) && crossedB.Find(gb[k]) == crossedB.Size()) crossedB.Push(gb[k]);
+				if (tt == RUN_TICS - 1)
+				{
+					int aliveA = 0, aliveB = 0, ab = 0, ba = 0, sa = 0, sb = 0, self = 0;
+					for (int k = 0; k < ga.Size(); k++) if (ga[k] && ga[k].health > 0) aliveA++;
+					for (int k = 0; k < gb.Size(); k++) if (gb[k] && gb[k].health > 0) aliveB++;
+					for (int i = hurtAt; i < hurt.Size(); i++)
+					{
+						bool toB = gb.Find(hurt[i]) < gb.Size(), toA = ga.Find(hurt[i]) < ga.Size();
+						bool byA = ga.Find(hurtBy[i]) < ga.Size(), byB = gb.Find(hurtBy[i]) < gb.Size();
+						if (toB && byA) ab += hurtAmount[i];
+						if (toA && byB) ba += hurtAmount[i];
+						if ((toA && byA) || (toB && byB)) self += hurtAmount[i];
+					}
+					for (int i = shotsAt; i < shots.Size(); i++) { if (ga.Find(shotBy[i]) < ga.Size()) sa++; }
+					runAliveA[r] = aliveA; runAliveB[r] = aliveB; runHurtAB[r] = ab; runHurtBA[r] = ba; runCrossA[r] = crossedA.Size(); runCrossB[r] = crossedB.Size(); runShotsA[r] = sa;
+					string ta_ = "", tb_ = "";
+					for (int k = 0; k < ga.Size(); k++) ta_ = ta_ .. Mon(ga[k]) .. "; ";
+					for (int k = 0; k < gb.Size(); k++) tb_ = tb_ .. Mon(gb[k]) .. "; ";
+					Console.Printf("AJARTEST info t3run switch=%s run=%d aliveA=%d aliveB=%d hurtAtoB=%d hurtBtoA=%d hurtOwnSide=%d crossedA=%d crossedB=%d impBalls=%d doorOpenTics=%d",
+						on ? "on" : "off", r + 1, aliveA, aliveB, ab, ba, self, crossedA.Size(), crossedB.Size(), sa, runOpenTics[r]);
+					Info("t3 A (imps, room 8): " .. ta_);
+					Info("t3 B (shotgun guys, room 0): " .. tb_);
+				}
+			}
+		}
+		if (At())
+		{
+			int fought = 0, deaths = 0;
+			string s = "";
+			for (int r = 0; r < RUNS; r++)
+			{
+				if (runHurtAB[r] > 0 || runHurtBA[r] > 0) fought++;
+				deaths += 6 - runAliveA[r] - runAliveB[r];
+				s = s .. String.Format("%d/%d ", runAliveA[r], runAliveB[r]);
+			}
+			Info(String.Format("T3 (switch %s) over %d runs: alive after 60 s (imps / shotgun guys of 3 / 3): %s; runs with damage across the door %d; deaths %d", on ? "on" : "off", RUNS, s, fought, deaths));
+			Check("t3Measured" .. sw, true, s);
+			ClearMonsters();
+			hg.standOpen = 0;
+		}
+	}
+	int shotsAt, hurtAt;
+	Array<Actor> crossedA, crossedB;
 }
