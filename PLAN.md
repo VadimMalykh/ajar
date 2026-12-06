@@ -305,7 +305,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   (the door type and what the engine does with monsters at an old door), then the second version's outline with
   both in it, to be read by him before it is built: "MAP27: the Flip door and the tenants, decided", at the end.
 - **A: an effect from the list for MAP27** (Vadim, 2026-12-06: "From Effects - yes let's take something to the
-  map27"). **Open again**: the effect Claude chose is MAP15's own and not new; the unused effects are the
+  map27"). **Taken 2026-12-06: the jigsaw wall** ("The jigsaw wall is ok"); its lab first, then the outline:
+  "MAP27: the tenants, the jigsaw wall, the model room: Vadim's questions", at the end. (What follows here is the
+  earlier state.) **Open again**: the effect Claude chose is MAP15's own and not new; the unused effects are the
   jigsaw wall, triangle rooms and the model room ("The ideas of the plan, checked against the built levels", at the
   end). His to say. Claude's choice, told to him: things only a mirror shows (on the eve the Institute's mirrors show who
   stands in the room AFTER). The engine's flag first, as a lab's point. "MAP27: Vadim's answers on the ideas and on
@@ -41113,3 +41115,40 @@ real ones he cannot see. A mirror with a second meaning is the inconsistency he 
 mirror of the future in MAP27. With proposal 3 a mirror could keep MAP15's meaning (something of Doom's world really
 standing unseen on our side of its door): a thought, not proposed. The effect for MAP27 is open again: of the unused
 ones only the jigsaw wall is strong, and Claude's advice is to keep it for MAP28 or MAP29 with a lab of its own.
+
+## MAP27: the tenants, the jigsaw wall, the model room: Vadim's questions (2026-12-06; nothing built)
+
+**Vadim**, 2026-12-06: "'The tenants set on each other' - frankly I don't understand what the idea is at all. I
+checked what is it in map13 and it looks like completely normal door. What's idea? The jigsaw wall is ok (how it's
+going to be explained in institute though? The model room - what is it?" And to "1 and 2 as pictures first, and 3
+laid out once the Flip's lab is in" (The Chasm as Doom's own world): "ok".
+
+**The Chasm**: agreed as advised. The pictures are the session's task `map27-chasm-hell` (a switch, off by default:
+as it is; Hell's sky; Hell's sky and dress with lava; with blood; a small board). The one place outside our hours
+(proposal 3) is laid out with the model after the flip lab.
+
+**The tenants set on each other, said plainly** (Claude's answer). It is no door and no rule, which is why MAP13 shows
+him an ordinary door. Doom's monsters turn on whichever monster hits them. The idea is only a use of that: hang a
+door so that two groups which never meet stand face to face; they fire at the player, hit each other and fight it out,
+and he keeps his shells. Nothing on the screen says an idea is there. So it is not a thing to give MAP27 as "new":
+Claude's advice is to drop it from the level's list (it happens by itself wherever doors join rooms with monsters).
+What the flip lab asks of monsters at an old door stays useful for The Chasm at war on the eve. His to confirm.
+
+**The jigsaw wall: taken** ("The jigsaw wall is ok"; read by the session as: yes, as the effect, for MAP27; Claude's
+advice had been 28 or 29). Its lab first (the session's task `jigsaw-lab`: how close six frames stand, the view in and
+out of order, a body across a seam, whether something wider than one door passes two neighbouring openings, the
+order read by a script).
+*How the Institute explains it* (Claude's answer; to be settled in the outline): it is a piece of the Institute's
+apparatus, as the rigs of maps 11 to 19 are. One door is as wide as a man; the Institute's work was to pass what is
+wider. The wall is its try at that: a wide opening made of six ordinary leaves, each opening onto its own strip of one
+place. Nobody has to say so: hung out of order, the six openings show the far place cut up and shuffled, hung in
+order they show it whole, and the player sees which without a word. In MAP27 the leaves are off their hinges like
+every door of the house on the eve. What the wall looks onto, what is wide enough to need it (a tenant too wide for
+one door is the plain candidate, and then the order hung on the eve decides whether it has come through AFTER), and
+where it stands (the store's north row of bays has seven openings with piers between, the gallery a wall 1500 long)
+are the outline's, after the lab.
+
+**The model room** (his question): a look, not a rule. The generator builds a room a second time at four times its
+size, furniture and all, and a door opens onto the big copy: step through and one stands in the same room as if
+shrunk to a quarter, the table a roof overhead. The player is not made small; the room is made big. Nothing can be
+done with it but look, which is why the list always called it the weakest. Not proposed for MAP27.
