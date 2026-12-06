@@ -2018,7 +2018,7 @@ class Map27Test : HingeTest
 		{
 			// the eve's tenants (live: the player is on the eve), three of them in view beyond the door
 			vCaco = Alive(1, "Cacodemon");
-			static const double ax[] = { -1300, -1450, -1450 };      // (the cacodemon over the ledge's north strip, the lost souls over the pit at its height)
+			static const double ax[] = { -1300, -1450, -1450 };      // (over the pit at the ledges' height; the cacodemon is killed in corridor 50, its floor)
 			static const double ay[] = { -712, -640, -880 };
 			Array<Actor> put;
 			if (vCaco) put.Push(vCaco);
@@ -2033,7 +2033,7 @@ class Map27Test : HingeTest
 		}
 		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through The Chasm's door hung in doorway 3, its tenants in sight");
 		V(mo, 1, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside The Chasm");
-		if (tic == 20 + 70 + 6 && vCaco) { vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
+		if (tic == 20 + 70 + 6 && vCaco) { Vector2 p = K(-1150, -736, 2); vCaco.SetOrigin((p, FloorAt(p) + 8), false); vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
 		V(mo, 2, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside, its cacodemon killed");
 		V(mo, 3, Off(AX + CH, 40), InAngle(AX + CH), "AFTER: the same spot: the cacodemon killed on the eve lies dead AFTER");
 		if (tic == 20 + 70 * 3 + 2)
