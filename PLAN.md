@@ -41573,3 +41573,171 @@ different world? Not sure actually." And: "So for Chasm's option - as it is now"
      id's walls: his to say when he sees it.
   What none of them says without words is "not another time". That is said in play by "The Chasm is one place" (the
   outline, 1): what is killed there on the eve lies dead AFTER.
+
+## The flip lab (built 2026-12-06)
+
+Built by a worker on Opus from "The flip lab: what it has to show" above, in branch `flip-lab`, on the hinge lab:
+map HINGE, `MAP=HINGE ./run.sh`. Files changed: tools/map_hinge.py (the Flip's two far sides, a second 128 frame,
+the Flip leaning), tools/gfx_hinge.py (make_flip: the Flip's pictures and textures, all named AJF*), src/zscript/hinge.zs
+(the Flip's rule, look and lines; the switch "stands open"), src/zscript/ajar.zs (three calls into hinge.zs: Hang,
+SayHung, the line when the Flip is taken), src/zscript/hingetest.zs (MODE 10 to 16), src/cvarinfo.txt (ajar_flipsave,
+ajar_flipload, ajar_flipphase, ajar_flipstate: MODE 12 only), tools/smoke_HINGE_10..16.cfg.
+
+### Additions by number
+
+1. **The Flip door**, hinge door 6 (AjarHinge.FLIP; an AjarDoor with args (306, HINGE)), 128 wide like doors 1 to 4,
+   leaning on the eve in Ajar's room at MAP27 (-410, -2350) (the eve: (9830, -2350)), facing east, beside the
+   ten-year door. It is carried, hung in any frame or doorway of its width, swapped, never put down, and stopped by the
+   ten-year frame, as every wide door of the lab.
+2. **Its two far sides**, both cut 128 by 128 into MAP27's walls at both times, each with a recess in its colour
+   (AJFTO, AJFTT):
+   - ORANGE, its first: the middle hall's north wall (room 0; line 929, x -224..-96, y 1216): 306, 326 AFTER, 346 on
+     the eve.
+   - TEAL, its second: the green stone hall's east wall (sector 38, line 796, x -992, y 1568..1440): 307, 327 AFTER,
+     347 on the eve.
+3. **A second 128 frame**, 106 (126 AFTER, 146 on the eve), in the same north wall of the middle hall as ORANGE
+   (x 96..224): the doorway in the very room the Flip opens onto (F5).
+4. HINGE at load: 2064 lines, 416 sectors, 162 things (were 2016 / 404 / 159); TEXTMAP 413 KB (403). mapcheck HINGE:
+   416 sectors, 151 things, 57 problems (were 404, 148, 57; the same problems); thingcheck 2, itemcheck 0, as before.
+   MAP27's build line, mapcheck, thingcheck and itemcheck are unchanged.
+
+### The rule as built (F1)
+
+AjarHinge.flipNext is the side the Flip opens onto when next hung (ORANGE at the level's start). Every hang, plain or
+a swap (AjarHandler.Hang, before it asks where the door opens), sets the Flip's own far side to that side (ownFar,
+args[0]: 306 or 307) and turns flipNext to the other. Taking it down changes nothing; nothing changes while it hangs.
+Its far side at the frame's time is then.zs's as for any door (FarAt by ownFar); hung on the eve, its old self AFTER
+opens onto the same side AFTER (then.zs OldHang). The side it does not open onto shows the Flip shut in that side's
+colour, a wall (F3): on the eve AJFS1 / AJFS2, AFTER AJFO1 / AJFO2 (ten years on); AjarHinge.FlipFaces keeps the AFTER
+faces, the eve's TEAL is walled at the first tic (ORANGE, its first own far side, by AjarHandler as any door's).
+
+### Its look and its lines (F2)
+
+- Leaning and in the hand (AJFA, AJFB; the hand's picture is the same leaf): the leaf halved down the middle, ORANGE
+  on the hinge side and TEAL on the knob side, a brass seam, and a brass arrow pointer on the half that comes next;
+  the other half dimmed.
+- Hung (AJFC, AJFD): the leaf in the colour of the side it opens onto, a small tab of the other colour at the top of
+  the hinge edge, and the Flip's glyph (two arrows, one each way) in white.
+- Its old self AFTER in a frame of Ajar's (AJFE, AJFG): the same, aged ten years in gfx_olddoor's manner. In a hinge
+  doorway AFTER (Doom's manner, MOVED) the face's door is AJFQ1 / AJFQ2 (the aged leaf at 128 by 128), its far face
+  AJFO1 / AJFO2.
+- The lines (each in the game's manner of two short lines):
+  - taken: "The FLIP door. Hung, it opens onto ORANGE or TEAL: / each time it is hung again, onto the other."
+  - hung: "The FLIP door opens onto ORANGE. / Hung again, it will open onto TEAL." (and the other way round)
+  - swapped in: "You swap the No. 3 door for the FLIP one. / It opens onto TEAL; hung again, onto ORANGE."
+  - the rest are the game's own: "You unhinge the FLIP door.", "You swap the FLIP door for the No. 3 one.", "The FLIP
+    door is too wide for this frame. / It does not go through with you.", "The FLIP door is 128 wide, and this frame
+    64.", AFTER "Rusted to its frame." (in a frame of Ajar's) and "Ten years on its hinges. / It will not come off."
+    (in a hinge doorway).
+
+### What each point showed (MAP=HINGE, default skill)
+
+- **F1, F2, F3, F4, F5: MODE 10, 59 checks, 0 failed.** At the start it leans on the eve, next ORANGE, sprite AJFA
+  (flipLeansAtStart); its four far faces are walls (flipSidesWallsAtStart: 346 AJFS1, 347 AJFS2, 326 AJFO1, 327 AJFO2);
+  the two sides are in different rooms (flipSidesDiffer: sectors 197 and 235). Taken by USE (flipTaken, the line and
+  the hand AJFAA0). First hang by USE in 142: onto ORANGE, next TEAL (flipFirstHangOrange, flipSaysOrangeNextTeal,
+  flipHungLooksOrange); walked there and back (flipWalkToOrange, flipWalkBackFromOrange), TEAL a wall
+  (flipTealWallEve). Taken down: next still TEAL, all three faces walls, the hand AJFBA0 (flipTakenNothingChanges).
+  Hung again in the same doorway: onto TEAL (flipSecondHangTeal, flipSaysTealNextOrange, flipHungLooksTeal), walked
+  both ways, ORANGE a wall (flipOrangeWallEve); walked through twice more and 100 tics on, nothing changed
+  (flipWhileHangingNothing). AFTER its old self in 122 opens onto TEAL AFTER, ORANGE AFTER a wall, sprite AJFG
+  (flipOldAfterTeal, flipAfterWalkToTeal, flipAfterWalkBackTeal, flipAfterOrangeWall); AFTER it is not taken, with
+  empty hands or a door in hand ("Rusted to its frame.": flipAfterNotTakenEmptyHands, flipAfterNotSwapped).
+  Re-hung on the eve (turned: ORANGE) while the player stands AFTER: AFTER follows at once (flipRehungAfterFollows,
+  sprite AJFE), walked. Swapped by USE for door 3 in doorway 3 (flipSwappedForDoor3, flipSwapSays: onto TEAL, the
+  swap's line); walked (flipDoorway3ToTeal, flipTealToDoorway3). AFTER doorway 3 is MOVED with the Flip's old self:
+  shut, its face AJFQ2, TEAL AFTER Door_Raise by tag 10903 behind AJFO2, ORANGE AFTER a wall (flipMovedAfter); it
+  stops the player shut (flipAfterShutStops), opens by USE from the doorway (flipAfterOpensByUse) and from TEAL
+  (flipAfterOpensFromTeal), is walked both ways and shuts itself (flipAfterShutsItself); USE with a door in hand at its
+  face: "Ten years on its hinges." (flipAfterNotTakenDoorway). Door 3 swapped into the Flip's place (by USE at the
+  Flip's leaf): the Flip in hand, unturned, next ORANGE (door3SwappedIntoFlipsPlace), door 3 its own plain doorway
+  again (door3BackHomeThrough), both Flip sides walls at both times (flipInHandAfterWalls). The ten-year frame stops it
+  walking ("too wide": flipTenYearStopped, flipTenYearSays) and refuses it at USE (flipTenYearRefused: the 64-wide
+  line); 103 refuses it (flipRefused64). Hung in 146, the middle hall's own wall: onto ORANGE in the same room
+  (flipSameRoomOrange: both mouths in sector 197), walked out of one and in at the other both ways, AFTER the same
+  (flipSameRoomAfter, flipSameRoomAfterThrough). Carried towards itself: from ORANGE, facing it, USE reaches nothing
+  through it (flipUseThroughItselfNothing); taken down, its sides and the empty frame are walls (flipTakenSameRoom,
+  flipInHandOrangeWall, flipInHandTealWall, flipInHandEmptyFrameWall).
+- **Save and load: MODE 12, 2 checks, 0 failed.** Hung twice (TEAL, next ORANGE), saved by the cfg, turned once more
+  (ORANGE), loaded: TEAL, next ORANGE, hangs 2, 142 onto 347 and AFTER 122 onto 327 as saved (flipLoadSameState); hung
+  again after the load it turns onto ORANGE with its line (flipLoadTurnsOn). The state lives in saved fields:
+  AjarHinge.flipNext / flipLast / flipHangs and the door's ownFar and args[0].
+- **The views: MODE 11**, 16 shots (scratch: sheet_flip.jpg): leaning next ORANGE; in the hand; hung onto ORANGE in
+  142 (the teal tab); ORANGE from the middle hall; TEAL shut on the eve; in the hand next TEAL; leaning next TEAL (a
+  test pose); hung onto TEAL; TEAL from the green hall; AFTER the old self onto TEAL and, re-hung, onto ORANGE;
+  ORANGE AFTER; doorway 3 AFTER shut (AJFQ2), TEAL AFTER shut (AJFO2), doorway 3 opened; ORANGE AFTER a wall.
+
+### The tenants at an old door AFTER (T1 to T4: MODE 13 switch off, 15 on, 25 checks each; MODE 14 and 16: T3)
+
+The door: door 1 swapped into doorway 3 on the eve (door 3 kept in the hand: hung anywhere, its old self AFTER would
+hold doorway 3 open, hinge.zs AfterSector). AFTER, doorway 3 (its face 133, room 8, floor -128) is door 1's old self
+in Doom's manner (MOVED), onto door 1's own room, the middle hall (its far face 321, room 0, floor 0). Monsters are
+put in by the test; the player is away on the eve with NOTARGET, except where a check is after the player.
+
+- **T1** (the player opens it by USE and leaves; for the measuring it is held open; numbers vary from run to run, as
+  the monsters' own choices do): the engine's sight (CheckSight)
+  does not see through it either way (t1EngineSightBlind); Ajar's door sight (AjarSight.DoorImage) does, both ways
+  (t1DoorSightBothWays). Hitscan crosses both ways (t1HitscanAtoB, t1HitscanBtoA); missiles cross both ways and hurt
+  (an imp in room 8, a hell knight in room 0: t1MissileAtoB, t1MissileBtoA; imp against imp shows nothing, Doom spares
+  a monster its own kind's missiles). Walking: a monster after a monster beyond the door (its target set, as after a
+  blow) went through once in five runs (the imp, with the switch on; the knight never): Doom's
+  chase walks at where the other really is, and Ajar's door sense leads a monster only after the player outside
+  MAP26 (enemies.zs LeadsToMonsters). After the player beyond the door: the imp went through in 5 of 6 runs, the knight in
+  none (measured, not checks).
+- **T2** (shut, nobody holding it; four trials each, two runs): a monster opens it by itself. An imp in room 8 after
+  the player in room 0 opened it 4 times of 4 and went through 4 of 4 (both runs); an imp in room 0 after the player
+  in room 8 opened it 1 or 2 of 4 and went through 0 of 4 (in front of 321 the room has a step, sector 6 floor 40,
+  that turns it); an imp in room 8 after an imp in room 0, the player away, opened it 3 or 4 of 4 (by walking into
+  the face: Doom's door opens to a monster's push) and went through 0 or 1 of 4. What stops them is not the door but the way: Doom's monsters walk at the other's real place, which is
+  rarely through the face.
+- **T3** (MODE 14, off; MODE 16, on): three imps in room 8 (A), three shotgun guys in room 0 (B); the player opens the
+  door and goes away; the test sets each on one of the other side and strikes a first blow each way; counted after
+  60 s (2100 tics), eight runs, done twice. **Switch off:** alive A / B: 3/1, 2/1, 1/0, 2/1, 3/0, 2/2, 3/0, 3/1 (imps
+  19 of 24, shotgun guys 6 of 24, 23 deaths; the first eight: 1/2, 3/1, 3/0, 2/1, 3/0, 3/1, 2/1, 2/1, imps 19, shotgun
+  guys 7, 22 deaths); damage across the door in every run; the imps went through into room 0 (2 or 3 in every run),
+  the shotgun guys never; the door stood open 370 to 1030 of 2100 tics (it shuts after 150 and is pushed open again).
+  **Switch on:** alive A / B: 2/0, 2/0, 2/0, 1/2, 3/0, 2/0, 2/1, 1/2 (imps 15 of 24, shotgun guys 5 of 24, 28 deaths;
+  the first eight: 0/2, 1/1, 2/1, 3/0, 3/0, 2/0, 3/0, 2/0, imps 16, shotgun guys 4, 28 deaths); damage across in every
+  run; the imps through every run (3 each), a shotgun guy once in sixteen runs; open all 2100 tics. With it on more
+  die (28 against 22 or 23 of 48); the same side wins. Why the imps cross and the shotgun guys do not: Doom's chase
+  walks at the other's real place, and from room 8 that way is into doorway 3's face; from room 0 it is not toward
+  321.
+- **T4** (a cyberdemon, radius 40, height 110): it has no door sense of its own (Ajar gives one to every monster, but
+  AjarSense.Fits wants radius 31 or less outside MAP26), so it never fires through the door on its own: 0 rockets in
+  350 tics after the player beyond it, either switch. The engine's sight is blind through the door, Ajar's door sight
+  sees (t4EngineSightBlind, t4DoorSight); a rocket fired by the script at an imp's image crosses and hurts it
+  (t4RocketCrosses). Walking (moved by the script, TryMove in steps of 8): at doorway 3 it does not get through either
+  way: from room 0 a step beside 321 (line 562, sector 6, floor 40, ceiling 72) is within its radius, from room 8 the
+  move across the face is refused at the face (the far side does not take it there). At the Flip's old self in 122
+  (Ajar's frame, open for good) onto ORANGE AFTER (a clear 128 by 128 in the middle hall): seen through, a rocket
+  across, and it walks through both ways (t4fWalkedThroughFromHall, t4fWalkedThroughFromAjarsRoom).
+- **The switch "stands open"** (AjarHinge.standOpen, a bit per door number, 0 in every level; the tests set door 1's):
+  AFTER the door's doorway sector is held open, neither face has a Doom special, the portal is on for good (T setup:
+  133 and 321 special 0, open 124). With it on, T1 and T4 come out the same; in T2 the door is simply open (4 of 4
+  each way; through: after the player 4 of 4 from room 8, 2 of 4 from room 0; after an imp 1 of 4); in T1 the imp went
+  through after the knight once. HINGE's MODE 1 to 7 and MAP27 pass as before with it in the code.
+
+### Departures and choices
+
+- ORANGE and TEAL are already the Pairs' colours (MAP12, MAP20, MAP32); the Flip is told from a Pair by its halved
+  leaf, the pointer and its glyph.
+- The art is named AJF* (AJY* was the first choice: MAP27's look already has AJYF1..3 and others, and a texture there
+  shadowed the Flip's far face).
+- An extra line, not asked: the one said when the Flip is taken, so the rule is told before the first hang.
+- In the tenants' tests door 3 stays in the hand, and the Flip's own MOVED test keeps it so too, because of
+  AfterSector (an old self in a frame of Ajar's holds its own doorway open AFTER): that is the hinge lab's rule, kept.
+- T1's walking and T4's walking at doorway 3 are measurements, not checks; T4 is also shown at the Flip's frame,
+  where the room lets a cyberdemon through.
+
+### Not tested
+
+- The Flip in MAP27 (not built there; MAP27 is unchanged).
+- A cyberdemon led through a door by Ajar's door sense: it has none outside MAP26 (Fits), so nothing leads it.
+- Two Flips in one level (flipNext is one per level).
+
+### How to play
+
+`MAP=HINGE ./run.sh`. The start is the eve, in Ajar's room; the Flip leans on its west side, by the ten-year door,
+halved ORANGE and TEAL with the pointer on ORANGE. Hang it in the 128 frame of the room's south wall (142) and it opens
+onto the middle hall's north wall (ORANGE); take it down and hang it again and it opens onto the green stone hall
+(TEAL); the ten-year door shows what its old self does AFTER.
