@@ -353,13 +353,16 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
   leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). **The yard's
   south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: the gate
-  lab on HINGE (after `map27-chasm-war`), then the Flip, the gate, the tenant with the secret way.
+  lab on HINGE (task `gate-lab`, started 2026-12-07), then the Flip, the gate, the tenant with the secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
   tasks `map27-door-tests` (the log, on a board first; with Vadim's study as option D), `map27-chasm-war`. **Built and
   merged, 2026-12-06: The Chasm's own music at both hours, at the step** ("MAP27: The Chasm's own music at both
   hours"; switch `ajar_chasm_music`); Doom's "Entering" card built, played and refused.
+  **Built and merged, 2026-12-07: The Chasm at war at both hours, one place** ("MAP27: The Chasm at war at both
+  hours, one place"): tenants at every skill (4 at skills 1 to 3, 10 at 4 and 5), kills, items and raised pits the
+  same from both hours (two copies kept in step), its tenants kept in. Not played by Vadim yet; the fight not tuned.
   "MAP27: the door explained by the log and by play", at the end.
 - **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
   is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
