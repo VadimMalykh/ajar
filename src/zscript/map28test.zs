@@ -7,7 +7,9 @@
 //     squeeze, the bolt drawn from the post, in by the goods door, out with the clocked door, the hall's frames
 //     (dressing), the machine, the way out; STAGE 2 (Hill): on through the transit house's north door, the stop, PORTERS'
 //     bay (the clocked door in 123, the shutter NOW down, the clock stopped, through to NOW), out on the knoll, the deck,
-//     frame 104, the lever, the west steps, over the wreck, the low road to its TEMPORARY end switch (levelExited)
+//     frame 104, the lever, the west steps, over the wreck, the low road past x 1056 (one tunnel); STAGE 3: from there
+//     map28depottest.zs's MODE 9 walk goes on with the door he carries (Map28DepotTest.whole): the drop, the halt, 125,
+//     the ruin, 106, YELLOW, the yard, the stand, the wicket, the lane (levelExited); its checks are counted here
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
 //   5 the edges: the rest on the 15th, the checkpoint and the monsters, the room shut behind him (one from the room
 //     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
@@ -78,7 +80,8 @@ class Map28Test : EventHandler
 		int n = 0;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN) n++;
+		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall)
+		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 896, 3264, 2608)) n++;
 		return n;
 	}
 	string Doors()
@@ -152,12 +155,12 @@ class Map28Test : EventHandler
 		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
 	}
 	// the living monsters at a time killed (as by a shot: they die and fall), how many
-	int Kill(int t)
+	int Kill(int t, double xMax = 100000)
 	{
 		Array<Actor> them;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t) them.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && a.pos.x < xMax) them.Push(a);
 		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
 		return them.Size();
 	}
@@ -211,8 +214,8 @@ class Map28Test : EventHandler
 
 	override void WorldUnloaded(WorldEvent e)
 	{
-		// the end switch leads to MAP28 again: no test runs there twice
-		if (Testing()) { Info("the level ends (the end switch)"); CVar.FindCVar("ajar_autotest").SetInt(0); }
+		// MAP28's next is MAP28 again: no test runs there twice
+		if (Testing()) { Info("the level ends"); CVar.FindCVar("ajar_autotest").SetInt(0); }
 	}
 
 	// MODE 4: who hit the baron (or the hell knight), and with whose shot
@@ -266,6 +269,7 @@ class Map28Test : EventHandler
 		}
 		cur = 2;
 		sn = 0;
+		if (handed) return;             // MODE 3 on at the depot: Map28DepotTest walks and counts into ours
 		if (!finished && mode != 6 && mode != 4 && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
@@ -292,6 +296,7 @@ class Map28Test : EventHandler
 
 	// === MODE=3: part 1 whole, by walking and USE ======================================================================
 	int afterCompany, heldAtStart, sideKilled;
+	bool handed;                    // the walk handed on to Map28DepotTest at the low road (MODE 3)
 	void Whole(Actor mo)
 	{
 		// --- AFTER: the start, the company, the way to the leaf
@@ -497,7 +502,7 @@ class Map28Test : EventHandler
 	// --- STAGE 2 (map28hilltest.zs has the hill's own modes, 7 and 8): the walk on from the covered way, over the hill -----
 	// the transit house's north door, the stop, the clocked door through PORTERS' bay to NOW (the shutter NOW down, then
 	// up once the clock is stopped), out on the knoll, the deck, frame 104 to THEN, the lever, the west steps, the wreck,
-	// the low road to its TEMPORARY end switch
+	// the low road, one tunnel past x 1056 into stage 3's, where MODE 9's walk takes over (map28depottest.zs)
 	const HOUSE_X1 = -448;
 	const HOUSE_X2 = -64;
 	double ShutterCeil(double dy) { Vector2 p = (-52, 3152 + dy); return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
@@ -523,7 +528,7 @@ class Map28Test : EventHandler
 		// (as the night lab's THE DOOR: "the player stays NOW"): he stays THEN
 		if (St())
 		{
-			if (!Waited(1)) Kill(AjarThen.T_NOW);           // (NOW's company: the walk is not a fight)
+			if (!Waited(1)) Kill(AjarThen.T_NOW, 1056);     // (NOW's company on the hill: the walk is not a fight; the depot's is MODE 9's walk's)
 			mo.angle = 0;
 			Keys(WALKKEY);
 			if (Waited(40)) { Keys(); Check("shutterNowStopsHimAtTheLeaf", TimeOf(mo) == AjarThen.T_THEN && mo.pos.x > -48 && mo.pos.x < -16, Where(mo)); Next(); }
@@ -587,15 +592,24 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1020, 2496 + OFF), 6)) Next();
 		if (St())
 		{
+			// no wall ahead: the trace east along the tunnel's middle meets nothing for 384 (stage 3's stretch to the drop)
 			mo.angle = 0;
 			mo.pitch = 0;
 			FLineTraceData d;
-			mo.LineTrace(0, 64, 0, TRF_THRUACTORS, 40, 0, 0, d);
-			Line l = d.HitLine;
-			Check("theLowRoadsEndReached", TimeOf(mo) == AjarThen.T_THEN && l && l.special == 243 && InBox(mo, 800, 2448 + OFF, 1056, 2544 + OFF),
-				Where(mo) .. String.Format("; the line ahead: special %d", l ? l.special : -1));
-			Done();
-			PressUse(mo);
+			mo.LineTrace(0, 384, 0, TRF_THRUACTORS, 40, 0, 0, d);
+			Check("theLowRoadRunsOnPast1056", TimeOf(mo) == AjarThen.T_THEN && d.HitType == TRACE_HitNone && InBox(mo, 800, 2448 + OFF, 1056, 2544 + OFF),
+				Where(mo) .. String.Format("; the trace ahead hit %d at x %.0f", d.HitType, d.HitLocation.x));
+			Next();
+		}
+		if (St() && W(mo, (1300, 2496 + OFF), 6))
+		{
+			Check("onTheLowRoadsLowerStretchWithTheDoor", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z + 128) < 1 && h.carried == clocked
+				&& InBox(mo, 1056, 2448 + OFF, 1440, 2544 + OFF), Where(mo) .. "; " .. Doors());
+			// STAGE 3: MODE 9's walk on from here, with the door in his hands (map28depottest.zs, Map28DepotTest.whole)
+			let dt = Map28DepotTest(EventHandler.Find("Map28DepotTest"));
+			Check("theDepotsWalkTakesOver", dt != null, "");
+			if (dt) { dt.whole = self; handed = true; } else Done();
+			Keys();
 			Next();
 		}
 	}
@@ -783,7 +797,7 @@ class Map28Test : EventHandler
 		{
 			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
 			// (stage 2 adds the porters' store THEN, MAP07's cave: AFTER's one and that one)
-			Check("oneSecret", level.total_secrets == 2, String.Format("%d secrets", level.total_secrets));
+			Check("oneSecret", level.total_secrets == 3, String.Format("%d secrets (the megasphere AFTER, the porters' store, the night shelter)", level.total_secrets));
 			Done();
 			Next();
 		}

@@ -64,7 +64,7 @@ def row():
 
 
 # === the places (NOW's coordinates) ===============================================================================
-TUNNEL = (1056, 2448, 1440, 2544)       # THEN: the low road from stage 2's end (x 1056) to its mouth in the back lane
+TUNNEL = (1056, 2448, 1440, 2544)       # THEN: the low road on from stage 2's stretch (x 1056) to its mouth in the back lane
 LOW_F, LOW_C = -128, -32                # ... its floor and ceiling (stage 2's)
 BL = -224                               # the back lane's ground (and the shop's, the stop's, the shelter's): a drop of 96
 SKY_H = 256                             # the back lane's sky over its ground
@@ -124,8 +124,12 @@ BRICK, FENCE, PAVE, FLOOR = "AJQB", "AJQF", "AJQAS", "AJQOC"
 ROCK, ROCK_FLAT = "TANROCK2", "RROCK09"
 NIGHT_SKY = "AJ7SKY"
 SLATS = {NOW: "AJNSHN", THEN: "AJNSHT"}
-LIGHT = {"low": 80, "back": {THEN: 96, NOW: 184}, "shop": {THEN: 104, NOW: 152}, "stop": {THEN: 112, NOW: 120},
-         "shelter": {THEN: 152, NOW: 104}, "yard": 112, "lane": 112, "choked": 128}
+LIGHT = {"low": 80, "back": {THEN: 96, NOW: 184}, "shop": {THEN: 120, NOW: 152}, "stop": {THEN: 112, NOW: 120},
+         "shelter": {THEN: 152, NOW: 104}, "yard": 144, "lane": 144, "choked": 128}
+# (the joining, 2026-12-07: the yard and the lane at night were too dark to read at 112, the shop THEN away from its
+# lamps at 104; MAP22's yard at night is 150 with MAP10's pools. Lamps added: two in the yard, the stand's notch lit
+# from above, three along the lane's south wall)
+MAP10_POOLS = ((112, 25), (80, 50), (48, 80))   # MAP10's pools (map_hinges10.pools), as MAP22's yard has them
 LAMP, TECHLAMP = 2028, 86
 # the art (tools/gfx_return_depot.py)
 SHELVES = {THEN: "AJ28DSV", NOW: "AJ28DSW"}     # shelves with the night crew's supplies; NOW bare and dusty
@@ -208,7 +212,7 @@ def build(m, t):
     # --- THEN: the low road comes in high in the west wall, a free drop of 96 (wide enough for a door in hand); beside
     # it the way back up, a squeeze stair (empty hands only, no monster), a squeeze at each end
     th.room(TUNNEL, floor=LOW_F, ceil=LOW_C, wall=ROCK, ftex=ROCK_FLAT, ctex=ROCK_FLAT, light=LIGHT["low"])
-    th.line((TUNNEL[0], TUNNEL[1]), (TUNNEL[0], TUNNEL[3]), mid=ROCK)     # TEMPORARY: stage 2's low road joins here
+    # (its west end, x 1056, is open: stage 2's low road out of the ravine, map_return_hill.TUNNEL, one tunnel)
     th.line((bx1, TUNNEL[1]), (bx1, TUNNEL[3]), upper=BRICK, lower=BRICK)
     sy1, sy2 = STAIR_Y
     ajarmap.squeeze(m, th.P((bx1, sy2)), th.P((bx1, sy1)), (-1, 0), BL)          # the bottom squeeze, x 1424..1440
@@ -344,14 +348,23 @@ def build(m, t):
     yard_feats = [(BUS_A, buses), (BUS_B, buses), (BENCH, dict(WOOD, floor=D + 48)),
                   (PORCH, dict(ceil=D + 128, ctex="AJBOARD", lift=D + 128 - 512)),
                   (FITTERS_BENCH, dict(ftex="AJWOOD", side="AJWOOD", floor=D + 40))]
-    ajarmap.fitted(th, YARD, yard_feats + clip(pools(lamps_yard, lt), YARD), floor=D, ceil=512, ctex="F_SKY1",
-                   wall=BRICK, ftex=FLOOR, light=lt)
+    # the joining's two lamps (their pools drawn so that no edge cuts YELLOW's far side, the gate, its lever, the
+    # wicket or the stand's rail: the grid of fitted() runs across the whole yard): by the north wall west of the
+    # depot's bench, between bus A and the pocket; by the south wall between the gate's lever and the wicket
+    LAMP_N, LAMP_S = (2080, 1664), (2552, 1280)
+    lamp_pools = [((1984, 1552, 2144, 1696), dict(light=lt + 25)), ((2016, 1600, 2144, 1696), dict(light=lt + 50)),
+                  ((2048, 1632, 2112, 1696), dict(light=lt + 80)),
+                  ((2496, 1248, 2608, 1408), dict(light=lt + 25)), ((2496, 1248, 2608, 1344), dict(light=lt + 50)),
+                  ((2512, 1248, 2592, 1312), dict(light=lt + 80)),
+                  ((2304, 1632, 2624, 1696), dict(light=lt + 40))]      # the pocket behind bus B, under the stand's lamp
+    ajarmap.fitted(th, YARD, yard_feats + clip(pools(lamps_yard, lt, MAP10_POOLS), YARD) + lamp_pools, floor=D,
+                   ceil=512, ctex="F_SKY1", wall=BRICK, ftex=FLOOR, light=lt)
     t.far(FAR[0], FAR[1], (0, -1), YELLOW, floor=D, after=False, side=False)       # 204 NOW, 224 THEN
     th.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     nw.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
     x1, x2, sy = STAND
-    th.room((x1, sy, x2, sy + NOTCH), floor=D, ceil=D + 96, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
+    th.room((x1, sy, x2, sy + NOTCH), floor=D, ceil=D + 96, wall=BRICK, ftex=FLOOR, ctex="AJLITE", light=lt + 80)   # lit from above
     th.line((x1, sy), (x2, sy), mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True,
             midscale=(128 / (x2 - x1), 1), special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
     for xx in (x1, x2):
@@ -397,7 +410,7 @@ def build(m, t):
     for p, q in (((wx1, 1248), (wx1 + 8, 1248)), ((wx2 - 8, 1248), (wx2, 1248))):
         th.cut(p, q)
     # lamps, the bench lamp, the fitters' kit (MAP22's decor, town.zs, look 1)
-    for p in lamps_yard[:2]:
+    for p in lamps_yard[:2] + [LAMP_N, LAMP_S]:
         th.thing(*p, LAMP)
     th.thing(*lamps_yard[2], TECHLAMP)
     for p in (Y((472, 916)), Y((-280, 962))):
@@ -409,13 +422,18 @@ def build(m, t):
     lt = LIGHT["lane"]
     lx1, ly1, lx2, ly2 = LANE
     lamps_lane = [Y((616, 424)), (1696, 1120), (3232, 1120)]
+    # the joining's three along the south wall (the middle one's pool small: none of its edges cuts the gate's leaf
+    # or the porch)
+    lamps_south = [(1888, 912), (2960, 912)]
+    LAMP_MID = (2520, 912)
     seats = [(YB((-192, 304, -64, 336)), dict(ftex="AJQBE", side="AJQBE", floor=16)),
              (YB((64, 304, 192, 336)), dict(ftex="AJQBE", side="AJQBE", floor=16)),
              (LANE_PORCH, dict(ceil=128, ctex="AJBOARD", wall=BRICK))]
     edges = [lx1, EXITS[0], EXITS[1], lx2]
     for xa, xb in zip(edges, edges[1:]):
         box = (xa, ly1, xb, ly2)
-        ajarmap.fitted(th, box, clip(seats + pools(lamps_lane, lt), box), floor=0, ceil=ajarmap.BUS_H, ctex="F_SKY1",
+        lit = pools(lamps_lane + lamps_south, lt, MAP10_POOLS) + pools([LAMP_MID], lt, ((64, 25), (32, 60)))
+        ajarmap.fitted(th, box, clip(seats + lit, box), floor=0, ceil=ajarmap.BUS_H, ctex="F_SKY1",
                        wall=FENCE, ftex=PAVE, light=lt)
     for xx in EXITS:
         th.line((xx, ly1), (xx, ly2), special=243, playercross=True)
@@ -423,7 +441,7 @@ def build(m, t):
     for p, q in (((px1, py1), (px2, py1)), ((px2, py1), (px2, py2)), ((px1, py2), (px1, py1))):
         th.line(p, q, upper="AJQDF", exact=True)
     th.line((wx1, 1152), (wx2, 1152), lower=BRICK, upper="AJTRIM")
-    for p in lamps_lane:
+    for p in lamps_lane + lamps_south + [LAMP_MID]:
         th.thing(*p, LAMP)
 
     # =========================================================================================================

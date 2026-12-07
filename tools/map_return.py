@@ -21,7 +21,7 @@ THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
     level are inside y 848..4944 (THEN +4096, SIDE +8192, AFTER -4096 of those).
   * Stage 2's hill stands at MAP07's own coordinates: the transit house is the box (-448, 2960) to (-64, 3280), the
     knoll south of it; its north door (x -288..-224, y 3280..3296, THEN only) is where the covered way from the hall
-    ends (built by stage 2; stage 1's TEMPORARY exit switch there is gone).
+    ends (built by stage 2; stage 1's temporary exit switch there is gone).
   * x 800..3300 by y 850..2600 is kept free for the depot (stage 3).
   * Frame numbers (NOW's n; THEN n + 20, SIDE n + 40, AFTER n + 60): 101 the machine (141 the 15th, its leaf 161
     AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103 PORTERS' bay (123 THEN; the clocked door only) and

@@ -9,6 +9,9 @@
 //      shop's locked doors, nothing in the shop takes a door but F, YELLOW in 106 NOW and in 125 THEN, the gate's lever,
 //      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN
 //   11 views (tools/smoke_MAP28_11.cfg shoots at 70 n)
+// MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
+// is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
+// Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
 // NOW's coordinates; THEN y + 4096. The low road x 1056..1440, y 2448..2544 (floor -128); the back lane x 1440..2240, y
 // 2208..2592 (floor -224); the halt's lines in its east wall: LINE 4 y 2224..2288, FITTERS (125 / 105) y 2320..2384, the
 // winder y 2416..2448, the switch y 2448..2480, LINE N4 y 2512..2576; the shop x 1600..2176, y 1856..2192, F (126 /
@@ -40,8 +43,9 @@ class Map28DepotTest : EventHandler
 	NightClock clock;
 	Actor lodger, imp;
 	int viewN, secrets0, winds0;
+	Map28Test whole;                   // MAP28 MODE 3: the whole level's walk, handed on to Walk at the low road (see above)
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 9 && k <= 11 && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 11) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -52,12 +56,13 @@ class Map28DepotTest : EventHandler
 	bool At() { return Seg(1); }
 	void Check(string what, bool ok, string info = "")
 	{
+		if (whole) { whole.Check(what, ok, info); return; }
 		checks++;
 		if (!ok) fails++;
 		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
 	}
 	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
-	void Done() { if (!finished) Console.Printf("AJARTEST returnDone=1 checks=%d failed=%d", checks, fails); finished = true; }
+	void Done() { if (whole) whole.Done(); else if (!finished) Console.Printf("AJARTEST returnDone=1 checks=%d failed=%d", checks, fails); finished = true; }
 
 	// --- the place ---------------------------------------------------------------------------------------------------
 	int TimeOf(Actor a) { return th.when.TimeOf(a.pos.xy); }
@@ -227,7 +232,7 @@ class Map28DepotTest : EventHandler
 		md = Map28Depot.Get();
 		if (!th || !th.ready || !still || !still.ready || !nh || !nh.ready || !md || !md.ready) return;
 		tic++;
-		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		int mode = whole != null ? 9 : CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -272,12 +277,15 @@ class Map28DepotTest : EventHandler
 			String.Format("clocked %d, yellow %d, stand %d, clock %d, frames 105 %d 125 %d 106 %d 126 %d, far sides 204 %d 224 %d, guard lines %d",
 				clocked != null, yellow != null, stand != null, clock != null, F(105) != null, F(125) != null, F(106) != null, F(126) != null,
 				L(204) != null, L(224) != null, md.guard.Size()));
-		TakeDown(mo, 141);
-		still.Update();
-		Clear(AjarThen.T_SIDE);
+		if (!whole)
+		{
+			TakeDown(mo, 141);
+			still.Update();
+			Clear(AjarThen.T_SIDE);
+		}
 		Check("clockedDoorInHand", h.carried == clocked && !clocked.frame, Doors());
-		Pose(mo, 1300, 2496 + T, 0);
-		Check("startsOnTheLowRoad", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z - (-128)) < 1, Where(mo));
+		if (!whole) Pose(mo, 1300, 2496 + T, 0);
+		Check("startsOnTheLowRoad", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z - (-128)) < 1 && InBox(mo, 1056, 2448 + T, 1440, 2544 + T), Where(mo));
 		Check("theHaltAtAQuarterToMidnight", clock.minute == 1425 && clock.going && Down(FITTERS, T) && Down(LINE4, T) && Up(LINEN4, T)
 			&& Up(FITTERS, 0) && Up(LINE4, 0) && Down(LINEN4, 0), Lines());
 		Check("nothingLivesAtTheDepotThen", md.alive == 0 && !md.held && AliveIn(AjarThen.T_THEN, 1440, 850, 3300, 2600) == 0,
@@ -400,6 +408,15 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2640, 1100 + T), 8))
 		{
 			Check("throughTheWicket", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2560, 896 + T, 2720, 1152 + T) && md.refusals == 0, Where(mo));
+			if (whole)
+			{
+				// the whole level's end: the door where the design leaves it, nothing in his hands, the bridge down at both times
+				Vector2 deck = (160, 2496);
+				Check("atTheLaneTheClockedDoorIsOnTheStand", stand.door == clocked && !clocked.frame && stand.tid == 2959, Doors());
+				Check("atTheLaneHisHandsAreEmpty", !h.carried, Doors());
+				Check("atTheLaneTheBridgeIsDownAtBothTimes", abs(FloorAt(deck + (0, T)) + 120) < 1 && abs(FloorAt(deck) + 120) < 1,
+					String.Format("the deck THEN %.1f, NOW %.1f", FloorAt(deck + (0, T)), FloorAt(deck)));
+			}
 			Done();
 			exiting = true;                       // on east along the lane: its exit line at x 3136 (ajar.zs: levelExited)
 		}

@@ -410,7 +410,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road's mouth THEN, at the ravine's east end", (600, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN to its end (TEMPORARY: the exit switch)", (830, 2496 + OFF), 0, 0);
+		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to the drop into the back lane", (830, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
 		if (At()) { Unhang(); h.carried = null; View(mo, "the hillside THEN: the observatory's back, its windows lit, its door under the porch", (650, 2330 + OFF), 215, 0); }
 		if (Seg(69)) {}

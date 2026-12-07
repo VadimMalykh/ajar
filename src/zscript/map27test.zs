@@ -152,11 +152,11 @@ class Map27Test : HingeTest
 		if (!Testing27()) return;
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
-		if (mode == 1 || mode == 8) Check("levelEndsToNext", e.NextMap ~== "MAP27", e.NextMap .. " (MAPINFO's next: MAP27 until MAP28 is built)");
+		if (mode == 1 || mode == 8) Check("levelEndsToNext", e.NextMap ~== "MAP28", e.NextMap .. " (MAPINFO's next: MAP28)");
 		else if (mode == 7) Check("levelEndsToTheSecret", e.NextMap ~== "MAP34", e.NextMap .. " (MAPINFO's secretnext: MAP34)");
 		else Check("levelEndsInThisMode", false, e.NextMap);
 		Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
-		CVar.FindCVar("ajar_autotest").SetInt(0);      // (MAP27's next is MAP27: the tests are not to start again)
+		CVar.FindCVar("ajar_autotest").SetInt(0);      // (MAP28 comes next: no test is to start there)
 	}
 
 	// --- walks along a path (MAP10's own coordinates, `t` the time: 1 AFTER, 2 the eve) -------------------------------

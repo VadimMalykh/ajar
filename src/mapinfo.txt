@@ -612,10 +612,10 @@ map MAP33 "Third Person"
 // pdox.zs): five puzzle rooms in a row (2 to 6; room 1 was cut in the second version), goes in two times and on
 // credit, then the fight at the end on the leak's rules (leak.zs: AjarLeakHandler; the Doom textures its regions
 // take are precached; Map34Exit, map34.zs: the exit door, shut while a tenant of N lives). No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
-// Until there is a level after it, its way out starts it again. The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
+// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
-	next = "MAP34"
+	next = "MAP28"
 	nointermission
 	nojump
 	nocrouch
@@ -790,7 +790,7 @@ map MAP26 "Any Door Will Do"
 // from the load, where the level starts), the eve then.zs's BEFORE piece (AJM_EMY3).
 map MAP27 "Vacant Possession"
 {
-	next = "MAP27"              // (MAP28 is not built yet)
+	next = "MAP28"
 	secretnext = "MAP34"
 	sky1 = "SKY1", 0
 	nointermission
