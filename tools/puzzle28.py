@@ -4,7 +4,7 @@ tools/puzzle_night.py: a breadth-first search over every state the player can br
 
     python3 tools/puzzle28.py               the whole report: claims 1 to 8 on the mended design, on the mended
                                             design with B as a plug, the tries; then the design as given
-    python3 tools/puzzle28.py mended plug mended-tries given given-tries   only those parts
+    python3 tools/puzzle28.py mended plug mended-tries abc abc-tries given given-tries   only those parts
     python3 tools/puzzle28.py way mended    the shortest way, as sentences (`way` alone: the design as given)
     python3 tools/puzzle28.py way <variant>...   the same for a variant (e.g. `way mended no_restT`)
 
@@ -13,7 +13,8 @@ Mended (`mended`, the session's decisions after the first run): A, no colour doo
 dressing, and the goods door between the wing and the hall, bolted on the hall's side on the 13th (drawn once, for
 good), sealed on the 15th; B, RED and BLUE open on the 15th only, and a frame at any other time refuses them
 (`plug`: they hang there and open onto nothing); C, the low road a drop down to the works halt, back up with empty
-hands only.
+hands only; E, the rig's room a region of its own on each day, its one door to the wing's corridor held shut on both
+days while a door hangs in the rig (`no_interlock`: A, B, C alone, the rig standing open; kept as history).
 
 Times: A AFTER, S the 15th (SIDE), T THEN (the 13th, from 23.45), N NOW (11.45). A region's last letter is its time.
 Doors: C the clocked door; R15, B15 RED and BLUE of the 15th; R13 RED of the 13th (a door of its own); Y YELLOW.
@@ -58,9 +59,10 @@ NAME = {
     "pitN": "the pit east of the deck NOW", "ravWN": "the ravine's west half NOW", "hillN": "the hillside NOW",
     "caveN": "the cave NOW", "haltN": "the works halt NOW", "denN": "the den NOW", "shopN": "the shop's ruin NOW",
     "recessN": "YELLOW's choked recess NOW", "shelterN": "the night shelter NOW (the try with a frame there)",
+    "rigS": "the rig's room on the 15th", "rigT": "the rig's room on the 13th",     # (E: the mended design's)
 }
 REGIONS = list(NAME)
-NORTH = {"hallA", "hallS", "wingS", "hallT", "wingT", "transitT", "transitN", "knollN", "deckN"}
+NORTH = {"hallA", "hallS", "wingS", "rigS", "hallT", "wingT", "rigT", "transitT", "transitN", "knollN", "deckN"}
 DEPOT = {"haltT", "stop4T", "shelterT", "shopT", "yardT", "laneT", "haltN", "denN", "shopN", "recessN", "shelterN"}
 GOAL = "laneT"
 
@@ -112,7 +114,8 @@ COLOUR = {"C": None, "R15": "R", "B15": "B", "R13": "R", "Y": "Y"}
 LEANS = {"R15": "hallS", "B15": "hallS", "Y": "shopT"}          # where a door leans at the start (taken from there only)
 START = {"C": "f:MACH", "R15": "l", "B15": "l", "R13": "f:f3T", "Y": "l"}
 FAR = {("R", "S"): "wingS", ("R", "T"): "wingT", ("B", "S"): "hallS", ("Y", "T"): "yardT", ("Y", "N"): "recessN"}
-INSTITUTE = {"R15": {"hallA", "hallS", "wingS"}, "B15": {"hallA", "hallS", "wingS"}, "R13": {"hallT", "wingT"}}
+INSTITUTE = {"R15": {"hallA", "hallS", "wingS", "rigS"}, "B15": {"hallA", "hallS", "wingS", "rigS"},
+             "R13": {"hallT", "wingT", "rigT"}}
 
 
 # --- the clocks -------------------------------------------------------------------------------------------------------
@@ -238,6 +241,12 @@ class Level:
                 self.squeeze.append(("haltT", "ravET", False))
             else:
                 self.walks.append(("haltT", "ravET", False))
+        # E: the rig's room, a region of its own on each day, its one door held shut while a door hangs in the rig
+        self.interlock = self.mended and not v.get("no_interlock")
+        if self.interlock:
+            for f, room in (("RIGS", "rigS"), ("RIGT", "rigT")):
+                _, kind, tw, sh = self.frames[f]
+                self.frames[f] = (room, kind, tw, sh)
         self.at = {}                      # region -> frames used from there
         for f, (r, *_) in self.frames.items():
             self.at.setdefault(r, []).append(f)
@@ -305,6 +314,8 @@ class Level:
             add(CAVE)
         if s["hand"] is None:
             add(self.squeeze)
+        if self.interlock and s["C"] != "f:RIGS":
+            add([("wingS", "rigS", True), ("wingT", "rigT", True)])     # the room's door, open while the rig is empty
         if s["bolt"] and not self.v.get("no_goods"):
             add([("hallT", "wingT", True)])          # the goods door, its bolt drawn: wide enough for a carried door
         if self.up(s, "LINE4", "T"):
@@ -630,9 +641,9 @@ def phase(s):
     r = s["region"]
     if r in DEPOT:
         return "the depot"
-    if r in ("hallA", "hallS", "wingS"):
+    if r in ("hallA", "hallS", "wingS", "rigS"):
         return "before the rig (AFTER, the 15th)"
-    if r in ("hallT", "wingT"):
+    if r in ("hallT", "wingT", "rigT"):
         return "the 13th's Institute"
     if not s["felled"]:
         return "the transit house and the hill, the bridge standing"
@@ -920,28 +931,41 @@ def main(args):
         print(f"MAP28{' ' + ' '.join(args[1:]) if args[1:] else ''}: the shortest way, {len(w)} moves")
         show(w, "  ")
         return 0
-    parts = args or ["mended", "plug", "mended-tries", "given", "given-tries"]
+    parts = args or ["mended", "plug", "mended-tries", "abc", "abc-tries", "given", "given-tries"]
     t0 = time.time()
     print("PUZZLE 28 \"Return to Depot\": the transit clock " + " -> ".join(hm(v) for v in ROW["transit"])
           + " (round); the halt's " + " -> ".join(hm(v) for v in ROW["halt"]) + "; NOW, going, 11.45")
+    m = dict(mended=True)
+    abc = dict(mended=True, no_interlock=True)
     if "mended" in parts:
-        report(dict(mended=True), "THE MENDED DESIGN (A: the goods door, no colour door on the 13th; B: RED and BLUE "
-               "refused off the 15th; C: the low road down free, up empty-handed)", NECESSARY_MENDED)
+        report(m, "THE MENDED DESIGN (A: the goods door, no colour door on the 13th; B: RED and BLUE refused off the "
+               "15th; C: the low road down free, up empty-handed; E: the rig's room shut while the rig holds a door)",
+               NECESSARY_MENDED)
     if "plug" in parts:
-        report(dict(mended=True, plug=True), "THE MENDED DESIGN, B as a plug (RED and BLUE hang anywhere, opening "
-               "onto nothing)", NECESSARY_MENDED, far_take=False)
+        report(dict(m, plug=True), "THE MENDED DESIGN, B as a plug (RED and BLUE hang anywhere, opening onto nothing)",
+               NECESSARY_MENDED, far_take=False)
     if "mended-tries" in parts:
         variants("the mended design: tries and options", (
-            ("a plain frame in the night shelter", dict(mended=True, shelter_frame=True)),
-            ("the low road free both ways (C undone)", dict(mended=True, lowroad_free_up=True)),
-            ("no door rest on the 15th", dict(mended=True, no_restS=True)),
-            ("the fitters' bay the clocked door's only", dict(mended=True, fitbay_clock=True)),
-            ("no BLUE", dict(mended=True, no_B15=True)),
-            ("no door rest on the 13th", dict(mended=True, no_restT=True)),
-            ("no door rest on either day", dict(mended=True, no_restT=True, no_restS=True)),
-            ("B as a plug, no BLUE", dict(mended=True, plug=True, no_B15=True)),
-            ("two door rests on the 13th", dict(mended=True, two_rests=True)),
-            ("two door rests on the 13th, B as a plug", dict(mended=True, two_rests=True, plug=True))))
+            ("a plain frame in the night shelter", dict(m, shelter_frame=True)),
+            ("the low road free both ways (C undone)", dict(m, lowroad_free_up=True)),
+            ("no door rest on the 15th", dict(m, no_restS=True)),
+            ("no BLUE", dict(m, no_B15=True)),
+            ("B as a plug, no door rest on the 15th", dict(m, plug=True, no_restS=True))))
+    if "abc" in parts:
+        report(abc, "HISTORY: THE MENDED DESIGN BEFORE E (A, B refused, C; the rig standing open)", NECESSARY_MENDED)
+        report(dict(abc, plug=True), "HISTORY: A, B as a plug, C", NECESSARY_MENDED, far_take=False)
+    if "abc-tries" in parts:
+        variants("history: A, B, C without E: tries and options", (
+            ("a plain frame in the night shelter", dict(abc, shelter_frame=True)),
+            ("the low road free both ways (C undone)", dict(abc, lowroad_free_up=True)),
+            ("no door rest on the 15th", dict(abc, no_restS=True)),
+            ("the fitters' bay the clocked door's only", dict(abc, fitbay_clock=True)),
+            ("no BLUE", dict(abc, no_B15=True)),
+            ("no door rest on the 13th", dict(abc, no_restT=True)),
+            ("no door rest on either day", dict(abc, no_restT=True, no_restS=True)),
+            ("B as a plug, no BLUE", dict(abc, plug=True, no_B15=True)),
+            ("two door rests on the 13th", dict(abc, two_rests=True)),
+            ("two door rests on the 13th, B as a plug", dict(abc, two_rests=True, plug=True))))
     if "given" in parts:
         report({}, "THE DESIGN AS GIVEN (the outline of 2026-12-07)", NECESSARY_GIVEN)
     if "given-tries" in parts:

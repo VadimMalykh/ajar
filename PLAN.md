@@ -44872,13 +44872,16 @@ stage, in turn, in one generator (`tools/map_return.py`) with a test of its own 
 Built by a worker on Opus in branch `map28`: `tools/puzzle28.py`, standalone (the standard library only, not wired
 into the build), in `puzzle_night.py`'s manner: a breadth-first search over every state, a `Level(**variants)`
 class, the regions, links, frames and stands as data at the top. `python3 tools/puzzle28.py` prints the whole report
-(the mended design, the mended design with B as a plug, their tries, then the design as given, its tries; 15 minutes,
-1.9 GB at the peak, nearly all of it the design as given); `python3 tools/puzzle28.py way mended` the shortest way;
-`python3 tools/puzzle28.py mended` (or `plug`, `mended-tries`, `given`, `given-tries`) one part. Run in the tools
-container under `--memory 3g`. No map built, no game run.
+(the mended design with E, the same with B as a plug, their tries; the history: A, B, C without E and its tries, the
+design as given and its tries; about 15 minutes, 1.9 GB at the peak, nearly all of it the design as given);
+`python3 tools/puzzle28.py way mended` the shortest way; `python3 tools/puzzle28.py mended` (or `plug`,
+`mended-tries`, `abc`, `abc-tries`, `given`, `given-tries`) one part (`mended plug mended-tries`: 10 s). Run in the
+tools container under `--memory 3g`. No map built, no game run.
 
-Two designs were modelled. **As given**: the outline above, as it stood. Its results (below) went to the session,
-which decided three mends (A, B, C below). **Mended**: the outline with those three, and the main design from here.
+Three designs were modelled, in turn. **As given**: the outline above, as it stood; its results went to the session,
+which decided three mends (A, B, C). **A, B, C**: their results (12 lost states, the rest not needed, both from the rig
+standing open) went to the session, which added a fourth, E, the rig's room. **Mended (A, B, C, E)**: the main
+design from here; its section is the last below. The other two are kept as history.
 
 ### What is modelled
 
@@ -44968,7 +44971,7 @@ Tries as given: a plain frame in the night shelter, claim 2 FAIL (3124 of 15784 
 13th nailed, claim 2 FAIL (280 of 728); nailed with the low road down only, claim 2 PASS, claim 3 FAIL (600 lost,
 the same drop). That led to mends A, B, C.
 
-### The mended design (the session's decisions after the first run)
+### History: A, B, C without E (the session's decisions after the first run)
 
 - **A.** No colour door on the 13th; its hall frames are dressing (nothing hangs in them). **The goods door** joins the
   wing's corridor and the hall on the 13th, wide enough for a carried door, bolted on the hall's side (drawn from the
@@ -44995,7 +44998,7 @@ the same drop). That led to mends A, B, C.
 
 The door rest is not used: he leaves the clocked door hanging in the rig while he draws the bolt.
 
-| Claim (mended, B refused) | Result |
+| Claim (A, B refused, C; history) | Result |
 |---|---|
 | 1 a way | PASS, 40 moves; 10270 states, 22953 moves, 1 s |
 | 2 the clocked door on the stand at every end | **PASS**, 64 of 64 ends |
@@ -45041,7 +45044,7 @@ YELLOW hung in the shelter's frame THEN, through it into the yard, the clocked d
 outline was right to leave it out. **The low road free both ways** (C undone) breaks claim 2 (160 of 416 ends: YELLOW
 up the low road into 124). C is what holds claim 2.
 
-### Can RED or BLUE of the 15th get past the transit house
+### History, A, B, C without E: can RED or BLUE of the 15th get past the transit house
 
 - RED of the 15th: never leaves the 15th's hall and wing, as given and mended (to pass the checkpoint it would have
   to go through itself).
@@ -45051,9 +45054,61 @@ up the low road into 124). C is what holds claim 2.
   to be while he fetches it), never at the depot. It must come back to a stand or the 15th's frames.
 - BLUE with B as a plug: everywhere (above); every one of the plug's 856 lost states has BLUE outside the 15th.
 
+### The main design: A, B, C and E, the rig's room (the session's decision after A, B, C)
+
+- **E.** The rig's room is a region of its own on each day, joined to the wing's corridor by one door, the room's own,
+  held shut on both days while any door hangs in the rig (the clocked door on the 15th's side, its leaf in the bare rig
+  on the 13th's): open only while the rig is empty. The rig's frame is inside the room; RED's far side, the door rest
+  (one a day), the checkpoint and the goods door are in the corridor. Model: regions `rigS`, `rigT`; the link
+  corridor-room both ways on both days while the clocked door is not in the rig; `no_interlock` gives A, B, C alone.
+
+**The shortest way, 44 moves (22 not a walk)**:
+1. Into the hall on the 15th; take RED; hang it in a hall frame; take the clocked door down from the machine.
+2. Through RED into the wing, into the rig's room; hang the clocked door in the rig (the room's door shuts); through
+   it to the rig's room on the 13th; take it down from the bare rig (the room's door opens).
+3. Into the corridor; **lean the clocked door on the door rest**; squeeze out into the hall; draw the goods door's
+   bolt; back in; take the clocked door off the rest; out by the goods door and the hall to the transit house.
+4. As before (40-move way, steps 5 to 9): the porters' bay, the transit clock stopped at 23.45, NOW, the bridge, 104,
+   124, the lever, the ravine, down the low road, the halt clock on to 5.00, the fitters' bay, F, YELLOW swapped in
+   for the clocked door, the yard, the stand, the wicket.
+
+| Claim (A, B refused, C, E) | Result |
+|---|---|
+| 1 a way | PASS, 44 moves; 7194 states, 15727 moves, 1 s |
+| 2 the clocked door on the stand at every end | **PASS**, 48 of 48 ends |
+| 3 nothing lost | **PASS, 0 lost** |
+| 4 necessary | **all PASS**: without RED of the 15th no way (12 states), **without the door rest of the 13th no way (66)**, without the goods door (168), the switch (222), the lever (720), the winder (1080), YELLOW (4326), the yard's stand (6546) |
+| 5a the end with the bridge standing | PASS, 0 |
+| 5b the depot before the felling | PASS, 0 |
+| 5c the Institute's doors | **PASS for both**: RED and BLUE of the 15th are never anywhere but the hall AFTER and the 15th's hall, wing and rig's room (0 states outside) |
+| 5d the lever with the clocked door north | PASS, 0 pulls |
+| 5e YELLOW hung THEN only in F | FAIL as a fact, harmless: the fitters' bay THEN, 576 states; claim 2 holds (C: the clocked door cannot leave the depot, so it goes through YELLOW onto the stand) |
+| 6 far side | the code refuses (the facts above). If it did not (`far_take`): claim 2 FAIL (80 of 160 ends, the clocked door left in F THEN, YELLOW swapped out of F from the yard), claim 3 FAIL (260 lost); the refusal is needed and the code has it |
+| 7 secrets | the night shelter (192 states, first after 31 moves), the cave THEN (630, 28), the cave NOW (282, 23): reachable, none lost, each state there as good as the same state at its door; the cave with its lever first after 29 moves; the shortest way visits none: PASS |
+| 8 states | before the rig (AFTER, the 15th, both rig rooms of the 15th) 57; the 13th's Institute 309; the transit house and the hill, the bridge standing 354; the hill after the felling 3456; the depot 3018; all 7194 |
+
+Why it holds: on the 15th he can carry only one door into the rig's room, and it is the clocked door he hangs there;
+once it hangs the room is shut, so nothing follows it through the rig. On the 13th he is in the rig's room with the
+door hanging and the room shut: he must take it down to get out, so he stands in the corridor with it in his hands,
+the checkpoint before him and the goods door bolted: the rest is the one place for it. No colour door of the 15th
+ever reaches the 13th, and so none passes the transit house.
+
+**B no longer matters**: with B as a plug the run is the same state for state (7194 states, every claim as above),
+because no colour door of the 15th ever stands at a frame of another time. So B needs no code: the frames at other
+times are never offered RED or BLUE. (The code's fallback, assumption 2, is still there for any later level.)
+
+Tries on the main design: a plain frame in the night shelter breaks claim 2 (60 of 132 ends; claim 3 holds); the low
+road free both ways breaks claim 2 (120 of 312); without the door rest of the 15th all claims hold (4794 states, also
+with B as a plug): that rest is dressing; without BLUE all hold (2398 states).
+
+**Still open for the build, not for the model**: the room's door must be held shut by the rig's content at both
+days, and the room must be one whose door cannot be passed while held (no squeeze round it, no window): new code for
+the interlock (a door of the building whose state follows `RIGS`'s), not in then.zs today.
+
 ### Not modelled
 
 The fights (the held minute, the shots across the frames, the knoll's company, the depot's company and the wicket's
 refusal while anything lives), monsters going through doors, lodgers, the stillness, sight through doors, the
-timings of the shutters' movement. The model's colour door with no far side opens onto nothing; the code's does not
-(assumption 2): mend B needs code in UseFrame (a refusal for a colour door at a time with no copy of its far side).
+timings of the shutters' movement, the rig room's door's movement (shut at once when the door is hung, open at once
+when it comes down). The model's colour door with no far side opens onto nothing; the code's does not (assumption
+2); with E this no longer arises in MAP28.
