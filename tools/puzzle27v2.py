@@ -79,6 +79,11 @@ READINGS (where the outline does not say, the plainest reading; each numbered, t
     doorway: FAR_EVE_ONLY (a door there leads from the platform to its place on the eve, and back only from the eve),
     with nothing carried from AFTER through it. The lock of D3 AFTER: the yellow card into The Chasm from the house,
     nothing out of it.
+16. (VARIANT=SB: the level as built in the second version's stage (b), PLAN.md "MAP27, the second version, stage (b):
+    the gate"; tools/puzzle27.py runs it for the build.) B's doorways, doors and starting places (the leaves in CV, ST
+    and CP), the row K1 K2 K3 in HL, the gatehouse GH; no tenant (TENANT "none": nothing ever comes through the whole
+    gate, no wall is burst, PK is never reached AFTER); the found door and its frame G where stage (a) has them, in
+    the cave CV (FD_PLACE), FR off CV.
 """
 import sys
 import heapq
@@ -126,6 +131,10 @@ FL0 = None                # the Flip's side at the start when it starts hung (HU
 ALLOWED = YB | BB         # cards that may be picked up
 NO_CHASM_AFTER = False    # the player never enters The Chasm from AFTER (is it needed?)
 NO_KILL = False           # no kill moves
+FD_PLACE = PK             # where the found door's frame G (and its twin) and the ten-year door hung there are (SB: CV)
+ROW_LEAVES_ONLY = False   # a diagnostic (not the level): the row's frames take the leaves and no other door
+OPEN174 = False           # a diagnostic (not the level): door 174 opens from the west AFTER without the blue card
+NO_SWAP4 = False          # a diagnostic (not the level): on the eve the ten-year door is not swapped into G for the found door
 FLIP_MODE = "flip"        # "flip" (the rule), "choose" (the player picks the side at each hang), "both" (onto both)
 FLIP_FIRST = ST
 SYMMETRY = True           # reading 12: D1 ~ D2, K1 ~ K2 ~ K3, and the leaves told apart by nothing (the gate: three
@@ -254,7 +263,7 @@ def walks1(s):
             go(CV, "id's teleporter")
         if pl == CV:
             go(W, "door 174 from inside")
-        if pl == W and flags & BB:
+        if pl == W and (flags & BB or OPEN174):
             go(CV, "blue door 174")
         if pl == XA and flags & (BB | D148):
             go(XB, "blue door 148", setf=D148)
@@ -311,17 +320,17 @@ def walks1(s):
             elif pl == b:
                 go(a, f"through {DOORS[d]} in {say(f)}")
     # the ten-year door
-    tfp = {TY_TF: W, TY_G: PK}.get(ty)
+    tfp = {TY_TF: W, TY_G: FD_PLACE}.get(ty)
     if tfp is not None and tfp == pl and hand in (NONE, FDH):
         out.append((f"through the ten-year door (in {'TF' if ty == TY_TF else 'G'}) to {TNAME[1 - t]}", False,
                     (pl, 1 - t, hand, pos, ty, fd, fl, TN_GH if (tn == TN_DEAD and (REVIVE or (TENANT == "T2" and t == AFT))) else tn,
                     flags)))
     # the found door, hung on the eve: PK <-> FR at both times
     if fd == FD_HUNG:
-        if pl == PK:
+        if pl == FD_PLACE:
             go(FR, "through the found door")
         elif pl == FR:
-            go(PK, "through the found door")
+            go(FD_PLACE, "through the found door")
     res = []
     for lab, led, n in out:
         if NO_CHASM_AFTER and n[0] in CHASM and n[1] == AFT:
@@ -336,6 +345,8 @@ def arrive(s):
         c = {ST: YB, HL: BB}.get(pl, 0)
         if c & ALLOWED:
             flags |= c
+    if TENANT == "none":
+        return (pl, t, hand, pos, ty, fd, fl, tn, flags)     # (reading 16: no tenant)
     if TENANT != "gh" and tn == TN_DEAD and not gate_whole(pos):
         tn = TN_GH            # the gate broken: the next whole gate brings another (reading 14)
     if t == EVE and tn == TN_GH and gate_whole(pos):
@@ -366,7 +377,7 @@ def eve_links(pos, fl, fd):
     """the walks of the eve (all two-way) as pairs, under this layout"""
     pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC), (H, PK)] + ([] if NO_LEDGES_EVE or NO_LEDGES else [(CC, CP)])
     if fd == FD_HUNG:
-        pairs.append((PK, FR))
+        pairs.append((FD_PLACE, FR))
     for d in range(6):
         f = pos[d]
         if not hung(f):
@@ -460,6 +471,8 @@ def moves1(s):
                 q = list(pos); q[d] = HANDP
                 out.append((1, f"take {DOORS[d]} from {say(f)}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
             elif hand < 6:
+                if ROW_LEAVES_ONLY and f in ROW and hand not in LEAVES:
+                    continue
                 q = list(pos); q[hand] = f
                 nh = NONE
                 if d is not None:
@@ -487,29 +500,29 @@ def moves1(s):
                     q = list(pos); q[d] = HANDP
                     out.append((1, f"pick up {DOORS[d]} in {PLACES[pl]}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
     # the ten-year door
-    tfp = {TY_TF: W, TY_G: PK}.get(ty)
+    tfp = {TY_TF: W, TY_G: FD_PLACE}.get(ty)
     if hand == NONE and ((ty == TY_LEAN and (pl, t) == (W, AFT)) or tfp == pl):
         out.append((1, "take the ten-year door", (pl, t, TYH, pos, TY_HAND, fd, fl, tn, flags)))
     if hand == TYH:
         if pl == W:
             out.append((1, "hang the ten-year door in TF", (pl, t, NONE, pos, TY_TF, fd, fl, tn, flags)))
-        if pl == PK and fd not in (FD_FOUND, FD_HUNG):
+        if pl == FD_PLACE and fd not in (FD_FOUND, FD_HUNG):
             out.append((1, "hang the ten-year door in G", (pl, t, NONE, pos, TY_G, fd, fl, tn, flags)))
     # the found door
-    if hand == NONE and pl == PK and ((fd == FD_FOUND and t == AFT) or (fd == FD_HUNG and t == EVE)):
+    if hand == NONE and pl == FD_PLACE and ((fd == FD_FOUND and t == AFT) or (fd == FD_HUNG and t == EVE)):
         out.append((1, "take the found door", (pl, t, FDH, pos, ty, FD_HAND, fl, tn, flags)))
-    if FD_BACK and hand == FDH and pl == PK and t == AFT and ty != TY_G:
+    if FD_BACK and hand == FDH and pl == FD_PLACE and t == AFT and ty != TY_G:
         out.append((1, "hang the found door back in G", (pl, t, NONE, pos, ty, FD_FOUND, fl, tn, flags)))
-    if hand == FDH and pl == PK and t == EVE and ty != TY_G:
+    if hand == FDH and pl == FD_PLACE and t == EVE and ty != TY_G:
         out.append((1, "hang the found door in G", (pl, t, NONE, pos, ty, FD_HUNG, fl, tn, flags)))
-    if pl == PK:
+    if pl == FD_PLACE:
         if hand == TYH and fd == FD_FOUND and t == AFT:
             out.append((1, "swap the ten-year door for the found door", (pl, t, FDH, pos, TY_G, FD_HAND, fl, tn, flags)))
         if hand == FDH and ty == TY_G and t == AFT:
             out.append((1, "swap the found door back for the ten-year door", (pl, t, TYH, pos, TY_HAND, FD_FOUND, fl, tn, flags)))
         if hand == FDH and ty == TY_G and t == EVE:
             out.append((1, "swap the found door for the ten-year door", (pl, t, TYH, pos, TY_HAND, FD_HUNG, fl, tn, flags)))
-        if hand == TYH and fd == FD_HUNG and t == EVE:
+        if hand == TYH and fd == FD_HUNG and t == EVE and not NO_SWAP4:
             out.append((1, "swap the ten-year door for the found door", (pl, t, FDH, pos, TY_G, FD_HAND, fl, tn, flags)))
     # the lever
     if t == EVE and pl == FR and not flags & LEVER:
@@ -550,7 +563,14 @@ VARIANTS = {
     "B1h": dict(TENANT="T", LEAN={F: XA, X: CP, L: CV, M: ST, R: CP, NIGHT: XA}, HUNG0={F: D1}, FL0=HL,
                 NO_FRAMES=(D2,), FLIP_FIRST=ST),
     # VIOLET in D1, the Flip leaning in W by the ten-year frame
+    # the level as built in stage (b) (reading 16): B without the tenant, the found door in the cave as stage (a)
+    "SB": dict(TENANT="none", NO_KILL=True, FD_PLACE=CV, CHASM_D=False, LEAN={F: XA, X: CP, L: CV, M: ST, R: CP},
+               HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
     "B2": dict(TENANT="T", LEAN={F: W, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    # the level as built with the study (reading 17, 2026-12-07): B, the left leaf leaning in the study (the console room
+    # behind id's door 69, in W) in place of the cave
+    "BS": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: W, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,),
+               FLIP_FIRST=ST),
 }
 
 
@@ -752,7 +772,7 @@ def show_state(s):
     fls = ",".join(n for b, n in ((YB, "Y"), (BB, "B"), (D148, "d148"), (LEVER, "lever")) if flags & b)
     return (f"{TNAME[t]} {PLACES[pl]} hand={hs} [{where}] ty={['lean', 'hand', 'TF', 'G'][ty]} "
             f"fd={['found', 'hand', 'hung'][fd]} flip={['never', '', ''][fl] if fl == 0 else PLACES[fl]} "
-            f"tenant={(['GH', 'H', 'dead'] if TENANT == 'gh' else ['waiting', 'H', 'killed'])[tn]} flags={{{fls}}}")
+            f"tenant={(['GH', 'H', 'dead'] if TENANT == 'gh' else ['none', '', ''] if TENANT == 'none' else ['waiting', 'H', 'killed'])[tn]} flags={{{fls}}}")
 
 
 def layout(s):

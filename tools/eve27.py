@@ -568,13 +568,14 @@ def g7(d):
 
 
 # G8: the south-east hall 62 (and 73, the aisle 84, the steps 90 to 94) as the trials hall: instrument stands along
-# the south wall, a bench on the west, the blackboard on the east, the caution notice between the booths; its
-# middle empty
+# the south wall, a bench on the west, the blackboard on the west wall too (since the second version's gate the east
+# wall is the row and the burst wall's alcove: map_vacant.ROW_LINE, HOLE_LINE), the caution notice between the booths;
+# its middle and its east side empty (the tenant's way in)
 def g8(d):
     for x in (1200, 1400, 1600):
         d.stand("instrument", x, -850, r=12)
     furn(d, "bench", 415)
-    d.wall("blackboard", 409, 224, z=34, scale=75)
+    d.wall("blackboard", 398, 384, z=34, scale=75)
     sign(d, "tests", 476, 128)
     d.wall("plate_trials", 398, 256, z=120)
 
@@ -704,8 +705,8 @@ def dress(p, doors):
                  f"switch and the marble block on pallets ({len(STUDY)} tags); the finds' table with "
                  f"{sum(1 for t in mine if t['kind'] == 'free')} finds; "
                  f"{'the log page' if any(t['kind'] == 'log' for t in mine) else 'no log page (G10 off)'}; "
-                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); The Chasm's door leans in "
-                 f"the study at ({lx}, {ly}) (sector {ls}); the check: clear")
+                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); the gate's left leaf leans "
+                 f"in the study at ({lx}, {ly}) (sector {ls}); the check: clear")
     NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
                  + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
                  + f"), {sum(1 for t in rows if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
@@ -867,13 +868,15 @@ def check(d, doors):
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
     keep.append(("the ten-year frame", (-1360, 2048), (-1296, 2048)))
-    keep.append(("the found door's twin", *seg(V.FOUND_CUT[0])))
-    lift_secs = set(V.LIFT_SECTORS) | {V.FOUND_BAY}
+    keep.append(("the row's mouths", (1984, V.ROW_TOP - 384), (1984, V.ROW_TOP)))
+    keep.append(("the burst wall's hole", (1984, V.HOLE[1]), (1984, V.HOLE[3])))
+    for x in (1820, 1900):                                # the tenant's way in: its box (256) from the row's middle west
+        keep.append(("the tenant's way in", (x, V.ROW_TOP - 384), (x, V.ROW_TOP)))
+    lift_secs = set(V.LIFT_SECTORS)
     for i, l in lines:
         ss = {p.sides[l[k]]["sector"] for k in ("sidefront", "sideback") if k in l}
         if ss & lift_secs or i in V.LIFTS or i in V.BLOCK25:
-            what = "the found door's bay" if V.FOUND_BAY in ss else "a lift"
-            keep.append((f"{what} (line {i})", *seg(i)))
+            keep.append((f"a lift (line {i})", *seg(i)))
     for (x1, y1, x2, y2) in V.PASSAGES + ((V.NIGHT[0], V.NIGHT[1], V.NIGHT[0] + 320, V.NIGHT[1] + 256), V.FOUND_ROOM):
         for t in d.placed:
             if min(x1, x2) - CLEAR <= t["x"] <= max(x1, x2) + CLEAR and min(y1, y2) - CLEAR <= t["y"] <= max(y1, y2) + CLEAR:
@@ -928,7 +931,9 @@ def check(d, doors):
 # artefacts. Pillar, standard doom switch, something like that. Not clocks or something that never appeared in doom.";
 # his pick on the board the same day: everything, log 1, the switch SW1COMP). The Chasm's door leans in the console
 # room 55 (id's sectors 54 to 57, behind id's door 69, an arch: line 516 on its east), not in the cave: against the
-# west wall, facing the way in (map_vacant.LEAN[5]: the one place that says so). Before it, on the north side of the
+# west wall, facing the way in. Since the gate (stages (b) and (c)) The Chasm's door is the gate's three leaves, and
+# the left one, L, leans here in its place (map_vacant.LEAN[8]: the one place that says so). Before it, on the north
+# side of the
 # way from the arch to the door, Doom's own things that the Institute brought back through it, each on a plinth of the
 # Institute's make with its numbered tag on the plinth's front edge (STUDY: in the tags' order), all facing that way:
 # a row of three nearest it (the techno lamp, its light on the door; the barrel; the skull pillar), two behind them,
@@ -962,9 +967,10 @@ STUDY_SECTORS = (54, 55, 56, 57)
 
 
 def study_lean():
-    """Where The Chasm's door leans on the eve (MAP10's x, y, facing, sector): map_vacant.LEAN[5], in the study."""
+    """Where the study's subject leans on the eve (MAP10's x, y, facing, sector): since the gate (stages (b) and (c))
+    the gate's left leaf L, map_vacant.LEAN[8], where The Chasm's door (door 5, no more) leaned."""
     import map_vacant as V
-    return V.LEAN[5]
+    return V.LEAN[8]
 
 
 def _sput(d, kind, key, x, y, z=0, angle=0, args=(), h=1):

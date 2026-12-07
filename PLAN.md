@@ -441,7 +441,18 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   since a shuffled gate is told from a whole one by the posts alone), then ~~the Flip~~ (**stage (a) built
   2026-12-07**: "MAP27, the second version, stage (a)", at the end: the Flip (GREEN, the store | PINK, the hall) in
   place of GREEN and PINK, doorway 2 walled, VIOLET in doorway 1; way out 10 moves and 4 journeys, **the secret still
-  the shorter way, 6 + lever, until stage (c)**; not seen by Vadim yet), the gate, the tenant with the secret way.
+  the shorter way, 6 + lever, until stage (c)**; not seen by Vadim yet), ~~the gate, the tenant with the secret
+  way~~ (**stages (b) and (c) built as one, 2026-12-07**: "MAP27, the second version, stages (b) and (c)", at the
+  end: The Chasm's door is the gate's three leaves (the left one in the study, the middle one in the store, the
+  right one with door 3 on The Chasm's far platform); the row of three frames in the south-east hall's east wall
+  opens, whole and in order, onto the gatehouse; then a spider mastermind comes through into the hall (rule T) and
+  ten years on the wall south of the row is burst: behind it the found door, the found room, the lever and the
+  secret exit to MAP34. Way out 10 moves; **the secret now the longer way, 14 + lever**. Not seen by Vadim yet.)
+  **Still owed of it, for play to settle**: the secret way crosses the hall twice with the tenant alive in it and
+  nothing has measured how hard that is (the hall has no cover; killing it shuts the wall AFTER); the mastermind
+  comes at every skill (what stands in for it at skills 1 and 2 is not decided); skills 4 and 5 not run; the
+  hole's soffit shows grey at a close slant; from far the gatehouse's floor is a sliver through the opening; the
+  log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07).
   Left by stage (a): the Flip's old sides AFTER read as doors only up close (dark boards in dark rooms); YELLOW leans
   half before the far doorway on the platform; doorway 1 can stand open AFTER after the Flip's old self held it open
   (as GREEN's did).
@@ -45983,3 +45994,214 @@ transfer, Static_Init 190 on the line x 32, y 2000..2064 THEN; every THEN sector
   in the air (MAP07's look).
 - The door to the knoll shows MAP07's lock plates 3 and 4 on its inside face too (MAP07's `_doors` gives both faces
   the keys).
+
+## MAP27, the second version, stage (b): the gate: the model says no (2026-12-07)
+
+Stage (b) (the Chasm's door gone; three leaves leaning in CV, the store and on The Chasm's far platform; the row of
+three frames in the south-east hall's east wall, line 409; the gatehouse off corridor 50; no tenant) was first put
+to the model, as the brief asked. **The model finds lost states, so nothing of the stage is built**: only the model.
+
+**The model.** tools/puzzle27.py's own search (every walk a state) for this stage has 3,409,819 states and 8,273,340
+moves (counted with the leaves as one kind and the row's frames symmetric). That is too large to keep under 3 GB (the
+cap killed the full run). So tools/puzzle27.py is now a wrapper around tools/puzzle27v2.py's new variant **SB**
+(reading 16 there): v2's B without the tenant (TENANT="none", NO_KILL), the found door's frame G in CV as built
+(FD_PLACE=CV, not v2's PK), no Chasm door, leaves L:CV, M:ST, R:CP, VIOLET in D1, doorway 2 walled. Walks are folded
+into the states. It takes about 270 s and 28 MB of the container's reported memory.
+
+    puzzle27: states=386037
+    puzzle27: wayOut=yes moves=10              (4 journeys; fewest journeys 2, with 11 moves)
+    puzzle27: secretWayOut=yes moves=6+lever   (4 journeys)
+    puzzle27: lostFromTheWayOut=816
+    puzzle27: lostFromTheSecret=816
+    puzzle27: shutIn=0
+    puzzle27: noWayBackToTheEve=816
+    puzzle27: layoutsAtTheEnd=119
+    puzzle27: ok=0
+
+386,037 is 2.6 times v2's B (150,086). The freedom that multiplies it is the row taking any wide door: with the row
+taking the leaves only (a diagnostic, ROW_LEAVES_ONLY) there are 123,380 states.
+
+**The first lost state** (all 816 are of this kind): AFTER in W, the found door in hand, the ten-year door hung in G
+(CV), only the yellow card. Its story: the Flip is put in the brass frame (onto ST). AFTER the found door is taken in
+CV, and the player goes out by door 174 from inside. On the eve the found door is hung in G, a leaf from ST goes into
+BRASS (taking the Flip) and the Flip into FAR (onto HL). X comes from CP into D1 (taking NIGHT), and NIGHT goes into
+the row. The ten-year door is taken from TF and, in CV, swapped into G for the found door. Through it AFTER, in CV,
+the player walks out to W by door 174 from inside, which is one way. Now W AFTER reaches only XA: door 148 and door
+174 want the blue card, which is in HL. The found door can be hung only in G, and G holds the ten-year door. Nothing
+leads back to the ten-year door, the eve or the blue card.
+
+All 816 lost states have the same shape (AFTER, W, found door in hand, ten-year door in G). They differ in where NIGHT
+and the other doors are: NIGHT in the row (K1/K2) 408, NIGHT in FAR 168, NIGHT in D1/D3 240. Diagnostics
+(tools/puzzle27lost.py, its switches in tools/puzzle27v2.py, none of them the level):
+
+    the level                              386037 states, lost 816
+    ROW_LEAVES_ONLY (the row takes leaves) 123380 states, lost 48 (all with NIGHT in FAR)
+    OPEN174 (174 opens from W, no card)    448958 states, lost 1
+    NO_SWAP4 (no ten-year/found door swap
+              in G on the eve)              285814 states, lost 0
+
+So the lost states all come from the eve's swap of the ten-year door into G for the found door. The row taking any
+wide door makes far more of them, but the leaves alone make some too. Stage (a) had none: the doors that now strand
+the player (NIGHT out of D1, a leaf in BRASS) had no such places then.
+
+Not decided here (a design question, the brief says not to redesign): which mend, if any. Examples: the found door
+also hangs in TF; door 174 opens from the west; the swap in G is not allowed; the row takes leaves only (that alone
+still leaves 48). tools/puzzle27.py's WANT asks for ok=1, so **the build stops at MAP27's model** until the stage is
+mended.
+
+## MAP27, the second version, stages (b) and (c): the gate, the tenant, the secret behind the burst wall (built 2026-12-07)
+
+Stages (b) and (c) built as one, on variant B of `tools/puzzle27v2.py` (the coordinator's decision after "the model says
+no" above: B's found door behind the burst wall has no lost states). Built by Claude on Opus in task `map27-gate`.
+
+**What was built** (`tools/map_vacant.py`, `tools/eve27.py`, `src/zscript/hinge.zs`; the gate lab's code by map).
+- **The Chasm's door is gone; the gate's three leaves lean** in the cave (L, at the cave's west), the store (M, at the
+  aisle cross, (1183, 1600)) and on The Chasm's far platform 31 (R, in a V with door 3, YELLOW). Their names: "gate's
+  left / middle / right". Each is a wide door: in doorway 3 (or the far doorway) it opens onto its own third of the
+  gatehouse, AFTER its old self with the yellow lock.
+- **The row**: three frames in the south-east hall's east wall (x 2000, y -64..320), the gate lab's rule: hung in order
+  (left, middle, right from the hall) the three are one opening 384 wide onto the gatehouse, no posts; out of order
+  each is its own third, a post at each seam that is not in order. AFTER their old selves.
+- **The gatehouse**: off corridor 50 by a passage (MAP24's (-1032..-904, -832..-704)); its east wall holds the three far
+  sides. The Chasm's tenants stay in it (its far sides keep them as The Chasm's door kept them); its music The
+  Chasm's.
+- **The tenant by rule T**: on the eve, the three leaves hung in the row in order and no tenant alive, a spider
+  mastermind comes through the gate into the hall; it holds its fire until it is wholly in and stays in the hall for
+  good; another comes only after the gate has been seen not whole after its death and whole again; never two. A leaf
+  of the row is not taken while one is in the opening: "Something is in the opening. / The door will not come off
+  now." A mastermind at every skill, no supplies or cover added. As it starts to come the game says:
+  **"The gate is whole. / Something big is coming through."** It leaves nothing AFTER (then.zs `GateNoCompany`).
+- **The burst wall** (id's line 827, the hall's east wall south of the row, y -528..-400): AFTER a hole (rubble, the
+  tenant's bones in the pocket) exactly while a tenant lives in the hall on the eve, whole otherwise; it turns within a
+  tic, never shuts on a player in the hole or the pocket (it waits), and save and load keep each state.
+- **The pocket** (x 2016..2304, y -656..-272): on the eve an alcove of the hall, open; AFTER shut unless burst. The found
+  door, its frame, the found room FR, the lever, the gate and the Exit_Secret (MAP34) moved there from the cave's bay;
+  the bay is plain cave at both times.
+
+**The model** (`tools/puzzle27.py` = v2's variant B, the walks folded; about 300 s):
+
+    puzzle27: states=201858
+    puzzle27: wayOut=yes moves=10              (4 journeys; fewest 2 with 11 moves)
+    puzzle27: secretWayOut=yes moves=14+lever  (4 journeys)
+    puzzle27: lostFromTheWayOut=0  lostFromTheSecret=0  shutIn=0  noWayBackToTheEve=0
+    puzzle27: layoutsAtTheEnd=119
+    puzzle27: ok=1
+    puzzle27: noKills: states=150086 ... ok=1
+
+**The secret way** (the model's): the ten-year door; the Flip from XA into the brass frame (onto the store); the middle
+leaf from the store; the leaf into the brass frame taking the Flip, the Flip into it again taking the leaf (hung again:
+onto the hall); the leaf in the row; the left leaf from the cave into the row; through the row, the gatehouse, the
+ledges: the right leaf from the platform, back, into the row: **the gate is whole and the tenant comes**. Out of the
+hall by the PINK side (the Flip in the brass frame) to the night room, W, the ten-year door. AFTER: the night room, the
+Flip's old self into the hall, through the burst wall into the pocket: take the found door; back to W, the eve. On the
+eve: the night room, the Flip **into the hall where the tenant is**, across it to the pocket, hang the found door in
+its frame's twin, the found room, the lever. AFTER: the hall, the burst wall, the found door's old self, the gate,
+MAP34.
+
+**What the player must do when the gate becomes whole, and how long he has** (MODE 19, the third leaf hung by real USE
+standing at the row's front; tics of 1/35 s, after the gate is whole):
+- the tenant appears in the gatehouse at once (1 tic), is through the gate at 115 to 140 tics (3.3 to 4 s) and wholly
+  in at 157 to 184 (4.5 to 5.3 s); it holds its fire till then;
+- **standing in its sight** (380 west of the row) its first shot came at 190 and 220 tics (5.4 and 6.3 s) in two runs;
+- **the way out**: run west, 1559 units from the row to the hall's corridor (out of the hall at 94 tics, 2.7 s) and
+  through the PINK side into the night room at 125 tics (3.6 s). He is gone before it is wholly in; it never fired.
+  MODE 7's walk the same way: out at 96 tics, the night room at 164;
+- **the pocket is no hiding place on the eve**: 729 units, 55 tics (1.6 s) at a run, but it is an alcove of the hall,
+  open to the tenant's sight: it fired at him there at 322 and 358 tics;
+- through the gate the other way he meets it astride; not timed.
+So: the player who hangs the third leaf has about 4.5 s before the mastermind is in and free to fire, and the PINK side
+is 3.6 s away at a run. **The secret way then needs him to cross the hall where it lives on the eve, twice** (to the
+pocket with the found door, about 1800 units from the corridor's mouth, about 4 s at a run, and back from the found
+room). The tests do not play that crossing: the scripted player does not fight or dodge, so MODE 7 holds the tenant
+still by script once it is wholly in (`HoldTenant`). Nothing measured says how hard that is in play.
+
+**The cacodemon and the tenant through the gate** (MODE 19, 20 s at `+skill` default; the cacodemon set in the
+gatehouse, the tenant in the hall, the gate whole): neither hurt the other (0 and 0); both took the player for their
+target; nothing crossed. MODE 11 holds at `+skill 1` and `+skill 3` (43 each).
+
+**Tests** (`src/zscript/map27test.zs`; every mode `failed=0`; old = main's):
+- MODE 1: 89 (old 85): the model's plain way by real USE, the middle leaf from the store in doorway 3, the ledges by the
+  gatehouse; the level ends. MODE 2: 40 (38): the Exit_Secret behind the pocket, the row empty at both times, the burst
+  wall whole AFTER at the start. MODE 3: 52 (52). MODE 4: 61 (61). MODE 5: 15 (15). MODE 6: 69 (69): the leaves where
+  they lean, the middle leaf in doorway 3 and through the far doorway onto the gatehouse. MODE 7: 98 (65): the model's
+  secret way above with the tenant, the run out by the PINK side, the burst wall, the found door in the pocket, its
+  refusals and SWAPS cases; `levelEndsToTheSecret` MAP34. MODE 8: 11 (11). MODE 10: 18 (18). MODE 11: 43 at `+skill 1`
+  and `+skill 3` (43). MODE 15: 3 (3). Views: MODE 9: 111 (111; views 11, 12, 34 relabelled, 42 to 55 the pocket, the
+  plain bay and FR), 12: 4 (4; from the gatehouse's passage), 13: 54 (54), 16: 31 (31).
+- New: MODE 18: 60 (the gate: each leaf in doorway 3, the whole gate's links and 25 runs across, the gatehouse's
+  music, six orders' posts and seams, door 3 in the row onto XA, the old gate AFTER, The Chasm's cacodemon and lost
+  soul kept in the gatehouse). MODE 19: 18 (the tenant from five places, it stays, never two, the times above, the
+  cacodemon). MODE 20: 15 (the refusal beside and astride, killed by script and by rockets, another only after a
+  break after its death). MODE 21: 19 (the burst wall both ways, at both times, the hole and pocket wait for the
+  player, nothing of the tenant AFTER, the eve's pocket always open). MODE 22: 2 (save and load, burst and whole).
+  MODE 23: 24 views, the contact sheet `sheet_gate27.jpg`.
+- HINGE with this branch's code: MODE 1: 30, 2: 32, 3: 27, 4: 19, 5: 5, 6: 20, 10: 59, 12: 2, 13: 25, 15: 25, 17: 17,
+  18: 36, 19: 9, 20: 5, 21: 10, 22: 18, 23: 13, 25: 2, `failed=0` each: main's counts.
+- modes 1, 7 and 8 now quit on `ajar_done` (set when the level ends): MODE 7 takes about 10500 tics.
+
+**What reads badly** (the sheet).
+- The burst wall's hole AFTER is a ragged picture in a pale rectangle on the hall's dark wall: it reads as a hole close
+  up, but the pale border is a frame more than broken masonry. Seen at a slant through its 32 depth it is fine now (the
+  face's offset was putting the picture's edges in the middle, a pale column; mended).
+- The empty row on the eve is three plain dark panels: nothing says frames that want doors until one is close.
+- The gatehouse is dark, its far wall The Chasm's red; through the whole gate from the hall it reads as a red wall in a
+  black opening, not as a room.
+- The hall AFTER is dark: from across it the burst wall is a small grey patch, easy to miss (view 14).
+
+**Not checked**: the crossing of the hall past a live mastermind in play (above); the tenant at skills 4 and 5 (it is
+the same monster); the full package's build without AJAR_QUICK (the model was run alone, as above).
+
+**The four that read badly, mended (2026-12-07, look only, no rule changed; MODE 23 now 29 views, the sheet
+`sheet_gate27.jpg`).**
+- **The burst wall's hole** was a ragged picture in a pale rectangle: the picture's own opaque margin. Now each of the
+  hole's two faces wears a picture of its own on its outer side (`tools/gfx_hinge.py` hole27, `hinge.zs` HoleFaces27):
+  id's BIGBRIK3 by name, in 155 strips of the margin put together in TEXTURES (a texture clips its patches; nothing of
+  id's is drawn), laid as the wall lies there (the hall's face: a piece of line 827, offset 144, under the hall's ceiling
+  256; the pocket's face: the pocket's own wall from 0 under its ceiling 144; `map_vacant.burst_wall` refuses a map
+  where that no longer holds), Ajar's broken edge over it, the middle empty. From the hall, at a slant and from the
+  pocket the wall runs unbroken, at the wall's own light, up to the ragged edge.
+- **Its sign from across the hall AFTER**: while burst the pocket and the hole are lit 208 in a warm red (`PocketLit`),
+  a warm light (AjarHoleGlow, radius 240) stands just in front of the hole on the hall's side and lights the wall about
+  it and the floor before it (behind the wall it lit the hole's picture and not id's wall beside it: a pale patch), and
+  four more rubble lie spilt into the hall. From the hall's far side and from the PINK side's place (views 24, 25) it
+  is the one warm place in the dark hall. The lab's hole is as it was.
+- **The gatehouse**: The Chasm's steel (METAL, its rooms'; corridor 50's METAL2 read black) at light 208; the dais's red
+  lights run from the gate (apex x 1160) to the red far wall. Through the gate from the hall the side walls, the floor
+  and the ceiling go back to the red wall; inside (views 8 to 11) the walls show.
+- **The empty row on the eve**: in the trim of the eve's other empty frames (EVE_TRIM, WOOD8, as the night room's bare
+  doorway), each empty frame's picture AJROWF (`hinge.zs` RowBlank): the empty panel, shadowed by the recess's depth,
+  between WOOD8 jambs under a WOOD8 lintel (TEXTURES, id's by name): three empty door frames jamb to jamb (views 3, 28;
+  26 and 27 the family). The row's lines did not move: the tenant's boxes and the tests measure from them.
+- Checks after: MODE 18: 60, 19: 18 (first shot 220 tics, through the PINK side 125), 21: 19, 22: 2, 2: 40, 7: 98
+  (MAP34), `failed=0` each. MAP27's tests ask `HoleDressWant()` for the dressing (MAP27 11, the lab's 6).
+- Still: through the gate from the hall the gatehouse's floor is a sliver (seen from 600 away through an opening 128
+  high); the hole's 32 deep soffit (the hall's ceiling flat) shows grey at a close slant.
+
+**With the study (2026-12-07, the merge of `map27-door-tests`).** The study's branch (main's newest code with MAP28's
+hall, and the study: Doom's own things round a leaning door in the console room behind id's door 69) is merged in. Its
+subject, The Chasm's door, is no more since this stage: the gate's left leaf L leans in its place, against the study's
+west wall facing the way in (`map_vacant.LEAN[8] = (-32, -696, 0, 55)`; `eve27.study_lean` reads it, and the study's
+check prints "the gate's left leaf leans in the study at (-32, -696) (sector 55); the check: clear"). M stays at the
+store's aisle cross, R with door 3 on platform 31; the cave is bare. The log page on the desk is as Vadim picked it.
+- **The model**: `puzzle27v2` VARIANT BS (B with L in W), `puzzle27.py` on it: 201,858 states (150,086 without kills),
+  the way out in 10 door moves and 4 journeys (fewest 2 with 11), the secret way in 14 and the lever, 4 journeys;
+  nothing lost, nobody shut in, never without a way back to the eve; `ok=1` with kills and without. The same numbers
+  as B: on the eve the cave and W are joined by door 174's open arch, so a leaf in either is reached alike; the
+  shortest way out now reads "pick up a leaf in W" (the study), the secret way takes M in the store first and L in W
+  second, as before with L in CV.
+- **The tests**: CH, the leaf that opens doorway 3 onto The Chasm, is now L (MODES 1, 6, 8 to 12 and 14 fetch it from
+  the study by `ChasmLean` and `PoseFront`); MODE 1 walks by door 69's arch into the study for it, as the study's branch
+  walked for The Chasm's door; MODE 7 takes L there (`s9TakeTheLeftLeafInTheStudy`); MODE 6 checks the three leaves and
+  L in the study; MODE 14's door checks are the left leaf's (`stLeftLeaf...`), `stCaveBare` as it was. The gate's modes
+  move up one: 18 the gate, 19 the tenant, 20 refusal and again, 21 the burst wall, 22 save and load, 23 the views (the
+  study keeps 14 and 17). View 0 of 23 and view 11 of 9: the leaf in the study, first sight from door 69's arch.
+- Editor numbers: none used twice in `src/mapinfo.txt` after the merge (the study's 20330 to 20335).
+- **Checks** on 7cbfa0a (main with MAP28's hill), the art package QUICK and the classic one, `map27test.zs` from
+  af1a00f swapped in (only that file differs from the build: the walks back to the gatehouse end at the leaf's own
+  front, `GateFrontY(CH)`; before it MODE 1 and 11 failed there, wanting the middle leaf's front): MODE 1: 85 (89: the
+  store's seven walk and take checks became the study's three, eveArch69IntoTheStudy, m5TakeTheLeftLeafInTheStudy,
+  eveStudyToTheHall), 2: 40 (40), 3: 52 (52), 4: 61 (61), 5: 15 (15), 6: 70 (69: chasmLeafLeansInTheStudy), 7: 98 (98:
+  the cave's three became the study's three), 8: 11 (11), 10: 18 (18), 11: 43 at `+skill 1` and `+skill 3` (43), 14: 17
+  (the study's 17; its door checks are the left leaf's), 15: 3 (3), 18: 60, 19: 18, 20: 15, 21: 19, 22: 2 (as 17 to 21
+  were), 23: 29 views (view 0 the leaf in the study from door 69's arch); `failed=0` each. HINGE 1, 10, 17 to 23, 25
+  (run by the session): main's counts, failed 0. The study's views (17) were not run in this round.
