@@ -81,10 +81,8 @@ t.light.update({THEN: 96, SIDE: 208, AFTER: 160})         # (Times(light=) takes
 for _c in t.copies:
     _c.light = t.light[_c.when]
 
-# STAGE 1 ONLY: a sealed closet NOW round the AjarThen thing (stage 1 has nothing NOW; the knoll of stage 2 takes its
-# place, and the thing stands on the knoll then)
-t.now.room((AT[0] - 32, AT[1] - 32, AT[0] + 32, AT[1] + 32), floor=0, ceil=64, wall="AJTRIM", ftex="AJTRIMF",
-           ctex="AJTRIMF", light=96)
+# (stage 1's sealed closet NOW round the AjarThen thing is gone: the thing stands on stage 2's knoll)
+import map_return_hill as HILL          # STAGE 2: the hill (tools/map_return_hill.py); also the 13th's lamps (lit_room)
 
 O = (-128, 3584)                        # the hall's south-west corner NOW (MAP25's local (0, 0))
 SIZE = (1024, 768)
@@ -168,11 +166,15 @@ def hall(c):
         furn += [(r, dict(ftex="AJUDU2")) for r in MM.DUCTS]
         if c.then:
             furn.append((MM.SHUTTER, dict(floor=96, side=MM.SHUTTER_TEX)))
+            furn += LAMP13_POOLS                    # STAGE 2: the 13th's lamp by the west doorway, its light
         base = dict(wall=EX, ftex=FE, ctex=KE, light=LIGHT["hall"][c.when])
     fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
 
 
 LIGHT_AFTER = 160
+# STAGE 2 (the 13th too dark to read): a standing lamp by the west doorway (local), its pool of light
+LAMP13 = (40, 296)
+LAMP13_POOLS = [((0, 200, 136, 432), dict(light=128)), ((0, 248, 88, 352), dict(light=160))]
 for c in (t.then, t.side, t.after):
     hall(c)
 
@@ -376,17 +378,20 @@ t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=Fals
 W_CORR = (-384, 3904, -144, 4032)
 S_LEG = (-384, 3632, -224, 3904)
 BACK_DOOR = (-320, 3616, -224, 3632)
-COVERED = (-320, 3280, -192, 3616)
-END = ((-288, 3280), (-224, 3280))      # TEMPORARY: the transit house's north door (stage 2); the exit switch
+COVERED = (-320, 3296, -192, 3616)      # (STAGE 2: from 3296; the transit house's north door is y 3280..3296)
 th = t.then
-th.room(W_CORR, **CORRIDOR, light=LIGHT["way"][THEN])
-th.room(S_LEG, **CORRIDOR, light=LIGHT["way"][THEN])
+# STAGE 2: the corridors lit by ceiling fittings (HILL.lit_room), the covered way's end the transit house's north door
+HILL.lit_room(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
+HILL.lit_room(th, S_LEG, [(-304, 3768)], **CORRIDOR, light=LIGHT["way"][THEN])
 th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
 th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
-th.room(COVERED, wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN])
+HILL.lit_room(th, COVERED, [(-256, 3560), (-256, 3448), (-256, 3344)], wall=CO, ftex=FC, ctex=KC, ceil=128,
+              light=LIGHT["covered"][THEN])
 th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
-th.cut(*END)
-th.line(*END, special=243, playeruse=True, mid="AJEXIT", exact=True)       # TEMPORARY: stage 1 ends here
+th.thing(*L(LAMP13), HILL.TECHLAMP)                                         # STAGE 2: the lamp by the west doorway
+
+# === STAGE 2: the hill (tools/map_return_hill.py) ======================================================================
+HILL.build(m, t)
 
 # === the things ======================================================================================================
 # AFTER: the start, what he is given, the company, the megasphere

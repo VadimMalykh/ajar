@@ -5,7 +5,9 @@
 //     hall's frames, the clocked door down, through RED, the rig (the room shuts), the 13th: held in the room, the
 //     clocked door down (the room opens), the bare rig, the checkpoint, the goods door bolted, the rest, out by the
 //     squeeze, the bolt drawn from the post, in by the goods door, out with the clocked door, the hall's frames
-//     (dressing), the machine, the way out to the end switch
+//     (dressing), the machine, the way out; STAGE 2 (Hill): on through the transit house's north door, the stop, PORTERS'
+//     bay (the clocked door in 123, the shutter NOW down, the clock stopped, through to NOW), out on the knoll, the deck,
+//     frame 104, the lever, the west steps, over the wreck, the low road to its TEMPORARY end switch (levelExited)
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
 //   5 the edges: the rest on the 15th, the checkpoint and the monsters, the room shut behind him (one from the room
 //     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
@@ -15,7 +17,8 @@
 // 3584..4352 (its local frame: HL(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
 // y 4384..4432, the goods door beside it x 1168..1184, y 4224..4320; the corridor x 1184..1376, y 4096..4576 (the rest's
 // rail at y 4576, x 1216..1344; RED's far side in its south wall, x 1248..1312, the 15th only); the rig's room x 1392..1648, y 4224..4480, the rig in its east wall (y 4320..4384). The way
-// out (the 13th): x -384..-144 by y 3904..4032, south to the covered way x -320..-192, y 3280..3616, the end at y 3280.
+// out (the 13th): x -384..-144 by y 3904..4032, south to the covered way x -320..-192, y 3296..3616, the transit house's
+// north door at y 3280 (part 2, the hill: tools/map_return_hill.py; its modes 7 and 8 are map28hilltest.zs's).
 
 class Map28Test : EventHandler
 {
@@ -37,7 +40,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() >= 3 && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 3 && k <= 6 && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -483,15 +486,115 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (-300, 3968 + OFF))) Next();
 		if (St() && W(mo, (-300, 3720 + OFF))) Next();
 		if (St() && W(mo, (-272, 3624 + OFF))) Next();
-		if (St() && W(mo, (-256, 3330 + OFF), 6)) Next();
+		if (St() && W(mo, (-256, 3330 + OFF), 6))
+		{
+			Check("theCoveredWayReached", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, -320, 3296 + OFF, -192, 3616 + OFF), Where(mo));
+			Next();
+		}
+		Hill(mo);
+	}
+
+	// --- STAGE 2 (map28hilltest.zs has the hill's own modes, 7 and 8): the walk on from the covered way, over the hill -----
+	// the transit house's north door, the stop, the clocked door through PORTERS' bay to NOW (the shutter NOW down, then
+	// up once the clock is stopped), out on the knoll, the deck, frame 104 to THEN, the lever, the west steps, the wreck,
+	// the low road to its TEMPORARY end switch
+	const HOUSE_X1 = -448;
+	const HOUSE_X2 = -64;
+	double ShutterCeil(double dy) { Vector2 p = (-52, 3152 + dy); return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
+	double DeckFloor(double dy) { return FloorAt((160, 2496 + dy)); }
+	NightClock StopClock() { for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2900) return nh.clocks[i]; return null; }
+	bool InHouse(Actor a, double dy) { return InBox(a, HOUSE_X1, 2960 + dy, HOUSE_X2, 3280 + dy); }
+	void Hill(Actor mo)
+	{
+		if (St() && W(mo, (-256, 3312 + OFF), 6)) Next();
+		if (St()) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(30) && W(mo, (-256, 3240 + OFF), 8)) { Check("inTheTransitHouseThen", InHouse(mo, OFF) && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); }
+		// the stop: the clock going at 23.45, PORTERS' shutter up THEN, down NOW
+		if (St() && W(mo, (-96, 3152 + OFF), 6))
+		{
+			let c = StopClock();
+			Check("theStopAt2345", c && c.going && c.minute == 1425 && ShutterCeil(OFF) > 95 && ShutterCeil(0) < 1,
+				String.Format("clock %d going %d at %d; shutter THEN %.0f NOW %.0f", c != null, c && c.going, c ? c.minute : -1, ShutterCeil(OFF), ShutterCeil(0)));
+			Next();
+		}
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(1)) { Check("clockedHungIn123", clocked.frame == F(123) && shadow.frame == F(103), Doors()); Next(); }
+		// through the leaf to NOW: the shutter NOW is down, he stays in 103's recess
+		if (St() && X(mo, (0, 3152 + OFF))) Next();
 		if (St())
 		{
-			mo.angle = 270;
+			if (!Waited(1)) Kill(AjarThen.T_NOW);           // (NOW's company: the walk is not a fight)
+			mo.angle = 180;
+			Keys(WALKKEY);
+			if (Waited(40)) { Keys(); Check("shutterNowHoldsHim", TimeOf(mo) == AjarThen.T_NOW && mo.pos.x > -56, Where(mo)); Next(); }
+		}
+		if (St() && X(mo, (0, 3152))) Next();
+		if (St() && W(mo, (-96, 3152 + OFF), 6)) { Check("backThen", TimeOf(mo) == AjarThen.T_THEN && InHouse(mo, OFF), Where(mo)); Next(); }
+		// the clock stopped: NOW shows 23.45, the shutter NOW goes up
+		if (St() && W(mo, (-96, 3072 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(80))
+		{
+			let c = StopClock();
+			Check("clockStoppedShutterNowUp", c && !c.going && c.minute == 1425 && Said("stops at 23.45") && ShutterCeil(0) > 95 && ShutterCeil(OFF) > 95,
+				String.Format("going %d; shutter THEN %.0f NOW %.0f; said: %s", c && c.going, ShutterCeil(OFF), ShutterCeil(0), h.said));
+			Next();
+		}
+		if (St() && W(mo, (-96, 3152 + OFF), 6)) Next();
+		if (St() && X(mo, (0, 3152 + OFF))) Next();
+		if (St() && W(mo, (-120, 3152), 8))
+		{
+			Check("throughTheBayIntoTheHouseNow", TimeOf(mo) == AjarThen.T_NOW && InHouse(mo, 0), Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (-90, 3152), 5)) Next();
+		if (St()) { h.said = ""; UseAt(mo, 0); Next(); }
+		if (St() && Waited(1)) { Check("clockedDownNow", h.carried == clocked && !clocked.frame, Doors()); Next(); }
+		// out by the house's door (it opens from inside NOW) onto the knoll, to the deck
+		if (St() && W(mo, (-256, 2990), 6)) Next();
+		if (St()) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(30) && W(mo, (-256, 2880))) { Check("outOnTheKnollNow", InBox(mo, -480, 2592, 416, 2944) && TimeOf(mo) == AjarThen.T_NOW, Where(mo)); Next(); }
+		if (St() && W(mo, (160, 2680))) Next();
+		if (St() && W(mo, (160, 2500))) { Check("onTheDeckNow", InBox(mo, 104, 2400, 216, 2592) && abs(mo.pos.z) < 1, Where(mo)); Next(); }
+		if (St() && W(mo, (160, 2376))) Next();
+		if (St() && W(mo, (64, 2336), 5)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("clockedHungIn104", clocked.frame == F(104) && shadow.frame == F(124), Doors()); Next(); }
+		if (St() && X(mo, (-40, 2336))) Next();
+		if (St() && W(mo, (72, 2336 + OFF), 6)) { Check("throughTheStumpThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 32, 2272 + OFF, 96, 2400 + OFF), Where(mo)); Next(); }
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("clockedDownIn124", h.carried == clocked && !clocked.frame, Doors()); Next(); }
+		// the lever beside it fells the bridge, at both times
+		if (St() && W(mo, (64, 2384 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(70))
+		{
+			Check("theBridgeIsDown", Said("goes down") && abs(DeckFloor(OFF) + 120) < 1 && abs(DeckFloor(0) + 120) < 1,
+				String.Format("deck THEN %.1f NOW %.1f; said: %s", DeckFloor(OFF), DeckFloor(0), h.said));
+			Next();
+		}
+		// the hillside west to the steps, down into the ravine, east over the wreck, the low road
+		if (St() && W(mo, (130, 2300 + OFF))) Next();
+		if (St() && W(mo, (130, 2200 + OFF))) Next();
+		if (St() && W(mo, (-450, 2200 + OFF))) Next();
+		if (St() && W(mo, (-976, 2360 + OFF))) Next();
+		if (St() && W(mo, (-976, 2432 + OFF))) Next();
+		if (St() && W(mo, (-700, 2440 + OFF))) { Check("downTheWestSteps", mo.pos.z < -120 && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); }
+		if (St() && W(mo, (-300, 2470 + OFF))) Next();
+		if (St() && W(mo, (60, 2490 + OFF))) Next();
+		if (St() && W(mo, (160, 2496 + OFF))) Next();
+		if (St() && W(mo, (300, 2496 + OFF))) { Check("overTheWreckIntoTheEastHalf", mo.pos.x > 224 && mo.pos.z < -120, Where(mo)); Next(); }
+		if (St() && W(mo, (780, 2496 + OFF))) Next();
+		if (St() && W(mo, (1020, 2496 + OFF), 6)) Next();
+		if (St())
+		{
+			mo.angle = 0;
 			mo.pitch = 0;
 			FLineTraceData d;
-			mo.LineTrace(270, 64, 0, TRF_THRUACTORS, 40, 0, 0, d);
+			mo.LineTrace(0, 64, 0, TRF_THRUACTORS, 40, 0, 0, d);
 			Line l = d.HitLine;
-			Check("theEndSwitchReached", TimeOf(mo) == AjarThen.T_THEN && l && l.special == 243 && InBox(mo, -320, 3280 + OFF, -192, 3616 + OFF), Where(mo) .. String.Format("; the line ahead: special %d", l ? l.special : -1));
+			Check("theLowRoadsEndReached", TimeOf(mo) == AjarThen.T_THEN && l && l.special == 243 && InBox(mo, 800, 2448 + OFF, 1056, 2544 + OFF),
+				Where(mo) .. String.Format("; the line ahead: special %d", l ? l.special : -1));
 			Done();
 			PressUse(mo);
 			Next();
@@ -680,7 +783,8 @@ class Map28Test : EventHandler
 		if (St() && Waited(2))
 		{
 			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
-			Check("oneSecret", level.total_secrets == 1, String.Format("%d secrets", level.total_secrets));
+			// (stage 2 adds the porters' store THEN, MAP07's cave: AFTER's one and that one)
+			Check("oneSecret", level.total_secrets == 2, String.Format("%d secrets", level.total_secrets));
 			Done();
 			Next();
 		}
@@ -752,7 +856,7 @@ class Map28Test : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 13th's west doorway, open to the way out", HL(300, 384, OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the covered way, south to the end switch", (-256, 3600 + OFF), 270, 0);
+		if (At()) View(mo, "the covered way, south to the transit house's north door", (-256, 3600 + OFF), 270, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 15th's west doorway, shut", HL(300, 384, SY), 180, 0);
 		if (Seg(69)) {}
