@@ -410,6 +410,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   **Built and merged, 2026-12-07: The Chasm at war at both hours, one place** ("MAP27: The Chasm at war at both
   hours, one place"): tenants at every skill (4 at skills 1 to 3, 10 at 4 and 5), kills, items and raised pits the
   same from both hours (two copies kept in step), its tenants kept in. Not played by Vadim yet; the fight not tuned.
+  **The board of 2026-12-07 refused in part** (Vadim: "No, we discussed that this should be some doom artefacts.
+  Pillar, standard doom switch, something like that. Not clocks or something that never appeared in doom."): the test
+  station with its clocks, the gauges and the time ruler are out; the study (The Chasm's door in the console room)
+  is being rebuilt on a board with Doom's own things only (task `map27-door-tests`); whether the log page stays as
+  words is asked of him. "MAP27: the handover of 2026-12-07", at the end.
   "MAP27: the door explained by the log and by play", at the end.
 - **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
   is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
@@ -44549,6 +44554,382 @@ the lever; AFTER again the night room, the store, the teleporter, the found door
 **Not checked**: the main package's build without AJAR_QUICK (it built with it, the model's lines as above); MODE 1
 at skills other than the default;
 the Flip's sprite at every angle while hung (seen at the front and at two slants).
+
+## MAP27: the handover of 2026-12-07 (the session that builds the second version, to the next)
+
+Vadim, 2026-12-07: "Could you handover when it's convenient time". Written by Claude (Fable), session `ajar-15`. It
+says where MAP27's second version stands and what the next session does first. Everything "decided" below is in the
+sections named; this note adds no decision.
+
+**In main, built and pushed (2d51e8b and before)**, none of it played by Vadim yet as far as he has said:
+- The Chasm's own music at both hours; The Chasm at war at both hours, one place.
+- The eve's furniture as bodies, the signs smaller (his play notes of 2026-12-06).
+- The gate lab on HINGE (`MAP=HINGE ./run.sh`): three leaves, the row, the gatehouse, the tenant by rule T, the
+  burst wall; rule T counts a break only after the tenant's death; the wall does not shut on a player in the pocket.
+- **Stage (a)**: the Flip (GREEN, the store | PINK, the south-east hall) in place of GREEN and PINK, doorway 2
+  walled, VIOLET in doorway 1. Way out 10 moves and 4 journeys; the secret still the shorter (6 + lever).
+
+**In flight, two tasks, each with a worker on Opus that dies with the session** (their commits stay on the branch;
+a new session reads the branch's log and the section the worker appends to PLAN.md, and briefs a new worker to go on):
+1. **`map27-gate`**: stages (b) and (c) as ONE, the final second version, variant B of `tools/puzzle27v2.py`. Why
+   one: the gate with the secret still in the cave has 816 lost states (the eve's swap of the ten-year door into the
+   found door's frame G in the cave; "stage (b): the gate: the model says no", on the branch); the final version has
+   none, so no mend was designed. The brief: The Chasm's door becomes three Doom leaves (left in the cave, middle in
+   the store, right on The Chasm's far platform); the row of three frames in the south-east hall's east wall (line
+   409, x 1984, y -128..320), any wide door hangs in it; the gatehouse by The Chasm's corridor 50, with a picture
+   that breaks visibly when the leaves are out of order (the lab's finding); the gatehouse is The Chasm (one place,
+   at war, its tenants kept in, its music); the tenant, a spider mastermind at every skill for now, by the lab's
+   rule T, with a line at the moment the gate is whole; the burst wall line 827 (x 1984, y -672..-256), the pocket
+   x 1984..2304, y -656..-272; the found door, its frame and twin, the found room, the lever and the way to MAP34
+   moved into the pocket from the cave's bay, the bay plain; YELLOW's lean on the platform moved clear of the far
+   doorway; `tools/puzzle27.py` = variant B, ok=1 required (v2's numbers: plain 10 moves with 4 journeys or 11
+   with 2, secret 14 + lever with 4); MODE 1 the plain way, MODE 7 the secret way walked whole, new modes from 17
+   for the gate and the tenant, the honest measure of how long the player has in the hall when the gate becomes
+   whole; HINGE's counts unchanged; a sheet `sheet_gate27.jpg` in its scratch. State when this was written: the
+   model on variant B committed (2006671), the geometry committed (22661b9), the rest to come.
+   **When it reports**: read the report and the diff, look at the sheet at full size, then `wt.sh turn ajar
+   map27-gate` (main will have moved: the worker reruns the build and the checks on the merged tree, about an hour),
+   `wt.sh merge`, confirm "built ... pushed", strike in "Owed" the gate, the tenant, the secret behind the burst
+   wall, and tell Vadim what to look at. Still open for him: what stands in for the mastermind at skills 1 and 2;
+   the fight in the hall is not tuned.
+2. **`map27-door-tests`**: the study rebuilt with Doom's own things (his words above). The Chasm's door leans in
+   the console room (sectors 54 to 57, the Institute's look), before it a sawn-out standard Doom switch (flips on
+   USE, does nothing), two or three of id's pillars, a few more of id's decorations preferred from MAP24 and MAP10
+   (a barrel that cannot explode, the evil eye, a candelabra), Doom's own lamps if light is needed; each on a plain
+   plinth with a numbered tag (the only invented things: without them Doom's things in an Institute room read as
+   the wad showing through, his word of the "Entering" card); the log page as words only (log 1, log 2 or none);
+   A, B, C and every invented thing removed; tests MODE 14; `AJAR_DOORTEST27` = 0, D, D2, D0. **When it reports**:
+   look at `sheet_study.jpg`, copy `board/` into the session's scratchpad as one `index.html` with the pictures
+   inlined (base64), publish with `publish_files` (the first board is https://claude.ai/artifact/8LoSvbSALC7oenRngSa8Xq,
+   slug 3b73b9e8-e1f9-4ab5-89d3-82c455f31050), give him the link with a reading of the shots. **Not merged until
+   he picks.** After `map27-gate` is in main the door in the study is one of the three leaves (the cave's): merge
+   main, lean that leaf in the study instead of the cave, check the model's place (the study is in the west part,
+   from where the cave is walked to on the eve), rerun, then merge.
+
+**Asked of Vadim and not answered**: whether the log page stays as words (its text tells of a clock carried
+through); whether the plinths and tags stay; what stands in for the mastermind at skills 1 and 2; whether the study
+implies that the Institute caused the house's fate; which earlier maps get the Flip, the store, and the south-east
+hall with two closets; the errand's words; the way out to MAP28. **His play is awaited** of: The Chasm at war (the
+fight not tuned; a save and a load inside The Chasm untested by hand), the furniture (weak: the filing cabinets'
+open drawers, the lathe), stage (a) (weak: the Flip's shut sides AFTER are dark boards in dark rooms; doorway 1 can
+stand open AFTER), the gate lab (how long the tenant takes to come, 4 to 9 s).
+
+**How this session worked** (beyond CLAUDE.md and the memory notes):
+- Memory, his standing order ("Please watch memory, don't get OOM killed"): one container per worker, every
+  `docker run` with `--memory 3g --memory-swap 3g`, `free -m` before each run and wait under 4000 MB; a Monitor on
+  MemAvailable under 2500 MB, re-armed every 30 minutes while a worker runs. Once (03:15) it was 1.6 GB with the
+  swap full, from three Maven builds of his other projects: this session stopped its own worker's build and
+  restarted it over 5000 MB; other sessions' and projects' containers are never touched.
+- A worker's final report often arrives twice (the hand-back and a SendMessage); a worker resumed with SendMessage
+  after its hand-back must answer by SendMessage to "main".
+- Kept off the /data disk and off RAM: `~/data-rescue-2026-12-06/` (the sheets of the furniture, the gate lab and
+  stage (a), the first board, bundles of `map27-door-tests` and `map27-flip`). Bundle a branch there before a long
+  wait: `git bundle create ~/data-rescue-2026-12-06/<task>.bundle main..<task>`.
+- Build helpers (scratch builds, one test mode from scratch packages) live in each task's scratch `helpers/` and go
+  with it at the merge: copy them into the next task's scratch before merging.
+
+
+## MAP28 "Return to Depot": the labs accepted; the outline of the first version (2026-12-07, Claude on Fable; the model to come, nothing built)
+
+**Vadim**, 2026-12-07: "Let's continue with map28. I've checked both labs, all good. What's next?"
+
+So the four things left to his judgement in "Vadim's answers" are taken as the labs have them: lines by the clock,
+the stopped room as part 1, the stand, the rig in a room of its own. The labs' own defaults stand too (held things
+are passable, his shots fly, the winder works a stopped clock, NOW's deck goes down with THEN's). He named no
+complaint; the labs' "reads badly" notes (the plate's "4 8HOURS.", the small paper, the stopped clock small at a
+distance) are the build's to mend.
+
+Everything below is Claude's (Fable), laid out after three surveys by readers on Opus (MAP22's depot from
+`tools/map_dayreturn.py`; MAP07's hill from `tools/map_hinges7.py` and the machine hall from
+`tools/map_opendoor_machine.py`; what `ajarthen.Times`, `solve.py` and the labs' code allow). Where the surveys
+contradicted the concept, the concept gave way; those places are marked **changed**.
+
+### What the surveys changed
+
+1. **The rig's reach is 36 hours, not 48** (changed). Forty-eight hours before a quarter to noon is a quarter to
+   noon: the 13th by day. Thirty-six hours before 11:45 on the 15th is **23:45 on the 13th**, a quarter to
+   midnight, and the level's night is true. The plate reads "RIG 2. REACH: 36 HOURS."; the rig's words say
+   thirty-six hours; the calendars stay 15 and 13; every clock THEN starts at 23.45 and goes.
+2. **The bench "for those who wait" is not on the hill** (it is on MAP07's road south of the gate), and MAP07's hill
+   has no road, line or town on it: it is the strip behind the observatory, closed by the wood. So the hill has no
+   stop of its own, and the way from the hill to the town is new: **the low road**, down the stream out of the
+   ravine's east end (below).
+3. **The bridge ran north to south**: from the stump (the block -96..32, 2272..2400 on the ravine's south edge,
+   frame 104 in its east face under a porch 32..96) over the ravine (y 2400..2592, 128 deep) to the knoll, with the
+   transit house along the knoll's north edge. The Institute lies north of the transit house. MAP07's ravine can be
+   walked out of at its west end (eight steps up to the hillside) and nowhere else.
+4. **MAP22's depot has no frame in it at all, and no door in its north wall.** The parked buses are solid blocks.
+   The ways in are YELLOW's far side (south wall, -32..32, under the porch) and the bus gate (its lever inside); the
+   wicket (south wall, x 432..496) drops 48 onto the lane and lets nobody back in. The clocked door's place (256,
+   966) is in a strip 64 deep between bus B's north face and the north wall, a pocket entered from its west end
+   only (x 64..128, between "the other bench" and bus B). The lane the wicket drops into is the lane before the bus
+   gate. So he cannot come to the depot by the lane and leave by it: **he comes by the back and leaves by the
+   front**, and the fitters' shop is a building of its own behind the north wall with no door into the yard (MAP22
+   shows none and needs none).
+5. **A model of its own**: `solve.py` has no AFTER, no SIDE, no stepped clock, no cause that goes one way and no
+   stand. The level's proof is a standalone model in the manner of `tools/puzzle_night.py`.
+
+### The level in one line each
+
+- AFTER, the machine hall as MAP25 left it. Through the machine's leaf: the 15th at a quarter to noon, held.
+- In the stillness he finds the rig behind a checkpoint no door may pass, hangs RED as the clocked door's way round
+  it, sets the held shots on the held monsters, takes the clocked door out of the machine and runs.
+- The rig: a quarter to midnight on the 13th. Silence. The same checkpoint from the inside, the door rest, RED
+  hanging where it always hangs. Out of the Institute by its covered way to the transit house on the knoll.
+- The transit house is the Institute's stop, shut for the night. Its porters' bay holds the one frame, and NOW that
+  bay has been shut every day at a quarter to noon for forty years, until he stops the clock.
+- NOW over the rotten bridge with the knoll's company after him. Frame 104, the lever, the bridge down at both
+  times. The felled bridge is the way on: through the ravine THEN and out by the low road.
+- Behind the depot the works halt, its bay shut for the night until he puts the clock on to the fitters' first
+  hour. NOW through the ruin of the fitters' shop, a lodger in its one frame; THEN the shop, locked, with YELLOW in
+  for fitting; one frame, two doors: YELLOW hangs and the clocked door is in his hands.
+- Through YELLOW into the yard, where nothing takes a door but the fitters' stand in the corner at (256, 966), and
+  the only way on is the wicket, chained ajar. He leans it there and squeezes out into the town.
+
+### Part 1, "A quarter to": the hall (AFTER, the 15th, the 13th)
+
+The hall is MAP25's (`map_opendoor_machine.py`: 1024 by 768, the machine 384..640 by 256..448 with its mouth in the
+south face, the desk on its dais south of it, the clocks on the south wall, the calendar on the west wall, the west
+and east doorways at y 352..416), at three times: AFTER (roofless, Doom's walls, the dead machine with the leaf),
+the 15th (`SIDE`, the Institute's look, lit) and the 13th (THEN, the same look, dark). No NOW of the hall is built:
+no frame of the Institute on the 13th takes the clocked door, so no twin is asked for.
+
+- **The calibration wing**, off the hall's north-east corner at the 15th and the 13th (not AFTER): a doorway with
+  CALIBRATION over it, **the checkpoint** (a squeeze: "NO DOORS PAST THIS POINT" on its inner side; MAP21's post
+  has the pieces, `post21.py`), a short corridor, the rig's room as the quarter lab built it (the plate, the two
+  calendars in one view, the trays, the housing shut on the 15th and open with coiled cables on the 13th). In the
+  corridor, on the wing's side of the checkpoint, **the door rest**: a stand (the night lab's), where doors that
+  may not leave the wing are left. RED's far side is in the corridor too.
+- **The hall's frames**: three, for colour doors only (they refuse the clocked door at both days: `only=` frames,
+  no twin): f1 in the west wall and f2 in the east wall south of the doorways, f3 in the north wall. BLUE's far
+  side is in the south wall east of the clocks.
+- **AFTER.** He starts in the west doorway, facing the hall. A small company of Doom's in the roofless hall (six
+  to eight: imps, demons, a cacodemon), the supplies MAP25 left (the megasphere on the dais is the part's secret
+  as before). What follows him through the leaf is held as it arrives, and a ball thrown after him hangs in the
+  air on the far side: the rule shown before it is needed.
+- **The 15th, held.** He steps out of the machine's mouth into the middle of what came through in that minute:
+  about fourteen, in mid-move round the desk and the mouth (imps, demons in mid-stride, two lost souls in
+  mid-charge, a cacodemon, a hell knight, a baron, a mancubus, a revenant), thinned by skill. Shots hang in the
+  air on their way to the walls the staff fled by: the mancubus's row toward f1, a rocket and the revenant's
+  tracer toward f2. RED and BLUE lean by the machine, taken down for the experiment.
+  - He can walk the whole hall and, with empty hands, the checkpoint: he sees the rig, its plate and its empty
+    frame before anything runs, and knows what has to come here.
+  - **RED hung in a hall frame is the clocked door's only way to the rig** (the checkpoint stops a carried door).
+    Necessary; in the model.
+  - **BLUE hung across a row of shots** sends them out of the south wall into the backs of the big ones by the
+    mouth (the baron, the hell knight), who turn on whoever fired. Which of f1, f2, f3 gets which door is his to
+    read from where the shots hang: the worker stages the minute so that the arrangement "RED in the frame nearest
+    the mouth that no shot is flying into, BLUE across the mancubus's row" sets two pairs on each other, with the
+    lab's distances (the shot near the frame, the back near the far side), and counts it over ten runs.
+  - The clocked door out of the machine: "The 15th runs on." He has it in his hands, the pack round him, RED a few
+    steps away, the rig beyond it. He can hang it in the machine again and the minute stands again (the lab's
+    rule): a second arrangement costs him the run back.
+  - The rig takes it; through; taken down from the 13th's side. What came through the rig after him is with him
+    on the 13th, in the rig's room: the part's last shots.
+- **The 13th, a quarter to midnight.** The rig bare, the hall dark, the machine behind its shutter (it takes
+  nothing), the calendar at 13, no company, no sound but the clocks. He stands in the wing with the clocked door
+  and the checkpoint before him: **the only thing that takes it is the door rest**. He leaves it there, squeezes
+  out, finds RED hanging in the hall where it always hangs (it was taken down on the 15th), walks back in through
+  it, takes the clocked door and carries it out. This is the level's last move, done once early and without a
+  word: empty hands only, and a stand.
+  - Nothing else of the Institute's can come along: with the clocked door carried there is nowhere in the hall to
+    put it (the hall's frames refuse it, the rest is inside), so RED stays in its frame. BLUE is not in the hall on
+    the 13th. The model has to confirm that no door of the hall can be carried off and nothing can be stranded.
+- **Out.** The hall's west doorway, the Institute's corridor, the back door, a covered way south to the transit
+  house's north door. THEN only; walked both ways.
+
+### Part 2, the hill: two times, one frame at each end (MAP07's hillside, ravine and knoll)
+
+MAP07's pieces at THEN and NOW: the hillside boxes (x -992..800, y 2000..2400), the ravine with its west steps,
+pool and the cave's door, the knoll, the transit house (lifted with `ajarmap.excerpt`, or rebuilt from
+`map_hinges7.py`'s numbers: the builder's choice). The observatory's back is a wall with windows at both times
+(THEN lit, its doors "Locked for the night."); the stile, the roof steps and the wood are shut. THEN in the look of
+MAP07 forty years younger (the lamps lit, the rails whole, the transit house in use); NOW as MAP07 has it.
+
+- **The transit house THEN is the Institute's stop** (the first clock). In it: the clock at 23.45, its switch and
+  its winder, and one shutter, **PORTERS, 22.00 to 5.00**, with a frame behind it (the clocked door's own kind,
+  with a twin NOW). The house's door to the knoll says "Locked for the night." THEN the knoll and the bridge's
+  gate are seen through the windows and never walked.
+  - THEN the bay is up (23.45 is the porters' hour). NOW every clock stands at a quarter to noon, so NOW the bay
+    is down, as it has been at that minute for forty years: the clocked door hung in the frame shows the back of a
+    rusted shutter and lets nobody through. **Stop the clock** (the switch beside the bay): "Forty years on, it
+    still shows 23.45.", and through the leaf the shutter NOW goes up. Necessary; the one thing this stop teaches.
+  - MAP07's cave lever is on the house's west wall: THEN it works (below, the secrets).
+- **NOW**: the transit house (MAP07's ambush: a baron and a hell knight), its door opened from inside, the knoll
+  (revenants, imps, a chaingunner), the bridge.
+- **The bridge**: a wooden deck from the knoll to the hillside beside the stump's porch (at least 96 clear between
+  its parapets), the lab's deck and its fall. THEN its gate on the knoll is locked, and both banks are railed:
+  nobody THEN gets into the ravine but by the west steps. NOW it is forty years old and stands, with company on it
+  and two cacodemons over the ravine; NOW the banks are open as in MAP07, and whoever drops in west of the deck
+  walks out by the steps onto the hillside. East of the deck the ravine is a pit while the deck stands (the space
+  under a deck is solid): **nobody may be shut in there**, so NOW the trestle's fallen timbers are a stair from
+  that pit up onto the deck (the deck's own sectors: down with it), or another way the builder finds.
+- **The far end**: frame 104 in the stump's east face (124 THEN), and THEN the bridge's lever within reach and in
+  one view with the leaf. He comes over NOW with the knoll after him, hangs the clocked door, steps into the
+  quiet, pulls: both decks go; what was on NOW's is in the ravine, what had reached the porch comes through the
+  leaf, and that is the fight THEN. After it the hill NOW is MAP07's: the stump, the frame, the gap.
+- **Why he must** (changed: the concept had it as a weapon only): THEN the hillside is shut on every side (the
+  observatory locked, the wood). The way to the town is **the low road**: a tunnel in the ravine's east end wall,
+  THEN only (NOW it is the rock MAP07 shows), and THEN the east half of the ravine is reached only from the west
+  half, over the fallen deck. Down the west steps, along the stream, over the wreck, past the pool, into the
+  tunnel: the level's long quiet walk, the door in his hands.
+- Nothing is left behind: when the lever is pulled he and the clocked door are on the south bank by necessity
+  (the lever is reached through frame 104 alone), and no later step asks for anything of the north bank. In the
+  model.
+
+### Part 3, the depot: by the back, and out by the front
+
+New ground north of MAP22's yard (free from the north wall to y 2880): the low road's lower end, **the works
+halt**, the fitters' shop; then MAP22's yard itself, THEN only, from `map_dayreturn.py`'s numbers; then a piece of
+the lane.
+
+- **The works halt** (THEN and NOW), a small back lane behind the shop: the second clock at 23.45 with switch and
+  winder, and three shutters:
+  - **FITTERS, 5.00 to 18.00**, a frame behind it (plain, twin NOW). THEN it is down for the night; NOW, at a
+    quarter to noon, it is up. **Put the clock on** to 5.00 (two turns of the winder: 4.30, 5.00). Necessary; the
+    one thing this stop teaches.
+  - **LINE 4, 5.30 to 23.10**, a day line to a town stop that is a dead end THEN ("Locked for the night.") and a
+    den NOW. NOW it stands open at a quarter to noon, and the den's company is what waits in the back lane.
+    Stopped at 5.00, before the first bus, the clock shows 5.00 NOW too: the bay up, LINE 4 down, the den shut in.
+    His to find; not needed.
+  - **LINE N4, 23.30 to 4.30**, a night line, up THEN as he arrives and down NOW. Its far end is a night shelter
+    with a plain frame, whose twin NOW is a room nothing has entered for forty years (a secret). Once the clock is
+    put on past 4.30 it is shut until the winder has gone round.
+- **The fitters' shop** (new; MAP22 never shows it). THEN its door from the back lane says "Locked for the night."
+  NOW it is a ruin open at the back, with company, and a lodger in its one frame (the law: a frame left empty for
+  forty years). Inside THEN: **one frame F, YELLOW leaning (in for fitting), benches with depth, and no stand.**
+  - He hangs the clocked door in F from NOW's side and steps into the locked shop: the last time NOW can come
+    after him. One frame and two doors: YELLOW can hang only where the clocked door hangs, and the swap puts the
+    clocked door into his hands. There is nowhere in the shop to leave it.
+  - YELLOW's far side is where MAP22 has it: the yard's south wall, under the porch.
+- **The yard at night** (THEN only: it has no frame, so no NOW of it is built): MAP22's exactly, dark, the lamps
+  and the bench lamp lit: bus A, bus B, the two benches, the first-aid post shut, the fitters' bench. Not yet
+  there: the tag (it is written tomorrow). The bus gate is down and its lever says "Locked for the night." The
+  wicket is chained ajar: a squeeze in MAP22's passage. In the pocket behind bus B, where the fitters work on
+  leaves, **the stand at (256, 966)**, empty (laid out so that the 64-deep pocket stays walkable).
+  - He is in the yard with the clocked door. No frame takes it; the way back leads only to the shop; the wicket
+    lets no door through. The stand takes it: "There it opens nothing."
+  - **That he cannot leave it anywhere else is geometry, not a rule**: the yard is entered only through YELLOW
+    hung in F; F is entered only through the clocked door hung in F; so the clocked door has left F, and the only
+    places it can be are his hands and the yard's stand. In the model, as its first claim.
+  - The fleet in for the night (two or three more dark buses) if the ways stay 96 wide: dressing, the builder's.
+- **The end** (changed: no night room in this level). Beyond the wicket the step down under the DEPOT porch, the
+  lane at night, the square's lamps far off; walking on, either way along the lane, ends the level. The way out is
+  his own work (YELLOW and the stand), but there is no brass frame and no night room: he is THEN with empty hands
+  and walks into the town, which is where MAP29 begins.
+  - **The depot's night is left clean**: the wicket refuses while anything lives in the shop or the yard THEN
+    ("Something of another time is still alive here. / The night cannot be left like that."; Claude's words;
+    MAP34's exit is the precedent). Only the depot: what came through earlier and was left on the far bank cannot
+    be reached, and is not asked for.
+- **MAP22, the same corner** (decor only, with this part's build if MAP22's checks stay as they are, else owed):
+  the stand's trestles and rail under the leaning door at (256, 966).
+
+### Secrets
+
+1. The megasphere on the dais AFTER (MAP25's).
+2. The night shelter's frame: the room NOW that the night line has kept shut.
+3. MAP07's cave: its lever in the transit house works THEN, the bolt is drawn at both times, and the cave THEN
+   (the porters' store) is on his way down the ravine. He passes its door either way; it is open only if he
+   pulled the lever before he crossed.
+
+### What is used and what is not
+
+- Used: the stillness and the rig (the quarter lab); the clock stopped and the clock put on, the shutters, the
+  bridge and its fall, the stand (the night lab); the squeeze; the swap; the lodger's law; MAP07's and MAP22's
+  places; MAP21's post.
+- Not used in this version: the master clock; a colour door's old self (no colour door can be left hanging THEN
+  where NOW could meet it: the model to confirm, and `old=` set as that allows); the frame that travels; lodgers
+  in the buses (MAP22's buses have no frames: its owed C item stays MAP22's).
+- **Open, said plainly**: the fights are staged by the worker and tuned from play; the looks are the neighbours'
+  (the Institute's, MAP07's, MAP22's Working Day by night) with no board; NOW's sky is the town's NOW (SKY1) and
+  THEN's is MAP07's stars (AJ7SKY), to tell the two nights apart at a glance.
+
+### Owed elsewhere, as this outline settles it
+
+- **How MAP27's night room meets MAP28's start**: it does not. As every level of 21 to 27, MAP28 begins at its own
+  place: AFTER, in the machine hall's west doorway.
+- **MAP27's and MAP34's `next`**: "MAP28", set with the stage that makes MAP28 playable to its end.
+- **The errand's words on MAP27's eve**: MAP28 itself stays wordless (nothing tells him to take the door out).
+  Claude's proposal for the eve, for MAP27's next task and his to overrule: one sentence on the Institute's own
+  paper, where the machine is spoken of: "NO DOOR, NO EXPERIMENT."
+- **MAP07 after MAP28** (new; dressing only, no place in the order): the transit house shows nothing of the stop
+  (the clock, the porters' bay), and the ravine nothing of the wreck or of the low road's mouth. MAP07 is as it
+  was; if he wants it to answer, a pass of pictures.
+
+### The model, then the build
+
+**The model** (`tools/puzzle28.py`, a worker on Opus, before any map is built; `puzzle_night.py`'s manner). To
+show:
+1. From the start there is a way to the end, and its length in moves.
+2. **In every state in which the level ends, the clocked door is on the yard's stand.**
+3. Nobody is ever shut in and nothing needed is ever lost: from every reachable state the end can still be
+   reached. (The night lab had 17508 lost states by its ravine; here none is accepted. Where one is found, the
+   model says which move makes it and what would close it.)
+4. Each necessary thing is necessary: without RED on the 15th, without the door rest, without the switch at the
+   transit house, without the lever, without the winder at the works halt, without YELLOW, without the yard's
+   stand, there is no way.
+5. No way round: not NOW along the ravine, not by a line, not through the bus gate; no door of the Institute
+   reaches the hill; the bridge cannot be felled with the clocked door on the north bank.
+6. Whether a hung colour door can be taken down from its far side (from `ajar.zs`): if it can, what that does in
+   the yard (YELLOW in his hands there, with the clocked door on the stand) and what closes it.
+7. The secrets are reachable and optional, and the cave's lever cannot lose anything.
+
+**The build, in stages, each playable from its start to a marked end:** (1) part 1 with the rig at 36 hours; (2)
+the hill; (3) the depot, the end, MAP27's and MAP34's `next`, the secrets, MAP22's corner. A worker on Opus per
+stage, in turn, in one generator (`tools/map_return.py`) with a test of its own (`map28test.zs`).
+
+## MAP28: the outline as mended by its model (2026-12-07, Claude on Fable)
+
+The model (`tools/puzzle28.py`, a worker on Opus, branch `map28`; its own section, "MAP28: the model", comes in with
+that branch) ran the outline above as written and failed its main claim: **in 1720 of 5768 endings the clocked door
+was not on the yard's stand.** Nothing was lost and there was no way round the bridge, but three things let the
+door be left elsewhere, and one of the outline's lessons was no lesson:
+
+1. *RED hanging in the hall on the 13th.* Its far side is in the wing, so the clocked door walked out through it
+   and the door rest was never needed. Worse, RED could be carried on through the clocked door hung in the
+   porters' bay, and RED hung in the shop's frame opened back into the wing on the 13th: the clocked door ended on
+   the Institute's rest.
+2. *BLUE of the 15th* can be carried through the rig while the clocked door hangs in it, and on as a third door.
+3. *The low road walked both ways*: YELLOW carried up it and hung in frame 104 THEN opens the yard, and the
+   clocked door stays hanging in the fitters' bay.
+
+**The mends (decided by the session; they replace the outline where they differ).**
+- **A. The 13th has no colour door.** The hall's frames are dressing there. The wing has a second way, **the goods
+  door**, wide enough for a carried door: on the 13th bolted on the hall side (drawn from the hall, for good), on
+  the 15th sealed for the experiment (a paper seal; it never opens), AFTER not there.
+- **E. The rig's room has a door of its own, held shut on both days while anything hangs in the rig** ("DOOR HELD
+  WHILE RIG IS LIVE"). On the 15th the room shuts behind him as he hangs the clocked door: what was in the room
+  with him can follow, nothing else, and no second door can be fetched through the rig. On the 13th he cannot
+  leave the rig's room until he takes the clocked door down; then he stands in the corridor with it, the
+  checkpoint refusing him and the goods door bolted on the other side: **the door rest is now the only way on**
+  (the model: without it, no way). He leaves it there, squeezes out, draws the bolt, comes back for it.
+- **C. The low road is a drop going down and a squeeze coming back up**: he can always go back for what he left;
+  no door goes from the depot's side back to the hill.
+- RED and BLUE of the 15th have far sides on the 15th only. With E neither ever leaves the 15th, so nothing in
+  the game's code has to refuse them elsewhere (the model ran both ways, state for state the same).
+- Unchanged: the porters' bay takes the clocked door only; frame 104, the fitters' bay and F are plain; no frame
+  in the night shelter (the model confirms: with one, 60 of 132 endings fail).
+
+**The mended design in the model**: 7194 states. A way to the end in 44 moves (22 of them not a walk). **In every
+ending (48 of 48) the clocked door is on the yard's stand.** No state from which the end cannot be reached. Each
+of these is necessary (without it, no way): RED on the 15th, the door rest on the 13th, the goods door, the switch
+at the transit house, the bridge's lever, the winder at the works halt, YELLOW, the yard's stand. No ending with
+the bridge standing; the depot is never reached before the felling. The secrets (the night shelter, the cave at
+both times) are reachable, optional and lose nothing. One fact that is not as the outline says and does no harm:
+YELLOW can also be hung in the fitters' bay THEN (it opens the yard; the clocked door is then in his hands all the
+same). The ending rests on one rule of the game as it is: a hung colour door comes down only from its frame's
+side, never from its far side (`reach.zs`); if that changed, the yard would lose states.
+
+**Not forced, said plainly**: BLUE on the 15th (the level can be finished without touching it: it is the fight's
+tool, not the way's); the door rest on the 15th (dressing). **Not in the model**: the fights, monsters going
+through doors, the stillness, the lodger.
+
+The shortest way, as the model prints it: RED hung in the hall on the 15th, the clocked door out of the machine,
+through RED, into the rig's room, into the rig (the room shuts), the 13th, the door down (the room opens), the
+door rest, the squeeze, the bolt, back, the door, out by the goods door, the transit house; the porters' bay, the
+clock stopped at 23.45, NOW, the door down; the knoll, the deck, frame 104, THEN, the door down, the lever; the
+west steps, the ravine, the wreck, the low road; the halt's clock on to 4.30 and to 5.00, the fitters' bay, NOW,
+the ruin, F, the shop; YELLOW for the clocked door in F, the yard, the stand, the wicket.
 
 ## MAP08: the blank door in the fitting shop (built 2026-12-07)
 
