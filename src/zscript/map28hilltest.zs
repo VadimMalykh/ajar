@@ -212,7 +212,12 @@ class Map28HillTest : EventHandler
 				&& clock.nowSelf && clock.nowSelf.frame == nh.Frame(705) && Near(ShutterCeil(OFF), 96) && Near(ShutterCeil(0), 0),
 				String.Format("going %d minute %d frame %d now frame %d; shutter THEN %.0f NOW %.0f", clock && clock.going, clock ? clock.minute : -1,
 				clock ? clock.frame : -1, clock && clock.nowSelf ? clock.nowSelf.frame : -1, ShutterCeil(OFF), ShutterCeil(0)));
-			Check("portersPlate", nh.lines.Size() == 1 && nh.lines[0].frame == 6 && nh.lines[0].nowSelf && nh.lines[0].nowSelf.frame == 6);
+			// (the level's other lines are the depot's halt, stage 3's: LINE 4, FITTERS, LINE N4; PORTERS is the hill's one)
+			int porters = 0;
+			NightLine pl;
+			for (int i = 0; i < nh.lines.Size(); i++) if (nh.lines[i].frame == 6) { porters++; pl = nh.lines[i]; }
+			Check("portersPlate", porters == 1 && pl.pos.x < 1056 && pl.nowSelf && pl.nowSelf.frame == 6,
+				String.Format("%d lines, %d of them PORTERS", nh.lines.Size(), porters));
 			Pose(mo, -200, 3152 + OFF, 0);
 		}
 		// the clock going: NOW's shutter stays down however long
@@ -323,7 +328,7 @@ class Map28HillTest : EventHandler
 		if (At()) UseAt(mo, -420, 3120 + OFF, 180);
 		if (At()) Check("caveLeverOnce", bolt.setting == 1 && bolt.refused == 1, String.Format("refused %d", bolt.refused));
 		if (At()) Run(mo, -784, 2540 + OFF, 90);
-		if (Seg(60) && tt == 59) { Keys(); Check("intoTheStoreThen", InThen(mo) && mo.pos.y > 2690 + OFF && level.found_secrets == 1 && level.total_secrets == 2,
+		if (Seg(60) && tt == 59) { Keys(); Check("intoTheStoreThen", InThen(mo) && mo.pos.y > 2690 + OFF && level.found_secrets == 1 && level.total_secrets == 3,
 			Where(mo) .. String.Format("; secrets %d of %d", level.found_secrets, level.total_secrets)); }
 		if (At()) Run(mo, -784, 2540, 90);
 		if (Seg(60) && tt == 59) { Keys(); Check("intoTheCaveNow", !InThen(mo) && mo.pos.y > 2690 && level.found_secrets == 1, Where(mo)); }
