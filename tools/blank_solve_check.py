@@ -10,6 +10,7 @@ One line per case, then `blankSolve checks=N failed=0`:
   (c) the Stray pool: a cut blank's far side is a place a Stray door may open onto only while it hangs nowhere
   (d) the refusals: a blank with times, a lift, a thief, a nailer, or starting hung
   (e) the dash: a hung cut blank joins its frame and the frame it was cut at
+  (f) MAP08's fitting shop: a list of dashes, each by its own lever; no_stray (no Stray door's draw from there)
 """
 import copy
 import os
@@ -113,5 +114,25 @@ for name, extra in (("times", dict(twins={101: 121}, frames={**PC["frames"], 121
 dash = dict(at="hall", to="room", limit=300, legs={("lever", 105): 100, (106, "shutter"): 100})
 check("dashByTheCutFrame", solve._run(dash, {105: B1}, {B1: 106}) == 264, f"run {solve._run(dash, {105: B1}, {B1: 106})}")
 check("dashNotByColour", solve._run(dash, {105: B1}) > 300, f"without the cut frame: {solve._run(dash, {105: B1})}")
+
+# (f) MAP08's fitting shop (tools/map_hinges8.py): a list of dashes, each with its own lever, and no_stray
+office = dict(at="hall", to="yard", limit=300, legs={("lever", "shutter"): 900})          # never on foot
+shop = dict(at="room", to="cage", limit=300, legs={("lever", 102): 100, (103, "shutter"): 100})
+PF = dict(PC, dash=[office, shop], frames={101: "hall", 102: "room", 103: "room"})
+check("dashListBoth", solve._dashes(PF) == (office, shop) and solve._dashes(dict(PC, dash=shop)) == (shop,))
+#     the blank cut at 103 and hung at 102, the player in the room: the shop's dash runs (its lever, through the
+#     blank) and the office's does not, from the hall neither (no door on its way)
+inRoom = ("room", None, (("frame", 102),), (), 0, 0, 0, (), (), (103,))
+inHall = ("hall",) + inRoom[1:]
+runs = [w for _, w, _ in solve._moves(PF, inRoom) if w.startswith("pull the lever")]
+runsHall = [w for _, w, _ in solve._moves(PF, inHall) if w.startswith("pull the lever")]
+check("dashListEachItsOwn", runs == ["pull the lever and run to cage"] and not runsHall, f"from the room {runs}, from the hall {runsHall}")
+#     no_stray: no draw from a frame in such a region; from the others as before
+PN = dict(PC, frames={101: "hall", 102: "room", 103: "room"}, no_stray=["room"])
+roomEmpty = ("room", None, (("lean", "hall"),), (), 0, 0, 0, (), (), (None,))
+hallEmpty = ("hall",) + roomEmpty[1:]
+check("noStrayNoDrawThere", not list(solve._luck(PN, roomEmpty)) and list(solve._luck(dict(PN, no_stray=[]), roomEmpty))
+      and list(solve._luck(PN, hallEmpty)), f"from the room {len(list(solve._luck(PN, roomEmpty)))} draws, "
+      f"without no_stray {len(list(solve._luck(dict(PN, no_stray=[]), roomEmpty)))}, from the hall {len(list(solve._luck(PN, hallEmpty)))}")
 
 print(f"blankSolve checks={checks} failed={failed}")

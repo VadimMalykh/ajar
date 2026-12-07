@@ -1,4 +1,5 @@
-// The blank door (the blank door lab, map BLANK: tools/map_blank.py; PLAN.md, "The blank door lab"; for MAP08 later).
+// The blank door (the blank door lab, map BLANK: tools/map_blank.py; PLAN.md, "The blank door lab"; MAP08's fitting
+// shop: tools/map_hinges8.py, PLAN.md, "MAP08: the blank door in the fitting shop").
 // The tests: blanktest.zs (MAP=BLANK MODE=n tools/smoke.sh).
 //
 // A blank door is an AjarDoor with args[1] BLANK1 (14, "BLANK I") or BLANK2 (15, "BLANK II"): an unpainted door, the
@@ -97,7 +98,13 @@ class AjarBlank play
 	clearscope static bool IsBlank(AjarDoor d) { return d && (d.args[1] == BLANK1 || d.args[1] == BLANK2); }
 	clearscope static bool Uncut(AjarDoor d) { return IsBlank(d) && !d.args[0]; }
 	clearscope static int Num(AjarDoor d) { return d && d.args[1] == BLANK2 ? 2 : 1; }
-	clearscope static string Name(AjarDoor d) { return Num(d) == 2 ? "BLANK II" : "BLANK I"; }
+	// "BLANK I", "BLANK II"; in a level with one blank door alone, "BLANK" (MAP08)
+	clearscope static string Name(AjarDoor d)
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h && h.blanks == 1) return "BLANK";
+		return Num(d) == 2 ? "BLANK II" : "BLANK I";
+	}
 	clearscope static string Back(AjarDoor d) { return String.Format("AJBLK%d", Num(d)); }
 	static int Sprite(AjarDoor d)
 	{
