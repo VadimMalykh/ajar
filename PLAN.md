@@ -45446,3 +45446,138 @@ main).
 - MAP27's and MAP34's `next` (stage 3).
 
 Final views (2026-12-07, in the task's scratch, not kept): v00..v20 as MODE 6 lists them.
+
+## MAP28, stage 2: the hill, as built (2026-12-07)
+
+Stage 2 of the outline (part 2, the hill), built by a worker on Opus in `.wt/ajar/map28-hill` from the coordinator's
+brief and its additions of the same day (the low road 96 high, -128 to -32; Map28Test's modes 3..6, stage 3's 9..11).
+Playable from MAP28's start through part 1 and the hill to a marked TEMPORARY end at the low road's end (x 1056).
+Files: `tools/map_return_hill.py` (the hill; its docstring has every coordinate; called from `tools/map_return.py` as
+`HILL.build(m, t)`), `tools/gfx_return_hill.py` (its pictures; called from the end of `gfx_return.make`),
+`src/zscript/map28hill.zs` (Map28Bolt, DoomEdNum 20387), `src/zscript/map28hilltest.zs` (Map28HillTest, modes 7 and 8),
+`src/zscript/map28test.zs` (MODE 3's walk on over the hill, `Hill`), `tools/smoke_MAP28_7.cfg`, `tools/smoke_MAP28_8.cfg`.
+
+**How to play:** `cd /data/src/doom/doomer/.wt/ajar/map28-hill && MAP=MAP28 ./run.sh` (until merged).
+
+### The hill (NOW's coordinates; THEN y + 4096; part 2 exists NOW and THEN only)
+
+MAP07's pieces (map_hinges7's fit, low, over, rail, bars, horizon, pictures, its door faces) are laid into a scratch
+map at MAP07's own coordinates and moved into MAP28 at each time (`transplant`; `Scratch` points map_hinges7's `m`,
+LAMPS and DIM at the scratch map for the while), so the hill is MAP07's look for look. NOW a quarter to noon, the
+map's day sky (SKY1), lights 168..200, no pools; THEN the night of the 13th at 23.45, MAP07's night (AJ7SKY by a sky
+transfer, Static_Init 190 on the line x 32, y 2000..2064 THEN; every THEN sector under the sky tagged 2949, by
+`moreids` where it had a tag), lights 104..168 with the lamps' pools (map_hinges7.pools).
+
+- **The 13th's mends** (`map_return.py`, marked STAGE 2): ceiling fittings (AJLITE, 8 up, with a pool 96 across,
+  `HILL.lit_room`) in the corridor (2), its south leg (1) and the covered way (3); a standing lamp (TECHLAMP) by the
+  hall's west doorway (local (40, 296)) with two pools of light; the covered way now from y 3296; stage 1's
+  TEMPORARY end switch and the sealed closet NOW are gone (the AjarThen thing stands on the knoll NOW).
+- **The transit house** x -448..-64, y 2960..3280, 160 high, MAP07's (the transit instrument, the seat, pictures).
+  THEN the Institute's stop: the north door (x -288..-224, y 3280..3296, an ordinary door) to the covered way; the
+  clock (NightClock **2900**, 23.45, going) on the east wall at (-65, 3056), 96 up; its winder (**2903**, the wall
+  y 3024..3056) and stop switch (**2904**, y 3056..3088) under it; **PORTERS' bay** in the east wall y 3120..3184:
+  the mouth x -64..-56 (96 high), the shutter x -56..-48 (causes **2901** THEN / **2902** NOW, tag = tid, `hold`;
+  up THEN at the start, down NOW), frame **103** (**123** THEN) behind it at x -48, the clocked door's kind only, the
+  plate (NightLine, PORTERS, FIRST 22.00, LAST 5.00, `user_plate` 6) over the mouth. The door to the knoll (x
+  -288..-224, y 2944..2960): THEN shut, "Locked for the night." (AjarThenLocked **2906**) from both sides; NOW a
+  door that opens from inside (MAP07's lock plates 3 and 4 outside). Two real windows onto the knoll (MAP07's bars, x
+  -416..-352 and -160..-96). MAP07's cave lever on the west wall (x -448, y 3088..3152): THEN it draws the cave
+  door's bolt (Thing_Activate **2905**, Map28Bolt), NOW dead. North door NOW: a plain wall. The house NOW: a baron
+  and a hell knight (ambush), a medikit.
+- **The knoll** x -480..416, y 2592..2944, MAP07's (porches, the rock, four lamps, painted windows east of the
+  house). NOW: two revenants, three imps, a chaingunner; MAP07's medikit, shell box, rocket box. THEN: seen through
+  the windows only (the house's door locked, the gate shut).
+- **The deck** x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0: NOW old planks (FLAT5_1, WOOD3, tag
+  **2911**, `user_wreck` GRASS2), THEN new (FLAT5_2, WOOD1, tag **2912**), NightDeck at (160, 2496) at each time,
+  felled by NightFelled **2910** (THEN, (40, 2140)) to 8 over the ravine's floor (-120). THEN a steel gate across
+  its knoll end (y 2592, x 104..216, AJ28HGA, a blocking mid texture, "Locked for the night."). NOW two imps and a
+  demon on it; two cacodemons over the ravine (x -250 and 480, 128 up).
+- **The hillside** x -992..800, y 2000..2400, MAP07's: the stump of the bridge tower (x -96..32, y 2272..2400, no
+  sector), its porch x 32..96; **frame 104** (**124** THEN) in the stump's east face (x 32, y 2304..2368), plain;
+  THEN **the bridge's lever** beside it on the same face (y 2368..2400, AJ28HLV, 32 wide: gfx.lever's plate on
+  MAP07's AJ7A3; a switch, its ANIMDEFS line added by gfx_return_hill), in one view with the leaf in 124 (MODE 8 view
+  10). The observatory's back along y 2000: windows (THEN AJ7YA3 lit, NOW AJ7YB3), its door under a porch (x
+  352..416: THEN MAP07's face, "Locked for the night."; NOW nailed up, ajarmap.boarded), MAP07's garden wall x
+  -992..-400 (the roof steps and the stile are not there: shut at both times). THEN four lamps on it.
+- **The ravine** x -992..800, y 2400..2592, floor -128, MAP07's: the west steps (x -992..-736, y 2400..2464, eight of
+  16), the shelf, the cave's porch, the pool (moved east of the deck: x 288..416). NOW only: rock steps out of the
+  east half (x 544..800, y 2400..2464, up eastward). THEN: MAP07's rail (blocking) along the south bank x -736..-96,
+  32..96, 224..800 and the north bank x -480..104, 216..416, so the ravine is entered only by the west steps, or
+  after the fall where the deck was; the east half has no way up and no way in but over the wreck. Three lamps.
+- **The cave** (MAP07's, x -896..-672, y 2608..2800, 112 high): its door (x -816..-752, y 2592..2608) a sector of
+  both times tagged **2905**, raised (ceilings -128, -32) by Map28Bolt THEN (down only: pulled again it refuses).
+  THEN the porters' store: its inner room (y 2672..2768) a **secret**, shelves along the north wall (y 2768..2800,
+  32 high, wood) with a medikit, a shell box, a rocket box and a box of cells 12 in from the edge, two candles; NOW
+  the same cave forty years on: a stimpack, two candles, no secret.
+- **The low road** THEN only: x 800..1056, y 2448..2544, floor -128, ceiling -32, two lit fittings across it (x
+  880..912 and 976..1008, AJLITE 8 up); its end wall at x 1056 is the **TEMPORARY** end (the labs' exit switch,
+  y 2464..2528; marked in the code). Stage 3 goes on from there.
+- Ids: thing ids, tags, causes 2900..2949 (2900..2906, 2910..2912, 2949 used); DoomEdNum 20387 (Map28Bolt).
+
+### Tests (summary lines on this branch's package)
+
+- **MODE 3**, the whole walk (stage 1's, then `Hill`): the covered way, the north door, the stop at 23.45, the clocked
+  door in 123, its shutter NOW down stops him at the leaf (he stays THEN), the clock stopped (NOW shows 23.45, its
+  shutter goes up), through to NOW, the door down in 103, out by the house's door, the knoll, the deck, the door in
+  104, through to THEN, down from 124, the lever (both decks down), the west steps, over the wreck, the low road, the
+  end switch. `AJARTEST returnDone=1 checks=56 failed=0`, `levelExited=1`.
+- **MODE 7**, the edges: the stop at 23.45 (faces 14 THEN, 8 NOW: night.zs FACES), the plate; the clock going, NOW's
+  shutter down after 600 tics; the winder by USE to 5.00 (PORTERS shuts THEN) and to 22.00 (opens); the switch (NOW
+  follows the stopped clock up; going again, down); the house's door, the observatory's door and the gate THEN refuse
+  with "Locked for the night." and hold; the banks THEN by 19 scripted runs (7 points of the south bank, 5 of the
+  north, 7 from the ravine's floor) before and after the fall; the deck a wall THEN from the west half and its
+  parapets from on it; NOW out of the east half up its steps while the deck stands; an imp, a demon and a hell knight
+  on NOW's deck end on the wreck (-120, TestMobjLocation), the cacodemon flies on; the lever once; dropping where the
+  deck was; over the wreck THEN; the cave shut at both times without the lever (and walked at), open at both with
+  it, its lever once; into the store THEN (the secret: 1 of 2), into the cave NOW; an imp killed THEN on the
+  hillside leaves its old corpse NOW on the ground (z 0). `AJARTEST returnDone=1 checks=37 failed=0`.
+- **MODE 8**, 26 views (`info view n: ...`): `AJARTEST returnDone=1 checks=0 failed=0`; contact sheets looked at.
+- **Regressions:** MAP28 MODE 4 `returnDone=1 checks=24 failed=0`, MODE 5 `returnDone=1 checks=14 failed=0`; NIGHT
+  MODE 1..5 `nightDone=1` with 24, 12, 20, 21, 15 checks, none failed, MODE 6 and 7 `nightViews=1`; QUARTER MODE 1
+  `quarterDone=1 checks=21 failed=0`; MAP07 MODE 1 54 checks passed, none failed, `levelExited=1`. Every other
+  map's wad byte for byte as the first package built on this branch before the change (64 maps).
+- `tools/mapcheck.py map_return`: 9 problems, all of a kind already accepted: WALL for the things on walls (the two
+  Map28Voice of stage 1, the stop's clock and its two fixtures) and SLOT notes in the strips of MAP07's horizon west of
+  the knoll (blocking: nobody comes there; MAP07 has the same); `thingcheck.py` 0, `itemcheck.py` 0.
+
+### Departures and choices
+
+- **night.zs changed** (allowed by the brief where a piece cannot be reused as is): PLATES gains "PORTERS" (6), and
+  the clock's face frames come from one list for every map, `AjarNight.FACES` (the night lab's fourteen hours, then
+  MAP28's 23.45 and 22.00), with the map's own sorted list as the fallback. Before, a face's frame was its index in
+  the map's own sorted hours, so MAP28's hours (11.45, 22.00, 5.00, 23.45) would have shown the lab's faces for
+  other hours. gfx_return_hill draws the faces O (23.45) and P (22.00) and the PORTERS plate (frame G), and asserts
+  map_night.HOURS is as FACES lists it. **Stage 3** must append its hours (FITTERS, 18.00, ...) to FACES and draw
+  them as frames Q, R, ... in the same order (and its plate as PLATES[7]); NIGHT's counts are unchanged.
+- **PORTERS' shutter down NOW stops him at the leaf**, THEN's side: there is no room for him in 103's recess behind a
+  shut shutter, so the walk stops at the portal (the night lab's THE DOOR, "the player stays NOW", the same rule
+  turned). The brief's "through the leaf, the shutter NOW down, he cannot pass" is that.
+- **The cave's bolt is a cause** (Map28Bolt : AjarThenCause, map28hill.zs, DoomEdNum 20387) rather than MAP07's
+  Door_Open, so that one lever THEN opens the door at both times; once open it stays (MAP07's door stayed open too).
+- **The store's secret is the inner room**, as MAP07's was; MAP28 now has two secrets, AFTER's and this one: MODE 5's
+  `oneSecret` check now asks for 2 (its name kept).
+- **The pool in the ravine** moved east of the deck (MAP07's at x 200..328 lay under the deck).
+- **The house's lamp** by the bay (MAP07's at (-88, 3080)) moved to (-96, 2984).
+- **The deck light THEN** is the ravine's + 32 (the wreck read as black at + 16).
+- **MODE 7's company on the deck stands apart**: bodies put down overlapping (a demon and a knight 24 apart) held each
+  other up in the air when the deck fell (z -40 over a floor at -120); apart, all three land.
+- MODE 3 kills NOW's company the moment he first reaches NOW (the walk is the test, the fight is play's).
+- The bay's frame is built per copy (`Copy.frame` with CLOCK_ONLY and CLOCK_TRIM) rather than `Times.clock_frame`,
+  which would also build a frame SIDE and AFTER.
+- **Shared code changed:** `src/zscript/night.zs` (above); `tools/map_return.py`, `tools/gfx_return.py`,
+  `src/mapinfo.txt` (Map28HillTest in MAP28's handlers, DoomEdNum 20387), `src/zscript.zs` (map28hill.zs,
+  map28hilltest.zs), `src/zscript/map28test.zs` (Testing() as the coordinator gave it, modes 3..6; MODE 3's walk on;
+  MODE 5's secret count; MODE 6's caption of the covered way), `tools/smoke_MAP28_3.cfg` (wait 9000). then.zs,
+  ajar.zs, hinge.zs, ajarthen.py untouched.
+
+### Not tested, and for Vadim's look
+
+- The fight NOW as played (the tests kill or clear the company), its balance at each skill, and whether the baron's
+  ambush right at the bay is fair.
+- "The fall seen THEN" (view 11): the shot lands before the lever is pulled (the deck still stands, the gate beyond
+  it); the screenshot's moment against the fall's 25 tics is not under the test's control. The fall itself is tested
+  (MODE 3, MODE 7) and seen after (views 12, 13).
+- The east steps NOW read as built stone steps, not rock; the observatory's porch, seen from the hillside, is a block
+  in the air (MAP07's look).
+- The door to the knoll shows MAP07's lock plates 3 and 4 on its inside face too (MAP07's `_doors` gives both faces
+  the keys).
