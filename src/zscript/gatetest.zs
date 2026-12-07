@@ -471,6 +471,13 @@ extend class HingeTest
 		if (S()) { Breaks(); Next(); }
 		if (S() && stT >= 5) { Arrange(1, 2, 3); Next(); }
 		if (S() && stT >= 350) { Check("g5NoSecondWhileOneLives", hg.tenantsMade == gMade && Alive() == 1, String.Format("made %d, alive %d", hg.tenantsMade, Alive())); Next(); }
+		// (a) that break does not count: killed, the gate whole all along, none comes in 10 s
+		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; Next(); }
+		if (S() && stT >= 350) { Check("g5BreakWhileAliveDoesNotCount", hg.tenantsMade == gMade && Alive() == 0 && hg.Whole(AjarHinge.EVE), String.Format("made %d, alive %d", hg.tenantsMade, Alive())); Next(); }
+		// (b) broken and made whole after its death: another comes
+		if (S()) { Breaks(); Next(); }
+		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; Next(); }
+		if (S() && (hg.tenantClear > g0 || stT > 1400)) { Check("g5BreakAfterDeathCounts", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
 		if (S()) { Check("g5AtMostOneAlive", gMax <= 1, String.Format("%d", gMax)); Kill(hg.tenant); Next(); }
 	}
 
@@ -550,6 +557,16 @@ extend class HingeTest
 		if (S() && stT >= 35) { Check("g6HoleWaitsForBody", hg.holeBurst && HoleOpen() >= 111 && hg.holeStuck > gCount, String.Format("hole %.0f, held %d tics", HoleOpen(), hg.holeStuck - gCount)); Next(); }
 		if (S() && WalkFor(mo, (mo.pos.x, mo.pos.y), 180, 30)) { Next(); }
 		if (S() && stT >= 3) { Check("g6HoleShutsOnceOut", !hg.holeBurst && HoleOpen() < 0.01 && mo.pos.x < GAFT + 448, Where(mo) .. String.Format("; hole %.0f", HoleOpen())); Next(); }
+		// the player in the pocket when the tenant dies: the wall stays burst until he is out on the hall's side
+		if (S())
+		{
+			if (stT == 0) { Arrange(1, 2, 0); Pose(mo, GEVE - 240, -3450, 45); }
+			if (stT == 5) { Arrange(1, 2, 3); g0 = level.maptime; }
+			if (stT > 5 && (hg.tenantClear > g0 || stT > 1400)) { Pose(mo, GAFT + 640, -3344, 180); Kill(hg.tenant); gCount = hg.holeStuck; Next(); }
+		}
+		if (S() && stT >= 105) { Check("g6PocketKeepsBurst", hg.holeBurst && HoleOpen() >= 111 && hg.holeStuck > gCount, Where(mo) .. String.Format("; hole %.0f, held %d tics", HoleOpen(), hg.holeStuck - gCount)); Next(); }
+		if (S() && WalkFor(mo, (mo.pos.x, mo.pos.y), 180, 36)) { Next(); }
+		if (S() && stT >= 3) { Check("g6PocketShutsOnceOut", !hg.holeBurst && HoleOpen() < 0.01 && mo.pos.x < GAFT + 448, Where(mo) .. String.Format("; hole %.0f", HoleOpen())); Next(); }
 	}
 
 	// === MODE=23: G7, the other frames ==================================================================================

@@ -1008,13 +1008,13 @@ class AjarHinge : EventHandler
 	void TenantTick()
 	{
 		bool whole = Whole(EVE);
-		if (!whole) gateSpent = false;
 		int alive = 0;
 		let ti = ThinkerIterator.Create("AjarGateTenant");
 		Actor a;
 		while (a = Actor(ti.Next())) if (a.health > 0) alive++;
 		tenantMaxAlive = max(tenantMaxAlive, alive);
 		bool lives = tenant && tenant.health > 0;
+		if (!whole && !lives) gateSpent = false;      // a break counts only while no tenant lives (tools/puzzle27v2.py: "waiting")
 		if (whole && !gateSpent && !lives && SpawnTenant()) { gateSpent = true; lives = true; }
 		if (!lives)
 		{
@@ -1119,10 +1119,27 @@ class AjarHinge : EventHandler
 	}
 
 	// --- AFTER follows the eve: the burst wall -------------------------------------------------------------------
+	// a player AFTER with any of his box in the hole or the pocket (map_hinge.HOLE, POCKET: x 448..736, y -3472..-3216)
+	static bool PlayerBehindWall()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			double x = mo.pos.x - SHIFT_X * AFTER, r = mo.radius;
+			if (x + r > 448 && x - r < 736 && mo.pos.y + r > -3472 && mo.pos.y - r < -3216) return true;
+		}
+		return false;
+	}
 	void HoleTick()
 	{
 		bool burst = tenant && tenant.health > 0 && InHall(tenant.pos.xy, EVE);
 		if (burst == holeBurst) return;
+		if (!burst && PlayerBehindWall())
+		{
+			holeStuck++;          // a player in the hole or the pocket behind it: it stays burst until he is out on the hall's side
+			return;
+		}
 		let it = level.CreateSectorTagIterator(HOLE_TAG);
 		int i = it.Next();
 		if (i < 0) return;

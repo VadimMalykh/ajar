@@ -43755,8 +43755,10 @@ of Monster Condo (its south edge y -2496) and is built at both times unless said
   gateNoRefuse turns it off.
 - **The row closed to monsters going out**: on the eve each of 147..149 blocks monsters (ML_BLOCKMONSTERS) unless a
   living monster's box is across it at the start of the tic (one coming in).
-- **Rule T** (TenantTick): on the eve, when the gate is whole, it has not been whole since the last tenant came
-  (gateSpent: cleared whenever the gate is not whole), and no tenant lives, an AjarGateTenant (Doom II's spider
+- **Rule T** (TenantTick): on the eve, when the gate is whole, no tenant lives, and the gate has been seen not whole
+  at some tic with no tenant alive since the last one came (gateSpent: cleared only when the gate is not whole and no
+  tenant lives; a break made while a tenant lives does not count, as tools/puzzle27v2.py has it: a killed tenant is
+  "waiting" only in a state where the gate is not whole; the coordinator, 2026-12-07), an AjarGateTenant (Doom II's spider
   mastermind as id made it, a class of its own so that rule T and company know it) appears at the tenant's place with
   a teleport fog. At most one ever lives.
 - **How it is brought through: its own chase at a lure** (Steer). The tenant chases an AjarLure (the door sense's
@@ -43773,13 +43775,17 @@ of Monster Condo (its south edge y -2496) and is built at both times unless said
 - **AFTER follows the eve at once** (HoleTick): while a tenant lives with its middle in the eve's hall, the hole AFTER
   is open 112 high, its two faces show the broken edge (AJGHOLE, masked), five heaps of rubble lie at its foot (two on the hall's side, three on the pocket's) and the tenant's bones (id's SPID S) lie in the pocket 112 beyond it; else it is shut (its ceiling down to its
   floor) and the dress gone. It never shuts on a body: while one stands in the hole the ceiling's move fails and is
-  tried again each tic. On the eve the wall is always whole.
+  tried again each tic; and it stays burst while a player has any of his box in the hole or in the pocket behind it,
+  until he is out on the hall's side (PlayerBehindWall; the coordinator, 2026-12-07), so nobody is shut in the
+  pocket. On the eve the wall is always whole.
 - **The tenant is not AFTER**: then.zs's company makes no stand-in and no corpse for it (GateNoCompany).
 
 ### What each point showed (MAP=HINGE, default skill; MODE n: `MAP=HINGE MODE=n tools/smoke.sh`)
 
 The last run of every mode, 1 to 23 and 25, was on packages built from this branch with main merged (main at
-3c6dc14: the blank lab and MAP27's eve bodies); MODE 9, 11 and 24 (views) were run before that merge.
+3c6dc14: the blank lab and MAP27's eve bodies); MODE 9, 11 and 24 (views) were run before that merge. After the two changes of the coordinator's (rule T's
+break, the pocket) MODE 19, 20, 21, 22, 25 and 1 were run again, with the .zs swapped into that package: as written
+here, 0 failed.
 
 - **G1, one leaf: MODE 17, 17 checks, 0 failed.** At the start the three leaves lean, their far sides walled
   (gateLeavesAtStart). Each leaf alone in the spare frame (the gate not whole) links 156 with its own far side both
@@ -43821,12 +43827,14 @@ The last run of every mode, 1 to 23 and 25, was on packages built from this bran
   refused (g4TakeRefusedAstride). The refusal off (the switch): the middle leaf comes off, 148 becomes a wall through
   the tenant's box, and for 6 s it moves 0 and cannot step anywhere (stuck in the wall); hung again it walks free and
   is wholly in within the next 6 s.
-- **G5, killed and again: MODE 21, 8 checks, 0 failed.** Killed by script (g5KilledByScript), none comes in 10 s while
+- **G5, killed and again: MODE 21, 10 checks, 0 failed.** Killed by script (g5KilledByScript), none comes in 10 s while
   the gate stays whole (g5NoOtherWhileWhole); broken and made whole, another comes and is wholly in
   (g5AnotherComes); killed by the player's rockets from the hall's south-west, 31 to 36 rockets in three runs, one every 18 tics
   (g5KilledByRockets); none in 10 s after (g5NoOtherAfterRockets); broken and made whole twice while one lives: no
-  second in 10 s (g5NoSecondWhileOneLives); most alive at once 1 (g5AtMostOneAlive).
-- **G6, AFTER: MODE 22, 16 checks, 0 failed; MODE 25, 2 checks, 0 failed.** At the start the wall AFTER is whole and
+  second in 10 s (g5NoSecondWhileOneLives); that one killed with the gate whole all along: none comes in 10 s (the
+  breaks while it lived do not count: g5BreakWhileAliveDoesNotCount); then broken and made whole: another comes
+  (g5BreakAfterDeathCounts); most alive at once 1 (g5AtMostOneAlive).
+- **G6, AFTER: MODE 22, 18 checks, 0 failed; MODE 25, 2 checks, 0 failed.** At the start the wall AFTER is whole and
   solid from the hall (the player stops at x 5552, 16 short) and from the pocket (5616) (g6WholeNeverLetIn,
   g6WholeAtFirst*). A tenant let in while the player stands AFTER: the wall bursts in the very tic its middle enters
   the eve's hall, 112 open, with 6 pieces of dress (g6BurstAtOnceWhileAfter, g6BurstDressed); nothing of it AFTER, no
@@ -43834,7 +43842,9 @@ The last run of every mode, 1 to 23 and 25, was on packages built from this bran
   (g6BurstFromHall, FromPocket). Killed while the player is AFTER: whole within 2 tics, the dress gone, no corpse AFTER
   (g6WholeAtOnceWhileAfter, g6KilledNotAfter), solid both ways again. The same with the player on the eve (burst 112,
   whole). Killed while the player stands in the hole: the wall waits (36 tics in the test) and shuts the tic he is out
-  (g6HoleWaitsForBody, g6HoleShutsOnceOut). MODE 25: saved burst (a tenant in the hall), the tenant killed, loaded:
+  (g6HoleWaitsForBody, g6HoleShutsOnceOut). Killed while the player stands in the pocket (x 640): 3 s later the wall
+  is still burst, 112 open (g6PocketKeepsBurst); he walks west through the hole, and it shuts once he is out in the
+  hall (g6PocketShutsOnceOut). MODE 25: saved burst (a tenant in the hall), the tenant killed, loaded:
   burst, 112, 1 alive, 6 pieces of dress (g6LoadKeepsBurst); saved whole, a tenant let in, loaded: whole, 0 alive
   (g6LoadKeepsWhole).
 - **G7, the other frames: MODE 23, 13 checks, 0 failed.** With the three in the row the spare frame is empty and
@@ -43878,10 +43888,6 @@ The last run of every mode, 1 to 23 and 25, was on packages built from this bran
 - **Nothing in or out while a body is in the opening** was added: without it a take with a body across a row line
   makes the line a wall through the body, which is then stuck until the leaf is hung again (G4 measures it). It is the
   same for the player.
-- **Rule T's "broken and made whole again" counts a break while a tenant lives.** gateSpent clears whenever the gate
-  is not whole; so a gate broken and made whole while one lives brings the next as soon as that one dies (G4 and G5
-  end that way: "a tenant comes" right after the last kill). The other reading (only a break after its death counts)
-  is one line in TenantTick; the session to choose.
 - **The burst wall follows the tenant's middle in the eve's hall**, not "has come through": a tenant held in the
   opening with its middle on the hall's side already bursts it.
 - **The way in is 80 wide** (the brief: 64 to 128), with a bend so that C1 is out of sight.
@@ -43895,8 +43901,6 @@ The last run of every mode, 1 to 23 and 25, was on packages built from this bran
   tests); rockets at it while it comes (G5 fires after it is in); a tenant killed astride the opening.
 - A leaf hung in one of the hinge doorways (1 to 4) on the eve: its far face AFTER is not managed (AfterFarFace counts
   doors 1 to 5 only). Not part of the gate; noted for MAP27.
-- A player AFTER in the pocket when the eve's tenant dies: the wall shuts and he is shut in (no other way out of the
-  pocket). G6 walks out first. MAP27 must not leave a pocket without a way out.
 
 ### Playing it by hand
 
