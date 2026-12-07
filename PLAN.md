@@ -452,7 +452,12 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   nothing has measured how hard that is (the hall has no cover; killing it shuts the wall AFTER); the mastermind
   comes at every skill (what stands in for it at skills 1 and 2 is not decided); skills 4 and 5 not run; the
   hole's soffit shows grey at a close slant; from far the gatehouse's floor is a sliver through the opening; the
-  log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07).
+  log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07); **the secret way had no clue
+  and was not counted** (Vadim, 2026-12-08, from play: all 17 secrets found, no secret exit; he killed the
+  mastermind and never thought to keep it alive and go AFTER): **mended 2026-12-08** in task `map27-secret-clues`,
+  "MAP27: the secret way's clues and its count", at the end (the pocket behind the burst wall a counted secret, 18 in
+  all; the mouth AFTER bricked up in paler brick with a small light; the lines when a tenant dies and when one comes
+  again); **the clues not seen by Vadim yet**.
   Left by stage (a): the Flip's old sides AFTER read as doors only up close (dark boards in dark rooms); YELLOW leans
   half before the far doorway on the platform; doorway 1 can stand open AFTER after the Flip's old self held it open
   (as GREEN's did).
@@ -46450,3 +46455,69 @@ a .zs file is packed as it is, so the package is the full build's of the last co
 
 Contact sheets (2026-12-07, in the task's scratch, not kept): `sheets/sheet11_yard_lane.jpg` (MODE 11 views 12..21),
 `sheets/sheet11_halt_tunnel.jpg` (MODE 11 views 0..11, MODE 8 views 21..23).
+
+## MAP27: the secret way's clues and its count (built 2026-12-08)
+
+Vadim, 2026-12-08, from play: "Wow, but how I expected to find it? What I did is just killed spider mastermind, I had
+no idea that I need to keep it live and go to AFTER. There's no clue for that, and I'm not sure if anybody will be
+able to find it. Also secret exit should be surely counted as secret, so player will try to find it."
+
+His choice: **keep the rule, add clues**, and **the pocket behind the burst wall** as the counted secret. Rule T, the
+burst rule, the timings and `tools/puzzle27*.py` are unchanged; HINGE (the gate lab) is unchanged. The design is the
+session's (Claude on Fable) as chosen by Vadim; built by Claude on Opus in task `map27-secret-clues`.
+
+**The three lines, a first wording, his to change** (`src/zscript/hinge.zs`, AjarHinge):
+- USE on the bricked-up mouth AFTER: **"Bricked up years ago. / Nothing you carry will bring it down."** (MOUTH_SAYS)
+- a tenant that had come into the hall dies: **"The hall is vacant again. / Ten more years and it would have had a
+  wall down."** (VACANT_SAYS)
+- a tenant comes after one has died in this level: **"The gate is whole. / Something big is coming through. Again."**
+  (COMING_AGAIN; the first coming keeps "... coming through.")
+
+**What was built.**
+- **The count.** The pocket AFTER (`map_vacant.POCKET`, reached only through the burst wall's hole) carries Doom's
+  secret special 9 through `xlat`, as id's own secret sectors AFTER do: 18 secrets in all (17 before), every one AFTER,
+  none on the eve (`eveNothingCounted` still holds). Not the hole (HOLE_TAG 952, shut AFTER while whole), not the eve's
+  pocket, not the found room, not the secret way. `PocketLit` changes only its light and colour, not its flags. The
+  secret is found on stepping in through the burst wall (MODE 7: the count rises once, at x 2017, the hole's far edge
+  2016). `tools/map_vacant.py` (`pocket(m, t, secret)`, `own_map(secret)`).
+- **The bricked-up mouth AFTER.** While the wall is whole AFTER the hall's face of the hole (the piece of id's line
+  827 at offset 144, now line id 952, `map_vacant.MOUTH_ID`) wears AJGBRK27 as its upper: BIGBRIK3 as the wall lies,
+  over it at the floor the eve's mouth (128 wide, **128 high**: the eve's hole is 128 high, not the pocket's 144) in
+  id's **BRICK12**, with a thin dark seam along its top and north edge (`AJGBRKS`, Ajar's only pixels in it). Made in
+  TEXTURES by name (`tools/gfx_hinge.py`: `BRICK27`, `brick27_textures`); the wall runs on at the same offsets (north
+  piece 0, the mouth 144, south 272; the build's `burst_wall` check now also checks the brick's fit). Burst, the face
+  is as before (id's wall above, the hole's picture, no special: `HoleFaces27` swaps the upper back, since burst the
+  upper shows above the 112-high hole). On the eve nothing changes (the line has no id, no special).
+- **The light.** From the PINK side's place (views 25, 29) and from mid-hall (30) the brick alone was lost in the
+  dark hall; so a small light of no colour (`AjarMouthLight`, 0x8C8880, radius 112, 64 up, 40 before the mouth on the
+  hall's side) stands there exactly while the wall is whole AFTER, `MouthLightTick`. Lit, BRICK12 reads as a pale
+  doorway-shaped patch from both places; it is clearly quieter than the burst hole's warm red glow (view 33). BRICK7
+  (tan) was tried and was darker from far; BIGBRIK1 vanished into BIGBRIK3; BRICK10/11 are green and red.
+- **USE on the mouth.** The line has special 130 (Thing_Activate, arg 952: no thing has that tid) so that a USE
+  reaches `WorldLinePreActivated`, which never lets it run (MAP34's idiom): from the hall, AFTER, while whole only, it
+  says MOUTH_SAYS and plays `*usefail`, not more often than every 105 tics (held USE says it once). Burst the line has
+  no special.
+- **The death line.** `WorldThingDied`: an AjarGateTenant dies on MAP27 (any death: script, rockets, anything) that
+  had come into the hall: 35 tics later, if no tenant lives then, VACANT_SAYS once; if another has come meanwhile the
+  line is dropped (it would be untrue). Not on HINGE.
+- **"Again."** `tenantDeaths` (kept in a save) counts the tenants that died in this level; a coming after one says
+  COMING_AGAIN.
+
+**Tests** (`src/zscript/map27test.zs`; nothing weakened): MODE 2 the 18 secrets, which sector is the secret, the
+face AFTER and on the eve; MODE 7 the count through the wall (and held off while the early steps pose the player in
+the shut pocket); MODE 20 COMING first, "Again." after deaths, the vacant line once after the script kill and once
+after the rockets (the two in the middle are followed by a new tenant within the second: dropped); MODE 21 the face
+and its light whole, burst, whole again, on the eve; USE at the mouth, beside it, held, while burst; MODE 22 the
+secret, the face and the death count kept by a load; MODE 23 views 29..33 (whole from the PINK side, mid-hall, close
+square on, close at a slant; burst from mid-hall). Counts, main's then now: MODE 2 40 / 44, 7 98 / 100, 20 15 / 22,
+21 19 / 29, 22 2 / 4, 23 29 / 34 views; every other MAP27 mode and every HINGE mode as main's.
+
+**What reads badly.** Close up the patch is plainly newer brick; from far, even lit, it is a small pale rectangle
+low in a dark wall and the player must still think "a mouth was bricked up here, the eve had an opening". The light
+has no source (no lamp); it reads as a pool on the floor before the patch. The vacant line comes about a second after
+the death, under the mastermind's death sound and its last frames. The USE line is on the whole face only: USE
+beside the mouth (on BIGBRIK3) says nothing.
+
+**Not checked.** Not played by hand; the clues are not seen by Vadim yet. Skills 4 and 5 not run (as before). The
+light is GZDoom's dynamic light: with dynamic lights off the brick alone must do. The full (not QUICK) art build not
+run; the classic package is main's with MAP27 respliced.
