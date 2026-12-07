@@ -124,8 +124,8 @@ BRICK, FENCE, PAVE, FLOOR = "AJQB", "AJQF", "AJQAS", "AJQOC"
 ROCK, ROCK_FLAT = "TANROCK2", "RROCK09"
 NIGHT_SKY = "AJ7SKY"
 SLATS = {NOW: "AJNSHN", THEN: "AJNSHT"}
-LIGHT = {"low": 80, "back": {THEN: 96, NOW: 184}, "shop": {THEN: 104, NOW: 152}, "stop": {THEN: 96, NOW: 120},
-         "shelter": {THEN: 152, NOW: 104}, "yard": 96, "lane": 104, "choked": 128}
+LIGHT = {"low": 80, "back": {THEN: 96, NOW: 184}, "shop": {THEN: 104, NOW: 152}, "stop": {THEN: 112, NOW: 120},
+         "shelter": {THEN: 152, NOW: 104}, "yard": 112, "lane": 112, "choked": 128}
 LAMP, TECHLAMP = 2028, 86
 # the art (tools/gfx_return_depot.py)
 SHELVES = {THEN: "AJ28DSV", NOW: "AJ28DSW"}     # shelves with the night crew's supplies; NOW bare and dusty

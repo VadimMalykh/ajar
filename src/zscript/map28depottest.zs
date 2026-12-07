@@ -148,6 +148,14 @@ class Map28DepotTest : EventHandler
 		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
 		return them.Size();
 	}
+	void ClearIn(int t, double x1, double y1, double x2, double y2)
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (!a.player && a.bIsMonster && TimeOf(a) == t && InBox(a, x1, y1, x2, y2)) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+	}
 	void Clear(int t)
 	{
 		Array<Actor> gone;
@@ -756,6 +764,7 @@ class Map28DepotTest : EventHandler
 			mo.bInvisible = true;
 			mo.player.cheats |= CF_NOTARGET;
 			Clear(AjarThen.T_SIDE);
+			ClearIn(AjarThen.T_NOW, 1440, 1850, 2250, 2600);     // NOW's back lane and ruin: the views are of the place
 			TakeDown(mo, 141);
 			still.Update();
 			View(mo, "THEN, the low road's lower end: the drop into the back lane", (1250, 2496 + T), 0);
