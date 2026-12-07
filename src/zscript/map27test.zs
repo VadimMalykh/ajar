@@ -1060,11 +1060,15 @@ class Map27Test : HingeTest
 			while (cd = Actor(ci.Next())) if (cd.health > 0 && TimeOf(cd) == AjarHinge.AFTER && (cd.CurSector.Index() == level.PointInSector(A(-1300, -1600)).Index() || cd.CurSector.Index() == level.PointInSector(A(-1600, -1400)).Index() || cd.CurSector.Index() == level.PointInSector(A(-1150, -1696)).Index())) cy++;
 			Check("cyberdemonInTheCaveForTheSkill", cy == (sk >= 2 ? 1 : 0), String.Format("skill %d (Doom's %d): %d in the cave; ", sk, sk + 1, cy) .. cybers);
 		}
-		// a monster opens an old door and follows: doorway 1 AFTER is the night room's door's old self, onto the night
-		// room. The player through it; the door shuts; an imp in the yard opens it and comes through after him
+		// a monster opens an old door and follows: the Flip hung in doorway 1 on the eve (by script; its first hang, onto
+		// GREEN, the store), so doorway 1 AFTER is the Flip's old self, onto the store behind it. The player through it;
+		// the door shuts; an imp in the yard opens it and comes through after him. (Not the night room's door's old
+		// self, onto the night room: a monster chases by the map's coordinates, not through a portal, and the night room
+		// lies south-west, away from doorway 1 in the yard's north side: the imp opens the door and walks off from it.)
+		if (At()) { HangIn(flip, EF + 1, mo); h.carried = null; }
 		if (At()) UseAt(mo, AF + 1, 32);
 		if (Seg(30) && tt == 29) Into(mo, AF + 1, 48);
-		if (Seg(30) && tt == 29) { Keys(); Check("playerThroughOldDoor", Past(AX + 4, mo.pos.xy) < 0 && Near(mo, AX + 4, 200), Where(mo)); PoseV(mo, Off(AX + 4, 200), InAngle(AX + 4) + 180); }
+		if (Seg(30) && tt == 29) { Keys(); Check("playerThroughOldDoor", Past(AX + 1, mo.pos.xy) < 0 && Near(mo, AX + 1, 200), Where(mo)); PoseV(mo, Off(AX + 1, 200), InAngle(AX + 1) + 180); }
 		if (Seg(260) && tt == 259) Check("oldDoorShutAgain", Opening(DoorSec(AF + 1)) < 56 && !L(AF + 1).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 1))));
 		if (At()) { mo.player.cheats &= ~CF_NOTARGET; ActiveImp(Off(AF + 1, 160), InAngle(AF + 1) + 180, mo); openedAt27 = 0; }
 		if (Seg(400))
@@ -1073,7 +1077,7 @@ class Map27Test : HingeTest
 			if (tt == 399)
 			{
 				Check("monsterOpensOldDoor", openedAt27 > 0, String.Format("opened at %d", openedAt27));
-				Check("monsterFollowsThrough", imp && Past(AX + 4, imp.pos.xy) < 0 && Near(imp, AX + 4, 260), Where(imp));
+				Check("monsterFollowsThrough", imp && Past(AX + 1, imp.pos.xy) < 0 && Near(imp, AX + 1, 400), Where(imp));     // (the store: it goes on after the player)
 				mo.player.cheats |= CF_NOTARGET;
 				if (imp) imp.Destroy();
 			}
@@ -1582,7 +1586,7 @@ class Map27Test : HingeTest
 		// to the ledge (door 174 has shut behind the player: from W it asks the blue card)
 		if (At()) Info(String.Format("door 174 AFTER now: open %.0f", OpenAt(A(-672, -1496))));
 		if (At()) UseAt(mo, AF + 1, 32);
-		Walk(mo, "afterD1IntoTheNightRoomAgain", AF + 1, AX + 4, 40);
+		Walk(mo, "afterD1IntoTheNightRoomAgain", AF + 1, AX + 4, 30);
 		Walk(mo, "afterBrassIntoTheStoreAgain", BR_A, AX + 1, 30);
 		if (At()) Info("(the store to its east end by switch 999: put down)");
 		StoreToLedge(mo, "after1011ToTheLedgeAgain");
@@ -1944,7 +1948,7 @@ class Map27Test : HingeTest
 		V(mo, 28, Off(EF + 1, 200), InAngle(EF + 1) + 180, "the eve: the Flip hung in doorway 1 (its third hang: onto GREEN), from the yard");
 		if (Before(29)) Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
 		V(mo, 29, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, the Flip's old self as id's door (AJFQ3), shut");
-		if (tic == 20 + 70 * 29 + 10) UseAt(mo, AF + 1, 32);
+		if (tic == 20 + 70 * 29 + 66) UseAt(mo, AF + 1, 32);     // (after shot 29, at 50 + 70 * 29)
 		V(mo, 30, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 opened: onto the store through the Flip's old self");
 		cur = 20 + 70 * 30 + 30;
 	}

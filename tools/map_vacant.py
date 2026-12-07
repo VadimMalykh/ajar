@@ -99,6 +99,7 @@ DOORS = {1: dict(sector=44, frame=215, far=214, tex="BIGDOOR4"),
 # doorway 2 as id built it: its door sector the Flip's PINK side's recess, its far face that side (hall_side), its yard
 # side (the vestibule YARD_MOUTH) cut away
 HALL = dict(sector=65, frame=201, far=202, tex="BIGDOOR4")
+STROBE_SLOW = 67                 # (UDMF's dLight_StrobeSlow, id's sector type 3)
 YARD_MOUTH = 64                  # 24 deep, between the yard 104 (line 199) and doorway 2's frame face 201
 YARD_SOUTH = (189, 199, 185)     # the yard's south wall, east to west (x 704..384, y -128): ASHWALL4 laid on unbroken
 FLIP = H.FLIP_N                  # the Flip: hinge.zs FLIP (6)
@@ -377,6 +378,11 @@ def hall_side(p, eve):
         a, b = p.verts[line["v1"]], p.verts[line["v2"]]
         off += round(abs(a[0] - b[0]))
     mid.pop("dontpegtop", None)
+    # id's slow strobe in the yard's strip before the wall took its dark from the vestibule (128); with the vestibule
+    # cut away it has no darker neighbour, and Doom then strobes it down to black: off, the strip steady at its light
+    yard = p.sectors[p.sides[mid["sidefront"]]["sector"]]
+    if yard.get("special") == STROBE_SLOW:
+        del yard["special"]
     H.deepen(p, 2, HALL)
     xid = FAR0 + FLIP_HALL + THEN_ID * (BEFORE if eve else THEN)
     l = p.lines[HALL["far"]]
