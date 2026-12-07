@@ -1143,6 +1143,17 @@ DoomEdNums
 	20322 = AjarEve27PartFlat
 }
 
+// MAP27's eve, the study (src/zscript/study27.zs, tools/gfx_study27.py: EDNUMS; tools/eve27.py study27)
+DoomEdNums
+{
+	20330 = AjarStudy27                // one of Doom's own things on its plinth (args[0]: gfx_study27.THINGS)
+	20331 = AjarStudy27Part            // a part drawn free (args[0]: gfx_study27.index)
+	20332 = AjarStudy27PartWall        // ... upright, facing its angle
+	20333 = AjarStudy27PartFlat        // ... lying flat
+	20334 = AjarStudy27Switch          // the switch's face: USE throws it and back
+	20335 = AjarStudy27Log             // the log page on the desk: USE reads it
+}
+
 // The blank door lab (tools/map_blank.py; src/zscript/blank.zs the door, blanktest.zs the tests; PLAN.md, "The blank
 // door lab"): an unpainted door that takes the first empty frame it is put to as its far side, for good. MAP=BLANK
 // ./run.sh; MAP=BLANK MODE=1..5 tools/smoke.sh.

@@ -5,6 +5,8 @@
 # <board>/<name>/view_NNN.jpg; the raw screenshots are deleted at once. Packages and board may be anywhere (the
 # scratchpad): each is mounted by its folder.
 #   AJAR_QUICK=1 AJAR_OUT=/tmp/.../ajar.pk3 tools/build.py              (the sprites are in every build)
+# MODE=17 PAGE=tools/board27d_page.py: the study's board (PLAN.md, "MAP27: the study, Doom's own things"): MODE 17's
+# views (tools/smoke_MAP27_17.cfg) kept by board27d_page.py shots.
 #   AJAR_CLASSIC_OUT=... AJAR_THINGS27=0 tools/classic.py               -> off     (the level as it was)
 #   AJAR_CLASSIC_OUT=... AJAR_THINGS27=G1,G2,...,G13 tools/classic.py   -> groups  (every room's things, no M row)
 #   AJAR_CLASSIC_OUT=... AJAR_THINGS27=1 tools/classic.py               -> all
@@ -25,17 +27,17 @@ rm -rf "$raw" "$B/$name"; mkdir -p "$raw"
 U="$(id -u):$(id -g)"
 IWAD="${IWAD:-$HOME/.config/gzdoom/doom2.wad}"
 docker image inspect ajar-tools >/dev/null 2>&1 || docker build -q -t ajar-tools tools >/dev/null
-docker run --rm -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
+docker run --rm --memory 3g --memory-swap 3g -v "$ROOT":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
   -v "$(dirname "$pk3")":/pa:ro -v "$(dirname "$cl")":/pc:ro -v "$raw":/out -e HOME=/tmp/home \
   -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 -e PK3="$(basename "$pk3")" -e CL="$(basename "$cl")" \
-  -e TIMEOUT="${TIMEOUT:-900}" ajar-tools \
+  -e TIMEOUT="${TIMEOUT:-900}" -e MODE="${MODE:-9}" ajar-tools \
   bash -c 'mkdir -p $HOME; cd /out; timeout ${TIMEOUT} xvfb-run -a -s "-screen 0 1024x640x24" \
     /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pa/$PK3 /pc/$CL -nosound -shotdir /out \
-    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest 9 +map MAP27 +exec /work/tools/smoke_MAP27_9.cfg \
+    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest $MODE +map MAP27 +exec /work/tools/smoke_MAP27_$MODE.cfg \
     > /out/log.txt 2>&1; echo "exit=$?"; chmod -R a+rw /out'
 grep -E "map27Done|rror|nvalid" "$raw/log.txt" || true
 L="${LOGS:-$B}"; mkdir -p "$L"; cp "$raw/log.txt" "$L/log_board27_$name.txt"      # (LOGS: elsewhere than the board)
-docker run --rm -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
-  python3 tools/board27_page.py "${SHOTS:-shots}" "/b/raw_$name" "/b/$name"
+docker run --rm --memory 3g --memory-swap 3g -u "$U" -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT":/w:ro -v "$B":/b -w /w ajar-pil \
+  python3 "${PAGE:-tools/board27_page.py}" "${SHOTS:-shots}" "/b/raw_$name" "/b/$name"
 rm -rf "$raw"
 echo "board $name: $(ls "$B/$name"/view_*.jpg | wc -l) views"
