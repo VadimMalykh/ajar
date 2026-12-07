@@ -568,13 +568,14 @@ def g7(d):
 
 
 # G8: the south-east hall 62 (and 73, the aisle 84, the steps 90 to 94) as the trials hall: instrument stands along
-# the south wall, a bench on the west, the blackboard on the east, the caution notice between the booths; its
-# middle empty
+# the south wall, a bench on the west, the blackboard on the west wall too (since the second version's gate the east
+# wall is the row and the burst wall's alcove: map_vacant.ROW_LINE, HOLE_LINE), the caution notice between the booths;
+# its middle and its east side empty (the tenant's way in)
 def g8(d):
     for x in (1200, 1400, 1600):
         d.stand("instrument", x, -850, r=12)
     furn(d, "bench", 415)
-    d.wall("blackboard", 409, 224, z=34, scale=75)
+    d.wall("blackboard", 398, 384, z=34, scale=75)
     sign(d, "tests", 476, 128)
     d.wall("plate_trials", 398, 256, z=120)
 
@@ -857,13 +858,15 @@ def check(d, doors):
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
     keep.append(("the ten-year frame", (-1360, 2048), (-1296, 2048)))
-    keep.append(("the found door's twin", *seg(V.FOUND_CUT[0])))
-    lift_secs = set(V.LIFT_SECTORS) | {V.FOUND_BAY}
+    keep.append(("the row's mouths", (1984, V.ROW_TOP - 384), (1984, V.ROW_TOP)))
+    keep.append(("the burst wall's hole", (1984, V.HOLE[1]), (1984, V.HOLE[3])))
+    for x in (1820, 1900):                                # the tenant's way in: its box (256) from the row's middle west
+        keep.append(("the tenant's way in", (x, V.ROW_TOP - 384), (x, V.ROW_TOP)))
+    lift_secs = set(V.LIFT_SECTORS)
     for i, l in lines:
         ss = {p.sides[l[k]]["sector"] for k in ("sidefront", "sideback") if k in l}
         if ss & lift_secs or i in V.LIFTS or i in V.BLOCK25:
-            what = "the found door's bay" if V.FOUND_BAY in ss else "a lift"
-            keep.append((f"{what} (line {i})", *seg(i)))
+            keep.append((f"a lift (line {i})", *seg(i)))
     for (x1, y1, x2, y2) in V.PASSAGES + ((V.NIGHT[0], V.NIGHT[1], V.NIGHT[0] + 320, V.NIGHT[1] + 256), V.FOUND_ROOM):
         for t in d.placed:
             if min(x1, x2) - CLEAR <= t["x"] <= max(x1, x2) + CLEAR and min(y1, y2) - CLEAR <= t["y"] <= max(y1, y2) + CLEAR:
