@@ -356,7 +356,7 @@ for c in (t.side, t.then):
     c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when], id=ROOM_DOOR_TAG)
     for p_, q_ in ((q((320, 1312)), q((320, 1248))), (q((336, 1248)), q((336, 1312)))):
         c.line(p_, q_, upper=ROOM_DOOR_TEX, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
-               repeatspecial=True)
+               playeruseback=True, repeatspecial=True)
     c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
     c.room(R, **dict(ROOM, **wf), light=LIGHT["room"][c.when])
     import gfx_quarter as GQ
@@ -410,7 +410,7 @@ CAST_PLACES = [  # (local x, y, kind, angle, z)
     (300, 300, 3002, 0, 0), (690, 250, 3002, 180, 0), (512, 70, 3002, 90, 0),                         # demons
     (512, 250, 3006, 90, 24), (640, 560, 3006, 135, 40),                                               # lost souls
     (180, 620, 3005, 0, 32),                                                                           # a cacodemon
-    (940, 300, 69, 180, 0), (864, 72, 3003, 90, 0),                                                    # a hell knight, a baron
+    (940, 300, 69, 180, 0), (840, 72, 3003, 90, 0),                                                    # a hell knight, a baron
     (330, 192, 67, 180, 0), (780, 240, 66, 0, 0)]                                                      # a mancubus, a revenant
 assert len(CAST_PLACES) == len(CAST)
 for (x, y, kind, angle, z), tid in zip(CAST_PLACES, CAST):

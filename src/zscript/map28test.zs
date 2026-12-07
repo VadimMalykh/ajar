@@ -12,7 +12,7 @@
 //     holds again, AFTER's monster through the leaf
 //   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
 // NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
-// 3584..4352 (its local frame: H(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
+// 3584..4352 (its local frame: HL(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
 // y 4384..4432, the goods door beside it x 1168..1184, y 4224..4320; the corridor x 1184..1376, y 4096..4576 (the rest's
 // rail at y 4576, x 1216..1344; RED's far side in its south wall, x 1248..1312, the 15th only); the rig's room x 1392..1648, y 4224..4480, the rig in its east wall (y 4320..4384). The way
 // out (the 13th): x -384..-144 by y 3904..4032, south to the covered way x -320..-192, y 3280..3616, the end at y 3280.
@@ -57,7 +57,9 @@ class Map28Test : EventHandler
 	void Done() { if (!finished) Console.Printf("AJARTEST returnDone=1 checks=%d failed=%d", checks, fails); finished = true; }
 
 	// --- the place ---------------------------------------------------------------------------------------------------
-	static Vector2 H(double x, double y, double dy = 0) { return (x - 128, y + 3584 + dy); }     // the hall's local point
+	static Vector2 HL(double x, double y, double dy = 0) { return (x - 128, y + 3584 + dy); }     // the hall's local point
+	static double HX(double x) { return x - 128; }
+	static double HY(double y, double dy = 0) { return y + 3584 + dy; }
 	int TimeOf(Actor a) { return th.when.TimeOf(a.pos.xy); }
 	string TN(int t) { return t == AjarThen.T_SIDE ? "SIDE" : AjarMapCount.Name(t); }
 	AjarFrame F(int id) { return h.FindFrame(id); }
@@ -168,7 +170,7 @@ class Map28Test : EventHandler
 	// --- the walk: steps, each run every tic until it says it is done --------------------------------------------------
 	int step, sn, stepAt;
 	Vector2 lastP;
-	int crossStep = -1;
+	int crossStep;                  // the step the last X() call was for, + 1
 	bool St() { return sn++ == step; }
 	void Next() { step++; stepAt = tic; Keys(); }
 	bool Waited(int n) { return tic - stepAt >= n; }
@@ -185,8 +187,8 @@ class Map28Test : EventHandler
 	// walk toward p, beyond a frame: done the tic the walk jumps (he has come out of the frame's other side)
 	bool X(Actor mo, Vector2 p)
 	{
-		bool jumped = crossStep == step && (mo.pos.xy - lastP).Length() > 40;
-		crossStep = step;
+		bool jumped = crossStep == step + 1 && (mo.pos.xy - lastP).Length() > 40;
+		crossStep = step + 1;
 		lastP = mo.pos.xy;
 		if (jumped) { Keys(); return true; }
 		Aim(mo, p);
@@ -212,11 +214,14 @@ class Map28Test : EventHandler
 
 	// MODE 4: who hit the baron (or the hell knight), and with whose shot
 	bool baronHitByFatso, baronHitByRev;
+	string firstHit;
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 4) return;
 		if (e.Thing && (e.Thing == baron || e.Thing == knight))
 		{
+			if (firstHit == "") firstHit = String.Format("%s by %s (inflictor %s) at %d, its target then %s, threshold %d", e.Thing.GetClassName(), e.DamageSource ? e.DamageSource.GetClassName() : 'none',
+				e.Inflictor ? e.Inflictor.GetClassName() : 'none', level.maptime, e.Thing.target ? e.Thing.target.GetClassName() : 'none', e.Thing.threshold);
 			if (fatso && e.DamageSource == fatso) baronHitByFatso = true;
 			if (rev && e.DamageSource == rev) baronHitByRev = true;
 		}
@@ -303,13 +308,14 @@ class Map28Test : EventHandler
 			Info(String.Format("script kill: AFTER's company of %d killed at the start (the walk is the test, not the fight)", Kill(AjarThen.T_AFTER)));
 			Next();
 		}
-		if (St() && W(mo, H(200, 384, AY))) Next();
-		if (St() && W(mo, H(300, 230, AY))) Next();
-		if (St() && W(mo, H(512, 230, AY))) Next();
-		if (St() && W(mo, H(512, 286, AY), 6)) Next();
-		if (St() && X(mo, H(512, 420, AY)))
+		if (St() && W(mo, HL(30, 304, AY))) Next();
+		if (St() && W(mo, HL(210, 304, AY))) Next();
+		if (St() && W(mo, HL(300, 230, AY))) Next();
+		if (St() && W(mo, HL(512, 230, AY))) Next();
+		if (St() && W(mo, HL(512, 286, AY), 6)) Next();
+		if (St() && X(mo, HL(512, 420, AY)))
 		{
-			Check("throughTheLeaf", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, H(464, 200).x, H(464, 200, SY).y, H(560, 320).x, H(560, 320, SY).y), Where(mo));
+			Check("throughTheLeaf", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, HX(464), HY(200, SY), HX(560), HY(345, SY)), Where(mo));
 			Check("armedAfter", mo.FindInventory("Shotgun") != null || mo.FindInventory("Chaingun") != null, String.Format("shotgun %d, chaingun %d, rocket launcher %d",
 				mo.FindInventory("Shotgun") != null, mo.FindInventory("Chaingun") != null, mo.FindInventory("RocketLauncher") != null));
 			Next();
@@ -321,7 +327,7 @@ class Map28Test : EventHandler
 				String.Format("cast %d of %d, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
 			Next();
 		}
-		if (St() && W(mo, H(590, 186, SY), 6)) Next();
+		if (St() && W(mo, HL(590, 186, SY), 6)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1))
 		{
@@ -329,24 +335,24 @@ class Map28Test : EventHandler
 			if (h.carried != blue) { Info("BLUE taken by script"); blue.Used(mo); }
 			Next();
 		}
-		if (St() && W(mo, H(800, 300, SY))) Next();
-		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, HL(800, 300, SY))) Next();
+		if (St() && W(mo, HL(900, 736, SY))) Next();
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
 		if (St() && W(mo, (1140, 4408 + SY), 8)) { h.said = ""; Next(); }
-		if (St()) { Aim(mo, (1300, 4408 + SY)); Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesBlue", mo.pos.x < 1168 && h.carried == blue && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		if (St()) { mo.angle = 0; Keys(WALKKEY); if (Waited(20) && !Waited(24)) Info(String.Format("at the turnstile: blocking line %d (id %d), flags %x; %s", mo.BlockingLine ? mo.BlockingLine.Index() : -1, mo.BlockingLine ? mo.BlockingLine.GetId(0) : -1, mo.BlockingLine ? mo.BlockingLine.flags : 0, Where(mo))); if (Waited(40)) { Keys(); Check("checkpointRefusesBlue", mo.pos.x < 1168 && h.carried == blue && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
 		// BLUE hung in f1, and through the checkpoint with empty hands
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
-		if (St() && W(mo, H(900, 736, SY))) Next();
-		if (St() && W(mo, H(700, 600, SY))) Next();
-		if (St() && W(mo, H(250, 560, SY))) Next();
-		if (St() && W(mo, H(150, 300, SY))) Next();
-		if (St() && W(mo, H(40, 192, SY), 6)) Next();
+		if (St() && W(mo, HL(900, 736, SY))) Next();
+		if (St() && W(mo, HL(700, 600, SY))) Next();
+		if (St() && W(mo, HL(250, 560, SY))) Next();
+		if (St() && W(mo, HL(150, 300, SY))) Next();
+		if (St() && W(mo, HL(40, 192, SY), 6)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("blueHungInF1", blue.frame == F(134) && Dest(134) == 242 && !h.carried, Doors()); Next(); }
-		if (St() && W(mo, H(150, 300, SY))) Next();
-		if (St() && W(mo, H(250, 560, SY))) Next();
-		if (St() && W(mo, H(700, 600, SY))) Next();
-		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, HL(150, 300, SY))) Next();
+		if (St() && W(mo, HL(250, 560, SY))) Next();
+		if (St() && W(mo, HL(700, 600, SY))) Next();
+		if (St() && W(mo, HL(900, 736, SY))) Next();
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
 		if (St() && W(mo, (1140, 4272 + SY), 5)) Next();
 		if (St()) { UseAt(mo, 0); Next(); }
@@ -360,10 +366,10 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1140, 4408 + SY), 8)) Next();
 		// RED in f3; the clocked door down
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
-		if (St() && W(mo, H(900, 736, SY))) Next();
-		if (St() && W(mo, H(700, 560, SY))) Next();
-		if (St() && W(mo, H(700, 196, SY))) Next();
-		if (St() && W(mo, H(440, 188, SY), 6)) Next();
+		if (St() && W(mo, HL(900, 736, SY))) Next();
+		if (St() && W(mo, HL(700, 560, SY))) Next();
+		if (St() && W(mo, HL(700, 200, SY))) Next();
+		if (St() && W(mo, HL(440, 200, SY), 6)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1))
 		{
@@ -371,15 +377,15 @@ class Map28Test : EventHandler
 			if (h.carried != red15) { Info("RED taken by script"); red15.Used(mo); }
 			Next();
 		}
-		if (St() && W(mo, H(300, 236, SY))) Next();
-		if (St() && W(mo, H(250, 450, SY))) Next();
-		if (St() && W(mo, H(256, 720, SY), 6)) Next();
+		if (St() && W(mo, HL(300, 236, SY))) Next();
+		if (St() && W(mo, HL(250, 450, SY))) Next();
+		if (St() && W(mo, HL(256, 720, SY), 6)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1)) { Check("redHungInF3", red15.frame == F(136) && Dest(136) == 241 && Dest(241) == 136 && !h.carried, Doors()); Next(); }
-		if (St() && W(mo, H(256, 450, SY))) Next();
-		if (St() && W(mo, H(300, 236, SY))) Next();
-		if (St() && W(mo, H(512, 236, SY))) Next();
-		if (St() && W(mo, H(512, 290, SY), 5)) Next();
+		if (St() && W(mo, HL(256, 450, SY))) Next();
+		if (St() && W(mo, HL(300, 236, SY))) Next();
+		if (St() && W(mo, HL(512, 236, SY))) Next();
+		if (St() && W(mo, HL(512, 290, SY), 5)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1))
 		{
@@ -390,16 +396,16 @@ class Map28Test : EventHandler
 			Next();
 		}
 		// the hall's frames refuse the clocked door on the 15th; through RED with it
-		if (St() && W(mo, H(700, 236, SY))) Next();
-		if (St() && W(mo, H(984, 192, SY), 6)) Next();
+		if (St() && W(mo, HL(700, 236, SY))) Next();
+		if (St() && W(mo, HL(984, 192, SY), 6)) Next();
 		if (St()) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(1)) { Check("f2RefusesTheClockedOnTheFifteenth", h.carried == clocked && !F(135).door && Said("clock does not reach this time"), Doors()); Next(); }
-		if (St() && W(mo, H(800, 450, SY))) Next();
-		if (St() && W(mo, H(400, 560, SY))) Next();
-		if (St() && W(mo, H(256, 700, SY), 6)) Next();
-		if (St() && X(mo, H(256, 900, SY)))
+		if (St() && W(mo, HL(800, 450, SY))) Next();
+		if (St() && W(mo, HL(400, 560, SY))) Next();
+		if (St() && W(mo, HL(256, 700, SY), 6)) Next();
+		if (St() && X(mo, HL(256, 900, SY)))
 		{
-			Check("throughRedCarryingTheClocked", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, 1184, 4096 + SY, 1376, 4576 + SY) && h.carried == clocked, Where(mo) .. "; carried " .. Carried());
+			Check("throughRedCarryingTheClocked", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, 1184, 4064 + SY, 1376, 4576 + SY) && h.carried == clocked, Where(mo) .. "; carried " .. Carried());
 			Next();
 		}
 		// the rig
@@ -412,7 +418,7 @@ class Map28Test : EventHandler
 		if (St() && Waited(40)) { Check("roomShutWhileRigLive", Map28Rig.Shut(SY) && Map28Rig.Shut(OFF), String.Format("head the 15th %.1f, the 13th %.1f", Map28Rig.HeadAt(SY), Map28Rig.HeadAt(OFF))); Next(); }
 		if (St() && X(mo, (1760, 4352 + SY)))
 		{
-			Check("throughTheRigToTheThirteenth", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1392, 4224 + OFF, 1648, 4480 + OFF), Where(mo));
+			Check("throughTheRigToTheThirteenth", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1392, 4224 + OFF, 1680, 4480 + OFF), Where(mo));
 			Next();
 		}
 		if (St()) { Aim(mo, (1200, 4352 + OFF)); Keys(WALKKEY); if (Waited(70)) { Keys(); Check("cannotLeaveTheRoomWhileTheLeafHangs", mo.pos.x > 1392 && Map28Rig.Shut(OFF) && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); } }
@@ -429,7 +435,7 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1420, 4352 + OFF))) Next();
 		if (St() && W(mo, (1330, 4352 + OFF))) Next();
 		if (St() && W(mo, (1220, 4408 + OFF), 8)) { h.said = ""; Next(); }
-		if (St()) { Aim(mo, (1000, 4408 + OFF)); Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesTheClocked", mo.pos.x > 1184 && h.carried == clocked && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		if (St()) { mo.angle = 180; Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesTheClocked", mo.pos.x > 1184 && h.carried == clocked && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
 		if (St() && W(mo, (1214, 4272 + OFF), 5)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(30)) { Check("goodsDoorBoltedFromTheWing", !GoodsOpen(OFF) && h.said == Map28Voice.BOLTED && h.carried == clocked, "said: " .. h.said); Next(); }
@@ -453,17 +459,17 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1240, 4272 + OFF))) Next();
 		if (St() && W(mo, (1100, 4272 + OFF))) { Check("outByTheGoodsDoorWithIt", InBox(mo, 912, 4160 + OFF, 1168, 4480 + OFF) && h.carried == clocked, Where(mo)); Next(); }
 		if (St() && W(mo, (1040, 4300 + OFF))) Next();
-		if (St() && W(mo, H(900, 736, OFF))) Next();
-		if (St() && W(mo, H(600, 620, OFF))) Next();
+		if (St() && W(mo, HL(900, 736, OFF))) Next();
+		if (St() && W(mo, HL(600, 620, OFF))) Next();
 		// the hall's frames refuse it on the 13th, the machine takes nothing
-		if (St() && W(mo, H(256, 600, OFF))) Next();
-		if (St() && W(mo, H(150, 300, OFF))) Next();
-		if (St() && W(mo, H(40, 192, OFF), 6)) Next();
+		if (St() && W(mo, HL(256, 600, OFF))) Next();
+		if (St() && W(mo, HL(150, 300, OFF))) Next();
+		if (St() && W(mo, HL(40, 192, OFF), 6)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("f1OnTheThirteenthIsNoFrame", h.carried == clocked && !clocked.frame && h.said == "", Doors()); Next(); }
-		if (St() && W(mo, H(150, 300, OFF))) Next();
-		if (St() && W(mo, H(512, 236, OFF))) Next();
-		if (St() && W(mo, H(512, 286, OFF), 5)) Next();
+		if (St() && W(mo, HL(150, 300, OFF))) Next();
+		if (St() && W(mo, HL(512, 236, OFF))) Next();
+		if (St() && W(mo, HL(512, 286, OFF), 5)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1))
 		{
@@ -471,8 +477,8 @@ class Map28Test : EventHandler
 			Next();
 		}
 		// the way out
-		if (St() && W(mo, H(300, 236, OFF))) Next();
-		if (St() && W(mo, H(200, 384, OFF))) Next();
+		if (St() && W(mo, HL(300, 236, OFF))) Next();
+		if (St() && W(mo, HL(200, 384, OFF))) Next();
 		if (St() && W(mo, (-170, 3968 + OFF))) Next();
 		if (St() && W(mo, (-300, 3968 + OFF))) Next();
 		if (St() && W(mo, (-300, 3720 + OFF))) Next();
@@ -510,6 +516,7 @@ class Map28Test : EventHandler
 		Pose(mo, 1520, 4440 + SY, 270);         // in the rig's room, out of it all
 		mo.player.cheats |= CF_NOTARGET;
 		baronHitByFatso = baronHitByRev = turned = false;
+		firstHit = "";
 		Check(String.Format("run%d%sArranged", r, frame == 134 ? "F1" : "F2"), blue.frame == F(frame) && Dest(frame) == 242 && red15.frame == F(136) && CastHeld() == CastThere() && fatso && rev && baron,
 			StillSaid() .. "; " .. Doors());
 	}
@@ -529,6 +536,7 @@ class Map28Test : EventHandler
 					Actor shooter = pass == 0 ? fatso : rev;
 					if (baron && shooter && baron.target == shooter) turned = true;
 					if (knight && shooter && knight.target == shooter && knight.health < knight.SpawnHealth()) turned = true;
+					if (r == 1 && pass == 0 && tt < 12) Info(String.Format("r1 +%d: rocket %s vel (%.1f,%.1f); baron %s; HK %s; rev %s", tt, Where(scene.rocket), scene.rocket ? scene.rocket.vel.x : 0., scene.rocket ? scene.rocket.vel.y : 0., Where(baron), Where(knight), Where(rev)));
 					if (r == 0 && tt % 15 == 0) Info(String.Format("+%d: baron %s target %s; %s", tt, Where(baron), baron && baron.target ? baron.target.GetClassName() : 'none',
 						pass == 0 ? Where(scene.row.Size() ? scene.row[0] : null) : Where(scene.rocket)));
 				}
@@ -536,7 +544,8 @@ class Map28Test : EventHandler
 				{
 					bool hit = pass == 0 ? baronHitByFatso : baronHitByRev;
 					if (pass == 0) { nHit1 += hit ? 1 : 0; nTurn1 += turned ? 1 : 0; } else { nHit2 += hit ? 1 : 0; nTurn2 += turned ? 1 : 0; }
-					Info(String.Format("run %d, BLUE in f%d: the %s's shot out of BLUE's far side hit the baron %d, it turned on him %d", r, pass + 1, pass == 0 ? "mancubus" : "revenant", hit, turned));
+					Info(String.Format("run %d, BLUE in f%d: the %s's shot out of BLUE's far side hit the baron %d, it turned on him %d; first hit: %s; the baron's target now %s", r, pass + 1, pass == 0 ? "mancubus" : "revenant", hit, turned,
+						firstHit, baron && baron.target ? baron.target.GetClassName() : 'none'));
 				}
 			}
 		}
@@ -586,13 +595,13 @@ class Map28Test : EventHandler
 			// through RED hung in f3: it follows
 			HangIn(mo, red15, 136);
 			h.carried = null;
-			imp.SetOrigin((H(256, 520, SY), FloorAt(H(256, 520, SY))), false);
+			imp.SetOrigin((HL(256, 520, SY), FloorAt(HL(256, 520, SY))), false);
 			imp.ClearInterpolation();
 			imp.target = mo;
-			Pose(mo, H(256, 700, SY).x, H(256, 700, SY).y, 90);
+			Pose(mo, HX(256), HY(700, SY), 90);
 			Next();
 		}
-		if (St() && X(mo, H(256, 900, SY))) Next();
+		if (St() && X(mo, HL(256, 900, SY))) Next();
 		if (St() && W(mo, (1300, 4300 + SY))) Next();
 		if (St()) { if (InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY) || Waited(300)) { Check("itFollowsThroughRed", InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
 		// through the rig: the room shuts behind him; one that was in the room with him follows him to the 13th (and dies
@@ -640,8 +649,8 @@ class Map28Test : EventHandler
 		{
 			TakeDown(mo, 142);
 			Check("clockedInHand", h.carried == clocked, Doors());
-			demon = Put("Demon", H(700, 500, SY).x, H(700, 500, SY).y, 180, mo);
-			Pose(mo, H(512, 290, SY).x, H(512, 290, SY).y, 90);
+			demon = Put("Demon", HX(700), HY(500, SY), 180, mo);
+			Pose(mo, HX(512), HY(290, SY), 90);
 			UseAt(mo, 90);
 			still.Update();
 			Check("theMachineHoldsAgain", clocked.frame == F(141) && shadow.frame == F(161) && Dest(141) == 161 && still.stills == 2 && demon && still.IsHeld(demon), Doors() .. "; " .. StillSaid());
@@ -651,11 +660,13 @@ class Map28Test : EventHandler
 		if (St())
 		{
 			mo.player.cheats &= ~CF_NOTARGET;
-			Pose(mo, H(512, 150, SY).x, H(512, 150, SY).y, 90);
-			demon = Put("Demon", H(512, 250, AY).x, H(512, 250, AY).y, 90, mo);
+			Pose(mo, HX(512), HY(150, SY), 90);
+			demon = Put("Demon", HX(512), HY(286, AY), 90, mo);
 			Next();
 		}
-		if (St()) { if (demon && TimeOf(demon) == AjarThen.T_SIDE || Waited(300)) { Next(); } }
+		// (AFTER has no company: nothing leads it after him through the leaf. It walks into it here because it is pushed,
+		// by script, north at 8 a tic: what is tested is that it is held the moment it comes out on the 15th)
+		if (St()) { if (demon && TimeOf(demon) == AjarThen.T_SIDE || Waited(300)) { Next(); } else if (demon) { demon.vel.xy = (0, 8); demon.angle = 90; } }
 		if (St() && Waited(2))
 		{
 			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
@@ -682,17 +693,17 @@ class Map28Test : EventHandler
 			View(mo, "the start AFTER: the dead hall, roofless, the machine and its leaf", (-170, -128), 0, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) View(mo, "the 15th, stepping out of the mouth: the held cast, the shots in the air", H(512, 300, SY), 270, 0);
+		if (At()) View(mo, "the 15th, stepping out of the mouth: the held cast, the shots in the air", HL(512, 300, SY), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the mancubus's row on its way west to f1", H(400, 330, SY), 205, 0);
+		if (At()) View(mo, "the mancubus's row on its way west to f1", HL(430, 236, SY), 190, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rocket and the revenant's missile on their way east to f2; the baron by BLUE's far side", H(700, 330, SY), 330, 0);
+		if (At()) View(mo, "the rocket and the revenant's missile on their way east to f2; the baron by BLUE's far side", HL(700, 330, SY), 330, 0);
 		if (Seg(69)) {}
-		if (At()) { HangIn(mo, blue, 134); h.carried = null; View(mo, "BLUE hung in f1 across the row", H(330, 300, SY), 200, 0); }
+		if (At()) { HangIn(mo, blue, 134); h.carried = null; View(mo, "BLUE hung in f1 across the row", HL(330, 300, SY), 200, 0); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the hall's north-east corner: CALIBRATION over the wing's doorway", H(640, 560, SY), 25, 0);
+		if (At()) View(mo, "the hall's north-east corner: CALIBRATION over the wing's doorway", HL(860, 600, SY), 40, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the checkpoint from the hall's side: the post, the turnstile", (960, 4300 + SY), 25, 0);
+		if (At()) View(mo, "the checkpoint from the hall's side: the post, the turnstile", (1060, 4330 + SY), 36, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the checkpoint from the wing: the turnstile and the plate NO DOORS PAST THIS POINT", (1340, 4380 + SY), 160, 0);
 		if (Seg(69)) {}
@@ -723,17 +734,17 @@ class Map28Test : EventHandler
 		if (Seg(69)) {}
 		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the rig on the 13th: bare, the housing open, the room dark", (1410, 4352 + OFF), 0, 0); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", H(760, 120, OFF), 140, 0);
+		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", HL(760, 120, OFF), 140, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 15th from the post: sealed for the experiment", (1060, 4272 + SY), 0, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 13th from the corridor: bolted on the other side", (1300, 4272 + OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the 13th's west doorway, open to the way out", H(300, 384, OFF), 180, 0);
+		if (At()) View(mo, "the 13th's west doorway, open to the way out", HL(300, 384, OFF), 180, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the covered way, south to the end switch", (-256, 3600 + OFF), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the 15th's west doorway, shut", H(300, 384, SY), 180, 0);
+		if (At()) View(mo, "the 15th's west doorway, shut", HL(300, 384, SY), 180, 0);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

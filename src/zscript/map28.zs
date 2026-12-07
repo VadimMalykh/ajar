@@ -29,7 +29,7 @@ class Map28Scene : EventHandler
 	const SOUL2 = 2809;
 	const CACO = 2810;          // (180,620) in the air
 	const KNIGHT = 2811;        // (940,300) facing west
-	const BARON = 2812;         // (864,72) facing north, his back to BLUE's far side
+	const BARON = 2812;         // (840,72) facing north, his back to BLUE's far side (out of the rocket's splash at f2)
 	const FATSO = 2813;         // (330,192) facing west, his row on its way to f1
 	const REV = 2814;           // (780,240) facing east, his missile and a rocket on their way to f2
 	const FIRST = 2801;
@@ -172,7 +172,8 @@ class Map28Voice : Actor
 	}
 }
 
-// The rig's room's interlock (map_return.py: the room's door, sector tag 2870 on both days; named in MAP28's MAPINFO):
+// The wing's watcher (named in MAP28's MAPINFO): the checkpoint's words, and the rig's room's interlock (map_return.py:
+// the room's door, sector tag 2870 on both days):
 // the door stands open (its head at OPEN_Z) while the rig is empty, and is held shut on the 15th and the 13th alike while
 // anything hangs in the rig (the clocked door in 142, its leaf in 122). It moves as Ceiling_MoveToValue moves a ceiling,
 // which does not crush: it waits while something stands under it, and goes on when that has gone.
@@ -204,10 +205,27 @@ class Map28Rig : EventHandler
 	static bool Shut(double dy) { return HeadAt(dy) <= SHUT_Z + 0.5; }
 	static bool Open(double dy) { return HeadAt(dy) >= OPEN_Z - 0.5; }
 
+	// The checkpoint's words (the turnstile, a squeeze: x 1168..1184, y 4384..4432 on both days): ajar.zs Squeeze says
+	// them only when the engine leaves the squeeze's line as the player's BlockingLine, which a player walking straight
+	// in does not (theatre25.zs StileTick found the same): so they are said here, in ajar.zs's words.
+	int squeezeSaidAt, squeezeSays;
+	void Checkpoint()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo || !h.carried || (squeezeSaidAt && level.maptime - squeezeSaidAt < 105)) return;
+		if (mo.pos.x < 1168 - mo.radius - 8 || mo.pos.x > 1184 + mo.radius + 8) return;
+		double y = mo.pos.y - 4096 * (mo.pos.y > 4096 + 4944 ? 2 : 1);
+		if (mo.pos.y < 4096 + 848 || y < 4384 - 8 || y > 4432 + 8) return;
+		squeezeSaidAt = level.maptime ? level.maptime : 1;
+		squeezeSays++;
+		h.Say("The " .. h.carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
+	}
+
 	override void WorldTick()
 	{
 		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
+		Checkpoint();
 		int want = Live() ? -1 : 1;
 		let it = level.CreateSectorTagIterator(TAG);
 		int n;
