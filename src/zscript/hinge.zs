@@ -1213,10 +1213,23 @@ class AjarHinge : EventHandler
 		holeChanges++;
 		TextureID tx;
 		if (burst) tx = TexMan.CheckForTexture("AJGHOLE", TexMan.Type_Any); else tx.SetNull();
+		// (MAP27: the picture on the hall's face only, both its sides: on both faces, 32 apart, the far one's ragged edge
+		// showed through the near one at a slant as a pale column; the hall's face is the one onto the sector of more lines)
+		Line face = null;
+		if (Vacant())
+			for (int k = 0; k < s.lines.Size(); k++)
+			{
+				Line l = s.lines[k];
+				if (!l.backsector) continue;
+				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
+				Sector fo = face ? (face.frontsector == s ? face.backsector : face.frontsector) : null;
+				if (!face || o.lines.Size() > fo.lines.Size()) face = l;
+			}
 		for (int k = 0; k < s.lines.Size(); k++)
 		{
 			Line l = s.lines[k];
 			if (!l.backsector) continue;
+			if (face && l != face) { TextureID none; none.SetNull(); l.sidedef[0].SetTexture(Side.mid, none); l.sidedef[1].SetTexture(Side.mid, none); continue; }
 			l.sidedef[0].SetTexture(Side.mid, tx);
 			l.sidedef[1].SetTexture(Side.mid, tx);
 			double sx = 96.0 / max(1.0, l.delta.Length());       // (AJGHOLE is 96 wide: across the hole's width; the lab's 1)

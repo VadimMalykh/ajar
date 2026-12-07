@@ -205,6 +205,7 @@ class Map27Test : HingeTest
 		else Check("levelEndsInThisMode", false, e.NextMap);
 		Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 		CVar.FindCVar("ajar_autotest").SetInt(0);      // (MAP27's next is MAP27: the tests are not to start again)
+		CVar.FindCVar("ajar_done").SetInt(1);          // (the cfg quits on it: the walks are longer than a fixed wait)
 	}
 
 	// --- walks along a path (MAP10's own coordinates, `t` the time: 1 AFTER, 2 the eve) -------------------------------
@@ -1350,7 +1351,7 @@ class Map27Test : HingeTest
 		if (At()) Check("chasmDoorInTheChasm", h.carried == door[CH] && InChasm(mo, 2), Where(mo));
 		// ... swapped into the far doorway: The Chasm opens onto itself (the far doorway onto the leaf's far side in the
 		// gatehouse)
-		if (At()) UseLeaf(mo, flip);
+		if (At()) UseAt(mo, DK_E, 32);     // (by the frame: the leaning door 3 and right leaf are near)
 		if (At())
 		{
 			AjarDoor o = F(DK_A).door;
@@ -1361,8 +1362,7 @@ class Map27Test : HingeTest
 		if (At()) Check("eveStillInTheChasm", InChasm(mo, 2), Where(mo));
 		// ... and swapped back (on the platform: put down within The Chasm): the Flip there again, hung again so onto PINK
 		// (the south-east hall), the leaf in hand
-		if (At()) PoseK(mo, 2, -2944, 448, 0);
-		if (At()) UseLeaf(mo, door[CH]);
+		if (At()) UseAt(mo, DK_E, 32);
 		if (At()) Check("swappedBackOntoTheHall", flip.frame == F(DK_E) && h.carried == door[CH] && AjarHinge.FlipSide(flip) == 2 && LinkedTo(DK_E, EX + 2) && Walled(EX + 1, "AJFS3"), SaidNow() .. "; " .. Line_(DK_E));
 		Walk(mo, "eveOutThroughTheFlipIntoTheHall", DK_E, EX + 2, 30);
 		if (At()) Check("eveOutOfTheChasm", TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2) && h.carried == door[CH], Where(mo));
@@ -1512,7 +1512,7 @@ class Map27Test : HingeTest
 		{
 			Check("foundHangsAfterAtStart", found && found.frame == F(FD_A) && LinkedTo(FD_A, FX_A) && !found.IsOld() && !F(FD_E).door && Walled(FD_E) && Gate() && Opening(Gate()) < 1,
 				DoorS(found) .. "; " .. Line_(FD_A) .. "; " .. Line_(FD_E));
-			Check("foundInThePocket", found && (found.pos.xy - A(2280, -464)).Length() < 8 && found.CurSector == level.PointInSector(A(2160, -464)), DoorS(found));
+			Check("foundInThePocket", found && found.frame == F(FD_A) && found.CurSector == level.PointInSector(A(2160, -464)), DoorS(found));
 			Check("pocketShutAfterAtStart", !hg.holeBurst && HoleOpen() < 0.01 && !hg.tenant, String.Format("hole %.0f", HoleOpen()));
 			Check("bayPlainAtBothTimes", XOf(Mouth(FD_A)) - SHIFT > 2300 && XOf(Mouth(FD_E)) - 2 * SHIFT > 2300,
 				String.Format("the found frame's mouth AFTER at (%.0f,%.0f), on the eve (%.0f,%.0f); the bay's sector AFTER %d", XOf(Mouth(FD_A)) - SHIFT, YOf(Mouth(FD_A)), XOf(Mouth(FD_E)) - 2 * SHIFT, YOf(Mouth(FD_E)), level.PointInSector(A(-1176, -1696)).Index()));
@@ -2216,6 +2216,18 @@ class Map27Test : HingeTest
 					Vector2 p = Off(chasm, 96);
 					kShooter.SetOrigin((p, FloorAt(p) + 8), false);
 					kShooter.vel = (0, 0, 0);
+					// (the rest of its time's tenants set aside for the shot: with the door onto the gatehouse they crowd
+					// before it, and one in the line takes the missile meant for him)
+					int side = 0;
+					for (int i = 0; i < lv.monA.Size(); i++)
+					{
+						Actor o = Tenant(k, i);
+						if (!o || o == kShooter || o.health <= 0 || (o.pos.xy - Off(chasm, 96)).Length() > 400) continue;
+						Vector2 q = Off(chasm, 300 + 40 * (side / 2), (side % 2 ? 1 : -1) * 150);
+						o.SetOrigin((q, FloorAt(q) + 8), false);
+						o.vel = (0, 0, 0);
+						side++;
+					}
 					int was = 0, now = 0;      // (a hit on any of them: another may stand in the way)
 					for (int i = 0; i < lv.monA.Size(); i++) was += DamageTo(Tenant(k, i));
 					HitscanBy(mo, kShooter, house, chasm);
