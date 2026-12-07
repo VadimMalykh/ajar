@@ -44534,3 +44534,57 @@ the lever; AFTER again the night room, the store, the teleporter, the found door
 **Not checked**: the main package's build without AJAR_QUICK (it built with it, the model's lines as above); MODE 1
 at skills other than the default;
 the Flip's sprite at every angle while hung (seen at the front and at two slants).
+
+## MAP27, the second version, stage (b): the gate: the model says no (2026-12-07)
+
+Stage (b) (the Chasm's door gone; three leaves leaning in CV, the store and on The Chasm's far platform; the row of
+three frames in the south-east hall's east wall, line 409; the gatehouse off corridor 50; no tenant) was first put
+to the model, as the brief asked. **The model finds lost states, so nothing of the stage is built**: only the model.
+
+**The model.** tools/puzzle27.py's own search (every walk a state) for this stage has 3,409,819 states and 8,273,340
+moves (counted with the leaves as one kind and the row's frames symmetric). That is too large to keep under 3 GB (the
+cap killed the full run). So tools/puzzle27.py is now a wrapper around tools/puzzle27v2.py's new variant **SB**
+(reading 16 there): v2's B without the tenant (TENANT="none", NO_KILL), the found door's frame G in CV as built
+(FD_PLACE=CV, not v2's PK), no Chasm door, leaves L:CV, M:ST, R:CP, VIOLET in D1, doorway 2 walled. Walks are folded
+into the states. It takes about 270 s and 28 MB of the container's reported memory.
+
+    puzzle27: states=386037
+    puzzle27: wayOut=yes moves=10              (4 journeys; fewest journeys 2, with 11 moves)
+    puzzle27: secretWayOut=yes moves=6+lever   (4 journeys)
+    puzzle27: lostFromTheWayOut=816
+    puzzle27: lostFromTheSecret=816
+    puzzle27: shutIn=0
+    puzzle27: noWayBackToTheEve=816
+    puzzle27: layoutsAtTheEnd=119
+    puzzle27: ok=0
+
+386,037 is 2.6 times v2's B (150,086). The freedom that multiplies it is the row taking any wide door: with the row
+taking the leaves only (a diagnostic, ROW_LEAVES_ONLY) there are 123,380 states.
+
+**The first lost state** (all 816 are of this kind): AFTER in W, the found door in hand, the ten-year door hung in G
+(CV), only the yellow card. Its story: the Flip is put in the brass frame (onto ST). AFTER the found door is taken in
+CV, and the player goes out by door 174 from inside. On the eve the found door is hung in G, a leaf from ST goes into
+BRASS (taking the Flip) and the Flip into FAR (onto HL). X comes from CP into D1 (taking NIGHT), and NIGHT goes into
+the row. The ten-year door is taken from TF and, in CV, swapped into G for the found door. Through it AFTER, in CV,
+the player walks out to W by door 174 from inside, which is one way. Now W AFTER reaches only XA: door 148 and door
+174 want the blue card, which is in HL. The found door can be hung only in G, and G holds the ten-year door. Nothing
+leads back to the ten-year door, the eve or the blue card.
+
+All 816 lost states have the same shape (AFTER, W, found door in hand, ten-year door in G). They differ in where NIGHT
+and the other doors are: NIGHT in the row (K1/K2) 408, NIGHT in FAR 168, NIGHT in D1/D3 240. Diagnostics
+(tools/puzzle27lost.py, its switches in tools/puzzle27v2.py, none of them the level):
+
+    the level                              386037 states, lost 816
+    ROW_LEAVES_ONLY (the row takes leaves) 123380 states, lost 48 (all with NIGHT in FAR)
+    OPEN174 (174 opens from W, no card)    448958 states, lost 1
+    NO_SWAP4 (no ten-year/found door swap
+              in G on the eve)              285814 states, lost 0
+
+So the lost states all come from the eve's swap of the ten-year door into G for the found door. The row taking any
+wide door makes far more of them, but the leaves alone make some too. Stage (a) had none: the doors that now strand
+the player (NIGHT out of D1, a leaf in BRASS) had no such places then.
+
+Not decided here (a design question, the brief says not to redesign): which mend, if any. Examples: the found door
+also hangs in TF; door 174 opens from the west; the swap in G is not allowed; the row takes leaves only (that alone
+still leaves 48). tools/puzzle27.py's WANT asks for ok=1, so **the build stops at MAP27's model** until the stage is
+mended.
