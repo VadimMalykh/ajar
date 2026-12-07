@@ -35,10 +35,22 @@ Places. The arcade (start), the lobby, the atrium, the goods passage and the
 stockroom under it are one place to walk about in. The gallery over the
 atrium's west side (RED's far side; key 1). The roof (GREEN's; key 2), from
 which a hole lets down onto the gallery. The showroom (two frames), the
-office over it (YELLOW's far side; key 4; the lever), the dock (VIOLET, and
-its far side), the night room. West wing (key 1): toys, haberdashery,
-furniture (GREEN, a frame). East wing (key 2): china (key 3), linen, carpets
-(YELLOW). The cash office (keys 3 and 4): BLUE.
+office over it (YELLOW's far side; the lever), the dock (VIOLET, and its far
+side), the night room. West wing (key 1): toys, haberdashery, furniture
+(GREEN, a frame). East wing (key 2): china (key 3), linen, carpets (YELLOW).
+The cash office (keys 3 and 4): BLUE.
+
+The fitting shop (2026-12-07; PLAN.md, "MAP08: the blank door in the fitting
+shop"): the door department's workshop, west of the showroom, by a squeeze
+from it, so that no door comes in and none leaves. The BLANK door leans by
+the way in: unpainted, it takes the first empty frame it is put to as its
+far side for good and stays in the hand (src/zscript/blank.zs). Three low
+benches make one winding way of four aisles; at the start of it a lever and
+frame 111, at its end frame 112 and the grille of the key cage, where key 4
+is. The lever sends the grille up for three seconds: on foot round the
+benches is far too long, so the BLANK door is cut at one of the two frames
+and hung in the other. The grille is the level's second shutter (sector tag
+ajarmap.GRILLE, 603); the office's lever moves only the dock's (600).
 
 Secrets: the shop window (the cash office's lever, or a Stray door); the
 kiosk in the arcade (shoot its bell through the bars); the strongroom, PINK's
@@ -72,6 +84,8 @@ KIOSK, NIGHT_BOLT, BOILER, WINDOW, STRONG = 401, 402, 403, 404, 405
 NX, NY = -480, 1936                                   # the night room's south-west corner
 NIGHT = 150                                           # light under the sky
 SECONDS = 8                                           # how long the shutter stays up
+GRILLE_SECONDS = 3                                    # and the fitting shop's grille
+SHOP = (-1040, 1136, -528, 1904)                      # the fitting shop (x1, y1, x2, y2)
 
 # After hours: indoors is dim, with a pool of light at every lamp and a glow in
 # every glass counter. AJAR_DIM=0 is evenly bright, as the level was first lit.
@@ -85,7 +99,8 @@ LAMPS = {                                             # what lights the rooms, a
                (360, 1080), (360, 1416),                                             # the office
                (552, 1080), (1160, 920),                                             # the goods passage
                (-952, 40), (-552, 312), (-1416, 312), (-1016, 40), (-1016, -408), (-1416, -200),   # west wing
-               (552, 40), (952, 312), (552, 376), (952, 824), (1016, 312), (1416, 312)],           # east wing
+               (552, 40), (952, 312), (552, 376), (952, 824), (1016, 312), (1416, 312),            # east wing
+               (-648, 1872), (-920, 1872), (-784, 1168), (-784, 1520)],                              # the fitting shop: on the benches
     CANDELABRA: [(952, 40), (552, 312)],                                             # the china
     TORCH_R: [(-488, 1080), (104, 1416)],                                            # the showroom
     TORCH_G: [(424, 1544), (1160, 1944)],                                            # the stockroom
@@ -323,18 +338,26 @@ def opening(a, b, out, floor, near, far, thick=16, plates=((), ())):
             over(p, q, _wall(tag))
 
 
-def squeeze(a, b, out, floor, near, far, thick=16):
+def squeeze(a, b, out, floor, near, far, thick=16, plates=((), ())):
+    """A squeeze (ajarmap.squeeze); in a look the walls carry on over it, with
+    a plate on either side that has one (as opening())."""
     ajarmap.squeeze(m, a, b, out, floor, thick=thick)
-    over(a, b, _wall(near))
-    over((a[0] + out[0] * thick, a[1] + out[1] * thick), (b[0] + out[0] * thick, b[1] + out[1] * thick), _wall(far))
+    c, d = (a[0] + out[0] * thick, a[1] + out[1] * thick), (b[0] + out[0] * thick, b[1] + out[1] * thick)
+    lo = (min(a[0], b[0]), min(a[1], b[1]))
+    for p, q, tag, lines, way in ((a, b, near, plates[0], out), (c, d, far, plates[1], (-out[0], -out[1]))):
+        if LOOK and lines:
+            m.line(p, q, upper=_face("O", tag, lo, way, "", lines), dontpegtop=True, exact=True)
+        else:
+            over(p, q, _wall(tag))
 
 
-def bars(a, b, out, floor, near=None, far=None, thick=16):
+def bars(a, b, out, floor, near=None, far=None, thick=16, sill=32):
     """A barred opening in a wall: to look and shoot through. In a look, `near`
-    and `far` are the walls it is cut through on either side."""
+    and `far` are the walls it is cut through on either side. `sill`: how high
+    over the floor it starts."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
-    m.sector([a, b, d, c], floor=floor + 32, ceil=floor + 96, light=170, wall=HOLE,
+    m.sector([a, b, d, c], floor=floor + sill, ceil=floor + 96, light=170, wall=HOLE,
              ftex="AJTRIMF", ctex="AJTRIMF")
     m.line(a, b, mid="AJWIN", midboth=True, blocking=True)
     over(a, b, _wall(near))
@@ -482,6 +505,35 @@ ajarmap.shutter(m, (-288, 1840), (-224, 1840), (0, 1), 0, line_id=310)
 _doors("S", (-288, 1840), (-224, 1840), (0, 1), "KA", None, 16)
 m.line((-288, 1936), (-224, 1936), blockmonsters=True)                       # nor does the room's company
 
+# === the fitting shop: the door department's workshop, and the key cage ===========
+# West of the showroom, by a squeeze: no door comes in and none leaves. Three
+# workbenches (32 high: you see and shoot over them, you do not climb them)
+# make one winding way of four aisles, each 104 wide. At the north end of the
+# first aisle (east) the lever and frame 111; at the north end of the last
+# (west) frame 112 and the grille of the key cage, with a barred window beside
+# it. The lever sends the grille up for GRILLE_SECONDS: round the benches on
+# foot is 2793 at the least (the corners hugged); through the BLANK door, cut
+# at one of 111 and 112 and hung in the other, it is 74 + a step + 82.
+BENCH = dict(WOOD, floor=32)
+fit(SHOP, [
+    ((-664, 1216, -632, 1904), BENCH),                                       # joined to the north wall
+    ((-800, 1136, -768, 1824), BENCH),                                       # to the south wall
+    ((-936, 1216, -904, 1904), BENCH),                                       # to the north wall
+    ((-1040, 1824, -1008, 1904), low()),                                     # before the grille
+], floor=0, ceil=160, light=lux(180, 120), color=WARM, **SHOW)
+for a, b in (((-1040, 1824), (-1008, 1824)), ((-1008, 1824), (-1008, 1904))):    # nothing but you stands under the grille
+    m.line(a, b, blockmonsters=True)
+squeeze((-512, 1296), (-512, 1344), (-1, 0), 0, "SH", "SH", plates=(("FITTING", "SHOP"), ()))
+recess((-616, 1904), (-552, 1904), (0, 1), 0, 111, 201, color=WARM)          # the shop's two frames
+recess((-1000, 1904), (-936, 1904), (0, 1), 0, 112, 201, color=WARM)
+ajarmap.lever(m, (-528, 1824), (-528, 1888), GRILLE_SECONDS, line_id=312, tex=T("LV") if LOOK else "AJLEVB",
+              tag=ajarmap.GRILLE)
+m.sector(rect(-1152, 1760, -1056, 1904), ceil=112, light=lux(180, 140), color=WARM, **SHOW)    # the key cage
+ajarmap.shutter(m, (-1040, 1896), (-1040, 1832), (-1, 0), 0, line_id=311, tag=ajarmap.GRILLE)
+_doors("S", (-1040, 1896), (-1040, 1832), (-1, 0), "A", None, 16)
+m.line((-1056, 1896), (-1056, 1832), blockmonsters=True)
+bars((-1040, 1816), (-1040, 1768), (-1, 0), 0, "SH", "SH", sill=8)          # the key, seen from across the shop
+
 # === the stockroom under the goods passage ========================================
 # a chute down from the dock; stairs up to the passage, and two doors on the way
 fit((400, 1520, 1184, 1968), [
@@ -598,6 +650,8 @@ ajarmap.door(m, YELLOW, 1420, 40, angle=180)                              # lean
 ajarmap.door(m, VIOLET, 364, 1820, angle=180)                             # leaning in the dock
 ajarmap.door(m, BLUE, -572, -412, angle=0)                                # leaning in the cash office
 ajarmap.door(m, PINK, 1012, -188, angle=0)                                # leaning in the lamp store
+BLANK = 14                                                                # (AjarBlank.BLANK1: the level's one blank door)
+m.thing(-612, 1320, ajarmap.DOOR_T, angle=0, args=(0, BLANK, 0, 0))       # leaning in the fitting shop, by the way in
 ajarmap.stray(m, 492, 36, angle=180)                                      # Stray doors: in the atrium
 ajarmap.stray(m, -1388, 1020, angle=0)                                    # on the roof
 ajarmap.stray(m, 548, 828, angle=0)                                       # in the linen department
@@ -606,7 +660,7 @@ ajarmap.stray(m, -492, 1420, angle=0)                                     # in t
 ajarmap.key(m, 1, -448, 240)                                              # south end of the gallery
 ajarmap.key(m, 2, -1340, 480)                                             # the far corner of the roof
 ajarmap.key(m, 3, 944, 816)                                               # the linen department
-ajarmap.key(m, 4, 336, 1104)                                              # the caretaker's office
+ajarmap.key(m, 4, -1104, 1832)                                            # the key cage in the fitting shop
 
 ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, LODGER = 3004, 9, 3001, 3002, 58, 20005
 CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, ARACHNO, PAIN = 65, 69, 3003, 66, 3006, 3005, 67, 68, 71
@@ -687,7 +741,7 @@ things(CHAINGUN, (-448, 480))
 things(AMMOBOX, (-480, 180))
 things(STIM, (-420, 960))
 # the showroom: somebody lives in the frames
-things(LODGER, (-320, 1320), args=(300,))
+things(LODGER, (-320, 1320), args=(300, -111, -112))                        # any frame but the fitting shop's
 things(IMP, (-440, 1120), (-200, 1300), (70, 1160), (-360, 1400), angle=270)
 things(DEMON, (-300, 1140), (-60, 1340), angle=270)
 things(SERGEANT, (-100, 1160), (-480, 1300), angle=270)
@@ -703,6 +757,10 @@ things(MEDIKIT, (160, 1090))
 things(SHELLBOX, (350, 1360))
 things(PLASMA, (300, 1160))                                                # for the dock, and the run
 things(CELLS, (250, 1160), (250, 1120))
+# the fitting shop: somebody working late among the benches
+things(IMP, (-716, 1560), (-852, 1400), angle=0)
+things(SERGEANT, (-988, 1500), angle=0)
+things(SHELLBOX, (-580, 1180))
 # the dock: between you and the shutter
 things(DEMON, (-100, 1600), (200, 1700), angle=270)
 things(SPECTRE, (-60, 1780), (-460, 1600), angle=270)
@@ -816,7 +874,7 @@ ajarmap.ambush(m, 1, CACO, (-250, 300), (-250, 640), angle=180)
 ajarmap.ambush(m, 3, SOUL, (887, 759), (944, 936), (1064, 936), angle=0)
 ajarmap.ambush(m, 3, REVENANT, (560, 740), angle=0, after=4)
 ajarmap.ambush(m, 3, IMP, (700, 400), (820, 400), angle=90, after=4)
-# key 4, in the office: the showroom you are about to jump into
+# key 4, in the fitting shop's cage: the showroom you come back out into
 ajarmap.ambush(m, 4, DEMON, (-100, 1340), (-300, 1340), (-380, 1130), angle=0)
 
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
@@ -824,16 +882,30 @@ ajarmap.ambush(m, 4, DEMON, (-100, 1340), (-300, 1340), (-380, 1130), angle=0)
 # stockroom, and also the kiosk, the shop window and the boiler room, which
 # open from inside. "office" is the balcony; "night" is the night room, whose
 # brass frame takes BLUE only. The lamp store, the strongroom and PINK are left
-# out: PINK never leaves, and nothing else needs it.
+# out: PINK never leaves, and nothing else needs it. "fit" is the fitting shop
+# (frames 111 and 112; the BLANK door leans there), "cage" the key cage behind
+# its grille (key 4), pushed up from inside as the dock's shutter is.
 #
 # The dash: a leg is how far it is, in map units, between two ends that can be
 # run with a door in hand; an ordinary door on the way counts as a second of
 # running (583). The limit is what a runner covers in the shutter's time less
 # two seconds for the lever and the turns. Only the showroom's frames are
-# within it.
+# within it. The second dash is the fitting shop's: its lever to frame 111 is
+# 74, frame 112 to the grille 82; round the benches on foot it is 2793 (the
+# corners hugged; a scripted runner took more than the grille's time, see
+# PLAN.md), far over its limit and so left out: only the BLANK door, cut at
+# one of the two frames and hung in the other, gets the player under it.
+#
+# no_stray: no Stray door hangs in the fitting shop or the cage. True while
+# every way in for a door is the squeeze (none), no Stray door leans there,
+# and no far side is there but the BLANK door's own cut frame, whose door never
+# leaves the shop. (A Stray door hung elsewhere may yet open onto the cut frame
+# while the BLANK door hangs nowhere, the Stray pool's rule B6: a door can come
+# in that way by luck. The solver allows for that draw; it does not allow for a
+# second Stray door carried in by it and hung in the shop.)
 RUN = 583
 PUZZLE = dict(
-    start="store", goal="exit", names=ajarmap.NAMES, complete=True,
+    start="store", goal="exit", names={**ajarmap.NAMES, BLANK: "BLANK"}, complete=True,
     home_frame=ajarmap.HOME, only={ajarmap.HOME: BLUE},
     walk=[("gallery", "store"), ("gallery", "showroom"), ("roof", "gallery"),
           ("store", "showroom", "", "squeeze"), ("showroom", "store", "", "squeeze"),     # the turnstile
@@ -843,26 +915,32 @@ PUZZLE = dict(
           ("night", "dock"),                                                              # the shutter, pushed
           ("store", "west", "1"), ("west", "store", "1"),
           ("store", "east", "2"), ("east", "store", "2"),
-          ("store", "cash", "34"), ("cash", "store", "34")],
-    keys={"1": "gallery", "2": "roof", "3": "east", "4": "office"},
+          ("store", "cash", "34"), ("cash", "store", "34"),
+          ("showroom", "fit", "", "squeeze"), ("fit", "showroom", "", "squeeze"),          # the fitting shop's squeeze
+          ("cage", "fit")],                                                               # the grille, pushed
+    keys={"1": "gallery", "2": "roof", "3": "east", "4": "cage"},
     frames={101: "store", 103: "store", 102: "west", 106: "showroom", 107: "showroom",
-            ajarmap.HOME: "night"},
+            111: "fit", 112: "fit", ajarmap.HOME: "night"},
     doors={
         RED: dict(home="gallery", lean="store"),
         GREEN: dict(home="roof", lean="west"),
         YELLOW: dict(home="office", lean="east"),
         VIOLET: dict(home="dock", lean="dock"),
         BLUE: dict(home="night", lean="cash"),
+        BLANK: dict(blank=True, lean="fit"),
     },
     pool=["store"],                        # the boiler room; the shop window
-    dash=dict(at="office", to="night", limit=(SECONDS - 2) * RUN, legs={
+    no_stray=["fit", "cage"],
+    dash=[dict(at="office", to="night", limit=(SECONDS - 2) * RUN, legs={
         ("lever", 106): 460, ("lever", 107): 560,              # off the balcony
         ("lever", far_id(YELLOW)): 200,                        # back the way you came
         (106, 107): 190, (107, 106): 190,
         (far_id(VIOLET), "shutter"): 320,
         (101, 103): 2500 + 2 * RUN, (103, 101): 2500 + 2 * RUN,
         (101, 102): 2010 + 3 * RUN, (102, 101): 2010 + 3 * RUN,
-    }),
+    }), dict(at="fit", to="cage", limit=(GRILLE_SECONDS - 2) * RUN, legs={
+        ("lever", 111): 74, (112, "shutter"): 82,              # the shop's lever; the grille
+    })],
 )
 
 if __name__ == "__main__":

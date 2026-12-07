@@ -519,13 +519,30 @@ class AjarHandler : EventHandler
 	// --- a shutter on a timer (ajarmap.shutter) -----------------------------
 	// A lever sends it up (Door_Raise on sector tag 600) and it comes down by
 	// itself. This only keeps the time for the HUD and says what happened.
+	// A level may have a second one, tag 603 (ajarmap.GRILLE: MAP08's grille
+	// in the fitting shop), followed only where a lever (Door_Raise) names it;
+	// each has its own time and its own words, and the HUD shows the time of
+	// whichever is up (the sooner down, if both are).
 	const SHUTTER_TAG = 600;
-	int shutterLeft;       // tics until it starts down again; -1: it is shut
-	int shutterWait;       // how long the last pull (or push from inside) holds it up
+	const GRILLE_TAG = 603;
+	const SHUTTERS = 2;    // SHUTTER_TAG + 0 and GRILLE_TAG
+	int shutterLeft;       // what the HUD shows: tics until the one that is up starts down again; -1: both are shut
+	int shutLeft[2];       // the same for each (-1: shut)
+	int shutWait[2];       // how long the last pull (or push from inside) holds each up
+	bool grilleLever;      // a Door_Raise line of this level names GRILLE_TAG (found at load)
+	int blanks;            // how many blank doors the level has (blank.zs), counted at load
+	clearscope static int ShutterTagOf(int k) { return k ? GRILLE_TAG : SHUTTER_TAG; }
+	// The time left of the shutter of sector tag `tag` (-1: shut, or no such shutter)
+	clearscope int ShutterTimeOf(int tag)
+	{
+		for (int k = 0; k < SHUTTERS; k++) if (ShutterTagOf(k) == tag) return shutLeft[k];
+		return -1;
+	}
 	override void WorldLineActivated(WorldEvent e)
 	{
 		Line l = e.ActivatedLine;
-		if (l && l.special == 12 && l.args[0] == SHUTTER_TAG) shutterWait = l.args[2];
+		if (!l || l.special != 12) return;
+		for (int k = 0; k < SHUTTERS; k++) if (l.args[0] == ShutterTagOf(k)) shutWait[k] = l.args[2];
 	}
 
 	// A lever or a bell that opens something out of sight (Door_Open on a
@@ -715,16 +732,28 @@ class AjarHandler : EventHandler
 
 	void ShutterTick()
 	{
-		let it = level.CreateSectorTagIterator(SHUTTER_TAG);
+		shutterLeft = -1;
+		for (int k = 0; k < SHUTTERS; k++)
+		{
+			OneShutterTick(k);
+			if (shutLeft[k] >= 0 && (shutterLeft < 0 || shutLeft[k] < shutterLeft)) shutterLeft = shutLeft[k];
+		}
+	}
+
+	void OneShutterTick(int k)
+	{
+		if (k && !grilleLever) { shutLeft[k] = -1; return; }      // (a sector of tag 603 that is no grille: none so far)
+		let it = level.CreateSectorTagIterator(ShutterTagOf(k));
 		int i = it.Next();
-		if (i < 0) { shutterLeft = -1; return; }
+		if (i < 0) { shutLeft[k] = -1; return; }
 		Sector s = level.sectors[i];
-		if (s.CenterCeiling() <= s.CenterFloor()) { shutterLeft = -1; return; }
-		if (shutterLeft >= 0) { if (shutterLeft > 0) shutterLeft--; return; }
-		if (!shutterWait) shutterWait = 280;
-		shutterLeft = shutterWait + 12;        // and the time it takes to go up
-		if (shutterWait > 70)
-			Say(String.Format("Across the loading dock a shutter goes up.\nIt comes down again in %d seconds.", shutterWait / 35));
+		if (s.CenterCeiling() <= s.CenterFloor()) { shutLeft[k] = -1; return; }
+		if (shutLeft[k] >= 0) { if (shutLeft[k] > 0) shutLeft[k]--; return; }
+		if (!shutWait[k]) shutWait[k] = 280;
+		shutLeft[k] = shutWait[k] + 12;        // and the time it takes to go up
+		if (shutWait[k] <= 70) return;
+		if (k) Say(String.Format("At the far end of the fitting shop a grille goes up.\nIt comes down again in %d seconds.", shutWait[k] / 35));
+		else Say(String.Format("Across the loading dock a shutter goes up.\nIt comes down again in %d seconds.", shutWait[k] / 35));
 	}
 
 	// --- a way out the player builds ---------------------------------------
@@ -1381,6 +1410,12 @@ class AjarHandler : EventHandler
 	{
 		if (e.IsSaveGame) return;
 		shutterLeft = -1;
+		for (int k = 0; k < SHUTTERS; k++) shutLeft[k] = -1;
+		for (int i = 0; i < level.lines.Size() && !grilleLever; i++)
+			grilleLever = level.lines[i].special == 12 && level.lines[i].args[0] == GRILLE_TAG && (level.lines[i].activation & SPAC_Use);
+		let bi = ThinkerIterator.Create("AjarDoor");     // a level with one blank door calls it BLANK (blank.zs, Name)
+		AjarDoor bd;
+		while (bd = AjarDoor(bi.Next())) if (AjarBlank.IsBlank(bd)) blanks++;
 		// the longer loop of a chain (see LoopLen) is one of the level's secrets
 		Actor line = ChainRoom();
 		if (line && line.args[2]) level.total_secrets++;
@@ -1695,6 +1730,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
+		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
@@ -2393,8 +2429,13 @@ class AjarHandler : EventHandler
 	// MAP08: a solution of the same length as the one tools/build.py prints.
 	// No Stray door is used. The last part is the dash: from the lever to the
 	// frame's half of the night room on foot, with no help from the script.
+	// Key 4 is in the fitting shop's cage (since 2026-12-07): from SHOP_AT the
+	// walk goes there for SHOP_TICS (map08.zs, FittingShopWalk), and the rest
+	// is as it was, that much later.
 	void ClosingTimeScript(Actor mo, int t)
 	{
+		if (t >= SHOP_AT && t < SHOP_AT + SHOP_TICS) { FittingShopWalk(mo, t - SHOP_AT); return; }
+		if (t >= SHOP_AT + SHOP_TICS) t -= SHOP_TICS;
 		string have = carried ? carried.Label() : "-";
 		if (t == 20) { FindLine(301).Activate(mo, 0, SPAC_Use); FindLine(302).Activate(mo, 0, SPAC_Use); FindLine(303).Activate(mo, 0, SPAC_Use); }
 		if (t == 34) Check("lockedBoltedAndShut", !RoomOpen(301) && !RoomOpen(302) && !RoomOpen(303) && !RoomOpen(305) && !RoomOpen(306) && !RoomOpen(310) && shutterLeft < 0);
@@ -2521,6 +2562,7 @@ class AjarHandler : EventHandler
 		Forward(mo, t, 1545, 10);
 		if (t == 1565) Check("acrossTheRoomWithBlue", mo.pos.x < -320 && have == "BLUE");
 		if (t == 1570) { FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried); }
+		if (t == 1572) Console.Printf("AJARTEST closingTimeDone=1 checks=%d failed=%d", checkCount, checkFails);
 		// the way out is walked into
 		if (t == 1575) Pose(mo, -220, 2064, 0, 0);
 		Forward(mo, t, 1580, 30);
@@ -2929,7 +2971,7 @@ class AjarHandler : EventHandler
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}
 
-	// MAP08's tour, in three parts (see PartyWallViews).
+	// MAP08's tour, in three parts (see PartyWallViews), and the fitting shop's (map08.zs).
 	void ClosingTimeViews1()
 	{
 		static const double v[] = {
@@ -3449,7 +3491,7 @@ class AjarHandler : EventHandler
 			else if (level.mapname ~== "MAP05") { LostPropertyViews1(); LostPropertyViews2(); }
 			else if (level.mapname ~== "MAP06") { AfterHoursViews1(); AfterHoursViews2(); AfterHoursViews3(); }
 			else if (level.mapname ~== "MAP07") { SmallHoursViews1(); SmallHoursViews2(); SmallHoursViews3(); }
-			else if (level.mapname ~== "MAP08") { ClosingTimeViews1(); ClosingTimeViews2(); ClosingTimeViews3(); ClosingTimeViews4(); }
+			else if (level.mapname ~== "MAP08") { ClosingTimeViews1(); ClosingTimeViews2(); ClosingTimeViews3(); ClosingTimeViews4(); ClosingTimeViews5(); }
 			else if (level.mapname ~== "MAP09") { PuttingThroughViews1(); PuttingThroughViews2(); PuttingThroughViews3(); }
 			else if (level.mapname ~== "MAP10") { AllChangeViews1(); AllChangeViews2(); }
 			else if (level.mapname ~== "MAP31") SecretOneViews();
@@ -3462,6 +3504,7 @@ class AjarHandler : EventHandler
 			else for (int k = 0; k < theatre.Size(); k++) tourViews.Push(theatre[k]);
 		}
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (level.mapname ~== "MAP08") ClosingTimeTour(mo, t);       // (the grille up for its view: map08.zs)
 		int i = t / 40;
 		if (i >= tourViews.Size() / 5) return;
 		Pose(mo, tourViews[i * 5], tourViews[i * 5 + 1], tourViews[i * 5 + 2], tourViews[i * 5 + 3]);
@@ -3630,8 +3673,11 @@ class AjarHandler : EventHandler
 		while (d = AjarDoor(di.Next())) if (d.args[1] == colour) d.Used(mo);
 	}
 
+	int checkCount, checkFails;     // (MAP08's walk prints them at its end)
 	void Check(string what, bool ok)
 	{
+		checkCount++;
+		if (!ok) checkFails++;
 		Console.Printf("AJARTEST %s=%d", what, ok);
 	}
 

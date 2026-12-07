@@ -679,11 +679,14 @@ class AjarLodger : AjarWorker
 	bool inside;
 	bool awake;                // args[0]: sleeps until the player is this close to where it was placed
 	// args[1] to args[4]: the frames (their line ids) it may use, and no other; all 0, any frame (MAP24's lodger
-	// keeps to bay C's 102 and the lobby's 105 NOW: PLAN.md, "MAP24 "Left Hanging": the second version")
+	// keeps to bay C's 102 and the lobby's 105 NOW: PLAN.md, "MAP24 "Left Hanging": the second version").
+	// A negative one is a frame it never uses, and the positive ones (if none: any frame) the rest (MAP08's
+	// lodger: any frame but the fitting shop's 111 and 112, args (300, -111, -112))
 	bool Lets(AjarFrame f)
 	{
-		if (!(args[1] || args[2] || args[3] || args[4])) return true;
 		int id = f.args[0];
+		if (id == -args[1] || id == -args[2] || id == -args[3] || id == -args[4]) return false;
+		if (!(args[1] > 0 || args[2] > 0 || args[3] > 0 || args[4] > 0)) return true;
 		return id == args[1] || id == args[2] || id == args[3] || id == args[4];
 	}
 	// Water standing in a frame shuts it as a door in it does (MAP20, PLAN.md, "MAP20 "High Water": the second
