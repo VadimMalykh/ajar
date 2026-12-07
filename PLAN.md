@@ -45302,3 +45302,45 @@ against the west wall: the lift is 72 south of it, the switchboard north). eve27
 has to be run again against the rows (row 1 is 121 from the lean now). MODE 14 is this task's (map27-gate uses 1 to
 13, 15, 16), MODE 17 its views; map27test.zs ChasmLean and PoseFront fetch The Chasm's door wherever it leans, and
 the gate's tests that take door[CH] from the cave would need the same.
+
+**Vadim's pick (2026-12-07), and the study made unconditional.** His line from the board: "MAP27 the study: keep 1
+lamp, 2 barrel, 3 skullcol, 4 greentorch, 5 greencol, 6 bluetorch, 7 switch, 8 marble, 9 poison, 10 screen, 11
+lostsoul; leave out nothing; log 1; the switch's face SW1COMP; the marble block's face MARBFACE (AJAR_DOORTEST27=D)".
+So everything stays, as placed above, with log 1 and two changes:
+- **No switch any more.** `AJAR_DOORTEST27` is gone: every build gives the level with the study and the log page
+  (log 1). Taken out with it: log 2's text, the study without a page (D0), the door leaning in the cave, the "off"
+  branches of the tests (stNone, the cave's way in MODE 1, ChasmLean's cave), the board's page script
+  (tools/board27d_page.py, in git history) and the MODE/PAGE additions to tools/board27_shots.sh (main's again).
+  The Chasm's door leans in the study by `map_vacant.LEAN[5] = (-32, -696, 0, 55)`, the one place that says so
+  (eve27.study_lean reads it; map_vacant.lean() and eve27.STUDY_LEAN are gone); the cave 167 is bare. The page lies
+  on G10's desk as long as G10 is on (AJAR_THINGS27 without G10: the study without the page, said in the line).
+  user_study27 is 1 (the tests read it and the lean).
+- **The switch's face is SW1COMP** (thrown SW2COMP), composed as id composes them (TEXTURE1): COMP04_5 over two
+  COMP03_4, the switch SW2S0 / SW2S1 at (16, 72); its back the same wall without the switch, its ends COMPSPAN's
+  (COMP03_4 twice), its top cut from COMP04_5. Same slab (64 by 20 by 128), pallet and behaviour. It reads as Doom's
+  computer-panel switch: a dark panel, the grey plate with its red bar and button; thrown, the bar lights.
+
+**The model** (tools/puzzle27.py): `LEAN["CH"]` is W (the study is in W), not CV. Its lines are main's:
+states=77761, way out 10 moves, secret 6+lever, journeys 4 and 4, ok=1. Only the written way changes: The Chasm's
+door is picked up in W, without the walk W -> CV -> W (twice in `way`).
+
+**The final counts** (art package and classic package of this tree, both builds; scratch pk/art_p.pk3, pk/cl_p.pk3):
+- the build: puzzle27 ok=1 (as above); `MAP27 the study: 6 of Doom's things on plinths, the switch and the marble
+  block on pallets (8 tags); the finds' table with 3 finds; the log page; 89 things (16 solid); The Chasm's door
+  leans in the study at (-32, -696) (sector 55); the check: clear`; the eve's things 908 (257 solid), "the check:
+  clear"; furniture 41 bodies, 293 parts of AJEP..; MAP27 parts AFTER, FR and the eve: ok.
+- MAP27 MODE 1 85, 2 38, 3 52, 4 61, 5 15, 6 69, 7 65, 8 11, 10 18, 11 43 (`+skill 1`) and 43 (`+skill 3`), 15 3:
+  all failed 0, main's numbers. MODE 1 takes The Chasm's door in the study (eveArch69IntoTheStudy,
+  m5TakeChInTheStudy, eveStudyToTheHall in place of the cave's three), MODE 6 chasmDoorLeansInTheStudy: same count.
+- MODE 14 (the study's checks, one variant now): 17, failed 0 (stLog1... now stLogEntry1 to 4,
+  stLogFifthUseTheFirstAgain; new stCaveBare: no door within 128 of the cave's old lean).
+- HINGE MODE 1 30, MODE 10 59: failed 0.
+- MODE 17's views looked at: the first sight from the arch (the door, the lamp's light, the rows and tags), the switch
+  close and thrown (SW1COMP, SW2COMP), the cave bare.
+
+**For the merge with `map27-gate`, as it now stands**: The Chasm's door leans in the study at map_vacant.LEAN[5],
+always; the gate's three leaves need one place there (one leaf in the study and the others where the gate puts them,
+or three leans in the study: 96 apart they do not fit against the west wall, the lift 72 south, the switchboard
+north); eve27.check's CLEAR 96 from each lean then runs against the rows (row 1 is 121 from the lean). The gate's
+tests that take door[CH] from the cave must take it from the study (map27test.zs ChasmLean, PoseFront; MODE 1's
+eveArch69IntoTheStudy). puzzle27's CH is in W. MODE 14 and 17 are the study's (map27-gate uses 1 to 13, 15, 16).

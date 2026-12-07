@@ -1,13 +1,13 @@
 // MAP27's eve, the study (PLAN.md, "MAP27: the study, Doom's own things (Vadim, 2026-12-07; a board, nothing
-// merged)"; tools/eve27.py study27 places it, by the switch AJAR_DOORTEST27; tools/gfx_study27.py draws its parts).
+// merged)" and its pick; tools/eve27.py study27 places it; tools/gfx_study27.py draws its parts).
 // The Chasm's door leans in the console room, and round it stand Doom's own things that the Institute brought back
 // through it, each on a plinth with a numbered tag: id's own actors (AjarStudy27 spawns them on their plinths, held
 // there: NOGRAVITY), but the barrel (a copy that takes shots and does not explode); two fragments of Doom's walls on
-// pallets (The Chasm's switch, its face AjarStudy27Switch; a marble block), boxes of parts; and on a trestle table the
+// pallets (a switch, SW1COMP, its face AjarStudy27Switch; a marble block), boxes of parts; and on a trestle table the
 // small things behind their cards (the POISON sign, a computer screen, the lost soul under its bell: AjarStudy27Part,
 // sprites of id's pictures). The log page lies on the room's desk.
-// The eve's start sector holds what is built (user_study27: 1 the study, 2 the log's second text, 4 no log page; 0 in
-// a level built without) and where The Chasm's door leans (user_doorleanx, user_doorleany: MAP10's numbers).
+// The eve's start sector says that it is built (user_study27 1) and where The Chasm's door leans (user_doorleanx,
+// user_doorleany: MAP10's numbers; tools/map_vacant.py LEAN[5]).
 class AjarStudy27 : Actor          // one of Doom's things on its plinth: args[0] which (gfx_study27.THINGS' order)
 {
 	Actor thing;                   // id's actor, standing on the plinth (the tests find it here)
@@ -35,8 +35,7 @@ class AjarStudy27 : Actor          // one of Doom's things on its plinth: args[0
 		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_study27'));
 		return v;
 	}
-	// where The Chasm's door leans on the eve as the level begins when the study is built, in MAP10's numbers
-	// (eve27.py STUDY_LEAN); (0, 0) when it is not (the door leans in the cave)
+	// where The Chasm's door leans on the eve as the level begins, in MAP10's numbers (map_vacant.py LEAN[5])
 	clearscope static Vector2 Lean()
 	{
 		for (int i = 0; i < level.sectors.Size(); i++)
@@ -142,7 +141,7 @@ class AjarStudy27PartFlat : AjarStudy27Part
 	}
 }
 
-class AjarStudy27Switch : AjarStudy27PartWall   // the switch's face (SW1BLUE): USE throws it (SW2BLUE), USE again back
+class AjarStudy27Switch : AjarStudy27PartWall   // the switch's face (SW1COMP): USE throws it (SW2COMP), USE again back
 {
 	int uses;
 
@@ -166,7 +165,7 @@ class AjarStudy27Switch : AjarStudy27PartWall   // the switch's face (SW1BLUE): 
 
 class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk: USE shows its entries in turn
 {
-	int reads;                     // USEs so far (the entry shown is reads % its entries)
+	int reads;                     // USEs so far (the entry shown is reads % 4)
 
 	Default
 	{
@@ -175,25 +174,22 @@ class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk
 		-NOBLOCKMAP
 		-NOINTERACTION
 	}
-	// the log's texts (args[2]: 1 four entries, 2 one); broken into lines for the screen only
-	clearscope static int Entries(int v) { return v == 2 ? 1 : 4; }
-	clearscope static string Entry(int v, int k)
+	// the log's entries; broken into lines for the screen only
+	clearscope static string Entry(int k)
 	{
-		static const string one[] = {
+		static const string entries[] = {
 			"Door 5. Test 1. Two clocks set together.\nOne carried through and kept there an hour.\nBrought back, they agree.",
 			"Test 2. The ten-year door moves the clock\nten years. This door does not move it at all.",
 			"Test 3. Four hundred yards of line paid out\nthrough it. The line is not in the house,\nnor under it.",
 			"So: not another year. Another place.\nIt has no date of ours."
 		};
-		if (v == 2) return "Door 5. We carried a clock through and back:\nit kept our time.\nThis door goes to no other year.\nIt goes somewhere else.";
-		return one[k % 4];
+		return entries[k % entries.Size()];
 	}
 	override bool Used(Actor user)
 	{
 		let pm = PlayerPawn(user);
 		if (!pm || !pm.player) return false;
-		int v = args[2] == 2 ? 2 : 1;
-		string s = Entry(v, reads % Entries(v));
+		string s = Entry(reads);
 		reads++;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h) h.Say(s);

@@ -1,18 +1,17 @@
 """MAP27's eve, the study (PLAN.md, "MAP27: the study, Doom's own things (Vadim, 2026-12-07; a board, nothing
 merged)"): The Chasm's door leans in the console room, and Doom's own things that the Institute brought back through
-it stand there (tools/eve27.py study27 places them, by the switch AJAR_DOORTEST27; src/zscript/study27.zs shows them).
+it stand there (tools/eve27.py study27 places them; src/zscript/study27.zs shows them).
 
 On the floor the big things, each on a plinth of the Institute's make with a numbered tag (1 to 8): id's own actors,
 spawned on their plinths as Doom draws them (THINGS; nothing of theirs is drawn here), and two fragments of Doom's
-walls on pallets: The Chasm's switch (SW1BLUE, seven of them in MAP24) sawn out with the wall (COMPBLUE) round it, and
-a marble block with its face (MARBFACE). On the last board's trestle table the small things behind their cards (9 to
+walls on pallets: a switch (SW1COMP, Vadim's pick) sawn out with its computer wall round it, and a marble block
+with its face (MARBFACE). On the last board's trestle table the small things behind their cards (9 to
 11, FINDS): the POISON sign (BRNPOIS) and a computer screen (COMPSTA1) sawn out, each on an easel, and the lost soul's
 skull (SKULA1) under a glass bell. Everything of id's is composed in TEXTURES of id's own patches and textures by
 name (SLAB: sprite AJYB), so nothing of id's art is copied into the package. Drawn here (PARTS: sprite AJYA; PATCHES):
 the plinths, the pallet, the tags, the trestle table, the easel, the bell, the sawn edges and the log page.
 
 A flat part is drawn as seen from above, its row 0 at the back, and laid by gfx_eve27.laid (as the eve's bodies are).
-In the package always, as the eve's other things are: nothing shows them unless the study is built.
 """
 import math
 import random
@@ -36,8 +35,8 @@ THINGS = [
     ("bluetorch", "ShortBlueTorch", 55, "the short blue firestick", "SMBTA0", 73, "The Chasm's own (one in MAP24)"),
 ]
 THING_OF = {k: i for i, (k, *_r) in enumerate(THINGS)}
-SWITCH = ("switch", "a switch, sawn out of its wall: SW1BLUE in COMPBLUE (USE: SW2BLUE and back, Doom's switch sound)",
-          "The Chasm's own (seven in MAP24)")
+SWITCH = ("switch", "a switch, sawn out of its wall: SW1COMP in its computer wall (USE: SW2COMP and back, Doom's "
+          "switch sound)", "Doom's computer panel switch (one in MAP24)")
 MARBLE = ("marble", "a block sawn out of a marble wall with its face (id's MARBFACE; back, ends and top MARBLE1)",
           "Doom II's hell's own")
 
@@ -318,18 +317,20 @@ PART_OF = {k: i for i, (k, _, _) in enumerate(PARTS)}
 KIND_OF = {k: kind for k, _, kind in PARTS}
 assert len(PARTS) <= 26
 
-# sprite AJYB, composed in TEXTURES of id's pictures. The switch's slab: id's patches as id composes SW1BLUE, SW2BLUE
-# and COMPBLUE (TEXTURE1); the ends and the top cut from the same wall. The marble block: id's MARBFACE and MARBLE1 by
+# sprite AJYB, composed in TEXTURES of id's pictures. The switch's slab: id's patches as id composes SW1COMP and SW2COMP
+# (TEXTURE1: COMP04_5 over two COMP03_4, the switch SW2S0, SW2S1), Vadim's pick of 2026-12-07; its back the same wall
+# without the switch, its ends COMPSPAN's (COMP03_4 twice), its top cut from COMP04_5. The marble block: id's MARBFACE and MARBLE1 by
 # name, shown at half size (64 by 64, 20 deep). The finds on the table: the cut (a Graphic of id's picture) between the
 # back and the front drawn here (PATCHES). key: (frame, width, height, patches, kind, scale in hundredths)
-_WALL = (("COMP03_1", 0, 0), ("COMP03_2", 0, 64))
+_WALL = (("COMP04_5", 0, 0), ("COMP03_4", 0, 64), ("COMP03_4", 32, 64))
+_SPAN = (("COMP03_4", 0, 0), ("COMP03_4", 0, 64))
 MARBLE_S = 50
 SLAB = {
-    "slab_sw1": (0, SLAB_W, SLAB_H, _WALL + (("SW2_7", 14, 66),), "wall", 0),     # the switch's face as it is
-    "slab_sw2": (1, SLAB_W, SLAB_H, _WALL + (("SW2_8", 14, 66),), "wall", 0),     # ... thrown
+    "slab_sw1": (0, SLAB_W, SLAB_H, _WALL + (("SW2S0", 16, 72),), "wall", 0),     # the switch's face as it is
+    "slab_sw2": (1, SLAB_W, SLAB_H, _WALL + (("SW2S1", 16, 72),), "wall", 0),     # ... thrown
     "slab_back": (2, SLAB_W, SLAB_H, _WALL, "wall", 0),
-    "slab_end": (3, SLAB_D, SLAB_H, _WALL, "wall", 0),
-    "slab_top": (4, SLAB_W, SLAB_D, (("COMP03_1", 0, 0),), "flat", 0),
+    "slab_end": (3, SLAB_D, SLAB_H, _SPAN, "wall", 0),
+    "slab_top": (4, SLAB_W, SLAB_D, (("COMP04_5", 0, 0),), "flat", 0),
     "marble_face": (5, 128, 128, (("MARBFACE", 0, 0),), "wall", MARBLE_S),
     "marble_back": (6, 128, 128, (("MARBLE1", 0, 0),), "wall", MARBLE_S),
     "marble_end": (7, 40, 128, (("MARBLE1", 0, 0),), "wall", MARBLE_S),
@@ -371,7 +372,7 @@ def _draw(key):
 
 def textures():
     """The slab's sprites, composed of id's patches."""
-    out = ["\n// MAP27's eve, the study (tools/gfx_study27.py): The Chasm's switch sawn out of its wall, of id's own patches;"
+    out = ["\n// MAP27's eve, the study (tools/gfx_study27.py): a switch sawn out of its wall (SW1COMP), of id's own patches;"
            "\n// a marble block, id's MARBFACE; the finds on the table, id's BRNPOIS, COMPSTA1, SKULA1 cut\n"]
     pw, ph, sx, sy = POISON
     out.append(f'Graphic AJYGP, {pw}, {ph}\n{{\n\tPatch "BRNPOIS", {-sx}, {-sy}\n}}\n')
@@ -387,8 +388,7 @@ def textures():
 
 
 def make(out):
-    """The drawn parts' sprites and the slab's TEXTURES (always in the package; nothing shows them unless the study
-    is built)."""
+    """The drawn parts' sprites and the composed sprites' TEXTURES."""
     for i, (key, _, kind) in enumerate(PARTS):
         im = laid(_draw(key)) if kind == "flat" else _draw(key)
         out[f"sprites/{SPRS[0]}{chr(65 + i)}0.png"] = im.png(grab=(im.w // 2, im.h // 2 if kind == "flat" else im.h))

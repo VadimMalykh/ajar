@@ -43,7 +43,8 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
   4  the night room's door: id's BIGDOOR6 by name, no numeral; no doorway of its own (its far side NIGHT_FAR, 324 AFTER,
      344 on the eve, the night room's west end). Hung on the eve in doorway 1 from the first tic (HUNG0): AFTER its old
      self hangs there in Doom's manner, opening onto the night room.
-  5  The Chasm's door (id's BIGDOOR3), as before: leans on the eve in the cave 167, in plain view from door 174's arch.
+  5  The Chasm's door (id's BIGDOOR3): leans on the eve in the study (the console room 55, behind id's door 69's arch),
+     facing its way in, Doom's own things round it (eve27.study27); until 2026-12-07 it leaned in the cave 167.
 Every hinge doorway is made 32 deep face to face (map_hinge.deepen), its faces portal lines, its frame NO_TENYEAR; the
 PINK side's recess the same depth.
 
@@ -112,19 +113,9 @@ HUNG0 = 1                        # the doorway the night room's door hangs in on
 # Where the doors lean on the eve as the level begins (MAP10's own coordinates, facing; the sector each must stand in);
 # door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
 LEAN = {FLIP: (-1344, -880, 180, 144),  # the Flip: XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
-        5: (-672, -1600, 90, 167)}      # The Chasm's door: the cave 167, facing north, toward door 174's arch
-
-
-def lean():
-    """LEAN as built: The Chasm's door in the study instead of the cave when the study is built (eve27.study_lean,
-    AJAR_DOORTEST27); the one place that says where it leans (the tests read it from the map)."""
-    out = dict(LEAN)
-    s = eve27.study_lean()
-    if s:
-        out[5] = s
-    return out
-
-
+        5: (-32, -696, 0, 55)}          # The Chasm's door: in the study (the console room 55, behind id's door 69),
+                                        # against its west wall, facing east, the way in (eve27.study27: Doom's things
+                                        # round it; PLAN.md, "MAP27: the study, Doom's own things"); the cave is bare
 LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 5: FAR0 + 5}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
@@ -672,7 +663,7 @@ def level(wadf, xl):
     eve.things.append(dict(x=float((a[0] + b[0]) / 2 + nx * 24), y=float((a[1] + b[1]) / 2 + ny * 24), type=ajarmap.DOOR_T,
                            arg0=NIGHT_FAR, arg1=HINGE, arg2=FRAME0 + HUNG0 + THEN_ID * BEFORE, **every))
     # the Flip and The Chasm's door leaning in the house on the eve, door 3 in The Chasm
-    for n, (x, y, angle, sec) in lean().items():
+    for n, (x, y, angle, sec) in LEAN.items():
         got = eve.sector_at((x + 2 * SHIFT, y))
         assert got == sec, f"door {n} leans in sector {got}, not {sec}"
         eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=LEAN_FAR[n],

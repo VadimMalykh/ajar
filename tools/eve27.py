@@ -680,23 +680,16 @@ ROW_SECTORS = {
 
 
 def dress(p, doors):
-    """The eve's house piece p, its things by the switch and the study by its own (study27); nothing at all when no
-    row and no study is on. Then check()."""
+    """The eve's house piece p, its things by the switch, and the study (study27, always). Then check()."""
     on = setting()
-    log = study_setting()
-    if not on and log is None:
-        return None
     d = Dress(p)
     BODIES.clear()
     for r in ROWS:
         if r in on:
             d.row = r
             ROW_FN[r](d)
-    if log is not None:
-        if "G10" not in on:
-            raise ValueError("AJAR_DOORTEST27: the study's page lies on G10's desk: G10 must be on")
-        d.row = "D"
-        study27(d, log)
+    d.row = "D"
+    study27(d, "G10" in on)                 # (the log page lies on G10's desk: with G10 off, no page)
     check(d, doors)
     rows = [t for t in d.placed if t["row"] != "D"]          # (the study: its own line below)
     solid = sum(1 for t in rows if t["kind"] == "solid")
@@ -705,14 +698,14 @@ def dress(p, doors):
     NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
                  f"rows on {', '.join(r for r in ROWS if r in on)}; {len(rows)} things ({solid} solid), "
                  f"{len(d.painted)} paints; the check: clear")
-    if log is not None:
-        mine = [t for t in d.placed if t["row"] == "D"]
-        NOTES.append(f"MAP27 the study: AJAR_DOORTEST27={os.environ.get('AJAR_DOORTEST27')}; "
-                     f"{sum(1 for t in mine if t['kind'] == 'thing')} of Doom's things on plinths, the switch and the marble "
-                     f"block on pallets ({len(STUDY)} tags); the finds' table with "
-                     f"{sum(1 for t in mine if t['kind'] == 'free')} finds; log {log or 'none'}; {len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} "
-                     f"solid); sector {STUDY_FLAG_SECTOR}'s user_study27 {p.sectors[STUDY_FLAG_SECTOR]['user_study27']}; "
-                     f"The Chasm's door leans in the study at {STUDY_LEAN[:2]} (sector {STUDY_LEAN[3]}); the check: clear")
+    mine = [t for t in d.placed if t["row"] == "D"]
+    lx, ly, _a, ls = study_lean()
+    NOTES.append(f"MAP27 the study: {sum(1 for t in mine if t['kind'] == 'thing')} of Doom's things on plinths, the "
+                 f"switch and the marble block on pallets ({len(STUDY)} tags); the finds' table with "
+                 f"{sum(1 for t in mine if t['kind'] == 'free')} finds; "
+                 f"{'the log page' if any(t['kind'] == 'log' for t in mine) else 'no log page (G10 off)'}; "
+                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); The Chasm's door leans in "
+                 f"the study at ({lx}, {ly}) (sector {ls}); the check: clear")
     NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
                  + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
                  + f"), {sum(1 for t in rows if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
@@ -869,7 +862,7 @@ def check(d, doors):
         for k in ("frame", "far"):
             if k in dr:                                   # (2: the Flip's PINK side, a far face alone: map_vacant.FACES)
                 keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
-    for n, (x, y, *_r) in V.lean().items():               # (The Chasm's door: in the study when it is built)
+    for n, (x, y, *_r) in V.LEAN.items():
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
@@ -932,25 +925,23 @@ def check(d, doors):
 
 # === the study (PLAN.md, "MAP27: the study, Doom's own things (Vadim, 2026-12-07; a board, nothing merged)") ======
 # How The Chasm's door is shown to lead to another world, Doom's (Vadim, 2026-12-07: "this should be some doom
-# artefacts. Pillar, standard doom switch, something like that. Not clocks or something that never appeared in
-# doom."). By the switch AJAR_DOORTEST27: unset or 0 none (the level as it was, file for file); D the study with the
-# log page (its first text), D2 the same with its second text, D0 the study without the page. The Chasm's door leans
-# in the console room 55 (id's sectors 54 to 57, behind id's door 69, an arch: line 516 on its east) instead of the
-# cave: against the west wall, facing the way in (STUDY_LEAN). Before it, on the north side of the way from the arch
-# to the door, Doom's own things that the Institute brought back through it, each on a plinth of the Institute's make
-# with its numbered tag on the plinth's front edge (STUDY: in the tags' order), all facing that way: a row of three
-# nearest it (the techno lamp, its light on the door; the barrel; the skull pillar), two behind them, between (the
-# tall green firestick, the tall green pillar), and at the back the short blue firestick and the switch on its pallet.
-# Plinths 40 square and 12 high (gfx_study27), the switch's pallet 80 by 32; 72 clear between any two and between
-# the rows, so that a way 64 wide still runs between them wherever one ran (eve27's check, on its grid of 4: the
-# room's north end, its steps and the desk, stay reached); the way from the arch to the door is clear, 64 before the
-# door. A row or an arc before the door itself does not fit: it stands
-# 72 north of the lift 59 (line 946, y -768), and eve27's check keeps everything 96 from the lift and from the door's
-# lean, so the floor south of y -672 and within 96 of the door is bare; east of the door is the way in.
-# The log page lies on the room's desk (G10's deskbare, at (200, -110) on the steps 57), read by USE.
-STUDY_FLAG_SECTOR = 134                   # the eve's start room: its user_study27 (1 built, 2 log 2, 4 no page) and
-                                          # user_doorleanx, user_doorleany (the tests: study27.zs AjarStudy27.Lean)
-STUDY_LEAN = (-32, -696, 0, 55)           # x, y, facing (east), sector: MAP10's
+# artefacts. Pillar, standard doom switch, something like that. Not clocks or something that never appeared in doom.";
+# his pick on the board the same day: everything, log 1, the switch SW1COMP). The Chasm's door leans in the console
+# room 55 (id's sectors 54 to 57, behind id's door 69, an arch: line 516 on its east), not in the cave: against the
+# west wall, facing the way in (map_vacant.LEAN[5]: the one place that says so). Before it, on the north side of the
+# way from the arch to the door, Doom's own things that the Institute brought back through it, each on a plinth of the
+# Institute's make with its numbered tag on the plinth's front edge (STUDY: in the tags' order), all facing that way:
+# a row of three nearest it (the techno lamp, its light on the door; the barrel; the skull pillar), two behind them,
+# between (the tall green firestick, the tall green pillar), and at the back the short blue firestick and the switch
+# on its pallet. Plinths 40 square and 12 high (gfx_study27), the switch's pallet 80 by 32; 72 clear between any two
+# and between the rows, so that a way 64 wide still runs between them wherever one ran (eve27's check, on its grid of
+# 4: the room's north end, its steps and the desk, stay reached); the way from the arch to the door is clear, 64
+# before the door. A row or an arc before the door itself does not fit: it stands 72 north of the lift 59 (line 946, y
+# -768), and eve27's check keeps everything 96 from the lift and from the door's lean, so the floor south of y -672
+# and within 96 of the door is bare; east of the door is the way in. The log page lies on the room's desk (G10's
+# deskbare, at (200, -110) on the steps 57), read by USE.
+STUDY_FLAG_SECTOR = 134                   # the eve's start room: its user_study27 (1: built) and user_doorleanx,
+                                          # user_doorleany (where The Chasm's door leans: the tests, study27.zs Lean)
 STUDY_FACE = 270                          # the plinths' fronts and tags: south, to the way in
 STUDY = (("lamp", 208, -575), ("barrel", 96, -575), ("skullcol", -16, -575),
          ("greentorch", 40, -463), ("greencol", 152, -463),
@@ -970,20 +961,10 @@ STUDY_PAGE = (12, -2)                     # (along the desk, out of its back's m
 STUDY_SECTORS = (54, 55, 56, 57)
 
 
-def study_setting():
-    """None, or the study's log: 1, 2 or 0 (no page), by AJAR_DOORTEST27."""
-    v = (os.environ.get("AJAR_DOORTEST27") or "").strip().upper()
-    if v in ("", "0"):
-        return None
-    logs = {"D": 1, "D2": 2, "D0": 0}
-    if v not in logs:
-        raise ValueError(f"AJAR_DOORTEST27={v}: D, D2 or D0 (the study with log 1, log 2, no page), or 0")
-    return logs[v]
-
-
 def study_lean():
-    """The Chasm's door's place on the eve when the study is built (MAP10's x, y, facing, sector); None: the cave."""
-    return STUDY_LEAN if study_setting() is not None else None
+    """Where The Chasm's door leans on the eve (MAP10's x, y, facing, sector): map_vacant.LEAN[5], in the study."""
+    import map_vacant as V
+    return V.LEAN[5]
 
 
 def _sput(d, kind, key, x, y, z=0, angle=0, args=(), h=1):
@@ -1023,10 +1004,10 @@ def _box(d, x, y, W, D, H, top, front, back, end, z=0, front_kind="wall", face=S
     return P
 
 
-def study27(d, log):
+def study27(d, page=True):
     """The study: Doom's things on their plinths with their tags, the switch on its pallet, the page on the desk."""
     import gfx_study27 as S
-    lx, ly, _a, _s = STUDY_LEAN
+    lx, ly, _a, _s = study_lean()
     for n, (key, x, y) in enumerate(STUDY, 1):
         if key in ("switch", "marble"):
             P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end")
@@ -1056,11 +1037,11 @@ def study27(d, log):
     for i, (key, _n, _w, sc) in enumerate(S.FINDS):
         _sput(d, "free", key, *P((i - (len(S.FINDS) - 1) / 2) * S.FT_STEP, 1), S.FT_H, tf, (S.index(key), sc),
               S.height(key))
-    if log:
+    if page:
         import gfx_eve27body as Bd
         dx, dy = STUDY_DESK
         u, v = STUDY_PAGE
-        _sput(d, "log", "page", dx + u, dy + v, Bd.DESK_H + 0.5, 270, (S.index("page"), 0, log))
+        _sput(d, "log", "page", dx + u, dy + v, Bd.DESK_H + 0.5, 270, (S.index("page"),))
     p = d.p
-    p.sectors[STUDY_FLAG_SECTOR]["user_study27"] = 1 | (2 if log == 2 else 0) | (4 if log == 0 else 0)
+    p.sectors[STUDY_FLAG_SECTOR]["user_study27"] = 1
     p.sectors[STUDY_FLAG_SECTOR]["user_doorleanx"], p.sectors[STUDY_FLAG_SECTOR]["user_doorleany"] = lx, ly
