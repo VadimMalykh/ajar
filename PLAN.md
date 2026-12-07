@@ -44635,6 +44635,39 @@ the Flip's sprite at every angle while hung (seen at the front and at two slants
 
 ## MAP27: the handover of 2026-12-07 (the session that builds the second version, to the next)
 
+**State at 17:45 on 2026-12-07 (read this first; the two numbered tasks below are as they were at noon).**
+
+- **The study is in main** (87ff5da, built and pushed 17:41): his pick as quoted under 2 below, the study
+  unconditional, the switch SW1COMP, the model with the door's start in W (77761 states, ok). Its last round on
+  main's code: MODE 1 to 8: 85, 38, 52, 61, 15, 69, 65, 11; 10: 18; 11 at skill 1 and 3: 43; 14: 17; 15: 3; HINGE
+  1: 30, 10: 59. Task 2 below is done; nothing of it is left but his play.
+- **`map27-gate` is not merged.** Branch at fa6ece0: stages (b) and (c) built and accepted from its sheet
+  (cb3af92, the four look fixes in: the hole's wall, the warm sign AFTER, the gatehouse as a room, the row as three
+  frames), then the study merged in (7d2a2be): the gate's left leaf L leans in the study at `map_vacant.LEAN[8]`,
+  M in the store, R with door 3 on platform 31; the model `puzzle27v2` VARIANT BS ok=1 (201858 states, 150086
+  without kills; way out 10 moves, secret 14 + lever, both 4 journeys); the study's modes 14 and 17 kept, the
+  gate's are 18 the gate, 19 the tenant and timing, 20 refusal and again, 21 the burst wall, 22 save and load, 23
+  views. **Not yet run on that tree: the art build and every test** (the build was stopped three times for the
+  PC's memory; map27test.zs as merged has not been compiled). The worker (agent a6f12c75ca4081326) runs them as a
+  check; then `wt.sh turn ajar map27-gate` (behind map28-hill, which brings code), one round on the merged tree
+  (art build with AJAR_QUICK, classic build, MAP27 MODE 1 to 8, 10, 11 twice, 14, 15, 18 to 22, views 17 and 23,
+  HINGE 1, 10, 17 to 23, 25), `wt.sh merge`, and "Owed" struck for the gate, the tenant and the secret behind
+  the burst wall. A round takes about two hours on the loaded machine, which is the whole turn: start it at once.
+- **Measured for his play** (MODE 19, tics of 1/35 s from the gate being whole): the line "The gate is whole. /
+  Something big is coming through."; the mastermind wholly in at 157 to 184, first shot at a player in sight at
+  190 to 220; out of the hall by the Flip's PINK side at 94, in the night room at 125. **The secret way then
+  crosses the hall twice with the tenant alive in it** (to the pocket with the found door, about 1800 units, and
+  back from the found room; killing it shuts the wall AFTER): no test plays that, the scripted player is held
+  unhurt. The hall has no cover. This is the first thing to ask him after he plays.
+- **Asked of him, no answer yet (17:45):** the log page's entry 1 begins "Door 5." and the level has no door 5 now
+  (the study's subject is "the gate's left leaf"); entry 2's "This door" is one leaf of three. Suggested: drop
+  "Door 5." and keep the rest. The page is his pick as written: change nothing without his word.
+- Still weak in the gate's look: at a close slant the hole's 32-deep soffit shows grey above the edge; from 600
+  away the gatehouse's floor is a sliver through the 128-high opening.
+- The PC's memory: his other projects' Maven builds (4 to 5 GB each) and local stacks fill RAM and swap several
+  times an hour; the session's Monitor on MemAvailable under 2500 MB fired five times this afternoon and each time
+  the session stopped its own least urgent container and nothing else.
+
 Vadim, 2026-12-07: "Could you handover when it's convenient time". Written by Claude (Fable), session `ajar-15`. It
 says where MAP27's second version stands and what the next session does first. Everything "decided" below is in the
 sections named; this note adds no decision.
