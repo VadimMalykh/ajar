@@ -50,7 +50,36 @@ that map, in a part added for it where that keeps the old proof whole.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
-  the rest): MAP29's design waits on it.
+  the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
+  lab"; map BLANK, the door type, the solver's rule: "The blank door lab (built 2026-12-06)", at the end; headless
+  only, not played by hand). **Still owed: MAP08's design, to him, then MAP08's new version.** The door as the lab
+  has it is Claude's (Fable's) design, told to Vadim when the lab was started and not answered by him:
+  - *The cut leaves the door in the hand*: USE at an empty plain frame with an unpainted blank makes that frame its
+    far side and the door stays carried (hung in its own far side it would lead nowhere, and a shut leaf there would
+    look the same as the far side's shut face). The frame is spent: a far side, it takes no door again.
+  - *For good, no undo.* So a level with a blank has to be built so that no cut loses; the lab's level is, by the
+    solver, and needed a fourth frame in its pit for it.
+  - *Two blanks, chalked I and II; a frame that paints* (a plate beside it): a blank cut there is that colour's door
+    from then on (the lab: VIOLET). That is what MAP29 wants ("a blank hung in the hall's frame is RED").
+
+  What the lab found that MAP08's design has to reckon with:
+  - *An uncut blank fills the hands until it is cut.* The player puts a door down only into a frame, and the one
+    thing a frame does with an uncut blank is to be cut by it. With three frames in the lab's pit the solver found
+    120 stuck states, the one it printed being this: an uncut blank in hand where no empty plain frame is left. In
+    the showroom (two frames, a place doors do not leave) that is the first thing to prove.
+  - *The solver refuses a blank together with a thief, a nailer, a lift, an old door or times*; MAP08 has none of
+    these (its Stray pool and its dash the rule takes). MAP29 (the town THEN) has times: what a cut means across
+    times is not decided and not built ("The blank door lab", B7): a second lab, with MAP29's outline.
+  - *A painted blank's far side is its frame, not 200 + colour*: a brass way-out frame and every `only` frame know
+    a colour door by that number, so a painted blank never makes a way out as that colour's door would, and a
+    route board's lamp would be shared with a real door of the colour ("The blank door lab", B5). For MAP29.
+  - *Unpainted, its `Colour()` reads as the ten-year door's* (14 and 15 clamp to 11) wherever code goes by
+    `Colour()`: the frames' lamps, the ambush cause, the jigsaw lock. Nothing in the lab meets it; to mend with
+    the first level that has one of these and a blank.
+  - *On the automap* a spent frame looks like any empty frame's recess.
+
+  For him, with the lab played (`MAP=BLANK ./run.sh`): the cut in the hand, or the door hung shut in its frame; "for
+  good", or a place where a cut is undone (a plane in the showroom); the names "BLANK I" and "BLANK II"; the look.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
@@ -619,7 +648,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
-   lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
+   lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
+   blank door lab", at the end; MAP08's design is next), since MAP29's design waits on
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
@@ -41095,7 +41125,7 @@ secret or sight. Where only a lab has it, that is said.
 | 52 | MAP20's left-handed bath as a room of play | the bath behind one pane (L13013-13020) | USED | The cell under the deep end, a secret (L32562-32583; built L32809) | - |
 | 53 | Conveyors that deliver monsters or barrels through a door | "a belt that ends at a frame delivers ... monsters to the player" (L3999-4001; L4461-4463) | USED | MAP17 "the line delivers" (L50-56; L37685); MAP24's belt crates THEN heaped NOW (L23235-23237, L23946) | - |
 | 54 | Ajar's own company in a level with two times | named (L17634, L21764-21765) | PARTLY | MAP24's lodger, NOW only, gone while an old door hangs in its frame (L30011-30015, L30071-30073) | Thief, lodger or others acting at both times; still owed in MAP21 (L122) and MAP22 (L132) |
-| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245) | The rule and the blank door |
+| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245.) The blank door has its lab since 2026-12-06 (map BLANK, "The blank door lab"), and is in no level yet: MAP08 is to have it first. | The rule and the blank door |
 | 56 | Doom's own doors off their hinges (kept for 27) | "Doom's own doors taken off their hinges is kept for 27 or later" (L30202-30203; concept L37950-37953) | PARTLY | MAP27 has the mechanic (the house's doors re-hung on the eve, old AFTER) but its doors on the eve are the Institute's ordinary doors, so it reads as MAP24's law (L40702-40706) | Unhinging a door that looks like Doom's |
 | 57 | Glass that shows one way (MAP23) | "glass that shows one way (the one-sided doorway in a fight)" (L12000-12001; L17154) | USED | MAP23 (L22742-22745, L36081-36085) | see row 40 |
 | 58 | The bus again (MAP22) | "the teleporter bus ... completely new bus" (L18949-18954) | USED | MAP22 (L20656-20660) | - |
@@ -43507,3 +43537,163 @@ The bodies were seen only in the software-GL container (llvmpipe), not in Vadim'
 a 3D floor have GZDoom's left-over bug (PLAN, earlier); no eve sector with a body has one, not checked one by one.
 What still reads weak: the filing cabinets' two open drawers (black in MAP14's picture) look like holes in a box;
 the lathe as a box is plain; in view 3 (his note_image7) the open green door fills the right third, as in his.
+
+
+## The blank door lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `blank-lab`, from the session's brief (B1 to B7). Map BLANK ("Ajar: the blank
+door lab"), `MAP=BLANK ./run.sh`, `MAP=BLANK MODE=1..5 tools/smoke.sh <dir>`. Files: tools/map_blank.py (the level),
+tools/gfx_blank.py (the leaves, the back, the paint plates), src/zscript/blank.zs (AjarBlank, the rule; AjarSpentFrame;
+AjarBlankPaint, map thing 20340 (20310 until the merge with main, whose MAP27 store has 20310 to 20312: the plate then gave no colour); AjarBlankLook), src/zscript/blanktest.zs (BlankTest, MODE 1..5; BlankDummy,
+BlankZombie, BlankTestDone), tools/smoke_BLANK_1..5.cfg, tools/blank_solve_check.py; changed: tools/solve.py (the
+blank door's rule), tools/build.py (MAPS["BLANK"]), tools/gfx.py (calls gfx_blank), src/mapinfo.txt (BLANK, its
+handler, DoomEdNum 20340), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label, Show;
+AjarHandler.UseFrame, TakeLeaning, the test dispatcher stands down for BLANK, the status bar's door in hand),
+src/zscript/enemies.zs (the thief skips an uncut blank; the door on its back shows a blank's own leaf). **The package
+differs from main's build only by these:** maps/BLANK.wad, sprites AJBIA0, AJBJA0, AJBLA0, AJBMA0, textures AJBLK1,
+AJBLK2, AJBLKP1..6, zscript/blank.zs and blanktest.zs are new; mapinfo.txt, zscript.zs, zscript/ajar.zs and
+zscript/enemies.zs differ; cvarinfo.txt, zscript/classic.zs, map27.zs and map27test.zs differ as well, but by main's
+merge of map27-chasm-entering (2445476), which main's package (built from 2445476^1) did not have yet; every other
+entry, every other map's wad among them, is byte for byte as main's. Run headless only (docker, software GL):
+**not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short: the blank door works as briefed, with one frame more in the pit than the brief's level.** Uncut it is
+picked up and carried as any door; put to an empty plain frame it cuts that frame as its far side for good and stays
+in the hand; the frame is spent (no door, ever, and no frame to anything that walks the frames); from then on it is a
+colour door whose far side is that frame; a painting frame makes it that colour's door. The lab proves solvable in
+5 door actions with no stuck state and nothing losable, and the long way after a bad cut is played to the end.
+
+### The level as built
+
+- **The shop** x 0..768, y 0..512, ceiling 160. The player starts at (384, 96) facing north. BLANK I leans at
+  (160, 40), BLANK II at (608, 40). Frame 101 in the north wall (x 352..416), frame 102 in the west wall (y 192..256).
+- **The stairs** (y 192..320, x 768..1024, 8 steps of 16) up to **the gallery** x 1024..1280, y 0..512, floor 128:
+  frame 103 in its north wall (x 1120..1184), frame 104 in its east wall (y 224..288) with the VIOLET paint plate
+  beside it (y 304..336, AJBLKP5) and AjarBlankPaint (args 104, 5). Its south side a railing (AJGRIL, blocking) with a
+  gap x 1088..1216: a drop of 128 into
+- **the pit** x 960..1408, y -512..0: frames 105 (x 1056..1120) and 106 (x 1248..1312) in its south wall, 107
+  (y -288..-224) and **108 (y -128..-64)** in its east wall; RED leans at (1184, -472). Out on foot only by a squeeze
+  (empty hands) in its west wall (y -256..-208) and a passage to the shop's south-east corner.
+- **The night room** `ajarmap.way_home(m, -768, 448, RED)` (no grille, no only): RED's far side 201 in its west end,
+  the brass frame 190 in its east end; a hall x -704..0, y 352..448 joins it to the shop's west wall.
+- **Frame 108 is the one frame the brief allowed adding.** With three frames in the pit the solver found 120 stuck
+  states (one: BLANK I cut at 105 and hung at 106, the player in the pit with BLANK II uncut in hand: no empty plain
+  frame there to free his hands, no way out on foot with a door). With 108: 0 stuck, nothing losable.
+
+### The rule (blank.zs; the hooks one line each)
+
+- **B1.** AjarDoor args[1] 14 (BLANK I) or 15 (BLANK II), args[0] 0. Picked up uncut it says "A BLANK door: nobody has
+  painted it yet. / The first frame it hangs in is where it opens onto, for good." Leaning and hung: AJBI / AJBJ
+  (pale planed wood, primer streaks, a bare knob, the numeral chalked), nailed AJBL / AJBM (made, not used: no
+  nailer here), a weak neutral white glow (D8D8D0, 48); its back and the picture in hand AJBLK1 / AJBLK2.
+- **B2.** USE at an empty plain frame (no args[1..4], not a secret frame, no plate of shut.zs) with an uncut blank in
+  hand: args[0] = the frame's line id; the frame's line is shut with the door's back (Link to 0); the AjarFrame is
+  destroyed and an AjarSpentFrame takes its tid (its mouth's Thing_Activate reaches it; the tic it is born it ignores
+  the USE that made it); the set sound; "The BLANK I door takes this frame for its far side, for good. / Hung in any
+  other frame, it opens onto here." Refused, the door uncut in hand: a frame holding a door, "A BLANK door takes an
+  empty frame for its first."; any other frame, "A BLANK door will not take this frame." (the brass frame 190).
+- **B3.** A spent frame says "This frame is the BLANK I door's far side now. / A far side takes no door." to any USE,
+  whatever is in hand. Being no AjarFrame, UseFrame, the lodger, the thief and FindFrame never find it.
+  A thief never picks up an uncut blank (enemies.zs), so it never takes one down, hangs one or cuts one.
+- **B4.** Cut, it goes through Hang and Unhang as a colour door: FarAt gives args[0] (a blank is not then.zs's
+  Placed), both ends linked, every ordinary line said with its label ("You pick up the BLANK I door.", "You unhinge
+  the BLANK I door.", "You swap the RED door for the BLANK I one.").
+- **B5.** Cut at a frame with an AjarBlankPaint (args[0] the frame, args[1] a colour 1..6): args[1] becomes the colour
+  and it IS that colour's door from then on (label, leaf AJD5, glow, back AJDR5, picture in hand), far side the frame:
+  "The BLANK II door takes this frame, and its colour: / it is the VIOLET door now, and opens onto here for good."
+- **B6.** StrayPool takes it unchanged: a cut blank's frame is in the pool, free while the blank hangs nowhere; an
+  uncut one (args[0] 0) never.
+
+### The solver (tools/solve.py)
+
+A door with `blank=True` (it must lean, `lean=region`) has no far side until cut: the state has one entry per blank,
+None or the frame cut. The move "cut X at F" (1 action) with X uncut in hand at an empty frame F of the region that is
+plain (not `only`/`stays`, not the home frame or a chain's, not the secret frame, no time frames, no twins); F is spent
+from then on (no hang, no take, no draw). Through a hung cut blank: its frame and the cut frame. The Stray pool takes
+the cut frame of a blank hanging nowhere; the dash (`_run`) goes by the cut frame, not 200 + colour. `lost()` and
+`secret()` see the cut as for good. Refused (ValueError): times, an old door, a lift, a thief, a nailer.
+**BLANK's proof line:** `BLANK: solvable in 5 door actions, 64286 states, 0 stuck` (pick up BLANK I, cut BLANK I at
+101, walk to pit, hang BLANK I in 105, pick up RED, through BLANK I to shop, walk to night, hang RED in 190; can be
+lost for good: nothing). Every other level's proof lines are as main's build/proofs.json (23 of 23).
+`tools/blank_solve_check.py`: `blankSolve checks=20 failed=0` (the lab: 5, none stuck, nothing lost, a cut in the
+steps; from the bad cut at 105 the way out in 6 door actions more; three pit frames: 120 stuck, the information;
+one pit frame and one blank: stuck with the blank cut, the night room and the shop lost; the pool: a cut blank's frame
+drawn only while it hangs nowhere, an uncut one never; six refusals; the dash 264 by the cut frame, over its limit
+without it).
+
+### What each mode showed (MAP=BLANK, the summary lines)
+
+`viewsDone=1 checks=21 failed=0` (MODE 1), `ruleDone=1 checks=54 failed=0` (2), `passesDone=1 checks=25 failed=0`
+(3), `blankDone=1 checks=11 failed=0` (4), `longWayDone=1 checks=16 failed=0` (5). MAP08 MODE 1 (51 lines) and MAP12
+MODE 1 (44 lines) print the same lines as with main's package (as sets: the order of ambusher lines and of a few
+checks in the same tics changes from run to run, with main's package too).
+
+1. **Views** (16 shots): the two blanks leaning, close; frame 101 before the cut, BLANK I in hand (status bar), 101
+   after the cut (BLANK I's shut back); BLANK I hung at 105, its leaf at the jamb, the shop through it; 101's opening
+   onto the pit, no leaf; frame 104 and its VIOLET plate, the cut (VIOLET's shut back, the VIOLET door in hand), VIOLET
+   hung at 103. **On the automap a spent frame and a cut blank's far side show as any frame's recess** (a notch 64
+   wide, 16 deep): nothing tells them from an empty frame.
+2. **The rule**, every point by real USE presses: B1 (labels, look, first line, one door at a time, not in the pool);
+   B2 refusals (RED hung in 102 by the test; the brass frame by script and by USE), the cut at 101 (line, args[0],
+   spent, the door's back, now in the pool); B3 at the spent frame with BLANK I, empty hands, RED, uncut BLANK II
+   (each refused, said 4 times); B4 hung at 105, linked both ways, walked both ways (out 79 in front of the other
+   frame, facing out), RED carried through, unhung (105 empty, 101 shut with BLANK I's back), walked into 101 and
+   stopped, hung again at 106 and walked, swapped into 102 for RED (still onto 101), walked both ways; B5 BLANK II cut
+   at 104 is VIOLET (args 104 5, its line, its look), refused at its own spent frame with VIOLET's name, hung at 103
+   and walked both ways; both cut and hung at once (102-101, 103-104), one taken down, the other stays.
+3. **What passes** (BLANK I cut at 101, hung at 105): a monster (a still zombie stepped by TryMove) 105 to 101 and
+   101 to 105, one crossing each; a hitscan and a rocket each way hit a dummy 120 past the other end, and nothing
+   passes with the blank down; a weapon's noise in the pit wakes an imp in the shop through the link and not with the
+   blank down (**with test scaffolding**: the lab's pit is joined to the shop by the gallery and the squeeze, so the
+   test makes the two-sided lines of the pit and the sectors next to it block sound for the two checks, 12 lines);
+   a lodger allowed frame 101 only (spent) stays inside 240 tics, one allowed 102 comes out at 102; a Stray door hung
+   in 102 opens onto 101 while BLANK I hangs nowhere (and is walked both ways, and shuts), has nowhere to open while
+   BLANK I hangs and RED hangs, and with RED leaning opens onto 201, not 101; a thief (args[1] 1) leaves uncut BLANK
+   II leaning before it (210 tics), the control takes the cut BLANK I (and hangs it in 102).
+4. **The walk** by the player's own moves: BLANK I taken, cut at 101, up the stairs, the drop, hung at 105, RED taken,
+   through BLANK I to the shop with RED, the hall, RED in the brass frame, the level ends (tic 861).
+5. **The long way**: BLANK I carried uncut into the pit and cut at 105 (the bad cut); hung at 106 (onto 105) to free
+   the hands, RED taken, swapped into 106 for BLANK I; through RED to the night room with BLANK I, the hall, BLANK I
+   hung at 101 (onto 105), through it to the pit, RED taken down from 106, back by 105 to the shop, the brass frame,
+   the level ends (tic 1411).
+
+### B5: what finds a far side by colour (a painted blank's far side is its frame, not 200 + colour)
+
+- `ajarmap.far_id(colour)` = 200 + colour and the solver's dash legs keyed by `200 + c`: the solver goes by the cut
+  frame (`_run`'s far map); a map's own legs for a painted blank must name its frame.
+- then.zs: `Placed` is true for args[1] 1..6, so a painted blank IS Placed: on a map with times FarAt gives its
+  FarCopy (args[0] + THEN_ID * t), copies a map never built for a cut frame; OldHang makes old selves for it.
+- the route board: `Lamp(800 + args[1], ...)` (ajar.zs BoardTick) lights the colour's lamp for the painted door; with a
+  real door of the same colour both drive the one lamp. Frame lamps (`600 + id`) use `Colour()`.
+- `DoorOf(colour)` (doomlab.zs and the tests) returns the first door of that colour: ambiguous with a real door of
+  the same colour.
+- `way_home`'s brass frame has args[1] = far_id(colour): ComeHome wants args[0] == 200 + colour, so a painted blank
+  never comes home there (a real RED does); `only` frames (args[4] 1, 5) compare FarAt with args[1] the same way.
+- the ambush causes 11..16 by `carried.Colour()`, MAP25's theatre (YELLOW_C), jigsaw.zs's reading, map24.zs's paint
+  and map34.zs's trim go by `Colour()`: a painted blank counts as that colour.
+- PlaceTex: a painted blank's frame shows AJDR<c> when nothing is open onto it; a real door of that colour has its own
+  far side, untouched.
+
+### B7: not built for (what the code would need)
+
+- **Times** (then.zs): `Placed`/`FarAt` exclude an unpainted blank (args[1] 14, 15) but take a painted one; a cut at
+  one time would need the frame spent at that time only or at all times (FarCopy, ClockedRefuses, OldRefuses and the
+  machine are not consulted by the cut); OldHang's old selves of a blank; GhostDoors (plate.zs) replay.
+- **Lifts**: a lift's frames carry a tag and ride with the car; a cut frame in a car would need its AjarSpentFrame
+  to ride too, and the car's links (chainHung) to know a spent frame.
+- **The nailer**: ShowDoor has the nailed sprites (AJBL, AJBM) but nothing was tested; a nailed uncut blank would
+  need a rule (it has no far side to show).
+- **The thief**: done for an uncut blank (never taken); a cut one is a door like any other.
+- `Colour()` clamps an unpainted blank's args[1] to 11 (TEN-YEAR) wherever code uses it: the frame lamps on a route
+  board, the ambush cause, jigsaw.zs; each would read a blank as the ten-year door.
+- **The solver** refuses times, an old door, a lift, a thief and a nailer with a blank on the map.
+
+### Departures from the brief
+
+- Frame 108 added in the pit (the allowed cure; see above).
+- MODE 3's noise checks need the test's sound-blocking scaffolding (the lab's level carries noise round by the gallery
+  and the squeeze).
+- MODE 5 plays the brief's long way (BLANK I hung at 101 onto the bad cut); the solver's shortest way out after the
+  bad cut uses the brass frame and is checked in blank_solve_check.py.
+- BlankTestDone (an inventory token): ajar_autotest is a server cvar, so setting it to 0 at the level's end takes
+  effect only after BLANK (its own next) has begun again; the token stops the test there.

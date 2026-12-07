@@ -1142,3 +1142,22 @@ DoomEdNums
 	20321 = AjarEve27PartWall
 	20322 = AjarEve27PartFlat
 }
+
+// The blank door lab (tools/map_blank.py; src/zscript/blank.zs the door, blanktest.zs the tests; PLAN.md, "The blank
+// door lab"): an unpainted door that takes the first empty frame it is put to as its far side, for good. MAP=BLANK
+// ./run.sh; MAP=BLANK MODE=1..5 tools/smoke.sh.
+map BLANK "Ajar: the blank door lab"
+{
+	next = "BLANK"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "BlankTest"
+}
+
+DoomEdNums
+{
+	20340 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
+}

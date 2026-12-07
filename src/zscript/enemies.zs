@@ -296,7 +296,7 @@ class AjarThief : AjarWorker
 		pack.bInvisible = !alive || !loot;
 		if (alive && loot)
 		{
-			pack.sprite = GetSpriteIndex(spr[loot.Colour()]);
+			pack.sprite = AjarBlank.IsBlank(loot) ? AjarBlank.Sprite(loot) : GetSpriteIndex(spr[loot.Colour()]);     // (a cut blank: blank.zs)
 			pack.SetOrigin((pos.xy - AngleToVector(angle, 7), pos.z + 6), true);
 		}
 		eyes.bInvisible = !alive || !cam || abs(DeltaAngle(angle, AngleTo(cam))) > 50;
@@ -359,7 +359,7 @@ class AjarThief : AjarWorker
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
 		{
-			if (d.carried || d.IsStray()) continue;      // a Stray door is nothing to a thief
+			if (d.carried || d.IsStray() || AjarBlank.Uncut(d)) continue;      // a Stray door is nothing to a thief, nor an uncut blank (blank.zs)
 			if (!d.frame)
 			{
 				if (!loot && d != avoid && (!own || (seen && Porters(d))) && CanReach(d.pos.xy)) leaning.Push(d);
