@@ -400,6 +400,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   **Built and merged, 2026-12-07: The Chasm at war at both hours, one place** ("MAP27: The Chasm at war at both
   hours, one place"): tenants at every skill (4 at skills 1 to 3, 10 at 4 and 5), kills, items and raised pits the
   same from both hours (two copies kept in step), its tenants kept in. Not played by Vadim yet; the fight not tuned.
+  **The board of 2026-12-07 refused in part** (Vadim: "No, we discussed that this should be some doom artefacts.
+  Pillar, standard doom switch, something like that. Not clocks or something that never appeared in doom."): the test
+  station with its clocks, the gauges and the time ruler are out; the study (The Chasm's door in the console room)
+  is being rebuilt on a board with Doom's own things only (task `map27-door-tests`); whether the log page stays as
+  words is asked of him. "MAP27: the handover of 2026-12-07", at the end.
   "MAP27: the door explained by the log and by play", at the end.
 - **A: The Chasm's look is not changed** (Vadim, 2026-12-06: "For Chasm's option - as it is now"); the door itself
   is to be explained, perhaps by a schema on the wall (his thought, "Not sure actually"). Claude's proposals and the
@@ -44534,6 +44539,80 @@ the lever; AFTER again the night room, the store, the teleporter, the found door
 **Not checked**: the main package's build without AJAR_QUICK (it built with it, the model's lines as above); MODE 1
 at skills other than the default;
 the Flip's sprite at every angle while hung (seen at the front and at two slants).
+
+## MAP27: the handover of 2026-12-07 (the session that builds the second version, to the next)
+
+Vadim, 2026-12-07: "Could you handover when it's convenient time". Written by Claude (Fable), session `ajar-15`. It
+says where MAP27's second version stands and what the next session does first. Everything "decided" below is in the
+sections named; this note adds no decision.
+
+**In main, built and pushed (2d51e8b and before)**, none of it played by Vadim yet as far as he has said:
+- The Chasm's own music at both hours; The Chasm at war at both hours, one place.
+- The eve's furniture as bodies, the signs smaller (his play notes of 2026-12-06).
+- The gate lab on HINGE (`MAP=HINGE ./run.sh`): three leaves, the row, the gatehouse, the tenant by rule T, the
+  burst wall; rule T counts a break only after the tenant's death; the wall does not shut on a player in the pocket.
+- **Stage (a)**: the Flip (GREEN, the store | PINK, the south-east hall) in place of GREEN and PINK, doorway 2
+  walled, VIOLET in doorway 1. Way out 10 moves and 4 journeys; the secret still the shorter (6 + lever).
+
+**In flight, two tasks, each with a worker on Opus that dies with the session** (their commits stay on the branch;
+a new session reads the branch's log and the section the worker appends to PLAN.md, and briefs a new worker to go on):
+1. **`map27-gate`**: stages (b) and (c) as ONE, the final second version, variant B of `tools/puzzle27v2.py`. Why
+   one: the gate with the secret still in the cave has 816 lost states (the eve's swap of the ten-year door into the
+   found door's frame G in the cave; "stage (b): the gate: the model says no", on the branch); the final version has
+   none, so no mend was designed. The brief: The Chasm's door becomes three Doom leaves (left in the cave, middle in
+   the store, right on The Chasm's far platform); the row of three frames in the south-east hall's east wall (line
+   409, x 1984, y -128..320), any wide door hangs in it; the gatehouse by The Chasm's corridor 50, with a picture
+   that breaks visibly when the leaves are out of order (the lab's finding); the gatehouse is The Chasm (one place,
+   at war, its tenants kept in, its music); the tenant, a spider mastermind at every skill for now, by the lab's
+   rule T, with a line at the moment the gate is whole; the burst wall line 827 (x 1984, y -672..-256), the pocket
+   x 1984..2304, y -656..-272; the found door, its frame and twin, the found room, the lever and the way to MAP34
+   moved into the pocket from the cave's bay, the bay plain; YELLOW's lean on the platform moved clear of the far
+   doorway; `tools/puzzle27.py` = variant B, ok=1 required (v2's numbers: plain 10 moves with 4 journeys or 11
+   with 2, secret 14 + lever with 4); MODE 1 the plain way, MODE 7 the secret way walked whole, new modes from 17
+   for the gate and the tenant, the honest measure of how long the player has in the hall when the gate becomes
+   whole; HINGE's counts unchanged; a sheet `sheet_gate27.jpg` in its scratch. State when this was written: the
+   model on variant B committed (2006671), the geometry committed (22661b9), the rest to come.
+   **When it reports**: read the report and the diff, look at the sheet at full size, then `wt.sh turn ajar
+   map27-gate` (main will have moved: the worker reruns the build and the checks on the merged tree, about an hour),
+   `wt.sh merge`, confirm "built ... pushed", strike in "Owed" the gate, the tenant, the secret behind the burst
+   wall, and tell Vadim what to look at. Still open for him: what stands in for the mastermind at skills 1 and 2;
+   the fight in the hall is not tuned.
+2. **`map27-door-tests`**: the study rebuilt with Doom's own things (his words above). The Chasm's door leans in
+   the console room (sectors 54 to 57, the Institute's look), before it a sawn-out standard Doom switch (flips on
+   USE, does nothing), two or three of id's pillars, a few more of id's decorations preferred from MAP24 and MAP10
+   (a barrel that cannot explode, the evil eye, a candelabra), Doom's own lamps if light is needed; each on a plain
+   plinth with a numbered tag (the only invented things: without them Doom's things in an Institute room read as
+   the wad showing through, his word of the "Entering" card); the log page as words only (log 1, log 2 or none);
+   A, B, C and every invented thing removed; tests MODE 14; `AJAR_DOORTEST27` = 0, D, D2, D0. **When it reports**:
+   look at `sheet_study.jpg`, copy `board/` into the session's scratchpad as one `index.html` with the pictures
+   inlined (base64), publish with `publish_files` (the first board is https://claude.ai/artifact/8LoSvbSALC7oenRngSa8Xq,
+   slug 3b73b9e8-e1f9-4ab5-89d3-82c455f31050), give him the link with a reading of the shots. **Not merged until
+   he picks.** After `map27-gate` is in main the door in the study is one of the three leaves (the cave's): merge
+   main, lean that leaf in the study instead of the cave, check the model's place (the study is in the west part,
+   from where the cave is walked to on the eve), rerun, then merge.
+
+**Asked of Vadim and not answered**: whether the log page stays as words (its text tells of a clock carried
+through); whether the plinths and tags stay; what stands in for the mastermind at skills 1 and 2; whether the study
+implies that the Institute caused the house's fate; which earlier maps get the Flip, the store, and the south-east
+hall with two closets; the errand's words; the way out to MAP28. **His play is awaited** of: The Chasm at war (the
+fight not tuned; a save and a load inside The Chasm untested by hand), the furniture (weak: the filing cabinets'
+open drawers, the lathe), stage (a) (weak: the Flip's shut sides AFTER are dark boards in dark rooms; doorway 1 can
+stand open AFTER), the gate lab (how long the tenant takes to come, 4 to 9 s).
+
+**How this session worked** (beyond CLAUDE.md and the memory notes):
+- Memory, his standing order ("Please watch memory, don't get OOM killed"): one container per worker, every
+  `docker run` with `--memory 3g --memory-swap 3g`, `free -m` before each run and wait under 4000 MB; a Monitor on
+  MemAvailable under 2500 MB, re-armed every 30 minutes while a worker runs. Once (03:15) it was 1.6 GB with the
+  swap full, from three Maven builds of his other projects: this session stopped its own worker's build and
+  restarted it over 5000 MB; other sessions' and projects' containers are never touched.
+- A worker's final report often arrives twice (the hand-back and a SendMessage); a worker resumed with SendMessage
+  after its hand-back must answer by SendMessage to "main".
+- Kept off the /data disk and off RAM: `~/data-rescue-2026-12-06/` (the sheets of the furniture, the gate lab and
+  stage (a), the first board, bundles of `map27-door-tests` and `map27-flip`). Bundle a branch there before a long
+  wait: `git bundle create ~/data-rescue-2026-12-06/<task>.bundle main..<task>`.
+- Build helpers (scratch builds, one test mode from scratch packages) live in each task's scratch `helpers/` and go
+  with it at the merge: copy them into the next task's scratch before merging.
+
 
 ## MAP28 "Return to Depot": the labs accepted; the outline of the first version (2026-12-07, Claude on Fable; the model to come, nothing built)
 
