@@ -44778,15 +44778,19 @@ the lane.
     Stopped at 5.00, before the first bus, the clock shows 5.00 NOW too: the bay up, LINE 4 down, the den shut in.
     His to find; not needed.
   - **LINE N4, 23.30 to 4.30**, a night line, up THEN as he arrives and down NOW. Its far end is a night shelter
-    with a plain frame, whose twin NOW is a room nothing has entered for forty years (a secret). Once the clock is
-    put on past 4.30 it is shut until the winder has gone round.
+    (a secret: what the night crew left). Once the clock is put on past 4.30 it is shut until the winder has gone
+    round. **No frame there**: a third frame on the depot's side would let YELLOW hang somewhere other than F,
+    and the clocked door be left hanging (seen before the model: the works halt's bay and F are the only frames
+    this side of the low road).
 - **The fitters' shop** (new; MAP22 never shows it). THEN its door from the back lane says "Locked for the night."
   NOW it is a ruin open at the back, with company, and a lodger in its one frame (the law: a frame left empty for
   forty years). Inside THEN: **one frame F, YELLOW leaning (in for fitting), benches with depth, and no stand.**
   - He hangs the clocked door in F from NOW's side and steps into the locked shop: the last time NOW can come
     after him. One frame and two doors: YELLOW can hang only where the clocked door hangs, and the swap puts the
     clocked door into his hands. There is nowhere in the shop to leave it.
-  - YELLOW's far side is where MAP22 has it: the yard's south wall, under the porch.
+  - YELLOW's far side is where MAP22 has it: the yard's south wall, under the porch. YELLOW can be carried out
+    to NOW through the clocked door, so its far side NOW exists too: a recess choked with the fallen wall, a few
+    steps deep, leading nowhere.
 - **The yard at night** (THEN only: it has no frame, so no NOW of it is built): MAP22's exactly, dark, the lamps
   and the bench lamp lit: bus A, bus B, the two benches, the first-aid post shut, the fitters' bench. Not yet
   there: the tag (it is written tomorrow). The bus gate is down and its lever says "Locked for the night." The
@@ -44812,7 +44816,7 @@ the lane.
 ### Secrets
 
 1. The megasphere on the dais AFTER (MAP25's).
-2. The night shelter's frame: the room NOW that the night line has kept shut.
+2. The night shelter THEN, reached only while the night line runs: on arrival, before the clock is put on.
 3. MAP07's cave: its lever in the transit house works THEN, the bolt is drawn at both times, and the cave THEN
    (the porters' store) is on his way down the ravine. He passes its door either way; it is open only if he
    pulled the lever before he crossed.
