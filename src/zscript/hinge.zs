@@ -867,6 +867,13 @@ class AjarHinge : EventHandler
 
 	clearscope static int LeafK(int n) { return n >= LEAF0 && n <= LEAF0 + 2 ? n - LEAF0 + 1 : 0; }
 	// the frame line id's place in the row (1..3) at either time, 0 if not the row's
+	// MAP27's row on the eve, a frame empty: the eve's empty frames' family (an empty panel between jambs under a lintel,
+	// tools/gfx_hinge.py row_frame_textures), not AJFRAME flush in the wall
+	clearscope static string RowBlank(int id, string tex)
+	{
+		if (Vacant() && tex ~== "AJFRAME" && id >= ROW0 + 2 * THEN_ID && id <= ROW0 + 2 + 2 * THEN_ID) return "AJROWF";
+		return tex;
+	}
 	clearscope static int RowOf(int id) { for (int t = 1; t <= 2; t++) { int k = id - ROW0 - THEN_ID * t; if (k >= 0 && k <= 2) return k + 1; } return 0; }
 	clearscope static bool GateNoCompany(Actor a) { return a is "AjarGateTenant"; }
 	Line RowLine(int k, int t) { return L(ROW0 + k - 1 + THEN_ID * t); }
@@ -1176,6 +1183,56 @@ class AjarHinge : EventHandler
 	// --- AFTER follows the eve: the burst wall -------------------------------------------------------------------
 	// a player AFTER with any of his box in the hole or the pocket (map_hinge.HOLE, POCKET: x 448..736, y -3472..-3216;
 	// MAP27, map_vacant.HOLE, POCKET: x 1984..2304, y -656..-272)
+	// MAP27 (the dressing as HoleTick lays it): the lab's 6, MAP27's 4 more rubble and the glow
+	int HoleDressWant() { return Vacant() ? 11 : 6; }
+	// MAP27: the pocket and the hole lit warm while burst (The Chasm's red), as built when whole (map_vacant.pocket)
+	Array<int> pocketWas;
+	void PocketLit(Sector hole, bool burst)
+	{
+		Sector pk = level.PointInSector(hole.centerspot + (160, 0));
+		if (!pk || pk == hole) return;
+		if (pocketWas.Size() < 2) { pocketWas.Push(pk.lightlevel); pocketWas.Push(hole.lightlevel); }
+		pk.SetLightLevel(burst ? POCKET_LIT : pocketWas[0]);
+		hole.SetLightLevel(burst ? POCKET_LIT : pocketWas[1]);
+		pk.SetColor(burst ? POCKET_COLOUR : Color(255, 255, 255));
+		hole.SetColor(burst ? POCKET_COLOUR : Color(255, 255, 255));
+	}
+	const POCKET_LIT = 208;
+	const POCKET_COLOUR = 0xFFB08A;
+	// MAP27: each of the hole's two faces wears its broken picture on its outer side only, laid as the wall about it
+	// lies (tools/gfx_hinge.py hole27: the hall's face AJGHOL27, a piece of id's line 827 at offset 144 under the hall's
+	// ceiling; the pocket's face AJGHOL2P, the pocket's own wall from 0 under its ceiling), so that from either side the
+	// wall runs unbroken up to the ragged edge (on both sides of one face the far one's edge showed through as a pale
+	// column; one face alone left the other a plain rectangle). The hall's face is the one onto the sector of more lines.
+	void HoleFaces27(Sector s, bool burst)
+	{
+		Line face = null;
+		for (int k = 0; k < s.lines.Size(); k++)
+		{
+			Line l = s.lines[k];
+			if (!l.backsector) continue;
+			Sector o = l.frontsector == s ? l.backsector : l.frontsector;
+			Sector fo = face ? (face.frontsector == s ? face.backsector : face.frontsector) : null;
+			if (!face || o.lines.Size() > fo.lines.Size()) face = l;
+		}
+		TextureID none;
+		none.SetNull();
+		int n = 0;
+		for (int k = 0; k < s.lines.Size(); k++)
+		{
+			Line l = s.lines[k];
+			if (!l.backsector) continue;
+			int outer = l.frontsector == s ? 1 : 0;
+			Side sd = l.sidedef[outer];
+			if (holeOff.Size() <= n) holeOff.Push(sd.GetTextureXOffset(Side.mid));
+			l.sidedef[0].SetTexture(Side.mid, none);
+			l.sidedef[1].SetTexture(Side.mid, none);
+			if (burst) sd.SetTexture(Side.mid, TexMan.CheckForTexture(l == face ? "AJGHOL27" : "AJGHOL2P", TexMan.Type_Any));
+			sd.SetTextureXScale(Side.mid, 128.0 / max(1.0, l.delta.Length()));
+			sd.SetTextureXOffset(Side.mid, burst ? 0 : holeOff[n]);
+			n++;
+		}
+	}
 	static bool PlayerBehindWall()
 	{
 		bool v = Vacant();
@@ -1212,36 +1269,20 @@ class AjarHinge : EventHandler
 		}
 		holeBurst = burst;
 		holeChanges++;
-		TextureID tx;
-		if (burst) tx = TexMan.CheckForTexture("AJGHOLE", TexMan.Type_Any); else tx.SetNull();
-		// (MAP27: the picture on the hall's face only, both its sides: on both faces, 32 apart, the far one's ragged edge
-		// showed through the near one at a slant as a pale column; the hall's face is the one onto the sector of more lines)
-		Line face = null;
-		if (Vacant())
+		if (Vacant()) HoleFaces27(s, burst);
+		else
+		{
+			TextureID tx;
+			if (burst) tx = TexMan.CheckForTexture("AJGHOLE", TexMan.Type_Any); else tx.SetNull();
 			for (int k = 0; k < s.lines.Size(); k++)
 			{
 				Line l = s.lines[k];
 				if (!l.backsector) continue;
-				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
-				Sector fo = face ? (face.frontsector == s ? face.backsector : face.frontsector) : null;
-				if (!face || o.lines.Size() > fo.lines.Size()) face = l;
-			}
-		for (int k = 0; k < s.lines.Size(); k++)
-		{
-			Line l = s.lines[k];
-			if (!l.backsector) continue;
-			if (face && l != face) { TextureID none; none.SetNull(); l.sidedef[0].SetTexture(Side.mid, none); l.sidedef[1].SetTexture(Side.mid, none); continue; }
-			l.sidedef[0].SetTexture(Side.mid, tx);
-			l.sidedef[1].SetTexture(Side.mid, tx);
-			double sx = 96.0 / max(1.0, l.delta.Length());       // (AJGHOLE is 96 wide: across the hole's width; the lab's 1)
-			l.sidedef[0].SetTextureXScale(Side.mid, sx);
-			l.sidedef[1].SetTextureXScale(Side.mid, sx);
-			if (face)
-			{
-				// (MAP27: the face is a piece of id's line 827, its offset along that line's run: the picture from its edge)
-				if (holeOff.Size() < 2) { holeOff.Push(l.sidedef[0].GetTextureXOffset(Side.mid)); holeOff.Push(l.sidedef[1].GetTextureXOffset(Side.mid)); }
-				l.sidedef[0].SetTextureXOffset(Side.mid, burst ? 0 : holeOff[0]);
-				l.sidedef[1].SetTextureXOffset(Side.mid, burst ? 0 : holeOff[1]);
+				l.sidedef[0].SetTexture(Side.mid, tx);
+				l.sidedef[1].SetTexture(Side.mid, tx);
+				double sx = 96.0 / max(1.0, l.delta.Length());       // (AJGHOLE is 96 wide: across the hole's width; the lab's 1)
+				l.sidedef[0].SetTextureXScale(Side.mid, sx);
+				l.sidedef[1].SetTextureXScale(Side.mid, sx);
 			}
 		}
 		for (int k = 0; k < holeDress.Size(); k++) if (holeDress[k]) holeDress[k].Destroy();
@@ -1260,10 +1301,41 @@ class AjarHinge : EventHandler
 			Vector2 b = s.centerspot + (112, 0);
 			let bones = Actor.Spawn("AjarGateBones", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
 			if (bones) { bones.angle = 30; holeDress.Push(bones); }
+			if (Vacant())
+			{
+				// MAP27: the secret's one sign, seen from across the dark hall: rubble spilt a little way into the hall, and
+				// a warm light out of the hole (the pocket lit in The Chasm's manner) falling on the hall's floor before it
+				static const double sx27[] = { -52, -78, -64, -104 };
+				static const double sy27[] = { 44, -14, -56, 22 };
+				for (int k = 0; k < 4; k++)
+				{
+					Vector2 p = s.centerspot + (sx27[k], sy27[k]);
+					let rb = Actor.Spawn("AjarGateRubble", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+					if (rb) { rb.frame = (k + 1) % 2; rb.angle = 180; holeDress.Push(rb); }
+				}
+				Vector2 g = s.centerspot + (-28, 0);      // (in front of the hole, on the hall's side: lit from behind, the hole's
+				                                           // picture took the light and id's wall about it did not, a pale patch)
+				let glow = Actor.Spawn("AjarHoleGlow", (g, s.floorplane.ZAtPoint(s.centerspot) + 48));
+				if (glow) holeDress.Push(glow);
+			}
 		}
+		if (Vacant()) PocketLit(s, burst);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the wall AFTER %s at t=%d", burst ? "burst" : "whole", level.maptime);
 	}
 
+}
+
+// MAP27: the light out of the burst wall's hole (HoleTick spawns it in the hole while burst): warm, The Chasm's red,
+// reaching the hall's floor before the hole. (The light is attached again now and then: a saved game keeps the actor.)
+class AjarHoleGlow : Actor
+{
+	Default { Radius 2; Height 2; +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +DONTSPLASH }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick()
+	{
+		super.Tick();
+		if (level.maptime % 35 == 1 || GetAge() < 2) A_AttachLight('glow', DynamicLight.PointLight, 0xFF6A38, 240, 240, 0, (0, 0, 0));
+	}
 }
 
 // The brass numeral over a hinge door's own room's mouth, on the eve (spawned by AjarHingePlates).

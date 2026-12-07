@@ -44690,3 +44690,29 @@ target; nothing crossed. MODE 11 holds at `+skill 1` and `+skill 3` (43 each).
 
 **Not checked**: the crossing of the hall past a live mastermind in play (above); the tenant at skills 4 and 5 (it is
 the same monster); the full package's build without AJAR_QUICK (the model was run alone, as above).
+
+**The four that read badly, mended (2026-12-07, look only, no rule changed; MODE 22 now 29 views, the sheet
+`sheet_gate27.jpg`).**
+- **The burst wall's hole** was a ragged picture in a pale rectangle: the picture's own opaque margin. Now each of the
+  hole's two faces wears a picture of its own on its outer side (`tools/gfx_hinge.py` hole27, `hinge.zs` HoleFaces27):
+  id's BIGBRIK3 by name, in 155 strips of the margin put together in TEXTURES (a texture clips its patches; nothing of
+  id's is drawn), laid as the wall lies there (the hall's face: a piece of line 827, offset 144, under the hall's ceiling
+  256; the pocket's face: the pocket's own wall from 0 under its ceiling 144; `map_vacant.burst_wall` refuses a map
+  where that no longer holds), Ajar's broken edge over it, the middle empty. From the hall, at a slant and from the
+  pocket the wall runs unbroken, at the wall's own light, up to the ragged edge.
+- **Its sign from across the hall AFTER**: while burst the pocket and the hole are lit 208 in a warm red (`PocketLit`),
+  a warm light (AjarHoleGlow, radius 240) stands just in front of the hole on the hall's side and lights the wall about
+  it and the floor before it (behind the wall it lit the hole's picture and not id's wall beside it: a pale patch), and
+  four more rubble lie spilt into the hall. From the hall's far side and from the PINK side's place (views 24, 25) it
+  is the one warm place in the dark hall. The lab's hole is as it was.
+- **The gatehouse**: The Chasm's steel (METAL, its rooms'; corridor 50's METAL2 read black) at light 208; the dais's red
+  lights run from the gate (apex x 1160) to the red far wall. Through the gate from the hall the side walls, the floor
+  and the ceiling go back to the red wall; inside (views 8 to 11) the walls show.
+- **The empty row on the eve**: in the trim of the eve's other empty frames (EVE_TRIM, WOOD8, as the night room's bare
+  doorway), each empty frame's picture AJROWF (`hinge.zs` RowBlank): the empty panel, shadowed by the recess's depth,
+  between WOOD8 jambs under a WOOD8 lintel (TEXTURES, id's by name): three empty door frames jamb to jamb (views 3, 28;
+  26 and 27 the family). The row's lines did not move: the tenant's boxes and the tests measure from them.
+- Checks after: MODE 17: 60, 18: 18 (first shot 220 tics, through the PINK side 125), 20: 19, 21: 2, 2: 40, 7: 98
+  (MAP34), `failed=0` each. MAP27's tests ask `HoleDressWant()` for the dressing (MAP27 11, the lab's 6).
+- Still: through the gate from the hall the gatehouse's floor is a sliver (seen from 600 away through an opening 128
+  high); the hole's 32 deep soffit (the hall's ceiling flat) shows grey at a close slant.

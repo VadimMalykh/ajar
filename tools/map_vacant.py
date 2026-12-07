@@ -220,9 +220,12 @@ GATE_X, GATE_TOP = 1144, 4096    # the far sides in the gatehouse's west wall: l
 GATEHOUSE = (1144, 3648, 1656, 4352)        # (MAP10's frame: The Chasm is MAP24 + CHASM_D), north-east of corridor 50
 GATE_PASSAGE = (1016, 4160, 1144, 4288)     # from 178 (id's blue door's face, line 146) east into the gatehouse
 GATE_SEAM = (146, (1016, 4288), (1016, 4160))   # line 146 as trim() leaves it (front 178): its first vertex, its second
-GATE_LOOK = dict(wall="METAL2", ftex="FLOOR7_1", ctex="FLOOR4_5")    # corridor 50's (The Chasm's own dress)
-DAIS_APEX = 1400                 # the dais: a triangle on the floor, its base the far wall over the gate's width (x 1656,
-                                 # y 3712..4096), its apex toward the gate (x 1400, y 3904): one picture, which the gate
+GATE_LOOK = dict(wall="METAL", ftex="FLOOR7_1", ctex="FLOOR4_5")     # The Chasm's own steel (its rooms' METAL; corridor
+                                 # 50's METAL2 read black from the hall), corridor 50's floor and ceiling
+GATE_LIGHT = 208                 # (lit so that the room's walls show through the gate as a room going back)
+DAIS_APEX = 1160                 # the dais: a triangle on the floor, its base the far wall over the gate's width (x 1656,
+                                 # y 3712..4096), its apex at the gate (x 1160, y 3904): its red lights run from the gate
+                                 # to the far wall, so that the room's depth is read at once; one picture, which the gate
                                  # out of order shows cut (PLAN.md, the gate lab: "the gatehouse's picture")
 DAIS_LOOK = dict(wall="SP_HOT1", ftex="TLITE6_5", floor=8, light=208)
 TORCH = 46                       # id's tall red torch, at the far wall's two ends of the dais
@@ -430,6 +433,18 @@ def burst_wall(p, eve):
                                               ctex=hall["textureceiling"], light=hall["lightlevel"])
     pieces = p.split(HOLE_LINE, -256 - HOLE[3], -256 - HOLE[1])
     q = p.lines[pieces[1]]
+    if not eve:
+        # the hole's picture AFTER (tools/gfx_hinge.py HOLE27) is id's wall laid as it lies here: its texture, its offset
+        # along line 827's run, and the hall's ceiling over the hole's height
+        import gfx_hinge
+        H27, sd = gfx_hinge.HOLE27, p.sides[q["sidefront"]]
+        got = (HALL_LOOK[THEN]["wall"], sd.get("offsetx", 0) % H27["tw"], sd.get("offsety", 0), hall["heightceiling"] - hall["heightfloor"],
+               bool(l.get("dontpegbottom")))
+        want = (H27["wall"], H27["u0"] % H27["tw"], 0, H27["v0"] + H27["h"], False)
+        if gfx_hinge.HOLE27P["v0"] + H27["h"] != POCKET_H:
+            raise ValueError("MAP27: tools/gfx_hinge.py HOLE27P is not laid under the pocket's ceiling")
+        if got != want:
+            raise ValueError(f"MAP27: the burst wall's piece is not as tools/gfx_hinge.py HOLE27 lays its picture: {got}, wanted {want}")
     p.seam(pieces[1], p.verts[q["v1"]], p.verts[q["v2"]])
     SEAM_NODE[(p.number, pieces[1])] = "PK" if eve else None      # (AFTER shut: the parts check takes it as a wall)
     p.notes.append(f"line {HOLE_LINE}: the burst wall's hole, line {pieces[1]} (y {HOLE[1]}..{HOLE[3]})")
@@ -704,11 +719,14 @@ def night_room(m, t, look=None):
 
 
 def row(m, t):
-    """The row's three frames, their recesses behind the mouths gate_row() made of line 409's pieces (the seams)."""
+    """The row's three frames, their recesses behind the mouths gate_row() made of line 409's pieces (the seams). On the
+    eve in the trim of the eve's other empty frames (the night room's bare doorway: EVE_TRIM), each empty frame's picture
+    the Institute's empty panel between wooden jambs under a lintel (AJROWF: hinge.zs RowBlank, tools/gfx_hinge.py
+    row_frame): three empty door frames of that family standing jamb to jamb."""
     for k in range(3):
         top = ROW_TOP - 128 * k
         t.frame((1984, top), (1984, top - 128), (1, 0), ROW0 + k, 0, only=(THEN, BEFORE), fit=True, height=GATE_HIGH,
-                stub=GATE_STUB)
+                stub=GATE_STUB, before=dict(trim=EVE_TRIM))
 
 
 def gatehouse(m, t):
@@ -725,7 +743,7 @@ def gatehouse(m, t):
         c.room(GATE_PASSAGE, floor=0, ceil=128, light=160, raw=raw, **GATE_LOOK)
         west = [(x1, y) for y in (y1, GATE_TOP - 384, GATE_TOP - 256, GATE_TOP - 128, GATE_TOP, GATE_PASSAGE[1],
                                   GATE_PASSAGE[3], y2)]
-        c.sector(west + [(x2, y2), base_n, apex, base_s, (x2, y1)], floor=0, ceil=256, light=144, raw=raw, **GATE_LOOK)
+        c.sector(west + [(x2, y2), base_n, apex, base_s, (x2, y1)], floor=0, ceil=256, light=GATE_LIGHT, raw=raw, **GATE_LOOK)
         c.sector([base_n, base_s, apex], ceil=256, ctex=GATE_LOOK["ctex"], raw=raw, **DAIS_LOOK)
         for k, n in enumerate(LEAVES):
             top = GATE_TOP - 128 * k

@@ -1638,7 +1638,7 @@ class Map27Test : HingeTest
 		// the ten-year door to AFTER (put down at the start room)
 		if (At()) PoseAt(mo, TEN_E, 48);
 		Walk(mo, "tenToAfter", TEN_E, TEN_A, 30);
-		if (At()) Check("afterWallBurst", hg.holeBurst && HoleOpen() >= 111 && hg.holeDress.Size() == 6, String.Format("hole %.0f, dress %d", HoleOpen(), hg.holeDress.Size()));
+		if (At()) Check("afterWallBurst", hg.holeBurst && HoleOpen() >= 111 && hg.holeDress.Size() == hg.HoleDressWant(), String.Format("hole %.0f, dress %d", HoleOpen(), hg.holeDress.Size()));
 		// AFTER: doorway 1 (the night room's door's old self) into the night room, the Flip's old self in the brass frame
 		// onto the hall, the hall to the burst wall, into the pocket
 		if (At()) UseAt(mo, AF + 1, 32);
@@ -3007,7 +3007,7 @@ class Map27Test : HingeTest
 			if (stT > 2 && (hg.tenantClear > g0 || stT > 1400))
 			{
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
-				Check("burstDressed", hg.holeDress.Size() == 6, String.Format("%d", hg.holeDress.Size()));
+				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
@@ -3057,7 +3057,7 @@ class Map27Test : HingeTest
 			if (ph == 1 && !gFlag) { gFlag = true; Kill(hg.tenant); Info("saved; the tenant killed since"); CVar.FindCVar("ajar_flipload").SetInt(1); }
 			if (ph == 2)
 			{
-				Check("loadKeepsBurst", hg.holeBurst && HoleOpen() >= 111 && TenantsAlive() == 1 && hg.holeDress.Size() == 6 && hg.gatePhase == AjarHinge.G_FREE, String.Format("burst %d hole %.0f alive %d dress %d (saved: %s)", hg.holeBurst, HoleOpen(), TenantsAlive(), hg.holeDress.Size(), CVar.FindCVar("ajar_flipstate").GetString()));
+				Check("loadKeepsBurst", hg.holeBurst && HoleOpen() >= 111 && TenantsAlive() == 1 && hg.holeDress.Size() == hg.HoleDressWant() && hg.gatePhase == AjarHinge.G_FREE, String.Format("burst %d hole %.0f alive %d dress %d (saved: %s)", hg.holeBurst, HoleOpen(), TenantsAlive(), hg.holeDress.Size(), CVar.FindCVar("ajar_flipstate").GetString()));
 				Next();
 			}
 		}
@@ -3100,7 +3100,7 @@ class Map27Test : HingeTest
 		V(mo, 0, E(-672, -1440), 270, "the eve: the gate's left leaf leaning in the cave, through door 174's arch");
 		V(mo, 1, E(980, 1600), 0, "the eve: the gate's middle leaf leaning at the store's aisle cross");
 		V(mo, 2, K(-3200, 448, 2), 0, "the eve: the gate's right leaf and door 3 leaning on The Chasm's platform 31");
-		V(mo, 3, E(1500, 128), 0, "the eve: the row in the south-east hall's east wall, empty (three walls)");
+		V(mo, 3, E(1500, 128), 0, "the eve: the row in the south-east hall's east wall, empty: three empty frames jamb to jamb");
 		if (Before(4)) Arrange(1, 2, 3, true);
 		V(mo, 4, E(1400, 128), 0, "the eve: the gate whole from the hall: one opening 384 wide onto the gatehouse");
 		V(mo, 5, E(1450, -250), 35, "the eve: the gate whole at a slant from the hall's south");
@@ -3131,6 +3131,16 @@ class Map27Test : HingeTest
 		V(mo, 22, E(-1450, -1560), 338, "the eve: the cave's bay, plain cave");
 		if (Before(23)) Arrange(1, 2, 3, true);
 		V(mo, 23, A(1400, 128), 0, "AFTER: the row with the three old leaves (hung in order on the eve): the gatehouse AFTER through it");
-		if (tic == 20 + 70 * 24) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+		// the burst wall's sign from afar (a tenant lives in the hall on the eve again)
+		if (Before(24)) { HeldTenant(E(1500, -100), 200); Aside(A(880, -464), A(1984, -464), 48); }
+		V(mo, 24, A(880, -464), 0, "AFTER: the burst wall from the hall's far side (a tenant lives in the hall on the eve)");
+		if (Before(25)) { Vector2 p = Off(AX + 2, 48); Aside(p, A(1984, -464), 48); }
+		V(mo, 25, Off(AX + 2, 48), VectorAngle(XOf(A(1984, -464)) - XOf(Off(AX + 2, 48)), YOf(A(1984, -464)) - YOf(Off(AX + 2, 48))), "AFTER: the burst wall from the PINK side's place");
+		// the eve's other empty frames, for the row's family
+		V(mo, 26, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: doorway 3 empty, from the octagon (the row's family)");
+		V(mo, 27, E(-2240, -488), 0, "the eve: the night room's bare doorway (the brass frame's twin), empty");
+		if (Before(28)) { viewT.Destroy(); hg.tenant = null; Arrange(0, 0, 0, true); }
+		V(mo, 28, E(1700, 420), 315, "the eve: the row empty, close at a slant from its north");
+		if (tic == 20 + 70 * 29) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 }
