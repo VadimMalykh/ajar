@@ -356,7 +356,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the covered way THEN, lit, south to the transit house's north door", (-256, 3600 + OFF), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the stop THEN: the clock at 23.45, its winder and switch, PORTERS' bay open, its plate", (-300, 3100 + OFF), 10, 0);
+		if (At()) View(mo, "the stop THEN: the clock at 23.45, its winder and switch, PORTERS' bay open, its plate", (-400, 3240 + OFF), 340, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the transit house THEN: the windows onto the knoll, the door locked for the night", (-300, 3160 + OFF), 255, 0);
 		if (Seg(69)) {}
@@ -372,16 +372,20 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the deck NOW with its company, from the knoll", (160, 2760), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the stump and frame 104 from the deck NOW", (180, 2470), 215, 0);
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");          // (the deck's company out of the way: seen in the view before)
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InBox(a, 0, 2200, 300, 2600)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			View(mo, "the stump and frame 104 NOW, from the deck's end", (180, 2330), 180, 0);
+		}
 		if (Seg(69)) {}
 		if (At()) { HangIn(clocked, 104); View(mo, "THEN: the leaf in 124, the bridge's lever beside it", (120, 2336 + OFF), 180, 0); }
 		if (Seg(69)) {}
-		if (At())
-		{
-			th.SetCause(felled, 1, mo);
-			View(mo, "the fall seen THEN from the hillside", (160, 2200 + OFF), 90, 8);
-		}
-		if (Seg(69)) {}
+		if (At()) View(mo, "the fall seen THEN from the hillside (the lever pulled 12 tics after this pose)", (160, 2200 + OFF), 90, 8);
+		if (Seg(69) && tt == 12) th.SetCause(felled, 1, mo);
 		if (At()) View(mo, "the wreck THEN, the rails along both banks", (160, 2380 + OFF), 90, 30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the wreck NOW, forty years in the ravine", (160, 2380), 90, 30);
@@ -408,9 +412,9 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road THEN to its end (TEMPORARY: the exit switch)", (830, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the hillside THEN: the observatory's back, its windows lit, the garden wall", (150, 2330 + OFF), 235, 0);
+		if (At()) { Unhang(); h.carried = null; View(mo, "the hillside THEN: the observatory's back, its windows lit, its door under the porch", (650, 2330 + OFF), 215, 0); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the hillside NOW: the observatory's back by day, its door nailed up", (150, 2330), 235, 0);
+		if (At()) View(mo, "the hillside NOW: the observatory's back by day, its door nailed up", (650, 2330), 215, 0);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

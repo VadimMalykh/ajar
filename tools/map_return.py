@@ -1,14 +1,16 @@
 """MAP28 "Return to Depot" (PLAN.md, "MAP28 "Return to Depot": the labs accepted; the outline of the first version"
-and "MAP28, stage 1: the hall, as built"). STAGE 1: part 1, "A quarter to": the machine hall at three times, the
-calibration wing, the rig, the way to the transit house; playable from its start to a marked TEMPORARY end (the exit
-switch where the transit house's north door will be). Parts 2 (the hill) and 3 (the depot) are to come in this file.
+"MAP28, stage 1: the hall, as built" and "MAP28, stage 2: the hill, as built"). STAGE 1: part 1, "A quarter to": the
+machine hall at three times, the calibration wing, the rig, the way to the transit house. STAGE 2: part 2, the hill
+(tools/map_return_hill.py, called below as HILL.build(m, t); its docstring has every coordinate of it): MAP07's
+transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the hillside, the ravine and the cave, at
+NOW and THEN; playable to a marked TEMPORARY end at the low road's end (x 1056). Part 3 (the depot) is to come.
 
 The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
   AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161
-  NOW     y          nothing of stage 1 (the hill and the depot NOW are stages 2 and 3)
+  NOW     y          nothing of stage 1; the hill forty years on, a quarter to noon (stage 2); the depot (stage 3)
   THEN    y + 4096   the 13th at 23.45, a quarter to midnight: the hall dark, the machine behind its shutter, the wing,
                      the rig bare, the door rest, the goods door bolted on the post's side, no colour door at all;
-                     the way out to the transit house
+                     the way out to the transit house; the hill at night (stage 2)
   SIDE    y + 8192   the 15th at 11.45, held (quarter.zs AjarStillness): the hall lit, the cast in mid-move (map28.zs
                      Map28Scene), the wing, the rig wired, the door rest
 
@@ -16,18 +18,19 @@ THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
   * The AjarThen thing at AT (NOW): every copy lies within 2048 of AT in y, so NOW's coordinates of anything of the
     level are inside y 848..4944 (THEN +4096, SIDE +8192, AFTER -4096 of those).
   * Stage 2's hill stands at MAP07's own coordinates: the transit house is the box (-448, 2960) to (-64, 3280), the
-    knoll south of it; its north door (x -288..-224, y 3280) is where the covered way from the hall ends (stage 1:
-    a plain wall piece there with the exit switch, marked TEMPORARY below).
+    knoll south of it; its north door (x -288..-224, y 3280..3296, THEN only) is where the covered way from the hall
+    ends (built by stage 2; stage 1's TEMPORARY exit switch there is gone).
   * x 800..3300 by y 850..2600 is kept free for the depot (stage 3).
   * Frame numbers (NOW's n; THEN n + 20, SIDE n + 40, AFTER n + 60): 101 the machine (141 the 15th, its leaf 161
-    AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103..106 reserved for stages 2 and 3. The hall's colour
+    AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103 PORTERS' bay (123 THEN; the clocked door only) and
+    104 the stump (124 THEN), stage 2's; 105, 106 reserved for stage 3. The hall's colour
     frames are on the 15th alone (only=SIDE): 134 f1, 135 f2, 136 f3; on the 13th the same three are dressing only
     (dummy_frame: no frame thing, no portal; 131..133 unused). Far sides on the 15th only (RED and BLUE of the 15th
     open there alone): RED 241 in the wing's corridor, BLUE 242 in the hall's south wall; YELLOW is stage 3's.
   * Thing ids of stage 1: 2801..2814 the cast of the 15th (Map28Scene), 2890 / 2891 the door rest on the 15th / 13th
     (night.zs NightStand), 2861 / 2862 the goods door's voice on the 13th / 15th, 2863 / 2864 the room door's (map28.zs
     Map28Voice). Sector tags: 2860 the goods door on the 13th, 2870 the rig's room's door (both days). DoomEdNums:
-    20386 Map28Voice.
+    20386 Map28Voice. Stage 2's ids, tags and causes: 2900..2949 (tools/map_return_hill.py); DoomEdNum 20387 Map28Bolt.
 
 NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
   the hall      MAP25's (tools/map_opendoor_machine.py, its local frame of 1024 by 768) with its south-west corner at
@@ -58,8 +61,11 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 (map28.zs Map28Rig); the rig
                 in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
   the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
-                y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3280..3616; at its
-                south end (y 3280, x -288..-224) the TEMPORARY end: the labs' exit switch.
+                y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3296..3616; at its
+                south end (y 3280..3296, x -288..-224) the transit house's north door (stage 2). Stage 2 lit them: ceiling
+                fittings (AJLITE, map_return_hill.lit_room) in the corridor (2), its leg (1) and the covered way (3), and a
+                standing lamp by the hall's west doorway (local (40, 296)) with its pool of light.
+  the hill      stage 2: tools/map_return_hill.py.
 """
 import ajarmap
 import ajarthen

@@ -18,7 +18,8 @@ NOW's coordinates (THEN y + 4096):
                 the transit house's west wall x -448, y 3088..3152), the pool (x 288..416, y 2464..2528). NOW only:
                 rock steps out of the east half (x 544..800, y 2400..2464, up eastward to the hillside). THEN both
                 banks are railed (blocking lines, MAP07's rail) along their whole length but the west steps and the
-                deck: the south bank x -736..-96 and 32..96 and 224..800, the north bank x -480..96 and 224..416.
+                deck: the south bank x -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416
+                (the parapets' ends too).
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
                 NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor.
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
@@ -204,7 +205,7 @@ def piece(when):
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
         tag = DECK[when]
         d = dict(ctex="F_SKY1", ceil=512, id=tag, raw=dict(user_wreck=WRECK_FLAT) if not then else {},
-                 light=L["ravine"] + 16)
+                 light=L["ravine"] + (32 if then else 16))
         tmp.sector(rect(104, 2400, 216, 2592), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
         for x1, x2 in ((96, 104), (216, 224)):
             tmp.sector(rect(x1, 2400, x2, 2592), floor=40, ftex=DECK_FLAT[when], wall=RAIL_WALL[when],
