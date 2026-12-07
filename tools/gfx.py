@@ -1507,4 +1507,6 @@ def make_all():
     gfx_night.make(out)
     import gfx_quarter                                           # the quarter lab: the rig's plate, housing, trays, calendars
     gfx_quarter.make(out)
+    import gfx_return                                            # MAP28: the hall's calendar on the 13th, its signs and plate
+    gfx_return.make(out)
     return out
