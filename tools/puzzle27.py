@@ -1,43 +1,55 @@
 """MAP27 "Vacant Possession" on Refueling Base (Doom II's MAP10): the level as built, as a model (PLAN.md, "MAP27:
 another house, Refueling Base"; "MAP27 on Refueling Base: stage 1 as built (2026-12-05)"; the second version's stage
-(a), the Flip and doorway 2 walled, and stage (b), the gate, both 2026-12-07).
+(a), the Flip and doorway 2 walled, and stages (b) and (c), the gate, the tenant and the secret behind the burst wall,
+all 2026-12-07).
 
-    python3 tools/puzzle27.py            the check, its lines (tools/build.py runs build_lines() every build)
+    python3 tools/puzzle27.py            the check, its lines (tools/build.py runs build_lines() every build): the
+                                         level, then the same with no kills ("noKills: ")
     python3 tools/puzzle27.py way        ... and the shortest ways (by door moves, and by the fewest journeys through
                                          the ten-year door), step by step
     python3 tools/puzzle27.py report     ... and tools/puzzle27v2.py's report lines for the level (the cards, The Chasm
                                          AFTER, the ledges, the journeys, the Flip's cost)
 
-Since stage (b) the model is tools/puzzle27v2.py's, its variant SB (reading 16 there): the level as built has grown
+Since stage (b) the model is tools/puzzle27v2.py's, its variant B (readings 1 to 14 there): the level as built has grown
 past what this file's own search (every walk a state of its own) holds under 3 GB, and v2 folds the walks into the
 states (its reading 13: exact for door moves, journeys, what is lost and who is shut in; the ways written out with
-their walks found again). Stage (a)'s own search is in git (this file before 2026-12-07's stage (b)).
+their walks found again). Stage (a)'s own search is in git (this file before 2026-12-07's stage (b)); stage (b) alone
+(variant SB, reading 16: no tenant, the found door in CV) lost 816 states and was never built (PLAN.md, "stage (b): the
+gate: the model says no").
 
-The level in v2's words (its readings 1 to 13, 16): two times, the EVE and AFTER. Places W (the west), ST (the store,
-yellow card AFTER), HL (the south-east hall, blue card AFTER), XA, XB (the exit's rooms), NR (the night room), CV (the
-cyberdemon's cave), CC (The Chasm's corridor), CP (its far platform), GH (the gatehouse, opening into CC), FR (the
-found room, off CV). Wide doors: F the Flip (its far side ST or HL by its side), X the exit's (YELLOW: XA), NIGHT
-(VIOLET: NR), and The Chasm's three leaves (each GH, by its own third of the gatehouse's wall). Frames: D1 and D3 in W
-(D3 the yellow card's AFTER; id's doorway 2 walled), the far doorway FAR on CP, the brass frame BRASS in NR, and the row
-K1 K2 K3 in HL's east wall. On the eve VIOLET hangs in D1; the Flip leans in XA, YELLOW on CP, the leaves in CV, ST and
-CP. The ten-year frame TF in W, the found door's frame G in CV. No tenant in this stage: the gate's order changes no
-way (in the row out of order each leaf is still a way HL <-> GH: the posts keep anybody out of a jamb), so the leaves
-are one kind and K1 ~ K2 ~ K3 (v2's reading 12).
+The level in v2's words: two times, the EVE and AFTER. Places W (the west), ST (the store, yellow card AFTER), HL (the
+south-east hall, blue card AFTER), XA, XB (the exit's rooms), NR (the night room), CV (the cyberdemon's cave), CC (The
+Chasm's corridor), CP (its far platform), GH (the gatehouse, opening into CC), PK (the pocket behind the burst wall in
+HL's east wall), FR (the found room, behind PK). Wide doors: F the Flip (its far side ST or HL by its side), X the
+exit's (YELLOW: XA), NIGHT (VIOLET: NR), and The Chasm's three leaves (each GH, by its own third of the gatehouse's
+wall). Frames: D1 and D3 in W (D3 the yellow card's AFTER; id's doorway 2 walled), the far doorway FAR on CP, the brass
+frame BRASS in NR, and the row K1 K2 K3 in HL's east wall. On the eve VIOLET hangs in D1; the Flip leans in XA, YELLOW
+on CP, the leaves in CV, ST and CP. The ten-year frame TF in W, the found door's frame G in PK. The tenant by rule T
+(reading 14): the three leaves in the row in order and no tenant alive, a spider mastermind comes into HL and stays
+there for good; another only after the gate has been seen not whole after that death and whole again. AFTER the burst
+wall is a hole into PK exactly while a tenant lives in HL on the eve; otherwise PK is shut AFTER. Kills are allowed
+(the tenant can be killed); the check runs with and without them, and both must be ok=1.
 """
 import sys
 
 import puzzle27v2 as V
 
 
-def configure():
-    V.configure(VARIANT="SB", **V.VARIANTS["SB"])
+VARIANT = "B"     # the level as built since stages (b) and (c) (v2's readings 1 to 14; SB, reading 16, was stage (b)
+                  # alone, never built: its lost states, PLAN.md "stage (b): the gate: the model says no")
+
+
+def configure(no_kill=False):
+    V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
+    V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
     V.AFTER_NODE.clear()
 
 
-def check(way=False):
-    """The level as built: its lines, and with `way` the shortest ways."""
-    configure()
+def check(way=False, no_kill=False):
+    """The level as built: its lines, and with `way` the shortest ways. no_kill: the tenant never killed (its lines
+    say "noKills")."""
+    configure(no_kill)
     s0 = V.start()
     states, idx, off, dst, kind = V.build(s0)
     n = len(states)
@@ -57,9 +69,9 @@ def check(way=False):
     fe = V.way_facts(states, par, be) if ends else None
     fs = V.way_facts(states, par, bs) if secs else None
     j1, j2 = V.min_journeys(V.out_built), V.min_journeys(V.secret)
-    lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version, stage (b): the Flip, doorway 2 "
-             "walled, the gate's three leaves (CV, ST, CP), the row in HL, the gatehouse; no tenant (tools/puzzle27v2.py "
-             "VARIANT=SB, the walks folded)",
+    lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version: the Flip, doorway 2 walled, "
+             "the gate's three leaves (CV, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
+             "behind the burst wall (tools/puzzle27v2.py VARIANT=B, the walks folded)",
              f"puzzle27: states={n}",
              f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
              f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",
@@ -74,6 +86,8 @@ def check(way=False):
              f"puzzle27: the shortest way out: {V.facts_s(fe) if fe else '-'}",
              f"puzzle27: the shortest secret way: {V.facts_s(fs) if fs else '-'}",
              "puzzle27: ok=" + ("1" if ends and secs and not lost1 and not lost2 and not shut and not noback else "0")]
+    if no_kill:
+        lines = [l.replace("puzzle27: ", "puzzle27: noKills: ", 1) for l in lines[1:]]
     if way:
         lines.append("one shortest way out:")
         lines += ["    " + l for l in V.path_lines(states, par, be)] if ends else []
@@ -105,15 +119,18 @@ def check(way=False):
 # The second version, stage (a) (2026-12-07; the Flip, doorway 2 walled, VIOLET in D1): states 77761 (the same search),
 # the way out in 10 door moves (4 journeys), the secret way in 6 and the lever (4 journeys), nothing lost, nobody shut
 # in, never AFTER without a way back to the eve, 8 layouts at the end.
-# Stage (b) (2026-12-07; the gate's three leaves, the row, the gatehouse; no tenant): v2's search, the walks folded.
-WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=6+lever",
+# Stages (b) and (c) (2026-12-07; the gate's three leaves, the row, the gatehouse, the tenant, the found door behind the
+# burst wall): v2's search, the walks folded; with kills and without.
+WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=14+lever",
         "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: shutIn=0",
-        "puzzle27: noWayBackToTheEve=0", "puzzle27: ok=1")
+        "puzzle27: noWayBackToTheEve=0", "puzzle27: ok=1",
+        "puzzle27: noKills: states=", "puzzle27: noKills: lostFromTheWayOut=0", "puzzle27: noKills: lostFromTheSecret=0",
+        "puzzle27: noKills: shutIn=0", "puzzle27: noKills: noWayBackToTheEve=0", "puzzle27: noKills: ok=1")
 
 
 def build_lines():
     """tools/build.py: the check's lines; SystemExit when one of WANT does not hold."""
-    lines = check()
+    lines = check() + check(no_kill=True)
     if any(not any(l.startswith(w) if w.endswith("=") else l == w for l in lines) for w in WANT):
         print("\n".join(lines))
         raise SystemExit("MAP27's model: a line does not hold")
@@ -121,7 +138,7 @@ def build_lines():
 
 
 if __name__ == "__main__":
-    out = check(way="way" in sys.argv)
+    out = check(way="way" in sys.argv) + check(way="way" in sys.argv, no_kill=True)
     if "report" in sys.argv:
         configure()
         out += V.extras()
