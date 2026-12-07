@@ -87,7 +87,8 @@ VIEWS = [
     (15, "USE again: log 1's second entry; log 2's one entry again", (D, D2)),
     (16, "from the cross-shaped hall, looking in through the arch", (OFF, D)),
     (17, "the cave, where The Chasm's door leans as it is; with the study, bare", (OFF, D)),
-    (23, "from the way in, looking to the dais: the marble block (left) and the finds' table (right)", (OFF, D)),
+    (23, "from the way in, looking to the dais: the rows, the marble block behind them (the table is out of sight "
+         "from here, behind the lamp)", (OFF, D)),
     (18, "the finds' table, from before it", (OFF, D)),
 ]
 SHOTS = sorted({v for v, _, _ in VIEWS} | {t[6] for t in THINGS} | {f[5] for f in FINDS})
@@ -113,7 +114,7 @@ def art(d, board):
         bg.alpha_composite(im.convert("RGBA"))
         bg.convert("RGB").resize((im.width * k, im.height * k), Image.NEAREST).save(os.path.join(out, f"{name}.png"))
     for _, key, pic, *_r in THINGS:
-        if key != "switch":
+        if key not in ("switch", "marble"):          # (their faces are textures: SWITCHES, FACES)
             save(w.pic(pic)[0], key)
     for a, b, _ in SWITCHES:
         save(w.texture(a), a, 2)

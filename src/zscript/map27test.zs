@@ -69,12 +69,13 @@
 //      body from a slant and from the front. Its cameras are Eb() (not E(): eve27.py's check takes every E() for a walk).
 //  14  the study (AJAR_DOORTEST27, tools/eve27.py study27, study27.zs; PLAN.md, "MAP27: the study, Doom's own things"):
 //      built with D, D2 or D0, Doom's six things stand on their plinths as id's own actors, solid, and the switch's
-//      face; the three finds on the table (30 up on the dais), the marble block's face on its pallet; the switch thrown by USE and back (SW2BLUE, SW1BLUE), nothing else moved by it; the barrel takes three
-//      bullets and a rocket and stands; the log page read by USE (D: four entries, the fifth USE the first again; D2:
-//      the one each time; D0: no page); The Chasm's door taken by USE in the study, hung in doorway 3, leaning again.
-//      Built with none: nothing of the study stands, The Chasm's door leans in the cave. With the study built, MODES 1,
-//      6, 10 and 11 fetch The Chasm's door from the study (ChasmLean, PoseFront).
-//  17  the study's views (0 to 23) (tools/smoke_MAP27_17.cfg takes the screenshots; the board: tools/board27d_page.py), the
+//      face; the three finds on the table (30 up on the dais), the marble block's face on its pallet; the switch thrown
+//      by USE and back (SW2BLUE, SW1BLUE), nothing else moved by it; the barrel takes three bullets and a rocket and
+//      stands; the log page read by USE (D: four entries, the fifth USE the first again; D2: the one each time; D0: no
+//      page); The Chasm's door taken by USE in the study, hung in doorway 3, leaning again. Built with none: nothing of
+//      the study stands, The Chasm's door leans in the cave. With the study built, MODES 1, 6, 10 and 11 fetch The
+//      Chasm's door from the study (ChasmLean, PoseFront).
+//  17  the study's views, 0 to 23 (tools/smoke_MAP27_17.cfg takes the screenshots; tools/board27d_page.py), the
 //      same cameras with the study built and without ("as it is"). Its cameras are Es() (not E(), as 13's).
 // id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
 // the tests bring their own where they need one. Each
@@ -2546,7 +2547,7 @@ class Map27Test : HingeTest
 		V(mo, 20, Es(192, -232), 0, "find 10: the computer screen sawn out of its panel, on its easel", 12);
 		V(mo, 21, Es(192, -274), 0, "find 11: the lost soul's skull under its glass bell", 12);
 		VThing(mo, 22, -16, -232, 35, 110, "thing 8: the marble block on its pallet, from a slant", 4);
-		V(mo, 23, Es(230, -660), 125, "the study from the way in, looking to the dais: the block and the table");
+		V(mo, 23, Es(230, -660), 125, "the study from the way in, looking to the dais: the rows, the marble block behind them");
 		cur = 20 + 70 * 23 + 30;
 	}
 }
