@@ -777,6 +777,7 @@ class AjarHinge : EventHandler
 	// --- USE AFTER with a door in hand at a door of the house: nothing AFTER comes off its hinges ------------
 	override void WorldLinePreActivated(WorldEvent e)
 	{
+		if (MouthUsed(e)) return;
 		if (!ready || e.ActivationType != SPAC_Use || !e.Thing || !e.Thing.player || !h.carried) return;
 		Line l = e.ActivatedLine;
 		int id = l.GetID(0);
@@ -790,6 +791,24 @@ class AjarHinge : EventHandler
 		afterSaidAt = level.maptime ? level.maptime : 1;
 		afterSays++;
 		h.Say("Ten years on its hinges.\nIt will not come off.");
+	}
+
+	// MAP27 AFTER: the hole's face toward the hall, while the wall is whole, the mouth bricked up (its special is there for
+	// USE to be seen: never run). Said from the hall only (its front), and not again within MOUTH_QUIET tics
+	bool MouthUsed(WorldEvent e)
+	{
+		Line l = e.ActivatedLine;
+		if (!Vacant() || !l || l.GetID(0) != MOUTH_ID) return false;
+		e.ShouldActivate = false;
+		if (!ready || e.ActivationType != SPAC_Use || !e.Thing || !e.Thing.player || holeBurst) return true;
+		if (level.PointOnLineSide(e.Thing.pos.xy, l) != 0) return true;
+		mouthUses++;
+		if (mouthSaidAt && level.maptime - mouthSaidAt < MOUTH_QUIET) return true;
+		mouthSaidAt = level.maptime ? level.maptime : 1;
+		mouthSays++;
+		h.Say(MOUTH_SAYS);
+		e.Thing.A_StartSound("*usefail", CHAN_VOICE);
+		return true;
 	}
 
 	// --- the found door's lines ----------------------------------------------------------------------------
@@ -846,6 +865,10 @@ class AjarHinge : EventHandler
 	//     AFTER is burst (the hole sector HOLE_TAG open 112 high, broken edges, rubble, the tenant's bones in the pocket);
 	//     else whole (shut: never on anybody: a body in the hole keeps it open until it is out). then.zs's company does
 	//     not take the tenant (GateNoCompany): the eve's tenant is not AFTER.
+	//   * MAP27's clues to the secret way (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08): AFTER while
+	//     whole the hall's face of the hole is its mouth bricked up (HoleFaces27; USE there says so: MouthUsed); a tenant
+	//     that had come into the hall dies: the hall is vacant again (VacantTick); one comes again after a death: "Again."
+	//     (SpawnTenant). The pocket AFTER is a counted secret (the map's: tools/map_vacant.py pocket()).
 	const LEAF0 = 8;               // the leaves: hinge doors 8, 9, 10 (left, middle, right)
 	const ROW0 = 107;              // the row's frames 107..109 (+ 20 AFTER, + 40 the eve)
 	const SPARE = 116;             // the hall's other frame (136 AFTER, 156 the eve)
@@ -854,6 +877,23 @@ class AjarHinge : EventHandler
 	const HOLE_HIGH = 112;
 	const BUSY = 24;               // how near a line a body is "in the opening"
 	const COMING = "The gate is whole.\nSomething big is coming through.";      // (MAP27: as the tenant starts to come)
+	// MAP27, the secret way's clues (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08; the words a first
+	// wording, Vadim's to change): a tenant comes again after one has died in this level (tenantDeaths, kept in a save);
+	// a tenant that had come into the hall dies: about a second later (VACANT_DELAY), if none lives then; USE AFTER at the
+	// hole's face toward the hall while the wall is whole (MOUTH_ID: map_vacant.MOUTH_ID; its upper the mouth bricked up,
+	// BRICK27, tools/gfx_hinge.py; burst, id's wall WALL27 and no special: HoleFaces27), from the hall, not more often
+	// than every MOUTH_QUIET tics
+	const COMING_AGAIN = "The gate is whole.\nSomething big is coming through. Again.";
+	const VACANT_SAYS = "The hall is vacant again.\nTen more years and it would have had a wall down.";
+	const VACANT_DELAY = 35;
+	const MOUTH_SAYS = "Bricked up years ago.\nNothing you carry will bring it down.";
+	const MOUTH_ID = 952;
+	const MOUTH_QUIET = 105;
+	const BRICK27 = "AJGBRK27";
+	const WALL27 = "BIGBRIK3";
+	int tenantDeaths, vacantAt, vacantSays, vacantDropped, againSays, mouthSays, mouthSaidAt;     // (the tests read the counts)
+	int diedAt, vacantSaidAt, mouthUses;      // (the tests: the last tenant's death, the last VACANT_SAYS said, USEs at the mouth)
+	Actor mouthLight;              // MAP27 AFTER: the small neutral light before the bricked-up mouth, exactly while whole
 	enum EGate { G_NONE, G_COMING, G_ENTERING, G_FREE };
 	bool hasGate, gateReady, gateSpent, gateNoRefuse, holeBurst;
 	Actor tenant, gateLure;
@@ -995,6 +1035,28 @@ class AjarHinge : EventHandler
 		RowBlock();
 		TenantTick();
 		HoleTick();
+		VacantTick();
+	}
+
+	// MAP27: a tenant dies, however (its death counted for COMING_AGAIN); one that had come into the hall says VACANT_SAYS a
+	// little later (VacantTick)
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Vacant() || !hasGate || !e.Thing || !(e.Thing is "AjarGateTenant")) return;
+		tenantDeaths++;
+		diedAt = level.maptime;
+		bool cameIn = (e.Thing == tenant && tenantFirstIn > 0) || InHall(e.Thing.pos.xy, EVE);
+		if (cameIn) vacantAt = level.maptime + VACANT_DELAY;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: a tenant dies at t=%d (deaths %d, %s)", level.maptime, tenantDeaths, cameIn ? "it had come into the hall" : "it had not come into the hall");
+	}
+	void VacantTick()
+	{
+		if (!vacantAt || level.maptime < vacantAt) return;
+		vacantAt = 0;
+		if ((tenant && tenant.health > 0) || !h) { vacantDropped++; return; }     // (another lives already: untrue)
+		h.Say(VACANT_SAYS);
+		vacantSays++;
+		vacantSaidAt = level.maptime;
 	}
 
 	// the posts: made once, at both times, at the row's two seams and the far sides' two
@@ -1106,7 +1168,13 @@ class AjarHinge : EventHandler
 		tenantAt = level.maptime;
 		tenantFirstIn = tenantClear = 0;
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: a tenant comes (%d) at t=%d", tenantsMade, level.maptime);
-		if (Vacant() && h) { h.Say(COMING); comingSays++; }      // (MAP27: the player who made it whole is in the hall)
+		if (Vacant() && h)        // (MAP27: the player who made it whole is in the hall)
+		{
+			bool again = tenantDeaths > 0;
+			h.Say(again ? COMING_AGAIN : COMING);
+			comingSays++;
+			if (again) againSays++;
+		}
 		return true;
 	}
 	void Mute(bool hold)
@@ -1230,6 +1298,14 @@ class AjarHinge : EventHandler
 			if (burst) sd.SetTexture(Side.mid, TexMan.CheckForTexture(l == face ? "AJGHOL27" : "AJGHOL2P", TexMan.Type_Any));
 			sd.SetTextureXScale(Side.mid, 128.0 / max(1.0, l.delta.Length()));
 			sd.SetTextureXOffset(Side.mid, burst ? 0 : holeOff[n]);
+			if (l == face && l.GetID(0) == MOUTH_ID)
+			{
+				// the hall's face: whole, the mouth bricked up (its upper, as the map has it at the start) and USE there
+				// heard; burst, id's wall above the hole and nothing to USE
+				sd.SetTexture(Side.top, TexMan.CheckForTexture(burst ? WALL27 : BRICK27, TexMan.Type_Any));
+				l.special = burst ? 0 : 130;
+				l.args[0] = burst ? 0 : MOUTH_ID;
+			}
 			n++;
 		}
 	}
@@ -1246,8 +1322,23 @@ class AjarHinge : EventHandler
 		}
 		return false;
 	}
+	// MAP27: before the bricked-up mouth AFTER, while the wall is whole, a small light of no colour (AjarMouthLight), so
+	// that the paler patch is seen from across the dark hall; quieter than the burst hole's warm glow
+	void MouthLightTick()
+	{
+		if (!Vacant() || holeBurst == !mouthLight) return;
+		if (holeBurst) { mouthLight.Destroy(); mouthLight = null; return; }
+		let it = level.CreateSectorTagIterator(HOLE_TAG);
+		int i = it.Next();
+		if (i < 0) return;
+		Sector s = level.sectors[i];
+		Vector2 p = s.centerspot + (-MOUTH_LIGHT_OUT, 0);
+		mouthLight = Actor.Spawn("AjarMouthLight", (p, s.floorplane.ZAtPoint(s.centerspot) + 64));
+	}
+	const MOUTH_LIGHT_OUT = 40;
 	void HoleTick()
 	{
+		MouthLightTick();
 		bool burst = tenant && tenant.health > 0 && InHall(tenant.pos.xy, EVE);
 		if (burst == holeBurst) return;
 		if (!burst && PlayerBehindWall())
@@ -1335,6 +1426,21 @@ class AjarHoleGlow : Actor
 	{
 		super.Tick();
 		if (level.maptime % 35 == 1 || GetAge() < 2) A_AttachLight('glow', DynamicLight.PointLight, 0xFF6A38, 240, 240, 0, (0, 0, 0));
+	}
+}
+
+// MAP27: the light before the bricked-up mouth AFTER while the wall is whole (MouthLightTick): no colour, small and dim
+// beside the burst hole's AjarHoleGlow (attached again now and then: a saved game keeps the actor)
+class AjarMouthLight : Actor
+{
+	const COLOUR = 0x8C8880;
+	const RADIUS = 112;
+	Default { Radius 2; Height 2; +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +DONTSPLASH }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick()
+	{
+		super.Tick();
+		if (level.maptime % 35 == 1 || GetAge() < 2) A_AttachLight('glow', DynamicLight.PointLight, COLOUR, RADIUS, RADIUS, 0, (0, 0, 0));
 	}
 }
 

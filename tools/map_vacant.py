@@ -56,7 +56,9 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
      (hinge.zs). The tenant (hinge.zs TenantTick, rule T): the three in order and no tenant alive, a spider mastermind
      comes through the gate into HL and stays there. The burst wall (burst_wall: id's line 827, HL's east wall south
      of the row's niche): AFTER a hole (HOLE_TAG) into the pocket (POCKET) exactly while a tenant lives in HL on the
-     eve; on the eve the pocket is an alcove of HL.
+     eve; on the eve the pocket is an alcove of HL. Its clues (PLAN.md, "MAP27: the secret way's clues and its count",
+     2026-12-08): AFTER while whole the hole's face toward HL is the eve's mouth bricked up (MOUTH_ID, gfx_hinge.BRICK27;
+     hinge.zs HoleFaces27), and the pocket AFTER is a counted secret (pocket()): 18 in the level.
 Every hinge doorway is made 32 deep face to face (map_hinge.deepen), its faces portal lines, its frame NO_TENYEAR; the
 PINK side's recess the same depth.
 
@@ -238,6 +240,10 @@ HOLE_LINE = 827
 HOLE = (1984, -528, 2016, -400)  # AFTER the hole (hinge.zs HOLE_TAG: shut, its ceiling on its floor, until burst; 112
                                  # high when burst); on the eve the alcove's mouth, 128 high, always open
 HOLE_TAG = 952                   # (hinge.zs HOLE_TAG)
+EVE_MOUTH_H = 128                # the eve's alcove mouth's height (the hole's sector on the eve): AFTER the bricked-up mouth
+                                 # on the hall's face while whole is as high (tools/gfx_hinge.py BRICK27["mouth"])
+MOUTH_ID = 952                   # AFTER: the hole's face toward the hall, its line id (hinge.zs MOUTH_ID: USE there while
+                                 # whole says it is bricked up)
 POCKET = (2016, -656, 2304, -272)
 POCKET_H = 144
 HALL_LOOK = {}                   # the hall's wall, floor, ceiling, light by time (house(): for the pocket's own sectors)
@@ -448,7 +454,24 @@ def burst_wall(p, eve):
             raise ValueError("MAP27: tools/gfx_hinge.py HOLE27P is not laid under the pocket's ceiling")
         if got != want:
             raise ValueError(f"MAP27: the burst wall's piece is not as tools/gfx_hinge.py HOLE27 lays its picture: {got}, wanted {want}")
+        # ... and the bricked-up mouth (gfx_hinge.BRICK27: 128 wide, so the offset modulo 128; the hall's whole height
+        # under its ceiling, pegged to it as the seam pegs its upper; the mouth the eve's, as high as pocket() makes it)
+        B = gfx_hinge.BRICK27
+        got = (HALL_LOOK[THEN]["wall"], sd.get("offsetx", 0) % B["w"], sd.get("offsety", 0), hall["heightceiling"] - hall["heightfloor"],
+               B["mouth"], HOLE[3] - HOLE[1])
+        want = (B["wall"], B["u0"] % B["w"], 0, B["h"], EVE_MOUTH_H, B["w"])
+        if got != want:
+            raise ValueError(f"MAP27: the burst wall's piece is not as tools/gfx_hinge.py BRICK27 lays its picture: {got}, wanted {want}")
     p.seam(pieces[1], p.verts[q["v1"]], p.verts[q["v2"]])
+    if not eve:
+        # AFTER whole (as the level begins): the hall's face shows the mouth bricked up (its upper: the shut hole's whole
+        # height), and USE there says so (hinge.zs: MOUTH_ID's special is only for USE to be seen; HoleFaces27 takes it
+        # and the brick off while burst)
+        if not q.get("dontpegtop"):
+            raise ValueError(f"MAP27: the burst wall's seam {pieces[1]} is not pegged to the hall's ceiling")
+        p.sides[q["sidefront"]]["texturetop"] = gfx_hinge.BRICK27["name"]
+        q.update(id=MOUTH_ID, special=130, arg0=MOUTH_ID, playeruse=True, repeatspecial=True)
+        p.notes.append(f"line {pieces[1]}: the hole's face AFTER bricked up ({gfx_hinge.BRICK27['name']}), line id {MOUTH_ID}")
     SEAM_NODE[(p.number, pieces[1])] = "PK" if eve else None      # (AFTER shut: the parts check takes it as a wall)
     p.notes.append(f"line {HOLE_LINE}: the burst wall's hole, line {pieces[1]} (y {HOLE[1]}..{HOLE[3]})")
 
@@ -760,27 +783,31 @@ def gatehouse(m, t):
             c.thing(x2 - 24, y, TORCH)
 
 
-def pocket(m, t):
+def pocket(m, t, secret):
     """The pocket behind the burst wall (v2's PK) and the found door's frame in its east wall, at both times, each in its
     time's hall's look (HALL_LOOK). AFTER the hole (HOLE_TAG, shut: its ceiling on its floor; hinge.zs HoleTick opens it
     while a tenant lives in the eve's hall) and the pocket dark behind it; on the eve the hole the pocket's open mouth,
-    128 high: an alcove of the hall."""
+    128 high: an alcove of the hall. AFTER the pocket (one sector, the one the player steps into from the hole) is a
+    counted secret (PLAN.md, "MAP27: the secret way's clues and its count", Vadim's choice of 2026-12-08): `secret`, Doom's
+    sector type 9 as GZDoom's translation makes it, written as id's secret sectors AFTER carry theirs (C.Piece); the
+    hole, the eve's pocket, the found room and the secret way count nothing."""
     for c in (t.then, t.before):
         lk = HALL_LOOK[c.when]
         look = dict(wall=lk["wall"], ftex=lk["ftex"], ctex=lk["ctex"])
         if c.then:
             c.room(HOLE, floor=0, ceil=0, light=112, id=HOLE_TAG, **look)
-            c.room(POCKET, floor=0, ceil=POCKET_H, light=112, **look)
+            c.room(POCKET, floor=0, ceil=POCKET_H, light=112, special=secret, **look)
             for x in (HOLE[0], HOLE[2]):        # (whole: its two faces' uppers hang from the ceiling, as the walls beside)
                 c.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
         else:
-            c.room(HOLE, floor=0, ceil=128, light=lk["light"], **look)
+            c.room(HOLE, floor=0, ceil=EVE_MOUTH_H, light=lk["light"], **look)
             c.room(POCKET, floor=0, ceil=POCKET_H, light=lk["light"], **look)
     (a, b) = FOUND_MOUTH
     t.frame(a, b, (1, 0), FOUND_FRAME, FOUND_FLOOR, only=(THEN, BEFORE), stub=FOUND_STUB)
 
 
-def own_map():
+def own_map(secret):
+    """Ajar's own map of the level; `secret`: Doom's secret sector type as GZDoom translates it (pocket())."""
     m = Map()
     look = look27.own_look(look27.setting())
     if look:
@@ -800,7 +827,7 @@ def own_map():
     night_room(m, t, look)
     row(m, t)
     gatehouse(m, t)
-    pocket(m, t)
+    pocket(m, t, secret)
     H.found_room(m, t, secret=secret_way, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
@@ -833,7 +860,7 @@ def level(wadf, xl):
     x, y = FOUND_AT
     after.things.append(dict(x=float(x + SHIFT), y=float(y), angle=180, type=ajarmap.DOOR_T, arg0=ajarmap.far_id(FOUND_COLOUR),
                              arg1=FOUND_COLOUR, arg2=FOUND_FRAME + THEN_ID * THEN, **every))
-    own = own_map()
+    own = own_map(xl.sector(SECRET))
     C.music_by_place(pieces, own)
     check_void(pieces, own)
     fr_check(pieces, own)
