@@ -24,7 +24,7 @@ class AjarStillness : EventHandler
 {
 	const HELD_STAT = Thinker.STAT_INFO;   // a list the engine does not tick (doombase.zs: "Thinkers that don't actually think")
 	const SHOT_REACH = 96;                 // shotsHeld: a shot of the player's is held this far from where it was fired
-	const RIG_HUNG = "The clocked door opens onto this very frame,\nforty-eight hours before (or after).";
+	const RIG_HUNG = "The clocked door opens onto this very frame,\nthirty-six hours before (or after).";
 	const RIG_DOWN = "You take down the clocked door.\nOn both days, the rig is empty.";
 	const MACHINE_DOWN = "You take down the clocked door.\nThe 15th runs on.";
 

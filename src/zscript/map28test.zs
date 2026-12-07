@@ -1,0 +1,736 @@
+// MAP28's checks (tools/map_return.py; map28.zs the 15th's minute; quarter.zs the stillness and the rig's words; night.zs
+// the door rest; PLAN.md, "MAP28, stage 1: the hall, as built"). MAP=MAP28 MODE=n tools/smoke.sh. The modes start at 3:
+// ajar.zs runs MAP01's tour at MODE 2 on a map it does not name and clears the monsters at MODE 1.
+//   3 part 1 whole, by walking and USE: AFTER, the leaf, the held cast, the checkpoint, the goods door sealed, the
+//     hall's frames, the clocked door down, through RED, the rig, the 13th: the bare rig, the checkpoint, the goods door
+//     bolted, the rest, out by the squeeze, the bolt drawn from the post, in by the goods door, out with the clocked
+//     door, the hall's frames (dressing), the machine, the way out to the end switch
+//   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
+//   5 the edges: the rest on the 15th, the checkpoint and the monsters, a follower killed on the 13th, BLUE through the
+//     rig to the 13th's rest and back, the machine holds again, AFTER's monster through the leaf
+//   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
+// NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
+// 3584..4352 (its local frame: H(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
+// y 4384..4432, the goods door beside it x 1168..1184, y 4224..4320; the corridor x 1184..1376, y 4096..4576 (the rest's
+// rail at y 4576, x 1216..1344; RED's far side in its south wall, x 1248..1312, the 15th only); the rig's room x 1392..1648, y 4224..4480, the rig in its east wall (y 4320..4384). The way
+// out (the 13th): x -384..-144 by y 3904..4032, south to the covered way x -320..-192, y 3280..3616, the end at y 3280.
+
+class Map28Test : EventHandler
+{
+	const OFF = 4096;
+	const SY = 8192;
+	const AY = -4096;
+	const WALKKEY = 0x1900;
+	const STEP_LIMIT = 500;          // a step that takes longer has failed
+	int tic, cur, tt;
+	int checks, fails;
+	bool finished;
+	AjarHandler h;
+	AjarThenHandler th;
+	AjarStillness still;
+	Map28Scene scene;
+	AjarNight nh;
+	AjarDoor clocked, shadow, red15, blue;
+	NightStand stand15, stand13;
+	Actor fatso, rev, baron, knight;
+	int viewN;
+
+	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() >= 3 && level.mapname ~== "MAP28"; }
+	bool Seg(int n)
+	{
+		bool now = tic >= cur && tic < cur + n;
+		if (now) tt = tic - cur;
+		cur += n;
+		return now;
+	}
+	bool At() { return Seg(1); }
+	bool End(int n) { return Seg(n) && tt == n - 1; }
+	void Check(string what, bool ok, string info = "")
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+	void Done() { if (!finished) Console.Printf("AJARTEST returnDone=1 checks=%d failed=%d", checks, fails); finished = true; }
+
+	// --- the place ---------------------------------------------------------------------------------------------------
+	static Vector2 H(double x, double y, double dy = 0) { return (x - 128, y + 3584 + dy); }     // the hall's local point
+	int TimeOf(Actor a) { return th.when.TimeOf(a.pos.xy); }
+	string TN(int t) { return t == AjarThen.T_SIDE ? "SIDE" : AjarMapCount.Name(t); }
+	AjarFrame F(int id) { return h.FindFrame(id); }
+	Line L(int id) { return h.FindLine(id); }
+	int Dest(int id) { Line l = L(id); return l && l.getPortalDestination() ? l.getPortalDestination().GetID(0) : 0; }
+	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f) angle %.0f %s", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, a.angle, TN(TimeOf(a))) : "gone"; }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	string Carried() { return h.carried ? h.carried.Label() : "nothing"; }
+	// the goods door (x 1168..1184, y 4224..4320) at time dy: open?
+	bool GoodsOpen(double dy) { Sector s = level.PointInSector((1176, 4272 + dy)); return s.ceilingplane.ZAtPoint((1176, 4272 + dy)) - s.floorplane.ZAtPoint((1176, 4272 + dy)) > 56; }
+	int NoColourThen()
+	{
+		int n = 0;
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN) n++;
+		return n;
+	}
+	string Doors()
+	{
+		return String.Format("clocked in %d, its leaf in %d; 141->%d 161->%d 142->%d 122->%d 134->%d 135->%d 136->%d; carried %s; said: %s",
+			clocked.frame ? clocked.frame.args[0] : 0, shadow.frame ? shadow.frame.args[0] : 0, Dest(141), Dest(161), Dest(142), Dest(122),
+			Dest(134), Dest(135), Dest(136), Carried(), h.said);
+	}
+	bool Said(string s) { return h.said.IndexOf(s) >= 0; }
+	string StillSaid() { return String.Format("held %d, stills %d, lets %d", still.heldNow, still.stills, still.lets); }
+	bool InBox(Actor a, double x1, double y1, double x2, double y2) { return a && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2; }
+
+	// --- the player's controls (as quartertest.zs) ----------------------------------------------------------------
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		Keys();
+	}
+	int fwd;
+	void Keys(int f = 0) { fwd = f; }
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp || !fwd) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.HandleMovement();
+	}
+	void PressUse(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.usedown = false;
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
+	void HangIn(Actor mo, AjarDoor d, int frame)
+	{
+		AjarDoor was = h.carried;
+		if (was != d) { d.carried = true; d.Hide(); }
+		h.carried = d;
+		h.UseFrame(F(frame), mo);
+		if (was != d && was && h.carried != was) h.carried = was;
+	}
+	AjarDoor TakeDown(Actor mo, int frame)
+	{
+		h.carried = null;
+		h.UseFrame(F(frame), mo);
+		return h.carried;
+	}
+	void MachineIn(Actor mo) { HangIn(mo, clocked, 141); still.Update(); }
+	void MachineOut(Actor mo) { TakeDown(mo, 141); still.Update(); }
+	Actor Put(class<Actor> kind, double x, double y, double ang, Actor victim = null)
+	{
+		let a = Actor.Spawn(kind, (x, y, FloorAt((x, y))));
+		if (!a) return null;
+		a.angle = ang;
+		if (victim) { a.target = victim; a.SetState(a.SeeState); }
+		return a;
+	}
+	// everything of Doom's at a time gone (monsters, dead or alive, and missiles)
+	void Clear(int t)
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (!a.player && (a.bIsMonster || a.bMissile) && TimeOf(a) == t) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+	}
+	// the living monsters at a time killed (as by a shot: they die and fall), how many
+	int Kill(int t)
+	{
+		Array<Actor> them;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t) them.Push(a);
+		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+		return them.Size();
+	}
+	int Alive(int t)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t) n++;
+		return n;
+	}
+
+	// --- the walk: steps, each run every tic until it says it is done --------------------------------------------------
+	int step, sn, stepAt;
+	Vector2 lastP;
+	int crossStep = -1;
+	bool St() { return sn++ == step; }
+	void Next() { step++; stepAt = tic; Keys(); }
+	bool Waited(int n) { return tic - stepAt >= n; }
+	void Aim(Actor mo, Vector2 p) { mo.angle = VectorAngle(p.x - mo.pos.x, p.y - mo.pos.y); mo.pitch = 0; }
+	// walk to p; done within r of it
+	bool W(Actor mo, Vector2 p, double r = 12)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() < r) { Keys(); return true; }
+		Aim(mo, p);
+		Keys(d.Length() < 40 ? 0x0a00 : WALKKEY);
+		return false;
+	}
+	// walk toward p, beyond a frame: done the tic the walk jumps (he has come out of the frame's other side)
+	bool X(Actor mo, Vector2 p)
+	{
+		bool jumped = crossStep == step && (mo.pos.xy - lastP).Length() > 40;
+		crossStep = step;
+		lastP = mo.pos.xy;
+		if (jumped) { Keys(); return true; }
+		Aim(mo, p);
+		Keys(WALKKEY);
+		return false;
+	}
+	// face the way given, still; USE
+	void UseAt(Actor mo, double ang)
+	{
+		mo.angle = ang;
+		mo.pitch = 0;
+		mo.vel = (0, 0, 0);
+		Keys();
+		h.said = "";
+		PressUse(mo);
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		// the end switch leads to MAP28 again: no test runs there twice
+		if (Testing()) { Info("the level ends (the end switch)"); CVar.FindCVar("ajar_autotest").SetInt(0); }
+	}
+
+	// MODE 4: who hit the baron (or the hell knight), and with whose shot
+	bool baronHitByFatso, baronHitByRev;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 4) return;
+		if (e.Thing && (e.Thing == baron || e.Thing == knight))
+		{
+			if (fatso && e.DamageSource == fatso) baronHitByFatso = true;
+			if (rev && e.DamageSource == rev) baronHitByRev = true;
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		th = AjarThenHandler.Get();
+		still = AjarStillness.Get();
+		scene = Map28Scene.Get();
+		nh = AjarNight.Get();
+		if (!th || !th.ready || !still || !still.ready || !scene || !nh || !nh.ready) return;
+		tic++;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic == 1)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next()))
+			{
+				if (d.IsShadow()) shadow = d;
+				else if (d.IsClocked()) clocked = d;
+				else if (d.args[1] == 1) red15 = d;
+				else if (d.args[1] == 2) blue = d;
+			}
+			for (int i = 0; i < nh.stands.Size(); i++)
+			{
+				if (nh.stands[i].tid == 2890) stand15 = nh.stands[i];
+				if (nh.stands[i].tid == 2891) stand13 = nh.stands[i];
+			}
+			FindCast();
+			mo.player.cheats |= CF_GODMODE;
+			mo.player.health = mo.health = 1000;
+			stepAt = 1;
+		}
+		cur = 2;
+		sn = 0;
+		if (!finished && mode != 6 && mode != 4 && tic - stepAt > STEP_LIMIT)
+		{
+			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
+			Done();
+		}
+		if (finished) { Keys(); return; }
+		if (mode == 3) Whole(mo);
+		else if (mode == 4) Arranged(mo);
+		else if (mode == 5) Edges(mo);
+		else if (mode == 6) Views(mo);
+		Drive(mo);
+	}
+	void FindCast()
+	{
+		fatso = Map28Scene.Tid(Map28Scene.FATSO);
+		rev = Map28Scene.Tid(Map28Scene.REV);
+		baron = Map28Scene.Tid(Map28Scene.BARON);
+		knight = Map28Scene.Tid(Map28Scene.KNIGHT);
+	}
+	int CastThere() { int n = 0; for (int t = Map28Scene.FIRST; t <= Map28Scene.LAST; t++) if (Map28Scene.Tid(t)) n++; return n; }
+	int CastHeld() { int n = 0; for (int t = Map28Scene.FIRST; t <= Map28Scene.LAST; t++) { let a = Map28Scene.Tid(t); if (a && still.IsHeld(a)) n++; } return n; }
+	int ShotsThere() { int n = 0; for (int i = 0; i < scene.missiles.Size(); i++) if (scene.missiles[i]) n++; return n; }
+	int ShotsHeld() { int n = 0; for (int i = 0; i < scene.missiles.Size(); i++) if (scene.missiles[i] && still.IsHeld(scene.missiles[i])) n++; return n; }
+
+	// === MODE=3: part 1 whole, by walking and USE ======================================================================
+	int afterCompany, heldAtStart, sideKilled;
+	void Whole(Actor mo)
+	{
+		// --- AFTER: the start, the company, the way to the leaf
+		if (St() && Waited(2))
+		{
+			Check("startsAfter", TimeOf(mo) == AjarThen.T_AFTER && (mo.pos.xy - (-160, -128)).Length() < 2 && abs(mo.angle) < 1, Where(mo));
+			Check("hungAtStart", clocked.frame == F(141) && shadow.frame == F(161) && Dest(141) == 161 && Dest(161) == 141, Doors());
+			Check("theThirteenthHasNoColourDoor", NoColourThen() == 0 && !F(131) && !F(132) && !F(133) && !L(221) && !L(222) && !L(261) && !L(262) && L(241) && L(242)
+				&& red15 && blue && !red15.frame && !blue.frame && !Dest(241) && !Dest(242), String.Format("colour doors on the 13th %d; frames 131..133 %d %d %d; far sides 221 %d 222 %d", NoColourThen(), F(131) != null, F(132) != null, F(133) != null, L(221) != null, L(222) != null));
+			Check("goodsDoorsShut", !GoodsOpen(OFF) && !GoodsOpen(SY), String.Format("13th open %d, 15th open %d", GoodsOpen(OFF), GoodsOpen(SY)));
+			afterCompany = Alive(AjarThen.T_AFTER);
+			Check("afterHasItsCompany", afterCompany >= 6 && afterCompany <= 8 && Alive(AjarThen.T_THEN) == 0, String.Format("%d alive AFTER at skill %d, %d on the 13th", afterCompany, G_SkillPropertyInt(SKILLP_ACSReturn), Alive(AjarThen.T_THEN)));
+			heldAtStart = still.heldNow;
+			Check("castHeldFromTheStart", CastHeld() == CastThere() && CastThere() >= 12 && ShotsHeld() == ShotsThere() && ShotsThere() == 7 && still.heldNow == CastThere() + ShotsThere(),
+				String.Format("cast %d of %d held, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
+			Info(String.Format("script kill: AFTER's company of %d killed at the start (the walk is the test, not the fight)", Kill(AjarThen.T_AFTER)));
+			Next();
+		}
+		if (St() && W(mo, H(200, 384, AY))) Next();
+		if (St() && W(mo, H(300, 230, AY))) Next();
+		if (St() && W(mo, H(512, 230, AY))) Next();
+		if (St() && W(mo, H(512, 286, AY), 6)) Next();
+		if (St() && X(mo, H(512, 420, AY)))
+		{
+			Check("throughTheLeaf", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, H(464, 200).x, H(464, 200, SY).y, H(560, 320).x, H(560, 320, SY).y), Where(mo));
+			Check("armedAfter", mo.FindInventory("Shotgun") != null || mo.FindInventory("Chaingun") != null, String.Format("shotgun %d, chaingun %d, rocket launcher %d",
+				mo.FindInventory("Shotgun") != null, mo.FindInventory("Chaingun") != null, mo.FindInventory("RocketLauncher") != null));
+			Next();
+		}
+		// --- the 15th, held: the cast counted; BLUE to the checkpoint (refused)
+		if (St() && Waited(3))
+		{
+			Check("theCastHeldAsHeComes", still.heldNow == heldAtStart && CastHeld() == CastThere() && ShotsHeld() == ShotsThere() && still.lets == 0,
+				String.Format("cast %d of %d, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
+			Next();
+		}
+		if (St() && W(mo, H(590, 186, SY), 6)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1))
+		{
+			Check("takesBlue", h.carried == blue, Carried() .. "; said: " .. h.said);
+			if (h.carried != blue) { Info("BLUE taken by script"); blue.Used(mo); }
+			Next();
+		}
+		if (St() && W(mo, H(800, 300, SY))) Next();
+		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, (1040, 4300 + SY))) Next();
+		if (St() && W(mo, (1140, 4408 + SY), 8)) { h.said = ""; Next(); }
+		if (St()) { Aim(mo, (1300, 4408 + SY)); Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesBlue", mo.pos.x < 1168 && h.carried == blue && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		// BLUE hung in f1, and through the checkpoint with empty hands
+		if (St() && W(mo, (1040, 4300 + SY))) Next();
+		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, H(700, 600, SY))) Next();
+		if (St() && W(mo, H(250, 560, SY))) Next();
+		if (St() && W(mo, H(150, 300, SY))) Next();
+		if (St() && W(mo, H(40, 192, SY), 6)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("blueHungInF1", blue.frame == F(134) && Dest(134) == 242 && !h.carried, Doors()); Next(); }
+		if (St() && W(mo, H(150, 300, SY))) Next();
+		if (St() && W(mo, H(250, 560, SY))) Next();
+		if (St() && W(mo, H(700, 600, SY))) Next();
+		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, (1040, 4300 + SY))) Next();
+		if (St() && W(mo, (1140, 4272 + SY), 5)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(30)) { Check("goodsDoorSealedFromThePost", !GoodsOpen(SY) && h.said == Map28Voice.SEALED, "said: " .. h.said); Next(); }
+		if (St() && W(mo, (1140, 4408 + SY), 8)) Next();
+		if (St() && W(mo, (1240, 4408 + SY))) { Check("checkpointPassesEmptyHands", mo.pos.x > 1184 && TimeOf(mo) == AjarThen.T_SIDE && !h.carried, Where(mo)); Next(); }
+		if (St() && W(mo, (1214, 4272 + SY), 5)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(30)) { Check("goodsDoorSealedFromTheWing", !GoodsOpen(SY) && h.said == Map28Voice.SEALED, "said: " .. h.said); Next(); }
+		if (St() && W(mo, (1240, 4408 + SY))) Next();
+		if (St() && W(mo, (1140, 4408 + SY), 8)) Next();
+		// RED in f3; the clocked door down
+		if (St() && W(mo, (1040, 4300 + SY))) Next();
+		if (St() && W(mo, H(900, 736, SY))) Next();
+		if (St() && W(mo, H(700, 560, SY))) Next();
+		if (St() && W(mo, H(700, 196, SY))) Next();
+		if (St() && W(mo, H(440, 188, SY), 6)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1))
+		{
+			Check("takesRedOfTheFifteenth", h.carried == red15, Carried() .. "; said: " .. h.said);
+			if (h.carried != red15) { Info("RED taken by script"); red15.Used(mo); }
+			Next();
+		}
+		if (St() && W(mo, H(300, 236, SY))) Next();
+		if (St() && W(mo, H(250, 450, SY))) Next();
+		if (St() && W(mo, H(256, 720, SY), 6)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1)) { Check("redHungInF3", red15.frame == F(136) && Dest(136) == 241 && Dest(241) == 136 && !h.carried, Doors()); Next(); }
+		if (St() && W(mo, H(256, 450, SY))) Next();
+		if (St() && W(mo, H(300, 236, SY))) Next();
+		if (St() && W(mo, H(512, 236, SY))) Next();
+		if (St() && W(mo, H(512, 290, SY), 5)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1))
+		{
+			Check("clockedDownTheFifteenthRunsOn", h.carried == clocked && !clocked.frame && !shadow.frame && !Dest(141) && !Dest(161) && still.heldNow == 0 && still.lets == 1
+				&& h.said == AjarStillness.MACHINE_DOWN, Doors() .. "; " .. StillSaid());
+			sideKilled = Kill(AjarThen.T_SIDE);
+			Info(String.Format("script kill: the 15th's %d, the moment they were let go (the walk is the test, not the fight)", sideKilled));
+			Next();
+		}
+		// the hall's frames refuse the clocked door on the 15th; through RED with it
+		if (St() && W(mo, H(700, 236, SY))) Next();
+		if (St() && W(mo, H(984, 192, SY), 6)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(1)) { Check("f2RefusesTheClockedOnTheFifteenth", h.carried == clocked && !F(135).door && Said("clock does not reach this time"), Doors()); Next(); }
+		if (St() && W(mo, H(800, 450, SY))) Next();
+		if (St() && W(mo, H(400, 560, SY))) Next();
+		if (St() && W(mo, H(256, 700, SY), 6)) Next();
+		if (St() && X(mo, H(256, 900, SY)))
+		{
+			Check("throughRedCarryingTheClocked", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, 1184, 4096 + SY, 1376, 4576 + SY) && h.carried == clocked, Where(mo) .. "; carried " .. Carried());
+			Next();
+		}
+		// the rig
+		if (St() && W(mo, (1280, 4250 + SY))) Next();
+		if (St() && W(mo, (1330, 4352 + SY))) Next();
+		if (St() && W(mo, (1420, 4352 + SY))) Next();
+		if (St() && W(mo, (1600, 4352 + SY), 5)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(2)) { Check("hungInTheRig", clocked.frame == F(142) && shadow.frame == F(122) && Dest(142) == 122 && !h.carried && h.said == AjarStillness.RIG_HUNG, Doors()); Next(); }
+		if (St() && X(mo, (1760, 4352 + SY)))
+		{
+			Check("throughTheRigToTheThirteenth", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1392, 4224 + OFF, 1648, 4480 + OFF), Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (1560, 4352 + OFF))) Next();
+		if (St() && W(mo, (1600, 4352 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(2)) { Check("takenDownOnTheThirteenth", h.carried == clocked && !clocked.frame && !shadow.frame && !Dest(142) && !Dest(122) && h.said == AjarStillness.RIG_DOWN, Doors()); Next(); }
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(1)) { Check("bareRigRefuses", h.carried == clocked && !F(122).door && h.said == AjarHandler.RIG_BARE_WORDS, Doors()); Next(); }
+		// the 13th: the checkpoint refuses him with it, the rest takes it
+		if (St() && W(mo, (1420, 4352 + OFF))) Next();
+		if (St() && W(mo, (1330, 4352 + OFF))) Next();
+		if (St() && W(mo, (1220, 4408 + OFF), 8)) { h.said = ""; Next(); }
+		if (St()) { Aim(mo, (1000, 4408 + OFF)); Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesTheClocked", mo.pos.x > 1184 && h.carried == clocked && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		if (St() && W(mo, (1214, 4272 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(30)) { Check("goodsDoorBoltedFromTheWing", !GoodsOpen(OFF) && h.said == Map28Voice.BOLTED && h.carried == clocked, "said: " .. h.said); Next(); }
+		if (St() && W(mo, (1280, 4530 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1))
+		{
+			Check("theRestTakesIt", stand13 && stand13.door == clocked && !h.carried && !clocked.frame && h.said == "You lean the clocked door on the stand.\nThere it opens nothing.", Doors());
+			Next();
+		}
+		if (St() && W(mo, (1220, 4408 + OFF), 8)) Next();
+		if (St() && W(mo, (1140, 4408 + OFF), 8)) { Check("checkpointEmptyOnTheThirteenth", mo.pos.x < 1168 && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); }
+		// the bolt drawn from the post, back in by the goods door, the door off the rest, out with it
+		if (St() && W(mo, (1140, 4272 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(60)) { Check("goodsDoorUnboltedFromThePost", GoodsOpen(OFF), Where(mo)); Next(); }
+		if (St() && W(mo, (1240, 4272 + OFF))) { Check("inByTheGoodsDoor", InBox(mo, 1184, 4096 + OFF, 1376, 4576 + OFF) && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); }
+		if (St() && W(mo, (1280, 4530 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1)) { Check("theDoorOffTheRest", h.carried == clocked && stand13.door == null && h.said == "You take the clocked door off the stand.", Doors()); Next(); }
+		if (St() && W(mo, (1240, 4272 + OFF))) Next();
+		if (St() && W(mo, (1100, 4272 + OFF))) { Check("outByTheGoodsDoorWithIt", InBox(mo, 912, 4160 + OFF, 1168, 4480 + OFF) && h.carried == clocked, Where(mo)); Next(); }
+		if (St() && W(mo, (1040, 4300 + OFF))) Next();
+		if (St() && W(mo, H(900, 736, OFF))) Next();
+		if (St() && W(mo, H(600, 620, OFF))) Next();
+		// the hall's frames refuse it on the 13th, the machine takes nothing
+		if (St() && W(mo, H(256, 600, OFF))) Next();
+		if (St() && W(mo, H(150, 300, OFF))) Next();
+		if (St() && W(mo, H(40, 192, OFF), 6)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("f1OnTheThirteenthIsNoFrame", h.carried == clocked && !clocked.frame && h.said == "", Doors()); Next(); }
+		if (St() && W(mo, H(150, 300, OFF))) Next();
+		if (St() && W(mo, H(512, 236, OFF))) Next();
+		if (St() && W(mo, H(512, 286, OFF), 5)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(1))
+		{
+			Check("theMachineTakesNothing", h.carried == clocked && !clocked.frame && !F(121) && !F(101) && (h.said == "" || Said("shutter")), Doors());
+			Next();
+		}
+		// the way out
+		if (St() && W(mo, H(300, 236, OFF))) Next();
+		if (St() && W(mo, H(200, 384, OFF))) Next();
+		if (St() && W(mo, (-170, 3968 + OFF))) Next();
+		if (St() && W(mo, (-300, 3968 + OFF))) Next();
+		if (St() && W(mo, (-300, 3720 + OFF))) Next();
+		if (St() && W(mo, (-272, 3624 + OFF))) Next();
+		if (St() && W(mo, (-256, 3330 + OFF), 6)) Next();
+		if (St())
+		{
+			mo.angle = 270;
+			mo.pitch = 0;
+			FLineTraceData d;
+			mo.LineTrace(270, 64, 0, TRF_THRUACTORS, 40, 0, 0, d);
+			Line l = d.HitLine;
+			Check("theEndSwitchReached", TimeOf(mo) == AjarThen.T_THEN && l && l.special == 243 && InBox(mo, -320, 3280 + OFF, -192, 3616 + OFF), Where(mo) .. String.Format("; the line ahead: special %d", l ? l.special : -1));
+			Done();
+			PressUse(mo);
+			Next();
+		}
+	}
+
+	// === MODE=4: arranged, ten runs each =============================================================================
+	const RUNS = 10;
+	const RUN_TICS = 105;
+	int run, nHit1, nTurn1, nHit2, nTurn2;
+	bool turned;
+	void Arrange(Actor mo, int r, int frame)
+	{
+		if (red15.frame) TakeDown(mo, red15.frame.args[0]);
+		if (blue.frame) TakeDown(mo, blue.frame.args[0]);
+		h.carried = null;
+		if (!clocked.frame) { Clear(AjarThen.T_SIDE); scene.Restage(mo); FindCast(); MachineIn(mo); }
+		h.carried = null;
+		HangIn(mo, blue, frame);
+		HangIn(mo, red15, 136);
+		h.carried = null;
+		Pose(mo, 1520, 4440 + SY, 270);         // in the rig's room, out of it all
+		mo.player.cheats |= CF_NOTARGET;
+		baronHitByFatso = baronHitByRev = turned = false;
+		Check(String.Format("run%d%sArranged", r, frame == 134 ? "F1" : "F2"), blue.frame == F(frame) && Dest(frame) == 242 && red15.frame == F(136) && CastHeld() == CastThere() && fatso && rev && baron,
+			StillSaid() .. "; " .. Doors());
+	}
+	void Arranged(Actor mo)
+	{
+		if (Seg(3)) {}
+		for (int pass = 0; pass < 2; pass++)
+		{
+			int frame = pass == 0 ? 134 : 135;
+			for (int r = 0; r < RUNS; r++)
+			{
+				if (At()) Arrange(mo, r, frame);
+				if (Seg(20)) {}
+				if (At()) { MachineOut(mo); h.carried = null; }
+				if (Seg(RUN_TICS))
+				{
+					Actor shooter = pass == 0 ? fatso : rev;
+					if (baron && shooter && baron.target == shooter) turned = true;
+					if (knight && shooter && knight.target == shooter && knight.health < knight.SpawnHealth()) turned = true;
+					if (r == 0 && tt % 15 == 0) Info(String.Format("+%d: baron %s target %s; %s", tt, Where(baron), baron && baron.target ? baron.target.GetClassName() : 'none',
+						pass == 0 ? Where(scene.row.Size() ? scene.row[0] : null) : Where(scene.rocket)));
+				}
+				if (At())
+				{
+					bool hit = pass == 0 ? baronHitByFatso : baronHitByRev;
+					if (pass == 0) { nHit1 += hit ? 1 : 0; nTurn1 += turned ? 1 : 0; } else { nHit2 += hit ? 1 : 0; nTurn2 += turned ? 1 : 0; }
+					Info(String.Format("run %d, BLUE in f%d: the %s's shot out of BLUE's far side hit the baron %d, it turned on him %d", r, pass + 1, pass == 0 ? "mancubus" : "revenant", hit, turned));
+				}
+			}
+		}
+		if (At())
+		{
+			Info(String.Format("in %d runs: BLUE in f1: the mancubus's row into the baron's back %d, the baron turned on the mancubus %d; BLUE in f2: the rocket into the baron's back %d, the baron turned on the revenant %d",
+				RUNS, nHit1, nTurn1, nHit2, nTurn2));
+			Check("f1ShotsComeOutIntoTheBaron", nHit1 == RUNS, String.Format("%d of %d", nHit1, RUNS));
+			Check("f1TheBaronTurnsOnTheMancubus", nTurn1 >= 8, String.Format("%d of %d", nTurn1, RUNS));
+			Check("f2ShotsComeOutIntoTheBaron", nHit2 == RUNS, String.Format("%d of %d", nHit2, RUNS));
+			Check("f2TheBaronTurnsOnTheRevenant", nTurn2 >= 8, String.Format("%d of %d", nTurn2, RUNS));
+			Done();
+		}
+	}
+
+	// === MODE=5: the edges ===========================================================================================
+	Actor imp, demon;
+	int restUses;
+	void Edges(Actor mo)
+	{
+		// the rest on the 15th takes RED, gives it back, opens nothing
+		if (St() && Waited(2))
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			red15.carried = true; red15.Hide(); h.carried = red15;
+			Pose(mo, 1280, 4530 + SY, 90);
+			UseAt(mo, 90);
+			Check("restOnTheFifteenthTakes", stand15 && stand15.door == red15 && !h.carried && Said("There it opens nothing.") && !Dest(241) && !red15.frame, Doors());
+			Next();
+		}
+		if (St() && Waited(2)) { UseAt(mo, 90); Check("restOnTheFifteenthGives", h.carried == red15 && stand15.door == null && !Dest(241), Doors()); Next(); }
+		// the checkpoint and a monster of the 15th (the minute let go and cleared: one imp after him)
+		if (St())
+		{
+			MachineOut(mo);              // (RED stays in his hands; the clocked door is left on the 15th's rest)
+			Clear(AjarThen.T_SIDE);
+			nh.Lean(stand15, clocked);
+			h.carried = red15;
+			mo.player.cheats &= ~CF_NOTARGET;
+			Pose(mo, 1300, 4408 + SY, 180);
+			imp = Put("DoomImp", 1000, 4300 + SY, 0, mo);
+			Next();
+		}
+		if (St() && Waited(250))
+		{
+			Check("aMonsterDoesNotPassTheCheckpoint", imp && imp.health > 0 && imp.pos.x < 1168 && TimeOf(imp) == AjarThen.T_SIDE, Where(imp));
+			// through RED hung in f3: it follows
+			HangIn(mo, red15, 136);
+			h.carried = null;
+			imp.SetOrigin((H(256, 520, SY), FloorAt(H(256, 520, SY))), false);
+			imp.ClearInterpolation();
+			imp.target = mo;
+			Pose(mo, H(256, 700, SY).x, H(256, 700, SY).y, 90);
+			Next();
+		}
+		if (St() && X(mo, H(256, 900, SY))) Next();
+		if (St() && W(mo, (1300, 4300 + SY))) Next();
+		if (St()) { if (InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY) || Waited(300)) { Check("itFollowsThroughRed", InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
+		// through the rig: it follows him to the 13th, and dies there
+		if (St())
+		{
+			h.carried = null;
+			nh.UseStand(stand15, mo);       // the clocked door off the rest
+			HangIn(mo, clocked, 142);
+			h.carried = null;
+			Pose(mo, 1600, 4352 + SY, 0);
+			Next();
+		}
+		if (St() && X(mo, (1760, 4352 + SY))) Next();
+		if (St() && W(mo, (1420, 4460 + OFF))) Next();
+		if (St()) { if (imp && TimeOf(imp) == AjarThen.T_THEN || Waited(350)) { Check("itFollowsThroughTheRig", imp && TimeOf(imp) == AjarThen.T_THEN, Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
+		if (St())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			int shots = 0;
+			while (imp && imp.health > 0 && shots < 20)
+			{
+				Aim(mo, imp.pos.xy);
+				FTranslatedLineTarget t;
+				double pitch = mo.AimLineAttack(mo.angle, 1024);
+				mo.LineAttack(mo.angle, 2048, pitch, 20, 'Hitscan', "BulletPuff", 0, t);
+				shots++;
+			}
+			Check("aFollowerDiesOnTheThirteenth", imp && imp.health <= 0 && TimeOf(imp) == AjarThen.T_THEN && !still.IsHeld(imp), Where(imp) .. String.Format(" after %d shots", shots));
+			Next();
+		}
+		// BLUE carried through the rig to the 13th: the rest takes it and gives it back, nothing else does; back through
+		if (St())
+		{
+			blue.carried = true; blue.Hide(); h.carried = blue;
+			Pose(mo, 1600, 4352 + SY, 0);
+			Next();
+		}
+		if (St() && X(mo, (1760, 4352 + SY))) { Check("blueThroughTheRig", TimeOf(mo) == AjarThen.T_THEN && h.carried == blue, Where(mo) .. "; carried " .. Carried()); Next(); }
+		if (St())
+		{
+			Pose(mo, H(40, 192, OFF).x, H(40, 192, OFF).y, 180);
+			UseAt(mo, 180);
+			Check("blueHangsNowhereOnTheThirteenth", h.carried == blue && !blue.frame, Doors());
+			Pose(mo, 1280, 4530 + OFF, 90);
+			UseAt(mo, 90);
+			Check("theRestTakesBlue", stand13.door == blue && !h.carried && !blue.frame && Said("There it opens nothing."), Doors());
+			Next();
+		}
+		if (St() && Waited(2)) { UseAt(mo, 90); Check("theRestGivesBlueBack", h.carried == blue && stand13.door == null, Doors()); Pose(mo, 1600, 4352 + OFF, 0); Next(); }
+		if (St() && X(mo, (1760, 4352 + OFF))) { Check("blueBackThroughTheRig", TimeOf(mo) == AjarThen.T_SIDE && h.carried == blue, Where(mo) .. "; carried " .. Carried()); h.carried = null; nh.Lean(stand15, blue); Next(); }
+		// the clocked door hung in the machine again: the 15th is held again, as it stands
+		if (St())
+		{
+			TakeDown(mo, 142);
+			Check("clockedInHand", h.carried == clocked, Doors());
+			demon = Put("Demon", H(700, 500, SY).x, H(700, 500, SY).y, 180, mo);
+			Pose(mo, H(512, 290, SY).x, H(512, 290, SY).y, 90);
+			UseAt(mo, 90);
+			still.Update();
+			Check("theMachineHoldsAgain", clocked.frame == F(141) && shadow.frame == F(161) && Dest(141) == 161 && still.stills == 2 && demon && still.IsHeld(demon), Doors() .. "; " .. StillSaid());
+			Next();
+		}
+		// AFTER: one of its company after him through the leaf, held as it comes
+		if (St())
+		{
+			mo.player.cheats &= ~CF_NOTARGET;
+			Pose(mo, H(512, 150, SY).x, H(512, 150, SY).y, 90);
+			demon = Put("Demon", H(512, 250, AY).x, H(512, 250, AY).y, 90, mo);
+			Next();
+		}
+		if (St()) { if (demon && TimeOf(demon) == AjarThen.T_SIDE || Waited(300)) { Next(); } }
+		if (St() && Waited(2))
+		{
+			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
+			Check("oneSecret", level.total_secrets == 1, String.Format("%d secrets", level.total_secrets));
+			Done();
+			Next();
+		}
+	}
+
+	// === MODE=6: views (tools/smoke_MAP28_6.cfg shoots at 70 n) ======================================================
+	void View(Actor mo, string what, Vector2 p, double ang, double pitch = 0)
+	{
+		Pose(mo, p.x, p.y, ang, pitch);
+		Info(String.Format("view %d: %s", viewN++, what));
+	}
+	void Views(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET;
+			Kill(AjarThen.T_AFTER);
+			View(mo, "the start AFTER: the dead hall, roofless, the machine and its leaf", (-170, -128), 0, 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "the 15th, stepping out of the mouth: the held cast, the shots in the air", H(512, 300, SY), 270, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the mancubus's row on its way west to f1", H(400, 330, SY), 205, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the rocket and the revenant's missile on their way east to f2; the baron by BLUE's far side", H(700, 330, SY), 330, 0);
+		if (Seg(69)) {}
+		if (At()) { HangIn(mo, blue, 134); h.carried = null; View(mo, "BLUE hung in f1 across the row", H(330, 300, SY), 200, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the hall's north-east corner: CALIBRATION over the wing's doorway", H(640, 560, SY), 25, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the checkpoint from the hall's side: the post, the turnstile", (960, 4300 + SY), 25, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the checkpoint from the wing: the turnstile and the plate NO DOORS PAST THIS POINT", (1340, 4380 + SY), 160, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the rest, empty (the 15th)", (1280, 4400 + SY), 90, 0);
+		if (Seg(69)) {}
+		if (At())
+		{
+			MachineOut(mo);
+			Clear(AjarThen.T_SIDE);
+			nh.UseStand(stand15, mo);
+			h.carried = null;
+			View(mo, "the rest with the clocked door (the 15th)", (1280, 4400 + SY), 90, 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "the rig on the 15th from its room's doorway: the housing shut, 36 HOURS", (1410, 4352 + SY), 0, 0);
+		if (Seg(69)) {}
+		if (At())
+		{
+			nh.UseStand(stand15, mo);
+			HangIn(mo, clocked, 142);
+			h.carried = null;
+			View(mo, "the rig on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
+		}
+		if (Seg(69)) {}
+		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the rig on the 13th: bare, the housing open, the room dark", (1410, 4352 + OFF), 0, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", H(760, 120, OFF), 140, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the goods door on the 15th from the post: sealed for the experiment", (1060, 4272 + SY), 0, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the goods door on the 13th from the corridor: bolted on the other side", (1300, 4272 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the 13th's west doorway, open to the way out", H(300, 384, OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the covered way, south to the end switch", (-256, 3600 + OFF), 270, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the 15th's west doorway, shut", H(300, 384, SY), 180, 0);
+		if (Seg(69)) {}
+		if (At()) Done();
+	}
+}
