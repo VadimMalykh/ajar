@@ -6,8 +6,8 @@ ceiling of 160 and its walls are hung from it (a wall's row r stands 160 - r ove
 
 Each name ends in the day it shows: 5 the 15th (the rig wired, its housing shut, a lamp lit), 3 the 13th (the housing
 open, its cables coiled, no lamp).
-  AJ28PLn 64x64   over the rig's frame (the mouth's upper, z 96..160): the housing's top, its plate RIG 2. / REACH:
-                  48 HOURS. (the plate the same on both days)
+  AJ28PLn 64x64   over the rig's frame (the mouth's upper, z 96..160): the housing's top, its plate RIG 2. / REACH: /
+                  36 HOURS. (the plate the same on both days; 36 since MAP28's outline: 2026-12-07)
   AJ28HNn, AJ28HSn 32x256  the housing's sides, north and south of the frame, z 0..124
   AJ28TRn 64x256  the rig's two trays, IN over OUT, each with its label: the 15th the IN tray holds that morning's
                   paper (dated 15TH), the OUT tray is empty; the 13th the IN tray is empty and the OUT tray holds a
@@ -103,11 +103,15 @@ def plate(day):
     im.rect(3, p1, 61, p2, (244, 244, 238))                                            # white enamel
     im.frame(3, p1, 61, p2, BLUE_INK, 1)
     words(im, "RIG 2.", 32 - (6 * 6 - 1) // 2, p1 + 2, BLUE_INK)                       # three lines, the six words;
-    words(im, "REACH", 32 - (6 * 6 - 1) // 2, p1 + 9, INK)                             # the 48 twice the size (in
-    im.rect(32 - 17 + 30, p1 + 10, 32 - 17 + 31, p1 + 11, INK)                         # the small face its 8 reads
-    im.rect(32 - 17 + 30, p1 + 12, 32 - 17 + 31, p1 + 13, INK)                         # as a 0 from the doorway)
-    text(im, "48", 5, p1 + 16, INK, 2)
-    words(im, "HOURS.", 25, p1 + 21, INK)
+    words(im, "REACH", 32 - (6 * 6 - 1) // 2, p1 + 9, INK)                             # the 36 twice the size (in
+    im.rect(32 - 17 + 30, p1 + 10, 32 - 17 + 31, p1 + 11, INK)                         # the small face it reads
+    im.rect(32 - 17 + 30, p1 + 12, 32 - 17 + 31, p1 + 13, INK)                         # badly from the doorway)
+    # the number set close, as one number, and HOURS. a word's space after it on its foot (text() spaces a face of 3
+    # as one of 5: the 48 that was here read "4 8HOURS.")
+    x0 = 32 - (6 + 2 + 6 + 5 + 35) // 2
+    digit(im, "3", x0, p1 + 16, INK, 2)
+    digit(im, "6", x0 + 8, p1 + 16, INK, 2)
+    words(im, "HOURS.", x0 + 19, p1 + 21, INK)
     if day == 3:
         for y in range(p2, 64):
             im.set(46, y, (170, 40, 30))

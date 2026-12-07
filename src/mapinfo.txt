@@ -1201,3 +1201,24 @@ map QUARTER "Ajar: the quarter lab"
 	music = "AJM_DEAD"
 	EventHandlers = "AjarThenHandler", "QuarterScene", "AjarStillness", "QuarterTest"
 }
+
+// MAP28 "Return to Depot" (tools/map_return.py; PLAN.md, "MAP28 "Return to Depot": the labs accepted; the outline of the
+// first version" and "MAP28, stage 1: the hall, as built"). Stage 1: the machine hall AFTER, the 15th held (quarter.zs
+// AjarStillness; map28.zs Map28Scene, the staged minute), the 13th, the calibration wing with the door rest (night.zs
+// NightStand), the rig (36 hours), the way to the transit house, ending at a temporary exit switch. Sky and music as
+// MAP25's for now. MAP=MAP28 ./run.sh; MAP=MAP28 MODE=3..6 tools/smoke.sh (map28test.zs).
+map MAP28 "Return to Depot"
+{
+	next = "MAP28"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
+}
+
+DoomEdNums
+{
+	20386 = Map28Voice                // MAP28: the goods door's words, bolted (the 13th) or sealed (the 15th) (map28.zs)
+}

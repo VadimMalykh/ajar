@@ -525,6 +525,28 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   laid the right way round. "MAP27: the eve's furniture with depth, the signs smaller", at the end. Not seen by him
   yet. Weak still (the worker's own words): the filing cabinets' open drawers, the lathe as a plain box.
 
+### MAP28 "Return to Depot"
+
+On main since 2026-12-07: **stage 1 only** (part 1: the hall AFTER, on the 15th, on the 13th; the wing, the rig, the
+way out), ending at a TEMPORARY end switch, and the model (`tools/puzzle28.py`). It is not in the game's order yet:
+MAP27 and MAP34 do not lead to it. Owed, each struck by the task that merges it:
+
+- **Stage 2, the hill** (in work 2026-12-07, branch `map28-hill`): the transit house as the Institute's stop with
+  the PORTERS bay, the knoll, the bridge and its fall, frame 104, the ravine, the cave (a secret), the low road's
+  tunnel; lamps on the 13th (the hall and the covered way are too dark to read).
+- **Stage 3, the depot** (in work 2026-12-07, branch `map28-depot`): the low road's drop and squeeze, the works
+  halt, the fitters' shop, the yard at night with the stand, the wicket, the lane and the end; the night shelter
+  (a secret).
+- **The joining**: the low road opened between stages 2 and 3; one walk test from the start to the lane; MAP27's
+  and MAP34's `next` = "MAP28".
+- **MAP22's corner** (decor): the stand's trestles under the leaning clocked door, if MAP22's tests stay as they are.
+- **From play** (nothing of MAP28 has been played by Vadim): the hall's fight on the 15th and every fight after
+  it are staged by the workers, untuned; a demon cannot follow through the machine's leaf AFTER (too wide for the
+  mouth's line), imps can.
+- **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
+  end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
+  proposal, not built); MAP27's night room does not meet MAP28's start.
+
 ### MAP31 "This Is Where We Came In"
 
 - **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
@@ -44860,15 +44882,19 @@ the lane.
     Stopped at 5.00, before the first bus, the clock shows 5.00 NOW too: the bay up, LINE 4 down, the den shut in.
     His to find; not needed.
   - **LINE N4, 23.30 to 4.30**, a night line, up THEN as he arrives and down NOW. Its far end is a night shelter
-    with a plain frame, whose twin NOW is a room nothing has entered for forty years (a secret). Once the clock is
-    put on past 4.30 it is shut until the winder has gone round.
+    (a secret: what the night crew left). Once the clock is put on past 4.30 it is shut until the winder has gone
+    round. **No frame there**: a third frame on the depot's side would let YELLOW hang somewhere other than F,
+    and the clocked door be left hanging (seen before the model: the works halt's bay and F are the only frames
+    this side of the low road).
 - **The fitters' shop** (new; MAP22 never shows it). THEN its door from the back lane says "Locked for the night."
   NOW it is a ruin open at the back, with company, and a lodger in its one frame (the law: a frame left empty for
   forty years). Inside THEN: **one frame F, YELLOW leaning (in for fitting), benches with depth, and no stand.**
   - He hangs the clocked door in F from NOW's side and steps into the locked shop: the last time NOW can come
     after him. One frame and two doors: YELLOW can hang only where the clocked door hangs, and the swap puts the
     clocked door into his hands. There is nowhere in the shop to leave it.
-  - YELLOW's far side is where MAP22 has it: the yard's south wall, under the porch.
+  - YELLOW's far side is where MAP22 has it: the yard's south wall, under the porch. YELLOW can be carried out
+    to NOW through the clocked door, so its far side NOW exists too: a recess choked with the fallen wall, a few
+    steps deep, leading nowhere.
 - **The yard at night** (THEN only: it has no frame, so no NOW of it is built): MAP22's exactly, dark, the lamps
   and the bench lamp lit: bus A, bus B, the two benches, the first-aid post shut, the fitters' bench. Not yet
   there: the tag (it is written tomorrow). The bus gate is down and its lever says "Locked for the night." The
@@ -44894,7 +44920,7 @@ the lane.
 ### Secrets
 
 1. The megasphere on the dais AFTER (MAP25's).
-2. The night shelter's frame: the room NOW that the night line has kept shut.
+2. The night shelter THEN, reached only while the night line runs: on arrival, before the clock is put on.
 3. MAP07's cave: its lever in the transit house works THEN, the bolt is drawn at both times, and the cave THEN
    (the porters' store) is on his way down the ravine. He passes its door either way; it is open only if he
    pulled the lever before he crossed.
@@ -45116,3 +45142,385 @@ door's picture, back and label are blank.zs's. **Nothing to mend.** Key 4's ambu
 - The leaning BLANK door still has the lab's chalked "I" on its leaf, though it is called BLANK here. Left.
 
 **Not checked**: play by hand; the look on GLES; skills other than the default.
+
+## MAP28: the model (built 2026-12-07)
+
+Built by a worker on Opus in branch `map28`: `tools/puzzle28.py`, standalone (the standard library only, not wired
+into the build), in `puzzle_night.py`'s manner: a breadth-first search over every state, a `Level(**variants)`
+class, the regions, links, frames and stands as data at the top. `python3 tools/puzzle28.py` prints the whole report
+(the mended design with E, the same with B as a plug, their tries; the history: A, B, C without E and its tries, the
+design as given and its tries; about 15 minutes, 1.9 GB at the peak, nearly all of it the design as given);
+`python3 tools/puzzle28.py way mended` the shortest way; `python3 tools/puzzle28.py mended` (or `plug`,
+`mended-tries`, `abc`, `abc-tries`, `given`, `given-tries`) one part (`mended plug mended-tries`: 10 s). Run in the
+tools container under `--memory 3g`. No map built, no game run.
+
+Three designs were modelled, in turn. **As given**: the outline above, as it stood; its results went to the session,
+which decided three mends (A, B, C). **A, B, C**: their results (12 lost states, the rest not needed, both from the rig
+standing open) went to the session, which added a fourth, E, the rig's room. **Mended (A, B, C, E)**: the main
+design from here; its section is the last below. The other two are kept as history.
+
+### What is modelled
+
+- Regions at four times (AFTER, the 15th, the 13th / THEN, NOW): the hall AFTER; the hall and the wing on the 15th; the
+  hall and the wing on the 13th; the transit house THEN and NOW; the knoll, the deck (while it stands), the pit east
+  of the deck, the ravine's west half, the hillside, the cave NOW; the hillside, the ravine's two halves, the cave
+  THEN; the works halt THEN and NOW, LINE 4's dead-end stop THEN, the den NOW, the night shelter THEN, the shop THEN
+  and its ruin NOW, YELLOW's choked recess NOW, the yard THEN, the lane (the end: the level is over there).
+- Doors: the clocked door (two leaves), RED and BLUE of the 15th, RED of the 13th (as given only), YELLOW. One door
+  carried; a door goes down only into a frame or onto a stand; a door that leans is taken only where it started.
+- Frames: the machine (the 15th, the clocked door only, its far end AFTER takes nothing and lets nothing down); the
+  rig (the 15th, clocked only) and the bare rig (the 13th, takes nothing, its leaf comes down); three hall frames on
+  the 15th and (as given) three on the 13th, colour doors only, no twin; the porters' bay (clocked only, twin NOW,
+  behind PORTERS at each time); frame 104 (plain, twin); the fitters' bay (plain, twin, behind FITTERS); F (plain,
+  twin). Stands: the door rest on the 15th and on the 13th, the yard's stand.
+- Clocks as the night lab has them (`map_night.py` in_service, the winder's round: the start, then the hours at which
+  a line changes; NOW 11.45 while it goes, else the hour it stopped at): the transit clock 23.45 -> 5.00 -> 22.00
+  (round); the halt's 23.45 -> 4.30 -> 5.00 -> 5.30 -> 18.00 -> 23.10 -> 23.30. A frame behind a shutter is used only
+  while its shutter is up at its time; the clocked door hung there joins the two times only with both up; a colour
+  door hung there joins only while its shutter is up.
+- Squeezes (empty hands): the checkpoint on both days; the wicket (out only). The bridge NOW: knoll, deck and
+  hillside one walk while it stands; drops from the knoll, the deck and the hillside into the west half and the pit;
+  out by the west steps, and from the pit by the timber stair while the deck stands; felled, the ravine is one piece
+  NOW and THEN its halves join. The lever (THEN, the hillside), the cave's lever (THEN, the transit house).
+- **The code's rules, as read today**: a hung colour door comes down (or is swapped) only from its frame's side, never
+  through its opening (reach.zs 1-8, HandsDoNotReach 47-58, asked by AjarFrame.Activate ajar.zs 86-90 and
+  AjarDoor.Used 293-303); the clocked door's other leaf hangs in the twin (then.zs ClockedHang 1347-1352) and either
+  leaf brings both down (ClockedUnhang 1356-1366; UseFrame ajar.zs 1324-1333), except the machine's far end AFTER
+  (MachineRefuses then.zs 1311-1321, ajar.zs 1281); the bare rig takes nothing (ClockedRefuses 1373-1377); the clocked
+  door hangs only where the twin is free (ClockedTwin 1254-1262, ClockedRefuses 1383-1411) and at the 15th only in the
+  machine and the rig (ClockReaches 1243-1249); a frame that takes it only refuses colour doors (1378-1382); a carried
+  door used at a hung one is a swap (ajar.zs 1341-1349), a colour door at the clocked door's frame too (then.zs
+  1413-1416); no `old` doors, so a colour door hung THEN leaves nothing NOW (OldHang 1426, OldBlocker 1534) and keeps
+  only the clocked door out of the twin (1406); the stand leans, takes and swaps (night.zs FromStand 209, UseStand
+  451-475).
+- **Exact reductions**: the three hall frames of a day are one to the model (same room, kind, no twin); the cave's door
+  is open from the start in the main runs (a dead end with nothing in it; a state with it shut does all the same
+  state with it open does, less the detour), and its lever is modelled in a variant for claim 7.
+
+### Assumptions (the outline left these open; the simplest reading)
+
+1. RED's far side is in the wing's corridor on the side of the checkpoint away from the hall, at each day that has
+   one; as given, any RED hung on the 13th opens there (FarAt goes by the frame's time, not by which RED it is).
+2. A colour door hung at a time where its colour has no far side opens onto nothing (the model). **The code does
+   not do that today**: then.zs FarAt 1199-1207 falls back on `ownFar` (the door's own line id, NOW's copy) and Hang
+   (ajar.zs 1037, 1063-1064) links the frame to it through Link (323-345): onto the far side NOW if NOW has one, else
+   a portal set to a line that does not exist (and Link clears the frame line's blocking flags because the target id
+   is not 0). Nothing refuses. So mend B (refused) is new code, and the plug as well needs code (a shut leaf).
+3. The way from the 13th's hall to the transit house is one link, both ways; the transit house's door to the knoll
+   NOW both ways.
+4. The low road as given joins the east half and the works halt both ways, THEN only.
+5. NOW nothing is behind LINE N4; LINE 4 THEN leads to a dead end, NOW to the den (a dead end).
+6. The porters' bay takes the clocked door only at both times.
+7. The fights, monsters going through doors, lodgers (the one in F NOW: not modelled as taking or blocking
+   anything), the stillness, the depot's "the night cannot be left like that": not modelled.
+
+### The design as given: what failed and why
+
+517258 states, 1184405 moves, 54 s. Shortest way 37 moves (19 not a walk): the same as the mended way below less the
+bolt, out of the wing on the 13th **through RED of the 13th's far side** with the clocked door in hand.
+
+| Claim | Result |
+|---|---|
+| 1 a way | PASS, 37 moves |
+| 2 the clocked door on the stand at every end | **FAIL**: 1720 of 5768 ends without it (in the fitters' bay NOW 1032, THEN 1032, frame 104 THEN 344, NOW 344, the rest on the 13th 1296) |
+| 3 nothing lost | PASS, 0 lost |
+| 4 necessary | RED of the 15th, the switch, the lever, the winder, YELLOW: PASS. **The door rest of the 13th: FAIL** (37 moves without it). **The yard's stand: FAIL** (47 moves, the clocked door left in the fitters' bay NOW) |
+| 5a/5b the bridge, the depot before the felling | PASS |
+| 5c the Institute's doors | RED of the 15th PASS; **BLUE: FAIL** (296178 states outside, as far as the yard and the recess); **RED of the 13th: FAIL** (474474 states; hung in 124, the fitters' bay THEN or F THEN it opens into the wing on the 13th) |
+| 5d the lever with the clocked door north | **FAIL**: 52 pulls (the clocked door on the rest on the 13th, RED of the 13th in 124 the way back), none lost |
+| 5e YELLOW hung THEN only in F | **FAIL**: the fitters' bay THEN (73876 states), 124 (69790) |
+| 6 far side | the code refuses; with `far_take` too large (over 4 M states, stopped), claim 2 fails in the part searched |
+| 7 secrets | PASS (the shelter 9636 states, the cave THEN 56322, NOW 25402, none lost; optional) |
+
+Why: (1) **RED of the 13th is a door like any**: taken down in the hall, it is carried out of the Institute (the
+clocked door parked in the porters' bay meanwhile), and RED hung on the hill or at the depot THEN opens into the wing
+on the 13th: a road from the south bank back into the Institute. (2) **The door rest is never needed**: RED of the
+13th's far side is in the wing, so he walks out through it with the clocked door. (3) **YELLOW goes up the low
+road**: carried through the clocked door in the fitters' bay to the halt THEN, up the low road, hung in 124: the
+hillside opens onto the yard, and the clocked door can be left hanging anywhere. The shortest (47 moves): YELLOW into
+the fitters' bay NOW, the clocked door swapped in for it, up the low road, YELLOW in 124, through it into the yard,
+out by the wicket, the clocked door left in the fitters' bay. The outline's own worry (a third frame on the depot's
+side) was right but not the only hole: 124 is a frame "on the depot's side" while the low road goes up.
+
+Tries as given: a plain frame in the night shelter, claim 2 FAIL (3124 of 15784 ends); the low road down only, claim
+2 FAIL (544 of 784) and claim 3 FAIL (4872 lost: down to the halt with the clocked door left on the hill); RED of the
+13th nailed, claim 2 FAIL (280 of 728); nailed with the low road down only, claim 2 PASS, claim 3 FAIL (600 lost,
+the same drop). That led to mends A, B, C.
+
+### History: A, B, C without E (the session's decisions after the first run)
+
+- **A.** No colour door on the 13th; its hall frames are dressing (nothing hangs in them). **The goods door** joins the
+  wing's corridor and the hall on the 13th, wide enough for a carried door, bolted on the hall's side (drawn from the
+  hall, once, for good); on the 15th sealed; AFTER none.
+- **B.** RED and BLUE of the 15th open only on the 15th: a frame at any other time refuses them (carried there,
+  leaned on a stand there, hung nowhere there). Variant `plug`: they hang anywhere and open onto nothing.
+- **C.** The low road: down from the east half to the works halt is a drop, free; back up a squeeze, empty hands.
+- Unchanged: the porters' bay the clocked door's only; 104, the fitters' bay and F plain; a door rest on both days;
+  the yard's stand; YELLOW's far sides.
+
+**The shortest way, 40 moves (20 not a walk)**:
+1. Into the hall on the 15th; take RED; hang it in a hall frame; take the clocked door down from the machine.
+2. Through RED into the wing; hang the clocked door in the rig; through it to the wing on the 13th.
+3. Squeeze out into the hall; **draw the goods door's bolt**; back into the wing (squeeze or goods door).
+4. Take the clocked door down from the bare rig; out by the goods door and the hall to the transit house THEN.
+5. Hang it in the porters' bay THEN; stop the transit clock at 23.45; through to the transit house NOW; take it down.
+6. The knoll, the deck, the hillside NOW; hang it in 104 NOW; through to the hillside THEN; take it down from 124.
+7. Pull the bridge's lever; the west steps, the west half, over the wreck, the east half, down the low road to the
+   works halt THEN.
+8. Put the halt clock on twice (4.30, 5.00); hang the clocked door in the fitters' bay THEN; through to NOW; take it
+   down; into the ruin; hang it in F NOW; through to the shop THEN.
+9. Take YELLOW; swap it for the clocked door in F THEN; through YELLOW into the yard; lean the clocked door on the
+   stand; out by the wicket into the lane.
+
+The door rest is not used: he leaves the clocked door hanging in the rig while he draws the bolt.
+
+| Claim (A, B refused, C; history) | Result |
+|---|---|
+| 1 a way | PASS, 40 moves; 10270 states, 22953 moves, 1 s |
+| 2 the clocked door on the stand at every end | **PASS**, 64 of 64 ends |
+| 3 nothing lost | **FAIL**, 12 lost states (below) |
+| 4 necessary | RED of the 15th (10 states), the goods door (508), the switch (589), the lever (1638), the winder (2118), YELLOW (6446), the yard's stand (9406): PASS. **The door rest of the 13th: not necessary** (40 moves without it; but see 3) |
+| 5a the end with the bridge standing | PASS, 0 |
+| 5b the depot before the felling | PASS, 0 |
+| 5c the Institute's doors | RED of the 15th never leaves the 15th: PASS. **BLUE**: 2610 states outside (12 of them lost), hung nowhere outside; carried as far as the hall and wing on the 13th, the transit house THEN and NOW, the knoll, the deck, the pit, the ravine NOW, the hillside NOW and the cave NOW: never on the hill THEN, never at the depot |
+| 5d the lever with the clocked door north | PASS, 0 pulls |
+| 5e YELLOW hung THEN only in F | FAIL as a fact (the fitters' bay THEN, 768 states) but harmless: claim 2 holds, the clocked door cannot leave the depot (C) and goes through YELLOW to the stand |
+| 6 far side | the code refuses. If it did not (`far_take`): claim 2 FAIL (160 of 320 ends: YELLOW swapped out of F from the yard with the clocked door, the clocked door left in F THEN, YELLOW on the stand, 35 moves), claim 3 FAIL (768 lost; YELLOW in his hands in the yard 240 states, 80 lost). So the refusal is needed, and the code has it |
+| 7 secrets | the shelter (256 states, first after 27 moves), the cave THEN (840, 24), NOW (380, 19): reachable, none lost, each state there as good as the same state at its door; with the lever modelled the cave THEN first after 25 moves; the shortest way visits none: PASS |
+| 8 states | before the rig 682; the 13th's Institute 396; the transit house and the hill, the bridge standing 560; the hill after the felling 4608; the depot 4024; all 10270 |
+
+**What fails, claim 3: BLUE on the rest on the 13th.** The shortest (11 moves): RED hung, the clocked door into the
+rig, back to the hall on the 15th for BLUE, carry BLUE through RED and the rig into the wing on the 13th, lean it on
+the door rest, take the clocked door down from the bare rig **before the bolt is drawn**. He is in the wing with the
+clocked door: the checkpoint refuses it, the goods door is bolted from the hall, the bare rig takes nothing, the rest
+holds BLUE (a swap only trades which of the two is in his hands, and BLUE is refused everywhere there). Shut in; one
+losing move, 6 times, 12 lost states. Without any door rest on the 13th it is worse (18 lost: the clocked door taken
+down from the bare rig before the bolt, with nowhere to put it); the rest is what saves the early take-down, so it
+must stay, but one rest is one door too few once BLUE can come.
+
+Options, each modelled on the mended design (claims 2 and 3):
+- **Two door rests on the 13th**: 12972 states, claim 2 PASS, **claim 3 PASS (0 lost)**. The smallest: BLUE fills
+  one, the clocked door the other. (With B as a plug instead: 844 lost, see below.)
+- **No BLUE in MAP28**: 2538 states, claims 2 and 3 PASS (also with B as a plug). Costs the fight's second door.
+- Not enough: no door rest on the 15th (12 lost), the fitters' bay the clocked door's only (12 lost; it does stop
+  YELLOW hanging there: 0 states), no door rest at all (12 lost).
+- Not modelled, possible: the bare rig taking the clocked door back from the 13th's side (a code change to
+  RIG_BARE); the bolt drawn from either side (the squeeze then teaches nothing).
+
+**B as a plug** (RED and BLUE hang anywhere, opening onto nothing): 15376 states; claims 1, 2, 5a, 5b, 5d, 7 PASS as
+refused; **claim 3 FAIL, 856 lost**: the 12 above, and BLUE carried down to the depot (the plug parks it in 104 and
+the fitters' bay while the clocked door goes on), into the yard through YELLOW hung in the fitters' bay, and out to
+the halt again with BLUE in hand: the wicket and the low road's squeeze refuse it, nothing takes it (first after 70
+moves). BLUE goes everywhere: the hill THEN, the halt, the shelter, the shop, the yard, the den, the recess (7716
+states outside the 15th). **So the level needs B refused**, not the plug; with the plug, also no BLUE (0 lost).
+
+Tries on the mended design: **a plain frame in the night shelter** breaks claim 2 (80 of 176 ends; the shortest 44
+moves: YELLOW into the fitters' bay NOW, the clocked door swapped in for it there, the halt clock on round to 23.30,
+YELLOW hung in the shelter's frame THEN, through it into the yard, the clocked door left in the fitters' bay): the
+outline was right to leave it out. **The low road free both ways** (C undone) breaks claim 2 (160 of 416 ends: YELLOW
+up the low road into 124). C is what holds claim 2.
+
+### History, A, B, C without E: can RED or BLUE of the 15th get past the transit house
+
+- RED of the 15th: never leaves the 15th's hall and wing, as given and mended (to pass the checkpoint it would have
+  to go through itself).
+- BLUE, mended with B refused: yes, but not far and never usefully: through RED and the rig to the 13th, out by the
+  goods door, through the porters' bay to NOW, over the bridge to the hillside NOW and down into the ravine and the
+  cave NOW. Never onto the hill THEN (to cross 104 the clocked door must hang there, and BLUE in his hands has nowhere
+  to be while he fetches it), never at the depot. It must come back to a stand or the 15th's frames.
+- BLUE with B as a plug: everywhere (above); every one of the plug's 856 lost states has BLUE outside the 15th.
+
+### The main design: A, B, C and E, the rig's room (the session's decision after A, B, C)
+
+- **E.** The rig's room is a region of its own on each day, joined to the wing's corridor by one door, the room's own,
+  held shut on both days while any door hangs in the rig (the clocked door on the 15th's side, its leaf in the bare rig
+  on the 13th's): open only while the rig is empty. The rig's frame is inside the room; RED's far side, the door rest
+  (one a day), the checkpoint and the goods door are in the corridor. Model: regions `rigS`, `rigT`; the link
+  corridor-room both ways on both days while the clocked door is not in the rig; `no_interlock` gives A, B, C alone.
+
+**The shortest way, 44 moves (22 not a walk)**:
+1. Into the hall on the 15th; take RED; hang it in a hall frame; take the clocked door down from the machine.
+2. Through RED into the wing, into the rig's room; hang the clocked door in the rig (the room's door shuts); through
+   it to the rig's room on the 13th; take it down from the bare rig (the room's door opens).
+3. Into the corridor; **lean the clocked door on the door rest**; squeeze out into the hall; draw the goods door's
+   bolt; back in; take the clocked door off the rest; out by the goods door and the hall to the transit house.
+4. As before (40-move way, steps 5 to 9): the porters' bay, the transit clock stopped at 23.45, NOW, the bridge, 104,
+   124, the lever, the ravine, down the low road, the halt clock on to 5.00, the fitters' bay, F, YELLOW swapped in
+   for the clocked door, the yard, the stand, the wicket.
+
+| Claim (A, B refused, C, E) | Result |
+|---|---|
+| 1 a way | PASS, 44 moves; 7194 states, 15727 moves, 1 s |
+| 2 the clocked door on the stand at every end | **PASS**, 48 of 48 ends |
+| 3 nothing lost | **PASS, 0 lost** |
+| 4 necessary | **all PASS**: without RED of the 15th no way (12 states), **without the door rest of the 13th no way (66)**, without the goods door (168), the switch (222), the lever (720), the winder (1080), YELLOW (4326), the yard's stand (6546) |
+| 5a the end with the bridge standing | PASS, 0 |
+| 5b the depot before the felling | PASS, 0 |
+| 5c the Institute's doors | **PASS for both**: RED and BLUE of the 15th are never anywhere but the hall AFTER and the 15th's hall, wing and rig's room (0 states outside) |
+| 5d the lever with the clocked door north | PASS, 0 pulls |
+| 5e YELLOW hung THEN only in F | FAIL as a fact, harmless: the fitters' bay THEN, 576 states; claim 2 holds (C: the clocked door cannot leave the depot, so it goes through YELLOW onto the stand) |
+| 6 far side | the code refuses (the facts above). If it did not (`far_take`): claim 2 FAIL (80 of 160 ends, the clocked door left in F THEN, YELLOW swapped out of F from the yard), claim 3 FAIL (260 lost); the refusal is needed and the code has it |
+| 7 secrets | the night shelter (192 states, first after 31 moves), the cave THEN (630, 28), the cave NOW (282, 23): reachable, none lost, each state there as good as the same state at its door; the cave with its lever first after 29 moves; the shortest way visits none: PASS |
+| 8 states | before the rig (AFTER, the 15th, both rig rooms of the 15th) 57; the 13th's Institute 309; the transit house and the hill, the bridge standing 354; the hill after the felling 3456; the depot 3018; all 7194 |
+
+Why it holds: on the 15th he can carry only one door into the rig's room, and it is the clocked door he hangs there;
+once it hangs the room is shut, so nothing follows it through the rig. On the 13th he is in the rig's room with the
+door hanging and the room shut: he must take it down to get out, so he stands in the corridor with it in his hands,
+the checkpoint before him and the goods door bolted: the rest is the one place for it. No colour door of the 15th
+ever reaches the 13th, and so none passes the transit house.
+
+**B no longer matters**: with B as a plug the run is the same state for state (7194 states, every claim as above),
+because no colour door of the 15th ever stands at a frame of another time. So B needs no code: the frames at other
+times are never offered RED or BLUE. (The code's fallback, assumption 2, is still there for any later level.)
+
+Tries on the main design: a plain frame in the night shelter breaks claim 2 (60 of 132 ends; claim 3 holds); the low
+road free both ways breaks claim 2 (120 of 312); without the door rest of the 15th all claims hold (4794 states, also
+with B as a plug): that rest is dressing; without BLUE all hold (2398 states).
+
+**Still open for the build, not for the model**: the room's door must be held shut by the rig's content at both
+days, and the room must be one whose door cannot be passed while held (no squeeze round it, no window): new code for
+the interlock (a door of the building whose state follows `RIGS`'s), not in then.zs today.
+
+### Not modelled
+
+The fights (the held minute, the shots across the frames, the knoll's company, the depot's company and the wicket's
+refusal while anything lives), monsters going through doors, lodgers, the stillness, sight through doors, the
+timings of the shutters' movement, the rig room's door's movement (shut at once when the door is hung, open at once
+when it comes down). The model's colour door with no far side opens onto nothing; the code's does not (assumption
+2); with E this no longer arises in MAP28.
+
+## MAP28, stage 1: the hall, as built (2026-12-07)
+
+Stage 1 of the outline above (part 1, "A quarter to"): the machine hall at three times, the calibration wing, the rig
+at 36 hours, the way out to the transit house; playable from its start to a marked TEMPORARY end. Built by a worker on
+Opus in `.wt/ajar/map28-hall`, with the coordinator's changes of the same day (no colour door on the 13th; the goods
+door; the far sides on the 15th only; the rig's room's interlock). Files: `tools/map_return.py` (the level; its
+docstring has every coordinate), `tools/gfx_return.py` (its pictures), `src/zscript/map28.zs` (Map28Scene, the 15th's
+minute; Map28Voice, the doors' words; Map28Rig, the interlock and the checkpoint's words), `src/zscript/map28test.zs`
+(the tests), `tools/smoke_MAP28_3..6.cfg`.
+
+**How to play:** `cd /data/src/doom/doomer/.wt/ajar/map28-hall && MAP=MAP28 ./run.sh` (until merged; then MAP28 from
+main).
+
+### The level (NOW's coordinates; the 13th y + 4096, the 15th y + 8192, AFTER y - 4096)
+
+- **Times:** the AjarThen thing NOW at AT = (-256, 2896), in a sealed 64 by 64 closet (stage 1 has nothing NOW; stage
+  2's knoll takes its place). Every copy lies within 2048 of AT in y. Lights: the 13th 96 (the covered way 80), the
+  15th 192..208, AFTER 160.
+- **The hall** (MAP25's, its local frame at O = (-128, 3584)): x -128..896, y 3584..4352, floor 0, ceiling 256.
+  - AFTER: MAP25's dead hall, roofless, the machine's leaf in **161**; he starts in the west doorway's alcove at
+    (-160, 3968). AFTER's company: weapons along local y 304 / 464 (x 48..240), eight monsters, the megasphere in a
+    secret cell at local (576..608, 176..208) (the level's one secret).
+  - The 15th: lit, the clocked door in **141** (the machine), the cast of 14 held in mid-move (tids **2801..2814**,
+    Map28Scene: four imps, three demons, two lost souls, a cacodemon, a hell knight at local (940, 300), the baron at
+    local (840, 72) with his back to BLUE's far side, the mancubus at (330, 192) firing west, the revenant at (780,
+    240) firing east). RED and BLUE lean on the dais at local (440, 232) and (584, 232). Colour frames **134** f1
+    (west wall, local y 160..224), **135** f2 (east wall, the same), **136** f3 (north wall, local x 224..288). BLUE's
+    far side **242** in the south wall, local x 832..896 (world 704..768). West doorway shut, east doorway shut.
+  - The 13th: dark (96), the machine behind a steel shutter (no frame), f1, f2, f3 dressing only (`dummy_frame`: an
+    AJFRAME recess with no frame thing and no portal; ids 131..133 unused), the calendar AJ28RC3. The west doorway
+    (local y 352..416) open to the way out.
+- **The wing** (the 15th and the 13th; AFTER plain wall): the doorway in the hall's east wall x 896..912, y
+  4288..4352 (CALIBRATION, AJ28RSG, over it); MAP21's security post x 912..1168, y 4160..4480; its turnstile, a squeeze
+  (empty hands only, no monster) x 1168..1184, y 4384..4432.
+  - **The goods door** x 1168..1184, y 4224..4320 (96 wide). The 13th: `ajarmap.bolted`, tag **2860**, bolted on the
+    post's side: USE from the post draws the bolt for good; USE from the corridor says (Map28Voice, tid **2861**)
+    "Bolted on the other side. / It opens from the post." The 15th: a sealed wall (AJ28RSE), USE from either side
+    says (tid **2862**) "Sealed for the experiment. / It stays shut today." AFTER: not there.
+  - **The corridor** x 1184..1376, y 4096..4576, floor -20, ceiling 140: the plate NO DOORS PAST THIS POINT
+    (AJ28RNP) on the west wall y 4448..4576, the clock (AJINQ2) y 4096..4224, the door rest's rail x 1216..1344 at y
+    4576 with the stand at (1280, 4570) (tids **2890** the 15th, **2891** the 13th), RED's far side **241** in the
+    south wall x 1248..1312 (the 15th only).
+  - **The rig's room** x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)); the rig in its east wall
+    x 1648, y 4320..4384: **142** the 15th (the clocked door only), **122** the 13th (bare). Its doorway x 1376..1392,
+    y 4320..4384 has **the room's door**: sector tag **2870**, a ceiling door (open at 92, shut at -20), its face
+    AJ28RDR (the CALIBRATION sign above, the plate DOOR HELD / WHILE RIG / IS LIVE on the leaf) on both sides; its
+    lines say through Map28Voice (tids **2863** the 13th, **2864** the 15th) "The door is held while the rig is live. /
+    It opens when the rig is empty." when held, nothing when open (usable from both sides).
+- **The way out** (the 13th only): the corridor x -384..-144, y 3904..4032 from the west doorway; south x -384..-224,
+  y 3632..3904; the back door x -320..-224, y 3616..3632; the covered way x -320..-192, y 3280..3616; at y 3280, x
+  -288..-224, the **TEMPORARY end**: the labs' exit switch (special 243), where the transit house's north door will be.
+- DoomEdNums: **20386** Map28Voice. Sector tags: 2860, 2870.
+
+### The rules (as built)
+
+- The 15th is held (quarter.zs AjarStillness) until he takes the clocked door out of the machine (141); then the cast
+  runs on. BLUE hung in f1 puts the mancubus's row out of BLUE's far side into the baron's back; in f2 the rocket.
+- The rig (quarter.zs, 36 hours): the clocked door hung in 142 on the 15th opens on 122 on the 13th, 36 hours before.
+  122 alone (the 13th, nothing hung on the 15th) refuses ("bare").
+- **The interlock (map28.zs Map28Rig):** while anything hangs in 142 or 122 the room's door is held shut, on both days
+  (each day's copy follows the same rule); when the rig is empty it opens. It is a non-crushing ceiling: it waits while
+  anything stands under it. So on the 15th the room shuts behind him once the door is hung, and what was in the room
+  with him can follow through the rig, nothing else can, and no second door can be fetched; on the 13th he cannot
+  leave the room until he takes the clocked door down, and then the door opens.
+- The checkpoint (the turnstile squeeze): empty hands only, no monster. Its words (ajar.zs's squeeze words) are said by
+  Map28Rig.Checkpoint when he stands at it carrying a door (see departures).
+- The 13th, in order: take the clocked door down (the room opens), the bare rig refuses it, the checkpoint refuses it,
+  the goods door is bolted from the corridor's side, the rest takes it, out by the squeeze with empty hands, draw the
+  bolt from the post, back in by the goods door, take the door off the rest, out by the goods door with it, through
+  the hall (its frames are no frames: nothing to hang it in), the west doorway, the way out, the end switch.
+- The 13th has no colour door at all. The 15th's goods door never opens.
+
+### Tests (map28test.zs; `MAP=MAP28 MODE=n`; modes 3..6, as ajar.zs uses 1 and 2 on every map)
+
+- **MODE 3, part 1 whole, by walking and USE** (40 checks): AFTER's start and the leaf, the held cast, BLUE refused at
+  the checkpoint, the goods door sealed from both sides on the 15th, the clocked door down (the 15th runs on), f2
+  refuses it, through RED with it, hung in the rig (the room shut), through to the 13th, held in the room until it is
+  taken down, the bare rig and the checkpoint refuse it, the goods door bolted from the wing, the rest, the squeeze,
+  the bolt drawn, in by the goods door and out with the door, f1 no frame, the machine takes nothing, the end switch.
+  `AJARTEST returnDone=1 checks=40 failed=0` (and `levelExited=1`).
+- **MODE 4, arranged, ten runs each** (24 checks): `AJARTEST info in 10 runs: BLUE in f1: the mancubus's row into the
+  baron's back 10, the baron turned on the mancubus 10; BLUE in f2: the rocket into the baron's back 10, the baron
+  turned on the revenant 10`; `AJARTEST returnDone=1 checks=24 failed=0`.
+- **MODE 5, the edges** (14 checks): the rest on the 15th takes and gives, a monster does not pass the checkpoint, one
+  follows him through RED, the room shuts behind him, one from the room follows through the rig (and dies on the 13th,
+  three shots), none from the corridor, the room door shut to him in the corridor with BLUE (and says so), the machine
+  holds again, AFTER's monster held as it comes out on the 15th, one secret. `AJARTEST returnDone=1 checks=14
+  failed=0` (three runs in a row).
+- **MODE 6, views** (21): `AJARTEST returnDone=1 checks=0 failed=0`.
+- Regressions on this branch's package: `quarterDone=1 checks=21 failed=0` (QUARTER 1), `checks=12 failed=0` (5),
+  `checks=17 failed=0` (9), QUARTER 10 views (the plate reads 36 HOURS), `nightDone=1 checks=15 failed=0` (NIGHT 5),
+  `openDoorDone=1 checks=131 failed=0` (MAP25 1), `thenDone=1 checks=45 failed=0` (THEN 1), `afterDone=1 checks=38
+  failed=0` (AFTER 12). Every other map's wad byte for byte main's (64 maps).
+
+### Departures and choices
+
+- **Test modes 3..6**, not 1..4: ajar.zs clears the monsters at MODE 1 and runs MAP01's tour at MODE 2 on any map.
+- **Script kills in test 1**: AFTER's company at the start and the 15th's cast the moment it is let go (the walk is the
+  test; the fight is test 2's and play's).
+- **AFTER's monster through the leaf (test 5) is pushed by script**, north at 8 a tic: AFTER has no company, so
+  nothing leads it after him. An imp: a demon (radius 30) pushed the same way stays AFTER, stopped at the leaf's line.
+  So a demon AFTER cannot follow through the leaf; whether that matters is for play.
+- **The rocket's shooter is the revenant** (it fires a rocket and its tracer at f2).
+- **MAP25's consoles in the hall are left out** (they stand in the way of f1).
+- **The megasphere AFTER is a secret** (a one-cell secret sector, local 576..608 by 176..208; MAP25 has none).
+- **The baron stands at local (840, 72)**, out of the rocket's splash at f2 (at (864, 72) the splash hit it first in
+  nine runs of ten), and steps north-east across BLUE's far side.
+- **The checkpoint's words come from map28.zs** (Map28Rig.Checkpoint): ajar.zs's squeeze words need the engine's
+  BlockingLine, which a player walking straight into the squeeze does not leave (theatre25.zs works round it the
+  same way).
+- **The clock is AJINQ2 on both days** (a quarter to: 11.45 and 23.45 show the same face).
+- **The wing's floor is at -20** (mapcheck's LINTEL and SLOT at the post's doorways otherwise).
+- **The room door's CALIBRATION sign is part of its texture** (AJ28RDR: AJ28SGN's rows on top), so it shows on the
+  room's side as well.
+- The room door's lines are usable from both sides (`playeruseback`): from inside the room he says so too.
+- The interlock's door is a ceiling (Ceiling_MoveToValue), never crushing: it waits while anything stands under it.
+- **Shared code changed:** `tools/gfx_quarter.py` (the plate reads 36 HOURS), `src/zscript/quarter.zs` (RIG_HUNG
+  says "thirty-six hours"), `tools/build.py` (MAP28 = map_return), `tools/gfx.py` (calls gfx_return), `src/mapinfo.txt`
+  (MAP28's entry, DoomEdNum 20386), `src/zscript.zs` (map28.zs, map28test.zs), `tools/itemcheck.py` (20180, the
+  AjarThen thing, skipped). night.zs, then.zs, ajar.zs, hinge.zs, ajarthen.py untouched.
+- Noted for stages 2 and 3: a monster killed on the 13th leaves an old corpse NOW (test 5: "old corpse of a DoomImp
+  at (1464,4459)"). Stage 1 has nothing NOW there; where a stage puts something NOW under the rig's room, it will
+  show.
+
+### Not tested
+
+- BLUE carried through the rig (dropped by the coordinator; what FarCopy does with a colour door of the 15th reaching
+  the 13th is the coordinator's).
+- The fight in the hall as played (tests 1 and 3 kill by script; test 2 only the two arranged shots), and the cast's
+  balance.
+- The looks by Vadim: the 13th's hall at light 96 and the covered way at 80 are dark (views 15, 18, 19); the end switch
+  is hard to see down the covered way.
+- MAP27's and MAP34's `next` (stage 3).
+
+Final views (2026-12-07, in the task's scratch, not kept): v00..v20 as MODE 6 lists them.
