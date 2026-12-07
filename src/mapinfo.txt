@@ -275,6 +275,7 @@ map MAP07 "Small Hours"
 map MAP08 "Closing Time"
 {
 	next = "MAP09"
+	EventHandlers = "FittingShopTest"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump

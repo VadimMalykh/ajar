@@ -52,8 +52,13 @@ that map, in a part added for it where that keeps the old proof whole.
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
   the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
   lab"; map BLANK, the door type, the solver's rule: "The blank door lab (built 2026-12-06)", at the end; headless
-  only, not played by hand). **Still owed: MAP08's design, to him, then MAP08's new version.** The door as the lab
-  has it is Claude's (Fable's) design, told to Vadim when the lab was started and not answered by him:
+  only). **MAP08's new version is built** (2026-12-07; Vadim, with the lab played: "Yes, plank is working let's
+  build-in in map08"; the design was told to him as the worker began, not answered): the fitting shop, a room
+  sealed for doors off the showroom, where the BLANK door, cut at one of two frames and hung in the other, beats a
+  grille that a lever sends up for three seconds, with key 4 behind it ("MAP08: the blank door in the fitting
+  shop (built 2026-12-07)", at the end; 13 door actions; without the blank door no solution). **MAP08 owes nothing
+  but his play.** The door as the lab has it is Claude's (Fable's) design, which he played in the lab ("blank is
+  working") and did not otherwise answer:
   - *The cut leaves the door in the hand*: USE at an empty plain frame with an unpainted blank makes that frame its
     far side and the door stays carried (hung in its own far side it would lead nowhere, and a shut leaf there would
     look the same as the far side's shut face). The frame is spent: a far side, it takes no door again.
@@ -78,8 +83,13 @@ that map, in a part added for it where that keeps the old proof whole.
     the first level that has one of these and a blank.
   - *On the automap* a spent frame looks like any empty frame's recess.
 
-  For him, with the lab played (`MAP=BLANK ./run.sh`): the cut in the hand, or the door hung shut in its frame; "for
-  good", or a place where a cut is undone (a plane in the showroom); the names "BLANK I" and "BLANK II"; the look.
+  Still his to say, if he wants them otherwise (he played the lab and said "blank is working"): the cut in the
+  hand, or the door hung shut in its frame; "for good", or a place where a cut is undone; the names (in a level with
+  one blank door it is plain "BLANK" since MAP08); the look.
+  What MAP08 added for whoever designs the next level with a blank door (MAP29): a place sealed for doors needs
+  `no_stray` in its PUZZLE and its frames kept out of the Stray pool in the game (`AjarHandler.SealedPlace`); the
+  solver takes a list of timed runs (`dash`); it does not model a Stray door's draw into the place where the player
+  stands with a door in hand.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
@@ -662,7 +672,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
-   blank door lab", at the end; MAP08's design is next), since MAP29's design waits on
+   blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
+   the end), since MAP29's design waits on
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
@@ -1715,6 +1726,10 @@ The level wears stock textures; its look is for a design session. The
 planetarium borrows the night room's walls and ceiling.
 
 ## MAP08 "Closing Time" (2026-11-16)
+
+**2026-12-07: the fitting shop and the BLANK door were added, and key 4 moved from the office into its cage: see
+"MAP08: the blank door in the fitting shop (built 2026-12-07)" at the end. The proof is now 13 door actions,
+289002 states, none stuck, nothing losable; the figures below are the level before it.**
 
 Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges8.py`: a department store after the doors are locked. Five
@@ -44926,3 +44941,122 @@ door rest, the squeeze, the bolt, back, the door, out by the goods door, the tra
 clock stopped at 23.45, NOW, the door down; the knoll, the deck, frame 104, THEN, the door down, the lever; the
 west steps, the ravine, the wreck, the low road; the halt's clock on to 4.30 and to 5.00, the fitters' bay, NOW,
 the ruin, F, the shop; YELLOW for the clocked door in F, the yard, the stand, the wicket.
+
+## MAP08: the blank door in the fitting shop (built 2026-12-07)
+
+Built by a worker on Opus in branch `map08-blank`, from the session's brief. `MAP=MAP08 ./run.sh`; the tests
+`MAP=MAP08 MODE=1|2|3 tools/smoke.sh <dir>`. Run headless only (docker, software GL): **not played by hand**, the look
+on the real machine (GLES) not checked.
+
+**In short: the player meets the BLANK door once, in a sealed room, and must use it.** West of the showroom, by a
+squeeze, is the fitting shop: the door department's workshop. The BLANK door leans by the way in. A lever at the start
+of a winding way round three benches sends the grille of the key cage up for three seconds; the grille is at the far
+end of the way, 2793 round on foot. The BLANK door cut at one of the shop's two frames (111 by the lever, 112 by the
+grille) and hung in the other is a step from the lever to the grille. Key 4 has moved from the office into the cage.
+The proof: **13 door actions, 289002 states, 0 stuck, nothing losable** (was 10 actions); without the BLANK door the
+level has no solution (10894 states).
+
+### The room as built (tools/map_hinges8.py, "the fitting shop")
+
+- **The shop** x -1040..-528, y 1136..1904, floor 0, ceiling 160, the showroom's look (walls SH, its floor and
+  ceiling, WARM light, lux(180, 120); four TECHLAMPs on the benches).
+- **The squeeze** in its east wall, x -528..-512, y 1296..1344 (48 wide, 64 high): empty hands only, so no door comes
+  in and none leaves. A plate "FITTING / SHOP" over it on the showroom side.
+- **Three benches**, 32 wide, 32 high (seen and shot over, not climbed: eye 41, step 24), wood: x -664..-632 and
+  -936..-904 from the north wall to y 1216, x -800..-768 from the south wall to y 1824. Four aisles of 104 between
+  them, ends of 80: one winding way.
+- **At its start** (the first aisle's north end): the lever in the east wall (x -528, y 1824..1888, line 312, tag 603,
+  3 seconds) and frame 111 in the north wall (x -616..-552). **At its end** (the fourth aisle's north end): frame 112
+  in the north wall (x -1000..-936) and the grille in the west wall (x -1040, y 1832..1896, line 311, sector tag 603),
+  facing the lever down the shop; a porch before it (x -1040..-1008, y 1824..1904, blockmonsters on two sides: nothing
+  but the player stands under the grille). Beside it a barred window (y 1768..1816, sill 8): key 4 is seen from across
+  the shop.
+- **The key cage** x -1152..-1056, y 1760..1904, ceiling 112; key 4 at (-1104, 1832). Out only by pushing the grille
+  up from inside (one second, as the dock's shutter).
+- **The BLANK door** (args[1] 14, uncut) leans at (-612, 1320), by the way in; placed by m.thing as map_blank.py does
+  (ajarmap.door would cut it at once). Its name in MAP08 is "BLANK".
+- **Company**: two imps (-716, 1560), (-852, 1400), a sergeant (-988, 1500), a box of shells (-580, 1180). Budget:
+  178 monsters at skill 3 (was 175), ammo x2.13. mapcheck: 781 sectors, 372 things, the same 3 SLOT notes as main's;
+  thingcheck: 0 problems.
+- **The showroom's lodger** has args (300, -111, -112): a negative arg keeps it out of that frame (enemies.zs,
+  AjarLodger.Lets). It never knocks at 111 or 112; a spent frame is no AjarFrame, so it never comes to one anyway.
+
+### Measures and times
+
+- On foot from the lever to the grille: **2793** at the least, the corners hugged (2812 line to line). The grille is
+  up 105 tics, below 56 high (no way under) 126 tics after the pull, shut at 133. A scripted runner (running, round
+  the corners) from the lever comes to the grille at +235: **late by 109 tics**, 3115 run.
+- Through the BLANK door: lever to 111 is 74, 112 to under the grille 82, and the step through. The scripted run
+  (MODE 3, cut at 112, hung in 111) is under the grille 42 tics after the pull; MODE 1 (cut at 111, hung in 112)
+  as well in time. Both runs the same in two runs each.
+- The solver's dash for the shop: `dict(at="fit", to="cage", limit=(GRILLE_SECONDS - 2) * RUN, legs={("lever",
+  111): 74, (112, "shutter"): 82})` beside the office's; `no_stray=["fit", "cage"]`.
+
+### Two shutters (src/zscript/ajar.zs; tools/ajarmap.py)
+
+- `ajarmap.GRILLE = 603`; `ajarmap.shutter(..., tag=)` and `ajarmap.lever(..., tag=)` take the tag (default 600, the
+  dock's; every other level as before). 601 and 602 are taken (MAP34's gate, PDOX's), so the brief's 601 became 603.
+- AjarHandler keeps a time and a wait per shutter (SHUTTER_TAG 600, GRILLE_TAG 603; ShutterTimeOf(tag)); each has its
+  own message ("At the far end of the fitting shop a grille goes up. / It comes down again in %d seconds."; the dock's
+  as before). The HUD shows whichever is up, the sooner down when both are. The grille's is counted only where a
+  lever with tag 603 exists (MAP08).
+- CLOCK MODE 7 (a tag-600 level): its 7 checks pass.
+
+### Colour()
+
+The blank reads 11 (args[1] 14 is no colour): the ambush's causes in MAP08 are keys 1, 3 and 4 only, so no colour
+cause can match it; MAP08 has no route-board lamps (no AJR lines); BoardTick's door loop skips args[1] 14; the
+door's picture, back and label are blank.zs's. **Nothing to mend.** Key 4's ambush (two demons) now springs when key
+4 is taken in the cage.
+
+### Tests (all run on this branch's package, twice where timing matters)
+
+- **MAP08 MODE 1** (the walkthrough): the walk goes into the shop after YELLOW is hung in the showroom (from tic 555,
+  620 tics; map08.zs FittingShopWalk): the BLANK door taken, cut at 111, carried down and up the four aisles, hung in
+  112, the lever, through the door, under the grille, key 4, the grille down, pushed out, back through the door and
+  out by the squeeze. `closingTimeDone=1 checks=53 failed=0` (18 of them the shop's), then to the exit as before.
+- **MAP08 MODE 2** (the tour): six views more (81): from the way in (the BLANK door, the benches), the lever and 111,
+  across the benches from the lever, the cage through its bars, the grille up, the squeeze and its plate from the
+  showroom.
+- **MAP08 MODE 3** (new, map08test.zs, FittingShopTest; `tools/smoke_MAP08_3.cfg`): the label; the squeeze refuses
+  the BLANK door in and out and lets empty hands in; an uncut BLANK door refused by a full frame and by the brass
+  frame; cut at 112 (the other order); the spent 112 refuses the BLANK door, empty hands and VIOLET; hung in 111; the
+  lever, the grille up 3 s, the dock left shut; through and under in time (42 tics); key 4; the grille down (133);
+  pushed up from inside and out; the office's lever leaves the grille shut; the HUD follows the grille, the dock, both
+  in turn, and is gone when both are down; on foot too late (109 tics); the lodger never at 111/112, and the control
+  (its frames let loose) comes to 111 and never to the spent 112. `fittingShopDone=1 checks=35 failed=0` (34 as the worker ran it twice; `shopNotInTheStrayPool` added after), the
+  same tics.
+- **BLANK MODE 1..5**: 21, 54, 25, 11, 16 checks, `failed=0` each: unchanged (the lab's two blanks keep I and II).
+- **tools/blank_solve_check.py**: `blankSolve checks=23 failed=0` (new (f): the dash list, each dash its own, no
+  Stray draw in a no_stray region).
+- **The build** (full, every level's proof): `MAP08: solvable in 13 door actions, 289002 states, 0 stuck`, "can be
+  lost for good: nothing"; the package built. AJAR_STORE=0 (the plain look): the level generates and mapcheck gives the
+  same 3 SLOT notes (781 sectors, 372 things); no plain-look package was built.
+
+### Departures from the brief, and why
+
+- The grille's tag is 603, not 601 (taken by MAP34's gate and PDOX).
+- The shop reaches y 1904, not 1840: with 1840 the way round was under 2600.
+- The benches are 32 high, not about 48: at 48 the eye (41) does not see over them, and the lever must see the grille.
+- The squeeze's refusals are checked by where the player stands, not by its words: the squeeze says nothing in the
+  first seconds of pushing against it (as everywhere else); MODE 3 prints the words as info.
+
+### Decided after the worker's report (Fable)
+
+- **The shop is sealed for luck too** (Fable, after the worker's finding). By the blank door's rule B6 its cut frame
+  is in the Stray pool while it hangs nowhere, which for the player is while they carry it in the shop. A Stray door
+  left hanging elsewhere could then draw that frame: the BLANK door carried out through it, and key 4 out of reach for
+  good (no door comes into the shop any other way, and only the BLANK door hung between the shop's two frames beats the
+  grille). The solver cannot see it: its draws go from a frame where the player stands, not into the place they stand
+  in. So no Stray door opens onto frames 111 and 112 (`AjarHandler.SealedPlace`, map08.zs, asked by `StrayPool`;
+  MODE 3's `shopNotInTheStrayPool`). B6 stands everywhere else (the lab's tests are as they were). *For the solver,
+  some day*: a draw into the place where the player stands with a door in hand (a Stray door left hanging somewhere,
+  the far side of a door that hangs nowhere beside them) is not modelled in any level; in MAP08's old part it only
+  helps (VIOLET out of the dock, which the chute does anyway).
+- The shop's south-east corner (light 120, far from the lamps) read near black in software GL (view 1): a fifth
+  lamp stands in it, at (-556, 1164).
+- Key 4's ambush (the demons in the showroom) is as it was: it now goes off when the key is taken in the cage, and
+  meets the player coming back out of the squeeze.
+- The leaning BLANK door still has the lab's chalked "I" on its leaf, though it is called BLANK here. Left.
+
+**Not checked**: play by hand; the look on GLES; skills other than the default.
