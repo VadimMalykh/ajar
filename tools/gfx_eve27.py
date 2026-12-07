@@ -1010,7 +1010,7 @@ def wood_rect(im, x1, y1, x2, y2, c=WOOD, seed=0, a=4):
 
 
 def n_bench_top(v):
-    """The top, lying flat (BENCH_W by BENCH_D; its row 0 the edge at the back wall): four planks along its length,
+    """The top, lying flat (BENCH_W by BENCH_D; drawn with its row 0 the edge at the back wall, laid so by make(): laid()): four planks along its length,
     worn and stained, and what lies flat on it: shavings and a rule (0), a saw laid down (1), a square and pencil
     shavings (2)."""
     w, d = BENCH_W, BENCH_D
@@ -1215,6 +1215,15 @@ BODY = [        # sprite AJES, frame by this order (tools/store27.zs); kind: fla
 ]
 BODY_OF = {k: i for i, (k, _, _) in enumerate(BODY)}
 _BODY = {}
+
+
+def laid(im):
+    """A picture drawn as seen from above with its row 0 at the back, as a FLATSPRITE wants it: GZDoom lays a flat
+    sprite with its first row toward the front (the side its angle faces), its columns left to right as seen from
+    that front; so the rows are turned over and the columns kept (seen in MAP27's shots, 2026-12-07)."""
+    out = Img(im.w, im.h, (0, 0, 0, 0))
+    out.px = [list(p) for y in range(im.h - 1, -1, -1) for p in im.px[y * im.w:(y + 1) * im.w]]
+    return out
 
 
 def body(key):
@@ -1456,7 +1465,7 @@ def make(out):
     if idea in STORE_ZS:                # idea 1's bench: its sprites, zscript and editor numbers (build.py adds the "+")
         import os
         for i, (key, _, kind) in enumerate(BODY):
-            im = body(key)
+            im = laid(body(key)) if kind == "flat" else body(key)    # (its tops lay back to front till 12-07)
             out[f"sprites/AJES{chr(65 + i)}0.png"] = im.png(grab=(im.w // 2, im.h // 2 if kind == "flat" else im.h))
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), STORE_ZS[idea])) as f:
             out["zscript/store27.zs"] = f.read()
