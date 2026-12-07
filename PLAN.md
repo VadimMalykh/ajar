@@ -52,8 +52,13 @@ that map, in a part added for it where that keeps the old proof whole.
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
   the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
   lab"; map BLANK, the door type, the solver's rule: "The blank door lab (built 2026-12-06)", at the end; headless
-  only, not played by hand). **Still owed: MAP08's design, to him, then MAP08's new version.** The door as the lab
-  has it is Claude's (Fable's) design, told to Vadim when the lab was started and not answered by him:
+  only). **MAP08's new version is built** (2026-12-07; Vadim, with the lab played: "Yes, plank is working let's
+  build-in in map08"; the design was told to him as the worker began, not answered): the fitting shop, a room
+  sealed for doors off the showroom, where the BLANK door, cut at one of two frames and hung in the other, beats a
+  grille that a lever sends up for three seconds, with key 4 behind it ("MAP08: the blank door in the fitting
+  shop (built 2026-12-07)", at the end; 13 door actions; without the blank door no solution). **MAP08 owes nothing
+  but his play.** The door as the lab has it is Claude's (Fable's) design, which he played in the lab ("blank is
+  working") and did not otherwise answer:
   - *The cut leaves the door in the hand*: USE at an empty plain frame with an unpainted blank makes that frame its
     far side and the door stays carried (hung in its own far side it would lead nowhere, and a shut leaf there would
     look the same as the far side's shut face). The frame is spent: a far side, it takes no door again.
@@ -78,8 +83,13 @@ that map, in a part added for it where that keeps the old proof whole.
     the first level that has one of these and a blank.
   - *On the automap* a spent frame looks like any empty frame's recess.
 
-  For him, with the lab played (`MAP=BLANK ./run.sh`): the cut in the hand, or the door hung shut in its frame; "for
-  good", or a place where a cut is undone (a plane in the showroom); the names "BLANK I" and "BLANK II"; the look.
+  Still his to say, if he wants them otherwise (he played the lab and said "blank is working"): the cut in the
+  hand, or the door hung shut in its frame; "for good", or a place where a cut is undone; the names (in a level with
+  one blank door it is plain "BLANK" since MAP08); the look.
+  What MAP08 added for whoever designs the next level with a blank door (MAP29): a place sealed for doors needs
+  `no_stray` in its PUZZLE and its frames kept out of the Stray pool in the game (`AjarHandler.SealedPlace`); the
+  solver takes a list of timed runs (`dash`); it does not model a Stray door's draw into the place where the player
+  stands with a door in hand.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
@@ -657,7 +667,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
-   blank door lab", at the end; MAP08's design is next), since MAP29's design waits on
+   blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
+   the end), since MAP29's design waits on
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
@@ -44621,7 +44632,7 @@ door's picture, back and label are blank.zs's. **Nothing to mend.** Key 4's ambu
   lever, the grille up 3 s, the dock left shut; through and under in time (42 tics); key 4; the grille down (133);
   pushed up from inside and out; the office's lever leaves the grille shut; the HUD follows the grille, the dock, both
   in turn, and is gone when both are down; on foot too late (109 tics); the lodger never at 111/112, and the control
-  (its frames let loose) comes to 111 and never to the spent 112. `fittingShopDone=1 checks=34 failed=0`, twice, the
+  (its frames let loose) comes to 111 and never to the spent 112. `fittingShopDone=1 checks=35 failed=0` (34 as the worker ran it twice; `shopNotInTheStrayPool` added after), the
   same tics.
 - **BLANK MODE 1..5**: 21, 54, 25, 11, 16 checks, `failed=0` each: unchanged (the lab's two blanks keep I and II).
 - **tools/blank_solve_check.py**: `blankSolve checks=23 failed=0` (new (f): the dash list, each dash its own, no
@@ -44638,13 +44649,22 @@ door's picture, back and label are blank.zs's. **Nothing to mend.** Key 4's ambu
 - The squeeze's refusals are checked by where the player stands, not by its words: the squeeze says nothing in the
   first seconds of pushing against it (as everywhere else); MODE 3 prints the words as info.
 
-### To decide
+### Decided after the worker's report (Fable)
 
-- **The shop is not strictly sealed.** While the BLANK door hangs nowhere its cut frame is in the Stray pool (blank
-  rule B6): a Stray door hung elsewhere may open onto the cut frame, so a door can come in by luck. The solver allows
-  that draw; it does not allow for a second Stray door carried in by it and hung in the shop (no_stray).
-- The shop's south-east corner (light 120, far from the lamps) reads near black in software GL (view 1).
-- Key 4's ambush now springs in the cage.
+- **The shop is sealed for luck too** (Fable, after the worker's finding). By the blank door's rule B6 its cut frame
+  is in the Stray pool while it hangs nowhere, which for the player is while they carry it in the shop. A Stray door
+  left hanging elsewhere could then draw that frame: the BLANK door carried out through it, and key 4 out of reach for
+  good (no door comes into the shop any other way, and only the BLANK door hung between the shop's two frames beats the
+  grille). The solver cannot see it: its draws go from a frame where the player stands, not into the place they stand
+  in. So no Stray door opens onto frames 111 and 112 (`AjarHandler.SealedPlace`, map08.zs, asked by `StrayPool`;
+  MODE 3's `shopNotInTheStrayPool`). B6 stands everywhere else (the lab's tests are as they were). *For the solver,
+  some day*: a draw into the place where the player stands with a door in hand (a Stray door left hanging somewhere,
+  the far side of a door that hangs nowhere beside them) is not modelled in any level; in MAP08's old part it only
+  helps (VIOLET out of the dock, which the chute does anyway).
+- The shop's south-east corner (light 120, far from the lamps) read near black in software GL (view 1): a fifth
+  lamp stands in it, at (-556, 1164).
+- Key 4's ambush (the demons in the showroom) is as it was: it now goes off when the key is taken in the cage, and
+  meets the player coming back out of the squeeze.
+- The leaning BLANK door still has the lab's chalked "I" on its leaf, though it is called BLANK here. Left.
 
-**Not checked**: play by hand; the look on GLES; skills other than the default; the Stray door's luck into the shop
-walked.
+**Not checked**: play by hand; the look on GLES; skills other than the default.

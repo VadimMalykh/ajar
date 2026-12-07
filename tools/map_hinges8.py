@@ -100,7 +100,8 @@ LAMPS = {                                             # what lights the rooms, a
                (552, 1080), (1160, 920),                                             # the goods passage
                (-952, 40), (-552, 312), (-1416, 312), (-1016, 40), (-1016, -408), (-1416, -200),   # west wing
                (552, 40), (952, 312), (552, 376), (952, 824), (1016, 312), (1416, 312),            # east wing
-               (-648, 1872), (-920, 1872), (-784, 1168), (-784, 1520)],                              # the fitting shop: on the benches
+               (-648, 1872), (-920, 1872), (-784, 1168), (-784, 1520),                               # the fitting shop: on the benches
+               (-556, 1164)],                                                                        # and in its corner by the way in
     CANDELABRA: [(952, 40), (552, 312)],                                             # the china
     TORCH_R: [(-488, 1080), (104, 1416)],                                            # the showroom
     TORCH_G: [(424, 1544), (1160, 1944)],                                            # the stockroom
@@ -899,10 +900,11 @@ ajarmap.ambush(m, 4, DEMON, (-100, 1340), (-300, 1340), (-380, 1130), angle=0)
 # no_stray: no Stray door hangs in the fitting shop or the cage. True while
 # every way in for a door is the squeeze (none), no Stray door leans there,
 # and no far side is there but the BLANK door's own cut frame, whose door never
-# leaves the shop. (A Stray door hung elsewhere may yet open onto the cut frame
-# while the BLANK door hangs nowhere, the Stray pool's rule B6: a door can come
-# in that way by luck. The solver allows for that draw; it does not allow for a
-# second Stray door carried in by it and hung in the shop.)
+# leaves the shop. And no Stray door hung elsewhere opens onto the shop: by the
+# blank door's rule B6 its cut frame would be in the Stray pool while the player
+# carries it, and the BLANK door could be carried out by luck, with key 4 out
+# of reach for good; AjarHandler.SealedPlace (map08.zs) keeps frames 111 and
+# 112 out of the pool.
 RUN = 583
 PUZZLE = dict(
     start="store", goal="exit", names={**ajarmap.NAMES, BLANK: "BLANK"}, complete=True,

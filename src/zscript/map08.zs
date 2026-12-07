@@ -24,6 +24,13 @@ extend class AjarHandler
 
 	bool GrilleOpen() { return RoomOpen(311); }
 
+	// No Stray door opens onto the fitting shop's two frames (StrayPool). The blank door's rule B6 would put its cut
+	// frame in the pool while it hangs nowhere, that is, while the player carries it in the shop: a Stray door left
+	// hanging elsewhere could then open onto the shop, the BLANK door be carried out through it, and key 4 be out of
+	// reach for good (the shop is entered with a door no other way, and only the BLANK door hung between the shop's
+	// two frames beats the grille). The shop is sealed for doors, and that holds for luck too.
+	bool SealedPlace(int id) { return level.mapname ~== "MAP08" && (id == 111 || id == 112); }
+
 	void PressUseNow(Actor mo)
 	{
 		let pp = PlayerPawn(mo);

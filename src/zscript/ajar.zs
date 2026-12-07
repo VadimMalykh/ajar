@@ -400,6 +400,7 @@ class AjarHandler : EventHandler
 			// hung in its frame can always be fetched again, and the frame
 			// takes any door
 			if (line && d.args[0] == line.args[3]) continue;
+			if (SealedPlace(d.args[0])) continue;     // (MAP08's fitting shop: map08.zs)
 			int at = places;
 			while (at < ids.Size() && ids[at] < d.args[0]) at++;
 			ids.Insert(at, d.args[0]);

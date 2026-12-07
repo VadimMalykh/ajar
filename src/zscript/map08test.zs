@@ -254,8 +254,16 @@ class FittingShopTest : EventHandler
 		// --- the other order: cut at 112 ---
 		if (At()) UseAt(mo, 112);
 		if (Seg(3) && tt == 2)
+		{
 			Check("cutAt112", SpentAt(112, b) && b.args[0] == 112 && h.carried == b && !b.frame && b.Label() == "BLANK"
 				&& Said("The BLANK door takes this frame for its far side, for good.") && !Said("BLANK I"), DoorS(b) .. "; " .. SaidNow());
+			// the shop is sealed for luck too: cut and carried (hanging nowhere), its frame is no place a Stray door opens onto
+			Array<int> pool;
+			h.StrayPool(pool);
+			string ps = "pool:";
+			for (int i = 0; i < pool.Size(); i++) ps = ps .. " " .. pool[i];
+			Check("shopNotInTheStrayPool", pool.Size() > 0 && pool.Find(111) == pool.Size() && pool.Find(112) == pool.Size() && !h.StrayUsed(112), ps);
+		}
 		// a spent frame takes no door: the BLANK door itself, empty hands, another door
 		if (Seg(5) && tt == 0) UseAt(mo, 112);
 		if (Seg(3) && tt == 2)
