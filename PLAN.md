@@ -46196,3 +46196,12 @@ store's aisle cross, R with door 3 on platform 31; the cave is bare. The log pag
   move up one: 18 the gate, 19 the tenant, 20 refusal and again, 21 the burst wall, 22 save and load, 23 the views (the
   study keeps 14 and 17). View 0 of 23 and view 11 of 9: the leaf in the study, first sight from door 69's arch.
 - Editor numbers: none used twice in `src/mapinfo.txt` after the merge (the study's 20330 to 20335).
+- **Checks** on 7cbfa0a (main with MAP28's hill), the art package QUICK and the classic one, `map27test.zs` from
+  af1a00f swapped in (only that file differs from the build: the walks back to the gatehouse end at the leaf's own
+  front, `GateFrontY(CH)`; before it MODE 1 and 11 failed there, wanting the middle leaf's front): MODE 1: 85 (89: the
+  store's seven walk and take checks became the study's three, eveArch69IntoTheStudy, m5TakeTheLeftLeafInTheStudy,
+  eveStudyToTheHall), 2: 40 (40), 3: 52 (52), 4: 61 (61), 5: 15 (15), 6: 70 (69: chasmLeafLeansInTheStudy), 7: 98 (98:
+  the cave's three became the study's three), 8: 11 (11), 10: 18 (18), 11: 43 at `+skill 1` and `+skill 3` (43), 14: 17
+  (the study's 17; its door checks are the left leaf's), 15: 3 (3), 18: 60, 19: 18, 20: 15, 21: 19, 22: 2 (as 17 to 21
+  were), 23: 29 views (view 0 the leaf in the study from door 69's arch); `failed=0` each. HINGE 1, 10, 17 to 23, 25
+  (run by the session): main's counts, failed 0. The study's views (17) were not run in this round.
