@@ -1226,10 +1226,11 @@ map MAP28 "Return to Depot"
 	nojump
 	nocrouch
 	music = "AJM_DEAD"
-	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
+	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test", "Map28HillTest"
 }
 
 DoomEdNums
 {
 	20386 = Map28Voice                // MAP28: the goods door's words, bolted (the 13th) or sealed (the 15th) (map28.zs)
+	20387 = Map28Bolt                 // MAP28 stage 2: the cave door's bolt, MAP07's lever THEN (map28hill.zs)
 }

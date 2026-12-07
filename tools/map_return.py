@@ -1,14 +1,16 @@
 """MAP28 "Return to Depot" (PLAN.md, "MAP28 "Return to Depot": the labs accepted; the outline of the first version"
-and "MAP28, stage 1: the hall, as built"). STAGE 1: part 1, "A quarter to": the machine hall at three times, the
-calibration wing, the rig, the way to the transit house; playable from its start to a marked TEMPORARY end (the exit
-switch where the transit house's north door will be). Parts 2 (the hill) and 3 (the depot) are to come in this file.
+"MAP28, stage 1: the hall, as built" and "MAP28, stage 2: the hill, as built"). STAGE 1: part 1, "A quarter to": the
+machine hall at three times, the calibration wing, the rig, the way to the transit house. STAGE 2: part 2, the hill
+(tools/map_return_hill.py, called below as HILL.build(m, t); its docstring has every coordinate of it): MAP07's
+transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the hillside, the ravine and the cave, at
+NOW and THEN; playable to a marked TEMPORARY end at the low road's end (x 1056). Part 3 (the depot) is to come.
 
 The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
   AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161
-  NOW     y          nothing of stage 1 (the hill and the depot NOW are stages 2 and 3)
+  NOW     y          nothing of stage 1; the hill forty years on, a quarter to noon (stage 2); the depot (stage 3)
   THEN    y + 4096   the 13th at 23.45, a quarter to midnight: the hall dark, the machine behind its shutter, the wing,
                      the rig bare, the door rest, the goods door bolted on the post's side, no colour door at all;
-                     the way out to the transit house
+                     the way out to the transit house; the hill at night (stage 2)
   SIDE    y + 8192   the 15th at 11.45, held (quarter.zs AjarStillness): the hall lit, the cast in mid-move (map28.zs
                      Map28Scene), the wing, the rig wired, the door rest
 
@@ -16,18 +18,19 @@ THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
   * The AjarThen thing at AT (NOW): every copy lies within 2048 of AT in y, so NOW's coordinates of anything of the
     level are inside y 848..4944 (THEN +4096, SIDE +8192, AFTER -4096 of those).
   * Stage 2's hill stands at MAP07's own coordinates: the transit house is the box (-448, 2960) to (-64, 3280), the
-    knoll south of it; its north door (x -288..-224, y 3280) is where the covered way from the hall ends (stage 1:
-    a plain wall piece there with the exit switch, marked TEMPORARY below).
+    knoll south of it; its north door (x -288..-224, y 3280..3296, THEN only) is where the covered way from the hall
+    ends (built by stage 2; stage 1's TEMPORARY exit switch there is gone).
   * x 800..3300 by y 850..2600 is kept free for the depot (stage 3).
   * Frame numbers (NOW's n; THEN n + 20, SIDE n + 40, AFTER n + 60): 101 the machine (141 the 15th, its leaf 161
-    AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103..106 reserved for stages 2 and 3. The hall's colour
+    AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103 PORTERS' bay (123 THEN; the clocked door only) and
+    104 the stump (124 THEN), stage 2's; 105, 106 reserved for stage 3. The hall's colour
     frames are on the 15th alone (only=SIDE): 134 f1, 135 f2, 136 f3; on the 13th the same three are dressing only
     (dummy_frame: no frame thing, no portal; 131..133 unused). Far sides on the 15th only (RED and BLUE of the 15th
     open there alone): RED 241 in the wing's corridor, BLUE 242 in the hall's south wall; YELLOW is stage 3's.
   * Thing ids of stage 1: 2801..2814 the cast of the 15th (Map28Scene), 2890 / 2891 the door rest on the 15th / 13th
     (night.zs NightStand), 2861 / 2862 the goods door's voice on the 13th / 15th, 2863 / 2864 the room door's (map28.zs
     Map28Voice). Sector tags: 2860 the goods door on the 13th, 2870 the rig's room's door (both days). DoomEdNums:
-    20386 Map28Voice.
+    20386 Map28Voice. Stage 2's ids, tags and causes: 2900..2949 (tools/map_return_hill.py); DoomEdNum 20387 Map28Bolt.
 
 NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
   the hall      MAP25's (tools/map_opendoor_machine.py, its local frame of 1024 by 768) with its south-west corner at
@@ -58,8 +61,11 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 (map28.zs Map28Rig); the rig
                 in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
   the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
-                y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3280..3616; at its
-                south end (y 3280, x -288..-224) the TEMPORARY end: the labs' exit switch.
+                y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3296..3616; at its
+                south end (y 3280..3296, x -288..-224) the transit house's north door (stage 2). Stage 2 lit them: ceiling
+                fittings (AJLITE, map_return_hill.lit_room) in the corridor (2), its leg (1) and the covered way (3), and a
+                standing lamp by the hall's west doorway (local (40, 296)) with its pool of light.
+  the hill      stage 2: tools/map_return_hill.py.
 """
 import ajarmap
 import ajarthen
@@ -81,10 +87,8 @@ t.light.update({THEN: 96, SIDE: 208, AFTER: 160})         # (Times(light=) takes
 for _c in t.copies:
     _c.light = t.light[_c.when]
 
-# STAGE 1 ONLY: a sealed closet NOW round the AjarThen thing (stage 1 has nothing NOW; the knoll of stage 2 takes its
-# place, and the thing stands on the knoll then)
-t.now.room((AT[0] - 32, AT[1] - 32, AT[0] + 32, AT[1] + 32), floor=0, ceil=64, wall="AJTRIM", ftex="AJTRIMF",
-           ctex="AJTRIMF", light=96)
+# (stage 1's sealed closet NOW round the AjarThen thing is gone: the thing stands on stage 2's knoll)
+import map_return_hill as HILL          # STAGE 2: the hill (tools/map_return_hill.py); also the 13th's lamps (lit_room)
 
 O = (-128, 3584)                        # the hall's south-west corner NOW (MAP25's local (0, 0))
 SIZE = (1024, 768)
@@ -168,11 +172,15 @@ def hall(c):
         furn += [(r, dict(ftex="AJUDU2")) for r in MM.DUCTS]
         if c.then:
             furn.append((MM.SHUTTER, dict(floor=96, side=MM.SHUTTER_TEX)))
+            furn += LAMP13_POOLS                    # STAGE 2: the 13th's lamp by the west doorway, its light
         base = dict(wall=EX, ftex=FE, ctex=KE, light=LIGHT["hall"][c.when])
     fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
 
 
 LIGHT_AFTER = 160
+# STAGE 2 (the 13th too dark to read): a standing lamp by the west doorway (local), its pool of light
+LAMP13 = (40, 296)
+LAMP13_POOLS = [((0, 200, 136, 432), dict(light=128)), ((0, 248, 88, 352), dict(light=160))]
 for c in (t.then, t.side, t.after):
     hall(c)
 
@@ -376,17 +384,20 @@ t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=Fals
 W_CORR = (-384, 3904, -144, 4032)
 S_LEG = (-384, 3632, -224, 3904)
 BACK_DOOR = (-320, 3616, -224, 3632)
-COVERED = (-320, 3280, -192, 3616)
-END = ((-288, 3280), (-224, 3280))      # TEMPORARY: the transit house's north door (stage 2); the exit switch
+COVERED = (-320, 3296, -192, 3616)      # (STAGE 2: from 3296; the transit house's north door is y 3280..3296)
 th = t.then
-th.room(W_CORR, **CORRIDOR, light=LIGHT["way"][THEN])
-th.room(S_LEG, **CORRIDOR, light=LIGHT["way"][THEN])
+# STAGE 2: the corridors lit by ceiling fittings (HILL.lit_room), the covered way's end the transit house's north door
+HILL.lit_room(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
+HILL.lit_room(th, S_LEG, [(-304, 3768)], **CORRIDOR, light=LIGHT["way"][THEN])
 th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
 th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
-th.room(COVERED, wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN])
+HILL.lit_room(th, COVERED, [(-256, 3560), (-256, 3448), (-256, 3344)], wall=CO, ftex=FC, ctex=KC, ceil=128,
+              light=LIGHT["covered"][THEN])
 th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
-th.cut(*END)
-th.line(*END, special=243, playeruse=True, mid="AJEXIT", exact=True)       # TEMPORARY: stage 1 ends here
+th.thing(*L(LAMP13), HILL.TECHLAMP)                                         # STAGE 2: the lamp by the west doorway
+
+# === STAGE 2: the hill (tools/map_return_hill.py) ======================================================================
+HILL.build(m, t)
 
 # === the things ======================================================================================================
 # AFTER: the start, what he is given, the company, the megasphere
