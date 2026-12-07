@@ -387,8 +387,8 @@ def m3(d):
 
 
 # G6: the store 0 and its bays: a number stencilled over each bay's mouth (on the store's side, over the bay's
-# lintel), a card index cabinet, the library ladder, a trolley of box files; nothing where door 2 leans (544, 1600)
-# or at doorway 1's mouth
+# lintel), a card index cabinet, the library ladder, a trolley of box files; nothing at doorway 1's mouth
+# (where door 2 leaned, (544, 1600), before the Flip: kept clear as it was)
 BAYS = (312, 313, 314, 316, 317, 318, 324,                # the north row, west to east
         325, 326, 386, 387,                               # the east side, north to south (327: the way east, no bay)
         384, 383, 380,                                    # the south side, east to west
@@ -646,12 +646,12 @@ def g12(d):
 
 
 # G13: the exit's rooms 141 to 148 as the offices: a desk, a coat stand, filing, the output chart, the plate; nothing
-# near door 1's lean (-1344, -880), nothing in XB's way or the passage to the night room
+# near the Flip's lean (-1344, -880; door 1's before it), nothing in XB's way or the passage to the night room
 def g13(d):
     furn(d, "desk", 711, 110)                                 # against the west wall (x -1472, y -1106), standing out of it
     d.stand("coatstand", -1460, -1200, r=10)
     furn(d, "filing", 702, 52, z=2)                           # (52, not 48: its end clear of the west wall, its blocks
-                                                              # 96 from door 1's lean)
+                                                              # 96 from the Flip's lean)
     sign(d, "output", 711, 260)
     d.wall("plate_offices", 702, 150, z=120)
 
@@ -850,7 +850,8 @@ def check(d, doors):
     keep = []                                             # (what, a, b): segments to keep CLEAR from
     for n, dr in doors.items():
         for k in ("frame", "far"):
-            keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
+            if k in dr:                                   # (2: the Flip's PINK side, a far face alone: map_vacant.FACES)
+                keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
     for n, (x, y, *_r) in V.LEAN.items():
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN

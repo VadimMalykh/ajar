@@ -17,15 +17,15 @@ toward the hall wear the booth's wall (POD_FACES); their nukage is gone (a room'
 (WATER: Doom's FWATER1, harmless). No pictures are hung.
 
 AJAR_LOOK27 (the build's switch):
-  unset, 1   the Institute's look, and on the eve the Institute's own doors: doors 1, 2, 3 and the night room's are the
-             game's ordinary colour doors (GREEN, PINK, YELLOW, VIOLET), drawn as MAP26's wide doors, one ordinary
+  unset, 1   the Institute's look, and on the eve the Institute's own doors: door 3 and the night room's are the
+             game's ordinary colour doors (YELLOW, VIOLET; the Flip, GREEN and PINK, its own), drawn as MAP26's wide doors, one ordinary
              leaf (src/zscript/hinge.zs reads the eve's sector LOOK_SECTOR's user_look27; tools/gfx_hinge.py's
              AJHIB<look> the face seen shut); AFTER id's leaves, no numeral
   0          id's textures on the eve (the light up, lamps for candles) and id's leaves at both times (not tested on
              Refueling Base)
 
 The table: PLACES, from looktry.HAND["MAP10"] (place k: its kind, its sectors), less the sectors map_vacant cuts away
-(id's exit 149, the back passages). The build checks that every sector of the eve's copy is in exactly one place.
+(id's exit 149, the back passages, doorway 2's yard side 64). The build checks that every sector of the eve's copy is in exactly one place.
 
 How a wall is laid (as the Institute's levels lay theirs): every upper, middle and lower texture of a side of the
 house becomes the wall of its own sector's room, 64 wide, laid by world position (its x offset the side's start
@@ -65,7 +65,8 @@ ROWS = {                    # an Institute room kind: its wall, floor, ceiling (
 }
 LOOK = 3                    # the Institute's look: MAP11's Post Box
 HEIGHT = {"CK": 160, "PU": 192, "EV": 160}       # gfx_institute.HEIGHT; every other wall 256
-CUT = (149, 78, 79, 80, 81, 85, 74, 75, 76)      # map_vacant: id's exit and the two back passages, cut away
+CUT = (149, 78, 79, 80, 81, 85, 74, 75, 76, 64)  # map_vacant: id's exit, the two back passages and doorway 2's
+                                                 # yard side (YARD_MOUTH), cut away
 # the look pass (stage 3): places whose kind is not the try-out's, each a place of its own
 RECAST = (
     ("cloakroom", (98, 112, 110, 111, 113, 114, 115, 116)),    # the round hall's four pods (and their arches): booths
@@ -99,7 +100,7 @@ def _places():
 
 
 PLACES = None               # (filled by apply(): looktry imports this module)
-KEEP_LINES_OF = ("frame", "far")    # map_vacant.DOORS: each hinge doorway's two face lines
+KEEP_LINES_OF = ("frame", "far")    # map_vacant.FACES: each hinge doorway's two face lines (the Flip's PINK side: its far face)
 BOOKS = ("PANBOOK",)        # (+ looktry.CRATES and STACKS["MAP10"]: apply())
 LIQUID = ("NUKAGE", "FWATER", "BLOOD", "SLIME0", "LAVA")     # (looktry's: SLIME09 to 16 are rock and metal)
 SKY = "F_SKY1"
@@ -148,7 +149,7 @@ def place_of(s):
 
 
 def apply(p, doors, look):
-    """The eve's copy `p` in the Institute's look (look 1); `doors`: map_vacant.DOORS (their face lines kept)."""
+    """The eve's copy `p` in the Institute's look (look 1); `doors`: map_vacant.FACES (their face lines kept)."""
     global PLACES, BOOKS
     if PLACES is None:                  # (looktry imports this module: its table is read here, once)
         import looktry
@@ -156,7 +157,7 @@ def apply(p, doors, look):
         BOOKS = BOOKS + looktry.CRATES + looktry.STACKS["MAP10"]
     NOTES.clear()
     row = row_of(p)
-    keep = {d[k] for d in doors.values() for k in KEEP_LINES_OF}
+    keep = {d[k] for d in doors.values() for k in KEEP_LINES_OF if k in d}
     sky = {i for i, s in enumerate(p.sectors) if s is not None and s["textureceiling"] == SKY}
     assert sky == set(ROOFED + POSTS + ROOF_LIGHT), f"MAP27's eve: id's sky over {sorted(sky)}"
     secs = p.sectors
