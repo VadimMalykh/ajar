@@ -23,7 +23,8 @@ until then GREEN and PINK, N and E here, were two doors and doorway 2 was a fram
 Four wide doors: F the Flip (its far side ST or HL, by its side), X (the exit's, D3's: XA), NIGHT (the night room's:
 NR), CH (The Chasm's: CC). Doorways D1 and D3 in W (D3 asks the yellow card AFTER; id's doorway 2 is walled at both
 times), the far doorway FAR on CP, the brass frame BRASS in NR. On the eve NIGHT hangs in D1; F leans in XA, X on CP,
-CH in CV. The ten-year frame TF in W; G, the found door's frame, in CV.
+CH in W (the study, the console room behind door 69; until 2026-12-07 in CV). The ten-year frame TF in W; G, the found
+door's frame, in CV.
 
 The Flip (hinge.zs, AjarHinge.FLIP; the flip lab's rule): hung, by a hang or a swap, it opens onto the side that is
 next (FLIP_FIRST, the store, before its first hang) and the other side becomes next; taken down, nothing changes.
@@ -38,7 +39,7 @@ EVE, AFT = 0, 1
 TNAME = {EVE: "EVE", AFT: "AFTER"}
 WIDE = ["F", "X", "NIGHT", "CH"]
 FAR = {"X": "XA", "NIGHT": "NR", "CH": "CC"}      # F: by its side (far_of)
-LEAN = {"F": "XA", "X": "CP", "CH": "CV"}
+LEAN = {"F": "XA", "X": "CP", "CH": "W"}           # CH: in the study (the console room, W), not the cave (2026-12-07)
 DOORWAYS = {"D1": "W", "D3": "W", "BRASS": "NR", "FAR": "CP"}
 DWORDER = ["D1", "D3", "FAR", "BRASS"]
 LOCK = {"D3": "Y"}

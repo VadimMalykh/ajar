@@ -109,6 +109,10 @@ def make(out):
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
     out["textures/AJ28RNP.png"] = no_doors().png()
+    # --- stage 2, the hill (tools/gfx_return_hill.py) ---
+    import gfx_return_hill
+    gfx_return_hill.make(out)
+    # --- end of stage 2 ---
     import gfx_return_depot                     # STAGE 3: the depot's clock faces, the FITTERS plate, shelves, the rack
     gfx_return_depot.make(out)
 

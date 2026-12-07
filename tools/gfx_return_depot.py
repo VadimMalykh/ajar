@@ -2,8 +2,8 @@
 as built"). gfx_return.make calls make(out). Everything here is drawn as the night lab's (tools/gfx_night.py) and MAP22's
 depot are: nothing new in kind.
   sprites AJNG / AJNS / AJNO <f>  the halt's clock at the hours night.zs AjarNight.FACES has after the night lab's
-                 fourteen: O 23.45 and P 22.00 (stage 2's, tools/gfx_return_hill.py FACES_MORE, drawn the same here so
-                 that this branch shows them), Q 18.00 (FITTERS' last; FACES_MORE below): going, stopped, NOW.
+                 fourteen and stage 2's two (O 23.45 and P 22.00, drawn by tools/gfx_return_hill.py): Q 18.00
+                 (FITTERS' last; FACES_MORE below): going, stopped, NOW.
   sprites AJNP / AJNQ H  FITTERS 5.00-18.00, the bay's hour plate (night.zs PLATES[7]): THEN, NOW. LINE 4 and LINE N4
                  are the night lab's own plates (A and B: the same names and hours).
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
@@ -17,8 +17,8 @@ from gfx import Img, shade
 import map_night
 from map_return_depot import HOURS, LINES, hm
 
-# night.zs AjarNight.FACES after the lab's fourteen: stage 2's two (gfx_return_hill.FACES_MORE), then stage 3's
-FACES_HILL = [23 * 60 + 45, 22 * 60]
+# night.zs AjarNight.FACES after the lab's fourteen: stage 2's two (gfx_return_hill.FACES_MORE, drawn there), then stage 3's
+from gfx_return_hill import FACES_MORE as FACES_HILL       # noqa: E402
 FACES_MORE = [18 * 60]                          # 18.00, FITTERS' last
 PLATE = 7                                       # night.zs PLATES[7], "FITTERS"
 
@@ -99,7 +99,8 @@ def make(out):
     assert map_night.HOURS == [20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430], \
         "night.zs AjarNight.FACES: the night lab's fourteen hours, then stage 2's, then FACES_MORE"
     assert all(v in faces for v in HOURS), "every hour the halt's clock can show has its face"
-    for f, v in enumerate(faces[len(map_night.HOURS):], len(map_night.HOURS)):
+    first = len(map_night.HOURS) + len(FACES_HILL)           # O and P are gfx_return_hill's
+    for f, v in enumerate(faces[first:], first):
         L = chr(65 + f)
         out[f"sprites/AJNG{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/AJNS{L}0.png"] = GN.clock(v, "stopped").png(grab=(20, 40))
