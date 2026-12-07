@@ -1,0 +1,839 @@
+// MAP28's checks for stage 3, the depot (tools/map_return_depot.py; map28depot.zs; night.zs the clock, the lines and
+// the stand; PLAN.md, "MAP28, stage 3: the depot, as built"). MAP=MAP28 MODE=n tools/smoke.sh, n 9..11 (map28test.zs
+// has 3..6, stage 2's 7 and 8). 9 and 10 start with the clocked door taken from the machine (141, the 15th) by script
+// and the player put on the low road THEN, as if he had come down it with the door.
+//   9  part 3 walked with USE: off the drop with the door, the winder twice, the door into 125, through, down NOW, the
+//      ruin, the lodger, into 106, through, down in 126, YELLOW taken, swapped into 126, through YELLOW into the yard,
+//      the door left on the stand, the wicket, the lane, out
+//   10 the edges: the drop, the squeezes, the halt's lines by the clock, the shelter a secret, the stop switch, the
+//      shop's locked doors, nothing in the shop takes a door but F, YELLOW in 106 NOW and in 125 THEN, the gate's lever,
+//      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN
+//   11 views (tools/smoke_MAP28_11.cfg shoots at 70 n)
+// MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
+// is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
+// Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
+// NOW's coordinates; THEN y + 4096. The low road x 1056..1440, y 2448..2544 (floor -128); the back lane x 1440..2240, y
+// 2208..2592 (floor -224); the halt's lines in its east wall: LINE 4 y 2224..2288, FITTERS (125 / 105) y 2320..2384, the
+// winder y 2416..2448, the switch y 2448..2480, LINE N4 y 2512..2576; the shop x 1600..2176, y 1856..2192, F (126 /
+// 106) in its south wall x 1856..1920, its door x 1856..1952 at y 2192..2208; the stop x 2560..2880, y 2240..2496; the
+// shelter x 2560..2816, y 1888..2112; the yard x 1664..2688, y 1248..1696 (THEN), YELLOW's far side x 2144..2208 at y
+// 1248, the stand's rail x 2376..2488 at y 1696, the gate x 2304..2432, its lever x 2432..2496, the wicket x 2608..2672,
+// its guard at y 1216; the lane x 1664..3264, y 896..1152, its exit lines at x 2112 and 3136.
+
+class Map28DepotTest : EventHandler
+{
+	const T = 4096;
+	const BL = -224;
+	const WALKKEY = 0x1900;
+	const RUNKEY = 0x3200;
+	const STEP_LIMIT = 800;            // (the yard's thirteen runs take 676)
+	const LINE4 = 2224;
+	const FITTERS = 2320;
+	const LINEN4 = 2512;
+	int tic, cur, tt;
+	int checks, fails;
+	bool finished, exiting;
+	AjarHandler h;
+	AjarThenHandler th;
+	AjarStillness still;
+	AjarNight nh;
+	Map28Depot md;
+	AjarDoor clocked, shadow, yellow;
+	NightStand stand;
+	NightClock clock;
+	Actor lodger, imp;
+	int viewN, secrets0, winds0;
+	Map28Test whole;                   // MAP28 MODE 3: the whole level's walk, handed on to Walk at the low road (see above)
+
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 11) && level.mapname ~== "MAP28"; }
+	bool Seg(int n)
+	{
+		bool now = tic >= cur && tic < cur + n;
+		if (now) tt = tic - cur;
+		cur += n;
+		return now;
+	}
+	bool At() { return Seg(1); }
+	void Check(string what, bool ok, string info = "")
+	{
+		if (whole) { whole.Check(what, ok, info); return; }
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+	void Done() { if (whole) whole.Done(); else if (!finished) Console.Printf("AJARTEST returnDone=1 checks=%d failed=%d", checks, fails); finished = true; }
+
+	// --- the place ---------------------------------------------------------------------------------------------------
+	int TimeOf(Actor a) { return th.when.TimeOf(a.pos.xy); }
+	string TN(int t) { return t == AjarThen.T_SIDE ? "SIDE" : AjarMapCount.Name(t); }
+	AjarFrame F(int id) { return h.FindFrame(id); }
+	Line L(int id) { return h.FindLine(id); }
+	int Dest(int id) { Line l = L(id); return l && l.getPortalDestination() ? l.getPortalDestination().GetID(0) : 0; }
+	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f) angle %.0f %s", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, a.angle, TN(TimeOf(a))) : "gone"; }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	double CeilAt(Vector2 p) { return level.PointInSector(p).ceilingplane.ZatPoint(p); }
+	string Carried() { return h.carried ? h.carried.Label() : "nothing"; }
+	bool Said(string s) { return h.said.IndexOf(s) >= 0; }
+	bool InBox(Actor a, double x1, double y1, double x2, double y2) { return a && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2; }
+	string Doors()
+	{
+		return String.Format("clocked in %d, yellow in %d, on the stand %s; 125->%d 105->%d 106->%d 126->%d; carried %s; said: %s",
+			clocked.frame ? clocked.frame.args[0] : 0, yellow.frame ? yellow.frame.args[0] : 0, stand.door ? stand.door.Label() : "nothing",
+			Dest(125), Dest(105), Dest(106), Dest(126), Carried(), h.said);
+	}
+	// a line's shutter (its sector 8 deep behind the mouth, x 2248..2256), at time dy: its head over the back lane's floor
+	double Shutter(double y, double dy) { return CeilAt((2252, y + 32 + dy)) - BL; }
+	bool Up(double y, double dy) { return Shutter(y, dy) >= 90; }
+	bool Down(double y, double dy) { return Shutter(y, dy) <= 2; }
+	string Lines()
+	{
+		return String.Format("the clock %s%s (NOW %s); THEN LINE 4 %.0f FITTERS %.0f LINE N4 %.0f; NOW LINE 4 %.0f FITTERS %.0f LINE N4 %.0f",
+			AjarNight.HM(clock.minute), clock.going ? "" : " stopped", AjarNight.HM(nh.HourNow(clock)), Shutter(LINE4, T), Shutter(FITTERS, T), Shutter(LINEN4, T),
+			Shutter(LINE4, 0), Shutter(FITTERS, 0), Shutter(LINEN4, 0));
+	}
+	int AliveIn(int t, double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		double dy = t == AjarThen.T_THEN ? T : 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && InBox(a, x1, y1 + dy, x2, y2 + dy)) n++;
+		return n;
+	}
+
+	// --- the player's controls (as map28test.zs) ------------------------------------------------------------------
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		Keys();
+	}
+	int fwd;
+	void Keys(int f = 0) { fwd = f; }
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp || !fwd) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.HandleMovement();
+	}
+	void PressUse(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.usedown = false;
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
+	void HangIn(Actor mo, AjarDoor d, int frame)
+	{
+		AjarDoor was = h.carried;
+		if (was != d) { d.carried = true; d.Hide(); }
+		h.carried = d;
+		h.UseFrame(F(frame), mo);
+		if (was != d && was && h.carried != was) h.carried = was;
+	}
+	AjarDoor TakeDown(Actor mo, int frame)
+	{
+		h.carried = null;
+		h.UseFrame(F(frame), mo);
+		return h.carried;
+	}
+	// the living monsters at a time killed (as by a shot), the lodger too if `all`; how many
+	int Kill(int t, bool all = true)
+	{
+		Array<Actor> them;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && (all || !(a is "AjarLodger"))) them.Push(a);
+		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+		return them.Size();
+	}
+	void ClearIn(int t, double x1, double y1, double x2, double y2)
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (!a.player && a.bIsMonster && TimeOf(a) == t && InBox(a, x1, y1, x2, y2)) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+	}
+	void Clear(int t)
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (!a.player && (a.bIsMonster || a.bMissile) && TimeOf(a) == t) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+	}
+
+	// --- the walk: steps, each run every tic until it says it is done --------------------------------------------------
+	int step, sn, stepAt;
+	Vector2 lastP;
+	int crossStep;
+	bool St() { return sn++ == step; }
+	void Next() { step++; stepAt = tic; Keys(); }
+	bool Waited(int n) { return tic - stepAt >= n; }
+	void Aim(Actor mo, Vector2 p) { mo.angle = VectorAngle(p.x - mo.pos.x, p.y - mo.pos.y); mo.pitch = 0; }
+	bool W(Actor mo, Vector2 p, double r = 12)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() < r) { Keys(); return true; }
+		Aim(mo, p);
+		Keys(d.Length() < 40 ? 0x0a00 : WALKKEY);
+		return false;
+	}
+	bool X(Actor mo, Vector2 p)
+	{
+		bool jumped = crossStep == step + 1 && (mo.pos.xy - lastP).Length() > 40;
+		crossStep = step + 1;
+		lastP = mo.pos.xy;
+		if (jumped) { Keys(); return true; }
+		Aim(mo, p);
+		Keys(WALKKEY);
+		return false;
+	}
+	void UseAt(Actor mo, double ang)
+	{
+		mo.angle = ang;
+		mo.pitch = 0;
+		mo.vel = (0, 0, 0);
+		Keys();
+		h.said = "";
+		PressUse(mo);
+	}
+	// keep going `ang` for n tics, from wherever he is; done after n
+	bool Run(Actor mo, double ang, int n, int key = RUNKEY)
+	{
+		mo.angle = ang;
+		mo.pitch = 0;
+		if (Waited(n)) { Keys(); return true; }
+		Keys(key);
+		return false;
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		// MAP28's next is MAP28 again: no test runs there twice
+		if (Testing()) { Info("the level ends (the lane's exit line)"); CVar.FindCVar("ajar_autotest").SetInt(0); }
+	}
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		th = AjarThenHandler.Get();
+		still = AjarStillness.Get();
+		nh = AjarNight.Get();
+		md = Map28Depot.Get();
+		if (!th || !th.ready || !still || !still.ready || !nh || !nh.ready || !md || !md.ready) return;
+		tic++;
+		int mode = whole != null ? 9 : CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic == 1)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next()))
+			{
+				if (d.IsShadow()) shadow = d;
+				else if (d.IsClocked()) clocked = d;
+				else if (d.args[1] == 4 && TimeOf(d) == AjarThen.T_THEN) yellow = d;
+			}
+			for (int i = 0; i < nh.stands.Size(); i++) if (nh.stands[i].tid == 2959) stand = nh.stands[i];
+			for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2950) clock = nh.clocks[i];
+			let li = ThinkerIterator.Create("AjarLodger");
+			lodger = Actor(li.Next());
+			mo.player.cheats |= CF_GODMODE;
+			mo.player.health = mo.health = 1000;
+			secrets0 = level.found_secrets;
+			stepAt = 1;
+		}
+		cur = 2;
+		sn = 0;
+		if (!finished && mode != 11 && tic - stepAt > STEP_LIMIT)
+		{
+			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
+			Done();
+		}
+		if (exiting) { W(mo, (3240, 1024 + T)); Drive(mo); return; }       // (MODE 9: on along the lane, over its exit line)
+		if (finished) { Keys(); return; }
+		if (mode == 9) Walk(mo);
+		else if (mode == 10) Edges(mo);
+		else if (mode == 11) Views(mo);
+		Drive(mo);
+	}
+
+	// the start of 9 and 10: the clocked door from the machine (the 15th, as MAP28 MODE 3 takes it), the 15th's cast
+	// gone; he stands on the low road THEN with it, facing its lower end
+	void Start(Actor mo)
+	{
+		Check("depotBuilt", clocked && shadow && yellow && stand && clock && F(105) && F(125) && F(106) && F(126) && L(204) && L(224)
+			&& !F(145) && !F(165) && !F(146) && !F(166) && !L(244) && !L(264) && md.guard.Size() == 1,
+			String.Format("clocked %d, yellow %d, stand %d, clock %d, frames 105 %d 125 %d 106 %d 126 %d, far sides 204 %d 224 %d, guard lines %d",
+				clocked != null, yellow != null, stand != null, clock != null, F(105) != null, F(125) != null, F(106) != null, F(126) != null,
+				L(204) != null, L(224) != null, md.guard.Size()));
+		if (!whole)
+		{
+			TakeDown(mo, 141);
+			still.Update();
+			Clear(AjarThen.T_SIDE);
+		}
+		Check("clockedDoorInHand", h.carried == clocked && !clocked.frame, Doors());
+		if (!whole) Pose(mo, 1300, 2496 + T, 0);
+		Check("startsOnTheLowRoad", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z - (-128)) < 1 && InBox(mo, 1056, 2448 + T, 1440, 2544 + T), Where(mo));
+		Check("theHaltAtAQuarterToMidnight", clock.minute == 1425 && clock.going && Down(FITTERS, T) && Down(LINE4, T) && Up(LINEN4, T)
+			&& Up(FITTERS, 0) && Up(LINE4, 0) && Down(LINEN4, 0), Lines());
+		Check("nothingLivesAtTheDepotThen", md.alive == 0 && !md.held && AliveIn(AjarThen.T_THEN, 1440, 850, 3300, 2600) == 0,
+			String.Format("alive in the shop and the yard %d, held %d, alive in the depot THEN %d", md.alive, md.held, AliveIn(AjarThen.T_THEN, 1440, 850, 3300, 2600)));
+		int now = AliveIn(AjarThen.T_NOW, 1440, 1850, 3000, 2600);
+		Check("companyNow", now >= 10 && lodger && lodger.health > 0 && TimeOf(lodger) == AjarThen.T_NOW,
+			String.Format("%d alive NOW at the depot (skill %d), lodger %s", now, G_SkillPropertyInt(SKILLP_ACSReturn), Where(lodger)));
+	}
+
+	// === MODE=9: part 3 walked ========================================================================================
+	void Walk(Actor mo)
+	{
+		if (St() && Waited(2)) { Start(mo); Next(); }
+		// --- off the drop with the door
+		if (St() && W(mo, (1530, 2496 + T))) Next();
+		if (St() && Waited(25))
+		{
+			Check("offTheDropWithTheDoor", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z - BL) < 1 && h.carried == clocked, Where(mo) .. "; " .. Doors());
+			Next();
+		}
+		// --- the winder, twice: 4.30 (LINE N4 shuts), 5.00 (FITTERS opens)
+		if (St() && W(mo, (2200, 2432 + T), 6)) Next();
+		if (St()) { winds0 = nh.winds; UseAt(mo, 0); Next(); }
+		if (St() && Waited(20))
+		{
+			Check("woundTo430", clock.minute == 270 && nh.winds == winds0 + 1 && Said("put on to 4.30") && Said("LINE N4 shuts"), Lines() .. "; said " .. h.said);
+			UseAt(mo, 0);
+			Next();
+		}
+		if (St() && Waited(105))
+		{
+			Check("woundTo500TheBayOpens", clock.minute == 300 && Said("FITTERS opens") && Up(FITTERS, T) && Down(LINEN4, T), Lines() .. "; said " .. h.said);
+			Next();
+		}
+		// --- the clocked door into 125, through to NOW
+		if (St() && W(mo, (2216, 2352 + T), 6)) Next();
+		if (St() && W(mo, (2234, 2352 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("clockedDoorIn125", clocked.frame == F(125) && Dest(125) == 105 && Dest(105) == 125 && !h.carried, Doors());
+			Next();
+		}
+		if (St() && X(mo, (2400, 2352 + T)))
+		{
+			Check("throughToNow", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2160, 2300, 2330, 2400), Where(mo));
+			Info(String.Format("script kill: the den's company and the ruin's, %d (the walk is the test, not the fight; the lodger is left)", Kill(AjarThen.T_NOW, false)));
+			Next();
+		}
+		if (St() && W(mo, (2216, 2352), 6)) Next();
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("downNow", h.carried == clocked && !clocked.frame && !Dest(125) && !Dest(105), Doors());
+			Next();
+		}
+		// --- the ruin, the lodger in F
+		if (St() && W(mo, (2000, 2300))) Next();
+		if (St() && W(mo, (1900, 2240))) Next();
+		if (St() && W(mo, (1900, 2150)))
+		{
+			Check("intoTheRuin", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 1600, 1856, 2176, 2192), Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (2000, 2100))) Next();
+		if (St() && W(mo, (1990, 1960))) Next();
+		if (St() && (Waited(420) || (lodger && lodger.health > 0 && !AjarLodger(lodger).inside && lodger.Distance2D(mo) < 400)))
+		{
+			bool isOut = lodger && lodger.health > 0 && !AjarLodger(lodger).inside;
+			Info(String.Format("the lodger after %d tics: %s, %s", tic - stepAt, Where(lodger), isOut ? "out of F" : "not out"));
+			if (isOut) { lodger.DamageMobj(null, null, 100000, 'None', DMG_FORCED); Info("script kill: the lodger, out of F"); }
+			Next();
+		}
+		if (St() && W(mo, (1888, 1912), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("clockedDoorIn106", clocked.frame == F(106) && Dest(106) == 126 && Dest(126) == 106 && !h.carried, Doors());
+			Check("theLodgerDealtWith", !lodger || lodger.health <= 0 || AjarLodger(lodger).inside, Where(lodger));
+			Next();
+		}
+		// --- through to the shop THEN; YELLOW; the swap in 126
+		if (St() && X(mo, (1888, 1700)))
+		{
+			Check("intoTheShopThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1600, 1790 + T, 2176, 2192 + T) && AliveIn(AjarThen.T_THEN, 1600, 1856, 2176, 2192) == 0, Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (2000, 1940 + T))) Next();
+		if (St() && W(mo, (2090, 2112 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("yellowTaken", h.carried == yellow, Doors());
+			Next();
+		}
+		if (St() && W(mo, (2000, 1940 + T))) Next();
+		if (St() && W(mo, (1888, 1912 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("yellowSwappedInto126", yellow.frame == F(126) && h.carried == clocked && Dest(126) == 224 && !Dest(106), Doors());
+			Next();
+		}
+		// --- through YELLOW into the yard with the clocked door
+		if (St() && X(mo, (1888, 1700 + T)))
+		{
+			Check("throughYellowIntoTheYard", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2120, 1180 + T, 2232, 1340 + T) && h.carried == clocked, Where(mo) .. "; " .. Doors());
+			Next();
+		}
+		// --- the stand, behind bus B
+		if (St() && W(mo, (2272, 1450 + T))) Next();
+		if (St() && W(mo, (2272, 1664 + T))) Next();
+		if (St() && W(mo, (2432, 1664 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("clockedDoorOnTheStand", stand.door == clocked && !h.carried && Said("There it opens nothing."), Doors());
+			Next();
+		}
+		// --- the wicket, the lane, out
+		if (St() && W(mo, (2272, 1664 + T))) Next();
+		if (St() && W(mo, (2272, 1450 + T))) Next();
+		if (St() && W(mo, (2640, 1400 + T))) Next();
+		if (St() && W(mo, (2640, 1272 + T), 6)) Next();
+		if (St() && W(mo, (2640, 1100 + T), 8))
+		{
+			Check("throughTheWicket", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2560, 896 + T, 2720, 1152 + T) && md.refusals == 0, Where(mo));
+			if (whole)
+			{
+				// the whole level's end: the door where the design leaves it, nothing in his hands, the bridge down at both times
+				Vector2 deck = (160, 2496);
+				Check("atTheLaneTheClockedDoorIsOnTheStand", stand.door == clocked && !clocked.frame && stand.tid == 2959, Doors());
+				Check("atTheLaneHisHandsAreEmpty", !h.carried, Doors());
+				Check("atTheLaneTheBridgeIsDownAtBothTimes", abs(FloorAt(deck + (0, T)) + 120) < 1 && abs(FloorAt(deck) + 120) < 1,
+					String.Format("the deck THEN %.1f, NOW %.1f", FloorAt(deck + (0, T)), FloorAt(deck)));
+			}
+			Done();
+			exiting = true;                       // on east along the lane: its exit line at x 3136 (ajar.zs: levelExited)
+		}
+	}
+
+	// === MODE=10: the edges =======================================================================================
+	// the yard's runs: from (x, y) THEN, running `ang` (the gate, the walls, the buses)
+	static const double RUNS[] = {
+		2368, 1300, 270,      // the bus gate
+		1712, 1340, 180,      // the west wall
+		1720, 1650, 135,
+		1800, 1660, 90,       // the north wall
+		2440, 1664, 90,       // the stand's rail, the north wall
+		2650, 1450, 0,        // the east wall
+		1800, 1290, 270,      // the south wall, west of the far side
+		2500, 1290, 270,      // the south wall by the gate's lever
+		1880, 1400, 90,       // bus A from the south
+		1880, 1610, 270,      // bus A from the north
+		2460, 1460, 90,       // bus B from the south
+		2160, 1560, 180,      // bus A from its east end
+		2240, 1560, 0         // bus B from its west end
+	};
+	// the shop THEN: where every USE is tried (x, y, the way he faces), with a door in hand
+	static const double SHOP_USES[] = {
+		1640, 1890, 270,  1720, 1890, 270,  1800, 1890, 270,  1960, 1890, 270,  2050, 1940, 270,  2140, 1880, 270,
+		1640, 2150, 90,   1720, 2150, 90,   1800, 2150, 90,   1904, 2160, 90,   2000, 2150, 90,   2090, 2150, 90,
+		1700, 1900, 180,  1700, 2000, 180,  1700, 2140, 180,  2100, 1900, 0,    2100, 2000, 0,    2140, 2160, 0,
+		1720, 2016, 0,    1990, 2016, 180,  1856, 2080, 270,  1856, 1960, 90,   2040, 1940, 270,  1950, 2130, 45
+	};
+	int ri, usei, usesFailed, runFails;
+	string usesSaid, runSaid;
+	void Edges(Actor mo)
+	{
+		if (St() && Waited(2)) { Start(mo); Next(); }
+		// --- the drop: off it with the door; it cannot be climbed
+		if (St() && W(mo, (1530, 2496 + T))) Next();
+		if (St()) { Pose(mo, 1470, 2496 + T, 180); Next(); }
+		if (St() && Run(mo, 180, 60))
+		{
+			Check("theDropCannotBeClimbed", mo.pos.x >= 1440 + 15 && abs(mo.pos.z - BL) < 1, Where(mo));
+			Next();
+		}
+		// --- the squeeze stair: the door refused at both ends
+		if (St()) { Pose(mo, 1480, 2408 + T, 180); Next(); }
+		if (St() && Run(mo, 180, 60, WALKKEY))
+		{
+			Check("squeezeRefusesTheDoorBelow", mo.pos.x >= 1440 + 15 && h.carried == clocked && md.squeezeSays >= 1, Where(mo) .. String.Format("; said %d", md.squeezeSays));
+			Next();
+		}
+		if (St()) { Pose(mo, 1208, 2496 + T, 270); Next(); }
+		if (St() && Run(mo, 270, 60, WALKKEY))
+		{
+			Check("squeezeRefusesTheDoorAbove", mo.pos.y >= 2448 + T + 15 && h.carried == clocked, Where(mo));
+			Next();
+		}
+		// --- with empty hands (the door hung in 106 by script) up the stair, and down the drop again
+		if (St()) { HangIn(mo, clocked, 106); h.carried = null; Pose(mo, 1480, 2408 + T, 180); Next(); }
+		if (St() && W(mo, (1400, 2408 + T))) Next();
+		if (St() && W(mo, (1208, 2408 + T))) Next();
+		if (St() && W(mo, (1208, 2500 + T)))
+		{
+			Check("upTheSqueezeStairEmptyHanded", abs(mo.pos.z - (-128)) < 1 && mo.pos.y > 2448 + T, Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (1530, 2496 + T))) Next();
+		if (St() && Waited(25))
+		{
+			TakeDown(mo, 106);
+			Check("theDoorBackInHand", h.carried == clocked && abs(mo.pos.z - BL) < 1, Where(mo) .. "; " .. Doors());
+			Next();
+		}
+		// --- the shelter by LINE N4, up on arrival: a secret
+		if (St() && W(mo, (2200, 2544 + T), 6)) Next();
+		if (St() && X(mo, (2400, 2544 + T))) Next();
+		if (St() && W(mo, (2650, 2000 + T), 8))
+		{
+			Check("theShelterByLineN4", InBox(mo, 2560, 1888 + T, 2816, 2112 + T) && level.found_secrets == secrets0 + 1,
+				Where(mo) .. String.Format("; secrets %d of %d (%d at the start)", level.found_secrets, level.total_secrets, secrets0));
+			Next();
+		}
+		if (St() && X(mo, (2400, 2000 + T)))
+		{
+			Check("backFromTheShelter", InBox(mo, 2160, 2500 + T, 2330, 2592 + T), Where(mo));
+			Next();
+		}
+		// --- the winder: 4.30 (LINE N4 down), 5.00 (FITTERS up); the switch at 5.00 (NOW LINE 4 shuts)
+		if (St() && W(mo, (2200, 2432 + T), 6)) { winds0 = nh.winds; UseAt(mo, 0); Next(); }
+		if (St() && Waited(105))
+		{
+			Check("lineN4DownAfter430", clock.minute == 270 && Down(LINEN4, T) && Down(FITTERS, T) && Down(LINE4, T), Lines());
+			UseAt(mo, 0);
+			Next();
+		}
+		if (St() && Waited(105))
+		{
+			Check("theBayUpAt500", clock.minute == 300 && Up(FITTERS, T) && Down(LINE4, T) && Down(LINEN4, T) && nh.winds == winds0 + 2, Lines());
+			Next();
+		}
+		if (St() && W(mo, (2200, 2464 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(105))
+		{
+			Check("stoppedAt500Line4ShutsNow", !clock.going && nh.HourNow(clock) == 300 && Down(LINE4, 0) && Up(FITTERS, 0) && Down(LINEN4, 0) && Up(FITTERS, T), Lines());
+			Next();
+		}
+		// --- the shop's door from the back lane
+		if (St() && W(mo, (1904, 2240 + T), 6)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("shopDoorLockedFromTheLane", Said("Locked for the night.") && h.carried == clocked, "said " .. h.said);
+			Next();
+		}
+		// --- through 125 to NOW, down, the ruin (NOW's company cleared by script), into 106, through to the shop
+		if (St() && W(mo, (2216, 2352 + T), 6)) Next();
+		if (St() && W(mo, (2234, 2352 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && X(mo, (2400, 2352 + T)))
+		{
+			Clear(AjarThen.T_NOW);
+			Info("script: NOW's company and the lodger cleared (the edges, not the fight)");
+			Next();
+		}
+		if (St() && W(mo, (2216, 2352), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && W(mo, (2000, 2300))) Next();
+		if (St() && W(mo, (1900, 2240))) Next();
+		if (St() && W(mo, (2000, 2100))) Next();
+		if (St() && W(mo, (1990, 1960))) Next();
+		if (St() && W(mo, (1888, 1912), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && X(mo, (1888, 1700))) Next();
+		// --- in the shop: its door from inside; the clocked door taken down; every USE with it in hand
+		if (St() && W(mo, (2000, 1940 + T))) Next();
+		if (St() && W(mo, (2000, 2100 + T))) Next();
+		if (St() && W(mo, (1904, 2150 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("shopDoorLockedFromInside", Said("Locked for the night.") && !h.carried, "said " .. h.said);
+			Next();
+		}
+		if (St() && W(mo, (2000, 2100 + T))) Next();
+		if (St() && W(mo, (1990, 1960 + T))) Next();
+		if (St() && W(mo, (1888, 1912 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("clockedDownIn126", h.carried == clocked && !Dest(126), Doors());
+			usei = 0; usesFailed = 0; usesSaid = "";
+			Next();
+		}
+		if (St() && ShopUses(mo, clocked)) Next();
+		if (St())
+		{
+			Check("inTheShopNothingButFTakesTheClockedDoor", usesFailed == 0 && h.carried == clocked && !Dest(126) && !yellow.frame, String.Format("%d of %d USEs lost it; %s", usesFailed, SHOP_USES.Size() / 3, usesSaid));
+			Pose(mo, 1888, 1912 + T, 270);
+			UseAt(mo, 270);                       // the clocked door back into 126
+			Next();
+		}
+		if (St() && W(mo, (2000, 1940 + T))) Next();
+		if (St() && W(mo, (2090, 2112 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("yellowTakenInTheShop", h.carried == yellow && clocked.frame == F(126), Doors());
+			usei = 0; usesFailed = 0; usesSaid = "";
+			Next();
+		}
+		if (St() && ShopUses(mo, yellow)) Next();
+		if (St())
+		{
+			Check("inTheShopNothingButFTakesYellow", usesFailed == 0 && h.carried == yellow, String.Format("%d of %d USEs lost it; %s", usesFailed, SHOP_USES.Size() / 3, usesSaid));
+			Pose(mo, 1888, 1912 + T, 270);
+			UseAt(mo, 270);                       // swapped: YELLOW into 126, the clocked door to hand
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("yellowIn126OpensTheYard", yellow.frame == F(126) && h.carried == clocked && Dest(126) == 224, Doors());
+			Next();
+		}
+		if (St() && X(mo, (1888, 1700 + T)))
+		{
+			Check("inTheYard", InBox(mo, 2120, 1180 + T, 2232, 1340 + T), Where(mo));
+			Next();
+		}
+		// --- the bus gate's lever
+		if (St() && W(mo, (2464, 1292 + T), 6)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("theGateLeverRefuses", Said("Locked for the night.") && Shut(2368, 1160), "said " .. h.said .. String.Format("; the leaf's head %.0f", CeilAt((2368, 1160 + T))));
+			Next();
+		}
+		// --- the wicket with a door in hand
+		if (St()) { Pose(mo, 2640, 1300 + T, 270); Next(); }
+		if (St() && Run(mo, 270, 60, WALKKEY))
+		{
+			Check("theWicketRefusesADoor", mo.pos.y >= 1248 + T + 15 && h.carried == clocked, Where(mo) .. String.Format("; squeeze words %d", md.squeezeSays));
+			Next();
+		}
+		// --- the stand: the clocked door on it, back, YELLOW too; it opens nothing
+		if (St() && W(mo, (2272, 1450 + T))) Next();
+		if (St() && W(mo, (2272, 1664 + T))) Next();
+		if (St() && W(mo, (2432, 1664 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("standTakesTheClockedDoor", stand.door == clocked && !h.carried && Said("There it opens nothing.") && !clocked.frame, Doors());
+			UseAt(mo, 90);
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("standGivesItBack", !stand.door && h.carried == clocked, Doors());
+			UseAt(mo, 90);                        // on the stand again
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			TakeDown(mo, 126);                    // (script: YELLOW from 126, from the yard)
+			Check("yellowInHand", h.carried == yellow && stand.door == clocked && !Dest(126), Doors());
+			UseAt(mo, 90);
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("standTakesYellowToo", stand.door == yellow && h.carried == clocked && !Dest(105) && !Dest(125) && !Dest(106) && !Dest(126)
+				&& !L(204).getPortalDestination() && !L(224).getPortalDestination(), Doors());
+			UseAt(mo, 90);                        // the clocked door on it again, YELLOW in hand
+			Next();
+		}
+		// --- YELLOW in 125 THEN (by script, from the yard): it opens the yard; through it to the back lane and back
+		if (St() && Waited(3))
+		{
+			HangIn(mo, yellow, 125);
+			Check("yellowIn125OpensTheYard", yellow.frame == F(125) && Dest(125) == 224 && !h.carried && stand.door == clocked, Doors());
+			Next();
+		}
+		if (St() && W(mo, (2272, 1450 + T))) Next();
+		if (St() && W(mo, (2176, 1300 + T), 6)) Next();
+		if (St() && X(mo, (2176, 1100 + T)))
+		{
+			Check("outOf125IntoTheBackLane", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2150, 2300 + T, 2330, 2400 + T), Where(mo));
+			Next();
+		}
+		if (St() && X(mo, (2400, 2352 + T)))
+		{
+			Check("backIntoTheYardNothingLost", InBox(mo, 2120, 1180 + T, 2232, 1340 + T) && yellow.frame == F(125) && stand.door == clocked, Where(mo) .. "; " .. Doors());
+			Next();
+		}
+		// --- YELLOW in 106 NOW (by script): the choked recess only, and out of it again
+		if (St())
+		{
+			TakeDown(mo, 125);
+			HangIn(mo, yellow, 106);
+			h.carried = null;
+			Check("yellowIn106OpensTheChokedRecess", yellow.frame == F(106) && Dest(106) == 204 && !Dest(126), Doors());
+			Pose(mo, 1888, 1930, 270);
+			Next();
+		}
+		if (St() && X(mo, (1888, 1700)))
+		{
+			Check("inTheChokedRecess", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2112, 1180, 2240, 1344), Where(mo));
+			Next();
+		}
+		if (St() && Waited(20) && X(mo, (2176, 1100)))
+		{
+			Check("outOfTheChokedRecess", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 1800, 1790, 1980, 2000), Where(mo));
+			TakeDown(mo, 106);
+			h.carried = null;
+			Pose(mo, 2272, 1450 + T, 90);
+			ri = 0; runFails = 0; runSaid = "";
+			Next();
+		}
+		// --- the yard shut: runs at the gate, the walls, the buses (empty hands)
+		if (St() && YardRuns(mo)) Next();
+		// --- the wicket held while anything lives in the shop or the yard THEN
+		if (St())
+		{
+			imp = Actor.Spawn("DoomImp", (1700, 2000 + T, FloorAt((1700, 2000 + T))));
+			Next();
+		}
+		if (St() && Waited(10))
+		{
+			Check("heldWhileAMonsterLivesInTheShop", imp && md.held && md.alive == 1, String.Format("held %d, alive %d", md.held, md.alive));
+			if (imp) imp.DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+			Next();
+		}
+		if (St() && Waited(10))
+		{
+			Check("letGoOnceItIsDead", !md.held && md.alive == 0, String.Format("held %d, alive %d", md.held, md.alive));
+			imp = Actor.Spawn("DoomImp", (1720, 1320 + T, FloorAt((1720, 1320 + T))));
+			Next();
+		}
+		if (St() && Waited(10)) { Pose(mo, 2640, 1300 + T, 270); h.said = ""; Next(); }
+		if (St() && Run(mo, 270, 70, WALKKEY))
+		{
+			Check("theWicketRefusesWhileItLives", md.held && mo.pos.y >= 1216 + T + 15 && md.refusals >= 1 && Said("Something of another time is still alive here."),
+				Where(mo) .. String.Format("; held %d, alive %d, refusals %d; said %s", md.held, md.alive, md.refusals, h.said));
+			UseAt(mo, 270);
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("theWicketSaysSoOnUse", Said("Something of another time is still alive here.") && md.refusals >= 2, "said " .. h.said);
+			if (imp) imp.DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+			Next();
+		}
+		if (St() && Waited(10) && W(mo, (2640, 1100 + T), 8))
+		{
+			Check("throughOnceItIsDead", !md.held && InBox(mo, 2560, 896 + T, 2720, 1152 + T), Where(mo));
+			Done();
+			Next();
+		}
+	}
+	bool Shut(double x, double y) { return CeilAt((x, y + T)) - FloorAt((x, y + T)) <= 1; }
+
+	// every USE of SHOP_USES with the door d in hand: it stays in hand (one every 3 tics, a pose apart)
+	bool ShopUses(Actor mo, AjarDoor d)
+	{
+		if (usei >= SHOP_USES.Size()) return true;
+		if ((tic - stepAt) % 3 != 1) return false;
+		Pose(mo, SHOP_USES[usei], SHOP_USES[usei + 1] + T, SHOP_USES[usei + 2]);
+		UseAt(mo, SHOP_USES[usei + 2]);
+		if (h.carried != d || d.frame || stand.door == d)
+		{
+			usesFailed++;
+			usesSaid = usesSaid .. String.Format("[%.0f,%.0f,%.0f: %s] ", SHOP_USES[usei], SHOP_USES[usei + 1], SHOP_USES[usei + 2], Doors());
+			if (d.frame) TakeDown(mo, d.frame.args[0]);
+			if (h.carried != d) { d.carried = true; d.Hide(); h.carried = d; }
+		}
+		usei += 3;
+		return false;
+	}
+
+	// RUNS, each 50 tics at a run: he stays in the yard (or the gate's passage, under its leaf)
+	bool YardRuns(Actor mo)
+	{
+		int k = ri * 3;
+		if (k >= RUNS.Size())
+		{
+			Check("theYardCannotBeLeftButByTheWicket", runFails == 0, String.Format("%d of %d runs got out: %s", runFails, RUNS.Size() / 3, runSaid));
+			return true;
+		}
+		int at = (tic - stepAt) - ri * 52;
+		if (at == 0) Pose(mo, RUNS[k], RUNS[k + 1] + T, RUNS[k + 2]);
+		else if (at < 51) { mo.angle = RUNS[k + 2]; Keys(RUNKEY); }
+		else
+		{
+			Keys();
+			bool ok = TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1664, 1168 + T, 2688, 1696 + T);
+			if (!ok) runFails++;
+			runSaid = runSaid .. String.Format("[run %d: %.0f,%.0f%s] ", ri, mo.pos.x, mo.pos.y - T, ok ? "" : " OUT");
+			ri++;
+		}
+		return false;
+	}
+
+	// === MODE=11: views ==============================================================================================
+	void View(Actor mo, string what, Vector2 p, double ang, double pitch = 0)
+	{
+		Pose(mo, p.x, p.y, ang, pitch);
+		Info(String.Format("view %d: %s", viewN++, what));
+	}
+	void Views(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET;
+			Clear(AjarThen.T_SIDE);
+			ClearIn(AjarThen.T_NOW, 1440, 1850, 2250, 2600);     // NOW's back lane and ruin: the views are of the place
+			TakeDown(mo, 141);
+			still.Update();
+			View(mo, "THEN, the low road's lower end: the drop into the back lane", (1250, 2496 + T), 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the back lane: the drop and the squeeze stair beside it", (1640, 2440 + T), 170);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the works halt at 23.45: LINE 4 down, FITTERS down, the clock, LINE N4 up", (1860, 2400 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the clock close: its winder and its stop switch, the plates", (2120, 2420 + T), 0, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the works halt at a quarter to noon: LINE 4 up, FITTERS up (105), LINE N4 down", (1860, 2400), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the back lane toward the ruin's breach", (2150, 2450), 215);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shop locked for the night, from F: the benches, the racks, YELLOW", (1888, 1900 + T), 70);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shop: F in its south wall", (1900, 2150 + T), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shop: YELLOW against the east wall, the rack", (1960, 2090 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the ruin from the breach: open to the sky, F", (1888, 2185), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, LINE 4's stop, shut for the night: its way on locked", (2600, 2368 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the den behind LINE 4", (2600, 2368), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the night shelter (a secret): shelves, the bench", (2600, 2000 + T), 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the shelter forty years on", (2600, 2000), 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the yard at night from YELLOW's far side", (2176, 1290 + T), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the pocket behind bus B: the stand, empty", (2260, 1664 + T), 0);
+		if (Seg(69)) {}
+		if (At())
+		{
+			nh.UseStand(stand, mo);
+			h.carried = null;
+			View(mo, "THEN, the stand with the clocked door on it", (2290, 1664 + T), 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the yard's south wall: the bus gate down, its lever, the wicket", (2380, 1480 + T), 300);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the yard's west end: bus A, the lamps", (2250, 1400 + T), 160);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane: the step down under the DEPOT porch", (2560, 1000 + T), 45);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane west: the square's lamps far off", (2560, 1024 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the choked recess behind YELLOW's far side", (2176, 1262), 90);
+		if (Seg(69)) {}
+		if (At()) { Info("views done"); Done(); }
+	}
+}

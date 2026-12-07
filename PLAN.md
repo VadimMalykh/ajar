@@ -545,22 +545,21 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 
 ### MAP28 "Return to Depot"
 
-On main since 2026-12-07: **stage 1 only** (part 1: the hall AFTER, on the 15th, on the 13th; the wing, the rig, the
-way out), ending at a TEMPORARY end switch, and the model (`tools/puzzle28.py`). It is not in the game's order yet:
-MAP27 and MAP34 do not lead to it. Owed, each struck by the task that merges it:
+The whole level is built as a **first version** (2026-12-07): part 1 the hall (stage 1), part 2 the hill (stage 2),
+part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the lane's exit lines; the
+model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
+`secretnext` is still MAP34); its own `next` is MAP28 until MAP29 is built. Owed, each struck by the task that
+builds it:
 
-- **Stage 2, the hill** (in work 2026-12-07, branch `map28-hill`): the transit house as the Institute's stop with
-  the PORTERS bay, the knoll, the bridge and its fall, frame 104, the ravine, the cave (a secret), the low road's
-  tunnel; lamps on the 13th (the hall and the covered way are too dark to read).
-- **Stage 3, the depot** (in work 2026-12-07, branch `map28-depot`): the low road's drop and squeeze, the works
-  halt, the fitters' shop, the yard at night with the stand, the wicket, the lane and the end; the night shelter
-  (a secret).
-- **The joining**: the low road opened between stages 2 and 3; one walk test from the start to the lane; MAP27's
-  and MAP34's `next` = "MAP28".
 - **MAP22's corner** (decor): the stand's trestles under the leaning clocked door, if MAP22's tests stay as they are.
 - **From play** (nothing of MAP28 has been played by Vadim): the hall's fight on the 15th and every fight after
   it are staged by the workers, untuned; a demon cannot follow through the machine's leaf AFTER (too wide for the
-  mouth's line), imps can.
+  mouth's line), imps can. The baron right behind the PORTERS bay NOW (the house's ambush). The
+  ravine THEN round the wreck is dark. The east steps NOW look built (stone steps, not rock). The fallen deck NOW
+  reads as grass. Seen at the joining (views, software GL): the depot's stretch of the low road (x 1056..1440, light
+  80, TANROCK2) is near black and another rock than the hill's stretch (AJ7XR, lit fittings), so the tunnel's two
+  halves do not read as one; the back lane THEN (96) is dark away from its two lamps; the night shelter NOW (104)
+  is dark.
 - **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
   end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
   proposal, not built); MAP27's night room does not meet MAP28's start.
@@ -46226,3 +46225,228 @@ store's aisle cross, R with door 3 on platform 31; the cave is bare. The log pag
   (the study's 17; its door checks are the left leaf's), 15: 3 (3), 18: 60, 19: 18, 20: 15, 21: 19, 22: 2 (as 17 to 21
   were), 23: 29 views (view 0 the leaf in the study from door 69's arch); `failed=0` each. HINGE 1, 10, 17 to 23, 25
   (run by the session): main's counts, failed 0. The study's views (17) were not run in this round.
+
+
+## MAP28, stage 3: the depot, as built (2026-12-07)
+
+Claude on Opus, a worker of the MAP28 session, in the worktree `map28-depot`. The design is the outline's Part 3 as
+mended ("MAP28: the outline as mended by its model", mend C) and the session's brief; nothing in the puzzle was
+changed. Code: `tools/map_return_depot.py` (`build(m, t)`, called at the end of `tools/map_return.py`, whose docstring
+has every coordinate in a block of its own, STAGE 3), `tools/gfx_return_depot.py` (from `tools/gfx_return.py`),
+`src/zscript/map28depot.zs`, the tests `src/zscript/map28depottest.zs`, `tools/smoke_MAP28_9.cfg`, `_10`, `_11`.
+
+### What was built (NOW's coordinates; THEN y + 4096)
+
+- **The low road's lower end** (THEN only): x 1056..1440, y 2448..2544, floor -128, ceiling -32 (stage 2's); its wall
+  at x 1056 is plain rock, marked TEMPORARY in the code. Its mouth is high in the back lane's west wall: a free drop
+  of 96, the low road's full 96 wide. Beside it the **squeeze stair** (empty hands only, no monster): the squeeze
+  x 1424..1440, y 2384..2432 at the back lane's floor, 48 flat behind it, three steps of 24, the landing x 1184..1232
+  at -128, the squeeze x 1184..1232, y 2432..2448 up into the low road. (A squeeze is 64 high: a step right behind it
+  would have his head under the squeeze's ceiling, so the floor beside each end is the squeeze's own.)
+- **The back lane, the works halt** (both times): x 1440..2240, y 2208..2592, floor -224, the sky 256 up. THEN dark
+  (96), two lamps, MAP07's stars by a sky transfer (line x 1840, Static_Init tag 2962, every THEN sky sector of the
+  stage tagged, `moreids` where it had a tag); NOW a quarter to noon (184). In its east wall (x 2240), each line a
+  mouth 8 deep (lintel 96) and a roller shutter 8 deep (a long cause, `hold`), with its plate over it, as the night
+  lab's:
+  - LINE 4 5.30-23.10 (plate 0, the lab's): y 2224..2288, fixed doorway 45 NOW / 46 THEN to the stop.
+  - FITTERS 5.00-18.00 (night.zs PLATES[7], sprites AJNP / AJNQ H): y 2320..2384, frame 105 NOW / 125 THEN behind it.
+  - The clock (2950, at y 2448, z 96) with its winder below it (2952, y 2416..2448) and stop switch (2951, y
+    2448..2480).
+  - LINE N4 23.30-4.30 (plate 1, the lab's): y 2512..2576, doorway 47 NOW / 48 THEN to the night shelter.
+  - Shutter causes and tags THEN / NOW: FITTERS 2953 / 2954, LINE 4 2955 / 2956, LINE N4 2957 / 2958.
+  - The clock's round from 23.45: 4.30 (N4 shuts), 5.00 (FITTERS opens), 5.30, 18.00, 23.10, 23.30, round again
+    (the build prints it). NOW at 11.45: LINE 4 up, FITTERS up, N4 down; stopped at 5.00: LINE 4 down NOW.
+- **The fitters' shop** x 1600..2176, y 1856..2192, floor -224. THEN locked for the night (light 104): its door to
+  the back lane x 1856..1952 (y 2192..2208) says "Locked for the night." from both sides (AjarThenLocked 2960, which
+  also speaks for the stop's way on, the first-aid post's handle and the gate's lever); F in its south wall x
+  1856..1920 (126 THEN, 106 NOW); YELLOW leaning at (2152, 2112) against the east wall; three benches 40 high (west,
+  middle, south), the fitters' rack 112 high along the east wall (AJ28DRK), three tech lamps. No stand, nothing else
+  that holds a door. NOW a ruin: the north half under the sky, heaps of the roof in its corners, the rack down, the
+  back wall gone x 1728..2048 (rubble 8 high), company and the lodger in F (AjarLodger args (320, 106): asleep till he
+  is within 320, frame 106 alone).
+- **LINE 4's stop** x 2560..2880, y 2240..2496 (the doorway's far end in its west wall, y 2336..2400): THEN shut for
+  the night, its way on (x 2880) "Locked for the night.", MAP22's timetable on its south wall; NOW the den (a heap,
+  what the company left, the den's company).
+- **LINE N4's night shelter** x 2560..2816, y 1888..2112 (the doorway's end y 1968..2032): shelves with depth (96 high,
+  32 deep, along the north and east walls, AJ28DSV THEN / AJ28DSW NOW), a bench 40 high, the night crew's supplies
+  (a backpack, a medikit, a stimpack, a box of shells) on the floor in front. THEN a counted secret: one sector at the
+  doorway's end (x 2560..2608), entered as he steps out. No frame.
+- **YELLOW's far side**: THEN in the yard's south wall under the porch (224, x 2144..2208 at y 1248, MAP22's spot); NOW
+  (204) a recess choked with the fallen wall, x 2112..2240, y 1248..1344: rubble 64 high at its back and 32..40 at its
+  sides, a few steps of floor, nothing else.
+- **The yard at night** (THEN only): MAP22's depot moved by (2176, 704), x 1664..2688, y 1248..1696, floor 48, the sky
+  at 512 (stars), light 112: bus A and bus B (AJEUS, the new livery of MAP22's THEN), the depot's bench, the porch over
+  YELLOW's far side, the fitters' bench, its two lamps and the bench's tech lamp, two of MAP22's kit things. Not the
+  tag and not the clocked door. The first-aid post shut (its roll shutter down; the handle "Locked for the night.").
+  The bus gate (x 2304..2432) down for good (its leaf a closed sector at the lane's side, MAP22's three steps behind
+  it), its lever (x 2432..2496) "Locked for the night.". The stand (NightStand 2959 at (2432, 1690), facing south) in
+  a notch 24 deep in the north wall, its rail x 2376..2488 at y 1696, in the pocket behind bus B (64 deep, walked in
+  the tests). The wicket x 2608..2672 in the south wall: a squeeze at the yard's side (x 2616..2664, y 1232..1248),
+  then the passage with **the guard** across it at y 1216 (line id 2963), then 48 down to the lane under the DEPOT
+  porch.
+- **The lane at night** (THEN only): x 1664..3264, y 896..1152, floor 0, the sky at 144, MAP22's two seats west of the
+  wicket, the DEPOT porch x 2592..2688, y 1088..1152, lamps at both ends and by the porch. Walk-over exit lines
+  (special 243) across it at x 2112 and 3136; the lane goes on 448 and 128 past them, lamps at its ends, as the view.
+  MAP28's `next` unchanged.
+- **Company and supplies**: NOW the den's company in the back lane (imps, sergeants, demons, a chaingunner, a hell
+  knight) and in the den (imps, a zombie, a spectre), the ruin's (imps, a demon, a chaingunner, a revenant) and the
+  lodger; 19 alive at skill 2; thinned on the easier skills as stage 1's (udmf). THEN nothing lives at the depot.
+  THEN in the back lane before he goes NOW: boxes of shells, bullets and rockets, a medikit, armour; NOW in the ruin:
+  a medikit, a stimpack, boxes of shells and rockets, shells; armour in the den. itemcheck 0 problems.
+
+### The code that is new
+
+- **The halt is night.zs's own**, on stage 2's night.zs (AjarNight.FACES, one list of faces for every map; PLATES[6]
+  PORTERS), with two things appended: 18.00 to FACES (frame Q, after stage 2's O 23.45 and P 22.00; the other hours of
+  the halt, 4.30 5.00 5.30 11.45 23.10 23.30 23.45, are there already) and "FITTERS" to PLATES (7). Its clock is a
+  NightClock (20380), the winder and the stop switch NightFixtures (20381), the three lines NightLines (20385, plates
+  0, 7 and 1). `tools/gfx_return_depot.py` draws AJNG / AJNS / AJNO O, P and Q (O and P as stage 2's
+  `gfx_return_hill.py` does, the same pictures, so that this branch shows them; one of the two can go at the joining)
+  and AJNP / AJNQ H. (The first cut had subclasses of its own with sprites AJTC / AJTP and DoomEdNums 20400..20402;
+  they went when stage 2's FACES came, so night.zs is changed in the two lists only.)
+- `map28depot.zs`: `Map28DepotVoice` (20403) and the handler `Map28Depot`: every 7
+  tics it counts what lives (monsters, health > 0) in the shop or the yard THEN; while anything does, the guard line
+  has ML_BLOCK_PLAYERS and the wicket says "Something of another time is still alive here.\nThe night cannot be left
+  like that." (by position, and on USE). The guard is its own line: ajar.zs owns the flags of every squeeze line (id
+  500). It also says the squeeze words at stage 3's three squeezes by position (as Map28Rig's checkpoint).
+- MAPINFO: MAP28 has a second `EventHandlers` line (GZDoom adds to the list) with Map28Depot and Map28DepotTest, so
+  that stage 2's handlers can go on the first line without a conflict; DoomEdNum 20403.
+- `map28test.zs`: Testing() is `k >= 3 && k <= 6` (agreed with stage 2), nothing else. Two of stage 1's checks see
+  stage 3 and want a line at the joining (the session's): MODE 3 `theThirteenthHasNoColourDoor` counts every door
+  THEN, and the depot has three (YELLOW, and the fixed doors of doorways 46 and 48), so NoColourThen wants
+  `&& !Map28Depot.InBox(d.pos.xy, 1056, 896, 3264, 2608)` (the depot's box, NOW's coordinates; with it MODE 3 gave
+  `checks=40 failed=0`, `levelExited=1`); MODE 5 `oneSecret` wants one more secret (the night shelter): 3 with stage 2's.
+
+### Tests (MAP=MAP28 MODE=n tools/smoke.sh; both start with the clocked door taken from 141 by script, on the low road)
+
+- MODE 9, part 3 walked with USE: `returnDone=1 checks=21 failed=0`, `levelExited=1`. NOW's company is killed by
+  script when he comes out of 105 (the walk is the test, not the fight); the lodger comes out of F about 50 tics
+  after he enters the ruin and is killed by script once out.
+- MODE 10, the edges: `returnDone=1 checks=42 failed=0` (the drop not climbed; the squeeze stair refuses the clocked
+  door at both ends and lets empty hands up; the halt at 23.45, 4.30, 5.00 and stopped at 5.00, THEN and NOW; the
+  shelter's secret; the shop's door from both sides; 24 USEs in the shop with the clocked door and 24 with YELLOW,
+  none loses it; YELLOW in 126, in 125 (the yard, and back) and in 106 NOW (the choked recess, and back); the gate's
+  lever; the wicket with a door in hand; the stand with the clocked door, back, YELLOW swapped on it, nothing opened;
+  13 runs at the gate, the walls and the buses, none gets out; the wicket held by an imp in the shop, then by one in
+  the yard (blocked at the guard, the words by position and on USE), let go once it is dead, and through to the lane).
+- MODE 11, 22 views with captions.
+- mapcheck: 5 notes, the same kinds as stage 1's (WALL for the clock, winder and switch, wall things as the night
+  lab's; Map28Voice's two are stage 1's; the SLOT grid note); thingcheck 0; itemcheck 0.
+
+Regressions (on this branch, the clean main before it as the base):
+- The full build (AJAR_OUT into the scratch) passes; `cmpwads`: 64 maps the same byte for byte, MAP28 alone differs.
+- MAP28 MODE 3 `returnDone=1 checks=40`, `levelExited=1`, MODE 4 `checks=24 failed=0`, MODE 5 `checks=14`: as the
+  base but for the two checks of stage 1 that count the whole level (above: `theThirteenthHasNoColourDoor`,
+  `oneSecret`), each `failed=1` until the joining gives them their line; with the two lines, `failed=0` both.
+- NIGHT 1..5 as the base (`nightDone=1`, checks 24, 12, 20, 21, 15, failed=0), NIGHT 6 and 7 `nightViews=1`, on
+  stage 2's night.zs with stage 3's two lists. (NIGHT 2's `line4ShutHoldsTheOther` failed once in five runs, on the
+  first cut's package, an imp's walk: night.zs was main's then, and the next runs, there and on the base, passed.)
+- MAP22 MODE 1: the same check lines as the base, none 0.
+
+### Departures and choices
+
+- **The yard is moved by (2176, 704)**, not (2176, 512): with 512 the lane (MAP22's y 192..448) would lie below y 850.
+- **The back lane's floor is -224**: the low road comes in at -128, and the drop is 96.
+- **The halt's lines are in the back lane's east wall**, facing west; the shop is south of the back lane, the stop
+  and the shelter east of the halt (the lines' doorways lead there), the yard south of the shop.
+- **The squeeze stair has 48 flat at its foot** and its landing at the low road's level (see above).
+- **The bus gate is a closed sector with no cause**: down for good at night; its lever and the post's handle say
+  "Locked for the night." (one AjarThenLocked for every locked thing of the depot).
+- **The lane runs on past its exit lines** (448 west, 128 east) to its lamps, as the view; "the square's lamps far off"
+  are the lane's own lamps at its west end.
+- **The stand's rail is 112 wide** (MAP22's post's niche ends at x 2368 and the fitters' bench starts at 2496), its
+  picture scaled to it.
+- The NOW company is not given skill flags of its own: udmf thins Doom's monsters on the easier skills, as stage 1's.
+- **Shared code changed:** `src/zscript/night.zs` (stage 2's, taken whole, then 18.00 appended to FACES and "FITTERS"
+  to PLATES: the two lines will meet stage 2's at the joining, take this branch's), `src/zscript/map28test.zs`
+  (Testing() only), `src/mapinfo.txt` (MAP28's second EventHandlers line, DoomEdNum 20403), `src/zscript.zs` (the two
+  includes), `tools/map_return.py` (the call, the docstring block), `tools/gfx_return.py` (the call). then.zs, ajar.zs,
+  hinge.zs, ajarthen.py untouched.
+
+### Not tested, owed
+
+- The fight as played (both walks kill by script), and how many of NOW's company follow him through 106 into the shop
+  THEN in play (the wicket's guard is tested with spawned imps).
+- The lodger beyond coming out of F once; that it never uses another frame (its args name 106 alone).
+- Whether the yard reads well enough at light 112 (views 14..18): Vadim's look.
+- MAP22's same corner (the stand's trestles and rail under the leaning clocked door): **owed, MAP22 left alone**. The
+  tag AJ22P4 hangs on the same wall piece (x 192..320 at y 992), so a notch for the rail there moves the tag's wall;
+  that is a change to MAP22's look, not free.
+- Stage 2's low road meets this at x 1056 (y 2448..2544, floor -128, ceiling -32): the wall there is TEMPORARY.
+
+Views (2026-12-07, in the task's scratch, not kept): v00..v21 as MODE 11 lists them; looked at as two contact sheets.
+
+## MAP28: the three parts joined (2026-12-07)
+
+Claude on Opus, a worker of the MAP28 session, in the worktree `map28-depot`: stage 2 (`map28-hill`) merged into
+stage 3's branch, the low road opened, one walk from the start to the end. Nothing of the design was changed.
+**How to play:** `cd /data/src/doom/doomer/.wt/ajar/map28-depot && MAP=MAP28 ./run.sh` (until merged; then MAP28 from
+main, or MAP27 / MAP34 to their ends).
+
+### What was changed
+
+- **The merge.** `night.zs`: this branch's FACES (18.00 as frame Q) and PLATES ("FITTERS" as 7), stage 2's
+  everything else. The clock faces O (23.45) and P (22.00) are drawn once, by `gfx_return_hill.py`;
+  `gfx_return_depot.py` takes their hours from it (`FACES_MORE as FACES_HILL`) and draws Q and its plate only (the
+  pictures the same). `mapinfo.txt` (stage 2's handler line with Map28HillTest, stage 3's second line; DoomEdNums
+  20386, 20387, 20403, none twice), `zscript.zs`, `map_return.py` (both docstring blocks; the way-out text stage
+  2's), `gfx_return.py` (the hill's call, then the depot's): both sides. `map28test.zs`, `smoke_MAP28_3.cfg`: stage
+  2's. Ids 2900..2949 (the hill) and 2950..2963 (the depot) do not meet.
+- **The low road is one tunnel THEN**, y 2448..2544, floor -128, ceiling -32, from the ravine's east end (x 800) to
+  the drop (x 1440): stage 2's exit switch on x 1056 and its cut are gone (its last strip is x 1008..1056), stage 3's
+  rock line on x 1056 is gone; the line there is two-sided, the same heights either side. Checked from the map
+  (scratch `tunnel.py`): the free way at floor -128, 96 high, is y 2448..2544 at every x from 808 to 1384. No
+  TEMPORARY mark is left in the code. mapcheck: no SLOT there (12 notes in all, every one of a kind accepted: 8 WALL
+  for things on walls, stage 1's two voices, the stop's and the halt's clocks and fixtures; 4 SLOT in MAP07's horizon
+  strips; stage 2's 9 and stage 3's 3); thingcheck 0, itemcheck 0.
+- **Stage 1's and stage 2's checks that count the whole level** (the depot's doors, lines and secret are now in it):
+  MODE 3 `theThirteenthHasNoColourDoor` leaves out the depot's ground (`Map28Depot.InBox(d.pos.xy, 1056, 896, 3264,
+  2608)`: x 1056..3264, y 896..2608 THEN, the low road's lower stretch to the lane); MODE 5 `oneSecret` expects 3 (the
+  megasphere AFTER, the porters' store, the night shelter); MODE 7 `portersPlate` finds PORTERS among the level's four
+  lines (the halt's LINE 4, FITTERS, LINE N4 are the others), `intoTheStoreThen` expects 1 secret of 3.
+- **MODE 3 is the whole level.** Stage 2's walk (`Hill`) goes on along the low road: no wall ahead (a trace of 384
+  east from x 1017 meets nothing), on to x 1300 THEN with the clocked door in his hands; there it hands over to
+  MODE 9's walk (`Map28DepotTest.whole = Map28Test`): the same code, with the door he carried (nothing given by
+  script, no pose), its checks counted in Map28Test. At the lane three more: the clocked door on the yard's stand,
+  his hands empty, the bridge down at both times. The hill's script kill NOW is the hill's company alone (x < 1056):
+  the depot's is killed by MODE 9's walk as before. MODE 9 on its own is unchanged. `smoke_MAP28_3.cfg` waits 15000.
+- **The yard and the lane at night** (`map_return_depot.py`): the yard 112 -> 144 and the lane 112 -> 144 (MAP22's yard
+  at night is 150), their lamps' pools MAP10's steps (+25, +50, +80, as MAP22's); two lamps in the yard (by the north
+  wall west of the depot's bench, (2080, 1664); by the south wall between the gate's lever and the wicket, (2552,
+  1280)), each with its pool, drawn so that no edge of fitted()'s grid cuts YELLOW's far side, the gate, its lever,
+  the wicket or the stand's rail; the pocket behind bus B +40 and the stand's notch lit from above (AJLITE, +80);
+  three lamps along the lane's south wall ((1888, 912), (2520, 912) with a small pool clear of the gate and the porch,
+  (2960, 912)). The shop THEN 104 -> 120. From the yard's middle the buses, the pocket with the stand, the gate's lever
+  and the wicket read; from the porch the lane's walls and both its ends (MODE 11 views 14..20).
+- **The game's order**: MAP27's `next` and MAP34's `next` are "MAP28" (MAP27's `secretnext` stays MAP34; MAP28's own
+  `next` stays MAP28). What read them: `map27test.zs` (MODES 1 and 8, `levelEndsToNext`, expected MAP27: now MAP28)
+  and `map34.zs` (MODE 3 `levelLeft`, MODE 11 `fightLeftByTheExit`, expected MAP34: now MAP28); `map_vacant.py`'s
+  docstring names `secretnext` only; nothing in tools reads `next`.
+
+### Tests (the full build of the joining's code commit, then `map28hilltest.zs` swapped in for MODE 7's two checks:
+a .zs file is packed as it is, so the package is the full build's of the last commit)
+
+- MAP28 MODE 3, the whole level walked: `AJARTEST returnDone=1 checks=82 failed=0`, `levelExited=1` (stage 2's 56,
+  less its end switch, + 3 at the tunnel and the hand-over, MODE 9's 21, + 3 at the lane). After the exit MAP28 loads
+  again and MODE 3 starts once more till the cfg quits (both handlers set `ajar_autotest` 0 on unloading; harmless).
+- MODE 4 `returnDone=1 checks=24 failed=0`; MODE 5 `checks=14 failed=0`; MODE 7 `checks=37 failed=0`; MODE 9
+  `checks=21 failed=0`, `levelExited=1`; MODE 10 `checks=42 failed=0`; MODES 8 and 11 shoot their views (26, 22): the
+  tunnel open (MODE 8's 22 and 23, MODE 11's 0).
+- NIGHT 1..5 `nightDone=1`, checks 24 / 12 / 20 / 21 / 15, failed=0 (NIGHT 2 failed `impWalksTheOpenedLine` once on
+  an imp's walk, passed when run again). QUARTER 1 `quarterDone=1 checks=21 failed=0`.
+- MAP07 MODE 1 and MAP22 MODE 1 (`dayReturnDone=1 checks=106 failed=0`): check lines the same as on stage 3's package.
+  MAP34 MODE 1: the same 23 views, no checks. MAP27 MODE 1 `map27Done=1 checks=85 failed=0`, `levelEndsToNext=1
+  MAP28` (on stage 3's package it failed 16: that package's MAP27 is from before main's study, run with main's
+  classic package).
+- cmpwads: 64 maps byte for byte the same as stage 3's package and as main's, MAP28 alone differs.
+- The model (`tools/puzzle28.py mended`): 7194 states; claim 2 PASS 48 of 48, claim 3 PASS 0 lost (5e's known FAIL,
+  YELLOW in the fitters' bay THEN, as its section says).
+
+### Not tested
+
+- Play by hand, the fights as played (every walk kills by script), the look on GLES (views in software GL only).
+- MAP27 MODES 7 and 8, MAP34 MODES 3 and 11 (their exits' checks changed to MAP28, not run).
+- A walk that goes into the depot by another order than the model's shortest (the edges are MODE 10's).
+
+Contact sheets (2026-12-07, in the task's scratch, not kept): `sheets/sheet11_yard_lane.jpg` (MODE 11 views 12..21),
+`sheets/sheet11_halt_tunnel.jpg` (MODE 11 views 0..11, MODE 8 views 21..23).

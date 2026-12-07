@@ -291,9 +291,9 @@ class Map34Test : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "MAP34")) return;
-		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP34" && th && th.won.Find(5) < th.won.Size() && th.won.Find(6) < th.won.Size() && stage == 6,
+		if (mode == 3) Check("levelLeft", e.NextMap ~== "MAP28" && th && th.won.Find(5) < th.won.Size() && th.won.Find(6) < th.won.Size() && stage == 6,
 			String.Format("stage %d", stage));
-		if (mode == 11) Check("fightLeftByTheExit", e.NextMap ~== "MAP34" && stage == 6);
+		if (mode == 11) Check("fightLeftByTheExit", e.NextMap ~== "MAP28" && stage == 6);
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}

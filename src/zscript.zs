@@ -112,3 +112,5 @@ version "4.10"
 #include "zscript/map28test.zs"
 #include "zscript/map28hill.zs"
 #include "zscript/map28hilltest.zs"
+#include "zscript/map28depot.zs"          // STAGE 3
+#include "zscript/map28depottest.zs"

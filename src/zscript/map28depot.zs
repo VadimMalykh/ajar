@@ -1,0 +1,125 @@
+// MAP28 "Return to Depot", stage 3: the depot (tools/map_return_depot.py; PLAN.md, "MAP28, stage 3: the depot, as
+// built"). The tests are map28depottest.zs.
+//
+// The works halt is the night lab's (night.zs) as it is: its clock (NightClock), winder and stop switch (NightFixture)
+// and the three lines by the clock (NightLine), with this level's hours among AjarNight.FACES (18.00 is stage 3's,
+// tools/gfx_return_depot.py) and the FITTERS plate as PLATES[7]. Nothing of it is here.
+// And the wicket (Map28Depot, the level's handler, and Map28DepotVoice 20403): while anything alive stands in the shop
+// or the yard THEN (nothing lives at the depot at night: what does came from another time) the line across the wicket's
+// passage (line id 2963) is shut to the player, and the wicket says so.
+
+// The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
+class Map28DepotVoice : Actor
+{
+	int said;                  // (the tests)
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Activate(Actor activator)
+	{
+		let md = Map28Depot.Get();
+		if (!md || !md.held) return;
+		said++;
+		md.Refuse(activator);
+	}
+}
+
+class Map28Depot : EventHandler
+{
+	const GUARD_ID = 2963;                   // the line across the wicket's passage (line id)
+	const THEN_DY = 4096;
+	const REFUSAL = "Something of another time is still alive here.\nThe night cannot be left like that.";
+	// NOW's coordinates (x1, y1, x2, y2): where nothing may live THEN when he leaves; the wicket's passage
+	static const double SHOP[] = { 1600, 1856, 2176, 2192 };
+	static const double YARD[] = { 1664, 1248, 2688, 1696 };
+	static const double WICKET[] = { 2608, 1216, 2672, 1248 };
+	// the squeezes of stage 3 (THEN): x1, y1, x2, y2 of each, the wicket's, the stair's bottom and top
+	static const double SQUEEZES[] = { 2616, 1232, 2664, 1248,   1424, 2384, 1440, 2432,   1184, 2432, 1232, 2448 };
+
+	AjarHandler h;
+	bool ready, held;
+	int alive;                            // (the tests) what lives in the shop and the yard THEN, as last counted
+	int refusals, holds, releases;        // (the tests)
+	int saidAt, squeezeSaidAt, squeezeSays;
+	Array<int> guard;             // the guard's lines (indices into level.lines)
+
+	static Map28Depot Get() { return Map28Depot(EventHandler.Find("Map28Depot")); }
+
+	static bool InBox(Vector2 p, double x1, double y1, double x2, double y2, double pad = 0)
+	{
+		return p.x >= x1 - pad && p.x <= x2 + pad && p.y >= y1 + THEN_DY - pad && p.y <= y2 + THEN_DY + pad;
+	}
+
+	int CountAlive()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || a.bFriendly || a.player) continue;
+			Vector2 p = a.pos.xy;
+			if (InBox(p, SHOP[0], SHOP[1], SHOP[2], SHOP[3]) || InBox(p, YARD[0], YARD[1], YARD[2], YARD[3])) n++;
+		}
+		return n;
+	}
+
+	void Hold(bool on)
+	{
+		for (int i = 0; i < guard.Size(); i++)
+		{
+			if (on) level.lines[guard[i]].flags |= Line.ML_BLOCK_PLAYERS;
+			else level.lines[guard[i]].flags &= ~Line.ML_BLOCK_PLAYERS;
+		}
+		if (on != held) { if (on) holds++; else releases++; }
+		held = on;
+	}
+
+	void Refuse(Actor who)
+	{
+		refusals++;
+		saidAt = level.maptime ? level.maptime : 1;
+		if (h) h.Say(REFUSAL);
+		if (who) who.A_StartSound("*usefail", CHAN_AUTO);
+	}
+
+	// said by position, as Map28Rig's checkpoint: a player walking straight at a line is not always left with it as
+	// his BlockingLine
+	void Words()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		if (held && InBox(mo.pos.xy, WICKET[0], WICKET[1], WICKET[2], WICKET[3], mo.radius + 4)
+			&& (!saidAt || level.maptime - saidAt >= 105))
+			Refuse(null);
+		if (!h.carried || (squeezeSaidAt && level.maptime - squeezeSaidAt < 105)) return;
+		for (int k = 0; k < SQUEEZES.Size(); k += 4)
+		{
+			if (!InBox(mo.pos.xy, SQUEEZES[k], SQUEEZES[k + 1], SQUEEZES[k + 2], SQUEEZES[k + 3], mo.radius + 8)) continue;
+			squeezeSaidAt = level.maptime ? level.maptime : 1;
+			squeezeSays++;
+			h.Say("The " .. h.carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
+			return;
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (!ready)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (!h) return;
+			let it = level.CreateLineIdIterator(GUARD_ID);
+			int n;
+			while ((n = it.Next()) >= 0) guard.Push(n);
+			ready = true;
+			alive = CountAlive();
+			Hold(alive > 0);
+		}
+		if (level.maptime % 7 == 0)
+		{
+			alive = CountAlive();
+			Hold(alive > 0);
+		}
+		Words();
+	}
+}

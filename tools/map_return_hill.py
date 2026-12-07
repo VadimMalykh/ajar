@@ -38,8 +38,8 @@ NOW's coordinates (THEN y + 4096):
   the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high; THEN the porters' store: shelves along its north wall
                 (x -896..-672, y 2768..2800, 32 high) with supplies, its inner room (y 2672..2768) a secret; NOW the same
                 cave forty years on, a stimpack and two candles, no secret.
-  the low road  THEN only: a tunnel x 800..1056, y 2448..2544, floor -128, ceiling -32, two lit fittings; at x 1056 its
-                end wall carries the TEMPORARY end of stage 2 (the labs' exit switch; stage 3 opens the wall later).
+  the low road  THEN only: a tunnel x 800..1056, y 2448..2544, floor -128, ceiling -32, two lit fittings; at x 1056 it
+                runs on into stage 3's (tools/map_return_depot.py TUNNEL, x 1056..1440) to the drop into the back lane.
 Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, 2903 the winder, 2904
 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every "Locked for the
 night." of part 2), 2910 NightFelled, 2911 / 2912 the deck NOW / THEN, 2949 THEN's sky (Static_Init 190). Frames 103 /
@@ -93,8 +93,7 @@ SHELF_BOX = (-896, 2768, -672, 2800)    # THEN: the store's shelves (32 high)
 POOL = (288, 2464, 416, 2528)
 OBS_PORCH = (320, 2000, 448, 2064)
 OBS_DOOR = ((352, 2000), (416, 2000))
-TUNNEL = (800, 2448, 1056, 2544)        # THEN; its end at x 1056 (stage 3 goes on from there)
-END = ((1056, 2464), (1056, 2528))      # TEMPORARY: stage 2's end, the labs' exit switch
+TUNNEL = (800, 2448, 1056, 2544)        # THEN; at x 1056 stage 3's low road goes on (one tunnel)
 WEST_STEPS = [((-768 - 32 * i, 2400, -736 - 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]
 EAST_STEPS = [((544 + 32 * i, 2400, 576 + 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]    # NOW only
 RAILS_THEN = [((-736, 2400), (-96, 2400)), ((32, 2400), (96, 2400)), ((224, 2400), (800, 2400)),
@@ -270,10 +269,10 @@ def piece(when):
             # the bridge's gate across the deck's knoll end
             tmp.line(*GATE, mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True, exact=True,
                      special=130, args=(LOCKED,), playeruse=True, repeatspecial=True)
-            # the low road: a tunnel out of the ravine's east end, two lit fittings across it (strips: no cut along
-            # its length, so the end wall stays one piece); its TEMPORARY end
+            # the low road: a tunnel out of the ravine's east end, two lit fittings across it; open at x 1056 into
+            # stage 3's stretch of it (map_return_depot.TUNNEL)
             tun = dict(floor=PIT, ceil=PIT + 96, light=L["tunnel"], wall="AJ7XR", ftex=H7.ROCKF, ctex="AJ7XR")
-            xs = [800, 848, 880, 912, 944, 976, 1008, 1040, 1056]
+            xs = [800, 848, 880, 912, 944, 976, 1008, 1056]
             for x1, x2 in zip(xs, xs[1:]):
                 lit = dict(tun)
                 if x1 in (880, 976):
@@ -282,8 +281,6 @@ def piece(when):
                     lit.update(light=152)
                 tmp.sector(rect(x1, 2448, x2, 2544), **lit)
             tmp.line((800, 2448), (800, 2544), upper="AJ7XR")
-            tmp.cut(*END)
-            tmp.line(*END, special=243, playeruse=True, mid="AJEXIT", exact=True)     # TEMPORARY: stage 3 opens it
             # the sky transfer: MAP07's night (on a line between two of the hillside's sky sectors, never drawn)
             tmp.cut((32, 2000), (32, 2064))
             tmp.line((32, 2000), (32, 2064), special=190, args=(SKY_TAG, 255), upper=NIGHT_SKY)

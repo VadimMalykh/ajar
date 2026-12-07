@@ -113,6 +113,8 @@ def make(out):
     import gfx_return_hill
     gfx_return_hill.make(out)
     # --- end of stage 2 ---
+    import gfx_return_depot                     # STAGE 3: the depot's clock faces, the FITTERS plate, shelves, the rack
+    gfx_return_depot.make(out)
 
 
 if __name__ == "__main__":
