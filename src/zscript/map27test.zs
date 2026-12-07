@@ -1938,7 +1938,7 @@ class Map27Test : HingeTest
 		V(mo, 20, Off(AX + 2, 160), InAngle(AX + 2) + 180, "AFTER: the PINK side in the hall, a wall while the Flip opens onto GREEN");
 		if (Before(21)) { HangIn(flip, DK_E, mo); h.carried = null; }
 		V(mo, 21, K(-3150, 448, 2), 0, "the eve: the Flip hung again, in the far doorway on platform 31: onto PINK, the hall");
-		V(mo, 22, Off(DK_E, 96), InAngle(DK_E) + 180, "the eve: the Flip hung onto PINK, close (GREEN's tab)");
+		V(mo, 22, Off(DK_E, 44), InAngle(DK_E) + 180 + 30, "the eve: the Flip hung onto PINK, close, between YELLOW and the doorway (GREEN's tab)");
 		V(mo, 23, Off(EX + 2, 160), InAngle(EX + 2) + 180, "the eve: the PINK side from the hall: the way to The Chasm");
 		V(mo, 24, Off(EX + 1, 160), InAngle(EX + 1) + 180, "the eve: the GREEN side in the store, a wall again (AJFS3)");
 		V(mo, 25, K(-3150, 448, 1), 0, "AFTER: the Flip's old self in the far doorway, onto PINK");
@@ -1947,9 +1947,10 @@ class Map27Test : HingeTest
 		if (Before(28)) { HangIn(flip, EF + 1, mo); h.carried = null; }     // (hung a third time: onto GREEN; VIOLET out)
 		V(mo, 28, Off(EF + 1, 200), InAngle(EF + 1) + 180, "the eve: the Flip hung in doorway 1 (its third hang: onto GREEN), from the yard");
 		if (Before(29)) Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
-		V(mo, 29, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, the Flip's old self as id's door (AJFQ3), shut");
-		if (tic == 20 + 70 * 29 + 66) UseAt(mo, AF + 1, 32);     // (after shot 29, at 50 + 70 * 29)
-		V(mo, 30, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1 opened: onto the store through the Flip's old self");
+		// (doorway 1's door sector AFTER was held open while the Flip's old self opened onto the store from the brass
+		// frame, views 14 to 19; nothing shuts a held sector again: it stands open until a USE runs id's door again)
+		V(mo, 29, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, the Flip's old self in its own doorway onto GREEN: standing open (held open earlier)");
+		V(mo, 30, Off(AX + 1, 160), InAngle(AX + 1) + 180, "AFTER: doorway 1 from the store, the Flip's old self in its own doorway");
 		cur = 20 + 70 * 30 + 30;
 	}
 
