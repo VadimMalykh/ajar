@@ -44862,3 +44862,56 @@ show:
 **The build, in stages, each playable from its start to a marked end:** (1) part 1 with the rig at 36 hours; (2)
 the hill; (3) the depot, the end, MAP27's and MAP34's `next`, the secrets, MAP22's corner. A worker on Opus per
 stage, in turn, in one generator (`tools/map_return.py`) with a test of its own (`map28test.zs`).
+
+## MAP28: the outline as mended by its model (2026-12-07, Claude on Fable)
+
+The model (`tools/puzzle28.py`, a worker on Opus, branch `map28`; its own section, "MAP28: the model", comes in with
+that branch) ran the outline above as written and failed its main claim: **in 1720 of 5768 endings the clocked door
+was not on the yard's stand.** Nothing was lost and there was no way round the bridge, but three things let the
+door be left elsewhere, and one of the outline's lessons was no lesson:
+
+1. *RED hanging in the hall on the 13th.* Its far side is in the wing, so the clocked door walked out through it
+   and the door rest was never needed. Worse, RED could be carried on through the clocked door hung in the
+   porters' bay, and RED hung in the shop's frame opened back into the wing on the 13th: the clocked door ended on
+   the Institute's rest.
+2. *BLUE of the 15th* can be carried through the rig while the clocked door hangs in it, and on as a third door.
+3. *The low road walked both ways*: YELLOW carried up it and hung in frame 104 THEN opens the yard, and the
+   clocked door stays hanging in the fitters' bay.
+
+**The mends (decided by the session; they replace the outline where they differ).**
+- **A. The 13th has no colour door.** The hall's frames are dressing there. The wing has a second way, **the goods
+  door**, wide enough for a carried door: on the 13th bolted on the hall side (drawn from the hall, for good), on
+  the 15th sealed for the experiment (a paper seal; it never opens), AFTER not there.
+- **E. The rig's room has a door of its own, held shut on both days while anything hangs in the rig** ("DOOR HELD
+  WHILE RIG IS LIVE"). On the 15th the room shuts behind him as he hangs the clocked door: what was in the room
+  with him can follow, nothing else, and no second door can be fetched through the rig. On the 13th he cannot
+  leave the rig's room until he takes the clocked door down; then he stands in the corridor with it, the
+  checkpoint refusing him and the goods door bolted on the other side: **the door rest is now the only way on**
+  (the model: without it, no way). He leaves it there, squeezes out, draws the bolt, comes back for it.
+- **C. The low road is a drop going down and a squeeze coming back up**: he can always go back for what he left;
+  no door goes from the depot's side back to the hill.
+- RED and BLUE of the 15th have far sides on the 15th only. With E neither ever leaves the 15th, so nothing in
+  the game's code has to refuse them elsewhere (the model ran both ways, state for state the same).
+- Unchanged: the porters' bay takes the clocked door only; frame 104, the fitters' bay and F are plain; no frame
+  in the night shelter (the model confirms: with one, 60 of 132 endings fail).
+
+**The mended design in the model**: 7194 states. A way to the end in 44 moves (22 of them not a walk). **In every
+ending (48 of 48) the clocked door is on the yard's stand.** No state from which the end cannot be reached. Each
+of these is necessary (without it, no way): RED on the 15th, the door rest on the 13th, the goods door, the switch
+at the transit house, the bridge's lever, the winder at the works halt, YELLOW, the yard's stand. No ending with
+the bridge standing; the depot is never reached before the felling. The secrets (the night shelter, the cave at
+both times) are reachable, optional and lose nothing. One fact that is not as the outline says and does no harm:
+YELLOW can also be hung in the fitters' bay THEN (it opens the yard; the clocked door is then in his hands all the
+same). The ending rests on one rule of the game as it is: a hung colour door comes down only from its frame's
+side, never from its far side (`reach.zs`); if that changed, the yard would lose states.
+
+**Not forced, said plainly**: BLUE on the 15th (the level can be finished without touching it: it is the fight's
+tool, not the way's); the door rest on the 15th (dressing). **Not in the model**: the fights, monsters going
+through doors, the stillness, the lodger.
+
+The shortest way, as the model prints it: RED hung in the hall on the 15th, the clocked door out of the machine,
+through RED, into the rig's room, into the rig (the room shuts), the 13th, the door down (the room opens), the
+door rest, the squeeze, the bolt, back, the door, out by the goods door, the transit house; the porters' bay, the
+clock stopped at 23.45, NOW, the door down; the knoll, the deck, frame 104, THEN, the door down, the lever; the
+west steps, the ravine, the wreck, the low road; the halt's clock on to 4.30 and to 5.00, the fitters' bay, NOW,
+the ruin, F, the shop; YELLOW for the clocked door in F, the yard, the stand, the wicket.
