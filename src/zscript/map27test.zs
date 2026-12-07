@@ -1,14 +1,13 @@
 // MAP27 "Vacant Possession"'s tests, on Refueling Base (tools/map_vacant.py; the rules hinge.zs, the level's own
 // map27.zs; its model tools/puzzle27.py).   MAP=MAP27 MODE=n TIMEOUT=600 tools/smoke.sh <dir>
-//   1  the model's shortest way out (tools/puzzle27.py, the second version's stage (a): the Flip in place of GREEN and
-//      PINK, doorway 2 walled), from tic 1 to the end of the level: its ten moves of doors by real USE; every doorway,
-//      the ten-year frame, door 174's arch, the night room's passage and The Chasm's ledges (on the eve and AFTER)
-//      walked, the player put down within a place elsewhere; the Flip's first hang (in the bare doorway: onto GREEN,
-//      the store; its line; PINK a wall at both times; its old self AFTER onto the store), taken down (nothing
-//      changes), hung again (the far doorway: onto PINK, the hall; GREEN a wall at both times); AFTER the yellow card
-//      in the store's bay 32 and the blue card where id put it (line 465 walked to open its closet), blue door 148 and
-//      door 152 by real USE, the passage, the night room, into the brass frame's mouth: the level ends (the done line
-//      from WorldUnloaded, with the next map's name).
+//   1  the model's shortest way out (tools/puzzle27.py, the second version's stages (a) to (c): the Flip, doorway 2
+//      walled, the gate's three leaves and the row, the tenant, the found door behind the burst wall), from tic 1 to the
+//      end of the level: its ten moves of doors by real USE; the ten-year frame, the night room's passage, the
+//      gatehouse and The Chasm's ledges (on the eve and AFTER) walked, the player put down within a place elsewhere; the
+//      Flip's first hang (in the bare doorway: onto GREEN, the store), taken down, hung again (the far doorway: onto
+//      PINK, the hall); the gate's middle leaf taken in the store and hung in doorway 3 (the octagon onto its third of
+//      the gatehouse); AFTER the yellow card in the store's bay 32 and the blue card where id put it, blue door 148 and
+//      door 152 by real USE, the night room, into the brass frame's mouth: the level ends.
 //   2  AFTER as the level begins, before the eve: doorway 1 (the night room's door's old self) onto the night room;
 //      the night room, the passage, door 152 from inside, XB, blue door 148 shut from behind; doorway 3 shut for good;
 //      the Flip's two sides walls at both times; doorway 2 gone (no frame) and its yard side a wall at both times, laid
@@ -23,28 +22,49 @@
 //   5  id's monsters by class for the skill and the items AFTER; a monster opens an old door (doorway 1's) and follows
 //      the player through; id's teleporter 1011 AFTER to the ledge, and out of the cave by door 174 from inside
 //      without a card.
-//   6  The Chasm at both times: as the level begins (door 3 on its platform, The Chasm's door in the cave, the far side
-//      and the far doorway shut), The Chasm's door taken (its name) and hung in doorway 3, walked both times; music by
-//      place; the ledges walked on the eve with a wide door (the Flip) in hand; the Flip in the far doorway (onto the
-//      store, both ways, both times); The Chasm's door carried into The Chasm through the Flip and swapped into the
-//      far doorway (The Chasm opens onto itself), the Flip swapped back (hung again: onto the hall); every pad at both
-//      times to corridor 50; a fall into each lava pit at both times to its pad (it hurts at both); the nukage hurts
-//      at both times; AFTER id's line 1093 raising pit 54, its ring and pad with it, and the eve's pit 54 with them
-//      (one place: map27.zs). At the start the eve's Chasm as AFTER's.
-//   7  the model's shortest secret way out from the first tic (six door moves and the lever): the ten-year door; the
-//      Flip from XA hung in the bare doorway (onto the store); AFTER through doorway 1 into the night room, the Flip's
-//      old self into the store, to id's teleporter 1011 (switch 999 by USE, 1011 walked over), the ledge, down into
-//      the cave, the found door taken in the bay (its name, FOUND's line); out by door 174 from inside by real USE
-//      with no card; the ten-year frame, the eve, the cave by door 174's arch, the found door hung in its frame's twin
-//      (FOUND's second line), the found room, the lever; back AFTER, into the cave again by the night room, the store
-//      and its teleporter (id's door 174 shuts behind the player and asks the blue card from outside), the found
-//      door's old self, the found room, the gate, the secret way: Exit_Secret (MAP34). Its refusals: the ten-year door
-//      at the twin while the found door hangs AFTER; the ten-year door swapped for the found door AFTER and back; a
-//      wide door in the found frame; the found door in a hinge doorway and in the brass frame's twin; the ten-year
+//   6  The Chasm at both times: as the level begins (door 3 and the right leaf on its platform, the left leaf in the
+//      cave, the middle in the store, the far sides and the far doorway shut), the middle leaf taken (its name) and hung
+//      in doorway 3 (onto the gatehouse), walked both times; music by place; the ledges walked on the eve with a wide
+//      door (the Flip) in hand; the Flip in the far doorway (onto the store, both ways, both times); the leaf carried
+//      into The Chasm through the Flip and swapped into the far doorway (The Chasm opens onto its gatehouse), the Flip
+//      swapped back (hung again: onto the hall); every pad at both times to corridor 50; a fall into each lava pit at
+//      both times to its pad (it hurts at both); the nukage hurts at both times; AFTER id's line 1093 raising pit 54,
+//      its ring and pad with it, and the eve's pit 54 with them (one place: map27.zs). At the start the eve's Chasm as
+//      AFTER's.
+//   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever): the ten-year door;
+//      the Flip from XA hung in the bare doorway (onto the store); the middle leaf from the store; the leaf into the
+//      bare doorway taking the Flip, the Flip into it again taking the leaf (onto the hall); the leaf into the row; the
+//      left leaf from the cave into the row; through the row, the gatehouse, the ledges: the right leaf from the
+//      platform, back, into the row: the gate whole, the tenant comes (its line); at a run out of the hall by the PINK
+//      side; it comes wholly in (then held still by script: the tests' player does not fight); AFTER the wall burst:
+//      the hall, the pocket, the found door taken (its name, FOUND's line); back, the eve, the hall past the tenant, the
+//      found door hung in its frame's twin in the pocket (FOUND's second line), the found room, the lever; AFTER the
+//      hall, the burst wall, the found door's old self, the gate, the secret way: Exit_Secret (MAP34). Its refusals:
+//      the ten-year door at the twin while the found door hangs AFTER; the ten-year door swapped for the found door
+//      AFTER and back; a wide door in the found frame; the found door in a hinge doorway and in the row; the ten-year
 //      door in the found frame once that is empty at both times (it hangs); the found door through the ten-year door;
 //      the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
+//  17  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
+//      through and back, AFTER its old self with the yellow lock; the gate whole (by script, no tenant): its links, no
+//      posts, the old selves AFTER, the leaves not drawn in the row; walks across at every place of the 384 and at
+//      slants, both ways; the gatehouse's music; the six orders' posts and walks at every seam (none trapped); door 3
+//      in the row (the hall onto XA, AFTER too; no tenant); AFTER the old gate walked through, an old leaf rusted, the
+//      posts as the eve's; a cacodemon and a lost soul in the gatehouse kept there by its far sides.
+//  18  the tenant (G3): it comes when the gate is made whole with the player in the hall (three places), in W, AFTER;
+//      the line each time; it does not go back; the player leaves by the PINK side or through the gate: it stays; never
+//      two; the time it gives (the third leaf hung by real USE at the row): (a) the player standing in sight, its first
+//      shot; (b) the run to the PINK side and through; (c) the run into the pocket; a cacodemon in the gatehouse and the
+//      tenant in the hall through the gate, 20 s: what they do, nothing crosses.
+//  19  the refusal and killed and again (G4, G5): the left leaf not taken with the tenant beside the row, taken with it
+//      away; in the hall for good; astride: not taken; killed by script and by rockets: none while whole; another after
+//      a break after its death, not after a break while it lived; at most one.
+//  20  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
+//      dressed, walked through both ways; whole at once at its death; the same with the player on the eve; the hole
+//      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open.
+//  21  a save and a load in each state of the wall (tools/smoke_MAP27_21.cfg).
+//  22  the gate's views (tools/smoke_MAP27_22.cfg takes the screenshots; the contact sheet sheet_gate27.jpg).
 //  15  the Flip saved and loaded (tools/smoke_MAP27_15.cfg): hung twice (onto PINK, in the far doorway), saved, hung
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
@@ -56,8 +76,9 @@
 //      by script, shots across both ways; a kill on the eve dead AFTER (counted once, his), an item taken on the eve
 //      gone AFTER, pit 54 raised on the eve raised AFTER, the nukage and the lava hurt on the eve; a kill AFTER dead on
 //      the eve; all killed, the exit's door fetched from the far platform and carried out into the octagon.
-//  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through The Chasm's door with its tenants
-//      in sight, just inside on the eve, the same after a kill on the eve, the same spot AFTER with the corpse.
+//  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through the middle leaf onto the gatehouse,
+//      from the gatehouse's passage into corridor 50 with its tenants in sight on the eve, the same after a kill on the
+//      eve, the same spot AFTER with the corpse.
 //  10  The Chasm's own music at both hours (map27.zs, classic.zs): on the eve The Chasm's door hung in doorway 3 and
 //      walked through: MAP24's music at the step; out, in and out again: the change at once each way; AFTER through
 //      doorway 3's old self: MAP24's at the step in, the house's at the step out; put into the cavern by script: MAP24's;
@@ -135,6 +156,14 @@ class Map27Test : HingeTest
 	{
 		return door[8] && door[9] && door[10] && !door[8].frame && !door[9].frame && !door[10].frame && (door[8].pos.xy - E(-672, -1600)).Length() < 1
 			&& (door[9].pos.xy - E(1183, 1600)).Length() < 1 && (door[10].pos.xy - K(-2948, 406, 2)).Length() < 1;
+	}
+	// a door leaning on platform 31 (door 3, the right leaf: map_vacant.CHASM_LEAN, in a V at its west tip) taken by a
+	// real USE from the platform's middle, facing it
+	void TakeOnPlatform(Actor mo, AjarDoor d)
+	{
+		Vector2 p = K(-2920, 448, 2);
+		Pose(mo, p.x, p.y, VectorAngle(d.pos.x - p.x, d.pos.y - p.y));
+		d.Used(mo);
 	}
 	string LeavesS() { return "L " .. DoorS(door[8]) .. "; M " .. DoorS(door[9]) .. "; R " .. DoorS(door[10]); }
 	// the gatehouse (MAP24's numbers: x -904..-392, y -1344..-640) to corridor 50 by its passage (y -832..-704), from
@@ -494,7 +523,7 @@ class Map27Test : HingeTest
 				&& hg.afterState[3] == AjarHinge.S_SEALED && !h.wayOutBuilt && NoneExit(AjarHinge.AFTER) && NoDoorway2(), DoorS(door[4]) .. "; " .. Mouths());
 			Check("startVioletInDoorway1", door[4].frame == F(EF + 1) && LinkedTo(EF + 1, EX + 4) && LinkedTo(EX + 4, EF + 1), DoorS(door[4]) .. "; " .. Line_(EF + 1));
 			Check("startLeaning", !flip.frame && (flip.pos.xy - E(-1344, -880)).Length() < 1 && hg.flipHangs == 0 && hg.Next() == 1
-				&& !door[3].frame && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && LeavesAtStart(),
+				&& !door[3].frame && (door[3].pos.xy - K(-2948, 490, 2)).Length() < 1 && LeavesAtStart(),
 				FlipS() .. "; door 3 " .. DoorS(door[3]) .. "; " .. LeavesS());
 		}
 		if (Seg(4) && tt == 3) Check("musicAfter", c.playing == "D_ROMER2", c.playing);
@@ -566,7 +595,7 @@ class Map27Test : HingeTest
 		Walk(mo, "eveD3IntoTheGatehouse", EF + 3, EX + CH, 22);
 		// 7: the gatehouse, its passage, corridor 50, the ledges walked out to platform 31, door 3 there
 		GoK("eveTheLedgesOut", GateToCorridor(CH) .. ";" .. Ledge(), 2, 1100, -2944, 448);
-		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
+		if (At()) TakeOnPlatform(mo, door[3]);
 		if (At()) Check("m7TakeXOnPlatform31", h.carried == door[3], SaidNow());
 		GoK("eveTheLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, -1088);
 		Walk(mo, "eveChasmToW", EX + CH, EF + 3, 30);
@@ -1261,7 +1290,7 @@ class Map27Test : HingeTest
 	{
 		if (At())
 		{
-			Check("chasmEveDoor3OnPlatform31", !door[3].frame && TimeOf(door[3]) == AjarHinge.EVE && (door[3].pos.xy - K(-2944, 448, 2)).Length() < 1 && abs(Actor.DeltaAngle(door[3].angle, 180)) < 1, DoorS(door[3]));
+			Check("chasmEveDoor3OnPlatform31", !door[3].frame && TimeOf(door[3]) == AjarHinge.EVE && (door[3].pos.xy - K(-2948, 490, 2)).Length() < 1 && abs(Actor.DeltaAngle(door[3].angle, 315)) < 1, DoorS(door[3]));
 			Check("leavesLeanInTheirPlaces", LeavesAtStart(), LeavesS());
 			Check("chasmShutAtBothTimes", Walled(EX + CH) && Walled(AX + CH, "AJHSEAL") && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
 				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
@@ -1566,7 +1595,7 @@ class Map27Test : HingeTest
 		if (At()) Check("eveInTheGatehouse", AjarHinge.InGatehouse(mo.pos.xy, AjarHinge.EVE) && InChasm(mo, 2), Where(mo));
 		GoK("eveGatehouseToThePlatform", GateToCorridor(9) .. ";" .. Ledge(), 2, 1100, -2944, 448);
 		// 11: the right leaf, leaning on the platform beside door 3
-		if (At()) { PoseK(mo, 2, -2920, 448, VectorAngle(door[10].pos.x - XOf(K(-2920, 448, 2)), door[10].pos.y - YOf(K(-2920, 448, 2)))); door[10].Used(mo); }
+		if (At()) TakeOnPlatform(mo, door[10]);
 		if (At()) Check("s11TakeTheRightLeafOnThePlatform", h.carried == door[10] && Said("gate's right") && !door[3].frame && (door[3].pos.xy - K(-2948, 490, 2)).Length() < 1, SaidNow() .. "; door 3 " .. DoorS(door[3]));
 		GoK("evePlatformToTheGatehouse", LedgeBack() .. ";" .. CorridorToGate(9), 2, 1100, -860, -1088);
 		Walk(mo, "eveGatehouseIntoTheHall", EX + 9, ROW_E + 1, 30);
@@ -2251,7 +2280,7 @@ class Map27Test : HingeTest
 			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i].bDormant || !lv.monE[i].bDormant) ok = false;
 			Check("warAfterLiveTheEveAsleepAtStart", ok && lv.live == 0, Tenants27(0) .. " | " .. Tenants27(1));
 		}
-		// The Chasm's door hung in doorway 3 on the eve (taken in the cave)
+		// the middle leaf hung in doorway 3 on the eve (taken in the store): the octagon onto the gatehouse, The Chasm's
 		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At())
@@ -2265,7 +2294,7 @@ class Map27Test : HingeTest
 		// (buddha mode: hurt, never killed)
 		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; mo.bDontThrust = true; }     // (no thrust: a lost soul's blow does not knock the walker off a ledge)
 		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
-		GoK("warEveAlongTheLedges", "-1110,-772;" .. Ledge(), 2, 900, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
+		GoK("warEveAlongTheLedges", GateToCorridor(CH) .. ";" .. Ledge(), 2, 1100, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
 		if (Seg(300) && tt == 299)
 		{
 			int awake = 0;
@@ -2383,9 +2412,9 @@ class Map27Test : HingeTest
 		// the exit's door fetched from the far platform on the eve and carried back out into the octagon
 		if (At()) { PoseK(mo, 2, -1110, -772, 180); mo.player.cheats |= CF_GODMODE | CF_NOTARGET; }
 		GoK("warEveLedgesOut", Ledge(), 2, 900, -2944, 448);
-		if (At()) { Pose(mo, door[3].pos.x - 40, door[3].pos.y, 0); door[3].Used(mo); }
+		if (At()) TakeOnPlatform(mo, door[3]);
 		if (At()) Check("warTakeTheExitsDoor", h.carried == door[3], SaidNow());
-		GoK("warEveLedgesBack", LedgeBack(), 2, 900, -1110, -772);
+		GoK("warEveLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, -1088);
 		Walk(mo, "warEveOutWithTheExitsDoor", EX + CH, EF + 3, 30);
 		if (At()) Check("warExitsDoorInTheOctagon", h.carried == door[3] && TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2), Where(mo));
 	}
@@ -2412,11 +2441,11 @@ class Map27Test : HingeTest
 			}
 			Info("views: the eve's tenants " .. Tenants27(1));
 		}
-		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through The Chasm's door hung in doorway 3, its tenants in sight");
-		V(mo, 1, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside The Chasm");
+		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through the middle leaf hung in doorway 3: the gatehouse, The Chasm's");
+		V(mo, 1, K(-960, -768, 2), 180, "the eve: just inside The Chasm, from the gatehouse's passage: corridor 50, its tenants in sight");
 		if (tic == 20 + 70 + 6 && vCaco) { Vector2 p = K(-1150, -736, 2); vCaco.SetOrigin((p, FloorAt(p) + 8), false); vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
-		V(mo, 2, Off(EX + CH, 40), InAngle(EX + CH), "the eve: just inside, its cacodemon killed");
-		V(mo, 3, Off(AX + CH, 40), InAngle(AX + CH), "AFTER: the same spot: the cacodemon killed on the eve lies dead AFTER");
+		V(mo, 2, K(-960, -768, 2), 180, "the eve: the same, its cacodemon killed");
+		V(mo, 3, K(-960, -768, 1), 180, "AFTER: the same spot: the cacodemon killed on the eve lies dead AFTER");
 		if (tic == 20 + 70 * 3 + 2)
 		{
 			Actor a = vCaco ? TwinOf(vCaco) : null;
