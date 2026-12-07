@@ -22,7 +22,7 @@ class HingeTest : EventHandler
 	AjarThenHandler th;
 	AjarClassic c;
 	AjarThen when;
-	AjarDoor door[8];                        // (1 to 4 the lab's; 5 MAP27's The Chasm's door; 6 the Flip: the flip lab)
+	AjarDoor door[12];                       // (1 to 4 the lab's; 5 MAP27's The Chasm's door; 6 the Flip: the flip lab; 8 to 10 the gate's leaves)
 	AjarDoor ten, green, found;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "HINGE"; }
@@ -233,7 +233,7 @@ class HingeTest : EventHandler
 			AjarDoor d;
 			while (d = AjarDoor(di.Next()))
 			{
-				if (d.args[1] == AjarHinge.HINGE) door[clamp(AjarHinge.Num(d), 0, 7)] = d;
+				if (d.args[1] == AjarHinge.HINGE) door[clamp(AjarHinge.Num(d), 0, 11)] = d;
 				else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
 				else if (d.args[1] == 3) green = d;
 				else if (d.args[1] == 1 && !d.IsOld()) found = d;
@@ -259,8 +259,9 @@ class HingeTest : EventHandler
 		else if (mode == 12) FlipSave(mo);
 		else if (mode == 13 || mode == 15) Tenants(mo, mode == 15);      // T1, T2, T4: the switch off (13), on (15)
 		else if (mode == 14 || mode == 16) Groups(mo, mode == 16);       // T3: the switch off (14), on (16)
+		else if (mode >= 17) GateTests(mo, mode);        // the gate lab (gatetest.zs)
 		Drive(mo);
-		if (mode != 9 && mode != 11 && mode != 12 && tic == cur + 2)
+		if (mode != 9 && mode != 11 && mode != 12 && mode < 17 && tic == cur + 2)
 		{
 			Console.Printf("AJARTEST hingeDone=1 checks=%d failed=%d", checks, fails);
 			if (mode >= 10) CVar.FindCVar("ajar_done").SetInt(1);

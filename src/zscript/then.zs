@@ -1034,7 +1034,7 @@ class AjarThenHandler : EventHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0 || Map27.NoCompany(a)) continue;      // (MAP27's The Chasm: a place, not a time)
+			if (!a.bIsMonster || a.health <= 0 || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) continue;      // (MAP27's The Chasm: a place, not a time)
 			int t = when.TimeOf(a.pos.xy);
 			if (t == AjarThen.T_AFTER) continue;           // AFTER has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)
@@ -1077,7 +1077,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingDied(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster || Map27.NoCompany(a)) return;      // (MAP27's The Chasm: map27.zs)
+		if (!ready || !when || !a || !a.bIsMonster || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) return;      // (MAP27's The Chasm: map27.zs)
 		int t = when.TimeOf(a.pos.xy);
 		if (t == AjarThen.T_AFTER) return;              // (AFTER: no corpse at another time)
 		for (int u = AjarThen.T_NOW; u < t; u++) if (!(u == AjarThen.T_NOW && AjarHinge.NoNow())) DiedAt(a, u);     // (no NOW: hinge.zs)
@@ -1112,7 +1112,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingRevived(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER || Map27.NoCompany(a)) return;
+		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) return;
 		int t = when.TimeOf(a.pos.xy);
 		revived++;
 		for (int i = 0; i < corpses.Size(); i++)

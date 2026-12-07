@@ -118,6 +118,7 @@ def make(out):
     out["textures/AJHSEAL.png"] = seal().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
     make_flip(out)
+    make_gate(out)
 
 
 # --- the Flip door (the flip lab) ------------------------------------------------------------------------------
@@ -223,4 +224,126 @@ def make_flip(out):
             t.rect(0, y, 64, y + 1, shade(rgb, 0.4))
         out[f"textures/AJFT{tag}.png"] = t.png()
         out[f"flats/AJFT{tag}.png"] = t.png()
+    out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
+
+
+# --- the gate of three leaves (the gate lab, 2026-12-07; PLAN.md "The gate lab (built 2026-12-07)"; hinge.zs Gate*) ---
+# Three hinge doors (8 left, 9 middle, 10 right) that are one gate: each leaf is id's BIGDOOR5 (wood and iron, by name
+# from the player's IWAD) with its third of one drawing of Ajar's over the three, 384 by 128: an iron arch rising from
+# the left leaf's foot over the middle leaf's crown down to the right leaf's foot, two iron straps across all three
+# with spear tips at the gate's two outer edges only, and a boss with a ring on the middle leaf. Leaning apart each
+# tells its place without a word (the arch rising, its crown, the arch falling; a strap's tip on the left, none, on
+# the right); side by side in order they are the one gate.
+#   AJGO1..3        patch: the drawing's thirds (transparent but for the iron)
+#   AJGA, AJGB, AJGC A0  sprite: leaf 1, 2, 3 leaning and hung (as the hinge doors: 128 by 128 at the actor's scale 2, 1.33)
+#   AJGH1..3        graphic: in the hand
+#   AJGS1..3        texture: seen shut on a far side (its own, in the gatehouse; a recess made with fit=True scales it
+#                   by 0.5 and 0.75, so it is 64 by 96 in the world as the Flip's AJFSn)
+#   AJGF1..3        texture: the same at 128 by 128 unscaled (a Doom doorway's face: hinge.zs Face)
+#   AJGP A0         sprite: the post at a seam out of order (an iron post 16 by 128)
+#   AJGR A0, B0     sprite: rubble at the foot of the burst wall AFTER
+#   AJGHOLE         texture: the burst wall's hole AFTER, a masked middle texture 96 by 112: broken edges round a hole
+GATE_FACE = "BIGDOOR5"
+IRON, IRON_HI, IRON_LO, RIVET = (126, 72, 42), (178, 116, 72), (72, 38, 22), (214, 192, 150)     # rusted: off id's black
+
+
+def gate_drawing():
+    import math
+    im = Img(384, 128, (0, 0, 0, 0))
+    cx, cy, rx, ry = 192, 134, 178, 110
+    for y in range(128):
+        for x in range(384):
+            e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            i = ((x - cx) / (rx - 13)) ** 2 + ((y - cy) / (ry - 13)) ** 2
+            if e <= 1 and i >= 1:
+                edge = e > 0.93 or i < 1.08
+                im.set(x, y, IRON_HI if edge and y < cy - ry * 0.6 else IRON_LO if edge else IRON)
+    for t in range(-60, 61, 12):                        # the arch's rivets
+        a = math.radians(90 + t * 1.45)
+        im.disc(round(cx + (rx - 6.5) * math.cos(a)), round(cy - (ry - 6.5) * math.sin(a)), 2, RIVET)
+    for y0 in (10, 106):                                # the straps, tipped at the outer edges only
+        im.rect(14, y0, 370, y0 + 9, IRON)
+        im.rect(14, y0, 370, y0 + 2, IRON_HI)
+        im.rect(14, y0 + 7, 370, y0 + 9, IRON_LO)
+        for k in range(12):
+            im.rect(14 - k, y0 + 4 - min(k, 4) // 2 - k // 3, 15 - k, y0 + 5 + k // 3 + min(k, 4) // 2, IRON)
+            im.rect(369 + k, y0 + 4 - min(k, 4) // 2 - k // 3, 370 + k, y0 + 5 + k // 3 + min(k, 4) // 2, IRON)
+        for x in range(30, 370, 32):
+            im.disc(x, y0 + 4, 2, RIVET)
+    im.disc(192, 66, 15, IRON_LO)                       # the boss and its ring, on the middle leaf
+    im.disc(192, 66, 12, IRON)
+    im.disc(192, 66, 5, IRON_HI)
+    for a in range(0, 360, 3):
+        r = math.radians(a)
+        im.disc(round(192 + 11 * math.cos(r)), round(92 + 9 * math.sin(r)), 1, IRON_HI if a < 180 else IRON_LO)
+    return im
+
+
+def third(im, k):
+    out = Img(128, 128, (0, 0, 0, 0))
+    for y in range(128):
+        out.px[y * 128:(y + 1) * 128] = [list(p) for p in im.px[y * 384 + 128 * (k - 1):y * 384 + 128 * k]]
+    return out
+
+
+def gate_post():
+    im = Img(16, 128, IRON)
+    im.noise(6, 991)
+    im.rect(0, 0, 3, 128, IRON_HI)
+    im.rect(13, 0, 16, 128, IRON_LO)
+    for y in range(8, 128, 24):
+        im.disc(8, y, 2, RIVET)
+    for y0 in (0, 120):
+        im.rect(0, y0, 16, y0 + 8, IRON_LO)
+    return im
+
+
+def rubble(seed):
+    rnd = random.Random(seed)
+    im = Img(72, 26, (0, 0, 0, 0))
+    for _ in range(46):
+        x, y = rnd.uniform(6, 66), rnd.uniform(4, 25)
+        y = max(y, 26 - (36 - abs(x - 36)) * 0.62)
+        r = rnd.randint(2, 5)
+        c = shade(rnd.choice(((150, 140, 124), (120, 108, 92), (168, 158, 140), (96, 84, 70))), rnd.uniform(0.8, 1.1))
+        im.disc(round(x), round(y), r, c)
+    return im
+
+
+def hole():
+    """96 by 112, transparent but for broken edges along both sides and the top (the hole is open at the foot)."""
+    rnd = random.Random(4242)
+    im = Img(96, 112, (0, 0, 0, 0))
+    left = [rnd.randint(3, 13) for _ in range(112)]
+    right = [rnd.randint(3, 13) for _ in range(112)]
+    top = [rnd.randint(4, 18) for _ in range(96)]
+    for arr in (left, right, top):                      # broken, not noise: smooth it a little
+        for _ in range(2):
+            arr[:] = [round((arr[max(i - 1, 0)] + arr[i] + arr[min(i + 1, len(arr) - 1)]) / 3) for i in range(len(arr))]
+    for y in range(112):
+        for x in range(96):
+            d = min(x - left[y], 95 - x - right[y], y - top[x])
+            if d < 0:
+                c = (128, 120, 108) if d > -3 else (166, 158, 146)
+                im.set(x, y, shade(c, rnd.uniform(0.85, 1.05)))
+            elif d < 2:
+                im.set(x, y, (60, 54, 48))
+    return im
+
+
+def make_gate(out):
+    tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
+    whole = gate_drawing()
+    for k, spr in ((1, "AJGA"), (2, "AJGB"), (3, "AJGC")):
+        out[f"patches/AJGO{k}.png"] = third(whole, k).png()
+        body = f'\tPatch "{GATE_FACE}", 0, 0\n\tPatch "AJGO{k}", 0, 0\n'
+        sx, sy = 128 / 64, 128 / 96
+        tex.append(f"Sprite {spr}A0, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset 64, 128\n{body}}}\n")
+        tex.append(f"Graphic AJGH{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
+        tex.append(f"WallTexture AJGS{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
+        tex.append(f"WallTexture AJGF{k}, 128, 128\n{{\n{body}}}\n")
+    out["sprites/AJGPA0.png"] = gate_post().png(grab=(8, 128))
+    out["sprites/AJGRA0.png"] = rubble(71).png(grab=(36, 26))
+    out["sprites/AJGRB0.png"] = rubble(72).png(grab=(36, 26))
+    out["textures/AJGHOLE.png"] = hole().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
